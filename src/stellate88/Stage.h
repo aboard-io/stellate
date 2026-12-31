@@ -33,6 +33,7 @@ struct StageSpace {
 };
 
 class StageSource {
+    friend struct SpaceTest;
 public:
     void prepare(double sr);
     void reset();
@@ -43,6 +44,7 @@ public:
     void process(const StageSpace& S, float pan, float depth, bool on, float* L, float* R, float* feed, int n, int late = 0, float height = 0.f);
     // the feed into the room, through the fader
     void give(const float* feed, float gain, float* roomL, float* roomR, int n);
+    bool sleeping() const { return asleep; }
     bool standing() const { return blend > 0; }
     static constexpr float SLIDE = 0.02f, TIME = 0.35f; // samples a sample; how much of the true lateness
 
@@ -98,6 +100,21 @@ struct StagePads {
     std::vector<float> feed; // what they give the room together, before the kit's fader: L and R, a block each
     float gain = -1;
     void give(float target, float* roomL, float* roomR, int n, double sr);
+};
+
+// The two renderers write the same timeline. Only the track advances the
+// sources. Keep the last positions while a live edit removes the split.
+struct StageVoices : StagePads {
+    std::array<VoicePlace, maxVoicePlaces> places {};
+    std::vector<float> input, plain, weight;
+    int block = 0, warm = 0, pending = 0; // samples to fill the direct path, then to drain a delayed send
+    float blend = 0;
+    bool active = false;
+    void prepare(double rate, int size, int count);
+    void reset();
+    void begin(const Track& tr, bool on, bool together, bool live, double rate, int n);
+    float* slot(int index) { return input.data() + 2 * block * (index % int(at.size())); }
+    bool render(const StageSpace& space, double beats, double sec, float* l, float* r, float* scratch, int start, int end);
 };
 
 } // namespace s88

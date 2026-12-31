@@ -20,7 +20,7 @@ static float compand(float x, float steps) {
 }
 
 // a control block's samples, one voice at a time (the reference; VoiceSimd.cpp runs four voices at once)
-float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i) {
+float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i, float* place) {
     Engine& engine = *this;
     using K = n9::Kernel;
     using n9::PcmRead;
@@ -29,7 +29,7 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i) {
     const bool direct = P.source == PatchVoice::Source::Direct;
     const int sourcesInVoice = direct ? 1 : numOps;
     const Algo A = direct ? Algo{} : algoOf(P);
-    float* outL = engine.currentVoiceOut() != nullptr ? engine.currentVoiceOut() : &engine.trackBuf[size_t(v.t * 2 * engine.maxBlock)]; // (a split pad: its own strip, section 35)
+    float* outL = place ? place : engine.currentVoiceOut() != nullptr ? engine.currentVoiceOut() : &engine.trackBuf[size_t(v.t * 2 * engine.maxBlock)]; // (a split pad: its own strip, section 35)
     float* outR = outL + engine.maxBlock;
     float* outv = v.outv;
     const float* opLv = blk.opLv;

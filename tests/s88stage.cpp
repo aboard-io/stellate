@@ -6,6 +6,7 @@
 //   s88stage cost     the cost alone
 #include "../src/stellate88/Stage.h"
 #include "../src/stellate88/Studio.h"
+#include "SpaceTest.h"
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -262,6 +263,129 @@ Heard play(const std::string& s, double secs = 1.5, const std::string& then = ""
 }
 double apart(const Heard& a, const Heard& b) { double m = 0; for (size_t i = 0; i < std::min(a.l.size(), b.l.size()); ++i) m = std::max(m, double(std::max(std::fabs(a.l[i] - b.l[i]), std::fabs(a.r[i] - b.r[i])))); return m; }
 
+std::string split(int count, int keys, const std::string& stage, const std::string& lane = "") {
+    std::string places, notes;
+    for (int i = 0; i < count; ++i) places += std::string(i ? "," : "") + R"({"x":-45,"depth":77,"height":50})";
+    for (int i = 0; i < keys; ++i)
+        notes += std::string(i ? "," : "") + R"({"s":0,"n":)" + std::to_string(48 + i) + R"(,"l":12,"v":84})";
+    auto tr = track(R"("depth":77,"voicePlaces":[)" + places + "],", "", lane);
+    const auto pos = tr.find("\"notes\":[") + 9;
+    tr.replace(pos, tr.find(']', pos) - pos, notes);
+    tr.replace(tr.find("\"wave\":2"), 8, "\"wave\":0");
+    return song(tr, stage);
+}
+const std::string cube = R"("stage":{"on":1,"walls":75,"size":55},)";
+void eight() {
+    for (int keys : {8, 16}) {
+        Studio studio;
+        studio.prepare(SR, B);
+        studio.setSong(split(8, keys, cube));
+        studio.command({Command::Play});
+        float l[B], r[B];
+        auto& e = studio.engine();
+        for (int i = 0; i < 80; ++i) e.process(l, r, nullptr, B);
+        double best = 1e9;
+        for (int run = 0; run < 5; ++run) {
+            const auto start = std::chrono::steady_clock::now();
+            for (int i = 0; i < 80; ++i) e.process(l, r, nullptr, B);
+            best = std::min(best, std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - start).count() / (80 * B));
+        }
+        std::printf("eight places, %d held keys: %.1f ns/frame\n", keys, best);
+    }
+}
+
+void voicePlaces() {
+    bool fits = true;
+    for (int rate : {8000, 11025, 16000, 22050, 32000, 44100, 48000, 64000, 88200, 96000, 176400, 192000}) {
+        StageSource src;
+        src.prepare(rate);
+        StageSpace room;
+        room.set(100, 100, 0, 100, 50, rate, 100);
+        const double d = std::sqrt(42*42 + 34*34 + 13.5*13.5);
+        const int direct = int(std::round(0.35 * (d-4) * rate / 343));
+        const int wall = direct + int(std::round((std::sqrt(126*126 + 34*34 + 13.5*13.5) - d) * rate / 343));
+        float l[B] = {1}, r[B] = {-1}, f[B];
+        int first = -1;
+        for (int i = 0; i <= direct + B; i += B) {
+            src.process(room, 100, 100, true, l, r, f, B, 0, -100);
+            for (int j = 0; j < B; ++j) if (first < 0 && (l[j] || r[j])) first = i+j;
+            std::fill_n(l, B, 0.f); std::fill_n(r, B, 0.f);
+        }
+        fits &= first == direct && SpaceTest::fits(src, direct, wall);
+    }
+    check(fits, "the side impulse and far wall have their full travel at the widest, highest corner from 8 to 192 kHz");
+
+    const auto two = split(2, 6, cube);
+    check(apart(play(two), play(split(8, 6, cube))) < 2e-5, "six notes sharing two places match six identical independent places");
+    Studio st;
+    st.prepare(SR, B);
+    auto& e = st.engine();
+    float l[B], r[B];
+    const auto run = [&](int blocks) { while (blocks-- > 0) { e.process(l, r, nullptr, B); st.idle(); } };
+    st.setSong(two);
+    st.command({Command::Play});
+    run(20);
+    auto& a = SpaceTest::places(e).at[0];
+    const int w = SpaceTest::cursor(a);
+    run(1);
+    check(SpaceTest::advanced(a, w, B), "three notes at one place advance its ring by one block");
+    st.command({Command::Stop});
+    run(400);
+    check(SpaceTest::asleep(a), "an abandoned place drains on silence and sleeps");
+    st.command({Command::Play});
+    run(100);
+    st.setSong(split(2, 6, R"("stage":{"on":0},)"), false, false);
+    run(40);
+    check(SpaceTest::reset(a), "switching off clears the delay, filters and blend");
+
+    const auto only = split(2, 1, cube), together = split(0, 1, cube);
+    const auto out = play(only, 1.2, together, .8), in = play(together, 1.2, only, .8);
+    check(corner(out.l, 24000) < .01 && corner(in.l, 24000) < .01, "live split and rejoin have no click");
+    st.setSong(together, false, false);
+    run(80);
+    st.setSong(only, false, false);
+    bool once = true, sent = false;
+    for (int j = 0; j < 80; ++j) {
+        run(1);
+        const auto& feed = SpaceTest::places(e).feed;
+        const bool wet = std::any_of(feed.begin(), feed.end(), [](float x) { return x != 0; });
+        once &= !wet || !SpaceTest::together(e);
+        sent |= wet;
+    }
+    check(once && sent, "the whole track and split sources never both send in a handover");
+
+    const auto send = [&](int latency) {
+        Studio s;
+        s.prepare(SR, B);
+        s.setSong(only);
+        auto& engine = s.engine();
+        engine.process(l, r, nullptr, B);
+        if (latency) engine.testLatency(0, 0, latency);
+        for (int i = 0; i < 4; ++i) engine.process(l, r, nullptr, B);
+        s.command({Command::Play});
+        std::vector<float> samples;
+        for (int i = 0; i < 60; ++i) {
+            engine.process(l, r, nullptr, B);
+            const auto& f = SpaceTest::places(engine).feed;
+            samples.insert(samples.end(), f.begin(), f.begin() + B);
+        }
+        return samples;
+    };
+    const auto ref = send(0), late = send(1001);
+    check(rms(ref) > 0 && std::equal(ref.begin(), ref.end()-1001, late.begin()+1001), "the room waits for all 1001 samples of track latency");
+
+    const auto moved = split(2, 1, cube, R"({"dst":"STAGE LEVEL","vals":[10,120,10,120],"play":"LOOP","on":1})");
+    st.command({Command::Stop});
+    run(1);
+    st.setSong(moved);
+    st.command({Command::Play});
+    run(40);
+    st.setValues(Json::parse(R"([[["stage","size"],95]])"));
+    run(1);
+    check(SpaceTest::sameRoom(e), "split sources hear the same smoothed room as the mixer");
+    check(apart(play(only), play(moved)) > 1e-3, "a stage level lane moves the split voices");
+}
+
 void engine() {
     const std::string on = "\"stage\":{\"on\":1,\"bus\":0,\"size\":40,\"walls\":40,\"ear\":30,\"mix\":100},", off = "\"stage\":{\"on\":0,\"bus\":0},";
     const Heard plain = play(song(track("\"pan\":-60,"), ""));
@@ -379,7 +503,9 @@ void clear() {
 }
 
 int main(int argc, char** argv) {
-    if (argc < 2) { places(); smooth(); read(); clear(); engine(); }
+    if (argc > 1 && std::string(argv[1]) == "eight") { eight(); return 0; }
+    if (argc > 1 && std::string(argv[1]) == "split") { voicePlaces(); return failures != 0; }
+    if (argc < 2) { voicePlaces(); places(); smooth(); read(); clear(); engine(); }
     cost();
     std::printf("%s\n", failures ? "THE STAGE TEST FAILED" : "THE STAGE TEST PASSED");
     return failures ? 1 : 0;

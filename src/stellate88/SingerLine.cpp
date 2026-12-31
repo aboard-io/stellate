@@ -1,6 +1,5 @@
 // THE SINGER's line (SingerLine.h)
 #include "SingerLine.h"
-#include "Stage.h"
 #include "Tract.h"
 
 namespace s88 {
@@ -219,11 +218,21 @@ void Line::fade(const Pulse& c, const Studio& s) {
     tailAt = tailEnd = 0;
     if (frame < 0 || leader.last.gain <= 0) return;
     const double span = rate * HOP, start = origin + (frame + 1) * span;
-    for (; played < held; ++played, ++tailEnd) for (int side = 0; side < 2; ++side) tail[side][size_t(tailEnd)] = samples[side][size_t(played)];
+    tailGroup = std::max(group, heldGroup);
+    for (; played < held; ++played, ++tailEnd) {
+        for (int side = 0; side < 2; ++side) tail[side][size_t(tailEnd)] = samples[side][size_t(played)];
+        for (int k = 0; k < tailGroup; ++k) endingParts[k][size_t(tailEnd)] = k < heldGroup ? separate[k][size_t(played)] : 0;
+    }
     const int more = std::min(int(span), int(tail[0].size()) - tailEnd);
     for (int who = 0; who < group; ++who) throat(who).sound.next(s, throat(who).last);
     float* const to[2] = { &tail[0][size_t(tailEnd)], &tail[1][size_t(tailEnd)] };
     sings(c, s, wide, to, more, std::max(0.0, std::ceil(start - 1e-6) - start));
+    for (int k = 0; k < tailGroup; ++k) {
+        float* dst = endingParts[k].data() + tailEnd;
+        if (k < group) std::copy_n(separate[k].data(), more, dst);
+        else std::fill_n(dst, more, 0.f);
+        for (int i = 0; i < tailEnd + more; ++i) endingParts[k][size_t(i)] *= 1 - float(i + 1) / float(tailEnd + more);
+    }
     tailEnd += more;
     for (int i = 0; i < tailEnd; ++i) for (auto& side : tail) side[size_t(i)] *= 1 - float(i + 1) / float(tailEnd);
 }
@@ -342,10 +351,8 @@ void Line::room(double sampleRate) {
     if (single.size() >= span) return;
     for (auto& x : samples) x.assign(span, 0.f);
     for (auto& x : tail) x.assign(2 * span, 0.f);
-    for (auto& x : roomSend) x.assign(span, 0.f);
-    spatialLeft.resize(span);
-    spatialRight.resize(span);
-    spatialFeed.resize(span);
+    for (auto& x : separate) x.resize(span);
+    for (auto& x : endingParts) x.resize(2 * span);
     single.assign(span, 0.f);
 }
 void Line::company() {
@@ -371,7 +378,14 @@ void Line::add(const Card& c, const Studio& s, const Manners& m, float* left, fl
     if (clock != heardTo && (awake || fades())) hush(); // (the track was away: the time between is not made up for)
     heardTo = clock + uint64_t(n);
     if (ending) fade(c, s);
-    for (int j = 0; j < n && tailAt < tailEnd; ++j, ++tailAt) { left[j] += tail[0][size_t(tailAt)]; right[j] += tail[1][size_t(tailAt)]; }
+    const auto parts = [&](int i, const std::vector<float>* src, int count, int at, float gain) {
+        if (const auto* sp = m.spatial; sp && sp->count > 0) for (int k = 0; k < count; ++k)
+            sp->mono[(sp->offset + k) % sp->count][i] += src[k][size_t(at)] * gain;
+    };
+    for (int j = 0; j < n && tailAt < tailEnd; ++j, ++tailAt) {
+        left[j] += tail[0][size_t(tailAt)]; right[j] += tail[1][size_t(tailAt)];
+        parts(j, endingParts, tailGroup, tailAt, 1.f);
+    }
     int i = 0;
     while (i < n) {
         const double now = double(clock) + i;
@@ -411,10 +425,7 @@ void Line::add(const Card& c, const Studio& s, const Manners& m, float* left, fl
         for (; i < to; ++i) if (played < held) {
             const float x = rises > 0 ? 1 - float(rises--) / float(span) : 1;
             left[i] += samples[0][size_t(played)] * x; right[i] += samples[1][size_t(played)] * x;
-            if (sending && m.spatial && m.spatial->roomL && m.spatial->roomR) {
-                m.spatial->roomL[i] += roomSend[0][size_t(played)] * x;
-                m.spatial->roomR[i] += roomSend[1][size_t(played)] * x;
-            }
+            parts(i, separate, heldGroup, played, x);
             ++played;
         }
     }
@@ -440,47 +451,26 @@ void Line::tick(const Card& c, const Studio& s, const Manners& m, double clock) 
     played = std::clamp(int(clock - std::ceil(start - 1e-6)), 0, held); // (0, but for a line that should have begun before)
     float* const to[2] = { samples[0].data(), samples[1].data() };
     pulse = c;
-    sings(c, s, m.wide, to, held, std::max(0.0, std::ceil(start - 1e-6) - start), m.spatial);
+    sings(c, s, m.wide, to, held, std::max(0.0, std::ceil(start - 1e-6) - start));
 }
 // n samples of the frame that sounds, everybody's. One alone is the same on both sides
-void Line::sings(const Pulse& c, const Studio& s, float stand, float* const* to, int n, double into, const VoiceSpatial* sp) {
+void Line::sings(const Pulse& c, const Studio& s, float stand, float* const* to, int n, double into) {
     std::fill_n(to[0], n, 0.f);
-    sending = sp != nullptr && sp->stage != nullptr && sp->space != nullptr && sp->places != nullptr && sp->nPlaces > 0;
-    if (sending) {
-        for (auto& send : roomSend) std::fill_n(send.begin(), n, 0.f);
-        std::fill_n(to[1], n, 0.f);
-        const float all = group > 1 ? 1.15f / std::sqrt(float(group)) : 1.f;
-        float *sL = spatialLeft.data(), *sR = spatialRight.data(), *feed = spatialFeed.data();
-        for (int who = 0; who < group; ++who) {
-            std::fill_n(single.begin(), n, 0.f);
-            throat(who).sound.add(s, c, single.data(), n, into);
-            const float gain = who == 0 ? all : all * s88m::pow(10.f, person(who).level / 20);
-            for (int i = 0; i < n; ++i) sL[i] = sR[i] = single[size_t(i)] * gain;
-            const int slot = who % sp->nPlaces;
-            if (slot < int(sp->stage->at.size())) {
-                const VoicePlace& vp = sp->places[slot];
-                float sx = vp.x, sy = vp.height, sz = vp.depth;
-                if (vp.lfo.on()) {
-                    float dx, dy, dz; spaceLfoAt(vp.lfo, sp->beats, sp->sec, dx, dy, dz);
-                    sx = std::clamp(sx + dx, -100.f, 100.f); sy = std::clamp(sy + dy, -100.f, 100.f); sz = std::clamp(sz + dz, 0.f, 100.f);
-                }
-                StageSource& src = sp->stage->at[size_t(slot)];
-                src.process(*sp->space, sx, sz, true, sL, sR, feed, n, 0, sy);
-                if (src.standing()) src.give(feed, 1.f, roomSend[0].data(), roomSend[1].data(), n);
-            }
-            for (int i = 0; i < n; ++i) { to[0][i] += sL[i]; to[1][i] += sR[i]; }
-        }
+    heldGroup = group;
+    leader.sound.add(s, c, to[0], n, into);
+    if (group == 1) {
+        std::copy_n(to[0], n, to[1]);
+        std::copy_n(to[0], n, separate[0].data());
         return;
     }
-    leader.sound.add(s, c, to[0], n, into);
-    if (group == 1) { std::copy_n(to[0], n, to[1]); return; }
     const float all = 1.15f / std::sqrt(float(group)); // (they are not in step, so their powers add up)
-    for (int i = 0; i < n; ++i) to[0][i] = to[1][i] = to[0][i] * all;
+    for (int i = 0; i < n; ++i) separate[0][size_t(i)] = to[0][i] = to[1][i] = to[0][i] * all;
     for (int who = 1; who < group; ++who) {
         const float place = person(who).place * stand, gain = all * s88m::pow(10.f, person(who).level / 20);
         const float l = gain * std::min(1.f, 1 - place), r = gain * std::min(1.f, 1 + place);
         std::fill_n(single.begin(), n, 0.f);
         throat(who).sound.add(s, c, single.data(), n, into);
+        for (int i = 0; i < n; ++i) separate[who][size_t(i)] = single[size_t(i)] * gain;
         for (int i = 0; i < n; ++i) { to[0][i] += single[size_t(i)] * l; to[1][i] += single[size_t(i)] * r; }
     }
 }

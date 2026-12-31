@@ -352,8 +352,6 @@ void Engine::prepare(double rate, int block) {
     keyScratch.assign(size_t(numTracks * 2 * maxBlock), 0.f);
     ownKey.assign(size_t(maxBlock), 0.f);
     silence.assign(size_t(maxBlock), 0.f);
-    voiceTmpL.assign(size_t(maxBlock), 0.f);
-    voiceTmpR.assign(size_t(maxBlock), 0.f);
     voiceFeed.assign(size_t(maxBlock), 0.f);
     busP.assign(size_t(numTracks * maxBlock), 0.f); // ---- CHIP (63.1): the CONSOLE bus
     busT.assign(size_t(numTracks * maxBlock), 0.f);
@@ -1589,7 +1587,7 @@ void Engine::healAll(bool opening) {
     }
     for (auto& r : busRuns) if (r) r->reset();
     for (auto& q : stagers) if (q) q->reset();
-    for (auto& q : stageVoices) if (q) { for (auto& a : q->at) a.reset(); std::fill(q->feed.begin(), q->feed.end(), 0.f); }
+    for (auto& q : stageVoices) if (q) q->reset();
     if (stageRoom) stageRoom->reset();
     for (auto& o : opOuts) if (o) for (auto& s : o->strip) s.reset();
     std::fill(subTapBuf.begin(), subTapBuf.end(), 0.f);
@@ -1602,6 +1600,7 @@ void Engine::healAll(bool opening) {
     for (auto& r : pdcOp) for (auto& q : r) wipe(q);
     for (auto& l : stemLate) if (l) clear(*l);
     for (auto& q : pdcTrack) wipe(q);
+    for (auto& q : pdcVoiceSend) wipe(q);
     if (busLates) for (auto& q : busLates->all) clear(q->line);
     if (cur != nullptr) eachInsert(cur->song, [&](InsertRow& r, int) { for (InsertSlot& s : r) if (s.at) wipe(s.at->key); });
     for (auto& r : pdcPad) for (auto& q : r) wipe(q);
@@ -1763,7 +1762,7 @@ bool Engine::renderWood(int t, int i0, int i1) {
             // ringing at the previous pitch. On a solo step, the hand
             // brushes those strings briefly. The plates keep ringing.
             const uint64_t now = sampleClock + uint64_t(a);
-            if (held == 1 && open > 0 && P.player > 0 && now < touchUntil) {
+            if (held == 1 && open > 0 && P.player > 0 && now < touchUntil && microtonal(t)) {
                 const double samples = double(std::min(uint64_t(n), touchUntil - now));
                 const float keep = float(s88m::exp(-32. * std::min(1., P.player / 50.) * samples / sr));
                 for (int j = voice.woodN; j < voice.n; ++j) {
@@ -1800,29 +1799,10 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
         for(const auto& op:patch.ops)if(op.level>0 && (family=strings::Body::profile(patch,op)))break;
     }
     plate.prepare(family,sr);
-    StageRoom* const srRoom = cur->song.stage.here && cur->song.stage.on ? stageRoom.get() : nullptr;
-    StagePads* const vpStage = srRoom != nullptr && tr.nVoicePlaces > 0 && cur->song.outOf(tr) == cur->song.stage.bus ? stageVoices[t].get() : nullptr;
-    const auto renderSpatialVoice = [&](Voice& v, int slot, int begin, int end) {
-        const int len = end - begin;
-        if (vpStage == nullptr || slot < 0 || slot >= int(vpStage->at.size()) || len <= 0 || len > int(voiceTmpL.size())) return renderVoice(v, begin, end);
-        float* const L = &trackBuf[size_t(t * 2 * maxBlock)];
-        float* const R = L + maxBlock;
-        std::copy_n(L + begin, len, voiceTmpL.data());
-        std::copy_n(R + begin, len, voiceTmpR.data());
-        std::fill_n(L + begin, len, 0.f);
-        std::fill_n(R + begin, len, 0.f);
-        const float pk = renderVoice(v, begin, end);
-        const VoicePlace& vp = tr.voicePlaces[size_t(slot)];
-        float sx = vp.x, sy = vp.height, sz = vp.depth;
-        if (vp.lfo.on()) {
-            float dx, dy, dz; spaceLfoAt(vp.lfo, stageBeatsNow, stageSecNow, dx, dy, dz);
-            sx = clampf(sx + dx, -100, 100); sy = clampf(sy + dy, -100, 100); sz = clampf(sz + dz, 0, 100);
-        }
-        StageSource& src = vpStage->at[size_t(slot)];
-        src.process(srRoom->space, sx, sz, true, L + begin, R + begin, voiceFeed.data(), len, 0, sy);
-        if (src.standing()) src.give(voiceFeed.data(), 1.f, vpStage->feed.data() + begin, vpStage->feed.data() + maxBlock + begin, len);
-        for (int i = 0; i < len; ++i) { L[begin + i] += voiceTmpL[size_t(i)]; R[begin + i] += voiceTmpR[size_t(i)]; }
-        return pk;
+    StageVoices* vpStage = stageVoices[t].get();
+    if (vpStage && !vpStage->active) vpStage = nullptr;
+    const auto playVoice = [&](Voice& v, int begin, int end) {
+        return renderVoice(v, begin, end, vpStage ? vpStage->slot(v.placeIndex) : nullptr);
     };
     const auto renderSpan=[&](int begin,int end) {
         // Group rendering advances envelopes by whole control blocks.
@@ -1843,13 +1823,13 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
                 continue;
             }
             if (ng > 0) { peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end)); ng = 0; } // (the voices' order)
-            const float pk = vpStage != nullptr ? renderSpatialVoice(v, vi % tr.nVoicePlaces, begin, end) : renderVoice(v, begin, end);
+            const float pk = playVoice(v, begin, end);
             if (pk > peaks[t]) peaks[t] = pk;
         }
         if (ng > 0) peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end));
         if (para) { // the keys' ghosts (a steal's 4 ms) go through it too; then the one filter and the one VCA
-            for (int g = 0; g < numGhosts; ++g) { Voice& v = ghosts[size_t(t * numGhosts + g)]; if (v.on && v.layer < 0) { any = true; renderVoice(v, begin, end); } }
-            paraShared(t, begin, end);
+            for (int g = 0; g < numGhosts; ++g) { Voice& v = ghosts[size_t(t * numGhosts + g)]; if (v.on && v.layer < 0) { any = true; playVoice(v, begin, end); } }
+            if (!vpStage) paraShared(t, begin, end);
         }
         // the MANGLE operators' layers: their voices, four at a time when they can (a group: one layer of one sound)
         ng = 0;
@@ -1868,7 +1848,7 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
                 continue;
             }
             if (ng > 0) { peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end)); ng = 0; }
-            peaks[t] = std::max(peaks[t], renderVoice(v, begin, end));
+            peaks[t] = std::max(peaks[t], playVoice(v, begin, end));
         }
         if (ng > 0) peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end));
         for (int g = 0; g < numGhosts; ++g) {
@@ -1876,7 +1856,7 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
             if (!v.on || (para && v.layer < 0)) continue;
             any = true;
             if (padRoute && v.pad >= 0 && v.pad < maxPads && ((padRoute >> v.pad) & 1)) { padAny |= 1 << v.pad; renderPadVoice(v, t, begin, end); }
-            else renderVoice(v, begin, end);
+            else playVoice(v, begin, end);
         }
     };
     // a NET operator's shared units (Net.h): sixteen samples of the voices, then the instrument they all play
@@ -1909,7 +1889,21 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
         plate.finish(end-begin);
     }
     any |= renderWood(t, i0, i1);
+    // During a handover keep the original sound beside the placed sum.
+    // The singer supplies her own plain mix (including the choir's width).
+    if (vpStage && (vpStage->weight[size_t(i0)] < 1 || vpStage->blend < 1)) {
+        for (size_t k = 0; k < vpStage->at.size(); ++k) {
+            const float* x = vpStage->slot(int(k));
+            for (int c : { 0, maxBlock }) for (int i = i0; i < i1; ++i)
+                vpStage->plain[size_t(c + i)] += x[c + i];
+        }
+    }
     any |= renderSinger(t, i0, i1);
+    if (vpStage) {
+        float* l = trackBuf.data() + t * 2 * maxBlock;
+        any |= vpStage->render(stageRoom->space, stageBeatsNow, stageSecNow, l, l + maxBlock, voiceFeed.data(), i0, i1);
+        if (para) paraShared(t, i0, i1);
+    }
     // a split pad's own DC blocker and converter (its individual output), as the track's below
     for (int p = 0; padSplit[t] >> p; ++p) {
         if (!((padSplit[t] >> p) & 1)) continue;

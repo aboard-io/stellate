@@ -689,9 +689,9 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
         if (!v.over && v.gesture.slot>=0 && c.held && !c.drum && !(o.type == OP_PHYS && kind::pluckedSection(o.wave))) c.lean=std::clamp(leaning(v.t,scorePlace(4*c.beat))-v.gesture.lean,-9.f,9.f);
         perform(c,o,v.over ? rt.before : rt.performer,hasBellows(o)&&patchOf(v).player>0&&v.gesture.slot>=0?windOf(v.t,now):Chest{},v.gesture,patchOf(v),rt.lane);
         articulate(c,o,rt.lane);
-        // A finger can stop its previous string as a neighbouring key
-        // sounds. Leave sustained chords, slurs and isolated tails alone.
-        if (!c.held && !v.held && !c.drum && !o.fixed && c.player > 0 &&
+        // Clear a neighbouring course to resolve a microtonal step.
+        // Ordinary tuning keeps the instrument's own release.
+        if (!c.held && !v.held && !c.drum && !o.fixed && c.player > 0 && microtonal(v.t) &&
             (o.type == OP_GUITAR || (o.type == OP_PHYS && kind::woodOf(o.wave) >= 0))) {
             for (int j = 0; j < numVoices; ++j) {
                 const Voice& next = voices[size_t(v.t * numVoices + j)];
