@@ -270,6 +270,7 @@ void Engine::freshTake() {
     endTake();
     for (auto& rt : trk) { // and what is counted since PLAY
         rt.sampler.reset();
+        rt.reedExpression = 1;
         rt.moves = 0; rt.starts = 0; rt.performer.arm = {};
         rt.haveVowel = false; rt.nSung = 0; rt.word = 0; rt.songWord = -1;
         for (double& f : rt.lastFollow) f = -1;
@@ -653,7 +654,13 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
             const double fingers = double(std::min(1.5f, .02f * sp.player) * fingersOf(sp)) * bpmNear(at) / 15;
             bool over = false;
             if (fingers > 0) for (int q = 0; q < bar.n && !over; ++q) { const MNote& y = bar.e[q]; over = std::fabs(y.t - x.t) < 1e-4f && y.n < x.n && !(y.flags & (fill ? MNote::NOFILL : MNote::FILL)); }
-            if (over) { const double lag = std::min(lasts / 4, fingers * double(touch::lags(hash32(S.seed, uint32_t(playsOn[t]), 0, 0x70C4u) | 1u, start + wentBack, x.n))); at += lag; end += lag; }
+            if (over) {
+                const double where = sharedReed(sp.ops[0]) ? scorePlace(start) : start + wentBack;
+                const uint32_t seed = hash32(S.seed, uint32_t(playsOn[t]), 0, 0x70C4u);
+                const double lag = std::min(lasts / 4, fingers * double(touch::lags(seed | 1u, where, x.n)));
+                at += lag;
+                end += lag;
+            }
         }
         if (rt.looking && at < rt.lookFrom - 1e-9) { // (it had sounded before the jump, unless it is written at the very place)
             const bool here = !(x.flags & MNote::MORE) && std::fabs(rt.origin + double(ks) * D - rt.lookFrom) < 1e-6;

@@ -5,6 +5,7 @@
 #include "GestureFit.h"
 #include "ScorePlayer.h"
 #include "Touch.h"
+#include "ReedAir.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -80,8 +81,18 @@ struct Gesture {
 // sixteenths a second, and its place in the song in sixteenths, unrounded (-1: a live note)
 // lean: what the score asked of a held note there, dB; scored: how much of the score player there is, 0..1 (ScorePlayer.h)
 struct Chest : touch::Bellows {};
-struct Throw { uint32_t hands = 0; float length = 0, rate = 8; double at = -1; float lean = 0; uint8_t join = 0; float scored = 0; };
+struct Throw {
+    uint32_t hands = 0;
+    float length = 0, rate = 8;
+    double at = -1;
+    float lean = 0;
+    uint8_t join = 0;
+    float scored = 0;
+    bool reed = false;
+    double place = -1; // position within the pass, independent of loop count
+};
 struct Performer {
+    ReedAir reeds;
     touch::Arm arm;
     // One bellows for the instrument, by the place in the song (Engine::windOf), so it is the same wherever playing began and no key
     // moves it: a turn every half bar, bar or two bars, near two and a half seconds. How many it is, is settled once, by the
@@ -187,11 +198,18 @@ struct Performer {
         if (pg!=sound || now<changed) { const auto kept=arm; *this={}; arm=kept; sound=pg; }
         if (dice.hands && arm.sound!=pg) { arm={}; arm.sound=pg; }
         const float gap=held ? 0.f : seconds(now,sr);
+        const float elapsed = seconds(now,sr);
         advance(now,sr);
         const bool fresh=last<0 || gap>.55f;
         const bool with=!fresh && (dice.hands ? arm.with(dice.at,now,sr) : double(now-attack)<.03*sr);
         // (what is written at one place is one stroke, decided by its first note: a chord under a slur is one step of it)
         const bool chord=with && (!slur || dice.join==JOIN_SLUR);
+        if (dice.reed) {
+            const bool phrase = last < 0 || gap > .14f;
+            const uint32_t place = dice.place >= 0 ? touch::tick(dice.place) : arm.live + 1;
+            reeds.open(slot, key, vel, elapsed, now, dice.hands ^ (place * 0x9E3779B9u),
+                       phrase, chord && !phrase, dice.place < 0);
+        }
         if (!chord) slurred=slur;
         if (fresh) { stroke=1; travel=0; count=0; }
         else if (!chord && !slur) {
@@ -242,6 +260,7 @@ struct Performer {
     }
     void lift(uint64_t now,double sr,int pg,int slot) {
         if (slot<0 || pg!=sound || !(held&(1u<<slot))) return;
+        if (reeds.slotLoad[slot]) reeds.change(slot, 0, seconds(now,sr));
         advance(now,sr);
         down[slot]={};
         held &= ~(1u<<slot);

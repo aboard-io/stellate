@@ -45,9 +45,42 @@ struct Tongue {
         return x;
     }
 };
+// A felt stop excites one short, low vibration, with no broadband impulse
+// in the output. The second contact on closing is quieter.
+struct Pallet {
+    float a, b, x, y, impulse;
+    int left, duration;
+    void set(double sr, double hz, float force) {
+        const double loss = s88m::exp(-1 / (.006 * sr));
+        a = float(2 * loss * s88m::cos(2 * PI * hz / sr));
+        b = float(loss * loss);
+        impulse = force * float(s88m::sin(2 * PI * hz / sr));
+        duration = int(.055 * sr);
+        strike(1);
+    }
+    void strike(float strength) {
+        y -= strength * impulse;
+        left = duration;
+    }
+    float tick() {
+        if (!left) return 0;
+        --left;
+        const float z = a * x - b * y;
+        y = x;
+        x = z;
+        return z;
+    }
+};
+
 struct Bank {
+    Pallet pallet;
+    int wait;
+    bool speaking, started;
+    float response, split, center, colour, colourK, shade;
     Tongue reeds[2];
-    float flow[2], target, pressure, airRate, mix, mixT, rest, restT, thick, leak, kUp, kDown, size, grow, rate, share, kick, hiss, dc, dcy, dcr, hp, hpK, gain, drive, ring;
+    float flow[2], target, pressure, airRate, mix, mixT, rest, restT;
+    float thick, leak, kUp, kDown, size, grow, rate, share, hiss;
+    float dc, dcy, dcr, hp, hpK, gain, drive, ring;
     int model;
     float own, shift;    // (this reed, this time: how soon its pallet opens. own: as thrown; shift: by as much as there is a player)
     Biquad air, down, mouth;
@@ -59,9 +92,94 @@ struct Bank {
 };
 static_assert(sizeof(Bank) <= stateBytes, "the free reeds' state fits an operator's");
 
+// Keyboard free reeds and the harmonica. Start from the same tongue and
+// slot dimensions as before. Only the supply and the valves are different.
+void voiceBank(Bank& s, const Ctl& c, double hz, float vel, bool first) {
+    const bool mouth = s.model == 1, reservoir = s.model == 2;
+    const float soft = 1 - vel, damp = clip(c.damping, 0, 1);
+    const float bass = clip(float(180 / hz), .14f, 2.f);
+    if (first) {
+        touch::Dice d(c.gesture());
+        s.noise.s = d.s;
+        s.own = d.bi();
+        s.response = 1 + .22f * s.own;
+        // The second tongue has a longer path and a different compliance.
+        // It cannot accumulate phase until the pallet clears its slot.
+        const float lag = (.002f + .004f * d.uni()) * (1 + bass + soft);
+        s.wait = int(c.sr * lag);
+        s.reeds[1].v *= .65f + .45f * d.uni();
+        // The tuning belongs to the key, independently of the stroke.
+        // Parallel equal-strength banks would null whole groups of partials.
+        touch::Dice key(uint32_t(c.note) * 0x53b1u + 3u);
+        const float spread = .68f + .58f * key.uni();
+        s.split = mouth ? 1.12f : 1 + (reservoir ? .0012f : .0039f) * spread;
+        if (!mouth) {
+            const float force = .034f * vel * (1 + .24f * s.own);
+            s.pallet.set(c.sr, 165 + 60 * d.uni(), force);
+        }
+        s.speaking = true;
+        s.colourK = float(1 - s88m::exp(-2 * PI * 1550 / c.sr));
+    }
+    if (s.speaking && !c.held && !mouth) s.pallet.strike(-.47f);
+    s.speaking = c.held;
+    const float touch = std::min(1.5f, c.touch);
+    const float effort = clip(c.pos / .866f * c.supply, 0, 1.57f);
+    s.target = c.held ? effort * s.share * (1 + .046f * touch * s.own) : 0;
+    // A small pressure differential takes longer to clear the valve.
+    // The reservoir filters pump motion even after the valve has opened.
+    const float open = (.006f + .004f * bass + (mouth ? .075f : .047f) * soft * soft)
+        * s.response / (.45f + .55f * effort);
+    const float ramp = reservoir && s.pressure > .8f * s.target ? .105f : open;
+    const float decay = (.021f + .033f * bass) / (1 + 1.6f * damp);
+    s.airRate = float(1 - s88m::exp(-1 / (c.sr * (c.held ? ramp : decay))));
+    s.ring = float(1 / (2 * c.sr * decay));
+    // A tongue is flat until the swing is established. Extra air loads it
+    // again. Both reeds follow bends, including the mouth's GAP control.
+    const float full = s.size * s.size * s.target;
+    const float load = (mouth ? 6.f : 4.f) * (1 - effort) + .44f * touch * s.own;
+    for (int k = 0; k < 2; ++k) {
+        auto& reed = s.reeds[k];
+        const float radius2 = reed.x * reed.x + reed.v * reed.v;
+        const float rising = c.held ? clip(1 - radius2 / (.001f + full), 0, 1) : 0;
+        const double pitch = hz * (1 + .00057762 * (load - 4.8f * rising));
+        reed.tune(k ? std::min(pitch * s.split, .36 * c.sr) : pitch, 2 * c.sr);
+    }
+    s.grow *= float(std::max(1., 78 / hz)) / s.response;
+    if (s.model == 0) {
+        // Keep the dry rank forward in the middle of BANK. The endpoints
+        // still select either rank alone. Match power for unrelated phases.
+        const float dry = s.mixT, wet = 1 - dry;
+        // A single rank loses more at a soft attack. Balance the octave
+        // registration against the paired ranks without changing the joins.
+        const float single = (dry - wet) * (dry - wet);
+        s.gain *= .94f + single * (.10f + .29f * soft);
+        s.mixT += .8f * dry * wet;
+        const float other = 1 - s.mixT;
+        s.gain *= std::sqrt((dry * dry + wet * wet) / (s.mixT * s.mixT + other * other));
+    }
+    // Recover the low-pressure loss through the reservoir and mouth.
+    if (reservoir) s.gain *= 1.055f + .24f * soft;
+    if (mouth) s.gain *= .94f + .18f * soft;
+    s.drive = clip(.48f * (1 - effort) + .23f * soft + .38f * damp, -.18f, .85f);
+    if (mouth) {
+        // Tongue position shortens the oral cavity. Closing the hands
+        // lowers the outlet resonance and masks the direct high partials.
+        const float cup = damp;
+        const float center = (2350 - 1350 * c.posY) * (1 - .53f * cup);
+        if (first || center != s.center) {
+            s.mouth.bandpass(center, 1.25 + cup, 1, c.sr);
+            s.center = center;
+        }
+        s.mouthK = .27f + .72f * cup;
+    }
+}
+
 void controlBank(Mem m, const Ctl& c, bool first) {
     auto& s = state<Bank>(m);
-    if (first) s.model = c.wave >= PHYS_MOUTH_ORGANS ? c.wave - PHYS_MOUTH_ORGANS + SHO_REED : c.wave == PHYS_MELODICA ? 3 : std::clamp(c.wave - 13, 0, 2);
+    if (first) {
+        s.model = c.wave >= PHYS_MOUTH_ORGANS ? c.wave - PHYS_MOUTH_ORGANS + SHO_REED
+            : c.wave == PHYS_MELODICA ? 3 : std::clamp(c.wave - 13, 0, 2);
+    }
     const bool piped = s.model >= SHO_REED;
     const FreeDef& D = DEFS[s.model];
     const double fx = double(c.note - D.low) / double(D.hi - D.low), sr2 = 2 * c.sr; // (run at twice the rate)
@@ -69,13 +187,18 @@ void controlBank(Mem m, const Ctl& c, bool first) {
     const float gap = c.posY;
     const double hz = clip(float(c.hz), 16, float(.36 * c.sr));
     const double hz0 = hz * double(1 - D.bend * (gap - .5f));
-    s.reeds[0].tune(hz0, sr2);
-    s.reeds[1].tune(std::min(hz * double(D.two), .36 * c.sr), sr2);
+    if (s.model >= 3) {
+        s.reeds[0].tune(hz0, sr2);
+        s.reeds[1].tune(std::min(hz * double(D.two), .36 * c.sr), sr2);
+    }
     // ---- the player's air: BREATH and the key's velocity
     // (under its threshold a tongue lies still: the softest touches keep just over it, and are shaded the rest of the way)
     const float vel0 = clip(c.vel, 0, 1), under = vel0 < .33f ? .33f - vel0 : 0.f, vel = vel0 + .9f * under;
-    if (first) { touch::Dice d(c.loose > 0 ? c.dice : c.gesture()); s.own = .55f * d.throw_(); } // (thrown for every note: PLAYER may be turned up under it)
-    s.shift = c.loose > 0 ? float(s88m::exp2(double(std::min(1.5f, c.loose) * s.own))) : 1.f;
+    if (first && s.model >= 3) {
+        touch::Dice d(c.loose > 0 ? c.dice : c.gesture());
+        s.own = .55f * d.throw_();
+    }
+    s.shift = s.model >= 3 && c.loose > 0 ? float(s88m::exp2(double(std::min(1.5f, c.loose) * s.own))) : 1.f;
     s.share = float(s88m::pow(double(.32f + .864f * vel), FITP("uv", fit(fitted::FREE_UV))));
     s.target = c.held ? clip(c.pos, 0, 1) / .866f * s.share : 0; // (BREATH 110: as fitted)
     // ---- the tongue: its rest over the slot (GAP), the slot's depth, the leak round its edges, against its swing
@@ -98,10 +221,15 @@ void controlBank(Mem m, const Ctl& c, bool first) {
     }
     s.rate = float(1 - s88m::exp(-1 / (.006 * c.sr)));
     // (soft notes are leaned into: recorded, 80 to 150 ms to speak at pp, 25 to 50 at ff; the lungs slower than the bellows)
-    const double lean = c.held ? (s.model == 1 || s.model >= 3 ? 12 : 6) * double((1 - vel) * (1 - vel)) : 0;
-    s.airRate = float(1 - s88m::exp(-1 / (.0075 * (1 + lean) * double(s.shift) * c.sr)));
-    s.gain = 1.2f * float(s88m::pow(10.0, -double(under))) * float(s88m::pow(double(.32f + .864f * vel), FITP("lvlv", fit(fitted::FREE_LVLV)))) * (1 - .5f * clip(c.damping, 0, 1))
-        * float(s88m::exp(.11513 * FITP("even", fit(fitted::FREE_EVEN)) * s88m::log2(hz0 / 440))); // (the maker's voicing: dB an octave, so the keyboard is level)
+    if (s.model >= 3) {
+        const double lean = c.held ? 12 * double((1 - vel) * (1 - vel)) : 0;
+        s.airRate = float(1 - s88m::exp(-1 / (.0075 * (1 + lean) * double(s.shift) * c.sr)));
+    }
+    // Maker's voicing, in dB per octave.
+    s.gain = 1.2f * float(s88m::pow(10.0, -double(under)))
+        * float(s88m::pow(double(.32f + .864f * vel), FITP("lvlv", fit(fitted::FREE_LVLV))))
+        * (1 - .5f * clip(c.damping, 0, 1))
+        * float(s88m::exp(.11513 * FITP("even", fit(fitted::FREE_EVEN)) * s88m::log2(hz0 / 440)));
     if (first) {
         s.radi.set(piped ? PIPE_RAD[s.model - SHO_REED] : radiation::FREE_RAD[s.model], c.sr);
         s.air.bandpass(2600, .5, 1, c.sr);
@@ -114,6 +242,10 @@ void controlBank(Mem m, const Ctl& c, bool first) {
         const float k = float(FITP("kick", fit(fitted::FREE_KICK))) * (.3f + .7f * vel) * (c.loose > 0 ? clip(1 / (s.shift * s.shift), .8f, 1.5f) : 1.f);
         for (auto& r : s.reeds) { r.x = 0; r.v = k; }
     }
+    if (s.model < 3) {
+        voiceBank(s, c, hz0, vel, first);
+        if (first) s.mix = s.mixT;
+    }
 }
 void startBank(Mem m, const Ctl& c) { state<Bank>(m).noise.s = c.seed | 1; controlBank(m, c, true); }
 void blockBank(Mem m, const Ctl& c) { controlBank(m, c, false); }
@@ -121,7 +253,7 @@ void blockBank(Mem m, const Ctl& c) { controlBank(m, c, false); }
 // a corner rounded over what the tongue moves in a sample, so the pulse's edge does not alias
 inline float corner(float x, float w) { return x > w ? x : x < -w ? 0.f : (x + w) * (x + w) / (4 * w); }
 
-float stepBank(Mem m, float pm) {
+template<bool played> float stepBank(Mem m, float pm) {
     auto& s = state<Bank>(m);
     s.mix += (s.mixT - s.mix) * s.rate;
     s.rest += (s.restT - s.rest) * s.rate;
@@ -130,6 +262,11 @@ float stepBank(Mem m, float pm) {
     const float size = p > .02f ? s.size * root : 0.f; // (the swing grows as the root of the pressure over its threshold)
     const float n = s.noise.bi(), eddy = s.air.run(n);
     float y = 0;
+    const float growth = s.grow * (.35f + .65f * std::min(p, 1.5f));
+    const float kick = DEFS[s.model].shake * p * n + .02f * pm;
+    if (played && s.speaking && p > .06f) s.started = true;
+    const bool waiting = played && s.wait > 0;
+    if (waiting && s.started && s.speaking) --s.wait;
     for (int i = 0; i < 2; ++i) {
         float q = 0;
         for (int k = 0; k < 2; ++k) {
@@ -137,7 +274,14 @@ float stepBank(Mem m, float pm) {
             if (w < .004f) continue;
             auto& r = s.reeds[k];
             const float was = r.x;
-            const float x = r.step(size, s.grow * (.35f + .65f * std::min(p, 1.5f)), DEFS[s.model].shake * p * n + .02f * pm);
+            float x = was;
+            if (!played) x = r.step(size, growth, kick);
+            else if (s.started && (!k || !waiting)) {
+                // Let the spring run freely as the pallet shuts. Freezing
+                // it below threshold would store energy for a later swell.
+                x = s.speaking && p > .06f ? r.step(size, growth, kick)
+                                           : r.step(0, s.ring, 0);
+            }
             const float h = x + s.rest, d = std::abs(x - was) * 1.2f + 1e-3f;
             const float slit = s.leak + corner(h, d) + corner(-h - s.thick, d);
             const float u = slit * root * (1 + s.hiss * eddy);
@@ -159,14 +303,22 @@ float stepBank(Mem m, float pm) {
         m.buf[s.w & (memLen - 1)] = in; ++s.w;
         out = in;
     }
-    const float o = s.radi.run(out * s.gain);
+    float o = s.radi.run(out * s.gain);
+    if (played) {
+        const float shade = s.drive + .36f * std::max(0.f, 1 - p * 1.6f);
+        s.shade += s.rate * (shade - s.shade);
+        s.colour += s.colourK * (o - s.colour);
+        o += s.shade * (s.colour - o);
+        if (s.model == 1) o += s.mouthK * s.mouth.run(o);
+        else o += s.pallet.tick();
+    }
     return o == o ? clip(o, -4, 4) : 0.f;
 }
 }
-const Model ACCORDION = { "ACCORDION", startBank, blockBank, stepBank };
-const Model HARMONICA = { "HARMONICA", startBank, blockBank, stepBank };
-const Model REED_ORGAN = { "REED ORGAN", startBank, blockBank, stepBank };
-const Model SHO = { "SHO", startBank, blockBank, stepBank };
-const Model KHAEN = { "KHAEN", startBank, blockBank, stepBank };
-const Model MELODICA = { "MELODICA", startBank, blockBank, stepBank };
+const Model ACCORDION = { "ACCORDION", startBank, blockBank, stepBank<true> };
+const Model HARMONICA = { "HARMONICA", startBank, blockBank, stepBank<true> };
+const Model REED_ORGAN = { "REED ORGAN", startBank, blockBank, stepBank<true> };
+const Model SHO = { "SHO", startBank, blockBank, stepBank<false> };
+const Model KHAEN = { "KHAEN", startBank, blockBank, stepBank<false> };
+const Model MELODICA = { "MELODICA", startBank, blockBank, stepBank<false> };
 }

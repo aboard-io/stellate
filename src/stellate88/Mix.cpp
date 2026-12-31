@@ -162,6 +162,9 @@ void TrackTrim::process(const Song& S, float* const* L, float* const* R, const f
         // silent-block trim shortcut too, or the NEXT block jumps in gain
         // when the last trace of the original attack disappears.
         const auto& patch = tr.sound(pg);
+        // Keep applying the trim down to silence. A reed tail below the
+        // meter threshold can share a callback with a much louder sample.
+        if (tr.mode != MODE_DRUMS && sharedReed(patch.ops[0])) s.quiet = pk == 0;
         const float wear = patch.age;
         if (wear > 0 && wear < 1 && patch.bits > 12 && !strings[t]) {
             const float dry = pk / (1 - wear);

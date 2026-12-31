@@ -45,8 +45,11 @@ kind::Lfo* Engine::kindLfo(const OpState& s, const Op& o, const Voice& v) {
 Throw Engine::throwFor(int t, int flags) const {
     const TrackRt& rt = trk[size_t(t)];
     const float rate = float(std::max(1.0, rt.nextPos >= 0 && playing ? bpmNear(rt.nextPos) : double(bpm)) / 15);
+    const double place = rt.nextPos < 0 ? -1
+        : rt.nextPlace >= 0 ? double(rt.nextPlace) : scorePlace(rt.nextPos);
     return { hash32(cur->song.seed, uint32_t(t), 0, 0x70C4u) | 1u, std::fabs(rt.nextLen) / rate, rate, rt.nextPos >= 0 ? rt.nextPos + wentBack : -1,
-        rt.nextPos >= 0 ? leaning(t, rt.nextPlace >= 0 ? double(rt.nextPlace) : scorePlace(rt.nextPos)) : 0.f, uint8_t(flags >> NOTE_JOIN & 3), std::min(1.f, scoring()) };
+        place >= 0 ? leaning(t, place) : 0.f, uint8_t(flags >> NOTE_JOIN & 3),
+        std::min(1.f, scoring()), false, place };
 }
 // By the place the song has come to; with the song stopped, by the clock. No key has a say in it
 const Chest& Engine::windOf(int t, uint64_t now) {
@@ -176,7 +179,9 @@ static void struckBy(kind::Ctl& c, const Op& o, const touch::Stroke& s) {
     c.pairs = std::min(.3f, k * w->pairs);
     c.wet = std::min(1.f, k) * s.wet;
 }
-static bool hasBellows(const Op& o) { return o.type == OP_PHYS && kind::freeReed(o.wave) && o.wave != 14 && o.wave != kind::PHYS_MELODICA && o.wave != kind::PHYS_MOUTH_ORGANS + 1; }
+static bool hasBellows(const Op& o) {
+    return o.type == OP_PHYS && o.wave == kind::PHYS_MOUTH_ORGANS;
+}
 static float dB(float x) { return s88m::exp(.1151293f * x); }
 // Between two notes (a slide, a bend, a tube changing length) nothing holds the sound as a settled note does: the pressure eases
 // and the tone darkens by up to 2 dB, back as it arrives.
@@ -248,7 +253,7 @@ static void blownBy(kind::Ctl& c, const Op& o, const touch::Stroke& s, float tim
     touch::Dice d(s.dice ^ 0x3C6EF372u);
     c.shakeWait = .25f + std::min(1.f, k) * (.5f * d.uni() - .08f); c.shakeRate = 1 + .10f * k * bow::restless(s.dice ^ 0x1f3u, .8 * double(time)); c.shakeDeep = 1 + std::min(1.f, k) * (.9f * d.uni() - .5f);
 }
-// free reeds: a bellows for all of them, or one breath
+// The melodica and bamboo mouth organs retain their own breath.
 static void reedsBy(kind::Ctl& c, const Op& o, const touch::Bellows& b, const touch::Stroke& s, float time) {
     const float k = c.touch;
     float push, cents;
@@ -367,6 +372,16 @@ static void pluckedTouch(kind::Ctl& c, const Gesture& g, bool oud) {
 static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Chest& wind,const Gesture& g,
                     const Patch& patch,const float* lanes) {
     if (o.type==OP_BUILT) c.lanes=lanes;
+    if (sharedReed(o) && g.slot >= 0 && !c.drum) {
+        const float touch = patch.player * .02f;
+        const float since = c.now > p.attack ? float(double(c.now - p.attack) / c.sr) : 0;
+        c.touch = touch;
+        c.supply *= p.reeds.pressure(c.now, c.sr, p.seconds(c.now, c.sr), since,
+                                    o.wave, touch);
+        if (c.lean != 0) c.supply *= dB(.75f * touch * c.lean);
+        if (o.wave == 13) c.hz *= 1 + .00034 * touch * p.reeds.direction;
+        return;
+    }
     if (patch.player<=0 || g.slot<0 || c.drum) return;
     // Keep the player's breath and lip steadier on the shortest shehnai
     // fingerings, where small pressure changes move the pitch most.
@@ -469,7 +484,7 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Chest& win
             if (!paired) c.posY=kind::clip(c.posY+touch*.009f-c.shift*onset*.024f,0,1);
             if (!paired || g.connection>0 || c.touch>0)
                 c.tongue=kind::clip(o.cons*.01f*(1-(paired?.18f:.58f)*c.connection)+(paired?0.f:.04f*touch)+(paired?.6f:1.f)*(.10f*c.loose-.06f*std::min(1.5f,c.touch)*c.wet),0,1);
-        } else if (o.type==OP_PHYS && ((o.wave>=13 && o.wave<=15) || o.wave==kind::PHYS_MELODICA)) c.pos*=o.wave==14||o.wave==kind::PHYS_MELODICA?c.air:c.supply;
+        } else if (o.type == OP_PHYS && o.wave == kind::PHYS_MELODICA) c.pos *= c.air;
         if (c.touch>0 && o.type==OP_PHYS && kind::freeReed(o.wave)) reedsBy(c,o,wind,g.hit,time);
     }
     if (c.touch > 0 && onBow(o)) {
@@ -531,6 +546,14 @@ ExprValues Engine::expression(const Voice& v) const { return noteValues(v); }
 // what a patch of units may hear besides the note (Graph.h): the instrument's knobs, and the track named in
 // Neural 9's inputs, as it was mixed a block ago, before its fader and its mute (TRACK IN)
 void Engine::tell(kind::Ctl& c, const Op& o, const Voice& v) const {
+    c.x = expression(v);
+    if (sharedReed(o) && v.t >= 0 && v.t < numTracks) {
+        const auto& track = trk[size_t(v.t)];
+        const int cc = track.sampler.cc[11];
+        const float pedal = cc ? float(cc - 1) / 127 : track.reedExpression;
+        const float wheel = std::max(track.modWheel, modWheelUi);
+        c.supply = pedal * (1 + .23f * wheel + .28f * c.x.press);
+    }
     c.over = overKey(v); // (every block: the second finger comes down, or goes, while the note sounds)
     const int i = int(c.now - sampleClock);
     c.wide = kind::ownsEnvelope(o.type) && (o.env.over || o.env.m.n > 0);
@@ -607,7 +630,12 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
     if (v.t >= 0 && v.t < numTracks) {
         // (two operators, or two pads, struck by one note are two players: alike they would add up as one twice as loud)
         const uint32_t which = uint32_t(&s - v.ops) + 4 * uint32_t(v.pad + 1);
-        c.who = diceAt(v.t, trk[size_t(v.t)].starts, 0x6E57u + uint32_t(note) + 128 * which) | 1u;
+        const auto& track = trk[size_t(v.t)];
+        const uint32_t salt = 0x6E57u + uint32_t(note) + 128 * which;
+        if (sharedReed(o) && track.nextPos >= 0) {
+            const uint32_t place = touch::tick(scorePlace(track.nextPos));
+            c.who = hash32(cur->song.seed, uint32_t(v.t), place, salt) | 1u;
+        } else c.who = diceAt(v.t, track.starts, salt) | 1u;
     }
     // The track RNG also feeds control-rate modulators. A split host
     // block must not change the next hair contact or pluck.
@@ -618,7 +646,6 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
     c.posZ = kind::clip(o.posZ / 127, 0, 1);
     c.drum = (v.pad >= 0);
     c.track = v.t;
-    c.x = expression(v);
     if (patchOf(v).body.anchored) qualities(c,o,patchOf(v).body);
     if (v.t >= 0 && v.t < numTracks) {
         const auto& rt=trk[size_t(v.t)];
@@ -679,7 +706,6 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
     c.held = s.st == 1 || s.st == 2 || (s.st == 4 && o.env.ring && !s.fast);
     c.drum = (v.pad >= 0);
     c.track = v.t;
-    c.x = expression(v);
     if (patchOf(v).body.anchored) qualities(c,o,patchOf(v).body);
     if (v.t >= 0 && v.t < numTracks) {
         const auto& rt=trk[size_t(v.t)];

@@ -52,6 +52,11 @@ struct MixStatus {
     bool masterEq = false;
 };
 
+// The octave registration uses two accordion operators.
+inline bool sharedReed(const Op& o) {
+    return o.type == OP_PHYS && o.wave >= 13 && o.wave <= 15;
+}
+
 bool stringPatch(const Patch& p);
 
 class TrackTrim {

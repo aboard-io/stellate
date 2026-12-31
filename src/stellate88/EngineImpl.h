@@ -350,6 +350,7 @@ struct Engine::TrackRt : LiveRt {
     bool quiet = false;             // its notes were muted at the last block
     int nextBy = -1;                // the track whose note is starting
     StruckNotes struck;             // (this block's notes at their samples)
+    float reedExpression = 1; // CC11 in a free MIDI part
     Performer performer, before; // (before: as the last take left it, for the notes of that take still ringing out)
     // the hand that slides (SlideHand.h): its moves since PLAY, the sample the last began on, and that one's dice
     uint32_t moves = 0, moveSeed = 1;

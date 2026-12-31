@@ -1400,8 +1400,13 @@ void Engine::lift(int t, int note, int rvel, uint32_t own, bool left, bool wasPo
                 if (gone && note == v.note) { v.own = v.stackOwn[k]; v.by = v.stackBy[k]; follows(v); }
                 if (gone && note == v.note && v.stack[k] != note) {
                     v.note = v.stack[k];
-                    if (v.gesture.slot>=0)
-                        v.gesture=trk[size_t(t)].performer.press(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,i,reg(v.t, v.note),v.vel,true,v.gesture.hand>=0,throwFor(t));
+                    if (v.gesture.slot >= 0) {
+                        auto hand = throwFor(t);
+                        hand.reed = sharedReed(patchOf(v).ops[0]);
+                        const auto now = sampleClock + uint64_t(std::max(0, blockPos));
+                        v.gesture = trk[size_t(t)].performer.press(now, sr, v.snd, i,
+                            reg(v.t, v.note), v.vel, true, v.gesture.hand >= 0, hand);
+                    }
                     v.pitchTarget = keyPitch(v.t, v.note);
                     if (patchOf(v).glideMode == GM_SLIDE || (v.move.on && v.glideMs <= 0)) v.pitch = v.pitchTarget;
                     if (v.layer < 0) moveHand(v, patchOf(v), v.pitch, false);
@@ -1532,6 +1537,7 @@ void Engine::allOff() {
     singersStop();
     for (auto& rt : trk) {
         rt.sampler.reset();
+        rt.reedExpression = 1;
         // Voice::stop returns sampler heads and lets the final frame decay.
         rt.lastVoice = -1;
         std::memset(rt.keys, 0, sizeof rt.keys), rt.struck.none();
@@ -2027,8 +2033,9 @@ void Engine::trackTail(int t, int i0, int i1, bool any) {
         return;
     }
     const Track& track = cur->song.tracks[size_t(t)];
-    const bool strings = track.mode != MODE_DRUMS &&
-        stringPatch(track.sound(track.soundOk(rt.snd)));
+    const auto& sound = track.sound(track.soundOk(rt.snd));
+    const bool continuous = track.mode != MODE_DRUMS &&
+        (sharedReed(sound.ops[0]) || stringPatch(sound));
     const float R = 1 - float(2 * PI * 5 / sr);
     for (int c = 0; c < 2; ++c) {
         float* b = &trackBuf[size_t((t * 2 + c) * maxBlock)];
@@ -2038,9 +2045,9 @@ void Engine::trackTail(int t, int i0, int i1, bool any) {
             y1 = x - x1 + R * y1;
             x1 = x;
             b[i] = y1;
-            // A ringing string can cross the silence threshold
+            // A ringing note can cross the silence threshold
             // mid-buffer. Snap its DC history on that sample.
-            if (strings) {
+            if (continuous) {
                 if (std::abs(y1) < 1e-15f) y1 = 0;
                 if (std::abs(x1) < 1e-15f) x1 = 0;
             }
