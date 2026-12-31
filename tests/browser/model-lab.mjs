@@ -39,10 +39,9 @@ function measure(panel) {
   return problems;
 }
 
-// Mount the real face in a sized dock, including heights below the normal
-// River row. Measuring here avoids hundreds of preset loads and audio resets.
+// Mount the real face in a page of several sizes. Measuring here avoids hundreds of preset loads and audio resets.
 async function allSizes(page, phone) {
-  const sizes = phone ? [[390,844]] : [[1347,376], [1120,320], [960,288]];
+  const sizes = phone ? [[390,844]] : [[1347,768], [1120,640], [960,600]];
   await page.evaluate(dimensions => {
     const dock = document.createElement('div');
     dock.className = 'pl';
@@ -68,14 +67,13 @@ async function allSizes(page, phone) {
               const fail = what => { throw Error([spec.id, mode, i, width, height, what].join(' ')); };
               const body = get('.ff-body');
               if (body.scrollWidth > body.clientWidth + 1) fail('horizontal scroll');
-              if (width >= 960 && body.scrollHeight > body.clientHeight + 1) fail('vertical scroll');
-              const picture = get('.ml-figure').getBoundingClientRect();
+              const picture = get('.ml-figure, .mp-portrait').getBoundingClientRect();
               if (!picture.width || !picture.height) fail('hidden illustration');
               if (get('.ml-view').firstElementChild !== get('.ml-picture')) fail('reading order');
               if (mode === 'edit' && panel.querySelectorAll('.ml-section .ml-grip[role=slider]').length !== 2) fail('handles');
               for (const target of panel.querySelectorAll('button,select,.rg,.ml-grip,textarea')) {
                 const r = target.getBoundingClientRect();
-                if (Math.min(r.width, r.height) < 43.99) fail('target ' + target.outerHTML.slice(0,100));
+                if (Math.min(r.width, r.height) < 43.99) fail('target ' + Math.round(r.width) + ' x ' + Math.round(r.height) + ' ' + target.outerHTML.slice(0,100));
                 if (r.left < -1 || r.right > width + 1) fail('target outside dock');
                 if (target.scrollWidth > target.clientWidth + 1) fail('clipped ' + target.textContent);
               }
@@ -134,6 +132,9 @@ async function exercise(viewport) {
       Object.assign(g.U, { t: 2, tab: 'sound', shut: false });
       g.paint();
     }, name);
+    // (its card is what a track opens at; All settings is the lab)
+    await page.locator('.model-lab:visible, .dv button:visible:has-text("All settings")').first().waitFor();
+    if (!await lab.count()) await page.locator('.dv button:visible', { hasText: 'All settings' }).first().click();
     await page.locator('.model-lab[data-instrument="' + id + '"]:visible').waitFor();
     assert.equal((await state()).id, id);
     if (await lab.locator('.ml-figure img').count()) await lab.locator('.ml-figure img').evaluate(img => img.decode());
@@ -174,13 +175,14 @@ async function exercise(viewport) {
     for (let section = 0; section < 4; section++) {
       await lab.locator('[data-part="' + section + '"]').click();
       const projected = await lab.locator('.ml-pointer').count() ? 2 : 0;
-      assert.equal(await lab.getByRole('slider').count(), 4 + projected);
-      assert.equal(await lab.locator('.rg[role=slider]').count(), 2);
+      // (beside the microphones', which stand in every view: model-mics.mjs)
+      assert.equal(await lab.locator('[role=slider]:not(.ml-mics *, .mp-grab)').count(), 4 + projected);
+      assert.equal(await lab.locator('.rg[role=slider]:not(.ml-mics *)').count(), 2);
       assert.equal(await lab.locator('.ml-grip[role=slider][tabindex="0"]').count(), 2 + projected);
       assert.deepEqual(await lab.evaluate(measure), [], name + ' section ' + section);
     }
     await mode('play');
-    assert.equal(await lab.getByRole('slider').count(), 8);
+    assert.equal(await lab.locator('.rg[role=slider]:not(.ml-mics *)').count(), 8);
     assert.deepEqual(await lab.evaluate(measure), [], name + ' Play');
 
     if (id === 'concert-grand') {

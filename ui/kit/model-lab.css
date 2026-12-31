@@ -327,7 +327,7 @@
 .ml-grip, .ml-tool { touch-action: none }
 /* Allow for viewBox scaling on a phone without enlarging the drawn knobs. */
 @media (pointer: coarse) {
-  .model-lab .ml-grip > rect { x: -42px; y: -42px; width: 84px; height: 84px }
+  .model-lab .ml-grip > rect { x: -47px; y: -47px; width: 94px; height: 94px }
 }
 .ml-tool { cursor: move }
 .ml-grip:focus-visible circle:last-of-type { stroke: #122436; stroke-width: 2.5 }
