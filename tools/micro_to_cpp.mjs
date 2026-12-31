@@ -10,6 +10,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { programs } from './micro-programs.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const UI = join(ROOT, 'ui');
@@ -461,7 +462,7 @@ function main() {
     if (!canTranspile(MC, p)) throw new Error('Program cannot be AOT transpiled: ' + progPath);
     entries.push([nameOverride || p.name || 'prog', p]);
   } else {
-    for (const [nm, p] of Object.entries(MC.PORTED)) {
+    for (const [nm, p] of Object.entries({ ...programs(true), ...MC.PORTED })) {
       if (canTranspile(MC, p)) entries.push([nm, p]);
     }
   }

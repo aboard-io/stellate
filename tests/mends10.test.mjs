@@ -10,14 +10,18 @@ const tr = (t=1) => M.song.tracks[t];
 const slot = (t=1) => T.stands.slotAt(M.song,t);
 const ink = (t=1) => K.of(tr(t));
 function fresh() { m.fresh(); A.selectTrack(1); }
+/** @param {string} id @param {object} [args] */
 async function go(id,args) {
   const r = await did(id,args);
   assert.equal(r.threw,'',id);
   assert(r.ok,id+' '+r.why);
 }
+/** @param {string} kind */
 const add = kind => go('room.add',{kind});
 const draw = () => go('chalk.draw',{t:1,strokes:[{k:0,m:[0,6000,90,256,6000,90]}]});
+/** @param {number} grid */
 const slice = grid => go('chalk.slice',{t:1,list:[0],grid,triplets:grid<1});
+/** @param {(number|string)[]} path @param {unknown} x */
 const set = (path,x) => assert(Doc.dispatch([O.set(path,x)],{label:'Test'}));
 const notes = () => tr().patterns[0].notes;
 test('1 copy has no inherited cable',async()=>{
@@ -48,6 +52,17 @@ async function shifted(){
   await go('chalk.draw',{t:1,strokes:[K.stroke(0,[[1.6,6000,90]])]});
   await go('session.switch',{t:1,k:0,p:1});
   await go('track.lock',{t:1,grid:4,time:100});
+  // Today's strokes keep the rhythm they were written with.
+  assert(K.saved(M.song,1));
+  assert.equal(tr().patterns[1].notes[0].o,-41);
+  // A legacy drawing has no pinned rhythm. Exercise that fallback too.
+  const old=structuredClone(M.song);
+  const track=old.tracks[1];
+  delete track.lock.rhythm;
+  for(const sheet of [track.chalk, track.patterns[1].chalk])
+    for(const q of sheet.strokes) delete q.lock;
+  m.load(JSON.stringify(old));
+  A.selectTrack(1);
   assert(!K.saved(M.song,1));
 }
 test('7 clear after lock',async()=>{
@@ -92,13 +107,22 @@ test('14 sliced ends stay put',async()=>{
   assert(!w.S88C.when('chalk.unslice',{t:1}),'Return to line would restore the erased head');
 });
 test('14 rub visible ink after lock',async()=>{
-  await shifted(); await go('chalk.rub',{t:1,path:[[1.6,6000]],wide:.1,high:100});
+  await shifted();
+  const rub={t:1,path:[[1.6,6000]],wide:.1,high:100};
+  await go('chalk.rub',rub);
+  assert.deepEqual(tr().patterns[1].notes.map((/** @type {{s:number,o:number,l:number}} */ {s,o,l})=>[s,o,l]),[[2,-30,.89]]);
+  Doc.undo();
+  await go('chalk.rub',{...rub,whole:true});
   assert.equal(tr().patterns[1].notes.length,0);
 });
 test('14 rub only one offset',async()=>{
   fresh(); set(['tracks',1,'patterns',0,'notes'],[-33,33].map(o=>M.note({s:1,o,n:60,l:.1,v:90})));
   await go('chalk.rub',{t:1,path:[[.67,6000]],wide:.1,high:100});
-  assert.deepEqual(notes().map(n=>n.o),[33]);
+  assert.deepEqual(notes().filter((/** @type {{s:number}} */ n)=>n.s===1).map((/** @type {{o:number}} */ n)=>n.o),[33]);
+  // Only the first occurrence is rubbed. Check every other pass.
+  const pattern=tr().patterns[0];
+  const repeats=Array.from({length:pattern.len/16-1},(_,i)=>1+16*(i+1));
+  assert.deepEqual(notes().map((/** @type {{s:number,o:number}} */ n)=>[n.s,n.o]),[[1,33],...repeats.flatMap(s=>[[s,-33],[s,33]])]);
 });
 test('V14 drag to a distant cell',async()=>{
   fresh(); await go('note.add',{notes:[{s:0,n:60,l:1,v:80}]});
@@ -364,7 +388,8 @@ test('a tied bow and another hand change the print',async()=>{
   assert(!tr().freeze);
   await go('track.duplicate',{t:1});
   const s=structuredClone(M.song);
-  s.tracks[2].host.state.slot=slot(); m.load(JSON.stringify(s));
+  s.tracks[2].stands=slot(); m.load(JSON.stringify(s));
+  assert.equal(slot(2),slot());
   await freeze(); await go('cell.set',{k:0,t:2,p:-1});
   assert(!tr().freeze);
 });
@@ -466,7 +491,7 @@ function block(file,start,end) {
 test('filmed screens carry feedback forward and reset on rewind',()=>{
   const frame=Function('sec','a',`
     const W={S88RoomCamera:{taking:{still:true}}},documentId=1,stopped=false,reset=false;
-    ${block('video-synth/vision','const first=','a.pending=pending')}
+    ${block('video-synth/vision','const prevSec=','a.pending=pending')}
     return first;
   `);
   assert(frame(0,{}));
@@ -481,7 +506,7 @@ test('preview and export cannot dismiss the live singer retry',async()=>{
     const window={},phone=false,booted=true,banked=null,program={},roms={},ownCards=()=>[];
     ${block('web-backend','const nets =','// LISTEN ON')}
     ${block('web-backend','async function exportRoms','async function offline')}
-    return {give,exportRoms};
+    return {give,exportRoms,cardStatus};
   `)(engine,node,async()=>new Response('card'));
   const list=[[0,engine.singerFile(),0,4]];
   const retry=engine.singerCards[0];
@@ -490,7 +515,9 @@ test('preview and export cannot dismiss the live singer retry',async()=>{
   await api.give({postMessage(){}},list);
   assert.equal(engine.singerCards[0],retry);
   await api.give(node.port,list);
-  assert.equal(engine.singerCards[0].state,'in');
+  assert.equal(engine.singerCards[0]?.state,'loading');
+  api.cardStatus({file:engine.singerFile(),why:''});
+  assert.equal(engine.singerCards[0]?.state,'in');
 });
 test('opening words is navigation and loop changes retire the selected note',async()=>{
   fresh(); await draw(); assert.equal(tr().cur,0);
@@ -503,9 +530,9 @@ test('opening words is navigation and loop changes retire the selected note',asy
   assert.equal(Doc.history.length,count);
   Doc.undo(); assert.equal(ink().strokes.length,0);
   const selection=Function('ops',`
-    let selNote=1,why='edit';
-    ${block('handwriting-sheet',"if (why === 'undo' || why === 'redo' || ops?",'const next = root.S88Doc.whos')}
-    return selNote;
+    let sel=[1],notePick=1,why='edit';
+    ${block('handwriting-sheet',"if (why === 'undo' || why === 'redo' || ops?",'if (!mentioned')}
+    return notePick;
   `);
   for (const path of [['scenes',0,'pats'],['sections',0,'scene'],['tracks',1,'patterns']])
     assert.equal(selection([{path}]),null);

@@ -12,7 +12,7 @@ const g = glass(['ui/kit/frames.js', 'ui/kit/plain.js', 'ui/kit/hold.js', 'ui/mo
   S88Units: { number: String, percent: String, degrees: String, ms: String, seconds: String }, S88D: window.S88D, S88Daw: { plug: (_, f) => { cards = f; } }, S88EnvelopeBox: { places: () => [] },
   innerWidth: 1024, innerHeight: 768, devicePixelRatio: 1, setInterval: noop,
   matchMedia: () => ({ matches: false, addEventListener: noop }),
-  getComputedStyle: () => ({ paddingLeft: '0', paddingRight: '0', paddingTop: '0', paddingBottom: '0', getPropertyValue: () => '7.5px' }),
+  getComputedStyle: () => ({ paddingLeft: '0', paddingRight: '0', paddingTop: '0', paddingBottom: '0', getPropertyValue: (/** @type {string} */ key) => key === '--mod' ? '7.5px' : '' }),
   MutationObserver: class { observe() {} disconnect() {} },
   IntersectionObserver: class { constructor(f) { this.f = f; } observe(target) { this.f([{ target, isIntersecting: true }]); } unobserve() {} }
 });

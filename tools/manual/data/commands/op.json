@@ -49,7 +49,7 @@
     "op.init": {
       "about": "Resets every value of an operator. It keeps its kind and its mangles.",
       "changes": "the values, the envelope and the wave cube path of the operator",
-      "example": "track.select track=2\nop.value operator=0 key=\"unison\" value=4\nop.init operator=0",
+      "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"TABLE\", table: \"ANALOG CUBE\", level: 100}]}}\nop.value operator=0 key=\"unison\" value=4\nop.init operator=0",
       "see": [
         "sound.init",
         "op.kind"
@@ -61,7 +61,7 @@
         "value": "The name, up to 14 characters. Without it, the page asks for a name."
       },
       "needs": "an operator of a modeled kind, such as PIANO, WIND, BRASS, GUITAR or STRUCK",
-      "example": "track.select track=2\nop.kind operator=0 type=\"PIANO\"\nop.keep operator=0 value=\"DARK PIANO\"",
+      "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"PIANO\", level: 100}]}}\nop.keep operator=0 value=\"DARK PIANO\"",
       "see": [
         "sound.keep",
         "preset.load",
@@ -123,7 +123,7 @@
         "value": "The place in the list of sets, counted from 0. [Wave cubes](ref-wavetables.md) lists them, and the song's own sets come last."
       },
       "needs": "a TABLE or VECTOR operator",
-      "example": "track.select track=2\nop.table operator=0 value=30",
+      "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"TABLE\", table: \"ANALOG CUBE\", level: 100}]}}\nop.table operator=0 value=30",
       "see": [
         "op.shape",
         "cube.set"
@@ -203,7 +203,7 @@
         "group": "The name of the instrument, as [the Library](../library.md) has it, such as `\"CELLO\"`."
       },
       "notes": "The kind of the operator does not change. Use `op.kind` with `\"SAMPLE\"` first.",
-      "example": "track.select track=2\nop.kind operator=0 type=\"SAMPLE\"\nop.sample operator=0 group=\"CELLO\"",
+      "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"SAMPLE\", level: 100}]}}\nop.sample operator=0 group=\"CELLO\"",
       "see": [
         "sample.use",
         "op.kind",
@@ -260,7 +260,7 @@
         "i": "0 to 154 in FM6"
       },
       "needs": "an FM6 or FM4 operator",
-      "example": "track.select track=2\nop.kind operator=0 type=\"FM6\"\nfm.value operator=0 number=134 value=4",
+      "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"FM6\", level: 100}]}}\nfm.value operator=0 number=134 value=4",
       "see": [
         "op.kind"
       ]
@@ -271,7 +271,7 @@
         "value": "The name, up to 10 characters."
       },
       "needs": "an FM6 or FM4 operator",
-      "example": "track.select track=2\nop.kind operator=0 type=\"FM6\"\nfm.name operator=0 value=\"GLASS KEYS\"",
+      "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"FM6\", level: 100}]}}\nfm.name operator=0 value=\"GLASS KEYS\"",
       "see": [
         "fm.slotName",
         "fm.export"
@@ -280,7 +280,7 @@
     "fm.export": {
       "about": "Saves an FM voice as a `.syx` file, which the hardware synths of its kind can read.",
       "needs": "an FM6 or FM4 operator",
-      "example": "track.select track=2\nop.kind operator=0 type=\"FM6\"\nfm.export operator=0",
+      "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"FM6\", level: 100}]}}\nfm.export operator=0",
       "see": [
         "fm.exportBank",
         "fm.send",
@@ -290,7 +290,7 @@
     "fm.exportBank": {
       "about": "Saves a `.syx` file of 32 voices: your presets of this kind that are in the category of the sound. With no such presets, the voice of the operator is the first.",
       "needs": "an FM6 or FM4 operator",
-      "example": "track.select track=2\nop.kind operator=0 type=\"FM6\"\nfm.exportBank operator=0",
+      "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"FM6\", level: 100}]}}\nfm.exportBank operator=0",
       "see": [
         "fm.export",
         "fm.bankSave"
@@ -310,7 +310,7 @@
     "fm.send": {
       "about": "Sends an FM voice over MIDI to every connected output.",
       "needs": "an FM6 or FM4 operator, a MIDI output, and the browser's permission to use MIDI",
-      "example": "track.select track=2\nop.kind operator=0 type=\"FM6\"\nfm.send operator=0",
+      "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"FM6\", level: 100}]}}\nfm.send operator=0",
       "see": [
         "fm.export",
         "fm.listen"
@@ -365,7 +365,7 @@
     "fm.slotStore": {
       "about": "Stores the FM voice of the selected sound in a slot of the bank. It replaces the voice that was there.",
       "needs": "an FM operator of the same kind as the bank, FM6 or FM4",
-      "example": "track.select track=2\nop.kind operator=0 type=\"FM6\"\nfm.slotStore slot=0",
+      "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"FM6\", level: 100}]}}\nfm.slotStore slot=0",
       "see": [
         "fm.slotHear",
         "fm.slotName",
@@ -422,7 +422,7 @@
       "needs": "a track that is not AUDIO",
       "changes": "the operator of the sound, and the settings given in `set`",
       "errors": "`op.put REFUSED` on an audio track, or when `k` is not 0 to 3.",
-      "example": "track.select track=2\nop.put operator=1 settings={type: \"TABLE\", level: 80} off=[2, 3]\nsay song.tracks[2].patch.ops[1].level",
+      "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"TABLE\", table: \"ANALOG CUBE\", level: 100}]}}\nop.put operator=1 settings={type: \"TABLE\", level: 80} off=[2, 3]\nsay song.tracks[2].patch.ops[1].level",
       "see": [
         "sound.put"
       ]

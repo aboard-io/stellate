@@ -2,6 +2,7 @@
 // A real CLAP instance and an independent, cold engine insert for each
 // preset. Feed the two paths separately, including host time and Hears.
 #include "Core.h"
+#include "ChainCheck.h"
 #include "Json.h"
 #include <clap/clap.h>
 #include <clap/ext/audio-ports-activation.h>
@@ -58,7 +59,7 @@ int main(int argc,char **argv) {
     {
         auto src=std::make_unique<Core>();
         const auto edits=Json::parse(R"([[["tracks",0,"inserts",0,"rows"],["100_ . 20/ 80?60","","","7 . -12","","","","2 1 4 3"]]])");
-        if (src->lab->type==s88::INS_BEATLAB)
+        if (src->lab->grid() || src->lab->type==s88::INS_BEATLAB)
             CHECK(src->change(src->changes,edits,"",""));
         for(size_t i=0;i<src->params.size();++i)
             src->turn(src->changes,i,float(src->is.knobs[i].snap(.37)));
@@ -66,7 +67,7 @@ int main(int argc,char **argv) {
         CHECK(dst->restore(src->save()));
         for(size_t i=0;i<src->params.size();++i)
             CHECK(std::abs(dst->params[i]->get()-src->params[i]->get())<1e-6);
-        if (dst->lab->type==s88::INS_BEATLAB)
+        if (dst->lab->grid() || dst->lab->type==s88::INS_BEATLAB)
             CHECK(Lab::insert(Json::parse(dst->songText()))["rows"].dump()==edits[0][1].dump());
         dst->prepareToPlay(48000,128);
         std::string error;
@@ -98,12 +99,17 @@ int main(int argc,char **argv) {
     auto song=std::make_unique<s88::Song>();
     int least=100000, most=0, initial=0;
     bool transitioned=false;
+    auto program=[&](int i) {
+        char number[16];
+        snprintf(number,sizeof number,"/%08d",i);
+        return std::string(strrchr(d->id,'.')+1)+number;
+    };
     s88::InsertSlot first;
     while(std::getline(files,line)) {
         auto doc=s88::Json::parse(line);
         s88::InsertSlot slot;
         s88::insertSlotFromJson(doc["song"]["tracks"][0]["inserts"][0],slot);
-        const bool keyed=slot.type!=s88::INS_LOOPLAB;
+        const bool keyed=strstr(d->id,"effects-grid") || slot.type!=s88::INS_LOOPLAB;
         auto p=factory->create_plugin(factory,&host,d->id);
         CHECK(p && p->init(p));
         auto ports=(const clap_plugin_audio_ports_t*)p->get_extension(p,CLAP_EXT_AUDIO_PORTS);
@@ -114,7 +120,7 @@ int main(int argc,char **argv) {
         CHECK(ports->count(p,true)==(keyed?2:1));
         clap_audio_port_info_t info{};
         if (keyed) CHECK(ports->get(p,1,true,&info) && !strcmp(info.name,"Hears") && !info.flags);
-        CHECK(bank->from_location(p,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,std::to_string(index).c_str()));
+        CHECK(bank->from_location(p,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,program(index).c_str()));
         auto state=(const clap_plugin_state_t*)p->get_extension(p,CLAP_EXT_STATE);
         std::string saved;
         clap_ostream_t write{&saved,[](auto*s,const void*b,uint64_t n)->int64_t {
@@ -122,7 +128,7 @@ int main(int argc,char **argv) {
             return n;
         }};
         CHECK(state->save(p,&write));
-        CHECK(bank->from_location(p,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,index?"0":"1"));
+        CHECK(bank->from_location(p,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,program(index?0:1).c_str()));
         clap_istream_t read{&saved,[](auto*s,void*b,uint64_t n)->int64_t {
             auto &v=*static_cast<std::string*>(s->ctx);
             n=std::min<uint64_t>(n,v.size());
@@ -152,7 +158,9 @@ int main(int argc,char **argv) {
         };
         constexpr int n=257;
         constexpr double rate=48000;
-        int delay=s88::insertLatency(slot,*song,rate);
+        const auto &inserts=doc["song"]["tracks"][0]["inserts"];
+        const bool chain=inserts.size()>1;
+        int delay=ChainCheck(inserts,*song,rate).delay;
         if (!index) { initial=delay; first=slot; }
         least=std::min(delay,least);
         most=std::max(delay,most);
@@ -177,12 +185,18 @@ int main(int argc,char **argv) {
             CHECK(config->apply_configuration(p,req,keyed?2:1));
             if(mode==1) set(0x62797073,1);
             if(mode==3) set(mix.id,slot.mix/100.);
+            if(chain && mode>=2) for(size_t i=1;i<inserts.size();++i) {
+                clap_param_info_t q{};
+                CHECK(knobs->get_info(p,i*9,&q));
+                set(q.id,mode==2?0:inserts[i]["mix"].num()/100);
+            }
             if(mode==2) { set(0x62797073,0); set(mix.id,0); }
             CHECK(p->activate(p,rate,1,n) && p->start_processing(p));
             CHECK(latency->get(p)==delay);
             auto tail=(const clap_plugin_tail_t*)p->get_extension(p,CLAP_EXT_TAIL);
             CHECK(tail && tail->get(p)>0);
             auto ref=std::make_unique<s88::InsertProc>();
+            ChainCheck serial(inserts,*song,rate);
             ref->prepare(rate,true,true,true);
             ref->provisionPack(slot.type);
             ref->provisionMicro(slot,*song);
@@ -221,7 +235,7 @@ int main(int argc,char **argv) {
                         CHECK(state->save(p,&write) && saved==emptyDeck);
                     }
                     restarts=0;
-                    CHECK(bank->from_location(p,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,"0"));
+                    CHECK(bank->from_location(p,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,program(0).c_str()));
                     ref->provisionSteps(target);
                 }
                 if (j==401 && switchDelay) {
@@ -245,7 +259,8 @@ int main(int argc,char **argv) {
                     c[i]=mono?k1[i]:.5f*(k1[i]+k2[i]);
                 }
                 CHECK(render([&]{return p->process(p,&block)!=CLAP_PROCESS_ERROR;}));
-                if(wet) ref->routed(scratch,j<400?delay:initial,j<400?slot:target,u,v,n,clock,1,nullptr,keyed && mode!=3?c:nullptr);
+                if(wet && chain && j<400) serial.process(scratch,u,v,n,clock,keyed && mode!=3?c:nullptr);
+                else if(wet) ref->routed(scratch,j<400?delay:initial,j<400?slot:target,u,v,n,clock,1,nullptr,keyed && mode!=3?c:nullptr);
                 else for(int i=0;i<n;++i) {
                     u[i]=signal(j*n+i-delay,0); v[i]=signal(j*n+i-delay,mono?0:1);
                 }
@@ -259,7 +274,7 @@ int main(int argc,char **argv) {
                 }
             }
             CHECK(keyed || !wet || played);
-            if (!mode && !index && slot.type==s88::INS_BEATLAB) {
+            if (!mode && slot.type==s88::INS_BEATLAB) {
                 CHECK(freeze.id);
                 for (int held : {0,1,0}) {
                     const auto before=tail->get(p);
@@ -279,7 +294,7 @@ int main(int argc,char **argv) {
                 for (int j=400;j<405;++j) {
                     block.steady_time=j*n;
                     for (int i=0;i<n;++i) a[i]=signal(j*n+i,0);
-                    if (j==402) CHECK(bank->from_location(p,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,"0"));
+                    if (j==402) CHECK(bank->from_location(p,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,program(0).c_str()));
                     CHECK(render([&]{return p->process(p,&block)!=CLAP_PROCESS_ERROR;}));
                     int behind=latency->get(p);
                     CHECK(behind==(j>402?initial:delay));
@@ -300,21 +315,22 @@ int main(int argc,char **argv) {
             p->stop_processing(p);
             p->deactivate(p);
             if (switchDelay || palette)
-                CHECK(bank->from_location(p,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,std::to_string(index).c_str()));
+                CHECK(bank->from_location(p,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,program(index).c_str()));
         }
         p->destroy(p);
         // Compare a block-zero program event without a run loop against
         // the selected live preset and an independently provisioned insert.
-        if (slot.type==s88::INS_VERBLAB || slot.type==s88::INS_BEATLAB) {
+        if (chain || slot.type==s88::INS_VERBLAB || slot.type==s88::INS_BEATLAB) {
             for (int offline : {0,1}) {
                 p=factory->create_plugin(factory,&host,d->id);
                 CHECK(p && p->init(p));
                 auto renderer=(const clap_plugin_render_t*)p->get_extension(p,CLAP_EXT_RENDER);
                 CHECK(renderer->set(p,offline?CLAP_RENDER_OFFLINE:CLAP_RENDER_REALTIME));
                 bank=(const clap_plugin_preset_load_t*)p->get_extension(p,CLAP_EXT_PRESET_LOAD);
-                if (!offline) CHECK(bank->from_location(p,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,std::to_string(index).c_str()));
+                if (!offline) CHECK(bank->from_location(p,CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN,nullptr,program(index).c_str()));
                 CHECK(p->activate(p,rate,1,n) && p->start_processing(p));
                 auto ref=std::make_unique<s88::InsertProc>();
+            ChainCheck serial(inserts,*song,rate);
                 ref->prepare(rate,true,true,true);
                 ref->provisionPack(slot.type);
                 ref->provisionMicro(slot,*song);
@@ -343,7 +359,8 @@ int main(int argc,char **argv) {
                         u[k]=v[k]=a[k]=b[k]=.4f*std::sin(.05f*(j*n+k))+((j*n+k)%1000?0:.5f);
                     CHECK(render([&]{return p->process(p,&block)!=CLAP_PROCESS_ERROR;}));
                     events.ctx=nullptr;
-                    ref->routed(scratch,delay,slot,u,v,n,clock,1,nullptr,nullptr);
+                    if(chain) serial.process(scratch,u,v,n,clock,nullptr);
+                    else ref->routed(scratch,delay,slot,u,v,n,clock,1,nullptr,nullptr);
                     if (memcmp(u,l,sizeof l)||memcmp(v,r,sizeof r)) std::cerr<<"offline "<<offline<<" block "<<j<<"\n";
                     CHECK(!memcmp(u,l,sizeof l) && !memcmp(v,r,sizeof r));
                 }

@@ -2,6 +2,7 @@
 #include "Warp.h"
 #include "Vintage.h"
 #include "Model.h"
+#include "RomNeeds.h"
 #include "FmVoice.h"
 #include "Kinds.h"
 #include "Built.h"
@@ -1860,9 +1861,11 @@ static std::shared_ptr<const std::string> netWaves(const std::shared_ptr<const s
     done.push_back(d); return d.to;
 }
 
-void resolveTables(Song& s, const TableRom* rom) {
+static void tablePass(Song& s, const TableRom* rom, RomNeeds* need) {
     auto find = [&](const std::string& name) -> const WaveSet* {
         for (const auto& t : s.tables) if (t.name == name && t.frames > 0) return &t;
+        // Closed-form LFO shapes are built into the engine.
+        if (need && name != "LFO SHAPES") need->tables = true;
         if (rom != nullptr) {
             if (const WaveSet* w = rom->find(name)) { w->ensure(); return w; } // (a card's set: worked out now, once)
             if (!rom->sets.empty()) { rom->sets[0].ensure(); return &rom->sets[0]; }
@@ -1938,7 +1941,11 @@ void resolveTables(Song& s, const TableRom* rom) {
         if (rom != nullptr && name.compare(0, 4, "LFO ") == 0) if (const WaveSet* w = rom->find(name)) { w->ensureRaw(); return w; }
         return find(name);
     };
-    const auto either = [&](const std::string& name, bool drones) -> const WaveSet* { if (!drones || rom == nullptr || rom->sets.empty()) return drones ? nullptr : find(name); const WaveSet* w = rom->find(name); if (w == nullptr) w = &rom->sets[0]; w->ensure(); return w; };
+    const auto either = [&](const std::string& name, bool drones) -> const WaveSet* {
+        if (!drones) return find(name);
+        if (need) need->tables = true;
+        if (rom == nullptr || rom->sets.empty()) return nullptr;
+        const WaveSet* w = rom->find(name); if (w == nullptr) w = &rom->sets[0]; w->ensure(); return w; };
     const auto nets = [&](Patch& P) { for (auto& o : P.ops) if (o.type == OP_NET) {
         o.net = netWaves(o.net, either);
         if (o.netTurn) { auto l = std::make_shared<std::vector<std::shared_ptr<const std::string>>>(*o.netTurn); for (auto& q : *l) q = netWaves(q, either); o.netTurn = l; }
@@ -1950,8 +1957,13 @@ void resolveTables(Song& s, const TableRom* rom) {
         for (auto& x : tr.inserts) if (x.type == INS_USER) x.net = netWaves(x.net, either);
     }
     for (auto& g : s.buses) for (auto& x : g.inserts) if (x.type == INS_USER) x.net = netWaves(x.net, either);
-    for (auto& tr : s.tracks) for (auto& x : tr.inserts) if (x.drone) x.drone = drone::resolve(*x.drone, rom);
-    for (auto& g : s.buses) for (auto& x : g.inserts) if (x.drone) x.drone = drone::resolve(*x.drone, rom);
+    const auto resolveDrone = [&](InsertSlot& x) {
+        if (!x.drone) return;
+        if (need) need->tables = true;
+        else x.drone = drone::resolve(*x.drone, rom);
+    };
+    for (auto& tr : s.tracks) for (auto& x : tr.inserts) resolveDrone(x);
+    for (auto& g : s.buses) for (auto& x : g.inserts) resolveDrone(x);
     for (auto& tr : s.tracks)
         for (int g = 0; g <= int(tr.sounds.size()); ++g) {
             for (auto& l : tr.sound(g).lfo) l.tab = l.shape == LFO_CUBE ? slow(l.table) : lfoPlace(l.shape) >= 0 ? find("LFO SHAPES") : nullptr; // (a CUBE LFO's set; a closed form's, LFO SHAPES, for its SHAPE routes)
@@ -1970,6 +1982,7 @@ void resolveTables(Song& s, const TableRom* rom) {
         if (o.type != OP_VOICE) return;
         bool on = o.engine == 3;
         for (int i = 0; i < 4; ++i) on = on || o.seng[i] == 3;
+        if (on && need) need->tables = true;
         if (on && sung != nullptr) sung->ensure();
         o.cube = on ? sung : nullptr;
     };
@@ -1980,6 +1993,10 @@ void resolveTables(Song& s, const TableRom* rom) {
         }
     for (auto& tr : s.tracks) refreshLayers(tr);
 }
+
+void resolveTables(Song& s, const TableRom* rom) { tablePass(s, rom, nullptr); }
+
+void tableNeeds(Song& song, RomNeeds& needs) { tablePass(song, nullptr, &needs); }
 
 std::vector<int> notesWritten(const std::string& s, size_t most) {
     std::vector<int> out;

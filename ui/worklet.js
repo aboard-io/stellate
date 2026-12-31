@@ -622,18 +622,29 @@ class S88Processor extends AudioWorkletProcessor {
       } catch (e) { /** @type {any} */ (globalThis).S88Faults?.post(this.port, e, 'the engine\'s ' + d.type); json = JSON.stringify({ told: true, error: d.type + ': ' + String(e && /** @type {any} */ (e).message || e) }); }
       this.port.postMessage({ type: 'result', id: d.id, json });
     } else if (d.type === 'card') { // (answers the card's own line of the cards' list, as the engine's `card` call does)
-      let json;
+      let json, nm = 0, j = 0, p = 0, a = 0, b = 0;
       try {
         const alone = typeof d.bytes === 'number', size = alone ? d.bytes : d.bytes ? d.bytes.byteLength : 0;
-        const nm = this.str(d.name || 'GM'), j = this.str(d.json || '{}'), p = size && !alone ? m._malloc(size) : 0;
-        if (size && !alone && !p) throw new Error('no memory for ' + (size >> 20) + ' MB');
-        if (p) { m.HEAPU8.set(new Uint8Array(d.bytes), p); this.back([d.bytes]); }
-        const took = m._s88_load_card(nm, j, p, size); // (a card the engine refuses is not in, whatever its name)
-        m._free(nm); m._free(j); if (p) m._free(p);
-        const a = this.str('cards'), b = this.str('[]'), all = JSON.parse(m.UTF8ToString(m._s88_call(a, b)));
-        m._free(a); m._free(b);
+        nm = this.str(d.name || 'GM');
+        j = this.str(d.json || '{}');
+        if (size && !alone) {
+          p = m._malloc(size);
+          if (!p && m._s88_heap_ask?.(size)) p = m._malloc(size);
+          if (!p) throw new Error('no memory for ' + (size >> 20) + ' MB');
+          m.HEAPU8.set(new Uint8Array(d.bytes), p);
+          this.back([d.bytes]);
+        }
+        const took = m._s88_load_card(nm, j, p, size);
+        m._free(p);
+        p = 0;
+        a = this.str('cards');
+        b = this.str('[]');
+        const all = JSON.parse(m.UTF8ToString(m._s88_call(a, b)));
         json = JSON.stringify(all[d.name] || { in: !!took });
       } catch (e) { /** @type {any} */ (globalThis).S88Faults?.post(this.port, e, 'the engine\'s card of samples'); json = JSON.stringify({ told: true, error: 'card: ' + String(e && /** @type {any} */ (e).message || e) }); }
+      finally {
+        m._free(nm); m._free(j); m._free(p); m._free(a); m._free(b);
+      }
       this.port.postMessage({ type: 'result', id: d.id, json });
     } else if (d.type === 'settled') {
       this.port.postMessage({ type: 'result', id: d.id, json: 'true' });

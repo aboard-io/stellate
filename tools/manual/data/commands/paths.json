@@ -355,7 +355,7 @@
     "k": "The operator: 0 for A to 3 for D."
    },
    "needs": "an operator whose AUTOMORPH has a leg",
-   "example": "track.select track=2\ncube.set value=36\nmorph.aimPoint x=127 y=64 z=0\npaths.fromMorph operator=0",
+   "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"TABLE\", table: \"ANALOG CUBE\", level: 100}]}}\ncube.set value=36\nmorph.aimPoint x=127 y=64 z=0\npaths.fromMorph operator=0",
    "see": [
     "morph.aimPoint",
     "paths.lay"

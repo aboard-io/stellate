@@ -303,8 +303,11 @@ sample.play
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CELLO"
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].type: was "TABLE", now "SAMPLE"
-song.tracks[2].patch.ops[0].sample: was "", now "CELLO"
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 5 more changes
 ```
 
 See also: [`sample.use`](cmd-sample.md#sample-use), [`sample.audition`](cmd-sample.md#sample-audition).
@@ -465,11 +468,11 @@ sample.toKeys
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CELLO"
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].type: was "TABLE", now "SAMPLE"
-song.tracks[2].patch.ops[0].sample: was "", now 129
-song.tracks[2].patch.ops[0].rrMode: was 1, now 0
-song.tracks[2].patch.ops[0].slice: was -1, now -2
-and 3 more changes
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 10 more changes
 ```
 
 See also: [`sample.toKit`](cmd-sample.md#sample-tokit), [`op.slice`](cmd-op.md#op-slice), [`sample.chop`](cmd-sample.md#sample-chop).
@@ -511,8 +514,11 @@ sample.use group="CELLO"
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CELLO"
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].type: was "TABLE", now "SAMPLE"
-song.tracks[2].patch.ops[0].sample: was "", now "CELLO"
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 5 more changes
 ```
 
 See also: [`sample.play`](cmd-sample.md#sample-play), [`op.sample`](cmd-op.md#op-sample), [`op.kind`](cmd-op.md#op-kind), [Samples](../samples.md).

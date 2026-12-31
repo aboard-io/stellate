@@ -87,11 +87,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CABINET"
 song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].wave: was 0, now 2
 song.tracks[2].patch.ops[0].pos: was 85, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 5 more changes
+and 9 more changes
 ```
 
 ## envelopes1033
@@ -152,11 +152,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CABINET"
 song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].wave: was 0, now 2
 song.tracks[2].patch.ops[0].pos: was 85, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 5 more changes
+and 9 more changes
 ```
 
 ## envelopes1046
@@ -229,11 +229,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CABINET"
 song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].wave: was 0, now 2
 song.tracks[2].patch.ops[0].pos: was 85, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 5 more changes
+and 9 more changes
 ```
 
 ## envelopes
@@ -305,11 +305,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CABINET"
 song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].wave: was 0, now 2
 song.tracks[2].patch.ops[0].pos: was 85, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 5 more changes
+and 9 more changes
 ```
 
 See also: [`envelopes1003`](lib-matrix-control.md#envelopes1003).
@@ -373,11 +373,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CABINET"
 song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].wave: was 0, now 2
 song.tracks[2].patch.ops[0].pos: was 85, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 5 more changes
+and 9 more changes
 ```
 
 ## sequencer1027
@@ -439,11 +439,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CABINET"
 song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].wave: was 0, now 2
 song.tracks[2].patch.ops[0].pos: was 85, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 5 more changes
+and 9 more changes
 ```
 
 ## steps
@@ -479,11 +479,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CABINET"
 song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].wave: was 0, now 2
 song.tracks[2].patch.ops[0].pos: was 85, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 5 more changes
+and 9 more changes
 ```
 
 See also: [`sequencer1027`](lib-matrix-control.md#sequencer1027).
@@ -558,11 +558,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CABINET"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].table: was "BASICS", now "CABINET"
-and 4 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 9 more changes
 ```
 
 ## voice1045
@@ -628,11 +628,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CABINET"
 song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].wave: was 0, now 2
 song.tracks[2].patch.ops[0].pos: was 85, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 5 more changes
+and 9 more changes
 ```
 
 ## keyboard
@@ -683,11 +683,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CABINET"
 song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].wave: was 0, now 2
 song.tracks[2].patch.ops[0].pos: was 85, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 5 more changes
+and 9 more changes
 ```
 
 ## stereomix
@@ -755,11 +755,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CABINET"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].table: was "BASICS", now "CABINET"
-and 4 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 9 more changes
 ```
 
 ## output
@@ -807,11 +807,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CABINET"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].table: was "BASICS", now "CABINET"
-and 4 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 9 more changes
 ```
 
 ## Related topics

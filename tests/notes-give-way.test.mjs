@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import { resonator } from '../tools/instruments/resonator.mjs';
 
 const require = createRequire(import.meta.url), offline = require('../tools/spl-engine.js'), RATE = 48000, MS = RATE / 1000;
 const all = JSON.parse(fs.readFileSync(new URL('../ui/presets/patches.json', import.meta.url), 'utf8'));
@@ -52,7 +53,7 @@ for (const [name, own] of /** @type {[string, number][]} */ ([['Grand piano, mod
   });
 
 test('more notes than there are strings for', async t => {
-  const patch = named('Grand piano, model'), chords = [];
+  const patch = resonator(named('Grand piano, model')), chords = [];
   for (let k = 1; k < 4; ++k) patch.ops[k] = { ...patch.ops[0], level: 60 };
   patch.algo = 7; // (four pianos side by side in every note)
   for (let i = 0; i < 128; i += 2) for (const n of [0, 4, 7, 12, 16, 19]) chords.push([i, 40 + n + i * 5 % 24, 2]);

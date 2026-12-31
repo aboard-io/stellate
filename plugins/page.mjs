@@ -2,7 +2,7 @@
 //   node plugins/page.mjs OUT [ID ...]       (after plugins/bake.mjs OUT: a page has the plug-in's own plugin.json in it)
 // A folder is in a file's name ("kit/parts.css" is "kit__parts.css"), and the shell serves it by its path.
 // page.js holds the product data. The remaining scripts load in the order below.
-import { splitPages } from './shared.mjs';
+import { splitPages, gridAddress } from './shared.mjs';
 import { minifySync } from 'rolldown/utils';
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), UI = path.join(path.dirname(HERE), 'ui');
@@ -24,7 +24,7 @@ for (const f of fs.readdirSync(folder).filter((/** @type {string} */ f) => f.end
 const said = (/** @type {string} */ text) => { const out = new Set(), take = (/** @type {string|undefined} */ id) => { if (!id || out.has(id) || !words.has(id)) return; out.add(id); for (const m of words.get(id).matchAll(/\{ *(-?[a-zA-Z][\w-]*)/g)) take(m[1]); }; for (const m of text.matchAll(/(['"`])([a-z][\w-]*)\1/g)) take(m[2]); for (const m of text.matchAll(/\b(?:t|msg)\((['"`])([a-z][\w-]*-)\1 *\+/g)) for (const id of words.keys()) if (id.startsWith(m[2] || '')) take(id); if (text.includes('M.labMessage')) for (const id of words.keys()) if (id.startsWith('labs-')) take(id); return [...out].map((/** @type {string|undefined} */ id) => words.get(id)).join('\n'); };
 const { files: _, ...english } = JSON.parse(read('locales/en/manifest.json'));
 
-const SONG = ['model.js', 'os/doc/ops.js'], PLAIN = { css: ['kit/plain.css', '@shell.css'], js: ['kit/frames.js', 'kit/keybed.js', 'kit/typed.js', 'kit/plain.js', 'kit/controls.js', ...(legacy ? ['@legacy.js'] : []), '@shell.js'] };
+const SONG = ['model.js', 'os/doc/ops.js'], PLAIN = { css: ['kit/plain.css', '@shell.css'], js: ['kit/frames.js', 'kit/keybed.js', 'kit/typed.js', 'kit/plain.js', 'kit/synth-icons.js', 'kit/controls.js', ...(legacy ? ['@legacy.js'] : []), '@shell.js'] };
 const PARTS = { css: ['room.css', 'hw-controls.css', 'kit/kit.css', 'kit/parts.css', 'kit/classic-panel.css'], js: ['kit/icons.js', 'kit/kit.js', 'kit/true-lamps.js', 'kit/lettering.js', 'kit/parts.js', 'hw-controls.js', 'kit/hold.js', 'kit/classic-line.js', 'kit/classic-pegs.js', 'kit/classic-panel.js'] };
 // The rack can change its controls at run time. Keep the common parts,
 // then only the extra sets its renderer can request.
@@ -39,16 +39,22 @@ const rack = (/** @type {PageEntry} */ e) => ({ css: [...PARTS.css, 'rack-studio
 /** @typedef {PluginEntry & {racks:string[],rackPrefix:string}} PageEntry */
 /** @type {Record<PluginEntry['kind'],(entry:PageEntry)=>{css:string[],js:string[],after?:string[],files?:string[],data?:()=>object}>} */
 const PAGES = {
-  effect: () => ({
+  effect: e => e.id==='effects-grid'?{css:[],js:['@track.js']}:({
     css: ['kit/hint.css','kit/fx-face.css','kit/fx-pictures.css','kit/lfo-shape.css','mod-bar.css'],
     js: [...SONG,'os/core/defs.js','os/core/micro-note.js','kit/icons.js','kit/hold.js','kit/hint.js',
       'kit/fx-shapes.js','kit/fx-pictures.js','kit/fx-labs.js','kit/fx-face.js','@lab.js'],
     after: ['kit/lfo-shape.js','mod-bar.js','mod-drag.js']
   }),
   west: () => ({ css: ['room.css', 'west-distributor.css'], js: ['model.js', 'kit/true-lamps.js', 'kit/sketch-paper.js', 'west-distributor-dsp.js', 'os/core/lab-store.js', 'os/core/lab-west.js', 'west-distributor.js', '@west.js'] }),
-  drone: () => ({ css: ['room.css', 'kit/kit.css', 'kit/parts.css', 'hw-controls.css', 'kit/labs.css', 'drone-machine.css'], js: [...SONG, 'kit/icons.js', 'kit/kit.js', 'kit/true-lamps.js', 'kit/parts.js', 'kit/cube.js', 'hw-controls.js', 'scope-engine.js', 'kit/labs.js', 'drone-tunings.js', 'drone-kinds.js', 'drone-voices.js', 'os/core/lab-store.js', 'os/core/drone-player.js', 'os/core/lab-drone.js', 'drone-tubes.js', 'drone-desk.js', 'drone-machine.js', 'drone-lab.js', '@drone.js'], files: parts('drone-lab') }),
+  drone: () => ({
+    css: ['room.css', 'kit/kit.css', 'kit/parts.css', 'hw-controls.css', 'kit/labs.css', 'drone-machine.css'],
+    js: [...SONG, 'kit/icons.js', 'kit/kit.js', 'kit/true-lamps.js', 'kit/parts.js', 'kit/cube.js',
+      'hw-controls.js', 'scope-engine.js', 'kit/labs.js', 'library.js', 'drone-tunings.js',
+      'drone-kinds.js', 'drone-voices.js', 'os/core/lab-store.js', 'os/core/drone-player.js', 'os/core/lab-drone.js',
+      'drone-tubes.js', 'drone-desk.js', 'drone-machine.js', 'drone-lab.js', '@drone.js'],
+    files: parts('drone-lab') }),
   track: () => ({ files:['samples.json','samples.wav','tables.json','tables.wav',
-    ...['soprano','mezzo-soprano','contralto','tenor','baritone','bass'].map(name=>'cards/singer-'+name+'.bin')], css: ['kit/model-pictures.css'], js: [...SONG, 'kit/model-shapes.js', 'kit/model-pictures.js', '@track.js'] }),
+    ...['soprano','mezzo-soprano','contralto','tenor','baritone','bass'].map(name=>'cards/singer-'+name+'.bin')], css: ['kit/model-pictures.css'], js: [...SONG, 'os/core/defs.js', 'os/core/filter-curves.js', 'kit/instrument-specs.js', 'kit/cube.js', 'kit/model-shapes.js', 'kit/model-pictures.js', '@track.js'], after:['surface-pictures.js'] }),
   model: () => ({ css: ['kit/model-pictures.css'], js: [...SONG, 'kit/model-shapes.js', 'kit/model-pictures.js', '@model.js'] }),
   rack, drums: (/** @type {PageEntry} */ e) => ({ ...rack({ ...e, racks: [], rackPrefix: '-' }), js: rack(e).js.filter((/** @type {string} */ f) => !/classics\//.test(f)).flatMap((/** @type {string} */ f) => (f === 'kit/classic-drums.js' ? [f, 'kit/classics/' + e.id.replace('-machine', '') + '.js'] : [f])) }),
 };
@@ -98,6 +104,8 @@ function compactLab(out, id, about) {
     delete q.sets[0].t;
   });
   const {sheet, ...native} = data;
+  if (sheet.effects) native.effects=Object.fromEntries(Object.entries(sheet.effects).map(([type,qs])=>
+    [type,qs.filter((/** @type {PlugParam} */ q)=>gridAddress(type,q.slot))]));
   const dir=path.join(out,id,'host'), file=path.join(dir,'plugin.json'), text=JSON.stringify(native);
   fs.mkdirSync(dir,{recursive:true});
   if (!fs.existsSync(file) || fs.readFileSync(file,'utf8')!==text) fs.writeFileSync(file,text);
@@ -128,7 +136,8 @@ for (const e of catalog.plugins) {
   for (const f of modules) files.set(flat(f), compact(flat(f), script(f)));
   const tags = modules.map((/** @type {string} */ f) => `<script src="${flat(f)}"></script>`).join('');
   files.set('plugin.html', read('@plugin.html').replace('<script src="page.js">', '<script src="words.js"></script><script src="page.js">').replace('</body>', tags + '</body>').replace('<!--css-->', css.map((/** @type {string} */ f) => `<link rel="stylesheet" href="${f.replace('@', 'plug__')}">`).join('')).replaceAll('{{kind}}', e.kind).replaceAll('{{name}}', e.name));
-  for (const f of p.files || []) {
+  const photos=new Set(JSON.parse(about).info.map((/** @type {{picture:string}} */ x)=>x.picture).filter(Boolean));
+  for (const f of [...(p.files || []),...photos]) {
     dependencies.add(path.join(UI, f));
     files.set(flat(f), fs.readFileSync(path.join(UI, f)));
   }

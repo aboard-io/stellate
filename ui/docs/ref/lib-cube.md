@@ -23,7 +23,6 @@ Table: Functions of cube
 | --- | --- |
 | [`cube`](#cube) | Makes a cube and writes its waves into the song as a wave cube. |
 | [`cube_as`](#cube-as) | Makes a cube with a name of your own. |
-| [`cube_shape`](#cube-shape) | Makes one oscillator of the selected track read the cube. |
 | [`play_on`](#play-on) | Makes an oscillator or an LFO of the selected track play the cube. |
 | [`mark`](#mark) | Gives a place in the cube a name. |
 | [`read`](#read) | Returns the wave that the cube gives at a place. |
@@ -108,37 +107,6 @@ GLINT: 4 frames
 
 See also: [`cube`](lib-cube.md#cube), [`play_on`](lib-cube.md#play-on).
 
-## cube_shape
-
-```text
-cube_shape(c, k)
-```
-
-Makes one oscillator of the selected track read the cube. A single plain oscillator becomes a sound of cubes and keeps its filter and envelopes. `play_on` uses it and also remembers where the cube plays.
-
-Table: Parameters of cube_shape
-
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `c` | map | The cube, made with `cube` or `cube_as`. |
-| `k` | number | The operator, 0 to 3. |
-
-Errors: A message to replace the sound when the track's sound is of another kind. The sound stays as it is.
-
-```spl alone
-use "cube"
-track.select track=2
-let c = cube_as("GLINT", "wave", [2], ["sine", "saw"])
-cube_shape(c, 0)
-say song.tracks[2].patch.ops[0].type
-```
-
-```result
-TABLE
-```
-
-See also: [`play_on`](lib-cube.md#play-on), [`op.shape`](cmd-op.md#op-shape).
-
 ## play_on
 
 ```text
@@ -161,6 +129,7 @@ Errors: `play_on: choose a POLY or MONO track, one with a sound of its own` on a
 ```spl alone
 use "cube"
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 let c = cube_as("GLINT", "wave", [2], ["sine", "saw"])
 play_on(c, "A")
 say song.tracks[2].patch.ops[0].type
@@ -290,6 +259,7 @@ Errors: `point: play the cube first` when nothing plays the cube.
 ```spl alone
 use "cube"
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 let c = cube("wave", [2], ["sine", "saw"])
 play_on(c, "A")
 mark(c, "dark", [0, 0, 0])
@@ -325,6 +295,7 @@ Errors: `point: play the cube first` when nothing plays the cube. Run `play_on` 
 ```spl alone
 use "cube"
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 let c = cube("wave", [2], ["sine", "saw"])
 play_on(c, "A")
 op.value operator=0 key="pos" value=30
@@ -332,7 +303,7 @@ say point(c)
 ```
 
 ```result
-[30, 64, 0]
+[30, 0, 0]
 ```
 
 See also: [`near`](lib-cube.md#near), [`play_on`](lib-cube.md#play-on), [`op.value`](cmd-op.md#op-value).
@@ -359,6 +330,7 @@ Errors: `an LFO's cube has no wrap, rule or origin` when an LFO plays the cube.
 ```spl alone
 use "cube"
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 let c = cube("wave", [4], ["sine", "triangle", "square", "saw"])
 play_on(c, "A")
 wrap(c, "x")
@@ -393,6 +365,7 @@ Errors: `an LFO's cube has no wrap, rule or origin` when an LFO plays the cube.
 ```spl alone
 use "cube"
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 let c = cube("wave", [4], ["sine", "triangle", "square", "saw"])
 play_on(c, "A")
 rule(c, "step")
@@ -427,6 +400,7 @@ Errors: `an LFO's cube has no wrap, rule or origin` when an LFO plays the cube.
 ```spl alone
 use "cube"
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 let c = cube("wave", [2], ["sine", "saw"])
 play_on(c, "A")
 op.value operator=0 key="pos" value=30
@@ -435,7 +409,7 @@ say point(c)
 ```
 
 ```result
-[50, 64, 0]
+[50, 0, 0]
 ```
 
 See also: [`point`](lib-cube.md#point), [`slide_path`](lib-cube-paths.md#slide-path), [`op.value`](cmd-op.md#op-value).
@@ -460,6 +434,7 @@ Returns: a map for `drive`.
 ```spl alone
 use "cube"
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 let c = cube("wave", [2, 2], ["sine", "saw", "triangle", "square"])
 play_on(c, "A")
 drive(axis(c, "y"), by_lfo(1))
@@ -518,6 +493,7 @@ Returns: a map for `drive`.
 ```spl alone
 use "cube"
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 let c = cube("wave", [2], ["sine", "saw"])
 play_on(c, "A")
 drive(axis(c, "x"), chip_ticks([0, 127, 42, 85]))
@@ -554,6 +530,7 @@ Errors: `drive: play the cube first` before `play_on`. `drive: the sound has fou
 ```spl alone
 use "cube"
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 let c = cube("wave", [2], ["sine", "saw"])
 play_on(c, "A")
 mark(c, "dark", [0, 0, 0])
@@ -580,6 +557,7 @@ Table: Functions the library uses itself
 | `cube_corner(corners, d, i, j, k, at)` | Returns the frame of one corner, from the function, map or list that `cube` was given. An error names the corner. |
 | `cube_axis(i, n)` | Returns where frame `i` of `n` is on its axis, from 0 to 1. |
 | `cube_key(m, i, j, k, d)` | Returns the frame that a map of places has for one corner. A flat axis can be left out of the key. |
+| `cube_shape(c, k)` | Sets operator `k` (0 to 3) to play wave cube `c`. A single basic oscillator keeps its filter and envelopes when it becomes a wavetable. |
 | `cube_corners(c, p)` | Returns the frames round a point, each with its share of the sound. |
 | `cube_settings(c)` | Sends the wrap, rule and origin of the cube to the operator that plays it. |
 | `cube_plain(c)` | Returns `true` if the cube has no wrap, no origin and the rule "mix". |

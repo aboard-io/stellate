@@ -1564,9 +1564,9 @@ void Engine::allOff() {
     for (const auto& rt : trk) if (rt.sampler.remaining) return;
     master.reset();
 }
-void Engine::hushInserts() {
-    for (int t = 0; t < numTracks; ++t) insHush[t] = true;
-    busHush = true;
+void Engine::hushInserts(bool mute) {
+    for (bool& h : insHush) h = mute;
+    busHush = mute;
     for (auto& r : busRuns) if (r) r->fresh = true;
     if (cur == nullptr) return;
     eachInsert(cur->song, [](InsertRow& r, int) { resetRow(r); });
@@ -1575,7 +1575,9 @@ void Engine::hushInserts() {
 // every line in the mix that keeps a past, cleared (Process.cpp: a NaN that got past the stages' own checks). The delays
 // the PDC holds stay as they are, and so do the takes and loops
 void Engine::healAll(bool opening) {
-    hushInserts();
+    // A new song starts like the first one. Its live controls and
+    // delay compensation must work before Play.
+    hushInserts(!opening);
     trim.reset();
     for (int t = 0; t < numTracks; ++t) {
         eqs[t].reset(); strips[t].reset(); if (places[t]) places[t]->reset(); convs[t].reset();

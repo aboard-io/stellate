@@ -642,7 +642,6 @@ This index lists every function, library function, command and block word of SPL
 - [ctl](lib-euro-tools.md#ctl), The euro-tools library
 - [cube](lib-cube.md#cube), The cube library
 - [cube_as](lib-cube.md#cube-as), The cube library
-- [cube_shape](lib-cube.md#cube-shape), The cube library
 - [cube.addFrame](cmd-table.md#cube-addframe), Wave cube commands
 - [cube.addRow](cmd-table.md#cube-addrow), Wave cube commands
 - [cube.aim](cmd-table.md#cube-aim), Wave cube commands

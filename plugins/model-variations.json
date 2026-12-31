@@ -1,0 +1,803 @@
+[
+  {
+    "group": "Piano",
+    "mono": 0,
+    "presets": [
+      {
+        "name": "Concert grand",
+        "from": "Grand piano, model",
+        "op": {},
+        "patch": {
+          "gain": 13.2
+        }
+      },
+      {
+        "name": "Bright grand",
+        "from": "Grand piano, model",
+        "op": {
+          "pos": 104,
+          "posY": 44,
+          "snap": 62
+        },
+        "patch": {
+          "gain": 12.8
+        }
+      },
+      {
+        "name": "Felt piano",
+        "from": "Grand piano, model",
+        "op": {
+          "pos": 8,
+          "damp": 42,
+          "snap": 78,
+          "sub": 40
+        },
+        "patch": {
+          "gain": 14
+        }
+      },
+      {
+        "name": "Lid shut",
+        "from": "Grand piano, model",
+        "op": {
+          "sub": 100,
+          "pos": 46
+        },
+        "patch": {
+          "gain": 13.6
+        }
+      },
+      {
+        "name": "Bar room",
+        "from": "Grand piano, model",
+        "op": {
+          "detune": 46,
+          "pos": 92,
+          "damp": 40,
+          "snap": 70
+        },
+        "patch": {
+          "gain": 13.2
+        }
+      },
+      {
+        "name": "Short and dry",
+        "from": "Grand piano, model",
+        "op": {
+          "damp": 8,
+          "snap": 30
+        },
+        "patch": {
+          "gain": 17.4
+        }
+      },
+      {
+        "name": "Glass strings",
+        "from": "Grand piano, model",
+        "op": {
+          "posZ": 118,
+          "pos": 88,
+          "posY": 20,
+          "damp": 74
+        },
+        "patch": {
+          "gain": 12.2
+        }
+      },
+      {
+        "name": "Upright",
+        "from": "Upright piano, model",
+        "op": {},
+        "patch": {
+          "gain": 0.9
+        }
+      },
+      {
+        "name": "Practice upright",
+        "from": "Upright piano, model",
+        "op": {
+          "pos": 20,
+          "damp": 26,
+          "snap": 80
+        },
+        "patch": {
+          "gain": 3.4
+        }
+      },
+      {
+        "name": "Electric grand",
+        "from": "Electric grand, model",
+        "op": {},
+        "patch": {
+          "gain": -3.2
+        }
+      }
+    ]
+  },
+  {
+    "group": "Guitar",
+    "mono": 0,
+    "presets": [
+      {
+        "name": "Nylon guitar",
+        "from": "Nylon guitar, model",
+        "op": {},
+        "patch": {
+          "gain": 15.1
+        }
+      },
+      {
+        "name": "Steel guitar",
+        "from": "Steel guitar, model",
+        "op": {},
+        "patch": {
+          "gain": 6
+        }
+      },
+      {
+        "name": "Twelve-string",
+        "from": "Twelve-string, model",
+        "op": {},
+        "patch": {
+          "gain": 5.1
+        }
+      },
+      {
+        "name": "Electric guitar",
+        "from": "Electric guitar, model",
+        "op": {},
+        "patch": {
+          "gain": 7.4
+        }
+      },
+      {
+        "name": "Finger bass",
+        "from": "Finger bass, model",
+        "op": {},
+        "patch": {
+          "gain": 9.7
+        }
+      },
+      {
+        "name": "Picked bass",
+        "from": "Picked bass, model",
+        "op": {},
+        "patch": {
+          "gain": 10.7
+        }
+      },
+      {
+        "name": "Upright bass",
+        "from": "Upright bass, model",
+        "op": {},
+        "patch": {
+          "gain": 5.6
+        }
+      },
+      {
+        "name": "Harp",
+        "from": "Harp, model",
+        "op": {},
+        "patch": {
+          "gain": 7.6
+        }
+      },
+      {
+        "name": "Ukulele",
+        "from": "Ukulele, model",
+        "op": {},
+        "patch": {
+          "gain": 8.3
+        }
+      },
+      {
+        "name": "Banjo",
+        "from": "Banjo, model",
+        "op": {},
+        "patch": {
+          "gain": 5.9
+        }
+      },
+      {
+        "name": "Sitar",
+        "from": "Sitar, model",
+        "op": {},
+        "patch": {
+          "gain": 1.5
+        }
+      },
+      {
+        "name": "Mandolin",
+        "from": "Mandolin, model",
+        "op": {},
+        "patch": {
+          "gain": 8.3
+        }
+      },
+      {
+        "name": "Oud",
+        "from": "Oud, model",
+        "op": {},
+        "patch": {
+          "gain": 7
+        }
+      },
+      {
+        "name": "Koto",
+        "from": "Koto, model",
+        "op": {},
+        "patch": {
+          "gain": 0.6
+        }
+      },
+      {
+        "name": "Dulcimer",
+        "from": "Dulcimer, model",
+        "op": {},
+        "patch": {
+          "gain": 3.6
+        }
+      },
+      {
+        "name": "Muted nylon",
+        "from": "Nylon guitar, model",
+        "op": {
+          "damp": 6,
+          "pos": 20
+        },
+        "patch": {
+          "gain": 20.8
+        }
+      },
+      {
+        "name": "Steel by the bridge",
+        "from": "Steel guitar, model",
+        "op": {
+          "posY": 8,
+          "pos": 110
+        },
+        "patch": {
+          "gain": 8.4
+        }
+      }
+    ]
+  },
+  {
+    "group": "Strings",
+    "mono": 0,
+    "presets": [
+      {
+        "name": "Violin",
+        "from": "Violin, model",
+        "op": {},
+        "patch": {
+          "gain": -5.6
+        }
+      },
+      {
+        "name": "Viola",
+        "from": "Viola, model",
+        "op": {},
+        "patch": {
+          "gain": -2.8
+        }
+      },
+      {
+        "name": "Cello",
+        "from": "Cello, model",
+        "op": {},
+        "patch": {
+          "gain": -1.8
+        }
+      },
+      {
+        "name": "Double bass",
+        "from": "Double bass, model",
+        "op": {},
+        "patch": {
+          "gain": 0.4
+        }
+      },
+      {
+        "name": "Quartet",
+        "from": "String quartet, model",
+        "op": {},
+        "patch": {
+          "gain": -4.7
+        }
+      },
+      {
+        "name": "Violin by the bridge",
+        "from": "Violin, model",
+        "op": {
+          "posY": 6,
+          "pos": 84
+        },
+        "patch": {
+          "gain": -5.9
+        }
+      },
+      {
+        "name": "Violin over the board",
+        "from": "Violin, model",
+        "op": {
+          "posY": 122,
+          "pos": 30
+        },
+        "patch": {
+          "gain": 0.3
+        }
+      },
+      {
+        "name": "Cello, open strings",
+        "from": "Cello, model",
+        "op": {
+          "breath": 100
+        },
+        "patch": {
+          "gain": -2.8
+        }
+      },
+      {
+        "name": "Cello, no wood",
+        "from": "Cello, model",
+        "op": {
+          "dens": 0
+        },
+        "patch": {
+          "gain": -1.8
+        }
+      },
+      {
+        "name": "Slow quartet",
+        "from": "String quartet, model",
+        "op": {
+          "pos": 34,
+          "env": {
+            "a": 420,
+            "r": 600
+          }
+        },
+        "patch": {
+          "gain": -5.2
+        }
+      }
+    ]
+  },
+  {
+    "group": "Brass",
+    "mono": 1,
+    "presets": [
+      {
+        "name": "Trumpet",
+        "from": "Trumpet, model",
+        "op": {},
+        "patch": {
+          "gain": 0.3
+        }
+      },
+      {
+        "name": "Flugelhorn",
+        "from": "Flugelhorn, model",
+        "op": {},
+        "patch": {
+          "gain": 5.1
+        }
+      },
+      {
+        "name": "Muted trumpet",
+        "from": "Muted trumpet, model",
+        "op": {},
+        "patch": {
+          "gain": 8.1
+        }
+      },
+      {
+        "name": "Trombone",
+        "from": "Trombone, model",
+        "op": {},
+        "patch": {
+          "gain": 4.1
+        }
+      },
+      {
+        "name": "French horn",
+        "from": "French horn, model",
+        "op": {},
+        "patch": {
+          "gain": 12.8
+        }
+      },
+      {
+        "name": "Tuba",
+        "from": "Tuba, model",
+        "op": {},
+        "patch": {
+          "gain": 6.7
+        }
+      },
+      {
+        "name": "Brass section",
+        "from": "Brass section, model",
+        "op": {},
+        "patch": {
+          "gain": -1.5
+        },
+        "poly": 1
+      },
+      {
+        "name": "Harmon trumpet",
+        "from": "Trumpet, model",
+        "op": {
+          "snap": 96
+        },
+        "patch": {
+          "gain": 6.3
+        }
+      },
+      {
+        "name": "Flutter trumpet",
+        "from": "Trumpet, model",
+        "op": {
+          "breath": 80
+        },
+        "patch": {
+          "gain": 0.8
+        }
+      },
+      {
+        "name": "Smeared trombone",
+        "from": "Trombone, model",
+        "op": {
+          "posZ": 110
+        },
+        "patch": {
+          "gain": 4.1
+        }
+      },
+      {
+        "name": "Stopped horn",
+        "from": "French horn, model",
+        "op": {
+          "snap": 98
+        },
+        "patch": {
+          "gain": 20.9
+        }
+      },
+      {
+        "name": "Loud trombones",
+        "from": "Trombone, model",
+        "op": {
+          "damp": 96,
+          "pos": 120
+        },
+        "patch": {
+          "gain": -3.5
+        },
+        "poly": 1
+      }
+    ]
+  },
+  {
+    "group": "Winds",
+    "mono": 1,
+    "presets": [
+      {
+        "name": "Flute",
+        "from": "Flute, model",
+        "op": {},
+        "patch": {
+          "gain": -0.4
+        }
+      },
+      {
+        "name": "Piccolo",
+        "from": "Piccolo, model",
+        "op": {},
+        "patch": {
+          "gain": -3
+        }
+      },
+      {
+        "name": "Recorder",
+        "from": "Recorder, model",
+        "op": {},
+        "patch": {
+          "gain": -1.2
+        }
+      },
+      {
+        "name": "Pan pipes",
+        "from": "Pan pipes, model",
+        "op": {},
+        "patch": {
+          "gain": -2.1
+        }
+      },
+      {
+        "name": "Shakuhachi",
+        "from": "Shakuhachi, model",
+        "op": {},
+        "patch": {
+          "gain": -0.9
+        }
+      },
+      {
+        "name": "Ocarina",
+        "from": "Ocarina, model",
+        "op": {},
+        "patch": {
+          "gain": 0
+        }
+      },
+      {
+        "name": "Clarinet",
+        "from": "Clarinet, model",
+        "op": {},
+        "patch": {
+          "gain": -4.1
+        }
+      },
+      {
+        "name": "Bass clarinet",
+        "from": "Bass clarinet, model",
+        "op": {},
+        "patch": {
+          "gain": -2
+        }
+      },
+      {
+        "name": "Oboe",
+        "from": "Oboe, model",
+        "op": {},
+        "patch": {
+          "gain": 2.1
+        }
+      },
+      {
+        "name": "English horn",
+        "from": "English horn, model",
+        "op": {},
+        "patch": {
+          "gain": -4.1
+        }
+      },
+      {
+        "name": "Bassoon",
+        "from": "Bassoon, model",
+        "op": {},
+        "patch": {
+          "gain": -0.9
+        }
+      },
+      {
+        "name": "Contrabassoon",
+        "from": "Contrabassoon, model",
+        "op": {},
+        "patch": {
+          "gain": -3.4
+        }
+      },
+      {
+        "name": "Soprano sax",
+        "from": "Soprano sax, model",
+        "op": {},
+        "patch": {
+          "gain": -0.3
+        }
+      },
+      {
+        "name": "Alto sax",
+        "from": "Alto sax, model",
+        "op": {},
+        "patch": {
+          "gain": 0.7
+        }
+      },
+      {
+        "name": "Tenor sax",
+        "from": "Tenor sax, model",
+        "op": {},
+        "patch": {
+          "gain": 1.6
+        }
+      },
+      {
+        "name": "Baritone sax",
+        "from": "Baritone sax, model",
+        "op": {},
+        "patch": {
+          "gain": 0.2
+        }
+      },
+      {
+        "name": "Subtone tenor sax",
+        "from": "Subtone tenor sax, model",
+        "op": {},
+        "patch": {
+          "gain": 4.5
+        }
+      },
+      {
+        "name": "Growl tenor sax",
+        "from": "Growl tenor sax, model",
+        "op": {},
+        "patch": {
+          "gain": -1.2
+        }
+      },
+      {
+        "name": "Funk alto sax",
+        "from": "Funk alto sax, model",
+        "op": {},
+        "patch": {
+          "gain": -0.1
+        }
+      }
+    ]
+  },
+  {
+    "group": "Struck",
+    "mono": 0,
+    "presets": [
+      {
+        "name": "Tine piano",
+        "from": "Tine piano, model",
+        "op": {},
+        "patch": {
+          "gain": 1
+        }
+      },
+      {
+        "name": "Reed piano",
+        "from": "Reed piano, model",
+        "op": {},
+        "patch": {
+          "gain": 0.7
+        }
+      },
+      {
+        "name": "Pluck-reed piano",
+        "from": "Pluck-reed piano, model",
+        "op": {},
+        "patch": {
+          "gain": -1
+        }
+      },
+      {
+        "name": "Clav",
+        "from": "Clav, model",
+        "op": {},
+        "patch": {
+          "gain": 4.9
+        }
+      },
+      {
+        "name": "Harpsichord",
+        "from": "Harpsichord, model",
+        "op": {},
+        "patch": {
+          "gain": 2.6
+        }
+      },
+      {
+        "name": "Marimba",
+        "from": "Marimba, model",
+        "op": {},
+        "patch": {
+          "gain": 1.6
+        }
+      },
+      {
+        "name": "Vibraphone",
+        "from": "Vibraphone, model",
+        "op": {},
+        "patch": {
+          "gain": 2.1
+        }
+      },
+      {
+        "name": "Xylophone",
+        "from": "Xylophone, model",
+        "op": {},
+        "patch": {
+          "gain": 1.3
+        }
+      },
+      {
+        "name": "Glockenspiel",
+        "from": "Glockenspiel, model",
+        "op": {},
+        "patch": {
+          "gain": 4.4
+        }
+      },
+      {
+        "name": "Steel pan",
+        "from": "Steel pan, model",
+        "op": {},
+        "patch": {
+          "gain": 2.1
+        }
+      },
+      {
+        "name": "Bell plate",
+        "from": "Bell plate, model",
+        "op": {},
+        "patch": {
+          "gain": -17.7
+        }
+      },
+      {
+        "name": "Crotales",
+        "from": "Crotales, model",
+        "op": {},
+        "patch": {
+          "gain": -0.3
+        }
+      },
+      {
+        "name": "Tubular bells",
+        "from": "Tubular bells, model",
+        "op": {},
+        "patch": {
+          "gain": 4.6
+        }
+      },
+      {
+        "name": "Steel disc",
+        "from": "Steel disc, model",
+        "op": {},
+        "patch": {
+          "gain": -19
+        }
+      },
+      {
+        "name": "Celesta",
+        "from": "Celesta, model",
+        "op": {},
+        "patch": {
+          "gain": 0.6
+        }
+      },
+      {
+        "name": "Music box",
+        "from": "Music box, model",
+        "op": {},
+        "patch": {
+          "gain": -5
+        }
+      },
+      {
+        "name": "Kalimba",
+        "from": "Kalimba, model",
+        "op": {},
+        "patch": {
+          "gain": -0.7
+        }
+      },
+      {
+        "name": "Barking tines",
+        "from": "Tine piano, model",
+        "op": {
+          "pos": 112,
+          "posZ": 112
+        },
+        "patch": {
+          "gain": 4.2
+        }
+      },
+      {
+        "name": "Yarn marimba",
+        "from": "Marimba, model",
+        "op": {
+          "pos": 6
+        },
+        "patch": {
+          "gain": -4.2
+        }
+      }
+    ]
+  }
+]

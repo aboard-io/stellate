@@ -4,11 +4,14 @@
 // threads edit a Studio. Render consumes the engine's published snapshots.
 #include <functional>
 #include <utility>
+#include <unordered_map>
 #include <cstdio>
 #include <cctype>
 #include <chrono>
 #include "Json.h"
 #include "Studio.h"
+#include "RomNeeds.h"
+#include "Net.h"
 #include "Insert.h"
 #include "Taps.h"
 #include "WestDistributor.h"
@@ -292,6 +295,7 @@ struct Knob {
         std::snprintf(b, sizeof b, "%.*f", d, v < 0 && n > 0 ? -n : n);
         return b;
     }
+  public:
     static double reach(const Move &m, const Json &from) {
         if (!m.by.isObject())
             return 0;
@@ -307,13 +311,19 @@ struct Product {
     bool keyed = false;
     int width = 980, height = 640, root = 48;
     std::vector<Knob> knobs;
+    std::array<std::map<int,Knob>,s88::INS_COUNT> effects;
+    std::vector<bool> loop;
+    std::vector<std::vector<std::string>> labels;
+    // The host IDs and scales are fixed. The text at a given position
+    // can still name the selected stop on this program.
+    std::map<std::pair<size_t,size_t>,std::vector<std::string>> stops;
     std::vector<std::string> presets;
     std::vector<std::pair<const char *, size_t>> bank; // (a line of the bank each)
     std::vector<std::vector<float>> stands; // (and where each parameter stands in it: the end of the line)
 
     std::string bankText, uid, version;
-    explicit Product(const std::string &prefix = {}) {
-        const auto j = Json::parse(resource((prefix + "plugin.json").c_str()));
+    explicit Product(const std::string &prefix = {}, bool index=false) {
+        const auto j = Json::parse(resource((prefix + (index?"index.json":"plugin.json")).c_str()));
         uid = "com.stellate.vst." + j["id"].str();
         version = j["version"].str();
         id = j["id"].str();
@@ -325,7 +335,7 @@ struct Product {
         width = j["size"][0].integer(width);
         height = j["size"][1].integer(height);
         root = j["root"].integer(root);
-        for (const auto &p : j["params"].items()) {
+        auto parse=[&](const Json &p) {
             Knob k;
             const auto word = [&](const char *q) { return std::string(p[q].str().c_str()); };
             k.id = word("id");
@@ -354,11 +364,20 @@ struct Product {
                 k.moves[0].t = knobs[choices].moves[0].t;
             }
             k.steps = p.has("between") ? 0 : k.names.size() > 0 ? k.names.size() : p["steps"].integer(0);
-            knobs.push_back(std::move(k));
+            return k;
+        };
+        for(auto &p:j["params"].items()) knobs.push_back(parse(p));
+        auto &sheets=j.has("effects")?j["effects"]:j["sheet"]["effects"];
+        for(auto &[type,sheet]:sheets.members())
+            for(auto &p:sheet.items()) effects[s88::insertTypeIndex(type)].emplace(p["slot"].integer(),parse(p));
+        for (const auto &row : j["labels"].items()) {
+            auto &names=labels.emplace_back();
+            for (const auto &n:row.items()) names.emplace_back(n.str());
         }
         for (const auto &n : j["presets"].items())
             presets.push_back(std::string(n.str().c_str()));
 
+        if (index) return;
         bankText = resource((prefix + "bank.txt").c_str());
         auto d = bankText.data();
         auto size = bankText.size();
@@ -366,20 +385,37 @@ struct Product {
             const char *q = std::find(p, end, '\n');
             if (q > p)
                 bank.push_back({p, size_t(q - p)});
-            p = q + 1;
+            p = q == end ? q : q + 1;
         }
         for (const auto &b : bank) {
             const std::string_view line(b.first, b.second);
-            const size_t from = line.rfind("\"p\":") + 4, to = line.rfind(']') + 1;
+            if(line.find("\"choices\":")!=line.npos) {
+                const auto row=Json::parse(std::string(line));
+                for(size_t k=0;k<knobs.size();++k) {
+                    const auto &move=row["map"][knobs[k].key][0];
+                    for(const auto &name:move["choices"].items())
+                        stops[{stands.size(),k}].emplace_back(name.str());
+                }
+            }
+            if(insert=="GRID") loop.push_back(line.find("\"type\":\"LOOPLAB\"")!=line.npos);
+            const size_t marker = line.rfind("\"p\":"), to = line.rfind(']') + 1;
+            if (marker == line.npos || marker+4 >= to || !line.ends_with("}")) {
+                bank.clear();
+                return;
+            }
+            const size_t from = marker+4;
             stands.emplace_back(knobs.size(), 0.f);
             const Json p = Json::parse(std::string(line.substr(from, to - from)));
+            if (!p.isArray() || p.size()!=knobs.size()) {
+                bank.clear();
+                return;
+            }
             for (size_t k = 0; k < knobs.size(); ++k)
                 stands.back()[k] = float(p[k].num());
         }
     }
     bool poly() const {
-        return (kind == "model" && id != "stellate-winds") ||
-               (kind == "rack" && id != "silverfish" && id != "walnut");
+        return id == "model" || id == "voice";
     }
     bool west() const { return kind == "west"; }
     bool effect() const { return kind == "effect"; }
@@ -390,6 +426,7 @@ const Product &product() {
 }
 
 #include "Lab.h"
+#include "Controls.h"
 
 class Core {
   public:
@@ -403,8 +440,8 @@ class Core {
     std::atomic<double> rateHz{48000};
     double getSampleRate() const { return rateHz.load(); }
     int getLatencySamples() const { return told.load(); }
-    bool isNonRealtime() const { return offline; }
     const auto &getParameters() const { return params; }
+    bool ready=false;
     explicit Core(const Product &selected = product()) : is(selected) {
         done.assign(is.knobs.size(), 0.f);
         held.assign(is.knobs.size(), 0);
@@ -424,45 +461,31 @@ class Core {
         } else if (is.effect()) lab = std::make_unique<Lab>(is);
         else
             studio = std::make_unique<s88::Studio>();
-        if (is.kind == "track") {
-            for (const auto voice : {"soprano", "mezzo-soprano", "contralto", "tenor", "baritone", "bass"}) {
-                const auto card = resource((std::string("stellate/cards__singer-") + voice + ".bin").c_str());
-                studio->loadSinger(reinterpret_cast<const uint8_t *>(card.data()), card.size());
-            }
-            // Factory samples and wave tables belong to the bundle, never to a project.
-            const auto samples = resource("stellate/samples.wav");
-            studio->loadLibrary(resource("stellate/samples.json"), reinterpret_cast<const uint8_t *>(samples.data()), samples.size());
-            const auto tables = resource("stellate/tables.wav");
-            studio->loadTables(resource("stellate/tables.json"), reinterpret_cast<const uint8_t *>(tables.data()), tables.size());
+        if (is.id=="rack") {
+            distributor=std::make_unique<s88::WestDistributor>();
+            for (size_t k=0;k<is.knobs.size();++k) westKeys.emplace_back(-1);
         }
-        load(0, ++clock);
+        if (studio) studio->bindControls=[this](s88::Snapshot &snap,const Json &song){bind(snap,song);};
+        ready=load(0, ++clock);
         presetChanged = false;
-        mover = std::thread([this] { run(); });
-    }
-
-    ~Core() {
-        ending = true;
-        wake();
-        if (mover.joinable())
-            mover.join();
     }
     double getTailLengthSeconds() const { return is.kind == "drone" ? 12 : 6; }
     int getNumPrograms() { return int(is.bank.size()); }
     int getCurrentProgram() { return asked.load(); } // (the last one asked for, though it may not be in yet)
     /** A host asks for it from any thread, and again after a state is put back. The last one asked for is the
      * one it gets */
-    void setCurrentProgram(int i, bool defer = false) {
-        if (i < 0 || i >= getNumPrograms() || asked.exchange(i) == i)
-            return;
+    bool setCurrentProgram(int i, bool defer = false) {
+        if (i < 0 || i >= getNumPrograms()) return false;
+        if (asked.exchange(i) == i) return true;
         const uint32_t now = ++clock;
 
         const bool here = !defer && native::isMain();
         if (!here)
             wanted.store(uint64_t(now) << 32 | uint32_t(i + 1));
         aim(i, now);
-        if (here)
-            load(i, now);
-        else if (lab) stirred.store(true);
+        if (here) return load(i, now);
+        if (lab && offline && defer) lab->select(i);
+        return true;
     }
     const std::string getProgramName(int i) { return is.presets[i]; }
     void prepareToPlay(double rate, int block) {
@@ -485,12 +508,15 @@ class Core {
         }
         if (lab) {
             report(lab->prepare(rate,room,params));
+            if (offline && lab->grid()) lab->prepareBank();
             return;
         }
+        if (distributor) distributor->prepare(rate);
+        studio->engine().live(is.id=="clockwork" && !offline);
         studio->prepare(rate, room);
         if (is.poly())
             studio->command({s88::Command::Mpe, 15, 0, 48, 2});
-        if (is.kind == "drums")
+        if (is.id == "drums")
             studio->engine().hardAccent.store(
                 112); // (a hard note is an accent, as in other drum plug-ins: how much, the ACCENT knob says)
         studio->idle();
@@ -502,7 +528,7 @@ class Core {
     void acknowledgePreset() { presetChanged = false; }
     void setOffline(bool on) {
         offline = on;
-        if (!on) wake();
+        if (studio && is.id=="clockwork") studio->engine().live(!on);
     }
     /** silent from the next block on, and nothing left of what came before (any thread) */
     void reset() {
@@ -510,6 +536,7 @@ class Core {
             west->reset();
         else if (studio)
             studio->engine().hush();
+        if (distributor) distributor->reset();
         clean.store(true);
         if (holding.load())
             again.store(true); // (the drone's own note is not a key: it comes back)
@@ -518,31 +545,37 @@ class Core {
     // ---------------------------------------------------------------- the song and its knobs
     /** A preset of the bank, whole, as it was asked for at WHEN. One asked for since is not overridden, and a
        parameter the host has moved since stays where the host put it */
-    void load(int i, uint32_t when) {
+    bool load(int i, uint32_t when) {
         {
             const std::lock_guard<std::recursive_mutex> lock(mu);
             if (int32_t(when - loadedAt) <= 0)
-                return;
-            loadedAt = when;
+                return false;
             const Json j = Json::parse(std::string(is.bank[size_t(i)].first, is.bank[size_t(i)].second));
+            if (!resourcesFor(j["song"])) {
+                int expected=i;
+                if (asked.compare_exchange_strong(expected,program.load()))
+                    for(size_t k=0;k<params.size();++k) if(!since(k,when)) set(k,done[k]);
+                return false;
+            }
+            loadedAt = when;
             bool palette = lab && !lab->song.isNull();
             take(j["song"], j["doc"], j["map"]);
             for (size_t k = 0; k < params.size(); ++k) {
-                if (palette && lab->keep(k)) continue;
+                if (palette && lab->keep(k,i)) continue;
                 const float v = is.stands[size_t(i)][k];
                 // Presets replace the whole bank of values. Only the rescan
                 // goes back to the host, never an automation write per knob.
                 done[k] = v;
                 if (!since(k, when)) set(k, v);
-                if (since(k, when)) set(k, moved[k].to.load());
+                if (since(k, when)) set(k, moved[k].point.load().value);
                 said[k].to = params[k]->get();
             }
             if (lab) lab->publish(params);
             program.store(i);
             ++changes;
         }
-        nudge();
         presetChanged = true;
+        return true;
     }
     void pick(int i) {
         asked.store(i);
@@ -559,6 +592,17 @@ class Core {
                 const Json &turned = Json::array(), const Json &map = {}) {
         const std::lock_guard<std::recursive_mutex> lock(mu);
         if (lab && of == changes.load()) {
+            if (lab->grid() && !song.empty()) {
+                auto next=Json::parse(song);
+                if (!lab->valid(next)) return false;
+                lab->song=std::move(next);
+                Reader r{lab->song,{}};
+                for(size_t k=0;k<params.size();++k) stand(k,std::max(0.f,where(r,k)));
+                lab->publish(params);
+                ++changes;
+                presetChanged=true;
+                return true;
+            }
             for (const auto &edit : edits.items()) {
                 const auto field = edit[0][4].str();
                 if (field != "rows" && field != "labRecall") return false;
@@ -570,9 +614,10 @@ class Core {
         if (!studio || of != changes.load() || (!map.isNull() && !validMap(map)))
             return false;
         if (!song.empty()) {
-            studio->setSong(filled(Json::parse(song)));
-            if (map.isObject())
-                learn(map);
+            auto replacement=filled(Json::parse(song));
+            if (!resourcesFor(replacement)) return false;
+            if (map.isObject()) learn(map);
+            studio->setSong(replacement);
             Reader read{studio->song(), {}};
             for (size_t k = 0; k < params.size(); ++k)
                 check(read, k);
@@ -594,7 +639,6 @@ class Core {
                 hand(size_t(k), float(t[1].num()));
         if (!copy.empty())
             doc = copy;
-        nudge();
         return true;
     }
     /** its state from its page (whether it plays is asked for by itself), and the knobs a hand turned there:
@@ -607,7 +651,6 @@ class Core {
         for (const auto &t : turned)
             if (const int k = std::atoi(t.c_str()); k >= 0 && size_t(k) < params.size())
                 hand(size_t(k), westAt(size_t(k)));
-        follow();
         return true;
     }
     /** a knob turned on the page: the host is told a hand is on it, until it has been still for a moment */
@@ -642,21 +685,33 @@ class Core {
     std::string save() {
         settle(); // (a preset asked for a moment ago is the one to save)
         const std::lock_guard<std::recursive_mutex> lock(mu);
-        follow();
-
         auto s = Json::object();
         s.set("version", 1);
         s.set("id", is.id);
         s.set("program", program.load());
         s.set("preset", is.presets[program.load()]);
-        s.set("song", lab ? lab->saved(params) : west ? west->stateJson() : studio->songJson(false));
+        // Some controls act relative to the loaded patch (notably a
+        // bypassed filter). Keep that reference and the order of edits
+        // to overlapping main and deep destinations.
+        s.set("song", lab ? lab->saved(params) : west ? west->stateJson() : studio->song().dump());
         s.set("doc", doc);
         s.set("map", mapped);
         s.set("hold", holding.load());
         s.set("width", width);
         s.set("bypass", bypass.load());
         for (size_t k = 0; k < params.size(); ++k)
-            s.set("@" + is.knobs[k].id, double(params[k]->get()));
+            s.members().emplace_back("@"+is.knobs[k].id,double(params[k]->get()));
+        if (studio) {
+            std::vector<Change> list;
+            changesSince(loadedAt.load(),list);
+            auto order=Json::array();
+            for (auto change:list) {
+                const auto &id=is.knobs[change.index].id;
+                order.push(id);
+                s.set("@"+id,double(change.value));
+            }
+            s.set("edits",std::move(order));
+        }
         return s.dump();
     }
     bool restore(std::string_view bytes) {
@@ -668,26 +723,31 @@ class Core {
             (s.has("map") && !s["map"].isString()) || (!s["map"].str().empty() && !validMap(map)))
             return false;
         if (lab && !lab->valid(parsed)) return false;
-        bypass = s["bypass"].integer() != 0;
         {
             const std::lock_guard<std::recursive_mutex> lock(mu);
+            if (!resourcesFor(parsed)) return false;
+            bypass = s["bypass"].integer() != 0;
             loadedAt = ++clock; // (a preset asked for before this is not to come after it)
             const std::string song = s["song"].str();
-            const Json now = west ? Json() : filled(parsed);
+            const bool replay=studio && s["edits"].isArray();
+            const Json now = west ? Json() : replay ? parsed : filled(parsed);
+            learn(map);
             if (west) {
                 west->loadStateJson(s88::WestDistributor().stateJson(), false);
                 west->loadStateJson(song);
             } else if (lab) lab->song = now;
             else
-                studio->setSong(now); // (what it does not say is as in a new one)
+                openTrack(now); // (what it does not say is as in a new one)
             doc = s["doc"].str();
-            learn(map);
+            // Index once. A Grid state has 765 distinct addresses.
+            std::unordered_map<std::string_view,double> values;
+            for (const auto &[key,value]:s.members())
+                if (key.starts_with("@")) values.emplace(std::string_view(key).substr(1),value.num());
             Reader read{now, {}};
             for (size_t k = 0; k < params.size();
                  ++k) { // (one that a state does not have yet stands where the song has it)
-                const std::string id("@" + is.knobs[k].id);
-                if (s.has(id)) {
-                    own(k, float(std::clamp(s[id].num(), 0., 1.)));
+                if (auto it=values.find(is.knobs[k].id); it!=values.end()) {
+                    own(k, float(std::clamp(it->second, 0., 1.)));
                     if (west)
                         done[k] = -1;
                     else
@@ -700,6 +760,16 @@ class Core {
                 }
             }
 
+            // (no more edits than knobs were ever saved)
+            if (replay && s["edits"].size() <= is.knobs.size()) {
+                for (const auto &id:s["edits"].items()) {
+                    auto it=std::find_if(is.knobs.begin(),is.knobs.end(),
+                        [&](const Knob &q){return q.id==id.str();});
+                    if (it==is.knobs.end()) continue;
+                    auto *param=params[it-is.knobs.begin()];
+                    param->setValue(param->get());
+                }
+            }
             if (lab) lab->publish(params);
             auto it = std::find(is.presets.begin(), is.presets.end(), s["preset"].str());
             int named = it == is.presets.end() ? -1 : int(it - is.presets.begin());
@@ -708,7 +778,6 @@ class Core {
             width = s["width"].integer();
             ++changes;
         }
-        nudge();
         hold(s["hold"].integer() != 0);
 
         return true;
@@ -775,7 +844,7 @@ class Core {
     }
     std::string songText() {
         const std::lock_guard<std::recursive_mutex> lock(mu);
-        return lab ? lab->saved(params) : west ? west->stateJson() : studio->songJson(false);
+        return lab ? lab->saved(params) : west ? west->stateJson() : editedSong();
     }
     /** where the song has parameter K, 0 to 1, or -1: it has no such place (the check's:
      * plugins/settings-check.cpp) */
@@ -783,7 +852,8 @@ class Core {
         const std::lock_guard<std::recursive_mutex> lock(mu);
         if (west)
             return westAt(k);
-        Reader r{lab ? Json::parse(lab->saved(params)) : studio->song(), {}};
+        const Json now=Json::parse(lab ? lab->saved(params) : editedSong());
+        Reader r{now, {}};
         return where(r, k);
     }
     std::string status() {
@@ -793,11 +863,18 @@ class Core {
 
     const Product &is;
     std::unique_ptr<s88::WestDistributor> west;
+    int strikeOffset = 0;
+  private:
+    // Leases outlive every snapshot held by Studio.
+    std::shared_ptr<const s88::Bank> samples, tables;
+    bool singers=false;
+  public:
     std::unique_ptr<s88::Studio> studio;
     std::unique_ptr<Lab> lab;
     s88::TapBank *taps() { return lab ? &lab->taps : studio ? &studio->engine().taps() : nullptr; }
     uint32_t tailSamples() const {
         if (lab && lab->infinite) return INT32_MAX;
+        if(lab && lab->grid()) return uint32_t(lab->seconds.load()*getSampleRate());
         return uint32_t((lab ? is.tail : getTailLengthSeconds())*getSampleRate());
     }
 
@@ -816,19 +893,108 @@ class Core {
     std::atomic<uint32_t> heardAt{0};
 
   private:
+    std::unique_ptr<s88::WestDistributor> distributor;
+    std::atomic<bool> onPaper{false};
+    std::deque<std::atomic<int>> westKeys;
+    // Only the producer opens resources. Bank copies have private loop edits
+    // and usage stamps, but share const Frames, raw waves and mip levels.
+    static bool missing(const std::string &path) {
+        std::fprintf(stderr,"Stellate: missing or invalid %s\n",path.c_str());
+        return false;
+    }
+    std::shared_ptr<const s88::Bank> library(bool waves) {
+        static std::mutex mutex[2];
+        static std::weak_ptr<const s88::Bank> cache[2];
+        std::lock_guard lock(mutex[waves]);
+        if (auto bank=cache[waves].lock()) return bank;
+        auto bank=std::make_shared<s88::Bank>();
+        const auto prefix=is.id+(waves?"/tables":"/samples");
+        const auto wav=resource((prefix+".wav").c_str());
+        const auto meta=resource((prefix+".json").c_str());
+        auto data=reinterpret_cast<const uint8_t*>(wav.data());
+        if (meta.empty() || wav.empty() || !(waves ? bank->loadTables(meta,data,wav.size())
+                                                   : bank->loadLibrary(meta,data,wav.size()))) {
+            missing(prefix+(meta.empty()?".json":wav.empty()?".wav":".json or "+prefix+".wav"));
+            return {};
+        }
+        // Finish the card before publishing. Copies retain private usage
+        // stamps but share the FFT levels and their frame offsets.
+        if(waves) {
+            auto cube=bank->tables->find("SUNG VOWEL CUBE");
+            if(cube) cube->ensure();
+            if(!cube || !cube->mips) {
+                missing(prefix+".wav (SUNG VOWEL CUBE)");
+                return {};
+            }
+        }
+        cache[waves]=bank;
+        return bank;
+    }
+    bool resourcesFor(const Json &song) {
+        if(is.kind!="track") return true;
+        const auto need=s88::romNeeds(song);
+        if(need.singers && !singers) {
+            for(const auto voice:{"soprano","mezzo-soprano","contralto","tenor","baritone","bass"}) {
+                const auto path=is.id+"/cards__singer-"+voice+".bin";
+                auto card=resource(path.c_str());
+                if(!studio->loadSinger(reinterpret_cast<const uint8_t*>(card.data()),card.size()))
+                    return missing(path);
+            }
+            singers=true;
+        }
+        auto &bank=studio->bankForRestore();
+        if(need.samples && !samples) {
+            samples=library(false);
+            if(!samples) return false;
+            auto rom=bank.tables;
+            bank=*samples;
+            bank.tables=rom;
+        }
+        if(need.tables && !tables) {
+            tables=library(true);
+            if(!tables) return false;
+            bank.tables=std::make_shared<const s88::TableRom>(*tables->tables);
+        }
+        return true;
+    }
+    void openTrack(const Json &song) {
+        if (distributor) {
+            const auto &state=song["distributor"];
+            if (state.isObject()) {
+                distributor->reset();
+                distributor->loadStateJson(state.dump());
+                // The original host normalized the bipolar compass to a
+                // float before handing it back to the paper instrument.
+                for(int k=s88::WestDistributor::ACROSS;k<s88::WestDistributor::ALWAYS;++k) {
+                    const int i=(k-s88::WestDistributor::ACROSS)%4;
+                    const double v=state["compass"][i][k<s88::WestDistributor::ALONG?"x":"y"].num();
+                    distributor->setParam(k,2.f*float((v+1)*.5)-1.f);
+                }
+                for (size_t k=0;k<params.size();++k) {
+                    Json path=Json::array();
+                    const auto &full=moves(k)[0].path;
+                    for(size_t i=1;i<full.size();++i) path.push(full[i]);
+                    westKeys[k]=s88::WestDistributor::paramAt(path);
+                }
+            }
+            onPaper.store(state.isObject());
+        }
+        studio->setSong(song);
+    }
     void take(const Json &song, const Json &d, const Json &map) {
         learn(map);
         if (lab) lab->song = song;
         else if (west)
             west->loadStateJson(song.dump(), false);
         else
-            studio->setSong(song);
+            openTrack(song);
         doc = d.isNull() ? std::string() : d.dump();
     }
     /** what the host was told last, or a page's hand: a knob moved by us alone is not in it */
     struct Moved {
-        std::atomic<uint32_t> at{0};
-        std::atomic<float> to{0};
+        struct Point { uint32_t at; float value; };
+        static_assert(std::atomic<Point>::is_always_lock_free);
+        std::atomic<Point> point{Point{0,0}};
         Moved() = default;
         Moved(const Moved &) {}
     };
@@ -850,13 +1016,13 @@ class Core {
         void setValue(float v) {
             if (!std::isfinite(v))
                 return;
-            value = std::clamp(v, 0.f, 1.f);
-            proc.moved[k].to = value.load();
-            proc.said[k].to = value.load();
-            proc.moved[k].at = ++proc.clock;
-            proc.stirred.store(true);
+            const float x=std::clamp(v,0.f,1.f);
+            proc.said[k].to=x;
+            // (told first: a save that reads the new value also reads that it was moved)
+            proc.moved[k].point.store({++proc.clock,x});
+            value=x;
         }
-        const Knob &is() const { return proc.is.knobs[k]; }
+        const Knob &is() const { return proc.lab?proc.lab->display(k):proc.is.knobs[k]; }
         /** a small display asks for a short name */
         std::string getName(int most) const {
             return is().name.length() <= most                  ? is().name
@@ -864,10 +1030,23 @@ class Core {
                                                                : is().name.substr(0, most);
         }
         std::string getText(float x, int most) const {
-            const auto t = is().text(x);
+            auto t = is().text(x);
+            auto pos=proc.is.stops.find({size_t(proc.getCurrentProgram()),k});
+            if(pos!=proc.is.stops.end()) {
+                const auto &names=pos->second;
+                t=names[size_t(std::lround(is().snap(x)*(names.size()-1)))];
+            }
             return most > 0 ? t.substr(0, most) : t;
         }
-        float getValueForText(const std::string &t) const { return float(is().typed(t, get())); }
+        float getValueForText(const std::string &t) const {
+            auto pos=proc.is.stops.find({size_t(proc.getCurrentProgram()),k});
+            if(pos!=proc.is.stops.end()) {
+                const auto &names=pos->second;
+                for(size_t i=0;i<names.size();++i)
+                    if(names[i]==t) return float(i)/float(names.size()-1);
+            }
+            return float(is().typed(t, get()));
+        }
         int getNumSteps() const { return is().steps > 0 ? is().steps : 0; }
         bool isDiscrete() const { return is().steps > 0; }
         bool isBoolean() const { return is().steps == 2; }
@@ -882,7 +1061,7 @@ class Core {
             emit('=', int(k), v);
     }
     bool since(size_t k, uint32_t when) const {
-        const uint32_t at = moved[k].at.load();
+        const uint32_t at = moved[k].point.load().at;
         return at != 0 && int32_t(at - when) > 0;
     }
     /** a knob moved by us: the host hears of it if that is not where it has it */
@@ -897,15 +1076,15 @@ class Core {
     void aim(int i, uint32_t when) {
 
         for (size_t k = 0; k < params.size() && int32_t(when - loadedAt.load()) > 0; ++k) {
-            if (lab && lab->keep(k)) continue;
+            if (lab && lab->keep(k,i)) continue;
             if (!since(k, when))
                 set(k, is.stands[size_t(i)][k]);
             if (since(k, when))
-                set(k, moved[k].to.load());
+                set(k, moved[k].point.load().value);
         }
     }
     bool isDrumTrack() const {
-        return is.kind == "drums" || (is.kind == "track" && studio->song()["tracks"][0]["mode"].integer() == 3);
+        return is.id == "drums" || (is.kind == "track" && studio->song()["tracks"][0]["mode"].integer() == 3);
     }
     /** the notes let go that the queue had no room for (with mu) */
     void lift() {
@@ -979,6 +1158,7 @@ class Core {
     }
     /** where the song has a knob, or -1 */
     float where(Reader &r, size_t k) const {
+        if(lab && lab->grid()) return lab->standing(r.song,k);
         const Move &m = moves(k)[0];
         const Json &in = r.in(m), *v = find(in, m.sub.isArray() ? m.sub : m.path);
         return v == nullptr && m.rest.isNull() ? -1.f
@@ -1027,115 +1207,110 @@ class Core {
         stand(k, v);
     }
 
-    std::atomic<uint32_t> awake{0};
-    void wake() {
-        if (!awake.exchange(true)) awake.notify_one();
+    // A point is a single atomic publication. Order simultaneous changes,
+    // including a main and a deep control which address the same field.
+    struct Change { uint32_t at; float value; size_t index; };
+    void changesSince(uint32_t when, std::vector<Change> &list) const {
+        list.clear();
+        for (size_t k=0;k<moved.size();++k) {
+            const auto p=moved[k].point.load();
+            if (p.at && int32_t(p.at-when)>0) list.push_back({p.at,p.value,k});
+        }
+        std::sort(list.begin(),list.end(),[](auto a,auto b){return int32_t(a.at-b.at)<0;});
     }
-    void nudge() {
-        stirred.store(true);
-        if (lab || !offline) wake();
-    }
-    // A bounce must hear pending changes even if the main loop is stopped.
-    // The worker owns parsing and allocation. Only an offline bounce waits.
-    std::atomic<bool> bounce{false};
-    void run() {
-        for (;;) {
-            awake.wait(false);
-            awake = false;
-            if (ending) return;
-            if (bounce.load()) {
-                std::lock_guard<std::recursive_mutex> lock(mu);
-                settle();
-                follow();
-                if (studio) {
-                    studio->idle();
-                    lift();
-                    if (again.exchange(false) && holding.load())
-                        note(ground, 100);
-                }
-                bounce.store(false);
-            } else if ((lab || !offline) && stirred.exchange(false)) {
-                std::lock_guard<std::recursive_mutex> lock(mu);
-                if (lab) settle();
-                follow();
-            }
 
-        }
-    }
-    /** the knobs a host has moved, put in the song (with the lock held) */
-    void follow() {
-        if (lab) {
-            if (lab->type == s88::INS_VERBLAB || lab->type == s88::INS_FUZZLAB) lab->publish(params);
-            return;
-        }
-        if (west) {
-            for (size_t k = 0; k < params.size(); ++k)
-                toWest(k);
-            return;
-        }
-        Json edits = Json::array();
-        std::vector<Text *> written;
-        for (size_t k = 0; k < params.size(); ++k)
-            if (std::fabs(params[k]->get() - done[k]) >= 2e-6f && moves(k)[0].sub.isArray() &&
-                !moves(k)[0].words.empty())
-                for (size_t q = 0; q < params.size(); ++q)
-                    if (const Json &by = moves(q)[0].by;
-                        by.isObject() && by["of"].dump() == moves(k)[0].sub.dump())
-                        done[q] = -1; // (another tuning: each pitch as high in it as it was)
-        for (size_t k = 0; k < params.size(); ++k) {
-            const float v = params[k]->get();
-            if (std::fabs(v - done[k]) < 2e-6f)
-                continue;
-            done[k] = v;
-            for (const Move &m : moves(k)) {
-                const Json *at = find(studio->song(), m.path);
-                if (at == nullptr)
-                    continue; // (this song has no such place)
-                if (!m.sub.isArray()) {
-                    Json e = Json::array();
-                    e.push(m.path);
-                    e.push(is.knobs[k].value(m, v, Json()));
-                    edits.push(std::move(e));
-                    continue;
+    void bind(s88::Snapshot &snap,const Json &song) {
+        std::shared_ptr<InsertControls> insert;
+        auto &row=snap.song.tracks[0].inserts;
+        if ((is.kind=="drone" || is.id=="clockwork") && row.has(0))
+            insert=std::make_shared<InsertControls>(row[0]);
+        std::vector<std::vector<Destination>> writes(params.size());
+        Reader reader{song,{}};
+        for (size_t k=0;k<params.size();++k) {
+            const auto &q=is.knobs[k];
+            for (const auto &m:moves(k)) {
+                auto target=insert?insert->bind(m,reader.in(m)):patchControl(snap.song,song,m.path);
+                if (!target) continue;
+                // The host stores a float, while the bank can contain more
+                // precision. At the inverse position replay the original
+                // number exactly, including on the way back from a move.
+                const auto *written=find(song,m.path);
+                const bool main=q.key.starts_with("main.");
+                const float home=main?where(reader,k):-1;
+                const float original=float((written?*written:m.rest).num());
+                auto table=m.t;
+                const size_t words=m.words.size();
+                if(main && words) {
+                    table.clear();
+                    for(const auto &w:m.words) table.push_back(w.num());
                 }
-                Text *text = nullptr;
-                for (auto &t : texts)
-                    if (t.path.size() == m.path.size() && restOf(t.path, m.path) == 0)
-                        text = &t;
-                if (text == nullptr) {
-                    texts.push_back({m.path, {}, {}});
-                    text = &texts.back();
-                }
-                if (text->was != at->str()) {
-                    text->was = at->str();
-                    text->tree = Json::parse(text->was);
-                } // (read once, for as long as nobody else writes it)
-                put(text->tree, m.sub, is.knobs[k].value(m, v, text->tree));
-                if (std::find(written.begin(), written.end(), text) == written.end())
-                    written.push_back(text);
+                const bool ratio=m.sub[2].str()=="ratio";
+                const double most=q.reach(m,reader.in(m));
+                writes[k].push_back([&q,table=std::move(table),target=std::move(target),words,main,ratio,most,home,original,scale=m.as](float v){
+                    if (v==home) return target(original);
+                    const double x=q.snap(v);
+                    if (words) {
+                        const auto choice=size_t(std::lround(x*(words-1)));
+                        return target(main?float(table[choice]):float(choice));
+                    }
+                    if (ratio) return target(float(x));
+                    if (most>0) return target(float(std::round(x*most)));
+                    if (table.size()<2) return;
+                    const double pos=(scale?std::clamp((q.real(x)-q.lo)/(q.hi-q.lo),0.,1.):x)*(table.size()-1);
+                    const size_t i=std::min(size_t(pos),table.size()-2);
+                    target(float(whole(table[i]+(pos-i)*(table[i+1]-table[i]))));
+                });
             }
         }
-        for (Text *t : written) {
-            t->was = t->tree.dump();
-            Json e = Json::array();
-            e.push(t->path);
-            e.push(t->was);
-            edits.push(std::move(e));
+        snap.applyControls=[this,insert,writes=std::move(writes),when=loadedAt.load(),
+                            list=std::vector<Change>(params.size())]() mutable {
+            if (clock.load()==when || int32_t(loadedAt.load()-when)>0) return;
+            changesSince(when,list);
+            for (auto change:list) {
+                for (auto &write:writes[change.index]) write(change.value);
+                when=change.at;
+            }
+            if (!list.empty() && insert) {
+                // Parser serials count up. Count live revisions down so a
+                // new preset cannot reuse the preceding turn's revision.
+                const auto serial=--revision;
+                if(insert->drone) insert->drone->serial=serial;
+                if(insert->table) insert->table->serial=serial;
+                if(insert->gear) insert->gear->serial=serial;
+            }
+        };
+    }
+
+    // Materialize a copy only when the editor or host requests the document.
+    // Saving must never publish a second, late version of an automation point.
+    std::string editedSong() const {
+        Json song=studio->song();
+        std::vector<Change> list;
+        changesSince(loadedAt.load(),list);
+        Reader original{song,{}};
+        for (auto change:list) {
+            const auto &q=is.knobs[change.index];
+            if(q.key.starts_with("main.") && change.value==where(original,change.index)) continue;
+            for (const auto &m:moves(change.index)) {
+                const auto *at=find(song,m.path);
+                if (m.sub.isArray()) {
+                    if (!at) continue;
+                    auto tree=Json::parse(at->str());
+                    put(tree,m.sub,q.value(m,change.value,tree));
+                    put(song,m.path,tree.dump());
+                } else {
+                    auto value=q.value(m,change.value,song);
+                    if (m.path[5].str()=="fm") value=Json(fmByte(float(value.num())));
+                    if (m.path[3].str()=="instrument") value=Json(std::round(value.num()));
+                    put(song,m.path,value);
+                }
+            }
         }
-        if (edits.size() > 0)
-            studio->setValues(edits);
-        if (holding.load())
-            if (const int to = root(); to != ground) {
-                const int from = ground;
-                ground = to;
-                note(to, 100);
-                note(from, 0);
-            } // (another key for the drone that is held)
+        return song.dump();
     }
     /** the preset last asked for from another thread, if it is not in yet */
     void settle() {
-        // Keep claiming a request and publishing its rows in the same
-        // critical section, including when idle races an offline block.
+        // Serialize claims with state restores and editor refreshes.
         const std::lock_guard<std::recursive_mutex> lock(mu);
         if (const uint64_t w = wanted.exchange(0); w != 0)
             load(int(uint32_t(w)) - 1, uint32_t(w >> 32));
@@ -1145,8 +1320,6 @@ class Core {
 
   public:
     void timerCallback() {
-        // Automation publishes only atomics. Wake the worker off the render thread.
-        if (stirred.load() && (lab || !offline)) wake();
         settle();
         if (presetChanged.exchange(false)) emit('p', program.load());
         for (size_t k = 0; k < held.size(); ++k)
@@ -1155,7 +1328,6 @@ class Core {
         if (!studio)
             return;
         const std::lock_guard<std::recursive_mutex> lock(mu);
-        follow();
         studio->idle();
         lift();
         if (again.exchange(false) && holding.load())
@@ -1222,25 +1394,20 @@ class Core {
         const bool drone = is.kind == "drone", nothing = !n || !l || !r;
         if (!room)
             return;
-        if (!nothing && isNonRealtime()) {
-            bounce.store(true);
-            wake();
-            while (bounce.load())
-                std::this_thread::yield();
-        }
         if (lab) {
             if (nothing) return;
             if (clean.exchange(false)) {
-                lab->proc->reset();
-                lab->proc->atOnce();
+                if (lab->grid()) {
+                    lab->reset();
+                } else {lab->proc->reset(); lab->proc->atOnce();}
                 lab->next=0;
                 wet=-1;
                 for (auto &d:dry) std::fill(d.begin(),d.end(),0.f);
             }
             auto &slot = lab->read(params);
-            const int delay = s88::insertLatency(slot,*lab->context,getSampleRate());
+            const int delay = lab->grid()?lab->latency():s88::insertLatency(slot,*lab->context,getSampleRate());
             report(delay);
-            bool mute = bypassed || !slot.on || slot.mix==0;
+            bool mute = bypassed || ((!lab->grid() || lab->single() || lab->graph().row().size()==1) && (!slot.on || slot.mix==0));
             if (wet<0) wet = mute ? 0 : 1;
             s88::Clock clk;
             clk.sr=getSampleRate();
@@ -1310,8 +1477,9 @@ class Core {
                       : 1.f; // (it begins as it is; after that a bypass takes a moment, and does not click)
         const bool stopped = rolling && !rolls;
         rolling = rolls;
-        if (west)
-            paper(l, r, n, midi, stopped);
+        auto *machine=onPaper.load()?distributor.get():west.get();
+        if (machine)
+            paper(machine,l, r, n, midi, stopped);
         else {
             auto &e = studio->engine();
             auto next = midi.begin();
@@ -1358,23 +1526,25 @@ class Core {
                     e.setHostClock(rolls, bpm, sixteenth + double(at) / getSampleRate() * bpm / 15);
                 else
                     e.clearHostClock();
+                strikeOffset = at;
                 e.process(l + at, r + at, nullptr, len, events.data(), nm);
                 pass(l + at, r + at, len, bypassed);
                 dryAt += uint32_t(len);
                 at += len;
             }
         }
-        if (west)
+        if (machine)
             pass(l, r, n, bypassed);
         meter(l, r, n);
     }
     /** The West Distributor, which plays on by itself from a first note: it stops when the host does, or says
      * all notes off */
-    template <class Midi> void paper(float *l, float *r, int n, const Midi &midi, bool stopped) {
+    template <class Midi> void paper(s88::WestDistributor *machine,float *l, float *r, int n, const Midi &midi, bool stopped) {
         for (size_t k = 0; k < params.size(); ++k)
-            toWest(k);
+            if (west) toWest(k);
+            else machine->setParam(westKeys[k].load(),params[k]->get());
         if (stopped)
-            west->stopNow();
+            machine->stopNow();
         int at = 0;
         const auto take = [&](const s88::MidiEvent &e) {
             const bool on = e.status == 0x90 && e.d2 > 0,
@@ -1382,17 +1552,17 @@ class Core {
             if (!on && !off)
                 return;
             if (const int to = std::clamp(e.offset, at, n); to > at) {
-                west->process(l + at, r + at, to - at);
+                machine->process(l + at, r + at, to - at);
                 at = to;
             }
             if (on) {
-                west->setPower(true);
-                west->noteNow(e.d1, float(e.d2) / 127.f);
+                machine->setPower(true);
+                machine->noteNow(e.d1, float(e.d2) / 127.f);
             } else
-                west->stopNow();
+                machine->stopNow();
         };
         if (late.all)
-            west->stopNow();
+            machine->stopNow();
         late.clear();
         for (int i = 0; i < early; ++i)
             take(first[size_t(i)]);
@@ -1401,7 +1571,7 @@ class Core {
             if (s88::MidiEvent e; read(m, e))
                 take(e);
         if (at < n)
-            west->process(l + at, r + at, n - at);
+            machine->process(l + at, r + at, n - at);
     }
     /** what comes out, or while it is bypassed what came in, as late (an instrument: nothing) */
     void pass(float *l, float *r, int n, bool bypassed, int reported=-1) {
@@ -1433,12 +1603,6 @@ class Core {
     std::string doc; // (the page's own copy of the song, where the page needs more than the engine does: a
                      // rack's panel, the drone's desk)
     std::vector<float> done; // where the song has each knob (with mu)
-    struct Text {
-        Json path;
-        std::string was;
-        Json tree;
-    };
-    std::deque<Text> texts;              // the song's own texts that have knobs in them, read (with mu)
     std::vector<std::vector<Move>> mine; // where the knobs of a patch bay are in this song, if not where the
                                          // plug-in's first has them (with mu)
     std::string mapped;                  // (and as text)
@@ -1452,8 +1616,6 @@ class Core {
     };
     std::vector<Said> said; // where the host has each, by the last that either of us said
 
-    std::thread mover;
-    std::atomic<bool> stirred{false}, ending{false};
     std::atomic<uint32_t> clock{0};    // (counts what was asked for and moved, to tell which came later)
     std::atomic<uint32_t> loadedAt{0}; // when the song that is in was asked for (written with mu)
     std::atomic<uint64_t> wanted{0};   // a preset asked for on another thread: when, and which + 1
@@ -1462,6 +1624,7 @@ class Core {
     std::atomic<bool> again{false}, clean{false};
     std::atomic<int> told{0}; // the latency the host was told
     // the audio thread's own
+    uint32_t revision=0;
     static constexpr int EVENTS = 4096;
     std::array<s88::MidiEvent, EVENTS> events{};
     Late late;

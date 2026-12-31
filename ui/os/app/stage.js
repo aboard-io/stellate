@@ -204,7 +204,7 @@ C.defs('mix', [
       const mv = list.filter(a => getL(a).shape > 0), act = mv.length ? mv : list;
       return [...set(c.s, { on: 1 }), ...enter(as(c.s, { on: 1 })), ...act.flatMap((a, i) => put(c.s, a, { lfo: { ...getL(a), shape: getL(a).shape || 1, phase: Math.round(i / Math.max(1, act.length) * 360) % 360 } }))];
     } },
-  { id: 'stage.leave', args: strip, writes, icon: 'cross', label: () => msg('stage-leave'), tip: () => msg('stage-leave-tip'), when: (/** @type {any} */ c, /** @type {any} */ a) => read(c.s, mine(c, a))?.depth != null, whyNot: () => msg('stage-not-on'),
+  { id: 'stage.leave', args: strip, writes, icon: 'del', label: () => msg('stage-leave'), tip: () => msg('stage-leave-tip'), when: (/** @type {any} */ c, /** @type {any} */ a) => read(c.s, mine(c, a))?.depth != null, whyNot: () => msg('stage-not-on'),
     needs: () => ['stage.place', { t: 0, x: 0, depth: FRONT }], gen: (/** @type {any} */ c) => standing(c.s)[0] || null, run: (/** @type {any} */ c, /** @type {any} */ a) => put(c.s, mine(c, a), null) },
   { id: 'stage.preset', args: { id: 'str' }, writes, icon, label: () => msg('stage-preset'), tip: () => msg('stage-preset-tip'), when: (/** @type {any} */ c, /** @type {any} */ a) => Object.hasOwn(PRESETS, a.id ?? ids[0]), whyNot: () => msg('stage-no-preset', { list: ids.join(', ') }),
     gen: (/** @type {any} */ c, /** @type {() => number} */ r) => ({ id: ids[Math.floor(r() * ids.length)] }),

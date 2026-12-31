@@ -22,7 +22,48 @@ sweep(loop, 0, 62, 30)
 recording(1, "GONG BACK", "GONG", 96, 600)
 backwards(1, 1)
 score("SWELLS", 64, [[4, 60, 26, 100], [34, 55, 28, 96]])
-tool(1, "GENERATION LOSS", [50, 30, 35, 45])
+# This recording used the old third knob for BITE on both copies.
+# Keep its circuit with the score so the gong keeps the same tone.
+track.select track=1
+design.tool value=2
+design.dsp name="GENERATION LOSS" knobs=[
+  "LEVEL", "WOW", "BITE", "TOP"
+] defaults=[50, 30, 35, 45] nodes=[
+  ["in", "IN", 12, 152],
+  ["out", "OUT", 796, 152],
+  ["drive", "KNOB", 12, 8, {"knob": 0, "lo": 0, "hi": 100}],
+  ["wow", "KNOB", 124, 8, {"knob": 1, "lo": 0, "hi": 100}],
+  ["bite", "KNOB", 236, 8, {"knob": 2, "lo": 0, "hi": 100}],
+  ["top", "KNOB", 348, 8, {"knob": 3, "lo": 2500, "hi": 15000, "curve": 1}],
+  ["copy1", "NATIVE", 124, 104, {"fx": "FUZZLAB", "p4": 50}],
+  ["l1", "LOWPASS", 236, 104],
+  ["r1", "LOWPASS", 236, 176],
+  ["copy2", "NATIVE", 348, 104, {"fx": "FUZZLAB", "p4": 50}],
+  ["l2", "LOWPASS", 460, 104],
+  ["r2", "LOWPASS", 460, 176]
+] wires=[
+  ["in", "L", "copy1", "L"],
+  ["in", "R", "copy1", "R"],
+  ["drive", 0, "copy1", "p1"],
+  ["wow", 0, "copy1", "p2"],
+  ["bite", 0, "copy1", "p3"],
+  ["copy1", "L", "l1", "in"],
+  ["copy1", "R", "r1", "in"],
+  ["top", 0, "l1", "hz"],
+  ["top", 0, "r1", "hz"],
+  ["l1", "out", "copy2", "L"],
+  ["r1", "out", "copy2", "R"],
+  ["drive", 0, "copy2", "p1"],
+  ["wow", 0, "copy2", "p2"],
+  ["bite", 0, "copy2", "p3"],
+  ["copy2", "L", "l2", "in"],
+  ["copy2", "R", "r2", "in"],
+  ["top", 0, "l2", "hz"],
+  ["top", 0, "r2", "hz"],
+  ["l2", "out", "out", "L"],
+  ["r2", "out", "out", "R"]
+] about="A COPY OF A COPY OF A COPY: THE MACHINE'S TAPE THREE TIMES OVER, THE TOP LOST AGAIN EACH TIME"
+design.use
 tool(1, "WOW AND FLUTTER", [55, 40, 45, 50])
 bus.add type="VERBLAB"
 bus.level bus=0 value=70

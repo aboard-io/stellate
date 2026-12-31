@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import {Node} from '../tests/lab-dom.mjs';
 const [base,...only] = process.argv.slice(2);
 /** @typedef {(event:object)=>void} Handler */
-/** @typedef {{S88Page:PlugOpenPage,S88Plugin:PlugMeta,S88PluginFiles:Record<string,string>,S88Ready:boolean,S88Errors:string[],S88L10n:PlugWindow['S88L10n'],S88Face:{mount():void,tick():void,moved(i:number,mine:boolean):void,measured(row:Partial<PlugLook>):void},S88PluginMoves:PlugMoves,S88PluginSong:PlugWindow['S88PluginSong'],S88App:PlugWindow['S88App'],S88Doc:PlugDoc,S88FxShapes:{insertRow(p:object):number[]},S88WestDistributor:{mount(container:object):void},S88C:{get(id:string):{run:object,gen(c:object,f:()=>number):object},ctx():object,exec(id:string,args?:object):boolean}}} PageContext */
+/** @typedef {Window & PlugWindow & {S88FxShapes:{insertRow(p:object):number[]}}} PageContext */
 /** @param {unknown} w @returns {asserts w is PageContext} */
 function checkPage(w) {
   assert(w && typeof w==='object' && 'S88Face' in w && 'S88Page' in w && 'S88Plugin' in w);
@@ -15,18 +15,33 @@ function checkPage(w) {
 /** @param {Node|undefined} node @returns {asserts node is Node & {show():void,hidden:boolean}} */
 function checkControl(node) { assert(node && 'show' in node && 'hidden' in node); }
 let tested = 0;
-for (const {id,insert,kind,size} of JSON.parse(fs.readFileSync(new URL('catalog.json',import.meta.url),'utf8')).plugins) {
-  if (only.length ? !only.includes(id) : !fs.existsSync(base+'/'+id)) continue;
+/** @type {{plugins:PluginEntry[]}} */
+const catalog=JSON.parse(fs.readFileSync(new URL('catalog.json',import.meta.url),'utf8'));
+for (const {id,name,kind,size} of catalog.plugins) {
+  if (only.length && !only.includes(id)) continue;
   ++tested;
   const read = (/** @type {string} */ name) => fs.readFileSync(base+'/'+id+'/'+name,'utf8');
 
   class Control extends Node {
+    value='';
+    get firstElementChild(){return this.children.find(x=>x instanceof Node);}
+    setPointerCapture(){}
+    releasePointerCapture(){}
+    querySelectorAll(/** @type {string} */ q) {
+      const data=/^\[data-(\w+)="([^"]+)"\]$/.exec(q);
+      if(data) return super.querySelectorAll('*').filter(x=>x.dataset[String(data[1])]===data[2]);
+      return super.querySelectorAll(q);
+    }
+    getScreenCTM(){return null;}
+    matches(){return false;}
+    add(/** @type {Control} */ option) { this.append(option); }
+    get parentNode(){return this.parentElement;}
     get hidden() { return this.hasAttribute("hidden"); }
     set hidden(on) { this.toggleAttribute("hidden",on); }
     addEventListener(/** @type {string} */ name,/** @type {Handler} */ fn) { (this.events[name]??=[]).push(fn); super.addEventListener(name,fn); }
     removeEventListener(/** @type {string} */ name,/** @type {Handler} */ fn) { this.events[name]=(this.events[name]||[]).filter(f=>f!==fn); }
     focus() { doc.activeElement=this; }
-    getBoundingClientRect() { return {width:200,height:30}; }
+    getBoundingClientRect() { return {left:0,top:0,width:200,height:30}; }
     /** @returns {Control|null} */
     closest() { return null; }
   }
@@ -44,7 +59,47 @@ for (const {id,insert,kind,size} of JSON.parse(fs.readFileSync(new URL('catalog.
   /** @type {Record<string,Handler[]>} */
   const events={};
   let time=100;
-  const w = vm.createContext({document:doc,performance:{now:()=>time},console,btoa,atob,URLSearchParams,URL,Response,TextEncoder,TextDecoder,structuredClone,
+  /** @type {PlugBank[]} */
+  const bank=read('bank.txt').trim().split('\n').map(line=>JSON.parse(line));
+  /** @type {PlugMessage[]} */
+  const messages=[];
+  /** @type {number[]} */
+  let host=[];
+  let program=0, changes=0;
+  function pick(/** @type {number} */ i) {
+    const row=bank[i];
+    assert(row,id);
+    program=i;
+    host=row.p.slice();
+    ++changes;
+  }
+  pick(0);
+  async function postMessage(/** @type {PlugMessage} */ message) {
+    const [cmd,a,b,c]=message;
+    const row=bank[program];
+    assert(row);
+    if(cmd==='preset') pick(Number(a));
+    if(cmd==='open') return {program,changes,p:host.slice(),song:JSON.stringify(row.song),
+      doc:JSON.stringify(row.doc),map:JSON.stringify(row.map)};
+    if(cmd==='look') return {program,changes,p:host.slice(),loud:0,hold:false};
+    if(cmd==='turn') {
+      assert.equal(c,changes,id+' stale turn');
+      host[Number(a)]=Number(b);
+    }
+    if(cmd==='change') {
+      assert.equal(a,changes,id+' stale edit');
+      for(const [k,x] of JSON.parse(String(message[5]||'[]'))) host[k]=x;
+    }
+    messages.push(message);
+    return true;
+  }
+  /** @type {(()=>void)[]} */
+  const pending=[];
+  /** @type {(()=>Promise<void>)[]} */
+  const polls=[];
+
+  const w = vm.createContext({document:doc,Element:Control,HTMLElement:Control,Node,performance:{now:()=>time},
+    console,btoa,atob,URLSearchParams,URL,Response,TextEncoder,TextDecoder,structuredClone,
     innerWidth:size[0],innerHeight:size[1],navigator:{language:'en'},location:{href:'https://page/plugin.html'},
     fetch:async (/** @type {string} */ f)=>new Response(f==='bank.txt'?read(f):''),Animation:Observer,KeyframeEffect:Observer,MutationObserver:Observer,ResizeObserver:class {
       constructor(/** @type {(entries:object[])=>void} */ f){this.resize=f;}
@@ -58,8 +113,14 @@ for (const {id,insert,kind,size} of JSON.parse(fs.readFileSync(new URL('catalog.
       observe(/** @type {Node} */ e){if(e.classList.contains('fs')) observed.push(()=>this.visible([{target:e,isIntersecting:true}]));}
     },addEventListener:(/** @type {string} */ name,/** @type {Handler & (()=>void)} */ f)=>{if(name==='load')load.push(f); else (events[name]??=[]).push(f);},
     removeEventListener(){},requestAnimationFrame(/** @type {(now:number)=>void} */ f){return frames.push(f);},matchMedia:()=>({addEventListener(){}}),
-    setTimeout(){},setInterval(){},clearTimeout(){},clearInterval(){},queueMicrotask});
-  w.window=w; w.self=w;
+    webkit:{messageHandlers:{s88:{postMessage}}},
+    setTimeout(/** @type {()=>void} */ f,ms=0){if(!ms) pending.push(f);},
+    setInterval(/** @type {()=>Promise<void>} */ f,ms=0){if(ms===33) polls.push(f);},
+    clearTimeout(){},clearInterval(){},queueMicrotask,
+    Option:class extends Control {
+      constructor(text='',value=text){super('option'); this.textContent=text; Object.assign(this,{value});}
+    }});
+  w.localStorage={getItem:()=>"panel"}; w.window=w; w.self=w;
   for(const [,name] of read('page/plugin.html').matchAll(/<script src="([^"]+)"/g))
     vm.runInContext(read('page/'+name),w,{filename:String(name)});
   checkPage(w);
@@ -67,134 +128,151 @@ for (const {id,insert,kind,size} of JSON.parse(fs.readFileSync(new URL('catalog.
   // and missing command registration hooks before the first frame.
   assert(w.S88Face?.mount,id);
   assert.deepEqual([...w.S88L10n.missing.keys()],[],id);
-  if (kind === 'rack' || kind === 'drums') assert(w.S88C.get('rack.param').run,id);
-  if (kind==='west') {
-    const page=w.S88Page, bank=JSON.parse(read('bank.txt').split('\n')[1] || '');
-    /** @type {unknown[][]} */
-    const calls=[];
-    Object.assign(page,bank,{native:true,changes:2,async ask(/** @type {unknown[]} */ ...args) {
-      calls.push(args);
-      if (args[0]==='wdGetState') return JSON.stringify(bank.song);
-      return undefined;
-    }});
-    const paper=node('div'),sheet=node('div'),svg=node('svg'),knob=node('g');
-    sheet.className='wd-sheet';
-    svg.className='wd-svg';
-    paper.append(sheet,svg);
-    const container={firstElementChild:paper,innerHTML:''};
-    w.S88WestDistributor.mount(container);
-    assert(container.innerHTML.includes('data-wd-knob="dist:0"'));
-    await Promise.resolve();
-    knob.dataset.wdKnob='dist:0';
-    knob.closest=()=>knob;
-    const down=Reflect.get(svg,'onpointerdown'); assert(typeof down==='function'); down.call(svg,{pointerId:1,target:knob,clientY:40,preventDefault(){}});
-    for(const fn of events.pointermove || []) fn({pointerId:1,clientY:80});
-    await Promise.resolve();
-    const change=calls.find(([cmd])=>cmd==='wdSetState');
-    assert(change && change[2]===2 && change[3]==='2','West drag should report only knob 2 in preset generation 2, got '+JSON.stringify(calls));
-    assert.deepEqual([...w.S88L10n.missing.keys()],[]);
-  }
-  if (id==='orrery' || id==='field-case') {
-    const page=w.S88Page, bank=JSON.parse(read('bank.txt').split('\n')[1] || '');
-    Object.assign(page,bank);
-    w.S88PluginSong.open(page);
-    const command = w.S88C.get('rack.param'), ctx = w.S88C.ctx();
-    const args = command.gen(ctx,()=>.32);
-    assert(args && w.S88C.exec('rack.param',args), id+' '+w.S88App.rackError);
-    assert.equal(w.S88Doc.history.length,1,id);
-    assert(w.S88C.exec('edit.undo'));
-  }
   assert.equal(w.S88PluginFiles['faults.json'],'{}',id+' needs the fault dictionary');
-  if (!insert && kind !== 'model') continue;
-  const checkedPage = w.S88Page;
-  function drag() {
-    const slider = ids.face.querySelector('.rg');
-    assert(slider && slider.getAttribute('role')==='slider',id);
-    const before = checkedPage.p.slice();
-    const pointer = (/** @type {string} */ type, /** @type {number} */ x) => {
+  for(const go of load) await go();
+  assert(w.S88Ready,id);
+  const face=ids.face;
+  assert.equal(ids.head.querySelector('h1')?.textContent,name);
+  const page=w.S88Page, meta=w.S88Plugin;
+  assert.equal(meta.id,id);
+  assert.equal(bank.length,meta.presets.length);
+  assert(bank.length>1 && polls.length);
+  /** @param {Node} slider */
+  function drag(slider) {
+    const label=slider.getAttribute('aria-label');
+    assert(label,id);
+    const range=slider.tag==='input';
+    const index=Reflect.get(range?slider.parentElement||slider:slider,'param');
+    const before=page.p.slice(), old=JSON.stringify(page.doc);
+    const song=range && !Number.isInteger(index)?JSON.stringify(page.song):'';
+    const high=range ? Number(Reflect.get(slider,'value'))>500 : slider.share>.5;
+    const end=high?-160:160;
+    messages.length=0;
+    const pointer=(/** @type {string} */ type,delta=0)=>{
       const e={type,target:slider,currentTarget:slider,pointerId:1,pointerType:'mouse',
-        clientX:x,clientY:slider.getAttribute('aria-orientation')==='vertical' ? 110-x : 10,button:0,preventDefault(){},stopPropagation(){}};
+        clientX:100+delta,clientY:15-delta,button:0,preventDefault(){},stopPropagation(){}};
       for(const listener of events[type]||[]) listener(e);
       for(const listener of slider.events[type]||[]) listener(e);
     };
-    pointer('pointerdown',100);
-    const end = slider.share>.5 ? 60 : 140;
+    pointer('pointerdown');
     pointer('pointermove',end);
-    pointer('pointerup',end);
-    assert.notDeepEqual(before,checkedPage.p,id+' did not respond to a drag');
-  }
-  for(const go of load) await go();
-  if (!insert) {
-    assert(w.S88Ready && ids.face.querySelector('.sets'),id);
-    const pictures=ids.face.querySelectorAll('.mp');
-    assert.equal(pictures.length,2,id);
-    for (const svg of pictures) Object.assign(svg,{clientWidth:480,clientHeight:280});
-    doc.querySelectorAll = q => q==='svg[data-mp]' ? pictures : [];
-    w.S88Face.tick();
-    for (const svg of pictures) assert(svg.innerHTML?.includes('<path'),id);
-    await w.S88Page.pick(1);
-    drag();
-    const page=w.S88Page;
-    page.about.params.forEach((q,i)=>{
-      page.p[i]=w.S88PluginMoves.snap(q,(i*.37+.13)%1);
-      w.S88Face.moved(i,false);
-    });
-    assert.equal(page.turned(page.song,.5).length,0,id+' did not follow the host');
-    assert.deepEqual([...w.S88L10n.missing.keys()],[],id);
-    continue;
-  }
-  frames.length=0;
-  observed.forEach(go=>go());
-  const frame = () => frames.splice(0).forEach(f=>f(time));
-  frame();
-  assert(ids.face.querySelector('.fs-art')?.innerHTML.includes('<svg'));
-  assert(w.S88Ready && ids.face.querySelector('.lab'));
-  const flow=ids.face.querySelector('.lab-flow'); assert(flow);
-  for (const slider of flow.querySelectorAll('.rg')) {
-    const name=slider.getAttribute('aria-label');
-    assert(name && slider.tabIndex===0 && slider.title.includes(name),id+' '+name);
-    if (id==='pitch-lab' || id==='beat-lab') assert.doesNotMatch(name,/ \d+$/,id+' '+name);
-    if (id==='mod-lab' && name==='Phase') assert.equal(slider.querySelector('output')?.textContent,'180°');
-  }
-  if (id==='beat-lab') assert.equal(ids.face.querySelector('.lab-models')?.getAttribute('aria-label'),'Part 1');
-  const warning = ids.face.querySelector('.ff-warn'), picture=ids.face.querySelector('.fs');
-  assert(warning && 'hidden' in warning); checkControl(picture);
-  time+=400;
-  picture.show();
-  assert(warning.hidden,id+' warns while stopped');
-  if (id==='fuzz-lab') {
-    for (let blocks=1;blocks<8;blocks++) {
-      time+=100;
-      w.S88Face.measured({blocks});
-      picture.show();
+    if(range) {
+      Reflect.set(slider,'value',high?'0':'1000');
+      Reflect.get(slider,'oninput')();
+      Reflect.get(slider,'onchange')?.();
     }
-    assert(!warning.hidden && warning.textContent.includes('Live meter unavailable'),warning.textContent);
-    time+=500;
+    pointer('pointerup',end);
+    pending.splice(0).forEach(f=>f());
+    const tag=id+' '+program+' '+label;
+    if(Number.isInteger(index)) {
+      assert.notEqual(before[index],page.p[index],tag);
+      assert.equal(page.p[index],host[index],tag);
+      assert(messages.some(([cmd,k,x,c])=>cmd==='turn' && k===index && x===page.p[index] && c===changes),tag);
+      const grips=messages.filter(([cmd,k])=>cmd==='grip' && k===index);
+      assert.deepEqual(grips.map(m=>m[2]),[1,0],tag);
+    } else {
+      assert(messages.some(([cmd,a,,c])=>cmd==='change'?a===changes:cmd==='turn' && c===changes),tag);
+      if(song) {
+        const after=JSON.stringify(page.song);
+        assert.notEqual(after,song,tag);
+        assert(messages.some(([cmd,,,data])=>cmd==='change' && data===after),tag);
+      } else {
+        assert(old!==JSON.stringify(page.doc) || before.some((v,i)=>v!==page.p[i]),tag);
+        assert.deepEqual([...page.p],host,tag);
+      }
+    }
+  }
+  const loop=id==='loop-lab', grid=id==='effects-grid';
+  if(loop) {
+    frames.length=0;
+    observed.forEach(go=>go());
+    frames.splice(0).forEach(f=>f(time));
+    assert(face.querySelector('.fs-art')?.innerHTML.includes('<svg'));
+    assert(face.querySelector('.lab'));
+    const warning=face.querySelector('.ff-warn'), picture=face.querySelector('.fs');
+    assert(warning && 'hidden' in warning);
+    checkControl(picture);
+    time+=400;
     picture.show();
-    assert(warning.hidden);
+    assert(warning.hidden,id+' warns while stopped');
   }
-  for(let i=1;i<w.S88Plugin.presets.length;i++){
-    await w.S88Page.pick(i);
-    w.S88Face.tick();
-    if (i===1) drag();
+  for(let i=0;i<bank.length;++i) {
+    if(i) await page.pick(i);
+    assert.equal(page.program,i,id);
+    assert.equal(ids.head.querySelector('.which')?.textContent,meta.presets[i],id);
+    assert.deepEqual([...page.p],host,id);
+    await w.S88Face.tick?.(time);
+    const strip=face.querySelector('.strip');
+    if(kind==='track'||grid) {
+      assert(strip && face.querySelector('.sound-art'),id);
+      if(id==='model' && !i) assert(face.querySelector('.mpic')?.innerHTML.includes('<path'));
+      const compact=strip.querySelectorAll('.rg');
+      const ranges=face.querySelectorAll('input').filter(e=>Reflect.get(e,'type')==='range');
+      if(grid) {
+        assert.equal(face.querySelector('.route')?.querySelectorAll('option').length,bank.length);
+        assert.equal(strip.querySelectorAll('.slot-title').length,page.song.tracks[0].inserts.length);
+        assert(ranges.length>=9*page.song.tracks[0].inserts.length,id);
+      } else if(id==='clockwork') assert.equal(ranges.length,2,id);
+      else assert.equal(compact.length,8,id);
+      const sliders=[...compact,...ranges];
+      assert(sliders.length,id);
+      for(const slider of sliders) drag(slider);
+      messages.length=0;
+      host=page.p.map(v=>v>.5?0:1);
+      time+=500;
+      for(const poll of polls) await poll();
+      assert.deepEqual([...page.p],host);
+      for(const slider of sliders) {
+        const range=slider.tag==='input';
+        const k=Reflect.get(range?slider.parentElement||slider:slider,'param');
+        if(!Number.isInteger(k)) continue;
+        const actual=range?Number(Reflect.get(slider,'value'))/1000:slider.share;
+        assert(Math.abs(actual-Number(host[k]))<1e-5,id+' '+i+' '+k+' '+actual);
+        assert(slider.getAttribute('aria-valuetext'),id+' '+i+' '+k);
+      }
+      assert(!messages.some(([cmd])=>cmd==='turn'||cmd==='change'),id);
+    } else {
+      const sliders=face.querySelectorAll('.rg');
+      assert(sliders.length,id);
+      for(const slider of sliders) {
+        const label=slider.getAttribute('aria-label');
+        assert(label && slider.tabIndex===0 && slider.title.includes(label),id+' '+label);
+        drag(slider);
+      }
+    }
   }
-  const page = w.S88Page, V = w.S88PluginMoves;
-  for (const [i,q] of page.about.params.entries()) {
-    const value = V.snap(q,(i * .37 + .13) % 1);
-    page.p[i] = value;
-    w.S88Face.moved(i,false);
-    assert(q.sets[0]);
-    assert(Math.abs(V.stands(q,page.song,q.sets[0]) - value) < 1e-6,q.name);
+  if(loop || kind==='drone') {
+    const V=w.S88PluginMoves;
+    host=Array.from(meta.params,(q,i)=>V.snap(q,(i*.37+.13)%1));
+    time+=500;
+    messages.length=0;
+    for(const poll of polls) await poll();
+    assert(page.p.every((v,i)=>Math.abs(v-Number(host[i]))<1e-6),id);
+    assert(!messages.some(([cmd])=>cmd==='turn'||cmd==='change'),id);
+    await w.S88Face.tick?.(time);
+    if(loop) {
+      for(const [i,q] of meta.params.entries()) {
+        assert(q.sets[0]);
+        assert(Math.abs(V.stands(q,page.song,q.sets[0])-Number(host[i]))<1e-6,q.name);
+      }
+      const slot=page.song.tracks[0].inserts[0];
+      assert(slot);
+      const row=[0,0,slot.mix,...slot.p,...Array(16).fill(0)];
+      w.S88Face.measured?.({row,rate:48000,bpm:127,bar:14,playing:true,pos:3,hears:meta.keyed,
+        p:host,program,changes,hold:false,loud:0});
+      assert.equal(w.S88FxShapes.insertRow({t:0,slot:0}),row);
+      assert.equal(page.song.meter.num/page.song.meter.den,7/8);
+      await w.S88Face.tick?.(time);
+    } else {
+      const song=V.put(page.song,...w.S88DroneVoices.told(page.doc)[0]);
+      assert.deepEqual([...page.turned(song,.5)],[],id);
+    }
   }
-  const slot = page.song.tracks[0].inserts[0];
-  const row = [0,0,slot.mix,...slot.p,...Array(16).fill(0)];
-  w.S88Face.measured({row,rate:48000,bpm:127,bar:14,playing:true,pos:3,hears:page.about.keyed});
-  assert.equal(w.S88FxShapes.insertRow({t:0,slot:0}),row);
-  assert.equal(page.song.meter.num/page.song.meter.den,7/8);
-  w.S88Face.tick();
-  assert.deepEqual([...w.S88L10n.missing.keys()],[]);
-  assert.deepEqual([...w.S88Errors],[]);
-  console.log(id,w.S88Plugin.presets.length);
+  await w.S88Faults.ready();
+  assert.deepEqual([...w.S88Faults.list],[],id);
+  assert.deepEqual([...w.S88L10n.missing.keys()],[],id);
+  assert.deepEqual([...w.S88Errors],[],id);
+  console.log(id,bank.length,'presets checked');
 }
-assert(tested,'No pages found');
-console.log(tested,'assembled script sets checked');
+assert.equal(tested,only.length?new Set(only).size:catalog.plugins.length);
+assert(tested);

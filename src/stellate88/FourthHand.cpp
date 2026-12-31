@@ -602,6 +602,15 @@ struct Unit::State {
     void act(const Spec& s, const FxCtx& c, const Event& v) {
         const bool blow = v.kind == STRIKE || v.kind == RATTLE, airEvent = v.kind == BREATH || v.kind == SHUT;
         if (acts >= 0) {
+            // Use the same tuned keys and mechanical velocity curves as
+            // posts(). Rack cords still receive raw force in Hit.
+            if (c.strikeOut && (v.kind == PLUCK || v.kind == STRIKE)) {
+                const auto& a = s.anvil[blow ? v.wheel : 0];
+                const int note = !blow ? s.low + v.lane : a.drum ? a.note : locked(s, c, place(v), a.note);
+                const double struck = blow ? std::sqrt(v.how / 640) :
+                    (v.how * (works.clamped ? 1 : (1 + works.stiff) / works.stiff) + works.gap) / .4;
+                c.strikeOut(c.strikeTarget, c.struckFrom + acts, note, float(std::clamp(struck, 1./127, 1.)));
+            }
             if (hits < Unit::HITS && (v.kind == PLUCK || v.kind == STRIKE)) hit[hits++] = { acts, blow, blow ? 0.f : key[v.lane], v.how };
             if (v.kind != TOUCH && v.kind != LIFTED && v.kind < OVER) {
                 if (pasts == Report::EVENTS) { std::copy(past + 1, past + Report::EVENTS, past); --pasts; }
@@ -856,7 +865,9 @@ void Unit::prepare(double sr) {
     if (t) t->rate(sr);
 }
 void Unit::process(const Spec& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c) {
-    if (State* t = state.load(std::memory_order_acquire)) t->run(s, L, R, n, clk, c);
+    if (State* t = state.load(std::memory_order_acquire)) {
+        t->run(s, L, R, n, clk, c);
+    }
 }
 int Unit::ahead(const Spec& s, int n, const Clock& clk, const FxCtx& c, Note* notes) {
     State* t = state.load(std::memory_order_acquire);

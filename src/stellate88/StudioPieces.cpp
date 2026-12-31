@@ -5,6 +5,7 @@
 #include "SingerNet.h"
 #include "Speech.h"
 #include "Studio.h"
+#include "RomNeeds.h"
 #include <algorithm>
 #include <cmath>
 #include <set>
@@ -26,8 +27,51 @@ template <class F> void eachPatch(Song& s, F&& fn) {
         }
     }
 }
+template<class SampleUse, class CubeUse>
+void builtSources(const inst::Instrument& inst, SampleUse use, CubeUse wave) {
+    for (const auto& part : inst.parts) if (part.kind == "ddsp") {
+        int cube = 0; bool cubes = false; // (the first cube, when it says none; a number past them all is the last)
+        for (const auto& kv : part.set) {
+            const int i = int(std::lround(kv.second));
+            if (kv.first == "pcmA" || kv.first == "pcmB") use(i);
+            else if (kv.first == "cubeIdx") { cube = i; cubes = true; }
+            else if (kv.first == "coreA" || kv.first == "coreB") cubes = cubes || i == 11;
+        }
+        if (cubes) wave(cube);
+    }
+}
+// One dispatch for numbered sources, whether inspecting a bank on
+// demand or stamping the pieces held by a playback snapshot.
+template<class Region, class SampleUse, class CubeUse, class Voice>
+void patchSources(Patch& patch, Region region, SampleUse use, CubeUse wave, Voice voice) {
+    if (patch.sampler) {
+        for (int i : regions::recordings(*patch.sampler)) region(i);
+        return; // the display operator would request its entire group
+    }
+    for (auto& op : patch.ops) {
+        if (op.type == OP_SAMPLE || borrowsSample(op)) use(op.sample);
+        if (op.type == OP_BUILT) {
+            const auto made = built::check(built::descOf(op.inst, op.wave));
+            voice(op, made.inst.get());
+            if (made.inst) builtSources(*made.inst, use, wave);
+        } else voice(op, nullptr);
+    }
+}
 Need netRoom(size_t file) { return { file * 5 / 2, file }; } // (the file, and what is read from it)
 } // namespace
+
+RomNeeds romNeeds(const Json& document) {
+    std::unique_ptr<Song> scratch(new Song(songFromJson(document)));
+    RomNeeds need;
+    for (const auto& track : scratch->tracks) if (trackSinger(track)) need.singers = true;
+    tableNeeds(*scratch, need);
+    sampleNeeds(*scratch, need);
+    auto pcm = [&](int) { need.samples = true; };
+    eachPatch(*scratch, [&](Patch& patch) {
+        patchSources(patch, pcm, pcm, [&](int) { need.tables = true; }, [](Op&, const inst::Instrument*) {});
+    });
+    return need;
+}
 
 // What a piece takes, once it is in: a set of waves is much more than its frames
 Need Studio::pieceNeed(const Piece& p) const {
@@ -132,34 +176,20 @@ void Studio::lookUp(Snapshot& s) {
         }
     };
     eachPatch(s.song, [&](Patch& p) {
-        if (p.sampler) {
-            for (int i : regions::recordings(*p.sampler))
-                if (size_t(i) < own.size()) own[size_t(i)].used = now;
-            return; // the display operator would request its entire group
-        }
-        for (Op& o : p.ops) {
-            if (o.type == OP_SAMPLE || o.type == OP_ADD || o.type == OP_SPECTRA || o.type == OP_SPLICE || o.type == OP_FORMANT) use(o.sample);
+        patchSources(p, [&](int i) {
+            if (size_t(i) < own.size()) own[size_t(i)].used = now;
+        }, use, [&](int cube) {
+            const auto& sets = s.bank.tables->sets;
+            if (!sets.empty()) sets[size_t(std::clamp(cube, 0, int(sets.size()) - 1))].ensure();
+        }, [&](Op& o, const inst::Instrument* instrument) {
             const bool vox = o.engine == SE_VOX_ML || std::count(std::begin(o.seng), std::end(o.seng), int(SE_VOX_ML)) > 0;
             if (o.type == OP_VOICE && vox) {
                 net(Pieces::VOX);
                 if (missing(Pieces::VOX)) o.type = OP_OFF;
             }
             if (isSinger(o) && missing(upperSinger(o))) o.type = OP_OFF;
-            if (o.type != OP_BUILT) continue;
-            const auto& made = built::check(built::descOf(o.inst, o.wave)); // (Neural 9: a core that plays a recording, or a cube, by its number)
-            if (made.inst) graph(graph, *made.inst, vox, o);
-            if (made.inst) for (const auto& part : made.inst->parts) if (part.kind == "ddsp") {
-                int cube = 0; bool cubes = false; // (the first cube, when it says none; a number past them all is the last)
-                for (const auto& kv : part.set) {
-                    const int i = int(std::lround(kv.second));
-                    if (kv.first == "pcmA" || kv.first == "pcmB") use(i);
-                    else if (kv.first == "cubeIdx") { cube = i; cubes = true; }
-                    else if (kv.first == "coreA" || kv.first == "coreB") cubes = cubes || i == 11;
-                }
-                const auto& sets = s.bank.tables->sets;
-                if (cubes && !sets.empty()) sets[size_t(std::clamp(cube, 0, int(sets.size()) - 1))].ensure();
-            }
-        }
+            if (instrument) graph(graph, *instrument, vox, o);
+        });
     });
     // A failed card stays quiet until it leaves the song. Reselecting
     // it starts a fresh request, without a retry loop on each publish.

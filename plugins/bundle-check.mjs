@@ -59,6 +59,7 @@ for (const file of binaries) {
       delete index[key];
     };
     check('plugin.json',path.join(dir,p.kind==='effect'?'host':'','plugin.json'));
+    check('index.json',path.join(dir,'index.json'));
     check('bank.txt',path.join(dir,'bank.txt'));
     for (const name of fs.readdirSync(path.join(dir,'page'))) check(name,path.join(dir,'page',name));
   }
@@ -108,7 +109,9 @@ for (const file of binaries) {
       const image = path.join(moved,'Contents/MacOS',name);
       assert(ids[0]);
       if (ext === '.clap') run(path.resolve('clap-check'),image,'0',ids[0]);
-      if (ext === '.vst3') run(path.resolve('vst-check'),image,...list.flatMap(p=>[p.code,p.name]));
+      if (ext === '.vst3') run(path.resolve('vst-check'),image,...list.flatMap(p=>[
+        p.code,p.name,String(JSON.parse(fs.readFileSync(path.join('plugin_data',p.id,'plugin.json'),'utf8')).presets.length)
+      ]));
       if (ext === '.component') run(path.resolve('au-check'),image,...list.flatMap((p,i)=>[
         p.code,plist.AudioComponents[i].type,String(JSON.parse(fs.readFileSync(path.join('plugin_data',p.id,'plugin.json'),'utf8')).presets.length)
       ]));

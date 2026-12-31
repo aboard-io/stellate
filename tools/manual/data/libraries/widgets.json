@@ -76,7 +76,7 @@
     "key": "(string) The name the value is kept under. It differs from the key of every other control in the cell"
    },
    "returns": "a map with `x`, `y` and `z`, the place now, and `value`, a list of the three",
-   "example": "use \"widgets\"\nlet place = wavecube(\"place\", \"VOWELS\", 40, 90, 0)\ntrack.select track=2\nop.shape operator=0 table=place.table\nop.value operator=0 key=\"pos\" value=place.x\nop.value operator=0 key=\"posY\" value=place.y\nsay song.tracks[2].patch.ops[0].pos",
+   "example": "use \"widgets\"\nlet place = wavecube(\"place\", \"VOWELS\", 40, 90, 0)\ntrack.select track=2\nsound.put sound={patch: {ops: [{type: \"TABLE\", table: \"ANALOG CUBE\", level: 100}]}}\nop.shape operator=0 table=place.table\nop.value operator=0 key=\"pos\" value=place.x\nop.value operator=0 key=\"posY\" value=place.y\nsay song.tracks[2].patch.ops[0].pos",
    "see": [
     "widgets:xypad",
     "cube:play_on",

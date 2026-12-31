@@ -56,10 +56,14 @@ test('the effect labs run on a rack cord', async () => {
   }
 });
 
-test('every effect there is: the inserts but the three that are none and the one that waits by the tempo, and the factory\'s programs', () => {
+test('the track looper cannot be patched into a rack', async () => {
+  await assert.rejects(effect('LOOPLAB'), /LOOPLAB/i);
+});
+
+test('every effect there is: the inserts but placeholders, the track looper and the tempo effect, and the factory\'s programs', () => {
   const none = window.S88.INSERT_TYPES.map(t => t.name).filter(n => !FX.of(n));
-  assert.deepEqual(none.sort(), ['ADVANCE NOTICE', 'EXT HW', 'OFF', 'USER']);
-  assert.equal(list.length, window.S88.INSERT_TYPES.length - 4 + Object.keys(MC.OWN).length);
+  assert.deepEqual(none.sort(), ['ADVANCE NOTICE', 'EXT HW', 'LOOPLAB', 'OFF', 'USER']);
+  assert.equal(list.length, window.S88.INSERT_TYPES.length - 5 + Object.keys(MC.OWN).length);
   for (const d of list) { assert(FX.KINDS.some(k => k[0] === d.kind), d.name + ' is on no shelf: ' + d.kind); 
     if(M.LABS[d.name]) { assert(Units.get('fx:lab')); continue; }
     const u = Units.get(d.unit); assert(u, d.unit); for (const q of d.settings) assert(u.in.some(i => i.name === q.port), d.name + ' ' + q.port);

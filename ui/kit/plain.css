@@ -8,6 +8,10 @@
   --mod: 6px; --unit: 36px; --cell: calc(var(--unit) + var(--mod));
   --six: calc(var(--cell) * 6 - var(--mod)); --said: 14px; --tap: 42px;
   --pl-button: calc(var(--mod) * 5); --pl-compact: calc(var(--mod) * 4);
+  /* The paper and ruler in Arrange */
+  --pl-paper: #e9e7e0; --pl-black: #000; --pl-tick: #8d9596; --pl-fine: #b9bfbf;
+  --pl-loop: #2b62c4; --pl-part: #dde6e8; --pl-cut: #b3260a;
+  --pl-tape: #b8762c; --pl-builder: #2c6eb8; --pl-machine: #7b643a;
   --pl-active: #dcebea; --pl-active-ink: #145b5c;
   --pl-button-face: linear-gradient(#fff, #f7f7f4);
   --pl-button-edge: inset 0 0 0 1px #20292f22, 0 1px 2px #20292f13;

@@ -44,8 +44,11 @@ test('modules make way for one set down among them, and a row that is full refus
   R.removeModule(g, 'LFO'); assert(!g.case.mods.LFO);
 });
 test('a case comes back from its script, from a preset and from an undo', async () => {
-  await init(2); const x = await built('eurorack-pipes'); Doc.dispatch(R.mountOps(M.song, 1, x), { label: 'RACK' }); const g = M.song.micro[0].graph;
+  await init(2); const x = await built('eurorack-pipes'); Doc.dispatch(R.mountOps(M.song, 1, x), { label: 'RACK' }); const g = clone(M.song.micro[0].graph);
   K.move(g, 'SPRINGS', 0, 66); K.start(g, { rows: 3, depth: 60 });
+  const edit = R.editOps(M.song, R.rackAt(M.song, 1), g);
+  assert(!edit.error, edit.error);
+  assert(Doc.dispatch(edit.ops, { label: 'RESIZE' }));
   const b = await R.run(A.rackScript(M.song.micro[0]), { lib }); assert(b.ok, b.line + ' ' + b.error); assert.deepEqual(b.built[0].graph.case, g.case); assert.deepEqual(b.built[0].graph.nodes.map(n => n.dial), g.nodes.map(n => n.dial)); assert.deepEqual(b.built[0].entry.wave.code, R.entry(g, 'T').wave.code);
   const p = await Hosts.read(Hosts.write(M.song, 1)); assert(!p.error, p.error); assert.deepEqual(p.data.graph.case, g.case);
   const before = JSON.stringify(M.song.micro[0].graph.case), n = clone(M.song.micro[0].graph); K.move(n, 'KEYS', 2, 0); const e = R.editOps(M.song, R.rackAt(M.song, 1), n); assert(!e.error); Doc.dispatch(e.ops, { label: 'MOVE' }); assert.notEqual(JSON.stringify(M.song.micro[0].graph.case), before); Doc.undo(); assert.equal(JSON.stringify(M.song.micro[0].graph.case), before);

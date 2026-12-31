@@ -468,6 +468,7 @@ Needs: an operator whose AUTOMORPH has a leg.
 
 ```spl alone
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 cube.set value=36
 morph.aimPoint x=127 y=64 z=0
 paths.fromMorph operator=0

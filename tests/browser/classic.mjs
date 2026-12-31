@@ -267,7 +267,7 @@ try {
   for (let i = 0; i < 12; ++i) await p.evaluate(() => S88C.exec('song.zoom', { by: 1.5 }));
   await p.evaluate(() => { const b = document.querySelector('.surface'); b.scrollLeft = b.scrollWidth * 0.6; });
   await p.waitForTimeout(250);
-  const cover = await p.evaluate(() => { const box = document.querySelector('.surface').getBoundingClientRect(), cv = document.querySelector('.track[data-t] canvas'), r = cv.getBoundingClientRect(); return { px: cv.width, all: document.querySelector('.track[data-t]').offsetWidth, left: r.left <= box.left + 330, right: r.right >= box.right - 60 }; });
+  const cover = await p.evaluate(() => { const box = document.querySelector('.surface').getBoundingClientRect(), cv = document.querySelector('.lane > .song-picture canvas'), r = cv.getBoundingClientRect(); return { px: cv.width, all: document.querySelector('.track[data-t]').offsetWidth, left: r.left <= box.left + 330, right: r.right >= box.right - 60 }; });
   assert.ok(cover.px < 8192 && cover.left && cover.right, 'the clips in sight are drawn: ' + JSON.stringify(cover));
 
   // ---- the dock's edge falls between two tracks, wherever a hand puts it

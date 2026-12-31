@@ -118,7 +118,7 @@ def number_of(kind)
 end
 def saw(t, name, kind, cut, res, shape, drive)
   setup(t, 0, name, 72, [0, 0, 0])
-  sound.init
+  sound.put sound={patch: {ops: [{type: "TABLE", table: "SAW", level: 100}]}}
   op.kind operator=0 type="TABLE"
   op.table operator=0 value=0
   op.value operator=0 key="pos" value=85

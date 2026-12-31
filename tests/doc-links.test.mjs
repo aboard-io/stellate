@@ -33,6 +33,7 @@ function anchors(text, manual) {
   return out;
 }
 
+const kits = JSON.parse(readFileSync(join(root, 'kits/manifest.json'), 'utf8')).kits;
 const made = new Map(), bad = [];
 let links = 0;
 for (const file of files) {
@@ -46,6 +47,10 @@ for (const file of files) {
     const line = text.slice(0, m.index).split('\n').length, say = why => bad.push(`${file}:${line}: ${to} (${why})`);
     if (file.startsWith('ui/docs/') && /^#(\/|\w+[.:])/.test(to)) continue; // (a place in the app, #room:export/in or #t3.sound: tests/browser/docs.mjs presses those)
     if (file.startsWith('docs/handbook/') && to.startsWith('#/')) continue; // build.mjs checks reader routes and sections
+    if (file.startsWith('kits/') && to.startsWith('#/')) {
+      if (!kits.some(({id = ''}) => to === '#/' + id)) say('unknown handbook route');
+      continue;
+    }
     const at = path ? join(root, dirname(file), decodeURIComponent(path)) : join(root, file);
     if (!existsSync(at)) { say('no such file'); continue; }
     if (!hash || LOOSE.has(file) || !/\.md$/.test(at) || statSync(at).isDirectory()) continue;

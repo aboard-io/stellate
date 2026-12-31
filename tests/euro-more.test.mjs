@@ -41,17 +41,17 @@ const part = (x, hz) => { let a = 0, b = 0; const n = x.length; for (let i = 0; 
 const each = (x, step, n, from = 0) => Array.from({ length: n }, (_, k) => +at(x, from + (k + 0.5) * step).toFixed(3));
 
 test('MANY TO ONE and ONE TO MANY: the one PLACE says, its CV, the clock round STEPS', async () => {
-  const eight = 'let m = manytoone(r, "M")\nfor k in range(8)\n  patch(val(t, "n" + str(k), (k + 1) / 10), m["in" + str(k + 1)])\nend\n';
+  const eight = 'let m = manytoone(r, "M")\nfor k in 0..8\n  patch(val(t, "n" + str(k), (k + 1) / 10), m["in" + str(k + 1)])\nend\n';
   near(at(await read(eight + 'set("m.place", "v", 5)', 'm.out', { secs: 0.1 }), 0.09), 0.5, 1e-3); near(at(await read(eight + 'patch(val(t, "c", 0.25), m.cv)', 'm.out', { secs: 0.1 }), 0.09), 0.3, 1e-3);
   assert.deepEqual(each(await read(eight + 'set("m.steps", "v", 3)\npatch(beats(t, "c", 0.25), m.clock)', 'm.out', { secs: 0.9 }), 0.125, 7), [0.1, 0.2, 0.3, 0.1, 0.2, 0.3, 0.1]);
   const one = 'let m = onetomany(r, "M")\npatch(val(t, "v", 0.7), m.input)\npatch(beats(t, "c", 0.25), m.clock)'; assert.deepEqual(each(await read(one, 'm.out2', { secs: 0.4 }), 0.125, 3), [0, 0.7, 0]);
 });
 test('HAND DOWN: each step of a voltage comes out of the next jack a clock later', async () => {
-  const b = 'let s = sequencer8(r, "S")\nfor k in range(8)\n  set("s.cv", "v" + str(k + 1), k * 0.1)\nend\nlet h = handdown(r, "H")\npatch(beats(t, "c", 0.25), h.clock)\npatch(beats(t, "d", 0.25), s.clock)\npatch(s.cv, h.input)\n';
+  const b = 'let s = sequencer8(r, "S")\nfor k in 0..8\n  set("s.cv", "v" + str(k + 1), k * 0.1)\nend\nlet h = handdown(r, "H")\npatch(beats(t, "c", 0.25), h.clock)\npatch(beats(t, "d", 0.25), s.clock)\npatch(s.cv, h.input)\n';
   const a = each(await read(b, 'h.out1', { secs: 1 }), 0.125, 8), c = each(await read(b, 'h.out3', { secs: 1 }), 0.125, 8); assert(new Set(a).size >= 7, a.join()); for (let k = 3; k < 7; ++k) near(c[k + 1], a[k - 1], 1e-3, a + ' | ' + c);
 });
 test('DIRECTOR: forward, back, there and back, at random, and where a voltage says, over the stretch chosen', async () => {
-  const b = way => `let d = director(r, "D")\nfor k in range(8)\n  set("d.cv", "v" + str(k + 1), (k + 1) / 10)\nend\nset("d.first", "v", 2)\nset("d.last", "v", 5)\nset("d.way", "v", ${way})\npatch(beats(t, "c", 0.25), d.clock)\n`, go = async (way, more = '', jack = 'd.cv') => each(await read(b(way) + more, jack, { secs: 1.2 }), 0.125, 9);
+  const b = way => `let d = director(r, "D")\nfor k in 0..8\n  set("d.cv", "v" + str(k + 1), (k + 1) / 10)\nend\nset("d.first", "v", 2)\nset("d.last", "v", 5)\nset("d.way", "v", ${way})\npatch(beats(t, "c", 0.25), d.clock)\n`, go = async (way, more = '', jack = 'd.cv') => each(await read(b(way) + more, jack, { secs: 1.2 }), 0.125, 9);
   assert.deepEqual(await go(0), [0.2, 0.3, 0.4, 0.5, 0.2, 0.3, 0.4, 0.5, 0.2]); assert.deepEqual(await go(1), [0.5, 0.4, 0.3, 0.2, 0.5, 0.4, 0.3, 0.2, 0.5]);
   assert.deepEqual(await go(2), [0.2, 0.3, 0.4, 0.5, 0.4, 0.3, 0.2, 0.3, 0.4]); const q = await go(3); assert(q.every(v => v >= 0.2 && v <= 0.5) && new Set(q).size > 1, q.join());
   assert.deepEqual(new Set(await go(4, 'patch(val(t, "p", 0.6), d.place)')), new Set([0.4])); const s = rises(await read(b(0), 'd.start', { secs: 1.2 })); near(s[0], 0.5, 0.01);
@@ -106,7 +106,7 @@ test('BUCKETS is as late as TIME says, and a string at the key with KEYS on', as
   const s = await read(b + 'set("b.keys", "v", 1)\nset("b.fb", "v", 0.98)\nlet g = gatetools(r, "G")\npatch(beats(t, "c", 4), g.a)\npatch(g.up, b.input)', 'b.out', { secs: 0.6, hz: 220 }), p = pitchOf(s.subarray(SR * 0.1)); near(p.hz, 220, 2); assert(p.sure > 0.9);
 });
 test('FOUR FADES, WAVE CLOUD, TOP AND BOTTOM, CRUSHER\'s BITS', async () => {
-  const f = async more => at(await read('let f = fourfades(r, "F")\nfor k in range(4)\n  patch(val(t, "n" + str(k), (k + 1) / 10), f["in" + str(k + 1)])\n  set("f.l" + str(k + 1), "amt", 1)\nend\n' + more, 'f.out', { secs: 0.05 }), 0.04);
+  const f = async more => at(await read('let f = fourfades(r, "F")\nfor k in 0..4\n  patch(val(t, "n" + str(k), (k + 1) / 10), f["in" + str(k + 1)])\n  set("f.l" + str(k + 1), "amt", 1)\nend\n' + more, 'f.out', { secs: 0.05 }), 0.04);
   near(await f(''), 0.1, 1e-3); near(await f('set("f.place", "v", 2.5)'), 0.25, 1e-3); near(await f('patch(val(t, "c", 1), f.cv)'), 0.4, 1e-3); near(await f('set("f.all", "v", 1)'), 1, 1e-3);
   const c = await read('let c = wavecloud(r, "C")\nlet o = oscillator(r, "O", 1)\npatch(o.saw, c.input)', 'c.out', { secs: 1 }); assert(peak(c) < 1.6 && rms(c) > 0.2, peak(c) + ' ' + rms(c)); near(pitchOf(c).hz, 110, 1.5);
   const t = async (more, j) => read('let t2 = topbottom(r, "T2")\npatch(wave(t, "w", "SINE", 200), t2.input)\n' + more, 't2.' + j, { secs: 0.2 }), hi = x => x.reduce((m, v) => Math.max(m, v), -9), lo = x => x.reduce((m, v) => Math.min(m, v), 9), top = await t('set("t2.topc", "v", 0.4)', 'top'), low = await t('', 'low');

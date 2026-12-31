@@ -1293,6 +1293,8 @@ void Engine::fourthAhead(const Due* events, int nd, int nFf, double p0, int n) {
             const Voice& v = voices[size_t(t * numVoices + k)];
             c.held = v.on && v.held && v.fadeStep <= 0 && v.note < 12;
         }
+        // Clockwork replaces the score's held crank key with host play.
+        if (strikeOut && playing) { c.held = true; c.lowest = 0; }
         c.struck = &keys;
         c.pos16 = clk.pos16; c.inc16 = clk.inc16; c.bpm = clk.bpm; c.running = playing;
         c.keyPc = ((S.key % 12) + 12) % 12;
@@ -1508,6 +1510,8 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             ? nullptr : &trk[size_t(t)].struck;
     }
     FxCtx songCtx;
+    songCtx.strikeTarget = strikeTarget;
+    songCtx.strikeOut = strikeOut;
     songCtx.live = listened;
     playTable(n);
     if (tableOn) {
@@ -2585,6 +2589,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     // Plan even the first block from the incoming song. Track routes
     // can also move the first insert on a bus (FX A P1, etc.).
     swapIn();
+    if (cur && cur->applyControls) cur->applyControls();
     bool movingLab=cur && cur->song.labLane;
     if(cur && n>16 && !movingLab) {
         const auto& song=cur->song;
@@ -2763,6 +2768,9 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     if (bends == nullptr || !bends->perBpm()) bpmBase = bpm;
     if (follow_) {
         queuedPreview = arrivingPreview = {};
+        // AllOff silences USER inserts until the next key. The Clockwork
+        // plug-in can restart after deactivation with transport alone.
+        if (strikeOut) insHush[0] = false;
         if (!playing) { playing = true; freshTake(); pos16 = host.pos16; relocate(pos16); }
         else if (!hostWasPlaying || std::fabs(host.pos16 - expectedPos) > 0.05) { pos16 = host.pos16; relocate(pos16); } // a loop or a jump
         else pos16 = host.pos16;

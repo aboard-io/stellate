@@ -211,6 +211,9 @@ WrapAsAUV2::~WrapAsAUV2()
         });
   }
 
+  // An announcement under way on the main thread reads this object. It may need
+  // _mainThreadMutex, so it is waited for before that is taken.
+  const std::lock_guard<std::recursive_mutex> announced(_announceMutex);
   std::unique_lock<ausdk::AUMutex> mainThreadGuard(*_mainThreadMutex);
   // The index outlives this instance (it is cached per module) and its crawl
   // thread holds our callback, so it has to be dropped before anything else.
@@ -693,6 +696,24 @@ void WrapAsAUV2::param_rescan(clap_param_rescan_flags flags)
   // Re-call setup parameters which will just reset info if the param exists
   setupParameters(_plugin->_plugin, _plugin->_ext._params);
 
+  // The host is told from onIdle(), never here. This can be inside a host call,
+  // which holds _mainThreadMutex, on any thread (a host may choose a preset on
+  // a worker thread). Apple's parameter cache answers a new ParameterList by
+  // reading it back while it holds a lock of its own, so telling the host with
+  // our mutex held can lock two threads against each other for good.
+  _pendingRescan.fetch_or(flags | CLAP_PARAM_RESCAN_VALUES);
+  if (_isBypassed != wasBypassed) _bypassChanged = true;
+}
+
+void WrapAsAUV2::announceRescan()
+{
+  // Main thread, without _mainThreadMutex: see param_rescan(). The destructor
+  // waits for this lock. When the destructor already has it there is nobody left to tell.
+  const std::unique_lock<std::recursive_mutex> alive(_announceMutex, std::try_to_lock);
+  if (!alive.owns_lock()) return;
+  const clap_param_rescan_flags flags = _pendingRescan.exchange(0);
+  if (!flags) return;
+
   // Only the values changed (a preset the plugin loaded itself, say): the list
   // and the infos are the ones the host has, so a new ParameterList, ParameterInfo
   // and ClassInfo are the wrong news. Logic Pro takes its time over each of them:
@@ -717,8 +738,6 @@ void WrapAsAUV2::param_rescan(clap_param_rescan_flags flags)
       myEvent.mArgument.mParameter.mElement = 0;
       AUEventListenerNotify(NULL, NULL, &myEvent);
     }
-    if (_isBypassed != wasBypassed)
-      PropertyChanged(kAudioUnitProperty_BypassEffect, kAudioUnitScope_Global, 0);
     return;
   }
 
@@ -726,13 +745,6 @@ void WrapAsAUV2::param_rescan(clap_param_rescan_flags flags)
     PropertyChanged(kAudioUnitProperty_ParameterList, kAudioUnitScope_Global, 0);
     PropertyChanged(kAudioUnitProperty_ParameterInfo, kAudioUnitScope_Global, 0);
     PropertyChanged(kAudioUnitProperty_ClassInfo, kAudioUnitScope_Global, 0);
-
-    // setupParameters() re-reads the bypass parameter's value and may have
-    // flipped _isBypassed with it (a plugin that restored a bypassed state and
-    // rescanned, say). Announced here rather than through _bypassChanged:
-    // param_rescan is [main-thread], which is where a property change belongs.
-    if (_isBypassed != wasBypassed)
-      PropertyChanged(kAudioUnitProperty_BypassEffect, kAudioUnitScope_Global, 0);
     return;
   }
 
@@ -2042,6 +2054,8 @@ void WrapAsAUV2::pushQueuedEventsToHost()
 
 void WrapAsAUV2::onIdle()
 {
+  announceRescan();
+
   // Preserve pending work when a host lifecycle call owns the CLAP main-thread state.
   // Waiting here could block the real UI thread while host initialization waits for it.
   const std::unique_lock<ausdk::AUMutex> mainThreadGuard(*_mainThreadMutex, std::try_to_lock);

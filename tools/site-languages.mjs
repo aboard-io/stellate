@@ -61,7 +61,9 @@ if (process.argv.includes('--template')) {
       }
     }
   } finally { await browser.close(); }
-  const lines = [...words].sort(([a],[b])=>a.localeCompare(b)).map(([id,value])=>id+' = '+value.replace(/\s+/g,' '));
+  const english = new FluentBundle('en');
+  english.addResource(new FluentResource(read('tools/site-locales/en.ftl')));
+  const lines = [...words].filter(([id])=>!english.hasMessage(id)).sort(([a],[b])=>a.localeCompare(b)).map(([id,value])=>id+' = '+value.replace(/\s+/g,' '));
   mkdirSync(at('build'),{recursive:true});
   writeFileSync(at('build/site-en.ftl'),read('tools/site-locales/en.ftl')+'\n'+lines.join('\n')+'\n');
   console.log('English template written to build/site-en.ftl');

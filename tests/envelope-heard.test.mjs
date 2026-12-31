@@ -11,7 +11,7 @@ const { S88: M, S88C: C, S88D: D } = globalThis.window, only = process.argv[2] &
 const HELD = 0.2, AFTER = 0.25;
 const START = { a: 2, d: 400, s: 80, r: 300 }, clean = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null));
 /** the sound with CHANGE made to its envelope, 10 ms at a time */
-const heard = (op, change) => { const env = clean({ ...START, ...(change && D.envTouch(op, START, change)) }); return loudness(note({ filter: 0, ops: [{ ...op, level: 80, env }] }, { skip: 0, secs: HELD, after: AFTER, rest: rings(op) ? 5 : 0.05 })); };
+const heard = (op, change) => { const env = clean({ ...START, ...(change && D.envTouch(op, START, change)) }); return loudness(note({ filter: 0, ops: [{ ...op, level: 80, env }] }, { fresh: true, skip: 0, secs: HELD, after: AFTER, rest: rings(op) ? 5 : 0.05 })); };
 /** a gong is not done when its key is up, and the next note would be measured with it */
 const rings = op => op.type === 'HAND' && M.KINDS.HAND.models[op.wave] === 'GONG';
 const sum = (l, from, to) => l.slice(from / 10, to / 10).reduce((n, v) => n + v, 0);
@@ -54,13 +54,18 @@ if (only) process.exit(0);
 
 { // by its commands: a piano is NATURAL until it is touched, and again when asked; each is one Undo
   const at = { track: 1 }, env = () => M.song.tracks[1].patch.ops[0].env, run = (id, a) => C.exec(id, { where: 'op', k: 0, ...a }, { at }), kind = () => D.envKind(env(), M.song.tracks[1].patch.ops[0]);
-  C.exec('op.kind', { k: 0, type: 'PIANO' }, { at }); const was = JSON.stringify(env()); assert.equal(kind(), 'NATURAL');
+  // Change only the first operator. A family change replaces the whole sound.
+  const original = structuredClone(M.song.tracks[1].patch);
+  original.ops[0] = M.op({ ...original.ops[0], type: 'PIANO',
+    ...M.opTypeDefaults('PIANO'), wave: 0, unison: 1 });
+  assert.ok(C.exec('sound.put', { sound: { patch: original } }, { at }));
+  const was = JSON.stringify(env()); assert.equal(kind(), 'NATURAL');
   run('env.put', { env: { a: 500 } }); assert.equal(kind(), 'ADSR'); assert.deepEqual([env().a, env().s, env().over], [500, 100, 1]); C.exec('edit.undo'); assert.equal(JSON.stringify(env()), was, 'one Undo');
   for (const k of D.envKinds({ type: 'PIANO' })) { run('env.kind', { kind: k }); assert.equal(kind(), k); } run('env.kind', { kind: 'NATURAL' }); assert.deepEqual([env().over, env().ring, env().pts], [undefined, undefined, undefined]);
   C.exec('env.value', { where: 'op', k: 0, key: 'r', value: 900 }, { at }); assert.deepEqual([kind(), env().ring, env().s], ['ADSR', 1, 100]); C.exec('edit.undo'); assert.equal(kind(), 'NATURAL');
   window.S88App.editBy([window.S88Ops.set(['tracks', 1, 'patch', 'ops', 0, 'env', 'd'], 900)], 'DECAY'); assert.deepEqual([env().d, env().s, env().over], [900, 50, 1], 'a decay has somewhere to go down to'); C.exec('edit.undo'); assert.equal(kind(), 'NATURAL');
   // the envelope that opens the filter, and Sweep: the first touch gives them something to open
-  const patch = () => M.song.tracks[1].patch; H.write(s => Object.assign(s.tracks[1].patch, { filter: 0, cut: 110, fenv: 0 })); const play = () => loudness(note({ ...patch(), ops: patch().ops }, { secs: 0.4 })), dry = play();
+  const patch = () => M.song.tracks[1].patch; H.write(s => Object.assign(s.tracks[1].patch, { filter: 0, cut: 110, fenv: 0 })); const play = () => loudness(note({ ...patch(), ops: patch().ops }, { fresh: true, secs: 0.4 })), dry = play();
   C.exec('env.put', { where: 'menv', k: 0, env: { d: 600 } }, { at }); assert.ok(patch().fenv > 0 && patch().filter && patch().cut < 100); assert.ok(apart(dry, play(), 0, 400) > 0.1, 'the free envelope is heard on a piano'); C.exec('edit.undo'); assert.deepEqual([patch().fenv, patch().filter, patch().cut], [0, 0, 110], 'one Undo');
   window.S88App.editBy([window.S88Ops.set(['tracks', 1, 'patch', 'fenv'], 60)], 'SWEEP'); assert.ok(patch().filter && patch().fenv === 60); assert.ok(apart(dry, play(), 0, 400) > 0.1, 'Sweep is heard on a piano'); C.exec('edit.undo'); assert.deepEqual([patch().fenv, patch().filter], [0, 0]);
   console.log('ok   Natural until it is touched, and again when it is asked for; Sweep and its envelope open a filter');

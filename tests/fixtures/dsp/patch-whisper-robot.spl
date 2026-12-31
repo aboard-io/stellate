@@ -1,0 +1,42 @@
+# @title Whisper/Robot patch
+# @patch 9
+# @icon link
+# @about Turn Whisper up. Listen for the pitched robot voice turning into breath.
+
+design.tool value=2
+design.dsp name="WHISPER/ROBOT" about="EVERY PHASE ZERO, OR EVERY PHASE AT RANDOM" knobs=["WHISPER", "P2", "P3", "P4"] nodes=[
+  ["in", "IN", 30, 150],
+  ["out", "OUT", 600, 150],
+  ["x", "KNOB", 30, 40, {"knob": 0, "lo": 0, "hi": 1}],
+  ["fl", "FFT", 130, 130],
+  ["fr", "FFT", 130, 270],
+  ["rl", "ROBOT", 240, 100],
+  ["wl", "ROBOT", 240, 160, {"whisper": 1}],
+  ["rr", "ROBOT", 240, 240],
+  ["wr", "ROBOT", 240, 300, {"whisper": 1}],
+  ["al", "IFFT", 350, 100],
+  ["bl", "IFFT", 350, 160],
+  ["ar", "IFFT", 350, 240],
+  ["br", "IFFT", 350, 300],
+  ["ml", "MIX", 470, 130],
+  ["mr", "MIX", 470, 270]
+] wires=[
+  ["in", "L", "fl", "in"],
+  ["in", "R", "fr", "in"],
+  ["fl", 0, "rl", "spec"],
+  ["fl", 0, "wl", "spec"],
+  ["fr", 0, "rr", "spec"],
+  ["fr", 0, "wr", "spec"],
+  ["rl", 0, "al", "spec"],
+  ["wl", 0, "bl", "spec"],
+  ["rr", 0, "ar", "spec"],
+  ["wr", 0, "br", "spec"],
+  ["al", 0, "ml", "a"],
+  ["bl", 0, "ml", "b"],
+  ["ar", 0, "mr", "a"],
+  ["br", 0, "mr", "b"],
+  ["x", 0, "ml", "x"],
+  ["x", 0, "mr", "x"],
+  ["ml", 0, "out", "L"],
+  ["mr", 0, "out", "R"]
+]

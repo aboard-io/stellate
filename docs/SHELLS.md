@@ -46,6 +46,27 @@ Use the place ID as a URL fragment. Track IDs start at zero, so `#t1.notes` open
 - A body is mounted once. A change of shell moves its box and does not make it again, so the caret, the scroll
   and the undo stay, and the sound goes on.
 
+## How Arrange draws the song
+
+`ui/daw-tracks.js` keeps each track's clips and notes in bars until the song or
+that track's patterns change. `ui/daw-picture.js` turns the visible bars into
+marks for the Map's drawer in `ui/lib/atlas/gl.js`. Zoom changes the time scale.
+The row heights and type sizes stay in pixels.
+
+One picture covers the chords, tracks and expanded drums. It sits inside the
+scrolling lane with a margin on all sides. The browser moves it along with
+the rows. Near an edge, Arrange draws the next stretch. The sticky ruler uses
+the same drawer in plain canvas mode for numbers, parts and the loop. The lane
+uses WebGL 2 with the drawer's plain canvas fallback. Covering or closing the
+song releases both drawers.
+
+Track heads and menus stay on the page. The buttons over the music keep their
+names, keys and actions. During zoom their focus rings and hit areas stay
+hidden until the picture has rested for 100 ms. A press, key, focus change
+or request for a button's bounds places them immediately. Recordings, takes,
+automation, feel, tempo, transitions and video still draw their own rows
+at the current time scale.
+
 ## The plan
 
 Use `ui/surface-plan.js` as the single source of Map positions.

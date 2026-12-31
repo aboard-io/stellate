@@ -16,11 +16,12 @@ const wasmBinary = readFileSync(join(engine, 's88engine.wasm'));
 export const SINGER = 6;
 
 /** An engine at a rate, with her card (and any others named) in it: { call, midi, process(samples) -> [left, right] } */
-export async function start({ rate = 48000, block = 128, cards = ['singer-soprano'] } = {}) {
+export async function start({ rate = 48000, block = 128, cards = ['singer-soprano'], automatic = true } = {}) {
   const m = await factory({ wasmBinary, print() {}, printErr() {} });
   const text = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(rate, block);
-  banks(m, factory); // (the lists, and then what her song reads of them)
+  // Without a piece provider, only the cards loaded below are present.
+  if (automatic) banks(m, factory);
   for (const name of cards) {
     const bytes = readFileSync(join(root, 'ui/cards', name + '.bin')), p = m._malloc(bytes.length), n = text(name);
     if (!p) throw new Error(name + ': no memory for it');

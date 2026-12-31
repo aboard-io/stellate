@@ -4,7 +4,7 @@
 const Q = root.S88Piece;
 
 /** @type {S88PieceApi['findChords']} */
-Q.findChords = (s, pickup = 0) => {
+const findChords = (s, pickup = 0) => {
   const length = Q.long(s);
   const notes = s.tracks.flatMap((tr, t) => {
     if (tr.mode === 3 || tr.mode === 4) return [];
@@ -15,7 +15,7 @@ Q.findChords = (s, pickup = 0) => {
 };
 
 /** @type {S88PieceApi['withChords']} */
-Q.withChords = (s, line) => {
+const withChords = (s, line) => {
   const scenes = s.scenes.map(x => ({ ...x })), seen = new Set();
   /** @type {Prog[]} */ const progs = [];
   // Keep the ids of existing progressions where possible. Other scenes
@@ -52,4 +52,5 @@ Q.withChords = (s, line) => {
   const prog = { text: root.S88Chords.toText(first), bars: Math.max(1, Math.min(16, Math.round((first[0]?.beats || 4) / 4))) };
   return { scenes, progs, prog };
 };
+root.S88PieceChords = { findChords, withChords };
 })(typeof window !== 'undefined' ? window : globalThis);

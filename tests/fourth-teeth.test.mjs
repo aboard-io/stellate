@@ -1,9 +1,9 @@
-// The Fourth Hand's teeth as they are drawn (ui/fourth-hand-teeth.js), set as its plate sets them (ui/os/core/fourth-plate.js): two gears
+// Machine Builder's teeth as they are drawn (ui/machine-builder-teeth.js), set as its plate sets them (ui/os/core/machine-plate.js): two gears
 // that mesh never stand in each other, at any angle, and never leave more than a hair between them.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createRequire } from 'node:module';
-const need = createRequire(import.meta.url), T = need('../ui/fourth-hand-teeth.js'), P = need('../ui/os/core/fourth-plate.js');
+const need = createRequire(import.meta.url), T = need('../ui/machine-builder-teeth.js'), P = need('../ui/os/core/machine-plate.js');
 
 test('no tooth stands in another, whatever the two have and wherever they are', () => {
   for (const [a, b] of [[8, 8], [8, 64], [9, 13], [12, 12], [16, 24], [24, 40], [64, 64]]) {

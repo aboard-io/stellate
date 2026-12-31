@@ -340,11 +340,11 @@ sided(rack("KEYS"), "chandelier", "KEYS", {}, [], 8000, 6)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "KEYS"
 song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.keep: was 0, now 1
 song.tracks[2].patch.priority: was 0, now 1
-song.tracks[2].patch.voices: was 0, now 6
-and 8 more changes
+and 13 more changes
 ```
 
 ## chandelier
@@ -369,11 +369,11 @@ chandelier(rack("KEYS"), {})
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "KEYS"
 song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.keep: was 0, now 1
 song.tracks[2].patch.priority: was 0, now 1
-song.tracks[2].patch.voices: was 0, now 6
-and 9 more changes
+and 14 more changes
 ```
 
 ## promenade
@@ -398,11 +398,11 @@ promenade(rack("KEYS"), {})
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "KEYS"
 song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.keep: was 0, now 1
 song.tracks[2].patch.priority: was 0, now 1
-song.tracks[2].patch.voices: was 0, now 6
-and 9 more changes
+and 14 more changes
 ```
 
 ## turnstile
@@ -427,11 +427,11 @@ turnstile(rack("KEYS"), {})
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "KEYS"
 song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.keep: was 0, now 1
 song.tracks[2].patch.priority: was 0, now 1
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-and 8 more changes
+and 13 more changes
 ```
 
 ## vespers
@@ -456,11 +456,11 @@ vespers(rack("KEYS"), {})
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "KEYS"
 song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.keep: was 0, now 1
 song.tracks[2].patch.priority: was 0, now 1
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-and 8 more changes
+and 13 more changes
 ```
 
 ## fieldcase
@@ -688,11 +688,11 @@ orrery(rack("ORRERY"), {cutoff: 900}, [["lfo1", "cutoff", 0.3]])
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "ORRERY"
 song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.keep: was 0, now 1
 song.tracks[2].patch.priority: was 0, now 1
-song.tracks[2].patch.voices: was 0, now 12
-and 9 more changes
+and 14 more changes
 ```
 
 See also: [`orrery_movers`](lib-classics.md#orrery-movers), [`orrery_moved`](lib-classics.md#orrery-moved).
@@ -781,10 +781,10 @@ drone_lab(rack("DRONE LAB"), "cab55", {space: 0.4})
 
 ```result
 song.tracks[2].mode: was 0, now 1
+song.tracks[2].patch.name: was "INIT", now "DRONE LAB"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 7 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+and 12 more changes
 ```
 
 See also: [`machine_builder`](lib-classics.md#machine-builder), [`eighty_five`](lib-classics.md#eighty-five).
@@ -815,10 +815,10 @@ machine_builder(rack("MACHINE BUILDER"), "beat", {wood: 0.5})
 
 ```result
 song.tracks[2].mode: was 0, now 1
+song.tracks[2].patch.name: was "INIT", now "MACHINE BUILDER"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 7 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+and 12 more changes
 ```
 
 See also: [`drone_lab`](lib-classics.md#drone-lab), [`eighty_five`](lib-classics.md#eighty-five).
@@ -846,11 +846,11 @@ sextant(rack("KEYS"), "slate", {})
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "KEYS"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].env.r: was 300, now 8000
-and 6 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 11 more changes
 ```
 
 ## eighty_five
@@ -883,10 +883,10 @@ eighty_five(rack("STELLATE 85"), piece85("ONE BAR", 120, sounds, [bar], [0]), "C
 
 ```result
 song.tracks[1].mode: was 1, now 0
+song.tracks[1].patch.name: was "INIT", now "STELLATE 85"
 song.tracks[1].patch.filter: was 1, now 0
-song.tracks[1].patch.ops[0].env.a: was 2, now 1
-song.tracks[1].patch.ops[0].env.s: was 80, now 100
-and 7 more changes
+song.tracks[1].patch.ops[0].wave: was 0, now 2
+and 12 more changes
 ```
 
 See also: [`piece85`](lib-s85.md#piece85), [`drone_lab`](lib-classics.md#drone-lab).

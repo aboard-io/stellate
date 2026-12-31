@@ -81,7 +81,7 @@ const S88Engine = require(ui('s88engine.js')), block = 128;
 /** the song the screen holds now, with the takes its clips play */
 const held = async () => ({ song: JSON.parse(JSON.stringify(M.song)), media: M.audioOut ? await M.audioOut(window.S88L.mediaOf(M.song)) : [] });
 /** played from the top for secs: the left channel */
-async function render({ song, media }, secs, mode = 'SONG') {
+async function render({ song, media }, secs, mode = 'SONG', right = new Float32Array(0)) {
   const m = await S88Engine({ wasmBinary: readFileSync(ui('s88engine.wasm')), print() {}, printErr() {} });
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(sr, block); banks(m, S88Engine);
@@ -91,7 +91,12 @@ async function render({ song, media }, secs, mode = 'SONG') {
   window.S88L.remapMedia(s, map);
   call('setSong', JSON.stringify(s)); call('transport', { mode }); call('play');
   const n = Math.floor(secs * sr / block) * block, out = new Float32Array(n);
-  for (let d = 0; d < n; d += block) { m._s88_process(block); out.set(m.HEAPF32.subarray(m._s88_out_left() >> 2, (m._s88_out_left() >> 2) + block), d); }
+  for (let d = 0; d < n; d += block) {
+    m._s88_process(block);
+    const l = m._s88_out_left() >> 2, r = m._s88_out_right() >> 2;
+    out.set(m.HEAPF32.subarray(l, l + block), d);
+    if (right.length) right.set(m.HEAPF32.subarray(r, r + block), d);
+  }
   return out;
 }
 /** a script run from an empty machine, as RUN runs it */
@@ -132,9 +137,22 @@ const run = async src => { await C.exec('song.init', {}, { confirmed: true }); H
 {
   const base = 'use "studios"\nsong.bpm value=120\nstage(1, 2)\nrecording(0, "NOISE", "APPLAUSE", 100, 50)\nscore("ONE", 32, [[0, 60, 8, 110]])\n';
   await run(base); const plain = await render(await held(), 2);
-  await run(base + 'tool(0, "GENERATION LOSS", [40, 20, 0, 0])\n'); const lost = await render(await held(), 2);
+  await run(readFileSync(ui('spl/studios/tape-study.spl'), 'utf8'));
+  const original = (await held()).song.micro[1];
+  check(original.name === 'GENERATION LOSS', 'Tape Study keeps the original copy circuit');
+  await run(base + 'tool(0, "GENERATION LOSS", [40, 20, 0, 0])\n');
+  const reference = await held(), right = new Float32Array(2 * sr);
+  const lost = await render(reference, 2, 'SONG', right);
+  reference.song.micro[0] = original;
+  const oldRight = new Float32Array(right.length);
+  const old = await render(reference, 2, 'SONG', oldRight);
+  check(old.every((x, i) => x === lost[i] && oldRight[i] === right[i]),
+    'zero HISS matches both channels of the original circuit exactly');
   check(rms(lost, 0, sr / 2) > 0.003 && bright(lost.subarray(0, sr / 2)) < bright(plain.subarray(0, sr / 2)) * 0.7, 'GENERATION LOSS: three copies down, the applause is duller (' + bright(lost.subarray(0, sr / 2)).toFixed(2) + ' against ' + bright(plain.subarray(0, sr / 2)).toFixed(2) + ')');
-  await run(base + 'tool(0, "GENERATION LOSS", [40, 20, 100, 0])\n'); const hissy = await render(await held(), 2);
+  await run(base + 'tool(0, "GENERATION LOSS", [40, 20, 100, 0])\n'); const other = new Float32Array(2 * sr);
+  const hissy = await render(await held(), 2, 'SONG', other);
+  const side = hissy.map((x, i) => x - (other[i] ?? NaN));
+  check(rms(side, 1.5 * sr) > 1e-5, 'HISS differs between the channels');
   check(rms(hissy, 1.5 * sr) > rms(lost, 1.5 * sr) * 2 + 1e-5, 'GENERATION LOSS: HISS up, the tape is heard when the sound has stopped');
   for (const room of ['ECHO CHAMBER', 'PLATE']) { await run(base + 'tool(0, "' + room + '", [70, 30, 70, 60])\n'); const wet = await render(await held(), 2);
     check(rms(wet, 1.2 * sr, 1.6 * sr) > rms(plain, 1.2 * sr, 1.6 * sr) * 4 + 1e-4, room + ': it rings on after the sound has stopped'); }

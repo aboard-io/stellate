@@ -236,6 +236,7 @@ song.name value="MY OWN TABLE"
 song.bpm value=104
 cube.put name="FOLDED" frames=frames
 bench()
+sound.put sound={patch: {ops: [{type: "TABLE", table: "SAW", level: 100}]}}
 op.shape operator=0 table="FOLDED" x=0
 lfo.shape lfo=0 value=1
 lfo.sync lfo=0 value=15

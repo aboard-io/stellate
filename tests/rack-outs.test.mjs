@@ -47,7 +47,9 @@ test('BUTTONS APART: as loud with its drums in buses as without; each group has 
 });
 test('export: each output is in the stem of its bus, and the stems add up to the mix', async () => {
   await init(3); const b = await mountRack('eurorack-drums-apart', 1); for (const k of [0, 1, 2]) C.act('track.auxOut', { t: 1, k }, k + 1);
-  const song = clone(M.song); song.tracks[1].patterns[0] = { name: 'A', len: 16, notes: b.notes }; song.tracks[1].inserts = [{ type: 'LIMITER', on: 1, mix: 100 }]; song.sections = [{ scene: song.scenes[0].id, bars: 2 }]; song.scenes[0].pats = song.scenes[0].pats.map(() => 0);
+  const song = clone(M.song); song.tracks[1].patterns[0] = { name: 'A', len: 16, notes: b.notes }; song.tracks[1].inserts = [M.insert({ type: 'FUZZLAB', on: 1, mix: 100 })];
+  // The first drive stage oversamples, so the track needs compensation.
+  song.tracks[1].inserts[0].p[9] = 4; song.sections = [{ scene: song.scenes[0].id, bars: 2 }]; song.scenes[0].pats = song.scenes[0].pats.map(() => 0);
   runInThisContext(readFileSync(new URL('ui/export-core.js', root), 'utf8')); const X = globalThis.S88Export, buf = f => { const q = readFileSync(new URL('ui/' + f, root)); return q.buffer.slice(q.byteOffset, q.byteOffset + q.length); };
   const at = (process.env.S88_ENGINE_DIR ? process.cwd() + '/' + process.env.S88_ENGINE_DIR : new URL('ui', root).pathname) + '/s88engine', roms = { program: readFileSync(at + '.wasm'), lib: { json: readFileSync(new URL('ui/samples.json', root), 'utf8'), buf: buf('samples.wav') }, tables: { json: readFileSync(new URL('ui/tables.json', root), 'utf8'), buf: buf('tables.wav') }, cards: [] };
   const e = await X.openEngine(createRequire(import.meta.url)(at + '.js'), roms, SR), r = await X.render(e, { song, rate: SR, format: '32f', times: Float64Array.from({ length: 33 }, (_, i) => i * 15 / song.bpm), from: 0, to: 32, tail: 0, meter: { num: 4, den: 4 }, stems: true });

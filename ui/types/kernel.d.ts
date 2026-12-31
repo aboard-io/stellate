@@ -577,6 +577,7 @@ interface S88PieceApi {
   draft(s: Song): { s: Song; ops: Op[]; add(ops: Op[]): void };
 }
 declare var S88Piece: S88PieceApi;
+declare var S88PieceChords: Pick<S88PieceApi, 'findChords' | 'withChords'>;
 /** the command-graph package as a plain script (tools/atlas-vendor.mjs) */
 declare var S88CommandGraph: typeof import('../lib/command-graph/index.js');
 /** ui/os/doc/cells.js: the clips of a track where they are on the bars */

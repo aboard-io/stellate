@@ -16,6 +16,7 @@ const TYPES = {
   html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml',
   md: 'text/plain', txt: 'text/plain', spl: 'text/plain', ftl: 'text/plain', webmanifest: 'application/manifest+json', wasm: 'application/wasm',
   png: 'image/png', jpg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', wav: 'audio/wav', m4a: 'audio/mp4', mp3: 'audio/mpeg',
+  dmg: 'application/x-apple-diskimage', zip: 'application/zip', sha256: 'text/plain',
   mid: 'audio/midi', mp4: 'video/mp4', woff2: 'font/woff2',
 };
 const HEAD = {

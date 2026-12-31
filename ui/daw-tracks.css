@@ -139,11 +139,23 @@
 .rowtop .drop small { font-size: 14px; font-weight: 500; color: var(--pl-soft) }
 .arr .rowend { flex: none; display: flex; align-items: center; padding: 0 6px; border-bottom: 1px solid var(--line); box-sizing: border-box }
 .pl .rowend .pl-b { padding: 0 12px !important }
-.lane { position: relative }
+/* Clip the old hit areas at the new song edge while zooming out. */
+.arr .lane { position: relative; overflow: clip }
+.song-picture { position: absolute; pointer-events: none; overflow: clip }
+.song-picture canvas { display: block; width: var(--sheet-width); height: 100% }
+.song-scale { position: sticky; top: 0; z-index: 3; background: var(--ground); pointer-events: none }
+/* Only the keyboard labels wait for the end of a zoom. */
+.lane.zooming .chd-names { opacity: 0 }
+@media (forced-colors: active) {
+  /* A system button face would cover the music underneath. */
+  .pl .lane :is(.cell, .chd, .sec, .nums, .lp) { forced-color-adjust: none; border: 0 }
+  .pl .lane :is(.cell, .chd, .sec, .nums, .lp):focus-visible {
+    outline: 3px solid Highlight; outline-offset: -3px
+  }
+}
 .track { position: relative; height: var(--rh) }
 .track canvas { position: absolute; left: 0; top: 0; pointer-events: none }
 .pl .cell { position: absolute; top: 2px; bottom: 3px; border-radius: 6px; padding: 0; font-size: 18px; color: var(--pl-soft) }
-.pl .cell:hover { box-shadow: 0 0 0 1.5px rgba(28,30,33,.4) inset }
 .pl .cell[aria-pressed=true] { box-shadow: 0 0 0 2.5px var(--pl-ink) inset }
 .pl .cell.empty[aria-pressed=true] { box-shadow: 0 0 0 1.5px var(--pl-soft) inset }
 .pl .cell:focus-visible { outline-offset: -3px }
@@ -217,38 +229,33 @@
 .pl .arr.small .rowend .pl-b { min-height: var(--tap) }
 
 /* ---- the ruler: the loop, the bars and the parts */
-.ruler { position: sticky; top: 0; z-index: 3; box-sizing: border-box; background: var(--ground); border-bottom: 1px solid var(--line) }
-.loops { position: absolute; top: 0; height: 18px; background: rgba(28,30,33,.07); cursor: crosshair; touch-action: none }
-.lp { position: absolute; top: 1px; bottom: 1px; box-sizing: border-box; border-radius: 3px; background: rgba(255,255,255,.55); box-shadow: 0 0 0 1.5px #8d9596 inset; cursor: grab }
-.lp.on { background: #2b62c4; box-shadow: none }
+.ruler { position: sticky; top: 0; z-index: 3; box-sizing: border-box; border-bottom: 1px solid var(--line) }
+.loops { position: absolute; top: 0; height: 18px; cursor: crosshair; touch-action: none }
+.lp { position: absolute; top: 1px; bottom: 1px; box-sizing: border-box; border-radius: 3px; cursor: grab }
 .lp i { position: absolute; top: 0; bottom: 0; width: 12px; max-width: 40%; cursor: ew-resize }
-.lp i::after { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: 2px; border-radius: 1px; background: #8d9596 }
-.lp.on i::after { background: rgba(255,255,255,.85) }
-.lp i[data-end=from] { left: 0 } .lp i[data-end=to] { right: 0 } .lp i[data-end=to]::after { left: auto; right: 3px }
-.nums { position: absolute; top: 17px; height: 24px; background-repeat: no-repeat; background-position: 0 0, 0 14px; cursor: pointer; touch-action: none; font: 600 12px/20px "Avenir Next", system-ui, sans-serif; color: var(--pl-soft); font-variant-numeric: tabular-nums }
+.lp i[data-end=from] { left: 0 } .lp i[data-end=to] { right: 0 }
+.nums { position: absolute; top: 17px; height: 24px; cursor: pointer; touch-action: none; font: 600 12px/20px "Avenir Next", system-ui, sans-serif; color: var(--pl-soft); font-variant-numeric: tabular-nums }
+.nums span, .sec span { opacity: 0 }
 .nums span { position: absolute; top: 0; pointer-events: none }
 .parts { position: absolute; top: 38px; left: 0; height: 30px }
 /* the end of a part is on the part, not on the chords under it */
 .parts .grip { top: 0 }
-.pl .sec { position: absolute; top: 2px; height: 24px; padding: 0 0 0 6px; border-radius: 3px; background: #fbfbfa; box-shadow: 0 0 0 1px var(--line) inset; font-size: 12px; font-weight: 600; text-align: start; white-space: nowrap }
-/* (parts in a row with one name are one plate, with a short tick between them) */
-.pl .sec.run { border-radius: 3px 0 0 3px; box-shadow: 1px 1px 0 var(--line) inset, 0 -1px 0 var(--line) inset }
-.pl .sec.again { border-radius: 0 3px 3px 0; box-shadow: 0 1px 0 var(--line) inset, 0 -1px 0 var(--line) inset, -1px 0 0 var(--line) inset }
-.pl .sec.again.run { border-radius: 0; box-shadow: 0 1px 0 var(--line) inset, 0 -1px 0 var(--line) inset }
-.sec.again::before { content: ""; position: absolute; left: 0; bottom: 1px; width: 1px; height: 6px; background: #a3abac }
+.pl .sec { position: absolute; top: 2px; height: 24px; padding: 0 0 0 6px; border-radius: 3px; background: none; box-shadow: none; font-size: 12px; font-weight: 600; text-align: start; white-space: nowrap }
 .sec span { position: relative; pointer-events: none }
 .sec.run { z-index: 1 } .sec.again { z-index: 0 }
-.pl .sec:hover { background: #fff }
 /* (the menu of the chosen part: beside its name, or on a phone under it, where a part is as high as a finger) */
 .pl .parts .secmore { position: absolute; z-index: 2; top: 2px; height: 18px; min-width: 0; min-height: 0; padding: 0; border-radius: 3px; display: grid; place-items: center }
+.pl .parts .secmore[hidden] { display: none }
 .arr.small .parts { height: 48px } .pl .arr.small .sec { height: var(--tap); display: flex; align-items: flex-start; padding-top: 6px }
 .pl .arr.small .parts .secmore { height: var(--tap); place-items: end; padding: 0 6px 6px; background: none }
 /* (a head's key has a plate of its own) */ .arr.small .parts .secmore::after { display: none }
 .arr.small .secheld { height: var(--tap); line-height: 26px } .pl .arr.small .addsec { min-height: 48px; width: var(--tap) } .arr.small .accent { bottom: 50px }
-/* (the part that is chosen: a line under it, over whatever name its plate has) */
-.pl .sec[aria-pressed=true] { background-color: #dde6e8 }
-/* (it is gone to at the next bar) */ .pl .sec.next { animation: secnext .5s steps(2, jump-none) infinite alternate } @keyframes secnext { to { background-color: #a9c9e8 } } @media (prefers-reduced-motion: reduce) { .pl .sec.next { animation: none; background-color: #a9c9e8 } }
-.sec[aria-pressed=true]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--pl-ink) }
+/* The part queued for the next bar pulses over its picture. */
+.pl .sec.next { animation: secnext .5s steps(2, jump-none) infinite alternate }
+@keyframes secnext { to { background-color: color-mix(in srgb, var(--pl-loop) 25%, transparent) } }
+@media (prefers-reduced-motion: reduce) {
+  .pl .sec.next { animation: none; background-color: color-mix(in srgb, var(--pl-loop) 25%, transparent) }
+}
 .pl .addsec { position: absolute; top: 38px; width: 30px; min-width: 30px; min-height: 24px; padding: 0 !important }
 .secheld { position: sticky; z-index: 3; float: left; margin-top: 42px; height: 24px; padding: 0 6px; border-radius: 0 3px 3px 0; background: #fbfbfa; box-shadow: 0 1px 0 var(--line) inset, 0 -1px 0 var(--line) inset; font-size: 12px; font-weight: 600; line-height: 23px; white-space: nowrap; pointer-events: none }
 /* (the chosen part goes with a finger, as the chosen clip does) */ .pl .sec[aria-pressed=true], .pl .parts .secmore { touch-action: none } .pl .sec.going { opacity: .4 }
@@ -287,7 +294,6 @@
 .pl .drumhead .rg { height: 30px; min-height: 30px; font-size: 14px }
 .drumhead.off .sign { opacity: .5 }
 .lane .drumrow { position: relative; cursor: pointer } .drumrow:hover { background: rgba(28,30,33,.04) }
-.drumrow canvas { position: absolute; inset-block: 0 }
 .lanesfoot > :only-child { margin-inline-start: auto }
 .rh.deep, .rh.sub.deep { padding-inline-start: 48px }
 .arr.small .drumhead { grid-template-columns: minmax(0, 1fr) var(--tap); padding-inline: 12px 3px } .arr.small .drumhead::after { display: none }

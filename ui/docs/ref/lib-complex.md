@@ -49,11 +49,11 @@ complex_voice(rack("KEYS"), "bellwether", "BELL", {}, [], ["out"], 12000)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "KEYS"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].env.r: was 300, now 12000
-and 5 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 10 more changes
 ```
 
 ## bellwether
@@ -78,11 +78,11 @@ bellwether(rack("KEYS"), {})
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "KEYS"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].env.r: was 300, now 12000
-and 6 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 11 more changes
 ```
 
 ## roundelay
@@ -108,10 +108,10 @@ roundelay(rack("KEYS"), {})
 
 ```result
 song.tracks[2].mode: was 0, now 1
+song.tracks[2].patch.name: was "INIT", now "KEYS"
 song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.keep: was 0, now 1
-song.tracks[2].patch.again: was 0, now 1
-and 9 more changes
+and 14 more changes
 ```
 
 ## roundelays
@@ -136,11 +136,11 @@ roundelays(rack("KEYS"), {})
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "KEYS"
 song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.voices: was 0, now 5
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 7 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+and 12 more changes
 ```
 
 ## brigade
@@ -165,11 +165,11 @@ brigade(rack("KEYS"), {})
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "KEYS"
 song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.voices: was 0, now 7
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 7 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+and 12 more changes
 ```
 
 ## spindrift
@@ -194,9 +194,9 @@ spindrift(rack("KEYS"), {})
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "KEYS"
 song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.voices: was 0, now 6
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 7 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+and 12 more changes
 ```

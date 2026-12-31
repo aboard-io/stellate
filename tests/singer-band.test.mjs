@@ -12,7 +12,10 @@ import { patchOf } from '../tools/sing/engine/hear.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url)), ui = f => join(root, 'ui', f), only = process.argv.slice(2).join(' ');
 const engine = resolve(process.env.ENGINE ?? join(root, 'ui')), factory = createRequire(import.meta.url)(join(engine, 's88engine.js'));
-for (const f of ['os/doc/gm-table.js', 'os/music/tuning-line.js', 'os/doc/note-score.js', 'os/doc/midi-file.js', 'os/doc/score-marks.js', 'os/doc/musicxml.js', 'export-core.js']) runInThisContext(readFileSync(ui(f), 'utf8'));
+for (const f of ['os/doc/gm-table.js', 'os/music/tuning-line.js', 'model.js',
+  'os/music/octave.js', 'os/music/automata.js', 'os/doc/ops.js', 'os/doc/sub-life.js',
+  'os/doc/sub-types.js', 'os/doc/edits.js', 'os/doc/cell-music.js', 'os/doc/lock.js',
+  'os/doc/heard.js', 'os/doc/note-score.js', 'os/doc/midi-file.js', 'os/doc/score-marks.js', 'os/doc/musicxml.js', 'export-core.js']) runInThisContext(readFileSync(ui(f), 'utf8'));
 const X = globalThis.S88Export, model = {};
 new Function('window', 'fetch', readFileSync(ui('model.js'), 'utf8'))(model, () => Promise.reject(new Error('none')));
 const bytes = f => { const b = readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };

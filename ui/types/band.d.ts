@@ -560,6 +560,7 @@ interface BandApi {
   eqProfile(g: BandGenreRef | string): BandMixProfile | null;
   smartProfile(g: BandGenreRef): BandSmartProfile | undefined;
   hasInsert(name: string): boolean;
+  hasColour(type: string, part: string): boolean;
   roleOfMember(tr: BandTrack, m: number): BandMixRole;
   profileTrack(song: BandSong, t: number, m: number, g: BandGenre, gx: BandGx): void;
   padOf(tr: BandTrack, re: RegExp, def: number): number;

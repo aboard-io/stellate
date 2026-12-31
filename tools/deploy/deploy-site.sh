@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # The website, with the studio at /daw/, onto stellate.app. ops/exe/SITE.md is the runbook.
-#   tools/deploy/deploy-site.sh --yes-stellate-app COMMIT
+#   tools/deploy/deploy-site.sh --yes-stellate-app COMMIT [--plugins DIR]
+# --plugins DIR puts the packed installer of the plug-ins (dist/plugins) under /downloads/.
 # It builds from the commit, writes a new directory /srv/releases/site-SHA-TIME, and
 # swaps the link /srv/releases/site onto it. It touches nothing else on the machine.
 set -euo pipefail
-[ "${1:-}" = --yes-stellate-app ] && [ $# = 2 ] || { sed -n 2,5p "$0"; exit 2; }
+[ "${1:-}" = --yes-stellate-app ] && { [ $# = 2 ] || { [ $# = 4 ] && [ "$3" = --plugins ] && [ -d "$4" ]; }; } || { sed -n 2,6p "$0"; exit 2; }
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 HOST="${HOST:-stellate.exe.xyz}" BASE=/srv/releases KEEP=3
 [ -z "$(git -C "$REPO" status --porcelain)" ] || { echo "refusing: the working tree is dirty." >&2; exit 2; }
+PLUGINS="${4:+$(cd "$4" && pwd -P)}"
 SHA="$(git -C "$REPO" rev-parse --verify "$2^{commit}")"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 mkdir "$TMP/tree"
@@ -15,7 +17,7 @@ git -C "$REPO" archive "$SHA" | tar -xf - -C "$TMP/tree"
 cmp -s "$REPO/package-lock.json" "$TMP/tree/package-lock.json" || { echo "refusing: install the packages of $SHA first." >&2; exit 2; }
 ln -s "$(cd "$REPO/node_modules" && pwd -P)" "$TMP/tree/node_modules"
 OUT="$TMP/site"
-S88_COMMIT="$SHA" node "$TMP/tree/tools/build.mjs" website --out "$OUT"
+S88_COMMIT="$SHA" node "$TMP/tree/tools/build.mjs" website --out "$OUT" ${PLUGINS:+--plugins "$PLUGINS"}
 rm -f "$OUT/.nojekyll" "$OUT/daw/.nojekyll"
 WORKER="$(sed -nE "s/^const VERSION = [\"']([^\"']+)[\"'].*/\1/p" "$OUT/daw/sw.js" | head -1)"
 [ -n "$WORKER" ] && [ -f "$OUT/index.html" ] && [ -f "$OUT/retire.js" ]

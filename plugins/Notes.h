@@ -98,7 +98,9 @@ struct Notes {
         const clap_output_events_t *out;
         bool poly;
         uint32_t count = list ? list->size(list) : 0;
-        int getNumEvents() const { return int(count); }
+        uint32_t first = 0;
+        int offset = 0;
+        int getNumEvents() const { return int(count - first); }
         struct Cursor {
             const Stream &stream;
             uint32_t index = 0;
@@ -112,9 +114,13 @@ struct Notes {
             }
             bool operator!=(int) const { return at < batch.size; }
             void operator++() { ++at; fill(); }
-            Message operator*() const { return batch.messages[at]; }
+            Message operator*() const {
+                auto message = batch.messages[at];
+                message.samplePosition -= stream.offset;
+                return message;
+            }
         };
-        Cursor begin() const { Cursor c{*this}; c.fill(); return c; }
+        Cursor begin() const { Cursor c{*this, first}; c.fill(); return c; }
         int end() const { return 0; }
     };
 };
