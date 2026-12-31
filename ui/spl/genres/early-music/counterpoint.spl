@@ -25,7 +25,7 @@ let genre = {
   },
   lead: {
     sound: "Violin, model", player: "VIOLIN", sings: none, level: 2, reverb: 34,
-    moves: {shape: "vibrato", depth: 1},
+    moves: {shape: "vibrato", depth: 1}, vocal: none,
   },
   melody: {
     style: "baroque run", by: {sequence: 2, song: 3}, notes: [3, 7], leaps: 22, chromatic: 0,
@@ -47,6 +47,9 @@ let genre = {
     player: "TWO TO ONE", level: 1,
   },
   style: {sound: "classical", glue: 0},
+  space: {
+    ir: "wood-studio", stage: "duo", size: 28, walls: 45, ear: 18, aspect: 50,
+  },
 }
 
 let reading = {

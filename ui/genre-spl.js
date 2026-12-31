@@ -13,7 +13,9 @@ const Intel = root.S88GenreIntel || require('./genre-intel.js');
 const MAKERS = { melody: Melody, bassline: root.S88Bassline || require('./generators/bassline.js'), comping: root.S88Comping || require('./generators/comping.js'), beat: root.S88Beat || require('./generators/beat.js'), flow: root.S88Flow || require('./generators/flow.js') }, WRITTEN = { melody: 'lead', bassline: 'bass', comping: 'chords' };
 const KEYS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const flip = o => Object.fromEntries(Object.entries(o).map(([a, b]) => [b, a]));
+/** @param {unknown} x @returns {x is GenreSaid} */
 const isMap = x => x != null && typeof x === 'object' && !Array.isArray(x);
+/** @template T @param {T} x @returns {T} */
 const copy = x => x === undefined ? undefined : JSON.parse(JSON.stringify(x));
 const flat = (k, v) => Array.isArray(v) ? v.some(isMap) && v.every(x => typeof x === 'number' || x?.at >= 0) ? v.slice().sort((a, b) => (a.at ?? a) - (b.at ?? b)) : v : isMap(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a < b ? -1 : 1)) : v, same = (a, b) => JSON.stringify(a, flat) === JSON.stringify(b, flat);   // (in whatever order its keys and strokes were written)
 const num = x => typeof x === 'number' && Number.isFinite(x);
@@ -67,14 +69,22 @@ const cycleFits = (id, c) => { const r = Shelf.get(id), step = c.theory?.step ||
 // what a chord can be, in the words a chart uses
 const QUALITIES = { major: 'MAJ', minor: 'MIN', '7': '7', maj7: 'MAJ7', m7: 'M7', dim: 'DIM', 'm7b5': 'M7B5', aug: 'AUG', sus2: 'SUS2', sus4: 'SUS4', '6': '6', m6: 'M6', '9': '9', add9: 'ADD9', m9: 'MIN9', '13': '13', '5': '5' };
 const quality = v => Object.hasOwn(QUALITIES, v) ? QUALITIES[v] : typeof v === 'string' && (root.S88?.chordTones || require('./model.js').chordTones)(v) ? v : null;
+/** @param {unknown} v @param {string} what */
 const list = (v, what) => Array.isArray(v) ? '' : 'needs a list ' + what;
+/** @param {number} lo @param {number} hi @returns {(v: unknown) => string} */
 const whole = (lo, hi) => v => Number.isInteger(v) && v >= lo && v <= hi ? '' : 'needs a whole number from ' + lo + ' to ' + hi;
+/** @param {number} lo @param {number} hi @returns {(v: unknown) => string} */
 const number = (lo, hi) => v => num(v) && v >= lo && v <= hi ? '' : 'needs a number from ' + lo + ' to ' + hi;
 const range = (lo, hi) => v => { const l = Array.isArray(v) ? v : [v]; return (l.length === 1 || l.length === 2) && l.every(x => Number.isInteger(x) && x >= lo && x <= hi) && !(l[1] < l[0]) ? '' : 'needs a number from ' + lo + ' to ' + hi + ', or [slowest, fastest]'.replace('slowest, fastest', 'least, most'); };
+/** @param {unknown} v */
 const flag = v => typeof v === 'boolean' ? '' : 'needs true or false';
+/** @param {unknown} v */
 const text = v => typeof v === 'string' ? '' : 'needs a text in quotes';
+/** @param {string[]} l */
 const says = l => l.length < 3 ? l.join(' or ') : l.slice(0, -1).join(', ') + ' or ' + l[l.length - 1];
+/** @param {object} words @returns {(v: unknown) => string} */
 const word = words => v => typeof v === 'string' && Object.hasOwn(words, v.toLowerCase()) ? '' : 'needs ' + says(Object.keys(words));
+/** @param {object} words @returns {(v: unknown) => string} */
 const wordCI = words => { const low = Object.fromEntries(Object.keys(words).map(k => [k.toLowerCase(), k])); return v => typeof v === 'string' && Object.hasOwn(low, v.toLowerCase()) ? '' : 'needs ' + says(Object.keys(words)); };
 // one name, or several with how often each is chosen: {"TINE EP": 3, "GRAND PIANO": 1}
 const names = (v, has, what) => { const l = typeof v === 'string' ? [v] : isMap(v) && Object.keys(v).length ? Object.keys(v) : null; if (!l) return 'needs a ' + what + ', or several with how often each is chosen';
@@ -126,25 +136,30 @@ const caps = v => isMap(v) ? Object.entries(v).map(([k, w]) => [k.toUpperCase(),
 
 // a line's steps, as the record keeps them (a character a step), and back
 const lineText = (v, n) => { const long = Math.max(1, ...v.map(([s, , l]) => Math.ceil((s + l) / n))), a = Array(n * long).fill('.'); for (const [s, d, l] of v) { if (!d) continue; a[s] = d > 0 ? String(d) : String.fromCharCode(96 - d); for (let k = 1; k < l; ++k) a[s + k] = '-'; } return a.join(''); };
+/** @param {string | undefined} t @param {number} n */
 const lineOf = (t, n) => { const out = []; [...String(t || '')].forEach((c, i) => { const last = out[out.length - 1]; if (/[1-9]/.test(c)) out.push([i, +c, 1]); else if (/[a-i]/.test(c)) out.push([i, 96 - c.charCodeAt(0), 1]); else if (c === '-' && last && last[0] + last[2] === i) ++last[2]; }); const last = out[out.length - 1]; if (last && String(t).length > n && last[0] + last[2] <= n) out.push([n, 0, n]); return out; };
 
 // ---- the fields: [path, how it is checked, read from the record, put on the record, what it is, the words it takes]
 /** @type {{ path: string, ok: Function, read: Function, put: Function, about: string, words?: object | string, own?: boolean }[]} */
 const FIELDS = [];
 const F = (path, ok, read, put, about, words) => FIELDS.push({ path, ok, read, put, about, words });
+/** a field kept as it is said, under a name of its own @param {string} path @param {string} key @param {(v: unknown) => string} ok @param {string} about @param {object | string} [words] */
+const kept = (path, key, ok, about, words) => F(path, ok, (/** @type {GenreSaid} */ r) => r[key], (/** @type {GenreSaid} */ r, /** @type {GenreValue} */ v) => { r[key] = v; }, about, words);
 const choose = r => r.choose || (r.choose = {});
+/** @param {string} path @param {string} name @param {string} about */
 const flagged = (path, name, about) => F(path, flag, r => (r.flags || []).includes(name), (r, v) => { if (v) r.flags.push(name); }, about);
-const on = (path, key, about) => F(path, flag, r => !!r[key], (r, v) => { r[key] = v ? 1 : 0; }, about);
+/** @param {string} path @param {string} key @param {string} about */
+const on = (path, key, about) => F(path, flag, (/** @type {GenreSaid} */ r) => !!r[key], (/** @type {GenreSaid} */ r, /** @type {GenreValue} */ v) => { r[key] = v ? 1 : 0; }, about);
 
 F('name', v => text(v) || (/^[^"\\]{1,24}$/.test(v.trim()) ? '' : 'needs a name of 24 letters or fewer'), r => r.name, (r, v) => { r.name = v.trim().toUpperCase(); }, 'Its name');
 F('from', text, r => r.parent || undefined, (r, v) => { r.parent = v.toUpperCase(); }, 'The genre it starts from', 'genre');
 F('blend', v => isMap(v) && Object.values(v).every(x => num(x) && x > 0 && x < 100) ? '' : 'needs genres and how much of each, 1 to 99', r => r.blend, (r, v) => { r.blend = copy(v); }, 'Genres mixed in, and how much of each', 'genre');
-F('group', text, r => r.tradition, (r, v) => { r.tradition = v.toUpperCase(); }, 'Where it is listed');
-F('about', text, r => r.notes, (r, v) => { r.notes = v; }, 'What it is, in a sentence');
+F('group', text, (/** @type {GenreSaid} */ r) => r.tradition, (/** @type {GenreSaid} */ r, /** @type {string} */ v) => { r.tradition = v.toUpperCase(); }, 'Where it is listed');
+kept('about', 'notes', text, 'What it is, in a sentence');
 F('tags', v => list(v, 'of words') || (v.every(x => typeof x === 'string') ? '' : 'needs words in quotes'), r => r.tags, (r, v) => { r.tags = copy(v); }, 'Other names people look for');
-F('year', whole(-50000, 2100), r => r.year, (r, v) => { r.year = v; }, 'When it began');
-F('place', text, r => r.place, (r, v) => { r.place = v; }, 'Where it began');
-F('dated', word({ stellate: 1, common: 1, parent: 1 }), r => r.yearSource, (r, v) => { r.yearSource = v.toLowerCase(); }, 'Whose date it is', { stellate: 1, common: 1, parent: 1 });
+kept('year', 'year', whole(-50000, 2100), 'When it began');
+kept('place', 'place', text, 'Where it began');
+F('dated', word({ stellate: 1, common: 1, parent: 1 }), (/** @type {GenreSaid} */ r) => r.yearSource, (/** @type {GenreSaid} */ r, /** @type {string} */ v) => { r.yearSource = v.toLowerCase(); }, 'Whose date it is', { stellate: 1, common: 1, parent: 1 });
 F('tempo', range(root.S88 ? root.S88.BPM_MIN : 1, root.S88 ? root.S88.BPM_MAX : 1000), r => r.bpmLo && r.bpmHi > r.bpmLo ? [r.bpmLo, r.bpmHi] : r.bpm, (r, v) => { const l = [].concat(v); r.bpm = Math.round((l[0] + l[l.length - 1]) / 2); if (l[1] > l[0]) { r.bpmLo = l[0]; r.bpmHi = l[1]; } }, 'Beats a minute, or [slowest, fastest]');
 F('meter', v => v === 'none' || stepsOf(v) ? '' : 'needs ' + says(Object.keys(METERS)) + ', or its groups of eighths, such as 2+3+2+3/8', r => r.free ? 'none' : meterOf(r), (r, v) => { if (v === 'none') r.free = 1; else r.meter = meterId(v); }, 'The beats in a bar, and how an uneven one is counted. none: no beat at all, the time given and taken by the phrase, and written in bars of sixteen steps', { ...METERS, none: 16 });
 F('feel.swing', range(50, 75), r => r.choose?.swing || r.feel.swing, (r, v) => { const l = [].concat(v); r.feel.swing = Math.round((l[0] + l[l.length - 1]) / 2); if (l[1] > l[0]) choose(r).swing = l.slice(); }, 'How late the second of each pair comes: 50 even, 67 a triplet');
@@ -174,7 +189,7 @@ on('harmony.blues', 'blues', 'Dominant chords under a blues-scale lead');
 on('harmony.major_home', 'majorTonic', 'A major chord on 1, whatever the scale');
 F('form.plan', v => names(v, x => Object.hasOwn(PLANS, x.toLowerCase()), 'plan'), r => r.choose?.plan ? Object.fromEntries(r.choose.plan) : Object.keys(PLANS).find(k => PLANS[k][1] === r.form && (r.form || PLANS[k][0] === r.plan)),
   (r, v) => { const p = PLANS[heaviest(v).toLowerCase()]; r.plan = p[0]; if (p[1]) r.form = p[1]; if (isMap(v)) choose(r).plan = Object.entries(v).map(([k, w]) => [k.toLowerCase(), w]); }, 'The order of its sections', PLANS);
-F('form.bars', v => [8, 12, 16].includes(v) ? '' : 'needs 8, 12 or 16', r => r.secbars, (r, v) => { r.secbars = v; }, 'Bars in a full section', { 8: 1, 12: 1, 16: 1 });
+kept('form.bars', 'secbars', v => [8, 12, 16].includes(v) ? '' : 'needs 8, 12 or 16', 'Bars in a full section', { 8: 1, 12: 1, 16: 1 });
 F('form.energy', energy, r => r.contour?.map(x => Math.round(x * 100)) || uncode(WORDS.energy, r.curve || 'AUTO'), (r, v) => { if (Array.isArray(v)) r.contour = v.map(x => x / 100); else if (v.toLowerCase() !== 'auto') r.curve = code(WORDS.energy, v); }, 'How full it is from start to end', WORDS.energy);
 flagged('form.even', 'SQUARE', 'No sections cut short or stretched, and no key change');
 // a section of its own form: its parts, what is wrong with each, and how the record keeps it
@@ -323,10 +338,12 @@ F('words', v => !isMap(v) || !v.verse || !v.chorus ? 'needs {verse: ["the lines"
   : Object.keys(v).some(k => k !== 'language' && !(VERSES.includes(k) && Array.isArray(v[k]) && v[k].length && v[k].every(l => typeof l === 'string' && l))) ? 'needs lines in quotes for its verse, its chorus and its bridge' : '',
   r => r.words && { ...(r.words.lang === 'EN' ? {} : { language: Object.keys(LANGUAGES).find(k => LANGUAGES[k] === r.words.lang) }), ...copy(r.words.text) },
   (r, v) => { r.words = { lang: LANGUAGES[v.language || 'english'], text: Object.fromEntries(VERSES.filter(k => v[k]).map(k => [k, copy(v[k])])) }; }, 'What its singers sing, when nobody writes them a lyric: lines for the verses, taken in turn, the chorus and the bridge, a hyphen between the syllables of a word');
-F('lead.sings', text, r => r.voice, (r, v) => { r.voice = v.toUpperCase(); }, 'How the singer sings', 'voice');
-  const MUTED = 'Muted: a mute in the bell of a horn, a hand on the strings of anything plucked, a darker tone for the rest';
+F('lead.sings', text, (/** @type {GenreSaid} */ r) => r.voice, (/** @type {GenreSaid} */ r, /** @type {string} */ v) => { r.voice = v.toUpperCase(); }, 'How the singer sings', 'voice');
+const MUTED = 'Muted: a mute in the bell of a horn, a hand on the strings of anything plucked, a darker tone for the rest';
+const UNUSED = '. Kept with the genre: nothing uses it yet';
 const LOOPED = 'The beats of its part that go round, whatever the bar has: 5 or 7 beside a band in four, or loops that never meet';
 const OPENS = 'The bars its filter takes to open, from closed to bright, over and over';
+/** @param {unknown} v */
 const spaceLfoOk = v => {
   if (!isMap(v)) return 'needs {shape, rate?, size?, sync?, phase?, tilt?}';
   const shape = String(v.shape || '').toLowerCase();
@@ -339,6 +356,7 @@ const spaceLfoOk = v => {
   const bad = Object.keys(v).find(k => !['shape', 'rate', 'size', 'sync', 'phase', 'tilt'].includes(k));
   return bad ? 'has no ' + bad : '';
 };
+/** @param {unknown} v */
 const vocalOk = v => {
   if (!isMap(v)) return 'needs {style?, breath?, vibrato?, register?}';
   if (v.style !== undefined && word(Intel.VOCAL_STYLES)(v.style)) return 'style ' + word(Intel.VOCAL_STYLES)(v.style);
@@ -348,11 +366,19 @@ const vocalOk = v => {
   const bad = Object.keys(v).find(k => !['style', 'breath', 'vibrato', 'register'].includes(k));
   return bad ? 'has no ' + bad : '';
 };
-const s3d = (r, key) => ((r.stage3d ||= {})[key] ||= {});
-const s3dOf = (r, key, field) => r.stage3d?.[key]?.[field];
+/** a field of where a player stands: who it is in a script, and the chair (or the name) it is kept by @param {string} who @param {string} seat @param {'depth' | 'height' | 'mic' | 'mic_near' | 'space_lfo'} key @param {(v: unknown) => string} ok @param {string} about @param {(v: GenreValue) => GenreValue} [as] @param {object} [words] */
+const seated = (who, seat, key, ok, about, as = copy, words) => F(who + '.' + key, ok, (/** @type {{ stage3d?: { [seat: string]: GenreSaid } }} */ r) => r.stage3d?.[seat]?.[key],
+  (/** @type {{ stage3d?: { [seat: string]: GenreSaid } }} */ r, /** @type {GenreValue} */ v) => { ((r.stage3d ||= {})[seat] ||= {})[key] = as(v); }, about, words);
+/** a field of a group that a genre keeps as it is said @param {'space' | 'performer' | 'transform' | 'qualities' | 'notation' | 'canvas' | 'performance'} group @param {string} key @param {(v: unknown) => string} ok @param {string} about @param {object} [words] */
+const grouped = (group, key, ok, about, words) => F(group + '.' + key, ok, (/** @type {{ [group: string]: GenreSaid | undefined }} */ r) => r[group]?.[key],
+  (/** @type {{ [group: string]: GenreSaid | undefined }} */ r, /** @type {GenreValue} */ v) => { (r[group] ||= {})[key] = typeof v === 'string' ? v.toLowerCase() : copy(v); }, about, words);
+/** the word as its list has it, however its letters were typed @param {object} words @returns {(v: GenreValue) => GenreValue} */
+const asIn = words => v => Object.keys(words).find(k => k.toLowerCase() === String(v).toLowerCase());
+/** @param {unknown} v */
 const qualityCurveOk = v => Array.isArray(v)
   ? (v.length >= 2 && v.length <= 16 && v.every(x => num(x) && x >= 0 && x <= 100) ? '' : 'needs 2 to 16 numbers from 0 to 100')
   : number(0, 100)(v);
+/** @param {unknown} v */
 const transformStepOk = v => {
   if (!isMap(v) || typeof v.tile !== 'string' || !v.tile) return 'needs steps like {tile: "invert", params?: {...}}';
   const bad = Object.keys(v).find(k => !['tile', 'params'].includes(k));
@@ -369,11 +395,11 @@ MEMBERS.forEach((who, m) => {
   if (m) F(who + '.opens', whole(1, 64), r => r.opens?.[m], (r, v) => { (r.opens ||= {})[m] = v; }, OPENS);
   F(who + '.dark', whole(0, 3), r => r.tone[m], (r, v) => { r.tone[m] = v; }, 'How far the top is closed, 0 to 3');
   F(who + '.pan', whole(-100, 100), ...col(9, 0), 'Left below 0, right above');
-  F(who + '.depth', number(0, 100), r => s3dOf(r, String(m), 'depth'), (r, v) => { s3d(r, String(m)).depth = v; }, 'Front-to-back stage depth: 0 front, 100 back');
-  F(who + '.height', number(-100, 100), r => s3dOf(r, String(m), 'height'), (r, v) => { s3d(r, String(m)).height = v; }, 'Vertical height in the 3D Space Cube: -100 low to 100 high');
-  F(who + '.mic', wordCI(Intel.MICS), r => s3dOf(r, String(m), 'mic'), (r, v) => { s3d(r, String(m)).mic = Object.keys(Intel.MICS).find(k => k.toLowerCase() === v.toLowerCase()); }, 'Microphone profile from ui/presets/mics.json', Intel.MICS);
-  F(who + '.mic_near', number(0, 30), r => s3dOf(r, String(m), 'mic_near'), (r, v) => { s3d(r, String(m)).mic_near = v; }, 'Distance from the microphone in metres (0 to 30)');
-  F(who + '.space_lfo', spaceLfoOk, r => s3dOf(r, String(m), 'space_lfo'), (r, v) => { s3d(r, String(m)).space_lfo = copy({ ...v, shape: String(v.shape).toLowerCase() }); }, '3D Space Cube motion LFO: {shape: "orbit"|"fig8"|"helix"|"pendulum"|"bounce"|"drift", rate?, size?, sync?, phase?, tilt?}', Object.fromEntries(Object.keys(Intel.SPACE_LFO_SHAPES).filter(k => k !== 'off').map(k => [k, 1])));
+  seated(who, String(m), 'depth', number(0, 100), 'Front-to-back stage depth: 0 front, 100 back');
+  seated(who, String(m), 'height', number(-100, 100), 'Vertical height in the 3D Space Cube: -100 low to 100 high');
+  seated(who, String(m), 'mic', wordCI(Intel.MICS), 'Microphone profile from ui/presets/mics.json', asIn(Intel.MICS), Intel.MICS);
+  seated(who, String(m), 'mic_near', number(0, 30), 'Distance from the microphone in metres (0 to 30)');
+  seated(who, String(m), 'space_lfo', spaceLfoOk, '3D Space Cube motion LFO: {shape: "orbit"|"fig8"|"helix"|"pendulum"|"bounce"|"drift", rate?, size?, sync?, phase?, tilt?}', v => isMap(v) ? copy({ ...v, shape: String(v.shape).toLowerCase() }) : undefined, Object.fromEntries(Object.keys(Intel.SPACE_LFO_SHAPES).filter(k => k !== 'off').map(k => [k, 1])));
   F(who + '.chorus', whole(0, 127), ...col(3, 0), 'How much goes to the chorus');
   F(who + '.echo', whole(0, 127), ...col(4, 0), 'How much goes to the echo');
   F(who + '.reverb', whole(0, 127), ...col(5, 0), 'How much goes to the reverb');
@@ -383,7 +409,7 @@ MEMBERS.forEach((who, m) => {
     r => { const c = r.colour[m]; return c[6] === 'NONE' ? undefined : Object.assign({ shape: uncode(WORDS.wave, c[6]), depth: c[7] }, c[8] === 'FREE' ? {} : { every: EVERY[c[8]] }); }, (r, v) => { r.colour[m][6] = code(WORDS.wave, v.shape); r.colour[m][7] = v.depth ?? 20; r.colour[m][8] = uncode(EVERY, v.every || 'free'); });
   part('grows', ['type', 'insert'], { part: v => typeof v === 'string' ? '' : 'needs a part', low: whole(0, 100), high: whole(0, 100) }, 'An effect that opens with the part: {type: "MODLAB", low: 6, high: 20}', v => typeof v.type === 'string' ? '' : 'needs a type', r => { const x = (r.motion || []).find(q => q.m === m); return x && { type: x.type, ...(x.part ? {part:x.part} : {}), low: x.low, high: x.high }; }, (r, v) => { (r.motion ||= []).push({ m, type: v.type.toUpperCase(), ...(v.part ? {part:v.part} : {}), low: v.low ?? 0, high: v.high ?? 20 }); });
 });
-F('lead.vocal', vocalOk, r => r.vocal, (r, v) => { r.vocal = copy({ ...v, ...(v.style ? { style: String(v.style).toLowerCase() } : {}), ...(v.register ? { register: String(v.register).toLowerCase() } : {}) }); }, 'Voice Lab vocal school and tract profile: {style?, breath?, vibrato?, register?}', Intel.VOCAL_STYLES);
+F('lead.vocal', vocalOk, r => r.vocal, (r, v) => { r.vocal = copy({ ...v, ...(v.style ? { style: String(v.style).toLowerCase() } : {}), ...(v.register ? { register: String(v.register).toLowerCase() } : {}) }); }, 'Voice Lab vocal school and tract profile: {style?, breath?, vibrato?, register?}' + UNUSED, Intel.VOCAL_STYLES);
 const EVERY = { FREE: 'free', 8: '1/8', 4: '1/4', 2: '1/2', 1: '1 bar', '2BAR': '2 bars', '4BAR': '4 bars' };
 // the players beside the four (generators/company.js), silent unless they have a sound
 for (const [who, role] of Object.entries(EXTRAS)) {
@@ -405,48 +431,48 @@ for (const [who, role] of Object.entries(EXTRAS)) {
   if (role === 'LEAD') F(who + '.words', text, r => of(r)?.words, (r, v) => { to(r).words = v; }, 'What it sings, if it is a voice with words of its own. Left out, it sings the singer\'s');
   if (role !== 'DRUMS') F(who + '.octave', whole(-3, 3), r => of(r)?.octave, (r, v) => { to(r).octave = v; }, 'Octaves up, or down below 0, from where its sound lies');
   F(who + '.level', whole(-60, 60), r => of(r)?.trim, (r, v) => { to(r).trim = v; }, 'Louder or softer, in half decibels');
+  /** @param {string} key @param {(v: unknown) => string} ok @param {string} about */
   const own = (key, ok, about) => F(who + '.' + key, ok, r => of(r)?.[key], (r, v) => { to(r)[key] = v; }, about);
   own('pan', whole(-100, 100), 'Left below 0, right above'); own('echo', whole(0, 127), 'How much goes to the echo'); own('reverb', whole(0, 127), 'How much goes to the reverb');
   own('loop', number(0.5, 64), LOOPED);
-  F(who + '.depth', number(0, 100), r => s3dOf(r, who, 'depth'), (r, v) => { s3d(r, who).depth = v; }, 'Front-to-back stage depth: 0 front, 100 back');
-  F(who + '.height', number(-100, 100), r => s3dOf(r, who, 'height'), (r, v) => { s3d(r, who).height = v; }, 'Vertical height in the 3D Space Cube: -100 low to 100 high');
-  F(who + '.mic', wordCI(Intel.MICS), r => s3dOf(r, who, 'mic'), (r, v) => { s3d(r, who).mic = Object.keys(Intel.MICS).find(k => k.toLowerCase() === v.toLowerCase()); }, 'Microphone profile from ui/presets/mics.json', Intel.MICS);
-  F(who + '.mic_near', number(0, 30), r => s3dOf(r, who, 'mic_near'), (r, v) => { s3d(r, who).mic_near = v; }, 'Distance from the microphone in metres (0 to 30)');
-  F(who + '.space_lfo', spaceLfoOk, r => s3dOf(r, who, 'space_lfo'), (r, v) => { s3d(r, who).space_lfo = copy({ ...v, shape: String(v.shape).toLowerCase() }); }, '3D Space Cube motion LFO: {shape, rate?, size?, sync?, phase?, tilt?}', Object.fromEntries(Object.keys(Intel.SPACE_LFO_SHAPES).filter(k => k !== 'off').map(k => [k, 1])));
+  seated(who, who, 'depth', number(0, 100), 'Front-to-back stage depth: 0 front, 100 back');
+  seated(who, who, 'height', number(-100, 100), 'Vertical height in the 3D Space Cube: -100 low to 100 high');
+  seated(who, who, 'mic', wordCI(Intel.MICS), 'Microphone profile from ui/presets/mics.json', asIn(Intel.MICS), Intel.MICS);
+  seated(who, who, 'mic_near', number(0, 30), 'Distance from the microphone in metres (0 to 30)');
+  seated(who, who, 'space_lfo', spaceLfoOk, '3D Space Cube motion LFO: {shape, rate?, size?, sync?, phase?, tilt?}', v => isMap(v) ? copy({ ...v, shape: String(v.shape).toLowerCase() }) : undefined, Object.fromEntries(Object.keys(Intel.SPACE_LFO_SHAPES).filter(k => k !== 'off').map(k => [k, 1])));
   if (role !== 'DRUMS') { F(who + '.mute', flag, r => of(r)?.mute ? true : undefined, (r, v) => { if (v) to(r).mute = 1; }, MUTED); own('opens', whole(1, 64), OPENS); }
 }
 // how it is produced: the lists the composer keeps by kind of music
-F('style.sound', text, r => r.style, (r, v) => { r.style = v.toLowerCase(); }, 'The kind of record it sounds like', 'style');
-F('style.mix', text, r => r.tag, (r, v) => { r.tag = v.toUpperCase(); }, 'The mix it takes', 'mix');
-F('style.like', text, r => r.as, (r, v) => { r.as = v.toUpperCase(); }, 'The genre whose idioms it keeps', 'genre');
+F('style.sound', text, (/** @type {GenreSaid} */ r) => r.style, (/** @type {GenreSaid} */ r, /** @type {string} */ v) => { r.style = v.toLowerCase(); }, 'The kind of record it sounds like', 'style');
+F('style.mix', text, (/** @type {GenreSaid} */ r) => r.tag, (/** @type {GenreSaid} */ r, /** @type {string} */ v) => { r.tag = v.toUpperCase(); }, 'The mix it takes', 'mix');
+F('style.like', text, (/** @type {GenreSaid} */ r) => r.as, (/** @type {GenreSaid} */ r, /** @type {string} */ v) => { r.as = v.toUpperCase(); }, 'The genre whose idioms it keeps', 'genre');
 on('style.air', 'air', 'Brighter: an exciter on the lead and the chords');
-F('style.glue', whole(0, 9), r => r.glue, (r, v) => { r.glue = v; }, 'How hard the band is pressed together');
-F('console', text, r => r.console, (r, v) => { r.console = v; }, 'The console its songs are mixed through, by name', 'console');
-F('room', word(Intel.STUDIO_TEMPLATES), r => r.room, (r, v) => { r.room = v.toLowerCase(); }, 'A 3D Studio Template id from library/studio-templates/', Intel.STUDIO_TEMPLATES);
-F('era', wordCI(Intel.ERAS), r => r.era, (r, v) => { r.era = Object.keys(Intel.ERAS).find(k => k.toLowerCase() === v.toLowerCase()); }, 'The era master profile from ui/presets/masters.json', Intel.ERAS);
-F('space.ir', word(Intel.VERBLAB_IRS), r => r.space?.ir, (r, v) => { (r.space ||= {}).ir = v.toLowerCase(); }, 'Built-in VERBLAB convolution impulse response (LabImpulses.h)', Intel.VERBLAB_IRS);
-F('space.stage', word(Intel.STAGE_PRESETS), r => r.space?.stage, (r, v) => { (r.space ||= {}).stage = v.toLowerCase(); }, '3D Stage layout preset from ui/spl/rooms/stages.spl', Intel.STAGE_PRESETS);
-F('space.size', number(0, 100), r => r.space?.size, (r, v) => { (r.space ||= {}).size = v; }, 'Acoustic stage size: 0 cafe corner, 100 cathedral');
-F('space.walls', number(0, 100), r => r.space?.walls, (r, v) => { (r.space ||= {}).walls = v; }, 'How strongly the walls reflect (0 to 100)');
-F('space.ear', number(0, 100), r => r.space?.ear, (r, v) => { (r.space ||= {}).ear = v; }, 'How far the listener stands from the front (0 to 100)');
-F('space.aspect', number(0, 100), r => r.space?.aspect, (r, v) => { (r.space ||= {}).aspect = v; }, 'Horizontal width expansion of the 3D Space Cube (50 balanced, 100 wide)');
-F('performer.profile', word(Intel.PERFORMER_PROFILES), r => r.performer?.profile, (r, v) => { (r.performer ||= {}).profile = v.toLowerCase(); }, 'Regional intonation profile from CompositionKit (e.g. levant-folk, egypt, syria)', Intel.PERFORMER_PROFILES);
-F('performer.amount', number(0, 100), r => r.performer?.amount, (r, v) => { (r.performer ||= {}).amount = v; }, 'Strength of the regional intonation profile (0 to 100)');
-F('performer.ornament', word(Intel.PERFORMER_ORNAMENTS), r => r.performer?.ornament, (r, v) => { (r.performer ||= {}).ornament = v.toLowerCase(); }, 'PerformerKit plucked-string ornament style', Intel.PERFORMER_ORNAMENTS);
-F('performer.timing', word(Intel.PERFORMER_TIMINGS), r => r.performer?.timing, (r, v) => { (r.performer ||= {}).timing = v.toLowerCase(); }, 'Expressive timing archetype', Intel.PERFORMER_TIMINGS);
-F('performer.articulation', word(Intel.PERFORMER_ARTICULATIONS), r => r.performer?.articulation, (r, v) => { (r.performer ||= {}).articulation = v.toLowerCase(); }, 'Default note articulation character', Intel.PERFORMER_ARTICULATIONS);
-F('transform.preset', text, r => r.transform?.preset, (r, v) => { (r.transform ||= {}).preset = v; }, 'Visual Transformation Language preset id (ui/os/music/transforms.js)');
-F('transform.steps', v => list(v, 'of transform steps') || v.map(transformStepOk).find(Boolean) || '', r => r.transform?.steps, (r, v) => { (r.transform ||= {}).steps = copy(v); }, 'Ordered transform tiles applied to generated phrases: [{tile, params?}]');
-for (const axis of Intel.QUALITY_AXES) F('qualities.' + axis, qualityCurveOk, r => r.qualities?.[axis], (r, v) => { (r.qualities ||= {})[axis] = copy(v); }, 'Default ' + axis + ' curve for genre-qualities.js (0 to 100, or array of 2 to 16 values)');
-F('notation.font', word(Intel.NOTATION_FONTS), r => r.notation?.font, (r, v) => { (r.notation ||= {}).font = v.toLowerCase(); }, 'Default SMuFL engraving font for NotationKit', Intel.NOTATION_FONTS);
-F('notation.accidentals', word(Intel.ACCIDENTALS), r => r.notation?.accidentals, (r, v) => { (r.notation ||= {}).accidentals = v.toLowerCase(); }, 'Microtonal accidental spelling in Notation view', Intel.ACCIDENTALS);
-F('notation.repeats', word(Intel.REPEATS_MODES), r => r.notation?.repeats, (r, v) => { (r.notation ||= {}).repeats = v.toLowerCase(); }, 'How repeats are shown in Notation view', Intel.REPEATS_MODES);
-F('canvas.paper', word(Intel.CANVAS_PAPERS), r => r.canvas?.paper, (r, v) => { (r.canvas ||= {}).paper = v.toLowerCase(); }, 'Default paper surface for Handwriting Canvas', Intel.CANVAS_PAPERS);
-F('canvas.density', word(Intel.DENSITIES), r => r.canvas?.density, (r, v) => { (r.canvas ||= {}).density = v.toLowerCase(); }, 'Default visual density hint for Handwriting Canvas', Intel.DENSITIES);
-F('performance.mode', word(Intel.PRACTICE_MODES), r => r.performance?.mode, (r, v) => { (r.performance ||= {}).mode = v.toLowerCase(); }, 'PerformanceKit grading window tightness', Intel.PRACTICE_MODES);
-F('performance.fours', flag, r => r.performance?.fours, (r, v) => { (r.performance ||= {}).fours = !!v; }, 'Invite live Trading Fours call-and-response mode');
-F('performance.tap_bars', whole(1, 8), r => r.performance?.tap_bars, (r, v) => { (r.performance ||= {}).tap_bars = v; }, 'Bars per live turn in call-and-response performance');
-F('score', text, r => r.score, (r, v) => { r.score = v; }, 'A printed score that plays in its place');
+kept('style.glue', 'glue', whole(0, 9), 'How hard the band is pressed together');
+kept('console', 'console', text, 'The console its songs are mixed through, by name', 'console');
+F('room', word(Intel.STUDIO_TEMPLATES), (/** @type {GenreSaid} */ r) => r.room, (/** @type {GenreSaid} */ r, /** @type {string} */ v) => { r.room = v.toLowerCase(); }, 'A 3D Studio Template id from library/studio-templates/' + UNUSED, Intel.STUDIO_TEMPLATES);
+F('era', wordCI(Intel.ERAS), r => r.era, (r, v) => { r.era = Object.keys(Intel.ERAS).find(k => k.toLowerCase() === v.toLowerCase()); }, 'How a new song of it is finished: as records of a time were', Intel.ERAS);
+grouped('space', 'ir', word(Intel.VERBLAB_IRS), 'Built-in VERBLAB convolution impulse response (LabImpulses.h)', Intel.VERBLAB_IRS);
+grouped('space', 'stage', word(Intel.STAGE_PRESETS), '3D Stage layout preset from ui/spl/rooms/stages.spl', Intel.STAGE_PRESETS);
+grouped('space', 'size', number(0, 100), 'Acoustic stage size: 0 cafe corner, 100 cathedral');
+grouped('space', 'walls', number(0, 100), 'How strongly the walls reflect (0 to 100)');
+grouped('space', 'ear', number(0, 100), 'How far the listener stands from the front (0 to 100)');
+grouped('space', 'aspect', number(0, 100), 'Horizontal width expansion of the 3D Space Cube (50 balanced, 100 wide)');
+grouped('performer', 'profile', word(Intel.PERFORMER_PROFILES), 'A region’s way with Rast (egypt, syria) or Bayati (levant-folk): it moves one step of the tuning', Intel.PERFORMER_PROFILES);
+grouped('performer', 'amount', number(0, 100), 'Strength of the regional intonation profile (0 to 100)');
+grouped('performer', 'ornament', word(Intel.PERFORMER_ORNAMENTS), 'PerformerKit plucked-string ornament style' + UNUSED, Intel.PERFORMER_ORNAMENTS);
+grouped('performer', 'timing', word(Intel.PERFORMER_TIMINGS), 'Expressive timing archetype' + UNUSED, Intel.PERFORMER_TIMINGS);
+grouped('performer', 'articulation', word(Intel.PERFORMER_ARTICULATIONS), 'Default note articulation character' + UNUSED, Intel.PERFORMER_ARTICULATIONS);
+grouped('transform', 'steps', v => list(v, 'of transform steps') || v.map(transformStepOk).find(Boolean) || '', 'Transform tiles that the lead’s patterns go through, in order: [{tile, params?}]');
+for (const axis of Intel.QUALITY_AXES) grouped('qualities', axis, qualityCurveOk, 'Default ' + axis + ' curve for genre-qualities.js (0 to 100, or array of 2 to 16 values)' + UNUSED);
+grouped('notation', 'font', word(Intel.NOTATION_FONTS), 'Default SMuFL engraving font for NotationKit' + UNUSED, Intel.NOTATION_FONTS);
+grouped('notation', 'accidentals', word(Intel.ACCIDENTALS), 'Microtonal accidental spelling in Notation view' + UNUSED, Intel.ACCIDENTALS);
+grouped('notation', 'repeats', word(Intel.REPEATS_MODES), 'How repeats are shown in Notation view' + UNUSED, Intel.REPEATS_MODES);
+grouped('canvas', 'paper', word(Intel.CANVAS_PAPERS), 'Default paper surface for Handwriting Canvas' + UNUSED, Intel.CANVAS_PAPERS);
+grouped('canvas', 'density', word(Intel.DENSITIES), 'Default visual density hint for Handwriting Canvas' + UNUSED, Intel.DENSITIES);
+grouped('performance', 'mode', word(Intel.PRACTICE_MODES), 'PerformanceKit grading window tightness' + UNUSED, Intel.PRACTICE_MODES);
+grouped('performance', 'fours', flag, 'Invite live Trading Fours call-and-response mode' + UNUSED);
+grouped('performance', 'tap_bars', whole(1, 8), 'Bars per live turn in call-and-response performance' + UNUSED);
+kept('score', 'score', text, 'A printed score that plays in its place');
 const AT = new Map(FIELDS.map(f => [f.path, f])), GROUPS = [...new Set(FIELDS.filter(f => f.path.includes('.')).map(f => f.path.split('.')[0]))];
 
 // what a genre is before it says anything

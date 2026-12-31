@@ -15,6 +15,8 @@ interface Tuning {
   /** a .kbm's key map (-1 unmapped), its size, its formal octave's degree, its reference key and frequency */
   first?: number; last?: number;
   map?: number[]; size?: number; octave?: number; ref?: number; hz?: number;
+  /** a region's own way with it (genre-intel.js): whose, how much of it, and the step it moved, by how many cents, to go back */
+  profile?: string; profileAmount?: number; profileIndex?: number; profileOffset?: number;
 }
 /** a built-in tuning: t null for equal temperament */
 interface TuningPreset { name: string; tip: string; group: string; t: Tuning | null; also?: string[]; id?: string }

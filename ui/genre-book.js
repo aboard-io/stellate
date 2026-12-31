@@ -84,23 +84,33 @@ function offer(text, caret) {
 }
 
 // ---- the REPL's word: genre house, genre tempo [120, 126], genre hear, genre intel, genre list
-const VERBS = { hear: 'Open a song of it and play', intel: 'Read its room, IR, 3D stage, era, mics, performer, notation, canvas, and voice profile', list: 'Search and list genres: genre list [query]', edit: 'Open its page', differs: 'What it does not take from its parent', new: 'A genre of your own from this one: genre new NAME', back: 'As it came, or gone if it is yours' };
+const VERBS = { hear: 'Open a song of it and play', intel: 'Read its room, stage, era, microphones and tuning, and what else it keeps', list: 'Search and list genres: genre list [query]', edit: 'Open its page', differs: 'What it does not take from its parent', new: 'A genre of your own from this one: genre new NAME', back: 'As it came, or gone if it is yours' };
+/** @type {GenreRole[]} */
+const ROLES = ['drums', 'bass', 'chords', 'lead', 'percussion', 'drone', 'texture', 'counter', 'voice'];
+/** what a new song of a genre gets from it @param {GenreSaidPlace} m */
 const intelLines = m => {
+  /** @type {string[]} */
   const parts = [];
-  if (m.room) parts.push('room template ' + m.room);
   if (m.console) parts.push('console ' + m.console);
   if (m.era) parts.push('era ' + m.era);
   if (m.space?.ir) parts.push('VERBLAB IR ' + m.space.ir);
   if (m.space?.stage) parts.push('stage ' + m.space.stage + (m.space.size != null ? ' (size ' + m.space.size + ')' : ''));
-  if (m.performer) parts.push('performer ' + [m.performer.profile, m.performer.ornament, m.performer.timing, m.performer.articulation].filter(Boolean).join('/'));
-  if (m.notation?.font) parts.push('notation ' + m.notation.font + (m.notation.accidentals && m.notation.accidentals !== 'standard' ? ' (' + m.notation.accidentals + ')' : ''));
-  if (m.canvas?.paper) parts.push('canvas ' + m.canvas.paper);
-  if (m.performance?.fours) parts.push('Trading Fours');
-  if (m.lead?.vocal?.style) parts.push('vocal ' + m.lead.vocal.style);
-  if (m.lead?.mic) parts.push('lead mic ' + m.lead.mic);
-  if (m.lead?.space_lfo?.shape) parts.push('lead 3D LFO ' + m.lead.space_lfo.shape);
-  if (m.chords?.space_lfo?.shape) parts.push('chords 3D LFO ' + m.chords.space_lfo.shape);
+  if (m.performer?.profile && m.performer.profile !== 'shelf') parts.push('tuned the way of ' + m.performer.profile);
+  for (const k of ROLES) { const x = m[k]; if (x?.mic) parts.push(k + ' mic ' + x.mic); if (x?.space_lfo?.shape) parts.push(k + ' 3D LFO ' + x.space_lfo.shape); }
   if (m.transform?.steps?.length) parts.push('transform ' + m.transform.steps.map(s => s.tile).join('->'));
+  return parts;
+};
+/** what it keeps, and nothing uses yet @param {GenreSaidPlace} m */
+const keptLines = m => {
+  /** @type {string[]} */
+  const parts = [];
+  const play = [m.performer?.ornament, m.performer?.timing, m.performer?.articulation].filter(Boolean).join('/');
+  if (m.room) parts.push('room template ' + m.room);
+  if (play) parts.push('performer ' + play);
+  if (m.notation) parts.push('notation ' + Object.values(m.notation).join('/'));
+  if (m.canvas) parts.push('canvas ' + Object.values(m.canvas).join('/'));
+  if (m.performance) parts.push('performance ' + (m.performance.mode || 'normal') + (m.performance.fours ? ', trading fours' : ''));
+  if (m.lead?.vocal?.style) parts.push('voice ' + m.lead.vocal.style);
   return parts;
 };
 async function repl(text, push, links, host) {
@@ -127,10 +137,11 @@ async function repl(text, push, links, host) {
     return;
   }
   if (first === 'intel') {
-    const m = of(name), ex = intelLines(m);
+    const m = of(name), ex = intelLines(m), kept = keptLines(m);
     push('out', name + ' intelligence profile:');
     if (ex.length) ex.forEach(line => push('out', '  ' + line));
-    else push('out', '  No extended space/performer/notation profile set yet. Set one with genre space.ir "jazz-club", genre era "LP, 1975", genre notation.font "petaluma".');
+    else push('out', '  It sets no room, era or microphone. Set one with genre space.ir "jazz-club" or genre era "LP, 1975".');
+    if (kept.length) push('out', '  Kept with the genre, and used by nothing yet: ' + kept.join(' · '));
     push('out', '  Help: #/docs/genres · #/docs/labs · #/docs/mixing');
     links([['HEAR', 'genre hear'], ['DIFFERS', 'genre differs']], push);
     return;

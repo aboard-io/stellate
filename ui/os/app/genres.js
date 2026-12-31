@@ -95,7 +95,7 @@ async function makeSong(name, seed, options, staff) {
   /** @type {SongData} */
   let song = typeof out === 'string' ? JSON.parse(out) : out;
   song.band = Object.assign({}, song.band || {}, { genre: name, seed });
-  return smartMixBuilt(song, name);
+  return smartMixBuilt(song, name, { made: true });
 }
 /** @param {SongData} before @param {SongData} after */
 function compare(before, after) {

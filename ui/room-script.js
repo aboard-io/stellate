@@ -206,7 +206,7 @@ function consoleBox(g) {
     const items = r ? r.items.slice(0, 6) : root.S88ReplLine.starts().concat([
       ['help', msg('script-try-help')],
       ['labs', 'List all 10 Effect Labs, Voice Lab, and Canvas'],
-      ['intel', 'Read full song intelligence summary'],
+      ['intel', 'Read the song: its mix, stage, tuning and labs'],
       ['genres', 'Browse & search genres'],
       ['= c4 e g', msg('script-try-notes')],
       ['bpm 120', msg('script-try-tempo')],

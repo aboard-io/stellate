@@ -28,7 +28,7 @@ let genre = {
     pan: 4, reverb: 42,
     mic: "Ribbon",
     mic_near: 0.4,
-    vocal: {style: "operatic", breath: 30, vibrato: 55, register: "head"},
+    vocal: {style: "folk", breath: 30, vibrato: 55, register: "head"},
   },
   bassline: {style: "drone", notes: [1, 1]},
   comping: {style: "heterophony"},

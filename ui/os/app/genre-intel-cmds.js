@@ -1,16 +1,11 @@
-// STELLATE 88 core: unified SPL & command-graph commands for genre intelligence and Effect Labs (ui/os/app/genre-intel-cmds.js).
-// Lets SPL scripts, the REPL, and screen-reader users inspect and change VERBLAB convolution IRs, Studio Templates,
-// era masters, PerformerKit profiles, Notation/Canvas/Performance/Voice defaults, and all 10 Effect Labs consistently.
+// STELLATE 88 core: what a song's genre said of its room and its players, read and changed, and the effect labs put in by name
+// (ui/genre-intel.js has the words). Every change is one undo step, said once the song has taken it, and none when nothing would change.
 (function () {
 'use strict';
-const Host = window.S88Host;
-const M = window.S88;
-const C = window.S88C;
-const O = window.S88Ops;
-const U = window.S88State.U;
-const Intel = () => /** @type {any} */ (window).S88GenreIntel;
+const Host = window.S88Host, M = window.S88, C = window.S88C, O = window.S88Ops, U = window.S88State.U, Doc = window.S88Doc, A = window.S88App;
+const Intel = window.S88GenreIntel;
 
-/** Canonical Effect Labs + Voice Lab + Handwriting Canvas directory. */
+/** The effect labs, the Voice Lab and the Handwriting Canvas. @type {LabListed[]} */
 const LABS = [
   { id: 'VERBLAB',   kind: 'effect', about: 'Reverb and 25 convolution spaces (hollow room, concert hall, stone cathedral, jazz club, spring tank, glass atrium, reverse bloom, and more).', controls: 'Decay, Size, Pre-delay, Tone, Mix, IR', help: '#/docs/labs' },
   { id: 'DELAYLAB',  kind: 'effect', about: 'Clean, reversed, and granular echoes on one delay line.', controls: 'Time, Feedback, Tone, Duck, Mix', help: '#/docs/labs' },
@@ -27,256 +22,197 @@ const LABS = [
 ];
 const EFFECT_LAB_IDS = new Set(LABS.filter(l => l.kind === 'effect').map(l => l.id));
 
-/** Human-readable full intelligence summary lines for the active song.
- * @param {any} s */
+/** what a genre writes on a song, by its types @param {GenreIntelSong} s */
+const asMade = s => s;
+/** @param {Song} s @returns {BandRecord} */
+const recordOf = s => s.band || {};
+/** the words that are there, in a row @param {(string | false | null | undefined)[]} l */
+const row = l => l.filter(Boolean).join(' · ');
+/** @param {string} word @param {unknown} v */
+const say = (word, v) => v == null || v === '' ? '' : (word + ' ' + v).trim();
+/** the labs among some effects @param {string} where @param {(Insert | null | undefined)[] | undefined} slots */
+const labsIn = (where, slots) => (slots || []).flatMap(x => x && EFFECT_LAB_IDS.has(x.type) ? [where + ': ' + x.type + (x.irId ? ' (' + x.irId + ')' : '')] : []);
+
+/** The song in plain lines. @param {Song} s @returns {string[]} */
 function summarize(s) {
-  const b = (s && s.band) || {};
+  /** @type {string[]} */
   const lines = [];
-  const scaleName = (window.S88World?.now?.(s)?.scale?.name) || s.scale || '';
-  const tune = s.tuning?.name ? (s.tuning.name + (s.tuning.profile ? ' (' + s.tuning.profile + ' ' + (s.tuning.profileAmount ?? 100) + '%)' : '')) : '12-TET';
-  lines.push(`${s.name || 'SONG'} · ${s.bpm || 120} BPM · ${s.key != null ? (M.NOTE_NAMES?.[s.key] || s.key) : 'C'} ${scaleName} · tuning: ${tune}`);
+  const b = recordOf(s), { tuning: t } = asMade(s);
+  const scale = window.S88World?.now?.(s)?.scale?.name || s.scale || '';
+  const tune = t?.name ? t.name + (t.profile ? ' (' + t.profile + ' ' + (t.profileAmount ?? 100) + '%)' : '') : '12-TET';
+  lines.push(`${s.name || 'SONG'} · ${s.bpm || 120} BPM · ${M.NOTE_NAMES[s.key ?? 0] || 'C'} ${scale} · tuning: ${tune}`);
   if (b.genre) lines.push(`Genre: ${b.genre}${b.seed != null ? ' (seed ' + b.seed + ')' : ''}`);
-  if (Array.isArray(s.tracks) && s.tracks.length) {
-    const roles = ['drums', 'bass', 'chords', 'lead'];
-    const mem = Array.isArray(b.members) ? b.members : [];
-    lines.push('Tracks: ' + s.tracks.map((/** @type {any} */ t, /** @type {number} */ i) => {
-      const ri = mem.indexOf(i);
-      const role = ri >= 0 ? ' [' + roles[ri] + ']' : '';
-      return `${i + 1} ${t.name}${role}`;
-    }).join(', '));
-  }
-  const mixParts = [];
-  if (s.console?.name) mixParts.push('console ' + s.console.name);
-  if (s.console?.era || b.era) mixParts.push('era ' + (s.console?.era || b.era));
-  if (b.room) mixParts.push('room template ' + b.room);
-  if (mixParts.length) lines.push('Mix & room: ' + mixParts.join(' · '));
-  const spParts = [];
-  if (b.space?.ir) spParts.push('IR ' + b.space.ir);
-  if (s.stage?.preset || b.space?.stage) spParts.push('stage ' + (s.stage?.preset || b.space?.stage));
-  if (s.stage) spParts.push(`size ${s.stage.size ?? 40}, walls ${s.stage.walls ?? 45}, ear ${s.stage.ear ?? 25}, width ${s.stage.aspect ?? 50}`);
-  if (spParts.length) lines.push('3D Space: ' + spParts.join(' · '));
-  const track3d = (s.tracks || []).flatMap((/** @type {any} */ t) => {
-    const bits = [];
-    if (t.mic?.name) bits.push(`mic ${t.mic.name} (${t.mic.near ?? 0.5}m)`);
-    if (t.depth != null) bits.push(`depth ${t.depth}`);
-    if (t.height) bits.push(`height ${t.height}`);
-    if (t.spaceLfo?.shape) {
-      const sh = Object.keys(Intel()?.SPACE_LFO_SHAPES || {}).find(k => Intel().SPACE_LFO_SHAPES[k] === t.spaceLfo.shape) || t.spaceLfo.shape;
-      bits.push(`3D LFO ${sh}`);
-    }
-    return bits.length ? [`${t.name}: ${bits.join(', ')}`] : [];
+  const roles = ['drums', 'bass', 'chords', 'lead'], members = b.members || [];
+  if (s.tracks.length) lines.push('Tracks: ' + s.tracks.map((x, i) => (i + 1) + ' ' + x.name + (members.includes(i) ? ' [' + roles[members.indexOf(i)] + ']' : '')).join(', '));
+  const { console: desk } = asMade(s);
+  const mix = row([say('console', desk?.name), say('era', desk?.era)]);
+  if (mix) lines.push('Mix: ' + mix);
+  const g = s.stage, stage = g && g.on !== 0 ? row([say('stage', g.preset), `size ${g.size ?? 40}, walls ${g.walls ?? 45}, ear ${g.ear ?? 25}, width ${g.aspect ?? 50}`]) : '';
+  if (stage) lines.push('3D space: ' + stage);
+  const placed = s.tracks.flatMap(x => {
+    const shape = x.spaceLfo?.shape, path = Object.keys(Intel.SPACE_LFO_SHAPES).find(k => Intel.SPACE_LFO_SHAPES[k] === shape);
+    const bits = [x.mic?.name ? `mic ${x.mic.name} (${x.mic.near ?? 0.5}m)` : '', say('depth', x.depth), x.height ? 'height ' + x.height : '', shape ? '3D LFO ' + (path || shape) : ''].filter(Boolean);
+    return bits.length ? [x.name + ': ' + bits.join(', ')] : [];
   });
-  if (track3d.length) lines.push('Tracks in space: ' + track3d.join(' | '));
-  if (b.performer) {
-    const p = b.performer;
-    lines.push('Performer: ' + ['profile ' + (p.profile || 'shelf'), p.amount != null ? p.amount + '%' : '', p.ornament && 'ornament ' + p.ornament, p.timing && 'timing ' + p.timing, p.articulation && p.articulation].filter(Boolean).join(' · '));
-  }
-  if (b.vocal) {
-    const v = b.vocal;
-    lines.push('Voice Lab: ' + [v.style, v.register && 'register ' + v.register, v.breath != null && 'breath ' + v.breath, v.vibrato != null && 'vibrato ' + v.vibrato].filter(Boolean).join(' · '));
-  }
-  if (b.notation) lines.push('Notation: ' + [b.notation.font, b.notation.accidentals && 'accidentals ' + b.notation.accidentals, b.notation.repeats && 'repeats ' + b.notation.repeats].filter(Boolean).join(' · '));
-  if (b.canvas) lines.push('Canvas: ' + [b.canvas.paper && 'paper ' + b.canvas.paper, b.canvas.density].filter(Boolean).join(' · '));
-  if (b.performance) lines.push('Performance: ' + [b.performance.mode && 'window ' + b.performance.mode, b.performance.fours ? 'Trading Fours on (' + (b.performance.tap_bars || 4) + ' bars)' : 'Trading Fours off'].filter(Boolean).join(' · '));
-  if (b.transform?.steps?.length) lines.push('Transform: ' + b.transform.steps.map((/** @type {any} */ st) => st.tile).join(' -> '));
-  if (b.qualities) lines.push('Qualities: ' + Object.entries(b.qualities).map(([k, v]) => k + ' ' + (Array.isArray(v) ? v.join('-') : v)).join(', '));
-  const labsOn = [];
-  for (const bus of (s.buses || [])) {
-    if (bus && EFFECT_LAB_IDS.has(bus.type)) labsOn.push('Bus ' + (bus.name || bus.type) + ': ' + bus.type + (bus.irId ? ' (' + bus.irId + ')' : ''));
-    for (const ins of (bus?.inserts || [])) if (ins && EFFECT_LAB_IDS.has(ins.type)) labsOn.push('Bus ' + (bus.name || '') + ': ' + ins.type + (ins.irId ? ' (' + ins.irId + ')' : ''));
-  }
-  (s.tracks || []).forEach((/** @type {any} */ tr) => {
-    for (const ins of (tr.inserts || [])) if (ins && EFFECT_LAB_IDS.has(ins.type)) labsOn.push(tr.name + ': ' + ins.type + (ins.irId ? ' (' + ins.irId + ')' : ''));
-  });
-  for (const ins of (s.mix?.inserts || [])) if (ins && EFFECT_LAB_IDS.has(ins.type)) labsOn.push('Main: ' + ins.type + (ins.irId ? ' (' + ins.irId + ')' : ''));
-  if (labsOn.length) lines.push('Active labs: ' + labsOn.join(' | '));
-  else lines.push('Active labs: none (type "labs" to list all 10 Effect Labs, Voice Lab, and Canvas)');
+  if (placed.length) lines.push('Tracks in space: ' + placed.join(' | '));
+  if (b.transformApplied && b.transform?.steps?.length) lines.push('Transform: ' + b.transform.steps.map(x => x.tile).join(' -> '));
+  const p = b.performer, v = b.vocal, n = b.notation, q = b.canvas, w = b.performance;
+  const kept = row([
+    say('room template', b.room), say('ornament', p?.ornament), say('timing', p?.timing), say('articulation', p?.articulation),
+    say('voice', v && [v.style, v.register, say('breath', v.breath), say('vibrato', v.vibrato)].filter(Boolean).join(', ')),
+    say('notation', n && [n.font, n.accidentals, n.repeats].filter(Boolean).join(', ')), say('canvas', q && [q.paper, q.density].filter(Boolean).join(', ')),
+    say('performance', w && [w.mode, w.fours ? 'trading fours, ' + (w.tap_bars || 4) + ' bars' : ''].filter(Boolean).join(', ')),
+    say('qualities', b.qualities && Object.entries(b.qualities).map(([k, x]) => k + ' ' + [x].flat().join('-')).join(', ')),
+  ]);
+  if (kept) lines.push(Intel.KEPT + ': ' + kept);
+  const labs = [
+    ...(s.buses || []).flatMap(x => labsIn('Bus ' + (x?.name || ''), x?.inserts)),
+    ...s.tracks.flatMap(x => labsIn(x.name, x.inserts)), ...labsIn('Main', s.mix?.inserts),
+  ];
+  lines.push('Active labs: ' + (labs.length ? labs.join(' | ') : 'none (type "labs" to list all 10 Effect Labs, Voice Lab, and Canvas)'));
   return lines;
 }
 
-const okIr = (/** @type {any} */ v) => {
-  const I = Intel();
-  return !!(I && v && Object.hasOwn(I.VERBLAB_IRS, String(v).toLowerCase()));
-};
-const findIrKey = (/** @type {string} */ v) => String(v || '').toLowerCase().trim().replace(/\s+/g, '-');
-/** Helper to merge a partial object onto song.band.<key>. @param {string} key @param {Record<string, any>} patch */
-const bandPatchOp = (key, patch) => {
-  const s = /** @type {any} */ (M.song), cur = (s.band && s.band[key]) || {};
-  return O.set(['band', key], { ...cur, ...patch });
-};
-/** Ensure a VERBLAB insert exists on main bus, track, or bus and apply IR mode + optional mix.
- * @param {any} s @param {string} irId @param {number | undefined} mix @param {number | undefined} tIdx */
-function verblabIrOps(s, irId, mix, tIdx) {
-  const I = Intel();
-  const ir = I.VERBLAB_IRS[irId];
-  const ops = [];
-  // Prefer an existing VERBLAB bus if no explicit track requested
-  if (tIdx == null) {
-    for (let bi = 0; bi < (s.buses || []).length; bi++) {
-      const bus = s.buses[bi];
-      if (!bus) continue;
-      if (bus.type === 'VERBLAB') {
-        const p = Array.isArray(bus.p) ? bus.p.slice() : Array(54).fill(0);
-        while (p.length < 54) p.push(0);
-        p[4] = I.VERBLAB_CONVOLVE_P4;
-        p[53] = ir.p53;
-        ops.push(O.set(['buses', bi, 'p'], p), O.set(['buses', bi, 'irId'], irId), O.set(['buses', bi, 'irName'], ir.name));
-        if (mix != null) ops.push(O.set(['buses', bi, 'mix'], Host.clamp(mix, 0, 100)));
-        ops.push(bandPatchOp('space', { ir: irId, irApplied: true }));
-        return ops;
-      }
-      const slots = bus.inserts || [];
-      for (let si = 0; si < slots.length; si++) {
-        if (slots[si]?.type === 'VERBLAB') {
-          const p = Array.isArray(slots[si].p) ? slots[si].p.slice() : Array(54).fill(0);
-          while (p.length < 54) p.push(0);
-          p[4] = I.VERBLAB_CONVOLVE_P4;
-          p[53] = ir.p53;
-          ops.push(O.set(['buses', bi, 'inserts', si, 'p'], p), O.set(['buses', bi, 'inserts', si, 'irId'], irId), O.set(['buses', bi, 'inserts', si, 'irName'], ir.name));
-          if (mix != null) ops.push(O.set(['buses', bi, 'inserts', si, 'mix'], Host.clamp(mix, 0, 100)));
-          ops.push(bandPatchOp('space', { ir: irId, irApplied: true }));
-          return ops;
-        }
-      }
-    }
-  }
-  // Check target track or main mix inserts
-  const pathBase = tIdx != null ? ['tracks', tIdx, 'inserts'] : ['mix', 'inserts'];
-  const list = (tIdx != null ? s.tracks?.[tIdx]?.inserts : s.mix?.inserts) || [];
-  let idx = list.findIndex((/** @type {any} */ x) => x && x.type === 'VERBLAB');
-  if (idx >= 0) {
-    const p = Array.isArray(list[idx].p) ? list[idx].p.slice() : Array(54).fill(0);
-    while (p.length < 54) p.push(0);
-    p[4] = I.VERBLAB_CONVOLVE_P4;
-    p[53] = ir.p53;
-    ops.push(O.set([...pathBase, idx, 'p'], p), O.set([...pathBase, idx, 'irId'], irId), O.set([...pathBase, idx, 'irName'], ir.name));
-    if (mix != null) ops.push(O.set([...pathBase, idx, 'mix'], Host.clamp(mix, 0, 100)));
-  } else {
-    const slot = M.insert ? M.insert({ type: 'VERBLAB' }) : { type: 'VERBLAB', on: 1, mix: 35, p: Array(54).fill(0) };
-    if (!Array.isArray(slot.p)) slot.p = Array(54).fill(0);
-    while (slot.p.length < 54) slot.p.push(0);
-    slot.on = 1;
-    slot.mix = mix != null ? Host.clamp(mix, 0, 100) : 35;
-    slot.p[4] = I.VERBLAB_CONVOLVE_P4;
-    slot.p[53] = ir.p53;
-    slot.irId = irId;
-    slot.irName = ir.name;
-    ops.push(O.set(pathBase, [...list, slot]));
-  }
-  ops.push(bandPatchOp('space', { ir: irId, irApplied: true }));
-  return ops;
+// ======================================================================= what a change is made of
+/** the ops that would change something @param {Op[]} ops */
+const fresh = ops => ops.filter(o => o.op !== 'set' || !O.equal(O.get(M.song, o.path), o.value));
+/** what a song says of its genre, one thing of it changed; a song that no band made has no such record yet
+ * @template {keyof BandRecord} K @param {K} key @param {BandRecord[K]} value @returns {Op} */
+const bandOp = (key, value) => M.song.band ? O.set(['band', key], value) : O.set(['band'], { [key]: value });
+/** Take a change as one step, and say so if the song took it. Nothing to change: no step, and that is said. A run that is only
+ * tried, or asks what it would do, gets the ops @param {Op[]} ops @param {string} label @param {string} said @param {ExecOpts} [how] @returns {Op[] | boolean} */
+function take(ops, label, said, how = {}) {
+  const l = fresh(ops);
+  if (!l.length) { Host.say('It is like that already'); return true; }
+  if (how.expect || how.trial || how.played || how.history === false) return l;
+  if (!Doc.dispatch(l, { label: how.label || label, merge: how.merge || null })) return false;
+  if (said) Host.say(said);
+  return true;
 }
 
-/** Public helper used by the REPL too. */
-const A = window.S88App;
+const findIrKey = (/** @type {string} */ v) => String(v || '').toLowerCase().trim().replace(/\s+/g, '-');
+const okIr = (/** @type {string} */ v) => Object.hasOwn(Intel.VERBLAB_IRS, v);
+/** @param {number} v */
+const share = v => Host.clamp(v, 0, 100);
+
+/** @type {GenreIntelCommands['verblabIrOps']} */
+function verblabIrOps(s, ir, mix, to) {
+  const name = Intel.VERBLAB_IRS[ir]?.name || ir;
+  /** @param {Path} path @param {Insert[]} list @param {number} i */
+  const change = (path, list, i) => {
+    const slot = list[i], at = [...path, i], now = { on: 1, p: Intel.irDials(slot?.p, ir), irId: ir, irName: name, ...(mix == null ? {} : { mix: share(mix) }) };
+    return Object.entries(now).map(([k, v]) => O.set([...at, k], v));
+  };
+  /** @param {Path} path @param {Insert[]} list */
+  const put = (path, list) => {
+    const i = list.findIndex(x => x?.type === 'VERBLAB');
+    if (i >= 0) return change(path, list, i);
+    const slot = M.insert({ type: 'VERBLAB' });
+    return [O.set(path, [...list, { ...slot, on: 1, mix: mix == null ? 35 : share(mix), p: Intel.irDials(slot.p, ir), irId: ir, irName: name }])];
+  };
+  if (to === 'room') {
+    const buses = s.buses || [], b = buses.findIndex(x => (x?.inserts || []).some(q => q?.type === 'VERBLAB'));
+    if (b >= 0) return { ops: fresh([...put(['buses', b, 'inserts'], buses[b]?.inserts || []), bandOp('place', { ...recordOf(s).place, ir })]), where: buses[b]?.name || 'the bus' };
+  }
+  if (typeof to === 'number') return { ops: fresh(put(['tracks', to, 'inserts'], s.tracks[to]?.inserts || [])), where: s.tracks[to]?.name || 'the track' };
+  return { ops: fresh(put(['mix', 'inserts'], s.mix?.inserts || [])), where: 'the main mix' };
+}
 A.genreIntel = { LABS, EFFECT_LAB_IDS, summarize, verblabIrOps, findIrKey };
 
+// ======================================================================= the commands
+/** a word of a list, however its letters are written @param {object} words @param {unknown} v */
+const wordIn = (words, v) => Object.keys(words).find(k => k.toLowerCase() === String(v ?? '').toLowerCase());
+/** @param {object} words */
+const oneOf = words => 'Choose one of: ' + Object.keys(words).join(', ');
+/** @param {CommandArgs} a */
+const mixOk = a => a.mix == null || Number.isFinite(a.mix);
+/** @param {CommandCtx} c @param {CommandArgs} a */
+const trackOk = (c, a) => a.t == null || !!c.s.tracks[a.t];
+/** @param {CommandCtx} c @param {CommandArgs} a */
+const badPlace = (c, a) => !trackOk(c, a) ? 'There is no track ' + (Number(a.t) + 1) : !mixOk(a) ? 'The mix is a number from 0 to 100' : '';
+
+/** the arguments of a command that keeps something, each a word of a list, a number in a range, or a switch
+ * @typedef {{ words?: object, range?: [number, number], whole?: boolean }} KeptArg */
+/** what was given that cannot be kept, in words, or '' @param {Record<string, KeptArg>} fields @param {CommandArgs} a */
+const wrongIn = (fields, a) => {
+  if (!Object.keys(fields).some(k => a[k] != null)) return 'Say what to change: ' + Object.keys(fields).join(', ');
+  for (const [k, f] of Object.entries(fields)) {
+    if (a[k] == null) continue;
+    if (f.words && !wordIn(f.words, a[k])) return 'No ' + k + ' has that name. ' + oneOf(f.words);
+    if (f.range && !Number.isFinite(a[k])) return 'The ' + k + ' is a number from ' + f.range.join(' to ');
+  }
+  return '';
+};
+/** @param {Record<string, KeptArg>} fields @param {CommandArgs} a */
+const readIn = (fields, a) => Object.fromEntries(Object.entries(fields).flatMap(([k, f]) => a[k] == null ? [] :
+  [[k, f.words ? wordIn(f.words, a[k]) : f.range ? Host.clamp(f.whole ? Math.round(a[k]) : a[k], f.range[0], f.range[1]) : !!a[k]]]));
+/** a command that keeps something with the song, and says that it does no more
+ * @param {'notation' | 'canvas' | 'performance' | 'vocal'} key @param {string} label @param {string} what @param {Record<string, string>} args @param {Record<string, KeptArg>} fields @param {CommandArgs} sample @returns {CommandSpec} */
+const keeper = (key, label, what, args, fields, sample) => ({
+  id: 'intel.' + key, args, label, noIcon: 'words', tip: 'Keep ' + what + ' with the song. Nothing uses it yet', gen: () => sample,
+  when: (_c, a) => !wrongIn(fields, a), whyNot: (_c, a) => wrongIn(fields, a),
+  run: (c, a, o) => take([bandOp(key, { ...recordOf(c.s)[key], ...readIn(fields, a) })], label, 'Kept with the song. Nothing uses it yet', o),
+});
+/** @type {Record<string, KeptArg>} */
+const PERFORMER = {
+  profile: { words: Intel.PERFORMER_PROFILES }, amount: { range: [0, 100] },
+  ornament: { words: Intel.PERFORMER_ORNAMENTS }, timing: { words: Intel.PERFORMER_TIMINGS }, articulation: { words: Intel.PERFORMER_ARTICULATIONS },
+};
+
 C.defs('intel', [
-  { id: 'intel.show', args: {}, label: 'SONG INTELLIGENCE', noIcon: 'words', tip: 'Read the active song’s studio, space, IR, mics, performer, notation, canvas, and lab summary', gen: () => ({}),
-    run: () => { summarize(M.song).forEach(l => Host.say(l)); } },
-  { id: 'intel.room', args: { value: 'str' }, label: 'STUDIO TEMPLATE', noIcon: 'a choice', tip: 'Link a 3D Studio Template id from library/studio-templates/',
-    when: (c, a) => !!(Intel() && Object.hasOwn(Intel().STUDIO_TEMPLATES, String(a.value || '').toLowerCase())),
-    whyNot: () => 'Choose one of: ' + Object.keys(Intel()?.STUDIO_TEMPLATES || {}).join(', '),
-    gen: () => ({ value: 'house' }),
-    run: (c, a) => [O.set(['band', 'room'], String(a.value).toLowerCase())] },
-  { id: 'intel.era', args: { value: 'str' }, label: 'ERA MASTER', noIcon: 'a choice', tip: 'Set the era master profile from ui/presets/masters.json',
-    when: (c, a) => !!(Intel() && Object.keys(Intel().ERAS).some(k => k.toLowerCase() === String(a.value || '').toLowerCase())),
-    whyNot: () => 'Choose one of: ' + Object.keys(Intel()?.ERAS || {}).join(', '),
-    gen: () => ({ value: 'LP, 1975' }),
-    run: (c, a) => {
-      const name = Object.keys(Intel().ERAS).find(k => k.toLowerCase() === String(a.value).toLowerCase()) || a.value;
-      const s = /** @type {any} */ (M.song);
-      return [O.set(['console'], { ...(s.console || {}), era: name }), O.set(['band', 'era'], name)];
+  { id: 'intel.show', args: {}, label: 'SONG INTELLIGENCE', noIcon: 'words', tip: 'Read the song’s mix, stage, microphones, tuning and labs, and what its genre keeps with it', gen: () => ({}),
+    run: c => { summarize(c.s).forEach(l => Host.say(l)); } },
+  { id: 'intel.room', args: { value: 'str' }, label: 'STUDIO TEMPLATE', noIcon: 'a choice', tip: 'Keep the name of a Studio Template with the song. Nothing uses it yet',
+    when: (_c, a) => !!wordIn(Intel.STUDIO_TEMPLATES, a.value), whyNot: () => oneOf(Intel.STUDIO_TEMPLATES), gen: () => ({ value: 'house' }),
+    run: (_c, a, o) => take([bandOp('room', wordIn(Intel.STUDIO_TEMPLATES, a.value) || '')], 'STUDIO TEMPLATE', 'Kept with the song. Nothing uses it yet', o) },
+  { id: 'intel.era', args: { value: 'str' }, label: 'ERA MASTER', noIcon: 'a choice', tip: 'Finish the song the way records of a time were finished (as MASTER does)',
+    when: (_c, a) => !!wordIn(Intel.ERAS, a.value), whyNot: () => oneOf(Intel.ERAS), gen: () => ({ value: 'LP, 1975' }),
+    run: (_c, a) => A.eraOps(wordIn(Intel.ERAS, a.value) || '') },
+  { id: 'intel.ir', args: { value: 'str', mix: 'num?', t: 'int?' }, label: 'CONVOLUTION IR', noIcon: 'a choice', tip: 'Put a recorded room in VERBLAB by its name (concert-hall, jazz-club, spring-tank): in the song’s own room, or on a track',
+    when: (c, a) => okIr(findIrKey(a.value)) && !badPlace(c, a), whyNot: (c, a) => badPlace(c, a) || 'Choose one of the 25 IRs (type "labs ir" to list them)', gen: () => ({ value: 'jazz-club' }),
+    run: (c, a, o) => {
+      const ir = findIrKey(a.value), { ops, where } = verblabIrOps(c.s, ir, a.mix, a.t ?? 'room');
+      return take(ops, 'CONVOLUTION IR', 'VERBLAB on ' + where + ': ' + Intel.VERBLAB_IRS[ir]?.name + (a.mix != null ? ' (mix ' + share(a.mix) + '%)' : ''), o);
     } },
-  { id: 'intel.ir', args: { value: 'str', mix: 'num?', t: 'int?' }, label: 'CONVOLUTION IR', noIcon: 'a choice', tip: 'Set VERBLAB convolution impulse response by slug (e.g. concert-hall, jazz-club, spring-tank)',
-    when: (c, a) => okIr(findIrKey(String(a.value || ''))),
-    whyNot: () => 'Choose one of the 25 IRs (type "labs ir" to list them)',
-    gen: () => ({ value: 'jazz-club' }),
-    run: (c, a) => {
-      const id = findIrKey(String(a.value));
-      const ops = verblabIrOps(M.song, id, a.mix, a.t);
-      Host.say('VERBLAB IR set to ' + Intel().VERBLAB_IRS[id].name + (a.mix != null ? ' (mix ' + a.mix + '%)' : ''));
-      return ops;
+  { id: 'intel.performer', args: { profile: 'str?', amount: 'num?', ornament: 'str?', timing: 'str?', articulation: 'str?' }, label: 'PERFORMER PROFILE', noIcon: 'words',
+    tip: 'Tune Rast or Bayati a region’s way: a profile, and how much of it. Ornament, timing and articulation are kept, and nothing uses them yet',
+    when: (_c, a) => !wrongIn(PERFORMER, a), whyNot: (_c, a) => wrongIn(PERFORMER, a), gen: () => ({ profile: 'egypt', amount: 100 }),
+    run: (c, a, o) => {
+      const performer = { ...recordOf(c.s).performer, ...readIn(PERFORMER, a) }, copy = O.clone(c.s), tuned = Intel.applyRegionalProfile(copy, performer);
+      const asked = a.profile != null || a.amount != null, wants = (performer.profile || 'shelf') !== 'shelf' && (performer.amount ?? 100) > 0;
+      const said = tuned ? copy.tuning.profile ? 'Tuned the way of ' + copy.tuning.profile : 'The tuning is as it was before its profile'
+        : asked && wants && !copy.tuning?.profile ? 'Kept with the song. This tuning is not a maqam that profile changes' : 'Kept with the song';
+      return take([bandOp('performer', performer), ...(tuned ? [O.set(['tuning'], copy.tuning)] : [])], 'PERFORMER PROFILE', said, o);
     } },
-  { id: 'intel.performer', args: { profile: 'str?', amount: 'num?', ornament: 'str?', timing: 'str?', articulation: 'str?' }, label: 'PERFORMER PROFILE', noIcon: 'words', tip: 'Set PerformerKit & regional maqam intonation defaults on the song',
-    gen: () => ({ profile: 'egypt', amount: 100 }),
-    run: (c, a) => {
-      const I = Intel(), patch = /** @type {Record<string, any>} */ ({});
-      if (a.profile != null) { const k = String(a.profile).toLowerCase(); if (!Object.hasOwn(I.PERFORMER_PROFILES, k)) { Host.say('Unknown profile. Try: ' + Object.keys(I.PERFORMER_PROFILES).join(', ')); return null; } patch.profile = k; }
-      if (a.amount != null) patch.amount = Host.clamp(+a.amount, 0, 100);
-      if (a.ornament != null) { const k = String(a.ornament).toLowerCase(); if (!Object.hasOwn(I.PERFORMER_ORNAMENTS, k)) { Host.say('Unknown ornament. Try: ' + Object.keys(I.PERFORMER_ORNAMENTS).join(', ')); return null; } patch.ornament = k; }
-      if (a.timing != null) { const k = String(a.timing).toLowerCase(); if (!Object.hasOwn(I.PERFORMER_TIMINGS, k)) { Host.say('Unknown timing. Try: ' + Object.keys(I.PERFORMER_TIMINGS).join(', ')); return null; } patch.timing = k; }
-      if (a.articulation != null) { const k = String(a.articulation).toLowerCase(); if (!Object.hasOwn(I.PERFORMER_ARTICULATIONS, k)) { Host.say('Unknown articulation. Try: ' + Object.keys(I.PERFORMER_ARTICULATIONS).join(', ')); return null; } patch.articulation = k; }
-      const s = /** @type {any} */ (M.song), merged = { ...(s.band?.performer || {}), ...patch };
-      const copy = JSON.parse(JSON.stringify(s));
-      const shifted = I.applyRegionalProfile(copy, merged, { theory: s.theory, scale: s.scale });
-      const ops = [O.set(['band', 'performer'], merged)];
-      if (shifted) ops.push(O.set(['tuning'], copy.tuning));
-      Host.say('Performer updated' + (shifted ? ' (tuning shifted for ' + merged.profile + ')' : ''));
-      return ops;
-    } },
-  { id: 'intel.notation', args: { font: 'str?', accidentals: 'str?', repeats: 'str?' }, label: 'NOTATION STYLE', noIcon: 'words', tip: 'Set NotationKit SMuFL font, microtonal accidentals, and repeat style',
-    gen: () => ({ font: 'petaluma' }),
-    run: (c, a) => {
-      const I = Intel(), patch = /** @type {Record<string, any>} */ ({});
-      if (a.font != null) { const k = String(a.font).toLowerCase(); if (!Object.hasOwn(I.NOTATION_FONTS, k)) { Host.say('Fonts: ' + Object.keys(I.NOTATION_FONTS).join(', ')); return null; } patch.font = k; }
-      if (a.accidentals != null) { const k = String(a.accidentals).toLowerCase(); if (!Object.hasOwn(I.ACCIDENTALS, k)) { Host.say('Accidentals: ' + Object.keys(I.ACCIDENTALS).join(', ')); return null; } patch.accidentals = k; }
-      if (a.repeats != null) { const k = String(a.repeats).toLowerCase(); if (!Object.hasOwn(I.REPEATS_MODES, k)) { Host.say('Repeats: ' + Object.keys(I.REPEATS_MODES).join(', ')); return null; } patch.repeats = k; }
-      return [bandPatchOp('notation', patch)];
-    } },
-  { id: 'intel.canvas', args: { paper: 'str?', density: 'str?' }, label: 'CANVAS STYLE', noIcon: 'words', tip: 'Set Handwriting Canvas paper and visual density defaults',
-    gen: () => ({ paper: 'parchment' }),
-    run: (c, a) => {
-      const I = Intel(), patch = /** @type {Record<string, any>} */ ({});
-      if (a.paper != null) { const k = String(a.paper).toLowerCase(); if (!Object.hasOwn(I.CANVAS_PAPERS, k)) { Host.say('Papers: ' + Object.keys(I.CANVAS_PAPERS).join(', ')); return null; } patch.paper = k; }
-      if (a.density != null) { const k = String(a.density).toLowerCase(); if (!Object.hasOwn(I.DENSITIES, k)) { Host.say('Densities: ' + Object.keys(I.DENSITIES).join(', ')); return null; } patch.density = k; }
-      return [bandPatchOp('canvas', patch)];
-    } },
-  { id: 'intel.performance', args: { mode: 'str?', fours: 'bool?', tap_bars: 'int?' }, label: 'PERFORMANCE MODE', noIcon: 'words', tip: 'Set PerformanceKit grading window and Trading Fours call-and-response defaults',
-    gen: () => ({ mode: 'normal', fours: true }),
-    run: (c, a) => {
-      const I = Intel(), patch = /** @type {Record<string, any>} */ ({});
-      if (a.mode != null) { const k = String(a.mode).toLowerCase(); if (!Object.hasOwn(I.PRACTICE_MODES, k)) { Host.say('Modes: ' + Object.keys(I.PRACTICE_MODES).join(', ')); return null; } patch.mode = k; }
-      if (a.fours != null) patch.fours = !!a.fours;
-      if (a.tap_bars != null) patch.tap_bars = Host.clamp(Math.round(+a.tap_bars), 1, 8);
-      return [bandPatchOp('performance', patch)];
-    } },
-  { id: 'intel.vocal', args: { style: 'str?', breath: 'num?', vibrato: 'num?', register: 'str?' }, label: 'VOICE LAB PROFILE', noIcon: 'words', tip: 'Set Voice Lab singing style, breathiness, vibrato, and register defaults',
-    gen: () => ({ style: 'folk', breath: 25 }),
-    run: (c, a) => {
-      const I = Intel(), patch = /** @type {Record<string, any>} */ ({});
-      if (a.style != null) { const k = String(a.style).toLowerCase(); if (!Object.hasOwn(I.VOCAL_STYLES, k)) { Host.say('Styles: ' + Object.keys(I.VOCAL_STYLES).join(', ')); return null; } patch.style = k; }
-      if (a.register != null) { const k = String(a.register).toLowerCase(); if (!Object.hasOwn(I.VOCAL_REGISTERS, k)) { Host.say('Registers: ' + Object.keys(I.VOCAL_REGISTERS).join(', ')); return null; } patch.register = k; }
-      if (a.breath != null) patch.breath = Host.clamp(+a.breath, 0, 100);
-      if (a.vibrato != null) patch.vibrato = Host.clamp(+a.vibrato, 0, 100);
-      return [bandPatchOp('vocal', patch)];
-    } },
+  keeper('notation', 'NOTATION STYLE', 'a music font, a way to write quarter tones and a way to write repeats', { font: 'str?', accidentals: 'str?', repeats: 'str?' },
+    { font: { words: Intel.NOTATION_FONTS }, accidentals: { words: Intel.ACCIDENTALS }, repeats: { words: Intel.REPEATS_MODES } }, { font: 'petaluma' }),
+  keeper('canvas', 'CANVAS STYLE', 'a paper and a density for the Handwriting Canvas', { paper: 'str?', density: 'str?' },
+    { paper: { words: Intel.CANVAS_PAPERS }, density: { words: Intel.DENSITIES } }, { paper: 'parchment' }),
+  keeper('performance', 'PERFORMANCE MODE', 'how closely playing is judged, and whether to trade fours', { mode: 'str?', fours: 'bool?', tap_bars: 'int?' },
+    { mode: { words: Intel.PRACTICE_MODES }, fours: {}, tap_bars: { range: [1, 8], whole: true } }, { mode: 'normal', fours: true }),
+  keeper('vocal', 'VOICE LAB PROFILE', 'a way of singing', { style: 'str?', breath: 'num?', vibrato: 'num?', register: 'str?' },
+    { style: { words: Intel.VOCAL_STYLES }, breath: { range: [0, 100] }, vibrato: { range: [0, 100] }, register: { words: Intel.VOCAL_REGISTERS } }, { style: 'folk', breath: 25 }),
 ]);
 
+/** @param {CommandArgs} a */
+const labType = a => String(a.type || '').toUpperCase();
+/** @param {CommandCtx} c @param {CommandArgs} a */
+const badLab = (c, a) => !EFFECT_LAB_IDS.has(labType(a)) ? 'Choose one of: ' + [...EFFECT_LAB_IDS].join(', ') : badPlace(c, a)
+  || (a.ir != null && labType(a) !== 'VERBLAB' ? 'Only VERBLAB has an IR' : a.ir != null && !okIr(findIrKey(a.ir)) ? 'Unknown IR. Type "labs ir" to list all 25.' : '');
 C.defs('lab', [
   { id: 'lab.list', args: {}, label: 'LIST ALL LABS', noIcon: 'words', tip: 'List all 10 Effect Labs, Voice Lab, and Handwriting Canvas with controls and help links', gen: () => ({}),
     run: () => { LABS.forEach(l => Host.say(`${l.id}: ${l.about} Controls: ${l.controls}. Help: ${l.help}`)); } },
-  { id: 'lab.put', args: { type: 'str', t: 'int?', ir: 'str?', mix: 'num?', main: 'bool?' }, label: 'ADD LAB EFFECT', noIcon: 'a choice', tip: 'Insert an Effect Lab on a track (or main bus with main=true), with optional VERBLAB IR and mix',
-    when: (c, a) => EFFECT_LAB_IDS.has(String(a.type || '').toUpperCase()),
-    whyNot: () => 'Choose one of: ' + [...EFFECT_LAB_IDS].join(', '),
-    gen: () => ({ type: 'VERBLAB', ir: 'jazz-club', mix: 30 }),
-    run: (c, a) => {
-      const type = String(a.type).toUpperCase();
-      const tIdx = a.main ? undefined : (a.t ?? U.track);
-      if (type === 'VERBLAB' && a.ir) {
-        const irId = findIrKey(String(a.ir));
-        if (!okIr(irId)) { Host.say('Unknown IR. Type "labs ir" to list all 25.'); return null; }
-        Host.say(`VERBLAB set with ${Intel().VERBLAB_IRS[irId].name} IR`);
-        return verblabIrOps(M.song, irId, a.mix, a.main ? undefined : (a.t != null ? a.t : undefined));
+  { id: 'lab.put', args: { type: 'str', t: 'int?', ir: 'str?', mix: 'num?', main: 'bool?' }, label: 'ADD LAB EFFECT', noIcon: 'a choice', tip: 'Put an Effect Lab on the track in front, on track t, or on the main mix (main=true). An IR goes in the VERBLAB that is there, or in a new one',
+    when: (c, a) => !badLab(c, a), whyNot: badLab, gen: () => ({ type: 'VERBLAB', ir: 'jazz-club', mix: 30 }),
+    run: (c, a, o) => {
+      const type = labType(a), to = a.main ? 'main' : a.t ?? U.track, where = a.main ? 'the main mix' : c.s.tracks[to]?.name || 'the track';
+      if (a.ir != null) {
+        const ir = findIrKey(a.ir);
+        return take(verblabIrOps(c.s, ir, a.mix, to).ops, 'ADD LAB EFFECT', 'VERBLAB on ' + where + ': ' + Intel.VERBLAB_IRS[ir]?.name, o);
       }
-      const s = /** @type {any} */ (M.song);
-      const pathBase = a.main ? ['mix', 'inserts'] : ['tracks', tIdx, 'inserts'];
-      const list = (a.main ? s.mix?.inserts : s.tracks?.[tIdx ?? 0]?.inserts) || [];
-      const slot = M.insert ? M.insert({ type }) : { type, on: 1, mix: 35, p: [] };
-      slot.on = 1;
-      if (a.mix != null) slot.mix = Host.clamp(+a.mix, 0, 100);
-      Host.say(`Added ${type} to ${a.main ? 'Main mix' : (s.tracks?.[tIdx ?? 0]?.name || 'track')}${slot.mix != null ? ' (mix ' + slot.mix + '%)' : ''}`);
-      return [O.set(pathBase, [...list, slot])];
+      const list = (a.main ? c.s.mix?.inserts : c.s.tracks[to]?.inserts) || [], slot = M.insert({ type });
+      const put = { ...slot, on: 1, ...(a.mix == null ? {} : { mix: share(a.mix) }) };
+      return take([O.set(a.main ? ['mix', 'inserts'] : ['tracks', to, 'inserts'], [...list, put])], 'ADD LAB EFFECT', 'Added ' + type + ' to ' + where + ' (mix ' + put.mix + '%)', o);
     } },
 ]);
 })();
