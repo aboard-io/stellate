@@ -35,7 +35,27 @@ export async function portrait(plan) {
       for (const { mesh, material } of plan.meshes)
         rows.push([room.mesh(mesh), K.at(), MATERIAL[material], colours[material], 0]);
     } else {
-      stand.miniature(kind, K.at(), 1, rows, { instrument: true, crop: { skip } });
+      // miniature's instrument flag only detaches the holder. Supply
+      // the kettle's actual patch ID to its look for this draw alone.
+      const draw = look.draw;
+      if (source === 'kettle-drum')
+        look.draw = (/** @type {object} */ p, /** @type {object} */ t) =>
+          draw.call(look,p,{...t,instrument:source});
+      try { stand.miniature(kind, K.at(), 1, rows, { instrument: true, crop: { skip } }); }
+      finally { if (source === 'kettle-drum') look.draw = draw; }
+      for (const {mesh,matrix,material,colour} of plan.extras || [])
+        rows.push([room.mesh(mesh),new Float32Array(matrix),material,colour,0]);
+      // Polished metal reflects the dark studio. Give these small
+      // silhouettes a steel gray enamel finish under the same lamps.
+      if (['agogo','bell-plate','finger-snaps'].includes(source)) {
+        for (const row of rows) {
+          const warm = row[2] === MATERIAL.brass;
+          if (warm || [MATERIAL.chrome,MATERIAL.springSteel,MATERIAL.iron,MATERIAL.metal].includes(row[2])) {
+            row[2] = MATERIAL.enamel;
+            row[3] = warm ? [.55,.36,.12] : [.24,.28,.32];
+          }
+        }
+      }
     }
     if (!rows.length) throw Error(address);
 
@@ -72,6 +92,9 @@ export async function portrait(plan) {
       above = play.player === 'thumbs' ? 1.18 : .69;
       if (play.axis === 'z') side = 1.2;
     }
+    if (source === 'bell-plate') { side = 1.24; above = .2; }
+    if (source === 'finger-snaps') { side = -.83; above = .48; }
+    if (source === 'harmonica') { side = .18; above = .34; }
     if (source === 'piano') { side = -.84; above = .52; }
     if (source === 'reed-piano') { side = -.52; above = .79; } // speaker grilles on top
     if (source === 'ocarina') above = .98;
@@ -102,6 +125,8 @@ export async function portrait(plan) {
         let diagonal = -.45;
         if (strings) diagonal = play.fretless ? -.41 : -.33;
         if (play.player === 'bowed' && fy < .5) diagonal = .36;
+        if (kind === 'tenor-trombone') diagonal = -.29;
+        if (source === 'harmonica') diagonal = -.24;
         if (pick) diagonal = -.22;
         if (slap) diagonal = .33;
         const tip = K.tip(diagonal - angle);
@@ -144,11 +169,11 @@ export async function portrait(plan) {
       const distance = (/** @type {number[]} */ [a=0,b=0]) => (a-x)**2 + (b-y)**2;
       return surface.reduce((a,b) => distance(a)<distance(b) ? a : b);
     };
-    const start = at(string?.slice(1,4) || play?.mouth);
-    const end = at(string?.slice(4,7) || play?.bell);
+    const start = source === 'harmonica' ? point(.15) : at(string?.slice(1,4) || play?.mouth);
+    const end = at(string?.slice(4,7) || plan.bell || play?.bell);
     const contact = at(play?.bow?.at || string?.slice(7,10) || play?.hold);
     const valve = at(play?.valves?.[0]);
-    points = [start || point(.15), contact || point(.4), valve || point(.65), end || point(.85)];
+    points = [start || point(.15), contact || point(.4), valve || point(source === 'cello' ? .32 : .65), end || point(.85)];
     if (!points.every(p => p && p.every((v,i) => v >= 0 && v <= (i ? 400 : 640))))
       throw Error(address + ' has a play point outside its portrait');
   } else if (address.startsWith('room/wave-cube-panel/')) {

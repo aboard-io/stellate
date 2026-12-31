@@ -319,3 +319,89 @@ export function study(name) {
   }
   return move(rows,mul(tip(angle),mul(roll(elevation),turn(side))));
 }
+
+// Fit the shelf pieces in the same local coordinates as the attached
+// instrument. The play map can describe the player's reach instead (the
+// trombone's 'bell' is on the slide, well below the actual flare).
+/** @param {string} kind @param {string} source
+ * @param {{of:string,at:number[],size?:number[],rings?:number[][],axis?:string,holder?:boolean}[]} draw
+ * @param {{x:number,y:number,z:number,tip:number,roll:number}} pose
+ * @param {string[]} skip */
+export function fittings(kind, source, draw, pose, skip) {
+  /** @type {Row[]} */
+  const rows = [];
+  const root = mul(at(pose.x,pose.y,pose.z),mul(tip(pose.tip),roll(pose.roll)));
+  /** @param {string} of @param {Row[0]} mesh @param {Float32Array} matrix @param {number[]} [colour] */
+  function add(of,mesh,matrix,colour) {
+    rows.push([mesh,mul(root,matrix),MATERIAL[of],colour ?? material(of).colour,0]);
+  }
+  if (kind === 'tenor-trombone') {
+    const flare = draw.find(q=>q.of==='brassLacquered' && q.axis==='x' && q.rings);
+    if (!flare?.rings) throw Error('Missing trombone flare');
+    const [x=0,y=0,z=0] = flare.at;
+    const rim = x + Math.max(...flare.rings.map(([,length=0])=>length));
+    if (source === 'plunger-trombone') {
+      const {plunger,stick} = Stand.LOOKS.trombone.shapes(K);
+      // The tank's mute faces up. The tenor bell opens to the right.
+      const end = mul(at(rim,y,z),tip(quarter));
+      add('rubber',plunger,end,[.56,.09,.045]);
+      add('beech',stick,end);
+    }
+    return {rows,bell:[pose.x+rim,pose.y+y,pose.z+z]};
+  }
+  if (kind === 'harmonica') {
+    // Keep the ten-channel maple comb and both brass reed plates. Recess
+    // the dark throats just inside the ports, behind the ends of the teeth.
+    draw.forEach((q,i)=>{ if (!q.holder && ['nickelSilver','chrome'].includes(q.of)) skip.push('near'+i); });
+    for (let i=0;i<10;i++) add('ebony',K.box(.63,.7,.04,.012),at(.8*i-3.6,12.5,1.12),[.009,.005,.003]);
+    for (const s of [-1,1]) {
+      // Pressed covers slope into the lip and flatten at the screw tabs.
+      const cover=K.sheet((/** @type {number} */ u,/** @type {number} */ v)=>{
+        const x=10.1*(u-.5), rise=Math.min(1,Math.max(0,(4.55-Math.abs(x))*2));
+        return [x,12.5+s*(.51+.47*rise*(1-v**5)),2.32*v-1.2];
+      },80,16,.09);
+      add('aluminium',cover,at(),[.93,.95,.98]);
+      for (const x of [-4.76,4.76]) {
+        add('brass',lathe([[.001,0],[.16,0],[.16,.055],[.12,.09],[.001,.09]],24),
+          mul(at(x,12.5+s*.55,0),roll(s<0?Math.PI:0)));
+        add('ebony',K.box(.21,.02,.038,.006),at(x,12.5+s*.64,0));
+      }
+    }
+    return {rows};
+  }
+
+  // The old fits use plain anchor blocks. Follow the crowned rest and
+  // tapered tail profiles in parts/bowedneck, retaining the string ends.
+  draw.forEach((q,i)=>{
+    if (q.holder || q.of!=='ebony' || !q.size) return;
+    const [w=0,h=0,d=0]=q.size, [x=0,y=0,z=0]=q.at;
+    if (d<5) return; // nut and bow
+    skip.push('near'+i);
+    if (kind==='steel-guitar') return;
+    const rest=kind==='violin';
+    const widths=rest?[.05,.8,1,.98,.77,.05]:[.04,.93,1,.87,.58,.45,.39];
+    // The plucked fit ties its six strings halfway along the old block.
+    // Keep the broad end there, with the narrow end at the tail gut.
+    const mesh=K.sheet((/** @type {number} */ u,/** @type {number} */ v)=>{
+      const f=u*(widths.length-1), j=Math.min(widths.length-2,Math.floor(f));
+      const width=(widths[j]??0)*(j+1-f)+(widths[j+1]??0)*(f-j);
+      const a=2*Math.PI*v;
+      return [w*(rest?u-.5:u*.8-.25),h*.5*Math.sin(a)-(rest?0:3*(u-.33)),d*.5*width*Math.cos(a)];
+    },30,32,.06);
+    add('ebony',mesh,at(x,y,z));
+    if (!rest) for (let j=0;j<6;j++)
+      add('brass',lathe([[.01,0],[.32,0],[.32,1],[.22,1.14],[.01,1.14]],16),
+        at(x,y+.35,z+(j-2.5)*1.184));
+  });
+  if (kind==='steel-guitar') {
+    // Two adjacent blocks were the saddle support and string anchor.
+    // Join them into one pin bridge with thin wings and a bone saddle.
+    /** @type {Pair[]} */
+    const outline = [[-1.5,-7],[.3,-7],[.4,-4],[2,-3.5],[2,3.5],[.4,4],[.3,7],[-1.5,7]];
+    add('rosewood',carved({outline,thickness:1.42,edge:.26},true),at(37.7,10.12,0));
+    add('bone',K.box(.34,.55,7.5,.08),at(36.7,11.725,0));
+    for(let i=0;i<6;i++) add('bone',lathe([[.01,0],[.28,0],[.28,.14],[.19,.28],[.01,.3]],16),
+      at(38.7,11.53,(i-2.5)*1.184));
+  }
+  return {rows};
+}

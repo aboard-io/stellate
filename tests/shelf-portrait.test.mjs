@@ -138,6 +138,48 @@ for (const [key,address] of shots) {
     };
     try { assert.equal((await run(plan)).points.length,4,id); } finally { look.draw = draw; }
     assert.ok(seen.size,id);
+    if (id === 'inst-kettle-drum') {
+      assert.ok(seen.has('bowl') && seen.has('hide') && seen.has('pedal'));
+      assert.ok(!seen.has('pot') && !seen.has('spout'));
+    }
+    if (id === 'inst-clarinet') {
+      assert.ok(seen.has('bell') && seen.has('reed') && seen.has('posts2'));
+      for (const name of seen) assert.doesNotMatch(name,/^(jar|arm|tip|puff|mouth|cheek|pleat|post$|water)/);
+    }
+    if (id === 'inst-alto-sax') assert.equal(k,'alto-sax');
+    if (id === 'inst-cello') assert.equal(k,'bowed-cello');
+    if (['inst-trombone','inst-plunger-trombone'].includes(id)) {
+      assert.equal(k,'tenor-trombone');
+      assert.ok(tile.right-tile.left > 530);
+      assert.ok(batch.rows.some(r=>r[2]===Stand.MATERIAL.silver), 'mouthpiece');
+      const cup = plan.extras?.find(q=>q.material===Stand.MATERIAL.rubber);
+      if (id === 'inst-trombone') assert.ok(!cup);
+      else {
+        assert.ok(cup && plan.bell);
+        for (let j=0;j<3;j++) assert.ok(Math.abs((cup.matrix[12+j]??0)-(plan.bell[j]??0)) < .01);
+      }
+    }
+    if (id === 'inst-harmonica') {
+      assert.equal(plan.extras?.filter(q=>q.material===Stand.MATERIAL.aluminium).length,2);
+      // The openings are between successive teeth. Screw slots on the
+      // covers are also black but outside the ten playing channels.
+      const holes = plan.extras?.filter(q=>q.material===Stand.MATERIAL.ebony && Math.abs(q.matrix[12]??Infinity)<4);
+      assert.equal(holes?.length,10);
+      for (const [i,q] of (holes||[]).entries()) {
+        assert.ok(Math.max(...q.colour)<.05);
+        assert.ok(Math.abs((q.matrix[12]??Infinity)-(.8*i-3.6))<.01);
+      }
+      assert.ok(tile.right-tile.left > 2*(tile.bottom-tile.top));
+    }
+    if (['inst-agogo','inst-bell-plate','inst-finger-snaps'].includes(id))
+      assert.ok(batch.rows.some(r=>r[2]===Stand.MATERIAL.enamel && Math.min(...r[3])>.2 && Math.max(...r[3])<.6),id+' neither dark nor burned out');
+    if (['violin','plucked-cello','steel-guitar'].includes(k)) {
+      assert.ok(plan.extras?.some(q=>q.mesh.v.length>2000),id);
+      for (const name of seen) {
+        const q = spec.draw[Number(name.slice(4))];
+        assert.ok(!(q.of==='ebony' && q.size?.[2]>=5),id+' anchor block');
+      }
+    }
     if (k === 'pipes') assert.deepEqual([...seen].sort(),['gauze','pipe']);
     if (['gong','vibraphone'].includes(k)) assert.ok(seen.has('frame'),id);
     if (['finger-bass','fretless-bass'].includes(k)) {
