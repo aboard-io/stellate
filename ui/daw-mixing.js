@@ -104,9 +104,10 @@ window.S88DawMixing = g => {
   // ---- a bus's EQ
   const EQ = window.S88L10n.table(() => ([[msg('mixing-low-cut'), 'cut'], [msg('mixing-low'), 'low'], [msg('mixing-middle'), 'mid'], [msg('mixing-middle-at'), 'midF'], [msg('mixing-high'), 'high']])), hz = v => Units.hz(v), full = e => Object.assign({}, A.EQ_DEF, M.EQ_MORE(), e);
   const db = v => Units.db(M.eqDb(v), { places: 1, sign: true }), saysEq = { cut: v => v < 1 ? msg('mixer-off') : hz(M.eqLowHz(v)), midF: v => hz(M.eqMidHz(v)) };
-  const curve = (e, c, W, H) => { const f = M.eqCurve(full(e)); let d = ''; for (let i = 0; i <= 80; ++i) d += (i ? 'L' : 'M') + (i / 80 * W).toFixed(1) + ' ' + (H / 2 - clamp(f(20 * 1000 ** (i / 80)), -18, 18) / 18 * (H / 2 - 3)).toFixed(1); return h('span', { class: 'eqpic', 'aria-hidden': 'true', html: `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><path d="M0 ${H / 2}H${W}" stroke="#c4cbcb"/><path d="${d}L${W} ${H / 2}L0 ${H / 2}Z" fill="${c}" opacity=".16"/><path d="${d}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/></svg>` }); };
+  const curve = (e,W,H) => h('span',{class:'eqpic','aria-hidden':'true',
+    html:'<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'">'+window.S88Controls.eqPicture(full(e),W,H)+'</svg>'});
   const busEq = k => { const q = buses()[k], on = !!q.eq && q.eq.on !== 0, c = g.busColor(k), said = msg('mixer-eq-of', { name: name(k) });
-    return { name: msg('mixer-eq'), off: !on, w: [2, 3, 3], body: (W, H) => curve(q.eq, c, Math.round(W), Math.round(H)),
+    return { name: msg('mixer-eq'), off: !on, w: [2, 3, 3], body: (W, H) => curve(q.eq, Math.round(W), Math.round(H)),
       acts: [h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'buseq' + k, 'aria-label': said, 'aria-pressed': String(on), onclick: () => { act('bus.eqOn', { g: k }); paint(); } }, on ? msg('mixer-on') : msg('mixer-off'))],
       list: EQ.map(([label, f]) => knob({ id: 'geq' + k + f, song: ['buses', k, 'eq', f].join('.'), k: 'eq' + f, label, min: 0, max: 127, def: full(null)[f], value: full(q.eq)[f], mid: !saysEq[f], hue: saysEq[f] ? 'plain' : 'tone', shape: 'cap', color: c, format: saysEq[f] || db, set: (v, id) => act('bus.eq', { g: k, band: f, value: v }, id + f), done: paint })) }; };
   /** which sound an effect listens to, and what of it. For drums, one drum of them */

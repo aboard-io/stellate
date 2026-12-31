@@ -68,9 +68,9 @@ function show(title, note, color, places, at) {
     draw(body, box) {
       const q = places[at], type = q.type(), uses = k => type > 0 && M.filterUses(type, k);
       const parts = type ? { cut: q.cut(), ...(uses('res') && { res: q.res() }) } : {}, shaped = uses('shape') && q.shaped(type);
-      const big = CT.response(parts, { label: name(type), color: CT.HUES.tone, open: true, keys: ['cut', 'res'], lines: true }, () => [q.type(), q.shape()]);
-      if (shaped) { const was = shaped.shown; shaped.shown = live => { was?.(live); big.redraw(); }; }
-      const step = (i, n) => h('button', { type: 'button', 'aria-pressed': String(i === at), 'data-k': 'filterbox.' + i, onclick: () => { at = i; box.show(); } }, h('small', null, msg('filter-place-' + (i + 1))), h('b', null, icon(n, 20, 14), name(n)));
+      const big = CT.response(parts, { part:at, label: name(type), color: CT.HUES.tone, open: true, keys: ['cut', 'res', 'shape'], lines: true }, () => [q.type(), q.shape()]);
+      if (shaped) { big.parts={...parts,shape:shaped}; const was = shaped.shown; shaped.shown = live => { was?.(live); big.redraw(); }; }
+      const step = (i, n) => h('button', { type: 'button', style:{'--ink':P.part(i).color},'data-part':i+1,'data-off':!n, 'aria-pressed': String(i === at), 'data-k': 'filterbox.' + i, onclick: () => { at = i; box.show(); } }, h('small', null, msg('filter-place-' + (i + 1))), h('b', null, icon(n, 20, 14), name(n)));
       const lines = l => h('div', { class: 'rg-pile sb-pile' }, l.filter(Boolean).map(e => (e.stand?.(false), e)));
       const side = h('div', { class: 'sb-side' },
         places.length > 1 && h('div', { class: 'sb-chain', role: 'group', 'aria-label': msg('filter-chain') }, step(0, places[0].type()), h('i', { 'aria-hidden': 'true' }), step(1, places[1].type())),

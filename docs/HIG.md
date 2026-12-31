@@ -54,6 +54,7 @@ Color is never decoration and never the page's.
 
 A control takes the color of what it belongs to. No hex colors outside the palette in `ui/kit/plain.css`. Color is never the
 only sign.
+Each numbered effect part keeps its slot color and line pattern across views, with a heavier neutral line for the combined result.
 
 ## 5. A page's head
 

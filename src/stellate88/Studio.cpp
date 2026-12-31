@@ -778,6 +778,12 @@ bool Studio::setValues(const Json& edits) {
     // Replan latency and storage before the new choice or Return is audible.
     bool replan = false, labOnly = true;
     if(mixOnly && last) for(const Command& m:mixCmds) {
+        // A slower clock can need more recording pages. Replan on the
+        // control thread, before the next take can be armed.
+        if (m.a==MIX_BPM && m.x<last->bpm)
+            for (int t=0;t<last->nTracks;t++)
+                for (const auto& slot:last->tracks[t].inserts)
+                    if (slot.type==INS_LOOPLAB) return editSong(edits);
         const InsertRow* row=nullptr;
         if(m.a==MIX_TRK_INS_P && m.b>=0 && m.b<last->nTracks) row=&last->tracks[m.b].inserts;
         if(m.a==MIX_BUS_INS_P && m.b>=0 && m.b<last->nBuses) row=&last->buses[m.b].inserts;

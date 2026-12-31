@@ -12,6 +12,8 @@ Start with **Clear mud** on a crowded guitar. It takes out 3.5 dB around 280 Hz.
 
 Touch an empty place to add a bell. Drag left or right for frequency and up or down for gain. The two smaller handles either side of the selected bell change its width. An arrow key moves the point one step. Hold Shift for fine steps. Escape cancels a drag.
 
+Drop a wave on a bell for a moving boost or cut. Drop it on a side handle to vary the width.
+
 When points overlap, pick a letter in **Parts**. Use **+** to add a section. Use **−**, Delete or a double tap on a point to remove it. The arrows beside a letter change which section hears the sound first.
 
 **Shift** moves the frequencies together. **Amount** scales boosts and cuts. **Width** opens or narrows the bells. **Range** changes how far the detectors move them. The gray spectrum follows the input and rests in silence. The response test plays a short signal through the filters. It leaves out Mix and the final trim.

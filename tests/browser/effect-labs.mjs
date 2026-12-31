@@ -86,8 +86,8 @@ async function shoot(type, width, height) {
       // The insert has four recorders and no local source bank.
       assert.equal(await chips.count(),0);
       assert.equal(await picture.locator('.loop-deck').count(),4);
-      assert.equal(await picture.locator('.fs-grip').count(),4);
-      assert.equal(await lab.locator('.loop-steps button').count(),64);
+      assert.equal(await picture.locator('.fs-grip').count(),8);
+      assert.equal(await lab.locator('.loop-length button').count(),5);
       const machines=lab.locator('.lab-reference .lab-row button');
       assert.equal(await machines.count(),6);
       const art=await machines.evaluateAll(es=>es.map(e=>e.querySelector('svg path').getAttribute('d')));
@@ -188,7 +188,7 @@ async function shoot(type, width, height) {
     if(type==='LOOPLAB') {
       for(const grip of await picture.locator('.fs-grip').all()) {
         const n=Number(await grip.getAttribute('aria-valuenow'));
-        await grip.press('ArrowRight');
+        await grip.press(await grip.getAttribute('aria-valuemax')==='64'?'Shift+ArrowRight':'ArrowRight');
         assert.equal(Number(await grip.getAttribute('aria-valuenow')),n+1);
         assert(await grip.evaluate(e=>e===document.activeElement));
       }

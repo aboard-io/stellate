@@ -122,6 +122,8 @@ public:
     }
     // A watched insert reports its effective settings and up to 16 meters.
     void loopMeters(float* dst) const;
+    void loopPicture(LoopPicture& out) const;
+    size_t loopBytes() const;
     void bandMeters(float* dst,int count=0) const {
         if (type == INS_LOOPLAB) { loopMeters(dst); return; }
         if (fxl::isLib(type)) { std::fill_n(dst, 16, 0.f); if (const auto& f = libs[fxl::place(type)]) { f->effective(dst-count,count); f->meters(dst); } return; }

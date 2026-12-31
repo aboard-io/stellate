@@ -1427,7 +1427,7 @@ The stage of the whole song, or of one bus.
 stage.canon
 ```
 
-Spread 3D LFO phases evenly across all active voices so they chase each other in space.
+Stagger the motion of the voices so they follow each other.
 
 ## stage.depth
 

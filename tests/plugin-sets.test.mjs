@@ -283,9 +283,22 @@ test('loop record mode travels from the first through the last AU step',async()=
   s.tracks[0].inserts=[x];
   s.automation=[{...lane('mode1',{module:'insert',slot:0}),points:[0,1,2,3,4].map(i=>({bar:i/2,val:i/4}))}];
   const {xml}=await A.exportAls(s,{pluginFormat:'au'});
-  const param=xml.split('<ParameterName Value="control.mode1"')[1]?.split('</PluginFloatParameter>')[0];
-  assert(param?.includes('<Manual Value="3"') && param.includes('<Max Value="4"'));
+  const param=xml.split('<ParameterName Value="p0"')[1]?.split('</PluginFloatParameter>')[0];
+  // The Grid exposes normalized host addresses even for stepped controls.
+  assert(param?.includes('<Manual Value="0.75"') && param.includes('<Max Value="1"'));
   const id=/<AutomationTarget Id="(\d+)"/.exec(param)?.[1];
   const env=xml.split('<PointeeId Value="'+id+'"')[1].split('</AutomationEnvelope>')[0];
-  assert.deepEqual(Array.from(String(env).matchAll(/<FloatEvent [^>]*Value="([^"]+)"/g),m=>Number(m[1])),[0,1,2,3,4]);
+  assert.deepEqual(Array.from(String(env).matchAll(/<FloatEvent [^>]*Value="([^"]+)"/g),m=>4*Number(m[1])),[0,1,2,3,4]);
+});
+test('loop pan preserves its center and range in AU automation',async()=>{
+  const s=song(), x=M.insert({type:'LOOPLAB'});
+  x.p[48]=-50;
+  s.tracks[0].inserts=[x];
+  s.automation=[{...lane('pan1',{module:'insert',slot:0}),points:[0,.5,1].map(val=>({bar:val,val}))}];
+  const {xml}=await A.exportAls(s,{pluginFormat:'au'});
+  const param=xml.split('<ParameterName Value="p48"')[1]?.split('</PluginFloatParameter>')[0];
+  assert.equal(Number(/<Manual Value="([^"]+)"/.exec(param)?.[1]),.25);
+  const id=/<AutomationTarget Id="(\d+)"/.exec(param)?.[1];
+  const env=xml.split('<PointeeId Value="'+id+'"')[1].split('</AutomationEnvelope>')[0];
+  assert.deepEqual(Array.from(String(env).matchAll(/<FloatEvent [^>]*Value="([^"]+)"/g),m=>Number(m[1])),[0,.5,1]);
 });

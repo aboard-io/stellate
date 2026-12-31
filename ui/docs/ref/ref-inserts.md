@@ -406,6 +406,10 @@ Table: Controls of LOOPLAB
 | **4 dip** | 0 to 100 | 0 | Sets the depth of a periodic drop in level during copying. |
 | **4 period** | 1 to 64 | 16 | Sets the time between dips in sixteenth notes. |
 | **4 undo** | Off, On | Off | Returns to the copy saved before overdubbing. |
+| **1 pan** | -100 to 100 | 0 | Moves A left or right. Zero is center. |
+| **2 pan** | -100 to 100 | 0 | Moves B left or right. Zero is center. |
+| **3 pan** | -100 to 100 | 0 | Moves C left or right. Zero is center. |
+| **4 pan** | -100 to 100 | 0 | Moves D left or right. Zero is center. |
 
 ```spl alone
 track.select track=2

@@ -763,6 +763,7 @@ M.pitchDelay = p => {
   return 0;
 };
 M.labCost = (type, p) => {
+  if(type==='LOOPLAB') return M.INS_COST.LOOPLAB;
   const { matrix, sources, fields } = M.LABS[type], filter = M.LABS[type].kind === 'filter', dynamics = M.LABS[type].kind === 'dynamics';
   const at = (/** @type {number} */ k) => Math.fround(p?.[k] ?? fields[k][2]);
   const eq=type==='FREQLAB', delay=type==='DELAYLAB';
@@ -968,13 +969,14 @@ for (const [name, lab] of Object.entries(M.LABS)) {
 M.INS_COST.LOOPLAB = 1200;
 M.INSERT_TYPES.push({ name:'LOOPLAB', kind:'echo', mix:50,
   get help() { return /** @type {any} */ (window).S88L10n?.t('looplab-intro'); },
-  params: [1,2,3,4].flatMap(n => [
+  params: [...[1,2,3,4].flatMap(n => [
     ['mode',0,0,4], ['steps',16,1,64], ['medium',0,0,5], ['wear',40,0,100],
     ['feedback',100,0,100], ['level',75,0,150], ['reverse',0,0,1], ['freeze',0,0,1],
     ['restore',0,0,1], ['dip',0,0,100], ['period',16,1,64], ['undo',0,0,1]
   ].map(([id,def,min,max]) => ({ id:String(id)+n, label:n+' '+id, def:+def, min:+min, max:+max,
     list: id === 'mode' ? ['Clear','Record','Play','Overdub','Stop'] :
-      id === 'medium' ? ['Clean','Digital','Tape','Room','Film','Disc'] : max === 1 ? ['Off','On'] : undefined }))) });
+      id === 'medium' ? ['Clean','Digital','Tape','Room','Film','Disc'] : max === 1 ? ['Off','On'] : undefined }))),
+    ...[1,2,3,4].map(n=>({id:'pan'+n,label:n+' pan',def:0,min:-100,max:100}))] });
 M.rowsOf = x => Array.from({ length: 8 }, (_, l) => (Array.isArray(x?.rows) ? String(x.rows[l] ?? '') : ''));
 /** a lane's 16 steps (BeatRows.h) */
 M.readRow = (text, lane) => {

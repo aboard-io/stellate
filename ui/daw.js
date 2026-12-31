@@ -72,7 +72,8 @@ const say = said => {
 const LEFT_WHAT = { send: 'left-send', sound: 'left-sound', take: 'left-take' };
 /** @type {Record<string, string>} */
 const LEFT_BARE = { notes: 'left-notes', transitions: 'left-transitions', delays: 'left-delays', loop: 'left-loop', work: 'left-work', song: 'left-song', edit: 'left-edit' };
-const leftSay = x => x.kind === 'effect' ? msg('left-effect', { what: x.what, where: x.where })
+const leftSay = x => x.kind === 'loopLength' ? msg('left-loop-length', { where: x.where })
+  : x.kind === 'effect' ? msg('left-effect', { what: x.what, where: x.where })
   : x.kind === 'instrument' ? msg('left-instrument', { where: x.where })
   : LEFT_WHAT[x.kind] ? msg(LEFT_WHAT[x.kind], { what: x.what })
   : msg(LEFT_BARE[x.kind] || 'left-work');
@@ -82,6 +83,7 @@ M.onLeft = (list, now = false) => {
   const key = x => [x.kind, x.what, x.where].join('/'), fresh = list.filter(x => now || !toldLeft.has(key(x)));
   if (!now) for (const x of fresh) toldLeft.add(key(x));
   if (!fresh.length) return;
+  fresh.sort((a,b)=>Number(b.kind==='loopLength')-Number(a.kind==='loopLength'));
   const words = fresh.slice(0, 2).map(leftSay);
   if (fresh.length > 2) words.push(msg('left-more', { n: fresh.length - 2 }));
   say(words.join(' '));

@@ -115,7 +115,11 @@ void applyMixField(Song& S, int field, int b, int c, int d, float x) {
         if (b >= 0 && b < numTracks && S.tracks[size_t(b)].inserts.has(c)) S.tracks[size_t(b)].inserts[size_t(c)].on = x != 0.f ? 1 : 0;
         break;
     case MIX_TRK_INS_P:
-        if (b >= 0 && b < numTracks && S.tracks[size_t(b)].inserts.has(c) && d >= 0 && d < insertCapacity) S.tracks[size_t(b)].inserts[size_t(c)].p[d] = clampf(x, 0.f, 100.f);
+        if (b >= 0 && b < numTracks && S.tracks[size_t(b)].inserts.has(c) && d >= 0 && d < insertCapacity) {
+            auto& slot = S.tracks[size_t(b)].inserts[size_t(c)];
+            const bool loop = slot.type == INS_LOOPLAB;
+            slot.p[d] = clampf(x, loop && d >= 48 ? -100.f : 0.f, loop && d < 48 && d%12 == 5 ? 150.f : 100.f);
+        }
         break;
     case MIX_BUS_LEVEL:
         if (b >= 0 && b < numBuses) S.buses[size_t(b)].level = clampf(x, 0.f, 200.f);
@@ -1841,6 +1845,8 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     run(own);
                     if ((insWatch || own.type == INS_LOOPLAB) && insertWide(own.type) && st.insertNowCount < 8) {
                         auto& now = st.insertNow[st.insertNowCount++];
+                        now.loop = own.type == INS_LOOPLAB;
+                        if (now.loop) ip->loopPicture(now.picture);
                         now.track = t; now.slot = k; now.mix = own.mix;
                         now.count = insertKnobs(own.type);
                         std::copy_n(own.p, now.count, now.p);
@@ -1852,13 +1858,22 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 InsertSlot is = own; // moved: its four parameters (INSERT n P1..P4), its mix, its key's high-pass
                 for (int q = 0; q < insertKnobs(own.type); ++q) {
                     if (isLab(own.type) && lab::steps(own.type, q)) continue;
-                    is.p[q] = tmove(t, insertDest(k, q), is.p[q]);
+                    // Insert destinations use a 0..100 lane. Pan is bipolar.
+                    const int dest = insertDest(k, q);
+                    if (own.type == INS_LOOPLAB && q >= 48)
+                        is.p[q] = 2 * tmove(t, dest, (is.p[q]+100)*.5f) - 100;
+                    else if (own.type == INS_LOOPLAB && q < 48 && q%12 == 5) {
+                        const float level = is.p[q]/1.5f, moved = tmove(t,dest,level);
+                        if (moved != level) is.p[q] = moved*1.5f;
+                    } else is.p[q] = tmove(t, dest, is.p[q]);
                 }
                 is.mix = tmove(t, insertDest(k, DI_MIX), is.mix);
                 is.keyHp = tmove(t, insertDest(k, DI_KEYHP), is.keyHp);
                 run(is);
                 if ((insWatch || own.type == INS_LOOPLAB) && st.insertNowCount < 8) {
                     auto& now = st.insertNow[st.insertNowCount++];
+                    now.loop = is.type == INS_LOOPLAB;
+                    if (now.loop) ip->loopPicture(now.picture);
                     now.track = t; now.slot = k; now.mix = is.mix;
                     now.count = insertWide(own.type) ? insertKnobs(own.type) : 16;
                     std::copy_n(is.p, now.count, now.p);

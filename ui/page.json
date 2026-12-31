@@ -29,6 +29,7 @@
   "kit/space-cube.js",
   "kit/fx-labs.js",
   "kit/fx-face.js",
+  "kit/fx-compare.js",
   "kit/transform-grid.js",
   "kit/synth-icons.js",
   "kit/drum-icons.js",
