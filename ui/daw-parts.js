@@ -45,8 +45,6 @@ function instrument(t) {
 // ======================================================================= a channel of the mix
 const db = v => Units.db(M.eqDb(v), { places: 1, sign: true }), hz = v => Units.hz(v);
 const full = e => Object.assign({}, A.EQ_DEF, M.EQ_MORE(), e), inEq = e => !!e && e.on !== 0;
-const curve = (e, c, w, H) => { const g = M.eqCurve(full(e)), y = d => (H / 2 - Math.max(-18, Math.min(18, d)) / 18 * (H / 2 - 3)).toFixed(1), X = f => (Math.log(f / 20) / Math.log(1000) * w).toFixed(1); let d = ''; for (let i = 0; i <= 80; ++i) { const f = 20 * 1000 ** (i / 80); d += (i ? 'L' : 'M') + X(f) + ' ' + y(g(f)); }
-  return h('span', { class: 'eqpic', 'aria-hidden': 'true', html: `<svg viewBox="0 0 ${w} ${H}" width="${w}" height="${H}">${[100, 1000, 10000].map(f => `<path d="M${X(f)} 0V${H}" stroke="#d9dede"/><text x="${+X(f) + (f > 9000 ? -3 : 3)}" y="${H - 4}" text-anchor="${f > 9000 ? 'end' : 'start'}">${f < 1000 ? f : f / 1000 + 'k'}</text>`).join('')}<path d="M0 ${H / 2}H${w}" stroke="#c4cbcb"/><path d="${d}L${w} ${H / 2}L0 ${H / 2}Z" fill="${c}" opacity=".16"/><path d="${d}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/></svg>` }); };
 /** where: {get: the EQ now, put(eq, label, merge id), at: where in the song, id, color} */
 const trackEq = t => ({ get: () => S().tracks[t].eq, put: (e, l, id) => edit([O.set(['tracks', t, 'eq'], e)], l, id), at: ['tracks', t, 'eq'], id: 't' + t, color: color(t), of: nice(S().tracks[t].name) });
 const songEq = () => ({ get: () => (S().mix || {}).eq, put: (e, l, id) => edit([S().mix ? O.set(['mix', 'eq'], e) : O.set(['mix'], Object.assign(M.MIX_DEFAULTS(), { eq: e }))], l, id), at: ['mix', 'eq'], id: 'song', color: '#4d5358', of: msg('parts-the-whole-song') });

@@ -70,6 +70,7 @@ All shows the whole list. Inserts shows matching Library presets when available.
 ## Reading the picture
 
 Drag a point to move it. Select its letter to change only that part.
+Each part keeps its color and number when you change the order, and the thick line shows the combined sound.
 Drop a wave on a handle to see the shape move. Drag the handle or its ring to change the setting.
 The four sliders above the parts change the sound as a whole.
 Try the same two parts in the opposite order.

@@ -266,7 +266,10 @@ const shownAll = l => l.every(([x, color]) => effectPicture(x, color) || perform
 function effectPicture(x, color, wide = 0) {
   if (!asked.has(x)) asked.set(x, performance.now());
   const draw = w => W.S88FxPictures.image({ song: S, get: () => x }, w, w * .6, changed);
-  const make = w => image(draw(w), w * FINE, w * .6 * FINE, rulesOf('daw.css', '.fxp') + `.fxp { --c: ${color} }`, 'fxp', `0 0 ${w} ${w * .6}`);
+  const style = () => W.S88.LABS?.[x.type] || x.type==='LOOPLAB'
+    ? rulesOf('plain.css','--fx-part-') + rulesOf('fx-face.css','.fs')
+    : rulesOf('daw.css','.fxp');
+  const make = w => image(draw(w), w * FINE, w * .6 * FINE, style() + `.fxp { --c: ${color} }`, 'fxp', `0 0 ${w} ${w * .6}`);
   const at = doing.get(x);
   if (at) return sharp(at, [150, 300, 600], wide, make);
   later(x, () => {

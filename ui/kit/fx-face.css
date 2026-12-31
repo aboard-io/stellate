@@ -48,7 +48,7 @@
 .ff-word[data-w=live] { color: #1a7a47 }
 .ff-word[data-w=live]::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-inline-end: 6px; border-radius: 50%; background: #2fbf71 }
 .ff-warn { margin: -6px 0 12px; font-weight: 600; color: #8a3c00 }
-.ff[data-off] :is(.ff-pic, .ff-say), .fst[data-off] .fst-pic { opacity: .38; filter: grayscale(1) }
+.ff[data-off] :is(.ff-pic, .ff-say), .fst[data-off] .fst-pic { opacity: .38 }
 
 /* ---- a setting is a line (docs/GRID.md): the bar, or its name and what is chosen, then the arrow that says more of it; under it, what moves it */
 .ff-set { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 6px 12px; align-items: start }
@@ -197,7 +197,7 @@
 .ff-lab .lab-view > *, .ff-lab .ff-pic > .fs { position:absolute; inset:0; min-width:0; height:auto }
 .ff-lab .fs-grip, .ff-lab .fs-home { --tap:45px; top:0; left:0 }
 .ff-lab .fs-home { position:absolute; width:var(--tap); height:var(--tap); margin:calc(var(--tap) / -2); cursor:grab; touch-action:none }
-.fs :is(.lab-home,.lab-reach) { stroke:var(--move); fill:none; stroke-width:1.25; opacity:.58; pointer-events:none }
+.fs :is(.lab-home,.lab-reach) { stroke:var(--move); fill:none; stroke-width:1.25; opacity:.85; pointer-events:none }
 .fs .lab-reach { stroke-dasharray:3 2 }
 .fs .fs-ink:has(.lab-home) .lab-grip { fill:var(--f); stroke:white }
 .fs .fs-live { pointer-events:none }
@@ -430,26 +430,26 @@
 .ff-lab .ff-pic .fs-grip[data-axis=y] { cursor:ns-resize }
 .ff-lab .ff-pic .fs-grip[data-axis=xy] { cursor:move }
 .ff-lab .fs-grip[hidden] { display:none }
-:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-field { fill:#ffffff; stroke:none }
-:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-pane { fill:#f2f5f7; stroke:none }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-field { fill:var(--fx-paper); stroke:none }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-pane { fill:color-mix(in srgb,var(--fx-sum) 5%,var(--fx-paper)); stroke:none }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-frame { fill:none; stroke:#b5c1c9; stroke-width:1; shape-rendering:crispEdges }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs .fs-grid { stroke:#e2e8ec; stroke-width:1; stroke-dasharray:none }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-minor { stroke:#eef2f5; stroke-width:1; stroke-dasharray:none }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-zero { stroke:#9aa8b2; stroke-width:1; stroke-dasharray:none }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-tick { stroke:#8f9ea8; stroke-width:1 }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-meter-bg { fill:#e3e8ec; stroke:none }
-:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-gr { stroke:#c94a1c; stroke-width:1.25 }
-:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-ceil { stroke:#c94a1c; stroke-width:1.2; stroke-dasharray:3 2.5 }
-:is(.ff-lab .ff-pic, .lab-pick-art) .fs .fs-in { stroke:#8c98a1; stroke-width:1.15 }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-gr { stroke:var(--fx-signal); stroke-width:1.25 }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-ceil { stroke:var(--fx-signal); stroke-width:1.2; stroke-dasharray:3 2.5 }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .fs-in { stroke:var(--fx-signal); stroke-width:1.15 }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs .fs-out { stroke-width:1.85 }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs .fs-out.thin { stroke-width:1.15 }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs .fs-out.fat { stroke-width:3.2 }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs .fs-rule { stroke-width:1.05; stroke-opacity:.48 }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs .fs-limit { stroke:#34434e; stroke-width:1.15; stroke-dasharray:4 3 }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs .fs-note { stroke:#cfd8de; stroke-width:1 }
-:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-input-note { stroke:#64727c; stroke-width:1.15; stroke-dasharray:3 3 }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-input-note { stroke:var(--fx-signal); stroke-width:1.15; stroke-dasharray:3 3 }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-wall { stroke:#b56c08; stroke-width:1.8 }
-:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-live { stroke:var(--move); stroke-width:1.35 }
+:is(.ff-lab .ff-pic, .lab-pick-art) .fs .lab-live { stroke:var(--fx-signal); stroke-width:1.35 }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs-small .fs-out { stroke-width:1.8 }
 :is(.ff-lab .ff-pic, .lab-pick-art) .fs-small .fs-out.thin { stroke-width:1.1 }
 .ff-lab .ff-pic .fs text { font:500 10px ui-monospace,"SF Mono",Menlo,Consolas,monospace; fill:#55646f; letter-spacing:.01em; paint-order:stroke; stroke:#f7f9fa; stroke-width:2.5px; stroke-linejoin:round }
@@ -459,15 +459,14 @@
 .ff-lab .ff-pic .fs text.lab-tag-hot { font-size:8.5px; font-weight:700; letter-spacing:.05em; fill:#b84218 }
 .ff-lab .ff-pic .fs text.lab-micro { font-size:8px; font-weight:600; letter-spacing:.04em; fill:#75848f }
 .fs .lab-grip { fill:#ffffff; stroke:var(--f); stroke-width:1.85; stroke-linejoin:miter; filter:drop-shadow(0 1px 2px rgba(20,32,40,.22)) }
-.fs .lab-live { stroke:var(--move); stroke-width:1.35 }
+.fs .lab-live { stroke:var(--fx-signal); stroke-width:1.35 }
 .fs .lab-wall { stroke:#b56c08; stroke-width:1.8 }
 .ff-lab .ff-pic .lab-piece { pointer-events:visiblePainted; cursor:pointer }
 .ff-lab .ff-pic .lab-piece.chosen { filter:drop-shadow(0 1px 1px color-mix(in srgb,var(--f) 25%,transparent)) }
-.ff-lab .ff-pic :is(.lab-piece:hover,.lab-lit) { --f:#d04d0c; filter:drop-shadow(0 0 2px #e49c53) }
-.ff-lab .ff-pic :is(.lab-piece:hover,.lab-lit) .lab-grip { fill:#fff7f2 }
-.ff-lab .ff-pic .lab-lit .lab-wall { stroke:#d04d0c }
+.ff-lab .ff-pic :is(.lab-piece:hover,.lab-lit) { filter:drop-shadow(0 0 2px var(--f)) }
+
 .ff-lab .lab-bank:has(.lab-tabs [aria-pressed=true],.lab-taps [aria-current=true]) [data-lab-setting].lab-chosen {
-  outline:1.5px solid var(--f); outline-offset:-1.5px; border-radius:6px
+  outline:1.5px solid var(--ink); outline-offset:-1.5px; border-radius:6px
 }
 .ff-lab .lab-bank:has(.lab-tabs [aria-pressed=true],.lab-taps [aria-current=true]) .lab-row.lab-chosen { padding:3px }
 .fs .lab-input-note { stroke:#686e75; stroke-width:1.25; stroke-dasharray:3 4 }
@@ -535,3 +534,46 @@
   .lg-send button { outline:2px solid #132633 }
   .lg-send > div:not(.lab-keys) > button[aria-pressed=true] { background:black }
 }
+
+/* The result lies above the individual responses. Keep the same selectors
+   for the small rack, the shelf, and the isolated SVG on the Map. */
+.fs .lab-result { --f:var(--fx-sum) }
+.fs .lab-result :is(.lab-piece,.lab-segment) path:is(.fs-out,.fs-in,.lab-wall,.fs-limit,.fs-rule) {
+  stroke:var(--f); stroke-dasharray:var(--dash); stroke-linecap:butt; stroke-width:1.45
+}
+.fs.fs-small .lab-result .lab-piece path.fs-out { stroke-width:1.1 }
+.fs .lab-result .lab-piece path.fs-out.fat { stroke-width:2.5 }
+.fs .lab-result > g:not(.lab-piece) > path.fs-out:not(.thin,.fat) { stroke-width:2.6 }
+.fs .lab-result > g:not(.lab-piece) .fs-in { stroke:var(--fx-signal) }
+.fs .lab-result > path.fs-in,.fs .lab-result .lab-input-note { stroke:var(--fx-signal) }
+.fs .lab-result .lab-piece.chosen path.fs-out { stroke-width:1.8 }
+.fs .part-mark path.lab-grip { fill:var(--f); stroke:var(--fx-paper); stroke-width:1.5 }
+.ff-lab .ff-pic .fs .part-mark text { fill:var(--fx-paper); stroke:none; font:700 11px system-ui; pointer-events:none }
+.ff-lab .ff-pic .fs text.part-number { fill:var(--f); stroke:var(--fx-paper); font-weight:700 }
+.ff-lab .ff-pic .fs .lab-piece[style] .lab-tag { fill:var(--f) }
+.ff-lab .ff-head h2,.pl .fst-lab .fst-name { color:color-mix(in srgb,var(--f) 68%,var(--fx-sum)) }
+.pl .ff-lab .lab-btn[data-part],.lg-send .lg-steps button[data-part] {
+  background:var(--fx-paper); color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink)
+}
+.pl .ff-lab [data-part] .lab-btn[aria-pressed=true]:not(.confirm,.loop-take),
+.pl .ff-lab .lab-btn[data-part][aria-pressed=true],.lg-send .lg-steps button[data-part][aria-pressed=true] {
+  background:var(--ink); color:var(--fx-paper)
+}
+.pl .ff-lab .lab-btn[data-part]:hover { box-shadow:inset 0 0 0 2px var(--ink) }
+.ff-lab .part-off:not(:focus-visible,:hover),.lg-send .lg-steps button[data-part]:disabled { opacity:.55 }
+.ff-lab .lab-slot.part-off { opacity:.7 }
+.ff-lab .lab-tabs [data-part]::after,.ff-lab .loop-deck [data-part]::after {
+  content:attr(data-part); font:700 10px system-ui; align-self:flex-start
+}
+.ff-lab .lab-slot .lab-sort,.ff-lab .loop-deck button:not([aria-pressed=true]):first-child { background:var(--fx-paper) }
+.ff-lab .lab-taps [aria-current=true] { outline-color:var(--fx-sum) }
+.ff-lab .lab-cells button[data-part] small,.ff-lab .lab-cells button[data-part] span {
+  color:var(--ink); background:var(--fx-paper); text-shadow:none
+}
+.ff-lab .lab-cells button[data-part] i { background:var(--ink) }
+.ff-lab .lg-send .lg-steps button[data-part] { font:700 12px system-ui; padding:0 }
+.ff-lab .rg[data-part] .ff-reach,.ff-lab .rg[data-part] .ff-position::before { background:var(--ink) }
+.ff-lab .lab-pick-art.fs,.ff-lab .lab-view,.fs.fs-small:has(.lab-piece) { background:var(--fx-paper) }
+[data-theme="dark"] .ff-lab .lab-block[data-part] { background:var(--fx-paper) }
+[data-theme="dark"] .ff-lab .ff-pic .fs text:not(.part-mark text,.part-number,.lab-piece .lab-tag) { stroke:var(--fx-paper); fill:var(--fx-sum) }
+[data-theme="dark"] .ff-lab .ff-pic .fs .fs-grid { stroke:var(--pl-line) }

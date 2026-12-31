@@ -144,7 +144,12 @@ function control(ctx, k, big) {
     else ctx.put(k,v,once());
     host.paint();
   };
-  if (sheet.lab) return root.S88Labs.parameter(ctx,q,id,pick,read,choose);
+  if (sheet.lab) {
+    const field=root.S88Labs.parameter(ctx,q,id,pick,read,choose);
+    const i=root.S88Labs.partAt(sheet.lab,k);
+    if(i>=0) P().tint(field,i);
+    return field;
+  }
   let ctl, sees;
   if (short) { ctl = h('div', { class: 'ff-seg', role: 'radiogroup', 'aria-label': name }, pick.map(([v, t]) => h('button', { type: 'button', role: 'radio', 'data-k': id + ':' + v, 'data-v': v, onclick: () => { ctx.put(k, v, once()); host.paint(); }, onkeydown: e => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const l = [...ctl.children], n = l[clamp(l.indexOf(e.currentTarget) + d, 0, l.length - 1)]; n.focus(); n.click(); } }, t)));
     sees = v => { const on = pick.reduce((a, b) => (Math.abs(b[0] - v) < Math.abs(a[0] - v) ? b : a))[0]; for (const b of ctl.children) { b.setAttribute('aria-checked', String(+b.dataset.v === on)); b.tabIndex = +b.dataset.v === on ? 0 : -1; } }; }
@@ -754,6 +759,15 @@ function strip(host) {
 const small = host => picture(context(host), true);
 
 /** inside: what the page gives a face to fill, in place of a window over the page (ui/surface.js) */
-root.S88FxFace = { same, inside: null, monitor, meterPlace, snapshot, matchPair, passage, versionOps, context, small, sheetOf, valueOf, lengthOf, typed, jobOf, face, strip, heading, open, close, follow, wants, get now() { return now; } };
+// Settings-only image for the Map and Library. Use the same drawing as
+// the rack, including sparse part addresses and the written Beatlab rows.
+/** @param {Insert} x @param {Song} song @param {number} w @param {number} h */
+function preview(x,song,w,h) {
+  const sheet=sheetOf(x,song);
+  const p=sheet.params.map(q=>x.p?.[q.k]??q.def);
+  return root.S88Labs.shape({sheet,small:true,p:()=>p,mix:()=>x.mix??100,
+    song:()=>song,bpm:()=>song.bpm,rows:()=>M().rowsOf(x)}).look(w,h).html;
+}
+root.S88FxFace = { preview, same, inside: null, monitor, meterPlace, snapshot, matchPair, passage, versionOps, context, small, sheetOf, valueOf, lengthOf, typed, jobOf, face, strip, heading, open, close, follow, wants, get now() { return now; } };
 if (root.S88Frames) root.S88Frames.openFxFace = open;
 })(typeof window !== 'undefined' ? window : globalThis);

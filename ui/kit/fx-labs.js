@@ -767,6 +767,10 @@ function parameter(ctx,q,id,pick,read,choose) {
     });
     const list=key.endsWith('-kind')?groups(ctx.sheet.lab.kind,items).flatMap(([,group])=>group):items;
     const box=choices(q.label,list,key==='delay-kind'?()=>tapMode(read())*100/3:read,choose,id);
+    if(key==='band') [...box.children].forEach((b,i)=>{
+      // Modlab begins with All, followed by Above and Below.
+      if(kind!=='modulation'||i) tint(b,kind==='modulation'?2-i:i);
+    });
     if(key==='wait'||key==='lockstep') box.classList.add('lab-divisions');
     if(key.endsWith('-kind')) box.classList.add('lab-models');
     return box;
@@ -824,7 +828,22 @@ function handleHelp(ctx,e,k) {
 
 const loopText=(key,args)=>W.S88L10n.t('looplab-'+key,args);
 const decks=sequence(4);
-const inks=['#b84421','#167564','#325fa2','#81437b'];
+// Node can draw Lab pictures without mounting the rest of the controls.
+if(!W.S88Plain && typeof require==='function') require('./plain.js');
+const ink=(/** @type {number} */ i)=>W.S88Plain.part(i);
+/** @param {HTMLElement} el @param {number} i */
+const tint=(el,i)=>W.S88Plain.tint(el,i);
+// The permutation only moves a tab. The addresses and letters stay put.
+/** @param {{kind:string,count:number,stride:number}} lab @param {unknown} k */
+function partAt({kind,count,stride},k) {
+  if(typeof k!=='number') return -1;
+  if(kind==='loop') return Math.floor(k/12);
+  if(kind==='beat' && k>=185 && k<217) return k-185;
+  if(kind==='beat' && k>=217 && k<224) return k-217;
+  if(kind==='eq' && k>=5 && k<=7) return k-5;
+  if(k>=9 && k<9+stride*count) return Math.floor((k-9)/stride);
+  return -1;
+}
 const machines=['clean','digital','tape','room','film','disc'];
 // Meter state -> what is heard, next press, requested mode.
 const loopStates=[
@@ -979,7 +998,8 @@ function loopControls(ctx,el,flow,block,column,control) {
     choose.dataset.k=host.id+'.part.'+i;
     const press=button(loopText('take'),'loop-take',()=>take(i),icon('loop-empty'));
     press.dataset.k=host.id+'.take.'+i;
-    const tile=h('div',{class:'loop-deck','data-deck':i,style:{'--ink':inks[i]}},choose,press);
+    const tile=h('div',{class:'loop-deck','data-deck':i},choose,press);
+    tint(tile,i);tint(choose,i);
     return {tile,choose,press,letter};
   });
   const together=action('together',()=>{
@@ -1049,7 +1069,7 @@ function loopControls(ctx,el,flow,block,column,control) {
       length=add(1);
       const bank=block('bank',length,row(one,add(6),add(7),undo,restore,clear));
       const machine=block('reference',add(2),add(3),add(4),add(9),add(10));
-      for(const b of [bank,machine]) b.style.setProperty('--ink',inks[selected]);
+      for(const b of [bank,machine]) tint(b,selected);
       flow.replaceChildren(column(bank),column(machine,output));
     }
     update();
@@ -1391,7 +1411,7 @@ function board({ctx,sheet,control,shown,status}) {
       const from=p[r]%8,k=targetOf(p[r+1]);
       const label=k==='mix'?W.S88L10n.t('fxface-amount'):field(ctx,k).label;
       const part=k>=9 && k<9+count*stride?Math.floor((k-9)/stride):-1;
-      const suffix=part<0?'':taps?part+1:name(part);
+      const suffix=part<0?'':h('b',{style:{color:ink(part).color}},taps?part+1:name(part));
       const depth=add(r+2);
       depth.setAttribute('aria-label',wave(from)+' → '+label+' · '+msg('depth'));
       const via=choices(msg('via'),sequence(8).map(i=>[i,i?wave(i):msg('none'),i?'via':'none',i?String(i):icon('off')]),
@@ -1414,6 +1434,8 @@ function board({ctx,sheet,control,shown,status}) {
         if(i===selected) change(v=>{v[at]=v[at]?0:100;});
         else ctx.choose(i);
       },[h('span',null,i+1),feeds&&icon('repeat'),h('em',null,bar)]);
+      tint(b,i);
+      b.classList.toggle('part-off',!on);
       b.dataset.k=host.id+'.part.'+i;
       b.setAttribute('aria-pressed',String(on));
       b.setAttribute('aria-current',String(i===selected));
@@ -1431,6 +1453,7 @@ function board({ctx,sheet,control,shown,status}) {
     const send=button(msg('repeat-label')+' · '+(selected+1),'repeat',()=>change(v=>{v[209]=selected*100/15;}));
     send.setAttribute('aria-pressed',String(selected===feedback));
     const bank=block('bank',taps,h('div',{class:'lab-send'},add(k),send),h('div',{class:'lab-pair'},[2,3,1,4].map(j=>add(k+j))));
+    tint(bank,selected);
     const loop=block('loop',add(1),add(2));
     const slots=h('div',{class:'lab-slots'});
     seq.forEach((id,j)=>{
@@ -1438,6 +1461,8 @@ function board({ctx,sheet,control,shown,status}) {
       const grip=help(h('span',{tabindex:0,class:'lab-sort'},String(j+1)),msg('slot',{n:j+1}),'sort');
       grip.dataset.k=host.id+'.slot.'+id;
       const box=h('div',{class:'lab-slot'},grip,add(slot));
+      tint(box,j);
+      box.classList.toggle('part-off',!p[slot]);
       sortable(box,seq,j);
       slots.append(box);
     });
@@ -1488,6 +1513,7 @@ function board({ctx,sheet,control,shown,status}) {
       if(!moved || !e?.detail) write(initial?0:on);
       moved=false;
     },[bar,number,place && h('small',null,String(place))]);
+    if(place) tint(b,place-1);
     if(lo<0) b.classList.add('bipolar');
     b.setAttribute('role','slider');
     b.setAttribute('aria-orientation','vertical');
@@ -1548,6 +1574,7 @@ function board({ctx,sheet,control,shown,status}) {
     });
     const lanes=choices(msg('beat-when-75'), names.map((t,i)=>[i,t,['level','filter','crush','pitch','pan','echo','room'][i]]),
       ()=>lane,i=>{lane=i;ctx.refresh();});
+    [...lanes.children].forEach(tint);
     pane.append(lanes,add(217+row),cells);
   }
   function sliceOrder(cuts) {
@@ -1560,6 +1587,7 @@ function board({ctx,sheet,control,shown,status}) {
         rows[7]=values.join(' ').replace(/( 0)+$/,'').replace(/^0$/,'');
         ctx.recall(ctx.full(),{rows,recall:0});
       },true));
+      tint(cells.lastChild,i);
     }
     return cells;
   }
@@ -1611,10 +1639,13 @@ function board({ctx,sheet,control,shown,status}) {
       const part=button(name(i)+' · '+W.S88FxShapes.markAt(q,p[at]),'part',()=>ctx.choose(i),
         [name(i),icon(key)]);
       part.setAttribute('aria-pressed',String(i===selected));
+      tint(part,i);
+      part.classList.toggle('part-off',!index);
       part.dataset.k=host.id+'.part.'+i;
       sortable(part,seq,seq.indexOf(i),zone);
       tabs.append(part);
     }
+    tint(pane,selected);
     pane.append(tabs,add(k));
     for(const j of [0,1,2,3]) front.append(add(j));
     if(mod) {
@@ -1643,6 +1674,7 @@ function board({ctx,sheet,control,shown,status}) {
       const seams=choices(msg('beat-slices-label'),sequence(cuts).map(i=>[i,msg('beat-seam-label',{n:i+1}),'seam',String(i+1)]),
         ()=>ctx.cut,i=>{ctx.cut=i;ctx.refresh();});
       front.append(add(4),repeatNow(),add(7),add(8));
+      [...seams.children].forEach(tint);
       pane.append(add(5),add(185+ctx.cut),seams);
       laneEditor(whole,add,lane);
     } else if(vocal) whole.append(add(6),add(7),add(8));
@@ -1791,6 +1823,8 @@ function board({ctx,sheet,control,shown,status}) {
         const b=key('step','',pattern>>i&1,()=>put({pattern:pattern^(1<<i)}),
           W.S88L10n.t('labgrid-step',{n:i+1}));
         b.disabled=i>=(x.length??16);
+        tint(b,i);
+        b.textContent=String(i+1);
         b.dataset.step=String(i);
         return b;
       }));
@@ -2296,6 +2330,10 @@ function shape(face) {
       }
   }
 
+  const motionStroke=(/** @type {string} */ id)=>{
+    const i=partAt(sheet.lab,handles.find(h=>h.role+h.k===id)?.k);
+    return i<0?'':' stroke="'+ink(i).color+'"';
+  };
   function mount(el) {
     if(small) return;
     el.style.touchAction='pan-y';
@@ -2332,7 +2370,17 @@ function shape(face) {
       left:'M4-5L-4.5 0 4 5Z',right:'M-4-5L4.5 0-4 5Z',
       seam:'M-4.5-7H4.5L1.6-2V7H-1.6V-2Z', square:'M-4.5-4.5H4.5V4.5H-4.5Z'
     };
-    marks.push('<path data-fields="'+k+(axis==='xy'?' '+(k+1):'')+'" transform="translate('+localX+' '+localY+')" class="lab-grip" d="'+shapes[form]+'Z"/>');
+    const index=partAt(sheet.lab,k);
+    const atPoint='data-fields="'+k+(axis==='xy'?' '+(k+1):'')+'" transform="translate('+localX+' '+localY+')" class="lab-grip"';
+    if(index>=0) {
+      const {color,form}=ink(index);
+      const badge=['M-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0','M-10-9H10V9H-10Z',
+        'M-11 0L-7-9H7L11 0 7 9H-7Z','M-8-9H11L8 9H-11Z'][form];
+      marks.push('<g class="part-mark" style="--f:'+color+'"><path '+atPoint+' d="'+badge+'"/>'+
+        '<text x="'+localX+'" y="'+round(localY+3.6)+'" text-anchor="middle">'+(index+1)+'</text></g>');
+      return;
+    }
+    marks.push('<path '+atPoint+' d="'+shapes[form]+'Z"/>');
   }
   /** @type {Array<{ key: string; lines: string[] }>} */
   const contours=[];
@@ -2390,7 +2438,7 @@ function shape(face) {
         }
         const fields=sequence(12).map(j=>k+j).join(' ');
         out.push('<g data-piece="'+i+'" data-fields="'+fields+'" class="lab-piece'+(!small&&i===selected?' chosen':'')+
-          '" style="--f:'+inks[i]+'" transform="translate('+round(x)+' '+round(y)+')">');
+          '" style="'+ink(i).style+'" transform="translate('+round(x)+' '+round(y)+')">');
         if(!small) {
           out.push('<rect class="fs-grid lab-field" x="3" y="3" width="'+round(w-6)+'" height="'+round(h-6)+'" rx="6"/>');
           out.push('<rect class="fs-floor lab-frame" x="3" y="3" width="'+round(w-6)+'" height="'+round(h-6)+
@@ -2456,7 +2504,7 @@ function shape(face) {
     at={};
     if(!small) for(const {i,x,y} of deckPoints) {
       const k=12*i+5, span=Math.max(1,w-95), gx=x+71+span*p[k]/100, gy=y+h-20;
-      rails.push('<path class="fs-out" stroke-width="3" d="M'+(x+71)+' '+gy+'H'+round(gx)+'"/>');
+      rails.push('<path style="'+ink(i).style+'" class="fs-out" stroke-width="3" d="M'+(x+71)+' '+gy+'H'+round(gx)+'"/>');
       mark(rails,at,k,'level',gx,gy,'x','edge',dx=>[p[k]+100*dx/span]);
     }
     for(const d of deckPoints) {
@@ -2544,7 +2592,7 @@ function shape(face) {
           const a=ends[0][id], b=ends[1][id];
           if(!a||!b || a[0]===b[0] && a[1]===b[1] && !axes.some(h=>h.role+h.k===id)) continue;
           rest[id]=fixed.at[id];
-          reach.push('<path d="M'+a.join(' ')+'L'+b.join(' ')+'"/>');
+          reach.push('<path'+motionStroke(id)+' d="M'+a.join(' ')+'L'+b.join(' ')+'"/>');
         }
       }
       if(ranges.size) draw(set,mix);
@@ -2597,8 +2645,9 @@ function shape(face) {
       const a=fixed.at[id], b=scene.at[id];
       if(!a || !rest[id] && (held||a[0]===b[0] && a[1]===b[1])) continue;
       rest[id]=a;
-      rings.push('<circle cx="'+a[0]+'" cy="'+a[1]+'" r="6"/>');
-      if(!still) rings.push('<path d="M'+a.join(' ')+'L'+b.join(' ')+'"/>');
+      const stroke=motionStroke(id);
+      rings.push('<circle'+stroke+' cx="'+a[0]+'" cy="'+a[1]+'" r="'+(stroke?11:6)+'"/>');
+      if(!still) rings.push('<path'+stroke+' d="M'+a.join(' ')+'L'+b.join(' ')+'"/>');
     }
     const base=scene.base+(cache.reach?'<g class="lab-reach">'+cache.reach+'</g>':'');
     const ink=(rings.length?'<g class="lab-home">'+rings.join('')+'</g>':'')+scene.ink;
@@ -2747,20 +2796,28 @@ function shape(face) {
         }
       };
       const group=(fields,draw,part=null)=>{
-        const attr=part==null?'':' data-piece="'+part+'" class="lab-piece'+(part===chosen?' chosen':'')+'"';
+        const attr=part==null?'':' data-piece="'+part+'" style="'+ink(part).style+'" class="lab-piece'+(part===chosen?' chosen':'')+'"';
         out.push('<g data-fields="'+fields.join(' ')+'"'+attr+'>');draw();out.push('</g>');
       };
+      /** @param {number} i @param {()=>void} draw */
+      const segment=(i,draw)=>{
+        out.push('<g class="lab-segment" style="'+ink(i).style+'">');draw();out.push('</g>');
+      };
+      const crossover=(/** @type {number[]} */ cuts)=>cuts.slice(1).forEach((end,i)=>segment(i,()=>{
+        line(cuts[i],.035,end,.035,'fs-out thin');
+        if(!small) label(X((cuts[i]+end)/2),Y(.055),i+1,'middle','part-number');
+      }));
       const piece=(k,draw)=>group(sequence(stride).map(j=>k+j),draw,(k-9)/stride);
       const strong=(/** @type {number} */ k)=>keys(chosen)===k;
       const pen=(/** @type {number} */ k)=>strong(k)?'fs-out':'fs-out thin';
       /** @param {string[]} liveOut @param {number} u @param {number} v */
-      const phaseAt=(liveOut,u,v)=>liveOut.push('<circle cx="'+X(unit(u))+'" cy="'+Y(unit(v))+'" r="6" fill="none" stroke="var(--move)" stroke-width="1.5"/>');
+      const phaseAt=(liveOut,u,v,/** @type {number} */ k)=>liveOut.push('<circle cx="'+X(unit(u))+'" cy="'+Y(unit(v))+'" r="6" fill="none" stroke="'+ink((k-9)/stride).color+'" stroke-width="1.5"/>');
       /** @param {string[]} liveOut @param {string} d @param {string} [cls] @param {number} [opacity] */
       const livePath=(liveOut,d,cls='lab-live',opacity=1)=>liveOut.push('<path class="'+cls+'" opacity="'+opacity+'" d="'+d+'"/>');
       /** @param {string[]} liveOut @param {number} u @param {number} v @param {number} x @param {number} y @param {string} [cls] @param {number} [a] */
       const liveLine=(liveOut,u,v,x,y,cls='lab-live',a=1)=>livePath(liveOut,'M'+point(u,v)+'L'+point(x,y),cls,a);
       /** @param {string[]} liveOut @param {string} d @param {number} a @param {string} [c] */
-      const liveFill=(liveOut,d,a,c='var(--move)')=>liveOut.push('<path style="fill:'+c+'" opacity="'+a+'" d="'+d+'Z"/>');
+      const liveFill=(liveOut,d,a,c='var(--fx-signal)')=>liveOut.push('<path style="fill:'+c+'" opacity="'+a+'" d="'+d+'Z"/>');
       // Coordinates are fractions of the axes. A positive dy always means up.
       function grip(k,role,u,v,axis,invert,form='dot') {
         if(small) return;
@@ -2884,7 +2941,7 @@ function shape(face) {
           if(id===3) {
             const y=hzX(val(k+2)),until=Math.min(cut,edge(unit((y-lo)/(hi-lo||1))));
             if(until>start) {
-              if(y>lo) box(start,lo,until-start,y-lo,.45*mix,'white');
+              if(y>lo) box(start,lo,until-start,y-lo,.45*mix,'var(--fx-paper)');
               line(start,y,until,y,'fs-limit',.3+.7*mix);
             }
           }
@@ -2895,7 +2952,7 @@ function shape(face) {
           }
           if(id===5) {
             const x=time(span);
-            if(mix<1) box(x,lo,Math.max(0,Math.max(low,end,top)-x),hi-lo,mix*.8,'white');
+            if(mix<1) box(x,lo,Math.max(0,Math.max(low,end,top)-x),hi-lo,mix*.8,'var(--fx-paper)');
             line(x,lo,x,hi,'fs-limit',.45+.55*mix);
             line(x,lo,x,pitch(.2+.8*dose),'fs-out',mix);
           }
@@ -2908,7 +2965,7 @@ function shape(face) {
             const stop=Math.min(cut,edge(1)),depth=mix*(id===8?dose:.6*(1-dose*.8));
             if(stop>start) {
               const d=curve(x=>hi-(hi-lo)*depth*Math.exp(-(seconds(x)-wait)/span),42,start,stop);
-              fill(d+'L'+point(stop,hi)+'L'+point(start,hi),.85,'white');
+              fill(d+'L'+point(stop,hi)+'L'+point(start,hi),.85,'var(--fx-paper)');
               path(d,id===8?'fs-limit':'fs-out thin',.76);
             }
           }
@@ -2987,7 +3044,7 @@ function shape(face) {
             const l=.5+(flip?right:left),r=.5-(flip?left:right);
             const style=j?'fs-out thin':k===send?'fs-out fat':'fs-out';
             const alpha=(j?.73:1)*brightness;
-            line(x,r,x,l,style,alpha);
+            line(x,r,x,l,style,j?alpha:1);
             if(mode===1) cloud(x,r,l,alpha);
             else if(mode===2) {
               fill('M'+point(unit(x+lean),.5)+'L'+point(x,l)+'L'+point(x,r),.18*alpha);
@@ -3066,7 +3123,7 @@ function shape(face) {
           const read=W.S88FxShapes.surgicalCurve([band],band.channel,100,sr);
           const hill=curve(t=>.5+read(freq(t))/36);
           fill(hill+'L'+point(1,.5)+'L'+point(0,.5),strong(k)?.16:.06);
-          path(hill,'fs-out thin',strong(k)?.8:.42);
+          path(hill,'fs-out thin',strong(k)?1:.83);
           const range=(norm(k+6)-.5)*p[3]/50,trigger=p[k+9]>=50;
           const rise=val(k+7)*.0006,fall=val(k+8)*.00025;
           // Put the detector on the band itself, following the response
@@ -3116,6 +3173,7 @@ function shape(face) {
             line(x,0,x,1,'fs-limit',.6);
             if(x>.06 && x<.94) label(X(x),Y0+10,fmtHz(f),'middle','lab-tag');
           }
+          if(val(4)) crossover([0,...[split,split*8].map(f=>unit(Math.log(f/20)/Math.log(900))),1]);
           const total=curve(response,260);
           fill(total+'L'+point(1,.5)+'L'+point(0,.5),.06);
           path(total,'fs-out');
@@ -3178,9 +3236,9 @@ function shape(face) {
           bands[lane(k)].push(response);
           const dB=t=>axis(db(response(t)));
           const trace=curve(dB,160,0,1,[x]);
-          if(mode===2) line(cuts[lane(k)],.035,cuts[lane(k)+1],.035,'fs-out',.2+.8*norm(k+5));
+          if(mode===2) line(cuts[lane(k)],.012,cuts[lane(k)+1],.012,'fs-out',.2+.8*norm(k+5));
           fill(trace+'L'+point(1,0)+'L'+point(0,0),strong(k)?.1:.04);
-          path(trace,'fs-out thin',.22+.56*norm(k+5));
+          path(trace,'fs-out thin',.8+.2*norm(k+5));
           // Resonance is also the gain of the reference two-pole section at fc.
           const y=axis(-db(d)),sweep=unit(x+(norm(3)-.5)*8/Math.log2(1000));
           line(x,0,x,y,'fs-rule',strong(k)?.65:.3);
@@ -3200,8 +3258,7 @@ function shape(face) {
         group([0,1,2,3,4,5,6],()=>{
           if(mode===2) {
             line(cuts[1],0,cuts[1],1,'fs-limit',.7);
-            label(X(cuts[1])-4,Y(.05),'L','end','lab-micro');
-            label(X(cuts[1])+4,Y(.05),'H','start','lab-micro');
+            crossover(cuts);
           } else if(mode===1) {
             label(X0+6,Y(.05),'A/B','start','lab-micro');
           }
@@ -3211,7 +3268,7 @@ function shape(face) {
             return axis(val(2)+db(mode?a[0]*(1-mix)+a[1]*mix:a[0]));
           },240,0,1,stageXs);
           fill(total+'L'+point(1,0)+'L'+point(0,0),.09);
-          fill(total+'L'+point(1,1)+'L'+point(0,1),.05,'#4b5a65');
+          fill(total+'L'+point(1,1)+'L'+point(0,1),.05,'var(--fx-sum)');
           path(total,'fs-out');
         });
       }
@@ -3270,7 +3327,7 @@ function shape(face) {
             return blend(k,x,id<=13?driveCurve(id-1,amount,lean,x):x);
           };
           const chain=bands[i];chain.push(fn);
-          path(trace(x=>apply(chain,x)),pen(k),.56);
+          path(trace(x=>apply(chain,x)),pen(k),.85);
           const a=mode<2?0:cuts[i],b=mode<2?1:cuts[i+1],y=.98-j*.044;
           const cutoff=hzX(40*480**norm(k+2));
           const left=id===23?Math.max(a,cutoff):a,right=id===22 || id===24?Math.min(b,cutoff):b;
@@ -3292,6 +3349,7 @@ function shape(face) {
           fill(comp+sequence(21).reverse().map(i=>{const t=.61*i/20;return 'L'+point(t,.4+.36*(2*t/.61-1));}).join(''),.09);
           fill(outWave+'L'+point(1,.4)+'L'+point(.67,.4),.08);
           path(comp,'fs-out');path(outWave,'fs-out');
+          if(mode>=2) crossover(cuts);
           const u=.34+.24*(1-norm(0)),y=unit(.4+.36*sum(2*u/.61-1));
           const far=unit(u-.12*(norm(3)-.5));
           line(u,.04,u,y,'fs-rule',.35);
@@ -3333,7 +3391,7 @@ function shape(face) {
           for(const t of [0,300,600,900,1200]) tick(t/1200,t+' ms');
         });
         const inCurve=plot(input);
-        fill(inCurve+'L'+point(1,0)+'L'+point(0,0),.07,'#7c8b96');
+        fill(inCurve+'L'+point(1,0)+'L'+point(0,0),.07,'var(--fx-signal)');
         path(inCurve,'fs-in lab-ref');
         label(X0+6,Y(.06),msg('disp-ref'),'start','lab-tag');
         const run=(k,a)=>{
@@ -3355,19 +3413,20 @@ function shape(face) {
         const all=bands.map(()=>input);
         for(const k of parts) piece(k,()=>{
           const b=lane(k),a=all[b]=run(k,all[b]);
-          path(plot(a),pen(k),.52);
+          path(plot(a),pen(k),.85);
           const y=unit(norm(0)+val(k+2)/60);
           line(0,y,.025+.07*norm(k+3),y,'fs-out thin');
           if(mode===3) {
             const a=boundaries(3);
-            line(a[b],.04,a[b+1],.04,'fs-out thin');
+            line(a[b],.012,a[b+1],.012,'fs-out thin');
           }
         });
         const output=times.map(i=>Math.min(ceiling?val(matrix+98):0,db(all.reduce((a,b,j)=>
           a+gain(b[i])*(mode===1?(j?norm(6):1-norm(6)):1/bands.length),0))));
         group([0,1,2,3,4,5,6,7,matrix+97,matrix+98],()=>{
-          fill(inCurve+times.reverse().map(i=>'L'+point(i/n,unit(1+output[i]/60))).join(''),.22,'#c94a1c');
+          fill(inCurve+times.reverse().map(i=>'L'+point(i/n,unit(1+output[i]/60))).join(''),.22,'var(--fx-signal)');
           path(plot(output),'fs-out');
+          if(mode===3) crossover(boundaries(3));
           const cy=1+val(matrix+98)/60;
           line(ceiling?0:.96,cy,1,cy,'lab-ceil',ceiling?1:.48);
           if(ceiling && cy<.93) label(X(.98),Y(cy)-4,msg('disp-ceil'),'end','lab-tag-hot');
@@ -3434,7 +3493,7 @@ function shape(face) {
             const fn=t=>trace(t,j,ch),d=curve(fn,170);
             fns.push(fn);
             const a=(strong(k)?1:.52)*(.2+.8*mix)*(ch?.35+.45*width:1);
-            path(d,ch?'fs-in':pen(k),a);
+            path(d,ch?'fs-in':pen(k),!j&&!ch?.8+.2*mix:a);
             if(val(k+7)) path(d,'fs-limit',val(k+7)===1?.18:.36);
             if(id===1 && alternate) path(curve(t=>fn(Math.floor(t*24)/24),120),'fs-out thin',.55);
             if(id===12) fill(d+'L'+point(1,+alternate)+'L'+point(0,+alternate),.08);
@@ -3442,7 +3501,7 @@ function shape(face) {
             if(fb && motionAxes[id].includes(4)) path(curve(t=>fn(t)+fb*.14),'fs-rule',.55);
           }
           liveTasks.push((lv,lo)=>{
-            if(lv) for(const fn of fns) phaseAt(lo,lv.at(-12),fn(lv.at(-12)));
+            if(lv) for(const fn of fns) phaseAt(lo,lv.at(-12),fn(lv.at(-12)),k);
           });
           if(!strong(k)) return;
           if([5,6,11].includes(id)) {
@@ -3549,7 +3608,7 @@ function shape(face) {
             const spacing=style===3?.008:.004;
             for(let i=0;i<style;i++) path(trace(voice,lag+(1+i)*spacing),'fs-rule',.5);
           }
-          path(d,pen(k),.24+.76*wet);
+          path(d,pen(k),.8+.2*wet);
           if(id===2 || id>=5 || style) {
             const pan=(norm(k+7)-.5)*norm(7);
             path(trace(voice,lag+.012*pan),'fs-rule',wet);
@@ -3559,7 +3618,7 @@ function shape(face) {
           if(formant) path(trace(voice.map(n=>n?n+formant:0)),'fs-rule',wet);
         });
         group([0,1,2,3,5,6,7,8],()=>{
-          path(trace(lead),'fs-out thin',.4+.6*norm(8));
+          path(trace(lead),'fs-out',.8+.2*norm(8));
           path(trace(input),'lab-input-note');
           const offset=.05+.16*norm(6);
           line(.05,.095,offset,.095,'fs-rule');
@@ -3599,10 +3658,10 @@ function shape(face) {
             const active=p[6]>=50 || (mode===0?i===n-1:mode===2?x>=1-1/bar:
               mode===3?!!W.S88.readRow(rows[0],0)[i%Math.round(val(217))].much:mode!==4);
             const d='M'+point(x,.66)+'L'+point(x+r,.96)+'L'+point(x+span-r,.96)+'L'+point(x+span,.66);
-            fill(d,active?.14+.34*norm(2):.04);
+            fill(d,active?.14+.34*norm(2):.04,ink(i).color);
             const die=(hash(seed,0,i)>>>8)/16777216;
             line(x+span*.18,.66,x+span*.18,.66+.28*die,'fs-rule',.55);
-            path(d,p[8]?'fs-limit':'fs-rule');
+            segment(i,()=>path(d,p[8]?'fs-limit':'fs-rule'));
           }
           line(unit(1-length),.62,1,.62,'fs-out');
           line(unit(1-length),.61,unit(1-length),.63,'fs-out thin');
@@ -3610,11 +3669,11 @@ function shape(face) {
           // the number of slices. An empty lane has no sounding part.
           for(let j=0;j<7;j++) group([217+j],()=>{
             const steps=Math.round(val(217+j)),u=steps/16,yv=.65+j*.045;
-            line(u,yv-.012,u,yv+.012,'fs-out thin',rows[j]?.9:.3);
+            segment(j,()=>line(u,yv-.012,u,yv+.012,'fs-out thin',rows[j]?.9:.3));
           });
           for(let i=0;i<cuts;i++) {
             const u=unit(edge(i));
-            line(u,.64,u,1,i===selected?'fs-out':'fs-in',i===selected?1:.44);
+            segment(i,()=>line(u,.64,u,1,'fs-out thin',i===selected?1:.7));
             if(i===selected) grip(185+i,'cut',u,.82,'x',x=>[50+100*(cuts*x-i)],'seam');
           }
           if(!small) rect(X0,Y(.025)-1.5,w,3,'fs-grid lab-meter-bg');
@@ -3637,6 +3696,7 @@ function shape(face) {
           const cells=row>=0?W.S88.readRow(rows[row],row):[];
           const steps=row>=0?Math.round(val(217+row)):16;
           const y=.585-(j+1)*.475/parts.length,dy=.39/parts.length;
+          label(X0-6,Y(y+dy/2)+3,(k-9)/stride+1,'end','part-number');
           const order=String(rows[7]||'').split(' ').map(Number);
           if(!small && j>0) line(0,y+dy+.042/parts.length,1,y+dy+.042/parts.length,'fs-grid',.7);
           if(!small && (row===3||row===4)) line(0,y+dy*.5,1,y+dy*.5,'fs-floor lab-zero',.7);
@@ -3751,11 +3811,11 @@ function shape(face) {
           for(const bins of spectrum) {
             const sp=spectrumPath(bins,maxHz);
             if(!sp) continue;
-            if(kind==='eq') liveFill(lo,sp+'L'+point(1,0)+'L'+point(0,0),.09,'var(--move)');
+            if(kind==='eq') liveFill(lo,sp+'L'+point(1,0)+'L'+point(0,0),.09,'var(--fx-signal)');
             livePath(lo,sp,'lab-live',.23);
           }
         });
-        return {base,ink:out.join('')+marks.join(''),at,tasks:liveTasks};
+        return {base,ink:'<g class="lab-result">'+out.join('')+'</g>'+marks.join(''),at,tasks:liveTasks};
       };
   }
   return {handles,look,mount,hear,kinds:sheet.live, moving:word=>!small && !quiet?.matches && (!!staticCache?.plan.length || !!staticCache?.external.size || kind!=='loop' && !!word),
@@ -3765,5 +3825,5 @@ function shape(face) {
     }:undefined,
     reset(){levels=last=spectrum=null;singing=[];staticCache=loopCache=null;smooth.clear();}};
 }
-W.S88Labs = { oscillator, parameter, help, icon, glyphs, fieldKey, field, groups, board, shape, position, library, encode, decode, measureText };
+W.S88Labs = { partAt, oscillator, parameter, help, icon, glyphs, fieldKey, field, groups, board, shape, position, library, encode, decode, measureText };
 })(window);

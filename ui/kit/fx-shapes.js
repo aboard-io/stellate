@@ -151,10 +151,10 @@ function meters(w, ht, levels) {
 // change of structure (a tap appearing, for example) replaces one layer.
 /** @param {Element} layer @param {string} html */
 function paths(layer,html) {
-  const split=(/** @type {string} */ s)=>s.split(/ (d|transform)="([^"]*)"/);
+  const split=(/** @type {string} */ s)=>s.split(/ (d|transform|x|y|cx|cy)="([^"]*)"/);
   let parts=split(html);
-  const bindings=()=>[...layer.querySelectorAll('[d],[transform]')].flatMap(el=>
-    [...el.attributes].filter(a=>a.name==='d'||a.name==='transform'));
+  const bindings=()=>[...layer.querySelectorAll('[d],[transform],[x],[y],[cx],[cy]')].flatMap(el=>
+    [...el.attributes].filter(a=>['d','transform','x','y','cx','cy'].includes(a.name)));
   let attributes=bindings();
   return (/** @type {string} */ next)=>{
     const a=split(next);
@@ -202,6 +202,8 @@ function view(face) {
   // each handle is a slider of its own, so a keyboard has one for every setting
   const grips = face.small ? [] : made.handles.map(n => {
     const q = face.sheet.params[n.k], e = h('div', { class: 'fs-grip', 'data-k': 'pic.' + face.id + '.' + q.id + (n.role.endsWith('.side') ? '.side' : n.role==='low' || n.role==='high' ? '.'+n.role : ''), 'data-song': face.id + '.p.' + n.k });
+    const index=face.sheet.lab?root.S88Labs.partAt(face.sheet.lab,n.k):-1;
+    if(index>=0) P.tint(e,index);
     if (n.part!=null) {
       e.addEventListener('pointerdown',()=>face.choose(n.part));
       e.addEventListener('focus',()=>face.choose(n.part));
@@ -214,6 +216,7 @@ function view(face) {
         return n.drag((ev.clientX - from.x) / z * (ev.shiftKey ? 0.2 : 1), (ev.clientY - from.y) / z * (ev.shiftKey ? 0.2 : 1), from.v); } }, () => {});
     const ring = face.sheet.lab && h('div', { class:'fs-home', hidden:true, 'aria-hidden':'true' });
     if (ring) {
+      if(index>=0) P.tint(ring,index);
       e.onShape=true;
       e.addEventListener('pointerdown',(/** @type {PointerEvent} */ ev)=>{
         if(ring.hidden) return;

@@ -95,3 +95,7 @@
   .en-main > .sb-big { order: -3 } .en-places { order: -2 } .en-shelf > .sb-tiles:first-child { order: -1 }
   .en-shelf > .sb-tiles:first-child .sb-row { grid-template-columns: repeat(2, minmax(0, 1fr)) } .en-shelf > .sb-tiles:first-child small { display: none }
 }
+.pl .sb-chain button[data-part] { color:var(--ink); background:var(--fx-paper) }
+.pl .sb-chain button[data-part] small { color:inherit }
+.pl .sb-chain button[data-part][aria-pressed=true] { box-shadow:inset 0 0 0 2px var(--ink) }
+.pl .sb-chain button[data-off] { opacity:.6 }

@@ -231,3 +231,36 @@
 .rg-picker button[aria-pressed=true] { background:#25483e; color:#fff8df }
 .rg-picker .rg-wheel { border-radius:50%; display:grid; place-items:center; background:#24483e; color:#fff; position:relative; touch-action:none; user-select:none; cursor:grab }
 .rg-wheel::after { content:''; position:absolute; width:4px; height:6px; background:#ffe3a8; top:2px; transform-origin:2px 20px; transform:rotate(var(--turn)) }
+
+/* Effect parts, in permanent slot order. The character on a solid mark
+   takes the paper colour. The signal and the modulation source stay separate. */
+:root {
+  --fx-part-1: #5430a0; --fx-part-2: #5c5b00; --fx-part-3: #003734; --fx-part-4: #a30056;
+  --fx-part-5: #35456f; --fx-part-6: #742c62; --fx-part-7: #236027; --fx-part-8: #810d2c;
+  --fx-paper: #ffffff; --fx-sum: #1c1e21; --fx-signal: #c94a1c;
+}
+[data-theme="dark"] {
+  --fx-part-1: #b093ff; --fx-part-2: #f8f373; --fx-part-3: #6af4cf; --fx-part-4: #fa71a7;
+  --fx-part-5: #a8b9f1; --fx-part-6: #e39de6; --fx-part-7: #90d96d; --fx-part-8: #ff9691;
+  --fx-paper: #1e2126; --fx-sum: #eef1f3; --fx-signal: #ff8657;
+}
+.rg[data-part] {
+  --bg:var(--fx-paper); --track:color-mix(in srgb,var(--c) 12%,var(--fx-paper));
+  --rg-fill:var(--c); --rg-notch:var(--c); color:var(--c)
+}
+.rg[data-part] .rg-way i { background-color:transparent }
+.rg[data-part] output { color:var(--c); background:var(--fx-paper) }
+.pl .ff-lab button[data-part][data-form="1"] { border-radius:1px }
+.pl .ff-lab button[data-part][data-form="2"] { border-radius:12px 2px }
+.pl .ff-lab button[data-part][data-form="3"] { border-radius:2px 12px }
+.rg-shape .rg-band { fill:none; stroke:var(--c); stroke-width:1.25; vector-effect:non-scaling-stroke }
+.rg-shape .rg-shade { fill:var(--c); opacity:.07 }
+.rg-strip:has(i[data-part]),.pl .eqpic { background:var(--fx-paper) }
+.rg-shape .rg-pin i[data-part] {
+  display:grid; place-items:center; width:16px; height:16px; margin:0 0 -8px -8px;
+  font:700 11px system-ui; color:var(--fx-paper); background:var(--c); box-shadow:0 0 0 1px var(--fx-paper)
+}
+.rg-shape:has(i[data-part]) :is(.rg-ring,.rg-reach) { opacity:.85 }
+.rg[data-part] .rg-pic path { stroke:var(--c) }
+.rg[data-part] .rg-way s:not(.ff-position) { background:var(--c) }
+.pl select[data-part] { color:var(--ink); background:var(--fx-paper) }

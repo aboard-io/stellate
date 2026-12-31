@@ -8,6 +8,29 @@ const msg = root.S88L10n ? root.S88L10n.t : id => id[8].toUpperCase() + id.slice
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 let drags = 0;
 
+// Addresses are zero based. The second bank repeats the hues on square
+// marks, the next two on clipped marks. A dash travels with each curve.
+const dashes=['none','7 3','2 3','8 3 2 3','12 3','4 3 1 3','1 3','10 3 1 3 1 3'];
+const styles=Array.from({length:32},(_,i)=>{
+  const color='var(--fx-part-'+(i%8+1)+')', form=Math.floor(i/8);
+  const dash=form ? (i%8+2)+' 2 1 '+(form+2) : dashes[i]??'none';
+  return {color,form,dash,style:'--f:'+color+';--dash:'+dash};
+});
+/** @param {number} index */
+function part(index) {
+  const paint=styles[index%styles.length];
+  if(!paint) throw new RangeError('Invalid part position');
+  return paint;
+}
+/** @param {HTMLElement | SVGElement} el @param {number} index */
+function tint(el,index) {
+  const {color,form}=part(index);
+  el.dataset.part=String(index+1);
+  el.dataset.form=String(form);
+  el.style.setProperty('--ink',color);
+  el.style.setProperty('--c',color);
+}
+
 /** Layout beside CSS grid rows, using the same measures as plain.css. @param {CSSStyleDeclaration} style */
 function grid(style) {
   const mod = parseFloat(style.getPropertyValue('--mod')) || 6;
@@ -218,9 +241,10 @@ function range(o) {
 // A full-size carrier lets the browser translate a point in plot units.
 // Its open ring is a second pointer target, never a second tab stop.
 /** @param {HTMLElement} way @param {HTMLElement} dot @param {(ev:PointerEvent,ring:boolean)=>void} take */
-function pin(way,dot,take) {
+function pin(way,dot,take,color='') {
   const carrier=h('span',{class:'rg-pin'},dot);
   const ring=h('span',{class:'rg-ring',hidden:true,'aria-hidden':'true'});
+  if(color) ring.style.setProperty('--c',color);
   ring.addEventListener('pointerdown',(/** @type {PointerEvent} */ ev)=>take(ev,true));
   way.append(ring,carrier);
   // When two touch targets overlap, a press on the ring still takes it.
@@ -244,8 +268,9 @@ function pin(way,dot,take) {
   };
 }
 /** @param {SVGElement} svg */
-function reachLine(svg) {
+function reachLine(svg,color='') {
   const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  if(color) path.style.setProperty('--c',color);
   path.setAttribute('class','rg-reach'); svg.append(path);
   /** @param {number[][]} [points] */
   return (points=[])=>path.setAttribute('d',points.map(([x=0,y=0],i)=>(i%2?'L':'M')+x*100+' '+(100-y*100)).join(''));
@@ -260,12 +285,25 @@ function reachLine(svg) {
  *    handles      [{label, at: shares => [x, y], x: [key, how much of the width it moves over], y: key}] */
 function strip(o) {
   const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), area = document.createElementNS(NS, 'path'), line = document.createElementNS(NS, 'path');
-  svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none'); area.setAttribute('class', 'a'); line.setAttribute('class', 'l'); svg.append(area, line);
+  svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none'); area.setAttribute('class', 'a'); line.setAttribute('class', 'l');
+  /** @typedef {{color:string,dash:string,points:(f:Record<string,number>)=>number[][]}} StripTrace */
+  const traces=(o.traces||[]).map((/** @type {StripTrace} */ q)=>{
+    const path=document.createElementNS(NS,'path');
+    path.setAttribute('class','rg-band');
+    path.style.setProperty('--c',q.color);
+    path.setAttribute('stroke-dasharray',q.dash);
+    const shade=document.createElementNS(NS,'path');
+    shade.setAttribute('class','rg-shade');
+    shade.style.setProperty('--c',q.color);
+    svg.append(shade,path);
+    return {path,shade,points:q.points};
+  });
+  svg.append(area, line);
   const way = h('span', { class: 'rg-shape' }), say = h('output'), kids = Object.values(o.parts);
   const e = h('div', { class: 'rg-strip', role: 'group', 'aria-label': o.label }, h('button', { type: 'button', class: 'rg-name', 'aria-expanded': String(!!o.open), title: o.label, onclick: o.flip }, icon(o.open ? 'up' : 'down', 12), h('span', null, o.label)), way, say, !o.open && h('span', { class: 'rg-in' }, kids));
   if (o.color) e.style.setProperty('--c', o.color); way.append(...(o.lines || []).map(([x, n]) => h('s', { 'data-n': n, style: { left: x * 100 + '%' } })), svg);
   const shares = () => Object.fromEntries(Object.entries(o.parts).map(([k, p]) => [k, p.share]));
-  const reach=reachLine(svg);
+
   /** @type {Record<string,number>|null} */ let moving=null;
   /** @type {Record<string,number>|null} */ let held=null;
   let ranges=false, previous='';
@@ -321,12 +359,22 @@ function strip(o) {
     d.open = o.open || !o.flip ? null : o.flip;
     d.addEventListener('keydown', ev => { const by = { ArrowRight: [q.x && o.parts[q.x[0]], 0.01], ArrowLeft: [q.x && o.parts[q.x[0]], -0.01], ArrowUp: [q.y && o.parts[q.y], 0.01], ArrowDown: [q.y && o.parts[q.y], -0.01] }[ev.key]; if (!by?.[0]) return;
       ev.preventDefault(); ev.stopPropagation(); by[0].turn(by[0].share + by[1] * (ev.shiftKey ? 5 : 1), 'key:' + d.dataset.song, false); draw(); tell(); });
-    tell(); return [d,q,pin(way,d,begin)];
+    if(q.color) {
+      d.style.setProperty('--c',q.color);
+      d.dataset.part=String(q.number);
+      d.textContent=String(q.number);
+    }
+    tell(); return [d,q,pin(way,d,begin,q.color),reachLine(svg,q.color)];
   });
   say.textContent = '';
   const n = v => v.toFixed(2);
   function draw(frame=false) {
     const f = held || {...shares(),...moving}, p = o.path(f), t = p.map(([x, y], i) => (i ? 'L' : 'M') + n(x * 100) + ' ' + n(100 - y * 100)).join(''), foot = n(100 - (o.fill || 0) * 100);
+    for(const {path,shade,points} of traces) {
+      const curve=points(f).map(([x,y],i)=>(i?'L':'M')+n(x*100)+' '+n(100-y*100)).join('');
+      path.setAttribute('d',curve);
+      shade.setAttribute('d',curve+'L100 '+foot+'L0 '+foot+'Z');
+    }
     line.setAttribute('d', t); area.setAttribute('d', t + 'L' + n(p.at(-1)[0] * 100) + ' ' + foot + 'L' + n(p[0][0] * 100) + ' ' + foot + 'Z');
     for(const [d,q,point] of dots) { point.at(...q.at(f)); if(!frame) d.told(); }
   }
@@ -343,14 +391,14 @@ function strip(o) {
     const f=shares(), key=JSON.stringify([f,far]);
     if(previous!==key) {
       previous=key;
-      const ways=[];
-      for(const [,q,point] of dots) {
+      for(const [,q,point,reach] of dots) {
+        const ways=[];
         const axes=[q.x?.[0],q.y].filter(k=>far?.[k]);
-        if(!axes.length) {point.clear();continue;}
+        if(!axes.length) {point.clear();reach();continue;}
         point.home(...q.at(f));
         for(const k of axes) for(const v of far[k]) ways.push(q.at({...f,[k]:v}));
+        reach(ways);
       }
-      reach(ways);
     }
     draw(true);
   };
@@ -471,5 +519,5 @@ function menu(at, items, o = {}) {
 /** the gradients every knob uses, once a page */
 const defs = () => h('div', { style: { position: 'absolute', width: 0, height: 0, overflow: 'hidden' }, 'aria-hidden': 'true', html: '<svg width="0" height="0"><defs><linearGradient id="pl-cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"></stop><stop offset="1" stop-color="#cfd4d4"></stop></linearGradient><linearGradient id="pl-dish" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e6e6"></stop><stop offset="1" stop-color="#fbfbfb"></stop></linearGradient></defs></svg>' });
 
-root.S88Plain = { h, grid, fill, icon, sign, action, lfos, number, ICONS, valued, range, pin, reachLine, strip, knob, slider, fader, choice, tools, menu, closeMenu, dismissed: e => dismissed.has(e), defs, dragging: false };
+root.S88Plain = { part, tint, h, grid, fill, icon, sign, action, lfos, number, ICONS, valued, range, pin, reachLine, strip, knob, slider, fader, choice, tools, menu, closeMenu, dismissed: e => dismissed.has(e), defs, dragging: false };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

@@ -225,19 +225,22 @@ function editor(e, phrase, box, g, pictures, edit) {
   function effectControls() {
     const path = send ? ['buses', 0, 'inserts', 0] : first.concat('inserts', 0);
     const unit = get(path), type = unit.type;
-    const param = k => path.concat(k === 'div' ? k : ['p', k]);
+    const lab=M.LABS?.[type] || (type==='LOOPLAB' && root.S88FxFace.sheetOf(unit,sample).lab);
+    const param = (/** @type {number|'div'} */ k) => [...path,...(k === 'div' ? [k] : ['p', k])];
     curve = root.S88FxPictures.view({
       id: 'preview.' + e.id, song: S, get: () => get(path), nice, color,
       knob: k => key(param(k)), put: (k, v) => set(param(k), v)
     });
     box.append(curve);
-    function field(q, j) {
+    function field(q, /** @type {number} */ j) {
       if (!q || !M.insertUses(unit, q.id)) return;
       const at = param(j), label = nice(q.label);
       const { min = 0, max = 100, def = 50, list } = q;
-      if (!list) return K(label, at, { min, max, def, mid: min < 0 });
+      const part=lab?root.S88Labs.partAt(lab,j):-1;
+      if (!list) return K(label, at, { min, max, def, mid: min < 0, part });
       const pick = G.pick(label, list, (get(at) ?? def) - min, i => set(at, min + i));
       const select = pick.querySelector('select');
+      if(part>=0) root.S88Plain.tint(select,part);
       select.dataset.k = key(at);
       select.sees = v => { select.selectedIndex = v - min; };
       return pick;
