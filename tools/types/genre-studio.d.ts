@@ -32,7 +32,7 @@ interface StageSong {
 interface StageTune { name: string; text: string; accent?: string; slide?: string }
 interface StageSection { name?: string; with?: string[]; tunes?: number[]; tempo?: number | number[] }
 interface StageGenre {
-  name: string; parent?: string; code?: string; bpm: number; themes: string[]; tunes: StageTune[][]; sections: StageSection[];
+  name: string; vary?: number; parent?: string; code?: string; bpm: number; themes: string[]; tunes: StageTune[][]; sections: StageSection[];
   words?: { text?: { chorus?: string[] } }; extras?: { name: string }[]; beat?: { style?: string; hats?: number };
   vars: { kind: string }[][]; dials?: object; flags?: string[]; bassline?: object; melody?: object;
 }
@@ -60,7 +60,7 @@ type StageHit = number | { at: number; chance?: number };
 interface StageVoice { line?: [number, number, number][]; sound?: string; steps: { clap?: StageHit[] } }
 /** a genre as its script says it (ui/genre-spl.js, read) */
 interface StageSaid {
-  counter?: StageVoice; percussion?: StageVoice; texture?: StageVoice; tune_scale?: string; form: { sections: { scale?: string }[] };
+  counter?: StageVoice; percussion?: StageVoice; texture?: StageVoice; tune_scale?: string; meter?: string; form: { sections: { scale?: string }[] };
   harmony: { verse?: object; chorus?: object; bridge?: object };
 }
 interface StagePlaying { name?: string; change?: string; sweeping: boolean; notes: StageNote[] }
@@ -102,7 +102,9 @@ interface GenreStage {
     designGenreHearing(): { i: number | null } | null; designGenreRules(): Promise<object | null>;
     designGenreSettled(): Promise<void>; bandMake(name: string, seed: number, quiet?: boolean): Promise<string>;
     renderOffline(job: StageExportJob): Promise<{ peak: number; seconds: number; blob: Blob }>;
+    designGenreScript(g: StageGenre): string; splHost: object;
   };
+  S88Spl: { run(src: string, host: object): Promise<{ ok: boolean; error?: string }> };
   S88Doc: { history: object[] };
   S88GenreSpl: { read(g: StageGenre): StageSaid; FIELD(path: string): object | undefined };
   S88Drawers: { ready(name: string): Promise<object> };
