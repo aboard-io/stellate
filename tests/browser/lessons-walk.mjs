@@ -12,7 +12,11 @@ const errors = [];
 
 /** someone with a page of their own, who does lessons one after another */
 function beginner() {
-  let page, glass, says = '', told = false;
+  /** @type {import('playwright-core').Page} */
+  let page;
+  /** @type {import('playwright-core').CDPSession} */
+  let glass;
+  let says = '', told = false;
   /** @param {string} id */
   const k = id => page.locator(`[data-k="${id}"]:visible`).first();
   /** @param {number} ms */

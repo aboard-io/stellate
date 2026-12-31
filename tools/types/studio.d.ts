@@ -137,3 +137,35 @@ interface StudioWindow {
   S88ExportPage: { plan(song: StudioSong, how: object): StudioJob };
   S88App: { renderOffline(job: StudioJob): Promise<{ peak: number; seconds: number; blob: Blob }> };
 }
+
+/** What the band heard of a musical goal: what it needs, what is there, and the moves that are left */
+interface StudioEvidence { kind: string; page: number; from: number; facts: string[]; known: string[]; path: string[] }
+interface StudioItem extends Omit<import('../../ui/lib/command-graph/index.js').MapItem, 'meta'> {
+  meta: { kind: string; why?: string; step?: number; column?: number; evidence?: StudioEvidence };
+}
+interface StudioPlan { music: { clip: number }[] }
+interface StudioClip { k: number; bar: number; bars: number }
+interface StudioPart { panel: { key: string }; track: number; tr: StudioTrack; pattern: number; pat: StudioPattern }
+interface StudioIdea { evidence: StudioEvidence; change?: StudioItem }
+interface StudioSurface extends StudioMap {
+  views(): StudioView[];
+  position(): { clip: StudioClip; page: number; parts: StudioPart[] } | null;
+  turn(by: number): unknown;
+  ideas(items: object[], kind: string): StudioIdea | null | undefined;
+}
+interface StudioGenre { name: string }
+type StudioBandSong = StudioSong & { band?: { genre: string } };
+/** the genre studio's side of window, once its two files are in */
+interface StudioGenreWindow extends Omit<StudioWindow, 'S88'> {
+  S88: { song: StudioBandSong; band: { genre(name: string): StudioGenre; genres(): StudioGenre[] } };
+  S88GenreStudio: {
+    prepare(name: string): Promise<{ plan: StudioPlan; song: StudioBandSong }>;
+    compile(genre: StudioGenre, song: StudioBandSong, can?: () => boolean): StudioPlan;
+    start(prep: { plan: StudioPlan; song: StudioBandSong }): unknown;
+    surface(plan: StudioPlan): StudioSurface;
+  };
+  S88Heard: { view(song: StudioSong, track: StudioTrack, at: number): { read(note: StudioNote): { n: number } } };
+  S88Lock: { tuned(song: StudioSong, track: StudioTrack, note: number): number };
+  S88World: { now(song: StudioSong): { scale?: { id: string; kind?: string } } };
+  S88Schema: { validate(song: StudioSong): unknown[] };
+}

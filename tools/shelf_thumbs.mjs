@@ -48,7 +48,8 @@ const b = await chromium.launch({
 });
 const ctx = await b.newContext({ viewport: { width: 1280, height: 860 } });
 const first = await ctx.newPage();
-/** a room that opens on a list is photographed with something of it open */
+/** a room that opens on a list is photographed with something of it open
+ * @type {Record<string, (p: import('playwright-core').Page) => Promise<unknown>>} */
 const BEFORE = {
   'lab-genre-studio': async p => {
     await p.click('.gs-landing .pl-primary');
