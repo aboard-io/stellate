@@ -36,6 +36,18 @@ for(const option of [...picker.children].slice(0,-1)){
   assert.equal(studio.plan.genre,picker.value);
   assert.equal(M.song.band.genre,picker.value);
   assert(container.querySelector('.gs-grid'));
+  const sliders=container.querySelectorAll('[role=slider]');
+  const expected=studio.read().filter(i=>i.fields[0]?.kind==='number');
+  assert(expected.length>0);
+  assert.equal(sliders.length,expected.length);
+  for(const slider of sliders){
+    const item=expected.find(i=>i.key===slider.dataset.k);
+    assert(item?.label,slider.dataset.k);
+    assert(!slider.classList.contains('bare'),item.label+' hides its name and value');
+    assert.equal(slider.querySelector('b').textContent,item.label);
+    assert.equal(slider.getAttribute('aria-label'),item.label);
+    assert.equal(slider.querySelector('output').textContent,slider.getAttribute('aria-valuetext'));
+  }
   const change=container.querySelector('aside').querySelector('button');
   await change.onclick();
   frame();

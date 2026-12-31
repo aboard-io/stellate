@@ -663,6 +663,8 @@ function menu(at, items, o = {}) {
 /** the gradients every knob uses, once a page */
 const defs = () => h('div', { style: { position: 'absolute', width: 0, height: 0, overflow: 'hidden' }, 'aria-hidden': 'true', html: '<svg width="0" height="0"><defs><linearGradient id="pl-cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"></stop><stop offset="1" stop-color="#cfd4d4"></stop></linearGradient><linearGradient id="pl-dish" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e6e6"></stop><stop offset="1" stop-color="#fbfbfb"></stop></linearGradient></defs></svg>' });
 
+// Generated numeric controls stand alone. Use range so the name and
+// value are visible inside the control, including on touch screens.
 // A surface decides how a gesture reaches the command (live, preview or rehearsal).
 // Custom widgets can replace any entry by name without replacing the layout.
  /** @type {S88PlainApi['goalKit']} */
@@ -674,7 +676,7 @@ function goalKit(send) {
     },{command:d.id})},
     number:{min:176,draw:(d,a)=>{
       const value=d.args.find(x=>x.name==='value');
-      return slider({label:d.label,about:d.tip,min:value?.min,max:value?.max,
+      return range({label:d.label,about:d.tip,min:value?.min,max:value?.max,
         step:value?.step,value:d.value,disabled:d.enabled===false,
         set:(/** @type {number} */ v,/** @type {string} */ id)=>send(a,v,id)});
     }}
@@ -699,7 +701,7 @@ function mapControl(item,send){
     if(!enabled) segment.querySelectorAll('button').forEach(b=>{b.disabled=true;});
     return segment;
   }
-  if(field.kind==='number') return slider({id:key,label,about:why||tip,min:field.min,max:field.max,step:field.step,
+  if(field.kind==='number') return range({id:key,label,about:why||tip,min:field.min,max:field.max,step:field.step,
     def:meta.def,value:Number(field.value),disabled:!enabled,
     format:(/** @type {number} */ n)=>root.S88L10n.number(n)+(meta.unit||''),
     set:(/** @type {number} */ n,/** @type {string} */ group)=>send(item,{[field.name]:n},group)});
