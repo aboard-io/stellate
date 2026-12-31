@@ -255,7 +255,7 @@ const BY_HAND = [
   () => thing('Gong ageng', 1.3, 1.2, .16, [.35, .62], [.95, .62], 'mallet', t => (Math.abs(t - .5) < .04 ? 'Struck on the boss' : 'Struck ' + cm(Math.abs(t - .5) * .6) + ' off the boss'), .3, [.65, .62]),
   () => still('Cuica', .7, .42, [.44, .21], 'A wet cloth draws along the stick inside', 'hand', .1), () => still('Jaw harp', .4, .3, [.285, .12], 'A finger plucks the tongue, and the mouth is the box', 'finger', .08)];
 /** @type {Record<string, (() => any)[]>} */
-const ALL = { PIANO: [piano3], PHYS, GUITAR: PLUCKED.map((_, m) => (m === 6 ? harp : BOARDS[m] ? () => board(m) : () => guitar(m))), STRUCK, BRASS: [() => trumpet(0), () => trumpet(1), trombone, horn, tuba, cornett], WIND: winds, HAND: BY_HAND, BUILT };
+const ALL = { PIANO: [piano3, piano3, upright], PHYS, GUITAR: PLUCKED.map((_, m) => (m === 6 ? harp : BOARDS[m] ? () => board(m) : () => guitar(m))), STRUCK, BRASS: [() => trumpet(0), () => trumpet(1), trombone, horn, tuba, cornett], WIND: winds, HAND: BY_HAND, BUILT };
 
 const kept = new Map();
 /** the instrument of an operator, or null: a wave table has no body */

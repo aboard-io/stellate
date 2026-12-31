@@ -35,7 +35,7 @@ Each page summarizes the provenance verdict, recorded sources, licenses, pipelin
 | [Harmonica](harmonica.md) | vcsl | Hohner three models, level and spectral fit. |
 | [Harmonium](harmonium.md) | euterpea | Harmonium samples credited on Freesound, level and spectral fit. |
 | [Harpsichord](harpsichord.md) | vcsl | Mode ratios, losses and excitation. Only harpsi-unk sustains trained. |
-| [Honky Tonk Piano](honky-tonk-piano.md) | vcsl, vsco | Mode ratios, losses and excitation. Knight and Player. Honky-tonk detunes the three strings. |
+| [Honky Tonk Piano](honky-tonk-piano.md) | none | Short scale and vertical board from stiff string and plate physics. The credits below come from the shared grand tables. No upright recordings were used. Harder felt and wider unisons. |
 | [Kalimba](kalimba.md) | kalimba | Mode ratios, losses and excitation.  |
 | [Kettle Drum](kettle-drum.md) | none | BUILT kettle with mallet and membrane. Velocity and strike position vary by judgment. The head rings freely after key-up. |
 | [Marimba](marimba.md) | iowa | Mode ratios, losses and excitation. Yarn. |
@@ -55,7 +55,7 @@ Each page summarizes the provenance verdict, recorded sources, licenses, pipelin
 | [Tine Piano](tine-piano.md) | rhodes | Mode ratios, losses and excitation.  |
 | [Tubular Bells](tubular-bells.md) | vcsl | Mode ratios, losses and excitation. VCSL tubular bells 2. |
 | [Upright Bass](upright-bass.md) | upright | String loss, stiffness, body, contact and noise. Sets upright. |
-| [Upright Piano](upright-piano.md) | vcsl, vsco | Mode ratios, losses and excitation. Knight and Player. |
+| [Upright Piano](upright-piano.md) | none | Short scale and vertical board from stiff string and plate physics. The credits below come from the shared grand tables. No upright recordings were used. |
 | [Vibraphone](vibraphone.md) | iowa | Mode ratios, losses and excitation. Undamped. |
 | [Whistle](whistle.md) | none | Jet and cavity model. Endpoint pairs and radiation EQ are design estimates for an even level with little air. Pitch offsets measured on the model. No recording fitted. |
 | [Woodblock](woodblock.md) | vcsl | Stroke modes, damping and noise.  |

@@ -370,11 +370,16 @@ The PIANO operator in `src/stellate88/Piano.cpp` shares a hammer, string solver 
 The earlier grands in section 9.14 remain available to the fitting tools.
 
 Wave 2 plays the upright. The hand-written section of `PianoProfiles.h` follows the fitted tables.
-It shortens the speaking lengths, raises the board modes and models the weaker grip of felt
-near the top bearing. Both upright patches use that scale and its output regulation. The spread
-control sets the tuning of the unisons, with a small residual beat at zero. The honky-tonk
-preset opens them out and hardens the hammer. The original STRUCK operator remains available
-to songs that specify it directly.
+It shortens the speaking lengths and moderates the resulting bass stretch to about −38 cents
+at A0. The small vertical board has eight low modes and four shorter resonances from 367 to
+701 Hz. The direct hammer drive into these modes fades below C3 and tapers off in the treble.
+Felt mutes the rear string lengths. The over-dampers grip near the top bearing, and CC64
+controls the lift of the sympathetic strings continuously through the MIDI hold threshold.
+
+Both upright patches use that scale and its output regulation. Spread sets the distance
+between strings in a course, with a small residual beat at zero. Each wire keeps its own
+polarisation split. The honky-tonk opens out the unisons and hardens the hammer. The
+original STRUCK operator remains available to songs that specify it directly.
 
 ### 8.1 What it computes
 

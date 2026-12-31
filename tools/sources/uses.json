@@ -6815,24 +6815,20 @@
    "id": "spl-honky-tonk-piano",
    "group": "SPL",
    "name": "honky-tonk-piano",
-   "learned": "Mode ratios, losses and excitation. Knight and Player. Honky-tonk detunes the three strings.",
-   "tool": "tools/fit/struck/fit.py and tables.py",
+   "learned": "Short scale and vertical board from stiff string and plate physics. The credits below come from the shared grand tables. No upright recordings were used. Harder felt and wider unisons.",
+   "tool": "Shared piano solver with a hand-built upright profile",
    "output": [
-    "tools/fit/struck/fitted/upright.json",
-    "src/stellate88/StruckKeysTables.inc"
+    "src/stellate88/Piano.cpp",
+    "src/stellate88/PianoProfiles.h"
    ],
-   "sources": [
-    "vcsl",
-    "vsco"
-   ],
+   "sources": [],
    "evidence": [
     "ui/spl/instruments/honky-tonk-piano.spl:1",
-    "tools/fit/struck/instruments.py:92",
-    "tools/fit/struck/recordings.py:219",
-    "ui/os/doc/gm-table.js:19"
+    "src/stellate88/PianoProfiles.h:102",
+    "docs/PIANO.md:371"
    ],
    "verdict": "clean",
-   "via": "key-upright",
+   "via": "grand",
    "instrument": "ui/spl/instruments/honky-tonk-piano.spl"
   },
   {
@@ -8119,23 +8115,20 @@
    "id": "spl-upright-piano",
    "group": "SPL",
    "name": "upright-piano",
-   "learned": "Mode ratios, losses and excitation. Knight and Player.",
-   "tool": "tools/fit/struck/fit.py and tables.py",
+   "learned": "Short scale and vertical board from stiff string and plate physics. The credits below come from the shared grand tables. No upright recordings were used.",
+   "tool": "Shared piano solver with a hand-built upright profile",
    "output": [
-    "tools/fit/struck/fitted/upright.json",
-    "src/stellate88/StruckKeysTables.inc"
+    "src/stellate88/Piano.cpp",
+    "src/stellate88/PianoProfiles.h"
    ],
-   "sources": [
-    "vcsl",
-    "vsco"
-   ],
+   "sources": [],
    "evidence": [
     "ui/spl/instruments/upright-piano.spl:1",
-    "tools/fit/struck/instruments.py:92",
-    "tools/fit/struck/recordings.py:219"
+    "src/stellate88/PianoProfiles.h:102",
+    "docs/PIANO.md:371"
    ],
    "verdict": "clean",
-   "via": "key-upright",
+   "via": "grand",
    "instrument": "ui/spl/instruments/upright-piano.spl"
   },
   {

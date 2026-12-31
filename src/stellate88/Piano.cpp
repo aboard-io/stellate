@@ -603,8 +603,8 @@ void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda, int profile = 0) 
     n.yh = 0;
     // the partials below 0.45 of the rate, at most MAXN, and as many as the eigenmodes have room for
     // In the shorter scale the high modes crowd beyond the hammer's
-    // passband sooner. Keep 64 in the deep bass, 40 from C3 up.
-    const int budget = std::clamp(136 - 2 * int(d.key + .5), 40, 64);
+    // passband sooner. Keep 64 in the deep bass, 36 from D3 up.
+    const int budget = std::clamp(136 - 2 * int(d.key + .5), 36, 64);
     const int limit = profile == UprightProfile ? budget : MAXN;
     const int cap = std::min(limit, MAXM / (d.strings + 1));
     int np = 0;
@@ -745,6 +745,12 @@ void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda, int profile = 0) 
         for(int j=0;j<4;++j)n.cG[j+2]*=float(1+lift[j]*grain);
     }
     n.gainOut = float(d.gain * 1.024e-2); // (MODEL GRAND at C3, velocity 100, as loud as tools/levels.json has it levelled: its first second's RMS as before the fit)
+    if (profile == UprightProfile && d.key >= 98.5) {
+        const int top = int(d.key + .5) - 99;
+        const double amount = std::clamp((82 - 127. * c.vel) / 18, -1., 1.);
+        const double trim = amount * upright::trebleTouch[top];
+        n.gainOut *= float(s88m::pow(10., trim / 20));
+    }
     n.thump = float(n.vh * n.vh * 0.02); // the key bed: the key's own blow at the bottom of its travel
     // ---- THE STRING (docs/PIANO.md 9.12): the touch. The finger meets the key and the key and the action make a
     // noise before the hammer reaches the string: 20 to 30 ms ahead at ff, -32 to -40 dB under the note's peak
@@ -783,6 +789,12 @@ void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda, int profile = 0) 
     n.buzzHp = float(s88m::exp(-2 * PI * 400 / c.sr));
     n.bh1x = n.bh1y = n.bh2x = n.bh2y = 0;
     n.relKnock = float(RELEASE_THUMP * s88m::pow(10.0, lin(RELEASE_KEY_DB, d.key) / 20)); // (THE PEDALS: was RELEASE_KNOCK, by the blow's speed)
+    if (profile == UprightProfile) {
+        // A padded return rail. Vary the landing by half a dB either
+        // way with the stroke, independently of the hammer impulse.
+        const double landing = hash01(int(c.who & 0x7fffffff), 67);
+        n.relKnock *= float(.59 + .07 * landing);
+    }
     n.knocked = false;
 }
 
@@ -1552,12 +1564,21 @@ Key design(double key, const Settings& s) {
         // in wire loss from the short, more heavily wound scale.
         d.sigma *= upright::modeScale;
         d.eps *= upright::modeScale;
-        d.b3 *= upright::modeScale;
+        // More loss in bending keeps the upper partials in the
+        // attack. Taper it out as the fundamental itself rises.
+        const double middle = std::clamp((84 - k) / 16., 0., 1.);
+        d.b3 *= upright::modeScale * (1 + 1.8 * middle);
         d.detune = s.detune;
-        // Over-damper above the hammer, closer to the upper bearing.
-        // For small distances modal speed scales with distance from
-        // the end. At 80% of the distance felt dissipates .8² as much.
-        d.damper *= .64;
+        // Course spread is in cents here. The two polarisations
+        // belong to one wire, irrespective of its neighbours.
+        d.hdetune = expo(P.HDETUNE, k);
+        // Firmer over-damper felt near the bearing. At .95 of
+        // the nominal lever arm a viscous pad works at .95².
+        d.damper *= .90;
+        // Couple more of the hammer pulse into the wooden rail
+        // and shorten the delay before the string speaks.
+        d.knock *= 1 + middle;
+        d.bloom *= .75;
     }
     { // (THE UNISONS, docs/PIANO.md 9.15) between the keys the recording read, a key's own beat about the tables' trend
         double nearest = 99;

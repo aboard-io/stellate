@@ -102,7 +102,9 @@ namespace upright {
 // A 1.36 x .98 m vertical board. A0 runs diagonally across 1.03 x .91 m.
 // Taper back to the plain wire scale. At fixed core and tension the extra
 // winding supplies the mass (Conklin 1996, piano strings). For the stiff
-// string B = pi² EI / (T L²), so the same scale sets both L and B.
+// string B = pi² EI / (T L²), so the same scale sets both L and B. Above
+// the wound section this is a first-order estimate only. Plain wire
+// gauge and tension also change through the tenor break.
 const Knot lengthRatio[] = {
     {21, .687}, {33, .70}, {45, .81}, {60, .955}, {84, .98}
 };
@@ -113,21 +115,33 @@ const Knot lengthRatio[] = {
 // The radiation corner varies as inverse linear dimension.
 constexpr double modeScale = 1.35;
 constexpr double cornerScale = 1.162;
+// The first eight resonances carry the plate. Four shorter-lived
+// modes fill the transition to the rib bays (Giordano 1998). Chosen
+// frequencies, with Q = pi f T60 / ln(1000) around 35 to 40.
 const Knot decay[] = {
     {85, .76}, {138, .56}, {204, .39}, {222, .41},
-    {244, .35}, {256, .54}, {279, .38}, {309, .395}
+    {244, .35}, {256, .54}, {279, .38}, {309, .395},
+    {367, .21}, {451, .18}, {573, .15}, {701, .12}
 };
 const Knot weight[] = {
     {85, -19.6}, {138, -2.6}, {204, -6.7}, {222, -7.3},
-    {244, -7.2}, {256, -10.2}, {279, -6.1}, {309, -6.7}
+    {244, -7.2}, {256, -10.2}, {279, -6.1}, {309, -6.7},
+    {367, 1}, {451, 2}, {573, 0}, {701, -1}
 };
 // Smooth the grand's key-to-key case levels and polarisation ratios.
 // These are voicing choices within the grand tables' measured range.
-const Knot boardDb[] = {{21, 56}, {60, 56}, {108, 64}};
-// Retain the stock tuner's correction to the theoretical stretch
-// where hammer noise masks the highest partials.
-const Knot tune[] = {{21, 0}, {81, 0}, {90, -.9}, {96, -4.2},
-                     {100, -8}, {104, -17.6}, {108, -32.2}};
+// Below C3 let the speaking string drive the board. Above C5
+// the short hammer pulse couples less to the large plate modes.
+const Knot boardDb[] = {
+    {48, 58}, {60, 59}, {72, 57}, {84, 48}, {96, 39}, {108, 31}
+};
+// Compromise between the upper partials and the octave below
+// (Railsback). Halve the theoretical stretch in the wound bass.
+// Retain the stock tuner's correction at the treble end.
+const Knot tune[] = {
+    {21, 40}, {28, 24}, {33, 15}, {36, 10}, {40, 5}, {45, 0},
+    {81, 0}, {90, -.9}, {96, -4.2}, {100, -8}, {104, -17.6}, {108, -32.2}
+};
 const Knot flat[] = {{21, 0}, {108, 0}};
 const Knot sideways[] = {{21, .62}, {48, .49}, {72, .39}, {108, .28}};
 const Knot depth[] = {{21, 1}, {108, 1}};
@@ -137,14 +151,20 @@ const Knot depth[] = {{21, 1}, {108, 1}};
 // velocities 64 and 100 against a smooth keyboard curve, 12 strokes
 // per key and velocity. The honky-tonk patch has its own overall level.
 constexpr double regulation[88] = {
-    21.7, 22.5, 21.7, 21.8, 22.4, 22.8, 23.1, 22.1, 23.4, 24.8, 23.5,
-    22.4, 22.6, 23.6, 23.0, 23.1, 22.6, 23.1, 22.9, 22.1, 23.3, 23.5,
-    22.7, 20.3, 21.1, 20.7, 20.5, 19.4, 20.3, 20.1, 18.3, 19.0, 18.9,
-    18.4, 16.1, 16.1, 17.1, 16.6, 15.1, 13.4, 14.7, 14.5, 13.8, 12.7,
-    14.3, 14.1, 10.9, 12.7, 13.4, 11.3,  8.8, 11.0, 12.3,  8.1, 10.8,
-    11.8, 11.4,  9.5, 11.4, 11.6,  8.4,  8.9, 10.5,  9.6,  7.4, 10.4,
-     9.2,  8.7, 10.1, 13.7, 12.0, 11.6, 10.6, 11.6, 11.6, 12.4, 12.1,
-    12.4, 13.3, 12.4, 11.8, 11.3, 10.5, 10.0,  8.8,  8.2,  7.4,  6.4,
+    21.4, 21.5, 21.2, 21.6, 22.0, 22.4, 22.1, 21.7, 22.8, 24.4, 22.6,
+    21.3, 22.1, 22.8, 22.2, 22.3, 21.8, 22.5, 22.1, 21.5, 22.5, 22.7,
+    21.8, 19.4, 20.1, 19.7, 19.4, 18.3, 19.2, 19.0, 17.2, 17.8, 17.7,
+    17.2, 14.8, 14.9, 15.8, 15.3, 13.9, 12.2, 13.5, 13.4, 12.7, 11.9,
+    13.5, 13.2, 10.2, 12.2, 12.6, 10.8,  8.0, 10.6, 11.2,  6.9,  9.5,
+    10.0,  9.4,  7.1,  9.0,  8.7,  4.9,  5.3,  7.1,  6.0,  4.0,  7.0,
+     6.6,  5.6,  7.6, 11.7,  9.3,  9.3,  9.1, 10.6, 11.1, 12.6, 13.0,
+    13.7, 16.7, 17.3, 17.8, 19.6, 20.3, 20.3, 20.7, 20.2, 19.0, 20.1,
+};
+
+// Last ten short strings have few partials. Correct the remaining
+// difference in dynamic range symmetrically about mezzo forte.
+constexpr double trebleTouch[] = {
+    .3, .9, .6, -.9, 1., -.1, .1, -1.4, -.1, -.5
 };
 
 const Profile PROFILE = [] {
