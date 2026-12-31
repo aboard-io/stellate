@@ -27,6 +27,19 @@ async function run(key,values,how){
 // notes. A structured section property counts once across the form.
 const S=win.S88GenreSpl;
 const targets=['ACID HOUSE','MINUET','SHAABI','DRONE'];
+// Original 64 silent probes, frozen so removing a control cannot pass this audit.
+const silent={
+  'ACID HOUSE':'bass.walks drums.steady drums.with_bass drums.dark lead.hers lead.his lead.mute chords.plays chords.mute harmony.held harmony.settle harmony.lean harmony.split form.bars form.even style.air'.split(' '),
+  'MINUET':'form.sections.scale lead.hers lead.his bass.walks chords.plays harmony.settle harmony.major_home form.bars form.even form.key_change'.split(' '),
+  'SHAABI':'melody.by melody.notes lead.hers lead.his lead.sings drums.steady drums.with_bass drums.dark bass.walks chords.plays harmony.held harmony.settle harmony.lean harmony.split form.bars form.even'.split(' '),
+  'DRONE':'lead.hers lead.his lead.chorus bass.walks bass.chorus chords.plays chords.octave chords.level chords.mute chords.chorus chords.reverb scale harmony.held harmony.settle harmony.lean harmony.split harmony.major_home form.bars form.even played.repeats played.room style.air'.split(' '),
+};
+const repaired={
+  'ACID HOUSE':['drums.dark','lead.mute','chords.plays','chords.mute','style.air'],
+  MINUET:['chords.plays','harmony.settle'],
+  SHAABI:['drums.dark'],
+  DRONE:['lead.chorus','bass.chorus','style.air']
+};
 async function catalog(){
   let count=0;
   const paths=new Set();
@@ -107,6 +120,14 @@ async function rehearse(name){
     assert(JSON.stringify(draft())!==before,name+' ignored '+item.key);
     const after=source.read().find(i=>i.key===item.key)?.fields[0];
     assert.equal(after?.value,value,name+' readback '+item.key);
+    const impact=source.impact();
+    assert.equal(impact?.key,item.key,name+' missing playback evidence for '+path);
+    if(silent[name].includes(path)){
+      const first=impact.changes[0];
+      if(repaired[name].includes(path)) assert(first,name+' silent again '+path);
+      if(!first) assert(impact.condition,name+' no explanation for '+path);
+      console.log(name,path,first?[first.absolute,first.section,first.players.map(p=>p.name).join('/')].join(' '):'conditional');
+    }
     tested.add(path);
     if(music()!==base) changed.add(path);
     await live('studio-undo');
@@ -114,6 +135,7 @@ async function rehearse(name){
   }
   console.log(name,changed.size+'/'+tested.size,'distinct rule edits changed this take. Unchanged:',[...tested].filter(k=>!changed.has(k)).join(', '));
   assert(tested.size>50);
+  for(const path of silent[name]) assert(tested.has(path),name+' omitted '+path);
   for(const player of draft().extras||[]) assert(changed.has(player.name.toLowerCase()+'.sound'),player.name);
   if(name==='ACID HOUSE'){
     assert(changed.has('bass.reverb')&&changed.has('style.glue'));

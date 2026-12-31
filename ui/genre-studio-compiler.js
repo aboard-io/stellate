@@ -55,6 +55,8 @@ function coverage(values,items,hasKit){
       if(field==='grows') return report('partial','The two endpoints of the effect');
       return report('editable');
     }
+    if(field==='plays'&&value==='as written'&&values[group]?.line)
+      return report('derived','The written part exceeds the four-bar pattern range');
     if(reference.has(path)||field==='player'&&group!=='theory') return report('hidden','Catalog or player identity');
     if(path==='form.plan'&&values.form.sections?.length) return report('derived','Explicit sections replace the default form');
     if(path==='lead.sings') return report('hidden','No voice catalog loaded');
@@ -85,6 +87,27 @@ function sourceRules(g){
   const extras=(g.extras||[]).map(x=>x.name.toLowerCase());
   const hasKit=!!(g.beat||Object.keys(g.drums||{}).length||g.sections?.some(q=>q.with?.includes('drums'))||!g.parent);
   const players=[...seats.filter(seat=>seat!=='drums'||hasKit),...extras];
+  // Conditions are properties of the rule and the current ensemble.
+  // They travel with the placement, including in non-visual clients.
+  function condition(path,score){
+    if(!path) return;
+    const [seat,field]=path.split('.');
+    if(seats.includes(seat)&&g.sections?.length&&g.sections.every(q=>q.with&&!q.with.includes(seat)))
+      return msg('gs-needs-seat');
+    const rule={
+      'lead.hers':'voice','lead.his':'voice','lead.sings':'voice','bass.walks':'walk',
+      'drums.steady':'fill','drums.with_bass':'hats','chords.plays':'chord',
+      'harmony.held':'held','harmony.settle':'settle','harmony.major_home':'home',
+      'harmony.lean':'lean','harmony.split':'split','form.sections.scale':'scale',
+      'form.key_change':'key-change','scale':'degrees','melody.by':'take','melody.notes':'take',
+      'played.room':'room','played.repeats':'repeat'
+    }[path];
+    if(g.sections?.length&&['form.bars','form.even'].includes(path)) return msg('gs-needs-form');
+    if(score&&players.includes(seat)&&!score.bars.some(b=>b.playing[seat]))
+      return msg('gs-needs-notes');
+    if(rule) return msg('gs-needs-'+rule);
+    if(field==='chorus'||path==='style.air') return msg('gs-needs-space');
+  }
   function family(seat,path,kind){
     const [group,field]=(path||'').split('.');
     if(kind==='player') return msg(group===maker[seat]?'gs-player':
@@ -206,6 +229,10 @@ function sourceRules(g){
       }else if(f.words&&typeof f.words==='object'&&!Array.isArray(f.words)&&typeof v!=='object'){
         const choices=Object.keys(path==='scale'?S.WORDS.tune_scale:f.words).map(x=>typeof v==='number'?Number(x):x)
           .filter(x=>!f.ok(x,f,{steps:M.band.pulse(g.meter).steps,lined:who=>!!values[who]?.line,theory:values.theory})).map(option);
+        if(extra&&key==='plays'&&v==='as written'&&values[group].line){
+          const steps=M.band.pulse(g.meter).steps;
+          if(values[group].line.some(([s,d,l])=>s+l>steps*4||!Number.isInteger(d)||Math.abs(d)>9)) continue;
+        }
         if(!choices.some(c=>c.value===v)) choices.unshift(option(v));
         if(choices.length>1) emit(choice(v,choices));
       }else if((type==='words'||type==='phrases')&&typeof v==='object'){
@@ -214,7 +241,7 @@ function sourceRules(g){
       }else if(type==='percent') emit(number(v,0,100));
     }
   }
-  return {values,maker,seats,extras,hasKit,players,controls,section,sweep,percussion,family,
+  return {values,maker,seats,extras,hasKit,players,controls,condition,section,sweep,percussion,family,
     origin:(seat,id,b)=>origin(S,maker,seat,id,b),
     coverage:items=>coverage(values,items,hasKit)};
 }

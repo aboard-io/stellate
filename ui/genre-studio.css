@@ -95,3 +95,14 @@
 
 .gs-editor .gs-family { min-inline-size:0; margin:calc(2 * var(--mod)) 0 0; padding:0; border:0; border-block-start:1px solid var(--pl-line) }
 .gs-editor .gs-family legend { padding:0 var(--mod) 0 0; color:var(--gs-accent); font-weight:bold; font-size:var(--said) }
+.gs-live { position:sticky; top:0; z-index:3; background:var(--pl-paper) }
+.gs-live .gs-monitor { position:static }
+.gs-impact:not(:empty) { display:block; padding:var(--mod); font-size:var(--said); border-left:3px solid var(--pl-loop); background:var(--pl-up) }
+.gs-editor .gs-bank button.gs-affected { border-top:3px solid var(--pl-loop) }
+.gs-lyrics { display:grid; gap:calc(2 * var(--mod)); grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); margin-top:var(--mod) }
+.gs-lyrics label { display:grid; gap:var(--mod) }
+.gs-lyrics textarea { box-sizing:border-box; width:100%; font:inherit; color:inherit; border:1px solid var(--pl-line); border-radius:var(--pl-r); background:var(--pl-paper); resize:vertical; padding:var(--mod); margin-bottom:var(--mod) }
+.gs-jumps button { flex:1 0 155px; max-width:none; border-top:3px solid var(--gs-accent) }
+.gs-editor .gs-jumps button { display:flex; flex-wrap:nowrap; min-width:155px }
+.gs-editor .gs-jumps small { white-space:normal; overflow:auto; max-height:4.5em }
+.gs-editor .gs-jumps svg { flex-shrink:0 }

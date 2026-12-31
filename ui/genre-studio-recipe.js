@@ -68,7 +68,7 @@ function pattern(put,theme,pulse,t,k,link,slides){
   }
 }
 
-function project(order){
+function project(order,score){
   const D=A.designGenreParts,{genre:g,seed,dirty}=D.current();
   const S=W.S88GenreSpl, model=W.S88GenreStudio.sourceRules(g);
   const {seats,players,hasKit,values,maker}=model;
@@ -86,7 +86,7 @@ function project(order){
       const source=meta.source||model.origin(group,id,bind);
       const family=model.family(group,source,meta.kind);
       placements.push({key:group+'-'+key,group,command,bind,label,fields:fields===null?undefined:fields,
-        meta:{title,about,accent,kind:'tools',source,family,...meta}});
+        meta:{title,about,accent,kind:'tools',source,family,condition:id==='parameter'?model.condition(source,score):undefined,...meta}});
     };
   }
   const top=panel('studio',g.name+(dirty?' *':''),[pulse.name,M.NOTE_NAMES[rolled.key],rolled.mode,form?.bpm+' BPM',
@@ -102,6 +102,36 @@ function project(order){
   for(const seat of players){
     const on=!!g.silent?.includes(seat);
     top('mute-'+seat,'mute',{seat},labelOf(seat),{kind:'monitor',accent:seat,on});
+  }
+  // A player can be called Voice and play an oboe. Use the cast, including
+  // extra seats, and show the syllables actually assigned by the composer.
+  const patchOf=seat=>seats.includes(seat)?M.band.soundFor(rolled,(seats.indexOf(seat)+1)%4):values[seat]?.sound;
+  const singers=players.filter(seat=>M.band.singsWords(patchOf(seat))||score?.bars.some(b=>b.playing[seat]?.notes.some(n=>n.w)));
+  const lyric=(put,key,id,bind,label,value,source,optional=false)=>put(key,id,bind,label,
+    {kind:'lyrics',source},[{name:'value',kind:'text',required:!optional,value:value||''}]);
+  if(singers.length||g.words){
+    const words=panel('lyrics',msg('gs-lyrics'),msg('gs-lyric-help'));
+    const bank=M.band.lyricBankOf(g).text;
+    for(const part of ['verse','chorus','bridge']){
+      lyric(words,part,'lyrics',{part},msg('gs-words-'+part),(bank[part]||bank.chorus).join('\n'),'words');
+    }
+    if(sec) lyric(words,'section','parameter',{path:'form.sections',slot:i+'.words'},
+      msg('gs-section-words',{name:sec.name||sec.role}),sec.own?.words,'form.sections.words',true);
+    for(const seat of model.extras){
+      const path=seat+'.words';
+      if(S.FIELD(path)&&(singers.includes(seat)||values[seat]?.words))
+        lyric(words,seat,'parameter',{path},msg('gs-own-words',{name:labelOf(seat)}),values[seat]?.words,path,true);
+    }
+    top('lyrics','sec.pick',{i:sec?i:-1},msg('gs-lyrics'),{target:'lyrics',icon:'pencil'});
+  }
+  function preview(seat){
+    if(!score) return {};
+    const first=score.bars.find(b=>b.playing[seat]);
+    const section=score.bars.filter(b=>!sec||b.index===i);
+    const notes=section.flatMap((bar,j)=>(bar.playing[seat]?.notes||[]).map(n=>({...n,s:n.s+j*pulse.steps})));
+    return {first:first?.index,detail:notes.length?notes.map(n=>n.w).filter(Boolean).join(' ')||patchOf(seat):
+      first?msg('gs-entry',{name:first.section,bar:first.absolute}):msg('gs-resting'),
+      motif:{len:section.length*pulse.steps,notes}};
   }
   const shape=panel('form',msg('gs-structure'),msg('gs-form-help'));
   if(!sec) shape('fill','sec.fill',{},msg('gs-customize'));
@@ -166,9 +196,9 @@ function project(order){
       return (drum?parts.beat:parts.tunes[t])===k;
     }).length;
     const sound=M.band.soundFor(rolled,m);
-    const header=[msg('gs-seat-'+seat),sound,list[k].name].filter(Boolean).join(' · ');
-    top('go-'+seat,'seq',{t,v:0},sound||msg('gs-seat-'+seat),
-      {kind:'jump',target:seat,accent:seat,motif:motif(list[k],pulse),detail:list[k].name});
+    const header=[msg('gs-seat-'+seat),rolled.who?.[t],sound,list[k].name].filter(Boolean).join(' · ');
+    top('go-'+seat,'seq',{t,v:0},[rolled.who?.[t]||msg('gs-seat-'+seat),sound].filter(Boolean).join(' · '),
+      {kind:'jump',target:seat,accent:seat,motif:motif(list[k],pulse),detail:list[k].name,...preview(seat)});
     const section=sec&&(i+1)+' · '+(sec.name||sec.role);
     const put=panel(seat,header,[sec&&msg('gs-install',{section}),auto&&msg('gs-generated'),sec&&msg('gs-chord-shared',{count:uses}),
       sec&&!playing&&msg('gs-out',{section:sec.name||sec.role})].filter(Boolean).join(' · '),seat);
@@ -185,6 +215,9 @@ function project(order){
       [choice('bars',motif(list[k],pulse).len/pulse.steps,steps(4))]);
     put('sound','member',{m,pin:true},msg('gs-voice'),{kind:'setting'},
       [choice('sound',(drum?'KIT:':'PATCH:')+sound,drum?machines:instruments)]);
+    if(seat==='lead'&&!M.band.singsWords(sound)){
+      put('sing','member',{m,pin:true,sound:'PATCH:Lead singer, sung',who:'SINGER'},msg('gs-sing'));
+    }
     const spec=g[maker[seat]];
     if(spec){
       const styles=M.band.playerStyles(t);
@@ -251,6 +284,10 @@ function project(order){
     }
   }
   for(const seat of model.extras){
+    const view=preview(seat);
+    top('go-'+seat,'sec.pick',{i:sec?(view.motif?.notes.length?i:view.first??i):-1},
+      [labelOf(seat),patchOf(seat)].filter(Boolean).join(' · '),
+      {kind:'jump',target:seat,accent:seat,detail:values[seat].plays,...view});
     const put=panel(seat,labelOf(seat),values[seat].sound,seat);
     if(sec) put('play','sec.player',{i,seat},msg('gs-in',{section:sec.name||sec.role}),{on:!sec.with||sec.with.includes(seat)});
     model.controls(put,seat,{patches,kits});
@@ -262,7 +299,14 @@ function project(order){
   model.controls(rules);
   rules('tuning','tuning',{},msg('gs-rule-tuning'),{kind:'setting'},null);
   slider('vary','vary',{},msg('gs-vary'),g.vary??50,0,100,'%');
-  for(const f of ['meter','chord','follow','sent']) rules(f,'pick',{f},msg('gs-'+f),{kind:'setting'},null);
+  // Keep original option indices. A cycle can span several bars but must
+  // come round with the meter. An incompatible choice breaks every later edit.
+  const cycle=values.theory?.rhythm;
+  const meters=M.band.meters.flatMap(({steps,name},value)=>cycle&&
+    S.FIELD('theory.rhythm').ok(cycle,null,{steps,meter:name,theory:values.theory})?[]:[{value,label:name}]);
+  rules('meter','pick',{f:'meter'},msg('gs-meter'),{kind:'setting'},
+    [choice('value',Math.max(0,M.band.meters.findIndex(p=>p.id===g.meter)),meters)]);
+  for(const f of ['chord','follow','sent']) rules(f,'pick',{f},msg('gs-'+f),{kind:'setting'},null);
   rules('each','each',{},msg('gs-each'),{kind:'setting'},null);
   const base=typeof g.parent==='string'?M.band.stellateGenre(g.parent):null;
   for(const name of Object.keys({...base?.dials,...g.dials})){
@@ -296,35 +340,79 @@ function timeline(song,hearing){
       for(const {seat,track} of song.band.added||[]) if(seat){
         playing[seat]={track,k:0,v:0,name:song.tracks[track]?.name,change:''};
       }
-      bars.push({index,section:s.label||s.role,bar:b+1,length:s.bars,playing});
+      bars.push({absolute:bars.length+1,index,section:s.label||s.role,bar:b+1,length:s.bars,playing});
     }
   }
   // Arrangement units count sixteen engine steps. A musical bar can
   // instead last twelve (3/4), or span several units in a compound meter.
   const scenes=new Map(song.scenes.map(s=>[s.id,s]));
+  const passes=new Map();
+  const mix=song.tracks.map(({patch,kit,level,pan,eq,sends,inserts,lang,groove,human,shuffle,decay})=>
+    JSON.stringify([patch,kit,level,pan,eq,sends,inserts,lang,groove,human,shuffle,decay]));
   let at=0;
-  for(const u of song.sections){
-    const scene=scenes.get(u.scene);
-    const n=Math.round(u.bars*(u.repeat||1)*16/pulse.transport);
-    for(let b=0;b<n&&at<bars.length;b++,at++){
-      const here=bars[at];
-      for(const [seat,p] of Object.entries(here.playing)){
-        const tr=song.tracks[p.track], pat=tr?.patterns[scene?.pats[p.track]];
-        const start=b*pulse.steps;
-        if(!pat||tr.mute||!pat.notes?.some(x=>{
-          const offset=(start-x.s+pat.len)%pat.len;
-          return offset<(x.l||1)||pat.len-offset<pulse.steps;
-        })) delete here.playing[seat];
-        else p.sweeping=pat.lanes?.some(l=>l.dst==='CUTOFF');
+  for(const [j,u] of song.sections.entries()){
+    const scene=scenes.get(u.scene),unit=song.band?.units?.[j];
+    const count=unit?.bars??Math.round(u.bars*(u.repeat||1)*16/pulse.transport);
+    const length=count*pulse.steps;
+    for(const [seat,p] of Object.entries(bars[at]?.playing||{})){
+      const tr=song.tracks[p.track], pat=tr?.patterns[scene?.pats[p.track]];
+      const before=passes.get(pat)||0;
+      const rows=series(count).map(()=>[]);
+      if(pat?.len&&!tr.mute&&tr.level!==0){
+        const loops=Math.ceil(length/pat.len);
+        for(let pass=0;pass<loops;pass++){
+          const notes=M.band.notesAtPass(pat,pass,{song,tr,drum:tr.mode==='DRUMS',before});
+          for(const n of notes){
+            const s=pass*pat.len+n.s;
+            if(s>=length||n.v===0||n.p===0) continue;
+            for(let k=Math.floor(s/pulse.steps);k<count&&k*pulse.steps<s+(n.l||1);k++)
+              rows[k].push({...n,s:s-k*pulse.steps,...(k*pulse.steps>s?{w:undefined}:{})});
+          }
+        }
+        passes.set(pat,before+loops);
+      }
+      for(const [k,notes] of rows.entries()){
+        const playing=bars[at+k]?.playing;
+        if(!playing) break;
+        if(!notes.length){delete playing[seat];continue;}
+        const lanes=(pat.lanes||[]).filter(l=>l.on!==0).map(({dst,vals})=>
+          [dst,series(pulse.steps).map(t=>vals[(k*pulse.steps+t)%vals.length])]);
+        Object.assign(playing[seat],{notes,sweeping:lanes.some(([dst])=>dst==='CUTOFF'),player:tr.name,sound:tr.sound,
+          events:JSON.stringify([notes,lanes]),mix:mix[p.track]});
       }
     }
-    if(at>=bars.length) break;
+    at+=count;
   }
-  return {bars,pulse};
+  const {bpm,swing,swingDiv,meter,tuning,fx,buses,master}=song;
+  return {bars,pulse,global:JSON.stringify([bpm,swing,swingDiv,meter,tuning,fx,buses,master]),tempo:song.tempo||[]};
+}
+// Compare played passes, never unused patterns, edit history or console
+// restore snapshots. A changed score is evidence of a playback change,
+// not a guarantee that a human can perceive it.
+function compare(before,after,place,scope){
+  const changes=[];
+  const tempoAt=(score,b)=>{
+    const t=b*score.pulse.transport/16, curve=score.tempo;
+    const point=curve.findLast(q=>q.bar<=t);
+    return JSON.stringify([point,point?.to==='LINE'&&curve.find(q=>q.bar>t),curve.filter(q=>q.bar>t&&q.bar<t+score.pulse.transport/16)]);
+  };
+  for(let b=0;b<Math.max(before.bars.length,after.bars.length);b++){
+    const a=before.bars[b],z=after.bars[b],bar=z||a;
+    const players=[];
+    for(const seat of new Set([...Object.keys(a?.playing||{}),...Object.keys(z?.playing||{})])){
+      const prev=a?.playing[seat],next=z?.playing[seat];
+      if(prev?.events!==next?.events||prev?.mix!==next?.mix)
+        players.push({seat,name:(next||prev).player});
+    }
+    const global=before.global!==after.global||tempoAt(before,b)!==tempoAt(after,b);
+    if(global||players.length||!a||!z) changes.push({absolute:b+1,index:bar.index,bar:bar.bar,section:bar.section,players,global});
+  }
+  const {source,condition}=place.meta;
+  return {key:place.key,label:place.label,source,condition,scope,changes};
 }
 // The document is published before the engine takes it. Keep the old
 // cursor until the next transport boundary, without rebuilding the map.
-function clock(){
+function clock(score){
   let last,current,queued,edge;
   return (position=M.heardSteps?.()??M.transport?.posSteps??0)=>{
     const hearing=A.designGenreHearing();
@@ -332,7 +420,7 @@ function clock(){
     const tick=Math.floor(position/16);
     if(queued&&tick!==edge){current=queued;queued=null;}
     if(last!==M.song){
-      const next=timeline(M.song,hearing);
+      const next=score();
       if(current&&M.transport?.playing){queued=next;edge=tick;}
       else current=next;
       last=M.song;
@@ -352,8 +440,16 @@ function recipe(){
   const {seats}=W.S88GenreStudio.sourceRules(initial);
   const order=seats.map((seat,t)=>({seat,t,...W.S88GenreStudio.priority(initial,seat,(t+1)%4)}))
     .sort((a,b)=>b.weight-a.weight);
+  let rendered,publication,impact,revision=0;
+  const listeners=new Set();
+  function score(){
+    const hearing=A.designGenreHearing();
+    if(!hearing) return null;
+    if(publication!==M.song){rendered=timeline(M.song,hearing);publication=M.song;}
+    return rendered;
+  }
   const map=W.S88CommandGraph.compileMap(C.surface,{
-    project:()=>project(order),
+    project:()=>project(order,score()),
     views:[{key:'studio',label:initial.name,role:'genre'}]
   });
   const history={
@@ -362,12 +458,14 @@ function recipe(){
   };
   // Atlas and the mounted controls both ask for the map on a command.
   // Resolve the hundreds of cells only once for the same draft.
-  let signature,items;
+  let signature,items,shown;
   function read(){
     const D=A.designGenreParts;
     const current=JSON.stringify([D.current(),D.selSec(),A.designGenreHearing(),A.designGenreForm(),
       history.canUndo,history.canRedo,W.S88L10n.lang()]);
-    if(current===signature) return items;
+    const take=score();
+    if(current===signature&&shown===take) return items;
+    shown=take;
     items=map.read().map(item=>{
       const {on,locked}=/** @type {Record<string,unknown>} */ (item.meta);
       return {...item,pressed:on??item.pressed,enabled:item.enabled&&!locked};
@@ -388,7 +486,18 @@ function recipe(){
       await C.exec(place.command,place.bind,{confirmed:true});
       return M.song===before?{ok:false,why:msg('gs-failed')}:{ok:true};
     }
+    const before=score(),previous=M.song;
     const result=await map.run(key,values,how);
+    if(result.ok&&(audition||place.command==='design.genre.hearStop')){revision++;impact=null;}
+    else if(result.ok&&before&&!place.meta.target&&place.command!=='design.genre.sec.pick'&&!place.meta.saved){
+      const token=++revision;
+      impact=null;
+      void A.designGenreSettled().then(()=>{
+        if(token!==revision||hearing.i!==A.designGenreHearing()?.i||previous===M.song) return;
+        impact=compare(before,score(),place,hearing.i);
+        for(const notify of listeners) notify();
+      });
+    }
     if(result.ok && audition && !stopping && !A.designGenreHearing())
       return {ok:false,why:msg('gs-failed')};
     if(result.ok && place.meta.saved && (A.designGenreParts.current().dirty ||
@@ -398,7 +507,13 @@ function recipe(){
     return result;
   }
   const coverage=()=>W.S88GenreStudio.sourceRules(A.designGenreParts.current().genre).coverage(read());
-  return {...map,read,run,history,order,now:clock(),coverage};
+  function subscribe(fn){
+    const off=map.subscribe(fn);
+    listeners.add(fn);
+    return ()=>{listeners.delete(fn);off();};
+  }
+  return {...map,read,run,subscribe,history,order,now:clock(score),coverage,impact:()=>impact,
+    voices:()=>score()?.bars||[]};
 }
 W.S88GenreStudio.recipe=recipe;
 })(window);

@@ -65,6 +65,36 @@ const stepsOf = g => band().pulse(g?.meter).steps;
 const fit = (s, n) => (String(s || '') + '.'.repeat(n)).slice(0, n);
 // Count against the original meter before resizing a theme.
 const barsOf = (/** @type {string | undefined} */ s, n = stepsOf(draft())) => Math.max(1, Math.min(4, Math.ceil(String(s || '').length / n)));   // (a line runs up to four bars)
+/** @param {string} t @param {number} old @param {number} n */
+const fitBars = (t,old,n) => Array.from({ length: barsOf(t, old) }, (_, i) => fit(t.slice(i * old, (i + 1) * old), n)).join('');
+/** @param {BandGenre} g @param {number} old */
+function refitParts(g,old) {
+  const n = stepsOf(g), refit = (/** @type {string} */ t) => fitBars(t,old,n);
+  // Keep every bar aligned with its old boundary, including secondary parts.
+  for (const bank of Object.values(g.choose?.themes || {})) bank.forEach((t,i) => { bank[i] = refit(t); });
+  for (const part of g.extras || []) {
+    if (part.theme) part.theme = refit(part.theme);
+    for (const [lane,hits] of Object.entries(part.lanes || {}))
+      if (part.lanes) part.lanes[lane] = hits.filter(h => h.at % old < n).map(h => ({...h,at: Math.floor(h.at / old) * n + h.at % old}));
+  }
+  for (const lanes of [...(g.then || []), g.always, g.never,
+    ...(g.sections || []).map(q => !q.own?.meter && q.own?.groove), ...(g.choose?.drums || []).map(x => x.lanes)]) {
+    if (!lanes) continue;
+    for (const hits of Object.values(lanes)) for (let j = hits.length-1; j >= 0; --j) {
+      const h = hits[j]; if ((typeof h === 'number' ? h : h.at) >= n) hits.splice(j,1);
+    }
+  }
+  for (const chance of Object.values(g.chance || {}))
+    for (const step of Object.keys(chance)) if (+step >= n) delete chance[+step];
+}
+// Older drafts refitted only the four main parts. Repair the secondary
+// patterns only when the original bar width is known and a line overflows.
+/** @param {BandGenre} g */
+function repairParts(g) {
+  if (!g.as || !g.extras?.some(x => !x.written && (x.theme?.length || 0) > 4 * stepsOf(g))) return;
+  const original = factory(g.as);
+  if (original && stepsOf(original) > stepsOf(g)) refitParts(g,stepsOf(original));
+}
 /** a theme fitted to its bars at the genre's steps @param {BandGenre} g @param {string | undefined} s */
 const fitT = (g, s) => fit(s || '', stepsOf(g) * barsOf(s, stepsOf(g)));
 /** the steps of chair t's theme @param {number} t */
@@ -112,6 +142,7 @@ const BLANK = () => /** @type {BandGenre} */ ({ name: 'MY GENRE', family: 'YOURS
   glue: 4, trim: [0, 0, 0, 0], tone: [0, 0, 0, 0], colour: [], x: 0.5, y: 0.5, placed: 'map', order: 0, parent: null, kin: [], year: new Date().getFullYear(), place: '', yearSource: 'common' });
 /** @param {BandGenre} g */
 const open = g => { const d = /** @type {BandGenre} */ (clone(g)); const n = stepsOf(d), fitN = (/** @type {string} */ t) => fit(t, n * barsOf(t, n)); d.themes = [0, 1, 2].map(i => fitN((d.themes || [])[i])); d.drums = Object.assign({}, d.drums || {}); d.cycles = (d.cycles || [[0, 0, 0, 0]]).slice(0, 3).map(c => c.slice()); while (d.cycles.length < 3) d.cycles.push(d.cycles[0].slice());
+  repairParts(d);
   if (d.tunes) d.tunes.forEach(l => l.forEach(x => { x.text = fitN(x.text); }));
   if (d.changes) { if (!d.progs) d.progs = band().genreParts(d).progs.map(p => ({ name: p.name, chords: p.chords.map(c => keptChord(c, bpbOf(d))) })); delete d.changes; }   // (a chord's quality and a bar's second chord are a progression's)
   if (d.progs || d.tunes || d.beats) settle(d, null);
@@ -588,9 +619,15 @@ C.defs('design', [
       const v = q.list[clamp(idx, 0, q.list.length - 1)] || '', G = /** @type {Record<string, any>} */ (g);
       const old = stepsOf(g);
       if (q.f === 'key') g.key = KEYS.indexOf(v); else if (q.f === 'secbars') g.secbars = +v; else { if (G[q.f] !== v) { if (q.f === 'plan') delete g.form; if (q.f === 'mode') delete g.scale; } G[q.f] = v; }
-      if (q.f === 'meter') { const n = stepsOf(g), refit = (/** @type {string} */ t) => Array.from({ length: barsOf(t, old) }, (_, i) => fit(t.slice(i * old, (i + 1) * old), n)).join('');
+      if (q.f === 'meter') { const n = stepsOf(g), refit = (/** @type {string} */ t) => fitBars(t,old,n);
         g.themes = g.themes.map(refit); for (const l of Object.keys(g.drums)) g.drums[l] = fit(g.drums[l], n); [0, 1, 2].forEach(t => refitVars(g, t));
-        (g.tunes || []).forEach(l => l.forEach(x => { x.text = refit(x.text); })); for (const b of g.beats || []) for (const l of Object.keys(b.lanes)) b.lanes[l] = fit(b.lanes[l], n); } }) },
+        refitParts(g,old);
+        (g.tunes || []).forEach(l => l.forEach(x => {
+          x.text = refit(x.text);
+          if (x.slide) x.slide = refit(x.slide);
+          if (x.accent) x.accent = refit(x.accent);
+        }));
+        for (const b of g.beats || []) for (const l of Object.keys(b.lanes)) b.lanes[l] = fit(b.lanes[l], n); } }) },
   { id: 'design.genre.num', args: { f: 'str', value: 'num' }, label: (c, a) => (/** @type {Record<string, { label: string }>} */ (NUMS)[String(a.f)] || { label: 'TEMPO AND SWING' }).label, noIcon: 'a number',
     when: (c, a) => has() && String(a.f) in NUMS, tip: (c, a) => (/** @type {Record<string, { tip: string }>} */ (NUMS)[String(a.f)] || { tip: 'Tempo, swing' }).tip,
     get: (c, a) => { const g = /** @type {Record<string, any> | null} */ (draft()); return g ? +g[String(a.f)] || 0 : 0; },
@@ -656,12 +693,22 @@ C.defs('design', [
   { id: 'design.genre.idiom', args: { value: 'str' }, label: 'WHOSE IDIOMS IT KEEPS', noIcon: 'typed', when: (c, a) => has() && (a.value === undefined || isFactory(String(a.value))), whyNot: () => 'Open a genre first, and name one of the factory\'s',
     tip: 'Keep another genre\'s kind of drummer, singer, form and mix', gen: () => has() ? { value: 'HOUSE' } : null,
     run: (c, a) => edit(g => { const f = /** @type {Record<string, any>} */ (factory(String(a.value))), G = /** @type {Record<string, any>} */ (g); for (const k of IDIOM) if (f[k] === undefined) delete G[k]; else G[k] = clone(f[k]); G.as = f.name; }) },
+  { id: 'design.genre.lyrics', args: { part: 'str', value: 'str' }, label: 'EDIT LYRICS', noIcon: 'text',
+    when: (c,a) => has() && ['verse','chorus','bridge'].includes(a.part) && !!String(a.value ?? 'x').trim(),
+    whyNot: () => 'Write at least one line', tip: 'One line per phrase. Separate syllables with hyphens.',
+    gen: () => has() ? {part:'verse', value:'one more sun-rise'} : null,
+    run: (c,a) => edit(g => {
+      const {lang,text} = band().lyricBankOf(g);
+      const lines = String(a.value).split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+      g.words = {lang,text:{...clone(text), [a.part]:lines}};
+    }) },
   { id: 'design.genre.parameter', args: { path: 'str', slot: 'str?', value: 'any' }, label: 'EDIT GENRE RULE', noIcon: 'typed',
     when: (c,a) => has() && !!window.S88GenreSpl?.FIELD(String(a.path)),
     tip: (c,a) => window.S88GenreSpl?.FIELD(String(a.path))?.about || 'Change a rule while keeping the pattern bank',
     gen: () => has() ? { path:'feel.loose', value:true } : null,
     run: (c,a) => {
       const g = clone(/** @type {BandGenre} */ (draft()));
+      repairParts(g);
       window.S88GenreSpl.revise(g, fieldsOf(g), a.path, a.slot, a.value, { tuning: (/** @type {string} */ n) => window.S88D.tuningNamed(n) });
       edit(target => {
         for (const key of Object.keys(target)) if (!Object.hasOwn(g,key)) delete target[key];

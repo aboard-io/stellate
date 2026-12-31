@@ -562,6 +562,7 @@ interface BandApi {
   mixProfile(g: BandGenreRef | string): BandFullProfile | null;
   eqProfile(g: BandGenreRef | string): BandMixProfile | null;
   userGlue(genre: BandGenre | string): number | undefined;
+  userMix(genre: string): ((before: SongData, mixed: SongData) => void) | undefined;
   smartProfile(g: BandGenreRef): BandSmartProfile | undefined;
   hasInsert(name: string): boolean;
   hasColour(type: string, part: string): boolean;
@@ -631,6 +632,7 @@ interface BandApi {
   arrangeSong(out: BandBuiltSong, g: BandGenre, gx: BandGx, units: BandUnits, lanesAt: Set<number>): void;
   fillOnCall(out: BandBuiltSong, gx: BandGx, units: BandUnits): void;
   LYRICS: Record<string, Record<string, BandLyricText>>;
+  singsWords(sound?: string | null): boolean;
   lyricBankOf(g: BandGenre): { key: string; lang: string; text: BandLyricText };
   syllables(text: string | null | undefined): string[];
   singWords(out: BandSong, t: number, units: BandUnits, bank: { lang: string; text: BandLyricText }, custom: string | null): number;

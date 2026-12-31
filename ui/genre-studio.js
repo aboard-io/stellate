@@ -142,7 +142,7 @@ function miniature(pat){
   const icon=svg('svg'),path=svg('path');
   icon.setAttribute('viewBox','0 0 100 26');
   icon.setAttribute('aria-hidden','true');
-  const ns=pat.notes.map(q=>q.n),low=Math.min(...ns,0),high=Math.max(...ns,7);
+  const ns=pat.notes.map(q=>q.n),low=ns.length?Math.min(...ns):0,high=ns.length?Math.max(...ns):7;
   path.setAttribute('d',pat.notes.map(q=>{
     const y=high===low?13:2+22*(high-q.n)/(high-low);
     return 'M'+(100*q.s/pat.len)+' '+y+'h'+Math.max(1.5,100*(q.l||1)/pat.len-.5);
@@ -171,20 +171,31 @@ function panel(items,send){
     const list=controls(kind);
     return !!list.length&&h('div',{class:cls},list.map(i=>h('button',{type:'button','data-accent':i.meta.accent,
       'aria-pressed':i.pressed==null?null:String(i.pressed),'data-key':i.key,
-      title:i.why||i.tip,disabled:!i.enabled,onclick:()=>send(i)},
+      title:i.why||i.meta.detail||i.tip,disabled:!i.enabled,onclick:()=>send(i)},
       i.meta.motif&&miniature(i.meta.motif),h('b',{},i.label),h('small',{},i.meta.detail))));
   }
   function control(item){
     const f=item.fields[0];
     if(!f) return P.mapControl(item,send);
+    if(item.meta.kind==='lyrics'){
+      const area=/** @type {HTMLTextAreaElement} */ (h('textarea',{'data-key':item.key,rows:4,
+        required:f.required,'aria-label':item.label,dir:'auto'}));
+      area.value=f.value;
+      return h('form',{onsubmit:e=>{
+        e.preventDefault();
+        if(f.required&&!area.value.trim()) return;
+        area.blur?.();
+        return send(item,{value:area.value.trim()});
+      }},h('label',{},h('b',{},item.label),area),P.action(msg('gs-apply-words'),{type:'submit',disabled:!item.enabled}));
+    }
     if(f.kind==='text'){
       const input=/** @type {HTMLInputElement} */ (h('input',{value:f.value,'data-key':item.key,'aria-label':item.label,
         required:true,maxlength:item.meta.max,spellcheck:'false'}));
       return h('form',{onsubmit:e=>{e.preventDefault();input.blur?.();return send(item,{[f.name]:input.value});}},
         input,P.action(item.label,{type:'submit',disabled:!item.enabled}));
     }
-    if(f.kind==='number') return h('div',{title:item.meta.description},P.mapControl(item,send));
-    return h('label',{class:'gs-field',title:item.why||item.meta.description||item.tip},h('b',{},item.label),
+    if(f.kind==='number') return h('div',{title:item.meta.condition||item.meta.description},P.mapControl(item,send));
+    return h('label',{class:'gs-field',title:item.why||item.meta.condition||item.meta.description||item.tip},h('b',{},item.label),
       f.choices.length>8?h('select',{'data-key':item.key,disabled:!item.enabled,
         onchange:e=>send(item,{[f.name]:f.choices[e.target.value].value})},
         f.choices.map((c,n)=>h('option',{value:n,selected:c.value===f.value},c.label))):P.mapControl(item,send));
@@ -206,7 +217,7 @@ function panel(items,send){
   const sheet=cells.length&&grid(cells,send);
   return h('article',{'data-part':items[0].group,'data-accent':accent},
     !items[0].meta.saved&&h('h3',{},title),!items[0].meta.saved&&about&&h('small',{},about),tiles('jump','gs-bank gs-jumps'),tiles('tile','gs-bank'),tiles('chord','gs-chords'),
-    row('tools'),row('write'),row('setting','gs-settings'),
+    row('tools'),row('lyrics','gs-lyrics'),row('write'),row('setting','gs-settings'),
     !!controls('sweep').length&&h('div',{class:'gs-sweeps'},h('b',{},msg('gs-automation')),
       h('small',{},msg('gs-sweep-help')),row('sweep','gs-settings')),
     !!controls('tone').length&&h('div',{class:'gs-motion'},h('b',{},msg('gs-cycle')),
@@ -261,8 +272,10 @@ function editor(box,map,back,host){
       meters.set(i.bind.seat,{info,button,muted:i.pressed});
       return button;
     }));
+    const impact=map.impact?.(),cue=h('output',{class:'gs-impact','aria-live':'polite'});
+    const affected=new Set(impact?.changes.map(c=>c.index));
     const articles=[...groups.values()].map(list=>panel(list,send));
-    body.replaceChildren(head,monitor,panel(tools.filter(i=>!['tools','monitor'].includes(i.meta.kind)),send),...articles);
+    body.replaceChildren(head,h('div',{class:'gs-live'},monitor,cue),panel(tools.filter(i=>!['tools','monitor'].includes(i.meta.kind)),send),...articles);
     const sections=new Map(),lines=[];
     for(const el of articles){
       const group=el.dataset.part,list=groups.get(group);
@@ -276,12 +289,21 @@ function editor(box,map,back,host){
         for(const button of el.querySelectorAll('button')) if(lookup.has(button.dataset.key)) sections.set(lookup.get(button.dataset.key),button);
       }
     }
+    for(const [index,button] of sections) button.classList.toggle('gs-affected',affected.has(index));
     let previous,lastParts;
     update=()=>{
       const now=map.now?.(),stamp=now?[now.absolute,now.beat,now.index].join('/'):'';
       if(stamp!==previous||lastParts!==now?.playing){
         lastParts=now?.playing;
         previous=stamp;
+        if(impact){
+          const at=impact.changes.find(c=>c.absolute>=(now?.absolute||1))||impact.changes[0];
+          const label=impact.label;
+          const text=at?msg('gs-impact',{label,section:at.section,bar:at.absolute,
+            players:at.players.map(p=>p.name).join(', ')||msg('gs-whole-mix')}):
+            [msg(impact.scope==null?'gs-no-change':'gs-no-loop-change',{label}),impact.condition].filter(Boolean).join(' ');
+          if(cue.textContent!==text) cue.textContent=text;
+        }
         position.textContent=now?msg('gs-now',{section:(now.index+1)+' · '+now.section,bar:now.bar,bars:now.length,beat:now.beat}):msg('gs-ready');
         for(const [index,button] of sections) button.classList.toggle('gs-playing',index===now?.index);
         for(const [seat,{info,button,muted}] of meters){
@@ -314,7 +336,7 @@ function editor(box,map,back,host){
       focus.key&&e.dataset.key===focus.key || focus.k&&e.dataset.k===focus.k)?.focus({preventScroll:true});
   }
   function paint(){
-    if(dirty&&!busy&&!P.dragging&&!P.typing&&document.activeElement?.tagName!=='INPUT'){dirty=false;draw();}
+    if(dirty&&!busy&&!P.dragging&&!P.typing&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName||'')){dirty=false;draw();}
     update();
     frame=requestAnimationFrame(paint);
   }

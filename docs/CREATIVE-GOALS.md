@@ -109,6 +109,23 @@ Run `node tools/rehearse.mjs genre-coverage`. For a single case run `node tools/
 - The live rehearsal changes one control per distinct generated rule or tuning path, checks the value, compares the playing arrangement at seed 88, then undoes it and checks both draft and music. It excludes text fields and measures the pattern grids and other specialized actions separately. A saved setting can leave the music identical when its player rests or its condition never occurs. A score difference alone cannot establish audibility or musical quality.
 - Known limits include per-hit chance editing, alternate drum bars, writing independent melodic parts for extra players, and editing a generator’s full library of figures. These remain available in the genre source.
 
+### Where a genre edit lands
+
+After `await A.designGenreSettled()`, inspect `recipe.impact()` on the same map instance that received the edit. Each change has an absolute bar (one-based within the audition), section index, local bar and affected players. The studio shows the next changed bar and marks affected sections. The comparison follows installed scenes and pattern passes. It excludes unused notes, muted parts and console restore data. It measures differences in the compiled performance. It cannot measure perceptual loudness, masking or effect tails.
+
+At seed 88 the 64 formerly unchanged probes break down as follows. The rehearsal keeps their source paths and checks that each repaired probe changes playback and every unchanged one carries a condition.
+
+| Take | Changed now | Still conditional | Examples |
+| --- | ---: | ---: | --- |
+| Acid House | 5 | 11 | Drum tone at bar 1, accompaniment, filter and exciter at bar 33 |
+| Minuet | 2 | 8 | Harpsichord at bar 1, violin settling at bar 19 |
+| Shaabi | 1 | 15 | Drum tone at bar 9 |
+| Drone | 3 | 19 | Cello chorus at bar 1, lead chorus and exciter at bar 29 |
+
+The other 53 probes include 9 cast choices, 8 form defaults superseded by sections, 6 settings for a missing accompaniment player, 14 harmony choices, 4 walking bass choices, 4 drummer responses, 2 melody weights or bounds, 2 played-phrase rules, 2 scale choices, 1 accompaniment mode and 1 key change. An explanation means a known prerequisite or equivalent result on this take. It does not prove that every combination of rules works. See `tests/genre-rule-performance.test.mjs` for paired examples and `tests/genre-studio-mix.test.mjs` for checks after the console.
+
+`recipe.voices()` follows the current audition. Each bar lists sounding players and the notes and syllables actually assigned to them. For Afrobeats, audition and choose Second Voice to reach Hook. Edit shared lines, a section override or the singer’s own words. Clear an override to resume shared words. The instrument cast can differ from the script. Use Switch lead to singer to hear the lead sing too. Meter edits fit each source bar separately. Steps past a shorter bar’s end are trimmed, and Undo restores them.
+
 ### Studying a compiled score
 
 The [score map](../ui/genre-studio-map.js) and its [musical goals](../ui/genre-studio-music.js) remain available for headless rehearsals on a realized song. These operate on notes and clips after compilation.

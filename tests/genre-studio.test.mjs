@@ -52,6 +52,59 @@ assert.equal(draft().tunes[2].length,2);
 assert((await studio.run('rules-bpm',{value:110})).ok);
 assert.equal(draft().bpm,110);
 await container.querySelector('header').querySelector('button').onclick();
+// Previously the last bar of counter.line still ran to step 52 (or later)
+// after changing to a twelve-step measure. The next unrelated edit threw.
+for(const name of ['JAZZ-FUNK','FM SOUL','FUGUE','GIRL GROUP']){
+  await choose(name);
+  const line=()=>window.S88GenreSpl.read(draft()).counter.line;
+  const was=JSON.stringify(line());
+  assert(line().some(([s])=>s===52));
+  const oldParts=structuredClone(draft().extras);
+  await pick('rules-meter','3/4');
+  assert(line().every(([s,,l])=>s+l<=48));
+  assert((await studio.run('form-tempo0',{value:89})).ok);
+  await click('studio-undo');
+  await click('studio-undo');
+  assert.equal(JSON.stringify(line()),was);
+  if(name==='JAZZ-FUNK'){
+    await pick('rules-meter','3/4');
+    draft().extras=oldParts; // Simulate a saved draft from before secondary parts were resized.
+    assert((await studio.run('form-tempo0',{value:90})).ok);
+    assert(line().every(([s,,l])=>s+l<=48));
+  }
+  await container.querySelector('header').querySelector('button').onclick();
+}
+await choose('AFROBEATS');
+await click('studio-hear');
+assert.equal(studio.read().filter(i=>i.meta.kind==='jump').length,7);
+const sung=()=>studio.voices()[4].playing.voice.notes.map(n=>n.w).filter(Boolean);
+const originalWords=sung();
+const write=async(key,value)=>{
+  const form=panel('lyrics').querySelectorAll('form').find(f=>f.querySelector('textarea').dataset.key===key);
+  form.querySelector('textarea').value=value;
+  assert(await form.onsubmit({preventDefault(){}}));
+  await A.designGenreSettled();
+  frame();
+};
+await write('lyrics-chorus','see the stars\ncount the days');
+assert.deepEqual(draft().words.text.chorus,['see the stars','count the days']);
+assert.equal(studio.impact().changes[0].absolute,5);
+assert.equal(sung()[0],'see');
+assert.match(container.querySelector('.gs-impact').textContent,/HOOK.*5.*SECOND VOICE/);
+await click('studio-go-voice');
+assert.equal(A.designGenreParts.selSec(),1);
+assert(studio.read().find(i=>i.key==='studio-go-voice').meta.motif.notes.some(n=>n.w==='see'));
+await write('lyrics-section','one more time');
+assert.equal(sung()[0],'one');
+assert.deepEqual(studio.impact().changes.map(b=>b.absolute),[5,6,7,8,9,10,11,12]);
+await write('lyrics-voice','sing aloud');
+assert.equal(sung()[0],'sing');
+await write('lyrics-voice','');
+assert.equal(sung()[0],'one');
+for(let k=0;k<4;k++){await click('studio-undo');await A.designGenreSettled();frame();}
+assert.deepEqual(sung(),originalWords);
+await click('studio-stop');
+await container.querySelector('header').querySelector('button').onclick();
 for(const name of ['MINUET','SHAABI','GAMELAN','DRONE','BLUEGRASS','ACID HOUSE']){
   await choose(name);
   assert.equal(draft().parent,name);
@@ -199,4 +252,4 @@ assert.equal(arranged,true);
 assert.equal(JSON.stringify(M.song.tracks),heard);
 lab.stop();
 assert.equal(container.childNodes.length,0);
-console.log('Six genre drafts, map controls, note gestures, variation, preview and Arrange passed.');
+console.log('Genre drafts, meter, sung parts, lyrics, map controls, note gestures, variation, preview and Arrange passed.');
