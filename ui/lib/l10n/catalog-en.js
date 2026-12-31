@@ -23600,6 +23600,7 @@ tree-macro-mode = Macro mode
 tree-made = Made
 tree-made-of = Made of
 tree-magnet = Magnet
+tree-main = Main
 tree-mains = Mains
 tree-maj = Maj
 tree-maj7 = MAJ7

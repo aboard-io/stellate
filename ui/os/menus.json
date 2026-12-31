@@ -215,7 +215,7 @@
 "mix.limiter": "Mix > Limiter",
 "mix.bus": "Mix > On",
 "mix.dither": "Mix > Dither",
-"song.master": "Mix > Master",
+"song.master": "Mix > Main",
 "mix.flat": "Mix > Flat mix",
 "track.width": "Track > Level > Width",
 "track.studio": "Track > Studio as the instrument",

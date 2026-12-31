@@ -6867,6 +6867,9 @@ tree-made-of = Made of
 # Room > Tape > Head > Set
 tree-magnet = Magnet
 
+# Mix > Main
+tree-main = Main
+
 # Room > Tape > Head > Set
 tree-mains = Mains
 
