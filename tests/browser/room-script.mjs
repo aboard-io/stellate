@@ -10,7 +10,7 @@ try {
   await page.goto(home('')); await page.waitForFunction(() => window.S88Surface && window.S88Surface.whole, null, { timeout: 60000 });
   const enter = id => page.evaluate(i => window.S88Surface.page.g.enter(i), id), run = async () => { await page.click('[data-k=script-run]'); await page.waitForFunction(() => { const b = document.querySelector('[data-k=script-run]'); return b && !b.disabled && document.querySelector('.r-script [role=status]'); }); }, side = () => page.locator('.r-script .beside').innerText();
   const state = () => page.evaluate(() => ({ bpm: window.S88.song.bpm, steps: window.S88Doc.history.length, fx: window.S88.song.tracks[4].inserts.length }));
-  await page.evaluate(() => { window.S88Surface.page.g.U.t = 4; }); await enter('spl:effects/echo'); await page.waitForSelector('.r-script [data-k=script-text] .cm-content');
+  await page.evaluate(() => { window.S88Surface.page.g.U.t = 4; }); await enter('spl:effects/string'); await page.waitForSelector('.r-script [data-k=script-text] .cm-content');
 
   const was = await state(); await run(); let now = await state(); assert.equal(now.fx, was.fx + 1, 'the effect is on the chosen sound'); assert.equal(now.steps, was.steps + 1, 'one step of undo'); assert.match(await side(), /an effect put on it/);
   await page.keyboard.press('Meta+z'); if ((await state()).fx !== was.fx) await page.evaluate(() => window.S88C.exec('edit.undo', {})); assert.deepEqual(await state(), was, 'undone');

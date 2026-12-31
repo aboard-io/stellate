@@ -330,7 +330,6 @@ function mount(parent, opts = {}) {
     { key: 'Ctrl-Space', run: CM.startCompletion },
   ];
   if (opts.onRun) customKeys.push({ key: 'Mod-Enter', run: () => { opts.onRun?.(); return true; } });
-  if (opts.onFormat) customKeys.push({ key: 'Shift-Alt-f', run: () => { opts.onFormat?.(); return true; } });
   customKeys.push({ key: 'Escape', run: (/** @type {CmView} */ v) => { if (CM.completionStatus(v.state) === 'active') return false; v.setTabFocusMode(TAB_LEAVES); return true; } });
 
   const extensions = [
@@ -376,6 +375,12 @@ function mount(parent, opts = {}) {
       keydown(/** @type {KeyboardEvent} */ e) {
         // Keep Studio shortcuts from stealing keys typed inside the code editor.
         e.stopPropagation();
+        // (Alt makes another letter of F on a Mac, so the key is known by its place)
+        if (opts.onFormat && e.shiftKey && e.altKey && !e.metaKey && !e.ctrlKey && e.code === 'KeyF') {
+          e.preventDefault();
+          opts.onFormat();
+          return true;
+        }
         return false;
       },
     }),

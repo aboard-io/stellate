@@ -305,6 +305,8 @@ root.S88Rooms.made.script = async (el, g, id) => {
   const rawMine = /^(?:spl:mine|macros)\//.test(id) ? id.replace(/^(?:spl:mine|macros)\//, '') : null;
   const mine = rawMine ? (own.find ? own.find(rawMine) || rawMine : rawMine) : null;
   const e = g.browse.get(id), path = e && e.src && e.src.path; let name = mine || (e ? e.name : msg('script-new-script')), first = mine ? own.get(mine) || EMPTY : EMPTY, busy = '', hearing = false, last = null, made = null, values = {}, result = null, timer = 0, gone = false;
+  // (an address of a script that is not in the library is told, never opened as an empty one)
+  if (!e && !mine && /^spl:/.test(id) && read(DRAFT)[id] == null) throw new Error(msg('script-its-file-is-not-here'));
   if (path) { const r = await fetch(path); if (!r.ok) throw new Error(msg('script-its-file-is-not-here')); first = (await r.text()).replace(/\r/g, ''); }
   const BEFORE = id + ' before the builder', draft = read(DRAFT)[id], bar = h('div', { class: 'rbar pairs' }), side = h('div', { class: 'beside', 'data-scroll': 'side' });
   const desk = document.createElement('div');

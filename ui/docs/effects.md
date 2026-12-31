@@ -263,7 +263,7 @@ turn("REPEATS", again_.value)
 
 `lag(signal, amount)` does the same for a signal that changes at every sample. It starts from 0. `slideKnob(KNOB)` moves a knob evenly across each block, for use with `automation step`.
 
-Read [Echo](#spl:effects/echo/in), [Tape](#spl:effects/tape/in), [Flanger](#spl:effects/flanger/in) and [Plucked string](#spl:effects/plucked-string/in) for larger effects made of lines.
+Read [Second string](#spl:effects/string/in) for a larger effect made of lines.
 
 ## Filters
 
@@ -314,7 +314,7 @@ end
 design.use
 ```
 
-The forms with `When`, such as `lowpassWhen(gate, signal, hz, q)`, hold the filter still while the gate is 0. Read [Wah](#spl:effects/wah/in), [Formant](#spl:effects/formant/in) and [ZDF ladder](#spl:effects/zdf-ladder/in).
+The forms with `When`, such as `lowpassWhen(gate, signal, hz, q)`, hold the filter still while the gate is 0.
 
 ## Phases and the beat
 
@@ -402,8 +402,6 @@ end
 design.use
 ```
 
-Read [Compressor](#spl:effects/compressor/in), [Noise gate](#spl:effects/noise-gate/in), [De-esser](#spl:effects/de-esser/in) and [Look comp](#spl:effects/look-comp/in).
-
 ## Functions and copies
 
 A `def` takes numbers or lines, and ends with a `return` and a value. It reads the values that you pass to it and the names that it makes. Pass `scaled(KNOB)` or a line of the effect as an argument.
@@ -464,7 +462,7 @@ end
 design.use
 ```
 
-Listen for the three pitches that ring after each drum. Read [Eight strings](#spl:effects/eight-strings/in).
+Listen for the three pitches that ring after each drum.
 
 - A copy counts toward the limits. Three calls of a function with one line use three of the 8 lines, and their lengths add up.
 - A `state` starts at a fixed number, and a `line` has a fixed length.
@@ -733,7 +731,7 @@ end
 Line 4: What leaves this block comes back into it, a sample or more later. Put that loop inside the block, or read the delay with blockTap.
 ```
 
-`softClip(gain, bias, rate)` and `waveFold(gain, bias, rate)` have their own oversampling. Each stands on a line of its own before the first `let`, works on both sides, and takes a rate of 1, 2, 4 or 8. Read [Fuzz 2X](#spl:effects/fuzz-2x/in) and [Folder 2X](#spl:effects/folder-2x/in).
+`softClip(gain, bias, rate)` and `waveFold(gain, bias, rate)` have their own oversampling. Each stands on a line of its own before the first `let`, works on both sides, and takes a rate of 1, 2, 4 or 8.
 
 ## Grains
 
@@ -795,7 +793,7 @@ Listen for the chords an octave higher, in pieces that do not keep to the beat. 
 - The delay is never shorter than 1 ms, because `start` includes the time that a raised grain catches up.
 - A grain is a use of the ordinary functions, so it has no errors and no limits of its own. Two more grains cost about as much again.
 
-To make grains without writing a block, choose **Grain** in [Delaylab](delaylab.md). Read [Chopper](#spl:effects/chopper/in) for slices that keep to the beat.
+To make grains without writing a block, choose **Grain** in [Delaylab](delaylab.md).
 
 ## Bands
 
@@ -821,7 +819,7 @@ design.use
 
 Listen for the odd bands on one side and the even bands on the other.
 
-Each function returns a new set of bands. A vocoder uses `keyBands` to divide Input B, `bandLevels` to measure the bands of the track, and `multiplyBands` to put one on the other. Four sets can be in use at once. Read `left` and `right` in other statements only after `mixBands`. Read [Chaos vocoder](#spl:effects/chaos-vocoder/in) and [Band shuffle](#spl:effects/band-shuffle/in).
+Each function returns a new set of bands. A vocoder uses `keyBands` to divide Input B, `bandLevels` to measure the bands of the track, and `multiplyBands` to put one on the other. Four sets can be in use at once. Read `left` and `right` in other statements only after `mixBands`.
 
 ## Notes and a second input
 
@@ -861,7 +859,7 @@ end
 design.use
 ```
 
-Read [Second string](#spl:effects/string/in), [Key swell](#spl:effects/key-swell/in) and [Duck](#spl:effects/duck/in).
+Read [Second string](#spl:effects/string/in).
 
 ## The front of the effect
 
@@ -941,8 +939,6 @@ design.dsp name="SWAP" knobs=["P1", "P2", "P3", "P4"] nodes=[
 track.select track=2
 design.use
 ```
-
-Read [the tremolo patch](#spl:effects/patch-tremolo/in).
 
 ## Functions of an effect
 

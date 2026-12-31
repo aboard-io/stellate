@@ -40,3 +40,12 @@
   .r-script .ed .cm-content { white-space: break-spaces; overflow-wrap: anywhere; word-break: normal; flex-shrink: 1; min-width: 0 }
   .r-script .ed > .cm-editor, .r-script .cm-repl-host > .cm-editor { font-size: var(--said); -webkit-text-size-adjust: none }
 }
+
+/* a suggestion is as tall as a thumb */
+@media (pointer: coarse) {
+  .cm-tooltip.cm-tooltip-autocomplete > ul > li {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
