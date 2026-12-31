@@ -726,12 +726,37 @@ function recordings(ctx,id,nice,open) {
   show();
   return {nav,browse,shelf,show};
 }
+function namedRow(box,labels,caption=false) {
+  box.classList.add('lab-named');
+  if(caption) box.classList.add('lab-captioned');
+  [...box.children].forEach((e,i)=>e.append(h('span',{class:'lab-option-name'},labels[i])));
+  return box;
+}
+// Keep the full bank available without making a wall of response curves.
+// Use the original choice nodes so keyboard, help and automation IDs survive.
+function modelBank(box,parts,id) {
+  const buttons=[...box.children];
+  const summary=h('summary',{'data-k':id+'.models'},buttons.find(b=>b.getAttribute('aria-pressed')==='true')?.getAttribute('aria-label'));
+  const picker=h('details',{class:'lab-color-picker lab-model-picker'},summary);
+  for(const [label,items] of parts) {
+    const group=row(buttons.splice(0,items.length));
+    group.classList.add('lab-named');
+    if(label) picker.append(h('div',{class:'lab-subhead'},label));
+    picker.append(group);
+  }
+  picker.addEventListener('click',e=>{
+    if(e.target.closest('button')) { picker.open=false; summary.focus(); }
+  });
+  picker.show=box.show;
+  return picker;
+}
 function parameter(ctx,q,id,pick,read,choose) {
   const key=fieldKey(ctx,q);
   if(key==='loop-machine')
-    return choices(q.label,machines.map((m,i)=>[i,loopText(m),'loop-'+m]),read,choose,id);
+    return namedRow(choices(q.label,machines.map((m,i)=>[i,loopText(m),'loop-'+m]),read,choose,id),machines.map(m=>loopText(m)));
   if(key==='loop-reverse'||key==='loop-frozen') {
     const b=button(q.label,key,()=>choose(+!read()),icon(key==='loop-frozen'?'freeze':'reverse'));
+    b.append(h('span',{class:'lab-option-name'},loopText(key.slice(5))));
     b.dataset.k=id;
     b.show=()=>b.setAttribute('aria-pressed',String(!!read()));
     return b;
@@ -752,7 +777,7 @@ function parameter(ctx,q,id,pick,read,choose) {
     }
     if(['safe','even','ceiling','isolate','exception','through','freeze'].includes(key)) icons=['disable',key];
     const items=pick.map(([v,s],i)=>{
-      if(key==='wait'||key==='lockstep') return [v,s,i?'sync':'hz',i?s.replace(/ bars?$/,' 𝄀'):icon('time')];
+      if(key==='wait'||key==='lockstep') return [v,s,i?'sync':'hz',s];
       if(key==='copies'||key==='notches'||key==='note') return [v,s,key,s];
       const symbol=icons[i], context=kind+'-'+symbol;
       const ear=['drive-tape','dynamics-duck','space-duck','space-reverse','modulation-bucket',
@@ -765,12 +790,17 @@ function parameter(ctx,q,id,pick,read,choose) {
         : symbol==='disable'?h('span',{class:'lab-disabled'},icon(key)):icon(symbol);
       return [v,s,key==='tapcolour'?'tap-'+symbol:ear,art];
     });
-    const list=key.endsWith('-kind')?groups(ctx.sheet.lab.kind,items).flatMap(([,group])=>group):items;
+    const parts=key.endsWith('-kind')?groups(kind,items):null;
+    const list=parts?parts.flatMap(([,group])=>group):items;
     const box=choices(q.label,list,key==='delay-kind'?()=>tapMode(read())*100/3:read,choose,id);
-    if(['channel','glide','delay-kind','tapcolour','colour'].includes(key)) {
-      box.classList.add('lab-named','lab-options-'+key);
-      [...box.children].forEach((e,i)=>e.append(h('span',{class:'lab-option-name'},list[i][1])));
+    if(parts || ['channel','glide','tapcolour','colour','space','ir','join','band','plane','side','trigger','polarity',
+      'style','notes','when','safe','even','ceiling','isolate','exception','through','freeze'].includes(key)) {
+      const caption=!parts && !['channel','glide','tapcolour','colour'].includes(key);
+      namedRow(box,list.map(item=>item[1]),caption);
+      box.classList.add('lab-options-'+key);
+      if(parts && list.length>16) return modelBank(box,parts,id);
     }
+    if(['wait','lockstep','copies','notches'].includes(key)) box.classList.add('lab-captioned');
     if(key==='wait'||key==='lockstep') box.classList.add('lab-divisions');
     if(key.endsWith('-kind')) box.classList.add('lab-models');
     return box;
@@ -965,6 +995,7 @@ function loopControls(ctx,el,flow,block,column,control) {
   const put=(i,v)=>ctx.put(12*selected+i,v,'loop'+(++gesture));
   const action=(key,go)=>{
     const b=button(loopText(key),'loop-'+key,()=>{if(b.getAttribute('aria-disabled')!=='true') go();});
+    b.append(h('span',{class:'lab-option-name'},loopText(key)));
     b.dataset.k='looplab-'+key;
     return b;
   };
@@ -1030,7 +1061,7 @@ function loopControls(ctx,el,flow,block,column,control) {
     clear.setAttribute('aria-disabled',String(off||!l.state));
     const name=confirm?'confirm':'clear';
     clear.classList.toggle('confirm',confirm);
-    help(clear,loopText(name),'loop-'+name).replaceChildren(icon('loop-'+name));
+    help(clear,loopText(name),'loop-'+name).replaceChildren(icon('loop-'+name),h('span',{class:'lab-option-name'},loopText(name)));
     together.setAttribute('aria-disabled',String(off||loops.every(l=>l.state)));
     stop.setAttribute('aria-disabled',String(off||loops.every(l=>!l.state||l.state===4)));
     length.lock(!!l.state);
@@ -1052,6 +1083,9 @@ function loopControls(ctx,el,flow,block,column,control) {
       length=add(1);
       const bank=block('bank',length,row(one,add(6),add(7),undo,restore,clear));
       const machine=block('reference',add(2),add(3),add(4),add(9),add(10));
+      bank.dataset.section=loopText('select',{letter:tiles[selected].letter})+' · '+loopText('length');
+      machine.dataset.section=loopText('machine');
+      output.dataset.section=msg('output-label');
       for(const b of [bank,machine]) b.style.setProperty('--ink',inks[selected]);
       flow.replaceChildren(column(bank),column(machine,output));
     }
@@ -1435,7 +1469,7 @@ function board({ctx,sheet,control,shown,status}) {
     return [bank,loop,block('whole',add(3))];
   }
   function repeatNow() {
-    const press=button(msg('beat-now-label'),'now',()=>{});
+    const press=button(msg('beat-now-label'),'now',()=>{},[icon('now'),msg('beat-now-label')]);
     const hold=on=>{
       if(on===pressed) return;
       pressed=on;
@@ -1518,7 +1552,7 @@ function board({ctx,sheet,control,shown,status}) {
     });
     const lanes=choices(msg('beat-when-75'), names.map((t,i)=>[i,t,['level','filter','crush','pitch','pan','echo','room'][i]]),
       ()=>lane,i=>{lane=i;ctx.refresh();});
-    pane.append(lanes,add(217+row),cells);
+    pane.append(namedRow(lanes,names),add(217+row),cells);
   }
   function sliceOrder(cuts) {
     const rows=W.S88.rowsOf(ctx.x()), values=rows[7].trim().split(/ +/).map(Number);
@@ -1579,13 +1613,14 @@ function board({ctx,sheet,control,shown,status}) {
       const index=Math.round(p[at]*(Object.keys(q.marks).length-1)/100);
       const key=options[fieldKey(ctx,q)].split(' ')[index];
       const part=button(name(i)+' · '+W.S88FxShapes.markAt(q,p[at]),'part',()=>ctx.choose(i),
-        [name(i),icon(key)]);
+        [name(i),icon(key),!!p[at] && h('span',{class:'lab-stage-name'},W.S88FxShapes.markAt(q,p[at]))]);
       part.setAttribute('aria-pressed',String(i===selected));
       part.dataset.k=host.id+'.part.'+i;
       sortable(part,seq,seq.indexOf(i),zone);
       tabs.append(part);
     }
-    const stage=msg('stage-bank')+' · '+name(selected)+' · '+W.S88FxShapes.markAt(sheet.params[k],p[k]);
+    const stageName=msg('stage-bank')+' · '+name(selected);
+    const stage=['filter','drive'].includes(sheet.lab.kind)?stageName:stageName+' · '+W.S88FxShapes.markAt(sheet.params[k],p[k]);
     pane.dataset.section=stage;
     pane.setAttribute('aria-label',stage);
     pane.append(tabs,add(k));
@@ -1594,7 +1629,8 @@ function board({ctx,sheet,control,shown,status}) {
       input.append(add(209));
       for(const j of [4,5,6,7,8]) whole.append(add(j));
     } else if(space) {
-      front.append(add(4),add(7));
+      front.append(add(7));
+      pane.append(add(4));
       const model=Math.round(p[4]*.11);
       if(model===10) {
         whole.append(add(53));
@@ -1616,6 +1652,7 @@ function board({ctx,sheet,control,shown,status}) {
       const seams=choices(msg('beat-slices-label'),sequence(cuts).map(i=>[i,msg('beat-seam-label',{n:i+1}),'seam',String(i+1)]),
         ()=>ctx.cut,i=>{ctx.cut=i;ctx.refresh();});
       front.append(add(4),repeatNow(),add(7),add(8));
+      seams.classList.add('lab-seams');
       pane.append(add(5),add(185+ctx.cut),seams);
       laneEditor(whole,add,lane);
     } else if(vocal) whole.append(add(6),add(7),add(8));
@@ -1691,8 +1728,14 @@ function board({ctx,sheet,control,shown,status}) {
   const block=(kind,...kids)=>{
     const el=h('div',{class:'lab-block lab-'+kind},kids);
     if(!loop) {
+      const [main,global]={
+        filter:['filter-shape','global-controls'],drive:['drive-shape','return-label'],
+        dynamics:['dynamics-shape','global-controls'],eq:['eq-shape','isolate-label'],
+        space:['room-shape','room-tail'],modulation:['motion-shape','motion-tone'],
+        pitch:['voice-shape','voice-group'],beat:['beat-shape','step-lane'],
+      }[sheet.lab.kind] || ['main-controls','global-controls'];
       const label=msg(({input:'input-label',bank:taps?'tap-bank':'stage-bank',loop:'feedback-label',
-        reference:'main-controls',whole:taps?'duck-label':'global-controls',output:'output-label'})[kind]);
+        reference:main,whole:taps?'duck-label':global,output:'output-label'})[kind]);
       el.dataset.section=label;
       el.setAttribute('role','group');
       el.setAttribute('aria-label',label);

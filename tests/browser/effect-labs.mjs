@@ -171,6 +171,16 @@ async function shoot(type, width, height) {
         }
       }
     }
+    if(type==='FILTERLAB' || type==='FUZZLAB') {
+      const bank=lab.locator('.lab-model-picker');
+      await bank.locator('summary').click();
+      assert.equal(await bank.locator('button').count(),type==='FILTERLAB'?58:29);
+      await audit();
+      const last=bank.locator('button').last(), name=await last.getAttribute('aria-label');
+      await last.click();
+      assert.equal(await bank.locator('summary').getAttribute('aria-label') || await bank.locator('summary').innerText(),name);
+      assert.equal(await bank.getAttribute('open'),null);
+    }
     const second=lab.locator('[data-k$=".part.1"]');
     await second.click();
     if(type==='DELAYLAB') {
