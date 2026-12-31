@@ -6,9 +6,9 @@ Each page summarizes the provenance verdict, recorded sources, licenses, pipelin
 
 | Verdict | Count |
 | --- | --- |
-| `clean` | 104 |
+| `clean` | 113 |
 | `own terms` | 13 |
-| `unknown` | 20 |
+| `unknown` | 11 |
 | `must be redone` | 33 |
 
 ## clean
@@ -17,7 +17,9 @@ Each page summarizes the provenance verdict, recorded sources, licenses, pipelin
 | --- | --- | --- |
 | [Accordion](accordion.md) | tiny | Ordinario single reed bank, level and spectral fit. |
 | [Agogo](agogo.md) | vcsl | Stroke modes, damping and noise.  |
+| [Bandoneon](bandoneon.md) | tiny | Estimate from two accordion banks an octave apart. Both PHYS 13 operators select FREE row 0 and its radiation. BANK 127 silences the detuned tongue. The upper level 62 and gap 58 are preset values. No direct bandoneon recording. TinySOL accordion ordinario, pp/mf/ff (Ircam, 2020, CC BY 4.0 on Zenodo). |
 | [Banjo](banjo.md) | ganjo | String loss, stiffness, body, contact and noise. Sets banjo. |
+| [Bass Clarinet](bass-clarinet.md) | iowa | Response and radiation. Christine Bellomy, LeBlanc, 1998, https://theremin.music.uiowa.edu/MISbassclarinet.html. BassClarinet dynamics. WIND 9 uses 900/1500 Hz lattice and bell cutoffs and a 1900 Hz reed. The old kit had a 580 Hz bell and 1850 Hz reed. Iowa MIS.html permits use “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6). |
 | [Bass Section](bass-section.md) | iowa, tiny | Uses the fitted body and bow response of the double bass model. |
 | [Bass Viol](bass-viol.md) | iowa, tiny | Bowed string and finger model with a separately calculated body. The string and playing gesture come from the cello model. |
 | [Bell Plate](bell-plate.md) | none | Physical plate model. |
@@ -33,6 +35,7 @@ Each page summarizes the provenance verdict, recorded sources, licenses, pipelin
 | [Charango](charango.md) | uke | Calculated string stiffness, response and losses transferred from ukulele. |
 | [Choir Aahs](choir-aahs.md) | vocal | Five resonance positions, widths and levels from 20 held-tone singers, adjusted for choir. |
 | [Choir Oohs](choir-oohs.md) | vocal | Five resonance positions, widths and levels from 20 held-tone singers, adjusted for choir. |
+| [Clarinet](clarinet.md) | iowa | Response and radiation. Christine Bellomy, Buffet R13, 1998, https://theremin.music.uiowa.edu/MISBbclarinet.html. BbClar dynamics. WIND 8 uses 1500/2400 Hz lattice and bell cutoffs and a 2900 Hz reed. The old kit had an 860 Hz bell and 2200 Hz reed. Iowa MIS.html permits use “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6). |
 | [Clav Keys](clav-keys.md) | fluid | Mode ratios, losses and excitation. CLAV zones. |
 | [Concert Grand](concert-grand.md) | bach, fluid, goldberg, iowa, salamander, vcsl | Iowa Steinway B hammer, losses, coupling and scale. Earlier ROM attacks, second grand Salamander, third Kawai. Six Grand 3 treble corrections from Bach and Yamaha, Goldberg as a check. Bach BWV 846, 848, 850 and 860 for attack, 866 held back. |
 | [Cornett](cornett.md) | none | Thin wooden cone using flugelhorn constants (BRASS row 1), design estimates for the cup, bell EQ and lip ratio, fixed second resonance, dry output. Pitch corrected from a model sweep. |
@@ -44,7 +47,9 @@ Each page summarizes the provenance verdict, recorded sources, licenses, pipelin
 | [Electric Grand](electric-grand.md) | greg | Mode ratios, losses and excitation. CP80. |
 | [Electric Guitar](electric-guitar.md) | fsbs | String loss, stiffness, body, contact and noise. Sets electric. |
 | [Finger Bass](finger-bass.md) | dark | String loss, stiffness, body, contact and noise. Sets bass. |
+| [Finger Snaps](finger-snaps.md) | vcsl | HAND 1 estimates finger impact and palm resonances without a snap recording. Multiple players share the clap timing rule, scaled by posZ (26 here). VCSL Claps (Versilian Studios, retrieved 2026-12-15, session dates unrecorded). The timing reference is the six Clap_rr WAVs, CC0 1.0. |
 | [Flugelhorn](flugelhorn.md) | none | No direct recording found. |
+| [Flute](flute.md) | iowa | Response and radiation. Sonja Feig, 2000, https://theremin.music.uiowa.edu/MISflute.html. Non-vibrato dynamics. Native FLUE row 0 uses a 2600 Hz pipe in place of the 5200 Hz kit cutoff. Iowa MIS.html permits use “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6). |
 | [Fret Noise](fret-noise.md) | none | Fret noise, model. Procedural effect, no individual training identified. |
 | [Glockenspiel](glockenspiel.md) | iowa | Mode ratios, losses and excitation. Plastic mallet. |
 | [GM Kit](gm-kit.md) | none | Controls for the GM drum panel. The 47 BUILT zones are listed by key. |
@@ -54,6 +59,7 @@ Each page summarizes the provenance verdict, recorded sources, licenses, pipelin
 | [Guqin](guqin.md) | vcsl | Calculated string stiffness, response and losses transferred from dantranh. |
 | [Guzheng](guzheng.md) | vcsl | Calculated string stiffness, response and losses transferred from dantranh. |
 | [Gyil](gyil.md) | iowa | Marimba model with a modified resonator for the gyil. |
+| [Handclaps](handclaps.md) | vcsl | VCSL Claps (Versilian Studios, retrieved 2026-12-15, session dates unrecorded). Four SoloClap_vl WAVs informed the flat palm spectrum and 20 dB decay in 3 ms. Six Clap_rr WAVs informed the 35 ms spread at APART 34. Measurements replaced the old solo fit. CC0 1.0, https://versilian-studios.com/vcsl/ and README.md. |
 | [Harmonica](harmonica.md) | vcsl | Hohner three models, level and spectral fit. |
 | [Harmonium](harmonium.md) | euterpea | Harmonium samples credited on Freesound, level and spectral fit. |
 | [Harp](harp.md) | vcsl | String loss, stiffness, body, contact and noise. |
@@ -70,6 +76,7 @@ Each page summarizes the provenance verdict, recorded sources, licenses, pipelin
 | [Mandolin](mandolin.md) | fluid, martin | Calculated stiffness and scaled steel body, adjusted against two sample zones. |
 | [Marimba](marimba.md) | iowa | Mode ratios, losses and excitation. Yarn. |
 | [Melodic Tom](melodic-tom.md) | vcsl | VCSL TomH_HitS stick strokes, five fitted and one held back. Manual tuning at A2 sets modes 0, 2 and 8 to 110 Hz, silences 2, 8 and 17, and sets gain 0 to 0.88 and losses 0 and 8 to 6.2 and 5.5 to suppress beating. |
+| [Melodica](melodica.md) | tiny | Estimate from the accordion fit. FREE row 3 interpolates REST, SIZE, MASS and EVEN over MIDI 53–89 within 28–108. All six radiation bands match row 0. Gain 5.957, hiss and kick are separate voicing settings. The toy melodica was a listening comparison. TinySOL accordion ordinario, pp/mf/ff (Ircam, 2020, CC BY 4.0 on Zenodo). |
 | [Mridangam](mridangam.md) | none | Combines the stroke profiles skin-mridangam_l, skin-mridangam_r. |
 | [Music Box](music-box.md) | fluid | Mode ratios, losses and excitation. MUSIC BOX zones, Logic is a comparison only. |
 | [Nylon Guitar](nylon-guitar.md) | bodino, henkel, iowa | String loss, stiffness, body, contact and noise. Sets nylon. Additional performance voicing, pluck and coupling. Seven performances, two held out. Verify share-alike. This correction is bypassed in the modal profile (Guitar.cpp:427). |
@@ -77,6 +84,7 @@ Each page summarizes the provenance verdict, recorded sources, licenses, pipelin
 | [Pakhawaj](pakhawaj.md) | none | Combines the stroke profiles skin-pakhawaj_l, skin-pakhawaj_r. |
 | [Pedal Steel](pedal-steel.md) | fsbs | Calculated string stiffness, response and losses transferred from electric. |
 | [Percussion Organ](percussion-organ.md) | none | Wheel ratios, rotor rates and percussion. No recording fit identified. |
+| [Piccolo](piccolo.md) | vsco | Response and radiation. VSCO 2 CE (2016), Woodwinds/Piccolo, five Sus WAVs at one dynamic, shifted up one octave by the reader. Native FLUE row 1 uses a 4200 Hz pipe in place of the 6800 Hz kit cutoff. CC0 1.0, Readme.txt §2 “You are permitted to use these samples for ANY purpose.” The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6). |
 | [Picked Bass](picked-bass.md) | yr | String loss, stiffness, body, contact and noise. Sets picked. |
 | [Pipa](pipa.md) | martin | Calculated string stiffness, response and losses transferred from steel. |
 | [Pipe Organ](pipe-organ.md) | vcsl | Principal and flute stops, level and spectral fit. |
@@ -100,6 +108,7 @@ Each page summarizes the provenance verdict, recorded sources, licenses, pipelin
 | [Surdo](surdo.md) | none | Calculated in tools/pluck/handmade.py without a recording. |
 | [Tabla](tabla.md) | tabla | Combines the stroke profiles skin-tabla_na, skin-tabla_tin, skin-tabla_tun, skin-tabla_te, skin-tabla_ta, skin-tabla_re, skin-tabla_ge, skin-tabla_ke. |
 | [Taiko](taiko.md) | none | worked out by tools/pluck/taiko.py, no recording |
+| [Tap shoes](tap-shoes.md) | vcsl | HAND 2 uses estimated metal plates and shoe contacts. Its floor is skin 22, the VCSL cajon panel transposed up a third with faster decay. Cajon_hit3 and Cajon_hit1 WAVs, Versilian Studios, retrieved 2026-12-15, CC0 1.0 under the VCSL README. No shoe recording or group clap timing. |
 | [Telephone](telephone.md) | none | Telephone, model. Procedural effect, no individual training identified. |
 | [Theorbo](theorbo.md) | iowa | Calculated string stiffness, response and losses transferred from nylon. |
 | [Timbales](timbales.md) | none | Calculated in tools/pluck/handmade.py without a recording. |
@@ -142,26 +151,17 @@ Each page summarizes the provenance verdict, recorded sources, licenses, pipelin
 
 | Instrument | Sources | What was learned |
 | --- | --- | --- |
-| [Applause](applause.md) | film | Seven optical-film audiences compared for spectrum and kurtosis. Recording identity unresolved. |
-| [Bagpipe](bagpipe.md) | extra | Fitted bands, level and player. Training folder unlogged. Extra WAV reader accepts any source. |
-| [Bandoneon](bandoneon.md) | none | No direct recording, inherited free reed tuning uncertain. |
-| [Bass Clarinet](bass-clarinet.md) | cd, iowa | Uses the bass clarinet model. Current response, breath and radiation. |
-| [Clarinet](clarinet.md) | cd, iowa | Current response, breath and radiation. Former CD adjustments to model-kit cutoffs, survival after native rewrite unknown. |
-| [Distortion Guitar](distortion-guitar.md) | fsbs | Direct electric guitar fit through the default tape stage. Pick, pickup and send (60, 79, 4) affect the sound. Their individual sources are unknown. The old amplifier settings had no effect. |
-| [Finger Snaps](finger-snaps.md) | claps, vcsl | Finger impact and palm resonances in the shared hand model. |
-| [Flute](flute.md) | cd, iowa | Current response, breath and radiation. Former CD adjustments to model-kit cutoffs, survival after native rewrite unknown. |
-| [Handclaps](handclaps.md) | claps, vcsl | The hand model uses a 20 dB decay in 3 ms and a measured group spread of 35 ms. |
-| [Kaval](kaval.md) | extra | A related model supplies the underlying reed or jet. Bore and tuning are adapted for this instrument. |
-| [Melodica](melodica.md) | none | Free reed with a fitted radiation table. The ledger documents a listening comparison, but does not establish the origin of the fit. |
-| [Ney](ney.md) | extra | A related model supplies the underlying reed or jet. Bore and tuning are adapted for this instrument. |
-| [Overdriven Guitar](overdriven-guitar.md) | fsbs | Direct electric guitar fit through the default tape stage. Pick, pickup and send (30, 77, 2.5) affect the sound. Their individual sources are unknown. The old amplifier settings had no effect. |
-| [Pan Pipes](pan-pipes.md) | extra | Fitted bands, level and player. Training folder unlogged. Apple comparison documented, training identity unconfirmed. |
-| [Piccolo](piccolo.md) | cd, vsco | Current response, breath and radiation. Former CD adjustments to model-kit cutoffs, survival after native rewrite unknown. |
-| [Quena](quena.md) | extra | A related model supplies the underlying reed or jet. Bore and tuning are adapted for this instrument. |
-| [Shakuhachi](shakuhachi.md) | extra | Fitted bands, level and player. Training folder unlogged. Apple comparison documented, training identity unconfirmed. |
-| [Slow Handclap](slow-handclap.md) | claps, vcsl | The hand model uses a 20 dB decay in 3 ms and a measured group spread of 35 ms. |
-| [Steel Pan](steel-pan.md) | pan | Mode ratios, losses and excitation.  Unlicense scope for audio unconfirmed. |
-| [Tap shoes](tap-shoes.md) | claps, vcsl | The floor sound borrows the cajon response. |
+| [Applause](applause.md) | film | Seven mono optical audiences supplied octave, 5 ms spread and kurtosis comparisons. The Red Library is documented for the separate crowd unit. Recover the seven filenames and analysis windows from the 65f494232 study to check their origin and licence. |
+| [Bagpipe](bagpipe.md) | extra | WIND row 10 (bagpipe). The chanter parameters and radiation appear in e43b748c0, with further changes in 0082741b6. The drones use synthesized pulses. Recover the historical windkit.py refs.pkl entries and the source-to-WAV export manifest with terms. That revision has no dedicated reader for this instrument. |
+| [Distortion Guitar](distortion-guitar.md) | fsbs | FreePats FSBS direct electric fit into tape. Pick, pickup and send (60, 79, 4) first appear in preset b0020ba65. Its loop comparison names only the removed tone stack. Recover the original patch notes or sweep log identifying how these three active controls were chosen and any reference files and terms. They are control settings without a unique physical calibration. |
+| [Kaval](kaval.md) | extra | Prominent odd harmonics estimated from player descriptions. Separate jet, radiation and tuning. Four values still come from the unidentified shakuhachi fit (XI 0.1844, KD 0.2165, UV 1.063, LVLV 0.7802). CHIFF 1.4 predates it. Recover the row 4 target manifest and the alto flute comparison log. No published equivalents located for these model coefficients. |
+| [Ney](ney.md) | extra | Strong octave and twelfth estimated from player descriptions. Separate jet, radiation and tuning. Four values still come from the unidentified shakuhachi fit (XI 0.1844, KD 0.2165, UV 1.063, LVLV 0.7802). CHIFF 1.4 predates it. Recover the row 4 target manifest and the alto flute comparison log. No published equivalents located for these model coefficients. |
+| [Overdriven Guitar](overdriven-guitar.md) | fsbs | FreePats FSBS direct electric fit into tape. Pick, pickup and send (30, 77, 2.5) first appear in preset b0020ba65. Its loop comparison names only the removed tone stack. Recover the original patch notes or sweep log identifying how these three active controls were chosen and any reference files and terms. They are control settings without a unique physical calibration. |
+| [Pan Pipes](pan-pipes.md) | extra | FLUE row 3 (panpipes). The jet parameters and radiation changed in 0082741b6. The installed sampler comparison in heard.py does not identify the fit. Recover the historical windkit.py refs.pkl entries and the source-to-WAV export manifest with terms. That revision has no dedicated reader for this instrument. |
+| [Quena](quena.md) | extra | A4 partial targets −10, −22, −30 and −40 dB from Diaz and Mendes, DAFx-15, Fig. 6. Other keys estimated. Separate jet, radiation and tuning. Four values still come from the unidentified shakuhachi fit (XI 0.1844, KD 0.2165, UV 1.063, LVLV 0.7802). CHIFF 1.4 predates it. Recover the row 4 target manifest and the alto flute comparison log. No published equivalents located for these model coefficients. |
+| [Shakuhachi](shakuhachi.md) | extra | FLUE row 4 (shakuhachi). The jet parameters and radiation changed in 0082741b6. The installed sampler comparison in heard.py does not identify the fit. Recover the historical windkit.py refs.pkl entries and the source-to-WAV export manifest with terms. That revision has no dedicated reader for this instrument. |
+| [Slow Handclap](slow-handclap.md) | film | WILD 16, the applause model with greater synchronization and lower density. Seven mono optical audiences supplied octave, 5 ms spread and kurtosis comparisons. The Red Library is documented for the separate crowd unit. Recover the seven filenames and analysis windows from the 65f494232 study to check their origin and licence. |
+| [Steel Pan](steel-pan.md) | pan | Mode ratios, losses and excitation from Jeff Learman’s 2021 jSteelDrum v2. The reader selects 368 FLACs across both sessions and five layers, using SFZ crossfades for velocity. pan.json lists held keys 62, 67, 72, 77 and 82. Ask Learman whether the SFZ dedication covers the recordings. |
 
 ## must be redone
 

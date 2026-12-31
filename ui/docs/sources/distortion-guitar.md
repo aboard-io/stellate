@@ -3,7 +3,7 @@
 [All instrument sources](index.md) · Instrument ID: `distortion-guitar`
 
 - **Verdict:** `unknown`
-- **What was learned:** Direct electric guitar fit through the default tape stage. Pick, pickup and send (60, 79, 4) affect the sound. Their individual sources are unknown. The old amplifier settings had no effect.
+- **What was learned:** FreePats FSBS direct electric fit into tape. Pick, pickup and send (60, 79, 4) first appear in preset b0020ba65. Its loop comparison names only the removed tone stack. Recover the original patch notes or sweep log identifying how these three active controls were chosen and any reference files and terms. They are control settings without a unique physical calibration.
 - **Tool / pipeline:** `tools/pluck/fit.py, table.py and check_drive.mjs`
 - **Inherited from:** `pluck-electric`
 - **Definition:** `ui/spl/instruments/distortion-guitar.spl`
@@ -33,6 +33,10 @@
 - `ui/spl/libraries/labs/fuzzlab.spl:71`
 - `tools/pluck/check_drive.mjs:1`
 - `b0020ba65`
+- `7f653e95b`
+- `docs/GUITAR.md:553`
+- `docs/GUITAR.md:574`
+- `tools/pluck/pluck_constants.csv:20604`
 
 ## Shared layer note
 

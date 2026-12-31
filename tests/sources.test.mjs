@@ -80,6 +80,39 @@ assert.equal(data.uses.find(r=>r.id==='touch')?.verdict,'must be redone');
 // Player evidence stays checkable without the study library.
 /** @param {string} path */
 const read = path => readFileSync(new URL('../'+path, import.meta.url), 'utf8');
+
+// Follow the actual oscillators. HAND and WILD both have a model called CLAPS.
+const voices = JSON.parse(read('tools/model-lab-voices.json'));
+const byId = new Map(data.uses.map(row => [row.id, row]));
+/** @type {[string, string, number, string][]} */
+const sourceRoutes = [
+  ['handclaps', 'HAND', 0, 'vcsl'], ['finger-snaps', 'HAND', 1, 'vcsl'], ['tap-shoes', 'HAND', 2, 'vcsl'],
+  ['slow-handclap', 'WILD', 16, 'film'], ['applause', 'WILD', 16, 'film'],
+  ['bandoneon', 'PHYS', 13, 'tiny'], ['melodica', 'PHYS', 32, 'tiny'],
+  ['clarinet', 'WIND', 8, 'iowa'], ['bass-clarinet', 'WIND', 9, 'iowa'],
+  ['flute', 'WIND', 10, 'iowa'], ['piccolo', 'WIND', 11, 'vsco'],
+];
+for (const [id, type, wave, source] of sourceRoutes) {
+  assert.deepEqual([voices[id].type, voices[id].wave], [type, wave], id);
+  const row = byId.get('spl-' + id);
+  assert.deepEqual(row?.sources, [source], id);
+  assert.deepEqual(byId.get(row?.via ?? '')?.sources, [source], id);
+}
+assert.deepEqual(byId.get('Unit crowd')?.sources, ['red']);
+
+// d9c0a571f adapted the accordion's endpoints to the shorter keyboard.
+const free = JSON.parse(read('tools/fit/fitted/FREE.json'));
+const { FREE_RAD } = JSON.parse(read('tools/fit/radiation.json'));
+assert.deepEqual(FREE_RAD[3].bands, FREE_RAD[0].bands);
+for (const name of ['REST', 'SIZE', 'MASS', 'EVEN']) {
+  const { rows } = free.params[name];
+  const [low, high] = rows[0];
+  for (const [i, key] of [53, 89].entries()) {
+    const expected = low + (high - low) * (key - 28) / (108 - 28);
+    assert.ok(Math.abs(rows[3][i] - expected) <= 0.00005, name);
+  }
+}
+
 /** @param {string} file */
 const table = file => read('tools/listen/open/'+file+'.tsv').trimEnd().split('\n').slice(1);
 const inputs = new Set();
