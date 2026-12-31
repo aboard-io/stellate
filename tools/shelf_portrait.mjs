@@ -5,22 +5,26 @@ export async function portrait(plan) {
   const { address, source, kind, skip } = plan;
   const { room, stand } = Reflect.get(window, 'S88Table').page;
   const output = document.createElement('canvas');
-  output.width = 640;
-  output.height = 400;
+  // The projection and its saved points stay in logical pixels.
+  const density = plan.method === 'model-panel' ? 2 : 1;
+  const limit = density === 2 ? 90000 : 40000;
+  output.width = 640 * density;
+  output.height = 400 * density;
   /** @type {number[][]} */
   let points = [];
   const ctx = output.getContext('2d');
   if (!ctx) throw Error(address);
   ctx.fillStyle = 'rgb(' + room.state.studio.clear.map((/** @type {number} */ n) => Math.round(n * 255)).join(',') + ')';
   ctx.fillRect(0, 0, output.width, output.height);
+  ctx.scale(density,density);
   ctx.imageSmoothingQuality = 'high';
   if (kind) {
     const { LOOKS, K, MATERIAL } = Reflect.get(window, 'S88TableStand');
     const path = 'table/things/' + kind + '/';
-    if (!LOOKS[kind]) await Reflect.get(window, 'S88RoomParts').load(path + 'look.js');
+    if (!plan.study && !LOOKS[kind]) await Reflect.get(window, 'S88RoomParts').load(path + 'look.js');
     const look = LOOKS[kind];
-    if (!look) throw Error(address);
-    if (look.model) {
+    if (!plan.study && !look) throw Error(address);
+    if (!plan.study && look.model) {
       const response = await fetch(path + look.model);
       if (!response.ok) throw Error(path + look.model);
       look.take(await response.arrayBuffer());
@@ -208,7 +212,7 @@ export async function portrait(plan) {
   for (let q=86; q>=2; q-=4) {
     const url = output.toDataURL('image/webp', q/100);
     if (!url.startsWith('data:image/webp;base64,')) throw Error('WebP unavailable');
-    if (url.length <= 53355) return { url, points };
+    if (url.length - 'data:image/webp;base64,'.length <= 4 * Math.floor(limit/3)) return { url, points };
   }
-  throw Error(address + ' exceeds 40 KB');
+  throw Error(address + ' exceeds ' + limit + ' bytes');
 }

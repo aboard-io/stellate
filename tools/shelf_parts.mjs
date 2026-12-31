@@ -298,6 +298,47 @@ export function study(name) {
       rod('chrome',[x,-15,z],[x,16,z],.34);
     }
     elevation=-.62;angle=-1.18;
+  } else if (name==='claves') {
+    for (const s of [-1,1]) {
+      const stick=lathe([[.01,-12],[1.25,-12],[1.4,-11.7],[1.4,11.7],[1.25,12],[.01,12]],32);
+      add(s<0?'rosewood':'maple',stick,mul(at(0,s*2.8,0),tip(quarter+s*.08)));
+    }
+    elevation=.28; angle=.41;
+  } else if (name==='triangle') {
+    add('nickelSilver',K.tube([[-7,-9,0],[9,-9,0],[10,-8,0],[.6,9,0],[-.6,9,0],[-10,-8,0]],.53,20),at());
+    rod('nickelSilver',[-15,-7,0],[-6,10,0],.32);
+    rod('ebony',[-15,-7,0],[-12,-1.33,0],.61);
+    elevation=.26; angle=.19;
+  } else if (name==='cajon') {
+    block('walnut',0,0,0,30,46,30);
+    block('maple',0,0,15,30,46,.6);
+    for (const x of [-14,14]) for (let y=-21;y<=21;y+=7)
+      rod('brass',[x,y,15.28],[x,y,15.5],.27);
+    for (const x of [-12,12]) for (const z of [-12,12]) disk('rubber',x,-24,z,1,1);
+    elevation=.33; side=-.68;
+  } else if (name==='shaker') {
+    disk('aluminium',0,-9,0,3.5,18);
+    for (const y of [-9,8]) disk('ebony',0,y,0,3.65,1);
+    for (const y of [-6,-5.25,5,5.75]) disk('brass',0,y,0,3.55,.35);
+    angle=1.14; elevation=.22;
+  } else if (['frame-drum','darbuka','djembe'].includes(name)) {
+    const frame=name==='frame-drum', metal=name==='darbuka';
+    const r=frame?21:metal?11:15, h=frame?8:metal?42:56;
+    /** @type {Pair[]} */
+    const shell=frame?[[r,-h],[r,0],[r-1,0],[r-1,-h],[r,-h]]:
+      [[.63*r,-h],[.74*r,-h],[.42*r,-h*.48],[.86*r,-h*.32],[r,-3],[r,0]];
+    add(metal?'aluminium':'walnut',lathe(shell,64),at());
+    disk('calfskin',0,0,0,r,.3);
+    for (const y of [-1,frame?-h:-h*.34])
+      disk(metal?'brass':'rosewood',0,y,0,y===-1||frame?r+.35:r*.84,.92);
+    for(let i=0;i<20;i++) {
+      const a=i*Math.PI/10, b=a+Math.PI/20;
+      const x=r+.13;
+      if (!frame) for (const t of [a,a+Math.PI/10])
+        rod(metal?'chrome':'maple',[x*Math.cos(t),-1,x*Math.sin(t)],
+          [.83*x*Math.cos(b),-h*.34,.83*x*Math.sin(b)],.17);
+    }
+    elevation=frame?1.12:.53; angle=frame?0:1.02;
   } else if(name==='timpani') {
     add('copper',lathe([[.1,-29],[8,-28],[21,-23],[30,-13],[32,0]],72),at());
     disk('calfskin',0,0,0,32,1);

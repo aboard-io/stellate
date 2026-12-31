@@ -53,8 +53,8 @@ const PAGES = {
       'drone-kinds.js', 'drone-voices.js', 'os/core/lab-store.js', 'os/core/drone-player.js', 'os/core/lab-drone.js',
       'drone-tubes.js', 'drone-desk.js', 'drone-machine.js', 'drone-lab.js', '@drone.js'],
     files: parts('drone-lab') }),
-  track: () => ({ files:['samples.json','samples.wav','tables.json','tables.wav',
-    ...['soprano','mezzo-soprano','contralto','tenor','baritone','bass'].map(name=>'cards/singer-'+name+'.bin')], css: ['kit/model-pictures.css'], js: [...SONG, 'os/core/defs.js', 'os/core/filter-curves.js', 'kit/instrument-specs.js', 'kit/cube.js', 'instrument-photos.js', 'kit/model-shapes.js', 'kit/model-pictures.js', '@track.js'], after:['surface-pictures.js'] }),
+  track: e => ({ files:['samples.json','samples.wav','tables.json','tables.wav',
+    ...['soprano','mezzo-soprano','contralto','tenor','baritone','bass'].map(name=>'cards/singer-'+name+'.bin')], css: ['kit/model-pictures.css'], js: [...SONG, 'os/core/defs.js', 'os/core/filter-curves.js', 'kit/instrument-specs.js', 'kit/cube.js', ...(e.id==='model'?['kit/hold.js','instrument-photos.js']:[]), 'kit/model-shapes.js', 'kit/model-pictures.js', '@track.js'], after:['surface-pictures.js'] }),
   model: () => ({ css: ['kit/model-pictures.css'], js: [...SONG, 'instrument-photos.js', 'kit/model-shapes.js', 'kit/model-pictures.js', '@model.js'] }),
   rack, drums: (/** @type {PageEntry} */ e) => ({ ...rack({ ...e, racks: [], rackPrefix: '-' }), js: rack(e).js.filter((/** @type {string} */ f) => !/classics\//.test(f)).flatMap((/** @type {string} */ f) => (f === 'kit/classic-drums.js' ? [f, 'kit/classics/' + e.id.replace('-machine', '') + '.js'] : [f])) }),
 };
@@ -114,14 +114,27 @@ function compactLab(out, id, about) {
 let short = 0;
 for (const e of catalog.plugins) {
   if (only.length && !only.includes(e.id)) continue; const p = PAGES[e.kind](e), dir = path.join(out, e.id, 'page'), about = fs.readFileSync(path.join(out, e.id, 'plugin.json'), 'utf8');
+  /** @type {Set<string>} */
+  const photos=new Set();
+  for (const {picture,body} of JSON.parse(about).info) {
+    if (picture) photos.add(picture);
+    if (body) photos.add('kit/shelf/inst-'+body+'.webp');
+  }
   const css = [...p.css, ...PLAIN.css], js = ['faults.js', 'kit/sizes.js', '@moves.js', ...p.js.filter((/** @type {string} */ f) => f.startsWith('@') === false || f === '@song.js'), ...PLAIN.js, ...(p.after || []), ...p.js.filter((/** @type {string} */ f) => f.startsWith('@') && f !== '@song.js')], files = new Map(), flat = (/** @type {string} */ f) => f.replace('@', 'plug__').replaceAll('/', '__');
   const later = js.indexOf('os/app/modular.js'); if (later >= 0) { js.splice(later, 1); js.splice(js.indexOf('@song.js') + 1, 0, 'os/app/modular.js'); }
   // (a script with a sheet of its own name is drawn by it)
   const sheets = js.map((/** @type {string} */ f) => f.replace(/\.js$/, '.css')).filter((/** @type {string} */ f) => !css.includes(f) && f !== 'kit/picker.css' /* (nothing is picked in a plug-in's window) */ && fs.existsSync(f.startsWith('@') ? path.join(HERE, 'ui', f.slice(1)) : path.join(UI, f))).map((/** @type {string} */ f) => `${f} is not among its sheets`);
   for (const w of [...wants(js), ...sheets]) { ++short; console.error(e.id + ': ' + w); }
   for (const f of css) files.set(flat(f), read(f));
+  // Include coordinates only for files this bank uses.
+  function photoIndex() {
+    const ids=[...photos].map(f=>/^kit\/shelf\/inst-(.+)\.webp$/.exec(f)?.[1]).filter(x=>x!==undefined);
+    const points=JSON.parse(read('instrument-photos.js').match(/S88InstrumentPoints = (.*);/)?.[1] || '{}');
+    return 'window.S88InstrumentPhotos='+JSON.stringify(ids)+';window.S88InstrumentPoints='+
+      JSON.stringify(Object.fromEntries(ids.map(id=>[id,points[id]])))+';';
+  }
   // Inline the icon module at build time. The page never evaluates fetched text.
-  const script = (/** @type {string} */ f) => f === 'kit/icons.js' ? read(f).replace("if (t) new Function('window', t)(box);",
+  const script = (/** @type {string} */ f) => f === 'instrument-photos.js' ? photoIndex() : f === 'kit/icons.js' ? read(f).replace("if (t) new Function('window', t)(box);",
     () => '(function(window){\n' + read('kit/iconsvg.js') + '\n})(box);') : !legacy && (f === 'faults.js' || f === 'kit/fx-pictures.js')
       ? read(f).replaceAll('root.__JUCE__','root.S88Plugin') : read(f);
   const scripts = js.map((/** @type {string} */ f) => '// ' + f + '\n' + script(f)).join('\n;\n'), talk = LANG.map(read);
@@ -136,11 +149,6 @@ for (const e of catalog.plugins) {
   for (const f of modules) files.set(flat(f), compact(flat(f), script(f)));
   const tags = modules.map((/** @type {string} */ f) => `<script src="${flat(f)}"></script>`).join('');
   files.set('plugin.html', read('@plugin.html').replace('<script src="page.js">', '<script src="words.js"></script><script src="page.js">').replace('</body>', tags + '</body>').replace('<!--css-->', css.map((/** @type {string} */ f) => `<link rel="stylesheet" href="${f.replace('@', 'plug__')}">`).join('')).replaceAll('{{kind}}', e.kind).replaceAll('{{name}}', e.name));
-  const photos=new Set(JSON.parse(about).info.map((/** @type {{picture:string}} */ x)=>x.picture).filter(Boolean));
-  if (modules.includes('instrument-photos.js')) {
-    for (const f of fs.readdirSync(path.join(UI, 'kit/shelf')))
-      if (/^inst-[a-z0-9-]+\.webp$/.test(f)) photos.add('kit/shelf/' + f);
-  }
   for (const f of [...(p.files || []),...photos]) {
     dependencies.add(path.join(UI, f));
     files.set(flat(f), fs.readFileSync(path.join(UI, f)));

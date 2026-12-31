@@ -68,12 +68,36 @@ D.sections = () => sections || (sections = read('pages/index.json').then(l => { 
 const NUM = n => (typeof n === 'number' ? n : 0);
 /** the dials of a page: those it names, and, where a record names too few, the first others that its sound has */
 async function dialsOf(page) {
-  const all = await Play().settings(page.sound, page.set || {}), named = Object.keys(page.dials || {}), out = named.map(n => all.find(q => q.name === n) || Play().placesOf && !Play().works(page.sound) && !Play().machine(page.sound) && !Play().pageOf(page.sound) && placed(page, all, n)).filter(Boolean);
-  for (const q of all) if (out.length < 3 && !out.includes(q) && q.name !== 'model' && (q.choices || q.hi > q.lo)) out.push(q);
-  return out.slice(0, 6).map(q => ({ ...q, title: page.dials?.[q.name] || said(q.label || q.name) }));
+  const book = Play(), sound = page.sound;
+  const bare = page.effect || book.machine(sound) || book.pageOf(sound) ? null : await book.bare(sound);
+  const patch = bare?.tracks[0].patch;
+  const placed = (/** @type {string} */ name) => {
+    const q = bare && book.placesOf(bare,name)[0];
+    if (!q) return null;
+    let value = patch;
+    for (const field of q.path) value = value?.[field];
+    return { ...q, now:page.set?.[name] ?? value ?? q.def };
+  };
+  const all = await book.settings(sound,page.set || {});
+  const out = Object.keys(page.dials || {}).map(name =>
+    all.find((/** @type {{name:string}} */ q) => q.name === name) || placed(name)).filter(Boolean);
+  // Retain the lesson's named dials, then the remaining layer settings.
+  // The book plays an expanded resonator, so use its own writable paths.
+  const model = page.section !== 'voices' && (Play().body?.(page.sound) || page.record?.startsWith('model/') ||
+    page.sound.startsWith('thing:') && root.S88InstrumentPhotos?.includes(page.sound.slice(6)) ||
+    patch && root.S88ModelPictures?.photo(patch.ops?.[0],patch));
+  for (const q of all) if (out.length < (model ? 8 : 3) && !out.includes(q) && q.name !== 'model' && (q.choices || q.hi > q.lo)) out.push(q);
+  if (model && !Play().machine(page.sound)) {
+    for (const field of ['level','width','drive','age','crush','cut','res']) {
+      const name = 'patch.' + field;
+      if (out.length >= 8) break;
+      if (out.some((/** @type {{name:string}} */ d) => d.name === name)) continue;
+      const q = placed(name);
+      if (q) out.push({...q, title:msg('tree-' + (field === 'cut' ? 'cutoff' : field === 'res' ? 'resonance' : field))});
+    }
+  }
+  return out.slice(0, model ? 8 : 6).map(q => ({ ...q, title: page.dials?.[q.name] || q.title || said(q.label || q.name) }));
 }
-let bared = null;
-const placed = (page, _all, n) => { const q = bared && Play().placesOf(bared, n)[0]; return q ? { ...q, now: page.set?.[n] ?? q.path.reduce((o, k) => o?.[k], bared.tracks[0].patch) ?? q.def } : null; };
 const said = s => { const t = String(s).replace(/^patch\./, '').replace(/[-_.]+/g, ' ').toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); };
 /** a page as it is written, without opening it; pageOf: which one goes with a record */
 D.peek = async id => {
@@ -94,7 +118,6 @@ D.openPage = async id => {
   await D.index();
   const record = found.record ? await read(`records/${found.record}.json`) : null;
   const page = { ...found, id, section: sec, key, set: { ...record?.set, ...found.set }, play: record?.play, effect: Play().works(found.sound) };
-  bared = page.effect || Play().machine(page.sound) || Play().pageOf(page.sound) ? null : await Play().bare(page.sound);
   const dials = await dialsOf(page);
   if (mine !== turn) return D;
   Object.assign(D, { page, dials, turned: {}, input: page.effect ? page.input || 'chord' : '', past: false, record: null, heard: null, held: null, say: '', song: null });

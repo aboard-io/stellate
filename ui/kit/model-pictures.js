@@ -58,23 +58,35 @@ function lie(s, w, h, foot = 20) {
 }
 // A raw layer (including a fitted recording) can share the same body.
 const bodies = new Map();
+// Several pads share one model number. A brush or a side stick changes
+// how the snare is played, and both hands play the same pair of tablas.
+const drums = new Map([
+  ['brush-snare','jazz-snare'],['side-stick','room-snare'],['jazz-hat','closed-hat'],
+  ['jazz-tom','melodic-tom'],['dayan','tabla'],['bayan','tabla']
+]);
 /**
- * @param {{type?:string,wave?:number,instrument?:string} | undefined} op
+ * @param {{type?:string,wave?:number,instrument?:string,inst?:{instrument?:string}} | undefined} op
  * @param {{instrument?:{id?:string}} | undefined} patch
  */
 function photo(op, patch) {
   let id = patch?.instrument?.id || op?.instrument;
   if (!id && op && root.S88?.INSTRUMENTS) {
+    const built = op.type === 'BUILT' && op.inst?.instrument;
+    const name = built || (op.type === 'PHYS' && root.S88.KINDS?.PHYS?.models?.[op.wave ?? 0]);
+    if (name) {
+      const raw = name.toLowerCase().replaceAll(' ','-'), body = drums.get(raw) || raw;
+      if (root.S88InstrumentPhotos?.includes(body)) id = body;
+    }
     const key = op.type + ':' + op.wave;
     if (!bodies.has(key)) {
       const match = Object.entries(root.S88.INSTRUMENTS).find(([,v]) => v.type === op.type && v.wave === op.wave);
       bodies.set(key, match?.[0]);
     }
-    id = bodies.get(key);
+    id ||= bodies.get(key);
   }
   if (!id || !root.S88InstrumentPhotos?.includes(id)) return null;
   const file = 'kit/shelf/inst-' + id + '.webp';
-  return { src: 'S88Plugin' in root ? file.replaceAll('/', '__') : file, points: root.S88InstrumentPoints?.[id] };
+  return { id, src: 'S88Plugin' in root ? file.replaceAll('/', '__') : file, points: root.S88InstrumentPoints?.[id] };
 }
 /**
  * @param {Operator} op @param {Patch} patch @param {number} w @param {number} h
@@ -91,6 +103,161 @@ function scene(op, patch, w, h, more = {}) {
 }
 const words = (z, patch) => ({ how: z.t.say(z.now),
   mics: z.on ? msg('model-pictures-mics-away', { far: X.cm(far(patch)) }) : msg('model-pictures-no-mics') });
+
+// Keep the image and the contacts in the same 640 by 400 space. Use the
+// letterbox for the grips, reserving just enough space when the fit is close.
+// Each grip owns a disjoint slot even at the two limits of its travel.
+/** @param {number} w @param {number} h @param {number} count */
+function layout(w, h, count) {
+  const n = Math.ceil(count / 2) || 1, edge = count ? 44 : 0;
+  const sides = h >= n * edge && (w - 2 * edge) / 640 >= (h - 2 * edge) / 400;
+  const scale = Math.min((w - (sides ? 2 * edge : 0)) / 640, (h - (sides ? 0 : 2 * edge)) / 400);
+  const width = 640 * scale, height = 400 * scale;
+  const left = (w - width) / 2, top = (h - height) / 2;
+  const slot = (sides ? h : w) / n;
+  function at(/** @type {number} */ i, /** @type {number} */ value) {
+    const along = (i % n + .5) * slot + (value - .5) * Math.min(96, slot - edge) * (sides ? -1 : 1);
+    const across = i < n ? edge / 2 : (sides ? w : h) - edge / 2;
+    return sides ? [across, along] : [along, across];
+  }
+  return { width, height, left, top, scale, sides, at };
+}
+
+/** @typedef {HTMLElement & {share:number, sees(v:number):void, stands():number, stand(up:boolean):void,
+ * turn(f:number,id:string,live:boolean,start:number):void, put(v:number,id:string,live:boolean):void,
+ * settle():void, shown?:(live:boolean)=>void, modulated?:(now:number|null,range?:number[])=>void}} PortraitBar
+ * @typedef {{src:string,points?:number[][],id?:string}} Portrait */
+let gesture = 0;
+/** @param {Portrait} picture @param {string} name @param {PortraitBar[]} bars */
+function portrait(picture, name, bars) {
+  const { h } = root.S88Plain, points = picture.points;
+  const img = h('img', { src: picture.src, loading: 'lazy', decoding: 'async', alt: name, draggable: 'false' });
+  const box = h('div', { class: 'mp-portrait', role: 'group', 'aria-label': name }, img);
+  if (!points?.length) return box;
+  const controls = bars.filter(b => b.turn);
+  const schema = picture.id && root.S88InstrumentKit?.instrumentRegistry?.[picture.id]?.spec?.controls;
+  const lines = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  lines.setAttribute('aria-hidden', 'true');
+  box.append(lines);
+  let fit = layout(320, 288, controls.length);
+  const contacts = controls.map((bar, i) => {
+    const key = bar.dataset.param || bar.dataset.k?.split('.').pop();
+    const index = schema ? schema.findIndex((/** @type {{key:string}} */ c) => c.key === key) : -1;
+    const [x = 320, y = 200] = points[Math.floor((index < 0 ? i : index) / 2)] || [];
+    return { x, y, bar, key, slot:i };
+  });
+  const grips = contacts.map(contact => {
+    const { x, y, bar, key } = contact;
+    const stem = doc.createElementNS('http://www.w3.org/2000/svg', 'line');
+    lines.append(stem);
+    const label = bar.getAttribute('aria-label') || name;
+    const grip = h('span', { class: 'ml-grip', role: 'slider', tabindex: 0, 'aria-label': label,
+      'data-k': bar.dataset.k + '.photo', 'data-key': key }, h('i'));
+    box.append(grip);
+    for (const el of [bar, grip]) for (const event of ['pointerenter','pointerleave','focus','blur']) {
+      el.addEventListener(event, () => {
+        const on = event === 'pointerenter' || event === 'focus';
+        for (const part of [bar, grip, stem]) part.classList.toggle('mp-lit', on);
+      });
+    }
+    let held = false;
+    /** @type {number|null} */ let now = null;
+    /** @type {number[]|undefined} */ let reach;
+    const draw = () => {
+      const [cx, cy] = fit.at(contact.slot, held || now == null ? bar.share : now);
+      grip.style.left = cx + 'px';
+      grip.style.top = cy + 'px';
+      stem.setAttribute('x2', String(cx));
+      stem.setAttribute('y2', String(cy));
+    };
+    const prior = bar.shown;
+    bar.shown = live => {
+      prior?.(live);
+      for (const attr of ['min','max','now','text']) {
+        const field = 'aria-value' + attr;
+        grip.setAttribute(field, bar.getAttribute(field) || '');
+      }
+      grip.title = label + ' · ' + bar.getAttribute('aria-valuetext');
+      draw();
+    };
+    bar.modulated = (v, range) => {
+      if (range !== reach) {
+        reach = range;
+        grip.classList.toggle('routed', !!range);
+        grip.style.setProperty('--lo', String(range?.[0] ?? 0));
+        grip.style.setProperty('--hi', String(range?.[1] ?? 0));
+      }
+      if (now !== v) { now = v; draw(); }
+    };
+    bar.shown(false);
+    grip.addEventListener('keydown', (/** @type {KeyboardEvent} */ e) => {
+      const min = Number(bar.getAttribute('aria-valuemin')), max = Number(bar.getAttribute('aria-valuemax'));
+      const step = max - min < 1 ? (max - min) / 100 : 1;
+      const delta = { ArrowLeft:-1, ArrowDown:-1, ArrowRight:1, ArrowUp:1, PageUp:10, PageDown:-10 };
+      const by = Reflect.get(delta, e.key);
+      if (!by && e.key !== 'Home' && e.key !== 'End') return;
+      e.stopPropagation(); e.preventDefault();
+      const v = e.key === 'Home' ? min : e.key === 'End' ? max : bar.stands() + by * step * (e.shiftKey ? 10 : 1);
+      bar.put(clamp(v,min,max), 'key:' + bar.dataset.k, false);
+    });
+    grip.addEventListener('pointerdown', (/** @type {PointerEvent} */ e) => {
+      if (e.button || held) return;
+      const start = bar.stands(), from = bar.share, id = 'portrait' + ++gesture;
+      const end = () => {
+        held = false;
+        bar.sees(bar.stands());
+        bar.settle();
+      };
+      if (!root.S88Hold.start(e, {
+        move(/** @type {PointerEvent} */ q) {
+          const d = fit.sides ? e.clientY - q.clientY : q.clientX - e.clientX;
+          bar.turn(from + d / (q.shiftKey ? 600 : 120), id, true, start);
+        },
+        end, cancel() { bar.turn(from, id, true, start); end(); }
+      })) return;
+      e.preventDefault(); e.stopPropagation();
+      held = true;
+      grip.setPointerCapture?.(e.pointerId);
+      grip.focus({ preventScroll:true });
+    });
+    return () => {
+      stem.setAttribute('x1', String(fit.left + x * fit.scale));
+      stem.setAttribute('y1', String(fit.top + y * fit.scale));
+      grip.setAttribute('aria-orientation', fit.sides ? 'vertical' : 'horizontal');
+      draw();
+    };
+  });
+  const observer = new ResizeObserver(entries => {
+    for (const {contentRect: {width, height}} of entries) {
+      if (!width || !height) continue;
+      fit = layout(width, height, grips.length);
+      Object.assign(img.style, {width:fit.width+'px',height:fit.height+'px',left:fit.left+'px',top:fit.top+'px'});
+      // Keep keyboard order equal to the sliders. Visually place each bank
+      // nearest its contacts and in projection order to avoid crossing stems.
+      const across = fit.sides ? 'x' : 'y', along = fit.sides ? 'y' : 'x';
+      const sorted = contacts.slice().sort((a,b) => a[across] - b[across]);
+      const split = Math.ceil(sorted.length / 2);
+      for (const start of [0,split]) {
+        sorted.slice(start,start+split).sort((a,b) => a[along] - b[along])
+          .forEach((c,i) => { c.slot = start+i; });
+      }
+      grips.forEach(update => update());
+    }
+  });
+  observer.observe(box);
+  img.addEventListener('error', () => { observer.disconnect(); box.replaceChildren(name); });
+  return box;
+}
+
+/** Keep all eight in a single section. A prepacked pile bypasses shape
+ * folding (including the envelope) and preserves the native binding order.
+ * @param {Portrait} picture @param {string} name @param {PortraitBar[]} list */
+function panel(picture, name, list) {
+  list.forEach(bar => bar.stand?.(false));
+  const pile = root.S88Plain.h('div', { class:'rg-pile', style:{'--rows':4} }, list);
+  return { cls:'inst mp-card', all:true, sections:[{ w:[1,1,99], fits:true,
+    body:() => portrait(picture,name,list), list:[Object.assign(pile,{across:2,down:99})] }] };
+}
 
 // ================================================================== a grip
 const TALL = 26, REACHED = 44, NEXT = 40 /* (as near as two of them come, one over the other) */, wide = name => 36 + String(name).length * 8.5;
@@ -431,5 +598,5 @@ const mics = t => { const p = patchOf(t); if (p) { turn++; put(t, { micPair: mic
 const spot = (op, [x, y], w, h, bare = false) => { const s = X.of(op); return s ? lie(s, w, h, bare ? 20 : footOf(w)).to([x * s.w, y * s.d]) : null; };
 /** how it is played at its settings, in words */
 const how = (op, patch, key) => { const z = scene(op, patch, 600, 400, { key }); return z ? words(z, patch).how : ''; };
-root.S88ModelPictures = { photo, spot, how, host(x) { if (!host && doc) { host = x; bind(); } }, tick, mics, draw, beside };
+root.S88ModelPictures = { photo, layout, portrait, panel, spot, how, host(x) { if (!host && doc) { host = x; bind(); } }, tick, mics, draw, beside };
 })(typeof window !== 'undefined' ? window : globalThis);

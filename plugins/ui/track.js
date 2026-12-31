@@ -75,6 +75,7 @@ function compact() {
         min<0?String(Math.round(v)):pg.text(i,(v-min)/(max-min)),
       set:v=>pg.turn(i,from(v))});
     el.param=i;
+    if (field!=null) el.dataset.param=String(field);
     redraw.set(i,()=>el.sees?.(value()));
     return el;
   });
@@ -85,6 +86,13 @@ function compact() {
 function surface(art,list) {
   const tr=pg.song.tracks[0], p=tr.patch, pictures=root.S88SurfacePictures;
   const source=root.S88.layers(p)[0];
+  const id=about.info[pg.program]?.body;
+  const photo=about.id==='model' && root.S88ModelPictures.photo(id?{instrument:id}:source,p);
+  panel.classList.toggle('has-body',!!photo);
+  if(photo) {
+    art.replaceChildren(root.S88ModelPictures.portrait(photo,about.presets[pg.program] || about.name,list));
+    return;
+  }
   const model=about.id==='model' && source && pictures.modelPic(source,p);
   if(model) { art.replaceChildren(model); return; }
   const fields=list.map((_,i)=>pg.sets(i)[0]?.path.at(-1));
@@ -117,7 +125,7 @@ function surface(art,list) {
 function opened() {
   const tr=pg.song.tracks[0], info=about.info[pg.program];
   redraw.clear();
-  const picture=h('div',{class:'sound-art'},info?.picture?h('img',{src:info.picture,alt:''}):null,
+  const picture=h('div',{class:'sound-art'},info?.picture?h('img',{src:info.picture,alt:'',loading:'lazy'}):null,
     h('strong',null,info?.group));
   const size=grid?tr.inserts.length*9:Math.min(8,about.params.length);
   const main=!grid && about.id!=='clockwork';

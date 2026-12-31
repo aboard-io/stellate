@@ -58,11 +58,11 @@ function primary(t) {
   const drum = tr.mode === 3;
   const patch = drum ? tr.kit?.[U.pad] : tr.patch;
   if (!kit || !patch || !drum && tr.host && tr.host.id !== 'rack' || tr.mode === 4) return [];
-  const id = drum?'drums':kit.instrumentId(patch);
-  if (!id) return [];
+  const op = patch.ops?.[0], id = drum ? 'drums' : kit.instrumentId(patch);
+  if (!id && op?.type !== 'PIANO') return [];
   const rack = id==='rack' && W.S88Hosts.at(S(),t);
   const graph = rack && S().micro?.[rack.design]?.graph;
-  const native = drum ? {kit:[patch]} : graph ? {...patch,graph} : patch;
+  const native = (!id || drum && !patch.instrument) ? {kit:[patch]} : graph ? {...patch,graph} : patch;
   const base = ['tracks',t,...(drum ? ['kit',U.pad] : ['patch'])];
   const list = kit.instrumentPanel(native).map(({binding:b,label,name,path,value,reason,graphKey}) => {
     const title = name || W.S88L10n.fromKey(label);
@@ -86,24 +86,24 @@ function primary(t) {
       }});
   });
   const name = nameOf(t);
-  const picture = !drum && patch.instrument && W.S88ModelPictures?.photo(undefined, patch);
-  const sections = picture ? [{ w: [2, 3, 5], fits: true, body: () =>
-    h('img', { src: picture.src, alt: name, loading: 'lazy', draggable: 'false',
-      style: { width: '100%', height: '100%', objectFit: 'contain' },
-      onerror: (/** @type {Event} */ e) => { if (e.currentTarget instanceof HTMLImageElement) e.currentTarget.hidden = true; } }) },
-    { list }] : [{ list }];
-  return [{id:'primary'+t,name,title:W.S88InstrumentName?.button(t, name, SI?.of(tr).id),most:8,cls:'inst',sections,...headActs(t,name,false)}];
+  const photo = id !== 'voice' && (patch.instrument || M.KINDS?.[op?.type]?.models) && !W.S88DawVoice?.singing(t) && W.S88ModelPictures?.photo(op,patch);
+  return [{id:'primary'+t,name,title:W.S88InstrumentName?.button(t,name,SI?.of(tr).id),
+    ...photo ? W.S88ModelPictures.panel(photo,name,list) : {most:8,cls:'inst',sections:[{list}]}, ...headActs(t,name,false)}];
 }
 /** @param {number} t */
 function instrument(t) {
-  const tr = S().tracks[t];
+  const tr = S().tracks[t], kit = W.S88InstrumentKit;
   if (!tr) return [];
   if (!U.wide) {
     const panel = primary(t);
     if (panel.length) {
       if (tr.mode===3 && g.soundCards) {
         const cards = g.soundCards(true).filter((/** @type {{id?:string}} */ q) => q.id === 'pads' || q.id?.startsWith('roomseq.'));
-        return [...cards.map((/** @type {{id:string}} */ q) => q.id === 'pads' ? { ...q, title: null } : q), ...panel];
+        for (const card of cards) if (card.id === 'pads') {
+          card.title = null;
+          if (panel[0].all) card.sections[0].w = [2,2,2];
+        }
+        return [...cards, ...panel];
       }
       if (W.S88DawVoice?.singing(t)) return [...panel, ...W.S88DawSinger.panel(g, t, true)];
       return panel;
@@ -111,7 +111,7 @@ function instrument(t) {
   }
   if (W.S88DawVoice?.singing(t)) {
     const cards = W.S88DawSinger.panel(g, t);
-    if (U.wide && cards[0] && tr.patch && W.S88InstrumentKit?.instrumentId(tr.patch)) {
+    if (U.wide && cards[0] && tr.patch && kit?.instrumentId(tr.patch)) {
       cards[0].acts.push(button('all',msg('dev-all'),()=>{ U.wide=false; paint(); },{'aria-expanded':'true'}));
       cards[0].actsW += 60;
     }
@@ -123,7 +123,7 @@ function instrument(t) {
   const all = every.filter(q => q.id && !ELSEWHERE.test(q.id));
   const wide = !!U.wide, { acts, actsW } = headActs(t, title, wide);
   // (a rack, a drawn synth or a drum machine is its own panel, as a plug-in is)
-  const plug = (RK ||= W.S88DawRacks(g)).card(t, { cls: 'inst', acts: acts.filter(e => e && (e.dataset.k !== 'all' || wide && (tr.mode === 3 && !!W.S88InstrumentKit && !!tr.kit?.[U.pad] || tr.patch && W.S88InstrumentKit?.instrumentId(tr.patch) === 'rack'))) });
+  const plug = (RK ||= W.S88DawRacks(g)).card(t, { cls: 'inst', acts: acts.filter(e => e && (e.dataset.k !== 'all' || wide && (tr.mode === 3 && !!kit && !!tr.kit?.[U.pad] || tr.patch && kit?.instrumentId(tr.patch) === 'rack'))) });
   const own = { title: W.S88InstrumentName?.button(t, title, sound.id), acts, actsW, icon: sound.id, name: title };
   const drum = tr.mode === 3, model = !drum && Z.instrument(t)[0], cube = all.find(q => q.id === 'cube'), sings = all.filter(q => /^lyrics/.test(q.id) && q.first);
   /** @param {{id: string}} q */
@@ -182,8 +182,8 @@ function modelLab(box) {
   const into = TR.midiInto(U.t), t = into < 0 ? U.t : into;
   const track = S().tracks[t], instrument = track?.patch?.instrument;
   if (!instrument || track.mode >= 3 || track.host) return false;
-  const { id, controls } = instrument, entry = W.S88InstrumentKit?.instrumentRegistry?.[id];
-  if (entry && !U.wide && W.S88InstrumentKit.instrumentId(track.patch)) return false;
+  const { id, controls } = instrument, kit = W.S88InstrumentKit, entry = kit?.instrumentRegistry?.[id];
+  if (entry && !U.wide && kit.instrumentId(track.patch)) return false;
   const spec = entry?.spec || W.S88InstrumentSpecs[id];
   if (!spec) return false;
   const who = M.whos(), identity = who[t].id;
@@ -210,7 +210,7 @@ function modelLab(box) {
     },
     done: paint, seal: W.S88Doc.seal,
     reset() {
-      const defaults = W.S88InstrumentKit.createInstrument(spec).controls;
+      const defaults = kit.createInstrument(spec).controls;
       g.edit([W.S88Ops.set(path, defaults)], label);
       paint();
     },
@@ -221,7 +221,7 @@ function modelLab(box) {
     },
     replace: () => U.toSounds(t),
     close: entry && (() => { U.wide=false; paint(); }),
-    source: values => W.S88InstrumentKit.instrumentToSpl({ ...instrument, controls: values }, spec)
+    source: values => kit.instrumentToSpl({ ...instrument, controls: values }, spec)
   });
   view.labKey = key;
   const route = into >= 0 && h('div', { class: 'dvmidi' }, msg('midi-to'), TR.midiTo(U.t, 'dv'+U.t));
@@ -251,8 +251,7 @@ function lay(box, made, first, tab) {
   if (list.length === 1 && list[0].sections?.[0]?.w) list[0] = { ...list[0], sections: list[0].sections.map((q, i) => i ? q : { ...q, w: [q.w[0], q.w[1], 99] }) };
   g.D.lay(body, list, { stack: innerWidth <= 820 });
   // (which card is which effect, for the hand and for what goes to one)
-  const shown = list;
-  shown.forEach((q, i) => { if (q.moves) body.children[i].dataset.slot = q.moves.list[q.moves.i].slot; if (q.id) body.children[i].dataset.card ||= q.id; });
+  list.forEach((q, i) => { if (q.moves) body.children[i].dataset.slot = q.moves.list[q.moves.i].slot; if (q.id) body.children[i].dataset.card ||= q.id; });
 
   if (!U.seek) return;
   const name = CSS.escape(U.seek), e = body.querySelector(`[data-card="${name}"]`) || body.querySelector(`[data-k="${name}"]`)?.closest('[data-card]');

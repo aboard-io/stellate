@@ -17,7 +17,7 @@ const pageOf = name => root.S88SynthbookLab.PAGES.find(p => 'page:' + p.id === n
 const fold = s => String(s).toLowerCase().replace(/[^a-z0-9.]+/g, '-').replace(/^-|-$/g, '');
 
 // ---- a sound of the library
-const kept = new Map();
+const kept = new Map(), bodies = new Map();
 /** a model of the engine by itself, in one layer of a plain patch: "op:SPECTRA.GRAINS", "op:OSC"; or a layer of the library: "ops:Glass grains" */
 const layer = name => /^ops?:/.test(name);
 async function oneLayer(name) {
@@ -44,7 +44,10 @@ async function bare(name) {
     const ops = await root.S88SoundKinds.itemOps(0, item);
     const song = root.S88Audition.plain(root.S88Audition.sample(ops, { notes: [] })), patch = song.tracks[0].patch;
     // (an instrument keeps its own controls alone; the book shows what is behind them)
-    if (patch?.instrument) song.tracks[0].patch = M().patch(root.S88FitJob.resonator(patch));
+    if (patch?.instrument) {
+      bodies.set(name, patch.instrument.id);
+      song.tracks[0].patch = M().patch(root.S88FitJob.resonator(patch));
+    }
     kept.set(name, song);
   }
   return clone(kept.get(name));
@@ -327,7 +330,7 @@ async function settings(name, set = {}) {
   });
   return [...seen.values()].map(q => (q.choices ? { ...q, now: q.choices[q.now || 0] } : q));
 }
-const API = { opsOf, machine, works, machineOf, dialled, through, dry, DRY, settings, song, riff, keyOf, notesOf, pageOf, placesOf, bare };
+const API = { body: (/** @type {string} */ name) => bodies.get(name), opsOf, machine, works, machineOf, dialled, through, dry, DRY, settings, song, riff, keyOf, notesOf, pageOf, placesOf, bare };
 root.S88SynthbookPlay = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

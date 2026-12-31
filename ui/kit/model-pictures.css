@@ -41,3 +41,72 @@
 .mp .mp-ltr { fill: #fff; stroke: none; font-size: 11px; text-anchor: middle; }
 .mp .mp-say { fill: var(--ink); font-weight: 500; paint-order: stroke; stroke: var(--screen-bg); stroke-width: 3px; }
 .mp .mp-rule { stroke: var(--ink); stroke-width: 1; }
+
+/* The Room's slate stays under the photograph and both banks of grips. */
+.mp-portrait {
+  position: relative; min-width: 0; width: 100%; height: 100%; overflow: hidden;
+  background: var(--portrait-ground); border-radius: 6px; user-select: none;
+}
+.mp-portrait > img, .mp-portrait > svg {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%; max-height: none;
+  object-fit: contain; pointer-events: none;
+}
+/* Blend the empty perimeter into the slate even with WebP chroma rounding. */
+.mp-portrait > img {
+  mask-image: linear-gradient(to right, transparent, black 3% 97%, transparent), linear-gradient(transparent, black 3% 97%, transparent);
+  mask-composite: intersect;
+}
+.mp-portrait line { stroke: white; opacity: .24; stroke-width: 1 }
+.mp-portrait line.mp-lit { opacity: 1; stroke-width: 2 }
+.mp-portrait .ml-grip.mp-lit i, .rg.mp-lit { outline: 2px solid var(--portrait-blue); outline-offset: 1px }
+.mp-portrait .ml-grip {
+  position: absolute; width: 44px; height: 44px; transform: translate(-50%, -50%);
+  display: grid; place-items: center; cursor: ew-resize; touch-action: none; border-radius: 50%;
+}
+.mp-portrait .ml-grip i {
+  display: grid; place-items: center; width: 24px; height: 24px; border: 2px solid white;
+  color: white; background: var(--portrait-blue); border-radius: 50%; font: 700 18px/1 var(--sans);
+}
+.mp-portrait .ml-grip i::before { content: "↔" }
+.mp-portrait .ml-grip[aria-orientation=vertical] { cursor: ns-resize }
+.mp-portrait .ml-grip[aria-orientation=vertical] i { transform: rotate(-90deg) }
+.mp-portrait .ml-grip:focus-visible { outline: 3px solid white; outline-offset: -6px }
+.mp-portrait .routed i::after {
+  content: ""; position: absolute; inset: -5px; border-radius: 50%;
+  background: conic-gradient(transparent calc(1turn * var(--lo)), white 0 calc(1turn * var(--hi)), transparent 0);
+  mask: radial-gradient(closest-side, transparent 80%, black 82%);
+}
+.mp-portrait .routed i { position: relative }
+
+/* One grid section, with the same four rows even in a tall dock. */
+.mp-card > .g-sec { min-width: 0; flex: 1 1 auto !important; container: portrait / inline-size; overflow-y: auto }
+.mp-card .g-in { min-height: 132px }
+.mp-card .g-in > .g-body { flex: 1 1 54% !important }
+.mp-card .g-in > .g-cells { flex: 1 1 46%; overflow-y: auto }
+.mp-card .rg-pile { height: 100%; align-content: safe center; grid-template-rows: repeat(4, minmax(var(--unit), 1fr)); max-height: 282px; align-self: center }
+.mp-card .rg-pile > .rg { height: 100% }
+.pl .mp-card .pl-b.instrument-name { min-height: var(--unit); flex: 0 1 auto }
+.mp-card .instrument-name .instrument-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+@container portrait (width < 960px) {
+  .mp-card .rg-pic { display: none }
+  .mp-card .rg > b { padding-inline-start: 9px }
+  .mp-card .g-in > .g-body { flex-basis: 49% !important }
+  .mp-card .g-in > .g-cells { flex-basis: 51% }
+}
+.phone > .mp-card { order: -1 }
+.phone .mp-card .g-in { flex: none }
+.phone .mp-card .g-in > .g-body, .phone .mp-card .g-in > .g-cells { flex: none !important }
+.phone .mp-card .mp-portrait { flex: none; height: auto; aspect-ratio: 8 / 5 }
+.phone .mp-card .mp-portrait:has(.ml-grip) { height: calc(62.5cqw + 88px) }
+@container portrait (width < 636px) {
+  .mp-card .g-in { flex-direction: column; overflow-y: auto }
+  .phone .mp-card .g-in { overflow: visible }
+  .mp-card .g-in > .g-body, .mp-card .g-in > .g-cells { flex: none !important; width: 100% }
+  .mp-card .g-body { height: auto }
+  .mp-card .mp-portrait { height: auto; aspect-ratio: 8 / 5; flex: none }
+  .mp-card .mp-portrait:has(.ml-grip) { height: calc(62.5cqw + 88px) }
+  .mp-card .rg-pile { height: auto; grid-auto-flow: row; grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: none; grid-auto-rows: var(--unit); max-height: none }
+}
+@container portrait (width < 324px) {
+  .mp-card .rg-pile { grid-template-columns: minmax(0,1fr) }
+}

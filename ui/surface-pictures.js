@@ -24,7 +24,7 @@ function wavePic(tr, c) {
 function modelPic(op, p) {
   const photo = window.S88ModelPictures.photo(op, p);
   if (photo) return h('span', { class: 'mpic' }, h('img', { src: photo.src, loading: 'lazy', alt: '',
-    style: { width: '100%', height: '100%', objectFit: 'contain' }, onerror: (/** @type {Event} */ e) => { if (e.currentTarget instanceof HTMLImageElement) e.currentTarget.hidden = true; } }));
+    style: { width: '100%', height: '100%', 'object-fit': 'contain' }, onerror: (/** @type {Event} */ e) => { if (e.currentTarget instanceof HTMLImageElement) e.currentTarget.hidden = true; } }));
   return null;
 }
 window.S88SurfacePictures = { wavePic, modelPic };

@@ -225,3 +225,5 @@
 .rg-picker button[aria-pressed=true] { background:#25483e; color:#fff8df }
 .rg-picker .rg-wheel { border-radius:50%; display:grid; place-items:center; background:#24483e; color:#fff; position:relative; touch-action:none; user-select:none; cursor:grab }
 .rg-wheel::after { content:''; position:absolute; width:4px; height:6px; background:#ffe3a8; top:2px; transform-origin:2px 20px; transform:rotate(var(--turn)) }
+
+:root { --portrait-ground: #4f5661; --portrait-blue: #1366cd }

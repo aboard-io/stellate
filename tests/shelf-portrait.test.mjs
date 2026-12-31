@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { Stand, T } from './table/drawn.mjs';
-import { inNode, photographs, read, UI } from '../tools/shelf_catalog.mjs';
+import { inNode, panelPhotographs, read, UI } from '../tools/shelf_catalog.mjs';
 import { subject } from '../tools/shelf_subject.mjs';
 import { portrait } from '../tools/shelf_portrait.mjs';
 import { assembleRoom, instruments, readParts } from '../tools/instrument.mjs';
@@ -85,8 +85,10 @@ Object.assign(model,{
   bankIndex: () => read('tables.json'),
   bank: () => ({bytes:bank.length,read:(/** @type {number} */ start,/** @type {number} */ n)=>Uint8Array.from(bank.subarray(start,start+n)).buffer}),
 });
+let density = 0, attempts = 0;
 const output = {
-  scale:noop,
+  /** @param {number} x @param {number} y */
+  scale(x,y) { assert.equal(x,y); if (!density) density=x; },
   /** @param {object} image @param {number} x @param {number} y @param {number} w @param {number} h */
   drawImage(image,x,y,w,h) {
     if (image === cv) tile.include(cube,x,y,w/cv.clientWidth);
@@ -103,13 +105,22 @@ const output = {
 
 const world = vm.createContext({
   window:{parent,S88Table:{page:{room,stand}},S88TableStand:Stand,S88TableMaterials:parent.S88TableMaterials},
-  document:{createElement:()=>({getContext:()=>output,toDataURL:()=>'data:image/webp;base64,AAAA'})},
+  document:{createElement:()=>({
+    width:0,height:0,getContext:()=>output,
+    toDataURL() {
+      assert.equal(this.width,640*density);
+      assert.equal(this.height,400*density);
+      // First try exceeds 90,000 bytes. The second fits exactly.
+      const length = density===2 ? (++attempts===1 ? 120004 : 120000) : 4;
+      return 'data:image/webp;base64,'+'A'.repeat(length);
+    }
+  })},
   fetch:(/** @type {string} */ path)=>({ok:true,arrayBuffer:()=>Uint8Array.from(readFileSync(UI+'/'+path)).buffer}),
 });
 const run = vm.runInContext('('+portrait.toString()+')',world);
 assert.ok(typeof run === 'function');
 const coverage = [];
-const shots=photographs();
+const shots=panelPhotographs();
 
 // Keep exercising both original camera setups now that these entries
 // have offline portraits. This retains all 103 browser projection checks.
@@ -119,6 +130,7 @@ for (const [key,address] of shots) {
   if (inNode(address)) continue;
   if (!key.startsWith('inst-')) continue;
   id = key;
+  density = attempts = 0;
   tile = new Bounds(); cube = new Bounds(); trace.length = 0;
   const plan = subject(address), k = plan.kind;
   if (k && !plan.meshes && !plan.study) {
@@ -207,6 +219,10 @@ for (const [key,address] of shots) {
   } else {
     if (k) assert.equal((await run(plan)).points.length, 4, id);
     else await run(plan);
+  }
+  if (address.startsWith('room/model-panel/')) {
+    assert.equal(density,2,id);
+    assert.equal(attempts,2,id);
   }
   const {left,right,top,bottom} = tile;
   const w = k ? 640 : 480, h = k ? 400 : 300;
