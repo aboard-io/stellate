@@ -111,18 +111,32 @@ def make():
     # Janggu. Two membranes linked by the air in the waist. Split the
     # uncoupled first modes by diagonalising the two equal-mass oscillators.
     # Include radiation from both heads, with the far head attenuated.
-    modes, shapes = np.linalg.eigh([[111**2 + 42**2, -42**2], [-42**2, 204**2 + 42**2]])
+    # National Gugak Center single strokes 2289 and 2295: the coupled
+    # bass rings near 82 Hz, the stick excites a split pair near 323 Hz.
+    # The open bass loses 30 dB in ~850 ms, the stick in ~290 ms.
+    heads, coupling = (78., 214.), 26.**2
+    modes, shapes = np.linalg.eigh(np.diag(np.square(heads)) + coupling * np.array([[1., -1.], [-1., 1.]]))
     def head(side, where, loss, top):
-        rows = plain([111, 204][side], where, .075, loss, 6., top, rng=R(58 + side))
+        rows = plain(heads[side], where, .075, loss, 4., top, rng=R(58 + side))
         first = rows.pop(0)
+        if side:
+            # Stick near the hoop favours the two lobes over a uniform
+            # displacement. Retain the whole-head tone at the centre.
+            first[2:] = [v * w for v, w in zip(first[2:], (.28, .48, 1.))]
+            for mode in rows:
+                # plain groups by angular order, not by frequency.
+                if not 1.45 * heads[side] < mode[0] < 1.56 * heads[side]:
+                    continue
+                mode[1] = 10.
+                mode[2:] = [v * w for v, w in zip(mode[2:], (2.2, 2., 1.))]
         for j in range(2):
             response = shapes[side, j] * (shapes[side, j] + .72 * shapes[1-side, j])
-            rows.append([modes[j]**.5, [12., 18.][j], *[v * response for v in first[2:]]])
-        return rows + shell([(281, .7), (455, .6), (785, .4), (1320, .3)], [1., .3, .1], 32, .024)
-    keep('janggu_low', 58, 48, head(0, (.9, .52, .12), 7., 885),
+            rows.append([modes[j]**.5, [4.1, 11.5][j], *[v * response for v in first[2:]]])
+        return rows + shell([(156, .32), (248, .53), (455, .6), (765, .4), (1320, .3)], [1., .3, .1], 32, .024)
+    keep('janggu_low', 58, 48, head(0, (.9, .52, .12), 4.6, 885),
          [noise(-15, 1270), noise(-19, 850), noise(-21, 550)], dead=[1.6, 1.12, 1.],
          fc=[300., 740., 1520.], contact=2.8, glide=21.)
-    keep('janggu_high', 59, 48, head(1, (.94, .6, .21), 11., 3080),
+    keep('janggu_high', 59, 48, head(1, (.94, .6, .21), 7.2, 3080),
          [noise(-8, 3850), noise(-10, 2900), noise(-15, 1950)], dead=[1.45, 1., 1.],
          fc=[1150., 2600., 5650.], contact=.42, glide=12., fast=(265, .4), slowDb=-15.)
     # kendang (ciblon and ageng in one player's hands): two plain skins laced on jackfruit wood, bare hands

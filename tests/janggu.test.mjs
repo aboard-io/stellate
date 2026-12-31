@@ -36,5 +36,16 @@ function power(x,hz){
   }
   return r*r+j*j;
 }
-assert(power(strokes[0],118)>power(strokes[0],209),'low head');
-assert(power(strokes[1],209)>power(strokes[1],118),'high head');
+// The bass must still ring after the stick head has faded.
+function dominant(stroke) {
+  let peak=0, best=0;
+  for(let hz=60;hz<=800;hz++){
+    const level=power(stroke.subarray(.05*SR,.25*SR),hz);
+    if(level>peak){peak=level;best=hz;}
+  }
+  return best;
+}
+assert(Math.abs(dominant(strokes[0])-82)<4,'low head');
+assert(Math.abs(dominant(strokes[1])-323)<8,'high head');
+const tail=x=>x.subarray(.36*SR).reduce((sum,v)=>sum+v*v,0);
+assert(tail(strokes[0])>10*tail(strokes[1]),'bass sustain');

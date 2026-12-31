@@ -444,9 +444,11 @@ void start(Mem m, const Ctl& c) {
         s.upperPlate.bandpass(1420, 1.65, .92, c.sr);
         s.bridgeHill.bandpass(2870, 1.3, -.52, c.sr);
     }
+    // Keep the wooden face broad below 1 kHz. The short bridge carries
+    // the bow's edge above it, even with little of the shared fiddle body.
     static constexpr radiation::Table wood = {6, .20f, {
-        {1, 265.f, -12.f, .7f}, {2, 5700.f, -11.f, .7f}, {0, 438.f, 7.f, 1.1f},
-        {0, 930.f, 9.f, 1.3f}, {0, 2040.f, 8.f, .95f}, {0, 660.f, -3.f, 2.f}
+        {1, 265.f, -12.f, .7f}, {2, 6200.f, -9.f, .7f}, {0, 438.f, 6.f, .95f},
+        {0, 930.f, 8.f, 1.1f}, {0, 2080.f, 9.f, .95f}, {0, 3550.f, 4.f, 1.1f}
     }};
     s.body.set(haegeum ? wood : which < 4 ? radiation::BOWED_RAD[which] : FIDDLE_RAD[which - 4], c.sr);
     study(s, c);

@@ -48,3 +48,51 @@ for(const name of ['Santur','Gayageum','Haegeum','Gyil']){
     e.render(.7);
   }
 }
+
+// Check the resonating body independently of pitch tracking.
+async function key(name,k,v=82) {
+  const patch=bank.find(p=>p.name===name+', model').patch;
+  const e=await engine({v:5,bpm:60,seed:7,key:2,tuning,tracks:[{name,mode:0,level:80,patch}]});
+  e.call('noteOn',0,k,v);
+  return e.render(.8).L;
+}
+for(const centre of [67,79]){
+  const db=[];
+  for(const k of [centre-1,centre,centre+1]){
+    const held=(await key('Haegeum',k)).subarray(.3*SR);
+    db.push(10*Math.log10(held.reduce((s,x)=>s+x*x,0)/held.length));
+  }
+  assert(Math.abs(db[1]-(db[0]+db[2])/2)<4,'Haegeum body at '+centre+' '+db);
+}
+const ratios=[];
+for(const k of [50,55,60,62,65,67,69,72,74]){
+  const held=(await key('Qanun',k,88)).subarray(.11*SR);
+  const f=440*2**((k-69)/12);
+  ratios.push(energy(held,2*f)/energy(held,f));
+}
+assert(ratios.sort((a,b)=>a-b)[4]>.22,'Qanun courses cancel the second harmonic '+ratios);
+
+const rms=x=>Math.sqrt(x.reduce((s,y)=>s+y*y,0)/x.length);
+const silk=await key('Gayageum',74);
+assert(rms(silk.subarray(.65*SR))<.06*rms(silk.subarray(0,.1*SR)),'short treble course rings too long');
+const wire=await key('Santur',51,88);
+assert(energy(wire,440*2**(-18/12))>.035*rms(wire.subarray(.09*SR,.43*SR)),'santur bass fundamental lost');
+const gyil=resonator(bank.find(p=>p.name==='Gyil, model').patch);
+async function highBar(snap){
+  gyil.ops[0].snap=snap;
+  const e=await engine({v:5,bpm:60,seed:7,tracks:[{mode:0,level:80,patch:gyil}]});
+  e.call('noteOn',0,84,115);
+  return e.render(.1).L.subarray(.015*SR);
+}
+const bare=await highBar(0), buzzing=await highBar(50);
+assert(rms(buzzing.map((x,i)=>x-bare[i]))>.01*rms(bare),'upper gyil lost its gourd');
+// Low courses sit between the peaks of the borrowed soundboard.
+for(const centre of [51,57,60]){
+  const db=[];
+  for(const k of [centre-1,centre,centre+1]){
+    const held=(await key('Santur',k,88)).subarray(.11*SR);
+    const f=440*2**((k-69-(k%12===4?.5:0))/12);
+    db.push(20*Math.log10(energy(held,f)));
+  }
+  assert(db[1]>(db[0]+db[2])/2-5,'santur soundboard trough at '+centre+' '+db);
+}

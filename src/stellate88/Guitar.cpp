@@ -408,25 +408,33 @@ double loaded(int k, double m, double x) {
     for (int i = 0; i < 26; ++i) { const double b = 0.5 * (lo + hi); (g(b) > 0 ? lo : hi) = b; }
     return lo / PI;
 }
-// Starting estimates, not recording fits. Keep the measured bridge response
-// of each related zither, rescaling its modes and changing the contact loss.
+// Sanjo gayageum, guided by the National Gugak Center's medium plucks
+// (Digital Instrument Sound Archive, 2518). Retain the related koto's
+// bridge modes but favour the low soundboard and damp the silk overtones.
 static const Prof gayageum = [] {
     Prof p = FITTED[12];
     p.name = "GAYAGEUM";
     p.scale = .83;
-    p.pluckM = .069; // finger pad farther from the bridge than a hard pick
-    p.fc[0] = 800; p.fc[1] = 1760; p.fc[2] = 3950;
-    p.steep = 2.1;
+    p.pluckM = .069;
+    p.fc[0] = 500; p.fc[1] = 1030; p.fc[2] = 2200;
+    p.steep = 2.4;
     p.blur = .19;
     p.polCents = .25;
     for (int i = 0; i < p.strings; ++i) {
         p.B0[i] *= .45;
-        p.la[i] += .55;
-        p.lc[i] *= 1.6;
+        // Short treble courses die much faster. Below D3 the silk bass
+        // still rings for about two seconds before losing 30 dB.
+        const double treble = std::clamp((p.open[i] - 64.) / 8., 0., 1.);
+        p.la[i] += .25 + .055 * (p.open[i] - 50.) + 2.8 * treble;
+        p.lb[i] += .00045;
+        p.lc[i] += 1.6e-6;
+        p.gain[i] += 4. * treble;
     }
     for (int i = 0; i < p.nMode; ++i) {
         p.mHz[i] *= .92;
         p.mLoss[i] *= 1.25;
+        const double f = p.mHz[i] / 540.;
+        p.mG[i] *= .65 + 3.4 / (1. + f * f);
     }
     return p;
 }();
@@ -440,7 +448,13 @@ static const Prof santur = [] {
     p.fc[0] = 1460; p.fc[1] = 2880; p.fc[2] = 4650;
     p.struck = .92;
     p.relLoss = 1.15;
-    for (int i = 0; i < p.nMode; ++i) p.mHz[i] *= 1.095;
+    // Four strings load each bridge. Broaden the low soundboard
+    // modes so a narrow peak cannot dominate its adjacent courses.
+    for (int i = 0; i < p.nMode; ++i) {
+        p.mHz[i] *= 1.095;
+        const double ratio = p.mHz[i] / 450.;
+        p.mLoss[i] += 20. / (1. + ratio * ratio);
+    }
     return p;
 }();
 
@@ -536,7 +550,13 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     double br[NBODY], bi[NBODY], rr_[NBODY], ri_[NBODY], cr_[NBODY], ci_[NBODY];
     double invR[NBODY], invI[NBODY];
     for (int k = 0; k < nB; ++k) {
-        const double w0 = 2 * PI * P.mHz[k], d = P.mLoss[k] * (1.5 - body), wd = std::sqrt(std::max(w0 * w0 - d * d, 1.0));
+        // The skin under the qanun bridge dissipates energy even with
+        // BODY wide open. Broaden the borrowed box modes that would
+        // otherwise ring against the longer-lived nylon courses.
+        const double w0 = 2 * PI * P.mHz[k];
+        const double loss = P.mLoss[k] * (1.5 - body);
+        const double d = qanun ? loss + 9. + w0 / 180. : loss;
+        const double wd = std::sqrt(std::max(w0 * w0 - d * d, 1.0));
         br[k] = -d; bi[k] = wd;
         // The oud's paired strings drive the face strongly around 1.4 kHz.
         // Scale the mode residues, so the free response and forced partials agree.
@@ -651,7 +671,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
             : oud ? lossScale * (.88 + .12 * std::min(1., fs / 1800.)) : lossScale;
         // Let the nail speak briefly. Higher partials lose energy at the
         // bridge faster than the fundamental, including on the slow axis.
-        if (qanun) held += lossScale * 10. * (k - 1.) / (k + 2.) * fs / (fs + 850.);
+        if (qanun) held += lossScale * 7. * (k - 1.) / (k + 2.) * fs / (fs + 850.);
         const double sv = (sigmaStr(cs, fs) + gB) * decayScale * quicker + palmLoss(f) + held, sh = (sigmaStr(cs, fs) + P.hG * gB) * decayScale * quicker + palmLoss(f) + held;
         a *= lent(f, sigmaStr(cs, fs), bridge, sv);
         // the two polarisations share the pluck: the slow one R dB under the fast, the two together a at the start
@@ -665,6 +685,14 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
             const double gain = .09 + radiation / std::max(.12, std::sqrt(hr*hr + hi*hi));
             hr *= gain;
             hi *= gain;
+        }
+        if (four && k == 1) {
+            // A second path through the bridge feet carries the lowest
+            // wire motion even between the soundboard's narrow modes.
+            const double direct = .52 / (1. + fs * fs / (260. * 260.));
+            const double lift = std::hypot(1., direct / std::max(.01, std::hypot(hr, hi)));
+            hr *= lift;
+            hi *= lift;
         }
         ampN[np] = a * sf * std::sqrt(hr * hr + hi * hi); fN[np] = f; sigV[np] = sv; ++np;
         peak = std::max(peak, std::fabs(a) * std::sqrt(hr * hr + hi * hi));
@@ -708,7 +736,9 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
             } else if (qanun && q != 1) {
                 // Keep the crossing time a fraction of one period as
                 // the courses shorten, avoiding a notch in the high register.
-                const double phase = 2 * PI * fq / f1 * (q == 0 ? .20 : -.20);
+                // Crossing a fifth of a cycle on either side nearly
+                // canceled both the second and third harmonics.
+                const double phase = 2 * PI * fq / f1 * (q == 0 ? .115 : -.115);
                 const double co = s88m::cos(phase), si = s88m::sin(phase);
                 real = hr * co - hi * si;
                 imag = hr * si + hi * co;

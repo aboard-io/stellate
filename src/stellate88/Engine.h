@@ -1049,7 +1049,8 @@ private:
     void inOrder(Due* d, int n);
 
     // buffers
-    std::unique_ptr<wood::Voicing> woods[kind::BOWED_ALL]; // a body for each bowed string (Kinds.h bowedOf, Wood.h)
+    static constexpr int haegeumBody = kind::BOWED_ALL;
+    std::unique_ptr<wood::Voicing> woods[kind::BOWED_ALL + 1]; // a body for each bowed string (Kinds.h bowedOf, Wood.h)
     std::vector<float> woodBuf;   // a track's bowed operators, each to its own body, when it has more than one sound (Wood.h)
     std::vector<float> bridgeBuf; // dry excitation for the grand under movable mics
     std::vector<float> trackBuf;  // numTracks * 2 * maxBlock
