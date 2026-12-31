@@ -546,6 +546,7 @@ interface S88AppApi {
    * progression typed and said (I VI:MIN IV V:7*2); every genre's parts filled in; the section picked (-1 none); what
    * a section of the draft plays */
   designGenreParts: {
+    fieldsOf(g: BandGenre): GenreMap;
     current(): { genre: BandGenre | null, seed: number, dirty: boolean };
     lanes: { lane: string, name: string }[]; kindsOf(t: number): string[];
     ranges: Record<string, [number, number, number]>; dialOf(name: string): { label: string; rest: number } | null;

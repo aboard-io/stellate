@@ -92,3 +92,6 @@
 .gs-motion .gs-settings, .gs-sweeps .gs-settings { grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr)) }
 .gs-sweeps .gs-field { overflow:auto }
 .gs-editor article { scroll-margin-top:80px }
+
+.gs-editor .gs-family { min-inline-size:0; margin:calc(2 * var(--mod)) 0 0; padding:0; border:0; border-block-start:1px solid var(--pl-line) }
+.gs-editor .gs-family legend { padding:0 var(--mod) 0 0; color:var(--gs-accent); font-weight:bold; font-size:var(--said) }

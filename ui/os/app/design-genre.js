@@ -656,6 +656,18 @@ C.defs('design', [
   { id: 'design.genre.idiom', args: { value: 'str' }, label: 'WHOSE IDIOMS IT KEEPS', noIcon: 'typed', when: (c, a) => has() && (a.value === undefined || isFactory(String(a.value))), whyNot: () => 'Open a genre first, and name one of the factory\'s',
     tip: 'Keep another genre\'s kind of drummer, singer, form and mix', gen: () => has() ? { value: 'HOUSE' } : null,
     run: (c, a) => edit(g => { const f = /** @type {Record<string, any>} */ (factory(String(a.value))), G = /** @type {Record<string, any>} */ (g); for (const k of IDIOM) if (f[k] === undefined) delete G[k]; else G[k] = clone(f[k]); G.as = f.name; }) },
+  { id: 'design.genre.parameter', args: { path: 'str', slot: 'str?', value: 'any' }, label: 'EDIT GENRE RULE', noIcon: 'typed',
+    when: (c,a) => has() && !!window.S88GenreSpl?.FIELD(String(a.path)),
+    tip: (c,a) => window.S88GenreSpl?.FIELD(String(a.path))?.about || 'Change a rule while keeping the pattern bank',
+    gen: () => has() ? { path:'feel.loose', value:true } : null,
+    run: (c,a) => {
+      const g = clone(/** @type {BandGenre} */ (draft()));
+      window.S88GenreSpl.revise(g, fieldsOf(g), a.path, a.slot, a.value, { tuning: (/** @type {string} */ n) => window.S88D.tuningNamed(n) });
+      edit(target => {
+        for (const key of Object.keys(target)) if (!Object.hasOwn(g,key)) delete target[key];
+        Object.assign(target,g);
+      });
+    } },
   { id: 'design.genre.field', args: { path: 'str', value: 'any' }, label: 'ANY FIELD OF ITS SCRIPT', noIcon: 'typed', when: (c, a) => has() && !!window.S88GenreSpl && (a.path === undefined || !!window.S88GenreSpl.FIELD(String(a.path))), whyNot: () => 'Open a genre first, and name a field such as lead.chop',
     tip: (c, a) => (a.path && window.S88GenreSpl?.FIELD(String(a.path)) || { about: 'Any field a genre\'s script has, by its path: lead.chop, bass.mute, form.sections. No value puts it back' }).about,
     gen: (c, r) => has() ? [{ path: 'lead.chop', value: 'often' }, { path: 'bass.loop', value: 6 }, { path: 'chords.opens', value: 8 }, { path: 'lead.mute', value: true }][rnd(r, 4)] : null,
@@ -709,7 +721,7 @@ C.defs('design', [
     tip: 'A member\'s colour: its insert, sends, LFO and place left to right',
     gen: (c, r) => has() ? { m: rnd(r, 4), insert: COL_INSERTS[rnd(r, COL_INSERTS.length)], amount: rnd(r, 90), mix: 100, chorus: rnd(r, 40), delay: rnd(r, 40), reverb: rnd(r, 60), lfo: COL_LFOS[rnd(r, COL_LFOS.length)], depth: rnd(r, 30), sync: 'FREE', pan: rnd(r, 30) - 15 } : null,
     run: (c, a) => edit(g => { const rows = [0, 1, 2, 3].map(i => (g.colour || [])[i] || /** @type {BandColour} */ (COL_NONE.slice()));
-      rows[a.m | 0] = /** @type {BandColour} */ ([String(a.insert), clamp(a.amount | 0, 0, 100), clamp(a.mix | 0, 0, 100), clamp(a.chorus | 0, 0, 127), clamp(a.delay | 0, 0, 127), clamp(a.reverb | 0, 0, 127), String(a.lfo), clamp(a.depth | 0, 0, 100), String(a.sync), clamp(a.pan | 0, -64, 64)]); g.colour = rows; }) },
+      rows[a.m | 0] = /** @type {BandColour} */ ([String(a.insert), clamp(a.amount | 0, 0, 100), clamp(a.mix | 0, 0, 100), clamp(a.chorus | 0, 0, 127), clamp(a.delay | 0, 0, 127), clamp(a.reverb | 0, 0, 127), String(a.lfo), clamp(a.depth | 0, 0, 100), String(a.sync), clamp(a.pan | 0, -100, 100)]); g.colour = rows; }) },
   { id: 'design.genre.rule', args: { f: 'str', value: 'int' }, label: (c, a) => (/** @type {Record<string, { label: string }>} */ (RULES)[String(a.f)] || { label: 'A RULE OF THE BAND' }).label, noIcon: 'a number', when: (c, a) => has() && String(a.f) in RULES,
     tip: (c, a) => (/** @type {Record<string, { tip: string }>} */ (RULES)[String(a.f)] || { tip: 'A rule the band plays by: hold, anchor, walk or glue' }).tip,
     get: (c, a) => { const g = /** @type {Record<string, any> | null} */ (draft()); return g ? g[String(a.f)] | 0 : 0; },
@@ -1283,6 +1295,7 @@ function pinProgression(g, p) {
   }
 }
 A.designGenreParts = {
+  fieldsOf,
   current: () => ({ genre: draft(), seed: D().gseed, dirty: !!D().gdirty }),
   lanes: LANES.split('').map((lane, i) => ({lane, name: LANE_NAMES[i]})),
   kindsOf, ranges: VAR_N, dialOf, PROG_NAMES, CHAIRS, PART_MAX, chordsOf, chordsText, partsOf, selSec, formSecs,

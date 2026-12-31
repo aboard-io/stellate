@@ -103,7 +103,7 @@ function grid(items,send){
   for(const i of items){
     const {row,kind,column,mark,count,beat}=i.meta;
     if(!['add','pads','gate','mark'].includes(kind)) continue;
-    const key=i.bind.lane??i.bind.mark??'notes';
+    const key=i.bind.lane??i.bind.mark??i.bind.slot??'notes';
     if(!rows.has(key)) rows.set(key,h('div',{class:'gs-row'},h('b',{},row)));
     rows.get(key).append(h('button',{type:'button','aria-label':i.label,'data-key':i.key,
       'data-step':column,'data-count':count,'data-beat':beat,style:{'grid-column':String(column+2)},
@@ -184,14 +184,24 @@ function panel(items,send){
         input,P.action(item.label,{type:'submit',disabled:!item.enabled}));
     }
     if(f.kind==='number') return h('div',{title:item.meta.description},P.mapControl(item,send));
-    return h('label',{class:'gs-field'},h('b',{},item.label),
+    return h('label',{class:'gs-field',title:item.why||item.meta.description||item.tip},h('b',{},item.label),
       f.choices.length>8?h('select',{'data-key':item.key,disabled:!item.enabled,
         onchange:e=>send(item,{[f.name]:f.choices[e.target.value].value})},
         f.choices.map((c,n)=>h('option',{value:n,selected:c.value===f.value},c.label))):P.mapControl(item,send));
   }
   function row(kind,cls='gs-tools'){
     const list=controls(kind);
-    return !!list.length&&h('div',{class:cls},list.map(control));
+    if(!list.length) return false;
+    if(!list[0].meta.family) return h('div',{class:cls},list.map(control));
+    const families=new Map();
+    for(const item of list){
+      const name=item.meta.family;
+      if(!families.has(name)) families.set(name,[]);
+      families.get(name).push(item);
+    }
+    return [...families].map(([name,fields])=>h('fieldset',{class:'gs-family'},
+      h('legend',{},name),h('div',{class:cls},fields.map(control))));
+
   }
   const sheet=cells.length&&grid(cells,send);
   return h('article',{'data-part':items[0].group,'data-accent':accent},
@@ -201,7 +211,7 @@ function panel(items,send){
       h('small',{},msg('gs-sweep-help')),row('sweep','gs-settings')),
     !!controls('tone').length&&h('div',{class:'gs-motion'},h('b',{},msg('gs-cycle')),
       h('small',{},msg('gs-cycle-help')),row('tone','gs-settings')),
-    !!controls('player').length&&h('details',{},h('summary',{},msg('gs-player')),row('player','gs-settings')),
+    !!controls('player').length&&h('details',{},h('summary',{},msg('gs-player-settings')),row('player','gs-settings')),
     !!sheet&&h('div',{class:'gs-tools'},arrows(sheet),h('small',{},
       cells.some(i=>i.meta.kind==='pitch'||i.meta.kind==='draw')?msg('gs-gesture')+' '+msg('gs-draw'):msg('gs-drumming'))),
     !!sheet&&sheet,!!controls('variation').length&&h('b',{},controls('variation')[0].meta.rule),
@@ -259,7 +269,7 @@ function editor(box,map,back,host){
       const details=el.querySelector('details');
       if(details&&opened.includes(group)) details.open=true;
       const line=el.querySelector('.gs-cursor'),cell=list.find(i=>i.meta.column!=null);
-      if(line&&cell) lines.push({group,line,count:cell.meta.count,k:cell.bind.k});
+      if(line&&cell) lines.push({group,line,count:cell.meta.count,k:cell.bind.k??0});
       const tiles=list.filter(i=>i.meta.index!=null);
       if(tiles.length){
         const lookup=new Map(tiles.map(i=>[i.key,i.meta.index]));
@@ -315,7 +325,6 @@ function editor(box,map,back,host){
   return {rest,wake,close(){rest();off();language();root.remove();}};
 }
 
-const examples=['ACID HOUSE','MINUET','SHAABI','GAMELAN','DRONE','BLUEGRASS'];
 async function mount(container,host,createAtlas){
   stop();
   const G=W.S88GenreStudio,A=W.S88App,C=W.S88C;
@@ -336,12 +345,12 @@ async function mount(container,host,createAtlas){
     await A.designGenreSync();
     if(disposed) return;
     const {genre,dirty}=D.current();
-    const more=M.band.genres().map(g=>g.name).filter(name=>!examples.includes(name)).sort();
-    const initial=genre?.parent||M.song.band?.genre||examples[0];
+    const catalog=M.band.genres().map(g=>g.name).sort();
+    const initial=genre?.parent||M.song.band?.genre||catalog[0];
     const option=name=>h('option',{value:name,selected:name===initial},name);
     const detail=h('div',{'aria-live':'polite'});
     const picker=/** @type {HTMLSelectElement} */ (h('select',{'aria-label':msg('gs-title'),onchange:()=>show(picker.value)},
-      examples.map(option),h('optgroup',{label:msg('gs-catalog')},more.map(option))));
+      catalog.map(option)));
     async function choose(action){
       if(action){
         if(dirty&&!W.confirm(msg('gs-discard'))) return;
@@ -367,7 +376,7 @@ async function mount(container,host,createAtlas){
         P.action(msg('gs-edit'),{onclick:()=>choose('open')},{variant:'primary',symbol:'pencil'}),
         P.action(msg('gs-blank'),{onclick:()=>choose('blank')},{symbol:'plus'}),
         genre&&P.action(msg('gs-again',{name:genre.name}),{onclick:()=>choose()},{symbol:'right'})))));
-    show(picker.value||examples[0]);
+    show(picker.value||catalog[0]);
   }
   await back();
 }

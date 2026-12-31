@@ -98,6 +98,7 @@ async function smartMixBuilt(song, genre, wants = () => true) {
   try {
     // (smartProfile reads a genre's name too)
     const band = bandApi(), profile = band.smartProfile ? band.smartProfile(/** @type {BandGenreRef} */ (/** @type {unknown} */ (genre))) : band.mixProfile ? band.mixProfile(genre) : null;
+    const glue = band.userGlue?.(genre);
     const opts = band.smartMixOpts ? band.smartMixOpts(genre) : { profile: profile ? (band.smartProfile ? profile : { roleDb: profile.roleDb }) : undefined };
     const r = await M.call('smartMix', Object.assign({ song: JSON.stringify(song) }, opts));
     if (r && Array.isArray(r.ops) && r.ops.length) song = window.S88Ops.applyAll(song, r.ops);
@@ -107,6 +108,7 @@ async function smartMixBuilt(song, genre, wants = () => true) {
     if (room.length) song = window.S88Ops.applyAll(song, room);
     // the genre's console: the song through it, still one step (docs/CONSOLES.md)
     if (A.consoleFor) { await L.presetsReady('consoles'); const desk = A.consoleFor(genre); if (desk) song = await A.throughConsole(song, desk.name); }
+    if (glue !== undefined && song.mix) song.mix.glue = glue;
     const aim = ears() && await A.consoleAim?.(song);
     if (ears() && (aim || newSinger(song) >= 0)) {
       // (its loudness and its balance are its console's: the ears only see that it gets them)

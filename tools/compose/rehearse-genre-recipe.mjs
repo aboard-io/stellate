@@ -5,6 +5,7 @@ import {createRequire} from 'node:module';
 import {bootKernel} from './rehearse-common.mjs';
 const {win}=await bootKernel(),require=createRequire(import.meta.url);
 require('../../ui/genre-studio-map.js');
+require('../../ui/genre-studio-compiler.js');
 require('../../ui/genre-studio-recipe.js');
 const {S88C:C,S88:M,S88App:A,S88GenreStudio:G}=win;
 C.get('band.newSong');C.get('design.genre.open');

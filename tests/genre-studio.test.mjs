@@ -13,6 +13,7 @@ Object.assign(globalThis,{document,requestAnimationFrame:f=>{frame=f;return 1;},
 require('../ui/kit/plain.js');
 require('../ui/genre-studio-music.js');
 require('../ui/genre-studio-map.js');
+require('../ui/genre-studio-compiler.js');
 require('../ui/genre-studio-recipe.js');
 require('../ui/genre-studio.js');
 const {S88GenreStudioLab:lab,S88:M}=window;
@@ -66,6 +67,21 @@ for(const name of ['MINUET','SHAABI','GAMELAN','DRONE','BLUEGRASS','ACID HOUSE']
     assert(label);
     assert.equal(slider.querySelector('b').textContent,label);
     assert.equal(slider.getAttribute('aria-label'),label);
+  }
+  assert(panel('rules').querySelectorAll('.gs-family').length>=4);
+  if(name==='SHAABI'){
+    assert(panel('percussion').querySelector('.gs-grid'));
+    await click('percussion-clap0');
+    const claps=window.S88GenreSpl.read(draft()).percussion.steps.clap;
+    assert.equal(claps[0],0);
+    assert.equal(claps[1].chance,60);
+    await click('studio-undo');
+  }
+  if(name==='DRONE'){
+    assert(!panel('drums'));
+    await pick('texture-rule-texture.sound','Violin, model');
+    assert.equal(window.S88GenreSpl.read(draft()).texture.sound,'Violin, model');
+    await click('studio-undo');
   }
   if(name!=='ACID HOUSE') await container.querySelector('header').querySelector('button').onclick();
 }

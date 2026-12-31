@@ -513,6 +513,7 @@ interface BandApi {
   bpmOf(g: BandGenre, seed: number): number;
   formOf(g: BandGenre | string, seed: number, rules?: BandRules | null, curve?: string | number[]): BandFormShown | null;
   beatSketch(g: BandGenre, seed: number, role?: string): Record<string,string>;
+  buildSweep(section: {role:string}): boolean;
   playerStyles(t: number): { value:string; label:string }[];
   playerControls(g: BandGenre, t: number): { field:string; label:string; value:number }[];
   genreParts(g: Partial<BandGenre>): BandGenreParts; sectionParts(g: Partial<BandGenre>, sec: Partial<BandGenreSection> | null | undefined, P?: BandGenreParts): BandSectionParts;
@@ -560,6 +561,7 @@ interface BandApi {
   MIX_PROFILES: BandMixProfile[];
   mixProfile(g: BandGenreRef | string): BandFullProfile | null;
   eqProfile(g: BandGenreRef | string): BandMixProfile | null;
+  userGlue(genre: BandGenre | string): number | undefined;
   smartProfile(g: BandGenreRef): BandSmartProfile | undefined;
   hasInsert(name: string): boolean;
   hasColour(type: string, part: string): boolean;
@@ -725,6 +727,7 @@ interface Window {
   S88GenreStudio: {
     priority(g: BandGenre, role: string, seat: number): { weight: number, evidence: {source:string,weight:number}[] };
     compile: Function; entry: Function; prepare: Function; start: Function; surface: Function; trackOf: Function;
+    sourceRules?: Function;
     recipe?(): import('../lib/command-graph/index.js').CompiledMap;
   };
   S88GenreStudioLab: { mount(container: HTMLElement, host: object, createAtlas?: Function): Promise<void>; stop(): void };

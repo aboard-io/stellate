@@ -3,7 +3,7 @@
 (function(W){
 'use strict';
 const {S88C:C,S88:M,S88App:A}=W, msg=W.S88L10n.t;
-const seats=['bass','chords','lead','drums'];
+
 const series=n=>Array.from({length:n},(_,i)=>i);
 const number=(value,min,max,name='value')=>[{name,value,min,max,kind:'number',step:1}];
 const text=value=>[{name:'value',kind:'text',required:true,value}];
@@ -70,10 +70,12 @@ function pattern(put,theme,pulse,t,k,link,slides){
 
 function project(order){
   const D=A.designGenreParts,{genre:g,seed,dirty}=D.current();
+  const S=W.S88GenreSpl, model=W.S88GenreStudio.sourceRules(g);
+  const {seats,players,hasKit,values,maker}=model;
   const rolled=M.band.rollGenre(g,seed), pulse=M.band.pulse(g.meter), parts=D.partsOf(rolled);
   const form=A.designGenreForm(), sections=g.sections||[], hearing=A.designGenreHearing();
   // Open on the fullest ensemble, even when the arrangement begins with a solo.
-  const weight=q=>q.with?.length??4;
+  const weight=q=>q.with?.length??players.length;
   const best=sections.reduce((a,q,j)=>weight(q)>weight(sections[a])?j:a,0);
   const i=D.selSec()<0?best:D.selSec(), sec=sections[i], play=D.playsOf(i);
   const placements=[];
@@ -81,8 +83,10 @@ function project(order){
     return (key,id,bind={},label,meta={},fields=[])=>{
       const command='design.genre.'+id;
       if(!C.get(command)) return;
+      const source=meta.source||model.origin(group,id,bind);
+      const family=model.family(group,source,meta.kind);
       placements.push({key:group+'-'+key,group,command,bind,label,fields:fields===null?undefined:fields,
-        meta:{title,about,accent,kind:'tools',...meta}});
+        meta:{title,about,accent,kind:'tools',source,family,...meta}});
     };
   }
   const top=panel('studio',g.name+(dirty?' *':''),[pulse.name,M.NOTE_NAMES[rolled.key],rolled.mode,form?.bpm+' BPM',
@@ -95,9 +99,7 @@ function project(order){
   top('save','save',{},msg('gs-save'),{kind:'write',max:24,saved:true},text(g.name));
 
   const labelOf=seat=>seats.includes(seat)?msg('gs-seat-'+seat):g.extras?.find(x=>x.name.toLowerCase()===seat)?.who||seat;
-  const hasKit=g.beat||Object.keys(g.drums||{}).length||sections.some(q=>q.with?.includes('drums'))||!g.parent;
-  const players=[...seats.filter(s=>s!=='drums'||hasKit),...(g.extras||[]).map(x=>x.name.toLowerCase())];
-  for(const seat of new Set(players)){
+  for(const seat of players){
     const on=!!g.silent?.includes(seat);
     top('mute-'+seat,'mute',{seat},labelOf(seat),{kind:'monitor',accent:seat,on});
   }
@@ -105,8 +107,7 @@ function project(order){
   if(!sec) shape('fill','sec.fill',{},msg('gs-customize'));
   sections.forEach((q,j)=>{
     const bars=form?.secs.filter(s=>s.gi===j).reduce((sum,s)=>sum+s.bars,0);
-    const cues=players.filter(seat=>seat!=='drums'&&(!q.with||q.with.includes(seat))&&
-      (q.own?.opens?.includes(seat)||(q.role==='BUILD'&&q.own?.sweepBars?.[seat]!==-1))).map(seat=>'↗ '+labelOf(seat));
+    const cues=players.filter(seat=>model.sweep(q,seat)?.active).map(seat=>'↗ '+labelOf(seat));
     shape('part'+j,'sec.pick',{i:j},(j+1)+' · '+(q.name||q.role),{kind:'tile',on:j===i,index:j,
       detail:[bars?msg('gs-bars',{bars}):msg('gs-skipped'),...cues].join(' · ')});
   });
@@ -114,11 +115,12 @@ function project(order){
     shape('listen','hear',{i},msg(hearing?.i===i?'gs-stop':'gs-hear-one'),{icon:hearing?.i===i?'stop':'play'});
     for(const id of ['role','reps','keep']) shape(id,'sec.'+id,{i},msg('gs-'+id),{kind:'setting'},null);
     shape('bars','sec.size',{i},msg('gs-size'),{kind:'setting'},number(sec.bars||g.secbars||4,1,64,'bars'));
+    model.section(shape,i);
     for(const seat of players){
-      if(seat==='drums'||(sec.with&&!sec.with.includes(seat))) continue;
-      const bars=sec.own?.sweepBars?.[seat]??(sec.own?.opens?.includes(seat)?0:-2);
-      const global=seats.includes(seat)?g.opens?.[(seats.indexOf(seat)+1)%4]:g.extras?.find(x=>x.name.toLowerCase()===seat)?.opens;
-      const auto=global?global===1?msg('gs-one-bar'):msg('gs-bars',{bars:global}):msg(sec.role==='BUILD'?'gs-build-rise':'gs-no-rise');
+      const sweep=model.sweep(sec,seat);
+      if(!sweep) continue;
+      const {bars,global,build}=sweep;
+      const auto=global?global===1?msg('gs-one-bar'):msg('gs-bars',{bars:global}):msg(build?'gs-build-rise':'gs-no-rise');
       const durations=[...new Set([1,2,4,8,16,bars])].filter(n=>n>0 && (n<=(sec.bars||g.secbars||4)||n===bars));
       shape('sweep-'+seat,'sweep',{i,seat},msg('gs-sweep',{player:labelOf(seat)}),{kind:'sweep'},
         [choice('bars',bars,[{value:-2,label:msg('gs-default-rise',{auto})},{value:-1,label:msg('gs-off')},{value:0,label:msg('gs-whole')},
@@ -157,7 +159,7 @@ function project(order){
     const list=drum?parts.beats:parts.tunes[t], k=Math.max(0,drum?play.beat:play.tunes[t]);
     if(drum && k===0 && rolled.beat) parts.beats[0].lanes=M.band.beatSketch(rolled,seed,sec?.role);
     const playing=!sec?.with||sec.with.includes(seat);
-    const auto=drum?g.beat||g.choose?.drums:g[['bassline','comping','melody'][t]]||g.choose?.themes?.[t];
+    const auto=drum?g.beat||g.choose?.drums:g[maker[seat]]||g.choose?.themes?.[t];
     const uses=sections.filter((q,j)=>{
       if(q.with&&!q.with.includes(seat)) return false;
       const parts=D.playsOf(j);
@@ -183,7 +185,7 @@ function project(order){
       [choice('bars',motif(list[k],pulse).len/pulse.steps,steps(4))]);
     put('sound','member',{m,pin:true},msg('gs-voice'),{kind:'setting'},
       [choice('sound',(drum?'KIT:':'PATCH:')+sound,drum?machines:instruments)]);
-    const spec=[g.bassline,g.comping,g.melody,g.beat][t];
+    const spec=g[maker[seat]];
     if(spec){
       const styles=M.band.playerStyles(t);
       put('style','playerStyle',{t},msg('gs-style'),{kind:'player'},
@@ -191,18 +193,21 @@ function project(order){
     }
     // A patch's cyclic modulation is independent of the section automation.
     // Bind all the other settings so the existing colour command preserves them.
-    if(!drum&&g.colour?.[m]){
+    if(g.colour?.[m]){
       const [insert,amount,mix,chorus,delay,reverb,lfo,depth,sync,pan]=g.colour[m];
       const colour={m,insert,amount,mix,chorus,delay,reverb,lfo,depth,sync,pan};
       const fixed=field=>Object.fromEntries(Object.entries(colour).filter(([key])=>key!==field));
-      const ways=['NONE','WOB','TREM','VIB'].map(value=>({value,label:msg('gs-lfo-'+value.toLowerCase())}));
-      put('motion','colour',fixed('lfo'),msg('gs-motion'),{kind:'tone'},[choice('lfo',lfo,ways)]);
-      if(lfo!=='NONE'){
+      const inserts=[{value:'OFF',label:msg('gs-off')},...Object.entries(S.WORDS.effect).map(([label,value])=>({value,label}))];
+      put('insert','colour',fixed('insert'),msg('gs-insert'),{kind:'player',source:seat+'.effect'},[choice('insert',insert,inserts)]);
+      if(insert!=='OFF') for(const field of ['amount','mix'])
+        put('insert-'+field,'colour',fixed(field),msg('gs-insert-'+field),{kind:'player',source:seat+'.effect',unit:'%'},number(colour[field],0,100,field));
+      const ways=['NONE',...Object.values(S.WORDS.wave)].map(value=>({value,label:msg('gs-lfo-'+value.toLowerCase())}));
+      if(!drum) put('motion','colour',fixed('lfo'),msg('gs-motion'),{kind:'tone'},[choice('lfo',lfo,ways)]);
+      if(!drum&&lfo!=='NONE'){
         const vib=lfo==='VIB';
         put('depth','colour',fixed('depth'),msg('gs-depth'),{kind:'tone',unit:vib?'':'%'},number(depth,vib?1:5,vib?3:60,'depth'));
         if(!vib) put('period','colour',fixed('sync'),msg('gs-period'),{kind:'tone'},[choice('sync',sync,
-          ['FREE','8','4','2','1','2BAR','4BAR'].map((value,j)=>({value,
-            label:[msg('gs-free'),'⅛','¼','½',msg('gs-one-bar'),msg('gs-bars',{bars:2}),msg('gs-bars',{bars:4})][j]})))]);
+          Object.entries(S.EVERY).map(([value,label])=>({value,label:value==='FREE'?msg('gs-free'):label})))]);
       }
     }
     const motion=g.motion?.find(x=>x.m===m);
@@ -214,7 +219,8 @@ function project(order){
       put('player-'+field,'perform',{t,field},msg('gs-field-'+field) || label,
         {kind:'player',unit:'%',description:label},number(value,0,100));
     }
-    pattern(put,list[k],pulse,t,k,link,t===0&&g.flags?.includes('ACID'));
+    model.controls(put,seat);
+    pattern(put,list[k],pulse,t,k,link,values[seat]?.slides);
     if(sec){
       const v=sec.use[t]??-1, variations=g.vars?.[t]||[], variation=variations[v-1];
       const rule=msg('gs-transform',{section:sec.name||sec.role});
@@ -244,11 +250,17 @@ function project(order){
       }
     }
   }
+  for(const seat of model.extras){
+    const put=panel(seat,labelOf(seat),values[seat].sound,seat);
+    if(sec) put('play','sec.player',{i,seat},msg('gs-in',{section:sec.name||sec.role}),{on:!sec.with||sec.with.includes(seat)});
+    model.controls(put,seat,{patches,kits});
+    model.percussion(put,seat,pulse);
+  }
   const rules=panel('rules',msg('gs-rules'),msg('gs-rules-help'));
   const slider=(key,id,bind,label,value,lo,hi,unit)=>rules(key,id,bind,label,{kind:'setting',unit},number(value,lo,hi));
   slider('seed','seed',{},msg('gs-seed'),seed,1,9999);
-  slider('bpm','num',{f:'bpm'},msg('gs-tempo'),g.bpm,40,240,' BPM');
-  slider('swing','num',{f:'swing'},msg('gs-swing'),g.swing||0,0,90,'%');
+  model.controls(rules);
+  rules('tuning','tuning',{},msg('gs-rule-tuning'),{kind:'setting'},null);
   slider('vary','vary',{},msg('gs-vary'),g.vary??50,0,100,'%');
   for(const f of ['meter','chord','follow','sent']) rules(f,'pick',{f},msg('gs-'+f),{kind:'setting'},null);
   rules('each','each',{},msg('gs-each'),{kind:'setting'},null);
@@ -262,6 +274,7 @@ function project(order){
 
 function timeline(song,hearing){
   const {genre:g,seed}=A.designGenreParts.current();
+  const {seats,maker}=W.S88GenreStudio.sourceRules(g);
   const pulse=M.band.pulse(g.meter),parts=M.band.genreParts(g);
   // A loop is compiled as its own form, including its per-bar variations.
   const loop=g.sections?.[hearing.i];
@@ -277,7 +290,7 @@ function timeline(song,hearing){
         const variant=g.vars?.[t]?.[v-1];
         const change=variant?(variant.kind==='EDIT'?variant.name:msg('gs-'+variant.kind.toLowerCase())):msg('gs-original');
         const name=(m?parts.tunes[t]:parts.beats)[k]?.name||'A';
-        const auto=[g.bassline,g.comping,g.melody,g.beat][t];
+        const auto=g[maker[seat]];
         playing[seat]={track:song.band.members[m],k,v,name,change:auto&&!v?msg('gs-improvising'):change};
       });
       for(const {seat,track} of song.band.added||[]) if(seat){
@@ -336,6 +349,7 @@ function recipe(){
   // Keep the order stable while the musician writes, including when an
   // individual theme changes from improvised to written.
   const initial=A.designGenreParts.current().genre;
+  const {seats}=W.S88GenreStudio.sourceRules(initial);
   const order=seats.map((seat,t)=>({seat,t,...W.S88GenreStudio.priority(initial,seat,(t+1)%4)}))
     .sort((a,b)=>b.weight-a.weight);
   const map=W.S88CommandGraph.compileMap(C.surface,{
@@ -383,7 +397,8 @@ function recipe(){
     if(result.ok && A.designGenreParts.current().genre?.code) await A.designGenreRules();
     return result;
   }
-  return {...map,read,run,history,order,now:clock()};
+  const coverage=()=>W.S88GenreStudio.sourceRules(A.designGenreParts.current().genre).coverage(read());
+  return {...map,read,run,history,order,now:clock(),coverage};
 }
 W.S88GenreStudio.recipe=recipe;
 })(window);

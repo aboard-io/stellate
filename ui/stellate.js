@@ -2604,6 +2604,12 @@ function produceSong(out, g) {
     { glue, tape });
 }
 B.produceSong = produceSong;
+// Only an explicit deviation from the source should override the console.
+B.userGlue = genre => {
+  const g = typeof genre === 'string' ? BY.get(genre) : genre;
+  const parent = g?.own && g.as && BY.get(g.as);
+  return parent && g.glue != null && g.glue !== parent.glue ? clamp(10 + g.glue * 9, 10, 100) : undefined;
+};
 // ======================================================================= the genre's mix character
 // A genre's mix as data (docs/STELLATE88.md 16.1): who is up front (roleDb, dB against the role's own level; SMART MIX
 // takes these as its targets' offsets), the drums' treatment (their own space on send C: its type, size, pre-delay and
@@ -3166,7 +3172,7 @@ function packVocoder(out, g) {
 // air on the lead or the singer, and on the chords, where the genre asks for it (its script's style.air)
 /** @param {BandBuiltSong} out @param {BandGenre} g */
 function packExciter(out, g) {
-  if (!(g.as && BY.get(g.as) || g).air) return;
+  if (!(g.own ? g : g.as && BY.get(g.as) || g).air) return;
   for (const m of [3, 2]) packAdd(out, packMember(out, m), colour('exciter', 100), false, true);
 }
 // every singer: a de-esser, first in its chain
@@ -4282,6 +4288,18 @@ B.build = (song, o) => {
       out.mix.glue = Math.max(out.mix.glue || 46, 46);
     }
   }
+  // A profile supplies the factory mix. Preserve it for untouched controls,
+  // but honour the musician's own sends before automation and bus routing.
+  const parent = g.own && g.as && BY.get(g.as);
+  if (parent) {
+    if (out.mix) out.mix.glue = B.userGlue(g) ?? out.mix.glue;
+    members.forEach((t,m) => {
+      const col = g.colour?.[m], original = parent.colour?.[m], sends = out.tracks[t]?.sends;
+      if (!col || !original || !sends) return;
+      if (col[5] !== original[5]) sends[0] = Math.round(col[5] * 100 / 127);
+      if (col[4] !== original[4]) sends[1] = Math.round(col[4] * 100 / 127);
+    });
+  }
   if (!ch) arrangeSong(out, g, gx, units, lanesAt);   // (the arrangement on the machine, section 28: lanes, throws, mangles)
   if (!ch) { for (const [who, [t = -1, bars]] of tracks) if (t >= 0 && opening(who, bars)) openFilter(out, units, t, who, bars, K.BN, form); if (form.secs.some(s => s.own?.riser)) raise(out, units, form); }
   for (const seat of g.silent || []) {
@@ -5183,13 +5201,14 @@ B.ownPattern = ownPattern;
 const ramp = (n, a, b, curve) => Array.from({ length: n }, (_, i) => clamp(Math.round(a + (b - a) * Math.pow(n > 1 ? i / (n - 1) : 1, curve || 1)), 0, 127));
 /** @param {BandPattern} pat @param {string} dst @param {number[]} vals */
 const setLane = (pat, dst, vals) => { pat.lanes = (pat.lanes || []).filter(l => l.dst !== dst); pat.lanes.push({ dst, vals: vals.slice(0, pat.len), play: 'LOOP', on: 1 }); };
+B.buildSweep = section => section.role === 'BUILD';
 // the sections that will carry lanes (written whole: a pattern the length of the section, no SUB): the builds, the
 // stretch before the peak, a fading outro
 /** @param {BandUnits} units @param {BandGx} gx @returns {Set<number>} */
 function laneUnits(units, gx) {
   const out = /** @type {Set<number>} */ (new Set()), secs = units.secs, peak = units.peak;
   secs.forEach((u, i) => {
-    if (u.role === 'BUILD') out.add(i);
+    if (B.buildSweep(u)) out.add(i);
     if (u.role === 'OUTRO' && gx.dr && gx.dr.outro === 'FADE') out.add(i);
     if (i + 1 < secs.length && secs[i + 1].si === peak && u.si !== peak && !gx.chant) out.add(i);
   });
@@ -5203,7 +5222,7 @@ function arrangeSong(out, g, gx, units, lanesAt) {
   const unitAt = i => units.secs[i];
   // builds: the filter opens (CUTOFF), the low end is taken away and given back (a HIGH PASS: the FILTER insert as a high
   // pass, its mix up only here), the drums' hats brighten (EQ HIGH); a build of two stretches rises over both
-  const builds = /** @type {number[]} */ ([]); units.secs.forEach((u, i) => { if (lanesAt.has(i) && u.role === 'BUILD') builds.push(i); });
+  const builds = /** @type {number[]} */ ([]); units.secs.forEach((u, i) => { if (lanesAt.has(i) && B.buildSweep(u)) builds.push(i); });
   const span = /** @type {Map<number, [number, number]>} */ (new Map()); builds.forEach(i => { const u = unitAt(i), same = builds.filter(j => unitAt(j).si === u.si); span.set(i, [same.indexOf(i), same.length]); });
   builds.forEach(i => {
     const [k, n] = /** @type {[number, number]} */ (span.get(i));
