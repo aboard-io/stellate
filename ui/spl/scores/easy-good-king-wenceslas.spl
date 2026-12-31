@@ -1,0 +1,154 @@
+# Good King Wenceslas, easy
+# Traditional (unknown), 1582
+# Score: https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/easy-good-king-wenceslas.ly
+# Licence: MIT (Stellate). Encoded by Stellate.
+# A setting of our own, written from the tune itself.
+# Dynamics: as printed in the score.
+#
+# WENCESLAS, EASY: 132 BPM, F MAJOR, 2 tracks, 18 bars
+# A spring song of 1582, given its winter story in 1853. Play the left hand like slow footsteps.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "WENCESLAS, EASY", bpm: 132, key: 5, scale: "MAJOR", prog: {text: "Dm F Gm C F G F Gm C F", bars: 1},
+  buses: [
+    {
+      name: "Verblab", color: "TEAL", level: 62,
+      inserts: [
+        {
+          "type": "VERBLAB", mix: 100,
+          p: [
+            50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 88.37209, 16, 75, 0, 0,
+          ],
+          sync: 0, cell: 0,
+        },
+      ],
+      joins: [],
+    },
+  ],
+  id: "score-easy-good-king-wenceslas", meter: {"num": 4, den: 4},
+  play: {
+    amount: 50, phrases: [0, 48, 64, 112, 128, 144, 192, 224, 272, 272], tune: [[0, 0]],
+    loud: [[0, 78, 128, 78, 128, 66, 192, 66, 192, 78], [0, 78, 128, 78, 128, 66, 192, 66, 192, 78]],
+  },
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "BARS 1-8",
+    chords: [
+      {root: "D", q: "MIN", inv: 1, beats: 4}, {root: "F", q: "MAJ", inv: 0, beats: 4},
+      {root: "G", q: "MIN", inv: 1, beats: 3}, {root: "C", q: "MAJ", inv: 0, beats: 1},
+      {root: "F", q: "MAJ", inv: 0, beats: 4}, {root: "G", q: "0 5 7 10", inv: 3, beats: 4},
+      {root: "F", q: "MAJ", inv: 0, beats: 4}, {root: "G", q: "MIN", inv: 1, beats: 3},
+      {root: "C", q: "MAJ", inv: 0, beats: 1}, {root: "F", q: "MAJ", inv: 0, beats: 4},
+    ],
+  },
+  {
+    id: "p2", name: "BARS 9-16",
+    chords: [
+      {root: "A", q: "MIN", inv: 0, beats: 4}, {root: "F", q: "MAJ", inv: 0, beats: 1},
+      {root: "G", q: "0 5 7 10", inv: 1, beats: 3}, {root: "G", q: "MIN", inv: 1, beats: 3},
+      {root: "C", q: "MAJ", inv: 0, beats: 1}, {root: "F", q: "MAJ", inv: 0, beats: 4},
+      {root: "A", q: "MIN", inv: 0, beats: 4}, {root: "G", q: "0 5 7 10", inv: 2, beats: 4},
+      {root: "A", q: "MIN", inv: 0, beats: 4}, {root: "G", q: "M7", inv: 2, beats: 4},
+    ],
+  },
+  {id: "p3", name: "BARS 17", chords: [{root: "F", q: "MAJ", inv: 0, beats: 8}]},
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0, 0], prog: "p1"},
+  {id: "s2", name: "BARS 9-16", color: "SKY", pats: [1, 1], prog: "p2"},
+  {id: "s3", name: "BARS 17", color: "YELLOW", pats: [2, 2], prog: "p3"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 8}, # BARS 1-8
+  {scene: "s2", bars: 8}, # BARS 9-16
+  {scene: "s3", bars: 2}, # BARS 17
+]
+
+# ---- 1 RIGHT HAND
+let right_hand = {name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, sends: [24], follow: "OFF"}
+right_hand.patterns = [
+  {name: "1-8", "len": 128, notes: [
+    [0, "F4", 4, 78, {fi: 4, w: "Good"}], [4, "F4", 4, 78, {w: "King"}], [8, "F4", 4, 78, {w: "Wen-"}],
+    [12, "G4", 4, 78, {w: "ces-"}],
+    [16, "F4", 4, 78, {w: "las"}], [20, "F4", 4, 78, {w: "looked"}], [24, "C4", 8, 78, {fi: 1, w: "out"}],
+    [32, "D4", 4, 78, {fi: 2, w: "On"}], [36, "C4", 4, 78, {w: "the"}], [40, "D4", 4, 78, {w: "feast"}],
+    [44, "E4", 4, 78, {w: "of"}],
+    [48, "F4", 8, 78, {w: "Ste-"}], [56, "F4", 8, 78, {w: "phen,"}],
+    [64, "F4", 4, 78, {fi: 4, w: "When"}], [68, "F4", 4, 78, {w: "the"}], [72, "F4", 4, 78, {w: "snow"}],
+    [76, "G4", 4, 78, {w: "lay"}],
+    [80, "F4", 4, 78, {w: "round"}], [84, "F4", 4, 78, {w: "a-"}], [88, "C4", 8, 78, {fi: 1, w: "bout,"}],
+    [96, "D4", 4, 78, {fi: 2, w: "Deep"}], [100, "C4", 4, 78, {w: "and"}], [104, "D4", 4, 78, {w: "crisp"}],
+    [108, "E4", 4, 78, {w: "and"}],
+    [112, "F4", 8, 78, {w: "e-"}], [120, "F4", 8, 78, {w: "ven."}],
+  ]},
+  {name: "9-16", "len": 128, notes: [
+    [0, "C5", 4, 66, {fi: 5, w: "Bright-"}], [4, "A#4", 4, 66, {w: "ly"}], [8, "A4", 4, 66, {w: "shone"}],
+    [12, "G4", 4, 66, {w: "the"}],
+    [16, "A4", 4, 66, {w: "moon"}], [20, "G4", 4, 66, {w: "that"}], [24, "F4", 8, 66, {fi: 1, w: "night,"}],
+    [32, "D4", 4, 66, {fi: 2, w: "Though"}], [36, "C4", 4, 66, {w: "the"}], [40, "D4", 4, 66, {w: "frost"}],
+    [44, "E4", 4, 66, {w: "was"}],
+    [48, "F4", 8, 66, {w: "cru-"}], [56, "F4", 8, 66, {w: "el,"}],
+    [64, "C4", 4, 78, {fi: 1, w: "When"}], [68, "C4", 4, 78, {w: "a"}], [72, "D4", 4, 78, {w: "poor"}],
+    [76, "E4", 4, 78, {w: "man"}],
+    [80, "F4", 4, 78, {w: "came"}], [84, "F4", 4, 78, {w: "in"}], [88, "G4", 8, 78, {w: "sight,"}],
+    [96, "C5", 4, 78, {fi: 5, w: "Gath-"}], [100, "A#4", 4, 78, {w: "'ring"}], [104, "A4", 4, 78, {w: "win-"}],
+    [108, "G4", 4, 78, {w: "ter"}],
+    [112, "F4", 8, 78, {fi: 1, w: "fu-"}], [120, "A#4", 8, 78, {fi: 4}],
+  ]},
+  {name: "17", "len": 32, notes: [
+    [0, "F4", 16, 78, {fi: 1, w: "el."}],
+  ]},
+]
+
+# ---- 2 LEFT HAND
+let left_hand = {name: "LEFT HAND", mode: "POLY", color: "SKY", follow: "OFF", playsInto: "RIGHT HAND"}
+left_hand.patterns = [
+  {name: "1-8", "len": 128, notes: [
+    [0, "F3", 8, 74, {fi: 1}], [8, "D3", 4, 74], [12, "E3", 4, 74],
+    [16, "F3", 8, 74], [24, "A2", 8, 74, {fi: 5}],
+    [32, "A#2", 4, 74, {fi: 2}], [36, "A2", 4, 74], [40, "G2", 4, 74], [44, "C3", 4, 74],
+    [48, "F3", 4, 74], [52, "C3", 4, 74], [56, "F2", 8, 74, {fi: 5}],
+    [64, "F3", 8, 74, {fi: 1}], [72, "D3", 4, 74], [76, "C3", 4, 74],
+    [80, "F3", 8, 74], [88, "A2", 8, 74, {fi: 5}],
+    [96, "A#2", 4, 74, {fi: 2}], [100, "A2", 4, 74], [104, "G2", 4, 74], [108, "C3", 4, 74],
+    [112, "F3", 4, 74], [116, "C3", 4, 74], [120, "F3", 8, 74],
+  ]},
+  {name: "9-16", "len": 128, notes: [
+    [0, "A3", 4, 62, {fi: 1}], [4, "G3", 4, 62], [8, "F3", 4, 62], [12, "E3", 4, 62],
+    [16, "F3", 4, 62], [20, "C3", 4, 62], [24, "D3", 8, 62],
+    [32, "A#2", 4, 62, {fi: 2}], [36, "A2", 4, 62], [40, "G2", 4, 62], [44, "C3", 4, 62],
+    [48, "F3", 4, 62], [52, "C3", 4, 62], [56, "F2", 8, 62],
+    [64, "A2", 8, 74, {fi: 3}], [72, "A#2", 4, 74], [76, "C3", 4, 74],
+    [80, "D3", 8, 74], [88, "C3", 8, 74],
+    [96, "A3", 4, 74, {fi: 1}], [100, "G3", 4, 74], [104, "F3", 4, 74], [108, "E3", 4, 74],
+    [112, "D3", 8, 74, {fi: 2}], [120, "G2", 8, 74, {fi: 5}],
+  ]},
+  {name: "17", "len": 32, notes: [
+    [0, "F2", 16, 74], [0, "C3", 16, 74],
+  ]},
+]
+
+# ---- the sounds
+# RIGHT HAND
+right_hand.patch = {
+  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 16.31, slop: 0,
+  player: 50, handling: 20, sympathy: 30,
+  instrument: {
+    family: "model", id: "concert-grand",
+    controls: {hardness: 64, strike: 64, stiffness: 64, spread: 12, decay: 50, body: 50, lid: 0, stretch: 50},
+  },
+}
+
+data.tracks = [right_hand, left_hand]
+song.put value=data

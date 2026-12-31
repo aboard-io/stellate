@@ -1,0 +1,115 @@
+# Mary Had a Little Lamb
+# Traditional (unknown), 1867
+# Score: https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/mary-had-a-little-lamb.ly
+# Licence: MIT (Stellate). Encoded by Stellate.
+# A setting of our own, written from the tune itself.
+# Dynamics: as printed in the score.
+#
+# MARY HAD A LITTLE LAMB: 112 BPM, C MAJOR, 2 tracks, 9 bars
+# The poem is from 1830 and the tune is a little younger. The right hand stays on five keys.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "MARY HAD A LITTLE LAMB", bpm: 112, scale: "MAJOR", prog: {text: "C C G Dm C C Dm Em", bars: 1},
+  buses: [
+    {
+      name: "Verblab", color: "TEAL", level: 62,
+      inserts: [
+        {
+          "type": "VERBLAB", mix: 100,
+          p: [
+            50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 88.37209, 16, 75, 0, 0,
+          ],
+          sync: 0, cell: 0,
+        },
+      ],
+      joins: [],
+    },
+  ],
+  id: "score-mary-had-a-little-lamb", meter: {"num": 4, den: 4},
+  play: {
+    amount: 50, phrases: [0, 24, 64, 80, 128, 128], tune: [[0, 0]],
+    loud: [[0, 54, 64, 54, 64, 78, 112, 78, 112, 54], [0, 54, 64, 54, 64, 78, 112, 78, 112, 54]],
+  },
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "BARS 1-7",
+    chords: [
+      {root: "C", q: "MAJ", inv: 0, beats: 4}, {root: "C", q: "MAJ", inv: 1, beats: 4},
+      {root: "G", q: "MAJ", inv: 0, beats: 2}, {root: "D", q: "MIN", inv: 1, beats: 2},
+      {root: "C", q: "MAJ", inv: 1, beats: 4}, {root: "C", q: "MAJ", inv: 0, beats: 8},
+      {root: "D", q: "MIN", inv: 1, beats: 2}, {root: "E", q: "MIN", inv: 1, beats: 2},
+    ],
+  },
+  {id: "p2", name: "BARS 8", chords: [{root: "C", q: "MAJ", inv: 0, beats: 8}]},
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-7", color: "ORANGE", pats: [0, 0], prog: "p1"},
+  {id: "s2", name: "BARS 8", color: "SKY", pats: [1, 1], prog: "p2"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 7}, # BARS 1-7
+  {scene: "s2", bars: 2}, # BARS 8
+]
+
+# ---- 1 RIGHT HAND
+let right_hand = {name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, sends: [24], follow: "OFF"}
+right_hand.patterns = [
+  {name: "1-7", "len": 112, notes: [
+    [0, "E4", 6, 54, {fi: 3, w: "Ma-"}], [6, "D4", 2, 54, {w: "ry"}], [8, "C4", 4, 54, {w: "had"}],
+    [12, "D4", 4, 54, {w: "a"}],
+    [16, "E4", 4, 54, {w: "lit-"}], [20, "E4", 4, 54, {w: "tle"}], [24, "E4", 8, 54, {w: "lamb,"}],
+    [32, "D4", 4, 54, {w: "lit-"}], [36, "D4", 4, 54, {w: "tle"}], [40, "D4", 8, 54, {w: "lamb,"}],
+    [48, "E4", 4, 54, {w: "lit-"}], [52, "G4", 4, 54, {fi: 5, w: "tle"}], [56, "G4", 8, 54, {w: "lamb,"}],
+    [64, "E4", 6, 78, {fi: 3, w: "Ma-"}], [70, "D4", 2, 78, {w: "ry"}], [72, "C4", 4, 78, {w: "had"}],
+    [76, "D4", 4, 78, {w: "a"}],
+    [80, "E4", 4, 78, {w: "lit-"}], [84, "E4", 4, 78, {w: "tle"}], [88, "E4", 4, 78, {w: "lamb,"}],
+    [92, "E4", 4, 78, {w: "its"}],
+    [96, "D4", 4, 78, {w: "fleece"}], [100, "D4", 4, 78, {w: "was"}], [104, "E4", 4, 78, {w: "white"}],
+    [108, "D4", 4, 78, {w: "as"}],
+  ]},
+  {name: "8", "len": 32, notes: [
+    [0, "C4", 16, 54, {w: "snow."}],
+  ]},
+]
+
+# ---- 2 LEFT HAND
+let left_hand = {name: "LEFT HAND", mode: "POLY", color: "SKY", follow: "OFF", playsInto: "RIGHT HAND"}
+left_hand.patterns = [
+  {name: "1-7", "len": 112, notes: [
+    [0, "C3", 8, 50, {fi: 5}], [8, "G3", 8, 50, {fi: 1}],
+    [16, "E3", 8, 50, {fi: 3}], [24, "C3", 8, 50],
+    [32, "G3", 8, 50, {fi: 1}], [40, "F3", 8, 50],
+    [48, "E3", 8, 50], [56, "C3", 8, 50],
+    [64, "C3", 4, 74], [68, "G3", 4, 74], [72, "E3", 4, 74], [76, "G3", 4, 74],
+    [80, "C3", 4, 74], [84, "G3", 4, 74], [88, "E3", 4, 74], [92, "C3", 4, 74],
+    [96, "F3", 8, 74, {fi: 2}], [104, "G3", 8, 74],
+  ]},
+  {name: "8", "len": 32, notes: [
+    [0, "C3", 4, 50], [4, "G3", 4, 50], [8, "C3", 8, 50],
+  ]},
+]
+
+# ---- the sounds
+# RIGHT HAND
+right_hand.patch = {
+  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 16.31, slop: 0,
+  player: 50, handling: 20, sympathy: 30,
+  instrument: {
+    family: "model", id: "concert-grand",
+    controls: {hardness: 64, strike: 64, stiffness: 64, spread: 12, decay: 50, body: 50, lid: 0, stretch: 50},
+  },
+}
+
+data.tracks = [right_hand, left_hand]
+song.put value=data

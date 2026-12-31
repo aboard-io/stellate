@@ -800,6 +800,8 @@ We measured instrument controls, tone, onsets and player variation.
 ------------------------------------------------------------------
 The index lists sources, credits and terms for the editions. For seven transcriptions
 it records a public domain assessment without quoting terms from the source.
+The scores marked MIT (Stellate) are our own settings of tunes in the public domain.
+Their sources are in tools/scores/settings.
 See each script for changes to the music. The one arrangement of a CC BY-SA
 edition, "Air, with bricks", keeps the license of the edition.
   https://creativecommons.org/licenses/by/3.0/
