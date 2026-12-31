@@ -42,7 +42,16 @@ constexpr uint32_t kShmMaxChannels = 4u;
 constexpr uint32_t kShmMaxFrames = 4096u;
 constexpr uint32_t kShmMaxMidi = 256u;
 constexpr uint32_t kShmMaxParams = 64u;
+constexpr uint32_t kShmMaxGestures = 32u;
 constexpr uint32_t kMaxConsecutiveMisses = 3u;
+constexpr uint32_t kSandboxMaxMsgBytes = 16u * 1024u * 1024u;
+constexpr uint32_t kSandboxStateChunkBytes = 1024u * 1024u;
+constexpr uint32_t kSandboxMaxStateBytes = 64u * 1024u * 1024u;
+
+struct ExternalGestureEvent {
+    uint32_t paramId = 0;
+    float value = 0.f;
+};
 
 enum class SandboxMsgType : uint32_t {
     Hello = 1,
@@ -74,6 +83,9 @@ enum class SandboxMsgType : uint32_t {
     ParamTextAck = 42,
     SetNonRealtime = 43,
     SetNonRealtimeAck = 44,
+    SetStateChunk = 45,
+    GetStateChunk = 46,
+    StateChunkAck = 47,
     Shutdown = 50,
     Event = 60,
     Error = 99,
@@ -102,6 +114,9 @@ struct ShmAudioBlock {
     uint32_t nonRealtime = 0;
     std::atomic<uint32_t> cmd { 0 }; // 0=Idle, 1=Process, 2=Reset, 3=Shutdown
     std::atomic<uint64_t> touch { 0 }; // high bit present, low 32 bits stable parameter ID
+    std::atomic<uint32_t> gestureWr { 0 };
+    std::atomic<uint32_t> gestureRd { 0 };
+    ExternalGestureEvent gestures[kShmMaxGestures] {};
     std::atomic<uint32_t> latencySamples { 0 };
     std::atomic<uint32_t> state { 0 }; // 0=Idle, 1=HostReady, 2=WorkerDone, 3=Error
     std::atomic<uint64_t> jobSeq { 0 };
@@ -125,6 +140,22 @@ struct ShmAudioBlock {
         float f = 48000.f;
         std::memcpy(&f, &sampleRateBits, sizeof(float));
         return double(f);
+    }
+    bool pushGesture(uint32_t paramId, float value) {
+        const uint32_t w = gestureWr.load(std::memory_order_relaxed);
+        const uint32_t next = (w + 1u) % kShmMaxGestures;
+        if (next == gestureRd.load(std::memory_order_acquire)) return false;
+        gestures[w] = { paramId, value };
+        gestureWr.store(next, std::memory_order_release);
+        return true;
+    }
+    bool popGesture(uint32_t& paramId, float& value) {
+        const uint32_t r = gestureRd.load(std::memory_order_relaxed);
+        if (r == gestureWr.load(std::memory_order_acquire)) return false;
+        paramId = gestures[r].paramId;
+        value = gestures[r].value;
+        gestureRd.store((r + 1u) % kShmMaxGestures, std::memory_order_release);
+        return true;
     }
 };
 

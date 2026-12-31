@@ -124,6 +124,9 @@ struct PluginSlotSpec {
     std::string name;
     std::string vendor;
     std::string bundlePath;
+    std::string fileOrIdentifier;
+    int uniqueId = 0;
+    int deprecatedUid = 0;
     PluginFormat format = PluginFormat::None;
     bool isInstrument = false;
     bool bypass = false;
@@ -177,6 +180,7 @@ public:
     virtual bool getState(std::vector<uint8_t>& out) const = 0;
     virtual bool setState(const std::vector<uint8_t>& data) = 0;
     virtual bool popTouch(uint32_t&) { return false; }
+    virtual bool popGestureEnd(uint32_t&, float&) { return false; }
     virtual bool hasEditor() const { return false; }
     virtual bool openEditor() { return false; }
     virtual void closeEditor() {}
@@ -206,19 +210,27 @@ inline void renderFrozenFallback(const FrozenStemBuffer& stem,
                                  float* outL, float* outR,
                                  int numSamples,
                                  bool addToOutput = false) {
+    const double ratio = (stem.outputRate > 0.0 && stem.sampleRate > 0.0) ? (stem.sampleRate / stem.outputRate) : 1.0;
     for (int i = 0; i < numSamples; ++i) {
         const int64_t idx = playFrame + i;
         float sL = 0.f, sR = 0.f;
         if (stem.take && idx >= 0) {
-            const double x = double(idx) * stem.sampleRate / stem.outputRate;
+            const double x = double(idx) * ratio;
             const long at = long(x);
             const float f = float(x - double(at));
             auto read = [&](int c) { return (1-f)*stem.take->at(at,c) + f*stem.take->at(at+1,c); };
             sL = read(0);
             sR = read(1);
-        } else if (stem.L && idx >= 0 && idx < stem.frames) {
-            sL = stem.L[idx];
-            sR = stem.R != nullptr ? stem.R[idx] : sL;
+        } else if (stem.L && idx >= 0) {
+            const double x = double(idx) * ratio;
+            const int64_t at = int64_t(x);
+            if (at >= 0 && at < stem.frames) {
+                const float f = float(x - double(at));
+                const int64_t at1 = std::min(at + 1, stem.frames - 1);
+                sL = (1.f - f) * stem.L[at] + f * stem.L[at1];
+                const float* R = stem.R != nullptr ? stem.R : stem.L;
+                sR = (1.f - f) * R[at] + f * R[at1];
+            }
         }
         if (addToOutput) {
             outL[i] += sL;
@@ -239,6 +251,7 @@ struct ExternalHostSlot {
     FrozenStemBuffer frozen;
     std::atomic<bool> crashed { false };
     std::atomic<bool> needsKill { false };
+    std::atomic<bool> lowLatencyBypass { false };
     std::atomic<int> reportedLatency { 0 };
     // Audio-thread-only state for click-free 64-sample crash/hang fade.
     int fadeRemaining = 0;
@@ -263,7 +276,7 @@ struct ExternalHostSlot {
     }
 
     int effectiveLatencySamples() const {
-        if (spec.bypass || usingFreeze()) return 0;
+        if (spec.bypass || lowLatencyBypass.load(std::memory_order_relaxed) || usingFreeze()) return 0;
         if (crashed.load(std::memory_order_acquire)) return 0;
         if (!live || live->health() != PluginState::Live) return 0;
         return std::max(0, live->latencySamples());

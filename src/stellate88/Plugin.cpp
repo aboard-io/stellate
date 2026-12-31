@@ -142,16 +142,11 @@ std::string sha256Hex(const uint8_t* data, size_t len) {
         0x6a09e667u,0xbb67ae85u,0x3c6ef372u,0xa54ff53au,
         0x510e527fu,0x9b05688cu,0x1f83d9abu,0x5be0cd19u
     };
-    std::vector<uint8_t> msg(data, data + len);
-    const uint64_t bitLen = uint64_t(len) * 8ull;
-    msg.push_back(0x80u);
-    while ((msg.size() % 64u) != 56u) msg.push_back(0u);
-    for (int i = 7; i >= 0; --i) msg.push_back(uint8_t((bitLen >> (i * 8)) & 0xffu));
-    for (size_t off = 0; off < msg.size(); off += 64) {
+    auto block = [&](const uint8_t blk[64]) {
         uint32_t w[64] {};
         for (int i = 0; i < 16; ++i) {
-            const size_t p = off + size_t(i * 4);
-            w[i] = (uint32_t(msg[p]) << 24) | (uint32_t(msg[p + 1]) << 16) | (uint32_t(msg[p + 2]) << 8) | uint32_t(msg[p + 3]);
+            const size_t p = size_t(i * 4);
+            w[i] = (uint32_t(blk[p]) << 24) | (uint32_t(blk[p + 1]) << 16) | (uint32_t(blk[p + 2]) << 8) | uint32_t(blk[p + 3]);
         }
         for (int i = 16; i < 64; ++i) {
             const uint32_t s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >> 3);
@@ -169,7 +164,18 @@ std::string sha256Hex(const uint8_t* data, size_t len) {
             hh = g; g = f; f = e; e = d + t1; d = c; c = b; b = a; a = t1 + t2;
         }
         h[0] += a; h[1] += b; h[2] += c; h[3] += d; h[4] += e; h[5] += f; h[6] += g; h[7] += hh;
-    }
+    };
+    size_t off = 0;
+    for (; off + 64 <= len; off += 64) block(data + off);
+    uint8_t tail[128] {};
+    const size_t rem = len - off;
+    if (rem > 0) std::memcpy(tail, data + off, rem);
+    tail[rem] = 0x80u;
+    const size_t totalTail = rem < 56 ? 64 : 128;
+    const uint64_t bitLen = uint64_t(len) * 8ull;
+    for (int i = 0; i < 8; ++i) tail[totalTail - 8 + size_t(i)] = uint8_t((bitLen >> ((7 - i) * 8)) & 0xffu);
+    block(tail);
+    if (totalTail == 128) block(tail + 64);
     static constexpr char HEX[] = "0123456789abcdef";
     std::string out(64, '0');
     for (int i = 0; i < 8; ++i) {
@@ -210,12 +216,21 @@ bool loadStateBlob(const std::string& ref, std::vector<uint8_t>& out) {
     return true;
 }
 
+#ifndef S88_HOSTING_DEFAULT
+#define S88_HOSTING_DEFAULT 0
+#endif
+
+bool hostingOptIn() {
+    if (const char* v = std::getenv("S88_HOSTING")) return std::strcmp(v, "1") == 0;
+    return S88_HOSTING_DEFAULT != 0;
+}
+
 std::string findWorkerExecutable() {
     auto exe = juce::File::getSpecialLocation(juce::File::currentExecutableFile);
     auto dir = exe.getParentDirectory();
     const juce::File candidates[] = {
-        dir.getParentDirectory().getChildFile("Helpers/s88-plugin-worker"),
         dir.getParentDirectory().getChildFile("Helpers/s88-plugin-host.app/Contents/MacOS/s88-plugin-host"),
+        dir.getParentDirectory().getChildFile("Helpers/s88-plugin-worker"),
         dir.getChildFile("s88-plugin-worker"),
     };
     for (const auto& c : candidates) {
@@ -262,13 +277,16 @@ public:
             setBusesLayout(l);
         }
         loadLibrary();
-        if (const std::string wp = findWorkerExecutable(); !wp.empty()) hostManager.setWorkerPath(wp);
-        studio.resolvePlugin = [this](const std::string& id, s88::PluginSlotSpec spec) {
-            if (!spec.stateRef.empty()) loadStateBlob(spec.stateRef, spec.stateBlob);
-            auto slot = hostManager.resolve(id, spec, studio.engine().sampleRate(), std::clamp(getBlockSize(), 64, 4096));
-            songSlots[id] = slot;
-            return slot;
-        };
+        if (hostingEnabled()) {
+            if (const std::string wp = findWorkerExecutable(); !wp.empty()) hostManager.setWorkerPath(wp);
+            studio.resolvePlugin = [this](const std::string& id, s88::PluginSlotSpec spec) {
+                if (freshSongOpen) hostManager.removeSlot(id);
+                if (!spec.stateRef.empty()) loadStateBlob(spec.stateRef, spec.stateBlob);
+                auto slot = hostManager.resolve(id, spec, studio.engine().sampleRate(), std::clamp(getBlockSize(), 64, 4096));
+                songSlots[id] = slot;
+                return slot;
+            };
+        }
         studio.setSong(resourceString("songs/river.json"), true);
         lastParam.fill(std::numeric_limits<float>::quiet_NaN());
 #if S88_HAS_JUCE && defined(__APPLE__)
@@ -338,8 +356,10 @@ public:
         preparing.store(true);
         const juce::ScopeGuard resume { [this] { preparing.store(false); } };
         while (rendering.load()) std::this_thread::yield();
-        for (const auto& kv : hostManager.allSlots())
+        for (const auto& kv : hostManager.allSlots()) {
+            kv.second->frozen.outputRate = sampleRate;
             if (kv.second->live) kv.second->live->prepare(sampleRate, frames);
+        }
         studio.prepare(sampleRate, frames);
         scratch = std::move(nextScratch);
         midiOutput.prepare(wrapperType == wrapperType_Standalone);
@@ -458,7 +478,8 @@ public:
         const std::lock_guard<std::mutex> lock(studioLock);
         studio.syncTable(true);
         studio.syncLoops(true); // (61.5: the loops as takes, saved with the song's)
-        const auto captured = captureStates();
+        const auto capturedAll = captureStates();
+        const auto captured = capturedAll["refs"].isObject() ? capturedAll["refs"] : s88::Json::object();
         std::set<std::string> refs;
         auto song = studio.savedSong();
         stampStates(song, captured, refs); // (without a rack that is only looked at, or a pattern that is only tried)
@@ -686,17 +707,38 @@ public:
 
     // The document and host map belong to the control thread (studioLock).
     // Save from the live instance once, then stamp the same refs on both song representations.
+    // Never drop state silently: if a live slot cannot yield its state, report an error entry
+    // and preserve the last known state blob/ref.
     s88::Json captureStates() {
         s88::Json refs = s88::Json::object();
+        s88::Json errs = s88::Json::array();
         for (const auto& kv : hostManager.allSlots()) {
             std::vector<uint8_t> bytes;
             auto& slot = *kv.second;
-            if (slot.live && slot.live->getState(bytes) && !bytes.empty()) {
-                const auto ref = saveStateBlob(bytes);
-                if (!ref.empty()) refs.set(kv.first, ref);
+            if (!slot.live) continue;
+            if (slot.live->getState(bytes)) {
+                if (!bytes.empty()) {
+                    const auto ref = saveStateBlob(bytes);
+                    if (!ref.empty()) refs.set(kv.first, ref);
+                }
+            } else {
+                // Keep the last known state (from cachedState or song spec) and surface why capture failed.
+                if (!bytes.empty()) {
+                    const auto ref = saveStateBlob(bytes);
+                    if (!ref.empty()) refs.set(kv.first, ref);
+                }
+                s88::Json e = s88::Json::object();
+                e.set("slotId", kv.first);
+                e.set("name", slot.spec.name.empty() ? slot.spec.pluginId : slot.spec.name);
+                const std::string why = slot.live->spec().lastError;
+                e.set("error", why.empty() ? "Could not read plug-in state" : why);
+                errs.push(e);
             }
         }
-        return refs;
+        s88::Json out = s88::Json::object();
+        out.set("refs", refs);
+        out.set("errors", errs);
+        return out;
     }
 
     void stampStates(s88::Json& song, const s88::Json& refs, std::set<std::string>& used) {
@@ -844,6 +886,11 @@ public:
         return hostManager.callBridge(cmd, args, handled);
     }
 
+    bool hostingEnabled() const {
+        return wrapperType == wrapperType_Standalone && hostingOptIn();
+    }
+
+    bool freshSongOpen = false;
     s88::Studio studio;
     s88::host::PluginHostManager hostManager;
     std::map<std::string, std::weak_ptr<s88::ExternalHostSlot>> songSlots;
@@ -1121,6 +1168,27 @@ private:
         });
     }
 
+    void scanPluginsAsync(const s88::Json& opts, Done done) {
+        if (!proc.hostingEnabled()) { done(toVar(s88::Json::array())); return; }
+        std::vector<std::string> dirs;
+        if (opts.isObject() && opts["dirs"].isArray()) {
+            for (const auto& d : opts["dirs"].items()) if (d.isString()) dirs.push_back(d.str(""));
+        }
+        juce::Component::SafePointer<Editor> page(this);
+        analysis.addJob([page, dirs = std::move(dirs), done = std::move(done)] {
+            if (!page) return;
+            const auto out = page->proc.hostManager.scanDirectoriesJson(dirs);
+            juce::MessageManager::callAsync([page, out, done = std::move(done)] {
+                if (!page) return;
+                done(toVar(out));
+                s88::Json ev = s88::Json::object();
+                ev.set("type", "scanComplete");
+                ev.set("count", int(out.size()));
+                page->web.emitEventIfBrowserIsVisible("s88plugin", juce::var(juce::String(ev.dump())));
+            });
+        });
+    }
+
     void call(const Args& a, Done done) {
         pageReady = true; // (the page is up and talking: the status can go to it)
         const juce::String cmd = a.size() > 0 ? a[0].toString() : juce::String();
@@ -1226,6 +1294,7 @@ private:
         if (cmd == "clipboardGet") { done(juce::var(juce::SystemClipboard::getTextFromClipboard())); return; }
         if (cmd == "keyFocus") { if (a.size() > 1 && bool(a[1])) takeKeys(); done(juce::var(true)); return; }
         if (cmd == "sungFind" && a.size()>1) { findNotes(toJson(a[1]),std::move(done)); return; }
+        if (cmd == "host.scanPlugins") { scanPluginsAsync(a.size() > 1 ? toJson(a[1]) : s88::Json::object(), std::move(done)); return; }
         done(callNow(a));
     }
 
@@ -1268,14 +1337,32 @@ private:
         bool handled = false;
         const std::string cmdName = cmd.toStdString();
         if (cmdName == "host.freezeSlot") {
+            if (!proc.hostingEnabled()) {
+                s88::Json err = s88::Json::object();
+                err.set("ok", false);
+                err.set("error", "Hosting is off");
+                return toVar(err);
+            }
             const int tr = args[0].isObject() ? args[0]["track"].integer(0) : args[0].integer(0);
             const int sl = args[0].isObject() ? args[0]["slot"].integer(0) : (args.size() > 1 ? args[1].integer(0) : 0);
             return toVar(proc.freezeSlotOffline(tr, sl, args[0]["isInstrument"].integer() != 0));
         }
         if (cmdName == "host.exportAudio") {
+            if (!proc.hostingEnabled()) {
+                s88::Json err = s88::Json::object();
+                err.set("ok", false);
+                err.set("error", "Native audio export is off");
+                return toVar(err);
+            }
             return toVar(proc.exportAudioOffline(args[0].isObject() ? args[0] : s88::Json::object()));
         }
         if (cmdName == "host.captureStates") return toVar(proc.captureStates());
+        if (cmdName == "host.loadStateBlob") {
+            const std::string ref = args[0].isString() ? args[0].str("") : (args[0].isObject() ? args[0]["ref"].str("") : "");
+            std::vector<uint8_t> bytes;
+            if (!loadStateBlob(ref, bytes) || bytes.empty()) return juce::var("");
+            return juce::Base64::toBase64(bytes.data(), bytes.size());
+        }
         if (cmdName == "host.saveStateBlob") {
             if (!args[0].isString()) return juce::var("");
             juce::MemoryOutputStream bytes;
@@ -1293,6 +1380,9 @@ private:
                 return hr.isString() ? juce::var(juce::String(hr.str())) : toVar(hr);
             }
         }
+        const bool isFreshOpen = (cmdName == "setSong" || cmdName == "replaceSong") && args.size() > 1 && args[1].num(0) != 0;
+        proc.freshSongOpen = isFreshOpen;
+        const juce::ScopeGuard clearFresh { [this] { proc.freshSongOpen = false; } };
         const s88::Json r = st.call(cmdName, args, handled);
         if (!handled) return juce::var();
         proc.makeSung();
@@ -1301,9 +1391,9 @@ private:
             if (auto* o = v.getDynamicObject()) {
                 o->setProperty("plugin", true);
                 o->setProperty("wrapper", juce::String(juce::AudioProcessor::getWrapperTypeDescription(proc.wrapperType)));
-                const bool isStandalone = (proc.wrapperType == juce::AudioProcessor::wrapperType_Standalone);
-                o->setProperty("hosting", isStandalone && !proc.hostManager.workerPath().empty());
-                o->setProperty("exportAudio", isStandalone);
+                const bool allowHosting = proc.hostingEnabled();
+                o->setProperty("hosting", allowHosting && !proc.hostManager.workerPath().empty());
+                o->setProperty("exportAudio", allowHosting);
             }
             return v;
         }

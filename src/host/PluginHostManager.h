@@ -37,8 +37,9 @@ public:
     ~SandboxClientInstance() override;
 
     bool startAndLoad(std::string* errorOut = nullptr);
-    int workerPid() const { return pid; }
+    int workerPid() const { return pid.load(std::memory_order_acquire); }
     void killHungWorker();
+    void notifyWake(double graceMs = 2000.0);
 
     const PluginSlotSpec& spec() const override { return info; }
     void prepare(double sampleRate, int maxBlock) override;
@@ -58,6 +59,7 @@ public:
     bool getState(std::vector<uint8_t>& out) const override;
     bool setState(const std::vector<uint8_t>& data) override;
     bool popTouch(uint32_t& id) override;
+    bool popGestureEnd(uint32_t& id, float& value) override;
     bool hasEditor() const override { return editorAvailable.load(std::memory_order_acquire); }
     bool openEditor() override;
     void closeEditor() override;
@@ -71,6 +73,8 @@ public:
 private:
     void markCrashed(const std::string& reason);
     void teardown();
+    void teardownUnlocked();
+    void reapOrKillUnlocked(bool forceKill);
     bool sendAndWait(SandboxMsgType type, const void* payload, uint32_t bytes,
                      SandboxHeader& ackHdr, std::vector<uint8_t>& ackPayload);
     bool sendAndWait(SandboxMsgType type, const std::string& payload,
@@ -78,7 +82,7 @@ private:
 
     std::string workerPath;
     PluginSlotSpec info;
-    int pid = -1;
+    std::atomic<int> pid { -1 };
     int clientFd = -1;
     int reqWriteFd = -1;
     int doneReadFd = -1;
@@ -89,6 +93,8 @@ private:
     std::atomic<uint64_t> seqCounter { 1 };
     std::atomic<uint64_t> lastSentJob { 0 };
     std::atomic<uint32_t> missCount { 0 };
+    std::atomic<int64_t> lastCallbackNs { 0 };
+    std::atomic<int64_t> wakeGraceUntilNs { 0 };
     std::atomic<int> latency { 0 };
     std::atomic<bool> nonRealtime { false };
     std::atomic<bool> killRequested { false };
@@ -118,6 +124,7 @@ public:
 
     // Scans directories out-of-process via `s88-plugin-worker --scan` with mtime cache and 15 s timeout.
     std::vector<PluginRegistryEntry> scanDirectories(const std::vector<std::string>& dirs);
+    Json scanDirectoriesJson(const std::vector<std::string>& dirs);
     std::vector<PluginRegistryEntry> listPlugins() const;
 
     // Creates a sandboxed out-of-process instance for CLAP, VST3, AU, and builtin:// probes.
@@ -133,6 +140,7 @@ public:
     std::shared_ptr<ExternalHostSlot> slot(const std::string& slotId) const;
     std::vector<std::pair<std::string, std::shared_ptr<ExternalHostSlot>>> allSlots() const;
     void reapHungWorkers();
+    void notifySystemWake(double graceMs = 2000.0);
     bool reloadSlot(const std::string& slotId, std::string* errorOut = nullptr);
     bool openEditor(const std::string& slotId, std::string* errorOut = nullptr);
     void closeEditor(const std::string& slotId);

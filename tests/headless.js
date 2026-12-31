@@ -62,6 +62,8 @@ function boot(opts = {}) {
     { id: 104, name: 'Slot', min: 0, max: 1, default: 0.0, value: 0.0, unit: '', steps: 4, automatable: false, displayText: slotId },
   ];
   const mockSlots = new Map();
+  /** @type {Map<string, string>} */
+  const mockStateBlobs = new Map();
   let mockTakeId = 900;
   const meta = JSON.parse(fs.readFileSync(R + 'samples.json'));
   // the words (spec 21.x) come from the real engine, as WebAssembly: the dictionary, the rules, the syllables, on the
@@ -120,6 +122,22 @@ function boot(opts = {}) {
         return { ok: true, track: t, frozenMediaId: id, frozenHash: 'sha256:' + String(id).padStart(64, '0'), frames: 48000, sampleRate: 48000 };
       }
       case 'host.exportAudio': return { ok: true, name: 'MOCK.wav', files: ['MOCK.wav'], frames: 48000, sampleRate: 48000 };
+      case 'host.captureStates': return { refs: {}, errors: [] };
+      case 'host.loadStateBlob': return mockStateBlobs.get(String(args[0] || '')) || '';
+      case 'host.saveStateBlob': {
+        const b64 = String(args[0] || '');
+        if (!b64) return '';
+        let h1 = 0x811c9dc5, h2 = 0x01000193;
+        for (let i = 0; i < b64.length; ++i) {
+          const ch = b64.charCodeAt(i);
+          h1 = Math.imul(h1 ^ ch, 0x01000193) >>> 0;
+          h2 = Math.imul(h2 ^ (ch + i), 0x85ebca6b) >>> 0;
+        }
+        const hex = (h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0')).repeat(4);
+        const ref = 'sha256:' + hex;
+        mockStateBlobs.set(ref, b64);
+        return ref;
+      }
       case 'getPageSong': return 'null'; // (the host kept no song of the page's)
       case 'getSong': return fs.readFileSync(R + 'songs/river.json', 'utf8');
       case 'getSamples': return eng && engCall(cmd,[]).some((/** @type {{ user?: boolean }} */ s)=>s.user) ? engCall(cmd,[]) : meta.map((m, i) => ({ index: i, name: m.name, group: m.group, cat: m.cat, vel: m.vel, rr: m.rr, rate: m.rate, root: m.root, loop: m.loop, len: m.len, user: false, slices: null }));

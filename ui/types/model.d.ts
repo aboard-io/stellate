@@ -199,9 +199,19 @@ interface S88PluginHostEvent {
   slotId?: string;
   paramId?: number;
   name?: string;
+  value?: number;
 }
 interface S88PluginDescriptor extends ExtPlugin {
   blacklisted?: boolean;
+}
+interface S88CaptureStateError {
+  slotId: string;
+  name?: string;
+  error: string;
+}
+interface S88CaptureStatesResult {
+  refs?: Record<string, string>;
+  errors?: S88CaptureStateError[];
 }
 interface S88PluginHostResult {
   ok?: boolean;
@@ -229,8 +239,12 @@ interface S88PluginHostApi {
   freezeSlot(track: number, slot: number, isInstrument?: boolean): Promise<S88PluginHostResult>;
   freezeTrack(track: number): Promise<S88PluginHostResult>;
   exportAudio(opts?: unknown): Promise<S88PluginHostResult>;
+  captureStates?(): Promise<S88CaptureStatesResult>;
+  loadStateBlob?(ref: string): Promise<string>;
+  saveStateBlob?(b64: string): Promise<string>;
 }
 interface S88Model {
+  lastSaveWarnings?: S88CaptureStateError[];
   sampleHost?: Pick<S88WebApi, 'native' | 'memoryMiB' | 'offline'>;
   /** the cast, which the page reads before its composer (ui/stellate.js) is used */
   castRead?: any;

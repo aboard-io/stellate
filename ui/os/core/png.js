@@ -168,7 +168,7 @@ P.picture = (song, M, opts = {}) => {
 P.PAL = PAL;
 
 // ======================================================================= PNG encode (indexed, 4 bits) and decode
-P.encode = async (r, extra, meta) => {
+P.encode = async (r, extra, meta, extraChunks) => {
   const rowB = Math.ceil(r.w / 2), raw = new Uint8Array((rowB + 1) * r.h);
   for (let y = 0; y < r.h; ++y) { raw[y * (rowB + 1)] = 0; for (let x = 0; x < r.w; x += 2) raw[y * (rowB + 1) + 1 + x / 2] = ((r.px[y * r.w + x] ?? 0) << 4) | (x + 1 < r.w ? (r.px[y * r.w + x + 1] ?? 0) : 0); }
   const ihdr = new Uint8Array([...u32(r.w), ...u32(r.h), 4, 3, 0, 0, 0]);
@@ -177,6 +177,7 @@ P.encode = async (r, extra, meta) => {
   for (const [k, v] of Object.entries(meta || {})) { const t = String(v).replace(/[^\x20-\x7e]/g, '?'); parts.push(chunk('tEXt', cat([te.encode(k), new Uint8Array([0]), te.encode(t)]))); }
   if (meta && meta.Title && /[^\x20-\x7e]/.test(meta.Title)) parts.push(chunk('iTXt', cat([te.encode('Title'), new Uint8Array([0, 0, 0, 0, 0]), te.encode(String(meta.Title))])));
   if (extra) parts.push(chunk('stLa', extra));
+  for (const c of extraChunks || []) if (c && c.type && c.data) parts.push(chunk(c.type, c.data));
   parts.push(chunk('IDAT', await P.deflate(raw)), chunk('IEND', new Uint8Array(0)));
   return cat(parts);
 };
@@ -238,14 +239,27 @@ async function unpackFrames(json){
   }
   return JSON.stringify(song);
 }
-// samples: [{name, rate, root, pcm: Int16Array}] (the user's own); returns the PNG bytes
-P.exportSong = async (song, M, samples = []) => {
+// samples: [{name, rate, root, pcm: Int16Array}] (the user's own); extStates: {ref: Uint8Array}; returns the PNG bytes
+P.exportSong = async (song, M, samples = [], extStates = null) => {
   const json = te.encode(typeof song === 'string' ? song : JSON.stringify(song));
   const dj = await P.deflate(json);
   const parts = [new Uint8Array([83, 56, 56, 1]), new Uint8Array(u32(dj.length)), dj, new Uint8Array([(samples.length >> 8) & 255, samples.length & 255])];
   for (const s of samples) {
     const nb = te.encode(s.name || 'SAMPLE'), pcm = new Uint8Array(s.pcm.buffer, s.pcm.byteOffset, s.pcm.byteLength), dp = await P.deflate(pcm);
     parts.push(new Uint8Array([(nb.length >> 8) & 255, nb.length & 255]), nb, new Uint8Array(u32(s.rate || 44100)), new Uint8Array([s.root || 60]), new Uint8Array(u32(dp.length)), dp);
+  }
+  /** @type {{ type: string; data: Uint8Array }[]} */
+  const extraChunks = [];
+  const stateEntries = extStates ? Object.entries(extStates).filter(([k, v]) => !!k && v instanceof Uint8Array && v.length > 0) : [];
+  if (stateEntries.length) {
+    /** @type {Uint8Array[]} */
+    const sp = [new Uint8Array([(stateEntries.length >> 8) & 255, stateEntries.length & 255])];
+    for (const [ref, bytes] of stateEntries) {
+      const rb = te.encode(ref);
+      const db = await P.deflate(bytes);
+      sp.push(new Uint8Array([(rb.length >> 8) & 255, rb.length & 255]), rb, new Uint8Array(u32(db.length)), db);
+    }
+    extraChunks.push({ type: 'stEs', data: cat(sp) });
   }
   /** @type {RawSong} */
   const data = typeof song === 'string' ? JSON.parse(song) : song;
@@ -260,7 +274,7 @@ P.exportSong = async (song, M, samples = []) => {
     bar += len;
   }
   const songObj = { ...data, band: data.band ?? null, clips, loop: [0, Math.max(1, bar)] };
-  return P.encode(P.picture(songObj, M), cat(parts), P.meta(songObj, M));
+  return P.encode(P.picture(songObj, M), cat(parts), P.meta(songObj, M), extraChunks);
 };
 // the readable metadata: standard tEXt keys, and the song's own
 P.meta = (song, M) => {
@@ -269,9 +283,10 @@ P.meta = (song, M) => {
   return { Title: song.name || 'UNTITLED', Software: 'STELLATE', 'Creation Time': new Date().toUTCString(), Comment: 'A STELLATE song. Open this picture in STELLATE to load it.',
     bpm: song.bpm, key: keyName, scale: song.scale || '', tracks: (song.tracks || []).length, genre: (song.band && song.band.genre) || '', length: bars + ' bars' };
 };
-// returns {json, samples: [{name, rate, root, pcm}]} or null when the PNG carries no song
+// returns {json, samples: [{name, rate, root, pcm}], extStates?} or null when the PNG carries no song
 P.importSong = async png => {
-  const c = P.chunks(png).find(k => k.type === 'stLa'); if (!c) return null;
+  const all = P.chunks(png);
+  const c = all.find(k => k.type === 'stLa'); if (!c) return null;
   const d = c.data; if (d.length < 8 || d[0] !== 83 || d[1] !== 56 || d[2] !== 56) return null;
   const dv = new DataView(d.buffer, d.byteOffset, d.byteLength);
   let o = 4; const n = dv.getUint32(o); o += 4;
@@ -292,7 +307,26 @@ P.importSong = async png => {
       samples.push({ name, rate, root, pcm: new Int16Array(raw.buffer, raw.byteOffset, raw.byteLength >> 1) });
     }
   }
-  return { json:await unpackFrames(json), samples };
+  /** @type {Record<string, Uint8Array>} */
+  const extStates = {};
+  const es = all.find(k => k.type === 'stEs');
+  if (es && es.data.length >= 2) {
+    const ed = es.data;
+    const edv = new DataView(ed.buffer, ed.byteOffset, ed.byteLength);
+    let eo = 0;
+    const count = edv.getUint16(eo); eo += 2;
+    for (let i = 0; i < count; ++i) {
+      if (eo + 2 > ed.length) break;
+      const rl = edv.getUint16(eo); eo += 2;
+      if (eo + rl + 4 > ed.length) break;
+      const ref = td.decode(ed.subarray(eo, eo + rl)); eo += rl;
+      const bl = edv.getUint32(eo); eo += 4;
+      if (eo + bl > ed.length) break;
+      extStates[ref] = await P.inflate(ed.subarray(eo, eo + bl));
+      eo += bl;
+    }
+  }
+  return { json: await unpackFrames(json), samples, ...(Object.keys(extStates).length ? { extStates } : {}) };
 };
 // The final shorts are counted once. While importing one file the engine
 // borrows its base64 JSON and decodes into 8192-frame blocks. Publishing

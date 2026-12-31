@@ -10,12 +10,15 @@
 #include "../src/stellate88/IoMatrix.h"
 #include "../src/stellate88/Studio.h"
 #include <algorithm>
+#include <chrono>
 #include <cmath>
+#include <csignal>
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
 #include <memory>
 #include <string>
+#include <thread>
 #include <vector>
 
 using namespace s88;
@@ -442,17 +445,28 @@ int main() {
                     return pending;
                 }
                 int midiSeen = 0;
+                int processCalls = 0;
                 int playingSeen = 0;
                 double bpmSeen = 0.0;
+                bool gesturePending = true;
+                bool popGestureEnd(uint32_t& id, float& val) override {
+                    if (!gesturePending) return false;
+                    gesturePending = false;
+                    id = 42u;
+                    val = 0.73f;
+                    return true;
+                }
                 explicit ProbeInst(int l) : lat(l) { s.pluginId = "probe://midi"; s.isInstrument = true; s.state = PluginState::Live; }
                 const PluginSlotSpec& spec() const override { return s; }
                 void prepare(double, int) override {}
                 void reset() override {}
                 void process(float* const*, int, float* const* outCh, int numOut, int n, const ExternalMidiMsg*, int nm) override {
+                    ++processCalls;
                     midiSeen += nm;
                     for (int c = 0; c < numOut; ++c) if (outCh[c]) std::fill_n(outCh[c], n, nm > 0 ? 0.25f : 0.f);
                 }
                 void processWithContext(float* const*, int, float* const* outCh, int numOut, int n, const ExternalProcessContext& ctx) override {
+                    ++processCalls;
                     midiSeen += ctx.numMidi;
                     if (ctx.transport.playing) playingSeen = 1;
                     bpmSeen = ctx.transport.bpm;
@@ -473,16 +487,46 @@ int main() {
             pSlot->spec = probe->s;
             pSlot->live = probe;
             const auto learn = events.events();
-            check(learn.size() == 1 && learn[0]["type"].str() == "paramTouched" &&
+            check(learn.size() == 2 && learn[0]["type"].str() == "paramTouched" &&
                   learn[0]["slotId"].str() == "t0.inst" && learn[0]["paramId"].num() == 0xf1234567u &&
-                  events.events().empty(), "one learn event with an unsigned native parameter id");
+                  learn[1]["type"].str() == "paramCommit" && learn[1]["slotId"].str() == "t0.inst" &&
+                  learn[1]["paramId"].num() == 42 && std::fabs(learn[1]["value"].num() - 0.73) < 1e-4 &&
+                  events.events().empty(), "one learn event and one gesture-end paramCommit event");
             extStudio.engine().setExternalInstrumentSlot(0, pSlot);
             std::vector<float> eL(BLOCK), eR(BLOCK);
             extStudio.engine().command({ Command::Play });
-            for (int b = 0; b < 4; ++b) extStudio.engine().process(eL.data(), eR.data(), nullptr, BLOCK);
-            check(probe->midiSeen > 0 && probe->playingSeen == 1 && std::fabs(probe->bpmSeen - 120.0) < 0.01 &&
+            // Deliver 4 live MIDI events at distinct offsets in one block -> extRunInstruments runs ONCE per host block!
+            MidiEvent mEvs[4] = {
+                { 0, 0x90, 62, 100 }, { 32, 0x90, 65, 100 }, { 64, 0x90, 67, 100 }, { 128, 0x80, 62, 0 }
+            };
+            probe->processCalls = 0;
+            extStudio.engine().process(eL.data(), eR.data(), nullptr, BLOCK, mEvs, 4);
+            const int callsForOneBlock = probe->processCalls;
+            for (int b = 0; b < 3; ++b) extStudio.engine().process(eL.data(), eR.data(), nullptr, BLOCK);
+            check(callsForOneBlock == 1 && probe->midiSeen >= 4 && probe->playingSeen == 1 &&
+                  std::fabs(probe->bpmSeen - 120.0) < 0.01 &&
                   extStudio.engine().status().pdcTrack[0] == 320,
-                  "Engine passes MIDI + transport to extInst and counts instrument latency in pdcPlan");
+                  "Engine batches extInst to once per host block, passes MIDI + transport, counts instrument PDC"
+                  " (calls=" + std::to_string(callsForOneBlock) + " midi=" + std::to_string(probe->midiSeen) +
+                  " play=" + std::to_string(probe->playingSeen) + " bpm=" + std::to_string(probe->bpmSeen) +
+                  " pdc=" + std::to_string(extStudio.engine().status().pdcTrack[0]) + ")");
+
+            // Low Latency Mode bypasses high-latency external instrument on armed track
+            Studio llInst;
+            llInst.prepare(SR, BLOCK);
+            llInst.setSong(makeSong({ sineTrack("ArmedExt", 60, ",\"arm\":1") }));
+            auto llProbe = std::make_shared<ProbeInst>(1200);
+            auto llSlot = std::make_shared<ExternalHostSlot>();
+            llSlot->spec = llProbe->s;
+            llSlot->live = llProbe;
+            llInst.engine().setExternalInstrumentSlot(0, llSlot);
+            llInst.engine().setLowLatencyMode(true, 5.0);
+            llInst.engine().command({ Command::Play });
+            llInst.engine().process(eL.data(), eR.data(), nullptr, BLOCK);
+            llProbe->processCalls = 0;
+            llInst.engine().process(eL.data(), eR.data(), nullptr, BLOCK);
+            check(llSlot->lowLatencyBypass.load() && llProbe->processCalls == 0 && llInst.engine().status().pdcTrack[0] == 0,
+                  "Low Latency Mode bypasses high-latency external instrument on armed track");
         }
 
         // The song snapshot, including simultaneous instrument and insert zero.
@@ -522,6 +566,11 @@ int main() {
                 auto next = mgr.slot("t0.inst");
                 check(next != instrument && next->live == instrument->live && instrument->spec.macros[0] == .75f &&
                       std::fabs(next->live->getParam(0) - .3f) < .0001f, "macro edit publishes a separate snapshot");
+                // Card knob undo: removing param 1 from spec.params restores default (0.5f) on the live worker!
+                desc.set("params", Json::object());
+                st.setSong(doc);
+                check(std::fabs(mgr.slot("t0.inst")->live->getParam(1) - 0.5f) < 1e-4f,
+                      "undoing card param back to empty restores plug-in default value");
                 next->live->setParam(0,.61f);
                 auto saved = next->spec;
                 check(next->live->getState(saved.stateBlob) && !saved.stateBlob.empty(), "capture native edit");
@@ -544,8 +593,172 @@ int main() {
                 auto missing = web.engine().current()->song.tracks[0].hosted;
                 check(missing && missing->usingFreeze() && !missing->processBlock(l,r,BLOCK,0) && l[184] == dry[184],
                       "worker-free song reopens frozen at a different sample rate");
+                // Direct Engine::prepare sample-rate change updates frozen.outputRate without republishing song
+                web.engine().prepare(48000, BLOCK);
+                check(std::fabs(missing->frozen.outputRate - 48000.0) < 1e-6,
+                      "Engine::prepare updates slot->frozen.outputRate on sample rate change");
+                web.engine().prepare(96000, BLOCK);
+                check(std::fabs(missing->frozen.outputRate - 96000.0) < 1e-6 &&
+                      !missing->processBlock(l, r, BLOCK, 0) && std::fabs(l[184] - dry[184]) < 1e-5f,
+                      "SR change resamples frozen stem at exact pitch ratio");
             }
         }
+
+        // 5h. Multi-plugin test bundle: scan nested folder, load all 3 plugins individually, big state (>16 MiB chunked & >64 MiB refused), prune on delete
+#ifdef S88_TEST_CLAP_BUNDLE
+        {
+            namespace fs = std::filesystem;
+            const fs::path scanRoot = fs::temp_directory_path() / "s88host_bundle_scan";
+            const fs::path nestedDir = scanRoot / "nested";
+            std::error_code ec;
+            fs::remove_all(scanRoot, ec);
+            fs::create_directories(nestedDir, ec);
+            const fs::path bundleCopy = nestedDir / "s88_test_bundle.clap";
+            fs::copy_file(S88_TEST_CLAP_BUNDLE, bundleCopy, fs::copy_options::overwrite_existing, ec);
+
+            PluginHostManager bMgr;
+            bMgr.setWorkerPath(S88_WORKER_PATH);
+            const std::string bReg = (scanRoot / "plugins.json").string();
+            bMgr.setRegistryPath(bReg);
+            const auto scanned = bMgr.scanDirectories({ scanRoot.string() });
+            bool hasGain = false, hasSynth = false, hasDelay = false;
+            PluginSlotSpec sGain, sSynth, sDelay;
+            for (const auto& e : scanned) {
+                if (e.spec.pluginId == "test.s88.bundle.gain" && !e.spec.isInstrument) { hasGain = true; sGain = e.spec; }
+                if (e.spec.pluginId == "test.s88.bundle.synth" && e.spec.isInstrument) { hasSynth = true; sSynth = e.spec; }
+                if (e.spec.pluginId == "test.s88.bundle.delay" && !e.spec.isInstrument) { hasDelay = true; sDelay = e.spec; }
+            }
+            check(scanned.size() == 3 && hasGain && hasSynth && hasDelay,
+                  "Out-of-process scan discovers all 3 plugins inside one nested bundle");
+
+            // Load each of the 3 plugins individually from the same bundle
+            std::string bErr;
+            auto gSlot = bMgr.loadSlot("b.gain", sGain, SR, BLOCK, &bErr);
+            auto ySlot = bMgr.loadSlot("b.synth", sSynth, SR, BLOCK, &bErr);
+            auto dSlot = bMgr.loadSlot("b.delay", sDelay, SR, BLOCK, &bErr);
+            check(gSlot && gSlot->live && ySlot && ySlot->live && dSlot && dSlot->live,
+                  "All 3 plugins from one bundle load into distinct workers (" + bErr + ")");
+            if (gSlot && gSlot->live && ySlot && ySlot->live && dSlot && dSlot->live) {
+                // Verify each plugin behaves distinctly
+                gSlot->live->setParam(0, 0.25f); // 0.5x
+                std::vector<float> gL(128, 0.8f), gR(128, -0.4f);
+                gSlot->processBlock(gL.data(), gR.data(), 128, 0);
+                std::vector<float> yL(128, 0.f), yR(128, 0.f);
+                ExternalMidiMsg note { 0, 0x90, 69, 100, 0 };
+                ySlot->processBlock(yL.data(), yR.data(), 128, 0, &note, 1);
+                const float yPeak = *std::max_element(yL.begin(), yL.end(), [](float a, float b) { return std::fabs(a) < std::fabs(b); });
+                check(std::fabs(gL[10] - 0.4f) < 1e-4f && std::fabs(yPeak) > 0.05f && dSlot->effectiveLatencySamples() == 256,
+                      "Each plugin from multi-plugin bundle runs independently (gain=0.5x, synth plays MIDI, delay=256 smp)");
+
+                // Big state: 20 MiB (> old 16 MiB limit) succeeds via chunked transfer
+                constexpr size_t k20MiB = 20u * 1024u * 1024u;
+                std::vector<uint8_t> big20(k20MiB);
+                for (size_t i = 0; i < k20MiB; ++i) big20[i] = uint8_t((i * 31u + 7u) & 0xffu);
+                const bool set20Ok = gSlot->live->setState(big20);
+                std::vector<uint8_t> got20;
+                const bool get20Ok = gSlot->live->getState(got20);
+                check(set20Ok && get20Ok && got20 == big20,
+                      "20 MiB state (>16 MiB) transfers cleanly in chunks and round-trips byte-for-byte");
+
+                // Over-limit state: 65 MiB (> 64 MiB hard cap) is refused cleanly, keeps old 20 MiB state & worker stays Live
+                constexpr size_t k65MiB = 65u * 1024u * 1024u;
+                std::vector<uint8_t> tooBig65(k65MiB, 0x5Au);
+                const bool set65Ok = gSlot->live->setState(tooBig65);
+                const std::string err65 = gSlot->live->spec().lastError;
+                std::vector<uint8_t> still20;
+                const bool stillOk = gSlot->live->getState(still20);
+                check(!set65Ok && !err65.empty() && gSlot->currentState() == PluginState::Live &&
+                      stillOk && still20 == big20,
+                      "65 MiB over-limit state refused with clear word (" + err65 + "), worker stays Live, previous 20 MiB state kept");
+
+                // Live sample rate change on worker (48k -> 96k)
+                ySlot->live->prepare(96000.0, 512);
+                std::vector<float> yL96(256, 0.f), yR96(256, 0.f);
+                ySlot->processBlock(yL96.data(), yR96.data(), 256, 0, &note, 1);
+                const float yPeak96 = *std::max_element(yL96.begin(), yL96.end(), [](float a, float b) { return std::fabs(a) < std::fabs(b); });
+                check(ySlot->currentState() == PluginState::Live && std::fabs(yPeak96) > 0.05f,
+                      "Live worker survives sample rate change (48 kHz -> 96 kHz)");
+            }
+
+            // Prune removed bundle on rescan
+            bMgr.removeSlot("b.gain"); bMgr.removeSlot("b.synth"); bMgr.removeSlot("b.delay");
+            fs::remove(bundleCopy, ec);
+            const auto afterPrune = bMgr.scanDirectories({ scanRoot.string() });
+            check(afterPrune.empty(), "Removing bundle and rescanning prunes uninstalled entries from registry");
+            fs::remove_all(scanRoot, ec);
+        }
+#endif
+
+        // 5i. Abrupt worker death (SIGKILL) + safe PID reaping (never signals reaped PID)
+#if S88_HAS_POSIX_IPC
+        {
+            PluginSlotSpec dieSpec;
+            dieSpec.pluginId = "builtin://gain";
+            dieSpec.format = PluginFormat::CLAP;
+            auto dieSlot = mgr.loadSlot("t4.die", dieSpec, SR, BLOCK, &err);
+            auto* sc = dieSlot && dieSlot->live ? dynamic_cast<SandboxClientInstance*>(dieSlot->live.get()) : nullptr;
+            const int wpid = sc ? sc->workerPid() : -1;
+            check(sc && wpid > 0, "Worker for abrupt-death test has valid pid > 0");
+            if (sc && wpid > 0) {
+                ::kill(pid_t(wpid), SIGKILL);
+                std::this_thread::sleep_for(std::chrono::milliseconds(50));
+                std::vector<float> dL(128, 0.6f), dR(128, -0.6f);
+                const bool ran = dieSlot->processBlock(dL.data(), dR.data(), 128, 0);
+                check(!ran && dieSlot->currentState() == PluginState::Crashed,
+                      "Abrupt SIGKILL detected on audio thread without waitpid");
+                mgr.reapHungWorkers();
+                check(sc->workerPid() == -1, "Reaped worker clears pid to -1 so it is never signaled again");
+                check(mgr.reloadSlot("t4.die", &err) && dieSlot->currentState() == PluginState::Live,
+                      "Reload spawns fresh worker after abrupt death");
+            }
+            mgr.removeSlot("t4.die");
+        }
+
+        // 5j. Worker asleep for 5 seconds (Mac sleep/wake simulation: SIGSTOP 5s -> wake grace -> SIGCONT -> resumes live with state intact)
+        {
+            PluginSlotSpec sleepSpec;
+            sleepSpec.pluginId = "builtin://gain";
+            sleepSpec.format = PluginFormat::CLAP;
+            auto sleepSlot = mgr.loadSlot("t5.sleep", sleepSpec, SR, BLOCK, &err);
+            auto* sc = sleepSlot && sleepSlot->live ? dynamic_cast<SandboxClientInstance*>(sleepSlot->live.get()) : nullptr;
+            const int wpid = sc ? sc->workerPid() : -1;
+            check(sc && wpid > 0, "Worker for 5-second sleep test booted live");
+            if (sc && wpid > 0) {
+                sc->setParam(0, 0.25f); // 0.5x gain
+                std::vector<float> sL(128, 0.8f), sR(128, -0.4f);
+                sleepSlot->processBlock(sL.data(), sR.data(), 128, 0);
+                check(std::fabs(sL[10] - 0.4f) < 1e-4f, "Pre-sleep block renders 0.5x gain");
+
+                // Pause worker for 5 seconds (simulating Mac sleep)
+                ::kill(pid_t(wpid), SIGSTOP);
+                std::this_thread::sleep_for(std::chrono::seconds(5));
+
+                // Audio callbacks resume right after 5s gap while worker is still waking (> kMaxConsecutiveMisses callbacks!)
+                for (int k = 0; k < 5; ++k) {
+                    std::fill(sL.begin(), sL.end(), 0.8f);
+                    std::fill(sR.begin(), sR.end(), -0.4f);
+                    sleepSlot->processBlock(sL.data(), sR.data(), 128, k * 128);
+                }
+                const bool survivedGrace = sleepSlot->currentState() == PluginState::Live && !sc->needsWorkerKill();
+
+                // Worker wakes up (SIGCONT) -> resumes cleanly with state intact!
+                ::kill(pid_t(wpid), SIGCONT);
+                bool resumed = false;
+                for (int k = 0; k < 20; ++k) {
+                    std::fill(sL.begin(), sL.end(), 0.8f);
+                    std::fill(sR.begin(), sR.end(), -0.4f);
+                    sleepSlot->processBlock(sL.data(), sR.data(), 128, (k + 5) * 128);
+                    if (std::fabs(sL[10] - 0.4f) < 1e-4f) { resumed = true; break; }
+                    std::this_thread::sleep_for(std::chrono::milliseconds(10));
+                }
+                std::vector<uint8_t> stAfter;
+                const bool stateAfterOk = sc->getState(stAfter) && stAfter.size() >= 8;
+                check(survivedGrace && resumed && sleepSlot->currentState() == PluginState::Live && stateAfterOk,
+                      "Worker asleep 5s survives wake grace (>3 missed blocks) and resumes live with state intact");
+            }
+            mgr.removeSlot("t5.sleep");
+        }
+#endif
         std::filesystem::remove(regFile);
     }
 

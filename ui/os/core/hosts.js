@@ -47,7 +47,7 @@ const noRack = () => ({ error: msg('rack-make-no-rack'), ops: [] });
 /** @typedef {RodSpec & { song: SongData }} RodEntry */
 /** @typedef {{ t: number, parts: { i: number, key: HostBuilt['keys'][number] }[], short: number, note: string }} StudioMapEntry */
 /** @typedef {{ name: string, id?: string, slot?: number, targets: { key: string, from?: number, to?: number }[] }} MakeSlot */
-/** @typedef {{ mode?: number, patch?: Partial<Patch>, kit?: object[], clips?: AudioClip[], comps?: AudioComp[], host?: Track['host'], built?: RackBuilt | object, notes?: boolean, rack?: { op: number, graph: MicroGraph, name?: string, about?: string, id?: string }, vec?: [number, number, number, number], brought?: Insert[] }} SoundSpec */
+/** @typedef {{ mode?: number, patch?: Partial<Patch>, kit?: object[], clips?: AudioClip[], comps?: AudioComp[], host?: Track['host'], extPlugins?: ExtPlugin[], built?: RackBuilt | object, notes?: boolean, rack?: { op: number, graph: MicroGraph, name?: string, about?: string, id?: string }, vec?: [number, number, number, number], brought?: Insert[] }} SoundSpec */
 
 /** @type {Map<string, HostDef>} */ const defs = new Map();
 /** an instrument declared @param {Partial<HostDef> & { id: string, title: string }} d @returns {HostDef} */
@@ -147,6 +147,8 @@ const soundOps = (song, t, w) => {
   }
   set('mode', w.mode ?? (tr.mode === 1 || tr.mode === 2 ? tr.mode : 0)); if (patch || !tr.patch) set('patch', patch || M().patch({}));
   if (w.host || tr.host) set('host', w.host || null);
+  if (Array.isArray(w.extPlugins)) set('extPlugins', clone(w.extPlugins));
+  else if (Array.isArray(tr.extPlugins) && tr.extPlugins.some(p => p && p.isInstrument)) set('extPlugins', tr.extPlugins.filter(p => !p || !p.isInstrument));
   const v = w.vec || [0, tr.vecX, tr.vecY, tr.vecOrbit]; if (w.vec || tr.vecOn) ['vecOn', 'vecX', 'vecY', 'vecOrbit'].forEach((k, i) => { if (v[i] != null) set(k, v[i]); });
   return ops;
 };

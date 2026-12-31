@@ -1703,6 +1703,9 @@ M.host = {
   freezeSlot: (/** @type {number} */ track, /** @type {number} */ slot, isInstrument = false) => safeHostCall('host.freezeSlot', { track, slot, isInstrument: +isInstrument }, { ok: false, track, slot, error: 'Freezing a plug-in is not built yet' }),
   freezeTrack: (/** @type {number} */ track) => safeHostCall('host.freezeTrack', { track }, { ok: false, track, error: 'Freezing a plug-in is not built yet' }),
   exportAudio: (/** @type {HostExportAudioOpts | undefined} */ opts) => safeHostCall('host.exportAudio', opts || {}, { ok: false, error: 'Native offline export unavailable in browser' }),
+  captureStates: () => safeHostCall('host.captureStates', null, { refs: {}, errors: [] }),
+  loadStateBlob: (/** @type {string} */ ref) => safeHostCall('host.loadStateBlob', ref, ''),
+  saveStateBlob: (/** @type {string} */ b64) => safeHostCall('host.saveStateBlob', b64, ''),
 };
 M.io = {
   devices: () => safeHostCall('io.devices', null, { inputs: [], outputs: [], sampleRates: [44100, 48000, 96000], bufferSizes: [64, 128, 256, 512, 1024], config: null }),
