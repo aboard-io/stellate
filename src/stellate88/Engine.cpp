@@ -286,7 +286,7 @@ ExternalTransport Engine::extTransport(int64_t samplePos, int n) const {
     tr.playing = playing ? 1u : 0u;
     tr.bpm = bpm;
     tr.samplePos = samplePos;
-    const double p0 = playing ? pos16 : free16;
+    const double p0 = extBlockP0;
     tr.ppqPosition = p0 / 4.0;
     const double bar16 = (cur != nullptr && cur->song.bar > 0) ? cur->song.bar : 16.0;
     const double barPpq = bar16 / 4.0;
@@ -358,6 +358,15 @@ void Engine::extRunInstruments(int start, int end) {
     for (int t = 0; t < cur->song.nTracks; ++t) {
         ExternalHostSlot* extInst = instrumentOf(t);
         if (!extInst) continue;
+        auto& q = extEv[size_t(t)];
+        if (extInst->lowLatencyBypass.load(std::memory_order_relaxed)) {
+            float* tL = &trackBuf[size_t(t * 2 * maxBlock + start)];
+            float* tR = tL + maxBlock;
+            std::fill_n(tL, n, 0.f);
+            std::fill_n(tR, n, 0.f);
+            q.nMidi = 0;
+            continue;
+        }
         for (int i = 0; i < 2 * numVoices; ++i) {
             Voice& v = voiceAt(t, i);
             if (v.on) v.stop();
@@ -367,7 +376,6 @@ void Engine::extRunInstruments(int start, int end) {
         float* tR = tL + maxBlock;
         std::fill_n(tL, n, 0.f);
         std::fill_n(tR, n, 0.f);
-        auto& q = extEv[size_t(t)];
         ExternalParamChange instParams[kMaxExtParams] {};
         int np = 0;
         for (int i = 0; i < q.nParams && np < kMaxExtParams; ++i) {
@@ -405,6 +413,24 @@ void Engine::resetLoops() {
 void Engine::prepare(double rate, int block) {
     sr = rate;
     maxBlock = std::max(16, block);
+    for (auto& slot : extInstSlots) {
+        if (slot.owner) slot.owner->frozen.outputRate = sr;
+    }
+    for (auto& row : rows.track) {
+        for (auto& cell : row) {
+            if (cell && cell->outside.owner) cell->outside.owner->frozen.outputRate = sr;
+        }
+    }
+    for (auto& o : outsideWaits) {
+        if (o.slot) o.slot->frozen.outputRate = sr;
+    }
+    if (cur) {
+        for (int t = 0; t < cur->song.nTracks; ++t) {
+            auto& tr = cur->song.tracks[size_t(t)];
+            if (tr.hosted) tr.hosted->frozen.outputRate = sr;
+            for (auto& ins : tr.inserts) if (ins.hosted) ins.hosted->frozen.outputRate = sr;
+        }
+    }
     for (auto& rt : trk) {
         // Even a retired snapshot can still own the cached room.
         if (auto space = rt.organRoom.lock()) space->prepare(sr, maxBlock);
@@ -609,14 +635,14 @@ bool Engine::pdcSong(const Song& S) const {
     for (int t = 0; t < std::min(numTracks, S.nTracks); ++t) {
         const Track& tr = S.tracks[size_t(t)];
         if (tr.netLate > 0 || tr.printDelay > 0) return true; // (a rack whose effects are late)
-        if (tr.extInst && !tr.extInst->bypass && tr.extInst->reportedLatencySamples > 0) return true;
+        if (tr.extInst && !tr.extInst->bypass) return true;
         // This also runs on the control thread for a pending song. Do not consult cur.
-        if (tr.hosted && tr.hosted->effectiveLatencySamples() > 0) return true;
-        if (auto* es = extInstSlots[size_t(t)].published.load(); es && es->effectiveLatencySamples() > 0) return true;
+        if (tr.hosted && !tr.hosted->spec.bypass) return true;
+        if (auto* es = extInstSlots[size_t(t)].published.load(); es && !es->spec.bypass) return true;
         for (const InsertSlot& s : tr.inserts) {
             if (insertCanLate(s, S, sr)) return true;
-            if (s.ext && !s.ext->bypass && s.ext->reportedLatencySamples > 0) return true;
-            if (auto es = outsideOf(s); es && es->effectiveLatencySamples() > 0) return true;
+            if (s.ext && !s.ext->bypass) return true;
+            if (auto es = outsideOf(s); es && !es->spec.bypass) return true;
         }
         auto kitLate = [&](const std::vector<Patch>& kit) { for (const Patch& p : kit) for (const InsertSlot& s : p.strip.inserts) if (insertCanLate(s, S, sr)) return true; return false; };
         if (kitLate(tr.kit)) return true;

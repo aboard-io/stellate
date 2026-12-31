@@ -302,6 +302,9 @@ static std::shared_ptr<PluginSlotSpec> parsePluginSpec(const Json& ext, bool def
     p.name = ext["name"].str();
     p.vendor = ext["vendor"].str();
     p.bundlePath = ext["bundlePath"].str();
+    p.fileOrIdentifier = ext["fileOrIdentifier"].str();
+    p.uniqueId = inum(ext, "uniqueId", 0);
+    p.deprecatedUid = inum(ext, "deprecatedUid", 0);
     p.format = pluginFormatFrom(ext["format"].str());
     p.isInstrument = inum(ext, "isInstrument", 0) != 0;
     p.bypass = defaultBypass || inum(ext, "bypass", 0) != 0;

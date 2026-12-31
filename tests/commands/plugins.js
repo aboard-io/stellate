@@ -163,5 +163,131 @@ module.exports = (H, assert) => {
         M.hosting = wasHosting;
       }
     },
+
+    'plugin: loading a second instrument replaces slot 0 and PLUGIN kind pick works without crashing': async () => {
+      loadBlank();
+      const wasHosting = M.hosting;
+      try {
+        M.hosting = true;
+        // Load first instrument (no explicit slot -> slot 0)
+        assert.notEqual(C.exec('plugin.load', {
+          t: 0, role: 'instrument',
+          plugin: { pluginId: 'mock://synth-a', name: 'Synth A', format: 'VST3', uniqueId: 1001, fileOrIdentifier: 'VST3:A' },
+        }), false);
+        assert.equal(M.song.tracks[0]?.extPlugins.length, 1);
+        assert.equal(M.song.tracks[0]?.extPlugins[0]?.pluginId, 'mock://synth-a');
+
+        // Load second instrument -> replaces slot 0 instead of appending a second instrument
+        assert.notEqual(C.exec('plugin.load', {
+          t: 0, role: 'instrument',
+          plugin: { pluginId: 'mock://synth-b', name: 'Synth B', format: 'AU', uniqueId: 2002, fileOrIdentifier: 'AudioUnit:Synths/aumu,S88b,Emuv' },
+        }), false);
+        assert.equal(M.song.tracks[0]?.extPlugins.length, 1, 'replacing hosted instrument keeps single slot 0 entry');
+        assert.equal(M.song.tracks[0]?.extPlugins[0]?.pluginId, 'mock://synth-b');
+        assert.equal(Reflect.get(M.song.tracks[0]?.extPlugins[0] || {}, 'uniqueId'), 2002);
+        assert.equal(Reflect.get(M.song.tracks[0]?.extPlugins[0] || {}, 'fileOrIdentifier'), 'AudioUnit:Synths/aumu,S88b,Emuv');
+
+        // PLUGIN kind pick() on a fresh track without kindWas loads first available instrument and never crashes
+        /** @type {{ connect(o: object): void; pick(t: number, kind: string): Promise<boolean>; kindOf(s: PluginSong, t: number): string }} */
+        const SK2 = Object(win('S88SoundKinds') || require('../../ui/sound-kinds.js'));
+        /** @type {string[]} */
+        const said = [];
+        SK2.connect({
+          say: (/** @type {string} */ s) => said.push(s),
+          hear() {}, changed() {}, ready: async () => {}, kits: () => [], patches: () => [],
+        });
+        const picked = await SK2.pick(1, 'PLUGIN');
+        assert.equal(picked, true, 'pick(t, PLUGIN) succeeds when a scanned instrument exists');
+        assert.equal(SK2.kindOf(M.song, 1), 'PLUGIN');
+        assert.equal(M.song.tracks[1]?.extPlugins[0]?.pluginId, 'mock://synth');
+      } finally {
+        M.hosting = wasHosting;
+      }
+    },
+
+    'plugin: PNG save/open round-trip keeps stateRef, extStates, frozenMediaId, warns on capture error, and survives hosting-off resave': async () => {
+      loadBlank();
+      /** @type {{ songPNG(name?: string): Promise<Uint8Array>; songFromPNG(b: Uint8Array): Promise<PluginSong | null>; mediaOf(s: PluginSong): number[] }} */
+      const L = Object(win('S88L'));
+      /** @type {{ toB64(u: Uint8Array): string; fromB64(b: string): Uint8Array; importSong(b: Uint8Array): Promise<{ json: string; extStates?: Record<string, Uint8Array> } | null> }} */
+      const P = Object(win('S88PNG'));
+      const wasHosting = M.hosting;
+      const origAudioOut = Reflect.get(M, 'audioOut');
+      const origAudioIn = Reflect.get(M, 'audioIn');
+      const origHost = Reflect.get(M, 'host');
+      try {
+        M.hosting = true;
+        // Put a state blob into the mock host store and load an instrument + frozen stem
+        const rawState = new Uint8Array([10, 20, 30, 40, 50, 60, 70, 80]);
+        const ref1 = await Reflect.get(origHost, 'saveStateBlob')(P.toB64(rawState));
+        assert.ok(ref1.startsWith('sha256:'), 'mock host saves state blob');
+        assert.notEqual(C.exec('plugin.load', {
+          t: 0, slot: 0, role: 'instrument',
+          plugin: {
+            pluginId: 'mock://synth', name: 'Mock Synth', vendor: 'STELLATE', format: 'VST3',
+            stateRef: ref1, frozenMediaId: 77, frozenHash: 'sha256:' + '4'.repeat(64), preferFreeze: 1,
+          },
+        }), false);
+        assert.ok(L.mediaOf(M.song).includes(77), 'L.mediaOf includes plugin frozenMediaId');
+
+        // Mock audioOut/audioIn for frozen stem take 77 -> remapped to 88 on open
+        const fakePcm = P.toB64(new Uint8Array(32).fill(7));
+        Reflect.set(M, 'audioOut', async (/** @type {number[]} */ ids) => ids.map(id => ({ id, name: 'FREEZE', rate: 48000, pcm: fakePcm })));
+        Reflect.set(M, 'audioIn', async (/** @type {{ id: number }[]} */ items) => Object.fromEntries(items.map(it => [it.id, it.id + 11])));
+
+        // Save as PNG while captureStates reports a new ref for t0.inst
+        const rawState2 = new Uint8Array([99, 98, 97, 96, 95, 94, 93, 92]);
+        const ref2 = await Reflect.get(origHost, 'saveStateBlob')(P.toB64(rawState2));
+        Reflect.set(M, 'host', {
+          ...origHost,
+          captureStates: async () => ({ refs: { 't0.inst': ref2 }, errors: [] }),
+        });
+        const png1 = await L.songPNG('ROUNDTRIP');
+        const rawImported = await P.importSong(png1);
+        assert.ok(rawImported && rawImported.extStates && rawImported.extStates[ref2], 'PNG stEs chunk carries captured extState blob');
+        assert.deepEqual([...rawImported.extStates[ref2]], [...rawState2], 'extState bytes survive PNG deflate/inflate intact');
+
+        // Open where hosting is OFF (browser/no native state store) -> keeps metadata, frozenMediaId (remapped), and extStates!
+        M.hosting = false;
+        Reflect.set(M, 'host', {
+          ...origHost,
+          captureStates: async () => ({ refs: {}, errors: [] }),
+          loadStateBlob: async () => '',
+          saveStateBlob: async () => '',
+        });
+        const openedOff = await L.songFromPNG(png1);
+        assert.ok(openedOff, 'song opens from PNG with hosting off');
+        const pOff = openedOff.tracks[0]?.extPlugins[0];
+        assert.equal(pOff?.stateRef, ref2, 'stateRef preserved when opened with hosting off');
+        assert.equal(pOff?.frozenMediaId, 88, 'frozenMediaId remapped cleanly on PNG open');
+
+        // Save again while hosting is OFF -> everything of theirs is kept!
+        doc.load(openedOff);
+        const png2 = await L.songPNG('RESAVED_OFF');
+        const raw2 = await P.importSong(png2);
+        assert.ok(raw2?.extStates?.[ref2], 're-saving with hosting off keeps embedded extStates blob');
+        assert.deepEqual([...raw2.extStates[ref2]], [...rawState2], 'extState bytes intact after hosting-off re-save');
+        const reopened = await L.songFromPNG(png2);
+        assert.equal(reopened?.tracks[0]?.extPlugins[0]?.stateRef, ref2);
+        assert.equal(reopened?.tracks[0]?.extPlugins[0]?.frozenMediaId, 99);
+
+        // If captureStates fails for a slot, save warns and keeps last known stateRef (never silently dropped)
+        M.hosting = true;
+        Reflect.set(M, 'host', {
+          ...origHost,
+          captureStates: async () => ({ refs: {}, errors: [{ slotId: 't0.inst', name: 'Mock Synth', error: 'Worker crashed' }] }),
+        });
+        const pngWarn = await L.songPNG('WARN_SAVE');
+        const warnings = Reflect.get(M, 'lastSaveWarnings');
+        assert.ok(Array.isArray(warnings) && warnings.length === 1 && warnings[0].slotId === 't0.inst', 'save records warning when state capture fails');
+        const afterWarn = await L.songFromPNG(pngWarn);
+        assert.equal(afterWarn?.tracks[0]?.extPlugins[0]?.stateRef, ref2, 'last known stateRef kept on capture failure');
+      } finally {
+        M.hosting = wasHosting;
+        Reflect.set(M, 'audioOut', origAudioOut);
+        Reflect.set(M, 'audioIn', origAudioIn);
+        Reflect.set(M, 'host', origHost);
+      }
+    },
   };
 };

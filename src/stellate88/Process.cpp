@@ -578,8 +578,12 @@ void Engine::pdcPlan(const Song& S) {
         }
         int instLat = 0;
         if (auto es = instrumentOf(t); es && !es->spec.bypass) {
-            instLat = es->effectiveLatencySamples();
-            if (shouldBypassForLowLatency(armed, st.lowLatencyOn, instLat, llLimit)) instLat = 0;
+            const int rawLat = es->usingFreeze() || es->crashed.load(std::memory_order_acquire)
+                || !es->live || es->live->health() != PluginState::Live
+                ? 0 : std::max(0, es->live->latencySamples());
+            const bool by = shouldBypassForLowLatency(armed, st.lowLatencyOn, rawLat, llLimit);
+            es->lowLatencyBypass.store(by, std::memory_order_relaxed);
+            instLat = by ? 0 : rawLat;
         }
         int L = pdc.padLat[t] + tr.netLate + instLat;
         L+=tr.inserts.latency([&](const InsertSlot& is) {
@@ -847,7 +851,6 @@ void Engine::renderSpan(int i0, int i1) {
     g_subTapStride = maxBlock;
     g_blockSample = i0;
 #endif
-    extRunInstruments(i0, i1);
     // CHIP (63.1): with tracks on the CONSOLE bus, every track's voices first, then the bus's one mixer, then each
     // track's DC blocker and converter (without, each track whole in turn, as ever)
     bool bus = false;
@@ -2921,6 +2924,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     if (extAny.load(std::memory_order_acquire)) {
         // Follow the transport, not the device clock. Preserve sample continuity
         // over tempo changes and re-anchor on play, seeks and loop wraps.
+        extBlockP0 = playing ? p0 : free16;
         const double position = mode == 1 && loopLen16 > 0 ? std::fmod(p0, loopLen16) : p0;
         if (!playing || p0 == 0 || std::fabs(p0 - cameTo) > 1.e-6 || position < n / sps)
             extPlayFrame = std::llround(FreeFormEngine::beatsToSeconds(S, position / 4, outsideBpm()) * sr);
@@ -3103,6 +3107,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         }
     }
     renderSpan(pos, n);
+    if (!notesOnly) extRunInstruments(0, n);
     blockPos = n;
     lossStart = p0;
     lossSps = sps;

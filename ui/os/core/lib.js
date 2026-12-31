@@ -175,6 +175,20 @@ L.patchFrom = rec => rec && rec.patch ? M.patch(JSON.parse(JSON.stringify(rec.pa
 
 // ======================================================================= the PNG round trip
 /** @param {RawSong | null | undefined} song */
+function* pluginDescriptors(song) {
+  for (const [t, tr] of (song?.tracks || []).entries()) {
+    if (!tr) continue;
+    for (const p of tr.extPlugins || []) if (p) yield { t, p, isInst: !!p.isInstrument, slot: p.slot ?? 0 };
+    const keptPlugin = tr.kindWas && Reflect.get(tr.kindWas, 'PLUGIN');
+    if (keptPlugin && typeof keptPlugin === 'object' && Array.isArray(Reflect.get(keptPlugin, 'extPlugins'))) {
+      for (const p of Reflect.get(keptPlugin, 'extPlugins')) if (p) yield { t, p, isInst: !!p.isInstrument, slot: p.slot ?? 0 };
+    }
+    for (const [k, ins] of (tr.inserts || []).entries()) {
+      if (ins?.ext) yield { t, p: ins.ext, isInst: false, slot: k };
+    }
+  }
+}
+/** @param {RawSong | null | undefined} song */
 function* recordings(song) {
   for (const tr of song?.tracks || []) for (const t of [tr, tr.kindWas && Reflect.get(tr.kindWas, 'AUDIO'), tr.bounce]) {
     if (!t) continue;
@@ -183,11 +197,15 @@ function* recordings(song) {
     yield* t.clips || [];
     for (const c of t.comps || []) yield* c.lanes || [];
   }
+  for (const { p } of pluginDescriptors(song)) yield p;
   yield* song?.cubes || [];
   yield* song?.loops || [];
   yield song?.tapeTable?.tape;
 }
-const mediaKeys = ['media', 'firstMedia', 'latestMedia', 'worn'];
+const mediaKeys = ['media', 'firstMedia', 'latestMedia', 'worn', 'frozenMediaId'];
+/** In-memory cache of hosted plug-in state blobs so browser / hosting-off round-trips never drop them.
+ * @type {Map<string, Uint8Array>} */
+const extStateBlobs = new Map();
 L.mediaOf = song => {
   const ids = new Set();
   for (const c of recordings(song)) if (c)
@@ -353,13 +371,55 @@ L.songPNG = async (name) => {
   const samples = us.map(([s]) => ({ name: s.name, rate: s.rate || 44100, root: s.root || 60, pcm: Int16Array.from(s.data || [], v => Math.max(-32767, Math.min(32767, Math.round(v * 32767)))) }));
   const packed=await P.packFrames(song);
   const {song:file,media} = await L.songWithMedia(JSON.stringify(packed));
+  /** @type {S88CaptureStateError[]} */
+  const warnings = [];
+  if (M.hosting && M.host?.captureStates) {
+    const cap = await M.host.captureStates();
+    const refs = (cap && typeof cap === 'object' && cap.refs && typeof cap.refs === 'object') ? cap.refs : {};
+    if (Array.isArray(cap?.errors)) {
+      for (const err of cap.errors) if (err && err.error) warnings.push(err);
+    }
+    for (const { t, p, isInst, slot } of pluginDescriptors(file)) {
+      const addr = M.pluginAddress(t, { slot, isInstrument: isInst });
+      const nextRef = Reflect.get(refs, addr);
+      if (typeof nextRef === 'string' && nextRef) p.stateRef = nextRef;
+    }
+  }
+  /** @type {Record<string, Uint8Array>} */
+  const extStates = {};
+  for (const { t, p, isInst, slot } of pluginDescriptors(file)) {
+    const ref = typeof p.stateRef === 'string' ? p.stateRef : '';
+    if (!ref || extStates[ref]) continue;
+    let bytes = extStateBlobs.get(ref) || null;
+    if (M.host?.loadStateBlob) {
+      const b64 = await M.host.loadStateBlob(ref);
+      if (typeof b64 === 'string' && b64.length > 0) {
+        bytes = P.fromB64(b64);
+        extStateBlobs.set(ref, bytes);
+      }
+    }
+    if (bytes && bytes.length > 0) {
+      extStates[ref] = bytes;
+    } else if (M.hosting) {
+      const addr = M.pluginAddress(t, { slot, isInstrument: isInst });
+      if (!warnings.some(w => w.slotId === addr)) {
+        warnings.push({ slotId: addr, name: p.name || p.pluginId || addr, error: 'Saved state blob unavailable; keeping last known reference' });
+      }
+    }
+  }
+  M.lastSaveWarnings = warnings;
+  if (warnings.length) {
+    const first = warnings[0];
+    const msgText = 'Plug-in state not updated (' + (first?.name || first?.slotId || 'plug-in') + '): ' + (first?.error || 'state unavailable') + '; kept last known state.';
+    if (Host && typeof Host.say === 'function') Host.say(msgText);
+  }
   if (media.length) file.media = media;
   if (name && name !== song.name) file.name = name;
   // an instrument's zone (ui/os/core/instrument.js) keeps its group, keys, layer, tuning and loop (zone: absent for a lone sample)
   /** @param {Sample} s */
   const zoneOf = s => s.group && !/^U[0-9]+$/.test(s.group) ? { ...(s.cat==='SFZ'?{sfz:1}:{}), group: s.group, root: s.root, lo: s.lo, hi: s.hi, vel: s.vel, rr: s.rr, tune: s.tune, loop: s.loop != null && s.loop >= 0 ? [s.loop, s.loopEnd] : null } : undefined;
   if (us.length) file.userSamples = us.map(([s, i]) => ({ index: i, name: s.name, zone: zoneOf(s), ...stereoOf(s) }));
-  return P.exportSong(JSON.stringify(L.filmsIn ? await L.filmsIn(file) : file), M, samples);
+  return P.exportSong(JSON.stringify(L.filmsIn ? await L.filmsIn(file) : file), M, samples, Object.keys(extStates).length ? extStates : null);
 };
 // A file can bring samples absent from the local bank. Only count indices
 // backed by recordings in this file. Nothing has been imported yet.
@@ -448,6 +508,13 @@ async function restoreSamples(o,samples) {
 // the song in PNG bytes (its own samples imported into the library first), or null: it is not loaded
 L.songFromPNG = async bytes => {
   const r = await P.importSong(bytes); if (!r) return null;
+  if (r.extStates) {
+    for (const [ref, blob] of Object.entries(r.extStates)) {
+      if (!ref || !(blob instanceof Uint8Array) || !blob.length) continue;
+      extStateBlobs.set(ref, blob);
+      if (M.host?.saveStateBlob) await M.host.saveStateBlob(P.toB64(blob));
+    }
+  }
   const song = readWithSamples(JSON.parse(r.json), r.samples.length);
   const o = await restoreSamples(song,r.samples);
   if (Array.isArray(o.media)) { const map = M.audioIn ? await M.audioIn(o.media) : {}; L.remapMedia(o, map); delete o.media; }

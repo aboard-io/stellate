@@ -127,6 +127,9 @@ interface ExtPlugin {
   format?: string;
   vendor?: string;
   bundlePath?: string;
+  fileOrIdentifier?: string;
+  uniqueId?: number;
+  deprecatedUid?: number;
   isInstrument?: number | boolean;
   bypass?: number;
   latencySamples?: number;

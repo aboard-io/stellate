@@ -523,7 +523,8 @@ juce_add_plugin(STELLATE88
   MICROPHONE_PERMISSION_TEXT "STELLATE 88 records audio from the input onto its AUDIO tracks."
   PRODUCT_NAME "STELLATE 88")
 target_sources(STELLATE88 PRIVATE src/stellate88/Plugin.cpp src/host/ClapHost.cpp src/host/PluginHostManager.cpp third_party/mts-esp/libMTSClient.cpp) # (MTS-ESP's client, 0BSD)
-target_compile_definitions(STELLATE88 PUBLIC JUCE_WEB_BROWSER=1 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0 JUCE_PLUGINHOST_VST3=1 $<$<PLATFORM_ID:Darwin>:JUCE_PLUGINHOST_AU=1> S88_HAS_JUCE=1)
+option(S88_HOSTING_DEFAULT "Enable native plug-in hosting and offline audio export by default" OFF)
+target_compile_definitions(STELLATE88 PUBLIC JUCE_WEB_BROWSER=1 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0 JUCE_PLUGINHOST_VST3=1 $<$<PLATFORM_ID:Darwin>:JUCE_PLUGINHOST_AU=1> S88_HAS_JUCE=1 S88_HOSTING_DEFAULT=$<BOOL:${S88_HOSTING_DEFAULT}>)
 target_link_libraries(STELLATE88 PRIVATE s88_engine juce::juce_audio_utils juce::juce_audio_formats juce::juce_gui_extra ${CMAKE_DL_LIBS}
   PUBLIC juce::juce_recommended_config_flags ${S88_LTO_FLAGS} juce::juce_recommended_warning_flags)
 target_include_directories(STELLATE88 PRIVATE src/stellate88 third_party/mts-esp)
@@ -531,8 +532,9 @@ if(TARGET STELLATE88_Standalone)
   target_sources(STELLATE88_Standalone PRIVATE src/stellate88/AppInput.cpp)
   add_dependencies(STELLATE88_Standalone s88-plugin-worker)
   add_custom_command(TARGET STELLATE88_Standalone POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_BUNDLE_CONTENT_DIR:STELLATE88_Standalone>/Helpers"
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:s88-plugin-worker>" "$<TARGET_BUNDLE_CONTENT_DIR:STELLATE88_Standalone>/Helpers/s88-plugin-worker"
+    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_BUNDLE_CONTENT_DIR:STELLATE88_Standalone>/Helpers/s88-plugin-host.app/Contents/MacOS"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:s88-plugin-worker>" "$<TARGET_BUNDLE_CONTENT_DIR:STELLATE88_Standalone>/Helpers/s88-plugin-host.app/Contents/MacOS/s88-plugin-host"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_SOURCE_DIR}/cmake/s88-plugin-host-Info.plist" "$<TARGET_BUNDLE_CONTENT_DIR:STELLATE88_Standalone>/Helpers/s88-plugin-host.app/Contents/Info.plist"
     VERBATIM)
 endif()
 set_source_files_properties(third_party/mts-esp/libMTSClient.cpp PROPERTIES COMPILE_OPTIONS "-w") # (ODDSound's code as it comes: its warnings are not ours)
@@ -970,7 +972,8 @@ add_test(NAME s88dspmatrix COMMAND s88dspmatrix WORKING_DIRECTORY ${CMAKE_BINARY
 # Real-time contract: zero audio-thread allocations (ScopedNoAlloc), lock-free stress, block-size invariance
 add_executable(s88rtcontract tests/s88_rt_contract.cpp)
 target_link_libraries(s88rtcontract PRIVATE s88_engine s88_host Threads::Threads)
-target_compile_definitions(s88rtcontract PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui" S88_TEST_RT_ALLOC_GUARD)
+target_compile_definitions(s88rtcontract PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui" S88_TEST_RT_ALLOC_GUARD S88_WORKER_PATH="$<TARGET_FILE:s88-plugin-worker>")
+add_dependencies(s88rtcontract s88-plugin-worker)
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   target_compile_definitions(s88rtcontract PRIVATE S88_WRAP_MALLOC)
   target_link_options(s88rtcontract PRIVATE -Wl,--wrap=malloc,--wrap=free,--wrap=calloc,--wrap=realloc)
@@ -1028,10 +1031,19 @@ target_compile_features(s88_host PUBLIC cxx_std_17)
 target_link_libraries(s88_host PUBLIC s88_engine ${CMAKE_DL_LIBS} Threads::Threads)
 target_include_directories(s88_host PUBLIC ${CMAKE_SOURCE_DIR}/src)
 
+# Self-contained multi-plugin CLAP test bundle for s88host (no installed Mac plugins needed)
+add_library(s88_test_clap_bundle MODULE tests/s88_test_clap_bundle.cpp)
+target_link_libraries(s88_test_clap_bundle PRIVATE s88_clap_headers)
+target_compile_features(s88_test_clap_bundle PRIVATE cxx_std_17)
+set_target_properties(s88_test_clap_bundle PROPERTIES PREFIX "" SUFFIX ".clap" OUTPUT_NAME "s88_test_bundle")
+
 add_executable(s88host tests/s88host.cpp)
 target_link_libraries(s88host PRIVATE s88_host s88_engine Threads::Threads)
-target_compile_definitions(s88host PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui" S88_WORKER_PATH="$<TARGET_FILE:s88-plugin-worker>")
-add_dependencies(s88host s88-plugin-worker)
+target_compile_definitions(s88host PRIVATE
+  S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui"
+  S88_WORKER_PATH="$<TARGET_FILE:s88-plugin-worker>"
+  S88_TEST_CLAP_BUNDLE="$<TARGET_FILE:s88_test_clap_bundle>")
+add_dependencies(s88host s88-plugin-worker s88_test_clap_bundle)
 add_test(NAME s88host COMMAND s88host WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 # Vendored third-party libraries verification suite
 add_executable(s88_third_party tests/s88_third_party.cpp)

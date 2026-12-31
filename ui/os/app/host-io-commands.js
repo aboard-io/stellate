@@ -56,8 +56,9 @@ const plugins = tr => [
  * @param {Track} tr @param {CommandArgs} a */
 function pluginSlot(tr,a) {
   if (a.slot!=null) return a.slot;
+  if (a.plugin.isInstrument) return 0;
   const used=new Set((tr.extPlugins||[]).map((/** @type {ExtPlugin} */ p)=>p.slot));
-  for (let i=0;i<(a.plugin.isInstrument?4:15);i++) {
+  for (let i=0;i<15;i++) {
     const x=tr.inserts?.[i];
     if (!used.has(i) && (!x || x.type==='OFF')) return i;
   }
@@ -68,7 +69,7 @@ function savePlugin(tr,t,item,cell) {
   const {slot,bypass,...ext}=item;
   const M=window.S88;
   if (item.isInstrument) {
-    const list=(tr.extPlugins||[]).filter((/** @type {ExtPlugin} */ x)=>x.slot!==slot);
+    const list=(tr.extPlugins||[]).filter((/** @type {ExtPlugin} */ x)=>!x.isInstrument && x.slot!==slot);
     return [O.set(['tracks',t,'extPlugins'],[...list,item])];
   }
   const grid=M.gridOf(tr);
@@ -308,7 +309,9 @@ C.defs('global', [
     run: (_c, a) => {
       const M = window.S88;
       if (M && M.host && typeof M.host.scanPlugins === 'function') {
-        void M.host.scanPlugins(Array.isArray(a.dirs) ? a.dirs : []);
+        void Promise.resolve(M.host.scanPlugins(Array.isArray(a.dirs) ? a.dirs : [])).then(() => {
+          void window.S88App?.shelves?.again?.();
+        });
       }
       return [];
     },
@@ -327,7 +330,7 @@ C.defs('global', [
       const slot = pluginSlot(tr, { ...a, plugin: { ...a.plugin, isInstrument: isInst } });
       const x = tr.inserts?.[slot];
       if (isInst)
-        return a.cell == null && slot >= 0 && slot < 4 && (!x || x.type === 'OFF');
+        return a.cell == null && slot >= 0 && slot < 4;
       if (tr.extPlugins?.some((/** @type {ExtPlugin} */ p) => p.slot === slot)) return false;
       return slot >= 0 && slot < 15 && (!x || x.type === 'OFF' || !!x.ext) &&
         (a.cell == null || a.cell >= 0 && a.cell < 15 && !tr.inserts?.some((/** @type {Insert} */ y) => y.cell === a.cell));
@@ -346,6 +349,9 @@ C.defs('global', [
         name: String(p.name || p.pluginId || 'Plugin').slice(0, 64),
         vendor: String(p.vendor || '').slice(0, 64),
         bundlePath: String(p.bundlePath || '').slice(0, 256),
+        ...(typeof p.fileOrIdentifier === 'string' && p.fileOrIdentifier ? { fileOrIdentifier: p.fileOrIdentifier.slice(0, 256) } : {}),
+        ...(Number.isInteger(p.uniqueId) && p.uniqueId !== 0 ? { uniqueId: p.uniqueId } : {}),
+        ...(Number.isInteger(p.deprecatedUid) && p.deprecatedUid !== 0 ? { deprecatedUid: p.deprecatedUid } : {}),
         format: ['CLAP', 'AU', 'VST3', 'NONE'].includes(String(p.format || 'CLAP').toUpperCase()) ? String(p.format || 'CLAP').toUpperCase() : 'CLAP',
         isInstrument: isInst ? 1 : 0,
         bypass: 0,

@@ -76,7 +76,12 @@ root.addEventListener?.('s88instruments', () => {
   if (coming) again();
 });
 // (until the lists are read, the shelves by their names, with nothing on them)
-let shelves = SHELVES.map(([id, icon]) => ({ id, name: root.S88L10n.fromKey('shelves-' + id), icon, about: root.S88L10n.fromKey('shelves-' + id + '-about'), families: [], n: 0 })), byId = new Map(), coming = null;
+let shelves = SHELVES.map(([id, icon]) => ({ id, name: root.S88L10n.fromKey('shelves-' + id), icon, about: root.S88L10n.fromKey('shelves-' + id + '-about'), families: [], n: 0 })), byId = new Map();
+/** @type {Promise<void> | null} */
+let coming = null;
+M.host?.onEvent?.((/** @type {{ type?: string } | null | undefined} */ ev) => {
+  if (ev && ev.type === 'scanComplete' && coming) void again();
+});
 let hay = null; // (what a search looks in: made at the first)
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), sentence = s => { s = String(s || ''); return s && s === s.toUpperCase() ? s[0] + s.slice(1).toLowerCase() : s; };
 
@@ -641,7 +646,7 @@ function drum(id) {
   const p = /^pad:/.test(id) && Lib.pad(id, L.loadPresets('kits') || []);
   return p ? { id, shelf: 'sounds', family: 'Drum kits', name: p.name, says: p.kit, about: '', icon: 'synth:DRUM', hit: p.patch, hear: true, use: true, open: false } : null;
 }
-const all = { ready: () => coming || (coming = make().catch(e => { coming = null; throw e; })), get: id => byId.get(id) || drum(id), search, hear, point: e => H().point(e), stop, use, remove, get on() { return on(); },
+const all = { ready: () => coming || (coming = make().catch(e => { coming = null; throw e; })), again, get: id => byId.get(id) || drum(id), search, hear, point: e => H().point(e), stop, use, remove, get on() { return on(); },
   get auto() { return auto.on; }, set auto(v) { auto.on = v; g.heardNow(); } }; A.shelves = all;
 const listed = e => byId.get(e.id) === e || !!e.hit, byName = { hear: e => listed(e) ? C.exec('library.hear', { id: e.id }) : hear(e), use: (e, t, { pad, clip, add } = {}) => Promise.resolve(listed(e) ? C.exec('library.use', { id: e.id, t, ...(pad != null ? { pad } : {}), ...(clip != null ? { clip } : {}), ...(add ? { add } : {}) }) : use(e, t, { pad, clip, add })), remove: e => listed(e) && e.del ? C.exec('library.forget', { id: e.id }, { confirmed: true }) : remove(e) };
 return {

@@ -1247,6 +1247,7 @@ private:
     struct RetiredSlot { uint64_t epoch; std::shared_ptr<ExternalHostSlot> slot; };
     std::vector<RetiredSlot> retiredSlots;
     int64_t extPlayFrame = 0;
+    double extBlockP0 = 0.0;
     static constexpr int kMaxExtMidi = 256;
     static constexpr int kMaxExtParams = 64;
     struct ExtParamEvent {

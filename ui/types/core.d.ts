@@ -529,14 +529,14 @@ interface S88PNGApi {
   diskLook(f: { genre?: string; family?: string; bpm?: number | string }): { shell: number; band: number };
   picture(song: PictureSong, M: S88Model, opts?: { colour?: number; date?: string }): Raster;
   PAL: string[];
-  /** the PNG: the picture, a private chunk (extra), text chunks (meta) */
-  encode(r: Raster, extra?: Uint8Array | null, meta?: PngMeta | null): Promise<Uint8Array>;
+  /** the PNG: the picture, a private chunk (extra), text chunks (meta), optional extra ancillary chunks */
+  encode(r: Raster, extra?: Uint8Array | null, meta?: PngMeta | null, extraChunks?: { type: string; data: Uint8Array }[] | null): Promise<Uint8Array>;
   chunks(png: Uint8Array): { type: string; data: Uint8Array }[];
   packFrames(song:Song):Promise<Song>;
-  exportSong(song: string | RawSong, M: S88Model, samples?: PngSample[]): Promise<Uint8Array>;
+  exportSong(song: string | RawSong, M: S88Model, samples?: PngSample[], extStates?: Record<string, Uint8Array> | null): Promise<Uint8Array>;
   meta(song: PictureSong, M: S88Model | null | undefined): PngMeta;
-  /** the song's JSON and samples, or null when the PNG carries no song */
-  importSong(png: Uint8Array): Promise<{ json: string; samples: PngSample[] } | null>;
+  /** the song's JSON, samples, and optional hosted plugin state blobs, or null when the PNG carries no song */
+  importSong(png: Uint8Array): Promise<{ json: string; samples: PngSample[]; extStates?: Record<string, Uint8Array> } | null>;
   /** a WAV file from 16-bit PCM */
   sampleFits(bytes:number,largest:number,rows?:number):Promise<boolean>;
   wav(pcm: Int16Array, rate: number): Uint8Array;

@@ -10,7 +10,7 @@ const M = window.S88, P = window.S88Plain, { h, menu } = P;
 const S = () => M.song;
 const paramCache = new Map();
 /** @typedef {{ id: number; name?: string; unit?: string; value?: number; displayText?: string }} PluginParam */
-/** @typedef {{ slot: number; isInstrument?: number | boolean; pluginId?: string; name?: string; vendor?: string; format?: string; state?: string; preferFreeze?: boolean | number; bypass?: boolean | number; macros?: number[]; macroNames?: string[]; params?: Record<string, number> }} HostedPlugin */
+/** @typedef {{ slot: number; isInstrument?: number | boolean; pluginId?: string; name?: string; vendor?: string; format?: string; state?: string; preferFreeze?: boolean | number; frozenMediaId?: number; bypass?: boolean | number; macros?: number[]; macroNames?: string[]; params?: Record<string, number> }} HostedPlugin */
 /** @typedef {{ U: { t: number }; act: (id: string, args?: object, merge?: string) => void; say: (text: string) => void; enter?: (where: string) => void }} PluginG */
 /** @type {{ t: number; slot: number; index: number; isInstrument: boolean; slotId: string } | null} */
 let learning = null;
@@ -48,14 +48,33 @@ document.head.append(h('style', null, `
 `));
 
 if (M.host && typeof M.host.onEvent === 'function') {
-  M.host.onEvent((/** @type {{ type?: string; slotId?: string; paramId?: number; name?: string } | null | undefined} */ ev) => {
+  M.host.onEvent((/** @type {{ type?: string; slotId?: string; paramId?: number; name?: string; value?: number } | null | undefined} */ ev) => {
     if (!ev) return;
-    if (ev.type === 'crashed' && typeof ev.slotId === 'string') {
-      const m = /^t(\d+)\.(?:inst|p(\d+))$/.exec(ev.slotId);
-      if (!m?.[1]) return;
+    const parseSlot = (/** @type {string | undefined} */ slotId) => {
+      if (typeof slotId !== 'string') return null;
+      const m = /^t(\d+)\.(?:inst|p(\d+))$/.exec(slotId);
+      if (!m?.[1]) return null;
       const t = +m[1];
-      const slot = m[2] == null ? S().tracks[t]?.extPlugins?.find((/** @type {HostedPlugin} */ p) => p.isInstrument)?.slot : +m[2];
-      if (slot != null) window.S88C?.exec('plugin.state', { t, slot, isInstrument: m[2] == null, state: 'Crashed' });
+      const isInstrument = m[2] == null;
+      const tr = S()?.tracks?.[t];
+      const slot = m[2] == null ? tr?.extPlugins?.find((/** @type {HostedPlugin} */ p) => p.isInstrument)?.slot : +m[2];
+      return slot != null ? { t, slot, isInstrument } : null;
+    };
+    if (ev.type === 'crashed') {
+      const target = parseSlot(ev.slotId);
+      if (target) window.S88C?.exec('plugin.state', { ...target, state: 'Crashed' });
+      return;
+    }
+    if (ev.type === 'paramCommit' && typeof ev.paramId === 'number' && typeof ev.value === 'number') {
+      const target = parseSlot(ev.slotId);
+      if (target) {
+        window.S88C?.exec('plugin.param', {
+          ...target,
+          paramId: ev.paramId,
+          value: ev.value,
+          ...(ev.name ? { name: ev.name } : {}),
+        });
+      }
       return;
     }
     if (learning && ev.type === 'paramTouched' && ev.slotId === learning.slotId) {
@@ -70,11 +89,21 @@ if (M.host && typeof M.host.onEvent === 'function') {
 }
 
 /** @param {HostedPlugin} p */
+const effectiveState = p => {
+  if (!M.hosting) return (p.preferFreeze || p.frozenMediaId || p.state === 'Frozen') ? 'Frozen' : 'Missing';
+  if (p.state === 'Crashed') return 'Crashed';
+  if (p.preferFreeze || p.state === 'Frozen') return 'Frozen';
+  if (p.state === 'Live') return 'Live';
+  return !p.state || p.state === 'Missing' ? 'Missing' : p.state;
+};
+
+/** @param {HostedPlugin} p */
 const statusText = p => {
-  if (p.state === 'Crashed') return msg('plugins-state-crashed');
-  if (p.preferFreeze || p.state === 'Frozen') return msg('plugins-state-frozen');
-  if (p.state === 'Live') return msg('plugins-state-live');
-  return !p.state || p.state === 'Missing' ? msg('plugins-state-missing') : p.state;
+  const st = effectiveState(p);
+  if (st === 'Crashed') return msg('plugins-state-crashed');
+  if (st === 'Frozen') return msg('plugins-state-frozen');
+  if (st === 'Live') return msg('plugins-state-live');
+  return st === 'Missing' ? msg('plugins-state-missing') : st;
 };
 
 /** @param {PluginG} g @param {number} t @param {HostedPlugin} p @param {Element} box @param {string} filterText */
@@ -130,7 +159,15 @@ const renderCard = (g, t, p) => {
   const pick = p.isInstrument && window.S88InstrumentName?.button(t, name);
   const macros = Array.isArray(p.macros) ? p.macros : [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5];
   const names = Array.isArray(p.macroNames) ? p.macroNames : [];
-  const stateCls = p.preferFreeze ? 'Frozen' : (p.state || 'Missing');
+  const stateCls = effectiveState(p);
+  if (!M.hosting) {
+    return h('div', { class: 'hp-card', 'data-plugin-slot': slotId },
+      h('div', { class: 'hp-head' },
+        h('span', { class: 'hp-name' }, name),
+        p.vendor ? h('span', { class: 'hp-vendor' }, p.vendor) : null,
+        h('span', { class: 'hp-badge ' + (p.format || 'CLAP') }, p.format || msg('plugins-clap')),
+        h('span', { class: 'hp-state ' + stateCls }, statusText(p))));
+  }
   const paramsPanel = h('div', { class: 'hp-params', hidden: true });
   const rowsBox = h('div', { class: 'hp-list' });
   const search = h('input', {
@@ -228,6 +265,13 @@ const renderCard = (g, t, p) => {
     paramsPanel);
 };
 
+/** @param {{ say: (text: string) => void }} g */
+const runRescan = async g => {
+  await M.host?.scanPlugins?.();
+  await window.S88App?.shelves?.again?.();
+  g.say(msg('plugins-plugin-scan-complete'));
+};
+
 /**
  * @param {Element | null} el
  * @param {{ act: (id: string, args?: object) => void; say: (text: string) => void }} g
@@ -236,14 +280,19 @@ const renderCard = (g, t, p) => {
  */
 const openPicker = async (el, g, t, cell) => {
   const listed = M.host?.listPlugins ? await M.host.listPlugins() : [];
-  const items = Array.isArray(listed) && listed.length
-    ? listed.filter(x => !x.blacklisted && !x.isInstrument).map(x => ({
-        label: x.name + ' (' + (x.format || 'CLAP') + ')',
-        go: () => g.act('plugin.load', { t, ...(cell != null && { cell }), plugin: x }),
-      }))
+  const effects = Array.isArray(listed) ? listed.filter(x => !x.blacklisted && !x.isInstrument) : [];
+  const rescan = M.plugin ? [{ label: msg('plugins-scan-clap-au-vst3-folders'), go: () => runRescan(g) }] : [];
+  const items = effects.length
+    ? [
+        ...effects.map(x => ({
+          label: x.name + ' (' + (x.format || 'CLAP') + ')',
+          go: () => g.act('plugin.load', { t, ...(cell != null && { cell }), plugin: x }),
+        })),
+        ...rescan,
+      ]
     : [
         { head: M.plugin ? msg('plugins-no-scanned-plugins-yet') : msg('plugins-web-mode-plugins-play-frozen-stems') },
-        ...(M.plugin ? [{ label: msg('plugins-scan-clap-au-vst3-folders'), go: async () => { await M.host?.scanPlugins?.(); g.say(msg('plugins-plugin-scan-complete')); } }] : []),
+        ...rescan,
         { label: msg('plugins-add-frozen-placeholder-clap'), go: () => g.act('plugin.load', { t, ...(cell != null && { cell }), plugin: { pluginId: 'placeholder://clap', name: msg('plugins-external-clap'), vendor: 'Host', format: 'CLAP', state: 'Frozen', preferFreeze: 1 } }) },
       ];
   menu(el, items, { label: msg('plugins-add-hosted-plugin') });
@@ -251,12 +300,12 @@ const openPicker = async (el, g, t, cell) => {
 
 /** @param {PluginG} g */
 const buildModule = g => {
-  if (!M.hosting) return [];
   const t = g.U.t | 0;
   const tr = (S().tracks || [])[t];
   if (!tr) return [];
   const plugins = [...(tr.extPlugins || []), ...(tr.inserts || []).flatMap((x, slot) =>
     x.ext ? [{ ...x.ext, slot, bypass: !x.on }] : [])];
+  if (!M.hosting && !plugins.length) return [];
   return [{
     id: 'hosted-plugins-' + t,
     name: msg('plugins-hosted-plugins'),
@@ -264,9 +313,10 @@ const buildModule = g => {
       w: [4, 5, 6],
       body: () => h('div', { class: 'hp-list' },
         plugins.length ? plugins.map(p => renderCard(g, t, p)) : h('p', { class: 'hp-empty' }, msg('plugins-host-native-clap-au-or-vst3')),
-        h('div', { class: 'hp-actions' },
+        M.hosting ? h('div', { class: 'hp-actions' },
           h('button', { type: 'button', class: 'pl-b', 'data-k': 'hp-add', onclick: (/** @type {Event} */ e) => openPicker(e.currentTarget instanceof Element ? e.currentTarget : null, g, t) }, msg('plugins-add-plugin')),
-          g.enter ? h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => g.enter?.('room:io') }, msg('plugins-i-o-patchbay')) : null)),
+          M.plugin ? h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'hp-rescan', onclick: () => runRescan(g) }, msg('plugins-scan-clap-au-vst3-folders')) : null,
+          g.enter ? h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => g.enter?.('room:io') }, msg('plugins-i-o-patchbay')) : null) : null),
     }],
   }];
 };

@@ -220,7 +220,8 @@ assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(
 {
   // Load daw-plugins.js while M.hosting is false (before M.ready); verify lazy registration, crashed event, and hidden Learn
   const vm = await import('node:vm');
-  /** @type {((ev: { type: string; slotId: string; state: string }) => void) | null} */
+  /** @typedef {{ type: string; slotId: string; state?: string; paramId?: number; value?: number; name?: string }} MockHostEvent */
+  /** @type {((ev: MockHostEvent) => void) | null} */
   let hostListener = null;
   /** @typedef {{ tag: string; props: object; kids: unknown[]; append(...a: unknown[]): void; replaceChildren(...a: unknown[]): void }} MockEl */
   /** @typedef {{ sections: Array<{ body(): MockEl }> }} MockPluginMod */
@@ -242,13 +243,17 @@ assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(
     for (const k of el.kids || []) findAll(k, pred, out);
     return out;
   };
+  /** @type {{ on: number; ext: { pluginId: string; name: string; format: string; state: string; frozenMediaId?: number; preferFreeze?: number } }[]} */
+  const initInserts = [{ on: 1, ext: { pluginId: 'clap://test', name: 'TestFX', format: 'CLAP', state: 'Live' } }];
+  /** @type {{ slot: number; isInstrument?: number; pluginId: string; state?: string }[]} */
+  const initExtPlugins = [];
   const fakeM = {
     pluginAddress: M.pluginAddress,
     hosting: false,
     plugin: true,
-    song: { tracks: [{ extPlugins: [], inserts: [{ on: 1, ext: { pluginId: 'clap://test', name: 'TestFX', format: 'CLAP', state: 'Live' } }] }] },
+    song: { tracks: [{ extPlugins: initExtPlugins, inserts: initInserts }] },
     host: {
-      /** @param {(ev: { type: string; slotId: string; state: string }) => void} fn */
+      /** @param {(ev: MockHostEvent) => void} fn */
       onEvent(fn) { hostListener = fn; },
       supportsParamTouch: false,
     },
@@ -272,7 +277,27 @@ assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(
   const reg = plugged;
   assert.equal(reg[0], 'effects');
   const g = { U: { t: 0 }, act() {}, say() {} };
-  assert.equal(reg[1](g).length, 0, 'buildModule returns empty list while M.hosting is false');
+  const tr0 = fakeM.song.tracks[0];
+  assert.ok(tr0);
+  const origInserts = tr0.inserts;
+  tr0.inserts = [];
+  assert.equal(reg[1](g).length, 0, 'buildModule returns empty list while M.hosting is false and track has no plugins');
+  // Song with hosted plugins opened while M.hosting is false shows Frozen/Missing pills and hides hosting buttons.
+  tr0.inserts = [
+    { on: 1, ext: { pluginId: 'clap://test', name: 'TestFX', format: 'CLAP', state: 'Live' } },
+    { on: 1, ext: { pluginId: 'vst3://pad', name: 'FrozenPad', format: 'VST3', state: 'Live', frozenMediaId: 12, preferFreeze: 1 } },
+  ];
+  const offMods = reg[1](g);
+  assert.equal(offMods.length, 1, 'buildModule shows existing plugins read-only when M.hosting is false');
+  const offTree = offMods[0]?.sections[0]?.body();
+  assert.ok(offTree);
+  assert.equal(findAll(offTree, n => n.tag === 'button').length, 0, 'hosting buttons are hidden when M.hosting is false');
+  const pills = findAll(offTree, n => typeof Reflect.get(n.props, 'class') === 'string' && String(Reflect.get(n.props, 'class')).includes('hp-state'));
+  assert.deepEqual(pills.map(p => [Reflect.get(p.props, 'class'), p.kids[0]]), [
+    ['hp-state Missing', 'plugins-state-missing'],
+    ['hp-state Frozen', 'plugins-state-frozen'],
+  ], 'M.hosting=false shows Missing and Frozen pills');
+  tr0.inserts = origInserts;
   fakeM.hosting = true;
   const mods = reg[1](g);
   assert.equal(mods.length, 1, 'buildModule renders Hosted Plugins once M.hosting flips true after M.ready');
@@ -287,7 +312,7 @@ assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(
   const treeWithTouch = secWithTouch.body();
   assert.equal(findAll(treeWithTouch, n => n.tag === 'button' && n.kids.includes('plugins-learn')).length, 8, 'Learn appears when host supports paramTouched');
   assert.ok(typeof hostListener === 'function', 'daw-plugins subscribes to M.host.onEvent');
-  /** @type {(ev: { type: string; slotId: string; state: string }) => void} */
+  /** @type {(ev: MockHostEvent) => void} */
   const fire = hostListener;
   fire({ type: 'crashed', slotId: 't0.p0', state: 'Crashed' });
   assert.deepEqual(JSON.parse(JSON.stringify(execCalls)), [['plugin.state', { t: 0, slot: 0, isInstrument:false, state: 'Crashed' }]], 'crashed event transitions plugin slot to Crashed');
@@ -311,6 +336,7 @@ assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(
   }
   const touch = { type:'paramTouched', slotId:'t0.inst', paramId:0xf1234567, name:'Gain', state:'Live' };
   fire(touch);
+  fire({ type:'paramCommit', slotId:'t0.inst', paramId:101, value:0.62, name:'Cutoff', state:'Live' });
   fire({ type:'crashed', slotId:'t0.inst', state:'Crashed' });
   Reflect.set(M,'host',host);
   exec('plugin.load',{ t:0, slot:2, plugin:instrument });
@@ -319,6 +345,7 @@ assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(
   assert.deepEqual(calls,['t0.inst','t0.inst','t0.inst',[0,2,true],'t0.inst','t0.inst','t0.inst']);
   assert.deepEqual(JSON.parse(JSON.stringify(execCalls.slice(1))),[
     ['plugin.macroMap',{t:0,slot:2,isInstrument:true,index:0,paramId:touch.paramId,name:'Gain'}],
+    ['plugin.param',{t:0,slot:2,isInstrument:true,paramId:101,value:0.62,name:'Cutoff'}],
     ['plugin.state',{t:0,slot:2,isInstrument:true,state:'Crashed'}],
   ]);
 
