@@ -44,8 +44,8 @@
 .gs-tools form { flex:1 1 290px }
 .gs-tools input { min-width:150px; flex:1; padding:var(--mod); border:1px solid var(--pl-fine); border-radius:var(--pl-r); font:inherit }
 
-.gs-bank, .gs-chords { display:flex; gap:var(--mod); position:relative; overflow-x:auto; padding:4px; margin:0 0 var(--mod) }
-.gs-editor :is(.gs-grid,.gs-bank,.gs-chords) { overscroll-behavior-x:contain; touch-action:pan-x pan-y; scrollbar-width:auto }
+.gs-bank, .gs-chords { display:flex; flex-wrap:wrap; gap:var(--mod); position:relative; padding:4px; margin:0 0 var(--mod) }
+.gs-editor .gs-grid { overscroll-behavior-x:contain; touch-action:pan-x pan-y; scrollbar-width:auto }
 .gs-bank button, .gs-chords button { flex:0 0 auto; min-width:96px; max-width:220px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:var(--mod); cursor:pointer; border:1px solid var(--pl-line); background:var(--pl-paper); color:var(--pl-ink); border-radius:var(--pl-r); font:inherit }
 .gs-chords button { flex-basis:80px; gap:4px }
 .gs-bank svg { width:100%; color:var(--gs-accent); margin-bottom:4px }
@@ -79,3 +79,10 @@
 .gs-jumps svg { grid-column:1 / -1; height:34px }
 .gs-editor .gs-field .pl-seg { min-width:max-content }
 .gs-editor .gs-field { overflow-x:auto }
+
+/* One view at a time: the trail above already names it and leads out. */
+.gs-atlas:not(:has(.za-f:not(.bare) ~ .za-f:not(.bare))) .za-h { display:none }
+.gs-editor header strong, .gs-editor header br { display:none }
+@media (max-width:640px) {
+  .gs-bank button, .gs-chords button { flex:1 1 calc(50% - var(--mod)); max-width:none }
+}

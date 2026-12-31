@@ -4244,7 +4244,7 @@ fitted-lab-art-roll-low = Low
 fitted-lab-art-roll-high = High
 `,
 `gs-title = Genre studio
-gs-about = Shape a few patterns into a style you can reuse. Hear the band turn it into a song, then send your favourite take to Arrange.
+gs-about = Shape a few patterns into a style you can reuse. Hear the band turn it into a song, then send your favorite take to Arrange.
 gs-example = Open the example
 gs-write = Write my own part · { $part }
 gs-launch = Opening an example or writing a part starts a new song. Undo restores your previous song.

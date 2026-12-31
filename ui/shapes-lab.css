@@ -38,3 +38,6 @@
   .sh-controls > div { max-width: 100% }
   .sh-stage { gap: 48px }
 }
+
+/* One view at a time: the trail above already names it and leads out. */
+.sh-atlas:not(:has(.za-f:not(.bare) ~ .za-f:not(.bare))) .za-h { display: none }
