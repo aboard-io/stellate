@@ -743,7 +743,7 @@ const phone = async () => {
     assert.deepEqual(await crosses('.g-mod', all), []);
     await f.locator('.mxwrap button').first().tap();
     await k(f, 'view').tap();
-    await pop.getByRole(/** @type {any} */ ('menuitemradio'), { name: 'Map', exact: true }).or(pop.getByRole('menuitem', { name: 'Map', exact: true })).tap();
+    await pop.getByRole('menuitemradio', { name: 'Map', exact: true }).or(pop.getByRole('menuitem', { name: 'Map', exact: true })).tap();
     await f.waitForTimeout(600);
     await f.evaluate(() => { location.hash = '#mix'; });
     await f.locator('.mxall.lines').waitFor();

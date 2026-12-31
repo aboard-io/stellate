@@ -181,7 +181,8 @@ const most = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (vo(
 const sung = (/** @type {CommandArgs} */ a) => (a.sings == null || M.CHOIR_PARTS.includes(a.sings) || Math.abs(a.sings) > 8 && Math.abs(a.sings) <= 15) && (a.voice == null || !!M.SINGERS[a.voice]);
 /** @param {CommandCtx} c @param {CommandArgs} a @param {ChoirMember[]} all @returns {Op[]} */
 const seated = (c, a, all) => {
-  const path = opPath(c, a), o = /** @type {Operator} */ (vo(c, a)), one = all.length < 2, lead = all[0]?.voice ?? 0;
+  const path = opPath(c, a), o = vo(c, a), one = all.length < 2, lead = all[0]?.voice ?? 0;
+  if (!o) return [];
   return [...awake(c), O.set(path.concat('members'), one ? undefined : all), O.set(path.concat('choir'), all.length),
     ...(one && (o.engine ?? 6) === 6 && lead !== (o.singer ?? 0) ? [O.set(path.concat('singer'), lead), ...A.singerOps(path, lead)] : []),
     ...((o.choir > 1) !== !one ? [O.set(PP(c).concat('width'), one ? 40 : 70)] : [])];
@@ -199,7 +200,7 @@ C.defs('sound', [
     run: (c, a) => { const all = M.choirOf(vo(c, a)); return seated(c, a, all.map((m, i) => i === a.i ? { sings: a.sings ?? m.sings, voice: a.voice ?? m.voice } : m)); } },
   { id: 'voice.member.add', args: { sings: 'int?', voice: 'int?', k: 'int?' }, writes: ['tracks.*.patch'], label: 'ADD ONE TO THE CHOIR', short: 'ADD MEMBER', icon: 'plus', requires: ['voice.op'], tip: 'One more sings, with a part of their own',
     when: (c, a) => sung(a) && (vo(c, a)?.choir ?? 1) < most(c, a), whyNot: (c, a) => 'This choir can have ' + most(c, a) + ' singers', gen: () => ({}),
-    run: (c, a) => { const o = /** @type {Operator} */ (vo(c, a)), all = M.choirOf(o), next = beside(o, all, a.sings); return seated(c, a, [...all, { ...next, ...(a.voice != null ? { voice: a.voice } : {}) }]); } },
+    run: (c, a) => { const o = vo(c, a); if (!o) return []; const all = M.choirOf(o), next = beside(o, all, a.sings); return seated(c, a, [...all, { ...next, ...(a.voice != null ? { voice: a.voice } : {}) }]); } },
   { id: 'voice.member.remove', args: { i: 'int', k: 'int?' }, writes: ['tracks.*.patch'], label: 'TAKE ONE OUT OF THE CHOIR', short: 'REMOVE MEMBER', icon: 'close', requires: ['voice.op'], tip: 'The others keep their parts',
     when: (c, a) => (vo(c, a)?.choir ?? 1) > 1 && Number(a.i) >= 0 && Number(a.i) < (vo(c, a)?.choir ?? 1), whyNot: () => 'Choose someone in the choir',
     gen: (c, r) => (vo(c)?.choir ?? 1) > 1 ? { i: rnd(r, vo(c)?.choir ?? 1) } : null,

@@ -2256,6 +2256,19 @@ interface S88SpaceCubeApi {
   mountStage(m: SpaceCubeStageMount): HTMLElement;
   spaceLfoAt(lfo: SpaceLfo, beats: number, seconds: number): [number, number, number];
 }
+/** the bar for a number that ui/kit/plain.js makes */
+interface RangeControl extends HTMLElement {
+  /** where it stands along its way, 0 to 1 */ share: number;
+  stands(): number;
+  /** shows a value that something else has set */ sees(v: number, live?: boolean): void;
+  stand(up: boolean): void;
+  put(v: number, id: string, live?: boolean, by?: number): void;
+  /** a share of its length, as a hand gives it. from: the value it had when the hand began */
+  turn(f: number, id: string, live?: boolean, from?: number | null): void;
+  settle(): void;
+  shown?: (live: boolean) => void;
+  modulated?: (now: number | null, range?: number[]) => void;
+}
 interface S88PlainApi {
   grid(style: CSSStyleDeclaration): { mod: number; unit: number; cell: number; six: number };
   sign(name?: string): HTMLElement | null;
@@ -2266,7 +2279,7 @@ interface S88PlainApi {
   number(o: Record<string, unknown>): HTMLElement;
   ICONS?: Record<string, string | { lines?: string; d?: string }>;
   valued(o: Record<string, unknown>): HTMLElement;
-  range(o: Record<string, unknown>): HTMLElement;
+  range(o: Record<string, unknown>): RangeControl;
   strip(o: Record<string, unknown>): HTMLElement & { rise?: (n: number) => void };
   knob(o: Record<string, unknown>): HTMLElement;
   slider(o: Record<string, unknown>): HTMLElement;
@@ -2349,8 +2362,32 @@ interface S88AppApi {
   tapeLoops(): Array<'-' | { label?: string; secs: number; on?: boolean; run: [string, Record<string, unknown>?] }>;
 }
 
+/** nearer and further by hand (ui/kit/pinch.js) */
+interface S88PinchApi {
+  on(el: HTMLElement, o: { by(times: number, x: number, y: number, x0: number, y0: number): void; can(times: number): boolean }): () => void;
+  keys(el: HTMLElement, o: { step(way: number): void; all(): void }): () => void;
+  through(frame: HTMLIFrameElement): void;
+  turned(e: WheelEvent): number;
+  leaves(f: () => boolean): void;
+  readonly over: boolean;
+}
+/** what the card of a choir is given (ui/daw-choir.js). k: the layer of track t that sings; names: of M.SINGERS */
+interface ChoirCard {
+  t: number; k: number; o: Operator; singer: boolean; names: string[];
+  act(cmd: string, args: CommandArgs): unknown;
+  button(key: string, inside: unknown, about: string, press: () => void, more?: { class?: string }): HTMLElement;
+  /** paints it again, and lets it be heard */ done(heard: boolean): void;
+}
+interface S88DawChoirApi {
+  face(k: number, size?: number): HTMLElement;
+  body(q: ChoirCard): HTMLElement | unknown[];
+  partName(sings: number): string;
+}
+
 interface Window {
   S88Surface?: S88SurfaceGlobalApi;
+  S88Pinch: S88PinchApi;
+  S88DawChoir: S88DawChoirApi;
   S88Widgets: S88WidgetsApi;
   S88TractBox: S88TractBoxApi;
   S88SpaceCube: S88SpaceCubeApi;

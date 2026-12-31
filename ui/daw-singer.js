@@ -178,7 +178,7 @@ function phrase(g, /** @type {number} */ t) {
     sample.bpm = S().bpm;
     sample.key = S().key;
     sample.scale = S().scale;
-    const first = Math.min(...pattern.notes.map(n => n.s)), index = tr.patterns.indexOf(pattern);
+    const first = Math.min(...pattern.notes.map(n => n.s));
     const step = M._internal.DIV_STEPS[tr.div ?? 1] || 1;
     const take = (part, source) => {
       part.div = tr.div;

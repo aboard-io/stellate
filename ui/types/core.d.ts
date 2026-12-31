@@ -1365,7 +1365,9 @@ interface S88MusicXmlApi {
   writeMxl(score: ScoreDoc, opt?: Record<string, unknown>): Promise<Uint8Array>;
   spell(n: number, fifths: number, minor: boolean): { step: 'C'|'D'|'E'|'F'|'G'|'A'|'B'; alter: number; octave: number };
   toGrid(notes: ScoreEvent[], barStarts: number[], endTicks: number, told?: Record<string, unknown>): unknown;
-  voices(notes: ScoreEvent[], told?: Record<string, unknown>): ScoreEvent[][];
+  /** a staff's notes in lines, each of chords one after another, the highest first */
+  voices<N extends { a: number; b: number; n: number; vc?: number }>(notes: N[], told: { held: number }, starts?: number[], height?: (x: N) => number): { a: number; b: number; notes: N[] }[][];
+  /** which line goes by the voice's own number */ mainLine(lines: { a: number; b: number }[][]): number;
   lengths(grid: unknown, a: number, z: number, sounding: boolean, opts: Record<string, unknown>): unknown[];
   [k: string]: any;
 }

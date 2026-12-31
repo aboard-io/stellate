@@ -6,17 +6,21 @@ import { chromium, home } from './site.mjs';
 
 const browser = await chromium.launch({ args: ['--disable-audio-output'] });
 const p = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+/** @type {string[]} */
 const faults = [];
 p.setDefaultTimeout(6000);
-p.on('pageerror', e => faults.push(e.message));
+p.on('pageerror', (/** @type {Error} */ e) => faults.push(e.message));
 await p.goto(home());
-await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 40000 });
+await p.waitForFunction(() => Reflect.get(window, 'S88Surface')?.whole, null, { timeout: 40000 });
 await p.waitForTimeout(700);
-const k = name => p.locator(`[data-k="${name}"]`);
+const k = (/** @type {string} */ name) => p.locator(`[data-k="${name}"]`);
 const now = () => p.evaluate(() => {
-  const U = window.S88Surface.page.g.U, s = window.S88.song, t = s.tracks[U.t];
-  return { t: U.t, tab: U.tab, shut: !!U.shut, chosen: U.sel?.length || 0, names: s.tracks.map(q => q.name).join(),
-    notes: t.patterns.map(q => q.notes.length).join() };
+  /** @typedef {{ name: string, patterns: { notes: object[] }[] }} Track */
+  const { U } = Reflect.get(window, 'S88Surface').page.g;
+  /** @type {Track[]} */
+  const tracks = Reflect.get(window, 'S88').song.tracks;
+  return { t: U.t, tab: U.tab, shut: !!U.shut, chosen: U.sel?.length || 0, names: tracks.map(q => q.name).join(),
+    notes: tracks[U.t]?.patterns.map(q => q.notes.length).join() };
 });
 const settle = () => p.waitForTimeout(250);
 
@@ -24,7 +28,7 @@ const settle = () => p.waitForTimeout(250);
 await k('tr2').click();
 await k('dock.devices').click();
 await settle();
-const name = await p.evaluate(() => window.S88Surface.page.g.DV.nameOf(2));
+const name = await p.evaluate(() => Reflect.get(window, 'S88Surface').page.g.DV.nameOf(2));
 assert.deepEqual(await p.locator('.dktabs [role=tab]').allTextContents(), ['Arrange', 'Clip', name, 'FX', 'Mix']);
 assert.equal(await p.locator('[data-k="dock.mods"]').count(), 0, 'mods tab removed');
 assert.equal(await p.locator('.body.dv :is([data-card^=lfos], [data-card=keys], [data-card=record], [data-card=loops])').count(), 0, 'the instrument, and nothing else');
@@ -60,24 +64,26 @@ for (const tab of ['clip', 'devices', 'fx', 'mixer']) {
 
 // ---- nothing in a screen scrolls by itself: at a desk the cards stand in rows, and the page goes down
 const inner = () => p.evaluate(() => {
-  const top = document.querySelector('.za-f[data-in=main]:not(.rest, [hidden])'), out = [];
-  for (const e of top.querySelectorAll('*')) {
+  const out = [];
+  for (const e of document.querySelector('.za-f[data-in=main]:not(.rest, [hidden])')?.querySelectorAll('*') ?? []) {
     const c = getComputedStyle(e), over = /auto|scroll/;
     if (!(over.test(c.overflowY) && e.scrollHeight - e.clientHeight > 2 || over.test(c.overflowX) && e.scrollWidth - e.clientWidth > 2)) continue;
-    if (!e.matches('.body, .mxwrap') || e.parentElement.closest('.body, .mxwrap')) out.push(e.className);
+    if (!e.matches('.body, .mxwrap') || e.parentElement?.closest('.body, .mxwrap')) out.push(e.className);
   }
   return out;
 });
+/** @type {[number, { tab: string, stage?: boolean, stageMode?: string }][]} */
+const places = [[0, { tab: 'sound' }], [1, { tab: 'sound' }], [6, { tab: 'sound' }], [7, { tab: 'sound' }], [0, { tab: 'effects' }], [0, { tab: 'chords' }], [0, { tab: 'mix' }], [0, { tab: 'mix', stage: true, stageMode: 'cube' }]];
 for (const [w, h] of [[1440, 1000], [1024, 700]]) {
   await p.setViewportSize({ width: w, height: h });
-  for (const [t, u] of [[0, { tab: 'sound' }], [1, { tab: 'sound' }], [6, { tab: 'sound' }], [7, { tab: 'sound' }], [0, { tab: 'effects' }], [0, { tab: 'chords' }], [0, { tab: 'mix' }], [0, { tab: 'mix', stage: true, stageMode: 'cube' }]]) {
-    await p.evaluate(u => { const { g } = window.S88Surface.page; Object.assign(g.U, { bus: null, shut: false, stage: false }, u); g.paint(); }, { t, ...u });
+  for (const [t, u] of places) {
+    await p.evaluate((/** @type {{ t: number, tab: string, stage?: boolean, stageMode?: string }} */ u) => { const { g } = Reflect.get(window, 'S88Surface').page; Object.assign(g.U, { bus: null, shut: false, stage: false }, u); g.paint(); }, { t, ...u });
     await p.waitForTimeout(400);
     assert.deepEqual(await inner(), [], JSON.stringify([w, t, u]));
   }
 }
 await p.setViewportSize({ width: 1440, height: 1000 });
-await p.evaluate(() => { window.S88Surface.page.g.U.stage = false; });
+await p.evaluate(() => { Reflect.get(window, 'S88Surface').page.g.U.stage = false; });
 await p.keyboard.press('Escape');
 await settle();
 
@@ -135,13 +141,13 @@ assert.equal((await now()).names.split(',')[2], before[1], 'and by the keys');
 // ---- Mute is pressed by a hand that slides
 await p.locator('.head[data-t="0"] .name').click();
 await settle();
-const m = await k('tr0.mute').boundingBox(), was = await p.evaluate(() => !!window.S88.song.tracks[0].mute);
+const m = await k('tr0.mute').boundingBox(), was = await p.evaluate(() => !!Reflect.get(window, 'S88').song.tracks[0].mute);
 await p.mouse.move(m.x + 4, m.y + 4);
 await p.mouse.down();
 await p.mouse.move(m.x + m.width - 4, m.y + m.height - 4, { steps: 3 });
 await p.mouse.up();
 await settle();
-assert.equal(await p.evaluate(() => !!window.S88.song.tracks[0].mute), !was);
+assert.equal(await p.evaluate(() => !!Reflect.get(window, 'S88').song.tracks[0].mute), !was);
 assert.deepEqual(faults, []);
 await browser.close();
 console.log('screens: all passed');

@@ -399,6 +399,19 @@ function drawRest(/** @type {Set<string>} */ defs, /** @type {string} */ idP, /*
 }
 
 /** @typedef {{ d: number, y: number, alter: number, accNeeded?: boolean, caut?: boolean }} EngraveMappedHead */
+/** What the engraver reads of a note, from the grid (S88MusicXml.toGrid) or from who wrote it
+ * @typedef {{ a: number, b: number, n: number, vc?: number, over?: boolean, on?: boolean, grace?: unknown, accidental?: boolean,
+ *   written: { step: string, octave: number, alter: number, cautionary?: boolean, courtesy?: boolean } }} EngraveNote
+ * @typedef {EngraveMappedHead & { q: EngraveNote, head: string }} EngraveHead
+ * @typedef {{ a: number, b: number, notes: EngraveNote[] }} EngraveChord
+ * @typedef {{ notes: EngraveNote[], mapped: EngraveHead[], mean: number, dir: number, gScale: number }} EngraveHeads */
+/** A note or a rest of one voice in one bar, as it is written. dir and multi: which way its voice's stems go, and whether other voices
+ * play in the bar; off: how far it stands aside, in spaces; mates: what the voices strike together
+ * @typedef {{ bi: number, vi: number, p: number, d: number, type: string, dot?: number, explicit?: boolean, measureRest?: boolean, shared?: boolean,
+ *   vc?: number, dir: number, multi: boolean, off: number, mates?: EngraveSounding[], stem?: { dir: number, hm: ReturnType<typeof headMetrics> } | null }} EngraveItem
+ * @typedef {EngraveItem & { rest: true }} EngraveRest
+ * @typedef {EngraveItem & { rest: false, c: EngraveChord, heads: EngraveHeads }} EngraveSounding
+ * @typedef {EngraveRest | EngraveSounding} EngraveSeg */
 /** How far each head of a chord stands to the other side of the stem: a head goes there when the next one along is a second away or
  * on the same line, and a third drum on one line stands further out. */
 function computeHeadOff(/** @type {EngraveMappedHead[]} */ mapped, /** @type {number} */ dir, /** @type {{ headStep: number }} */ hm) {
@@ -792,10 +805,11 @@ function prepareStaffVoices(/** @type {any} */ staff, /** @type {any[]} */ bars,
   })).filter((/** @type {any} */ r) => r.b > r.a).sort((/** @type {any} */ a, /** @type {any} */ b) => a.a - b.a || a.b - b.b);
 
   // Each line of notes with the number its voice goes by. A numbered voice that needs a second line gives that one a number of its own.
-  /** @type {{ vc: number, line: any[] }[]} */
+  /** @type {{ vc: number, line: EngraveChord[] }[]} */
   let voiceLines;
-  const height = (/** @type {any} */ x) => { if (!staff.drums) return x.n; const [step, oct] = drumPos(x.n); return diatonicAbs(step, oct); };
-  const split = (/** @type {any[]} */ l) => (mx ? mx.voices(l, told, barStarts, height) : [l]);
+  const height = (/** @type {{ n: number }} */ x) => { if (!staff.drums) return x.n; const [step, oct] = drumPos(x.n) ?? ['C', 5]; return diatonicAbs(step, oct); };
+  /** @param {EngraveNote[]} l @returns {EngraveChord[][]} */
+  const split = l => (mx ? mx.voices(l, told, barStarts, height) : [[]]);
   const maxVc = Math.max(1, ...grid.notes.map((/** @type {any} */ x) => x.vc || 1), ...explicitRests.map((/** @type {any} */ r) => r.vc || 1));
   if (maxVc > 1) {
     /** @type {any[][]} */
@@ -805,9 +819,9 @@ function prepareStaffVoices(/** @type {any} */ staff, /** @type {any[]} */ bars,
     let more = maxVc;
     for (let vi = 0; vi < maxVc; ++vi) {
       const sub = byVc[vi].length ? split(byVc[vi]) : [[]], own = mx ? mx.mainLine(sub) : 0;
-      sub.forEach((/** @type {any[]} */ line, /** @type {number} */ i) => voiceLines.push({ vc: i === own ? vi + 1 : ++more, line }));
+      sub.forEach((line, i) => voiceLines.push({ vc: i === own ? vi + 1 : ++more, line }));
     }
-  } else voiceLines = split(grid.notes).map((/** @type {any[]} */ line, /** @type {number} */ i) => ({ vc: i + 1, line }));
+  } else voiceLines = split(grid.notes).map((line, i) => ({ vc: i + 1, line }));
 
   // Expand each voice per bar into drawn segments (notes + implied/explicit rests)
   const voicesData = voiceLines.map(({ vc, line }, /** @type {number} */ vi) => {
@@ -870,8 +884,8 @@ function prepareStaffVoices(/** @type {any} */ staff, /** @type {any[]} */ bars,
   for (const bar of byBar)
     if (bar.slice(1).some(l => l.length)) bar[0] = bar[0].filter((/** @type {any} */ q) => !q.measureRest || q.explicit);
   // Voices that rest together say it once.
-  for (const bar of byBar) for (let vi = 1; vi < bar.length; ++vi) bar[vi] = bar[vi].filter((/** @type {any} */ q) => {
-    const same = q.rest && bar.slice(0, vi).flat().find((/** @type {any} */ x) => x.rest && x.p === q.p && x.d === q.d);
+  for (const bar of byBar) for (let vi = 1; vi < bar.length; ++vi) bar[vi] = bar[vi].filter((/** @type {EngraveSeg} */ q) => {
+    const same = q.rest && bar.slice(0, vi).flat().find((/** @type {EngraveSeg} */ x) => x.rest && x.p === q.p && x.d === q.d);
     if (same) { same.shared = true; if (q.explicit && !same.explicit) Object.assign(same, { explicit: true, vc: voiceLines[vi].vc }); }
     return !same;
   });
@@ -908,24 +922,24 @@ function prepareStaffVoices(/** @type {any} */ staff, /** @type {any[]} */ bars,
 /** The voices of one bar: where each head is, which way each voice's stems go, and how far a voice stands aside for another. Heads,
  * stems and offsets are in staff spaces here. With one voice in the bar the middle line decides; with more, the upper has its stems up
  * and the lower down.
- * @param {any[][]} lines @param {any} clef @param {boolean} drums */
+ * @param {EngraveSeg[][]} lines @param {Parameters<typeof clefRange>[0]} clef @param {boolean} drums */
 function placeVoices(lines, clef, drums) {
   const { topD, midD } = clefRange(clef);
   const parts = lines.map((line, vi) => {
-    const segs = line.filter(sg => !sg.rest);
+    const segs = line.flatMap(sg => sg.rest ? [] : [sg]);
     for (const sg of segs) {
-      const notes = sg.c.notes.slice().sort((/** @type {any} */ a, /** @type {any} */ b) => a.n - b.n);
-      const attack = sg.p === sg.c.a && !notes[0].over;
-      const mapped = notes.map((/** @type {any} */ q) => {
-        const [step, oct, head] = drums ? drumPos(q.n) : [q.written.step, q.written.octave, ''];
-        return { q, d: diatonicAbs(step, oct), y: 0, head, accNeeded: attack && q.accidental, alter: q.written?.alter || 0,
-          caut: q.written?.cautionary || q.written?.courtesy };
+      const notes = sg.c.notes.slice().sort((a, b) => a.n - b.n);
+      const attack = sg.p === sg.c.a && !notes[0]?.over;
+      const mapped = notes.map(q => {
+        const [step, oct, head] = drums ? drumPos(q.n) ?? ['C', 5, ''] : [q.written.step, q.written.octave, ''];
+        return { q, d: diatonicAbs(step, oct), y: 0, head, accNeeded: attack && !!q.accidental, alter: q.written?.alter || 0,
+          caut: !!(q.written?.cautionary || q.written?.courtesy) };
       });
-      if (drums) mapped.sort((/** @type {any} */ a, /** @type {any} */ b) => a.d - b.d);
+      if (drums) mapped.sort((a, b) => a.d - b.d);
       for (const m of mapped) m.y = (topD - m.d) * 0.5;
-      const mean = mapped.reduce((/** @type {number} */ sum, /** @type {any} */ m) => sum + m.d, 0) / mapped.length;
+      const mean = mapped.reduce((sum, m) => sum + m.d, 0) / mapped.length;
       sg.off = 0;
-      sg.heads = { notes, mapped, mean, dir: mean >= midD ? 1 : -1, gScale: notes.some((/** @type {any} */ q) => q.grace) ? .68 : 1 };
+      sg.heads = { notes, mapped, mean, dir: mean >= midD ? 1 : -1, gScale: notes.some(q => q.grace) ? .68 : 1 };
     }
     return { vi, line, segs, dir: vi % 2 ? 1 : -1, mean: segs.reduce((sum, sg) => sum + sg.heads.mean, 0) / Math.max(1, segs.length) };
   });
@@ -956,7 +970,7 @@ function placeVoices(lines, clef, drums) {
   active.slice().sort((a, b) => a.vi - b.vi).slice(2).forEach(p => {
     lines[p.vi] = p.line.filter(sg => !sg.rest || sg.explicit);
   });
-  /** @type {Map<number, any[]>} */
+  /** @type {Map<number, EngraveSounding[]>} */
   const struck = new Map();
   for (const p of active) for (const sg of p.segs) { const l = struck.get(sg.p); if (l) l.push(sg); else struck.set(sg.p, [sg]); }
   for (const segs of struck.values()) if (segs.length > 1) {
@@ -966,35 +980,38 @@ function placeVoices(lines, clef, drums) {
 }
 
 /** Notes that two voices strike together: the second stands aside where its heads would lie on the first one's, or a stem go through them.
- * Two voices on one key share its head. @param {any[]} segs */
+ * Two voices on one key share its head. @param {EngraveSounding[]} segs */
 function standAside(segs) {
   const thin = engDef('stemThickness', 0.12);
   /** what a voice draws, from its own place: heads, and the stem as far as it may be drawn */
-  const shape = (/** @type {any} */ sg) => {
+  const shape = (/** @type {EngraveSounding} */ sg) => {
     const { mapped, dir, gScale } = sg.heads;
     const hm = headMetrics(sg.type, mapped[dir < 0 ? mapped.length - 1 : 0]?.head || '', 1, gScale), off = computeHeadOff(mapped, dir, hm);
-    const heads = mapped.map((/** @type {any} */ m, /** @type {number} */ i) => ({ x: off[i] ?? 0, y: m.y, key: [m.d, m.alter, noteheadName(sg.type, m.head), sg.dot || 0, gScale].join() }));
-    const ys = heads.map((/** @type {any} */ h) => h.y), from = dir < 0 ? Math.max(...ys) + hm.stemUpDy : Math.min(...ys) + hm.stemDownDy;
+    const heads = mapped.map((m, i) => ({ x: off[i] ?? 0, y: m.y, key: [m.d, m.alter, noteheadName(sg.type, m.head), sg.dot || 0, gScale].join() }));
+    const ys = heads.map(h => h.y), from = dir < 0 ? Math.max(...ys) + hm.stemUpDy : Math.min(...ys) + hm.stemDownDy;
     return { sg, rx: hm.rx, heads, left: Math.min(...off) - hm.rx, right: Math.max(...off) + hm.rx,
       stem: sg.type === 'whole' ? null : { x: dir < 0 ? hm.stemUpDx : hm.stemDownDx, y0: dir < 0 ? -1e3 : from, y1: dir < 0 ? from : 1e3 } };
   };
-  /** @typedef {ReturnType<typeof shape>} Shape */
+  /** @typedef {ReturnType<typeof shape>} Shape @typedef {Shape['heads'][number]} ShapeHead */
   const shapes = segs.map(shape).sort((a, b) => a.sg.heads.dir - b.sg.heads.dir || b.sg.heads.mean - a.sg.heads.mean);
   /** how much of B lies on A with B so far to the right */
   const over = (/** @type {Shape} */ a, /** @type {Shape} */ b, /** @type {number} */ dx) => {
     let bad = 0;
-    const one = (/** @type {any} */ h, /** @type {any} */ q) => h.key === q.key && Math.abs(h.x - q.x - dx) < 1e-6;
-    const own = (/** @type {Shape} */ s, /** @type {any} */ h, /** @type {Shape} */ t, /** @type {number} */ by) => s.heads.some((/** @type {any} */ q) => q.key === h.key && Math.abs(q.x - h.x - by) < 1e-6) && t !== s;
+    const one = (/** @type {ShapeHead} */ h, /** @type {ShapeHead} */ q) => h.key === q.key && Math.abs(h.x - q.x - dx) < 1e-6;
+    const own = (/** @type {Shape} */ s, /** @type {ShapeHead} */ h, /** @type {Shape} */ t, /** @type {number} */ by) => s.heads.some(q => q.key === h.key && Math.abs(q.x - h.x - by) < 1e-6) && t !== s;
     for (const h of a.heads) for (const q of b.heads) if (!one(h, q) && Math.abs(h.x - q.x - dx) < a.rx + b.rx - thin - 0.01 && Math.abs(h.y - q.y) < 0.9) ++bad;
     // (dx moves B's stem over A's heads, and A's stem the other way over B's)
-    for (const [s, t, by] of /** @type {[Shape, Shape, number][]} */ ([[a, b, -dx], [b, a, dx]])) if (s.stem) for (const h of t.heads) {
+    /** @type {[Shape, Shape, number][]} */
+    const both = [[a, b, -dx], [b, a, dx]];
+    for (const [s, t, by] of both) if (s.stem) for (const h of t.heads) {
       if (own(s, h, t, -by)) continue;
       if (Math.abs(s.stem.x + by - h.x) < t.rx + thin / 2 - 0.01 && s.stem.y0 < h.y + 0.45 && s.stem.y1 > h.y - 0.45) ++bad;
     }
     if (a.stem && b.stem && Math.abs(a.stem.x - b.stem.x - dx) < thin && a.stem.y0 < b.stem.y1 && b.stem.y0 < a.stem.y1) ++bad;
     return bad;
   };
-  const placed = /** @type {Shape[]} */ ([]);
+  /** @type {Shape[]} */
+  const placed = [];
   for (const b of shapes) {
     const right = Math.max(...placed.map(a => a.sg.off + a.right)) - b.left, left = Math.min(...placed.map(a => a.sg.off + a.left)) - b.right;
     let least = Infinity;
@@ -1008,33 +1025,39 @@ function standAside(segs) {
 }
 
 /** the accidentals of a note and of what the other voices strike with it, in one row left of all their heads */
-function signsOf(/** @type {any} */ sg, /** @type {number} */ x, /** @type {number} */ sp) {
-  const mapped = /** @type {EngraveMappedHead[]} */ ([]), at = /** @type {number[]} */ ([]); let rx = 0;
+function signsOf(/** @type {EngraveSounding} */ sg, /** @type {number} */ x, /** @type {number} */ sp) {
+  /** @type {EngraveMappedHead[]} */
+  const mapped = [];
+  /** @type {number[]} */
+  const at = [];
+  let rx = 0;
   for (const q of sg.mates || [sg]) {
     const { off, hm } = headsOf(q, sp);
-    q.heads.mapped.forEach((/** @type {EngraveMappedHead} */ m, /** @type {number} */ i) => { mapped.push(m); at.push((q.off || 0) * sp + (off[i] ?? 0)); });
+    q.heads.mapped.forEach((m, i) => { mapped.push(m); at.push((q.off || 0) * sp + (off[i] ?? 0)); });
     rx = Math.max(rx, hm.rx);
   }
   return computeAccPos(mapped, at, x, rx, sp);
 }
 /** the size of a note's heads, and which stand on the other side of its stem */
-function headsOf(/** @type {any} */ sg, /** @type {number} */ sp) {
+function headsOf(/** @type {EngraveSounding} */ sg, /** @type {number} */ sp) {
   const { mapped, gScale } = sg.heads, dir = sg.stem ? sg.stem.dir : sg.heads.dir;
   const hm = sg.stem?.hm || headMetrics(sg.type, mapped[dir < 0 ? mapped.length - 1 : 0]?.head || '', sp, gScale);
   return { hm, off: computeHeadOff(mapped, dir, hm) };
 }
 /** how far right of their place all the heads struck together reach: the dots begin there */
-function headsEnd(/** @type {any} */ sg, /** @type {number} */ sp) {
-  return Math.max(...(sg.mates || [sg]).map((/** @type {any} */ q) => { const { hm, off } = headsOf(q, sp); return (q.off || 0) * sp + Math.max(...off) + hm.rx; }));
+function headsEnd(/** @type {EngraveSounding} */ sg, /** @type {number} */ sp) {
+  return Math.max(...(sg.mates || [sg]).map(q => { const { hm, off } = headsOf(q, sp); return (q.off || 0) * sp + Math.max(...off) + hm.rx; }));
 }
 
-/** Move a voice's beams out past the heads of the others under them, or over them. @param {any[]} stems @param {{ bi: number, x: number, y: number, rx: number }[]} heads @param {number} sp */
+/** Move a voice's beams out past the heads of the others under them, or over them.
+ * @typedef {{ bi: number, type: string, dir: number, stemX: number, stemW: number, stemEnd: number }} EngraveStem
+ * @param {(EngraveStem & { beam?: { grp: EngraveStem[], beamAt(x: number): number } })[]} stems @param {{ bi: number, x: number, y: number, rx: number }[]} heads @param {number} sp */
 function clearBeams(stems, heads, sp) {
   const thick = engDef('beamThickness', 0.5) * sp, gap = thick + engDef('beamSpacing', 0.25) * sp, air = sp * 0.75;
   for (const first of stems) if (first.beam) {
     const { grp, beamAt } = first.beam, dir = first.dir;
-    const levels = Math.max(...grp.map((/** @type {any} */ g) => (g.type === '32nd' ? 3 : g.type === '16th' ? 2 : 1)));
-    const deep = thick + (levels - 1) * gap, x0 = grp[0].stemX, x1 = grp[grp.length - 1].stemX;
+    const levels = Math.max(...grp.map(g => (g.type === '32nd' ? 3 : g.type === '16th' ? 2 : 1)));
+    const deep = thick + (levels - 1) * gap, x0 = grp[0]?.stemX ?? 0, x1 = grp[grp.length - 1]?.stemX ?? 0;
     const near = heads.filter(h => h.bi === first.bi && h.x + h.rx > x0 - first.stemW && h.x - h.rx < x1 + first.stemW);
     let by = 0;
     for (let again = true, k = 0; again && k <= near.length; ++k) {
@@ -1048,8 +1071,9 @@ function clearBeams(stems, heads, sp) {
       }
     }
     if (!by) continue;
-    first.beam.beamAt = (/** @type {number} */ x) => beamAt(x) + by;
-    for (const g of grp) g.stemEnd = first.beam.beamAt(g.stemX);
+    const moved = (/** @type {number} */ x) => beamAt(x) + by;
+    first.beam.beamAt = moved;
+    for (const g of grp) g.stemEnd = moved(g.stemX);
   }
 }
 
@@ -1183,7 +1207,8 @@ function layout(input, opts) {
             const hm = headMetrics(sg.type, '', sp, 1);
             const attack = sg.p === sg.c.a && !notes[0]?.over;
             let hasSecond = false;
-            const accYs = /** @type {number[]} */ ([]);
+            /** @type {number[]} */
+            const accYs = [];
             for (const mate of sg.mates || []) if (mate !== sg) for (const m of mate.heads.mapped) if (m.accNeeded) accYs.push(m.y * sp);
             let prevD = -1e9;
             for (const q of notes) {
@@ -1210,7 +1235,7 @@ function layout(input, opts) {
             const secondExt = hasSecond ? hm.headStep : 0;
             const accExt = accColsN ? accColsN * sp * 1.25 + sp * 0.35 : 0;
             const dotExt = sg.dot ? (0.48 + sg.dot * 0.52) * sp : 0;
-            const aside = (/** @type {number} */ side) => Math.max(0, ...(sg.mates || []).map((/** @type {any} */ q) => side * q.off * sp));
+            const aside = (/** @type {number} */ side) => Math.max(0, ...(sg.mates || []).map((/** @type {EngraveSounding} */ q) => side * q.off * sp));
             const flagExt = (sg.type === 'eighth' || sg.type === '16th' || sg.type === '32nd') ? sp * 0.8 : 0;
             leftReqAt.set(sg.p, Math.max(leftReqAt.get(sg.p) || 0, hm.rx + secondExt + accExt + sp * 0.2 + aside(-1)));
             rightReqAt.set(sg.p, Math.max(rightReqAt.get(sg.p) || 0, hm.rx + secondExt + Math.max(dotExt, flagExt) + sp * 0.2 + aside(1)));
@@ -1458,7 +1483,7 @@ function layout(input, opts) {
           const p0 = sg.p, p1 = sg.p + sg.d;
           const nextSeg = line[idx + 1];
           const tieEndX = nextSeg && !nextSeg.rest && nextSeg.bi === sg.bi ? tickToX(nextSeg.p, sg.bi) : tickToX(Math.min(bars[sg.bi].s1, p1), sg.bi);
-          mapped.forEach((/** @type {any} */ m, /** @type {number} */ mi) => {
+          mapped.forEach((/** @type {EngraveHead} */ m, /** @type {number} */ mi) => {
             const nx = x + (headOff[mi] ?? 0), ny = m.y;
             boxes.push({ x0: nx - rx - sp * 0.12, x1: nx + rx + sp * 0.12, y0: ny - ry, y1: ny + ry, p0, p1 });
             if (m.d > topD) {

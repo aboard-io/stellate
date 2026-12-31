@@ -230,7 +230,7 @@ async function edits() {
   assert.equal(patch().mod.find(r => r.src === src && r.dst === 'CUTOFF').amt, -65);
   assert.deepEqual(await render(play()), take);
   assert(C.exec('voice.member.add', { sings: 3 }));
-  assert.equal(play().tracks[0].patch.ops.find(o => o.type === 'VOICE').choir, 2);
+  assert.equal(play().tracks[0].patch.ops.find((/** @type {{ type?: string }} */ o) => o.type === 'VOICE').choir, 2);
   open(M.initSong(1));
   assert(play().tracks[0].patterns[0].notes.some(n => n.w), 'empty section gets a phrase');
 }

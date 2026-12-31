@@ -48,11 +48,12 @@ test('the coda follows the same filter after a short or long carrier release', a
   }
 });
 
-/** a choir of three on the tune, a part under it and the first at SINGS */
+/** a choir of three on the tune, a part under it and the first at SINGS @param {number} sings */
 const trio = sings => [{ sings }, { sings: 1 }, { sings: -4 }];
-/** the operator with FIELD at V, and the edit that puts it at TO. A member's part is a value of its own */
+/** the operator with FIELD at V, and the edit that puts it at TO. A member's part is a value of its own
+ * @param {string} field @param {number} v */
 const put = (field, v) => field === 'members' ? { members: trio(v) } : { members: trio(5), [field]: v };
-const at = field => field === 'members' ? ['members', 0, 'sings'] : [field];
+const at = (/** @type {string} */ field) => field === 'members' ? ['members', 0, 'sings'] : [field];
 test('an edit reaches a note already scheduled ahead', async () => {
   async function take(field, initial, target, n) {
     const e = await open(patchOf({ choir: 3, phrasing: 0, ...put(field, initial) }), {
@@ -69,10 +70,12 @@ test('an edit reaches a note already scheduled ahead', async () => {
   }
 });
 
-for (const [route, field, from, to] of [
+/** @type {[route: string, field: string, from: number, to: number][]} */
+const queued = [
   ['own', 'vowel', 0, 100], ['own', 'choir', 2, 8],
   ['wordsFrom', 'members', 1, 5], ['playsInto', 'members', 1, 5],
-]) test(`a queued ${route} syllable uses the new ${field}`, async () => {
+];
+for (const [route, field, from, to] of queued) test(`a queued ${route} syllable uses the new ${field}`, async () => {
   async function take(initial) {
     const e = await start();
     const note = { s: field === 'vowel' ? 2 : 6, n: 64, l: 5, v: 95, w: 'shine' };

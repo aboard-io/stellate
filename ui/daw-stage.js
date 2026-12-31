@@ -40,6 +40,8 @@ function put(a, to, merge) {
   if (!St.on()) act('stage.on', {}, merge);
   act('stage.place', { ...a, ...to }, merge);
 }
+/** a number of the song as the hand has it, by its place @param {string} at */
+const numberAt = at => { const v = P.setting?.(at.split('.')); return typeof v === 'number' ? v : 0; };
 /** a song that is edited while a hand has something: the places go with the pans of the strips, and those with the places */
 W.S88Doc.listeners.push(() => {
   if (!view?.floor.isConnected || !P.dragging) return;
@@ -47,7 +49,7 @@ W.S88Doc.listeners.push(() => {
     const q = whereIs(m.a);
     if (q && (q.x !== m.q.x || q.depth !== m.q.depth)) { m.set(q); view.follow(m); }
     for (const e of document.querySelectorAll(`.rg[data-song="${place(m.a, 'pan')}"]:not(.sg *)`)) {
-      const pan = P.setting(place(m.a, 'pan').split('.')) || 0;
+      const pan = numberAt(place(m.a, 'pan'));
       if (e.sees && e.stands() !== pan) e.sees(pan, true);
     }
   }
@@ -147,7 +149,7 @@ function way(at, share, off = 0) {
   const line = () => { for (const [p, v] of g.X.played()) if (p === at) return v; return null; };
   const r = W.S88ModLive.moved(at), drawn = (S().automation || []).some(l => W.S88Automation.on(l) && W.S88Automation.goes(S(), l)?.path?.join('.') === at);
   if (!r && !drawn) return null;
-  const read = () => P.setting(at.split('.')) ?? 0, to = v => clamp(share(v + off), 0, 1);
+  const read = () => numberAt(at), to = v => clamp(share(v + off), 0, 1);
   return {
     get far() { const [a, b] = (r ? r.far() : [read(), read()]).map(to); return [Math.min(a, b), Math.max(a, b)]; },
     now(time) { const v = line(), own = r ? time == null ? r.far()[1] : r.now(time) : null; return v == null && own == null ? null : to((v ?? read()) + (own == null ? 0 : own - read())); },
