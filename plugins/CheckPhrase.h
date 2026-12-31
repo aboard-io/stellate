@@ -22,7 +22,7 @@ Sound render(juce::AudioProcessor& p, double seconds, bool effect, bool quiet = 
         p.setPlayHead(&head);
     }
     const int n = int(seconds * RATE) / BLOCK * BLOCK;
-    Sound out(2, n), block(2, BLOCK);
+    Sound out(2, n), block(std::max(2, p.getTotalNumInputChannels()), BLOCK);
     if (fed) fed->setSize(2, n);
     static const int notes[] = { 36, 48, 55, 60 };
     for (int at = 0; at < n; at += BLOCK) {
