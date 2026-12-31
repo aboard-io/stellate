@@ -74,7 +74,7 @@ ok('Greensleeves breathes at 60 sixteenths; every echo is where it is in a stead
   for (const type of ['Filter', 'Plain', 'Glide']) { const [a, b] = await Promise.all([send(type)(false), send(type)(true)]); assert.ok(most(a) > 0.02); assert.ok(apart(a, b) < 1e-4, type + ' on a bus'); }
   ok('the echoes on a bus too'); }
 { // Stop as the player is at the end of a breath: what rings on does not glide home with the clock
-  const l = []; for (const breathes of [false, true]) { const e = await start(song([effect('Plain')], { breathes }), 0.2); e.run(7.45); e.call('stop'); e.run(0.1); e.call('noteOn', 1, KEY, 100); l.push(cents(e.run(3)).slice(120)); }
+  const l = []; for (const breathes of [false, true]) { const e = await start(song([effect('Plain')], { breathes }), 0.2); e.run(7.45); e.call('stop'); e.call('noteOff', 1, KEY); e.run(0.1); e.call('noteOn', 1, KEY, 100); l.push(cents(e.run(3)).slice(120)); }
   assert.ok(most(l[1]) < 5, 'after Stop ' + most(l[1])); ok('Stop in the middle of a breath: the echo stands, ' + most(l[1]).toFixed(1) + ' cents at most'); }
 
 // ---- a tempo that is written, or turned: the echo goes to the new time, and keeps its pitch

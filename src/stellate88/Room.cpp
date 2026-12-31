@@ -27,7 +27,8 @@ Engine::Room Engine::roomFor(const Song& s) const {
         const Track& tr = s.tracks[size_t(t)];
         if (tr.mode == MODE_AUDIO) continue;
         const bool drums = tr.mode == MODE_DRUMS;
-        r.voices += drums ? (tr.pads() + 3) / 4 : tr.mode == MODE_MONO ? 1 : 4;
+        const bool longTail = !drums && tr.mode == MODE_POLY && std::any_of(tr.patch.ops.begin(), tr.patch.ops.end(), [](const Op& o) { return o.type != OP_OFF && o.env.r >= 4000.f; });
+        r.voices += drums ? (tr.pads() + 3) / 4 : tr.mode == MODE_MONO ? 1 : longTail ? 7 : 4;
         // what the most demanding of its sounds asks for, of the notes it is likely to hold at once
         Room most;
         const auto ask = [&](const Patch& p, int notes, Room& at) {

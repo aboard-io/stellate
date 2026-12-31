@@ -94,8 +94,8 @@ OscLib::OscLib() { for (int w = W_LIB0; w <= W_LIB1; ++w) count[w] = framesOf(w)
 
 void OscLib::need(int w) {
     if (w < W_LIB0 || w > W_LIB1 || rows[w].load(std::memory_order_acquire) != nullptr) return;
-    static std::mutex one; // (two engines may open songs at once; both play from this library)
-    const std::lock_guard<std::mutex> only(one);
+    static auto* one = new std::mutex(); // (two engines may open songs at once; both play from this library)
+    const std::lock_guard<std::mutex> only(*one);
     static std::unique_ptr<float[]> kept[W_COUNT];
     if (kept[w]) return;
     std::unique_ptr<float[]> made(new float[size_t(count[w]) * perFrame]());
@@ -125,8 +125,8 @@ void OscLib::need(int w) {
 }
 
 OscLib& oscLib() {
-    static OscLib L;
-    return L;
+    static auto* L = new OscLib();
+    return *L;
 }
 
 } // namespace s88

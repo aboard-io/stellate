@@ -113,7 +113,13 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(S.validate(S.readSong(Fold.fold(modernize(input), 8))), [], f + ': folded song is valid too');
       assert(Array.isArray(out.fold) && out.fold.length === input.tracks.length - 8, f + ': song.fold says what went where');
     }
-    for (const f of SONGS) { const raw = JSON.parse(fs.readFileSync(R + 'songs/' + f, 'utf8')); const n = raw.tracks.filter(t => t.mode === 4).length + 8; assert(raw.tracks.length <= n, f + ': eight tracks at most, and its recordings'); assert.strictEqual(Fold.fold(raw, n), raw, f + ': not folded'); }
+    for (const f of SONGS) {
+      const raw = JSON.parse(fs.readFileSync(R + 'songs/' + f, 'utf8'));
+      const n = raw.tracks.filter(t => t.mode === 4).length + 8;
+      if (f === 'spem-in-alium.json') { assert.strictEqual(Fold.fold(raw, n).tracks.length, n, f + ': 16-part showcase folds to eight'); continue; }
+      assert(raw.tracks.length <= n, f + ': eight tracks at most, and its recordings');
+      assert.strictEqual(Fold.fold(raw, n), raw, f + ': not folded');
+    }
   };
   T['scene names: a new scene is named for what it does (tests/fixtures/names.json, the cases the engine passes too)'] = async () => {
     const N = window.S88Names, F = path.join(__dirname, '../fixtures/');

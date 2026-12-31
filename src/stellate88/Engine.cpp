@@ -34,9 +34,7 @@ void OrganConsole::load(int keys, uint64_t now) {
 
 void OrganConsole::prepare(double rate, int block) {
     sr = rate;
-    input.assign(size_t(block), {});
-    air.resize(size_t(sr * .25));
-
+    if (room) room->prepare(rate, block);
     clear();
 }
 
@@ -44,16 +42,19 @@ void OrganConsole::clear() {
     pallets = -1;
     changed = 0;
     loss = 0;
-    if (fed) std::fill(input.begin(), input.end(), 0.f);
+    if (room) {
+        if (fed) std::fill(room->input.begin(), room->input.end(), 0.f);
+        std::fill(room->air.begin(), room->air.end(), 0.f);
+    }
     fed = false;
     echo = 0;
-    std::fill(air.begin(), air.end(), 0.f);
     for (int i = 0; i < 4; ++i) { wall[i] = 0; tap[i] = 0; }
 }
 
 // Four unequal paths, mixed by a lossless reflection before wall losses.
 // Only pipes enter this return. Their direct sound keeps the normal strip.
 void OrganConsole::church(float in, float& l, float& r) {
+    if (!room || room->air.empty()) return;
     constexpr double distance[] = {.0317, .0431, .0533, .0619};
     int pos[4], base = 0;
     float sum = 0;
@@ -62,25 +63,26 @@ void OrganConsole::church(float in, float& l, float& r) {
         pos[i] = base + tap[i];
         if (++tap[i] >= length) tap[i] = 0;
         base += length;
-        wall[i] += .48f * (air[size_t(pos[i])] - wall[i]);
+        wall[i] += .48f * (room->air[size_t(pos[i])] - wall[i]);
         sum += wall[i];
     }
     for (int i = 0; i < 4; ++i)
-        air[size_t(pos[i])] = in + .72f * (wall[i] - .5f * sum);
+        room->air[size_t(pos[i])] = in + .72f * (wall[i] - .5f * sum);
     l += .105f * (wall[0] + wall[2]);
     r += .105f * (wall[1] + wall[3]);
 }
 
 bool OrganConsole::mix(float* left, float* right, int from, int to) {
+    if (!room || room->input.empty()) { fed = false; echo = 0; return false; }
     bool ringing = echo;
     for (int i = from; i < to; ++i) {
-        auto& f = input[size_t(i)];
+        auto& f = room->input[size_t(i)];
         if (f != 0) echo = int(1.65 * sr);
         if (echo) {
             church(f, left[i], right[i]);
             if (--echo == 0) {
                 for (float& v : wall) v = 0;
-                std::fill(air.begin(), air.end(), 0.f);
+                std::fill(room->air.begin(), room->air.end(), 0.f);
             }
         }
         f = {};
@@ -1285,9 +1287,14 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
         if (!seat(t * numVoices + vi)) return -1;
     } else if (tr.mode == MODE_POLY) {
         double best = 1e300;
+        bool full = false;
         for (int i = 0; i < numVoices; ++i) {
             const Voice& v = vs[i];
-            if (!v.on) { if (!seat(t * numVoices + i)) continue; vi = i; best = 0; break; } // (no more voices to be had: one of the track's own)
+            if (!v.on) {
+                if (full) continue;
+                if (!seat(t * numVoices + i)) { full = true; continue; }
+                vi = i; best = 0; break;
+            } // (no more voices to be had: one of the track's own)
             const double s = (v.held ? 4 : 0) + (v.fadeStep > 0 ? -8 : 0) + double(audibility(v)) + double(v.age) * 1e-12;
             if (s < best) { best = s; vi = i; }
         }

@@ -66,8 +66,8 @@ export function settings(M) {
     add('track EQ ' + k, song({ eq: { ...e } }), ['tracks', 0, 'eq', k], 0, 127); add('master EQ ' + k, song({}, { mix: { ...song().mix, eq: { ...e } } }), ['mix', 'eq', k], 0, 127);
   }
   add('bus EQ mid', song({ out: 1 }, { buses: [bus({ eq: { ...EQ, on: 1, mid: 105 } })] }), ['buses', 0, 'eq', 'mid'], 0, 127);
-  for (const [k, lo, hi] of [['level', 0, 127], ['pan', -100, 100], ['width', 0, 200], ['vecX', 0, 100], ['vecY', 0, 100]]) add('track ' + k.toUpperCase(), song(k.startsWith('vec') ? { vecOn: 1, vecX: 50, vecY: 50 } : {}), ['tracks', 0, k], lo, hi);
-  for (const [k, lo, hi] of [['level', 0, 127], ['pan', -100, 100], ['vca', 0, 100]]) add('bus ' + k.toUpperCase(), song({ out: 1, vca: k === 'vca' ? 1 : 0 }, { buses: [bus()] }), ['buses', 0, k], lo, hi);
+  for (const [k, lo, hi] of [['level', 0, 100], ['pan', -100, 100], ['width', 0, 200], ['vecX', 0, 100], ['vecY', 0, 100]]) add('track ' + k.toUpperCase(), song(k.startsWith('vec') ? { vecOn: 1, vecX: 50, vecY: 50 } : {}), ['tracks', 0, k], lo, hi);
+  for (const [k, lo, hi] of [['level', 0, 100], ['pan', -100, 100], ['vca', 0, 100]]) add('bus ' + k.toUpperCase(), song({ out: 1, vca: k === 'vca' ? 1 : 0 }, { buses: [bus()] }), ['buses', 0, k], lo, hi);
   const mod = M.insert({ type: 'MODLAB', mix: 100 });
   add('master MODLAB Width', song({}, { mix: { ...song().mix, inserts: [mod] } }), ['mix', 'inserts', 0, 'p', 2], 0, 100);
   add('bus Width',song({out:1},{buses:[bus({inserts:[width]})]}),['buses',0,'inserts',0,'p',11],0,100);
@@ -75,7 +75,7 @@ export function settings(M) {
   for (const [k, lo, hi, o] of [['gain', -24, 12], ['width', 0, 200], ['monoHz', 40, 300, { monoBass: 1 }], ['glue', 0, 100], ['tape', 0, 100], ['ceiling', -12, 0, { limiter: 1 }], ['consoleDrive', 0, 100, { consoleOn: 1 }],
     ['busThr', -40, 0, { bus: 1 }], ['busRatio', 1.5, 10, { bus: 1, busThr: -30 }], ['busMake', 0, 12, { bus: 1 }], ['busMix', 0, 100, { bus: 1, busThr: -30 }], ['busHp', 20, 300, { bus: 1, busThr: -30 }]])
     add('mix ' + k, song({}, { mix: { ...song().mix, ...M.BUS_DEFAULTS?.(), gain: 0, width: 100, ...o } }), ['mix', k], lo, hi);
-  add('MASTER', song(), ['master'], 0, 127);
+  add('MASTER', song(), ['master'], 0, 100);
   const patch = p => song({ patch: held('chord', p) });
   M.FILTERS.forEach((name, k) => {
     if (!k) return;

@@ -16,6 +16,7 @@ module.exports = (H, assert) => {
   T['wave cube: add a row in either direction, read the corners and undo'] = async () => {
     await fresh();
     await C.exec('track.select', { t: 2 });
+    await C.exec('instrument.load', { id: 'cubic' });
     await C.exec('op.shape', { k: 0, table: 'SAW' });
     const current = () => M.song.tracks[2].patch.ops[0].table;
     const start = JSON.stringify(M.song);

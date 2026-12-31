@@ -409,6 +409,7 @@ struct Engine::TrackRt : LiveRt {
     Part<Soundboard> board; // (a patch with a BOARD or SYMPATHY)
     strings::Body stringBody;
     OrganConsole organ;
+    Part<OrganConsole::Room> organRoom;
     uint64_t manualOrigin = 0, manualFrame = 0;
     uint32_t manualSeed = 0;
     double manualPass = 0;

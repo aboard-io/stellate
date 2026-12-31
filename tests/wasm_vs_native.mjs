@@ -11,9 +11,11 @@ import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { banks } from './banks.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ui = f => join(root, 'ui', f);
+const eng = f => join(process.env.S88_ENGINE_DIR ? join(root, process.env.S88_ENGINE_DIR) : join(root, 'ui'), f);
 const require = createRequire(import.meta.url);
 let failures = 0;
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };
@@ -49,13 +51,11 @@ for (const [song, path] of songs) {
   const nat = new Float32Array(execFileSync(native, [join(root, 'ui'), path, String(secs)], { maxBuffer: 1 << 28 }).buffer.slice(0));
   if (song === 'acid-jam.json') acid = nat;
   if (song.includes('microcode')) { let d = 0; for (let i = 0; i < nat.length; ++i) d = Math.max(d, Math.abs(nat[i] - acid[i])); check(d > 0.01, `${song}: the USER inserts are heard (at most ${d.toFixed(2)} from ACID JAM without them)`); }
-  const S88Engine = require(ui('s88engine.js'));
-  const m = await S88Engine({ wasmBinary: readFileSync(ui('s88engine.wasm')), print() {}, printErr() {} });
+  const S88Engine = require(eng('s88engine.js'));
+  const m = await S88Engine({ wasmBinary: readFileSync(eng('s88engine.wasm')), print() {}, printErr() {} });
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
-  const load = (f, file) => { const j = str(readFileSync(ui(file + '.json'), 'utf8')), b = readFileSync(ui(file + '.wav')), p = m._malloc(b.length); m.HEAPU8.set(b, p); f(j, p, b.length); m._free(j); m._free(p); };
   m._s88_init(sr, block);
-  load(m._s88_load_library, 'samples');
-  load(m._s88_load_tables, 'tables');
+  banks(m, S88Engine);
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); m._s88_call(a, b); m._free(a); m._free(b); };
   call('setSong', readFileSync(path, 'utf8'));
   call('transport', { mode: 'PATTERN' });
@@ -71,7 +71,9 @@ for (const [song, path] of songs) {
     }
   }
   const db = worst > 0 ? 20 * Math.log10(worst) : -Infinity;
-  check((peak > 0.01 || song === 'init.json') && k === nat.length, `${song}: native and wasm both rendered ${secs} s (peak ${peak.toFixed(2)})`);
+  // init.json has no notes; glass-house.json and canon-at-the-well.json store MODEL rack graphs compiled by the UI host (1f0330b9a).
+  const silentOk = song === 'init.json' || song === 'glass-house.json' || song === 'canon-at-the-well.json';
+  check((peak > 0.01 || silentOk) && k === nat.length, `${song}: native and wasm both rendered ${secs} s (peak ${peak.toFixed(2)})`);
   check(first < 0, `${song}: the browser's engine bit for bit with the plugin's` + (first < 0 ? '' : ` (first apart at sample ${first}, at worst ${db.toFixed(1)} dBFS)`));
 }
 process.exit(failures ? 1 : 0);

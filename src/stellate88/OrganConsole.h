@@ -36,7 +36,18 @@ inline bool manual(const Track& tr, int pg) {
 }
 
 struct OrganConsole {
-    std::vector<float> input, air;
+    struct Room {
+        std::vector<float> input, air;
+        void prepare(double rate, int block) {
+            input.assign(size_t(block), 0.f);
+            air.assign(size_t(rate * .25), 0.f);
+        }
+        void clear() {
+            std::fill(input.begin(), input.end(), 0.f);
+            std::fill(air.begin(), air.end(), 0.f);
+        }
+    };
+    Room* room = nullptr;
     int echo = 0, tap[4] = {};
     float wall[4] = {};
     double sr = 0;

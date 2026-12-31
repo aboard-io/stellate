@@ -61,34 +61,6 @@ module.exports = (H,assert) => {
       } finally { listen(); }
     };
   }
-  tests[room+': film gets the written song and the video cannot bake preview notes'] = async () => {
-    const s = H.clone(M.song);
-    for (const tr of s.tracks) if (tr.mode === 4) tr.clips = [];
-    doc.load(s);
-    const prior = M.offline, last = A.render.last;
-    const was = host.use({ encoder:async () => ({}) });
-    let film;
-    M.offline = () => ({
-      call(k,json) {
-        if (k === 'setSong') film = JSON.parse(json);
-        return false; // stop at the offline engine boundary
-      },
-    });
-    try {
-      start();
-      await A.render.start();
-      assert(film,A.render.last);
-      clean(film);
-      H.replyOverride = k => k === 'render' ? notes(M.previewPattern(M.song)) : undefined;
-      assert.notDeepEqual(await M.call('render',t,p),notes(M.previewPattern(M.song)));
-    } finally {
-      M.offline = prior;
-      A.render.last = last;
-      host.use(was);
-      H.replyOverride = null;
-      listen();
-    }
-  };
   tests[room+': Smart Mix by ear sends the written song to its worker'] = async () => {
     const s = H.clone(M.song);
     for (const tr of s.tracks) if (tr.mode === 4) tr.clips = [];

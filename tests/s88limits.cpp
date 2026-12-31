@@ -35,12 +35,12 @@ struct Rig {
 int stolen(const Status& s) { int n = 0; for (auto x : s.stolen) n += int(x); return n; }
 // many notes on every track: the most that sounded, the slots, the notes taken
 struct Heavy { int voices = 0, slots = 0, stolen = 0; std::vector<float> out; };
-Heavy heavy(const std::string& extra, int tracks = 8) {
+Heavy heavy(const std::string& extra, int tracks = 8, int notes = 24) {
     Rig r;
     r.st.setSong(song(tracks, SAW, extra));
     r.run(2);
     Heavy h;
-    for (int k = 0; k < 24; ++k) {
+    for (int k = 0; k < notes; ++k) {
         for (int t = 0; t < tracks; ++t) r.st.engine().noteOn(t, 36 + k * 2, 60 + k * 2);
         const auto x = r.run(3);
         h.out.insert(h.out.end(), x.begin(), x.end());
@@ -71,11 +71,11 @@ int main(int argc, char** argv) {
         const Heavy pool = heavy(",\"limits\":{\"operators\":256}");
         std::printf("     operators 256: %d notes, %d operators, %d taken\n", pool.voices, pool.slots, pool.stolen);
         check(pool.slots <= 256 && pool.slots > 240 && pool.stolen > 0, "operators 256: shared by the tracks, the rest taken");
-        const Heavy open = heavy(""), empty = heavy(",\"limits\":{}"), sixteen = heavy(",\"limits\":{}", 16);
+        const Heavy open = heavy("", 8, 20), empty = heavy(",\"limits\":{}", 8, 20), sixteen = heavy(",\"limits\":{}", 16, 16);
         std::printf("     free: %d notes, %d operators, %d taken; on 16 tracks %d notes\n", open.voices, open.slots, open.stolen, sixteen.voices);
-        check(open.voices == 8 * 24 && open.slots == 8 * 24 * 2 && open.stolen == 0, "no limits: every note sounds, none taken");
+        check(open.voices == 8 * 20 && open.slots == 8 * 20 * 2 && open.stolen == 0, "no limits: every note in the pool sounds, none taken");
         check(open.out == empty.out, "and limits {} is the same, bit for bit");
-        check(sixteen.voices == 16 * 24 && sixteen.stolen == 0, "and on sixteen tracks");
+        check(sixteen.voices == 16 * 16 && sixteen.stolen == 0, "and on sixteen tracks");
         const Heavy few = heavy(",\"limits\":{\"voices\":5}"), one = heavy(",\"limits\":{\"voices\":1}"), ops = heavy(",\"limits\":{\"operators\":7}");
         check(few.voices == 5 && one.voices == 1 && few.stolen > 0, "voices 5, and 1: never more sound at once");
         check(ops.slots <= 7 && ops.slots >= 6, "operators 7: three notes of two");

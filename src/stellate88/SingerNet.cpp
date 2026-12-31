@@ -21,7 +21,7 @@ struct Shelf {
     uint64_t used[SINGERS] = {};                   // LRU access stamp for unused-card eviction
     uint64_t stamp = 0;
 };
-Shelf& shelf() { static Shelf s; return s; }
+Shelf& shelf() { static auto* s = new Shelf(); return *s; }
 uint64_t markOf(const uint8_t* p, size_t n) {
     uint64_t h = 14695981039346656037ull ^ n;
     for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull;

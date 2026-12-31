@@ -17,7 +17,7 @@ module.exports = (H, assert) => {
 
   T['boots with the demo song'] = async () => {
     assert(M.song && M.song.tracks.length >= 1, 'a song');
-    assert.strictEqual(V.pages.length, 11, 'pages: ' + V.pages.map(p => p.key));
+    assert.strictEqual(V.pages.length, 10, 'pages: ' + V.pages.map(p => p.key));
     assert.strictEqual(M.song.v, 5, 'written as version 5');
   };
 
@@ -115,13 +115,14 @@ module.exports = (H, assert) => {
     const P = ['tracks', t, 'patch'], opNow = () => V.patch().ops[1], kept = JSON.stringify(V.patch()), set0 = U.table.set;
     try {
       H.write(s => {
-        const { patch } = s.tracks[t], o = patch.ops[1];
-        o.type = 'OSC'; delete o.table; delete o.morph; patch.lfo[0].shape = 0; delete patch.drv;
+        const { patch } = s.tracks[t], o0 = patch.ops[0], o = patch.ops[1];
+        o0.type = 'TABLE'; o0.table = 'SAW';
+        o.type = 'OFF'; delete o.table; delete o.morph; patch.lfo[0].shape = 0; delete patch.drv;
       });
       U.table.set = window.S88D.tableSets(M.song).findIndex(x => x.name === 'SAW'); const name = 'SAW';
       const once = (id, args, check, what) => { const before = JSON.stringify(M.song); assert(C.when(id, args), what + ': it can run'); C.exec(id, args); assert.notStrictEqual(JSON.stringify(M.song), before, what + ': done'); check();
         V.undo(); assert.strictEqual(JSON.stringify(M.song), before, what + ': one undo step'); };
-      once('cube.place', { x: 40 }, () => { assert.strictEqual(opNow().type, 'TABLE'); assert.strictEqual(opNow().table, name); assert.strictEqual(opNow().pos, 40); assert(opNow().morph, 'a morph of its own'); }, 'MOVE THE OPERATOR HERE on an OSC operator');
+      once('cube.place', { x: 40 }, () => { assert.strictEqual(opNow().type, 'TABLE'); assert.strictEqual(opNow().table, name); assert.strictEqual(opNow().pos, 40); assert(opNow().morph, 'a morph of its own'); }, 'MOVE THE OPERATOR HERE on an OFF operator in a cubic patch');
       once('cube.playFrom', { f: 1 }, () => { assert.strictEqual(opNow().type, 'TABLE'); assert.strictEqual(opNow().table, name); }, 'PLAY FROM HERE');
       once('cube.aimAt', { f: 2 }, () => { const m = opNow().morph; assert.strictEqual(opNow().type, 'TABLE'); assert(m.on && m.stages[m.stages.length - 1].to === 2, 'a leg to the frame'); }, 'MORPH TO A FRAME');
       once('morph.on', {}, () => { assert.strictEqual(opNow().type, 'TABLE'); assert(opNow().morph.on && opNow().morph.mode === 'AUTO'); }, 'AUTOMORPH ON');

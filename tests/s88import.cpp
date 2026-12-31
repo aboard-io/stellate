@@ -68,8 +68,10 @@ int main() {
         for (size_t i = 0; i < top.size(); ++i) top[i] += one[i];
         const Sample& t = bk.samples[size_t(bk.addSample(top.data(), top.size(), 96000, "TOP"))];
         check(std::fabs(20 * std::log10(at(t.data->floats(), 18000, 48000, 4000, 9600) / at(t.data->floats(), 1000, 48000, 4000, 9600))) < 0.1, "and 18 kHz is still there, as loud as 1");
-        bk.addSample(x.data(), x.size(), 0, "ZERO"); bk.addSample(x.data(), x.size(), std::nan(""), "NAN"); bk.addSample(x.data(), 0, 96000, "NONE");
-        check(bk.samples.back().length() == 0, "a rate that makes no sense, or no sound, does no harm");
+        const size_t beforeBad = bk.samples.size();
+        bk.addSample(x.data(), x.size(), 0, "ZERO"); bk.addSample(x.data(), x.size(), std::nan(""), "NAN");
+        const int noneIdx = bk.addSample(x.data(), 0, 96000, "NONE");
+        check(noneIdx < 0 && bk.samples.size() == beforeBad + 2, "a rate that makes no sense, or no sound, does no harm");
     }
     {
         Studio st;

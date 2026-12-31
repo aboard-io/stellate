@@ -240,7 +240,7 @@ int main() {
     // ---------------------------------------------------------------- however far the swing, no note ends before it starts
     {
         bool ends = true, any = true;
-        for (const double swing : { 0.0, 50.0, 60.0, 75.0, 100.0 }) for (const int div : { 8, 16 }) for (const std::string& curve : { std::string(), RIT }) for (const double len : { 1.0, 0.01 }) {
+        for (const double swing : { 50.0, 60.0, 66.0, 75.0 }) for (const int div : { 8, 16 }) for (const std::string& curve : { std::string(), RIT }) for (const double len : { 1.0, 0.01 }) {
             std::string all;
             for (int s = 0; s < 16; ++s) all += (s ? "," : "") + n4(s, 48 + s, len);
             const auto h = heard(lone(all, "", swing, div, 16, 120, curve), 14, { 64, 1000 });

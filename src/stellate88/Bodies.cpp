@@ -61,8 +61,8 @@ struct Arena {
 };
 thread_local Arena* here = nullptr; // whose turn it is on this thread: the engine has one allocator for all its worlds
 struct Turned { Arena* was; explicit Turned(Arena& a) : was(here) { here = &a; } ~Turned() { here = was; } };
-// A static Bodies in a native host must also die before the lock.
-std::mutex& making() { static std::mutex lock; return lock; }
+// A static Bodies, or a static handle populated later, must die before the lock.
+std::mutex& making() { static auto* lock = new std::mutex(); return *lock; }
 
 b3Vec3 b(Vec v) { return { v.x, v.y, v.z }; }
 b3Quat b(Turn q) { return { { q.x, q.y, q.z }, q.w }; }
