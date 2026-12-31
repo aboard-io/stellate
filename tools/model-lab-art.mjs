@@ -2,7 +2,7 @@
 // Bake opaque paths from the approved Table meshes. The piano case is Grab3D's
 // Grand piano (CC0). The keyboard, action and remaining instruments are Stellate's.
 // Tools only. Nothing here runs at startup or on an audio thread.
-import { tinWhistle, clayFlute, pipes } from './model-lab-parts.mjs';
+import { tinWhistle, clayFlute, pipes, worldPanel } from './model-lab-parts.mjs';
 import { assembleRoom, readParts } from './instrument.mjs';
 import { drawn } from '../tests/table/drawn.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -11,6 +11,7 @@ const approved = JSON.parse(readFileSync(new URL('./model-lab-voices.json', impo
 // Yaw, pitch and screen roll in radians, followed by tracing resolution.
 // Keep the long instruments diagonal so there is room to see a player's grip.
 const views = {
+  gyil: [.32,.42], gayageum: [.25,1,.32], haegeum: [.35,.18,.8], santur: [.1,.94,0,820],
   'gm-kit': [0.42, 0.46, 0, 860],
   'concert-grand': [0.74, 0.31, 0, 1860],
   // Front views, rotated in the image plane. The lap mount already
@@ -122,8 +123,9 @@ function render(id, thing, resolution) {
     piano = thing === 'piano';
   // Generated Table looks expose form 1 as the holder. Leave it behind and
   // request the detailed mesh so small mechanisms survive the projection.
-  const all = id === 'whistle' ? tinWhistle() : id === 'ocarina' ? clayFlute() : drawn(thing, piano ? { set: { LID: 66.67 }, px: 4.2 } : { px: 12, instrument: id, detached: form => form === 1 });
-  const members = thing in firstPlayer ? assembleRoom(readParts(thing)).draw : null;
+  const panel = worldPanel(id);
+  const all = panel || (id === 'whistle' ? tinWhistle() : id === 'ocarina' ? clayFlute() : drawn(thing, piano ? { set: { LID: 66.67 }, px: 4.2 } : { px: 12, instrument: id, detached: form => form === 1 }));
+  const members = !panel && thing in firstPlayer ? assembleRoom(readParts(thing)).draw : null;
   const member = p => members?.[+p.name.slice(4)];
   const middleC = name => all.filter(p => p.name === name)[60 - 21];
   const parts = id === 'bagpipe' ? pipes(all) : small

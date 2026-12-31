@@ -1,9 +1,9 @@
 // New studies using contemporary ensemble colours and illustrative intervals.
-// A pair of modeled wooden mallet voices stand in for the gyil.
+// Each hand on the gyil gets its own editable part.
 const wood={
   id:'gyil',title:'Between Two Hands',scale:'west-africa/gyil',tonic:58,bpm:114,bars:16,
   cents:[0,218,485,709,967],
-  parts:[['Marimba',75,-24],['Xylophone',57,24],['World kit',61,0]],
+  parts:[['Left hand',75,-24,10,'Gyil, model'],['Right hand',57,24,10,'Gyil, model'],['World kit',61,0]],
   write({note,drum}){
     for(let b=0;b<16;b++){
       const a=16*b,shift=[0,1,0,-1][b%4];

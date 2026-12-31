@@ -12,8 +12,7 @@ function line(note,t,at,degrees,gaps,vel){
 const segah={
   id:'segah',title:'The Copper Mirror',scale:'iran/segah',tonic:62,
   bpm:78,bars:12,
-  // The hammered dulcimer takes the part of a santur.
-  parts:[['Dulcimer',67,-18],['Ney',67,12],['Oud',66,7],['World kit',55,0]],
+  parts:[['Santur',67,-18],['Ney',67,12],['Oud',66,7],['World kit',55,0]],
   write({note,drum}){
     // Tuck a neighbour inside a held tone. The ney lengthens the answer
     // while the hammer repeats the note that the breath leaves behind.
@@ -53,10 +52,9 @@ const segah={
 const korea={
   id:'korea',title:'Ink on Snow',scale:'korea/gyemyeonjo',tonic:60,
   meter:'korea/gutgeori',bpm:92,bars:12,cents:[0,316,498,702,1018],
-  // This arrangement uses koto for gayageum, erhu for haegeum, and
-  // frame drum, darbuka and riq for a janggu's contrasting strokes.
+  // The rhythm still uses frame drum, darbuka and riq for a janggu's contrasting strokes.
   // The two minor thirds are just-intonation choices for this study.
-  parts:[['Koto',71,-15],['Erhu',59,11],['World kit',52,-3]],
+  parts:[['Gayageum',71,-15],['Haegeum',59,11],['World kit',52,-3]],
   write({note,drum}){
     // Eight cycles of four groups of three eighths. Move the resting
     // note from the fourth to the tonic as the texture thins.

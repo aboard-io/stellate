@@ -9501,5 +9501,465 @@ window.S88InstrumentSpecs = {
       }
     ],
     "source": "# @title GM drums\n# @about Balance kicks, snares, claps and toms. Tune the heads together without moving their keys.\n\nlet instrument_spec = {\n  family: \"drums\",\n  id: \"gm-kit\",\n  title: \"fitted-lab-name-gm-kit\",\n  preview: 38,\n  groups: [\n    {label: \"fitted-lab-pair-panel-kitskins\",\n     about: \"fitted-lab-pair-panel-kitskins-about\"},\n    {label: \"fitted-lab-pair-panel-kitmetal\",\n     about: \"fitted-lab-pair-panel-kitmetal-about\"},\n    {label: \"fitted-lab-pair-panel-kithands\",\n     about: \"fitted-lab-pair-panel-kithands-about\"},\n    {label: \"fitted-lab-pair-panel-kitsmall\",\n     about: \"fitted-lab-pair-panel-kitsmall-about\"}\n  ],\n  controls: [\n    {key: \"skinslevel\", min: 15, max: 75, def: 50, icon: \"level\", hue: \"grit\",\n     label: \"fitted-lab-panel-skinslevel\", low: \"fitted-lab-panel-skinslevel-low\",\n     high: \"fitted-lab-panel-skinslevel-high\"},\n    {key: \"skinspitch\", min: 18, max: 82, def: 50, icon: \"fork\", hue: \"tone\",\n     label: \"fitted-lab-panel-skinspitch\", low: \"fitted-lab-panel-skinspitch-low\",\n     high: \"fitted-lab-panel-skinspitch-high\"},\n    {key: \"metallevel\", min: 15, max: 75, def: 50, icon: \"level\", hue: \"pitch\",\n     label: \"fitted-lab-panel-metallevel\", low: \"fitted-lab-panel-metallevel-low\",\n     high: \"fitted-lab-panel-metallevel-high\"},\n    {key: \"metalpitch\", min: 18, max: 82, def: 50, icon: \"fork\", hue: \"time\",\n     label: \"fitted-lab-panel-metalpitch\", low: \"fitted-lab-panel-metalpitch-low\",\n     high: \"fitted-lab-panel-metalpitch-high\"},\n    {key: \"handslevel\", min: 15, max: 75, def: 50, icon: \"level\", hue: \"space\",\n     label: \"fitted-lab-panel-handslevel\", low: \"fitted-lab-panel-handslevel-low\",\n     high: \"fitted-lab-panel-handslevel-high\"},\n    {key: \"handspitch\", min: 18, max: 82, def: 50, icon: \"fork\", hue: \"move\",\n     label: \"fitted-lab-panel-handspitch\", low: \"fitted-lab-panel-handspitch-low\",\n     high: \"fitted-lab-panel-handspitch-high\"},\n    {key: \"smalllevel\", min: 15, max: 75, def: 50, icon: \"level\", hue: \"voice\",\n     label: \"fitted-lab-panel-smalllevel\", low: \"fitted-lab-panel-smalllevel-low\",\n     high: \"fitted-lab-panel-smalllevel-high\"},\n    {key: \"smallpitch\", min: 18, max: 82, def: 50, icon: \"fork\", hue: \"plain\",\n     label: \"fitted-lab-panel-smallpitch\", low: \"fitted-lab-panel-smallpitch-low\",\n     high: \"fitted-lab-panel-smallpitch-high\"}\n  ]\n}\n\nlet instrument_state = {family: instrument_spec.family, id: instrument_spec.id, controls: {}}\nfor c in instrument_spec.controls\n  instrument_state.controls[c.key] = c.def\nend\n"
+  },
+  "santur": {
+    "family": "model",
+    "id": "santur",
+    "controls": [
+      {
+        "key": "mallet",
+        "min": 0,
+        "max": 127,
+        "def": 64,
+        "icon": "hammer",
+        "hue": "grit",
+        "label": "fitted-lab-panel-mallet",
+        "low": "fitted-lab-panel-mallet-low",
+        "high": "fitted-lab-panel-mallet-high"
+      },
+      {
+        "key": "strike",
+        "min": 0,
+        "max": 127,
+        "def": 64,
+        "icon": "x",
+        "hue": "tone",
+        "label": "fitted-lab-panel-strike",
+        "low": "fitted-lab-panel-strike-low",
+        "high": "fitted-lab-panel-strike-high"
+      },
+      {
+        "key": "ring",
+        "min": 5,
+        "max": 95,
+        "def": 50,
+        "icon": "decay",
+        "hue": "pitch",
+        "label": "fitted-lab-panel-ring",
+        "low": "fitted-lab-panel-ring-low",
+        "high": "fitted-lab-panel-ring-high"
+      },
+      {
+        "key": "touch",
+        "min": 0,
+        "max": 100,
+        "def": 50,
+        "icon": "person",
+        "hue": "time",
+        "label": "fitted-lab-panel-touch",
+        "low": "fitted-lab-panel-touch-low",
+        "high": "fitted-lab-panel-touch-high"
+      },
+      {
+        "key": "body",
+        "min": 0,
+        "max": 90,
+        "def": 50,
+        "icon": "room",
+        "hue": "space",
+        "label": "fitted-lab-panel-body",
+        "low": "fitted-lab-panel-body-low",
+        "high": "fitted-lab-panel-body-high"
+      },
+      {
+        "key": "strings",
+        "min": 0,
+        "max": 90,
+        "def": 60,
+        "icon": "apart",
+        "hue": "move",
+        "label": "fitted-lab-panel-strings",
+        "low": "fitted-lab-panel-strings-low",
+        "high": "fitted-lab-panel-strings-high"
+      },
+      {
+        "key": "level",
+        "min": 45,
+        "max": 110,
+        "def": 90,
+        "icon": "room",
+        "hue": "voice",
+        "label": "fitted-lab-panel-level",
+        "low": "fitted-lab-panel-level-low",
+        "high": "fitted-lab-panel-level-high"
+      },
+      {
+        "key": "tune",
+        "min": -50,
+        "max": 50,
+        "def": 0,
+        "icon": "fork",
+        "hue": "plain",
+        "label": "fitted-lab-panel-tune",
+        "low": "fitted-lab-panel-tune-low",
+        "high": "fitted-lab-panel-tune-high"
+      }
+    ],
+    "title": "fitted-lab-name-santur",
+    "preview": 64,
+    "groups": [
+      {
+        "label": "fitted-lab-pair-panel-hammers",
+        "about": "fitted-lab-pair-panel-hammers-about"
+      },
+      {
+        "label": "fitted-lab-pair-panel-courses",
+        "about": "fitted-lab-pair-panel-courses-about"
+      },
+      {
+        "label": "fitted-lab-pair-panel-board",
+        "about": "fitted-lab-pair-panel-board-about"
+      },
+      {
+        "label": "fitted-lab-pair-panel-output",
+        "about": "fitted-lab-pair-panel-output-about"
+      }
+    ],
+    "source": "# @title Santur\n# @about Light beaters roll across four metal strings at a time. Let the notes ring together.\n\nlet instrument_spec = {\n  family: \"model\",\n  id: \"santur\",\n  title: \"fitted-lab-name-santur\",\n  preview: 64,\n  groups: [\n    {label: \"fitted-lab-pair-panel-hammers\",\n     about: \"fitted-lab-pair-panel-hammers-about\"},\n    {label: \"fitted-lab-pair-panel-courses\",\n     about: \"fitted-lab-pair-panel-courses-about\"},\n    {label: \"fitted-lab-pair-panel-board\",\n     about: \"fitted-lab-pair-panel-board-about\"},\n    {label: \"fitted-lab-pair-panel-output\",\n     about: \"fitted-lab-pair-panel-output-about\"}\n  ],\n  controls: [\n    {key: \"mallet\", min: 0, max: 127, def: 64, icon: \"hammer\", hue: \"grit\",\n     label: \"fitted-lab-panel-mallet\", low: \"fitted-lab-panel-mallet-low\",\n     high: \"fitted-lab-panel-mallet-high\"},\n    {key: \"strike\", min: 0, max: 127, def: 64, icon: \"x\", hue: \"tone\",\n     label: \"fitted-lab-panel-strike\", low: \"fitted-lab-panel-strike-low\",\n     high: \"fitted-lab-panel-strike-high\"},\n    {key: \"ring\", min: 5, max: 95, def: 50, icon: \"decay\", hue: \"pitch\",\n     label: \"fitted-lab-panel-ring\", low: \"fitted-lab-panel-ring-low\",\n     high: \"fitted-lab-panel-ring-high\"},\n    {key: \"touch\", min: 0, max: 100, def: 50, icon: \"person\", hue: \"time\",\n     label: \"fitted-lab-panel-touch\", low: \"fitted-lab-panel-touch-low\",\n     high: \"fitted-lab-panel-touch-high\"},\n    {key: \"body\", min: 0, max: 90, def: 50, icon: \"room\", hue: \"space\",\n     label: \"fitted-lab-panel-body\", low: \"fitted-lab-panel-body-low\",\n     high: \"fitted-lab-panel-body-high\"},\n    {key: \"strings\", min: 0, max: 90, def: 60, icon: \"apart\", hue: \"move\",\n     label: \"fitted-lab-panel-strings\", low: \"fitted-lab-panel-strings-low\",\n     high: \"fitted-lab-panel-strings-high\"},\n    {key: \"level\", min: 45, max: 110, def: 90, icon: \"room\", hue: \"voice\",\n     label: \"fitted-lab-panel-level\", low: \"fitted-lab-panel-level-low\",\n     high: \"fitted-lab-panel-level-high\"},\n    {key: \"tune\", min: -50, max: 50, def: 0, icon: \"fork\", hue: \"plain\",\n     label: \"fitted-lab-panel-tune\", low: \"fitted-lab-panel-tune-low\",\n     high: \"fitted-lab-panel-tune-high\"}\n  ]\n}\n\nlet instrument_state = {family: instrument_spec.family, id: instrument_spec.id, controls: {}}\nfor c in instrument_spec.controls\n  instrument_state.controls[c.key] = c.def\nend\n"
+  },
+  "gayageum": {
+    "family": "model",
+    "id": "gayageum",
+    "controls": [
+      {
+        "key": "pick",
+        "min": 0,
+        "max": 127,
+        "def": 64,
+        "icon": "touch",
+        "hue": "grit",
+        "label": "fitted-lab-finger-pluck",
+        "low": "fitted-lab-panel-pick-low",
+        "high": "fitted-lab-panel-pick-high"
+      },
+      {
+        "key": "pluck",
+        "min": 0,
+        "max": 127,
+        "def": 64,
+        "icon": "x",
+        "hue": "tone",
+        "label": "fitted-lab-panel-pluck",
+        "low": "fitted-lab-panel-pluck-low",
+        "high": "fitted-lab-panel-middle"
+      },
+      {
+        "key": "ring",
+        "min": 5,
+        "max": 95,
+        "def": 50,
+        "icon": "decay",
+        "hue": "pitch",
+        "label": "fitted-lab-panel-ring",
+        "low": "fitted-lab-panel-ring-low",
+        "high": "fitted-lab-panel-ring-high"
+      },
+      {
+        "key": "strings",
+        "min": 0,
+        "max": 90,
+        "def": 40,
+        "icon": "apart",
+        "hue": "time",
+        "label": "fitted-lab-panel-strings",
+        "low": "fitted-lab-panel-strings-low",
+        "high": "fitted-lab-panel-strings-high"
+      },
+      {
+        "key": "body",
+        "min": 0,
+        "max": 90,
+        "def": 50,
+        "icon": "room",
+        "hue": "space",
+        "label": "fitted-lab-panel-body",
+        "low": "fitted-lab-panel-body-low",
+        "high": "fitted-lab-panel-body-high"
+      },
+      {
+        "key": "touch",
+        "min": 0,
+        "max": 100,
+        "def": 50,
+        "icon": "person",
+        "hue": "move",
+        "label": "fitted-lab-panel-touch",
+        "low": "fitted-lab-panel-touch-low",
+        "high": "fitted-lab-panel-touch-high"
+      },
+      {
+        "key": "level",
+        "min": 45,
+        "max": 110,
+        "def": 90,
+        "icon": "room",
+        "hue": "voice",
+        "label": "fitted-lab-panel-level",
+        "low": "fitted-lab-panel-level-low",
+        "high": "fitted-lab-panel-level-high"
+      },
+      {
+        "key": "tune",
+        "min": -50,
+        "max": 50,
+        "def": 0,
+        "icon": "fork",
+        "hue": "plain",
+        "label": "fitted-lab-panel-tune",
+        "low": "fitted-lab-panel-tune-low",
+        "high": "fitted-lab-panel-tune-high"
+      }
+    ],
+    "title": "fitted-lab-name-gayageum",
+    "preview": 60,
+    "groups": [
+      {
+        "label": "fitted-lab-pair-panel-pick",
+        "about": "fitted-lab-finger-pluck-about"
+      },
+      {
+        "label": "fitted-lab-pair-panel-sustain",
+        "about": "fitted-lab-pair-panel-sustain-about"
+      },
+      {
+        "label": "fitted-lab-pair-panel-resonance",
+        "about": "fitted-lab-pair-panel-resonance-about"
+      },
+      {
+        "label": "fitted-lab-pair-panel-output",
+        "about": "fitted-lab-pair-panel-output-about"
+      }
+    ],
+    "source": "# @title Gayageum\n# @about A finger plucks silk strings over movable bridges. Play near the bridge for a sharper attack.\n\nlet instrument_spec = {\n  family: \"model\",\n  id: \"gayageum\",\n  title: \"fitted-lab-name-gayageum\",\n  preview: 60,\n  groups: [\n    {label: \"fitted-lab-pair-panel-pick\",\n     about: \"fitted-lab-finger-pluck-about\"},\n    {label: \"fitted-lab-pair-panel-sustain\",\n     about: \"fitted-lab-pair-panel-sustain-about\"},\n    {label: \"fitted-lab-pair-panel-resonance\",\n     about: \"fitted-lab-pair-panel-resonance-about\"},\n    {label: \"fitted-lab-pair-panel-output\",\n     about: \"fitted-lab-pair-panel-output-about\"}\n  ],\n  controls: [\n    {key: \"pick\", min: 0, max: 127, def: 64, icon: \"touch\", hue: \"grit\",\n     label: \"fitted-lab-finger-pluck\", low: \"fitted-lab-panel-pick-low\",\n     high: \"fitted-lab-panel-pick-high\"},\n    {key: \"pluck\", min: 0, max: 127, def: 64, icon: \"x\", hue: \"tone\",\n     label: \"fitted-lab-panel-pluck\", low: \"fitted-lab-panel-pluck-low\",\n     high: \"fitted-lab-panel-middle\"},\n    {key: \"ring\", min: 5, max: 95, def: 50, icon: \"decay\", hue: \"pitch\",\n     label: \"fitted-lab-panel-ring\", low: \"fitted-lab-panel-ring-low\",\n     high: \"fitted-lab-panel-ring-high\"},\n    {key: \"strings\", min: 0, max: 90, def: 40, icon: \"apart\", hue: \"time\",\n     label: \"fitted-lab-panel-strings\", low: \"fitted-lab-panel-strings-low\",\n     high: \"fitted-lab-panel-strings-high\"},\n    {key: \"body\", min: 0, max: 90, def: 50, icon: \"room\", hue: \"space\",\n     label: \"fitted-lab-panel-body\", low: \"fitted-lab-panel-body-low\",\n     high: \"fitted-lab-panel-body-high\"},\n    {key: \"touch\", min: 0, max: 100, def: 50, icon: \"person\", hue: \"move\",\n     label: \"fitted-lab-panel-touch\", low: \"fitted-lab-panel-touch-low\",\n     high: \"fitted-lab-panel-touch-high\"},\n    {key: \"level\", min: 45, max: 110, def: 90, icon: \"room\", hue: \"voice\",\n     label: \"fitted-lab-panel-level\", low: \"fitted-lab-panel-level-low\",\n     high: \"fitted-lab-panel-level-high\"},\n    {key: \"tune\", min: -50, max: 50, def: 0, icon: \"fork\", hue: \"plain\",\n     label: \"fitted-lab-panel-tune\", low: \"fitted-lab-panel-tune-low\",\n     high: \"fitted-lab-panel-tune-high\"}\n  ]\n}\n\nlet instrument_state = {family: instrument_spec.family, id: instrument_spec.id, controls: {}}\nfor c in instrument_spec.controls\n  instrument_state.controls[c.key] = c.def\nend\n"
+  },
+  "haegeum": {
+    "family": "model",
+    "id": "haegeum",
+    "controls": [
+      {
+        "key": "pressure",
+        "min": 0,
+        "max": 127,
+        "def": 40,
+        "icon": "touch",
+        "hue": "grit",
+        "label": "fitted-lab-pressure",
+        "low": "fitted-lab-pressure-low",
+        "high": "fitted-lab-pressure-high"
+      },
+      {
+        "key": "speed",
+        "min": 0,
+        "max": 127,
+        "def": 94,
+        "icon": "sides",
+        "hue": "move",
+        "label": "fitted-lab-speed",
+        "low": "fitted-lab-speed-low",
+        "high": "fitted-lab-speed-high"
+      },
+      {
+        "key": "place",
+        "min": 0,
+        "max": 127,
+        "def": 66,
+        "icon": "x",
+        "hue": "tone",
+        "label": "fitted-lab-place",
+        "low": "fitted-lab-place-low",
+        "high": "fitted-lab-place-high"
+      },
+      {
+        "key": "damping",
+        "min": 0,
+        "max": 100,
+        "def": 18,
+        "icon": "damp",
+        "hue": "time",
+        "label": "fitted-lab-damping",
+        "low": "fitted-lab-damping-low",
+        "high": "fitted-lab-damping-high"
+      },
+      {
+        "key": "body",
+        "min": 0,
+        "max": 100,
+        "def": 62,
+        "icon": "room",
+        "hue": "space",
+        "label": "fitted-lab-body",
+        "low": "fitted-lab-body-low",
+        "high": "fitted-lab-body-high"
+      },
+      {
+        "key": "open",
+        "min": 0,
+        "max": 100,
+        "def": 40,
+        "icon": "apart",
+        "hue": "space",
+        "label": "fitted-lab-open",
+        "low": "fitted-lab-open-low",
+        "high": "fitted-lab-open-high"
+      },
+      {
+        "key": "expression",
+        "min": 0,
+        "max": 100,
+        "def": 100,
+        "icon": "person",
+        "hue": "voice",
+        "label": "fitted-lab-expression",
+        "low": "fitted-lab-expression-low",
+        "high": "fitted-lab-expression-high"
+      },
+      {
+        "key": "handling",
+        "min": 0,
+        "max": 100,
+        "def": 70,
+        "icon": "touch",
+        "hue": "grit",
+        "label": "fitted-lab-handling",
+        "low": "fitted-lab-handling-low",
+        "high": "fitted-lab-handling-high"
+      }
+    ],
+    "title": "fitted-lab-name-haegeum",
+    "preview": 69,
+    "groups": [
+      {
+        "label": "fitted-lab-pair-bow",
+        "about": "fitted-lab-pair-bow-about"
+      },
+      {
+        "label": "fitted-lab-pair-bow-point",
+        "about": "fitted-lab-pair-bow-point-about"
+      },
+      {
+        "label": "fitted-lab-pair-bow-body",
+        "about": "fitted-lab-pair-bow-body-about"
+      },
+      {
+        "label": "fitted-lab-pair-touch",
+        "about": "fitted-lab-pair-touch-about"
+      }
+    ],
+    "source": "# @title Haegeum\n# @about A bow runs between two silk strings. Lean into a held note to hear the wooden face sing.\n\nlet instrument_spec = {\n  family: \"model\",\n  id: \"haegeum\",\n  title: \"fitted-lab-name-haegeum\",\n  preview: 69,\n  groups: [\n    {label: \"fitted-lab-pair-bow\", about: \"fitted-lab-pair-bow-about\"},\n    {label: \"fitted-lab-pair-bow-point\", about: \"fitted-lab-pair-bow-point-about\"},\n    {label: \"fitted-lab-pair-bow-body\", about: \"fitted-lab-pair-bow-body-about\"},\n    {label: \"fitted-lab-pair-touch\", about: \"fitted-lab-pair-touch-about\"}\n  ],\n  controls: [\n    # Bow stroke\n    {key: \"pressure\", min: 0, max: 127, def: 40, icon: \"touch\", hue: \"grit\",\n     label: \"fitted-lab-pressure\", low: \"fitted-lab-pressure-low\", high: \"fitted-lab-pressure-high\"},\n    {key: \"speed\", min: 0, max: 127, def: 94, icon: \"sides\", hue: \"move\",\n     label: \"fitted-lab-speed\", low: \"fitted-lab-speed-low\", high: \"fitted-lab-speed-high\"},\n\n    # Contact\n    {key: \"place\", min: 0, max: 127, def: 66, icon: \"x\", hue: \"tone\",\n     label: \"fitted-lab-place\", low: \"fitted-lab-place-low\", high: \"fitted-lab-place-high\"},\n    {key: \"damping\", min: 0, max: 100, def: 18, icon: \"damp\", hue: \"time\",\n     label: \"fitted-lab-damping\", low: \"fitted-lab-damping-low\", high: \"fitted-lab-damping-high\"},\n\n    # Resonance\n    {key: \"body\", min: 0, max: 100, def: 62, icon: \"room\", hue: \"space\",\n     label: \"fitted-lab-body\", low: \"fitted-lab-body-low\", high: \"fitted-lab-body-high\"},\n    {key: \"open\", min: 0, max: 100, def: 40, icon: \"apart\", hue: \"space\",\n     label: \"fitted-lab-open\", low: \"fitted-lab-open-low\", high: \"fitted-lab-open-high\"},\n\n    # Player\n    {key: \"expression\", min: 0, max: 100, def: 100, icon: \"person\", hue: \"voice\",\n     label: \"fitted-lab-expression\", low: \"fitted-lab-expression-low\", high: \"fitted-lab-expression-high\"},\n    {key: \"handling\", min: 0, max: 100, def: 70, icon: \"touch\", hue: \"grit\",\n     label: \"fitted-lab-handling\", low: \"fitted-lab-handling-low\", high: \"fitted-lab-handling-high\"}\n  ]\n}\n\nlet instrument_state = {family: instrument_spec.family, id: instrument_spec.id, controls: {}}\nfor c in instrument_spec.controls\n  instrument_state.controls[c.key] = c.def\nend\n"
+  },
+  "gyil": {
+    "family": "model",
+    "id": "gyil",
+    "controls": [
+      {
+        "key": "mallet",
+        "min": 0,
+        "max": 127,
+        "def": 45,
+        "icon": "hammer",
+        "hue": "grit",
+        "label": "fitted-lab-mallet",
+        "low": "fitted-lab-mallet-low",
+        "high": "fitted-lab-mallet-high"
+      },
+      {
+        "key": "strike",
+        "min": 0,
+        "max": 127,
+        "def": 64,
+        "icon": "x",
+        "hue": "tone",
+        "label": "fitted-lab-strike",
+        "low": "fitted-lab-strike-low",
+        "high": "fitted-lab-strike-high"
+      },
+      {
+        "key": "tube",
+        "min": 0,
+        "max": 127,
+        "def": 64,
+        "icon": "room",
+        "hue": "space",
+        "label": "fitted-lab-gourd",
+        "low": "fitted-lab-gourd-low",
+        "high": "fitted-lab-gourd-high"
+      },
+      {
+        "key": "decay",
+        "min": 0,
+        "max": 100,
+        "def": 50,
+        "icon": "decay",
+        "hue": "time",
+        "label": "fitted-lab-decay",
+        "low": "fitted-lab-decay-low",
+        "high": "fitted-lab-decay-high"
+      },
+      {
+        "key": "noise",
+        "min": 0,
+        "max": 100,
+        "def": 50,
+        "icon": "snap",
+        "hue": "grit",
+        "label": "fitted-lab-buzz-gyil",
+        "low": "fitted-lab-buzz-gyil-low",
+        "high": "fitted-lab-buzz-gyil-high"
+      },
+      {
+        "key": "level",
+        "min": 0,
+        "max": 127,
+        "def": 90,
+        "icon": "level",
+        "hue": "level",
+        "label": "fitted-lab-level",
+        "low": "fitted-lab-level-low",
+        "high": "fitted-lab-level-high"
+      },
+      {
+        "key": "expression",
+        "min": 0,
+        "max": 100,
+        "def": 50,
+        "icon": "person",
+        "hue": "voice",
+        "label": "fitted-lab-expression",
+        "low": "fitted-lab-expression-low",
+        "high": "fitted-lab-expression-high"
+      },
+      {
+        "key": "tuning",
+        "min": -50,
+        "max": 50,
+        "def": 0,
+        "icon": "fork",
+        "hue": "pitch",
+        "label": "fitted-lab-tuning",
+        "low": "fitted-lab-tuning-low",
+        "high": "fitted-lab-tuning-high"
+      }
+    ],
+    "title": "fitted-lab-name-gyil",
+    "preview": 60,
+    "groups": [
+      {
+        "label": "fitted-lab-pair-mallet",
+        "about": "fitted-lab-pair-mallet-about"
+      },
+      {
+        "label": "fitted-lab-pair-tube",
+        "about": "fitted-lab-pair-tube-about"
+      },
+      {
+        "label": "fitted-lab-pair-gyil",
+        "about": "fitted-lab-pair-gyil-about"
+      },
+      {
+        "label": "fitted-lab-pair-touch-tuning",
+        "about": "fitted-lab-pair-touch-tuning-about"
+      }
+    ],
+    "source": "# @title Gyil\n# @about A rubber mallet strikes a wooden bar. Play harder to wake the buzzing membrane on its gourd.\n\nlet instrument_spec = {\n  family: \"model\",\n  id: \"gyil\",\n  title: \"fitted-lab-name-gyil\",\n  preview: 60,\n  groups: [\n    {label: \"fitted-lab-pair-mallet\", about: \"fitted-lab-pair-mallet-about\"},\n    {label: \"fitted-lab-pair-tube\", about: \"fitted-lab-pair-tube-about\"},\n    {label: \"fitted-lab-pair-gyil\", about: \"fitted-lab-pair-gyil-about\"},\n    {label: \"fitted-lab-pair-touch-tuning\", about: \"fitted-lab-pair-touch-tuning-about\"}\n  ],\n  controls: [\n    # Mallets\n    {key: \"mallet\", min: 0, max: 127, def: 45, icon: \"hammer\", hue: \"grit\",\n     label: \"fitted-lab-mallet\", low: \"fitted-lab-mallet-low\", high: \"fitted-lab-mallet-high\"},\n    {key: \"strike\", min: 0, max: 127, def: 64, icon: \"x\", hue: \"tone\",\n     label: \"fitted-lab-strike\", low: \"fitted-lab-strike-low\", high: \"fitted-lab-strike-high\"},\n\n    # Resonance\n    {key: \"tube\", min: 0, max: 127, def: 64, icon: \"room\", hue: \"space\",\n     label: \"fitted-lab-gourd\", low: \"fitted-lab-gourd-low\", high: \"fitted-lab-gourd-high\"},\n    {key: \"decay\", min: 0, max: 100, def: 50, icon: \"decay\", hue: \"time\",\n     label: \"fitted-lab-decay\", low: \"fitted-lab-decay-low\", high: \"fitted-lab-decay-high\"},\n\n    # Impact and level\n    {key: \"noise\", min: 0, max: 100, def: 50, icon: \"snap\", hue: \"grit\",\n     label: \"fitted-lab-buzz-gyil\", low: \"fitted-lab-buzz-gyil-low\", high: \"fitted-lab-buzz-gyil-high\"},\n    {key: \"level\", min: 0, max: 127, def: 90, icon: \"level\", hue: \"level\",\n     label: \"fitted-lab-level\", low: \"fitted-lab-level-low\", high: \"fitted-lab-level-high\"},\n\n    # Touch and tuning\n    {key: \"expression\", min: 0, max: 100, def: 50, icon: \"person\", hue: \"voice\",\n     label: \"fitted-lab-expression\", low: \"fitted-lab-expression-low\", high: \"fitted-lab-expression-high\"},\n    {key: \"tuning\", min: -50, max: 50, def: 0, icon: \"fork\", hue: \"pitch\",\n     label: \"fitted-lab-tuning\", low: \"fitted-lab-tuning-low\", high: \"fitted-lab-tuning-high\"}\n  ]\n}\n\nlet instrument_state = {family: instrument_spec.family, id: instrument_spec.id, controls: {}}\nfor c in instrument_spec.controls\n  instrument_state.controls[c.key] = c.def\nend\n"
   }
 };

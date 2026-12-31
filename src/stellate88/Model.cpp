@@ -570,6 +570,13 @@ Op opFrom(const Json& j, const std::string& patchName = {}) {
     applyTypeDefaults(o, type);
     const int waves = type == OP_OSC ? W_COUNT : type == OP_PD ? PD_COUNT : type == OP_PLUCK ? PL_COUNT : type == OP_DRUM ? DR_COUNT : kind::defOf(type) != nullptr ? kind::defOf(type)->nModels : 1;
     o.wave = type == OP_OSC ? oscWave(wave) : std::clamp(wave, 0, waves - 1);
+    // The fitter plays the raw operator. Keep the same construction when
+    // the instrument's controls are projected down to that operator.
+    const auto& build = j["construction"].str();
+    if (type == OP_GUITAR && wave == 12 && build == "gayageum") o.construction = Op::Construction::Gayageum;
+    if (type == OP_GUITAR && wave == 13 && build == "santur") o.construction = Op::Construction::Santur;
+    if (type == OP_PHYS && wave == 49 && build == "haegeum") o.construction = Op::Construction::Haegeum;
+    if (type == OP_STRUCK && wave == 6 && build == "gyil") o.construction = Op::Construction::Gyil;
     // The saved SOFT PEDAL operator uses 1 as a fixed pedal position.
     // It still dispatches to the sole Grand 3 voice in Kinds.
     if (type == OP_PIANO && wave == 1) o.wave = 1;

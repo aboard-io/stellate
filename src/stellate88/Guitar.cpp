@@ -408,6 +408,42 @@ double loaded(int k, double m, double x) {
     for (int i = 0; i < 26; ++i) { const double b = 0.5 * (lo + hi); (g(b) > 0 ? lo : hi) = b; }
     return lo / PI;
 }
+// Starting estimates, not recording fits. Keep the measured bridge response
+// of each related zither, rescaling its modes and changing the contact loss.
+static const Prof gayageum = [] {
+    Prof p = FITTED[12];
+    p.name = "GAYAGEUM";
+    p.scale = .83;
+    p.pluckM = .069; // finger pad farther from the bridge than a hard pick
+    p.fc[0] = 800; p.fc[1] = 1760; p.fc[2] = 3950;
+    p.steep = 2.1;
+    p.blur = .19;
+    p.polCents = .25;
+    for (int i = 0; i < p.strings; ++i) {
+        p.B0[i] *= .45;
+        p.la[i] += .55;
+        p.lc[i] *= 1.6;
+    }
+    for (int i = 0; i < p.nMode; ++i) {
+        p.mHz[i] *= .92;
+        p.mLoss[i] *= 1.25;
+    }
+    return p;
+}();
+static const Prof santur = [] {
+    Prof p = FITTED[13];
+    p.name = "SANTUR";
+    p.course = 4;
+    p.courseCents = 1.6;
+    p.polCents = .16;
+    p.pluckM = .056;
+    p.fc[0] = 1460; p.fc[1] = 2880; p.fc[2] = 4650;
+    p.struck = .92;
+    p.relLoss = 1.15;
+    for (int i = 0; i < p.nMode; ++i) p.mHz[i] *= 1.095;
+    return p;
+}();
+
 void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     if (m.st) {
         auto& port=kind::state<strings::Modal>(m);
@@ -416,7 +452,8 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     }
     Note& n = noteOf(m);
     std::memset(&n, 0, sizeof n);
-    const Prof& P = profOf(model);
+    const bool four = c.op->construction == Op::Construction::Santur;
+    const Prof& P = four ? santur : c.op->construction == Op::Construction::Gayageum ? gayageum : profOf(model);
     const bool oud = model == 11, qanun = model == 24;
     const Op& op = *c.op;
     n.sr = c.sr; n.hz0 = c.hz; n.bend = 1; n.held = true; n.releaseAt = -1; n.phase = 1;
@@ -556,8 +593,8 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     int np = 0;
     double peak = 0, stretch0 = 0, stretch1 = 0, stretchS = 0; // (the swing's stretch: the partials' slopes squared, and the rates they fall at)
     // a course: its strings tuned apart about the key, each its own two polarisations
-    const int nC = paired ? 2 : std::clamp(P.course, 1, 3), mostN = nC > 1 ? MAXN / nC : MAXN;
-    double cents[3] = { 0, 0, 0 };
+    const int nC = paired ? 2 : std::clamp(P.course, 1, 4), mostN = nC > 1 ? MAXN / nC : MAXN;
+    double cents[4] = {};
     if (nC > 1) for (int q = 0; q < nC; ++q) cents[q] = P.courseCents * (double(q) / (nC - 1) - 0.5) * (1 + 0.2 * rng.bi()) + 0.12 * P.courseCents * rng.bi();
     // The middle string carries most of the energy. Keep it on the
     // key and pair the outer strings symmetrically. Limit their split
@@ -574,7 +611,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     // Hold the centre of unison courses on the mapped key. Octave pairs
     // retain their octave below in the partial loop. Preserve the wider
     // deliberate chorus of the twelve-string patch.
-    const bool precise = (oud || (!c.drum && !op.fixed && stringTuning::alteredIntervals(c.keys))) && !paired;
+    const bool precise = (four || oud || (!c.drum && !op.fixed && stringTuning::alteredIntervals(c.keys))) && !paired;
     if (precise && !qanun && nC > 1) {
         const double edge = std::min(.5 * P.courseCents, 115. / std::max(1., f1));
         for (int q = 0; q < nC; ++q) cents[q] = edge * (2.*q/(nC-1)-1.);
@@ -661,7 +698,14 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
             // A plectrum crosses the three strings in sequence. Offset
             // their phases at release to break up the synchronous sweep.
             double real = hr, imag = hi;
-            if (qanun && q != 1) {
+            if (four) {
+                // A light beater rolls across the four wires. Limit the
+                // contact span on high courses to preserve the fundamental.
+                const double phase = 2 * PI * fq * (q - 1.5) * std::min(.000045, .042 / f1);
+                const double co = s88m::cos(phase), si = s88m::sin(phase);
+                real = hr * co - hi * si;
+                imag = hr * si + hi * co;
+            } else if (qanun && q != 1) {
                 // Keep the crossing time a fraction of one period as
                 // the courses shorten, avoiding a notch in the high register.
                 const double phase = 2 * PI * fq / f1 * (q == 0 ? .20 : -.20);

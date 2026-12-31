@@ -419,7 +419,11 @@ void set(Mem m, const Ctl& c) {
 }
 void start(Mem m, const Ctl& c) {
     String& s = state<String>(m);
-    s.build = &builds[std::max(0, bowedOf(c.wave))];
+    // Two silk strings under a bow threaded between them. Use the
+    // two-string solver with a lighter grip and a wooden radiating face.
+    static constexpr Build haegeumBuild = {{60, 67}, 2, 36, .42f, .48f, .51f};
+    const bool haegeum = c.op->construction == Op::Construction::Haegeum;
+    s.build = haegeum ? &haegeumBuild : &builds[std::max(0, bowedOf(c.wave))];
     s.rosin.s = c.seed | 1u;
     s.lastNote = -1;
     s.smoothing = float(1 / (.004 * c.sr));
@@ -440,7 +444,11 @@ void start(Mem m, const Ctl& c) {
         s.upperPlate.bandpass(1420, 1.65, .92, c.sr);
         s.bridgeHill.bandpass(2870, 1.3, -.52, c.sr);
     }
-    s.body.set(which < 4 ? radiation::BOWED_RAD[which] : FIDDLE_RAD[which - 4], c.sr);
+    static constexpr radiation::Table wood = {6, .20f, {
+        {1, 265.f, -12.f, .7f}, {2, 5700.f, -11.f, .7f}, {0, 438.f, 7.f, 1.1f},
+        {0, 930.f, 9.f, 1.3f}, {0, 2040.f, 8.f, .95f}, {0, 660.f, -3.f, 2.f}
+    }};
+    s.body.set(haegeum ? wood : which < 4 ? radiation::BOWED_RAD[which] : FIDDLE_RAD[which - 4], c.sr);
     study(s, c);
     set(m, c);
     s.mute.set(c.muted, bowedLike(bowedOf(c.wave)), c.sr, true);

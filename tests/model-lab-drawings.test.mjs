@@ -73,7 +73,7 @@ test('whole-instrument image is always first in .ml-view across all modes', () =
 });
 
 test('every section has two named, movable handles synchronized with its own sliders', () => {
-  assert.equal(specs.length, 77);
+  assert.equal(specs.length, 81);
   for (const spec of specs) for (let section = 0; section < 4; section++) {
     const { view, svg, grips } = panel(spec, section);
     assert.equal(grips.length, 2, spec.id);
@@ -193,7 +193,7 @@ test('both views use engine units and center the same controls', () => {
         assert.ok(Number.isNaN(parse('invalid')));
       }
     }
-    assert.equal(signed, 74);
+    assert.equal(signed, 77);
   }
 });
 

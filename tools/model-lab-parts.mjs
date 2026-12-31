@@ -82,3 +82,49 @@ export function pipes(all) {
   }
   return [...parts,...trim];
 }
+
+// Unmounted panel studies. Dimensions in centimetres, Y up.
+export function worldPanel(id) {
+  if (id === 'gyil') return study(add => {
+    for (const z of [-11,11]) {
+      add('walnut',box(125,3,3),at(0,30,z));
+      for(const x of [-58,58]) add('walnut',box(3,34,3),at(x,17,z));
+    }
+    for(let i=0;i<14;i++){
+      const x=(i-6.5)*8.5;
+      add(i%3?'maple':'walnut',box(7.8,2.6,46-i*1.35,.45),at(x,34,0));
+      add('wood',lathe([[0,0],[5,1],[7,6],[6,11],[3,14],[3,16],[0,16]],20),
+        at(x,6+i*.64,i%2?6:-6),size(.84,1.56-i*.04,.84));
+      add('skin',box(2.1,2,.35,.15),at(x,16+i*.45,i%2?11.8:-.2));
+    }
+  });
+  if(id === 'santur') return study(add=>{
+    // Trapezoidal box, two offset bridge banks and four wires per course.
+    for(let i=0;i<40;i++) add('wood',box(60+i*.8,6,1.04),at(0,0,i-20));
+    for(const x of [-19,19]) add('walnut',lathe([[0,0],[3.5,0],[3.5,.3],[0,.3]],24),at(x,3,-3));
+    for(let i=0;i<18;i++){
+      const z=-18+2*i, x=28+i*.8;
+      add('walnut',box(1.1,2,1.65),at((i%2?-1:1)*x*.48,4,z));
+      for(let k=0;k<4;k++) add(i<9?'silver':'brass',box(2*x,.12,.12),at(0,5,z-.6+k*.4));
+    }
+  });
+  if(id === 'gayageum') return study(add=>{
+    add('wood',box(144,8,29,2),at());
+    for(const x of [-66,66]) add('walnut',box(7,11,29,.65),at(x,0,0));
+    for(let i=0;i<12;i++){
+      const z=2.15*i-12, x=-39+7*i;
+      for(const side of [-1,1]) add('maple',tube([[x+2*side,4,z],[x,9,z]],.72,8),at());
+      add('skin',tube([[-70,5.6,z],[x,9,z],[70,5.6,z]],.17,6),at());
+    }
+  });
+  if(id === 'haegeum') return study(add=>{
+    add('walnut',lathe([[0,-8],[5,-8],[5,67],[0,67]],20),at(-3,0,0),size(.25,1,.25));
+    add('maple',lathe([[0,0],[8,0],[8,13],[0,13]],36),at(0,0,-7),roll(Math.PI/2));
+    add('wood',lathe([[0,0],[7.5,0],[7.5,.4],[0,.4]],36),at(0,0,6),roll(Math.PI/2));
+    add('walnut',box(3,1,3),at(0,0,7.5));
+    for(const s of [-1,1]){
+      add('walnut',box(20,2.5,2,.5),at(2,55+4*s,0));
+      add('skin',tube([[0,-8,6],[s,0,9],[2+s,46,1],[4,55+4*s,1]],.18,6),at());
+    }
+  });
+}

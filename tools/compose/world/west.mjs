@@ -2,7 +2,7 @@
 // an interpretive cents table. All phrase coordinates are sixteenths.
 const iran={
   id:'iran',title:'Threads of Copper',scale:'iran/chahargah',tonic:60,bpm:81,bars:12,
-  parts:[['Dulcimer',67,-16],['Ney',67,15],['Violin',55,9],['World kit',50,-8]],
+  parts:[['Santur',67,-16],['Ney',67,15],['Violin',55,9],['World kit',50,-8]],
   write({note,drum}){
     const cells=[
       [0,1,2,1,0], [0,2,3,2,1], [3,4,3,2,1], [2,1,0,-1,0],
