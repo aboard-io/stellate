@@ -313,7 +313,7 @@ files: [
 {"file":"os/music/accompany.js","lines":157,"hash":"zwg71i6kss","names":{"S88Accompany":"o"}},
 {"file":"os/music/transform-tiles.js","lines":2556,"hash":"157vj1bw0a6","names":{"S88TransformTiles":"o"}},
 {"file":"os/music/transforms.js","lines":871,"hash":"23jm5xxcdwb","names":{"S88Transforms":"o"}},
-{"file":"kit/instrument-specs.js","lines":1503,"hash":"1shs33woj1f","names":{"S88InstrumentKit":"o","S88DrumZones":"a","S88InstrumentSpecs":"o","S88InstrumentFamilies":"o"}},
+{"file":"kit/instrument-specs.js","lines":1547,"hash":"16il3agzq2h","names":{"S88InstrumentKit":"o","S88DrumZones":"a","S88InstrumentSpecs":"o","S88InstrumentFamilies":"o"}},
 {"file":"os/doc/names.js","lines":154,"hash":"1aqzz26zvoh","names":{"S88Names":"o"}},
 {"file":"os/doc/limits.js","lines":71,"hash":"pm7ajhs4x","names":{"S88Limits":"o"}},
 {"file":"os/doc/sub-life.js","lines":176,"hash":"1qoyi9m4wm7","names":{"S88SubLife":"o"}},
