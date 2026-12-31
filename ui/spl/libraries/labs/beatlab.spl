@@ -72,9 +72,9 @@ def mixes()
   return [
     ["Eighth note walk", "move",
      "Step a drum loop across the speakers in eighth notes.",
-     64, ["Pan"],
+     92, ["Pan"],
      {WHEN: 25, AMOUNT1: 50, WAVE1: 100},
-     [["Wave1","AMOUNT1",46]], "drums", [1,0,0,0]],
+     [["Wave1","AMOUNT1",50]], "drums", [1,0,0,0]],
     ["Bitten snare", "break",
      "Make the last beat of a drum bar crunch and cut short.",
      50, ["Crush","Gate"],

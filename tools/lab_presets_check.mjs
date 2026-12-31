@@ -218,7 +218,7 @@ async function bench() {
       const {x,level,bands,peak,tail,seconds,cpuMs}=render(i,unit);
       const gain=10**((-20-ref.level)/20);
       const ear=ears.get(name);
-      if(ear && ear.source===sources[i]?.source && sources[i]?.set===(plainEars?'plain':'river')) {
+      if(ear && ear.source===sources[i]?.source && sources[i]?.set==='plain') { // (listeners only ever get the plain patterns, never RIVER)
         wav(revised?ear.id:ear.id+'-'+name.replaceAll(' ','-')+'-'+ear.source,[ref.x,x],gain);
       }
       const f=fingerprint(x,level,bands);
