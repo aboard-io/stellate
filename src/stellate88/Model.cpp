@@ -28,6 +28,15 @@
 
 namespace s88 {
 
+bool microtonalIntervals(const std::array<float, 128>& keys) {
+    const float ref = keys[69];
+    for (float key : keys) {
+        const float interval = key - ref;
+        if (std::abs(interval - std::round(interval)) > 0.0001f) return true;
+    }
+    return false;
+}
+
 const float RATIOS[20] = { 0.25f, 0.5f, 0.75f, 1, 1.5f, 2, 2.5f, 3, 3.5f, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16 };
 
 int Sub::variantAt(int pass) const {
@@ -2521,6 +2530,7 @@ bool partsFromJson(Song& s, const Json& j, const std::vector<int>& tracks, bool 
         if (tr.mode == MODE_DRUMS) continue;
         tr.retuned = tt.isObject() ? trackTable(j, tt, s.key, tr.tune) : songOn;
         if (!tt.isObject() && songOn) tr.tune = songTune;
+        tr.microtonal = tr.retuned && microtonalIntervals(tr.tune);
     }
     if (lanes || (!tracks.empty() && !s.autos.empty())) readLanes(s, j);
     if (!tracks.empty()) sectionPlays(s);
@@ -2825,6 +2835,7 @@ Song songFromJson(const Json& j0) {
             if (tr.mode == 3) continue;
             tr.retuned = tt.isObject() ? trackTable(j, tt, s.key, tr.tune) : songOn;
             if (!tt.isObject() && songOn) tr.tune = songTune;
+            tr.microtonal = tr.retuned && microtonalIntervals(tr.tune);
         }
     }
     linkTracks(s);

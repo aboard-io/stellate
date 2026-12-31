@@ -968,6 +968,10 @@ struct Clip {
 };
 
 constexpr int auxOuts = 4; // a rack's AUX OUTs, each a stereo pair (RackOuts.h)
+// A reference change (e.g. A432) shifts every key equally. Only intervals
+// off the semitone grid call for tighter vocal intonation.
+bool microtonalIntervals(const std::array<float, 128>& keys);
+
 struct Track {
     bool skipStem = false; // private offline copy, keep sequencing but omit DSP
     double printedFrom = 0, printedEnd = 0; // post-insert interval replaced by a bounce
@@ -1052,7 +1056,7 @@ struct Track {
     // ---- alternate tunings (2b.4): each key's pitch as a fractional note (69.0 is A 440), from the track's own tuning
     // or the song's (song.tuning, track.tuning); equal temperament is n itself, and a DRUMS track is never retuned
     std::array<float, 128> tune {};
-    bool retuned = false;
+    bool retuned = false, microtonal = false;
     std::shared_ptr<const KeyOctave> oct; // its keys to the octave, where they are not twelve
     float tuned(double n) const { // (a key, or a fractional one between two: a glide's path)
         if (!retuned) return float(n);

@@ -701,7 +701,7 @@ Frame Line::frameAt(const Card& c, const Manners& m, int heard, int who) {
         const float means = m.detune * (0.5f * self.tune + 0.5f * chanceOf(chance + uint32_t(who), 96, c.habits.steps > 0 ? 0 : uint32_t(near)));
         one.off += (means - one.off) * 0.08f;
     }
-    f.hz = 440 * s88m::exp2(float((score.plan.pitchAt(j * HOP, &life.swing(), who, leans) + double(m.bend + (life.stray(c) + one.off) / 100) - 69) / 12));
+    f.hz = 440 * s88m::exp2(float((score.plan.pitchAt(j * HOP, &life.swing(), who, leans, m.precise) + double(m.bend + ((m.precise ? 0.f : life.stray(c)) + one.off) / 100) - 69) / 12));
     Manners own = m;
     if (who > 0) own.effort += self.effort * m.unlike;
     if (m.one > 0) own.effort += life.leans(c); // (he presses more, and less, along a held note: it is not one tone)
