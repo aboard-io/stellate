@@ -1,5 +1,9 @@
 {
   "stages": {
+    "shapes": {
+      "jobs": "Phase two shapes, vary a repeat, keep the take and check its notes and sound",
+      "play": ["tools/compose/rehearse-shapes.mjs"]
+    },
     "goals": {
       "jobs": "Rank creative suggestions, combine genre and tuning goals, and replan after Undo",
       "play": ["tests/creative-goals.test.mjs", "tests/plan-path.test.mjs", "tools/compose/rehearse-goals.mjs"]

@@ -106,6 +106,7 @@ window.S88App.splFiles = {
     "new-school",
     "night-shift",
     "radiophonic",
+    "shapes",
     "synthbook",
     "tape-table",
     "videotape",

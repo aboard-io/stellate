@@ -127,6 +127,8 @@ interface CommandRange { min: number; max: number; def: any; step: number; opts:
 /** ui/os/core/commands.js: window.S88C */
 interface S88CApi {
   goals: GoalEngine;
+  /** Live placements for either a custom instrument or Zoom Atlas. */
+  surface(options?: import('../lib/command-graph/index.js').CommandMapOptions | { goal: CreativeGoal }): import('../lib/command-graph/index.js').CommandMap;
   /** how a value reads on every surface */
   fmt: { pct(v: number): string; ms(v: number): string; db(v: number): string; signed(v: number): string; pan(v: number): string };
   reached: Map<string, number>;
@@ -399,5 +401,7 @@ interface GoalEngine {
   render<T>(actions:GoalAction[],width:number,kit:GoalKit<T>,translate?:(key:string)=>string):T[][];
 }
 interface S88PlainApi {
+  mapControl(item: import('../lib/command-graph/index.js').MapItem,
+    send: (item: import('../lib/command-graph/index.js').MapItem, values?: import('../lib/command-graph/index.js').JsonObject, group?: string) => void): HTMLElement;
   goalKit(send:(a:GoalAction,value?:unknown,gesture?:string)=>void):GoalKit<HTMLElement>;
 }

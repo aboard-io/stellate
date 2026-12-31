@@ -680,5 +680,30 @@ function goalKit(send) {
     }}
   };
 }
-root.S88Plain = { goalKit, part, tint, h, grid, fill, icon, sign, action, lfos, number, ICONS, valued, range, pin, reachLine, strip, knob, slider, fader, choice, tools, menu, closeMenu, dismissed: e => dismissed.has(e), defs, dragging: false };
+// The compact vocabulary of single-value live controls. Compound commands
+// can use an Atlas form or supply their own view of the same placement.
+ /** @type {S88PlainApi['mapControl']} */
+function mapControl(item,send){
+  const {key,label,enabled,why,tip,fields}=item, field=fields[0];
+  const meta=/** @type {any} */(item.meta)||{};
+  if(fields.length>1) throw Error('Expected a single value for '+key);
+  if(!field) return action(label,{
+    title:why||tip,'data-key':key,'aria-disabled':String(!enabled),
+    'aria-pressed':item.pressed==null?null:String(item.pressed),onclick:()=>send(item)
+  },{command:item.command,symbol:meta.icon,variant:meta.group==='play'?'primary':'standard'});
+  if(field.kind==='choice'){
+    const opts=field.choices||[];
+    const segment=choice(label,opts.map((c,i)=>[String(i),c.label]),
+      String(opts.findIndex(c=>c.value===field.value)),i=>send(item,{[field.name]:opts[+i].value}));
+    segment.title=why||tip;
+    if(!enabled) segment.querySelectorAll('button').forEach(b=>{b.disabled=true;});
+    return segment;
+  }
+  if(field.kind==='number') return slider({id:key,label,about:why||tip,min:field.min,max:field.max,step:field.step,
+    def:meta.def,value:Number(field.value),disabled:!enabled,
+    format:(/** @type {number} */ n)=>root.S88L10n.number(n)+(meta.unit||''),
+    set:(/** @type {number} */ n,/** @type {string} */ group)=>send(item,{[field.name]:n},group)});
+  throw Error('No compact control for '+field.kind);
+}
+root.S88Plain = { mapControl, goalKit, part, tint, h, grid, fill, icon, sign, action, lfos, number, ICONS, valued, range, pin, reachLine, strip, knob, slider, fader, choice, tools, menu, closeMenu, dismissed: e => dismissed.has(e), defs, dragging: false };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

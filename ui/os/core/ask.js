@@ -118,6 +118,50 @@ C.heard = (f, withFront) => {
   ears.add(f);
   return () => { ears.delete(f); watching.delete(f); };
 };
+// A live command map for any renderer. Keep C.exec's normal confirmation and
+// prompt handling. C.run is for a caller that has already answered both.
+C.surface = options => G.createCommandMap({
+  registry: /** @type {any} */ (source.registry),
+  on: refresh => C.heard(refresh),
+  history: {
+    get canUndo() { return C.when('edit.undo'); }, get canRedo() { return C.when('edit.redo'); },
+    undo() { C.exec('edit.undo'); }, redo() { C.exec('edit.redo'); }
+  },
+  fields(id, bind) {
+    // Bindings such as control, track and shape decide which values are legal.
+    return C.argsOf(id, bind).filter(a => !Object.hasOwn(bind, a.name)).map(a => {
+      const choices = a.choices?.map(c => typeof c === 'object' && c !== null ?
+        { value: c.value, label: String(c.label ?? c.value) } : { value: c, label: String(c) });
+      return {
+        name: a.name, label: a.word, required: !a.optional,
+        kind: choices?.length ? 'choice' : ['num', 'int'].includes(a.type) ? 'number' :
+          a.type === 'str' ? 'text' : a.type === 'bool' ? 'boolean' : 'json',
+        ...choices?.length && { choices },
+        // With a required parameter still missing (e.g. a MIDI track),
+        // its calculated default may not exist yet.
+        ...a.now !== undefined && (typeof a.now !== 'number' || Number.isFinite(a.now)) && { value: a.now },
+        ...a.min != null && { min: a.min }, ...a.max != null && { max: a.max },
+        ...a.step != null ? { step: a.step } : a.type === 'int' ? { step: 1 } : {}
+      };
+    });
+  },
+  can: (id, args) => can(id, /** @type {CommandArgs} */ (args)),
+  pressed: (id, args) => C.describe(id, /** @type {CommandArgs} */ (args)).on ?? null,
+  run(id, args, how) {
+    const input = /** @type {CommandArgs} */ (args);
+    const r = C.exec(id, input, how?.group ? { merge: how.group } : {});
+    /** @param {unknown} result @returns {import('../../lib/command-graph/index.js').Ran} */
+    const done = result => result !== false ? { ok: true } :
+      { ok: false, why: C.whyNot(id, input) || C.labelOf(id, input) };
+    return r instanceof Promise ? r.then(done) : done(r);
+  }
+}, options && 'goal' in options ? {
+  placements: () => options.goal.actions.map(a => {
+    const d = C.goals.describe(a);
+    return { key: a.id, command: a.command, bind: a.args || {}, label: d.label,
+      tip: d.instruction || d.tip, group: d.group, meta: { widget: d.widget } };
+  })
+} : options);
 // (the hand is made at the first press, and the help at the first question: a song opens without either. The help is told then of
 // all that was asked for before)
 /** @type {(q: any) => void} */ let hears = () => {};

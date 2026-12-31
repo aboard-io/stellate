@@ -619,6 +619,12 @@
    "about": "The Radiophonic Bench: a lift that arrives on the moon. Three decks of found sound, cut, slowed and laid over each other."
   },
   {
+   "id": "shapes",
+   "name": "SHAPES",
+   "path": "spl/examples/shapes.spl",
+   "about": "Hear a triangle and square drift apart, then land together every twelve pulses."
+  },
+  {
    "id": "synthbook",
    "name": "SYNTHBOOK",
    "path": "spl/examples/synthbook.spl",

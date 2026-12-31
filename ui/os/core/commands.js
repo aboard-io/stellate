@@ -540,6 +540,7 @@ C.describe = (id, args = {}, at) => {
   /** @type {any} */
   const d = { id, args, label: safe(() => call(c.label, ctx, args, ''), id), short: c.short != null ? safe(() => call(c.short, ctx, args), undefined) : undefined,
     icon: safe(() => call(c.icon, ctx, args), undefined), tip: safe(() => C.tipOf(id, args), ''), keys: c.keys || [], page: c.scope };
+  let choice;
   if (cv) {
     const r = safe(() => C.range(id, args), {}), v = safe(() => C.getValue(id, args), r.def), shown = cv.show ? cv.show(v) : v;
     const opts = cv.choices ? safe(() => cv.choices(ctx, args), null) : r.opts;
@@ -554,11 +555,12 @@ C.describe = (id, args = {}, at) => {
     const v = safe(() => c.get(ctx, args), ''), opts = c.opts ? safe(() => c.opts(ctx, args), null) : null;
     if (opts && opts.length) {
       const at = opts.findIndex((/** @type {any} */ o) => o && typeof o === 'object' && 'value' in o ? o.value === v : false), k = at >= 0 ? at : v | 0;
+      if (at >= 0) choice = v; // The surface wants the position, but the command's guard takes the item's underlying value.
       Object.assign(d, { kind: 'choice', value: k, opts: opts.map((/** @type {any} */ o) => o && typeof o === 'object' ? o.label : String(o)), text: (opts[k] && typeof opts[k] === 'object' ? opts[k].label : opts[k]) || String(v) });
     } else Object.assign(d, { kind: /^str/.test(c.args.value) ? 'text' : 'number', value: v, text: String(v) }, c.range || {});
   } else if (c.on) Object.assign(d, { kind: 'toggle', on: !!safe(() => c.on(ctx, args), false) });
   else Object.assign(d, { kind: c.prompt ? 'ask' : 'action' });
-  const cur = d.value === undefined ? args : Object.assign({}, args, { value: d.value });
+  const cur = d.value === undefined ? args : Object.assign({}, args, { value: choice ?? d.value });
   d.enabled = C.when(id, cur, ctx);
   if (!d.enabled) d.why = C.whyNot(id, cur) || C.needsOf(id).join(', ');
   return d;

@@ -44,7 +44,15 @@ The host supplies the listening evidence (`heardSinceLastEdit`), waits for conse
 - Provide a named widget such as `circle` on an action and add a matching `{min,draw}` entry to the kit. The club guide uses this for the suggested edit and its manual alternative.
 - For a fully custom canvas, read `C.map({goal})` and map gestures directly. Keep keyboard and screen reader equivalents. Preserve the same command IDs, translation keys and evidence checks.
 
-For the shapes challenge, start with an end-state test. Two circles generate figures of lengths three and four, align every twelve pulses, and stay within a declared pitch set. Give each rule an observable predicate. Ask the model to propose or reuse command bindings, show its map diff and counterexamples, and rehearse seeded gestures. Only then tune the visual design. Natural language compilation and a live shapes instrument are future work.
+### Shapes and the views on its map
+
+Open Studios → Generate patterns → Shapes. The triangle and square meet every twelve pulses. Change a corner to a rest, send the figures in opposite directions or vary the notes after their opening. Keep notes writes the performance to a new pattern. An occupied cell keeps its previous music.
+
+[The Shapes map](../ui/shapes-map.js) uses `C.surface({placements})` to expose thirteen controls. Seven bind different arguments to one vertex command. `C.surface({goal})` can instead take the actions of a goal. Both retain the song's history, availability checks and live argument ranges. Use a small selection for each job. Rebuilding the entire registry on every playhead tick is expensive.
+
+A view names a selection of the map. [Zoom Atlas](LIBRARY.md#give-a-map-more-than-one-view) turns those names into places and owns their lifetime. The [instrument](../ui/shapes-lab.js) adds the geometric drawing, live pulse and compact kit controls. Zoom out to reveal the other four views. Atlas generates their editors from the same bindings. Changing views keeps the music playing. Leaving the lab stops its preview.
+
+Run `node tools/rehearse.mjs shapes` to compare a player using keys, one discovering the controls and one restricted to the four generated views. They try the same five tasks. The rehearsal verifies the retained notes, plays the pattern offline and saves the song and WAV under `build/shapes`. [The editable script](../ui/spl/examples/shapes.spl) is a separate example with a rest in the triangle.
 
 ### What quality means here
 
