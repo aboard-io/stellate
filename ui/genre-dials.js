@@ -45,8 +45,23 @@ function fit(c, m, l) { if (!l.length) return l; const [lo, hi] = c.range(m), ns
 const copy = (x, o) => Object.assign({}, x, o), sorted = l => l.sort((a, b) => a.s - b.s || (a.o || 0) - (b.o || 0) || a.n - b.n);
 /** a syllable's vowel again, for a note put in where someone sings */
 const vowel = x => x.tok ? { tok: (/[aeiouy]+/i.exec(x.tok) || [x.tok.slice(-1)])[0] } : {};
+/** the neighbor on the other side, where an ornament would leave what the player can reach */
+const within = (c, m, main, n) => {
+  const [lo, hi] = c.range(m), out = q => q < lo || q > hi;
+  if (!out(n) || out(main)) return n;
+  const other = step(c, main, n > main ? -1 : 1);
+  return out(other) ? main : other;
+};
 /** a note in place of itself and more: [step from its start, half steps?, pitch, length, louder] */
-const turnInto = (c, e, m, list) => { const l = bar(c, m, e.b), i = l.indexOf(e.x); if (i < 0) return; l.splice(i, 1, ...list.filter(([s]) => e.x.s + s < c.BN).map(([s, o, n, len, v], k) => copy(e.x, Object.assign({ s: e.x.s + s, o: clamp((e.x.o || 0) + o, -48, 48), n, l: len, v: clamp(e.x.v + (v || 0), 1, 126) }, k ? vowel(e.x) : {})))); };
+const turnInto = (c, e, m, list) => {
+  const l = bar(c, m, e.b), i = l.indexOf(e.x), main = e.x.n;
+  if (i < 0) return;
+  const made = list.filter(([s]) => e.x.s + s < c.BN).map(([s, o, n, len, v], k) => copy(e.x, {
+    s: e.x.s + s, o: clamp((e.x.o || 0) + o, -48, 48), n: within(c, m, main, n), l: len,
+    v: clamp(e.x.v + (v || 0), 1, 126), ...(k ? vowel(e.x) : {}),
+  }));
+  l.splice(i, 1, ...made);
+};
 const beats = c => { const out = []; for (let s = 0; s < c.BN; s += c.BT) out.push(s); return out; };
 const chordHits = (c, b) => { const m = new Map(); for (const x of c.bars[CHORDS][b] || []) { if (!m.has(x.s)) m.set(x.s, []); m.get(x.s).push(x); } return m; };
 /** a chord of three in the middle player's range */
