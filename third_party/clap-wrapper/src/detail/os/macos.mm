@@ -16,6 +16,8 @@
 #endif
 #include "osutil.h"
 #include <vector>
+#include <mutex>
+#include <optional>
 #include <iostream>
 #include <chrono>
 #include <dlfcn.h>
@@ -30,14 +32,20 @@ class MacOSHelper
  public:
   void init();
   void terminate();
-  void attach(IPlugObject *plugobject);
+  void attach(IPlugObject *plugobject, std::optional<std::weak_ptr<void>> lifetime = {});
   void detach(IPlugObject *plugobject);
 
  private:
   static void timerCallback(CFRunLoopTimerRef t, void *info);
   void executeDefered();
   CFRunLoopTimerRef _timer = nullptr;
-  std::vector<IPlugObject *> _plugs;
+  struct Entry
+  {
+    IPlugObject *plug;
+    std::optional<std::weak_ptr<void>> lifetime;
+  };
+  std::mutex _mutex;
+  std::vector<Entry> _plugs;
 } gMacOSHelper;
 
 // standard specific extensions
@@ -58,9 +66,17 @@ void MacOSHelper::terminate()
 
 void MacOSHelper::executeDefered()
 {
-  for (auto p : _plugs)
+  // Open may run on a worker. A listener can close this or *another*
+  // instance during the tick. Pin each AU just before touching its vtable.
+  std::vector<Entry> snapshot;
   {
-    if (p) p->onIdle();
+    std::lock_guard guard(_mutex);
+    snapshot = _plugs;
+  }
+  for (const auto &entry : snapshot)
+  {
+    auto pin = entry.lifetime ? entry.lifetime->lock() : nullptr;
+    if (!entry.lifetime || pin) entry.plug->onIdle();
   }
 }
 
@@ -72,8 +88,9 @@ void MacOSHelper::timerCallback(CFRunLoopTimerRef /*t*/, void *info)
 
 static float kIntervall = 10.f;
 
-void MacOSHelper::attach(IPlugObject *plugobject)
+void MacOSHelper::attach(IPlugObject *plugobject, std::optional<std::weak_ptr<void>> lifetime)
 {
+  std::lock_guard guard(_mutex);
   if (_plugs.empty())
   {
     CFRunLoopTimerContext context = {};
@@ -83,12 +100,14 @@ void MacOSHelper::attach(IPlugObject *plugobject)
                              kIntervall * 0.001f, 0, 0, timerCallback, &context);
     if (_timer) CFRunLoopAddTimer(CFRunLoopGetMain(), _timer, kCFRunLoopCommonModes);
   }
-  _plugs.push_back(plugobject);
+  _plugs.push_back({plugobject, lifetime});
 }
 
 void MacOSHelper::detach(IPlugObject *plugobject)
 {
-  _plugs.erase(std::remove(_plugs.begin(), _plugs.end(), plugobject), _plugs.end());
+  std::lock_guard guard(_mutex);
+  _plugs.erase(std::remove_if(_plugs.begin(), _plugs.end(),
+                              [=](const Entry &e) { return e.plug == plugobject; }), _plugs.end());
   if (_plugs.empty())
   {
     if (_timer)
@@ -108,6 +127,11 @@ namespace os
 void attach(IPlugObject *plugobject)
 {
   gMacOSHelper.attach(plugobject);
+}
+
+void attach(IPlugObject *plugobject, std::weak_ptr<void> lifetime)
+{
+  gMacOSHelper.attach(plugobject, lifetime);
 }
 
 // [UI Thread]

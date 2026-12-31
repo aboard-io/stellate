@@ -117,3 +117,21 @@ if(NOT products)
     "${S88_PLUGIN_BAKED}" "$<TARGET_FILE:bank-check>" "$<TARGET_FILE:Stellate_CLAP>")
   set_tests_properties(plugin_bank PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}" PROCESSORS 4)
 endif()
+
+# Link the same AU and its resources into a native test so that we can
+# supply AUEventListenerNotify and drive CLAP callbacks without registration.
+get_target_property(au_sources Stellate_AU SOURCES)
+add_executable(au-listeners-check MACOSX_BUNDLE plugins/au-listeners-check.cpp ${au_sources})
+set_target_properties(au-listeners-check PROPERTIES CXX_STANDARD 23 OBJCXX_STANDARD 23)
+target_include_directories(au-listeners-check PRIVATE "$<TARGET_PROPERTY:Stellate_AU,INCLUDE_DIRECTORIES>")
+target_link_libraries(au-listeners-check PRIVATE "$<TARGET_PROPERTY:Stellate_AU,LINK_LIBRARIES>")
+target_compile_options(au-listeners-check PRIVATE -fno-char8_t
+  -Wno-error=gnu-statement-expression-from-macro-expansion -Wno-error=perf-constraint-implies-noexcept)
+list(GET suite_codes 0 listener_code)
+list(GET suite_ids 0 listener_id)
+file(READ "${S88_PLUGIN_BAKED}/${listener_id}/plugin.json" listener_meta)
+string(JSON has_labels ERROR_VARIABLE no_labels TYPE "${listener_meta}" labels)
+target_compile_definitions(au-listeners-check PRIVATE
+  CHECK_FACTORY=wrapAsAUV2_${listener_code}Factory CHECK_LABELS=$<BOOL:${has_labels}>)
+add_test(NAME plugin_au_listeners COMMAND au-listeners-check)
+set_tests_properties(plugin_au_listeners PROPERTIES TIMEOUT 20)
