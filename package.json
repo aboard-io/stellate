@@ -97,6 +97,7 @@
     "./physics-kit": { "types": "./kits/physics-kit/index.d.ts", "import": "./kits/physics-kit/index.mjs" },
     "./publish-kit": { "types": "./kits/publish-kit/index.d.ts", "import": "./kits/publish-kit/index.mjs" },
     "./app-kit": { "types": "./kits/app-kit/index.d.ts", "import": "./kits/app-kit/index.mjs" },
+    "./chip-kit": { "types": "./kits/chip-kit/index.d.ts", "import": "./kits/chip-kit/index.mjs" },
     "./verify-kit": {
       "types": "./kits/verify-kit/index.d.ts",
       "import": "./kits/verify-kit/index.mjs"

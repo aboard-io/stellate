@@ -434,5 +434,135 @@ const loop = (ns, long, B) => {
   for (let p = B; p < long; p += B) if (long % p === 0 && ns.length % (long / p) === 0 && ns.every(n => { const o = all.get(id(n, (n.s + p) % long)); return o && (o.l === n.l || cutOff(o) || cutOff(n)); })) return p;
   return long;
 };
+/** Human-readable explanation of every piece of a one-line song. Pure (no DOM). */
+const explain = (/** @type {string} */ text, /** @type {{ scales?: string[], sound: (name: string) => object, song?: object }} */ o) => {
+  const r = read(text, o);
+  if (!r.ok) return { ok: false, error: r.error, header: [], parts: [], notes: [] };
+  const ps = pieces(text);
+  const firstPart = ps[0] ? partOf(ps[0]) : null;
+  const keyName = (/** @type {number} */ k) => PH.name(k, k, 'MAJOR').replace(/-?\d/, '');
+  const SET_NAMES = new Map([
+    ['cut', 'filter cutoff'], ['res', 'resonance'], ['drive', 'drive'], ['vol', 'volume'],
+    ['pan', 'pan'], ['echo', 'echo send'], ['room', 'reverb send'], ['gate', 'note length %'],
+    ['oct', 'octave shift'], ['in', 'enter at bar/section'],
+  ]);
+  const expandRhythm = (/** @type {string} */ spec, /** @type {string} */ whole) => {
+    try {
+      const rh = rhythm(spec, whole);
+      if (rh.long > 0 && rh.long <= 32) {
+        const steps = Array.from({ length: rh.long }, (_, i) => rh.at(i) > 1 ? 'X' : rh.at(i) ? 'x' : '.').join('');
+        return steps.replace(/(.{4})(?=.)/g, '$1 ');
+      }
+      return rh.long ? rh.long + ' steps' : 'formula rhythm';
+    } catch { return 'rhythm'; }
+  };
+  const explainToken = (/** @type {string} */ w, /** @type {boolean} */ drums) => {
+    let m;
+    if (w === '|') return 'bar line (next bar)';
+    if (w === '/') return 'next section (B, C, ...)';
+    if (w === 'plain') return 'play exactly as written (no auto-balance, accents, or octave double)';
+    if (w === 'stay') return 'keep written pitches fixed (harmony does not shift them)';
+    if ((m = /^%(\d+)(.*)$/.exec(w)) && m[1]) {
+      const body = m[2] || '(next word)';
+      const extra = body === '_' ? 'hold previous note across the bar'
+        : body === '.' ? 'rest for the bar'
+        : body === 'i' ? 'invert pitches upside down'
+        : body === 'r' ? 'play backwards (retrograde)'
+        : /^[+-]?\d/.test(body) ? 'transpose by ' + body.replace(/\+-/, '-') + ' scale steps'
+        : body;
+      return 'every ' + m[1] + 'th bar: ' + extra;
+    }
+    if ((m = /^([a-z]+?)(-?\d+(?:\.\d+)?(?:\.\.-?\d+(?:\.\d+)?)*)$/.exec(w)) && m[1] && m[2] && Object.hasOwn(SETS, m[1])) {
+      const vals = m[2].split('..');
+      const label = SET_NAMES.get(m[1]) || m[1];
+      return vals.length > 1 ? label + ' sweeps ' + vals.join(' -> ') + ' across the song' : label + ' = ' + vals[0];
+    }
+    if (/^x([0-9A-F(]|[xX.|-]+$)/.test(w) && w.length > 1) {
+      const spec = /^x[0-9A-F(]/.test(w) ? w.slice(1) : w;
+      return 'rhythm mask -> ' + expandRhythm(spec, w);
+    }
+    if (/^![0-9A-F(]/.test(w)) return 'accent mask -> ' + expandRhythm(w.slice(1), w);
+    if (/^\^[0-9A-F(]/.test(w)) return 'legato slide mask -> ' + expandRhythm(w.slice(1), w);
+    if (w[0] === '+' && !drums) {
+      const v = w.slice(1);
+      if (/^<.*>$/.test(v)) return 'bar-by-bar transposition: ' + v.slice(1, -1);
+      if (/^-?\d+$/.test(v)) return 'transpose ' + v + ' scale steps';
+      return 'formula transposition: ' + v;
+    }
+    if (w[0] === '&') {
+      const g = again(w);
+      const bits = [];
+      if (g.back !== null) bits.push(g.back + ' bar' + (g.back === 1 ? '' : 's') + ' back/later');
+      else bits.push('previous bar/section');
+      if (g.by) bits.push((g.by > 0 ? '+' : '') + g.by + ' scale steps');
+      if (g.inv) bits.push('inverted');
+      if (g.rev) bits.push('backwards');
+      if (g.times > 1) bits.push('x' + g.times + ' copies');
+      return 'repeat/canon: ' + bits.join(', ');
+    }
+    if (drums) {
+      if (/^[~.]$/.test(w)) return 'rest';
+      const long = PAD_NAMES.find(p => w.toLowerCase().startsWith(p));
+      const k = long ? PAD_NAMES.indexOf(long) : PADS.indexOf((w[0] || '').toLowerCase());
+      const rest = long ? w.slice(long.length) : w.slice(1);
+      if (k >= 0 && rest) return PAD_NAMES[k] + ' drum -> ' + expandRhythm(rest, w);
+      if (k >= 0) return PAD_NAMES[k] + ' drum';
+    }
+    if (w === '_') return 'hold / tie previous note';
+    if (w === '.') return 'rest';
+    if (/^\[.*\]$/.test(w)) return 'group/chord inside one beat: ' + w.slice(1, -1);
+    if (/^<.*>$/.test(w)) return 'alternating bar values: ' + w.slice(1, -1);
+    if (/^[0-9_.\-#b]+$/.test(w)) return 'scale steps (relative to key/chord): ' + w.split('').join(' ');
+    return 'notes: ' + w;
+  };
+  const hd = r.head;
+  const header = hd && !firstPart ? words(ps[0] || '').map(w => {
+    let m;
+    const k = keyOf(w, o.scales || Object.keys(PH.SCALES));
+    if (k) return { token: w, meaning: 'key: ' + keyName(k.key) + ' ' + k.scale.toLowerCase() };
+    if (/^\d+(\.\d+)?$/.test(w) && +w >= 20 && +w <= 400) return { token: w, meaning: 'tempo: ' + w + ' BPM' };
+    if (/^\d+\/(2|4|8|16)$/.test(w)) return { token: w, meaning: 'time signature: ' + w };
+    if (/^(?:[A-Ha-h]\d*)+$/.test(w) && w.length > 1) {
+      const list = (hd.form || []).map((/** @type {string} */ s) => s === s.toLowerCase() ? s + ' (no drums)' : s);
+      return { token: w, meaning: 'form (' + list.length + ' sections): ' + list.join(', ') };
+    }
+    if (/^<.+>$/.test(w)) {
+      const hs = (hd.harmony || []).map((/** @type {Chord} */ c) => c.name);
+      return { token: w, meaning: 'harmony (' + hs.length + ' bars): ' + hs.join(' | ') };
+    }
+    if ((m = /^swing(\d+)$/.exec(w))) return { token: w, meaning: 'swing: ' + m[1] + '%' };
+    if ((m = /^bars(\d+)$/.exec(w))) return { token: w, meaning: 'minimum section length: ' + m[1] + ' bars' };
+    return { token: w, meaning: 'header setting' };
+  }) : [];
+  const seen = new Set();
+  /** @typedef {{ all: string, text: string, sound: { kit?: string, rec?: { name?: string }, preset?: string }, sets: { oct?: number[] }, role?: string }} OLTrack */
+  const parts = r.tracks.filter((/** @type {OLTrack} */ t) => {
+    if (seen.has(t.all)) return false;
+    seen.add(t.all);
+    return true;
+  }).map((/** @type {OLTrack} */ t) => {
+    const drums = !!t.sound.kit;
+    const raw = t.text.replace(/([\d\]>)#♯♭a-gA-G_])x(?=[0-9A-F(])/g, '$1 x');
+    const secs = cut(raw, (c, i) => c === '/' && /^$|\s/.test(raw[i - 1] || '') && /^$|\s/.test(raw[i + 1] || ''));
+    const tokens = secs.flatMap((sec, si) => [
+      ...(si > 0 ? [{ token: '/', meaning: 'section ' + String.fromCharCode(65 + si) }] : []),
+      ...words(sec).map(w => ({ token: w, meaning: explainToken(w, drums) })),
+    ]);
+    const startOct = own(t.sound, t.sets);
+    return {
+      name: t.all,
+      sound: (t.sound.rec?.name || t.sound.preset || t.sound.kit || t.all) + (drums ? ' (kit)' : ' (starts oct ' + startOct + ')'),
+      drum: drums,
+      role: t.role || (drums ? 'rhythm' : 'part'),
+      tokens,
+    };
+  });
+  const notes = [
+    ...(r.hint ? [r.hint] : []),
+    ...(r.bars ? ['Total length: ' + r.bars + ' bars (' + r.sections.length + ' sections).'] : []),
+  ];
+  return { ok: true, header, parts, notes };
+};
 root.S88OneLine = /** @type {any} */ ({ harmonyText, chordOn, read, head, partOf, pieces, words, loop, CHORDS, PADS, PAD_NAMES, SETS, HEAD_SETS });
+Reflect.set(root.S88OneLine, 'explain', explain);
 })(typeof window !== 'undefined' ? window : globalThis);

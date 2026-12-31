@@ -27,6 +27,7 @@ import * as NotationKit from './notation-kit/index.mjs';
 import * as PhysicsKit from './physics-kit/index.mjs';
 import * as PublishKit from './publish-kit/index.mjs';
 import * as AppKit from './app-kit/index.mjs';
+import * as ChipKit from './chip-kit/index.mjs';
 import * as VerifyKit from './verify-kit/index.mjs';
 
 export {
@@ -55,6 +56,7 @@ export {
   PhysicsKit,
   PublishKit,
   AppKit,
+  ChipKit,
   KitError,
   KitTypeError,
   KitRangeError,
@@ -62,7 +64,7 @@ export {
   isKitError,
 };
 
-/** @type {readonly ['locale-kit', 'command-kit', 'music-kit', 'song-kit', 'audio-kit', 'spl-kit', 'instrument-kit', 'model-kit', 'effect-kit', 'mod-kit', 'atlas-kit', 'control-kit', 'room-kit', 'studio-kit', 'doc-kit', 'verify-kit', 'composition-kit', 'performance-kit', 'performer-kit', 'analysis-kit', 'sampling-kit', 'notation-kit', 'physics-kit', 'publish-kit', 'app-kit']} */
+/** @type {readonly ['locale-kit', 'command-kit', 'music-kit', 'song-kit', 'audio-kit', 'spl-kit', 'instrument-kit', 'model-kit', 'effect-kit', 'mod-kit', 'atlas-kit', 'control-kit', 'room-kit', 'studio-kit', 'doc-kit', 'verify-kit', 'composition-kit', 'performance-kit', 'performer-kit', 'analysis-kit', 'sampling-kit', 'notation-kit', 'physics-kit', 'publish-kit', 'app-kit', 'chip-kit']} */
 export const KIT_IDS = Object.freeze(/** @type {const} */ ([
   'locale-kit',
   'command-kit',
@@ -89,6 +91,7 @@ export const KIT_IDS = Object.freeze(/** @type {const} */ ([
   'physics-kit',
   'publish-kit',
   'app-kit',
+  'chip-kit',
 ]));
 
 /** URL pointing to `kits/manifest.json`. */

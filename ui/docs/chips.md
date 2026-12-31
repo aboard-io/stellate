@@ -2,6 +2,8 @@
 
 <!-- guide -->
 
+> **Optional kit:** Retro chip voices and tracker macros are packaged in the optional **[ChipKit](../../kits/chip-kit/README.md)** (`kits/chip-kit/`). They remain supported for saved songs and opted-in apps, and are not promoted in the core Studio modulation panel.
+
 A chip sound is a plain wave that a list of numbers changes many times a second. The list is called a macro. The driver does the same work from four tables, and it can control any sound.
 
 ## Purpose

@@ -62,10 +62,10 @@ function draw() {
   const mine = hearing && button('hear-mine', msg('ref-hearing') + '. ' + msg('ref-return'), () => C.exec('reference.compare', { on: false }), msg('ref-hearing'), { class: 'pl-b hearing' });
   // (an edit is being recorded as a script: the sign stands until it is kept or let go)
   const scripting = script && button('script-stop', msg('macro-stop'), e => g.scriptStop(e.currentTarget), [h('i', { class: 'dot' }), msg('macro-sign')], { class: 'pl-b scripting', 'aria-haspopup': 'menu' });
+  const MARK = '<svg class="s88-mark" width="32" height="14" viewBox="0 0 40 17" aria-hidden="true"><defs><path id="s88mk" d="M.65 0H2.8Q3.45 0 3.45 .65V12.5H0V.65Q0 0 .65 0ZM0 14H3.45V16.35Q3.45 17 2.8 17H.65Q0 17 0 16.35Z"/></defs><g transform="matrix(1 0 -.45 1 7.65 0)"><use href="#s88mk" fill="#f63"/><use href="#s88mk" x="4.125" fill="#fb2"/><use href="#s88mk" x="8.25" fill="#9d4"/><use href="#s88mk" x="12.375" fill="#3cb"/><use href="#s88mk" x="16.5" fill="#5af"/><use href="#s88mk" x="20.625" fill="#87f"/><use href="#s88mk" x="24.75" fill="#c6e"/><use href="#s88mk" x="28.875" fill="#f7b"/></g></svg>';
   const left = h('div', null,
     !small && button('side', side ? msg('bar-hide-browser') : msg('bar-show-browser'), page.side.turn, icon('side', 20), { 'aria-pressed': String(side) }),
-    h('button', { type: 'button', class: 'song', 'data-k': 'song', 'aria-haspopup': 'menu', 'aria-label': msg('bar-song-menu', { name: g.nice(s.name) }), onclick: e => g.songMenu(e.currentTarget) },
-      small ? icon('rows', 20) : [h('span', null, g.nice(s.name)), icon('down', 15)]),
+    !small && h('span', { class: 'song-name', title: g.nice(s.name) }, g.nice(s.name)),
     // (narrower, it is in the song's menu)
     wide > 1560 && !its && fresh && button('capture', msg('keep-playing'), keep, msg('keep-short'), { class: 'pl-b' }));
   const metre = its?.metre || s.meter || { num: 4, den: 4 };
@@ -100,7 +100,8 @@ function draw() {
     // (the song three ways. A phone has room for the name of the one it is in, and the others under it)
     compactViews ? button('view', msg('app-view'), e => P.menu(e.currentTarget, VIEWS().map(([id, label]) => ({ label, on: id === view, go: () => page.go(id) })), { label: msg('app-view') }), wide <= 425 ? P.sign(VIEW_SIGNS[view] || VIEW_SIGNS.classic) : VIEWS().find(v => v[0] === view)?.[1] || msg('app-arrange'), { class: 'pl-b', 'aria-haspopup': 'menu' })
       : P.choice(msg('app-view'), VIEWS(), view, page.go, VIEW_SIGNS),
-    W.S88Feedback.buttons());
+    W.S88Feedback.buttons(),
+    h('button', { type: 'button', class: 'song brand-menu', 'data-k': 'song', 'aria-haspopup': 'menu', title: msg('bar-song-menu', { name: g.nice(s.name) }), 'aria-label': msg('bar-song-menu', { name: g.nice(s.name) }), onclick: e => g.songMenu(e.currentTarget), html: MARK }));
   el.classList.toggle('small', small);
   el.classList.toggle('mid', !small && wide < 1560);
   g.keep(() => el.replaceChildren(left, middle, right));

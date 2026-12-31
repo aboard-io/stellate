@@ -12,23 +12,46 @@ const nice = (/** @type {string} */ s) => s[0].toUpperCase() + s.slice(1).toLowe
 /** the library's lines, asked for once */
 const library = () => wait ||= (root.S88L ? root.S88L.fetchJSON('spl/scripts.json') : Promise.resolve(null)).then((/** @type {any} */ d) => { songs = (d && d.lines || []).filter((/** @type {any} */ x) => x.line).map((/** @type {any} */ x) => ({ ...x, name: nice(x.name) })); if (!songs || !songs.length) wait = null; return songs || []; }, () => { wait = null; return []; });
 const one = () => A() && A().oneLine;
-const is = (/** @type {string} */ raw) => /^lines?(\s+\w+)?$/i.test(raw.trim()) || (/[:\s<]/.test(raw) && !!one() && one().is(raw));
+const is = (/** @type {string} */ raw) => /^lines?(\s+\w+)?$/i.test(raw.trim()) || /^explain\s+.+/i.test(raw.trim()) || (/[:\s<]/.test(raw) && !!one() && one().is(raw));
+
+/** @param {{ ok: boolean, error?: string, header: { token: string, meaning: string }[], parts: { name: string, sound: string, role: string, tokens: { token: string, meaning: string }[] }[], notes: string[] } | null | undefined} ex */
+const formatExplain = ex => {
+  if (!ex || !ex.ok) return ex?.error || 'Could not explain that line.';
+  const lines = [
+    ...(ex.header.length ? ['HEADER', ...ex.header.map(h => '  ' + h.token + '  —  ' + h.meaning)] : []),
+    ...ex.parts.flatMap(p => ['', p.name.toUpperCase() + '  [' + p.sound + ', role: ' + p.role + ']', ...p.tokens.map(tk => '  ' + tk.token + '  —  ' + tk.meaning)]),
+    ...ex.notes.flatMap(n => ['', n]),
+  ];
+  return lines.join('\n');
+};
 
 let refused = ''; // the line that the log has just said is wrong: it is not said twice
 /** @param {string} raw @param {(kind: string, text: any) => void} push */
 const run = async (raw, push) => {
   refused = '';
+  const exp = /^explain\s+(.+)$/i.exec(raw.trim());
+  if (exp && exp[1]) {
+    await one().ready();
+    const q = exp[1].trim(), all = await library();
+    const found = all.find((/** @type {{ id: string, name: string, line: string }} */ x) => x.id === q.toLowerCase() || x.name.toLowerCase() === q.toLowerCase());
+    const target = found ? found.line : q;
+    const ex = one().explain(target);
+    if (!ex.ok) { push('err', ex.error); return { prefill: raw, adjust: null }; }
+    push('out', (found ? found.name + ': ' + target + '\n\n' : '') + formatExplain(ex));
+    return { prefill: null, adjust: null };
+  }
   const list = /^lines?(?:\s+(\w+))?$/i.exec(raw.trim());
   if (list) {
-    const all = await library(), it = list[1] && all.find((/** @type {any} */ x) => x.id === list[1].toLowerCase() || x.name.toLowerCase().startsWith(list[1].toLowerCase()));
+    const pick = list[1];
+    const all = await library(), it = pick && all.find((/** @type {any} */ x) => x.id === pick.toLowerCase() || x.name.toLowerCase().startsWith(pick.toLowerCase()));
     if (it) { push('out', it.about); return { prefill: it.line, adjust: null }; }
-    if (list[1]) { push('err', msg('line-no-such', { name: list[1], some: all.map((/** @type {any} */ x) => x.id).join(', ') })); return { prefill: null, adjust: null }; }
+    if (pick) { push('err', msg('line-no-such', { name: pick, some: all.map((/** @type {any} */ x) => x.id).join(', ') })); return { prefill: null, adjust: null }; }
     for (const x of all) push('out', { text: x.name + ': ' + x.line, line: x.line }); return { prefill: null, adjust: null };
   }
   try {
     await one().ready(); const playing = A().playing(), r = one().read(raw); if (!r.ok) throw new Error(r.error);
     const known = (await library()).find((/** @type {any} */ x) => x.line === raw), made = await C().exec('song.line', known ? { text: raw, name: known.name } : { text: raw }); last = raw;
-    if (made) { push('out', { text: said(made, playing), made }); if (made.hint) push('out', made.hint); } else push('out', msg('line-set'));
+    if (made) { push('out', { text: said(made, playing), made, lineText: raw }); if (made.hint) push('out', made.hint); } else push('out', msg('line-set'));
   } catch (e) { refused = raw; push('err', /** @type {Error} */ (e).message); return { prefill: raw, adjust: null }; }
   return { prefill: null, adjust: null };
 };
@@ -49,6 +72,19 @@ const picture = (made, take) => {
     const name = (/** @type {number} */ n) => root.S88Phrase.name(n, root.S88.song.key, root.S88.song.scale), about = ns.length ? p.drum ? msg('line-drum-part', { name: p.name, count: ns.length }) : msg('line-part', { name: p.name, count: ns.length, low: name(lo), high: name(Math.max(...ns.map((/** @type {any} */ n) => n.n))) }) : msg('line-part-silent', { name: p.name });
     const b = p.text && take ? el('button', { type: 'button', title: msg('line-change', { name: p.name }) }, p.name) : el('span', {}, p.name); if (p.text && take) b.addEventListener('click', () => take(p.text));
     box.append(b, el('svg', { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', role: 'img', 'aria-label': about }, el('path', { class: 'lnp-b', d: bars }), el('path', { class: p.drum ? 'lnp-d' : 'lnp-n', d })));
+  }
+  const srcLine = made.lineText || last;
+  if (srcLine && one()?.explain) {
+    const detail = el('pre', { class: 'lnp-explain', hidden: '' });
+    const btn = el('button', { type: 'button', class: 'lnp-exp-btn', 'aria-expanded': 'false' }, 'Explain');
+    btn.addEventListener('click', () => {
+      const open = detail.hidden;
+      if (open && !detail.textContent) detail.textContent = formatExplain(one().explain(srcLine));
+      detail.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? 'Hide explanation' : 'Explain';
+    });
+    box.append(el('span', {}), btn, el('span', {}), detail);
   }
   return box;
 };
