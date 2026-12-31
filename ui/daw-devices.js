@@ -62,12 +62,12 @@ function primary(t) {
   const patch = drum ? tr.kit?.[U.pad] : tr.patch;
   if (!kit || !patch || !drum && tr.host && tr.host.id !== 'rack' || tr.mode === 4) return [];
   const op = patch.ops?.[0], pad = drum && !patch.instrument, id = pad ? 'drums' : kit.instrumentId(patch);
-  if (!id && op?.type !== 'PIANO') return [];
+  if (!id) return [];
   const rack = id==='rack' && W.S88Hosts.at(S(),t);
   const graph = rack && S().micro?.[rack.design]?.graph;
-  const native = (!id || pad) ? {kit:[patch]} : graph ? {...patch,graph} : patch;
+  const native = pad ? {kit:[patch]} : graph ? {...patch,graph} : patch;
   const base = ['tracks',t,...(drum ? ['kit',U.pad] : ['patch'])];
-  const panel = kit.instrumentRegistry[id || 'drums']?.panel;
+  const panel = kit.instrumentRegistry[id]?.panel;
   const list = kit.instrumentPanel(native).map(({binding:b,label,name,path,value,reason,graphKey}) => {
     const title = name || W.S88L10n.fromKey(label);
     if (reason) return h('span',{class:'pl-q','aria-disabled':'true',title},reason);
@@ -94,7 +94,7 @@ function primary(t) {
   // The picker may show a longer family label than the patch name (e.g. Init).
   if (title) head.actsW += 72;
   return [{id:'primary'+t,name:title?.textContent || name,title,
-    ...photo ? W.S88ModelPictures.panel(photo,name,list) : {most:8,cls:'inst',sections:[{list}]}, ...head}];
+    ...photo ? W.S88ModelPictures.panel(photo,drum && patch.name ? nice(patch.name) : name,list) : {most:8,cls:'inst',sections:[{list}]}, ...head}];
 }
 /** @param {number} t */
 function instrument(t) {

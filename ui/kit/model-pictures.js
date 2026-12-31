@@ -144,6 +144,16 @@ function portrait(picture, name, bars) {
   const { h } = root.S88Plain, points = picture.points;
   const img = h('img', { src: picture.src, loading: 'lazy', decoding: 'async', alt: name, draggable: 'false' });
   const box = h('div', { class: 'mp-portrait', role: 'group', 'aria-label': name }, img);
+  let timer = 0, closed = false;
+  /** @type {ResizeObserver | undefined} */ let observer;
+  /** @type {MutationObserver | undefined} */ let life;
+  function close() {
+    closed = true;
+    clearTimeout(timer);
+    observer?.disconnect();
+    life?.disconnect();
+  }
+  img.addEventListener('error', () => { close(); box.replaceChildren(name); });
   if (!points?.length) return box;
   const controls = bars.filter(b => b.turn);
   if (!controls.length) return box;
@@ -155,8 +165,9 @@ function portrait(picture, name, bars) {
     'aria-label':msg('model-pictures-handles'), 'aria-description':help,
     'aria-pressed':String(pinned.has(identity))}, h('i', {'aria-hidden':'true'}));
   box.append(pin);
-  let over = false, focused = false, touching = false, timer = 0;
-  const reveal = () => {
+  let over = false, focused = false, touching = false;
+  const reveal = (initial = false) => {
+    if (closed || !initial && !box.isConnected) return close();
     clearTimeout(timer);
     const left = lastTouch === identity ? until - performance.now() : 0;
     box.classList.toggle('mp-open', over || focused || touching || left > 0 || pinned.has(identity));
@@ -168,7 +179,7 @@ function portrait(picture, name, bars) {
     pin.setAttribute('aria-pressed', String(pinned.has(identity)));
     reveal();
   });
-  reveal();
+  reveal(true); // constructed off the page, possibly during a touch
   box.addEventListener('pointerenter', (/** @type {PointerEvent} */ e) => {
     if (e.pointerType !== 'touch') { over = true; reveal(); }
   });
@@ -201,10 +212,12 @@ function portrait(picture, name, bars) {
     const [x = 320, y = 200] = points[Math.floor((index < 0 ? i : index) / 2)] || [];
     return { x, y, bar, key, slot:i };
   });
+  /** @param {PortraitBar} bar */
+  const disabled = bar => bar.getAttribute('aria-disabled') === 'true' || bar.tabIndex < 0;
   // The same edit and undo boundary for a visible grip and the body itself.
   /** @param {PointerEvent} e @param {typeof contacts} candidates */
   function drag(e, candidates) {
-    if (e.button || !candidates.length) return;
+    if (e.button || candidates.every(c => disabled(c.bar))) return;
     const id = 'portrait' + ++gesture;
     let vertical = fit.sides, start = 0, from = 0;
     /** @type {PortraitBar | undefined} */ let bar;
@@ -226,12 +239,14 @@ function portrait(picture, name, bars) {
             i = vertical ? 1 : 0;
             if (candidates.length > 2 && Math.abs(dx) * .6 < Math.abs(dy) && Math.abs(dy) * .6 < Math.abs(dx)) i = 2;
           }
-          bar = candidates[i]?.bar;
-          if (!bar) return;
+          const selected = candidates[i]?.bar;
+          if (!selected || disabled(selected)) return;
+          bar = selected;
           start = bar.stands();
           from = bar.share;
           bar.sees(start, true);
         }
+        if (disabled(bar)) return;
         bar.turn(from + (vertical ? dy : dx) / (q.shiftKey ? 600 : 120), id, true, start);
       },
       end, cancel() { bar?.turn(from, id, true, start); end(); }
@@ -264,8 +279,9 @@ function portrait(picture, name, bars) {
     const stem = doc.createElementNS('http://www.w3.org/2000/svg', 'line');
     lines.append(stem);
     const label = bar.getAttribute('aria-label') || name;
-    const grip = h('span', { class: 'ml-grip', role: 'slider', tabindex: 0, 'aria-label': label,
-      'data-k': bar.dataset.k + '.photo', 'data-key': key }, h('i'), h('span', {class:'mp-label'}, label));
+    const grip = h('span', { class: 'ml-grip', role: 'slider', tabindex: disabled(bar) ? -1 : bar.tabIndex,
+      'aria-disabled': bar.getAttribute('aria-disabled'), 'aria-label': label,
+      'data-k': bar.dataset.k + '.photo', 'data-key': key }, h('i', {'aria-hidden':'true'}), h('span', {class:'mp-label', 'aria-hidden':'true'}, label));
     const point = h('span', {class:'mp-point', 'aria-hidden':'true'});
     box.append(point, grip);
     let held = false, hover = false;
@@ -322,14 +338,11 @@ function portrait(picture, name, bars) {
     };
     bar.shown(false);
     grip.addEventListener('keydown', (/** @type {KeyboardEvent} */ e) => {
-      const min = Number(bar.getAttribute('aria-valuemin')), max = Number(bar.getAttribute('aria-valuemax'));
-      const step = max - min < 1 ? (max - min) / 100 : 1;
-      const delta = { ArrowLeft:-1, ArrowDown:-1, ArrowRight:1, ArrowUp:1, PageUp:10, PageDown:-10 };
-      const by = Reflect.get(delta, e.key);
-      if (!by && e.key !== 'Home' && e.key !== 'End') return;
+      if (disabled(bar) || !/^(Arrow(Left|Right|Up|Down)|Page(Up|Down)|Home|End)$/.test(e.key)) return;
       e.stopPropagation(); e.preventDefault();
-      const v = e.key === 'Home' ? min : e.key === 'End' ? max : bar.stands() + by * step * (e.shiftKey ? 10 : 1);
-      bar.put(clamp(v,min,max), 'key:' + bar.dataset.k, false);
+      // Let the range and any host-specific listeners choose the step.
+      bar.dispatchEvent(new KeyboardEvent('keydown', {key:e.key, shiftKey:e.shiftKey, altKey:e.altKey, cancelable:true}));
+      bar.settle();
     });
     grip.addEventListener('pointerdown', (/** @type {PointerEvent} */ e) => drag(e, [contact]));
     return () => {
@@ -344,7 +357,8 @@ function portrait(picture, name, bars) {
       draw();
     };
   });
-  const observer = new ResizeObserver(entries => {
+  observer = new ResizeObserver(entries => {
+    if (closed || !box.isConnected) return close();
     for (const {contentRect: {width, height}} of entries) {
       if (!width || !height) continue;
       fit = layout(width, height, grips.length);
@@ -366,7 +380,11 @@ function portrait(picture, name, bars) {
     }
   });
   observer.observe(box);
-  img.addEventListener('error', () => { observer.disconnect(); box.replaceChildren(name); });
+  // A hidden panel can disappear without a resize.
+  if (typeof MutationObserver !== 'undefined') {
+    life = new MutationObserver(() => { if (!box.isConnected) close(); });
+    life.observe(doc, {childList:true, subtree:true});
+  }
   return box;
 }
 

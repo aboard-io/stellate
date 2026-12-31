@@ -5,6 +5,7 @@
 // Defines window.S88RoomCamera.
 (function (root) {
 'use strict';
+const Math = globalThis.Math;
 const TAU = Math.PI * 2, RAD = Math.PI / 180, FPS = 25;
 /** @param {number} v @param {number} lo @param {number} hi */
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -36,7 +37,12 @@ function lfo(L, beat, bpm) {
 }
 /** a lane as the engine reads it (Tabletop.cpp, laneAt) */
 function lane(l, pos, before) {
-  let i = 0; while (i < l.length && l[i] <= pos) i += 2; if (!i) return before; const a = l[i - 2], v = l[i - 1]; if (i >= l.length || l[i] - a > 1) return v; return v + (l[i + 1] - v) * (pos - a) / Math.max(1e-9, l[i] - a);
+  let i=0, end=l.length;
+  while(i<end) {
+    const mid=((i+end)>>>2)*2;
+    if(l[mid]<=pos) i=mid+2; else end=mid;
+  }
+  if (!i) return before; const a = l[i - 2], v = l[i - 1]; if (i >= l.length || l[i] - a > 1) return v; return v + (l[i + 1] - v) * (pos - a) / Math.max(1e-9, l[i] - a);
 }
 
 // Dimensions in cm, room axes [x,y,height]. The optical centre is the
@@ -53,7 +59,7 @@ const gap = (a,b,p) => {
 // Two supporting planes of a 61 degree cone clear every roll. In the
 // vertical section along pan, bound each rail (including its service
 // loop) by its two end boxes. The lower plane clears even a 24 cm leg.
-/** @param {{eye:TableVec3,crown:TableVec3,nodes:TableVec3[]}} rig */
+/** @param {{eye:TableVec3,crown:TableVec3,nodes:TableVec3[]}} rig @param {number} yaw */
 function travel(rig,yaw) {
   const {eye,crown}=rig, c=Math.cos(yaw), s=Math.sin(yaw);
   /** @param {TableVec3} p */
@@ -72,7 +78,7 @@ function travel(rig,yaw) {
   if(back<6) low=Math.max(low,-14*RAD);
   return {low,high,ok:low<=high && back>=-1e-6};
 }
-/** @param {ReturnType<typeof mount>} rig */
+/** @param {ReturnType<typeof mount>} rig @param {number} yaw @param {number} tilt */
 function stopped(rig,yaw,tilt) {
   const radial=Math.atan2(rig.eye[1]-rig.crown[1],rig.eye[0]-rig.crown[0]);
   const delta=clamp(Math.atan2(Math.sin(yaw-radial),Math.cos(yaw-radial)),-Math.PI/2,Math.PI/2);
@@ -93,7 +99,7 @@ function stopped(rig,yaw,tilt) {
  * @param {(id:string)=>number} v @param {(id:string)=>number} angle
  * @param {{slot:number,x:number,y:number,h:number,r:number}[]} obstacles
  * @param {{w:number,h:number,d:number}} [room] @param {TableVec3} [dock] */
-function mount(t, v, angle, obstacles, room, dock, heading=t.turn*RAD) {
+function mount(t, v, angle, obstacles, room, dock, heading=t.turn*RAD, legacy=false, sample=false) {
   const head=dock ? 1 : v('HEAD') || 1;
   const clearance=12*head;
   const edgeX=(room?.w||4000)/2-clearance, edgeY=(room?.d||4000)/2-clearance;
@@ -103,6 +109,8 @@ function mount(t, v, angle, obstacles, room, dock, heading=t.turn*RAD) {
   const pitch=dock ? 0 : clamp(angle('SHOULDER'),-55*RAD,55*RAD);
   const length=dock ? Math.hypot(dx,dy) : v('BOOM')+v('EXTEND');
   const ceiling=(room?.h || 1800)-6;
+  const fixed=legacy || !!dock, reach=dock ? 0 : v('JIB'), height=dock ? dock[2] : v('HIGH');
+  const inside = (/** @type {TableVec3} */ p) => Math.abs(p[0])<=edgeX && Math.abs(p[1])<=edgeY;
   // Both weights slide with their loads. Outer load 2 kg, weight 5 kg;
   // the balanced assembly and elbow weigh 8 kg, shoulder stack 20 kg.
   // The telescopes retract together against a wall, including on the return side.
@@ -112,23 +120,25 @@ function mount(t, v, angle, obstacles, room, dock, heading=t.turn*RAD) {
     // A fixed jib carries the upper deck. On folding, slide the deck
     // out just far enough that the hanging head cannot meet the column.
     const compact=r<.001, step=(compact ? 0 : 10)+Math.max(0,rise);
-    const drop=16*head, reach=dock ? 0 : v('JIB');
+    const drop=legacy ? Math.max(16,36-height) : 16*head;
     let u=reach*Math.cos(face), w=reach*Math.sin(face);
     const dx=u+first*Math.cos(yaw)+r*Math.cos(yaw+bend);
     const dy=w+first*Math.sin(yaw)+r*Math.sin(yaw+bend);
-    const radius=Math.hypot(dx,dy), minimum=14*head+14, extra=Math.max(0,minimum-radius);
+    const radius=Math.hypot(dx,dy), minimum=fixed ? 0 : 14*head+14, extra=Math.max(0,minimum-radius);
     const out=radius>.001 ? Math.atan2(dy,dx) : heading;
     u+=extra*Math.cos(out); w+=extra*Math.sin(out);
     // At a wall put the short jib on the inboard side of the shoe.
-    if(compact && (Math.abs(x+u)>edgeX || Math.abs(y+w)>edgeY)) {
+    if(!fixed && compact && (Math.abs(x+u)>edgeX || Math.abs(y+w)>edgeY)) {
       u=(x>0?-1:1)*minimum*Math.SQRT1_2;
       w=(y>0?-1:1)*minimum*Math.SQRT1_2;
     }
     const high=Math.min(ceiling+6-30*head,ceiling-Math.max(0,-rise)-step-drop-6);
-    const level=Math.max(12,8*head+4,Math.min(high,dock ? dock[2] : v('HIGH')+rise));
+    const level=fixed ? height : Math.max(12,8*head+4,Math.min(high,height+rise));
     const h=level+drop+step-rise;
     /** @type {TableVec3} */
-    const shoulder=[x+u,y+w,h], crown=[x,y,h+6];
+    const shoulder=[x+u,y+w,h];
+    /** @type {TableVec3} */
+    const crown=[x,y,h+6];
     const hinge=along(shoulder,yaw,first,h+rise);
     /** @type {TableVec3} */
     const elbow=[hinge[0],hinge[1],hinge[2]-step];
@@ -138,23 +148,23 @@ function mount(t, v, angle, obstacles, room, dock, heading=t.turn*RAD) {
     const tail=along(shoulder,yaw,-.4*first,h), trim=along(elbow,yaw+bend,-.4*r,elbow[2]);
     const nodes=[shoulder,hinge,elbow,wrist,eye,tail,trim,crown];
     let up=0;
-    if (!dock) for (const o of obstacles) {
+    const within=nodes.every(p => p===crown || inside(p));
+    if (!fixed && !sample && (within || compact)) for (const o of obstacles) {
       if(o.slot===t.slot) continue;
-      if(gap(tail,hinge,o)<o.r+5) up=Math.max(up,o.h+6-Math.min(h,hinge[2]));
-      if(gap(trim,wrist,o)<o.r+5) up=Math.max(up,o.h+6-elbow[2]);
-      if(gap(eye,eye,o)<o.r+clearance) up=Math.max(up,o.h+8*head+2-eye[2]);
+      if(o.h+6>Math.min(h,hinge[2])+up && gap(tail,hinge,o)<o.r+5) up=Math.max(up,o.h+6-Math.min(h,hinge[2]));
+      if(o.h+6>elbow[2]+up && gap(trim,wrist,o)<o.r+5) up=Math.max(up,o.h+6-elbow[2]);
+      if(o.h+8*head+2>eye[2]+up && gap(eye,eye,o)<o.r+clearance) up=Math.max(up,o.h+8*head+2-eye[2]);
     }
     // A wall-height neighbour cannot be overflown. Retract instead.
-    if(compact) up=Math.min(up,high-level);
+    if(!fixed && compact) up=Math.min(up,high-level);
     if(up) for(const p of nodes) p[2]+=up;
-    return {crown,shoulder,hinge,elbow,wrist,eye,tail,trim,yaw,bend,pitch,compact,nodes};
+    return {crown,shoulder,hinge,elbow,wrist,eye,tail,trim,yaw,bend,pitch,compact,nodes,within};
   }
   let q=build(1);
   /** @param {ReturnType<typeof build>} q */
-  const fits = q => q.crown[2]<=ceiling && q.hinge[2]<=ceiling && q.eye[2]+30*head<=ceiling+6 &&
-    travel(q,Math.atan2(q.eye[1]-y,q.eye[0]-x)).ok &&
-    q.nodes.every(p => p===q.crown || Math.abs(p[0])<=edgeX && Math.abs(p[1])<=edgeY);
-  if(!fits(q)) {
+  const fits = q => q.within && q.crown[2]<=ceiling && q.hinge[2]<=ceiling && q.eye[2]+30*head<=ceiling+6 &&
+    travel(q,Math.atan2(q.eye[1]-y,q.eye[0]-x)).ok;
+  if(!fixed && !sample && !fits(q)) {
     let lo=0, hi=1;
     q=build(0);
     for(let i=0;i<14;i++) {
@@ -165,7 +175,7 @@ function mount(t, v, angle, obstacles, room, dock, heading=t.turn*RAD) {
   /** @type {TableVec3} */
   const hub=[t.x,t.y,0];
   const feet=[];
-  for(let i=0;i<3;i++) {
+  if(!sample) for(let i=0;i<3;i++) {
     const angle=face+TAU*i/3;
     let r=24;
     while(r>6) {
@@ -188,59 +198,87 @@ function from(s, { bpm = 120, lfos = [], sways = [], routes = [] } = {}) {
   const X = T(), kind = t => X.kind(t.kind), trains = X.trains(s), thing = slot => X.at(s, slot), hands = s.things.filter(t => kind(t).main).slice(0, 8);
   const ways = t => sways.filter(q => q[0] === t.slot).concat(routes.flatMap(r => { const m = /^INSERT 1 P(\d)$/.exec(r.dst || ''), l = /^LFO ?(\d)$/.exec(String(root.S88?.MOD_SRCS?.[r.src] ?? r.src ?? '')); return m && l && hands[m[1] - 1] === t ? [[t.slot, kind(t).main, +l[1], r.amt]] : []; }));
   const moves = new Map(s.things.map(t => [t.slot, { lanes: (s.gestures || []).filter(g => g[0] === t.slot), ways: ways(t) }]));
+  // Resolve the dial definitions once, including the many fixed controls
+  // sampled on each substep of a wheel or a lazy follow.
+  const dials = new Map(s.things.map((/** @type {TableThing} */ t) => [t.slot, Object.fromEntries(kind(t).dials.map(d => {
+    const initial=t.set[d.id] ?? d.rest;
+    return [d.id,{d,initial,fixed:X.meant(d,initial)}];
+  }))]));
+  /** @param {TableThing} t @param {string} id */
+  const dial = (t,id) => dials.get(t.slot)[id];
   /** a dial, 0..100, with all that moves it */
   const raw = (t, id, pos) => {
-    let v = X.value(t, id); const m = pos == null ? null : moves.get(t.slot); if (!m) return v;
+    let v = t.set[id] ?? dial(t,id)?.d.rest ?? 0; const m = pos == null ? null : moves.get(t.slot); if (!m) return v;
     for (const g of m.lanes) if (g[1] === id) v = lane(g[2], pos, v);
     for (const [, key, n, amount] of m.ways) if (key === id && lfos[n - 1]) v = clamp(v + lfo(lfos[n - 1], pos / 4, bpm) * amount, 0, 100);
     return v;
   };
-  const value = (t, id, pos) => X.meant(X.dial(kind(t), id), raw(t, id, pos));
+  const value = (t, id, pos) => {
+    const entry=dial(t,id), v=raw(t,id,pos);
+    return v===entry.initial ? entry.fixed : X.meant(entry.d,v);
+  };
   /** the dials of a thing that the song moves */
   const moved = t => { const m = moves.get(t.slot); return [...new Set([...m.lanes.map(g => g[1]), ...m.ways.map(w => w[1])])]; };
   // A recorded pull is a ratchet, not an angle. Sample Flywheel.h on a
   // fixed grid and keep whole film frames. A fractional query (path or
   // lazy follow) never advances a saved frame. Seeking uses the same grid.
-  /** @type {Map<number,[number,number,number][]>} */
+  // Retain five seconds of nearby frames and over an hour of anchors.
+  // Both stores wrap. Frame zero is always available for older seeks.
+  const stride=128, capacity=1024;
+  /** @typedef {{frame:number,at:number,speed:number,hand:number}} Wheel */
+  /** @type {Map<number,{start:Wheel,recent:Wheel[],anchors:Wheel[]}>} */
   const rolls=new Map();
   /** @param {TableThing} t @param {number} pos */
   function flywheel(t,pos) {
     const rate=bpm/15, ticks=Math.max(0,pos*FPS/rate), n=Math.floor(ticks);
-    if(!Number.isFinite(ticks)) return [0,0];
-    let states=rolls.get(t.slot);
-    if(!states) {
-      const hand=value(t,'HAND',0);
-      states=[[hand,value(t,'BRAKE',0)?0:value(t,'SPEED',0)/15,hand]];
-      rolls.set(t.slot,states);
+    if(!Number.isSafeInteger(n+1)) return [0,0];
+    let roll=rolls.get(t.slot);
+    if(!roll) {
+      const start={frame:0,at:0,speed:value(t,'SPEED',0)/15,hand:value(t,'HAND',0)};
+      roll={start,recent:[start],anchors:[start]};
+      rolls.set(t.slot,roll);
     }
-    while(states.length<=n+1) {
-      const frame=states.length-1, last=states[frame];
-      if(!last) return [0,0];
-      let [at,speed,hand]=last;
-      const dt=1/(4*FPS);
-      for(let i=0;i<4;i++) {
-        const step=(4*frame+i+1)*dt*rate;
-        const next=value(t,'HAND',step), pull=(next-hand)/dt, mass=value(t,'WEIGHT',step);
-        const brake=value(t,'BRAKE',step), floor=brake?0:value(t,'SPEED',step)/15;
-        hand=next;
-        if(pull>speed) speed+=(Math.min(40,pull)-speed)*Math.min(1,dt*26/Math.sqrt(mass));
-        else if(speed>floor) speed-=Math.min(speed-floor,(speed*.55+.35)*dt/mass);
-        if(speed<floor) speed+=(floor-speed)*dt*2.5;
-        if(value(t,'BEAT',step) && speed>.05) {
-          const oct=Math.log2(speed/rate), k=clamp(Math.round(oct),-2,1);
-          if(Math.abs(oct-k)<.34) {
-            const target=rate*2**k, off=at-target*(4*frame+i)*dt;
-            speed+=((target-speed)*4-(off-Math.floor(off+.5))*9)*dt;
-          }
-        }
-        if(brake) {speed*=1-14*dt; if(speed<.02) speed=0;}
-        at+=speed*dt;
+    const {recent,anchors,start}=roll;
+    let state=recent[n%stride];
+    if(state?.frame!==n) {
+      state=start;
+      const base=n-n%stride, saved=anchors[base/stride%capacity];
+      if(saved?.frame===base) state=saved;
+      else for(const entry of anchors) {
+        if(entry && entry.frame<=n && entry.frame>state.frame) state=entry;
       }
-      states.push([at,speed,hand]);
     }
-    const a=states[n], b=states[n+1];
-    if(!a || !b) return [0,0];
-    return [mix(a[0],b[0],ticks-n),mix(a[1],b[1],ticks-n)];
+    let a=state, b=recent[(n+1)%stride];
+    if(state.frame<n || b?.frame!==n+1) {
+      let {at,speed,hand}=state;
+      for(let frame=state.frame;frame<=n;frame++) {
+        const dt=1/(4*FPS);
+        for(let i=0;i<4;i++) {
+          const step=(4*frame+i+1)*dt*rate;
+          const next=value(t,'HAND',step), pull=(next-hand)/dt, mass=value(t,'WEIGHT',step);
+          const brake=value(t,'BRAKE',step), floor=brake?0:value(t,'SPEED',step)/15;
+          hand=next;
+          if(pull>speed) speed+=(Math.min(40,pull)-speed)*Math.min(1,dt*26/Math.sqrt(mass));
+          else if(speed>floor) speed-=Math.min(speed-floor,(speed*.55+.35)*dt/mass);
+          if(speed<floor) speed+=(floor-speed)*dt*2.5;
+          if(value(t,'BEAT',step) && speed>.05) {
+            const oct=Math.log2(speed/rate), k=clamp(Math.round(oct),-2,1);
+            if(Math.abs(oct-k)<.34) {
+              const target=rate*2**k, off=at-target*(4*frame+i)*dt;
+              speed+=((target-speed)*4-(off-Math.floor(off+.5))*9)*dt;
+            }
+          }
+          if(brake) {speed*=1-14*dt; if(speed<.02) speed=0;}
+          at+=speed*dt;
+        }
+        const next={frame:frame+1,at,speed,hand};
+        recent[next.frame%stride]=next;
+        if(next.frame%stride===0) anchors[next.frame/stride%capacity]=next;
+        if(frame<n) a=next; else b=next;
+      }
+    }
+    if(!b) return [0,0];
+    return [mix(a.at,b.at,ticks-n),mix(a.speed,b.speed,ticks-n)];
   }
   /** where the first wheel of a train is, in steps of its rim, and how many a second (Mainspring.h) */
   const drive = (t, pos) => {
@@ -253,7 +291,8 @@ function from(s, { bpm = 120, lfos = [], sways = [], routes = [] } = {}) {
   /** a place on a thing, [along, how high, across], as [x, y, how high] in the room */
   const spot = (t, p) => { const a = t.turn * RAD, c = Math.cos(a), z = Math.sin(a); return [t.x + p[0] * c - p[2] * z, t.y + p[0] * z + p[2] * c, p[1]]; };
   // The grand opens on its treble side. Aim just aft of the hammer line.
-  const middle = (t,pos=null) => (t.kind==='piano' && value(t,'LID',pos)>=2 ? spot(t,[-67,90,-14]) : ['screen','cloth'].includes(t.kind) ? [t.x,t.y,Math.max(value(t,'RISE',pos),value(t,'SIZE',pos)*9/32+5)] : t.kind === 'camera' ? [t.x, t.y, value(t, 'HIGH', null)] : [t.x, t.y, kind(t).size[2] * 0.55]);
+  /** @param {TableThing} t @param {number|null} pos */
+  const middle = (t,pos=null,old=false) => (!old && t.kind==='piano' && value(t,'LID',pos)>=2 ? spot(t,[-67,90,-14]) : ['screen','cloth'].includes(t.kind) ? [t.x,t.y,Math.max(value(t,'RISE',pos),value(t,'SIZE',pos)*9/32+5)] : t.kind === 'camera' ? [t.x, t.y, value(t, 'HIGH', null)] : [t.x, t.y, kind(t).size[2] * 0.55]);
   const aimed = (t, pos) => { const n = Math.round(value(t, 'AIM', pos)) - 1; return n >= 0 && n !== t.slot ? thing(n) : null; };
   /** its lens at the eyepiece of a kaleidoscope (where that is: ui/table/things/kaleidoscope/look.js) */
   const NEARLY = 17, PITCH = 0.306, eyepiece = o => ({ eye: spot(o, [0, 27 + Math.sin(PITCH) * NEARLY, 14 + Math.cos(PITCH) * NEARLY]), to: spot(o, [0, 27 - Math.sin(PITCH) * 25, 14 - Math.cos(PITCH) * 25]) });
@@ -266,43 +305,63 @@ function from(s, { bpm = 120, lfos = [], sways = [], routes = [] } = {}) {
   /** @param {TableThing} t @param {string} id @param {number|null} pos */
   function joint(t,id,pos) {
     const v=(/** @type {string} */ k)=>value(t,k,pos), source=v(id+'FROM'), ratio=v(id+'RATE');
+    if(!ratio) return v(id)*RAD;
     const phase=turned(source ? source-1 : t.slot,pos)*TAU*ratio/v('GEARED');
     const arc=v(id+'ARC')*RAD;
     // Bounded axles run on a crank even with the stops fully open.
     const span=arc || (id==='SHOULDER' ? 55*RAD : id==='TILT' ? 85*RAD : 0);
     return v(id)*RAD+(span ? span*Math.sin(phase) : phase);
   }
+  const cameraKind=X.kind('camera');
+  const crane=cameraKind.dials.slice(cameraKind.nativeCount).map(d=>d.id);
+  /** @param {TableThing} t */
+  const legacy=t=>!crane.some(id=>id in t.set) && !moved(t).some(id=>crane.includes(id));
+  // Full constraints for the picture. Historical targets follow the
+  // commanded motion without solving collisions or placing feet again.
+  const places=new Map(), samples=new Map();
   /** @param {TableThing} t @param {number|null} pos */
-  function place(t,pos) {
+  function place(t,pos,sample=false) {
+    const cache=sample?samples:places;
+    let byTime=cache.get(t);
+    if(!byTime) cache.set(t,byTime=new Map());
+    if(byTime.has(pos)) return byTime.get(pos);
     const o=aimed(t,pos), v=(/** @type {string} */ id)=>value(t,id,pos);
     const dock=o?.kind==='kaleidoscope' && v('THROUGH') ? eyepiece(o) : null;
     const heading=o ? Math.atan2(o.y-t.y,o.x-t.x) : t.turn*RAD;
-    const rig=mount(t,v,id=>joint(t,id,pos),obstacles,s.room,dock?.eye,heading);
-    return {rig,eye:rig.eye,dock,on:o};
+    const old=legacy(t);
+    const rig=mount(t,v,id=>joint(t,id,pos),obstacles,s.room,dock?.eye,heading,old,sample);
+    const q={rig,eye:rig.eye,dock,on:o,old};
+    byTime.set(pos,q);
+    return q;
   }
   /** @param {TableThing} t @param {number|null} pos */
-  function now(t,pos) {
-    const q=place(t,pos), {eye,dock,on:o}=q;
+  function now(t,pos,sample=false) {
+    const q=place(t,pos,sample), {eye,dock,on:o,old}=q;
     if(dock) return {...q,to:dock.to};
+    if(old) return {...q,to:o ? middle(o,null,true) : along([t.x,t.y,eye[2]],t.turn*RAD,60,eye[2]*.7)};
     if(value(t,'PATH',pos)) {
       const p=pos??0, delta=beatOf(1,bpm)*4;
-      const d=sub(place(t,p+delta).eye,place(t,Math.max(0,p-delta)).eye);
+      const d=sub(place(t,p+delta,sample).eye,place(t,Math.max(0,p-delta),sample).eye);
       if(Math.hypot(...d)>1e-7) return {...q,to:unit(d).map((v,i)=>(eye[i]??0)+60*v)};
     }
-    const to=o ? (o.kind==='camera' ? place(o,pos).eye : middle(o,pos)) :
+    const to=o ? (o.kind==='camera' ? place(o,pos,sample).eye : middle(o,pos)) :
       along(eye,t.turn*RAD,60,eye[2]*.7);
     return {...q,to};
   }
   /** @param {TableThing} t @param {number|null} pos */
-  function pose(t,pos) {
+  function pose(t,pos,shared=false) {
+    if(!shared) { places.clear(); samples.clear(); }
     const q=now(t,pos), lazy=pos!=null && !q.dock ? value(t,'LAZY',pos) : 0;
     /** @type {TableVec3} */
     let to=[q.to[0],q.to[1],q.to[2]];
-    if(lazy>.05 && (!q.on || value(t,'PATH',pos) || ['camera','screen','cloth'].includes(q.on.kind) || moved(t).includes('AIM'))) {
+    const train=trains[t.slot];
+    if(pos!=null && lazy>.05 && (q.old ? moved(t).length || train && train.root!==t.slot :
+        !q.on || value(t,'PATH',pos) || ['camera','screen','cloth'].includes(q.on.kind) || moved(t).includes('AIM'))) {
       let sum=0;
       to=[0,0,0];
-      for(let i=0;i<24;i++) {
-        const f=(i+.5)/24,w=Math.exp(-3*f)*(1-f),p=now(t,Math.max(0,pos-f*lazy*3)).to;
+      const count=q.old ? 24 : 8;
+      for(let i=0;i<count;i++) {
+        const f=(i+.5)/count,w=Math.exp(-3*f)*(1-f),p=now(t,Math.max(0,pos-f*lazy*3),true).to;
         sum+=w;
         to=[to[0]+p[0]*w,to[1]+p[1]*w,to[2]+p[2]*w];
       }
@@ -311,7 +370,7 @@ function from(s, { bpm = 120, lfos = [], sways = [], routes = [] } = {}) {
     const d=sub(to,q.eye), far=Math.max(1,Math.hypot(...d));
     const pan=Math.atan2(d[1],d[0])+(q.dock?0:joint(t,'PAN',pos));
     const pitch=clamp(Math.atan2(d[2],Math.hypot(d[0],d[1]))+(q.dock?0:joint(t,'TILT',pos)),-Math.PI/2,Math.PI/2);
-    const {yaw,tilt}=stopped(q.rig,pan,pitch);
+    const {yaw,tilt}=q.old || q.dock ? {yaw:pan,tilt:clamp(pitch,-1.5,1.5)} : stopped(q.rig,pan,pitch);
     const roll=joint(t,'ROLL',pos), c=Math.cos(yaw), z=Math.sin(yaw);
     // Up in renderer order (x,height,y), defined even looking straight down.
     const a=-Math.sin(tilt)*Math.cos(roll), b=Math.sin(roll);
@@ -323,11 +382,16 @@ function from(s, { bpm = 120, lfos = [], sways = [], routes = [] } = {}) {
   /** picture number `frame` of the film: { frame, secs, pos, table, told, cameras: { slot: { eye, to, far, lens, focus, open, light } } }. told is as
    *  the engine tells it, as much of it as the song alone can say: how its wheels stand. (A marble that rolls, a hammer on its way down: at rest) */
   /** @param {number} frame */
-  const snapshot = frame => {
+  const picture = frame => {
+    places.clear(); samples.clear();
     const pos = beatOf(frame, bpm) * 4, table = !restless ? calm : { ...calm, things: s.things.map(t => { const l = moved(t); return l.length ? { ...t, set: { ...t.set, ...Object.fromEntries(l.map(id => [id, raw(t, id, pos)])) } } : t; }) };
     const told = { exact: true, pos, loose: [], things: Array.from({ length: size }, (_, i) => { const t = thing(i), d = t && kind(t).gear ? drive(t, pos) : [0, 0]; return [0, 0, 0, d[0], d[1] || 0.01]; }) }; // (never quite still: a long step then sets every wheel where it is, and does not lead it there)
-    return { frame, secs: frame / FPS, pos, table, told, on: self, cameras: Object.fromEntries(cameras().map(t => [t.slot, { ...pose(t, pos), focus: value(t, 'FOCUS', pos), open: value(t, 'OPEN', pos) / 100, light: 2 ** value(t, 'LIGHT', pos) }])) };
+    return { frame, secs: frame / FPS, pos, table, told, on: self, cameras: Object.fromEntries(cameras().map(t => [t.slot, { ...pose(t, pos,true), focus: value(t, 'FOCUS', pos), open: value(t, 'OPEN', pos) / 100, light: 2 ** value(t, 'LIGHT', pos) }])) };
   };
+  /** @type {ReturnType<typeof picture> | undefined} */
+  let last;
+  /** @param {number} frame */
+  const snapshot = frame => last?.frame===frame ? last : (last=picture(frame));
   // Sample each driven axle independently so reversing a train or changing
   // its reduction never makes the framing depend on the current song time.
   /** @param {TableThing} t */
@@ -355,6 +419,7 @@ function from(s, { bpm = 120, lfos = [], sways = [], routes = [] } = {}) {
       const n=Math.ceil(span/15)*2;
       return Array.from({length:n+1},(_,i)=>(mid-span+2*span*i/n)*RAD);
     };
+    places.clear();
     const base=place(t,0);
     if(base.dock) return [base.rig];
     const rounds=angles('ROUND'), elbows=angles('ELBOW'), lifts=angles('SHOULDER');
@@ -519,18 +584,20 @@ const Camera = root.S88RoomCamera = { guest, frame, finder, FPS, frameAt, beatOf
   live() {
     const song=root.S88?.song;
     if(!song) return null;
-    const is=[song.tracks,song.optics,song.bpm];
+    const is=[song.tracks,song.optics,song.bpm,song.tapeTable];
     if(is.some((v,i)=>v!==key[i])) {key=is;its=at(song);}
     if(!its) return null;
     const step=root.S88.heardSteps?.() ?? root.S88.status?.tabletop?.pos ?? 0;
-    return {on:its,pos:beatOf(frameAt(step/4,its.bpm),its.bpm)*4};
+    const frame=frameAt(step/4,its.bpm);
+    return {on:its,frame,pos:beatOf(frame,its.bpm)*4};
   },
   /** The look uses the same joints in local (x,height,z) coordinates. */
   /** @param {StandThingArg} t @returns {CameraStandPose} */
   stands(t) {
-    const q=Camera.taking || Camera.live(), o=q?.on.thing(t.slot);
+    const q=Camera.taking || Camera.live(), saved=q?.on.thing(t.slot);
+    const o=!Camera.taking && t.posed && saved ? {...saved,x:t.posed.x,y:t.posed.y,turn:t.posed.turn} : saved;
     const live=o?.kind==='camera', a=live ? o.turn*RAD : 0, c=Math.cos(a), z=Math.sin(a);
-    const p=live ? q.eyes?.[t.slot] || q.on.pose(o,q.pos) : null;
+    const p=live ? q.eyes?.[t.slot] || (o===saved && q.frame!=null ? q.on.snapshot(q.frame).cameras[t.slot] : q.on.pose(o,q.pos)) : null;
     const rig=p?.rig || mount({x:0,y:0,turn:0},t.v,id=>t.v(id)*RAD,[]);
     /** @param {TableVec3} p @returns {TableVec3} */
     const own=([x,y,h])=>{

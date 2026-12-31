@@ -20,7 +20,7 @@ function open(screen, height, id, pad=false, live=false) {
     Object.assign(patch.mod[1],{src:1,dst:'OP A TABLE Z',amt:20});
     patch.lfo[0].shape=2;
   }
-  if (pad) { tr.mode=3; tr.kit=[M.patch({}),patch]; }
+  if (pad) { patch.name='PAD ONE'; tr.mode=3; tr.kit=[M.patch({}),patch]; }
   else tr.patch=patch;
   assert.ok(Doc.load(song));
   const phone = screen <= 820, width = phone ? screen : screen - 253;
@@ -28,28 +28,38 @@ function open(screen, height, id, pad=false, live=false) {
   const unit = phone ? 45 : 36, side = phone ? 12 : 18;
   /** @type {(rows:{contentRect:{width:number,height:number}}[])=>void} */
   let size = () => assert.fail('no portrait');
+  const observers=new Set(), removals=new Set();
   const page = glass(['ui/kit/hold.js','ui/kit/plain.js','ui/kit/controls.js','ui/instrument-photos.js',
     'ui/kit/model-pictures.js','ui/kit/model-lab.js','ui/mod-table.js','ui/mod-live.js','ui/daw-grid.js','ui/instrument-name.js','ui/daw-devices.js'], {
     innerWidth:screen, innerHeight:height, S88:M, S88Doc:Doc, S88App:A, S88Ops:O,S88Schema:Reflect.get(window,'S88Schema'),
     S88InstrumentKit:kit, S88Instruments:{of:()=>null}, S88Hosts:{at:()=>null}, S88D:{filterCurve:()=>()=>.5}, S88L10n:{t:String,fromKey:String,number:String},
+    S88SynthIcons:{of:()=>({id:'keys',name:'Keys'})}, S88DawRacks:()=>({card:()=>null}),
     S88DawMixing:()=>({}), S88DawTracks:{isLevel:()=>false},
     S88Frames:{alone:(/** @type {HTMLElement} */ el)=>el,each(){}},
     matchMedia:()=>({matches:false,addEventListener(){}}),
     ResizeObserver:class {
       /** @param {typeof size} fn */
       constructor(fn) { size=fn; }
-      observe() {}
+      observe() { observers.add(this); }
+      disconnect() { observers.delete(this); }
+    },
+    MutationObserver:class {
+      /** @param {()=>void} fn */
+      constructor(fn) { this.check=fn; }
+      observe() { removals.add(this.check); }
+      disconnect() { removals.delete(this.check); }
     },
     getComputedStyle:()=>({paddingTop:'3',paddingBottom:String(side),paddingLeft:String(side),paddingRight:String(side),
       getPropertyValue:(/** @type {string} */ prop)=>prop==='--unit'?String(unit):'6'})
   });
   const {win,root}=page;
+  Reflect.set(win,'KeyboardEvent',Reflect.get(win,'Event'));
   const grid=Reflect.get(win,'S88DawGrid')({U:{open:new Set()}});
   /** @type {HTMLElement[]} */
   const made=[];
   const device=Reflect.get(win,'S88DawDevices')({
     U:{t:0,pad:1,open:new Set()},TR:{midiInto:()=>-1},nice:String,tint:String,color:String,
-    edit:A.editBy, soundCards:()=>[],
+    edit:A.editBy, soundCards:()=>[], Z:{instrument:()=>[]},
     K(/** @type {string} */ label,/** @type {string[]} */ path,/** @type {object} */ options) {
       const bar=Reflect.get(win,'S88Controls').control({label,id:path.join('.'),k:path.at(-1),...options});
       made.push(bar);
@@ -91,7 +101,7 @@ function open(screen, height, id, pad=false, live=false) {
   assert.ok(iw<=w+.01 && ih<=h+.01);
   if(phone) assert.equal(iw,w);
   console.log(screen,height,'image',iw,ih,'controls',controls,rows);
-  return {...page,bars,grips,size,img,w,ih,redraw:()=>{made.length=0; device.draw(root); return made;}};
+  return {...page,observers,removals,bars,grips,size,img,w,ih,redraw:()=>{made.length=0; device.draw(root); return made;}};
 }
 
 test('whole dock at three sizes and after enlarging',()=>{
@@ -126,11 +136,14 @@ test('all 44 px targets stay apart and off the image at both limits',()=>{
   }
   const plain=pictures.portrait({src:'still.webp'},'Still',[]);
   assert.equal(plain.querySelector('.ml-grip'),null);
+  plain.querySelector('img').dispatchEvent(new (Reflect.get(win,'Event'))('error'));
+  assert.equal(plain.textContent,'Still');
 });
 
 test('the selected pad and the piano use their own paths, live readings and one undo',()=>{
   for(const pad of [false,true]) {
-    const {hand,key,bars,grips}=open(390,844,pad?'taiko':'concert-grand',pad);
+    const {hand,key,bars,grips,img}=open(390,844,pad?'taiko':'concert-grand',pad);
+    if(pad) assert.equal(img.getAttribute('alt'),'PAD ONE');
     const bar=bars[0], grip=grips[0];
     assert.equal(grip.getAttribute('aria-label'),bar.getAttribute('aria-label'));
     assert.ok(bar.dataset.k.startsWith(pad?'tracks.0.kit.1.instrument.controls.':'tracks.0.patch.instrument.controls.'));
@@ -189,7 +202,7 @@ test('every non-seed instrument supplies a whole body and eight working settings
     assert.ok(settings.every(x=>!x.reason && x.binding.max>x.binding.min),id);
     total++;
   }
-  assert.equal(total,165);
+  assert.equal(total,170);
   assert.equal(pictures.photo({type:'OSC',wave:0}),null);
 });
 
@@ -212,7 +225,7 @@ test('stock model kits resolve the selected pad after rendering, even with a sha
 });
 
 test('Play mounts eight live grips and follows changes from the host',()=>{
-  const {win,root,key}=open(1440,900,'concert-grand');
+  const {win,root,key,hand}=open(1440,900,'concert-grand');
   const spec=kit.instrumentRegistry['concert-grand']?.spec;
   assert.ok(spec);
   const values=kit.createInstrument(spec).controls;
@@ -226,6 +239,10 @@ test('Play mounts eight live grips and follows changes from the host',()=>{
   assert.equal(grips[0].getAttribute('aria-valuenow'),'34');
   grips[0].focus(); key('ArrowUp');
   assert.equal(values.hardness,35);
+  const drag=hand().down(grips[0],0,0).move(.01,.01);
+  assert.ok(grips[0].classList.contains('mp-lit'));
+  drag.up();
+  assert.ok(!grips[0].classList.contains('mp-lit'));
 });
 
 test('rest, pointer, keyboard and the corner switch leave handles accessible throughout',()=>{
@@ -240,6 +257,7 @@ test('rest, pointer, keyboard and the corner switch leave handles accessible thr
     assert.equal(grip.getAttribute('role'),'slider');
     assert.equal(grip.getAttribute('tabindex'),'0');
     assert.equal(grip.getAttribute('aria-hidden'),null);
+    for(const part of ['i','.mp-label']) assert.equal(grip.querySelector(part).getAttribute('aria-hidden'),'true');
     assert.equal(grip.querySelector('.mp-label').textContent,grip.getAttribute('aria-label'));
   }
   const Event=Reflect.get(win,'Event');
@@ -349,7 +367,7 @@ test('every main slider renders its declared shared icon for all instruments',()
       total++;
     }
   }
-  assert.equal(total,172*8);
+  assert.equal(total,177*8);
 });
 
 test('phone headers stay on one line and both kinds of slider have the same inset',()=>{
@@ -366,4 +384,67 @@ test('phone headers stay on one line and both kinds of slider have the same inse
   assert.match(sheet,/\.mp-card \.g-sec > header:has\(\.instrument-name\) \{ flex-wrap: nowrap/);
   assert.match(sheet,/\.mp-card \.instrument-name \.instrument-label \{[^}]*white-space: nowrap; text-overflow: ellipsis/);
   assert.match(sheet,/@container portrait \(width < 960px\) \{\s*\.mp-card \.rg-pic \{ display: none \}\s*\.mp-card \.rg-pile > \.rg > b \{ padding-inline-start: 9px/);
+});
+
+test('a raw PIANO stays in the ordinary sound editor without drum bindings',()=>{
+  const {root,redraw}=open(1440,900,'concert-grand');
+  const song=M.initSong(1), patch=M.patch({});
+  patch.ops[0].type='PIANO';
+  song.tracks[0].patch=patch;
+  assert.ok(Doc.load(song));
+  assert.equal(kit.instrumentId(M.song.tracks[0].patch),null);
+  assert.equal(redraw().length,0);
+  assert.equal(root.querySelector('.mp-portrait'),null);
+  assert.ok(root.querySelector('.dvface'));
+});
+
+test('redraw, resize after removal and close release observers and touch timers',()=>{
+  const {win,hand,root,redraw,observers,removals,size}=open(390,844,'trumpet');
+  const later=Reflect.get(win,'setTimeout'), clear=Reflect.get(win,'clearTimeout');
+  const timers=new Set();
+  Reflect.set(win,'setTimeout',(/** @type {()=>void} */ fn,/** @type {number} */ ms)=>{
+    const id=later(fn,ms);
+    if(ms===3000) timers.add(id);
+    return id;
+  });
+  Reflect.set(win,'clearTimeout',(/** @type {number} */ id)=>{timers.delete(id);clear(id);});
+  hand('touch').down(root.querySelector('.mp-portrait'),5,5).up();
+  assert.equal(timers.size,1);
+  for(let i=0;i<5;i++) {
+    redraw();
+    if(!i) size([{contentRect:{width:10,height:10}}]);
+    for(const check of removals) check();
+    assert.equal(observers.size,1);
+    assert.equal(removals.size,1);
+    assert.equal(timers.size,1);
+  }
+  root.replaceChildren();
+  for(const check of removals) check();
+  assert.equal(observers.size+removals.size+timers.size,0);
+});
+
+test('grips use native keyboard steps and settle, and disabled controls ignore fingers and keys',()=>{
+  const {win,root,key,hand}=open(390,844,'trumpet');
+  const pictures=Reflect.get(win,'S88ModelPictures'), plain=Reflect.get(win,'S88Plain');
+  for(const max of [10,10000]) for(const disabled of [false,true]) {
+    let done=0;
+    const bar=plain.range({label:'Time',min:0,max,step:.1,value:0,disabled,
+      curve:{from:(/** @type {number} */ v)=>Math.sqrt(v/max),to:(/** @type {number} */ f)=>max*f*f},
+      set(){},done(){done++;}});
+    const box=pictures.portrait({src:'test',points:[[320,200]]},'Test',[bar]);
+    root.replaceChildren(bar,box);
+    const grip=box.querySelector('.ml-grip');
+    assert.equal(grip.getAttribute('tabindex'),String(bar.tabIndex));
+    assert.equal(grip.getAttribute('aria-disabled'),bar.getAttribute('aria-disabled'));
+    grip.focus(); key('ArrowRight');
+    assert.equal(bar.stands(),disabled?0:max/100);
+    assert.equal(done,disabled?0:1);
+    if(disabled) {
+      key('End');
+      hand().down(grip,0,0).move(60,-60).up();
+      hand().down(box,160,144).move(220,84).up();
+      assert.equal(bar.stands(),0);
+      assert.equal(done,0);
+    }
+  }
 });
