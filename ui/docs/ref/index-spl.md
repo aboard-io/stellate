@@ -1414,6 +1414,15 @@ This index lists every function, library function, command and block word of SPL
 - [instrument.saveAs](cmd-additional.md#instrument-saveas), More SPL commands
 - [instrument.state](cmd-additional.md#instrument-state), More SPL commands
 - [instrument.step](cmd-additional.md#instrument-step), More SPL commands
+- [intel.canvas](cmd-additional.md#intel-canvas), More SPL commands
+- [intel.era](cmd-additional.md#intel-era), More SPL commands
+- [intel.ir](cmd-additional.md#intel-ir), More SPL commands
+- [intel.notation](cmd-additional.md#intel-notation), More SPL commands
+- [intel.performance](cmd-additional.md#intel-performance), More SPL commands
+- [intel.performer](cmd-additional.md#intel-performer), More SPL commands
+- [intel.room](cmd-additional.md#intel-room), More SPL commands
+- [intel.show](cmd-additional.md#intel-show), More SPL commands
+- [intel.vocal](cmd-additional.md#intel-vocal), More SPL commands
 - [interface227](lib-west200-generators.md#interface227), The west200-generators library
 - [interface961](lib-cabinet-control.md#interface961), The cabinet-control library
 - [interval](lib-pitch.md#interval), The pitch library
@@ -1495,6 +1504,8 @@ This index lists every function, library function, command and block word of SPL
 ## L
 
 - [lab_view](lib-sdk.md#lab-view), The sdk library
+- [lab.list](cmd-additional.md#lab-list), More SPL commands
+- [lab.put](cmd-additional.md#lab-put), More SPL commands
 - [ladder](lib-east.md#ladder), The east library
 - [ladder](lib-euro-shapers.md#ladder), The euro-shapers library
 - [LADDER](words-dsp.md#ladder), Sound program nodes
@@ -3182,6 +3193,7 @@ This index lists every function, library function, command and block word of SPL
 - [song.init](cmd-song.md#song-init), Song and file commands
 - [song.key](cmd-song.md#song-key), Song and file commands
 - [song.line](cmd-song.md#song-line), Song and file commands
+- [song.lineExplain](cmd-song.md#song-lineexplain), Song and file commands
 - [song.load](cmd-song.md#song-load), Song and file commands
 - [song.master](cmd-song.md#song-master), Song and file commands
 - [song.meter](cmd-song.md#song-meter), Song and file commands

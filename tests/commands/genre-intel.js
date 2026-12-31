@@ -4,8 +4,8 @@
 /** @typedef {{ type: string, irId?: string, mix?: number, p?: number[] }} Slot @typedef {{ name?: string, inserts?: Slot[] }} TestBus */
 /** @typedef {{ name: string, inserts?: Slot[], mic?: { name: string }, spaceLfo?: object }} TestTrack @typedef {Record<string, string | number | boolean>} Args */
 /** @typedef {{ members: number[], place: { ir: string }, room?: string, performer: { ornament?: string, amount?: number }, notation: { font?: string }, canvas: { paper?: string }, vocal: { breath?: number }, performance: { fours?: boolean } }} TestBand */
-/** @typedef {{ tracks: TestTrack[], buses: TestBus[], band: TestBand, stage?: object, tuning: { scale: number[] }, mix: { inserts?: Slot[] }, console: { era?: string } }} TestSong */
-/** @typedef {{ song: TestSong, band: { moreLike(s: TestSong, o: { genre: string, amount: number, seed: number }): TestSong } }} TestModel */
+/** @typedef {{ tracks: TestTrack[], buses: TestBus[], band: TestBand, stage?: object, tuning: { scale: number[] }, mix: { inserts?: Slot[] }, console: { era?: string, name?: string } }} TestSong */
+/** @typedef {{ song: TestSong, band: { moreLike(s: TestSong, o: { genre: string, amount: number, seed: number }): TestSong, genres(): { name: string }[] } }} TestModel */
 /** @typedef {{ exec(id: string, args: Args): unknown, tipOf(id: string): string }} TestCommands @typedef {{ dispatch(ops: object[], o: { label: string }): boolean, undo(): void }} TestDoc */
 /** @typedef {{ bandMake(name: string, seed: number): Promise<TestSong>, replaceSong(s: TestSong, label: string): boolean }} TestApp @typedef {{ say(x: string): void }} TestHost */
 /** @typedef {{ (value: unknown, why?: string): void, strictEqual(a: unknown, b: unknown, why?: string): void, notStrictEqual(a: unknown, b: unknown, why?: string): void }} Assert */
@@ -132,7 +132,7 @@ module.exports = (H, assert) => {
       return l.join('\n');
     };
     const room = dials(M.song.buses);
-    assert(/Main/.test(await run('lab verblab ir=jazz-club mix=30 main')));
+    assert(/main mix/.test(await run('lab verblab ir=jazz-club mix=30 main')));
     assert((M.song.mix.inserts || []).some((/** @type {Slot} */ x) => x.irId === 'jazz-club' && x.mix === 30));
     assert.strictEqual(dials(M.song.buses), room, 'the song\'s own room is not touched');
     takes = false;
@@ -170,6 +170,23 @@ module.exports = (H, assert) => {
     assert(/petaluma/.test(kept) && /trading fours/.test(kept), l.join('\n'));
     assert(!l.some(x => x !== kept && /petaluma|trading/i.test(x)));
     for (const k of ['room', 'notation', 'canvas', 'performance', 'vocal']) assert(/Nothing uses it yet/.test(String(C.tipOf('intel.' + k))), k);
+  };
+  T['genre-intel: the console comes off a new song of any genre'] = async () => {
+    /** @type {string[]} */
+    const no = [];
+    const Doc = win.S88Doc, was = Doc.onRefused;
+    try {
+      for (const { name: g } of B.genres().filter((x, i) => i % 12 === 0 || x.name === 'HOUSE')) {
+        A.replaceSong(await A.bandMake(g, 7), 'NEW');
+        await H.tick(1);
+        if (!M.song.console) continue;
+        Doc.onRefused = (/** @type {string} */ why) => { no.push(g + ': ' + why); };
+        await C.exec('mix.consoleOff', {});
+        await H.tick(1);
+        if (M.song.console?.name) no.push(g + ': still on');
+      }
+    } finally { Doc.onRefused = was; }
+    assert.strictEqual(no.join('; '), '');
   };
   return T;
 };

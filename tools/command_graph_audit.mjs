@@ -106,8 +106,8 @@ for (const cmd of replSpecs) {
     continue;
   }
   const re = new RegExp(`\\[[^\\]\\n]*'${cmd}'[^\\]\\n]*\\]\\.includes\\(cmd\\)|cmd === '${cmd}'|'${cmd}'\\s*\\|\\||\\|\\|\\s*cmd === '${cmd}'|case '${cmd}'`);
-  // (`lines` lists the one-line songs: ui/repl-line.js takes it first)
-  const list = cmd === 'lines' && /\/\^lines\?/.test(lineSrc);
+  // (`lines` and `explain` are about the one-line songs: ui/repl-line.js takes them first)
+  const list = cmd === 'lines' && /\/\^lines\?/.test(lineSrc) || cmd === 'explain' && /\^\(?explain/.test(lineSrc);
   if (list || re.test(runBody)) {
     replBreakdown.native++;
   } else {

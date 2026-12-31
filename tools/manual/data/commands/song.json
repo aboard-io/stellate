@@ -9,6 +9,17 @@
   "documents"
  ],
  "commands": {
+  "song.lineExplain": {
+   "about": "Says what each piece of a song in one line does. The song does not change.",
+   "args": {
+    "text": "The line. [A song in one line](../one-line.md) tells how it is written."
+   },
+   "example": "song.lineExplain text=\"Am 126; acid:a2 a1 c2 xDB\"",
+   "see": [
+    "one-line",
+    "song.line"
+   ]
+  },
   "song.line": {
    "about": "Makes a whole song from one line of text, or adds one part to the song that is open. This is the line that the prompt takes.",
    "args": {

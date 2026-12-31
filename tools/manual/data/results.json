@@ -2115,6 +2115,7 @@
  "a322eac5fcfa": "song.tracks[2].patterns length: was 2, now 1\nsong.tracks[2].cur: was 1, now 0",
  "a32566e544bf": "song.tracks[1].patterns[0].lanes[0].vals[0]: was 20, now 8\nsong.tracks[1].patterns[0].lanes[0].vals[1]: was 77, now 15\nsong.tracks[1].patterns[0].lanes[0].vals[2]: was 38, now 22\nsong.tracks[1].patterns[0].lanes[0].vals[3]: was 42, now 29\nand 12 more changes",
  "a3501e1e41e2": "song.io: added a map",
+ "a355f87209d1": "",
  "a35b987b0a25": "0st false\n+2st true\n0st false",
  "a372b980d23c": "song.scale: was \"MINOR\", now \"DORIAN\"",
  "a37c04f03022": "",

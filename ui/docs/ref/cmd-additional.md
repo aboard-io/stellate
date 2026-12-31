@@ -277,6 +277,94 @@ instrument.step by=WHOLE [track=WHOLE]
 
 Step through the presets of this instrument, yours after the ones that came with it.
 
+## intel.canvas
+
+```text
+intel.canvas [paper=TEXT] [density=TEXT]
+```
+
+Keep a paper and a density for the Handwriting Canvas with the song. Nothing uses it yet.
+
+## intel.era
+
+```text
+intel.era value=TEXT
+```
+
+Finish the song the way records of a time were finished (as MASTER does).
+
+## intel.ir
+
+```text
+intel.ir value=TEXT [mix=NUMBER] [track=WHOLE]
+```
+
+Put a recorded room in VERBLAB by its name (concert-hall, jazz-club, spring-tank): in the song’s own room, or on a track.
+
+## intel.notation
+
+```text
+intel.notation [font=TEXT] [accidentals=TEXT] [repeats=TEXT]
+```
+
+Keep a music font, a way to write quarter tones and a way to write repeats with the song. Nothing uses it yet.
+
+## intel.performance
+
+```text
+intel.performance [mode=TEXT] [fours=TRUE] [tap_bars=WHOLE]
+```
+
+Keep how closely playing is judged, and whether to trade fours with the song. Nothing uses it yet.
+
+## intel.performer
+
+```text
+intel.performer [profile=TEXT] [amount=NUMBER] [ornament=TEXT] [timing=TEXT] [articulation=TEXT]
+```
+
+Tune Rast or Bayati a region’s way: a profile, and how much of it. Ornament, timing and articulation are kept, and nothing uses them yet.
+
+## intel.room
+
+```text
+intel.room value=TEXT
+```
+
+Keep the name of a Studio Template with the song. Nothing uses it yet.
+
+## intel.show
+
+```text
+intel.show
+```
+
+Read the song’s mix, stage, microphones, tuning and labs, and what its genre keeps with it.
+
+## intel.vocal
+
+```text
+intel.vocal [style=TEXT] [breath=NUMBER] [vibrato=NUMBER] [register=TEXT]
+```
+
+Keep a way of singing with the song. Nothing uses it yet.
+
+## lab.list
+
+```text
+lab.list
+```
+
+List all 10 Effect Labs, Voice Lab, and Handwriting Canvas with controls and help links.
+
+## lab.put
+
+```text
+lab.put type=TEXT [track=WHOLE] [ir=TEXT] [mix=NUMBER] [main=TRUE]
+```
+
+Put an Effect Lab on the track in front, on track t, or on the main mix (main=true). An IR goes in the VERBLAB that is there, or in a new one.
+
 ## live.clip
 
 ```text

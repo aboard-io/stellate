@@ -80,7 +80,7 @@ Use Keys for a played part that needs no lookahead.
 
 ## Preset folders
 
-Press the preset name to browse. Use the arrows to compare sounds on the same phrase.
+Open the preset name to browse 29 presets. Use the arrows to step through sounds while the same phrase plays.
 
 Table: A starting point in each Pitchlab folder
 

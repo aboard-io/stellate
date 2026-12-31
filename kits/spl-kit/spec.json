@@ -6077,6 +6077,45 @@
       "by",
       "track"
     ],
+    "intel.canvas": [
+      "paper",
+      "density"
+    ],
+    "intel.era": [
+      "value"
+    ],
+    "intel.ir": [
+      "value",
+      "mix",
+      "track"
+    ],
+    "intel.notation": [
+      "font",
+      "accidentals",
+      "repeats"
+    ],
+    "intel.performance": [
+      "mode",
+      "fours",
+      "tap_bars"
+    ],
+    "intel.performer": [
+      "profile",
+      "amount",
+      "ornament",
+      "timing",
+      "articulation"
+    ],
+    "intel.room": [
+      "value"
+    ],
+    "intel.show": [],
+    "intel.vocal": [
+      "style",
+      "breath",
+      "vibrato",
+      "register"
+    ],
     "io.bus.add": [
       "way",
       "name",
@@ -6172,6 +6211,14 @@
       "tap",
       "velocity",
       "own"
+    ],
+    "lab.list": [],
+    "lab.put": [
+      "type",
+      "track",
+      "ir",
+      "mix",
+      "main"
     ],
     "lane.add": [
       "target"
@@ -9730,6 +9777,9 @@
     "song.line": [
       "text",
       "name"
+    ],
+    "song.lineExplain": [
+      "text"
     ],
     "song.load": [
       "song",

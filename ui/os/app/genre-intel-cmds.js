@@ -7,18 +7,18 @@ const Intel = window.S88GenreIntel;
 
 /** The effect labs, the Voice Lab and the Handwriting Canvas. @type {LabListed[]} */
 const LABS = [
-  { id: 'VERBLAB',   kind: 'effect', about: 'Reverb and 25 convolution spaces (hollow room, concert hall, stone cathedral, jazz club, spring tank, glass atrium, reverse bloom, and more).', controls: 'Decay, Size, Pre-delay, Tone, Mix, IR', help: '#/docs/labs' },
-  { id: 'DELAYLAB',  kind: 'effect', about: 'Clean, reversed, and granular echoes on one delay line.', controls: 'Time, Feedback, Tone, Duck, Mix', help: '#/docs/labs' },
-  { id: 'FILTERLAB', kind: 'effect', about: 'Musical filter with drive and envelope follower.', controls: 'Cutoff, Resonance, Drive, Follow, Mix', help: '#/docs/labs' },
-  { id: 'FUZZLAB',   kind: 'effect', about: 'Saturation, tube drive, and fuzz.', controls: 'Drive, Tone, Bite, Touch, Mix', help: '#/docs/labs' },
-  { id: 'LIMITLAB',  kind: 'effect', about: 'Dynamics compressor and peak limiter.', controls: 'Threshold, Ratio, Attack, Release, Mix', help: '#/docs/labs' },
-  { id: 'MODLAB',    kind: 'effect', about: 'Chorus, flanger, phaser, and stereo motion.', controls: 'Rate, Depth, Width, Phase, Mix', help: '#/docs/labs' },
-  { id: 'FREQLAB',   kind: 'effect', about: 'Frequency shifter and stereo spectral spread.', controls: 'Shift, Amount, Width, Range, Mix', help: '#/docs/labs' },
-  { id: 'PITCHLAB',  kind: 'effect', about: 'Pitch shifting and formant shaping.', controls: 'Pitch, Strength, Speed, Formant, Mix', help: '#/docs/labs' },
-  { id: 'BEATLAB',   kind: 'effect', about: 'Step-sequenced rhythmic gate and stutter.', controls: 'Grid, Length, Chance, Fade, Mix', help: '#/docs/labs' },
-  { id: 'LOOPLAB',   kind: 'effect', about: 'Tape/feedback looper with decay and freeze.', controls: 'Length, Feedback, Decay, Level, Mix', help: '#/docs/labs' },
-  { id: 'VOICE',     kind: 'room',   about: 'Voice Lab: vocal tract, lyrics, phonemes, envelopes, and singing expression.', controls: 'Style, Breath, Vibrato, Register', room: 'room:voice', help: '#/docs/voice' },
-  { id: 'CANVAS',    kind: 'room',   about: 'Handwriting Canvas: sketch melodies, drums, and sticky-note chords on paper.', controls: 'Paper, Density', room: 'lab:handwriting/in', help: '#/docs/canvas' },
+  { id: 'VERBLAB',   kind: 'effect', about: 'Reverb and 25 convolution spaces (hollow room, concert hall, stone cathedral, jazz club, spring tank, glass atrium, reverse bloom, and more).', controls: 'Decay, Size, Pre-delay, Tone, Mix, IR', help: '#manual.verblab' },
+  { id: 'DELAYLAB',  kind: 'effect', about: 'Clean, reversed, and granular echoes on one delay line.', controls: 'Time, Feedback, Tone, Duck, Mix', help: '#manual.delaylab' },
+  { id: 'FILTERLAB', kind: 'effect', about: 'Musical filter with drive and envelope follower.', controls: 'Cutoff, Resonance, Drive, Follow, Mix', help: '#manual.filterlab' },
+  { id: 'FUZZLAB',   kind: 'effect', about: 'Saturation, tube drive, and fuzz.', controls: 'Drive, Tone, Bite, Touch, Mix', help: '#manual.fuzzlab' },
+  { id: 'LIMITLAB',  kind: 'effect', about: 'Dynamics compressor and peak limiter.', controls: 'Threshold, Ratio, Attack, Release, Mix', help: '#manual.limitlab' },
+  { id: 'MODLAB',    kind: 'effect', about: 'Chorus, flanger, phaser, and stereo motion.', controls: 'Rate, Depth, Width, Phase, Mix', help: '#manual.modlab' },
+  { id: 'FREQLAB',   kind: 'effect', about: 'Frequency shifter and stereo spectral spread.', controls: 'Shift, Amount, Width, Range, Mix', help: '#manual.freqlab' },
+  { id: 'PITCHLAB',  kind: 'effect', about: 'Pitch shifting and formant shaping.', controls: 'Pitch, Strength, Speed, Formant, Mix', help: '#manual.pitchlab' },
+  { id: 'BEATLAB',   kind: 'effect', about: 'Step-sequenced rhythmic gate and stutter.', controls: 'Grid, Length, Chance, Fade, Mix', help: '#manual.beatlab' },
+  { id: 'LOOPLAB',   kind: 'effect', about: 'Tape/feedback looper with decay and freeze.', controls: 'Length, Feedback, Decay, Level, Mix', help: '#manual.looplab' },
+  { id: 'VOICE',     kind: 'room',   about: 'Voice Lab: vocal tract, lyrics, phonemes, envelopes, and singing expression.', controls: 'Style, Breath, Vibrato, Register', help: '#manual.singers' },
+  { id: 'CANVAS',    kind: 'room',   about: 'Handwriting Canvas: sketch melodies, drums, and sticky-note chords on paper.', controls: 'Paper, Density', room: 'lab:handwriting', help: '#manual.studios' },
 ];
 const EFFECT_LAB_IDS = new Set(LABS.filter(l => l.kind === 'effect').map(l => l.id));
 

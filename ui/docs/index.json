@@ -14454,6 +14454,50 @@
     "text": "instrument.step"
    },
    {
+    "id": "intel-canvas",
+    "text": "intel.canvas"
+   },
+   {
+    "id": "intel-era",
+    "text": "intel.era"
+   },
+   {
+    "id": "intel-ir",
+    "text": "intel.ir"
+   },
+   {
+    "id": "intel-notation",
+    "text": "intel.notation"
+   },
+   {
+    "id": "intel-performance",
+    "text": "intel.performance"
+   },
+   {
+    "id": "intel-performer",
+    "text": "intel.performer"
+   },
+   {
+    "id": "intel-room",
+    "text": "intel.room"
+   },
+   {
+    "id": "intel-show",
+    "text": "intel.show"
+   },
+   {
+    "id": "intel-vocal",
+    "text": "intel.vocal"
+   },
+   {
+    "id": "lab-list",
+    "text": "lab.list"
+   },
+   {
+    "id": "lab-put",
+    "text": "lab.put"
+   },
+   {
     "id": "live-clip",
     "text": "live.clip"
    },
@@ -21599,7 +21643,7 @@
   "group": "Commands",
   "number": "7.161",
   "path": "ref/cmd-song",
-  "cells": 47,
+  "cells": 48,
   "heads": [
    {
     "id": "disk-open",
@@ -21720,6 +21764,10 @@
    {
     "id": "song-line",
     "text": "song.line"
+   },
+   {
+    "id": "song-lineexplain",
+    "text": "song.lineExplain"
    },
    {
     "id": "song-load",

@@ -38,7 +38,7 @@ To bring out the upper notes of a bass:
 
 ## Preset folders
 
-Press the preset name to browse. Use the arrows to compare sounds on the same phrase.
+Open the preset name to browse 44 presets. Use the arrows to step through sounds while the same phrase plays.
 
 Table: A starting point in each Fuzzlab folder
 
