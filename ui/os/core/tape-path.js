@@ -34,12 +34,10 @@ const TAU = Math.PI * 2, LOGS = ['PINE', 'BIRCH', 'OAK', 'SANDPAPER', 'STONE', '
 /** @typedef {{ D: (Round | null)[], V: Bend[], ids: number, slack?: number }} State */
 /** @typedef {[number, number, number, number, number, number, number]} Straight */
 /** @typedef {{ deep: number, i: number, k: number, s: number, hang: boolean }} ThroughHit */
-/** @typedef {{ arc: true, k: number, cx: number, cy: number, r: number, side?: number, a: number, turn: number, from: number, len: number, z0: number, z1: number, layer?: number, hang?: boolean, sag?: number, low?: number }} ArcPart */
-/** @typedef {{ arc: false, k: number, x0: number, y0: number, x1: number, y1: number, z0: number, z1: number, from: number, len: number, hung?: number, sag?: number, low?: number }} LinePart */
-/** @typedef {ArcPart | LinePart} PathPart */
-/** @typedef {{ id: number, k: number, s: number, l: number, own: boolean, i: number, from: number, len: number, begins: number, arc: number, at: number }} Visit */
-/** @typedef {{ k: number, at: number, on: number, len: number, press: number, dir: number, face: number }} Rub */
-/** @typedef {{ length: number, parts: PathPart[], at: number[], side: number[], more: { k: number, at: number }[], touch: boolean[], visits: Visit[], rubs: Rub[], pull?: number }} SolvedPath */
+/** @typedef {TapePathPart} PathPart */
+/** @typedef {TapeVisit} Visit */
+/** @typedef {TapeRub} Rub */
+/** @typedef {TapeSolvedPath} SolvedPath */
 /** @typedef {{ x0: number, y0: number, x1: number, y1: number, r: number, off: number, z: number, lo: number, hi: number }} Body */
 /** @param {Thing | Head | null | undefined} t */
 const wraps = t => !!t && WRAPS.includes(t.kind), hangs = (/** @type {Thing | Head | null | undefined} */ t) => !!t && HANGS.includes(t.kind);
@@ -70,7 +68,7 @@ const roundAt = (T, k) => { const d = T.D[k]; if (!d) throw new Error('missing r
 /** @param {Bend[]} V @param {number} i @returns {Bend} */
 const bendAt = (V, i) => { const v = V[i]; if (!v) throw new Error('missing bend ' + i); return v; };
 /** @param {TableLike} table @returns {State} */
-const read = table => { const D = table.things.map(t => (wraps(t) ? roundOf(t) : null)); const way = (table.way || []).filter(n => typeof n === 'number'); return { D, V: way.map((n, i) => ({ k: n & 63, s: n & 64 ? -1 : 1, own: !!(n & 128), l: n >> 8, id: i, arc: NaN, dir: 0 })), ids: way.length }; };
+const read = table => { const D = table.things.map(t => (wraps(t) ? roundOf(t) : null)); const way = table.way || []; return { D, V: way.map((n, i) => ({ k: n & 63, s: n & 64 ? -1 : 1, own: !!(n & 128), l: n >> 8, id: i, arc: NaN, dir: 0 })), ids: way.length }; };
 /** @param {State} T @param {(Round | null)[]} [D] @returns {State} */
 const copy = (T, D) => ({ D: D || T.D, V: T.V.map(v => ({ ...v })), ids: T.ids, ...(T.slack ? { slack: 1 } : {}) });
 const wide = (/** @type {State} */ T, /** @type {Bend} */ v) => { const d = roundAt(T, v.k); return d.hang ? 0 : d.r + v.l * THICK; };
@@ -434,16 +432,16 @@ function rubs(visits, length) {
   return out;
 }
 
-/** @param {SolvedPath} path @param {number} s */
+/** @param {TapeGeometry} path @param {number} s */
 function point(path, s) {
   const d = (s - Math.floor(s)) * path.length; let lo = 0, hi = path.parts.length - 1;
-  while (lo < hi) { const m = (lo + hi + 1) >> 1; if ((path.parts[m]?.from ?? Infinity) <= d) lo = m; else hi = m - 1; }
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; const part = path.parts[m]; if (!part) throw new TypeError('Missing tape part'); if (part.from <= d) lo = m; else hi = m - 1; }
   const p = path.parts[lo];
-  if (!p) return { x: 0, y: 0, z: MID, ux: 1, uy: 0, k: -1 };
+  if (!p) throw new TypeError('Missing tape part');
   const f = p.len > 0 ? Math.min(1, (d - p.from) / p.len) : 0, z = p.z0 == null ? MID : p.z0 + (p.z1 - p.z0) * f - (p.sag ? 4 * p.sag * f * (1 - f) : 0);
   if (!p.arc) { const l = Math.hypot(p.x1 - p.x0, p.y1 - p.y0) || 1; return { x: p.x0 + (p.x1 - p.x0) * f, y: p.y0 + (p.y1 - p.y0) * f, z, ux: (p.x1 - p.x0) / l, uy: (p.y1 - p.y0) / l, k: -1, climb: z === MID && !p.sag ? 0 : Math.atan2(p.z1 - p.z0 - 4 * (p.sag || 0) * (1 - 2 * f), l) }; }
   if (p.k < 0) { const a = p.a + p.turn * f; return { x: p.cx + Math.cos(a) * p.r, y: p.cy + Math.sin(a) * p.r, z, ux: -Math.sin(a), uy: Math.cos(a), k: -1 }; }
-  const a = p.a + p.turn * f, sd = p.side ?? 1;
+  const a = p.a + p.turn * f, sd = Number(p.side);
   return { x: p.cx + Math.sin(a) * sd * p.r, y: p.cy - Math.cos(a) * sd * p.r, z, ux: Math.cos(a), uy: Math.sin(a), k: p.k };
 }
 
@@ -612,6 +610,6 @@ function berth(t, down, gap) {
   return best.p && { x: Math.round(best.p.x * 100) / 100, y: Math.round(best.p.y * 100) / 100 };
 }
 const api = { FREE, LOGS, free, body, round, between, clashes, clear, WRAPS, SIZE, wraps, radius, solve, point, nearest, carry, stretch, zigzag, thread, change, sound, crossings: (/** @type {TableLike} */ t) => { const T = read(t); lay(T); return tangles(T, OVER - 0.01); }, HANGS, hangs, height, pull, PULL, DENSE, THICK, MID, TALL };
-Reflect.set(root, 'S88TapePath', api);
+root.S88TapePath = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

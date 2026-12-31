@@ -3,29 +3,32 @@
 [All instrument sources](index.md) · Instrument ID: `honky-tonk-piano`
 
 - **Verdict:** `clean`
-- **What was learned:** Mode ratios, losses and excitation. Knight and Player. Honky-tonk detunes the three strings.
-- **Tool / pipeline:** `tools/fit/struck/fit.py and tables.py`
-- **Inherited from:** `key-upright`
+- **What was learned:** Short scale and vertical board from stiff string and plate physics. The credits below come from the shared grand tables. No upright recordings were used. Harder felt and wider unisons.
+- **Tool / pipeline:** `Shared piano solver with a hand-built upright profile`
+- **Inherited from:** `grand`
 - **Definition:** `ui/spl/instruments/honky-tonk-piano.spl`
 
 ## Sources and licenses
 
 | ID | Source | Maker | License | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `vcsl` | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) | Versilian Studios LLC | CC0 1.0 | `open` | Recording attribution according to the local family README. No external license verification. |
-| `vsco` | [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) | Versilian Studios, Sam Gossner and Simon Dalzell | CC0 1.0 | `open` | Readme.txt §2 “You are permitted to use these samples for ANY purpose.” |
+| `bach` | [Open Well-Tempered Clavier](https://archive.org/details/bach-well-tempered-clavier-book-1) | Kimiko Ishizaka | Public Domain Mark 1.0 | `open` | See uses for the measured subset. Inventory covers local holdings. |
+| `fluid` | [FluidR3 GM](http://deb.debian.org/debian/pool/main/f/fluid-soundfont/fluid-soundfont_3.1.orig.tar.gz) | Frank Wen | MIT | `open` | GM card input 148398306 bytes, SHA-256 74594e8f4250680adf590507a306655a299935343583256f3b722c48a1bc1cb0. Full ROM build used Debian release, GM card used Ubuntu. |
+| `goldberg` | [Open Goldberg](https://archive.org/details/cassetteur-open-goldberg-v1) | Kimiko Ishizaka | CC0 1.0 | `open` | See uses for the measured subset. Inventory covers local holdings. |
+| `iowa` | [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) | University of Iowa Electronic Music Studios | “may be downloaded and used for any projects, without restrictions” | `open` | Multiple sessions. Piano 2001, classical guitar 2011, percussion 2013. Use dynamics for levels. Single-note cuts can be processed. |
+| `salamander` | [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) | Alexander Holm | CC BY 3.0 | `open` | See uses for the measured subset. Inventory covers local holdings. |
+| `vcsl` | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) | Versilian Studios LLC | CC0 1.0 | `open` | Versilian Studios dedicates the recordings under CC0 in the collection README and at https://versilian-studios.com/vcsl/. |
 
 ## Outputs
 
-- `tools/fit/struck/fitted/upright.json`
-- `src/stellate88/StruckKeysTables.inc`
+- `src/stellate88/Piano.cpp`
+- `src/stellate88/PianoProfiles.h`
 
 ## Evidence
 
 - `ui/spl/instruments/honky-tonk-piano.spl:1`
-- `tools/fit/struck/instruments.py:92`
-- `tools/fit/struck/recordings.py:219`
-- `ui/os/doc/gm-table.js:19`
+- `src/stellate88/PianoProfiles.h:102`
+- `docs/PIANO.md:371`
 
 ## Shared layer note
 

@@ -161,7 +161,7 @@ struct Song1 {
             pats += t ? ",0" : "0";
         }
         if (!st.setSong("{\"v\":5,\"name\":\"AUDIT\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"seed\":7,\"tracks\":[" + tj + "],\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[" + pats +
-                        "]}],\"sections\":[{\"scene\":\"s1\",\"bars\":16}],\"buses\":" + buses + ",\"mix\":" + mix + extra + "}")) std::printf("bad song\n");
+                        "]}],\"sections\":[{\"scene\":\"s1\",\"bars\":16}],\"buses\":" + buses + ",\"mix\":" + mix + extra + "}", true)) std::printf("bad song\n");
         st.setTransport(1, 0, 0, 100);
         Engine& e = st.engine();
         Vec L(static_cast<size_t>(block)), R(static_cast<size_t>(block));
@@ -705,7 +705,7 @@ void reading() {
         const int id = st.importSample(x.data(), x.size(), c.rate, "TONE");
         const std::string song = "{\"v\":5,\"bpm\":120,\"master\":80,\"mix\":" + std::string(CLEAN_MIX) + ",\"tracks\":[{\"mode\":0,\"level\":100,\"patch\":{\"algo\":11,\"filter\":0,\"slop\":0,\"level\":90,\"ops\":[{\"type\":\"SAMPLE\",\"sample\":" + std::to_string(id) +
             ",\"interp\":" + std::to_string(interp) + ",\"keytrack\":1,\"level\":100,\"env\":{\"a\":0,\"d\":100,\"s\":100,\"r\":0}}]},\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[{\"s\":0,\"n\":" + std::to_string(60 + c.up) + ",\"l\":16,\"v\":100}]}]}],\"scenes\":[{\"id\":\"s\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s\",\"bars\":2}],\"buses\":[],\"limits\":{}}";
-        st.setSong(song);
+        st.setSong(song, true);
         st.setTransport(0, 0, 0, 100);
         Engine& e = st.engine();
         Vec L(256), R(256), o;

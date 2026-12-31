@@ -98,8 +98,13 @@ Json noteExprJson(const Curve* dims) {
 
 // ---------------------------------------------------------------------- the zones
 MpeState::MpeState() {
+    std::fill_n(range, 17, 2.f);
+    clearExpression();
+}
+
+void MpeState::clearExpression() {
     for (int c = 0; c < 17; ++c) {
-        range[c] = 2; bend14[c] = 8192; rpn[c][0] = rpn[c][1] = 127;
+        bend14[c] = 8192; rpn[c][0] = rpn[c][1] = 127;
         ch[c][XD_BEND] = ch[c][XD_PRESS] = 0; ch[c][XD_SLIDE] = SLIDE_REST;
         for (int n = 0; n < 128; ++n) {
             noteExprVal[c][n][XD_BEND] = 0.0f;
@@ -302,7 +307,11 @@ size_t Engine::feedUmp(const uint32_t* words, size_t wordCount) {
                             int targets[numTracks];
                             const int nt = channelTracks(c, targets);
                             const float semis = ump::pitchBend32ToSemitones(msg.data32, mpe.range[c]);
-                            for (int i = 0; i < nt; ++i) trk[size_t(playsOn[targets[i]])].bend = semis;
+                            for (int i = 0; i < nt; ++i) {
+                                auto& rt = trk[size_t(playsOn[targets[i]])];
+                                rt.clip.bend.reset();
+                                rt.bend = semis;
+                            }
                         }
                         break;
                     }
@@ -372,13 +381,19 @@ bool Engine::mpeMessage(int ch, int type, int d1, int d2) {
     if (type == 0xE0) { dim = XD_BEND; v = float((d2 << 7 | d1) - 8192) / 8192.f * mpe.range[ch]; }
     else if (type == 0xD0) { dim = XD_PRESS; v = float(d1); }
     else if (type == 0xB0 && d1 == 74) { dim = XD_SLIDE; v = float(d2); }
-    if (dim >= 0) {
-        mpe.ch[ch][dim] = v;
+    const auto send = [&](int d, float value) {
+        mpe.ch[ch][d] = value;
         for (int k = 0; k < 128; ++k) {
             const KeyRoute& r = keyRoutes[ch][k];
-            for (int i = 0; i < r.n; ++i) keyExpr(ch, r.t[i], r.note[i], dim, v);
+            for (int i = 0; i < r.n; ++i) keyExpr(ch, r.t[i], r.note[i], d, value);
         }
-        return true;
+    };
+    if (dim >= 0) send(dim, v);
+    if (type == 0xB0 && d1 == 121) {
+        mpe.bend14[ch] = 8192;
+        send(XD_BEND, 0);
+        send(XD_PRESS, 0);
+        send(XD_SLIDE, SLIDE_REST);
     }
     if (type == 0xB0 && (d1 == 120 || d1 == 123)) for (int k = 0; k < 128; ++k) if (keyRoutes[ch][k].n > 0) keyUp(ch, k, 64);
     return true; // (anything else is the master's to say)

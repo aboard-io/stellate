@@ -8,26 +8,11 @@
 //   P.played(song, t)      what it has just played, as events for a pattern: { events, beats }, or null
 //   P.heard, P.changed     sets of functions: of each note as it sounds, and of a start or a stop
 // Defines window.S88YardPlayer.
-(function (/** @type {typeof globalThis} */ root) {
+(function (/** @type {typeof globalThis & { S88YardWorld?: S88YardWorldApi }} */ root) {
 'use strict';
-/** @param {unknown} v @returns {v is S88YardWorldApi} */
-const isWorld = v => !!v && typeof v === 'object' && 'make' in v && 'shaper' in v;
-/** @param {unknown} v @returns {v is YardState} */
-const isYardState = v => !!v && typeof v === 'object' && 'things' in v && 'lfos' in v;
-const Store = root.S88LabStore, K = root.S88SeqKit;
-/** @type {unknown} */
-const rawW = Reflect.get(root, 'S88YardWorld');
-if (!Store || !K || !isWorld(rawW)) return;
-const W = rawW, TICK = 8, LATE = 0.25, KEPT = 4096;
-const M = () => root.S88, song = () => M().song;
-/** @returns {YardState} */
-const state = () => {
-  /** @type {unknown} */
-  const fn = Reflect.get(Store, 'state');
-  const raw = typeof fn === 'function' ? Reflect.apply(fn, Store, ['yard']) : null;
-  if (isYardState(raw)) return raw;
-  return { tempo: 120, gravity: 100, bounce: 100, air: 0, wind: 0, len: 50, low: 60, loud: 100, near: 60, most: 8, bars: 4, seed: 1, track: -1, follow: 0, stand: 0, ground: 'own', tight: 0, voice: 'Kalimba, model', things: [], lfos: [] };
-};
+const Store = root.S88LabStore, K = root.S88SeqKit, W = root.S88YardWorld; if (!Store || !W) return;
+const TICK = 8, LATE = 0.25, KEPT = 4096;
+const M = () => root.S88, song = () => M().song, state = () => Store.state('yard');
 const now = () => root.performance.now();
 const bpmOf = (/** @type {YardState} */ s, /** @type {number} */ b) => (s.follow ? M().transport.playing && M().transport.bpm || song().bpm || 120 : W.value(s, 'tempo', b));
 /** @typedef {{ engine: DroneEngineHandle, gain: GainNode, ac: AudioContext, name: string, tuning: Tuning | null, rest: ReturnType<typeof setTimeout> | number }} OwnEngine */
@@ -150,10 +135,9 @@ const create = async (/** @type {YardState} */ s) => {
   const name = s.voice, { tuning } = pitches(s);
   try {
     const g = await voiced(name, tuning); if (wanted !== turn) return false;
-    const makeEngine = root.S88Web?.engine;
-    if (!makeEngine) return false;
-    engine = await makeEngine({ status() {}, failed: () => { if (own && own.engine === engine) { own = null; P.say = root.S88L10n.t('yard-no-sound'); P.stop(); } } });
-    if (wanted === turn && (await engine.call('setSong', JSON.stringify(g))) !== true) throw new Error('song');
+    if (!root.S88Web?.engine) throw new TypeError('Missing web engine');
+    engine = await root.S88Web.engine({ status() {}, failed: () => { if (own && own.engine === engine) { own = null; P.say = root.S88L10n.t('yard-no-sound'); P.stop(); } } });
+    if (wanted === turn && (await engine.call('setSong', JSON.stringify(g), 1)) !== true) throw new Error('song');
     if (wanted !== turn) { engine.dispose(); return false; }
     const ac = engine.context, gain = ac.createGain(); engine.node.connect(gain); gain.connect(ac.destination);
     own = { engine, gain, ac, name, tuning, rest: 0 }; return true;
@@ -169,7 +153,7 @@ const voice = async (/** @type {YardState} */ s) => {
   while (!own) { making = making || create(s).finally(() => { making = null; }); const ok = await making; if (mine !== turn) return false; if (!ok) return false; }
   const o = own; clearTimeout(o.rest); if (o.name === name && o.tuning === tuning) return true; o.name = name; o.tuning = tuning;
   const g = await voiced(name, tuning); if (own !== o || o.name !== name || o.tuning !== tuning) return mine === turn && own === o;
-  await o.engine.call('setSong', JSON.stringify(g)); return mine === turn;
+  await o.engine.call('setSong', JSON.stringify(g), 0); return mine === turn;
 };
 const off = (/** @type {string} */ key) => {
   const r = ringing.get(key); if (!r) return;
@@ -315,6 +299,8 @@ const P = {
     return events.length ? { events, beats: to - start } : null;
   },
 };
-Reflect.set(root, 'S88YardPlayer', P);
+/** @type {typeof globalThis & { S88YardPlayer?: typeof P }} */
+const g = root;
+g.S88YardPlayer = P;
 if (typeof module !== 'undefined' && module.exports) module.exports = P;
 })(typeof window !== 'undefined' ? window : globalThis);

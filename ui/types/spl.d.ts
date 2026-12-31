@@ -90,7 +90,7 @@ interface SplStmt {
   xs?: SplExpr[];
   act?: SplStmt | null;
   not?: boolean;
-  $js?: Map<string, (R: SplRun, M: Map<string, SplVal>) => void | Promise<void>>;
+  $js?: Map<string, (R: SplRun, M: SplVarScope) => void | Promise<void>>;
 }
 
 interface SplDef {

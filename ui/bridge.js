@@ -12,8 +12,8 @@
 //
 // The song and the transport
 //   setModelFit(physId, values) -> {ok, id}  override up to eight physical model values, or pass "reset" alone to restore defaults
-//   setSong(json, fresh?) -> bool     1 opens a song, 0 keeps the performance. Defaults to open on first load or after stop, then edit.
-//   replaceSong(json) -> bool         the whole song, taken at the next bar while playing (the arrangement's place kept)
+//   setSong(json, fresh?) -> bool     1 opens a song, 0 keeps the performance. Omission means edit.
+//   replaceSong(json, fresh?) -> bool         the whole song, taken at the next bar while playing (the arrangement's place kept)
 //   editSong([[path, value] or [path], ...]) -> bool  any change to the song, put in or taken out where it is
 //   knobSteps(type) -> [knob, ...]           which knobs of an effect, by its number, go to a new place at once; the others glide (Turning.h)
 //   setValues([[path, value], ...]) -> bool  values already in the song changed (patches alone: read again cheaply)
@@ -420,7 +420,9 @@ const playedSong = (/** @type {any} */ whole, live = false) => {
   }
   const withLanes = (/** @type {any} */ x) => autos.length ? { ...x, autos } : x;
   // (what the labs are set to is the screen's alone: a knob turned there sends the engine nothing)
-  const s = whole?.labs || whole?.score ? { ...whole } : whole;
+  const s = whole?.labs || whole?.score || whole?.drawings || whole?.videoLab ? { ...whole } : whole;
+  if (whole?.drawings) delete s.drawings;
+  if (whole?.videoLab) delete s.videoLab;
   if (whole?.labs) delete s.labs;
   if (whole?.score) delete s.score;
   // A video edit (especially a 64-frame print) should never reload the audio engine.
@@ -438,7 +440,7 @@ M.songForEngine = (source=M.song) => JSON.stringify(playedSong(source), withGroo
 // what the engine has: the song as last sent. It is that song itself, since none is ever written in, so what is still the same
 // object in the next one is not looked at, and what one value costs here is the way to it. An edit to patches alone goes as setValues, its changed values
 // ([path, value] pairs: a slider on SOUND, TABLE or MOD), not the whole song: the browser's engine reads a song in its
-// audio thread, and a whole song every 50 ms of a drag was heard as glitches. The video's values (section 43) go so too:
+// audio thread, and a whole song every 50 ms of a drag was heard as glitches.
 // the engine keeps them in its copy and reads nothing else again (a VIDEO fader's drag chopped the music)
 /** @type {any} */
 let sent = null;
@@ -447,7 +449,7 @@ let sentOf = null;
 /** which document the engine has (M.standing) @type {number | undefined} */
 let sentDoc;
 /** A fresh send can have edits behind it before the reply arrives.
- * @type {{song: number | undefined} | null} */
+ * @type {object | null} */
 let opening = null;
 // a mix move (a fader, a send, an insert's knob) goes as a value too
 const MIX_TRK_SCALAR = new Set(['level', 'pan', 'width', 'mute', 'solo', 'phase', 'vecOn', 'vecX', 'vecY', 'vecOrbit']);
@@ -539,7 +541,7 @@ const patchEdits = (a, b, curs) => {
     for (const k of ky) {
       if (!(k in x)) return false;
       path.push(k);
-      const ok = walk(x[k], y[k], path, inPatch || (path.length === 1 && k === 'video') || (path.length === 3 && path[0] === 'tracks' && (k === 'patch' || k === 'kit')));
+      const ok = walk(x[k], y[k], path, inPatch || (path.length === 3 && path[0] === 'tracks' && (k === 'patch' || k === 'kit')));
       path.pop();
       if (!ok) return false;
     }
@@ -585,8 +587,8 @@ async function sendEdit(cmd, data, fresh = false) {
   if (cmd === 'setSong' || cmd === 'replaceSong') wholeRevision = revision;
   try {
     // A whole-document edit keeps the performance. An open starts a new one.
-    if (cmd === 'setSong') return await call(cmd, data, +fresh);
-    return fresh ? await call(cmd, data, 1) : await call(cmd, data);
+    if (cmd === 'setSong' || cmd === 'replaceSong') return await call(cmd, data, +fresh);
+    return await call(cmd, data);
   }
   finally { receivedRevision = Math.max(receivedRevision, revision); early = true; answeredAt = performance.now(); statusOf()?.answered(); lookAgain(); }
 }
@@ -682,7 +684,10 @@ async function pagesOwn(got) {
   return own;
 }
 /** was the open song what was sent last? (Not a preview of it, nor the one it is compared with) */ let songItself = true;
-let restoring = false;
+let restoring = false, openPending = false;
+// The document revision also changes on undo and mix-in. Only a successful
+// open asks for a new performance. Coalesced edits travel with that open.
+M.openPerformance = () => { if (!restoring) openPending = true; };
 /** @param {boolean} [heard] the notes that the engine recorded are fetched already */
 const sendSong = heard => {
   if (restoring || M.refusedSong !== undefined) { commitTimer = null; return; }
@@ -709,9 +714,10 @@ const sendPlayed = () => {
   }
   // (another document goes whole, and never as a difference: what was recorded into the last one is not to stay in it)
   const of = M.standing?.().song;
-  const fresh = of !== (opening ? opening.song : sentDoc);
+  const fresh = openPending;
+  openPending = false;
+  if (fresh || of !== sentDoc) sent = null;
   if (fresh) {
-    sent = null;
     heldModels.clear();
     // Clearing the display is not the engine's confirmation that a loop ended.
     if (micOpen && capturingLoop()) awaitingLoop = true;
@@ -735,7 +741,8 @@ const sendPlayed = () => {
     return;
   }
   const text = JSON.stringify(song, withGrooves);
-  const request = fresh ? (opening = { song: of }) : null;
+  sentDoc = of;
+  const request = fresh ? (opening = {}) : null;
   const sentFull = sendEdit(atBar ? 'replaceSong' : 'setSong', text, fresh);
   const revision = wholeRevision;
   // Only an accepted whole document owns the deck. A refusal or a failed
@@ -743,6 +750,7 @@ const sendPlayed = () => {
   const failed = () => {
     if (request && opening === request) {
       opening = null;
+      openPending = true;
       sentDoc = undefined;
       if (atBar && of === M.standing?.().song) M.replaceAtBar = true;
     } else if (revision !== wholeRevision) return;
@@ -753,7 +761,7 @@ const sendPlayed = () => {
       failed();
       M.onLeft?.([{ kind: 'song', what: '', where: '', say: '' }], true);
     } else if (ok === false || ok === 'false') failed();
-    else if (request && opening === request) { sentDoc = of; opening = null; }
+    else if (request && opening === request) opening = null;
     if (wasPreview && !sentPreview) cleanSince = tapeClock();
   }, failed);
   sent = song && song.v === M.SONG_VERSION ? song : null;
@@ -765,7 +773,7 @@ let recordedAt = -Infinity;
 /** may the engine have notes that the song has not yet? (Also when they have been asked for, and are on their way) */
 const unheard = M.unheard = () => !!T.rec || !!fetching || performance.now() - recordedAt < 300;
 const overNotes = () => {
-  if (!unheard() || !sent || !sentOf || M.replaceAtBar || privatePlayback() || M.monitorSong?.() || sentDoc !== M.standing?.().song) return false;
+  if (openPending || opening || !unheard() || !sent || !sentOf || M.replaceAtBar || privatePlayback() || M.monitorSong?.() || sentDoc !== M.standing?.().song) return false;
   const song = playedSong(M.song), places = patchEdits(sent, song) || songEdits(sent, song);
   return !places || places.some(([path]) => path[0] === 'tracks' && (path.length < 3 || path[2] === 'patterns'));
 };
@@ -793,14 +801,14 @@ M.commit = () => {
 const loadSong = M.loadSong, newSong = M.newSong;
 M.loadSong = json => {
   if (loadSong(json) === false) return false;
-  if (M.refusedSong !== undefined) { sent = null; sentDoc = undefined; }
+  M.openPerformance();
   M.acceptSong();
   M.commit();
   return true;
 };
 M.newSong = () => {
   newSong();
-  if (M.refusedSong !== undefined) { sent = null; sentDoc = undefined; }
+  M.openPerformance();
   M.acceptSong(); M.commit(); return M.song;
 };
 // the engine's song (recorded notes, slices to a kit): what the engine has done to the song it was sent is done to the song that
@@ -852,6 +860,7 @@ async function fetchNow(why) {
 async function hostOpened() {
   if (commitTimer) clearTimeout(commitTimer);
   commitTimer = null; sent = null; ownText = ownOf = pageText = null;
+  openPending = false; opening = null;
   restoring = true;
   try {
     const text = await invoke('getSong');
@@ -1024,7 +1033,6 @@ function onStatus(raw, again = false) {
   for (let t = 0; t < n; ++t) M.meters[t] = st.meters[t] ?? 0;
   M.meters[MAXT] = M.masterMeter = st.meters[n] ?? 0;
   M.mts = st.mts || '';
-  M.vidMod = Array.isArray(st.vidMod) ? st.vidMod : null; // (VIDEO's destinations: what the routes move on the picture, the channels' offsets)
   M.masterLR[0] = st.masterLR ? st.masterLR[0] : M.masterMeter; M.masterLR[1] = st.masterLR ? st.masterLR[1] : M.masterMeter;
   if (news(st, 'activity')) st.activity.forEach((a, t) => {
     if (!M.activity[t] || M.activity[t].length !== a.length) M.activity[t] = new Float32Array(a.length);
@@ -1978,6 +1986,7 @@ M.ready = (async () => {
   if (lazy && lib && web.firstSong) {
     M.libraryLoaded = false;
     await receiveSong(await web.firstSong(), false);
+    M.openPerformance();
     call('settings').then(heard).then(() => Promise.all([lib, web.banks?.()])).then(refreshSamples).then(() => { M.libraryLoaded = true; if (M.onLibrary) M.onLibrary(); })
       .then(() => window.S88Loading?.quiet()).then(() => M.loadTables()).then(() => M.onTables?.()).catch(e => log.error('the samples and wave tables', e));
     return M;

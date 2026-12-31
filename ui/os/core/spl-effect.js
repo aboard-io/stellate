@@ -64,7 +64,7 @@
   let libResolver = null;
   const operands = new Map(MC.OPS.map(op=>[op[0],op]));
   const opOf = (/** @type {(string | number)[]} */ c) => String(c[0] ?? '');
-  const argN = (/** @type {(string | number)[]} */ c, /** @type {number} */ i) => Number(c[i] ?? 0);
+  const argN = (/** @type {(string | number)[]} */ c, /** @type {number} */ i) => Number(c[i]);
   const opInfo = (/** @type {(string | number)[]} */ c) => operands.get(opOf(c));
   /** @type {WeakMap<(string | number)[], [number, number][]>} */
   const packed = new WeakMap();
@@ -3331,15 +3331,16 @@ end`);
   // frame never waits on the whole measure; the whole one taken when the drag lets go (a first probe takes up to about
   // 100 ms, a draft about a quarter of that)
   const PROBE_WORK = 4e6;
-  /** @typedef {{ beats: number, taps: { t: number, level: number, tone: number }[], env: number[], short: boolean }
-   * | { hz: number[], db: number[], short: boolean }
-   * | { x: number[], y: number[], scale?: 'db', short: boolean }
-   * | { base: number, came: number, db: number[], short: boolean }
-   * | { beats: number, gain: number[], left: number[], right: number[], flat: boolean, short: boolean }
-   * | { left: number, right: number, pan: number, width: number, short: boolean }} ProbeMeasure */
-  /** @typedef {{ kind: PictureKind, sr: number, bpm: number, ok: boolean, short: boolean } & ProbeMeasure} ProbeResult */
+  /** @typedef {PictureMeasure} ProbeMeasure */
+  /** @typedef {PictureData} ProbeResult */
   /** @type {WeakMap<object, Map<string, ProbeResult>>} */ const probed = new WeakMap();
   /** @type {WeakMap<object, { ok: boolean, cost: number, memory?: boolean }>} */ const verified = new WeakMap();
+  /** @overload
+   * @param {S88EffectRead | MicroProg} r @param {ArrayLike<number> | null | undefined} knobs @param {PictureKind} kind
+   * @param {PictureOptions & {peek?: false}} [o] @returns {PictureData} */
+  /** @overload
+   * @param {S88EffectRead | MicroProg} r @param {ArrayLike<number> | null | undefined} knobs @param {PictureKind} kind
+   * @param {PictureOptions} o @returns {PictureData | null} */
   /** @param {S88EffectRead | MicroProg} r @param {ArrayLike<number> | null | undefined} knobs 0..100 each, in knob order @param {PictureKind} kind
    * @param {{ bpm?: number, sr?: number, beats?: number, period?: number, draft?: boolean, peek?: boolean, mix?: number }} [o] @returns {ProbeResult | null} */
   function probe(r, knobs, kind, o = {}) {
@@ -3605,7 +3606,7 @@ end`);
 
   /** @type {Omit<S88EffectApi, 'probe'>} */
   const effectApi = { signatures, validControl, panelControl, FNS, READS, read, from, reference, sheet, PICTURES, DRAWN, ROLES, FAMILIES, LIVE, ssaOptimize, setLibResolver: (/** @type {((n: string) => string | null) | null} */ fn) => { libResolver = fn; } };
-  Reflect.set(window, 'S88Effect', Object.assign(effectApi, { probe }));
+  window.S88Effect = Object.assign(effectApi, { probe });
   // SPL's block: effect NAME ... end, its body SPL
   if (window.S88Spl && window.S88Spl.block) window.S88Spl.block('effect', {
     nests: true,

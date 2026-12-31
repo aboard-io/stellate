@@ -101,7 +101,7 @@ X.create = o => {
       };
       const call = (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => by(new Promise(ok => { waits.set(++id, ok); node.port.postMessage({ type: 'call', id, cmd, args }); }));
       await by(begun);
-      if ((await call('setSong', text)).json !== 'true') throw new Error('The song was not taken');
+      if ((await call('setSong', text, 1)).json !== 'true') throw new Error('The song was not taken');
       await call('transport', { mode: 'SONG' });
       await by(stage.render());
     } finally {

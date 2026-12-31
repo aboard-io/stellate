@@ -55,7 +55,7 @@ const order = (shot, id, dir) => {
 const merged = (/** @type {any} */ o, /** @type {any} */ set) => { const n = { ...o }; for (const k of Object.keys(set)) n[k] = (k === 'start' || k === 'end') && o[k] && set[k] ? { ...o[k], ...set[k] } : copy(set[k]); return n; };
 /** another thing in the place of one: where it stands, its colour and how it comes and goes stay @param {any} o @param {any} thing */
 const swapped = (o, thing) => {
-  const n = copy(thing), fills = (/** @type {string} */ k) => k === 'VSE' || k === 'CLIP' || k === 'PHOTO', keep = ['id', 'visible', 'color', 'react', 'fadeIn', 'fadeOut', 'wipeIn', 'ease', 'layer', 'at', 'len', 'keys', 'fx', 'grade'];
+  const n = copy(thing), fills = (/** @type {string} */ k) => k === 'PATTERN' || k === 'CLIP' || k === 'PHOTO', keep = ['id', 'visible', 'color', 'react', 'fadeIn', 'fadeOut', 'wipeIn', 'ease', 'layer', 'at', 'len', 'keys', 'fx', 'grade'];
   if (n.kind === o.kind || fills(n.kind) === fills(o.kind)) keep.push('start', 'end', 'blend');
   if (n.kind === o.kind) keep.push('speed', 'spin', 'style', 'text', 'font', 'clipLook', 'rate', 'rev', 'loop', 'fit');
   for (const k of keep) if (o[k] !== undefined) n[k] = copy(o[k]);
@@ -159,7 +159,7 @@ C.defs('vid', [
   { ...base, id: 'film.layer', args: { ...base.args, layer: 'int', on: 'bool?' }, label: 'SHOW A LAYER', short: 'LAYER', icon: 'layers', when: (c, a) => has(c, a) && a.layer >= 0 && a.layer < LAYERS, whyNot: (c, a) => has(c, a) ? 'A scene has four layers, 0 at the front' : WHY, on: (c, a) => !((((shotAt(c.s, a) || {}).layers || [])[a.layer] || {}).mute), tip: 'Show or hide everything on one of a scene\'s four layers', gen: (c, r) => ({ i: 0, layer: Math.floor(r() * LAYERS) }),
     run: (c, a) => { const n = copy(shotAt(c.s, a)); if (!n.layers || n.layers.length !== LAYERS) n.layers = [0, 1, 2, 3].map(() => ({})); const l = n.layers[a.layer]; l.mute = a.on == null ? !l.mute : !a.on; return put(c, a, n); } },
   // the things in a scene
-  { ...base, id: 'film.put', args: { ...base.args, thing: 'obj' }, label: 'ADD TO THE SCENE', short: 'ADD', icon: 'plus', when: (c, a) => has(c, a) && !!a.thing && !!a.thing.kind && !A.filmStock.unknown(a.thing) && things(shotAt(c.s, a)).length < THINGS, whyNot: (c, a) => !has(c, a) ? WHY : a.thing && a.thing.kind ? A.filmStock.unknown(a.thing) || 'A scene holds ' + THINGS + ' things at most' : 'Say what kind of thing it is', tip: 'Put a thing in a scene, over the others of its layer: words, a photo, a clip, a pattern or a solid (kind), and its settings', gen: () => ({ i: 0, thing: { kind: 'TEXT', name: 'Words', text: 'HELLO', layer: 0 } }),
+  { ...base, id: 'film.put', args: { ...base.args, thing: 'obj' }, label: 'ADD TO THE SCENE', short: 'ADD', icon: 'plus', when: (c, a) => has(c, a) && !!a.thing && !!a.thing.kind && !A.filmStock.unknown(a.thing) && things(shotAt(c.s, a)).length < THINGS, whyNot: (c, a) => !has(c, a) ? WHY : a.thing && a.thing.kind ? A.filmStock.unknown(a.thing) || 'A scene holds ' + THINGS + ' things at most' : 'Say what kind of thing it is', tip: 'Put a thing in a scene, over the others of its layer: words, a photo, a clip, or a pattern (kind), and its settings', gen: () => ({ i: 0, thing: { kind: 'TEXT', name: 'Words', text: 'HELLO', layer: 0 } }),
     run: (c, a) => inScene(c, a, l => {
       const taken = !a.thing.id || shots(c.s, a).some(x => placeOf(x, String(a.thing.id)) >= 0);
       const item = { layer: 0, visible: true, ...copy(a.thing), id: taken ? fresh(shots(c.s, a), 'o')() : a.thing.id };

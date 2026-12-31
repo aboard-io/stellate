@@ -50,7 +50,7 @@ const others = (t, not, path) => ids(t).filter(id => !not.includes(id)).flatMap(
 /** @param {TapeBody} b @param {TapeBody[]} set @param {TapeSolvedPath} path */
 const clear = (b, set, path) => set.every(o => Path.between(o, b) >= 0) && (!b.off || Path.nearest(path, b.x0, b.y0, b.z, 999).d >= b.off - 0.02);
 /** @param {TapeTableState} t @param {string} id @param {number} s @param {TapeSolvedPath} [path] */
-const free = (t, id, s, path = Path.solve(t)) => { const x = item(t, id); return !!x && clear(Path.body(path, x, s), others(t, [id], path), path); };
+const free = (t, id, s, path = Path.solve(t)) => { const x = item(t, id); if (!x) throw new TypeError('Missing tape item'); return clear(Path.body(path, x, s), others(t, [id], path), path); };
 
 /** @param {TapeTableState} t @param {number} steps the loop's length @param {TapeSolvedPath} [path] */
 function keep(t, steps, path) {

@@ -6,7 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 const H=createRequire(import.meta.url)('./headless.js').boot();
 await H.ready;
-const {S88App:A,S88C:C,S88Micro:MC,S88Pix:X,S88Spl:S}=window;
+const {S88App:A,S88C:C,S88Micro:MC,S88Literal:X,S88Spl:S}=window;
 const dir=new URL('../ui/spl/studios/',import.meta.url);
 const sources=new Map();
 for (const file of readdirSync(dir).filter(f=>/^tool-.*\.spl$/.test(f))) {

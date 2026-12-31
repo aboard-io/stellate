@@ -262,7 +262,7 @@ const panel = (m, dialOf) => { const has = m.face || m.knobs.length || m.jacks.l
 const UNITS = ['%', 'st', 'Hz', 'ms', 's', 'oct', 'x', 'beat', 'N', 'g', 'm/s', 'kg/s', ''];
 /** @param {RackDialSpec} d { unit, low, high, kind } @returns {Partial<RackDial>} */
 const dial = d => {
-  const u = d.unit || '', lo = +(d.low ?? 0), hi = +(d.high ?? 1);
+  const u = d.unit || '', lo = Number(d.low), hi = Number(d.high);
   if (d.names) return { kind: 'choice', min: 0, max: d.names.length - 1, step: 1, names: d.names }; // (an effect's own words: os/core/rack-fx.js)
   if (d.curve) { const scale = u === '%' ? 100 : 1, sz = Math.max(Math.abs(lo), Math.abs(hi)); return { kind: 'knob', min: lo, max: hi, step: d.curve === 'log' ? Math.min(0.01, lo) : sz >= 40 ? 1 : 0.01, scale, curve: d.curve, unit: u, ...(d.tell ? { tell: d.tell } : {}) }; }
   if (u === 'switch') return { kind: 'switch', min: 0, max: 1, step: 1 };
@@ -272,9 +272,9 @@ const dial = d => {
   return { kind, min: lo, max: hi, step: u === '%' || u === 'st' || d.whole ? 1 : u === 'beat' ? 0.125 : curve === 'log' ? Math.min(0.01, lo) : 0.01, scale, curve, unit: u };
 };
 const CAPS = ['skirt', 'bar', 'dial', 'mini', 'black', 'pale', 'red', 'orange', 'yellow', 'green', 'navy', 'violet'];
-/** what design.dial says, checked and kept on the node: true, or why not @param {MicroGraph} g @param {object} a @returns {boolean | string} */
+/** what design.dial says, checked and kept on the node: true, or why not @param {MicroGraph} g @param {CommandArgs} a @returns {boolean | string} */
 const setDial = (g, a) => {
-  const aid = Reflect.get(a, 'id'), aname = String(Reflect.get(a, 'name') || '');
+  const aid = a.id, aname = String(a.name || '');
   const n = g.nodes.find(q => q.id === aid), T = n && root.S88Micro.NODES[n.type];
   if (!n || !T) return 'No node ' + String(aid);
   if (!(T.params || []).some(q => q[0] === aname)) return n.type + ' has no ' + aname;
@@ -286,8 +286,8 @@ const setDial = (g, a) => {
     if (!v) continue; if (typeof v !== 'string' || !all.includes(v)) return 'A knob\'s ' + k + ' is ' + all.join(', ');
     wear[k] = v;
   }
-  const aunit = Reflect.get(a, 'unit'), alow = Reflect.get(a, 'low'), ahigh = Reflect.get(a, 'high'), akind = Reflect.get(a, 'kind'), acurve = Reflect.get(a, 'curve'), awhole = Reflect.get(a, 'whole');
-  if ([aunit, alow, ahigh, akind, acurve].every(v => v == null) && (Reflect.get(a, 'size') != null || Reflect.get(a, 'cap') != null)) { n.dial = { ...n.dial, [aname]: { ...was, ...wear } }; return true; }
+  const aunit = a.unit, alow = a.low, ahigh = a.high, akind = a.kind, acurve = a.curve, awhole = a.whole;
+  if ([aunit, alow, ahigh, akind, acurve].every(v => v == null) && (a.size != null || a.cap != null)) { n.dial = { ...n.dial, [aname]: { ...was, ...wear } }; return true; }
   const unit = String(aunit || ''), low = alow == null ? 0 : +alow, high = ahigh == null ? (unit === '%' ? 100 : 1) : +ahigh;
   if (!UNITS.includes(unit) && unit !== 'switch' && !/^[^/]{1,8}(\/[^/]{1,8}){1,7}$/.test(unit)) return 'No unit called ' + unit;
   if (!(high > low)) return 'A knob goes from low to high';
@@ -311,12 +311,12 @@ const start = (g, a = {}) => {
   g.case = c; return true;
 };
 const colour = (/** @type {unknown} */ v) => (/^#[0-9a-fA-F]{6}$/.test(String(v)) ? String(v).toLowerCase() : '');
-/** a module's place and what it takes (design.place): said by the module's own function, or by a script @param {MicroGraph} g @param {object} a */
+/** a module's place and what it takes (design.place): said by the module's own function, or by a script @param {MicroGraph} g @param {CommandArgs} a */
 const place = (g, a) => {
   if (!g.case) return true;
-  const name = String(Reflect.get(a, 'mod')).toUpperCase().slice(0, 16), was = (g.case.mods || {})[name] || {}, m = { ...was };
+  const name = String(a.mod).toUpperCase().slice(0, 16), was = (g.case.mods || {})[name] || {}, m = { ...was };
   for (const k of ['row', 'x', 'depth', 'plus', 'minus', 'five']) { const v = Reflect.get(a, k); if (v != null) Reflect.set(m, k, Math.max(0, Math.round(+v) || 0)); }
-  const grp = Reflect.get(a, 'group'), plt = Reflect.get(a, 'plate');
+  const grp = a.group, plt = a.plate;
   if (grp != null) m.group = String(grp).toUpperCase().slice(0, 12);
   if (colour(plt)) m.plate = colour(plt);
   g.case = { ...g.case, mods: { ...g.case.mods, [name]: m } }; return true;
@@ -324,9 +324,8 @@ const place = (g, a) => {
 
 /** the rack as its case shows it: the key's phase and the design's own way out are behind the panels @param {MicroGraph} g */
 const faces = g => {
-  const mods = g.case?.mods || {};
   const ends = new Set(g.nodes.filter(n => !n.mod).map(n => n.id)), r = R().rackOf(g), fromEnds = new Set(r.cables.filter(c => ends.has(c.from.node)).map(c => c.to.node + '|' + c.to.port));
-  const modules = r.modules.map(m => ({ ...m, euro: mods[m.name]?.group || '', jacks: m.jacks.filter(j => !ends.has(j.node) && !(j.dir === 'in' && j.wired && fromEnds.has(j.node + '|' + j.port))) })).filter(m => m.nodes.some(id => !ends.has(id)));
+  const modules = r.modules.map(m => { if (!g.case) throw new TypeError('Missing case'); return { ...m, euro: g.case.mods?.[m.name]?.group || '', jacks: m.jacks.filter(j => !ends.has(j.node) && !(j.dir === 'in' && j.wired && fromEnds.has(j.node + '|' + j.port))) }; }).filter(m => m.nodes.some(id => !ends.has(id)));
   return { modules, cables: r.cables.filter(c => !ends.has(c.from.node) && !ends.has(c.to.node)) };
 };
 /** every module that has a panel, with its HP and what it takes (one that does not say: guessed from its parts) @param {MicroGraph} g @returns {RackCasePlaced[]} */
@@ -365,11 +364,7 @@ const between = (list, hp, tall) => {
 };
 /** where every module stands: { list: [{ name, hp, row, x, ... }], rows }: rows past the case's hold what it has no room for @param {MicroGraph} g */
 const places = g => {
-  if (!g.case) {
-    /** @type {RackCasePlaced[]} */ const list = [];
-    /** @type {RackCasePlaced[][]} */ const rows = [];
-    return { list, rows };
-  }
+  if (!g.case) throw new TypeError('Missing case');
   const hp = g.case.hp, rowCount = g.case.rows, all = sizes(g);
   /** @type {RackCasePlaced[][]} */ const rows = [];
   const at = (/** @type {number} */ r) => { let row = rows[r]; if (!row) { row = []; rows[r] = row; } return row; };
@@ -420,7 +415,7 @@ const fix = g => {
 };
 /** a module moved to HP X of ROW, the others there making way. False: there is no room for it @param {MicroGraph} g @param {string} name @param {number} row @param {number} x */
 const move = (g, name, row, x) => {
-  if (!g.case) return false;
+  if (!g.case) throw new TypeError('Missing case');
   const { list } = places(g), m = list.find(q => q.name === name); if (!m || row < 0 || row >= g.case.rows) return false;
   if (list.some(q => q.rows)) { // (among whole instruments: it is set down, and the rest finds its place again)
     if (m.rows && row + m.rows > g.case.rows) return false;
@@ -443,7 +438,7 @@ const move = (g, name, row, x) => {
 };
 /** what each row holds of what it can: [{ hp, depth, plus, minus, five, n, over: ['depth', ...] }] @param {MicroGraph} g @returns {RackCaseRowUsage[]} */
 const usage = g => {
-  const c = g.case; if (!c) return [];
+  const c = g.case; if (!c) throw new TypeError('Missing case');
   const { rows, list: all } = places(g), tall = all.filter(m => m.rows);
   return rows.map((own, r) => {
     const list = own.filter(m => !m.rows).concat(tall.filter(m => r >= m.row && r < m.row + (m.rows || 1)));
@@ -510,5 +505,5 @@ const seek = (list, q, { group = '', kind = '', tell = () => '' } = {}) => {
 };
 
 const api = { GROUPS, familyOf, groupOf, titleOf, encased, shelves, seek, CAPS, H, BODY, HP, CASES, SIZES, layout, panel, dial, setDial, start, place, faces, sizes, places, fix, move, usage, prune, own, keep, script };
-Reflect.set(root, 'S88RackCase', api);
+root.S88RackCase = api;
 })();

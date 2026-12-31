@@ -925,7 +925,7 @@
       check: () => [],
       exec: () => false,
       whyNot: () => '',
-      ...(host.lib ? { lib: host.lib } : {}),
+      lib: host.lib,
     },
   });
   /** @type {((host: SplHost) => Promise<SplTestEnv>) | null} */ let making = null;

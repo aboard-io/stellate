@@ -7,6 +7,7 @@
 #pragma once
 #include "Fx.h"
 #include "Model.h"
+#include <algorithm>
 
 namespace s88 {
 
@@ -31,6 +32,7 @@ float loudnessCompDb(int filter, float drive, float res, int filter2 = 0, float 
 
 // What the MIX page shows, per track and for the master. Band levels and reductions are dB (0 = full scale).
 struct MixStatus {
+    bool organ = false; // preserve the wind organs through the mono bass transition
     float bands[numTracks][numBands] = {}; // each track's band energies, dB (-100 silent), after its trim
     float comp[numTracks] = {};            // its gain from the preset's trim and the drive/resonance compensation, dB
     int role[numTracks] = {};              // the role it plays (resolved: never AUTO)
@@ -51,6 +53,15 @@ struct MixStatus {
     int pads[numTracks] = {}; // how many pads each track's kit has (padPeak's, in the status)
     bool masterEq = false;
 };
+
+// The octave registration uses two accordion operators.
+inline bool sharedReed(const Op& o) {
+    return o.type == OP_PHYS && o.wave >= 13 && o.wave <= 15;
+}
+
+inline bool sharedReedPatch(const Patch& p) {
+    return std::any_of(p.ops.begin(), p.ops.end(), sharedReed);
+}
 
 bool stringPatch(const Patch& p);
 

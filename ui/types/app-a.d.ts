@@ -72,31 +72,8 @@ type ChordLibRow = ChordLibHead | ChordLibSeq;
 /** a tuning picker's choice */
 interface TuningOpt { label: string; tip: string }
 
-// ======================================================================= video.js: the VSE-88's song side
-/** a channel's envelope */
-interface VidEnv { on: number; a: number; d: number; s: number; r: number }
-/** a wipe as the chip runs it: -1 none, else a wipe's number; pos 0..256 */
-interface VidCut { wipe: number; pos: number }
-/** a channel of the video (song.video.channels[i]) */
-interface VidChannel {
-  gen: string; seed: number; speed: number; fader: number; blend: string; mute: number; solo: number; env: VidEnv;
-  x: number; y: number; zoom: number; text: string; font: string; look: string; clip: number; loopA: number; loopB: number;
-  ping: number; trig: string; level: number; k: number[]; cut?: VidCut; edge?: { soft: number; border: number; bcol: number; rev: number };
-  /** (43.19) the DVE: turned about X, Y and Z in degrees, the eye's distance in pixels */
-  rotX: number; rotY: number; rotZ: number; eye: number;
-  /** (43.20) the designs (song.micro's places) its USER source, its effect and its own wipe play; -1 none */
-  prog?: number; fx?: number; wprog?: number;
-  [k: string]: unknown;
-}
-/** the video's master (song.video.master); strobe: an old song's, read as pulse */
-interface VidMaster { trails: number; echo: number; echoMix: number; pulse: number; depth: number; scan: number; screen: string; aa: string; strobe?: number; [k: string]: unknown }
-/** a cue of the video lane: at a bar, a channel cut or wiped in or out (its wipe's edge: SOFT, BORDER, colour, REVERSE) */
-/** (the schema fills in the edge: soft, border, bcol, rev) */
-interface VidMangle { stride:number; alternate:number; flip:number; rate:number; offset:number; repeat:number; reverse:number; hold:number; mirror:number; crop:number; cycle:number; bypass:number }
-interface VidCue { generator?:number; join?:number; mangle?:VidMangle; slot?: number; bar: number; ch: number; do: string; wipe: number; beats: number; soft: number; border: number; bcol: number; rev: number; text?: string }
 /** a clip: frames of indexes into a palette, run-length coded, base64; its card's fields */
 interface VidClip {
-  variation?:VidMangle;
   name: string; n: number; pal: number[]; data: string;
   note?: string; url?: string; title?: string; year?: string; cat?: string; licence?: string;
   /** (43.18) PAINT's: a string a frame, in place of data; colour cycling's ranges */
@@ -104,46 +81,11 @@ interface VidClip {
 }
 /** a range of a clip's palette turned round as it plays (43.18) */
 interface VidCycle { lo: number; hi: number; rate: number; beat: number; rev: number; on: number }
-/** karaoke's lines */
-interface VidKara { on: number; t: number; bars: number }
-/** the song's video (song.video) */
-type VidGenerator = Pick<VidChannel,'gen'|'seed'|'speed'|'text'|'font'|'look'|'k'|'prog'> & {name:string;variation?:VidMangle};
-interface VidVideo { broadcastLists?:Record<number,Int32Array>; generators?:VidGenerator[]; v?: number; fps: number; channels: VidChannel[]; master: VidMaster; cues: VidCue[]; clips: (VidClip | null)[]; kara: VidKara; wide?: number }
-/** a source's setting: a number up to max (fmt: how it reads) or a choice of opts; lo..hi where RANDOM picks (keep: RANDOM leaves it) */
-interface VidKnob { control?: FaceControl; label: string; max?: number; lo?: number; hi?: number; opts?: string[]; keep?: number; tip: string; fmt?: (v: number) => string }
-/** a source's preset: its name, its settings, its speed */
-type VidPreset = [string, number[], number, { font: string; look: string }?];
 /** a film of the clip library (ui/clips/index.json), with the notes kept on this machine */
 interface LibClip {
   id: string; name: string; file: string; frames?: number; fps?: number; title?: string; year?: number | string; licence?: string;
   item?: string; source?: string; note?: string; cat?: string; url?: string;
 }
-/** VID's state (U.vid): the channel whose card shows, the view, WIPES' family, page and cue, FULL, BLOCKS' box, the clip slot,
- *  the library's film and its FRAMES */
-type VidUi = NonNullable<UiState['vid']> & { libN?: number; scrub?: number; scrubStopping?: boolean };
-/** a word sung: its text and its syllables' notes, where each sits in it */
-interface VidWord { text: string; parts: { n: Note; from: number; len: number }[] }
-/** a karaoke line: its text and its syllables (step, length, where in the text) */
-interface VidLine { text: string; syl: { s: number; l: number; from: number; len: number }[] }
-/** what the karaoke title shows */
-interface VidTitle { l1: string; l2: string; sung: number; frac: number; dots: number }
-/** a wipe's edge */
-interface VidEdge { soft: number; border: number; bcol: number; rev: number }
-/** a singer's note near now, as a pitch bar */
-interface VidPitchBar { start: number; len: number; note: number }
-/** a file read in as a clip (L.local.importFile's) */
-interface VidFile { name: string; base64: string }
-/** the chip's frame cost, and the frame rate it makes (vid.meter) */
-interface VidPreviewScene { backdrop?:string; slot?:number; generator?:number; target?:{ch:number;bar:number} }
-interface VidTrial { page:number; args:CommandArgs; k:number; value:number; next:VidCue; before:boolean }
-interface VidLoopPreview { mix?:{ch:number;bar:number}; trial?:VidTrial; scene?:VidPreviewScene; sampling?:boolean; at:number; count:number; total:number; fps:number; start:number; step:number; peak:number; layers:number[] }
-interface VidMeter { cost:number; layers?:number[]; fps: number; rate: number; next: number; budget: number; [k: string]: unknown }
-/** the VSE-88 (A.vid): the song's video and the chip's driver (os/app/video.js; the chip's part os/video/driver.js) */
-interface PixelFrame { readonly position:number; testCard?:boolean; compare?(bypass:boolean):PixelFrame; advance(now:number):Uint8Array|null; w:number; h:number; rgba:Uint8Array; cost:number; budget:number }
-type PixelPlan = {title?:string;ch:number;knobs:Record<number,number>} & (
-  {backdrop?:undefined;seed?:never;program:MicroProg} |
-  {backdrop:string;seed:number;program:{kind:'BACKDROP';name:string;graph?:never;knobs?:never;about?:never}}
-);
 interface EffectDraft {
   design?:MicroProg; wave?:Float32Array[];
   bandMeter?:[number[],number[]]; bandPreview?:BandPreview; heardBand?:number;
@@ -159,258 +101,6 @@ interface VoiceDraft extends VoicePrint {
   scroll?:number;
   src:string; base:Song; source:boolean; result:SplResult;
 }
-type PixelDraft = PixelPlan & {
-  original?:number[]; originalText?:string; scroll?:number;
-  bypass?:boolean;
-  src:string; base:Song; source:boolean; playing:boolean; frame?:PixelFrame; error:string; busy:boolean;
-}
-interface VidApi {
-  generatorStill(s:Song,scene:VidGenerator):Promise<{w:number;h:number;rgba:Uint8Array}|null>;
-  pixelFrame(s:Song, plan:PixelPlan, startFrame?:number, saved?:VidGenerator): Promise<PixelFrame>;
-  GENS: string[]; FONTS: string[]; CART: { name: string; first: number };
-  isCartFace(f: string): boolean;
-  facesIn(): string[];
-  DISK: { name: string; first: number }; isDiskFace(f: string): boolean;
-  /** (43.20) the pixel microcode: the kinds by slot, the song's picture designs of a kind, a channel's three as the chip's integers */
-  pictureLabel(s: Song, c: VidChannel): string;
-  PIX_KINDS: string[]; pixDesigns(s: Song, kind: string): [number, MicroProg][]; pixOf(s: Song, i: number, source?: VidChannel): (number[] | null)[];
-  LOOKS: string[]; BLENDS: string[]; FPS: number[]; TRIGS: string[]; CUE_DO: string[]; WIPES: string[]; PULSES: string[];
-  PULSE_HZ: number; PULSE_MAX: number; SCREENS: string[]; AAS: string[];
-  W: number; H: number; CW: number; CH: number; CLIP_SLOTS: number; CLIP_FRAMES: number; CLIP_RAM: number; MAX_CUES: number;
-  defChannel(i: number): VidChannel;
-  defMaster(): VidMaster;
-  defVideo(): VidVideo;
-  of(s: Song | null | undefined): VidVideo;
-  chan(s: Song | null | undefined, i: number): VidChannel;
-  /** a channel's setting by name ('env.a': its envelope's): each its own type, as the command reads it */
-  get(s: Song | null | undefined, i: number, key: string): any;
-  master(s: Song | null | undefined): VidMaster;
-  cues(s: Song | null | undefined): VidCue[];
-  clips(s: Song | null | undefined): (VidClip | null)[];
-  kara(s: Song | null | undefined): VidKara;
-  whole(s: Song): VidVideo;
-  setOps(s: Song, path: Path, value: unknown): Op[];
-  ops(s: Song, i: number, key: string, value: unknown): Op[];
-  fpsOps(s: Song, fps: number): Op[];
-  masterOps(s: Song, key: string, value: unknown): Op[];
-  karaOps(s: Song, key: string, value: unknown): Op[];
-  then(s: Song, ops: Op[], f: (s: Song) => Op[]): Op[];
-  showOps(s: Song, ch: number, previous:Song): Op[];
-  clipLength(s:Song,k:number):{next:number;bars:number;max:number}|null;
-  cueAddOps(s: Song, cue: Partial<VidCue>): Op[];
-  cueDelOps(s: Song, k: number): Op[];
-  cueSetOps(s: Song, k: number, key: string, value: unknown): Op[];
-  cueNow(s: Song, pos: number): number[];
-  singing(): boolean; sing(on: boolean): Promise<boolean>; singBars: { start: number; len: number; note: number }[]; singTake(bars: { start: number; len: number; note: number }[], ms: number): void; singLine(ms: number, bpm: number): { x: number; y: number; hit: boolean; gap: boolean }[];
-  cueWordsNow(s: Song, pos: number): number[]; cueText(s: Song, ch: number, pos: number): string; cueWordsOps(s: Song, bar: number, ch: number, text: string): Op[];
-  exportStep?: number;
-  pictureName(s: Song, source?: string, limit?: number, suffix?:string): string;
-  variation(s: Song, slot:number): VidMangle | undefined;
-  cueSlot(s:Song,q:VidCue):number;
-  clipSettings(s:Song,q:VidCue):VidMangle | undefined;
-  clipLinks(s:Song,ch:number,k:number):{ch:number;bar:number;k:number}[]|null;
-  linkItems(s:Song,uses:{ch:number;bar:number;k:number}[],current:number,ch:number):{cmd:string;args:CommandArgs;label:string;hint:string}[];
-  linkedBars(s:Song,ch:number,k:number):Set<number>[]|null;
-  appearances(s: Song, slot:number, generator?:number): {ch:number,bar:number,k:number}[];
-  nextPicture(s: Song): number;
-  clipOps(s: Song, slot: number, clip: VidClip | null): Op[];
-  fromOf(s: Song, i: number): number;
-  /** a track has sung words; the track a WORDS channel shows the words of (-1 none) */
-  hasWords(tr: Track | undefined): boolean;
-  wordsTrack(s: Song, i: number, play: boolean): number;
-  wordsHint(s: Song, i: number): string;
-  /** a WORDS channel's line while stopped: the first line of the picked track's words */
-  firstLine(s: Song, i: number): string;
-  fromOps(s: Song, i: number, t: number): Op[];
-  PALETTES: string[];
-  KNOBS: Record<string, VidKnob[]>;
-  PRESETS: Record<string, VidPreset[]>;
-  knobs(s: Song, i: number): number[];
-  /** (43.20) the source page's settings of a channel: its generator's, or a USER source's as its design names them (unused: one it does not read) */
-  knobList(s: Song, i: number): (VidKnob & { unused?: number })[];
-  knobOps(s: Song, i: number, j: number, v: number): Op[];
-  presetOps(s: Song, i: number, n: number): Op[];
-  randomOps(s: Song, i: number, r: () => number): Op[];
-  inUse(s: Song | null | undefined): boolean;
-  VIEWS: string[];
-  viewLabel(key:string):string;
-  ui(): VidUi;
-  clipFromRGBA(name: string, frames: ArrayLike<number>[]): VidClip;
-  clipFrames(clip: VidClip | null | undefined): Uint8Array[] | null;
-  /** one frame as (count, index) pairs in base64, and back (43.18) */
-  frameTo(px: ArrayLike<number>): string;
-  frameFrom(b64: string): Uint8Array;
-  testCard(): VidClip;
-  clipBytes(s: Song): number;
-  LIB_FRAMES: number[];
-  library(): LibClip[];
-  setLibrary(list: LibClip[] | null): void;
-  libraryReady(): Promise<void>;
-  libEdit(id: string, key: string, value: unknown): void;
-  clipInfo(c: { title?: string; year?: number | string; item?: string; cat?: string; licence?: string }): string;
-  libFit(s: Song, slot: number): number;
-  libCount(s: Song, slot: number): number;
-  /** a clip's card's fields: key, label, longest */
-  CLIP_FIELDS: [string, string, number][];
-  clipMetaOps(s: Song, slot: number, key: string, value: unknown): Op[];
-  words(notes: Note[] | null | undefined): VidWord[];
-  wordAt(notes: Note[] | null | undefined, pos: number): string;
-  lines(notes: Note[] | null | undefined): VidLine[];
-  title(lines: VidLine[], pos: number): VidTitle;
-  spans(s: Song, ch: number, end: number): [number, number][];
-  joinLimit(s: Song, q: VidCue): number;
-  overlapAt(s: Song, ch: number, pos: number): {old:VidChannel,mode:number,pos:number}|null;
-  entranceAt(s:Song,ch:number,pos:number):number|null;
-  pictureAt(s: Song, ch: number, pos: number): VidChannel & {variation?:VidMangle; elapsed?:number};
-  mangleText(q:Pick<VidCue,"mangle">):string;
-  sceneChoice(s:Song,slot:number):{label:string;icon:string;hint:string}|null;
-  titleCard(s:Song,args:CommandArgs):VidGenerator|string;
-  sceneBadge(sc:VidGenerator):{icon:string;hint:string};
-  generatorName(s:Song,title:string):string;
-  backdrop(s:Song,title:string):VidGenerator|undefined;
-  backdrops: {label:string;tip?:string;hint:string;cmd:string;args:{backdrop:string};icon:string}[];
-  editPreview(scene:VidPreviewScene):void;
-  openPainting(slot:number):void;
-  openScene(ch:number,index:number,at:number):void;
-  newSceneMenu(): {label:string;icon:string;cmd:string;act:()=>void}[];
-  timelineVisible():boolean;
-  sceneChoices(s:Song,ch:number,bar?:number):{label:string;icon:string;hint?:string;cmd:string;args:CommandArgs}[];
-  mangleItems(k:number):MenuItem[];
-  mangleMenu(k:number):MenuItem[];
-  adjustIcon:string|null;
-  adjustClip(k:number):CommandArgs|null;
-  clipValues(s:Song,k?:number):VidMangle;
-  clipArgs(s:Song,k:number|undefined,value:number):CommandArgs;
-  trialPanel(trial:VidTrial):{first:number;pages:number;labels:string[];controls:ReturnType<typeof S88App.vid.trialControls>;select:(page:number)=>void};
-  trialControls(trial:VidTrial):{opts?:string[];key:string;label:string;min:number;max:number;def:number;get:()=>number;set:(v:number)=>void}[];
-  cueState(s: Song, ch: number, pos: number): VidCut;
-  BCOLS: string[]; BCOL12: number[];
-  wipeEdge(c:VidCue):VidEdge;
-  cueEdge(s: Song, ch: number, pos: number): VidEdge;
-  playing(): boolean;
-  pos(): number;
-  previewStep(): number | undefined;
-  pulseAt(m: VidMaster, pos: number, bpm: number | undefined): number;
-  TRY_MS: number;
-  /** BLOCKS' video on the chip while it is on the air (or a box picked), else null */
-  override: VidVideo | null;
-  titleNow: VidTitle | null;
-  pitchBars(notes: Note[] | null | undefined, pos: number, cyc: number): VidPitchBar[];
-  textOf(s: Song, i: number, play: boolean, pos?: number, source?: VidChannel): string;
-  chordShift(s: Song, pos: number): number;
-  notesSent: number; syllables: number;
-  WIPE_COUNT: number; ICON_W: number; ICON_H: number;
-  familyOf(f: number): number[];
-  iconRGBA(i: number, pos: number, e?: VidEdge | null): Uint8Array | null;
-  // the chip's part (os/video/driver.js)
-  cartIn(): boolean;
-  setCart(on: boolean): void;
-  cartMissing(s: Song): string[];
-  diskIn(): boolean; setDisk(on: boolean): void; diskMissing(s: Song): string[];
-  picker?: (exts: string[]) => Promise<VidFile | null>;
-  importFile(slot: number): Promise<unknown>;
-  putClip(slot: number, name: string, frames: ArrayLike<number>[]): unknown;
-  /** pictures of a library film, for a slot */
-  libPictures(c: LibClip, n: number): Promise<Uint8ClampedArray[] | null>;
-  libPut(slot: number, c: LibClip, pictures?: ArrayLike<number>[] | null): Promise<unknown>;
-  decode(f: VidFile): Promise<Uint8ClampedArray[] | null>;
-  state: string; why: string; wasmBinary: ArrayBuffer | null; SCRIPT_MS: number;
-  useFactory(f: unknown): unknown;
-  load(): unknown;
-  ready(): boolean;
-  tryWipe(w: number, ch: number, now: number, cue?:VidCue): void;
-  trying(): { w: number; ch: number; t0: number; edge?:VidEdge; out?:boolean } | null;
-  step(n?: number): number;
-  pump(now: number): number;
-  toneWanted(s: Song): boolean;
-  toneOn(): boolean;
-  background(now: number): number;
-  meter(): VidMeter | null;
-  loopPreview(): VidLoopPreview | null;
-  placement(s:Song,ch:number,bar:number):{edge?:VidCue;until?:number;opening:boolean;room:boolean;blocked:boolean;label:string};
-  previewPlacement(s:Song,scene:VidPreviewScene):Song|null;
-  startPreview(scene?:VidPreviewScene,trial?:VidTrial,mix?:boolean):void;
-  previewScenes(s:Song,limit?:number):{cmd:string;args:CommandArgs;label:string;hint?:string;icon:string}[];
-  stopPreview():void;
-  layerBlock(s:Song,i:number):{label:string;short:string;cmd:string;action:string;tip:string}|null;
-  opacity(i: number): number;
-  note(i: number): number;
-  noteOn(ch: number, n: number, v: number): void;
-  checksum(): number;
-  /** the song's degrees as the chip's 1024ths of a turn (43.19) */
-  turn(d: number | undefined): number;
-  /** the picture now, as bytes; fresh: a new one was drawn since it was last asked */
-  rgba(): Uint8Array | null;
-  fresh(): boolean;
-  wipeName(i: number): string;
-  wipeFamilies(): number;
-  wipeFamily(i: number): number;
-  familyName(f: number): string;
-  ramp(i: number): Uint8Array | null;
-}
-/** a track sent to a channel, as the chip follows it: the pattern's key, the channel, where it is, its loop, the notes on */
-interface VidFollow { key: string; ch: number; pos: number; cyc: number; on: { n: number; end: number }[] }
-/** the pattern a track plays now, its loop's length and where it is in it */
-interface VidPatNow { pat: Pattern; cyc: number; pos: number }
-/** the video's parts the chip's driver reads (A.videoParts) */
-interface VideoParts {
-  vid: VidApi;
-  clipKey(s: Song): string;
-  playing(): boolean;
-  posNow(): number;
-  patNow(s: Song, t: number): VidPatNow | null;
-  /** each pattern's notes as the engine plays them, by track:pattern:version */
-  rendered: Map<string, Note[]>;
-  pending: Set<string>;
-  follows(tr: Track): boolean;
-  follow: (VidFollow | null)[];
-  wipeNames: string[]; famNames: string[]; wipeFams: number[]; ramps: Uint8Array[]; icons: RgbaCanvas[];
-  Bt: BootLog | undefined;
-}
-
-// ======================================================================= blocks.js: BLOCKS, the VSE-88's channel
-/** a box of BLOCKS: a picture (bg, seed, speed, settings), words (kind, text, font, look), a crawl, music, how long (secs,
- *  len, bars), how it comes in (wipe: -1 a cut), how often (every), skipped */
-interface BroadcastScene {
-  name:string; bpm:number; source?:VidGenerator; program?:number[]; clip?:VidClip;
-  list?:number[]; sprites?:Record<number,string>; variation?:VidMangle;
-}
-interface ChannelBox {
-  scene?:BroadcastScene;
-  bg: string; seed: number; speed: number; k: number[]; kind: string; text: string; font: string; look: string; crawl: string;
-  music: string; secs: number; len: string; bars: number; wipe: number; every: number; skip: number; ad?: string;
-}
-/** an ad of BLOCKS (roadmap 4.4): a clip of the chip's own channels, cues against its own clock, and moves */
-interface AdMove { ch: number; key: string; from: number; to: number; at: number; len: number }
-interface BlocksAd { name: string; bpm: number; bars: number; lines: string[]; master: Partial<VidMaster>; channels: Partial<VidChannel>[]; cues: VidCue[]; moves: AdMove[] }
-/** a box's fields that are words, and that are numbers */
-type BoxTextKey = 'bg' | 'kind' | 'font' | 'look' | 'text' | 'crawl' | 'music' | 'len';
-type BoxNumKey = 'seed' | 'speed' | 'secs' | 'bars' | 'wipe' | 'every' | 'skip';
-/** BLOCKS (A.channel): the boxes and their videos (os/app/blocks.js) */
-interface BlocksChannel {
-  MAX: number; KINDS: string[]; BACKS: string[]; SECS: [number, number]; LENS: string[];
-  msOf(b: ChannelBox, song: Song | null | undefined): number;
-  WIPE_MS: number; STATION: string;
-  first(): ChannelBox[];
-  boxes(): ChannelBox[];
-  persisted:boolean;
-  backgrounds(n:number):string[];
-  sceneList(sc:BroadcastScene):Int32Array;
-  set(l: Partial<ChannelBox>[]): void;
-  wall(): number;
-  temp(ms: number): number;
-  clock(ms: number): string;
-  says(b: ChannelBox): string;
-  saysNow(b: ChannelBox): string;
-  presetsOf(b: ChannelBox): VidPreset[];
-  videoOf(b: ChannelBox, prev?: ChannelBox | null, p?: number, ms?: number, previousMs?:number): VidVideo;
-  ADS: BlocksAd[]; adNames(): string[]; adOf(b: Partial<ChannelBox>): BlocksAd; adMs(ad: BlocksAd): number; adPos(ad: BlocksAd, ms: number): number; adVideo(ad: BlocksAd, ms: number): VidVideo;
-  /** the number fields' ranges, for C.bind */
-  RANGES: Record<string, NonNullable<CommandSpec['range']>>;
-  musics(): string[];
-}
-/** what the tests read of BLOCKS (A.blocksParts): the box to play after box n, and in which loop */
-interface BlocksParts { nextOf(n: number, loop: number): { i: number; loop: number } | null }
 
 // ======================================================================= desk.js: the MXA-88 desk
 /** what an insert command addresses: a track's slots ({t, slot}), a GROUP's ({g, slot}) or a pad's one ({t, pad, slot 0}) */
@@ -655,15 +345,8 @@ interface S88AppApi {
   notesSel(c?: CommandCtx): number[];
   pasteStatus(c?:CommandCtx):string;
   subPosition(c: CommandCtx, k: number): {index:number;repeat:number;count:number} | null;
-  /** the VSE-88 (video.js) */
-  vid: VidApi;
-  /** karaoke's pitch tracker, score and live line (karaoke.js, 43.21) */
-  kara: any;
-  /** PAINT, the VSE-88's paint program (paint.js, 43.18) */
+  drawings: DrawingStore;
   paint: PaintApi;
-  /** PHOTO DISK 1 (43.37, art.js) */
-  art: ArtApi;
-  videoParts: VideoParts;
   /** SMART MIX's stand-in, for an engine without it: each track's level by its role */
   smartMixStub(song: Song): SmartMixResult;
   /** the genre SMART MIX mixes the song for, as the band's profile says */
@@ -729,9 +412,6 @@ interface S88AppApi {
   removeDesignOps(song: Song, index: number): Op[];
   remapInserts(s: Song, change: (x: Insert) => Insert): Op[];
   remapKeys(s: Song, map: (t: number) => number): Op[];
-  /** BLOCKS (blocks.js) */
-  blocksParts: BlocksParts;
-  channel: BlocksChannel;
   // (chords.js)
   /** the chord library: the song's genres' sequences first (captions between), then the general */
   chordVoicing(s:Song,ch:ChordLike,tones:ReturnType<S88Model['chordKeys']>):string[];
@@ -838,7 +518,7 @@ interface S88AppApi {
   sectionAtBar(bar: number): number;
   sectionOfScene(i: number): number;
   /** false when the song was refused: the one that was here stays, and songNo is why */
-  setSong(json: string | RawSong, name?: string | null, o?: { label?: string; quiet?: boolean }): boolean;
+  setSong(json: string | RawSong, name?: string | null, o?: { opening?: boolean; label?: string; quiet?: boolean }): boolean;
   songNo: string;
   song(): Song;
   transport(ev: TransportEvent | TransportSimpleEvent): TransportState;
@@ -885,3 +565,20 @@ interface VoicePlace { x: number; height: number; depth: number; lfo?: SpaceLfo 
 interface StageSettings { on: number; bus: number; size: number; walls: number; ear: number; mix: number; level?: number; aspect?: number }
 interface S88AppApi { stage: { DEFAULTS: StageSettings; KEYS: string[]; PRESETS: Record<string, Partial<StageSettings>>; FRONT: number; LFO_DEF: SpaceLfo; lfoOf(q?: unknown): SpaceLfo; of(s?: Song): StageSettings; on(s?: Song): boolean; at(a: StageStrip, s?: Song): { x: number; depth: number } | null; at3d(a: StageStrip, s?: Song): { x: number; depth: number; height: number; lfo: SpaceLfo } | null;
   stands(a: StageStrip, s?: Song): boolean; strips(s?: Song): StageStrip[]; drums(s: Song, t: number): StageStrip[]; standing(s?: Song): StageStrip[]; whyNot(s: Song, a: StageStrip): string; pathOf(a: StageStrip): (string | number)[]; nameOf(s: Song, a: StageStrip): string } }
+
+interface DrawingSurface {width:number;height:number;buffer:Uint8Array;rgba:Uint8ClampedArray}
+interface DrawingStore {
+  picture(s:Song,slot:number,step:number,surface?:DrawingSurface):{px:Uint8ClampedArray;w:number;h:number;wide:number}|null;
+  CW:number; CH:number; CLIP_RAM:number; CLIP_SLOTS:number; CLIP_FRAMES:number;
+  FONTS:string[]; facesIn():string[];
+  clips(s:Song): (VidClip|null)[];
+  pictureName(s:Song,source?:string,limit?:number,kind?:string):string;
+  nextPicture(s:Song):number;
+  setOps(s:Song,path:Path,value:unknown):Op[];
+  then(s:Song,ops:Op[],f:(s:Song)=>Op[]):Op[];
+  clipOps(s:Song,slot:number,clip:VidClip|null):Op[];
+  frameTo(px:Uint8Array):string;
+  frameFrom(b64:string):Uint8Array;
+  clipFrames(clip:VidClip|null):Uint8Array[]|null;
+  clipBytes(s:Song):number;
+}

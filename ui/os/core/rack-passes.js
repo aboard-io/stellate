@@ -19,12 +19,14 @@ const SLOTS = 12, FIRST = 4; // (KNOBs 5 to 16 of the compiled voice)
 const inPort = (/** @type {MicroNode} */ n, /** @type {string | number} */ x) => {
   if (typeof x === 'number') return x;
   const def = T(n.type);
-  return def ? def.ins.findIndex(q => q[0] === x) : -1;
+  if (!def) throw new TypeError('Unknown node');
+  return def.ins.findIndex(q => q[0] === x);
 };
 const outPort = (/** @type {MicroNode} */ n, /** @type {string | number} */ x) => {
   if (typeof x === 'number') return x;
   const def = T(n.type);
-  return def ? def.outs.findIndex(q => q[0] === x) : -1;
+  if (!def) throw new TypeError('Unknown node');
+  return def.outs.findIndex(q => q[0] === x);
 };
 /** @returns {S88WholesTypedApi | undefined} */ const W = () => Reflect.get(root, 'S88Wholes');
 /** @returns {S88RackMatrixTypedApi} */ const X = () => Reflect.get(root, 'S88RackMatrix');
@@ -392,5 +394,5 @@ const stand = (g, rack, of = null) => {
 };
 
 const api = { ride, stand, SLOTS, SOURCES, wants, prepare, movable, norm, denorm, inPort, outPort };
-Reflect.set(root, 'S88RackPasses', api);
+root.S88RackPasses = api;
 })();

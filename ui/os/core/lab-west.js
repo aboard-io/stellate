@@ -52,8 +52,9 @@ const KEYS = ['master', 'spring', 'scale', 'root', 'orbit', ...CH.flatMap(c => [
 const from = (/** @type {unknown} */ t) => { const m = /^([1-4])([a-e])$/i.exec(String(t || '').trim()); return m && m[1] && m[2] ? { ch: +m[1] - 1, out: OUT.indexOf(m[2].toLowerCase()) } : null; };
 /** @param {unknown} t @returns {{ kind: 'mix' | 'dist', ch: number, idx: number } | null} */
 const to = t => { const m = /^mix([1-4])\.([1-3])$/i.exec(String(t || '').trim()), d = from(t); return m && m[1] && m[2] ? { kind: 'mix', ch: +m[1] - 1, idx: +m[2] - 1 } : d ? { kind: 'dist', ch: d.ch, idx: d.out } : null; };
-const fromName = (/** @type {WestLead} */ l) => (l.fromCh + 1) + (OUT[l.fromOut] ?? '');
-const toName = (/** @type {WestLead} */ l) => (l.toKind === 'mix' ? 'mix' + (l.toCh + 1) + '.' + (l.toIdx + 1) : (l.toCh + 1) + (OUT[l.toIdx] ?? ''));
+const leadName = (/** @type {number} */ ch, /** @type {string | undefined} */ name) => name === undefined ? NaN : (ch + 1) + name;
+const fromName = (/** @type {WestLead} */ l) => leadName(l.fromCh, OUT[l.fromOut]);
+const toName = (/** @type {WestLead} */ l) => (l.toKind === 'mix' ? 'mix' + (l.toCh + 1) + '.' + (l.toIdx + 1) : leadName(l.toCh, OUT[l.toIdx]));
 /** @param {WestState} s @returns {WestState} */
 const whole = s => { s.running = s.running ? 1 : 0; s.inputMute = s.inputMute.map(r => r.map(v => (v ? 1 : 0))); return JSON.parse(JSON.stringify(s)); };
 /** @param {unknown} v @returns {v is WestLead} */
@@ -253,5 +254,7 @@ const follow = (was, is, song = root.S88 && root.S88.song) => {
 };
 Store.define({ id: 'west', title: 'WEST DISTRIBUTOR', fresh: () => read(null), read, setting, keys: () => KEYS, acts, rest, follow });
 const api = { dial, track, tank, unit, faceOf, turned, menu, ship: (/** @type {WholeWestNode} */ n) => set(n, read(null), null), RACK, fromName, toName };
-Reflect.set(root, 'S88WestLab', api);
+/** @type {typeof globalThis & { S88WestLab?: typeof api }} */
+const g = root;
+g.S88WestLab = api;
 })(typeof window !== 'undefined' ? window : globalThis);

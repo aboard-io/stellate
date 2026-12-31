@@ -393,22 +393,6 @@
     "scene.prog"
    ]
   },
-  "cue": {
-   "about": "Adds a cue to the picture, a cut or a wipe on one of its layers.",
-   "params": {
-    "bar": "(number) The bar it starts on, counted from 0.",
-    "ch": "(number) The layer, counted from 0.",
-    "what": "(number) 0 cuts the layer in, 1 cuts it out, 2 wipes it in and 3 wipes it out.",
-    "wipe": "(number) The number of the wipe, counted from 0.",
-    "beats": "(number) How many beats a wipe takes."
-   },
-   "returns": "`none`",
-   "example": "use \"songs\"\ncue(4, 0, 2, 5, 4)\nsay song.video.cues",
-   "see": [
-    "vid.cueAdd",
-    "vid.cueWipe"
-   ]
-  },
   "lane_levels": {
    "about": "Returns the values of a LEVEL lane from fractions of the level of a track.",
    "params": {
@@ -473,6 +457,36 @@
    "see": [
     "progression",
     "prog.set.keep"
+   ]
+  },
+  "film_title": {
+   "about": "Adds a title clip.",
+   "params": {
+    "layer": "(number) The picture track ID.",
+    "start": "(number) The starting bar from 0.",
+    "bars": "(number) How many bars to show.",
+    "title": "(text) The words to show."
+   },
+   "returns": "`none`",
+   "example": "use \"songs\"\nvideo.track action=\"add\" name=\"Lights\"\nfilm_title(1, 0, 4, \"Lights\")",
+   "see": [
+    "video.clip",
+    "video.set"
+   ]
+  },
+  "film_lyrics": {
+   "about": "Adds a clip that follows a singer’s words.",
+   "params": {
+    "layer": "(number) The picture track ID.",
+    "start": "(number) The starting bar from 0.",
+    "bars": "(number) How many bars to show.",
+    "singer": "(number) The sound track with lyrics, from 0."
+   },
+   "returns": "`none`",
+   "example": "use \"songs\"\nvideo.track action=\"add\" name=\"Lights\"\nfilm_lyrics(1, 0, 4, 0)",
+   "see": [
+    "video.clip",
+    "video.set"
    ]
   }
  }

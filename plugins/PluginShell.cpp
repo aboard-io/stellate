@@ -361,7 +361,7 @@ public:
     bool change(int of, const Json& edits, const std::string& song, const std::string& copy, const Json& turned = Json::array(), const Json& map = {}) {
         const std::lock_guard<std::recursive_mutex> lock(mu);
         if (!studio || of != changes.load()) return false;
-        if (!song.empty()) { studio->setSong(filled(Json::parse(song))); if (map.isObject()) learn(map); Reader read { studio->song(), {} }; for (size_t k = 0; k < params.size(); ++k) check(read, k); }
+        if (!song.empty()) { studio->setSong(filled(Json::parse(song)), false); if (map.isObject()) learn(map); Reader read { studio->song(), {} }; for (size_t k = 0; k < params.size(); ++k) check(read, k); }
         else if (edits.size() > 0 && studio->setValues(edits))
         {
             if (map.isObject()) learn(map);
@@ -422,7 +422,7 @@ public:
             loadedAt = ++clock; // (a preset asked for before this is not to come after it)
             const std::string song = s["song"].toString().toStdString();
             const Json now = west ? Json() : filled(Json::parse(song));
-            if (west) { west->loadStateJson(s88::WestDistributor().stateJson(), false); west->loadStateJson(song); } else studio->setSong(now); // (what it does not say is as in a new one)
+            if (west) { west->loadStateJson(s88::WestDistributor().stateJson(), false); west->loadStateJson(song); } else studio->setSong(now, true); // (what it does not say is as in a new one)
             doc = s["doc"].toString().toStdString();
             learn(Json::parse(s["map"].toString().toStdString()));
             Reader read { now, {} };
@@ -491,7 +491,7 @@ public:
 private:
     void take(const Json& song, const Json& d, const Json& map) {
         learn(map);
-        if (west) west->loadStateJson(song.dump(), false); else studio->setSong(song);
+        if (west) west->loadStateJson(song.dump(), false); else studio->setSong(song, true);
         doc = d.isNull() ? std::string() : d.dump();
     }
     /** what the host was told last, or a page's hand: a knob moved by us alone is not in it */

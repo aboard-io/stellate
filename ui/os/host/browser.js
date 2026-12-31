@@ -4,6 +4,20 @@
 (function () {
 'use strict';
 if (typeof document === 'undefined' || !document.createElement) return;
+window.S88Host.textMask = (PT,name,size,s) => {
+  const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d');
+  if(!ctx?.measureText) return null;
+  const face=PT.font(name,size);
+  ctx.font=face;
+  const width=ctx.measureText(s).width;
+  const w=canvas.width=Math.max(1,Math.ceil(Math.min(width,PT.W*2)+size*.6)),h=canvas.height=Math.ceil(size*1.6);
+  ctx.font=face;
+  PT.letter(ctx,name,s,size*.3,size*1.15,size);
+  const data=ctx.getImageData(0,0,w,h).data,mask=new Uint8Array(w*h);
+  for(let i=0;i<mask.length;i++) mask[i]=data[i*4+3]||0;
+  return {w,h,width,mask};
+};
+window.S88Host.fontReady = font => document.fonts?.check(font);
 // A private player shares the factory code, never the editor's document.
 if (!window.__JUCE__) window.S88Host.openStudio = (name,src) => {
   const dialog=document.createElement('dialog'), frame=document.createElement('iframe');
@@ -18,7 +32,7 @@ if (!window.__JUCE__) window.S88Host.openStudio = (name,src) => {
   dialog.showModal();
   dialog.addEventListener('keydown',e=>e.stopPropagation());
 };
-// the microphone, for karaoke's live line (os/app/karaoke.js): a stream into an analyser, whose newest window is read
+// the microphone, for karaoke's live line (video-panel.js): a stream into an analyser, whose newest window is read
 // each frame. Nothing is recorded or kept, and nothing of it reaches the speakers.
 /** @type {{ ctx: AudioContext, stream: MediaStream, an: AnalyserNode, buf: Float32Array<ArrayBuffer> } | null} */
 let mic = null;

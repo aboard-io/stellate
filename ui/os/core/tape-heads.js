@@ -236,10 +236,9 @@ function shapes() {
 }
 
 // ---------------------------------------------------------------- what is drawn
-const mAt = (/** @type {Float32Array} */ m, /** @type {number} */ i) => m[i] ?? 0;
 const mul = (/** @type {Float32Array} */ a, /** @type {Float32Array} */ b) => {
   const o = new Float32Array(16);
-  for (let c = 0; c < 4; ++c) for (let r = 0; r < 4; ++r) o[c * 4 + r] = mAt(a, r) * mAt(b, c * 4) + mAt(a, 4 + r) * mAt(b, c * 4 + 1) + mAt(a, 8 + r) * mAt(b, c * 4 + 2) + mAt(a, 12 + r) * mAt(b, c * 4 + 3);
+  for (let c = 0; c < 4; ++c) for (let r = 0; r < 4; ++r) o[c * 4 + r] = Number(a[r]) * Number(b[c * 4]) + Number(a[4 + r]) * Number(b[c * 4 + 1]) + Number(a[8 + r]) * Number(b[c * 4 + 2]) + Number(a[12 + r]) * Number(b[c * 4 + 3]);
   return o;
 };
 const put = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, sx = 1, sy = sx, sz = sx) => new Float32Array([sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, sz, 0, x, y, z, 1]);
@@ -309,7 +308,7 @@ function solids(head, now, frame) {
 function shine(head, now, frame) {
   const s = { ...GOOD, ...(head.set || {}) }; if (head.kind !== 'RECORD' && head.kind !== 'ERASE') return null;
   const v = clamp(s.bias * (1 - s.dc), 0, 2) * valveOf(s, { secs: 0, ...(now || {}) }), hot = clamp(v - 1, 0, 1), a = clamp(s.tilt, -2, 2) * 8 * Math.PI / 180, m = mul(frame, mul(roll(a), put(0, 4.3, -0.95))); if (v < 0.02) return null;
-  return [mAt(m, 12), mAt(m, 13), mAt(m, 14), 1.3 + 0.8 * hot, 1, 0.4 + 0.4 * hot, 0.08 + 0.7 * hot, 0.9 * Math.min(1, v) ** 2 + 0.6 * hot];
+  return [Number(m[12]), Number(m[13]), Number(m[14]), 1.3 + 0.8 * hot, 1, 0.4 + 0.4 * hot, 0.08 + 0.7 * hot, 0.9 * Math.min(1, v) ** 2 + 0.6 * hot];
 }
 /** what is wrong with it, in words, most telling first @param {Partial<TapeHeadSet> | Record<string, number> | null} [set] @param {string} [kind] @returns {string[]} */
 const faults = (set, kind = 'PLAY') => {

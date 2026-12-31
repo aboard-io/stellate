@@ -8,7 +8,7 @@ if (!D) return;
 /** @template T @param {number} n @param {(i: number) => T} f @returns {T[]} */
 const range = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 /** @param {(string | number)[]} path @param {string} name @param {string[]} names @param {(string | number)[]} [values] @returns {LabSettingDef<DroneLabState>} */
-const choice = (path, name, names, values) => (values ? { path, name, names, values } : { path, name, names });
+const choice = (path, name, names, values) => ({ path, name, names, values });
 /** @param {(string | number)[]} path @param {string} name @returns {LabSettingDef<DroneLabState>} */
 const flag = (path, name) => ({ path, name, lo: 0, hi: 1, step: 1, int: true, def: 0, show: v => (v ? 'ON' : 'OFF') });
 const DIVS = (/** @type {number} */ n) => M().LFO_DIVS.slice(0, n), count = (/** @type {number} */ n) => range(n, i => i);

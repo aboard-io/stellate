@@ -18,7 +18,7 @@ await Promise.all([[1200, 844], [390, 844]].filter(q => !process.env.ONLY || +pr
   const drawn = ms => p.evaluate(async ms => { const r = S88Table.page.room, was = r.draw; let n = 0; r.draw = (...a) => { ++n; return was(...a); }; await new Promise(ok => setTimeout(ok, ms)); r.draw = was; return n; }, ms);
   await p.evaluate(() => S88C.exec('room.use', { preset: 'videotape' })); await p.waitForFunction(() => S88Table.page.room.state.shown);
   // ---- the television brought all that draws the film with it
-  await p.page.waitForFunction(() => window.S88SolidLib && window.S88VideoFx && window.S88Video, null, { timeout: 60000 });
+  await p.page.waitForFunction(() => window.S88VideoGPU && window.S88VideoFx && window.S88Video, null, { timeout: 60000 });
   await p.evaluate(async () => { await S88C.exec('room.tape.bars', { value: 1 }); await S88C.exec('transport.play', {}); await S88C.exec('room.tape.record', {}); });
   await p.waitForFunction(() => S88App.tapeNow().state === 'PLAY', null, { timeout: 40000 });
   // ---- the stops on the tape's line stand where they are

@@ -27,12 +27,13 @@ const Line SCAN { 0, 255 }, HORN { 256, 511 }, DRUM { 768, 511 };
 
 struct Wheels {
     float ph[9], inc[9], g[9], gT[9], kOn[9], wait[9];
-    float perc, percK, percG, percPh, percInc, drive, bias, comp, gate, out;
+    float perc, percK, percG, percPh, percInc, drive, bias, comp, out;
     float chor, vibD, vibPh, vibInc, hornPh, hornInc, hornT, drumPh, drumInc, drumT, kHorn, kDrum, turn, turnTarget, turnStep;
-    float lpK, amp1, tr, trK, dcX, dcY, sr, kill, lpz, bright;
-    Biquad xl, xl2, xh, xh2, cab, low;
+    float lpK, tr, trK, dcX, dcY, sr, kill, lpz;
+    Biquad xl, xh, cab, low;
     int w;
     bool held;
+    double startClock;
     Rng rng;
 };
 static_assert(sizeof(Wheels) <= stateBytes, "the tonewheels' state fits an operator's");
@@ -65,7 +66,6 @@ void control(Mem m, const Ctl& c, bool first) {
         const int h = o.cons >= 50 ? 4 : 3; // HARMONIC: the second (4') or the third (2 2/3')
         S.percPh = S.ph[h]; S.percInc = S.inc[h]; S.perc = 1;
         S.percK = float(s88m::exp(-1 / ((o.cons >= 25 && o.cons < 75 ? .28 : .10) * sr)));
-        S.hornT = S.drumT = -1;
     }
     S.percG = clip(c.posY, 0, 1) * 1.3f;
     const float dr = clip(o.snap / 100, 0, 1);
@@ -74,11 +74,19 @@ void control(Mem m, const Ctl& c, bool first) {
     if (first) S.vibPh = wrap(clock * 6.9);
     // ROTARY: braked at the bottom, slow, to fast at the top; the horn takes up a new speed in a second, the drum in four
     const float z = clip(c.posZ, 0, 1);
-    const double h = z < .06f ? 0 : .8 * s88m::pow(8.4, std::max(0., (double(z) - .3) / .7)), d = h * .86;
-    if (first) { S.hornPh = wrap(clock * h + .1); S.drumPh = wrap(1 - wrap(clock * d)); S.hornInc = float(h / sr); S.drumInc = float(d / sr); }
+    const double h = z < .06f ? 0 : .8 * s88m::pow(8.4, std::max(0., (double(z) - .3) / .7));
+    const double d = h * .86;
     S.hornT = float(h / sr); S.drumT = float(d / sr); S.kHorn = rate(.45); S.kDrum = rate(1.8);
     S.turnTarget = z < .02f ? 0 : 1;
-    if (first) S.turn = S.turnTarget;
+    // The first block also has the modulation routes (including chased
+    // CC1). Settle once before sounding, then let the motors accelerate.
+    if (first) S.startClock = c.rotor.frame ? double(c.rotor.frame) / sr : clock;
+    if (first || S.startClock >= 0) {
+        S.hornPh = wrap(S.startClock * h + .1);
+        S.drumPh = wrap(1 - wrap(S.startClock * d));
+        S.hornInc = S.hornT; S.drumInc = S.drumT; S.turn = S.turnTarget;
+        if (!first || !c.running) S.startClock = -1;
+    }
     S.turnStep = float(1 / (.010 * sr));
     S.held = c.held;
     S.kill = rate(.0012); S.trK = rate(.003);

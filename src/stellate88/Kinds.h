@@ -130,6 +130,7 @@ struct Ctl {
     float touch = 0;                   // PLAYER as the touch reads it: 1 is a natural player, 0 none
     bool wide = false;                 // an envelope is laid over the model: one with a breath of its own keeps it open (breath, below)
     float vel = 1, env = 0;            // the note's velocity 0..1; the operator's envelope now
+    unit::RotorStart rotor;
     bool held = true;                  // the key is down
     double over = 0;                   // semitones from the key that sounds to the furthest one held with it (a MONO track; 0 with one key)
     bool muted = false;                // a bowed string's: the mute is on its bridge (BridgeMute.h)
@@ -283,7 +284,7 @@ void vowelAt(float x, float size, float* f, float* a, float* b);
 
 // the models, each in its own file
 extern const Model MATERIAL_VOICE;
-extern const Model MELODICA, TONEWHEEL, PIPE_ORGAN, ACCORDION, HARMONICA, REED_ORGAN, CONGA, BONGO, DAYAN, BAYAN, DJEMBE, FRAME, SHAKER, TAMBOURINE;
+extern const Model MELODICA, TONEWHEEL, PIPE_ORGAN, AIRBED_REED, ACCORDION, HARMONICA, REED_ORGAN, CONGA, BONGO, DAYAN, BAYAN, DJEMBE, FRAME, SHAKER, TAMBOURINE;
 extern const Model TIMPANI, DARBUKA, CAJON, CLAVES, WOODBLOCK, COWBELL, TRIANGLE, AGOGO, TAIKO, TOM; // HandPercussion.cpp (past MATERIAL)
 extern const Model SHO, KHAEN;
 extern const Model VIOLIN, VIOLA, CELLO, ARCO_BASS, VIOL, SARANGI, JINGHU, ERHU;

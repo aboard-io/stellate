@@ -77,7 +77,7 @@ const whose = tr => { const u = Reflect.get(tr, UNIT); return typeof u === 'stri
 /** @param {Partial<Track>} tr @returns {Pattern | undefined} */
 const patternOf = tr => tr.patterns ? tr.patterns[tr.cur || 0] || tr.patterns[0] : undefined;
 /** @param {Partial<Track>} tr */
-const flamOf = tr => { const pat = patternOf(tr), q = pat?.notes.find(x => x.f); return clamp(q?.f || flams.get(whose(tr)) || 18, 10, 38); };
+const flamOf = tr => { const pat = patternOf(tr); if (!pat) throw new TypeError('Missing pattern'); const q = pat.notes.find(x => x.f); return clamp(q ? Number(q.f) : flams.get(whose(tr)) || 18, 10, 38); };
 /** @param {Partial<Track> | null | undefined} tr @returns {MachineParam[]} */
 const params = tr => {
   const m = of(tr); if (!m || !tr || !Array.isArray(tr.kit)) return [];

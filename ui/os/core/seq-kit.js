@@ -56,23 +56,19 @@ const finish = (notes, e, len) => {
   }
   return out;
 };
-/** @type {Map<string, (s: SeqBaseState, e: SeqEnv, from: number, len: number) => SeqRunResult>} */
-const runners = new Map();
 /** @type {Map<string, { name: string, is: SeqPlayResult }>} */
 const kept = new Map();
 /** @param {unknown} v @returns {v is SeqBaseState} */
-const isSeqState = v => !!v && typeof v === 'object' && 'seed' in v && 'from' in v && 'bars' in v && 'low' in v && 'loud' in v;
+const isSeqState = v => !!v && typeof v === 'object' && ALL.every(([key]) => typeof Reflect.get(v, key) === 'number');
 /** @param {string} id @param {SeqEnv} e @param {{ from?: number, state?: SeqBaseState }} [o] @returns {SeqPlayResult} */
 const play = (id, e, o = {}) => {
-  Store.get(id);
-  const run = runners.get(id); if (!run) throw new Error('no seq lab ' + id);
-  const stateFn = 'state' in Store && typeof Store.state === 'function' ? Store.state : null;
-  const rawState = o.state || (stateFn ? stateFn.call(Store, id) : null);
-  if (!isSeqState(rawState)) throw new Error('invalid state for ' + id);
-  const s = rawState, from = o.from == null ? s.from : o.from;
+  const l = Store.get(id);
+  const s = o.state || Store.state(id);
+  if (!l?.run || !isSeqState(s)) throw new Error('no seq lab ' + id);
+  const from = o.from == null ? s.from : o.from;
   const name = JSON.stringify([s, from, e.span, e.beat, e.pads, e.mono, e.tonic, e.scale.length, e.scale[0], e.scale[3], e.scale[5]]);
   const was = kept.get(id); if (was && was.name === name) return was.is;
-  const len = barsOf(s, e) * e.span, r = run(s, e, from, len);
+  const len = barsOf(s, e) * e.span, r = l.run(s, e, from, len);
   const is = { ...r, notes: finish(r.notes, e, len), lane: r.lane.map(v => clamp(Math.round(v), 0, 127)), len, from };
   kept.set(id, { name, is }); return is;
 };
@@ -93,16 +89,17 @@ const define = l => {
   const list = [...l.own, ...ALL];
   /** @param {unknown} o @returns {S} */
   const read = o => {
-    /** @type {SeqBaseState} */
-    const s = { seed: 1, from: 0, bars: 4, low: 60, loud: 100 };
+    if (!o || typeof o !== 'object') o = {};
+    /** @type {Partial<SeqBaseState>} */
+    const s = {};
     for (const [k, , , lo, hi, def] of list) Reflect.set(s, k, whole(prop(o, k), lo, hi, def));
+    if (!isSeqState(s)) throw Error(l.id);
     const p = l.presets.find(x => x.id === prop(o, 'preset'));
     if (p) s.preset = p.id;
     return l.read(o, s);
   };
   /** @param {SeqPreset<P> | undefined} p */
   const start = p => read(p ? { ...p.make(), preset: p.id } : {});
-  runners.set(l.id, (s, e, from, len) => l.run(read(s), e, from, len));
   return Store.define({
     ...l, read, fresh: () => start(l.presets[0]), keys: () => list.map(q => q[0]),
     setting: (_s, k) => { const q = list.find(x => x[0] === k); return q ? { path: [k], name: msg(q[1]).toUpperCase(), short: msg(q[1]), tip: msg(q[2]), lo: q[3], hi: q[4], step: 1, int: true, def: q[5], show: q[6] || String } : null; },

@@ -257,10 +257,7 @@ const menu = x => {
 const tuneAt = x => { const p = pageOf(x.whole.page); return p && (p.notes || list(p.riff).length) ? tuneOf(p, faceOf(x)) : null; };
 // ---------------------------------------------------------------- its sound
 /** @returns {SynthbookState} */
-const st = () => {
-  const fn = Reflect.get(Store, 'state');
-  return typeof fn === 'function' ? fn.call(Store, 'synthbook') : read(null);
-};
+const st = () => Store.state('synthbook');
 /** @returns {SynthbookPage} */
 const page = () => {
   const p = pageOf(st().page) || PAGES[0];
@@ -324,9 +321,9 @@ const plain = (/** @type {readonly { s: number, n: number, l?: number, v?: numbe
  * @param {SynthbookState} was @param {SynthbookState} is @param {Song} [song] @returns {Op[]} */
 const follow = (was, is, song = root.S88 && root.S88.song) => {
   if (!song || was.page !== is.page) return [];
-  const p = pageOf(is.page); if (!p) return [];
-  const t = song.tracks.findIndex((_, i) => { const q = pageAt(song, i); return !!q && q.id === p.id; });
-  if (t < 0 || !(p.wire || p.more)) return [];
+  const p = pageOf(is.page);
+  const t = song.tracks.findIndex((_, i) => { const q = pageAt(song, i); return !!q && q.id === p?.id; });
+  if (t < 0 || !p || !(p.wire || p.more)) return [];
   return turnOps(p, sheet(was, p), sheet(is, p), song, t).ops;
 };
 /** the song that solo() fills, one and the same every time: a new one would have ids of its own, and be a change to the engine */
@@ -349,6 +346,6 @@ const solo = (song = root.S88 && root.S88.song) => {
 };
 Store.define({ id: 'synthbook', title: 'SYNTHBOOK', fresh: () => read(null), read, setting, keys: s => ['riff', ...controls(s ? s.page : '').keys()], acts, follow, rest: (was, is) => (was.page === is.page ? [] : [['open', { value: is.page }]]) });
 /** @type {S88SynthbookLabApi} */
-const api = { PAGES, rack, kit: () => !!page().kit, dial: g => { const p = page(); return dial(g, places(p, sheet(st(), p))); }, track, pageAt, round, drone, tune, tuneOf, bpmOf, sheetOf: p => read({ page: p.id }).sheets[p.id] || {}, set: dial, solo, mount, follow, controls, wiresOf, namesOf, knobOf, places, faceOf, turned, menu, tuneAt, pageOf };
-Reflect.set(root, 'S88SynthbookLab', api);
+const api = { PAGES, rack, kit: () => !!page().kit, dial: g => { const p = page(); return dial(g, places(p, sheet(st(), p))); }, track, pageAt, round, drone, tune, tuneOf, bpmOf, sheetOf: p => read({ page: p.id }).sheets[p.id], set: dial, solo, mount, follow, controls, wiresOf, namesOf, knobOf, places, faceOf, turned, menu, tuneAt, pageOf };
+root.S88SynthbookLab = api;
 })(typeof window !== 'undefined' ? window : globalThis);

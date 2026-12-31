@@ -1,7 +1,7 @@
 # What holds for every script in the library, whatever it makes.
 
 let kinds = ["effects", "instruments", "racks", "studios", "courses", "lessons", "examples", "songs",
-  "mangles", "clip-mangles", "pictures", "panels", "voices", "stellate-85", "genres", "scores"]
+  "mangles", "pictures", "panels", "voices", "stellate-85", "genres", "scores"]
 
 # every script there is, by its place: effects/wah
 def everything(kinds)

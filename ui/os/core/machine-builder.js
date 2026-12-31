@@ -41,11 +41,12 @@ const turnOf = (list, len, kind, saw) => {
   for (const x of Array.isArray(list) ? list : []) {
     if (!x || typeof x !== 'object' || out.length === most) continue;
     const xs = get(x, 's');
-    if (typeof xs === 'number' && xs >= len) continue;
+    if (Number(xs) >= len) continue;
+    const s = whole(get(x, 's'), 0, long(kind) - 1, 0);
+    if (s >= len) continue;
     /** @type {BuilderNote} */
-    const n = { s: whole(xs, 0, long(kind) - 1, 0), l: round(clamp(get(x, 'l'), 0.125, long(kind), kind === 'bellows' ? 4 : 1), 1000), v: whole(get(x, 'v'), 1, 127, 90) };
-    if (n.s >= len) continue;
-    if (kind === 'box') n.n = whole(get(x, 'n'), 12, 127, 60);
+    const n = { s, ...(kind === 'box' ? { n: whole(get(x, 'n'), 12, 127, 60) } : {}),
+      l: round(clamp(get(x, 'l'), 0.125, long(kind), kind === 'bellows' ? 4 : 1), 1000), v: whole(get(x, 'v'), 1, 127, 90) };
     if (get(x, 'o')) n.o = whole(get(x, 'o'), -50, 50, 0);
     if (kind === 'box' || !out.some(y => y.s === n.s)) { out.push(n); saw?.(x, n); }
   }
@@ -339,14 +340,14 @@ for (const x of [
 ]) SET[x.id] = x;
 /** @type {Record<string, string>} */
 const LOCK_KEY = { OFF: 'lock-semi', SCALE: 'builder-lock-scale', CHORD: 'lock-chord' };
-const lockName = (/** @type {string} */ v) => msg(LOCK_KEY[v] || 'lock-semi');
-SET.lock = { id: 'lock', path: ['lock'], names: LOCKS, show: v => lockName(String(v)), get name() { return msg('builder-lock'); }, get about() { return msg('builder-lock-about'); } };
+const lockName = (/** @type {string} */ v) => { const key = LOCK_KEY[v]; return key === undefined ? undefined : msg(key); };
+SET.lock = { id: 'lock', path: ['lock'], names: LOCKS, def: 'OFF', show: v => String(lockName(String(v))), get name() { return msg('builder-lock'); }, get about() { return msg('builder-lock-about'); } };
 const angle = (/** @type {number} */ v) => Math.round(v * 360) + '\u00b0', hertz = (/** @type {number} */ v) => msg('builder-hz', { value: Math.round(v) });
 /** @typedef {[string, string, number, number, number, number, (v: number) => string, { int?: boolean, log?: boolean }?]} OwnSpec */
 const INT = { int: true };
 /** @type {OwnSpec} */ const OUT = ['out', 'builder-out', 8, 40, 1, 16, count, INT];
 /** @type {OwnSpec} */ const LEN = ['len', 'builder-len', 1, LONGEST, 1, 16, count, INT];
-const key = (/** @type {number} */ v) => noteName(v);
+const key = (/** @type {number} */ v) => String(noteName(v));
 /** @type {Record<string, OwnSpec[]>} */
 const OWN = {
   gear: [['teeth', 'builder-teeth', 8, 64, 1, 16, count, INT]],
@@ -366,13 +367,14 @@ const settings = (/** @type {BuilderState} */ s) => [...Object.keys(SET), ...s.p
 /** @param {BuilderState} s @param {string} name @returns {BuilderDial | null} */
 const setting = (s, name) => {
   if (Object.hasOwn(SET, name)) return SET[name] || null;
-  const m = /^g(\d+)\.(\w+)$/.exec(name), i = m ? s.parts.findIndex(p => p.id === +(m[1] ?? -1)) : -1, p = s.parts[i];
-  if (i < 0 || !m || !p) return null;
+  const m = /^g(\d+)\.(\w+)$/.exec(name), i = m ? s.parts.findIndex(p => p.id === +(m[1] ?? -1)) : -1;
+  if (i < 0 || !m) return null;
+  const p = s.parts[i]; if (!p) return null;
   const k = [...(OWN.gear || []), ...(OWN[p.kind] || [])].find(x => x[0] === m[2]);
   return k ? dial(name, ['parts', i, k[0]], k[1], k[2], k[3], k[4], k[5], k[6], k[7]) : null;
 };
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-const noteName = (/** @type {number} */ n) => (NAMES[((Math.round(n) % 12) + 12) % 12] || 'C') + (Math.floor(Math.round(n) / 12) - 1);
+const noteName = (/** @type {number} */ n) => { const name = NAMES[((Math.round(n) % 12) + 12) % 12]; return name === undefined ? NaN : name + (Math.floor(Math.round(n) / 12) - 1); };
 
 // ---------------------------------------------------------------- what can be done to it
 /** @typedef {{ value?: unknown, name?: unknown, id?: unknown, kind?: string, part?: number, by?: number, on?: number, at?: number, x?: number, y?: number, to?: number, far?: number, teeth?: number, what?: string, mesh?: boolean, from?: number, track?: number, t?: number, note?: number, len?: number, step?: number, v?: number, l?: number, control?: string }} BuilderActArgs */
@@ -595,6 +597,7 @@ const song = (/** @type {BuilderState} */ s, g = M().song) => {
   const all = Object.assign(to, { name: 'MACHINE BUILDER', id: 'machine-builder', buses: [], tracks, mix }, music);
   return root.S88Hosts && l.some(t => tracks[t]?.host) ? root.S88Hosts.expand(all, false) : all;
 };
+/** @returns {[(string | number)[], string][]} */
 const told = (/** @type {BuilderState} */ s, t = seat(s)) => [[['tracks', t, 'inserts', 0, 'fourth'], spec(s)]];
 /** @param {BuilderState} s @param {Song} g @param {S88OpsApi} O @param {S88EditsApi} E */
 const keep = (s, g, O, E) => {
@@ -627,6 +630,6 @@ const api = {
   ID, TONGUES, PINS, STEPS, LONGEST, SHEET, TEETH, KINDS, CLOCKWORK, SOUNDS, LOCKS, START, SET, OWN, crank: CRANK, mounts,
   start, read, find, part: fresh, plate, boxOf, changed, writes, own, settings, setting, lockName, noteName, swing, inWay, voices, seat, spec, track, song, told, keep, held, bars, from, fromRoom,
 };
-Reflect.set(root, 'S88MachineBuilder', api);
+root.S88MachineBuilder = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

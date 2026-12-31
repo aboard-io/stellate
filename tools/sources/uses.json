@@ -939,7 +939,7 @@
    "id": "habits",
    "group": "Voice",
    "name": "Singer phrasing",
-   "learned": "Timing, breath, slides, pitch and vibrato by style. Exact old takes and rights to recorded comic songs unresolved. Local NOTICE covers lyrics and music, recording clearance unknown.",
+   "learned": "Style statistics for timing, breath, slides, pitch and vibrato. Concert takes enter song, music hall enters patter and blues enters popular. Recover gather.py row IDs, input paths, leave.json and the fast word alignment to match accepted takes to individual Jukebox rights and Lehrer masters. The local 2022 notice names lyrics and music only. Listener eligibility does not establish recording rights.",
    "tool": "tools/sing/phrasing/gather.py, pool.py, to_engine.py",
    "output": [
     "tools/sing/phrasing/habits.json",
@@ -954,7 +954,14 @@
    ],
    "evidence": [
     "docs/SINGER.md:136",
-    "docs/SINGER.md:223"
+    "docs/SINGER.md:223",
+    "1f0e163fe",
+    "4cb904b14",
+    "tools/sing/phrasing/gather.py:103",
+    "tools/sing/phrasing/pool.py:33",
+    "tools/sing/phrasing/pool.py:193",
+    "tools/sing/phrasing/fast_words.py:3",
+    "docs/GOOD-SONG.md:142"
    ],
    "verdict": "unknown"
   },
@@ -1104,7 +1111,7 @@
     "docs/PLAYER.md:149",
     "6e1fc5b62",
     "tools/listen/open/report.py:1",
-    "src/stellate88/KindVoice.cpp:390",
+    "src/stellate88/KindVoice.cpp:460",
     "tools/listen/open/README.md:1",
     "tools/listen/open/comparison.tsv:1",
     "tools/listen/open/sessions.tsv:1",
@@ -1128,7 +1135,7 @@
    "id": "touch",
    "group": "Shared",
    "name": "Player variation",
-   "learned": "Repeated attack and loudness spread, held drift and phrase variation across families. Includes phrase slurs and the tongue-to-tongue variation of brightness. Cornett excluded from the horn changes. The remaining source question concerns steel pan. The wind settings are listed separately. Fresh renders give 110 acoustic results. Against open observations, 61 are inside the middle 90%, 7 outside, 20 have too little evidence and 22 have no match. Only 15 of the 61 also fall in the 90% bootstrap interval for the median. Holds and partials use up to three seconds. Changing-pitch lines cannot test one-pitch runs. These checks cannot identify the hand settings. No eligible steel pan or labelled bowed slurs. All settings unchanged.",
+   "learned": "Repeated attack and loudness spread, held drift and phrase variation across families. Includes phrase slurs and the tongue-to-tongue variation of brightness. Cornett excluded from the horn changes. The remaining source question concerns steel pan. The wind settings are listed separately. The 110 acoustic results use the pre-refit gesture curves. The nine stroke readings for upright piano, electric guitar and finger bass and six held readings for accordion, bandoneon and harmonica changed without changing a verdict. Against open observations, 61 are inside the middle 90%, 7 outside, 20 have too little evidence and 22 have no match. Only 15 of the 61 also fall in the 90% bootstrap interval for the median. Holds and partials use up to three seconds. Changing-pitch lines cannot test one-pitch runs. These checks cannot identify the hand settings. No eligible steel pan or labelled bowed slurs. All settings unchanged.",
    "tool": "tools/listen/spread.py, hand transfer, tools/listen/open/measure.py, engine.py and report.py (cross-check)",
    "output": [
     "src/stellate88/Touch.h",
@@ -1158,7 +1165,7 @@
     "tools/listen/spread.py:71",
     "tools/listen/spread.py:121",
     "tools/listen/spread.py:159",
-    "src/stellate88/KindVoice.cpp:89",
+    "src/stellate88/KindVoice.cpp:101",
     "4352e45dc",
     "43ded4db7",
     "2fed74e39",
@@ -1541,7 +1548,7 @@
    "id": "key-pan",
    "group": "Keys and bars",
    "name": "pan",
-   "learned": "Mode ratios, losses and excitation.  Unlicense scope for audio unconfirmed.",
+   "learned": "Mode ratios, losses and excitation from Jeff Learman’s 2021 jSteelDrum v2. The reader selects 368 FLACs across both sessions and five layers, using SFZ crossfades for velocity. pan.json lists held keys 62, 67, 72, 77 and 82. Ask Learman whether the SFZ dedication covers the recordings.",
    "tool": "tools/fit/struck/fit.py and tables.py",
    "output": [
     "tools/fit/struck/fitted/pan.json",
@@ -1551,8 +1558,10 @@
     "pan"
    ],
    "evidence": [
+    "a3ee800ef",
     "tools/fit/struck/instruments.py:103",
-    "tools/fit/struck/recordings.py:219"
+    "tools/fit/struck/recordings.py:282",
+    "tools/fit/struck/fitted/pan.json:1"
    ],
    "verdict": "unknown"
   },
@@ -3896,7 +3905,7 @@
    "id": "clarinet",
    "group": "Winds and bows",
    "name": "clarinet",
-   "learned": "Current response, breath and radiation. Former CD adjustments to model-kit cutoffs, survival after native rewrite unknown.",
+   "learned": "Response and radiation. Christine Bellomy, Buffet R13, 1998, https://theremin.music.uiowa.edu/MISBbclarinet.html. BbClar dynamics. WIND 8 uses 1500/2400 Hz lattice and bell cutoffs and a 2900 Hz reed. The old kit had an 860 Hz bell and 2200 Hz reed. Iowa MIS.html permits use “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).",
    "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
@@ -3906,22 +3915,26 @@
     "src/stellate88/Reed.cpp"
    ],
    "sources": [
-    "cd",
     "iowa"
    ],
    "evidence": [
+    "08a561187",
     "tools/model_lab/acoustic_calibration.md:73",
-    "tools/model_lab/windkit.py:214",
+    "6c25ad3e6",
     "8a2ffd60e",
-    "tools/model_lab/tonefit.py:132"
+    "07d700100",
+    "src/stellate88/Reed.cpp:53",
+    "tools/model_lab/windkit.py:225",
+    "tools/model_lab/tonefit.py:132",
+    "tools/fit/radiation.json:340"
    ],
-   "verdict": "unknown"
+   "verdict": "clean"
   },
   {
    "id": "bass-clarinet",
    "group": "Winds and bows",
    "name": "bass-clarinet",
-   "learned": "Current response, breath and radiation. Former CD adjustments to model-kit cutoffs, survival after native rewrite unknown.",
+   "learned": "Response and radiation. Christine Bellomy, LeBlanc, 1998, https://theremin.music.uiowa.edu/MISbassclarinet.html. BassClarinet dynamics. WIND 9 uses 900/1500 Hz lattice and bell cutoffs and a 1900 Hz reed. The old kit had a 580 Hz bell and 1850 Hz reed. Iowa MIS.html permits use “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).",
    "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
@@ -3931,22 +3944,26 @@
     "src/stellate88/Reed.cpp"
    ],
    "sources": [
-    "cd",
     "iowa"
    ],
    "evidence": [
+    "08a561187",
     "tools/model_lab/acoustic_calibration.md:73",
-    "tools/model_lab/windkit.py:214",
-    "8a2ffd60e",
-    "tools/model_lab/tonefit.py:132"
+    "6c25ad3e6",
+    "a038b3859",
+    "2dbf39585",
+    "src/stellate88/Reed.cpp:53",
+    "tools/model_lab/windkit.py:225",
+    "tools/model_lab/tonefit.py:132",
+    "tools/fit/radiation.json:382"
    ],
-   "verdict": "unknown"
+   "verdict": "clean"
   },
   {
    "id": "flute",
    "group": "Winds and bows",
    "name": "flute",
-   "learned": "Current response, breath and radiation. Former CD adjustments to model-kit cutoffs, survival after native rewrite unknown.",
+   "learned": "Response and radiation. Sonja Feig, 2000, https://theremin.music.uiowa.edu/MISflute.html. Non-vibrato dynamics. Native FLUE row 0 uses a 2600 Hz pipe in place of the 5200 Hz kit cutoff. Iowa MIS.html permits use “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).",
    "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/FLUE.json",
@@ -3956,22 +3973,25 @@
     "src/stellate88/Flue.cpp"
    ],
    "sources": [
-    "cd",
     "iowa"
    ],
    "evidence": [
+    "08a561187",
     "tools/model_lab/acoustic_calibration.md:73",
-    "tools/model_lab/windkit.py:214",
-    "8a2ffd60e",
-    "tools/model_lab/tonefit.py:132"
+    "6c25ad3e6",
+    "25429e5ce",
+    "src/stellate88/Flue.cpp:32",
+    "tools/model_lab/windkit.py:224",
+    "tools/model_lab/tonefit.py:132",
+    "tools/fit/radiation.json:689"
    ],
-   "verdict": "unknown"
+   "verdict": "clean"
   },
   {
    "id": "piccolo",
    "group": "Winds and bows",
    "name": "piccolo",
-   "learned": "Current response, breath and radiation. Former CD adjustments to model-kit cutoffs, survival after native rewrite unknown.",
+   "learned": "Response and radiation. VSCO 2 CE (2016), Woodwinds/Piccolo, five Sus WAVs at one dynamic, shifted up one octave by the reader. Native FLUE row 1 uses a 4200 Hz pipe in place of the 6800 Hz kit cutoff. CC0 1.0, Readme.txt §2 “You are permitted to use these samples for ANY purpose.” The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).",
    "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/FLUE.json",
@@ -3981,22 +4001,25 @@
     "src/stellate88/Flue.cpp"
    ],
    "sources": [
-    "cd",
     "vsco"
    ],
    "evidence": [
+    "08a561187",
     "tools/model_lab/acoustic_calibration.md:73",
-    "tools/model_lab/windkit.py:214",
-    "8a2ffd60e",
-    "tools/model_lab/tonefit.py:132"
+    "6c25ad3e6",
+    "488afe2ac",
+    "src/stellate88/Flue.cpp:33",
+    "tools/model_lab/windkit.py:237",
+    "tools/model_lab/tonefit.py:132",
+    "tools/fit/radiation.json:731"
    ],
-   "verdict": "unknown"
+   "verdict": "clean"
   },
   {
    "id": "pan-pipes",
    "group": "Winds and bows",
    "name": "pan-pipes",
-   "learned": "Fitted bands, level and player. Training folder unlogged. Apple comparison documented, training identity unconfirmed.",
+   "learned": "FLUE row 3 (panpipes). The jet parameters and radiation changed in 0082741b6. The installed sampler comparison in heard.py does not identify the fit. Recover the historical windkit.py refs.pkl entries and the source-to-WAV export manifest with terms. That revision has no dedicated reader for this instrument.",
    "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/FLUE.json",
@@ -4010,10 +4033,12 @@
    ],
    "evidence": [
     "0082741b6",
-    "src/stellate88/Flue.cpp:298",
-    "tools/model_lab/windkit.py:251",
-    "docs/LISTENING-TESTS.md:155",
-    "tools/model_lab/tonefit.py:132"
+    "tools/model_lab/tonefit.py:43",
+    "tools/model_lab/tonefit.py:132",
+    "tools/fit/radiation.json:778",
+    "748f835cd",
+    "tools/model_lab/heard.py:104",
+    "docs/LISTENING-TESTS.md:156"
    ],
    "verdict": "unknown"
   },
@@ -4021,7 +4046,7 @@
    "id": "shakuhachi",
    "group": "Winds and bows",
    "name": "shakuhachi",
-   "learned": "Fitted bands, level and player. Training folder unlogged. Apple comparison documented, training identity unconfirmed.",
+   "learned": "FLUE row 4 (shakuhachi). The jet parameters and radiation changed in 0082741b6. The installed sampler comparison in heard.py does not identify the fit. Recover the historical windkit.py refs.pkl entries and the source-to-WAV export manifest with terms. That revision has no dedicated reader for this instrument.",
    "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/FLUE.json",
@@ -4035,10 +4060,12 @@
    ],
    "evidence": [
     "0082741b6",
-    "src/stellate88/Flue.cpp:299",
-    "tools/model_lab/windkit.py:251",
-    "docs/LISTENING-TESTS.md:155",
-    "tools/model_lab/tonefit.py:132"
+    "tools/model_lab/tonefit.py:44",
+    "tools/model_lab/tonefit.py:132",
+    "tools/fit/radiation.json:820",
+    "748f835cd",
+    "tools/model_lab/heard.py:103",
+    "docs/LISTENING-TESTS.md:156"
    ],
    "verdict": "unknown"
   },
@@ -4046,7 +4073,7 @@
    "id": "bagpipe",
    "group": "Winds and bows",
    "name": "bagpipe",
-   "learned": "Fitted bands, level and player. Training folder unlogged. Extra WAV reader accepts any source.",
+   "learned": "WIND row 10 (bagpipe). The chanter parameters and radiation appear in e43b748c0, with further changes in 0082741b6. The drones use synthesized pulses. Recover the historical windkit.py refs.pkl entries and the source-to-WAV export manifest with terms. That revision has no dedicated reader for this instrument.",
    "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
@@ -4060,10 +4087,12 @@
    ],
    "evidence": [
     "0082741b6",
-    "src/stellate88/Reed.cpp:771",
-    "tools/model_lab/windkit.py:251",
-    "docs/LISTENING-TESTS.md:155",
-    "tools/model_lab/tonefit.py:132"
+    "tools/model_lab/tonefit.py:45",
+    "tools/model_lab/tonefit.py:132",
+    "tools/fit/radiation.json:424",
+    "e43b748c0",
+    "docs/WIND.md:1324",
+    "src/stellate88/Drones.cpp:1"
    ],
    "verdict": "unknown"
   },
@@ -4615,19 +4644,24 @@
    "id": "Unit crowd",
    "group": "Wild and hands",
    "name": "Unit crowd",
-   "learned": "Four middle spectral octaves and heave. No file list tying cheers to the Red Library.",
+   "learned": "The unit’s roar was calibrated to the Red Library cheers, including the four middle octaves and level fluctuations. The five titles containing cheer or whistle reproduce all eight rounded levels and the 125 Hz–8 kHz fluctuation range. The selection is reconstructed from the published levels. The separate CROWD operator was estimated.",
    "tool": "tools/wild/crowds.mjs",
    "output": [
     "src/stellate88/UnitCrowd.cpp"
    ],
    "sources": [
-    "cheers"
+    "red"
    ],
    "evidence": [
-    "docs/WILD.md:210",
+    "8aa17bcfa",
+    "docs/STUDY-SOURCES.md:5",
+    "docs/STUDY-SOURCES.md:341",
+    "docs/WILD.md:214",
+    "docs/WILD.md:267",
+    "tools/wild/crowds.mjs:19",
     "src/stellate88/UnitCrowd.cpp:3"
    ],
-   "verdict": "unknown"
+   "verdict": "clean"
   },
   {
    "id": "CROWD and ANSWER",
@@ -4650,8 +4684,8 @@
    "id": "CLAPS",
    "group": "Wild and hands",
    "name": "CLAPS",
-   "learned": "Seven optical-film audiences compared for spectrum and kurtosis. Recording identity unresolved.",
-   "tool": "tools/wild/crowds.mjs",
+   "learned": "Seven mono optical audiences supplied octave, 5 ms spread and kurtosis comparisons. The Red Library is documented for the separate crowd unit. Recover the seven filenames and analysis windows from the 65f494232 study to check their origin and licence.",
+   "tool": "WILD CLAPS comparison in docs/WILD.md (analysis script unrecorded)",
    "output": [
     "src/stellate88/Indoors.cpp"
    ],
@@ -4659,7 +4693,11 @@
     "film"
    ],
    "evidence": [
+    "65f494232",
     "docs/WILD.md:224",
+    "docs/STUDY-SOURCES.md:5",
+    "ui/spl/presets/patches/wild.spl:277",
+    "src/stellate88/Kinds.cpp:304",
     "src/stellate88/Indoors.cpp:577"
    ],
    "verdict": "unknown"
@@ -4668,20 +4706,23 @@
    "id": "HAND",
    "group": "Wild and hands",
    "name": "HAND",
-   "learned": "Clap decay 20 dB in 3 ms, group spread 35 ms. Tap floor borrows cajon.",
+   "learned": "VCSL Claps (Versilian Studios, retrieved 2026-12-15, session dates unrecorded). Four SoloClap_vl WAVs informed the flat palm spectrum and 20 dB decay in 3 ms. Six Clap_rr WAVs informed the 35 ms spread at APART 34. Measurements replaced the old solo fit. CC0 1.0, https://versilian-studios.com/vcsl/ and README.md.",
    "tool": "tools/listen/strokes.py",
    "output": [
     "src/stellate88/HandBlows.cpp"
    ],
    "sources": [
-    "claps",
     "vcsl"
    ],
    "evidence": [
-    "docs/HANDS.md:59",
-    "docs/HANDS.md:62"
+    "3ff800ae8",
+    "f009b7f3d",
+    "docs/HANDS.md:69",
+    "src/stellate88/HandBlows.cpp:34",
+    "src/stellate88/HandBlows.cpp:204",
+    "tools/listen/strokes.py:31"
    ],
-   "verdict": "unknown"
+   "verdict": "clean"
   },
   {
    "id": "SYRINX",
@@ -5591,17 +5632,35 @@
    "id": "bandoneon",
    "group": "Model",
    "name": "bandoneon",
-   "learned": "No direct recording. Inherited free-reed tuning uncertain.",
-   "tool": "physical model",
+   "learned": "Estimate from two accordion banks an octave apart. Both PHYS 13 operators select FREE row 0 and its radiation. BANK 127 silences the detuned tongue. The upper level 62 and gap 58 are preset values. No direct bandoneon recording. TinySOL accordion ordinario, pp/mf/ff (Ircam, 2020, CC BY 4.0 on Zenodo).",
+   "tool": "Accordion fit and two-operator preset",
    "output": [
-    "src/stellate88/FreeReed.cpp"
+    "tools/fit/fitted/FREE.json",
+    "tools/fit/radiation.json",
+    "src/stellate88/FitTables.h",
+    "src/stellate88/RadiationTables.h",
+    "src/stellate88/FreeReed.cpp",
+    "tools/model-lab-voices.json",
+    "src/stellate88/ModelVoices.inc"
    ],
-   "sources": [],
+   "sources": [
+    "tiny"
+   ],
    "evidence": [
-    "src/stellate88/FreeReed.cpp:1",
-    "ui/os/doc/gm-table.js:39"
+    "ui/os/doc/gm-table.js:39",
+    "1489fe718",
+    "ui/spl/presets/patches/keys.spl:568",
+    "tools/model-lab-voices.json:6005",
+    "src/stellate88/FreeReed.cpp:136",
+    "d9c0a571f",
+    "tools/model_lab/windkit.py:250",
+    "tools/model_lab/tonefit.py:132",
+    "tools/fit/fitted/FREE.json:5",
+    "tools/fit/radiation.json:996",
+    "src/stellate88/FreeReed.cpp:64"
    ],
-   "verdict": "unknown"
+   "verdict": "clean",
+   "via": "accordion"
   },
   {
    "id": "brass-section",
@@ -5839,7 +5898,7 @@
    "id": "spl-bagpipe",
    "group": "SPL",
    "name": "bagpipe",
-   "learned": "Fitted bands, level and player. Training folder unlogged. Extra WAV reader accepts any source.",
+   "learned": "WIND row 10 (bagpipe). The chanter parameters and radiation appear in e43b748c0, with further changes in 0082741b6. The drones use synthesized pulses. Recover the historical windkit.py refs.pkl entries and the source-to-WAV export manifest with terms. That revision has no dedicated reader for this instrument.",
    "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
@@ -5854,10 +5913,12 @@
    "evidence": [
     "ui/spl/instruments/bagpipe.spl:1",
     "0082741b6",
-    "src/stellate88/Reed.cpp:771",
-    "tools/model_lab/windkit.py:251",
-    "docs/LISTENING-TESTS.md:155",
-    "tools/model_lab/tonefit.py:132"
+    "tools/model_lab/tonefit.py:45",
+    "tools/model_lab/tonefit.py:132",
+    "tools/fit/radiation.json:424",
+    "e43b748c0",
+    "docs/WIND.md:1324",
+    "src/stellate88/Drones.cpp:1"
    ],
    "verdict": "unknown",
    "via": "bagpipe",
@@ -5867,18 +5928,35 @@
    "id": "spl-bandoneon",
    "group": "SPL",
    "name": "bandoneon",
-   "learned": "No direct recording, inherited free reed tuning uncertain.",
-   "tool": "physical model",
+   "learned": "Estimate from two accordion banks an octave apart. Both PHYS 13 operators select FREE row 0 and its radiation. BANK 127 silences the detuned tongue. The upper level 62 and gap 58 are preset values. No direct bandoneon recording. TinySOL accordion ordinario, pp/mf/ff (Ircam, 2020, CC BY 4.0 on Zenodo).",
+   "tool": "Accordion fit and two-operator preset",
    "output": [
-    "src/stellate88/FreeReed.cpp"
+    "tools/fit/fitted/FREE.json",
+    "tools/fit/radiation.json",
+    "src/stellate88/FitTables.h",
+    "src/stellate88/RadiationTables.h",
+    "src/stellate88/FreeReed.cpp",
+    "tools/model-lab-voices.json",
+    "src/stellate88/ModelVoices.inc"
    ],
-   "sources": [],
+   "sources": [
+    "tiny"
+   ],
    "evidence": [
     "ui/spl/instruments/bandoneon.spl:1",
-    "src/stellate88/FreeReed.cpp:1",
-    "ui/os/doc/gm-table.js:39"
+    "ui/os/doc/gm-table.js:39",
+    "1489fe718",
+    "ui/spl/presets/patches/keys.spl:568",
+    "tools/model-lab-voices.json:6005",
+    "src/stellate88/FreeReed.cpp:136",
+    "d9c0a571f",
+    "tools/model_lab/windkit.py:250",
+    "tools/model_lab/tonefit.py:132",
+    "tools/fit/fitted/FREE.json:5",
+    "tools/fit/radiation.json:996",
+    "src/stellate88/FreeReed.cpp:64"
    ],
-   "verdict": "unknown",
+   "verdict": "clean",
    "via": "bandoneon",
    "instrument": "ui/spl/instruments/bandoneon.spl"
   },
@@ -6137,7 +6215,7 @@
    "id": "spl-clarinet",
    "group": "SPL",
    "name": "clarinet",
-   "learned": "Current response, breath and radiation. Former CD adjustments to model-kit cutoffs, survival after native rewrite unknown.",
+   "learned": "Response and radiation. Christine Bellomy, Buffet R13, 1998, https://theremin.music.uiowa.edu/MISBbclarinet.html. BbClar dynamics. WIND 8 uses 1500/2400 Hz lattice and bell cutoffs and a 2900 Hz reed. The old kit had an 860 Hz bell and 2200 Hz reed. Iowa MIS.html permits use “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).",
    "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
@@ -6147,17 +6225,21 @@
     "src/stellate88/Reed.cpp"
    ],
    "sources": [
-    "cd",
     "iowa"
    ],
    "evidence": [
     "ui/spl/instruments/clarinet.spl:1",
+    "08a561187",
     "tools/model_lab/acoustic_calibration.md:73",
-    "tools/model_lab/windkit.py:214",
+    "6c25ad3e6",
     "8a2ffd60e",
-    "tools/model_lab/tonefit.py:132"
+    "07d700100",
+    "src/stellate88/Reed.cpp:53",
+    "tools/model_lab/windkit.py:225",
+    "tools/model_lab/tonefit.py:132",
+    "tools/fit/radiation.json:340"
    ],
-   "verdict": "unknown",
+   "verdict": "clean",
    "via": "clarinet",
    "instrument": "ui/spl/instruments/clarinet.spl"
   },
@@ -6284,7 +6366,7 @@
    "id": "spl-distortion-guitar",
    "group": "SPL",
    "name": "distortion-guitar",
-   "learned": "Direct electric guitar fit through the default tape stage. Pick, pickup and send (60, 79, 4) affect the sound. Their individual sources are unknown. The old amplifier settings had no effect.",
+   "learned": "FreePats FSBS direct electric fit into tape. Pick, pickup and send (60, 79, 4) first appear in preset b0020ba65. Its loop comparison names only the removed tone stack. Recover the original patch notes or sweep log identifying how these three active controls were chosen and any reference files and terms. They are control settings without a unique physical calibration.",
    "tool": "tools/pluck/fit.py, table.py and check_drive.mjs",
    "output": [
     "tools/pluck/fitted/electric.json",
@@ -6305,7 +6387,11 @@
     "tools/model-lab-voices.json:9169",
     "ui/spl/libraries/labs/fuzzlab.spl:71",
     "tools/pluck/check_drive.mjs:1",
-    "b0020ba65"
+    "b0020ba65",
+    "7f653e95b",
+    "docs/GUITAR.md:553",
+    "docs/GUITAR.md:574",
+    "tools/pluck/pluck_constants.csv:20604"
    ],
    "verdict": "unknown",
    "via": "pluck-electric",
@@ -6489,7 +6575,7 @@
    "id": "spl-flute",
    "group": "SPL",
    "name": "flute",
-   "learned": "Current response, breath and radiation. Former CD adjustments to model-kit cutoffs, survival after native rewrite unknown.",
+   "learned": "Response and radiation. Sonja Feig, 2000, https://theremin.music.uiowa.edu/MISflute.html. Non-vibrato dynamics. Native FLUE row 0 uses a 2600 Hz pipe in place of the 5200 Hz kit cutoff. Iowa MIS.html permits use “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).",
    "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/FLUE.json",
@@ -6499,17 +6585,20 @@
     "src/stellate88/Flue.cpp"
    ],
    "sources": [
-    "cd",
     "iowa"
    ],
    "evidence": [
     "ui/spl/instruments/flute.spl:1",
+    "08a561187",
     "tools/model_lab/acoustic_calibration.md:73",
-    "tools/model_lab/windkit.py:214",
-    "8a2ffd60e",
-    "tools/model_lab/tonefit.py:132"
+    "6c25ad3e6",
+    "25429e5ce",
+    "src/stellate88/Flue.cpp:32",
+    "tools/model_lab/windkit.py:224",
+    "tools/model_lab/tonefit.py:132",
+    "tools/fit/radiation.json:689"
    ],
-   "verdict": "unknown",
+   "verdict": "clean",
    "via": "flute",
    "instrument": "ui/spl/instruments/flute.spl"
   },
@@ -6815,24 +6904,20 @@
    "id": "spl-honky-tonk-piano",
    "group": "SPL",
    "name": "honky-tonk-piano",
-   "learned": "Mode ratios, losses and excitation. Knight and Player. Honky-tonk detunes the three strings.",
-   "tool": "tools/fit/struck/fit.py and tables.py",
+   "learned": "Short scale and vertical board from stiff string and plate physics. The credits below come from the shared grand tables. No upright recordings were used. Harder felt and wider unisons.",
+   "tool": "Shared piano solver with a hand-built upright profile",
    "output": [
-    "tools/fit/struck/fitted/upright.json",
-    "src/stellate88/StruckKeysTables.inc"
+    "src/stellate88/Piano.cpp",
+    "src/stellate88/PianoProfiles.h"
    ],
-   "sources": [
-    "vcsl",
-    "vsco"
-   ],
+   "sources": [],
    "evidence": [
     "ui/spl/instruments/honky-tonk-piano.spl:1",
-    "tools/fit/struck/instruments.py:92",
-    "tools/fit/struck/recordings.py:219",
-    "ui/os/doc/gm-table.js:19"
+    "src/stellate88/PianoProfiles.h:102",
+    "docs/PIANO.md:371"
    ],
    "verdict": "clean",
-   "via": "key-upright",
+   "via": "grand",
    "instrument": "ui/spl/instruments/honky-tonk-piano.spl"
   },
   {
@@ -6953,7 +7038,7 @@
     "src/stellate88/ModelVoices.inc:729",
     "ui/spl/instruments/kettle.spl:6",
     "src/stellate88/PortNet.h:610",
-    "src/stellate88/KindVoice.cpp:579"
+    "src/stellate88/KindVoice.cpp:681"
    ],
    "verdict": "clean",
    "via": "spl-kettle",
@@ -7245,7 +7330,7 @@
    "id": "spl-overdriven-guitar",
    "group": "SPL",
    "name": "overdriven-guitar",
-   "learned": "Direct electric guitar fit through the default tape stage. Pick, pickup and send (30, 77, 2.5) affect the sound. Their individual sources are unknown. The old amplifier settings had no effect.",
+   "learned": "FreePats FSBS direct electric fit into tape. Pick, pickup and send (30, 77, 2.5) first appear in preset b0020ba65. Its loop comparison names only the removed tone stack. Recover the original patch notes or sweep log identifying how these three active controls were chosen and any reference files and terms. They are control settings without a unique physical calibration.",
    "tool": "tools/pluck/fit.py, table.py and check_drive.mjs",
    "output": [
     "tools/pluck/fitted/electric.json",
@@ -7266,7 +7351,11 @@
     "tools/model-lab-voices.json:8892",
     "ui/spl/libraries/labs/fuzzlab.spl:71",
     "tools/pluck/check_drive.mjs:1",
-    "b0020ba65"
+    "b0020ba65",
+    "7f653e95b",
+    "docs/GUITAR.md:553",
+    "docs/GUITAR.md:574",
+    "tools/pluck/pluck_constants.csv:20583"
    ],
    "verdict": "unknown",
    "via": "pluck-electric",
@@ -7276,7 +7365,7 @@
    "id": "spl-pan-pipes",
    "group": "SPL",
    "name": "pan-pipes",
-   "learned": "Fitted bands, level and player. Training folder unlogged. Apple comparison documented, training identity unconfirmed.",
+   "learned": "FLUE row 3 (panpipes). The jet parameters and radiation changed in 0082741b6. The installed sampler comparison in heard.py does not identify the fit. Recover the historical windkit.py refs.pkl entries and the source-to-WAV export manifest with terms. That revision has no dedicated reader for this instrument.",
    "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/FLUE.json",
@@ -7291,10 +7380,12 @@
    "evidence": [
     "ui/spl/instruments/pan-pipes.spl:1",
     "0082741b6",
-    "src/stellate88/Flue.cpp:298",
-    "tools/model_lab/windkit.py:251",
-    "docs/LISTENING-TESTS.md:155",
-    "tools/model_lab/tonefit.py:132"
+    "tools/model_lab/tonefit.py:43",
+    "tools/model_lab/tonefit.py:132",
+    "tools/fit/radiation.json:778",
+    "748f835cd",
+    "tools/model_lab/heard.py:104",
+    "docs/LISTENING-TESTS.md:156"
    ],
    "verdict": "unknown",
    "via": "pan-pipes",
@@ -7323,7 +7414,7 @@
    "id": "spl-piccolo",
    "group": "SPL",
    "name": "piccolo",
-   "learned": "Current response, breath and radiation. Former CD adjustments to model-kit cutoffs, survival after native rewrite unknown.",
+   "learned": "Response and radiation. VSCO 2 CE (2016), Woodwinds/Piccolo, five Sus WAVs at one dynamic, shifted up one octave by the reader. Native FLUE row 1 uses a 4200 Hz pipe in place of the 6800 Hz kit cutoff. CC0 1.0, Readme.txt §2 “You are permitted to use these samples for ANY purpose.” The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).",
    "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/FLUE.json",
@@ -7333,17 +7424,20 @@
     "src/stellate88/Flue.cpp"
    ],
    "sources": [
-    "cd",
     "vsco"
    ],
    "evidence": [
     "ui/spl/instruments/piccolo.spl:1",
+    "08a561187",
     "tools/model_lab/acoustic_calibration.md:73",
-    "tools/model_lab/windkit.py:214",
-    "8a2ffd60e",
-    "tools/model_lab/tonefit.py:132"
+    "6c25ad3e6",
+    "488afe2ac",
+    "src/stellate88/Flue.cpp:33",
+    "tools/model_lab/windkit.py:237",
+    "tools/model_lab/tonefit.py:132",
+    "tools/fit/radiation.json:731"
    ],
-   "verdict": "unknown",
+   "verdict": "clean",
    "via": "piccolo",
    "instrument": "ui/spl/instruments/piccolo.spl"
   },
@@ -7588,7 +7682,7 @@
    "id": "spl-shakuhachi",
    "group": "SPL",
    "name": "shakuhachi",
-   "learned": "Fitted bands, level and player. Training folder unlogged. Apple comparison documented, training identity unconfirmed.",
+   "learned": "FLUE row 4 (shakuhachi). The jet parameters and radiation changed in 0082741b6. The installed sampler comparison in heard.py does not identify the fit. Recover the historical windkit.py refs.pkl entries and the source-to-WAV export manifest with terms. That revision has no dedicated reader for this instrument.",
    "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/FLUE.json",
@@ -7603,10 +7697,12 @@
    "evidence": [
     "ui/spl/instruments/shakuhachi.spl:1",
     "0082741b6",
-    "src/stellate88/Flue.cpp:299",
-    "tools/model_lab/windkit.py:251",
-    "docs/LISTENING-TESTS.md:155",
-    "tools/model_lab/tonefit.py:132"
+    "tools/model_lab/tonefit.py:44",
+    "tools/model_lab/tonefit.py:132",
+    "tools/fit/radiation.json:820",
+    "748f835cd",
+    "tools/model_lab/heard.py:103",
+    "docs/LISTENING-TESTS.md:156"
    ],
    "verdict": "unknown",
    "via": "shakuhachi",
@@ -7807,7 +7903,7 @@
    "id": "spl-steel-pan",
    "group": "SPL",
    "name": "steel-pan",
-   "learned": "Mode ratios, losses and excitation.  Unlicense scope for audio unconfirmed.",
+   "learned": "Mode ratios, losses and excitation from Jeff Learman’s 2021 jSteelDrum v2. The reader selects 368 FLACs across both sessions and five layers, using SFZ crossfades for velocity. pan.json lists held keys 62, 67, 72, 77 and 82. Ask Learman whether the SFZ dedication covers the recordings.",
    "tool": "tools/fit/struck/fit.py and tables.py",
    "output": [
     "tools/fit/struck/fitted/pan.json",
@@ -7818,8 +7914,10 @@
    ],
    "evidence": [
     "ui/spl/instruments/steel-pan.spl:1",
+    "a3ee800ef",
     "tools/fit/struck/instruments.py:103",
-    "tools/fit/struck/recordings.py:219"
+    "tools/fit/struck/recordings.py:282",
+    "tools/fit/struck/fitted/pan.json:1"
    ],
    "verdict": "unknown",
    "via": "key-pan",
@@ -8119,23 +8217,20 @@
    "id": "spl-upright-piano",
    "group": "SPL",
    "name": "upright-piano",
-   "learned": "Mode ratios, losses and excitation. Knight and Player.",
-   "tool": "tools/fit/struck/fit.py and tables.py",
+   "learned": "Short scale and vertical board from stiff string and plate physics. The credits below come from the shared grand tables. No upright recordings were used.",
+   "tool": "Shared piano solver with a hand-built upright profile",
    "output": [
-    "tools/fit/struck/fitted/upright.json",
-    "src/stellate88/StruckKeysTables.inc"
+    "src/stellate88/Piano.cpp",
+    "src/stellate88/PianoProfiles.h"
    ],
-   "sources": [
-    "vcsl",
-    "vsco"
-   ],
+   "sources": [],
    "evidence": [
     "ui/spl/instruments/upright-piano.spl:1",
-    "tools/fit/struck/instruments.py:92",
-    "tools/fit/struck/recordings.py:219"
+    "src/stellate88/PianoProfiles.h:102",
+    "docs/PIANO.md:371"
    ],
    "verdict": "clean",
-   "via": "key-upright",
+   "via": "grand",
    "instrument": "ui/spl/instruments/upright-piano.spl"
   },
   {
@@ -10416,17 +10511,34 @@
    "id": "gm-23",
    "group": "General MIDI",
    "name": "23 Tango Accordion",
-   "learned": "No direct recording, inherited free reed tuning uncertain.",
-   "tool": "physical model",
+   "learned": "Estimate from two accordion banks an octave apart. Both PHYS 13 operators select FREE row 0 and its radiation. BANK 127 silences the detuned tongue. The upper level 62 and gap 58 are preset values. No direct bandoneon recording. TinySOL accordion ordinario, pp/mf/ff (Ircam, 2020, CC BY 4.0 on Zenodo).",
+   "tool": "Accordion fit and two-operator preset",
    "output": [
-    "src/stellate88/FreeReed.cpp"
+    "tools/fit/fitted/FREE.json",
+    "tools/fit/radiation.json",
+    "src/stellate88/FitTables.h",
+    "src/stellate88/RadiationTables.h",
+    "src/stellate88/FreeReed.cpp",
+    "tools/model-lab-voices.json",
+    "src/stellate88/ModelVoices.inc"
    ],
-   "sources": [],
+   "sources": [
+    "tiny"
+   ],
    "evidence": [
     "ui/os/doc/gm-table.js:39",
-    "src/stellate88/FreeReed.cpp:1"
+    "1489fe718",
+    "ui/spl/presets/patches/keys.spl:568",
+    "tools/model-lab-voices.json:6005",
+    "src/stellate88/FreeReed.cpp:136",
+    "d9c0a571f",
+    "tools/model_lab/windkit.py:250",
+    "tools/model_lab/tonefit.py:132",
+    "tools/fit/fitted/FREE.json:5",
+    "tools/fit/radiation.json:996",
+    "src/stellate88/FreeReed.cpp:64"
    ],
-   "verdict": "unknown",
+   "verdict": "clean",
    "via": "bandoneon",
    "preset": "Bandoneon, model"
   },
@@ -10564,7 +10676,7 @@
    "id": "gm-29",
    "group": "General MIDI",
    "name": "29 Overdriven Guitar",
-   "learned": "Direct electric guitar fit through the default tape stage. Pick, pickup and send (30, 77, 2.5) affect the sound. Their individual sources are unknown. The old amplifier settings had no effect.",
+   "learned": "FreePats FSBS direct electric fit into tape. Pick, pickup and send (30, 77, 2.5) first appear in preset b0020ba65. Its loop comparison names only the removed tone stack. Recover the original patch notes or sweep log identifying how these three active controls were chosen and any reference files and terms. They are control settings without a unique physical calibration.",
    "tool": "tools/pluck/fit.py, table.py and check_drive.mjs",
    "output": [
     "tools/pluck/fitted/electric.json",
@@ -10585,7 +10697,11 @@
     "tools/model-lab-voices.json:8892",
     "ui/spl/libraries/labs/fuzzlab.spl:71",
     "tools/pluck/check_drive.mjs:1",
-    "b0020ba65"
+    "b0020ba65",
+    "7f653e95b",
+    "docs/GUITAR.md:553",
+    "docs/GUITAR.md:574",
+    "tools/pluck/pluck_constants.csv:20583"
    ],
    "verdict": "unknown",
    "via": "pluck-electric",
@@ -10595,7 +10711,7 @@
    "id": "gm-30",
    "group": "General MIDI",
    "name": "30 Distortion Guitar",
-   "learned": "Direct electric guitar fit through the default tape stage. Pick, pickup and send (60, 79, 4) affect the sound. Their individual sources are unknown. The old amplifier settings had no effect.",
+   "learned": "FreePats FSBS direct electric fit into tape. Pick, pickup and send (60, 79, 4) first appear in preset b0020ba65. Its loop comparison names only the removed tone stack. Recover the original patch notes or sweep log identifying how these three active controls were chosen and any reference files and terms. They are control settings without a unique physical calibration.",
    "tool": "tools/pluck/fit.py, table.py and check_drive.mjs",
    "output": [
     "tools/pluck/fitted/electric.json",
@@ -10616,7 +10732,11 @@
     "tools/model-lab-voices.json:9169",
     "ui/spl/libraries/labs/fuzzlab.spl:71",
     "tools/pluck/check_drive.mjs:1",
-    "b0020ba65"
+    "b0020ba65",
+    "7f653e95b",
+    "docs/GUITAR.md:553",
+    "docs/GUITAR.md:574",
+    "tools/pluck/pluck_constants.csv:20604"
    ],
    "verdict": "unknown",
    "via": "pluck-electric",
@@ -11073,7 +11193,7 @@
     "src/stellate88/ModelVoices.inc:729",
     "ui/spl/instruments/kettle.spl:6",
     "src/stellate88/PortNet.h:610",
-    "src/stellate88/KindVoice.cpp:579"
+    "src/stellate88/KindVoice.cpp:681"
    ],
    "verdict": "clean",
    "via": "spl-kettle",
@@ -11812,7 +11932,7 @@
    "id": "gm-71",
    "group": "General MIDI",
    "name": "71 Clarinet",
-   "learned": "Current response, breath and radiation. Former CD adjustments to model-kit cutoffs, survival after native rewrite unknown.",
+   "learned": "Response and radiation. Christine Bellomy, Buffet R13, 1998, https://theremin.music.uiowa.edu/MISBbclarinet.html. BbClar dynamics. WIND 8 uses 1500/2400 Hz lattice and bell cutoffs and a 2900 Hz reed. The old kit had an 860 Hz bell and 2200 Hz reed. Iowa MIS.html permits use “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).",
    "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
@@ -11822,17 +11942,21 @@
     "src/stellate88/Reed.cpp"
    ],
    "sources": [
-    "cd",
     "iowa"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:87",
+    "08a561187",
     "tools/model_lab/acoustic_calibration.md:73",
-    "tools/model_lab/windkit.py:214",
+    "6c25ad3e6",
     "8a2ffd60e",
-    "tools/model_lab/tonefit.py:132"
+    "07d700100",
+    "src/stellate88/Reed.cpp:53",
+    "tools/model_lab/windkit.py:225",
+    "tools/model_lab/tonefit.py:132",
+    "tools/fit/radiation.json:340"
    ],
-   "verdict": "unknown",
+   "verdict": "clean",
    "via": "clarinet",
    "preset": "Clarinet, model"
   },
@@ -11840,7 +11964,7 @@
    "id": "gm-72",
    "group": "General MIDI",
    "name": "72 Piccolo",
-   "learned": "Current response, breath and radiation. Former CD adjustments to model-kit cutoffs, survival after native rewrite unknown.",
+   "learned": "Response and radiation. VSCO 2 CE (2016), Woodwinds/Piccolo, five Sus WAVs at one dynamic, shifted up one octave by the reader. Native FLUE row 1 uses a 4200 Hz pipe in place of the 6800 Hz kit cutoff. CC0 1.0, Readme.txt §2 “You are permitted to use these samples for ANY purpose.” The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).",
    "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/FLUE.json",
@@ -11850,17 +11974,20 @@
     "src/stellate88/Flue.cpp"
    ],
    "sources": [
-    "cd",
     "vsco"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:88",
+    "08a561187",
     "tools/model_lab/acoustic_calibration.md:73",
-    "tools/model_lab/windkit.py:214",
-    "8a2ffd60e",
-    "tools/model_lab/tonefit.py:132"
+    "6c25ad3e6",
+    "488afe2ac",
+    "src/stellate88/Flue.cpp:33",
+    "tools/model_lab/windkit.py:237",
+    "tools/model_lab/tonefit.py:132",
+    "tools/fit/radiation.json:731"
    ],
-   "verdict": "unknown",
+   "verdict": "clean",
    "via": "piccolo",
    "preset": "Piccolo, model"
   },
@@ -11868,7 +11995,7 @@
    "id": "gm-73",
    "group": "General MIDI",
    "name": "73 Flute",
-   "learned": "Current response, breath and radiation. Former CD adjustments to model-kit cutoffs, survival after native rewrite unknown.",
+   "learned": "Response and radiation. Sonja Feig, 2000, https://theremin.music.uiowa.edu/MISflute.html. Non-vibrato dynamics. Native FLUE row 0 uses a 2600 Hz pipe in place of the 5200 Hz kit cutoff. Iowa MIS.html permits use “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).",
    "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/FLUE.json",
@@ -11878,17 +12005,20 @@
     "src/stellate88/Flue.cpp"
    ],
    "sources": [
-    "cd",
     "iowa"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:89",
+    "08a561187",
     "tools/model_lab/acoustic_calibration.md:73",
-    "tools/model_lab/windkit.py:214",
-    "8a2ffd60e",
-    "tools/model_lab/tonefit.py:132"
+    "6c25ad3e6",
+    "25429e5ce",
+    "src/stellate88/Flue.cpp:32",
+    "tools/model_lab/windkit.py:224",
+    "tools/model_lab/tonefit.py:132",
+    "tools/fit/radiation.json:689"
    ],
-   "verdict": "unknown",
+   "verdict": "clean",
    "via": "flute",
    "preset": "Flute, model"
   },
@@ -11922,7 +12052,7 @@
    "id": "gm-75",
    "group": "General MIDI",
    "name": "75 Pan Flute",
-   "learned": "Fitted bands, level and player. Training folder unlogged. Apple comparison documented, training identity unconfirmed.",
+   "learned": "FLUE row 3 (panpipes). The jet parameters and radiation changed in 0082741b6. The installed sampler comparison in heard.py does not identify the fit. Recover the historical windkit.py refs.pkl entries and the source-to-WAV export manifest with terms. That revision has no dedicated reader for this instrument.",
    "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/FLUE.json",
@@ -11937,10 +12067,12 @@
    "evidence": [
     "ui/os/doc/gm-table.js:91",
     "0082741b6",
-    "src/stellate88/Flue.cpp:298",
-    "tools/model_lab/windkit.py:251",
-    "docs/LISTENING-TESTS.md:155",
-    "tools/model_lab/tonefit.py:132"
+    "tools/model_lab/tonefit.py:43",
+    "tools/model_lab/tonefit.py:132",
+    "tools/fit/radiation.json:778",
+    "748f835cd",
+    "tools/model_lab/heard.py:104",
+    "docs/LISTENING-TESTS.md:156"
    ],
    "verdict": "unknown",
    "via": "pan-pipes",
@@ -11974,7 +12106,7 @@
    "id": "gm-77",
    "group": "General MIDI",
    "name": "77 Shakuhachi",
-   "learned": "Fitted bands, level and player. Training folder unlogged. Apple comparison documented, training identity unconfirmed.",
+   "learned": "FLUE row 4 (shakuhachi). The jet parameters and radiation changed in 0082741b6. The installed sampler comparison in heard.py does not identify the fit. Recover the historical windkit.py refs.pkl entries and the source-to-WAV export manifest with terms. That revision has no dedicated reader for this instrument.",
    "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/FLUE.json",
@@ -11989,10 +12121,12 @@
    "evidence": [
     "ui/os/doc/gm-table.js:93",
     "0082741b6",
-    "src/stellate88/Flue.cpp:299",
-    "tools/model_lab/windkit.py:251",
-    "docs/LISTENING-TESTS.md:155",
-    "tools/model_lab/tonefit.py:132"
+    "tools/model_lab/tonefit.py:44",
+    "tools/model_lab/tonefit.py:132",
+    "tools/fit/radiation.json:820",
+    "748f835cd",
+    "tools/model_lab/heard.py:103",
+    "docs/LISTENING-TESTS.md:156"
    ],
    "verdict": "unknown",
    "via": "shakuhachi",
@@ -12570,7 +12704,7 @@
    "id": "gm-109",
    "group": "General MIDI",
    "name": "109 Bagpipe",
-   "learned": "Fitted bands, level and player. Training folder unlogged. Extra WAV reader accepts any source.",
+   "learned": "WIND row 10 (bagpipe). The chanter parameters and radiation appear in e43b748c0, with further changes in 0082741b6. The drones use synthesized pulses. Recover the historical windkit.py refs.pkl entries and the source-to-WAV export manifest with terms. That revision has no dedicated reader for this instrument.",
    "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
@@ -12585,10 +12719,12 @@
    "evidence": [
     "ui/os/doc/gm-table.js:125",
     "0082741b6",
-    "src/stellate88/Reed.cpp:771",
-    "tools/model_lab/windkit.py:251",
-    "docs/LISTENING-TESTS.md:155",
-    "tools/model_lab/tonefit.py:132"
+    "tools/model_lab/tonefit.py:45",
+    "tools/model_lab/tonefit.py:132",
+    "tools/fit/radiation.json:424",
+    "e43b748c0",
+    "docs/WIND.md:1324",
+    "src/stellate88/Drones.cpp:1"
    ],
    "verdict": "unknown",
    "via": "bagpipe",
@@ -12703,7 +12839,7 @@
    "id": "gm-114",
    "group": "General MIDI",
    "name": "114 Steel Drums",
-   "learned": "Mode ratios, losses and excitation.  Unlicense scope for audio unconfirmed.",
+   "learned": "Mode ratios, losses and excitation from Jeff Learman’s 2021 jSteelDrum v2. The reader selects 368 FLACs across both sessions and five layers, using SFZ crossfades for velocity. pan.json lists held keys 62, 67, 72, 77 and 82. Ask Learman whether the SFZ dedication covers the recordings.",
    "tool": "tools/fit/struck/fit.py and tables.py",
    "output": [
     "tools/fit/struck/fitted/pan.json",
@@ -12714,8 +12850,10 @@
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:130",
+    "a3ee800ef",
     "tools/fit/struck/instruments.py:103",
-    "tools/fit/struck/recordings.py:219"
+    "tools/fit/struck/recordings.py:282",
+    "tools/fit/struck/fitted/pan.json:1"
    ],
    "verdict": "unknown",
    "via": "key-pan",
@@ -12935,8 +13073,8 @@
    "id": "gm-126",
    "group": "General MIDI",
    "name": "126 Applause",
-   "learned": "Seven optical-film audiences compared for spectrum and kurtosis. Recording identity unresolved.",
-   "tool": "tools/wild/crowds.mjs",
+   "learned": "Seven mono optical audiences supplied octave, 5 ms spread and kurtosis comparisons. The Red Library is documented for the separate crowd unit. Recover the seven filenames and analysis windows from the 65f494232 study to check their origin and licence.",
+   "tool": "WILD CLAPS comparison in docs/WILD.md (analysis script unrecorded)",
    "output": [
     "src/stellate88/Indoors.cpp"
    ],
@@ -12945,7 +13083,11 @@
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:142",
+    "65f494232",
     "docs/WILD.md:224",
+    "docs/STUDY-SOURCES.md:5",
+    "ui/spl/presets/patches/wild.spl:277",
+    "src/stellate88/Kinds.cpp:304",
     "src/stellate88/Indoors.cpp:577"
    ],
    "verdict": "unknown",
@@ -13066,13 +13208,13 @@
    "evidence": [
     "docs/PLAYER.md:57",
     "tools/model_lab/unsteady.py:33",
-    "src/stellate88/KindVoice.cpp:395",
+    "src/stellate88/KindVoice.cpp:465",
     "src/stellate88/Touch.h:52",
     "tools/listen/spread.py:351",
     "src/stellate88/Brass.cpp:114",
     "src/stellate88/Touch.h:144",
     "src/stellate88/Touch.h:181",
-    "src/stellate88/KindVoice.cpp:183",
+    "src/stellate88/KindVoice.cpp:197",
     "src/stellate88/Brass.cpp:797",
     "tools/model_lab/wind_constants.csv:1"
    ],
@@ -13084,9 +13226,13 @@
    "name": "Analog family",
    "learned": "Standardized eight-control SPL panel declaration. No recordings used.",
    "tool": "hand-written SPL declaration",
-   "output": ["ui/spl/instruments/families/analog.spl"],
+   "output": [
+    "ui/spl/instruments/families/analog.spl"
+   ],
    "sources": [],
-   "evidence": ["ui/spl/instruments/families/analog.spl:1"],
+   "evidence": [
+    "ui/spl/instruments/families/analog.spl:1"
+   ],
    "verdict": "clean",
    "instrument": "ui/spl/instruments/families/analog.spl"
   },
@@ -13096,9 +13242,13 @@
    "name": "Cubic family",
    "learned": "Standardized eight-control SPL panel declaration. No recordings used.",
    "tool": "hand-written SPL declaration",
-   "output": ["ui/spl/instruments/families/cubic.spl"],
+   "output": [
+    "ui/spl/instruments/families/cubic.spl"
+   ],
    "sources": [],
-   "evidence": ["ui/spl/instruments/families/cubic.spl:1"],
+   "evidence": [
+    "ui/spl/instruments/families/cubic.spl:1"
+   ],
    "verdict": "clean",
    "instrument": "ui/spl/instruments/families/cubic.spl"
   },
@@ -13108,9 +13258,13 @@
    "name": "Drums family",
    "learned": "Standardized eight-control SPL panel declaration. No recordings used.",
    "tool": "hand-written SPL declaration",
-   "output": ["ui/spl/instruments/families/drums.spl"],
+   "output": [
+    "ui/spl/instruments/families/drums.spl"
+   ],
    "sources": [],
-   "evidence": ["ui/spl/instruments/families/drums.spl:1"],
+   "evidence": [
+    "ui/spl/instruments/families/drums.spl:1"
+   ],
    "verdict": "clean",
    "instrument": "ui/spl/instruments/families/drums.spl"
   },
@@ -13120,9 +13274,13 @@
    "name": "FM family",
    "learned": "Standardized eight-control SPL panel declaration. No recordings used.",
    "tool": "hand-written SPL declaration",
-   "output": ["ui/spl/instruments/families/fm.spl"],
+   "output": [
+    "ui/spl/instruments/families/fm.spl"
+   ],
    "sources": [],
-   "evidence": ["ui/spl/instruments/families/fm.spl:1"],
+   "evidence": [
+    "ui/spl/instruments/families/fm.spl:1"
+   ],
    "verdict": "clean",
    "instrument": "ui/spl/instruments/families/fm.spl"
   },
@@ -13132,9 +13290,13 @@
    "name": "Rack family",
    "learned": "Standardized eight-control SPL panel declaration. No recordings used.",
    "tool": "hand-written SPL declaration",
-   "output": ["ui/spl/instruments/families/rack.spl"],
+   "output": [
+    "ui/spl/instruments/families/rack.spl"
+   ],
    "sources": [],
-   "evidence": ["ui/spl/instruments/families/rack.spl:1"],
+   "evidence": [
+    "ui/spl/instruments/families/rack.spl:1"
+   ],
    "verdict": "clean",
    "instrument": "ui/spl/instruments/families/rack.spl"
   },
@@ -13144,9 +13306,13 @@
    "name": "Sampler family",
    "learned": "Standardized eight-control SPL panel declaration. No recordings used.",
    "tool": "hand-written SPL declaration",
-   "output": ["ui/spl/instruments/families/sampler.spl"],
+   "output": [
+    "ui/spl/instruments/families/sampler.spl"
+   ],
    "sources": [],
-   "evidence": ["ui/spl/instruments/families/sampler.spl:1"],
+   "evidence": [
+    "ui/spl/instruments/families/sampler.spl:1"
+   ],
    "verdict": "clean",
    "instrument": "ui/spl/instruments/families/sampler.spl"
   },
@@ -13156,9 +13322,13 @@
    "name": "Voice family",
    "learned": "Standardized eight-control SPL panel declaration. No recordings used.",
    "tool": "hand-written SPL declaration",
-   "output": ["ui/spl/instruments/families/voice.spl"],
+   "output": [
+    "ui/spl/instruments/families/voice.spl"
+   ],
    "sources": [],
-   "evidence": ["ui/spl/instruments/families/voice.spl:1"],
+   "evidence": [
+    "ui/spl/instruments/families/voice.spl:1"
+   ],
    "verdict": "clean",
    "instrument": "ui/spl/instruments/families/voice.spl"
   },
@@ -13166,8 +13336,8 @@
    "id": "spl-applause",
    "group": "SPL",
    "name": "applause",
-   "learned": "Seven optical-film audiences compared for spectrum and kurtosis. Recording identity unresolved.",
-   "tool": "SPL instrument definition",
+   "learned": "Seven mono optical audiences supplied octave, 5 ms spread and kurtosis comparisons. The Red Library is documented for the separate crowd unit. Recover the seven filenames and analysis windows from the 65f494232 study to check their origin and licence.",
+   "tool": "WILD CLAPS comparison in docs/WILD.md (analysis script unrecorded)",
    "output": [
     "ui/spl/instruments/applause.spl"
    ],
@@ -13176,7 +13346,13 @@
    ],
    "evidence": [
     "ui/spl/instruments/applause.spl:1",
-    "ui/os/doc/gm-table.js:142"
+    "ui/os/doc/gm-table.js:142",
+    "65f494232",
+    "docs/WILD.md:224",
+    "docs/STUDY-SOURCES.md:5",
+    "ui/spl/presets/patches/wild.spl:277",
+    "src/stellate88/Kinds.cpp:304",
+    "src/stellate88/Indoors.cpp:577"
    ],
    "verdict": "unknown",
    "instrument": "ui/spl/instruments/applause.spl",
@@ -13186,20 +13362,27 @@
    "id": "spl-bass-clarinet",
    "group": "SPL",
    "name": "bass-clarinet",
-   "learned": "Uses the bass clarinet model. Current response, breath and radiation.",
+   "learned": "Response and radiation. Christine Bellomy, LeBlanc, 1998, https://theremin.music.uiowa.edu/MISbassclarinet.html. BassClarinet dynamics. WIND 9 uses 900/1500 Hz lattice and bell cutoffs and a 1900 Hz reed. The old kit had a 580 Hz bell and 1850 Hz reed. Iowa MIS.html permits use “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).",
    "tool": "SPL instrument definition",
    "output": [
     "ui/spl/instruments/bass-clarinet.spl"
    ],
    "sources": [
-    "cd",
     "iowa"
    ],
    "evidence": [
     "ui/spl/instruments/bass-clarinet.spl:1",
-    "tools/model_lab/acoustic_calibration.md:73"
+    "08a561187",
+    "tools/model_lab/acoustic_calibration.md:73",
+    "6c25ad3e6",
+    "a038b3859",
+    "2dbf39585",
+    "src/stellate88/Reed.cpp:53",
+    "tools/model_lab/windkit.py:225",
+    "tools/model_lab/tonefit.py:132",
+    "tools/fit/radiation.json:382"
    ],
-   "verdict": "unknown",
+   "verdict": "clean",
    "instrument": "ui/spl/instruments/bass-clarinet.spl",
    "via": "bass-clarinet"
   },
@@ -13588,20 +13771,26 @@
    "id": "spl-finger-snaps",
    "group": "SPL",
    "name": "finger-snaps",
-   "learned": "Finger impact and palm resonances in the shared hand model.",
+   "learned": "HAND 1 estimates finger impact and palm resonances without a snap recording. Multiple players share the clap timing rule, scaled by posZ (26 here). VCSL Claps (Versilian Studios, retrieved 2026-12-15, session dates unrecorded). The timing reference is the six Clap_rr WAVs, CC0 1.0.",
    "tool": "SPL instrument definition",
    "output": [
     "ui/spl/instruments/finger-snaps.spl"
    ],
    "sources": [
-    "claps",
     "vcsl"
    ],
    "evidence": [
     "ui/spl/instruments/finger-snaps.spl:1",
-    "docs/HANDS.md:59"
+    "tools/model-lab-voices.json:28420",
+    "src/stellate88/HandBlows.cpp:39",
+    "3ff800ae8",
+    "f009b7f3d",
+    "docs/HANDS.md:69",
+    "src/stellate88/HandBlows.cpp:34",
+    "src/stellate88/HandBlows.cpp:204",
+    "tools/listen/strokes.py:31"
    ],
-   "verdict": "unknown",
+   "verdict": "clean",
    "instrument": "ui/spl/instruments/finger-snaps.spl",
    "via": "HAND"
   },
@@ -13893,20 +14082,24 @@
    "id": "spl-handclaps",
    "group": "SPL",
    "name": "handclaps",
-   "learned": "The hand model uses a 20 dB decay in 3 ms and a measured group spread of 35 ms.",
+   "learned": "VCSL Claps (Versilian Studios, retrieved 2026-12-15, session dates unrecorded). Four SoloClap_vl WAVs informed the flat palm spectrum and 20 dB decay in 3 ms. Six Clap_rr WAVs informed the 35 ms spread at APART 34. Measurements replaced the old solo fit. CC0 1.0, https://versilian-studios.com/vcsl/ and README.md.",
    "tool": "SPL instrument definition",
    "output": [
     "ui/spl/instruments/handclaps.spl"
    ],
    "sources": [
-    "claps",
     "vcsl"
    ],
    "evidence": [
     "ui/spl/instruments/handclaps.spl:1",
-    "docs/HANDS.md:59"
+    "3ff800ae8",
+    "f009b7f3d",
+    "docs/HANDS.md:69",
+    "src/stellate88/HandBlows.cpp:34",
+    "src/stellate88/HandBlows.cpp:204",
+    "tools/listen/strokes.py:31"
    ],
-   "verdict": "unknown",
+   "verdict": "clean",
    "instrument": "ui/spl/instruments/handclaps.spl",
    "via": "HAND"
   },
@@ -14017,7 +14210,7 @@
    "id": "spl-kaval",
    "group": "SPL",
    "name": "kaval",
-   "learned": "A related model supplies the underlying reed or jet. Bore and tuning are adapted for this instrument.",
+   "learned": "Prominent odd harmonics estimated from player descriptions. Separate jet, radiation and tuning. Four values still come from the unidentified shakuhachi fit (XI 0.1844, KD 0.2165, UV 1.063, LVLV 0.7802). CHIFF 1.4 predates it. Recover the row 4 target manifest and the alto flute comparison log. No published equivalents located for these model coefficients.",
    "tool": "SPL instrument definition",
    "output": [
     "ui/spl/instruments/kaval.spl"
@@ -14027,8 +14220,15 @@
    ],
    "evidence": [
     "ui/spl/instruments/kaval.spl:1",
+    "e1ecd5009",
+    "tools/model_lab/flue_kin.py:4",
+    "docs/MORE-INSTRUMENTS.md:79",
+    "src/stellate88/Flue.cpp:55",
+    "src/stellate88/Flue.cpp:126",
+    "src/stellate88/Flue.cpp:154",
+    "src/stellate88/Flue.cpp:177",
     "0082741b6",
-    "docs/MORE-INSTRUMENTS.md:66"
+    "tools/fit/fitted/FLUE.json:9"
    ],
    "verdict": "unknown",
    "instrument": "ui/spl/instruments/kaval.spl",
@@ -14119,20 +14319,34 @@
    "id": "spl-melodica",
    "group": "SPL",
    "name": "melodica",
-   "learned": "Free reed with a fitted radiation table. The ledger documents a listening comparison, but does not establish the origin of the fit.",
-   "tool": "SPL instrument definition",
+   "learned": "Estimate from the accordion fit. FREE row 3 interpolates REST, SIZE, MASS and EVEN over MIDI 53–89 within 28–108. All six radiation bands match row 0. Gain 5.957, hiss and kick are separate voicing settings. The toy melodica was a listening comparison. TinySOL accordion ordinario, pp/mf/ff (Ircam, 2020, CC BY 4.0 on Zenodo).",
+   "tool": "Accordion fit adapted to PHYS 32",
    "output": [
-    "ui/spl/instruments/melodica.spl"
+    "ui/spl/instruments/melodica.spl",
+    "tools/fit/fitted/FREE.json",
+    "tools/fit/radiation.json",
+    "src/stellate88/FitTables.h",
+    "src/stellate88/RadiationTables.h",
+    "src/stellate88/FreeReed.cpp"
    ],
-   "sources": [],
+   "sources": [
+    "tiny"
+   ],
    "evidence": [
     "ui/spl/instruments/melodica.spl:1",
-    "tools/model_lab/tonefit.py:41",
+    "d9c0a571f",
+    "tools/model_lab/windkit.py:250",
+    "tools/model_lab/tonefit.py:132",
+    "tools/fit/fitted/FREE.json:5",
+    "tools/fit/radiation.json:996",
+    "src/stellate88/FreeReed.cpp:64",
     "tools/fit/radiation.json:1122",
+    "tools/model-lab-voices.json:16304",
     "docs/LISTENING-TESTS.md:156"
    ],
-   "verdict": "unknown",
-   "instrument": "ui/spl/instruments/melodica.spl"
+   "verdict": "clean",
+   "instrument": "ui/spl/instruments/melodica.spl",
+   "via": "accordion"
   },
   {
    "id": "spl-mridangam",
@@ -14156,7 +14370,7 @@
    "id": "spl-ney",
    "group": "SPL",
    "name": "ney",
-   "learned": "A related model supplies the underlying reed or jet. Bore and tuning are adapted for this instrument.",
+   "learned": "Strong octave and twelfth estimated from player descriptions. Separate jet, radiation and tuning. Four values still come from the unidentified shakuhachi fit (XI 0.1844, KD 0.2165, UV 1.063, LVLV 0.7802). CHIFF 1.4 predates it. Recover the row 4 target manifest and the alto flute comparison log. No published equivalents located for these model coefficients.",
    "tool": "SPL instrument definition",
    "output": [
     "ui/spl/instruments/ney.spl"
@@ -14166,8 +14380,15 @@
    ],
    "evidence": [
     "ui/spl/instruments/ney.spl:1",
+    "e1ecd5009",
+    "tools/model_lab/flue_kin.py:4",
+    "docs/MORE-INSTRUMENTS.md:79",
+    "src/stellate88/Flue.cpp:54",
+    "src/stellate88/Flue.cpp:126",
+    "src/stellate88/Flue.cpp:154",
+    "src/stellate88/Flue.cpp:177",
     "0082741b6",
-    "docs/MORE-INSTRUMENTS.md:66"
+    "tools/fit/fitted/FLUE.json:9"
    ],
    "verdict": "unknown",
    "instrument": "ui/spl/instruments/ney.spl",
@@ -14435,7 +14656,7 @@
    "id": "spl-quena",
    "group": "SPL",
    "name": "quena",
-   "learned": "A related model supplies the underlying reed or jet. Bore and tuning are adapted for this instrument.",
+   "learned": "A4 partial targets −10, −22, −30 and −40 dB from Diaz and Mendes, DAFx-15, Fig. 6. Other keys estimated. Separate jet, radiation and tuning. Four values still come from the unidentified shakuhachi fit (XI 0.1844, KD 0.2165, UV 1.063, LVLV 0.7802). CHIFF 1.4 predates it. Recover the row 4 target manifest and the alto flute comparison log. No published equivalents located for these model coefficients.",
    "tool": "SPL instrument definition",
    "output": [
     "ui/spl/instruments/quena.spl"
@@ -14445,8 +14666,15 @@
    ],
    "evidence": [
     "ui/spl/instruments/quena.spl:1",
+    "e1ecd5009",
+    "tools/model_lab/flue_kin.py:4",
+    "docs/MORE-INSTRUMENTS.md:79",
+    "src/stellate88/Flue.cpp:56",
+    "src/stellate88/Flue.cpp:126",
+    "src/stellate88/Flue.cpp:154",
+    "src/stellate88/Flue.cpp:177",
     "0082741b6",
-    "docs/MORE-INSTRUMENTS.md:66"
+    "tools/fit/fitted/FLUE.json:9"
    ],
    "verdict": "unknown",
    "instrument": "ui/spl/instruments/quena.spl",
@@ -14651,22 +14879,28 @@
    "id": "spl-slow-handclap",
    "group": "SPL",
    "name": "slow-handclap",
-   "learned": "The hand model uses a 20 dB decay in 3 ms and a measured group spread of 35 ms.",
+   "learned": "WILD 16, the applause model with greater synchronization and lower density. Seven mono optical audiences supplied octave, 5 ms spread and kurtosis comparisons. The Red Library is documented for the separate crowd unit. Recover the seven filenames and analysis windows from the 65f494232 study to check their origin and licence.",
    "tool": "SPL instrument definition",
    "output": [
     "ui/spl/instruments/slow-handclap.spl"
    ],
    "sources": [
-    "claps",
-    "vcsl"
+    "film"
    ],
    "evidence": [
     "ui/spl/instruments/slow-handclap.spl:1",
-    "docs/HANDS.md:59"
+    "tools/model-lab-voices.json:32506",
+    "ui/spl/presets/patches/wild.spl:280",
+    "65f494232",
+    "docs/WILD.md:224",
+    "docs/STUDY-SOURCES.md:5",
+    "ui/spl/presets/patches/wild.spl:277",
+    "src/stellate88/Kinds.cpp:304",
+    "src/stellate88/Indoors.cpp:577"
    ],
    "verdict": "unknown",
    "instrument": "ui/spl/instruments/slow-handclap.spl",
-   "via": "HAND"
+   "via": "CLAPS"
   },
   {
    "id": "spl-slow-strings",
@@ -14842,20 +15076,24 @@
    "id": "spl-tap-shoes",
    "group": "SPL",
    "name": "tap-shoes",
-   "learned": "The floor sound borrows the cajon response.",
+   "learned": "HAND 2 uses estimated metal plates and shoe contacts. Its floor is skin 22, the VCSL cajon panel transposed up a third with faster decay. Cajon_hit3 and Cajon_hit1 WAVs, Versilian Studios, retrieved 2026-12-15, CC0 1.0 under the VCSL README. No shoe recording or group clap timing.",
    "tool": "SPL instrument definition",
    "output": [
     "ui/spl/instruments/tap-shoes.spl"
    ],
    "sources": [
-    "claps",
     "vcsl"
    ],
    "evidence": [
     "ui/spl/instruments/tap-shoes.spl:1",
-    "docs/HANDS.md:59"
+    "f009b7f3d",
+    "tools/model-lab-voices.json:28614",
+    "src/stellate88/HandBlows.cpp:193",
+    "src/stellate88/HandBlows.cpp:225",
+    "tools/pluck/skins.py:41",
+    "docs/HANDS.md:66"
    ],
-   "verdict": "unknown",
+   "verdict": "clean",
    "instrument": "ui/spl/instruments/tap-shoes.spl",
    "via": "HAND"
   },

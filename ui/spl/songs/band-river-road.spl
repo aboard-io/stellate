@@ -1,8 +1,9 @@
 # RIVER ROAD: a song the band writes (COMPOSE, DREAM POP, seed 12) with a lyric of RIVER's, its transitions suggested
-# by ARRANGE, and a karaoke film over a stock photo (PHOTO DISK 1: OCEAN SUNSET) with a starfield. Written on
+# by Arrange, and words over the ocean at sunset. Written on
 # 2026-12-12 to see how far the composer gets toward a song like RIVER with one click and a few more. What it lacks
 # beside RIVER: the pad, texture and choir layers, the build and the peak.
 # Run from an empty machine: node tools/spl.js ui/spl/songs/band-river-road.spl ui/songs/band-river-road.json
+use "songs"
 band.seed value=12
 band.lyric value="carry me home oh river road"
 band.newSong genre="DREAM POP"
@@ -34,6 +35,10 @@ track.select track=0
 # her range an octave down. Less guitar, which plays her tune with her, and less shimmer, which made an organ of her.
 voice.sung track=3 as="FOLK" most=81
 if song.tracks[3].patch.ops[0].engine == 6
+  track.select track=3
+  let vocal = copy(song.tracks[3].patch)
+  vocal.ops[0].len = 0
+  sound.put sound={patch: vocal}
   song.modulate key=11
   let levels = [21, 54, 21, 100, 14, 17, 9, 24]
   for level in levels as t
@@ -59,22 +64,11 @@ end
 pattern.queue track=6 value=0
 track.select track=0
 
-# ---- the film: the photo at the back, stars over it, the words sung a syllable at a time
-# (the photo goes into clip slot 1 on the screen: LIBRARY, PHOTOS, NATURE, OCEAN SUNSET, PUT IN SLOT; the disk loads
-# as the machine starts, which a script run headless does not wait for)
-vid.gen layer=3 value=8
-vid.clip layer=3 value=0
-vid.fader layer=3 value=255
-vid.gen layer=2 value=4
-vid.blend layer=2 value=2
-vid.fader layer=2 value=140
-vid.fader layer=1 value=0
-vid.gen layer=0 value=7
-vid.text layer=0 value="RIVER ROAD"
-vid.font layer=0 value=6
-vid.look layer=0 value=1
-vid.fader layer=0 value=255
-vid.cueAdd bar=4 layer=0 do="WIPE OUT" wipe=2
-vid.kara
-section.select section=0
+# The singer and title over the sunset.
+video.track action="add" name="Sunset"
+video.clip action="add" track=1 source="photo:ocean-sunset.png" length=256
+video.track action="add" name="River road"
+film_title(3, 0, 4, "RIVER ROAD")
+film_lyrics(3, 0, 64, 3)
+
 say f"RIVER ROAD: {len(song.sections)} SECTIONS"

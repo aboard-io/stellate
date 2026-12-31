@@ -170,9 +170,10 @@ const back = (song, t, id, ops) => {
 const fresh = kit => ({ ...clone(OWN), mode: 3, kit: clone(kit).map(M().patch) });
 /** the units of T that rack G has no module for, taken away, with their beats @param {Song} song @param {number} t @param {MicroGraph} g @param {boolean} [all] @returns {Op[]} */
 const prune = (song, t, g, all = false) => {
-  const tr = song.tracks[t], tu = tr?.units; if (!tr || !tu) return [];
-  const ids = new Set(g.nodes.filter(isTrack).map(idOf)), stale = Object.keys(tu).filter(k => (all || k !== RACK) && !ids.has(k));
-  if (!stale.length) return [];
+  const tr = song.tracks[t], tu = tr?.units;
+  const ids = new Set(g.nodes.filter(isTrack).map(idOf)), stale = Object.keys(tu || {}).filter(k => (all || k !== RACK) && !ids.has(k));
+  if (!tr) throw new TypeError('Missing track');
+  if (!stale.length || !tu) return [];
   const drop = (/** @type {object} */ u) => Object.fromEntries(Object.entries(u).filter(([k]) => !stale.includes(k)));
   return [O().set(['tracks', t, 'units'], drop(tu)), ...tr.patterns.flatMap((p, i) => (p.units && stale.some(k => p.units?.[k]) ? [O().set(['tracks', t, 'patterns', i, 'units'], drop(p.units))] : []))];
 };
@@ -300,7 +301,7 @@ const expand = (song, current = false, of = song) => {
     const add = (/** @type {Track} */ x) => { out.tracks.push(x); for (const q of out.scenes) q.pats.push(q.pats[t] ?? -1); return out.tracks.length - 1; };
     const dress = (/** @type {Track} */ x, /** @type {RackTrackNode} */ node) => { const l = s.lent.get(node.mod || ''); if (l) Object.assign(x, { lent: 1, dac: 'CLEAN', console: 0 }, l.pads ? { lentPads: l.pads } : {}, l.struck ? { struck: 1 } : {}); return x; };
     /** what is played beside the track: no strip of its own, and shut and let go with it @param {Track} x @returns {Track} */
-    const beside = x => { /** @type {Track} */ const y = { ...x, inserts: [], sends: [0, 0, 0], level: 80, pan: 0, midiCh: 0, vid: 0, follow: 'OFF' }; Object.assign(y, { joins: t }); for (const q of ['units', 'eq', 'place', 'vca', 'freeze', 'insert', 'midiOutCh', 'midiKnobs', 'kindWas', 'mixWas', 'width', 'lossSends', 'sendPre', 'playsInto']) d_(y, q); return y; };
+    const beside = x => { /** @type {Track} */ const y = { ...x, inserts: [], sends: [0, 0, 0], level: 80, pan: 0, midiCh: 0, follow: 'OFF' }; Object.assign(y, { joins: t }); for (const q of ['units', 'eq', 'place', 'vca', 'freeze', 'insert', 'midiOutCh', 'midiKnobs', 'kindWas', 'mixWas', 'width', 'lossSends', 'sendPre', 'playsInto']) d_(y, q); return y; };
     const own = { ...tr, patterns: tr.patterns.map(p => { if (!p.units) return p; const q = { ...p }; delete q.units; return q; }) };
     Object.assign(own, { shares: 1 });
     delete own.units;
@@ -375,5 +376,5 @@ const aim = (t, id, f) => { const had = aimed; aimed = { t, i: where(t, id) }; t
 /** @type {{ t: number, i: number } | null} */ let aimed = null;
 
 const api = { MOST, RACK, isTrack, has, idOf, kept, holder, front, list, rackOf, bare, change, alone, seen, back, inside, fresh, prune, keys, count, full, expand, shrink, where, four, eighties, aim, aimed: () => aimed };
-s_(root, 'S88RackTracks', api);
+root.S88RackTracks = api;
 })();

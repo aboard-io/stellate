@@ -1451,7 +1451,7 @@
   /** the numeric subset: what a microcode back end can take (numbers, names, arithmetic, comparisons, the functions
    * of numbers; no strings, lists, maps, reads or calls) @param {SplExpr | null | undefined} e @returns {boolean} */
   function numeric(e) {
-    if (!e) return false;
+    if (!e) throw new TypeError('Missing expression');
     switch (e.k) {
       case 'lit': return typeof e.v === 'number';
       case 'var': return true;
@@ -2175,7 +2175,7 @@
     const factory = Reflect.construct(Function, [...w.params, w.src]);
     return Reflect.apply(factory, undefined, [H, w.K]);
   };
-  /** a top loop body made a function: (R, M) @param {SplStmt[]} body @param {SplWriteJsOpts} o @returns {(R: SplRun, M: Map<string, SplVal>) => void | Promise<void>} */
+  /** a top loop body made a function: (R, M) @param {SplStmt[]} body @param {SplWriteJsOpts} o @returns {(R: SplRun, M: SplVarScope) => void | Promise<void>} */
   const makeTopJs = (body, o) => {
     const w = writeJs(body, o);
     const fn = Reflect.construct(o.async ? AsyncCtor : Function, [...w.params, w.src]);
@@ -2488,7 +2488,7 @@
           let f = memo.get(key); if (!f) { f = makeTopJs([s], { top: true, ps: [], lib: null, ns: X.rootNs || null, again: X.again, waits: X.wf, async: w }); if (memo.size > 8) memo.clear(); memo.set(key, f); }
           const g = f;
           /** @type {SplStmtClosure} */
-          const runLoop = v => g(R, v.map instanceof Map ? v.map : v instanceof Map ? v : new Map());
+          const runLoop = v => g(R, v.map instanceof Map ? v.map : v);
           return w ? mark(runLoop) : runLoop;
         }
       }

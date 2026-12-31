@@ -458,6 +458,7 @@ function drumNow(t, pad, param) {
   return clamp((now - lo) / (hi - lo), 0, 1);
 }
 function standsAt(l) {
+  if (l.target.param.startsWith('vid.lab.')) return window.S88VideoLab.setting(S(),l.target.param)?.norm ?? 0;
   const t = l.target.track | 0, { param, pad } = l.target;
   const { lo = 0, hi = 127 } = param.startsWith('model:') ? AU.goes(S(), l) || {} : l.target;
   if (param.startsWith('grid:')) {
@@ -511,6 +512,14 @@ const freeOver = id => (id === 'master' ? ofSong() : ofBus(Number(id.slice(3))))
 const overMenu = (el, id) => menu(el, [{ head: msg('rows-change-over-the-song', { name: g.busName(id) }) }, ...freeOver(id).map(([p, label]) => ({ label, go: () => addOver(id, p) }))], { label: msg('rows-automation') });
 /** the line over the song for the setting at a place in it: { on: it has one, go: shows it, or draws the first }, or null */
 function laneFor(at) {
+  if (at?.startsWith('vid.lab.')) {
+    const picture=window.S88VideoLab.setting(S(),at);
+    if (!picture) return null;
+    const on=lanes().some(l=>l.target.param===at);
+    return {on,go:()=>{
+      if (on || act('auto.add',{track:0,param:at,points:[]})) { U.songLanesOff=false; paint(); }
+    }};
+  }
   const over = /^(?:(master|stage\.\w+)|buses\.(\d+)\.(?:(level|pan|depth)|sends\.(\d+)))$/.exec(at || '');
   if (over) {
     const id = over[1] ? 'master' : 'bus' + over[2], param = over[1]?.replace('.', '_') || 'bus_' + (over[3] || 'send' + 'ABCDEFGHIJKLMNOP'[over[4]]), on = lanes().some(l => overOf(l) === id && l.target.param === param);
@@ -544,7 +553,8 @@ function laneMenu(el, t, pad) {
     ...rows], { label: msg('rows-automation') });
 }
 function laneRow(l, W, tall = 48, alone = false) {
-  const over = overOf(l), t = l.target.track | 0, c = !over ? color(t) : over === 'master' ? GREY : g.busColor(l.target.k | 0);
+  const picture=l.target.param.startsWith('vid.lab.') && window.S88VideoLab.setting(S(),l.target.param);
+  const over = overOf(l), t = l.target.track | 0, c = picture ? P.part(picture.part).color : !over ? color(t) : over === 'master' ? GREY : g.busColor(l.target.k | 0);
   const target = l.target.param.startsWith('model:') ? AU.goes(S(), l) : l.target;
   const lo = target?.lo ?? 0, hi = target?.hi ?? 127;
   // (drawn before its track played another's instrument: it is kept, and moves nothing meanwhile)
@@ -553,10 +563,12 @@ function laneRow(l, W, tall = 48, alone = false) {
   const item = model && model.controls.find(c => c.key === l.target.param.slice(6));
   const format = item && window.S88ModelLab.reading(model, item, msg);
   const text = v => { const x = lo + v * (hi - lo), drum = l.target.pad >= 0;
+    if (picture) return Units.number(picture.read(v));
     if (format) return format(Math.round(x));
     return /^(level|master|bus_level)$/.test(l.target.param) ? window.S88DawTracks.dbText(x) :
     drum && l.target.param === 'pitch' ? M.noteName(Math.round(x)) : drum && l.target.param === 'decay' ? Units.ms((x / 100) ** 3 * 8000) : /^(bus_)?pan$/.test(l.target.param) ? g.panText(x) : l.target.param === 'cutoff' || /^eq/.test(l.target.param) ? Units.percent(v * 100) : Units.number(x); };
-  const what = over ? sayOver(l) : sayLane(l, alone), said = over ? msg('rows-lane-of', { name: g.busName(over), what }) : what;
+  const what = picture ? picture.label : over ? sayOver(l) : sayLane(l, alone);
+  const said = over ? msg('rows-lane-of', { name: picture ? nice(picture.track) : g.busName(over), what }) : what;
   const shapes = [['RISE', msg('rows-a-rise')], ['FALL', msg('rows-a-fall')],
     ['SWELL', msg('rows-up-and-back')], ['DROP', msg('rows-builds-then-drops')],
     ['WAVE', msg('rows-two-waves')]];
@@ -653,10 +665,9 @@ const songKey = () => String(S().id || '') + '|' + S().name;
 /** the song's film, as it is worked out from the song or kept in it */
 const project = () => { if (!rt.proj || vkey !== songKey()) { const same = rt.proj && vkey.split('|')[0] === String(S().id || ''); vkey = songKey(); if (!same) rt.proj = VE().filmProject(S()) || VE().createDefaultProject(); } VE().setShape(rt.proj.shape || 'WIDE'); return rt.proj; };
 let videoComing = Promise.resolve();
-function needVideo() { if (vid === 2) return true; if (!vid) { vid = 1; videoComing = (async () => { try { await window.S88Later?.sure(); for (const f of ['kit/icons.js', 'kit/video-icons.js', 'kit/kit.js', 'video-gpu.js', 'video-fx.js', 'lib/glitch/jpeg.js', 'lib/glitch/motion.js', 'lib/glitch/effects.js', 'lib/glitch/wipes.js', 'video-glitch.js', 'os/app/solid-lib.js', 'kit/video-pictures.js', 'kit/video.js']) if (window.S88Later?.waits(f)) window.S88Later.need(f); else await new Promise((ok, no) => { const e = document.createElement('script'); e.src = f; e.onload = ok; e.onerror = () => no(new Error(f)); document.body.append(e); });
-  let started = false; const chip = () => { const X = window.S88Vse; if (!X || started) return; started = true; X.load().then(() => { if (X.ready()) X.start(30, true); }).catch(() => { started = false; }); }; window.ensureVseStarted = chip; chip();
+function needVideo() { if (vid === 2) return true; if (!vid) { vid = 1; videoComing = (async () => { try { await window.S88Later?.sure(); for (const f of ['kit/icons.js', 'kit/video-icons.js', 'kit/kit.js', 'video-gpu.js', 'video-fx.js', 'lib/glitch/jpeg.js', 'lib/glitch/motion.js', 'lib/glitch/effects.js', 'lib/glitch/wipes.js', 'video-glitch.js', 'kit/video-pictures.js', 'kit/video.js']) if (window.S88Later?.waits(f)) window.S88Later.need(f); else await new Promise((ok, no) => { const e = document.createElement('script'); e.src = f; e.onload = ok; e.onerror = () => no(new Error(f)); document.body.append(e); });
   VE().plugIn();
-  window.S88Video.host({ ui: V, runtime: rt, project, save: () => {}, render: paint, paint: () => {}, playing, song: S, Doc, O, load: chip }); vid = 2; paint(); } catch (e) { vid = 0; asked.delete('video'); put().add('video'); say(msg('rows-the-video-did-not-load')); paint(); } })(); } return false; }
+  window.S88Video.host({ ui: V, runtime: rt, project, save: () => {}, render: paint, paint: () => {}, playing, song: S, Doc, O }); vid = 2; paint(); } catch (e) { vid = 0; asked.delete('video'); put().add('video'); say(msg('rows-the-video-did-not-load')); paint(); } })(); } return false; }
 /** once the video is here: what a lab prints goes in it */
 const videoReady = () => { needVideo(); return videoComing; };
 const vBars = sc => Math.max(1, sc.bars || 4);

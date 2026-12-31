@@ -778,8 +778,8 @@ void goes() {
     int kept = 0;
     const std::vector<float> whole = played([](s88::Studio&) {}, kept);
     check(kept == 22 && power(whole) > 1e-5, "goes: two sing, and both stay");
-    check(played([](s88::Studio& st) { st.setSong(songOf(2), false, false); }, kept) == whole && kept == 22, "goes: the same song again is the same sound");
-    const std::vector<float> none = played([](s88::Studio& st) { st.setSong(songOf(0), false, false); }, kept);
+    check(played([](s88::Studio& st) { st.setSong(songOf(2), false); }, kept) == whole && kept == 22, "goes: the same song again is the same sound");
+    const std::vector<float> none = played([](s88::Studio& st) { st.setSong(songOf(0), false); }, kept);
     std::printf("goes      lines there a block after the song changed, and at the end: %d, %d\n", kept / 10, kept % 10);
     check(kept == 20, "goes: a line stays until it is silent, and then goes");
     // (she fades: the song's change does not cut her off)
@@ -789,11 +789,11 @@ void goes() {
     for (size_t i = at; i < at + 4800; ++i) step = std::max(step, std::fabs(none[i] - none[i - 1]));
     for (size_t i = at + 24000; i < none.size(); ++i) last = std::max(last, std::fabs(none[i]));
     check(step < 1.5f * usual && last < 1e-3f, "goes: she fades");
-    played([](s88::Studio& st) { st.setSong(songOf(1), false, false); }, kept);
+    played([](s88::Studio& st) { st.setSong(songOf(1), false); }, kept);
     check(kept == 21, "goes: the one who still sings stays");
-    played([](s88::Studio& st) { st.setSong(songOf(0, 1), false, false); }, kept);
+    played([](s88::Studio& st) { st.setSong(songOf(0, 1), false); }, kept);
     check(kept % 10 == 0, "goes: with the track itself");
-    played([](s88::Studio& st) { st.setSong(songOf(0), false, false); st.setSong(songOf(2), false, false); }, kept);
+    played([](s88::Studio& st) { st.setSong(songOf(0), false); st.setSong(songOf(2), false); }, kept);
     check(kept == 22, "goes: gone and back before it was heard");
 }
 void eviction() {

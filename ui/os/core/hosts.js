@@ -11,7 +11,7 @@
 // mod matrix and MIDI knobs reach. A rack's are chosen (assign); a studio's are its own list (slots).
 (function (/** @type {typeof globalThis} */ root) {
 'use strict';
-const g_ = (/** @type {object} */ o, /** @type {string} */ k) => Reflect.get(o, k), s_ = Reflect.set, d_ = Reflect.deleteProperty;
+const g_ = (/** @type {object} */ o, /** @type {string} */ k) => Reflect.get(Object(o), k), s_ = Reflect.set, d_ = Reflect.deleteProperty;
 /** @template {object} T @param {T} o @returns {T} */
 const tidy = o => { for (const k of Object.keys(o)) if (g_(o, k) === undefined) d_(o, k); return o; };
 const M = () => root.S88, O = () => root.S88Ops;
@@ -150,8 +150,9 @@ const soundOps = (song, t, w) => {
 // ======================================================================= its knobs
 /** every knob of track T's instrument @param {SongData} song @param {number} t @returns {HostKnob[]} */
 const panelParams = (song, t) => {
-  const a = at(song, t), tr = song.tracks[t]; if (!a || !tr) return [];
-  if (a.kind === 'studio') return a.def.params?.(a.host.state, song) || [];
+  const a = at(song, t); if (!a) return [];
+  const tr = song.tracks[t]; if (!tr) return [];
+  if (a.kind === 'studio') return (a.def.params?.(a.host.state, song) || []).map(p => Object.assign({ rate: 'control', slot: -1, unit: '' }, p));
   if (a.kind === 'drums') { const g = a.design != null ? song.micro?.[a.design]?.graph : null; return D().params(tr).concat(g ? controls(g, rackList(tr)) : []); }
   const g = song.micro?.[a.design]?.graph;
   return g ? controls(g, rackList(tr)) : [];
@@ -245,7 +246,7 @@ const nativeFace = (song, t) => {
 
 /** A range as printed on the panel. @param {HostKnob} p @param {RackMove} [move] */
 const target = (p, move) => {
-  const round = (/** @type {number} */ n) => +n.toPrecision(10), sc = p.scale || 1;
+  const round = (/** @type {number} */ n) => +n.toPrecision(10), sc = Number(p.scale);
   return { key: p.key, from: move ? round(move.lo * sc) : p.min,
     to: move ? round(move.hi * sc) : p.max };
 };
@@ -369,7 +370,7 @@ function make(song, t, args) {
       keys.add(p.key);
       const { from = p.min, to = p.max } = x;
       if (!Number.isFinite(from) || !Number.isFinite(to)) return bad;
-      const sc = p.scale || 1, lo = from / sc, hi = to / sc;
+      const sc = Number(p.scale), lo = from / sc, hi = to / sc;
       if (x === s.targets[0] && !id) {
         const match = old.find(q => q.slot === p.slot);
         if (match && !reserved.has(match.id)) id = match.id;
@@ -452,7 +453,7 @@ const assignOps = (song, t, key, slot) => {
   const g = clone(origG), used = new Set((g.moves || []).map(m => m.slot).concat(P().wants(g).routes.map(r => r.slot))); const k = slot == null ? slotFor(song, t, key) : slot;
   if (k < 0) return { error: 'All twelve are used. Take one off first', ops: [] };
   if (slot == null && used.has(k)) { for (const q of panelParams(song, t)) if (q.slot === k && q.node && q.param) R().param(g, root.S88Micro.NODES, { id: q.node, name: q.param, value: q.value / (q.scale || 1) }); g.moves = (g.moves || []).filter(m => m.slot !== k); used.delete(k); }
-  const sc = p.scale || 1;
+  const sc = Number(p.scale);
   let lo = p.min / sc, hi = p.max / sc; const curve = p.curve === 'log' && lo > 0 ? 1 : 0, n = W().nodeOf(g, p.node), T = n && root.S88Micro.NODES[n.type]?.params.find(q => q[0] === p.param);
   if (T) { lo = clamp(lo, +T[2], +T[3]); hi = clamp(hi, +T[2], +T[3]); }
   const move = { slot: k, node: p.node, param: p.param, lo, hi, curve }; g.moves = (g.moves || []).concat([move]);
@@ -536,7 +537,7 @@ const automation = (song, from, to, height) => {
       const k = p.join('.'), had = texts.get(k), is = ['drone', 'fourth'].includes(String(p[p.length - 1])) && typeof v === 'string' ? JSON.parse(v) : null; if (is) texts.set(k, is);
       const d = had && is ? O().diff(had, is) : null; return d && d.every(o => o.op === 'set' && o.value !== undefined) ? [q / 4, 'setText', p, d.map(o => [o.path, 'value' in o ? o.value : undefined])] : [q / 4, 'setValues', [[p, v]]];
     }));
-    else auto.push([q / 4, 'setSong', M().songForEngine(s)]);
+    else auto.push([q / 4, 'setSong', M().songForEngine(s), 0]);
   }
   return { song, auto };
 };
@@ -735,7 +736,7 @@ const studios = (song, current = song === M()?.song, map = new Map()) => {
     for (const set of b.tables || []) { const L = tablesOf(), s = { ...set, ...(set.design != null && set.design >= 0 ? { design: progs[set.design] } : {}) }, had = L.find(x => x.name === s.name); if (!had) { L.push(s); continue; } if (same(had, s)) continue;
       let q = 2; const name = () => s.name.slice(0, 21) + ' ' + q; while (L.some(x => x.name === name())) ++q; const nn = name(), before = rename, was = JSON.stringify(s.name), now = JSON.stringify(nn); L.push({ ...s, name: nn }); rename = x => JSON.parse(JSON.stringify(before(x)).split(was).join(now)); }
     const ins = (/** @type {Insert[] | undefined} */ l) => (l || []).map(x => (x && x.type === 'USER' && x.prog != null && x.prog >= 0 ? { ...x, prog: progs[x.prog] ?? x.prog } : x)), scale = (tr.level ?? DEFAULT_LEVEL) / DEFAULT_LEVEL;
-    let out0 = tr.out ?? 0;
+    let out0 = tr.out;
     if (b.group) { if (room) { const G = busesOf(); G.push(tidy({ ...b.group, level: clamp((b.group.level ?? 80) * scale, 0, 100), pan: tr.pan ?? 0, out: tr.out ?? 0, sends: (tr.sends || []).slice(), eq: tr.eq, mute: tr.mute ?? 0, inserts: ins(b.group.inserts) })); out0 = G.length; } }
     const own = h.notes === 'OWN' && b.own, bus = !!(b.group && room);
     take.forEach((p, k) => {
@@ -745,9 +746,9 @@ const studios = (song, current = song === M()?.song, map = new Map()) => {
         return { ...pat, ...(own ? { mangles: [], subs: [] } : {}), ...(mine || {}), notes, lanes: lanesFor(pat.lanes, d).concat((mine && mine.lanes) || []) };
       });
       /** @type {Track} */
-      const x = Object.assign({ ...q }, { patterns, cur: tr.cur ?? 0, div: own ? 1 : (tr.div ?? 1), groove: own ? 0 : (tr.groove ?? 0), human: own ? 0 : (tr.human ?? 0), clock: tr.clock ?? 0, snap: tr.snap ?? 0, follow: own ? 'OFF' : (tr.follow ?? 'OFF'), solo: tr.solo ?? 0, mute: tr.mute || q.mute ? 1 : 0, out: out0,
-        level: bus ? (q.level ?? 80) : clamp((q.level ?? 80) * scale, 0, 100), pan: bus ? (q.pan ?? 0) : clamp((q.pan ?? 0) + (tr.pan ?? 0), -100, 100), midiCh: tr.midiCh ?? 0, vid: k ? 0 : (tr.vid ?? 0) });
-      if (bus) x.sends = []; else if (!own) { if (tr.sends) x.sends = tr.sends; x.eq = tr.eq; }
+      const x = Object.assign({ ...q }, { patterns, cur: tr.cur ?? 0, div: own ? 1 : (tr.div ?? 1), groove: own ? 0 : (tr.groove ?? 0), human: own ? 0 : (tr.human ?? 0), clock: tr.clock, snap: tr.snap ?? 0, follow: own ? 'OFF' : (tr.follow ?? 'OFF'), solo: tr.solo ?? 0, mute: tr.mute || q.mute ? 1 : 0, out: out0,
+        level: bus ? (q.level ?? 80) : clamp((q.level ?? 80) * scale, 0, 100), pan: bus ? (q.pan ?? 0) : clamp((q.pan ?? 0) + (tr.pan ?? 0), -100, 100), midiCh: tr.midiCh ?? 0 });
+      if (bus) x.sends = []; else if (!own) { Object.assign(x, { sends: tr.sends, eq: tr.eq }); }
       x.inserts = ins(q.inserts && q.inserts.length ? q.inserts : b.group ? [] : tr.inserts);
       if (q.patch && q.patch.n9Input) x.patch = { ...q.patch, n9Input: q.patch.n9Input.flatMap((/** @type {number[]} */ r) => (r[0] != null && r[0] < idx.length ? [[idx[r[0]] ?? 0, ...r.slice(1)]] : [])) };
       const routes = d.ownMod ? [] : ((tr.patch && tr.patch.mod) || []).filter((/** @type {Route} */ r) => r && r.amt).flatMap((/** @type {Route} */ r) => { if (d.route) return d.route(r, tr); const m = /^RACK (\d+)$/.exec(r.dst), s = m && d.slots[+(m[1] ?? 1) - 1]; return s && s.dst ? [{ ...r, dst: s.dst }] : []; });
@@ -806,7 +807,8 @@ const effectOf = (song, prog) => {
 };
 /** what the sixteen knobs of design E in an insert are called ('' one it does not use) @param {MicroProg} e */
 const effectNames = e => {
-  if (!compiler() || !e.graph) return Array.from({ length: SLOTS + 4 }, (_, i) => (i < 4 ? '' : 'KNOB ' + (i - 3)));
+  if (!compiler()) return Array.from({ length: SLOTS + 4 }, (_, i) => (i < 4 ? '' : 'KNOB ' + (i - 3)));
+  if (!e.graph) throw new TypeError('Missing graph');
   const w = P().wants(e.graph), uses = root.S88Micro.readsShape(e.graph), out = w.cube ? ['X', 'Y', 'Z', ''] : [uses ? (e.knobs || [])[0] || 'SHAPE' : '', '', '', ''];
   /** @type {string[]} */
   const names = Array(SLOTS).fill('');
@@ -817,15 +819,16 @@ const effectNames = e => {
 const noteOf = (/** @type {number} */ t) => last.get(t)?.note || '';
 
 // ======================================================================= presets, as SPL
-/** track T's instrument as a script anyone can read @param {Song} song @param {number} t @returns {HostPresetData | null} */
+/** track T's instrument as a script anyone can read @param {Song} song @param {number} t @returns {HostPresetData | ""} */
 const dataOf = (song, t) => { // (PLAYS: how its keys are played, for a rack that says)
-  const a = at(song, t), tr = song.tracks[t]; if (!a || !tr) return null;
+  const a = at(song, t); if (!a) return '';
+  const tr = song.tracks[t]; if (!tr) return '';
   /** @type {HostPresetData} */ let data;
   if (a.kind === 'studio') data = { id: a.id, v: a.host.v, name: a.name, notes: a.host.notes, state: a.host.state };
   else if (a.kind === 'drums') data = { id: 'drums', v: 1, name: tr.name, kit: tr.kit };
   else {
-    const e = song.micro?.[a.design]; if (!e || !e.graph || !tr.patch) return null;
-    const { ops, mod, rack, rackCube } = tr.patch, op = ops?.[a.op]; if (!ops || !op) return null;
+    const e = song.micro?.[a.design]; if (!e || !e.graph || !tr.patch) return '';
+    const { ops, mod, rack, rackCube } = tr.patch, op = ops?.[a.op]; if (!ops || !op) return '';
     const layers = ops.flatMap((/** @type {Operator} */ voice, /** @type {number} */ k) => {
       if (k === a.op || !voice || voice.type === 'OFF') return [];
       const entry = designOf(song, voice);
@@ -1070,6 +1073,6 @@ const api = {
   LANE_STEP, toNorm, automation, slotNames, hosted, expand, printOutputs, strip, keysOf, partOf, noteOf, write, read,
   presetOps
 };
-s_(root, 'S88Hosts', api);
+root.S88Hosts = api;
 if (root.S88) root.S88.hosts = api; // (the bridge sends the engine what expand() makes of a song)
 })(typeof window !== 'undefined' ? window : globalThis);

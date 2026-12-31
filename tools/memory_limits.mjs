@@ -22,7 +22,7 @@ async function hear(song, { most = 256, secs = 1, before, takes } = {}) {
   P.list('library', banks.samples.list, banks.samples.data.length); P.list('tables', banks.tables.list, banks.tables.data.length);
 
   if (before) before(m, call, str);
-  let ok; try { ok = call('setSong', JSON.stringify(song)); } catch (e) { ok = { error: String(e) }; }
+  let ok; try { ok = call('setSong', JSON.stringify(song), 1); } catch (e) { ok = { error: String(e) }; }
   const left = new Set(); let voices = 0, st = {}, held = 0; call('transport', { mode: 'SONG' }); call('play');
   for (let i = 0; i < secs * 375; i++) { m._s88_process(128); if (i % 12 === 0) { st = JSON.parse(m.UTF8ToString(m._s88_status(0))); voices = Math.max(voices, st.voices || 0); P.feed(read); held = Math.max(held, m._s88_heap(1)); } }
   for (const x of st.left || []) left.add(x.say || JSON.stringify(x));

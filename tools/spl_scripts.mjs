@@ -6,7 +6,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const SPL = fileURLToPath(new URL('../ui/spl/', import.meta.url)), OUT = join(SPL, 'scripts.json');
-const KINDS = ['effects', 'mangles', 'clip-mangles', 'lessons', 'lines', 'examples', 'panels', 'studios', 'racks', 'pictures', 'courses', 'instruments', 'voices', 'films'];
+const KINDS = ['effects', 'mangles',  'lessons', 'lines', 'examples', 'panels', 'studios', 'racks', 'pictures', 'courses', 'instruments', 'voices', 'films'];
 const files = dir => readdirSync(join(SPL, dir), { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1)
   .flatMap(f => f.isDirectory() ? files(dir + '/' + f.name) : /(?<!\.test)\.spl$/.test(f.name) ? [dir + '/' + f.name] : []);
 const plain = s => s.replace(/^\d+-/, '').replace(/^patch-/, '').replace(/[-_]/g, ' ').toUpperCase();

@@ -83,7 +83,7 @@ async function engine() {
       if (S.box !== box) { e.dispose(); return null; }
       const ac = e.context, gain = ac.createGain(), scope = ac.createAnalyser(); scope.fftSize = 1024; e.node.connect(gain); gain.connect(scope); gain.connect(ac.destination);
       Object.assign(run, { engine: e, gain, ac, scope, wave: new Float32Array(1024) });
-      if ((await e.call('setSong', JSON.stringify(built()))) !== true) throw new Error('The engine refused the piece');
+      if ((await e.call('setSong', JSON.stringify(built()), 1)) !== true) throw new Error('The engine refused the piece');
       e.call('transport', { mode: 'SONG' }); if (S.box !== box) { e.dispose(); return null; }
       return S.run = run;
     } catch (x) { root.S88Faults.error('', x); if (e) e.dispose(); say(msg('stellate-85-the-sound-did-not-start')); return null; } finally { S.busy = null; }

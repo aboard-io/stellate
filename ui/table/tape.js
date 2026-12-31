@@ -11,6 +11,8 @@
 (function (/** @type {Window & typeof globalThis} */ root) {
 'use strict';
 const msg = root.S88L10n.t, Path = root.S88TapePath, Time = root.S88TapeTime;
+/** @param {TapeTableState} table @param {string} id */
+const stopOf = (table, id) => { const stop = Time.item(table, id); if (!stop) throw new TypeError('Missing tape stop'); return stop; };
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
 const nice = (/** @type {string} */ t) => (t[0] || '') + t.slice(1).toLowerCase();
 /** @type {Record<string, string>} */
@@ -113,7 +115,7 @@ function make(on) {
     const t = tape(); if (!t) return;
     const x = A.tapeSections([at(a), at(b)]).find(q => q.a === at(a) && q.b === at(b)), n = A.tapeSteps(), headItem = { head: msg('tape-table-from-to', { from: called(a), to: called(b) }) };
     if (!n) { P.menu(e, [headItem, { label: old('keep-it-in-beats-go-by'), go: () => run('room.tape.lock', { value: 'BARS' }) }], { label: old('how-long') }); return; }
-    const part = x ? x.steps : Time.gap(Time.item(t, at(a))?.at ?? 0, Time.item(t, at(b))?.at ?? 0, n), kept = Number(C.get('room.tape.section')?.get?.(C.ctx(), { from: a, to: b }) || 0), go = (/** @type {number} */ value) => run('room.tape.section', { from: a, to: b, value }), g = t.grid || 4, near = Math.max(g, Time.near(part, g)), beat = kept || near;
+    const part = x ? x.steps : Time.gap(stopOf(t, at(a)).at, stopOf(t, at(b)).at, n), kept = Number(C.get('room.tape.section')?.get?.(C.ctx(), { from: a, to: b }) || 0), go = (/** @type {number} */ value) => run('room.tape.section', { from: a, to: b, value }), g = t.grid || 4, near = Math.max(g, Time.near(part, g)), beat = kept || near;
     P.menu(e, [headItem, ...(Math.abs(part - near) > 0.01 && near < n ? [{ label: Time.say(near), go: () => go(near) }] : []), { label: old('a-beat-more'), off: beat + 4 >= n, go: () => go(beat + 4) }, { label: old('a-beat-less'), off: beat - 4 <= 0, go: () => go(beat - 4) }, '-', ...Time.LENGTHS.filter(l => l[1] < n).map(([label, v]) => ({ label, on: Math.abs(kept - v) < 1e-3, go: () => go(v) })), '-', { label: old('let-it-go'), off: !kept, go: () => go(0) }], { label: old('how-long') });
   };
   /** what is chosen, as so long after another @param {string} id */
@@ -121,7 +123,7 @@ function make(on) {
     const t = tape(), x = item(id), n = A.tapeSteps(); if (!t || !n || !x || Path.free(x) || x.off) return null;
     const prev = before(id);
     const from = x.after && Time.item(t, x.after) ? named(x.after) : prev ? named(prev.a) : ''; if (!from) return null;
-    const gap = (/** @type {string} */ q) => Time.gap(Time.item(t, at(q))?.at ?? 0, x.at, n), part = gap(from), kept = x.after === at(from) ? ((x.gap ?? 0) < 0 ? (x.gap ?? 0) + n : (x.gap ?? 0)) : 0, off = kept && Math.abs(part - kept) > 0.01, stops = Time.stops(t, ids().map(at).filter(q => q[0] === 'h' || t.things[+q.slice(1)]?.kind !== 'POST')).map(named).filter(q => q !== id);
+    const gap = (/** @type {string} */ q) => Time.gap(stopOf(t, at(q)).at, x.at, n), part = gap(from), kept = x.after === at(from) ? ((x.gap ?? 0) < 0 ? (x.gap ?? 0) + n : (x.gap ?? 0)) : 0, off = kept && Math.abs(part - kept) > 0.01, stops = Time.stops(t, ids().map(at).filter(q => q[0] === 'h' || t.things[+q.slice(1)]?.kind !== 'POST')).map(named).filter(q => q !== id);
     return set(w('in-time'), lab(old('after'), pickOne(old('after-what'), 'after', called(from), () => stops.map(q => ({ label: called(q), on: q === from, go: () => run('room.tape.section', { from: q, to: id, value: Math.max(t.grid || 1, Time.near(gap(q), t.grid || 1)) }) })), { tip: old('what-it-is-counted-from') })),
       lab(old('by'), btn(Time.say(kept || part), 'down', e => lengths(e, from, id), { menu: true, k: 'gap', on: !!kept, name: old('how-long'), tip: C.tipOf('room.tape.section') })), h('span', { class: 'tt-note' + (off ? ' bad' : '') }, off ? msg('tape-table-does-not-fit', { length: Time.say(part) }) : old(kept ? 'kept-whatever-moves' : 'not-kept')));
   };
@@ -226,7 +228,7 @@ function make(on) {
     lane.className = 'tt-lane' + (n ? beats <= 64 ? ' beats' : '' : ' free'); lane.style.setProperty('--beat', n && beats <= 64 ? 100 / beats + '%' : '100%'); lane.style.setProperty('--bar', n && beats <= 1024 ? 400 / beats + '%' : '100%');
     lane.replaceChildren(...parts.map(({ x, a, b, big }) => { const off = Math.abs(x.off) > 0.01, fromName = placeName(x.a), toName = placeName(x.b), lenName = how(x);
       return h('button', { type: 'button', class: 'tt-span' + (x.kept ? ' kept' : '') + (off ? ' bad' : '') + ([x.a, x.b].includes(s) ? ' on' : ''), style: `left:${a * 100}%;width:${(b - a) * 100}%`, 'data-k': 'span.' + x.a + '.' + x.b + (big ? '' : '+'), tabindex: big ? 0 : -1, title: off ? msg('tape-table-stretch-off', { from: fromName, to: toName, length: lenName, kept: Time.say(x.kept) }) : msg(x.kept ? 'tape-table-stretch-kept' : 'tape-table-stretch', { from: fromName, to: toName, length: lenName }), 'aria-label': msg(x.kept ? 'tape-table-stretch-kept-say' : 'tape-table-stretch-say', { from: fromName, to: toName, length: lenName }), onclick: (/** @type {MouseEvent} */ ev) => { if (ev.currentTarget instanceof HTMLElement) lengths(ev.currentTarget, named(x.a), named(x.b)); } }, big ? h('span', null, lenName) : ''); }),
-      ...l.map(x => h('button', { type: 'button', class: 'tt-stop k' + (Time.item(t, x.a)?.kind ?? '') + (x.a === s ? ' on' : ''), style: `left:${from(x.at) * 100}%`, 'data-k': 'stop.' + x.a, title: placeName(x.a), 'aria-label': placeName(x.a), onclick: () => choose(named(x.a)) }, x.a[0] === 'h' ? String(+x.a.slice(1) + 1) : placeName(x.a)[0]))); wordy();
+      ...l.map(x => h('button', { type: 'button', class: 'tt-stop k' + stopOf(t, x.a).kind + (x.a === s ? ' on' : ''), style: `left:${from(x.at) * 100}%`, 'data-k': 'stop.' + x.a, title: placeName(x.a), 'aria-label': placeName(x.a), onclick: () => choose(named(x.a)) }, x.a[0] === 'h' ? String(+x.a.slice(1) + 1) : placeName(x.a)[0]))); wordy();
   };
   /** only the lane: what a part's own page has of the loop's time */
   const lane_ = () => { rule(); const e = set(old('time'), lane); e?.classList.add('tb-time'); return e; };

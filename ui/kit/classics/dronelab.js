@@ -69,7 +69,7 @@ function more(el, track, face, hand) {
   /** @type {Array<[string, string]>} */
   const NODES = D().NODES.map(t => [t, end(t)]);
   /** the lab's settings in groups, by the start of their names @param {DroneState} s */
-  const parts = s => { const keys = root.S88LabStore.get(NAME).keys(s), is = (/** @type {RegExp} */ r) => keys.filter(k => r.test(k)); return [
+  const parts = s => { const lab = root.S88LabStore.get(NAME); if (!lab) throw new TypeError(NAME); const keys = lab.keys(s), is = (/** @type {RegExp} */ r) => keys.filter(k => r.test(k)); return [
     { id: 'note', title: msg('rack-drone-note'), keys: is(/^(root|oct|glide|weight|travel\.time|drive|space|level|feed|spread)$/) }, ...range(4, n => ({ id: 'v' + n, title: end('v' + n), keys: is(new RegExp('^v' + n + '\\.')) })),
     { id: 'feed', title: msg('drone-lab-feedback-circle'), keys: is(/^f\d\./) }, ...range(12, n => ({ id: 'lfo' + n, title: msg('drone-lab-lfo-number', { index: n }), keys: is(new RegExp('^lfo' + n + '\\.')) })),
     { id: 'delay', title: msg('rack-drone-delay'), keys: is(/^delay\./) }, { id: 'pulse', title: msg('rack-drone-pulse'), keys: is(/^pulse\./) }, { id: 'place', title: msg('rack-drone-place'), keys: is(/^(orbit|arrange)/) }, { id: 'bank', title: msg('rack-drone-bank'), keys: is(/^bank\./) },

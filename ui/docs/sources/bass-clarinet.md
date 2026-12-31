@@ -2,8 +2,8 @@
 
 [All instrument sources](index.md) · Instrument ID: `bass-clarinet`
 
-- **Verdict:** `unknown`
-- **What was learned:** Uses the bass clarinet model. Current response, breath and radiation.
+- **Verdict:** `clean`
+- **What was learned:** Response and radiation. Christine Bellomy, LeBlanc, 1998, https://theremin.music.uiowa.edu/MISbassclarinet.html. BassClarinet dynamics. WIND 9 uses 900/1500 Hz lattice and bell cutoffs and a 1900 Hz reed. The old kit had a 580 Hz bell and 1850 Hz reed. Iowa MIS.html permits use “for any projects, without restrictions”. The CD adjustment was in the removed graph (08a561187 → 6c25ad3e6).
 - **Tool / pipeline:** `SPL instrument definition`
 - **Inherited from:** `bass-clarinet`
 - **Definition:** `ui/spl/instruments/bass-clarinet.spl`
@@ -12,7 +12,6 @@
 
 | ID | Source | Maker | License | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `cd` | Solo strings, winds, brass, guitars and bass sample CDs | unknown | unknown, excluded commercial or bundled library | `not open` | 318 WAVs reported for pass one, plus pass two. STR_Vc Arco Solo is a folder label. Disc titles, maker, license and file list unknown. See 08a561187. |
 | `iowa` | [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) | University of Iowa Electronic Music Studios | “may be downloaded and used for any projects, without restrictions” | `open` | Multiple sessions. Piano 2001, classical guitar 2011, percussion 2013. Use dynamics for levels. Single-note cuts can be processed. |
 
 ## Outputs
@@ -22,7 +21,15 @@
 ## Evidence
 
 - `ui/spl/instruments/bass-clarinet.spl:1`
+- `08a561187`
 - `tools/model_lab/acoustic_calibration.md:73`
+- `6c25ad3e6`
+- `a038b3859`
+- `2dbf39585`
+- `src/stellate88/Reed.cpp:53`
+- `tools/model_lab/windkit.py:225`
+- `tools/model_lab/tonefit.py:132`
+- `tools/fit/radiation.json:382`
 
 ## Shared layer note
 

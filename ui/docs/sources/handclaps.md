@@ -2,8 +2,8 @@
 
 [All instrument sources](index.md) · Instrument ID: `handclaps`
 
-- **Verdict:** `unknown`
-- **What was learned:** The hand model uses a 20 dB decay in 3 ms and a measured group spread of 35 ms.
+- **Verdict:** `clean`
+- **What was learned:** VCSL Claps (Versilian Studios, retrieved 2026-12-15, session dates unrecorded). Four SoloClap_vl WAVs informed the flat palm spectrum and 20 dB decay in 3 ms. Six Clap_rr WAVs informed the 35 ms spread at APART 34. Measurements replaced the old solo fit. CC0 1.0, https://versilian-studios.com/vcsl/ and README.md.
 - **Tool / pipeline:** `SPL instrument definition`
 - **Inherited from:** `HAND`
 - **Definition:** `ui/spl/instruments/handclaps.spl`
@@ -12,8 +12,7 @@
 
 | ID | Source | Maker | License | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `claps` | Four solo and six group claps | unknown | unknown | `unknown` | Reference named only as far as the measurement notes permit. |
-| `vcsl` | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) | Versilian Studios LLC | CC0 1.0 | `open` | Recording attribution according to the local family README. No external license verification. |
+| `vcsl` | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) | Versilian Studios LLC | CC0 1.0 | `open` | Versilian Studios dedicates the recordings under CC0 in the collection README and at https://versilian-studios.com/vcsl/. |
 
 ## Outputs
 
@@ -22,7 +21,12 @@
 ## Evidence
 
 - `ui/spl/instruments/handclaps.spl:1`
-- `docs/HANDS.md:59`
+- `3ff800ae8`
+- `f009b7f3d`
+- `docs/HANDS.md:69`
+- `src/stellate88/HandBlows.cpp:34`
+- `src/stellate88/HandBlows.cpp:204`
+- `tools/listen/strokes.py:31`
 
 ## Shared layer note
 

@@ -5,9 +5,11 @@
 (function () {
 'use strict';
 const W = window, msg = W.S88L10n.t, M = W.S88, A = W.S88App, Doc = W.S88Doc, P = W.S88Plain, Places = W.S88SurfacePlaces, Where = W.S88SurfaceWhere;
+A.pictureLanes = bars => W.S88PictureView.lanes(bars);
 const Labels = W.S88MusicLabels, Chapter = W.S88Chapter;
 const { h, icon, closeMenu } = P;
 const $ = q => document.querySelector(q), S = () => M.song, KM = () => W.S88Keymaps;
+/** @param {string} id @param {CommandArgs} [args] */
 const exec = (id, args) => W.S88C.exec(id, args);
 const phone = () => innerWidth / type() < 821;
 
@@ -26,7 +28,7 @@ const ROOM_ICONS = { remix: 'grid16', decks: 'clipSpin', compose: 'pencil', harm
 const roomList = () => Object.entries(W.S88Rooms.LIST).filter(([, r]) => !r.lessons && !r.gone?.()).map(([key, r]) => ({ id: 'room:' + key, name: r.name }));
 /** all there is to go to. Studios, racks and lessons are there once the library is read, and chapters once the manual is */
 function everything() {
-  const shelf = id => B.shelves.find(s => s.id === id)?.families || [], F = W.S88LibraryFamilies;
+  const shelf = (/** @type {string} */ id) => B.shelves.find((/** @type {{ id: string }} */ s) => s.id === id)?.families || [], F = W.S88LibraryFamilies;
   const { video, world, experiments } = F.studios(shelf('studios'), roomList());
   const racks = F.rackGroups(shelf('racks'));
   g.photographed = new Set(shelf('racks').map(f => f.items[0]?.id));
@@ -250,10 +252,14 @@ function body(box, draw, more = {}, release = () => false) {
     },
     // (the first word of its size comes when it has been drawn at that)
     resize() { if (late || size() !== drawn) g.keep(self.paint); },
-    rest() { rests = true; if (release()) late = true; },
+    rest() {
+      if(box.querySelector('.va-editor')) W.S88PictureView.closeMic();
+      rests = true; if (release()) late = true;
+    },
     wake() { rests = false; if (late) g.keep(self.paint); },
     ...more,
     close() {
+      if(box.querySelector('.va-editor')) W.S88PictureView.closeMic();
       bodies.delete(self);
       if (views.get(more.id) === self.view) views.delete(more.id);
       more.close?.();
@@ -334,6 +340,16 @@ function work(region, thing) {
     if (/^bus/.test(thing.id)) return g.DV.draw(box, thing.id, 'effects');
     if (tab === 'sound' && t != null && S().tracks[t]?.patch?.instrument)
       return g.DV.draw(box,null,tab);
+    if (tab === 'video' && S().videoLab?.tracks.length) {
+      const pictures = W.S88PictureView;
+      if (pictures.tab !== 'film') return pictures.draw(box,()=>g.paint());
+      g.work(tab,box,card);
+      box.querySelector('.picture-back')?.remove();
+      const back=pictures.pages(()=>g.paint());
+      back.classList.add('picture-back');
+      (box.querySelector('.body')||box).prepend(back);
+      return;
+    }
     if (!/^(sound|mods|effects|mix)$/.test(tab)) return g.work(tab, box, card);
     if (tab !== 'mix' || busOf(thing.id)) return g.DV.draw(box, null, tab);
     // (which rows have room is known when the strips are drawn, and the head of the dock says it)

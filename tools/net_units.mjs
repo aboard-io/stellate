@@ -10,7 +10,11 @@ const str = x => { const n = m.lengthBytesUTF8(x) + 1, q = m._malloc(n); m.strin
 const call = cmd => JSON.parse(m.UTF8ToString(m._s88_call(str(cmd), str('[]'))));
 const num = x => +(+x).toPrecision(6), ins = [], outs = [], at = (list, x) => { const t = JSON.stringify(x); let i = list.findIndex(q => q === t); if (i < 0) i = list.push(t) - 1; return i; };
 // (a model that names an input twice is heard by the first of them)
-const units = call('net.units').map(u => [u.name, u.tip, u.life, u.heard ? 1 : 0, u.slots, u.in.filter((i, k) => u.in.findIndex(q => q.name === i.name) === k).map(i => at(ins, [i.name, i.unit, num(i.lo), num(i.hi), num(i.def), i.rate === 'audio' ? 1 : 0, i.curve === 'log' ? 1 : 0, i.tip])),
+// Older engine builds interleave the physical models with the named instruments.
+// Keep the library's order across builds, before assigning the shared input indices.
+const models = new Set('string body tube open_strings cello hammer bow reed lips fold jet osc noise envelope lfo filter drive gain delay wood'.split(' '));
+const group = (/** @type {{name:string}} */ u) => u.name.includes(':') ? 2 : models.has(u.name) ? 1 : 0;
+const units = call('net.units').sort((/** @type {{name:string}} */ a, /** @type {{name:string}} */ b) => group(a) - group(b)).map(u => [u.name, u.tip, u.life, u.heard ? 1 : 0, u.slots, u.in.filter((i, k) => u.in.findIndex(q => q.name === i.name) === k).map(i => at(ins, [i.name, i.unit, num(i.lo), num(i.hi), num(i.def), i.rate === 'audio' ? 1 : 0, i.curve === 'log' ? 1 : 0, i.tip])),
   u.out.map(o => at(outs, [o.name, o.tip])), u.port.map(p => [p.name, p.domain, p.role, p.tip])]);
 const text = `// Made by tools/net_units.mjs from the engine's net.units and net.library: change a unit in src/stellate88 and run it again.
 (function () {

@@ -2,54 +2,40 @@
 // Defines window.S88MachinePlayer { run, busy, say, able(), start(), stop(), pluck(note, velocity), touch(arbor, radians, mm), now(), changed }.
 (function (/** @type {typeof globalThis} */ root) {
 'use strict';
-const F = root.S88MachineBuilder, Store = root.S88LabStore; if (!F || !Store) return;
-/** @param {unknown} v @returns {v is DroneEngineHandle} */
-const isEngine = v => typeof v === 'object' && v !== null && 'call' in v && typeof v.call === 'function' && 'dispose' in v && typeof v.dispose === 'function' && 'node' in v && 'context' in v;
+const F = root.S88MachineBuilder, Store = root.S88LabStore; if (!F) return;
 /** @param {unknown} v @returns {v is S88AuditionApi} */
 const isAudition = v => typeof v === 'object' && v !== null && 'furnish' in v && typeof v.furnish === 'function' && 'takes' in v && typeof v.takes === 'function';
-/** @param {unknown} s @returns {{ fourth?: unknown[] } | null} */
-const statusOf = s => (typeof s === 'object' && s !== null && 'fourth' in s && Array.isArray(s.fourth) ? { fourth: s.fourth } : null);
-/** @returns {unknown} */
-const state = () => {
-  const fn = Reflect.get(Store, 'state');
-  return typeof fn === 'function' ? fn.call(Store, F.ID) : F.start();
-};
+const state = () => Store.state(F.ID);
 const bpm = () => (root.S88.song && root.S88.song.bpm) || 120;
 const tell = () => { if (P.changed) P.changed(); };
 /** @type {S88MachinePlayerApi} */
 const P = {
   run: null, busy: null, say: '', changed: null,
   able: () => !!(root.S88Web && root.S88Web.engine && root.AudioContext),
-  now: () => { const r = P.run, s = r && r.status; return (s && s.fourth && s.fourth[r.at]) || null; },
+  now: () => { const r = P.run, s = r && r.status; return (s && Array.isArray(s.fourth) && s.fourth[r.at]) || null; },
   start: async () => {
     if (P.run || P.busy) return true;
-    const webEngine = root.S88Web && root.S88Web.engine;
-    if (!webEngine) return false;
     const job = {}; P.busy = job; P.say = ''; tell();
     /** @type {DroneEngineHandle | null} */
     let engine = null;
     try {
-      /** @type {MachinePlayerRun | null} */
-      let runRef = null;
-      const rawEng = await webEngine({
-        status: s => { if (runRef) { runRef.status = statusOf(s); runRef.heard = performance.now(); } },
-        failed: () => { if (P.run && P.run === runRef) { P.run = null; P.say = root.S88L10n.t('builder-sound-stopped'); tell(); } },
+      /** @type {Omit<MachinePlayerRun, 'engine' | 'gain' | 'ac'>} */
+      const run = { status: null, heard: 0, pending: 0, turn: 0, waits: false, sent: new Set(), bpm: bpm(), at: F.seat(state()), song: shape() };
+      if (!root.S88Web?.engine) throw new TypeError('Missing web engine');
+      engine = await root.S88Web.engine({
+        status: s => { run.status = s; run.heard = performance.now(); },
+        failed: () => { if (P.run === run) { P.run = null; P.say = root.S88L10n.t('builder-sound-stopped'); tell(); } },
       });
-      if (!isEngine(rawEng)) throw new Error('engine');
-      engine = rawEng;
       if (P.busy !== job) { engine.dispose(); return false; }
       const ac = engine.context, song = F.song(state()), gain = ac.createGain();
-      /** @type {MachinePlayerRun} */
-      const run = { status: null, heard: 0, pending: 0, turn: 0, waits: false, sent: new Set(), bpm: bpm(), at: F.seat(state()), song: shape(), engine, gain, ac };
-      runRef = run;
       song.bpm = run.bpm;
       gain.gain.value = 1; engine.node.connect(gain); gain.connect(ac.destination);
       await needs(engine, song, run.sent);
       if (P.busy !== job) { engine.dispose(); return false; }
-      if ((await engine.call('setSong', JSON.stringify(song))) !== true) throw new Error('song');
+      if ((await engine.call('setSong', JSON.stringify(song), 1)) !== true) throw new Error('song');
       if (P.busy !== job) { engine.dispose(); return false; }
       engine.call('transport', { mode: 'SONG' }); engine.call('play');
-      P.run = run; P.busy = null; push();
+      P.run = Object.assign(run, { engine, gain, ac }); P.busy = null; push();
     } catch (e) {
       if (engine) engine.dispose();
       if (P.busy === job) { P.busy = null; P.say = root.S88L10n.t('builder-sound-failed'); }

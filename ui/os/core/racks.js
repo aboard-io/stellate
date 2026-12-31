@@ -32,7 +32,8 @@ const rackOf = (g, NTs = MC().NODES, voice = true) => {
   /** a module's jack for a node's socket: the one there, or made (named as the socket, or as the faceplate names it) */
   const jack = (/** @type {MicroNode} */ n, /** @type {'in' | 'out'} */ dir, /** @type {number} */ port, as = '') => {
     const m = at.get(n.id) || modOf(n), have = m.jacks.find(j => j.node === n.id && j.dir === dir && j.port === port); if (have) return have;
-    const T = NTs[n.type], q = T ? (dir === 'in' ? T.ins : T.outs)[port] : undefined;
+    const T = NTs[n.type]; if (!T) throw Error(n.type);
+    const q = (dir === 'in' ? T.ins : T.outs)[port];
     let name = as || (voice && n.type === 'IN' && port === 0 ? 'PHASE' : up(q ? q[0] : port)), k = 1;
     const base = name; while (m.jacks.some(j => j.name === name && j.dir === dir)) name = base + ' ' + (++k);
     /** @type {RackJackT} */ const j = { name, dir, node: n.id, port, kind: String(q ? q[1] : 'a'), wired: false }; m.jacks.push(j); return j;
@@ -171,56 +172,55 @@ const faceNames = (/** @type {unknown} */ spec, /** @type {string[]} */ have) =>
 };
 const nodeOf = (/** @type {MicroGraph} */ g, /** @type {unknown} */ id) => { const wh = W(); return wh ? wh.nodeOf(g, id) : g.nodes.find(n => n.id === id) || null; };
 const newId = (/** @type {MicroGraph} */ g, /** @type {string} */ type) => { const base = type.toLowerCase().replace(/[^a-z]/g, '') || 'n'; let k = 1; while (g.nodes.some(n => n.id === base + k)) ++k; return base + k; };
-/** a node added, with its module, jacks and knobs when a module's function made it (design.add's arguments) @param {MicroGraph} g @param {Types} NTs @param {object} a @returns {MicroNode} */
+/** a node added, with its module, jacks and knobs when a module's function made it (design.add's arguments) @param {MicroGraph} g @param {Types} NTs @param {CommandArgs} a @returns {MicroNode} */
 const add = (g, NTs, a) => {
-  const type = String(Reflect.get(a, 'type') || ''), rawId = Reflect.get(a, 'id');
-  const id = rawId != null ? String(rawId) : newId(g, type), T = NTs[type];
-  const ax = Reflect.get(a, 'x'), ay = Reflect.get(a, 'y');
+  const id = a.id != null ? String(a.id) : newId(g, a.type), T = NTs[a.type];
   /** @type {MicroNode} */
-  const n = Object.assign({ id, type, x: ax != null ? Number(ax) : 200 + (g.nodes.length % 5) * 20, y: ay != null ? Number(ay) : 60 + (g.nodes.length % 7) * 30, p: {} }, type === 'EXPR' ? { f: 'A' } : {});
-  const amod = Reflect.get(a, 'mod'), aface = Reflect.get(a, 'face'), arow = Number(Reflect.get(a, 'row')) | 0;
+  const n = Object.assign({ id, type: a.type, x: a.x != null ? a.x : 200 + (g.nodes.length % 5) * 20, y: a.y != null ? a.y : 60 + (g.nodes.length % 7) * 30, p: {} }, a.type === 'EXPR' ? { f: 'A' } : {});
+  const amod = a.mod, aface = a.face, arow = Number(a.row) | 0;
   if (amod) n.mod = String(amod).toUpperCase().slice(0, 16);
   if (aface && /^[a-z]{0,8}(:[a-z]{1,8})?$/.test(String(aface))) n.face = String(aface);
   if (arow > 0) n.row = Math.min(32, arow); // (the cabinet's row its module is on, after the first: racks.spl's row)
-  if (T) {
-    const ji = faceNames(Reflect.get(a, 'ins'), T.ins.map(q => String(q[0]))), jo = faceNames(Reflect.get(a, 'outs'), T.outs.map(q => String(q[0]))), kn = faceNames(Reflect.get(a, 'knobs'), (T.params || []).map(q => String(q[0])));
+  if (!T) throw new TypeError('Unknown node');
+  {
+    const ji = faceNames(a.ins, T.ins.map(q => String(q[0]))), jo = faceNames(a.outs, T.outs.map(q => String(q[0]))), kn = faceNames(a.knobs, (T.params || []).map(q => String(q[0])));
     if (ji) n.jin = ji; if (jo) n.jout = jo; if (kn) n.knobs = kn;
   }
-  const aunit = Reflect.get(a, 'unit'), aport = Reflect.get(a, 'port'), acfg = Reflect.get(a, 'config');
+  const aunit = a.unit, aport = a.port, acfg = a.config;
   if (aunit) n.unit = String(aunit).slice(0, 40);
   if (aport) n.port = String(aport).slice(0, 24);
   if (acfg && typeof acfg === 'object') n.config = clone(acfg); // (a model's: os/core/rack-net.js)
   g.nodes.push(n); return n;
 };
-/** @param {MicroGraph} g @param {object} a */
+/** @param {MicroGraph} g @param {CommandArgs} a */
 const addLook = (g, a) => {
-  const look = lookParse(Reflect.get(a, 'value')), name = String(Reflect.get(a, 'name')).toUpperCase();
-  g.looks = (g.looks || []).filter(l => l.name !== name).concat([Object.assign(look, { name, style: String(Reflect.get(a, 'style')) })]).slice(-8);
-  if (Reflect.get(a, 'wear')) g.look = name;
+  const look = lookParse(a.value), name = String(a.name).toUpperCase();
+  g.looks = (g.looks || []).filter(l => l.name !== name).concat([Object.assign(look, { name, style: String(a.style) })]).slice(-8);
+  if (a.wear) g.look = name;
 };
 /** @param {MicroGraph} g @param {unknown} id */
 const remove = (g, id) => { g.nodes = g.nodes.filter(n => n.id !== id); g.wires = g.wires.filter(w => w.from !== id && w.to !== id); };
-/** @param {MicroGraph} g @param {Types} NTs @param {object} a */
+/** @param {MicroGraph} g @param {Types} NTs @param {CommandArgs} a */
 const param = (g, NTs, a) => {
-  const id = Reflect.get(a, 'id'), name = String(Reflect.get(a, 'name') || ''), val = Number(Reflect.get(a, 'value'));
+  const id = a.id, name = String(a.name || ''), val = Number(a.value);
   const n = nodeOf(g, id), T = n ? NTs[n.type] : undefined, q = T?.params.find(x => x[0] === name); if (!n || !q) return;
   n.p = { ...n.p, [name]: n.slider ? clamp(Math.round(val), n.slider[1], n.slider[2]) : clamp(val, q[2], q[3]) };
 };
 /** a cable into a socket, in place of what was there; with ADD, beside it, and the two are added (micro.js, summed). A joint takes several. What another
- * jack gives OUT by itself (NORMAL) is no cable, and stays until that jack is patched elsewhere @param {MicroGraph} g @param {Types} NTs @param {object} a */
+ * jack gives OUT by itself (NORMAL) is no cable, and stays until that jack is patched elsewhere @param {MicroGraph} g @param {Types} NTs @param {CommandArgs} a */
 const wire = (g, NTs, a) => {
-  const aTo = String(Reflect.get(a, 'to') || ''), aFrom = String(Reflect.get(a, 'from') || '');
-  const aIn = Number(Reflect.get(a, 'in')), aOut = Number(Reflect.get(a, 'out'));
+  const aTo = String(a.to || ''), aFrom = String(a.from || '');
+  const aIn = Number(a.in), aOut = Number(a.out);
   const t = nodeOf(g, aTo), f = nodeOf(g, aFrom); if (!t || !f) return;
   const inSlot = NTs[t.type]?.ins[aIn], outSlot = NTs[f.type]?.outs[aOut]; if (!inSlot || !outSlot) return;
-  const inName = inSlot[0], outName = outSlot[0], aAdd = Reflect.get(a, 'add'), aCord = Reflect.get(a, 'cord'), aNorm = Reflect.get(a, 'normal');
+  const inName = inSlot[0], outName = outSlot[0], aAdd = a.add, aCord = a.cord, aNorm = a.normal;
   const other = (/** @type {MicroWire} */ w) => !!w.normal && t.type === 'OUT' && !(w.from === aFrom && (w.out === aOut || w.out === outName));
   g.wires = g.wires.filter(w => !(w.to === aTo && (w.in === aIn || w.in === inName) && !other(w) && (aAdd ? w.from === aFrom && (w.out === aOut || w.out === outName) : t.type !== 'JOINT IN' || w.from === aFrom)));
   g.wires.push({ from: aFrom, out: outName, to: aTo, in: inName, ...(aCord ? { cord: 1 } : {}), ...(aNorm ? { normal: 1 } : {}) });
 };
-/** @param {MicroGraph} g @param {Types} NTs @param {object} a */
+/** @param {MicroGraph} g @param {Types} NTs @param {CommandArgs} a */
 const unwire = (g, NTs, a) => {
-  const aTo = Reflect.get(a, 'to'), aIn = Number(Reflect.get(a, 'in')), aFrom = Reflect.get(a, 'from'), aOut = Reflect.get(a, 'out');
+  const aTo = a.to, aIn = Number(a.in), aFrom = a.from, aOut = a.out;
   const t = nodeOf(g, aTo), nm = t ? (NTs[t.type]?.ins[aIn] || [])[0] : '';
   g.wires = g.wires.filter(w => {
     const f = nodeOf(g, w.from), outNm = aOut != null && f ? NTs[f.type]?.outs[Number(aOut)]?.[0] : undefined;
@@ -464,81 +464,81 @@ const run = async (src, o) => {
     return { name: n.name, mode: n.mode, inserts: n.inserts.map(type => ({ type, rack: 1 })), patch: n.patch, patterns: [{ len: n.len, notes: n.notes }] }; }) });
   /** @type {FaceControl['scale'][]} */ const SCALES = ['linear', 'exp', 'steps', 'choice', 'powers', 'switch'];
   const asScale = (/** @type {unknown} */ s) => { const hit = SCALES.find(q => q === s); return hit || 'linear'; };
-  /** @type {Record<string, (a: object) => unknown>} */
+  /** @type {Record<string, (a: Partial<Record<'about' | 'amount' | 'cord' | 'from' | 'fx' | 'group' | 'high' | 'id' | 'in' | 'k' | 'key' | 'label' | 'live' | 'low' | 'name' | 'notes' | 'out' | 'scale' | 'slot' | 't' | 'tip' | 'to' | 'type' | 'unit' | 'v' | 'value' | 'x' | 'y', unknown>>) => unknown>} */
   const on = {
-    'track.select': a => { t = Number(Reflect.get(a, 't')) | 0; track(t); },
-    'track.mode': a => { track(t).mode = Number(Reflect.get(a, 'v')) || 0; },
-    'track.rename': a => { const at = Reflect.get(a, 't'); track(at != null ? Number(at) | 0 : t).name = String(Reflect.get(a, 'value')); },
-    'design.tool': a => { tool = Number(Reflect.get(a, 'value')) | 0; return tool === 5; },
+    'track.select': a => { t = Number(a.t) | 0; track(t); },
+    'track.mode': a => { track(t).mode = Number(a.v) || 0; },
+    'track.rename': a => { const at = a.t; track(at != null ? Number(at) | 0 : t).name = String(a.value); },
+    'design.tool': a => { tool = Number(a.value) | 0; return tool === 5; },
     'design.new': () => { if (tool !== 5) return false; open(blank()); return true; },
-    'design.rename': a => { if (!b) return false; b.name = String(Reflect.get(a, 'value')).toUpperCase().slice(0, 24).trimEnd(); const ab = Reflect.get(a, 'about'); if (ab != null) b.about = String(ab).toUpperCase().slice(0, 160); return true; },
+    'design.rename': a => { if (!b) return false; b.name = String(a.value).toUpperCase().slice(0, 24).trimEnd(); const ab = a.about; if (ab != null) b.about = String(ab).toUpperCase().slice(0, 160); return true; },
     'design.use': a => {
       if (!b) return false;
       const e = compiled(b);
       if (e.error) { reason = e.error; return false; }
-      const live = Reflect.get(a, 'live');
+      const live = a.live;
       if (live && (!e.wave || e.wave.code.length > MC().MAXLIVE)) { reason = 'Longer than a voice runs'; return false; }
       b.t = t; b.op = { live: live ? 1 : 0, a: 1, d: 400, s: 100, r: 300 }; return true;
     },
     'op.select': () => {},
     'op.live': () => { if (!b || !b.op) return false; const w = compiled(b).wave; if (!w || w.code.length > MC().MAXLIVE) { reason = 'Longer than a voice runs'; return false; } b.op.live = 1; return true; },
-    'env.value': a => { if (!b || !b.op) return false; Reflect.set(b.op, String(Reflect.get(a, 'key')), +Reflect.get(a, 'value')); return true; },
-    'patch.value': a => { track(t).patch[String(Reflect.get(a, 'key'))] = +Reflect.get(a, 'value'); },
-    'insert.add': a => { const at = Reflect.get(a, 't'); track(at != null ? Number(at) | 0 : t).inserts.push(String(Reflect.get(a, 'type'))); },
-    'insert.remove': a => { const at = Reflect.get(a, 't'); track(at != null ? Number(at) | 0 : t).inserts.splice(Number(Reflect.get(a, 'slot')) | 0, 1); },
-    'pattern.length': a => { track(t).len = clamp(Number(Reflect.get(a, 'value')) | 0, 1, 256); },
-    'note.add': a => { const raw = Reflect.get(a, 'notes'); track(t).notes.push(...spl.notesOf(Array.isArray(raw) ? raw : [], track(t).mode === 3 ? [] : null).map(n => ({ n: n.n, s: n.s, l: n.l || 1, v: n.v || 100, ...(n.g ? { g: 1 } : {}), ...(n.a ? { a: 1 } : {}) }))); },
+    'env.value': a => { if (!b || !b.op) return false; Reflect.set(b.op, String(a.key), Number(a.value)); return true; },
+    'patch.value': a => { track(t).patch[String(a.key)] = Number(a.value); },
+    'insert.add': a => { const at = a.t; track(at != null ? Number(at) | 0 : t).inserts.push(String(a.type)); },
+    'insert.remove': a => { const at = a.t; track(at != null ? Number(at) | 0 : t).inserts.splice(Number(a.slot) | 0, 1); },
+    'pattern.length': a => { track(t).len = clamp(Number(a.value) | 0, 1, 256); },
+    'note.add': a => { const raw = a.notes; track(t).notes.push(...spl.notesOf(Array.isArray(raw) ? raw : [], track(t).mode === 3 ? [] : null).map(n => ({ n: n.n, s: n.s, l: n.l || 1, v: n.v || 100, ...(n.g ? { g: 1 } : {}), ...(n.a ? { a: 1 } : {}) }))); },
     // the patch
     'design.add': a => {
-      const g = b && b.graph, NTs = MC().NODES, type = String(Reflect.get(a, 'type') || ''), id = Reflect.get(a, 'id');
+      const g = b && b.graph, NTs = MC().NODES, type = String(a.type || ''), id = a.id;
       if (!g) return false;
       if (!NTs[type] || type === 'IN' || type === 'OUT') { reason = 'No such node'; return false; }
       if (id != null && (!/^[A-Za-z0-9_.]{1,40}$/.test(String(id)) || nodeOf(g, id))) { reason = String(id) + (nodeOf(g, id) ? ' exists' : ' is no name for a node'); return false; }
       add(g, NTs, a); return true;
     },
     'design.model': a => { const nets = N(); if (!b || !nets) return false; reason = nets.add(b.graph, a); return !reason; },
-    'design.ride': a => { if (!b) return false; const nm = Reflect.get(a, 'name'); reason = P().ride(b.graph, { id: String(Reflect.get(a, 'id') || ''), ...(nm != null ? { name: String(nm) } : {}) }); return !reason; },
+    'design.ride': a => { if (!b) return false; const nm = a.name; reason = P().ride(b.graph, { id: String(a.id || ''), ...(nm != null ? { name: String(nm) } : {}) }); return !reason; },
     'design.look': a => { if (!b) return false; addLook(b.graph, a); return true; },
-    'design.move': a => { const n = b && nodeOf(b.graph, Reflect.get(a, 'id')); if (!n) return false; n.x = clamp(Number(Reflect.get(a, 'x')) | 0, 0, 2000); n.y = clamp(Number(Reflect.get(a, 'y')) | 0, 0, 2000); return true; },
-    'design.removeNode': a => { const id = Reflect.get(a, 'id'); if (!b || !nodeOf(b.graph, id)) return false; remove(b.graph, id); return true; },
-    'design.formula': a => { const n = b && nodeOf(b.graph, Reflect.get(a, 'id')); if (!n || n.type !== 'EXPR') return false; const val = String(Reflect.get(a, 'value')); const bad = MC().formula(val).error; if (bad) { reason = bad; return false; } n.f = val.trim().slice(0, 200); return true; },
+    'design.move': a => { const n = b && nodeOf(b.graph, a.id); if (!n) return false; n.x = clamp(Number(a.x) | 0, 0, 2000); n.y = clamp(Number(a.y) | 0, 0, 2000); return true; },
+    'design.removeNode': a => { const id = a.id; if (!b || !nodeOf(b.graph, id)) return false; remove(b.graph, id); return true; },
+    'design.formula': a => { const n = b && nodeOf(b.graph, a.id); if (!n || n.type !== 'EXPR') return false; const val = String(a.value); const bad = MC().formula(val).error; if (bad) { reason = bad; return false; } n.f = val.trim().slice(0, 200); return true; },
     'design.param': a => {
-      const id = Reflect.get(a, 'id'), nm = String(Reflect.get(a, 'name') || ''), n = b && nodeOf(b.graph, id), T = n ? MC().NODES[n.type] : undefined;
+      const id = a.id, nm = String(a.name || ''), n = b && nodeOf(b.graph, id), T = n ? MC().NODES[n.type] : undefined;
       if (!b || !n || !T || !T.params.some(q => q[0] === nm)) { reason = n ? n.type + ' has no ' + nm : 'No node ' + String(id); return false; }
       param(b.graph, MC().NODES, a); return true;
     },
     'design.wire': a => {
-      const NTs = MC().NODES, f = b && nodeOf(b.graph, Reflect.get(a, 'from')), to = b && nodeOf(b.graph, Reflect.get(a, 'to'));
-      const aOut = Number(Reflect.get(a, 'out')), aIn = Number(Reflect.get(a, 'in'));
-      if (!b || !f || !to || f === to && !Reflect.get(a, 'cord') || !NTs[f.type]?.outs[aOut] || !NTs[to.type]?.ins[aIn]) { reason = 'No such jack'; return false; }
+      const NTs = MC().NODES, f = b && nodeOf(b.graph, a.from), to = b && nodeOf(b.graph, a.to);
+      const aOut = Number(a.out), aIn = Number(a.in);
+      if (!b || !f || !to || f === to && !a.cord || !NTs[f.type]?.outs[aOut] || !NTs[to.type]?.ins[aIn]) { reason = 'No such jack'; return false; }
       wire(b.graph, NTs, a); return true;
     },
     'design.whole': a => {
-      const wh = W(), id = Reflect.get(a, 'id'), fx = Reflect.get(a, 'fx');
+      const wh = W(), id = a.id, fx = a.fx;
       if (!b || !wh || !wh.get(id)) { reason = 'There is no whole instrument called ' + String(id); return false; }
       whole.set(b, { id: String(id), fx: Array.isArray(fx) ? fx.map(String) : [] }); return true;
     },
-    'design.juice': a => { if (!b) return false; b.graph.juice = juiceOf({ juice: Reflect.get(a, 'amount') }); return true; },
+    'design.juice': a => { if (!b) return false; b.graph.juice = juiceOf({ juice: a.amount }); return true; },
     'design.matrix': () => { if (!b) return false; X().start(b.graph); return true; },
     'design.side': a => !!b && X().side(b.graph, a),
     'design.slider': a => { reason = 'No such slider'; return !!b && X().slider(b.graph, a); },
     'design.link': a => !!b && X().link(b.graph, a),
     'design.case': a => { if (!b) return false; K().start(b.graph, a); return true; },
     'design.place': a => !!b && K().place(b.graph, a),
-    'design.own': a => { if (!b) return false; reason = K().keep(b.graph, String(Reflect.get(a, 'value'))); return !reason; },
-    'design.cube': a => { if (!b) return false; reason = 'A cube has eight corners, of nodes that are here'; return C8().read(b.graph, Reflect.get(a, 'value')); },
+    'design.own': a => { if (!b) return false; reason = K().keep(b.graph, String(a.value)); return !reason; },
+    'design.cube': a => { if (!b) return false; reason = 'A cube has eight corners, of nodes that are here'; return C8().read(b.graph, a.value); },
     'design.dial': a => { if (!b) return false; const q = K().setDial(b.graph, a); if (q !== true) reason = String(q); return q === true; },
-    'design.unwire': a => { if (!b || !nodeOf(b.graph, Reflect.get(a, 'to'))) return false; unwire(b.graph, MC().NODES, a); return true; },
-    'design.knob': a => { if (!b) return false; const k = (b.graph.knobs || KNOBS).slice(0, 4); k[clamp(Number(Reflect.get(a, 'k')) | 0, 0, 3)] = String(Reflect.get(a, 'value')).toUpperCase().slice(0, 10); b.graph.knobs = k; return true; },
-    'design.setting': a => { if (!b) return false; const d = (b.graph.defaults || [0, 50, 50, 50]).slice(0, 4); d[clamp(Number(Reflect.get(a, 'k')) | 0, 0, 3)] = clamp(Math.round(Number(Reflect.get(a, 'value'))), 0, 100); b.graph.defaults = d; return true; },
+    'design.unwire': a => { if (!b || !nodeOf(b.graph, a.to)) return false; unwire(b.graph, MC().NODES, a); return true; },
+    'design.knob': a => { if (!b) return false; const k = (b.graph.knobs || KNOBS).slice(0, 4); k[clamp(Number(a.k) | 0, 0, 3)] = String(a.value).toUpperCase().slice(0, 10); b.graph.knobs = k; return true; },
+    'design.setting': a => { if (!b) return false; const d = (b.graph.defaults || [0, 50, 50, 50]).slice(0, 4); d[clamp(Number(a.k) | 0, 0, 3)] = clamp(Math.round(Number(a.value)), 0, 100); b.graph.defaults = d; return true; },
     'design.control': a => {
       if (!b) return false;
-      const c = b.graph.controls = b.graph.controls || {}, k = Number(Reflect.get(a, 'k'));
-      const low = Reflect.get(a, 'low'), high = Reflect.get(a, 'high');
+      const c = b.graph.controls = b.graph.controls || {}, k = Number(a.k);
+      const low = a.low, high = a.high;
       c[k] = {
-        label: String(Reflect.get(a, 'label') || ''), group: String(Reflect.get(a, 'group') || ''),
-        scale: asScale(Reflect.get(a, 'scale')), low: low != null ? Number(low) : 0, high: high != null ? Number(high) : 100,
-        unit: String(Reflect.get(a, 'unit') || ''), tip: String(Reflect.get(a, 'tip') || ''),
+        label: String(a.label || ''), group: String(a.group || ''),
+        scale: asScale(a.scale), low: low != null ? Number(low) : 0, high: high != null ? Number(high) : 100,
+        unit: String(a.unit || ''), tip: String(a.tip || ''),
         order: c[k]?.order ?? Object.keys(c).length,
       };
       return true;
@@ -667,14 +667,14 @@ function referenced(song, old, replacing) {
     return Object.values(value).some(uses);
   }
   return song.tracks.some((tr, i) => uses(i === replacing ? { ...tr, patch: null } : tr)) ||
-    uses(song.buses) || uses(song.mix) || uses(song.video) || uses(song.tapeTable) ||
+    uses(song.buses) || uses(song.mix) || uses(song.tapeTable) ||
     !!song.micro?.some((program, i) => i !== old.design && uses(program.graph));
 }
 
 /** what puts a built rack on track T of SONG: its design, its set, operator A playing it LIVE, its inserts, and its
  * notes when KEEP is off. One undo step's ops @param {Song} song @param {number} t @param {RackBuilt} x @param {{ notes?: boolean, effects?: Insert[] }} [o] @returns {Op[]} */
 const mountOps = (song, t, x, o = {}) => {
-  const O = window.S88Ops, tr = song.tracks[t], wh = W(); if (!tr || !x.entry) return [];
+  const O = window.S88Ops, tr = song.tracks[t], wh = W(); if (!tr || !x.entry) throw new TypeError('Missing rack or track');
   /** @type {Op[]} */ const ops = [];
   const old = rackAt(song, t), alone = old && !referenced(song, old, t);
   // (an instrument that is one voice has it written on it: another program of it may be several, rack.program)
@@ -749,7 +749,9 @@ const follow = (patch, op, was, g) => {
  * when it plays that design already @param {Song} song @param {number} t @param {number} k @param {number} prog @returns {Op[]} */
 const useOps = (song, t, k, prog) => {
   const O = window.S88Ops, g = song.micro?.[prog]?.graph, at = rackAt(song, t), tr = song.tracks[t];
-  if (!g || !tr || !tr.patch || (at && at.design === prog)) return [];
+  if (!song.micro) throw new TypeError('Missing designs');
+  if (!g || (at && at.design === prog)) return [];
+  if (!tr?.patch) throw new TypeError('Missing patch');
   const was = tr.patch, patch = clone(was), op = patch.ops?.[k], wasOp = was.ops?.[k];
   if (!op || !wasOp) return [];
   follow(patch, op, null, g);
@@ -783,7 +785,7 @@ const editOps = (song, at, g, o = {}) => {
   g = retire(g);
   const O = window.S88Ops, p = song.micro?.[at.design];
   /** @type {Op[]} */ const ops = [];
-  if (!p) return { error: 'No design', ops };
+  if (!p) throw new TypeError('Missing design');
   const e = entry(g, p.name, p.about, o.gain ? p.gain : undefined);
   if (e.error || !e.wave) return { error: e.error || 'It does not compile', ops };
   if (e.wave.code.length > MC().MAXLIVE) return { error: 'Longer than a voice runs: ' + e.wave.code.length + ' of ' + MC().MAXLIVE + ' instructions', ops };
@@ -802,5 +804,5 @@ const api = { referenced, install, retire, follow, auxOps, JUICE, juiceOf, rackO
   wire, unwire, removeModule, moveModule, blank, entry, print, run, addModule,
   mountOps, rackInserts, useOps, rackAt, editOps, setSpl,
   named, moduleIn, wayOf, setIn, along, hear, why, cordOf, sameJack, clash, cablesAt, takes, grab, plug };
-Reflect.set(root, 'S88Racks', api);
+root.S88Racks = api;
 })();

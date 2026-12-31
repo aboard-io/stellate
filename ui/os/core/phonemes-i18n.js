@@ -698,6 +698,8 @@ const api = {
   stripAccents,
 };
 
-Reflect.set(root, 'S88PhonemesI18n', api);
+/** @type {typeof globalThis & { S88PhonemesI18n?: typeof api }} */
+const g = root;
+g.S88PhonemesI18n = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

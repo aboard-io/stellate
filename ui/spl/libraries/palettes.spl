@@ -1,6 +1,6 @@
-# The VSE-88 colour ROM. Row one is palette 1. Keep the rows in order
+# Paint colors. Row one is palette 1. Keep the rows in order
 # so a saved picture still calls up the same colours. Each stop is RGB,
-# one hexadecimal digit per gun. The chip travels out and back in 256 steps.
+# one hexadecimal digit per gun. Each ramp goes out and back in 256 steps.
 def palettes()
   return [
     ["FIRE", "000", "A00", "F80", "FF8"],

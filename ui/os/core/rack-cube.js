@@ -99,8 +99,8 @@ const put = (g, seen, k) => {
 };
 /** corner A's patch put on corner B too @param {MicroGraph} g @param {number} a @param {number} b */
 const copy = (g, a, b) => {
-  const C = g.cube; if (!C) return;
-  const ca = C.corners[a]; if (ca) C.corners[b] = { ...ca };
+  const C = g.cube; if (!C) throw new TypeError('Missing cube');
+  C.corners[b] = { ...C.corners[a] };
   const wa = C.cords?.[a]; if (C.cords && wa) C.cords[b] = clone(wa);
   tidy(g);
 };

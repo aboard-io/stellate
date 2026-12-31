@@ -267,8 +267,9 @@ interface RackNetSide {
   got: Map<string, number>;
 }
 
+type RackNetEmpty = Omit<RackNetSide, 'seen' | 'sent' | 'got' | 'own'> & {own?: false};
 interface RackNetParts {
-  voice: RackNetSide;
+  voice: RackNetSide | RackNetEmpty;
   own: RackNetSide | null;
   error: string;
 }

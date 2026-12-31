@@ -273,7 +273,9 @@ def sky(inks)
     end
   end
   motion.at value=0
-  motion.air layer=3
+  video.track action="add" name="Drawing 0"
+  let layer = song.videoLab.next - 1
+  video.clip action="add" track=layer source="drawing:0" length=64
 end
 def wood(tree, starts, wind, inks)
   motion.scene value=1
@@ -291,8 +293,10 @@ def wood(tree, starts, wind, inks)
     end
   end
   motion.at value=0
-  motion.air layer=2
-  vid.blend layer=2 value=4
+  video.track action="add" name="Drawing 1"
+  let layer = song.videoLab.next - 1
+  video.clip action="add" track=layer source="drawing:1" length=64
+  video.set address=f"vid.lab.{layer}.blend" value="screen"
 end
 def foliage(tree, leaves, wind, inks)
   motion.scene value=2
@@ -329,8 +333,10 @@ def foliage(tree, leaves, wind, inks)
     pose(204 + i, round(f.x + sin(f.steps * 1.6) * (6 + wind) + f.steps * wind * 0.8), 182, 0, 0)
   end
   motion.at value=0
-  motion.air layer=1
-  vid.blend layer=1 value=4
+  video.track action="add" name="Drawing 2"
+  let layer = song.videoLab.next - 1
+  video.clip action="add" track=layer source="drawing:2" length=64
+  video.set address=f"vid.lab.{layer}.blend" value="screen"
 end
 ```
 
@@ -396,11 +402,7 @@ sky(inks)
 wood(tree, starts, wind.value, inks)
 seed(which.value)
 foliage(tree, fell, wind.value, inks)
-vid.gen layer=0 value=4
-vid.preset layer=0 preset=2
-vid.fader layer=0 value=255
-vid.blend layer=0 value=2
-cue(12, 0, 2, 0, 8)
+video.stage action="add" track=1 kind="analog"
 ```
 
 Listen for spring from bar 1, summer from bar 5, autumn from bar 9 and winter from bar 13. In the picture the sky changes at the same bars, and the snow begins with the winter.

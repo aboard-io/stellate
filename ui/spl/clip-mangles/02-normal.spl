@@ -1,6 +1,0 @@
-# @title Normal speed
-# @section Speed and direction
-# @icon clipNormal
-# @about Restore the original speed and keep the other changes.
-
-vid.mangle rate=100

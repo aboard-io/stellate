@@ -9,7 +9,7 @@
 'use strict';
 if (!root.S88SeqKit && typeof require !== 'undefined') require('./seq-kit.js');
 const K = root.S88SeqKit, { hash, whole } = K;
-/** @param {string} id @param {Record<string, string | number>} [o] */
+/** @param {string} id @param {Record<string, string | number | undefined>} [o] */
 const msg = (id, o) => (o ? root.S88L10n.t(id, o) : root.S88L10n.t(id));
 /** @param {unknown} o @param {string} k @returns {unknown} */
 const prop = (o, k) => (o && typeof o === 'object' && k in o ? Reflect.get(o, k) : undefined);
@@ -90,7 +90,7 @@ function run(s, e, from, len) {
   return { notes, lane, film: { lines, span } };
 }
 /** @param {ProofState} s @param {SeqActArgs} a */
-const line = (s, a) => { const n = Math.max(1, s.bars), i = typeof a.line === 'number' ? a.line - 1 : -1; if (!Number.isInteger(i) || i < 0 || i > K.FAR + 16) return msg('proof-no-line', { n: a.line ?? 0 }); if (i % n === 0) return msg('proof-is-axiom'); if (i % n === n - 1) return msg('proof-is-shown'); return ''; };
+const line = (s, a) => { const n = Math.max(1, s.bars), i = typeof a.line === 'number' ? a.line - 1 : -1; if (!Number.isInteger(i) || i < 0 || i > K.FAR + 16) return msg('proof-no-line', { n: a.line }); if (i % n === 0) return msg('proof-is-axiom'); if (i % n === n - 1) return msg('proof-is-shown'); return ''; };
 /** @param {ProofState} s @param {number} i @returns {Said} */
 const about = (s, i) => { let q = s.said.find(x => x.line === i); if (!q) { if (s.said.length >= SAID) s.said.shift(); q = { line: i }; s.said.push(q); } return q; };
 K.define({

@@ -44,7 +44,7 @@ const UNSEEN = '.rg-in, .rg-strip > output', AT_DESK = ', .dockhead .mvchip.one'
 async function page({ phone = false, song = null, title = '' } = {}) {
   const b = await begin(), { deskGlass } = await import('./glass.mjs');
   const more = Object.fromEntries(Object.getOwnPropertyNames(global)
-    .filter(k => /^(S88|VSE88|s88)/.test(k)).map(k => [k, Reflect.get(global, k)]));
+    .filter(k => /^(S88|s88)/.test(k)).map(k => [k, Reflect.get(global, k)]));
   const wide = phone ? 390 : 1440, high = phone ? 844 : 900;
   /** @type {Map<string,string>} */
   const kept = new Map();

@@ -7,7 +7,6 @@
 // Defines window.S88Fm.
 (function () {
 'use strict';
-const u = (/** @type {ArrayLike<number>} */ a, /** @type {number} */ i) => a[i] ?? 0;
 const rep = (/** @type {number} */ n, /** @type {number[]} */ a) => {
   /** @type {number[]} */ const out = [];
   for (let i = 0; i < n; i++) out.push(...a);
@@ -77,7 +76,7 @@ const ALGS = { FM6: A6.map(s => alg(s, 6)), FM4: A4.map(s => alg(s, 4)) };
 /** @param {string} kind @param {number} a 0-based @returns {{ x: number, y: number }[]} 1-based op -> cell */
 const layout = (kind, a) => {
   const list = ALGS[kind], A = list && list[a];
-  if (!A) return [];
+  if (!A) throw new TypeError('Unknown FM algorithm');
   const n = A.mods.length;
   /** @type {{ x: number, y: number }[]} */ const cell = [];
   let col = 0;
@@ -104,14 +103,16 @@ function firstTarget(A, j) { for (let i = 0; i < A.mods.length; i++) if (i + 1 !
 // ======================================================================= a voice
 /** @param {string} kind @param {ArrayLike<number> | null | undefined} fm @returns {number[]} the numbers, whole */
 const voice = (kind, fm) => {
-  const I = INIT[kind] || INIT4, v = I.slice();
-  if (fm) for (let i = 0; i < Math.min(fm.length, v.length); i++) v[i] = u(fm, i) & 127;
+  const I = INIT[kind]; if (!I) throw new TypeError('Unknown FM kind');
+  const v = I.slice();
+  if (fm) for (let i = 0; i < Math.min(fm.length, v.length); i++) v[i] = Number(fm[i]) & 127;
   return v;
 };
 /** @param {string} kind @param {ArrayLike<number>} fm */
 const name = (kind, fm) => {
-  const at = AT[kind]?.NAME ?? 0; let s = '';
-  for (let i = 0; i < 10; i++) { const c = u(fm, at + i) | 0; s += c >= 32 && c < 127 ? String.fromCharCode(c) : ' '; }
+  const spec = AT[kind]; if (!spec) throw new TypeError('Unknown FM kind');
+  const at = Number(spec.NAME); let s = '';
+  for (let i = 0; i < 10; i++) { const c = Number(fm[at + i]) | 0; s += c >= 32 && c < 127 ? String.fromCharCode(c) : ' '; }
   return s.trim();
 };
 /** @param {string} kind @param {number[]} fm @param {string} nm */
@@ -125,13 +126,13 @@ const setName = (kind, fm, nm) => {
 const freq = (kind, fm, op) => {
   const o = opAt(kind, op);
   if (kind === 'FM6') {
-    const fc = u(fm, o + 18), ff = u(fm, o + 19);
-    if (u(fm, o + 17)) { const hz = Math.pow(10, (fc & 3) + Math.min(99, ff) / 100); return (hz < 100 ? hz.toFixed(1) : String(Math.round(hz))) + ' Hz'; }
+    const fc = Number(fm[o + 18]), ff = Number(fm[o + 19]);
+    if (Number(fm[o + 17])) { const hz = Math.pow(10, (fc & 3) + Math.min(99, ff) / 100); return (hz < 100 ? hz.toFixed(1) : String(Math.round(hz))) + ' Hz'; }
     return ((fc || 0.5) * (1 + ff / 100)).toFixed(2);
   }
-  const x = xAt(op), crs = u(fm, o + 11);
-  if (u(fm, x)) { const c = (crs & 63) >> 2; return ((c === 0 ? 8 : c * 16) + (u(fm, x + 2) & 15)) * (1 << (u(fm, x + 1) & 7)) + ' Hz'; }
-  return ratio4(crs, u(fm, x + 2)).toFixed(2);
+  const x = xAt(op), crs = Number(fm[o + 11]);
+  if (Number(fm[x])) { const c = (crs & 63) >> 2; return ((c === 0 ? 8 : c * 16) + (Number(fm[x + 2]) & 15)) * (1 << (Number(fm[x + 1]) & 7)) + ' Hz'; }
+  return ratio4(crs, Number(fm[x + 2])).toFixed(2);
 };
 // FM4's ratio by its coarse (0..63) and fine (0..15), as FmVoice.cpp's ratio4
 const RATIOS4 = [0.50, 0.71, 0.78, 0.87, 1.00, 1.41, 1.57, 1.73, 2.00, 2.82, 3.00, 3.14, 3.46, 4.00, 4.24, 4.71, 5.00, 5.19, 5.65, 6.00, 6.28, 6.92, 7.00,
@@ -152,18 +153,18 @@ function unpack6(b, at) {
   const v = zeros(155);
   for (let i = 0; i < 6; i++) {
     const p = at + i * 17, o = i * 21;
-    for (let k = 0; k < 11; k++) v[o + k] = u(b, p + k) & 127;
-    v[o + 11] = u(b, p + 11) & 3; v[o + 12] = (u(b, p + 11) >> 2) & 3;
-    v[o + 13] = u(b, p + 12) & 7; v[o + 20] = (u(b, p + 12) >> 3) & 15;
-    v[o + 14] = u(b, p + 13) & 3; v[o + 15] = (u(b, p + 13) >> 2) & 7;
-    v[o + 16] = u(b, p + 14) & 127; v[o + 17] = u(b, p + 15) & 1; v[o + 18] = (u(b, p + 15) >> 1) & 31; v[o + 19] = u(b, p + 16) & 127;
+    for (let k = 0; k < 11; k++) v[o + k] = Number(b[p + k]) & 127;
+    v[o + 11] = Number(b[p + 11]) & 3; v[o + 12] = (Number(b[p + 11]) >> 2) & 3;
+    v[o + 13] = Number(b[p + 12]) & 7; v[o + 20] = (Number(b[p + 12]) >> 3) & 15;
+    v[o + 14] = Number(b[p + 13]) & 3; v[o + 15] = (Number(b[p + 13]) >> 2) & 7;
+    v[o + 16] = Number(b[p + 14]) & 127; v[o + 17] = Number(b[p + 15]) & 1; v[o + 18] = (Number(b[p + 15]) >> 1) & 31; v[o + 19] = Number(b[p + 16]) & 127;
   }
-  for (let k = 0; k < 8; k++) v[126 + k] = u(b, at + 102 + k) & 127;
-  v[134] = u(b, at + 110) & 31; v[135] = u(b, at + 111) & 7; v[136] = (u(b, at + 111) >> 3) & 1;
-  for (let k = 0; k < 4; k++) v[137 + k] = u(b, at + 112 + k) & 127;
-  v[141] = u(b, at + 116) & 1; v[142] = (u(b, at + 116) >> 1) & 7; v[143] = (u(b, at + 116) >> 4) & 7;
-  v[144] = u(b, at + 117) & 127;
-  for (let k = 0; k < 10; k++) v[145 + k] = u(b, at + 118 + k) & 127;
+  for (let k = 0; k < 8; k++) v[126 + k] = Number(b[at + 102 + k]) & 127;
+  v[134] = Number(b[at + 110]) & 31; v[135] = Number(b[at + 111]) & 7; v[136] = (Number(b[at + 111]) >> 3) & 1;
+  for (let k = 0; k < 4; k++) v[137 + k] = Number(b[at + 112 + k]) & 127;
+  v[141] = Number(b[at + 116]) & 1; v[142] = (Number(b[at + 116]) >> 1) & 7; v[143] = (Number(b[at + 116]) >> 4) & 7;
+  v[144] = Number(b[at + 117]) & 127;
+  for (let k = 0; k < 10; k++) v[145 + k] = Number(b[at + 118 + k]) & 127;
   return v;
 }
 /** @param {ArrayLike<number>} v @returns {number[]} */
@@ -171,18 +172,18 @@ function pack6(v) {
   const b = zeros(128);
   for (let i = 0; i < 6; i++) {
     const p = i * 17, o = i * 21;
-    for (let k = 0; k < 11; k++) b[p + k] = u(v, o + k) & 127;
-    b[p + 11] = (u(v, o + 11) & 3) | ((u(v, o + 12) & 3) << 2);
-    b[p + 12] = (u(v, o + 13) & 7) | ((u(v, o + 20) & 15) << 3);
-    b[p + 13] = (u(v, o + 14) & 3) | ((u(v, o + 15) & 7) << 2);
-    b[p + 14] = u(v, o + 16) & 127; b[p + 15] = (u(v, o + 17) & 1) | ((u(v, o + 18) & 31) << 1); b[p + 16] = u(v, o + 19) & 127;
+    for (let k = 0; k < 11; k++) b[p + k] = Number(v[o + k]) & 127;
+    b[p + 11] = (Number(v[o + 11]) & 3) | ((Number(v[o + 12]) & 3) << 2);
+    b[p + 12] = (Number(v[o + 13]) & 7) | ((Number(v[o + 20]) & 15) << 3);
+    b[p + 13] = (Number(v[o + 14]) & 3) | ((Number(v[o + 15]) & 7) << 2);
+    b[p + 14] = Number(v[o + 16]) & 127; b[p + 15] = (Number(v[o + 17]) & 1) | ((Number(v[o + 18]) & 31) << 1); b[p + 16] = Number(v[o + 19]) & 127;
   }
-  for (let k = 0; k < 8; k++) b[102 + k] = u(v, 126 + k) & 127;
-  b[110] = u(v, 134) & 31; b[111] = (u(v, 135) & 7) | ((u(v, 136) & 1) << 3);
-  for (let k = 0; k < 4; k++) b[112 + k] = u(v, 137 + k) & 127;
-  b[116] = (u(v, 141) & 1) | ((u(v, 142) & 7) << 1) | ((u(v, 143) & 7) << 4);
-  b[117] = u(v, 144) & 127;
-  for (let k = 0; k < 10; k++) b[118 + k] = u(v, 145 + k) & 127;
+  for (let k = 0; k < 8; k++) b[102 + k] = Number(v[126 + k]) & 127;
+  b[110] = Number(v[134]) & 31; b[111] = (Number(v[135]) & 7) | ((Number(v[136]) & 1) << 3);
+  for (let k = 0; k < 4; k++) b[112 + k] = Number(v[137 + k]) & 127;
+  b[116] = (Number(v[141]) & 1) | ((Number(v[142]) & 7) << 1) | ((Number(v[143]) & 7) << 4);
+  b[117] = Number(v[144]) & 127;
+  for (let k = 0; k < 10; k++) b[118 + k] = Number(v[145 + k]) & 127;
   return b;
 }
 /** @param {ArrayLike<number>} b @param {number} at @returns {number[]} */
@@ -190,23 +191,23 @@ function unpack4(b, at) {
   const v = zeros(116);
   for (let i = 0; i < 4; i++) {
     const p = at + i * 10, o = i * 13, x = 93 + i * 5;
-    v[o] = u(b, p) & 31; v[o + 1] = u(b, p + 1) & 31; v[o + 2] = u(b, p + 2) & 31; v[o + 3] = u(b, p + 3) & 15; v[o + 4] = u(b, p + 4) & 15; v[o + 5] = u(b, p + 5) & 127;
-    v[o + 9] = u(b, p + 6) & 7; v[o + 7] = (u(b, p + 6) >> 3) & 7; v[o + 8] = (u(b, p + 6) >> 6) & 1;
-    v[o + 10] = u(b, p + 7) & 127; v[o + 11] = u(b, p + 8) & 63; v[o + 12] = u(b, p + 9) & 7; v[o + 6] = (u(b, p + 9) >> 3) & 3;
-    const e = u(b, at + 73 + i * 2), f = u(b, at + 74 + i * 2);
+    v[o] = Number(b[p]) & 31; v[o + 1] = Number(b[p + 1]) & 31; v[o + 2] = Number(b[p + 2]) & 31; v[o + 3] = Number(b[p + 3]) & 15; v[o + 4] = Number(b[p + 4]) & 15; v[o + 5] = Number(b[p + 5]) & 127;
+    v[o + 9] = Number(b[p + 6]) & 7; v[o + 7] = (Number(b[p + 6]) >> 3) & 7; v[o + 8] = (Number(b[p + 6]) >> 6) & 1;
+    v[o + 10] = Number(b[p + 7]) & 127; v[o + 11] = Number(b[p + 8]) & 63; v[o + 12] = Number(b[p + 9]) & 7; v[o + 6] = (Number(b[p + 9]) >> 3) & 3;
+    const e = Number(b[at + 73 + i * 2]), f = Number(b[at + 74 + i * 2]);
     v[x + 1] = e & 7; v[x] = (e >> 3) & 1; v[x + 4] = (e >> 4) & 3; v[x + 2] = f & 15; v[x + 3] = (f >> 4) & 7;
   }
   const g = at + 40;
-  v[52] = u(b, g) & 7; v[53] = (u(b, g) >> 3) & 7; v[58] = (u(b, g) >> 6) & 1;
-  v[54] = u(b, g + 1) & 127; v[55] = u(b, g + 2) & 127; v[56] = u(b, g + 3) & 127; v[57] = u(b, g + 4) & 127;
-  v[59] = u(b, g + 5) & 3; v[61] = (u(b, g + 5) >> 2) & 3; v[60] = (u(b, g + 5) >> 4) & 7;
-  v[62] = u(b, g + 6) & 127; v[64] = u(b, g + 7) & 127;
-  v[65] = u(b, g + 8) & 1; v[69] = (u(b, g + 8) >> 1) & 1; v[68] = (u(b, g + 8) >> 2) & 1; v[63] = (u(b, g + 8) >> 3) & 1; v[70] = (u(b, g + 8) >> 4) & 1;
-  v[66] = u(b, g + 9) & 127; v[67] = u(b, g + 10) & 127;
-  for (let k = 0; k < 6; k++) v[71 + k] = u(b, g + 11 + k) & 127; // MWP .. BCEB
-  for (let k = 0; k < 10; k++) v[77 + k] = u(b, at + 57 + k) & 127;
-  for (let k = 0; k < 6; k++) v[87 + k] = u(b, at + 67 + k) & 127;
-  v[113] = u(b, at + 81) & 7; v[114] = u(b, at + 82) & 127; v[115] = u(b, at + 83) & 127;
+  v[52] = Number(b[g]) & 7; v[53] = (Number(b[g]) >> 3) & 7; v[58] = (Number(b[g]) >> 6) & 1;
+  v[54] = Number(b[g + 1]) & 127; v[55] = Number(b[g + 2]) & 127; v[56] = Number(b[g + 3]) & 127; v[57] = Number(b[g + 4]) & 127;
+  v[59] = Number(b[g + 5]) & 3; v[61] = (Number(b[g + 5]) >> 2) & 3; v[60] = (Number(b[g + 5]) >> 4) & 7;
+  v[62] = Number(b[g + 6]) & 127; v[64] = Number(b[g + 7]) & 127;
+  v[65] = Number(b[g + 8]) & 1; v[69] = (Number(b[g + 8]) >> 1) & 1; v[68] = (Number(b[g + 8]) >> 2) & 1; v[63] = (Number(b[g + 8]) >> 3) & 1; v[70] = (Number(b[g + 8]) >> 4) & 1;
+  v[66] = Number(b[g + 9]) & 127; v[67] = Number(b[g + 10]) & 127;
+  for (let k = 0; k < 6; k++) v[71 + k] = Number(b[g + 11 + k]) & 127; // MWP .. BCEB
+  for (let k = 0; k < 10; k++) v[77 + k] = Number(b[at + 57 + k]) & 127;
+  for (let k = 0; k < 6; k++) v[87 + k] = Number(b[at + 67 + k]) & 127;
+  v[113] = Number(b[at + 81]) & 7; v[114] = Number(b[at + 82]) & 127; v[115] = Number(b[at + 83]) & 127;
   return v;
 }
 /** @param {ArrayLike<number>} v @returns {number[]} */
@@ -214,22 +215,22 @@ function pack4(v) {
   const b = zeros(128);
   for (let i = 0; i < 4; i++) {
     const p = i * 10, o = i * 13, x = 93 + i * 5;
-    b[p] = u(v, o) & 31; b[p + 1] = u(v, o + 1) & 31; b[p + 2] = u(v, o + 2) & 31; b[p + 3] = u(v, o + 3) & 15; b[p + 4] = u(v, o + 4) & 15; b[p + 5] = u(v, o + 5) & 127;
-    b[p + 6] = (u(v, o + 9) & 7) | ((u(v, o + 7) & 7) << 3) | ((u(v, o + 8) & 1) << 6);
-    b[p + 7] = u(v, o + 10) & 127; b[p + 8] = u(v, o + 11) & 63; b[p + 9] = (u(v, o + 12) & 7) | ((u(v, o + 6) & 3) << 3);
-    b[73 + i * 2] = (u(v, x + 1) & 7) | ((u(v, x) & 1) << 3) | ((u(v, x + 4) & 3) << 4);
-    b[74 + i * 2] = (u(v, x + 2) & 15) | ((u(v, x + 3) & 7) << 4);
+    b[p] = Number(v[o]) & 31; b[p + 1] = Number(v[o + 1]) & 31; b[p + 2] = Number(v[o + 2]) & 31; b[p + 3] = Number(v[o + 3]) & 15; b[p + 4] = Number(v[o + 4]) & 15; b[p + 5] = Number(v[o + 5]) & 127;
+    b[p + 6] = (Number(v[o + 9]) & 7) | ((Number(v[o + 7]) & 7) << 3) | ((Number(v[o + 8]) & 1) << 6);
+    b[p + 7] = Number(v[o + 10]) & 127; b[p + 8] = Number(v[o + 11]) & 63; b[p + 9] = (Number(v[o + 12]) & 7) | ((Number(v[o + 6]) & 3) << 3);
+    b[73 + i * 2] = (Number(v[x + 1]) & 7) | ((Number(v[x]) & 1) << 3) | ((Number(v[x + 4]) & 3) << 4);
+    b[74 + i * 2] = (Number(v[x + 2]) & 15) | ((Number(v[x + 3]) & 7) << 4);
   }
-  b[40] = (u(v, 52) & 7) | ((u(v, 53) & 7) << 3) | ((u(v, 58) & 1) << 6);
-  b[41] = u(v, 54) & 127; b[42] = u(v, 55) & 127; b[43] = u(v, 56) & 127; b[44] = u(v, 57) & 127;
-  b[45] = (u(v, 59) & 3) | ((u(v, 61) & 3) << 2) | ((u(v, 60) & 7) << 4);
-  b[46] = u(v, 62) & 127; b[47] = u(v, 64) & 127;
-  b[48] = (u(v, 65) & 1) | ((u(v, 69) & 1) << 1) | ((u(v, 68) & 1) << 2) | ((u(v, 63) & 1) << 3) | ((u(v, 70) & 1) << 4);
-  b[49] = u(v, 66) & 127; b[50] = u(v, 67) & 127;
-  for (let k = 0; k < 6; k++) b[51 + k] = u(v, 71 + k) & 127;
-  for (let k = 0; k < 10; k++) b[57 + k] = u(v, 77 + k) & 127;
-  for (let k = 0; k < 6; k++) b[67 + k] = u(v, 87 + k) & 127;
-  b[81] = u(v, 113) & 7; b[82] = u(v, 114) & 127; b[83] = u(v, 115) & 127;
+  b[40] = (Number(v[52]) & 7) | ((Number(v[53]) & 7) << 3) | ((Number(v[58]) & 1) << 6);
+  b[41] = Number(v[54]) & 127; b[42] = Number(v[55]) & 127; b[43] = Number(v[56]) & 127; b[44] = Number(v[57]) & 127;
+  b[45] = (Number(v[59]) & 3) | ((Number(v[61]) & 3) << 2) | ((Number(v[60]) & 7) << 4);
+  b[46] = Number(v[62]) & 127; b[47] = Number(v[64]) & 127;
+  b[48] = (Number(v[65]) & 1) | ((Number(v[69]) & 1) << 1) | ((Number(v[68]) & 1) << 2) | ((Number(v[63]) & 1) << 3) | ((Number(v[70]) & 1) << 4);
+  b[49] = Number(v[66]) & 127; b[50] = Number(v[67]) & 127;
+  for (let k = 0; k < 6; k++) b[51 + k] = Number(v[71 + k]) & 127;
+  for (let k = 0; k < 10; k++) b[57 + k] = Number(v[77 + k]) & 127;
+  for (let k = 0; k < 6; k++) b[67 + k] = Number(v[87 + k]) & 127;
+  b[81] = Number(v[113]) & 7; b[82] = Number(v[114]) & 127; b[83] = Number(v[115]) & 127;
   return b;
 }
 /** @type {Record<string, (v: ArrayLike<number>) => number[]>} */
@@ -238,7 +239,7 @@ const pack = { FM6: pack6, FM4: pack4 };
 const unpack = { FM6: (b, at) => unpack6(b, at || 0), FM4: (b, at) => unpack4(b, at || 0) };
 
 // ======================================================================= the files
-const checksum = (/** @type {ArrayLike<number>} */ d) => { let s = 0; for (let i = 0; i < d.length; i++) s += u(d, i); return (128 - (s & 127)) & 127; };
+const checksum = (/** @type {ArrayLike<number>} */ d) => { let s = 0; for (let i = 0; i < d.length; i++) s += Number(d[i]); return (128 - (s & 127)) & 127; };
 const HEAD4X = 'LM  8976AE'.split('').map(c => c.charCodeAt(0));
 /** a message: F0 43 0n format count-hi count-lo data checksum F7 @param {number} fmt @param {number[]} data @param {number} [ch] */
 function msg(fmt, data, ch) { const n = data.length; return [0xF0, 0x43, (ch || 0) & 15, fmt, (n >> 7) & 127, n & 127, ...data, checksum(data), 0xF7]; }
@@ -261,7 +262,7 @@ const single = (kind, fm, ch) => kind === 'FM6' ? single6(fm, ch) : single4(fm, 
 const split = b => {
   /** @type {number[][]} */ const out = []; /** @type {number[] | null} */ let cur = null;
   for (let i = 0; i < b.length; i++) {
-    const x = u(b, i) & 255;
+    const x = Number(b[i]) & 255;
     if (x === 0xF0) cur = [x];
     else if (cur) { cur.push(x); if (x === 0xF7) { out.push(cur); cur = null; } else if (x > 0x7F) cur = null; }
   }
@@ -273,9 +274,9 @@ const parse = bytes => {
   /** @type {FmVoiceFile[]} */ const voices = []; /** @type {string[]} */ const errors = []; /** @type {FmPerf[]} */ const perfs = []; /** @type {number[][]} */ const kept = [];
   /** @type {number[] | null} */ let extra = null;
   for (const m of split(bytes)) {
-    if (m[1] !== 0x43 || (u(m, 2) & 0xF0) !== 0) continue; // (not a dump of this maker's: left)
+    if (m[1] !== 0x43 || (Number(m[2]) & 0xF0) !== 0) continue; // (not a dump of this maker's: left)
     if (m.length < 8) { errors.push('a message cut short'); continue; }
-    const fmt = u(m, 3), n = (u(m, 4) << 7) | u(m, 5), data = m.slice(6, 6 + n);
+    const fmt = Number(m[3]), n = (Number(m[4]) << 7) | Number(m[5]), data = m.slice(6, 6 + n);
     if (m.length !== n + 8) { errors.push('a message cut short'); continue; }
     if (checksum(data) !== m[6 + n]) { errors.push('a bad checksum'); continue; }
     const add = (/** @type {string} */ kind, /** @type {number[]} */ fm) => voices.push({ kind, name: name(kind, fm), fm });
@@ -301,12 +302,12 @@ const PERF = { LEN: 110, INST: 8, ILEN: 12, NAME: 100, KEYS: PI4, MAX: [...rep(8
 const HEAD4P = 'LM  8976PE'.split('').map(c => c.charCodeAt(0));
 /** an instrument's numbers by name @param {ArrayLike<number>} d @param {number} i 0..7 @returns {Record<string, number>} */
 const inst = (d, i) => {
-  /** @type {Record<string, number>} */ const o = {}; PI4.forEach((k, j) => { o[k] = u(d, i * 12 + j) | 0; }); return o;
+  /** @type {Record<string, number>} */ const o = {}; PI4.forEach((k, j) => { o[k] = Number(d[i * 12 + j]) | 0; }); return o;
 };
 /** @param {ArrayLike<number>} d */
-const perfName = d => { let s = ''; for (let i = 0; i < 10; i++) { const c = u(d, 100 + i) | 0; s += c >= 32 && c < 127 ? String.fromCharCode(c) : ' '; } return s.trim(); };
+const perfName = d => { let s = ''; for (let i = 0; i < 10; i++) { const c = Number(d[100 + i]) | 0; s += c >= 32 && c < 127 ? String.fromCharCode(c) : ' '; } return s.trim(); };
 /** a performance as its message @param {number[]} d @param {number} [ch] */
-const perf4 = (d, ch) => new Uint8Array(msg(0x7E, HEAD4P.concat(Array.from({ length: 110 }, (_, i) => (u(d, i) | 0) & 127)), ch));
+const perf4 = (d, ch) => new Uint8Array(msg(0x7E, HEAD4P.concat(Array.from({ length: 110 }, (_, i) => (Number(d[i]) | 0) & 127)), ch));
 /** a bank and what came with it, as one file: the bank, its performances, the dumps kept as they came
  * @param {string} kind @param {number[][]} voices @param {{ perfs?: FmPerf[], kept?: number[][] }} [more] @param {number} [ch] */
 const bankFile = (kind, voices, more, ch) => {

@@ -112,8 +112,8 @@ function bench(e) {
   };
   const run = n => { for (let i = 0; i < n; ++i) e.process(BLOCK); };
   const raw = (u, bpm, job, id, n) => {
-    e.call('stop'); e.call('setSong', JSON.stringify(song(null, bpm, job, 0, 0))); e.call('allOff'); run(4); // (nothing of the last one is left ringing)
-    e.call('setSong', JSON.stringify(song(u, bpm, job, id, n))); run(24); e.call('transport', { mode: 'SONG' });
+    e.call('stop'); e.call('setSong', JSON.stringify(song(null, bpm, job, 0, 0)), 1); e.call('allOff'); run(4); // (nothing of the last one is left ringing)
+    e.call('setSong', JSON.stringify(song(u, bpm, job, id, n)), 1); run(24); e.call('transport', { mode: 'SONG' });
     if (u && u.view === 'dip') { e.call('play'); run(40); e.call('stop'); run(400); } // (a new insert fades in over its first sound: that is over before it is measured)
     e.call('play');
     const N = n + LATE, L = new Float32Array(N + BLOCK), R = new Float32Array(N + BLOCK);

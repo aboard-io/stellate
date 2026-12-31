@@ -8,7 +8,7 @@
 'use strict';
 if (!root.S88SeqKit && typeof require !== 'undefined') require('./seq-kit.js');
 const K = root.S88SeqKit, { hash, whole, clamp } = K;
-/** @param {string} id @param {Record<string, string | number>} [o] */
+/** @param {string} id @param {Record<string, string | number | undefined>} [o] */
 const msg = (id, o) => (o ? root.S88L10n.t(id, o) : root.S88L10n.t(id));
 /** @param {unknown} o @param {string} k @returns {unknown} */
 const prop = (o, k) => (o && typeof o === 'object' && k in o ? Reflect.get(o, k) : undefined);
@@ -27,7 +27,7 @@ const PRESETS = [
 /** @param {unknown} q @returns {Frog} */
 const frog = q => ({ x: whole(prop(q, 'x'), 0, 100, 50), y: whole(prop(q, 'y'), 0, 100, 50), note: whole(prop(q, 'note'), 0, HIGH, 7) });
 /** @param {FrogsState} s @param {SeqActArgs} a */
-const one = (s, a) => { const idx = typeof a.frog === 'number' ? a.frog - 1 : -1; return s.frogs[idx] ? '' : msg('frogs-none', { n: a.frog ?? 0 }); };
+const one = (s, a) => { const idx = typeof a.frog === 'number' ? a.frog - 1 : -1; return s.frogs[idx] ? '' : msg('frogs-none', { n: a.frog }); };
 /** @param {FrogsState} s @param {SeqEnv} e @param {number} from @param {number} len */
 function run(s, e, from, len) {
   const F = s.frogs, n = F.length, span = e.span, start = from * span, end = start + len, dt = 1 / TICKS;
@@ -84,7 +84,7 @@ K.define({
   },
   acts: {
     add: (s, a) => { if (s.frogs.length >= FROGS) return msg('frogs-full', { n: FROGS }); s.frogs.push(frog(a)); return undefined; },
-    place: (s, a) => { const no = one(s, a); if (no) return no; const f = s.frogs[(a.frog ?? 0) - 1]; if (!f) return msg('frogs-none', { n: a.frog ?? 0 }); Object.assign(f, frog({ ...f, ...Object.fromEntries(Object.entries({ x: a.x, y: a.y, note: a.note }).filter(q => q[1] != null)) })); return undefined; },
+    place: (s, a) => { const no = one(s, a); if (no) return no; const f = s.frogs[(a.frog ?? 0) - 1]; if (!f) return msg('frogs-none', { n: a.frog }); Object.assign(f, frog({ ...f, ...Object.fromEntries(Object.entries({ x: a.x, y: a.y, note: a.note }).filter(q => q[1] != null)) })); return undefined; },
     take: (s, a) => { const no = one(s, a); if (no) return no; s.frogs.splice((a.frog ?? 0) - 1, 1); return undefined; },
     heron: (s, a) => { const bar = whole(a.bar, 0, K.FAR + 16, s.from), i = s.herons.findIndex(h => h.bar === bar); if (i >= 0) s.herons.splice(i, 1); if (a.x == null) return i < 0 ? msg('frogs-no-heron') : undefined; if (s.herons.length >= HERONS) s.herons.shift(); s.herons.push({ bar, x: whole(a.x, 0, 100, 50), y: whole(a.y, 0, 100, 50) }); s.herons.sort((p, q) => p.bar - q.bar); return undefined; },
     calm: s => { if (!s.herons.length) return msg('frogs-no-heron'); s.herons = []; return undefined; },

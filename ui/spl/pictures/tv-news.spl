@@ -1,7 +1,7 @@
 # @title Evening news
 # @gallery 1980s Broadcast
 # @icon quarterTurn
-# @about A wire globe turns behind the headline. Hold the title long enough to read it aloud twice.
+# @about Two rings turn behind a headline. Read the words aloud twice.
 
 use "controls"
 use "broadcast"
@@ -22,24 +22,21 @@ motion.new bars=4 palette=[
   [28, 2, 5, 11], [29, 2, 5, 11], [30, 2, 6, 12], [31, 3, 6, 12]]
 motion.bg value=1
 
-# A shaded sphere hides the grid on the far side. Turn both about
-# their common axis. Tilt the camera to see over the pole.
-solid.cam key="eye" value=1200
-solid.cam key="pitch" value=style.value
+# Turn one oval inside the other.
 for layer in 0..2
-  solid.add kind="BALL" x=218 y=86 width=161 + 3 * layer count=16 colour=4
-  motion.set key="shade" value=1 + layer
+  motion.add kind="OVAL" x=218 y=86 width=152 height=88 + 40 * layer colour=4 + layer
+  motion.set key="fill" value=0
   motion.at value=0
-  motion.key x=428 turnY=0 turnX=0
+  motion.key x=428 turn=style.value
   motion.ease value=2
   motion.at value=speed.value
-  motion.key x=218 turnY=spin.value * 10
+  motion.key x=218 turn=style.value + spin.value * 10
   motion.ease value=0
   motion.at value=64 - speed.value
-  motion.key x=218 turnY=spin.value * 110
+  motion.key x=218 turn=style.value + spin.value * 110
   motion.ease value=1
   motion.at value=64
-  motion.key x=428 turnY=spin.value * 120
+  motion.key x=428 turn=style.value + spin.value * 120
 end
 strap(142, 112, 286, 57, 1)
 settle(142, 112, -330, 0, speed.value)
@@ -59,4 +56,3 @@ let heights = [15, 12, 13, 14]
 fittedline(report.value, typeface.selected, 182, 154, heights[typeface.value], 182, 8)
 settle(182, 154, 302, 2, speed.value)
 motion.at value=0
-motion.air layer=0 key=true

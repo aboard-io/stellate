@@ -275,169 +275,6 @@
    "makes": "VELOCITY"
   }
  ],
- "clip-mangles": [
-  {
-   "id": "01-half",
-   "name": "HALF SPEED",
-   "path": "spl/clip-mangles/01-half.spl",
-   "about": "Let one beat of movement take two beats.",
-   "icon": "clipHalf"
-  },
-  {
-   "id": "02-normal",
-   "name": "NORMAL SPEED",
-   "path": "spl/clip-mangles/02-normal.spl",
-   "about": "Restore the original speed and keep the other changes.",
-   "icon": "clipNormal"
-  },
-  {
-   "id": "03-double",
-   "name": "DOUBLE SPEED",
-   "path": "spl/clip-mangles/03-double.spl",
-   "about": "Fit two beats of movement into one.",
-   "icon": "clipDouble"
-  },
-  {
-   "id": "04-reverse",
-   "name": "REVERSE",
-   "path": "spl/clip-mangles/04-reverse.spl",
-   "about": "Run backward from the end of the picture or repeat window.",
-   "icon": "clipReverse"
-  },
-  {
-   "id": "05-forward",
-   "name": "FORWARD",
-   "path": "spl/clip-mangles/05-forward.spl",
-   "about": "Play from the beginning of the source window.",
-   "icon": "clipForward"
-  },
-  {
-   "id": "06-quarter",
-   "name": "REPEAT ONE BEAT",
-   "path": "spl/clip-mangles/06-quarter.spl",
-   "about": "Return to the first beat on every pulse.",
-   "icon": "clipBeat"
-  },
-  {
-   "id": "07-eighth",
-   "name": "REPEAT HALF BEAT",
-   "path": "spl/clip-mangles/07-eighth.spl",
-   "about": "Repeat two sixteenths. Try it on a spinning shape.",
-   "icon": "clipHalfBeat"
-  },
-  {
-   "id": "08-bar",
-   "name": "REPEAT ONE BAR",
-   "path": "spl/clip-mangles/08-bar.spl",
-   "about": "Repeat the first bar of a longer scene.",
-   "icon": "clipBar"
-  },
-  {
-   "id": "09-hold",
-   "name": "HOLD LAST FRAME",
-   "path": "spl/clip-mangles/09-hold.spl",
-   "about": "Loop or freeze at the end. Zero uses the whole scene.",
-   "icon": "clipHold"
-  },
-  {
-   "id": "10-skip",
-   "name": "SKIP FIRST BEAT",
-   "path": "spl/clip-mangles/10-skip.spl",
-   "about": "Start partway through the scene. Four sixteenths skip one beat.",
-   "icon": "vidSkip"
-  },
-  {
-   "id": "11-mirror",
-   "name": "MIRROR",
-   "path": "spl/clip-mangles/11-mirror.spl",
-   "about": "Flip the picture left to right.",
-   "icon": "clipMirror"
-  },
-  {
-   "id": "12-crop",
-   "name": "CLOSE UP",
-   "path": "spl/clip-mangles/12-crop.spl",
-   "about": "Fill the screen with the middle of the picture.",
-   "icon": "magnifier"
-  },
-  {
-   "id": "13-cycle",
-   "name": "CYCLE COLOURS",
-   "path": "spl/clip-mangles/13-cycle.spl",
-   "about": "Choose how many colours to move through each beat. Keep index zero for keying.",
-   "icon": "vidTest"
-  },
-  {
-   "id": "14-backspin",
-   "name": "BACKSPIN",
-   "path": "spl/clip-mangles/14-backspin.spl",
-   "about": "Mirror a loop and play it backward. Four sixteenths make a beat.",
-   "icon": "clipSpin"
-  },
-  {
-   "id": "15-reset",
-   "name": "RESET CLIP",
-   "path": "spl/clip-mangles/15-reset.spl",
-   "about": "Remove all changes to this appearance.",
-   "icon": "undo"
-  },
-  {
-   "id": "16-bounce",
-   "name": "BOUNCE",
-   "path": "spl/clip-mangles/16-bounce.spl",
-   "about": "Play the loop forward, then backward.",
-   "icon": "clipBounce"
-  },
-  {
-   "id": "17-advance",
-   "name": "ADVANCE",
-   "path": "spl/clip-mangles/17-advance.spl",
-   "about": "Move the start later on each pass. Count the distance in sixteenths.",
-   "icon": "clipAdvance"
-  },
-  {
-   "id": "18-reflect",
-   "name": "TRADE SIDES",
-   "path": "spl/clip-mangles/18-reflect.spl",
-   "about": "Swap left and right on alternate passes. Works on stills too.",
-   "icon": "clipTrade"
-  },
-  {
-   "id": "19-fixed",
-   "name": "SAME EACH PASS",
-   "path": "spl/clip-mangles/19-fixed.spl",
-   "about": "Keep the repeat and turn off its changes.",
-   "icon": "loop"
-  },
-  {
-   "id": "20-pull-back",
-   "name": "FULL FRAME",
-   "path": "spl/clip-mangles/20-pull-back.spl",
-   "about": "Undo the close-up. Keep the timing, mirror and colour changes.",
-   "icon": "full"
-  },
-  {
-   "id": "21-retreat",
-   "name": "STEP BACK",
-   "path": "spl/clip-mangles/21-retreat.spl",
-   "about": "Start earlier on each pass. Wrap around to the end of the scene.",
-   "icon": "clipRetreat"
-  },
-  {
-   "id": "22-shuttle",
-   "name": "SHUTTLE",
-   "path": "spl/clip-mangles/22-shuttle.spl",
-   "about": "Loop a few frames. Shift the start each pass and watch the picture turn.",
-   "icon": "clipBounce"
-  },
-  {
-   "id": "23-adjust",
-   "name": "ADJUST",
-   "path": "spl/clip-mangles/23-adjust.spl",
-   "about": "Start with this clip's settings. Try a change, then compare with Before.",
-   "icon": "vidAdjust"
-  }
- ],
  "lessons": [
   {
    "id": "acid",
@@ -6164,7 +6001,7 @@
    "id": "80-vector",
    "name": "VECTOR LAB",
    "path": "spl/pictures/80-vector.spl",
-   "about": "Tilt the wire cage and watch the smaller cube turn the other way.",
+   "about": "Turn two squares in opposite directions.",
    "icon": "cube16",
    "gallery": "1980s Loops"
   },
@@ -6177,96 +6014,12 @@
    "gallery": "Optical Toys"
   },
   {
-   "id": "brickwork",
-   "name": "BRICKWORK",
-   "path": "spl/pictures/brickwork.spl",
-   "about": "Pause the flight, line up the seams and shift every other row",
-   "icon": "rx:BUILD"
-  },
-  {
-   "id": "chart",
-   "name": "GROWING CHART",
-   "path": "spl/pictures/chart.spl",
-   "about": "Watch the bars rise in sequence. Move Rise from four beats to eight and compare the timing.",
-   "icon": "eqBands"
-  },
-  {
-   "id": "diamonds",
-   "name": "DIAMONDS",
-   "path": "spl/pictures/diamonds.spl",
-   "about": "Turn Drift down, switch to squares and cut the colours into broad bands",
-   "icon": "vidDiamond"
-  },
-  {
-   "id": "flip",
-   "name": "FLIP",
-   "path": "spl/pictures/flip.spl",
-   "about": "Reflect the top half of the picture in a horizontal line.",
-   "icon": "flip"
-  },
-  {
    "id": "iris",
    "name": "PAPER IRIS",
    "path": "spl/pictures/iris.spl",
    "about": "Turn the square frames together, then spread their turns apart. Which way does the centre seem to spin?",
    "icon": "rx:VAPOUR",
    "gallery": "Optical Toys"
-  },
-  {
-   "id": "kaleidoscope",
-   "name": "KALEIDOSCOPE",
-   "path": "spl/pictures/kaleidoscope.spl",
-   "about": "Turn the upper left corner into four reflections.",
-   "icon": "vidDiamond"
-  },
-  {
-   "id": "key-shadow",
-   "name": "KEY SHADOW",
-   "path": "spl/pictures/key-shadow.spl",
-   "about": "Give a cut-out title a shadow in colour 1. Use a dark first swatch and leave the background at zero.",
-   "icon": "shText"
-  },
-  {
-   "id": "lava",
-   "name": "LAVA",
-   "path": "spl/pictures/lava.spl",
-   "about": "Turn up Swirl to bend the edges of two crossing waves",
-   "icon": "vidLava"
-  },
-  {
-   "id": "marble",
-   "name": "MARBLE",
-   "path": "spl/pictures/marble.spl",
-   "about": "Hold the colour and move the diagonal wave for a quiet title background",
-   "icon": "vidLava"
-  },
-  {
-   "id": "marquee",
-   "name": "MARQUEE",
-   "path": "spl/pictures/marquee.spl",
-   "about": "Run a border of lights around a square or a diamond",
-   "icon": "vidTest"
-  },
-  {
-   "id": "mirror",
-   "name": "MIRROR",
-   "path": "spl/pictures/mirror.spl",
-   "about": "Fold the left half of the picture over the right.",
-   "icon": "clipMirror"
-  },
-  {
-   "id": "monitor-wall",
-   "name": "MONITOR WALL",
-   "path": "spl/pictures/monitor-wall.spl",
-   "about": "Send one live picture to four monitors. Change both shifts from 1 to 2 for sixteen.",
-   "icon": "eqBands"
-  },
-  {
-   "id": "munching-squares",
-   "name": "MUNCHING SQUARES",
-   "path": "spl/pictures/munching-squares.spl",
-   "about": "Follow the corners as the squares trade colours.",
-   "icon": "shDither"
   },
   {
    "id": "pendulum",
@@ -6277,39 +6030,11 @@
    "gallery": "Optical Toys"
   },
   {
-   "id": "petals",
-   "name": "PETALS",
-   "path": "spl/pictures/petals.spl",
-   "about": "Follow a stripe around the opening. Switch to rings and watch the same flower come towards you.",
-   "icon": "vidFlower"
-  },
-  {
-   "id": "plasma",
-   "name": "FOUR WAVES",
-   "path": "spl/pictures/plasma.spl",
-   "about": "Watch four waves cross and move Slant to slide the diagonal one",
-   "icon": "vidWaves"
-  },
-  {
    "id": "pulse",
    "name": "FOUR CORNERS",
    "path": "spl/pictures/pulse.spl",
    "about": "Tap once at each corner. Set Bars to 2 and see where the halfway points land.",
    "icon": "quarterTurn"
-  },
-  {
-   "id": "rings",
-   "name": "RINGS",
-   "path": "spl/pictures/rings.spl",
-   "about": "Raise Density until the bands seem to turn back on themselves.",
-   "icon": "shOval"
-  },
-  {
-   "id": "shoulder",
-   "name": "OVER THE SHOULDER",
-   "path": "spl/pictures/shoulder.spl",
-   "about": "Put a half-size picture at the top right. Set this channel to Key over the presenter.",
-   "icon": "pVid"
   },
   {
    "id": "shutters",
@@ -6320,53 +6045,11 @@
    "gallery": "Optical Toys"
   },
   {
-   "id": "solid",
-   "name": "SPINNING SOLID",
-   "path": "spl/pictures/solid.spl",
-   "about": "Pause the turn and drag Light. Watch the highlight cross the pot while the wire stays the same colour.",
-   "icon": "cube16"
-  },
-  {
-   "id": "spiral",
-   "name": "SPIRAL",
-   "path": "spl/pictures/spiral.spl",
-   "about": "Follow a single stripe all the way round. Switch Spiral off and see which stripes close into rings.",
-   "icon": "vidSpiral"
-  },
-  {
-   "id": "sundown",
-   "name": "SUNDOWN",
-   "path": "spl/pictures/sundown.spl",
-   "about": "Set the sun behind a title. Switch on the reflection and raise the swell to break up its edge.",
-   "icon": "vidSunrise"
-  },
-  {
-   "id": "surf",
-   "name": "SURF",
-   "path": "spl/pictures/surf.spl",
-   "about": "Hold the colours. Let the waves slide under a title. Stop the waves and let the colours roll.",
-   "icon": "shCurve"
-  },
-  {
-   "id": "title-card",
-   "name": "TITLE",
-   "path": "spl/pictures/title-card.spl",
-   "about": "A slash starts a second line. Try a wide face for a short title or a narrow one for a long name.",
-   "icon": "shText"
-  },
-  {
    "id": "title",
    "name": "MOVING TITLE",
    "path": "spl/pictures/title.spl",
    "about": "Watch the marker turn at each corner. Move a point in motion.path and preview the new route.",
    "icon": "pVid"
-  },
-  {
-   "id": "tunnel",
-   "name": "THROUGH THE TUBE",
-   "path": "spl/pictures/tunnel.spl",
-   "about": "Watch the checks stretch as they approach. Switch to rings. Which motion disappears?",
-   "icon": "vidStadium"
   },
   {
    "id": "tv-ident",
@@ -6388,7 +6071,7 @@
    "id": "tv-news",
    "name": "EVENING NEWS",
    "path": "spl/pictures/tv-news.spl",
-   "about": "A wire globe turns behind the headline. Hold the title long enough to read it aloud twice.",
+   "about": "Two rings turn behind a headline. Read the words aloud twice.",
    "icon": "quarterTurn",
    "gallery": "1980s Broadcast"
   },
@@ -6399,27 +6082,6 @@
    "about": "A programme card for the break between shows. Type the three titles in Preview. Set the times in Script.",
    "icon": "eqBands",
    "gallery": "1980s Broadcast"
-  },
-  {
-   "id": "wipe-cascade",
-   "name": "CASCADE WIPE",
-   "path": "spl/pictures/wipe-cascade.spl",
-   "about": "Eight strips slide in one after another. For four broad steps, change 8 to 4 and 16 to 37.",
-   "icon": "stairs"
-  },
-  {
-   "id": "wipe-chevron",
-   "name": "CHEVRON WIPE",
-   "path": "spl/pictures/wipe-chevron.spl",
-   "about": "A point leads the shot in from the left. Change 192 and 128 to 224 and 64 for a flatter bend.",
-   "icon": "quarterTurn"
-  },
-  {
-   "id": "wipe-ribbons",
-   "name": "RIBBON WIPE",
-   "path": "spl/pictures/wipe-ribbons.spl",
-   "about": "Three slanted ribbons sweep together. Change 768 to 512 for two.",
-   "icon": "eqBands"
   }
  ],
  "courses": [

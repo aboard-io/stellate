@@ -125,7 +125,7 @@ struct Measure {
         if (kit) { tr.set("mode", Json(3)); tr.set("kit", item["kit"]); }
         else { tr.set("mode", Json(0)); tr.set("patch", item["patch"]); if (speaks(item)) tr.set("lyric", item["lyric"]); }
         for (const char* k : { "micro", "tables" }) if (item[k].isArray()) song.set(k, item[k]); // (a rack's own designs, which its patch only names)
-        st->setSong(song);
+        st->setSong(song, true);
         Engine& e = st->engine();
         std::vector<float> L(BLOCK), R(BLOCK);
         meas::LoudnessMeter mm(SR);
@@ -147,7 +147,7 @@ struct Measure {
         Json& tr = song.find("tracks")->at(0);
         tr.set("patch", patch);
         if (ins) { Json i = *ins; i.set("mix", Json(100)); i.set("gain", Json(0)); Json l = Json::array(); l.push(i); tr.set("inserts", l); }
-        st->setSong(song);
+        st->setSong(song, true);
         Engine& e = st->engine();
         std::vector<float> L(BLOCK), R(BLOCK);
         meas::LoudnessMeter mm(SR);
@@ -163,7 +163,7 @@ struct Measure {
     struct SongLoud { double whole; std::vector<double> tracks; std::vector<int> roles; double limP99 = 0; };
     SongLoud song(const Json& song, double maxSecs) const {
         auto st = fresh();
-        st->setSong(song);
+        st->setSong(song, true);
         Engine& e = st->engine();
         std::vector<float> L(BLOCK), R(BLOCK);
         std::vector<std::vector<float>> to(size_t(2 * numTracks), std::vector<float>(BLOCK));

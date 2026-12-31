@@ -92,12 +92,13 @@ const reach = (k, t) => { const [w, d] = t ? sizeOf(t) : k.size; return Math.hyp
 
 // ----------------------------------------------------------------------- toothed wheels (thing.spl's `gear`): one step of a rim is a
 // sixteenth wherever it is, so wheels that touch pass the same step, and wheels on one belt turn as often as each other
+const requiredKind = (/** @type {string} */ id) => { const k = kind(id); if (!k) throw new TypeError('Unknown kind ' + id); return k; };
 /** how many steps round a gear is @param {Pick<TThing, 'kind' | 'set'>} t */
-const steps = t => { const k = kind(t.kind), g = k?.gear; if (!g) return 0; if (typeof g.steps === 'number') return g.steps; const d = dial(k, g.steps); return d ? meant(d, value(t, g.steps)) : 0; };
+const steps = t => { const k = requiredKind(t.kind), g = k.gear; if (!g) return 0; if (typeof g.steps === 'number') return g.steps; const d = dial(k, g.steps); return d ? meant(d, value(t, g.steps)) : 0; };
 /** how far its teeth are from its middle @param {Pick<TThing, 'kind' | 'set'>} t */
-const rim = t => { const g = kind(t.kind)?.gear; return g ? steps(t) * g.step / (2 * Math.PI) : 0; };
+const rim = t => { const g = requiredKind(t.kind).gear; return g ? steps(t) * g.step / (2 * Math.PI) : 0; };
 /** how far out what stands at its rim is: a small wheel has a long arm, so drums stand in line. World.h has it too @param {Pick<TThing, 'kind' | 'set'>} t */
-const arm = t => Math.max(kind(t.kind)?.gear?.reach ?? 9.2, rim(t));
+const arm = t => Math.max(requiredKind(t.kind).gear?.reach ?? 9.2, rim(t));
 /** a television is as large and as high as it was made: its pole, and its case as it leans (ui/table/things/screen/look.js draws it so) @param {Pick<TThing, 'kind' | 'set'>} t @returns {{ solids: TableSolidSpec[], size: [number, number, number] }} */
 const screened = t => {
   const k = kind(t.kind), v = (/** @type {string} */ id) => { const d = dial(k, id); return d ? meant(d, value(t, id)) : 0; }, w = v('SIZE'), h = w * 9 / 16, y = Math.max(v('RISE'), h / 2 + 5), deep = t.kind === 'cloth' ? 3 : Math.min(19, w * 0.42) + 3.4, s = clamp(w / 44, 0.75, 2), a = Math.abs(v('LEAN')) * Math.PI / 180;
@@ -168,7 +169,7 @@ const consoleParts = k => {
 };
 /** its solids: those that stand at its rim, and the wheel itself @param {Pick<TThing, 'kind' | 'set' | 'box' | 'horn'>} t @returns {TableSolidSpec[]} */
 const solidsOf = t => {
-  const k = kind(t.kind); if (!k) return [];
+  const k = requiredKind(t.kind);
   const g = k.gear;
   if (t.kind === 'desk') return consoleParts(k);
   if (t.kind === 'robot') return k.solids.slice(0, 4);
@@ -192,7 +193,7 @@ const solidsOf = t => {
 };
 /** how large it stands, about its middle @param {Pick<TThing, 'kind' | 'set' | 'box' | 'horn'>} t @returns {[number, number, number]} */
 const sizeOf = t => {
-  const k = kind(t.kind); if (!k) return [0, 0, 0];
+  const k = requiredKind(t.kind);
   if (t.kind === 'desk') return [deskWidth(), k.size[1], k.size[2]];
   if (t.kind === 'projector') return projected(t).size;
   if (t.kind === 'screen' || t.kind === 'cloth') return screened(t).size;
@@ -202,10 +203,10 @@ const sizeOf = t => {
   return [2 * far, Math.max(2 * r, k.gear.rim.length ? 16 : 0), k.size[2]];
 };
 const MESH = 0.25, NEAR = 2.2; // cm: how far from just touching two rims still turn each other, and from where one put down falls into the other's teeth
-const geared = (/** @type {TState} */ s) => s.things.filter(t => !!kind(t.kind)?.gear);
+const geared = (/** @type {TState} */ s) => s.things.filter(t => !!requiredKind(t.kind).gear);
 /** its rims: { x, y (the middle, on the table), r, k (how far it goes for a step of the thing's own) }. A gear has one, a set of step gears
  *  (thing.spl's `arbor`) one on each arbor, and all of those turn the same way @param {TThing} t @returns {TRim[]} */
-const rims = t => { const g = kind(t.kind)?.gear, r = rim(t); if (!g) return []; if (!g.arbors.length) return [{ x: t.x, y: t.y, r, k: 1 }]; const a = t.turn * Math.PI / 180, c = Math.cos(a), n = Math.sin(a); return g.arbors.map(q => ({ x: t.x + q[0] * c - q[1] * n, y: t.y + q[0] * n + q[1] * c, r, k: q[2] })); };
+const rims = t => { const g = requiredKind(t.kind).gear, r = rim(t); if (!g) return []; if (!g.arbors.length) return [{ x: t.x, y: t.y, r, k: 1 }]; const a = t.turn * Math.PI / 180, c = Math.cos(a), n = Math.sin(a); return g.arbors.map(q => ({ x: t.x + q[0] * c - q[1] * n, y: t.y + q[0] * n + q[1] * c, r, k: q[2] })); };
 /** every rim of one against every rim of the other, the nearest to touching first: { off (cm between them), i, j, p, q } @param {TThing} a @param {TThing} b @returns {TBite[]} */
 const bites = (a, b) => { const other = rims(b); return rims(a).flatMap((p, i) => other.map((q, j) => ({ off: Math.hypot(p.x - q.x, p.y - q.y) - p.r - q.r, i, j, p, q }))).sort((m, n) => Math.abs(m.off) - Math.abs(n.off)); };
 /** what turns what: slot -> { root, ratio (how far its rim goes for a step of the root's), sign (which way round), by (the wheel it has it from), on (which rim of its own, in which of that one's), jam }.
@@ -214,7 +215,7 @@ const trains = s => {
   /** @type {Record<number, TTrain>} */ const out = {};
   const g = geared(s);
   const drives = (/** @type {TThing} */ t) => {
-    const gr = kind(t.kind)?.gear;
+    const gr = requiredKind(t.kind).gear;
     return gr?.drives ? 0 : s.strings.some(q => { const src = at(s, q[0]); return !!q[5] && q[2] === t.slot && !!src && !kind(src.kind)?.gear; }) ? 1 : gr?.alone ? 2 : 3;
   }; // (a machine with a weight inside turns the plain wheels it touches)
   for (const first of [...g].sort((a, b) => drives(a) - drives(b) || a.slot - b.slot)) {
@@ -236,9 +237,9 @@ const trains = s => {
         if (!had) { out[b.slot] = { root: first.slot, ratio, sign, by: a.slot, on: teeth || [0, 0], belt: !teeth, jam: false }; all.push(b); } else if (had.sign !== sign || Math.abs(had.ratio - ratio) > 1e-6) jam = true;
       }
     }
-    if (all.filter(t => kind(t.kind)?.gear?.drives).length > 1) jam = true; // (two that each want to turn the other hold one another fast)
+    if (all.filter(t => requiredKind(t.kind).gear?.drives).length > 1) jam = true; // (two that each want to turn the other hold one another fast)
     if (jam) for (const t of all) { const ot = out[t.slot]; if (ot) Object.assign(ot, { jam: true, ratio: 0 }); }
-    if (!all.some(t => kind(t.kind)?.gear?.drives)) { // (what no drive turns stands the way round it last did: `sided`)
+    if (!all.some(t => requiredKind(t.kind).gear?.drives)) { // (what no drive turns stands the way round it last did: `sided`)
       const way = first.side || (all.length === 1 ? -1 : 1);
       if (way !== firstT.sign) for (const t of all) { const ot = out[t.slot]; if (ot) ot.sign *= -1; }
     }
@@ -249,9 +250,9 @@ const trains = s => {
  *  own mirror image. Only a drive says which way a wheel goes; the first of those without one keeps what is to be kept
  *  @param {TState} was @param {TState} now @returns {TState} */
 const sided = (was, now) => {
-  if (!was.things.some(t => t.side || kind(t.kind)?.gear)) return now;
+  if (!was.things.some(t => t.side || requiredKind(t.kind).gear)) return now;
   const bare = { ...now, things: now.things.map(t => { if (!t.side) return t; const { side, ...rest } = t; void side; return rest; }) }, before = trains(was), after = trains(bare);
-  return { ...bare, things: bare.things.map(t => { const a = after[t.slot], b = at(was, t.slot)?.kind === t.kind ? before[t.slot] : undefined; return !a || !b || a.root !== t.slot || kind(t.kind)?.gear?.drives || a.sign === b.sign ? t : (({ pins, ...rest }) => ({ ...rest, side: b.sign, ...(pins ? { pins } : {}) }))(t); }) /* (in the order `state` writes it, so that the same table is the same text) */ };
+  return { ...bare, things: bare.things.map(t => { const a = after[t.slot], b = at(was, t.slot)?.kind === t.kind ? before[t.slot] : undefined; return !a || !b || a.root !== t.slot || requiredKind(t.kind).gear?.drives || a.sign === b.sign ? t : (({ pins, ...rest }) => ({ ...rest, side: b.sign, ...(pins ? { pins } : {}) }))(t); }) /* (in the order `state` writes it, so that the same table is the same text) */ };
 };
 /** a wheel put down close to others: the place where its teeth are in theirs, or where it is @param {TState} s @param {TThing} t @param {readonly TableSolidSpec[]} loop @returns {[number, number]} */
 const meshed = (s, t, loop) => {
@@ -273,7 +274,7 @@ const meshed = (s, t, loop) => {
 };
 /** the table after some of it has moved, every moved wheel in the teeth it was put against @param {TState} s @param {number[]} slots @param {readonly TableSolidSpec[]} loop @returns {TState} */
 const tooth = (s, slots, loop) => {
-  for (const slot of slots) { const t = at(s, slot); if (!t || !kind(t.kind)?.gear) continue; const [x, y] = meshed(s, t, loop); if (x !== t.x || y !== t.y) s = state({ ...s, things: s.things.map(o => (o.slot === slot ? { ...o, x, y } : o)) }, loop); }
+  for (const slot of slots) { const t = at(s, slot); if (!t || !requiredKind(t.kind).gear) continue; const [x, y] = meshed(s, t, loop); if (x !== t.x || y !== t.y) s = state({ ...s, things: s.things.map(o => (o.slot === slot ? { ...o, x, y } : o)) }, loop); }
   return s;
 };
 /** a wheel of another size in the same train: it and all beyond it move in or out along the lines they stood on @param {TState} was @param {TState} s @param {readonly TableSolidSpec[]} loop @returns {TState} */
@@ -362,7 +363,7 @@ const belts = s => s.strings.filter(q => !!q[5]).flatMap(q => {
 });
 /** wheels in each other's teeth that something is in the way of go aside together, all as they stood, where there is room for that @param {TState} s @param {TableBody[]} was @param {TableBody[]} now @returns {TableBody[]} */
 const together = (s, was, now) => {
-  const gone = s.things.filter((t, i) => !!kind(t.kind)?.gear && now[i] !== was[i]); if (!gone.length) return now;
+  const gone = s.things.filter((t, i) => !!requiredKind(t.kind).gear && now[i] !== was[i]); if (!gone.length) return now;
   const train = trains(s), out = now.slice(), after = trains({ ...s, things: s.things.map((t, i) => { const ni = now[i]; return ni ? { ...t, x: r1(ni.x), y: r1(ni.y) } : t; }) });
   /** @type {Set<number>} */ const roots = new Set();
   for (const t of gone) { const tr = train[t.slot]; if (tr) roots.add(tr.root); }
@@ -523,7 +524,7 @@ const cams = [
 ];
 /** a worn piano as its engine half would tell it (PreparedPiano's tell() and more()), for while no engine does: nothing has sounded yet @param {TThing} t @returns {TableWornInfo} */
 const asWorn = t => {
-  const k = kind(t.kind), wear = k?.wear;
+  const k = requiredKind(t.kind), wear = k.wear;
   if (wear) {
     /** @type {number[]} */ const told = Array(15).fill(0);
     /** @type {Map<string, number>} */ const next = new Map();
@@ -696,7 +697,7 @@ const rests = (s, slot) => (s.thrown || []).filter(q => q[1] === slot).map(q => 
   return [q[2], q[3], q[4] - (Math.abs(X[1]) * w + Math.abs(Y[1]) * h + Math.abs(Z[1]) * d) / 2, over(Math.cos(a), Math.sin(a)), over(-Math.sin(a), Math.cos(a)), a, grams, (s.thrown || []).indexOf(q)].map(v => Math.round(v * 1000) / 1000);
 });
 /** whether it can be ruined, in the engine's bodies or in its own way */
-const hurts = (/** @type {TKind | null | undefined} */ k) => !!(k && (k.wears || k.breaks));
+const hurts = (/** @type {TKind | null | undefined} */ k) => { if (!k) throw new TypeError('Missing kind'); return !!(k.wears || k.breaks); };
 /** @param {TKind} k @param {Partial<TThing>} t */
 const worn_ = (k, t) => { if (!hurts(k)) return {}; const l = k.wears ? wearing(t.worn, k.wear || null) : [], m = clamp(num(t.mends, 0) | 0, 0, 1e6); return { ...(l.length ? { worn: l } : {}), ...broken_(k, t.broken), ...(m ? { mends: m } : {}) }; };
 /** what is made of something else than usual: { PART: material, 'PART.3': material of the third one alone } @param {TKind} k @param {Partial<TThing>} t */
@@ -713,7 +714,7 @@ const madeOf = (k, t) => {
   return Object.keys(l).length ? { made: l } : {};
 };
 /** the material of a part, of the one by this number if there are several @param {TThing} t @param {string} part @param {number} [one] @returns {string} */
-const material = (t, part, one) => (one != null && t.made?.[part + '.' + one]) || t.made?.[part] || kind(t.kind)?.made?.find(q => q.part === part)?.of[0] || '';
+const material = (t, part, one) => (one != null && t.made?.[part + '.' + one]) || t.made?.[part] || requiredKind(t.kind).made?.find(q => q.part === part)?.of[0] || '';
 /** @param {TKind} k @param {Partial<TThing>} t */
 const rolled = (k, t) => { const r = k.roll ? paper(t.roll) : null; return r ? { roll: r } : {}; };
 /** the room about it (docs/ROOM.md): how wide, deep and high in cm, what its walls are, and how much of it is heard: 0 the near microphones alone, 100 the pair alone. null: there is none @param {unknown} q @returns {TableRoomBox | null} */
@@ -937,14 +938,14 @@ const walked = w => [0, 1].map(m => {
   }
   return out.sort((a, b) => a[0] - b[0]).slice(0, WALK);
 });
-/** @param {TState | null | undefined} s @param {number} slot @returns {TThing | null} */
-const at = (s, slot) => s?.things?.find(t => t.slot === slot) || null;
+/** @param {TState} s @param {number} slot @returns {TThing | null} */
+const at = (s, slot) => s.things.find(t => t.slot === slot) || null;
 // Number like names in floor order once for all the rows of a view.
 /** @type {WeakMap<object, { tracks: Track[] | undefined, names: Map<number, string> }>} */
 const labels = new WeakMap();
 /** @param {TThing} t */
 const titleOf = t => {
-  const k = kind(t.kind); if (!k) return t.kind;
+  const k = requiredKind(t.kind);
   const d = k.pins ? dial(k, 'STRIKES') : null;
   if ((t.kind === 'singer' || t.kind === 'baritone') && root.S88Tabletop?.stands) {
     const stands = root.S88Tabletop.stands;
@@ -1031,11 +1032,11 @@ const put = (s, slot, more, loop = []) => state({ ...s, things: s.things.map(t =
 const grown = (s, slot, more, loop) => {
   const t = at(s, slot); if (!t) return state(s, loop);
   const next = { ...s, things: s.things.map(o => (o === t ? { ...t, ...more } : o)) }, now = at(next, slot);
-  return kind(t.kind)?.gear && now && steps(now) !== steps(t) ? resized(s, next, loop) : state(next, loop);
+  return requiredKind(t.kind).gear && now && steps(now) !== steps(t) ? resized(s, next, loop) : state(next, loop);
 };
 /** what the rod of a cam leans on: { slot, key (the dial it moves), x, y (its end) }, or with no slot when nothing stands there. null for what has no rod @param {TState} s @param {TThing} t */
 const leans = (s, t) => {
-  const k = kind(t.kind); if (!k?.lever) return null;
+  const k = requiredKind(t.kind); if (!k.lever) return null;
   const a = t.turn * Math.PI / 180, d = arm(t) + k.lever, x = t.x + Math.cos(a) * d, y = t.y + Math.sin(a) * d;
   /** @type {TThing | null} */ let best = null; let near = LEANS;
   for (const o of s.things) {
@@ -1064,7 +1065,7 @@ const rods = song => {
 const LEANS = 5; // cm: from how near the end of a rod reaches what it pushes
 /** what a pin of so high a place on a comb plays, as a note; null for a wheel that lifts a hammer (Comb.h, noteOf) @param {TThing} t @param {number} high @param {SongData | null | undefined} song */
 const noteAt = (t, high, song) => {
-  const k = kind(t.kind);
+  const k = requiredKind(t.kind);
   const v = (/** @type {string} */ id) => { const d = dial(k, id); return d ? meant(d, value(t, id)) : 0; };
   if (!k?.pins || !dial(k, 'TEETH')) return null;
   const n = v('TEETH'), toothIdx = clamp(Math.floor(high / 100 * n - 0.005), 0, n - 1), l = root.S88?.scaleSteps?.(song?.scale || '') || [0, 2, 4, 5, 7, 9, 11], d = v('DEGREE') - 1 + toothIdx;
@@ -1077,7 +1078,7 @@ const wheel = (s, slot) => { const t = at(s, slot); return !t ? why('not-there')
 const references = (/** @type {string} */ id) => id==='screen' ? ['SHOWS'] : id==='camera'
   ? ['AIM', ...(kind(id)?.dials || []).filter(d => d.id.endsWith('FROM')).map(d => d.id)] : [];
 
-/** @typedef {{ slot?: number, kind?: string, preset?: string, x?: number, y?: number, z?: number, turn?: number, value?: unknown, key?: string, name?: string, set?: Record<string, number>, step?: number, to?: number, high?: number, list?: unknown, wheels?: Record<number, { pins?: unknown, count?: number, set?: Record<string, number> }>, lanes?: Record<string, unknown>, count?: number, over?: number, swing?: number, what?: string, along?: number, part?: string, of?: string, one?: number, which?: number, how?: number, broken?: unknown, roll?: unknown, at?: number, size?: number, when?: number, from?: unknown, way?: unknown, spin?: unknown, lies?: unknown[], instead?: number | string, belt?: boolean, fromEnd?: number, toEnd?: number, level?: number, string?: number, k?: number, grams?: number, direct?: boolean, off?: boolean, w?: number, d?: number, h?: number, walls?: string, mix?: number, things?: [number, number, number, number][], mics?: [number, number, number][], held?: boolean }} TActArgs */
+/** @typedef {{ slot?: number, kind?: string, preset?: string, x?: number, y?: number, z?: number, turn?: number, value?: unknown, key?: string, name?: string, set?: Record<string, number>, step?: number, to?: number, high?: number, list?: unknown, wheels?: Record<number, { pins?: unknown, count?: number, set?: Record<string, number> }>, lanes?: Record<string, (number | number[])[]>, count?: number, over?: number, swing?: number, what?: string, along?: number, part?: string, of?: string, one?: number, which?: number, how?: number, broken?: unknown, roll?: unknown, at?: number, size?: number, when?: number, from?: unknown, way?: unknown, spin?: unknown, lies?: unknown[], instead?: number | string, belt?: boolean, fromEnd?: number, toEnd?: number, level?: number, string?: number, k?: number, grams?: number, direct?: boolean, off?: boolean, w?: number, d?: number, h?: number, walls?: string, mix?: number, things?: [number, number, number, number][], mics?: [number, number, number][], held?: boolean }} TActArgs */
 /** @typedef {(s: TState, a: TActArgs, loop?: readonly TableSolidSpec[]) => TState | string} TActFn */
 /** @type {Record<string, TActFn>} */
 const ACTS = {
@@ -1264,7 +1265,7 @@ const ACTS = {
   },
   /** a part of another material: all of them, or the one by its number */
   make(s, a) {
-    const t = at(s, a.slot ?? -1), q = t && kind(t.kind)?.made?.find(x => x.part === a.part); if (!t) return why('not-there'); if (!q || typeof a.of !== 'string' || !q.of.includes(a.of) || (a.one != null && !(a.one >= 0 && a.one < (q.many ?? 1)))) return why('not-made');
+    const t = at(s, a.slot ?? -1), q = t && requiredKind(t.kind).made?.find(x => x.part === a.part); if (!t) return why('not-there'); if (!q || typeof a.of !== 'string' || !q.of.includes(a.of) || (a.one != null && !(a.one >= 0 && a.one < (q.many ?? 1)))) return why('not-made');
     const rest = Object.fromEntries(Object.entries(t.made || {}).filter(([k]) => a.one != null ? k !== q.part + '.' + a.one : k !== q.part && !k.startsWith(q.part + '.')));
     return put(s, t.slot, { made: { ...rest, [q.part + (a.one != null ? '.' + a.one : '')]: a.of } });
   },
@@ -1573,5 +1574,8 @@ const runTransform = (/** @type {TThing | null | undefined} */ thing, /** @type 
   return root.S88Transforms.run(thing.transform, notes, ctx).notes;
 };
 // loop(song): the solids of the song's tape about its machine; ui/os/app/tabletop.js, which can lay a tape, gives it
-Reflect.set(root, 'S88Tabletop', { STYLES, seqKinds, seqLimits, cableError, shards, hurts, carried, lying: lyingAt, finishes: g_(root, 'S88RoomFinishes'), loop: null, near: Solid.near, ID: 'tabletop', MOST, THINGS, START, kind, dial, meant, asked, shown, state, bodies, belts, at, namesOf, value, reach, steps, rim, rims, leans, rods, noteAt, arm, onCastors, solidsOf, sizeOf, cased, lift, frame, TRAY, trains, sided, pegs, clamp, LAID, LAY, KEYS, WORN, BREAKS, SINGER_BREAKS, LEGS, HOLES, THROWS, rests, paper, holes, punched, more, asWorn, WANTS, fits, plain, playable, called, slotFor, material, acts: ACTS, WALLS, fresh, spec, insert, price, clone, setTransform, runTransform });
+/** @type {{ S88Tabletop: Pick<S88TabletopApi, 'MOST' | 'LAID' | 'HOLES' | 'clamp' | 'near'> }} */
+const g = root;
+const api = { STYLES, seqKinds, seqLimits, cableError, shards, hurts, carried, lying: lyingAt, finishes: g_(root, 'S88RoomFinishes'), loop: null, near: Solid.near, ID: 'tabletop', MOST, THINGS, START, kind, dial, meant, asked, shown, state, bodies, belts, at, namesOf, value, reach, steps, rim, rims, leans, rods, noteAt, arm, onCastors, solidsOf, sizeOf, cased, lift, frame, TRAY, trains, sided, pegs, clamp, LAID, LAY, KEYS, WORN, BREAKS, SINGER_BREAKS, LEGS, HOLES, THROWS, rests, paper, holes, punched, more, asWorn, WANTS, fits, plain, playable, called, slotFor, material, acts: ACTS, WALLS, fresh, spec, insert, price, clone, setTransform, runTransform };
+g.S88Tabletop = api;
 })();

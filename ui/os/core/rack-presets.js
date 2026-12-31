@@ -36,7 +36,8 @@ const short = (/** @type {string} */ s) => { let a = 0xdeadbeef, b = 0x41c6ce57;
 /** what every setting of track T's instrument comes to: its knobs, cords, modules and what moves it. Not its name, and not the track's effects
  * @param {Song} song @param {number} t */
 const sumOf = (song, t) => {
-  const x = on(song, t), tr = song.tracks[t]; if (!x || !tr) return '';
+  const x = on(song, t); if (!x) return '';
+  const tr = song.tracks[t]; if (!tr) return '';
   const own = x.machine ? tr.kit : x.a.kind === 'studio' ? tr.host : tr.patch;
   const from = x.a.kind === 'rack' ? song.micro?.[x.a.design] : own;
   const had = own && typeof own === 'object' ? sums.get(own) : undefined;

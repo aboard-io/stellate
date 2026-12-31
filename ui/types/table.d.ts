@@ -1668,7 +1668,7 @@ interface TapeTableState {
   tape?: unknown;
   heads: TapeHeadItem[];
   things: TapeThingItem[];
-  way?: unknown[];
+  way?: number[];
 }
 
 interface TableTapedMachine {
@@ -1717,33 +1717,15 @@ interface TapeHangInfo {
   off: number;
 }
 
-interface TapeSolvedPart {
-  z0: number;
-  z1: number;
-  x0: number;
-  y0: number;
-  x1: number;
-  y1: number;
-  cx?: number;
-  cy?: number;
-  len: number;
-  from: number;
-  arc?: boolean;
-  turn?: number;
-  sag?: number;
-  hang?: boolean;
-  hung?: number;
-  low?: number;
-  k?: number;
-  h0?: TapeHangInfo;
-  h1?: TapeHangInfo;
-}
-
-interface TapeSolvedPath {
-  length: number;
-  parts: TapeSolvedPart[];
-  rubs?: Array<{ at: number; on: number }>;
-}
+type TapeArcPart = { arc: true, k: number, cx: number, cy: number, r: number, side?: number, a: number, turn: number, from: number, len: number, z0: number, z1: number, layer?: number, hang?: boolean, sag?: number, low?: number };
+type TapeLinePart = { arc: false, k: number, x0: number, y0: number, x1: number, y1: number, z0: number, z1: number, from: number, len: number, hung?: number, sag?: number, low?: number };
+interface TapeHang { k: number; c: number[]; m: number[]; mid: number[]; half: number; r: number; flat: boolean; size: number; off: number }
+type TapePathPart = (TapeArcPart | TapeLinePart) & { h0?: TapeHang; h1?: TapeHang; hung?: number };
+type TapeGeometry = { length: number; parts: TapePathPart[] };
+type TapeVisit = { id: number, k: number, s: number, l: number, own: boolean, i: number, from: number, len: number, begins: number, arc: number, at: number };
+type TapeRub = { k: number, at: number, on: number, len: number, press: number, dir: number, face: number };
+type TapeSolvedPath = { length: number, parts: TapePathPart[], at: number[], side: number[], more: { k: number, at: number }[], touch: boolean[], visits: TapeVisit[], rubs: TapeRub[], pull?: number };
+type TapeSolvedPart = TapePathPart;
 
 interface TapeBody {
   x0: number;
@@ -1770,7 +1752,7 @@ interface S88TapePathApi {
   round(t: TapeHeadItem | TapeThingItem): TapeBody;
   between(a: TapeBody, b: TapeBody): number;
   solve(tape: TapeTableState): TapeSolvedPath;
-  point(p: TapeSolvedPath, s: number): { x: number; y: number; z: number; ux?: number; uy?: number; climb?: number };
+  point(p: TapeGeometry, s: number): { x: number; y: number; z: number; k: number; ux: number; uy: number; climb?: number };
   nearest(p: TapeSolvedPath, x: number, y: number, z?: number, range?: number): { s: number; d: number };
 }
 

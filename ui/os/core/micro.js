@@ -157,7 +157,6 @@
   const opId = (/** @type {string | number | undefined} */ x) => typeof x === 'string' ? (IDX[x] ?? -1) : typeof x === 'number' ? x : -1;
   const opDef = (/** @type {string | number | undefined} */ x) => { const id = opId(x); return id >= 0 ? OPS[id] : undefined; };
   const nArg = (/** @type {ArrayLike<string | number>} */ c, /** @type {number} */ i) => Number(c[i] ?? 0);
-  const u = (/** @type {ArrayLike<number>} */ a, /** @type {number} */ i) => a[i] ?? 0;
   // KEY can be unwired, and a spectrum block can read B implicitly.
   // Both the signal and the presence flag count as reads.
   /** @param {MicroProg | null | undefined} p */
@@ -175,7 +174,7 @@
   /** is scalar register x an input (read-only): P1..P4, SR, BPM, 1/SR, POS, P5..P16 (mc::isInput) */
   const isInput = (/** @type {number} */ x) => x < KIN || (x >= KP5 && x < KP5 + NKNOB - 4);
   /** a register's name in a listing: an input's, else Kn */
-  const kName = (/** @type {number} */ x) => x < KIN ? (INPUTS[x] ?? 'K' + x) : isInput(x) ? 'P' + (x - KP5 + 5) : 'K' + x;
+  const kName = (/** @type {number} */ x) => x < KIN ? INPUTS[x] : isInput(x) ? 'P' + (x - KP5 + 5) : 'K' + x;
   /** the price of a program's line memory (mc::linePrice): nothing for the first 6.4 seconds, a cycle each 0.4 after */
   const linePrice = (/** @type {number} */ secs) => secs > LINE_FREE + 1e-9 ? Math.floor((secs - LINE_FREE) / LINE_STEP - 1e-9) + 1 : 0;
   /** the scalar registers an instruction keeps from K b (mc::spanOf): BSTEP's and BPICK's by their stages */
@@ -185,7 +184,7 @@
     const o = OPS[c[0] ?? -1];
     /** @type {number[]} */ const rd = [];
     /** @type {number[]} */ const wr = [];
-    if (!o) return { rd, wr };
+    if (!o) throw new TypeError('Unknown opcode');
     const q = o[8] ? (c[4] ?? 0) | 0 : 0;
     if (o[2] === 'B') rd.push(c[2] ?? 0); if (o[3] === 'B') rd.push(c[3] ?? 0);
     switch (o[0]) {
@@ -404,7 +403,7 @@
     /** @param {string} k @param {number} x */
     const reg = (k, x) => k === 'B' ? 'B' + x : k === 'K' || k === 'W' ? kName(x) : k === 'Q' ? 'Q' + x : k === 'L' ? 'L' + x : k === 'V' ? 'V' + x : '';
     let inSample = false;
-    /** @type {Map<string, number>} */ const writers = new Map();
+    /** @type {Map<string | undefined, number>} */ const writers = new Map();
     /** @type {Map<number, number>} */ const lanes = new Map();
     return (p.code || []).map((c, i) => {
       const o = opDef(c[0]) ?? OPS[0];
@@ -414,7 +413,7 @@
       const nested = inSample;
       if (o[0] === 'SAMPLE') inSample = true;
       const fields = [reg(o[1], c1), reg(o[2], c2), reg(o[3], c3)];
-      const args = fields.filter(Boolean);
+      const args = fields.filter(/** @returns {x is string} */ x => !!x);
       const inputs = fields.filter((name, j) => name && (o[j + 1] === 'K' || (j > 0 && (o[j + 1] === 'B' || o[j + 1] === 'Q' || o[j + 1] === 'V'))));
       const f0 = fields[0] ?? '', f2 = fields[2] ?? '';
       if (o[0] === 'KIFNEG' || o[0] === 'KSEL') inputs.push(f0);
@@ -913,7 +912,7 @@
   }
 
   /** @param {MicroNode} n @param {string} name */
-  const P = (n, name) => { const d = NODES[n.type]?.params.find(p => p[0] === name); const v = n.p && n.p[name] != null ? +n.p[name] : d ? d[1] : 0; return d ? Math.min(d[3], Math.max(d[2], v)) : v; };
+  const P = (n, name) => { const type = NODES[n.type]; if (!type) throw new TypeError("Cannot read properties of undefined (reading 'params')"); const d = type.params.find(p => p[0] === name); const v = n.p && n.p[name] != null ? +n.p[name] : d ? d[1] : 0; return d ? Math.min(d[3], Math.max(d[2], v)) : v; };
   // The panel reads exactly the same transfer curve as the compiler.
   /** @param {MicroNode} n */
   function knobRange(n) {
@@ -923,10 +922,9 @@
 
   // design.dsp uses compact rows so a patch still looks like a patch in
   // Script. The catalog and Run both check it against the actual chip.
-  /** @param {object} a @param {{list:string,index:number}} [trace] @returns {MicroGraph} */
+  /** @param {{name?:unknown, about?:unknown, knobs?:unknown, defaults?:unknown, nodes?:unknown, wires?:unknown}} a @param {{list:string,index:number}} [trace] @returns {MicroGraph} */
   function patch(a,trace) {
-    const g = (/** @type {string} */ k) => Reflect.get(a, k);
-    const name = g('name'), about = g('about'), knobs = g('knobs'), defaults = g('defaults'), nodes = g('nodes'), wires = g('wires');
+    const {name, about, knobs, defaults, nodes, wires} = a;
     if (typeof name!=='string' || !name.trim() || name.length>24) throw Error('Give the patch a name of 1 to 24 characters.');
     if (about!=null && (typeof about!=='string' || about.length>160)) throw Error('Keep the patch description within 160 characters.');
     if (!Array.isArray(knobs) || knobs.length<4 || knobs.length>NKNOB || knobs.some(k=>typeof k!=='string' || !k.trim() || k.length>10))
@@ -1800,7 +1798,7 @@
     if (x > 24) x = 24;
     const n = Math.floor(x), y = (x - n - 0.5) * 0.6931471805599453;
     const e = 1 + y * (1 + y * (0.5 + y * (1.0 / 6 + y * (1.0 / 24 + y * (1.0 / 120 + y * (1.0 / 720 + y * (1.0 / 5040)))))));
-    return e * 1.4142135623730951 * u(P2, n + 24);
+    return e * 1.4142135623730951 * Number(P2[n + 24]);
   };
   /** @param {number} x */
   const foldTri = x => { let t = (x + 1) / 4; t -= Math.floor(t); return t < 0.5 ? 4 * t - 1 : 3 - 4 * t; };
@@ -1836,19 +1834,19 @@
       z = Math.abs(z) < 1e6 ? (Math.abs(z) < 1e-30 ? 0 : z) : z > 0 ? 1e6 : z < 0 ? -1e6 : 0;
       if (!met) { met = true; still = 9; x[1] = z; }
       if (z === x[1]) { if (still >= 9) return f(z, top); ++still; }
-      else { if (still >= 9) { x[2] = x[3] = x[4] = px = u(x, 1); const y = f(px, top); for (const q of v) q.fill(y); } still = 0; }
+      else { if (still >= 9) { x[2] = x[3] = x[4] = px = Number(x[1]); const y = f(px, top); for (const q of v) q.fill(y); } still = 0; }
       x[0] = z; let p = px, P = F(p, top); const v0 = v[0], v1 = v[1], last = v[2];
       if (!v0 || !v1 || !last) return 0;
       const d0 = NEAR_D[0], d1 = NEAR_D[1], d2 = NEAR_D[2], d3 = NEAR_D[3];
       for (let l = 0; l < 4; ++l) {
         const U = NEAR_U[l]; if (!U || !d0 || !d1 || !d2 || !d3) continue;
-        const q = U[0] * z + U[1] * u(x, 1) + U[2] * u(x, 2) + U[3] * u(x, 3) + U[4] * u(x, 4), Q = F(q, top), h = q - p;
+        const q = U[0] * z + U[1] * Number(x[1]) + U[2] * Number(x[2]) + U[3] * Number(x[3]) + U[4] * Number(x[4]), Q = F(q, top), h = q - p;
         const y = Math.abs(h) < 1e-4 ? f(0.5 * (q + p), top) : (Q - P) / h;
-        s[l] = y * u(d0, l) + u(v0, l) * u(d1, l) + u(v1, l) * u(d2, l) + u(last, l) * u(d3, l);
+        s[l] = y * Number(d0[l]) + Number(v0[l]) * Number(d1[l]) + Number(v1[l]) * Number(d2[l]) + Number(last[l]) * Number(d3[l]);
         last[l] = y; p = q; P = Q;
       }
-      px = p; x[4] = u(x, 3); x[3] = u(x, 2); x[2] = u(x, 1); x[1] = z; const popped = v.pop(); if (popped) v.unshift(popped);
-      return (u(s, 0) + u(s, 1)) + (u(s, 2) + u(s, 3));
+      px = p; x[4] = Number(x[3]); x[3] = Number(x[2]); x[2] = Number(x[1]); x[1] = z; const popped = v.pop(); if (popped) v.unshift(popped);
+      return (Number(s[0]) + Number(s[1])) + (Number(s[2]) + Number(s[3]));
     };
   };
   // (BVCO) a step and a corner rounded over four samples: the engine's (Shaper.h, Corner), a row for each of the four
@@ -1907,9 +1905,9 @@
   const jacobi = (/** @type {number} */ u0, /** @type {number} */ k, /** @type {number} */ kc) => {
     if (k < 1e-12) return [Math.sin(u0), Math.cos(u0), 1];
     const a = [1], c = [k]; let b = kc, n = 0;
-    while (Math.abs(u(c, n)) > 1e-16 && n < 30) { const an = u(a, n); a.push((an + b) / 2); c.push((an - b) / 2); b = Math.sqrt(an * b); ++n; }
-    let ph = Math.pow(2, n) * u(a, n) * u0;
-    for (let i = n; i > 0; --i) ph = (ph + Math.asin(u(c, i) / u(a, i) * Math.sin(ph))) / 2;
+    while (Math.abs(Number(c[n])) > 1e-16 && n < 30) { const an = Number(a[n]); a.push((an + b) / 2); c.push((an - b) / 2); b = Math.sqrt(an * b); ++n; }
+    let ph = Math.pow(2, n) * Number(a[n]) * u0;
+    for (let i = n; i > 0; --i) ph = (ph + Math.asin(Number(c[i]) / Number(a[i]) * Math.sin(ph))) / 2;
     const s = Math.sin(ph); return [s, Math.cos(ph), Math.sqrt(1 - k * k * s * s)];
   };
   const ellF = (/** @type {number} */ phi, /** @type {number} */ k) => { const n = 2000, h = phi / n; let s = 0; for (let i = 0; i <= n; ++i) s += (i === 0 || i === n ? 1 : i & 1 ? 4 : 2) / Math.sqrt(1 - k * k * Math.sin(i * h) ** 2); return s * h / 3; };
@@ -1932,14 +1930,14 @@
   };
   const HB = [0.04536216434896102, 0.16808748123450207, 0.33714968797907374, 0.5223778543083537, 0.7080641363635384, 0.8974455911727738];
   /** @param {number} x @param {Float64Array} s @param {number} o @param {number} p */
-  const hbPath = (x, s, o, p) => { for (let j = 0; j < 3; ++j) { const a = u(HB, p + 2 * j), y = a * (x - u(s, o + 2 * j + 1)) + u(s, o + 2 * j); s[o + 2 * j] = x; s[o + 2 * j + 1] = y; x = y; } return x; };
+  const hbPath = (x, s, o, p) => { for (let j = 0; j < 3; ++j) { const a = Number(HB[p + 2 * j]), y = a * (x - Number(s[o + 2 * j + 1])) + Number(s[o + 2 * j]); s[o + 2 * j] = x; s[o + 2 * j + 1] = y; x = y; } return x; };
   // (spec 74) a half-band stage in s from o (13 numbers): n samples up to 2n, or 2n down to n; tiny states zeroed
   /** @param {Float64Array} s @param {number} o @param {Float64Array} x @param {number} n @param {Float64Array} y */
-  const hbUp = (s, o, x, n, y) => { for (let i = 0; i < n; ++i) { const v = u(x, i); y[2 * i] = hbPath(v, s, o, 0); y[2 * i + 1] = hbPath(v, s, o + 6, 1); } };
+  const hbUp = (s, o, x, n, y) => { for (let i = 0; i < n; ++i) { const v = Number(x[i]); y[2 * i] = hbPath(v, s, o, 0); y[2 * i + 1] = hbPath(v, s, o + 6, 1); } };
   /** @param {Float64Array} s @param {number} o @param {Float64Array} x @param {number} n @param {Float64Array} y */
-  const hbDown = (s, o, x, n, y) => { for (let i = 0; i < n; ++i) { const e = u(x, 2 * i), od = u(x, 2 * i + 1); y[i] = 0.5 * (hbPath(e, s, o, 0) + hbPath(u(s, o + 12), s, o + 6, 1)); s[o + 12] = od; } };
+  const hbDown = (s, o, x, n, y) => { for (let i = 0; i < n; ++i) { const e = Number(x[2 * i]), od = Number(x[2 * i + 1]); y[i] = 0.5 * (hbPath(e, s, o, 0) + hbPath(Number(s[o + 12]), s, o + 6, 1)); s[o + 12] = od; } };
   /** @param {Float64Array} s @param {number} o @param {number} n */
-  const flush = (s, o, n) => { for (let q = o; q < o + n; ++q) if (Math.abs(u(s, q)) < 1e-30) s[q] = 0; };
+  const flush = (s, o, n) => { for (let q = o; q < o + n; ++q) if (Math.abs(Number(s[q])) < 1e-30) s[q] = 0; };
   /** @typedef {{ buf: Float32Array, w: number }} DelayLine
    * @typedef {{ b0: number, b1: number, b2: number, a1: number, a2: number, z1: [number, number], z2: [number, number] }} Biquad */
   /** @param {DelayLine} l @param {number} v */
@@ -2040,7 +2038,7 @@
       const r=l.buf,n=r.length;
       const delay=!(d>=3)?3:Math.min(d,n-2),back=Math.ceil(delay),f=f32(back-delay);
       const i=(l.w+off+n-back)%n;
-      const a=u(r,i?i-1:n-1),b=u(r,i),c=u(r,(i+1)%n),e=u(r,(i+2)%n);
+      const a=Number(r[i?i-1:n-1]),b=Number(r[i]),c=Number(r[(i+1)%n]),e=Number(r[(i+2)%n]);
       const c1=f32(.5*f32(c-a)), c2=f32(f32(f32(a-f32(2.5*b))+2*c)-.5*e);
       const c3=f32(.5*f32(e-a)+f32(1.5*f32(b-c)));
       return f32(f32(f32(f32(f32(f32(c3*f)+c2)*f)+c1)*f)+b);
@@ -2050,7 +2048,7 @@
       const n = l.buf.length; d = !(d >= 1) ? 1 : d > n - 2 ? n - 2 : d;
       const i = Math.floor(d), fr = f32(d - i); let wo = l.w + off; if (wo >= n) wo -= n;
       let ia = wo + n - i; if (ia >= n) ia -= n;
-      const ib = ia === 0 ? n - 1 : ia - 1, a = u(l.buf, ia), b = u(l.buf, ib);
+      const ib = ia === 0 ? n - 1 : ia - 1, a = Number(l.buf[ia]), b = Number(l.buf[ib]);
       return f32(a + f32(f32(b - a) * fr));
     };
     // one instruction over a chunk of m0 samples (in a SAMPLE region: one, and B is the region's RB)
@@ -2062,89 +2060,89 @@
     const step = (ci, m0, i0, _bpm, pos16, inc16) => {
         const ins = code[ci], cc = memo[ci]; if (!ins || !cc) return;
         const [op, di, ai, bi, im, fl] = ins, ip = ci; // (cc: what it worked out last, kept from call to call, as the engine's)
-        const os = u(osf, ci), m = inReg ? 1 : os === 0 ? m0 : os <= 3 ? m0 << os : mlo, sr = os === 0 ? srate : os <= 3 ? srate * (1 << os) : srate / (1 << (os - 3));
+        const os = Number(osf[ci]), m = inReg ? 1 : os === 0 ? m0 : os <= 3 ? m0 << os : mlo, sr = os === 0 ? srate : os <= 3 ? srate * (1 << os) : srate / (1 << (os - 3));
         const o = OPS[op]; if (!o) return;
         const name = o[0], d = o[1] === 'B' && !o[5] ? buf(di) : ZERO_BUF; // (a block destination: KNOTE's a scalar, a vector's a V)
         const a = o[2] === 'B' ? buf(ai) : ZERO_BUF, b = o[3] === 'B' ? buf(bi) : ZERO_BUF;
-        const ka = o[2] === 'K' || o[2] === 'W' ? u(K, ai) : 0, kb = o[3] === 'K' || o[3] === 'W' ? u(K, bi) : 0, kd = di < NK ? di : 0;
+        const ka = o[2] === 'K' || o[2] === 'W' ? Number(K[ai]) : 0, kb = o[3] === 'K' || o[3] === 'W' ? Number(K[bi]) : 0, kd = di < NK ? di : 0;
         switch (name) {
           case 'KSET': K[kd] = im; break; case 'KMOV': K[kd] = ka; break; case 'KADD': K[kd] = ka + kb; break; case 'KSUB': K[kd] = ka - kb; break;
           case 'KMUL': K[kd] = ka * kb; break; case 'KDIV': K[kd] = kb === 0 ? 0 : ka / kb; break; case 'KMIN': K[kd] = mn(ka, kb); break;
           case 'KMAX': K[kd] = mx(ka, kb); break; case 'KADDI': K[kd] = ka + im; break; case 'KMULI': K[kd] = ka * im; break;
           case 'KPOW': K[kd] = ka < 0 ? 0 : Math.pow(ka, kb); break; case 'KSIN': K[kd] = sin2pi(ka); break; case 'KFLOOR': K[kd] = Math.floor(ka); break;
           case 'KCMP': K[kd]=compareValues(ka,kb,im); break;
-          case 'BCMP': for (let i=0;i<m;i++) d[i]=compareValues(u(a,i),u(b,i),im); break;
+          case 'BCMP': for (let i=0;i<m;i++) d[i]=compareValues(Number(a[i]),Number(b[i]),im); break;
           case 'KSEL': if (kb>0.5) K[kd]=ka; break;
-          case 'KIFNEG': if (u(K, kd) < 0) K[kd] = ka; break; case 'KLEN': K[kd] = L[ai] ? L[ai].buf.length : 0; break; case 'KLAST': if (m > 0) K[kd] = u(buf(ai), m - 1); break;
+          case 'KIFNEG': if (Number(K[kd]) < 0) K[kd] = ka; break; case 'KLEN': K[kd] = L[ai] ? L[ai].buf.length : 0; break; case 'KLAST': if (m > 0) K[kd] = Number(buf(ai)[m - 1]); break;
           case 'QLP': design(qAt(di), 0, ka, im, sr, floor); break; case 'QHP': design(qAt(di), 1, ka, im, sr, floor); break; case 'QAP': design(qAt(di), 2, ka, im, sr, floor); break;
           case 'BSET': for (let i = 0; i < m; ++i) d[i] = im; break;
           case 'BK': for (let i = 0; i < m; ++i) d[i] = ka; break;
-          case 'BMOV': for (let i = 0; i < m; ++i) d[i] = u(a, i); break;
-          case 'BADD': for (let i = 0; i < m; ++i) d[i] = u(a, i) + u(b, i); break;
-          case 'BSUB': for (let i = 0; i < m; ++i) d[i] = u(a, i) - u(b, i); break;
-          case 'BMUL': for (let i = 0; i < m; ++i) d[i] = u(a, i) * u(b, i); break;
-          case 'BADDK': for (let i = 0; i < m; ++i) d[i] = u(a, i) + kb; break;
-          case 'BMULK': for (let i = 0; i < m; ++i) d[i] = u(a, i) * kb; break;
-          case 'BADDI': for (let i = 0; i < m; ++i) d[i] = u(a, i) + im; break;
-          case 'BMULI': for (let i = 0; i < m; ++i) d[i] = u(a, i) * im; break;
-          case 'BMIN': for (let i = 0; i < m; ++i) d[i] = mn(u(a, i), u(b, i)); break;
-          case 'BMAX': for (let i = 0; i < m; ++i) d[i] = mx(u(a, i), u(b, i)); break;
-          case 'BCLIP': { const c = Math.abs(im); for (let i = 0; i < m; ++i) d[i] = cl(u(a, i), -c, c); break; }
-          case 'BABS': for (let i = 0; i < m; ++i) d[i] = Math.abs(u(a, i)); break;
-          case 'BTANH': for (let i = 0; i < m; ++i) d[i] = padeTanh(u(a, i)); break;
-          case 'BSAT': for (let i = 0; i < m; ++i) d[i] = sat3(u(a, i)); break;
-          case 'BSIN': for (let i = 0; i < m; ++i) d[i] = sin2pi(u(a, i)); break;
-          case 'BPHASE': { let ph = u(K, ai); for (let i = 0; i < m; ++i) { ph += kb; if (ph >= 1) ph -= 1; d[i] = ph; } if (!(ph >= 0 && ph < 1)) ph = 0; K[ai] = ph; break; }
+          case 'BMOV': for (let i = 0; i < m; ++i) d[i] = Number(a[i]); break;
+          case 'BADD': for (let i = 0; i < m; ++i) d[i] = Number(a[i]) + Number(b[i]); break;
+          case 'BSUB': for (let i = 0; i < m; ++i) d[i] = Number(a[i]) - Number(b[i]); break;
+          case 'BMUL': for (let i = 0; i < m; ++i) d[i] = Number(a[i]) * Number(b[i]); break;
+          case 'BADDK': for (let i = 0; i < m; ++i) d[i] = Number(a[i]) + kb; break;
+          case 'BMULK': for (let i = 0; i < m; ++i) d[i] = Number(a[i]) * kb; break;
+          case 'BADDI': for (let i = 0; i < m; ++i) d[i] = Number(a[i]) + im; break;
+          case 'BMULI': for (let i = 0; i < m; ++i) d[i] = Number(a[i]) * im; break;
+          case 'BMIN': for (let i = 0; i < m; ++i) d[i] = mn(Number(a[i]), Number(b[i])); break;
+          case 'BMAX': for (let i = 0; i < m; ++i) d[i] = mx(Number(a[i]), Number(b[i])); break;
+          case 'BCLIP': { const c = Math.abs(im); for (let i = 0; i < m; ++i) d[i] = cl(Number(a[i]), -c, c); break; }
+          case 'BABS': for (let i = 0; i < m; ++i) d[i] = Math.abs(Number(a[i])); break;
+          case 'BTANH': for (let i = 0; i < m; ++i) d[i] = padeTanh(Number(a[i])); break;
+          case 'BSAT': for (let i = 0; i < m; ++i) d[i] = sat3(Number(a[i])); break;
+          case 'BSIN': for (let i = 0; i < m; ++i) d[i] = sin2pi(Number(a[i])); break;
+          case 'BPHASE': { let ph = Number(K[ai]); for (let i = 0; i < m; ++i) { ph += kb; if (ph >= 1) ph -= 1; d[i] = ph; } if (!(ph >= 0 && ph < 1)) ph = 0; K[ai] = ph; break; }
           case 'BSLIDE': {
             for (let i=0;i<m;i++) d[i]=ka+(kb-ka)*((i0+i+1)/renderLength);
             if (i0+m===renderLength) d[m-1]=K[ai]=kb;
             break;
           }
-          case 'BGLIDE': { let g = u(K, ai); for (let i = 0; i < m; ++i) { g += (kb - g) * im; d[i] = g; } K[ai] = g; break; }
-          case 'BNOISE': { const v = u(K, ai); let sd = v >= 0 && v < 4294967296 ? v >>> 0 : 0; for (let i = 0; i < m; ++i) { sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0; d[i] = (sd >>> 8) / (1 << 23) - 1; } K[ai] = sd; break; }
-          case 'BLAG': { let g = u(K, bi); for (let i = 0; i < m; ++i) { g += (u(a, i) - g) * im; d[i] = g; } K[bi] = g; break; }
+          case 'BGLIDE': { let g = Number(K[ai]); for (let i = 0; i < m; ++i) { g += (kb - g) * im; d[i] = g; } K[ai] = g; break; }
+          case 'BNOISE': { const v = Number(K[ai]); let sd = v >= 0 && v < 4294967296 ? v >>> 0 : 0; for (let i = 0; i < m; ++i) { sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0; d[i] = (sd >>> 8) / (1 << 23) - 1; } K[ai] = sd; break; }
+          case 'BLAG': { let g = Number(K[bi]); for (let i = 0; i < m; ++i) { g += (Number(a[i]) - g) * im; d[i] = g; } K[bi] = g; break; }
           case 'BQGATE': case 'BQ': {
             const gBuf=name==='BQGATE'?buf(im&15):null, q=qAt(bi), c=(gBuf?im>>4:im)&1;
             for (let i=0;i<m;++i) {
-              if (gBuf && !(u(gBuf,i)>0)) { d[i]=u(a,i); continue; }
-              const x=f32(u(a,i)), y=q.b0*x+u(q.z1,c);
-              q.z1[c]=q.b1*x-q.a1*y+u(q.z2,c); q.z2[c]=q.b2*x-q.a2*y; d[i]=f32(y);
+              if (gBuf && !(Number(gBuf[i])>0)) { d[i]=Number(a[i]); continue; }
+              const x=f32(Number(a[i])), y=q.b0*x+Number(q.z1[c]);
+              q.z1[c]=q.b1*x-q.a1*y+Number(q.z2[c]); q.z2[c]=q.b2*x-q.a2*y; d[i]=f32(y);
             }
             break;
           }
-          case 'DCUBIC': { const l=lAt(bi); for (let i=0;i<m;++i) d[i]=cubicTap(l,u(a,i),i); break; }
-          case 'DTAP': { const l = lAt(bi); for (let i = 0; i < m; ++i) d[i] = tap(l, u(a, i), i); break; }
-          case 'DWRITE': { const l = lAt(di), N = l.buf.length; for (let i = 0; i < m; ++i) { let x = f32(u(a, i)); if (!(Math.abs(x) <= 1e30)) x = 0; l.buf[l.w] = x; if (++l.w === N) l.w = 0; } break; }
-          case 'BDIV': for (let i = 0; i < m; ++i) { const bv = u(b, i); d[i] = bv === 0 ? 0 : u(a, i) / bv; } break;
-          case 'BFLOOR': for (let i = 0; i < m; ++i) d[i] = Math.floor(u(a, i)); break;
-          case 'BROUND': for (let i = 0; i < m; ++i) { const av = u(a, i); d[i] = av < 0 ? -Math.round(-av) : Math.round(av); } break;
-          case 'BSEL': { const c = buf(im & 15); for (let i = 0; i < m; ++i) d[i] = u(c, i) > 0.5 ? u(a, i) : u(b, i); break; }
-          case 'BFN': for (let i = 0; i < m; ++i) d[i] = fn(im, u(a, i)); break;
+          case 'DCUBIC': { const l=lAt(bi); for (let i=0;i<m;++i) d[i]=cubicTap(l,Number(a[i]),i); break; }
+          case 'DTAP': { const l = lAt(bi); for (let i = 0; i < m; ++i) d[i] = tap(l, Number(a[i]), i); break; }
+          case 'DWRITE': { const l = lAt(di), N = l.buf.length; for (let i = 0; i < m; ++i) { let x = f32(Number(a[i])); if (!(Math.abs(x) <= 1e30)) x = 0; l.buf[l.w] = x; if (++l.w === N) l.w = 0; } break; }
+          case 'BDIV': for (let i = 0; i < m; ++i) { const bv = Number(b[i]); d[i] = bv === 0 ? 0 : Number(a[i]) / bv; } break;
+          case 'BFLOOR': for (let i = 0; i < m; ++i) d[i] = Math.floor(Number(a[i])); break;
+          case 'BROUND': for (let i = 0; i < m; ++i) { const av = Number(a[i]); d[i] = av < 0 ? -Math.round(-av) : Math.round(av); } break;
+          case 'BSEL': { const c = buf(im & 15); for (let i = 0; i < m; ++i) d[i] = Number(c[i]) > 0.5 ? Number(a[i]) : Number(b[i]); break; }
+          case 'BFN': for (let i = 0; i < m; ++i) d[i] = fn(im, Number(a[i])); break;
           case 'KFN': K[kd] = fn(im, ka); break;
           case 'BENV': {
-            let e = u(K, bi); const up = u(K, bi + 1), dn = u(K, bi + 2);
-            if (im) for (let i = 0; i < m; ++i) { const av = u(a, i); e = av > e ? av : e * dn; d[i] = e; }
-            else for (let i = 0; i < m; ++i) { const av = u(a, i); e += (av - e) * (av > e ? up : dn); d[i] = e; }
+            let e = Number(K[bi]); const up = Number(K[bi + 1]), dn = Number(K[bi + 2]);
+            if (im) for (let i = 0; i < m; ++i) { const av = Number(a[i]); e = av > e ? av : e * dn; d[i] = e; }
+            else for (let i = 0; i < m; ++i) { const av = Number(a[i]); e += (av - e) * (av > e ? up : dn); d[i] = e; }
             K[bi] = Math.abs(e) < 1e-30 ? 0 : e; break;
           }
           case 'QVAR': design(qAt(di), im, ka, Math.max(.1,Math.min(128,kb)), sr, floor); break;
           case 'QBP': design(qAt(di), 3, ka, im, sr, floor); break;
-          case 'NATIVE': { const a1 = buf(ai + 1), d1 = buf(di + 1); for (let i = 0; i < m; ++i) { const x = f32(u(a, i)), y = f32(u(a1, i)); d[i] = x; d1[i] = y; } break; }
+          case 'NATIVE': { const a1 = buf(ai + 1), d1 = buf(di + 1); for (let i = 0; i < m; ++i) { const x = f32(Number(a[i])), y = f32(Number(a1[i])); d[i] = x; d1[i] = y; } break; }
           case 'BVCO': {
             const q = im | 0, wave = q & 3, fmB = buf((q >> 4) & 15), sy = buf((q >> 8) & 15), pw = buf((q >> 12) & 15);
             const ed = edges[ci]; if (!ed) break;
             const { late, add } = ed;
-            let ph = u(K, bi), z = u(K, bi + 1), sp = u(K, bi + 2);
-            const base = u(K, bi + 3) / sr, amt = u(K, bi + 4);
+            let ph = Number(K[bi]), z = Number(K[bi + 1]), sp = Number(K[bi + 2]);
+            const base = Number(K[bi + 3]) / sr, amt = Number(K[bi + 4]);
             for (let i = 0; i < m; ++i) {
-              const pit = u(a, i), s = u(sy, i);
-              let inc = (pit === 0 ? base : base * pow2(pit)) * (1 + u(fmB, i) * amt), w = u(pw, i);
+              const pit = Number(a[i]), s = Number(sy[i]);
+              let inc = (pit === 0 ? base : base * pow2(pit)) * (1 + Number(fmB[i]) * amt), w = Number(pw[i]);
               if (!(inc <= 0.5)) inc = 0.5;
               if (inc < -0.5) inc = -0.5;
               w = !(w >= 0.02) ? 0.02 : w > 0.98 ? 0.98 : w;
               add[0] = add[1] = add[2] = add[3] = 0; // (what the steps since the last sample put on it, and on the three to come)
-              const addStep = (/** @type {number} */ h, /** @type {number} */ t) => { for (let l = 0; l < 4; ++l) { const S = STEP[l]; if (S) add[l] = u(add, l) + h * (((((S[5] * t + S[4]) * t + S[3]) * t + S[2]) * t + S[1]) * t + S[0]); } }; // a step of h, a corner of dl, t of a sample ago
-              const ramp = (/** @type {number} */ dl, /** @type {number} */ t) => { for (let l = 0; l < 4; ++l) { const R = BEND[l]; if (R) add[l] = u(add, l) + dl * ((((((R[6] * t + R[5]) * t + R[4]) * t + R[3]) * t + R[2]) * t + R[1]) * t + R[0]); } };
+              const addStep = (/** @type {number} */ h, /** @type {number} */ t) => { for (let l = 0; l < 4; ++l) { const S = STEP[l]; if (S) add[l] = Number(add[l]) + h * (((((S[5] * t + S[4]) * t + S[3]) * t + S[2]) * t + S[1]) * t + S[0]); } }; // a step of h, a corner of dl, t of a sample ago
+              const ramp = (/** @type {number} */ dl, /** @type {number} */ t) => { for (let l = 0; l < 4; ++l) { const R = BEND[l]; if (R) add[l] = Number(add[l]) + dl * ((((((R[6] * t + R[5]) * t + R[4]) * t + R[3]) * t + R[2]) * t + R[1]) * t + R[0]); } };
               const naive = (/** @type {number} */ p) => wave === 1 ? (p < w ? 1 : -1) : wave === 2 ? (p < 0.5 ? 4 * p - 1 : 3 - 4 * p) : 2 * p - 1;
               // the phase from P on by BY, over the edges in its way, AFTER of a sample before now
               const walk = (/** @type {number} */ p, /** @type {number} */ by, /** @type {number} */ after) => {
@@ -2192,11 +2190,11 @@
             const en = ends[ci]; if (!en) break;
             const q = im | 0, hz = buf(q & 15), rs = buf((q >> 4) & 15), mo = buf((q >> 8) & 15), A = POLES[(q >> 12) & 7], Z = POLES[8 + ((q >> 15) & 7)];
             if (!A || !Z) break;
-            let s1 = u(K, bi), s2 = u(K, bi + 1), s3 = u(K, bi + 2), s4 = u(K, bi + 3), y = u(K, bi + 4);
-            const drive = u(K, bi + 5), w = RPI / (2 * sr), top = 0.45 * sr, low = 0.0001 * sr;
-            let G = u(cc, 3), kf = u(cc, 4);
+            let s1 = Number(K[bi]), s2 = Number(K[bi + 1]), s3 = Number(K[bi + 2]), s4 = Number(K[bi + 3]), y = Number(K[bi + 4]);
+            const drive = Number(K[bi + 5]), w = RPI / (2 * sr), top = 0.45 * sr, low = 0.0001 * sr;
+            let G = Number(cc[3]), kf = Number(cc[4]);
             for (let i = 0; i < m; ++i) {
-              let f = u(hz, i), r = u(rs, i), t2 = u(mo, i);
+              let f = Number(hz[i]), r = Number(rs[i]), t2 = Number(mo[i]);
               if (!(f === cc[0] && r === cc[1] && sr === cc[2])) {
                 cc[0] = f; cc[1] = r; cc[2] = sr;
                 f = !(f >= low) ? low : f > top ? top : f;
@@ -2208,10 +2206,10 @@
                 G = cc[3] = g / (1 + g); kf = cc[4] = 1.15 * r * r2 * r2 / (1 + x2 * (0.48 - 0.81 * x2));
               }
               t2 = !(t2 >= 0) ? 0 : t2 > 1 ? 1 : t2;
-              en.in(u(a, i) * drive); let z0 = 0, z1 = 0;
+              en.in(Number(a[i]) * drive); let z0 = 0, z1 = 0;
               const e0 = A[0] + (Z[0] - A[0]) * t2, e1 = A[1] + (Z[1] - A[1]) * t2, e2 = A[2] + (Z[2] - A[2]) * t2, e3 = A[3] + (Z[3] - A[3]) * t2, e4 = A[4] + (Z[4] - A[4]) * t2;
               for (let o2 = 0; o2 < 2; ++o2) {
-                const x0 = en.bend(u(en.u, o2) - kf * (y + 0.5 * (y - en.before))); en.before = y;
+                const x0 = en.bend(Number(en.u[o2]) - kf * (y + 0.5 * (y - en.before))); en.before = y;
                 let v = (x0 - s1) * G;
                 const y1 = v + s1; s1 = y1 + v;
                 v = (y1 - s2) * G;
@@ -2228,57 +2226,57 @@
             break;
           }
           case 'BPHASER': {
-            const q = im | 0, hz = buf(q & 15), fb = buf((q >> 4) & 15), n = u(STAGES4, (q >> 8) & 3), half = n / 2, far = u(K, bi + 13), w = RPI / sr, top = 0.45 * sr, low = 0.0001 * sr;
-            let y = u(K, bi + 12);
+            const q = im | 0, hz = buf(q & 15), fb = buf((q >> 4) & 15), n = Number(STAGES4[(q >> 8) & 3]), half = n / 2, far = Number(K[bi + 13]), w = RPI / sr, top = 0.45 * sr, low = 0.0001 * sr;
+            let y = Number(K[bi + 12]);
             for (let i = 0; i < m; ++i) {
-              const f = u(hz, i);
+              const f = Number(hz[i]);
               if (!(f === cc[0] && far === cc[1] && sr === cc[2])) {
                 cc[0] = f; cc[1] = far; cc[2] = sr;
                 for (let h = 0; h < 2; ++h) { let fh = h ? f * far : f; fh = !(fh >= low) ? low : fh > top ? top : fh; const g = tanP(fh * w); cc[3 + h] = g / (1 + g); }
               }
-              let r = u(fb, i); r = !(r >= -0.98) ? -0.98 : r > 0.98 ? 0.98 : r;
-              let x = u(a, i) + r * tanhD(y);
-              for (let j = 0; j < n; ++j) { const kj = u(K, bi + j), v = (x - kj) * u(cc, j < half ? 3 : 4), lo = v + kj; K[bi + j] = lo + v; x = 2 * lo - x; }
+              let r = Number(fb[i]); r = !(r >= -0.98) ? -0.98 : r > 0.98 ? 0.98 : r;
+              let x = Number(a[i]) + r * tanhD(y);
+              for (let j = 0; j < n; ++j) { const kj = Number(K[bi + j]), v = (x - kj) * Number(cc[j < half ? 3 : 4]), lo = v + kj; K[bi + j] = lo + v; x = 2 * lo - x; }
               d[i] = y = x;
             }
             flush(K, bi, 12); K[bi + 12] = Math.abs(y) < 1e-30 ? 0 : y;
             break;
           }
           case 'BRING': {
-            const q = im | 0, hz = buf(q & 15), fb = buf((q >> 4) & 15), me = u(ringN, ip), len = nring > 1 ? RING / 2 : RING, mask = len - 1, off = me * (RING / 2), rBuf = ring;
+            const q = im | 0, hz = buf(q & 15), fb = buf((q >> 4) & 15), me = Number(ringN[ip]), len = nring > 1 ? RING / 2 : RING, mask = len - 1, off = me * (RING / 2), rBuf = ring;
             if (!rBuf) break;
-            let lp = u(K, bi), hx = u(K, bi + 1), hy = u(K, bi + 2), sum = 0, at = u(ringAt, me);
-            const tone = u(K, bi + 5), late = tone > 1e-6 ? (1 - tone) / tone : 0, dc = 0.0013;
-            let taps = false; for (let j = 0; j < 6; ++j) taps = taps || u(K, bi + 6 + j) !== 0;
+            let lp = Number(K[bi]), hx = Number(K[bi + 1]), hy = Number(K[bi + 2]), sum = 0, at = Number(ringAt[me]);
+            const tone = Number(K[bi + 5]), late = tone > 1e-6 ? (1 - tone) / tone : 0, dc = 0.0013;
+            let taps = false; for (let j = 0; j < 6; ++j) taps = taps || Number(K[bi + 6 + j]) !== 0;
             const read = (/** @type {number} */ back) => {
-              const n0 = Math.floor(back), t = back - n0, p0 = u(rBuf, off + ((at - n0 + 1) & mask)), p1 = u(rBuf, off + ((at - n0) & mask)), p2 = u(rBuf, off + ((at - n0 - 1) & mask)), p3 = u(rBuf, off + ((at - n0 - 2) & mask));
+              const n0 = Math.floor(back), t = back - n0, p0 = Number(rBuf[off + ((at - n0 + 1) & mask)]), p1 = Number(rBuf[off + ((at - n0) & mask)]), p2 = Number(rBuf[off + ((at - n0 - 1) & mask)]), p3 = Number(rBuf[off + ((at - n0 - 2) & mask)]);
               return p1 + 0.5 * t * (p2 - p0 + t * (2 * p0 - 5 * p1 + 4 * p2 - p3 + t * (3 * (p1 - p2) + p3 - p0)));
             };
             for (let i = 0; i < m; ++i) {
-              const f = u(hz, i), far = f > 0 ? sr / f : len;
+              const f = Number(hz[i]), far = f > 0 ? sr / f : len;
               let back = far - late; back = !(back >= 2) ? 2 : back > len - 4 ? len - 4 : back;
               const o2 = read(back);
               lp += tone * (o2 - lp); hy = (1 - dc) * (hy + lp - hx); hx = lp;
-              let r = u(fb, i); r = !(r >= -1.1) ? -1.1 : r > 1.1 ? 1.1 : r;
-              if (taps) { sum = 0; for (let j = 0; j < 6; ++j) { const kj = u(K, bi + 6 + j); if (kj !== 0) { const b2 = back * u(TAPS6, j); sum += kj * read(b2 < 2 ? 2 : b2); } } }
-              let v = f32(u(a, i) + tanhD(r * hy)); if (!(Math.abs(v) <= f32(1e30)) || Math.abs(v) < f32(1e-25)) v = 0;
+              let r = Number(fb[i]); r = !(r >= -1.1) ? -1.1 : r > 1.1 ? 1.1 : r;
+              if (taps) { sum = 0; for (let j = 0; j < 6; ++j) { const kj = Number(K[bi + 6 + j]); if (kj !== 0) { const b2 = back * Number(TAPS6[j]); sum += kj * read(b2 < 2 ? 2 : b2); } } }
+              let v = f32(Number(a[i]) + tanhD(r * hy)); if (!(Math.abs(v) <= f32(1e30)) || Math.abs(v) < f32(1e-25)) v = 0;
               rBuf[off + (at & mask)] = v; at = (at + 1) & mask; d[i] = o2;
             }
             K[bi] = Math.abs(lp) < 1e-30 ? 0 : lp; K[bi + 1] = hx; K[bi + 2] = Math.abs(hy) < 1e-30 ? 0 : hy; K[bi + 3] = sum; ringAt[me] = at;
             break;
           }
           case 'BCHASE': {
-            const q = im | 0, hz = buf(q & 15), type = q >> 4, lag = u(K, bi + 6), reach = u(K, bi + 7);
-            let ph = u(K, bi), s = u(K, bi + 1), st = u(K, bi + 2), in1 = u(K, bi + 3), own = u(K, bi + 4), sq = u(K, bi + 5), times = Math.floor(u(K, bi + 8) + 0.5); times = !(times >= 1) ? 1 : times > 32 ? 32 : times;
+            const q = im | 0, hz = buf(q & 15), type = q >> 4, lag = Number(K[bi + 6]), reach = Number(K[bi + 7]);
+            let ph = Number(K[bi]), s = Number(K[bi + 1]), st = Number(K[bi + 2]), in1 = Number(K[bi + 3]), own = Number(K[bi + 4]), sq = Number(K[bi + 5]), times = Math.floor(Number(K[bi + 8]) + 0.5); times = !(times >= 1) ? 1 : times > 32 ? 32 : times;
             const blep = (/** @type {number} */ p, /** @type {number} */ dt) => { if (p < dt) { const t = p / dt; return t + t - t * t - 1; } if (p > 1 - dt) { const t = (p - 1) / dt; return t * t + t + t + 1; } return 0; };
             for (let i = 0; i < m; ++i) {
-              const was = in1, mine = own, ai0 = u(a, i); in1 = ai0 > 0.02 ? 1 : ai0 < -0.02 ? 0 : in1; own = ph < 0.5 * times ? 1 : 0;
+              const was = in1, mine = own, ai0 = Number(a[i]); in1 = ai0 > 0.02 ? 1 : ai0 < -0.02 ? 0 : in1; own = ph < 0.5 * times ? 1 : 0;
               const up = in1 > was, ours = own > mine; let err;
               if (type === 0) err = in1 !== own ? 1 : -1;
               else if (type === 1) { if (up) st += 1; if (ours) st -= 1; st = st > 1 ? 1 : st < -1 ? -1 : st; err = st; }
               else { if (up) st = 1; else if (ours) st = -1; err = st; }
               s += lag * (err - s);
-              let inc = u(hz, i) * pow2(reach * (s + 0.1 * err)) / sr; inc = !(inc > 0) ? 0 : inc > 0.45 ? 0.45 : inc;
+              let inc = Number(hz[i]) * pow2(reach * (s + 0.1 * err)) / sr; inc = !(inc > 0) ? 0 : inc > 0.45 ? 0.45 : inc;
               const p = ph - Math.floor(ph), h = p < 0.5 ? p + 0.5 : p - 0.5;
               d[i] = 2 * p - 1 - blep(p, inc); sq = (p < 0.5 ? 1 : -1) + blep(p, inc) - blep(h, inc);
               ph += inc; if (ph >= times) ph -= times; if (!(ph >= 0 && ph < times)) ph = 0;
@@ -2289,11 +2287,11 @@
           case 'BLADDER': {
             const en = ends[ci]; if (!en) break;
             const q = im | 0, hz = buf(q & 15), rs = buf((q >> 4) & 15);
-            let s1 = u(K, bi), s2 = u(K, bi + 1), s3 = u(K, bi + 2), s4 = u(K, bi + 3), y = u(K, bi + 4);
-            const drive = u(K, bi + 5), w = RPI / (2 * sr), top = 0.45 * sr, low = 0.0001 * sr;
-            let G = u(cc, 3), kf = u(cc, 4);
+            let s1 = Number(K[bi]), s2 = Number(K[bi + 1]), s3 = Number(K[bi + 2]), s4 = Number(K[bi + 3]), y = Number(K[bi + 4]);
+            const drive = Number(K[bi + 5]), w = RPI / (2 * sr), top = 0.45 * sr, low = 0.0001 * sr;
+            let G = Number(cc[3]), kf = Number(cc[4]);
             for (let i = 0; i < m; ++i) {
-              let f = u(hz, i), r = u(rs, i);
+              let f = Number(hz[i]), r = Number(rs[i]);
               if (!(f === cc[0] && r === cc[1] && sr === cc[2])) {
                 cc[0] = f; cc[1] = r; cc[2] = sr;
                 f = !(f >= low) ? low : f > top ? top : f;
@@ -2304,9 +2302,9 @@
                 const g = tanP(xc);
                 G = cc[3] = g / (1 + g); kf = cc[4] = 1.15 * r * r2 * r2 / (1 + x2 * (0.48 - 0.81 * x2));
               }
-              en.in(u(a, i) * drive); let z0 = 0, z1 = 0;
+              en.in(Number(a[i]) * drive); let z0 = 0, z1 = 0;
               for (let o2 = 0; o2 < 2; ++o2) {
-                const x0 = en.bend(u(en.u, o2) - kf * (y + 0.5 * (y - en.before))); en.before = y;
+                const x0 = en.bend(Number(en.u[o2]) - kf * (y + 0.5 * (y - en.before))); en.before = y;
                 let v = (x0 - s1) * G;
                 const y1 = v + s1; s1 = y1 + v;
                 v = (y1 - s2) * G;
@@ -2327,28 +2325,28 @@
             break;
           }
           case 'BFOLD': {
-            const g = buf((im | 0) & 15), bias = u(K, bi + 1);
-            let x0 = u(K, bi);
+            const g = buf((im | 0) & 15), bias = Number(K[bi + 1]);
+            let x0 = Number(K[bi]);
             for (let i = 0; i < m; ++i) {
-              const x1 = u(a, i) * u(g, i) + bias, dx = x1 - x0;
+              const x1 = Number(a[i]) * Number(g[i]) + bias, dx = x1 - x0;
               d[i] = Math.abs(dx) > 1e-6 ? (foldInt(x1) - foldInt(x0)) / dx : foldTri(0.5 * (x1 + x0));
               x0 = x1;
             }
             K[bi] = x0;
             break;
           }
-          case 'BCLEAN': { const runClean = clean[ci], top = Math.abs(kb); if (runClean) for (let i = 0; i < m; ++i) d[i] = runClean(im, u(a, i), top); break; }
+          case 'BCLEAN': { const runClean = clean[ci], top = Math.abs(kb); if (runClean) for (let i = 0; i < m; ++i) d[i] = runClean(im, Number(a[i]), top); break; }
           case 'BLPG': {
             const q = im | 0, mode = (q >> 4) & 3, c = buf(q & 15);
-            let v = u(K, bi), s1 = u(K, bi + 1), s2 = u(K, bi + 2);
-            const up = u(K, bi + 3), dn = u(K, bi + 4), hz = u(K, bi + 5), oct = u(K, bi + 6), w = RPI / sr, top = 0.45 * sr;
-            let G = u(cc, 4);
+            let v = Number(K[bi]), s1 = Number(K[bi + 1]), s2 = Number(K[bi + 2]);
+            const up = Number(K[bi + 3]), dn = Number(K[bi + 4]), hz = Number(K[bi + 5]), oct = Number(K[bi + 6]), w = RPI / sr, top = 0.45 * sr;
+            let G = Number(cc[4]);
             for (let i = 0; i < m; ++i) {
-              let t = u(c, i);
+              let t = Number(c[i]);
               t = !(t >= 0) ? 0 : t > 1 ? 1 : t;
               if (t > v) v += (t - v) * up;
               else v += (t - v) * dn * (0.25 + 1.5 * v);
-              let y = u(a, i);
+              let y = Number(a[i]);
               if (mode !== 1) {
                 if (!(v === cc[0] && hz === cc[1] && oct === cc[2] && sr === cc[3])) {
                   cc[0] = v; cc[1] = hz; cc[2] = oct; cc[3] = sr;
@@ -2371,10 +2369,10 @@
             break;
           }
           case 'BFUNC': {
-            const mode = im | 0, ri = u(K, bi + 3), fi = u(K, bi + 4), sk = u(K, bi + 5);
-            let y = u(K, bi), st = u(K, bi + 1), tp = u(K, bi + 2);
+            const mode = im | 0, ri = Number(K[bi + 3]), fi = Number(K[bi + 4]), sk = Number(K[bi + 5]);
+            let y = Number(K[bi]), st = Number(K[bi + 1]), tp = Number(K[bi + 2]);
             for (let i = 0; i < m; ++i) {
-              const t = u(a, i), hi = t > 0.5;
+              const t = Number(a[i]), hi = t > 0.5;
               if (hi && !(tp > 0.5)) st = 1;
               else if (mode === 1 && st !== 1 && st !== 2) st = 1;
               tp = t;
@@ -2392,9 +2390,9 @@
           }
           case 'BSH': {
             const tr = buf((im | 0) & 15);
-            let h = u(K, bi), tp = u(K, bi + 1);
+            let h = Number(K[bi]), tp = Number(K[bi + 1]);
             for (let i = 0; i < m; ++i) {
-              const t = u(tr, i), x = u(a, i);
+              const t = Number(tr[i]), x = Number(a[i]);
               if (t > 0.5 && !(tp > 0.5)) h = x;
               tp = t;
               d[i] = h;
@@ -2403,19 +2401,19 @@
             break;
           }
           case 'BSTEP': {
-            const pu = buf(im & 15), rs = buf((im >> 4) & 15), n = ((im >> 8) & 15) + 1, once = (im & 4096) !== 0, play = u(K, bi + 6) | 0, timing = u(K, bi + 7);
-            let ph = u(K, bi), lp = u(K, bi + 2), lr = u(K, bi + 3), at = u(K, bi + 4), pace = u(K, bi + 5), st = cl(u(K, bi + 1) | 0, 0, n - 1), first = 0;
+            const pu = buf(im & 15), rs = buf((im >> 4) & 15), n = ((im >> 8) & 15) + 1, once = (im & 4096) !== 0, play = Number(K[bi + 6]) | 0, timing = Number(K[bi + 7]);
+            let ph = Number(K[bi]), lp = Number(K[bi + 2]), lr = Number(K[bi + 3]), at = Number(K[bi + 4]), pace = Number(K[bi + 5]), st = cl(Number(K[bi + 1]) | 0, 0, n - 1), first = 0;
             while (first < n - 1 && !((play >> first) & 1)) ++first;
             if (!((play >> first) & 1)) first = 0; // (none plays: it rests on the first)
             const next = () => { for (let s = st + 1; s < n; ++s) if ((play >> s) & 1) return s; return -1; };
             if (at < 0) { st = first; ph = 0; }
             for (let i = 0; i < m; ++i) {
-              const p = u(pu, i), r = u(rs, i);
+              const p = Number(pu[i]), r = Number(rs[i]);
               if (r > 0.5 && !(lr > 0.5)) { st = first; ph = 0; }
               else if (p > 0.5 && !(lp > 0.5)) { const s = next(); st = s < 0 ? first : s; ph = 0; }
               lp = p; lr = r;
-              if (at !== st) { at = st; pace = timing === 0 ? 1 : pow2(timing * u(K, bi + 8 + st)); }
-              const inc0 = u(a, i) * pace, inc = !(inc0 > 0) ? 0 : inc0 > 0.5 ? 0.5 : inc0;
+              if (at !== st) { at = st; pace = timing === 0 ? 1 : pow2(timing * Number(K[bi + 8 + st])); }
+              const inc0 = Number(a[i]) * pace, inc = !(inc0 > 0) ? 0 : inc0 > 0.5 ? 0.5 : inc0;
               d[i] = st + ph;
               ph += inc;
               if (ph >= 1) {
@@ -2430,20 +2428,20 @@
           case 'BPICK': {
             const n = (im & 15) + 1;
             for (let i = 0; i < m; ++i) {
-              const x = u(a, i), fl0 = Math.floor(x);
-              if (im === 49) { d[i] = fl0 >= 0 && fl0 < 16 ? (Math.trunc(u(K, bi)) >> fl0) & 1 : 0; continue; }
+              const x = Number(a[i]), fl0 = Math.floor(x);
+              if (im === 49) { d[i] = fl0 >= 0 && fl0 < 16 ? (Math.trunc(Number(K[bi])) >> fl0) & 1 : 0; continue; }
               if (im === 48) { d[i] = x - fl0 < 0.5 ? 1 : 0; continue; }
               if (im >= 32) { d[i] = fl0 === im - 32 ? 1 : 0; continue; }
-              const s = !(fl0 > 0) ? 0 : fl0 > n - 1 ? n - 1 : fl0, k = u(K, bi + s);
-              d[i] = im < 16 ? k : k + (u(K, bi + (s + 1 < n ? s + 1 : 0)) - k) * (x - fl0);
+              const s = !(fl0 > 0) ? 0 : fl0 > n - 1 ? n - 1 : fl0, k = Number(K[bi + s]);
+              d[i] = im < 16 ? k : k + (Number(K[bi + (s + 1 < n ? s + 1 : 0)]) - k) * (x - fl0);
             }
             break;
           }
           case 'BSLEW': {
-            const up = u(K, bi + 1), dn = u(K, bi + 2);
-            let y = u(K, bi);
+            const up = Number(K[bi + 1]), dn = Number(K[bi + 2]);
+            let y = Number(K[bi]);
             for (let i = 0; i < m; ++i) {
-              let dv = u(a, i) - y;
+              let dv = Number(a[i]) - y;
               if (dv > up) dv = up;
               else if (dv < -dn) dv = -dn;
               y += dv;
@@ -2456,7 +2454,7 @@
             const q = im | 0, own = q & 0xFFF, mask = own ? own : scaleMask, key = own ? (q >> 12) % 12 : scaleKey;
             let lx = 0, ly = 0, have = false;
             for (let i = 0; i < m; ++i) {
-              const x = u(a, i);
+              const x = Number(a[i]);
               if (!have || x !== lx) {
                 const s = x * 12 - key;
                 let c = Math.floor(s + 0.5);
@@ -2475,13 +2473,13 @@
             }
             break;
           }
-          case 'BAND': for (let i = 0; i < m; ++i) d[i] = u(a, i) > 0.5 && u(b, i) > 0.5 ? 1 : 0; break;
-          case 'BOR': for (let i = 0; i < m; ++i) d[i] = u(a, i) > 0.5 || u(b, i) > 0.5 ? 1 : 0; break;
-          case 'BGT': for (let i = 0; i < m; ++i) d[i] = u(a, i) > u(b, i) ? 1 : 0; break;
+          case 'BAND': for (let i = 0; i < m; ++i) d[i] = Number(a[i]) > 0.5 && Number(b[i]) > 0.5 ? 1 : 0; break;
+          case 'BOR': for (let i = 0; i < m; ++i) d[i] = Number(a[i]) > 0.5 || Number(b[i]) > 0.5 ? 1 : 0; break;
+          case 'BGT': for (let i = 0; i < m; ++i) d[i] = Number(a[i]) > Number(b[i]) ? 1 : 0; break;
           case 'BDRIFT': { // (mode 1, an old oscillator's: K b+1 below -1.5, its pace fixed, four values; as the engine's)
-            const c1 = u(K, bi + 1), old = c1 < -1.5, per = old ? 96000 : u(K, bi + 4), co = old ? 0.3 / 96000 : u(K, bi + 5);
-            const kb0 = u(K, bi);
-            let sd = kb0 >= 0 && kb0 < 4294967296 ? kb0 >>> 0 : 0, cnt = old ? (c1 < -2.5 ? -3 - c1 : -1) : c1, tg = u(K, bi + 2), y = u(K, bi + 3);
+            const c1 = Number(K[bi + 1]), old = c1 < -1.5, per = old ? 96000 : Number(K[bi + 4]), co = old ? 0.3 / 96000 : Number(K[bi + 5]);
+            const kb0 = Number(K[bi]);
+            let sd = kb0 >= 0 && kb0 < 4294967296 ? kb0 >>> 0 : 0, cnt = old ? (c1 < -2.5 ? -3 - c1 : -1) : c1, tg = Number(K[bi + 2]), y = Number(K[bi + 3]);
             if (cnt < 0) { sd = (sd ^ Math.imul(salt, 2654435761)) >>> 0; cnt = 0;
               if (old) { sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0; tg = (sd >>> 8) / (1 << 23) - 1; y = tg; cnt = per; } }
             for (let i = 0; i < m; ++i) {
@@ -2496,12 +2494,12 @@
           case 'KNOTE': K[kd] = im === 2 ? tNote : im !== 0 ? vel : gate; break;
           // ---- the second batch (49.5), as the engine's
           case 'DLOOP': {
-            const l = lAt(im & 3), dl = buf((im >> 4) & 15), fb = u(K, bi + 1), dm = 1 - u(K, bi + 2), tapOut = (im >> 8) & 1;
-            let z = u(K, bi);
+            const l = lAt(im & 3), dl = buf((im >> 4) & 15), fb = Number(K[bi + 1]), dm = 1 - Number(K[bi + 2]), tapOut = (im >> 8) & 1;
+            let z = Number(K[bi]);
             for (let i = 0; i < m; ++i) {
-              const t = tap(l, u(dl, i), 0);
+              const t = tap(l, Number(dl[i]), 0);
               z += (t - z) * dm;
-              const v = u(a, i) + fb * z;
+              const v = Number(a[i]) + fb * z;
               lineWrite(l, v);
               d[i] = tapOut ? t : v;
             }
@@ -2510,19 +2508,19 @@
           }
           case 'BCOMB': {
             const l = lAt(im & 3), hz = buf((im >> 4) & 15), mode = (im >> 8) & 3;
-            let z = u(K, bi);
-            const r = unit(u(K, bi + 1)), sh = unit(u(K, bi + 2)), top = l.buf.length - 3, mxs = 2 * sh - 1;
+            let z = Number(K[bi]);
+            const r = unit(Number(K[bi + 1])), sh = unit(Number(K[bi + 2])), top = l.buf.length - 3, mxs = 2 * sh - 1;
             const fb = mode === 2 ? (mxs < 0 ? -0.9 : 0.9) * r : (mode === 1 ? -0.985 : 0.985) * r;
             const dm = 1 - 0.92 * sh, mg = 1 / (1 + Math.abs(mxs)), og = Math.sqrt(1 - fb * fb * 0.9);
-            let D = u(cc, 1);
+            let D = Number(cc[1]);
             for (let i = 0; i < m; ++i) {
-              const f = u(hz, i);
+              const f = Number(hz[i]);
               if (!(f === cc[0] && sr === cc[2])) {
                 cc[0] = f; cc[2] = sr;
                 const dd = mode === 1 ? sr / (2 * f) : sr / f;
                 D = cc[1] = !(dd >= 1) ? 1 : dd > top ? top : dd;
               }
-              const t = tap(l, D, 0), x = u(a, i);
+              const t = tap(l, D, 0), x = Number(a[i]);
               let v, out;
               if (mode === 2) { v = x + fb * t; out = (x + mxs * t) * mg; }
               else { z += (t - z) * dm; v = x + fb * tanhD(z); out = v * og; }
@@ -2534,20 +2532,20 @@
           }
           case 'BSVF': {
             const hz = buf(im & 15), rs = buf((im >> 4) & 15), mode = (im >> 8) & 7, cleanS = (im >> 11) & 1;
-            let s0 = u(K, bi), s1 = u(K, bi + 1);
-            const sh = unit(u(K, bi + 2)), mg = 1 / (sh > 0.5 ? sh : 1 - sh), w = RPI / sr, top = 0.45 * sr, low = 0.0001 * sr;
+            let s0 = Number(K[bi]), s1 = Number(K[bi + 1]);
+            const sh = unit(Number(K[bi + 2])), mg = 1 / (sh > 0.5 ? sh : 1 - sh), w = RPI / sr, top = 0.45 * sr, low = 0.0001 * sr;
             for (let i = 0; i < m; ++i) {
-              let f = u(hz, i); const r = u(rs, i);
+              let f = Number(hz[i]); const r = Number(rs[i]);
               if (!(f === cc[0] && r === cc[1] && sr === cc[2])) {
                 cc[0] = f; cc[1] = r; cc[2] = sr;
                 f = !(f >= low) ? low : f > top ? top : f;
                 const g = tanP(f * w), kk = 2 - 1.9 * unit(r), a1 = 1 / (1 + g * (g + kk));
                 cc[3] = a1; cc[4] = g * a1; cc[5] = g * cc[4]; cc[6] = kk;
               }
-              const x = u(a, i), v3 = x - s1, v1 = u(cc, 3) * s0 + u(cc, 4) * v3, v2 = s1 + u(cc, 4) * s0 + u(cc, 5) * v3;
+              const x = Number(a[i]), v3 = x - s1, v1 = Number(cc[3]) * s0 + Number(cc[4]) * v3, v2 = s1 + Number(cc[4]) * s0 + Number(cc[5]) * v3;
               s0 = cleanS ? 2 * v1 - s0 : 2.5 * csatD((2 * v1 - s0) * 0.4); // (clean: the band state not clipped)
               s1 = 2 * v2 - s1;
-              const lp = v2, bp = v1, hp = x - u(cc, 6) * bp - lp;
+              const lp = v2, bp = v1, hp = x - Number(cc[6]) * bp - lp;
               d[i] = mode === 0 ? lp : mode === 1 ? bp : mode === 2 ? hp : mode === 3 ? lp + hp : ((1 - sh) * lp + sh * hp) * mg;
             }
             K[bi] = Math.abs(s0) < 1e-30 ? 0 : s0;
@@ -2556,11 +2554,11 @@
           }
           case 'BDIODE': {
             const hz = buf(im & 15), rs = buf((im >> 4) & 15);
-            let z0 = u(K, bi), z1 = u(K, bi + 1), z2 = u(K, bi + 2), z3 = u(K, bi + 3), z4 = u(K, bi + 4);
-            const thin = unit(u(K, bi + 5)), drive = u(K, bi + 6), w = RPI / sr, top = 0.45 * sr, low = 0.0001 * sr;
+            let z0 = Number(K[bi]), z1 = Number(K[bi + 1]), z2 = Number(K[bi + 2]), z3 = Number(K[bi + 3]), z4 = Number(K[bi + 4]);
+            const thin = unit(Number(K[bi + 5])), drive = Number(K[bi + 6]), w = RPI / sr, top = 0.45 * sr, low = 0.0001 * sr;
             let lf = 0, lr = 0, i1 = 0, i2 = 0, i3 = 0, i4 = 0, c1 = 0, c2 = 0, c3 = 0, o1 = 0, q8 = 0, q9 = 0, q10 = 0, q11 = 0, Gh = 0, Kh = 0, og = 0, iu = 0, have = false;
             for (let i = 0; i < m; ++i) {
-              let f = u(hz, i); const r = u(rs, i);
+              let f = Number(hz[i]); const r = Number(rs[i]);
               if (!have || f !== lf || r !== lr) {
                 lf = f; lr = r; have = true;
                 f = !(f >= low) ? low : f > top ? top : f;
@@ -2577,7 +2575,7 @@
               }
               const p1 = z0 * i1, p2 = (z1 - o1 * p1) * i2, p3 = (z2 - o1 * p2) * i3, p4 = (z3 - o1 * p3) * i4;
               const s4 = p4, s3 = p3 - c3 * s4, s2 = p2 - c2 * s3, s1 = p1 - c1 * s2;
-              const u0 = tanhD((u(a, i) * drive - Kh * (s4 - z4)) * iu);
+              const u0 = tanhD((Number(a[i]) * drive - Kh * (s4 - z4)) * iu);
               const y1 = s1 + u0 * q8, y2 = s2 + u0 * q9, y3 = s3 + u0 * q10, y4 = s4 + u0 * q11;
               z0 = 2 * y1 - z0; z1 = 2 * y2 - z1; z2 = 2 * y3 - z2; z3 = 2 * y4 - z3;
               const v = (y4 - z4) * Gh, yh = v + z4;
@@ -2585,14 +2583,14 @@
               d[i] = y4 * og;
             }
             const zs = [z0, z1, z2, z3, z4];
-            for (let q = 0; q < 5; ++q) { const zv = u(zs, q); K[bi + q] = Math.abs(zv) < 1e-30 ? 0 : zv; }
+            for (let q = 0; q < 5; ++q) { const zv = Number(zs[q]); K[bi + q] = Math.abs(zv) < 1e-30 ? 0 : zv; }
             break;
           }
           case 'BUP': {
             if (!im) {
               const x = Float64Array.from(a.subarray(0, m)); // (d may be a: twice as long)
-              for (let i = 0; i < m; ++i) { const xi = u(x, i); d[2 * i] = hbPath(xi, K, bi, 0); d[2 * i + 1] = hbPath(xi, K, bi + 6, 1); }
-              for (let q = 0; q < 12; ++q) if (Math.abs(u(K, bi + q)) < 1e-30) K[bi + q] = 0;
+              for (let i = 0; i < m; ++i) { const xi = Number(x[i]); d[2 * i] = hbPath(xi, K, bi, 0); d[2 * i + 1] = hbPath(xi, K, bi + 6, 1); }
+              for (let q = 0; q < 12; ++q) if (Math.abs(Number(K[bi + q])) < 1e-30) K[bi + q] = 0;
               break;
             }
             const s = rmem[ci];
@@ -2609,10 +2607,10 @@
             }
             const four = im === 4; let k = 0; // (spec 74) /2, /4: every other sample (every fourth), on its place since the start
             for (let i = 0; i < m; ++i) {
-              const c = tick + i; let v = u(a, i);
+              const c = tick + i; let v = Number(a[i]);
               if (c & 1) { s[12] = v; continue; }
-              v = 0.5 * (hbPath(v, s, 0, 0) + hbPath(u(s, 12), s, 6, 1));
-              if (four) { if ((c >> 1) & 1) { s[25] = v; continue; } v = 0.5 * (hbPath(v, s, 13, 0) + hbPath(u(s, 25), s, 19, 1)); }
+              v = 0.5 * (hbPath(v, s, 0, 0) + hbPath(Number(s[12]), s, 6, 1));
+              if (four) { if ((c >> 1) & 1) { s[25] = v; continue; } v = 0.5 * (hbPath(v, s, 13, 0) + hbPath(Number(s[25]), s, 19, 1)); }
               d[k++] = v;
             }
             flush(s, 0, 26); mlo = k;
@@ -2621,11 +2619,11 @@
           case 'BDOWN': {
             if (!im) {
               for (let i = 0; i < m; ++i) {
-                const e = u(a, 2 * i), od = u(a, 2 * i + 1);
-                d[i] = 0.5 * (hbPath(e, K, bi, 0) + hbPath(u(K, bi + 12), K, bi + 6, 1));
+                const e = Number(a[2 * i]), od = Number(a[2 * i + 1]);
+                d[i] = 0.5 * (hbPath(e, K, bi, 0) + hbPath(Number(K[bi + 12]), K, bi + 6, 1));
                 K[bi + 12] = od;
               }
-              for (let q = 0; q < 13; ++q) if (Math.abs(u(K, bi + q)) < 1e-30) K[bi + q] = 0;
+              for (let q = 0; q < 13; ++q) if (Math.abs(Number(K[bi + q])) < 1e-30) K[bi + q] = 0;
               break;
             }
             const s = rmem[ci];
@@ -2645,11 +2643,11 @@
             for (let i = 0; i < m; ++i) {
               const c = tick + i;
               if ((c & msk) === 0) {
-                const v = k < nl ? u(x, k++) : 0;
+                const v = k < nl ? Number(x[k++]) : 0;
                 if (!four) { s[39] = hbPath(v, s, 0, 0); s[40] = hbPath(v, s, 6, 1); }
                 else { const m0s = hbPath(v, s, 13, 0), m1s = hbPath(v, s, 19, 1); s[39] = hbPath(m0s, s, 0, 0); s[40] = hbPath(m0s, s, 6, 1); s[41] = hbPath(m1s, s, 0, 0); s[42] = hbPath(m1s, s, 6, 1); }
               }
-              d[i] = u(s, 39 + (c & msk));
+              d[i] = Number(s[39 + (c & msk)]);
             }
             flush(s, 0, 26);
             break;
@@ -2659,38 +2657,38 @@
             const T = t.data, fr = t.frames, np = T.length, len = np / fr, mode = (im >> 4) & 3;
             for (let i = 0; i < m; ++i) {
               if (mode === 0) {
-                const ai0 = u(a, i);
+                const ai0 = Number(a[i]);
                 let ph = ai0 - Math.floor(ai0);
                 if (!(ph >= 0 && ph < 1)) ph = 0;
-                const xp = ph * len, yf = unit(u(b, i)) * (fr - 1);
+                const xp = ph * len, yf = unit(Number(b[i])) * (fr - 1);
                 let p0 = Math.trunc(xp), f0 = Math.trunc(yf);
                 if (p0 >= len) p0 = len - 1;
                 if (f0 >= fr - 1) f0 = fr > 1 ? fr - 2 : 0;
                 const p1 = p0 + 1 === len ? 0 : p0 + 1, f1 = fr > 1 ? f0 + 1 : 0, fx = xp - p0, fy = yf - f0, r0 = f0 * len, r1 = f1 * len;
-                const v0 = u(T, r0 + p0) + (u(T, r0 + p1) - u(T, r0 + p0)) * fx, v1 = u(T, r1 + p0) + (u(T, r1 + p1) - u(T, r1 + p0)) * fx;
+                const v0 = Number(T[r0 + p0]) + (Number(T[r0 + p1]) - Number(T[r0 + p0])) * fx, v1 = Number(T[r1 + p0]) + (Number(T[r1 + p1]) - Number(T[r1 + p0])) * fx;
                 d[i] = v0 + (v1 - v0) * fy;
               } else {
-                let xp = u(a, i);
+                let xp = Number(a[i]);
                 if (mode === 2) { xp -= Math.floor(xp / np) * np; if (!(xp >= 0 && xp < np)) xp = 0; }
                 if (!(xp >= 0 && xp <= np - 1)) { d[i] = 0; continue; }
                 const p0 = Math.trunc(xp), p1 = p0 + 1 < np ? p0 + 1 : mode === 2 ? 0 : p0;
-                d[i] = u(T, p0) + (u(T, p1) - u(T, p0)) * (xp - p0);
+                d[i] = Number(T[p0]) + (Number(T[p1]) - Number(T[p0])) * (xp - p0);
               }
             }
             break;
           }
           case 'BRECV': for (let i = 0; i < m; ++i) d[i] = 0; break; // (what a model makes is the engine's to say)
-          case 'BSEND': if (im >= AUX_PORT) { const q = aux[im & 1]; if (q) for (let i = 0; i < m; ++i) q[i] = u(q, i) + u(a, i); auxed = true; } break; // (an AUX OUT with no group: into the main output)
+          case 'BSEND': if (im >= AUX_PORT) { const q = aux[im & 1]; if (q) for (let i = 0; i < m; ++i) q[i] = Number(q[i]) + Number(a[i]); auxed = true; } break; // (an AUX OUT with no group: into the main output)
           case 'BSIDE': for (let i = 0; i < m; ++i) d[i] = im ? (side ? 1 : 0) : side ? (+(side[i0 + i] ?? 0) || 0) : 0; break;
           case 'BCLOCK': {
-            const nb = mx(u(K, bi), 1 / 16), go = running || im === 0;
-            const p0 = running ? pos16 + inc16 * i0 : u(K, bi + 3), st = go ? inc16 : 0, pos = p0 + st * (m - 1);
+            const nb = mx(Number(K[bi]), 1 / 16), go = running || im === 0;
+            const p0 = running ? pos16 + inc16 * i0 : Number(K[bi + 3]), st = go ? inc16 : 0, pos = p0 + st * (m - 1);
             for (let i = 0; i < m; ++i) { const c = (p0 + st * i) / (4 * nb); d[i] = im === 2 && (!running || c < 0) ? -1 : c - Math.floor(c); }
             K[bi + 1] = Math.floor(pos / (4 * nb)); K[bi + 2] = Math.floor(pos / 4); K[bi + 3] = go ? pos + inc16 : pos; break;
           }
           case 'VBANK': {
-            const n = u(vn, ip), st = im >= 64 ? 2 : 1, s0 = vst[ip]; if (!s0) break;
-            const lo = cl(u(K, bi), 10, sr * 0.45), hi = cl(u(K, bi + 1), 10, sr * 0.45), q = cl(u(K, bi + 2), 0.1, 40);
+            const n = Number(vn[ip]), st = im >= 64 ? 2 : 1, s0 = vst[ip]; if (!s0) break;
+            const lo = cl(Number(K[bi]), 10, sr * 0.45), hi = cl(Number(K[bi + 1]), 10, sr * 0.45), q = cl(Number(K[bi + 2]), 0.1, 40);
             if (s0[0] !== lo || s0[1] !== hi || s0[2] !== q || s0[3] !== sr) {
               s0[0] = lo; s0[1] = hi; s0[2] = q; s0[3] = sr;
               const cd = centres?.[di];
@@ -2702,10 +2700,10 @@
             }
             const z0 = 4 + 3 * n;
             for (let l = 0; l < n; ++l) {
-              const b0 = u(s0, 4 + 3 * l), a1 = u(s0, 5 + 3 * l), a2 = u(s0, 6 + 3 * l), y = vAt(di, l); let x = a;
+              const b0 = Number(s0[4 + 3 * l]), a1 = Number(s0[5 + 3 * l]), a2 = Number(s0[6 + 3 * l]), y = vAt(di, l); let x = a;
               for (let g = 0; g < st; ++g) {
-                const zi = z0 + (l * st + g) * 2; let z1 = u(s0, zi), z2 = u(s0, zi + 1);
-                for (let i = 0; i < m; ++i) { const xi = u(x, i), yi = b0 * xi + z1; z1 = z2 - a1 * yi; z2 = -b0 * xi - a2 * yi; y[i] = yi; }
+                const zi = z0 + (l * st + g) * 2; let z1 = Number(s0[zi]), z2 = Number(s0[zi + 1]);
+                for (let i = 0; i < m; ++i) { const xi = Number(x[i]), yi = b0 * xi + z1; z1 = z2 - a1 * yi; z2 = -b0 * xi - a2 * yi; y[i] = yi; }
                 s0[zi] = Number.isFinite(z1) ? z1 : 0; s0[zi + 1] = Number.isFinite(z2) ? z2 : 0; x = y;
               }
             }
@@ -2715,10 +2713,10 @@
             const cd = centres?.[di], ca = centres?.[ai];
             if (cd && ca && !captured) cd.set(ca);
             const e = vst[ip]; if (!e) break;
-            const up = u(K, bi), dn = u(K, bi + 1);
-            for (let l = 0; l < u(vn, ip); ++l) {
-              const x = vAt(ai, l), y = vAt(di, l); let v = u(e, l);
-              for (let i = 0; i < m; ++i) { const ax = Math.abs(u(x, i)); v += (ax - v) * (ax > v ? up : dn); y[i] = v; }
+            const up = Number(K[bi]), dn = Number(K[bi + 1]);
+            for (let l = 0; l < Number(vn[ip]); ++l) {
+              const x = vAt(ai, l), y = vAt(di, l); let v = Number(e[l]);
+              for (let i = 0; i < m; ++i) { const ax = Math.abs(Number(x[i])); v += (ax - v) * (ax > v ? up : dn); y[i] = v; }
               e[l] = Number.isFinite(v) && Math.abs(v) > 1e-30 ? v : 0;
             }
             break;
@@ -2727,49 +2725,49 @@
             // The first input carries the sound, the second its gain.
             const cd = centres?.[di], ca = centres?.[ai];
             if (cd && ca && !captured) cd.set(ca);
-            for (let l = 0; l < u(vn, ip); ++l) { const x = vAt(ai, l), w = vAt(bi, l), y = vAt(di, l); for (let i = 0; i < m; ++i) y[i] = u(x, i) * u(w, i); }
+            for (let l = 0; l < Number(vn[ip]); ++l) { const x = vAt(ai, l), w = vAt(bi, l), y = vAt(di, l); for (let i = 0; i < m; ++i) y[i] = Number(x[i]) * Number(w[i]); }
             break;
           }
           case 'VROT': {
-            const n = u(vn, ip), r = Math.round(u(K, bi)), sh = n > 0 && Number.isFinite(r) ? ((r % n) + n) % n : 0;
+            const n = Number(vn[ip]), r = Math.round(Number(K[bi])), sh = n > 0 && Number.isFinite(r) ? ((r % n) + n) % n : 0;
             const cd = centres?.[di], ca = centres?.[ai];
-            if (cd && ca && !captured) for (let l=0;l<n;l++) cd[l]=u(ca, (l+sh)%n);
+            if (cd && ca && !captured) for (let l=0;l<n;l++) cd[l]=Number(ca[(l+sh)%n]);
             for (let l = 0; l < n; ++l) vAt(di, l).set(vAt(ai, (l + sh) % n).subarray(0, m));
             break;
           }
           case 'VMIX': {
-            const n = u(vn, ip);
-            if (!im) { for (let i = 0; i < m; ++i) d[i] = 0; for (let l = 0; l < n; ++l) { const x = vAt(ai, l); for (let i = 0; i < m; ++i) d[i] = u(d, i) + u(x, i); } break; }
+            const n = Number(vn[ip]);
+            if (!im) { for (let i = 0; i < m; ++i) d[i] = 0; for (let l = 0; l < n; ++l) { const x = vAt(ai, l); for (let i = 0; i < m; ++i) d[i] = Number(d[i]) + Number(x[i]); } break; }
             const dr = buf(di + 1), g = vst[ip]; if (!g) break;
             const tl = new Float64Array(m), tr = new Float64Array(m), bm = opt?.bandMeter, ca = centres?.[ai];
             for (let l = 0; l < n; ++l) {
-              const pv = u(K, bi + l), pn = cl(Number.isFinite(pv) ? pv : 0, -1, 1), th = (pn + 1) * Math.PI / 4;
-              const gl = Math.cos(th) * Math.SQRT2, gr = Math.sin(th) * Math.SQRT2, gl0 = u(g, 2 * l), gr0 = u(g, 2 * l + 1), dl = (gl - gl0) / m, dg = (gr - gr0) / m, x = vAt(ai, l);
+              const pv = Number(K[bi + l]), pn = cl(Number.isFinite(pv) ? pv : 0, -1, 1), th = (pn + 1) * Math.PI / 4;
+              const gl = Math.cos(th) * Math.SQRT2, gr = Math.sin(th) * Math.SQRT2, gl0 = Number(g[2 * l]), gr0 = Number(g[2 * l + 1]), dl = (gl - gl0) / m, dg = (gr - gr0) / m, x = vAt(ai, l);
               // Listen before the dry signal and high-pass are added.
               if (bm || preview) {
                 const lane=preview && ca && captured<preview.length ?
-                  (preview.lanes[l]??={hz:u(ca, l),left:new Float32Array(preview.length),right:new Float32Array(preview.length)}) : null;
+                  (preview.lanes[l]??={hz:Number(ca[l]),left:new Float32Array(preview.length),right:new Float32Array(preview.length)}) : null;
                 let pl=bm ? (bm[0][l] || 0) : 0, pr=bm ? (bm[1][l] || 0) : 0;
                 for (let i=0;i<m;i++) {
-                  const xi=u(x,i), va=xi*(gl0+dl*(i+1)), vb=xi*(gr0+dg*(i+1));
-                  tl[i]=u(tl,i)+va; tr[i]=u(tr,i)+vb;
+                  const xi=Number(x[i]), va=xi*(gl0+dl*(i+1)), vb=xi*(gr0+dg*(i+1));
+                  tl[i]=Number(tl[i])+va; tr[i]=Number(tr[i])+vb;
                   pl=Math.max(pl,Math.abs(va)); pr=Math.max(pr,Math.abs(vb));
                   if (lane && captured+i<lane.left.length) {
                     lane.left[captured+i]=va; lane.right[captured+i]=vb;
                   }
                 }
                 if (bm) { bm[0][l]=pl; bm[1][l]=pr; }
-              } else for (let i = 0; i < m; ++i) { const xi = u(x, i); tl[i] = u(tl, i) + xi * (gl0 + dl * (i + 1)); tr[i] = u(tr, i) + xi * (gr0 + dg * (i + 1)); }
+              } else for (let i = 0; i < m; ++i) { const xi = Number(x[i]); tl[i] = Number(tl[i]) + xi * (gl0 + dl * (i + 1)); tr[i] = Number(tr[i]) + xi * (gr0 + dg * (i + 1)); }
               g[2 * l] = gl; g[2 * l + 1] = gr;
             }
             if (preview) captured+=m;
-            for (let i = 0; i < m; ++i) { d[i] = u(tl, i); dr[i] = u(tr, i); }
+            for (let i = 0; i < m; ++i) { d[i] = Number(tl[i]); dr[i] = Number(tr[i]); }
             break;
           }
-          case 'VLANE': { const x = vAt(ai, im); for (let i = 0; i < m; ++i) d[i] = u(x, i); break; }
+          case 'VLANE': { const x = vAt(ai, im); for (let i = 0; i < m; ++i) d[i] = Number(x[i]); break; }
           default: if (fm && FR && FR.isFrameOp(String(name))) FR.run(fm, ci, String(name), di, ai, bi, im, B, K, m); break; // (49.6)
         }
-        if (fl) { if (o[5]) { if (o[1] === 'W') K[kd] = f32(u(K, kd)); } else if (o[1] === 'B') for (let i = 0, mf = name === 'BUP' ? (!im ? 2 * m : im <= 2 ? m << (im + 1) : mlo) : m; i < mf; ++i) d[i] = f32(u(d, i)); }
+        if (fl) { if (o[5]) { if (o[1] === 'W') K[kd] = f32(Number(K[kd])); } else if (o[1] === 'B') for (let i = 0, mf = name === 'BUP' ? (!im ? 2 * m : im <= 2 ? m << (im + 1) : mlo) : m; i < mf; ++i) d[i] = f32(Number(d[i])); }
     };
     /** @param {ArrayLike<number>} inL @param {ArrayLike<number>} inR @param {number[]} p @param {number} [bpm] @param {number} [pos16] @param {number} [inc16] */
     const run = (inL, inR, p, bpm = 120, pos16 = 0, inc16 = 0) => {
@@ -2781,19 +2779,19 @@
         const m0 = Math.min(chunk, n - i0);
         for (let q = 0; q < NKNOB; ++q) { const pq = p[q]; K[q < 4 ? q : KP5 + q - 4] = f32(f32(Math.min(100, Math.max(0, q >= 4 && pq == null ? 50 : +(pq ?? 0) || 0))) / 100); } // (P5..P16 not given: 50, as a slot's)
         K[4] = srate; K[5] = bpm; K[6] = 1 / srate; K[7] = pos16 + inc16 * i0;
-        for (let i = 0; i < m0; ++i) { b0[i] = f32(u(inL, i0 + i)); b1[i] = f32(u(inR, i0 + i)); }
+        for (let i = 0; i < m0; ++i) { b0[i] = f32(Number(inL[i0 + i])); b1[i] = f32(Number(inR[i0 + i])); }
         if (fm && FR) FR.chunk(fm); // (49.6: last chunk's spectra no longer new)
         for (let ci = 0; ci < code.length; ++ci) {
           const rg = regions[ci];
           if (rg) { // (version 4) a SAMPLE region, a sample at a time: its registers copied into RB, run, copied out
-            const Bm = B, os = u(osf, ci), mr = os === 0 ? m0 : os <= 3 ? m0 << os : mlo; // (spec 74: inside an UP, its samples)
+            const Bm = B, os = Number(osf[ci]), mr = os === 0 ? m0 : os <= 3 ? m0 << os : mlo; // (spec 74: inside an UP, its samples)
             inReg = true;
             for (let i = 0; i < mr; ++i) {
-              for (const q of rg.in) { const rq = RB[q], mq = Bm[q]; if (rq && mq) rq[0] = u(mq, i); }
+              for (const q of rg.in) { const rq = RB[q], mq = Bm[q]; if (rq && mq) rq[0] = Number(mq[i]); }
               B = RB;
               for (let cj = ci + 1; cj < rg.end; ++cj) step(cj, 1, i0 + i, bpm, pos16, inc16);
               B = Bm;
-              for (const q of rg.out) { const rq = RB[q], mq = Bm[q]; if (rq && mq) mq[i] = u(rq, 0); }
+              for (const q of rg.out) { const rq = RB[q], mq = Bm[q]; if (rq && mq) mq[i] = Number(rq[0]); }
             }
             inReg = false;
             ci = rg.end;
@@ -2801,17 +2799,17 @@
           }
           step(ci, m0, i0, bpm, pos16, inc16);
         }
-        for (let i = 0; i < m0; ++i) { outL[i0 + i] = u(b0, i); outR[i0 + i] = u(b1, i); }
-        if (auxed && aux0 && aux1) { for (let i = 0; i < m0; ++i) { outL[i0 + i] = u(outL, i0 + i) + u(aux0, i); outR[i0 + i] = u(outR, i0 + i) + u(aux1, i); } aux0.fill(0); aux1.fill(0); auxed = false; }
+        for (let i = 0; i < m0; ++i) { outL[i0 + i] = Number(b0[i]); outR[i0 + i] = Number(b1[i]); }
+        if (auxed && aux0 && aux1) { for (let i = 0; i < m0; ++i) { outL[i0 + i] = Number(outL[i0 + i]) + Number(aux0[i]); outR[i0 + i] = Number(outR[i0 + i]) + Number(aux1[i]); } aux0.fill(0); aux1.fill(0); auxed = false; }
         tick = (tick + m0) & 7;
       }
       if ((since += n) < CHUNK) return { L: outL, R: outR }; // (looked at once a chunk's worth has run: a voice, a sample a call, every 64th)
       since = 0;
-      for (let i = KIN; i < NK; ++i) if (!Number.isFinite(u(K, i))) K[i] = 0;
+      for (let i = KIN; i < NK; ++i) if (!Number.isFinite(Number(K[i]))) K[i] = 0;
       for (const q of Q) if (!Number.isFinite(q.z1[0] + q.z1[1] + q.z2[0] + q.z2[1])) { q.z1 = [0, 0]; q.z2 = [0, 0]; }
-      for (const v of vst) for (let i = 0; i < v.length; ++i) if (!Number.isFinite(u(v, i))) v[i] = 0; // (49.4: the vectors' memory)
-      for (const r of RB) if (!Number.isFinite(u(r, 0))) r[0] = 0; // (version 4: a region's feedback)
-      for (const r of rmem) if (r) for (let i = 0; i < r.length; ++i) if (!Number.isFinite(u(r, i))) r[i] = 0; // (spec 74: the rates' half-bands)
+      for (const v of vst) for (let i = 0; i < v.length; ++i) if (!Number.isFinite(Number(v[i]))) v[i] = 0; // (49.4: the vectors' memory)
+      for (const r of RB) if (!Number.isFinite(Number(r[0]))) r[0] = 0; // (version 4: a region's feedback)
+      for (const r of rmem) if (r) for (let i = 0; i < r.length; ++i) if (!Number.isFinite(Number(r[i]))) r[i] = 0; // (spec 74: the rates' half-bands)
       return { L: outL, R: outR };
     };
     /** (THE RACKS) the voice's key from here on: its gate (1 held, 0 let go) and velocity, as the engine's Machine::setNote */
@@ -2834,9 +2832,9 @@
   /** does a graph read KNOB 1 (SHAPE)? @param {MicroGraph | null | undefined} g */
   const readsShape = g => !!(g && (g.cube || (g.nodes || []).some(n => n.type === 'KNOB' && [0, 16].includes(Math.round(+((n.p || {}).knob || 0))))));
   /** has a program a loop a sample long: a value read before the KLAST that writes it (compile: a rack's cable that closes one) @param {Partial<MicroProg>} prog */
-  const looped = prog => (prog.code || []).some((c, i, all) => c[0] === 'KLAST' && all.slice(0, i).some(q => { const od = opDef(q[0]); return !!od && [1, 2, 3].some(j => q[j] === c[1] && od[j] === 'K'); }));
+  const looped = prog => { if (!prog.code) throw new TypeError('Missing code'); return prog.code.some((c, i, all) => c[0] === 'KLAST' && all.slice(0, i).some(q => { const od = opDef(q[0]); return !!od && [1, 2, 3].some(j => q[j] === c[1] && od[j] === 'K'); })); };
   /** a machine run a sample a call, as the engine runs a voice @param {ReturnType<S88MicroApi['machine']>} m */
-  const one = m => (/** @type {Float32Array} */ l, /** @type {Float32Array} */ r, /** @type {number[]} */ p) => { const L = new Float32Array(l.length), R = new Float32Array(l.length); for (let i = 0; i < l.length; ++i) { const o = m.run(l.subarray(i, i + 1), r.subarray(i, i + 1), p); L[i] = u(o.L, 0); R[i] = u(o.R, 0); } return { L, R }; };
+  const one = m => (/** @type {Float32Array} */ l, /** @type {Float32Array} */ r, /** @type {number[]} */ p) => { const L = new Float32Array(l.length), R = new Float32Array(l.length); for (let i = 0; i < l.length; ++i) { const o = m.run(l.subarray(i, i + 1), r.subarray(i, i + 1), p); L[i] = Number(o.L[0]); R[i] = Number(o.R[0]); } return { L, R }; };
   /** a voice run for each of its frames, both cycles and both sides. Its loudness on the left and on the right and its
    * print are all read from the same runs, one after another, so the last voice's are kept (by its code, which is made new
    * by each compile and never written to) */
@@ -2860,18 +2858,18 @@
     for (let f = 0; f < nf; ++f) {
       const r = runs[f]; if (!r) continue;
       const w = r[side === 'R' ? 'R' : 'L'].slice(N);
-      if (prog.wide && !side) for (let i = 0; i < N; ++i) w[i] = (u(w, i) + u(r.R, N + i)) / 2; // (the print is one side: the middle)
-      let mean = 0; for (let i = 0; i < N; ++i) { const wi = u(w, i); mean += Number.isFinite(wi) ? wi : 0; } mean /= N;
-      for (let i = 0; i < N; ++i) { const wi = u(w, i); w[i] = Number.isFinite(wi) ? wi - mean : 0; }
+      if (prog.wide && !side) for (let i = 0; i < N; ++i) w[i] = (Number(w[i]) + Number(r.R[N + i])) / 2; // (the print is one side: the middle)
+      let mean = 0; for (let i = 0; i < N; ++i) { const wi = Number(w[i]); mean += Number.isFinite(wi) ? wi : 0; } mean /= N;
+      for (let i = 0; i < N; ++i) { const wi = Number(w[i]); w[i] = Number.isFinite(wi) ? wi - mean : 0; }
       out.push(w);
     }
     if (raw) return out;
     const peak = peakOf(out);
-    if (peak > 1e-9) for (const w of out) for (let i = 0; i < N; ++i) w[i] = u(w, i) / peak;
+    if (peak > 1e-9) for (const w of out) for (let i = 0; i < N; ++i) w[i] = Number(w[i]) / peak;
     return out;
   }
   /** @param {Float32Array[]} fs */
-  const peakOf = fs => { let peak = 0; for (const w of fs) for (let i = 0; i < w.length; ++i) peak = Math.max(peak, Math.abs(u(w, i))); return peak; };
+  const peakOf = fs => { let peak = 0; for (const w of fs) for (let i = 0; i < w.length; ++i) peak = Math.max(peak, Math.abs(Number(w[i]))); return peak; };
   /** (52, LIVE) the gain the print scales a design by (its loudest point full), for the engine to play it LIVE as loud
    * @param {Partial<MicroProg>} prog @param {boolean} shape @param {number[]} [knobs] @param {boolean} [rack] */
   // (RACK: a rack of modules is levelled by its first two cycles with no filter under the tenth harmonic, which every rack's LEVEL was set against)
@@ -2974,7 +2972,7 @@
   /** the test sound: four plucked saw notes, A2 E3 C3 A3, half a second each, a click on each @param {number} sr */
   function testSound(sr) {
     const n = Math.round(DEMO_SECS * sr), x = new Float32Array(n), notes = [110, 164.81, 130.81, 220]; let seed = 7, ph = 0;
-    for (let i = 0; i < n; ++i) { const k = Math.min(3, Math.floor(i / (sr / 2))), t = i / sr - k / 2; ph = (ph + u(notes, k) / sr) % 1;
+    for (let i = 0; i < n; ++i) { const k = Math.min(3, Math.floor(i / (sr / 2))), t = i / sr - k / 2; ph = (ph + Number(notes[k]) / sr) % 1;
       seed = (seed * 1103515245 + 12345) >>> 0; const click = t < 0.004 ? ((seed >>> 8) / 8388608 - 1) * 0.5 : 0;
       x[i] = (0.5 * (2 * ph - 1) + click) * Math.exp(-t * 4); }
     return x;
@@ -2984,8 +2982,8 @@
     const g = demo(type); if (!g) return null;
     const c = compile(g, 'HEAR ' + type); if (!c.ok || !c.prog) return null;
     const x = testSound(sr), r = machine(c.prog, sr).run(x, x, [50, 50, 50, 50], 120, 0, 0);
-    let peak = 0; for (const ch of [r.L, r.R]) for (let i = 0; i < ch.length; ++i) { const v = u(ch, i); if (!Number.isFinite(v)) ch[i] = 0; else peak = Math.max(peak, Math.abs(v)); }
-    if (peak > 0.9) for (const ch of [r.L, r.R]) for (let i = 0; i < ch.length; ++i) ch[i] = u(ch, i) * (0.9 / peak);
+    let peak = 0; for (const ch of [r.L, r.R]) for (let i = 0; i < ch.length; ++i) { const v = Number(ch[i]); if (!Number.isFinite(v)) ch[i] = 0; else peak = Math.max(peak, Math.abs(v)); }
+    if (peak > 0.9) for (const ch of [r.L, r.R]) for (let i = 0; i < ch.length; ++i) ch[i] = Number(ch[i]) * (0.9 / peak);
     return { L: Float32Array.from(r.L), R: Float32Array.from(r.R) };
   }
   // Filled by micro-voices.js from the editable designs in ui/spl/voices.

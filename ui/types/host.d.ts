@@ -19,7 +19,7 @@ interface S88HostHandlers {
   say(text: string): void;
   now(): number;
   confirm(q: { title: string; text: string; ok?: string }, yes: () => void): void;
-  prompt(q: { title: string; text: string; value: string; max?: number; upper?: boolean }, answer: (v: string) => void): void;
+  prompt(q: { title: string; text: string; value: string; max?: number; upper?: boolean | undefined }, answer: (v: string) => void): void;
   frame(): number;
   gesture(): string | null;
   hidden(): boolean;
@@ -31,6 +31,8 @@ interface S88HostHandlers {
 }
 
 interface S88HostApi {
+  textMask?(pt:PaintApi,name:string,size:number,s:string):ReturnType<PaintApi['typeset']>;
+  fontReady?(font:string): boolean;
   _trimMp4?(file: Uint8Array, lead: number, ms: number, moovFilePos?: number): Uint8Array;
 }
 
@@ -105,6 +107,10 @@ interface MkvReadResult {
 }
 
 interface S88MkvApi {
+  plan(o:{bpm:number;bars:number;fps:number;rate?:number;tail?:number;map?:TempoMap|null}): {
+    fps:number; rate:number; bpm:number; bars:number; frames:number; songFrames:number;
+    samples:number; stopAt:number; ms:number; at(k:number):number; stepAt(k:number):number; frameOfBar(b:number):number;
+  };
   webm(v: MkvVideoTrackInput, a?: MkvAudioTrackInput | null): boolean;
   opusHead(channels: number, rate: number, preskip: number): Uint8Array<ArrayBuffer>;
   muxParts(o: MkvMuxInput): Uint8Array<ArrayBuffer>[];

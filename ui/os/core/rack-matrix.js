@@ -17,7 +17,7 @@ const T = (/** @type {string} */ type) => root.S88Micro.NODES[type];
 const start = g => { g.matrix = { set: {}, sides: {}, links: [], ...(g.matrix || {}) }; };
 const jackKey = (/** @type {string} */ dir, /** @type {string} */ id, /** @type {number} */ port) => dir + '|' + id + '|' + port;
 /** the sides a jack has a slider on: 'a', 'b' or 'ab' @param {MicroGraph} g @param {string} dir @param {string} id @param {number} port */
-const sidesOf = (g, dir, id, port) => (g.matrix?.sides || {})[jackKey(dir, id, port)] || 'b';
+const sidesOf = (g, dir, id, port) => { if (!g.matrix) throw new TypeError('Missing matrix'); return (g.matrix.sides || {})[jackKey(dir, id, port)] || 'b'; };
 /** @param {MicroGraph} g @param {SocketArg} a */
 const socket = (g, a) => {
   const n = g.nodes.find(q => q.id === a.id), def = n ? T(n.type) : undefined;

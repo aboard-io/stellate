@@ -329,7 +329,7 @@ const make = (family, seed) => {
   levelled(s, key); Fm().setName('FM6', s.fm, f + ' ' + (seed >>> 0) % 10000); s.from = { family: f, seed: seed >>> 0 };
   return s;
 };
-const nameOf = (/** @type {St} */ s) => {
+const nameOf = (/** @type {Pick<SextantState, 'fm' | 'from' | 'preset'>} */ s) => {
   const p = PRESETS.find(x => x.id === s.preset);
   if (p) return p.name;
   const f = s.from && FAMILIES.find(x => x.id === s.from?.family);
@@ -359,7 +359,7 @@ const ACTS = {
   voice(s, a) { if (!Array.isArray(a.value) || a.value.length < 145) return msg('sextant-why-voice'); replace(s, read({ fm: a.value, smooth: s.smooth }), s.smooth); return undefined; },
 };
 const api = { OPS, OP, ALLV, read, setting, alg, heard, carriers, benders, FAMILIES, PRESETS, MOVES, moved, told, make, levelled, loudness, nameOf, HOME, TRIM, build, WAVES };
-Reflect.set(root, 'S88Sextant', api);
+root.S88Sextant = api;
 Store.define({ id: 'sextant', get title() { return msg('sextant-title'); }, fresh: () => { const first = PRESETS[0]; return first ? first.make() : read(null); }, read, keys: () => KEYS, setting, acts: ACTS });
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

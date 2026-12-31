@@ -42,25 +42,25 @@ const unitAmount = (/** @type {RackNetUnitInput} */ i) => (i.volt != null ? i.vo
 const SHOWN = { semitones: ['st', 1], times: ['x', 1], 'of the length': ['%', 100], 'of a period': ['%', 100], '': ['', 1] };
 /** where a port's jack is: what is played has one going in; a bow, a crowd, or a string's far end one going out @param {RackNetUnit} u @param {NetUnit['port'][number]} p @returns {string[]} */
 const sides = (u, p) => (p.role === 'law' || p.name === 'air' ? ['out'] : /^(bridge|end)$/.test(p.name) && u.port.some(q => q.name === 'contact') ? ['out'] : ['in']);
-/** the module UNIT made on graph G: { mod, id (the start of its nodes' names), x, y, face, row, config }. '' or why not @param {MicroGraph} g @param {object} a */
+/** the module UNIT made on graph G: { mod, id (the start of its nodes' names), x, y, face, row, config }. '' or why not @param {MicroGraph} g @param {CommandArgs} a */
 const add = (g, a) => {
-  const f = FX(), unit = Reflect.get(a, 'unit');
+  const f = FX(), unit = a.unit;
   if (f && f.isFx(unit)) return f.add(g, a);
   const u = U().get(String(unit)); if (!u || u.name === 'rack') return 'There is no model called ' + String(unit);
-  const cfg = Reflect.get(a, 'config');
+  const cfg = a.config;
   if (cfg != null && (typeof cfg !== 'object' || JSON.stringify(cfg).length > 200000)) return 'A model\'s config is a patch';
-  const mod = String(Reflect.get(a, 'mod') || '').trim().toUpperCase().slice(0, 16).trim() || u.name.toUpperCase().slice(0, 16);
-  const p = String(Reflect.get(a, 'id')), S = R();
-  let y = Number(Reflect.get(a, 'y')) | 0;
+  const mod = String(a.mod || '').trim().toUpperCase().slice(0, 16).trim() || u.name.toUpperCase().slice(0, 16);
+  const p = String(a.id), S = R();
+  let y = Number(a.y) | 0;
   if (!/^[A-Za-z0-9_]{1,16}$/.test(p) || g.nodes.some(n => n.id.startsWith(p + '.'))) return p + ' is no name for a module, or is one already';
-  const ax = Reflect.get(a, 'x'), face = Reflect.get(a, 'face'), row = Reflect.get(a, 'row');
+  const ax = a.x, face = a.face, row = a.row;
   const node = (/** @type {string} */ part, /** @type {string} */ type, /** @type {object} */ o) => {
     const n = S.add(g, NT(), { type, id: p + '.' + part, mod, x: ax, y, face, row, ...o }); y += 30; return n;
   };
   const m = node('model', 'MODEL', u.name === 'nest' && !cfg ? { knobs: { patch: 'PATCH' } } : {});
   m.unit = u.name;
   if (cfg) m.config = JSON.parse(JSON.stringify(cfg));
-  if (u.name === 'nest' && !cfg) { m.p = { patch: clamp(Number(Reflect.get(a, 'patch')) | 0, 0, U().library.length - 1) }; }
+  if (u.name === 'nest' && !cfg) { m.p = { patch: clamp(Number(a.patch) | 0, 0, U().library.length - 1) }; }
   for (const i of u.in) {
     // (a force or a sound comes in by a cord; anything else has a knob as well)
     const plain = /^(in|push|phase|sync)$|_in$/.test(i.name), label = i.name.replace(/_in$/, '').toUpperCase();
@@ -86,8 +86,8 @@ const SUMS = /^(ADD|OUT|AUX OUT)$/, OWN = "rack's own";
 /** G is a graph as rack-passes.js leaves it, its models still in it. { voice, own: null or as voice is, error }: each { graph, cables,
  * models: [{ mod, n, slot }], heard: the models that are heard by themselves, not through the program } @param {MicroGraph} g @returns {RackNetParts} */
 const parts = g => {
-  /** @type {RackNetSide} */
-  const none = { own: false, graph: g, cables: [], models: [], heard: new Map(), empty: false, seen: new Set(), sent: new Map(), got: new Map() };
+  /** @type {RackNetEmpty} */
+  const none = { graph: g, cables: [], models: [], heard: new Map(), empty: false };
   if (!has(g)) return { voice: none, own: null, error: '' };
   const by = new Map(g.nodes.map(n => [n.id, n]));
   /** @type {Map<string, MicroWire[]>} */ const into = new Map();
@@ -250,9 +250,10 @@ const LAB = n => { const rl = Reflect.get(root, 'S88RackLabs'), w = W(); return 
 /** design E as a patch, or a cube of eight, for a NET operator. HAND: how the operator that plays it holds a note and how far a soft one is quieter ({ a, d, s, r, vel }), which its instruments
  * built of parts keep to as they would alone, but for one that has a hand of its own (rack-whole.js, join). EFFECT: an insert's, whose TRACK IN is the track it is on, and which goes on from note to note @param {MicroProg} e @param {RackNetOpts} [o] { scale, key, effect } @returns {RackNetPatch | null} */
 const netOf = (e, o = {}) => {
-  const g = e.graph; if (!g) return null;
+  const g = e.graph;
   const life = o.effect ? { life: 'player' } : {}, alone = { life: 'instrument', own: 1 };
   if (!has(g)) return { v: 2, name: e.name, slots: [{ name: 'rack', unit: 'rack', config: config(e, o), ...life }], cables: wiring(e, 'rack', !!o.effect) };
+  if (!g) return null;
   const p = parts(P().prepare(g, true)), C = g.cube, by = new Map(g.nodes.map(n => [n.id, n])); if (p.error) return null;
   const wholes = g.nodes.filter(n => n.inner), copies = p.own ? [p.voice, p.own] : [p.voice], decl = (/** @type {RackNetModel} */ m) => unitOf(m.n);
   const f = FX(), wh = W();
@@ -362,7 +363,8 @@ const netOf = (e, o = {}) => {
 const SLOTS = 16, CORDS = 96;
 /** why the engine cannot hold what design E is played as, or '' (Graph.h: a patch's slots and cables) @param {MicroProg} e */
 const over = e => {
-  if (!e.graph || e.graph.nodes.reduce((k, n) => k + (n.type === 'MODEL' ? 1 + (n.fx || []).length : 0), 0) < 4) return '';
+  if (!e.graph) throw new TypeError('Missing graph');
+  if (e.graph.nodes.reduce((k, n) => k + (n.type === 'MODEL' ? 1 + (n.fx || []).length : 0), 0) < 4) return '';
   const n = netOf(e); if (!n) return '';
   const one = n.cube ? n.cube : [n];
   const mostSlots = Math.max(...one.map(q => (q.slots || []).length));
@@ -397,5 +399,5 @@ const filled = (net, micro, o = {}) => {
   return JSON.stringify(j);
 };
 const api = { CABLES, MODELS, unitOf, has, add, split, parts, netOf, over, config, filled, norm, sides, own, slotName };
-Reflect.set(root, 'S88RackNet', api);
+root.S88RackNet = api;
 })();

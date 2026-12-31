@@ -2480,7 +2480,6 @@ spl-builder-kit-instrument-kit = Read an SPL instrument, edit its controls and s
 spl-builder-kit-model-kit = Assemble a physical instrument from exciters, resonators and radiators.
 spl-builder-kit-effect-kit = Build an effects panel and plot its response.
 spl-builder-kit-mod-kit = Evaluate envelopes, oscillators and automation lanes.
-spl-builder-kit-video-kit = Drive the VSE-88 procedural 2D video chip and check its resource limits.
 spl-builder-kit-atlas-kit = Arrange views, register plugins and check a theme’s contrast.
 spl-builder-kit-control-kit = Bind accessible knobs and sliders to commands.
 spl-builder-kit-room-kit = Place instruments and microphones in a room or open a Studio Template.

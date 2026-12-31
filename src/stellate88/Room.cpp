@@ -37,6 +37,8 @@ Engine::Room Engine::roomFor(const Song& s) const {
                 mems += borrowsMem(o);
                 mics += p.micPair && Capture::supports(o.type);
                 live += o.liveProg >= 0;
+                // The formant choir uses the pulse bank without a speech voice.
+                if (o.type == OP_FORMANT && o.wave == 4) sing::pulseTables();
                 if (!isSingingOp(o)) continue;
                 if (singerOf(p) == &o) { ++hers; continue; } // (THE SINGER has a line of her own: these are for SAY, and until her card is here)
                 ++sung;
@@ -276,6 +278,10 @@ void Engine::spareMems() {
 
 // (its last sample goes on from where it stood and dies away in 2 ms, on its track: a step there would be a click)
 void Engine::cutShort(Voice& v) {
+    if (!v.ghost && v.gesture.slot >= 0) {
+        const auto now = sampleClock + uint64_t(std::max(0, blockPos));
+        trk[size_t(v.t)].performer.lift(now, sr, v.snd, v.gesture.slot);
+    }
     if (v.on && !v.player && v.pad < 0) for (int c = 0; c < 2; ++c) trk[size_t(v.t)].cut[c] += v.last[c];
     v.stop(); v.held = false;
     letGo(v);

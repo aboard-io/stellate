@@ -8,7 +8,7 @@
 /** @typedef {{ slot: number, key: string, name: string, label?: string, main?: boolean, kind?: string, names?: string[], value: number, def?: number, min: number, max: number, step?: number, unit?: string, curve?: 'cube' | 'log' | 'time' | 'lin', pad?: number }} HostKnob */
 /** @typedef {{ p: HostKnob, t: number, display: HostKnob }} HostNode */
 /** @typedef {{ path: string, name: string, short: string, control: MenuControl['control'] | '', song?: string, at?: Record<string, number>, node?: SchemaNode, host?: HostNode, field?: string, by: string[], id?: string, about?: string }} Leaf */
-/** @typedef {{ path: string, name: string, short: string, kids: string[], leaves: Leaf[], group?: boolean, list?: string }} Place */
+/** @typedef {{ path: string, name: string, short: string, kids: string[], leaves: Leaf[], group?: boolean, list?: string | undefined }} Place */
 /** @typedef {{ label?: string, list?: unknown[], min?: number, max?: number, def?: unknown, about?: string }} SaysInfo */
 const C = window.S88C, M = window.S88, O = window.S88Ops, Sch = window.S88Schema, T = window.S88Settings, D = window.S88D;
 const JOIN = ' > ', last = (/** @type {string} */ p) => p.slice(p.includes(JOIN) ? p.lastIndexOf(JOIN) + JOIN.length : 0), up = (/** @type {string} */ p) => p.includes(JOIN) ? p.slice(0, p.lastIndexOf(JOIN)) : '';
@@ -26,13 +26,13 @@ const PLACES = {
   mix: 'Mix', 'mix.inserts': 'Mix > Effect', 'mix.eq': 'Mix > Tone', buses: 'Mix > Bus', 'buses.#.inserts': 'Mix > Bus > Effect', 'buses.#.eq': 'Mix > Bus > Tone', console: 'Mix > Console',
   progs: 'Chords', scenes: 'Arrange > Scene', sections: 'Arrange > Section', automation: 'Arrange > Automation', perform: 'Song > Ramps and stutter', remix: 'Arrange > Remix', prog: 'Chords > Old chords',
   loops: 'Loop', loss: 'Loss', 'loss.#.inserts': 'Loss > Effect', tapeTable: 'Room > Tape', zones: 'Keyboards > Zone', tempo: 'Song > Tempo change',
-  tables: 'Library > Wave cubes', cubes: 'Library > Wave cubes', paths: 'Library > Path', micro: 'Library > Microcode', transforms: 'Library > Transforms', video: 'Picture', labs: 'Labs',
+  tables: 'Library > Wave cubes', cubes: 'Library > Wave cubes', paths: 'Library > Path', micro: 'Library > Microcode', transforms: 'Library > Transforms', videoLab: 'Picture', drawings: 'Picture', labs: 'Labs',
 };
 /** a setting that is at home elsewhere than in what holds it @type {Record<string, string>} */
 const AWAY = { master: 'Mix', lossDry: 'Loss', mixWas: 'Mix', curScene: 'Arrange > Scene', 'tracks.#.cur': 'Track > Pattern', sampleLoops: 'Library', importEra: 'Library', film: 'Picture > Film', band: 'Band' };
 /** parts of a song that are no place of their own, and why @type {Record<string, string>} */
 const LEFT = {
-  loops: 'the loops as they stand, written down by the looper: a loop\'s commands set them', v: 'the version of the format', 'video.v': 'the version of the format', id: 'a name for the machine', s85: 'kept from an old song', fold: 'kept from an old song', 'tracks.#.insert': 'the first of inserts, as it was once', 'tracks.#.sounds': 'the track\'s other sounds, each as its Sound is when chosen', transformLinks: 'live transform links managed by transform.* commands',
+  loops: 'the loops as they stand, written down by the looper: a loop\'s commands set them', v: 'the version of the format', id: 'a name for the machine', s85: 'kept from an old song', fold: 'kept from an old song', 'tracks.#.insert': 'the first of inserts, as it was once', 'tracks.#.sounds': 'the track\'s other sounds, each as its Sound is when chosen', transformLinks: 'live transform links managed by transform.* commands',
 };
 // ======================================================================= where the commands are: a family, or a command by its name
 /** @type {Record<string, string>} */
@@ -56,7 +56,7 @@ const HOMES = {
   Chords: 'prog', 'Chords > Chord': 'chord chords', Arrange: 'arrange form', 'Arrange > Scene': 'scene live session', 'Arrange > Section': 'section', 'Arrange > Cell': 'cell', 'Arrange > Marker': 'marker', 'Arrange > Automation': 'auto', 'Arrange > Remix': 'remix',
   Loop: 'loop', Loss: 'loss', 'Tape > Loop': 'tape',
   'Keyboards > Zone': 'zone', 'Keyboards > MIDI': 'midi', 'Song > Inputs and outputs': 'io', Band: 'band', 'Library > Wave cubes': 'cube', 'Library > Path': 'paths', 'Library > Kept': 'library',
-  Picture: 'vid', 'Picture > Film': 'film', 'Picture > Motion': 'motion', 'Picture > Paint': 'paint', 'Picture > Solid': 'solid', Design: 'design',
+  Picture: 'video', 'Picture > Film': 'film', 'Picture > Motion': 'motion', 'Picture > Paint': 'paint', Design: 'design',
   Room: 'room stand scope optics seq', 'Picture > Video synth': 'videosynth', 'Studios > Studio': 'studio', 'Studios > Lesson': 'lesson', 'Studios > Acoustics': 'acoustics', 'Studios > Production': 'prod', 'Studios > Play': 'play', 'Studios > Decks': 'dj', 'Studios > Course': 'course',
   'Studios > Rhythm lesson': 'beat', 'Labs > The Yard': 'yard', 'Labs > Frogs': 'frogs', 'Labs > Tide': 'tide', 'Labs > Purl': 'purl', 'Labs > Proof': 'proof', 'Labs > Stoats': 'stoats game', 'Labs > Drones': 'drone', 'Labs > Machine Builder': 'builder', 'Labs > West': 'west', 'Labs > Life': 'life', 'Labs > Radiophonic': 'radiophonic', 'Labs > Chord harp': 'chordHarp', 'Labs > Synth book': 'synthbook', 'Labs > New school': 'newSchool', 'Labs > Visual lab': 'visualLab', 'Program > Script': 'spl macro', 'Program > Kit': 'sdk',
   'Page > Go': 'go', 'Page > Menus': 'menu list dialog', 'Page > View': 'view text icon', 'Page > Help': 'help', 'Page > Feedback': 'feedback faults glitches', 'Page > Controls': 'controls', 'Page > Pointer': 'pointer',
@@ -64,8 +64,7 @@ const HOMES = {
 /** a command that is elsewhere than its family @type {Record<string, string>} */
 const APART = { 'pad.whole': 'Track > Sound', 'patch.value': 'Track > Sound', 'scene.newProg': 'Chords', 'scene.prog': 'Chords', 'audio.input': 'Keyboards', 'machine.dac': 'Song > Machine' };
 /** a big family by the start of what its commands are called @type {[RegExp, string][]} */
-const PARTS = [[/^optics\.(cable|power|flashes|set|preset|move)$/, 'Picture > Glitch'], [/^room\.tape\./, 'Room > Tape'], [/^room\.air\./, 'Room > Air'], [/^io\.bus/, 'Song > Inputs and outputs > Bus'], [/^io\.hwInsert/, 'Song > Inputs and outputs > Hardware effect'], [/^vid\.cue/, 'Picture > Cue'], [/^vid\.box/, 'Picture > Boxes'], [/^vid\.clip/, 'Picture > Clip'], [/^vid\.lib/, 'Picture > Library'], [/^vid\.kara/, 'Picture > Sing along'], [/^vid\.photo/, 'Picture > Photos'], [/^vid\.art/, 'Picture > Art'], [/^vid\.wipe/, 'Picture > Wipes'], [/^vid\.title/, 'Picture > Titles']];
-const partOf = (/** @type {string} */ id, /** @type {Record<string, string> | undefined} */ args) => /^vid\./.test(id) && args && args.ch ? 'Picture > Channel' : null; // (of one channel of the picture)
+const PARTS = [[/^optics\.(cable|power|flashes|set|preset|move)$/, 'Picture > Glitch'], [/^room\.tape\./, 'Room > Tape'], [/^room\.air\./, 'Room > Air'], [/^io\.bus/, 'Song > Inputs and outputs > Bus'], [/^io\.hwInsert/, 'Song > Inputs and outputs > Hardware effect']];
 /** a package's own families: { lab: 'Labs' } @param {Record<string, string>} table */
 const home = table => { for (const f in table) { const v = table[f]; if (v !== undefined) OWN[f] = v; } tree = null; };
 /** @type {Record<string, string>} */ const OWN = {};
@@ -76,8 +75,6 @@ const homeOf = id => {
   const w = id.split('.'), w0 = w[0] || '', p = PARTS.find(x => x[0].test(id));
   if (APART[id]) return APART[id];
   if (p) return p[1];
-  const c = partOf(id, C.get(id)?.args);
-  if (c) return c;
   const at = OWN[w0] || FAMILY[w0];
   return at && [at, ...w.slice(1, -1).map(T.word)].join(JOIN);
 };
@@ -100,16 +97,16 @@ const FIRST = {
   Mix: 'master mix.gain mix.glue mix.width mix.tape mix.ceiling mix.limiter',
   'Mix > Bus': 'buses.#.level buses.#.pan buses.#.out buses.#.mute buses.#.solo',
   Song: 'bpm swing key scale swell edit.undo edit.redo', 'Arrange > Scene': 'scene.launch scenes.#.name', 'Arrange > Section': 'sections.#.bars sections.#.repeat sections.#.scene',
-  Loop: 'loop.rec loop.play loop.stop loop.dub loop.level loop.fade loop.reverse loop.undo', 'Picture > Channel': 'video.channels.#.fader video.channels.#.speed video.channels.#.zoom video.channels.#.x video.channels.#.y video.channels.#.gen video.channels.#.blend video.channels.#.mute', Picture: 'video.channels.#.fader video.channels.#.speed video.channels.#.zoom video.channels.#.x video.channels.#.y',
+  Loop: 'loop.rec loop.play loop.stop loop.dub loop.level loop.fade loop.reverse loop.undo', Picture: 'videoLab.tracks.#.opacity videoLab.tracks.#.x videoLab.tracks.#.y videoLab.tracks.#.size videoLab.tracks.#.turn',
 };
 // ======================================================================= kinds of control
 // turned, chosen, switched, typed, steps, drawn (S88Settings.how), and pressed, played, pad (a place in two directions)
 const KNOBS = new Set(['turned', 'chosen', 'switched']), PADS = new Set(['pressed', 'played', 'steps', 'pad']);
 const PLAYED = new Set(['keys.play']), ROW = new Set(['drum.hit', 'insert.gate', 'step.accent', 'step.slide', 'step.tie', 'design.genre.hit']);
-/** two settings that are one place, by what holds them @type {[RegExp, string, string, string][]} */
-const PAIRS = [[/\.ops\.#$/, 'pos', 'posY', 'Place'], [/\.lfo\.#$/, 'pos', 'posY', 'Place'], [/\.places\.#$/, 'x', 'y', 'Point'], [/\.patch$/, 'micLX', 'micLY', 'Left mic'], [/\.patch$/, 'micRX', 'micRY', 'Right mic'], [/^video\.channels\.#$/, 'x', 'y', 'Point']];
-/** @type {Record<string, MenuControl['control']>} */
-const KIND = { action: 'pressed', ask: 'typed', text: 'typed', toggle: 'switched', number: 'turned', choice: 'chosen' };
+/** two settings that are one place, by what holds them */
+/** @type {[RegExp, string, string, string][]} */
+const PAIRS = [[/\.ops\.#$/, 'pos', 'posY', 'Place'], [/\.lfo\.#$/, 'pos', 'posY', 'Place'], [/\.places\.#$/, 'x', 'y', 'Point'], [/\.patch$/, 'micLX', 'micLY', 'Left mic'], [/\.patch$/, 'micRX', 'micRY', 'Right mic']];
+const KIND = /** @type {Record<string, string>} */ ({ action: 'pressed', ask: 'typed', text: 'typed', toggle: 'switched', number: 'turned', choice: 'chosen' });
 
 // ======================================================================= short names
 /** @type {Record<string, string>} */
@@ -138,7 +135,7 @@ const PHRASE = {
   'section.copy': 'Duplicate section', 'section.own': 'Make section own', 'section.unlink': 'Unlink section',
   'band.another': 'Another take', 'band.undo': 'Undo band', 'follow.adopt': 'Adopt chords', 'aud.kind': 'Hear kind',
   'op.resynth': 'Analyse sound', 'audio.record': 'Record audio', 'audio.cube': 'Make wave cube',
-  'cube.wander': 'Wander cube', 'vid.random': 'Random video', 'paint.invertMask': 'Invert mask',
+  'cube.wander': 'Wander cube', 'paint.invertMask': 'Invert mask',
   'rack.cube': 'Rack as cube', 'rack.vary': 'Vary cube', 'loss.phase': 'Restart tape',
 };
 /** words made to fit: the words cut to share the room, their later vowels first @param {string} s @param {number} [n] */
@@ -209,7 +206,7 @@ function make() {
       const lst = f.t === 'arr' ? inner(f.item) : undefined, many = lst && lst.t === 'obj', holds = PLACES[sub] || path + JOIN + T.word(many ? one(k) : k);
       if (f.t === 'obj') { place(holds); walk(f, sub, holds); continue; }
       if (many && lst) { place(holds, { list: sub }); walk(lst, sub + '.#', holds); continue; }
-      const g = AWAY[sub] || (by[k] && by[k] !== last(path) ? path + JOIN + by[k] : path); if (g !== path && !AWAY[sub]) place(g, { group: true });
+      const g = AWAY[sub] || (by[k] && by[k] !== last(path) ? path + JOIN + by[k] : path); if (g !== path && !AWAY[sub]) place(g, { group: true, list: undefined });
       const name = thing === 'op' && T.OPS[k] || T.word(k), few = f.t === 'arr' && lst && (lst.t === 'num' || lst.t === 'int') && (f.min === f.max && f.max <= 4 ? f.max : k === 'p' ? f.max : 0);
       if (few && lst) for (let i = 0; i < few; ++i) songs.set(sub + '.' + i, put(g, { name: T.word(one(k)) + ' ' + (i + 1), song: sub + '.' + i, node: lst, field: k, control: T.how(lst, k).control }));
       else songs.set(sub, put(g, { name, song: sub, node: f, field: k, control: T.how(f, k).control }));
@@ -386,9 +383,9 @@ const INDEX = { 'tracks.#.cur': 'patterns', curScene: 'scenes' };
 // ======================================================================= one control, as it stands
 /** @param {Leaf} l @param {Record<string, number>} which @returns {MenuControl} */
 function control(l, which) {
-  const o = standing(l, l.at ? { ...which, ...l.at } : which);
-  if (l.host?.p) { o.label = o.name; return o; } // (an instrument's knob is called what its maker called it)
-  o.label = say(o.name);
+  const built = standing(l, l.at ? { ...which, ...l.at } : which);
+  const o = Object.assign(built, { label: l.host?.p ? built.name : say(built.name) });
+  if (l.host?.p) return o; // (an instrument's knob is called what its maker called it)
   if (o.control === 'chosen' && Array.isArray(o.choices)) {
     o.choices = o.choices.map(x => say(x));
     const i = o.values ? o.values.indexOf(o.value) : Number(o.value) | 0;
@@ -402,10 +399,12 @@ const reads = (v, unit) => {
   if (unit === 'Hz' && Math.abs(v) >= 1000) { v /= 1000; unit = 'kHz'; } else if (unit === 'ms' && Math.abs(v) >= 1000) { v /= 1000; unit = 's'; }
   return +v.toFixed(Math.abs(v) >= 100 ? 0 : Math.abs(v) >= 10 ? 1 : 2) + (!unit ? '' : unit === '%' ? '%' : ' ' + unit);
 };
-/** @param {Leaf} l @param {Record<string, number>} at @returns {MenuControl} */
+/** @typedef {Omit<MenuControl, 'label'>} Standing */
+/** @typedef {Omit<Standing, 'enabled' | 'text'> & { enabled?: boolean, text?: string }} InProgress */
+/** @param {Leaf} l @param {Record<string, number>} at @returns {Standing} */
 function standing(l, at) {
-  /** @type {MenuControl} */
-  const o = { path: l.path, name: l.name, label: l.name, short: l.short, control: l.control || 'pressed', text: '', enabled: false, ...(l.about !== undefined ? { about: l.about } : {}) };
+  /** @type {InProgress} */
+  const o = { path: l.path, name: l.name, short: l.short, control: l.control || 'pressed', about: l.about };
   if (l.host?.p) {
     const { p, t, display } = l.host;
     const turn = { command: l.id || 'track.knob', args: { t, key: p.key }, sets: 'value', enabled: true, value: p.value, def: p.def };
@@ -440,7 +439,7 @@ function standing(l, at) {
   if (idxKey) { const arr = O.get(M.song, path.slice(0, -1).concat(idxKey)); o.max = Math.max(0, (Array.isArray(arr) ? arr.length : 0) - 1); }
   o.enabled = lives(l, at) && (!absent(path) || !!by); if (!o.enabled) o.why = absent(path) ? 'There is none here yet' : 'It does nothing here';
   if (o.control === 'turned' && o.max !== undefined && o.min !== undefined && o.max <= o.min) { o.enabled = false; o.why = 'There is only one'; }
-  o.text = brief(o.text, 10); return o;
+  return Object.assign(o, { text: brief(o.text ?? '', 10), enabled: o.enabled });
 }
 // what an argument counts, as the list it is one of
 /** @type {Record<string, string>} */
@@ -471,7 +470,7 @@ const untold = (l, at) => {
 const RISKY = /(?:^|\.)(?:remove|delete|clear|reset|init|empty|forget|wipe|erase|clean|del|delFrame|cueDel|keyDel|removeAll|clearTrack|clearLane|gardenClear|subwayClear|duetClear|pathClear)$|Remove$|Delete$|Clear$|Reset$/i;
 const NO_PAD = new Set([
   'track.select', 'sound.pad', 'sound.audition', 'pattern.queue', 'song.meter', 'song.modulate', 'song.import',
-  'transport.from', 'jam.name', 'jam.accept', 'insert.copy', 'insert.move', 'rack.module', 'solid.add',
+  'transport.from', 'jam.name', 'jam.accept', 'insert.copy', 'insert.move', 'rack.module',
   'paint.spread', 'paint.swap', 'paint.copyColour',
 ]);
 /** an action that cannot safely run from a one-touch pad @param {Leaf} l @param {Record<string, number>} at */
@@ -483,7 +482,7 @@ const padBad = (l, at) => {
 };
 /** a number a command takes with no least and most, or a choice it does not list: a knob has two ends, so this is no knob's @param {Leaf} l @param {Record<string, number>} at */
 const endless = (l, at) => { if (l.control === 'switched' || !KNOBS.has(l.control) || l.host?.p || (l.song && !(l.by.length && absent(songPath(l.song, at))))) return false; const c = control(l, at); return c.control === 'turned' ? !(Number(c.min) < Number(c.max)) : c.control === 'chosen' && !(c.choices && c.choices.length > 1); };
-/** @param {Leaf} l @param {Record<string, number>} at @param {MenuControl} o @returns {MenuControl} */
+/** @param {Leaf} l @param {Record<string, number>} at @param {InProgress} o @returns {Standing} */
 function command(l, at, o) {
   const id = l.id || '', front = { track: whichOf('tracks', at), pattern: whichOf('patterns', at), pad: whichOf('pads', at), op: whichOf('ops', at) };
   /** @type {CommandArgs} */
@@ -494,11 +493,11 @@ function command(l, at, o) {
   // (one thing left to say: that is what it sets. Two that are a place: a pad)
   const w = wants[0], d = safe(() => C.describe(id, args, front), null);
   o.command = id; o.args = args; Reflect.set(o, 'at', front);
-  if (d?.tip !== undefined) o.about = d.tip;
+  o.about = d?.tip;
   o.value = d ? (d.value ?? (d.on ? 1 : 0)) : 0;
   o.text = d ? (d.text ?? (d.kind === 'toggle' ? d.on ? 'On' : 'Off' : '')) : '';
   o.enabled = d ? d.enabled !== false : true;
-  if (d && d.enabled === false) o.why = /a test of its own/.test(d.why || '') || !d.why ? 'Not here, not now' : d.why;
+  o.why = d?.enabled === false ? (/a test of its own/.test(d.why || '') || !d.why ? 'Not here, not now' : d.why) : undefined;
   if (o.control === 'pad') { o.sets = ['x', 'y']; const r = (/** @type {string} */ n) => { const a = wants.find(q => q.name === n); return { min: a?.min ?? 0, max: a?.max ?? 100 }; }; o.x = r('x'); o.y = r('y'); delete o.value; o.enabled = true; delete o.why; }
   else if (o.control === 'played') { o.sets = 'n'; o.text = ''; delete o.value; o.enabled = true; delete o.why; }
   else if (o.control === 'steps' && w) { const len = safe(() => M.song.tracks[front.track]?.patterns[front.pattern]?.len ?? 16, 16); o.sets = w.name; o.count = w.max != null ? w.max + 1 : len; o.value = Array.from({ length: o.count }, (_, i) => safe(() => !!C.describe(id, { ...args, [w.name]: i }, front).on, false) ? 1 : 0); o.text = ''; o.enabled = true; delete o.why; }
@@ -522,7 +521,7 @@ function command(l, at, o) {
     if (v?.unit !== undefined) o.unit = v.unit;
   }
   if (d?.opts && !o.choices) { o.control = 'chosen'; o.choices = d.opts.map(T.nice); o.text = T.nice(o.text); }
-  o.text = brief(o.text, 10); return o;
+  return Object.assign(o, { text: brief(o.text ?? '', 10), enabled: o.enabled });
 }
 
 // ======================================================================= what a hand has: any number of knobs, any number of pads
@@ -551,7 +550,7 @@ const list = (path = '', at = {}) => {
   /** @type {MenuRow[]} */
   const rows = f.place.kids.flatMap(k => {
     const p = t.places.get(k); if (!p) return [];
-    return [{ path: k, name: p.name, label: say(p.name), short: p.short, kind: 'menu', ...(p.list !== undefined ? { list: p.list } : {}), items: p.list ? itemsOf(p.list, f.at) : [] }];
+    return [{ path: k, name: p.name, label: say(p.name), short: p.short, kind: 'menu', list: p.list, items: p.list ? itemsOf(p.list, f.at) : [] }];
   });
   const host = hosted(f.place.path, f.at), leaves = host.concat(beside(host, f.place.leaves, f.place.path));
   return rows.concat(leaves.filter(l => lives(l, f.at)).map(l => ({

@@ -66,7 +66,7 @@ const settings = (tr, /** @type {number} */ k) => {
     const row = { section, label, id, args, song, value: d.value, ...range, ...extra };
     const hk = VOCAL_HELP[(args.key || id.split('.')[1]).toLowerCase()];
     row.help = hk ? msg(hk) : '';
-    if (!row.choices) row.value = clamp(row.value, row.min, row.max);
+    if (!row.choices) row.value = clamp(row.value, Number(row.min), Number(row.max));
     rows.push(row);
   };
   const rest = singer ? M.singerRest(o.singer) : null;

@@ -4,10 +4,9 @@
 // auto: a new picture each time round. While it plays, the picture that is on is the player's, and where it stops is where it is left.
 // The commands are ui/os/app/lab-life.js, the page ui/life-lab.js.
 // Defines window.S88LifePlay { on, step, gen(), changed, start(t), stop(), box(state), grid(state), notes(state, gen) }.
-(function (/** @type {typeof globalThis} */ root) {
+(function (/** @type {typeof globalThis & { S88LifePlay?: S88LifePlayApi }} */ root) {
 'use strict';
 const Store = root.S88LabStore, A = root.S88Automata, L = root.S88SubLife; if (!Store || !A || !L) return;
-/** @type {Record<number, number>} */
 const KEYS = { 8: 57, 12: 48, 16: 45 }; // (how many rows: the lowest key)
 /** @returns {SongData} */
 const song = () => (root.S88 && root.S88.song) || { key: 0, scale: 'MAJOR', bpm: 120, tracks: [], scenes: [], progs: [], sections: [] };
@@ -21,11 +20,11 @@ const full = l => {
 const spare = l => L.change(l, {});
 /** the box it would be in a pattern: as many keys as there are rows @param {LifeLabState} s @returns {Sub} */
 const box = s => {
-  const lo = KEYS[s.rows] ?? 57;
+  const lo = KEYS[s.rows];
   const sp = spare(s.life);
   /** @type {Sub} */
-  const u = { type: 'LIFE', s: 0, len: s.len, lo, hi: lo, sel: 0, vars: [{ rep: 1, notes: [] }], ...(sp ? { life: sp } : {}) };
-  while (u.hi < 127 && L.grid(song(), false, u).rows < s.rows) u.hi++;
+  const u = { type: 'LIFE', s: 0, len: s.len, lo, hi: lo, sel: 0, vars: [{ rep: 1, notes: [] }], life: sp };
+  while (u.hi < 127 && L.grid(song(), false, u).rows < Number(s.rows)) u.hi++;
   return u;
 };
 /** @param {LifeLabState} s */
@@ -41,7 +40,7 @@ const read = o => {
   /** @type {LifeLabState} */
   const s = {
     life: full(lifeVal),
-    rows: typeof rowsVal === 'number' && rowsVal in KEYS ? rowsVal : 8,
+    rows: rowsVal === 12 || rowsVal === 16 || rowsVal === '8' || rowsVal === '12' || rowsVal === '16' ? rowsVal : 8,
     len: lenVal === 32 ? 32 : 16,
     gen: typeof genVal === 'number' && Number.isInteger(genVal) && genVal > 0 ? Math.min(9999, genVal) : 0,
     auto: autoVal === undefined ? 1 : autoVal ? 1 : 0,
@@ -71,16 +70,16 @@ const setting = (_, k) => {
   if (pickSpec) return { path: ['life', k], name: pickSpec[0], names: pickSpec[1], values: pickSpec[2] };
   return k === 'rows' ? { path: ['rows'], name: 'KEYS HIGH', names: ['8', '12', '16'], values: [8, 12, 16] } : k === 'len' ? { path: ['len'], name: 'STEPS LONG', names: ['16', '32'], values: [16, 32] } : null;
 };
-/** @param {LifeLabState} s @param {number[] | null} cells */
+/** @param {LifeLabState} s @param {unknown} cells */
 const begun = (s, cells) => { s.life = full({ ...s.life, cells }); s.gen = 0; };
 /** @typedef {{ value?: unknown, cells?: unknown, step?: unknown, row?: unknown, on?: unknown, from?: unknown }} LifeActArgs */
 /** @type {Record<string, (s: LifeLabState, a: LifeActArgs) => string | undefined | void>} */
 const acts = {
   /** a rule by its name or its text, and the first picture that suits it */
-  rule: (s, a) => { const rule = L.ruleOf(String(a.value ?? '')), r = A.RULES.find(x => x.rule === rule); if (!rule) return 'No rule ' + a.value + '. Give a name (CONWAY) or a rule (B3/S23, W30)'; s.life.rule = rule; if (r && r.fill != null) s.life.fill = r.fill; begun(s, first(s, (r && r.from) || 'random')); return undefined; },
+  rule: (s, a) => { const rule = L.ruleOf(a.value), r = A.RULES.find(x => x.rule === rule); if (!rule) return 'No rule ' + a.value + '. Give a name (CONWAY) or a rule (B3/S23, W30)'; s.life.rule = rule; if (r && r.fill != null) s.life.fill = r.fill; begun(s, first(s, (r && r.from) || 'random')); return undefined; },
   shape: (s, a) => { const val = String(a.value ?? ''); if (!L.isShape(val)) return 'No shape ' + a.value; const found = A.SHAPES.find(([i, name]) => i === val.toLowerCase() || name === val.toUpperCase()); if (!found) return 'No shape ' + a.value; begun(s, first(s, found[0])); return undefined; },
   /** the first picture as it was drawn; none: by the random number */
-  cells: (s, a) => { begun(s, Array.isArray(a.cells) ? a.cells.filter((/** @type {unknown} */ v) => typeof v === 'number') : null); },
+  cells: (s, a) => { begun(s, a.cells || null); },
   cell: (s, a) => {
     const g = grid(s), c = typeof a.step === 'number' ? a.step - 1 : -1, r = typeof a.row === 'number' ? a.row - 1 : -1;
     if (!(Number.isInteger(c) && c >= 0 && c < g.cols && Number.isInteger(r) && r >= 0 && r < g.rows)) return 'The grid is ' + g.cols + ' across by ' + g.rows + ' high';
@@ -154,5 +153,5 @@ const P = {
   /** stopped: the picture it had come to */
   stop: () => { const g = P.gen(); clearTimeout(timer); P.on = false; P.step = -1; tell(); return g; },
 };
-Reflect.set(root, 'S88LifePlay', P);
+root.S88LifePlay = P;
 })(typeof window !== 'undefined' ? window : globalThis);

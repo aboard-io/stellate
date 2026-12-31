@@ -5,7 +5,7 @@
 // The world is 160 across and 100 high, in tenths of a metre, y up from the ground. A thing's setting is called ID.FIELD ("3.note"),
 // an LFO's lN.FIELD ("l1.rate"): both are set as the world's own are.
 // Defines window.S88Yard { KINDS, WORLD, WIDE, HIGH, field(thing, key), swayed(state): what an LFO can move, presets, hash }.
-(function (/** @type {typeof globalThis} */ root) {
+(function (/** @type {typeof globalThis & { S88Yard?: S88YardApi }} */ root) {
 'use strict';
 const Store = root.S88LabStore, K = root.S88SeqKit;
 if (!Store || !K) return;
@@ -26,7 +26,7 @@ const KINDS = {
 };
 /** @type {Record<string, Record<string, number>>} */
 const USUAL = { string: { long: 30 } };
-const usual = (/** @type {string} */ kind, /** @type {string} */ f) => USUAL[kind]?.[f] ?? FIELDS[f]?.[2] ?? 0;
+const usual = (/** @type {string} */ kind, /** @type {string} */ f) => { const v = USUAL[kind]?.[f]; if (v != null) return v; const field = FIELDS[f]; if (!field) throw new TypeError('Unknown field'); return field[2]; };
 const near = (/** @type {number} */ v, /** @type {number} */ step) => Math.round(Math.round(v / step) * step * 100) / 100;
 const beats = (/** @type {number} */ v) => msg('yard-beats', { n: v }), percent = (/** @type {number} */ v) => v + '%';
 const metres = (/** @type {number} */ v) => (v / 10).toFixed(1) + ' m', speed = (/** @type {number} */ v) => (v / 10).toFixed(1) + ' m/s', degrees = (/** @type {number} */ v) => v + '°';
@@ -194,7 +194,7 @@ const acts = {
   empty: s => { s.things = []; s.lfos = s.lfos.filter(l => !l.to.includes('.')); mine(s); },
   sway: (s, a) => {
     const to = typeof a.to === 'string' ? a.to : '';
-    if (!to || !sways(s, to)) return msg('yard-no-sway', { name: to });
+    if (!to || !sways(s, to)) return msg('yard-no-sway', { name: String(a.to ?? '') });
     const was = s.lfos.find(l => l.to === to);
     if (!was && s.lfos.length >= LFOS) return msg('yard-lfo-full', { n: LFOS });
     const l = was || { to, rate: 8, depth: 30, shape: 0 };
@@ -235,6 +235,6 @@ const PRESETS = [
 Store.define({ id: 'yard', title: 'THE YARD', presets: PRESETS, read, fresh: () => read({ ...PRESETS[0]?.make(), preset: PRESETS[0]?.id }), keys, setting, acts, rest });
 /** @type {S88YardApi} */
 const api = { KINDS, FIELDS, WORLD, CHOICES, SHAPES, WIDE, HIGH, MOST, LFOS, swayed, named, presets: PRESETS, usual, mod, hash: K.hash };
-Reflect.set(root, 'S88Yard', api);
+root.S88Yard = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

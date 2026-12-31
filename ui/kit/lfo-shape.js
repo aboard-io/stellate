@@ -1,3 +1,4 @@
+// @needs S88Plain.lfo
 // AN LFO, LARGE: two turns of it on the left of its card, with what can be taken hold of, and under them what a note gets of it from its
 // start. What moves is blue. Defines window.S88LfoShape:
 //   plot(o)      the picture: { el, redraw() }. o: what it is told and what it tells

@@ -269,7 +269,7 @@ public:
             songSlots[id] = slot;
             return slot;
         };
-        studio.setSong(resourceString("songs/river.json"));
+        studio.setSong(resourceString("songs/river.json"), true);
         lastParam.fill(std::numeric_limits<float>::quiet_NaN());
 #if S88_HAS_JUCE && defined(__APPLE__)
         studio.engine().setAudioWorkgroupSync(&Processor::syncWorkerWorkgroup, this);

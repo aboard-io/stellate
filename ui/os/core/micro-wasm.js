@@ -1475,7 +1475,7 @@
     let memBuf = exMem.buffer;
     let f32 = new Float32Array(memBuf);
     const syncMem = () => { if (exMem.buffer !== memBuf) { memBuf = exMem.buffer; f32 = new Float32Array(memBuf); } };
-    Reflect.apply(exReset, undefined, []);
+    exReset();
     const knobBase = lay.KNOB_OFF >> 2;
     const inLBase = lay.INL_OFF >> 2, inRBase = lay.INR_OFF >> 2;
     const outLBase = lay.OUTL_OFF >> 2, outRBase = lay.OUTR_OFF >> 2;
@@ -1496,15 +1496,15 @@
       for (let off = 0; off < total; off += IO_CAP) {
         const len = Math.min(IO_CAP, total - off);
         for (let i = 0; i < len; ++i) {
-          f32[inLBase + i] = inL ? Math.fround(+(inL[off + i] ?? 0) || 0) : 0;
-          f32[inRBase + i] = inR ? Math.fround(+(inR[off + i] ?? 0) || 0) : 0;
+          f32[inLBase + i] = inL ? Math.fround(Number(inL[off + i]) || 0) : 0;
+          f32[inRBase + i] = inR ? Math.fround(Number(inR[off + i]) || 0) : 0;
         }
-        Reflect.apply(exRun, undefined, [len, tempo, p0 + inc * off, inc]);
+        exRun(len, tempo, p0 + inc * off, inc);
         if (outL) for (let i = 0; i < len; ++i) outL[off + i] = f32[outLBase + i] ?? 0;
         if (outR) for (let i = 0; i < len; ++i) outR[off + i] = f32[outRBase + i] ?? 0;
       }
     };
-    return { run, reset: () => { Reflect.apply(exReset, undefined, []); }, wasmBytes, simdUsed: useSimd };
+    return { run, reset: () => { exReset(); }, wasmBytes, simdUsed: useSimd };
   }
 
   window.S88MicroWasm = { canCompile, emit, compile, SUPPORTED_OPS: [...SUPPORTED_OPS] };

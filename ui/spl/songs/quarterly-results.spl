@@ -1,8 +1,7 @@
 # QUARTERLY RESULTS: the song Stellate Computer Music Ltd. played at its 1988 sales conference, D major at 112, with
 # its film. Written on 2026-12-12 to try the day's new parts all at once: a SHAPER on COMPLEX for the bass (the west
 # coast's folder), an ADD on RESYNTH for the choir, OPERATOR SOUNDS to set both, a TRANSITION at the end of every
-# section (the transition track), and a film made on VID's TIMELINE: a 3D business chart that builds up, a rocket from
-# CLIP ART DISK 1, the words on cues, the plasma pulsed by the bass's LFO (MOD on the picture).
+# section and a film of the conference with titles and a launch.
 # Run from an empty machine: node tools/spl.js ui/spl/songs/quarterly-results.spl ui/songs/quarterly-results.json
 use "songs"
 
@@ -162,53 +161,21 @@ section.txLength section=5 value=3
 section.transition section=6 mode="SLOWDOWN"
 section.txLength section=6 value=3
 
-# ---- the film. Channel 1 WORDS (the titles, on cues), 2 a CLIP (the chart, drawn by SOLID into slot 3), 3 the rocket
-# (MOTION, slot 4), 4 the plasma under it all, pulsed by the bass
-motion.new slot=2 bars=4
-motion.bg value=0
-solid.cam key="pitch" value=30
-solid.cam key="eye" value=560
-solid.light light=0 key="az" value=-35
-solid.light light=0 key="el" value=50
-solid.light light=0 key="level" value=75
-solid.amb value=30
-solid.add kind="CHART" chart="PIE" data={SALES: 42, RENT: 18, ADS: 12, TAX: 9} x=96 y=112 width=150 colour=40
-solid.spin turns=1 tip=0
-solid.grow beats=8
-solid.add kind="CHART" chart="BARS" data={Q1: 5, Q2: 7, Q3: 6, Q4: 9} x=234 y=150 width=150 colour=160
-solid.grow beats=8
-motion.at value=0
-motion.air layer=1
+# The bass moves the picture. Cut to the launch for each rise.
+video.track action="add" name="Conference"
+video.clip action="add" track=1 source="photo:staff-meeting.png" length=180
+video.route track=1 target="vid.lab.1.size" by="lfo" audio=1 depth=0.02
+video.track action="add" name="Launch"
+video.clip action="add" track=3 source="photo:shuttle-launch.png" at=52 length=32
+video.clip action="add" track=3 source="photo:shuttle-launch.png" at=132 length=48
+video.track action="add" name="Quarters"
+film_title(6, 0, 4, "QUARTERLY RESULTS")
+film_title(6, 4, 9, "FIRST QUARTER")
+film_title(6, 13, 8, "GROWTH")
+film_title(6, 21, 8, "SECOND QUARTER")
+film_title(6, 29, 4, "SYNERGY")
+film_title(6, 33, 8, "RECORD YEAR")
+film_title(6, 41, 4, "THANK YOU")
 
-vid.gen layer=3 value=1
-vid.fader layer=3 value=255
-vid.gen layer=1 value=8
-vid.clip layer=1 value=2
-vid.blend layer=1 value=4
-vid.fader layer=1 value=255
-vid.gen layer=0 value=7
-vid.text layer=0 value="QUARTERLY/RESULTS"
-vid.font layer=0 value=1
-vid.look layer=0 value=0
-vid.blend layer=0 value=0
-vid.fader layer=0 value=255
-vid.y layer=0 value=-62
-
-# the cues: the chart in for each chorus and out after, the titles on the bars they belong to
-vid.cueAdd bar=0 layer=1 do="CUT OUT"
-vid.cueAdd bar=13 layer=1 do="WIPE IN" wipe=10
-vid.cueAdd bar=21 layer=1 do="WIPE OUT" wipe=3
-vid.cueAdd bar=33 layer=1 do="WIPE IN" wipe=14
-vid.cueAdd bar=45 layer=1 do="WIPE OUT" wipe=12
-vid.cueWords bar=4 layer=0 value="FIRST QUARTER"
-vid.cueWords bar=13 layer=0 value="GROWTH"
-vid.cueWords bar=21 layer=0 value="SECOND QUARTER"
-vid.cueWords bar=29 layer=0 value="SYNERGY"
-vid.cueWords bar=33 layer=0 value="RECORD YEAR"
-vid.cueWords bar=41 layer=0 value="THANK YOU"
-
-# the plasma breathes with the bass: its LFO on the picture's zoom (MOD on VIDEO)
-track.select track=1
-mod.modulate target="VID 4 ZOOM" track=1
 section.select section=0
-say f"QUARTERLY RESULTS: {len(song.sections)} SECTIONS, {len(song.video.cues)} CUES"
+say f"QUARTERLY RESULTS: {len(song.sections)} SECTIONS"

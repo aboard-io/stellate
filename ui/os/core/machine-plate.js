@@ -76,9 +76,9 @@ function plate(s, but) {
   /** @param {PlateBuiltPart} v @param {Omit<PlateShape, 'id'>} o */
   const shape = (v, o) => { const q = { id: v.id, ...o }; v.shapes.push(q); all.push(q); return q; };
   const a0 = arbor({ rate: over(1, 16), x: FIRST.x, y: FIRST.y }); arbors[a0]?.teeth.push(16);
-  const rim1 = { x: FIRST.x, y: FIRST.y, r: 8, z: 0, turn: 0, teeth: 16, arbor: a0 };
+  const rim1 = { ...FIRST, r: 8, z: 0, turn: 0, arbor: a0 };
   /** @type {PlateBuiltPart} */
-  const one = { id: 1, kind: 'first', x: FIRST.x, y: FIRST.y, z: 0, teeth: 16, arbor: a0, out: a0, top: 0, rim: rim1, shapes: [] };
+  const one = { id: 1, kind: 'first', x: FIRST.x, y: FIRST.y, z: 0, teeth: 16, arbor: a0, out: a0, shapes: [], rim: rim1 };
   parts.set(1, one); shape(one, { what: 'gear', x: FIRST.x, y: FIRST.y, z: 0, r: 8 });
   /** @param {number} id @returns {PlateBuiltPart | null} */
   const make = id => {
@@ -86,7 +86,7 @@ function plate(s, but) {
     const p = byId.get(id); if (!p || busy.has(id)) return null; busy.add(id);
     const r = p.teeth / 2, d = p.on != null ? make(p.on) : p.by != null ? make(p.by) : null;
     let x = p.x ?? W / 2, y = p.y ?? H / 2, z = 0, arb = 0, turn = 0;
-    if (d && p.on != null) { x = d.ox ?? d.x; y = d.oy ?? d.y; z = d.top + 1; arb = d.out; }
+    if (d && p.on != null) { x = d.ox ?? d.x; y = d.oy ?? d.y; z = Number(d.top) + 1; arb = d.out; }
     else if (d) {
       const g = d.rim, w = rad(p.at || 0), far = g.r + r, up = arbors[g.arbor];
       x = g.x + Math.cos(w) * far; y = g.y + Math.sin(w) * far; z = g.z; turn = meshed(g.turn, g.teeth, w, p.teeth);
@@ -95,7 +95,7 @@ function plate(s, but) {
     } else { arb = arbor({ x, y }); }
     const rim = { x, y, r, z, turn, teeth: p.teeth, arbor: arb };
     /** @type {PlateBuiltPart} */
-    const v = { id, p, kind: p.kind, teeth: p.teeth, parent: d ? d.id : null, x, y, z, arbor: arb, out: arb, top: z, rim, gear: { ...rim }, shapes: [] };
+    const v = { id, p, kind: p.kind, teeth: p.teeth, parent: d ? d.id : null, shapes: [], x, y, z, arbor: arb, out: arb, top: z, rim, gear: { ...rim } };
     const own = arbors[arb]; if (!own) { busy.delete(id); return null; }
     const to = rad(p.to || 0), wheel = (/** @type {number} */ wz, /** @type {number} */ wr) => shape(v, { what: 'gear', x: v.x, y: v.y, z: wz, r: wr });
     own.teeth.push(p.teeth); wheel(v.z, r);
@@ -314,7 +314,7 @@ function fit(s0, p, x, y, ease = 6, o = {}) {
     ways.push({ how, near: near + (idle(part) ? 3 : -stay(part)), part, x: px, y: py, z });
   for (const v of P.parts.values()) {
     const g = v.rim, cx = v.ox ?? v.x, cy = v.oy ?? v.y, d = Math.hypot(x - g.x, y - g.y), top = Math.hypot(x - cx, y - cy);
-    if (v.id !== 1 && top < 5 && !s.parts.some(q => q.on === v.id && !mine.has(q.id))) add('on', top * 0.6, { ...kept, on: v.id }, cx, cy, v.top + 1);
+    if (v.id !== 1 && top < 5 && !s.parts.some(q => q.on === v.id && !mine.has(q.id))) add('on', top * 0.6, { ...kept, on: v.id }, cx, cy, Number(v.top) + 1);
     const off = Math.abs(d - g.r - r);
     if (off < ease + 3) rims.push(g);
     if (off >= ease || d <= 1) continue;
@@ -375,7 +375,7 @@ function drop(s0, p, x, y, near = null) {
     }
     if (v.id === 1 || s.parts.some(q => q.on === v.id)) continue;
     const cx = v.ox ?? v.x, cy = v.oy ?? v.y;
-    ways.push({ how: 'on', near: cost + 60 + Math.hypot(cx - x, cy - y) * 0.1, part: { ...kept, on: v.id }, x: cx, y: cy, z: v.top + 1 });
+    ways.push({ how: 'on', near: cost + 60 + Math.hypot(cx - x, cy - y) * 0.1, part: { ...kept, on: v.id }, x: cx, y: cy, z: Number(v.top) + 1 });
   }
   ways.sort((a, b) => a.near - b.near);
   let tries = 0;
@@ -417,6 +417,6 @@ function spec(s, plays) {
 }
 /** @type {S88MachinePlateApi} */
 const api = { W, H, QUICK, FIRST, FIXED, LIMIT, DISC, CAM, OVAL, SPROCKET, BODY, ARM, plate, turns, round, names, fit, drop, room, under, held, lifted, joined, set, clash, star, oval, clutch, way, high, spec, over, mod };
-Reflect.set(root, 'S88MachinePlate', api);
+root.S88MachinePlate = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

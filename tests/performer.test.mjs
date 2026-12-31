@@ -72,7 +72,9 @@ for(const id of ['piano_grand3','gtr_nylon','cello','wnd_alto','brs_horn','flute
   if(id==='piano_grand3'){
     for(const wave of [2,3]){
       const alias={...patch,ops:patch.ops.map(o=>o.type==='PIANO'?{...o,wave}:o)};
-      assert.equal(delta(a[0],(await probe(alias))[0]),0,'single piano voice '+wave);
+      const difference=delta(a[0],(await probe(alias))[0]);
+      if(wave===2) assert.ok(difference>1e-6,'upright has its own voice');
+      else assert.equal(difference,0,'unassigned piano wave retains the grand');
     }
     const pedal={...patch,ops:patch.ops.map(o=>o.type==='PIANO'?{...o,wave:1}:o)};
     assert.ok(delta(a[0],(await probe(pedal))[0])>1e-6,'fixed soft pedal on Grand 3');

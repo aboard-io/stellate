@@ -10,14 +10,15 @@ interface LabSettingDef<S extends object = object> {
   hi?: number;
   step?: number;
   int?: boolean | number;
-  def?: number;
+  def?: number | string;
   names?: string[];
-  values?: (string | number)[];
+  values?: (string | number)[] | undefined;
   show?: (v: number) => string;
   read?: (text: string, shown?: string) => number | null;
   also?: (s: S, v: string | number) => [(string | number)[], unknown][];
 }
 
+interface LabAction<S, A> { run(s: S, a: A, env?: object): string | undefined | void }
 interface LabDefInput<S extends object = object, A extends object = object> {
   id: string;
   title: string;
@@ -26,7 +27,7 @@ interface LabDefInput<S extends object = object, A extends object = object> {
   keys?(s?: S): string[];
   setting?(s: S, k: string): LabSettingDef<S> | null;
   tidy?(o: unknown): S;
-  acts?: Record<string, (s: S, a: A, env?: object) => string | undefined | void>;
+  acts?: Record<string, LabAction<S, A>["run"]>;
   rest?(was: S, is: S): [string, object][];
   follow?(was: S, is: S): Op[];
   env?(): object;
@@ -37,18 +38,42 @@ interface LabDefInput<S extends object = object, A extends object = object> {
   presets?: readonly unknown[];
   NAMES?: Record<string, string>;
   KINDS?: string;
-  kindAt?: (s: S, r: number, c: number) => string;
+  kindAt?(s: S, r: number, c: number): string;
   RULES?: readonly unknown[];
 }
 
+interface LabArguments { control?: string; value?: unknown }
+type LabScreen = (...args: never[]) => unknown;
+interface LabStates { synthbook: SynthbookState; visualLab: S88VisualLabState; life: LifeLabState; west: WestState; builder: BuilderState; yard: YardState; drone: DroneLabState; radiophonic: RadioBenchState; chordHarp: ChordHarpState }
+interface LabPageOptions<S extends object = object> {
+  t?(): number | null | undefined;
+  own?(): { state: object; changed(state: object): void } | null;
+  moved(state: S): void;
+}
+type StoredLab = { run?(s: SeqBaseState, e: SeqEnv, from: number, len: number): SeqRunResult } & LabDefInput & Required<Pick<LabDefInput, "keys" | "acts">> & { setting(s: object, k: string | undefined): LabSettingDef | null };
+interface LabPage<S> { now(): S; run(act: string, args?: object): unknown; push(state: S): [string, object][]; stop(): void }
 interface S88LabStoreApi {
+  get(id: string): StoredLab | undefined;
+  all(): string[];
+  state<K extends keyof LabStates>(id: K, t?: number): LabStates[K];
+  state(id: string, t?: number): object;
+  base(id: string, t?: number): Path;
+  opsTo(id: string, next: object, t?: number, act?: string): Op[];
+  ops(id: string, act: string, args?: object, t?: number): { ops: Op[]; no: string };
+  acts(id: string, was: object, is: object): [string, object][];
+  follow(id: string, was: object, is: object, t?: number): Op[];
+  run(id: string, act: string, args?: object, options?: { t?: number; merge?: string }): unknown;
+  page<K extends keyof LabStates>(id: K, options: LabPageOptions<LabStates[K]>): LabPage<LabStates[K]>;
+  page(id: string, options: LabPageOptions): { now(): object; run(act: string, args?: object): unknown; push(state: object): [string, object][]; stop(): void };
+  screen(name: string, fn?: LabScreen): LabScreen | null;
+  nameOf(setting: LabSettingDef, value: unknown): unknown;
   define<S extends object, A extends object = object>(l: LabDefInput<S, A>): LabDefInput<S, A>;
   same(a: unknown, b: unknown): boolean;
   clone<T>(x: T): T;
   raw(id: string, t?: number): unknown;
   at(o: unknown, path: readonly (string | number)[]): unknown;
   kept<S extends object = object>(x: LabSettingDef<S>, v: unknown): string | number | undefined;
-  change?(id: string, s: object, act: string, a: object): { no: string };
+  change(id: string, s: object, act: string, a?: object, env?: object): { state: object; no: string };
 }
 
 interface S85TrackInfo { id: string; name: string; lo: number; hi: number; controls: [string, (v: number) => string][] }
@@ -223,7 +248,7 @@ interface SeqLabSpec<S extends SeqBaseState, P extends object = Partial<S>, F = 
   acts: Record<string, (s: S, a: SeqActArgs) => string | undefined | void>;
   NAMES?: Record<string, string>;
   KINDS?: string;
-  kindAt?: (s: S, r: number, c: number) => string;
+  kindAt?(s: S, r: number, c: number): string;
   RULES?: readonly unknown[];
 }
 
@@ -291,9 +316,9 @@ interface S88SextantApi {
 interface S88MachineBuilderApi {
   ID: string;
   START: { id: string; name: string }[];
-  SET: Record<string, LabSettingDef>;
-  start(program?: string): { preset?: string };
-  read(x: unknown): { preset?: string };
+  SET: Record<string, LabSettingDef<BuilderState>>;
+  start(program?: string): BuilderState;
+  read(x: unknown): BuilderState;
   seat(s: unknown): number;
   song(s: unknown): Song;
   voices(s: unknown, song?: Song): number[];
@@ -311,7 +336,7 @@ interface S88AuditionApi {
 }
 
 interface MachinePlayerRun {
-  status: { fourth?: unknown[] } | null;
+  status: (Pick<EngineStatus, "left"> & { fourth?: unknown }) | null;
   heard: number;
   pending: ReturnType<typeof setTimeout> | number;
   turn: number;
@@ -367,7 +392,7 @@ interface S88LabBenchesApi {
 
 interface LifeLabState {
   life: LifeSettings & { cells?: number[] | null };
-  rows: number;
+  rows: 8 | 12 | 16 | '8' | '12' | '16';
   len: number;
   gen: number;
   auto: number;
@@ -793,7 +818,7 @@ interface S88SynthbookLabApi {
   tune(): { notes: SynthbookNote[]; len: number };
   tuneOf(p: SynthbookPage, v: Record<string, number>): { notes: SynthbookNote[]; len: number };
   bpmOf(p: SynthbookPage, v: Record<string, number>): number;
-  sheetOf(p: SynthbookPage): Record<string, number>;
+  sheetOf(p: SynthbookPage): Record<string, number> | undefined;
   set(g: MicroGraph, at: Map<string, number>, name0?: string): number;
   solo(song?: Song): Song | null;
   mount(song: Song, t: number, built: SynthbookBuilt, p?: SynthbookPage, v?: Record<string, number>): Op[];
@@ -860,7 +885,7 @@ interface PlateState { parts: BuilderPart[] }
 interface PlateBuiltPart {
   id: number; p?: BuilderPart; kind: string; teeth: number; parent?: number | null;
   x: number; y: number; z: number; ox?: number; oy?: number;
-  arbor: number; out: number; top: number; second?: number | null;
+  arbor: number; out: number; top?: number; second?: number | null;
   rim: PlateRim; gear?: PlateRim; sounder?: { x: number; y: number; r: number };
   shapes: PlateShape[];
 }

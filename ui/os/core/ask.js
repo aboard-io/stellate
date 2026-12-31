@@ -69,8 +69,7 @@ function entry(c) {
   const label = () => { if (!labelHad) { try { const l = told(c.label) || c.id; labelVal = l.charAt(0) + l.slice(1).toLowerCase(); } catch { labelVal = c.id; } labelHad = true; } return labelVal; };
   return { id: c.id, owner: c.id.split('.')[0] || c.id, name: c.id.split('.').slice(1).join('.'), keys: c.keys || [], command: {
     get doc() { return doc() || c.id; }, get label() { return label(); }, get input() { return takes(); },
-    ...(c.words ? { words: c.words } : {}), ...(c.examples ? { examples: c.examples } : {}),
-    ...(c.next ? { next: c.next } : {}), ...(c.spares ? { spares: c.spares } : {}),
+    words: c.words, examples: c.examples, next: c.next, spares: c.spares,
     goes: c.goes ?? GOES.test(c.id),
     needs: (ctx, args) => { const n = c.needs?.(ctx, args); return !n ? [] : Array.isArray(n[0]) ? n : [n]; } } };
 }
@@ -119,8 +118,8 @@ const source = { registry: { commands }, can, context: () => C.ctx(), heard: f =
 
 // Everything that is run goes through C.exec, by whatever way it came. What a command runs of others is its own affair
 const exec = C.exec, say = Host.say;
-Host.say = text => { for (const l of hearing) l.push(String(text)); return say(text); };
-/** @param {string} id @param {CommandArgs} args @param {unknown} r @param {boolean} changed @param {string[]} said @param {{ front?: FrontState, tracks?: CommandTrack[], step?: Op }} [extra] @returns {CommandAsked} */
+Host.say = (...args) => { for (const l of hearing) l.push(String(args[0])); return say(...args); };
+/** @param {string} id @param {CommandArgs} args @param {unknown} r @param {boolean} changed @param {string[]} said @param {{ front?: FrontState, tracks?: CommandTrack[] | undefined, step?: Op | undefined }} [extra] @returns {CommandAsked} */
 function tell(id, args, r, changed, said, extra = {}) {
   const ok = r !== false && r !== 'no';
   const reason = ok ? '' : said.join('. ') || (() => { const w = can(id, args); return w === true ? 'Nothing came of it' : w; })();
@@ -153,8 +152,8 @@ C.exec = (id, args = {}, o = {}) => {
     hearing.delete(said);
     if (x !== 'asked') {
       const step = front ? latest() : undefined;
-      /** @type {{ front?: FrontState, tracks?: CommandTrack[], step?: Op }} */
-      const extra = front ? { front, ...(tracks ? { tracks } : {}), ...(step !== before && step ? { step } : {}) } : {};
+      /** @type {{ front?: FrontState, tracks?: CommandTrack[] | undefined, step?: Op | undefined }} */
+      const extra = front ? { front, tracks, step: step !== before ? step : undefined } : {};
       last = tell(id, args, x, M.song !== was, said, extra);
     }
     return x;
@@ -208,7 +207,7 @@ C.run = async (id, args = {}, o = {}) => {
   if (last && r === false && /^pointer\./.test(id)) q.ok = false, q.why = C.hand.log.at(-1)?.why;
   if (!q.ok) return no(id, args, q.why || 'Nothing came of it');
   const firstOp = Array.isArray(r) ? r[0] : null;
-  const isOps = !!(firstOp && typeof firstOp === 'object' && 'path' in firstOp);
+  const isOps = !!firstOp?.path;
   return { ok: true, changed: q.changed, ...(q.said ? { said: q.said } : !q.changed && !commands.get(id)?.command.goes ? { said: 'Nothing changed: it is so already' } : {}), ...(r !== true && r != null && !isOps ? { gave: r } : {}) };
 };
 })();

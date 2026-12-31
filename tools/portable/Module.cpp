@@ -447,7 +447,7 @@ private:
     }
     void load(const Wish& w) {
         const Json j = Json::parse(songs[size_t(w.preset)]);
-        if (!studio->setSong(j["song"])) throw std::runtime_error("song");
+        if (!studio->setSong(j["song"], true)) throw std::runtime_error("song");
         loaded = w.preset;
         in = wishFor(w.preset);
         turn(w);

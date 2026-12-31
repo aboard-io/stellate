@@ -5,7 +5,7 @@
 // What they sound like is worked out here, so a mix is made with no page and no screen; hearing it needs a browser's sound.
 // The commands are ui/os/app/lab-benches.js, the pages ui/sound-workshops.js.
 // Defines window.S88LabBenches { mix(state, deck?), sound(name, k), pitch(state, i), CHORDS, player }.
-(function (/** @type {typeof globalThis} */ root) {
+(function (/** @type {typeof globalThis & { S88LabBenches?: S88LabBenchesApi }} */ root) {
 'use strict';
 const Store = root.S88LabStore, Takes = root.S88LabTakes; if (!Store || !Takes) return;
 const rate = 48000, tau = 2 * Math.PI;
@@ -97,9 +97,9 @@ const mix = (s, only) => {
 /** @type {Record<string, [number, number, number, number]>} */
 const CHORDS = { C: [0, 4, 7, 12], Dm: [2, 5, 9, 14], Em: [4, 7, 11, 16], F: [5, 9, 12, 17], G7: [7, 11, 14, 17], Am: [9, 12, 16, 21], 'B°': [11, 14, 17, 23] };
 /** @type {[number, number, number, number]} */
-const DEFAULT_CHORD = [0, 4, 7, 12];
+
 /** @param {ChordHarpState} s @param {number} i */
-const pitch = (s, i) => 48 + ((CHORDS[s.chord] || DEFAULT_CHORD)[i % 4] ?? 0) + 12 * Math.floor(i / 4);
+const pitch = (s, i) => { const c = CHORDS[s.chord]; if (!c) throw new TypeError('Unknown chord'); return 48 + Number(c[i % 4]) + 12 * Math.floor(i / 4); };
 /** @param {ChordHarpState} s */
 const room = s => 64 / s.grid;
 /** @param {unknown} v @returns {v is number} */
@@ -141,5 +141,5 @@ const player = {
 };
 /** @type {S88LabBenchesApi} */
 const api = { mix, sound, pitch, CHORDS, player };
-Reflect.set(root, 'S88LabBenches', api);
+root.S88LabBenches = api;
 })(typeof window !== 'undefined' ? window : globalThis);

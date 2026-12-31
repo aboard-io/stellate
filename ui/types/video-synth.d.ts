@@ -257,7 +257,7 @@ interface S88HoldApi {
 interface S88NewSchoolClock {
   bar: number;
   level(): number;
-  read(track: number): Array<{ pitch?: number }>;
+  read(track: number): Array<{ pitch?: number; velocity?:number; age?:number }>;
 }
 
 interface VisualMover {
@@ -328,7 +328,10 @@ interface S88VideoGlobalApi {
 }
 
 interface S88SurfaceGlobalApi {
-  page?: { g?: { X?: { videoReady(): Promise<void> } } };
+  page?: { g?: { movers?: {drag:{
+    grab(el:HTMLElement,n:number,open:()=>void,local:object):void;
+    pick(el:HTMLElement,n:number,local:object):void
+  }}; X?: { videoReady(): Promise<void>; laneFor(at:string): {on:boolean;go():void} | null } } };
 }
 
 interface S88SignalApi {

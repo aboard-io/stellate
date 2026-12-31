@@ -9,7 +9,7 @@
 'use strict';
 if (!root.S88SeqKit && typeof require !== 'undefined') require('./seq-kit.js');
 const K = root.S88SeqKit, { hash, whole, clamp } = K;
-/** @param {string} id @param {Record<string, string | number>} [o] */
+/** @param {string} id @param {Record<string, string | number | undefined>} [o] */
 const msg = (id, o) => (o ? root.S88L10n.t(id, o) : root.S88L10n.t(id));
 /** @param {unknown} o @param {string} k @returns {unknown} */
 const prop = (o, k) => (o && typeof o === 'object' && k in o ? Reflect.get(o, k) : undefined);
@@ -28,7 +28,7 @@ const PRESETS = [
 /** @param {unknown} q @returns {Rock} */
 const rock = q => ({ x: whole(prop(q, 'x'), 0, 100, 50), y: whole(prop(q, 'y'), 0, 100, 50), note: whole(prop(q, 'note'), 0, HIGH, 7) });
 /** @param {TideState} s @param {SeqActArgs} a */
-const one = (s, a) => { const idx = typeof a.rock === 'number' ? a.rock - 1 : -1; return s.rocks[idx] ? '' : msg('tide-none', { n: a.rock ?? 0 }); };
+const one = (s, a) => { const idx = typeof a.rock === 'number' ? a.rock - 1 : -1; return s.rocks[idx] ? '' : msg('tide-none', { n: a.rock }); };
 /** how high the water stands at step t, 0 to 100 up the beach: low water first, so that the shore wakes
  * @param {TideState} s @param {number} t @param {number} span */
 const level = (s, t, span) => { const day = s.day * span, m = s.moon / 100, a = -Math.cos(2 * Math.PI * t / day), b = -Math.cos(2 * Math.PI * t / (day * 1.31)); return 32 + 26 * (a + m * b) / (1 + m); };
@@ -78,7 +78,7 @@ K.define({
   },
   acts: {
     add: (s, a) => { if (s.rocks.length >= ROCKS) return msg('tide-full', { n: ROCKS }); s.rocks.push(rock(a)); return undefined; },
-    place: (s, a) => { const no = one(s, a); if (no) return no; const f = s.rocks[(a.rock ?? 0) - 1]; if (!f) return msg('tide-none', { n: a.rock ?? 0 }); Object.assign(f, rock({ ...f, ...Object.fromEntries(Object.entries({ x: a.x, y: a.y, note: a.note }).filter(q => q[1] != null)) })); return undefined; },
+    place: (s, a) => { const no = one(s, a); if (no) return no; const f = s.rocks[(a.rock ?? 0) - 1]; if (!f) return msg('tide-none', { n: a.rock }); Object.assign(f, rock({ ...f, ...Object.fromEntries(Object.entries({ x: a.x, y: a.y, note: a.note }).filter(q => q[1] != null)) })); return undefined; },
     take: (s, a) => { const no = one(s, a); if (no) return no; s.rocks.splice((a.rock ?? 0) - 1, 1); return undefined; },
     surge: (s, a) => { const bar = whole(a.bar, 0, K.FAR + 16, s.from), step = whole(a.step, 0, 63, 0), i = s.surges.findIndex(q => q.bar === bar && q.step === step); if (i >= 0) { s.surges.splice(i, 1); return undefined; } if (s.surges.length >= SURGES) s.surges.shift(); s.surges.push({ bar, step }); s.surges.sort((p, q) => p.bar - q.bar || p.step - q.step); return undefined; },
     calm: s => { if (!s.surges.length) return msg('tide-no-surge'); s.surges = []; return undefined; },

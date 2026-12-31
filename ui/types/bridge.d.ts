@@ -30,7 +30,6 @@ interface EngineStatus {
     [k: string]: Record<number, unknown> | undefined;
   };
   /** VIDEO's destinations moved by the routes and lanes: 4 channels x FADER ZOOM X Y ROT X ROT Y ROT Z SPEED (absent when nothing moves them) */
-  vidMod?: number[];
   /** blocks whose mix went NaN or infinite and were zeroed (Process.cpp) */
   healed?: number;
   tracks?: number; meters: number[]; masterLR?: [number, number]; mts?: string; activity: number[][]; heldNotes?: number[][]; pool: number[];
@@ -114,11 +113,10 @@ interface S88Model {
   previewPattern?: (song: Song) => Song;
   monitorSong?: () => Song | null;
   replaceAtBar: boolean;
+  openPerformance(): void;
   replaceSoon(): void;
   /** the whole song sent again, as to an engine that has nothing (after a revive) */
   resendSong(): void;
-  /** the routes' moves on the VSE-88's channels (EngineStatus.vidMod), null when none */
-  vidMod?: number[] | null;
   /** said on the screen when the browser's engine was made again after a failure */
   onRevive?: () => void;
   /** how many times the browser's engine was made again */

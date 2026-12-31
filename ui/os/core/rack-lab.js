@@ -21,7 +21,7 @@ const range = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 /** @typedef {{ node: LabNode }} LabSlot */
 /** @typedef {{ design: number }} RackAt */
 /** @typedef {{ key: string, say: string, value: string | number, choices: [string | number, string][] }} LabMenuItem */
-/** @typedef {{ read?: (x: unknown) => unknown, setting?: (s: unknown, k: string) => LabSettingDef | null, acts?: Record<string, unknown> }} LabDefLike */
+/** @typedef {{ read?: (x: unknown) => unknown, setting?: (s: unknown, k: string) => LabSettingDef | null, acts?: object }} LabDefLike */
 /** @typedef {{ no?: string, state?: unknown }} LabChangeResult */
 
 /** @param {string} id @param {unknown} state @param {string} act @param {unknown} args @returns {LabChangeResult} */
@@ -45,7 +45,7 @@ const asLabDef = v => {
   const out = {};
   if (typeof read === 'function') out.read = x => read.call(v, x);
   if (typeof setting === 'function') out.setting = (s, k) => setting.call(v, s, k);
-  if (typeof acts === 'object' && acts !== null) out.acts = Object.assign({}, acts);
+  if (typeof acts === 'object' && acts !== null) out.acts = acts;
   return out;
 };
 

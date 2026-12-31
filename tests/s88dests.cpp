@@ -122,9 +122,7 @@ std::string songFor(const DestDef& d, const std::string& route, const std::strin
            "\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"buses\":" + buses + "}";
 }
 
-float vidSeen[32]; // (VIDEO's destinations move the picture, not the sound: the largest move on each channel's value, the status's vidMod)
 std::vector<float> render(const std::string& song, double secs = 1.6, bool simd = true) {
-    std::fill(vidSeen, vidSeen + 32, 0.f);
     Studio st;
     st.prepare(SR, 256);
     st.loadLibrary(lj, reinterpret_cast<const uint8_t*>(lw.data()), lw.size());
@@ -133,7 +131,7 @@ std::vector<float> render(const std::string& song, double secs = 1.6, bool simd 
     st.engine().setSimd(simd);
     st.command({ Command::Play });
     std::vector<float> L(256), R(256), out;
-    for (int b = 0; b < int(secs * SR / 256); ++b) { st.engine().process(L.data(), R.data(), nullptr, 256); st.idle(); { const Status S = st.engine().status(); for (int i = 0; i < 32; ++i) vidSeen[i] = std::max(vidSeen[i], std::fabs(S.vidMod[i])); } out.insert(out.end(), L.begin(), L.end()); out.insert(out.end(), R.begin(), R.end()); }
+    for (int b = 0; b < int(secs * SR / 256); ++b) { st.engine().process(L.data(), R.data(), nullptr, 256); st.idle(); out.insert(out.end(), L.begin(), L.end()); out.insert(out.end(), R.begin(), R.end()); }
     return out;
 }
 double diff(const std::vector<float>& a, const std::vector<float>& b) {
@@ -166,9 +164,7 @@ int main(int argc, char** argv) {
             if (!mine(i)) continue;
             ++mineN;
             const auto none = render(songFor(d, "", ""));
-            // (a VIDEO destination moves the picture: its channel's value in the status, vidMod, not the sound)
-            const int vid = d.field == F_T_VID ? d.op * 8 + d.sub : -1;
-            const auto heard = [&](const std::vector<float>& with) { return vid >= 0 ? vidSeen[vid] > 1e-3f : diff(none, with) > 1e-4; };
+            const auto heard = [&](const std::vector<float>& with) { return diff(none, with) > 1e-4; };
             bool moved = false;
             for (int amt : { 60, -60 }) {
                 const auto with = render(songFor(d, "{\"src\":5,\"dst\":" + q(d.id) + ",\"amt\":" + std::to_string(amt) + "}", ""));
@@ -181,7 +177,7 @@ int main(int argc, char** argv) {
         std::printf("     %d destinations%s: %d moved by a route, %d by a lane\n", mineN, partOf.c_str(), routed, laned);
         if (!deaf.empty()) std::printf("     not moved by a route:%s\n", deaf.c_str());
         if (!deafLane.empty()) std::printf("     not moved by a lane:%s\n", deafLane.c_str());
-        check(routed == mineN && mineN + minePads > 0, "every destination (M.DESTS) can be reached by a route and moves the sound (the pads' mutes: by a lane; VIDEO's, the picture)" + partOf);
+        check(routed == mineN && mineN + minePads > 0, "every destination (M.DESTS) can be reached by a route and moves the sound (the pads' mutes: by a lane)" + partOf);
         check(laned == mineN, "every destination can be reached by a lane and moves the sound" + partOf);
         check(pads == maxPads, "PAD 1 MUTE .. PAD 16 MUTE: a destination a pad");
     }

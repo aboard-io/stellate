@@ -503,7 +503,7 @@ export async function render({ preset, key, vel = 100, dur = 2, tail = 0.5, brea
     if (!s || srcs.indexOf(s) < 0) throw new Error('a route is SRC>DST:amt, SRC one of ' + srcs.join(', '));
     (patch.mod ??= []).push({ src: srcs.indexOf(s), dst: d, amt: +a });
   }
-  call('setSong', JSON.stringify({ v: 5, tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));
+  call('setSong', JSON.stringify({ v: 5, tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }), 1);
   const total = Math.ceil((dur + tail) * sr / block) * block, out = new Float32Array(total);
   let last = -1;
   for (let n = 0; n < total; n += block) {

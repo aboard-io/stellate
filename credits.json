@@ -428,7 +428,7 @@
       "author": "Alon Zakai and Emscripten contributors",
       "license": "MIT OR NCSA",
       "home": "https://emscripten.org/",
-      "files": ["wasm/build.sh", "ui/s88engine.js", "ui/s88fit.js", "ui/vse88.js"],
+      "files": ["wasm/build.sh", "ui/s88engine.js", "ui/s88fit.js"],
       "text": "wasm/emscripten.LICENSE",
       "in": ["app", "build"],
       "group": "page"
@@ -839,18 +839,6 @@
       "license": "BSD-3-Clause",
       "home": "https://developers.google.com/speed/webp",
       "files": ["tools/blender/pack.mjs"],
-      "text": "",
-      "in": ["build"],
-      "group": "build"
-    },
-    {
-      "id": "stb",
-      "name": "stb (stb_truetype.h)",
-      "does": "Rasterizes outline fonts into the baked video type ROM.",
-      "author": "Sean Barrett",
-      "license": "MIT OR Unlicense",
-      "home": "https://github.com/nothings/stb",
-      "files": ["tools/vse_fontbake.cpp"],
       "text": "",
       "in": ["build"],
       "group": "build"

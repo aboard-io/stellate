@@ -22,7 +22,6 @@ const KINDS = [
   'songs',
   'scores',
   'mangles',
-  'clip-mangles',
   'pictures',
   'panels',
   'voices',

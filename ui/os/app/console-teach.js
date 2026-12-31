@@ -142,7 +142,8 @@ function focusStudy() {
   U.roll.view=steps?1:0;
   const lane=st.actions.find(a=>a.cmd==='lane.set');
   if (lane) U.roll.lane=lane.args.j;
-  if (C.get(video?'go.vid':'go.notes')) C.exec(video?'go.vid':'go.notes',{});
+  if (video) A.nav?.open('video');
+  else if (C.get('go.notes')) C.exec('go.notes',{});
 }
 // Only count steps reported by the audio transport. A paused transport
 // cannot complete a listening prompt just because the window is open.
@@ -252,7 +253,7 @@ function exercise(goal,original,notes) {
   if (remaining.length) return state(1-remaining.length/count,remaining.length===1?'One left. Drag the highlighted note up or down.':remaining.length+' left. Change the highlighted pitches.',remaining);
   return state(1,'The rhythm stayed the same. How does the new ending feel?');
 }
-A.studyVisible=()=>!!L?.guided && L.at>=0 && (!U.console.open && (U.page==='notes' || U.page==='vid'));
+A.studyVisible=()=>!!L?.guided && L.at>=0 && (!U.console.open && (U.page==='notes' || U.page==='video'));
 A.studyGuide=()=>{
   const l=L, st=l?.steps[l.at];
   if (!l || !st || !A.studyVisible()) return null;
@@ -383,7 +384,7 @@ const DO = {
   restore: () => {
     const l = L; if (!l) return noLesson();
     C.exec('transport.stop', {});
-    A.setSong(l.original, null, { label: 'RESTORE BEFORE STUDY' });
+    A.setSong(l.original, null, { opening: false, label: 'RESTORE BEFORE STUDY' });
     L = null;
     K.out('Restored ' + M.song.name + '. Type undo to bring back the study.');
   },

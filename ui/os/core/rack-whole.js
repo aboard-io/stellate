@@ -395,5 +395,5 @@ const adopt = g => {
   return g;
 };
 const api = { earOf, ALL, SEP, adopt, lab, faced, renamed, waves: WAVES, menu, get, kind, list, at, headOf, split, nodeOf, find, knobs, inner, entry, played, effects, tail, fit, wrong, jacks, plate, put, wrap, join, apart, program, size, cased };
-Reflect.set(root, 'S88Wholes', api);
+root.S88Wholes = api;
 })();

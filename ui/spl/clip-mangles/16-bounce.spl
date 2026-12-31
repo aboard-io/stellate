@@ -1,9 +1,0 @@
-# @title Bounce
-# @section Each pass
-# @icon clipBounce
-# @about Play the loop forward, then backward.
-
-use "controls"
-let turn = choice("alternate", "Direction", ["One way", "Bounce"], 1)
-let panel = [turn]
-vid.mangle hold=0 alternate=turn.value

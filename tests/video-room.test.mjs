@@ -114,6 +114,27 @@ test('A live camera watching itself draws once and sees exactly the previous pic
   const film=w.S88RoomFilm.film('camera:1');await film.opened;
   for(const f of [0,1,1,2,5]) film.shot(camera.beatOf(f,M.song.bpm),320,180,true);
   assert.deepEqual(seen,[undefined,0,1,2]);
+  const beat=(/** @type {number} */ f)=>camera.beatOf(f,M.song.bpm);
+  const startAt=seen.length;
+  for(let i=6;i<12;i++){
+    const first=film.shot(beat(i),i%2?384:720,i%2?216:1280,true);
+    for(const [w,h] of [[800,800],[384,216],[720,1280],[1280,720]])
+      assert.equal(film.shot(beat(i),w,h,true).image,first.image);
+  }
+  assert.equal(seen.length-startAt,6);
+  assert.equal(film.shot(beat(12),640,360,true).w,640);
+  film.shot(beat(13),384,216,true);
+  assert.equal(film.shot(beat(14),384,216,true).w,384);
+  assert.equal(seen.length-startAt,9);
+  film.shot(beat(0),1920,1080,false);
+  const warmed=seen.length;
+  for(let i=1;i<=12;i++){
+    const print=film.shot(beat(i),1920,1080,false);
+    assert.equal(film.shot(beat(i),384,216,true).image,print.image);
+    assert.equal(film.shot(beat(i),1080,1920,false).image,print.image);
+  }
+  assert.deepEqual(seen.slice(warmed),Array.from({length:12},(_,i)=>i));
+  console.log('9 live fields, 9 draws. 12 consecutive print fields, 12 draws including previews.');
 });
 
 test('Movie output swaps textures once per field, limits steps and frees memory',()=>{
@@ -200,4 +221,34 @@ test('A TV reads the editor’s default edit even before the first saved cut',()
   const out={width:256,height:144,getContext:()=>({save(){},fillRect(){},scale(){},restore(){}})};
   w.S88Vision.source(M.song,'film',0,out,()=>{});
   assert.deepEqual(painted,[[scene.name,true,0]]);
+});
+
+test('The camera, lab and TVs can lose the device together, even while compiling',()=>{
+  const gl={isContextLost:()=>true};
+  const w={S88RoomCamera:{},S88PictureShaders:{},document:{createElement:()=>({
+    addEventListener(){},getContext:()=>gl
+  })}};
+  for(const file of ['room/camera-gl','video-render'])
+    vm.runInNewContext(readFileSync('ui/'+file+'.js','utf8'),{window:w,document:w.document});
+  /** @param {unknown} scope
+   * @returns {asserts scope is {S88RoomCamera:{gl(g:object):unknown},
+   * S88PictureGPU:{draw(f:object):unknown,television(f:object,s:object):unknown}}} */
+  function ready(scope){
+    assert(scope && typeof scope==='object' && 'S88RoomCamera' in scope && 'S88PictureGPU' in scope);
+  }
+  ready(w);
+  const check=()=>{
+    assert.equal(w.S88RoomCamera.gl(gl),null);
+    assert.equal(w.S88PictureGPU.draw({}),null);
+    assert.equal(w.S88PictureGPU.television({},{}),undefined);
+    for(const id of ['tv1','tv2']) assert.equal(V.render(gl,id,320,180,'film',0),null);
+  };
+  check();
+  let lost=false;
+  Object.assign(gl,{isContextLost:()=>lost,createProgram:()=>({}),createShader(){lost=true;return null;}});
+  check();
+  lost=false;
+  assert.equal(w.S88PictureGPU.draw({}),null);
+  lost=false;
+  assert.equal(V.render(gl,'tv1',320,180,'film',0),null);
 });

@@ -9,7 +9,7 @@
 //   W.notes(state, e, events, len)  those as a pattern of a track has them (e: S88SeqKit.env)
 //   W.value(state, key, b) a setting with its LFO, at beat b
 // Defines window.S88YardWorld.
-(function (/** @type {typeof globalThis} */ root) {
+(function (/** @type {typeof globalThis & { S88YardWorld?: S88YardWorldApi }} */ root) {
 'use strict';
 /** @param {unknown} v @returns {v is S88YardApi} */
 const isYard = v => !!v && typeof v === 'object' && 'FIELDS' in v && 'WORLD' in v;
@@ -63,7 +63,7 @@ const angle = (/** @type {RapierQuat} */ q) => 2 * Math.atan2(q.z, q.w);
  */
 /** @param {YardState} first @returns {YardWorldInstance} */
 const make = first => {
-  if (!R) throw new Error('yard physics not ready');
+  if (!R) throw new TypeError('yard physics not ready');
   const Rapier = R;
   let s = first, n = 0, loose = 0;
   const w = new Rapier.World({ x: 0, y: -9.81, z: 0 }), queue = new Rapier.EventQueue(true);
@@ -398,6 +398,6 @@ const notes = (s, e, events, len, song, lock) => {
 };
 /** @type {S88YardWorldApi} */
 const W = { on: false, ready, make, tape, warm, notes, tight, shaper, perBeat, value, marks, STEPS };
-Reflect.set(root, 'S88YardWorld', W);
+root.S88YardWorld = W;
 if (typeof module !== 'undefined' && module.exports) module.exports = W;
 })(typeof window !== 'undefined' ? window : globalThis);

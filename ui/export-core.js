@@ -330,7 +330,7 @@ function load(eng, job) {
   const song = JSON.parse(JSON.stringify(job.song));
   if (job.midi === 'played' || job.musicxml === 'played') (song.tracks || []).forEach((/** @type {any} */ t, /** @type {number} */ k) => { if (t.mode !== 4) { t.midiPort = 1 + (k >> 4); t.midiOutCh = 1 + k % 16; } });
   const prepare = () => {
-    if (eng.call('setSong', JSON.stringify(song)) !== true) throw new Error('the engine would not take the song');
+    if (eng.call('setSong', JSON.stringify(song), 1) !== true) throw new Error('the engine would not take the song');
     if (job.pdc === false) eng.call('settings', { pdc: 0 });
     for (let i = 0; i < eng.rate; i += BLOCK) { eng.process(BLOCK); if (i % (BLOCK * 64) === 0) eng.status(); }
     return eng.status().left || [];
@@ -537,7 +537,7 @@ async function render(eng, job, io = {}) {
       const soloSong = JSON.parse(JSON.stringify(prepared));
       soloSong.tracks.forEach((q, k) => { q.solo = k === t ? 1 : 0; });
       eng.call('stop');
-      eng.call('setSong', JSON.stringify(soloSong));
+      eng.call('setSong', JSON.stringify(soloSong), 1);
       for (let i = 0; i < Math.round(rate * 0.15); i += BLOCK) eng.process(BLOCK);
       eng.call('transport', { mode: 'SONG', rec: false, metro: false }); eng.call('locate', { bar: Math.floor(job.from / 16) }); eng.call('play', job.to - Math.floor(job.from / 16) * 16, job.from > 0); // (this much and no more: the next pass's first note may be early)
       let sd = 0, sStop = false, sSkip = late, sQuiet = 0, sai = 0;

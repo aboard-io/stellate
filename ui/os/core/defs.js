@@ -438,7 +438,7 @@ D.newMangle = (type, drums) => {
   const d = D.mangleDef(type);
   /** @type {Record<string, number | string>} */
   const p = {};
-  if (!d) return { type, on: 1, p };
+  if (!d) throw new TypeError('Unknown mangle');
   for (const [k, , , , , def] of d.p) p[k] = def;
   if (drums && d.textDrums && d.p[0]) p[d.p[0][0]] = d.textDrums;
   return { type, on: 1, p };

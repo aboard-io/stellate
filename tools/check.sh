@@ -20,13 +20,13 @@ build_all() {
   step wasm;   sh wasm/build.sh 2>&1 | grep -E "compiling|error|up to date" | head -5
   step native; cmake --build build -j "$CPUS" 2>&1 | grep -E "error:|warning:|FAILED" | sort -u | head -10
 }
-no_warnings() { # the engine and the VSE-88 with -Werror, in a build of their own (build-werror)
-  step "the engine and the VSE-88, no warnings"
+no_warnings() { # the engine with -Werror, in a build of their own (build-werror)
+  step "the engine, no warnings"
   [ -f build-werror/CMakeCache.txt ] || cmake -S . -B build-werror -DS88_WERROR=ON >/dev/null 2>&1 || { fail "configuring build-werror"; return; }
-  cmake --build build-werror --target s88_engine vse88 -j "$CPUS" 2>&1 | grep -E "error:" | sort -u | head -10
-  [ ${pipestatus[1]} = 0 ] || fail "a warning in the engine or the VSE-88 (build-werror)"
+  cmake --build build-werror --target s88_engine -j "$CPUS" 2>&1 | grep -E "error:" | sort -u | head -10
+  [ ${pipestatus[1]} = 0 ] || fail "a warning in the engine (build-werror)"
 }
-tidy() { # clang-tidy's bugprone and performance checks on the engine and the VSE-88 (.clang-tidy: what is left out, and why)
+tidy() { # clang-tidy's bugprone and performance checks on the engine (.clang-tidy: what is left out, and why)
   step "clang-tidy"
   local T=/opt/homebrew/opt/llvm/bin/clang-tidy; command -v clang-tidy >/dev/null && T=clang-tidy
   [ -x "$T" ] || command -v "$T" >/dev/null || { echo "  (no clang-tidy: brew install llvm)"; return; }
@@ -107,7 +107,7 @@ full)
   if [ -d build-fuzz ]; then
     step "fuzzers (${FUZZ_SECONDS:-300} s each)"
     ninja -C build-fuzz >/dev/null 2>&1 || fail "the fuzz build"
-    for f in json song loaders commands vse; do
+    for f in json song loaders commands; do
       mkdir -p "$OUT/$f" build-fuzz/corpus/$f
       ASAN_OPTIONS=detect_leaks=0:abort_on_error=1 UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1 \
         build-fuzz/fuzz_$f build-fuzz/corpus/$f -dict=build-fuzz/corpus/song.dict -seed="$SEED" \

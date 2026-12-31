@@ -9,26 +9,9 @@ Two things that work with recordings: scenes, which are pictures cut to the song
 
 ## Make a film with scenes
 
-The Studio has [a VIDEO row](../ui/docs/video.md) of its own, with its own scenes. This section is about the scenes a script makes, with the video commands. They are kept in the song. The command `vid.render` makes a film of the song with them ([the specification, 43.30](machine/video.md)).
+A [scene](../ui/docs/video.md) holds objects and transitions. To put those scenes in a picture track, choose Film for a clip. Other clips can show a camera, a drawing, a photo or a title.
 
-A **scene** is a picture that can play. A **clip** is one appearance of a scene. A **layer** holds clips, and there are four. A scene can be a painting, a moving drawing, a solid shape, a photograph, a title or [an SPL picture](../ui/docs/spl-pictures.md).
-
-| Commands | For |
-| --- | --- |
-| `vid.gen`, `vid.preset`, `vid.knob` | What a layer shows, and its settings |
-| `vid.cueAdd`, `vid.cueBar`, `vid.cueDo`, `vid.cueWipe` | A cut or a wipe at a bar |
-| `vid.mangle` | Changes how one clip plays |
-| `vid.independent` | Gives one clip a drawing and colors of its own |
-| `vid.eye`, `vid.fader` | Hides or fades a layer |
-| `paint.*`, `motion.*`, `solid.*` | Draw what a scene shows |
-
-`node tools/spl.js --commands vid.` lists them all with their arguments.
-
-A clip with nothing chosen shows the layer's own picture. A painting holds 64 frames. A song holds 8,000 cuts and other events, over 1,000 bars. [The specification](machine/video.md) has every setting.
-
-### Change how a clip plays
-
-[`vid.mangle`](../ui/docs/spl-pictures.md#change-one-clip) changes one clip and no other: its speed, a loop inside it, backwards, mirrored, closer, or moving colors. It can change every time round. `vid.saveVariation` makes a new scene of the result.
+[VideoLab](VIDEOLAB.md) mixes the tracks and adds effects. In Script, `video.track` adds a layer, `video.clip` cuts it to the song and `video.stage` inserts an effect. Set the opacity of the first layer with `video.set address="vid.lab.1.opacity" value=0.5`.
 
 ## Copy a sound until it wears away
 

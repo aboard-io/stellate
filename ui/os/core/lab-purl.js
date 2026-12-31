@@ -11,7 +11,7 @@
 'use strict';
 if (!root.S88SeqKit && typeof require !== 'undefined') require('./seq-kit.js');
 const K = root.S88SeqKit, { hash, whole, mod } = K;
-/** @param {string} id @param {Record<string, string | number>} [o] */
+/** @param {string} id @param {Record<string, string | number | undefined>} [o] */
 const msg = (id, o) => (o ? root.S88L10n.t(id, o) : root.S88L10n.t(id));
 /** @param {unknown} o @param {string} k @returns {unknown} */
 const prop = (o, k) => (o && typeof o === 'object' && k in o ? Reflect.get(o, k) : undefined);
@@ -95,11 +95,11 @@ K.define({
   },
   acts: {
     cast: (s, a) => { const l = Array.isArray(a.value) ? a.value : String(a.value || '').trim().split(/[\s,]+/).map(q => (q === '-' || q === '.' ? null : Number(q))); if (l.length < 2 || l.some(d => d != null && (typeof d !== 'number' || !Number.isFinite(d)))) return msg('purl-no-cast'); s.cast = casts(l); s.ladders = s.ladders.filter(q => q.c < s.cast.length); return undefined; },
-    note: (s, a) => { if (typeof a.stitch !== 'number' || !Number.isInteger(a.stitch) || a.stitch < 1 || a.stitch > s.cast.length) return msg('purl-no-stitch', { n: a.stitch ?? 0 }); s.cast[a.stitch - 1] = a.value == null ? null : whole(a.value, -HIGH, HIGH, 0); return undefined; },
-    stitch: (s, a) => { const y = (a.row ?? 0) - 1, x = (a.stitch ?? 0) - 1, row = s.chart[y], ch = row?.[x]; if (!row || !ch) return msg('purl-no-stitch', { n: a.stitch ?? 0 }); const is = a.kind == null ? (KINDS[(KINDS.indexOf(ch) + 1) % KINDS.length] ?? 'k') : String(a.kind).toLowerCase(); if (!KINDS.includes(is) || is.length !== 1) return msg('purl-no-kind', { name: String(a.kind ?? '') }); s.chart[y] = row.slice(0, x) + is + row.slice(x + 1); return undefined; },
+    note: (s, a) => { if (typeof a.stitch !== 'number' || !Number.isInteger(a.stitch) || a.stitch < 1 || a.stitch > s.cast.length) return msg('purl-no-stitch', { n: a.stitch }); s.cast[a.stitch - 1] = a.value == null ? null : whole(a.value, -HIGH, HIGH, 0); return undefined; },
+    stitch: (s, a) => { const y = (a.row ?? 0) - 1, x = (a.stitch ?? 0) - 1, row = s.chart[y], ch = row?.[x]; if (!row || !ch) return msg('purl-no-stitch', { n: a.stitch }); const is = a.kind == null ? (KINDS[(KINDS.indexOf(ch) + 1) % KINDS.length] ?? 'k') : String(a.kind).toLowerCase(); if (!KINDS.includes(is) || is.length !== 1) return msg('purl-no-kind', { name: String(a.kind ?? '') }); s.chart[y] = row.slice(0, x) + is + row.slice(x + 1); return undefined; },
     chart: (s, a) => { const l = Array.isArray(a.value) ? a.value : String(a.value || '').trim().split(/[\s/]+/); if (!l.length || l.some(r => typeof r !== 'string' || !/^[kpsotc]{1,16}$/i.test(r))) return msg('purl-no-chart'); s.chart = chartOf(l.map(r => String(r).toLowerCase())); return undefined; },
     // (the same stitch once more: picked up)
-    drop: (s, a) => { const c = (a.stitch ?? 0) - 1, r = whole(a.row, 1, ROWS, 1) - 1; if (!(c >= 0 && c < s.cast.length)) return msg('purl-no-stitch', { n: a.stitch ?? 0 }); const q = s.ladders.find(x => x.c === c && r >= x.from && (x.to < 0 || r < x.to)); if (q) { if (r === q.from) s.ladders.splice(s.ladders.indexOf(q), 1); else q.to = r; return undefined; } if (s.ladders.length >= LADDERS) return msg('purl-full'); s.ladders.push({ c, from: r, to: -1 }); return undefined; },
+    drop: (s, a) => { const c = (a.stitch ?? 0) - 1, r = whole(a.row, 1, ROWS, 1) - 1; if (!(c >= 0 && c < s.cast.length)) return msg('purl-no-stitch', { n: a.stitch }); const q = s.ladders.find(x => x.c === c && r >= x.from && (x.to < 0 || r < x.to)); if (q) { if (r === q.from) s.ladders.splice(s.ladders.indexOf(q), 1); else q.to = r; return undefined; } if (s.ladders.length >= LADDERS) return msg('purl-full'); s.ladders.push({ c, from: r, to: -1 }); return undefined; },
     mend: s => { if (!s.ladders.length) return msg('purl-whole'); s.ladders = []; return undefined; },
   },
 });

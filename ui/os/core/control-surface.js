@@ -7,6 +7,7 @@
 // Defines window.S88ControlSurface.
 (function () {
 'use strict';
+/** @type {typeof window & { S88ControlSurface?: typeof api }} */
 const root = window;
 const C = root.S88C, M = root.S88, E = root.S88Edits, T = root.S88Settings, U = root.S88State.U;
 const Menu = root.S88Menu, L = root.S88L10n, msg = L.t;
@@ -16,7 +17,7 @@ const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {num
 /** @typedef {{ knobs?: number, encoder?: string, knobTouch?: boolean, pads?: number, steps?: number, buttons?: string[], lights?: { colors?: number, maxPerFrame?: number }, screen?: { w?: number, h?: number, bits?: number } | null, speech?: boolean }} SurfaceDecl */
 /** @typedef {{ path: string, page: number, pages: number, knobs: MenuControl[], pads: MenuControl[] }} SurfacePage */
 /** @typedef {{ path: string, label: string, kind: string }} SurfaceRow */
-/** @typedef {{ kind: 'action', name: string, short: string, enabled: boolean, why?: string, control: MenuControl } | { kind: 'clip', t: number, i: number, state: string, name: string, short: string, enabled: boolean } | { kind: 'drum', pad: number, name: string, enabled: boolean, root: boolean } | { kind: 'note', n: number, name: string, enabled: boolean, root: boolean }} PadInfo */
+/** @typedef {{ kind: 'action', name: string, short: string, enabled: boolean, why?: string | undefined, control: MenuControl } | { kind: 'clip', t: number, i: number, state: string, name: string, short: string, enabled: boolean } | { kind: 'drum', pad: number, name: string, enabled: boolean, root: boolean } | { kind: 'note', n: number, name: string, enabled: boolean, root: boolean }} PadInfo */
 /** @typedef {{ at: number, i?: number, id: string, args: CommandArgs }} StepInfo */
 /** @typedef {{ k: number, path: string, name: string, short: string, kind: MenuControl['control'], text: string, long: string, at: number, choices: number, enabled: boolean, why: string, touched: boolean }} KnobView */
 /** @typedef {{ k: number, kind: PadInfo['kind'], t?: number, i?: number, state?: string, name: string, short: string, root: boolean, down: boolean, enabled: boolean, why: string }} PadView */
@@ -65,19 +66,19 @@ const knobAt = k => page().knobs[k];
 const chosen = c => Math.max(0, c.values ? c.values.indexOf(c.value) : Number(c.value) | 0);
 /** @param {MenuControl} c */
 const range = c => {
-  const min = c.min ?? 0, max = c.max ?? 1;
-  return { min, max, curve: c.curve, step: c.step || (max - min) / 100 };
+  const min = c.min, max = c.max;
+  return { min, max, curve: c.curve, step: c.step || (Number(max) - Number(min)) / 100 };
 };
 /** where a control stands in its reach, 0 to 1 @param {MenuControl} c */
 function placeOf(c) {
   if (c.control === 'switched') return c.value ? 1 : 0;
-  if (c.control === 'chosen') return chosen(c) / Math.max(1, (c.choices?.length || 1) - 1);
+  if (c.control === 'chosen') return chosen(c) / Math.max(1, (c.choices?.length ?? NaN) - 1);
   return clamp(T.placeAt(range(c), +c.value || 0) || 0, 0, 1);
 }
 /** the value a control has at a place in its reach @param {MenuControl} c @param {number} to 0 to 1 @returns {unknown} */
 function valueAt(c, to) {
   if (c.control === 'switched') return to >= 0.5 ? 1 : 0;
-  if (c.control === 'chosen') { const i = Math.round(clamp(to, 0, 1) * ((c.choices?.length || 1) - 1)); return c.values ? c.values[i] : i; }
+  if (c.control === 'chosen') { const i = Math.round(clamp(to, 0, 1) * ((c.choices?.length ?? NaN) - 1)); return c.values ? c.values[i] : i; }
   return T.valueAt(range(c), clamp(to, 0, 1));
 }
 /** the value after BY clicks: a hundredth of the reach each, never less than one step; a choice moves one at a time
@@ -86,11 +87,11 @@ function turned(c, by) {
   if (c.control === 'switched') return by > 0 ? 1 : 0;
   if (c.control === 'chosen') {
     const step = by ? Math.sign(by) * Math.max(1, Math.round(Math.abs(by))) : 0;
-    const i = clamp(chosen(c) + step, 0, (c.choices?.length || 1) - 1); return c.values ? c.values[i] : i;
+    const i = clamp(chosen(c) + step, 0, (c.choices?.length ?? NaN) - 1); return c.values ? c.values[i] : i;
   }
   const d = range(c), now = +c.value || 0, nextVal = valueAt(c, placeOf(c) + by / 100), next = typeof nextVal === 'number' ? nextVal : now;
   const moved = by > 0 ? next > now : next < now;
-  return moved ? next : clamp(+(now + Math.sign(by) * d.step).toFixed(4), d.min, d.max);
+  return moved ? next : clamp(+(now + Math.sign(by) * d.step).toFixed(4), Number(d.min), Number(d.max));
 }
 
 // ======================================================================= where it is
@@ -152,7 +153,7 @@ function clipAt(k, c) {
 /** what pad K is: a drum, a note, a command, or null @param {number} k @param {CommandCtx} [c] @param {SurfacePage | null} [p] @returns {PadInfo | null} */
 function padAt(k, c = C.ctx(), p = null) {
   const S = U.controls; if (k < 0 || k >= S.pads) return null;
-  if (S.mode === 'actions') { const x = (p || page()).pads[k]; return x ? { kind: 'action', name: x.label, short: x.short, enabled: x.enabled, ...(x.why ? { why: x.why } : {}), control: x } : null; }
+  if (S.mode === 'actions') { const x = (p || page()).pads[k]; return x ? { kind: 'action', name: x.label, short: x.short, enabled: x.enabled, why: x.why, control: x } : null; }
   if (S.mode === 'clips') return clipAt(k, c);
   if (c.tr.mode === 4) return null; // (a track of recordings: nothing to play)
   if (c.drum) return k < M.padsOf(c.tr) ? { kind: 'drum', pad: k, name: T.nice((c.tr.kit?.[k] || {}).name || '') || msg('controls-pad', { number: k + 1 }), enabled: true, root: k === U.pad } : null;
@@ -296,5 +297,6 @@ function open(declared) {
   return { surface, view, send, lights: () => changes(last, lights(view()), surface.lights.maxPerFrame) };
 }
 
-Reflect.set(root, 'S88ControlSurface', { LAYOUTS, MOST, HOME, declare, open, view, send, say, where, rows, lights, changes, page, knobAt, padAt, stepAt, barsOf, pageOf, placeOf, valueAt, turned });
+const api = { LAYOUTS, MOST, HOME, declare, open, view, send, say, where, rows, lights, changes, page, knobAt, padAt, stepAt, barsOf, pageOf, placeOf, valueAt, turned };
+root.S88ControlSurface = api;
 })();

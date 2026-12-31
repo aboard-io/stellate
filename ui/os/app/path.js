@@ -416,7 +416,7 @@ C.defs('path', [
 // is lowest on each axis, and the path, kept in the library, is the motion above that: laid again, it is the same
 // sound. ENV moved more than half its range is held to half (a route of 100 reaches no further).
 const FKEY = ['cut', 'res', 'fenv'], FDST = ['CUTOFF', 'RESONANCE', 'ENV'];
-const fspan = (/** @type {number} */ a) => { const r = C.range('patch.value', { key: FKEY[a] }); return { lo: +r.min, span: (+r.max - +r.min) || 1 }; };
+const fspan = (/** @type {number} */ a) => { const r = C.range('patch.value', { key: FKEY[a] }); return { lo: Number(r.min), span: (Number(r.max) - Number(r.min)) || 1 }; };
 /** the sound path the filter walks: the one whose X is routed to CUTOFF, else -1 @param {CommandCtx} c */
 const filterPath = c => { const ml = A.modLo, mod = /** @type {Route[]} */ (patchOf(c).mod || []);
   for (let n = 0; n < pathsOf(c).length; ++n) if (mod.some(m => ml.assigned(m) && m.src === M.PATH_SRC(n, 0) && ml.dstId(m) === 'CUTOFF')) return n; return -1; };

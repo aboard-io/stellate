@@ -149,17 +149,16 @@ const level = parts => {
 const kept = (/** @type {number} */ rate) => Math.min(rate, 48000) / rate;
 // a folder of WAVs named by note (and dynamic): null when fewer than two hold a note
 I.fromNamed = files => {
-  /** @type {{ f: InstFile, root: number }[]} */
-  const named = [];
-  for (const f of files) { const root = I.noteIn(f.name); if (root != null) named.push({ f, root }); }
+  const named = files.filter(f => I.noteIn(f.name) != null);
   if (named.length < 2) return null;
   /** @type {RawPart[]} */
-  const parts = named.map(({ f, root }) => {
-    const w = I.readWav(f.bytes,true);
-    return { name: base(f.name).slice(0, 14).toUpperCase(), ...(f.bytes ? { wav: f.bytes } : {}), root, dyn: I.velIn(f.name) || 0, rr: rrIn(f.name), tune: 0,
+  const parts = named.map(f => {
+    const w = I.readWav(f.bytes,true), name = base(f.name).slice(0, 14).toUpperCase(), wav = f.bytes, root = I.noteIn(f.name);
+    if (root == null) throw new TypeError(f.name);
+    return { name, wav, root, dyn: I.velIn(f.name) || 0, rr: rrIn(f.name), tune: 0,
       loop: w && w.loop ? w.loop.map(x => Math.round(x * kept(w.rate))) : null, peak: w ? (w.peak ?? 0) : 0 };
   });
-  return { name: nameOf(named.map(x => x.f)), parts: level(zoneUp(parts)) };
+  return { name: nameOf(named), parts: level(zoneUp(parts)) };
 };
 
 // ======================================================================= SFZ

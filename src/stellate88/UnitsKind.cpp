@@ -64,6 +64,12 @@ struct KindUnit : Unit {
         if (!K->own) { attack = 1 / (std::max(.0005f, in[i]) * float(sr)); fall = float(1 - s88m::exp(-4.6 / (std::max(.002f, in[i + 1]) * sr))); }
     }
     void start(const NoteOn& n) override {
+        // A graph can lend the same unit to several successive notes.
+        // Keep its original clock within a pass, rewind it at the join.
+        if (n.rotor.origin && n.rotor.origin != c.rotor.origin &&
+            K->type == OP_PHYS && K->model == kind::PHYS_TONEWHEEL)
+            now = 0;
+        c.rotor = n.rotor;
         c.hz = c.key = n.hz; c.note = n.key; c.vel = n.vel; c.seed = n.seed; pending = true; slur = n.slur && on;
     }
     bool pending = false, slur = false;

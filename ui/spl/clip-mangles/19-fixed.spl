@@ -1,6 +1,0 @@
-# @title Same each pass
-# @section Each pass
-# @icon loop
-# @about Keep the repeat and turn off its changes.
-
-vid.mangle flip=0 alternate=0 stride=0

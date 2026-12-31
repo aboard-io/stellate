@@ -109,6 +109,9 @@ export interface PatchControlValues {
   name?: string;
   instrument?: {family:string; id:string; controls:Record<string,number>};
   tuningCents?: number;
+  modelVelocity?: number;
+  slop?: number;
+  crush?: number;
   filter?: number;
   chip?:{rate?:number;voice?:number[]};
   drv?:{filter?:{rows?:{t?:number;c?:number}[]}};
@@ -276,6 +279,9 @@ export interface InstrumentSources {
   racks?: {params:[string,string,string,number,number][];byTable:Record<string,number[]>};
   sources:Record<string,string>;
   main:Record<string,string[]>;
+  panelLabels:Record<string,string[]>;
+  velocity:Record<string,number>;
+  players:Record<string,number>;
   seeds:Record<string,PatchOpValues>;
   families:Record<string,Omit<InstrumentEntry,'spec'|'panel'>>;
 }

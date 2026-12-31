@@ -105,6 +105,19 @@ int main() {
         }
         check(!hung, "STOP: every note sent is let go");
     }
+    {
+        Rig r;
+        r.studio.setSong(song("\"midiPort\":1,\"midiOutCh\":5,", ""), true);
+        r.studio.command({ Command::Play });
+        r.run(1, BLOCK, {{0,144,72,100}});
+        r.studio.command({ Command::Stop });
+        r.run(1);
+        auto offs = r.of(0x84);
+        check(offs.size() == 1 && offs[0].b[1] == 60, "Stop leaves the player's MIDI output key down");
+        r.run(1, BLOCK, {{0,128,72,64}});
+        offs = r.of(0x84);
+        check(offs.size() == 2 && offs[1].b[1] == 72, "the release after Stop reaches its port");
+    }
     // ---- the same gear, whatever the song does: every key that goes down comes up
     {
         const auto down = [](const Rig& r, uint8_t ch) { std::vector<int> k(128, 0); for (const auto& x : r.got) if ((x.b[0] & 0xE0) == 0x80 && (x.b[0] & 15) == ch) k[x.b[1]] += (x.b[0] & 0xF0) == 0x90 ? 1 : -1; int n = 0; for (int v : k) n += v > 0; return n; };

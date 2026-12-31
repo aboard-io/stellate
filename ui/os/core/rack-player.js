@@ -11,8 +11,6 @@
 (function (root) {
 'use strict';
 const Store = root.S88LabStore; if (!Store) return;
-/** @param {unknown} v @returns {v is DroneEngineHandle} */
-const isEngine = v => typeof v === 'object' && v !== null && 'call' in v && typeof v.call === 'function' && 'dispose' in v && typeof v.dispose === 'function' && 'node' in v && 'context' in v;
 /** @param {unknown} v @returns {v is { RACK: string, track: () => number, dial: (g: MicroGraph, s: unknown) => void }} */
 const isWestLab = v => typeof v === 'object' && v !== null && 'RACK' in v && typeof v.RACK === 'string' && 'track' in v && typeof v.track === 'function' && 'dial' in v && typeof v.dial === 'function';
 /** @param {RackPlayerSpec} o @returns {RackPlayerInstance} */
@@ -28,12 +26,12 @@ const make = o => {
   const able = () => !!(o.solo && root.S88Web && root.S88Web.engine && root.AudioContext && root.S88.songForEngine);
   const text = () => { const s = o.solo ? o.solo() : null; return s && root.S88.songForEngine ? root.S88.songForEngine(s) : null; };
   const start = async () => {
-    const mine = job = {}, webEngine = root.S88Web?.engine;
-    if (!webEngine) return;
+    const mine = job = {};
     /** @type {DroneEngineHandle | null} */ let engine = null;
     try {
       /** @type {RackPlayerRun | null} */ let runRef = null;
-      const rawEng = await webEngine({
+      if (!root.S88Web?.engine) throw new TypeError('Missing web engine');
+      engine = await root.S88Web.engine({
         status: s => {
           if (!runRef || P.run !== runRef || !s || typeof s !== 'object' || !('transport' in s)) return;
           const x = s.transport;
@@ -43,8 +41,6 @@ const make = o => {
         },
         failed: () => { if (runRef && P.run === runRef) { P.run = null; P.on = false; P.step = -1; P.say = 'The sound stopped. Press POWER to start it again.'; head(); } },
       });
-      if (!isEngine(rawEng)) throw new Error('engine');
-      engine = rawEng;
       const song = job === mine && text(); if (!song) { engine.dispose(); return; } const ac = engine.context;
       const gain = ac.createGain(), tap = ac.createAnalyser(); tap.fftSize = 2048;
       engine.node.connect(gain); gain.connect(tap); gain.connect(ac.destination);
@@ -52,7 +48,7 @@ const make = o => {
       /** @type {RackPlayerRun} */
       const run = { engine, gain, tap, x: new Float32Array(2048), text: song, was: JSON.parse(song), len: roundNow?.len || 16, pending: 0 };
       runRef = run;
-      if ((await engine.call('setSong', song)) !== true) throw new Error('song'); if (job !== mine) { engine.dispose(); return; }
+      if ((await engine.call('setSong', song, 1)) !== true) throw new Error('song'); if (job !== mine) { engine.dispose(); return; }
       engine.call('transport', { mode: 'PATTERN' }); engine.call('play'); P.run = run; push();
     } catch (e) { if (engine) engine.dispose(); if (job === mine) { P.on = false; P.say = 'The sound did not start. Press POWER to try again.'; } (root.S88Faults || console).error('the sound did not start', e); }
     if (job === mine) job = null; head();
@@ -116,7 +112,6 @@ const make = o => {
 /** @type {Map<string, RackPlayerInstance>} */ const all = new Map();
 root.S88RackPlayer = { of: (id, o) => { if (o && !all.has(id)) all.set(id, make(o)); return all.get(id) || null; } };
 const West = Reflect.get(root, 'S88WestLab');
-const stateFn = 'state' in Store && typeof Store.state === 'function' ? Store.state : null;
-if (isWestLab(West)) root.S88RackPlayer.of('west', { rack: () => ({ path: 'spl/racks/west-distributor.spl', name: West.RACK }), track: () => West.track(), dial: g => West.dial(g, stateFn ? stateFn.call(Store, 'west') : null) });
+if (isWestLab(West)) root.S88RackPlayer.of('west', { rack: () => ({ path: 'spl/racks/west-distributor.spl', name: West.RACK }), track: () => West.track(), dial: g => West.dial(g, Store.state('west')) });
 const Book = root.S88SynthbookLab; if (Book) root.S88RackPlayer.of('synthbook', { rack: Book.rack, kit: Book.kit, track: () => Book.track(), dial: Book.dial, round: Book.round, solo: () => Book.solo(), drone: Book.drone });
 })(typeof window !== 'undefined' ? window : globalThis);

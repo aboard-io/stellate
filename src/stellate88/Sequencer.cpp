@@ -270,6 +270,8 @@ void Engine::freshTake() {
     endTake();
     for (auto& rt : trk) { // and what is counted since PLAY
         rt.sampler.reset();
+        rt.manualPass = 0;
+        rt.manualSeed = 0;
         rt.moves = 0; rt.starts = 0; rt.performer.arm = {};
         rt.haveVowel = false; rt.nSung = 0; rt.word = 0; rt.songWord = -1;
         for (double& f : rt.lastFollow) f = -1;
@@ -303,7 +305,8 @@ void Engine::stop() {
     playing = false;
     lanes.releaseHands(); // Stop and Play may arrive in one block.
     playUntil = 0;
-    allOffSoft();
+    for (int t = 0; t < numTracks; ++t) stopControllers(t);
+    allOffSoft(true);
     endTake();
     freeForm.reset();
     numPending = 0;
@@ -353,13 +356,18 @@ void Engine::relocate(double pos) {
         FreeMidiEvent dummy[64];
         (void)freeForm.flushActiveNotes(dummy, 64);
     }
-    freeForm.seek(FreeFormEngine::beatsToSeconds(S, pos / 4.0, outsideBpm()), pos / 4.0);
+    const double seconds = FreeFormEngine::beatsToSeconds(S, pos / 4.0, outsideBpm());
+    freeForm.seek(seconds, pos / 4.0);
+    for (int t = 0; t < numTracks; ++t) stopControllers(t);
     numPending = 0;
     const double loopLen = double(S.loop[1] - S.loop[0]) * 16;
     const double nextBar = std::floor(pos / 16 + 1e-9) * 16 + (std::fmod(pos, 16) > 1e-9 ? 16 : 0);
     for (int t = 0; t < numTracks; ++t) {
         TrackRt& rt = trk[size_t(t)];
         const Track& tr = S.tracks[size_t(t)];
+        auto& in = trk[size_t(playsOn[t])];
+        if (const auto value = freeForm.expressionAt(tr))
+            in.clipExpression(S.tracks[size_t(playsOn[t])], value);
         const double D = tr.stepSize();
         rt.origin = mode == 1 ? std::floor(pos / loopLen + 1e-9) * loopLen : 0;
         rt.k = long(std::ceil((pos - rt.origin) / D - 1e-6));
@@ -383,6 +391,19 @@ void Engine::relocate(double pos) {
             const int sec = S.sectionAt(long(std::floor(pos / 16 + 1e-9)), into);
             rt.snd = sec >= 0 && sec < int(S.secSound.size()) ? S.secSound[size_t(sec)][size_t(t)] : 0;
         }
+        rt.manualOrigin = sampleClock + 1;
+        rt.manualFrame = uint64_t(std::round(seconds * sr));
+        if (rt.manualSeed) rt.manualPass = -1;
+        // A speed change can precede the first sounding key.
+        if (manual(tr, tr.soundOk(rt.snd)) && !tr.rotorMoves.empty()) {
+            const double beat = pos / 4;
+            const double at = tr.timeBase == TB_BEATS ? beat : seconds;
+            const auto& moves = tr.rotorMoves;
+            const auto next = std::lower_bound(moves.begin(), moves.end(), at,
+                [](const auto& a, double b) { return a.first < b; });
+            if (next != moves.begin()) in.clipWheel((next - 1)->second);
+        }
+        rt.organ.clear();
     }
     if (sceneModeAt >= 0) sceneModeAt = nextBar;
     barNext = std::ceil(pos / 4 - 1e-9);
@@ -653,7 +674,13 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
             const double fingers = double(std::min(1.5f, .02f * sp.player) * fingersOf(sp)) * bpmNear(at) / 15;
             bool over = false;
             if (fingers > 0) for (int q = 0; q < bar.n && !over; ++q) { const MNote& y = bar.e[q]; over = std::fabs(y.t - x.t) < 1e-4f && y.n < x.n && !(y.flags & (fill ? MNote::NOFILL : MNote::FILL)); }
-            if (over) { const double lag = std::min(lasts / 4, fingers * double(touch::lags(hash32(S.seed, uint32_t(playsOn[t]), 0, 0x70C4u) | 1u, start + wentBack, x.n))); at += lag; end += lag; }
+            if (over) {
+                const double where = sharedReedPatch(sp) ? scorePlace(start) : start + wentBack;
+                const uint32_t seed = hash32(S.seed, uint32_t(playsOn[t]), 0, 0x70C4u);
+                const double lag = std::min(lasts / 4, fingers * double(touch::lags(seed | 1u, where, x.n)));
+                at += lag;
+                end += lag;
+            }
         }
         if (rt.looking && at < rt.lookFrom - 1e-9) { // (it had sounded before the jump, unless it is written at the very place)
             const bool here = !(x.flags & MNote::MORE) && std::fabs(rt.origin + double(ks) * D - rt.lookFrom) < 1e-6;

@@ -9,7 +9,6 @@
   const OPS = ['FFT', 'IFFT', 'FBAND', 'FCURVE', 'FFREEZE', 'FBLUR', 'FSHIFT', 'FMORPH', 'FKEEP', 'FROBOT', 'FVOCODE', 'CONV'];
   const isFrameOp = (/** @type {string} */ name) => OPS.includes(name);
   const f32 = Math.fround;
-  const g = (/** @type {ArrayLike<number>} */ a, /** @type {number} */ i) => a[i] ?? 0;
   const PI_2 = 1.5707963267948966, LOG2E = 1.4426950408889634, LOG2_10 = 3.321928094887362, TWO_PI = 6.283185307179586;
   /** @param {number} x @returns {[number, number]} */
   const sincosQ = x => {
@@ -30,12 +29,12 @@
     if (x > 60) x = 60;
     const n = Math.floor(x), y = (x - n - 0.5) * 0.6931471805599453;
     const e = 1 + y * (1 + y * (0.5 + y * (1.0 / 6 + y * (1.0 / 24 + y * (1.0 / 120 + y * (1.0 / 720 + y * (1.0 / 5040)))))));
-    return e * 1.4142135623730951 * g(P2, n + 60);
+    return e * 1.4142135623730951 * Number(P2[n + 60]);
   };
   const onePole = (/** @type {number} */ hz, /** @type {number} */ sr) => 1 - exp2D(-TWO_PI * hz / sr * LOG2E);
   const rng = (/** @type {number} */ seed) => { let s = seed >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return (s >>> 8) / (1 << 23) - 1; }; };
   /** @param {Float32Array} y */
-  const normalise = y => { let e = 0; for (let i = 0; i < y.length; ++i) { const v = g(y, i); e += v * v; } if (!(e > 0)) return y; const k = 1 / Math.sqrt(e); for (let i = 0; i < y.length; ++i) y[i] = f32(g(y, i) * k); return y; };
+  const normalise = y => { let e = 0; for (let i = 0; i < y.length; ++i) { const v = Number(y[i]); e += v * v; } if (!(e > 0)) return y; const k = 1 / Math.sqrt(e); for (let i = 0; i < y.length; ++i) y[i] = f32(Number(y[i]) * k); return y; };
 
   /** a complex FFT of a power of two (no 1/n) @param {number} n @returns {MicroFft} */
   function makeFft(n) {
@@ -45,15 +44,15 @@
     for (let k = 0; k < n / 2; ++k) { const [sv, cv] = sincos2pi(k, n); s[k] = sv; c[k] = cv; }
     /** @param {Float64Array} re @param {Float64Array} im @param {boolean} inverse */
     const run = (re, im, inverse) => {
-      for (let i = 0; i < n; ++i) { const j = g(rev, i); if (i < j) { let t = g(re, i); re[i] = g(re, j); re[j] = t; t = g(im, i); im[i] = g(im, j); im[j] = t; } }
-      for (let i = 0; i + 1 < n; i += 2) { const tr = g(re, i + 1), ti = g(im, i + 1), r0 = g(re, i), i0 = g(im, i); re[i + 1] = r0 - tr; im[i + 1] = i0 - ti; re[i] = r0 + tr; im[i] = i0 + ti; }
+      for (let i = 0; i < n; ++i) { const j = Number(rev[i]); if (i < j) { let t = Number(re[i]); re[i] = Number(re[j]); re[j] = t; t = Number(im[i]); im[i] = Number(im[j]); im[j] = t; } }
+      for (let i = 0; i + 1 < n; i += 2) { const tr = Number(re[i + 1]), ti = Number(im[i + 1]), r0 = Number(re[i]), i0 = Number(im[i]); re[i + 1] = r0 - tr; im[i + 1] = i0 - ti; re[i] = r0 + tr; im[i] = i0 + ti; }
       const sg = inverse ? 1 : -1;
       for (let len = 4; len <= n; len <<= 1) {
         const half = len >> 1, step = n / len;
         for (let i = 0; i < n; i += len)
           for (let k = 0; k < half; ++k) {
-            const wr = g(c, k * step), wi = sg * g(s, k * step), a = i + k, b = a + half;
-            const rb = g(re, b), ib = g(im, b), ra = g(re, a), ia = g(im, a);
+            const wr = Number(c[k * step]), wi = sg * Number(s[k * step]), a = i + k, b = a + half;
+            const rb = Number(re[b]), ib = Number(im[b]), ra = Number(re[a]), ia = Number(im[a]);
             const tr = rb * wr - ib * wi, ti = rb * wi + ib * wr;
             re[b] = ra - tr; im[b] = ia - ti; re[a] = ra + tr; im[a] = ia + ti;
           }
@@ -67,34 +66,34 @@
   /** an impulse made: channel 0 left, 1 right, at sr, cut to maxSecs, its energy 1 @returns {Float32Array} */
   function factoryImpulse(/** @type {number} */ which, /** @type {number} */ channel, /** @type {number} */ sr, /** @type {number} */ maxSecs) {
     which = Math.max(0, Math.min(IMPULSE_NAMES.length - 1, which | 0));
-    const secs = Math.min(g(IMPULSE_SECS, which), maxSecs), n = Math.floor(Math.max(1, Math.floor(secs * sr)));
+    const secs = Math.min(Number(IMPULSE_SECS[which]), maxSecs), n = Math.floor(Math.max(1, Math.floor(secs * sr)));
     const y = new Float64Array(n), r = rng(0x1234 + which * 977 + channel * 7919), decayOf = (/** @type {number} */ rt60) => exp2D(-3 * LOG2_10 / (rt60 * sr));
     if (which === 0) {
-      for (let i = 0; i < 14; ++i) { const at = (0.004 + 0.05 * (r() + 1) / 2) * sr, gn = 0.8 * (1 - i / 14) * (r() < 0 ? -1 : 1), k = Math.floor(at); if (k < n) y[k] = g(y, k) + gn; }
+      for (let i = 0; i < 14; ++i) { const at = (0.004 + 0.05 * (r() + 1) / 2) * sr, gn = 0.8 * (1 - i / 14) * (r() < 0 ? -1 : 1), k = Math.floor(at); if (k < n) y[k] = Number(y[k]) + gn; }
       const dec = decayOf(0.65), start = 0.012 * sr, rise = 0.015 * sr; let env = 1, lp = 0;
-      for (let i = 0; i < n; ++i) { env *= dec; if (i < start) continue; const up = i - start < rise ? (i - start) / rise : 1, a = 0.15 + 0.5 * i / n; lp += (r() - lp) * (1 - a); y[i] = g(y, i) + lp * env * up * 0.35; }
+      for (let i = 0; i < n; ++i) { env *= dec; if (i < start) continue; const up = i - start < rise ? (i - start) / rise : 1, a = 0.15 + 0.5 * i / n; lp += (r() - lp) * (1 - a); y[i] = Number(y[i]) + lp * env * up * 0.35; }
     } else if (which === 1) {
       const dec = decayOf(2.2), rise = 0.002 * sr; let env = 1, lp = 0;
       for (let i = 0; i < n; ++i) { const a = 0.05 + 0.3 * i / n; env *= dec; lp += (r() - lp) * (1 - a); y[i] = lp * env * (i < rise ? i / rise : 1); }
     } else if (which === 2) {
       const per = (channel ? 0.041 : 0.036) * sr, dec = decayOf(1.8); let env = 1, sgn = 1;
-      for (let i = 0; i < n; ++i) { env *= dec; if (Math.floor(i / per) !== Math.floor((i + 1) / per) || i === 0) { y[i] = g(y, i) + sgn * env; sgn = -sgn; } y[i] = g(y, i) + r() * env * 0.02; }
+      for (let i = 0; i < n; ++i) { env *= dec; if (Math.floor(i / per) !== Math.floor((i + 1) / per) || i === 0) { y[i] = Number(y[i]) + sgn * env; sgn = -sgn; } y[i] = Number(y[i]) + r() * env * 0.02; }
       const z = new Float64Array(30), x1 = new Float64Array(30);
-      for (let i = 0; i < n; ++i) { let v = g(y, i); for (let st = 0; st < 30; ++st) { const o = -0.55 * v + g(x1, st) + 0.55 * g(z, st); x1[st] = v; z[st] = o; v = o; } y[i] = v; }
+      for (let i = 0; i < n; ++i) { let v = Number(y[i]); for (let st = 0; st < 30; ++st) { const o = -0.55 * v + Number(x1[st]) + 0.55 * Number(z[st]); x1[st] = v; z[st] = o; v = o; } y[i] = v; }
       const hc = onePole(150, sr), lc = onePole(4500, sr); let hl = 0, l = 0;
-      for (let i = 0; i < n; ++i) { const yi = g(y, i); hl += (yi - hl) * hc; l += ((yi - hl) - l) * lc; y[i] = l; }
+      for (let i = 0; i < n; ++i) { const yi = Number(y[i]); hl += (yi - hl) * hc; l += ((yi - hl) - l) * lc; y[i] = l; }
     } else {
       /** @type {[number, number, number][]} */
       const rs = which === 3 ? [[95, 0.004, 0.6], [1800, 0.0008, 0.5], [2900, 0.0006, 0.45], [4200, 0.0003, 0.25]] : [[80, 0.006, 0.7], [650, 0.0015, 0.3], [2200, 0.0007, 0.4], [3300, 0.0005, 0.3]];
-      y[0] = g(y, 0) + 0.3;
+      y[0] = Number(y[0]) + 0.3;
       for (const [hz, tau, amp] of rs) {
         const [s, c] = sincosT(hz / sr), d = exp2D(-LOG2E / (tau * sr)), tw = 1 + 0.03 * r() * channel;
         let zr = 0, zi = amp * tw;
-        for (let i = 0; i < n; ++i) { y[i] = g(y, i) + zi; const nr = (zr * c - zi * s) * d, ni = (zr * s + zi * c) * d; zr = nr; zi = ni; }
+        for (let i = 0; i < n; ++i) { y[i] = Number(y[i]) + zi; const nr = (zr * c - zi * s) * d, ni = (zr * s + zi * c) * d; zr = nr; zi = ni; }
       }
       const lc = onePole(which === 3 ? 5000 : 3800, sr), hc = onePole(70, sr); let a = 0, b = 0, c = 0, h = 0;
-      for (let i = 0; i < n; ++i) { const yi = g(y, i); h += (yi - h) * hc; a += ((yi - h) - a) * lc; b += (a - b) * lc; c += (b - c) * lc; y[i] = c; }
-      if (which === 4) { const dl = Math.floor(0.00035 * sr); for (let i = n - 1; i >= dl; --i) y[i] = g(y, i) + 0.6 * g(y, i - dl); }
+      for (let i = 0; i < n; ++i) { const yi = Number(y[i]); h += (yi - h) * hc; a += ((yi - h) - a) * lc; b += (a - b) * lc; c += (b - c) * lc; y[i] = c; }
+      if (which === 4) { const dl = Math.floor(0.00035 * sr); for (let i = n - 1; i >= dl; --i) y[i] = Number(y[i]) + 0.6 * Number(y[i - dl]); }
     }
     return normalise(Float32Array.from(y));
   }
@@ -102,7 +101,7 @@
   function sampleImpulse(x, /** @type {number} */ rate, /** @type {number} */ sr, /** @type {number} */ maxSecs) {
     const n = x ? x.length : 0; if (!n || !(rate > 0) || !(sr > 0)) return new Float32Array(1);
     const len = Math.max(1, Math.min(Math.floor(n * sr / rate), Math.floor(maxSecs * sr))), out = new Float32Array(len), step = rate / sr;
-    for (let i = 0; i < len; ++i) { const p = i * step, f = Math.floor(p), a = f < n ? f32(g(x, f)) : 0, b = f + 1 < n ? f32(g(x, f + 1)) : 0; out[i] = f32(a + (b - a) * (p - f)); }
+    for (let i = 0; i < len; ++i) { const p = i * step, f = Math.floor(p), a = f < n ? f32(Number(x[f])) : 0, b = f + 1 < n ? f32(Number(x[f + 1])) : 0; out[i] = f32(a + (b - a) * (p - f)); }
     return normalise(out);
   }
 
@@ -112,7 +111,7 @@
   function makeConvolver(ir, channels, sizes, until) {
     const ch = Math.max(1, channels), irCh = Math.max(1, ir.length), ir0 = ir[0], len = ir0 ? ir0.length : 0;
     const head = new Float64Array(irCh * CONV_HEAD), hist = new Float64Array(ch * 2 * CONV_HEAD);
-    for (let c = 0; c < irCh; ++c) { const irc = ir[c]; if (irc) for (let j = 0; j < CONV_HEAD && j < irc.length; ++j) head[c * CONV_HEAD + j] = g(irc, j); }
+    for (let c = 0; c < irCh; ++c) { const irc = ir[c]; if (irc) for (let j = 0; j < CONV_HEAD && j < irc.length; ++j) head[c * CONV_HEAD + j] = Number(irc[j]); }
     /** @type {ConvLevel[]} */ const lv = []; let start = CONV_HEAD, need = 0;
     for (let i = 0; i < sizes.length && start < len; ++i) {
       const P = sizes[i] ?? 0, end = i + 1 < sizes.length ? Math.min(until[i] ?? len, len) : len; if (P <= 0 || end <= start) continue;
@@ -124,9 +123,9 @@
         const irc = ir[c];
         for (let k = 0; k < K; ++k) {
           L.wr.fill(0); L.wi.fill(0);
-          if (irc) for (let j = 0; j < P; ++j) { const at = start + k * P + j; if (at < end) L.wr[j] = g(irc, at); }
+          if (irc) for (let j = 0; j < P; ++j) { const at = start + k * P + j; if (at < end) L.wr[j] = Number(irc[at]); }
           fft.run(L.wr, L.wi, false);
-          const o = ((c * K + k) * nb) * 2; for (let b = 0; b < nb; ++b) { L.H[o + 2 * b] = g(L.wr, b); L.H[o + 2 * b + 1] = g(L.wi, b); }
+          const o = ((c * K + k) * nb) * 2; for (let b = 0; b < nb; ++b) { L.H[o + 2 * b] = Number(L.wr[b]); L.H[o + 2 * b + 1] = Number(L.wi[b]); }
         }
       }
       need = Math.max(need, start + 2 * P); lv.push(L); start = end;
@@ -140,51 +139,51 @@
       hp = (hp + CONV_HEAD - 1) & (CONV_HEAD - 1);
       const rt = t & (R - 1);
       for (let c = 0; c < ch; ++c) {
-        const hs = c * 2 * CONV_HEAD, xc = g(x, c); hist[hs + hp] = xc; hist[hs + hp + CONV_HEAD] = xc;
+        const hs = c * 2 * CONV_HEAD, xc = Number(x[c]); hist[hs + hp] = xc; hist[hs + hp + CONV_HEAD] = xc;
         const h = (irCh === 1 ? 0 : c) * CONV_HEAD, w = hs + hp;
         let a0 = 0, a1 = 0, a2 = 0, a3 = 0;
         for (let j = 0; j < CONV_HEAD; j += 4) {
-          a0 += g(head, h + j) * g(hist, w + j); a1 += g(head, h + j + 1) * g(hist, w + j + 1);
-          a2 += g(head, h + j + 2) * g(hist, w + j + 2); a3 += g(head, h + j + 3) * g(hist, w + j + 3);
+          a0 += Number(head[h + j]) * Number(hist[w + j]); a1 += Number(head[h + j + 1]) * Number(hist[w + j + 1]);
+          a2 += Number(head[h + j + 2]) * Number(hist[w + j + 2]); a3 += Number(head[h + j + 3]) * Number(hist[w + j + 3]);
         }
-        y[c] = (a0 + a1) + (a2 + a3) + g(ring, c * R + rt); ring[c * R + rt] = 0;
+        y[c] = (a0 + a1) + (a2 + a3) + Number(ring[c * R + rt]); ring[c * R + rt] = 0;
       }
       for (const L of lv) {
         const P = L.P, nb = P + 1, M = 2 * P;
-        for (let c = 0; c < ch; ++c) L.in[c * M + P + L.fill] = g(x, c);
+        for (let c = 0; c < ch; ++c) L.in[c * M + P + L.fill] = Number(x[c]);
         if (++L.fill < P) continue;
         L.fill = 0;
         const blockStart = t + 1 - P;
-        for (let j = 0; j < M; ++j) { L.wr[j] = g(L.in, j); L.wi[j] = ch > 1 ? g(L.in, M + j) : 0; }
+        for (let j = 0; j < M; ++j) { L.wr[j] = Number(L.in[j]); L.wi[j] = ch > 1 ? Number(L.in[M + j]) : 0; }
         L.fft.run(L.wr, L.wi, false);
         for (let c = 0; c < ch; ++c) {
           const xs = ((c * L.K + L.at) * nb) * 2;
           for (let k = 0; k < nb; ++k) {
-            const mk = k === 0 ? 0 : M - k, zr = g(L.wr, k), zi = g(L.wi, k), mr = g(L.wr, mk), mi = g(L.wi, mk);
+            const mk = k === 0 ? 0 : M - k, zr = Number(L.wr[k]), zi = Number(L.wi[k]), mr = Number(L.wr[mk]), mi = Number(L.wi[mk]);
             if (ch === 1) { L.X[xs + 2 * k] = zr; L.X[xs + 2 * k + 1] = zi; }
             else if (c === 0) { L.X[xs + 2 * k] = (zr + mr) * 0.5; L.X[xs + 2 * k + 1] = (zi - mi) * 0.5; }
             else { L.X[xs + 2 * k] = (zi + mi) * 0.5; L.X[xs + 2 * k + 1] = (mr - zr) * 0.5; }
           }
         }
-        for (let c = 0; c < ch; ++c) for (let j = 0; j < P; ++j) L.in[c * M + j] = g(L.in, c * M + j + P);
+        for (let c = 0; c < ch; ++c) for (let j = 0; j < P; ++j) L.in[c * M + j] = Number(L.in[c * M + j + P]);
         for (let c = 0; c < ch; ++c) {
           const ar = c === 0 ? L.ar : L.br, ai = c === 0 ? L.ai : L.bi, hc = irCh === 1 ? 0 : c;
           ar.fill(0); ai.fill(0);
           for (let k = 0; k < L.K; ++k) {
             let slot = L.at - k; if (slot < 0) slot += L.K;
-            const xk = ((c * L.K + slot) * nb) * 2, hk = ((hc * L.K + k) * nb) * 2, X = L.X, H = L.H, gn = g(L.gain, k);
+            const xk = ((c * L.K + slot) * nb) * 2, hk = ((hc * L.K + k) * nb) * 2, X = L.X, H = L.H, gn = Number(L.gain[k]);
             for (let b = 0; b < nb; ++b) {
-              const xr = g(X, xk + 2 * b), xi = g(X, xk + 2 * b + 1), hr = g(H, hk + 2 * b), hi = g(H, hk + 2 * b + 1);
-              ar[b] = g(ar, b) + (xr * hr - xi * hi) * gn; ai[b] = g(ai, b) + (xr * hi + xi * hr) * gn;
+              const xr = Number(X[xk + 2 * b]), xi = Number(X[xk + 2 * b + 1]), hr = Number(H[hk + 2 * b]), hi = Number(H[hk + 2 * b + 1]);
+              ar[b] = Number(ar[b]) + (xr * hr - xi * hi) * gn; ai[b] = Number(ai[b]) + (xr * hi + xi * hr) * gn;
             }
           }
         }
         const lr = L.ar, li = L.ai, rr = L.br, ri = L.bi;
-        for (let k = 0; k < nb; ++k) { L.wr[k] = ch > 1 ? g(lr, k) - g(ri, k) : g(lr, k); L.wi[k] = ch > 1 ? g(li, k) + g(rr, k) : g(li, k); }
-        for (let k = 1; k < P; ++k) { L.wr[M - k] = ch > 1 ? g(lr, k) + g(ri, k) : g(lr, k); L.wi[M - k] = ch > 1 ? g(rr, k) - g(li, k) : -g(li, k); }
+        for (let k = 0; k < nb; ++k) { L.wr[k] = ch > 1 ? Number(lr[k]) - Number(ri[k]) : Number(lr[k]); L.wi[k] = ch > 1 ? Number(li[k]) + Number(rr[k]) : Number(li[k]); }
+        for (let k = 1; k < P; ++k) { L.wr[M - k] = ch > 1 ? Number(lr[k]) + Number(ri[k]) : Number(lr[k]); L.wi[M - k] = ch > 1 ? Number(rr[k]) - Number(li[k]) : -Number(li[k]); }
         L.fft.run(L.wr, L.wi, true);
         const sc = 1.0 / M;
-        for (let c = 0; c < ch; ++c) { const v = c === 0 ? L.wr : L.wi; for (let j = 0; j < P; ++j) { const idx = c * R + ((blockStart + L.O + j) & (R - 1)); ring[idx] = g(ring, idx) + g(v, P + j) * sc; } }
+        for (let c = 0; c < ch; ++c) { const v = c === 0 ? L.wr : L.wi; for (let j = 0; j < P; ++j) { const idx = c * R + ((blockStart + L.O + j) & (R - 1)); ring[idx] = Number(ring[idx]) + Number(v[P + j]) * sc; } }
         L.at = L.at + 1 === L.K ? 0 : L.at + 1;
       }
       ++t;
@@ -203,7 +202,7 @@
     for (const n of fr) if (sizeIndex(n) < 0) return 'A SPECTRUM OF 256, 512, 1024 OR 2048';
     if (irs.length > NIR) return 'TOO MANY IMPULSES';
     for (const m of irs) {
-      const nm = String((Array.isArray(m) ? m[0] : '') || ''), raw = Array.isArray(m) ? m[1] : undefined, secs = raw == null ? IR_SECS : +raw;
+      const nm = String((m || [])[0] || ''), secs = (m || [])[1] == null ? IR_SECS : +m[1];
       if (!nm || nm.length > 40) return "AN IMPULSE'S NAME";
       if (!Number.isFinite(secs) || secs <= 0 || secs > IR_SECS + 1e-9) return 'AN IMPULSE OF 50 MS AT MOST';
     }
@@ -218,7 +217,7 @@
   /** an instruction's checks and price: { cost } or { error } @param {Partial<MicroProg>} p @param {(string | number)[][]} code its code, each [name, d, a, b, imm, f] @param {number} at */
   function frameCost(p, code, at) {
     const row = code[at];
-    if (!row) return { error: 'NO SUCH INSTRUCTION' };
+    if (!row) throw new TypeError('Missing instruction');
     const op = String(row[0] ?? ''), d = Number(row[1] ?? 0), a = Number(row[2] ?? 0), imm = Number(row[4] ?? 0), f = Number(row[5] ?? 0), fr = p.frames || [];
     if (f) return { error: 'A FLAG' };
     if (op === 'CONV') { const ir = (p.irs || [])[imm]; return ir ? { cost: convPrice(ir[1] == null ? IR_SECS : +ir[1]) } : { error: 'NO SUCH IMPULSE' }; }
@@ -289,18 +288,18 @@
   function run(fm, at, op, di, ai, bi, imm, B, K, m) {
     if (op === 'CONV') {
       const c = fm.conv[at], d = B[di], a = B[ai]; if (!d) return; if (!c || !a) { for (let i = 0; i < m; ++i) d[i] = 0; return; }
-      const x = [0], y = [0]; for (let i = 0; i < m; ++i) { x[0] = g(a, i); c.tick(x, y); d[i] = g(y, 0); } return;
+      const x = [0], y = [0]; for (let i = 0; i < m; ++i) { x[0] = Number(a[i]); c.tick(x, y); d[i] = Number(y[0]); } return;
     }
     if (op === 'FFT') {
       const F = fm.F[di], a = B[ai]; if (!F || !a) return;
       const N = F.N, H = N / 4, si = sizeIndex(N), w = fm.win[si], fft = fm.ffts[si], wr = fm.wr, wi = fm.wi; if (!w || !fft) return;
       F.fresh = false;
       for (let i = 0; i < m; ++i) {
-        F.ring[F.rp] = g(a, i); F.rp = (F.rp + 1) & (N - 1);
+        F.ring[F.rp] = Number(a[i]); F.rp = (F.rp + 1) & (N - 1);
         if (++F.cnt % H !== 0) continue;
-        for (let j = 0; j < N; ++j) { wr[j] = g(F.ring, (F.rp + j) & (N - 1)) * g(w, j); wi[j] = 0; }
+        for (let j = 0; j < N; ++j) { wr[j] = Number(F.ring[(F.rp + j) & (N - 1)]) * Number(w[j]); wi[j] = 0; }
         fft.run(wr, wi, false);
-        for (let k = 0; k < F.bins; ++k) { F.re[k] = g(wr, k); F.im[k] = g(wi, k); }
+        for (let k = 0; k < F.bins; ++k) { F.re[k] = Number(wr[k]); F.im[k] = Number(wi[k]); }
         F.fresh = true; F.T = F.cnt;
       }
       return;
@@ -309,13 +308,13 @@
       const F = fm.F[ai], d = B[di]; if (!F || !d) return;
       const N = F.N, si = sizeIndex(N), M = 2 * N, wr = fm.wr, wi = fm.wi, fft = fm.ffts[si], w = fm.win[si];
       if (F.fresh && fft && w) {
-        for (let k = 0; k < F.bins; ++k) { wr[k] = g(F.re, k); wi[k] = g(F.im, k); }
-        for (let k = 1; k < N / 2; ++k) { wr[N - k] = g(F.re, k); wi[N - k] = -g(F.im, k); }
+        for (let k = 0; k < F.bins; ++k) { wr[k] = Number(F.re[k]); wi[k] = Number(F.im[k]); }
+        for (let k = 1; k < N / 2; ++k) { wr[N - k] = Number(F.re[k]); wi[N - k] = -Number(F.im[k]); }
         fft.run(wr, wi, true);
         const gn = 1.0 / (1.5 * N);
-        for (let j = 0; j < N; ++j) { const idx = (F.T + N + j) % M; F.ola[idx] = g(F.ola, idx) + g(wr, j) * g(w, j) * gn; }
+        for (let j = 0; j < N; ++j) { const idx = (F.T + N + j) % M; F.ola[idx] = Number(F.ola[idx]) + Number(wr[j]) * Number(w[j]) * gn; }
       }
-      for (let i = 0; i < m; ++i) { const x = (F.oPos + N) % M; d[i] = g(F.ola, x); F.ola[x] = 0; ++F.oPos; }
+      for (let i = 0; i < m; ++i) { const x = (F.oPos + N) % M; d[i] = Number(F.ola[x]); F.ola[x] = 0; ++F.oPos; }
       return;
     }
     const A = fm.F[ai], D = fm.F[di]; if (!A || !D) return;
@@ -323,58 +322,58 @@
     if (!A.fresh) return;
     const nb = A.bins, ar = A.re, aim = A.im, dr = D.re, dim = D.im;
     switch (op) {
-      case 'FBAND': { const lo = g(K, bi), hi = g(K, bi + 1), gin = g(K, bi + 2), gout = g(K, bi + 3), hzBin = g(K, 4) / A.N;
-        for (let k = 0; k < nb; ++k) { const hz = k * hzBin, gn = hz >= lo && hz <= hi ? gin : gout; dr[k] = g(ar, k) * gn; dim[k] = g(aim, k) * gn; } break; }
+      case 'FBAND': { const lo = Number(K[bi]), hi = Number(K[bi + 1]), gin = Number(K[bi + 2]), gout = Number(K[bi + 3]), hzBin = Number(K[4]) / A.N;
+        for (let k = 0; k < nb; ++k) { const hz = k * hzBin, gn = hz >= lo && hz <= hi ? gin : gout; dr[k] = Number(ar[k]) * gn; dim[k] = Number(aim[k]) * gn; } break; }
       case 'FCURVE': { const c = B[bi], top = m - 1; if (!c) break;
-        for (let k = 0; k < nb; ++k) { const pos = Math.sqrt(Math.sqrt(k / (nb - 1))) * top, fl = Math.floor(pos), j = fl, v0 = g(c, j), v1 = j + 1 < m ? g(c, j + 1) : v0;
-          let gn = v0 + (v1 - v0) * (pos - fl); gn = !(gn >= 0) ? 0 : gn > 16 ? 16 : gn; dr[k] = g(ar, k) * gn; dim[k] = g(aim, k) * gn; } break; }
-      case 'FFREEZE': { const hold = g(K, bi) > 0.5, [sm, ur, ui, rr, ri] = D.st; if (!sm || !ur || !ui || !rr || !ri) break;
+        for (let k = 0; k < nb; ++k) { const pos = Math.sqrt(Math.sqrt(k / (nb - 1))) * top, fl = Math.floor(pos), j = fl, v0 = Number(c[j]), v1 = j + 1 < m ? Number(c[j + 1]) : v0;
+          let gn = v0 + (v1 - v0) * (pos - fl); gn = !(gn >= 0) ? 0 : gn > 16 ? 16 : gn; dr[k] = Number(ar[k]) * gn; dim[k] = Number(aim[k]) * gn; } break; }
+      case 'FFREEZE': { const hold = Number(K[bi]) > 0.5, [sm, ur, ui, rr, ri] = D.st; if (!sm || !ur || !ui || !rr || !ri) break;
         for (let k = 0; k < nb; ++k) {
-          if (!hold) { const xr = g(ar, k), xi = g(aim, k), mg = mag(xr, xi), nr = mg > 1e-12 ? xr / mg : 1, ni = mg > 1e-12 ? xi / mg : 0;
-            const urk = g(ur, k), uik = g(ui, k);
+          if (!hold) { const xr = Number(ar[k]), xi = Number(aim[k]), mg = mag(xr, xi), nr = mg > 1e-12 ? xr / mg : 1, ni = mg > 1e-12 ? xi / mg : 0;
+            const urk = Number(ur[k]), uik = Number(ui[k]);
             rr[k] = nr * urk + ni * uik; ri[k] = ni * urk - nr * uik; sm[k] = mg; ur[k] = nr; ui[k] = ni; dr[k] = xr; dim[k] = xi; }
-          else { const urk = g(ur, k), uik = g(ui, k), rrk = g(rr, k), rik = g(ri, k);
+          else { const urk = Number(ur[k]), uik = Number(ui[k]), rrk = Number(rr[k]), rik = Number(ri[k]);
             let nr = urk * rrk - uik * rik, ni = urk * rik + uik * rrk; const n = mag(nr, ni);
-            if (n > 1e-12) { nr /= n; ni /= n; } else { nr = 1; ni = 0; } ur[k] = nr; ui[k] = ni; dr[k] = g(sm, k) * nr; dim[k] = g(sm, k) * ni; }
+            if (n > 1e-12) { nr /= n; ni /= n; } else { nr = 1; ni = 0; } ur[k] = nr; ui[k] = ni; dr[k] = Number(sm[k]) * nr; dim[k] = Number(sm[k]) * ni; }
         } break; }
-      case 'FBLUR': { let c = g(K, bi); c = !(c >= 0) ? 0 : c > 0.999 ? 0.999 : c; const sm = D.st[0]; if (!sm) break;
-        for (let k = 0; k < nb; ++k) { const xr = g(ar, k), xi = g(aim, k), mg = mag(xr, xi), nv = g(sm, k) * c + mg * (1 - c); sm[k] = nv;
+      case 'FBLUR': { let c = Number(K[bi]); c = !(c >= 0) ? 0 : c > 0.999 ? 0.999 : c; const sm = D.st[0]; if (!sm) break;
+        for (let k = 0; k < nb; ++k) { const xr = Number(ar[k]), xi = Number(aim[k]), mg = mag(xr, xi), nv = Number(sm[k]) * c + mg * (1 - c); sm[k] = nv;
           if (mg > 1e-12) { const gn = nv / mg; dr[k] = xr * gn; dim[k] = xi * gn; } else { dr[k] = nv; dim[k] = 0; } } break; }
-      case 'FSHIFT': { let sv = Math.floor(g(K, bi) + 0.5); sv = !(sv >= -(nb - 1)) ? -(nb - 1) : sv > nb - 1 ? nb - 1 : sv;
-        const s = sv, sv0 = g(D.sv, 0), q = (((s * sv0) % 4) + 4) % 4, s1 = fm.s1, s2 = fm.s2;
-        for (let k = 0; k < nb; ++k) { s1[k] = g(ar, k); s2[k] = g(aim, k); }
-        for (let k = 0; k < nb; ++k) { const j = k - s; let r = 0, i = 0; if (j >= 0 && j < nb) { r = g(s1, j); i = g(s2, j); }
+      case 'FSHIFT': { let sv = Math.floor(Number(K[bi]) + 0.5); sv = !(sv >= -(nb - 1)) ? -(nb - 1) : sv > nb - 1 ? nb - 1 : sv;
+        const s = sv, sv0 = Number(D.sv[0]), q = (((s * sv0) % 4) + 4) % 4, s1 = fm.s1, s2 = fm.s2;
+        for (let k = 0; k < nb; ++k) { s1[k] = Number(ar[k]); s2[k] = Number(aim[k]); }
+        for (let k = 0; k < nb; ++k) { const j = k - s; let r = 0, i = 0; if (j >= 0 && j < nb) { r = Number(s1[j]); i = Number(s2[j]); }
           if (q === 0) { dr[k] = r; dim[k] = i; } else if (q === 1) { dr[k] = -i; dim[k] = r; } else if (q === 2) { dr[k] = -r; dim[k] = -i; } else { dr[k] = i; dim[k] = -r; } }
         D.sv[0] = (sv0 + 1) % 4; break; }
-      case 'FMORPH': { const Bf = fm.F[imm]; if (!Bf) break; let mx = g(K, bi), px = g(K, bi + 1); mx = !(mx >= 0) ? 0 : mx > 1 ? 1 : mx; px = !(px >= 0) ? 0 : px > 1 ? 1 : px;
+      case 'FMORPH': { const Bf = fm.F[imm]; if (!Bf) break; let mx = Number(K[bi]), px = Number(K[bi + 1]); mx = !(mx >= 0) ? 0 : mx > 1 ? 1 : mx; px = !(px >= 0) ? 0 : px > 1 ? 1 : px;
         for (let k = 0; k < nb; ++k) {
-          const xr = g(ar, k), xi = g(aim, k), yr = g(Bf.re, k), yi = g(Bf.im, k), ma = mag(xr, xi), mb = mag(yr, yi), mg = ma + (mb - ma) * mx;
+          const xr = Number(ar[k]), xi = Number(aim[k]), yr = Number(Bf.re[k]), yi = Number(Bf.im[k]), ma = mag(xr, xi), mb = mag(yr, yi), mg = ma + (mb - ma) * mx;
           const uar = ma > 1e-12 ? xr / ma : 1, uai = ma > 1e-12 ? xi / ma : 0, ubr = mb > 1e-12 ? yr / mb : 1, ubi = mb > 1e-12 ? yi / mb : 0;
           let ur = uar + (ubr - uar) * px, ui = uai + (ubi - uai) * px; const n = mag(ur, ui);
           if (n > 1e-12) { ur /= n; ui /= n; } else if (px < 0.5) { ur = uar; ui = uai; } else { ur = ubr; ui = ubi; }
           dr[k] = mg * ur; dim[k] = mg * ui;
         } break; }
-      case 'FKEEP': { let nv = Math.floor(g(K, bi) + 0.5); nv = !(nv >= 0) ? 0 : nv > nb ? nb : nv; const n = nv, m2 = fm.s1;
-        for (let k = 0; k < nb; ++k) { const rk = g(ar, k), ik = g(aim, k); m2[k] = rk * rk + ik * ik; }
-        if (n >= nb) { for (let k = 0; k < nb; ++k) { dr[k] = g(ar, k); dim[k] = g(aim, k); } break; }
+      case 'FKEEP': { let nv = Math.floor(Number(K[bi]) + 0.5); nv = !(nv >= 0) ? 0 : nv > nb ? nb : nv; const n = nv, m2 = fm.s1;
+        for (let k = 0; k < nb; ++k) { const rk = Number(ar[k]), ik = Number(aim[k]); m2[k] = rk * rk + ik * ik; }
+        if (n >= nb) { for (let k = 0; k < nb; ++k) { dr[k] = Number(ar[k]); dim[k] = Number(aim[k]); } break; }
         if (n <= 0) { dr.fill(0); dim.fill(0); break; }
         const thr = Array.from(m2.subarray(0, nb)).sort((x, y) => y - x)[n - 1] ?? 0;
-        let kept = 0; for (let k = 0; k < nb; ++k) if (g(m2, k) > thr) ++kept;
+        let kept = 0; for (let k = 0; k < nb; ++k) if (Number(m2[k]) > thr) ++kept;
         let ties = n - kept;
-        for (let k = 0; k < nb; ++k) { const mk = g(m2, k), keep = mk > thr || (mk === thr && ties-- > 0); dr[k] = keep ? g(ar, k) : 0; dim[k] = keep ? g(aim, k) : 0; }
+        for (let k = 0; k < nb; ++k) { const mk = Number(m2[k]), keep = mk > thr || (mk === thr && ties-- > 0); dr[k] = keep ? Number(ar[k]) : 0; dim[k] = keep ? Number(aim[k]) : 0; }
         break; }
       case 'FROBOT': {
-        if (imm === 0) { for (let k = 0; k < nb; ++k) { dr[k] = mag(g(ar, k), g(aim, k)); dim[k] = 0; } break; }
-        let s = g(D.sv, 1) >>> 0;
-        for (let k = 0; k < nb; ++k) { const mg = mag(g(ar, k), g(aim, k));
+        if (imm === 0) { for (let k = 0; k < nb; ++k) { dr[k] = mag(Number(ar[k]), Number(aim[k])); dim[k] = 0; } break; }
+        let s = Number(D.sv[1]) >>> 0;
+        for (let k = 0; k < nb; ++k) { const mg = mag(Number(ar[k]), Number(aim[k]));
           s = (Math.imul(s, 1664525) + 1013904223) >>> 0; const x = (s >>> 8) / (1 << 23) - 1;
           s = (Math.imul(s, 1664525) + 1013904223) >>> 0; const y = (s >>> 8) / (1 << 23) - 1;
           const r = mag(x, y); if (r > 1e-9) { dr[k] = mg * x / r; dim[k] = mg * y / r; } else { dr[k] = mg; dim[k] = 0; } }
         D.sv[1] = s; break; }
-      case 'FVOCODE': { const Mf = fm.F[imm]; if (!Mf) break; let wv = Math.floor(g(K, bi) + 0.5); wv = !(wv >= 1) ? 1 : wv > 64 ? 64 : wv; const w = wv, pa = fm.s1, pb = fm.s2;
+      case 'FVOCODE': { const Mf = fm.F[imm]; if (!Mf) break; let wv = Math.floor(Number(K[bi]) + 0.5); wv = !(wv >= 1) ? 1 : wv > 64 ? 64 : wv; const w = wv, pa = fm.s1, pb = fm.s2;
         pa[0] = 0; pb[0] = 0;
-        for (let k = 0; k < nb; ++k) { pa[k + 1] = g(pa, k) + mag(g(ar, k), g(aim, k)); pb[k + 1] = g(pb, k) + mag(g(Mf.re, k), g(Mf.im, k)); }
-        for (let k = 0; k < nb; ++k) { const lo = Math.max(0, k - w), hi = Math.min(nb, k + w + 1), sa = g(pa, hi) - g(pa, lo), sb = g(pb, hi) - g(pb, lo); let gn = sb / (sa + 1e-6); if (gn > 1000) gn = 1000; dr[k] = g(ar, k) * gn; dim[k] = g(aim, k) * gn; }
+        for (let k = 0; k < nb; ++k) { pa[k + 1] = Number(pa[k]) + mag(Number(ar[k]), Number(aim[k])); pb[k + 1] = Number(pb[k]) + mag(Number(Mf.re[k]), Number(Mf.im[k])); }
+        for (let k = 0; k < nb; ++k) { const lo = Math.max(0, k - w), hi = Math.min(nb, k + w + 1), sa = Number(pa[hi]) - Number(pa[lo]), sb = Number(pb[hi]) - Number(pb[lo]); let gn = sb / (sa + 1e-6); if (gn > 1000) gn = 1000; dr[k] = Number(ar[k]) * gn; dim[k] = Number(aim[k]) * gn; }
         break; }
       default: break;
     }

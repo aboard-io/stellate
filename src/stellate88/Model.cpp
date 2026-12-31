@@ -2,6 +2,7 @@
 #include "Warp.h"
 #include "Vintage.h"
 #include "Model.h"
+#include "Piano.h"
 #include "RomNeeds.h"
 #include "FmVoice.h"
 #include "Kinds.h"
@@ -626,9 +627,9 @@ Op opFrom(const Json& j, const std::string& patchName = {}) {
     if (type == OP_GUITAR && wave == 13 && build == "santur") o.construction = Op::Construction::Santur;
     if (type == OP_PHYS && wave == 49 && build == "haegeum") o.construction = Op::Construction::Haegeum;
     if (type == OP_STRUCK && wave == 6 && build == "gyil") o.construction = Op::Construction::Gyil;
-    // The saved SOFT PEDAL operator uses 1 as a fixed pedal position.
-    // It still dispatches to the sole Grand 3 voice in Kinds.
-    if (type == OP_PIANO && wave == 1) o.wave = 1;
+    // Both profiles share one kind. Wave 1 is the saved soft grand.
+    if (type == OP_PIANO && (wave == 1 || wave == piano::UprightWave))
+        o.wave = wave;
     o.pos = num(j, "pos", o.pos);
     o.posY = clampf(num(j, "posY", o.posY), 0, 127);
     o.posZ = clampf(num(j, "posZ", o.posZ), 0, 127);
@@ -737,7 +738,21 @@ Op opFrom(const Json& j, const std::string& patchName = {}) {
     if (o.type == OP_NET && j["net"].isObject()) o.net = std::make_shared<const std::string>(j["net"].dump());
     else if (o.type == OP_NET && !j["net"].str("").empty()) o.net = std::make_shared<const std::string>(j["net"].str("")); // (NET: its patch or its cube)
     if (o.type == OP_NET && o.net && j["turn"].isObject()) { o.netTurn = turnedNets(*o.net, j["turn"]["moves"]); o.netTurnAt = std::clamp(float(j["turn"]["at"].num(0)), 0.f, 1.f); }
-    if (o.type == OP_NET) { const graph::Checked c = graph::check(graph::textOf(o)); o.netSlots = c.ok ? c.prog->cost : 1; }
+    if (o.type == OP_NET) {
+        const graph::Checked c = graph::check(graph::textOf(o));
+        o.netSlots = c.ok ? c.prog->cost : 1;
+        if (c.ok) for (const auto& slot : c.prog->slots) {
+            if (std::string_view(slot.d->name) != "PHYS:TONEWHEEL") continue;
+            o.rotaryKnob = 0;
+            const int input = slot.d->findIn("rotary");
+            for (const auto& cable : c.prog->cables) {
+                if (cable.from >= 0 || &c.prog->slots[size_t(cable.to)] != &slot ||
+                    cable.in != input || cable.out < graph::S_1 || cable.out >= graph::S_BEAT) continue;
+                o.rotaryKnob = int8_t(1 + cable.out - graph::S_1);
+            }
+            break;
+        }
+    }
     if (o.type == OP_BUILT) o.builtSlots = built::check(built::descOf(o.inst, o.wave)).slots;
     o.out = std::clamp(inum(j, "out", 0), 0, numBuses);
     return o;
@@ -1745,6 +1760,9 @@ static Patch readPatch(const Json& input, const std::shared_ptr<const regions::M
             p.algo=ALGO_LAYER;
             p.body.physical=true;
         } else if (!direct) for (int k = 0; k < (p.body.anchored?1:numOps); ++k) p.ops[size_t(k)] = opFrom(j["ops"][size_t(k)], p.name);
+        const Op& first = p.ops.front();
+        if (first.type == OP_PIANO && first.wave == piano::UprightWave && !j.has("sympathy"))
+            p.sympathy = 30;
         for (int k = 0; k < 4; ++k) p.lfo[size_t(k)] = lfoFrom(j["lfo"][size_t(k)], k);
         for (int k = 0; k < int(p.mod.size()); ++k) {
             const Json& r = j["mod"][size_t(k)];

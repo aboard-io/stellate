@@ -9,7 +9,7 @@
 (function (/** @type {typeof globalThis} */ root) {
 'use strict';
 const Store = root.S88LabStore, msg = root.S88L10n?.t || ((/** @type {string} */ id) => id); if (!Store) return;
-const MOST = 16, MARKS = 120, TOOLS = ['SCRATCH', 'INK', 'CARMINE', 'PUNCH'], KINDS = ['MOVING', 'CLIP', 'PHOTO', 'VSE', 'SCENE'], copy = Store.clone;
+const MOST = 16, MARKS = 120, TOOLS = ['SCRATCH', 'INK', 'CARMINE', 'PUNCH'], KINDS = ['MOVING', 'CLIP', 'PHOTO', 'PATTERN', 'SCENE'], copy = Store.clone;
 /** @typedef {{ id: string, label: string, choices?: string[], default: string | number, min: number, max: number, step?: number, unit?: string }} FxKnobDef */
 /** @typedef {{ id: string, name: string, a?: string, b?: string, set: Record<string, number | string>, knobs?: FxKnobDef[] }} FxDef */
 const Film = () => root.S88App?.film;
@@ -72,12 +72,11 @@ const mark = m => {
   const of = (/** @type {0 | 1} */ k) => l.map(p => num(p[k], 0, 100, 0));
   return l.length ? { tool, wide: num(Reflect.get(m, 'wide'), .5, 40, 2), at: num(Reflect.get(m, 'at'), 0, 1, 0), x: of(0), y: of(1) } : null;
 };
-/** a step with every knob it has, and where nothing was said what the video takes (ui/video-engine.js, fxCard and settled); one that nobody here knows (a library that has not come) as it is @param {unknown} raw @returns {S88VisualStep} */
+/** a step with every knob it has, and where nothing was said what the video takes (ui/video-engine.js, fxCard and settled); one that nobody here knows (a library that has not come) as it is @param {S88VisualStep} raw @returns {S88VisualStep} */
 const step = raw => {
-  const f = typeof raw === 'object' && raw !== null ? raw : {};
-  const type = text(Reflect.get(f, 'type'));
-  const q = FX(type);
-  if (!q) return Object.assign({ type }, copy(f));
+  const f = raw;
+  const q = FX(f.type);
+  if (!q) return copy(f);
   /** @type {S88VisualStep} */
   const n = { type: q.id, amount: num(Reflect.get(f, 'amount'), 0, 100, 50), seed: Math.round(num(Reflect.get(f, 'seed'), 1, 9999, 1)), drive: text(Reflect.get(f, 'drive'), 'HELD') };
   if (q.a) n.a = num(Reflect.get(f, 'a'), 0, 100, 50);
@@ -99,8 +98,8 @@ const source = raw => {
   const o = typeof raw === 'object' && raw !== null ? raw : {};
   const rawKind = Reflect.get(o, 'kind');
   const kind = typeof rawKind === 'string' && KINDS.includes(rawKind) ? rawKind : 'MOVING';
-  /** @type {S88VisualSource} */
-  const n = { kind, name: '' };
+  /** @type {Omit<S88VisualSource, 'name'>} */
+  const n = { kind };
   const P = Moving();
   if (kind === 'MOVING') {
     const pic = Reflect.get(o, 'pic'), pal = Reflect.get(o, 'palette');
@@ -112,11 +111,11 @@ const source = raw => {
     n.clip = text(Reflect.get(o, 'clip'), 'cat');
     n.rate = num(Reflect.get(o, 'rate'), .125, 8, typeof clipFps === 'number' && clipFps > 0 ? num(clipFps / 12, .125, 8, 1) : 1);
   } else if (kind === 'PHOTO') n.photo = text(Reflect.get(o, 'photo'), 'city-at-night.png');
-  else if (kind === 'VSE') { n.gen = text(Reflect.get(o, 'gen'), 'GLOBE'); n.speed = num(Reflect.get(o, 'speed'), 0, 255, 64); }
+  else if (kind === 'PATTERN') { n.gen = text(Reflect.get(o, 'gen'), 'GLOBE'); n.speed = num(Reflect.get(o, 'speed'), 0, 255, 64); }
   else { n.scene = text(Reflect.get(o, 'scene')); n.every = num(Reflect.get(o, 'every'), 0, 64, 0); }
-  n.name = text(Reflect.get(o, 'name')) || (kind === 'MOVING' ? P?.PICTURES.find(p => p.id === n.pic)?.name || 'Picture' : kind === 'CLIP' ? (n.clip || '') : kind === 'PHOTO' ? (n.photo || '').replace(/\.\w+$/, '') : kind === 'VSE' ? (n.gen || '') : 'Scene');
-  n.name = n.name.slice(0, 28);
-  return Object.assign(rest1(n, o, [...PLACE, 'fx', 'moves']), movers(Reflect.get(o, 'moves')));
+  const name = text(Reflect.get(o, 'name')) || (kind === 'MOVING' ? P?.PICTURES.find(p => p.id === n.pic)?.name || 'Picture' : kind === 'CLIP' ? (n.clip || '') : kind === 'PHOTO' ? (n.photo || '').replace(/\.\w+$/, '') : kind === 'PATTERN' ? (n.gen || '') : 'Scene');
+  const named = Object.assign(n, { name: name.slice(0, 28) });
+  return Object.assign(rest1(named, o, [...PLACE, 'fx', 'moves']), movers(Reflect.get(o, 'moves')));
 };
 /** the steps of a look, whole @param {S88VisualPreset} p @returns {S88VisualStep[]} */
 const stepsOf = p => p.steps.map(f => step({ ...copy(FX(f.type)?.set || {}), ...copy(f) }));
@@ -145,7 +144,7 @@ const SAID = { speed: 'visual-speed', slant: 'visual-slant', bend: 'visual-bend'
 /** @param {(string | number)[]} path @param {string} name @param {number} lo @param {number} hi @param {number} def @param {string} [unit] @param {number} [by] @returns {LabSettingDef} */
 const dial = (path, name, lo, hi, def, unit = '', by = 1) => ({ path, name, lo, hi, step: by, int: by === 1, def, show: v => Math.round(v * 100) / 100 + unit });
 /** the settings of a picture: [name, range, start, unit] @param {S88VisualSource} t @returns {[string, number, number, number, string, number?][]} */
-const own = t => (t.kind === 'MOVING' ? (Moving()?.SETTINGS || []).map(([k, lo, hi, d]) => [k, lo, hi, d, '%']) : t.kind === 'CLIP' ? [['rate', .125, 8, 1, '×', .125]] : t.kind === 'VSE' ? [['speed', 0, 255, 64, '']] : t.kind === 'SCENE' ? [['every', 0, 64, 0, '', .25]] : []);
+const own = t => (t.kind === 'MOVING' ? (Moving()?.SETTINGS || []).map(([k, lo, hi, d]) => [k, lo, hi, d, '%']) : t.kind === 'CLIP' ? [['rate', .125, 8, 1, '×', .125]] : t.kind === 'PATTERN' ? [['speed', 0, 255, 64, '']] : t.kind === 'SCENE' ? [['every', 0, 64, 0, '', .25]] : []);
 /** the knobs of a step, in the order they are shown: { k, label, lo, hi, def, step, unit } or { k, label, names } @param {S88VisualStep} f @returns {S88VisualKnob[]} */
 const knobs = f => {
   const q = FX(f.type); if (!q) return [];
@@ -192,7 +191,7 @@ const NONE = 'There is no step ', FULL = 'A picture takes ' + MOST + ' steps at 
 /** @param {S88VisualLabState} s @param {unknown} n */
 const there = (s, n) => (typeof n === 'number' ? s.thing.fx[n - 1] : undefined);
 /** @type {Record<string, string>} */
-const KIND_FIELD = { MOVING: 'pic', CLIP: 'clip', PHOTO: 'photo', VSE: 'gen', SCENE: 'scene' };
+const KIND_FIELD = { MOVING: 'pic', CLIP: 'clip', PHOTO: 'photo', PATTERN: 'gen', SCENE: 'scene' };
 /** @typedef {{ thing?: unknown, kind?: unknown, of?: unknown, type?: unknown, at?: unknown, step?: unknown, to?: unknown, on?: unknown, control?: unknown, by?: unknown, tool?: unknown, wide?: unknown, x?: unknown, y?: unknown, value?: unknown }} VisualActArgs */
 /** @param {S88VisualLabState} s @param {VisualActArgs} a */
 const setSource = (s, a) => {

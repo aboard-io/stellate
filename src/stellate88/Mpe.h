@@ -87,6 +87,7 @@ struct MpeState {
     float noteVel[17][128];        // 16-bit normalized velocity (0..1) from MIDI 2.0 UMP
     uint8_t noteActive[17][128];   // 1 while held via UMP Note On
     MpeState();
+    void clearExpression();
     int master(int c) const { return lower > 0 && c >= 2 && c <= 1 + lower ? 1 : upper > 0 && c <= 15 && c >= 16 - upper ? 16 : c; }
     bool member(int c) const { return master(c) != c; }
     void zone(int masterCh, int members, float bend = 48, float masterBend = 2); // the newer zone takes channels from the older

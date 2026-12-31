@@ -5,18 +5,15 @@
 //   node tools/spl_strings.mjs            write ui/spl/strings.json (the words, an id each, where each is used)
 //   node tools/spl_strings.mjs --check    fail if it is stale (a script's words changed without it)
 //   node tools/spl_strings.mjs --apply LANG TABLE OUT   copy ui/spl to OUT with TABLE's words ({id: text}) in place,
-//                                         and ui/wipes, ui/transitions and ui/backdrops beside it (OUT/../wipes ...: index
-//                                         them with S88_SPL, S88_WIPES, S88_TRANSITIONS and S88_BACKDROPS)
+//                                         and ui/transitions and ui/loss beside it (index
+//                                         them with S88_SPL, S88_TRANSITIONS and S88_LOSS)
 //   node tools/spl_strings.mjs --build LANG TABLE OUT   all a translated deploy needs, as files to lay over ui/: OUT/spl,
-//                                         OUT/wipes, OUT/transitions, OUT/backdrops and the screen's catalog, pictures
+//                                         OUT/transitions, OUT/loss and the screen's catalog, pictures
 //                                         and voices made from them
 //   node tools/spl_strings.mjs --pseudo OUT   a pseudo-translated copy (every word bracketed and lengthened by a
 //                                         third), to see that the scripts still read and run with other words
 //
-// A ROM wipe (ui/wipes/NN-name.json), a transition (ui/transitions/NAME.json) and a backdrop (ui/backdrops/NN-name.json)
-// are data: a wipe's words are its title and about, kept as wipes/NN-name:1 @title and :2 @about; a transition's its
-// about (transitions/NAME:2 @about); a backdrop's its about (backdrops/NN-name:3 @about, :2 with no preset): the lines
-// they stood on when they were scripts.
+// Each transition's description keeps its original script address (transitions/NAME:2 @about).
 // What counts as words, by where a string stands (a name is not words: a module, a jack, a command, a note):
 //   say and fail; the @title, @about and @module tags; a map's value under a key in WORDS (title:, ask:, tip: ...);
 //   an argument to a def (in the script or a library it uses) whose parameter is named in WORDS; a command's
@@ -36,9 +33,7 @@ const DATA = {
   // a Loss Studio panel: the words of the script Script shows for it, found as a script's are, each on the line of the
   // JSON file that holds it
   loss: { dir: path.join(ROOT, 'ui', 'loss'), words: (d, src) => viewWords(S.lossScript(d), 'loss', src), view: true },
-  wipes: { dir: path.join(ROOT, 'ui', 'wipes'), words: d => [[d.title, 1, '@title'], [d.about, 2, '@about']] },
   transitions: { dir: path.join(ROOT, 'ui', 'transitions'), words: d => [[d.about, 2, '@about']] },
-  backdrops: { dir: path.join(ROOT, 'ui', 'backdrops'), words: d => [[d.about, d.preset != null ? 3 : 2, '@about']] },
 };
 export const WORDS = new Set(['title', 'about', 'goal', 'ask', 'recap', 'done', 'miss', 'late', 'linked', 'added', 'removed', 'label', 'tip',
   'text', 'hint', 'message', 'prompt', 'task', 'intro', 'finish', 'why', 'fix', 'caption', 'question', 'answer', 'summary', 'detail', 'help',
@@ -49,15 +44,15 @@ const TAGS = /^#\s*@(title|about|module|focus|gallery|section)\s+(.+)$/, STUDY =
 // How long a string may be where it is shown, as tools/spl_catalog.mjs checks it: [where (a script id or a prefix
 // of one), how it was found, the most characters]. A string used in several places keeps the shortest; --apply
 // refuses a translation longer than that, and --pseudo pads only up to it.
-const LIMITS = /** @type {[string, string, number][]} */ ([
+/** @type {[string, string, number][]} */
+const LIMITS = [
   ['', '@title', 40], ['', '@about', 180], ['', '@gallery', 24], ['', '@section', 20], ['', 'design.control label=', 16], ['', 'design.control tip=', 140], // (S88Spl.metadata, S88Effect)
   ['studios/tool-', '@about', 80],
-  ['clip-mangles/', 'slider(label)', 12], ['clip-mangles/', 'choice(label)', 12], // (tools/clip_panel.mjs)
   ['libraries/studios', 'map:title', 12], ['libraries/studios', 'map:play', 80], ['libraries/studios', 'map:hint', 160],
   ['libraries/studios', 'map:label', 10], ['libraries/studios', 'map:labels', 14],
   ['loss/', 'map:tip', 80], ['loss/', 'map:label', 12], ['loss/machines', 'map:title', 16],
   ['loss/machines', 'map:hint', 104], ['loss/machines', 'map:detail', 104], ['loss/machines', 'map:listenFor', 104],
-]);
+];
 const limitOf = (/** @type {string} */ where) => { const [id, ...rest] = where.split(' '), how = rest.join(' '); let max = Infinity;
   for (const [at, h, n] of LIMITS) if (id.replace(/:\d+$/, '').startsWith(at) && how === h) max = Math.min(max, n); return max; };
 
@@ -78,7 +73,7 @@ function scripts() {
   for (const f of fs.readdirSync(TUTORIALS).filter(f => f.endsWith('.spl')).sort()) out.push(['tutorials/' + f.slice(0, -4), path.join(TUTORIALS, f)]);
   return out;
 }
-/** every wipe, transition and backdrop: [id (kind/name), path] */
+/** every transition and loss panel: [id (kind/name), path] */
 const data = () => Object.entries(DATA).flatMap(([kind, { dir }]) => fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort().map(f => /** @type {[string, string]} */ ([kind + '/' + f.slice(0, -5), path.join(dir, f)])));
 /** a data file's words: [text, line, how] */
 const dataWords = (/** @type {string} */ id, /** @type {string} */ src) => DATA[id.split('/')[0]].words(JSON.parse(src), src);
@@ -183,7 +178,7 @@ function apply(/** @type {Record<string, string>} */ table, /** @type {string} *
     if (!check.ok) throw Error(placeOf(p) + ' no longer reads after translation: line ' + check.line + ': ' + check.error);
     fs.writeFileSync(to, res);
   }
-  // the wipes, transitions, backdrops and loss panels, beside the copy of ui/spl: their words translated in place
+  // the transitions and loss panels, beside the copy of ui/spl: their words translated in place
   for (const kind of Object.keys(DATA)) fs.mkdirSync(path.join(path.dirname(path.resolve(out)), kind), { recursive: true });
   for (const [id, p] of data()) {
     let src = fs.readFileSync(p, 'utf8'); const own = JSON.parse(src);
@@ -221,10 +216,9 @@ if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import
 function main(/** @type {string[]} */ argv) {
 const [mode, a1, a2, a3] = argv;
 if (mode === '--build') {
-  const spl = path.join(a3, 'spl'), n = apply(JSON.parse(fs.readFileSync(a2, 'utf8')), spl), env = { ...process.env, S88_SPL: spl, S88_WIPES: path.join(a3, 'wipes'), S88_TRANSITIONS: path.join(a3, 'transitions'), S88_BACKDROPS: path.join(a3, 'backdrops'), S88_LOSS: path.join(a3, 'loss'), S88_TUTORIALS: path.join(a3, 'tutorials') };
+  const spl = path.join(a3, 'spl'), n = apply(JSON.parse(fs.readFileSync(a2, 'utf8')), spl), env = { ...process.env, S88_SPL: spl, S88_TRANSITIONS: path.join(a3, 'transitions'), S88_LOSS: path.join(a3, 'loss'), S88_TUTORIALS: path.join(a3, 'tutorials') };
   const node = (/** @type {string} */ tool, /** @type {Record<string, string>} */ more) => execFileSync(process.execPath, [path.join(ROOT, 'tools', tool)], { env: { ...env, ...more }, stdio: 'inherit' });
   node('spl_catalog.mjs', { S88_SPL_CATALOG: path.join(a3, 'os/app/spl-catalog.js') });
-  fs.mkdirSync(path.join(a3, 'os/core'), { recursive: true }); fs.renameSync(path.join(a3, 'os/app/micro-pictures.js'), path.join(a3, 'os/core/micro-pictures.js'));
   node('spl_voices.mjs', { S88_VOICES: path.join(a3, 'os/core/micro-voices.js') });
   console.log('spl strings: ' + n + ' put in (' + a1 + '); lay ' + a3 + ' over ui/');
 } else if (mode === '--apply') { const n = apply(JSON.parse(fs.readFileSync(a2, 'utf8')), a3); console.log('spl strings: ' + n + ' put in (' + a1 + ') -> ' + a3 + ' and ' + Object.keys(DATA).map(k => path.join(path.dirname(path.resolve(a3)), k)).join(', ')); }
