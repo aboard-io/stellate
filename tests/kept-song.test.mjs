@@ -18,7 +18,7 @@ const song = (name = '', big = false) => ({
 /** @typedef {{
  * put(s: Song): Promise<unknown>, get(install?: (s: Song) => boolean): Promise<Song | null>, separate: boolean,
  * soon(get: () => Song): void, flush(): void, startAutosave(get: () => Song): void,
- * getSnapshots(): Promise<{song: Song}[]>, putSnapshot(s: Song): boolean,
+ * getOriginals(): Promise<string[]>, getSnapshots(): Promise<{song: Song}[]>, putSnapshot(s: Song): boolean,
  * }} Page */
 /** @param {unknown} x @returns {x is Page} */
 function isPage(x) {
@@ -403,79 +403,296 @@ for (const full of both) {
   await crash(d, 'last');
 }
 
-// A rejected format is different from a truncated write.
-for (const local of both) {
-  const d = stores(), raw = JSON.stringify({ ...song('future'), v: 6 });
-  const newer = '1800000000001000-a';
-  d.local.set(key, JSON.stringify(song('old')));
-  if (local) d.local.set(key + ':' + newer, raw);
-  else d.disk.set(key, { rev: newer, text: raw });
+// An unreadable store belongs to this visit alone. Even an old FORM2
+// marker in either store must not hold up the next two visits.
+for (const marked of both) {
+  const d = stores(true), events = new Map(), first = tab(d, events);
+  d.disk.set(key, { rev: '1800000000001000-a', text: JSON.stringify(song('master')) });
+  if (marked) {
+    d.disk.set(key + '_apart', true);
+    d.local.set(key + '_apart', '1');
+  }
+  const reading = first.get();
+  events.get(4000)();
+  assert.equal(await reading, null);
+  await first.put(song('beside'));
+  d.opens.shift()?.();
+  const reopened = copy(d), second = tab(reopened);
+  assert.equal((await second.get())?.name, 'master');
+  assert.equal(second.separate, false);
+  await second.put(song('normal'));
+  await crash(reopened, 'normal');
+  assert.equal((await tab(reopened).getSnapshots())[0]?.song.name, 'beside');
+}
+
+// A rejected format stops the search. Only a broken write permits
+// opening the previous song. Exercise the real reader and installer errors.
+const loadModule = createRequire(import.meta.url);
+const M = loadModule('../ui/model.js');
+assert.ok(M && typeof M === 'object' && 'songInputError' in M && typeof M.songInputError === 'function');
+const S88Schema = loadModule('../ui/os/doc/schema.js');
+const future = ' { "v":6, "name":"Été 🎹", "tracks":[{}] }\r\n';
+const archive = key + '_originals';
+/** @param {Stores} d */
+function visit(d) {
   const model = {
     /** @type {string | undefined} */
     refusedSong: undefined,
-    songInputError: (/** @type {{v:number}} */ s) => s.v > 5,
-    refuseSong(/** @type {string} */ text) { this.refusedSong = text; }
+    refuseSong(/** @type {string} */ value) { this.refusedSong = value; },
+    acceptSong() { this.refusedSong = undefined; }
   };
-  const page = tab(d, new Map(), { S88: model, S88Schema: {
-    readSong(s = {v:5}) { if (model.songInputError(s)) throw Error('future'); return s; }
-  } });
-  assert.equal(await page.get(), null);
-  assert.equal(model.refusedSong, raw);
-  await page.put(song('edit'));
-  assert.equal(d.stats.writes, 0);
+  return { page: tab(d, new Map(), { S88Schema, S88: model }), model };
 }
-// Use the real reader. Refusal lasts past accepting a different song, including
-// in another tab, and even when a valid document fails during installation.
-{
-  const loadModule = createRequire(import.meta.url);
-  const M = loadModule('../ui/model.js');
-  assert.ok(M && typeof M === 'object' && 'songInputError' in M && typeof M.songInputError === 'function');
-  const S88Schema = loadModule('../ui/os/doc/schema.js');
-  for (const local of both) for (const two of both) for (const full of both) for (const reason of ['schema','tempo','version','broken','false','throw']) {
-    const d = stores();
-    const raw = reason === 'broken' ? '{partial' : JSON.stringify({
-      v: reason === 'version' ? 4 : 5, bpm: reason === 'tempo' ? 5000 : 120, tracks:[{}], note:reason === 'schema' ? 'x'.repeat(2001) : ''
-    }, null, 2);
-    if (reason === 'schema') assert.equal(M.songInputError(JSON.parse(raw)), '');
-    const disk = { rev:'1234-a', text:raw };
-    if (local) d.local.set(key,raw);
-    else d.disk.set(key,disk);
-    d.stats.full = full;
-    const stale = tab(d,new Map(),{S88Schema});
-    const pages = [];
-    for (let n=0; n<(two ? 2 : 1); n++) {
-      /** @type {{refusedSong: string | undefined, refuseSong(value:string):void}} */
-      const model = {
-        refusedSong: undefined,
-        refuseSong(value) { this.refusedSong = value; }
-      };
-      const page = tab(d,new Map(),{S88Schema,S88:model});
-      let installs = 0;
-      assert.equal(await page.get(() => {
-        installs++;
-        if (reason === 'throw') throw Error('installation failed');
-        return false;
-      }),null,reason);
-      assert.equal(installs,Number(['false','throw'].includes(reason)));
-      assert.equal(page.separate,true);
-      assert.equal(model.refusedSong,raw);
-      model.refusedSong = undefined;
-      pages.push(page);
-    }
-    for (const [i,page] of pages.entries()) {
-      d.stats.full = full || !!i;
-      await page.put({...song('edit '+i,!!i), v:5});
-    }
-    d.stats.full = full;
-    const pending = stale.put({ ...song('stale',two), v:5 });
-    assert.equal([...d.local.keys()].some(k=>k.startsWith(key+':')),false);
-    await pending;
-    assert.equal(stale.separate,true);
-    assert.equal(d.local.get(key),local ? raw : undefined);
-    assert.equal(d.disk.get(key),local ? undefined : disk);
-    assert.equal((await tab(d).getSnapshots()).length,pages.length+1);
+const daw = readFileSync(new URL('../ui/daw.js', import.meta.url), 'utf8');
+const startup = daw.slice(daw.indexOf('  const store = window.S88KeptSong'), daw.indexOf('  G = window.S88DawSettings'));
+const files = readFileSync(new URL('../ui/daw-files.js', import.meta.url), 'utf8');
+/** @param {Page} page @param {string} raw */
+async function exportOriginal(page, raw) {
+  let saved;
+  const win = {
+    S88: {}, S88KeptSong: page, S88L10n: { t: String }, S88App: { capture: { fresh: () => false } },
+    S88L: { downloadsCapability() {}, exportFile(_name = '', bytes = new Uint8Array()) { saved = bytes; return { ok: true }; } },
+  };
+  const items = runInNewContext(files + ';window.S88DawFiles.items', {
+    window: win, innerWidth: 1600, TextEncoder, addEventListener() {}
+  });
+  assert.ok(typeof items === 'function');
+  const rows = items({ say() {} }, { closest: () => ({ clientWidth: 1600, querySelector: () => true }) });
+  const save = rows.find((/** @type {{label?:string}} */ row) => row.label === 'files-save-original');
+  assert.ok(save);
+  await save.go();
+  assert.deepEqual(saved, new TextEncoder().encode(raw));
+}
+for (const local of both) for (const full of both) for (const reason of ['schema','tempo','version','broken','false','throw']) {
+  const d = stores();
+  const raw = reason === 'broken' ? '{partial' : reason === 'version' ? future : JSON.stringify({
+    v: 5, bpm: reason === 'tempo' ? 5000 : 120, tracks:[{}], note:reason === 'schema' ? 'x'.repeat(2001) : ''
+  }, null, 2);
+  if (reason === 'schema') assert.equal(M.songInputError(JSON.parse(raw)), '');
+  if (reason === 'version') d.local.set(key, JSON.stringify({...song('old'),v:5}));
+  if (local) d.local.set(key + ':1800000000001000-a', raw);
+  else d.disk.set(key, { rev:'1800000000001000-a', text:raw });
+  d.stats.full = full;
+  const { page, model } = visit(d);
+  let installs = 0;
+  /** @type {Song} */
+  let current = song('initial');
+  const blank = { ...song('blank'), v:5 };
+  await runInNewContext('(async () => {' + startup + '})()', {
+    window: { S88KeptSong: page, S88Daw: {}, S88Drawers: { ready() {} } },
+    M:model, URLSearchParams, location:{search:''}, blank:()=>blank,
+    C: { exec(_id = '', {song: s} = {song:blank}) {
+      if (s === blank) { current = s; return true; }
+      installs++;
+      if (reason === 'throw') throw Error('installation failed');
+      return false;
+    } }
+  });
+  assert.equal(installs, Number(['false','throw'].includes(reason)));
+  assert.equal(current, blank);
+  assert.equal(model.refusedSong, undefined);
+  assert.equal(page.separate, false);
+  page.startAutosave(() => current);
+  current = { ...song('edited'), v:5 };
+  await page.put(current);
+  const later = visit(copy(d)).page;
+  assert.equal((await later.get())?.name, 'edited');
+  assert.deepEqual(Array.from(await later.getOriginals()), [raw]);
+  await exportOriginal(later, raw);
+}
+
+// A transaction abort cannot authorize cleanup. Check both the verified
+// local fallback and a page with nowhere to put the original.
+for (const local of both) for (const full of both) {
+  const d = stores(true), { page, model } = visit(d);
+  d.stats.full = full;
+  if (local) d.local.set(key, future);
+  else d.disk.set(key, future);
+  const reading = page.get();
+  complete(d);
+  await turn();
+  complete(d, true);
+  assert.equal(await reading, null);
+  assert.equal(page.separate, full);
+  assert.equal(d.local.has(key), local && full);
+  assert.equal(d.disk.get(key), local ? undefined : future);
+  assert.equal(d.disk.has(archive), false);
+  model.acceptSong();
+  const saving = page.put({...song('new'),v:5});
+  complete(d);
+  await saving;
+  const reopened = copy(d), next = visit(reopened);
+  if (full) {
+    assert.equal((await next.page.getSnapshots())[0]?.song.name, 'new');
+    assert.equal(await next.page.get(), null);
+    assert.equal(next.page.separate, false);
+    next.model.acceptSong();
+    await next.page.put({...song('retry'),v:5});
+    assert.equal((await visit(reopened).page.get())?.name, 'retry');
+  } else {
+    assert.equal((await next.page.get())?.name, 'new');
+    assert.equal([...d.local.values()].filter(x => x === future).length, 1);
+    reopened.local.set(key + ':9999999999999999-a', future);
+    assert.equal(await visit(reopened).page.get(), null);
+    assert.equal(reopened.disk.has(archive), false);
   }
+  assert.deepEqual(Array.from(await next.page.getOriginals()).filter(x => x === future), [future]);
 }
+
+// A successful request with no readable copy cannot retire the source.
+{
+  const d = stores(), { page } = visit(d);
+  d.stats.ignorePut = archive;
+  d.stats.full = true;
+  d.disk.set(key, future);
+  assert.equal(await page.get(), null);
+  assert.ok(page.separate);
+  assert.equal(d.disk.get(key), future);
+  assert.ok(!d.disk.has(archive));
+}
+
+// Local storage that pretends to succeed must not authorize a move.
+{
+  const d = stores(true), { page } = visit(d);
+  d.local.set(key, future);
+  d.localStorage.setItem = () => {};
+  const reading = page.get();
+  complete(d);
+  await turn();
+  complete(d, true);
+  await reading;
+  assert.ok(page.separate);
+  assert.equal(d.local.get(key), future);
+  assert.ok(!d.disk.has(archive));
+}
+
+// Do not delete a different revision that won the race to disk.
+{
+  const d = stores(true), { page } = visit(d);
+  const valid = JSON.stringify({...song('valid'),v:5});
+  d.disk.set(key, valid);
+  const reading = page.get(() => false);
+  complete(d);
+  await turn();
+  const replacement = {rev:'1800000000001000-b', text:JSON.stringify({...song('other'),v:5})};
+  d.disk.set(key, replacement);
+  complete(d);
+  await reading;
+  assert.equal(d.disk.get(key), replacement);
+  assert.deepEqual(structuredClone(d.disk.get(archive)), [valid]);
+}
+
+// A crash can leave an older unreadable copy under the current one.
+// No save should get stuck behind it, including when both are refused.
+for (const valid of both) {
+  const d = stores();
+  d.local.set(key, future);
+  const raw = valid ? JSON.stringify({...song('current'), v:5}) : '{partial';
+  d.disk.set(key, { rev:'1800000000001000-a', text:raw });
+  const { page, model } = visit(d);
+  assert.equal((await page.get())?.name, valid ? 'current' : undefined);
+  model.acceptSong();
+  await page.put({...song('next'), v:5});
+  assert.equal((await visit(d).page.get())?.name,'next');
+  assert.deepEqual(new Set(await page.getOriginals()), new Set(valid ? [future] : [future,raw]));
+}
+
+// A deadline after commit cannot cause a second copy in local storage.
+{
+  const d = stores(true), events = new Map(), page = tab(d, events, { S88Schema });
+  d.disk.set(key, future);
+  const reading = page.get();
+  complete(d);
+  await turn();
+  d.opens.shift()?.();
+  d.reads.shift()?.();
+  d.commits.shift()?.(false);
+  events.get(4000)();
+  await reading;
+  d.events.shift()?.();
+  assert.deepEqual(structuredClone(d.disk.get(archive)), [future]);
+  assert.ok(![...d.local.values()].includes(future));
+}
+
+// An old tab has already begun saving when an unfamiliar copy appears.
+for (const big of both) {
+  const d = stores(true), stale = visit(d).page;
+  const saving = stale.put({...song('stale', big),v:5});
+  d.disk.set(key, { rev:'', text:future });
+  complete(d);
+  await saving;
+  assert.ok(stale.separate);
+  assert.deepEqual(d.disk.get(key), { rev:'', text:future });
+  const next = visit(copy(d));
+  await next.page.get();
+  assert.equal(next.page.separate, false);
+  assert.deepEqual(Array.from(await next.page.getOriginals()), [future]);
+}
+
+// Both pages read the same bytes. Interleave their moves, including a
+// completion delivered after the other page has already committed.
+let moves = 0;
+for (const local of both) for (const plan of plans) {
+  const d = stores(true);
+  const disk = { rev:'1800000000001000-a', text:future };
+  if (local) d.local.set(key,future);
+  else d.disk.set(key,disk);
+  const a = visit(d), b = visit(d);
+  const jobs = [a.page.get(), b.page.get()];
+  // Hold both read completions. A and B start their moves when delivered.
+  for (let i = 0; i < 2; i++) {
+    d.opens.shift()?.();
+    d.reads.shift()?.();
+    d.commits.shift()?.(false);
+  }
+  const starts = d.events.splice(0);
+  /** @type {Map<string, (() => void) | undefined>} */
+  const opens = new Map();
+  /** @type {Map<string, () => void>} */
+  const callbacks = new Map();
+  for (const step of plan) {
+    if (step === 'A' || step === 'B') {
+      starts[step === 'A' ? 0 : 1]?.();
+      await turn();
+      opens.set(step.toLowerCase(), d.opens.shift());
+    } else if (step === 'a' || step === 'b') {
+      const open = opens.get(step);
+      assert.ok(open);
+      open();
+    } else if ('13'.includes(step)) {
+      const read = d.reads.shift();
+      assert.ok(read);
+      read();
+    } else if ('24'.includes(step)) {
+      const commit = d.commits.shift();
+      assert.ok(commit);
+      commit(false);
+      const fire = d.events.shift();
+      assert.ok(fire);
+      callbacks.set(step === '2' ? 'c' : 'd', fire);
+    } else if ('cd'.includes(step)) {
+      const fire = callbacks.get(step);
+      assert.ok(fire);
+      fire();
+      await turn();
+    }
+    const stopped = copy(d);
+    if (stopped.disk.has(archive)) assert.deepEqual(structuredClone(stopped.disk.get(archive)), [future]);
+    else assert.equal(local ? stopped.local.get(key) : stopped.disk.get(key), local ? future : disk);
+    const resumed = visit(stopped);
+    await resumed.page.get();
+    assert.equal(resumed.page.separate, false);
+    resumed.model.acceptSong();
+    await resumed.page.put({...song('after crash'),v:5});
+    assert.equal((await visit(stopped).page.get())?.name, 'after crash');
+    assert.deepEqual(Array.from(await visit(stopped).page.getOriginals()), [future]);
+    moves++;
+  }
+  await Promise.all(jobs);
+  assert.deepEqual(structuredClone(d.disk.get(archive)), [future]);
+  assert.ok(!d.disk.has(key) && !d.local.has(key));
+}
+console.log(moves, 'move checkpoints');
 console.log('Deadlines, recovery, untouched pages, store moves, clocks, import and refusal passed');
 
 // Exercise the real worklet while the staging buffer and a large document

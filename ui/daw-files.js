@@ -171,8 +171,8 @@ function show(g, e) {
 /** whether what is held is a sound: a page is told a file's kind before it is let go, but not its name */
 const soundHeld = d => [...d.items || []].some(i => i.kind === 'file' && /^(audio\/(?!.*midi?$)|video\/webm$|application\/ogg$)/.test(i.type));
 /** @param {{say:(words:string)=>void}} g */
-const original = async g => {
-  const result = await L.exportFile(msg('files-original-name'), new TextEncoder().encode(M.refusedSong), 'application/json', L.downloadsCapability());
+const original = async (g, text = M.refusedSong) => {
+  const result = await L.exportFile(msg('files-original-name'), new TextEncoder().encode(text), 'application/json', L.downloadsCapability());
   g.say(result.ok ? msg('files-original-saved') : msg('files-original-failed'));
 };
 const save = async g => { if (M.refusedSong !== undefined) return original(g); const cap = L.downloadsCapability(); try { g.say(msg('files-making-the-disk')); const name = (M.song.name || 'SONG').replace(/[^\w -]/g, '').trim() + '.png', r = await L.exportFile(name, await L.songPNG(), 'image/png', cap); g.say(r.ok ? msg('files-saved-the-picture-has-the-song', { name: (r.where || name) }) : r.cancelled ? msg('files-not-saved') : msg('files-save-error', { error: (r.error || '') })); } catch (e) { g.say(msg('files-it-couldn-t-be-saved', { error: e.message })); } };
@@ -234,8 +234,19 @@ const items = (g, el) => {
     absent('key-menu', 1090) && { label: msg('app-key-and-scale') + '…', go: () => g.keyMenu(el) },
   ].filter(Boolean);
   if (!its && playing.length) playing.push('-');
+  const store = window.S88KeptSong;
+  const originals = async () => {
+    /** @type {string[]} */
+    const texts = await store.getOriginals();
+    if (!texts.length) return g.say(msg('files-original-failed'));
+    if (texts.length === 1) return original(g, texts[0]);
+    const label = msg('files-save-original');
+    P.menu(el, texts.map((text, i) => ({
+      label: label + ' ' + (i + 1), go: () => original(g, text)
+    })), { label });
+  };
   const versions = async () => {
-    const l = await window.S88KeptSong.getSnapshots();
+    const l = await store.getSnapshots();
     if (!l.length) return g.say(msg('song-menu-earlier-none'));
     // (a version is known by its time. Those of another song are under its name)
     const names = [...new Set(l.map(x => g.nice(x.name)))];
@@ -255,7 +266,8 @@ const items = (g, el) => {
     ...(M.refusedSong !== undefined ? [{ label: msg('files-save-original'), go: () => original(g) }] : [
     { label: msg('song-menu-save'), keys: keys('song.keep'), go: () => keepIt(g) },
     { label: msg('song-menu-save-as'), keys: keys('song.saveAs'), go: () => saveAs(g, el) },
-    { label: msg('song-menu-save-disk'), go: () => save(g) }]),
+    { label: msg('song-menu-save-disk'), go: () => save(g) },
+    ...(store?.hasOriginals ? [{ label: msg('files-save-original'), go: originals }] : [])]),
     { label: msg('song-menu-rename'), go: () => g.ask(el, msg('files-song-name'), g.nice(M.song.name), v => g.edit([O.set(['name'], v)], 'RENAME SONG'), 20) },
     { label: msg('song-menu-earlier'), go: versions },
     '-',

@@ -997,7 +997,12 @@ async function openPage() {
   const put = song => C.exec('song.load', { song, fresh: true }) !== false;
   const opened = !hosted && !!await store.get(put);
   window.S88Daw.hasDraft = opened || !!store?.separate || M.refusedSong !== undefined;
-  if (opened) { /* (as it was left) */ } else if (M.refusedSong === undefined && !hosted && new URLSearchParams(location.search).get('demo') !== 'river') { await Promise.all(['patches', 'kits'].map(window.S88Drawers.ready)); put(blank()); }
+  // Only a refused browser draft can give way to a blank here. Host
+  // refusals still wait for an explicit New or Open.
+  if (!opened && !hosted && (store.refused || (M.refusedSong === undefined && new URLSearchParams(location.search).get('demo') !== 'river'))) {
+    await Promise.all(['patches', 'kits'].map(window.S88Drawers.ready));
+    if (put(blank()) && store.refused) M.acceptSong();
+  }
   G = window.S88DawSettings({ nice, edit, K, paint }); D = window.S88DawGrid({ U, paint });
   Z = window.S88DawParts({ get TR() { return TR; }, U, nice, color, tint, edit, act, set, say, paint, K, fxPic, panText, playing, hearSoon, ask, busName, busColor });
   N = window.S88DawNotes({ drumLevel: (t, pad) => TR.drumLevel(t, pad), U, nice, color, act, play, say, paint, heard, playing, homeNote, padsOf, patAt, perBar, secName, secStart, secBars, sized, addHere, get enter() { return LENT && LENT.enter; } });
