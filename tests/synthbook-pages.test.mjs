@@ -3,7 +3,7 @@
 //   node tests/synthbook-pages.test.mjs [word]    only the pages whose address holds the word are heard
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { list } from '../tools/synthbook/pages.mjs';
+import { list, filterChoices } from '../tools/synthbook/pages.mjs';
 import { ready, render } from '../tools/synthbook/bench.mjs';
 
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8'), ok = s => console.log('ok   ' + s);
@@ -19,20 +19,58 @@ const { M, Play } = await ready(), word = process.argv[2] || '', far = (a, b) =>
 // the actual solver selected by each page, including the Lab-only ones.
 const source = read('ui/spl/libraries/labs/filters.spl');
 const solvers = JSON.parse(source.split('def solvers()')[1].match(/\[[^\]]+\]/)[0]);
-const heard = new Set();
-for (const p of Object.values(JSON.parse(read('ui/synthbook/pages/filters.json')))) {
-  if (p.sound !== 'effect:FILTERLAB' || !p.pins) continue;
-  const solver = solvers[Math.round(p.set.kind1 * (solvers.length - 1) / 100)];
-  assert.equal(p.set.kind2, 0);
-  if (M.FILTERS[solver]) assert.ok(p.of.includes('filter:' + M.FILTERS[solver]), p.title);
-  heard.add(solver);
-}
-assert.deepEqual(heard, new Set(solvers.slice(1)));
+const choices = filterChoices(M), heard = new Set(), taught = new Set();
 await import('../ui/synthbook/desk.js');
 const desk = window.S88SynthbookDesk;
+const index = JSON.parse(read('ui/synthbook/pages/index.json'));
+const chapters = Object.fromEntries(index.map(s => [s.id, JSON.parse(read('ui/synthbook/pages/' + s.id + '.json'))]));
+const all = Object.values(chapters).flatMap(c => Object.values(c)).filter(p => p.pins);
+assert.ok(all.filter(p => /listen for the/i.test(p.say)).length <= all.length / 8);
+for (const s of index) for (const row of s.pages) {
+  const [key, title, sound, of] = row;
+  const p = chapters[s.id][key];
+  assert.deepEqual([title, sound, of], [p.title, p.sound, p.of || []], key);
+  for (const name of of) {
+    assert.ok(desk.names(row).includes(name), name);
+    if (choices.includes(name)) {
+      const solver = solvers[choices.indexOf(name)];
+      assert.ok(!heard.has(solver), 'two pages for ' + name);
+      heard.add(solver);
+    }
+  }
+  if (p.pins && p.riff) {
+    const notes = Play.notesOf(p.riff).notes, keys = new Set(notes.map(n => n.n));
+    if (/\bchords?\b/i.test(p.say)) assert.ok(p.riff.includes('+'), title);
+    if (s.id === 'table' || sound.startsWith('op:WILD.') || s.id === 'skins' && !/TIMPANI|gm-drums/.test(sound)) {
+      assert.ok(keys.size <= (sound.startsWith('op:HAND.') ? 2 : 1), title + ' needs a rhythm');
+    }
+    if (/^op:(GUITAR\.(BASS|FRETLESS|SLAP|UPRIGHT)|PHYS.ARCO BASS|BRASS\.(TUBA|TROMBONE))$/.test(sound)) assert.ok(Math.max(...keys) <= 43, title);
+    if (/^op:.*(VIOLINS|MANDOLIN|UKULELE|RECORDER|OCARINA|PAN PIPES|MUSIC BOX)$/.test(sound)) assert.ok(Math.min(...keys) >= 60 && Math.max(...keys) <= 84, title);
+  }
+  if (p.sound !== 'effect:FILTERLAB') continue;
+  const slot = Math.round(p.set.kind1 * (solvers.length - 1) / 100);
+  assert.equal(p.set.kind2, 0);
+  assert.ok(of.includes(choices[slot]), title);
+  assert.ok(!taught.has(solvers[slot]), title + ' repeats a solver');
+  taught.add(solvers[slot]);
+}
+assert.deepEqual(heard, new Set(solvers.slice(1)));
+// Even folded variants must still work at their actual picker positions.
+if (!word || word === 'filters') {
+  const page = chapters.filters['low-pass-ladder'];
+  const dry = (await render(await Play.through(page, { on: false }), 2.5)).l;
+  for (let i = 1; i < solvers.length; ++i) {
+    const kind1 = Math.round(100 * i / (solvers.length - 1));
+    // Avoid the neutral center on bell, tilt and flange.
+    const shape = ['filter:PEAK', 'filter:TILT', 'filter:FLANGE'].includes(choices[i]) ? { shape1: 85 } : {};
+    const song = await Play.through(page, { set: { kind1, cutoff: 51, resonance: 47, drive: 20, ...shape } });
+    const wet = (await render(song, 2.5)).l;
+    assert.ok(wet.some(x => Math.abs(x) > .003) && far(dry, wet) > .05, choices[i]);
+  }
+}
 const top = a => a.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
 for (const id of pages.map(p => p.id).filter(i => i.includes(word))) {
-  const [s, k] = id.split('/'), p = JSON.parse(read(`ui/synthbook/pages/${s}.json`))[k];
+  const [s, k] = id.split('/'), p = chapters[s][k];
   if (p.pins) {
     await desk.openPage(id);
     assert.equal(desk.dials.length, 3, id);

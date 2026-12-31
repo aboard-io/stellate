@@ -295,7 +295,9 @@ async function song(record, { set = {}, notes = null, len = 32, bpm = 120, gain 
   p.len = len;
   p.notes = (own || []).map(n => M().note(n));
   // (at one loudness: the trim is on the track, after the sound)
-  s.master = Math.min(127, s.master);
+  // Some Table machines sound even without a key and bypass patch gain.
+  const trim = record.trim ?? (record.sound === 'thing:paired-disc' ? -14 : 0);
+  s.master = Math.round(Math.min(127, s.master) * 10 ** (trim / 20));
   s.tracks[0].patch.gain = Math.max(-24, Math.min(24, (s.tracks[0].patch.gain || 0) + gain));
   return s;
 }

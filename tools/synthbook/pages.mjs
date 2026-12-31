@@ -21,6 +21,14 @@ const modelSection = k => (MODEL.get(k) || MODEL.get(k.split('.')[0]) || 'struck
 // (the upright piano is wave 2). Count each such voice once.
 const fittedKey = (type, wave) => 'model:' + type + '.' + wave;
 
+// Picker position is independent of the underlying engine solver number.
+export function filterChoices(M) {
+  const source = readFileSync(new URL('spl/libraries/labs/filters.spl', ui), 'utf8');
+  const rows = name => JSON.parse(source.split('def ' + name + '()')[1].match(/\[[^\]]+\]/)[0]);
+  const names = rows('types'), solvers = rows('solvers');
+  return solvers.map((solver, i) => M.FILTERS[solver] ? 'filter:' + M.FILTERS[solver] : 'lab:' + names[i]);
+}
+
 export async function things() {
   const { M } = await ready(), out = [], add = (key, name, section) => out.push({ key, name, section });
   const nice = s => String(s).toLowerCase().replace(/^\w/, c => c.toUpperCase());
@@ -43,6 +51,7 @@ export async function things() {
   for (const t of inserts) add('effect:' + t.name, nice(t.name), EFFECT[t.kind] || 'modulation');
   const multimode = inserts.find(t => t.name === 'MULTIMODE');
   for (const n of multimode ? multimode.modes : M.FILTERS.slice(1)) add('filter:' + n, nice(n), 'filters');
+  for (const k of filterChoices(M).slice(1)) if (k.startsWith('lab:')) add(k, k.slice(4), 'filters');
   // (an effect in SPL that makes an insert of the engine is that insert: it is in the list once)
   const known = new Set(inserts.map(t => t.name));
   for (const e of json('spl/scripts.json').effects) if (!known.has(e.makes)) add('circuit:' + e.id, nice(e.name || e.id), EFFECT[e.folder] || 'distortion');
@@ -53,7 +62,7 @@ export async function things() {
 /** what a sound of the library is made of, as keys of the list */
 async function madeOf(name, all) {
   const { M, Play } = await ready();
-  if (/^(effect|filter):/.test(name)) return [name];
+  if (/^(effect|filter|lab):/.test(name)) return [name];
   if (name.startsWith('circuit:')) return [name];
   if (/^(drum|rack|thing):/.test(name)) return [name];
   if (/^op:/.test(name)) { const models = (M.KINDS[name.slice(3).split('.')[0]] || {}).models; return [models && !name.includes('.') ? name + '.' + models[0] : name]; }

@@ -1,7 +1,7 @@
 # The Synth Book: a guide for its writers
 
 The Synth Book is the reference library of everything in the app that sounds or changes sound. It stands in Learn, under "How sounds work":
-sections by kind of sound and kind of effect, and one page for each thing. A page has a sketch, a sound to put in or keys to play, three to six
+sections by kind of sound and kind of effect, and one page for each idea. A page has a sketch, a sound to put in or keys to play, three to six
 sliders, and what comes out.
 
 ## A page, in ten lines
@@ -31,14 +31,25 @@ Give three dials a comparison each. For example, `pins: {strike: [0, "Darker"], 
 Press it to turn Strike to zero. Press again to go back to the page's starting value. You can still slide it by hand.
 The page shows just the dials you wrote. A pin and its slider turn the same control.
 
+Write for the instrument's register. Give a drum a rhythm, using different keys only for different strokes or drums.
+Play the chord, repeat or held note that the words ask the reader to hear.
 Run `node tools/synthbook/pins.mjs skins/janggu` to hear the written tune once as it stands and once per pin.
 It prints the change in the wave, brightness, level and attack. An effect gets a pass with the effect off too.
 The comparisons describe what we inferred from these renders. They say nothing about the history or construction of a real instrument.
 Keep the three things of a full record and its separate audit for a lesson with sources and a history.
 
-Where two bodies share a voice, `photo` can name the whole instrument in the Sound shelf.
-Room fittings with a single named layer can share that layer's page through `of`, or `fittings` in the index for a record.
-Some other fittings give us only a level knob. On those pages a dial marked Track turns the track's equalizer.
+Name the change a musician can make, like a longer ring or fewer players. Check the actual direction against the model.
+Reserve Brighter and Darker for a change in slope of more than ten percent within 3 dB of the original level.
+At or below −48 dBFS RMS or 16 dB down, move the pin or say Almost silent.
+The checker also measures both channels for clipping through the full phrase. A negative `trim` in dB on a sound
+page turns down all its comparisons together.
+
+Where two bodies share a voice, use `of` to list the other sounds. Use `fittings` in the index for a record.
+Include the Table fittings of that voice. Track EQ and fine tuning make poor stand-ins for an instrument's controls.
+For a choice found only in Filter Lab, use `lab:` followed by its picker name.
+The contents, Learn search and page command use these names. The index also keeps former titles in `aliases`.
+Put the page in its chapter's `order` in index.spl, familiar names first. The first six have pictures in the contents.
+Use `photo` for the instrument itself and a drawing for a sound without its own picture.
 
 ### The drawing
 

@@ -14,7 +14,7 @@ const ROWS = [
   ['skins/janggu', 'stroke', bright, 'up'],
   ['struck/gyil', 'mallet', bright, 'up'],
   ['plucked/gayageum', 'decay', x => x.reduce((e, v) => e + v * v, 0), 'up'],
-  ['digital/six-waves-clear', 'bright', bright, 'up'],
+  ['digital/six-operator-fm', 'index', bright, 'up'],
   ['filters/low-pass-12', 'cutoff', bright, 'up'],
   ['distortion/worn-bits', 'amount1', heights, 'down'],
   ['distortion/worn-bits', 'tone', bright, 'up'],
@@ -24,6 +24,15 @@ const ROWS = [
   ['pitch/ring-modulator', 'waitms1', bright, 'up'],
   ['analogue/acid-bass', 'cutoff', bright, 'up'],
 ];
+// Keep the standalone brightness comparison as well as the shared page's FM depth.
+if ('digital/six-operator-fm'.includes(word)) {
+  const sound = 'op:FM6.CLEAN', set = { 'patch.ops.0.fm.100': 78, 'patch.ops.0.fm.102': 3 };
+  assert.ok(page('digital/six-operator-fm').of.includes(sound));
+  const q = (await Play.settings(sound, set)).find(x => x.name === 'bright');
+  const tune = { ...Play.notesOf('C3! G3, F3, C3- E3, D3, C3- _'), bpm: 100 };
+  const at = async v => bright((await render(await Play.song({ sound, set }, { ...tune, set: { bright: v } }), 2.5)).l);
+  assert.ok(await at(q.hi) > 1.1 * await at(q.lo), sound + ' brightness');
+}
 const wrong = [];
 for (const [id, dial, measure, way, set = {}] of ROWS.filter(r => r[0].includes(word))) {
   const p = page(id), q = (await Play.settings(p.sound, p.set || {})).find(x => x.name === dial); assert.ok(q && dial in p.dials, id + ' has no slider ' + dial);

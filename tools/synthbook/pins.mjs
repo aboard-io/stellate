@@ -28,7 +28,41 @@ function distance(x, y) {
   return change / signal;
 }
 const db = ratio => 20 * Math.log10(ratio);
-console.log('page\tsound\tdial\tfrom\tto\tcomparison\tL1/base\tbrightness Hz\tthen Hz\tdB RMS change\tfirst 100ms share change dB\tband distance dB');
+// Timbre is comparable only at similar levels. A faint residue can have
+// a very high slope even when the instrument itself has stopped speaking.
+function truthful(p, name, from, value, words, { ratio, level, onset, rms }) {
+  const faint = db(rms) <= -48 || level <= -16;
+  if (faint || words === 'Almost silent') return faint && words === 'Almost silent';
+  const up = value > from;
+  const actions = {
+    decay: up ? ['Longer ring'] : ['Shorter ring'],
+    tremolo: up ? ['More pulse', 'Faster bows'] : ['One long bow', 'Slower tremble'],
+    detune: up ? ['More beating'] : ['Less beating'],
+    'out-of-tune': up ? ['More beating'] : ['Less beating'],
+    players: up ? ['More players'] : ['Fewer players'],
+    singers: value === 0 ? ['Solo per part', 'Solo voice'] : up ? ['More singers'] : ['Fewer singers'],
+    body: up ? ['More body'] : ['Less body']
+  };
+  if (Object.hasOwn(actions, name)) return actions[name].includes(words);
+  if (p.dials[name] === 'Cymbal pitch') return words === 'Retune cymbals';
+  if (p.dials[name] === 'Drive') return words === (up ? 'More drive' : 'Less drive');
+  if (name === 'mix' && p.sound.startsWith('op:SPLICE.')) return words === (up ? 'More recording' : 'Less recording');
+  switch (words) {
+    case 'Dry chord': return p.input === 'chord' && name === 'mix' && value === 0;
+    case 'Brighter': return Math.abs(level) <= 3 && ratio > 1.1;
+    case 'Darker': return Math.abs(level) <= 3 && ratio < .9;
+    case 'Louder': return level > 1;
+    case 'Softer': return level < -1;
+    case 'Slower start': return onset < -1;
+    default: return true; // Other labels describe a control action, not a measured feature.
+  }
+}
+function peakOf({ l, r }) {
+  let peak = 0;
+  for (let i = 0; i < l.length; ++i) peak = Math.max(peak, Math.abs(l[i]), Math.abs(r[i]));
+  return peak;
+}
+console.log('page\tsound\tdial\tfrom\tto\tcomparison\tL1/base\tbrightness Hz\tthen Hz\tdB RMS change\tfirst 100ms share change dB\tband distance dB\tbase dBFS\tthen dBFS\tbase peak\tthen peak');
 for (const section of read('index')) for (const [key, p] of Object.entries(read(section.id))) {
   const id = section.id + '/' + key;
   if (!p.pins || !word.split(",").some(w => id.includes(w))) continue;
@@ -36,11 +70,16 @@ for (const section of read('index')) for (const [key, p] of Object.entries(read(
   const tune = fx ? null : { ...Play.notesOf(p.riff), bpm: p.bpm };
   async function take(set, on = true) {
     const song = fx ? await Play.through(p, { set, on }) : await Play.song(p, { ...tune, set });
-    const seconds = fx ? 2.5 : 2, sound = await render(song, seconds);
-    return { x: sound.l, bands: seen([[sound, 0]], seconds) };
+    const seconds = fx ? 2.5 : 2;
+    const sound = await render(song, Math.max(seconds, song.tracks[0].patterns[0].len * 15 / song.bpm));
+    const peak = peakOf(sound);
+    // Keep the same comparison window as the original audit.
+    const head = { l: sound.l.subarray(0, RATE * seconds), r: sound.r.subarray(0, RATE * seconds) };
+    return { x: head.l, bands: seen([[head, 0]], seconds), peak };
   }
-  const { x: base, bands } = await take({}), was = features(base);
-  if (!(was.peak > .01)) failures.push(id + ' silent');
+  const { x: base, bands, peak } = await take({}), was = features(base);
+  if (!(was.peak > .01 && db(was.rms) > -48)) failures.push(id + ' silent');
+  if (!(peak < 1)) failures.push(id + ' clips at ' + peak);
   for (const name of [...Object.keys(p.dials), ...fx ? ['bypass'] : []]) {
     const dry = name === 'bypass', [value, words] = dry ? [0, 'Dry'] : p.pins[name];
     let from = 1;
@@ -58,9 +97,10 @@ for (const section of read('index')) for (const [key, p] of Object.entries(read(
     const y = changed.x, difference = bandDistance(bands, changed.bands);
     const f = features(y), apart = distance(base, y), ratio = f.bright / was.bright, level = db(f.rms / was.rms);
     const onset = db(f.start / was.start) / 2;
-    console.log([id, p.sound, name, from, value, words, apart.toFixed(4), was.bright.toFixed(1), f.bright.toFixed(1), level.toFixed(2), onset.toFixed(2), difference.toFixed(2)].join('\t'));
-    const claims = { Brighter: ratio > 1.1, Darker: ratio < .9, Louder: level > 1, Softer: level < -1, 'Slower start': onset < -1 };
-    if (!(difference >= 3 && apart >= .05 && f.peak > .003 && Number.isFinite(level)) || claims[words] === false) failures.push(id + ' ' + name + ' ' + words);
+    console.log([id, p.sound, name, from, value, words, apart.toFixed(4), was.bright.toFixed(1), f.bright.toFixed(1), level.toFixed(2), onset.toFixed(2), difference.toFixed(2), db(was.rms).toFixed(2), db(f.rms).toFixed(2), peak.toFixed(4), changed.peak.toFixed(4)].join('\t'));
+    if (!(changed.peak < 1)) failures.push(id + ' ' + name + ' clips at ' + changed.peak);
+    const valid = dry || truthful(p, name, from, value, words, { ratio, level, onset, rms: f.rms });
+    if (!(difference >= 3 && apart >= .05 && f.peak > .003 && Number.isFinite(level)) || !valid) failures.push(id + ' ' + name + ' ' + words);
   }
 }
 if (failures.length) throw Error(failures.join('\n'));

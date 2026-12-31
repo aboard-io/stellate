@@ -63,7 +63,13 @@ D.close = () => {
 
 // ---- the pages
 let sections = null; const pagesOf = new Map();
-/** the sections and what is in each: [{ id, name, kind, about, pages: [[key, title, sound]] }] */
+/** @param {string} name */
+D.foldName = name => name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+/** @param {[string, string, string, string[], string[]]} row */
+D.names = ([key, title, sound, of = [], aliases = []]) => [
+  key, title, ...aliases, ...[sound, ...of].flatMap(id => [id, id.replace(/^\w+:/, ''), id.replace(/^.*[:.]/, '').replace(/-model$/, '')])
+];
+/** Chapters in reading order, with rows of key, title, sound, related sources and former titles. */
 D.sections = () => sections || (sections = read('pages/index.json').then(l => { if (!l) sections = null; return l || []; }));
 const NUM = n => (typeof n === 'number' ? n : 0);
 /** the dials of a page: those it names, and, where a record names too few, the first others that its sound has */

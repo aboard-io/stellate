@@ -38,6 +38,8 @@
 .bk .lf-keys .is-black { height: 62%; background: var(--bk-ink); z-index: 1; }
 .bk .lf-keys button.is-down { background: var(--gone); }
 .lf-say { color: var(--gone); padding-top: 12px !important; font: 500 15px/1.4 var(--sans); }
+.lf-also { max-width: 50em; padding-top: 12px !important; color: var(--soft); font: 15px/1.6 var(--sans); overflow-wrap: anywhere; }
+.lf-also b { margin-inline-end: 8px; }
 .lf-words { max-width: 40em; padding-top: 20px !important; font-size: clamp(18px, 1.6vw, 21px); line-height: 1.5; }
 .lf-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; padding: 20px 0 30px; }
 .bk .lf-use { min-height: 50px; padding: 0 22px; border-radius: 10px; background: var(--gone); color: #fff; font: 600 15px var(--sans); }

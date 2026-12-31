@@ -515,7 +515,7 @@ const straw = () => {
     const raw = e.src?.raw || {}, command = e.shelf === 'commands';
     // (a command is called by its label, and by its id where that is typed)
     const name = command && e.says ? e.says + ' ' + e.name : e.name;
-    const l = [name, [Lib.keywords(e.item || {}), e.says, e.family, ...e.item?.tags || [], ...command && e.src.words || []].join(' '),
+    const l = [name, [Lib.keywords(e.item || {}), e.says, e.family, ...e.item?.tags || [], ...(command || e.src?.kind === 'sound_page') && e.src.words || []].join(' '),
       [e.about, raw.place, raw.tradition, raw.composer, raw.set, e.plays].join(' '), ' | ' + [e.shelf, e.family, e.says, ...e.item?.kind === 'grooves' ? ['beat', 'groove', 'loop'] : []].join(' | ') + ' | '].map(Words.fold);
     hay.set(e, l);
     for (const w of (l[0] + ' ' + l[1]).match(/[a-z]{4,}/g) || []) vocab.add(w);

@@ -44,6 +44,12 @@ const outlines = {
   'the-drop': 'M77 141H251V155H77ZM101 141V25H222V35H112V141M193 35V65M172 65H214V94H172ZM193 104V129M184 120L193 129L202 120M129 141L144 110H155L166 141M209 141L221 110H232L244 141M154 114H222M158 123H216',
   tuner: 'M67 145H253V157H67ZM90 145V92H116V145M104 92V62H196V75H115M188 75V108H202V75M182 108H208V122H182ZM170 136H220V145H170M89 62A16 16 0 1 0 121 62A16 16 0 1 0 89 62M104 45V25H78'
 };
+function relatedName(name) {
+  const [kind, id] = name.split(':');
+  if (kind === 'filter' || kind === 'lab') return id;
+  const words = id.replace(/-model$/, '').replace(/[-.]/g, ' ').replace('glasswheel', 'glass wheel').toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
 const shaped = patch => root.S88.layers(patch).find(op => op.type !== 'OFF' && root.S88ModelShapes.of(op)) || null;
 /** what PAGE is drawn from, whatever kind of thing it is: a function of (w, h, now) that gives SVG text. SHARE(name): where a dial stands, 0 to 1 */
 async function drawer(page, turned = {}, share = () => null) {
@@ -202,6 +208,8 @@ async function show(box, host) {
       part('out', msg('synthbook-out'), canvas, h('div', { class: 'lf-ways' }, page.effect && seg(msg('synthbook-out'), [['dry', msg('synthbook-dry'), () => run('past', { value: true })], ['wet', msg('synthbook-wet'), () => run('past', { value: false })]]),
         seg(msg('synthbook-out'), [['wave', msg('synthbook-see-wave'), looks('wave')], ['spectrum', msg('synthbook-see-spectrum'), looks('spectrum')]])))),
     say, h('p', { class: 'lf-words' }, page.say),
+    !!page.of?.length && h('p', { class: 'lf-also' }, h('b', null, msg('synthbook-also')), ' ',
+      page.of.map(relatedName).join(' · ')),
     h('div', { class: 'lf-acts' }, button('lf-use', msg('synthbook-use'), () => run('use')), page.record && button('lf-link', msg('synthbook-more'), () => { host.moved(); run('record', { value: page.record, stay: true }); }), drawing && button('lf-link', msg('synthbook-to-drawing'), () => host.drawing(drawing.id))),
     h('nav', { class: 'bk-foot' }, turn(all[at - 1], 'before'), turn(all[at + 1], 'after')));
   box.innerHTML = ''; const outer = h('div', { class: 'bk is-leaf' }, el); box.append(outer);

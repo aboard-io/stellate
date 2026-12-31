@@ -17,9 +17,12 @@ async function meant(/** @type {string} */ word) {
 }
 /** the page that a word means: "rooms/plate", "plate", its title, or a sound or an effect that it is of */
 async function pageOf(/** @type {string} */ word) {
-  const w = String(word).trim().toLowerCase(), all = (await Desk.sections()).flatMap((/** @type {any} */ s) => s.pages.map((/** @type {string[]} */ p) => ({ id: s.id + '/' + p[0], name: p[1], sound: p[2] })));
+  const w = String(word).trim().toLowerCase(), all = (await Desk.sections()).flatMap((/** @type {any} */ s) => s.pages.map((/** @type {any} */ p) => ({ id: s.id + '/' + p[0], name: p[1], sound: p[2], names: Desk.names(p) })));
   const is = (/** @type {(r: any) => boolean} */ fn) => all.find(fn);
-  return is(p => p.id === w) || is(p => p.id.endsWith('/' + w)) || is(p => p.name.toLowerCase() === w) || is(p => p.sound.toLowerCase() === w || p.sound.toLowerCase().replace(/^\w+:/, '') === w) || null;
+  if (!Desk.foldName(w)) return null;
+  return is(p => p.id === w) || is(p => p.id.endsWith('/' + w)) || is(p => p.name.toLowerCase() === w) || is(p => p.sound.toLowerCase() === w || p.sound.toLowerCase().replace(/^\w+:/, '') === w)
+    || is(p => p.names.some((/** @type {string} */ n) => n.toLowerCase() === w))
+    || is(p => p.names.some((/** @type {string} */ n) => Desk.foldName(n) === Desk.foldName(w))) || null;
 }
 const NOPAGE = 'No page is open: synthbook.page opens one', dial = (/** @type {any} */ a) => Desk.page && Desk.dials.find((/** @type {any} */ q) => q.name === a.name);
 const FEEDS = ['voice', 'drums', 'chord', 'noise', 'track'], KEPT = 's88.sketch.off';
