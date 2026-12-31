@@ -8,7 +8,7 @@ The other 40 points retain Philharmonia values under **own terms**. Both open ce
 
 [Bowed bass viol](../../../src/stellate88/BowedModels.h) reads the cello points, so it reverts too. Viola and double bass read their own profiles. [KindVoice.cpp](../../../src/stellate88/KindVoice.cpp) also uses the cello profile for material bow motion when the bow speed lane is unset.
 
-The 110 acoustic measurements use the current engine with the pre-refit gesture curves. The violin body and bow changes and the shorter cello plate resonances changed 14 readings. The cello’s H4–7 drift now falls inside the observed range. Only 15 of the 61 inside player results also fall in the median interval. The steel pan grant remains unresolved.
+The 110 acoustic measurements use the current engine with the pre-refit gesture curves. The latest render changed nine stroke measurements for upright piano, electric guitar and finger bass, and six held measurements for accordion, bandoneon and harmonica. All 15 still have too little evidence or no match. Only 15 of the 61 inside player results also fall in the median interval. The steel pan grant remains unresolved.
 
 | Active quantity | Inside | Outside | Too little evidence | No match |
 |---|---:|---:|---:|---:|
@@ -20,7 +20,7 @@ The 110 acoustic measurements use the current engine with the pre-refit gesture 
 | Bow attack and harmonic drift | 22 | 0 | 3 | 0 |
 | **262 active** | **189** | **7** | **28** | **38** |
 
-The other eight rows are **unused at runtime**. For paired reeds, [the depth ramp](../../../src/stellate88/KindVoice.cpp#L393) starts after 120 ms. The oboe points through 65 ms have finished contributing by 110 ms. They take the open medians and are excluded from the active counts.
+The other eight rows are **unused at runtime**. For paired reeds, [the depth ramp](../../../src/stellate88/KindVoice.cpp#L460) starts after 120 ms. The oboe points through 65 ms have finished contributing by 110 ms. They take the open medians and are excluded from the active counts.
 
 ## Reading the numbers
 
@@ -52,11 +52,12 @@ No usable open steel pan, ordinary guitar repeats with dynamics, matched grand p
 
 ## Reproduce
 
-For the factory comparison and final pairs, keep a build of the branch parent (`112c6ab5c`) in `build/before/` using the same compiler and flags. The UI engine remains the reference for the player table and earlier trial. Use Python 3.11 with NumPy, SciPy and SoundFile, Node and FFmpeg with loudnorm. From the project root, with `STELLATE_REF` set, run
+For the factory comparison and final pairs, keep a build of the branch parent (`112c6ab5c`) in `build/before/` using the same compiler and flags. The player table uses a current build with the study curves restored in memory. The earlier trial uses the UI engine. Use Python 3.11 with NumPy, SciPy and SoundFile, Node and FFmpeg with loudnorm. From the project root, with `STELLATE_REF` set, run
 
 ```sh
 python3.11 -B tools/listen/open/measure.py
-python3.11 -B tools/listen/open/engine.py
+JOBS=2 S88_ENGINE_DIR=build/engine sh wasm/build.sh
+S88_ENGINE_DIR=build/engine python3.11 -B tools/listen/open/engine.py
 python3.11 -B tools/listen/open/report.py --fit
 JOBS=3 S88_ENGINE_DIR=build/engine sh wasm/build.sh
 python3.11 -B tools/listen/open/factory.py

@@ -1111,7 +1111,7 @@
     "docs/PLAYER.md:149",
     "6e1fc5b62",
     "tools/listen/open/report.py:1",
-    "src/stellate88/KindVoice.cpp:390",
+    "src/stellate88/KindVoice.cpp:460",
     "tools/listen/open/README.md:1",
     "tools/listen/open/comparison.tsv:1",
     "tools/listen/open/sessions.tsv:1",
@@ -1135,7 +1135,7 @@
    "id": "touch",
    "group": "Shared",
    "name": "Player variation",
-   "learned": "Repeated attack and loudness spread, held drift and phrase variation across families. Includes phrase slurs and the tongue-to-tongue variation of brightness. Cornett excluded from the horn changes. The remaining source question concerns steel pan. The wind settings are listed separately. Fresh renders give 110 acoustic results. Against open observations, 61 are inside the middle 90%, 7 outside, 20 have too little evidence and 22 have no match. Only 15 of the 61 also fall in the 90% bootstrap interval for the median. Holds and partials use up to three seconds. Changing-pitch lines cannot test one-pitch runs. These checks cannot identify the hand settings. No eligible steel pan or labelled bowed slurs. All settings unchanged.",
+   "learned": "Repeated attack and loudness spread, held drift and phrase variation across families. Includes phrase slurs and the tongue-to-tongue variation of brightness. Cornett excluded from the horn changes. The remaining source question concerns steel pan. The wind settings are listed separately. The 110 acoustic results use the pre-refit gesture curves. The nine stroke readings for upright piano, electric guitar and finger bass and six held readings for accordion, bandoneon and harmonica changed without changing a verdict. Against open observations, 61 are inside the middle 90%, 7 outside, 20 have too little evidence and 22 have no match. Only 15 of the 61 also fall in the 90% bootstrap interval for the median. Holds and partials use up to three seconds. Changing-pitch lines cannot test one-pitch runs. These checks cannot identify the hand settings. No eligible steel pan or labelled bowed slurs. All settings unchanged.",
    "tool": "tools/listen/spread.py, hand transfer, tools/listen/open/measure.py, engine.py and report.py (cross-check)",
    "output": [
     "src/stellate88/Touch.h",
@@ -1165,7 +1165,7 @@
     "tools/listen/spread.py:71",
     "tools/listen/spread.py:121",
     "tools/listen/spread.py:159",
-    "src/stellate88/KindVoice.cpp:89",
+    "src/stellate88/KindVoice.cpp:101",
     "4352e45dc",
     "43ded4db7",
     "2fed74e39",
@@ -7038,7 +7038,7 @@
     "src/stellate88/ModelVoices.inc:729",
     "ui/spl/instruments/kettle.spl:6",
     "src/stellate88/PortNet.h:610",
-    "src/stellate88/KindVoice.cpp:579"
+    "src/stellate88/KindVoice.cpp:681"
    ],
    "verdict": "clean",
    "via": "spl-kettle",
@@ -11193,7 +11193,7 @@
     "src/stellate88/ModelVoices.inc:729",
     "ui/spl/instruments/kettle.spl:6",
     "src/stellate88/PortNet.h:610",
-    "src/stellate88/KindVoice.cpp:579"
+    "src/stellate88/KindVoice.cpp:681"
    ],
    "verdict": "clean",
    "via": "spl-kettle",
@@ -13208,13 +13208,13 @@
    "evidence": [
     "docs/PLAYER.md:57",
     "tools/model_lab/unsteady.py:33",
-    "src/stellate88/KindVoice.cpp:395",
+    "src/stellate88/KindVoice.cpp:465",
     "src/stellate88/Touch.h:52",
     "tools/listen/spread.py:351",
     "src/stellate88/Brass.cpp:114",
     "src/stellate88/Touch.h:144",
     "src/stellate88/Touch.h:181",
-    "src/stellate88/KindVoice.cpp:183",
+    "src/stellate88/KindVoice.cpp:197",
     "src/stellate88/Brass.cpp:797",
     "tools/model_lab/wind_constants.csv:1"
    ],

@@ -229,6 +229,36 @@ test('pre-play silence cannot turn the wheels before a live locate', async () =>
   same((await locate(s)).play(.5), (await locate(s, 1, true, .32)).play(.5));
 });
 
+test('live keys catch moving wheels and a moving speaker between strikes', async () => {
+  // With transport stopped, the manual still runs. Brake one copy and
+  // disable both scanners to separate wheel phase from speaker movement.
+  const manual = (/** @type {number} */ rotor) =>
+    engine(song(preset('drawbar-organ', { rotor, scanner: 0 })), false, 128, true);
+  const dry = await manual(0), spin = await manual(40);
+  const strikes = [];
+  for (const gap of [.75, .971, 1.123, .813, 1.337, .899, 1.271, 1.511, 1.053, 1.19]) {
+    const [wheel, speaker] = [dry, spin].map(e => {
+      e.play(gap);
+      e.midi(144, 60, 100);
+      const x = e.play(.4).slice(SR / 10); // ignore key contacts
+      e.midi(128, 60, 0);
+      return x;
+    });
+    assert(wheel && speaker && rms(wheel) > .001 && rms(speaker) > .001);
+    // The level change through the cabinet in six successive 50 ms windows.
+    const gain = Float32Array.from({ length: 6 }, (_, i) => {
+      const a = i * SR / 20, b = a + SR / 20;
+      return rms(speaker.subarray(a, b)) / rms(wheel.subarray(a, b));
+    });
+    for (const prev of strikes) {
+      assert(difference(wheel, prev.wheel) > .01 * rms(wheel), 'wheel repeated');
+      assert(difference(gain, prev.gain) > .01, 'speaker repeated');
+      assert(difference(speaker, prev.speaker) > .01 * rms(speaker), 'note repeated');
+    }
+    strikes.push({ wheel, speaker, gain });
+  }
+});
+
 test('steady drawbar during a live tempo glide matches d0fd8ad0f', async () => {
   const s = song(preset('drawbar-organ'));
   const e = await locate(s, 0, true, 0);
