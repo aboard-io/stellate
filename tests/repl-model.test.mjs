@@ -44,8 +44,13 @@ sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
 const ctx = vm.createContext(sandbox);
 
+loadScript(ctx, 'ui/model.js');
+loadScript(ctx, 'ui/os/core/defs.js');
 loadScript(ctx, 'ui/os/core/spl.js');
 loadScript(ctx, 'ui/os/music/theory.js');
+loadScript(ctx, 'ui/os/music/tuning-line.js');
+loadScript(ctx, 'ui/os/music/chord-kinds.js');
+loadScript(ctx, 'ui/os/music/chord-line.js');
 loadScript(ctx, 'ui/os/music/phrase.js');
 loadScript(ctx, 'ui/os/doc/ops.js');
 loadScript(ctx, 'ui/repl-engine.js');

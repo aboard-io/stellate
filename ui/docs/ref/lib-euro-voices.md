@@ -129,11 +129,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CASE"
 song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].wave: was 0, now 2
 song.tracks[2].patch.ops[0].pos: was 85, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 5 more changes
+and 9 more changes
 ```
 
 ## acidbox
@@ -190,11 +190,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CASE"
 song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].wave: was 0, now 2
 song.tracks[2].patch.ops[0].pos: was 85, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 5 more changes
+and 9 more changes
 ```
 
 ## polysub
@@ -269,11 +269,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CASE"
 song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].wave: was 0, now 2
 song.tracks[2].patch.ops[0].pos: was 85, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 5 more changes
+and 9 more changes
 ```
 
 ## drum88
@@ -349,11 +349,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CASE"
 song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].wave: was 0, now 2
 song.tracks[2].patch.ops[0].pos: was 85, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-and 5 more changes
+and 9 more changes
 ```
 
 ## kick
@@ -402,11 +402,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CASE"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 4 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 9 more changes
 ```
 
 ## snare
@@ -454,11 +454,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CASE"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 4 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 9 more changes
 ```
 
 ## hats
@@ -506,11 +506,11 @@ play(r, 300)
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "CASE"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].table: was "BASICS", now "CASE"
-and 4 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 9 more changes
 ```
 
 ## Related topics

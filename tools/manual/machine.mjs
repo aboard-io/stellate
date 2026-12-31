@@ -12,8 +12,12 @@ export function machine() {
     const say = console.error, H = require('../../tests/headless.js').boot(); await H.ready; console.error = say;
     H.M.offline = require('../spl-engine.js'); // (a test in a cell may listen: docs/SPL-TESTS.md)
     const w = globalThis.window, A = w.S88App, C = w.S88C, Doc = w.S88Doc, Spl = w.S88Spl;
+    // A manual tool can load SPL before the document operations exist.
+    w.S88Racks.setSpl(Spl);
+    /** @template T @param {() => Promise<T>} f */
     const quiet = async f => { const e = console.error; console.error = () => {}; try { return await f(); } finally { console.error = e; } };
     /** a script from an empty song: { ok, out, error, line, before, after }; `script`: run as a file is, not as lines at a console (its limits, and a name made twice) */
+    /** @param {string} src @param {{host?:object,script?:boolean}} [o] */
     const run = (src, o = {}) => quiet(async () => {
       // Studio commands can leave their own command scope active across song loads.
       const U = w.S88State.U;

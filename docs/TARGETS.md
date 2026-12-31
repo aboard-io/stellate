@@ -47,7 +47,7 @@ The host lists each product with its own name, ID, editor and presets. `plugins/
 
 Four of the racks are the classics in [CLASSICS.md](CLASSICS.md) under the names we give them. No plug-in is named after another maker's.
 
-**How one is made.** The 27 native parts share one processor. CLAP, clap-wrapper and the VST3 SDK use the MIT licence. AudioUnitSDK uses Apache-2.0. The native bundles have no JUCE dependency. See
+**How one is made.** The twelve native plug-ins share one processor. CLAP, clap-wrapper and the VST3 SDK use the MIT licence. AudioUnitSDK uses Apache-2.0. The native bundles have no JUCE dependency. See
 [the native plan](JUCE-FREE.md). `plugins/Core.h` owns the song,
 `Clap.cpp` handles the host and `Page.h` and `Mac.mm` connect the page.
 The previous processor remains in `PluginShell.cpp` for comparison.
@@ -131,7 +131,7 @@ It then plays each one live, with the sound on a second thread: blocks of changi
 
 **The other checks.** `plugins/settings-check.cpp` (ctest `plugin_settings`) takes every setting of every plug-in. It puts each at its ends and its middle and reads it back, from the host's side and from the song's. It reads the value as text and types that text in. It moves each one while a note sounds, and fails if the sound jumps by more than 0.01 of full scale at each block. It saves, opens again and compares the sound, opens a state from before the settings were there, and sees that a knob turned on the page is one gesture and that the host is never told what it said itself. `--cost` says how long each takes to open and what it costs while nothing plays. `plugins/shell-check.cpp` is the shell without JUCE's wrappers. It is given blocks longer than it was told to expect, because JUCE's VST3 wrapper has no room for those and fails before the shell sees them. It also checks which change wins when a preset and automation meet, and that an edit made in one preset never lands in another. `node tests/browser/plugin-pages.mjs` opens the catalog pages in a browser and uses a control, a preset and a key on each.
 
-**The installer** (`tools/package_mac_vsts.mjs`, `plugins/installer/`) comes on one disk image with the remover. Each selected format installs the whole collection. The four choices are CLAP, VST3, Audio Unit and App. App starts off. The download page offers just the disk image. With `S88_PLUGIN_SOURCE=1` the disk also contains a source archive. It can install for everyone, or for one person, in their home folder. Its pages are web pages. `node plugins/installer/look.mjs dist/plugins/pages OUT` draws them in a window like the installer's, in light and dark.
+**The installer** (`tools/package_mac_vsts.mjs`, `plugins/installer/`) comes on one disk image with the remover. Each selected format installs the whole collection. The four choices are CLAP, VST3, Audio Unit and App. App starts off. The download page offers just the disk image. The disk also contains the source archive and licenses. It can install for everyone, or for one person, in their home folder. Its pages are web pages. `node plugins/installer/look.mjs dist/plugins/pages OUT` draws them in a window like the installer's, in light and dark.
 
 | What | Where it goes |
 | --- | --- |
@@ -139,15 +139,16 @@ It then plays each one live, with the sound on a second thread: blocks of changi
 | VST3 | `/Library/Audio/Plug-Ins/VST3` |
 | Audio Unit | `/Library/Audio/Plug-Ins/Components` |
 | App | `/Applications/Stellate` |
+| Shared sounds | `/Library/Application Support/Stellate/<SHA-256>/Stellate.data` |
+
+A hidden component carries the shared sounds once. Each selected format hard-links that file into its resources and verifies the bundle signature before cleaning up old formats. The bank digest is part of its receipt ID so a later build can leave unselected formats using their original bank.
 
 **Installing over what is there.** Each selected format replaces older versions of the suite. The install log lists the old individual bundles, runtime libraries and receipts it removes for that format. The installer and remover use the same list of exact filenames and receipt IDs in `plugins/installer/remove.command`. Unknown revisions, altered files and another maker's products stay in place.
 
 **Taking them off.** `Remove Stellate plug-ins.command`, on the disk image, goes by the installer's own records. It removes a plug-in only if a record names it at that place, and it is still ours, unchanged, not a link, and of the owner that place has. It lists them and asks first. For those that need a password, it asks for the password, then looks at each again and deletes it in the same step, so nothing can be put in its place in between. Those in your home folder go to the Trash. Those for everyone are deleted, which needs a password. Folders stay, and it says what it left and why.
 
 **Native licenses.** Our plug-in code is MIT. The installer includes
-the SDK and other third-party notices. `S88_PLUGIN_SOURCE=1` includes
-a snapshot of the committed project, with the vendored headers and
-sources. It is optional. This packaging path rejects legacy builds.
+the SDK and other third-party notices. The source archive includes the vendored headers and sources. Developer ID builds require a clean checkout. This packaging path rejects legacy builds.
 
 **Signing** is ad hoc, which is enough for this Mac only, and nothing is sent anywhere. For other people's Macs, name the certificates and how to reach Apple (`tools/mac-sign.mjs`), and pack:
 
@@ -158,7 +159,7 @@ sources. It is optional. This packaging path rejects legacy builds.
 
 - An installer needs both certificates. A signed release stops before packaging if the Developer ID Installer certificate is missing.
 - **On GitHub:** Actions > "Mac plug-ins" > Run workflow builds the same thing on GitHub's Mac (`.github/workflows/mac-plugins.yml`). It runs only by hand, and keeps what it made with the run. With "sign" ticked it needs both certificates, exported together from Keychain Access as one `.p12`. Put them there yourself, and give no password on a command line: `base64 -i stellate.p12 | gh secret set MACOS_CERTIFICATE_P12`, then `gh secret set MACOS_CERTIFICATE_PASSWORD`, which asks. The first lines of the workflow name the three for Apple's check. Delete the `.p12` afterwards.
-- `--rehearse` goes through every step signed ad hoc, and prints what it would send to Apple instead of sending it.
+- `--rehearse` signs ad hoc and prints the proposed notarization commands. It creates an unmounted image with the same files and skips the custom Finder window.
 
 - **Other formats.** AUv3 comes with iOS.
 - **Automation:** the settings a music program can automate come from the graph, in its order of importance. Their ids can never change after a release, because saved projects point at them.

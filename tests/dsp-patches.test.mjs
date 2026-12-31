@@ -1,8 +1,8 @@
 // Read each graph through Script and independently through its menu entry.
 // The two routes must leave the same editable board and verified chip code.
-import { strict as assert } from 'node:assert';
+import assert from 'node:assert/strict';
 import { splNames, splRead } from '../tools/spl_files.mjs';
-import { readFileSync, readdirSync } from 'node:fs';
+import { patchSource } from './dsp-fixtures.mjs';
 import { boot } from './headless.js';
 
 const H=boot();
@@ -48,17 +48,20 @@ for (const [dir,prefix] of [['effects','patch-'],['studios','tool-']]) {
   }
 }
 assert.equal(scripts.size,A.DESIGN_FACTORY.length+Object.keys(A.studioPatches).length);
-const {src}=scripts.get('patch-auto-wah.spl');
+const src = patchSource('patch-auto-wah');
+assert.ok(A.splInspect(src).ok);
 assert.match(A.splCallHint(src,src.indexOf('"LOWPASS"')),/LOWPASS.*hz, q/);
 assert.match(A.splCallHint(src,src.indexOf('] wires=[')+12),/in.L to env.in.*cycles/);
-for (const [before,after,msg] of [
+/** @type {[string, string, RegExp][]} */
+const errors = [
   ['"LOWPASS"','"BAD"',/Unknown DSP node/],
   ['"q": 4','"qq": 4',/has no qq/],
   ['"q": 4','"q": 88',/between 0.1 and 40/],
   ['"env", "in"','"missing", "in"',/unknown node/],
   ['"env", "in"','"env", "out"',/cannot use env.out/],
   ['"out", "R"','"out", 0',/second cable/]
-]) {
+];
+for (const [before,after,msg] of errors) {
   const changed=src.replace(before,after);
   const line=src.slice(0,src.indexOf(before)).split('\n').length;
   const result=A.splInspect(changed);

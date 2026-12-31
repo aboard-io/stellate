@@ -1,6 +1,7 @@
 // WHAT ONE VALUE COSTS IN A LARGE SONG: 32 tracks and 64 sections. Work is counted, not timed, wherever it can be: a pattern and a
 // section here know when they are read. One time is looked at, with much to spare.
 //   node tests/document-speed.test.mjs
+import { stores } from './song-stores.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -98,17 +99,80 @@ const quick = (work, times) => { const l = []; for (let i = 0; i < times; ++i) {
   G.move(at(2 * G.step)); assert.equal(asked, 1); G.up(at(2 * G.step)); E.overlaps = overlaps;
   say('a dragged note looks at each other note once at most, and does nothing while its place is the same');
 }
+{
+  // Only a frozen set of knobs may reuse a successful check for the same Lab.
+  const p = [50], slot = { type: 'FUZZLAB', p };
+  const check = () => M.songInputError({ tracks: [{ inserts: [slot] }] });
+  assert(!check());
+  p[0] = 101;
+  assert.match(check(), /Lab settings/);
+  p[0] = 50;
+  Object.freeze(p);
+  const cost = M.labCost;
+  /** @type {string[]} */
+  const calls = [];
+  M.labCost = (/** @type {[string, number[]]} */ ...args) => { calls.push(args[0]); return cost(...args); };
+  try {
+    assert(!check());
+    assert(!check());
+    slot.type = 'DELAYLAB';
+    assert(!check());
+    assert.deepEqual(calls, ['FUZZLAB', 'DELAYLAB']);
+  } finally { M.labCost = cost; }
+}
+{
+  window.S88_FROZEN = false;
+  const sample = M.initSong(3);
+  sample.tracks[0].inserts = ['FUZZLAB', 'MODLAB', 'DELAYLAB'].map(type => M.insert({ type }));
+  D.load(sample);
+  const cost = M.labCost;
+  let priced = 0;
+  M.labCost = (/** @type {[string, number[]]} */ ...args) => { ++priced; return cost(...args); };
+  try {
+    turn(10);
+    priced = 0;
+    for (let k = 1; k <= 5; ++k) turn(10 + k);
+    assert.equal(M.song.tracks[2].level, 15);
+    assert.equal(priced, 0, 'unchanged Labs in the shipped app');
+  } finally {
+    M.labCost = cost;
+    window.S88_FROZEN = true;
+  }
+}
 { // ---- the song kept in the browser
-  let writes = 0; const store = new Map(), { stringify } = JSON, waiting = [];
-  Object.assign(globalThis, { localStorage: { getItem: k => store.get(k) ?? null, setItem(k, v) { ++writes; store.set(k, v); }, removeItem: k => store.delete(k) } });
+  const { localStorage, local, disk, stats, indexedDB } = stores();
+  const { stringify } = JSON, waiting = [];
+  Object.assign(globalThis, { localStorage });
   window.requestIdleCallback = globalThis.requestIdleCallback = f => { waiting.push(f); };
   require('../ui/kept-song.js'); const K = window.S88KeptSong;
-  open(false); K.put(D.own()); assert.equal(store.get('s88_daw_song'), stringify(M.song), 'the text is the song');
+  const small = S.migrate(JSON.parse(readFileSync(new URL('../ui/songs/band-afrobeat.json', import.meta.url), 'utf8')));
+  const key = 's88_daw_song';
+  const stored = () => [...local].filter(([k]) => k.startsWith(key + ':')).map(([, v]) => v);
+  function largeText() {
+    const record = disk.get(key);
+    assert.ok(record && typeof record === 'object' && 'text' in record);
+    return record.text;
+  }
+  await K.put(small);
+  assert.deepEqual(stored(), [stringify(small)]);
+  open(false);
+  // A large song goes to IndexedDB. A failed write must leave the last save.
+  assert(stringify(M.song).length > 1000000);
+  Reflect.set(globalThis, 'indexedDB', { open() { throw Error('no space'); } });
+  assert.equal(await K.put(D.own()), null);
+  assert.deepEqual(stored(), [stringify(small)], 'the last save is still there');
+  Reflect.set(globalThis, 'indexedDB', indexedDB);
+  const saving = K.put(D.own());
+  assert.deepEqual(stored(), [stringify(small)], 'the last save survives until commit');
+  await saving;
+  assert.deepEqual(stored(), []);
+  assert.equal(largeText(), stringify(M.song), 'the text is the song');
   let letters = 0; JSON.stringify = (...a) => { const t = stringify(...a); letters += t?.length || 0; return t; };
-  writes = 0; K.put(D.own()); assert.deepEqual([writes, letters], [0, 0], 'nothing has changed, and something was done');
-  turn(77); letters = 0; K.put(D.own()); const one = letters; letters = 0; K.putSnapshot(D.own());
+  stats.writes = 0; await K.put(D.own()); assert.deepEqual([stats.writes, letters], [0, 0], 'nothing has changed, and something was done');
+  turn(77); letters = 0; await K.put(D.own()); const one = letters; letters = 0; K.putSnapshot(D.own());
   JSON.stringify = stringify;
-  assert.equal(writes, 1); assert.equal(store.get('s88_daw_song'), stringify(M.song));
+  assert.equal(stats.writes, 1); assert.equal(largeText(), stringify(M.song));
+  assert.deepEqual(await K.get(), JSON.parse(stringify(M.song)));
   assert.ok(one < 2 * stringify(M.song.tracks[2]).length + 20000, `one value has made ${one} letters of text`);
   assert.equal(letters, 0, 'the backup has made the text again');
   say(`after one value ${one} of ${stringify(M.song).length} letters are written anew, and none when nothing changed`);

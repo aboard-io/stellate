@@ -31,6 +31,8 @@ public:
     // Resolve on the control thread. The song snapshot owns each slot until retirement.
     std::function<std::shared_ptr<ExternalHostSlot>(const std::string&, const PluginSlotSpec&)> resolvePlugin;
 
+    std::function<void(Snapshot&, const Json&)> bindControls;
+
     // the song
     bool setSong(const std::string& json, bool fresh = false, bool reset = true); // from the screen or a saved state
     Json change(Json song); // (Studio.cpp)
@@ -266,6 +268,7 @@ private:
     size_t leftAll() const;        // what all that was left out takes together
     bool growing() const;          // the memory can be made larger yet, and will be: nothing is said to be left out until it was
 public:
+    bool cardRoom(const std::string& name, size_t bytes, size_t piece);
     bool makeRoom(size_t bytes, size_t piece); // for a text that comes in: what no song has any use for goes, and then the memory is made larger
 private:
     void letGo();

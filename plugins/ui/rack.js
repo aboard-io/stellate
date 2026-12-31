@@ -9,7 +9,7 @@ const root = win;
 const msg = root.S88L10n.t;
 const page = root.S88Page, face = root.S88Face, S = root.S88PluginSong, { h } = root.S88Plain, about = page.about, drums = about.kind === 'drums', none = () => {}, defs = root.S88Classics.defs;
 /** @type {HTMLElement} */
-let box;
+let box, stale = false;
 root.S88ClassicLine.lane = () => ''; root.S88ClassicLine.bind = root.S88ClassicLine.tick = none;
 
 // ---- where each panel ends without its steps
@@ -49,7 +49,12 @@ const draw = () => { root.S88RackStudio.state.fit = 'all'; return root.S88RackSt
 const handlers = {
   async mount(el) { box = h('div', { class: 'in' }); el.append(h('div', { class: 'panel' }, box)); S.open(page); await draw(); await root.S88Parts.ready(); },
   opened() { if (!box) return; root.S88RackStudio.stopAll(); root.S88RackStudio.state.el = null; box.replaceChildren(); S.open(page); draw(); },
-  moved(i, mine) { S.stand(page, i, mine); if (!mine) root.S88RackStudio.refresh(); },
+  moved(i, mine) {
+    S.stand(page, i, mine);
+    if (mine || stale) return;
+    stale = true; // (a host may move hundreds at once: the face is drawn again once)
+    requestAnimationFrame(() => { stale = false; root.S88RackStudio.refresh(); });
+  },
 };
 Object.assign(face, handlers);
 })(window);

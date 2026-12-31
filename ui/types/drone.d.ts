@@ -774,7 +774,7 @@ interface DroneLabController {
   longed?: number;
   pop?: DroneLabPop | null;
   view?: 'machine' | 'panel';
-  pics?: { spec: HTMLCanvasElement; scope: HTMLCanvasElement; lis: HTMLCanvasElement } | null;
+  pics?: Record<'spec' | 'wave' | 'roll' | 'xy' | 'part' | 'beat', { cvs: HTMLCanvasElement }> | null;
   head?: HTMLElement | null;
   shown?: { at: number; s: DroneLabPlainState; n: number } | null;
   frame?: string;

@@ -78,11 +78,8 @@ body.pl { background: var(--pl-ground) }
 .xrow { position: relative }
 /* the chords along the song: a picture under their names, and what the hand is on (ui/daw-rows.js chordRow) */
 .xrow.chords { cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
-.xrow.chords > canvas { position: absolute; top: 0; display: block; pointer-events: none }
-/* (all the names are one layer over the picture: Safari made one for each of them, again for each step of a zoom) */
-.chd-names { position: absolute; inset: 0; pointer-events: none; will-change: transform }
-.pl .chd { position: absolute; top: 2px; bottom: 3px; min-width: 3px; min-height: 0; padding: 0 0 0 6px; border: 0; border-radius: 3px; background: none; box-shadow: none; color: color-mix(in srgb, var(--c) 45%, #000); font-size: 12px; line-height: 18px; font-weight: 600; text-align: start; overflow: hidden; white-space: nowrap; pointer-events: none }
-.pl .chd.on { color: #fff }
+.chd-names { position: absolute; inset: 0; pointer-events: none }
+.pl .chd { position: absolute; top: 2px; bottom: 3px; min-width: 3px; min-height: 0; padding: 0 0 0 6px; border: 0; border-radius: 3px; background: none; box-shadow: none; color: transparent; font-size: 12px; line-height: 18px; font-weight: 600; text-align: start; overflow: hidden; white-space: nowrap; pointer-events: none }
 @media (pointer: coarse) { .pl .chd.on { padding-inline-start: 12px } }
 .pl .chd:focus-visible { z-index: 1; outline: 2px solid var(--pl-ink); outline-offset: 0 }
 .pl .chd-x { position: absolute; z-index: 1; top: 6px; width: 18px; height: 24px; min-width: 0; min-height: 0; padding: 0; display: grid; place-items: center; border: 0; border-radius: 3px; background: rgba(255,255,255,.8); box-shadow: none; color: color-mix(in srgb, var(--c) 45%, #000) }

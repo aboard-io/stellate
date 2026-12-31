@@ -326,7 +326,7 @@ Errors: `words.voices REFUSED` on a track that follows another, and when an echo
 
 ```spl alone
 track.select track=6
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 note.add notes=[[0, "C4", 2], [4, "D4", 2]] words="oh ri-"
 words.voices how="ECHO" beats=2
 say song.tracks[7].name

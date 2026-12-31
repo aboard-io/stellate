@@ -373,11 +373,23 @@ penPaper();
 
 const genSel=C.all().filter(c=>c.id.startsWith('sel.') && c.gen &&
   !/\.(all|none|set|toggle|copy)$/.test(c.id));
+// A previously unassigned note can acquire a layer and its voice on
+// first edit. All existing fields, including offsets, must survive.
+/** @param {{layer?:number,vc?:number}} x @param {{layer?:number,vc?:number}} note */
+function preserved(x,note) {
+  const expected={...note};
+  if (note.layer==null && x.layer!=null) expected.layer=x.layer;
+  if (note.vc==null && x.vc!=null) expected.vc=(x.layer??0)+1;
+  return O.equal(x,expected);
+}
 const covered=new Set();
 async function walk(seed) {
   const r=dice(seed), pick=n=>Math.floor(r()*n);
   H.reset();
   D.load(clone(fixtures[seed%fixtures.length]));
+  // This walk checks additive drawing. Mono deliberately replaces a line
+  // under the pen, even at a different pitch (docs/HANDWRITING.md).
+  run('chalk.layer',{t:1,layer:0,mono:false});
   for (let i=0;i<10;i++) {
     const s=M.song, t=1, k=pick(s.sections.length), pat=section(s,k,t);
     const p=E.sceneOf(s,k)?.pats[t]??-1, count=N.writtenBarCount(s);
@@ -391,8 +403,9 @@ async function walk(seed) {
       run('sel.copy',{});
     }
     const sels=genSel[pick(genSel.length)];
-    const q=K.of(s.tracks[t]).strokes, j=pick(q.length);
-    const list=[j], step=q[j]?.m[0]/32||0;
+    const board=K.board(s,t);
+    const q=board.strokes.filter((/** @type {{source?:unknown}} */ mark)=>!mark.source), j=pick(q.length);
+    const list=[board.strokes.indexOf(q[j])], step=q[j]?.m[0]/32||0;
     const target=C.ctx().p;
     const choices=[
       ['notation.note.put',{t,bar,n:80+i,step:2,l:.5}],
@@ -499,7 +512,10 @@ async function walk(seed) {
           const right=bars(after,t,true);
           for (const [j,[notes,lanes]] of bars(before,t,true).entries()) {
             assert.deepEqual(right[j][1],lanes);
-            for (const note of notes) assert(right[j][0].includes(note),note);
+            for (const note of notes) {
+              const expected=JSON.parse(note);
+              assert(right[j][0].some((/** @type {string} */ value)=>preserved(JSON.parse(value),expected)),note);
+            }
           }
         }
         if (id.startsWith('track.'))
@@ -507,7 +523,7 @@ async function walk(seed) {
         if (id.startsWith('chalk.'))
           for (const [b,p] of before.tracks[t].patterns.entries())
             for (const note of p.notes.filter(n=>!n.ink))
-              assert(after.tracks[t].patterns[b].notes.some(x=>O.equal(x,note)) ||
+              assert(after.tracks[t].patterns[b].notes.some(x=>preserved(x,note)) ||
                 /^chalk\.(rub|note)/.test(id),json([b,note,after.tracks[t].patterns[b].notes.slice(0,5)]));
       }
       const edited=json(after);

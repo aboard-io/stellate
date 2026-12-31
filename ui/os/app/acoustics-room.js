@@ -171,7 +171,7 @@ C.defs('studios', [
     run: (c, a) => { applyModel(String(a.name)); },
   },
   {
-    id: 'acoustics.compare', args: {}, label: 'NEXT MODEL', icon: 'fwd',
+    id: 'acoustics.compare', args: {}, label: 'NEXT MODEL', icon: 'right',
     tip: 'Hear the tune on the next instrument of this step',
     when: () => mine() && U.room.phase !== 'show' && A.acousticsRoom.modelsOf().length > 1,
     whyNot: () => !mine() ? 'Open an acoustics lesson first' : 'This step has one instrument',

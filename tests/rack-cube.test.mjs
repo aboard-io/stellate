@@ -47,7 +47,8 @@ test('a path carries the point', async () => {
 });
 test('a cube comes back from its script and its preset, and an old rack has none', async () => {
   await mount(await make('let o = oscillator(r, "OSCILLATOR", 1)\ncords([[o.saw, v.in1]])')); edit(q => { C8.start(q); return q; }); corner(3, param('oscillator.tune', 'v', 3)); corner(4, s => { s.wires = s.wires.filter(w => w.to !== 'vca.g1' || w.in !== 'a' && w.in !== 0); });
-  M.song.tracks[1].patch.ops[0].posY = 99; const g = M.song.micro[0].graph, b = await R.run(A.rackScript(M.song.micro[0]), { lib }); assert(b.ok, b.line + ' ' + b.error); assert.deepEqual(b.built[0].graph.cube, g.cube); assert.deepEqual(b.built[0].entry.wave.code, M.song.micro[0].wave.code);
+  assert(Doc.dispatch([O.set(['tracks', 1, 'patch', 'ops', 0, 'posY'], 99)], { label: 'POSITION' }));
+  const g = M.song.micro[0].graph, b = await R.run(A.rackScript(M.song.micro[0]), { lib }); assert(b.ok, b.line + ' ' + b.error); assert.deepEqual(b.built[0].graph.cube, g.cube); assert.deepEqual(b.built[0].entry.wave.code, M.song.micro[0].wave.code);
   const d = await Hosts.read(Hosts.write(M.song, 1)); assert(!d.error); await init(3); const p = Hosts.presetOps(M.song, 2, d.data); assert(!p.error, p.error); Doc.dispatch(p.ops, { label: 'P' }); assert.deepEqual(M.song.micro[0].graph.cube, g.cube); assert.equal(M.song.tracks[2].patch.rackCube, 1); assert.equal(M.song.tracks[2].patch.ops[0].posY, 99);
   const old = (await R.run(file('west-200'), { lib })).built[0].graph; assert(!old.cube); assert.deepEqual(Passes.wants(old), { cube: false, routes: [] }); assert.equal(Passes.prepare(old), old, 'untouched');
 });

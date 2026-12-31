@@ -244,6 +244,7 @@ interface S88ControlsApi {
   setWaveGroup?(fn: (name: string) => string): void;
 }
 interface Window {
+  S88DawPicture: typeof import('../daw-picture.js');
   S88Tabletop?: S88TabletopApi;
   S88Takes: S88TakesApi;
   S88ClipAnalysis?: S88ClipAnalysisApi;

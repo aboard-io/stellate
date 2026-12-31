@@ -57,10 +57,10 @@ loops(2, [])
 
 ```result
 song.tracks[2].name: was "KEYS", now "LOOP"
+song.tracks[2].patch.name: was "INIT", now "HUNDRED"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.ops[0].pos: was 85, now 0
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-and 11 more changes
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+and 15 more changes
 ```
 
 ## found

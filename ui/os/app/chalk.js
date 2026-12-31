@@ -442,7 +442,7 @@ C.defs('chalk', [
     label: () => msg('chalk-draw'), tip: () => msg('chalk-draw-tip'), when: (c, a) => !drawError(c, a), whyNot: drawError,
     gen: (c, r) => ({ strokes: [tick(r)] }),
     run(c,a) { return addMarks(c.s,tOf(c,a),a.strokes); } },
-  { id: 'chalk.rub', args: { path: 'list', wide: 'num', high: 'num', whole: 'bool?', all: 'bool?', t: 'int?' }, writes: WRITES, icon: 'erase', needs: needsInk,
+  { id: 'chalk.rub', args: { path: 'list', wide: 'num', high: 'num', whole: 'bool?', all: 'bool?', t: 'int?' }, writes: WRITES, icon: 'eraser', needs: needsInk,
     label: () => msg('chalk-rub'), tip: () => msg('chalk-rub-tip'),
     when: (c, a) => !rubError(c, a), whyNot: rubError,
     gen: (c, r) => ({ path: [[r() * 32, 5000 + r() * 2000]], wide: 1, high: 200 }),
@@ -475,7 +475,7 @@ C.defs('chalk', [
       if (a.list) { const dead=new Set(a.list); return edit(c.s,t,strokesOf(c,a).filter((_,i)=>!dead.has(i))); }
       return clearNotes(c.s, [t], ink.strokes.length ? [erased(t,ink,[])] : []);
     } },
-  { id: 'chalk.paste', args: { strokes: 'list', at: 'num?', up: 'num?', t: 'int?' }, writes: WRITES, icon: 'copy', needs: needsInk,
+  { id: 'chalk.paste', args: { strokes: 'list', at: 'num?', up: 'num?', t: 'int?' }, writes: WRITES, icon: 'dup', needs: needsInk,
     label: () => msg('chalk-paste'), tip: () => msg('chalk-paste-tip'),
     when: (c, a) => !pasteError(c, a), whyNot: pasteError,
     gen: (c, r) => ({ strokes: [tick(r)], at: Math.floor(r() * 32) }),
@@ -604,7 +604,11 @@ C.defs('chalk', [
       if (i<0) return [];
       const next=old.slice(), q=old[i];
       const y=Math.max(0,Math.min(tr.mode===3?M.padsOf(tr)*100-50:12700,q.m[1]+100*(a.up||0)));
-      next[i]={...q,...K.exactHit(Math.max(0,a.at+(a.by||0)),y,q.m[2],
+      // Keep the attack on the last step of the destination loop.
+      // The writer unfolds it to a longer pattern after the move.
+      const at=Math.max(0,a.at+(a.by||0));
+      const lastStep=Math.round(at/div-to.step)+to.pat.len-1;
+      next[i]={...q,source:{...q.source,lastStep},...K.exactHit(at,y,q.m[2],
         Math.min(256*div,Math.max(.05,a.len??q.len)),tr.mode===3)};
       return edit(c.s,t,next);
     } },

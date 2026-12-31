@@ -75,7 +75,10 @@ for (const study of B.studies) {
 // may still need vibrato for a sung part or a horn.
 for (const name of ['CHARACTER','PIANO SONATA','ETUDE','NOCTURNE','CLASSICAL','CONCERTO','FURNITURE','J JAZZ','DRAMASCORE']) {
   const g = B.genre(name);
-  assert.equal(g.sounds[3], 'PATCH:Grand piano, model');
+  const lead = { CONCERTO: 'Violin', FURNITURE: 'Flute' }[name] || 'Grand piano';
+  assert.equal(g.sounds[3], 'PATCH:' + lead + ', model', name);
   assert.deepEqual(g.colour[3].slice(6, 8), ['NONE', 0], name);
 }
-assert.equal(B.genre('FADO').colour[3][6], 'VIB');
+assert.equal(B.genre('FADO').sounds[3], 'PATCH:Contralto, sung');
+assert.equal(B.genre('FADO').colour[3][6], 'NONE');
+assert.equal(B.genre('FUNK').colour[3][6], 'VIB');

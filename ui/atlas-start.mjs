@@ -3,6 +3,7 @@
 import * as library from './lib/atlas/src/index.js';
 import * as lock from './lib/atlas/lock.js';
 import * as math from './lib/atlas/math.js';
+import * as picture from './daw-picture.js';
 import * as camera from './lib/surface/camera.js';
 
-Object.assign(globalThis, { S88AtlasLibrary: library, S88SurfaceCore: camera, S88AtlasMath: math, S88AtlasLock: lock });
+Object.assign(globalThis, { S88DawPicture: picture, S88AtlasLibrary: library, S88SurfaceCore: camera, S88AtlasMath: math, S88AtlasLock: lock });

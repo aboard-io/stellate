@@ -18,7 +18,9 @@ export function run(secs) {
   return out;
 }
 /** a note of SECS on a sound, and then AFTER seconds more once it is let go. bpm: the song's. rest: what is left out before the next note */
-export function note(patch, { secs = 1.5, after = 0, skip = 0.1, bpm = 120, rest = 0.5, track = {} } = {}) {
+export function note(patch, { secs = 1.5, after = 0, skip = 0.1, bpm = 120, rest = 0.5, track = {}, fresh = false } = {}) {
+  // Stop before setSong opens a performance with its own voices and dice.
+  if (fresh) call('stop');
   call('setSong', JSON.stringify({ bpm, tracks: [{ mode: 0, level: 80, patch: { algo: 11, slop: 0, width: 0, keytrack: 0, ...patch }, ...track }] }));
   run(0.2); call('noteOn', 0, 60, 100);
   run(skip); const held = run(secs);

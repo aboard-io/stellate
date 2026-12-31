@@ -35,8 +35,11 @@
 # kept; older ones are deleted. Releases 1 and 2 get `found -> $MEDIA`, the
 # audio every site on the box already shares; it is never copied.
 #
+#   tools/deploy/deploy-release.sh 3 --dry-run --plugins dist/plugins
+#   --website builds the combined site for 3. --plugins DIR implies --website.
+#   --dry-run builds locally from this checkout, without fetching or transferring.
 #   tools/deploy/deploy-release.sh 2 --build-only /tmp/r2     # build, no network writes
-#   tools/deploy/deploy-release.sh 3 --dry-run dist/web     # show the smoke path, offline
+#   tools/deploy/deploy-release.sh 3 --show-smoke dist/web  # show the smoke path, offline
 #   tools/deploy/deploy-release.sh 2 --yes-release-2
 #   tools/deploy/deploy-release.sh 3 --yes-release-3 --ref origin/main
 #   tools/deploy/deploy-release.sh 1 --yes-release-1 --no-smoke   # before DNS
@@ -61,21 +64,45 @@ usage() { sed -n '3,43p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2; }
 N="${1:-}"; [ $# -gt 0 ] && shift
 case "$N" in 1|2|3) ;; -h|--help|"") usage ;; *) echo "refusing: release '$N' is not 1, 2 or 3." >&2; exit 2 ;; esac
 
-YES=0; SAMEVER=0; SMOKE=1; REF=""; BUILDONLY=""; DRYRUN=""
+TARGET=web; STUDIO=""; DRY=0; PLUGINS=""
+YES=0; SAMEVER=0; SMOKE=1; REF=""; BUILDONLY=""; SHOWSMOKE=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --yes-release-[0-9]*)
       if [ "$1" = "--yes-release-$N" ]; then YES=1
       else echo "refusing: $1 does not name release $N." >&2; exit 2; fi ;;
+    --website) TARGET=website ;;
+    --plugins) PLUGINS="${2:?--plugins needs the packer output}"; TARGET=website; shift ;;
+    --dry-run) DRY=1 ;;
     --same-version) SAMEVER=1 ;;
     --no-smoke)     SMOKE=0 ;;
     --ref)          REF="${2:?--ref needs a ref}"; shift ;;
-    --dry-run)      DRYRUN="${2:?--dry-run needs a web build directory}"; shift ;;
+    --show-smoke)   SHOWSMOKE="${2:?--show-smoke needs a web build directory}"; shift ;;
     --build-only)   BUILDONLY="${2:?--build-only needs a directory}"; shift ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
   shift
 done
+if [ "$TARGET" = website ]; then
+  [ "$N" = 3 ] || { echo "Only release 3 supports --website." >&2; exit 2; }
+  STUDIO="daw/"
+fi
+build_site() {
+  local tree="$1" dest="$2"
+  set -- "$TARGET" --out "$dest"
+  if [ -n "$PLUGINS" ]; then set -- "$@" --plugins "$PLUGINS"; fi
+  node "$tree/tools/build.mjs" "$@"
+  # rsync -a preserves the website builder's private temporary directory mode.
+  if [ "$TARGET" = website ]; then chmod 755 "$dest"; fi
+}
+if [ "$DRY" = 1 ]; then
+  [ "$N" = 3 ] && [ -z "$REF$BUILDONLY" ] && [ "$YES" = 0 ] || {
+    echo "Use --dry-run with release 3 and the local checkout only." >&2; exit 2;
+  }
+  build_site "$REPO" "$REPO/build/release-dry-run"
+  echo "Dry run complete. Nothing was transferred."
+  exit 0
+fi
 SITE="${SITE:-https://$N.stellate.app}"
 VHOST_NAME="$N.stellate.app"
 
@@ -88,12 +115,12 @@ const assets = JSON.parse(/^const ASSETS = (\[.*\]);/m.exec(worker)?.[1] || '[]'
 const names = assets.filter(name => /^s88engine-[0-9a-f]{16}\.wasm$/.test(name));
 if (names.length !== 1 || !fs.statSync(path.join(dir, names[0])).isFile())
   throw Error('Expected one shipped engine in sw.js');
-console.log('/' + names[0]);
+console.log(names[0]);
 JS
 }
-if [ -n "$DRYRUN" ]; then
+if [ -n "$SHOWSMOKE" ]; then
   [ "$N" = 3 ] || usage
-  wasm_path "$DRYRUN"
+  echo "/${STUDIO}$(wasm_path "$SHOWSMOKE/$STUDIO")"
   exit 0
 fi
 
@@ -232,11 +259,11 @@ case "$N" in
   else
     (cd "$W" && npm ci --ignore-scripts --no-audit --no-fund --loglevel=error >/dev/null)
   fi
-  S88_COMMIT="$SHA" node "$W/tools/build.mjs" web --out "$OUT" | sed 's/^/   /'
-  WASM="$(wasm_path "$OUT")"
+  S88_COMMIT="$SHA" build_site "$W" "$OUT" | sed 's/^/   /'
+  WASM="/${STUDIO}$(wasm_path "$OUT/$STUDIO")"
   echo "   wasm     $WASM"
   rm -f "$OUT.json"
-  rm -f "$OUT/.nojekyll"
+  rm -f "$OUT/${STUDIO}.nojekyll"
   ;;
 esac
 
@@ -244,7 +271,7 @@ esac
 STAMP="$(TZ=UTC git -C "$REPO" show -s --date=format-local:%Y%m%d%H%M.%S --format=%cd "$SHA")"
 TZ=UTC find "$OUT" -exec touch -h -t "$STAMP" {} +
 
-SWVER="$(grep -oE "const VERSION = [\"'][^\"']+[\"']" "$OUT/sw.js" | head -1 | grep -oE "[\"'][^\"']+[\"']" | tr -d "\"'" || true)"
+SWVER="$(grep -oE "const VERSION = [\"'][^\"']+[\"']" "$OUT/${STUDIO}sw.js" | head -1 | grep -oE "[\"'][^\"']+[\"']" | tr -d "\"'" || true)"
 printf 'STELLATE release %s\ncommit %s\nref %s\nworker %s\nbuilt %s\n' \
   "$N" "$SHA" "$REFNAME" "${SWVER:-none}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$OUT/release.txt"
 echo "   built    $(du -sh "$OUT" | cut -f1), $(find "$OUT" -type f | wc -l) files, worker ${SWVER:-none}"
@@ -300,9 +327,9 @@ rsync -a --delete "${LINKDEST[@]}" "$OUT/" "$HOST:$NEW/"
 ssh "$HOST" "set -e
   $( [ "$N" != 3 ] && echo "ln -sfn '$MEDIA' '$NEW/found'" )
   # (a page of the last release that is open now asks for its own packs by their names, which build.txt lists)
-  if [ -n '$CUR' ] && [ -f '$CUR/build.txt' ]; then
-    grep -E '^(parts|pack-[a-z]+)-[0-9a-f]{10}[.](js|bin)\$' '$CUR/build.txt' | while read -r f; do
-      if [ -f '$CUR/'\"\$f\" ] && [ ! -e '$NEW/'\"\$f\" ]; then ln '$CUR/'\"\$f\" '$NEW/'\"\$f\"; fi; done
+  if [ -n '$CUR' ] && [ -f '$CUR/${STUDIO}build.txt' ]; then
+    grep -E '^(parts|pack-[a-z]+)-[0-9a-f]{10}[.](js|bin)\$' '$CUR/${STUDIO}build.txt' | while read -r f; do
+      if [ -f '$CUR/${STUDIO}'\"\$f\" ] && [ ! -e '$NEW/${STUDIO}'\"\$f\" ]; then ln '$CUR/${STUDIO}'\"\$f\" '$NEW/${STUDIO}'\"\$f\"; fi; done
   fi
   ln -sfn '$(basename "$NEW")' '$BASE/.$N.next'
   mv -Tf '$BASE/.$N.next' '$BASE/$N'
@@ -322,7 +349,7 @@ inside() { ssh "$HOST" "curl -fsS -D - -o /tmp/.rel.$N -H 'Host: $VHOST_NAME' 'h
 echo "== smoke, inside =="
 chk "release.txt"  inside /release.txt "200" "$SHA"
 chk "isolation"    inside / "Cross-Origin-Embedder-Policy: require-corp" "."
-chk "the worker"   inside /sw.js "200" "${SWVER:-.}"
+chk "the worker"   inside "/${STUDIO}sw.js" "200" "${SWVER:-.}"
 [ "$N" = 3 ] && chk "wasm type" inside "$WASM" "Content-Type: application/wasm" "."
 [ "$N" != 3 ] && chk "media"    inside /found/found-manifest.json "200" "."
 if [ "$SMOKE" = "1" ]; then

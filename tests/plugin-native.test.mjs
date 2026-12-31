@@ -12,12 +12,13 @@ const {plugins} = JSON.parse(read('plugins/catalog.json'));
 const wrapper = (/** @type {string} */ name) => read('third_party/clap-wrapper/src/' + name);
 
 test('one installer, three suite bundles and one self-contained app for the collection', () => {
-  assert.equal(plugins.length, 27);
+  assert.deepEqual(plugins.map(p=>p.id),['model','rack','analog','cubic','fm','sampler','voice','drums',
+    'clockwork','drone-lab','effects-grid','loop-lab']);
   const labs = plugins.filter(p => p.kind === 'effect');
-  assert.equal(labs.length,10);
+  assert.deepEqual(labs.map(p=>p.code),['StEg','StLp']);
   const retired = ['StBu','StWt','StSp','StGr','StSq'];
-  for (const k of /** @type {const} */ (['code','id','target','name'])) assert.equal(new Set(plugins.map(p=>p[k])).size,27);
-  for (const p of labs) assert(!retired.includes(p.code) && /^St[A-Za-z]{2}$/.test(p.code));
+  for (const k of /** @type {const} */ (['code','id','target','name'])) assert.equal(new Set(plugins.map(p=>p[k])).size,12);
+  for (const p of plugins) assert(!retired.includes(p.code) && /^St[A-Za-z]{2}$/.test(p.code));
   for (const list of [plugins, plugins.slice(0,1), labs]) {
     /** @type {Record<string,{id:string,kb:number,file:string}>} */
     const parts = {};
@@ -46,9 +47,14 @@ test('host parameter publication cannot wake a sleeping thread', () => {
   const core = read('plugins/Core.h');
   assert.doesNotMatch(core,/pthread_main_np/);
   const set = core.slice(core.indexOf('void setValue(float v)'),core.indexOf('const Knob &is()'));
-  assert.match(set,/stirred.store/);
-  assert.doesNotMatch(set,/wake|nudge|notify_one/);
-  assert.match(core,/void timerCallback\(\) [^]*?stirred.load\(\)[^]*?wake\(\)/);
+  // Publish the time and value together, then consume the same ordered
+  // changes in the audio snapshot and when saving the song.
+  assert.match(core,/static_assert\(std::atomic<Point>::is_always_lock_free\)/);
+  assert.match(set,/proc\.moved\[k\]\.point\.store\(\{\+\+proc\.clock,x\}\);\s*value=x;/);
+  assert.doesNotMatch(set,/wake|nudge|notify|wait|mutex|lock_guard/);
+  assert.match(core,/void changesSince\([^]*?moved\[k\]\.point\.load\(\)[^]*?std::sort\(list\.begin/);
+  assert.match(core,/snap\.applyControls=[^]*?changesSince\(when,list\)[^]*?write\(change\.value\)/);
+  assert.match(core,/std::string editedSong\(\) const [^]*?changesSince\(loadedAt\.load\(\),list\)/);
 });
 
 test('a paused drag and repeated keys each have one pair of gesture boundaries', async () => {
@@ -143,14 +149,17 @@ test('native view, keyboard, lifecycle and standalone guards', () => {
   assert.match(wrapper('detail/vst3/aravst3.h'), /Celemony[^]*?Apache/);
 });
 
-test('device chunks, suspended workers and scope publication', () => {
+test('device chunks, idle processing and scope publication', () => {
   const host = wrapper('detail/standalone/standalone_host.cpp');
   assert.match(host, /at < total; at \+= frameCount/);
   assert.match(host, /std::min<uint32_t>\(total - at, utilityBufferSize\)/);
   assert.match(host, /memcpy\(outputs\[ch\] \+ at,/);
   const core = read('plugins/Core.h'), clap = read('plugins/Clap.cpp');
-  assert.match(core, /awake\.wait\(false\)/);
-  assert.doesNotMatch(core, /sleep_for/);
+  // Core no longer owns a worker. The host timer settles preset requests.
+  assert.doesNotMatch(core,/std::(j?thread|async)|pthread_create|sleep_for|sleep_until/);
+  assert.match(core,/void settle\(\) [^]*?wanted\.exchange\(0\)[^]*?load\(/);
+  assert.match(core,/void timerCallback\(\) \{\s*settle\(\);[^]*?studio->idle\(\)/);
+  assert.match(clap,/s\.core\.timerCallback\(\)/);
   assert.match(clap, /active = false; if \(!self\(p\).restart \|\| !self\(p\).core.lab\) self\(p\)\.core\.releaseResources/);
   assert.match(core, /releaseResources\(\) \{ reset\(\);/);
   assert.match(core, /heard\[0\][^]*?memory_order_relaxed[^]*?heard\[1\][^]*?memory_order_relaxed[^]*?heardAt.store\(at, std::memory_order_release\)/);

@@ -36,11 +36,15 @@ Plays a sine that can feed back into itself, which adds harmonics up to a rough 
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="FM"
+sound.put sound={patch: {ops: [{type: "FM", level: 100}]}}
 ```
 
 ```result
 song.tracks[2].patch.ops[0].type: was "TABLE", now "FM"
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+song.tracks[2].patch.ops[0].table: was "BASICS", now "SAW"
+song.tracks[2].patch.ops[0].posY: was 64, now 0
+and 2 more changes
 ```
 
 See also: [`op.kind`](cmd-op.md#op-kind), [Operator algorithms](ref-algorithms.md), [`FM6`](ref-operators.md#fm6), [`sound`](lib-matrix.md#sound).
@@ -51,11 +55,15 @@ Plays a wave cube and moves through its frames as the note sounds.
 
 ```spl alone
 track.select track=2
-op.kind operator=1 type="TABLE"
+sound.put sound={patch: {ops: [{type: "TABLE", level: 100}]}}
 ```
 
 ```result
-song.tracks[2].patch.ops[1].type: was "OFF", now "TABLE"
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+song.tracks[2].patch.ops[0].table: was "BASICS", now "SAW"
+song.tracks[2].patch.ops[0].posY: was 64, now 0
+song.tracks[2].patch.ops[0].morph.axis: removed
+and 1 more changes
 ```
 
 See also: [`op.table`](cmd-op.md#op-table), [Wave cubes](ref-wavetables.md), [Wave cubes](../cubes.md).
@@ -68,13 +76,12 @@ Models: SAW, SQUARE, PULSE, DOUBLE SINE, SAW-PULSE, RESO 1, RESO 2, RESO 3.
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="PD"
+sound.put sound={patch: {ops: [{type: "PD", level: 100}]}}
 ```
 
 ```result
 song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].table: was "BASICS", now "PD"
-song.tracks[2].patch.ops[0].posY: was 64, now 85
 ```
 
 See also: [`op.kind`](cmd-op.md#op-kind), [`OSC`](ref-operators.md#osc), [`sound`](lib-matrix.md#sound).
@@ -87,11 +94,15 @@ Models: NOISE, SOFT, PICK, BOWED.
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="PLUCK"
+sound.put sound={patch: {ops: [{type: "PLUCK", level: 100}]}}
 ```
 
 ```result
 song.tracks[2].patch.ops[0].type: was "TABLE", now "PLUCK"
+song.tracks[2].patch.ops[0].pos: was 85, now 90
+song.tracks[2].patch.ops[0].table: was "BASICS", now "SAW"
+song.tracks[2].patch.ops[0].posY: was 64, now 0
+and 2 more changes
 ```
 
 See also: [`op.kind`](cmd-op.md#op-kind), [`GUITAR`](ref-operators.md#guitar), [Models of instruments](../models.md).
@@ -102,11 +113,15 @@ Plays a recording from the library or one of your own at the pitch of the note.
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="SAMPLE"
+sound.put sound={patch: {ops: [{type: "SAMPLE", level: 100}]}}
 ```
 
 ```result
 song.tracks[2].patch.ops[0].type: was "TABLE", now "SAMPLE"
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+song.tracks[2].patch.ops[0].table: was "BASICS", now "SAW"
+song.tracks[2].patch.ops[0].posY: was 64, now 0
+and 2 more changes
 ```
 
 See also: [`op.sample`](cmd-op.md#op-sample), [`op.slice`](cmd-op.md#op-slice), [Samples](../samples.md).
@@ -117,15 +132,15 @@ Sings the words of the track with one to four singers.
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="VOICE"
+sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
 ```
 
 ```result
 song.tracks[2].patch.ops[0].type: was "TABLE", now "VOICE"
+song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].cons: was 100, now 50
-song.tracks[2].patch.ops[0].breath: was 0, now 50
-song.tracks[2].patch.ops[0].voiceType: was 1, now 3
-and 4 more changes
+song.tracks[2].patch.ops[0].breath: was 0, now 42
+and 8 more changes
 ```
 
 See also: [`voice.say`](cmd-voice.md#voice-say), [`voice.type`](cmd-voice.md#voice-type), [Singing voices](ref-voices.md), [`voices`](lib-course.md#voices).
@@ -138,13 +153,15 @@ Models: BOOM KICK, CLUB KICK, BOOM SNARE, CLUB SNARE, TOM, CONGA, RIM, CLAP, CLO
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="DRUM"
+sound.put sound={patch: {ops: [{type: "DRUM", level: 100}]}}
 ```
 
 ```result
 song.tracks[2].patch.ops[0].type: was "TABLE", now "DRUM"
-song.tracks[2].patch.ops[0].env.a: was 2, now 0
-song.tracks[2].patch.ops[0].env.s: was 80, now 0
+song.tracks[2].patch.ops[0].pos: was 85, now 64
+song.tracks[2].patch.ops[0].table: was "BASICS", now "SAW"
+song.tracks[2].patch.ops[0].posY: was 64, now 0
+and 2 more changes
 ```
 
 See also: [`drum.sound`](cmd-drum.md#drum-sound), [Drum models](ref-drums.md), [Drum kits](../drum-kits.md).
@@ -207,13 +224,15 @@ Table: Controls of PHYS
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="PHYS"
+sound.put sound={patch: {ops: [{type: "PHYS", level: 100}]}}
 ```
 
 ```result
 song.tracks[2].patch.ops[0].type: was "TABLE", now "PHYS"
 song.tracks[2].patch.ops[0].pos: was 85, now 64
+song.tracks[2].patch.ops[0].table: was "BASICS", now "SAW"
 song.tracks[2].patch.ops[0].posY: was 64, now 40
+and 2 more changes
 ```
 
 See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articulations.md), [`WIND`](ref-operators.md#wind), [Models of instruments](../models.md).
@@ -237,12 +256,15 @@ Table: Controls of ADD
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="ADD"
+sound.put sound={patch: {ops: [{type: "ADD", level: 100}]}}
 ```
 
 ```result
 song.tracks[2].patch.ops[0].type: was "TABLE", now "ADD"
 song.tracks[2].patch.ops[0].pos: was 85, now 64
+song.tracks[2].patch.ops[0].table: was "BASICS", now "SAW"
+song.tracks[2].patch.ops[0].posY: was 64, now 0
+and 2 more changes
 ```
 
 See also: [`op.partial`](cmd-op.md#op-partial), [`op.resynth`](cmd-op.md#op-resynth), [`SPECTRA`](ref-operators.md#spectra), [`sound`](lib-matrix.md#sound).
@@ -282,11 +304,15 @@ Table: Controls of SPECTRA
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="SPECTRA"
+sound.put sound={patch: {ops: [{type: "SPECTRA", level: 100}]}}
 ```
 
 ```result
 song.tracks[2].patch.ops[0].type: was "TABLE", now "SPECTRA"
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+song.tracks[2].patch.ops[0].table: was "BASICS", now "SAW"
+song.tracks[2].patch.ops[0].morph.axis: removed
+and 1 more changes
 ```
 
 See also: [`op.sample`](cmd-op.md#op-sample), [`op.table`](cmd-op.md#op-table), [`ADD`](ref-operators.md#add), [Samples](../samples.md).
@@ -310,12 +336,15 @@ Table: Controls of VECTOR
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="VECTOR"
+sound.put sound={patch: {ops: [{type: "VECTOR", level: 100}]}}
 ```
 
 ```result
 song.tracks[2].patch.ops[0].type: was "TABLE", now "VECTOR"
 song.tracks[2].patch.ops[0].pos: was 85, now 64
+song.tracks[2].patch.ops[0].table: was "BASICS", now "SAW"
+song.tracks[2].patch.ops[0].morph.axis: removed
+and 1 more changes
 ```
 
 See also: [`op.table`](cmd-op.md#op-table), [Wave cubes](ref-wavetables.md), [`TABLE`](ref-operators.md#table), [Wave cubes](../cubes.md).
@@ -339,13 +368,15 @@ Table: Controls of SPLICE
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="SPLICE"
+sound.put sound={patch: {ops: [{type: "SPLICE", level: 100}]}}
 ```
 
 ```result
 song.tracks[2].patch.ops[0].type: was "TABLE", now "SPLICE"
 song.tracks[2].patch.ops[0].pos: was 85, now 40
+song.tracks[2].patch.ops[0].table: was "BASICS", now "SAW"
 song.tracks[2].patch.ops[0].posY: was 64, now 90
+and 2 more changes
 ```
 
 See also: [`op.sample`](cmd-op.md#op-sample), [`SAMPLE`](ref-operators.md#sample), [`OSC`](ref-operators.md#osc), [Samples](../samples.md).
@@ -372,12 +403,15 @@ Table: Controls of SHAPER
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="SHAPER"
+sound.put sound={patch: {ops: [{type: "SHAPER", level: 100}]}}
 ```
 
 ```result
 song.tracks[2].patch.ops[0].type: was "TABLE", now "SHAPER"
 song.tracks[2].patch.ops[0].pos: was 85, now 100
+song.tracks[2].patch.ops[0].table: was "BASICS", now "SAW"
+song.tracks[2].patch.ops[0].posY: was 64, now 0
+and 2 more changes
 ```
 
 See also: [`op.partial`](cmd-op.md#op-partial), [`FM`](ref-operators.md#fm), [`OSC`](ref-operators.md#osc), [`sound`](lib-matrix.md#sound).
@@ -409,12 +443,15 @@ Table: Controls of FORMANT
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="FORMANT"
+sound.put sound={patch: {ops: [{type: "FORMANT", level: 100}]}}
 ```
 
 ```result
 song.tracks[2].patch.ops[0].type: was "TABLE", now "FORMANT"
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+song.tracks[2].patch.ops[0].table: was "BASICS", now "SAW"
 song.tracks[2].patch.ops[0].posZ: was 0, now 64
+and 2 more changes
 ```
 
 See also: [`op.sample`](cmd-op.md#op-sample), [`VOICE`](ref-operators.md#voice), [Filters](ref-filters.md), [`voices`](lib-course.md#voices).
@@ -434,12 +471,15 @@ Table: Controls of CHAOS
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="CHAOS"
+sound.put sound={patch: {ops: [{type: "CHAOS", level: 100}]}}
 ```
 
 ```result
 song.tracks[2].patch.ops[0].type: was "TABLE", now "CHAOS"
 song.tracks[2].patch.ops[0].pos: was 85, now 30
+song.tracks[2].patch.ops[0].table: was "BASICS", now "SAW"
+song.tracks[2].patch.ops[0].posY: was 64, now 0
+and 2 more changes
 ```
 
 See also: [`op.kind`](cmd-op.md#op-kind), [`OSC`](ref-operators.md#osc), [Filters](ref-filters.md), [`sound`](lib-matrix.md#sound).
@@ -460,13 +500,15 @@ Table: Controls of FM6
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="FM6"
+sound.put sound={patch: {ops: [{type: "FM6", level: 100}]}}
 ```
 
 ```result
 song.tracks[2].patch.ops[0].type: was "TABLE", now "FM6"
 song.tracks[2].patch.ops[0].pos: was 85, now 64
-song.tracks[2].patch.ops[0].fm: added a list of 155
+song.tracks[2].patch.ops[0].table: was "BASICS", now "SAW"
+song.tracks[2].patch.ops[0].morph.axis: removed
+and 2 more changes
 ```
 
 See also: [`fm.import`](cmd-op.md#fm-import), [`FM4`](ref-operators.md#fm4), [`sound`](lib-matrix.md#sound).
@@ -487,13 +529,15 @@ Table: Controls of FM4
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="FM6"
+sound.put sound={patch: {ops: [{type: "FM6", level: 100}]}}
 ```
 
 ```result
 song.tracks[2].patch.ops[0].type: was "TABLE", now "FM6"
 song.tracks[2].patch.ops[0].pos: was 85, now 64
-song.tracks[2].patch.ops[0].fm: added a list of 155
+song.tracks[2].patch.ops[0].table: was "BASICS", now "SAW"
+song.tracks[2].patch.ops[0].morph.axis: removed
+and 2 more changes
 ```
 
 See also: [`fm.import`](cmd-op.md#fm-import), [`FM6`](ref-operators.md#fm6), [`sound`](lib-matrix.md#sound).
@@ -518,15 +562,15 @@ Table: Controls of PIANO
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="PIANO"
+sound.put sound={patch: {ops: [{type: "PIANO", level: 100}]}}
 ```
 
 ```result
 song.tracks[2].patch.ops[0].type: was "TABLE", now "PIANO"
 song.tracks[2].patch.ops[0].pos: was 85, now 58
+song.tracks[2].patch.ops[0].table: was "BASICS", now "SAW"
 song.tracks[2].patch.ops[0].posY: was 64, now 66
-song.tracks[2].patch.ops[0].posZ: was 0, now 60
-and 2 more changes
+and 5 more changes
 ```
 
 See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articulations.md), [`STRUCK`](ref-operators.md#struck), [Models of instruments](../models.md).
@@ -555,7 +599,7 @@ Table: Controls of WIND
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="WIND"
+sound.put sound={patch: {ops: [{type: "WIND", level: 100}]}}
 ```
 
 ```result
@@ -563,7 +607,7 @@ song.tracks[2].patch.ops[0].type: was "TABLE", now "WIND"
 song.tracks[2].patch.ops[0].wave: was 0, now 2
 song.tracks[2].patch.ops[0].pos: was 85, now 80
 song.tracks[2].patch.ops[0].cons: was 100, now 60
-and 5 more changes
+and 8 more changes
 ```
 
 See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articulations.md), [`BRASS`](ref-operators.md#brass), [Models of instruments](../models.md).
@@ -591,15 +635,15 @@ Table: Controls of BRASS
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="BRASS"
+sound.put sound={patch: {ops: [{type: "BRASS", level: 100}]}}
 ```
 
 ```result
 song.tracks[2].patch.ops[0].type: was "TABLE", now "BRASS"
 song.tracks[2].patch.ops[0].pos: was 85, now 90
 song.tracks[2].patch.ops[0].cons: was 100, now 70
-song.tracks[2].patch.ops[0].damp: was 40, now 50
-and 1 more changes
+song.tracks[2].patch.ops[0].table: was "BASICS", now "SAW"
+and 4 more changes
 ```
 
 See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articulations.md), [`WIND`](ref-operators.md#wind), [Models of instruments](../models.md).
@@ -671,7 +715,7 @@ Table: Controls of BUILT
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="BUILT"
+sound.put sound={patch: {ops: [{type: "BUILT", level: 100}]}}
 ```
 
 ```result
@@ -679,7 +723,7 @@ song.tracks[2].patch.ops[0].type: was "TABLE", now "BUILT"
 song.tracks[2].patch.ops[0].pos: was 85, now 64
 song.tracks[2].patch.ops[0].cons: was 100, now 50
 song.tracks[2].patch.ops[0].breath: was 0, now 50
-and 2 more changes
+and 5 more changes
 ```
 
 See also: [`sound.edit`](cmd-sound.md#sound-edit), [`PHYS`](ref-operators.md#phys), [`STRUCK`](ref-operators.md#struck), [Models of instruments](../models.md).
@@ -704,14 +748,15 @@ Table: Controls of GUITAR
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="GUITAR"
+sound.put sound={patch: {ops: [{type: "GUITAR", level: 100}]}}
 ```
 
 ```result
 song.tracks[2].patch.ops[0].type: was "TABLE", now "GUITAR"
 song.tracks[2].patch.ops[0].pos: was 85, now 64
 song.tracks[2].patch.ops[0].cons: was 100, now 50
-song.tracks[2].patch.ops[0].damp: was 40, now 50
+song.tracks[2].patch.ops[0].table: was "BASICS", now "SAW"
+and 3 more changes
 ```
 
 See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articulations.md), [`PLUCK`](ref-operators.md#pluck), [Models of instruments](../models.md).
@@ -746,15 +791,15 @@ Table: Controls of STRUCK
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="STRUCK"
+sound.put sound={patch: {ops: [{type: "STRUCK", level: 100}]}}
 ```
 
 ```result
 song.tracks[2].patch.ops[0].type: was "TABLE", now "STRUCK"
 song.tracks[2].patch.ops[0].pos: was 85, now 64
 song.tracks[2].patch.ops[0].cons: was 100, now 0
-song.tracks[2].patch.ops[0].posZ: was 0, now 64
-and 1 more changes
+song.tracks[2].patch.ops[0].table: was "BASICS", now "SAW"
+and 4 more changes
 ```
 
 See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articulations.md), [`PIANO`](ref-operators.md#piano), [Models of instruments](../models.md).
@@ -775,13 +820,15 @@ Table: Controls of NET
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="NET"
+sound.put sound={patch: {ops: [{type: "NET", level: 100}]}}
 ```
 
 ```result
 song.tracks[2].patch.ops[0].type: was "TABLE", now "NET"
 song.tracks[2].patch.ops[0].pos: was 85, now 0
+song.tracks[2].patch.ops[0].table: was "BASICS", now "SAW"
 song.tracks[2].patch.ops[0].posY: was 64, now 0
+and 2 more changes
 ```
 
 See also: [`design.net`](cmd-design.md#design-net), [`BUILT`](ref-operators.md#built).
@@ -930,7 +977,7 @@ Table: Controls of WILD
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="WILD"
+sound.put sound={patch: {ops: [{type: "WILD", level: 100}]}}
 ```
 
 ```result
@@ -938,7 +985,7 @@ song.tracks[2].patch.ops[0].type: was "TABLE", now "WILD"
 song.tracks[2].patch.ops[0].pos: was 85, now 90
 song.tracks[2].patch.ops[0].detune: was 12, now 40
 song.tracks[2].patch.ops[0].cons: was 100, now 9
-and 6 more changes
+and 9 more changes
 ```
 
 See also: [The birdsong library](lib-birdsong.md), [`STRUCK`](ref-operators.md#struck), [Modulation sources](ref-sources.md).
@@ -975,15 +1022,15 @@ Table: Controls of HAND
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="HAND"
+sound.put sound={patch: {ops: [{type: "HAND", level: 100}]}}
 ```
 
 ```result
 song.tracks[2].patch.ops[0].type: was "TABLE", now "HAND"
 song.tracks[2].patch.ops[0].pos: was 85, now 64
 song.tracks[2].patch.ops[0].cons: was 100, now 0
-song.tracks[2].patch.ops[0].damp: was 40, now 50
-and 2 more changes
+song.tracks[2].patch.ops[0].table: was "BASICS", now "SAW"
+and 5 more changes
 ```
 
 See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articulations.md).

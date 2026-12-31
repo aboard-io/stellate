@@ -92,16 +92,22 @@ int main(int argc, char **argv) {
         constexpr auto midi = kAudioUnitProperty_MIDIOutputCallbackInfo;
         CFArrayRef ports = nullptr;
         size = sizeof(ports);
-        CHECK(info(unit,midi,scope,0,&size,&writable) == kAudioUnitErr_InvalidProperty);
-        size = sizeof(ports);
-        CHECK(get(unit,midi,scope,0,&ports,&size) == kAudioUnitErr_InvalidProperty);
-        CHECK(set(unit,midi,scope,0,&ports,sizeof(ports)) == kAudioUnitErr_PropertyNotWritable);
-        AUMIDIOutputCallbackStruct callback{};
-        CHECK(set(unit,kAudioUnitProperty_MIDIOutputCallback,scope,0,&callback,sizeof(callback)) == kAudioUnitErr_InvalidProperty);
+        if (code == "StCw") {
+            CHECK(!info(unit,midi,scope,0,&size,&writable) && size == sizeof(ports));
+            CHECK(!get(unit,midi,scope,0,&ports,&size) && ports && CFArrayGetCount(ports)==1);
+            CFRelease(ports);
+        } else {
+            CHECK(info(unit,midi,scope,0,&size,&writable) == kAudioUnitErr_InvalidProperty);
+            size = sizeof(ports);
+            CHECK(get(unit,midi,scope,0,&ports,&size) == kAudioUnitErr_InvalidProperty);
+            CHECK(set(unit,midi,scope,0,&ports,sizeof(ports)) == kAudioUnitErr_PropertyNotWritable);
+            AUMIDIOutputCallbackStruct callback{};
+            CHECK(set(unit,kAudioUnitProperty_MIDIOutputCallback,scope,0,&callback,sizeof(callback)) == kAudioUnitErr_InvalidProperty);
+        }
         UInt32 mpe = 0;
         CHECK(!info(unit,kAudioUnitProperty_SupportsMPE,scope,0,&size,&writable) && !writable && size == 4);
         CHECK(!get(unit,kAudioUnitProperty_SupportsMPE,scope,0,&mpe,&size));
-        CHECK(mpe == (std::string(" StPn StGt StSt StBr StSk StQu StFc StOr StHu ").find(" "+code+" ") != std::string::npos));
+        CHECK(mpe == (std::string(" StMo StVo ").find(" "+code+" ") != std::string::npos));
 
         AUPreset before{}, later{};
         size = sizeof(before);

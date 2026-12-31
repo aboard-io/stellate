@@ -5,6 +5,8 @@
 #include "Frame.h"
 
 #include <zlib.h>
+#include <mutex>
+#include <memory>
 
 // Resolve against this binary even when a host has loaded several of our
 // formats with the same bundle identifier.
@@ -175,21 +177,43 @@ struct Archive {
     }
 };
 std::string file(const char *name) {
-    static const Archive archive;
-    if (!archive.manifest) return {};
-    if (!strcmp(name, "products"))
-        return [archive.manifest[@"ids"] componentsJoinedByString:@"\n"].UTF8String;
-    NSArray *entry = archive.manifest[@"index"][@(name)];
-    if (entry.count != 3) return {};
-    const size_t offset = [entry[0] unsignedLongValue], length = [entry[1] unsignedLongValue];
-    uLongf size = [entry[2] unsignedLongValue];
-    const auto room = archive.data.length - archive.start;
-    if (offset > room || length > room - offset || size > 64*1024*1024) return {};
-    std::string result(size, 0);
-    auto src = static_cast<const Bytef *>(archive.data.bytes) + archive.start + offset;
-    if (uncompress(reinterpret_cast<Bytef *>(result.data()), &size, src, length) != Z_OK ||
-        size != result.size()) return {};
-    return result;
+    @autoreleasepool {
+        static std::mutex mutex;
+        static std::shared_ptr<const Archive> cached;
+        std::shared_ptr<const Archive> held;
+        {
+            std::lock_guard lock(mutex);
+            if (!cached) {
+                auto next=std::make_shared<Archive>();
+                if (!next->manifest[@"ids"] || !next->manifest[@"index"]) {
+                    std::fprintf(stderr,"Stellate: missing or invalid Stellate.data (%s)\n",name);
+                    return {};
+                }
+                cached=std::move(next);
+            }
+            held=cached;
+        }
+        auto failed=[&]() -> std::string {
+            std::lock_guard lock(mutex);
+            if (cached==held) cached.reset();
+            std::fprintf(stderr,"Stellate: missing or invalid Stellate.data entry %s\n",name);
+            return {};
+        };
+        const auto &archive=*held;
+        if (!strcmp(name, "products"))
+            return [archive.manifest[@"ids"] componentsJoinedByString:@"\n"].UTF8String;
+        NSArray *entry = archive.manifest[@"index"][@(name)];
+        if (entry.count != 3) return failed();
+        const size_t offset = [entry[0] unsignedLongValue], length = [entry[1] unsignedLongValue];
+        uLongf size = [entry[2] unsignedLongValue];
+        const auto room = archive.data.length - archive.start;
+        if (offset > room || length > room - offset || size > 64*1024*1024) return failed();
+        std::string result(size, 0);
+        auto src = static_cast<const Bytef *>(archive.data.bytes) + archive.start + offset;
+        if (uncompress(reinterpret_cast<Bytef *>(result.data()), &size, src, length) != Z_OK ||
+            size != result.size()) return failed();
+        return result;
+    }
 }
 std::string encode(const void *b, size_t n) {
     return [[NSData dataWithBytes:b length:n] base64EncodedStringWithOptions:0].UTF8String;

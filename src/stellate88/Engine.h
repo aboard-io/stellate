@@ -61,6 +61,9 @@ class Choir;
 struct LiveRt;
 
 struct Snapshot {
+    // Optional host bindings, built and retired with this exact song. The
+    // callback may only write prepared scalar destinations on the audio thread.
+    std::function<void()> applyControls;
     Song song;
     Bank bank;
     // a song that replaces the one playing (Studio::replaceSong, COMPOSE's MIX IN and its UNDO): playing, it takes over
@@ -474,6 +477,9 @@ public:
     void setParam(int i, float v); // host parameter, applied over the song (and ends a ramp on it)
     // perform ramps and the stutter report the values they set: the message thread takes them for the song and the host
     bool takeParam(int i, float& v);
+    // Optional host output for mechanical strikes, in frames from process start.
+    void* strikeTarget = nullptr;
+    void (*strikeOut)(void*, int, int, float) = nullptr;
     void setHostClock(bool playing, double bpm, double pos16); // call before process() each block
     // ---- STEMS (docs/machine/export.md): while buf is set, each block of up to `stride` frames also leaves, as pairs of
     // planar channels: every track after its fader, every bus after its own, and last the mix before
@@ -1094,7 +1100,7 @@ private:
     // cleared until the track starts a note, or PLAY; the groups' until any track does
     bool insHush[numTracks] = {};
     bool busHush = false;
-    void hushInserts();
+    void hushInserts(bool mute = true);
     StripEq eqs[numTracks]; // MXA-88 strip EQ (14.1), after the inserts
     isd::Ladder ladders[numTracks];    // each chip's converter (Converter.h): its ladder's own errors
     isd::Ladder ladders8[numTracks];   // and as 8-BIT's

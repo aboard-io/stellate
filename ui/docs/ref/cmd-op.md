@@ -83,7 +83,7 @@ Needs: an FM6 or FM4 operator.
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="FM6"
+sound.put sound={patch: {ops: [{type: "FM6", level: 100}]}}
 fm.export operator=0
 ```
 
@@ -109,7 +109,7 @@ Needs: an FM6 or FM4 operator.
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="FM6"
+sound.put sound={patch: {ops: [{type: "FM6", level: 100}]}}
 fm.exportBank operator=0
 ```
 
@@ -168,7 +168,7 @@ Needs: an FM6 or FM4 operator.
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="FM6"
+sound.put sound={patch: {ops: [{type: "FM6", level: 100}]}}
 fm.name operator=0 value="GLASS KEYS"
 ```
 
@@ -200,7 +200,7 @@ Needs: an FM6 or FM4 operator, a MIDI output, and the browser's permission to us
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="FM6"
+sound.put sound={patch: {ops: [{type: "FM6", level: 100}]}}
 fm.send operator=0
 ```
 
@@ -230,9 +230,11 @@ fm.slotHear slot=3
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "INIT VOICE"
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].type: was "TABLE", now "FM6"
 song.tracks[2].patch.ops[0].pos: was 85, now 64
-song.tracks[2].patch.ops[0].fm: added a list of 155
+and 4 more changes
 ```
 
 See also: [`fm.slotSend`](cmd-op.md#fm-slotsend).
@@ -309,9 +311,11 @@ fm.slotSend slot=0 track=2
 ```
 
 ```result
+song.tracks[2].patch.name: was "INIT", now "GLASS KEYS"
+song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.ops[0].type: was "TABLE", now "FM6"
 song.tracks[2].patch.ops[0].pos: was 85, now 64
-song.tracks[2].patch.ops[0].fm: added a list of 155
+and 4 more changes
 ```
 
 See also: [`fm.slotHear`](cmd-op.md#fm-slothear), [`fm.slotStore`](cmd-op.md#fm-slotstore).
@@ -334,7 +338,7 @@ Needs: an FM operator of the same kind as the bank, FM6 or FM4.
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="FM6"
+sound.put sound={patch: {ops: [{type: "FM6", level: 100}]}}
 fm.slotStore slot=0
 ```
 
@@ -362,7 +366,7 @@ Needs: an FM6 or FM4 operator.
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="FM6"
+sound.put sound={patch: {ops: [{type: "FM6", level: 100}]}}
 fm.value operator=0 number=134 value=4
 ```
 
@@ -447,16 +451,14 @@ Changes: the values, the envelope and the wave cube path of the operator.
 
 ```spl alone
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 op.value operator=0 key="unison" value=4
 op.init operator=0
 ```
 
 ```result
-song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].unison: was 4, now 1
-song.tracks[2].patch.ops[0].table: was "BASICS", now "SAW"
-song.tracks[2].patch.ops[0].posY: was 64, now 0
-and 2 more changes
+song.tracks[2].patch.ops[0].table: was "ANALOG CUBE", now "SAW"
 ```
 
 See also: [`sound.init`](cmd-sound.md#sound-init), [`op.kind`](cmd-op.md#op-kind).
@@ -480,7 +482,7 @@ Needs: an operator of a modeled kind, such as PIANO, WIND, BRASS, GUITAR or STRU
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="PIANO"
+sound.put sound={patch: {ops: [{type: "PIANO", level: 100}]}}
 op.keep operator=0 value="DARK PIANO"
 ```
 
@@ -575,11 +577,11 @@ op.modular operator=0 name="acid-box"
 ```
 
 ```result
-song.tracks[2].patch.ops[0].env.a: was 2, now 1
-song.tracks[2].patch.ops[0].env.s: was 80, now 100
-song.tracks[2].patch.ops[0].env.r: was 300, now 60
-song.tracks[2].patch.ops[0].table: was "BASICS", now "ACID BOX"
-and 4 more changes
+song.tracks[2].patch.name: was "INIT", now "ACID BOX"
+song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+and 10 more changes
 ```
 
 See also: [`op.rackKnob`](cmd-op.md#op-rackknob), [`op.live`](cmd-op.md#op-live).
@@ -700,6 +702,7 @@ Errors: `op.put REFUSED` on an audio track, or when `k` is not 0 to 3.
 
 ```spl alone
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 op.put operator=1 settings={type: "TABLE", level: 80} off=[2, 3]
 say song.tracks[2].patch.ops[1].level
 ```
@@ -802,7 +805,7 @@ Table: Arguments of op.sample
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="SAMPLE"
+sound.put sound={patch: {ops: [{type: "SAMPLE", level: 100}]}}
 op.sample operator=0 group="CELLO"
 ```
 
@@ -912,11 +915,12 @@ Needs: a TABLE or VECTOR operator.
 
 ```spl alone
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 op.table operator=0 value=30
 ```
 
 ```result
-song.tracks[2].patch.ops[0].table: was "BASICS", now "RESO SWEEP"
+song.tracks[2].patch.ops[0].table: was "ANALOG CUBE", now "RESO SWEEP"
 ```
 
 See also: [`op.shape`](cmd-op.md#op-shape), [`cube.set`](cmd-table.md#cube-set).

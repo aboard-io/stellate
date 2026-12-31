@@ -25,7 +25,24 @@ const FFT = 16384, ear = (/** @type {number} */ n) => { const data = new Float32
   } }; };
 P.start = async () => { if (P.run) return true; const left = ear(4096), right = ear(4096), whole = ear(FFT); P.run = { status: null, pending: 0, preset: page.doc && Reflect.get(page.doc,'preset'), note: D.root(page.doc), bpm: 120, left, right, whole, ac: { sampleRate: 48000, currentTime: 0 }, gain: { gain: { value: 1 } }, db: new Float32Array(whole.frequencyBinCount), bins: new Uint8Array(whole.frequencyBinCount), l: new Float32Array(4096), r: new Float32Array(4096), mono: new Float32Array(4096) }; page.ask('hold', 1); if (P.changed) P.changed(); return true; };
 P.stop = () => { P.run = null; page.ask('hold', 0); if (P.changed) P.changed(); }; P.push = () => {};
-const V = root.S88PluginMoves, send = (/** @type {object} */ s) => { const edits = D.told(s), text = JSON.stringify(edits); if (text === sent) { page.edit(null, s); return; } sent = text; const [path, own] = edits[0]; page.edit(edits, s, page.turned(V.put(page.song, path, own), 0.5)); };
+const V = root.S88PluginMoves;
+/** A hand on a host control takes the same path as automation. Rebuild the
+ * instrument only for a structural change such as a new cord or insert.
+ * @param {object} s */
+function send(s) {
+  const edits=D.told(s), [path,own]=edits[0], text=String(own);
+  if(text===sent) {page.edit(null,s); return;}
+  const turns=page.turned(V.put(page.song,path,own),.5).filter(x=>typeof x!=='number');
+  const next=JSON.parse(text);
+  let changed=JSON.parse(sent || String(V.at(page.song,path)));
+  for(const [i] of turns) for(const m of page.sets(i))
+    if(m.sub) changed=V.put(changed,m.sub,V.at(next,m.sub));
+  sent=text;
+  if(JSON.stringify(changed)===text) {
+    for(const [i,value] of turns) page.turn(i,value);
+    page.edit(null,s);
+  } else page.edit(edits,s,turns);
+}
 /** the document with parameter I where it stands. What the document says closer than whole numbers can stays */
 const stand = (/** @type {number} */ i) => { const q = page.param(i), m = q.sets[0]; if (!m?.sub) throw Error(q.name); const o = V.at(page.doc, m.sub.slice(0, -1)), k = String(m.sub.at(-1));
   if (!o || typeof o !== 'object') return;
@@ -36,7 +53,7 @@ const stand = (/** @type {number} */ i) => { const q = page.param(i), m = q.sets
   else if (typeof prev === 'boolean') Reflect.set(o,k,!!v);
   else if (typeof v === 'number' && Math.abs(prev-v) > .5) Reflect.set(o,k,Math.round(v));
   if (k === 'tuning') page.about.params.forEach((p, j) => { if (p.sets[0]?.by) stand(j); }); }; // (which pitch a place on their knobs is depends on the tuning)
-let last = 0, wide = 0;
+let last = 0, wide = 0, stale = false;
 // ---- in the head: the drone held or let go, and its two faces
 const K = root.S88Plain, bar = K.h('div', { class: 'set' }); let view = 'machine';
 const head = () => { const on = !!P.run; bar.replaceChildren(K.h('button', { type: 'button', class: 'pl-b play', 'aria-pressed': String(on), onclick: () => (on ? P.stop() : P.start()) }, K.icon(on ? 'stop' : 'play', 18), on ? msg('plugin-stop') : msg('plugin-play')), K.choice(msg('plugin-view'), [['machine', msg('plugin-view-machine')], ['panel', msg('plugin-view-panel')]], view, v => { view = v; look(); head(); })); };
@@ -46,7 +63,15 @@ const handlers = {
   mount(el) { box = root.S88Plain.h('div', { class: 'lab' }); el.append(box); root.S88DroneLab.mount(box, { scheduleRender() {}, hosted: { state: () => page.doc, changed: send, status: () => P.run && P.run.status } }); const was = P.changed; P.changed = () => { if (was) was(); head(); }; document.querySelector('#head .gap')?.after(bar); look(); head(); },
   opened() { sent = ''; if (page.doc) page.about.params.forEach((_, i) => stand(i)); // (the host may have moved them with this window closed)
     if (box && root.S88DroneLab.refresh) root.S88DroneLab.refresh(); },
-  moved(i, mine) { if (mine) return; stand(i); root.S88DroneLab.refresh(); },
+  moved(i, mine) {
+    if (mine) return;
+    stand(i);
+    // A host may move hundreds at once, or one all the time. Drawing the face again takes
+    // a fifth of a second, so it is done once for all of them, and a few times a second at most.
+    if (stale) return;
+    stale = true;
+    setTimeout(() => { stale = false; root.S88DroneLab.refresh(); }, 250);
+  },
   async tick(now) { if (page.hold !== !!P.run && now - last > 500) { last = now; if (page.hold) P.start(); } if (!P.run || now - last < 60) return; last = now; const all = view === 'panel' && now - wide > 180; if (all) wide = now; const [l, r, w, st] = await Promise.all([page.ask('heard', 4096, 0), page.ask('heard', 4096, 1), all ? page.ask('heard', FFT, 2) : '', page.ask('status')]); if (!P.run) return; if (typeof l==='string') bytes(l, P.run.left.data); if (typeof r==='string') bytes(r, P.run.right.data); if (typeof w==='string') bytes(w, P.run.whole.data); if (typeof st==='string' && st) P.run.status = JSON.parse(st); },
 };
 Object.assign(face, handlers);
