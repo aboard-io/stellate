@@ -369,6 +369,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     const bool layer = vi >= numVoices; // (a MANGLE operator's layer: the track's glide and accents are its own voices')
     insHush[t] = false; busHush = false; // (a note: the track's designs heard again, Engine::hushInserts)
     v.on = true;
+    v.placeIndex = vi % numVoices;
     v.by = rt.nextBy >= 0 ? rt.nextBy : t;
     v.pedalWaiting = v.laneCaught = v.posted = false;
     v.says = sayAll;
@@ -973,10 +974,10 @@ void Engine::release(Voice& v, bool fast) {
 }
 
 // ====================================================================== render
-float Engine::renderVoice(Voice& v, int i0, int i1) {
+float Engine::renderVoice(Voice& v, int i0, int i1, float* place) {
     if (const auto& map = basePatchOf(v).sampler) {
         auto& rt = trk[size_t(v.t)];
-        float* l = (currentVoiceOut() ? currentVoiceOut() : &trackBuf[size_t(v.t * 2 * maxBlock)]) + i0;
+        float* l = (place ? place : currentVoiceOut() ? currentVoiceOut() : &trackBuf[size_t(v.t * 2 * maxBlock)]) + i0;
         bool sounding = false;
         const float peak = rt.sampler.render(*map, cur->bank, v.age, sr, rt.sampler.bend, l, l + maxBlock,
             i1 - i0, v.fade, v.fadeStep, sounding, v.last);
@@ -1008,7 +1009,7 @@ float Engine::renderVoice(Voice& v, int i0, int i1) {
                 b.opLv0[k] = v.bowFrom[k];
             }
         }
-        peak = std::max(peak, renderScalar(v, b, i));
+        peak = std::max(peak, renderScalar(v, b, i, place));
         if (strings) v.bowAt = (v.bowAt + b.n) % CTL;
     }
     voiceFlush(v);
@@ -1515,12 +1516,14 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             else allDone = false;
             if (vo != v.choirOp) continue;
             const Singer& g0 = ch.singer(0); // (the screen's singer: the first section's)
-            st.speechF1 = g0.f1;
-            st.speechF2 = g0.f2;
-            ch.areaNow(0, st.speechArea, st.speechVelum);
-            st.speechVoice = g0.now.av;
+            auto& pic = picture[v.t];
+            pic.ready = true;
+            pic.f1 = g0.f1;
+            pic.f2 = g0.f2;
+            ch.areaNow(0, pic.area, pic.velum);
+            pic.voice = g0.now.av;
             const Seg& sg = v.segs ? v.segs[std::clamp(ch.segIndex(), 0, std::max(0, v.nsegs - 1))] : rt.lastVowel;
-            std::memcpy(st.speechK, sg.k, sizeof st.speechK);
+            std::memcpy(pic.phone, sg.k, sizeof pic.phone);
             singer = clampf((g0.f1 - 250) / 500, 0, 1) * 2 - 1;
         }
         if (anyV && allDone) v.spDone = true;

@@ -839,6 +839,7 @@ void Engine::turnKnobs() {
 void Engine::renderSpan(int i0, int i1) {
     if (i0 == 0) turnKnobs();
     if (i1 <= i0 || notesOnly) return;
+    for (int t = 0; t < cur->song.nTracks; ++t) picture[t].ready = false;
 #ifndef S88_PORTABLE_SILVERFISH
     g_pcmBank = cur ? &cur->bank : nullptr;
     g_subTap = subTapBuf.empty() ? nullptr : subTapBuf.data();
@@ -917,7 +918,11 @@ void Engine::renderSpan(int i0, int i1) {
             if (tr.lent) continue;
             if (stemBuf && tr.skipStem && tr.mode == MODE_AUDIO) continue;
             const bool hasMat = tr.patch.n9MatAny;
-            if (trackSings(tr, trk[size_t(t)].snd) || tr.nVoicePlaces > 0 || hasMat || tr.free || tr.mode == MODE_AUDIO || instrumentOf(t) || lends(t) || tr.hears) {
+            // An older sound can still be driving the shared SINGER modulation source.
+            bool sings = trackSings(tr, trk[size_t(t)].snd);
+            for (int snd = 0; !sings && snd <= int(tr.sounds.size()) && !tr.sounds.empty(); ++snd)
+                sings = trackSings(tr, snd);
+            if (sings || stageVoices[t] || hasMat || tr.free || tr.mode == MODE_AUDIO || instrumentOf(t) || lends(t) || tr.hears) {
                 serialTracks[size_t(nSerial++)] = t;
             } else {
                 tasks[size_t(nTasks++)] = { [](void* p, int tIdx, int wIdx) {
@@ -952,6 +957,7 @@ void Engine::renderSpan(int i0, int i1) {
         if (anyLent) for (int t = 0; t < cur->song.nTracks; ++t) if (cur->song.tracks[size_t(t)].lent) runOneTrack(t, true);
         for (int t = 0; t < cur->song.nTracks; ++t) if (!cur->song.tracks[size_t(t)].lent) runOneTrack(t, !bus || lends(t));
     }
+    publishTract();
     if (!bus) return;
     consoleBus(i0, i1);
     for (int t = 0; t < cur->song.nTracks; ++t) {
@@ -1359,6 +1365,19 @@ static int mixDest(const char* name) {
     return -1;
 }
 
+void Engine::beginStage(int n) {
+    const Song& S = cur->song;
+    float set[5];
+    for (int k = 0; k < 5; ++k) {
+        const float own = S.stage.value(k);
+        set[k] = own;
+        for (int t = 0; t < S.nTracks; ++t) if (S.tracks[size_t(t)].stageMoves)
+            set[k] += trackMoved(t, stageDest(1 + k), own) - own;
+        set[k] = clampf(set[k], 0, 100);
+    }
+    stageRoom->begin(set, n, S.stage.aspect);
+}
+
 void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     const Song& S = cur->song;
     for (int t = 0; t < S.nTracks; ++t) {
@@ -1424,14 +1443,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     const double stageNowSec = stageSec;
     if (stage != nullptr) {
         stageSec += double(n) / sr;
-        float set[5];
-        for (int k = 0; k < 5; ++k) {
-            const float own = S.stage.value(k);
-            set[k] = own;
-            for (int t = 0; t < S.nTracks; ++t) if (S.tracks[size_t(t)].stageMoves) set[k] += tmove(t, stageDest(1 + k), own) - own;
-            set[k] = clampf(set[k], 0, 100);
-        }
-        stage->begin(set, n, S.stage.aspect);
+        if (!earlyStage) beginStage(n);
     }
     float* const roomL = stage != nullptr ? stage->in.data() : nullptr;
     float* const roomR = stage != nullptr ? roomL + maxBlock : nullptr;
@@ -2044,7 +2056,8 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         const int og = S.outOf(tr); // (section 35: into a bus, or the master)
         StageSource* const src = stage != nullptr && og == S.stage.bus ? stagers[t].get() : nullptr;
         const bool apart = stageOn && kitApart(t);
-        const bool voicesApart = stageOn && tr.nVoicePlaces > 0 && stageVoices[t].get() != nullptr && og == S.stage.bus;
+        StageVoices* const vp = stageVoices[t].get();
+        const bool voicesApart = vp && vp->active && og == S.stage.bus;
         const bool onStage = stageOn && src != nullptr && !apart && !voicesApart && tr.depth >= 0;
         if (tr.place.render != PLACE_OFF && places[t] && !onStage && !apart && !voicesApart) { // PLACE (section 67): the track put around the listener, before its width and pan
             const PlaceSettings& pl = tr.place;
@@ -2060,11 +2073,23 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 float dx, dy, dz; spaceLfoAt(tr.spaceLfo, stageBeats, stageNowSec, dx, dy, dz);
                 sx = clampf(sx + dx, -100, 100); sy = clampf(sy + dy, -100, 100); sz = clampf(sz + dz, 0, 100);
             }
+            const bool handingOver = voicesApart && src->standing();
             src->process(stage->space, sx, sz, onStage, L, R, feed, n, pdc.on ? pdc.wants[og] - pdc.wants[pdc.trackFor[t]] : 0, sy);
             const float gain = muted || !lets(trackThru[t], og) ? 0.f : clampf(level, 0, 200) / 100;
-            if (src->standing()) src->give(feed, gain, roomL, roomR, n);
+            if (handingOver || src->standing()) src->give(feed, gain, roomL, roomR, n);
             if (kitApart(t)) stagePads[t]->give(gain, roomL, roomR, n, sr);
-            if (voicesApart) stageVoices[t]->give(gain, roomL, roomR, n, sr);
+            if (voicesApart) {
+                // The send branches before the inserts and track compensation.
+                // It must wait the entire way to the destination bus.
+                if (auto* line = pdcVoiceSend[t].get()) {
+                    const int wait = std::max(0, (pdc.comp ? pdc.wants[og] : pdc.trackLat[t]) - tr.netLate);
+                    line->run(vp->feed.data(), vp->feed.data() + maxBlock, n, wait);
+                    // Keep the last part of the fade in flight before the
+                    // track source takes over or the part is returned.
+                    if (vp->weight[0] > 0 || vp->blend > 0) vp->pending = wait;
+                }
+                vp->give(gain, roomL, roomR, n, sr);
+            }
             if (onStage || apart || voicesApart) pan = 0;
         }
         const Aim to = aim(pdc.trackFor[t], og, mainL, mainR);
@@ -2878,18 +2903,23 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         extCollectAutomation(S, n, p0, p1);
     }
 
-    // Split voices render before mix(). Start their sends here, then let mix collect them.
-    if (S.stage.here && S.stage.on && stageRoom) {
-        stageBeatsNow = playing ? p0 * .25 : stageSec * S.bpm / 60.;
-        stageSecNow = stageSec;
-        bool ready = false;
-        for (int t = 0; t < S.nTracks; ++t) if (StagePads* vp = stageVoices[t].get()) {
-            std::fill(vp->feed.begin(), vp->feed.end(), 0.f);
-            const auto& q = S.stage;
-            if (!ready) stageRoom->space.set(q.size, q.walls, q.ear, q.mix, q.level, sr, q.aspect);
-            ready = true;
+    // The first source opens the room for everyone. With no split keep
+    // the original timing (after this block's voices have moved routes).
+    earlyStage = false;
+    stageBeatsNow = playing ? p0 * .25 : stageSec * S.bpm / 60.;
+    stageSecNow = stageSec;
+    for (int t = 0; t < S.nTracks; ++t) if (auto* vp = stageVoices[t].get()) {
+        const Track& tr = S.tracks[size_t(t)];
+        if (!S.stage.here || !stageRoom || S.outOf(tr) != S.stage.bus) {
+            if (vp->active) vp->reset();
+            continue;
         }
+        const bool was = vp->active;
+        vp->begin(tr, S.stage.on && !stageVoices[t].due(), stagers[t] && stagers[t]->standing(), sampleClock > 0, sr, n);
+        if (was && !vp->active && pdcVoiceSend[t]) pdcVoiceSend[t]->reset();
+        earlyStage |= vp->active;
     }
+    if (earlyStage) beginStage(n);
     int pos = 0, di = 0, mj = 0, fi = 0;
     const uint64_t end = sampleClock + uint64_t(n);
     const int recT = rs.state > 0 && rs.track >= 0 ? rs.track : -1;

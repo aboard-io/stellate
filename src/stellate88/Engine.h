@@ -347,6 +347,7 @@ struct PadMore {
 /// Send edits through `command` and replace songs with `setSnapshot`. Call
 /// `collectGarbage` on the message thread to release retired snapshots.
 class Engine {
+    friend struct SpaceTest;
 public:
     Engine();
     ~Engine();
@@ -841,10 +842,10 @@ private:
     Voice* steal(Voice& v); // a sounding voice about to be reused fades out from a copy (a ghost) over 4 ms
     const Patch& patchOf(const Voice& v) const;      // the voice's patch (its own moved copy when a route or lane moves a general destination)
     const Patch& basePatchOf(const Voice& v) const;  // the song's
-    float renderVoice(Voice& v, int i0, int i1);
+    float renderVoice(Voice& v, int i0, int i1, float* place = nullptr);
     bool voiceControl(Voice& v, int i, VoiceBlock& b);       // Synth.cpp: a control block (false: the voice ended)
     void hardRestart(int t, int lay = -1); // (lay: a MANGLE operator's layer's voices, docs 30)                                // a driver's hard restart: the track's held notes let go fast (section 24)
-    float renderScalar(Voice& v, const VoiceBlock& b, int i);
+    float renderScalar(Voice& v, const VoiceBlock& b, int i, float* place = nullptr);
     struct Neural9 {
         Engine& engine;
         float renderGroup(Voice* const* vs, int nv, int i0, int i1);
@@ -1113,11 +1114,20 @@ private:
     TrackStrip strips[numTracks];
     Part<StageSource> stagers[numTracks + numBuses]; // THE STAGE (Stage.h): the tracks and the buses that can stand on it, a kit's drums, and the room
     Part<StagePads> stagePads[numTracks];
-    Part<StagePads> stageVoices[numTracks]; // Individual voice 3D placement inside the Space Cube (2..8 voices per track)
+    Part<StageVoices> stageVoices[numTracks]; // Individual voice 3D placement inside the Space Cube (2..8 voices per track)
     Part<StageRoom> stageRoom;
     double stageSec = 0.0; // free-running seconds clock for Space Cube 3D LFOs
     double stageBeatsNow = 0.0, stageSecNow = 0.0;
-    std::vector<float> voiceTmpL, voiceTmpR, voiceFeed;
+    std::vector<float> voiceFeed;
+    bool earlyStage = false;
+    void beginStage(int n);
+    struct TractPicture {
+        float area[44] = {}, velum = 0, voice = 0, f1 = 500, f2 = 1500;
+        char phone[4] = {};
+        bool ready = false;
+    } picture[numTracks];
+    void restTract();
+    void publishTract();
     Part<Spatial> places[numTracks]; // PLACE (section 67): a track's place around the listener, if it is put in one
     LedFilter led;             // the output's LED low-pass (section 68)
     OutputLimit outLimit;      // the output at song.limits' rate and bits
@@ -1269,7 +1279,7 @@ private:
     // ---- PDC (section 69): the delays that line the paths up, made off the audio thread when a song first has an
     // insert with latency (setSnapshot), then kept. Before each track's strip; what waits between two places (busLates); each keyed slot's KEY (InsertPlace::key); a DRUMS track's kit (its own voices at [t][maxPads], each split pad at [t][p]); the loops to the master
     PdcSlot lossTap[numTracks], lossPlayback;
-    Part<PdcLine> pdcTrack[numTracks];
+    Part<PdcLine> pdcTrack[numTracks], pdcVoiceSend[numTracks];
     Part<PdcLine> pdcPad[numTracks][maxPads + 1], pdcLoop;
     std::vector<float> insertDry; // shared scratch for monitoring and delayed bypass
     std::vector<float> pdcKeyBuf;  // 2 * maxBlock: a KEY (and a VOCODER's modulator) delayed for the slot that hears it

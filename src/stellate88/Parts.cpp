@@ -236,7 +236,11 @@ template <class F> void Engine::eachPart(Song& S, F f) {
             if (stands) eachKit(tr, [&](std::vector<Patch>& kit) { for (const Patch& p : kit) apart = apart || p.strip.depth >= 0; });
             f(stagers[t], stands ? 1 : 0, [&] { auto p = made<StageSource>(); p->prepare(sr); return p; });
             f(stagePads[t], stands && drums && apart ? tr.pads() : 0, [&] { auto p = made<StagePads>(); p->at.resize(size_t(tr.pads())); for (auto& q : p->at) q.prepare(sr); p->feed.assign(size_t(2 * maxBlock), 0.f); return p; });
-            f(stageVoices[t], stands && tr.nVoicePlaces > 0 ? tr.nVoicePlaces : 0, [&] { auto p = made<StagePads>(); p->at.resize(size_t(tr.nVoicePlaces)); for (auto& q : p->at) q.prepare(sr); p->feed.assign(size_t(2 * maxBlock), 0.f); return p; });
+            f(stageVoices[t], stands ? tr.nVoicePlaces : 0, [&] {
+                auto p = made<StageVoices>();
+                p->prepare(sr, maxBlock, tr.nVoicePlaces);
+                return p;
+            });
         }
         f(places[t], here && tr.place.render != PLACE_OFF ? 1 : 0, [&] { auto p = made<Spatial>(); p->prepare(sr); return p; });
         // what its sounds have beside their voices: MANGLE operators' layers, a grand's other strings, a sounding board
@@ -283,6 +287,7 @@ template <class F> void Engine::eachPart(Song& S, F f) {
         const bool here = t < S.nTracks;
         Track& tr = S.tracks[size_t(t)];
         line(pdcTrack[t], here, 2);
+        line(pdcVoiceSend[t], here && tr.nVoicePlaces > 0 && S.stage.here, 2);
         for (auto& q : pdcAux[t]) line(q, here && S.auxOn(tr) != 0, 2);
         const int to = here ? S.opOuts(tr) : 0;
         f(opOuts[t], to != 0 && maxBlock > 0 ? 1 : 0, [&] { return made<OpOuts>(maxBlock); });
@@ -508,7 +513,11 @@ void Engine::takeParts() {
         all &= take(places[t]);
         stand(stagers[t], joins);
         stand(stagePads[t], [](StagePads& q) { for (auto& at : q.at) at.join(); });
-        stand(stageVoices[t], [](StagePads& q) { for (auto& at : q.at) at.join(); });
+        // Keep the old positions through the fade, including on removal.
+        auto& split = stageVoices[t];
+        const bool fading = split && split->active && (split->blend > 0 || split->pending > 0) && t < S.nTracks &&
+            S.stage.here && S.outOf(S.tracks[size_t(t)]) == S.stage.bus;
+        all &= take(split, fading && split.due());
         all &= take(trk[size_t(t)].layers);
         all &= take(trk[size_t(t)].piano);
         all &= take(trk[size_t(t)].board);
@@ -540,6 +549,10 @@ bool Engine::takeLines() {
     const auto goOn = [](auto& to, const auto& from) { to.follow(from); };
     const auto line = [&](Part<PdcLine>& p) { all &= take(p, false, goOn); };
     for (auto& p : pdcTrack) line(p);
+    for (int t = 0; t < numTracks; ++t) {
+        if (stageVoices[t].leaving() && stageVoices[t] && stageVoices[t]->active && pdcVoiceSend[t].leaving()) all = false;
+        else line(pdcVoiceSend[t]);
+    }
     all &= take(busLates, false, goOn);
     eachInsert(S, [&](InsertRow& r, int) { for (InsertSlot& s : r) line(s.at->key); });
     for (auto& r : pdcPad) for (auto& p : r) line(p);
@@ -565,13 +578,14 @@ void Engine::readyParts() {
         rackOuts[t].each([&](RackOuts& a) { readyOuts(a, t); });
         places[t].each([&](Spatial& p) { p.prepare(sr); });
         stagePads[t].each([&](StagePads& p) { for (auto& q : p.at) q.prepare(sr); p.feed.assign(size_t(2 * maxBlock), 0.f); });
-        stageVoices[t].each([&](StagePads& p) { for (auto& q : p.at) q.prepare(sr); p.feed.assign(size_t(2 * maxBlock), 0.f); });
+        stageVoices[t].each([&](StageVoices& p) { p.prepare(sr, maxBlock, int(p.at.size())); });
         trk[size_t(t)].piano.each([&](PianoField& p) { p.prepare(sr); });
         trk[size_t(t)].board.each([&](Soundboard& b) { b.prepare(sr); });
         for (auto& p : pdcAux[t]) clear(p);
         for (auto& p : pdcOp[t]) clear(p);
         for (auto& p : pdcPad[t]) clear(p);
         clear(pdcTrack[t]);
+        clear(pdcVoiceSend[t]);
     }
     tableSplice.each([](auto& l) { std::fill(l.begin(), l.end(), 0.f); });
     tableAir.each([](auto& l) { std::fill(l.begin(), l.end(), 0.f); });
