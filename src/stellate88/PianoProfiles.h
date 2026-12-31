@@ -94,3 +94,68 @@ const Knot POL_DEPTH[] = { { 21, 4 }, { 108, 4 } };
 const Profile PROFILE = PIANO_PROFILE;
 } // namespace third_grand
 // ---- (end of third_grand)
+
+// clang-format on
+// Hand-built scale, independent of the grand fits. Dimensions here are
+// design choices. Keep the third grand's felt, action and bridge as stock.
+namespace upright {
+// A 1.36 x .98 m vertical board. A0 runs diagonally across 1.03 x .91 m.
+// Taper back to the plain wire scale. At fixed core and tension the extra
+// winding supplies the mass (Conklin 1996, piano strings). For the stiff
+// string B = pi² EI / (T L²), so the same scale sets both L and B.
+const Knot lengthRatio[] = {
+    {21, .687}, {33, .70}, {45, .81}, {60, .955}, {84, .98}
+};
+
+// Thin plate similarity (Fletcher & Rossing, The Physics of Musical
+// Instruments). At constant thickness, modes go as inverse area. Scale
+// a 1.8 m² board to 1.33 m². At constant Q, T60 falls in the same ratio.
+// The radiation corner varies as inverse linear dimension.
+constexpr double modeScale = 1.35;
+constexpr double cornerScale = 1.162;
+const Knot decay[] = {
+    {85, .76}, {138, .56}, {204, .39}, {222, .41},
+    {244, .35}, {256, .54}, {279, .38}, {309, .395}
+};
+const Knot weight[] = {
+    {85, -19.6}, {138, -2.6}, {204, -6.7}, {222, -7.3},
+    {244, -7.2}, {256, -10.2}, {279, -6.1}, {309, -6.7}
+};
+// Smooth the grand's key-to-key case levels and polarisation ratios.
+// These are voicing choices within the grand tables' measured range.
+const Knot boardDb[] = {{21, 56}, {60, 56}, {108, 64}};
+// Retain the stock tuner's correction to the theoretical stretch
+// where hammer noise masks the highest partials.
+const Knot tune[] = {{21, 0}, {81, 0}, {90, -.9}, {96, -4.2},
+                     {100, -8}, {104, -17.6}, {108, -32.2}};
+const Knot flat[] = {{21, 0}, {108, 0}};
+const Knot sideways[] = {{21, .62}, {48, .49}, {72, .39}, {108, .28}};
+const Knot depth[] = {{21, 1}, {108, 1}};
+
+// Output regulation in dB, independent of the physical parameters.
+// Same trim for both actions. Average the synthetic 256 ms levels at
+// velocities 64 and 100 against a smooth keyboard curve, 12 strokes
+// per key and velocity. The honky-tonk patch has its own overall level.
+constexpr double regulation[88] = {
+    21.7, 22.5, 21.7, 21.8, 22.4, 22.8, 23.1, 22.1, 23.4, 24.8, 23.5,
+    22.4, 22.6, 23.6, 23.0, 23.1, 22.6, 23.1, 22.9, 22.1, 23.3, 23.5,
+    22.7, 20.3, 21.1, 20.7, 20.5, 19.4, 20.3, 20.1, 18.3, 19.0, 18.9,
+    18.4, 16.1, 16.1, 17.1, 16.6, 15.1, 13.4, 14.7, 14.5, 13.8, 12.7,
+    14.3, 14.1, 10.9, 12.7, 13.4, 11.3,  8.8, 11.0, 12.3,  8.1, 10.8,
+    11.8, 11.4,  9.5, 11.4, 11.6,  8.4,  8.9, 10.5,  9.6,  7.4, 10.4,
+     9.2,  8.7, 10.1, 13.7, 12.0, 11.6, 10.6, 11.6, 11.6, 12.4, 12.1,
+    12.4, 13.3, 12.4, 11.8, 11.3, 10.5, 10.0,  8.8,  8.2,  7.4,  6.4,
+};
+
+const Profile PROFILE = [] {
+    Profile p = third_grand::PROFILE;
+    p.BOARD_MODE_T60 = T(decay);
+    p.BOARD_MODE_DB = T(weight);
+    p.BOARD_DB = T(boardDb);
+    p.BOARD_POW = T(flat);
+    p.TUNE_EXTRA = T(tune);
+    p.HORIZ = T(sideways);
+    p.POL_DEPTH = T(depth);
+    return p;
+}();
+} // namespace upright

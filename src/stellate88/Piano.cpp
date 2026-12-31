@@ -321,7 +321,7 @@ const Knot BOARD_DB[] = { { 48, 45.9 }, { 54, 45.9 }, { 57, 42.4 }, { 60, 37.4 }
 // B = exp(BC0 + BC1 (k - 69)) + exp(BC2 + BC3 (k - 69)), inharmonicity() below). The others are in PianoProfiles.h, a
 // namespace each, holding only the tables their own fit wrote: PIANO_PROFILE, written inside a profile's namespace,
 // finds those first and the reference grand's for the rest (C++'s own lookup, outward from the namespace). The
-// tables nobody fits (the scale, the dampers, the knock's bands, the touch) are every profile's. Only Grand 3 is playable.
+// scale and dampers are shared. The upright scales them in design().
 constexpr double BC[4] = { -7.281, 0.0916, -12.103, -0.0829 };
 struct Table { const Knot* t; int n; };
 template <size_t N> constexpr Table T(const Knot (&t)[N]) { return { t, int(N) }; }
@@ -347,11 +347,14 @@ struct Profile {
 // Historical targets remain available only to the offline fitting tool.
 #ifdef PIANO_FIT
 constexpr int GrandProfile=2;
-const Profile* const PROFILES[] = { &REF_GRAND, &second_grand::PROFILE, &third_grand::PROFILE };
+const Profile* const PROFILES[] = {
+    &REF_GRAND, &second_grand::PROFILE, &third_grand::PROFILE, &upright::PROFILE
+};
 #else
 constexpr int GrandProfile=0;
-const Profile* const PROFILES[] = { &third_grand::PROFILE };
+const Profile* const PROFILES[] = { &third_grand::PROFILE, &upright::PROFILE };
 #endif
+constexpr int UprightProfile = GrandProfile + 1;
 constexpr int NPROFILES = int(sizeof PROFILES / sizeof PROFILES[0]);
 #ifndef PIANO_FIT
 const Profile& profileOf(int p) { return *PROFILES[std::clamp(p, 0, NPROFILES - 1)]; }
@@ -525,6 +528,11 @@ void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda, int profile = 0) 
     s.strike = c.posY;
     s.stiff = c.posZ;
     s.detune = std::max(0.0, double(o.detune)) / 12;
+    if (profile == UprightProfile) {
+        // A tuned course still beats slowly. At 42 the outer pair beat
+        // about twice a second at middle C (1200 log2(1 + 2/262)).
+        s.detune = .7 + .30 * std::clamp(double(o.detune), 0., 75.);
+    }
     s.decay = std::clamp(double(o.damp) / 100, 0.0, 1.0);
     s.body = std::clamp(double(o.snap) / 100 + .1*c.player, 0.0, 1.0);
     s.stiff *= 1-.22*c.player*std::clamp((c.note-60)/24.,0.,1.);
@@ -594,7 +602,11 @@ void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda, int profile = 0) 
     n.strike = int(std::clamp(double(c.vel), 0.0, 1.0) * 127 + 0.5); // (THE UNISONS)
     n.yh = 0;
     // the partials below 0.45 of the rate, at most MAXN, and as many as the eigenmodes have room for
-    const int cap = std::min(MAXN, MAXM / (d.strings + 1));
+    // In the shorter scale the high modes crowd beyond the hammer's
+    // passband sooner. Keep 64 in the deep bass, 40 from C3 up.
+    const int budget = std::clamp(136 - 2 * int(d.key + .5), 40, 64);
+    const int limit = profile == UprightProfile ? budget : MAXN;
+    const int cap = std::min(limit, MAXM / (d.strings + 1));
     int np = 0;
     while (np < cap) {
         const double k = np + 1, f = k * n.f0 * std::sqrt(1 + d.B * k * k);
@@ -613,13 +625,14 @@ void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda, int profile = 0) 
     // the mode's shape at the strike, smoothed over the hammer's width
     auto shape = [&](double k) { const double a = k * PI * d.width / (2 * d.L); return s88m::sin(k * PI * d.x0) * (a > 1e-6 ? s88m::sin(a) / a : 1); };
     // the modes not kept still give way under the hammer: at the contact's pace (slower than any of them) each is a
-    // spring, phi^2 / (mass w^2), and together a compliance in series with the felt. Summed to the 512th partial
+    // spring, phi^2 / (mass w^2), and together a compliance in series with the felt. Summed to at least the 512th partial
     // (the rest is under a part in a thousand of it), so the hammer meets the same string at every rate
     // Likewise they pass part of the hammer's force to the bridge as it is applied: over every mode that share is the
     // strike point x0 (the string a lever, its far end the bridge); the modes kept carry theirs, rB is the rest. In
     // the treble, where few partials fit under the rate, it is most of the blow's thump at the bridge
     n.chi = n.rB = 0;
-    for (int i = n.nP; i < 2048; ++i) {
+    const int springs = profile == UprightProfile ? 512 : 2048;
+    for (int i = n.nP; i < springs; ++i) {
         const double k = i + 1, wn = 2 * PI * k * n.f0 * std::sqrt(1 + d.B * k * k), ph = shape(k);
         n.chi += ph * ph / (mass * wn * wn);
         n.rB += (i & 1 ? -k : k) * n.wB * n.wOut * ph / (mass * wn * wn);
@@ -651,7 +664,12 @@ void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda, int profile = 0) 
     n.contactMs = 0;
     // the board, the case, the radiation's high-pass (second order, RADIATE_HZ: a board small against the bass's
     // wavelengths radiates little of it), the lid's low-pass
-    for (int j = 0; j < NBODY; ++j) { bandpass(c.sr, BODY[j].hz, BODY[j].q, n.bA1[j], n.bA2[j], n.bG[j]); n.bG[j] *= float(BODY[j].a); n.bY1[j] = n.bY2[j] = 0; }
+    const double scaleHz = profile == UprightProfile ? upright::modeScale : 1;
+    for (int j = 0; j < NBODY; ++j) {
+        bandpass(c.sr, BODY[j].hz * scaleHz, BODY[j].q, n.bA1[j], n.bA2[j], n.bG[j]);
+        n.bG[j] *= float(BODY[j].a);
+        n.bY1[j] = n.bY2[j] = 0;
+    }
     for (int j = 0; j < NCASE; ++j) { bandpass(c.sr, KNOCK_HZ[j], KNOCK_Q, n.cA1[j], n.cA2[j], n.cG[j]); n.cG[j] *= float(s88m::pow(10.0, knockDb(d.key, j) / 40)); n.cY1[j] = n.cY2[j] = n.cZ1[j] = n.cZ2[j] = 0; } // (THE TWO ENDS: the knock by band)
     n.knockLeft = int(KNOCK_RING_S * c.sr);
     n.cX1 = n.cX2 = 0;
@@ -844,7 +862,9 @@ void freeStrings(Note& n) {
         const Cx A { n.q[i], -(n.v[i] + sgBlow * n.q[i]) / wd }; // q = Re(A e^{(-sig + i wd) t})
         const double wt = (i & 1 ? -k : k) * n.wB * (i==1?n.h2:i==2?n.h3:1.f); // a string's share of the bridge's force
         // (THE BEATS: the bridge's reactance at this partial, mass-like: the admittance's imaginary part negative)
-        const Cx eps = d.eps * et * (admittance(wn) - Cx { 0, d.epsX * (d.epsX != 0 ? s88m::pow(k, d.epsXq) : 0.0) });
+        const double drive = d.profile == UprightProfile ? wn / upright::modeScale : wn;
+        const double reactance = d.epsX * (d.epsX != 0 ? s88m::pow(k, d.epsXq) : 0.0);
+        const Cx eps = d.eps * et * (admittance(drive) - Cx { 0, reactance });
         const int first = nm;
         // the vertical unison: a' = (D - eps 1 1^T) a, D the strings' own (-sig + i w_s). Poles: 1 + eps sum 1/(s - d_s)
         // = 0; the bridge's force is 1^T a, whose residue at each pole is N / (-eps sum 1/(s - d_s)^2), N = sum a0/(s - d_s)
@@ -1202,7 +1222,9 @@ void render(Note& n, strings::Modal* port) {
     n.nOut = CHUNK;
 }
 
-void startGrand3(kind::Mem m, const kind::Ctl& c) { startNote(m, c, c.wave == 1, GrandProfile); }
+void startGrand3(kind::Mem m, const kind::Ctl& c) {
+    startNote(m, c, c.wave == 1, profileOfModel(c.wave));
+}
 #ifdef PIANO_FIT
 void startGrand(kind::Mem m, const kind::Ctl& c) { startNote(m, c, false, 0); }
 void startGrand2(kind::Mem m, const kind::Ctl& c) { startNote(m, c, false, 1); }
@@ -1273,7 +1295,10 @@ float actionTap(float* buf) {
 double inharmonicity(double key, int profile) {
     const double k = std::clamp(key, 21.0, 108.0) - 69;
     const double* c = profileOf(profile).bc; // (PROFILES: the reference grand's are BC, its numbers as they were)
-    return s88m::exp(c[0] + c[1] * k) + s88m::exp(c[2] + c[3] * k);
+    const double b = s88m::exp(c[0] + c[1] * k) + s88m::exp(c[2] + c[3] * k);
+    if (profile != UprightProfile) return b;
+    const double ratio = lin(upright::lengthRatio, key);
+    return b / (ratio * ratio);
 }
 
 // Each octave tuned beat-free on the partials a tuner listens to: the upper note's m-th on the lower's 2m-th, m
@@ -1518,6 +1543,22 @@ Key design(double key, const Settings& s) {
     d.polShare = lin(P.POL_SHARE, k) * lin(P.POL_DEPTH, k); // (THE UNISONS, REFITTED: the grand's own depth)
     d.horizQ = lin(P.HORIZ_Q, k);
     d.polPhase = lin(P.POL_PHASE, k);
+    if (s.profile == UprightProfile) {
+        d.L *= lin(upright::lengthRatio, k);
+        d.gain *= s88m::pow(10., upright::regulation[kr - 21] / 20);
+        d.radHz *= upright::cornerScale;
+        // First-order loss model. Less moving board mass raises
+        // bridge mobility. Assume the same proportional increase
+        // in wire loss from the short, more heavily wound scale.
+        d.sigma *= upright::modeScale;
+        d.eps *= upright::modeScale;
+        d.b3 *= upright::modeScale;
+        d.detune = s.detune;
+        // Over-damper above the hammer, closer to the upper bearing.
+        // For small distances modal speed scales with distance from
+        // the end. At 80% of the distance felt dissipates .8² as much.
+        d.damper *= .64;
+    }
     { // (THE UNISONS, docs/PIANO.md 9.15) between the keys the recording read, a key's own beat about the tables' trend
         double nearest = 99;
         for (int i = 0; i < P.POL_HZ.n; ++i) nearest = std::min(nearest, std::fabs(k - P.POL_HZ.t[i].k));
@@ -1543,7 +1584,9 @@ Key design(double key, const Settings& s) {
     return d;
 }
 
-int profileOfModel(int) { return GrandProfile; }
+int profileOfModel(int wave) {
+    return wave == UprightWave ? UprightProfile : GrandProfile;
+}
 
 Probe probe(const float* mem) {
     const Note& n = *reinterpret_cast<const Note*>(mem);

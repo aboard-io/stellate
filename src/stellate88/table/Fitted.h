@@ -56,7 +56,9 @@ class Fitted<P, std::tuple<>> : public PartsPlayer<std::size(P::voices)> {
             on = false;
         }
     } voices[6];
-    const kind::Model& model = kind::defOf(P::type)->models[P::model];
+    // Piano waves select profiles within a single playing model.
+    static constexpr int modelIndex = P::type == OP_PIANO ? 0 : P::model;
+    const kind::Model& model = kind::defOf(P::type)->models[modelIndex];
     struct Box { wood::Voicing wood; wood::State rings; };
     struct Bare {};
     static constexpr bool strings = Courses<P>::value || P::type == OP_PIANO;
@@ -120,6 +122,8 @@ public:
         for (auto& v : voices) {
             if constexpr (P::type == OP_NET) v.op.netUse = network.use;
             v.op.type = P::type; v.op.wave = P::model;
+            if constexpr (P::type == OP_PIANO && P::model == piano::UprightWave)
+                v.op.detune = 0;
             if constexpr (P::type == OP_BUILT) {
                 v.stop();
                 v.op.inst = P::inst;
@@ -254,7 +258,8 @@ public:
                             f = hz*guitar::ratioOf(fit,p.note,k);
                             loss = guitar::openLoss(fit,course,f);
                         } else {
-                            const auto mode = piano::stringMode(p.note,k,P::model);
+                            const int profile = piano::profileOfModel(P::model);
+                            const auto mode = piano::stringMode(p.note, k, profile);
                             f = hz*mode.ratio;
                             loss = mode.loss;
                         }
