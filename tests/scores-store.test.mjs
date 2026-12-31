@@ -383,6 +383,20 @@ test('a reset retires pending shelf pages and their credits without evicting the
   assert.match(opened.note, /^New — Traditional/);
 });
 
+for (const { prog, gain } of [{ prog: 6, gain: 10.6 }, { prog: 10, gain: 8.1 }]) {
+  test(`opening legacy GM ${prog} pairs the velocity routes with their trim`, async () => {
+    await W.S88L.presetsReady('patches');
+    const patches = W.S88L.presets.patches;
+    const current = W.S88GmTable.patch(prog, { patches });
+    const song = M.initSong(1);
+    const lead = song.tracks[0];
+    lead.patch = { name: current.name, gain, slop: 0, mod: [{ src: 7, amt: 20 }] };
+    W.S88Score.scoreSounds(song, patches);
+    assert.deepEqual(lead.patch.mod, current.mod);
+    assert.equal(lead.patch.gain, current.gain);
+  });
+}
+
 test('a library part keeps its mix and articulation across a change of factory trim', async () => {
   const song = M.initSong(1);
   const lead = song.tracks[0];

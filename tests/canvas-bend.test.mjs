@@ -32,7 +32,7 @@ test('twelve unbent songs, two seconds of stereo each',async()=>{
     "band-afrobeat": "aa4cd9fe142b957afe458be8c596032b35bbb7c4216faa1ad6ef9236cb8c6206",
     "band-bossa": "7bf2452addaef3a6e5056ccb84e389d8873f7eadc4cb5458860e94cd870c3509",
     "band-jazz": "31540cca0c3c66d6a7298d49576cf64e02efb055abeaeedfaaa375d7c3ea66c1",
-    "band-river-road": "75651334bf65c0995c851db27c26345772e316ab3f78097d40f50b684f272ac7",
+    "band-river-road": "54c2de7fe766eca38e334d3d60100a0a9404d46d008241b2ce7985da5b545330",
     "channel-88": "2b73e822310e9b4cf59a80cffc27364ecbc0056a83c5288b16885783767f0494",
     "chant-beat": "9c72b30ecd7f87c7a3d37500a2b0f960759b790db310f04437af96d20f1bf81b",
     "choir": "09f21d40966212e205347d9ecdbeb1c2064cb980131e4f8d420cf89fa7ada966",

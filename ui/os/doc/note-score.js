@@ -191,7 +191,10 @@ X.scoreSounds = function scoreSounds(song, patches, title = '') {
     const patch = sound || root.S88.patch(structuredClone(preset));
     const delta = (old.gain ?? base) - base;
     patch.gain = clamp((preset.gain || 0) + (name === old.name ? delta : 0), -24, 24);
-    if (sound && arranged && (name !== old.name || old.gain === arranged.trim)) patch.gain = arranged.trim;
+    // The mechanical velocity routes and their compensating trim belong together,
+    // including when the wheel identified an older GM part by its preset alone.
+    if (sound && arranged && (name !== old.name || old.gain === arranged.trim || arranged.tweak?.mechanical))
+      patch.gain = arranged.trim;
     tr.patch = patch;
     if ('sound' in tr && tr.sound === old.name) tr.sound = name;
   }

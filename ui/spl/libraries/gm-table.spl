@@ -13,11 +13,11 @@ def _gm_rows()
     ["Honky-tonk Piano", "Honky-tonk", "Keys", "Piano", "model", "Honky-tonk piano, model", 9.6, 0],
     ["Electric Piano 1", "Electric piano 1", "Keys", "Electric piano", "model", "Tine piano, model", 5.8, 0],
     ["Electric Piano 2", "Electric piano 2", "Keys", "Electric piano", "model", "FM piano, 6-op", -1.9, 0],
-    ["Harpsichord", "Harpsichord", "Keys", "Harpsichord and clav", "model", "Harpsichord, model", -1.8, 0],
+    ["Harpsichord", "Harpsichord", "Keys", "Harpsichord and clav", "model", "Harpsichord, model", -1.8, 4],
     ["Clav", "Clav", "Keys", "Harpsichord and clav", "model", "Clav, model", 14.5, 1],
     ["Celesta", "Celesta", "Mallets", "Music box", "model", "Celesta, model", -1.3, 0],
     ["Glockenspiel", "Glockenspiel", "Mallets", "Mallets", "model", "Glockenspiel, model", 18.7, 0],
-    ["Music Box", "Music box", "Mallets", "Music box", "model", "Music box, model", -4.3, 0],
+    ["Music Box", "Music box", "Mallets", "Music box", "model", "Music box, model", -4.3, 4],
     ["Vibraphone", "Vibraphone", "Mallets", "Mallets", "model", "Vibraphone, model", 16.3, 0],
     ["Marimba", "Marimba", "Mallets", "Mallets", "model", "Marimba, model", 3.8, 0],
     ["Xylophone", "Xylophone", "Mallets", "Mallets", "model", "Xylophone, model", 12.5, 0],
@@ -139,8 +139,9 @@ def _gm_rows()
 end
 
 def _gm_unpack(p, r, fams)
-  let fl = r[7]
-  return {prog: p, name: r[0], label: r[1], family: fams[floor(p / 8)], cat: r[2], group: r[3], source: r[4], preset: r[5], trim: r[6], needs_hearing: fl == 1 or fl == 3, refit: fl >= 2}
+  # A mechanical trim assumes two +100 velocity via velocity routes to OP A LEVEL and LEVEL.
+  let fl = r[7] % 4
+  return {prog: p, name: r[0], label: r[1], family: fams[floor(p / 8)], cat: r[2], group: r[3], source: r[4], preset: r[5], trim: r[6], mechanical: r[7] >= 4, needs_hearing: fl == 1 or fl == 3, refit: fl >= 2}
 end
 
 def gm_names_table()

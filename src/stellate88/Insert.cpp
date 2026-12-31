@@ -225,6 +225,8 @@ void InsertProc::reset() {
     if (!clean && gridInput) *gridInput={};
     labDry={}; labLead=-1; labFill=labArrival=0; coldBypass=false; labAsleep=false; labBridge[0]=labBridge[1]=bypassBridge[0]=bypassBridge[1]=0;
     labJoin=0; bypassFresh=true;
+    userCold = false;
+    userFill = 0;
     if(isLab(type)) {
         if(auto line=bypassLine.get()) line->reset();
         bypass=0; prime=0;
@@ -408,9 +410,12 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         ringSpent = r; // (its vectors now the empty ones: freed with the insert. Only ever one: provisionRing asks once)
     }
     if (!pks) pks = packStore.load(std::memory_order_acquire);
-    // A cold lookahead insert starts on its own clock. Only a live
-    // addition has an audible dry signal to fade from (Parts.cpp).
-    const bool startDelayed = s.type == INS_USER && type == INS_OFF && !coldBypass && userDry.get();
+    // A cold lookahead insert starts on its own clock. A live addition
+    // or an initially bypassed slot already has audible input, even on
+    // a bus whose first active effect would normally start at full mix.
+    const bool startAtMix = s.type == INS_USER
+        ? !coldBypass && (whole || (type == INS_OFF && userDry.get()))
+        : whole;
     if (s.type != type) { // a new effect fades in from dry
         if (s.type != INS_OFF) {
             // Live additions and budget reprieves rejoin an audible dry
@@ -427,7 +432,14 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         } else if (!fading()) type=INS_OFF;
     }
     const float target = s.type == INS_OFF ? 0.f : clampf(s.mix, 0, 100) / 100;
-    if ((whole || startDelayed) && s.type != INS_OFF) { wet = target; if(isLab(type)) thru=target>0; whole = false; }
+    userCold = s.type == INS_USER && startAtMix;
+    if (s.type != INS_OFF) {
+        if (startAtMix) {
+            wet = target;
+            if (isLab(type)) thru = target > 0;
+        }
+        whole = false;
+    }
     if (type != INS_OFF) clean = false;
     if (type == INS_LOOPLAB) {
         if (s.type == INS_OFF) { type = INS_OFF; wet = 0; }
@@ -673,6 +685,7 @@ void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Cloc
     // knobs at each one's start). How long a piece may be is the program's (Prog::turn): one that reads a line a sample,
     // so a delay moved glides as a tape does. Held still, the block runs as ever, bit for bit
     const mc::Prog& prog = mcm->prog();
+    const bool firstBlock = !ramp.have;
     ramp.begin(s.p, prog.steps | (prog.late.k >= 0 ? 1u << prog.late.k : 0u));
     const int interval = prog.automation;
     const bool moving = ramp.moving && interval != mc::Prog::STEP;
@@ -680,7 +693,14 @@ void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Cloc
     float kp[mc::NKNOB];
     for (int q = 0; q < mc::NKNOB; ++q) kp[q] = s.p[q];
     const int uLat = microLatency(mcm->prog(), s.p, sr);
-    PdcLine* dryLine = uLat > 0 ? userDry.get() : nullptr;
+    // Keep writing at zero delay so a later knob move has real history.
+    PdcLine* dryLine = userDry.get();
+    if (firstBlock) {
+        // A live addition or replacement has no past. Keep passing input
+        // until both paths have filled, then fade to the delayed signal.
+        userFill = !userCold && dryLine && !dryLine->delay() ? uLat : 0;
+        if (userFill) wet = 0;
+    }
     float dryL[256], dryR[256];
     for (int i0 = 0; i0 < n; i0 += piece) {
         const int m = std::min(piece, n - i0);
@@ -690,13 +710,18 @@ void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Cloc
         float* yr = tw[1];
         // (asleep for longer than that line is long, there is only silence in it: it can wait too)
         const bool dryRuns = dryLine && !(mcm->resting() && uRested.load(std::memory_order_relaxed) >= PDC_CAP && dryLine->delay() == uLat);
+        const int fill = std::min(userFill, m);
+        userFill -= fill;
         if (dryRuns) {
             std::copy_n(xl, m, dryL);
             std::copy_n(xr, m, dryR);
             // A fresh line has no earlier signal to crossfade from. Reading
             // at zero here would let the attack through ahead of the wet path.
-            if (!dryLine->delay() && wet == target) dryLine->hold(dryL, dryR, m, uLat);
-            else dryLine->run(dryL, dryR, m, uLat);
+            if (userCold && i0 == 0 && !dryLine->delay()) dryLine->hold(dryL, dryR, m, uLat);
+            else {
+                if (fill) dryLine->run(dryL, dryR, fill, 0);
+                if (m > fill) dryLine->run(dryL + fill, dryR + fill, m - fill, uLat);
+            }
         }
         mcm->setSide(c.side ? c.side + i0 : nullptr); // (its KEY, the second input: BSIDE)
         if (moving) {
@@ -714,7 +739,7 @@ void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Cloc
             else for (int j = 0; j < m; ++j) { xl[j] -= xl[j] * wet; xr[j] -= xr[j] * wet; }
             continue;
         }
-        for (int j = 0; j < m; ++j) {
+        for (int j = fill; j < m; ++j) {
             const float a = std::isfinite(yl[j]) ? clampf(yl[j], -4, 4) : 0.f, b = std::isfinite(yr[j]) ? clampf(yr[j], -4, 4) : 0.f;
             wet += (target - wet) * wk;
             if (std::fabs(target - wet) < 1e-4f) wet = target;

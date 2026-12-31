@@ -1224,7 +1224,7 @@ declare var S88SongSpl: S88SongSplApi;
 interface GmTableEntry {
   prog: number; name: string; label: string; family: string; cat: string; group: string;
   source: string; preset: string; sound?: string; light?: string; script?: string;
-  trim: number; lightTrim?: number; tweak?: { velLvl?: number; opVel?: number; fine?: number };
+  trim: number; lightTrim?: number; tweak?: { mechanical?: boolean; velLvl?: number; opVel?: number; fine?: number };
   reason: string; needsHearing: boolean; refit: boolean; hearingKind?: string; playabilityFix?: boolean;
 }
 interface GmPatchShape extends Omit<Partial<PatchSettings>, 'lfo' | 'mod'> {

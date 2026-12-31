@@ -637,9 +637,9 @@ test('R1 THROUGH follows the output path exactly once',async()=>{
 });
 
 const latent = {type:'PITCHLAB',on:1,mix:100};
-function inputSong(pdc) {
+function inputSong(pdc, mute = 1) {
   const s = clone(M.song);
-  s.tracks[0].mute=1;
+  s.tracks[0].mute=mute;
   if (pdc) s.tracks[0].inserts=[latent];
   H.eng('stop');
   H.engAudio(.02,0);
@@ -669,6 +669,9 @@ test('R2 input monitor has its own gain',async()=>{
     assert(peak(input(40).subarray(3000))<1e-5);
     H.eng('loopSet',[0,'track',-1]);
     assert(Math.abs(peak(input(40).subarray(3000))-ref)<.0001);
+    inputSong(false, 0);
+    H.eng('loopSet',[0,'track',0]);
+    assert(peak(input(40).subarray(3000))>.01, 'unmuted track 0 monitors the input');
   } finally { H.eng('loopIo',[{monitor:0}]); }
 });
 
