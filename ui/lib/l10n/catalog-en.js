@@ -13632,6 +13632,12 @@ plugins-external-clap = External CLAP
 plugins-external-plugin = External Plugin
 plugins-floating-plugin-windows-run-in-the = Floating plugin windows run in the native app
 plugins-freeze-for-web = Freeze for Web
+plugins-freeze-cancelled = Freeze canceled
+plugins-freeze-stale = Out of date
+plugins-freeze-stale-detail = Notes or settings changed since freeze.
+plugins-freezing = Freezing…
+plugins-cancel = Cancel
+plugins-refreeze = Re-freeze
 plugins-frozen-stem-active-for-web-playback = Frozen stem active for Web playback
 plugins-host-native-clap-au-or-vst3 = Host native CLAP, AU, or VST3 plugins in an isolated sandbox
     worker, or freeze them for Web.
