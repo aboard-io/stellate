@@ -189,6 +189,7 @@ interface S88TakesApi {
   idsOf(s: SongData): number[];
   info(id: number): Take | undefined;
   kept(): Promise<Set<number>>;
+  onForget?(id:number):void;
   forget(id: number): Promise<void>;
   trouble(): string;
 }
@@ -214,12 +215,12 @@ interface S88DawClipsApi {
   inputMeter(t: number): HTMLElement;
   compPanel(body:HTMLElement, g:object, t:number, id:string, room?:boolean):boolean;
   closeComp(body:HTMLElement):void;
+  closeEditors(box:HTMLElement):void;
   draw(...args: unknown[]): void;
   trimPreview(...args: unknown[]): void;
   editor(body: HTMLElement, g: object, t: number, room?: boolean): void;
   compAudition?: {
     lane(id: string): number;
-    clearAll(): void;
     clear(t: number, id: string): boolean;
     toggle(t: number, comp: { id: string; lanes: { name?: string }[] }, i: number, g?: { say?: (s: string) => void }): number;
   };

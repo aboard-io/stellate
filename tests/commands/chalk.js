@@ -30,6 +30,17 @@ module.exports = (H, assert) => {
   const written = t => Cells.clips(M.song, t).flatMap((/** @type {unknown} */ c) => Cells.notes(M.song, t, c)).map((/** @type {{ at: number; note: { o?: number } }} */ h) => ({ at: h.at + (h.note.o || 0) / 100, ...h.note }));
 
   return {
+    async 'chalk: drawing over a repeating SUB keeps its second pass silent'() {
+      await A.chalk.ready();
+      C.exec("song.init",{},{confirmed:true}); const t=1, s=M.song, p=E.sceneOf(s,0).pats[t];
+      const pattern={...s.tracks[t].patterns[p],len:16,notes:[M.note({s:0,n:60})],
+        subs:[{type:'NOTES',s:0,len:16,lo:48,hi:72,sel:0,vars:[{rep:1,notes:[]},{rep:1,notes:[]}]}]};
+      doc.dispatch([O.set(['sections'],[{...s.sections[0],bars:2,repeat:1}]),O.set(['tracks',t,'patterns',p],pattern)]);
+      const attacks=()=>written(t).filter(q=>q.n===60).map(q=>q.at);
+      assert.deepEqual(attacks(),[0]);
+      draw(t,K.stroke(0,[[8,7800,90]]));
+      assert.deepEqual(attacks(),[0]);
+    },
     async 'chalk: every pictured rhythm writes its attacks, including short tuplets and opening rests'() {
       const t=await sheet('drums',{time:100}), R=window.S88Rhythm;
       for(const id of Object.values(R.grids).flat()) {

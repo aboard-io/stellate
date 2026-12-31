@@ -12,7 +12,49 @@ module.exports = (H, assert) => {
     doc.undo(); assert.equal(song(),before);
     doc.redo(); assert.equal(song(),after);
   };
+  /** @typedef {{at:number}} Hit */
+  /** @typedef {{tracks:Record<number,{div:number,patterns:object[],host:{state:{things:{transform?:object}[]}}}>,sections:{bars:number,repeat:number}[],scenes:{pats:number[]}[]}} Fixture */
+  const figure=()=>A.roomSequencers(M.song).find((/** @type {{kind:string}} */ x)=>x.kind==='stepseq');
+  /** @param {object} pattern */
+  function setup(pattern,div=1) {
+    run('seq.add',{kind:'stepseq',track:1});
+    H.write((/** @type {Fixture} */ s)=>{
+      const tr=s.tracks[1]; assert(tr); if(!tr) return;
+      tr.div=div;
+      tr.patterns[0]={...M.newPattern('A',16),notes:[M.note({s:1,n:60})],...pattern};
+      s.sections=[{...s.sections[0],bars:2,repeat:1}];
+      s.scenes.forEach(x=>x.pats[1]=0);
+    });
+  }
   return {
+    'seq: a hand rest stays silent on the second pass'() {
+      setup({hand:[{at:17,notes:[]}]});
+      run('seq.set',{slot:0,key:'dir',value:1});
+      const hits=[...A.figureCycles(figure(),0,32)].flatMap(p=>p.hits.map((/** @type {Hit} */ h)=>p.off+h.at));
+      assert.deepEqual(hits,[14]);
+    },
+    'seq: transformed conditional notes still rest'() {
+      setup({notes:[M.note({s:1,n:60,c:1})]});
+      H.write((/** @type {Fixture} */ s)=>{const grid=s.tracks[T.stands.room(s)]?.host.state.things[0]; if(grid) grid.transform={rows:1,cols:1,tiles:[]};});
+      const hits=[...A.figureCycles(figure(),0,32)].flatMap(p=>p.hits.map((/** @type {Hit} */ h)=>p.off+h.at));
+      assert.deepEqual(hits,[1]);
+    },
+    'seq: chance uses the section origin in track steps'() {
+      setup({notes:Array.from({length:16},(_,s)=>M.note({s,n:60,p:50,c:1}))},2);
+      H.write((/** @type {Fixture} */ s)=>{if(s.sections[0]) s.sections.push({...s.sections[0]});});
+      const s=M.song,p=s.tracks[1].patterns[0];
+      const expected=Reflect.get(window,'S88CellMusic').heard(s,1,p,0,16,{die:[s.seed??1,1,0,64]}).filter((/** @type {{quiet:boolean}} */ h)=>!h.quiet).map((/** @type {{x:number}} */ h)=>h.x/2);
+      assert.deepEqual(figure().sections.find((/** @type {{from:number}} */ q)=>q.from===32).hits.map((/** @type {Hit} */ h)=>h.at),expected);
+    },
+    'seq: spring swing delays the odd steps in the picture'() {
+      setup({});
+      run('room.add',{kind:'mainspring',x:350,y:0});
+      run('seq.plug',{from:1,to:0,kind:'clock'});
+      run('room.set',{slot:1,key:'BEAT',value:0});
+      const even=figure().hits[0].at;
+      run('room.set',{slot:1,key:'BEAT',value:100});
+      assert.equal(figure().hits[0].at,even*1.5);
+    },
     'seq: one undo per patch, no copied notes, unplugged until the machine leaves'() {
       run('stand.put',{t:1,kind:'speaker'});
       const patterns = JSON.stringify(M.song.tracks[1].patterns);

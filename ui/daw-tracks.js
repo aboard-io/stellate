@@ -149,7 +149,6 @@ function headOf({ at, id, cls = '', c, sign, title, number, name, badge, said, o
 const shown = U.lanes ||= new Set();
 /** the kits that are open: a row for each of their drums under them here, and a strip for each beside theirs in the mixer */
 const kits = U.kits ||= new Set(), everyDrum = U.everyDrum ||= new Set(), openComps = U.comps ||= new Set();
-const compSolo = new Map();
 const COMP_COLORS = ['#3566bf', '#27855a', '#b8740a', '#b83e80', '#7350bd', '#1b7d90', '#a93a38', '#555a60'];
 /** (a track that plays another's drums has none of its own to show) @param {number} t */
 const isKit = t => S().tracks[t]?.mode === 3 && midiInto(t) < 0;
@@ -290,12 +289,7 @@ function compRows(t, wide, ppb, put, papers) {
   const T = { rate: id => TK?.info(id)?.rate || 48000, len: id => TK?.info(id)?.frames || 0 };
   const ck = K?.clock ? K.clock(S(), M.tempoMap ? M.tempoMap(S()) : null) : null;
   const aud = W.S88DawClips?.compAudition;
-  const quietComp = comp => {
-    if (aud) { aud.clear(t, comp.id); return; }
-    if (!compSolo.has(comp.id)) return;
-    compSolo.delete(comp.id);
-    C.exec('comp.audition', { id: comp.id }, { at: { track: t }, history: false });
-  };
+  const quietComp = comp => aud?.clear(t, comp.id);
   for (const comp of comps) {
     const headH = 48, laneH = 51;
     const compLeft = (comp.at || 0) / 16 * ppb, compW = Math.max(24, (comp.len || 16) / 16 * ppb);
@@ -322,9 +316,9 @@ function compRows(t, wide, ppb, put, papers) {
           h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': `comp.${comp.id}.remove`, onclick: remove }, msg('recording-delete-the-takes')))),
       row: h('div', { class: 'xrow compbar', 'data-comp': comp.id, style: { height: headH + 'px', width: wide + 'px' } },
         h('span', { class: 'comp-span', style: { left: compLeft + 'px', width: compW + 'px', '--c': color(t) } },
-          `${comp.name || msg('recording-takes')} · ${comp.lanes.length}`)),
+          g.marks.compName(comp,compW))),
     });
-    const solo = aud ? aud.lane(comp.id) : (compSolo.has(comp.id) ? compSolo.get(comp.id) : -1);
+    const solo = aud?.lane(comp.id) ?? -1;
     comp.lanes.forEach((lane, i) => {
       const lc = COMP_COLORS[(lane.col || 0) % COMP_COLORS.length], isSolo = solo === i;
       const cv = h('canvas', { 'aria-hidden': 'true' }), swipeEl = h('i', { class: 'comp-swipe', hidden: true });
@@ -355,14 +349,7 @@ function compRows(t, wide, ppb, put, papers) {
       };
       papers.push(drawLane);
       const audition = (/** @type {Event} */ e) => {
-        let next;
-        if (aud) { next = aud.toggle(t, comp, i, g); }
-        else {
-          next = compSolo.get(comp.id) === i ? -1 : i;
-          if (next < 0) compSolo.delete(comp.id); else compSolo.set(comp.id, next);
-          C.exec('comp.audition', { id: comp.id, ...(next < 0 ? {} : { lane: next }) }, { at: { track: t }, history: false });
-          g.say(next < 0 ? msg('recording-the-parts-you-chose-play') : msg('recording-plays-alone', { name: lane.name }));
-        }
+        const next = aud?.toggle(t, comp, i, g);
         if (e?.currentTarget instanceof Element) {
           e.currentTarget.setAttribute('aria-pressed', String(next === i));
           e.currentTarget.classList.toggle('on', next === i);
@@ -389,35 +376,33 @@ function compRows(t, wide, ppb, put, papers) {
         'data-comp': comp.id,
         'data-lane': i,
         style: { left: compLeft + 'px', width: compW + 'px', '--lc': lc },
-        onpointerdown: e => {
-          if (!e.isPrimary || e.button || W.S88Hold?.several) return;
-          swipe = { id: e.pointerId, start: frac(e) };
-          seg.setPointerCapture?.(e.pointerId);
-          swipeEl.hidden = false;
-          swipeEl.style.left = (swipe.start * 100) + '%';
-          swipeEl.style.width = '0%';
-        },
-        onpointermove: e => {
-          if (!swipe || e.pointerId !== swipe.id) return;
-          const now = frac(e), lo = Math.min(swipe.start, now), hi = Math.max(swipe.start, now);
-          swipeEl.style.left = (lo * 100) + '%';
-          swipeEl.style.width = ((hi - lo) * 100) + '%';
-        },
-        onpointerup: e => {
-          if (!swipe || e.pointerId !== swipe.id) return;
-          const startQ = swipe.start * comp.len, endQ = frac(e) * comp.len;
-          swipe = null; swipeEl.hidden = true;
-          if (W.S88Hold?.several) return;
-          if (Math.abs(endQ - startQ) > 0.02) chooseLane(Math.min(startQ, endQ), Math.max(startQ, endQ));
-          else chooseLane();
-        },
-        onpointercancel: e => {
-          if (swipe?.id === e.pointerId) { swipe = null; swipeEl.hidden = true; }
-        },
         onkeydown: e => {
           if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chooseLane(); }
         },
       }, cv, swipeEl);
+      const cancel = () => {
+        if (swipe && seg.hasPointerCapture?.(swipe.id)) seg.releasePointerCapture(swipe.id);
+        swipe = null;
+        swipeEl.hidden = true;
+      };
+      W.S88Hold.capture(seg, e => {
+        swipe = {id:e.pointerId, start:frac(e)};
+      }, {
+        move(e) {
+          const now = frac(e);
+          swipeEl.hidden = false;
+          swipeEl.style.left = Math.min(swipe.start, now) * 100 + '%';
+          swipeEl.style.width = Math.abs(swipe.start - now) * 100 + '%';
+        },
+        cancel,
+        end(e) {
+          const a = swipe.start * comp.len, b = frac(e) * comp.len;
+          cancel();
+          if (!seg.isConnected) return;
+          if (Math.abs(b-a) >= .02) chooseLane(a,b);
+          else chooseLane();
+        }
+      });
       put({
         h: laneH,
         head: h('div', { class: 'rh sub comp-lane-head', 'data-comp': comp.id, 'data-lane': i, style: { '--c': color(t), '--lc': lc } },
@@ -476,8 +461,6 @@ function head(t, small) {
 W.S88Doc.listeners.push((why, ops) => {
   if (why === 'load' || (ops || []).some(o => o.op === 'set' && (!o.path || o.path.length === 0))) {
     for (const set of [kits, everyDrum, shown, openComps]) set.clear();
-    W.S88DawClips?.compAudition?.clearAll?.();
-    compSolo.clear();
     return;
   }
   for (const o of ops || []) {

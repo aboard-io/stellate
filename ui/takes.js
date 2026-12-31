@@ -474,6 +474,6 @@ if (M) {
   first = Promise.resolve(M.ready).then(async () => { await listKept(); await M.call('audioNext', 1000000 + Math.floor(Math.random() * 0x3F000000)); await M.refreshTakes(); }).catch(() => {}); // (ids of this visit's own: another tab's takes keep theirs)
   if (root.S88Doc) root.S88Doc.listeners.push(() => { for (const id of idsOf(M.song)) if (!info(id) || !kept.has(id) && !shipped(id)) { sync(); return; } });
 }
-root.S88Takes = { ready: () => first, coarse, summarize, picture: id => pictures.get(id) || known?.get(id)?.overview || null, PEAK, outlined, read, part, localPart, stored, whole, heard, inside, put, putDecoded, add, sync, have, lost, file, open, fromFile, idsOf, info, kept: listKept, forget: async id => { pictures.delete(id); await tx('readwrite', (k, p) => { p.delete(IDBKeyRange.bound([id, 0], [id, 1e6])); return k.delete(id); }); kept.delete(id); if (known) known.delete(id); }, trouble: () => trouble };
+root.S88Takes = { ready: () => first, coarse, summarize, picture: id => pictures.get(id) || known?.get(id)?.overview || null, PEAK, outlined, read, part, localPart, stored, whole, heard, inside, put, putDecoded, add, sync, have, lost, file, open, fromFile, idsOf, info, kept: listKept, forget: async id => { root.S88Takes.onForget?.(id); pictures.delete(id); drawn.delete(id); await tx('readwrite', (k, p) => { p.delete(IDBKeyRange.bound([id, 0], [id, 1e6])); return k.delete(id); }); kept.delete(id); if (known) known.delete(id); }, trouble: () => trouble };
 if (root.S88Web) root.S88Web.recordings = root.S88Takes;
 })(window);

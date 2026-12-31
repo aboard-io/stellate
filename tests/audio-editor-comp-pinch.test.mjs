@@ -8,13 +8,13 @@ import { glass } from './gestures/glass.mjs';
 import * as S88DawPicture from '../ui/daw-picture.js';
 import headless from './headless.js';
 
-/** @typedef {{ id: string; lanes: { from: number }[]; parts: { lane: number; q: number }[] }} CompRec */
+/** @typedef {{ id: string; name: string; lanes: { from: number }[]; parts: { lane: number; q: number }[] }} CompRec */
 /** @typedef {{ name?: string; at: number; from?: number; fadeIn?:number; fadeOut?:number; comp?: string }} ClipRec */
 /** @typedef {{ id: string; pats: number[] }} SceneRec */
 /** @typedef {{ mode: number; name: string; clips?: ClipRec[]; comps?: CompRec[] }} TrackRec */
 /** @typedef {{ bpm: number; scenes: SceneRec[]; sections: { scene: string; bars: number; repeat: number }[]; tracks: TrackRec[] }} SongRec */
 /** @typedef {{ ready: Promise<void>; write(fn: (s: SongRec) => void): void }} HarnessHandle */
-/** @typedef {{ song: SongRec; takes: { id: number }[]; call(cmd: string, ...args: unknown[]): Promise<number>; refreshTakes(): Promise<void>; newTrack(i: number, opts: object): TrackRec }} ModelRec */
+/** @typedef {{ song: SongRec; previewPattern(s:SongRec):SongRec; takes: { id: number }[]; call(cmd: string, ...args: unknown[]): Promise<number>; refreshTakes(): Promise<void>; newTrack(i: number, opts: object): TrackRec }} ModelRec */
 /** @typedef {{ U: { audio?: { view?:{span:number;start:number}; clip: number; sel: null; fx: number; gain: number; in: number; out: number; count: number } } }} AppRec */
 /** @typedef {{ undo():boolean; redo():boolean; history:unknown[]; dispatch(ops: unknown[], opts: { label: string }): unknown }} DocRec */
 /** @typedef {{ front(p: object): object; exec(id: string, args: object, opts?: object): unknown }} CmdRec */
@@ -77,17 +77,29 @@ const hour=48000*3600, longId=97001;
 const fit=new Int8Array(4*Math.ceil(hour/4096)).fill(12);
 /** @type {number[]} */
 const sought=[];
+let storing=false, scans=0, partReads=0, bins=0, emptySeeds=0;
+const counted=new Proxy(fit,{get(data,k){
+  if (typeof k==='string' && /^\d+$/.test(k)) bins++;
+  const value=Reflect.get(data,k); return typeof value==="function"?value.bind(data):value;
+}});
 const TK = {
   /** @param {number} id */
   info: id => M.takes.find(t => t.id === id),
   PEAK: 64,
-  picture: (/** @type {number} */ id) => id===longId?fit:new Float32Array(Math.ceil((audioLen / 2) / 64) * 2).fill(0.2),
-  read: async () => {},
+  picture: (/** @type {number} */ id) => id===longId?(storing?null:counted):new Float32Array(Math.ceil((audioLen / 2) / 64) * 2).fill(0.2),
+  coarse:()=>new Proxy(new Int8Array(fit.length),{get(data,key) {
+    if(key==='subarray') emptySeeds++;
+    const value=Reflect.get(data,key);
+    return typeof value==='function'?value.bind(data):value;
+  }}),
+  read: async () => {scans++;throw Error('still storing');},
   outlined: () => {},
   heard: async () => ({ hits: [1200, 12000], tempo: null }),
   /** @param {unknown} _ @param {number[]} hits */
   inside: (_, hits) => hits,
   part: async (/** @type {number} */ id, /** @type {number} */ k) => {
+    partReads++;
+    if (storing) return null;
     if (id!==longId) return pcm;
     sought.push(k);
     return new Float32Array(2*Math.min(65536,hour-k*65536));
@@ -164,10 +176,10 @@ C.front({ track: 0, clip: 0 });
 
 /** @type {unknown[]} */
 const said = [];
-/** @typedef {{ id: string; classList?: { contains?(c: string): boolean }; getAttribute(n: string): string | null; click(): void; querySelector(s: string): FakeEl | null; querySelectorAll(s: string): FakeEl[]; getBoundingClientRect?(): { left: number; top: number; width: number; height: number; right: number; bottom: number }; hidden?: boolean }} FakeEl */
+/** @typedef {{ id: string; textContent:string; style:{getPropertyValue(k:string):string}; classList?: { contains?(c: string): boolean }; getAttribute(n: string): string | null; click(): void; querySelector(s: string): FakeEl | null; querySelectorAll(s: string): FakeEl[]; getBoundingClientRect?(): { left: number; top: number; width: number; height: number; right: number; bottom: number }; hidden?: boolean }} FakeEl */
 /** @typedef {{ clips(t: number, w: number, h: number): FakeEl[] }} DawMarksApi */
 /** @typedef {{ openComps: Set<number>; arrange(box: unknown): FakeEl[] }} DawTracksApi */
-/** @typedef {{ recordings(g: object, t: number): { sections: { body(): FakeEl }[] }[] }} DawVoiceApi */
+/** @typedef {{ recordings(g: object, t: number): { sections: { body(): FakeEl; list:unknown[] }[] }[] }} DawVoiceApi */
 /** @typedef {{ editor(body: unknown, g: object, t: number, compact: boolean): Promise<void>; compAudition?: { lane(id: string): number } }} DawClipsApi */
 /** @typedef {{ made: { recording(body: unknown, g: object): Promise<{ close(): void }> } }} RoomsApi */
 /** @type {DawMarksApi | null} */
@@ -183,6 +195,7 @@ const g = {
   tint: () => '#e8eef9',
   bars: () => 4,
   barWide: () => 120,
+  wideOf: (/** @type {string} */ s)=>s.length*7,
   zoomFor: () => 1,
   starts: () => [0],
   perBar: () => 16,
@@ -225,12 +238,16 @@ marksApi = makeMarks(g);
 trApi = makeTracks(g);
 
 // Comp clip badge in Arrange (daw-marks.js)
-const clipNodes = marksApi.clips(0, 120, 60);
+const narrow=marksApi.clips(0,120,60).find(n=>n.classList?.contains?.('comp-toggle'));
+const clipNodes = marksApi.clips(0, 480, 60);
 const compClipBtn = clipNodes.find(n => n.classList?.contains?.('comp-clip'));
 const compToggleBtn = clipNodes.find(n => n.classList?.contains?.('comp-toggle'));
 assert.ok(compClipBtn, 'comp clip carries .comp-clip class');
 assert.ok(compToggleBtn, 'comp clip renders .comp-toggle header/toggle button');
 assert.equal(compToggleBtn.getAttribute('aria-expanded'), 'false');
+assert.equal(narrow?.style.getPropertyValue('width'),'28px','title ends at the comp boundary');
+assert.equal(narrow?.querySelector('.clip-title')?.textContent,comp.name);
+assert.equal(compToggleBtn.querySelector('.clip-title')?.textContent,comp.name+' · 2');
 compToggleBtn.click();
 assert.ok(trApi.openComps.has(0), 'clicking .comp-toggle expands inline comp lanes');
 
@@ -241,6 +258,7 @@ const arranged = trApi.arrange(box);
 assert.ok(arranged.length === 1);
 const surf = arranged[0];
 assert.ok(surf);
+box.append(surf);
 assert.equal(surf.querySelectorAll('.song-picture').length, 2);
 assert.ok(surf.querySelector(`[data-k="comp.${comp.id}.flatten"]`), 'inline comp header has Flatten');
 assert.ok(surf.querySelector(`[data-k="comp.${comp.id}.remove"]`), 'inline comp header has Delete takes');
@@ -252,7 +270,7 @@ const audBtn = surf.querySelector(`[data-k="comp.${comp.id}.lane.0.audition"]`);
 assert.ok(audBtn);
 audBtn.click();
 assert.equal(M.song.tracks[0]?.clips?.length, 1, 'auditioning lane 0 solos it');
-assert.equal(M.song.tracks[0]?.clips?.[0]?.from, comp.lanes[0]?.from);
+assert.equal(M.previewPattern(M.song).tracks[0]?.clips?.[0]?.from, comp.lanes[0]?.from);
 assert.equal(audBtn.getAttribute('aria-pressed'), 'true', 'audition lamp marks pressed while soloed');
 audBtn.click();
 assert.equal(audBtn.getAttribute('aria-pressed'), 'false', 'second click toggles audition back off');
@@ -261,16 +279,33 @@ assert.equal(audBtn.getAttribute('aria-pressed'), 'false', 'second click toggles
 const seg0 = surf.querySelector(`[data-k="comp.${comp.id}.lane.0"]`);
 assert.ok(seg0);
 seg0.getBoundingClientRect = () => ({ left: 0, top: 0, width: 120, height: 42, right: 120, bottom: 42 });
+for (const escape of [true,false]) {
+  const swipe=dawPage.hand('touch').down(seg0,20,20).move(60,20);
+  if (escape) dawPage.key('Escape');
+  else dawPage.hand('touch').down(seg0,100,20).up();
+  assert.equal(seg0.querySelector('.comp-swipe')?.hidden,true,'cancel clears the swipe immediately');
+  swipe.up();
+  dawPage.wait(32);
+  assert.equal(M.song.tracks[0]?.comps?.[0]?.parts.length,1);
+}
 dawPage.hand('mouse').down(seg0, 30, 20).move(60, 20).move(90, 20).up();
 const partsAfter = M.song.tracks[0]?.comps?.[0]?.parts || [];
 assert.ok(partsAfter.some(p => p.lane === 0 && p.q > 0 && p.q < 4), 'swiping lane selects subrange via comp.choose: ' + JSON.stringify(partsAfter));
 
 // Comp inspector in daw-voice.js recordings card
+assert.ok(C.exec('audio.clip',{k:1},{at:{track:0}}));
 const card = dawVoice.recordings(g, 0)[0];
 assert.ok(card);
 const cardSec = card.sections[0];
 assert.ok(cardSec);
 const cardBody = cardSec.body();
+assert.equal(cardBody.querySelector('.rec-row b')?.textContent,comp.name);
+assert.equal(cardBody.querySelector('.rec-row')?.getAttribute('aria-current'),'true');
+const freeze=()=>D.dispatch([Object(winGet('S88Ops')).set(['tracks',0,'freeze'],{media})],{label:'Freeze'});
+freeze();
+assert.equal(dawVoice.recordings(g,0)[0]?.sections[0]?.body().querySelector('[data-k="rec.comp.flatten"]'),null);
+assert.ok(D.undo());
+assert.ok(C.exec('audio.clip',{k:0},{at:{track:0}}));
 assert.ok(cardBody.querySelector('.rec-comp'), 'recordings card shows inline comp summary');
 assert.ok(cardBody.querySelector('[data-k="rec.comp.flatten"]'), 'recordings card exposes Flatten');
 assert.ok(cardBody.querySelector('[data-k="rec.comp.remove"]'), 'recordings card exposes Delete takes');
@@ -305,13 +340,13 @@ const edAud0 = detail.querySelector(`[data-k="comp.${comp.id}.audition.0"]`);
 assert.ok(edAud0);
 edAud0.click();
 assert.equal(edAud0.getAttribute('aria-pressed'), 'true', 'clip drawer audition solos lane 0');
-assert.equal(M.song.tracks[0]?.clips?.length, 1);
+assert.equal(M.previewPattern(M.song).tracks[0]?.clips?.length, 1);
 edAud0.click();
 assert.equal(edAud0.getAttribute('aria-pressed'), 'false', 'clip drawer audition second click exits audition');
 assert.ok((M.song.tracks[0]?.clips?.length || 0) > 1, 'exiting audition restores multi-part comp clips');
 // Audition lane 0 then click Make one clip: flatten must exit audition BEFORE comp.flatten so it flattens comp parts, not the soloed lane
 edAud0.click();
-assert.equal(M.song.tracks[0]?.clips?.length, 1);
+assert.equal(M.previewPattern(M.song).tracks[0]?.clips?.length, 1);
 /** @type {[string, { lane?: number }, number | undefined][]} */
 const execOrder = [];
 const origExec = C.exec;
@@ -331,6 +366,10 @@ assert.equal(execOrder[1]?.[0], 'comp.flatten', 'comp.flatten runs after exiting
 assert.ok((execOrder[1]?.[2] || 0) > 1, 'comp clips are restored before comp.flatten executes');
 assert.equal(dawClips.compAudition?.lane(comp.id), -1, 'flatten clears audition state');
 
+edAud0.click();
+freeze();
+assert.ok(D.undo());
+assert.equal(dawClips.compAudition?.lane(comp.id),-1,'undo retires the audition lamp');
 // Delete takes inline in Arrange removes the comp
 const rmBtn = surf.querySelector(`[data-k="comp.${comp.id}.remove"]`);
 assert.ok(rmBtn);
@@ -362,6 +401,12 @@ H.write(s => {
   s.scenes.forEach(x => { x.pats = [0]; });
 });
 A.U.audio = { clip: 0, sel: null, fx: 0, gain: -6, in: 2, out: 0, count: 1 };
+freeze();
+const frozen=dawVoice.recordings(g,0)[0]?.sections[0];
+assert.equal(frozen?.body().querySelector('[data-k="rec.tune"]'),null);
+assert.equal(frozen?.list.length,0);
+assert.ok(D.undo());
+assert.equal(marksApi.clips(0,120,60)[0]?.querySelector('.clip-title')?.textContent,'Clip 1');
 pinchHooks.length = 0;
 const edBody = dawPage.el('div');
 dawPage.root.append(edBody);
@@ -394,8 +439,13 @@ assert.equal(D.history.length,zoomSteps,'viewport leaves song history alone');
 M.takes.push(Object.assign({id:longId},{frames:hour,rate:48000,away:1}));
 assert.ok(C.exec('clip.add',{clip:{media:longId,at:8,lock:0}},{at:{track:0}}));
 assert.ok(C.exec('audio.clip',{k:1},{at:{track:0}}));
+// An hour at fit must not visit all 42,188 bins in a narrow strip.
+bins=0;
+marksApi.clips(0,8,60);
+assert.ok(bins<5000,'bounded samples per pixel: '+bins);
 await dawClips.editor(edBody,g,0,false);
 await new Promise(setImmediate);
+assert.equal(wavePinch.stopped,true,'replacing a clip disposes the previous editor');
 assert.deepEqual(sought,[]);
 const longWave=edBody.querySelector('.wave-editor canvas[role="application"]');
 assert.ok(longWave);
@@ -454,6 +504,56 @@ lanesPinch.opts.by(2, 180, 50, 180, 50);
 assert.equal(lanesPinch.opts.can(0.5), true, 'horizontal pinch zoom narrows take lane span');
 recRoom.close();
 assert.equal(lanesPinch.stopped, true, 'room.close() unsubscribes S88Pinch on .rec-lanes');
+
+// A missing tile and a rejected scan must be retried on the next take notification.
+H.write(s=>{s.tracks=[M.newTrack(0,{mode:4,clips:[{media:longId,at:0,lock:0}]})];});
+storing=true;
+const retryBody=dawPage.el('div');
+dawPage.root.append(retryBody);
+const fitReads=partReads;
+const retryRoom=await dawRooms.made.recording(retryBody,g);
+await new Promise(setImmediate);
+const retryPinch=pinchHooks.find(h=>h.el===retryBody.querySelector('.wave-editor canvas[role="application"]'));
+assert.ok(retryPinch);
+assert.ok(scans>0);
+assert.equal(emptySeeds,0,'incomplete peaks never seed a flat tile');
+assert.equal(partReads,fitReads,'Fit waits for progressive peaks without a second PCM scan');
+Object(retryPinch.el).getBoundingClientRect=()=>({left:0,top:0,width:360,height:100});
+const reads=partReads;
+retryPinch.opts.by(65536,0,0,0,0);
+await new Promise(setImmediate);
+assert.ok(partReads>reads);
+const missing=partReads;
+storing=false;
+Object(M).onTakesDrawn();
+dawPage.wait(32);
+await new Promise(setImmediate);
+assert.ok(partReads>missing,'editor rereads unavailable PCM');
+retryRoom.close();
+assert.equal(retryPinch.stopped,true,'closing Recording releases its wave editor');
+
+await dawClips.editor(edBody,g,0,false);
+const forgotten=pinchHooks.at(-1);
+assert.equal(forgotten?.stopped,false);
+Object(TK).onForget(longId);
+assert.equal(forgotten?.stopped,true,'forget releases an open take');
+
+const preview=dawPage.el('canvas');
+dawPage.root.append(preview);
+const short={media,at:0,lock:0};
+storing=true;
+await Object(dawClips).preview(preview,short,'red');
+await new Promise(setImmediate);
+const failed=partReads;
+storing=false;
+Object(M).onTakesDrawn();
+dawPage.wait(32);
+await new Promise(setImmediate);
+assert.ok(partReads>failed,'Voice rereads unavailable PCM');
+const loaded=partReads;
+for(const fn of docObj.listeners) fn('load',[],[],{});
+await Object(dawClips).preview(preview,short,'red');
+assert.ok(partReads>loaded,'new song cannot reuse the old preview');
 
 // ----------------------------------------------------------------------- 2. Safari mic hardening + chunked audioImport (ui/web-backend.js)
 /** @type {{ audio?: object | boolean }[]} */
@@ -680,6 +780,13 @@ vm.runInNewContext(readFileSync(new URL('../ui/takes.js', import.meta.url), 'utf
 /** @type {{ ready(): Promise<void>; heard(id: number, sens: number): Promise<{ hits: number[]; tempo?: { bpm: number } | null }>; putDecoded(meta: object, buf: object): Promise<number> }} */
 const tkTakes = Object(Reflect.get(tkGlobal, 'S88Takes'));
 await tkTakes.ready();
+// Only the source snapshot references 21 and 22. Remap both on reopen.
+const snapshot={media:20,clips:[{media:21}],comps:[{lanes:[{media:22}]}]};
+const saved={tracks:[{bounce:snapshot}],media:[]};
+assert.deepEqual([...Object(tkTakes).idsOf(saved)],[20,21,22]);
+Object(tkCtx.S88).audioIn=async()=>({20:30,21:31,22:32});
+await Object(tkTakes).open(saved);
+assert.deepEqual(snapshot,{media:30,clips:[{media:31}],comps:[{lanes:[{media:32}]}]});
 
 const analysis = await tkTakes.heard(501, 50);
 assert.ok(analysis.hits.length >= 20, 'detected attacks across long take: ' + analysis.hits.length);

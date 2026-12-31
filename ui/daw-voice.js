@@ -83,13 +83,13 @@ function recordings(g, t) {
     g.TR.openClip(clip);
   };
   /** @param {{ name?: string, at?: number, rev?: number, mute?: number, gain?: number, pitch?: number, comp?: string }} cl @param {number} i */
-  const clipName = (cl, i) => cl.name || msg('recording-clip') + ' ' + Units.number(i + 1);
+  const clipName = (cl, i) => (cl.comp && tr.comps?.find(x=>x.id===cl.comp)?.name) || cl.name || msg('recording-clip') + ' ' + Units.number(i + 1);
   const body = () => {
     const input = window.S88DawClips?.inputMeter?.(t);
     const record = g.record && !tr.freeze && btn(msg(g.recording?.() ? 'recording-stop' : 'recording-record'), 'rec.go', () => g.record?.(t));
     const tune = () => { openClip(sel); g.U.tuneClip = t; g.paint(); };
     const top = h('div', { class: 'rec-acts' }, record, input,
-      cur && !cur.comp && btn(msg('clip-editor-tune-notes'), 'rec.tune', tune));
+      !tr.freeze && cur && !cur.comp && btn(msg('clip-editor-tune-notes'), 'rec.tune', tune));
     if (!clips.length) {
       return h('div', { class: 'ly rec-empty' },
         top,
@@ -101,8 +101,9 @@ function recordings(g, t) {
     const list = h('ol', { class: 'ly-list rec-list', 'data-scroll': 'recs' + t }, clips.map((cl, i) => {
       if (cl.comp && clips.findIndex(x => x.comp === cl.comp) !== i) return null;
       const bar = Math.floor((cl.at || 0) / 16) + 1;
-      return h('li', { class: i === sel || cl.comp && cl.comp === cur?.comp ? 'on' : '' },
-        h('button', { type: 'button', class: 'rec-row', 'data-k': 'rec.clip.' + i, 'aria-current': i === sel ? 'true' : null, onclick: () => openClip(i) },
+      const current = i === sel || cl.comp && cl.comp === cur?.comp;
+      return h('li', { class: current ? 'on' : '' },
+        h('button', { type: 'button', class: 'rec-row', 'data-k': 'rec.clip.' + i, 'aria-current': current ? 'true' : null, onclick: () => openClip(i) },
           h('span', { class: 'ly-name' }, h('b', null, clipName(cl, i)), h('small', null, msg('voice-bar', { bar }))),
           !!cl.comp && h('span', { class: 'ly-vtag' }, msg('recording-takes')),
           !!cl.rev && h('span', { class: 'ly-vtag' }, msg('clips-backwards')),
@@ -110,7 +111,7 @@ function recordings(g, t) {
           icon('fwd', 12)));
     }));
     const comp = cur?.comp ? (tr.comps || []).find(x => x.id === cur.comp) : null;
-    const compBox = comp && h('div', { class: 'rec-comp', 'data-comp': comp.id },
+    const compBox = !tr.freeze && comp && h('div', { class: 'rec-comp', 'data-comp': comp.id },
       h('p', { class: 'ly-say' }, `${comp.name || msg('recording-takes')} · ${comp.lanes.length}`),
       h('p', { class: 'ly-say' }, msg('sung-of-a-comp')),
       h('div', { class: 'rec-comp-lanes' }, comp.lanes.map((lane, i) => h('button', {
@@ -141,7 +142,7 @@ function recordings(g, t) {
       compBox, list);
   };
   const controls = [];
-  if (cur && !cur.comp && window.S88Controls?.control) {
+  if (!tr.freeze && cur && !cur.comp && window.S88Controls?.control) {
     /** @param {'gain' | 'pitch' | 'formant'} key @param {string} label */
     const slider = (key, label) => {
       const range = A.CLIP_SETTINGS[key];

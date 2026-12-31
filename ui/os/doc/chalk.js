@@ -1014,7 +1014,7 @@ function write(s,t,before=s,grid={removed:[],added:[]}) {
     const base=src && layered(src,tr.mode===3);
     const pat=base && src.len===size && !pads ? {...base,notes:base.notes.filter(n=>
       !n.ink || !skip(n.ink,mod(n.s-at,len)-n.s))} :
-      material(tr,len,[{pat:base,at,size,dst:0}],at,skip);
+      material(tr,len,[{pat:base,at,size,dst:0,song:d.s,t,k}],at,skip);
     if (removed.size) {
       const damaged=new Set();
       pat.notes=pat.notes.filter(n=>{

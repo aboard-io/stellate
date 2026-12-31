@@ -227,9 +227,12 @@
 .pl .mx-grid > button.off { color:#334956; background:#dee4ea }
 
 /* Inline comp lanes in Arrange (ui/daw-tracks.js, ui/daw-marks.js) and comp inspector (ui/daw-clips.js, ui/daw-voice.js) */
-.comp-toggle { position: absolute; top: 0; min-width: 45px; min-height: 45px; z-index: 2; max-width: calc(100% - 6px); height: 18px; padding: 0 6px; border: 0; border-radius: 3px; background: rgba(25, 41, 54, .82); color: #fff; font: 600 12px/18px "Avenir Next", Avenir, system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer }
-.comp-toggle:hover, .comp-toggle[aria-expanded=true] { background: #192936 }
-.clip4.comp-clip { box-shadow: inset 0 2px 0 rgba(255, 255, 255, .65) }
+.pl .comp-toggle { position: absolute; top: 2px; height: 44px; padding: 0; z-index: 2; text-align: start; pointer-events: none }
+.pl button.comp-toggle .clip-title { pointer-events: auto }
+.pl button.comp-toggle::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 44px; pointer-events: auto }
+.pl .clip-title { position: absolute; inset: 0 0 auto; height: 16px; border-radius: 5px 5px 0 0; overflow: hidden; white-space: nowrap; text-align: start; text-indent: 6px; background: color-mix(in srgb, var(--c), black 20%); color: #fff; font: 600 11px/16px "Avenir Next", Avenir, system-ui, sans-serif; pointer-events: none }
+.pl .clip4 canvas { top: 16px; height: calc(100% - 16px) }
+.pl button.comp-toggle:is(:hover,[aria-expanded=true]) .clip-title { background: var(--pl-ink) }
 .comphead { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-inline: 24px 6px; background: var(--pl-face); border-bottom: 1px solid var(--line, #d5dada); font-size: 12px }
 .comphead .comp-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0 }
 .comphead .comp-actions { display: flex; align-items: center; gap: 3px; flex: none }

@@ -155,7 +155,7 @@ async function room(el, g) {
       passes.replaceChildren();
     }
     detail.hidden=!clip || !!clip.comp;
-    if(detail.hidden) detail.replaceChildren();
+    if(detail.hidden) {editor.closeEditors(detail);detail.replaceChildren();}
     else window.S88DawClips.editor(detail,g,P.t,true);
   }
   const file = h('input', { type: 'file', accept: 'audio/*,.wav,.aif,.aiff,.flac', multiple: true, hidden: true, onchange: e => { files(e.target.files, P.cur); e.target.value = ''; } });
@@ -194,7 +194,7 @@ async function room(el, g) {
     else { const t = msg('recording-record-at-bar', { bar: Math.floor(P.cur / 16) + 1 }); if (time.textContent !== t) time.textContent = t; }
   };
   paint(); requestAnimationFrame(tick); const lost = TK.lost(song()); if (lost.length) say(msg('recording-restoring', { count: lost.length })); TK.sync(); look().then(() => { if (!gone) panel(); });
-  return { paint, keys:()=>false, close: () => { if (rec) stop(); takes.quiet(); gone = true; M.mic.check(); P.input = 'off'; Plain.dragging = false; editor.closeComp(passes); if (M.onTakes === onTakes) M.onTakes = takesWere; } };
+  return { paint, keys:()=>false, close: () => { if (rec) stop(); takes.quiet(); gone = true; M.mic.check(); P.input = 'off'; Plain.dragging = false; editor.closeComp(passes); editor.closeEditors(detail); if (M.onTakes === onTakes) M.onTakes = takesWere; } };
 }
 Rooms.made.recording = room;
 })();

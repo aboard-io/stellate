@@ -446,21 +446,33 @@ function hitsOfThing(s, o, k) {
 function score(s,q,o) {
   const {track} = o.seq, tr = s.tracks[track], speed = clock(s,q,o);
   let at = 0;
-  const cycles = new Map();
+  const cycles = new Map(), div = M._internal.DIV_STEPS[tr?.div ?? 1];
+  // Project before resolving individual passes, as expand() does for playback.
+  const grid = o.transform ? {...o,transform:null,seq:{...o.seq}} : o;
+  const swing = (/** @type {number} */ x) => {
+    if (!speed.swing) return x;
+    const pair=2*speed.period, u=x-pair*Math.floor(x/pair);
+    return x+(2*speed.swing-1)*Math.min(u,pair-u);
+  };
   const cycleOf = (/** @type {Pattern} */ pattern) => {
-    const pass = pattern && !speed.stop && traversal(s,o,pattern,speed.period);
-    const hits = pass ? pass.notes.map((/** @type {Note} */ n) => ({...n, at:n.s + (n.o || 0)/100})) : [];
+    const pass = pattern && !speed.stop && traversal(s,grid,pattern,speed.period);
+    const hits = pass ? pass.notes.map((/** @type {Note} */ n) => {
+      const x=n.s+(n.o||0)/100, at=swing(x);
+      return {...n,at,l:swing(x+(n.l??1))-at};
+    }) : [];
     return {cycleSteps:pass?.period || 16,hits};
   };
   const sections = s.sections.flatMap((sec,k) => {
     const from = at;
     at += sec.bars * (sec.repeat || 1) * 16;
-    const index = E.sceneOf(s,k)?.pats[track], p = tr?.patterns[index];
+    const index = E.sceneOf(s,k)?.pats[track], src = tr?.patterns[index];
+    const p = src && o.transform ? A.transforms.project(s,track,index,src,o.transform) : src;
+    if (p && o.transform) grid.seq.end = o.seq.end>=src.len ? p.len : o.seq.end;
     // A SUB or a conditional note can leave a rest on later passes. Resolve
     // those passes before applying the grid direction, just as on the sheet.
-    if (!speed.stop && p && !o.transform && (p.subs?.length ||
-        p.notes.some((/** @type {Note} */ n) => n.c && n.c <= 3))) {
-      const read = S88CellMusic.reader(s,track,p,{plays:E.playsBefore(s,track,k),die:[s.seed??1,track,index,from]});
+    if (!speed.stop && p && (p.subs?.length || p.hand?.length ||
+        p.notes.some((/** @type {Note} */ n) => (n.p??100)<100 || n.c && n.c <= 3))) {
+      const read = S88CellMusic.reader(s,track,p,{plays:E.playsBefore(s,track,k),die:[s.seed??1,track,index,from/div]});
       const parts = [];
       for (let pos=from, start=0; pos<at; start+=p.len) {
         const notes = read(start,start+p.len).filter(h => !h.quiet).map(({q,x}) => ({...q,s:x-start}));

@@ -321,6 +321,11 @@ function work(region, thing) {
   if (tab === 'lines') return lines(region, thing);
   const box = pane(region, 'draw'), over = h('div', { class: 'over-draw' }), view = tab === 'notes' ? g.notesView() : Where.cards(g, box, () => g.paint());
   region.append(over);
+  function releaseAudio() {
+    if (!box.querySelector('.wave-editor, .rec-wave')) return false;
+    W.S88DawClips.closeEditors(box);
+    return true;
+  }
   return body(box, () => {
     // (while it closes, or another takes its place, it is not the one that is chosen)
     if (!shows(thing.id)) return;
@@ -355,7 +360,10 @@ function work(region, thing) {
     const was = g.MX.says();
     g.MX.draw(box);
     if (g.MX.says() !== was) dock?.paint();
-  }, { id: thing.id, view, region, close() { if (region.contains(W.S88FxFace.now?.el)) W.S88FxFace.close(); } });
+  }, { id: thing.id, view, region, close() {
+    releaseAudio();
+    if (region.contains(W.S88FxFace.now?.el)) W.S88FxFace.close();
+  } }, releaseAudio);
 }
 
 /** an effect opens in the place it is in, over its neighbours there, and nowhere else */
