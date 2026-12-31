@@ -25,7 +25,7 @@ let section = {
       draw: [["square", "x", "y"], ["wave", "z"]],
     },
     "growing-drum": {
-      title: "Variable drum size",
+      title: "A drum that changes size",
       sound: "op:NET.GROWING DRUM",
       of: ["op:NET.GONG LION"],
       riff: "C3!, C3?, _ C3; C3; C3, C3-",

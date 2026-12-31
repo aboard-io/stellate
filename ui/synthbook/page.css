@@ -36,7 +36,7 @@
 .bk-card b { font: 600 19px/1.25 var(--serif); }
 .bk-card > span:last-child { font-size: 15px; line-height: 1.4; color: var(--soft); }
 .bk-card:hover b { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-.bk-thumb { height: 128px; display: grid; place-items: center; overflow: hidden; margin-bottom: 6px; }
+.bk-thumb { height: 128px; display: grid; align-items: center; justify-items: start; overflow: hidden; margin-bottom: 6px; }
 .bk-thumb svg { max-width: 100%; height: 128px; }
 .bk-thumb .sb-svg { width: auto; }
 .bk-mark, .bk-glyph { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

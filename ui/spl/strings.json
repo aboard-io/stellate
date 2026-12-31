@@ -11385,6 +11385,13 @@
    "max": 40
   },
   {
+   "id": "21a9a2b196",
+   "text": "A drum that changes size",
+   "at": [
+    "sounds/digital:28 map:title"
+   ]
+  },
+  {
    "id": "21ad17f736",
    "text": "A chain of waves that also steps in pitch.",
    "at": [
@@ -12456,13 +12463,6 @@
     "racks/brigade-collapse:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "24cc143756",
-   "text": "Variable drum size",
-   "at": [
-    "sounds/digital:28 map:title"
-   ]
   },
   {
    "id": "24d0f03e5d",
