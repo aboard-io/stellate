@@ -46,7 +46,7 @@ The host supplies the listening evidence (`heardSinceLastEdit`), waits for conse
 
 ### Shapes and the views on its map
 
-Open Studios → Generate patterns → Shapes. The triangle and square meet every twelve pulses. Change a corner to a rest, send the figures in opposite directions or vary the notes after their opening. Keep notes writes the performance to a new pattern. An occupied cell keeps its previous music.
+Open Studios. Shapes is under “Generate patterns”. The triangle and square meet every twelve pulses. Change a corner to a rest, send the figures in opposite directions or vary the notes after their opening. Keep notes writes the performance to a new pattern. An occupied cell keeps its previous music.
 
 [The Shapes map](../ui/shapes-map.js) uses `C.surface({placements})` to expose thirteen controls. Seven bind different arguments to one vertex command. `C.surface({goal})` can instead take the actions of a goal. Both retain the song's history, availability checks and live argument ranges. Use a small selection for each job. Rebuilding the entire registry on every playhead tick is expensive.
 

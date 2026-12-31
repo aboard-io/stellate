@@ -5280,7 +5280,8 @@ function layLines(notes, q, step, bar = 0) {
   }
   // (one note at the end, after a short rest, ends the line before it: it has no line of its own to begin)
   const tail = phrases[phrases.length - 1], line = phrases[phrases.length - 2];
-  if (line && tail.length === 1 && tail[0][0].s - Math.max(...line.map(endOf)) < 4) { line.push(...tail); phrases.pop(); }
+  const alone = tail?.length === 1 ? tail[0]?.[0] : undefined;
+  if (line && tail && alone && alone.s - Math.max(...line.map(endOf)) < 4) { line.push(...tail); phrases.pop(); }
   for (const ph of phrases) {
     // where a syllable can be said
     let slots = /** @type {BandPatternNote[][]} */ ([]), last = -99, hurried = 0;
