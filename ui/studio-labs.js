@@ -42,6 +42,8 @@ const APPS = [
   { id: 'synthbook', get title() { return msg('studio-labs-synthbook'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-22-hand-drawn-synthesizers-in-an'); } },
   { id: 'visuals', get title() { return msg('studio-labs-visual-lab'); }, cat: 'VISUAL', col: 'cyan', get about() { return msg('studio-labs-a-picture-and-what-is-done-to-it'); } },
   { id: 'motion', cat: 'LABS', col: 'green', get title() { return msg('yard-title'); }, get about() { return msg('yard-about'); } },
+  { id: 'genre-studio', get title() { return msg('gs-title'); }, cat: 'Play', col: 'amber', get about() { return msg('gs-about'); } },
+  { id: 'shapes', get title() { return msg('shapes-title'); }, cat: 'Play', col: 'amber', get about() { return msg('shapes-about'); } },
   { id: 'life', get title() { return msg('studio-labs-lifelab'); }, cat: 'Play', col: 'green', get about() { return msg('studio-labs-cells-that-live-by-a-rule'); } },
   { id: 'subway', get title() { return msg('studio-labs-harmonic-subway'); }, cat: 'Play', col: 'amber', get about() { return msg('studio-labs-chords-as-stations-ride-a-line'); } },
   { id: 'racks', get title() { return msg('studio-labs-tape-racks'); }, cat: 'RACKS', col: 'red', get about() { return msg('studio-labs-make-a-track-sound-old-or'); } },
@@ -150,6 +152,8 @@ function stopLabs(keep = '') {
     'advance-notice': root.S88AdvanceNotice,
     'weather': root.S88Weather,
     'controls': root.S88ControlsPanel,
+    'genre-studio': root.S88GenreStudioLab,
+    'shapes': root.S88ShapesLab,
     'life': root.S88LifeLab,
     'stellate-85': root.S88Stellate85,
     'synthbook': root.S88Synthbook,
@@ -254,6 +258,8 @@ function mountStudioStage(container, appId, host) {
   else if (id === 'stellate-85') root.S88Stellate85.mount(container, host); // (ui/stellate-85.js)
   else if (id === 'synthbook') root.S88Synthbook.mount(container, host); // (ui/synthbook.js)
   else if (id === 'motion') root.S88YardRoom.mount(container, host); // (ui/yard.js)
+  else if (id === 'genre-studio') root.S88GenreStudioLab.mount(container, host);
+  else if (id === 'shapes') root.S88ShapesLab.mount(container, host);
   else if (id === 'life') root.S88LifeLab.mount(container, host); // (ui/life-lab.js)
   else if (id === 'subway') mountSubway(container, host);
   else if (id === 'racks') mountRacks(container, host);

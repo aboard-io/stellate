@@ -12,6 +12,13 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url)), at = (...p) => path.join(root, ...p);
 /** play: the scripts whose print is compared. guest: the script that writes the sheet and plays a guest's steps. */
 const { stages, wanted } = JSON.parse(fs.readFileSync(at('tools/compose/stages.json'), 'utf8'));
+// Fail at registration, even when listing stages. Rendering tests have their own runner.
+for(const [name,spec] of Object.entries(stages)){
+  for(const line of [...spec.play,...(spec.guest?[spec.guest]:[])]){
+    const file=path.normalize(line.split(' ')[0]).split(path.sep);
+    if(file.includes('browser')) throw Error(name+' registers a browser test. Rehearse the map in Node. See ui/lib/command-graph/skills/rehearsal/SKILL.md');
+  }
+}
 const [part, ...how] = process.argv.slice(2), stage = stages[part], say = t => process.stdout.write(t + '\n');
 
 /** a program run to its end @returns {Promise<{ out: string, err: string, ok: boolean, secs: number }>} */
@@ -36,7 +43,9 @@ const list = () => {
 /** what the players print now, beside what was kept */
 async function play() {
   for (const line of stage.play) {
-    const [file, ...args] = line.split(' '), kept = at('tools/compose/kept', `${path.basename(file, '.cjs')}.txt`);
+    const [file, ...args] = line.split(' ');
+    const key=path.basename(file,'.cjs')+(args.length?'-'+args.join('-').replace(/[^a-z0-9_-]/gi,'_'):'');
+    const kept=at('tools/compose/kept',key+'.txt');
     const r = await run(process.execPath, [at(file), ...args]);
     if (!r.ok) { say(`${line}: it did not get to the end\n${r.out.slice(-800)}\n${r.err.slice(-800)}`); process.exitCode = 1; continue; }
     const failed = r.out.split('\n').filter(x => /\bNOT DONE\b|: ERR\b|^\s*STUCK  |IT IS NOT AS IT WAS/.test(x));

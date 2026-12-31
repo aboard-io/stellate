@@ -1081,7 +1081,8 @@ async function mountRoom(container, roomInfo, host) {
     if (!spec.title) spec.title = title;
     if (!edited) runtime.specCache.set(key, spec);
   }
-  if (!/^(sdk|dsp|study)$/.test(spec.kind)) await root.S88RoomParts.need(spec.kind === 'loop' ? 'loop' : 'lesson'); // (what it is drawn with)
+  if (spec.kind === 'study' || spec.kind === 'dsp') await root.S88RoomParts.need('songs');
+  else if (spec.kind !== 'sdk') await root.S88RoomParts.need(spec.kind === 'loop' ? 'loop' : 'lesson'); // (what it is drawn with)
   // Bail if user navigated away while fetching
   if (runtime.activeKey !== key || runtime.holder.container !== container) return;
   runtime.activeSpec = spec;

@@ -253,13 +253,15 @@ function boot(opts = {}) {
   require(R + 'song-automation.js');
   require(R + 'bridge.js');
   const run = opts.around ? (/** @type {string} */ f) => opts.around(f, () => require(R + f)) : (/** @type {string} */ f) => require(R + f); // (around: tools/later.mjs looks at what each file does)
+  // Node's band module needs the drawers explicitly, even when loaded on
+  // demand. The browser installs them itself in stellate.js.
+  const load = (/** @type {string} */ f) => {
+    const B = run(f);
+    if (f === 'stellate.js' && B.genreBook) { B.setGenres(B.genreBook()); B.usePresets(B.fromDrawers()); }
+  };
   // (S88_LATER=1, or later: as the page has it, the files that wait (ui/later.js) run when something in them is first used)
-  if (opts.later ?? process.env.S88_LATER) { require(R + 'later-index.js'); const L = require(R + 'later.js'); L.trace = opts.later === 'trace'; L.open({ files: OS, run: (/** @type {string} */ f) => { require(R + f); } }); }
-  for (const f of OS) {
-    if (window.S88Later?.waits(f)) continue;
-    if (f === 'stellate.js') { const B = run(f); if (B.genreBook) { B.setGenres(B.genreBook()); B.usePresets(B.fromDrawers()); } continue; }
-    run(f);
-  }
+  if (opts.later ?? process.env.S88_LATER) { require(R + 'later-index.js'); const L = require(R + 'later.js'); L.trace = opts.later === 'trace'; L.open({ files: OS, run: load }); }
+  for (const f of OS) if (!window.S88Later?.waits(f)) load(f);
   const A = window.S88App, O = window.S88Ops, Doc = window.S88Doc, St = window.S88State, X = window.S88Transport;
   if (!opts.around) {
     require(R+'clip-analysis.js');

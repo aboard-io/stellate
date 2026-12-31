@@ -2,9 +2,11 @@
 
 Commands as data, for any program. No dependencies, no build, plain modules.
 
-The **graph** says what can be done. **Help** says what to do next and why a command was refused.
+The **map** (the command graph) says what can be done. **Help** says what to do next and why a command was refused.
 The **hand** shows how a person does it. A **tour** checks that each control works.
 A **rehearsal** asks how well the work goes.
+
+[Rehearse in Node](skills/rehearsal/SKILL.md) with the page closed. Give a hand a goal and a plan, then check the path it takes against real application state. A missing observation is a reason to extend the map. Screenshots and browser automation belong in separate rendering tests.
 
 See [Testing an app with a command graph](TESTING.md) for checks from a single undo to a whole job on a phone.
 
@@ -236,3 +238,108 @@ and `npm test` runs the tests. `node test/page.browser.js` tests the page rules,
 Zoom Atlas has this as a git submodule in `ui/lib/command-graph`, for its pages are served with no build.
 
 The key check with reasons and the walk over a real page are ideas of TinyLittleOffice. The engine comes from Zoom Atlas. MIT
+
+## Give a command map to an interface
+
+`createCommandMap(engine)` describes the public commands as JSON for a zoomable interface, a hand in Node or a custom view. With the cart above:
+
+```js
+import { createCommandMap } from 'command-graph';
+
+const map = createCommandMap(e);
+const item = map.read().find(x => x.key === 'cart:put');
+console.log(item.fields, item.why);
+const stop = map.subscribe(() => console.log(map.read()));
+await map.run(item.key, { n: 3 });
+stop();
+```
+
+An entry's `enabled` and `why` describe running it with the values shown. Leave fields editable when an input is missing. A command's help comes from `doc`. Input properties become fields, and an entire scalar argument is edited as `value`. Choices keep their original JSON values. An engine with its own renderer can also use `createHelp(engine)` to suggest paths.
+
+Supply `{placements}` to choose which controls appear. An array or a function returning one can give the same command several stable keys, translated labels, current field values, group and presentation data. For example:
+
+```js
+const presets = createCommandMap(e, { placements: () => [
+  { key: 'one', command: 'cart:put', bind: { n: 1 }, label: 'One cup', group: 'Tea' },
+  { key: 'count', command: 'cart:put', group: 'Tea', meta: { icon: 'cup' },
+    fields: [{ name: 'n', label: 'Cups', kind: 'number', value: e.slices.cart.tea, min: 0, max: 9, step: 1 }] }
+] });
+await presets.run('one');
+```
+
+`read()` gives detached, frozen items. `run(key, fields, {group})` looks up the placement again, accepts only its editable fields, checks availability with the host and calls the public command. Send one group per drag to undo a gesture in one step. Bindings are fixed, and an explicit `fields: []` hides any remaining inputs. The host owns validation and permissions. An adapter can supply a registry, `can`, synchronous or async `run`, optional `pressed(id, bind)` and `heard` for subscriptions. See [the contract](index.d.ts) and [portable tests](test/map.test.js).
+
+Hosts that compute choices or limits from a bound argument can implement `fields(id, bind)`. The map asks again on submit, even if another view edited the data in the meantime. Return `undefined` for ordinary schema inference.
+
+The default graphical interface lives in Zoom Atlas. With both packages installed:
+
+```js
+import { createCommandAtlas } from 'zoom-atlas';
+const app = createCommandAtlas('#workspace', e); // or pass presets
+// When the host closes:
+app.destroy();
+```
+
+Atlas groups public commands, shows their help and builds a form from the fields. Opening a command only inspects it. A custom view and Atlas can share one map and one undo history. The engine and rehearsals work without Atlas.
+
+### Use the same commands in several views
+
+```js
+import { selectCommands } from 'command-graph';
+const quick = selectCommands(presets, ['one']);
+const editable = selectCommands(presets, item => item.fields.length > 0);
+```
+
+Pass placement keys or a predicate over current items. Each view keeps map order, subscriptions, gesture groups and shared history. If a placement disappears or leaves the selection, an old control gets a refusal when it tries to run. Selection governs presentation only. Other views can still reach the same command, and permissions belong in the host.
+
+## Compiling an editor from source
+
+A recipe editor has two jobs. Project the editable source into controls, and
+build an output from that source. In a print shop, a template might contain
+one label and a copy count. The print proof can contain 48 labels. A template
+edit should reach all 48 copies. Moving one label on the final sheet belongs
+to a separate document. Make the handoff explicit and keep the template.
+
+```js
+import { compileMap, createPreview } from 'command-graph';
+
+const controls = compileMap(engine, {
+  project: () => [
+    { key: 'copies', command: 'press:copies', group: 'Layout' },
+    ...source().copies === 1
+      ? [{ key: 'pair', command: 'press:copies', group: 'Layout', bind: { value: 2 } }]
+      : [],
+  ],
+  views: [{ key: 'sheet', label: 'Print sheet', groups: ['Layout'], role: 'proof' }],
+});
+
+const proof = createPreview({
+  build: snapshot => imposeLabels(snapshot),
+  publish: sheet => queueForNextFrame(sheet),
+  failed: error => report(error),
+});
+const off = controls.subscribe(() => proof.request(structuredClone(source())));
+// When leaving the editor call off() and proof.cancel().
+```
+
+The host supplies the engine, observation, imposition algorithm, scheduler and
+error reporting. A host with its own engine adapter can pass a map factory
+accepting `{ placements }` instead of the engine. The compiler is intentionally
+small. It cannot infer the domain's rules from command names.
+
+* Keep **keys** stable and translate **labels**. A gesture, a button and an
+  agent can share a placement. Supply its bounds and current choices from the
+  same evidence that the command checks. Re-read before invoking it.
+* `viewPlan` is data. By default it has one entry per initial public group.
+  For a changing roster declare the stable views explicitly. Their controls
+  remain live. Recompile to change the set of views. A renderer such as Zoom
+  Atlas can attach a custom editor by role.
+* Give the builder an immutable snapshot including any seed. The queue runs
+  one job at a time, skips superseded work and ignores late replies. Publishing
+  is synchronous. Keep the last good result until the host can switch safely.
+  Cancel invalidates work already running. It cannot retract a result already
+  handed to the host. Use a separate confirmed command to commit the output.
+* Rehearse one source change, a reversal and a delayed reply. Compare the
+  actual proof with the committed output. Check that undo restores the
+  source and that changing a choice changes what is rendered. A changed
+  label alone is weak evidence. See [the print test](test/compiler.test.js).

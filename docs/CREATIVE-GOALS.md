@@ -1,0 +1,114 @@
+# Ten ways to judge Stellate by the music people make
+
+Each challenge starts with a new user and ends with an editable piece. Keep the song, the rendered media, a manual walkthrough, and a rehearsal that changes its mind. The club track and minuet have executable rehearsals. The other eight are briefs for future work.
+
+| Challenge | What the composer does | Evidence worth keeping |
+|---|---|---|
+| 1. Make the room jump | Build a club groove, take away its weight, then land a huge drop. | Compare the two mixes at the same volume. Check the roll, one clear beat, a downbeat with bass and a sustained groove. |
+| 2. Write a first minuet | Write a question in 3/4 and answer it with harpsichord, cello and strings. | Keep a changed opening, hear eight downbeats and compare the two cadences. |
+| 3. Turn a voice memo into a song | Record a short idea, find its pulse, add chords and make a chorus. | Reopen the project and hear the original take in time. Change the tempo and check the downbeats. |
+| 4. Make two melodies talk | Enter a tune, imitate it in a second voice and edit the reply. | Solo each line, then listen together. Mark crossings and let the composer defend a deliberate exception. |
+| 5. Trade phrases in Bayati | Answer an oud with a violin, modulate and return home. | Inspect the pitch contour through the decay. Have a musician judge phrasing and arrival separately. |
+| 6. Turn a kitchen into a drum kit | Sample four objects and perform a beat with a fill. | Each pad recalls its own recording. The fill resolves on beat one and survives save and reopen. |
+| 7. Play an impossible room | Arrange a mechanical percussion duet, move a plate and change the walls. | Match contacts to onsets. Compare the direct sound and decay before and after the move. |
+| 8. Draw a changing piece | Use only shapes to phase two repeating figures and constrain improvisation. | Replay a seed, change one rule, recover the original and compare event traces. |
+| 9. Make a patch breathe | Build a sound from silence, patch a modulator and perform one evolving phrase. | Remove the cable, verify the modulation disappears, undo and compare renders. |
+| 10. Cut a music video by playing it | Trigger film and synthesized feeds with notes and make a glitch wipe land on a chorus. | Compare frame changes with note times and inspect the exported movie after moving the chorus. |
+
+## How the guide works
+
+A goal is a small model of the facts that matter for one job. The song remains authoritative. The model never clones or plays speculative songs. Each action names a live command, required facts, facts it gives or removes, and optional Fluent message IDs for its role in this goal. The same command can have different instructions for different jobs. See [the two-bar break](../ui/tutorials/drop.spl) and [the second pass](../ui/tutorials/bigger.spl).
+
+An example of the interface for a host with a real track and transport follows.
+
+```js
+const C = window.S88C
+const goal = {
+  target: ['heard'],
+  actions: [
+    {id: 'soften', command: 'track.level', args: {t: 0, value: 32}, gives: ['quiet']},
+    {id: 'listen', command: 'transport.from', args: {bar: 0}, requires: ['quiet'], gives: ['heard']}
+  ]
+}
+const controls = C.map({goal})
+const measures = C.goals.measure(goal)
+const advice = C.goals.recommend(goal, fact =>
+  fact === 'quiet' ? window.S88.song.tracks[0].level <= 32 : heardSinceLastEdit)
+```
+
+The host supplies the listening evidence (`heardSinceLastEdit`), waits for consent, applies one suggestion and observes again. The club card uses the existing note editor to bind the correct part and track before writing notes. A custom availability predicate can check a gesture that has no current selection yet. Future availability is predicted from declared facts. Incorrect declarations can still lead to bad advice. Always test live commands and their consequences.
+
+### Three degrees of control
+
+- Use `C.goals.render(actions,width,S88Plain.goalKit(send))` to get rows of existing controls. The host mounts the rows and supplies a gesture handler. It re-renders on size, language or state changes. The layout preserves order and groups, minimizing rows and then wasted width for the supplied minimum sizes and an eight-pixel gap.
+- Provide a named widget such as `circle` on an action and add a matching `{min,draw}` entry to the kit. The club guide uses this for the suggested edit and its manual alternative.
+- For a fully custom canvas, read `C.map({goal})` and map gestures directly. Keep keyboard and screen reader equivalents. Preserve the same command IDs, translation keys and evidence checks.
+
+### Shapes and the views on its map
+
+Open Studios → Generate patterns → Shapes. The triangle and square meet every twelve pulses. Change a corner to a rest, send the figures in opposite directions or vary the notes after their opening. Keep notes writes the performance to a new pattern. An occupied cell keeps its previous music.
+
+[The Shapes map](../ui/shapes-map.js) uses `C.surface({placements})` to expose thirteen controls. Seven bind different arguments to one vertex command. `C.surface({goal})` can instead take the actions of a goal. Both retain the song's history, availability checks and live argument ranges. Use a small selection for each job. Rebuilding the entire registry on every playhead tick is expensive.
+
+A view names a selection of the map. [Zoom Atlas](LIBRARY.md#give-a-map-more-than-one-view) turns those names into places and owns their lifetime. The [instrument](../ui/shapes-lab.js) adds the geometric drawing, live pulse and compact kit controls. Zoom out to reveal the other four views. Atlas generates their editors from the same bindings. Changing views keeps the music playing. Leaving the lab stops its preview.
+
+Run `node tools/rehearse.mjs shapes` to compare a player using keys, one discovering the controls and one restricted to the four generated views. They try the same five tasks. The rehearsal verifies the retained notes, plays the pattern offline and saves the song and WAV under `build/shapes`. [The editable script](../ui/spl/examples/shapes.spl) is a separate example with a rest in the triangle.
+
+### What quality means here
+
+Breadth-first traversal counts declared actions. Reverse reachability identifies states that cannot reach a finish. A bridge is a command whose removal destroys every successful route. A dead end is an unfinished state without a state-changing edge. An unused action can indicate an impossible prerequisite or an unnecessary control. These measures adapt Appenjoyer's command measures to combinations of musical facts. State expansion stops at 2,048 states by default. A truncated analysis withholds negative conclusions.
+
+Use the shortest path as a baseline for effort. Report musical outcomes, user effort and reachability separately. A loud transient alone cannot establish a good drop.
+
+## Goal, plan, map and path
+
+- A **goal** says what success sounds like and what can be verified in the song. For the minuet, return to the opening idea, then land on G after leaving the first phrase open on D.
+- A **plan** is an example attempt, including moments to hold a suggestion back. One example cannot establish a prerequisite.
+- The **map** exposes actions, their arguments, availability, effects and help. Use `C.map({goal})` for one goal or `C.map()` for the whole registry. The older `C.graph` spelling remains an alias for existing clients.
+- A **path** is a route from current evidence toward a goal. Ask again after an edit, a refusal or Undo. The person chooses the next change.
+
+Appenjoyer's runtime sketcher (packages/runtime/engine/src/sketch.ts) compares successful and refused attempts. In a music lesson withholding a suggestion is a teaching choice. A composer can still add strings before writing a melody. The [path drafter](../ui/os/core/goals.js) only proposes a prerequisite when examples differ in one fact and all successes agree. Unexplained examples are returned for review. The inputs assume a closed vocabulary of known facts.
+
+### What the minuet generates
+
+[Two authored plans](../ui/tutorials/minuet.spl) give both orders for adding lower voices and both orders for resolving them. Each `{wait:"copy"}` is a negative example at that place in the plan. The drafter infers that copying needs both voices. The planner can combine the choices into four complete paths. The card binds checks to commands, targets the right clip, prepares a private copy when necessary, looks up localized teaching text and lays out controls. Each press materializes the actual note arguments against the current song so the opening survives. The musical examples, copy, checks, planning examples and reusable card layout are authored.
+
+### Rehearse with the page closed
+
+Run `node tools/rehearse.mjs minuet`, `node tools/rehearse.mjs club` or `node tools/rehearse.mjs goals`. The [lesson hand](../tools/compose/rehearse-lesson.mjs) uses the card’s binder, controls as data and real commands. It chooses an alternative, undoes a suggestion, writes an independent opening for the minuet and compares the two phrases. It uses offline audio as evidence that a listening action produced sound. This cannot prove a person heard or liked it. Songs, WAV files and measurements go under `build/minuet` and `build/club`. A visual inspection is outside this loop. If evidence is missing, expose it on the map.
+
+### Combining goals
+
+Use `C.goals.compose(parts,actions)` to combine requirements, preferences, human review questions and priorities. Conflicting dimensions such as two simultaneous meters need a decision. Assign each to a separate passage or choose one. Assessment reports missing facts, unknown requirements and pending review separately. Suggestions protect achieved goals and preferences first, then favor shorter paths, author priority and useful gains.
+
+[The genre rehearsal](../tools/compose/rehearse-goals.mjs) projects meter and preferred pace from existing genres. It combines four examples with D Bayati, checks the song and Undo, and leaves phrasing to a listener.
+
+### What a genre studio can infer
+
+Open `#lab:genre-studio/in` and choose **Edit genre**. The [recipe compiler](../ui/genre-studio-recipe.js) builds a map over the genre draft. It takes the core players, their priorities, meter, scale degrees, chord cycles, variations, form and performance dials from genre data. The shared renderer provides the control types, layout, gestures and picker. No genre needs its own screen.
+
+**Hear arrangement** plays a temporary song. The first edit to a generated pattern keeps that take’s motif for its player. A variation changes how a section uses the pattern. Editing the pattern updates every use. During playback the last good take keeps playing while the next take builds. Only the newest result enters the next-bar queue. Selecting a named patch or kit pins that player’s choice across takes. **Save genre** keeps the reusable source under Yours. **Compile to Arrange** replaces the song with this take after confirmation. Edits in Arrange belong to that song. Compiling again does not merge those edits into the genre.
+
+Command Graph's `compileMap` binds live placements and a stable view plan. Atlas maps the genre role to the shared pattern editor. Stellate chooses the musical roles, pitches, ranges, defaults, section rules and transformations. Command Graph's `createPreview` discards stale builds. Stellate owns the next-bar audio handoff and the single temporary undo step. See [Compiling a workspace](LIBRARY.md#compile-a-workspace-for-a-task) for an example outside music.
+
+Run `node tools/compose/rehearse-genre-recipe.mjs --engine` to compare a live instrument swap with unchanged playback in the browser audio engine. Run `node tools/rehearse.mjs genre-recipe` to measure what changes in the rendered score, including save and reload. Run `node tools/compose/rehearse-genre-recipe.mjs --catalog` to check placement keys and controls across the catalog as well.
+
+### Studying a compiled score
+
+The [score map](../ui/genre-studio-map.js) and its [musical goals](../ui/genre-studio-music.js) remain available for headless rehearsals on a realized song. These operate on notes and clips after compilation.
+
+- At a section ending, ask the harmony reader to classify the last chord change. Verify the bass on both downbeats in the correct passes of its pattern. Offer a single change to the final melody note to emphasize the root. This is one possible ending. Other chord tones can work too.
+- For a maqam, find a phrase to its resting degree and a way home on the theory shelf. Try lower phrases of other maqamat from that shared note. Require a distinct pitch and the exact sounding cents on existing keys. Rank by the number of changed pitches and then the widest interval. The route is an experiment for a listener to judge. This ranking cannot establish customary melodic practice.
+- Each press goes through the map. Inspect `studio.ideas(studio.read())` for the listening action, optional change, observed pitches, target and remaining path. The editor rechecks each step after Undo. Shared patterns, ambiguous final attacks and occupied response windows limit what it can safely offer.
+
+Run `node tools/rehearse.mjs musical-goals` for the two goals in four scores. Run `node tools/compose/rehearse-musical-goals.mjs --catalog` for coverage at seed 88 or use `--audio` for before and after WAVs. The catalog counts scores with at least one recognized goal separately from scores with an available change. A score can have both cadence types.
+
+### Writing less genre code
+
+`S88GenreSpl.write(S88GenreSpl.compact(map))` condenses the explicit choices in a genre definition. Keep a file's comments and separate reading when replacing its definition. The compiler expands these choices before applying inheritance.
+
+- `mode: "bayati"` shares one scale between chords and tune. Override either with `scale` or `tune_scale`.
+- `harmony: {cycle: [1, 4, 5, 1], bridge: [6, 2, 5, 1]}` shares a cycle while keeping the bridge distinct.
+- `{again: "First strain", times: none, tempo: [100, 88]}` recalls an earlier, uniquely named section, clears its repeat count and changes its tempo.
+
+Keep the genre's musical choices explicit. The test in `tests/genre-spl.test.mjs` parses the shorter scripts and compares every resolved field, including explicit defaults that override a parent.

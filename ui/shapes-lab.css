@@ -1,0 +1,40 @@
+.sh-atlas { height: 100dvh; min-width: 0; overflow: auto }
+.sh-lab.pl {
+  --sheet: #f8f6ef;
+  container-type: inline-size;
+  background: var(--sheet);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 100%; gap: calc(2 * var(--mod)); padding: calc(4 * var(--mod)) var(--mod);
+}
+.sh-stage {
+  --side: clamp(84px,min(30cqi,44vh),384px);
+  display: flex; gap: max(52px,calc(var(--side) * 0.42)); padding: 24px;
+}
+.sh-figure { --ink: #ba431b; position: relative; width: var(--side); height: var(--side) }
+.sh-figure + .sh-figure { --ink: #076c6a; transform: scale(.84) }
+.sh-figure svg { width: 100%; height: 100%; overflow: visible; stroke: var(--ink); stroke-width: 1.2; fill: var(--ink); fill-opacity: .09 }
+.sh-figure .sh-corner {
+  position: absolute; transform: translate(-50%,-50%); display:grid; place-items:center;
+  width: 54px; height: 54px; padding: 0; border-radius: 50%; background: none; box-shadow: none; touch-action: manipulation;
+}
+.sh-corner::before {
+  content: ''; box-sizing: border-box; width: clamp(22px,4cqi,36px); aspect-ratio: 1; border-radius: 50%;
+  background: var(--sheet); border: 3px solid var(--ink); box-shadow: 0 0 0 4px var(--sheet);
+}
+.sh-corner[aria-pressed=true]::before { background: var(--ink) }
+.sh-corner:hover::before { outline: 1px solid var(--ink); outline-offset: 4px }
+.sh-corner.on::before { outline: 3px solid var(--ink); outline-offset: 6px }
+.sh-pulses, .sh-controls, .sh-controls > div { display: flex; align-items:center; justify-content:center; gap:var(--mod); flex-wrap:wrap }
+.sh-pulses { gap: 10px; margin-top: var(--mod) }
+.sh-pulses i { width: 7px; height: 7px; border-radius: 50%; background:#b8b7b1 }
+.sh-pulses i:first-child { outline: 1px solid var(--pl-soft); outline-offset: 2px }
+.sh-pulses i.on { background:var(--pl-ink); transform:scale(1.35) }
+.sh-hint, .sh-status { text-align: center; color: var(--pl-soft); min-height: 1.4em }
+.sh-controls { margin-top: var(--mod); gap: calc(2 * var(--mod)) }
+.sh-controls .rg { width: min(210px,86cqi); --c: #076c6a }
+.sh-controls button[aria-disabled=true] { opacity: .55; cursor: help }
+@container (width < 640px) {
+  .sh-controls { flex-direction: column }
+  .sh-controls > div { max-width: 100% }
+  .sh-stage { gap: 48px }
+}

@@ -208,7 +208,8 @@ function beginner() {
     ['Hold a low A', () => hold(1, 4, low), notes],
     ['Hear the full beat', hear()],
     ['Shorten the opening', shorter, '[data-k=grip0]'],
-    ['Make three parts', parts(2), add],
+    ['Make a copy for the break', parts(1), add],
+    ['Bring the beat back', parts(1), add],
     ['Take out the bass', async () => { await different(); await tap([2], low); if (PHONE) await press('Remove'); else await page.keyboard.press('Backspace'); }, only],
     ['Clear the kick row', async () => { await different(); await row('kick', 'Clear the row'); }, only],
     ['Build a snare roll', () => tap([...beats, 17, 19, 21, 23, 25, 26, 27, 28], 2), '[data-k=row1]'],
@@ -232,6 +233,7 @@ function beginner() {
           await drag([a.x, y], [end + 8, y]);
         }
       }, '[data-k=loud]'],
+      ['Give the roll a bright edge', () => tap([17, 18], 5), '[data-k=row4]'],
       ['Speed up the repeats', button('Add Dropify'), '[data-k=sec1]'],
       ['Count the gap', async () => {
         // (where the step before says that a transition is, and what the page then calls it)
@@ -242,7 +244,7 @@ function beginner() {
       ['Add a backbeat', () => tap([5, 13, 21, 29], 3), '[data-k=row2]'],
       ['Choose a chord stab', sound('Rave chord stab', 'Keys'), replace],
       ['Place the stab', async () => { await different(); await tap([1], 57); }, only],
-      ['Let the drop run', button('Give the drop 4 bars'), '[data-k=sec2]'],
+      ['Let the drop run', button('Extend to four bars'), '[data-k=sec2]'],
       ['Hear the difference', hear(3, 5)],
     ],
     return: [
@@ -299,26 +301,21 @@ function beginner() {
     ],
     minuet: [
       ['Count in three', button('Set 3/4 time'), PHONE ? '[data-k=song]' : '[data-k=metre-menu]'],
-      ['Set the tempo', tempo(96), bpm],
-      ['Choose G major', async () => { await bar('key-menu', 'Key and scale…'); await choose('G'); await away(); }, PHONE ? '[data-k=song]' : '[data-k=key-menu]'],
-      ['Choose the harpsichord', sound('Harpsichord, model', 'Keys', 'Harpsichord'), replace],
       ['Outline the G chord', () => tap([1, 5, 9], s => ({ 1: 67, 5: 71, 9: 74 }[s])), notes],
       ['Count through the gap', hear()],
       ['Finish the question', async () => { await tap([13, 17, 21, 25, 29, 33, 37], s => ({ 13: 74, 17: 72, 21: 69, 25: 67, 29: 71, 33: 67, 37: 66 }[s])); await hold(41, 48, 69); }, notes],
-      ['Choose the cello', sound('Cello, model', 'Bass', 'Cello'), replace],
       ['Descend to D2', async () => { for (const [i, n] of [43, 42, 40, 38].entries()) await hold(12 * i + 1, 12 * i + (PHONE ? 10 : 12), n); }, notes],
-      ['Choose the strings', sound('String quartet, model', 'Lead', 'String quartet'), replace],
       ['Hold a common note', async () => { for (const [i, n] of [62, 62, 59, 62].entries()) await hold(12 * i + 1, 12 * i + (PHONE ? 10 : 12), n); }, notes],
       ['Copy the phrase', parts(1), add],
       ['Answer on G', async () => {
         await different();
         for (const [s, a, b] of [[13, 74, 76], [17, 72, 74], [21, 69, 72], [25, 67, 74], [29, 71, 69], [33, 67, 66]]) await pull([s, a], [s, b]);
-        for (const [s, n] of [[37, 66], [41, 69]]) { await tap([s], n); await press('Remove'); }
+        for (const [s, n] of [[37, 66], [41, 69]]) { await tap([s], n); if(PHONE) await press('Remove'); else await page.keyboard.press('Backspace'); }
         await hold(37, 48, 67);
       }, only],
       ['End the bass on G', async () => { await different(); for (const [s, a, b] of [[14, 42, 40], [26, 40, 38], [38, 38, 43]]) await pull([s, a], [s, b]); }, only],
       ['Resolve C to B', async () => { await different(); for (const [s, a, b] of [[14, 62, 60], [26, 59, 60], [38, 62, 59]]) await pull([s, a], [s, b]); }, only],
-      ['Compare the endings', hear(4)],
+      ['Compare the endings', hear()],
     ],
     mirror: [
       ['A new scene', () => press('Add'), 'button:text-is("Add")'],
@@ -394,7 +391,12 @@ function beginner() {
         await act();
         // (what was made is heard before the next step comes by itself. That is waited for on the third step and the last; else Next is pressed)
         const own = i === 2 || i === LESSONS[id].length - 1;
-        if (!own) { await page.waitForFunction(n => { const { at, won } = window.S88TutorialCard.now; return won || at > n; }, i, { timeout: 20000 }).catch(() => {}); if (await page.evaluate(n => window.S88TutorialCard.now.at === n && window.S88TutorialCard.now.won, i)) await go(page.locator('.tcard [data-k=tnext]')); }
+        if (['drop','bigger','minuet'].includes(id)) {
+          const next=page.locator('.tcard [data-k=tgo]');
+          await next.waitFor({timeout:30000});
+          await go(next);
+        }
+        else if (!own) { await page.waitForFunction(n => { const { at, won } = window.S88TutorialCard.now; return won || at > n; }, i, { timeout: 20000 }).catch(() => {}); if (await page.evaluate(n => window.S88TutorialCard.now.at === n && window.S88TutorialCard.now.won, i)) await go(page.locator('.tcard [data-k=tnext]')); }
         await page.waitForFunction(n => { const { at, phase } = window.S88TutorialCard.now; return at > n || phase === 'end'; }, i, { timeout: 60000 })
           .catch(async () => assert.fail('it did not see that it was done: ' + await page.locator('.tcard .tfar').innerText() + ' ' + await page.evaluate(() => { const { U, patAt } = S88Surface.page.g; return S88.song.tracks[U.t].patterns[patAt(U.k, U.t)].notes.map(n => n.s + 1 + ':' + n.n + '/' + n.l).join(' '); })));
       } catch (e) { if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/failed-${id}${PHONE ? "-phone" : ""}.png` }); throw new Error(at + ': ' + e.message, { cause: e }); }

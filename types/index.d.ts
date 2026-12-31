@@ -1,10 +1,15 @@
 // The public names of Zoom Atlas. What is not here is not public. docs/LIBRARY.md says why it is as it is.
 import type { Atlas, AtlasOptions } from './atlas.js';
+import type { CommandAtlas, CommandAtlasOptions, CommandRows, CommandSource, Mappable } from './command-map.js';
 import type { EditableSource, Item, RowMap, Source, TreeMap } from './data.js';
 import type { Plugin, PluginName, Written } from './plugin.js';
 import type { Shell } from './shell.js';
 import type { Theme } from './theme.js';
 
+/** Open the public commands of an engine or map in a live Atlas. Zooming alone never runs a command. */
+export function createCommandAtlas(el: string | HTMLElement, source: Mappable, options?: CommandAtlasOptions): CommandAtlas;
+/** Project the same commands into grouped rows for headless layout or a custom renderer. Call close() to detach. */
+export function fromCommands(source: Mappable, options?: CommandRows): CommandSource;
 /** Mount a zoomable atlas in the specified element or selector. */
 export function createAtlas(el: string | HTMLElement, o: AtlasOptions): Atlas;
 /** Each of these three checks what it is given, freezes it and gives it back */
@@ -32,6 +37,7 @@ export { AtlasError } from './fault.js';
 export type * from './atlas.js';
 export type * from './body.js';
 export type * from './command.js';
+export type * from './command-map.js';
 export type * from './data.js';
 export type * from './fault.js';
 export type * from './pen.js';

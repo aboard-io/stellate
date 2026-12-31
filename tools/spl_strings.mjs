@@ -119,6 +119,8 @@ export function wordsOf(/** @type {string} */ src, kind = '') {
       case 'lit': if (words && e.ty === 'str' && /[A-Za-z]{2}/.test(e.v)) out.push([e.v, lineOf(e.v, line), how]); return;
       case 'say': case 'fail': walk(e.e, line, true, e.k); return;
       case 'map':
+        // A guided step names Fluent messages. Never rewrite those IDs on translated deploys.
+        if (kind === 'tutorials' && e.kv.some(/** @param {[string, unknown]} pair */ pair => pair[0] === 'fact')) return;
         for (const [key, v] of e.kv) {
           const named = WORDS.has(key) || HINT_MAPS.has(key) ||
             (kind === 'sounds' && ['say', 'dials', 'pins'].includes(key));

@@ -22,6 +22,7 @@ async function open(id, el, up) {
   const [kind, name] = id === 'room' ? ['lab', 'table'] : [id.split(':')[0], id.slice(id.indexOf(':') + 1)], e = g.browse.get(id), B = g.browse;
   if (id === 'room' || id === 'lab:handwriting') document.body.classList.add('room-inside');
   const host = {
+    openArrange: () => page.goView('classic'),
     get rackSource() { return root.S88RackStudio; },
     roomStarts: () => B.shelves.find(s => s.id === 'room').families.flatMap(f => f.items).filter(e => e.table),
     leave: () => id === 'room' ? page.outOfRoom() : page.leave(),

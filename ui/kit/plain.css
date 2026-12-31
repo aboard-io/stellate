@@ -293,3 +293,7 @@
 @font-face {font-family:VSPORT; src:url('../fonts/video/RacingSansOne-Regular.ttf')}
 @font-face {font-family:VSTENCIL; src:url('../fonts/video/SairaStencilOne-Regular.ttf')}
 @font-face {font-family:DepartureMono; src:url('../fonts/DepartureMono-Regular.woff2')}
+
+/* Shared by Arrange and Genre Studio. */
+.song-picture { position: absolute; pointer-events: none; overflow: clip }
+.song-picture canvas { display: block; width: var(--sheet-width); height: 100% }

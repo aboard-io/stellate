@@ -8,6 +8,8 @@ createRequire(import.meta.url)('../ui/room-parts.js');
 const parts = globalThis.S88RoomParts;
 const { GROUPS, STYLES, VIDEO, of, whole } = parts;
 const LATER = {
+  'studio > songs': 'Study and DSP rooms ask for the song runner at mount',
+  'base > songs': 'Only a DSP room installs its script through the host',
   'table > videoPanel': 'Open panel loads this group for a video synth or monitor',
   'base > lesson': 'the lesson that is open, if one is', 'base > labs': 'as the room says', 'base > rack': 'as the room says', 'base > studio': 'as the room says', 'base > track': 'as the room says',
   'studio > lesson': 'asked for when the script is a lesson', 'studio > loop': 'asked for when the script is a loop', 'studio > rack': 'of() says when it is a rack', 'lesson > rack': 'asked for by a lesson on a rack',
@@ -29,6 +31,7 @@ for (const l of Object.values(STYLES)) for (const f of l) read(f);
 for (const id of VIDEO) assert.ok(of('lab:' + id).length > 1, id);
 // (what a script gives by a hook has no name to look for: the commands of the labs that print have the film from ui/videotape.js; the Visual Lab puts a thing in it, and prints nothing)
 for (const id of VIDEO.filter(x => x !== 'visuals')) assert.ok(whole(of('lab:' + id)).includes('print'), id + ' has no film to print on');
+assert.ok(!whole(of('lab:shapes')).includes('songs'));
 const size = id => whole(of(id)).flatMap(g => GROUPS[g]).reduce((n, f) => n + read(f).length, 0);
 for (const [id, most] of Object.entries({ 'rack:acid-box': 1_320_000, 'studio:mix': 400_000, 'lab:drone': 700_000, 'lab:motion': 430_000 })) assert.ok(size(id) <= most, `${id} brings ${size(id)} characters of scripts, more than ${most}`);
 // Racks can change after opening. A second drawing must reuse its first panel.
