@@ -35,7 +35,7 @@ async function drawer(page, turned = {}, share = () => null) {
   const photo = page.section !== 'voices' && root.S88ModelPictures.photo(source, patch);
   if (photo) return { photo, svg: (/** @type {number} */ w, /** @type {number} */ high) =>
     S.svg(S.model(source, patch, w, high), { label, cls:'is-model' }) };
-  if (op) return { model: true, svg: (w, high) => S.svg(S.model(op, patch, w, high), { label, cls: 'is-model' }), op };
+  // Without a portrait, draw the signal chain from the sounding layers.
   const list = S.chain(patch);
   return { moves: true, svg: (w, _h, now, small) => S.svg(S.blocks(small ? list.slice(0, 1) : list, w, () => null, now), { label }) };
 }

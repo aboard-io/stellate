@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-A grid holds the effects on one track, drum pad, bus or the master. Sound travels to the right. On a phone it travels down.
+A grid holds the effects on one track, drum pad, bus or the Main strip. Sound travels to the right. On a phone it travels down.
 
 ## Purpose
 

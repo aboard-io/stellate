@@ -1,6 +1,7 @@
 /** Zero-based degree paths on the tonic and the second resting point. */
 export type MaqamPhase = 'open' | 'explore' | 'resolve';
 
+/** A mode at a chosen tonic, with its tuning and paths between resting degrees. */
 export interface Maqam {
   /** Canonical theory record, e.g. scale/arab/bayati. */
   readonly id: string;

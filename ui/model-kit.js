@@ -92,7 +92,7 @@ function build(meta,makeGraph){
     register(['violin','viola','cello','arcoBass'][i],['Violin','Viola','Cello','Double bass'][i]+' · Arco','bowed',()=>{
       // Fade the cello bow separately so the wood carries the release.
       const cello=i===2, env=cello?{...sustained,r:100,ring:1}:sustained;
-      return {...physical(9+i,pressure,point,speed,18,cello?50:64,env),vel:85,dens:cello?58:50,breath:cello?29:40};
+      return {...physical(9+i,pressure,point,speed,18,64,env),vel:85,dens:50,breath:cello?29:40};
     }));
   // Breath, reed stiffness and tract. Keep the oboe's stable upper register.
   const reeds=[[105,50,36],[105,50,36],[105,75,70],[115,75,36]];

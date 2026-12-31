@@ -129,7 +129,7 @@
 .ly-two { margin-top: auto; padding-top: 12px; border-top: 1px solid #e6eaea; align-self: stretch; display: flex; flex-direction: column; gap: 6px; align-items: flex-start }
 /* recordings card on a track that holds only recordings (ui/daw-voice.js) */
 .rec-list { max-height: 220px }
-.pl .rec-row { box-sizing: border-box; width: 100%; min-height: var(--tap, 45px); padding: 6px 12px; display: flex; align-items: center; gap: 6px; text-align: start }
+.pl .rec-row { box-sizing: border-box; width: 100%; min-height: 45px; padding: 6px 12px; display: flex; align-items: center; gap: 6px; text-align: start }
 .pl .rec-row:hover { background: rgba(28,30,33,.05) } .pl .rec-row:focus-visible { outline-offset: -3px }
 .rec-row .ly-name { flex: 1 1 96px; min-width: 0 }
 .pl .rec-row, .rec-card .g-acts { flex-wrap: wrap; max-width: 100% }

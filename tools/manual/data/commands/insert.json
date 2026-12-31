@@ -1,6 +1,6 @@
 {
- "about": "Place effects on a track, pad, bus or the master. Join two that touch to send sound from one to the other.",
- "intro": "A track, a drum pad, a bus and a loop each have places for inserts, `slot` 0, 1 and so on. The slot follows the controls. The cell says where the effect sits. Count cells from 0 across five columns, then down to the next row. A loop keeps its effects in series.\n\nSay whose insert you mean in every command, even for the selected track:\n\n| Give | To act on |\n| --- | --- |\n| `t=2` | a track |\n| `t=0 pad=3` | one pad of a drum track |\n| `g=0` | a bus, or the master with `g=-1` |\n| `loss=0` | one of the 4 loops |\n\nFor `insert.` commands other than `insert.add`, give the `slot` too. The weather commands find their own insert. [The list of inserts](ref-inserts.md) shows what each one does and its settings.",
+ "about": "Place effects on a track, pad, bus or the Main strip. Join two that touch to send sound from one to the other.",
+ "intro": "A track, a drum pad, a bus and a loop each have places for inserts, `slot` 0, 1 and so on. The slot follows the controls. The cell says where the effect sits. Count cells from 0 across five columns, then down to the next row. A loop keeps its effects in series.\n\nSay whose insert you mean in every command, even for the selected track:\n\n| Give | To act on |\n| --- | --- |\n| `t=2` | a track |\n| `t=0 pad=3` | one pad of a drum track |\n| `g=0` | a bus, or the Main strip with `g=-1` |\n| `loss=0` | one of the 4 loops |\n\nFor `insert.` commands other than `insert.add`, give the `slot` too. The weather commands find their own insert. [The list of inserts](ref-inserts.md) shows what each one does and its settings.",
  "guide": [
   "effects-rack",
   "mixing",
@@ -10,7 +10,7 @@
   "t": "The track, counted from 0.",
   "slot": "The position of the insert, counted from 0.",
   "pad": "A pad of the drum track `t`, counted from 0, for an insert on that pad alone.",
-  "g": "A bus, counted from 0, in place of a track. -1 is the master.",
+  "g": "A bus, counted from 0, in place of a track. -1 is the Main strip.",
   "loss": "A loop, counted from 0, in place of a track.",
   "cell": "A place in the grid, from 0 to 14."
  },

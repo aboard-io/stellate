@@ -105,7 +105,7 @@ A thin line shows how far the control can move. The handle and curve follow the 
 
 The ring marks your setting. Drag the ring or the moving handle to change it. Motion pauses while you hold it. The number and arrow keys use your setting.
 
-The level of a bus and the master cannot be moved in this way. Use [automation](automation.md) for those.
+The level of a bus and the Main strip cannot be moved in this way. Use [automation](automation.md) for those.
 
 ## LFOs along the song
 

@@ -6,4 +6,3 @@ trombone	tremble	brightness dB 8–18 Hz	0.2180779	0.053097	0.0240585	0.1574866	
 trombone	tremble	brightness dB 18–40 Hz	0.1089241	0.0402778	0.0171003	0.0925667	0.0380842	0.0429274	outside	116	iowa,tiny	engine.tsv#21	unchanged
 trombone	tremble	pitch cents 3–8 Hz	1.7889143	0.5427027	0.2045239	1.2351276	0.4921034	0.6025108	outside	116	iowa,tiny	engine.tsv#21	unchanged
 trombone	tremble	pitch cents 8–18 Hz	0.9015017	0.4041656	0.1498167	0.8595029	0.3579702	0.4482486	outside	116	iowa,tiny	engine.tsv#21	unchanged
-cello	partials	H4–7 dB	1.8727416	4.0430514	2.00439	9.1514495	3.8146363	4.3214274	outside	424	iowa,tiny	engine.tsv#38	unchanged

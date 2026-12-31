@@ -11,7 +11,7 @@ How a sound is made:
 - **network openly**: legacy neural instrument card openly labeled neural (`neural9-morph.bin`).
 - **samples**: recorded PCM sample bank, wavetable bank, or shipped audio recording.
 
-Summary: **338** shipped sound rows — **287** clean (142 pure physics, 145 open cited sources), **51** on the open list (28 not open / must be redone, 15 not cited or license unknown, 8 own terms).
+Summary: **381** shipped sound rows — **307** clean (153 pure physics, 154 open cited sources), **74** on the open list (37 not open / must be redone, 22 not cited or license unknown, 15 own terms).
 
 [Keys and organs](#keys-and-organs) · [Mallets and bells](#mallets-and-bells) · [Plucked strings](#plucked-strings) · [Bowed strings](#bowed-strings) · [Brass](#brass) · [Reeds and pipes](#reeds-and-pipes) · [Voice and singing](#voice-and-singing) · [Drums and percussion](#drums-and-percussion) · [Synths, hybrids, and sound effects](#synths-hybrids-and-sound-effects) · [Sample banks and shipped recordings](#sample-banks-and-shipped-recordings) · [Shared player and gesture layers](#shared-player-and-gesture-layers) · [Open-source tools and libraries](#open-source-tools-and-libraries) · [Source register](#source-register) · [Not recorded in registers](#not-recorded-in-registers) · [Open list](#open-list)
 
@@ -37,10 +37,11 @@ Summary: **338** shipped sound rows — **287** clean (142 pure physics, 145 ope
 | Tango Accordion (GM 23, `bandoneon`) | physics | not recorded | Not cited (inherited tuning source not recorded) |
 | `clavi` (SPL) | physics | None (synthesis only) | None |
 | `flutepiano` (SPL) | physics | None (synthesis only) | None |
-| `upright-piano` (SPL) | physics fitted to recordings | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (Versilian Studios LLC, year: not recorded, CC0 1.0); [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) (Versilian Studios, Sam Gossner and Simon Dalzell, 2016, CC0 1.0) | None |
+| `upright-piano` (SPL) | physics fitted to recordings | [`vcsl`](#source-register), [`vsco`](#source-register) | None |
+| `pluck-reed-piano` (SPL) | physics fitted to recordings | [`greg`](#source-register) | None |
+| `reed-piano` (SPL) | physics fitted to recordings | [`greg`](#source-register) | None |
+| `tonewheel-organ` (SPL) | physics | None (synthesis only) | None |
 | grand (`key-grand`) | physics fitted to recordings | [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) (Alexander Holm, year: not recorded, CC BY 3.0) | None |
-| Plucked reed piano (`key-pluckreed`) | physics fitted to recordings | [CP80, Wurlitzer EP200 and Pianet T](https://github.com/sfzinstruments/GregSullivan.E-Pianos) (Greg Sullivan, year: not recorded, CC BY 3.0) | None |
-| reed (`key-reed`) | physics fitted to recordings | [CP80, Wurlitzer EP200 and Pianet T](https://github.com/sfzinstruments/GregSullivan.E-Pianos) (Greg Sullivan, year: not recorded, CC BY 3.0) | None |
 
 ## Mallets and bells
 
@@ -60,7 +61,8 @@ Summary: **338** shipped sound rows — **287** clean (142 pure physics, 145 ope
 | Woodblock (GM 115, `woodblock`) | physics fitted to recordings | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (Versilian Studios LLC, year: not recorded, CC0 1.0) | None |
 | `bowed-bar` (SPL) | physics | None (synthesis only) | None |
 | `bowed-plate` (SPL) | physics | None (synthesis only) | None |
-| saron (struck skin, `skin-saron`) | physics | None (synthesis only) | None |
+| `gyil` (SPL) | physics fitted to recordings | [`iowa`](#source-register) | None |
+| `saron` (SPL) | physics | None (synthesis only) | None |
 
 ## Plucked strings
 
@@ -81,7 +83,7 @@ Summary: **338** shipped sound rows — **287** clean (142 pure physics, 145 ope
 | Fretless Bass (GM 35, `fretless-bass`) | physics fitted to recordings | GarageBand Sampler Files (Apple, year: not recorded, license: not recorded, link: not recorded) | Not open: gb; Rebuild: Plucked instruments |
 | Slap Bass 1 (GM 36, `slap-bass`) | physics fitted to recordings | GarageBand Sampler Files (Apple, year: not recorded, license: not recorded, link: not recorded) | Not open: gb; Rebuild: Plucked instruments |
 | Slap Bass 2 (GM 37, `popped-bass`) | physics fitted to recordings | GarageBand Sampler Files (Apple, year: not recorded, license: not recorded, link: not recorded) | Not open: gb; Rebuild: Plucked instruments |
-| Orchestral Harp (GM 46) | physics fitted to recordings | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (Versilian Studios LLC, year: not recorded, CC0 1.0) | None |
+| Orchestral Harp (GM 46, `harp`) | physics fitted to recordings | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (Versilian Studios LLC, year: not recorded, CC0 1.0) | None |
 | Sitar (GM 104, `sitar`) | physics fitted to recordings | GarageBand Sampler Files (Apple, year: not recorded, license: not recorded, link: not recorded); [Discord GM 105 Sitar](https://github.com/sfzinstruments/Discord-SFZ-GM-Bank) (Dr. Narayan Bhagawan Raikar, year: not recorded, CC0 1.0) | Not open: gb; Rebuild: Plucked instruments |
 | Banjo (GM 105, `banjo`) | physics fitted to recordings | [Six-string banjo](https://github.com/sfzinstruments/ganjo) (itsclipping, year: not recorded, CC0 1.0) | None |
 | Shamisen (GM 106, `shamisen`) | physics fitted to recordings | [FluidR3 GM](http://deb.debian.org/debian/pool/main/f/fluid-soundfont/fluid-soundfont_3.1.orig.tar.gz) (Frank Wen, 2000–2002, 2008, MIT); [Six-string banjo](https://github.com/sfzinstruments/ganjo) (itsclipping, year: not recorded, CC0 1.0); [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) (University of Iowa Electronic Music Studios, 2001, 2011, 2013 and other sessions, “may be downloaded and used for any projects, without restrictions”) | None |
@@ -91,39 +93,53 @@ Summary: **338** shipped sound rows — **287** clean (142 pure physics, 145 ope
 | `prepared-string` (SPL) | physics | None (synthesis only) | None |
 | `struck-string` (SPL) | physics | None (synthesis only) | None |
 | `wind-harp` (SPL) | physics | None (synthesis only) | None |
-| Plucked biwa (`pluck-biwa`) | physics fitted to recordings | [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) (University of Iowa Electronic Music Studios, 2001, 2011, 2013 and other sessions, “may be downloaded and used for any projects, without restrictions”); [Discord GM Martin HD-28](https://github.com/sfzinstruments/Discord-SFZ-GM-Bank) (Jeff Learman, year: not recorded, CC0 1.0) | None |
-| Plucked bouzouki (`pluck-bouzouki`) | physics fitted to recordings | [Discord GM Martin HD-28](https://github.com/sfzinstruments/Discord-SFZ-GM-Bank) (Jeff Learman, year: not recorded, CC0 1.0) | None |
-| Plucked cavaquinho (`pluck-cavaquinho`) | physics fitted to recordings | [Discord GM Martin HD-28](https://github.com/sfzinstruments/Discord-SFZ-GM-Bank) (Jeff Learman, year: not recorded, CC0 1.0); [Ukulele](https://github.com/freepats/ukulele1) (Mateusz Dąbrowski / FreePats, 2026, CC0 1.0) | None |
-| Plucked cello (`pluck-cello`) | physics fitted to recordings | [Double bass pizzicato](https://github.com/sfzinstruments/dsmolken.double-bass) (D. Smolken, year: not recorded, CC0 1.0) | None |
-| Plucked charango (`pluck-charango`) | physics fitted to recordings | [Ukulele](https://github.com/freepats/ukulele1) (Mateusz Dąbrowski / FreePats, 2026, CC0 1.0) | None |
+| `biwa` (SPL) | physics fitted to recordings | [`iowa`](#source-register), [`martin`](#source-register) | None |
+| `bouzouki` (SPL) | physics fitted to recordings | [`martin`](#source-register) | None |
+| `cavaquinho` (SPL) | physics fitted to recordings | [`martin`](#source-register), [`uke`](#source-register) | None |
+| `charango` (SPL) | physics fitted to recordings | [`uke`](#source-register) | None |
+| `gayageum` (SPL) | physics fitted to recordings | [`gb`](#source-register) | Not open: gb; Rebuild: Plucked instruments |
+| `guqin` (SPL) | physics fitted to recordings | [`vcsl`](#source-register) | None |
+| `guzheng` (SPL) | physics fitted to recordings | [`vcsl`](#source-register) | None |
+| `jaw-harp` (SPL) | physics | None (synthesis only) | None |
+| `mandolin` (SPL) | physics fitted to recordings | [`fluid`](#source-register), [`martin`](#source-register) | None |
+| `oud` (SPL) | physics fitted to recordings | [`gb`](#source-register) | Not open: gb; Rebuild: Plucked instruments |
+| `pedal-steel` (SPL) | physics fitted to recordings | [`fsbs`](#source-register) | None |
+| `pipa` (SPL) | physics fitted to recordings | [`martin`](#source-register) | None |
+| `plucked-cello` (SPL) | physics fitted to recordings | [`upright`](#source-register) | None |
+| `qanun` (SPL) | physics fitted to recordings | [`vcsl`](#source-register) | None |
+| `resonator-guitar` (SPL) | physics fitted to recordings | [`ganjo`](#source-register), [`martin`](#source-register) | None |
+| `santur` (SPL) | physics fitted to recordings | [`gb`](#source-register) | Not open: gb; Rebuild: Plucked instruments |
+| `saz` (SPL) | physics fitted to recordings | [`martin`](#source-register) | None |
+| `theorbo` (SPL) | physics fitted to recordings | [`iowa`](#source-register) | None |
+| `tres` (SPL) | physics fitted to recordings | [`martin`](#source-register) | None |
+| `tumbi` (SPL) | physics fitted to recordings | [`ganjo`](#source-register) | None |
+| `twelve-string` (SPL) | physics fitted to recordings | [`martin`](#source-register) | None |
+| `ukulele` (SPL) | physics fitted to recordings | [`uke`](#source-register) | None |
 | Plucked dantranh (`pluck-dantranh`) | physics fitted to recordings | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (Versilian Studios LLC, year: not recorded, CC0 1.0) | None |
-| Resonator guitar (`pluck-resonator`) | physics fitted to recordings | [Six-string banjo](https://github.com/sfzinstruments/ganjo) (itsclipping, year: not recorded, CC0 1.0); [Discord GM Martin HD-28](https://github.com/sfzinstruments/Discord-SFZ-GM-Bank) (Jeff Learman, year: not recorded, CC0 1.0) | None |
-| Plucked guqin (`pluck-guqin`) | physics fitted to recordings | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (Versilian Studios LLC, year: not recorded, CC0 1.0) | None |
-| Plucked guzheng (`pluck-guzheng`) | physics fitted to recordings | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (Versilian Studios LLC, year: not recorded, CC0 1.0) | None |
-| Plucked mandolin (`pluck-mandolin`) | physics fitted to recordings | [FluidR3 GM](http://deb.debian.org/debian/pool/main/f/fluid-soundfont/fluid-soundfont_3.1.orig.tar.gz) (Frank Wen, 2000–2002, 2008, MIT); [Discord GM Martin HD-28](https://github.com/sfzinstruments/Discord-SFZ-GM-Bank) (Jeff Learman, year: not recorded, CC0 1.0) | None |
-| Plucked oud (`pluck-oud`) | physics fitted to recordings | GarageBand Sampler Files (Apple, year: not recorded, license: not recorded, link: not recorded) | Not open: gb; Rebuild: Plucked instruments |
-| Plucked pedalsteel (`pluck-pedalsteel`) | physics fitted to recordings | [FSBS direct](https://github.com/freepats/electric-guitar-FSBS-direct) (FreePats, 2022, CC0 1.0) | None |
-| Plucked pipa (`pluck-pipa`) | physics fitted to recordings | [Discord GM Martin HD-28](https://github.com/sfzinstruments/Discord-SFZ-GM-Bank) (Jeff Learman, year: not recorded, CC0 1.0) | None |
-| Plucked qanun (`pluck-qanun`) | physics fitted to recordings | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (Versilian Studios LLC, year: not recorded, CC0 1.0) | None |
-| Plucked saz (`pluck-saz`) | physics fitted to recordings | [Discord GM Martin HD-28](https://github.com/sfzinstruments/Discord-SFZ-GM-Bank) (Jeff Learman, year: not recorded, CC0 1.0) | None |
-| Plucked theorbo (`pluck-theorbo`) | physics fitted to recordings | [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) (University of Iowa Electronic Music Studios, 2001, 2011, 2013 and other sessions, “may be downloaded and used for any projects, without restrictions”) | None |
-| Plucked tres (`pluck-tres`) | physics fitted to recordings | [Discord GM Martin HD-28](https://github.com/sfzinstruments/Discord-SFZ-GM-Bank) (Jeff Learman, year: not recorded, CC0 1.0) | None |
-| Plucked tumbi (`pluck-tumbi`) | physics fitted to recordings | [Six-string banjo](https://github.com/sfzinstruments/ganjo) (itsclipping, year: not recorded, CC0 1.0) | None |
-| Plucked ukulele (`pluck-ukulele`) | physics fitted to recordings | [Ukulele](https://github.com/freepats/ukulele1) (Mateusz Dąbrowski / FreePats, 2026, CC0 1.0) | None |
 
 ## Bowed strings
 
 | Instrument | How its sound is made | Fitted to or trained on | Not yet cited or not open |
 | --- | --- | --- | --- |
 | Violin (GM 40, `violin`) | physics fitted to recordings | [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) (University of Iowa Electronic Music Studios, 2001, 2011, 2013 and other sessions, “may be downloaded and used for any projects, without restrictions”); [Orchestral sound samples](https://philharmonia.co.uk/resources/sound-samples/) (Philharmonia Orchestra, year: not recorded, Own terms — open to measure, not to redistribute); [TinySOL](https://zenodo.org/records/3685367) (Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz, 2020, CC BY 4.0) | Own terms (open to measure, not open license): phil |
-| Viola (GM 41) | physics fitted to recordings | [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) (University of Iowa Electronic Music Studios, 2001, 2011, 2013 and other sessions, “may be downloaded and used for any projects, without restrictions”); [Orchestral sound samples](https://philharmonia.co.uk/resources/sound-samples/) (Philharmonia Orchestra, year: not recorded, Own terms — open to measure, not to redistribute); [TinySOL](https://zenodo.org/records/3685367) (Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz, 2020, CC BY 4.0) | Own terms (open to measure, not open license): phil |
+| Viola (GM 41, `viola`) | physics fitted to recordings | [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) (University of Iowa Electronic Music Studios, 2001, 2011, 2013 and other sessions, “may be downloaded and used for any projects, without restrictions”); [Orchestral sound samples](https://philharmonia.co.uk/resources/sound-samples/) (Philharmonia Orchestra, year: not recorded, Own terms — open to measure, not to redistribute); [TinySOL](https://zenodo.org/records/3685367) (Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz, 2020, CC BY 4.0) | Own terms (open to measure, not open license): phil |
 | Cello (GM 42, `cello`) | physics fitted to recordings | [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) (University of Iowa Electronic Music Studios, 2001, 2011, 2013 and other sessions, “may be downloaded and used for any projects, without restrictions”); [TinySOL](https://zenodo.org/records/3685367) (Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz, 2020, CC BY 4.0) | None |
-| Contrabass (GM 43) | physics fitted to recordings | [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) (University of Iowa Electronic Music Studios, 2001, 2011, 2013 and other sessions, “may be downloaded and used for any projects, without restrictions”); [TinySOL](https://zenodo.org/records/3685367) (Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz, 2020, CC BY 4.0) | None |
-| Tremolo Strings (GM 44) | physics fitted to recordings | [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) (University of Iowa Electronic Music Studios, 2001, 2011, 2013 and other sessions, “may be downloaded and used for any projects, without restrictions”); [Orchestral sound samples](https://philharmonia.co.uk/resources/sound-samples/) (Philharmonia Orchestra, year: not recorded, Own terms — open to measure, not to redistribute); [TinySOL](https://zenodo.org/records/3685367) (Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz, 2020, CC BY 4.0) | Own terms (open to measure, not open license): phil |
-| Pizzicato Strings (GM 45) | physics fitted to recordings | [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) (University of Iowa Electronic Music Studios, 2001, 2011, 2013 and other sessions, “may be downloaded and used for any projects, without restrictions”) | None |
-| String Ensemble 1 (GM 48) | physics fitted to recordings | [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) (University of Iowa Electronic Music Studios, 2001, 2011, 2013 and other sessions, “may be downloaded and used for any projects, without restrictions”); [Orchestral sound samples](https://philharmonia.co.uk/resources/sound-samples/) (Philharmonia Orchestra, year: not recorded, Own terms — open to measure, not to redistribute); [TinySOL](https://zenodo.org/records/3685367) (Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz, 2020, CC BY 4.0) | Own terms (open to measure, not open license): phil |
-| String Ensemble 2 (GM 49) | physics fitted to recordings | [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) (University of Iowa Electronic Music Studios, 2001, 2011, 2013 and other sessions, “may be downloaded and used for any projects, without restrictions”); [Orchestral sound samples](https://philharmonia.co.uk/resources/sound-samples/) (Philharmonia Orchestra, year: not recorded, Own terms — open to measure, not to redistribute); [TinySOL](https://zenodo.org/records/3685367) (Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz, 2020, CC BY 4.0) | Own terms (open to measure, not open license): phil |
-| Fiddle (GM 110) | physics fitted to recordings | [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) (University of Iowa Electronic Music Studios, 2001, 2011, 2013 and other sessions, “may be downloaded and used for any projects, without restrictions”); [Orchestral sound samples](https://philharmonia.co.uk/resources/sound-samples/) (Philharmonia Orchestra, year: not recorded, Own terms — open to measure, not to redistribute); [TinySOL](https://zenodo.org/records/3685367) (Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz, 2020, CC BY 4.0) | Own terms (open to measure, not open license): phil |
+| Contrabass (GM 43, `double-bass`) | physics fitted to recordings | [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) (University of Iowa Electronic Music Studios, 2001, 2011, 2013 and other sessions, “may be downloaded and used for any projects, without restrictions”); [TinySOL](https://zenodo.org/records/3685367) (Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz, 2020, CC BY 4.0) | None |
+| Tremolo Strings (GM 44, `tremolo-strings`) | physics fitted to recordings | [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) (University of Iowa Electronic Music Studios, 2001, 2011, 2013 and other sessions, “may be downloaded and used for any projects, without restrictions”); [Orchestral sound samples](https://philharmonia.co.uk/resources/sound-samples/) (Philharmonia Orchestra, year: not recorded, Own terms — open to measure, not to redistribute); [TinySOL](https://zenodo.org/records/3685367) (Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz, 2020, CC BY 4.0) | Own terms (open to measure, not open license): phil |
+| Pizzicato Strings (GM 45, `pizzicato-strings`) | physics fitted to recordings | [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) (University of Iowa Electronic Music Studios, 2001, 2011, 2013 and other sessions, “may be downloaded and used for any projects, without restrictions”) | None |
+| String Ensemble 1 (GM 48, `string-ensemble`) | physics fitted to recordings | [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) (University of Iowa Electronic Music Studios, 2001, 2011, 2013 and other sessions, “may be downloaded and used for any projects, without restrictions”); [Orchestral sound samples](https://philharmonia.co.uk/resources/sound-samples/) (Philharmonia Orchestra, year: not recorded, Own terms — open to measure, not to redistribute); [TinySOL](https://zenodo.org/records/3685367) (Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz, 2020, CC BY 4.0) | Own terms (open to measure, not open license): phil |
+| String Ensemble 2 (GM 49, `slow-strings`) | physics fitted to recordings | [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) (University of Iowa Electronic Music Studios, 2001, 2011, 2013 and other sessions, “may be downloaded and used for any projects, without restrictions”); [Orchestral sound samples](https://philharmonia.co.uk/resources/sound-samples/) (Philharmonia Orchestra, year: not recorded, Own terms — open to measure, not to redistribute); [TinySOL](https://zenodo.org/records/3685367) (Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz, 2020, CC BY 4.0) | Own terms (open to measure, not open license): phil |
+| Fiddle (GM 110, `fiddle`) | physics fitted to recordings | [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) (University of Iowa Electronic Music Studios, 2001, 2011, 2013 and other sessions, “may be downloaded and used for any projects, without restrictions”); [Orchestral sound samples](https://philharmonia.co.uk/resources/sound-samples/) (Philharmonia Orchestra, year: not recorded, Own terms — open to measure, not to redistribute); [TinySOL](https://zenodo.org/records/3685367) (Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz, 2020, CC BY 4.0) | Own terms (open to measure, not open license): phil |
+| `bass-section` (SPL) | physics fitted to recordings | [`iowa`](#source-register), [`tiny`](#source-register) | None |
+| `bass-viol` (SPL) | physics fitted to recordings | [`iowa`](#source-register), [`tiny`](#source-register) | None |
+| `cello-section` (SPL) | physics fitted to recordings | [`iowa`](#source-register), [`tiny`](#source-register) | None |
+| `erhu` (SPL) | physics fitted to recordings | [`iowa`](#source-register), [`phil`](#source-register), [`tiny`](#source-register) | Own terms (open to measure, not open license): phil |
+| `haegeum` (SPL) | physics fitted to recordings | [`iowa`](#source-register), [`phil`](#source-register), [`tiny`](#source-register) | Own terms (open to measure, not open license): phil |
+| `jinghu` (SPL) | physics fitted to recordings | [`iowa`](#source-register), [`phil`](#source-register), [`tiny`](#source-register) | Own terms (open to measure, not open license): phil |
+| `sarangi` (SPL) | physics fitted to recordings | [`iowa`](#source-register), [`phil`](#source-register), [`tiny`](#source-register) | Own terms (open to measure, not open license): phil |
+| `string-quartet` (SPL) | physics fitted to recordings | [`iowa`](#source-register), [`phil`](#source-register), [`tiny`](#source-register) | Own terms (open to measure, not open license): phil |
+| `viola-section` (SPL) | physics fitted to recordings | [`iowa`](#source-register), [`phil`](#source-register), [`tiny`](#source-register) | Own terms (open to measure, not open license): phil |
+| `violin-section` (SPL) | physics fitted to recordings | [`iowa`](#source-register), [`phil`](#source-register), [`tiny`](#source-register) | Own terms (open to measure, not open license): phil |
 
 ## Brass
 
@@ -138,6 +154,8 @@ Summary: **338** shipped sound rows — **287** clean (142 pure physics, 145 ope
 | `cornett` (SPL) | physics | None (synthesis only) | None |
 | `flugelhorn` (SPL) | physics | None (synthesis only) | None |
 | `tromborgan` (SPL) | physics | None (synthesis only) | None |
+| `plunger-trombone` (SPL) | physics fitted to recordings | [`cd`](#source-register), [`iowa`](#source-register) | Not open: cd; Rebuild: Reeds and brass |
+| `plunger-trumpet` (SPL) | physics fitted to recordings | [`cd`](#source-register), [`iowa`](#source-register) | Not open: cd; Rebuild: Reeds and brass |
 
 ## Reeds and pipes
 
@@ -166,15 +184,26 @@ Summary: **338** shipped sound rows — **287** clean (142 pure physics, 145 ope
 | `sax-tract` (SPL) | physics | None (synthesis only) | None |
 | `saxoflute` (SPL) | physics | None (synthesis only) | None |
 | `slap-tube` (SPL) | physics | None (synthesis only) | None |
-| contrabassoon (`contrabassoon`) | physics fitted to recordings | Solo strings, winds, brass, guitars and bass sample CDs (maker: not recorded, 1990s (first pass), license: not recorded, link: not recorded); [Orchestral sound samples](https://philharmonia.co.uk/resources/sound-samples/) (Philharmonia Orchestra, year: not recorded, Own terms — open to measure, not to redistribute) | Not open: cd; Own terms (open to measure, not open license): phil; Rebuild: Reeds and brass |
-| bass-clarinet (`bass-clarinet`) | physics fitted to recordings | Solo strings, winds, brass, guitars and bass sample CDs (maker: not recorded, 1990s (first pass), license: not recorded, link: not recorded); [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) (University of Iowa Electronic Music Studios, 2001, 2011, 2013 and other sessions, “may be downloaded and used for any projects, without restrictions”) | Not open: cd |
+| `bass-clarinet` (SPL) | physics fitted to recordings | [`cd`](#source-register), [`iowa`](#source-register) | Not open: cd |
+| `contrabassoon` (SPL) | physics fitted to recordings | [`cd`](#source-register), [`phil`](#source-register) | Not open: cd; Own terms (open to measure, not open license): phil; Rebuild: Reeds and brass |
+| `funk-alto-sax` (SPL) | physics fitted to recordings | [`cd`](#source-register), [`iowa`](#source-register) | Not open: cd; Rebuild: Reeds and brass |
+| `growl-tenor-sax` (SPL) | physics fitted to recordings | [`cd`](#source-register), [`vcsl`](#source-register) | Not open: cd; Rebuild: Reeds and brass |
+| `kaval` (SPL) | physics fitted to recordings | [`extra`](#source-register) | Not cited or license unknown: extra |
+| `khaen` (SPL) | physics fitted to recordings | [`vcsl`](#source-register) | None |
+| `melodica` (SPL) | physics fitted to recordings | not recorded | Not cited (inherited tuning source not recorded) |
+| `ney` (SPL) | physics fitted to recordings | [`extra`](#source-register) | Not cited or license unknown: extra |
+| `quena` (SPL) | physics fitted to recordings | [`extra`](#source-register) | Not cited or license unknown: extra |
+| `sho` (SPL) | physics fitted to recordings | [`vcsl`](#source-register) | None |
+| `subtone-tenor-sax` (SPL) | physics fitted to recordings | [`cd`](#source-register), [`vcsl`](#source-register) | Not open: cd; Rebuild: Reeds and brass |
+| `tin-whistle` (SPL) | physics fitted to recordings | [`vcsl`](#source-register) | None |
+| `uilleann-pipes` (SPL) | physics fitted to recordings | [`cd`](#source-register), [`iowa`](#source-register) | Not open: cd; Rebuild: Reeds and brass |
 
 ## Voice and singing
 
 | Instrument | How its sound is made | Fitted to or trained on | Not yet cited or not open |
 | --- | --- | --- | --- |
-| Choir Aahs (GM 52) | physics fitted to recordings | [VocalSet](https://zenodo.org/records/1442513) (Julia Wilkins, Prem Seetharaman, Alison Wahl, Bryan Pardo, 2018, CC BY 4.0) | None |
-| Voice Oohs (GM 53) | physics fitted to recordings | [VocalSet](https://zenodo.org/records/1442513) (Julia Wilkins, Prem Seetharaman, Alison Wahl, Bryan Pardo, 2018, CC BY 4.0) | None |
+| Choir Aahs (GM 52, `choir-aahs`) | physics fitted to recordings | [VocalSet](https://zenodo.org/records/1442513) (Julia Wilkins, Prem Seetharaman, Alison Wahl, Bryan Pardo, 2018, CC BY 4.0) | None |
+| Voice Oohs (GM 53, `choir-oohs`) | physics fitted to recordings | [VocalSet](https://zenodo.org/records/1442513) (Julia Wilkins, Prem Seetharaman, Alison Wahl, Bryan Pardo, 2018, CC BY 4.0) | None |
 | `hammered-voice` (SPL) | physics | None (synthesis only) | None |
 | Voice family (`voice`, SPL) | physics | None (synthesis only) | None |
 | VOX-ML v5 (`vox-ml.bin`) | network for performance | [CMU ARCTIC bdl](http://www.festvox.org/cmu_arctic/) (John Kominek and Alan W Black / Carnegie Mellon, 2003, CMU “free for use for any purpose (commercial or otherwise)”); [CMU ARCTIC clb](http://www.festvox.org/cmu_arctic/) (John Kominek and Alan W Black / Carnegie Mellon, 2005, CMU “free for use for any purpose (commercial or otherwise)”); [CMU ARCTIC jmk](http://www.festvox.org/cmu_arctic/) (John Kominek and Alan W Black / Carnegie Mellon, 2003, CMU “free for use for any purpose (commercial or otherwise)”); [CMU ARCTIC rms](http://www.festvox.org/cmu_arctic/) (John Kominek and Alan W Black / Carnegie Mellon, 2004, CMU “free for use for any purpose (commercial or otherwise)”); [CMU ARCTIC slt](http://www.festvox.org/cmu_arctic/) (John Kominek and Alan W Black / Carnegie Mellon, 2003, CMU “free for use for any purpose (commercial or otherwise)”) | None |
@@ -202,9 +231,29 @@ Summary: **338** shipped sound rows — **287** clean (142 pure physics, 145 ope
 | Timpani (GM 47, `kettle-drum`, `kettle`) | physics | None (synthesis only) | None |
 | Taiko Drum (GM 116, `taiko`) | physics | None (synthesis only) | None |
 | Melodic Tom (GM 117, `melodic-tom`) | physics fitted to recordings | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (Versilian Studios LLC, year: not recorded, CC0 1.0) | None |
-| Reverse Cymbal (GM 119) | physics fitted to recordings | [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) (University of Iowa Electronic Music Studios, 2001, 2011, 2013 and other sessions, “may be downloaded and used for any projects, without restrictions”) | None |
+| Reverse Cymbal (GM 119, `reverse-cymbal`) | physics fitted to recordings | [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) (University of Iowa Electronic Music Studios, 2001, 2011, 2013 and other sessions, “may be downloaded and used for any projects, without restrictions”) | None |
 | GM Drum Kit (GM 128, `gm-drums`, `gm-kit`) | physics | None (synthesis only) | None |
 | Drums family (`drums`, SPL) | physics | None (synthesis only) | None |
+| `bell-plate` (SPL) | physics | None (synthesis only) | None |
+| `cuica` (SPL) | physics | None (synthesis only) | None |
+| `dhol` (SPL) | physics | None (synthesis only) | None |
+| `finger-snaps` (SPL) | physics fitted to recordings | [`claps`](#source-register), [`vcsl`](#source-register) | Not cited or license unknown: claps |
+| `gong-ageng` (SPL) | physics | None (synthesis only) | None |
+| `guiro` (SPL) | physics fitted to recordings | [`vcsl`](#source-register) | None |
+| `handclaps` (SPL) | physics fitted to recordings | [`claps`](#source-register), [`vcsl`](#source-register) | Not cited or license unknown: claps |
+| `janggu` (SPL) | physics | None (synthesis only) | None |
+| `kendang` (SPL) | physics | None (synthesis only) | None |
+| `kenong` (SPL) | physics fitted to recordings | [`iowa`](#source-register) | None |
+| `mridangam` (SPL) | physics | None (synthesis only) | None |
+| `pakhawaj` (SPL) | physics | None (synthesis only) | None |
+| `sleigh-bells` (SPL) | physics fitted to recordings | [`vcsl`](#source-register) | None |
+| `slow-handclap` (SPL) | physics fitted to recordings | [`claps`](#source-register), [`vcsl`](#source-register) | Not cited or license unknown: claps |
+| `steel-disc` (SPL) | physics | None (synthesis only) | None |
+| `surdo` (SPL) | physics | None (synthesis only) | None |
+| `tabla` (SPL) | physics fitted to recordings | [`tabla`](#source-register) | None |
+| `tap-shoes` (SPL) | physics fitted to recordings | [`claps`](#source-register), [`vcsl`](#source-register) | Not cited or license unknown: claps |
+| `timbales` (SPL) | physics | None (synthesis only) | None |
+| `washboard` (SPL) | physics | None (synthesis only) | None |
 | Acoustic Bass Drum (GM kit 35) | physics | None (synthesis only) | None |
 | Bass Drum 1 (GM kit 36) | physics | None (synthesis only) | None |
 | Side Stick (GM kit 37) | physics | None (synthesis only) | None |
@@ -265,14 +314,11 @@ Summary: **338** shipped sound rows — **287** clean (142 pure physics, 145 ope
 | djembe (struck skin, `skin-djembe`) | physics fitted to recordings | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (Versilian Studios LLC, year: not recorded, CC0 1.0) | None |
 | floortom (struck skin, `skin-floortom`) | physics fitted to recordings | [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) (Austin McMahon / Virtuosity, year: not recorded, CC0 1.0) | None |
 | frame (struck skin, `skin-frame`) | physics fitted to recordings | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (Versilian Studios LLC, year: not recorded, CC0 1.0) | None |
-| gong (struck skin, `skin-gong`) | physics | None (synthesis only) | None |
-| guiro (struck skin, `skin-guiro`) | physics fitted to recordings | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (Versilian Studios LLC, year: not recorded, CC0 1.0) | None |
 | jazzkick (struck skin, `skin-jazzkick`) | physics fitted to recordings | [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) (Austin McMahon / Virtuosity, year: not recorded, CC0 1.0) | None |
 | jazzsnare (struck skin, `skin-jazzsnare`) | physics fitted to recordings | [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) (Austin McMahon / Virtuosity, year: not recorded, CC0 1.0) | None |
 | jazztom (struck skin, `skin-jazztom`) | physics fitted to recordings | [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) (Austin McMahon / Virtuosity, year: not recorded, CC0 1.0) | None |
 | kendang big (struck skin, `skin-kendang_big`) | physics | None (synthesis only) | None |
 | kendang small (struck skin, `skin-kendang_small`) | physics | None (synthesis only) | None |
-| kettle (struck skin, `skin-kettle`) | physics fitted to recordings | [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) (University of Iowa Electronic Music Studios, 2001, 2011, 2013 and other sessions, “may be downloaded and used for any projects, without restrictions”) | None |
 | mridangam l (struck skin, `skin-mridangam_l`) | physics | None (synthesis only) | None |
 | mridangam r (struck skin, `skin-mridangam_r`) | physics | None (synthesis only) | None |
 | openhat (struck skin, `skin-openhat`) | physics fitted to recordings | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (Versilian Studios LLC, year: not recorded, CC0 1.0) | None |
@@ -283,8 +329,6 @@ Summary: **338** shipped sound rows — **287** clean (142 pure physics, 145 ope
 | roomsnare (struck skin, `skin-roomsnare`) | physics fitted to recordings | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (Versilian Studios LLC, year: not recorded, CC0 1.0) | None |
 | shaker (struck skin, `skin-shaker`) | physics fitted to recordings | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (Versilian Studios LLC, year: not recorded, CC0 1.0) | None |
 | sidestick (struck skin, `skin-sidestick`) | physics fitted to recordings | [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) (Austin McMahon / Virtuosity, year: not recorded, CC0 1.0) | None |
-| sleighbell (struck skin, `skin-sleighbell`) | physics fitted to recordings | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (Versilian Studios LLC, year: not recorded, CC0 1.0) | None |
-| surdo (struck skin, `skin-surdo`) | physics | None (synthesis only) | None |
 | tabla ge (struck skin, `skin-tabla_ge`) | physics fitted to recordings | [Tabla strokes dataset](https://zenodo.org/records/4327350) (Subodh Deolekar, 2020, CC BY 4.0) | None |
 | tabla ke (struck skin, `skin-tabla_ke`) | physics fitted to recordings | [Tabla strokes dataset](https://zenodo.org/records/4327350) (Subodh Deolekar, 2020, CC BY 4.0) | None |
 | tabla na (struck skin, `skin-tabla_na`) | physics fitted to recordings | [Tabla strokes dataset](https://zenodo.org/records/4327350) (Subodh Deolekar, 2020, CC BY 4.0) | None |
@@ -295,10 +339,8 @@ Summary: **338** shipped sound rows — **287** clean (142 pure physics, 145 ope
 | tabla tun (struck skin, `skin-tabla_tun`) | physics fitted to recordings | [Tabla strokes dataset](https://zenodo.org/records/4327350) (Subodh Deolekar, 2020, CC BY 4.0) | None |
 | tambourine (struck skin, `skin-tambourine`) | physics fitted to recordings | [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) (University of Iowa Electronic Music Studios, 2001, 2011, 2013 and other sessions, “may be downloaded and used for any projects, without restrictions”) | None |
 | tilli (struck skin, `skin-tilli`) | physics | None (synthesis only) | None |
-| timbale (struck skin, `skin-timbale`) | physics | None (synthesis only) | None |
 | timpani (struck skin, `skin-timpani`) | physics fitted to recordings | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (Versilian Studios LLC, year: not recorded, CC0 1.0) | None |
 | triangle (struck skin, `skin-triangle`) | physics fitted to recordings | [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) (University of Iowa Electronic Music Studios, 2001, 2011, 2013 and other sessions, “may be downloaded and used for any projects, without restrictions”) | None |
-| washboard (struck skin, `skin-washboard`) | physics | None (synthesis only) | None |
 | Jazz Kick (ROM fit 31) | physics fitted to recordings | [FluidR3 GM](http://deb.debian.org/debian/pool/main/f/fluid-soundfont/fluid-soundfont_3.1.orig.tar.gz) (Frank Wen, 2000–2002, 2008, MIT) | None |
 | Room Kick (ROM fit 32) | physics fitted to recordings | [FluidR3 GM](http://deb.debian.org/debian/pool/main/f/fluid-soundfont/fluid-soundfont_3.1.orig.tar.gz) (Frank Wen, 2000–2002, 2008, MIT) | None |
 | Jazz Snare (ROM fit 33) | physics fitted to recordings | [FluidR3 GM](http://deb.debian.org/debian/pool/main/f/fluid-soundfont/fluid-soundfont_3.1.orig.tar.gz) (Frank Wen, 2000–2002, 2008, MIT) | None |
@@ -333,7 +375,7 @@ Summary: **338** shipped sound rows — **287** clean (142 pure physics, 145 ope
 | Synth Strings 1 (GM 50) | physics | None (synthesis only) | None |
 | Synth Strings 2 (GM 51) | physics | None (synthesis only) | None |
 | Synth Choir (GM 54) | physics | None (synthesis only) | None |
-| Orchestra Hit (GM 55, `TUTTI`) | physics fitted to recordings | Solo strings, winds, brass, guitars and bass sample CDs (maker: not recorded, 1990s (first pass), license: not recorded, link: not recorded); [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) (University of Iowa Electronic Music Studios, 2001, 2011, 2013 and other sessions, “may be downloaded and used for any projects, without restrictions”); [Orchestral sound samples](https://philharmonia.co.uk/resources/sound-samples/) (Philharmonia Orchestra, year: not recorded, Own terms — open to measure, not to redistribute); [TinySOL](https://zenodo.org/records/3685367) (Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz, 2020, CC BY 4.0); [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) (Versilian Studios, Sam Gossner and Simon Dalzell, 2016, CC0 1.0) | Not open: cd; Own terms (open to measure, not open license): phil; Rebuild: Orchestra hit |
+| Orchestra Hit (GM 55, `orchestra-hit`, `TUTTI`) | physics fitted to recordings | Solo strings, winds, brass, guitars and bass sample CDs (maker: not recorded, 1990s (first pass), license: not recorded, link: not recorded); [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) (University of Iowa Electronic Music Studios, 2001, 2011, 2013 and other sessions, “may be downloaded and used for any projects, without restrictions”); [Orchestral sound samples](https://philharmonia.co.uk/resources/sound-samples/) (Philharmonia Orchestra, year: not recorded, Own terms — open to measure, not to redistribute); [TinySOL](https://zenodo.org/records/3685367) (Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz, 2020, CC BY 4.0); [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) (Versilian Studios, Sam Gossner and Simon Dalzell, 2016, CC0 1.0) | Not open: cd; Own terms (open to measure, not open license): phil; Rebuild: Orchestra hit |
 | Synth Brass 1 (GM 62) | physics | None (synthesis only) | None |
 | Synth Brass 2 (GM 63) | physics | None (synthesis only) | None |
 | Lead 1 (square) (GM 80) | physics | None (synthesis only) | None |
@@ -361,14 +403,14 @@ Summary: **338** shipped sound rows — **287** clean (142 pure physics, 145 ope
 | FX 7 (echoes) (GM 102) | physics | None (synthesis only) | None |
 | FX 8 (sci-fi) (GM 103) | physics | None (synthesis only) | None |
 | Synth Drum (GM 118) | physics | None (synthesis only) | None |
-| Guitar Fret Noise (GM 120) | physics | None (synthesis only) | None |
-| Breath Noise (GM 121) | physics | None (synthesis only) | None |
+| Guitar Fret Noise (GM 120, `fret-noise`) | physics | None (synthesis only) | None |
+| Breath Noise (GM 121, `breath-noise`) | physics | None (synthesis only) | None |
 | Seashore (GM 122) | physics | None (synthesis only) | None |
-| Bird Tweet (GM 123, `SYRINX`) | physics | None (synthesis only) | None |
-| Telephone Ring (GM 124) | physics | None (synthesis only) | None |
-| Helicopter (GM 125, `MACHINE`) | physics | None (synthesis only) | None |
-| Applause (GM 126, `CLAPS`) | physics fitted to recordings | Seven optical film audiences (maker: not recorded, year: not recorded, license: not recorded, link: not recorded) | Not cited or license unknown: film |
-| Gunshot (GM 127) | physics | None (synthesis only) | None |
+| Bird Tweet (GM 123, `bird-tweet`, `SYRINX`) | physics | None (synthesis only) | None |
+| Telephone Ring (GM 124, `telephone`) | physics | None (synthesis only) | None |
+| Helicopter (GM 125, `helicopter`, `MACHINE`) | physics | None (synthesis only) | None |
+| Applause (GM 126, `applause`, `CLAPS`) | physics fitted to recordings | Seven optical film audiences (maker: not recorded, year: not recorded, license: not recorded, link: not recorded) | Not cited or license unknown: film |
+| Gunshot (GM 127, `gunshot`) | physics | None (synthesis only) | None |
 | `folds` (SPL) | physics | None (synthesis only) | None |
 | `gm-128` (SPL) | physics | None (synthesis only) | None |
 | `bowed-fm-bell` (SPL) | physics | None (synthesis only) | None |
@@ -382,12 +424,13 @@ Summary: **338** shipped sound rows — **287** clean (142 pure physics, 145 ope
 | FM family (`fm`, SPL) | physics | None (synthesis only) | None |
 | Rack family (`rack`, SPL) | physics | None (synthesis only) | None |
 | Sampler family (`sampler`, SPL) | physics | None (synthesis only) | None |
+| `hall-stab` (SPL) | physics fitted to recordings | [`cd`](#source-register), [`iowa`](#source-register), [`phil`](#source-register), [`tiny`](#source-register), [`vsco`](#source-register) | Not open: cd; Own terms (open to measure, not open license): phil; Rebuild: Orchestra hit |
+| `valley-shot` (SPL) | physics | None (synthesis only) | None |
 | Neural 9 morph card (`neural9-morph.bin`) | network openly | [FluidR3 GM](http://deb.debian.org/debian/pool/main/f/fluid-soundfont/fluid-soundfont_3.1.orig.tar.gz) (Frank Wen, 2000–2002, 2008, MIT); [VocalSet](https://zenodo.org/records/1442513) (Julia Wilkins, Prem Seetharaman, Alison Wahl, Bryan Pardo, 2018, CC BY 4.0) | None |
 | SHOUT | physics fitted to recordings | [VocalSet](https://zenodo.org/records/1442513) (Julia Wilkins, Prem Seetharaman, Alison Wahl, Bryan Pardo, 2018, CC BY 4.0) | None |
 | Unit shout | physics fitted to recordings | 43 short shouts, installed sound library (maker: not recorded, year: not recorded, license: not recorded, link: not recorded) | Not open: calls; Rebuild: Short shout unit |
 | Unit crowd | physics fitted to recordings | Recorded studio cheers (maker: not recorded, year: not recorded, license: not recorded, link: not recorded) | Not cited or license unknown: cheers |
 | CROWD and ANSWER | physics fitted to recordings | [VocalSet](https://zenodo.org/records/1442513) (Julia Wilkins, Prem Seetharaman, Alison Wahl, Bryan Pardo, 2018, CC BY 4.0) | None |
-| HAND | physics fitted to recordings | Four solo and six group claps (maker: not recorded, year: not recorded, license: not recorded, link: not recorded); [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (Versilian Studios LLC, year: not recorded, CC0 1.0) | Not cited or license unknown: claps |
 
 ## Sample banks and shipped recordings
 
@@ -727,7 +770,7 @@ Every recording and dataset source recorded in `tools/sources/sources.json` and 
 
 ## Open list
 
-Every shipped sound or shared layer still trained on or fitted to material that is not open or not yet cited (**51** items total: 28 must be redone, 15 not cited or license unknown, 8 own terms).
+Every shipped sound or shared layer still trained on or fitted to material that is not open or not yet cited (**74** items total: 37 must be redone, 22 not cited or license unknown, 15 own terms).
 
 | Status | Family | Instrument | How its sound is made | Issue |
 | --- | --- | --- | --- | --- |
@@ -737,7 +780,7 @@ Every shipped sound or shared layer still trained on or fitted to material that 
 | must be redone | Plucked strings | Fretless Bass (GM 35, `fretless-bass`) | physics fitted to recordings | Not open: gb; Rebuild: Plucked instruments |
 | must be redone | Plucked strings | Slap Bass 1 (GM 36, `slap-bass`) | physics fitted to recordings | Not open: gb; Rebuild: Plucked instruments |
 | must be redone | Plucked strings | Slap Bass 2 (GM 37, `popped-bass`) | physics fitted to recordings | Not open: gb; Rebuild: Plucked instruments |
-| must be redone | Synths, hybrids, and sound effects | Orchestra Hit (GM 55, `TUTTI`) | physics fitted to recordings | Not open: cd; Own terms (open to measure, not open license): phil; Rebuild: Orchestra hit |
+| must be redone | Synths, hybrids, and sound effects | Orchestra Hit (GM 55, `orchestra-hit`, `TUTTI`) | physics fitted to recordings | Not open: cd; Own terms (open to measure, not open license): phil; Rebuild: Orchestra hit |
 | must be redone | Brass | Trumpet (GM 56, `trumpet`) | physics fitted to recordings | Not open: cd; Rebuild: Reeds and brass |
 | must be redone | Brass | Trombone (GM 57, `trombone`) | physics fitted to recordings | Not open: cd; Rebuild: Reeds and brass |
 | must be redone | Brass | Tuba (GM 58, `tuba`) | physics fitted to recordings | Not open: cd; Rebuild: Reeds and brass |
@@ -753,10 +796,19 @@ Every shipped sound or shared layer still trained on or fitted to material that 
 | must be redone | Reeds and pipes | Bassoon (GM 70, `bassoon`) | physics fitted to recordings | Not open: cd; Own terms (open to measure, not open license): phil; Rebuild: Reeds and brass |
 | must be redone | Plucked strings | Sitar (GM 104, `sitar`) | physics fitted to recordings | Not open: gb; Rebuild: Plucked instruments |
 | must be redone | Plucked strings | Koto (GM 107, `koto`) | physics fitted to recordings | Not open: gb; Rebuild: Plucked instruments |
+| must be redone | Reeds and pipes | `contrabassoon` (SPL) | physics fitted to recordings | Not open: cd; Own terms (open to measure, not open license): phil; Rebuild: Reeds and brass |
+| must be redone | Reeds and pipes | `funk-alto-sax` (SPL) | physics fitted to recordings | Not open: cd; Rebuild: Reeds and brass |
+| must be redone | Plucked strings | `gayageum` (SPL) | physics fitted to recordings | Not open: gb; Rebuild: Plucked instruments |
+| must be redone | Reeds and pipes | `growl-tenor-sax` (SPL) | physics fitted to recordings | Not open: cd; Rebuild: Reeds and brass |
+| must be redone | Synths, hybrids, and sound effects | `hall-stab` (SPL) | physics fitted to recordings | Not open: cd; Own terms (open to measure, not open license): phil; Rebuild: Orchestra hit |
+| must be redone | Plucked strings | `oud` (SPL) | physics fitted to recordings | Not open: gb; Rebuild: Plucked instruments |
+| must be redone | Brass | `plunger-trombone` (SPL) | physics fitted to recordings | Not open: cd; Rebuild: Reeds and brass |
+| must be redone | Brass | `plunger-trumpet` (SPL) | physics fitted to recordings | Not open: cd; Rebuild: Reeds and brass |
+| must be redone | Plucked strings | `santur` (SPL) | physics fitted to recordings | Not open: gb; Rebuild: Plucked instruments |
+| must be redone | Reeds and pipes | `subtone-tenor-sax` (SPL) | physics fitted to recordings | Not open: cd; Rebuild: Reeds and brass |
+| must be redone | Reeds and pipes | `uilleann-pipes` (SPL) | physics fitted to recordings | Not open: cd; Rebuild: Reeds and brass |
 | must be redone | Voice and singing | SPOKEN | physics fitted to recordings | Not open: say; Rebuild: Spoken rules |
 | must be redone | Synths, hybrids, and sound effects | Unit shout | physics fitted to recordings | Not open: calls; Rebuild: Short shout unit |
-| must be redone | Plucked strings | Plucked oud (`pluck-oud`) | physics fitted to recordings | Not open: gb; Rebuild: Plucked instruments |
-| must be redone | Reeds and pipes | contrabassoon (`contrabassoon`) | physics fitted to recordings | Not open: cd; Own terms (open to measure, not open license): phil; Rebuild: Reeds and brass |
 | must be redone | Shared player and gesture layers | Player variation | physics fitted to recordings | Not cited or license unknown: pan; Own terms (open to measure, not open license): phil; Rebuild: Player and gestures |
 | must be redone | Shared player and gesture layers | Instrument picker | physics fitted to recordings | Not open: cd, gb, logic; Not cited or license unknown: pan; Own terms (open to measure, not open license): phil; Rebuild: Instrument recognizer |
 | unknown | Keys and organs | Tango Accordion (GM 23, `bandoneon`) | physics | Not cited (inherited tuning source not recorded) |
@@ -769,17 +821,31 @@ Every shipped sound or shared layer still trained on or fitted to material that 
 | unknown | Reeds and pipes | Shakuhachi (GM 77, `shakuhachi`) | physics fitted to recordings | Not cited or license unknown: extra |
 | unknown | Reeds and pipes | Bagpipe (GM 109, `bagpipe`) | physics fitted to recordings | Not cited or license unknown: extra |
 | unknown | Mallets and bells | Steel Drums (GM 114, `steel-pan`) | physics fitted to recordings | Not cited or license unknown: pan |
-| unknown | Synths, hybrids, and sound effects | Applause (GM 126, `CLAPS`) | physics fitted to recordings | Not cited or license unknown: film |
+| unknown | Synths, hybrids, and sound effects | Applause (GM 126, `applause`, `CLAPS`) | physics fitted to recordings | Not cited or license unknown: film |
+| unknown | Reeds and pipes | `bass-clarinet` (SPL) | physics fitted to recordings | Not open: cd |
+| unknown | Drums and percussion | `finger-snaps` (SPL) | physics fitted to recordings | Not cited or license unknown: claps |
+| unknown | Drums and percussion | `handclaps` (SPL) | physics fitted to recordings | Not cited or license unknown: claps |
+| unknown | Reeds and pipes | `kaval` (SPL) | physics fitted to recordings | Not cited or license unknown: extra |
+| unknown | Reeds and pipes | `melodica` (SPL) | physics fitted to recordings | Not cited (inherited tuning source not recorded) |
+| unknown | Reeds and pipes | `ney` (SPL) | physics fitted to recordings | Not cited or license unknown: extra |
+| unknown | Reeds and pipes | `quena` (SPL) | physics fitted to recordings | Not cited or license unknown: extra |
+| unknown | Drums and percussion | `slow-handclap` (SPL) | physics fitted to recordings | Not cited or license unknown: claps |
+| unknown | Drums and percussion | `tap-shoes` (SPL) | physics fitted to recordings | Not cited or license unknown: claps |
 | unknown | Voice and singing | Singer phrasing | physics fitted to recordings | Not cited or license unknown: jukebox, lehrer |
 | unknown | Synths, hybrids, and sound effects | Unit crowd | physics fitted to recordings | Not cited or license unknown: cheers |
-| unknown | Synths, hybrids, and sound effects | HAND | physics fitted to recordings | Not cited or license unknown: claps |
-| unknown | Reeds and pipes | bass-clarinet (`bass-clarinet`) | physics fitted to recordings | Not open: cd |
 | own terms | Bowed strings | Violin (GM 40, `violin`) | physics fitted to recordings | Own terms (open to measure, not open license): phil |
-| own terms | Bowed strings | Viola (GM 41) | physics fitted to recordings | Own terms (open to measure, not open license): phil |
-| own terms | Bowed strings | Tremolo Strings (GM 44) | physics fitted to recordings | Own terms (open to measure, not open license): phil |
-| own terms | Bowed strings | String Ensemble 1 (GM 48) | physics fitted to recordings | Own terms (open to measure, not open license): phil |
-| own terms | Bowed strings | String Ensemble 2 (GM 49) | physics fitted to recordings | Own terms (open to measure, not open license): phil |
-| own terms | Bowed strings | Fiddle (GM 110) | physics fitted to recordings | Own terms (open to measure, not open license): phil |
+| own terms | Bowed strings | Viola (GM 41, `viola`) | physics fitted to recordings | Own terms (open to measure, not open license): phil |
+| own terms | Bowed strings | Tremolo Strings (GM 44, `tremolo-strings`) | physics fitted to recordings | Own terms (open to measure, not open license): phil |
+| own terms | Bowed strings | String Ensemble 1 (GM 48, `string-ensemble`) | physics fitted to recordings | Own terms (open to measure, not open license): phil |
+| own terms | Bowed strings | String Ensemble 2 (GM 49, `slow-strings`) | physics fitted to recordings | Own terms (open to measure, not open license): phil |
+| own terms | Bowed strings | Fiddle (GM 110, `fiddle`) | physics fitted to recordings | Own terms (open to measure, not open license): phil |
+| own terms | Bowed strings | `erhu` (SPL) | physics fitted to recordings | Own terms (open to measure, not open license): phil |
+| own terms | Bowed strings | `haegeum` (SPL) | physics fitted to recordings | Own terms (open to measure, not open license): phil |
+| own terms | Bowed strings | `jinghu` (SPL) | physics fitted to recordings | Own terms (open to measure, not open license): phil |
+| own terms | Bowed strings | `sarangi` (SPL) | physics fitted to recordings | Own terms (open to measure, not open license): phil |
+| own terms | Bowed strings | `string-quartet` (SPL) | physics fitted to recordings | Own terms (open to measure, not open license): phil |
+| own terms | Bowed strings | `viola-section` (SPL) | physics fitted to recordings | Own terms (open to measure, not open license): phil |
+| own terms | Bowed strings | `violin-section` (SPL) | physics fitted to recordings | Own terms (open to measure, not open license): phil |
 | own terms | Shared player and gesture layers | Gesture onsets | physics fitted to recordings | Own terms (open to measure, not open license): phil |
 | own terms | Shared player and gesture layers | Wind and brass player variation | physics fitted to recordings | Own terms (open to measure, not open license): phil |
 

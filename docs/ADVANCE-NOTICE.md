@@ -46,7 +46,7 @@ The transform is worked out in short steps between blocks.
 - Live, the sound after the hit is the input sample for sample, late by what the mixer was told.
   It is the same in blocks of 37, 128 and 1024, and works at 44.1, 88.2 and 96 kHz.
 - In a whole engine, a track through the insert with no damage and its opposite beside it cancel to
-  -200 dB at the master, so the mixer waits exactly as long. With the mixer's waiting switched off they do not.
+  -200 dB at the Main strip, so the mixer waits exactly as long. With the mixer's waiting switched off they do not.
 - It asks for no memory while it plays, through changes of tempo and of Early.
 - It takes under 1% of the time, natively. The worst block of 128 took 0.43 ms of its 2.67.
 - A shadow of one beat takes about 40 ms in node.

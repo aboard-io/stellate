@@ -1031,11 +1031,11 @@ Returns: (map) The panel, for a layout.
 
 ```spl alone
 use "sdk"
-say auto_lanes([track_knob(1, "cutoff", "FILTER"), song_knob("master", "MASTER")])
+say auto_lanes([track_knob(1, "cutoff", "FILTER"), song_knob("master", "MAIN")])
 ```
 
 ```result
-{kind: "auto_lanes", targets: [{track: 1, param: "cutoff", label: "FILTER"}, {param: "master", label: "MASTER"}]}
+{kind: "auto_lanes", targets: [{track: 1, param: "cutoff", label: "FILTER"}, {param: "master", label: "MAIN"}]}
 ```
 
 See also: [`auto_lane`](lib-sdk.md#auto-lane).

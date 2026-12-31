@@ -410,7 +410,7 @@
     { "id": "docs", "path": "ui/docs", "about": "Playable Markdown + SPL manual chapters." }
   ],
   "apps": [
-    {"id": "app-builder", "name": "SPL App Builder", "group": "sample", "shell": "instrument", "about": "Build Stellate apps visually with drag and drop over all 25 SDK kits, Instrument Factory, Effect Labs, and SPL."},
+    {"id": "app-builder", "name": "SPL App Builder", "group": "sample", "shell": "instrument", "about": "Build Stellate apps visually with drag and drop over all 26 SDK kits, Instrument Factory, Effect Labs, and SPL."},
     {"id": "trading-fours", "name": "Trading Fours", "group": "sample", "shell": "instrument", "about": "Play four bars on the keys. Hear the band answer your phrase."},
     {"id": "tiny-opera", "name": "A Very Small Opera", "group": "sample", "shell": "instrument", "about": "Write three lines and stage a miniature opera for three singing voices."},
     {"id": "playable-records", "name": "Playable Records", "group": "sample", "shell": "instrument", "about": "Remix the players and share a record that opens right on the mixing desk."},

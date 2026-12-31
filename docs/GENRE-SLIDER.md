@@ -64,7 +64,7 @@ through its own window `[start, end]` to a local `0..100` position, and any laye
 | 5 | **Scale & tuning** | 35–85 | Anchors the tonic/final (degree 0) and witness note (*shahed*, e.g. 4th in Shur, 5th in major/Homayun). 35–65%: shifts characteristic degrees only. 65–100%: maps every pitched note to the nearest target degree (breaking ties by contour direction) and installs the target `tuning` (e.g. `SHUR` with 150-cent koron 2nd). At 100%, zero notes lie outside the target scale. |
 | 6 | **Ornament** | 45–90 | Scales target performance dials (`graces`, `trills`, `turns`, `melisma`, `slides`, `bends`, `tremolo`, `lilt`, `swells`, `accents`, `rubato`). Attaches ornaments to weak beats and held notes (`l >= 2`) without removing strong-beat skeleton notes; rubato writes a phrase-anchored tempo curve. |
 | 7 | **Instruments** | 55–95 | Hands over one chair at a time in role order (drums at 20%, bass at 45%, chords at 70%, lead at 90%), switching at phrase/section boundaries during handover and matching loudness with `SOUND_TRIMS`. |
-| 8 | **Form & mix** | 65–100 | Applies target sends (`song.fx`), track sends/EQ/inserts/pan, and master `mix` (`glue`, `tape`, `monoHz`) from 65%; shapes section-level dynamic arcs and form markers from 80% without dropping tune sections. |
+| 8 | **Form & mix** | 65–100 | Applies target sends (`song.fx`), track sends/EQ/inserts/pan, and Main strip `mix` (`glue`, `tape`, `monoHz`) from 65%; shapes section-level dynamic arcs and form markers from 80% without dropping tune sections. |
 
 ### Meter accent-mapping rules
 

@@ -28,7 +28,7 @@ test('4 render loads its own cards and retries a miss',async()=>{
 });
 test('4 offline and export pass the rendered song',()=>{
   assert.match(block('async function offline','// A read-only'),/exportRoms\(song\)/);
-  assert.match(read('kit/fx-face'),/offline\(rate,\s*song\)/);
+  assert.match(read('kit/fx-compare'),/offline\(rate,\s*song\)/);
   const page=read('export-page');
   /** @param {string} name */
   const fn=name=>{

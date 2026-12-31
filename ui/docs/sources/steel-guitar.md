@@ -12,7 +12,7 @@
 
 | ID | Source | Maker | License | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `martin` | [Discord GM Martin HD-28](https://github.com/sfzinstruments/Discord-SFZ-GM-Bank) | Jeff Learman | CC0 1.0 | `open` | See uses for the measured subset. Inventory covers local holdings. |
+| `martin` | [Steel-string guitar recordings](https://github.com/sfzinstruments/Discord-SFZ-GM-Bank) | Jeff Learman | CC0 1.0 | `open` | See uses for the measured subset. Inventory covers local holdings. |
 
 ## Outputs
 

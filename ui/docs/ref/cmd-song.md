@@ -730,7 +730,7 @@ Table: Arguments of song.export
 | --- | --- | --- | --- | --- | --- |
 | `mix` | true or false | No |  |  | Make the mix as one file. It is made when nothing else is asked for. |
 | `stems` | true or false | No |  |  | Make a file of each track. |
-| `stemsThroughMaster` | true or false | No |  |  | With `stems`, send each track through the effects of the master by itself. The files then sound finished, but together they are not exactly the mix. |
+| `stemsThroughMaster` | true or false | No |  |  | With `stems`, send each track through the effects of the Main strip by itself. The files then sound finished, but together they are not exactly the mix. |
 | `broadcast` | true or false | No |  |  | Write Broadcast WAV files, with the name and the date in them. |
 | `als` | true or false | No |  |  | Make an .als set. Extract the ZIP before opening a set with audio or a report. |
 | `abl` | true or false | No |  |  | Make a portable .abl set. |

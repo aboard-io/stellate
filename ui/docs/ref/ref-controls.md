@@ -828,14 +828,14 @@ Table: Effects. Channel
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **The output** | Menu | Sends the track to Master or to a bus. |
+| **The output** | Menu | Sends the track to Main or to a bus. |
 | **Volume** | Silent to the loudest, in dB | Sets how loud the track is. It is the same setting as on the head of the track. |
 | **Pan** | 100 left to 100 right | Puts the track to the left or to the right. |
 | **A send** | 0 to 100 | Sends some of the track to a bus, which has its name here. |
 
 ## Mixer
 
-The tab **Mixer** has a strip for each track, then the buses, then the master. **Effects** and **Sends** at the top show more of each strip.
+The tab **Mixer** has a strip for each track, then the buses, then the Main strip. **Effects** and **Sends** at the top show more of each strip.
 
 Open it at `#mix`.
 
@@ -851,8 +851,8 @@ Table: Mixer. A strip
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **The output** | Menu | Sends the track to Master or to a bus. |
-| **Add effect** | Menu | Puts an effect at the end of the chain of a track, a bus or the master. |
+| **The output** | Menu | Sends the track to Main or to a bus. |
+| **Add effect** | Menu | Puts an effect at the end of the chain of a track, a bus or the Main strip. |
 | **A send** | Silent to the loudest, in dB | Sends some of the track to a bus. |
 | **Send** | Menu | Adds a send to a bus of the song, or to a new one. |
 | **Pan** | 100 left to 100 right | Puts the track to the left or to the right. |
@@ -870,7 +870,7 @@ Table: Mixer. The buses
 
 ## Console
 
-**Console**, in the menu of the mixer, opens the desk, the last stage of the song, and the ways from the tracks through the buses to the master.
+**Console**, in the menu of the mixer, opens the desk, the last stage of the song, and the ways from the tracks through the buses to the Main strip.
 
 Open it at `#mix`.
 
@@ -884,11 +884,11 @@ Table: Console. Where it goes
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Goes to** | Menu | Sends the track to the master or to a bus. You can drag it there too. |
+| **Goes to** | Menu | Sends the track to the Main strip or to a bus. You can drag it there too. |
 | **A bus** | Menu | Opens the menu of the bus, with its name, its color and its place. |
 | **New bus** | Button | Makes a bus. Drag tracks to it to turn them up and down together. |
 
-Table: Console. Master
+Table: Console. Main
 
 | Control | Range | Function |
 | --- | --- | --- |
@@ -896,11 +896,11 @@ Table: Console. Master
 | **Balance levels** | Button | Sets every level and tone from what each sound plays. |
 | **EQ** | ON, OFF | Turns the equalizer of the whole song on and off. |
 | **Compressor** | ON, OFF | Turns the compressor of the whole song on and off. |
-| **Master** | Menu | Chooses how the song is finished. |
+| **Main** | Menu | Chooses how the song is finished. |
 | **Listen on** | Menu | Lets you hear the song as other speakers play it. The song is not changed. |
 | **Finish the mix** | Button | Opens the room that brings the song to the level of a record. |
 
-Table: Console. Master, More
+Table: Console. Main, More
 
 | Control | Range | Function |
 | --- | --- | --- |
@@ -918,7 +918,7 @@ Table: Console. Master, More
 | **Desk on** | ON, OFF | Turns the sound of the desk on and off. |
 | **Even level** | ON, OFF | Keeps the level the same when you push the desk. |
 
-Table: Console. Master: Out
+Table: Console. Main: Out
 
 | Control | Range | Function |
 | --- | --- | --- |
@@ -1071,7 +1071,7 @@ Table: The Export room. Sound
 | **Quality** | 16-bit, 24-bit, 32-bit | Sets the word length of the sound file. |
 | **Rate** | 44.1 kHz, 48 kHz, 96 kHz | Sets the sample rate of the sound file. |
 | **The end** | Cut, Rings 10 s, Rings 30 s | Sets how long the last notes and echoes go on after the last bar. |
-| **Master** | 8 choices | Chooses how the song is finished. It is part of the song, so you hear it here too. |
+| **Main** | 8 choices | Chooses how the song is finished. It is part of the song, so you hear it here too. |
 | **WAV tags** | Standard, Broadcast WAV | Chooses what a WAV file says about itself. Broadcast WAV adds the time and the maker. |
 
 Table: The Export room. Make it

@@ -244,28 +244,28 @@ clarinet	repeat	brightness dB	2.4222339	2.9049734	2.9049734	2.9049734	2.9049734	
 bassoon	repeat	brightness dB	1.5176189						no match	0		engine.tsv#29	unchanged
 oboe	repeat	brightness dB	0.5207489						no match	0		engine.tsv#30	unchanged
 saxophone	repeat	brightness dB	0.8406617	1.6458009	1.0789408	2.2126609	1.0159564	2.2756453	too little evidence	2	bricks-10,bricks-4	engine.tsv#31	unchanged
-violin	bow	45 ms deficit dB	9.6435601	9.3012599	2.1812178	19.0107899	8.8336952	9.8433735	inside	385	iowa,tiny	engine.tsv#32	unchanged
-violin	bow	60 ms deficit dB	8.587063	7.9127434	1.8300461	18.4691472	7.4550275	8.2763985	inside	385	iowa,tiny	engine.tsv#32	unchanged
-violin	bow	100 ms deficit dB	6.0572663	5.5732892	1.3374907	14.3427398	5.2867846	5.9253749	inside	385	iowa,tiny	engine.tsv#32	unchanged
-violin	bow	160 ms deficit dB	4.1463392	3.951415	0.7146343	10.5033215	3.7528593	4.123165	inside	385	iowa,tiny	engine.tsv#32	unchanged
+violin	bow	45 ms deficit dB	9.4164912	9.3012599	2.1812178	19.0107899	8.8336952	9.8433735	inside	385	iowa,tiny	engine.tsv#32	unchanged
+violin	bow	60 ms deficit dB	7.9447193	7.9127434	1.8300461	18.4691472	7.4550275	8.2763985	inside	385	iowa,tiny	engine.tsv#32	unchanged
+violin	bow	100 ms deficit dB	5.563823	5.5732892	1.3374907	14.3427398	5.2867846	5.9253749	inside	385	iowa,tiny	engine.tsv#32	unchanged
+violin	bow	160 ms deficit dB	3.9221242	3.951415	0.7146343	10.5033215	3.7528593	4.123165	inside	385	iowa,tiny	engine.tsv#32	unchanged
 viola	bow	45 ms deficit dB	10.2520653	9.11952	3.8475636	20.9022705	8.4401981	10.0919587	inside	166	iowa,tiny	engine.tsv#33	unchanged
 viola	bow	60 ms deficit dB	8.9018378	7.7361639	2.3603541	19.4156422	6.9681533	8.6186004	inside	166	iowa,tiny	engine.tsv#33	unchanged
 viola	bow	100 ms deficit dB	6.5054345	5.4202794	1.4717788	15.6380942	4.8229263	6.0382019	inside	166	iowa,tiny	engine.tsv#33	unchanged
 viola	bow	160 ms deficit dB	4.3516168	4.1528674	1.5070815	13.1196705	3.7273147	4.4599112	inside	166	iowa,tiny	engine.tsv#33	unchanged
-cello	bow	45 ms deficit dB	6.6972838	9.838652	2.5069283	27.4541483	9.0617547	10.5876266	inside	444	iowa,tiny	engine.tsv#34	unchanged
-cello	bow	60 ms deficit dB	5.5630373	8.1454154	1.8020604	24.9694346	7.647968	8.9477508	inside	444	iowa,tiny	engine.tsv#34	unchanged
-cello	bow	100 ms deficit dB	3.4178273	5.4641387	1.3155798	19.0360994	5.0488767	6.0725853	inside	444	iowa,tiny	engine.tsv#34	unchanged
-cello	bow	160 ms deficit dB	1.9705013	4.0735177	0.709522	14.5408945	3.7320441	4.3607042	inside	444	iowa,tiny	engine.tsv#34	unchanged
+cello	bow	45 ms deficit dB	5.8431744	9.838652	2.5069283	27.4541483	9.0617547	10.5876266	inside	444	iowa,tiny	engine.tsv#34	unchanged
+cello	bow	60 ms deficit dB	4.5950566	8.1454154	1.8020604	24.9694346	7.647968	8.9477508	inside	444	iowa,tiny	engine.tsv#34	unchanged
+cello	bow	100 ms deficit dB	3.5335807	5.4641387	1.3155798	19.0360994	5.0488767	6.0725853	inside	444	iowa,tiny	engine.tsv#34	unchanged
+cello	bow	160 ms deficit dB	2.2435493	4.0735177	0.709522	14.5408945	3.7320441	4.3607042	inside	444	iowa,tiny	engine.tsv#34	unchanged
 double bass	bow	45 ms deficit dB	6.0201983	8.2007723	2.0039771	19.2348264	7.5803606	8.949672	inside	354	iowa,tiny	engine.tsv#35	unchanged
 double bass	bow	60 ms deficit dB	3.2542665	6.9905554	1.5766107	17.0709106	6.3798706	7.4598112	inside	354	iowa,tiny	engine.tsv#35	unchanged
 double bass	bow	100 ms deficit dB	1.5587964	4.3342798	0.7431681	12.3684391	4.0241794	4.6515252	inside	354	iowa,tiny	engine.tsv#35	unchanged
 double bass	bow	160 ms deficit dB	0.994809	3.4506642	0.8675602	9.3424355	3.1120635	3.7099867	inside	354	iowa,tiny	engine.tsv#35	unchanged
-violin	partials	H1–3 dB	3.4610022	3.4300256	1.7250059	7.737343	3.2923044	3.6507392	inside	314	iowa,tiny	engine.tsv#36	unchanged
-violin	partials	H4–7 dB	3.1290771	5.6628844	2.373116	13.249221	5.3247979	5.9336309	inside	314	iowa,tiny	engine.tsv#36	unchanged
-violin	partials	H8–12 dB	8.0110667	7.3503078	3.56836	15.9753267	7.0986007	7.6459314	inside	314	iowa,tiny	engine.tsv#36	unchanged
+violin	partials	H1–3 dB	3.5934768	3.4300256	1.7250059	7.737343	3.2923044	3.6507392	inside	314	iowa,tiny	engine.tsv#36	unchanged
+violin	partials	H4–7 dB	3.3535481	5.6628844	2.373116	13.249221	5.3247979	5.9336309	inside	314	iowa,tiny	engine.tsv#36	unchanged
+violin	partials	H8–12 dB	8.3259706	7.3503078	3.56836	15.9753267	7.0986007	7.6459314	inside	314	iowa,tiny	engine.tsv#36	unchanged
 viola	partials	H1–3 dB	4.2173339	2.9256418	1.6045877	5.0405783	2.723915	3.0236028	too little evidence	161	tiny	engine.tsv#37	unchanged
 viola	partials	H4–7 dB	3.9219958	4.5401938	2.1583398	8.4011151	3.9583632	4.9333917	too little evidence	161	tiny	engine.tsv#37	unchanged
 viola	partials	H8–12 dB	4.2099698	7.0007039	3.6532365	11.0009053	6.6695904	7.2287264	too little evidence	161	tiny	engine.tsv#37	unchanged
-cello	partials	H1–3 dB	2.2695114	2.810794	1.2981329	5.3129363	2.7026409	2.9238388	inside	424	iowa,tiny	engine.tsv#38	unchanged
-cello	partials	H4–7 dB	1.8727416	4.0430514	2.00439	9.1514495	3.8146363	4.3214274	outside	424	iowa,tiny	engine.tsv#38	unchanged
-cello	partials	H8–12 dB	5.2976418	5.6766242	2.5936535	10.0720142	5.413483	5.9412687	inside	424	iowa,tiny	engine.tsv#38	unchanged
+cello	partials	H1–3 dB	2.6382647	2.810794	1.2981329	5.3129363	2.7026409	2.9238388	inside	424	iowa,tiny	engine.tsv#38	unchanged
+cello	partials	H4–7 dB	2.6430199	4.0430514	2.00439	9.1514495	3.8146363	4.3214274	inside	424	iowa,tiny	engine.tsv#38	unchanged
+cello	partials	H8–12 dB	5.9820287	5.6766242	2.5936535	10.0720142	5.413483	5.9412687	inside	424	iowa,tiny	engine.tsv#38	unchanged

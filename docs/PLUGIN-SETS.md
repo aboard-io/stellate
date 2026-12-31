@@ -6,7 +6,7 @@ The [twelve devices](PLUGIN-TWELVE.md) include eight instrument families, Clockw
 
 ## What travels
 
-- The set owns notes, timing, clips, channel gains, pans, sends and automation. One-track states have no score, a centered pan and unity output. The host mixes the result. The app's master processing, sidechain wiring, per-note syllables and performance gestures have no general equivalent.
+- The set owns notes, timing, clips, channel gains, pans, sends and automation. One-track states have no score, a centered pan and unity output. The host mixes the result. The app's Main processing, sidechain wiring, per-note syllables and performance gestures have no general equivalent.
 - A rack sets `rack: 1` on the inserts it supplies. A project with the matching voice design keeps that ownership. A detached grid keeps the settings and routing and releases the inserts for editing.
 - Each populated insert strip becomes one Effects Grid, on instruments, audio tracks and returns alike. It carries the original order and joins. Loop Lab stays in the grid to hear the same input at the same point in the signal path. The host can automate Mix, On, the first six controls and the ninth control of each of 15 slots. The report lists unsupported moves.
 - The device map comes from the baked controls and the fixed identifiers in `plugins/param-ids.json`. Each host address is the same 31-bit hash as in the native adapter. Stepped moves keep their steps. Curved moves use straight segments. An arrangement lane takes priority over a pattern lane on the same knob.

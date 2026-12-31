@@ -1,4 +1,4 @@
-// Install every single SDK kit (all 25) alone in its own clean temporary folder,
+// Install every single SDK kit (all 26) alone in its own clean temporary folder,
 // packed as an npm tarball so no import can escape into the repository checkout.
 // Each kit is exercised from both plain JavaScript (node) and strict TypeScript (tsc)
 // with real @ts-expect-error refusal proofs.
@@ -87,6 +87,21 @@ const KIT_CASES = [
     tsExtra: `
       // @ts-expect-error Invalid performance input.
       practice([], "fast");
+    `,
+  },
+  {
+    id: 'performer-kit',
+    pkg: '@stellate/performer-kit',
+    js: `
+      import { interpret } from '@stellate/performer-kit';
+      const notes = [{ n: 65, s: 0, l: 4, v: 68 }];
+      const [note] = interpret(notes, [{ shift: 0.5, gain: 8, hold: 0.5 }], 1);
+      if (!note || note.s !== 0.5 || note.v !== 76 || note.l !== 2 || notes[0]?.v !== 68)
+        throw Error('Incorrect interpretation or altered score');
+    `,
+    tsExtra: `
+      // @ts-expect-error A gesture must specify its duration multiplier.
+      interpret(notes, [{ shift: 0, gain: 1 }], 1);
     `,
   },
   {
@@ -473,7 +488,7 @@ const KIT_CASES = [
   },
 ];
 
-test('kit install suite covers all 25 kits in kits/manifest.json', () => {
+test('kit install suite covers all 26 kits in kits/manifest.json', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'kits/manifest.json'), 'utf8'));
   const expected = manifest.kits.map((/** @type {{ id: string }} */ k) => k.id).sort();
   const actual = KIT_CASES.map(c => c.id).sort();

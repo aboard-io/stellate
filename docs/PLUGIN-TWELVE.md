@@ -92,7 +92,7 @@ path. Turnstile and Vespers use the shared instruments' panel pots.
 Autonomous arrangements use four bands of track EQ in the first four
 positions. Sympathy feeds its insert from a played oscillator. The five
 quadraphonic West Distributor patches retain their speaker matrices and
-cords. Their strip has Fold, FM, four channel levels, Master and Spring.
+cords. Their strip has Fold, FM, four channel levels, Main and Spring.
 The next six addresses cover the four dial rates, sine and mute.
 Host values for the
 eight roles are percentages. The destination tables in each bank row

@@ -1770,8 +1770,8 @@
     "text": "Lowering one track when another plays"
    },
    {
-    "id": "finishing-on-the-master",
-    "text": "Finishing on the master"
+    "id": "finishing-on-the-main-strip",
+    "text": "Finishing on the Main strip"
    },
    {
     "id": "in-spl",
@@ -1790,7 +1790,7 @@
  {
   "name": "effects-rack",
   "title": "The effects rack",
-  "about": "A grid holds the effects on one track, drum pad, bus or the master. Sound travels to the right. On a phone it travels down.",
+  "about": "A grid holds the effects on one track, drum pad, bus or the Main strip. Sound travels to the right. On a phone it travels down.",
   "part": "studio",
   "group": "Mixing",
   "number": "2.24",
@@ -2511,7 +2511,7 @@
  {
   "name": "reference",
   "title": "Finish the mix",
-  "about": "Open the Console of the mixer, and choose Finish in the box Master. The page measures the sound after the master. Its address is #room:reference/in.",
+  "about": "Open the Console of the mixer, and choose Finish in the box Main. The page measures the sound after the Main strip. Its address is #room:reference/in.",
   "part": "studio",
   "group": "Finishing",
   "number": "2.40",
@@ -17588,7 +17588,7 @@
  {
   "name": "cmd-insert",
   "title": "Insert commands",
-  "about": "Place effects on a track, pad, bus or the master. Join two that touch to send sound from one to the other.",
+  "about": "Place effects on a track, pad, bus or the Main strip. Join two that touch to send sound from one to the other.",
   "part": "library",
   "group": "Commands",
   "number": "7.142",
@@ -19316,7 +19316,7 @@
  {
   "name": "cmd-mix",
   "title": "Mixer commands",
-  "about": "The mixer joins the tracks into one sound. These commands set the master strip that the whole song goes through. The level, pan and sends of one track, and the buses, are track commands.",
+  "about": "The mixer joins the tracks into one sound. These commands set the Main strip that the whole song goes through. The level, pan and sends of one track, and the buses, are track commands.",
   "part": "library",
   "group": "Commands",
   "number": "7.149",
@@ -26231,7 +26231,7 @@
  {
   "name": "ref-inserts",
   "title": "Insert effects",
-  "about": "An insert effect is an effect on one track, one drum pad, one group or the master. The whole sound passes through it before the fader and the sends. There can be as many in a chain as the engine has memory for, and each one works on what the one before it gives out.",
+  "about": "An insert effect is an effect on one track, one drum pad, one group or the Main strip. The whole sound passes through it before the fader and the sends. There can be as many in a chain as the engine has memory for, and each one works on what the one before it gives out.",
   "part": "shared",
   "group": "Reference Tables",
   "number": "9.14",
@@ -26928,8 +26928,8 @@
     "sub": 1
    },
    {
-    "id": "master-strip",
-    "text": "Master strip",
+    "id": "main-strip",
+    "text": "Main strip",
     "sub": 1
    },
    {

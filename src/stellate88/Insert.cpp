@@ -408,6 +408,9 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         ringSpent = r; // (its vectors now the empty ones: freed with the insert. Only ever one: provisionRing asks once)
     }
     if (!pks) pks = packStore.load(std::memory_order_acquire);
+    // A cold lookahead insert starts on its own clock. Only a live
+    // addition has an audible dry signal to fade from (Parts.cpp).
+    const bool startDelayed = s.type == INS_USER && type == INS_OFF && !coldBypass && userDry.get();
     if (s.type != type) { // a new effect fades in from dry
         if (s.type != INS_OFF) {
             // Live additions and budget reprieves rejoin an audible dry
@@ -424,7 +427,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         } else if (!fading()) type=INS_OFF;
     }
     const float target = s.type == INS_OFF ? 0.f : clampf(s.mix, 0, 100) / 100;
-    if (whole && s.type != INS_OFF) { wet = target; if(isLab(type)) thru=target>0; whole = false; }
+    if ((whole || startDelayed) && s.type != INS_OFF) { wet = target; if(isLab(type)) thru=target>0; whole = false; }
     if (type != INS_OFF) clean = false;
     if (type == INS_LOOPLAB) {
         if (s.type == INS_OFF) { type = INS_OFF; wet = 0; }
@@ -690,7 +693,10 @@ void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Cloc
         if (dryRuns) {
             std::copy_n(xl, m, dryL);
             std::copy_n(xr, m, dryR);
-            dryLine->run(dryL, dryR, m, uLat);
+            // A fresh line has no earlier signal to crossfade from. Reading
+            // at zero here would let the attack through ahead of the wet path.
+            if (!dryLine->delay() && wet == target) dryLine->hold(dryL, dryR, m, uLat);
+            else dryLine->run(dryL, dryR, m, uLat);
         }
         mcm->setSide(c.side ? c.side + i0 : nullptr); // (its KEY, the second input: BSIDE)
         if (moving) {

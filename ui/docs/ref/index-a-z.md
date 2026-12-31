@@ -453,7 +453,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Finding the notes](../sung-notes.md#finding-the-notes), Putting a voice in tune
 - [Finding what moves](../scores.md#finding-what-moves), Taking scores apart
 - [Finish the mix](../reference.md)
-- [Finishing on the master](../mixing.md#finishing-on-the-master), Mixing
+- [Finishing on the Main strip](../mixing.md#finishing-on-the-main-strip), Mixing
 - [Fitting reports](../engineering.md#fitting-reports), Engineering notes
 - [FM](ref-operators.md#fm), Operators
 - [FM](ref-wavetables.md#fm), Wave cubes
@@ -686,6 +686,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Machine Builder](../racks.md#machine-builder), Modular racks
 - [Machine Builder commands](cmd-builder.md)
 - [Machines in the Room](../room.md)
+- [Main strip](../song-format.md#main-strip), The song format
 - [Make a beat turn against the bar](../builder.md#make-a-beat-turn-against-the-bar), Machine Builder
 - [Make a quiet note speak](../builder.md#make-a-quiet-note-speak), Machine Builder
 - [Make room for the kick](../spl-cookbook.md#make-room-for-the-kick), Recipes
@@ -729,7 +730,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Maps](../spl-types.md#maps), Types and values
 - [Maps](../spl.md#maps), SPL, a tour
 - [Marbles](../studios.md#marbles), Studios and rooms
-- [Master strip](../song-format.md#master-strip), The song format
 - [Measure loudness](../reference.md#measure-loudness), Finish the mix
 - [Measuring which distances fit](../scores.md#measuring-which-distances-fit), Taking scores apart
 - [Melody](../theory.md#melody), Music of the world

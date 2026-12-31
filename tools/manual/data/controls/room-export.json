@@ -81,7 +81,7 @@
   },
   {
    "part": "Sound",
-   "name": "Master",
+   "name": "Main",
    "range": "8 choices",
    "about": "Chooses how the song is finished. It is part of the song, so you hear it here too."
   },

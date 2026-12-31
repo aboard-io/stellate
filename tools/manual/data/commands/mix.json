@@ -1,6 +1,6 @@
 {
- "about": "The mixer joins the tracks into one sound. These commands set the master strip that the whole song goes through. The level, pan and sends of one track, and the buses, are [track commands](cmd-track.md).",
- "intro": "The `mix` commands set the master strip. The settings that are only for listening, such as `mix.mono`, are not part of the song.",
+ "about": "The mixer joins the tracks into one sound. These commands set the Main strip that the whole song goes through. The level, pan and sends of one track, and the buses, are [track commands](cmd-track.md).",
+ "intro": "The `mix` commands set the Main strip. The settings that are only for listening, such as `mix.mono`, are not part of the song.",
  "guide": [
   "mixing",
   "effects-rack"
@@ -69,7 +69,7 @@
    ]
   },
   "mix.eqOn": {
-   "about": "Turns the EQ on the master strip on or off.",
+   "about": "Turns the EQ on the Main strip on or off.",
    "example": "mix.eqOn",
    "see": [
     "mix.eq",
@@ -77,7 +77,7 @@
    ]
   },
   "mix.eq": {
-   "about": "Sets one band of the EQ on the master strip.",
+   "about": "Sets one band of the EQ on the Main strip.",
    "args": {
     "band": "The band: `\"low\"`, `\"mid\"`, `\"mid2\"` and `\"high\"` set how loud each part of the sound is. `\"lowF\"`, `\"midF\"`, `\"mid2F\"` and `\"highF\"` set their frequencies, and `\"midQ\"` and `\"mid2Q\"` how narrow the middle ones are. `\"cut\"` takes out the lowest sounds and `\"top\"` the highest.",
     "value": "The value, from 0 to 127. For a band's loudness, 64 makes no change. For `\"cut\"` and `\"top\"`, 0 is off."
@@ -97,7 +97,7 @@
    ]
   },
   "mix.glue": {
-   "about": "Sets how hard the compressor on the master strip works. It evens out the loud and quiet parts of the whole mix.",
+   "about": "Sets how hard the compressor on the Main strip works. It evens out the loud and quiet parts of the whole mix.",
    "args": {
     "value": "The amount in percent."
    },
@@ -109,7 +109,7 @@
    ]
   },
   "mix.tape": {
-   "about": "Sets how much tape saturation the master strip adds.",
+   "about": "Sets how much tape saturation the Main strip adds.",
    "args": {
     "value": "The amount in percent."
    },
@@ -120,7 +120,7 @@
    ]
   },
   "mix.gain": {
-   "about": "Sets the gain of the whole mix on the master strip.",
+   "about": "Sets the gain of the whole mix on the Main strip.",
    "args": {
     "value": "The gain. 0 makes no change."
    },
@@ -134,7 +134,7 @@
    ]
   },
   "mix.limiter": {
-   "about": "Turns the limiter on the master strip on or off. The limiter stops peaks above the level that `mix.ceiling` sets. It is on in a new song.",
+   "about": "Turns the limiter on the Main strip on or off. The limiter stops peaks above the level that `mix.ceiling` sets. It is on in a new song.",
    "example": "mix.limiter",
    "see": [
     "mix.ceiling",
@@ -357,7 +357,7 @@
    "args": {
     "value": "The name of the master: `\"Shellac, 1930s\"`, `\"Single, 1965\"`, `\"LP, 1975\"`, `\"CD, 1985\"`, `\"CD, 2007\"`, `\"Streaming\"` or `\"Cassette\"`. `\"OFF\"` leaves it to the console."
    },
-   "changes": "the master strip",
+   "changes": "the Main strip",
    "errors": "`mix.era REFUSED` when no master has that name.",
    "example": "mix.era value=\"CD, 1985\"",
    "see": [
@@ -400,8 +400,8 @@
    ]
   },
   "mix.reset": {
-   "about": "Puts every setting of the master back as it came: the EQ flat and the level 85.",
-   "changes": "the master strip",
+   "about": "Puts every setting of the Main strip back as it came: the EQ flat and the level 85.",
+   "changes": "the Main strip",
    "example": "mix.width value=150\nmix.reset\nsay song.mix.width",
    "see": [
     "mix.flat"

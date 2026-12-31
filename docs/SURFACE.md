@@ -49,7 +49,7 @@ Things that share an axis or a job stand together, here and in anything added he
 - What runs along time is on the bars: notes, movement, chords, transitions, feel, tempo, video.
 - How notes are played (glide, looseness, groove) is beside the notes, before the source.
 - A setting is on one card, the one named for its job. How long a sound lasts is on Shape, the bass kept in the middle is on
-  the master's Tone, and bits and dither are on Out.
+  the Main strip's Tone, and bits and dither are on Out.
 - The editors of one track are tabs beside each other, and so are those of the whole song.
 
 ## Movement

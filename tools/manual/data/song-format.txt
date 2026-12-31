@@ -54,7 +54,7 @@ The arrangement does not hold notes. It joins these objects by their places and 
 - A scene names one pattern for each track, by its place in the track's list.
 - A section names a scene by its `id`, and says how many bars it lasts.
 - A scene also names a chord sequence by its `id`.
-- A track chooses a bus with `out`. The buses count from 1, and 0 is the master.
+- A track chooses a bus with `out`. The buses count from 1, and 0 is the Main strip.
 - A recording stays outside the object. A clip, a loop or a cube names it by a number, in `media`.
 
 Two sections can name one scene, and two scenes can name one pattern. A change to the pattern is then heard in all of them.
@@ -112,7 +112,7 @@ sampleLoops = Loop points moved for this song: a sample's name and its start and
 importEra = The conversion that a brought in sample takes: 0 none, then the list in [Samples](samples.md)
 machine = The cards, the converter and the effects processor: see [Machine](#machine)
 limits = What the song may use of the engine: see [Limits of the song](#limits-of-the-song). An empty object limits nothing
-mix = The master strip: see [Master strip](#master-strip)
+mix = The Main strip: see [Main strip](#main-strip)
 video = The picture: see [Video](#video). None is no picture
 film = The film that the picture is made from. None is no film
 tapeTable = The tape in the Room, its loop, its heads and what stands along the tape. See [Looper, tape and deck commands](ref/cmd-loop.md)
@@ -231,13 +231,13 @@ memory = The room for samples, tables, takes and cubes together, in KB
 converter = The converter of every track that has none of its own
 @@end
 
-### Master strip
+### Main strip
 
 @@ mix
-inserts = The effects on the master strip, in order. See [Insert](#insert)
+inserts = The effects on the Main strip, in order. See [Insert](#insert)
 consoleDrive = How hard the mix drives the console stage
 consoleOn = The console stage
-gain = The gain before the master strip, in decibels
+gain = The gain before the Main strip, in decibels
 monoBass = Makes the bass mono
 monoHz = The frequency under which the bass is mono, in hertz
 width = How wide the mix is: 100 as it is mixed, 0 one channel, 200 the sides twice as loud
@@ -410,7 +410,7 @@ preset = The preset that its instrument began from. A script does not need it
 eq = The equalizer: see [Equalizer](#equalizer)
 lossSends = The amounts to the four Loss loops
 auxOut = Where each of a rack's aux outputs goes: 0 its main output, otherwise a bus, counted from 1
-out = Where the strip goes: 0 the master, otherwise a bus, counted from 1
+out = Where the strip goes: 0 the Main strip, otherwise a bus, counted from 1
 sendPre = Takes each send before the fader
 phase = Turns the polarity over
 vecOn = The vector stick, which balances the four operators
@@ -1348,7 +1348,7 @@ name = The name of the bus
 color = The color of its strip: RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE or PINK
 level = The level of the fader
 pan = The place between left and right
-out = Where the bus goes: 0 the master, otherwise another bus, counted from 1
+out = Where the bus goes: 0 the Main strip, otherwise another bus, counted from 1
 fbLoop = How much of the bus returns to its own input
 sends = The amounts to the buses, in their order
 sendPre = Takes each send before the fader
@@ -1362,7 +1362,7 @@ vca = The VCA fader of the bus, in percent. 100 leaves the tracks that follow it
 
 ## Insert
 
-An insert is one effect in the path of a track, a pad, a bus, the master or a Loss loop. [Inserts](ref/ref-inserts.md) lists the types and their controls.
+An insert is one effect in the path of a track, a pad, a bus, the Main strip or a Loss loop. [Inserts](ref/ref-inserts.md) lists the types and their controls.
 
 @@ tracks.[].inserts.[]
 ext = Hosted effect, its controls and its recorded substitute, if any

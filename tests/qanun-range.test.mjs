@@ -1,3 +1,4 @@
+import { resonator } from '../tools/instruments/resonator.mjs';
 import required from '../tools/compose/required.cjs';
 // Listen for a slow beat across the six measured course anchors and
 // all interpolated keys. Keep the same stroke, tuning and pickup settings.
@@ -5,7 +6,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {engine, SR, ui} from './fourth-kit.mjs';
 const bank=JSON.parse(readFileSync(ui('presets/patches.json'),'utf8'));
-const patch=structuredClone((bank.patches||bank).find((/** @type {{name:string}} */ p)=>p.name==='Qanun, model').patch);
+const patch=resonator((bank.patches||bank).find((/** @type {{name:string}} */ p)=>p.name==='Qanun, model').patch);
 Object.assign(patch.ops[0],{pos:46,posY:73,damp:62,snap:56});
 const tuning={name:'Bayati',keyed:1,scale:[100,150,300,400,500,600,700,800,900,1000,1100,1200]};
 const e=await engine({v:5,bpm:72,seed:7,key:2,tuning,mix:{comp:0,consoleOn:0,dither:0,limiter:0},

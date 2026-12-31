@@ -15,7 +15,7 @@ Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
-| [`bus.add`](#bus-add) | Adds a bus: a mixer strip that tracks play into or send to, on its way to the master. |
+| [`bus.add`](#bus-add) | Adds a bus: a mixer strip that tracks play into or send to, on its way to the Main strip. |
 | [`bus.color`](#bus-color) | Sets the color of a bus. |
 | [`bus.drums`](#bus-drums) | Sends the drum tracks that have no bus to a bus of their own, named DRUMS, with a compressor on it. |
 | [`bus.eq`](#bus-eq) | Sets one control of the EQ of a bus. |
@@ -24,7 +24,7 @@ Table: Commands on this page
 | [`bus.level`](#bus-level) | Sets the fader of a bus. |
 | [`bus.move`](#bus-move) | Moves a bus to another place among the buses. |
 | [`bus.mute`](#bus-mute) | Silences a bus, or plays it again if it was silent. |
-| [`bus.out`](#bus-out) | Sets where a bus plays into: the master, or another bus. |
+| [`bus.out`](#bus-out) | Sets where a bus plays into: the Main strip, or another bus. |
 | [`bus.pan`](#bus-pan) | Places a bus between left and right. |
 | [`bus.remove`](#bus-remove) | Removes a bus. |
 | [`bus.rename`](#bus-rename) | Renames a bus. |
@@ -92,7 +92,7 @@ Table: Commands on this page
 | [`track.mode`](#track-mode) | Changes the kind of the selected track. |
 | [`track.move`](#track-move) | Moves a track to another place in the order and selects it. |
 | [`track.mute`](#track-mute) | Silences a track, or plays it again if it was silent. |
-| [`track.out`](#track-out) | Chooses where a track goes: straight to the master, or through a bus. |
+| [`track.out`](#track-out) | Chooses where a track goes: straight to the Main strip, or through a bus. |
 | [`track.pan`](#track-pan) | Places a track between left and right. |
 | [`track.para`](#track-para) | Makes the selected track paraphonic: all its notes share one filter and one amplifier. |
 | [`track.paraTrig`](#track-paratrig) | Chooses which notes start the envelopes of a paraphonic track again. |
@@ -142,7 +142,7 @@ Table: Commands on this page
 bus.add [type=TEXT] [name=TEXT] [preset=MAP]
 ```
 
-Adds a bus: a mixer strip that tracks play into or send to, on its way to the master. Without arguments it has no effect on it.
+Adds a bus: a mixer strip that tracks play into or send to, on its way to the Main strip. Without arguments it has no effect on it.
 
 Table: Arguments of bus.add
 
@@ -204,7 +204,7 @@ Table: Arguments of bus.drums
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | No |  |  | One drum track to send to the bus. Without it, every drum track that has no bus. |
 
-Needs: a drum track that goes to the master, and room for a bus when the song has no drum bus. Changes: the buses, and the output of the drum tracks.
+Needs: a drum track that goes to the Main strip, and room for a bus when the song has no drum bus. Changes: the buses, and the output of the drum tracks.
 
 Errors: `bus.drums REFUSED` when every drum track has a bus, or the song has 16 buses already.
 
@@ -381,14 +381,14 @@ See also: [`bus.solo`](cmd-track.md#bus-solo), [`track.mute`](cmd-track.md#track
 bus.out bus=WHOLE value=WHOLE
 ```
 
-Sets where a bus plays into: the master, or another bus.
+Sets where a bus plays into: the Main strip, or another bus.
 
 Table: Arguments of bus.out
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `bus` | whole number | Yes |  |  | The bus, counted from 0. |
-| `value` | whole number | Yes | 0, or a bus that does not come back to this one |  | 0 is the master. 1 is the first bus, 2 the second, and so on. |
+| `value` | whole number | Yes | 0, or a bus that does not come back to this one |  | 0 is the Main strip. 1 is the first bus, 2 the second, and so on. |
 
 Needs: a bus. Changes: the field `out` of the bus.
 
@@ -439,7 +439,7 @@ See also: [`bus.level`](cmd-track.md#bus-level), [`track.pan`](cmd-track.md#trac
 bus.remove bus=WHOLE
 ```
 
-Removes a bus. What played into it goes to the master, and what was sent to it is not sent. The buses after it move down by one number, and their tracks stay with them.
+Removes a bus. What played into it goes to the Main strip, and what was sent to it is not sent. The buses after it move down by one number, and their tracks stay with them.
 
 Table: Arguments of bus.remove
 
@@ -2168,14 +2168,14 @@ See also: [`track.solo`](cmd-track.md#track-solo), [`track.level`](cmd-track.md#
 track.out track=WHOLE value=NUMBER
 ```
 
-Chooses where a track goes: straight to the master, or through a bus.
+Chooses where a track goes: straight to the Main strip, or through a bus.
 
 Table: Arguments of track.out
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | Yes |  |  | The track, counted from 0. |
-| `value` | number | Yes | 0 to 16 |  | 0 is the master, 1 is the first bus, 2 the second, and so on. The number after the last bus adds a bus and sends the track to it. |
+| `value` | number | Yes | 0 to 16 |  | 0 is the Main strip, 1 is the first bus, 2 the second, and so on. The number after the last bus adds a bus and sends the track to it. |
 
 ```spl alone
 bus.add

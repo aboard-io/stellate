@@ -397,7 +397,7 @@ Written from published descriptions, manuals and measurements. "New" was built f
 | 208 random; preamplifier, detector and inverter | new | the rest of the suitcase |
 | 212 | new | twelve small functions on a panel |
 | 218 | there | touch keys: pitch, pressure, pulse, gate |
-| 227 | new | four inputs over two buses and a master |
+| 227 | new | four inputs over two buses and a Main strip |
 | 207 | there | mixer; its springs are the track's SPRING insert |
 | 230 | new | three envelope detectors with pulses |
 | 245, 246 | there | sequencers of 5 stages by 3 rows and 16 by 2 |

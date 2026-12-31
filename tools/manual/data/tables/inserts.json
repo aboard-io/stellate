@@ -214,7 +214,7 @@
    ]
   }
  },
- "about": "An insert effect is an effect on one track, one drum pad, one group or the master. The whole sound passes through it before the fader and the sends. There can be as many in a chain as the engine has memory for, and each one works on what the one before it gives out.",
+ "about": "An insert effect is an effect on one track, one drum pad, one group or the Main strip. The whole sound passes through it before the fader and the sends. There can be as many in a chain as the engine has memory for, and each one works on what the one before it gives out.",
  "intro": "Every insert has a **MIX** from 0 to 100 besides the controls below. At 0 the original sound passes unchanged, and at 100 only the effect is heard. Reverbs and echoes start with a low **MIX**, and most other effects start at 100.\n\nThe four main sliders of each lab are listed below. Open the lab to work on its parts and movement.\n\nThe effects processor has a fixed budget, and each effect takes a share of it. An insert that does not fit in what is left is bypassed.",
  "guide": [
   "effects-rack",

@@ -1,3 +1,4 @@
+import { resonator } from '../tools/instruments/resonator.mjs';
 import required from '../tools/compose/required.cjs';
 // Exercise short repeated plucks, firm strokes and the half-flat used by
 // the Courtyard rehearsal. No reference recordings or generated song needed.
@@ -43,7 +44,9 @@ for (const name of ['Oud, model', 'Violin, model', 'Qanun, model']) {
     const patch = structuredClone((bank.patches || bank).find((/** @type {{name:string}} */ p)=> p.name === name).patch);
     if (!enabled) {
       patch.player = 0;
-      if (patch.instrument) patch.instrument.controls.expression = 0;
+      const controls = patch.instrument?.controls;
+      if (controls && 'expression' in controls) controls.expression = 0;
+      if (controls && 'touch' in controls) controls.touch = 0;
     }
     const e = await engine({ v:5, bpm:60, seed:7, tracks:[{name, mode:0, level:80, patch}] });
     const run = [];
@@ -66,7 +69,7 @@ for (const name of ['Oud, model', 'Violin, model', 'Qanun, model']) {
 // must reach the bridge, and vanish with sympathetic coupling disabled.
 async function ring(/** @type {number} */ fifth, /** @type {number} */ coupling) {
   const found = (bank.patches || bank).find((/** @type {{name:string}} */ p)=> p.name === 'Qanun, model');
-  const patch = structuredClone(found.patch || found);
+  const patch = resonator(found.patch || found);
   patch.ops[0].cons = coupling;
   const e = await engine({ v:5, bpm:60, seed:7, key:2,
     tuning:{name:'Probe', keyed:1, scale:[100,150,300,400,500,600,fifth,800,900,1000,1100,1200]},
@@ -83,7 +86,7 @@ for (const coupling of [0,100]) {
 
 // An equal-force scale should not disappear across a bridge resonance.
 {
-  const patch = structuredClone((bank.patches || bank).find((/** @type {{name:string}} */ p)=> p.name === 'Qanun, model').patch);
+  const patch = resonator((bank.patches || bank).find((/** @type {{name:string}} */ p)=> p.name === 'Qanun, model').patch);
   Object.assign(patch.ops[0],{pos:46,posY:73,damp:62,snap:56});
   const notes = [62,64,65,67,69,70,72,74].map((n,i)=>({s:i*4,n,v:88,l:3}));
   const e = await engine({v:5,bpm:60,seed:7,key:2,
@@ -122,7 +125,7 @@ for (const coupling of [0,100]) {
 // strings. Follow the half-flat fundamental against a fixed oscillator
 // through the body of a held note, independent of the starting phase.
 {
-  const patch = structuredClone((bank.patches || bank).find((/** @type {{name:string}} */ p)=> p.name === 'Qanun, model').patch);
+  const patch = resonator((bank.patches || bank).find((/** @type {{name:string}} */ p)=> p.name === 'Qanun, model').patch);
   Object.assign(patch.ops[0],{pos:46,posY:73,damp:62,snap:56});
   const e = await engine({v:5,bpm:60,seed:7,key:2,
     tuning:{name:'Bayati',keyed:1,scale:[100,150,300,400,500,600,700,800,900,1000,1100,1200]},

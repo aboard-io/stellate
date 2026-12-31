@@ -658,11 +658,17 @@ test('R2 input monitor has its own gain',async()=>{
   try {
     const ref = peak(input(40).subarray(3000));
     assert(ref>.01);
-    for (const [key,v] of [['level',0],['level',200],['fade',0],['track',0]]) {
+    for (const [key,v] of [['level',0],['level',200],['fade',0]]) {
       H.eng('loopSet',[0,key,v]);
       const got = peak(input(40).subarray(3000));
       assert(Math.abs(got-ref)<.0001,key+' '+v+' '+got+' vs '+ref);
     }
+    // Track 0 is muted. The monitor follows the route, independently
+    // of the loop playback level and fade (recording.md, MONITOR).
+    H.eng('loopSet',[0,'track',0]);
+    assert(peak(input(40).subarray(3000))<1e-5);
+    H.eng('loopSet',[0,'track',-1]);
+    assert(Math.abs(peak(input(40).subarray(3000))-ref)<.0001);
   } finally { H.eng('loopIo',[{monitor:0}]); }
 });
 
