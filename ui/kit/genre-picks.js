@@ -13,7 +13,7 @@ const band = () => root.S88 && root.S88.band;
 /** @type {Map<string, any>} */ const records = new Map();
 const record = it => { let g = records.get(it.id); if (!g) { g = (band().stellateGenre(it.id)) || {}; records.set(it.id, g); if (records.size > 48) records.delete(records.keys().next().value); } return g; };
 
-// ---- the shelves: a record's `tradition` is one of 124, too many to look through, so they stand on 16
+// ---- the shelves: 133 traditions grouped across 17 browsable categories (with Yours at the top in Browse)
 const SHELVES = [
   ['House and techno', 'HOUSE,TECHNO,TRANCE,RAVE,ELECTRO,ELECTRONIC,FRENCH ELECTRONIC,DANCE ROCK,CHICAGO CLUB,SA CLUB,DISCO,CLUB POP,DANCE-POP,MADCHESTER,INDUSTRIAL'],
   ['Breaks and bass', 'BREAKS,UK BASS,UK GARAGE,DOWNTEMPO,CHILL'],

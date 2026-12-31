@@ -351,6 +351,9 @@ function moveInsert(c, a, copy) {
   return A.sayOnEdit(ops, (copy ? 'Copied ' : 'Moved ') + x.type + ' to ' + c.s.tracks[to].name + ', slot ' + (at + 1) + (msg ? ': ' + msg : ''));
 }
 // Cells address the seams. Moving a tile keeps its slot, lanes and processor.
+/** @param {CommandCtx} c @param {CommandArgs} a */
+const insertOwner = (c, a) => a.loss != null ? { loss: a.loss } : a.g != null ? { g: a.g } :
+  { t: a.t ?? c.t, ...(a.pad != null ? { pad: a.pad } : {}) };
 const ownerArgs = { t:'int?', g:'int?', pad:'int?' };
 /** @param {CommandCtx} c @param {CommandArgs} a @param {string} action */
 function gridEdit(c,a,action) {
@@ -504,6 +507,12 @@ C.defs('mix', [
     writes:['tracks','buses','mix','micro'],
     words:['add','effect','place','insert'],
     args:{...ownerArgs,cell:'int',type:'str',prog:'int|obj?'},
+    next: (c, a) => {
+      if (a.g === -1 && a.type === 'VERBLAB' && a.cell % 5 !== 4) return [{ command: 'grid.put', args: { g: -1, cell: (a.cell ?? 0) + 1, type: 'DELAYLAB' }, why: 'Chain Delaylab after Verblab on Final Mix' }];
+      const slot = A.insList(c.s, a).findIndex(x => x?.cell === a.cell && x.type === a.type);
+      if (slot < 0) return [];
+      return [{ command: 'insert.mix', args: { ...insertOwner(c, a), slot, value: 40 }, why: 'Adjust the wet and dry mix of the new effect' }];
+    },
     gen:(c,r)=>{ const t=tg(c,r), used=new Set(M.gridOf(c.s.tracks[t]).inserts.filter(x=>x.type!=='OFF').map(x=>x.cell)), free=Array.from({length:15},(_,k)=>k).filter(k=>!used.has(k)); return free.length?{t,cell:free[rnd(r,free.length)],type:D.INSERTS[1+rnd(r,D.INSERTS.length-1)]}:null; },
     tip:'Place an effect in cell 0 to 14. Five cells make a row. The effect on its left feeds it.' },
   { id:'grid.move', ...gridCommand('move'), writes:['tracks','buses','mix','automation'], label:'MOVE AN EFFECT',
@@ -533,6 +542,10 @@ C.defs('mix', [
     tip:'Send to the echo or room. Choose 0 for always, 1 for loud notes, 2 for triggers or 3 for hold. Use sendSteps to play up to 16 choices.' },
   { id: 'insert.add', args: { t: 'int?', type: 'str', slot: 'int?', pad: 'int?', g: 'int?', loss: 'int?' }, whyNot: (c, a) => M.LABS[a.type] && !labFits(c.s, { type: a.type }) ? labWhy() : a.type && !D.INSERTS.includes(a.type) ? 'No insert called ' + a.type : !A.insOwner(c, a) ? 'Say which track: track=2' : placeFor(c, a) >= 0 ? 'There is an insert in that place' : gridFull(c, a) ? GRID_FULL : 'That place is too far after the last insert', label: 'ADD AN INSERT', icon: 'plus',
     when: (c, a) => (a.type !== 'LOOPLAB' || trackOnly(a)) && A.insOwner(c, a) && (!a.type || (D.INSERTS.includes(a.type) && a.type !== 'OFF')) && placeFor(c, a) >= 0 && isEmpty(A.insList(c.s, a)[placeFor(c, a)]) && labFits(c.s, { type: a.type }), tip: 'Add an insert, in the first empty place or the one named (slot). g: -1 is the master',
+    next: (c, a) => {
+      const slot = U.mix.slot;
+      return [{ command: 'insert.mix', args: { ...insertOwner(c, a), slot, value: 45 }, why: 'Adjust the Lab Main Mix wet/dry balance' }];
+    },
     gen: (c, r) => ({ t: tg(c, r), type: D.INSERTS[1 + rnd(r, D.INSERTS.length - 1)] }),
     run: (c, a) => { const n = placeFor(c, a), first = !A.insList(c.s, a).length; if (trackOnly(a)) { A.selectTrack(a.t); U.mix.sel = null; } U.mix.slot = n;
       const ops = putInsert(c, a, n, newInsert(c.s, a.type || 'BEATLAB'));
@@ -637,6 +650,7 @@ C.defs('mix', [
     whyNot: (c, a) => M.LABS[typeName(a.value)] && ins(c, a) ? labWhy() : a.value != null && !D.INSERTS.includes(typeName(a.value)) ? 'No insert called ' + a.value : gridFull(c, a) ? GRID_FULL : 'No such place for an insert', tip: 'The kind of insert in this place. One goes into an empty place too, and OFF empties it', get: (c, a) => Math.max(0, D.INSERTS.indexOf(/** @type {string} */ ((ins(c, a) || {}).type))), opts: () => D.INSERTS.slice(), gen: (c, r) => { const x = withSlot(c, r); return x ? Object.assign(x, { value: rnd(r, D.INSERTS.length) }) : null; },
     run: (c, a) => { const x = ins(c, a), type = typeName(a.value); return x && x.type === type ? [] : putInsert(c, a, placeFor(c, a), asType(c.s, x, type)); } },
   { id: 'insert.mix', place: ['tracks.$t.inserts.$slot.mix', 'buses.$g.inserts.$slot.mix', 'tracks.$t.kit.$pad.strip.inserts.$slot.mix', 'loss.$loss.inserts.$slot.mix'], args: { slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?', loss: 'int?' }, label: 'INSERT MIX', short: 'MIX', noIcon: 'a slider', when: (c, a) => !!ins(c, a),
+    needs: (c, a) => a && !ins(c, a) && A.insOwner(c, a) ? ['insert.add', { ...insertOwner(c, a), ...(a.slot != null ? { slot: a.slot } : {}), type: 'VERBLAB' }] : null,
     whyNot: (c, a) => !A.insOwner(c, a) ? 'Choose a track, bus, master (-1), drum pad, or loop' : 'No insert in that slot',
     words: ['wet', 'dry', 'blend', 'amount', 'parallel', 'mix'],
     tip: 'Blend the original sound with the effect (0 dry, 100 wet)', get: (c,a) => ins(c,a)?.mix ?? 100, gen: (c, r) => { const x = withSlot(c, r); return x ? Object.assign(x, { value: rnd(r, 101) }) : null; }, run: (c, a) => editSlot(a, x => Object.assign(x, { mix: clamp(a.value, 0, 100) })) },
@@ -812,7 +826,12 @@ const goodOps = (s, ops) => {
     const at = o.path[0] === 'mix' ? 1 : o.path[0] === 'tracks' && o.path[2] === 'eq' ? 3 : 0, path = o.path.slice(0, at), key = path.join('.');
     if (!at || o.op !== 'set' || (O.get(s, path) && o.path.length > at)) { out.push(o); continue; }
     if (!made.has(key)) { made.set(key, Object.assign({}, at === 1 ? M.MIX_DEFAULTS() : M.EQ_DEFAULTS(), O.get(s, path) || {})); out.push(O.set(path, made.get(key))); }
-    if (o.path.length === at) Object.assign(made.get(key), o.value); else if (o.path.length === at + 1) made.get(key)[o.path[at]] = o.value; else out.push(o);
+    if (o.path.length === at) {
+      const target = made.get(key), savedIns = target.inserts, savedJoins = target.joins;
+      Object.assign(target, o.value);
+      if (at === 1 && savedIns?.length && !o.value?.inserts?.length) target.inserts = savedIns;
+      if (at === 1 && savedJoins?.length && !o.value?.joins?.length) target.joins = savedJoins;
+    } else if (o.path.length === at + 1) made.get(key)[o.path[at]] = o.value; else out.push(o);
   }
   return out;
 };
@@ -1051,13 +1070,26 @@ C.defs('global', [
 // ======================================================================= what a mix would do now
 // Only where there is a band to mix: three tracks or more that play
 C.hints('mix', c => {
-  const s = c.s, plays = s.tracks.map((_, t) => t).filter(t => s.tracks[t].patterns.some(p => p?.notes?.length)), /** @type {any[]} */ l = [];
-  if (plays.length < 3) return l;
-  const bass = plays.find(t => s.tracks[t].mode !== 3 && (s.tracks[t].role === 'BASS' || /\bbass\b/i.test(s.tracks[t].name))), kick = A.kickOf(s, bass);
-  if (bass != null && kick && !A.inserts(s.tracks[bass]).some(x => x?.key === kick.key)) {
+  const s = c.s, plays = s.tracks.map((_, t) => t).filter(t => s.tracks[t]?.patterns.some(p => p?.notes?.length));
+  /** @type {{ command: string, args: object, why: string }[]} */ const l = [];
+  const firstPlay = plays[0];
+  if (plays.length < 3 || firstPlay == null) return l;
+  const bass = plays.find(t => { const tr = s.tracks[t]; return !!tr && tr.mode !== 3 && (tr.role === 'BASS' || /\bbass\b/i.test(tr.name)); });
+  const bassTr = bass != null ? s.tracks[bass] : null, kick = A.kickOf(s, bass);
+  if (bass != null && bassTr && kick && !A.inserts(bassTr).some(x => x?.key === kick.key)) {
     l.push({ command: 'insert.makeRoom', args: { t: bass }, why: 'The bass and the kick are both low. The bass can dip when the kick hits.' });
   }
-  if (plays.every(t => s.tracks[t].level === s.tracks[plays[0]].level)) l.push({ command: 'mix.smart', args: {}, why: 'Every track is at the same level.' });
+  const firstLevel = s.tracks[firstPlay]?.level;
+  if (plays.every(t => s.tracks[t]?.level === firstLevel)) l.push({ command: 'mix.smart', args: {}, why: 'Every track is at the same level.' });
+  if ((s.buses?.length ?? 0) > 0 && plays.every(t => !(s.tracks[t]?.sends || []).some(v => v > 0))) {
+    l.push({ command: 'track.send', args: { t: firstPlay, k: 0, value: 25 }, why: 'Send a track to the reverb or delay bus for stage depth.' });
+  }
+  const mixIns = (s.mix?.inserts || []).filter(x => x && x.type !== 'OFF');
+  if (!mixIns.length) {
+    const v = M.insert({ type: 'VERBLAB', cell: 0 }), d = M.insert({ type: 'DELAYLAB', cell: 1 });
+    v.mix = 28; d.mix = 22;
+    l.push({ command: 'grid.load', args: { g: -1, data: { inserts: [v, d], joins: [{ from: -1, to: 0, kind: 'all', level: 100, split: 50 }, { from: 0, to: 1, kind: 'all', level: 100, split: 50 }] } }, why: 'Finish the final mix by routing Main Mix through Reverb and then Delay.' });
+  }
   return l;
 });
 })();

@@ -1054,6 +1054,7 @@ This index lists every function, library function, command and block word of SPL
 - [expand](lib-lab-presets.md#expand), The lab-presets library
 - [export_bar](lib-sdk.md#export-bar), The sdk library
 - [EXPR](words-dsp.md#expr), Sound program nodes
+- [extend](lib-frame.md#extend), The frame library
 
 ## F
 

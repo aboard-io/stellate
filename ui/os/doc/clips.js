@@ -170,24 +170,52 @@ const joined = parts => parts.filter((p, k) => !k || p.lane !== parts[k - 1].lan
 /** the part from a to b (steps into the comp) taken from a lane */
 function choose(comp, lane, a, b) {
   [a, b] = [clamp(Math.min(a, b), 0, comp.len), clamp(Math.max(a, b), 0, comp.len)];
-  if (b - a < 0.02) return comp;
+  // A cut next to an existing edge can leave less than one frame behind.
+  // Keep an exact minimum-length selection, including at either end.
+  const snap = (/** @type {number} */ x) => {
+    let edge = comp.len;
+    for (const {q} of comp.parts) if (Math.abs(q-x) < Math.abs(edge-x)) edge = q;
+    return near(x,edge,.02-1e-9) ? edge : x;
+  };
+  a = snap(a); b = snap(b);
+  if (b - a < .02-1e-9) return comp;
   const at = q => { let l = comp.parts[0].lane; for (const p of comp.parts) if (p.q <= q + 1e-9) l = p.lane; return l; }, after = at(b);
   const parts = comp.parts.filter(p => p.q < a - 1e-9); parts.push({ lane, q: a }); if (b < comp.len - 1e-9) parts.push({ lane: after, q: b });
   for (const p of comp.parts) if (p.q > b + 1e-9) parts.push(p);
   return { ...comp, parts: joined(parts) };
 }
-/** the clips a comp plays; solo: one lane alone, all of it */
+/** the clips a comp plays; solo: one lane alone, all of it
+ * @param {AudioComp} comp @param {ClipTakes} T @param {ClipClock} C */
 function compClips(comp, T, C, solo = -1) {
-  const parts = solo >= 0 ? [{ lane: solo, q: 0 }] : comp.parts, out = [];
-  parts.forEach((p, k) => {
-    const l = comp.lanes[p.lane]; if (!l) return;
-    const base = { media: l.media, at: comp.at, from: l.from, len: Math.max(1, T.len(l.media) - l.from), lock: comp.lock, bpm: comp.bpm }, g = geo(base, T, C), half = comp.fade / 2000 * g.rate;
-    const end = parts[k + 1] ? parts[k + 1].q : comp.len, a = g.at(comp.at + p.q), b = g.at(comp.at + end), more = !!parts[k + 1];
-    const v0 = Math.max(-l.from, Math.round(a - (k ? half : 0))), v1 = Math.min(g.len, Math.round(b + (more ? half : 0))); if (v1 - v0 < 2) return;
-    out.push(tidy({ media: l.media, at: comp.lock ? comp.at + v0 / g.fps : C.step(C.secs(comp.at) + v0 / g.rate), from: l.from + v0, len: v1 - v0, lock: comp.lock, bpm: comp.bpm,
-      fadeIn: Math.min(v1 - v0, k ? Math.round(half * 2) : Math.round(g.rate * 0.002)), fadeOut: Math.min(v1 - v0, more ? Math.round(half * 2) : Math.round(g.rate * 0.002)), curve: 1, comp: comp.id }));
+  const parts = solo >= 0 ? [{ lane: solo, q: 0 }] : comp.parts;
+  /** @type {AudioClip[]} */
+  const out = [];
+  // Measure each join once in source seconds. Both neighbors get the
+  // same overlap, even when the two takes have different sample rates.
+  const seconds = (/** @type {number} */ q) => comp.lock ? q * 15 / comp.bpm : C.secs(comp.at + q) - C.secs(comp.at);
+  const spans = parts.map((p,k) => {
+    const lane = comp.lanes[p.lane], rate = lane ? T.rate(lane.media) : 0;
+    const a = seconds(p.q), b = seconds(parts[k+1]?.q ?? comp.len);
+    const available = lane ? (T.len(lane.media) - lane.from) / rate : 0;
+    return { lane, rate, a, b, available };
   });
-  return out.filter(c => c.at >= 0);
+  /** @param {typeof spans[number] | undefined} left @param {typeof spans[number] | undefined} right */
+  const join = (left,right) => !left || !right ? 0 :
+    Math.max(0, Math.min(comp.fade / 2000, (left.b-left.a)/2, (Math.min(right.b,right.available)-right.a)/2, left.available-left.b));
+  const joins = spans.map((right,k) => join(spans[k-1],right));
+  spans.forEach(({lane,rate,a,b,available},k) => {
+    if (!lane || available <= a) return;
+    const before = joins[k] ?? 0, after = joins[k+1] ?? 0;
+    const v0 = Math.max(0, Math.round((a-before)*rate)), v1 = Math.round(Math.min(available,b+after)*rate);
+    const len = v1-v0;
+    if (len < 2) return;
+    const at = comp.lock ? comp.at + v0*comp.bpm/(15*rate) : C.step(C.secs(comp.at)+v0/rate);
+    const fadeIn = k ? Math.round((a+before)*rate)-v0 : Math.round(rate*.002);
+    const fadeOut = k+1<parts.length ? v1-Math.round((b-after)*rate) : Math.round(rate*.002);
+    out.push(fades({media:lane.media, at, from:lane.from+v0, len, lock:comp.lock, bpm:comp.bpm,
+      fadeIn, fadeOut, curve:1, comp:comp.id}, len, k ? 'fadeIn' : 'fadeOut'));
+  });
+  return out;
 }
 /** a WAV's sound at its own rate: { rate, data } interleaved stereo, or null: not one this reads @param {ArrayBuffer} buf */
 function readWav(buf) {

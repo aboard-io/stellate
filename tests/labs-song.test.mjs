@@ -136,7 +136,7 @@ for (const type of Object.keys(M.LABS)) {
   const at={t:0,slot:0}, get=()=>M.song.tracks[0].inserts[0];
   assert.notEqual(C.exec('insert.add',{...at,type}),false);
   const x=get(), sheet=defs.sheetOf(x,M.song);
-  const output=sheet.params.findIndex(q=>q.id==='OUTPUT');
+  const output=sheet.params.findIndex((/** @type {{id:string}} */ q)=>q.id==='OUTPUT');
   const trim=window.S88FxShapes.reduction(sheet,x.p,1.6);
   assert.ok(output>=0 && trim,type);
   assert.ok(Math.abs(x.p[output]-trim.values[output]-10)<1e-6);
@@ -212,9 +212,22 @@ for (const type of Object.keys(M.LABS)) {
   B.board=args=>{ctx=args.ctx;return board=make(args);};
   const face=defs.face(host,{inline:true});
   B.board=make;
+  assert.equal(face.querySelectorAll('.ff-mix').length,0,type+' no duplicate header mix');
+  assert.equal(face.querySelectorAll('.lab-main-mix').length,1);
+  assert.ok(!sheet.presets.some((/** @type {{name:string}} */ p)=>['Bass teeth','Chopped tail'].includes(p.name)));
+  const mixStrip=face.querySelector('.lab-main-mix');
+  assert.ok(mixStrip, type+' has a Main Mix');
+  const mixSlider=mixStrip.querySelector('[role=slider]');
+  const oldMix=get().mix;
+  const wet=oldMix===37?62:37;
+  mixSlider.put(wet,'testMix');
+  assert.equal(get().mix,wet);
+  assert.equal(mixStrip.querySelector('.lab-mix-io').textContent,'Wet '+wet+'% · Dry '+(100-wet)+'%');
+  D.undo();
+  assert.equal(get().mix,oldMix);
   const buttons=()=>board.querySelectorAll('button');
-  const pick=label=>buttons().find(e=>e.getAttribute('aria-label')===label);
-  const controls=()=>board.querySelectorAll('*').map(e=>e.dataset.labSetting);
+  const pick=(/** @type {string} */ label)=>buttons().find((/** @type {Node} */ e)=>e.getAttribute('aria-label')===label);
+  const controls=()=>board.querySelectorAll('*').map((/** @type {Node} */ e)=>e.dataset.labSetting);
   const check=(root=face)=>{
     const addresses=controls().filter(k=>k!=null);
     assert.equal(new Set(addresses).size,addresses.length,type+' duplicate control');
@@ -576,29 +589,32 @@ for (const type of Object.keys(M.LABS)) {
   // a different preset. Compare every source, destination and depth exactly.
   nav.children[1].onclick();
   const filter=folder=>board.querySelector('.lab-folders').children.find(b=>b.dataset.folder===folder).onclick();
-  filter('interplay');
+  filter('move');
   const picks=board.querySelectorAll('.lab-pick-btn');
-  const expected=menu().filter(o=>o.folder==='interplay');
+  const expected=menu().filter(o=>o.folder==='move');
   assert.equal(picks.length,expected.length);
   assert.ok(picks.length>=2);
-  assert.ok(picks.every(p=>p.dataset.folder==='interplay' && p.querySelector('small')));
-  picks[0].onclick();
-  assert.deepEqual(get().p,expected[0].p,type);
-  assert.equal(get().mix,expected[0].mix);
+  assert.ok(picks.every(p=>p.dataset.folder==='move'));
+  const routed=expected.findIndex((o,i)=>o.p[m]>0 && picks[i].querySelector('small'));
+  assert.ok(routed>=0,type);
+  picks[routed].onclick();
+  assert.deepEqual(get().p,expected[routed].p,type);
+  assert.equal(get().mix,expected[routed].mix);
   assert.notEqual(C.exec('insert.lab',{...at,type,p:get().p,labClock,recall:0}),false);
   name='Routed';
   nav.children[1].onclick();
   pick('Save as').onclick();
-  filter('interplay');
-  board.querySelectorAll('.lab-pick-btn')[1].onclick();
-  assert.deepEqual(get().p,expected[1].p);
+  filter('move');
+  const next=(routed+1)%picks.length;
+  board.querySelectorAll('.lab-pick-btn')[next].onclick();
+  assert.deepEqual(get().p,expected[next].p);
   assert.deepEqual(get().labClock,[0,0,0,0]);
   nav.children[1].onclick();
   filter('saved');
   pick('Routed').onclick();
-  assert.deepEqual(get().p,expected[0].p);
+  assert.deepEqual(get().p,expected[routed].p);
   assert.deepEqual(get().labClock,labClock);
-  assert.equal(get().mix,expected[0].mix);
+  assert.equal(get().mix,expected[routed].mix);
   console.log('ok  ',type,'matrix, local bank', 'presets, file, one undo, reopen');
 }
 // Search opens a part inside the corresponding lab.

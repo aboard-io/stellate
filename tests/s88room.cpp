@@ -79,11 +79,13 @@ int main() {
             const auto spec = tabletop::read(t + "]}");
             Need n = tabletop::roomNeed(*spec, sr);
             if (tabletop::goes(*spec)) n += tabletop::bodiesNeed();
-            weigh("the Room with " + name, n, 1.6, [&] { auto u = std::make_unique<tabletop::Unit>(); u->provision(*spec, sr); return u; });
+            weigh("the Room with " + name, n, 1.6, [&] { auto u = std::make_unique<tabletop::Unit>(); u->provision(*spec, sr); return u; }, true);
         };
         for (const auto& k : tabletop::KIND) weighed(k.id, k.id, 1);
         weighed("nothing", "none", 0);
         weighed("32 loudspeakers", "speaker", 32);
+        weighed("8 NET players", "overdriven-guitar", 8);
+        weighed("8 BUILT players", "closed-hat", 8);
     }
     for (double sr : { 48000.0, 96000.0 }) {
         for (int mode = 0; mode < CONV_SAMPLE; ++mode) {
@@ -148,6 +150,45 @@ int main() {
     heap::pretend(0);
     loud(*s); // (idle asks again)
     for (const auto& l : s->leftOut()) check(l.kind != "effect", "what was left out is there once there is room: " + say(l));
+    { // The room travels with its song, including a pad or a later program.
+        auto engine = std::make_unique<Engine>();
+        auto publish = [&](int source, unsigned performance) {
+            auto next = std::make_unique<Snapshot>();
+            next->performance = performance;
+            next->song = songFromJson(Json::parse(R"({"v":5,"bpm":120,"tracks":[{"mode":0,"patterns":[{"len":16}]}]})"));
+            Track& tr = next->song.tracks[0];
+            if (source == 1) { tr.mode = MODE_DRUMS; tr.kit.resize(8); }
+            if (source == 2) tr.sounds.resize(1);
+            if (source) {
+                Op& op = (source == 1 ? tr.kit[0] : tr.sounds[0].patch).ops[0];
+                op.type = OP_PHYS;
+                op.wave = kind::PHYS_PIPES;
+            }
+            Snapshot* view = next.get();
+            engine->setSnapshot(std::move(next));
+            return view;
+        };
+        auto* pads = publish(1, 1);
+        engine->prepare(48000, 128);
+        auto* space = pads->organRooms[0].get();
+        check(space && space->air.size() == 12000 && space->input.size() == 128, "pipe pad before prepare");
+        float l[512], r[512];
+        engine->process(l, r, nullptr, 128);
+        auto* edit = publish(2, 1);
+        check(space && edit->organRooms[0].get() == space, "alternate sound keeps the room");
+        engine->prepare(96000, 512);
+        check(space && space->air.size() == 24000 && space->input.size() == 512, "rate and block change before adoption");
+        engine->process(l, r, nullptr, 512);
+        if (space) space->air[0] = 1;
+        auto* fresh = publish(2, 2);
+        engine->process(l, r, nullptr, 512);
+        check(fresh->organRooms[0] && fresh->organRooms[0]->air[0] == 0, "opening clears the pipe return");
+        std::weak_ptr<OrganConsole::Room> old = fresh->organRooms[0];
+        check(!publish(0, 3)->organRooms[0], "no pipes, no room");
+        engine->process(l, r, nullptr, 512);
+        engine->collectGarbage();
+        check(old.expired(), "the last pipe room retires with its song");
+    }
     printf(failures ? "%d failed\n" : "ok: reckoned, refused and played on\n", failures);
     return failures ? 1 : 0;
 }

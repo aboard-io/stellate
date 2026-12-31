@@ -336,9 +336,13 @@ function mount(el, host) {
   const outer = () => {
     desk?.focus.delete(nearTo);
     const v = inner.pop();
-    if (v && room) { nearD = v.d; room.state.follow = false; room.state.quick = true; room.state.goal = v; return; }
+    if (v && room) { nearD = v.d; room.state.follow = false; room.state.quick = true; room.state.goal = v; soon(); return; }
     if (nearTo < 0) return;
-    nearTo = -1; inner = []; room?.all(true); soon();
+    nearTo = -1; inner = [];
+    const prev = trail.pop();
+    if (prev && room) { room.state.follow = false; room.state.quick = false; room.state.goal = prev; }
+    else room?.all(true);
+    soon();
   };
   const leaveClose = () => { opens = false; nearTo = -1; inner = []; };
   // ---- Lock in: square-on device view that holds the room still while moving controls
@@ -1235,7 +1239,27 @@ function mount(el, host) {
       }
       return;
     }
-    room.zoom(xy[0], xy[1], Math.exp(-clamp(rawY * (ev.ctrlKey ? 0.012 : 0.0028), -0.9, 0.9)));
+    if (ev.ctrlKey || ev.metaKey) {
+      room.zoom(xy[0], xy[1], Math.exp(-clamp(rawY * 0.012, -0.9, 0.9)));
+      soon();
+      return;
+    }
+    if (ev.altKey) {
+      const v = room.state.goal || room.state.view;
+      room.turn(v.yaw - rawX * 0.004, v.pitch - rawY * 0.004);
+      soon();
+      return;
+    }
+    if (ev.shiftKey || Math.abs(rawX) > 1.5) {
+      const cx = room.state.w * 0.5, cy = room.state.h * 0.5;
+      const dx = (ev.shiftKey && Math.abs(rawX) <= 1.5 ? rawY : rawX);
+      const dy = (ev.shiftKey && Math.abs(rawX) <= 1.5 ? 0 : rawY);
+      room.pan([cx, cy], [cx - dx, cy - dy]);
+      soon();
+      return;
+    }
+    room.zoom(xy[0], xy[1], Math.exp(-clamp(rawY * 0.0028, -0.9, 0.9)));
+    soon();
   }, { passive: false });
 
   /** @param {KeyboardEvent} ev */
@@ -1391,7 +1415,7 @@ function mount(el, host) {
     if (!room || !stand) return false;
     const v = room.state.view, g = room.state.goal, w = canvas.clientWidth + ' ' + canvas.clientHeight + ' ' + root.devicePixelRatio;
     const loops = M.looper?.loops?.map(l => [l.state, l.pend, l.armBar, l.steps, l.track, l.level, l.fade, l.frames]);
-    const is = [loops, M.looper?.inputMissing, M.looper?.sel, A.U?.track, A.U?.mix?.sel?.g, A.U?.mix?.sel?.pad, A.U?.mix?.slot, A.U?.mix?.ab?.cur, M.monoMonitor, M.pdc, v.x, v.y, v.d, v.h, v.lens, v.yaw, v.pitch, g ? 1 : 0, sel, room.state.over, w, stamp, calm.matches, hud?.openPlates().join(',') || ''].join();
+    const is = [root.S88RoomMachine?.presetRevision, loops, M.looper?.inputMissing, M.looper?.sel, A.U?.track, A.U?.mix?.sel?.g, A.U?.mix?.sel?.pad, A.U?.mix?.slot, A.U?.mix?.ab?.cur, M.monoMonitor, M.pdc, v.x, v.y, v.d, v.h, v.lens, v.yaw, v.pitch, g ? 1 : 0, sel, room.state.over, w, stamp, calm.matches, hud?.openPlates().join(',') || ''].join();
     let moves = is !== last || !!grip || !!tray?.busy() || !!hand || stand.waits || stand.assembling?.() || A.playing() || turns() || hudBusy;
     last = is;
     if (different(lastHeld, M.status?.heldNotes) || different(heard?.attacks, n?.attacks)) moves = true;

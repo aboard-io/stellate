@@ -15,7 +15,7 @@
 'use strict';
 /** @param {string} f */
 const getJson = f => window.S88L ? window.S88L.fetchJSON(f) : fetch(f).then(r => (r.ok ? r.json() : null)).catch(() => null); // (read once for the whole page)
-/** files needed by some entries only, loaded when one is first used @param {string[]} files */
+/** files needed by some entries only, loaded when one is first used @param {...string} files */
 const got = new Map(), need = (...files) => files.reduce((p, f) => p.then(() => root.S88Later?.waits(f) || got.has(f) ? null : root.S88Later?.sure()).then(() => root.S88Later?.waits(f) ? root.S88Later.need(f) : got.get(f) || (got.set(f, new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = () => { got.delete(f); no(new Error(msg('browse-did-not-load', { name: f }))); }; document.body.append(s); })), got.get(f))), Promise.resolve());
 
 const SHELVES = [
@@ -45,11 +45,11 @@ const DRAWN = { Init: 'OSC', Keys: 'PIANO', Guitar: 'GUITAR', Bass: 'PLUCK', Str
 const FX = { Space: 'VERBLAB', Echo: 'DELAYLAB', Modulation: 'MODLAB', Drive: 'FUZZLAB', Dynamics: 'LIMITLAB', Filter: 'FILTERLAB', Pitch: 'PITCHLAB', Rhythm: 'BEATLAB', Wear: 'FUZZLAB', Chains: 'USER', 'Effect circuits': 'USER', 'Aging machines': 'FUZZLAB', Grooves: '', Mangles: '' };
 /** @param {number} _i @param {string} fam */
 const drawn = (_i, fam) => (DRAWN[fam] ? 'synth:' + DRAWN[fam] : FX[fam] ? 'fx:' + FX[fam] : fam === 'Grooves' ? 'synth:DRUM' : 'studyCode');
-/** your own, kept in this browser: sounds, kits and songs, first in their shelves */
+/** your own, kept in this browser: sounds, kits and songs, first in their shelves @param {(shelf: string, fam: string, item: Record<string, string | boolean | (() => unknown) | object>) => void} add */
 async function mine(add) {
-  const own = async k => { await L.refreshUser(k).catch(() => {}); return (L.user[k] || []).map(u => { try { return { ...(typeof u.json === 'string' ? JSON.parse(u.json) : u.json), name: u.name }; } catch (e) { return null; } }).filter(Boolean); };
-  for (const x of await own('patches')) if (x.patch) add('sounds', 'Yours', { id: 'mine:patches/' + x.name, name: g.nice(x.name), says: msg('browse-sound'), icon: 'synth:OSC', hear: true, use: true, del: () => L.api('deletePreset', 'patches', x.name), kept: { kit: false, ops: (s, t = 0) => [O.replaceSound(['tracks', t, 'patch'], M.patch(O.clone(x.patch)))] } });
-  for (const x of await own('kits')) if (x.kit) add('sounds', 'Yours', { id: 'mine:kits/' + x.name, name: g.nice(x.name), says: msg('browse-kit'), icon: 'synth:KIT', hear: true, use: true, del: () => L.api('deletePreset', 'kits', x.name), kept: { kit: true, ops: (s, t = 0) => [O.replaceSound(['tracks', t, 'kit'], x.kit.map((p, k) => M.patch({ note: 36 + k, ...O.clone(p) })))] } });
+  const own = async (/** @type {'patches' | 'kits' | 'songs' | 'genres'} */ k) => { await L.refreshUser(k).catch(() => {}); return (L.user[k] || []).map((/** @type {{ json: string | object, name: string }} */ u) => { try { return { ...(typeof u.json === 'string' ? JSON.parse(u.json) : u.json), name: u.name }; } catch (e) { return null; } }).filter(Boolean); };
+  for (const x of await own('patches')) if (x.patch) add('sounds', 'Yours', { id: 'mine:patches/' + x.name, name: g.nice(x.name), says: msg('browse-sound'), icon: 'synth:OSC', hear: true, use: true, del: () => L.api('deletePreset', 'patches', x.name), kept: { kit: false, ops: (/** @type {Song} */ _s, t = 0) => [O.replaceSound(['tracks', t, 'patch'], M.patch(O.clone(x.patch)))] } });
+  for (const x of await own('kits')) if (x.kit) add('sounds', 'Yours', { id: 'mine:kits/' + x.name, name: g.nice(x.name), says: msg('browse-kit'), icon: 'synth:KIT', hear: true, use: true, del: () => L.api('deletePreset', 'kits', x.name), kept: { kit: true, ops: (/** @type {Song} */ _s, t = 0) => [O.replaceSound(['tracks', t, 'kit'], x.kit.map((/** @type {Patch} */ p, /** @type {number} */ k) => M.patch({ note: 36 + k, ...O.clone(p) })))] } });
   for (const x of root.S88Hosts.saved()) {
     // (a preset of a rack stands with the racks, under its synth)
     add(x.of ? 'racks' : 'sounds', x.of ? 'Yours' : x.family || 'Yours', {
@@ -62,8 +62,9 @@ async function mine(add) {
     add('scripts', 'Yours', { id: 'spl:mine/' + name, open: true, name,
       says: msg('browse-script'), icon: 'studyCode', del: () => C.exec('macro.remove', { name }) });
   }
-  // (the server's scores are in a room of their own: here is its door)
-  if (await A.scores?.check()) add('songs', 'Scores', { id: 'room:scores', name: msg('rooms-scores'), says: msg('scores-count', { count: A.scores.summary()?.counts.available ?? 0 }), icon: 'studyNotes', open: true });
+  // (the scores room opens both offline built-in works and the PDMX server library when running)
+  const hasServer = await A.scores?.check();
+  if (hasServer) add('songs', 'Scores', { id: 'room:scores', name: msg('rooms-scores'), says: msg('scores-count', { count: A.scores.summary()?.counts.works ?? A.scores.summary()?.counts.available ?? 0 }), icon: 'studyNotes', open: true });
   for (const x of await L.api('listSongs').catch(() => null) || []) add('songs', 'Yours', { id: 'mine:songs/' + x.name, name: g.nice(x.name), says: x.modified ? root.S88L10n.date(new Date(x.modified)) : '', icon: 'pSong', hear: true, use: true, verb: msg('app-open'), del: () => L.api('deleteSong', x.name), kept: { entry: x.name, song: () => A.keptSong(x.name) } });
 }
 /** a thing of yours thrown away */
@@ -435,10 +436,13 @@ async function putOn(e, t, at) {
 async function make() {
   const ids = new Map();
   const [idx, scripts, scores, genres, menus, sounds] = await Promise.all([getJson('library-index.json'), getJson('spl/scripts.json'), getJson('spl/scores/index.json'), root.S88Drawers.labels('genres'), getJson('os/menus.json'), getJson('synthbook/pages/index.json'), Lib.ready(), need('kit/genre-picks.js', 'kit/shelf.js', 'sys-modules.js', 'studio-labs.js')]);
-  const Sh = root.S88Shelf, NODE = new Map(Sh.TREE.flatMap(t => t.kids.map(k => [k.id, k]))), all = []; idx.repertoire = (scores || []).map(x => ({ name: x.title, path: 'spl/scores/' + x.id + '.spl', ...x })); idx.films = scripts.films || []; idx.micro = []; idx.loss = []; idx.soundPages = sounds || [];
+  const Sh = root.S88Shelf, NODE = new Map(Sh.TREE.flatMap(t => t.kids.map(k => [k.id, k]))), all = []; idx.repertoire = (scores || []).filter((/** @type {{hidden?: boolean}} */ x) => !x.hidden).map(x => ({ name: x.title, path: 'spl/scores/' + x.id + '.spl', ...x })); idx.films = scripts.films || []; idx.micro = []; idx.loss = []; idx.soundPages = sounds || [];
   for (const k of ['studios', 'racks', 'pictures']) idx[k] = idx[k].map(x => ({ ...x, ...(scripts[k] || []).find(y => y.id === x.id) }));
   const add = (shelf, family, o) => { const e = { hear: false, use: false, open: false, about: '', says: '', ...o, shelf, family }; if (/^aging:/.test(e.id)) e.hear = e.use = true; if (!ids.has(e.id)) { ids.set(e.id, e); all.push(e); } return e; };
   await mine(add);
+  if (!ids.has('room:scores') && idx.repertoire.length) {
+    add('songs', 'Scores', { id: 'room:scores', name: msg('rooms-scores'), says: msg('scores-count', { count: idx.repertoire.length }), icon: 'studyNotes', open: true });
+  }
   if (M.hosting && M.host && typeof M.host.listPlugins === 'function') {
     const listed = await M.host.listPlugins().catch(() => []);
     for (const p of Array.isArray(listed) ? listed : []) {
@@ -515,8 +519,8 @@ const straw = () => {
     const raw = e.src?.raw || {}, command = e.shelf === 'commands';
     // (a command is called by its label, and by its id where that is typed)
     const name = command && e.says ? e.says + ' ' + e.name : e.name;
-    const l = [name, [Lib.keywords(e.item || {}), e.says, e.family, ...e.item?.tags || [], ...command && e.src.words || []].join(' '),
-      [e.about, raw.place, raw.tradition, raw.composer, raw.set, e.plays].join(' '), ' | ' + [e.shelf, e.family, e.says, ...e.item?.kind === 'grooves' ? ['beat', 'groove', 'loop'] : []].join(' | ') + ' | '].map(Words.fold);
+    const l = [name, [Lib.keywords(e.item || {}), e.says, e.family, raw.instruments, raw.tags, raw.level, ...e.item?.tags || [], ...command && e.src.words || []].join(' '),
+      [e.about, raw.place, raw.tradition, raw.composer, raw.set, raw.key, raw.meter, e.plays].join(' '), ' | ' + [e.shelf, e.family, e.says, ...e.item?.kind === 'grooves' ? ['beat', 'groove', 'loop'] : []].join(' | ') + ' | '].map(Words.fold);
     hay.set(e, l);
     for (const w of (l[0] + ' ' + l[1]).match(/[a-z]{4,}/g) || []) vocab.add(w);
   }

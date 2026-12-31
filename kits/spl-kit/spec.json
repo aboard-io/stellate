@@ -1181,6 +1181,7 @@
       ],
       "exports": [
         "assemble",
+        "extend",
         "make"
       ]
     },
@@ -7137,7 +7138,14 @@
       "tup",
       "fi",
       "rest",
-      "staff"
+      "staff",
+      "tie",
+      "slur",
+      "art",
+      "orn",
+      "dy",
+      "wedge",
+      "width"
     ],
     "notation.repeat.set": [
       "fromBar",
@@ -11591,7 +11599,7 @@
       "value"
     ]
   },
-  "iconsCount": 404,
+  "iconsCount": 405,
   "studioIcons": [
     "studioAcid",
     "studioCabinet",

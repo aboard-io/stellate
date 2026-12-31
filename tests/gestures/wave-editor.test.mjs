@@ -75,7 +75,7 @@ const heard=new Promise(done=>{finish=done;});
 /** @type {{ info(id: number): { id: number; rate: number; frames: number } | undefined; PEAK: number; picture(): Float32Array; heard(): Promise<{ hits: number[] }>; inside(_g: unknown, hits: number[]): number[]; part(): Promise<Float32Array>; ready(): Promise<void>; sync(): void; lost(): number[]; fromFile?: (f: { name: string }) => Promise<number> }} */
 const TK={info:id=>M.takes.find(t=>t.id===id),PEAK:64,picture:()=>new Float32Array(1500),
   heard:()=>heard,inside:(_,hits)=>hits,part:async()=>data,ready:async()=>{},sync(){},lost:()=>[]};
-const page=glass(['ui/kit/plain.js','ui/kit/hold.js','ui/kit/wave-view.js','ui/daw-clips.js','ui/room-recording.js','ui/daw-files.js','ui/daw-performance.js'],{
+const page=glass(['ui/kit/plain.js','ui/kit/hold.js','ui/kit/wave-view.js','ui/surface-bars.js','ui/daw-clips.js','ui/room-recording.js','ui/daw-files.js','ui/daw-performance.js'],{
   S88:M,S88App:A,S88Doc:D,S88C:C,S88Clips:gAll.S88Clips,S88Ops:gAll.S88Ops,
   S88L10n:gAll.S88L10n,S88Takes:TK,S88Rooms:{made:{},need:async()=>{}},
   devicePixelRatio:1,matchMedia:()=>({matches:true})

@@ -88,12 +88,15 @@ async function dialsOf(page) {
     patch && root.S88ModelPictures?.photo(patch.ops?.[0],patch));
   for (const q of all) if (out.length < (model ? 8 : 3) && !out.includes(q) && q.name !== 'model' && (q.choices || q.hi > q.lo)) out.push(q);
   if (model && !Play().machine(page.sound)) {
-    for (const field of ['level','width','drive','age','crush','cut','res']) {
+    for (const [field,title] of Object.entries({
+      level:msg('tree-level'), width:msg('tree-width'), drive:msg('tree-drive'), age:msg('tree-age'),
+      crush:msg('tree-crush'), cut:msg('tree-cutoff'), res:msg('tree-resonance')
+    })) {
       const name = 'patch.' + field;
       if (out.length >= 8) break;
       if (out.some((/** @type {{name:string}} */ d) => d.name === name)) continue;
       const q = placed(name);
-      if (q) out.push({...q, title:msg('tree-' + (field === 'cut' ? 'cutoff' : field === 'res' ? 'resonance' : field))});
+      if (q) out.push({...q, title});
     }
   }
   return out.slice(0, model ? 8 : 6).map(q => ({ ...q, title: page.dials?.[q.name] || q.title || said(q.label || q.name) }));

@@ -58,6 +58,8 @@ class El extends EventTarget {
   replaceChildren(...kids){this.children=[]; this.append(...kids);}
   get textContent(){return this.children.map(c=>c.textContent??c).join('');}
   set textContent(t){this.replaceChildren(t);}
+  get childNodes(){return this.children;}
+  remove(){this.isConnected=false;}
   get lastChild(){return this.children.at(-1);}
   get firstChild(){return this.children[0];}
   removeAttribute(/** @type {string} */ k){Reflect.deleteProperty(this,k);}
@@ -702,7 +704,7 @@ for(const other of [false,true]) test('5. Drum figures follow '+(other?'the back
   Sheet.stop();
   run('seq.set',{slot:grid.slot,key:'dir',value:1});
   await mount();
-  assert.ok(badges.some(s=>s.startsWith(name+' (')));
+  assert.equal(badges.filter(s=>s.startsWith(name+' (')).length,1);
   assert.ok(roomDots.length>0);
   if(other){
     assert.ok(roomDots.every(y=>y>=480-6-84 && y<=474),String(roomDots));
@@ -713,4 +715,31 @@ for(const other of [false,true]) test('5. Drum figures follow '+(other?'the back
     assert.equal(roomDots.length,0,String(roomDots));
   }
   Sheet.stop();
+});
+
+test('Room visits preserve the exact Gong hits, including the last rest',()=>{
+  Sheet.stop();
+  const doc=Reflect.get(window,"S88Doc");
+  doc.load(createRequire(import.meta.url)('../ui/songs/river.json'));
+  const pad=M.song.tracks[0].kit.findIndex((/** @type {{name:string}} */ p)=>p.name==='GONG');
+  assert.ok(pad>=0);
+  /** @typedef {{pad:number,at:number,len:number}} Mark */
+  const gong=()=>K.board(M.song,0).list.flatMap((/** @type {{notes:Mark[]}} */ r)=>r.notes.filter(n=>n.pad===pad).map(n=>[n.at,n.len]));
+  const before=gong();
+  assert.deepEqual(before,[[64,1],[447,1],[1151,1],[1408,1],[1520,1]]);
+  run('stand.all');
+  assert.deepEqual(gong(),before);
+  assert.equal(A.roomFigures(M.song).length,0);
+  const grid=A.tabletop().things.find((/** @type {{kind:string}} */ o)=>o.kind==='drumgrid');
+  run('seq.set',{slot:grid.slot,key:'dir',value:1});
+  const figures=A.roomFigures(M.song);
+  assert.equal(figures.length,1);
+  const figure=figures[0], beats=M.song.sections.reduce((/** @type {number} */ sum,/** @type {{bars:number,repeat?:number}} */ s)=>sum+16*s.bars*(s.repeat||1),0);
+  /** @typedef {{at:number,n:number,l:number}} Hit */
+  const hits=Array.from(A.figureCycles(figure,0,beats)).flatMap(({off,cyc,hits})=>
+    hits.filter((/** @type {Hit} */ h)=>h.at<cyc && M.padOf(M.song.tracks[0],h.n)===pad).map((/** @type {Hit} */ h)=>[off+h.at,h.l]));
+  assert.deepEqual(hits,[[127,1],[384,1],[1088,1],[1439,1],[1487,1]]);
+  assert.ok(beats>1488);
+  doc.undo();
+  assert.deepEqual(gong(),before);
 });

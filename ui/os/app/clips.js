@@ -69,7 +69,7 @@ const settled = (clip, set, real) => {
 const putComp = (c, n, solo) => {
   const l = comps(c).slice(), k = l.findIndex(x => x.id === n.id); if (k < 0) l.push(n); else l[k] = n;
   const list = clips(c).filter(x => x.comp !== n.id).concat(K.compClips(n, T, clock(c.s), solo)), was = clips(c)[st().clip];
-  return put(c, list, was && !was.comp ? was : null, [O.set(['tracks', c.t, 'comps'], l)]);
+  return put(c, list, was && was.comp !== n.id ? was : list.find(x => x.comp === n.id), [O.set(['tracks', c.t, 'comps'], l)]);
 };
 const compWhy = 'There is no comp here. Select a recording made round a loop, and make one', compNeeds = () => /** @type {[string, CommandArgs]} */ (['comp.make', {}]);
 const comped = { writes: ['tracks.*.clips', 'tracks.*.comps', 'scenes', 'sections'], whyNot: compWhy, needs: compNeeds, when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!compAt(c, a), gen: (/** @type {CommandCtx} */ c) => comps(c).length ? { id: comps(c)[0].id } : null };
@@ -106,7 +106,7 @@ function splitIssue(c,a) {
 /** @type {CommandSpec[]} */
 const edits = [
   { ...base, id: 'clip.add', args: { clip: 'obj' }, needs: c => (c.tr.mode !== 4 ? ['track.mode', { v: 3 }] : null), label: 'ADD AUDIO', icon: 'plus', when: (c, a) => c.tr.mode === 4 && !!a.clip && clips(c).length < MOST, whyNot: c => c.tr.mode !== 4 ? 'Make this an AUDIO track first' : 'A track has ' + MOST + ' clips at most', tip: 'Put a clip of a recording on the track: its take (media), and where it starts (at, in sixteenths)',
-    gen: c => { const t = (M.takes || []).find(x => x.kind === 'AUDIO'); return c.tr.mode === 4 && t ? { clip: { media: t.id, at: 0, lock: 0, bpm: c.s.bpm || 120 } } : null; }, run: (c, a) => { const n = K.tidy({ at: 0, ...a.clip }); return put(c, clips(c).concat([n]), n); } },
+    gen: c => { const t = (M.takes || []).find(x => x.kind === 'AUDIO'); return c.tr.mode === 4 && t ? { clip: { media: t.id, at: 0, lock: 0, bpm: c.s.bpm || 120 } } : null; }, run: (c, a) => { const n = K.tidy({ at: 0, ...a.clip }); delete n.comp; return put(c, clips(c).concat([n]), n); } },
   { ...base, id: 'clip.move', args: { ...one, at: 'num', was: 'obj?' }, label: 'MOVE CLIP', icon: 'hand', when: free, tip: 'Put a clip somewhere else on the song, in sixteenths from its start', gen: (c, r) => ({ at: Math.floor(r() * 64) }), run: (c, a) => change(c, a, K.move(from(c, a), a.at)) },
   { ...base, id: 'clip.trim', args: { ...one, start: 'num?', end: 'num?', was: 'obj?' }, label: 'TRIM CLIP', icon: 'ruler', when: known, tip: 'Move the start or the end of a clip to a place on the song. What it plays stays where it is', gen: c => { const x = clips(c)[st().clip]; return x ? { start: x.at + 1 } : {}; },
     run: (c, a) => { let n = from(c, a); if (a.start != null) n = K.trimStart(n, a.start, T, clock(c.s)); if (a.end != null) n = K.trimEnd(n, a.end, T, clock(c.s)); return change(c, a, n); } },
@@ -168,17 +168,30 @@ const edits = [
   { ...base, id: 'clip.straighten', args: { ...one, grid: 'num?', amount: 'num?', hits: 'list?' }, label: 'STRAIGHTEN', icon: 'noteQuantise', when: (c,a) => known(c,a) && !clipAt(c,a).rev && !!(clipAt(c,a).hits?.length || a.hits?.length), whyNot: (c, a) => known(c,a) && !clipAt(c,a).rev ? 'Find attacks or give their frames first' : free(c, a) && clipAt(c, a).rev ? 'Straighten the clip forwards. Reverse it after' : WHY(c, a), tip: 'Move the attacks of a recording to the grid (in sixteenths), by so much of the way (0 to 100)', gen: () => ({ hits: [100, 9000, 20000] }),
     run: (c, a) => { const x = clipAt(c, a), n = K.straighten({ ...x, hits: x.hits && x.hits.length ? x.hits : a.hits || [] }, a.grid || 2, (a.amount == null ? 100 : a.amount) / 100, T, clock(c.s)); if (!n) { Host.say('There is nothing to straighten'); return []; } if (!n.mode) n.mode = 'BEATS'; return change(c, a, n); } },
   // comps: a recording made round a loop, the best of each pass
-  { ...comped, id: 'comp.make', args: { k: 'int?', len: 'num?', name: 'str?' }, label: 'MAKE COMP', icon: 'layers', needs, when: (c, a) => known(c, a) && !!(clipAt(c, a).passes || []).length, whyNot: 'Select a recording made round a loop', walk: 'a loop recorded more than once round, which wants a microphone', gen: () => null, tip: 'Lay the passes of a recording made round a loop one under another, to choose the best of each',
+  { ...comped, id: 'comp.make', args: { k: 'int?', len: 'num?', name: 'str?' }, label: 'MAKE COMP', icon: 'layers', needs, when: (c, a) => known(c, a) && T.len(clipAt(c,a).media)>0 && !!(clipAt(c, a).passes || []).length, whyNot: 'Select a recording made round a loop', walk: 'a loop recorded more than once round, which wants a microphone', gen: () => null, tip: 'Lay the passes of a recording made round a loop one under another, to choose the best of each',
     run: (c, a) => {
-      const x = clipAt(c, a), ck = clock(c.s), len = a.len || x.looped || 16 * Math.max(1, Math.round(K.geo({ ...x, len: x.passes[0] - (x.from || 0), passes: null }, T, ck).steps / 16)), n = K.compOf(x, len, T, ck, a.name || 'Comp ' + (comps(c).length + 1));
-      return put(c, clips(c).filter(y => y !== x).concat(K.compClips(n, T, ck)), null, [O.set(['tracks', c.t, 'comps'], comps(c).concat([n]))]);
+      const x = clipAt(c, a), ck = clock(c.s), len = a.len || x.looped || Math.max(1, Math.round(K.geo({ ...x, len: x.passes[0] - (x.from || 0), passes: null }, T, ck).steps)), n = K.compOf(x, len, T, ck, a.name || 'Comp ' + (comps(c).length + 1));
+      const parts = K.compClips(n, T, ck);
+      return put(c, clips(c).filter(y => y !== x).concat(parts), parts[0], [O.set(['tracks', c.t, 'comps'], comps(c).concat([n]))]);
     } },
   { ...comped, id: 'comp.choose', args: { id: 'str', lane: 'int', from: 'num?', to: 'num?' }, label: 'CHOOSE TAKE', icon: 'check', walk: 'a comp first (comp.make)', gen: () => null, tip: 'Play a part of the comp (sixteenths from its start) from one lane. With no part given, all of it',
+    when: (c,a) => !!compAt(c,a)?.lanes[a.lane],
     run: (c, a) => { const x = compAt(c, a); return putComp(c, a.from == null ? { ...x, parts: [{ lane: a.lane, q: 0 }] } : K.choose(x, a.lane, a.from, a.to == null ? x.len : a.to)); } },
   { ...comped, id: 'comp.set', args: { id: 'str', name: 'str?', fade: 'num?', lane: 'int?', laneName: 'str?', laneCol: 'int?' }, label: 'EDIT COMP', noIcon: 'settings', walk: 'a comp first (comp.make)', gen: () => null, tip: 'A comp\'s name and its crossfade in ms, or the name and the colour of one of its lanes',
     run: (c, a) => { const x = compAt(c, a), n = { ...x }; if (a.name != null) n.name = a.name || 'Comp'; if (a.fade != null) n.fade = clamp(a.fade, 0, 500); if (a.lane != null) n.lanes = x.lanes.map((/** @type {any} */ l, /** @type {number} */ i) => (i === a.lane ? { ...l, ...(a.laneName == null ? {} : { name: a.laneName || 'Take' }), ...(a.laneCol == null ? {} : { col: clamp(a.laneCol | 0, 0, 7) }) } : l)); return putComp(c, n); } },
   { ...comped, id: 'comp.audition', args: { id: 'str', lane: 'int?' }, label: 'HEAR A TAKE', icon: 'ear', walk: 'a comp first (comp.make)', gen: () => null, tip: 'One lane of a comp alone, or, with none given, the comp. Nothing is kept: run it with no history',
-    run: (c, a, opts) => { if (opts) opts.history=false; const x = compAt(c, a), l = clips(c).filter(y => y.comp !== x.id).concat(K.compClips(x, T, clock(c.s), a.lane == null ? -1 : a.lane)).sort(by); return [O.set(['tracks', c.t, 'clips'], l)]; } },
+    writes: [],
+    run: (c, a) => {
+      const {t}=c, comp=compAt(c,a), lane=a.lane;
+      A.audition.hold('comp',lane==null ? null : {t,comp,lane,play(/** @type {Song} */ s) {
+        const tracks=s.tracks.slice(), tr=tracks[t];
+        if (!tr) return s;
+        const list=(tr.clips||[]).filter(x=>x.comp!==comp.id);
+        tracks[t]={...tr,clips:list.concat(K.compClips(comp,T,clock(s),lane)).sort(by)};
+        return {...s,tracks};
+      }});
+      return true;
+    } },
   { ...comped, id: 'comp.remove', args: { id: 'str' }, label: 'DELETE COMP', icon: 'trash', walk: 'a comp first (comp.make)', gen: () => null, tip: 'Take a comp and what it plays off the track', run: (c, a) => put(c, clips(c).filter(y => y.comp !== a.id), null, [O.set(['tracks', c.t, 'comps'], comps(c).filter(y => y.id !== a.id))]) },
 ];
 // Range arguments count frames in playback order within a single pass.
@@ -450,10 +463,13 @@ C.defs('audio', edits.map(spec => {
   function refusal(c,a) {
     if (!c.tr) return 'Choose a track in this song';
     if (c.tr.freeze) return 'Unfreeze this track before editing clips';
-    if (spec.id.startsWith('comp.') && a.lane != null) {
+    if (spec.id.startsWith('comp.')) {
       const x=compAt(c,a);
-      if (!x?.lanes[a.lane]) return 'Choose a lane in this comp';
-      if (a.from!=null && (a.from<0 || (a.to??x.len)>x.len || (a.to??x.len)-a.from<.02)) return 'Choose a range inside this comp';
+      if (x && (spec.id==='comp.choose' || spec.id==='comp.set' || spec.id==='comp.audition' && a.lane!=null)
+          && x.lanes.some((/** @type {{media:number}} */ l)=>!T.len(l.media))) return 'This recording is not here';
+      if (a.lane!=null && !x?.lanes[a.lane]) return 'Choose a lane in this comp';
+      const end=a.to??x?.len;
+      if (x && a.from!=null && (Math.min(a.from,end)<0 || Math.max(a.from,end)>x.len || Math.abs(end-a.from)<.02)) return 'Choose a range inside this comp';
     }
     if (!when || when(c,a)) return '';
     return (typeof whyNot==='function' ? whyNot(c,a) : whyNot) || 'Choose a clip first';

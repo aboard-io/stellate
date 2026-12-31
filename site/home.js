@@ -62,7 +62,11 @@ document.addEventListener('focusin', event => {
     menu.setAttribute('aria-expanded','false');
   }
 });
-menu.onclick = () => menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true'));
+menu.onclick = () => {
+  const opening = menu.getAttribute('aria-expanded') !== 'true';
+  document.querySelector('.find-toggle')?.setAttribute('aria-expanded', 'false');
+  menu.setAttribute('aria-expanded', String(opening));
+};
 document.addEventListener('click', event => {
   if (!(event.target instanceof Node && menu.contains(event.target))) menu.setAttribute('aria-expanded', 'false');
 });

@@ -103,11 +103,19 @@ function mount(el, host, opts = {}) {
   const nowEl = h('canvas', { 'aria-hidden': 'true' });
   const stick = h('div', { class: 'hw-stick', hidden: true });
   const line = h('div', { class: 'hw-line' });
+  const paperBadge = h('div', {
+    class: 'hw-badge', 'data-k': 'paper-badge', 'aria-hidden': 'true',
+    style: {
+      position: 'absolute', top: '8px', right: '10px', padding: '3px 9px', borderRadius: '6px',
+      font: '600 11px/1.3 "Avenir Next", system-ui, sans-serif', pointerEvents: 'none',
+      background: 'rgba(18,22,20,.68)', color: '#f3efe2', backdropFilter: 'blur(4px)',
+    },
+  });
   const hint = h('div', { class: 'hw-hint' }, h('span', null, msg('hand-hint')), h('small', null, msg('hand-hint-more')));
   const speech = h('div', { class: 'hw-read', role: 'status', 'aria-atomic': 'true' });
   const board = h('div', { class: 'hw-board', role: 'application', tabindex: 0,
     'aria-label': msg('hand-paper'), 'aria-description': msg('hand-board-help') },
-  groundEl, inkEl, nowEl, hint, line, stick, speech);
+  groundEl, inkEl, nowEl, hint, paperBadge, line, stick, speech);
   let until = 0;
   const say = text => {
     write(speech, text);
@@ -256,20 +264,26 @@ function mount(el, host, opts = {}) {
     picks[key] = box;
     return h('label', null, h('b', null, label), box);
   }
-  const DOTS = [msg('hand-dots-0'), msg('hand-dots-1'), msg('hand-dots-2'), msg('hand-dots-3'), msg('hand-dots-4'), msg('hand-dots-5')];
+  const DOT_NOTES = ['free chatter', '· · 2/beat', '· · · 3/beat', '···· 4/beat', '······ 6/beat', '········ 8/beat'];
+  const dotNames = [msg('hand-dots-0'), msg('hand-dots-1'), msg('hand-dots-2'), msg('hand-dots-3'), msg('hand-dots-4'), msg('hand-dots-5')];
+  const DOTS = dotNames.map((name,i) => `${name} (${DOT_NOTES[i]})`);
   const angle = slider('angle', msg('hand-angle'), msg('hand-angle-help'), v => U.degrees(v));
+  const dotsInfo = h('div', {
+    class: 'hw-dots-info', 'data-k': 'dots-info',
+    style: { width: '100%', font: '600 12px/1.35 "Avenir Next", system-ui, sans-serif', color: '#ffe0ac', padding: '2px 6px' },
+  });
   const extra = h('div', { class: 'rg-lines hw-extra', id: 'hw-extra' },
     pick('board', msg('hand-on'), SURFACES.map((s, i) => [i, s])),
-    pick('dots', msg('hand-dots'), DOTS.map((s, i) => [s, s]), msg('hand-dots-help')),
+    pick('dots', `${msg('hand-dots')} (>50°)`, DOTS.map((s, i) => [i, s]),
+      `${msg('hand-dots-help')} Tilt Angle past 50° to turn continuous strokes into rhythmic staccato dots.`),
     pick('beats', msg('hand-beats'), Array.from({ length: 32 }, (_, i) => [i + 1, msg('hand-beats-value', { beats: i + 1 })])),
     slider('squeal', msg('hand-squeal'), msg('hand-squeal-help'), v => U.percent(v)),
     slider('taps', msg('hand-taps'), msg('hand-taps-help'), v => U.percent(v)),
     slider('weight', msg('hand-weight'), msg('hand-weight-help'), v => U.percent(v)),
     slider('ruler', msg('hand-ruler'), msg('hand-ruler-help'), v => U.percent(v)),
     slider('size', msg('hand-size'), msg('hand-size-help'), v => msg('hand-times', { value: N(v) }), .05),
-    slider('level', msg('hand-level'), msg('hand-level-help'), v => U.db(v)));
-  // fix dots options value indices properly
-  extra.querySelector('[data-k=dots]').replaceChildren(...DOTS.map((s, i) => h('option', { value: i }, s)));
+    slider('level', msg('hand-level'), msg('hand-level-help'), v => U.db(v)),
+    dotsInfo);
 
   const more = button('more', msg('hand-more'), () => {
     more.setAttribute('aria-expanded', String(extra.classList.toggle('open')));
@@ -335,8 +349,25 @@ function mount(el, host, opts = {}) {
     if (!width || !height) return;
     const set = now(), strokes = shown();
     fit();
-    const key = [set.board, width, height, dpr].join();
-    if (key !== look) { art.ground(groundEl, width, height, dpr, set.board); look = key; }
+    const key = [set.board, set.beats, width, height, dpr].join();
+    if (key !== look) {
+      art.ground(groundEl, width, height, dpr, set.board);
+      look = key;
+      const gg = groundEl.getContext('2d');
+      const nBeats = clamp(set.beats || 4, 1, 32);
+      gg.save();
+      gg.setTransform(dpr, 0, 0, dpr, 0, 0);
+      gg.strokeStyle = set.board === 1 ? 'rgba(44,47,54,.14)' : 'rgba(241,238,226,.14)';
+      gg.fillStyle = set.board === 1 ? 'rgba(44,47,54,.45)' : 'rgba(241,238,226,.45)';
+      gg.font = '600 10px "Avenir Next", system-ui, sans-serif';
+      gg.lineWidth = 1;
+      for (let bi = 0; bi < nBeats; ++bi) {
+        const bx = Math.round(X(bi / nBeats * hand.WIDE)) + 0.5;
+        gg.beginPath(); gg.moveTo(bx, 0); gg.lineTo(bx, height); gg.stroke();
+        if (nBeats <= 16 || bi % 2 === 0) gg.fillText(String(bi + 1), bx + 4, 13);
+      }
+      gg.restore();
+    }
     for (const c of [inkEl, nowEl]) { c.width = Math.round(width * dpr); c.height = Math.round(height * dpr); }
     const how = { tool: set.tool, board: set.board, dpr, width };
     penInk = art.pen(inkEl.getContext('2d'), how);
@@ -376,6 +407,14 @@ function mount(el, host, opts = {}) {
     write(again, going ? msg('hand-rest') : msg('hand-play'));
     dupBtn.disabled = !has() || !C.can('hand.duplicate', { t });
     hint.hidden = strokes.length > 0 || pending.length > 0 || touching;
+    const skipOn = set.angle > 50;
+    const dotLabel = DOTS[set.dots] || DOTS[0];
+    write(dotsInfo, skipOn
+      ? `Dots active (${Math.round(set.angle)}° > 50°): skipping at ${dotLabel}`
+      : `Smooth stroke (${Math.round(set.angle)}°) — raise Angle > 50° for ${dotLabel}`);
+    paperBadge.style.background = set.board === 1 ? 'rgba(255,252,243,.88)' : 'rgba(18,22,20,.72)';
+    paperBadge.style.color = set.board === 1 ? '#2c2f36' : '#f3efe2';
+    write(paperBadge, `${TOOLS[set.tool] || TOOLS[0]} on ${SURFACES[set.board] || SURFACES[0]} · ${msg('hand-beats-value', { beats: set.beats })}${skipOn ? ' · Dots: ' + dotNames[set.dots] : ''}`);
     board.setAttribute('aria-label', msg('hand-board', { strokes: strokes.length, beats: set.beats }));
     send.disabled = !strokes.length;
   }

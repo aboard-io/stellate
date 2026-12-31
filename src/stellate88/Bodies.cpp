@@ -61,8 +61,8 @@ struct Arena {
 };
 thread_local Arena* here = nullptr; // whose turn it is on this thread: the engine has one allocator for all its worlds
 struct Turned { Arena* was; explicit Turned(Arena& a) : was(here) { here = &a; } ~Turned() { here = was; } };
-// A static Bodies in a native host must also die before the lock.
-std::mutex& making() { static std::mutex lock; return lock; }
+// A late-destroyed world (e.g. WasmApi's native studio) keeps the lock alive through destruction.
+std::shared_ptr<std::mutex> making() { static auto lock = std::make_shared<std::mutex>(); return lock; }
 
 b3Vec3 b(Vec v) { return { v.x, v.y, v.z }; }
 b3Quat b(Turn q) { return { { q.x, q.y, q.z }, q.w }; }
@@ -139,6 +139,7 @@ struct List { b3ShapeId id[128]; int many; explicit List(b3BodyId body) : many(b
 } // namespace
 
 struct Bodies::Engine {
+    std::shared_ptr<std::mutex> worldLock = making();
     Arena arena;
     int delivered = 0;
     // All the pieces hit in one step often share the same form.
@@ -272,10 +273,10 @@ struct Bodies::Engine {
     }
 };
 
-Bodies::Bodies() : now(new Now) { (void)making(); }
+Bodies::Bodies() : now(new Now) {}
 void Bodies::make() {
     if (exists()) return;
-    std::lock_guard<std::mutex> one(making());
+    std::lock_guard<std::mutex> one(*making());
     if (exists()) return;                                       // (two asked at once)
     static const bool once = (b3SetAllocator([](int32_t n, int32_t) -> void* { return here ? here->get(size_t(n)) : nullptr; }, [](void* p) { if (here) here->put(p); }), true);
     (void)once;
@@ -299,8 +300,10 @@ void Bodies::make() {
         return true;
     }, now.get());
     e.round = roundHull();
-    const auto blank = std::make_unique<Now>();
-    e.none.resize(e.size()); e.keep(e.none.data(), *blank);
+    { // Free the temporary state before allocating the album.
+        const auto blank = std::make_unique<Now>();
+        e.none.resize(e.size()); e.keep(e.none.data(), *blank);
+    }
     e.plain.reserve(PLAIN); e.album.resize(ALBUM);
     owned.store(next.release(), std::memory_order_release);
 }
@@ -309,7 +312,8 @@ bool Bodies::adopt() { return !engine && (engine = owned.load(std::memory_order_
 Bodies::~Bodies() {
     Engine* e = owned.load();
     if (!e) return;
-    std::lock_guard<std::mutex> one(making());
+    const auto lock = e->worldLock;
+    std::lock_guard<std::mutex> one(*lock);
     { Turned turn(e->arena); b3DestroyWorld(e->id); }
     delete e;
 }

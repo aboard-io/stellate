@@ -777,7 +777,7 @@ interface S88CubeApi {
 interface S88SextantApi {
   OP: Array<[string, ...unknown[]]>;
   ALLV: Array<[string, ...unknown[]]>;
-  nameOf(s: Record<string, unknown>): string;
+  nameOf(s: Pick<SextantState, 'fm' | 'from' | 'preset'>): string;
 }
 
 interface S88SextantFaceInstance {
@@ -794,7 +794,7 @@ interface S88SextantFaceApi {
 }
 
 interface S88S85Api {
-  TRACKS: Array<{ name: string }>;
+  TRACKS: S85TrackInfo[];
   letter(i: number): string;
 }
 
@@ -807,7 +807,7 @@ interface S88MachineArtApi {
 
 interface S88MachineBuilderApi {
   KINDS: string[];
-  plate(s: unknown): unknown;
+  plate(s: BuilderState): unknown;
 }
 
 interface S88MachineBuilderPageInstance {
@@ -819,14 +819,6 @@ interface S88MachineBuilderPageInstance {
 interface S88MusicLabelsApi {
   sentence(t: string): string;
   noteName(pc: number, withOct?: boolean, tr?: unknown): string;
-}
-
-interface S88LabStoreApi {
-  opsTo(id: 'mono3', controls: Record<string, number>): Op[];
-  get(name: string): {
-    keys(s: object): string[];
-    [key: string]: unknown;
-  };
 }
 
 interface S88ControlsCubeEl extends HTMLElement {

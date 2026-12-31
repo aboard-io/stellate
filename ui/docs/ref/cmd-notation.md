@@ -255,7 +255,7 @@ See also: [`notation.note.put`](cmd-notation.md#notation-note-put).
 ## notation.note.put
 
 ```text
-notation.note.put [heard=TRUE] [track=WHOLE] [bar=WHOLE] [step=NUMBER] [pitch=WHOLE] [notes=LIST] [length=NUMBER] [velocity=WHOLE] [vc=WHOLE] [sp=WHOLE] [tup=LIST] [fi=WHOLE] [rest=TRUE] [staff=WHOLE]
+notation.note.put [heard=TRUE] [track=WHOLE] [bar=WHOLE] [step=NUMBER] [pitch=WHOLE] [notes=LIST] [length=NUMBER] [velocity=WHOLE] [vc=WHOLE] [sp=WHOLE] [tup=LIST] [fi=WHOLE] [rest=TRUE] [staff=WHOLE] [tie=TEXT] [slur=TEXT] [art=TEXT] [orn=TEXT] [dy=TEXT] [wedge=TEXT] [width=TEXT]
 ```
 
 Insert a note, chord, or rest at a bar and step in the score.
@@ -278,6 +278,13 @@ Table: Arguments of notation.note.put
 | `fi` | whole number | No |  |  | Finger from 1 to 5. |
 | `rest` | true or false | No |  |  | Write a rest. |
 | `staff` | whole number | No |  |  | Staff of the part: 1 above, 2 below. |
+| `tie` | string | No |  |  | Tie marking. |
+| `slur` | string | No |  |  | Slur marking. |
+| `art` | string | No |  |  | Articulation. |
+| `orn` | string | No |  |  | Ornament. |
+| `dy` | string | No |  |  | Dynamic marking. |
+| `wedge` | string | No |  |  | Crescendo or diminuendo. |
+| `width` | string | No |  |  | Width of the marking. |
 
 ```spl alone
 notation.note.put track=1 bar=0 step=0 pitch=60 length=4

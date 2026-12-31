@@ -92,13 +92,16 @@
    * @param {boolean} isCmdLine
    * @param {number} startParenDepth */
   function joinTokens(toks, isCmdLine, startParenDepth) {
-    if (!toks.length) return '';
+    const t0 = toks[0];
+    if (!t0) return '';
     let out = '', parenDepth = startParenDepth, ternDepth = 0;
     // (what a parameter is when it is left out: def f(a, b = 1); an argument by its name: f(1, b=2))
-    const isDef = toks[0].text === 'def' || toks[0].text === 'dsp' || toks[0].text === 'export';
+    const isDef = t0.text === 'def' || t0.text === 'dsp' || t0.text === 'export';
     // (HAS straight after EXPECT is the function, not the word)
-    const afterExpectWord = (/** @type {number} */ idx) => toks[0].text === 'expect' && parenDepth === 0
-      && EXPECT_KW.has(toks[idx - 1]?.text) && (idx === 1 || idx > 2);
+    const afterExpectWord = (/** @type {number} */ idx) => {
+      const p = toks[idx - 1];
+      return t0.text === 'expect' && parenDepth === 0 && !!p && EXPECT_KW.has(p.text) && (idx === 1 || idx > 2);
+    };
     const isUnary = (/** @type {number} */ idx) => {
       const prev = idx > 0 ? toks[idx - 1] : null;
       if (!prev || afterExpectWord(idx)) return true;
@@ -109,11 +112,13 @@
     const isTightEq = (/** @type {number} */ idx) => {
       // `arg=val` on command lines (depth 0) or keyword call args (inside parentheses)
       if (parenDepth > 0) return !isDef;
-      if (isCmdLine && idx > 0 && toks[idx - 1].kind === 'id' && !toks[idx - 1].text.includes('.')) return true;
+      const p = idx > 0 ? toks[idx - 1] : null;
+      if (isCmdLine && p && p.kind === 'id' && !p.text.includes('.')) return true;
       return false;
     };
     for (let i = 0; i < toks.length; ++i) {
       const t = toks[i], prev = i > 0 ? toks[i - 1] : null;
+      if (!t) continue;
       // (what somebody lined up in columns after a map's names stays in columns)
       if (prev?.text === ':' && (t.gap || 0) > 1) out += ' '.repeat((t.gap || 0) - 1);
       if (t.kind === 'op' && t.text === '(') {
@@ -226,7 +231,7 @@
     let lastBlank = false;
 
     for (let idx = 0; idx < lines.length; ++idx) {
-      const rawLine = lines[idx];
+      const rawLine = lines[idx] ?? '';
       const { code, comment } = splitComment(rawLine);
       const trimmed = code.trim();
       if (!trimmed && !comment) {
@@ -234,10 +239,12 @@
         continue;
       }
       lastBlank = false;
-      const inRaw = blocks.length > 0 && blocks[blocks.length - 1].raw;
+      const topBlock = blocks[blocks.length - 1];
+      const inRaw = !!topBlock && topBlock.raw;
       const toks = trimmed ? scan(trimmed) : [];
+      const t1 = toks[1];
       const first = toks[0]?.kind === 'id' ? toks[0].text : '';
-      const second = toks[1]?.kind === 'id' ? toks[1].text : '';
+      const second = t1?.kind === 'id' ? t1.text : '';
       const isEnd = first === 'end' && toks.length === 1;
       const isMid = !inRaw && MID_KW.has(first);
 
@@ -247,9 +254,9 @@
       const bracketDepth = open.length, pad = unit.repeat(blockLevel + (inRaw ? 0 : steps(toks.length ? toks : [{ kind: 'raw', text: '' }], open, idx)));
 
       let formattedCode = '';
-      const says = !inRaw && !(first === 'preset' && toks.some(t => t.text === '{')) && blocks.some(b => b.kind === 'effect') && FACE_LINES.has(first) && toks[1]?.kind !== 'op';
+      const says = !inRaw && !(first === 'preset' && toks.some(t => t.text === '{')) && blocks.some(b => b.kind === 'effect') && FACE_LINES.has(first) && t1?.kind !== 'op';
       if (says) {
-        formattedCode = toks.reduce((s, t, i) => s + (i && !(toks[i - 1].text === '-') ? ' ' : '') + t.text, '');
+        formattedCode = toks.reduce((s, t, i) => s + (i && toks[i - 1]?.text !== '-' ? ' ' : '') + t.text, '');
       } else if (trimmed) {
         const hasTopPipe = (() => {
           let d = 0;
@@ -274,15 +281,15 @@
       // Update block stack after formatting this line
       if (isEnd) {
         if (blocks.length) blocks.pop();
-      } else if (RAW_BLOCKS.has(first) && toks.length >= 2 && (toks[1].kind === 'id' || toks[1].kind === 'str')) {
+      } else if (RAW_BLOCKS.has(first) && t1 && (t1.kind === 'id' || t1.kind === 'str')) {
         blocks.push({ kind: first, raw: true });
       } else if (first === 'export' && (second === 'def' || second === 'dsp')) {
         blocks.push({ kind: second, raw: false });
-      } else if (SPL_BLOCKS.has(first) && toks.length >= 2 && (toks[1].kind === 'id' || toks[1].kind === 'str')) {
+      } else if (SPL_BLOCKS.has(first) && t1 && (t1.kind === 'id' || t1.kind === 'str')) {
         blocks.push({ kind: first, raw: false });
-      } else if (OPEN_KW.has(first) && !['effect', 'dsp'].includes(first) && !(first === 'oversample' && toks[1]?.kind !== 'num')) {
+      } else if (OPEN_KW.has(first) && !['effect', 'dsp'].includes(first) && !(first === 'oversample' && t1?.kind !== 'num')) {
         blocks.push({ kind: first, raw: false });
-      } else if (first === 'dsp' && toks[1]?.kind === 'id' && toks[2]?.text === '(') {
+      } else if (first === 'dsp' && t1?.kind === 'id' && toks[2]?.text === '(') {
         blocks.push({ kind: 'dsp', raw: false });
       }
     }

@@ -162,6 +162,7 @@ declare module 'node:path' {
   export function relative(from: string, to: string): string;
   export function isAbsolute(p: string): boolean;
   export function parse(p: string): { root: string; dir: string; base: string; ext: string; name: string };
+  export const posix: typeof pathDefault;
   const pathDefault: {
     sep: typeof sep;
     resolve: typeof resolve;
@@ -236,7 +237,7 @@ declare module 'node:child_process' {
   export function spawn(
     command: string,
     args?: readonly string[],
-    opts?: { cwd?: string; stdio?: string | readonly string[] }
+    opts?: { cwd?: string; env?: NodeJS.Process["env"]; stdio?: string | readonly string[] }
   ): ChildProcess;
   export function spawnSync(command: string, args?: readonly string[], opts?: SpawnSyncOptions): SpawnSyncResult;
   export function execFile(
@@ -390,16 +391,22 @@ declare module 'node:assert/strict' {
 
 declare module 'node:test' {
   export function after(fn: () => void | Promise<unknown>): void;
+  export interface TestOptions {
+    skip?: boolean | string;
+    timeout?: number;
+  }
   export interface TestContext {
     after(fn: () => void | Promise<unknown>): void;
     diagnostic(message: string): void;
     skip(message?: string): void;
+    test(name: string, fn: (t: TestContext) => void | Promise<void>): Promise<void>;
+    test(name: string, options: TestOptions, fn: (t: TestContext) => void | Promise<void>): Promise<void>;
     readonly mock: {
       timers: { enable(o?: object): void; tick(ms: number): void; reset(): void };
       method(obj: object, name: string, fn: (...args: unknown[]) => unknown): void;
     };
   }
-  export function test(name: string, options:{skip:boolean|string}, fn: (t: TestContext) => void | Promise<void>): void;
+  export function test(name: string, options: TestOptions, fn: (t: TestContext) => void | Promise<void>): void;
   export function test(name: string, fn: (t: TestContext) => void | Promise<void>): void;
   export default test;
 }

@@ -115,7 +115,8 @@ const open = g => { const d = /** @type {BandGenre} */ (clone(g)); const n = ste
   if (d.tunes) d.tunes.forEach(l => l.forEach(x => { x.text = fitN(x.text); }));
   if (d.changes) { if (!d.progs) d.progs = band().genreParts(d).progs.map(p => ({ name: p.name, chords: p.chords.map(c => keptChord(c, bpbOf(d))) })); delete d.changes; }   // (a chord's quality and a bar's second chord are a progression's)
   if (d.progs || d.tunes || d.beats) settle(d, null);
-  D().g = d; D().gdirty = 0; D().gv = 0; if (!(D().gt >= 0 && D().gt < 3)) D().gt = 0; D().gsec = 0; D().gundo = []; D().gredo = []; D().gsi = -1; };
+  if (draft()) remember();
+  D().g = d; D().gdirty = 0; D().gv = 0; if (!(D().gt >= 0 && D().gt < 3)) D().gt = 0; D().gsec = 0; D().gredo = []; D().gsi = -1; D().gprog = D().gtune = D().gbeat = 0; D().gdref = null; };
 // ---- a genre's named parts (section 49): any number of progressions, themes a chair and drum bars, and what each of
 // its sections plays. The draft keeps them (g.progs, g.tunes, g.beats) only where it has more than its cycles, themes
 // and drums say; the first three progressions, each chair's first theme and the first drum bar are kept in those too
@@ -158,10 +159,25 @@ const settle = (g, was) => {
   if (g.beats && g.beats.length === 1 && g.beats[0].name === 'A') delete g.beats;
   for (const q of g.sections || []) { if (q.prog != null && q.prog === -1) delete q.prog; if (q.beat != null && q.beat === -1) delete q.beat; if (q.tunes && q.tunes.every(x => x === -1)) delete q.tunes; }
 };
-/** change the genre being designed: one step of its own undo, or of the drag that made the last (key) @param {(g: BandGenre) => void} f @param {string} [key] */
-const edit = (f, key) => { const g = draft(); if (!g) return; const u = D().gundo = D().gundo || [], last = u[u.length - 1];
-  if (!key || !last || last.key !== key) { u.push({ key: key || '', g: JSON.stringify(g) }); if (u.length > 100) u.shift(); }
+// A draft and its selection travel together, including across Open, Blank and From Song.
+const snapshot = (key = '') => {
+  const { g, gsel, gdirty, gview, gt, gv, gsec, gsi, gprog, gtune, gbeat, gdref } = D();
+  return { key, g: JSON.stringify({ g, gsel, gdirty, gview, gt, gv, gsec, gsi: gsi ?? -1,
+    gprog: gprog ?? 0, gtune: gtune ?? 0, gbeat: gbeat ?? 0, gdref: gdref ?? null }) };
+};
+const remember = (key = '') => {
+  const u = D().gundo ??= [];
+  if (!key || u.at(-1)?.key !== key) { u.push(snapshot(key)); if (u.length > 100) u.shift(); }
   D().gredo = [];
+};
+const restore = (redo = false) => {
+  const entry = (redo ? D().gredo : D().gundo)?.pop();
+  if (!entry) return;
+  (redo ? (D().gundo ??= []) : (D().gredo ??= [])).push(snapshot());
+  Object.assign(D(), JSON.parse(entry.g));
+};
+/** change the genre being designed: one step of its own undo, or of the drag that made the last (key) @param {(g: BandGenre) => void} f @param {string} [key] */
+const edit = (f, key) => { const g = draft(); if (!g) return; remember(key);
   const was = g.progs || g.tunes || g.beats ? oldOf(g) : null; f(g);
   if (g.progs || g.tunes || g.beats || (g.sections || []).some(q => q.prog != null || q.tunes != null || q.beat != null)) settle(g, was);
   D().gdirty = 1; };
@@ -546,12 +562,31 @@ C.defs('design', [
     get: (c, a) => { const g = draft(); return g ? [2, 4, 8].indexOf(g.cycles[a.c | 0].length) : 1; }, opts: () => [2, 4, 8].map(n => ({ label: n + ' BARS', tip: n + ' chords' })),
     gen: (c, r) => has() ? { c: rnd(r, 3), value: rnd(r, 3) } : null,
     run: (c, a) => edit(g => { const n = [2, 4, 8][clamp(a.value | 0, 0, 2)], cy = g.cycles[a.c | 0]; g.cycles[a.c | 0] = Array.from({ length: n }, (_, i) => cy[i % cy.length]); }) },
-  { id: 'design.genre.pick', args: { f: 'str', value: 'int' }, label: (c, a) => (choiceOf(String(a.f)) || { label: 'A SETTING' }).label, noIcon: 'a choice', when: (c, a) => has() && !!choiceOf(String(a.f)),
-    tip: (c, a) => (choiceOf(String(a.f)) || { tip: 'A setting' }).tip,
-    get: (c, a) => { const q = choiceOf(String(a.f)), g = /** @type {Record<string, any> | null} */ (draft()); if (!q || !g) return 0; const v = q.f === 'key' ? KEYS[g.key | 0] : String(g[q.f]); return Math.max(0, q.list.indexOf(v)); },
-    opts: (c, a) => { const q = choiceOf(String(a.f)); return q ? q.list.map((v, i) => ({ label: q.names ? q.names[i] : v, tip: q.tip })) : []; },
-    gen: (c, r) => { const q = CHOICES[rnd(r, CHOICES.length)]; return has() ? { f: q.f, value: rnd(r, q.list.length) } : null; },
-    run: (c, a) => edit(g => { const q = /** @type {NonNullable<ReturnType<typeof choiceOf>>} */ (choiceOf(String(a.f))), v = q.list[clamp(a.value | 0, 0, q.list.length - 1)], G = /** @type {Record<string, any>} */ (g);
+  { id: 'design.genre.pick', args: { f: 'str', value: 'int|str' }, label: (_c, a) => (choiceOf(String(a.f)) || { label: 'A SETTING' }).label, noIcon: 'a choice', when: (_c, a) => {
+      if (!has()) return false;
+      const q = choiceOf(String(a.f));
+      if (!q) return false;
+      if (a.value == null || typeof a.value === 'number') return true;
+      const v = String(a.value).trim().toUpperCase();
+      return q.list.some((x, i) => x.toUpperCase() === v || (q.names && q.names[i] && q.names[i].toUpperCase() === v));
+    },
+    whyNot: (_c, a) => {
+      if (!has()) return 'Open a genre first';
+      const q = choiceOf(String(a.f));
+      return q ? `Choose one of: ${q.list.join(', ')}` : 'Name a setting such as mode, meter, key, or plan';
+    },
+    tip: (_c, a) => (choiceOf(String(a.f)) || { tip: 'A setting' }).tip,
+    get: (_c, a) => { const q = choiceOf(String(a.f)), g = /** @type {Record<string, any> | null} */ (draft()); if (!q || !g) return 0; const v = q.f === 'key' ? KEYS[g.key | 0] : String(g[q.f]); return Math.max(0, q.list.indexOf(v || '')); },
+    opts: (_c, a) => { const q = choiceOf(String(a.f)); return q ? q.list.map((v, i) => ({ label: (q.names && q.names[i]) || v, tip: q.tip })) : []; },
+    gen: (_c, r) => { const q = CHOICES[rnd(r, CHOICES.length)]; return has() && q ? { f: q.f, value: rnd(r, q.list.length) } : null; },
+    run: (_c, a) => edit(g => {
+      const q = /** @type {NonNullable<ReturnType<typeof choiceOf>>} */ (choiceOf(String(a.f)));
+      let idx = typeof a.value === 'number' ? a.value | 0 : -1;
+      if (typeof a.value === 'string') {
+        const wanted = a.value.trim().toUpperCase();
+        idx = q.list.findIndex((x, i) => x.toUpperCase() === wanted || (q.names && q.names[i] && q.names[i].toUpperCase() === wanted));
+      }
+      const v = q.list[clamp(idx, 0, q.list.length - 1)] || '', G = /** @type {Record<string, any>} */ (g);
       const old = stepsOf(g);
       if (q.f === 'key') g.key = KEYS.indexOf(v); else if (q.f === 'secbars') g.secbars = +v; else { if (G[q.f] !== v) { if (q.f === 'plan') delete g.form; if (q.f === 'mode') delete g.scale; } G[q.f] = v; }
       if (q.f === 'meter') { const n = stepsOf(g), refit = (/** @type {string} */ t) => Array.from({ length: barsOf(t, old) }, (_, i) => fit(t.slice(i * old, (i + 1) * old), n)).join('');
@@ -1250,8 +1285,19 @@ C.defs('design', [
     run: (c, a) => edit(g => { const l = secsOf(g).slice(), i = a.i | 0; l.splice(i + 1, 0, clone(l[i])); g.sections = l; D().gsi = i + 1; }) },
   // ---- the draft's own undo (a genre is not the song)
   { id: 'design.genre.undo', args: {}, label: 'UNDO', icon: 'undo', when: () => has() && (D().gundo || []).length > 0, whyNot: () => 'Nothing to undo', tip: 'The genre as it was before',
-    gen: () => ({}), run: () => { const u = D().gundo || [], x = u.pop(); if (!x) return; (D().gredo = D().gredo || []).push({ key: '', g: JSON.stringify(draft()) }); D().g = JSON.parse(x.g); D().gdirty = 1; } },
+    gen: () => ({}), run: () => { restore(); } },
   { id: 'design.genre.redo', args: {}, label: 'REDO', icon: 'redo', when: () => has() && (D().gredo || []).length > 0, whyNot: () => 'Nothing to redo', tip: 'The change undone, again',
-    gen: () => ({}), run: () => { const r = D().gredo || [], x = r.pop(); if (!x) return; (D().gundo = D().gundo || []).push({ key: '', g: JSON.stringify(draft()) }); D().g = JSON.parse(x.g); D().gdirty = 1; } },
+    gen: () => ({}), run: () => { restore(true); } },
 ]);
+C.hints('design', () => {
+  const g = draft();
+  if (!g) return [];
+  /** @type {{ command: string, args: object, ask?: string[], why: string }[]} */
+  const out = [
+    { command: 'design.genre.prog.add', args: { value: 'I VI IV V' }, why: 'Add a chord progression to the custom genre' },
+    { command: 'design.genre.save', args: {}, ask: ['value'], why: 'Save the customized genre under Yours' },
+  ];
+  if (C.get('band.newSong')) out.push({ command: 'design.genre.make', args: {}, why: 'Generate a full song from this custom genre' });
+  return out;
+});
 })();

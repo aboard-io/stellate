@@ -29,7 +29,7 @@ try {
   p.on('request',r=>{if(r.url().endsWith('/songs/river.json')) demos.push(r.url());});
   await visit(p);
   assert.equal(demos.length,0);
-  assert.equal(await p.locator('.start-choice').count(),21);
+  assert.equal(await p.locator('.start-choice').count(),22);
   assert.equal(await p.evaluate(()=>S88.song.name),'NEW SONG');
   await pick('Make the drop much bigger');
   const tour=k=>p.locator('.tcard [data-k='+k+']').click();

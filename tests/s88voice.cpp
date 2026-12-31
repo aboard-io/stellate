@@ -125,7 +125,7 @@ double specDb(const std::vector<float>& x, size_t a, size_t b, double lo, double
     }
     return 10 * std::log10(e / std::max(1, frames) + 1e-30);
 }
-std::string voiceOp(int choir) { return "{\"type\":\"VOICE\",\"level\":100,\"choir\":" + std::to_string(choir) + ",\"harmony\":0,\"voiceType\":1," + ENV + "}"; }
+std::string voiceOp(int choir) { return "{\"type\":\"VOICE\",\"engine\":0,\"level\":100,\"choir\":" + std::to_string(choir) + ",\"harmony\":0,\"voiceType\":1," + ENV + "}"; }
 } // namespace
 
 int main() {
@@ -337,7 +337,7 @@ int main() {
         // EFFORT: loud rings (the highs up against the lows), soft is breathy and dark, and quieter
         double tilt[2] = {}, lev[2] = {};
         for (int k = 0; k < 2; ++k) {
-            rig.song(patchVib(voiceOpX(1, std::string("\"vibReg\":100,\"spread\":0,\"effort\":") + (k ? "95" : "5")), 0), 0, "ah");
+            rig.song(patchVib(voiceOpX(1, std::string("\"engine\":0,\"vibReg\":100,\"spread\":0,\"effort\":") + (k ? "95" : "5")), 0), 0, "ah");
             const auto x = rig.hold(57, 1.2);
             const size_t a = size_t(0.4 * SR), b = size_t(1.1 * SR);
             tilt[k] = specDb(x, a, b, 2000, 5000) - specDb(x, a, b, 100, 1000);
@@ -567,7 +567,7 @@ int main() {
         // BREATH SYNC: a phrase after a rest starts with a breath in, before its beat (the vowel still lands on it)
         double pre[2] = {}, onset[2] = {};
         for (int k = 0; k < 2; ++k) {
-            const auto s = playSong(voiceOpX(1, std::string("\"inhale\":") + (k ? "100" : "0")), 30, "[{\"s\":8,\"n\":57,\"l\":4,\"v\":100}]", 1.8);
+            const auto s = playSong(voiceOpX(1, std::string("\"engine\":0,\"inhale\":") + (k ? "100" : "0")), 30, "[{\"s\":8,\"n\":57,\"l\":4,\"v\":100}]", 1.8);
             const auto x = mono(s);
             const double beat = 8 * 0.125;
             pre[k] = db(rms(x, size_t((beat - 0.3) * SR), size_t((beat - 0.08) * SR)));
@@ -588,7 +588,7 @@ int main() {
         // WHISTLE: F2 and F3 merged on the 8th harmonic (overtone singing): that harmonic stands over its neighbours
         double lift[2] = {};
         for (int k = 0; k < 2; ++k) {
-            rig.song(patchVib(voiceOpX(1, std::string("\"vibReg\":100,\"wharm\":8,\"whistle\":") + (k ? "100" : "0")), 0), 0, "ah");
+            rig.song(patchVib(voiceOpX(1, std::string("\"engine\":0,\"vibReg\":100,\"wharm\":8,\"whistle\":") + (k ? "100" : "0")), 0), 0, "ah");
             const auto x = rig.hold(45, 1.4);
             const auto h = fmeas::harmonics(x, size_t(0.5 * SR), 32768, 110, SR, 2000);
             lift[k] = h[7] - 0.5 * (h[6] + h[8]);
@@ -803,9 +803,9 @@ int main() {
         for (const Json& p : pj.items()) {
             const Patch q = patchFromJson(p["patch"]);
             for (const Op& o : q.ops) if (o.type == OP_VOICE) (o.engine == SE_SUNG ? moved : o.engine == SE_SINGER ? singers : kept) += 1;
-            for (const char* n : { "Cantor, sung", "Vocoder voice" }) if (presetIs(p, n)) check(q.ops[0].engine == (std::string(n) == "Vocoder voice" ? SE_CUBE : SE_SUNG), std::string("default engine: the preset ") + n);
+            for (const char* n : { "Cantor, sung", "Vocoder voice" }) if (presetIs(p, n)) check(q.ops[0].engine == (std::string(n) == "Vocoder voice" ? SE_CUBE : SE_SINGER), std::string("default engine: the preset ") + n);
         }
-        check(ok && moved == 15 && singers == 3 && kept == 6, "default engine: the factory's voices, 15 SUNG, 3 THE SINGER and 6 others ("
+        check(ok && moved == 0 && singers == 21 && kept == 6, "default engine: the factory's voices, 0 SUNG, 21 THE SINGER and 6 others ("
               + std::to_string(moved) + ", " + std::to_string(singers) + ", " + std::to_string(kept) + ")");
 #endif
     }

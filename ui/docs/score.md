@@ -78,7 +78,7 @@ The page shows the patterns before [mangles](mangles.md) change how they play. R
 
 ## Related topics
 
-- [Notation commands](ref/cmd-notation.md) edit a printed part from SPL.
+- [Notation commands](ref/cmd-notation.md) edit a printed part from SPL. `notation.note.put` also accepts optional markings (`tie`, `slur`, `art`, `orn`, `dy`, `wedge`, `w`) and multi-voice rests (`rest=true vc=2`) directly in one call.
 
 - [Notes and the note editor](notes.md)
 - [Taking scores apart](scores.md)

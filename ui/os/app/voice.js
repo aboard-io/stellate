@@ -174,7 +174,7 @@ const ownDef = ([key, label, tip, step, fmt]) => ({ id: ownId(key), args: { valu
   value: { path: c => voicePath(c).concat(key), step, fmt, def: (/** @type {CommandCtx} */ c) => voiceOf(vo(c))[key],
     // (a voice not yet its own: its type's values written in first, then this one: one undo)
     prep: c => vo(c) && voi(c).voice ? [] : [O.set(voicePath(c), factoryVoice(voi(c).voiceType))] },
-  gen: c => { const n = C.range(ownId(key), {}); const r0 = n.min + (n.max - n.min) * 0.5; return { value: Math.round(r0 / step) * step }; } });
+  gen: c => { const n = C.range(ownId(key), {}); const r0 = Number(n.min) + (Number(n.max) - Number(n.min)) * 0.5; return { value: Math.round(r0 / step) * step }; } });
 C.need('voice.op', hasV, 'a VOICE operator in the sound');
 C.defs('sound', [
   { id: 'voice.singers', args: { k: 'int?' }, label: 'SINGERS', short: 'SINGERS', noIcon: 'a number', requires: ['voice.op'], needs: needsV, tip: 'One singer, or a group: up to eight of SINGER, up to four of the others', value: opV('choir', { min: 1, max: 8, also: (c, a, v) => awake(c).concat([O.set(PP(c).concat('width'), v > 1 ? 70 : 40)]) }), /* (a choir stands wide) */ gen: (c, r) => ({ value: 1 + rnd(r, 8) }) },

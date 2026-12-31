@@ -229,12 +229,21 @@ const SPAN = { t: 'int?', bar: 'int?', bars: 'int?', from: 'int?', steps: 'int?'
 const LINES = ['c4 e g c5', '0 2 4 [7 4]', 'c3 ~ eb g | f@3 d', '[c4,e,g]@2 d [e f]'];
 C.defs('global', [
   { id: 'phrase.put', args: Object.assign({ text: 'str', style: 'str?' }, SPAN), label: 'A LINE OF NOTES', noIcon: 'typed', when: (c, a) => !planPut(a).error, whyNot: (c, a) => planPut(a).error,
+    next: (c, a) => {
+      const t = a.t ?? c.t, melodic = c.s.tracks.filter(x => x.mode !== 3 && x.mode !== 4).length;
+      /** @type {{ command: string, args: object, why: string }[]} */
+      const out = [{ command: 'phrase.move', args: { t, how: 'oct', by: 1 }, why: 'Shift register or invert/harmonize the phrase' }];
+      if (melodic >= 2) out.unshift({ command: 'phrase.fugue', args: { t, voices: Math.min(3, melodic), stage: 3 }, why: 'Spin this motif into a fugue across melodic tracks' });
+      return out;
+    },
     tip: 'Notes as a line, into a track at a bar: text="c4 e g [a b]" bar=1', gen: (c, r) => c.drum ? null : { text: LINES[Math.floor(r() * LINES.length)], bar: 1 },
     run: (c, a) => { const p = planPut(a); doPut(p, 'A LINE OF NOTES'); for (const x of p.warn) Host.say(x); } },
   { id: 'phrase.move', args: Object.assign({ how: 'str', by: 'int?' }, SPAN), label: 'MOVE A PHRASE', noIcon: 'typed', when: (c, a) => !planMove(a).error, whyNot: (c, a) => planMove(a).error,
     tip: 'Move a span of notes: how=up, down, oct, step, inv, rev, harm or del', gen: (c, r) => c.drum || !c.pat.notes.length ? null : { how: ['up', 'down', 'step', 'inv', 'rev', 'harm'][Math.floor(r() * 6)], by: 1 + Math.floor(r() * 3) },
     run: (c, a) => doPut(planMove(a), 'MOVE A PHRASE') },
   { id: 'phrase.fugue', args: Object.assign({ voices: 'int?', develop: 'bool?', stage: 'int?', tracks: 'list?' }, SPAN), label: 'A FUGUE', noIcon: 'typed', when: (c, a) => !planFugue(a).error, whyNot: (c, a) => planFugue(a).error,
+    needs: (_c, a) => { const w = target(a || {}); return !w.error && w.pat && !w.pat.notes.length ? ['phrase.put', { t: w.t, bar: 1, bars: 1, text: 'd5@4 a4@4 e5@8' }] : null; },
+    next: () => [{ command: 'transport.play', args: {}, why: 'Hear the fugue entries together' }],
     tip: 'A fugue from a bar\'s figure, a voice a melodic track. stage=N stops at N of 6', gen: (c, r) => c.drum ? null : { voices: 2 + Math.floor(r() * 3), stage: 1 + Math.floor(r() * 6) },
     run: (c, a) => doFugue(planFugue(a), 'A FUGUE') },
 ]);

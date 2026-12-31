@@ -76,9 +76,11 @@ function sound(what, midi) {
 }
 
 const runtime = {
+  /** @type {(WestState & {power: boolean}) | null} */
   state: null,
   rt: null,
   audio: null,
+  /** @type {LabPage<WestState> | null} */
   page: null,
   box: null,
   host: null,

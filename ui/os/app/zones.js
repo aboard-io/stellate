@@ -113,17 +113,27 @@ A.TRACK_PORT = ['OFF'].concat(PN);
 const KEY = 's88.midi';
 A.keysByChannel = () => !!MS.byChannel;
 const store = (() => { try { return typeof localStorage !== 'undefined' ? localStorage : null; } catch (e) { return null; } })();
-(() => { try { const j = store && JSON.parse(store.getItem(KEY) || 'null'); if (j && typeof j === 'object') for (const k of ['out', 'offset', 'clock', 'src', 'clockIn', 'web', 'byChannel']) if (j[k] != null) MS[k] = j[k]; } catch (e) { /* the defaults */ } })();
+(() => { try { const j = store && JSON.parse(store.getItem(KEY) || 'null'); if (j && typeof j === 'object') for (const k of ['out', 'offset', 'clock', 'src', 'clockIn', 'clockInName', 'web', 'byChannel']) if (j[k] != null) MS[k] = j[k]; } catch (e) { /* the defaults */ } })();
 /** whose tempo leads: 0 the machine's, 1 MIDI clock in (a browser) or the host (the plugin) */
 A.midiSrc = () => (MS.src >= 0 ? MS.src : M.plugin && M.pluginSettings && M.pluginSettings.syncToHost ? 1 : 0);
 A.midiSrcNames = () => ['INTERNAL', M.plugin ? 'HOST' : 'MIDI'];
 /** the setup to the machine (and kept, in a browser) */
 A.midiApply = () => {
-  if (store && !M.plugin) try { store.setItem(KEY, JSON.stringify({ out: MS.out, offset: MS.offset, clock: MS.clock, src: MS.src, clockIn: MS.clockIn, web: MS.web, byChannel: MS.byChannel })); } catch (e) { /* kept for this run */ }
+  if (MS.clockIn) {
+    const source = devs('inputs').find(d => d.id === MS.clockIn);
+    if (source) MS.clockInName = source.name;
+  } else MS.clockInName = '';
+  if (store && !M.plugin) try { store.setItem(KEY, JSON.stringify({ out: MS.out, offset: MS.offset, clock: MS.clock, src: MS.src, clockIn: MS.clockIn, clockInName: MS.clockInName, web: MS.web, byChannel: MS.byChannel })); } catch (e) { /* kept for this run */ }
   if (M.midiSetup) M.midiSetup({ out: MS.out, offset: MS.offset, clock: MS.clock, src: A.midiSrc(), clockIn: MS.clockIn });
 };
 const devs = (/** @type {'inputs' | 'outputs'} */ k) => (M.midiPorts ? M.midiPorts()[k] : []);
-const devAt = (/** @type {'inputs' | 'outputs'} */ k, /** @type {string} */ id) => { const i = devs(k).findIndex(d => d.id === id); return i < 0 ? 0 : i + 1; };
+// Keep the saved source selected after unplugging. Append it so live port indices stay unchanged.
+function clockInputs() {
+  const inputs = devs('inputs');
+  if (!MS.clockIn || inputs.some(d => d.id === MS.clockIn)) return inputs;
+  const name = window.S88L10n.t('msetup-disconnected', { name: MS.clockInName || MS.clockIn });
+  return [...inputs, { id: MS.clockIn, name }];
+}
 const portOk = (/** @type {CommandArgs} */ a) => a.p >= 0 && a.p < 4;
 // once the engine is there: a browser's setup as it was kept (Web MIDI again if it was on); the plugin's as the engine has it
 if (M.ready) M.ready.then(() => {
@@ -134,7 +144,7 @@ if (M.ready) M.ready.then(() => {
 
 C.defs('zones', [
   { id: 'midi.port', args: { p: 'int', value: 'int?' }, label: 'DEVICE', noIcon: 'a choice', when: (c, a) => !M.plugin && portOk(a), whyNot: 'The host routes the MIDI',
-    tip: (c, a) => 'The device port ' + PN[a.p] + ' sends to', get: (c, a) => devAt('outputs', MS.out[a.p]), opts: () => ['NONE'].concat(devs('outputs').map(d => d.name)),
+    tip: (c, a) => 'The device port ' + PN[a.p] + ' sends to', get: (c, a) => devs('outputs').findIndex(d => d.id === MS.out[a.p]) + 1, opts: () => ['NONE'].concat(devs('outputs').map(d => d.name)),
     gen: (c, r) => ({ p: rnd(r, 4), value: 0 }), run: (c, a) => { const d = devs('outputs')[(a.value | 0) - 1]; MS.out[a.p] = d ? d.id : ''; A.midiApply(); } },
   { id: 'midi.offset', args: { p: 'int', value: 'num?' }, label: 'OFFSET', noIcon: 'a number', when: (c, a) => portOk(a), tip: (c, a) => 'Port ' + PN[a.p] + ' later or earlier, in ms',
     get: (c, a) => MS.offset[a.p] | 0, range: { min: -100, max: 200, step: 1, def: 0 },
@@ -146,8 +156,13 @@ C.defs('zones', [
     tip: () => (M.plugin ? 'Which tempo leads, the machine\'s or the host\'s' : 'Which tempo leads, the machine\'s or MIDI clock in'), gen: (c, r) => ({ value: rnd(r, 2) }),
     run: (c, a) => { MS.src = a.value ? 1 : 0; A.midiApply(); } },
   { id: 'midi.clockIn', args: { value: 'int?' }, label: 'CLOCK INPUT', short: 'INPUT', noIcon: 'a choice', when: () => !M.plugin, whyNot: 'The host sends the clock',
-    tip: 'The input the clock comes from', get: () => devAt('inputs', MS.clockIn), opts: () => ['ANY'].concat(devs('inputs').map(d => d.name)),
-    gen: () => ({ value: 0 }), run: (c, a) => { const d = devs('inputs')[(a.value | 0) - 1]; MS.clockIn = d ? d.id : ''; A.midiApply(); } },
+    tip: 'The input the clock comes from', get: () => clockInputs().findIndex(d => d.id === MS.clockIn) + 1, opts: () => ['ANY'].concat(clockInputs().map(d => d.name)),
+    gen: () => ({ value: 0 }), run: (c, a) => {
+      const d = devs('inputs')[(a.value | 0) - 1];
+      if (a.value && !d) return;
+      MS.clockIn = d ? d.id : '';
+      A.midiApply();
+    } },
   // a track's notes out: the port, the channel, LOCAL (the song's)
   { id: 'track.midiPort', args: { t: 'int' }, label: 'MIDI OUT', short: 'OUT', noIcon: 'a choice', requires: ['track.at'], tip: (c, a) => 'The port ' + (c.s.tracks[a.t] || c.tr).name + "'s notes go out on",
     value: { path: (c, a) => ['tracks', a.t, 'midiPort'], choices: () => A.TRACK_PORT }, gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), value: rnd(r, 5) }) },

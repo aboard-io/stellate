@@ -185,7 +185,7 @@ function printedIn(base, f, title) {
 }
 /** the composers, by surname; music with no known composer is last */
 function scores(families, title) {
-  const last = f => f.name === 'Traditional';
+  const last = f => !f.name || /^(Traditional|Anonymous|Unknown)/i.test(f.name);
   return families.slice().sort((a, b) => last(a) - last(b) || byName(a, b))
     .map(f => printedIn('lib/songs/@scores', f, title));
 }
@@ -577,7 +577,8 @@ function create(options) {
   function index(p, out = []) {
     for (const n of children(p)) {
       if (n.entry || n.file || n.doc) {
-        const fields = [n.name, n.kind, n.entry?.item?.kind, n.entry?.shelf, p.name, n.note];
+        const r = n.entry?.src?.raw || {};
+        const fields = [n.name, n.kind, n.entry?.item?.kind, n.entry?.shelf, p.name, n.note, r.composer, r.instruments, r.tags, r.level, r.key, r.meter];
         out.push([n, fields.join(' ').toLowerCase()]);
       }
       if (n.children) index(n, out);

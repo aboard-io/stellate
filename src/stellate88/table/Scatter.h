@@ -29,7 +29,7 @@ class Scatter {
     unsigned erStill = 0; // how long nothing has struck
 
     unsigned now = 0, valid = 0, mask = 0;
-    float rate = 48000, tailScale = 0.3f, energy = 0;
+    float rate = 48000, tailScale = 0.3f, tailGoal = 0.3f, energy = 0;
     RoomIs last {};
 
     void places() {
@@ -56,7 +56,7 @@ class Scatter {
         // Diffuse absorption: WOOD (back=0.55) -> alpha=0.20 -> RT60 ~0.55s in 8x6x3m
         // STONE (0.88) -> alpha=0.084 -> ~1.4s; CURTAIN (0.22) -> alpha=0.45 -> ~0.21s
         const float alpha = std::clamp(0.075f + 0.62f * (1.f - back) * (1.f - back), 0.06f, 0.72f);
-        const float rt60 = std::clamp(0.000403f * mean / (-s88m::log(1.f - alpha)), 0.12f, 2.2f);
+        const float rt60 = std::clamp(0.000403f * mean / (-s88m::log(1.f - alpha)), 0.12f, 1.55f);
         const float dullHz = WALLS[r.walls].dull;
 
         // 8 mutually incommensurate delay ratios spanning ~0.73..2.57 mean free paths
@@ -70,7 +70,7 @@ class Scatter {
             p[i].target = std::min(0.97f, s88m::pow(10.f, -3.f * secs / rt60));
             if (!last.on) p[i].gain = p[i].target;
             // Frequency-dependent wall/air damping (higher frequencies decay ~2x faster)
-            const float fc = std::clamp(dullHz * (0.95f + 0.12f * float(i & 3)), 700.f, 14000.f);
+            const float fc = std::clamp(dullHz * (0.95f + 0.12f * float(i & 3)), 700.f, 15000.f);
             p[i].pole = 1.f - s88m::exp(-6.2831853f * fc / rate);
         }
         // Early reflection taps (6 asymmetric L/R wall/ceiling/2nd-order arrivals, 6..38 ms)
@@ -84,9 +84,10 @@ class Scatter {
         }
         if (last.on) erMoves = true;
         else places();
-        erPole = 1.f - s88m::exp(-6.2831853f * std::min(dullHz * 1.25f, 12000.f) / rate);
+        erPole = 1.f - s88m::exp(-6.2831853f * std::min(dullHz * 1.25f, 15000.f) / rate);
         // Critical-distance scaling: livelier wall finish -> stronger diffuse tail
-        tailScale = 0.38f + 0.32f * back;
+        tailGoal = 0.38f + 0.32f * back;
+        if (!last.on) tailScale = tailGoal;
         last = r;
     }
 
@@ -128,6 +129,7 @@ class Scatter {
         p[7].line[now] = s7 - inj * (m + sd);
 
         // Orthogonal stereo readout (true zero-ICC diffuse field even for mono center inputs!)
+        tailScale += (tailGoal - tailScale) * 0.002f;
         outL = tailScale * H * (s0 + s1 - s2 - s3 + s4 - s5 + s6 - s7);
         outR = tailScale * H * (s0 - s1 + s2 - s3 - s4 + s5 + s6 - s7);
 
@@ -196,7 +198,10 @@ public:
     // Adds wet early reflections + diffuse tail to outL, outR (does not overwrite direct!).
     void addSpace(const float* inL, const float* inR, float* outL, float* outR, int n, float wet = 1.f) {
         for (int i = 0; i < n; ++i) {
-            if (energy == 0.f && std::fabs(inL[i]) + std::fabs(inR[i]) < 1e-9f) continue;
+            if (energy == 0.f && std::fabs(inL[i]) + std::fabs(inR[i]) < 1e-9f) {
+                if (erMoves) places();
+                continue;
+            }
             er[0][erNow] = inL[i];
             er[1][erNow] = inR[i];
             float eL = 0.f, eR = 0.f;
@@ -205,6 +210,8 @@ public:
                 if (erValid >= erTap[0][t]) eL += er[0][(erNow - erTap[0][t]) & erMask] * erGain[t];
                 if (erValid >= erTap[1][t]) eR += er[1][(erNow - erTap[1][t]) & erMask] * erGain[t] * (t == 1 || t == 4 ? -1.f : 1.f);
             }
+            const float open = opens();
+            eL *= open; eR *= open;
             erNow = (erNow + 1) & erMask;
             erValid = std::min(erMask, erValid + 1);
             erLow[0] += erPole * (eL - erLow[0]);

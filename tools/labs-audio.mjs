@@ -22,7 +22,7 @@ export function preset(type,name) {
   const x=M.insert({type}), sheet=F.sheetOf(x,M.song);
   const entry=sheet.presets.find(p=>p.name===name);
   assert.ok(entry,name);
-  return {...x,p:sheet.params.map(q=>entry.values[q.k]??q.def),mix:entry.mix};
+  return {...x,...(entry.labClock && {labClock:entry.labClock}),p:sheet.params.map(q=>entry.values[q.k]??q.def),mix:entry.mix};
 }
 export async function source(index, seconds=4) {
   const e=await offline(sr), n=seconds*sr;

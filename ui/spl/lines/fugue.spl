@@ -1,3 +1,3 @@
 # @title Fugue
-# @about Three voices, one subject. &2+4 answers two bars later a fifth up, &4-7 four bars later an octave down.
-song.line name="Fugue" text="C 92 AAB; oboe,flute,cello:c5 g4 a f | [g f] [e d] c _ | [c5 b4] a _ g | g d5 _ [c b4] | c5 b4 c5 a4 | g [a b] [a b] a | c5 [d c] _ [b4 a] | g b _ [c5 d] / c5 &2+4 &4-7"
+# @about Three voices on one subject across AABACA form, answered a fifth up and an octave down over sustained strings.
+song.line name="Fugue" text="C 92 AABACA; oboe,flute,cello:c5 g4 a f | [g f] [e d] c _ | [c5 b4] a _ g | g d5 _ [c b4] | c5 b4 c5 a4 | g [a b] [a b] a | c5 [d c] _ [b4 a] | g b _ [c5 d] / c5 [d c] b4 a | g f e d / e5 d c b4 | a g f e &2+4 &4-7; strings:c4 _ g _ / a _ e _ / f _ g _ room20..50"

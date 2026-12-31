@@ -113,7 +113,8 @@ function checkCommands(id, kind) {
     assert.equal(pair.use.cmd, 'library.use');
     assert.equal(pair.use.args.t, 1);
   }
-  if (id.startsWith('lib/songs/') || kind === 'genre') assert(pair.keep, id);
+  // (the Scores row is a door to a room, not a thing to keep)
+  if (id.startsWith('lib/songs/') && !id.endsWith('/room:scores') || kind === 'genre') assert(pair.keep, id);
   if (kind === 'genre') assert.equal(pair.press.cmd, 'library.use');
   if (kind === 'picture') assert.equal(pair.press.cmd, 'film.put');
   if (id.startsWith('lib/manual/')) {
@@ -187,13 +188,14 @@ for (const c of chunks) for (const id of [c.id, ...c.ids]) {
   const things = [], inside = [id];
   for (const p of inside) for (const k of all.get(p).ids.slice(1)) {
     if (catalog.get(k)[1] === 'folder') inside.push(k);
-    else things.push(k);
+    else if (!k.endsWith('/room:scores')) things.push(k); // (a door is not counted)
   }
   assert.equal(src.total(id), things.length, id);
   assert(src.icon(id), id);
 }
-assert.equal(all.get('lib/songs').names[1], 'Yours');
-assert.deepEqual(all.get(ids('lib/songs')[0]).names.slice(1), ['Draft 2', 'Draft 10']);
+assert(ids('lib/songs')[0].endsWith('/room:scores')); // the door to the scores is first
+assert.equal(all.get('lib/songs').names[2], 'Yours');
+assert.deepEqual(all.get(ids('lib/songs')[1]).names.slice(1), ['Draft 2', 'Draft 10']);
 // Every song on the disk is on the shelf, and can be heard and opened from it.
 assert.deepEqual(json('library-index').songs, songs);
 for (const d of songs) assert.equal(browse.get('song:' + d.file.slice(0, -5))?.src?.file, d.file);

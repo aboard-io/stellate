@@ -4,6 +4,7 @@ import {chromium,home} from './site.mjs';
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({viewport:{width:390,height:820},hasTouch:true});
+  /** @type {string[]} */
   const errors = [];
   page.on('pageerror',e=>errors.push(e.message));
   page.setDefaultTimeout(8000);
@@ -20,6 +21,7 @@ try {
     });
   });
   const sheet = page.locator('.midi-setup');
+  /** @param {string} name */
   const press = name=>sheet.getByRole('button',{name,exact:true}).click();
   async function check() {
     assert.deepEqual(await sheet.evaluate(d=>{
@@ -69,6 +71,22 @@ try {
   await check();
   await press('Forget CC 21');
   assert(!await page.evaluate(()=>S88App.knobsLearned().some(q=>q.cc===21)));
+  await page.setViewportSize({width:320,height:568});
+  assert.equal(await sheet.evaluate(d=>d.offsetWidth),296);
+  await check();
+  await press('Keys');
+  await check();
+  await press('Clock');
+  await check();
+  await page.evaluate(()=>{
+    const midi = Object(window).S88, ports = midi.midiPorts();
+    for (let i=2;i<=5;i++) ports.inputs.push({id:String(i),name:'Keyboard '+i});
+    midi.midiPorts = ()=>ports;
+  });
+  const input = sheet.getByRole('combobox',{name:'Clock input'});
+  await input.selectOption({label:'Keys'.repeat(30)});
+  assert.equal(await input.inputValue(),'1');
+  await check();
   await page.keyboard.press('Escape');
   await sheet.waitFor({state:'detached'});
   assert.deepEqual(errors,[]);

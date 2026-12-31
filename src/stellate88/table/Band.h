@@ -28,6 +28,7 @@ public:
     void provision(double sr_) { sr = sr_; scatter.prepare(sr); fall = float(s88m::exp(-1 / (0.05 * sr))); }
     void clearWalls() { // (what the room still holds rings out: `rings`)
         paths = 0; enclosure.on = false;
+        lastRoomOn = false; lastWalls = -1; lastMix = -1; lastCloth = -1;
         floorLow[0] = floorLow[1] = low[0] = low[1] = 0;
         for (auto& a : wall) for (auto& b : a) for (Ear& e : b) e.fresh = true;
     }
@@ -291,8 +292,10 @@ public:
             const int now = j>=0 && j<w.things && j!=i && !(miked >> j & 1) ? j + 1 : 0;
             if (now != plays[i]) { plays[i] = now; same = false; }
         }
-        if (same && paths==w.paths && heard==audible && reflected==returning && seated==stands) return;
+        if (same && paths==w.paths && heard==audible && reflected==returning && seated==stands
+            && lastRoomOn==room.on && lastWalls==room.walls && lastMix==room.mix && lastCloth==w.cloth) return;
         paths=w.paths; heard=audible; reflected=returning; seated=stands;
+        lastRoomOn=room.on; lastWalls=room.walls; lastMix=room.mix; lastCloth=w.cloth;
         const float micFrontY = 0.5f * (mic[0].y + mic[1].y);
         for (int i = 0; i < w.things; ++i) {
             reach[i] = audible & ~some(i); aloud[i] = (audible >> i) & 1;
@@ -516,6 +519,9 @@ private:
     RoomIs box, enclosure;
     uint64_t paths = 0;
     Some heard = 0, reflected = 0, seated = 0;
+    bool lastRoomOn = false;
+    int lastWalls = -1;
+    float lastMix = -1, lastCloth = -1;
     Scatter scatter;
     float send[2][STEP] = {}, ambience = 0;
     double sr = 48000;

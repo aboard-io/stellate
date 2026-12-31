@@ -19,6 +19,14 @@ let app = build_app()
 
 A switch changes app state. To hear a voice, add a factory voice in **Sound & FX** and a keyboard in **Controls**. The Script room auditions the selected song track. The standalone builder previews a short pattern. Score, scope and sampler drawings illustrate the layout.
 
+### SPL App Constructors
+
+Use these exact helper names inside `use "app"` scripts (as emitted by `blueprintToSpl()` and accepted by `parseSplApp()`):
+
+- **Voices & FX**: `factory_voice(id, name, voiceA, voiceB, blend, resonator)`, `model_voice(id, name, exciter, body, radiator, touch, ring)`, `rack_voice(id, name, modules, cables)`, `synth_voice(id, name, preset, cutoff, res, drive)`, `fx_lab(id, lab, mix, params)`
+- **Controls & Views**: `ui_slider(key, label, min, max, step, value)`, `ui_toggle(key, label, value)`, `ui_choice(key, label, options, value)`, `ui_keyboard(key, label, low, octaves)`, `ui_xy(x, y, label)`, `ui_steps(key, label, count, value)`, `ui_button(label, action)`, `ui_text(value)`, `view_lab(title, lab)`, `view_score(title, clef, bars)`
+- **Rules & Keys**: `on_change(key, action)`, `on_beat(every, action)`, `on_key(key, action)`, `act_play(bpm)`, `act_stop()`, `act_set(key, value)`, `act_toggle(key)`
+
 ## Keep a copy
 
 Save the original SPL before editing a procedural script visually. The builder writes the resulting controls and values back as SPL. It cannot recover the loops, comments or helper functions that made them. If a name is unknown, correct it in Code and apply again.

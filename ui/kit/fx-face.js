@@ -23,8 +23,9 @@ let count = 0; const once = () => 'face' + (++count) + '.' + Math.round(performa
 // ================================================================== what an effect says of itself
 /** @param {any} x the insert @param {any} s the song */
 function sheetOf(x, s) {
-  const D = root.S88D, defs = D.insertParams(x, s), own = D.effectSheet(x, s), used = q => !M().insertUses || M().insertUses(x, q.id);
+  const D = root.S88D, defs = D.insertParams(x, s), own = D.effectSheet(x, s), used = (/** @type {{id: string}} */ q) => !M().insertUses || M().insertUses(x, q.id);
   /** a setting whose numbers are its own (a list, or not 0 to 100) reads as the insert's table has it */
+  /** @template {object} T @param {InsertType["params"][number]} q @param {number} k @param {T} more */
   const plain = (q, k, more) => ({ id: String(q.id).toUpperCase(), k, label: q.label, tip: q.help || '', def: q.def ?? 50, min: q.min ?? 0, max: q.max ?? 100, list: q.list, unit: '', scale: 'plain', ...more });
   if (x.type === 'LOOPLAB') {
     const fields = 'take length machine wear return level reverse frozen reset breathe period undo'.split(' ');
@@ -43,14 +44,16 @@ function sheetOf(x, s) {
       ? plain(d, k, { label: q.label, tip: q.tip, movable: false, out: q.out, group: q.group }) : { min: 0, max: 100, ...q, def: d?.def ?? q.def }; });
     const lab = M().LABS?.[x.type];
     if (lab) {
-      const presets=own.presets.map((p,i)=>{
-        const meta=lab.presets[i] || { name: p.name, folder: 'basics', about: '' };
+      const bank=lab.presets;
+      const factory=bank.length && own.presets.every((p,i)=>p.name===bank[i]?.name);
+      const presets=(factory?bank:own.presets).map((p,i)=>{
+        const meta=factory?p:{name:p.name,folder:'basics',about:''};
         const slug=p.name.toLowerCase().replaceAll(' ','-');
         const key='labs-'+x.type.toLowerCase()+'-'+slug;
-        const title=meta.folder==='basics'?'labs-sound-'+slug:key;
+        const title=root.S88L10n?.has?.('labs-sound-'+slug)?'labs-sound-'+slug:key;
         return {...p,...meta,mix:lab.mixes[i] ?? lab.mix,
-          name:root.S88L10n?.has(title)?msg(title):meta.name,
-          about:root.S88L10n?.has(key+'-about')?msg(key+'-about'):meta.about};
+          name:root.S88L10n?.has?.(title)?msg(title):meta.name,
+          about:root.S88L10n?.has?.(key+'-about')?msg(key+'-about'):meta.about};
       });
       if (!root.S88L10n) return { ...own, lab, presets, params, declared:true };
       for (const q of params) {
@@ -70,7 +73,7 @@ function sheetOf(x, s) {
 /** the job a control does, which is its color: by its unit, then by its name */
 const jobOf = q => ({ ms: 'time', s: 'time', dB: 'level', ':1': 'level', Hz: 'tone', kHz: 'tone', st: 'pitch', ct: 'pitch' })[q.unit] || (/^(LENGTH|HOLD|BEND|AHEAD)$/.test(q.id) ? 'time' : /^(DEPTH)$/.test(q.id) ? 'level' : undefined);
 /** a number with no unit that is only a place on its knob: how much bite, say, and not 0 to 10 as on a panel */
-const bare = q => !q.unit && !['exp', 'steps'].includes(q.scale) && !(q.low === 0 && q.high === 10);
+const bare = (/** @type {{unit?:string,scale:string,low:number,high:number}} */ q) => !q.unit && !['exp', 'steps'].includes(q.scale) && !(q.low === 0 && q.high === 10);
 /** a length of the song that an effect takes, and what it comes out as where the tempo makes it longer than the effect can hold */
 const lengthOf = (x, name, nice, song) => { const heard = x && song ? M().heldTime(x.type, name, song.bpm, x.p) : name; return heard === name ? nice(name) : msg('fx-time-held', { time: nice(name), heard: nice(heard) }); };
 /** a setting's value in words */
@@ -92,7 +95,7 @@ function valueOf(q, v, nice) {
   return q.unit === '%' || q.unit === ':1' || q.unit === 'x' ? t + q.unit : (t + ' ' + (more || q.unit)).trim();
 }
 /** a note by its name (A2, C#3, Eb1) or its number. null: neither */
-const noteOf = text => { const t = text.trim().toLowerCase().replace('♯', '#').replace('♭', 'b'); if (/^\d+$/.test(t)) return +t; const m = /^([a-g])([#b]?)(-?\d)$/.exec(t); if (!m) return null; const at = 'c d ef g a b'.indexOf(m[1]) + (m[2] === '#' ? 1 : m[2] ? -1 : 0); for (let n = 0; n < 128; ++n) if (M().noteName(n).toLowerCase() === 'c' + m[3]) return n + at; return null; };
+const noteOf = (/** @type {string} */ text) => { const t = text.trim().toLowerCase().replace('♯', '#').replace('♭', 'b'); if (/^\d+$/.test(t)) return +t; const m = /^([a-g])([#b]?)(-?\d)$/.exec(t); if (!m) return null; const at = 'c d ef g a b'.indexOf(m[1] ?? '') + (m[2] === '#' ? 1 : m[2] ? -1 : 0); for (let n = 0; n < 128; ++n) if (M().noteName(n).toLowerCase() === 'c' + m[3]) return n + at; return null; };
 /** what a person typed, as a place for its knob. null: it cannot be read */
 function typed(q, text) {
   if (q.returnTime) {
@@ -409,8 +412,7 @@ function face(host, o = {}) {
     display = own.board({ status, ctx, sheet, control: k => control(ctx, k, 'S'), shown });
   } else row.append(...sheet.out.map((k, i) => add(control(ctx, k, i === 0))));
   if (!parts && sheet.input) row.append(add(hears(ctx)));
-  const mixCtl = !host.whole && add(control(ctx, 'mix', 'S'));
-  if (mixCtl && parts) mixCtl.dataset.labSetting = 'mix';
+  const mixCtl = !parts && !host.whole && add(control(ctx, 'mix', 'S'));
   const mixSlot = mixCtl && h('div', { class: 'ff-mix' }, mixCtl);
   const back = o.inside && h('button', { type: 'button', class: 'pl-b pl-q ff-close', 'data-k': host.id + '.close', 'aria-label': msg('fxface-back'), onclick: () => close(true) }, h('span', { class: 'ff-back', 'aria-hidden': 'true' }));
   const head = h('header', { class: 'ff-head' }, back, sign(ctx, 20), h('h2', null, nameOf({ label: sheet.name }, host.nice)), mixSlot, own && display.tools, !own && !host.single && (sheet.presets.length || sheet.declared) ? preset : null, compare, ab, h('span', { class: 'ff-gap' }, parts && warning), listen, lamp, wider, !o.inline && !o.inside && h('button', { type: 'button', class: 'pl-b pl-q ff-close', 'data-k': host.id + '.close', 'aria-label': msg('fxface-close'), onclick: () => close(true) }, icon('close', 15)));

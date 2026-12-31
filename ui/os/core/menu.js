@@ -5,10 +5,12 @@
 // Defines window.S88Menu.
 (function () {
 'use strict';
-/** @typedef {any} Any */
-/** @typedef {{ path: string, name: string, short: string, control: string, song?: string, at?: Any, node?: Any, field?: string, by: string[], id?: string, about?: string }} Leaf */
-/** @typedef {{ path: string, name: string, short: string, kids: string[], leaves: Leaf[], group?: boolean, list?: string }} Place */
-const C = window.S88C, M = /** @type {Any} */ (window.S88), O = window.S88Ops, Sch = /** @type {Any} */ (window.S88Schema), T = window.S88Settings, D = /** @type {Any} */ (window.S88D);
+/** @typedef {{ slot: number, key: string, name: string, label?: string, main?: boolean, kind?: string, names?: string[], value: number, def?: number, min: number, max: number, step?: number, unit?: string, curve?: 'cube' | 'log' | 'time' | 'lin', pad?: number }} HostKnob */
+/** @typedef {{ p: HostKnob, t: number, display: HostKnob }} HostNode */
+/** @typedef {{ path: string, name: string, short: string, control: MenuControl['control'] | '', song?: string, at?: Record<string, number>, node?: SchemaNode, host?: HostNode, field?: string, by: string[], id?: string, about?: string }} Leaf */
+/** @typedef {{ path: string, name: string, short: string, kids: string[], leaves: Leaf[], group?: boolean, list?: string | undefined }} Place */
+/** @typedef {{ label?: string, list?: unknown[], min?: number, max?: number, def?: unknown, about?: string }} SaysInfo */
+const C = window.S88C, M = window.S88, O = window.S88Ops, Sch = window.S88Schema, T = window.S88Settings, D = window.S88D;
 const JOIN = ' > ', last = (/** @type {string} */ p) => p.slice(p.includes(JOIN) ? p.lastIndexOf(JOIN) + JOIN.length : 0), up = (/** @type {string} */ p) => p.includes(JOIN) ? p.slice(0, p.lastIndexOf(JOIN)) : '';
 
 // ======================================================================= the top of it, in order
@@ -64,11 +66,18 @@ const APART = { 'pad.whole': 'Track > Sound', 'patch.value': 'Track > Sound', 's
 /** a big family by the start of what its commands are called @type {[RegExp, string][]} */
 const PARTS = [[/^optics\.(cable|power|flashes|set|preset|move)$/, 'Picture > Glitch'], [/^room\.tape\./, 'Room > Tape'], [/^room\.air\./, 'Room > Air'], [/^io\.bus/, 'Song > Inputs and outputs > Bus'], [/^io\.hwInsert/, 'Song > Inputs and outputs > Hardware effect']];
 /** a package's own families: { lab: 'Labs' } @param {Record<string, string>} table */
-const home = table => { for (const f in table) OWN[f] = table[f]; tree = null; };
+const home = table => { for (const f in table) { const v = table[f]; if (v !== undefined) OWN[f] = v; } tree = null; };
 /** @type {Record<string, string>} */ const OWN = {};
+/** @type {Record<string, string>} */
 const FAMILY = Object.fromEntries(Object.entries(HOMES).flatMap(([p, l]) => l.split(' ').map(f => [f, p])));
 /** @param {string} id */
-const homeOf = id => { const w = id.split('.'), p = PARTS.find(x => x[0].test(id)); if (APART[id]) return APART[id]; if (p) return p[1]; const at = OWN[w[0]] || FAMILY[w[0]]; return at && [at, ...w.slice(1, -1).map(T.word)].join(JOIN); };
+const homeOf = id => {
+  const w = id.split('.'), w0 = w[0] || '', p = PARTS.find(x => x[0].test(id));
+  if (APART[id]) return APART[id];
+  if (p) return p[1];
+  const at = OWN[w0] || FAMILY[w0];
+  return at && [at, ...w.slice(1, -1).map(T.word)].join(JOIN);
+};
 // ======================================================================= what comes first
 // (at a place with much under it: the settings that matter most from below it, before its own. Each is still at home where it is)
 /** @type {Record<string, string>} */
@@ -131,15 +140,22 @@ const PHRASE = {
 };
 /** words made to fit: the words cut to share the room, their later vowels first @param {string} s @param {number} [n] */
 function brief(s, n = 8) {
-  s = String(s).trim(); if (s.length <= n) return s; if (n === 8 && SHORT[s]) return SHORT[s];
+  s = String(s).trim(); if (s.length <= n) return s; const sh = n === 8 ? SHORT[s] : ''; if (sh) return sh;
   const w = s.split(/\s+/).filter((x, i) => i === 0 || !/^(the|a|an|of|its|it|to|in|on|and|from|is|as)$/i.test(x)), fit = w.join(' '); if (fit.length <= n) return fit;
-  const slim = (/** @type {string} */ x) => x[0] + x.slice(1).replace(/[aeiou]/g, ''), few = w.slice(0, 2), room = n - (few.length - 1);
-  if (few.length === 1) { const x = slim(few[0]); return (x.length < n - 2 ? few[0] : x).slice(0, n); }
-  const b = few[1].length <= 3 ? few[1] : slim(few[1]).slice(0, Math.max(3, room - Math.min(few[0].length, Math.ceil(room / 2)))), a = few[0].length <= room - b.length ? few[0] : slim(few[0]).slice(0, room - b.length);
+  const slim = (/** @type {string} */ x) => (x[0] || '') + x.slice(1).replace(/[aeiou]/g, ''), few = w.slice(0, 2), room = n - (few.length - 1);
+  const f0 = few[0] || '', f1 = few[1];
+  if (f1 === undefined) { const x = slim(f0); return (x.length < n - 2 ? f0 : x).slice(0, n); }
+  const b = f1.length <= 3 ? f1 : slim(f1).slice(0, Math.max(3, room - Math.min(f0.length, Math.ceil(room / 2)))), a = f0.length <= room - b.length ? f0 : slim(f0).slice(0, room - b.length);
   return a + ' ' + b;
 }
 /** a name without what its place says already (Duplicate pattern, in Pattern); an act of many words by its own one @param {Leaf} l @param {string} here */
-const few8 = (l, here) => { if (SHORT[l.name]) return SHORT[l.name]; const word = here.split(' ')[0].replace(/[^a-z]/gi, ''), drop = new RegExp('\\b(the|a|an|its' + (word ? '|' + word + '(?!\'s)' : '') + ')\\b', 'gi'), s = l.name.replace(drop, ' ').replace(/\s+/g, ' ').trim() || l.name, w0 = /^(or|and|of|to|in)\b|^'/i.test(s) ? l.name : s, w = w0[0].toUpperCase() + w0.slice(1), tail = l.id ? T.word(l.id.split('.').pop()) : ''; return w.length > 8 && tail && tail.length <= 8 ? tail : w; };
+const few8 = (l, here) => {
+  const sh = SHORT[l.name]; if (sh) return sh;
+  const word = (here.split(' ')[0] || '').replace(/[^a-z]/gi, ''), drop = new RegExp('\\b(the|a|an|its' + (word ? '|' + word + '(?!\'s)' : '') + ')\\b', 'gi');
+  const s = l.name.replace(drop, ' ').replace(/\s+/g, ' ').trim() || l.name, w0 = /^(or|and|of|to|in)\b|^'/i.test(s) ? l.name : s;
+  const w = (w0[0] || '').toUpperCase() + w0.slice(1), tail = l.id ? T.word(l.id.split('.').pop()) : '';
+  return w.length > 8 && tail && tail.length <= 8 ? tail : w;
+};
 /** a name no other here has @param {string} s @param {Set<string>} had @param {string} more */
 const alone = (s, had, more) => { let x = s; if (had.has(x.toLowerCase()) && more) x = s + ', ' + more; for (let i = 2; had.has(x.toLowerCase()); ++i) x = s + ' ' + i; had.add(x.toLowerCase()); return x; };
 const alone8 = (/** @type {string} */ s, /** @type {Set<string>} */ had) => { let x = brief(s); for (let i = 2; had.has(x.toLowerCase()); ++i) x = brief(s, 8 - String(i).length) + i; had.add(x.toLowerCase()); return x; };
@@ -149,82 +165,95 @@ const alone8 = (/** @type {string} */ s, /** @type {Set<string>} */ had) => { le
 const slug = (/** @type {string} */ s) => 'tree-' + s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 /** a name of the tree in the language of the page. A name a person gave has no message: it is itself. 'Layer 2' is Layer, and 2 @param {string} name */
 function say(name) {
-  const L = /** @type {Any} */ (window).S88L10n; if (!L || !name) return name;
+  const L = window.S88L10n; if (!L || !name || !L.has || !L.number) return name;
   const id = slug(name); if (L.has(id)) return L.t(id);
-  const m = /^(.*\S) (\d+)$/.exec(name); return m && L.has(slug(m[1])) ? L.t(slug(m[1])) + ' ' + L.number(+m[2]) : name;
+  const m = /^(.*\S) (\d+)$/.exec(name); return m && m[1] && L.has(slug(m[1])) ? L.t(slug(m[1])) + ' ' + L.number(+(m[2] ?? 0)) : name;
 }
 
 // ======================================================================= the tree, made once from the schema and the graph
 /** @type {{ places: Map<string, Place>, songs: Map<string, Leaf>, commands: Map<string, string>, left: string[], count: number } | null} */
 let tree = null;
-const inner = (/** @type {Any} */ s) => s && s.t === 'or' ? s.alts.find((/** @type {Any} */ a) => a.t === 'obj' || a.t === 'arr') || s.alts[0] : s;
+/** @param {SchemaNode | undefined} s @returns {SchemaNode | undefined} */
+const inner = s => s && s.t === 'or' && s.alts ? s.alts.find(a => a.t === 'obj' || a.t === 'arr') || s.alts[0] : s;
 const one = (/** @type {string} */ s) => /ies$/.test(s) ? s.slice(0, -3) + 'y' : /(ss|us)$/i.test(s) ? s : s.replace(/s$/, ''); // (a list by the name of one of it)
-const thingOf = (/** @type {string} */ key) => { const k = key.split('.').filter(x => x !== '#').pop() || 'song'; return /** @type {Record<string, string>} */ ({ tracks: 'track', ops: 'op', menv: 'env', groups: 'track', inserts: 'insert', insert: 'insert' })[k] || k; };
+/** @type {Record<string, string>} */
+const THING_MAP = { tracks: 'track', ops: 'op', menv: 'env', groups: 'track', inserts: 'insert', insert: 'insert' };
+const thingOf = (/** @type {string} */ key) => { const k = key.split('.').filter(x => x !== '#').pop() || 'song'; return THING_MAP[k] || k; };
 /** a command's place in the song as the tree has it: numbers and what is in front as #, a kit as the sound. '' when it is of many */
 function keyOf(/** @type {string} */ place) {
-  let n = Sch.song; const out = [];
-  for (const k of place.split('.')) { n = inner(n); if (!n) return ''; if (n.t === 'arr') { out.push('#'); n = n.item; } else if (n.t === 'obj') { if (/^[$@]/.test(k)) return ''; out.push(k); n = n.fields[k]; } else return ''; }
+  /** @type {SchemaNode | undefined} */ let n = Sch.song;
+  /** @type {string[]} */ const out = [];
+  for (const k of place.split('.')) { n = inner(n); if (!n) return ''; if (n.t === 'arr') { out.push('#'); n = n.item; } else if (n.t === 'obj') { if (/^[$@]/.test(k)) return ''; out.push(k); n = n.fields?.[k]; } else return ''; }
   return out.join('.').replace(/^tracks\.#\.kit\.#/, 'tracks.#.patch');
 }
 /** where a place that is of many starts: tracks.@track.patch.$key is a sound's */
 const stemOf = (/** @type {string} */ place) => { const w = place.split('.'), i = w.findIndex((k, j) => /^\$/.test(k) && !!keyOf(w.slice(0, j).join('.')) && !keyOf(w.slice(0, j + 1).join('.'))); return i > 0 ? keyOf(w.slice(0, i).join('.')) : ''; };
 function make() {
-  /** @type {Map<string, Place>} */ const places = new Map(); /** @type {Map<string, Leaf>} */ const songs = new Map(); /** @type {Map<string, string>} */ const commands = new Map(), at = /** @type {Map<string, string>} */ (new Map());
+  /** @type {Map<string, Place>} */ const places = new Map(); /** @type {Map<string, Leaf>} */ const songs = new Map(); /** @type {Map<string, string>} */ const commands = new Map(); /** @type {Map<string, string>} */ const at = new Map();
   /** @type {string[]} */ const left = [];
-  /** @type {(path: string, more?: Any) => Place} */
+  /** @param {string} path @param {Partial<Place>} [more] @returns {Place} */
   const place = (path, more) => { let p = places.get(path); if (!p) { p = { path, name: last(path), short: '', kids: [], leaves: [] }; places.set(path, p); if (path) place(up(path)).kids.push(path); } return Object.assign(p, more || {}); };
   place(''); TOP.forEach(t => place(t));
-  /** @type {(path: string, leaf: Any) => Leaf} */
-  const put = (path, leaf) => { const l = Object.assign({ path, short: '', by: [] }, leaf); place(path).leaves.push(l); return l; };
-  /** @type {(s: Any, key: string, path: string) => void} */
+  /** @param {string} path @param {Omit<Leaf, 'path' | 'short' | 'by'> & Partial<Pick<Leaf, 'short' | 'by'>>} leaf @returns {Leaf} */
+  const put = (path, leaf) => { /** @type {Leaf} */ const l = Object.assign({ path, short: '', by: [] }, leaf); place(path).leaves.push(l); return l; };
+  /** @param {ObjNode} s @param {string} key @param {string} path */
   const walk = (s, key, path) => {
-    const thing = thingOf(key), groups = T.MODS[thing] || {}, by = T.BY[thing] || {}, order = Object.values(groups).flatMap(l => l.split(' ')).filter(k => k in s.fields);
+    const fieldsObj = s.fields || {};
+    const thing = thingOf(key), groups = T.MODS[thing] || {}, by = T.BY[thing] || {}, order = Object.values(groups).flatMap(l => l.split(' ')).filter(k => k in fieldsObj);
     at.set(key, path);
-    for (const k of [...order, ...Object.keys(s.fields).filter(q => !order.includes(q))]) {
-      const sub = key ? key + '.' + k : k, f = inner(s.fields[k]); if (sub === 'tracks.#.kit') continue; if (LEFT[sub] || !f) { left.push(sub); if (PLACES[sub]) place(PLACES[sub], { list: sub }); continue; }
-      const list = f.t === 'arr' && inner(f.item), many = list && list.t === 'obj', holds = PLACES[sub] || path + JOIN + T.word(many ? one(k) : k);
+    for (const k of [...order, ...Object.keys(fieldsObj).filter(q => !order.includes(q))]) {
+      const sub = key ? key + '.' + k : k, f = inner(fieldsObj[k]); if (sub === 'tracks.#.kit') continue; if (LEFT[sub] || !f) { left.push(sub); if (PLACES[sub]) place(PLACES[sub], { list: sub }); continue; }
+      const lst = f.t === 'arr' ? inner(f.item) : undefined, many = lst && lst.t === 'obj', holds = PLACES[sub] || path + JOIN + T.word(many ? one(k) : k);
       if (f.t === 'obj') { place(holds); walk(f, sub, holds); continue; }
-      if (many) { place(holds, { list: sub }); walk(list, sub + '.#', holds); continue; }
+      if (many && lst) { place(holds, { list: sub }); walk(lst, sub + '.#', holds); continue; }
       const g = AWAY[sub] || (by[k] && by[k] !== last(path) ? path + JOIN + by[k] : path); if (g !== path && !AWAY[sub]) place(g, { group: true, list: undefined });
-      const name = thing === 'op' && T.OPS[k] || T.word(k), few = list && (list.t === 'num' || list.t === 'int') && (f.min === f.max && f.max <= 4 ? f.max : k === 'p' ? f.max : 0);
-      if (few) for (let i = 0; i < few; ++i) songs.set(sub + '.' + i, put(g, { name: T.word(one(k)) + ' ' + (i + 1), song: sub + '.' + i, node: list, field: k, control: T.how(list, k).control }));
+      const name = thing === 'op' && T.OPS[k] || T.word(k), few = f.t === 'arr' && lst && (lst.t === 'num' || lst.t === 'int') && (f.min === f.max && f.max <= 4 ? f.max : k === 'p' ? f.max : 0);
+      if (few && lst) for (let i = 0; i < few; ++i) songs.set(sub + '.' + i, put(g, { name: T.word(one(k)) + ' ' + (i + 1), song: sub + '.' + i, node: lst, field: k, control: T.how(lst, k).control }));
       else songs.set(sub, put(g, { name, song: sub, node: f, field: k, control: T.how(f, k).control }));
     }
-    for (const [re, x, y, name] of PAIRS) if (re.test(key) && s.fields[x] && s.fields[y]) { const g = by[x] ? path + JOIN + by[x] : path; put(g, { name, song: key + '.' + x + '+' + y, field: x, control: 'pad' }); }
+    for (const [re, x, y, name] of PAIRS) if (re.test(key) && fieldsObj[x] && fieldsObj[y]) { const g = by[x] ? path + JOIN + by[x] : path; put(g, { name, song: key + '.' + x + '+' + y, field: x, control: 'pad' }); }
   };
-  walk(Sch.song, '', 'Song'); const fields = /** @type {Map<string, Leaf[]>} */ (new Map());
-  for (const l of songs.values()) if (!/\.\d+$/.test(/** @type {string} */ (l.song))) fields.set(/** @type {string} */ (l.field), (fields.get(/** @type {string} */ (l.field)) || []).concat(l));
+  walk(Sch.song, '', 'Song');
+  /** @type {Map<string, Leaf[]>} */ const fields = new Map();
+  for (const l of songs.values()) if (l.song && l.field && !/\.\d+$/.test(l.song)) fields.set(l.field, (fields.get(l.field) || []).concat(l));
   for (const c of C.all()) {
     const wrote = safe(() => C.placeOf(c.id), []) || [], keys = wrote.map(keyOf), leaf = keys.map(k => songs.get(k)).find(Boolean), few = keys.find(k => /\.#$/.test(k) && songs.has(k.slice(0, -1) + '0'));
     if (leaf) { leaf.by.push(c.id); continue; } // (the way to turn a setting: at the setting)
-    if (few) { commands.set(c.id, /** @type {Leaf} */ (songs.get(few.slice(0, -1) + '0')).path); continue; }
-    const stem = wrote.length ? stemOf(wrote[0]) : '', args = /** @type {Record<string, string>} */ (c.args || {});
-    if (stem && at.has(stem)) { commands.set(c.id, /** @type {string} */ (at.get(stem))); continue; } // (the way to turn any of a thing's: at the thing)
+    if (few) { const fl = songs.get(few.slice(0, -1) + '0'); if (fl) commands.set(c.id, fl.path); continue; }
+    const stem = wrote[0] ? stemOf(wrote[0]) : '', args = c.args || {}, stemAt = stem ? at.get(stem) : undefined;
+    if (stemAt) { commands.set(c.id, stemAt); continue; } // (the way to turn any of a thing's: at the thing)
     const path = homeOf(c.id); if (!path) { left.push('command ' + c.id); continue; }
     const own = PHRASE[c.id] || (typeof c.label === 'string' ? T.nice(c.label.replace(/\u2026$/, '')) : T.word(c.id.split('.').pop()));
     // (a command that says no place, and is called what a setting there is called, turns that)
     // (the setting first: to ask what a command writes, or for its prompt, runs the script that has it)
-    const twin = (fields.get(c.id.split('.').pop() || '') || []).find(l => l.path === path || (up(l.path) === path && (/** @type {Place} */ (places.get(l.path))).group));
+    const twin = (fields.get(c.id.split('.').pop() || '') || []).find(l => l.path === path || (up(l.path) === path && !!places.get(l.path)?.group));
     const same = twin && (c.value || c.get && args.value || c.on || c.prompt) && !(c.writes && !c.writes.length) && twin;
     if (same) { same.by.push(c.id); continue; }
-    const l = put(path, { name: own, id: c.id, control: PLAYED.has(c.id) ? 'played' : ROW.has(c.id) ? 'steps' : /^(num|int)$/.test(args.x) && /^(num|int)$/.test(args.y) ? 'pad' : '' });
+    const l = put(path, { name: own, id: c.id, control: PLAYED.has(c.id) ? 'played' : ROW.has(c.id) ? 'steps' : /^(num|int)$/.test(args.x || '') && /^(num|int)$/.test(args.y || '') ? 'pad' : '' });
     // (what turns it is asked of the command when it is wanted: of all of them at once it would run most of the scripts that wait)
-    if (!l.control) Object.defineProperty(l, 'control', { configurable: true, enumerable: true, get() { const control = KIND[safe(() => C.kindOf(c.id), '')] || 'pressed'; Object.defineProperty(l, 'control', { value: control, writable: true, enumerable: true, configurable: true }); return control; }, set(v) { Object.defineProperty(l, 'control', { value: v, writable: true, enumerable: true, configurable: true }); } });
+    if (!l.control) Object.defineProperty(l, 'control', { configurable: true, enumerable: true, get() { const ctrl = KIND[safe(() => C.kindOf(c.id), '')] || 'pressed'; Object.defineProperty(l, 'control', { value: ctrl, writable: true, enumerable: true, configurable: true }); return ctrl; }, set(v) { Object.defineProperty(l, 'control', { value: v, writable: true, enumerable: true, configurable: true }); } });
   }
-  let count = 0; const byId = new Map(), full = (/** @type {string} */ s) => s.replace(/(^| )patch\./g, '$1tracks.#.patch.');
+  let count = 0;
+  /** @type {Map<string, Leaf>} */ const byId = new Map();
+  const full = (/** @type {string} */ s) => s.replace(/(^| )patch\./g, '$1tracks.#.patch.');
   for (const p of places.values()) {
-    const had = new Set(), had8 = new Set(); p.kids.forEach(k => { had.add(last(k).toLowerCase()); });
-    p.kids.forEach(k => { /** @type {Place} */ (places.get(k)).short = alone8(last(k), had8); });
-    const first = full(FIRST[p.path] || '').split(' '), rank = (/** @type {Leaf} */ l) => { const i = first.indexOf(/** @type {string} */ (l.song || l.id)); return i < 0 ? 1e6 : i; };
+    /** @type {Set<string>} */ const had = new Set(); /** @type {Set<string>} */ const had8 = new Set();
+    p.kids.forEach(k => { had.add(last(k).toLowerCase()); });
+    p.kids.forEach(k => { const kp = places.get(k); if (kp) kp.short = alone8(last(k), had8); });
+    const first = full(FIRST[p.path] || '').split(' '), rank = (/** @type {Leaf} */ l) => { const i = first.indexOf(l.song || l.id || ''); return i < 0 ? 1e6 : i; };
     p.leaves = p.leaves.map((l, i) => ({ l, r: rank(l), i })).sort((a, b) => a.r - b.r || a.i - b.i).map(x => x.l);
     for (const l of p.leaves) { l.name = p.kids.includes(l.path + JOIN + l.name) ? l.name : alone(l.name, had, ''); l.short = alone8(few8(l, p.name), had8); l.path = l.path + JOIN + l.name; ++count; if (l.id) { byId.set(l.id, l); commands.set(l.id, l.path); } l.by.forEach(id => commands.set(id, l.path)); }
   }
   const all = Object.assign({ places, songs, commands, left, count }, { byId }); FIRSTS.clear();
-  for (const p of Object.keys(FIRST)) FIRSTS.set(p, full(FIRST[p]).split(' ').map(k => songs.get(k) || byId.get(k)).filter(Boolean));
+  for (const p of Object.keys(FIRST)) {
+    const line = FIRST[p];
+    if (line) FIRSTS.set(p, full(line).split(' ').flatMap(k => { const hit = songs.get(k) || byId.get(k); return hit ? [hit] : []; }));
+  }
   return all;
 }
 /** @type {Map<string, Leaf[]>} */ const FIRSTS = new Map();
-const safe = (/** @type {() => Any} */ f, /** @type {Any} */ or) => { try { return f(); } catch (e) { return or; } };
+/** @template T @param {() => T} f @param {T} or @returns {T} */
+const safe = (f, or) => { try { return f(); } catch { return or; } };
 let treeOf = 0, making = false;
 const get = () => {
   if (tree && treeOf === C.all().length) return tree;
@@ -233,52 +262,58 @@ const get = () => {
 };
 
 // ======================================================================= which one of a list
-const FRONT = /** @type {Record<string, string>} */ ({ tracks: 'track', patterns: 'pattern', pads: 'pad', kit: 'pad', ops: 'op', sections: 'section' });
-/** which of a list (tracks, lfo, fx): told (at), else in front, else the first @param {string} list @param {Any} at */
-const whichOf = (list, at) => { const k = FRONT[list]; return at[k || list] ?? (k ? /** @type {Any} */ (C.front())[k] : undefined) ?? 0; };
+/** @type {Record<string, 'track' | 'pattern' | 'pad' | 'op' | 'section'>} */
+const FRONT = { tracks: 'track', patterns: 'pattern', pads: 'pad', kit: 'pad', ops: 'op', sections: 'section' };
+/** which of a list (tracks, lfo, fx): told (at), else in front, else the first @param {string} list @param {Record<string, number>} at @returns {number} */
+const whichOf = (list, at) => { const k = FRONT[list]; return at[k || list] ?? (k ? C.front()[k] ?? undefined : undefined) ?? 0; };
 // ======================================================================= an instrument's own knobs, before the general ones
 const SOUND = 'Track > Sound', LAYER = SOUND + ' > Layer', OP = 'tracks.#.patch.ops.#.';
 /** What a track's instrument offers a hand, the most played first: the knobs on its face, the others that move while it
  * sounds, then the rest. A drum machine starts with the pad in front.
- * @param {Any} at @returns {Any[]} */
+ * @param {Record<string, number>} at @returns {HostNode[]} */
 function instrument(at) {
   const H = window.S88Hosts, t = whichOf('tracks', at), pad = whichOf('pads', at);
   if (!H || !M.song.tracks[t] || !H.at(M.song, t)) return [];
-  const face = H.main(M.song, t), panel = H.panelParams(M.song, t);
-  const had = new Set(face.map((/** @type {Any} */ p) => p.slot));
-  const live = panel.filter((/** @type {Any} */ p) => p.slot >= 0 && !had.has(p.slot));
-  live.sort((/** @type {Any} */ a, /** @type {Any} */ b) => a.slot - b.slot);
-  const still = panel.filter((/** @type {Any} */ p) => p.slot < 0);
-  const mine = still.filter((/** @type {Any} */ p) => p.pad === pad);
-  return [...face, ...live, ...mine, ...still.filter((/** @type {Any} */ p) => !mine.includes(p))].map(p => {
+  /** @type {HostKnob[]} */ const face = H.main(M.song, t);
+  /** @type {HostKnob[]} */ const panel = H.panelParams(M.song, t);
+  const had = new Set(face.map(p => p.slot));
+  const live = panel.filter(p => p.slot >= 0 && !had.has(p.slot));
+  live.sort((a, b) => a.slot - b.slot);
+  const still = panel.filter(p => p.slot < 0);
+  const mine = still.filter(p => p.pad === pad);
+  return [...face, ...live, ...mine, ...still.filter(p => !mine.includes(p))].map(p => {
     // (a face's knob that moves one thing reads as that thing: 520 Hz, not 40 %)
-    const linked = p.main ? panel.filter((/** @type {Any} */ k) => k.slot === p.slot) : [];
-    return { p, t, display: linked.length === 1 ? linked[0] : p };
+    const linked = p.main ? panel.filter(k => k.slot === p.slot) : [];
+    return { p, t, display: linked.length === 1 && linked[0] ? linked[0] : p };
   });
 }
-/** those knobs as leaves of the tree, at Track > Sound @param {string} path @param {Any} at @returns {Leaf[]} */
+/** those knobs as leaves of the tree, at Track > Sound @param {string} path @param {Record<string, number>} at @returns {Leaf[]} */
 function hosted(path, at) {
   if (path !== SOUND) return [];
-  const knobs = instrument(at), names = new Set(), shorts = new Set(), count = new Map();
+  const knobs = instrument(at);
+  /** @type {Set<string>} */ const names = new Set(); /** @type {Set<string>} */ const shorts = new Set();
+  /** @type {Map<string, number>} */ const count = new Map();
   for (const { p } of knobs) { const k = p.label || p.name; count.set(k, (count.get(k) || 0) + 1); }
-  return knobs.map(node => {
-    const { p } = node, few = p.label && count.get(p.label) === 1 ? p.label : p.name;
+  return knobs.map(host => {
+    const { p } = host, few = p.label && count.get(p.label) === 1 ? p.label : p.name;
     const name = alone(p.main ? few : T.nice(few), names, ''), choices = p.names && p.names.length > 1;
-    return { path: path + JOIN + name, name, short: alone8(name, shorts), by: ['track.knob'], id: 'track.knob', node,
+    return { path: path + JOIN + name, name, short: alone8(name, shorts), by: ['track.knob'], id: 'track.knob', host,
       control: choices ? 'chosen' : p.kind === 'switch' ? 'switched' : 'turned' };
   });
 }
 /** A modelled instrument (a piano, a reed, a bell) has its own knobs on the layer that sounds first: Hammer, Strike, Stiff.
  * They come before the filter. Each is at home at that layer.
- * @param {string} path @param {Any} at @returns {Leaf[]} */
+ * @param {string} path @param {Record<string, number>} at @returns {Leaf[]} */
 function modelled(path, at) {
   if (path !== SOUND) return [];
-  const tr = M.song.tracks[whichOf('tracks', at)] || {}, drums = tr.mode === 3 && tr.kit;
-  const ops = ((drums ? tr.kit[whichOf('kit', at)] : tr.patch) || {}).ops || [];
-  const op = ops.findIndex((/** @type {Any} */ x) => x && x.type && x.type !== 'OFF');
-  if (op < 0 || !M.KINDS[ops[op].type]) return [];
-  const keys = new Set(M.kindFields(ops[op]).map((/** @type {Any} */ f) => f[0])), songs = get().songs;
-  return [...keys].flatMap(k => songs.get(OP + k) || []).filter(l => KNOBS.has(l.control))
+  const tr = M.song.tracks[whichOf('tracks', at)], drums = tr && tr.mode === 3 && tr.kit;
+  const srcPatch = drums ? tr.kit?.[whichOf('kit', at)] : tr?.patch;
+  const ops = srcPatch?.ops || [];
+  const op = ops.findIndex((/** @type {Operator} */ x) => x && x.type && x.type !== 'OFF'), curOp = ops[op];
+  if (op < 0 || !curOp || !M.KINDS[curOp.type]) return [];
+  /** @type {[string, ...unknown[]][]} */ const fields = M.kindFields(curOp);
+  const keys = new Set(fields.map(f => f[0])), songs = get().songs;
+  return [...keys].flatMap(k => { const hit = songs.get(OP + k); return hit ? [hit] : []; }).filter(l => KNOBS.has(l.control))
     .map(l => ({ ...l, at: { op }, path: l.path.replace(LAYER, LAYER + ' ' + (op + 1)) }));
 }
 /** a place's own leaves beside its instrument's: one called the same has a number, so each path is one thing
@@ -289,56 +324,73 @@ function beside(host, own, path) {
   return own.map(l => { if (up(l.path) !== path || !had.has(l.name.toLowerCase())) return l; const name = alone(l.name, had, ''); return { ...l, name, path: path + JOIN + name }; });
 }
 /** a path as words, 'Track 2 > Sound > Layer 1', as its place and which of each list: a number says which, from 1. Where a
- * place and a setting have one name (Drive, a rack's knob, and Drive, the filter's), it is the place unless LEAF is asked for */
-function find(/** @type {string} */ path, /** @type {Any} */ at = {}, leaf = false) {
+ * place and a setting have one name (Drive, a rack's knob, and Drive, the filter's), it is the place unless LEAF is asked for
+ * @param {string} path @param {Record<string, number>} [at] @param {boolean} [leaf] */
+function find(path, at = {}, leaf = false) {
   if (making) return null; // (a command asked about while the tree is made may itself look in the tree)
   const t = get(), which = { ...at }; let here = '';
   const parts = String(path || '').trim().split(/\s*[>/]\s*/).filter(Boolean);
   for (const [i, w] of parts.entries()) {
-    const kids = /** @type {Place} */ (t.places.get(here)).kids, m = /^(.*\S)\s+(\d+)$/.exec(w), hit = (/** @type {string} */ s) => kids.find(k => last(k).toLowerCase() === s.toLowerCase());
-    const to = hit(w) || (m && hit(m[1])), end = leaf && i === parts.length - 1;
+    const place = t.places.get(here); if (!place) return null;
+    const kids = place.kids, m = /^(.*\S)\s+(\d+)$/.exec(w), hit = (/** @type {string} */ s) => kids.find(k => last(k).toLowerCase() === s.toLowerCase());
+    const to = hit(w) || (m && m[1] ? hit(m[1]) : undefined), end = leaf && i === parts.length - 1;
     if (!to || end) {
-      const place = /** @type {Place} */ (t.places.get(here));
       const host = hosted(here, which);
       const own = host.concat(beside(host, place.leaves, here))
         .find(q => q.name.toLowerCase() === w.toLowerCase());
       if (own || !to) return own ? { place, leaf: own, at: which } : null;
     }
-    const p = /** @type {Place} */ (t.places.get(to)); if (!hit(w) && m) { if (!p.list) return null; const list = /** @type {string} */ (p.list.split('.').pop()); which[FRONT[list] || list] = +m[2] - 1; } here = to;
+    const p = t.places.get(to); if (!p) return null;
+    if (!hit(w) && m) { if (!p.list) return null; const lst = p.list.split('.').pop() || ''; which[FRONT[lst] || lst] = +(m[2] ?? 1) - 1; }
+    here = to;
   }
   return { place: t.places.get(here), leaf: undefined, at: which };
 }
-/** where a setting is in the song, for the track, layer and the rest that are chosen @param {string} key @param {Any} at @returns {Any[]} */
+/** where a setting is in the song, for the track, layer and the rest that are chosen @param {string} key @param {Record<string, number>} at @returns {(string | number)[]} */
 function songPath(key, at) {
-  const out = /** @type {Any[]} */ ([]), w = key.split('.');
-  w.forEach((k, i) => { if (k === '#') out.push(whichOf(w[i - 1], at)); else if (k === 'patch' && i === 2) { const tr = M.song.tracks[out[1]]; if (tr && tr.mode === 3 && tr.kit) out.push('kit', whichOf('kit', at)); else out.push(k); } else out.push(/^\d+$/.test(k) ? +k : k); });
+  /** @type {(string | number)[]} */ const out = []; const w = key.split('.');
+  w.forEach((k, i) => {
+    if (k === '#') out.push(whichOf(w[i - 1] || '', at));
+    else if (k === 'patch' && i === 2) { const idx = out[1], tr = typeof idx === 'number' ? M.song.tracks[idx] : undefined; if (tr && tr.mode === 3 && tr.kit) out.push('kit', whichOf('kit', at)); else out.push(k); }
+    else out.push(/^\d+$/.test(k) ? +k : k);
+  });
   return out;
 }
-/** what a setting is called and offers where its thing decides: a layer's by its kind, an effect's by its type. Null: it does nothing there */
-function says(/** @type {Leaf} */ l, /** @type {Any[]} */ path) {
-  const key = /** @type {string} */ (l.song), up1 = (/** @type {number} */ n) => /** @type {Any} */ (O.get(M.song, path.slice(0, -n)));
+/** what a setting is called and offers where its thing decides: a layer's by its kind, an effect's by its type. Null: it does nothing there @param {Leaf} l @param {(string | number)[]} path @returns {SaysInfo | null} */
+function says(l, path) {
+  const key = l.song || '', up1 = (/** @type {number} */ n) => O.get(M.song, path.slice(0, -n));
   if (/\.patch\.ops\.#\.[^.]+$/.test(key)) { const op = up1(1), s = op && T.layer(op).says[String(l.field)]; return op && (s || ['partials', 'fm', 'seng', 'slices'].includes(String(l.field)) ? s || {} : null); }
-  if (/\.p\.\d+$/.test(key)) { const x = up1(2), i = +path[path.length - 1]; if (!x || x.type === 'OFF') return null; const p = (D.insertParams(x, M.song) || [])[i]; return p ? { label: T.nice(p.label), list: p.list, min: p.min, max: p.max, def: p.def } : null; }
+  if (/\.p\.\d+$/.test(key)) {
+    const x = up1(2), i = +(path[path.length - 1] ?? -1);
+    if (!x || typeof x !== 'object' || Reflect.get(x, 'type') === 'OFF') return null;
+    const p = (D.insertParams(x, M.song) || [])[i];
+    return p ? { label: T.nice(p.label), ...(p.list !== undefined ? { list: p.list } : {}), min: p.min, max: p.max, def: p.def } : null;
+  }
   return {};
 }
-const absent = (/** @type {Any[]} */ path) => { const h = O.get(M.song, path.slice(0, -1)); return h === undefined || h === null; };
-/** is there such a thing now: a layer's setting its kind has, an effect that is on @param {Leaf} l @param {Any} at */
-const lives = (l, at) => { if (!l.song) return l.id !== 'drum.hit' || (M.song.tracks[whichOf('tracks', at)] || {}).mode === 3; const p = songPath(l.song.split('+')[0], at); return !!says(l, p) && (l.by.length > 0 || !(p.some(k => typeof k === 'number') && absent(p))); };
+const absent = (/** @type {(string | number)[]} */ path) => { const h = O.get(M.song, path.slice(0, -1)); return h === undefined || h === null; };
+/** is there such a thing now: a layer's setting its kind has, an effect that is on @param {Leaf} l @param {Record<string, number>} at */
+const lives = (l, at) => {
+  if (!l.song) return l.id !== 'drum.hit' || M.song.tracks[whichOf('tracks', at)]?.mode === 3;
+  const p = songPath(l.song.split('+')[0] || '', at);
+  return !!says(l, p) && (l.by.length > 0 || !(p.some(k => typeof k === 'number') && absent(p)));
+};
 
 /** the kinds of track, in the order track.mode has them */
-const MODES = ['Poly', 'Mono', 'Drums', 'Audio'], isMode = (/** @type {Any[]} */ p) => p && p.length === 3 && p[0] === 'tracks' && p[2] === 'mode';
+const MODES = ['Poly', 'Mono', 'Drums', 'Audio'], isMode = (/** @type {(string | number)[] | undefined} */ p) => !!p && p.length === 3 && p[0] === 'tracks' && p[2] === 'mode';
 /** a setting that says which of a list @type {Record<string, string>} */
 const INDEX = { 'tracks.#.cur': 'patterns', curScene: 'scenes' };
 // ======================================================================= one control, as it stands
-/** @param {Leaf} l @param {Any} which @returns {MenuControl} */
+/** @param {Leaf} l @param {Record<string, number>} which @returns {MenuControl} */
 function control(l, which) {
-  const o = /** @type {Any} */ (standing(l, l.at ? { ...which, ...l.at } : which));
-  if (l.node?.p) { o.label = o.name; return o; } // (an instrument's knob is called what its maker called it)
-  o.label = say(o.name);
+  const built = standing(l, l.at ? { ...which, ...l.at } : which);
+  const o = Object.assign(built, { label: l.host?.p ? built.name : say(built.name) });
+  if (l.host?.p) return o; // (an instrument's knob is called what its maker called it)
   if (o.control === 'chosen' && Array.isArray(o.choices)) {
-    o.choices = o.choices.map((/** @type {string} */ x) => say(x));
-    const i = o.values ? o.values.indexOf(o.value) : o.value | 0;
-    if (i >= 0 && i < o.choices.length && o.choices[i]) o.text = brief(o.choices[i], 10);
+    o.choices = o.choices.map(x => say(x));
+    const i = o.values ? o.values.indexOf(o.value) : Number(o.value) | 0;
+    const hit = o.choices[i];
+    if (i >= 0 && hit) o.text = brief(hit, 10);
   }
   return o;
 }
@@ -347,56 +399,73 @@ const reads = (v, unit) => {
   if (unit === 'Hz' && Math.abs(v) >= 1000) { v /= 1000; unit = 'kHz'; } else if (unit === 'ms' && Math.abs(v) >= 1000) { v /= 1000; unit = 's'; }
   return +v.toFixed(Math.abs(v) >= 100 ? 0 : Math.abs(v) >= 10 ? 1 : 2) + (!unit ? '' : unit === '%' ? '%' : ' ' + unit);
 };
-/** @param {Leaf} l @param {Any} at @returns {MenuControl} */
+/** @typedef {Omit<MenuControl, 'label'>} Standing */
+/** @typedef {Omit<Standing, 'enabled' | 'text'> & { enabled?: boolean, text?: string }} InProgress */
+/** @param {Leaf} l @param {Record<string, number>} at @returns {Standing} */
 function standing(l, at) {
-  const o = /** @type {Any} */ ({ path: l.path, name: l.name, short: l.short, control: l.control, about: l.about });
-  if (l.node?.p) {
-    const { p, t, display } = l.node, turn = { command: l.id, args: { t, key: p.key }, sets: 'value', enabled: true, value: p.value, def: p.def };
-    if (o.control === 'chosen') {
-      const values = p.names.map((/** @type {Any} */ _, /** @type {number} */ i) => p.min + i), choices = p.names.map((/** @type {Any} */ x) => T.nice(String(x)));
+  /** @type {InProgress} */
+  const o = { path: l.path, name: l.name, short: l.short, control: l.control || 'pressed', about: l.about };
+  if (l.host?.p) {
+    const { p, t, display } = l.host;
+    const turn = { command: l.id || 'track.knob', args: { t, key: p.key }, sets: 'value', enabled: true, value: p.value, def: p.def };
+    if (o.control === 'chosen' && p.names) {
+      const values = p.names.map((_, i) => p.min + i), choices = p.names.map(x => T.nice(String(x)));
       return { ...o, ...turn, values, choices, text: brief(choices[Math.round(p.value - p.min)] || '', 10) };
     }
     if (o.control === 'switched') return { ...o, ...turn, text: p.value ? 'On' : 'Off' };
-    return { ...o, ...turn, step: p.step || (p.max - p.min) / 100, min: p.min, max: p.max, unit: p.unit,
-      curve: p.curve === 'log' && !(p.min > 0) ? 'time' : p.curve, text: brief(reads(display.value, display.unit), 10) };
+    const curve = p.curve === 'log' && !(p.min > 0) ? 'time' : p.curve;
+    return { ...o, ...turn, step: p.step || (p.max - p.min) / 100, min: p.min, max: p.max, ...(p.unit !== undefined ? { unit: p.unit } : {}),
+      ...(curve !== undefined ? { curve } : {}), text: brief(reads(display.value, display.unit), 10) };
   }
   if (!l.song) return command(l, at, o);
-  if (l.control === 'pad') { const [a, b] = l.song.split('+'), x = songPath(a, at), y = x.slice(0, -1).concat(b), F = Sch.at(x), G = Sch.at(y); return Object.assign(o, { song: x, songY: y, value: [O.get(M.song, x) ?? F.def, O.get(M.song, y) ?? G.def], x: { min: F.min, max: F.max }, y: { min: G.min, max: G.max }, text: '', enabled: !absent(x) }); }
-  const path = songPath(l.song, at); if (l.by.length && absent(path)) return command({ ...l, id: l.by[0] }, at, o); // (not in the song until its command makes it)
-  const s = says(l, path) || {}, how = T.how(l.node, l.field || '', s), raw = /** @type {Any} */ (O.get(M.song, path)), value = raw ?? s.def ?? how.def;
+  if (l.control === 'pad') {
+    const parts = l.song.split('+'), a = parts[0] || '', b = parts[1] || '', x = songPath(a, at), y = x.slice(0, -1).concat(b), F = Sch.at(x), G = Sch.at(y);
+    const lim = (/** @type {SchemaNode | null} */ n) => (n && 'min' in n ? { min: n.min, max: n.max } : { min: 0, max: 1 });
+    return Object.assign(o, { song: x, songY: y, value: [O.get(M.song, x) ?? F?.def, O.get(M.song, y) ?? G?.def], x: lim(F), y: lim(G), text: '', enabled: !absent(x) });
+  }
+  const path = songPath(l.song, at); if (l.by.length && absent(path)) return command({ ...l, ...(l.by[0] !== undefined ? { id: l.by[0] } : {}) }, at, o); // (not in the song until its command makes it)
+  const s = says(l, path) || {}, how = T.how(l.node, l.field || '', s), raw = O.get(M.song, path), value = raw ?? s.def ?? how.def;
   const { text, ...rest } = how; Object.assign(o, rest, how.control === 'turned' && s.max != null ? { min: s.min, max: s.max, def: s.def } : {}, { song: path, value, text: safe(() => text(value), '') });
   if (s.label && s.label !== l.name) { o.name = s.label; o.short = brief(s.label); } if (s.about) o.about = s.about;
-  if (o.bits) o.value = Array.from({ length: 16 }, (_, i) => (value >> i) & 1);
+  if (Reflect.get(o, 'bits')) o.value = Array.from({ length: 16 }, (_, i) => (Number(value) >> i) & 1);
   // (the command that sets it knows more of it: its choices, its words, its unit)
-  const by = o.control === 'drawn' ? null : safe(() => C.settersOf(path, o.control === 'switched' ? (value ? 0 : 1) : value)[0], null);
+  const by = o.control === 'drawn' ? null : safe(() => C.settersOf(path, o.control === 'switched' ? (value ? 0 : 1) : value)[0] ?? null, null);
   if (by) {
     const { value: _, ...args } = by[1], d = safe(() => C.describe(by[0], args, by[2]), null); o.command = by[0]; o.args = args; o.front = by[2];
-    if (d) { o.about = o.about || d.tip; if (d.value === value && d.text && o.control === 'turned') { if (d.opts && d.opts.length > value) { o.control = 'chosen'; o.choices = d.opts.map(T.nice); o.text = T.nice(d.text); } else if (d.kind === 'number' && d.text !== String(value)) o.text = d.text; } }
+    if (d) { o.about = o.about || d.tip; if (d.value === value && d.text && o.control === 'turned') { if (d.opts && typeof value === 'number' && d.opts.length > value) { o.control = 'chosen'; o.choices = d.opts.map(T.nice); o.text = T.nice(d.text); } else if (d.kind === 'number' && d.text !== String(value)) o.text = d.text; } }
   }
-  if (isMode(path)) { o.choices = MODES; o.text = MODES[o.values.indexOf(value)] || ''; }
-  if (INDEX[l.song]) o.max = Math.max(0, (O.get(M.song, path.slice(0, -1).concat(INDEX[l.song])) || []).length - 1);
+  if (isMode(path)) { o.choices = MODES; o.text = (o.values ? MODES[o.values.indexOf(value)] : undefined) || ''; }
+  const idxKey = INDEX[l.song];
+  if (idxKey) { const arr = O.get(M.song, path.slice(0, -1).concat(idxKey)); o.max = Math.max(0, (Array.isArray(arr) ? arr.length : 0) - 1); }
   o.enabled = lives(l, at) && (!absent(path) || !!by); if (!o.enabled) o.why = absent(path) ? 'There is none here yet' : 'It does nothing here';
-  if (o.control === 'turned' && o.max <= o.min) { o.enabled = false; o.why = 'There is only one'; }
-  o.text = brief(o.text, 10); return o;
+  if (o.control === 'turned' && o.max !== undefined && o.min !== undefined && o.max <= o.min) { o.enabled = false; o.why = 'There is only one'; }
+  return Object.assign(o, { text: brief(o.text ?? '', 10), enabled: o.enabled });
 }
 // what an argument counts, as the list it is one of
-const COUNTS = /** @type {Record<string, string>} */ ({ tracks: 'tracks', pads: 'pads', patterns: 'patterns', sections: 'sections', scenes: 'scenes', buses: 'buses', inserts: 'inserts', lfos: 'lfo', mods: 'mod', zones: 'zones', progs: 'progs', clips: 'clips', lanes: 'lanes', subs: 'subs', chords: 'chords', cues: 'cues', paths: 'paths', notes: 'notes', operators: 'ops', loops: 'loops', 'tape loops': 'loss', channels: 'channels' });
+/** @type {Record<string, string>} */
+const COUNTS = { tracks: 'tracks', pads: 'pads', patterns: 'patterns', sections: 'sections', scenes: 'scenes', buses: 'buses', inserts: 'inserts', lfos: 'lfo', mods: 'mod', zones: 'zones', progs: 'progs', clips: 'clips', lanes: 'lanes', subs: 'subs', chords: 'chords', cues: 'cues', paths: 'paths', notes: 'notes', operators: 'ops', loops: 'loops', 'tape loops': 'loss', channels: 'channels' };
 /** what a command is told by where it is (args), and what it must still be told (wants). Gives all it takes
- * @param {Leaf} l @param {Any} at @param {CommandArgs} args @param {Any[]} wants @returns {Any[]} */
+ * @param {Leaf} l @param {Record<string, number>} at @param {CommandArgs} args @param {CommandArg[]} wants @returns {CommandArg[]} */
 function told(l, at, args, wants) {
-  const holds = get().places.get(up(l.path)), inside = holds && holds.list ? holds.list.split('.') : [], know = safe(() => C.argsOf(/** @type {string} */ (l.id), {}, {}), []);
+  const holds = get().places.get(up(l.path)), inside = holds && holds.list ? holds.list.split('.') : [], know = l.id ? safe(() => C.argsOf(l.id || '', {}, {}), []) : [];
   const used = new Set();
   for (const a of know) {
     if ((a.name === 'value' && l.control !== 'pressed') || a.optional) continue;
-    const list = COUNTS[a.of], key = FRONT[list] || list;
-    if (list && !used.has(list) && (at[key] != null || list === 'tracks' || list === 'ops' || inside.includes(list) || (list === 'pads' && l.control !== 'played'))) {
-      args[a.name] = whichOf(list, at); used.add(list);
+    const lst = a.of ? COUNTS[a.of] : undefined, key = lst ? FRONT[lst] || lst : '';
+    if (lst && !used.has(lst) && (at[key] != null || lst === 'tracks' || lst === 'ops' || inside.includes(lst) || (lst === 'pads' && l.control !== 'played'))) {
+      args[a.name] = whichOf(lst, at); used.add(lst);
     } else wants.push(a);
   }
   return know;
 }
-/** a button that cannot be pressed as it is: it must be told something first, which a pad cannot say @param {Leaf} l @param {Any} at */
-const untold = (l, at) => { if (l.control !== 'pressed' || !l.id) return false; /** @type {Any[]} */ const wants = []; told(l, at, {}, wants); return wants.length > 0; };
+/** a button that cannot be pressed as it is: it must be told something first, which a pad cannot say @param {Leaf} l @param {Record<string, number>} at */
+const untold = (l, at) => {
+  if (l.control !== 'pressed' || !l.id) return false;
+  /** @type {CommandArg[]} */
+  const wants = [];
+  told(l, at, {}, wants);
+  return wants.length > 0;
+};
 /** destructive at one touch, or needs a dialog/screen/arguments a pad cannot supply */
 const RISKY = /(?:^|\.)(?:remove|delete|clear|reset|init|empty|forget|wipe|erase|clean|del|delFrame|cueDel|keyDel|removeAll|clearTrack|clearLane|gardenClear|subwayClear|duetClear|pathClear)$|Remove$|Delete$|Clear$|Reset$/i;
 const NO_PAD = new Set([
@@ -404,34 +473,60 @@ const NO_PAD = new Set([
   'transport.from', 'jam.name', 'jam.accept', 'insert.copy', 'insert.move', 'rack.module',
   'paint.spread', 'paint.swap', 'paint.copyColour',
 ]);
-/** an action that cannot safely run from a one-touch pad @param {Leaf} l @param {Any} at */
+/** an action that cannot safely run from a one-touch pad @param {Leaf} l @param {Record<string, number>} at */
 const padBad = (l, at) => {
   if (untold(l, at)) return true;
   if (l.control !== 'pressed' || !l.id) return false;
-  const spec = /** @type {Any} */ (C.get(l.id));
+  const spec = C.get(l.id);
   return !spec || !!spec.confirm || !!spec.prompt || !!spec.screen || RISKY.test(l.id) || NO_PAD.has(l.id);
 };
-/** a number a command takes with no least and most, or a choice it does not list: a knob has two ends, so this is no knob's @param {Leaf} l @param {Any} at */
-const endless = (l, at) => { if (l.control === 'switched' || !KNOBS.has(l.control) || l.node?.p || (l.song && !(l.by.length && absent(songPath(l.song, at))))) return false; const c = control(l, at); return c.control === 'turned' ? !(Number(c.min) < Number(c.max)) : c.control === 'chosen' && !(c.choices && c.choices.length > 1); };
-function command(/** @type {Leaf} */ l, /** @type {Any} */ at, /** @type {Any} */ o) {
-  const id = /** @type {string} */ (l.id), front = { track: whichOf('tracks', at), pattern: whichOf('patterns', at), pad: whichOf('pads', at), op: whichOf('ops', at) }, args = /** @type {CommandArgs} */ ({}), wants = /** @type {Any[]} */ ([]);
+/** a number a command takes with no least and most, or a choice it does not list: a knob has two ends, so this is no knob's @param {Leaf} l @param {Record<string, number>} at */
+const endless = (l, at) => { if (l.control === 'switched' || !KNOBS.has(l.control) || l.host?.p || (l.song && !(l.by.length && absent(songPath(l.song, at))))) return false; const c = control(l, at); return c.control === 'turned' ? !(Number(c.min) < Number(c.max)) : c.control === 'chosen' && !(c.choices && c.choices.length > 1); };
+/** @param {Leaf} l @param {Record<string, number>} at @param {InProgress} o @returns {Standing} */
+function command(l, at, o) {
+  const id = l.id || '', front = { track: whichOf('tracks', at), pattern: whichOf('patterns', at), pad: whichOf('pads', at), op: whichOf('ops', at) };
+  /** @type {CommandArgs} */
+  const args = {};
+  /** @type {CommandArg[]} */
+  const wants = [];
   const know = told(l, at, args, wants);
   // (one thing left to say: that is what it sets. Two that are a place: a pad)
-  const w = wants[0], d = safe(() => C.describe(id, args, front), {}); Object.assign(o, { command: id, args, at: front, about: d.tip, value: d.value ?? (d.on ? 1 : 0), text: d.text ?? (d.kind === 'toggle' ? d.on ? 'On' : 'Off' : ''), enabled: d.enabled !== false, why: d.enabled === false ? /a test of its own/.test(d.why || '') || !d.why ? 'Not here, not now' : d.why : undefined });
-  if (o.control === 'pad') { o.sets = ['x', 'y']; const r = (/** @type {string} */ n) => { const a = wants.find(q => q.name === n) || {}; return { min: a.min ?? 0, max: a.max ?? 100 }; }; o.x = r('x'); o.y = r('y'); o.value = undefined; o.enabled = true; delete o.why; }
-  else if (o.control === 'played') { o.sets = 'n'; o.text = ''; o.value = undefined; o.enabled = true; delete o.why; }
-  else if (o.control === 'steps' && w) { const len = safe(() => M.song.tracks[front.track].patterns[front.pattern].len, 16); o.sets = w.name; o.count = w.max != null ? w.max + 1 : len; o.value = Array.from({ length: o.count }, (_, i) => safe(() => C.describe(id, { ...args, [w.name]: i }, front).on, false) ? 1 : 0); o.text = ''; o.enabled = true; delete o.why; }
-  else if (wants.length === 1 && w.choices && ['switched', 'pressed'].includes(o.control)) { o.control = 'chosen'; o.sets = w.name; o.values = w.choices.map((/** @type {Any} */ c) => c && typeof c === 'object' ? c.value : c); o.choices = w.choices.map((/** @type {Any} */ c) => T.nice(c && typeof c === 'object' ? c.label : c)); o.value = o.values.find((/** @type {Any} */ v) => safe(() => C.describe(id, { ...args, [w.name]: v }, front).on, false)); const i = o.values.indexOf(o.value); o.text = i < 0 ? '' : o.choices[i]; o.enabled = true; delete o.why; }
-  else if (wants.length === 1 && w.type === 'bool' && o.control === 'switched') { o.sets = w.name; o.enabled = true; delete o.why; }
+  const w = wants[0], d = safe(() => C.describe(id, args, front), null);
+  o.command = id; o.args = args; Reflect.set(o, 'at', front);
+  o.about = d?.tip;
+  o.value = d ? (d.value ?? (d.on ? 1 : 0)) : 0;
+  o.text = d ? (d.text ?? (d.kind === 'toggle' ? d.on ? 'On' : 'Off' : '')) : '';
+  o.enabled = d ? d.enabled !== false : true;
+  o.why = d?.enabled === false ? (/a test of its own/.test(d.why || '') || !d.why ? 'Not here, not now' : d.why) : undefined;
+  if (o.control === 'pad') { o.sets = ['x', 'y']; const r = (/** @type {string} */ n) => { const a = wants.find(q => q.name === n); return { min: a?.min ?? 0, max: a?.max ?? 100 }; }; o.x = r('x'); o.y = r('y'); delete o.value; o.enabled = true; delete o.why; }
+  else if (o.control === 'played') { o.sets = 'n'; o.text = ''; delete o.value; o.enabled = true; delete o.why; }
+  else if (o.control === 'steps' && w) { const len = safe(() => M.song.tracks[front.track]?.patterns[front.pattern]?.len ?? 16, 16); o.sets = w.name; o.count = w.max != null ? w.max + 1 : len; o.value = Array.from({ length: o.count }, (_, i) => safe(() => !!C.describe(id, { ...args, [w.name]: i }, front).on, false) ? 1 : 0); o.text = ''; o.enabled = true; delete o.why; }
+  else if (wants.length === 1 && w && w.choices && ['switched', 'pressed'].includes(o.control)) {
+    o.control = 'chosen'; o.sets = w.name;
+    const vals = w.choices.map((/** @type {unknown} */ c) => c && typeof c === 'object' ? Reflect.get(c, 'value') : c);
+    const chs = w.choices.map((/** @type {unknown} */ c) => T.nice(c && typeof c === 'object' ? Reflect.get(c, 'label') : c));
+    o.values = vals; o.choices = chs;
+    o.value = vals.find(v => safe(() => !!C.describe(id, { ...args, [w.name]: v }, front).on, false));
+    const i = vals.indexOf(o.value); o.text = i < 0 ? '' : chs[i] || ''; o.enabled = true; delete o.why;
+  }
+  else if (wants.length === 1 && w && w.type === 'bool' && o.control === 'switched') { o.sets = w.name; o.enabled = true; delete o.why; }
   else if (wants.length) { o.wants = wants.map(a => a.name); o.enabled = false; o.why = 'It must be told ' + o.wants.join(', '); }
-  if (o.control === 'turned') { const v = know.find((/** @type {Any} */ a) => a.name === 'value') || {}; Object.assign(o, { min: d.min ?? v.min, max: d.max ?? v.max, step: d.step ?? v.step ?? 1, def: d.def, unit: v.unit }); }
-  if (d.opts && !o.choices) { o.control = 'chosen'; o.choices = d.opts.map(T.nice); o.text = T.nice(o.text); }
-  o.text = brief(o.text, 10); return o;
+  if (o.control === 'turned') {
+    const v = know.find(a => a.name === 'value');
+    const min = d?.min ?? v?.min, max = d?.max ?? v?.max, step = d?.step ?? v?.step ?? 1;
+    if (min !== undefined) o.min = min;
+    if (max !== undefined) o.max = max;
+    o.step = step;
+    if (d?.def !== undefined) o.def = d.def;
+    if (v?.unit !== undefined) o.unit = v.unit;
+  }
+  if (d?.opts && !o.choices) { o.control = 'chosen'; o.choices = d.opts.map(T.nice); o.text = T.nice(o.text); }
+  return Object.assign(o, { text: brief(o.text ?? '', 10), enabled: o.enabled });
 }
 
 // ======================================================================= what a hand has: any number of knobs, any number of pads
 /** what is at a place, in order: what matters most from under it, its own, then its groups' @param {Place} p @returns {Leaf[]} */
-const listed = p => { const t = get(), out = new Set(FIRSTS.get(p.path) || []); p.leaves.forEach(l => out.add(l)); p.kids.forEach(k => { const q = /** @type {Place} */ (t.places.get(k)); if (q.group) q.leaves.forEach(l => out.add(l)); }); return [...out]; };
+const listed = p => { const t = get(), out = new Set(FIRSTS.get(p.path) || []); p.leaves.forEach(l => out.add(l)); p.kids.forEach(k => { const q = t.places.get(k); if (q?.group) q.leaves.forEach(l => out.add(l)); }); return [...out]; };
 /** @type {S88MenuApi['controls']} */
 const controls = (path, o = {}) => {
   const f = find(path, o.at || {}); if (!f || !f.place) return null;
@@ -440,41 +535,71 @@ const controls = (path, o = {}) => {
   const leaves = f.leaf ? [f.leaf] : [...new Set([...host, ...modelled(f.place.path, f.at), ...beside(host, listed(f.place), f.place.path)])];
   const all = leaves.filter((l, i) => lives(l, f.at) && !leaves.slice(0, i).some(q => q.at && q.song && q.song === l.song));
   const K = all.filter(l => KNOBS.has(l.control) && !endless(l, f.at)), P = all.filter(l => (o.press ? l.control === 'pressed' && !padBad(l, f.at) : PADS.has(l.control) && !untold(l, f.at)));
-  const pages = Math.max(1, knobs ? Math.ceil(K.length / knobs) : 0, pads ? Math.ceil(P.length / pads) : 0), page = Math.max(0, Math.min(pages - 1, (o.page || 0) | 0)), cut = (/** @type {Leaf[]} */ l, /** @type {number} */ n) => l.slice(page * n, page * n + n).map(x => control(x, f.at)), had = new Set();
+  const pages = Math.max(1, knobs ? Math.ceil(K.length / knobs) : 0, pads ? Math.ceil(P.length / pads) : 0), page = Math.max(0, Math.min(pages - 1, (o.page || 0) | 0));
+  const cut = (/** @type {Leaf[]} */ l, /** @type {number} */ n) => l.slice(page * n, page * n + n).map(x => control(x, f.at));
+  /** @type {Set<string>} */ const had = new Set();
   // (two on one page never have one short name, whatever the thing there calls them)
   const apart = (/** @type {MenuControl[]} */ l) => l.map(c => { if (!had.has(c.short.toLowerCase())) { had.add(c.short.toLowerCase()); return c; } return { ...c, short: alone8(c.short, had) }; });
   return { path: f.place.path, name: f.place.name, label: say(f.place.name), at: f.at, page, pages, knobs: apart(cut(K, knobs)), pads: apart(cut(P, pads)), rest: all.filter(l => !K.includes(l) && !P.includes(l)).map(l => l.path), menu: f.place.kids };
 };
-/** the names of the things in a list of the song, '' for one with no name @param {string} key @param {Any} at @returns {string[]} */
-const itemsOf = (key, at) => { const l = /** @type {Any} */ (O.get(M.song, songPath(key, at))); return Array.isArray(l) ? l.map(x => x && typeof x.name === 'string' ? x.name : '') : []; };
+/** the names of the things in a list of the song, '' for one with no name @param {string} key @param {Record<string, number>} at @returns {string[]} */
+const itemsOf = (key, at) => { const l = O.get(M.song, songPath(key, at)); return Array.isArray(l) ? l.map(x => x && typeof x === 'object' && typeof Reflect.get(x, 'name') === 'string' ? String(Reflect.get(x, 'name')) : '') : []; };
 /** @type {S88MenuApi['list']} */
 const list = (path = '', at = {}) => {
   const f = find(path, at); if (!f || !f.place || f.leaf) return null; const t = get();
-  /** @type {MenuRow[]} */ const rows = f.place.kids.map(k => { const p = /** @type {Place} */ (t.places.get(k)); return { path: k, name: p.name, label: say(p.name), short: p.short, kind: 'menu', list: p.list, items: p.list ? itemsOf(p.list, f.at) : [] }; });
+  /** @type {MenuRow[]} */
+  const rows = f.place.kids.flatMap(k => {
+    const p = t.places.get(k); if (!p) return [];
+    return [{ path: k, name: p.name, label: say(p.name), short: p.short, kind: 'menu', list: p.list, items: p.list ? itemsOf(p.list, f.at) : [] }];
+  });
   const host = hosted(f.place.path, f.at), leaves = host.concat(beside(host, f.place.leaves, f.place.path));
   return rows.concat(leaves.filter(l => lives(l, f.at)).map(l => ({
-    path: l.path, name: l.name, label: l.node?.p ? l.name : say(l.name), short: l.short, kind: l.control, command: l.id, ...(untold(l, f.at) ? { needs: true } : {})
+    path: l.path, name: l.name, label: l.host?.p ? l.name : say(l.name), short: l.short, kind: l.control,
+    ...(l.id !== undefined ? { command: l.id } : {}), ...(untold(l, f.at) ? { needs: true } : {}),
   })));
 };
 /** @type {S88MenuApi['at']} */
 const at1 = (path, at = {}) => { const f = find(path, at, true); return f && f.leaf ? control(f.leaf, f.at) : null; };
 /** turn, choose, switch or press one: by the command that does it @type {S88MenuApi['set']} */
 const set = (c, value, o = {}) => {
-  const x = /** @type {Any} */ (c), A = /** @type {Any} */ (window.S88App);
+  const A = window.S88App;
   // (what holds it is not in the song yet: the command makes it. A change to the place alone would be refused)
-  if (x.song && !x.songY && x.command && x.front && absent(x.song)) { const c = /** @type {Any} */ (C.get(x.command)); return C.exec(x.command, c.toggles ? x.args : { ...x.args, [c.placeArg || 'value']: value }, { at: x.front, ...o }); }
-  // (another kind of track wants a kit or a sound it may not have: the command that changes the kind makes it)
-  if (isMode(x.song)) return C.exec('track.mode', { v: x.values.indexOf(value) }, { at: { track: x.song[1] }, ...o });
-  const row = x.song && /** @type {Any} */ (O.get(M.song, x.song.slice(0, -1))), n = x.song && x.song[x.song.length - 1];
-  if (Array.isArray(row) && typeof n === 'number' && n >= row.length) { // (a row kept short: the ones before it as they read)
-    const full = row.concat(Array.from({ length: n - row.length }, (_, i) => { const p = x.song.slice(0, -1).concat(row.length + i), key = keyOf(x.song.slice(0, -1).join('.')) + '.' + (row.length + i), d = says(/** @type {Leaf} */ (get().songs.get(key)), p); return (d && d.def) ?? 0; }), [value]);
-    return A.editBy([O.set(x.song.slice(0, -1), full)], x.name.toUpperCase(), o.merge);
+  if (c.song && !c.songY && c.command && c.front && absent(c.song)) {
+    const sp = C.get(c.command); if (!sp) return false;
+    return C.exec(c.command, sp.toggles ? c.args : { ...c.args, [sp.placeArg || 'value']: value }, { at: c.front, ...o });
   }
-  if (x.song) return x.songY ? A.editBy([O.set(x.song, value[0]), O.set(x.songY, value[1])], x.name.toUpperCase(), o.merge) : A.editBy([O.set(x.song, x.bits && Array.isArray(value) ? value.reduce((n, b, i) => n | (b ? 1 << i : 0), 0) : value)], x.name.toUpperCase(), o.merge);
-  const args = { ...x.args }; if (Array.isArray(x.sets)) x.sets.forEach((/** @type {string} */ k, /** @type {number} */ i) => { args[k] = value[i]; }); else if (x.sets) Object.assign(args, value && typeof value === 'object' ? value : { [x.sets]: value });
-  if (!x.sets && value !== undefined && ['turned', 'chosen', 'typed'].includes(x.control)) return C.act(x.command, args, value, { at: x.at, ...o });
-  if (!x.sets && x.control === 'switched' && value !== undefined) { if (!!value === !!x.value) return true; if (C.argsOf(x.command, {}, { now: false }).some(a => a.name === 'on')) args.on = !!value; }
-  return C.exec(x.command, args, { at: x.at, ...o });
+  // (another kind of track wants a kit or a sound it may not have: the command that changes the kind makes it)
+  if (isMode(c.song) && c.song) return C.exec('track.mode', { v: (c.values || []).indexOf(value) }, { at: { track: Number(c.song[1]) }, ...o });
+  const row = c.song ? O.get(M.song, c.song.slice(0, -1)) : undefined, n = c.song ? c.song[c.song.length - 1] : undefined;
+  if (c.song && Array.isArray(row) && typeof n === 'number' && n >= row.length) { // (a row kept short: the ones before it as they read)
+    const base = c.song.slice(0, -1);
+    const full = row.concat(Array.from({ length: n - row.length }, (_, i) => {
+      const p = base.concat(row.length + i), key = keyOf(base.join('.')) + '.' + (row.length + i), leaf = get().songs.get(key), d = leaf ? says(leaf, p) : null;
+      return (d && d.def) ?? 0;
+    }), [value]);
+    return A.editBy([O.set(base, full)], c.name.toUpperCase(), o.merge || undefined);
+  }
+  if (c.song) {
+    if (c.songY && Array.isArray(value)) return A.editBy([O.set(c.song, value[0]), O.set(c.songY, value[1])], c.name.toUpperCase(), o.merge || undefined);
+    const val = Reflect.get(c, 'bits') && Array.isArray(value) ? value.reduce((acc, b, i) => acc | (b ? 1 << i : 0), 0) : value;
+    return A.editBy([O.set(c.song, val)], c.name.toUpperCase(), o.merge || undefined);
+  }
+  if (!c.command) return false;
+  /** @type {CommandArgs} */ const args = { ...c.args };
+  if (Array.isArray(c.sets) && Array.isArray(value)) c.sets.forEach((k, i) => { args[k] = value[i]; });
+  else if (typeof c.sets === 'string') Object.assign(args, value && typeof value === 'object' ? value : { [c.sets]: value });
+  /** @type {FrontPlace | undefined} */ const atOpt = Reflect.get(c, 'at');
+  if (!c.sets && value !== undefined && ['turned', 'chosen', 'typed'].includes(c.control)) return C.act(c.command, args, value, { ...(atOpt ? { at: atOpt } : {}), ...o });
+  if (!c.sets && c.control === 'switched' && value !== undefined) { if (!!value === !!c.value) return true; if (C.argsOf(c.command, {}, { now: false }).some(a => a.name === 'on')) args.on = !!value; }
+  return C.exec(c.command, args, { ...(atOpt ? { at: atOpt } : {}), ...o });
 };
-window.S88Menu = { controls, list, at: at1, set, say, slug, instrument: (at = {}) => instrument(at).length > 0, find: p => { const f = find(p); return f ? (f.leaf ? f.leaf.path : /** @type {Place} */ (f.place).path) : null; }, of: id => get().commands.get(id), ofSetting: path => { const l = get().songs.get(keyOf(path.join('.'))); return l && l.path; }, home, brief, whole: () => { const t = get(); return { places: [...t.places.values()], left: t.left, reasons: LEFT }; } };
+window.S88Menu = {
+  controls, list, at: at1, set, say, slug,
+  instrument: (at = {}) => instrument(at).length > 0,
+  find: p => { const f = find(p); return f ? (f.leaf ? f.leaf.path : f.place ? f.place.path : null) : null; },
+  of: id => get().commands.get(id),
+  ofSetting: path => { const l = get().songs.get(keyOf(path.join('.'))); return l && l.path; },
+  home, brief,
+  whole: () => { const t = get(); return { places: [...t.places.values()], left: t.left, reasons: LEFT }; },
+};
 })();

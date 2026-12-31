@@ -28,7 +28,7 @@ const song = () => M.song, of = (s = song()) => ({ ...DEFAULTS, on: s?.stage ? 1
 // ======================================================================= who and where
 /** where a strip is in the song @param {Strip} a @returns {(string | number)[]} */
 const pathOf = a => a.g != null ? ['buses', a.g] : a.v != null ? ['tracks', a.t ?? 0, 'voicePlaces', a.v] : a.pad != null ? ['tracks', a.t ?? 0, 'kit', a.pad, 'strip'] : ['tracks', a.t ?? 0];
-/** @typedef {{depth?: number | null, height?: number, pan?: number, x?: number, level?: number, out?: number, spaceLfo?: SpaceLfo | null, lfo?: SpaceLfo}} Position */
+/** @typedef {{depth?: number | null, height?: number, pan?: number, x?: number, level?: number, out?: number | undefined, spaceLfo?: SpaceLfo | null, lfo?: SpaceLfo}} Position */
 /** @returns {Position | undefined} */
 const read = (/** @type {Song} */ s, /** @type {Strip} */ a) => a.v != null ? s.tracks[a.t ?? -1]?.voicePlaces?.[a.v] : a.pad != null ? s.tracks[a.t ?? -1]?.kit?.[a.pad] && A.padStrip(s.tracks[a.t ?? 0], a.pad) : a.g != null ? s.buses?.[a.g] : s.tracks[a.t ?? -1];
 /** a bus that something plays into. (The others are only sent to: an echo, a reverb) */

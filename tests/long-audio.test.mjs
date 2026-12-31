@@ -15,6 +15,7 @@ import '../ui/export-core.js';
  * }} ExportApi
  * @typedef {{
  *   fromFile(file: { size: number; name: string; slice(start: number, end: number): Blob }): Promise<number>;
+ *   picture(id: number): Int8Array;
  *   info(id: number): { away?: boolean | number; pack?: number } | undefined;
  *   stored(id: number, k: number): Promise<Float32Array | Int16Array>;
  *   put(id: number, meta: object, frames: number, read: (k: number) => Promise<Float32Array>): Promise<number>;
@@ -106,6 +107,11 @@ const file={size:44+frames*4,name:'five.wav',slice(/** @type {number} */ start,/
 const id=await tk.fromFile(file);
 assert.ok(id>0 && tk.info(id)?.away);
 assert.equal(stores.parts.size,220);
+const overview=tk.picture(id);
+assert.ok(overview instanceof Int8Array);
+assert.equal(overview.length,4*Math.ceil(frames/4096));
+assert.deepEqual([...overview.slice(0,4)],[0,16,-32,0]);
+assert.deepEqual([...overview.slice(-4)],[0,16,-32,0]);
 const clip0={media:id,at:0,lock:0};
 const song={v:5,bpm:120,tracks:[{mode:4,level:100,clips:[clip0]}],
   scenes:[{id:'a',pats:[0]}],sections:[{scene:'a',bars:150}]};
@@ -160,6 +166,7 @@ assert.equal(live.HEAPU8.byteLength,64*1048576);
 console.log('Played the print through the second 64 MiB engine');
 // The compact import path must also avoid the old packed-take ceiling.
 const packed=await tk.put(0,{name:'Packed',rate,pack:1},frames,k=>tk.part(id,k));
+assert.deepEqual(tk.picture(packed),overview);
 assert.ok(tk.info(packed)?.pack && tk.info(packed)?.away);
 assert.equal(stores.parts.size,660);
 assert.ok(await tk.stored(packed,219) instanceof Int16Array);

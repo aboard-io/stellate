@@ -1,7 +1,7 @@
 // The takes the labs share: sound made on one bench (the Radiophonic Bench, a file loaded there), used on another as a deck's sound or
 // a film's soundtrack. They are long, so they are in this window only: not in the song, its undo or its saved file.
 // A take is { name, data (48 kHz, one channel), loop }. Defines window.S88LabTakes { list, keep(title, data, loop), named(name) }.
-(function (/** @type {any} */ root) {
+(function (root) {
 'use strict';
 /** @type {{ name: string, data: Float32Array, loop: boolean }[]} */ const list = [];
 let serial = 0;

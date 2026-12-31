@@ -4,6 +4,7 @@
 'use strict';
 const { S88: M, S88App: A, S88Ops: O, S88Edits: E, S88C: C, S88L: L, S88Chalk: K, S88Cells: Cells } = window;
 const msg = /** @type {any} */ (window).S88L10n.t, icon = 'pencil';
+/** @param {CommandCtx} c @param {CommandArgs} a */
 const tOf = (c, a) => a.t ?? c.t;
 const WRITES = ['tracks', 'scenes', 'sections', 'progs', 'score'];
 
@@ -430,6 +431,7 @@ C.defs('chalk', [
     } },
   { id: 'chalk.new', args: { kind: 'str', name: 'str?', lock: 'str?' }, writes: ['tracks', 'scenes.*.pats'], icon,
     label: () => msg('chalk-new'), tip: () => msg('chalk-new-tip'), when: (c, a) => !boxError(c, a), whyNot: boxError,
+    next: (c, a) => [{ command: 'chalk.draw', args: { t: c.s.tracks.length - 1, strokes: [{ k: a.kind === 'drums' ? 1 : 0, m: a.kind === 'drums' ? [0, 50, 100] : [0, 6200, 92, 384, 6500, 92] }] }, why: 'Draw your first stroke or dot on the new Canvas track' }],
     gen: (c, r) => ({ kind: Object.keys(BOX)[Math.floor(r() * Object.keys(BOX).length)] }),
     run(c, a) {
       const q = BOX[a.kind], names = new Set(c.s.tracks.map(tr => tr.name));
@@ -440,6 +442,12 @@ C.defs('chalk', [
     } },
   { id: 'chalk.draw', args: { strokes: 'list', t: 'int?' }, writes: WRITES, icon,
     label: () => msg('chalk-draw'), tip: () => msg('chalk-draw-tip'), when: (c, a) => !drawError(c, a), whyNot: drawError,
+    next: (c, a) => {
+      const t = tOf(c, a), drum = c.s.tracks[t]?.mode === 3;
+      return drum
+        ? [{ command: 'chalk.rhythm', args: { t, id: '1/8' }, why: 'Snap the drum dots to an eighth-note or Euclidean grid' }]
+        : [{ command: 'chalk.straighten', args: { t, value: 75 }, why: 'Quantize pitch drift toward scale lines' }, { command: 'chalk.slice', args: { t, grid: 4 }, why: 'Slice the stroke into beat-aligned notes' }];
+    },
     gen: (c, r) => ({ strokes: [tick(r)] }),
     run(c,a) { return addMarks(c.s,tOf(c,a),a.strokes); } },
   { id: 'chalk.rub', args: { path: 'list', wide: 'num', high: 'num', whole: 'bool?', all: 'bool?', t: 'int?' }, writes: WRITES, icon: 'eraser', needs: needsInk,
@@ -642,4 +650,15 @@ C.defs('chalk', [
 ]);
 
 Object.assign(A, { chalk: { kick, sources, capture, rhythm, erase, mono, BOX: Object.keys(BOX), instrument, name, howOf, inkOf, clip: null, why: () => whyNot, ready: () => Promise.all(['patches', 'kits'].map(k => L.presetsReady(k))) } });
+C.hints('chalk', c => {
+  const t = c.t, tr = c.s.tracks[t];
+  if (!tr || tr.mode === 4) return [];
+  // A pair of hands sharing a sound already has its own score suggestions.
+  if (!tr.chalk && ((tr.playsInto ?? -1) >= 0 || c.s.tracks.some(other => other.playsInto === t))) return [];
+  const strokes = K.board(c.s, t).strokes;
+  if (!strokes.length) return [{ command: 'chalk.new', args: { kind: 'melody' }, why: 'Open a melodic Canvas chalk board to sketch strokes' }];
+  return tr.mode === 3
+    ? [{ command: 'chalk.rhythm', args: { t, id: '1/8' }, why: 'Snap the Canvas drum dots to a rhythmic grid' }]
+    : [{ command: 'chalk.change', args: { t, by: 4, up: 200 }, why: 'Transpose or shift the drawn Canvas stroke' }, { command: 'chalk.set', args: { t, how: inkOf(tr).how === 'slide' ? 'keys' : 'slide' }, why: 'Compare sliding pitch vs stepped keyboard pitch' }];
+});
 })();

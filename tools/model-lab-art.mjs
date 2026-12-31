@@ -87,7 +87,7 @@ function render() {
   // Resolve occlusion in depth before tracing each visible material region.
   function raster(p) {
     const points = p.points.map(project);
-    const material = p.name === 'head' ? 'grip' : 'wood';
+    const material = p.name === 'head' ? 'felt' : 'wood';
     for (let f = 0; f < p.faces.length; f += 3) {
       const i = p.faces[f],
         j = p.faces[f + 1],

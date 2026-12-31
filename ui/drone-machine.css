@@ -12,8 +12,8 @@
 .cl-dronelab .dm-plate { touch-action: pan-x pan-y; }
 .cl-dronelab .dm-say { position: absolute; left: 560px; top: 0; width: 744px; height: 48px; display: flex; align-items: center; font-size: 15px; line-height: 18px; color: #111; overflow: hidden; }
 .cl-dronelab > .dm-still { position: absolute; left: 0; top: 47px; width: 1320px; height: 1108px; }
-.dm-top { position: absolute; z-index: 2; left: 190px; top: 2px; display: flex; gap: 8px; }
-.dm-top select { width: 174px; height: 42px; margin: 0; padding: 0 8px; border: 1.5px solid #111; border-radius: 6px; background: #fff; color: #111; font: 600 15px "Avenir Next", system-ui, sans-serif; cursor: pointer; }
+.dm-top { position: absolute; z-index: 2; left: 190px; top: 2px; display: flex; gap: 6px; }
+.dm-top select { width: 174px; height: 42px; margin: 0; padding: 0 6px; border: 1.5px solid #111; border-radius: 6px; background: #fff; color: #111; font: 600 15px "Avenir Next", system-ui, sans-serif; cursor: pointer; }
 .dm-add { position: absolute; width: 44px; height: 44px; margin: -22px; padding: 0; opacity: 0; border: 0; font-size: 16px; pointer-events: auto; cursor: pointer; }
 .dm-add:focus-visible { opacity: 1; width: 160px; }
 .dm-top select:focus-visible, .dm-add:focus-visible { outline: 3px solid var(--blue, #1D5BFF); outline-offset: 1px; }

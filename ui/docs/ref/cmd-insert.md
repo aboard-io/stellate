@@ -42,7 +42,7 @@ Table: Commands on this page
 | [`insert.prog`](#insert-prog) | Chooses the design that a USER insert runs. |
 | [`insert.program`](#insert-program) | Plays a track through an effect written in SPL. |
 | [`insert.remove`](#insert-remove) | Takes out the effect and its joins. |
-| [`insert.reset`](#insert-reset) | Restores the effect’s starting settings. |
+| [`insert.reset`](#insert-reset) | Puts this effect back to its starting settings, keeping its place and routing. |
 | [`insert.row`](#insert-row) | Writes one lane of Beatlab. |
 | [`insert.send`](#insert-send) | Chooses what enters Delaylab or Verblab. |
 | [`insert.type`](#insert-type) | Changes an insert to another kind in the same place. |
@@ -713,7 +713,7 @@ See also: [`insert.bypass`](cmd-insert.md#insert-bypass), [`insert.move`](cmd-in
 insert.reset [slot=WHOLE] [track=WHOLE] [pad=WHOLE] [bus=WHOLE] [loss=WHOLE]
 ```
 
-Restores the effect’s starting settings. It keeps its place, routing and bypass state.
+Puts this effect back to its starting settings, keeping its place and routing.
 
 Table: Arguments of insert.reset
 
@@ -726,16 +726,16 @@ Table: Arguments of insert.reset
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 ```spl alone
-insert.add track=2 type="DELAYLAB"
-insert.mix track=2 slot=0 value=45
+insert.add track=2 type="VERBLAB"
+insert.mix track=2 slot=0 value=25
 insert.reset track=2 slot=0
 ```
 
 ```result
-song.tracks[2].inserts[0].mix: was 45, now 14
+song.tracks[2].inserts[0].mix: was 25, now 12
 ```
 
-See also: [`insert.mix`](cmd-insert.md#insert-mix), [`insert.bypass`](cmd-insert.md#insert-bypass).
+See also: [`insert.type`](cmd-insert.md#insert-type), [`insert.bypass`](cmd-insert.md#insert-bypass).
 
 ## insert.row
 

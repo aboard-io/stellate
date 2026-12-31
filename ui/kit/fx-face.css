@@ -175,9 +175,9 @@
 .ff-lab:not(.inside,.inline) { width:min(1188px,100vw) }
 .ff-lab .ff-head { min-height:42px; padding:6px 12px; gap:6px; flex-wrap:wrap }
 .ff-lab .ff-head::after { display:none }
-.ff-lab .ff-mix { flex:0 0 138px; min-width:124px; --ink:var(--f) }
+.ff-lab .ff-mix { flex:1 1 186px; min-width:150px; max-width:246px; --ink:var(--f); padding:3px 6px; border-radius:6px; background:color-mix(in srgb,var(--f) 10%,white); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--f) 35%,#cdd5d6) }
 .ff-lab .ff-mix .rg { height:var(--line-h); min-height:var(--line-h) }
-.ff-lab .ff-mix .rg b { display:block; padding-inline:3px; font-weight:700 }
+.ff-lab .ff-mix .rg b { display:block; padding-inline:6px; font-weight:700 }
 .pl .ff-lab:not(.model-lab) .ff-head button:not(.mvchip) { min-width:var(--line-h); min-height:var(--line-h); padding:0 !important; display:grid; place-items:center }
 .ff-lab .ff-on[aria-pressed=true] { color:#147649; background:#dcf3e5 }
 .lab-waves { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; flex:0 1 430px; min-width:366px; margin-inline:6px }
@@ -228,10 +228,17 @@
 .lab-motion .lab-row button > svg { width:24px; height:18px; stroke:currentColor; stroke-width:1.5; fill:none }
 .lab-motion .lab-row button > svg path { vector-effect:non-scaling-stroke }
 
-/* The short groups share columns. A long column can scroll independently
-   of its neighbors, with the output always at the end of the signal path. */
-.lab-flow { display:grid; grid-template-columns:25fr 49fr 26fr; gap:6px; position:relative; isolation:isolate; min-width:0; grid-template-rows:minmax(0,1fr) }
-.lab-flow::before { content:""; position:absolute; top:26px; left:10px; right:10px; height:2px; background:#849398; z-index:-1 }
+/* Front-and-center Main Mix strip spans the top of the board above the signal columns. */
+.lab-flow { display:grid; grid-template-columns:25fr 49fr 26fr; gap:6px; position:relative; isolation:isolate; min-width:0; grid-template-rows:auto minmax(0,1fr) }
+.lab-flow::before { content:""; position:absolute; top:78px; left:12px; right:12px; height:2px; background:#849398; z-index:-1 }
+.lab-flow > .lab-column { grid-row:2 }
+.lab-flow > .lab-main-mix { grid-column:1/-1; grid-row:1; display:grid; grid-template-columns:auto repeat(auto-fit,minmax(min(100%,150px),1fr)); align-items:center; gap:6px; padding:6px 12px; background:color-mix(in srgb,#22875a 8%,white); border:1px solid color-mix(in srgb,#22875a 36%,white); border-top:3px solid #22875a; border-radius:6px }
+.lab-mix-head { display:flex; align-items:center; gap:6px; white-space:nowrap }
+.lab-mix-title { font-size:14px; font-weight:700; color:#185e3f }
+.lab-mix-io { font-size:12px; font-weight:600; color:var(--pl-soft); font-variant-numeric:tabular-nums }
+.lab-mix-io[data-off="1"] { color:#aa4100 }
+.lab-flow > .lab-main-mix > .rg { grid-column:auto }
+.lab-flow > .lab-main-mix > .rg b { display:block; padding-inline:6px }
 .lab-path-delay { grid-template-columns:repeat(4,minmax(0,1fr)) }
 .lab-path-filter { grid-template-columns:27fr 52fr 21fr }
 .lab-path-drive { grid-template-columns:27fr 49fr 24fr }
@@ -401,6 +408,8 @@
   .lab-motion .lf-pic { height:120px }
   .lab-clock { grid-template-columns:minmax(0,1fr) }
   .lab-flow { grid-template-columns:minmax(0,1fr); grid-template-rows:auto }
+  .lab-flow > .lab-column { grid-row:auto }
+  .lab-flow > .lab-main-mix { grid-template-columns:minmax(0,1fr) }
   .lab-column { overflow:visible }
   .lab-flow::before { top:4px; bottom:4px; width:2px; height:auto; left:50% }
   .lab-block { padding:6px; gap:6px }
@@ -716,3 +725,9 @@
 [data-theme="dark"] .ff-lab .lab-block[data-part] { background:var(--fx-paper) }
 [data-theme="dark"] .ff-lab .ff-pic .fs text:not(.part-mark text,.part-number,.lab-piece .lab-tag) { stroke:var(--fx-paper); fill:var(--fx-sum) }
 [data-theme="dark"] .ff-lab .ff-pic .fs .fs-grid { stroke:var(--pl-line) }
+
+/* The Room uses the same folder tabs and cards in a pointer-anchored menu. */
+.pl-pop.desk-presets { width:min(410px,94vw); --button:44px; --f:#14679a }
+.desk-presets .lab-shelf { max-height:calc(100dvh - 44px); box-sizing:border-box }
+.pl .ff-lab :is(.lab-presets,.lab-folders) .lab-btn { min-height:44px; min-width:44px }
+.pl .ff-lab .lab-presets { grid-template-columns:44px minmax(0,1fr) 44px }

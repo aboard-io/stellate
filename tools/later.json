@@ -153,7 +153,6 @@
   "os/doc/sends-to-buses.js",
   "os/core/defs.js",
   "os/core/envelope-kinds.js",
-  "os/core/rack-tracks.js",
   "library.js",
   "kept-song.js",
   "daw-settings.js",

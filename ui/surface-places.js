@@ -12,8 +12,6 @@ const OF_TRACK = {
   sound: { name: () => msg('tabs-sound'), color: '#cdebd6', sign: 'M7 4v16M17 4v16M4 9h6M14 15h6' },
   effects: { name: () => msg('tabs-effects'), color: '#fbe0c4', sign: 'M3 12h3l3-7 4 14 3-7h5' },
   lines: { name: () => msg('districts-movement'), color: '#e5d8f6', sign: 'M4 18C9 18 8 6 13 6s3 8 7 8' },
-  // (beside the song: one LFO, one envelope or what else moves the sound. On the map they stand with the sound)
-  mods: { name: () => msg('dock-mods'), color: '#d9ebf7', sign: 'M3 12c3-9 6-9 9 0s6 9 9 0' },
 };
 /** in the order that a track's row has them: what moves it is under its notes */
 const ROW = ['notes', 'lines', 'sound', 'effects'];
@@ -57,7 +55,7 @@ function tree(g, { groups = [], book = [], shelves = [] }) {
   const s = song(), leaf = (id, q, kind, name = q.name()) => ({ id, name, kind });
   const tracks = s.tracks.map((tr, t) => ({
     id: 't' + t, name: g.nice(tr.name), kind: 'track', color: g.color(t),
-    children: [...ROW.map(tab => leaf(editor(tab, t), OF_TRACK[tab], tab)), { ...leaf(editor('mods', t), OF_TRACK.mods, 'mods'), data: { door: true } }, leaf(`t${t}.strip`, OF_MIX.strip, 'strip')],
+    children: [...ROW.map(tab => leaf(editor(tab, t), OF_TRACK[tab], tab)), leaf(`t${t}.strip`, OF_MIX.strip, 'strip')],
   }));
   const buses = s.buses.map((_, i) => leaf('bus' + i, OF_MIX.bus, 'bus', g.busName('bus' + i)));
   const over = [leaf('chords', OF_SONG.chords, 'chords'), ...Object.entries(ROWS).map(([id, q]) => leaf(id, q, id)),
@@ -113,7 +111,7 @@ function address(id) {
     case 'transforms': return { tab: 'notes', t, writing: 'transforms' };
     case 'pad': return { tab: 'sound', t, pad: n };
     case 'fx': case 'add': return { tab: 'effects', t };
-    case 'lfos': case 'routes': return { tab: 'mods', t, card: m[2] + t };
+    case 'lfos': case 'routes': return { tab: 'sound', t, card: m[2] + t };
     case 'eq': case 'channel': return { tab: 'effects', t, card: m[2] + (m[2] === 'eq' ? '' : 't') + t };
     case 'tone': return { tab: 'effects', t, card: 'eq' + t };
     case 'strip': return { tab: 'mix', t, card: 't' + t, place: `t${t}.strip` };
@@ -182,5 +180,21 @@ function shells({ turned = false, type = 1, grown = 1 } = {}) {
     rows: s.rows.map(q => q === '*' ? q : Math.round(q * grown / type)) }]));
 }
 
-root.S88SurfacePlaces = { FIRST, OF_TRACK, OF_SONG, ROWS, OF_MIX, mixPart, editor, meaning, tree, address, shells };
+// Atlas consults the same "near" flag for zoom and activation. Offer the editor only
+// during dispatch of a single press or Enter. A pinch ends with two pointerups.
+function mapPress() {
+  let pointer = -1;
+  /** @type {Event | null} */
+  let activation = null;
+  root.addEventListener('pointerdown', e => { pointer = e.isPrimary && !e.button ? e.pointerId : -1; }, { capture: true });
+  root.addEventListener('pointercancel', () => { pointer = -1; }, { capture: true });
+  root.addEventListener('pointerup', e => {
+    if (pointer === e.pointerId) activation = e;
+    pointer = -1;
+  }, { capture: true });
+  root.addEventListener('keydown', e => { if (e.key === 'Enter') activation = e; }, { capture: true });
+  return () => !!activation?.eventPhase;
+}
+
+root.S88SurfacePlaces = { mapPress, FIRST, OF_TRACK, OF_SONG, ROWS, OF_MIX, mixPart, editor, meaning, tree, address, shells };
 })(window);
