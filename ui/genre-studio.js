@@ -1,82 +1,112 @@
 // A single rendering of the musical roles chosen by the compiler. Atlas and
 // rehearsal use the same view scopes and the same live placement keys.
-(function(W){
+(function(/** @type {Window & typeof globalThis} */ W){
 'use strict';
-const P=W.S88Plain,{h}=P,M=W.S88,msg=W.S88L10n.t;
-let close;
+const P=W.S88Plain,M=W.S88,msg=W.S88L10n.t;
+/** @type {StudioElement} */
+const h=P.h;
+/** @template T @param {T | null | undefined} x @param {string} what @returns {T} */
+function sure(x,what){
+  if(x==null) throw Error('Missing '+what);
+  return x;
+}
+/** A control as the map or the atlas gives it, which is as JSON @param {unknown} v @returns {v is StudioRecipeItem} */
+function isControl(v){
+  if(typeof v!=='object' || v===null || !('meta' in v)) return false;
+  const {meta}=v;
+  return typeof meta==='object' && meta!==null && 'title' in meta && 'kind' in meta &&
+    typeof meta.title==='string' && typeof meta.kind==='string';
+}
+/** @type {(() => void) | null} */
+let close=null;
 function stop(){ close?.(); close=null; }
 
 const rowHeight=22;
+/** @param {StudioRecipeItem[]} items @param {StudioSend} send */
 function roll(items,send){
-  const count=items[0].meta.count;
+  const count=items[0]?.meta.count??0;
+  /** @type {StudioRecipeItem[][]} */
   const columns=Array.from({length:count},()=>[]);
-  for(const item of items) columns[item.meta.column].push(item);
+  for(const item of items) columns[item.meta.column??-1]?.push(item);
   const draws=columns.map(col=>col.find(i=>i.meta.kind==='draw'));
   const notes=items.filter(i=>i.meta.kind==='pitch');
+  /** @type {Map<number | undefined, { label: string | undefined, inside: boolean | undefined }>} */
   const keys=new Map();
   for(const draw of draws) for(const k of draw?.meta.pitches||[]) keys.set(k.midi,k);
   for(const i of notes) keys.set(i.meta.midi,{label:i.meta.mark,inside:i.meta.inside});
-  const range=notes.map(i=>i.meta.midi);
+  const range=notes.map(i=>i.meta.midi??0);
   if(!range.length){
-    const seed=items.find(i=>i.meta.kind==='add')?.bind.n??0;
-    range.push(draws[0]?.meta.pitches.find(k=>k.n===seed)?.midi??seed);
+    const seed=Number(items.find(i=>i.meta.kind==='add')?.bind.n??0);
+    range.push(draws[0]?.meta.pitches?.find(k=>k.n===seed)?.midi??seed);
   }
   const low=Math.max(0,Math.min(...range)-3), high=Math.min(17,Math.max(...range)+3);
-  const labels=[],stripes=[];
+  /** @type {HTMLElement[]} */
+  const labels=[];
+  /** @type {HTMLElement[]} */
+  const stripes=[];
   for(let n=high;n>=low;n--){
     const key=keys.get(n);
     labels.push(h('div',{},(key?.label||M.noteName(n))+(key?.inside===false?' ·':'')));
     stripes.push(h('div',{'data-scale':key?.inside}));
   }
+  /** @param {number} n */
   const pct=n=>100*n/count+'%';
   const plane=h('div',{class:'gs-plane'},stripes);
   for(const [column,col] of columns.entries()){
     const draw=draws[column],add=col.find(i=>i.meta.kind==='add'||i.meta.kind==='gate');
+    /** @param {MouseEvent} e */
     const keyAt=e=>{
       const pitch=high-Math.floor((e.clientY-plane.getBoundingClientRect().top)/rowHeight);
-      return draw?.meta.pitches.find(k=>k.midi===pitch);
+      return draw?.meta.pitches?.find(k=>k.midi===pitch);
     };
     plane.append(h('button',{type:'button',class:'gs-column','data-step':column,'data-count':count,
-      'data-beat':col[0].meta.beat,'aria-label':add?.label||msg('gs-add'),tabindex:-1,disabled:!draw?.enabled,
-      style:{left:pct(column),width:pct(1)},onclick:e=>{
+      'data-beat':col[0]?.meta.beat,'aria-label':add?.label||msg('gs-add'),tabindex:-1,disabled:!draw?.enabled,
+      style:{left:pct(column),width:pct(1)},onclick:(/** @type {MouseEvent} */ e)=>{
         const k=keyAt(e);
-        if(k) return send(draw,{n:k.n});
+        return draw&&k&&send(draw,{n:k.n});
       }}));
   }
   for(const note of notes){
-    const {layer,column,mark,midi,offset}=note.meta;
-    const get=kind=>columns[column].find(i=>i.meta.kind===kind&&i.meta.layer===layer);
-    const len=get('length'),move=get('move'),remove=get('remove')||columns[column].find(i=>i.meta.kind==='gate');
-    const duration=len.fields[0].value;
+    const {layer,column=0,mark='',midi=0,offset}=note.meta, own=columns[column]||[];
+    /** @param {string} kind */
+    const get=kind=>own.find(i=>i.meta.kind===kind&&i.meta.layer===layer);
+    const len=sure(get('length'),'length'),move=sure(get('move'),'move');
+    const remove=sure(get('remove')||own.find(i=>i.meta.kind==='gate'),'remove');
+    const held=len.fields[0],duration=Number(held?.value);
     const edge=h('span',{class:'gs-edge'}),text=h('span',{},mark);
     const label=note.label+' · '+mark+' · '+len.label+' · '+duration;
     const chip=h('button',{type:'button',class:'gs-note','data-key':note.key,'data-step':column,'data-count':count,
       'data-detuned':!!offset,title:label+' — '+msg('gs-keyboard'),'aria-label':label,'aria-description':msg('gs-keyboard'),
       onpointerdown:grab,onkeydown:keyboard,ondblclick:()=>send(remove)},text,edge);
+    /** @param {number} x @param {number} y @param {number} l @param {string} title */
     function place(x,y,l,title){
       chip.style.left=pct(x); chip.style.top=(high-y)*rowHeight+'px';
       chip.style.width=pct(Math.min(count-x,l)); text.textContent=title;
     }
+    /** Shows the note where it would go. What comes back puts it there
+     * @param {number} dx @param {number} dy @param {boolean} resize @returns {(() => unknown) | undefined} */
     function edit(dx,dy,resize){
       if(resize){
-        const options=len.fields[0].choices.map(c=>c.value),want=duration+dx;
+        const options=(held?.choices||[]).map(c=>Number(c.value)),want=duration+dx;
         const l=options.reduce((a,b)=>Math.abs(b-want)<Math.abs(a-want)?b:a);
         place(column,midi,l,mark);
         if(l!==duration) return ()=>send(len,{l});
       }else{
         const x=Math.max(0,Math.min(count-1,column+dx));
-        const pitches=note.fields[0].choices;
-        const k=pitches?.find(p=>p.midi===midi+dy),s=columns[x][0].meta.step;
-        if(k && move.meta.positions.includes(s) && (x!==column||dy)){
+        const k=draws[column]?.meta.pitches?.find(p=>p.midi===midi+dy),s=columns[x]?.[0]?.meta.step;
+        if(k && s!==undefined && move.meta.positions?.includes(s) && (x!==column||dy)){
           place(x,k.midi,duration,k.label);
-          return ()=>send(move,{s,n:k.n??k.value});
+          return ()=>send(move,{s,n:k.n});
         }
       }
       place(column,midi,duration,mark);
+      return undefined;
     }
+    /** @param {PointerEvent} e */
     function grab(e){
       if(e.button!==0) return;
       const step=plane.getBoundingClientRect().width/count,resize=e.target===edge;
+      /** @type {ReturnType<typeof edit>} */
       let apply;
       const clear=()=>{chip.classList.remove('gs-held');place(column,midi,duration,mark);};
       if(W.S88Hold.start(e,{move:q=>{
@@ -84,13 +114,14 @@ function roll(items,send){
         apply=edit(resize?Math.round(dx*4)/4:Math.round(dx),Math.round((e.clientY-q.clientY)/rowHeight),resize);
       },cancel:clear,end(){clear();return apply?.();}})) chip.classList.add('gs-held');
     }
+    /** @param {KeyboardEvent} e @returns {unknown} */
     function keyboard(e){
       const dx=Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft');
       const dy=Number(e.key==='ArrowUp')-Number(e.key==='ArrowDown');
-      if(!dx&&!dy&&!['Delete','Backspace'].includes(e.key)) return;
+      if(!dx&&!dy&&!['Delete','Backspace'].includes(e.key)) return undefined;
       e.preventDefault();e.stopPropagation();
       if(!dx&&!dy) return send(remove);
-      return edit(dx,dy,e.shiftKey&&dx)?.();
+      return edit(dx,dy,e.shiftKey&&!!dx)?.();
     }
     place(column,midi,duration,mark);
     plane.append(chip);
@@ -98,46 +129,55 @@ function roll(items,send){
   return h('div',{class:'gs-roll'},h('div',{class:'gs-keys'},labels),plane);
 }
 
+/** @param {StudioRecipeItem[]} items @param {StudioSend} send */
 function grid(items,send){
+  /** @type {Map<unknown, HTMLElement>} */
   const rows=new Map();
   for(const i of items){
-    const {row,kind,column,mark,count,beat}=i.meta;
+    const {row,kind,column=0,step=0,mark,count,beat}=i.meta;
     if(!['add','pads','gate'].includes(kind)) continue;
     const key=i.bind.lane??'notes';
-    if(!rows.has(key)) rows.set(key,h('div',{class:'gs-row'},h('b',{},row)));
-    rows.get(key).append(h('button',{type:'button','aria-label':i.label,'data-key':i.key,
+    const line=rows.get(key)||h('div',{class:'gs-row'},h('b',{},row));
+    rows.set(key,line);
+    line.append(h('button',{type:'button','aria-label':i.label,'data-key':i.key,
       'data-step':column,'data-count':count,'data-beat':beat,style:{'grid-column':String(column+2)},
       'aria-pressed':i.pressed==null?null:String(i.pressed),disabled:!i.enabled,title:i.why||i.label,
-      onclick:()=>send(i)},mark||String(i.meta.step+1)));
+      onclick:()=>send(i)},mark||String(step+1)));
   }
   const melodic=items.some(i=>i.meta.kind==='pitch'||i.meta.kind==='draw');
-  return h('div',{class:'gs-grid'},h('div',{class:'gs-pattern',style:{'--steps':items[0].meta.count}},
+  return h('div',{class:'gs-grid'},h('div',{class:'gs-pattern',style:{'--steps':items[0]?.meta.count}},
     melodic&&roll(items,send),[...rows.values()]));
 }
 // The zoomed-out instruments show the same active step rows as the editor.
+/** @type {StudioGlance} */
 function glance(p,thing){
-  const {items}=thing.data;
+  const {data}=thing;
+  /** @type {readonly unknown[]} */
+  const given=typeof data==='object' && data!==null && 'items' in data && Array.isArray(data.items)?data.items:[];
+  const items=given.filter(isControl);
   p.text(thing.name,10,6,{weight:'heading',most:p.w-20});
   const cells=items.filter(i=>i.meta.column!=null && ['gate','pads','pitch'].includes(i.meta.kind));
   const rows=[...new Set(cells.map(i=>i.group+'-'+i.meta.row))];
   if(!rows.length){
     const level=items.find(i=>i.meta.kind==='level');
-    p.text(level?level.label+' '+Math.round(level.fields[0].value)+'%':msg('gs-silent'),10,36,{most:p.w-20});
+    p.text(level?level.label+' '+Math.round(Number(level.fields[0]?.value))+'%':msg('gs-silent'),10,36,{most:p.w-20});
     return;
   }
   const h=Math.min(18,(p.h-44)/rows.length);
   if(h<3) return;
   for(const i of cells){
-    const w=(p.w-20)/i.meta.count;
+    const {column=0,count=1}=i.meta,w=(p.w-20)/count;
     if(w<3&&!i.pressed) continue;
     const y=rows.indexOf(i.group+'-'+i.meta.row);
-    p.rect(10+i.meta.column*w,34+y*h,Math.max(1,w-2),h-2,{corner:2,edge:'ink',width:.5,fill:i.pressed?'accent':'surface'});
+    p.rect(10+column*w,34+y*h,Math.max(1,w-2),h-2,{corner:2,edge:'ink',width:.5,fill:i.pressed?'accent':'surface'});
   }
 }
 
 // Pattern thumbnails stay sharp at any density and use the actual attacks,
 // including patterns that have never been placed in the arrangement.
+/** @param {StudioMotif} pat */
 function miniature(pat){
+  /** @param {'svg' | 'path'} tag */
   const svg=tag=>document.createElementNS('http://www.w3.org/2000/svg',tag);
   const icon=svg('svg'),path=svg('path');
   icon.setAttribute('viewBox','0 0 100 26');
@@ -153,6 +193,7 @@ function miniature(pat){
   return icon;
 }
 
+/** @param {HTMLElement} node */
 function arrows(node){
   return [-1,1].map(d=>{
     const label=msg(d<0?'gs-scroll-left':'gs-scroll-right');
@@ -163,10 +204,13 @@ function arrows(node){
 }
 // Layout is defined by the projection. The renderer has no genre names,
 // player rules, song state or command ids.
+/** @param {StudioRecipeItem[]} items @param {StudioSend} send */
 function panel(items,send){
-  const {title,about,accent}=items[0].meta;
+  const first=sure(items[0],'control'),{title,about,accent,saved}=first.meta;
+  /** @param {string} kind */
   const controls=kind=>items.filter(i=>i.meta.kind===kind);
   const cells=items.filter(i=>i.meta.column!=null);
+  /** @param {string} kind @param {string} cls */
   function tiles(kind,cls){
     const list=controls(kind);
     return !!list.length&&h('div',{class:cls},list.map(i=>h('button',{type:'button','data-accent':i.meta.accent,
@@ -174,67 +218,90 @@ function panel(items,send){
       title:i.why||i.tip,disabled:!i.enabled,onclick:()=>send(i)},
       i.meta.motif&&miniature(i.meta.motif),h('b',{},i.label),h('small',{},i.meta.detail))));
   }
+  /** @param {StudioRecipeItem} item */
   function control(item){
-    const f=item.fields[0];
-    if(!f) return P.mapControl(item,send);
+    const f=item.fields[0],plain=()=>P.mapControl(item,(_,values,group)=>send(item,values,group));
+    if(!f) return plain();
     if(f.kind==='text'){
-      const input=/** @type {HTMLInputElement} */ (h('input',{value:f.value,'data-key':item.key,'aria-label':item.label,
-        required:true,maxlength:item.meta.max,spellcheck:'false'}));
-      return h('form',{onsubmit:e=>{e.preventDefault();input.blur?.();return send(item,{[f.name]:input.value});}},
+      const input=h('input',{value:f.value,'data-key':item.key,'aria-label':item.label,
+        required:true,maxlength:item.meta.max,spellcheck:'false'});
+      return h('form',{onsubmit:(/** @type {SubmitEvent} */ e)=>{
+        e.preventDefault();input.blur?.();return send(item,{[f.name]:input.value});
+      }},
         input,P.action(item.label,{type:'submit',disabled:!item.enabled}));
     }
-    if(f.kind==='number') return h('div',{},P.mapControl(item,send));
+    if(f.kind==='number') return h('div',{},plain());
+    const choices=f.choices||[];
     return h('label',{class:'gs-field'},h('b',{},item.label),
-      f.choices.length>8?h('select',{'data-key':item.key,disabled:!item.enabled,
-        onchange:e=>send(item,{[f.name]:f.choices[e.target.value].value})},
-        f.choices.map((c,n)=>h('option',{value:n,selected:c.value===f.value},c.label))):P.mapControl(item,send));
+      choices.length>8?h('select',{'data-key':item.key,disabled:!item.enabled,onchange:choose},
+        choices.map((c,n)=>h('option',{value:n,selected:c.value===f.value},c.label))):plain());
+    /** @param {Event & { target: { value: string } }} e */
+    function choose(e){ return send(item,{[item.fields[0]?.name||'value']:choices[Number(e.target.value)]?.value}); }
   }
+  /** @param {string} kind @param {string} [cls] */
   function row(kind,cls='gs-tools'){
     const list=controls(kind);
     return !!list.length&&h('div',{class:cls},list.map(control));
   }
   const sheet=cells.length&&grid(cells,send);
-  return h('article',{'data-part':items[0].group,'data-accent':accent},
-    !items[0].meta.saved&&h('h3',{},title),!items[0].meta.saved&&about&&h('small',{},about),tiles('jump','gs-bank gs-jumps'),tiles('tile','gs-bank'),tiles('chord','gs-chords'),
+  return h('article',{'data-part':first.group,'data-accent':accent},
+    !saved&&h('h3',{},title),!saved&&about&&h('small',{},about),tiles('jump','gs-bank gs-jumps'),tiles('tile','gs-bank'),tiles('chord','gs-chords'),
     row('tools'),row('write'),row('setting','gs-settings'),
     !!sheet&&h('div',{class:'gs-tools'},arrows(sheet),h('small',{},
       cells.some(i=>i.meta.kind==='pitch'||i.meta.kind==='draw')?msg('gs-gesture')+' '+msg('gs-draw'):msg('gs-drumming'))),
-    !!sheet&&sheet,!!controls('variation').length&&h('b',{},controls('variation')[0].meta.rule),
+    !!sheet&&sheet,!!controls('variation').length&&h('b',{},controls('variation')[0]?.meta.rule),
     tiles('variation','gs-bank'),row('rule','gs-settings'),row('effect'));
 }
 
+/** @param {HTMLElement} box @param {StudioCommandMap} map @param {() => void} back
+ * @param {{ openArrange?(): void } | null} [host] @returns {StudioMounted} */
 function editor(box,map,back,host){
   const body=h('div',{}), status=h('div',{role:'status'}), root=h('section',{class:'pl gs-editor'},body,status);
   box.replaceChildren(root);
-  let dirty=true,frame,moved,target,busy=false;
+  let dirty=true,busy=false;
+  /** @type {number | null} */
+  let frame=null;
+  /** the note just moved, to put the hand back on it @type {{ group: string, s?: unknown, n?: unknown } | null} */
+  let moved=null;
+  /** the part to show @type {string | null} */
+  let target=null;
   const refresh=()=>{dirty=true;};
+  /** @param {StudioRecipeItem} i @param {StudioJson} [values] @param {string} [group]
+   * @returns {Promise<boolean | undefined>} */
   async function send(i,values,group){
-    if(busy||!i.enabled){status.textContent=i.why;return;}
-    if(i.meta.confirm&&!W.confirm(i.meta.confirm)) return;
+    if(busy||!i.enabled){status.textContent=i.why;return undefined;}
+    if(i.meta.confirm&&!W.confirm(i.meta.confirm)) return undefined;
     try{
       busy=true;
-      const result=await map.run(i.key,values,{group,confirmed:!!i.meta.confirm});
+      /** @type {StudioHow} */
+      const how={...group!==undefined&&{group},confirmed:!!i.meta.confirm};
+      const result=await map.run(i.key,values,how);
       if(result.ok&&i.meta.target) target=i.meta.target;
       if(result.ok&&i.meta.kind==='move') moved={group:i.group,...values};
       status.textContent=result.ok?(i.meta.saved?msg('gs-saved'):''):result.why;
       if(result.ok&&i.meta.exit) host?.openArrange?.();
       return result.ok;
-    }catch(e){status.textContent=e.message;W.S88Faults?.error('Studio',e);}
+    }catch(e){status.textContent=e instanceof Error?e.message:String(e);W.S88Faults?.error('Studio',e);return undefined;}
     finally{busy=false;refresh();}
   }
   function draw(){
-    const focus=/** @type {HTMLElement|null} */ (document.activeElement)?.dataset;
+    /** @type {(Element & { dataset?: DOMStringMap }) | null} */
+    const active=document.activeElement;
+    const focus=active?.dataset;
     const nodes=()=>Array.from(body.querySelectorAll('.gs-grid,.gs-bank,.gs-chords'));
     const scroll=nodes().map(e=>e.scrollLeft),top=root.scrollTop;
+    /** @type {Map<string, StudioRecipeItem[]>} */
     const groups=new Map();
-    for(const item of map.read()){
-      if(!groups.has(item.group)) groups.set(item.group,[]);
-      groups.get(item.group).push(item);
+    for(const item of map.read().filter(isControl)){
+      const list=groups.get(item.group);
+      if(list) list.push(item);
+      else groups.set(item.group,[item]);
     }
-    const tools=groups.get('studio');groups.delete('studio');
+    const tools=groups.get('studio')||[], {title,about}=sure(tools[0],'tools').meta;
+    groups.delete('studio');
     const home=P.action(msg('gs-title'),{onclick:back},{symbol:'left'});
-    const head=h('header',{},home,h('div',{},h('strong',{},tools[0].meta.title),h('br'),h('small',{},tools[0].meta.about)),
-      tools.filter(i=>i.meta.kind==='tools').map(i=>P.mapControl(i,send)));
+    const head=h('header',{},home,h('div',{},h('strong',{},title),h('br'),h('small',{},about)),
+      tools.filter(i=>i.meta.kind==='tools').map(i=>P.mapControl(i,(_,values,group)=>send(i,values,group))));
     body.replaceChildren(head,panel(tools.filter(i=>i.meta.kind!=='tools'),send),...[...groups.values()].map(list=>panel(list,send)));
     nodes().forEach((e,j)=>{e.scrollLeft=scroll[j]||0;});
     root.scrollTop=top;
@@ -243,36 +310,46 @@ function editor(box,map,back,host){
       target=null;
     }
     if(moved){
-      const pitch=groups.get(moved.group)?.find(i=>i.meta.kind==='pitch'&&i.meta.step===moved.s&&i.fields[0].value===moved.n);
+      const {group,s,n}=moved;
+      const pitch=groups.get(group)?.find(i=>i.meta.kind==='pitch'&&i.meta.step===s&&i.fields[0]?.value===n);
       moved=null;
       if(pitch) body.querySelectorAll('button').forEach(e=>{if(e.dataset.key===pitch.key)e.focus({preventScroll:true});});
-    }else if(focus) /** @type {HTMLElement[]} */ (Array.from(body.querySelectorAll('[data-key],[data-k]'))).find(e=>
-      focus.key&&e.dataset.key===focus.key || focus.k&&e.dataset.k===focus.k)?.focus({preventScroll:true});
+    }else if(focus){
+      const {key,k}=focus;
+      /** @type {NodeListOf<HTMLElement>} */
+      const marked=body.querySelectorAll('[data-key],[data-k]');
+      Array.from(marked).find(e=>key&&e.dataset.key===key || k&&e.dataset.k===k)?.focus({preventScroll:true});
+    }
   }
   function paint(){
     if(dirty&&!busy&&!P.dragging&&!P.typing&&document.activeElement?.tagName!=='INPUT'){dirty=false;draw();}
     frame=requestAnimationFrame(paint);
   }
-  const off=map.subscribe(refresh), language=W.S88L10n.onChange(refresh);
-  function rest(){cancelAnimationFrame(frame);frame=null;}
+  const off=map.subscribe(refresh), language=W.S88L10n.onChange?.(refresh);
+  function rest(){if(frame!==null) cancelAnimationFrame(frame);frame=null;}
   function wake(){if(frame==null){refresh();paint();}}
   wake();
-  return {rest,wake,close(){rest();off();language();root.remove();}};
+  return {rest,wake,close(){rest();off();language?.();root.remove();}};
 }
 
 const examples=['ACID HOUSE','MINUET','SHAABI','GAMELAN','DRONE','BLUEGRASS'];
+/** @type {Window['S88GenreStudioLab']['mount']} */
 async function mount(container,host,createAtlas){
   stop();
   const G=W.S88GenreStudio,A=W.S88App,C=W.S88C;
-  let disposed=false,atlas;
+  let disposed=false;
+  /** @type {{ destroy(): void } | null} */
+  let atlas=null;
   function leave(){
     atlas?.destroy(); atlas=null;
     if(C.when('design.genre.hearStop')) C.exec('design.genre.hearStop');
   }
   close=()=>{disposed=true;leave();container.replaceChildren();};
   C.get('band.newSong');C.get('design.genre.open');
-  await M.band.ready;
+  const band=sure(M.band,'the composer');
+  await band.ready;
   await Promise.all(['genres','patches','kits'].map(k=>W.S88Drawers.ready(k)));
+  /** @type {StudioAtlasMaker} */
   const build=createAtlas||await import('./lib/atlas/src/index.js').then(m=>m.createCommandAtlas);
   const D=A.designGenreParts;
   async function back(){
@@ -281,12 +358,14 @@ async function mount(container,host,createAtlas){
     await A.designGenreSync();
     if(disposed) return;
     const {genre,dirty}=D.current();
-    const more=M.band.genres().map(g=>g.name).filter(name=>!examples.includes(name)).sort();
+    const more=band.genres().map(g=>g.name).filter(name=>!examples.includes(name)).sort();
     const initial=genre?.parent||M.song.band?.genre||examples[0];
+    /** @param {string} name */
     const option=name=>h('option',{value:name,selected:name===initial},name);
     const detail=h('div',{'aria-live':'polite'});
-    const picker=/** @type {HTMLSelectElement} */ (h('select',{'aria-label':msg('gs-title'),onchange:()=>show(picker.value)},
-      examples.map(option),h('optgroup',{label:msg('gs-catalog')},more.map(option))));
+    const picker=h('select',{'aria-label':msg('gs-title'),onchange:()=>show(picker.value)},
+      examples.map(option),h('optgroup',{label:msg('gs-catalog')},more.map(option)));
+    /** @param {'open' | 'blank'} [action] */
     async function choose(action){
       if(action){
         if(dirty&&!W.confirm(msg('gs-discard'))) return;
@@ -294,16 +373,18 @@ async function mount(container,host,createAtlas){
         await C.exec('design.genre.seed',{value:88});
         if(action==='blank') await C.exec('design.genre.sec.fill');
       }
-      if(D.current().genre.code) await A.designGenreRules();
+      if(D.current().genre?.code) await A.designGenreRules();
       if(disposed) return;
-      const studio=G.recipe(),canvas=h('div',{class:'gs-atlas'});
+      const studio=sure(G.recipe?.(),'recipe'),canvas=h('div',{class:'gs-atlas'});
+      /** @type {StudioAtlasOptions['renderers']} */
       const renderers={genre:{draw:{glance},mount:(box,map)=>editor(box,map,back,host)}};
       container.replaceChildren(canvas);
       atlas=build(canvas,studio,{renderers,open:['studio']});
     }
+    /** @param {string} name */
     function show(name){
-      const g=M.band.genre(name);
-      detail.replaceChildren(h('p',{},[g.tradition,g.place,M.band.pulse(g.meter).name,g.mode,g.bpm+' BPM'].filter(Boolean).join(' · ')),
+      const g=sure(band.genre(name),'genre '+name);
+      detail.replaceChildren(h('p',{},[g.tradition,g.place,band.pulse(g.meter).name,g.mode,g.bpm+' BPM'].filter(Boolean).join(' · ')),
         h('p',{},g.who?.filter(Boolean).join(' · ')));
     }
     container.replaceChildren(h('section',{class:'pl gs-landing'},h('div',{},
@@ -312,7 +393,7 @@ async function mount(container,host,createAtlas){
         P.action(msg('gs-edit'),{onclick:()=>choose('open')},{variant:'primary',symbol:'pencil'}),
         P.action(msg('gs-blank'),{onclick:()=>choose('blank')},{symbol:'plus'}),
         genre&&P.action(msg('gs-again',{name:genre.name}),{onclick:()=>choose()},{symbol:'right'})))));
-    show(picker.value||examples[0]);
+    show(picker.value||'ACID HOUSE');
   }
   await back();
 }

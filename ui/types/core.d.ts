@@ -798,7 +798,7 @@ interface S88HarmonyApi {
   split(notes: CPNote[], k: number): CPNote[][];
   fromTracks(tracks: CPNote[][]): { voices: CPNote[][], track: number[] };
   chords(voices: CPNote[][], key?: number, scale?: string): HChordRead[];
-  cadenceOf(a: HChordRead, b: HChordRead, key?: number): string;
+  cadenceOf(a: Pick<HChordRead, 'root' | 'q'>, b: Pick<HChordRead, 'root' | 'q'>, key?: number): string;
   course: CourseReader;
 }
 declare var S88Harmony: S88HarmonyApi;
