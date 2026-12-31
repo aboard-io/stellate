@@ -232,6 +232,7 @@ function mountRacks(container, host) {
 
 function stopAll() { stopLabs(); }
 
+/** @param {HTMLElement | null} container @param {string} appId @param {ShapesHost & { getActiveRoom?: () => object }} host */
 function mountStudioStage(container, appId, host) {
   if (!container) return;
   const id = appId || 'drone';

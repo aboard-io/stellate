@@ -5022,7 +5022,8 @@ B.rollGenre = (g, seed, takes) => {
   // sketch at this seed, including when another player has a named part.
   if (source !== g && g.tunes) {
     for (const [i, list] of g.tunes.entries()) {
-      if (list.length === 1 && g.themes[i] !== source.themes[i]) list[0].text = g.themes[i];
+      const [only] = list, theme = g.themes[i];
+      if (only && list.length === 1 && theme !== undefined && theme !== source.themes[i]) only.text = theme;
     }
   }
   const T = g.theory, r = T?.rhythm ? shelf88().get(T.rhythm) : null; if (!r) return g;   // (a rhythm of the theory shelf: a timeline all keep to, or a cycle)

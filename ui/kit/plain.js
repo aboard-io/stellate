@@ -690,24 +690,27 @@ function goalKit(send) {
 // can use an Atlas form or supply their own view of the same placement.
  /** @type {S88PlainApi['mapControl']} */
 function mapControl(item,send){
+  /** @param {unknown} v @returns {v is import('../lib/command-graph/index.js').JsonObject} */
+  const named=v=>typeof v==='object' && v!==null;
   const {key,label,enabled,why,tip,fields}=item, field=fields[0];
-  const meta=/** @type {any} */(item.meta)||{};
+  const {icon:symbol,group:place,unit,def}=named(item.meta)?item.meta:{};
   if(fields.length>1) throw Error('Expected a single value for '+key);
   if(!field) return action(label,{
     title:why||tip,'data-key':key,'aria-disabled':String(!enabled),
     'aria-pressed':item.pressed==null?null:String(item.pressed),onclick:()=>send(item)
-  },{command:item.command,symbol:meta.icon,variant:meta.group==='play'?'primary':'standard'});
+  },{command:item.command,...typeof symbol==='string'&&{symbol},variant:place==='play'?'primary':'standard'});
   if(field.kind==='choice'){
     const opts=field.choices||[];
+    /** @type {HTMLElement} */
     const segment=choice(label,opts.map((c,i)=>[String(i),c.label]),
-      String(opts.findIndex(c=>c.value===field.value)),i=>send(item,{[field.name]:opts[+i].value}));
+      String(opts.findIndex(c=>c.value===field.value)),i=>send(item,{[field.name]:opts[+i]?.value}));
     segment.title=why||tip;
     if(!enabled) segment.querySelectorAll('button').forEach(b=>{b.disabled=true;});
     return segment;
   }
   if(field.kind==='number') return range({id:key,label,about:why||tip,min:field.min,max:field.max,step:field.step,
-    def:meta.def,value:Number(field.value),disabled:!enabled,
-    format:(/** @type {number} */ n)=>root.S88L10n.number(n)+(meta.unit||''),
+    def,value:Number(field.value),disabled:!enabled,
+    format:(/** @type {number} */ n)=>(root.S88L10n.number?.(n)??n)+String(unit||''),
     set:(/** @type {number} */ n,/** @type {string} */ group)=>send(item,{[field.name]:n},group)});
   throw Error('No compact control for '+field.kind);
 }
