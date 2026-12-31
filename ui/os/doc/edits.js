@@ -361,6 +361,8 @@ E.duplicateTrack = (s, i) => {
     const tx = E.boundPattern(s, i, p).transform;
     if (tx) pat.transform = clone(tx);
   });
+  // A bounce belongs to the track that was printed. The copy is heard, and can be printed for itself.
+  if (c.bounce) { if (c.bounce.mute != null || c.bounce.solo != null) { c.mute = c.bounce.mute || 0; c.solo = c.bounce.solo || 0; } delete c.bounce; }
   // One Table per song. The copy plays the same instrument.
   if (c.host?.id === 'tabletop') { delete c.host; c.playsInto = i; }
   // Hosted plug-ins on a duplicated track need distinct slot uids so two tracks never share one worker.
