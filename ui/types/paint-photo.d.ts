@@ -40,7 +40,7 @@ interface PaintPhotoMaths {
   spread(pal: number[], first?: number, last?: number): number;
   quantise(rgba: ArrayLike<number>, W: number, H: number, pal: number[], o?: { dither?: number; first?: number; last?: number; spread?: number }): Uint8Array;
   /** indexed pixels as RGBA in their palette's colours */
-  rgbaOf(px: ArrayLike<number>, pal: number[]): Uint8ClampedArray;
+  rgbaOf(px: ArrayLike<number>, pal: number[],out?:Uint8ClampedArray): Uint8ClampedArray;
   /** a picture's pixels in palette `from` as the entries of `to` that look nearest */
   remap(px: ArrayLike<number>, W: number, H: number, from: number[], to: number[], o?: { dither?: number; first?: number; last?: number; keep?: number | boolean }): Uint8Array;
   /** the retouches on the scaled photo */

@@ -841,6 +841,30 @@
     "paint.photo.keep",
     "paint.photo.import"
    ]
+  },
+  "paint.brushUndo": {
+   "about": "Restores the previous brush and its handle.",
+   "example": "paint.slot value=0\npaint.brush value=3\npaint.stroke points=[[40, 30], [70, 50]] tool=\"DRAW\" colour=1\npaint.grab points=[[40, 30], [71, 53]]\npaint.brushFlipX\npaint.brushUndo",
+   "see": [
+    "paint.grab"
+   ]
+  },
+  "paint.photo.disk": {
+   "about": "Opens the selected photograph for retouching.",
+   "args": {
+    "id": "The photograph ID from the open photo disk."
+   },
+   "why": "The photo disk must be open in Paint with the chosen photograph loaded.",
+   "see": [
+    "paint.photo.keep"
+   ]
+  },
+  "paint.onion": {
+   "about": "Toggles the faint image of the previous frame while you draw.",
+   "example": "paint.onion",
+   "see": [
+    "paint.addFrame"
+   ]
   }
  },
  "about": "The `paint` commands edit brushes, palettes and animation frames in the drawing library.",

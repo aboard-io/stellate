@@ -23,6 +23,7 @@ Table: Commands on this page
 | [`paint.brushHandle`](#paint-brushhandle) | Moves the point by which the pointer holds the brush. |
 | [`paint.brushOutline`](#paint-brushoutline) | Adds a line one pixel wide around the picked-up brush, in the drawing color. |
 | [`paint.brushTurn`](#paint-brushturn) | Turns the picked-up brush a quarter turn clockwise. |
+| [`paint.brushUndo`](#paint-brushundo) | Restores the previous brush and its handle. |
 | [`paint.clear`](#paint-clear) | Fills the shown frame with the background color. |
 | [`paint.colour`](#paint-colour) | Sets one color of the picture's palette. |
 | [`paint.copyColour`](#paint-copycolour) | Copies the red, green and blue of one color to another place of the palette. |
@@ -60,8 +61,10 @@ Table: Commands on this page
 | [`paint.move.x`](#paint-move-x) | Sets the horizontal place where the flight of the brush starts, or where it lands when `paint.move.way` is 1. |
 | [`paint.move.y`](#paint-move-y) | Sets the vertical place where the flight of the brush starts, or where it lands when `paint.move.way` is 1. |
 | [`paint.new`](#paint-new) | Makes a painting of its own beside the eight shared slots, and selects it. |
+| [`paint.onion`](#paint-onion) | Toggles the faint image of the previous frame while you draw. |
 | [`paint.opt`](#paint-opt) | Changes one setting of the selected tool. |
 | [`paint.palette`](#paint-palette) | Replaces the whole palette of the picture with a ready-made one. |
+| [`paint.photo.disk`](#paint-photo-disk) | Opens the selected photograph for retouching. |
 | [`paint.photo.drop`](#paint-photo-drop) | Lets the photo go and leaves the picture as it was. |
 | [`paint.photo.import`](#paint-photo-import) | Asks for a PNG or JPEG file and shows it as the picture could look in 256 colors. |
 | [`paint.photo.keep`](#paint-photo-keep) | Puts the photo, as it is shown, into the frame of the picture. |
@@ -358,6 +361,27 @@ paint.brushTurn
 The song does not change.
 
 See also: [`paint.grab`](cmd-paint.md#paint-grab), [`paint.brushFlipX`](cmd-paint.md#paint-brushflipx), [`paint.move.turnZ`](cmd-paint.md#paint-move-turnz).
+
+## paint.brushUndo
+
+```text
+paint.brushUndo
+```
+
+Restores the previous brush and its handle.
+
+```spl alone
+paint.slot value=0
+paint.brush value=3
+paint.stroke points=[[40, 30], [70, 50]] tool="DRAW" colour=1
+paint.grab points=[[40, 30], [71, 53]]
+paint.brushFlipX
+paint.brushUndo
+```
+
+The song does not change.
+
+See also: [`paint.grab`](cmd-paint.md#paint-grab).
 
 ## paint.clear
 
@@ -1235,6 +1259,22 @@ song.video: added a map
 
 See also: [`paint.slot`](cmd-paint.md#paint-slot).
 
+## paint.onion
+
+```text
+paint.onion
+```
+
+Toggles the faint image of the previous frame while you draw.
+
+```spl alone
+paint.onion
+```
+
+The song does not change.
+
+See also: [`paint.addFrame`](cmd-paint.md#paint-addframe).
+
 ## paint.opt
 
 ```text
@@ -1285,6 +1325,24 @@ song.video: added a map
 ```
 
 See also: [`paint.colour`](cmd-paint.md#paint-colour), [`paint.makeSafe`](cmd-paint.md#paint-makesafe).
+
+## paint.photo.disk
+
+```text
+paint.photo.disk id=TEXT
+```
+
+Opens the selected photograph for retouching.
+
+Table: Arguments of paint.photo.disk
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | The photograph ID from the open photo disk. |
+
+This command has no example here. The photo disk must be open in Paint with the chosen photograph loaded.
+
+See also: [`paint.photo.keep`](cmd-paint.md#paint-photo-keep).
 
 ## paint.photo.drop
 

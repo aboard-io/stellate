@@ -1618,7 +1618,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Words](../spl-grammar.md#words), Grammar
 - [Words and brackets](../spl-errors.md#words-and-brackets), Error messages
 - [Words and notes in a script](../voices.md#words-and-notes-in-a-script), Voices and lyrics
-- [Words and Paint](../video.md#words-and-paint), Video
 - [Words and pictures](../spl-cookbook.md#words-and-pictures), Recipes
 - [Words and singing](../theory.md#words-and-singing), Music of the world
 - [Words for people](../libraries.md#words-for-people), Writing a library
@@ -1626,6 +1625,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Words in a mangle block](words-mangle.md)
 - [Words in an effect block](words-effect.md)
 - [Words to sing](../spl-notation.md#words-to-sing), Notation in strings
+- [Words, Lyrics, Paint and Motion](../video.md#words-lyrics-paint-and-motion), Video
 - [Work through a lesson](../lessons.md#work-through-a-lesson), Lessons and listening
 - [Write a rhythm](../beatlab.md#write-a-rhythm), Beatlab
 - [Write a turn of twelve steps](../play-minuet.md#write-a-turn-of-twelve-steps), Follow along: Minuet

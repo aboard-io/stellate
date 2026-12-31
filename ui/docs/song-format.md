@@ -1527,7 +1527,7 @@ A clip can refer to either by slot. Full-size strokes live in `videoLab.sheets`.
 | `cat` | text, up to 24 characters | empty | The category |
 | `licence` | text, up to 40 characters | empty | The license |
 | `beats` | whole number, 0 to 16 | 0 | The length in beats. 0 plays at the frame rate |
-| `fd` | list, 0 to 64 of texts of up to 5,529,600 characters | empty | The frames of a painting, each packed as text |
+| `fd` | list, 0 to 64 of texts of up to 5,529,600 characters | empty | Indexed frames in base64. Plain frames contain run lengths and colors in pairs. A leading `~` marks raw pixels. On disk, `!` marks compressed bytes and `@` references a previously packed frame by index. |
 | `cycle` | list, 0 to 4 objects | empty | Ranges of the palette that turn: `lo`, `hi`, `rate`, `beat`, `rev` and `on` |
 
 ### Motion scene
@@ -1556,8 +1556,9 @@ A shape has these fields.
 | `n` | whole number, 3 to 24 | 5 | The number of sides or points |
 | `pts` | list, 0 to 64 lists | empty | The points of a POLY, each an `x` and a `y` |
 | `text` | text, up to 24 characters | empty | The words of a TEXT |
+| `face` | whole number, 0 to 22 | 0 | The lettering style. The first three are vector pens, followed by the 20 painting faces. |
 | `fit` | whole number, 0 to 320 | 0 | The width that the words are made to fit. 0 is their own |
-| `clip` | whole number, 0 to 7 | 0 | The clip of a SPRITE |
+| `clip` | whole number, 0 to 65535 | 0 | The clip of a SPRITE |
 | `path` | list, 0 to 128 lists | empty | The points of a line that the shape moves along |
 | `follow` | 0 or 1 | 0 | Turns the shape to face along the path |
 | `vel` | whole number, 0 to 100 | 0 | How much the velocity of a note changes the size |

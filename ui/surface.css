@@ -543,6 +543,14 @@ body.library-over:is(.room-inside, .canvas-inside, .notation-inside) #daw .za-f[
 
 /* A drawing desk has one instrument strip and the time ruler below the image. */
 .va-editor {display:grid; grid-template-columns:minmax(0,1fr); gap:var(--mod)}
+.va-tools .va-break {margin-inline-start:var(--mod)}
+.pl .picture-panel .va-faces {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,88px),1fr)); gap:3px;
+}
+.pl .picture-panel .va-faces .vp-action {padding:2px; width:100%; min-width:0}
+.va-time > .va-faces {flex:1 1 100%; min-width:0}
+.va-faces canvas {display:block; width:100%; max-width:102px; margin:auto}
+[data-theme="dark"] .va-faces canvas {filter:invert(1)}
 .va-tools {flex:1 1 600px; min-width:0}
 .va-options,.va-time {background:var(--pl-ground); border-radius:6px; padding:var(--mod)}
 .va-options > .rg,.va-time > .rg,.va-options > :is(input,label) {flex:1 1 150px; min-width:0; max-width:100%}

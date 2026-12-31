@@ -2356,8 +2356,8 @@
     "sub": 1
    },
    {
-    "id": "words-and-paint",
-    "text": "Words and Paint",
+    "id": "words-lyrics-paint-and-motion",
+    "text": "Words, Lyrics, Paint and Motion",
     "sub": 1
    },
    {
@@ -19990,7 +19990,7 @@
   "group": "Commands",
   "number": "7.154",
   "path": "ref/cmd-paint",
-  "cells": 70,
+  "cells": 72,
   "heads": [
    {
     "id": "paint-addframe",
@@ -20039,6 +20039,10 @@
    {
     "id": "paint-brushturn",
     "text": "paint.brushTurn"
+   },
+   {
+    "id": "paint-brushundo",
+    "text": "paint.brushUndo"
    },
    {
     "id": "paint-clear",
@@ -20189,12 +20193,20 @@
     "text": "paint.new"
    },
    {
+    "id": "paint-onion",
+    "text": "paint.onion"
+   },
+   {
     "id": "paint-opt",
     "text": "paint.opt"
    },
    {
     "id": "paint-palette",
     "text": "paint.palette"
+   },
+   {
+    "id": "paint-photo-disk",
+    "text": "paint.photo.disk"
    },
    {
     "id": "paint-photo-drop",
@@ -23130,7 +23142,7 @@
   "group": "Commands",
   "number": "7.171",
   "path": "ref/cmd-video",
-  "cells": 39,
+  "cells": 40,
   "heads": [
    {
     "id": "film-add",
@@ -23255,6 +23267,10 @@
    {
     "id": "film-words",
     "text": "film.words"
+   },
+   {
+    "id": "video-art",
+    "text": "video.art"
    },
    {
     "id": "video-clip",

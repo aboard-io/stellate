@@ -251,10 +251,14 @@ function body(box, draw, more = {}, release = () => false) {
     },
     // (the first word of its size comes when it has been drawn at that)
     resize() { if (late || size() !== drawn) g.keep(self.paint); },
-    rest() { rests = true; if (release()) late = true; },
+    rest() {
+      if(box.querySelector('.va-editor')) W.S88PictureView.closeMic();
+      rests = true; if (release()) late = true;
+    },
     wake() { rests = false; if (late) g.keep(self.paint); },
     ...more,
     close() {
+      if(box.querySelector('.va-editor')) W.S88PictureView.closeMic();
       bodies.delete(self);
       if (views.get(more.id) === self.view) views.delete(more.id);
       more.close?.();

@@ -81,21 +81,41 @@ function picture(t) {
   const song = root.S88?.song; if (!song || !V() || !root.S88NewSchool) { root.S88Later?.sure?.(); return null; }
   const { shows, head } = read(t), now = root.S88App.tapeNow(), T = song.tapeTable, taped = head > 0 && T && now?.state === 'PLAY', beat = (root.S88.heardSteps?.() || 0) / 4;
   if (!drawn) { sure(); if (!head || taped) return null; } // (snow needs none of it)
-  let one = tvs.get(t.slot); if (one && (one.head !== head || shows!==one.shows || !song.videoLab?.tracks.length)) release(one);
-  if (!one || one.head !== head) tvs.set(t.slot, one = { head, shows, canvas: canvas(...(head ? TAPED : TV)), src: head ? canvas(...TV) : null, stamp: null, on: false, rev: 0 }); one.shows=shows; if (one.song !== song) { one.song = song; ++one.rev; }
+  const things=root.S88App.tabletop?.()?.things;
+  if(things) for(const [slot,old] of tvs){
+    if(!things.some(q=>q.slot===slot && q.kind==='screen')){
+      release(old);tvs.delete(slot);
+    }
+  }
+  let one=tvs.get(t.slot);
+  if(!one){
+    one={canvas:canvas(384,216),src:canvas(384,216),tape:canvas(192,108),stamp:null,on:false,rev:0};
+    tvs.set(t.slot,one);
+  }
+  if(one.song!==song){one.song=song;++one.rev;}
   if (taped) readReel(); const place = taped ? headOn(ranTo(now), head) : 0, n = taped ? frameAt(beatOn(place)) : frameAt(beat), what = [shows, head, taped && reel ? 'tape' : 'none', one.rev].join();
   const stamp = [what, head && !taped ? (t.still ? 0 : Math.floor(performance.now() / 80)) : n, taped ? reels : 0].join(); if (stamp === one.stamp) return one;
   // (no more than 25 a second, but at once when it shows something else, or the song or the tape has gone to another place)
   if (one.stamp && one.what === what && Math.abs(n - one.n) < 4 && performance.now() - (one.when || 0) < 1000 / FPS - 6) return one; one.when = performance.now();
-  if (head && !(taped && reel)) { snowed(one.canvas, t.still ? 0 : n + Math.floor(performance.now() / 80)); one.on = false; }
-  else if (head) { if (!filmed(one.src, shows, beatOf(n))) return one.on ? one : null; worn(one.canvas, one.src, place, reel); one.on = true; }
-  else { if (!filmed(one.canvas, shows, beatOf(Math.max(0, n - 1)))) return one.on ? one : null; one.on = true; }
+  const pictures=page().S88Pictures;
+  const jump=one.what!==what || Math.abs(n-one.n)>1;
+  if(jump) pictures?.seek(one.src);
+  if(head && !(taped && reel)){
+    snowed(one.tape,t.still?0:n+Math.floor(performance.now()/80));
+    one.on=false;
+  }else{
+    if(!filmed(one.src,shows,beatOf(head?n:Math.max(0,n-1)))) return one.on?one:null;
+    if(head) worn(one.tape,one.src,place,reel);
+    one.on=true;
+  }
+  if(pictures) pictures.television(song,one.canvas,head?one.tape:one.src,jump);
+  else if(!one.stamp) one.canvas.getContext('2d').drawImage(one.tape,0,0,...TV);
   one.stamp = stamp; one.what = what; one.n = n; return one;
 }
 /** one lap of the tape as a head reads it, as a clip of 64 pictures for the film */
 async function clip({ shows, head, name }) {
   await sure(); const T = root.S88.song.tapeTable, bpm = Number(root.S88.song.bpm) || 120, places = Array.from({ length: 64 }, (_, i) => headOn((T.back ? -i : i) / 64, head));
-  const map = await tapeMap(here); if (!map) throw Error(root.S88L10n.t('screen-why-no-tape')); const sheet = canvas(1536, 864), g = sheet.getContext('2d'), src = canvas(...TV), out = canvas(...TAPED);
+  const map = await tapeMap(here); if (!map) throw Error(root.S88L10n.t('screen-why-no-tape')); const sheet = canvas(1536, 864), g = sheet.getContext('2d'), src = canvas(384,216), out = canvas(192,108);
   try { for (let i = 0; i < 64; i++) { for (let w = 0; !filmed(src, shows, beatOf(frameAt(beatOn(places[i])))); w++) { if (w > 180) throw Error(root.S88L10n.t('screen-why-waits')); await frame(); } worn(out, src, places[i], map); g.drawImage(out, (i % 8) * 192, (i >> 3) * 108); if (i % 4 === 3) await frame(); }
   } finally { page().S88Pictures?.close(src); }
   const c = V().makeObject('CLIP', 0, { name: name || 'Tape', tapePrint: sheet.toDataURL('image/jpeg', 0.82), clipLook: 'RAW', loopBars: Math.round(root.S88App.tapeSecs() * bpm / 240 * 1e6) / 1e6 }); c.start.opacity = c.end.opacity = 100; return c;

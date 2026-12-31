@@ -170,7 +170,7 @@ PH.quantise = (rgba, W, H, pal, o = {}) => {
 };
 // ======================================================================= a picture already painted
 // its pixels as RGBA in its palette's colours (the key as its own colour): where a retouch of a painted picture starts
-PH.rgbaOf = (px, pal) => { const out = new Uint8ClampedArray(px.length * 4); for (let i = 0; i < px.length; ++i) { const c = pal[px[i]] | 0; out[i * 4] = ((c >> 8) & 15) * 17; out[i * 4 + 1] = ((c >> 4) & 15) * 17; out[i * 4 + 2] = (c & 15) * 17; out[i * 4 + 3] = 255; } return out; };
+PH.rgbaOf = (px, pal, out=new Uint8ClampedArray(px.length * 4)) => { for (let i = 0; i < px.length; ++i) { const c = pal[px[i]] | 0; out[i * 4] = ((c >> 8) & 15) * 17; out[i * 4 + 1] = ((c >> 4) & 15) * 17; out[i * 4 + 2] = (c & 15) * 17; out[i * 4 + 3] = 255; } return out; };
 // the palette remapped: a picture's pixels in palette `from` as the entries of palette `to` that look nearest (with a
 // dither or none). o.keep: the key stays the key (a pixel of colour 0 is left 0)
 PH.remap = (px, W, H, from, to, o = {}) => {
@@ -218,7 +218,11 @@ PP.get = () => { const o = own(), out = /** @type {any} */ ({}); for (const q of
 PP.put = v => { Object.assign(own(), v); };
 // ======================================================================= the photo held, and what it makes
 // a photo taken up (a file's, or a frame of the picture): the session's, as the brush picked up is.
-PP.hold = (name, img) => { PP.src = img; PP.name = String(name || 'PHOTO').replace(/\.[^.]*$/, '').toUpperCase().slice(0, 24) || 'PHOTO'; };
+PP.hold = (name, img) => {
+  scaledWas={k:'',src:null,v:null};
+  touchedWas={k:'',from:null,v:null};
+  madeWas={k:'',from:null,pal:null,v:null};
+  PP.src = img; PP.name = String(name || 'PHOTO').replace(/\.[^.]*$/, '').toUpperCase().slice(0, 24) || 'PHOTO'; };
 // made in three steps, each kept while what it is made from is the same: the window scaled, the retouches, the colours
 /** @type {{ k: string, src: PhotoImage | null, v: Uint8ClampedArray | null }} */ let scaledWas = { k: '', src: null, v: null };
 /** @type {{ k: string, from: Uint8ClampedArray | null, v: Uint8ClampedArray | null }} */ let touchedWas = { k: '', from: null, v: null };

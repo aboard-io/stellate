@@ -1535,7 +1535,7 @@ year = The year of the source
 cat = The category
 licence = The license
 beats = The length in beats. 0 plays at the frame rate
-fd = The frames of a painting, each packed as text
+fd = Indexed frames in base64. Plain frames contain run lengths and colors in pairs. A leading `~` marks raw pixels. On disk, `!` marks compressed bytes and `@` references a previously packed frame by index.
 cycle = Ranges of the palette that turn: `lo`, `hi`, `rate`, `beat`, `rev` and `on`
 @@end
 
@@ -1564,6 +1564,7 @@ h = The height
 n = The number of sides or points
 pts = The points of a POLY, each an `x` and a `y`
 text = The words of a TEXT
+face = The lettering style. The first three are vector pens, followed by the 20 painting faces.
 fit = The width that the words are made to fit. 0 is their own
 clip = The clip of a SPRITE
 path = The points of a line that the shape moves along

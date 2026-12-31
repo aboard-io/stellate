@@ -136,8 +136,8 @@ function pace(f,ms) {
 }
 
 /** @param {Song} song @param {HTMLCanvasElement} canvas @param {number} beat
- * @param {boolean} playing @param {Promise<unknown>[]} [missing] @param {boolean} [making] @param {PicturePreview} [preview] */
-function render(song,canvas,beat,playing,missing,making=false,preview) {
+ * @param {boolean} playing @param {Promise<unknown>[]} [missing] @param {boolean} [making] @param {PicturePreview} [preview] @param {number} [printWidth] */
+function render(song,canvas,beat,playing,missing,making=false,preview,printWidth=1920) {
   const lab = song.videoLab;
   if (!lab?.tracks.length) return close(canvas);
   /** @param {PictureFrame} viewer */
@@ -146,7 +146,7 @@ function render(song,canvas,beat,playing,missing,making=false,preview) {
   if(busy){show(busy);return;}
   let f=streams.get(canvas);
   const limit=f?.limit||1280;
-  const width=making?1920:Math.min(limit,Math.max(canvas.width,canvas.height));
+  const width=making?printWidth:Math.min(limit,Math.max(canvas.width,canvas.height));
   const frame=Math.floor(seconds(song,beat)*25+1e-6);
   const gpu=W.S88PictureGPU;
   if(!f || f.width!==width || f.original!==lab || f.making!==making){
@@ -209,7 +209,7 @@ function render(song,canvas,beat,playing,missing,making=false,preview) {
         show(f);return;
       }
       if(f.missing.length){f.shown=false;show(f);return;}
-      f.refresh=false;
+      f.refresh=!!f.deferred;
       if(f.replay) continue;
       if(!result && making) throw Error('VideoLab export requires WebGL2');
       f.shown=!!result;
@@ -236,5 +236,25 @@ function close(/** @type {HTMLCanvasElement} */ canvas) {
   if(f) W.S88PictureGPU?.release(f);
   streams.delete(canvas);
 }
-W.S88Pictures = {move,restored,seek,frame:canvas=>streams.get(canvas),current:canvas=>streams.get(canvas)?.lab,close,render,size,needsFilm,source,dry,seconds,sheet};
+// One output path per physical screen. Input changes (including snow
+// and the tape head) do not reset this final presentation history.
+/** @param {Song} song @param {HTMLCanvasElement} canvas @param {HTMLCanvasElement} source @param {boolean} jump */
+function television(song,canvas,source,jump){
+  let f=streams.get(canvas);
+  if(!f){
+    const {width:w,height:h}=canvas;
+    f={song,w,h,film:canvas,frame:0,beat:0,playing:false,missing:undefined,
+      lab:{shape:'wide',next:1,tracks:[]},dry:[],out:sheet(w,h),generation};
+    streams.set(canvas,f);
+  }
+  f.song=song;
+  if(f.shown && !jump && W.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  f.out.drawImage(source,0,0,f.w,f.h);
+  const image=W.S88PictureGPU?.television(f,f.out.canvas);
+  if(image || !f.shown){
+    canvas.getContext('2d')?.drawImage(image||f.out.canvas,0,0);
+    f.shown=true;
+  }
+}
+W.S88Pictures = {television,move,restored,seek,frame:canvas=>streams.get(canvas),current:canvas=>streams.get(canvas)?.lab,close,render,size,needsFilm,source,dry,seconds,sheet};
 })(window);

@@ -22,6 +22,10 @@ mat2 spin(float degrees){
   return mat2(cos(a),sin(a),-sin(a),cos(a));
 }
 float y(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
+vec2 light(vec3 c){
+  c=mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),greaterThan(c,vec3(.04045)));
+  return vec2(y(c),c.r>=4.*(c.g+c.b)?c.r-c.g-c.b:0.);
+}
 float hash(vec2 p){return fract(sin(dot(p,vec2(41.3,73.7)))*43758.5453);}
 float noise(vec2 p){
   vec2 a=floor(p), b=smoothstep(vec2(0.),vec2(1.),fract(p));
@@ -137,16 +141,36 @@ measure:`
   vec2 cell=vec2(i%8,i/8);
   ivec2 lo=ivec2(cell*resolution/vec2(8,6));
   ivec2 hi=ivec2((cell+1.)*resolution/vec2(8,6));
-  vec2 sum=vec2(0.);
+  vec2 sum=vec2(0.),area=vec2(0.);
   for(int j=lo.y;j<hi.y;j++) for(int k=lo.x;k<hi.x;k++){
-    vec3 c=texelFetch(src,ivec2(k,j),0).rgb;
-    c=mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),greaterThan(c,vec3(.04045)));
-    sum+=vec2(y(c),c.r>=4.*(c.g+c.b)?c.r-c.g-c.b:0.);
+    vec2 next=light(texelFetch(src,ivec2(k,j),0).rgb);
+    vec2 last=light(texelFetch(prior,ivec2(k,j),0).rgb);
+    sum+=next;
+    // Count both directions before reducing. Opposite halves of a
+    // checkerboard can exchange every pixel without changing the mean.
+    area+=step(vec2(.0999,.0624),abs(next-last));
   }
-  result=vec4(sum/max(1.,float((hi.x-lo.x)*(hi.y-lo.y))),0.,1.);`,
+  float pixels=max(1.,float((hi.x-lo.x)*(hi.y-lo.y)));
+  result=vec4(sum/pixels,ceil(255.*area/pixels)/255.);`,
 guard:`
-  // Each cell has its own turning points. Allow for RGBA8 rounding.
   bool hold=false;
+  // Include the sample before the window but not its incoming edge.
+  // Weight partial cells by their real dimensions after a resize.
+  int changes=0;
+  for(int k=1;k<int(u_count);k++){
+    int line=(int(u_row)+33-int(u_count)+k)%32;
+    float changed=0.;
+    for(int j=0;j<48;j++){
+      vec2 cell=vec2(j%8,j/8);
+      vec2 size=floor((cell+1.)*resolution/vec2(8,6))-floor(cell*resolution/vec2(8,6));
+      float lit=texelFetch(src,ivec2(j,line),0)[2];
+      float red=texelFetch(src,ivec2(j,line),0)[3];
+      changed+=max(lit,red)*size.x*size.y;
+    }
+    if(changed>=.249*resolution.x*resolution.y) changes++;
+  }
+  if(changes>6) hold=true;
+  // Each cell has its own turning points. Allow for RGBA8 rounding.
   for(int band=0;band<2;band++){
     float threshold=(band==0 ? .1 : .0625)-1./255.;
     for(int j=0;j<=48;j++){
@@ -177,8 +201,12 @@ guard:`
 record:`
   int i=int(gl_FragCoord.x);
   int row=int(u_row);
-  if(texelFetch(aux,ivec2(0),0).r>.5) row=(row+31)%32;
-  result=texelFetch(src,ivec2(i,row),0);`,
+  result=texelFetch(src,ivec2(i,row),0);
+  if(texelFetch(aux,ivec2(0),0).r>.5){
+    result=texelFetch(src,ivec2(i,(row+31)%32),0);
+    result[2]=0.;
+    result[3]=0.;
+  }`,
 final:`
   result=texture(aux,vec2(.5)).r>.5 ? texelFetch(prior,ivec2(gl_FragCoord.xy),0) : dry;`
 };

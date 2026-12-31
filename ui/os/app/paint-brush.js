@@ -75,7 +75,13 @@ PT.hold = () => (PT.custom && held.br === PT.custom ? held.at : 0);
 // holds the immutable originals, bounded even for animated pickups.
 /** @type {{frames:RasterBrush[],at:number,bytes:number}[]} */
 const changes=[];
-const setCustom=PT.setCustom;
+// Restoring a brush bypasses history. Only the public setter records.
+/** @type {PaintApi['setCustom']} */
+const setCustom=(br,frames)=>{
+  PT.brushFrames=frames||(br?[br]:[]);
+  PT.custom=br;
+  PT.ui().brush=br?-1:1;
+};
 PT.setCustom=(br,frames)=>{
   const before=PT.brushFrames;
   const bytes=before.reduce((n,f)=>n+f.px.byteLength,0);

@@ -69,15 +69,48 @@ setOps: (s, path, value) => {
   return ops;
 },
 then: (s, ops, f) => ops.concat(f(O.applyAll(s, ops))),
-clipOps: (s, slot, clip) => { const l = vid.clips(s).slice(); while (l.length <= slot) l.push(null); l[slot] = clip; while (l.length && !l[l.length - 1]) l.pop(); return vid.setOps(s, ['clips'], l); },
+clipOps: (s,slot,clip) => {
+  const clips=vid.clips(s),old=clips[slot],path=['drawings','clips',slot];
+  if(slot>=clips.length){
+    if(!clip) return [];
+    const ops=s.drawings?[]:[O.set(['drawings'],{motion:[],clips:[]})];
+    ops.push(O.splice(['drawings','clips'],clips.length,0,[...Array(slot-clips.length).fill(null),clip]));
+    return ops;
+  }
+  if(!clip && slot===clips.length-1){
+    let at=slot;
+    while(at && !clips[at-1]) at--;
+    return [O.splice(['drawings','clips'],at,clips.length-at)];
+  }
+  if(!old?.fd || !clip?.fd) return vid.setOps(s,['clips',slot],clip);
+  const {fd:before,...was}=old,{fd:after,...now}=clip;
+  // Keep unchanged frames out of both halves of the undo step.
+  let start=0,end=0;
+  const limit=Math.min(before.length,after.length);
+  while(start<limit && before[start]===after[start]) start++;
+  while(start+end<limit && before.at(-1-end)===after.at(-1-end)) end++;
+  const ops=[];
+  if(start+end!==Math.max(before.length,after.length))
+    ops.push(O.splice([...path,'fd'],start,before.length-start-end,after.slice(start,after.length-end)));
+  for(const key of new Set([...Object.keys(was),...Object.keys(now)])){
+    const v=Reflect.get(now,key);
+    if(!O.equal(Reflect.get(was,key),v)) ops.push(O.set([...path,key],v));
+  }
+  return ops;
+},
 frameTo: px => {
   const out = new Uint8Array(px.length * 2); let o = 0, run = 0, last = -1;
   for (let i = 0; i < px.length; ++i) { const k = px[i]||0; if (k === last && run < 255) { run++; continue; } if (run) { out[o++] = run; out[o++] = last; } last = k; run = 1; }
   if (run) { out[o++] = run; out[o++] = last; }
-  return P64.toB64(out.subarray(0, o));
+  // A dithered photograph can cost two bytes per pixel in runs.
+  return o>=px.length?'~'+P64.toB64(px):P64.toB64(out.subarray(0,o));
 },
 frameFrom: b64 => {
   const N = vid.CW * vid.CH, px = new Uint8Array(N); if (!b64) return px;
+  if(b64.startsWith('~')){
+    px.set(P64.fromB64(b64.slice(1)).subarray(0,N));
+    return px;
+  }
   const b = P64.fromB64(b64); let i = 0;
   for (let at = 0; at + 1 < b.length && i < N; at += 2) { px.fill((b[at + 1]||0), i, Math.min(N, i + (b[at]||0))); i += (b[at]||0); }
   return px;
@@ -95,7 +128,7 @@ clipFrames: clip => {
   }
   return frames;
 },
-clipBytes: s => vid.clips(s).slice(0,vid.CLIP_SLOTS).reduce((n, c) => n + (c ? c.n * vid.CW * vid.CH : 0), 0),
+clipBytes: s => vid.clips(s).reduce((n, c) => n + (c ? c.n * vid.CW * vid.CH : 0), 0),
 };
 A.drawings=vid;
 })();

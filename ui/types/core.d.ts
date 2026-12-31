@@ -532,6 +532,7 @@ interface S88PNGApi {
   /** the PNG: the picture, a private chunk (extra), text chunks (meta) */
   encode(r: Raster, extra?: Uint8Array | null, meta?: PngMeta | null): Promise<Uint8Array>;
   chunks(png: Uint8Array): { type: string; data: Uint8Array }[];
+  packFrames(song:Song):Promise<Song>;
   exportSong(song: string | RawSong, M: S88Model, samples?: PngSample[]): Promise<Uint8Array>;
   meta(song: PictureSong, M: S88Model | null | undefined): PngMeta;
   /** the song's JSON and samples, or null when the PNG carries no song */

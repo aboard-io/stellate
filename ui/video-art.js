@@ -67,7 +67,9 @@ const detect = (/** @type {Float32Array | number[]} */ buf, /** @type {number} *
     if (best >= lo && best < hi && strength(best) >= strength(best - 1) && strength(best) >= strength(best + 1)) { peaks.push(best); if (strength(best) > top) top = strength(best); }
   }
   if (!peaks.length || top < KA.CLEAR) return null;
-  const p = /** @type {number} */ (peaks.find(q => strength(q) >= 0.9 * top)), a = strength(p - 1), b = strength(p), c = strength(p + 1), den = a - 2 * b + c, off = den ? 0.5 * (a - c) / den : 0;
+  const p=peaks.find(q=>strength(q)>=.9*top);
+  if(p===undefined) return null;
+  const a = strength(p - 1), b = strength(p), c = strength(p + 1), den = a - 2 * b + c, off = den ? 0.5 * (a - c) / den : 0;
   const hz = rate / (p + Math.max(-1, Math.min(1, off)));
   return hz >= KA.LO_HZ * 0.9 && hz <= KA.HI_HZ * 1.1 ? { hz, clarity: Math.min(1, b) } : null;
 };
@@ -247,5 +249,42 @@ function paint(f,ctx,id,beat,first=0,period=0){
   ctx.drawImage(item.ctx.canvas,0,0);
   if(sheet.drawing!=null) W.S88Pictures.source(f,ctx,'drawing:'+sheet.drawing,beat,undefined,true);
 }
-W.S88PictureArt={words,paint,stroke,index,lyric,letters,faces,detect,target:(song,t,beat)=>phrase(song,t,beat).active?.n};
+// The chooser uses the same pen paths, advances and disk treatments.
+/** @param {string} face @param {string} text */
+function sample(face,text){
+  const ctx=W.S88Pictures.sheet(240,68),pt=W.S88App.paint;
+  const vector=['STROKE','BOLD','ITALIC'].indexOf(face);
+  if(vector>=0){
+    const mo=W.S88Motion,scene=mo.defScene();
+    scene.shapes=[mo.defShape('TEXT',{face:vector,h:98,fit:283,text})];
+    const frame=mo.render(scene,0,{width:240,height:68}),image=ctx.createImageData(240,68);
+    frame.px.forEach((ink,i)=>{if(ink) image.data[i*4+3]=255;});
+    ctx.putImageData(image,0,0);
+    return ctx.canvas;
+  }
+  const pen=faces.includes(face);
+  const draw=()=>{
+    ctx.clearRect(0,0,240,68);
+    ctx.save();
+    ctx.font=pen?'100px sans-serif':pt.font(face,100);
+    ctx.textBaseline='middle';
+    ctx.lineCap=ctx.lineJoin='round';
+    ctx.lineWidth=9;
+    const l=layout(ctx,text,{face}),k=Math.min(.44,218/l.total);
+    ctx.translate(120,34);ctx.scale(k,k);
+    let x=-l.total/2;
+    for(const part of l.ink){
+      ctx.save();ctx.translate(x+part.w/2,0);
+      if(part.path) ctx.stroke(part.path);
+      else pt.letter(ctx,face,part.c,0,0,100);
+      ctx.restore();x+=part.w;
+    }
+    ctx.restore();
+  };
+  if(!pen && document.fonts && !document.fonts.check(pt.font(face,100)))
+    void document.fonts.load(pt.font(face,100)).then(draw);
+  draw();
+  return ctx.canvas;
+}
+W.S88PictureArt={sample,words,paint,stroke,index,lyric,letters,faces,detect,target:(song,t,beat)=>phrase(song,t,beat).active?.n};
 })(window);

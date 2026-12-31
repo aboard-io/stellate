@@ -200,12 +200,26 @@ function plan(s, op, a) {
   if (lanes && lanes.length!==s.automation?.length) ops.push(O.set(['automation'],lanes));
   return ops;
 }
+/** @param {Song} song @param {string} op @param {CommandArgs} a */
+function refusal(song,op,a){
+  const target=String(a.address??a.target??'');
+  if(op==='set'){
+    const t=song.videoLab?.tracks.find(q=>target.startsWith('vid.lab.'+q.id+'.'));
+    const d=t && V.control(t,target);
+    if(!d) return msg('videolab-missing',{target});
+    const value=String(a.value).slice(0,60);
+    return msg(Reflect.get(d.owner,d.key)===a.value?'videolab-same':'videolab-value',{target,value});
+  }
+  const details=Object.entries(a).filter(([,v])=>typeof v!=='object')
+    .map(([k,v])=>k+' '+String(v).slice(0,60)).join(', ');
+  return msg('videolab-invalid',{command:'video.'+op,details});
+}
 /** @param {string} op @param {Record<string,string>} args @returns {CommandSpec} */
 const edit = (op, args) => ({
   id: 'video.' + op, args, writes: ['videoLab','automation'], icon: 'pVid',
   label: () => msg('videolab-' + op), tip: () => msg('videolab-' + op + '-tip'),
   when: (c, a) => !!plan(c.s, op, a).length,
-  whyNot: () => msg('videolab-invalid'),
+  whyNot: (c,a) => refusal(c.s,op,a),
   run: (c, a) => plan(c.s, op, a),
 });
 // A sheet keeps its existing vector strokes. The HD drawing above them
@@ -233,6 +247,7 @@ function attach(song,a){
   }
   if(slot>65535) return [];
   if(!paint.clip(song,slot)){
+    if(!paint.room(song)) return [];
     const pal=song.drawings?.motion.find(sc=>sc?.slot===slot)?.pal||paint.defPal();
     ops.push(...store.clipOps(song,slot,{name:store.pictureName(song),n:1,pal,data:'',
       fd:[store.frameTo(new Uint8Array(paint.FRAME_BYTES))]}));
@@ -247,7 +262,7 @@ function attach(song,a){
 C.defs('vid', [
   {id:'video.art',args:{track:'int',id:'int',action:'str'},writes:['videoLab','drawings'],icon:'pencil',
     label:()=>msg('videolab-art'),tip:()=>msg('videolab-art-tip'),
-    when:(c,a)=>!!attach(c.s,a).length,whyNot:()=>msg('videolab-invalid'),run:(c,a)=>attach(c.s,a)},
+    when:(c,a)=>!!attach(c.s,a).length,whyNot:(c,a)=>refusal(c.s,'art',a),run:(c,a)=>attach(c.s,a)},
   edit('preset', { track:'int', name:'str' }),
   edit('paint', { slot: 'int', sheet: 'obj' }),
   edit('track', { action: 'str', track: 'int?', name: 'str?', to: 'int?', source:'str?' }),

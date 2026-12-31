@@ -7,7 +7,9 @@ const song=()=>W.S88.song;
 /** @param {string} k */
 const say=k=>W.S88L10n.t('picture-'+k);
 /** @param {string} s */
-const nice=s=>s.slice(0,1)+s.slice(1).toLowerCase();
+const american=s=>s.replace(/olour/gi,'olor').replace(/osterise/g,'osterize').replace(/entre/g,'enter');
+/** @param {string} s */
+const nice=s=>american(s.charAt(0).toUpperCase()+s.slice(1).toLowerCase());
 /** @typedef {{key:string,label:string,min?:number,max:number,tip:string,list?:string[]}} Option */
 /** @param {number} slot @param {boolean} moving @param {HTMLElement} image
  * @param {HTMLCanvasElement} live @param {()=>void} paint */
@@ -19,8 +21,8 @@ function make(slot,moving,image,live,paint){
     photo.hold('',null);panel='';
   }
   if(moving && ma.ui().scene!==scene) C.exec('motion.scene',{value:scene});
-  const sc=/** @type {MotionScene|undefined} */ (ma.scene(s,scene));
-  const sh=/** @type {MotionShape|undefined} */ (ma.shape(s));
+  const sc=s.drawings?.motion[scene];
+  const sh=sc?.shapes[ma.sel(s)];
   const clip=pt.clip(s,slot);
   u.frame=Math.min(u.frame,Math.max(0,(clip?.n||1)-1));
   const face=moving?Number(sh?.face??0)-3:u.tool==='TEXT'?pt.text.get().face:-1;
@@ -33,12 +35,18 @@ function make(slot,moving,image,live,paint){
   const ctx=W.S88Pictures.sheet(pt.W,pt.H),canvas=ctx.canvas;
   canvas.className='va-canvas';
   image.append(canvas);
-  live.addEventListener('picture',()=>{canvas.hidden=A.playing();});
+  live.addEventListener('picture',()=>{canvas.hidden=A.playing() && !canvas.onpointermove;});
   /** @param {string} id @param {CommandArgs} args */
   function exec(id,args={}){
-    if(song()!==s) return;
+    if(song()!==s && (song().id!==s.id || !song().drawings?.clips[slot] || pt.ui().slot!==slot)){
+      paint();return;
+    }
+    const previous=photo.src;
     if(C.exec(id,args)){
-      if(id==='paint.photo.disk') delete photo.disk;
+      if(id==='paint.photo.disk'){
+        if(!photo.src || photo.src===previous) return;
+        delete photo.disk;
+      }
       if(id==='paint.photo.keep'){panel='';photo.hold('',null);}
     }
     paint();
@@ -46,7 +54,7 @@ function make(slot,moving,image,live,paint){
   /** @param {string} key @param {string} label @param {()=>unknown} go @param {string} [sign] @param {boolean} [on] */
   function button(key,label,go,sign='',on=undefined,tip=label){
     const b=h('button',{type:'button',class:'pl-b vp-action','data-k':prefix+key,'aria-label':label,
-      'aria-pressed':on==null?null:String(on),title:tip,'aria-description':tip,onclick:go},sign?'':label);
+      'aria-pressed':on==null?null:String(on),title:american(tip),'aria-description':american(tip),onclick:go},sign?'':label);
     if(sign) W.S88Icons.draw(b,sign,20);
     return b;
   }
@@ -58,9 +66,13 @@ function make(slot,moving,image,live,paint){
    * @param {number} max @param {(n:number)=>void} set @param {string[]} [list] */
   function range(id,label,value,min,max,set,list=undefined,tip=label){
     const address=prefix+id;
+    const dim=/^motion\.pose\.[xy]$/.test(id)?mo:/^paint\.move\.d?[xy]$/.test(id)?pt:null;
+    const span=dim && (id.endsWith('x')?dim.W:dim.H);
     const el=P.range({label:nice(label),id:address,song:address,min,max,value,step:1,
-      format:(/** @type {number} */ n)=>list?.[n]??String(n),set,done:paint});
-    el.title=tip;
+      ...(span?{parse:(/** @type {string} */ text)=>Math.round(parseFloat(text)*span/100)}:{}),
+      format:(/** @type {number} */ n)=>span?+(n*100/span).toFixed(1)+'%':
+        list?.[n]?(id==='track'||id==='sprite'?W.S88Settings.nice(list[n]):nice(list[n])):String(n),set,done:paint});
+    el.title=american(span?tip.replace('in pixels',say('percent')):tip);
     el.addEventListener('keydown',e=>{if(/^(Arrow|Home|End|Page)/.test(e.key)) paint();});
     return el;
   }
@@ -74,7 +86,7 @@ function make(slot,moving,image,live,paint){
   /** @param {string} id @param {string} value */
   function text(id,value){
     return h('input',{class:'p-field',title:C.tipOf(id),'aria-label':C.labelOf(id),'data-k':prefix+id,value,
-      onchange:(/** @type {Event} */ e)=>exec(id,{value:/** @type {HTMLInputElement} */(e.target).value})});
+      onchange:(/** @type {Event} */ e)=>{if(e.target instanceof HTMLInputElement) exec(id,{value:e.target.value});}});
   }
   /** @param {HTMLElement[]} list */
   function settings(list){
@@ -86,7 +98,7 @@ function make(slot,moving,image,live,paint){
   const data=ctx.createImageData(pt.W,pt.H);
   /** @param {Uint8Array} px @param {number[]} pal */
   function show(px,pal){
-    data.data.set(photo.maths.rgbaOf(px,pal));
+    photo.maths.rgbaOf(px,pal,data.data);
     ctx.putImageData(data,0,0);
   }
   /** @param {number} n */
@@ -128,7 +140,7 @@ function make(slot,moving,image,live,paint){
     }
   }
   canvas.onpointerdown=e=>{
-    if(panel==='photo'&&!moving || !canvas.isConnected || font && document.fonts && !document.fonts.check(font)) return;
+    if(canvas.onpointermove || panel==='photo'&&!moving || !canvas.isConnected || font && document.fonts && !document.fonts.check(font)) return;
     const r=canvas.getBoundingClientRect();
     /** @type {number[][]} */
     const pts=[];
@@ -139,13 +151,18 @@ function make(slot,moving,image,live,paint){
       preview(pts);
     };
     canvas.setPointerCapture(e.pointerId);
+    canvas.dataset['heldPlot']='1';
     point(e);
     const timer=!moving && tool?.hold?setInterval(()=>{
       const p=pts.at(-1);if(!p || !canvas.isConnected){clearInterval(timer);return;} p[2]=(p[2]||0)+1;preview(pts);
     },60):0;
-    const end=()=>{clearInterval(timer);canvas.onpointermove=canvas.onpointerup=canvas.onlostpointercapture=null;};
+    const end=()=>{
+      delete canvas.dataset['heldPlot'];
+      clearInterval(timer);
+      canvas.onpointermove=canvas.onpointerup=canvas.onlostpointercapture=null;
+    };
     canvas.onpointermove=point;
-    canvas.onlostpointercapture=()=>{end();preview();};
+    canvas.onlostpointercapture=()=>{end();paint();};
     canvas.onpointerup=p=>{
       end();point(p);
       if(!moving) return exec(tool?.cmd||'paint.stroke',{pts});
@@ -174,11 +191,11 @@ function make(slot,moving,image,live,paint){
       if(sh.kind==='TEXT') options.append(text('motion.text',sh.text));
       const pose=ma.poseNow(s);
       settings([...ma.poseOf(sh).map((/** @type {Option} */ q)=>option('motion.pose',q,pose[q.key])),
-        ...ma.propsOf(sh).map((/** @type {Option} */ q)=>{
+        ...ma.propsOf(sh).filter((/** @type {Option} */ q)=>q.key!=='face').map((/** @type {Option} */ q)=>{
           if(q.key==='clip'){
             const ids=pt.addresses(s).filter(i=>i!==slot && pt.clip(s,i));
             return range('sprite',q.label,ids.indexOf(sh.clip)+1,0,Math.max(1,ids.length),
-              n=>{const value=ids[n-1];if(value!=null) C.exec('motion.set',{key:'clip',value});},
+              n=>{const value=ids[n-1];if(value!=null) C.exec('motion.set',{key:'clip',value},{merge:prefix+'sprite.'+stamp});},
               ['–',...ids.map(i=>pt.clip(s,i)?.name||'')],q.tip);
           }
           return option('motion.set',q,typeof sh[q.key]==='string'?q.list?.indexOf(String(sh[q.key]))||0:Number(sh[q.key]||0));
@@ -206,11 +223,25 @@ function make(slot,moving,image,live,paint){
       lane.append(cmd('motion.pick',{value:i},'',nice(shape.kind),i===ma.sel(s)),line);foot.append(lane);
     });
   }else{
-    for(const q of pt.tools) tools.append(button('paint.tool.'+q.key,nice(q.name),()=>{
-      panel='';setting=0;exec('paint.tool',{key:q.key});
-    },q.icon,!panel && q.key===u.tool,q.tip));
-    for(const [k="",sign] of [['brush','pickup'],['color','palette'],['cycle','loop'],['photo','vidCapture']])
-      tools.append(button('panel.'+k,say(k),()=>{panel=panel===k?'':k;setting=0;paint();},sign,panel===k));
+    const groups=[
+      ['DRAW','AIRBRUSH','SHADE','FILL','DITHER','GRADIENT'],
+      ['LINE','CURVE','BOX','SOLIDBOX','OVAL','SOLIDOVAL','SHAPE','TEXT'],
+      ['BRUSH','MOVE','brush'],['photo'],['PICK','color','cycle']
+    ];
+    /** @type {Record<string,string>} */
+    const signs={
+      SHADE:'paintShade',BRUSH:'paintGrab',MOVE:'paintFly',brush:'paintBrush',
+      photo:'paintPhoto',color:'palette',cycle:'loop'
+    };
+    for(const group of groups) group.forEach((key,i)=>{
+      const q=pt.toolOf(key);
+      const b=q?button('paint.tool.'+key,nice(q.name),()=>{
+        panel='';setting=0;exec('paint.tool',{key});
+      },signs[key]||q.icon,!panel && key===u.tool,q.tip):
+        button('panel.'+key,say(key),()=>{panel=panel===key?'':key;setting=0;paint();},signs[key],panel===key);
+      if(!i && group!==groups[0]) b.classList.add('va-break');
+      tools.append(b);
+    });
     const opts=(tool?.opts||[]).map(q=>option('paint.opt',q,pt.optsOf(u.tool)[q.key]??q.def));
     const brushes=range('brush',say('brush'),u.brush,pt.custom?-1:0,pt.BRUSHES.length-1,
       n=>C.exec('paint.brush',{value:n}),pt.BRUSHES.map(b=>nice(b[0])));
@@ -224,7 +255,7 @@ function make(slot,moving,image,live,paint){
     }else if(panel==='color'){
       const picker=h('input',{type:'color',title:say('color'),'data-k':prefix+'colour',
         value:'#'+(pal[u.fg]??0).toString(16).padStart(3,'0').replace(/./g,'$&$&'),
-        onchange:(/** @type {Event} */ e)=>exec('paint.colour',{k:u.fg,value:parseInt(/** @type {HTMLInputElement} */(e.target).value.replace(/^#(.).(.).(.).$/,'$1$2$3'),16)})});
+        onchange:(/** @type {Event} */ e)=>{if(e.target instanceof HTMLInputElement) exec('paint.colour',{k:u.fg,value:parseInt(e.target.value.replace(/^#(.).(.).(.).$/,'$1$2$3'),16)});}});
       options.append(picker,cmd('paint.exchange',{},'random'),
         range('bg',C.labelOf('paint.bg'),u.bg,0,255,n=>C.exec('paint.bg',{value:n}),undefined,C.tipOf('paint.bg')),
         ...[0,1,2].map(gun=>range('gun.'+gun,C.labelOf('paint.gun',{gun}),(pal[u.fg]??0)>>(8-gun*4)&15,0,15,
@@ -254,7 +285,8 @@ function make(slot,moving,image,live,paint){
         return {w,h,data:read.getImageData(0,0,w,h).data};
       }
       function pickFile(){
-        const file=/** @type {HTMLInputElement} */ (h('input',{type:'file',accept:'image/png,image/jpeg,image/webp'}));
+        const file=document.createElement('input');
+        file.type='file';file.accept='image/png,image/jpeg,image/webp';
         file.onchange=async()=>{
           const f=file.files?.[0];if(!f||!/^image\/(png|jpeg|webp)$/.test(f.type)) return;
           const img=new Image();img.src=URL.createObjectURL(f);
@@ -265,16 +297,21 @@ function make(slot,moving,image,live,paint){
         };file.click();
       }
       options.append(button('disk',say('disk'),async()=>{
-        const photos=/** @type {{id:string,file:string,name:string,title:string,author:string,cat:string,licence:string}[]} */ (await (await fetch('photos/index.json')).json());
+        /** @type {{id:string,file:string,name:string,title:string,author:string,cat:string,licence:string}[]} */
+        const photos=await (await fetch('photos/index.json')).json();
         if(!canvas.isConnected) return;
         const stock=photo.disk=new Map();
         disk.replaceChildren();
         for(const cat of new Set(photos.map(q=>q.cat))){
           disk.append(h('h3',null,nice(cat)));
           for(const q of photos) if(q.cat===cat){
-            const img=/** @type {HTMLImageElement} */ (h('img',{src:'photos/'+q.file,alt:q.name}));
+            const img=document.createElement('img');
+            img.src='photos/'+q.file;img.alt=q.name;
             stock.set(q.id,{name:q.name,read:()=>pixels(img)});
-            const b=button('photo.disk.'+q.id,nice(q.name),()=>exec('paint.photo.disk',{id:q.id}),'',undefined,
+            const b=button('photo.disk.'+q.id,nice(q.name),async()=>{
+              if(!img.complete) await img.decode().catch(()=>{});
+              if(img.naturalWidth && b.isConnected && photo.disk===stock) exec('paint.photo.disk',{id:q.id});
+            },'',undefined,
               [q.title,q.author,q.licence].filter(Boolean).join(' · '));
             b.prepend(img);disk.append(b);
           }
@@ -291,9 +328,9 @@ function make(slot,moving,image,live,paint){
     }else if(u.tool==='TEXT'){
       const tx=pt.text.get();
       options.append(text('paint.text.words',tx.words),cmd('paint.text.brush',{},'pickup'));
-      settings(['face','size','outline','shadow'].map((key,i)=>option('paint.text.'+key,{
-        key,label:key,tip:C.tipOf('paint.text.'+key),min:i===1?7:0,max:[19,100,3,8][i]??1,
-        ...(i===0?{list:pt.text.faces()}:{})},Reflect.get(tx,key),false)));
+      settings(['size','outline','shadow'].map((key,i)=>option('paint.text.'+key,{
+        key,label:key,tip:C.tipOf('paint.text.'+key),min:i===0?7:0,max:[100,3,8][i]??1
+      },Reflect.get(tx,key),false)));
     }else if(u.tool==='MOVE'){
       options.append(cmd('paint.move.draw',{},'scene'),range('preset',say('bank'),pt.move.pre(),0,pt.move.PRESETS.length-1,
         n=>C.exec('paint.move.preset',{value:n}),pt.move.PRESETS.map(q=>nice(q.name))));
@@ -306,6 +343,21 @@ function make(slot,moving,image,live,paint){
       cmd('paint.addFrame',{},'plus'),cmd('paint.removeFrame',{},'trash'),cmd('paint.clear',{},'del'),
       range('beats',say('beats'),clip?.beats||0,0,16,n=>C.exec('paint.beats',{value:n},{merge:'loop'+stamp}),pt.beatLabels));
     for(let i=0;i<(clip?.n||0);i++) foot.append(cmd('paint.frame',{value:i},'',String(i+1),i===u.frame));
+  }
+  if(moving?sh?.kind==='TEXT':!panel && u.tool==='TEXT'){
+    const id=moving?'motion.set':'paint.text.face';
+    const selected=moving?sh?.face??0:pt.text.get().face;
+    const names=moving?['STROKE','BOLD','ITALIC',...A.drawings.FONTS]:pt.text.faces();
+    const grid=h('div',{class:'ff-seg vp-seg va-faces',role:'group','aria-label':say('face')});
+    names.forEach((name,value)=>{
+      const label=nice(name);
+      const b=button(id+'.face.'+value,say('face')+' · '+label,()=>{
+        if(selected!==value) exec(id,moving?{key:'face',value}:{value});
+      },'',selected===value);
+      b.replaceChildren(W.S88PictureArt.sample(name,label));
+      grid.append(b);
+    });
+    foot.append(grid);
   }
   preview();
   return {tools,options,foot};

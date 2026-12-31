@@ -10,12 +10,20 @@ const H=host.boot();
 await H.ready;
 /** @typedef {{drawings:unknown,videoLab:{sheets:Record<number,{drawing:number,frames:object[][]}>}}} Song */
 /** @typedef {{S88C:{exec(id:string,args:object):boolean,can(id:string,args:object):boolean,whyNot(id:string,a:object):string},
- * S88:{song:Song},S88Doc:{undo():void,redo():void},S88Schema:{validate(s:Song):string[]},
+ * S88:{song:Song},S88Doc:{undo():void,redo():void,history:{ops:{op:string,path:(number|string)[],items?:unknown[]}[]}[]},
+ * S88L:{songPNG():Promise<Uint8Array>},S88PNG:{importSong(p:Uint8Array):Promise<{json:string}>},S88Schema:{validate(s:Song):string[]},
  * S88VideoLab:{defaults(k:object):object,kinds:{words:object}},
- * S88App:{motion:{core:{KINDS:string[]}},drawings:{picture(s:Song,k:number,t:number):{px:Uint8Array},nextPicture(s:object):number},
+ * S88App:{motion:{core:{KINDS:string[]}},drawings:{frameTo(p:Uint8Array):string,frameFrom(s:string):Uint8Array,picture(s:Song,k:number,t:number):{px:Uint8Array},nextPicture(s:object):number},
  * paint:{photo:{disk?:Map<string,object>,name:string},addresses(s:Song):number[],strokeOn(s:Song,a:object):Uint8Array,frameOf(s:Song,k:number,t:number):Uint8Array,
  * clip(s:Song,k:number):{n:number},typeset(i:number,size:number,text:string):{mask:Uint8Array},custom:{w:number}}}}} Studio */
-const studio=/** @type {Studio} */ (/** @type {unknown} */(window));
+/** @param {unknown} w @returns {asserts w is Studio} */
+function loaded(w){
+  assert.ok(w && typeof w==='object');
+  for(const key of ['S88C','S88','S88App','S88Doc','S88Schema','S88VideoLab']) assert.ok(key in w);
+}
+/** @type {unknown} */
+const studio=window;
+loaded(studio);
 const {S88C:C,S88:M,S88App:A,S88Doc:D,S88Schema:S}=studio;
 const pt=A.paint;
 /** @param {string} id */
@@ -62,6 +70,16 @@ run('paint.move.steps',{value:3});
 undo('paint.move.draw',{});
 assert.equal(pt.clip(M.song,slot).n,3);
 undo('paint.addFrame',{});
+const add=D.history.at(-1)?.ops;
+assert.ok(add);
+assert.ok(add.some(o=>o.op==='splice' && o.path.join('.')==='drawings.clips.'+slot+'.fd' && o.items?.length===1));
+assert.ok(!add.some(o=>o.path.length<4));
+const saved=await studio.S88PNG.importSong(await studio.S88L.songPNG());
+assert.deepEqual(JSON.parse(saved.json).drawings,M.song.drawings);
+const noisy=Uint8Array.from({length:1920*1080},(_,i)=>i%251);
+const raw=A.drawings.frameTo(noisy);
+assert.ok(raw.length<noisy.length*1.34);
+assert.deepEqual(A.drawings.frameFrom(raw),noisy);
 undo('paint.removeFrame',{});
 undo('paint.colour',{k:1,value:0xf31});
 undo('paint.beats',{value:3});
@@ -113,7 +131,10 @@ const reserved={videoLab:{tracks:[{clips:[{source:'drawing:8'}],signals:[{source
 assert.equal(A.drawings.nextPicture(reserved),10);
 const fake={S88App:A};
 runInNewContext(readFileSync('ui/video-art.js','utf8'),{window:fake,Intl});
-const art=/** @type {typeof fake & {S88PictureArt:{detect(t:Float32Array,r:number):{hz:number}|null,words(f:object,ctx:object,style:object,b:number):void}}} */(fake).S88PictureArt;
+/** @param {unknown} w @returns {asserts w is {S88PictureArt:{detect(t:Float32Array,r:number):{hz:number}|null,words(f:object,ctx:object,style:object,b:number):void}}} */
+function hasArt(w){assert.ok(w && typeof w==='object' && 'S88PictureArt' in w);}
+hasArt(fake);
+const art=fake.S88PictureArt;
 const tone=Float32Array.from({length:2048},(_,i)=>Math.sin(i*440*2*Math.PI/48000));
 assert.ok(Math.abs((art.detect(tone,48000)?.hz??0)-440)<1);
 assert.equal(art.detect(tone.fill(0),48000),null);

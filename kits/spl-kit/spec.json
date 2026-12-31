@@ -7487,6 +7487,7 @@
     "paint.brushHandle": [],
     "paint.brushOutline": [],
     "paint.brushTurn": [],
+    "paint.brushUndo": [],
     "paint.clear": [],
     "paint.colour": [
       "colour",
@@ -7592,12 +7593,16 @@
     "paint.new": [
       "copy"
     ],
+    "paint.onion": [],
     "paint.opt": [
       "key",
       "value"
     ],
     "paint.palette": [
       "value"
+    ],
+    "paint.photo.disk": [
+      "id"
     ],
     "paint.photo.drop": [],
     "paint.photo.import": [],
@@ -10899,6 +10904,11 @@
       "syllable",
       "to",
       "track"
+    ],
+    "video.art": [
+      "track",
+      "id",
+      "action"
     ],
     "video.clip": [
       "action",

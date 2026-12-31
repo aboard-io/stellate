@@ -469,6 +469,19 @@
    "see": [
     "video.clip"
    ]
+  },
+  "video.art": {
+   "about": "Opens a painting or motion scene on a clip or a Paint stage.",
+   "args": {
+    "track": "The video track ID.",
+    "id": "The clip or stage ID.",
+    "action": "Use `paint` for a painting or `motion` for a keyframe timeline."
+   },
+   "example": "video.track action=\"add\" source=\"paint:0\"\nvideo.art track=1 id=2 action=\"motion\"",
+   "see": [
+    "video.clip",
+    "video.paint"
+   ]
   }
  },
  "about": "Picture tracks play timed clips through VideoLab. The film commands edit a sequence of scenes that a clip can show.",

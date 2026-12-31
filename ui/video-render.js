@@ -245,14 +245,24 @@ function device(gl){
       }
       last=frame.frame;previous=frame.beat;
       if(frame.replay) return null;
+      return protect(composite);
+    }
+    /** @param {HTMLCanvasElement} source */
+    function television(source){
+      upload(overlay,source);
+      return protect(overlay);
+    }
+    /** @param {Target} composite */
+    function protect(composite){
       // Presentation time never follows a seek. Keep the sample before
       // the window, even across a resize or a change of song.
       const now=frame.making?(times.at(-1)??-40)+40:W.performance?.now()??Date.now();
       while(times.length>1 && (times[1]??now)<now-1000) times.shift();
-      if(times.length>=32) return present();
+      frame.deferred=times.length>=32;
+      if(frame.deferred) return present();
       times.push(now);
       count=times.length;
-      pass('measure',stats,composite,frame);
+      pass('measure',stats,composite,frame,empty,safe.now);
       pass('guard',hold,stats,frame);
       pass('final',flip(safe),composite,frame,hold,safe.then);
       // Replace a rejected candidate with the previous emitted row.
@@ -266,7 +276,7 @@ function device(gl){
     function dispose(){
       for(const a of allocated){gl.deleteTexture(a.tex);gl.deleteFramebuffer(a.fb);}
     }
-    return {run,dispose,checkpoint,inherit};
+    return {run,television,dispose,checkpoint,inherit};
   }
   return {setup,programs};
 }
@@ -287,12 +297,18 @@ function get(){
   return gpu ||= device(context);
 }
 /** @param {PictureFrame} f */
-function draw(f){
+function pathFor(f){
   const d=get();
   if(!d) return null;
   let path=paths.get(f);
   if(!path) paths.set(f,path=d.setup(f));
-  return path.run();
+  return path;
+}
+/** @param {PictureFrame} f */
+function draw(f){return pathFor(f)?.run()??null;}
+/** @param {PictureFrame} f @param {HTMLCanvasElement} source */
+function television(f,source){
+  return pathFor(f)?.television(source);
 }
 /** @param {PictureFrame} f */
 function release(f){paths.get(f)?.dispose(); paths.delete(f);}
@@ -306,5 +322,5 @@ function transfer(old,next){
   }
   release(old);
 }
-W.S88PictureGPU={plan,draw,release,transfer,lost:()=>!!context?.isContextLost(),compile:()=>Array.from(get()?.programs.keys()||[])};
+W.S88PictureGPU={television,plan,draw,release,transfer,lost:()=>!!context?.isContextLost(),compile:()=>Array.from(get()?.programs.keys()||[])};
 })(window);

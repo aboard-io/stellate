@@ -476,7 +476,6 @@ Generated from `credits.json`. Full license texts and media notices live in [Ope
 | [Blender](https://github.com/blender/blender) | GPL-3.0-or-later | build | Renders 3D hardware parts and shapes the grand piano case mesh. |
 | [FFmpeg](https://ffmpeg.org/) | LGPL-2.1-or-later | build | Encodes archive video clips and decodes reference audio offline. |
 | [libwebp](https://developers.google.com/speed/webp) | BSD-3-Clause | build | Compresses rendered control art and thumbnails to WebP. |
-| [stb (stb_truetype.h)](https://github.com/nothings/stb) | MIT OR Unlicense | build | Rasterizes outline fonts into the baked video type ROM. |
 | [music21](https://github.com/cuthbertLab/music21) | BSD-3-Clause | build | Converts study MIDI and MusicXML scores into SPL measures. |
 | [NumPy](https://numpy.org/) | BSD-3-Clause | build, training | Computes array math for sample banks, wave tables, and acoustic fitting. |
 | [SciPy](https://scipy.org/) | BSD-3-Clause | build, training | Provides signal processing and optimization for instrument fitting. |

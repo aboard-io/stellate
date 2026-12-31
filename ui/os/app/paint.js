@@ -80,7 +80,7 @@ PT.putOps = (s, slot, k, px) => {
     fd[k] = enc; return vid.clipOps(s, slot, Object.assign({}, c, { data: '', fd, n: fd.length }));
   }
   if (k < c.n) return c.fd[k] === enc ? [] : vid.setOps(s, ['clips', slot, 'fd', k], enc);
-  return vid.then(s, vid.setOps(s, ['clips', slot, 'fd'], c.fd.concat([enc])), t => vid.setOps(t, ['clips', slot, 'n'], c.n + 1));
+  return PT.room(s)?vid.clipOps(s,slot,{...c,fd:[...c.fd,enc],n:c.n+1}):[];
 };
 // frames as one op: the clip with frames put in place (MOVE, which draws in many at once). px: frame -> pixels
 PT.putManyOps = (s, slot, px) => {
@@ -100,7 +100,6 @@ PT.builtin = i => made[i] || (made[i] = (PT.BRUSHES[i][2] ? R.square : R.round)(
 /** @type {RasterBrush | null} */
 PT.custom = null;
 PT.brushFrames = [];
-PT.setCustom = (br, frames) => { PT.brushFrames = frames || (br ? [br] : []); PT.custom = br; PT.ui().brush = br ? -1 : 1; };
 PT.brush = () => { const u = PT.ui(); return u.brush < 0 && PT.custom ? PT.custom : PT.builtin(clamp(u.brush | 0, 0, PT.BRUSHES.length - 1)); };
 // the draw modes (raster.js R.stamp): COLOUR (the brush's shape in the colour), MATTE (its own colours, its key out),
 // REPLACE (all of it, the key too)
@@ -200,7 +199,7 @@ const beatSlot = (/** @type {CommandArgs} */ a) => a.slot == null ? PT.ui().slot
 const has = (/** @type {CommandCtx} */ c) => !!PT.clip(c.s, PT.ui().slot);
 const nFrames = (/** @type {CommandCtx} */ c) => PT.frames(c.s, PT.ui().slot);
 const optSpec = (/** @type {unknown} */ k) => { const t = PT.toolOf(PT.ui().tool); return ((t && t.opts) || []).find(q => q.key === k) || null; };
-const frameRoom = (/** @type {CommandCtx} */ c) => nFrames(c)<vid.CLIP_FRAMES && (PT.ui().slot>=vid.CLIP_SLOTS || PT.room(c.s));
+const frameRoom = (/** @type {CommandCtx} */ c) => nFrames(c)<vid.CLIP_FRAMES && PT.room(c.s);
 function selectPainting(/** @type {number} */ slot) {
   const u=PT.ui();
   if (slot!==u.slot) u.stencil=[];
@@ -234,7 +233,8 @@ C.defs('vid', [
     run: (c, a) => vid.setOps(c.s, ['clips', beatSlot(a), 'beats'], clamp(a.value | 0, 0, 16)) },
   { id:'paint.new',args:{copy:'int?'},label:'NEW PAINTING',icon:'plus',
     tip:(c,a)=>a.copy?'Copy all frames and colours into a new painting':'Make an independent painting for the sequence',
-    when:(c,a)=>!a.copy || has(c),whyNot:'Draw a picture before copying it',gen:()=>({}),
+    when:(c,a)=>(!a.copy || has(c)) && PT.room(c.s,a.copy?nFrames(c):1),
+    whyNot:(c,a)=>a.copy&&!has(c)?'Draw a picture before copying it':'The clip memory is full',gen:()=>({}),
     run:(c,a)=>{
       const slot=vid.nextPicture(c.s), source=a.copy && PT.clip(c.s,PT.ui().slot);
       const name=vid.pictureName(c.s,source?source.name:undefined);
@@ -255,8 +255,8 @@ C.defs('vid', [
   { id: 'paint.addFrame', args: {}, label: 'ADD A FRAME', short: '+ FRAME', icon: 'plus', tip: 'A copy of this frame after it: the next page of the animation',
     when: c => has(c) && frameRoom(c), whyNot: c => !has(c) ? 'Paint something first' : nFrames(c) >= vid.CLIP_FRAMES ? 'A picture has 64 frames at most' : 'The clip memory is full',
     gen: c => has(c) && frameRoom(c) ? {} : null,
-    run: c => { const u = PT.ui(), cl = /** @type {VidClip} */ (PT.clip(c.s, u.slot)), cur = PT.frameOf(c.s, u.slot, u.frame) || blank();
-      const fd = cl.fd && cl.fd.length === cl.n ? cl.fd.slice() : (vid.clipFrames(cl) || []).map(vid.frameTo); fd.splice(u.frame + 1, 0, vid.frameTo(cur)); u.frame++;
+    run: c => { const u = PT.ui(), cl = /** @type {VidClip} */ (PT.clip(c.s, u.slot));
+      const fd = cl.fd && cl.fd.length === cl.n ? cl.fd.slice() : (vid.clipFrames(cl) || []).map(vid.frameTo); fd.splice(u.frame + 1, 0, fd[u.frame]??vid.frameTo(blank())); u.frame++;
       return vid.clipOps(c.s, u.slot, Object.assign({}, cl, { data: '', fd, n: fd.length })); } },
   { id: 'paint.removeFrame', args: {}, label: 'REMOVE THIS FRAME', short: '- FRAME', icon: 'trash', tip: 'Take this frame out of the picture',
     when: c => nFrames(c) > 1, whyNot: 'The picture\'s last frame stays. CLEAR empties it', gen: c => nFrames(c) > 1 ? {} : null,

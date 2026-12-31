@@ -42,6 +42,7 @@ Table: Commands on this page
 | [`film.thingSwap`](#film-thingswap) | Puts another thing in the place of one. |
 | [`film.trim`](#film-trim) | Shortens or extends a thing at either end. |
 | [`film.words`](#film-words) | Sets what stands over the start of the film and over its end. |
+| [`video.art`](#video-art) | Opens a painting or motion scene on a clip or a Paint stage. |
 | [`video.clip`](#video-clip) | Edits a clip in beats from the start of the song. |
 | [`video.paint`](#video-paint) | Stores a drawing and its animation frames. |
 | [`video.preset`](#video-preset) | Replaces the stages on one picture track. |
@@ -996,6 +997,34 @@ GOOD NIGHT
 ```
 
 See also: [`film.look`](cmd-video.md#film-look).
+
+## video.art
+
+```text
+video.art track=WHOLE id=WHOLE action=TEXT
+```
+
+Opens a painting or motion scene on a clip or a Paint stage.
+
+Table: Arguments of video.art
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | Yes |  |  | The video track ID. |
+| `id` | whole number | Yes |  |  | The clip or stage ID. |
+| `action` | string | Yes |  |  | Use `paint` for a painting or `motion` for a keyframe timeline. |
+
+```spl alone
+video.track action="add" source="paint:0"
+video.art track=1 id=2 action="motion"
+```
+
+```result
+song.videoLab.sheets: added {"0":{"period":1,"frames":[[]],"drawing":8}}
+song.drawings: added a map
+```
+
+See also: [`video.clip`](cmd-video.md#video-clip), [`video.paint`](cmd-video.md#video-paint).
 
 ## video.clip
 

@@ -2265,6 +2265,7 @@ This index lists every function, library function, command and block word of SPL
 - [paint.brushHandle](cmd-paint.md#paint-brushhandle), Paint commands
 - [paint.brushOutline](cmd-paint.md#paint-brushoutline), Paint commands
 - [paint.brushTurn](cmd-paint.md#paint-brushturn), Paint commands
+- [paint.brushUndo](cmd-paint.md#paint-brushundo), Paint commands
 - [paint.clear](cmd-paint.md#paint-clear), Paint commands
 - [paint.colour](cmd-paint.md#paint-colour), Paint commands
 - [paint.copyColour](cmd-paint.md#paint-copycolour), Paint commands
@@ -2302,8 +2303,10 @@ This index lists every function, library function, command and block word of SPL
 - [paint.move.x](cmd-paint.md#paint-move-x), Paint commands
 - [paint.move.y](cmd-paint.md#paint-move-y), Paint commands
 - [paint.new](cmd-paint.md#paint-new), Paint commands
+- [paint.onion](cmd-paint.md#paint-onion), Paint commands
 - [paint.opt](cmd-paint.md#paint-opt), Paint commands
 - [paint.palette](cmd-paint.md#paint-palette), Paint commands
+- [paint.photo.disk](cmd-paint.md#paint-photo-disk), Paint commands
 - [paint.photo.drop](cmd-paint.md#paint-photo-drop), Paint commands
 - [paint.photo.import](cmd-paint.md#paint-photo-import), Paint commands
 - [paint.photo.keep](cmd-paint.md#paint-photo-keep), Paint commands
@@ -3759,6 +3762,7 @@ This index lists every function, library function, command and block word of SPL
 - [verse.weigh](cmd-lesson-words.md#verse-weigh), Word and sign commands
 - [vespers](lib-classics.md#vespers), The classics library
 - [video_view](lib-sdk.md#video-view), The sdk library
+- [video.art](cmd-video.md#video-art), Video commands
 - [video.clip](cmd-video.md#video-clip), Video commands
 - [video.paint](cmd-video.md#video-paint), Video commands
 - [video.preset](cmd-video.md#video-preset), Video commands
