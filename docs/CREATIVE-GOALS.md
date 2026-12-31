@@ -89,7 +89,9 @@ Open `#lab:genre-studio/in` and choose **Edit genre**. The [recipe compiler](../
 
 **Hear arrangement** plays a temporary song. The first edit to a generated pattern keeps that take’s motif for its player. A variation changes how a section uses the pattern. Editing the pattern updates every use. During playback the last good take keeps playing while the next take builds. Only the newest result enters the next-bar queue. Selecting a named patch or kit pins that player’s choice across takes. **Save genre** keeps the reusable source under Yours. **Compile to Arrange** replaces the song with this take after confirmation. Edits in Arrange belong to that song. Compiling again does not merge those edits into the genre.
 
-Run `node tools/rehearse.mjs genre-recipe` to measure what changes in the rendered score, including save and reload. Run `node tools/compose/rehearse-genre-recipe.mjs --catalog` to check placement keys and controls across the catalog as well.
+Command Graph's `compileMap` binds live placements and a stable view plan. Atlas maps the genre role to the shared pattern editor. Stellate chooses the musical roles, pitches, ranges, defaults, section rules and transformations. Command Graph's `createPreview` discards stale builds. Stellate owns the next-bar audio handoff and the single temporary undo step. See [Compiling a workspace](LIBRARY.md#compile-a-workspace-for-a-task) for an example outside music.
+
+Run `node tools/compose/rehearse-genre-recipe.mjs --engine` to compare a live instrument swap with unchanged playback in the browser audio engine. Run `node tools/rehearse.mjs genre-recipe` to measure what changes in the rendered score, including save and reload. Run `node tools/compose/rehearse-genre-recipe.mjs --catalog` to check placement keys and controls across the catalog as well.
 
 ### Studying a compiled score
 

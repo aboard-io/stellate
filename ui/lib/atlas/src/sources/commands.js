@@ -10,7 +10,15 @@ import { fromRows } from './rows.js';
 /** @type {typeof import('../../../../../types/index.js').fromCommands} */
 function fromCommands(source, options = {}) {
   const commandMap = 'read' in source ? source : createCommandMap(source, options);
-  const views = options.views;
+  // Keep the plan portable. Resolve renderer functions locally and scope by
+  // current group membership, so new controls appear without a remount.
+  const renderers = options.renderers;
+  /** @type {readonly import('../../../../../types/command-map.js').CommandView[] | undefined} */
+  const views = options.views ?? ('read' in source ? source.viewPlan?.map(({ key, label, tip, groups, role }) => ({
+    ...role && renderers && Object.hasOwn(renderers, role) && renderers[role],
+    key, label, ...tip !== undefined && { tip },
+    ...groups && { select: (/** @type {MapItem} */ item) => groups.includes(item.group) },
+  })) : undefined);
   /** @type {Map<string,CommandMap>} */ const scopes = new Map();
   for (const v of views || []) {
     if (!v.key || scopes.has(v.key)) throw Error('Expected a unique command view key, got ' + v.key);
@@ -38,7 +46,7 @@ function fromCommands(source, options = {}) {
   const data = fromRows(rows(), { group: row => row.group ? [row.group] : [], data: row => row.data });
   const stop = commandMap.subscribe(() => data.set(rows()));
   let active = true;
-  return Object.assign(data, { commandMap, commandView, close() { if (active) { active = false; stop(); } } });
+  return Object.assign(data, { commandMap, commandViews: views, commandView, close() { if (active) { active = false; stop(); } } });
 }
 
 export { fromCommands };

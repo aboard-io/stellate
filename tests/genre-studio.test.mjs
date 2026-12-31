@@ -20,10 +20,10 @@ const container=new Node('div'), before=JSON.stringify(M.song);
 let studio,hand,arranged=false;
 window.confirm=()=>true;
 window.S88Hold={start(e,gesture){hand=gesture;return true;}};
-function open(canvas,map,{views,open}){
+function open(canvas,map,{renderers,open}){
   studio=map;
-  const source=fromCommands(map,{views});
-  const body=views[0].mount(canvas,source.commandView(open[0]));
+  const source=fromCommands(map,{renderers});
+  const body=source.commandViews[0].mount(canvas,source.commandView(open[0]));
   return {destroy(){body.close();source.close();}};
 }
 const A=window.S88App;

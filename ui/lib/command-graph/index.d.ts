@@ -633,3 +633,33 @@ export interface CommandMap {
 export function createCommandMap(source: CommandMapSource, options?: CommandMapOptions): CommandMap;
 /** A live view in map order. Selection controls presentation. The host enforces permissions. */
 export function selectCommands(map: CommandMap, select: readonly string[] | ((item: MapItem) => boolean)): CommandMap;
+
+// ---- Host compiler hooks. Plans contain data only. Renderers attach outside the map.
+export interface MapViewPlan {
+  readonly key: string;
+  readonly label: string;
+  readonly tip?: string;
+  /** Omit to expose the whole projection. An empty list selects nothing. */
+  readonly groups?: readonly string[];
+  /** Optional host-defined renderer name, independent of the view's identity. */
+  readonly role?: string;
+}
+export interface MapCompiler {
+  /** Pure projection of current source evidence. Never run a command here. */
+  project(): readonly MapPlacement[];
+  /** Stable for this mount. By default, one view for each initial public group. */
+  views?: readonly MapViewPlan[];
+}
+export interface CompiledMap extends CommandMap { readonly viewPlan: readonly MapViewPlan[] }
+export function compileMap(source: CommandMapSource | ((options: CommandMapOptions) => CommandMap), spec: MapCompiler): CompiledMap;
+export interface Preview<Input> {
+  request(input: Input): Promise<void>;
+  cancel(): void;
+  /** Completion of all requests made so far, including skipped ones. */
+  settled(): Promise<void>;
+}
+export function createPreview<Input, Output>(hooks: {
+  build(input: Input): Output | Promise<Output>;
+  publish(output: Output, input: Input): void;
+  failed(error: unknown, input: Input): void;
+}): Preview<Input>;

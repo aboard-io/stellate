@@ -921,14 +921,13 @@ const Doc = window.S88Doc, M = window.S88;
 /** @type {{ entry: any, future: any[], song: any, track: number, pad: number, sel: any, at: number, bar: number, where: string, i: number | null, ran: boolean, still?: number } | null} */
 let HEARD = null;
 let hearGen = 0, hearEnding = false;
-let building = Promise.resolve();
 /** @type {{ i: number | null } | null} */
 let pending = null;
-A.designGenreSettled = () => building;
+
 const whereHear = () => U.page + ':' + (U.design.tool | 0);
 /** the song as it was before HEAR: the audition's undo step taken back, and only that */
 const hearEnd = () => {
-  ++hearGen; pending = null;
+  preview?.cancel(); pending = null;
   const h = HEARD; if (!h || hearEnding) return false;
   HEARD = null; hearEnding = true;
   try {
@@ -953,7 +952,7 @@ function hearStart(song, name, i, keep) {
   const running = !!h || A.playing() || A.chart().state === 'PLAYING';
   const was = h || { future: Doc.future.slice(), song: M.song, track: U.track, pad: U.pad | 0, sel: U.roll.sel, at: U.arrange.at | 0, bar: Math.floor((T?.posSteps || 0) / 16) };
   const label = keep ? 'NEW ' + name + ' SONG' : 'HEAR ' + name;
-  const merge = h ? h.entry.merge : 'genre-preview:' + hearGen;
+  const merge = h ? h.entry.merge : 'genre-preview:' + (++hearGen);
   if (!Doc.load(song, { undoable: true, label, merge })) throw Error('Could not play it');
   const entry = Doc.history[Doc.history.length - 1];
   if (keep) { entry.label = label; HEARD = null; }
@@ -978,31 +977,34 @@ function refreshHear() {
   const target = pending || HEARD;
   if (target) void cue(target.i);
 }
+const makePreview = () => window.S88CommandGraph.createPreview({
+  build: (/** @type {{i: number | null, keep: boolean}} */ request) => sketchSong(request.i),
+  publish(song, { i, keep }) {
+    pending = null;
+    const name = /** @type {BandGenre} */ (draft()).name;
+    const announce = !HEARD || HEARD.i !== i;
+    hearStart(song, name, i, keep);
+    if (announce && !keep) Host.say(i == null ? 'Hearing ' + name + ', seed ' + D().gseed : 'Hearing section ' + (i + 1) + ' looped');
+  },
+  failed(error) {
+    pending = null;
+    Host.say("Couldn't hear it: " + (error instanceof Error ? error.message : error));
+  },
+});
+/** @type {ReturnType<typeof makePreview> | undefined} */
+let preview;
+A.designGenreSettled = () => preview?.settled() || Promise.resolve();
 /** @param {number | null} section @param {boolean} [keep] */
 function cue(section, keep = false) {
-  const gen = ++hearGen;
   const i = section == null || !inSecs(section) ? null : section;
   pending = { i };
-  building = building.then(async () => {
-    if (gen !== hearGen) return;
-    try {
-      const song = await sketchSong(i);
-      if (gen !== hearGen) return;
-      const name = /** @type {BandGenre} */ (draft()).name;
-      const announce = !HEARD || HEARD.i !== i;
-      hearStart(song, name, i, keep);
-      if (announce && !keep) Host.say(i == null ? 'Hearing ' + name + ', seed ' + D().gseed : 'Hearing section ' + (i + 1) + ' looped');
-    } catch (e) {
-      if (gen === hearGen) Host.say("Couldn't hear it: " + (e instanceof Error ? e.message : e));
-    } finally { if (gen === hearGen) pending = null; }
-  });
-  return building;
+  return (preview ||= makePreview()).request({ i, keep });
 }
 A.designGenreHearing = () => HEARD ? { i: HEARD.i } : null;
 // (STOP, Escape and the transport's all-off end it; anything auditioning counts it; each frame, the end of the
 // sketch or another page ends it)
 A.auditions.push({ stop: hearEnd, on: () => !!HEARD, watch() { const h = HEARD; if (!h) return;
-    if (!Doc.history.includes(h.entry)) { ++hearGen; pending = null; HEARD = null; const k = Doc.future.indexOf(h.entry); if (k >= 0) Doc.future.splice(k, 1); return; }
+    if (!Doc.history.includes(h.entry)) { preview?.cancel(); pending = null; HEARD = null; const k = Doc.future.indexOf(h.entry); if (k >= 0) Doc.future.splice(k, 1); return; }
     // (the end of the sketch: stopped for a few frames running, since the engine may say STOPPED once as it starts)
     const playing = A.chart().state !== 'STOPPED'; if (playing) { h.ran = true; h.still = 0; } else if (h.ran) h.still = (h.still | 0) + 1;
     if (whereHear() !== h.where || (h.still | 0) > 8) hearEnd(); } });

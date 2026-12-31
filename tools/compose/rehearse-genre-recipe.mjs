@@ -113,3 +113,55 @@ for(const name of ['ACID HOUSE','MINUET','SHAABI']){
     ' commands · 1 bass source → '+kept.patterns+' patterns across '+kept.sections+' song sections. Saved, reopened, compiled.');
 }
 assert.deepEqual(C.argErrors,[]);
+
+// Compare a live instrument change with a control run through the same engine.
+// Both runs enqueue a replacement, so a difference cannot be the handoff alone.
+if(process.argv.includes('--engine')){
+  const {readFileSync}=await import('node:fs');
+  const Engine=require('../../ui/s88engine.js');
+  const wasmBinary=readFileSync(new URL('../../ui/s88engine.wasm',import.meta.url));
+  await open('MINUET');
+  await run('studio-hear');
+  const original=JSON.stringify(M.song);
+  await run('lead-sound',{sound:'PATCH:Accordion, model'});
+  await A.designGenreSettled();
+  assert.equal(M.song.tracks[M.song.band.members[3]].patch.name,'Accordion, model');
+  const changed=JSON.stringify(M.song);
+  await run('studio-stop');
+  async function render(next){
+    const m=await Engine({wasmBinary,print(){},printErr(){}});
+    m._s88_init(48000,512);
+    function str(x){
+      const n=m.lengthBytesUTF8(x)+1,p=m._malloc(n);
+      m.stringToUTF8(x,p,n);
+      return p;
+    }
+    function call(cmd,...args){
+      const a=str(cmd),b=str(JSON.stringify(args));
+      try {return JSON.parse(m.UTF8ToString(m._s88_call(a,b)));}
+      finally {m._free(a);m._free(b);}
+    }
+    assert.equal(call('setSong',original,1),true);
+    call('transport',{mode:'SONG'});
+    call('play');
+    const samples=new Float32Array(128*1400);
+    let pos=0;
+    for(let k=0;k<1400;k++){
+      if(k===220) assert.equal(call('replaceSong',next,1),true);
+      m._s88_process(128);
+      const at=m._s88_out_left()>>>2;
+      samples.set(m.HEAPF32.subarray(at,at+128),128*k);
+      if(k%20===19){
+        const {transport}=JSON.parse(m.UTF8ToString(m._s88_status(0)));
+        assert(transport.playing && transport.posSteps>pos,'playhead stopped or jumped back');
+        pos=transport.posSteps;
+      }
+    }
+    assert(pos>32);
+    return samples;
+  }
+  const control=await render(original), edit=await render(changed);
+  const first=edit.findIndex((v,i)=>Math.abs(v-control[i])>1e-5);
+  assert(first>128*400 && first<edit.length,'expected a delayed audible change, got frame '+first);
+  console.log('WASM · violin → accordion · playback advanced throughout · first audio difference at '+(first/48000).toFixed(3)+' s');
+}

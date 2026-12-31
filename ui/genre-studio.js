@@ -297,9 +297,9 @@ async function mount(container,host,createAtlas){
       if(D.current().genre.code) await A.designGenreRules();
       if(disposed) return;
       const studio=G.recipe(),canvas=h('div',{class:'gs-atlas'});
-      const views=studio.views().map(v=>({...v,draw:{glance},mount:(box,map)=>editor(box,map,back,host)}));
+      const renderers={genre:{draw:{glance},mount:(box,map)=>editor(box,map,back,host)}};
       container.replaceChildren(canvas);
-      atlas=build(canvas,studio,{views,open:['studio']});
+      atlas=build(canvas,studio,{renderers,open:['studio']});
     }
     function show(name){
       const g=M.band.genre(name);

@@ -243,6 +243,227 @@ window.S88CommandGraph = (function(exports) {
 		known.add(out);
 		return out;
 	}
+	// ui/lib/command-graph/map.js
+	/** @import { CommandMap, CommandMapOptions, CommandMapSource, Json, JsonObject, MapField, MapItem, MapPlacement, Schema } from './index.js' */
+	/** @param {Schema | undefined} s */
+	const single = (s) => !!(s && (s.enum || s.type && s.type !== "object"));
+	/** A scalar input is one field called value. Lists and nested objects travel intact.
+	* @param {Schema | undefined} input @param {JsonObject} bind @returns {MapField[]} */
+	function fieldsOf(input, bind) {
+		if (!input) return [];
+		const one = single(input);
+		return Object.entries(one ? { value: input } : input.properties || {}).filter(([name]) => !Object.hasOwn(bind, name)).map(([name, s]) => ({
+			name,
+			label: s.description || name,
+			required: (one || !!input.required?.includes(name)) && s.default === void 0,
+			...s.default === void 0 ? {} : { value: s.default },
+			...s.enum ? {
+				kind: "choice",
+				choices: s.enum.map((value) => ({
+					value,
+					label: typeof value === "string" ? value : JSON.stringify(value)
+				}))
+			} : s.type === "number" || s.type === "integer" ? {
+				kind: "number",
+				...s.minimum === void 0 ? {} : { min: s.minimum },
+				...s.maximum === void 0 ? {} : { max: s.maximum },
+				...s.type === "integer" ? { step: 1 } : {}
+			} : { kind: s.type === "string" ? "text" : s.type === "boolean" ? "boolean" : "json" }
+		}));
+	}
+	/** @param {MapField} field @param {Json | undefined} value */
+	function issue(field, value) {
+		if (value === void 0) return field.required ? "Give " + field.label : "";
+		if (field.kind === "json") return "";
+		if (field.kind === "choice") return wrong({ enum: (field.choices || []).map((c) => c.value) }, value, field.name);
+		if (field.kind === "number") return wrong({
+			type: "number",
+			...field.min === void 0 ? {} : { minimum: field.min },
+			...field.max === void 0 ? {} : { maximum: field.max }
+		}, value, field.name);
+		return wrong({ type: field.kind === "text" ? "string" : "boolean" }, value, field.name);
+	}
+	/** @param {CommandMapSource} source @param {CommandMapOptions} [options] @returns {CommandMap} */
+	function createCommandMap(source, { placements } = {}) {
+		/** @param {string} [only] */
+		function current(only) {
+			const commands = source.registry.commands;
+			/** @type {readonly MapPlacement[]} */
+			const places = typeof placements === "function" ? placements() : placements ?? (only === void 0 ? [...new Set(Array.from(commands.values(), (e) => e.id))] : commands.get(only)?.id === only ? [only] : []).map((id) => ({
+				key: id,
+				command: id
+			}));
+			const seen = /* @__PURE__ */ new Set();
+			return places.flatMap((p) => {
+				const e = commands.get(p.command);
+				if (!e || e.command.touch === "inner") return [];
+				if (!p.key || seen.has(p.key)) throw Error("Expected a unique placement key, got " + p.key);
+				seen.add(p.key);
+				if (only !== void 0 && p.key !== only) return [];
+				const scalar = single(e.command.input);
+				const bind = p.bind || {}, fields = p.fields ?? source.fields?.(e.id, bind) ?? fieldsOf(e.command.input, bind);
+				if (new Set(fields.map((f) => f.name)).size !== fields.length || fields.some((f) => Object.hasOwn(bind, f.name))) throw Error("Duplicate or bound field in " + p.key);
+				const base = {
+					key: p.key,
+					command: e.id,
+					group: p.group ?? e.owner,
+					bind,
+					fields,
+					label: p.label ?? e.command.label ?? e.command.doc,
+					tip: p.tip ?? e.command.doc,
+					...p.meta === void 0 ? {} : { meta: p.meta }
+				};
+				/** @param {JsonObject} values */
+				function check(values) {
+					const extra = Object.keys(values).find((k) => !fields.some((f) => f.name === k));
+					if (extra !== void 0) return { why: "Cannot set " + extra + " here" };
+					const entries = [];
+					for (const f of fields) {
+						const value = Object.hasOwn(values, f.name) ? values[f.name] : f.value;
+						const why = issue(f, value);
+						if (why) return { why };
+						if (value !== void 0) entries.push([f.name, value]);
+					}
+					/** @type {JsonObject} */
+					const args = {
+						...bind,
+						...Object.fromEntries(entries)
+					};
+					const input = scalar ? args["value"] : args;
+					const can = source.can(base.command, input);
+					return {
+						input,
+						why: can === true ? "" : can
+					};
+				}
+				return [{
+					base,
+					check
+				}];
+			});
+		}
+		return {
+			...source.history && { history: source.history },
+			read() {
+				return current().map(({ base, check }) => {
+					const { why } = check({}), on = source.pressed?.(base.command, base.bind);
+					return plain({
+						...base,
+						enabled: !why,
+						why,
+						...typeof on === "boolean" ? { pressed: on } : {}
+					});
+				});
+			},
+			run(key, values = {}, options) {
+				if (typeof key !== "string" || !key) return {
+					ok: false,
+					why: "Give a placement key"
+				};
+				const [which] = current(key);
+				if (!which) return {
+					ok: false,
+					why: "No public placement " + key
+				};
+				if (!named(values)) return {
+					ok: false,
+					why: "Give fields by name"
+				};
+				const { input, why } = which.check(values);
+				return why ? {
+					ok: false,
+					why
+				} : source.run(which.base.command, input, options);
+			},
+			subscribe(fn) {
+				return source.on?.(() => fn()) ?? source.heard?.(() => fn()) ?? (() => {});
+			}
+		};
+	}
+	/** A view shares the map's history and subscriptions. Recheck membership on every
+	* invocation so a stale control cannot fire after leaving this view.
+	* @param {CommandMap} map @param {readonly string[] | ((item: MapItem) => boolean)} select
+	* @returns {CommandMap} */
+	function selectCommands(map, select) {
+		/** @param {MapItem} item */
+		const chosen = (item) => typeof select === "function" ? select(item) : select.includes(item.key);
+		return {
+			...map.history && { history: map.history },
+			read: () => map.read().filter(chosen),
+			run(key, values, options) {
+				const item = map.read().find((i) => i.key === key);
+				if (!item || !chosen(item)) return {
+					ok: false,
+					why: "Placement is not in this view: " + key
+				};
+				return map.run(key, values, options);
+			},
+			subscribe: (fn) => map.subscribe(fn)
+		};
+	}
+	// ui/lib/command-graph/compiler.js
+	/** @import { MapViewPlan, MapCompiler, CompiledMap, CommandMapSource, CommandMapOptions, CommandMap, Preview } from './index.js' */
+	/** Compile the stable destinations once, and the controls against current evidence
+	* on every read or action. A host adapter may supply its own surface factory.
+	* @param {CommandMapSource | ((options: CommandMapOptions) => CommandMap)} source
+	* @param {MapCompiler} spec
+	* @returns {CompiledMap} */
+	function compileMap(source, { project, views }) {
+		const options = { placements: project };
+		const map = typeof source === "function" ? source(options) : createCommandMap(source, options);
+		const plan = views ?? [...new Set(map.read().map((i) => i.group))].map((group) => ({
+			key: group || "commands",
+			label: group || "Commands",
+			groups: [group]
+		}));
+		const keys = /* @__PURE__ */ new Set();
+		const viewPlan = plan.map((v) => {
+			if (!v.key || keys.has(v.key)) throw Error("Expected a unique view key, got " + v.key);
+			keys.add(v.key);
+			return Object.freeze({
+				...v,
+				...v.groups && { groups: Object.freeze([...v.groups]) }
+			});
+		});
+		return {
+			viewPlan: Object.freeze(viewPlan),
+			...map.history && { history: map.history },
+			read: () => map.read(),
+			run: (key, values, how) => map.run(key, values, how),
+			subscribe: (fn) => map.subscribe(fn)
+		};
+	}
+	/** Run one build at a time, skipping obsolete work on both sides of await.
+	* Publication is synchronous. A host can enqueue the result at its next safe
+	* boundary. Cancellation invalidates pending work without undoing the last good result.
+	* @template Input, Output
+	* @param {{build(input: Input): Output | Promise<Output>, publish(output: Output, input: Input): void,
+	*   failed(error: unknown, input: Input): void}} hooks
+	* @returns {Preview<Input>} */
+	function createPreview({ build, publish, failed }) {
+		let version = 0;
+		let tail = Promise.resolve();
+		return {
+			request(input) {
+				const id = ++version;
+				const run = async () => {
+					if (id !== version) return;
+					try {
+						const output = await build(input);
+						if (id === version) publish(output, input);
+					} catch (error) {
+						if (id === version) failed(error, input);
+					}
+				};
+				tail = tail.then(run, run);
+				return tail;
+			},
+			cancel() {
+				++version;
+			},
+			settled: () => tail
+		};
+	}
 	// ui/lib/command-graph/registry.js
 	/** @typedef {import('./index.js').AnyCommand} Command */
 	/** @typedef {import('./index.js').AnyEffect} Effect */
@@ -2385,164 +2606,6 @@ window.S88CommandGraph = (function(exports) {
 			stale: Object.keys(known).filter((p) => !met.has(p))
 		};
 	}
-	// ui/lib/command-graph/map.js
-	/** @import { CommandMap, CommandMapOptions, CommandMapSource, Json, JsonObject, MapField, MapItem, MapPlacement, Schema } from './index.js' */
-	/** @param {Schema | undefined} s */
-	const single = (s) => !!(s && (s.enum || s.type && s.type !== "object"));
-	/** A scalar input is one field called value. Lists and nested objects travel intact.
-	* @param {Schema | undefined} input @param {JsonObject} bind @returns {MapField[]} */
-	function fieldsOf(input, bind) {
-		if (!input) return [];
-		const one = single(input);
-		return Object.entries(one ? { value: input } : input.properties || {}).filter(([name]) => !Object.hasOwn(bind, name)).map(([name, s]) => ({
-			name,
-			label: s.description || name,
-			required: (one || !!input.required?.includes(name)) && s.default === void 0,
-			...s.default === void 0 ? {} : { value: s.default },
-			...s.enum ? {
-				kind: "choice",
-				choices: s.enum.map((value) => ({
-					value,
-					label: typeof value === "string" ? value : JSON.stringify(value)
-				}))
-			} : s.type === "number" || s.type === "integer" ? {
-				kind: "number",
-				...s.minimum === void 0 ? {} : { min: s.minimum },
-				...s.maximum === void 0 ? {} : { max: s.maximum },
-				...s.type === "integer" ? { step: 1 } : {}
-			} : { kind: s.type === "string" ? "text" : s.type === "boolean" ? "boolean" : "json" }
-		}));
-	}
-	/** @param {MapField} field @param {Json | undefined} value */
-	function issue(field, value) {
-		if (value === void 0) return field.required ? "Give " + field.label : "";
-		if (field.kind === "json") return "";
-		if (field.kind === "choice") return wrong({ enum: (field.choices || []).map((c) => c.value) }, value, field.name);
-		if (field.kind === "number") return wrong({
-			type: "number",
-			...field.min === void 0 ? {} : { minimum: field.min },
-			...field.max === void 0 ? {} : { maximum: field.max }
-		}, value, field.name);
-		return wrong({ type: field.kind === "text" ? "string" : "boolean" }, value, field.name);
-	}
-	/** @param {CommandMapSource} source @param {CommandMapOptions} [options] @returns {CommandMap} */
-	function createCommandMap(source, { placements } = {}) {
-		/** @param {string} [only] */
-		function current(only) {
-			const commands = source.registry.commands;
-			/** @type {readonly MapPlacement[]} */
-			const places = typeof placements === "function" ? placements() : placements ?? (only === void 0 ? [...new Set(Array.from(commands.values(), (e) => e.id))] : commands.get(only)?.id === only ? [only] : []).map((id) => ({
-				key: id,
-				command: id
-			}));
-			const seen = /* @__PURE__ */ new Set();
-			return places.flatMap((p) => {
-				const e = commands.get(p.command);
-				if (!e || e.command.touch === "inner") return [];
-				if (!p.key || seen.has(p.key)) throw Error("Expected a unique placement key, got " + p.key);
-				seen.add(p.key);
-				if (only !== void 0 && p.key !== only) return [];
-				const scalar = single(e.command.input);
-				const bind = p.bind || {}, fields = p.fields ?? source.fields?.(e.id, bind) ?? fieldsOf(e.command.input, bind);
-				if (new Set(fields.map((f) => f.name)).size !== fields.length || fields.some((f) => Object.hasOwn(bind, f.name))) throw Error("Duplicate or bound field in " + p.key);
-				const base = {
-					key: p.key,
-					command: e.id,
-					group: p.group ?? e.owner,
-					bind,
-					fields,
-					label: p.label ?? e.command.label ?? e.command.doc,
-					tip: p.tip ?? e.command.doc,
-					...p.meta === void 0 ? {} : { meta: p.meta }
-				};
-				/** @param {JsonObject} values */
-				function check(values) {
-					const extra = Object.keys(values).find((k) => !fields.some((f) => f.name === k));
-					if (extra !== void 0) return { why: "Cannot set " + extra + " here" };
-					const entries = [];
-					for (const f of fields) {
-						const value = Object.hasOwn(values, f.name) ? values[f.name] : f.value;
-						const why = issue(f, value);
-						if (why) return { why };
-						if (value !== void 0) entries.push([f.name, value]);
-					}
-					/** @type {JsonObject} */
-					const args = {
-						...bind,
-						...Object.fromEntries(entries)
-					};
-					const input = scalar ? args["value"] : args;
-					const can = source.can(base.command, input);
-					return {
-						input,
-						why: can === true ? "" : can
-					};
-				}
-				return [{
-					base,
-					check
-				}];
-			});
-		}
-		return {
-			...source.history && { history: source.history },
-			read() {
-				return current().map(({ base, check }) => {
-					const { why } = check({}), on = source.pressed?.(base.command, base.bind);
-					return plain({
-						...base,
-						enabled: !why,
-						why,
-						...typeof on === "boolean" ? { pressed: on } : {}
-					});
-				});
-			},
-			run(key, values = {}, options) {
-				if (typeof key !== "string" || !key) return {
-					ok: false,
-					why: "Give a placement key"
-				};
-				const [which] = current(key);
-				if (!which) return {
-					ok: false,
-					why: "No public placement " + key
-				};
-				if (!named(values)) return {
-					ok: false,
-					why: "Give fields by name"
-				};
-				const { input, why } = which.check(values);
-				return why ? {
-					ok: false,
-					why
-				} : source.run(which.base.command, input, options);
-			},
-			subscribe(fn) {
-				return source.on?.(() => fn()) ?? source.heard?.(() => fn()) ?? (() => {});
-			}
-		};
-	}
-	/** A view shares the map's history and subscriptions. Recheck membership on every
-	* invocation so a stale control cannot fire after leaving this view.
-	* @param {CommandMap} map @param {readonly string[] | ((item: MapItem) => boolean)} select
-	* @returns {CommandMap} */
-	function selectCommands(map, select) {
-		/** @param {MapItem} item */
-		const chosen = (item) => typeof select === "function" ? select(item) : select.includes(item.key);
-		return {
-			...map.history && { history: map.history },
-			read: () => map.read().filter(chosen),
-			run(key, values, options) {
-				const item = map.read().find((i) => i.key === key);
-				if (!item || !chosen(item)) return {
-					ok: false,
-					why: "Placement is not in this view: " + key
-				};
-				return map.run(key, values, options);
-			},
-			subscribe: (fn) => map.subscribe(fn)
-		};
-	}
 	// ui/lib/command-graph/rehearse.js
 	/** What a guest can ask for, from the public words and inputs alone.
 	* @param {import('./index.js').CommandList} graph */
@@ -3073,10 +3136,12 @@ window.S88CommandGraph = (function(exports) {
 	exports.asItems = asItems;
 	exports.clashes = clashes;
 	exports.compare = compare;
+	exports.compileMap = compileMap;
 	exports.createCommandMap = createCommandMap;
 	exports.createEngine = createEngine;
 	exports.createHand = createHand;
 	exports.createHelp = createHelp;
+	exports.createPreview = createPreview;
 	exports.explore = explore;
 	exports.follow = follow;
 	exports.fuzz = fuzz;

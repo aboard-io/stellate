@@ -1,5 +1,6 @@
 // index.d.ts says what index.js gives, and here tsc holds the one against the other: each thing there as it is written, given out as it is
 // declared. Nobody runs it. MIT
+import * as compiler from '../compiler.js';
 import * as declared from '../index.js';
 import * as engine from '../engine.js';
 import * as faults from '../faults.js';
@@ -15,6 +16,7 @@ import * as tours from '../tour.js';
 import * as walk from '../walk.js';
 
 export const same = {
+  compileMap: compiler.compileMap, createPreview: compiler.createPreview,
   FaultError: faults.FaultError, asItems: graph.asItems, explore: graph.explore, fuzz: graph.fuzz,
   createCommandMap: map.createCommandMap, selectCommands: map.selectCommands, createHand: hand.createHand, createHelp: help.createHelp, vouch: help.vouch, clashes: keys.clashes, keyName: keys.keyName, keyOf: keys.keyOf,
   part: registry.part, compare: rehearsal.compare, rehearse: rehearsal.rehearse, sheet: rehearsal.sheet,

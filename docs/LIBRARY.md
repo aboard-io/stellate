@@ -160,6 +160,53 @@ that subset. A stale control loses access when its selection changes.
 These views are places in the map. The separate `Plugin.views` API adds
 regions to the shell itself, such as the bar and list.
 
+### Compile a workspace for a task
+
+Give Atlas a map from `compileMap` in `zoom-atlas/graph`. Its `viewPlan`
+describes places using stable keys, translated labels and groups of commands.
+Atlas creates one view per place. With no explicit plan the compiler makes
+one view per initial group. Pass `views` to override the plan completely.
+
+For a print shop, an operator needs a copy count, margins and paper size.
+The proof shows the many labels that will be printed from those few inputs.
+A compiler for a mailing list might reuse the same proof renderer.
+
+```js
+const map = compileMap(engine, {
+  project: () => templateControls(template()),
+  views: [
+    { key: 'layout', label: 'Page setup', groups: ['Page'] },
+    { key: 'proof', label: 'Print proof', groups: ['Page', 'Label'], role: 'proof' }
+  ]
+})
+const app = createCommandAtlas('#shop', map, {
+  open: ['layout'],
+  renderers: { proof: { draw: drawSheet, mount: editSheet } }
+})
+```
+
+Here the host supplies the template reader, its placements and the optional
+sheet renderer. The standard form works before either drawing function exists.
+The same placement can appear in both views. An editor receives a live map
+scoped to its groups. Check the scope again after changes. Allow the host to
+refuse an edit even when the old preview showed it as available.
+
+A few lessons from building a genre editor that compiles patterns into a song
+also apply to a template, a batch image processor or a report designer.
+
+* Choose the unit of authorship first. Give repeated output its own inspection
+  view. Editing every output copy individually makes the rules disappear.
+* Keep the view identities stable across edits. Re-read the controls when the
+  source changes. Remount for a different set of views. Preserve the user's
+  focus, scroll position and local zoom across updates.
+* Let the host own continuous work. A preview can swap at a frame or a bar
+  boundary while an old result remains usable. Zooming into a view, closing
+  it or redrawing its controls should never start a build or commit output.
+* Rehearse the task through `fromCommands(map)` with no page. Compare
+  `commandView(key)` with the mounted scope, try a stale action, undo it
+  from another view and check the actual output. A passing layout test
+  says little about the quality of a print or a performance.
+
 ### Show an invoice without writing a window
 
 Pass this plug-in in `use`. Give an item `kind: 'invoice'` and

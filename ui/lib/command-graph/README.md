@@ -291,3 +291,55 @@ const editable = selectCommands(presets, item => item.fields.length > 0);
 ```
 
 Pass placement keys or a predicate over current items. Each view keeps map order, subscriptions, gesture groups and shared history. If a placement disappears or leaves the selection, an old control gets a refusal when it tries to run. Selection governs presentation only. Other views can still reach the same command, and permissions belong in the host.
+
+## Compiling an editor from source
+
+A recipe editor has two jobs. Project the editable source into controls, and
+build an output from that source. In a print shop, a template might contain
+one label and a copy count. The print proof can contain 48 labels. A template
+edit should reach all 48 copies. Moving one label on the final sheet belongs
+to a separate document. Make the handoff explicit and keep the template.
+
+```js
+import { compileMap, createPreview } from 'command-graph';
+
+const controls = compileMap(engine, {
+  project: () => [
+    { key: 'copies', command: 'press:copies', group: 'Layout' },
+    ...source().copies === 1
+      ? [{ key: 'pair', command: 'press:copies', group: 'Layout', bind: { value: 2 } }]
+      : [],
+  ],
+  views: [{ key: 'sheet', label: 'Print sheet', groups: ['Layout'], role: 'proof' }],
+});
+
+const proof = createPreview({
+  build: snapshot => imposeLabels(snapshot),
+  publish: sheet => queueForNextFrame(sheet),
+  failed: error => report(error),
+});
+const off = controls.subscribe(() => proof.request(structuredClone(source())));
+// When leaving the editor call off() and proof.cancel().
+```
+
+The host supplies the engine, observation, imposition algorithm, scheduler and
+error reporting. A host with its own engine adapter can pass a map factory
+accepting `{ placements }` instead of the engine. The compiler is intentionally
+small. It cannot infer the domain's rules from command names.
+
+* Keep **keys** stable and translate **labels**. A gesture, a button and an
+  agent can share a placement. Supply its bounds and current choices from the
+  same evidence that the command checks. Re-read before invoking it.
+* `viewPlan` is data. By default it has one entry per initial public group.
+  For a changing roster declare the stable views explicitly. Their controls
+  remain live. Recompile to change the set of views. A renderer such as Zoom
+  Atlas can attach a custom editor by role.
+* Give the builder an immutable snapshot including any seed. The queue runs
+  one job at a time, skips superseded work and ignores late replies. Publishing
+  is synchronous. Keep the last good result until the host can switch safely.
+  Cancel invalidates work already running. It cannot retract a result already
+  handed to the host. Use a separate confirmed command to commit the output.
+* Rehearse one source change, a reversal and a delayed reply. Compare the
+  actual proof with the committed output. Check that undo restores the
+  source and that changing a choice changes what is rendered. A changed
+  label alone is weak evidence. See [the print test](test/compiler.test.js).

@@ -198,6 +198,10 @@ function recipe(){
   const initial=A.designGenreParts.current().genre;
   const order=seats.map((seat,t)=>({seat,t,...W.S88GenreStudio.priority(initial,seat,(t+1)%4)}))
     .sort((a,b)=>b.weight-a.weight);
+  const map=W.S88CommandGraph.compileMap(C.surface,{
+    project:()=>project(order),
+    views:[{key:'studio',label:initial.name,role:'genre'}]
+  });
   const history={
     get canUndo(){return C.when('design.genre.undo');},get canRedo(){return C.when('design.genre.redo');},
     undo:()=>run('studio-undo'),redo:()=>run('studio-redo')
@@ -210,7 +214,7 @@ function recipe(){
     const current=JSON.stringify([D.current(),D.selSec(),A.designGenreHearing(),A.designGenreForm(),
       history.canUndo,history.canRedo,W.S88L10n.lang()]);
     if(current===signature) return items;
-    items=C.surface({placements:project(order)}).read().map(item=>{
+    items=map.read().map(item=>{
       const {on,locked}=/** @type {Record<string,unknown>} */ (item.meta);
       return {...item,pressed:on??item.pressed,enabled:item.enabled&&!locked};
     });
@@ -219,7 +223,7 @@ function recipe(){
   }
   /** @returns {Promise<import('./lib/command-graph/index.js').Ran>} */
   async function run(key,values,how){
-    const place=project(order).find(p=>p.key===key);
+    const place=read().find(p=>p.key===key);
     if(!place||place.meta.locked) return {ok:false,why:msg('gs-changed')};
     if(place.meta.confirm&&!how?.confirmed) return {ok:false,why:place.meta.confirm};
     const hearing=A.designGenreHearing();
@@ -230,7 +234,7 @@ function recipe(){
       await C.exec(place.command,place.bind,{confirmed:true});
       return M.song===before?{ok:false,why:msg('gs-failed')}:{ok:true};
     }
-    const result=await C.surface({placements:[place]}).run(key,values,how);
+    const result=await map.run(key,values,how);
     if(result.ok && audition && !stopping && !A.designGenreHearing())
       return {ok:false,why:msg('gs-failed')};
     if(result.ok && place.meta.saved && (A.designGenreParts.current().dirty ||
@@ -239,8 +243,7 @@ function recipe(){
     if(result.ok && A.designGenreParts.current().genre?.code) await A.designGenreRules();
     return result;
   }
-  return {read,run,history,order,subscribe:fn=>C.heard(fn),
-    views:()=>[{key:'studio',label:A.designGenreParts.current().genre.name}]};
+  return {...map,read,run,history,order};
 }
 W.S88GenreStudio.recipe=recipe;
 })(window);
