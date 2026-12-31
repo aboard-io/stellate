@@ -147,6 +147,79 @@ static void inversion(bool workerSets) {
     CFRelease(bank);
 }
 
+static void renderError() {
+    Unit unit;
+    int calls = 0;
+    Listener read = [&](ID id) {
+        CHECK(unit.get<OSStatus>(id) == kAudioUnitErr_Uninitialized);
+        ++calls;
+    };
+    unit.listen(kAudioUnitProperty_LastRenderError,read);
+    AudioUnitRenderActionFlags flags{};
+    AudioBufferList buffers{};
+    for (int i=0;i<2;++i) {
+        CHECK(unit.wrapper->DoRender(flags,{},0,1,buffers) == kAudioUnitErr_Uninitialized);
+        CHECK(calls == i);
+        unit.idle();
+        unit.idle();
+        CHECK(calls == i+1);
+    }
+}
+
+static void removal() {
+    Unit unit;
+    int calls = 0;
+    Listener removed = [](ID) { CHECK(false); };
+    Listener first = [&](ID id) {
+        unit.listen(id,removed,true);
+        unit.listen(id,removed); // a new registration must not revive the old one
+        std::thread worker([&] { unit.listen(info,removed,true); });
+        worker.join();
+        ++calls;
+    };
+    unit.listen(list,first);
+    unit.listen(list,removed);
+    unit.listen(info,removed);
+    unit.host().param_rescan(CLAP_PARAM_RESCAN_INFO);
+    CHECK(calls == 1);
+}
+
+static void scheduled() {
+    Unit unit;
+    auto ids = unit.ids();
+    CHECK(ids.size() > 2);
+    size_t count = 0;
+    notify = [&](const AudioUnitEvent &event) {
+        CHECK(event.mArgument.mParameter.mParameterID != ids.back());
+        if (++count != 1) return;
+        AudioUnitParameterEvent write{};
+        write.parameter = ids.back();
+        write.eventType = kParameterEvent_Immediate;
+        write.eventValues.immediate = {1,0};
+        using Schedule = OSStatus (*)(void *, const AudioUnitParameterEvent *, UInt32);
+        CHECK(!reinterpret_cast<Schedule>(unit.u->Lookup(kAudioUnitScheduleParametersSelect))(unit.u,&write,1));
+    };
+    unit.host().param_rescan(CLAP_PARAM_RESCAN_VALUES);
+    notify = {};
+    CHECK(count == ids.size()-1);
+}
+
+static void throwing() {
+    Unit unit;
+    size_t calls = 0;
+    Listener bad = [](ID) { throw 1; };
+    Listener good = [&](ID) { ++calls; };
+    unit.listen(list,bad);
+    unit.listen(list,good);
+    unit.host().param_rescan(CLAP_PARAM_RESCAN_INFO);
+    CHECK(calls == 1);
+    calls = 0;
+    notify = [&](const AudioUnitEvent &) { if (++calls == 1) throw 2; };
+    unit.host().param_rescan(CLAP_PARAM_RESCAN_VALUES);
+    notify = {};
+    CHECK(calls == unit.ids().size());
+}
+
 static void nested() {
     Unit unit;
     auto count = unit.ids().size();
@@ -236,6 +309,28 @@ static void events() {
 
 static void tick() { CFRunLoopRunInMode(kCFRunLoopDefaultMode,0.025,false); }
 
+static void closeTiming() {
+    Unit workerUnit;
+    using Init = OSStatus (*)(void *);
+    CHECK(!reinterpret_cast<Init>(workerUnit.u->Lookup(kAudioUnitInitializeSelect))(workerUnit.u));
+    auto life = workerUnit.lifetime();
+    std::thread worker([&] { workerUnit.close(); });
+    worker.join();
+    CHECK(life.expired());
+
+    Unit plugin;
+    life = plugin.lifetime();
+    Listener close = [&](ID) {
+        std::thread closer([&] { plugin.close(); });
+        closer.join();
+    };
+    plugin.listen(kAudioUnitProperty_Latency,close);
+    plugin.host().latency_changed();
+    CHECK(!plugin.u && !life.expired());
+    tick();
+    CHECK(life.expired());
+}
+
 static void disposal() {
     Unit unit;
     int calls = 0;
@@ -254,10 +349,13 @@ static void disposal() {
     CHECK(calls == 2 && !unit.u);
 
     Unit other;
+    auto otherLife = other.lifetime();
     notify = [&](const AudioUnitEvent &) { ++calls; other.close(); };
     other.host().param_rescan(CLAP_PARAM_RESCAN_VALUES);
     notify = {};
-    CHECK(calls == 3 && !other.u);
+    CHECK(calls == 3 && !other.u && !otherLife.expired());
+    tick();
+    CHECK(otherLife.expired());
 
     // Main closes during a worker announcement. Neither side can wait
     // for the other to unwind, and no later listener may run.
@@ -276,7 +374,6 @@ static void disposal() {
     CHECK(!alive.expired());
     resume = true;
     setter.join();
-    tick();
     CHECK(alive.expired());
 
     // One timer snapshot contains both units. Destroy the second from
@@ -301,6 +398,11 @@ static void disposal() {
 
 int main() {
     alarm(20);
+    renderError();
+    removal();
+    scheduled();
+    throwing();
+    closeTiming();
     inversion(true);
     inversion(false);
     nested();

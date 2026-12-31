@@ -369,6 +369,8 @@ class WrapAsAUV2 : public ausdk::AUBase,
 
   static OSStatus openUnit(void *self, AudioComponentInstance instance);
   static OSStatus closeUnit(void *self);
+  OSStatus AddPropertyListener(AudioUnitPropertyID, AudioUnitPropertyListenerProc, void *) override;
+  OSStatus RemovePropertyListener(AudioUnitPropertyID, AudioUnitPropertyListenerProc, void *, bool) override;
   void PropertyChanged(AudioUnitPropertyID, AudioUnitScope, AudioUnitElement) override;
 
  protected:
@@ -843,10 +845,18 @@ class WrapAsAUV2 : public ausdk::AUBase,
 
   // --------------- internals
 
+  // The SDK serializes registration changes. A snapshot can outlive removal,
+  // so cancel that particular registration even if the same tuple is re-added.
+  struct Registration : PropertyListener
+  {
+    std::atomic_bool live{true};
+  };
+  using Registrations = std::vector<std::shared_ptr<Registration>>;
+  Registrations _listeners;
   struct Notification
   {
     AudioUnitEvent event{};
-    PropertyListeners listeners;
+    Registrations listeners;
     const std::atomic_uint64_t *writes = nullptr;
     uint64_t version = 0;
   };
@@ -859,6 +869,7 @@ class WrapAsAUV2 : public ausdk::AUBase,
     bool try_lock() noexcept override;
     void unlock() noexcept override;
     std::weak_ptr<void> lifetime;
+    std::atomic_bool published{false};
     std::atomic_bool closed{false};
     std::vector<Notification> pending;
 
@@ -868,6 +879,7 @@ class WrapAsAUV2 : public ausdk::AUBase,
   };
   std::shared_ptr<EntryMutex> _mainThreadMutex = std::make_shared<EntryMutex>();
   std::shared_ptr<void> _owner;
+  void queueProperty(AudioUnitPropertyID, AudioUnitScope, AudioUnitElement);
   void queueParameter(AudioUnitEventType type, AudioUnitParameterID id, bool rescan = false);
   // Fixed before publishing the AU. SetParameter must never lock or allocate.
   std::map<AudioUnitParameterID, std::atomic_uint64_t> _hostWrites;

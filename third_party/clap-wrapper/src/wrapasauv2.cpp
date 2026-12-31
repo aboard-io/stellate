@@ -10,6 +10,7 @@
 #include <mutex>
 #include <Block.h>
 #include <dispatch/dispatch.h>
+#include <dlfcn.h>
 
 extern bool fillAudioUnitCocoaView(AudioUnitCocoaViewInfo *viewInfo, std::shared_ptr<Clap::Plugin>);
 
@@ -158,22 +159,57 @@ static WrapAsAUV2 &unitAt(void *self)
   return *reinterpret_cast<WrapAsAUV2 *>(&instance->mInstanceStorage);
 }
 
+// A last release in a CLAP host call must return through the plugin first.
+// Scope this to the calling thread and unit, including reentrant listeners.
+struct HostCall
+{
+  static inline thread_local WrapAsAUV2 *current = nullptr;
+  WrapAsAUV2 *previous;
+  explicit HostCall(WrapAsAUV2 *unit) : previous(std::exchange(current, unit)) {}
+  ~HostCall() { current = previous; }
+};
+
 OSStatus WrapAsAUV2::openUnit(void *self, AudioComponentInstance instance)
 {
-  if (auto status = ausdk::ComponentBase::AP_Open(self, instance)) return status;
-  auto &unit = unitAt(self);
-  unit._owner = std::shared_ptr<void>(self, [](void *storage)
+  OSStatus result = ausdk::ComponentBase::AP_Open(self, instance);
+  if (result) return result;
+  try
   {
-    // AppKit and the embedded CLAP timer are main-thread objects. Never
-    // dispatch_sync: the main thread may be joining the closing worker.
-    auto destroy = [](void *p) { ausdk::ComponentBase::AP_Close(p); };
-    if (auv2shared_mm_is_main_thread()) destroy(storage);
-    else dispatch_async_f(dispatch_get_main_queue(), storage, destroy);
-  });
-  unit._mainThreadMutex->lifetime = unit._owner;
-  for (auto id : unit._orderedParameterList) unit._hostWrites.try_emplace(id);
-  os::attach(&unit, unit._owner);
-  return noErr;
+    auto &unit = unitAt(self);
+    std::shared_ptr<void> owner(self, [](void *storage)
+    {
+      auto &au = unitAt(storage);
+      auto destroy = [](void *p) { ausdk::ComponentBase::AP_Close(p); };
+      if (HostCall::current == &au || (au._uiIsOpened && !auv2shared_mm_is_main_thread()))
+      {
+        // The host can unload its component before the queued close runs.
+        // Keep one loader reference only if we actually need deferred teardown.
+        static const auto image = []
+        {
+          Dl_info info{};
+          return dladdr(reinterpret_cast<const void *>(&unitAt), &info)
+                     ? dlopen(info.dli_fname, RTLD_NOLOAD | RTLD_LAZY | RTLD_LOCAL) : nullptr;
+        }();
+        (void)image;
+        dispatch_async_f(dispatch_get_main_queue(), storage, destroy);
+      }
+      else
+        destroy(storage);
+    });
+    const std::lock_guard entry(*unit._mainThreadMutex);
+    {
+      const std::lock_guard tree(unit._paramTreeMutex);
+      for (auto id : unit._orderedParameterList) unit._hostWrites.try_emplace(id);
+    }
+    // lock() pins before waiting on the entry mutex. Publish the immutable
+    // weak pointer separately so even an early CLAP callback can do that.
+    unit._mainThreadMutex->lifetime = owner;
+    unit._mainThreadMutex->published = true;
+    os::attach(&unit, owner);
+    unit._owner = std::move(owner);
+  }
+  AUSDK_Catch(result)
+  return result;
 }
 
 OSStatus WrapAsAUV2::closeUnit(void *self)
@@ -186,14 +222,14 @@ OSStatus WrapAsAUV2::closeUnit(void *self)
 
 void WrapAsAUV2::EntryMutex::lock()
 {
-  auto pin = lifetime.lock();
+  auto pin = published ? lifetime.lock() : nullptr;
   AUMutex::lock();
   if (++depth == 1) active = std::move(pin);
 }
 
 bool WrapAsAUV2::EntryMutex::try_lock() noexcept
 {
-  auto pin = lifetime.lock();
+  auto pin = published ? lifetime.lock() : nullptr;
   if (!AUMutex::try_lock()) return false;
   if (++depth == 1) active = std::move(pin);
   return true;
@@ -221,15 +257,41 @@ void WrapAsAUV2::EntryMutex::unlock() noexcept
       for (const auto &listener : item.listeners)
       {
         if (closed) return;
-        listener.listenerProc(listener.listenerRefCon, p.mAudioUnit, p.mPropertyID,
-                              p.mScope, p.mElement);
+        if (!listener->live) continue;
+        try
+        {
+          listener->listenerProc(listener->listenerRefCon, p.mAudioUnit, p.mPropertyID,
+                                 p.mScope, p.mElement);
+        }
+        catch (...) {}  // No host exception may escape the SDK guard destructor.
       }
     }
     else if (!item.writes || item.writes->load() == item.version)
     {
-      AUEventListenerNotify(nullptr, nullptr, &item.event);
+      try { AUEventListenerNotify(nullptr, nullptr, &item.event); }
+      catch (...) {}
     }
   }
+}
+
+OSStatus WrapAsAUV2::AddPropertyListener(AudioUnitPropertyID id, AudioUnitPropertyListenerProc proc,
+                                         void *refCon)
+{
+  _listeners.push_back(std::make_shared<Registration>(PropertyListener{id, proc, refCon}));
+  return noErr;
+}
+
+OSStatus WrapAsAUV2::RemovePropertyListener(AudioUnitPropertyID id, AudioUnitPropertyListenerProc proc,
+                                            void *refCon, bool specified)
+{
+  std::erase_if(_listeners, [&](const auto &listener)
+  {
+    if (listener->propertyID != id || listener->listenerProc != proc ||
+        (specified && listener->listenerRefCon != refCon)) return false;
+    listener->live = false;
+    return true;
+  });
+  return noErr;
 }
 
 void WrapAsAUV2::PropertyChanged(AudioUnitPropertyID id, AudioUnitScope scope,
@@ -243,6 +305,11 @@ void WrapAsAUV2::PropertyChanged(AudioUnitPropertyID id, AudioUnitScope scope,
     return;
   }
 
+  queueProperty(id, scope, element);
+}
+
+void WrapAsAUV2::queueProperty(AudioUnitPropertyID id, AudioUnitScope scope, AudioUnitElement element)
+{
   // AUv2 property listeners are synchronous on the changing thread. This
   // includes SDK stream/bus/format and other setters, PresentPreset,
   // BypassEffect, ParameterList/Info, ClassInfo and activation latency.
@@ -254,8 +321,8 @@ void WrapAsAUV2::PropertyChanged(AudioUnitPropertyID id, AudioUnitScope scope,
   Notification item;
   item.event.mEventType = kAudioUnitEvent_PropertyChange;
   item.event.mArgument.mProperty = {GetComponentInstance(), id, scope, element};
-  for (const auto &listener : GetPropertyListeners())
-    if (listener.propertyID == id) item.listeners.push_back(listener);
+  for (const auto &listener : _listeners)
+    if (listener->propertyID == id) item.listeners.push_back(listener);
   if (!item.listeners.empty()) _mainThreadMutex->pending.push_back(std::move(item));
 }
 
@@ -347,7 +414,6 @@ WrapAsAUV2::~WrapAsAUV2()
   {
     destroyOpenUI();
 
-    // Termination may synchronously invalidate a timer on the main thread.
     mainThreadGuard.unlock();
     _plugin->terminate();
     _plugin.reset();
@@ -567,6 +633,8 @@ OSStatus WrapAsAUV2::NewFactoryPresetSet(const AUPreset &inNewFactoryPreset)
 
 void WrapAsAUV2::preset_loaded(uint32_t locationKind, const char *location, const char *loadKey)
 {
+  const HostCall call(this);
+  if (!_mainThreadMutex->published || _mainThreadMutex->closed) return;
   const std::lock_guard guard(*_mainThreadMutex);
   // DispatchSetProperty announces a successful factory selection once,
   // and RestoreState installs and announces its own custom preset.
@@ -806,11 +874,10 @@ OSStatus WrapAsAUV2::GetParameterList(AudioUnitScope inScope, AudioUnitParameter
 
 void WrapAsAUV2::param_rescan(clap_param_rescan_flags flags)
 {
-  // A plugin may ask for a rescan from its own init(), which runs inside
-  // Clap::Plugin::createInstance - before _plugin has been assigned. There is
-  // nothing to rescan yet: the parameters are set up as soon as
-  // createInstance returns.
-  if (!_plugin) return;
+  const HostCall call(this);
+  // init() can call back before _plugin is assigned. Initial parameter
+  // setup runs during open, before we publish the unit.
+  if (!_mainThreadMutex->published || _mainThreadMutex->closed) return;
   // A CLAP UI/timer callback may have no surrounding SDK guard. Serialize
   // the entire rebuild with both passes of DispatchGetProperty.
   const std::lock_guard entry(*_mainThreadMutex);
@@ -913,6 +980,7 @@ OSStatus WrapAsAUV2::ScheduleParameter(const AudioUnitParameterEvent *events, UI
     Change c;
     Clap::AUv2::decode(events[i], c);
     if (!_changes.push(c)) return kAudioUnitErr_CannotDoInCurrentContext;
+    if (auto it = _hostWrites.find(c.id); it != _hostWrites.end()) ++it->second;
     noteBypassParameterValue(c.id, c.value);
     _requestedFlush = true;
   }
@@ -1558,6 +1626,7 @@ OSStatus WrapAsAUV2::RemoveRenderNotification(AURenderCallback inProc, void *inR
 
 void WrapAsAUV2::latency_changed()
 {
+  const HostCall call(this);
   PropertyChanged(kAudioUnitProperty_Latency, kAudioUnitScope_Global, 0);
 }
 
@@ -2098,7 +2167,7 @@ void WrapAsAUV2::onIdle()
   if (!mainThreadGuard.owns_lock() || _mainThreadMutex->closed || !_plugin) return;
 
   if (_renderErrorChanged.exchange(false))
-    PropertyChanged(kAudioUnitProperty_LastRenderError, kAudioUnitScope_Global, 0);
+    queueProperty(kAudioUnitProperty_LastRenderError, kAudioUnitScope_Global, 0);
   if (_tailChanged.exchange(false))
     PropertyChanged(kAudioUnitProperty_TailTime, kAudioUnitScope_Global, 0);
 
