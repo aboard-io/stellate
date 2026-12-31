@@ -38,17 +38,17 @@ To bring out the upper notes of a bass:
 
 ## Preset folders
 
-Open the preset name and choose a folder. Keep the same phrase playing as you compare these sounds.
+Open the preset name to browse 48 presets. Use the arrows to step through sounds while the same phrase plays.
 
 Table: A starting point in each Fuzzlab folder
 
 | Folder | Preset | Listen for |
 | --- | --- | --- |
-| Basics | Warm the take | A rounder edge on the attack |
-| Layers | Small tube desk | The tube driving the tape |
-| Motion | Turn the fold | The changing bite of the folded wave |
-| Touch | Transient glass | A bright attack followed by a heavier tail |
-| Interplay | Dust on the reel | Noise receding on hard hits as the tape wears |
+| Repair | Bass drum point | Bring the initial strike through the soft knee and clamp the body. |
+| Warm | Transient glass | A fast envelope catches the bright edge. A slower one shifts weight toward the oxide after the punch. |
+| Move | Square switch | Alternate between the folded and unfolded pick on a steady guitar figure. |
+| Break | Broken bass cone | A lopsided half wave hits a small speaker. Loud notes shift the bias. |
+| Space | Wide tape grain | The side signal develops a grainy edge as the piano dies away. |
 
 ## In SPL
 

@@ -68,17 +68,17 @@ Choose **Parts** to build a chain of up to eight letters.
 
 ## Preset folders
 
-Open the preset name and choose a folder. Keep the same phrase playing as you compare these sounds.
+Open the preset name to browse 44 presets. Use the arrows to step through sounds while the same phrase plays.
 
 Table: A starting point in each Modlab folder
 
 | Folder | Preset | Listen for |
 | --- | --- | --- |
-| Basics | Side chorus | A wide chord that keeps its center in mono |
-| Layers | Strings in orbit | A doubled attack circling the listener |
-| Motion | Staggered pulse | Volume and pan moving to the same pulse |
-| Touch | Spin up | A rotor speeding up while you hold a key |
-| Interplay | Floating center | A wider or narrower sweep as the level changes |
+| Repair | Bright hit brake | Close the high filter when the cymbal peaks. |
+| Warm | Slow guitar wheel | A low rotor gathers speed as a picked note rings. |
+| Move | Sixteenth shadows | A doubled stroke pulses in sixteenths on alternating sides. |
+| Break | Bass teeth | Flange the low band and let a square wave switch the feedback direction. |
+| Space | Wide choir drift | Four slow copies open out around the voice as the phrase softens. |
 
 ## In SPL
 

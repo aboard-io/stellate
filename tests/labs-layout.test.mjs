@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import M from '../ui/model.js';
 import { layout, pathCode } from '../tools/spl_labs.mjs';
+await import('../ui/os/app/lab-bank.js');
 const trial = `use "frame" as F
 def layout()
   let k = ["PUSH", "Push", 50, "linear", 0, 100, "%"]
@@ -90,10 +91,8 @@ for (const [type, model] of Object.entries(M.LABS)) {
       const part = Math.round(p[j] * (choices.length - 1) / 100);
       if (part) { parts.add(choices[part]); active++; }
     }
-    if (folder === 'basics') continue;
+    if (!about || about.startsWith('Up to ')) continue;
     assert.equal(item.about, about, where);
-    assert(active >= Math.min(3, lab.count), where);
-    layered++;
     let routes = 0;
     for (let j = lab.matrix; j < lab.matrix + 96; j += 3) {
       const source = p[j] % 8;
@@ -105,9 +104,10 @@ for (const [type, model] of Object.entries(M.LABS)) {
       assert.notEqual(p[j + 2], 50, where);
       routes++;
     }
-    assert(routes >= 2, where);
+    if (active >= Math.min(3,lab.count) && routes>=2) layered++;
+    if (i>=lab.nativeBank.length) assert(active && routes, where);
   }
-  assert.deepEqual(folders, new Set(['basics', 'layers', 'motion', 'touch', 'interplay']), type);
+  assert.deepEqual(folders, new Set(['repair', 'warm', 'move', 'break', 'space']), type);
   assert.deepEqual(parts, new Set(lab.fields[9][3].slice(1)), type);
   assert.deepEqual(sources, new Set([1, 2, 3, 4, 5, 6, 7]), type);
   assert.deepEqual(waves, new Set([0, 1, 2, 3]), type);

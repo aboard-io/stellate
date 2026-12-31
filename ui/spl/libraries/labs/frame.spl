@@ -94,3 +94,23 @@ export def assemble(block, fields, parts, joins, recipes)
   end
   return {count: len(parts), stride: len(parts[0]), block: block, fields: fields, paths: paths, sources: sources, matrix: matrix, bank: B.expand(fields, recipes)}
 end
+
+# Keep the native face available to hosts with the original short bank.
+# The picker reads the extended bank. A correction keeps its original slot.
+export def extend(lab, recipes)
+  lab.nativeBank = lab.bank
+  let slots = {}
+  for i in 0..len(lab.bank)
+    slots[lab.bank[i][0]] = i
+  end
+  let bank = lab.bank + []
+  for row in B.expand(lab.fields, recipes)
+    if has(slots, row[0])
+      bank[slots[row[0]]] = row
+    else
+      push(bank, row)
+    end
+  end
+  lab.bank = bank
+  return lab
+end

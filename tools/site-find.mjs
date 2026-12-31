@@ -1,5 +1,6 @@
 import {render,plugins,copy} from './site-plugins.mjs';
 import '../ui/kit/plain.js';
+import {layout} from './spl_labs.mjs';
 import { cardCopy, cardKey, requireCards } from './site-copy.mjs';
 import {ids} from '../apps/gallery.mjs';
 // Static directories for the public site. Keep the app's library IDs intact.
@@ -79,10 +80,15 @@ const apps = /** @type {const} */ ([
   const image = id.replace(':','-')+'.webp';
   return card(group,name,'',id.startsWith('room:') ? id : id+'/in','media/apps/'+image);
 });
-const labs = ['filter','delay','verb','loop','beat','mod','pitch','fuzz','freq','limit'].map(key=>{
+const labs = [];
+const labCounts = new Map();
+for(const key of ['filter','delay','verb','loop','beat','mod','pitch','fuzz','freq','limit']) {
   const id = key+'lab';
-  return card('Lab guides',key.charAt(0).toUpperCase()+key.slice(1)+'lab','','manual.'+id);
-});
+  const count=key==='loop'?0:(await layout('use "'+id+'"')).bank.length;
+  if(count) labCounts.set('manual.'+id,copy('count',{count}));
+  labs.push(card('Lab guides',key.charAt(0).toUpperCase()+key.slice(1)+'lab',
+    '','manual.'+id));
+}
 const singers = library(['patches'],i=>i.group,i=>i.family==='Voice');
 const allGenres = genres.map(g=>{
   const id = g.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -185,7 +191,7 @@ for (const [key,title,hero,description,rows] of directories) {
     if (href===repo+'/tree/next/plugins') tags='Mac AU Audio Unit CLAP VST3 '+plugins.map(p=>p.name).join(' ');
     const id = href.slice(app.length);
     const shared = sharedCard(key,group,href);
-    const details = key==='genre' ? about : id.startsWith('gm:') ? 'GM '+required(items.find(i=>i.id===id)).ref : '';
+    const details = labCounts.get(id) || (key==='genre' ? about : id.startsWith('gm:') ? 'GM '+required(items.find(i=>i.id===id)).ref : '');
     if (shared) about = cardCopy(id);
     const art = image ? `<img loading="lazy" src="${image}" alt="" width="480" height="300">` : href.includes('#grooves:') ? grid(name) : '';
     return `<a class="result" href="${esc(href)}" data-address="${esc(href.startsWith(app)?id:pathKey(href))}" data-tags="${esc(tags||'')}">${art}<small>${esc(group)}</small><h3>${esc(name)}</h3><p${shared?' data-copy="'+cardKey(id)+'"':key==='plugin'?' data-copy="web-plugin-'+href.split('#plugin-')[1]+'"':''}>${esc(about)}</p>${details?'<div class="facts">'+esc(details)+'</div>':''}</a>`;

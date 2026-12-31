@@ -28,17 +28,17 @@ voice as its key. The track still plays its own notes.
 
 ## Preset folders
 
-Open the preset name and choose a folder. Keep the same phrase playing as you compare these sounds.
+Open the preset name to browse 28 presets. Use the arrows to step through sounds while the same phrase plays.
 
 Table: A starting point in each Limitlab folder
 
 | Folder | Preset | Listen for |
 | --- | --- | --- |
-| Basics | Level a line | Less difference between loud and quiet notes |
-| Layers | Three jobs | Tighter lows, sharper mids and softer S sounds |
-| Motion | Breathing bass | A repeated rise and fall in level |
-| Touch | Fingerstyle | The first sound of the pick on a string |
-| Interplay | Push the backbeat | The changing strength of the pulse |
+| Repair | Main peak net | The wet ceiling catches only the strongest hits. Listen for an even bass release. |
+| Warm | Drum body | Bring close compression up behind the dry snare and kick. |
+| Move | Swelling cymbals | A long rising envelope adds more swell to the high band. |
+| Break | Short circuit drums | Fast ducking into a closing gate leaves little bursts between the hits. Expect quieter sustained notes. |
+| Space | Left room swell | The left room microphone rises later than the right. |
 
 ## Related topics
 

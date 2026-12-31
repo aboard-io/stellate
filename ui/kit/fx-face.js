@@ -43,11 +43,13 @@ function sheetOf(x, s) {
       ? plain(d, k, { label: q.label, tip: q.tip, movable: false, out: q.out, group: q.group }) : { min: 0, max: 100, ...q, def: d?.def ?? q.def }; });
     const lab = M().LABS?.[x.type];
     if (lab) {
-      const presets=own.presets.map((p,i)=>{
-        const meta=lab.presets[i] || { name: p.name, folder: 'basics', about: '' };
+      const bank=lab.presets;
+      const factory=bank.length && own.presets.every((p,i)=>p.name===bank[i]?.name);
+      const presets=(factory?bank:own.presets).map((p,i)=>{
+        const meta=factory?p:{name:p.name,folder:'basics',about:''};
         const slug=p.name.toLowerCase().replaceAll(' ','-');
         const key='labs-'+x.type.toLowerCase()+'-'+slug;
-        const title=meta.folder==='basics'?'labs-sound-'+slug:key;
+        const title=root.S88L10n?.has('labs-sound-'+slug)?'labs-sound-'+slug:key;
         return {...p,...meta,mix:lab.mixes[i] ?? lab.mix,
           name:root.S88L10n?.has(title)?msg(title):meta.name,
           about:root.S88L10n?.has(key+'-about')?msg(key+'-about'):meta.about};

@@ -716,3 +716,9 @@
 [data-theme="dark"] .ff-lab .lab-block[data-part] { background:var(--fx-paper) }
 [data-theme="dark"] .ff-lab .ff-pic .fs text:not(.part-mark text,.part-number,.lab-piece .lab-tag) { stroke:var(--fx-paper); fill:var(--fx-sum) }
 [data-theme="dark"] .ff-lab .ff-pic .fs .fs-grid { stroke:var(--pl-line) }
+
+/* The Room uses the same folder tabs and cards in a pointer-anchored menu. */
+.pl-pop.desk-presets { width:min(410px,94vw); --button:44px; --f:#14679a }
+.desk-presets .lab-shelf { max-height:calc(100dvh - 44px); box-sizing:border-box }
+.pl .ff-lab :is(.lab-presets,.lab-folders) .lab-btn { min-height:44px; min-width:44px }
+.pl .ff-lab .lab-presets { grid-template-columns:44px minmax(0,1fr) 44px }

@@ -1,6 +1,7 @@
 # Recipes name parts and destinations so moving a control cannot silently
 # rewire a sound. Only the expanded numeric bank reaches the audio engine.
 #
+# Short starts can end in [mix, folder, level note]. A mix of -1 uses the Lab default.
 # New rows hold [title, folder, listening note, wet %, parts, settings, routes].
 # A route is [source, field, signed depth %, optional multiplier]. Waves are
 # bipolar. Env1 and Env2 follow the gate. Level follows the input amplitude.
@@ -83,12 +84,22 @@ export def expand(fields, recipes)
         end
         changes[key] = round(100 * part / (len(kinds) - 1))
       end
-    elif len(row) == 3
+    elif len(row) == 4 or len(row) == 5
+      if len(row) == 5
+        about = row[4]
+      end
       mix = row[2]
+      folder = row[3]
+    elif len(row) == 3
+      if type(row[2]) == "str"
+        folder = row[2]
+      else
+        mix = row[2]
+      end
     elif len(row) != 2
       fail "Check the preset row"
     end
-    if len(row) != 2 and not (mix >= 0 and mix <= 100)
+    if mix != -1 and not (mix >= 0 and mix <= 100)
       fail "Check preset mix"
     end
     for key in keys(changes)

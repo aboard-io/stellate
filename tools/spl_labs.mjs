@@ -48,19 +48,19 @@ effect LABEAR
 end`;
 // Extract the listening notes beside the SPL recipes. The keys survive
 // folder changes, sorting and inserting a new sound in the middle of a bank.
-function presetMessages(labs) {
+function presetMessages(labs, /** @type {string} */ strings) {
   const lines = ['## Generated from the SPL effect banks by tools/spl_labs.mjs.'];
   const seen = new Set();
   for (const [type, lab] of Object.entries(labs)) {
     lines.push('', '### ' + type);
-    for (const { name, folder, about } of lab.presets) {
+    for (const { name, about } of lab.presets) {
       const slug = name.toLowerCase().replaceAll(' ', '-');
       if (!/^[a-z0-9-]+$/.test(slug)) throw Error('Check the preset name ' + name);
       const key = 'labs-' + type.toLowerCase() + '-' + slug;
       if (seen.has(key)) throw Error('Duplicate preset ' + key);
       seen.add(key);
       // The original sounds already have translations in face.ftl.
-      if (folder !== 'basics') {
+      if (!strings.includes('\nlabs-sound-' + slug + ' =')) {
         if (/\b(?:notes?|keys?|bars?|voices?|tracks?|scales?|parts?|rests?|takes?|heads?|pads?)\b/i.test(name) && name.trim().split(/\s+/).length <= 2) {
           lines.push('# Effect preset: ' + about);
         }
@@ -114,6 +114,26 @@ function explainStart(kind, fields, values) {
   return parts.length > 1 ? 'Follow the signal from ' + chain(parts) + '.' : 'Hear the ' + parts[0].label + ' stage on its own.';
 }
 
+// Keep the manual examples in the same folders as the cards. Select a
+// short listening note per task so a guide fits on a phone.
+/** @param {string} slug @param {string} name
+ * @param {{folder:string,name:string,about:string}[]} presets */
+function guide(slug,name,presets) {
+  const path='ui/docs/'+slug+'.md';
+  const rows=['repair','warm','move','break','space'].map(folder=>{
+    const choices=presets.filter(p=>p.folder===folder).reverse();
+    const item=choices.find(p=>!p.about.includes(' LU ')) || choices[0];
+    if(!item) throw Error(name+' needs a '+folder+' example');
+    const title=folder.charAt(0).toUpperCase()+folder.slice(1);
+    return '| '+title+' | '+item.name+' | '+item.about+' |';
+  });
+  const copy=['## Preset folders','',
+    'Open the preset name to browse '+presets.length+' presets. Use the arrows to step through sounds while the same phrase plays.','',
+    'Table: A starting point in each '+name+' folder','',
+    '| Folder | Preset | Listen for |','| --- | --- | --- |',...rows,'',''].join('\n');
+  write(path,read(path).replace(/## Preset folders[\s\S]*?(?=\n## |$)/,copy.trimEnd()+'\n'));
+}
+
 async function build() {
   let kernels='// Generated from SPL. Verify again before loading.\n';
   for (const [name,source] of Object.entries({ear:detectorSource,
@@ -137,8 +157,9 @@ async function build() {
   for (const {id,name,kind,mix,cost} of labs) {
     if (id!==Object.keys(model).length+1) throw Error('Keep lab ids consecutive');
     const slug = name.toLowerCase(), type = name.toUpperCase(), key = slug+'-about';
-    const {block,stride,count,fields,paths,sources,matrix,solvers,bank,geometry} = await layout('use "'+slug+'"');
+    const {block,stride,count,fields,paths,sources,matrix,solvers,bank,nativeBank,geometry} = await layout('use "'+slug+'"');
     if(block!==kind) throw Error('Inconsistent block in '+name);
+    /** @type {string[]} */
     const ids = fields.map(f=>f[0]), discrete = fields.map(f=>Array.isArray(f[3]) || f[3]==='index');
     if (new Set(ids).size!==fields.length || fields.length>229 || fields.length<matrix+97) throw Error(name);
     const orders=[0,0,1,5,23][count] ?? (count===8?40319:23);
@@ -166,16 +187,19 @@ async function build() {
     // Declare the native processor before its bank so the SPL reader can
     // apply the Lab count limit and preserve fractional modulation addresses.
     lines.push('  native "'+type+'"');
-    for (const [title,values] of bank) {
+    for (const [title,values] of nativeBank) {
       const settings = ids.filter(id => Object.hasOwn(values,id)).map(id => id+': '+values[id]);
       lines.push('  preset "'+title+'" {'+settings.join(', ')+'}');
     }
     lines.push('end','');
     write('ui/spl/effects/'+(kind==='eq'?'filter':kind)+'/'+slug+'.spl', lines.join('\n'));
+    if (bank.length>100) throw Error(type+' exceeds the native preset limit');
     const presets = bank.map(([name,values,,folder,about]) => {
-      if (!about) about = explainStart(kind, fields, values);
-      return {name, folder, about};
+      if (!about || about.startsWith('Up to ')) about = [explainStart(kind, fields, values),about].filter(Boolean).join(' ');
+      return {name, folder, about, values:Object.fromEntries(ids.flatMap((id,k)=>
+        Object.hasOwn(values,id)?[[k,values[id]]]:[]))};
     });
+    guide(slug,name,presets);
     model[type] = {stride,count,kind,key,mix,cost,orders,sources,matrix,geometry,presets,mixes:bank.map(row=>row[2]<0?mix:row[2]),fields:fields.map((f,i)=>[...f.slice(0,3),+discrete[i]])};
     cpp += 'struct '+name+' {\n    static constexpr Block block = Block::'+kind+';\n    static constexpr int type = INS_'+type+', stride = '+stride+', count = '+count+', sources = '+sources+', matrix = '+matrix+';\n';
     cpp += '    static constexpr float defaults[] = {'+fields.map(f=>Number.isInteger(f[2]) ? f[2] : 'float('+f[2]+')').join(',')+'};\n';
@@ -199,9 +223,14 @@ async function build() {
     cpp += '    template<class T> static void play(int mode, T& path) {\n        switch (mode) {\n'+
       pathCode(paths).replaceAll(/^case/gm,'        case').replaceAll(/\b([a-z]+)\(/g,'path.$1(')+'\n        }\n    }\n};\n';
   }
-  write('ui/locales/en/lab-studies.ftl', presetMessages(model));
+  write('ui/locales/en/lab-studies.ftl', presetMessages(model,strings));
   write('src/stellate88/LabRegistry.inc',registry);
   write('src/stellate88/LabPaths.inc',cpp);
+  // Only the host defaults and mix percentages travel with the engine.
+  // later.mjs puts the sparse settings and listening notes behind the first read.
+  const banks=Object.fromEntries(Object.entries(model).map(([id,lab])=>[id,lab.presets]));
+  write('ui/os/app/lab-bank.js','// Generated by tools/spl_labs.mjs from the SPL recipes.\nwindow.S88.labBank = '+JSON.stringify(banks,null,0)+';\n');
+  for (const lab of Object.values(model)) lab.presets=[];
   write('ui/model.js',read('ui/model.js').replace(/\/\/ SPL LABS BEGIN[\s\S]*?\/\/ SPL LABS END/,
     '// SPL LABS BEGIN (generated by tools/spl_labs.mjs)\nM.LABS = '+JSON.stringify(model,null,0)+';\n// SPL LABS END'));
 }
