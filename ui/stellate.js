@@ -2256,6 +2256,25 @@ function scenesAndSections(song, K, form, perTrack, ofSec) {
   });
   song.scenes = scenes; song.sections = sections;
 }
+// Give a generated part one fixed trim. The two mechanical plucks used
+// to follow speed = .06 ** (1 - velocity/127). Match their mean energy
+// against the fixed stroke at 90, counting repeats and skipping rests.
+// Only at composition time, so edits and live playing keep the same gain.
+/** @param {Patch | null | undefined} patch @param {{v:number, l:number}[][]} bars */
+function balancePluck(patch, bars) {
+  if (!patch) return;
+  const id = patch.instrument?.id;
+  if (id !== 'harpsichord' && id !== 'music-box') return;
+  let energy = 0, count = 0;
+  for (const bar of bars) for (const note of bar || []) {
+    // The comb rings free. Give longer held strings some extra weight
+    // as they decay, without counting a long hold as repeated attacks.
+    const weight = id === 'music-box' ? 1 : Math.sqrt(note.l);
+    energy += weight * .06 ** (2 * (90 - note.v) / 127);
+    count += weight;
+  }
+  if (count) patch.gain = clamp((patch.gain || 0) + 10 * Math.log10(energy / count), -24, 24);
+}
 // Each pattern carries its own mangles and lanes.
 /** @param {BandSong} out */
 function finishPatterns(out) {
@@ -3695,6 +3714,7 @@ B.playStudy = (study, seed, staff) => {
   song.band = { genre: study.name, seed, meter: study.meter, members: [-1, -1, -1, 0], bars, units, study: { title, author, edition, url, encoding, source, staff } };
   song.fx = [{ type: 'OFF', p: [0, 0, 0, 0] }, { type: 'OFF', p: [0, 0, 0, 0] }, {type: "VERBLAB",p: [50.399932,33.8,8,100,18.181818,50,30,0,71.428571,0,64,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,88.37209,16,75,0,0,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0],mix: 100,ret: 62,name: "Hall"}];
   finishPatterns(song);
+  balancePluck(song.tracks[0].patch, units.map(u => patterns[u.si].notes));
   B.chainFx(song);
   return buses88().buildReturns(song);
 };
@@ -4081,6 +4101,7 @@ B.build = (song, o) => {
     perTrack.set(t, writeMember(out, K, units, t, written || res.bars[m], null, null, { sub: !ch && m < 3, rings: !!ringing && (m === 2 || (m === 1 && ringing.thumb)), whole: opening(SEATED4[m], g.opens?.[m]) ? all : lanesAt, drum: m === 0, part, cycle: m || g.cycle?.by ? undefined : g.cycle }));
     if (!tr.patterns.length) { out.tracks.pop(); perTrack.delete(t); members[m] = -1; continue; }
     dress(out, t, m, g, gx, o); if (m === 1 && ringing?.thumb) tr.mode = 0; if (m === 2 && ringing) handAt(tr.patch, ringing.hand, B.soundFor(g, 2));   // (a string under the thumb rings over the next one)
+    balancePluck(tr.patch, res.bars[m]);
     if (m === 2 && strings) handedOver(tr);
     if (ch) tr.lyric = ch.lyrics[m];
     tr.cur = Math.max(0, /** @type {number[]} */ (perTrack.get(t)).find(p => p >= 0) || 0);
@@ -4165,6 +4186,7 @@ B.build = (song, o) => {
     perTrack.set(t, line);
     const mix = { 4: player.echo, 5: player.reverb, 9: player.pan }, mutes = { [m]: player.mute || 0 };
     dress(out, t, m, { ...g, mutes, trim: g.trim.map((x, i) => i === m ? player.trim ?? x : x), colour: g.colour.map((c, i) => i === m ? /** @type {any} */ (c.map((x, k) => /** @type {Record<number, any>} */ (mix)[k] ?? x)) : c) }, own, o, player.sound); if (held) handAt(tr.patch, held.hand, player.sound || B.soundFor(g, 2));
+    balancePluck(tr.patch, music.bars[m]);
     if (hand) handedOver(tr);
     if (player.reverb != null) tr.sends[0] = Math.round(player.reverb * 0.8); if (player.echo != null) tr.sends[1] = Math.round(player.echo * 0.8);   // (asked of this player alone: no ceiling but the slider's)
     tracks.set(player.name.toLowerCase(), [t, player.opens]);
