@@ -126,8 +126,9 @@ function opened() {
     const start=x.slotId*9;
     return Array.from({length:9},(_,j)=>slider(start+j));
   }):Array.from({length:size},(_,i)=>slider(i));
-  const strip=h('div',{class:'strip',role:'group','aria-label':about.name},list);
+  // The filter's picture borrows its two sliders. The row takes them back, so all eight show.
   if(main) surface(picture,list);
+  const strip=h('div',{class:'strip',role:'group','aria-label':about.name},list);
   panel.replaceChildren(picture,strip);
   if(grid) {
     const select=document.createElement('select');

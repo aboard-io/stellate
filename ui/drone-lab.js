@@ -703,9 +703,15 @@ function frame(t) {
   if (sounds || again-- > 0) {
     const data = { mono: r.mono, l: r.l, r: r.r, bins: r.bins, sampleRate: r.ac.sampleRate }, info = S.analyzeFrame(data, 120, { nowMs: t });
     if (due) {
-      const v=root.S88Bench.settings({set:{VOLTS:80}});
-      root.S88Bench.preview?.(p.wave.cvs,r.l,r.r,data.sampleRate,v);
-      root.S88Bench.preview?.(p.xy.cvs,r.l,r.r,data.sampleRate,{...v,MODE:100});
+      const B=root.S88Bench; // (the plug-in has no bench: the plain scope draws there)
+      if (B) {
+        const v=B.settings({set:{VOLTS:80}});
+        B.preview?.(p.wave.cvs,r.l,r.r,data.sampleRate,v);
+        B.preview?.(p.xy.cvs,r.l,r.r,data.sampleRate,{...v,MODE:100});
+      } else {
+        S.render(p.wave.cvs,data,{mode:'wave',info});
+        S.render(p.xy.cvs,data,{mode:'xy',info});
+      }
     }
     if (due) { slow = t; S.render(p.spec.cvs, data, { mode: 'spec', info }); scroll(p.roll, r, t); partials(p.part, r, pal); }
     beating(p.beat, n, pal);
