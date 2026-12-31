@@ -180,7 +180,9 @@ const said = [];
 /** @typedef {{ clips(t: number, w: number, h: number): FakeEl[] }} DawMarksApi */
 /** @typedef {{ openComps: Set<number>; arrange(box: unknown): FakeEl[] }} DawTracksApi */
 /** @typedef {{ recordings(g: object, t: number): { sections: { body(): FakeEl; list:unknown[] }[] }[] }} DawVoiceApi */
-/** @typedef {{ editor(body: unknown, g: object, t: number, compact: boolean): Promise<void>; compAudition?: { lane(id: string): number } }} DawClipsApi */
+/** @typedef {{ editor(body: unknown, g: object, t: number, compact: boolean): Promise<void>;
+ * draw(ctx: object, t: number, i: number, w: number, h: number, ink: string): boolean;
+ * picture: { watch(f:()=>void):()=>void }; compAudition?: { lane(id: string): number } }} DawClipsApi */
 /** @typedef {{ made: { recording(body: unknown, g: object): Promise<{ close(): void }> } }} RoomsApi */
 /** @type {DawMarksApi | null} */
 let marksApi = null;
@@ -554,6 +556,31 @@ const loaded=partReads;
 for(const fn of docObj.listeners) fn('load',[],[],{});
 await Object(dawClips).preview(preview,short,'red');
 assert.ok(partReads>loaded,'new song cannot reuse the old preview');
+
+// Storage publishes its picture before the outstanding scan reports missing PCM.
+{
+  const read=TK.read;
+  /** @type {()=>void} */
+  let finish=()=>{throw Error('scan never started');};
+  storing=true;
+  Object(M).onTakesDrawn();
+  dawPage.wait(32);
+  TK.read=()=>new Promise((_,reject)=>{finish=()=>reject(Error('still storing'));});
+  /** @type {unknown[][]} */
+  const bars=[];
+  const paint=()=>dawClips.draw(makeCtx(bars),0,0,80,64,'red');
+  const stop=dawClips.picture.watch(paint);
+  assert.ok(paint());
+  assert.ok(bars.length && bars.every(row=>row[4]===1));
+  storing=false;
+  Object(M).onTakesDrawn();
+  finish();
+  await new Promise(setImmediate);
+  dawPage.wait(32);
+  stop();
+  TK.read=read;
+  assert.ok(bars.some(row=>Number(row[4])>1),'saved peaks repaint without another notification');
+}
 
 // ----------------------------------------------------------------------- 2. Safari mic hardening + chunked audioImport (ui/web-backend.js)
 /** @type {{ audio?: object | boolean }[]} */

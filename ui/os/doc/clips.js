@@ -170,7 +170,15 @@ const joined = parts => parts.filter((p, k) => !k || p.lane !== parts[k - 1].lan
 /** the part from a to b (steps into the comp) taken from a lane */
 function choose(comp, lane, a, b) {
   [a, b] = [clamp(Math.min(a, b), 0, comp.len), clamp(Math.max(a, b), 0, comp.len)];
-  if (b - a < 0.02) return comp;
+  // A cut next to an existing edge can leave less than one frame behind.
+  // Keep an exact minimum-length selection, including at either end.
+  const snap = (/** @type {number} */ x) => {
+    let edge = comp.len;
+    for (const {q} of comp.parts) if (Math.abs(q-x) < Math.abs(edge-x)) edge = q;
+    return near(x,edge,.02-1e-9) ? edge : x;
+  };
+  a = snap(a); b = snap(b);
+  if (b - a < .02-1e-9) return comp;
   const at = q => { let l = comp.parts[0].lane; for (const p of comp.parts) if (p.q <= q + 1e-9) l = p.lane; return l; }, after = at(b);
   const parts = comp.parts.filter(p => p.q < a - 1e-9); parts.push({ lane, q: a }); if (b < comp.len - 1e-9) parts.push({ lane: after, q: b });
   for (const p of comp.parts) if (p.q > b + 1e-9) parts.push(p);

@@ -23,7 +23,7 @@ const pics = new Map();
 const progress = new WeakMap();
 /** @type {Set<() => void>} */
 const watching = new Set();
-let due = 0;
+let due = 0, notifications = 0;
 const drawn = () => { due ||= requestAnimationFrame(() => { due = 0; ++picture.come; for (const f of watching) f(); }); };
 /** @param {number} id */
 function peaks(id) {
@@ -34,6 +34,7 @@ function peaks(id) {
   const d = t.frames > 64*65536 ? TK.coarse(t.frames) : new Float32Array(Math.ceil(t.frames / PEAK) * 2);
   pics.set(id,d);
   progress.set(d,0);
+  const started = notifications;
   TK.read(id, (x, at) => {
     if (pics.get(id)!==d) throw Error(msg('clip-editor-missing'));
     if (compact(d)) TK.summarize(x,at,d);
@@ -41,7 +42,13 @@ function peaks(id) {
     progress.set(d,at+x.length/2);
     if (at % (16*65536) === 0) drawn();
     return new Promise(resolve => setTimeout(resolve,0));
-  }).then(drawn, () => { if (pics.get(id)===d) { pics.delete(id); retry=true; } });
+  }).then(drawn, () => {
+    if (pics.get(id)!==d) return;
+    pics.delete(id);
+    // A notification during the scan may have painted the unfinished buffer.
+    if (notifications!==started) drawn();
+    else retry=true;
+  });
   return d;
 }
 /** a clip's sound between two pixels, as loud as it is heard: its level and its fades are in the picture. step(x): the song there
@@ -70,7 +77,12 @@ function wave(g, c, G, x0, x1, y, ht, step, W, ink) {
 }
 /** a recording has come: what waits for it is drawn. The list is read again more often than another is in it */
 let had = '', retry = false;
-M.onTakesDrawn = () => { const now = M.takes.map(t => t.id + ':' + t.frames).join(); if (now === had && !retry) return; retry = false; had = now; drawn(); };
+M.onTakesDrawn = () => {
+  ++notifications;
+  const now = M.takes.map(t => [t.id,t.frames,!!t.away,!!TK.picture(t.id)].join(':')).join();
+  if (now === had && !retry) return;
+  retry = false; had = now; drawn();
+};
 const picture = { come: 0, wave, state: (/** @type {AudioClip} */ c) => (picture.ready(c) ? 2 : TK.info(c.media) ? 1 : 0), ready: (/** @type {AudioClip} */ c) => !!peaks(c.media), watch: (/** @type {() => void} */ f) => { watching.add(f); return () => watching.delete(f); } };
 /** @param {CanvasRenderingContext2D | null} g @param {number} t @param {number} i @param {number} w @param {number} ht @param {string} ink */
 function draw(g, t, i, w, ht, ink) {

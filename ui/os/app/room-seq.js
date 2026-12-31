@@ -80,8 +80,10 @@ function print(s,q,o,t) {
   const pattern = {...E.newPattern(E.nextPatternName(dst),len),notes};
   return {ops:[O.insert(['tracks',t,'patterns'],dst.patterns.length,pattern)]};
 }
-function traversal(s,o,p,rate) {
-  const {track,dir,start,end} = o.seq;
+function traversal(s,o,p,rate,/** @type {number|null} */ sweep=null) {
+  const {track,start,end} = o.seq;
+  // Printing takes the whole pendulum cycle. A performed pass is one sweep.
+  const dir = o.seq.dir===2 && sweep!=null ? sweep%2 : o.seq.dir;
   const full = end >= p.len;
   if (o.transform) {
     const index = s.tracks[track].patterns.indexOf(p);
@@ -91,7 +93,7 @@ function traversal(s,o,p,rate) {
   const length = dir===2 ? n*2 : n, len = Math.ceil(rate*length);
   const notes = [];
   for (let i=0;i<length;i++) {
-    const k = dir===3 ? W.S88Automata.hash32(s.seed,track,i,317)%n :
+    const k = dir===3 ? W.S88Automata.hash32(s.seed,track,(sweep??0)*n+i,317)%n :
       dir===1 || i>=n ? n-1-i%n : i;
     for (const note of p.notes) {
       const pad = kit(o) && p.padSteps?.[note.n];
@@ -454,9 +456,9 @@ function score(s,q,o) {
     const pair=2*speed.period, u=x-pair*Math.floor(x/pair);
     return x+(2*speed.swing-1)*Math.min(u,pair-u);
   };
-  const cycleOf = (/** @type {Pattern} */ pattern) => {
-    const pass = pattern && !speed.stop && traversal(s,grid,pattern,speed.period);
-    const hits = pass ? pass.notes.map((/** @type {Note} */ n) => {
+  const cycleOf = (/** @type {Pattern} */ pattern, /** @type {number|null} */ sweep=null) => {
+    const pass = pattern && !speed.stop && traversal(s,grid,pattern,speed.period,sweep);
+    const hits = pass ? pass.notes.filter((/** @type {Note} */ n) => n.c!==4).map((/** @type {Note} */ n) => {
       const x=n.s+(n.o||0)/100, at=swing(x);
       return {...n,at,l:swing(x+(n.l??1))-at};
     }) : [];
@@ -470,13 +472,13 @@ function score(s,q,o) {
     if (p && o.transform) grid.seq.end = o.seq.end>=src.len ? p.len : o.seq.end;
     // A SUB or a conditional note can leave a rest on later passes. Resolve
     // those passes before applying the grid direction, just as on the sheet.
-    if (!speed.stop && p && (p.subs?.length || p.hand?.length ||
+    if (!speed.stop && p && (grid.seq.dir===3 || p.subs?.length || p.hand?.length ||
         p.notes.some((/** @type {Note} */ n) => (n.p??100)<100 || n.c && n.c <= 3))) {
       const read = S88CellMusic.reader(s,track,p,{plays:E.playsBefore(s,track,k),die:[s.seed??1,track,index,from/div]});
       const parts = [];
       for (let pos=from, start=0; pos<at; start+=p.len) {
         const notes = read(start,start+p.len).filter(h => !h.quiet).map(({q,x}) => ({...q,s:x-start}));
-        const cycle = cycleOf({...p,notes,padSteps:null});
+        const cycle = cycleOf({...p,notes,padSteps:null},parts.length);
         if (!(cycle.cycleSteps>0)) break;
         parts.push({from:pos,to:Math.min(at,pos+cycle.cycleSteps),...cycle});
         pos += cycle.cycleSteps;

@@ -743,6 +743,7 @@ function material(tr,len,pieces,phase=0,skip=(_id,_by)=>false) {
   const src=pieces.find(r=>r.pat)?.pat;
   const pat={...(src || E().newPattern('A',len)),len,notes:[],lanes:[]};
   delete pat.chalk;
+  delete pat.hand;
   delete pat.spans;
   delete pat.srcs;
   delete pat.transform;
@@ -764,9 +765,9 @@ function material(tr,len,pieces,phase=0,skip=(_id,_by)=>false) {
       }
       vals.forEach((v,i)=>lanes.get(name).vals[pos(i)]=v);
     }
-    // A partial SUB cannot carry its original rectangle or count.
+    // A partial SUB or hand edit cannot keep its original pass coordinates.
     // Use the same performed turns as clips, leaving the source intact.
-    if (song && p.subs?.length && !p.chalk) {
+    if (song && (p.subs?.length || p.hand?.length) && !p.chalk) {
       const index=E().sceneOf(song,k).pats[t];
       const origin=tr.clock==='FREE'?0:E().sectionStart(song,k)*16/div;
       const when={plays:E().playsBefore(song,t,k),die:[song.seed??1,t,index,origin]};

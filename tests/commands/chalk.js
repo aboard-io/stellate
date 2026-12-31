@@ -30,6 +30,18 @@ module.exports = (H, assert) => {
   const written = t => Cells.clips(M.song, t).flatMap((/** @type {unknown} */ c) => Cells.notes(M.song, t, c)).map((/** @type {{ at: number; note: { o?: number } }} */ h) => ({ at: h.at + (h.note.o || 0) / 100, ...h.note }));
 
   return {
+    async 'chalk: drawing on a hand rest keeps the new attack and the other rests'() {
+      await A.chalk.ready();
+      C.exec('song.init',{},{confirmed:true});
+      const t=1, s=M.song, p=E.sceneOf(s,0).pats[t];
+      const pattern={...s.tracks[t].patterns[p],len:16,notes:[M.note({s:0,n:60}),M.note({s:4,n:62})],
+        hand:[{at:16,notes:[]},{at:20,notes:[]}]};
+      doc.dispatch([O.set(['sections'],[{...s.sections[0],bars:2,repeat:1}]),O.set(['tracks',t,'patterns',p],pattern)]);
+      const attacks=()=>written(t).map(q=>q.at);
+      assert.deepEqual(attacks(),[0,4]);
+      draw(t,K.stroke(0,[[16,7200,90]]));
+      assert.deepEqual(attacks(),[0,4,16]);
+    },
     async 'chalk: drawing over a repeating SUB keeps its second pass silent'() {
       await A.chalk.ready();
       C.exec("song.init",{},{confirmed:true}); const t=1, s=M.song, p=E.sceneOf(s,0).pats[t];

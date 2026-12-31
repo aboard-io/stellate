@@ -17,6 +17,47 @@ module.exports = (H, assert) => {
     return {t:0,id:tr().comps[0].id};
   }
   return {
+    async 'comp: choices snap to the ends and existing joins'() {
+      const args=await setup();
+      const choose=(lane=0,from=0,to=4)=>assert(C.exec('comp.choose',{...args,lane,from,to}));
+      choose(0,.0001,2);
+      assert.deepEqual(tr().comps[0].parts,[{lane:0,q:0},{lane:1,q:2}]);
+      choose(1,1,1.9999);
+      choose(0,1.0001,3.9999);
+      assert.deepEqual(tr().comps[0].parts,[{lane:0,q:0}]);
+    },
+    async 'comp: 500 seeded choices keep both comps covered and fades inside clips'() {
+      await setup();
+      let seed=88;
+      const random=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
+      for(let i=0;i<500;i++) {
+        const {id,len,parts}=tr().comps[Math.floor(random()*2)];
+        const edge=parts[Math.floor(random()*parts.length)].q;
+        const from=random()<.5 ? random()*len : Math.max(0,Math.min(len,edge+(random()-.5)*.0004));
+        let to=random()*len;
+        if(Math.abs(to-from)<.02) to=from<len/2?len:0;
+        assert(C.exec('comp.choose',{t:0,id,lane:Math.floor(random()*2),from,to}));
+        for(const comp of tr().comps) {
+          const clips=tr().clips.filter((/** @type {{comp:string}} */ x)=>x.comp===comp.id);
+          assert.equal(clips.length,comp.parts.length);
+          let end=0;
+          for(const [k,clip] of clips.entries()) {
+            const start=Math.round((clip.at-comp.at)*6000);
+            const part=comp.parts[k], lane=comp.lanes[part.lane];
+            assert.equal(clip.from,lane.from+start);
+            assert(start>=0 && start<=end,'gap on choice '+i);
+            assert(start<=Math.round(part.q*6000) && start+clip.len>=Math.round((comp.parts[k+1]?.q??comp.len)*6000));
+            assert(clip.fadeIn>=0 && clip.fadeOut>=0 && clip.fadeIn+clip.fadeOut<=clip.len);
+            if(k) {
+              assert.equal(clips[k-1].fadeOut,clip.fadeIn);
+              assert.equal(end-start,clip.fadeIn);
+            }
+            end=start+clip.len;
+          }
+          assert.equal(end,comp.len*6000);
+        }
+      }
+    },
     async 'comp: a splice near zero keeps the second part'() {
       const args=await setup();
       assert(C.exec('comp.choose',{...args,lane:0,from:0,to:.02}));
@@ -62,6 +103,15 @@ module.exports = (H, assert) => {
       const args=await setup(), saved=M.takes;
       try {M.takes=[];assert(!C.when('comp.flatten',args));}
       finally {M.takes=saved;}
+    },
+    async 'comp: flatten refuses a take truncated at the chosen lane'() {
+      const args=await setup(), saved=M.takes;
+      const comp=tr().comps[0], lane=comp.lanes[comp.parts[0].lane];
+      assert(lane.from>0);
+      try {
+        M.takes=saved.map((/** @type {{id:number}} */ t)=>t.id===lane.media?{...t,frames:lane.from}:t);
+        assert(!C.when('comp.flatten',args));
+      } finally {M.takes=saved;}
     },
     async 'comp: flatten twice on one track and restore both sources'() {
       const args=await setup(), second={t:0,id:tr().comps[1].id};

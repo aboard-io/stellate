@@ -49,7 +49,10 @@ function plan(c,a,part=false) {
   if(freeze && (what!=='track'||from||end!==total||tap!=='postFx'||sends)) throw Error('Freeze the whole track after effects without sends');
   if(a.comp!=null && !comp) throw Error('Choose a comp first');
   if(comp) {
-    if(!comp.parts.length || comp.parts.some(p=>!takes.len(comp.lanes[p.lane]?.media ?? 0)))
+    if(!comp.parts.length || comp.parts.some(p=>{
+      const lane=comp.lanes[p.lane];
+      return !lane || takes.len(lane.media)<=lane.from;
+    }))
       throw Error('The recording is missing');
     from=comp.at; end=from+comp.len;
   }

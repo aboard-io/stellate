@@ -27,6 +27,44 @@ module.exports = (H, assert) => {
     });
   }
   return {
+    async 'seq: four passes of every direction match engine note-ons for conditions and SUB'() {
+      run('stand.put',{t:1,kind:'speaker'});
+      run('seq.add',{kind:'stepseq',to:0});
+      const engine=await H.offlineEngine(16000), drawn=[], played=[];
+      const sub={type:'NOTES',s:1,len:1,lo:48,hi:72,sel:0,vars:[{rep:1,notes:[]},{rep:1,notes:[]}]};
+      for(const dir of [0,1,2,3]) {
+        if(dir) run('seq.set',{slot:1,key:'dir',value:dir});
+        for(const c of [1,4,0]) {
+          H.write((/** @type {Fixture} */ s)=>{
+            Object.assign(s,{seed:4,bpm:240,swell:0,tempo:[],loop:[0,4]});
+            s.sections=[{...s.sections[0],bars:4,repeat:1}];
+            s.scenes.forEach(x=>x.pats[1]=0);
+            const tr=s.tracks[1];
+            if(!tr) throw Error('missing track');
+            Object.assign(tr,{div:1,midiPort:1,midiOutCh:2});
+            tr.patterns[0]={...M.newPattern('A',16),notes:[M.note({s:1,n:60,c})],subs:c?[]:[sub]};
+          });
+          const hits=[...A.figureCycles(figure(),0,64)].flatMap(p=>p.hits.map((/** @type {Hit} */ h)=>p.off+h.at));
+          drawn.push({dir,c,hits});
+          engine.call('stop');
+          const expanded=Reflect.get(window,'S88Hosts').expand(M.song,false);
+          assert(engine.call('setSong',JSON.stringify(expanded)));
+          engine.call('transport',{mode:'SONG'});
+          engine.call('locate',{bar:0});
+          engine.call('play');
+          const on=[];
+          // At 240 bpm and 16 kHz each sixteenth takes 1000 frames.
+          for(let f=0;f<64*1000;f+=128) {
+            engine.process(128);
+            for(const {frame,b} of engine.midi())
+              if(b[0]===0x91 && b[2]) on.push(Math.round((f+frame)/1000));
+          }
+          played.push({dir,c,hits:on});
+        }
+      }
+      assert.deepEqual(played[0]?.hits,[1,33]);
+      assert.deepEqual(drawn,played);
+    },
     'seq: a hand rest stays silent on the second pass'() {
       setup({hand:[{at:17,notes:[]}]});
       run('seq.set',{slot:0,key:'dir',value:1});
