@@ -90,7 +90,26 @@ try {
   right.key = 'ArrowRight';
   channel.dispatchEvent(right);
   assert.equal(M.song.tracks[1].midiCh,7);
+  const long = 'Keyboard — Super extended controller USB Port 16';
+  const port=devices.inputs[0];
+  assert(port);
+  port.name=long;
+  poll?.();
+  /** @param {string} tag */
+  const tip=tag=>Object(sheet).querySelectorAll(tag).find((/** @type {{attrs:{title:string}}} */ e)=>e.attrs.title===long);
+  const listed=tip('p');
+  assert.equal(listed?.textContent,'Keyboard … Port 16');
   await press('Clock');
+  const named=tip('button');
+  assert.equal(named?.textContent,listed.textContent);
+  assert.equal(named?.attrs['aria-label'],long);
+  devices.inputs.push(...Array.from({length:4},(_,i)=>({name:'Port '+i,id:'p'+i})));
+  poll?.();
+  const option=tip('option');
+  assert.equal(option?.textContent,listed.textContent);
+  devices.inputs.length=1;
+  port.name='Keyboard';
+  poll?.();
   for (const label of ['MIDI','Keyboard','D','Output','Clock out']) await press(label);
   sheet.querySelectorAll('[role=slider]')[0].put(-12);
   const m = A.U.midi;
