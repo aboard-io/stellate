@@ -19,7 +19,7 @@ function bind(song,lab) {
       const d=W.S88VideoLab.control(t,target);
       if(!d || typeof d.spec[0]!=='number') return [];
       const lo=d.spec[0],span=Number(d.spec[1])-lo;
-      return [{target,d,lo,span,v:((Reflect.get(d.owner,d.key)??0)-lo)/span,
+      return [{target,d,lo,span,v:((Reflect.get(d.owner,d.key)??Number(d.spec[2]))-lo)/span,
         routes:t.routes.filter(r=>r.target===target),lane:lanes.find(l=>l.target.param===target)}];
     });
   });

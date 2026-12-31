@@ -122,7 +122,9 @@ signal:`
   result=u_mode>.5?dry*mix(1.,key(y(a.rgb),u_cutoff,u_softness),u_level):over(a*u_level,dry);`,
 layer:`
   vec2 p=spin(-u_turn)*((uv-vec2(u_x,u_y))*resolution)/resolution/u_size+.5;
-  vec4 a=insideBox(aux,p)*u_opacity;
+  vec4 a=insideBox(aux,p);
+  if(wet<1.) a=mix(insideBox(base,p),a,wet);
+  a*=u_opacity;
   vec3 x=a.rgb/max(a.a,.0001),b=dry.rgb;
   if(u_blend==1.) x=x+b;
   if(u_blend==2.) x=x+b-x*b;

@@ -2,16 +2,18 @@
 (function (W) {
 'use strict';
 const P=W.S88Plain, {h}=P, M=W.S88, C=W.S88C, s=()=>M.song;
+/** @param {string} key */
+const controlName=key=>say(key.replace(/^letter\d+/,'letter'));
 const lab=()=>s().videoLab, tracks=()=>lab()?.tracks || [];
 /** @param {string} k */
 const say=k=>W.S88L10n.t('picture-'+k);
 /** @type {()=>void} */
 let repaint=()=>{};
 /** @param {string} text @param {()=>unknown} go */
-function button(text,go,icon='',on=false) {
+function button(text,go,sign='',on=false) {
   return h('button',{type:'button',class:'pl-b','aria-label':text,title:text,
     'aria-pressed':String(on),onclick:go,style:{'min-height':'45px','min-width':'45px'}},
-    icon && P.icon(icon,18),text);
+    sign && (sign==='pVid'?icon(sign):P.icon(sign,18)),text);
 }
 /** @param {string} k @param {CommandArgs} a */
 function run(k,a,merge='') {
@@ -21,14 +23,17 @@ function run(k,a,merge='') {
 function set(address,value,merge='') {
   const auto=W.S88App.auto;
   if(typeof value==='number' && auto && (auto.state.rec||M.transport?.rec) && W.S88App.playing()) {
-    const t=tracks().find(x=>x.id===view.track), d=t && W.S88VideoLab.control(t,address);
-    if(d) return auto.recordPoint({module:'master',param:address,track:0,label:say(d.key)},
+    const t=tracks().find(q=>address.startsWith('vid.lab.'+q.id+'.'));
+    const d=t && W.S88VideoLab.control(t,address);
+    if(d) return auto.recordPoint({module:'master',param:address,track:0,label:controlName(d.key)},
       (value-Number(d.spec[0]))/(Number(d.spec[1])-Number(d.spec[0])));
   }
   return run('set',{address,value},merge);
 }
 /** @param {number} track */
 function open(track,clip=0,tab='clips') {
+  socket=-1;pane='';compare=false;
+  if(track!==view.track) view.stage=0;
   Object.assign(view,{track,clip,tab});
   const c=tracks().find(t=>t.id===track)?.clips.find(x=>x.id===clip);
   if (c) view.beat=c.at;
@@ -65,10 +70,10 @@ function lane(t,bars) {
   const beats=bars*4;
   const row=h('div',{class:'xrow',style:{position:'relative',height:'54px',width:'100%',overflow:'hidden',background:'#142a36'}});
   for (const c of t.clips) {
-    const name=c.words?String(c.words['text']):c.source;
+    const name=c.words?String(c.words['text']):sourceName(c.source);
     let dragged=false;
-    const b=button(name||c.source,()=>{if(!dragged) open(t.id,c.id);dragged=false;});
-    b.setAttribute('aria-label',t.name+' · '+(name||c.source)+' · '+say('beat')+' '+c.at);
+    const b=button(name||say('words'),()=>{if(!dragged) open(t.id,c.id);dragged=false;});
+    b.setAttribute('aria-label',t.name+' · '+(name||say('words'))+' · '+say('beat')+' '+c.at);
     b.style.cssText='position:absolute;top:3px;bottom:3px;display:flex;overflow:hidden;padding:0;'+
       'touch-action:pan-y;background:#196465;color:white;left:'+100*c.at/beats+'%;width:'+100*c.len/beats+'%';
     b.prepend(thumb(c));
@@ -137,29 +142,148 @@ function lanes(bars) {
 /** @param {string} name @param {string|number} value @param {(v:string)=>unknown} put */
 function field(name,value,put) {
   const input=document.createElement('input');
-  input.className='p-field'; input.value=String(value);
+  input.title=name;input.className='p-field'; input.value=String(value);
   input.style.cssText='min-width:0;width:100%;min-height:45px;box-sizing:border-box';
   input.onchange=()=>put(input.value);
   return h('label',null,name,input);
 }
+/** @type {Record<string,string>} */
+const signs={
+  feedback:'vidSpiral',kaleidoscope:'vidFlower',warp:'vidWaves',color:'palette',
+  key:'filmDropKey',echo:'fx:DELAYLAB',analog:'vidTape',edge:'shLine',
+  tile:'grid16',words:'vidType',paint:'pencil',camera:'vidCapture',
+  track:'layers',self:'filmFront',scope:'studioOsc',synth:'oOSC',
+  drawing:'shCurve',photo:'vidSunrise',clip:'vidFindClip',film:'scene',
+  clips:'vidSplice',fx:'fx',output:'export',mix:'layers',mirrorX:'clipMirror',
+  mirrorY:'flip',freeze:'stop',stutter:'stutter',invert:'mixPolarity',
+  line:'shLine',arc:'shCurve',circle:'shOval',wave:'vidWaves',
+  all:'shText',letter:'vidType',word:'rename',over:'filmFront',add:'plus',
+  screen:'vidInMix',multiply:'mixThrough',difference:'mixPolarity'
+};
+/** @param {string} name */
+function icon(name){
+  const el=h('span',{class:'vp-icon'});
+  W.S88Icons.draw(el,signs[name]||name,20);
+  return el;
+}
+/** @param {string} label @param {string} key @param {()=>unknown} go
+ * @param {string} sign @param {boolean} [on] */
+function action(label,key,go,sign,on){
+  return h('button',{type:'button',class:'pl-b vp-action','data-k':key,
+    title:label,'aria-label':label,onclick:go,
+    'aria-pressed':on==null?null:String(on)},sign && icon(sign));
+}
+/** @param {HTMLElement} el @param {number} slot */
+function tint(el,slot){
+  el.style.setProperty('--part',P.part(slot).color);
+  return el;
+}
+/** @param {string} source */
+function sourceName(source){
+  const kind=source.split(':')[0]||'source', id=source.slice(kind.length+1);
+  if(kind==='track') return tracks().find(q=>q.id===+id)?.name||say('track');
+  if(kind==='photo') return id.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ')
+    .replace(/^./,c=>c.toUpperCase());
+  if(kind==='clip'){
+    const fallback=id.startsWith('own:')?say('clip'):id.replace(/[-_]/g,' ').replace(/^./,c=>c.toUpperCase());
+    return String(W.S88Footage.card(id)?.name||fallback);
+  }
+  if(!id) return say(kind);
+  const list=available().filter(ref=>ref.startsWith(kind+':'));
+  const n=list.indexOf(source);
+  return say(kind==='camera'?'room-camera':kind)+(n<0?'':' '+(n+1));
+}
+// Ordinals are for display only. Cables keep stable song references.
+/** @type {{song:Song,doc:ReturnType<typeof lab>,refs:string[]}|undefined} */
+let catalog;
+/** @returns {string[]} */
+function available(){
+  const song=s();
+  if(catalog?.song===song && catalog.doc===lab()) return catalog.refs;
+  const refs=new Set([...roomInputs(),...W.S88App.motion.pictureSlots(s()).map(n=>'drawing:'+n)]);
+  for(const t of tracks()) for(const q of [...t.clips,...t.signals])
+    if(q.source.includes(':')&&!q.source.startsWith('track:')) refs.add(q.source);
+  for(const id of Object.keys(lab()?.sheets||{})) refs.add('paint:'+id);
+  for(const id of W.S88Footage.idsOf(s())) refs.add('clip:own:'+id);
+  refs.add('photo:keyboard.png');
+  refs.add('clip:cat');
+  catalog={song,doc:lab(),refs:Array.from(refs)};
+  return catalog.refs;
+}
+/** @param {string} key @param {number} n */
+function amount(key,n){
+  const round=+n.toFixed(2);
+  if(['turn','angle','hue','direction'].includes(key)) return round+'°';
+  if(key==='period') return +n.toFixed(4)+' '+say('beats');
+  if(key==='frequency'||key==='curve'||key==='rate') return round+'×';
+  if(key==='pixel'||key==='pixels') return round+' px';
+  if(['columns','rows','steps','sectors','sheet','first'].includes(key)) return String(round);
+  return +(100*n).toFixed(1)+'%';
+}
+/** @param {string} address @param {string} label @param {string|number} value
+ * @param {(string|number)[]} options @param {(x:string|number)=>string} title
+ * @param {(x:string|number)=>string} sign */
+function segments(address,label,value,options,title,sign){
+  return h('div',{class:'ff-seg vp-seg',role:'group','aria-label':label},
+    options.map(x=>{
+      const b=action(label+' · '+title(x),address+'.'+x,()=>set(address,x),sign(x),x===value);
+      b.dataset['song']=address;
+      if(!sign(x)||options.length<=2||address.endsWith('.signal'))
+        b.append(h('span',null,title(x)));
+      return b;
+    }));
+}
 /** @param {PictureTrack} t @param {string} path @param {string} keys */
-function controls(t,path,keys) {
+function controls(t,path,keys){
   return keys.split(' ').map(k=>{
     const address='vid.lab.'+t.id+'.'+path+k;
-    const dest=W.S88VideoLab.control(t,address);
-    if (!dest) return null;
-    const v=Reflect.get(dest.owner,k)??0, row=dest.spec,label=say(k.replace(/^letter\d+/, 'letter'));
-    if (typeof row[0]!=='number') return row.length ?
-      h('div',{class:'picture-row'},row.map(x=>button(say(String(x)),()=>set(address,String(x)),'',x===v))) :
-      field(label,v,x=>set(address,x));
-    const max=Number(row[1]);
-    if (max>65535) {
-      const el=field(label,v,x=>set(address,+x));
-      el.dataset['song']=address;el.setAttribute('role','slider');
+    const d=W.S88VideoLab.control(t,address);
+    if(!d) return null;
+    const row=d.spec, label=controlName(k);
+    const v=Reflect.get(d.owner,k)??row[2]??0;
+    if(k==='signal'){
+      const sockets=Array.from({length:4},(_,j)=>t.signals[j]?.source||'');
+      return segments(address,label,v,[0,1,2,3],
+        x=>sockets[Number(x)]?sourceName(sockets[Number(x)]||''):say('signal')+' '+(Number(x)+1),
+        x=>sockets[Number(x)]?.split(':')[0]||'');
+    }
+    if(k==='lyrics') return segments(address,label,v,[-1,...s().tracks.map((_,i)=>i)],
+      x=>s().tracks[Number(x)]?.name||say('text'),()=>'');
+    if(typeof row[0]!=='number'){
+      if(row.length) return segments(address,label,v,row.map(String),x=>say(String(x)),String);
+      const el=field(label,v,x=>set(address,x));
+      const input=el.querySelector('input');
+      if(input) input.dataset['k']=input.dataset['song']=address;
       return el;
     }
-    return P.range({label,song:address,id:address,min:row[0],max,def:row[2],step:row[3]?1:.001,value:v,
+    const max=Number(row[1]);
+    if(max===1 && row[3]){
+      const el=action(label,address,()=>set(address,1-v),signs[k]?k:'power',!!v);
+      el.dataset['song']=address;
+      if(k!=='power'&&k!=='on') el.append(label);
+      return el;
+    }
+    if(max===0xffffff){
+      const input=document.createElement('input');
+      input.type='color'; input.title=label;
+      input.value='#'+Number(v).toString(16).padStart(6,'0');
+      input.dataset['k']=input.dataset['song']=address;
+      input.onchange=()=>set(address,parseInt(input.value.slice(1),16));
+      return h('label',{class:'picture-row'},input,label);
+    }
+    if(max>65535) {
+      const el=field(label+' · '+say('beats'),v,x=>set(address,+x));
+      el.dataset['song']=address;
+      return el;
+    }
+    const key=k==='radius' && max===32?'pixels':k;
+    const el=P.range({label,song:address,id:address,min:row[0],max,def:row[2],
+      step:row[3]?1:.001,value:v,mid:row[0]<0,color:'var(--part)',
+      format:(/** @type {number} */ n)=>amount(key,n),
+      parse:(/** @type {string} */ x)=>parseFloat(x)/(amount(key,1).endsWith('%')?100:1),
       set:(/** @type {number} */ n,/** @type {string} */ id)=>set(address,n,id),done:repaint});
+    el.title=label+' · '+amount(key,row[0])+' – '+amount(key,max);
+    return el;
   });
 }
 function roomInputs() {
@@ -180,20 +304,13 @@ function clips(t) {
     view.clip=lab()?.next || 1;
     run('clip',{track,action:'add',source,at:view.beat,len:4});
   }
-  const room=roomInputs();
-  const drawings=W.S88App.motion.pictureSlots(s());
-  const sources=['film','clip:cat','photo:keyboard.png','words','paint:0',...room,
-    ...drawings.map(k=>'drawing:'+k)];
-  for(const kind of ['camera','scope','synth','drawing'])
-    if(!sources.some(id=>id.startsWith(kind+':'))) sources.push(kind+':0');
+  const sources=['film','words','paint:0',...available().filter(ref=>ref!=='paint:0')];
   return h('div',{class:'picture-grid'},
     field(say('beat'),view.beat,v=>{view.beat=Math.max(0,+v||0); repaint();}),
-    sources.map(x=>{
-      const [kind=x,n]=x.split(':');
-      return button(say(kind)+(n && /^\d+$/.test(n)?' '+n:''),()=>insert(x),'plus');
-    }),
-    t.clips.map(x=>button(x.at+' · '+x.source,()=>open(track,x.id),'',x===c)),
-    c && [controls(t,'clip.'+id+'.','source at len offset rate loop fadeIn fadeOut'),
+    sources.map(x=>button(sourceName(x),()=>insert(x),'plus')),
+    t.clips.map(x=>button(x.at+' · '+sourceName(x.source),()=>open(track,x.id),'',x===c)),
+    c && [button(sourceName(c.source),()=>{view.clip=c.id;pane='clip-source';repaint();}),
+      controls(t,'clip.'+id+'.','at len offset rate loop fadeIn fadeOut'),
       field(say('warp'),JSON.stringify(c.warp),v=>{
         try {run('clip',{action:'warp',track,id,points:JSON.parse(v)});} catch {repaint();}
       }),
@@ -201,7 +318,7 @@ function clips(t) {
       button(say('copy'),()=>run('clip',{track,id,action:'copy'})),
       next && button(say('crossfade'),()=>run('clip',{track,id,action:'crossfade',other:next.id})),
       button(say('remove'),()=>run('clip',{track,id,action:'remove'}),'minus'),
-      c.words && controls(t,'clip.'+id+'.words.',Object.keys(W.S88VideoLab.kinds['words']||{}).join(' ')),
+      c.words && controls(t,'clip.'+id+'.words.',Object.keys(W.S88VideoLab.kinds['words']||{}).filter(k=>k!=='face').join(' ')),
       c.words && type(t,'clip.'+id+'.words.')]);
 }
 /** @param {PictureTrack} t */
@@ -217,12 +334,14 @@ function curves(t) {
   return (s().automation||[]).flatMap(l=>{
     if(!l.target.param.startsWith('vid.lab.'+t.id+'.') || !l.id) return [];
     const id=l.id, points=l.points||[];
-    return h('section',null,h('h3',null,l.name||l.target.param),
+    return h('section',null,h('h3',null,l.name||say(l.target.param.split('.').pop()||'level')),
       h('div',{class:'picture-grid'},points.map((p,i)=>{
         const edit={id,index:i,bar:p.bar,val:p.val};
         return h('div',null,
           field(say('beat'),p.bar*4,v=>C.exec('auto.point',{...edit,bar:+v/4})),
           P.range({label:say('level'),min:0,max:1,step:.001,value:p.val,
+            id:'auto.'+id+'.point.'+i,parse:(/** @type {string} */ x)=>parseFloat(x)/100,
+            format:(/** @type {number} */ n)=>amount('level',n),
             set:(/** @type {number} */ val,/** @type {string} */ merge)=>
               C.exec('auto.point',{...edit,val},{merge})}),
           h('div',{class:'picture-row'},
@@ -234,160 +353,538 @@ function curves(t) {
         button(say('remove')+' · '+say('lane'),()=>C.exec('auto.remove',{id}),'minus')));
   });
 }
-let audio=0, index=2;
+let audio=0, band=1, socket=-1, pane='', compare=false;
 /** @param {PictureTrack} t */
-function motion(t) {
-  const track=t.id;
+function motion(t){
+  const track=t.id, prefix='vid.lab.'+track+'.';
   const drag=W.S88Surface?.page?.g?.movers?.drag;
-  const chips=['lfo','envelope','beat','level','band','note','lane'].map((by,i)=>{
-    const {e,name,path,count}=W.S88ModBar.waveChip('picture.'+by);
-    name.textContent=say(by);
-    e.title=say('drag')+' · '+say(by);
-    count.textContent=String(t.routes.filter(r=>r.by===by).length||'');
-    path.setAttribute('d',W.S88ModBar.line(Array.from({length:48},(_,j)=>
-      W.S88PictureMotion.wave(by,index,j/48*2**(index%8-2)))));
-    const local={name:say(by),
+  /** @param {string} by @param {number[]} base */
+  const bank=(by,base)=>[...new Set([...base,...t.routes.filter(r=>r.by===by).map(r=>r.index)])]
+    .map((index,j)=>({by,index,tag:String(j+1)}));
+  const sources=[...bank('lfo',[2,3,4,6]),...bank('envelope',[0,2]),
+    ...['beat','level','band','note','lane'].map(by=>({by,index:by==='band'?band:0,tag:''}))];
+  const chips=sources.map(({by,index,tag},i)=>{
+    const {e,name,path,count}=W.S88ModBar.waveChip(prefix+by+'.'+index);
+    const period=2**(index%8-2);
+    const label=say(by)+(tag?' '+tag+' · '+amount('period',period):'');
+    const used=by==='lane'?(s().automation||[]).filter(l=>l.target.param.startsWith(prefix))
+      :t.routes.filter(r=>r.by===by && (!tag||r.index===index));
+    name.textContent=by==='lfo'?tag:by==='envelope'?'E'+tag:label;
+    e.title=label+' · '+say('drag');
+    e.setAttribute('aria-label',label+' · '+used.length);
+    e.classList.toggle('idle',!used.length);
+    e.style.setProperty('--moves',P.part(i).color);
+    count.textContent=String(used.length||'');
+    /** @param {number} x */
+    function sample(x){
+      if(by==='level') return Math.sin(x*4)**2*2-1;
+      if(by==='band') return Math.sin(x*12)*Math.sin(x*Math.PI);
+      if(by==='lane') return 2*x-1;
+      if(by==='note') return Math.floor(x*4)/2-1;
+      const y=W.S88PictureMotion.wave(by,index,x*(by==='beat'?1:2**(index%8-2)));
+      return by==='lfo'?y:y*2-1;
+    }
+    path.setAttribute('d',W.S88ModBar.line(Array.from({length:37},(_,j)=>sample(j/37))));
+    const local={name:label,
       settings(/** @type {HTMLElement} */ el){
         const list=[el.dataset['song']||el.dataset['k'],el.dataset['songY']];
-        return list.flatMap((to,j)=>to?.startsWith('vid.lab.'+track+'.')?
-          [{to,own:true,name:say(to.split('.').pop()||''),way:list[1]?j?'y':'x':''}]:[]);
+        return list.flatMap((to,j)=>{
+          const d=to&&to.startsWith(prefix)&&W.S88VideoLab.control(t,to);
+          if(!d||typeof d.spec[0]!=='number'||d.key==='cross') return [];
+          return [{to,own:true,name:controlName(d.key),way:list[1]?j?'y':'x':''}];
+        });
       },
       put(/** @type {string} */ target){
         if(by==='lane') C.exec('auto.add',{module:'master',param:target,track:0,
-          name:say(target.split('.').pop()||'')});
-        else run('route',{track,target,by,index,audio,depth:.1});
+          name:controlName(target.split('.').pop()||'')});
+        else run('route',{track,target,by,index,audio:by==='lfo'||by==='beat'?-1:audio,depth:.1});
       }};
-    const pick=()=>drag?.pick(e,i+1,local);
-    drag?.grab(e,i+1,pick,local);
-    e.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();pick();}};
+    const show=()=>{pane=pane==='motion'?'':'motion';repaint();};
+    e.setAttribute('aria-expanded',String(pane==='motion'));
+    drag?.grab(e,i+1,show,local);
+    e.onclick=ev=>{if(!ev.detail) show();};
+    e.onkeydown=ev=>{
+      if(ev.key!=='Enter') return;
+      ev.preventDefault();ev.stopPropagation();
+      if(!ev.repeat) drag?.pick(e,i+1,local);
+    };
     return e;
   });
-  const row=h('div',{class:'lab-waves picture-row'},chips);
-  const settings=h('section',null,h('p',null,say('drag')),
-    button(say('record'),()=>C.exec('auto.rec',{}),'rec',!!W.S88App.auto?.state.rec),
-    curves(t),
-    h('div',{class:'picture-grid'},
-      field(say('audio'),audio,v=>{audio=Math.min(s().tracks.length-1,Math.max(-1,Math.round(+v||0)));repaint();}),
-      field(say('index'),index,v=>{index=Math.min(127,Math.max(0,Math.round(+v||0)));repaint();}),
-      t.routes.map(r=>P.range({min:-1,max:1,step:.001,value:r.depth,def:0,
-        label:say(r.by)+' · '+say(r.target.split('.').pop()||''),about:r.target,
-        set:(/** @type {number} */ depth,/** @type {string} */ id)=>run('route',
-          {track,by:r.by,target:r.target,audio:r.track,index:r.index,depth},id),done:repaint}))));
+  const row=h('div',{class:'lab-waves'},chips);
+  function settings(){
+    return h('section',{class:'vp-card'},heading(say('motion')),
+      h('p',null,say('drag')),
+      h('div',{class:'picture-row'},[say('mix'),...s().tracks.map(q=>q.name)].map((name,j)=>
+        button(name,()=>{audio=j-1;repaint();},'',j-1===audio))),
+      h('div',{class:'picture-row'},['low','mid','high'].map((k,j)=>
+        button(say(k),()=>{band=j;repaint();},'',j===band))),
+      t.routes.map((r,j)=>{
+        const i=sources.findIndex(q=>q.by===r.by && (!q.tag||q.index===r.index));
+        const key=r.target.split('.').pop()||'';
+        const n=t.stages.findIndex(q=>r.target.startsWith(prefix+'stage.'+q.id+'.'));
+        const label=say(r.by)+' '+(sources[i]?.tag||'')+' · '+(n<0?'':(n+1)+' ')+controlName(key);
+        return P.range({min:-1,max:1,step:.001,value:r.depth,def:0,mid:true,
+          parse:(/** @type {string} */ x)=>parseFloat(x)/100,
+          id:prefix+'route.'+j+'.depth',label,about:label+' · '+r.target,
+          format:(/** @type {number} */ x)=>amount('depth',x),color:P.part(i).color,
+          set:(/** @type {number} */ depth,/** @type {string} */ id)=>run('route',
+            {track,by:r.by,target:r.target,audio:r.track,index:r.index,depth},id),done:repaint});
+      }),
+      button(say('record'),()=>C.exec('auto.rec',{}),'rec',!!W.S88App.auto?.state.rec),
+      curves(t));
+  }
   return {row,settings};
 }
+/** @param {string} label */
+function heading(label){
+  return h('div',{class:'picture-row'},h('h3',null,label),
+    action(say('close'),'picture.close',()=>{pane='';repaint();},'del'));
+}
 /** @param {PictureTrack} t */
-function fx(t) {
-  const track=t.id, stages=t.stages;
-  const chosen=stages.find(x=>x.id===view.stage)||stages[0];
-  const i=chosen?stages.indexOf(chosen):0;
-  const keys=Object.keys(W.S88VideoLab.kinds);
-  /** @param {number} slot @param {HTMLElement} el */
-  function tint(slot,el) {
-    const part=P.part(slot);
-    el.style.setProperty('--c',part.color);
-    el.style.borderBottom='4px solid '+part.color;
-    return el;
+function selection(t){
+  return t.stages.find(q=>q.id===view.stage)||t.stages[0];
+}
+/** @param {PictureTrack} t @param {HTMLElement} waves */
+function header(t,waves){
+  const prefix='vid.lab.'+t.id+'.', presets=W.S88VideoLab.presets;
+  const current=presets.findIndex(([, ...plan])=>plan.length===t.stages.length &&
+    plan.every((q,i)=>{
+      const actual=t.stages[i];
+      const spec={on:1,wet:1,cross:0,...W.S88VideoLab.defaults(W.S88VideoLab.kinds[q.kind]||{}),...q};
+      return actual && Object.entries(spec).every(([k,x])=>actual[k]===x);
+    }));
+  /** @param {number} n */
+  function choose(n){
+    const name=presets[(n+presets.length)%presets.length]?.[0];
+    pane='';socket=-1;compare=false;
+    view.stage=lab()?.next||1;
+    if(name) run('preset',{track:t.id,name});
+    repaint();
   }
-  const cables=['self','feedback',...roomInputs(),...tracks().filter(o=>o!==t).map(o=>'track:'+o.id)];
-  const signals=Array.from({length:4},(_,j)=>{
-    const input=t.signals[j];
-    return h('section',null,field(say('signal')+' '+(j+1),input?.source||'',source=>
-      run('signal',{track,socket:j,source})),
-      h('div',{class:'picture-row'},cables.map(source=>button(
-        source.includes(':')?source:say(source),
-        ()=>run('signal',{track,socket:j,source:input?.source===source?'':source}),'',input?.source===source))),
-      input?.source && controls(t,'signal.'+j+'.','mode level cutoff softness'));
+  const presetName=presets[current]?.[0];
+  const browse=action(say('bank')+(presetName?' · '+presetName:''),prefix+'presets',()=>{
+    pane=pane==='presets'?'':'presets';repaint();
+  },'',pane==='presets');
+  browse.setAttribute('aria-expanded',String(pane==='presets'));
+  browse.append(h('span',null,presetName||say('bank')));
+  const power=controls(t,'','power')[0];
+  power?.classList.add('ff-on');
+  const head=h('header',{class:'ff-head'},
+    action(say('back'),prefix+'back',()=>open(t.id),'left'),
+    icon('fx'),h('h2',null,'VideoLab'),h('div',{class:'ff-mix'},controls(t,'','mix')),
+    waves,h('div',{class:'lab-presets'},
+      action(say('previous'),prefix+'prev',()=>choose(current<0?-1:current-1),'left'),
+      browse,action(say('next'),prefix+'next',()=>choose(current+1),'right')),
+    action(say('compare'),prefix+'compare',()=>{compare=!compare;repaint();},'mixBypass',compare),
+    power);
+  return {head,choose,current};
+}
+/** @param {PictureTrack} t @param {number} j */
+function stageTab(t,j){
+  const stage=t.stages[j];
+  if(!stage) return null;
+  const track=t.id,id=stage.id;
+  const b=tint(action((j+1)+' · '+say(stage.kind),'picture.stage.'+id,()=>{
+    pane='';socket=-1;view.stage=id;repaint();
+  },stage.kind,selection(t)===stage && socket<0 && !pane),j);
+  b.append(String(j+1),h('span',{class:'vp-kind'},say(stage.kind)));
+  b.dataset['stage']=String(j);
+  b.classList.add('vp-tab');
+  if(!stage.on) b.classList.add('off');
+  b.title+=' · '+say('reorder');
+  b.setAttribute('aria-description',say('reorder'));
+  /** @param {number} to */
+  function move(to){
+    if(to<0||to===j||to>=t.stages.length) return;
+    view.stage=id;socket=-1;pane='';
+    run('stage',{action:'move',track,id,to});
+  }
+  b.onkeydown=e=>{
+    if(!e.altKey || !['ArrowLeft','ArrowRight'].includes(e.key)) return;
+    e.preventDefault();move(j+(e.key==='ArrowRight'?1:-1));
+  };
+  b.onpointerdown=e=>{
+    if(e.button) return;
+    b.setPointerCapture(e.pointerId);
+    /** @type {HTMLElement|null} */
+    let dest=null;
+    b.onpointermove=p=>{
+      dest?.classList.remove('vp-drop');
+      dest=document.elementFromPoint(p.clientX,p.clientY)?.closest('[data-stage]')||null;
+      if(dest!==b) dest?.classList.add('vp-drop');
+    };
+    b.onlostpointercapture=()=>{dest?.classList.remove('vp-drop');b.onpointermove=null;};
+    b.onpointerup=()=>{if(dest) move(Number(dest.dataset['stage']));};
+  };
+  return b;
+}
+/** @param {PictureTrack} t */
+function flow(t){
+  const inputs=Array.from({length:4},(_,j)=>{
+    const ref=t.signals[j]?.source;
+    const label=say('signal')+' '+(j+1)+(ref?' · '+sourceName(ref):'');
+    const b=action(label,'picture.socket.'+j,()=>{
+      socket=j;pane='sources';repaint();
+    },ref?'':'plus',socket===j);
+    b.setAttribute('aria-expanded',String(pane==='sources' && socket===j));
+    b.classList.add('vp-socket');
+    if(ref) card(b,ref);
+    return b;
   });
-  return h('div',null,
-    h('h3',null,say('signals')),h('p',null,say('cables')),h('div',{class:'picture-grid'},signals),
-    h('h3',null,say('stages')),
-    h('div',{class:'picture-row'},stages.map((stage,j)=>
-      tint(j,button((j+1)+' '+say(stage.kind),()=>{view.stage=stage.id;repaint();},'pVid',stage===chosen)))),
-    chosen && tint(i,h('section',null,h('p',null,say(chosen.kind+'-help')),
-      h('div',{class:'picture-grid'},controls(t,'stage.'+chosen.id+'.',
-        'on wet '+Object.keys(W.S88VideoLab.kinds[chosen.kind]||{}).join(' '))),
-      chosen.kind==='words' && type(t,'stage.'+chosen.id+'.'),
-      h('div',{class:'picture-row'},
-        [0,...stages.slice(0,i).map(x=>x.id)].map((x,n)=>button(n?say('cross')+' '+n:say('input'),
-          ()=>set('vid.lab.'+track+'.stage.'+chosen.id+'.cross',x),'',chosen.cross===x)),
-        [-1,1].map(d=>button(say(d<0?'up':'down'),()=>run('stage',{track,id:chosen.id,action:'move',to:i+d}))),
-        button(say('remove'),()=>run('stage',{track,id:chosen.id,action:'remove'}),'minus')))),
-    stages.length<8 && h('div',{class:'picture-row'},keys.map(kind=>button(say(kind),()=>{
-      view.stage=lab()?.next||1;
-      run('stage',{action:'add',track,kind});
-    },'plus'))),
-    h('h3',null,say('output')),output(t),
-    h('h3',null,say('presets')),h('div',{class:'picture-grid'},W.S88VideoLab.presets.map(([name])=>
-      button(name,()=>run('preset',{track,name}),'pVid'))));
+  return h('div',{class:'vp-flow'},
+    h('div',{class:'vp-inputs',role:'group','aria-label':say('signals')},inputs),
+    h('div',{class:'picture-row vp-chain',role:'group','aria-label':say('stages')},
+      t.stages.map((_,i)=>stageTab(t,i)),
+      t.stages.length<8 && action(say('add'),'picture.add',()=>{
+        pane=pane==='add'?'':'add';socket=-1;repaint();
+      },'plus',pane==='add'),
+      action(say('output'),'picture.output',()=>open(t.id,0,'output'),'output')));
+}
+/** @param {PictureTrack} t */
+function fx(t){
+  const track=t.id, stage=selection(t);
+  if(socket>=0){
+    const input=t.signals[socket];
+    if(!input?.source) return null;
+    return tint(h('section',{class:'vp-card'},
+      h('div',{class:'picture-row'},icon(input.source.split(':')[0]||''),
+        h('h3',null,sourceName(input.source)),
+        action(say('remove'),'picture.unplug',()=>{
+          const j=socket;socket=-1;pane='';
+          run('signal',{track,socket:j,source:''});
+        },'trash')),
+      h('div',{class:'vp-fields'},controls(t,'signal.'+socket+'.',
+        input.mode==='key'?'mode level cutoff softness':'mode level'))),socket);
+  }
+  if(!stage) return null;
+  const i=t.stages.indexOf(stage), path='stage.'+stage.id+'.';
+  const keys=Object.keys(W.S88VideoLab.kinds[stage.kind]||{}).filter(k=>k!=='face');
+  const list=[0,...t.stages.slice(0,i).map(q=>q.id)];
+  const address='vid.lab.'+track+'.'+path+'cross';
+  const card=h('section',{class:'vp-card'},
+    h('div',{class:'picture-row'},icon(stage.kind),h('h3',null,say(stage.kind)),
+      controls(t,path,'on'),action(say('remove'),path+'remove',()=>{
+        view.stage=t.stages[i+1]?.id||t.stages[i-1]?.id||0;
+        run('stage',{track,id:stage.id,action:'remove'});
+      },'trash')),
+    h('div',{class:'vp-fields'},controls(t,path,'wet '+keys.join(' '))),
+    stage.kind==='words' && type(t,path),
+    i>0 && segments(address,say('cross'),stage.cross,list,
+      x=>x?say('cross')+' '+list.indexOf(+x):say('input'),()=>''),
+    h('p',null,say(stage.kind+'-help')));
+  return tint(card,i);
+}
+/** @param {HTMLElement} b @param {string} ref @param {string} [label] */
+function card(b,ref,label=sourceName(ref)){
+  const kind=ref.split(':')[0]||'';
+  const slot=['self','track','camera','feedback','synth','scope','photo','clip','drawing','paint','film']
+    .indexOf(kind);
+  const canvas=W.S88Pictures.sheet(128,72).canvas;
+  canvas.dataset['source']=ref;
+  b.append(canvas,h('span',{class:'vp-caption'},icon(kind),h('span',null,label)));
+  return tint(b,Math.max(0,slot));
+}
+/** @param {PictureTrack} t */
+function navigation(t){
+  const strips=tracks().map((q,j)=>{
+    const base='vid.lab.'+q.id+'.';
+    const pick=action(q.name,base+'select',()=>open(q.id,0,view.tab),'',q===t);
+    pick.append(h('span',null,q.name));
+    const thumb=W.S88Pictures.sheet(96,54).canvas;
+    thumb.dataset['source']='track:'+q.id;
+    pick.prepend(thumb);
+    const eye=action(say('show'),base+'mute',()=>set(base+'mute',1-q.mute),'vidHide',!q.mute);
+    if(!q.mute) eye.classList.add('vp-visible');
+    return tint(h('div',{class:'vp-track'},pick,eye,
+      action(say('solo'),base+'solo',()=>set(base+'solo',1-q.solo),'vidSolo',!!q.solo),
+      controls(q,'','opacity')),j);
+  });
+  return h('div',{class:'picture-row vp-nav'},
+    h('div',{class:'picture-row vp-tracks'},strips,action(say('track'),'picture.track',add,'plus')),
+    pages());
+}
+function pages(paint=repaint){
+  return h('div',{class:'ff-seg vp-pages'},['clips','fx','output','film'].map(k=>{
+    const b=action(say(k),'picture.page.'+k,()=>{
+      pane='';socket=-1;compare=false;view.tab=k;paint();
+    },k,view.tab===k);
+    b.append(h('span',null,say(k)));
+    return b;
+  }));
+}
+/** @param {PictureTrack} t */
+function sources(t){
+  const editing=pane==='clip-source';
+  const input=t.signals[socket];
+  const clip=t.clips.find(c=>c.id===view.clip)||t.clips[0];
+  const media=new Set(available());
+  for(const scene of W.S88VideoEngine.filmProject(s())?.scenes||[]){
+    for(const obj of scene.objects||[]){
+      const photo=Reflect.get(obj,'photo');
+      if(Reflect.get(obj,'kind')==='PHOTO' && photo && !photo.startsWith('data:'))
+        media.add('photo:'+photo);
+      if(Reflect.get(obj,'kind')==='CLIP' && obj.clip){
+        const id=obj.clip;
+        media.add(/^(camera|synth|scope):/.test(id)?id:'clip:'+id);
+      }
+    }
+  }
+  const refs=editing?['film','words',...media]:
+    ['self',...tracks().filter(q=>q!==t).map(q=>'track:'+q.id),'feedback',...media,'film'];
+  const current=editing?clip?.source:input?.source;
+  return h('section',{class:'vp-card'},heading(editing?say('source'):say('signal')+' '+(socket+1)),
+    h('div',{class:'vp-gallery'},refs.map((ref,j)=>{
+      const b=action(sourceName(ref),'picture.source.'+j,()=>{
+        pane='';
+        if(current===ref) repaint();
+        else if(editing && clip) set('vid.lab.'+t.id+'.clip.'+clip.id+'.source',ref);
+        else run('signal',{track:t.id,socket,source:ref});
+      },'',current===ref);
+      return card(b,ref);
+    })));
+}
+// Track sockets read the very same dry sheets that supply the GPU. Only
+// unconnected candidates in the open picker need a separate source sample.
+/** @param {HTMLElement} panel @param {HTMLCanvasElement} canvas @param {PictureTrack} t */
+function previews(panel,canvas,t){
+  const cards=Array.from(panel.querySelectorAll('canvas[data-source]')).flatMap(el=>{
+    if(!(el instanceof HTMLCanvasElement)) return [];
+    const ref=el.dataset['source']||'';
+    const ctx=el.getContext('2d');
+    if(!ctx) return [];
+    const index=tracks().findIndex(q=>ref==='self'?q===t:ref==='track:'+q.id);
+    return [{ref,ctx,index}];
+  });
+  /** @type {PicturePreview} */
+  const tap={track:t.id,feedback:cards.some(q=>q.ref==='feedback'),
+    show(source,image){
+      for(const {ref,ctx} of cards) if(source===ref){
+        const {width:w,height:h}=ctx.canvas;
+        ctx.clearRect(0,0,w,h);
+        ctx.drawImage(image,0,0,w,h);
+      }
+    }};
+  let last=-1;
+  /** @param {number} frame @param {boolean} playing */
+  function start(frame,playing){
+    if(playing && Math.abs(frame-last)<4 && last>=0) return;
+    last=frame;
+    return tap;
+  }
+  function finish(){
+    const f=W.S88Pictures.frame(canvas);
+    if(!f) return;
+    for(const {ref,ctx,index} of cards){
+      if(ref==='feedback'||index<0 && !t.mute && t.signals.some(q=>q.source===ref)) continue;
+      const {width:w,height:h}=ctx.canvas;
+      ctx.clearRect(0,0,w,h);
+      const image=f.dry[index]?.canvas;
+      if(image) ctx.drawImage(image,0,0,w,h);
+      else if(ref==='film') W.S88Vision.source(f.song,'dry',W.S88Pictures.seconds(f.song,f.beat),
+        ctx.canvas,()=>{},undefined,!f.playing);
+      else if(ref==='words'){
+        ctx.fillStyle='white';ctx.font='20px sans-serif';ctx.fillText(say('words'),12,42);
+      }else{
+        /** @type {Promise<unknown>[]} */
+        const missing=[];
+        const frame={song:f.song,lab:f.lab,w,h,frame:f.frame,beat:f.beat,
+          playing:f.playing,missing,out:ctx,dry:[],film:ctx.canvas};
+        function sample(tries=0){
+          if(!canvas.isConnected) return;
+          missing.length=0;
+          W.S88Pictures.source(frame,ctx,ref,ref.startsWith('clip:')?0:frame.beat);
+          if(!frame.playing && missing.length && tries<4)
+            Promise.allSettled(missing).then(()=>sample(tries+1));
+        }
+        sample();
+      }
+    }
+  }
+  return {start,finish};
+}
+/** @type {Record<string,Record<string,number|string>>} */
+const examples={
+  feedback:{decay:.8,turn:7,zoom:1.1},warp:{twirl:.7,wave:.18},color:{hue:150,steps:7},
+  echo:{trails:.85},analog:{tear:.4,tape:.8,pixel:3},edge:{amount:1,glow:.35},
+  words:{text:'Light',size:.22},key:{cutoff:.21,softness:.2,radius:.42},tile:{mirrorX:1}
+};
+// The portrait tool and an unbuilt checkout use the same tiny player.
+// Render one still at a time and always return its framebuffer pool.
+/** @param {Song} demo @param {string} id */
+function portrait(demo,id){
+  const t=demo.videoLab?.tracks[0], V=W.S88VideoLab;
+  if(!t||!demo.videoLab) throw Error(id);
+  const plan=id.startsWith('preset-')?V.presets[Number(id.slice(7))]?.slice(1):
+    [{kind:id,...examples[id]}];
+  if(!plan) throw Error(id);
+  /** @type {PictureStage[]} */
+  const stages=plan.flatMap((q,i)=>typeof q==='string'?[]:[
+    {id:20+i,cross:0,on:1,wet:1,...V.defaults(V.kinds[q.kind]||{}),...q}]);
+  if(id==='echo') stages.unshift({...V.defaults(V.kinds['warp']||{}),
+    id:19,kind:'warp',wave:.5,on:1,wet:1,cross:0});
+  const song={...demo,videoLab:{...demo.videoLab,tracks:[{...t,stages,routes:[]}]}};
+  const cv=W.S88Pictures.sheet(224,126).canvas;
+  try{
+    for(let i=0;i<12;i++){
+      W.S88Pictures.render(song,cv,i/6,false);
+    }
+    return cv;
+  }finally{W.S88Pictures.close(cv);}
+}
+/** @type {Promise<Song>|undefined} */
+let demoPromise;
+async function sampleSong(){
+  const demo=await (demoPromise ||= fetch('songs/light-wheel.json').then(r=>r.json()));
+  await W.S88VideoEngine.getPhoto('city-at-night.png')?.decode();
+  return demo;
+}
+/** @param {boolean} adding @param {PictureTrack} t @param {ReturnType<typeof header>} bar */
+function gallery(adding,t,bar){
+  const V=W.S88VideoLab;
+  const names=adding?Object.keys(V.kinds):V.presets.map(([name])=>name);
+  const grid=h('div',{class:'vp-gallery'});
+  const jobs=names.map((name,i)=>{
+    const label=adding?say(name):name;
+    const id=adding?name:'preset-'+i;
+    const b=action(label,'picture.pick.'+id,()=>{
+      if(!adding) return bar.choose(i);
+      pane='';socket=-1;view.stage=lab()?.next||1;
+      run('stage',{track:t.id,action:'add',kind:name});
+    },'',!adding && i===bar.current);
+    if(adding) b.title=say(name+'-help');
+    const caption=h('span',{class:'vp-caption'},adding && icon(name),label);
+    b.append(caption);
+    grid.append(tint(b,i));
+    return {b,id};
+  });
+  async function fill(){
+    const files=await fetch('kit/video-thumbs.json').then(r=>r.json()).catch(()=>[]);
+    for(const {b,id} of jobs){
+      if(!grid.isConnected) return;
+      if(files.includes(id)) b.prepend(h('img',{src:'kit/video-thumbs/'+id+'.webp',alt:''}));
+      else{
+        const demo=await sampleSong();
+        await new Promise(requestAnimationFrame);
+        if(grid.isConnected) b.prepend(portrait(demo,id));
+      }
+    }
+  }
+  void fill();
+  return h('section',{class:'vp-card'},heading(say(adding?'stages':'presets')),grid);
 }
 /** @param {PictureTrack} t @param {HTMLCanvasElement} canvas */
-function plot(t,canvas) {
-  const stage=t.stages.find(x=>x.id===view.stage)||t.stages[0];
+function plot(t,canvas){
+  const stage=selection(t);
   const box=h('div',{class:'picture-plot'},canvas);
-  if (!stage || view.tab!=='fx') return box;
-  const xy='x' in stage, shift='dx' in stage;
-  const keys=xy?['x','y']:shift?['dx','dy']:Object.keys(W.S88VideoLab.kinds[stage.kind]||{}).slice(0,2);
-  const x=keys[0]||'wet',y=keys[1]||'wet';
+  if(!stage || view.tab!=='fx'||socket>=0||compare) return box;
   const prefix='vid.lab.'+t.id+'.stage.'+stage.id+'.';
-  const X=W.S88VideoLab.control(t,prefix+x),Y=W.S88VideoLab.control(t,prefix+y);
-  if (!X||!Y) return box;
-  const mark=button('◎',()=>{});
-  mark.className='picture-handle';
-  mark.setAttribute('role','slider');
-  mark.dataset['song']=prefix+x;mark.dataset['songY']=prefix+y;
-  mark.style.color=P.part(t.stages.indexOf(stage)).color;
-  mark.title=say(x)+' / '+say(y);
-  mark.setAttribute('aria-label',mark.title);
-  const a=t.turn*Math.PI/180, cos=Math.cos(a),sin=Math.sin(a);
+  const part=P.part(t.stages.indexOf(stage)).color;
+  box.style.setProperty('--part',part);
   /** @param {PictureControl} d */
-  const norm=d=>(Reflect.get(d.owner,d.key)-Number(d.spec[0]))/(Number(d.spec[1])-Number(d.spec[0]));
-  function position() {
-    const live=W.S88Pictures.current(canvas)?.tracks.find(q=>q.id===t.id);
-    const moving=live?.stages.find(q=>q.id===stage?.id);
-    if(moving && X && Y){X.owner=moving;Y.owner=moving;}
-    if (!X||!Y) return;
-    const layer=live||t;
-    const rad=layer.turn*Math.PI/180, c=Math.cos(rad),s=Math.sin(rad);
-    const u=(norm(X)-.5)*canvas.width*layer.size,v=(norm(Y)-.5)*canvas.height*layer.size;
-    mark.style.left=100*(layer.x+(u*c-v*s)/canvas.width)+'%';
-    mark.style.top=100*(layer.y+(u*s+v*c)/canvas.height)+'%';
+  const span=d=>Number(d.spec[1])-Number(d.spec[0]);
+  /** @param {PictureControl} d @param {object} owner */
+  const norm=(d,owner)=>(Reflect.get(owner,d.key)-Number(d.spec[0]))/span(d);
+  /** @param {PictureControl} d */
+  function bounds(d){
+    const start=norm(d,d.owner),addr=prefix+d.key;
+    let lo=start,hi=start;
+    const lane=s().automation?.find(l=>l.target.param===addr);
+    for(const p of lane?.points||[]){lo=Math.min(lo,p.val);hi=Math.max(hi,p.val);}
+    for(const r of t.routes) if(r.target===addr){
+      if(r.by==='lfo'){lo-=Math.abs(r.depth);hi+=Math.abs(r.depth);}
+      else{lo+=Math.min(0,r.depth);hi+=Math.max(0,r.depth);}
+    }
+    return [Math.max(0,lo),Math.min(1,hi)];
   }
-  /** @param {PictureControl} d @param {number} f @param {string} id */
-  function move(d,f,id) {
-    const n=Number(d.spec[0])+Math.max(0,Math.min(1,f))*(Number(d.spec[1])-Number(d.spec[0]));
-    set(prefix+d.key,d.spec[3]?Math.round(n):n,id);
-  }
-  mark.onpointerdown=e=>{
-    mark.setPointerCapture(e.pointerId);
-    mark.dataset['heldPlot']='1';
-    mark.onlostpointercapture=()=>{delete mark.dataset['heldPlot'];mark.onpointermove=null;repaint();};
-    const id=prefix+e.timeStamp;
-    mark.onpointermove=p=>{
-      const r=canvas.getBoundingClientRect();
-      const u=(p.clientX-r.left-t.x*r.width)/t.size,v=(p.clientY-r.top-t.y*r.height)/t.size;
-      move(X,.5+(u*cos+v*sin)/r.width,id);
-      move(Y,.5+(-u*sin+v*cos)/r.height,id);
-      mark.style.left=p.clientX-r.left+'px'; mark.style.top=p.clientY-r.top+'px';
+  /** @param {string} x @param {string} y @param {number} [row] */
+  function handle(x,y,row){
+    const X=W.S88VideoLab.control(t,prefix+x),Y=W.S88VideoLab.control(t,prefix+y);
+    if(!X||!Y) return;
+    const label=say(x)+(row==null?' / '+say(y):'');
+    const mark=h('div',{class:'picture-handle',role:'slider',tabindex:0,
+      'data-k':prefix+'handle.'+x,'data-song':prefix+x,'data-song-y':row==null?prefix+y:null,
+      title:label,'aria-label':label,'aria-valuemin':X.spec[0],'aria-valuemax':X.spec[1]},
+      icon(row==null?'bullseye':'quarterTurn'));
+    const [left=0,right=0]=bounds(X),[top=0,bottom=0]=row==null?bounds(Y):[row,row];
+    const range=h('div',{class:'vp-range','aria-hidden':'true'});
+    if(right>left || bottom>top) box.append(range);
+    box.append(mark);
+    const position=()=>{
+      const layer=W.S88Pictures.current(canvas)?.tracks.find(q=>q.id===t.id)||t;
+      const live=layer.stages.find(q=>q.id===stage?.id)||X.owner;
+      const angle=layer.turn*Math.PI/180,c=Math.cos(angle),sn=Math.sin(angle);
+      /** @param {HTMLElement} el @param {number} x @param {number} y */
+      function place(el,x,y){
+        const u=(x-.5)*canvas.width*layer.size,v=(y-.5)*canvas.height*layer.size;
+        const a=100*(layer.x+(u*c-v*sn)/canvas.width);
+        const b=100*(layer.y+(u*sn+v*c)/canvas.height);
+        el.style.left=el===mark?'clamp(23px,'+a+'%,100% - 23px)':a+'%';
+        el.style.top=el===mark?'clamp(23px,'+b+'%,100% - 23px)':b+'%';
+      }
+      place(range,(left+right)/2,(top+bottom)/2);
+      range.style.width=(right-left)*layer.size*100+'%';
+      range.style.height=(bottom-top)*layer.size*100+'%';
+      range.style.rotate=layer.turn+'deg';
+      place(mark,norm(X,live),row??norm(Y,live));
+      mark.setAttribute('aria-valuenow',String(Reflect.get(live,x)));
+      mark.setAttribute('aria-valuetext',amount(x,Reflect.get(live,x))+
+        (row==null?' / '+amount(y,Reflect.get(live,y)):''));
     };
-    mark.onpointerup=()=>{mark.onpointermove=null;repaint();};
-  };
-  mark.onkeydown=e=>{
-    if (!e.key.startsWith('Arrow')) return;
-    const d=/Left|Right/.test(e.key)?X:Y;
-    move(d,norm(d)+(/Right|Down/.test(e.key)?.01:-.01),'');
-    e.preventDefault();
-  };
-  position();box.append(mark);
-  canvas.addEventListener('picture',position);
+    /** @param {PictureControl} d @param {number} f @param {string} id */
+    function move(d,f,id){
+      const n=Number(d.spec[0])+Math.max(0,Math.min(1,f))*span(d);
+      set(prefix+d.key,d.spec[3]?Math.round(n):n,id);
+    }
+    let id='';
+    const finish=()=>{delete mark.dataset['heldPlot'];repaint();};
+    W.S88Hold.capture(mark,e=>{
+      mark.dataset['heldPlot']='1';
+      id=prefix+e.timeStamp;
+    },{
+      end:finish,cancel:finish,
+      move:p=>{
+        const r=canvas.getBoundingClientRect();
+        const layer=W.S88Pictures.current(canvas)?.tracks.find(q=>q.id===t.id)||t;
+        const a=layer.turn*Math.PI/180,c=Math.cos(a),sn=Math.sin(a);
+        const u=(p.clientX-r.left-layer.x*r.width)/layer.size;
+        const v=(p.clientY-r.top-layer.y*r.height)/layer.size;
+        move(X,.5+(u*c+v*sn)/r.width,id);
+        if(row==null) move(Y,.5+(-u*sn+v*c)/r.height,id);
+      }
+    });
+    mark.onkeydown=e=>{
+      if(!e.key.startsWith('Arrow')) return;
+      const d=/Left|Right/.test(e.key)?X:Y;
+      move(d,norm(d,d.owner)+(/Right|Down/.test(e.key)?1:-1)*Math.max(.01,d.spec[3]?1/span(d):0),'');
+      e.preventDefault();e.stopPropagation();
+    };
+    position();
+    canvas.addEventListener('picture',position);
+  }
+  if('x' in stage) handle('x','y');
+  else if('dx' in stage) handle('dx','dy');
+  else if(stage.kind==='echo') handle('trails','slit');
+  else if(stage.kind==='color') handle('hue','curve');
+  else if(stage.kind==='analog') handle('scan','tape');
+  else handle('amount','threshold');
+  if('angle' in stage) handle('angle','angle',.84);
+  if('turn' in stage) handle('turn','turn',.84);
   return box;
+}
+/** @param {PictureTrack} t @param {string} path */
+function faces(t,path){
+  const address='vid.lab.'+t.id+'.'+path+'face';
+  const owner=W.S88VideoLab.control(t,address)?.owner;
+  return segments(address,say('face'),owner && Reflect.get(owner,'face'),
+    W.S88PictureArt.faces,String,()=>'');
 }
 let tool='brush',ink='#fcb532',width=.02,frame=0,onion=true,under=true,letter=0;
 /** @param {PictureTrack} t @param {string} prefix */
 function type(t,prefix) {
-  return h('div',{class:'picture-grid'},
+  return h('div',{class:'vp-fields'},
     field(say('letter'),letter,v=>{letter=Math.max(0,Math.min(9999,Math.floor(+v||0)));repaint();}),
     controls(t,prefix,'letter'+letter+'X letter'+letter+'Y'),
-    W.S88PictureArt.faces.map(face=>button(face,()=>set('vid.lab.'+t.id+'.'+prefix+'face',face))));
+    faces(t,prefix));
 }
 /** @param {number} slot @param {HTMLCanvasElement} live */
 function drawing(slot,live) {
@@ -460,7 +957,10 @@ function drawing(slot,live) {
     button(say('onion'),()=>{onion=!onion;repaint();},'',onion),
     button(say('under'),()=>{under=!under;repaint();},'',under)),
     h('div',{class:'picture-grid'},
-      P.range({label:say('width'),value:width,min:.001,max:.2,step:.001,set:(/** @type {number} */ n)=>{width=n;}}),
+      P.range({label:say('width'),value:width,min:.001,max:.2,step:.001,
+        format:(/** @type {number} */ n)=>amount('width',n),
+        parse:(/** @type {string} */ x)=>parseFloat(x)/100,
+        set:(/** @type {number} */ n)=>{width=n;}}),
       field(say('period'),doc.period,v=>save(frames,+v))),
     h('div',{class:'picture-row'},frames.map((_,i)=>button(String(i+1),()=>{frame=i;repaint();},'',i===frame)),
       button(say('frame'),()=>{frame=frames.length;save([...frames,[]]);},'plus'),
@@ -474,26 +974,41 @@ function draw(box,paint) {
   const t=tracks().find(x=>x.id===view.track)||tracks()[0];
   if (!t) return;
   view.track=t.id;
-  const pick=h('div',{class:'picture-row'},tracks().map(x=>button(x.name,()=>open(x.id),'pVid',x===t)),
-    button(say('track'),add,'plus'),['clips','fx','output','film'].map(k=>button(say(k),()=>{
-      view.tab=k; paint();
-    },'',view.tab===k)));
+  if(audio>=s().tracks.length) audio=-1;
+  const pick=navigation(t);
   const [w=960,height=540]=W.S88Pictures.size(lab()?.shape||'wide',innerWidth<600?512:960);
   const canvas=W.S88Pictures.sheet(w,height).canvas;
-  canvas.style.cssText='display:block;width:100%;height:auto';
   const image=plot(t,canvas);
-  image.style.width='min(100%,'+45*w/height+'vh)';
+  image.style.width='min(100%,'+56*w/height+'vh)';
+  canvas.style.cssText='display:block;width:100%;height:auto';
   const clip=t.clips.find(x=>x.id===view.clip)||t.clips[0];
-  const stage=t.stages.find(q=>q.id===view.stage)||t.stages[0];
+  const stage=selection(t);
+  const isFx=view.tab==='fx',moves=motion(t);
   const slot=view.tab==='clips' && clip?.source.startsWith('paint:')?Number(clip.source.slice(6)):
-    view.tab==='fx' && stage?.kind==='paint'?Number(stage['sheet']):-1;
-  const moves=motion(t);
-  const tools=h('div',{class:'picture-tools','data-scroll':'picture-'+view.tab},
-    slot>=0 && drawing(slot,canvas),
-    view.tab==='clips'?clips(t):view.tab==='fx'?fx(t):output(t),moves.settings);
+    isFx && socket<0 && stage?.kind==='paint'?Number(stage['sheet']):-1;
+  const bar=header(t,moves.row);
+  const browsing=pane==='add'||pane==='presets';
+  const choosing=pane==='sources'||pane==='clip-source';
+  const tools=h('div',{class:'picture-tools'},
+    pane==='motion'?moves.settings():view.tab==='clips'?clips(t):isFx?fx(t):output(t),
+    !pane && slot>=0 && drawing(slot,canvas));
+  const work=h('div',{class:'picture-work',hidden:browsing},
+    h('div',{class:'picture-live'},image,!isFx && moves.row),tools);
   const panel=h('div',{class:'body picture-panel','data-scroll':'pictures'},pick,
-    h('div',{class:'picture-work'},h('div',{class:'picture-live'},image,moves.row),tools));
+    isFx && h('div',{class:'ff-lab'},bar.head,flow(t)),
+    browsing && gallery(pane==='add',t,bar),choosing && sources(t),work);
+  const focus=document.activeElement?.getAttribute('data-k');
   box.replaceChildren(panel);
+  const preview=previews(panel,canvas,t);
+  if(focus) {
+    const next=panel.querySelector('[data-k="'+CSS.escape(focus)+'"]');
+    if(next instanceof HTMLElement) next.focus({preventScroll:true});
+  }
+  panel.onkeydown=e=>{
+    if(e.key==='Escape' && pane){
+      e.preventDefault();e.stopPropagation();pane='';repaint();
+    }
+  };
   W.S88Surface?.page?.g?.X?.videoReady();
   const update=new Event('picture');
   const meters=Array.from(panel.querySelectorAll('.rg[data-song]')).flatMap(el=>{
@@ -501,12 +1016,14 @@ function draw(box,paint) {
     if(!addr || !('sees' in el) || typeof el.sees!=='function') return [];
     return [{addr,show:el.sees.bind(el)}];
   });
-  /** @type {{owner:object,key:string,show:(v:number)=>void}[]} */
+  /** @type {{owner:object,key:string,def:number,show:(v:number)=>void}[]} */
   let readings=[];
   /** @type {PictureLab|undefined} */
   let bound;
   let last=-1, pending=false, old=s();
   const film=lab();
+  const dry=isFx && compare && film?{...s(),videoLab:{...film,tracks:film.tracks.map(q=>
+    q===t?{...q,power:0,routes:q.routes.filter(r=>r.target!=='vid.lab.'+q.id+'.power')}:q)}}:null;
   const scene=film && W.S88Pictures.needsFilm(film);
   /** @type {Promise<unknown>[]} */
   const missing=[];
@@ -521,17 +1038,19 @@ function draw(box,paint) {
     last=frame; old=song;
     missing.length=0;
     if(scene) W.S88Vision.source(song,'dry',sec,canvas,wait,undefined,!playing);
-    W.S88Pictures.render(song,canvas,beat,playing,missing);
+    const tap=preview.start(frame,playing);
+    W.S88Pictures.render(dry||song,canvas,beat,playing,missing,false,tap);
+    if(tap) preview.finish();
     const active=W.S88Pictures.current(canvas);
     if(active!==bound){
       bound=active;
-      const track=active?.tracks.find(x=>x.id===view.track);
       readings=meters.flatMap(m=>{
+        const track=active?.tracks.find(q=>m.addr.startsWith('vid.lab.'+q.id+'.'));
         const d=track && W.S88VideoLab.control(track,m.addr);
-        return d?[{owner:d.owner,key:d.key,show:m.show}]:[];
+        return d?[{owner:d.owner,key:d.key,def:Number(d.spec[2]),show:m.show}]:[];
       });
     }
-    for(const m of readings) m.show(Reflect.get(m.owner,m.key)??0);
+    for(const m of readings) m.show(Reflect.get(m.owner,m.key)??m.def);
     canvas.dispatchEvent(update);
     canvas.dataset['ready']=String(!missing.length);
     if (missing.length && !playing) {
@@ -542,5 +1061,5 @@ function draw(box,paint) {
   requestAnimationFrame(tick);
 }
 /** @type {PictureView} */
-const view=W.S88PictureView={track:0,clip:0,stage:0,beat:0,tab:'clips',open,add,draw,lanes,rows,strips};
+const view=W.S88PictureView={track:0,clip:0,stage:0,beat:0,tab:'clips',open,add,draw,lanes,rows,strips,pages,portrait,sampleSong};
 })(window);

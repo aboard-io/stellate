@@ -9,7 +9,7 @@ const S=W.S88PictureShaders;
 function plan(lab){
   return lab.tracks.map(t=>({
     id:t.id,inputs:t.signals.map(x=>x.source),
-    passes:t.stages.filter(s=>s.on).map(s=>({id:s.id,kind:s.kind,cross:s.cross,
+    passes:t.stages.filter(s=>t.power!==0 && t.mix!==0 && s.on).map(s=>({id:s.id,kind:s.kind,cross:s.cross,
       history:s.kind==='feedback'||s.kind==='echo'}))
   }));
 }
@@ -81,6 +81,8 @@ function device(gl){
           fixed:retained.has(s.id)?target():null,image:empty})),
         blend:['over','add','screen','multiply','difference'].indexOf(t.blend)};
     });
+    /** @type {Target | undefined} */
+    let inputMix;
     let last=-1,previous=0,row=0,count=0;
     /** @param {Target} dest @param {HTMLCanvasElement} image */
     function upload(dest,image){
@@ -136,6 +138,7 @@ function device(gl){
           if(input.upload){
             media.clearRect(0,0,w,h);
             W.S88Pictures.source(frame,media,input.s.source,frame.beat);
+            if(frame.preview?.track===a.track.id) frame.preview.show(input.s.source,media.canvas);
             upload(input.upload,media.canvas);
           }
         }
@@ -158,7 +161,11 @@ function device(gl){
             s.source==='feedback'&&last>=0&&a.history?a.history.now:empty);
           if(s.source) image=pass('signal',flip(scratch),image,s,input.image);
         }
-        for(const stage of a.stages){
+        // Preserve the socket mix only for a partial blend. All tracks
+        // share this scratch target, and full wet needs no extra copy.
+        const wet=t.power===0?0:t.mix??1;
+        if(wet>0 && wet<1) copy(image,inputMix ||= target());
+        if(wet>0) for(const stage of a.stages){
           const {s,prev,fixed}=stage;
           if(!s.on){
             // A bypassed tap must still survive scratch reuse downstream.
@@ -178,8 +185,18 @@ function device(gl){
           const dest=prev?flip(prev):fixed||flip(scratch);
           image=stage.image=pass(s.kind,dest,image,s,aux,prev?.then,base,s.wet);
         }
+        // Preview the return *before* other tracks, placement and opacity.
+        // The final pass overwrites this blit before the canvas is presented.
+        if(frame.preview?.feedback && frame.preview.track===t.id){
+          const canvas=gl.canvas;
+          if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+          gl.bindFramebuffer(gl.READ_FRAMEBUFFER,image.fb);
+          gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,null);
+          gl.blitFramebuffer(0,0,w,h,0,h,w,0,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+          frame.preview.show('feedback',canvas);
+        }
         if(a.history) copy(image,flip(a.history));
-        composite=pass('layer',flip(mix),composite,t,image,empty,empty,1,a.blend);
+        composite=pass('layer',flip(mix),composite,t,image,empty,inputMix||empty,wet||1,a.blend);
       }
       count=Math.min(26,count+1);
       pass('measure',stats,composite,frame);

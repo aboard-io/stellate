@@ -8,6 +8,10 @@ song time. Stage inputs may read the dry result of another track or the previous
 frame. Layers composite from first to last. The output guard sees the whole image.
 The default export is 1920 by 1080. Live pictures fit the available display.
 
+The track controls `vid.lab.T.mix` and `vid.lab.T.power` default to 1 when
+absent. Mix blends the combined socket picture with the chain output before
+layer placement. Power at zero bypasses all stages and leaves their settings intact.
+
 The document validates sources, stage parameters, time maps and references.
 Commands write undoable operations. The player keeps its canvases, texture history
 and motion values out of the document and off the audio thread.

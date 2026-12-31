@@ -817,6 +817,7 @@ interface PictureRoute {
   target: string; by: string; track: number; index: number; depth: number;
 }
 interface PictureTrack {
+  mix?: number; power?: number;
   id: number; name: string; mute: number; solo: number; opacity: number; blend: string;
   x: number; y: number; size: number; turn: number;
   clips: PictureClip[]; signals: PictureSignal[]; stages: PictureStage[]; routes: PictureRoute[];
@@ -835,7 +836,13 @@ declare var S88VideoLab: {
   cut(clip: PictureClip, from: number, to: number): PictureClip;
 };
 
+interface PicturePreview {
+  track:number;
+  feedback:boolean;
+  show(ref:string,image:CanvasImageSource):void;
+}
 interface PictureFrame {
+  preview?:PicturePreview|undefined;
   song: Song; lab: PictureLab; w: number; h: number; frame: number; beat: number;
   playing: boolean; missing: Promise<unknown>[] | undefined; film: HTMLCanvasElement;
   out: CanvasRenderingContext2D; dry: CanvasRenderingContext2D[];
@@ -844,8 +851,9 @@ interface PictureFrame {still?:boolean;reduced?:boolean;shown?:boolean;width?:nu
 declare var S88Pictures: {
   needsFilm(lab:PictureLab):boolean;
   current(canvas:HTMLCanvasElement):PictureLab|undefined;
+  frame(canvas:HTMLCanvasElement):PictureFrame|undefined;
   close(canvas:HTMLCanvasElement):void;
-  render(song: Song, canvas: HTMLCanvasElement, beat: number, playing: boolean, missing?: Promise<unknown>[], making?: boolean): void;
+  render(song: Song, canvas: HTMLCanvasElement, beat: number, playing: boolean, missing?: Promise<unknown>[], making?: boolean, preview?:PicturePreview): void;
   size(shape: string, width?: number): number[];
   source(f: PictureFrame, ctx: CanvasRenderingContext2D, ref: string, beat: number, clip?: PictureClip): void;
   dry(f: PictureFrame, ctx: CanvasRenderingContext2D, track: PictureTrack): void;
@@ -856,6 +864,9 @@ interface PictureStroke { tool:string; color:string; width:number; points:number
 interface PictureSheet { frames:PictureStroke[][]; period:number }
 interface PictureLab { sheets?: Record<string,PictureSheet> }
 interface PictureView {
+  pages(paint?:()=>void):HTMLElement;
+  portrait(demo:Song,id:string):HTMLCanvasElement;
+  sampleSong():Promise<Song>;
   track: number; clip:number; stage:number; tab:string; beat:number;
   add():void; open(track:number,clip?:number,tab?:string):void;
   rows(bars:number):{head:HTMLElement;row:HTMLElement;h:number}[];

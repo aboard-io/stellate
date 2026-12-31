@@ -116,8 +116,8 @@ function pace(f,ms) {
 }
 
 /** @param {Song} song @param {HTMLCanvasElement} canvas @param {number} beat
- * @param {boolean} playing @param {Promise<unknown>[]} [missing] @param {boolean} [making] */
-function render(song,canvas,beat,playing,missing,making=false) {
+ * @param {boolean} playing @param {Promise<unknown>[]} [missing] @param {boolean} [making] @param {PicturePreview} [preview] */
+function render(song,canvas,beat,playing,missing,making=false,preview) {
   const lab = song.videoLab;
   if (!lab?.tracks.length || busy) return;
   let f = streams.get(canvas);
@@ -144,6 +144,7 @@ function render(song,canvas,beat,playing,missing,making=false) {
   busy = true;
   try {
     f.frame = frame; f.beat = beat; f.playing = playing; f.missing = missing;
+    f.preview=preview;
     f.motion?.step(f);
     const out = f.out;
     out.fillStyle = '#000';
@@ -178,5 +179,5 @@ function close(/** @type {HTMLCanvasElement} */ canvas) {
   if(f) W.S88PictureGPU?.release(f);
   streams.delete(canvas);
 }
-W.S88Pictures = {current:canvas=>streams.get(canvas)?.lab,close,render,size,needsFilm,source,dry,seconds,sheet};
+W.S88Pictures = {frame:canvas=>streams.get(canvas),current:canvas=>streams.get(canvas)?.lab,close,render,size,needsFilm,source,dry,seconds,sheet};
 })(window);

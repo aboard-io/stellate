@@ -12,21 +12,23 @@ Use the editor **Video** to give each part of a song a picture: words, shapes, p
 
 Open **Light Wheel**, press Play and choose the **Wheel** track. The city lights fold into seven wedges. After eight beats the view cuts to the camera above the drum wheels. The rings and the title are on a second track. Mute **Rings** to see the camera on its own.
 
-1. Choose **Add Track** and **Video track**. In **Clips**, set **Beat** and choose a source. Change **Source** to a library name like `clip:cat`, `photo:keyboard.png` or a Room slot like `camera:7`. A **Scenes** clip plays the scene editor's film.
+1. Choose **Add Track** and **Video track**. In **Clips**, set **Beat** and choose a source. Press the current picture name to replace it with a photo, clip or Room camera. A **Scenes** clip plays the scene editor's film.
 2. Drag the middle of a clip to move it or an end to trim it. Shift-drag the right end to stretch. Shift-drag the middle to copy. Alt-drag to slip. The left and right keys move a quarter beat. Hold Shift to trim or Alt to slip.
 3. Set **Beat** inside the clip to split there. Overlap two clips and select the earlier one to crossfade. Warp points are pairs of timeline and source beats from the start, such as `[[2,1],[4,4]]`.
-4. In **FX**, choose a preset or add up to eight stages. The numbered buttons select stages. Drag the colored handle on the picture. **Wet** mixes the result with the previous stage or an earlier numbered one.
+4. In **FX**, choose a preset or add up to eight stages. Drag a numbered stage to move it, or focus it and press Alt with Left or Right. Drag its colored handle on the picture. The colored line shows the range of motion. **Wet** mixes the result with the previous stage or an earlier numbered one.
 5. In **Output**, move the layer up or down. Set its position, size, rotation, opacity and blend. The first track is the background. The shape applies to the whole movie.
 
 ### Signals and motion
 
-**Self** is the clips on this track. Type `track:1` for the first layer's dry picture if its ID is 1. Use `feedback` for the previous output. Set a socket to **Key** to cut a mask with the brightness of that source.
+Press a socket and choose a picture. **This track** plays its clips. Another track supplies its picture before effects. **Feedback** returns the last frame. Choose **Key** to cut a mask with the brightness of that source. Press the trash can to unplug it.
 
-Drag an LFO, envelope or beat onto a control. Drag **Lane** to write automation. Set the sound track number, counting from zero, before dragging Level, Band or Note. Band 0 follows bass, 1 follows the middle and 2 follows treble. Set depth to zero to disconnect.
+The header arrows step through presets. **Mix** blends the chain with its input. Compare previews the input without changing the song. The header power switch bypasses all stages together.
+
+Drag an LFO, envelope or beat onto a control. Drag **Lane** to write automation. Press a chip to choose an audio track and a low, middle or high band before dragging Level, Band or Note. Set depth to zero to disconnect.
 
 ### Words and Paint
 
-Choose **Words** for a title. Set Lyrics to a singer's track number or leave it at −1 for your own text. Pick a face, a path and a bend. Letter and Word advance after each period in beats. Select a letter starting at zero and move its X or Y.
+Choose **Words** for a title. Choose a singer’s track for lyrics or **Text** for your own words. Pick a face, a path and a bend. Letter and Word advance after each period in beats. Select a letter starting at zero and move its X or Y.
 
 Choose **Paint** to draw on a sheet. Draw over the live image or switch it off. Add a frame, copy a pose and turn on onion skin to see the previous frame. Set the period in beats. A Paint stage and a clip such as `paint:0` can read the same sheet.
 

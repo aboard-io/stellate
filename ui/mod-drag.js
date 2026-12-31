@@ -14,7 +14,7 @@
 const W = window, M = W.S88, A = W.S88App, V = W.S88Movers, P = W.S88Plain, Doc = W.S88Doc, msg = W.S88L10n.t, { h, icon } = P;
 const FAR = 6, NEAR = 26, HOLD = 54, OPENS = 550, EDGE = 40; // px, but for OPENS: ms
 /** what is a control here: a slider of any kind that says where in the song it is */
-const CONTROL = '[role=slider][data-k], [role=slider][data-song]', HANDLE = '.rg-shape i, .fs-grip, .fxp > u';
+const CONTROL = '[role=slider][data-k], [role=slider][data-song]', HANDLE = '.rg-shape i, .fs-grip, .fxp > u, .picture-handle';
 const OPENER = '[role=tab][aria-selected=false], [aria-expanded=false]';
 const placeOf = e => e.dataset.song || e.dataset.k || '';
 const inside = (r, x, y, by = 0) => x >= r.left - by && x <= r.right + by && y >= r.top - by && y <= r.bottom + by;

@@ -82,6 +82,10 @@ video.route track=1 target="vid.lab.1.stage.3.zoom" by="level" audio=0 depth=0.3
 assert.equal(first().stages[0]?.zoom, 1.15);
 assert.equal(first().signals[3]?.source, 'scope:2');
 assert.equal(M.songForEngine(), engine);
+run('set',{address:'vid.lab.1.mix',value:.42});
+run('set',{address:'vid.lab.1.power',value:0});
+assert.ok(!C.can('video.set',{address:'vid.lab.1.mix',value:1.5}));
+run('set',{address:'vid.lab.1.power',value:1});
 const beforeMove = lab();
 assert.ok(C.exec('track.move', {from:0,to:1}));
 assert.equal(first().routes[0]?.track, 1);

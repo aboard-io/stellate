@@ -33,6 +33,8 @@ const kinds = {
   words,
   paint: { ...center, size, sheet: range(0, 65535, 0, true), first: range(0, 65535, 0, true), period },
 };
+// Older tracks have an enabled chain at full mix.
+const chain = { mix: full, power: range(0,1,1,true) };
 const layer = {
   name: [], mute: bit, solo: bit, opacity: full, blend: ['over', 'add', 'screen', 'multiply', 'difference'],
   x: range(-2, 3, .5), y: range(-2, 3, .5), size, turn,
@@ -47,7 +49,7 @@ const route = { target: [], by: ['beat', 'lfo', 'envelope', 'level', 'band', 'no
 /** @param {PictureSpec} spec */
 function defaults(spec) {
   return Object.fromEntries(Object.entries(spec).map(([key, row]) =>
-    [key, typeof row[0] === 'number' ? row[2] : row[0] ?? '']));
+    [key, typeof row[0] === 'number' ? row[2] : row[0] ?? (key==='text'?'Title':key==='face'?'geo':'')]));
 }
 /** @param {object} item @param {PictureSpec} spec @param {string[]} [other] */
 function fields(item, spec, other = []) {
@@ -77,7 +79,7 @@ function control(t, address) {
     const row = spec[key];
     return row && Object.hasOwn(spec, key) ? { owner, key, spec: row } : null;
   };
-  if (!path.length) return found(t, layer);
+  if (!path.length) return found(t, layer) || found(t, chain);
   const [kind, id = ''] = path;
   if (!/^(0|[1-9]\d*)$/.test(id)) return null;
   if (kind === 'clip') {
@@ -103,7 +105,7 @@ function check(lab, count) {
     return true;
   };
   return Array.from(lab.tracks).every(t => {
-    if (!fields(t, layer, ['id','clips','stages','signals','routes']) || !fresh(t.id)
+    if (!fields({mix:1,power:1,...t}, {...layer,...chain}, ['id','clips','stages','signals','routes']) || !fresh(t.id)
         || ![t.clips,t.stages,t.signals,t.routes].every(Array.isArray)
         || t.signals.length > 4 || t.stages.length > 8) return false;
     for (const s of t.signals) {
@@ -218,18 +220,21 @@ const presets=[
   ['Paper fans',{kind:'kaleidoscope',sectors:5,mirrorX:1},{kind:'color',steps:6,curve:1.3}],
   ['Cobalt glass',{kind:'color',gradient:.96,dark:0x09072c,light:0x79fafa},{kind:'warp',lens:.6,wave:.21}],
   ['Heat haze',{kind:'warp',flow:.31,frequency:24,wave:.15},{kind:'color',hue:28,curve:.86}],
-  ['Moving ink',{kind:'edge',amount:1,radius:7},{kind:'warp',flow:.64,twirl:.3},{kind:'color',steps:4}],
+  ['Moving ink',{kind:'edge',amount:.55,threshold:.09,radius:4},
+    {kind:'warp',flow:.64,twirl:.3},{kind:'color',steps:9,wet:.67,hue:24}],
   ['Night bus',{kind:'analog',scan:.4,tear:.17,tape:.5},{kind:'echo',trails:.75}],
   ['Pinwheel',{kind:'warp',twirl:.72},{kind:'kaleidoscope',sectors:4},{kind:'color',cycle:.025}],
   ['Tunnel lights',{kind:'feedback',zoom:1.12,decay:.86,drift:.03},{kind:'edge',glow:.34}],
   ['Afterimage',{kind:'echo',trails:.87},{kind:'color',hue:-60,curve:.72}],
   ['Slit clock',{kind:'echo',slit:.12,direction:34,period:2},{kind:'tile',columns:3,rows:1,mirrorX:1}],
   ['Quarter steps',{kind:'echo',stutter:1,period:.25},{kind:'analog',scan:.25,pixel:5}],
-  ['Carbon print',{kind:'edge',threshold:.08,radius:4,amount:1},{kind:'color',gradient:1,steps:4,dark:0xf6e4ca,light:0x251912}],
+  ['Carbon print',{kind:'edge',threshold:.12,radius:3,amount:.65},
+    {kind:'color',gradient:.91,steps:12,dark:0x0c1337,light:0xffcc80,wet:.82}],
   ['Copper light',{kind:'color',gradient:.8,dark:0x33162b,light:0xffbb68},{kind:'edge',glow:.34,radius:18}],
   ['Folded map',{kind:'tile',columns:3,rows:4,mirrorY:1,turn:18},{kind:'warp',lens:-.67}],
   ['Water rings',{kind:'warp',displacement:.15,lens:.71,frequency:9,wave:.33},{kind:'feedback',decay:.45,zoom:.96}],
-  ['Cut glass',{kind:'key',cutoff:.33,softness:.13,radius:.46},{kind:'kaleidoscope',sectors:8,mirrorY:1}],
+  ['Cut glass',{kind:'key',cutoff:.16,softness:.18,radius:.72,wet:.65},
+    {kind:'kaleidoscope',sectors:8,mirrorY:1}],
   ['Pool tiles',{kind:'tile',columns:6,rows:3,mirrorX:1},{kind:'color',cycle:.075,solarize:.72}],
   ['Tape motor',{kind:'analog',pixel:2,tape:.83,noise:.17,tear:.3},{kind:'feedback',dy:.02,decay:.43}],
   ['Shadow box',{kind:'key',invert:1,cutoff:.52,softness:.15},{kind:'feedback',zoom:.92,turn:-4,decay:.75}],

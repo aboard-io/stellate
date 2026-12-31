@@ -251,7 +251,7 @@ interface S88Model {
   isHis(voiceType: number | undefined, notes: number[]): boolean;
   clamp(v: number, a: number, b: number): number;
   bytesText(n: number): string;
-  MEMORY: Record<'rom' | 'ram' | 'vram' | 'vse', { at: number; size: number }> & { readonly sampleRom: number; readonly sampleRam: number };
+  MEMORY: Record<'rom' | 'ram' | 'vram', { at: number; size: number }> & { readonly sampleRom: number; readonly sampleRam: number };
 
   // the ISD-88's operators
   OPTYPES: string[]; WAVES: string[]; WAVE_FAMILIES: { name: string; waves: number[] }[]; OSC_WAVES: number[];

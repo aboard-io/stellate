@@ -11,7 +11,7 @@ check(V);
 /** @type {unknown[][]} */
 const calls=[];
 function canvas() {
-  const ctx={fillText(){},save(){},restore(){},fillRect(){},clearRect(){},rotate(){},scale(){},
+  const ctx={stroke(){},fillText(){},save(){},restore(){},fillRect(){},clearRect(){},rotate(){},scale(){},
     translate(/** @type {number[]} */ ...args){calls.push(['place',...args]);},
     drawImage(/** @type {unknown} */ image){if(typeof image==='string')calls.push([image]);}};
   const cv={width:800,height:450,getContext:()=>ctx};
@@ -63,9 +63,9 @@ const device={
   drawArrays(){assert.ok(!samplers.includes(targets.get(bound)),'feedback loop');draws++;}
 };
 const gl=new Proxy(device,{get:(a,k)=>Reflect.get(a,k)??(typeof k==='string'&&k===k.toUpperCase()?1:()=>{})});
-const gpu={...context,Intl,document:{createElement:()=>({...canvas(),addEventListener(){},
+const gpu={...context,Intl,Path2D:class {},document:{createElement:()=>({...canvas(),addEventListener(){},
   getContext:(/** @type {string} */ key)=>key==='webgl2'?gl:canvas().getContext()})}};
-for(const file of ['video-art','video-passes','video-render'])
+for(const file of ['kit/lettering','video-art','video-passes','video-render'])
   runInNewContext(readFileSync(new URL('../ui/'+file+'.js',import.meta.url),'utf8'),gpu);
 const kinds=Object.keys(V.kinds);
 for(const kind of kinds){
@@ -112,6 +112,25 @@ for(const [by,expected] of Object.entries({beat:.75,lfo:.25,band:.625,level:.5,n
 }
 console.log('Normalized lanes precede six motion sources and never overwrite the song');
 
+// Zero-width strokes still need bearings. Test real advances, including
+// the space, using the demo text and every built-in face.
+runInNewContext(`
+  for(const face of window.S88PictureArt.faces){
+    const at=[];
+    const ctx={...canvas().getContext(),translate(x,y){if(y===0) at.push(x)}};
+    const style={...window.S88VideoLab.defaults(window.S88VideoLab.kinds.words),
+      text:'LIGHT WHEEL',face};
+    window.S88PictureArt.words({w:960,h:540},ctx,style,0);
+    const centers=at.filter((_,i)=>i%2);
+    assert.equal(centers.length,style.text.length);
+    let right=-Infinity;
+    for(const [i,x] of centers.entries()){
+      const w=window.S88Type.draw(style.text[i],{face,size:100}).w;
+      assert.ok(x-w/2-right>=9,face+' '+i);
+      right=x+w/2;
+    }
+  }
+`,{...gpu,canvas,assert});
 const singer={sections:[{bars:2,scene:'a'}],scenes:[{id:'a',pats:[0]}],
   tracks:[{patterns:[{len:8,notes:[{s:0,l:2,w:'one'},{s:4,l:1,w:'two'}]}]}]};
 const demo=JSON.parse(readFileSync(new URL('../ui/songs/light-wheel.json',import.meta.url),'utf8'));

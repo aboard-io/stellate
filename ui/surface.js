@@ -340,10 +340,8 @@ function work(region, thing) {
       if (pictures.tab !== 'film') return pictures.draw(box,()=>g.paint());
       g.work(tab,box,card);
       box.querySelector('.picture-back')?.remove();
-      const back=h('button',{type:'button',class:'pl-b picture-back',onclick:()=>{
-        pictures.tab='clips';
-        g.paint();
-      }},W.S88L10n.t('picture-clips'));
+      const back=pictures.pages(()=>g.paint());
+      back.classList.add('picture-back');
       (box.querySelector('.body')||box).prepend(back);
       return;
     }

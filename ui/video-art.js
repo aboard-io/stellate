@@ -29,9 +29,18 @@ const layouts=new WeakMap();
 function layout(ctx,text,style){
   const face=String(style['face']),pen=faces.includes(face);
   const parts=letters(text);
+  ctx.textAlign='center';
   const ink=parts.map(c=>{
     const drawn=pen?W.S88Type.draw(c,{face,anchor:'middle',size:100,y:50}):null;
-    return {c,w:drawn?.w??ctx.measureText(c).width,path:drawn?new Path2D(drawn.d):null};
+    // A pen path measures center lines. A vertical I and a space can both
+    // measure zero. Give every stroke side bearings and spaces an advance.
+    if(drawn){
+      const w=/^\s+$/.test(c)?36:drawn.w+(face==='lean'?32:23);
+      return {c,w,path:new Path2D(drawn.d)};
+    }
+    const m=ctx.measureText(c);
+    const ink=2*Math.max(m.actualBoundingBoxLeft||0,m.actualBoundingBoxRight||0);
+    return {c,w:Math.max(m.width,ink)+5,path:null};
   });
   return {face,text,ink,total:ink.reduce((sum,k)=>sum+k.w,0)};
 }
@@ -48,10 +57,10 @@ function words(f,ctx,style,beat){
   if(!l||l.text!==text||l.face!==style['face']){
     l=layout(ctx,text,style);layouts.set(style,l);
   }
-  const size=Number(style['size'])*f.h, gap=Number(style['spacing'])*100;
+  const size=Number(style['size'])*f.h, gap=Number(style['spacing'])*100+Number(style['outline'])*30;
   const bend=Number(style['bend']),stagger=Number(style['stagger']);
-  const width=Math.max(1,l.total+gap*(l.ink.length-1));
-  let x=-width/2;
+  const width=Math.max(1,l.total+gap*(l.ink.length-(path==='circle'?0:1)));
+  let x=-width/2+(path==='circle'?gap/2:0);
   ctx.translate(Number(style['x'])*f.w,Number(style['y'])*f.h);
   ctx.scale(size/100,size/100);
   ctx.fillStyle=color(Number(style['color']));
