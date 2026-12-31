@@ -98,8 +98,13 @@ Json noteExprJson(const Curve* dims) {
 
 // ---------------------------------------------------------------------- the zones
 MpeState::MpeState() {
+    std::fill_n(range, 17, 2.f);
+    clearExpression();
+}
+
+void MpeState::clearExpression() {
     for (int c = 0; c < 17; ++c) {
-        range[c] = 2; bend14[c] = 8192; rpn[c][0] = rpn[c][1] = 127;
+        bend14[c] = 8192; rpn[c][0] = rpn[c][1] = 127;
         ch[c][XD_BEND] = ch[c][XD_PRESS] = 0; ch[c][XD_SLIDE] = SLIDE_REST;
         for (int n = 0; n < 128; ++n) {
             noteExprVal[c][n][XD_BEND] = 0.0f;

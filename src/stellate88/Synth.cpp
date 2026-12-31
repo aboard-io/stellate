@@ -370,12 +370,19 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
         // Repeat the original key-contact sequence on each full pass.
         const double length = 16. * (cur->song.loop[1] - cur->song.loop[0]);
         const auto now = sampleClock + uint64_t(std::max(0, blockPos));
-        const double pass = std::floor(beatAt(now) * 4 / length + 1e-9);
+        const double position = beatAt(now) * 4;
+        const double pass = length > 0 ? std::floor(position / length + 1e-9) : 0;
         if (!rt.manualSeed) rt.manualSeed = seeds[size_t(t)];
         if (pass != rt.manualPass) {
             seeds[size_t(t)] = rt.manualSeed;
+            // First strike of a new loop, possibly after a silent lead-in.
+            if (rt.manualPass >= 0) {
+                const double beat = (position - pass * length) * .25;
+                const double seconds = FreeFormEngine::beatsToSeconds(cur->song, beat, outsideBpm());
+                rt.manualOrigin = now + 1 - uint64_t(std::round(seconds * sr));
+                rt.manualFrame = 0;
+            }
             rt.manualPass = pass;
-            rt.manualOrigin = now + 1;
             // On a silent join the rack effect must start with the
             // same input fade as on its first pass. Leave tails alone.
             for (const auto& o : P0.ops) {
@@ -424,10 +431,6 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
         const bool slur = bows && rt.performer.flows(at, sr, v.snd, reg(t, note), hand.join);
         const bool piano = std::any_of(P0.ops.begin(), P0.ops.end(),
             [](const Op& o) { return o.type == OP_PIANO; });
-        // An idle windchest has fully refilled by the next phrase.
-        if (!rt.performer.held && rt.performer.seconds(at, sr) > .8f &&
-            std::any_of(P0.ops.begin(), P0.ops.end(), pipes))
-            rt.performer.drop = 0;
         v.gesture = rt.performer.press(at, sr, v.snd, vi, reg(t, note), v.vel, slur, piano, hand);
     }
     v.gesture.neck=neck;

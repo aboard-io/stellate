@@ -17,6 +17,20 @@ struct SpaceTest {
         const auto& s = places(e).at[0];
         return s.was.space[0] == e.stageRoom->space.deep && s.was.space[9] == e.stageRoom->space.gain;
     }
+    static OrganConsole& organ(Engine& e) { return e.trk[0].organ; }
+    static void recover(Engine& e) { e.healAll(); }
+    static void relocate(Engine& e) { e.relocate(0); }
+    static bool emptyLoop(Engine& e) {
+        // Exercise the guard below the song reader, which enforces one bar.
+        e.mode = 1;
+        e.play();
+        auto& song = e.cur->song;
+        const int end = song.loop[1];
+        song.loop[1] = song.loop[0];
+        e.start(0, 0, 60, 100, song.tracks[0].patch, false);
+        song.loop[1] = end;
+        return e.trk[0].manualSeed && std::isfinite(e.trk[0].manualPass);
+    }
     static bool offSound(Engine& e) {
         // A worker rendering a line after a program change cannot publish into Status.
         e.trk[0].snd = 1;

@@ -20,7 +20,6 @@
 #include "Soundboard.h"
 #include "PianoField.h"
 #include "OrganConsole.h"
-#include "Rotor.h"
 #include "Path.h"
 #include "Kinds.h"
 #include "OneBreath.h"
@@ -342,6 +341,15 @@ struct Layers { std::vector<LayerRt> at; NoteList pre; explicit Layers(int n) : 
 
 struct Engine::TrackRt : LiveRt {
     regions::Player sampler{false};
+    void clearControllers(Track& tr) {
+        bend = sampler.bend = modWheel = pressure = slide = pedal = soft = 0;
+        sustain = sostenuto = false;
+        std::fill_n(sostCaught, 128, false);
+        std::fill_n(polyPressure, 128, 0.f);
+        std::fill_n(sampler.cc, 128, 0); // includes CC11, the bellows
+        ccGlide = -1; ccGlideOn = -1;
+        tr.patch.glide = tr.baseGlide;
+    }
     // Live MIDI already writes this slot (value + 1, zero for default).
     // Leave sampler-only CC mappings alone on tracks without shared reeds.
     void reedPedal(const Track& tr, int16_t value) {
@@ -375,8 +383,7 @@ struct Engine::TrackRt : LiveRt {
     Part<Soundboard> board; // (a patch with a BOARD or SYMPATHY)
     strings::Body stringBody;
     OrganConsole organ;
-    RotorHistory rotor[numOps];
-    uint64_t manualOrigin = 0;
+    uint64_t manualOrigin = 0, manualFrame = 0;
     uint32_t manualSeed = 0;
     double manualPass = 0;
     Part<PianoField> piano; // (a PIANO patch's other strings, its pedal's sound and its near field: docs/PIANO.md 9.9)

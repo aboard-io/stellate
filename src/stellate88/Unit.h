@@ -100,11 +100,8 @@ struct SongClock {
     SongGrid grid{};
     const StruckNotes* struck = nullptr;    // the track's notes, at their samples in the engine's block (FxPack.h); null to a unit that a cord plays
 };
-// Optional initial motor state for a tonewheel note after a speed change.
-struct RotorStart {
-    float hornPhase = 0, drumPhase = 0, hornStep = 0, drumStep = 0, turn = -1;
-    uint64_t origin = 0; // new pass for a rack unit's local clock
-};
+// A new pass rewinds a rack's local clock. A locate also places the rotor.
+struct RotorStart { uint64_t origin = 0, frame = 0; };
 struct NoteOn {
     double hz = 440;
     int key = 69;

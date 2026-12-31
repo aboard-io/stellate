@@ -11,6 +11,7 @@
 #include <cmath>
 #include <cstdio>
 #include <functional>
+#include <limits>
 #include <random>
 #include <string>
 #include <vector>
@@ -69,6 +70,27 @@ std::pair<double, double> turned(const std::vector<float>& v, double hz) {
 std::vector<float> above(std::vector<float> v, double hz) { const float k = float(1 - std::exp(-2 * 3.14159265358979 * hz / SR)); float z = 0; for (float& x : v) { z += (x - z) * k; x -= z; } return v; }
 // the sharpest corner: a click's
 double corner(const std::vector<float>& v, size_t from) { double m = 0; for (size_t i = from + 3; i < v.size(); ++i) m = std::max(m, std::fabs(double(v[i]) - 3 * double(v[i - 1]) + 3 * double(v[i - 2]) - double(v[i - 3]))); return m; }
+
+// State that cannot be reached by a valid song or observed in a normal render.
+void organRecovery() {
+    Studio st;
+    st.prepare(SR, B);
+    st.setSong(std::string(R"({"v":5,"tracks":[{"patch":{"ops":[{"type":"PHYS","wave":33}]}}]})"));
+    auto& e = st.engine();
+    float l[B], r[B];
+    e.process(l, r, nullptr, B);
+    auto& room = SpaceTest::organ(e);
+    room.air[0] = room.wall[0] = std::numeric_limits<float>::quiet_NaN();
+    room.echo = 100;
+    SpaceTest::recover(e);
+    check(!room.echo && !room.wall[0] && !room.air[0], "master recovery clears poisoned pipe reflections");
+    room.echo = 0;
+    room.load(6, 1);
+    room.load(1, 4800);
+    SpaceTest::relocate(e);
+    check(room.pallets < 0 && !room.loss && !room.changed, "a silent locate refills the windchest");
+    check(SpaceTest::emptyLoop(e), "an empty loop cannot divide the rotor pass by zero");
+}
 
 void places() {
     const Set dry { 40, 0, 30, 100 };
@@ -505,7 +527,8 @@ void clear() {
 int main(int argc, char** argv) {
     if (argc > 1 && std::string(argv[1]) == "eight") { eight(); return 0; }
     if (argc > 1 && std::string(argv[1]) == "split") { voicePlaces(); return failures != 0; }
-    if (argc < 2) { voicePlaces(); places(); smooth(); read(); clear(); engine(); }
+    if (argc > 1 && std::string(argv[1]) == "organ") { organRecovery(); return failures != 0; }
+    if (argc < 2) { organRecovery(); voicePlaces(); places(); smooth(); read(); clear(); engine(); }
     cost();
     std::printf("%s\n", failures ? "THE STAGE TEST FAILED" : "THE STAGE TEST PASSED");
     return failures ? 1 : 0;

@@ -152,7 +152,6 @@ void TrackTrim::process(const Song& S, float* const* L, float* const* R, const f
         const auto& patch = tr.sound(pg);
         if (tr.mode != MODE_DRUMS) {
             organ[t] = organPatch(tr, pg);
-            st.organ |= organ[t];
             settleSilent[t] = organ[t] || sharedReedPatch(patch);
             continuous[t] = settleSilent[t] || stringPatch(patch);
         }
@@ -166,6 +165,7 @@ void TrackTrim::process(const Song& S, float* const* L, float* const* R, const f
         float pk = 0;
         for (int i = 0; i < n; ++i) pk = std::max(pk, std::fabs(L[t][i]) + std::fabs(R[t][i]));
         s.quiet = pk < 1e-7f;
+        if (organ[t] && !s.quiet && gain[t] > 0) st.organ = true;
         // A converter can round a soft attack down to silence. Fade the
         // silent-block trim shortcut too, or the NEXT block jumps in gain
         // when the last trace of the original attack disappears.

@@ -523,7 +523,6 @@ void Engine::handleMidi(const MidiEvent& e) {
         } else if (type == 0xB0) {
             const int before = rt.sampler.cc[64] ? rt.sampler.cc[64]-1 : 0;
             rt.sampler.cc[e.d1 & 127] = (e.d2 & 127) + 1;
-            if (e.d1 == 121) std::fill_n(rt.sampler.cc, 128, 0);
             switch (e.d1) {
             case 1: rt.modWheel = float(e.d2) / 127.f; break;
             case 5: // glide time: 0..127 is 0..1.5 s, on a curve
@@ -581,9 +580,9 @@ void Engine::handleMidi(const MidiEvent& e) {
                 break;
             }
             case 121:
-                rt.slide = 0; rt.bend = rt.sampler.bend = 0; rt.modWheel = 0; rt.pressure = 0; for (float& p : rt.polyPressure) p = 0; rt.sustain = false; rt.pedal = 0; rt.soft = 0; rt.sostenuto = false; for (bool& c : rt.sostCaught) c = false;
+                rt.clearControllers(tr);
                 for (int n = 0; n < 128; ++n) if (waiting_(n)) comeUp(n);
-                rt.ccGlide = -1; rt.ccGlideOn = -1; tr.patch.glide = tr.baseGlide; break;
+                break;
             default: break;
             }
         }

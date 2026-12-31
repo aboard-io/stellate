@@ -10,6 +10,7 @@
 #include "Hand.h"
 #include "StruckKeys.h"
 #include <algorithm>
+#include <bitset>
 #include <cmath>
 #include <cstring>
 
@@ -41,7 +42,10 @@ void OrganConsole::prepare(double rate, int block) {
 
 void OrganConsole::clear() {
     pallets = -1;
+    changed = 0;
     loss = 0;
+    if (fed) std::fill(input.begin(), input.end(), 0.f);
+    fed = false;
     echo = 0;
     std::fill(air.begin(), air.end(), 0.f);
     for (int i = 0; i < 4; ++i) { wall[i] = 0; tap[i] = 0; }
@@ -664,15 +668,6 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     // (an edit is the same song still, and a note played while it is made goes on. Another song is another take)
     const bool opening = held && cur->performance != p->performance;
     const bool another = opening || (held && (cur->song.name != p->song.name || cur->song.seed != p->song.seed));
-    // A bare song replacement has no matching key-ups for the old
-    // manual. Remember its tracks before retiring the old snapshot.
-    unsigned manuals = 0;
-    if (another && !opening) for (int t = 0; t < cur->song.nTracks; ++t) {
-        const Track& tr = cur->song.tracks[size_t(t)];
-        const auto& rt = trk[size_t(t)];
-        if (rt.organ.echo || organPatch(tr, tr.soundOk(rt.snd)) || manual(tr, tr.soundOk(rt.snd)))
-            manuals |= 1u << t;
-    }
     uint64_t sang[numTracks] = {}; // (what each of a singer's tracks had to sing)
     if (held) for (int t = 0; t < numTracks; ++t) sang[t] = cur->song.tracks[size_t(t)].herNotes;
     // (a sound's settings under a hand: where they are now, in the song going out)
@@ -682,30 +677,26 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     // retired only now: the message thread may delete it at once, so nothing above may read it after this
     if (cur != nullptr && !retired.push(cur)) return false;
     cur = p;
-    if (manuals) for (int t = 0; t < numTracks; ++t) {
-        if (!(manuals & (1u << t))) continue;
-        auto& rt = trk[size_t(t)];
-        releaseTrack(t, true);
-        rt.organ.clear();
-        rt.struck.none();
-        std::memset(rt.keys, 0, sizeof rt.keys);
-        std::fill_n(rt.sustained, 128, 0u);
-        std::fill_n(rt.sostCaught, 128, false);
-        rt.sustain = rt.sostenuto = false;
-        rt.pedal = rt.modWheel = 0;
-        rt.nheld = rt.keysDown = 0;
-        rt.latched = false;
-        clearLayersLive(t);
-    }
     takeParts(); // (Parts.cpp)
     // The first snapshot has no previous performance to compare with.
-    if (!held || opening || (!playing && another)) seedStreams(cur->song.seed);
+    if (!held || another) seedStreams(cur->song.seed);
     // Stop and open can precede even the first snapshot. An initial
     // edit (performance zero) still allows a free-running insert.
     if (!held && p->performance != 0 && !playing) hushInserts();
-    if (opening) {
+    if (another) {
+        // No key-up or pedal release in this song belongs to the last one.
         clearLive();
         allOff();
+        modWheelUi = singer = 0;
+        keyExprs = {};
+        mpe.clearExpression();
+        for (size_t t = 0; t < trk.size(); ++t) {
+            trk[t].clearControllers(cur->song.tracks[t]);
+            trk[t].manualSeed = 0;
+            trk[t].manualPass = 0;
+        }
+    }
+    if (opening) {
         healAll(true);
         tapFrames = 0;
         hushFor = 1e12;
@@ -724,7 +715,6 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
         bpmRate = playedFrom = songFrom = 0;
         startBar = startStep = 0;
         loopSceneIdx = scenePending = -1;
-        modWheelUi = singer = 0;
         for (auto& r : ramps) r.on = false;
 #ifndef S88_PORTABLE_SILVERFISH
         remixer.prepare(sr);
@@ -737,10 +727,6 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
             rt.altPan = 1;
             rt.para = {};
             rt.before = {};
-            rt.bend = rt.modWheel = rt.pressure = rt.slide = rt.pedal = rt.soft = 0;
-            rt.sustain = rt.sostenuto = false;
-            rt.ccGlide = -1; rt.ccGlideOn = -1;
-            std::fill_n(rt.polyPressure, 128, 0.f);
             rt.laneNow = -1; rt.nShp = 0; rt.firstShp = -1;
             rt.muteHold = -1; rt.lanePadMask = rt.padSeen = 0;
             rt.silent = false;
@@ -820,10 +806,7 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
         rt.playStep = -1;
     }
     if (another && !playing) endTake();
-    if (another) {
-        voices.leave();
-        for (size_t t = 0; t < trk.size(); ++t) trk[t].reedPedal(S.tracks[t], 0);
-    }
+    if (another) voices.leave();
     for (int i = 0; i < numParams; ++i) if (paramSet[i]) paramToSong(S, i, params[i]);
     for (int i = 0; i < numPerformTargets; ++i) if (ramps[i].on) paramToSong(S, i, paramOut[i].load(std::memory_order_relaxed));
     lanes.adopt(S, p->hands, another);
@@ -1685,6 +1668,7 @@ void Engine::healAll(bool opening) {
     hushInserts(!opening || !playing);
     trim.reset();
     for (int t = 0; t < numTracks; ++t) {
+        trk[size_t(t)].organ.clear();
         eqs[t].reset(); strips[t].reset(); if (places[t]) places[t]->reset(); convs[t].reset();
         if (stagePads[t]) for (auto& q : stagePads[t]->at) q.reset();
         for (int p = 0; p < padsMade(t); ++p) { padEq(t, p).reset(); padStrip(t, p).reset(); }
@@ -1889,21 +1873,19 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
     // a POLY track's voices share a patch: four at a time in SIMD lanes when its operators allow
     // (VoiceSimd.cpp), in the voices' order, so the sum comes out as the reference's
     const Track& tr = cur->song.tracks[size_t(t)];
-    auto& strip = trk[size_t(t)];
-    const auto& layers = tr.layersOf(tr.soundOk(strip.snd));
-    const bool lifted = std::any_of(layers.begin(), layers.end(), [](const OpLayer& l) {
-        return pipes(l.patch.ops[size_t(l.op)]);
-    });
-    if (lifted) {
-        int keys = 0;
+    // One pallet per key, however many ranks or registrations it holds.
+    // Look at the voices themselves, including the separate layer pool.
+    auto& organ = trk[size_t(t)].organ;
+    if (organ.pallets >= 0) {
+        std::bitset<128> keys;
         for (int i = 0; i < 2 * numVoices; ++i) {
             const auto& v = voiceAt(t, i);
-            if (!v.on || !v.held) continue;
+            if (!v.on || !v.held || v.pad >= 0) continue;
             const auto& ops = patchOf(v).ops;
-            if (std::any_of(ops.begin(), ops.end(), pipes)) ++keys;
+            if (std::any_of(ops.begin(), ops.end(), pipes)) keys[size_t(v.note & 127)] = true;
         }
-        strip.organ.load(keys, sampleClock + uint64_t(i0));
-    } else strip.organ.pallets = -1;
+        organ.load(int(keys.count()), sampleClock + uint64_t(i0));
+    }
     const bool para = paraOn(tr); // PARAPHONIC (section 65): the voices one at a time, then the shared filter and VCA
     if (para) {
         auto& pa = trk[size_t(t)].para;
@@ -2007,7 +1989,6 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
         renderSpan(begin,end);
         plate.finish(end-begin);
     }
-    auto& organ = strip.organ;
     if (organ.echo || organ.fed) {
         float* l = trackBuf.data() + t * 2 * maxBlock;
         any |= organ.mix(l, l + maxBlock, i0, i1);

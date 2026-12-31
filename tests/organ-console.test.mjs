@@ -1,4 +1,6 @@
 // S88_ENGINE_DIR=build/organ-engine node tests/organ-console.test.mjs
+import { createHash } from 'node:crypto';
+import { performance } from 'node:perf_hooks';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { engine, peak, rms, SR } from './hosts-kit.mjs';
@@ -74,29 +76,6 @@ for (const id of ['drawbar-organ', 'percussion-organ', 'rock-organ', 'pipe-organ
 
 // A disabled chain still lifts its operator out of the parent patch.
 const chain = [{ type: 'ECHO', on: 0 }];
-for (const id of ['drawbar-organ', 'percussion-organ', 'rock-organ']) {
-  test(id + ' locate during spin-up after a silent speed change', async () => {
-    const s = song(preset(id), { free: 1, timeBase: 'BEATS', freeClips: [{
-      dur: 8, cc: [{ t: 2, cc: 1, val: 110 }],
-      notes: [{ t: 4, dur: 2, pitch: 60, vel: 97 }]
-    }] });
-    /** @param {number} bar */
-    async function take(bar) {
-      const e = await engine(s, false);
-      e.play(.064);
-      e.call('transport', { mode: 'SONG', metro: false });
-      e.call('locate', { bar });
-      e.call('play');
-      if (!bar) e.play(2);
-      return e.stereo(.75);
-    }
-    const a = await take(0), b = await take(1);
-    assert(peak(a.l) > .01);
-    assert(difference(a.l, b.l) < 1e-6 && difference(a.r, b.r) < 1e-6,
-      'different phase or speed ' + difference(a.l, b.l));
-  });
-}
-
 for (const lifted of [false, true]) {
   const placement = lifted ? 'lifted' : 'direct';
   test(placement + ' pipe hears the wind dip as other pallets open', async () => {
@@ -165,30 +144,104 @@ test('short blocks keep the same rotor speed through a drawn ramp', async () => 
   }
 });
 
-for (const placement of ['lifted', 'drawbar-organ', 'rock-organ']) {
-  test(placement + ' rotor automation is chased on locate', async () => {
+/** @param {object} s */
+async function locate(s, bar = 1, live = false, wait = .064) {
+  const e = await engine(s, false, 128, live);
+  if (wait) e.play(wait);
+  e.call('transport', { mode: 'SONG', metro: false });
+  e.call('locate', { bar });
+  e.call('play');
+  return e;
+}
+
+/** @param {Float32Array} a @param {Float32Array} b */
+function same(a, b) {
+  assert(peak(a) > .001 && a.every((x, i) => x === b[i]), 'RMS error ' + difference(a, b));
+}
+
+for (const placement of ['lifted', 'drawbar-organ', 'percussion-organ', 'rock-organ']) {
+  test(placement + ' locates with the rotor settled at the dial', async () => {
+    // Rock's CC1 moves TABLE X. Use the actual rotary rack input via the panel.
     const s = automated(placement === 'lifted', 4, placement);
-    /** @param {number} bar */
-    async function take(bar, live = false) {
-      const e = await engine(s, true, 128, live);
-      e.play(.064); // settle the master mono-bass fade on both transports
-      e.call('transport', { mode: 'SONG', metro: false });
-      e.call('locate', { bar });
-      e.call('play');
-      if (!bar) e.play(2);
-      return e.play(.5);
-    }
-    const a = await take(0, true), b = await take(1);
-    assert(peak(a) > .01 && difference(a, b) < 1e-6, 'rotor error ' + difference(a, b));
-    // Both arrive at full speed on the dial. Less time to accelerate
-    // must still change what we hear, even after a silent locate.
     const spin = s.autos[0];
     assert(spin);
+    spin.hi = 100;
+    const early = (await locate(s)).play(.5);
     spin.pts[3] = .95;
-    const late = await take(1);
-    assert(difference(b, late) > .01 * rms(b), 'the final dial value erased the spin-up');
+    const late = (await locate(s, 1, true)).play(.5);
+    // A locate skips the motor's roughly 5 s spin-up. Playing through
+    // a change with a key down can sound different in that interval.
+    same(early, late);
+    spin.pts = [0, 1, 4];
+    same(early, (await locate(s)).play(.5));
+    spin.pts = [0, 0, 4];
+    assert(difference(early, (await locate(s)).play(.5)) > .01 * rms(early));
   });
 }
+
+test('locate uses the additive lane rest, limits and destination map', async () => {
+  const s = automated(false);
+  const lane = s.autos[0];
+  assert(lane && lane.to[0]);
+  // Rest 40, plus 30 clamped to 60, then the last stop of the map.
+  Object.assign(lane, { add: 1, hi: 60, pts: [0, .5, 0, .9, 1, 4] });
+  Object.assign(lane.to[0], { m: [0, 43, 92] });
+  const x = (await locate(s)).play(.5);
+  Object.assign(lane, { add: 0, hi: 92, pts: [0, 1, 4] });
+  Object.assign(lane.to[0], { m: [] });
+  same(x, (await locate(s)).play(.5));
+});
+
+test('a long rotor ramp takes no song-length walk on locate or edit', async () => {
+  const s = automated(false, 0);
+  s.loop[1] = 192;
+  s.sections = Array.from({ length: 12 }, () => ({ scene: 's1', bars: 16 }));
+  const spin = s.autos[0];
+  assert(spin);
+  spin.pts[3] = 191;
+  const e = await locate(s, 180);
+  function strike() {
+    e.midi(144, 60, 100);
+    const start = performance.now();
+    e.play(128 / SR);
+    return performance.now() - start;
+  }
+  const first = strike();
+  assert(peak(e.play(.1)) > .001);
+  assert(e.call('setSong', JSON.stringify({ ...s, swing: 55 })));
+  const edit = strike();
+  console.log('bar 180, ms for locate and edit', first, edit);
+  assert(Math.max(first, edit) < 50); // generous headroom for CI, formerly >100 ms
+});
+
+test('running locate to bar one restarts the contact sequence', async () => {
+  const s = song(preset('drawbar-organ'), { patterns: [{ name: 'A', len: 32,
+    notes: [0, 16].map(step => ({ s: step, n: 60, v: 98, l: 2 })) }] });
+  const e = await locate(s, 0);
+  e.play(.4);
+  e.call('locate', { bar: 1 });
+  e.play(1.6);
+  same((await locate(s)).play(.25), e.play(.25));
+});
+
+test('pre-play silence cannot turn the wheels before a live locate', async () => {
+  const s = automated(false, 0);
+  same((await locate(s)).play(.5), (await locate(s, 1, true, .32)).play(.5));
+});
+
+test('steady drawbar during a live tempo glide matches d0fd8ad0f', async () => {
+  const s = song(preset('drawbar-organ'));
+  const e = await locate(s, 0, true, 0);
+  e.play(.25);
+  assert(e.call('setSong', JSON.stringify({ ...s, bpm: 165 })));
+  e.play(.25);
+  e.midi(144, 60, 100);
+  const x = e.stereo(.5);
+  const hash = createHash('sha256');
+  hash.update(new Uint8Array(x.l.buffer)).update(new Uint8Array(x.r.buffer));
+  assert.equal(hash.digest('hex'),
+    '273126b8cb249a466134f2a32eb3cad13dab5e782b1a655bfdcc488ed1838d54');
+});
 
 test('a pipe entering half a tremulant cycle later catches the same pulse', async () => {
   /** @param {number} delay */
@@ -211,14 +264,142 @@ test('a pipe entering half a tremulant cycle later catches the same pulse', asyn
   assert(Math.cos(await pulse(0) - await pulse(.5 / 5.2)) < -.93);
 });
 
-for (const id of ['percussion-organ', 'pipe-organ', 'harmonium']) {
+for (const id of ['percussion-organ', 'pipe-organ', 'harmonium', 'violin']) {
   test(id + ' releases held keys when another song replaces the take', async () => {
     const s = song(preset(id));
     const e = await engine(s);
     e.midi(144, 60, 100);
     assert(peak(e.play(.25)) > .001);
-    assert(e.call('setSong', JSON.stringify({ ...s, seed: 180 })));
+    assert(e.call('setSong', JSON.stringify({ ...song(preset('drawbar-organ')), seed: 180 })));
     e.play(.4);
     assert(peak(e.play(.1)) < 1e-6);
   });
 }
+
+for (const [from, to] of /** @type {const} */ ([
+  ['harmonium', 'drawbar-organ'], ['drawbar-organ', 'drawbar-organ'],
+  ['violin', 'drawbar-organ'], ['drawbar-organ', 'violin'], ['violin', 'harmonium']
+])) {
+  test(from + ' to ' + to + ' drops live controllers with the old song', async () => {
+    async function take(dirty = false) {
+      const e = await engine(song(preset(from)));
+      if (dirty) {
+        for (const cc of [1, 5, 64, 65, 66, 67, 74]) e.midi(176, cc, 127);
+        e.midi(176, 11, 0);
+        e.midi(224, 127, 127);
+        e.midi(208, 127, 0);
+        e.midi(160, 64, 127);
+      }
+      e.play(.04);
+      assert(e.call('setSong', JSON.stringify({ ...song(preset(to)), seed: 22 })));
+      e.play(.1);
+      e.midi(144, 64, 100);
+      e.play(.15);
+      e.midi(128, 64, 0);
+      e.midi(144, 72, 100);
+      return e.play(.25);
+    }
+    same(await take(), await take(true));
+  });
+}
+
+const rank = { type: 'PHYS', wave: 34, pos: 40, posY: 64, vel: 100,
+  level: 100, env: { a: 0, d: 100, s: 100, r: 110 } };
+const pipe = { algo: 11, slop: 0, filter: 0, ops: [rank] };
+const raised = { ...pipe, ops: [{ ...rank, mangles: chain }] };
+
+for (const lifted of [false, true]) {
+  test((lifted ? 'lifted' : 'direct') + ' held pipes keep drawing wind across a section PC', async () => {
+    async function take(change = false) {
+      const s = song(lifted ? raised : pipe, { sounds: [{ patch: pipe }],
+        patterns: [{ name: 'quiet', len: 16, notes: [] },
+          { name: 'change', len: 16, notes: [{ s: 0, n: 72, v: 1, l: 4 }] }] });
+      const scenes = [0, 1].map(i => ({ id: 's' + i, pats: [i] }));
+      const sections = scenes.map(({ id }, i) => ({ scene: id, bars: 1, pc: [change ? i : 0] }));
+      const e = await locate({ ...s, scenes, sections }, 0);
+      e.play(1.5);
+      for (let k = 60; k < 66; ++k) e.midi(144, k, 100);
+      e.play(.6);
+      return e.play(.25);
+    }
+    // The quiet seventh key moves between pools, changing summation order.
+    const a = await take(), b = await take(true);
+    assert(peak(a) > .01 && difference(a, b) < 1e-6, 'wind error ' + difference(a, b));
+  });
+}
+
+test('a lifted unison rank opens no extra pallets', async () => {
+  async function take(double = false) {
+    const silent = { ...rank, level: 0, mangles: chain };
+    const e = await locate(song(double ? { ...pipe, ops: [rank, silent] } : pipe), 0);
+    for (const key of [60, 64, 67]) e.midi(144, key, 100);
+    return e.play(.35);
+  }
+  same(await take(), await take(true));
+});
+
+test('a lifted pipe attacks at the same reduced pressure as a direct pipe', async () => {
+  /** @param {object} patch */
+  async function take(patch) {
+    const e = await locate(song(patch), 0);
+    for (let k = 48; k < 54; k++) e.midi(144, k, 1);
+    e.play(.5);
+    e.midi(144, 72, 100);
+    return e.play(.08);
+  }
+  same(await take(pipe), await take(raised));
+});
+
+test('a muted pipe track leaves the rock master fade bit exact', async () => {
+  async function take(extra = false) {
+    const s = song(preset('rock-organ'));
+    const muted = { ...s.tracks[0], patch: pipe, midiCh: 2, mute: 1 };
+    if (extra) Object.assign(s, { tracks: [...s.tracks, muted] });
+    const e = await engine(s, false);
+    e.midi(144, 60, 110);
+    return e.stereo(.1);
+  }
+  const a = await take(), b = await take(true);
+  same(a.l, b.l);
+  same(a.r, b.r);
+});
+
+test('a split pipe pad sends no reflections past its own fader', async () => {
+  async function hit(level = 0) {
+    const kit = [{ ...pipe, note: 60, strip: { level } }];
+    const patterns = [{ name: 'A', len: 16, notes: [{ s: 0, n: 0, v: 100, l: 2 }] }];
+    return (await locate(song({}, { mode: 3, kit, patterns }), 0)).play(.4);
+  }
+  assert(peak(await hit(90)) > .01);
+  assert(peak(await hit(0)) < 1e-7);
+});
+
+test('a hand keeps the rotor when the running transport locates', async () => {
+  async function take(height = 0) {
+    const s = automated(false);
+    const spin = s.autos[0];
+    assert(spin && spin.to[0]);
+    spin.pts = [0, height, 4];
+    const e = await locate(s, 0);
+    e.play(.2);
+    assert(e.call('setValues', [[spin.to[0].p, 85]]));
+    e.call('locate', { bar: 1 });
+    e.play(1.8);
+    return e.play(.4);
+  }
+  same(await take(0), await take(1));
+});
+
+test('recorded CC1 settles before a direct rotary attack', async () => {
+  async function take(change = true, val = 110) {
+    const patch = { ...layer(0), mod: [{ src: 7, dst: 'TABLE Z', amt: 100 }] };
+    const s = song(patch, { free: 1, timeBase: 'BEATS', freeClips: [{
+      dur: 8, cc: [{ t: change ? 3.9 : 0, cc: 1, val }],
+      notes: [{ t: 4, dur: 2, pitch: 60, vel: 97 }]
+    }] });
+    return (await locate(s)).play(.4);
+  }
+  const late = await take();
+  same(late, await take(false));
+  assert(difference(late, await take(false, 0)) > .01 * rms(late));
+});

@@ -341,9 +341,7 @@ void LaneRun::step(Song& s, bool playing, double bar, int n, double sr, bool tur
             const SongLane& l = s.autos[size_t(i)];
             Run& r = runs[i];
             if (r.taken || l.ways.empty()) continue;
-            // The rotor integrates the speed between moves. A bar
-            // reached by adding control blocks can miss an exact step
-            // by a few ulps, unlike the same bar reached by a locate.
+            // Do not miss an exact step by a few ulps after a long ramp.
             const double laneBar = (manuals >> i & 1) && manualBar >= 0
                 ? manualBar + 1e-10 : bar;
             const float h = l.height(laneBar), range = l.hi - l.lo;

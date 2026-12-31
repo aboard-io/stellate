@@ -1023,6 +1023,7 @@ void Engine::healVoices(int t) { // the track's voices and what follows them, st
     TrackRt& rt = trk[size_t(t)];
     for (auto& v : voices) if (v.t == t) v.stop();
     for (auto& v : ghosts) if (v.t == t) v.stop();
+    rt.organ.clear();
     if (rt.board) rt.board->silence();
     if (rt.piano) rt.piano->reset();
     rt.stringBody = {};
@@ -2864,8 +2865,8 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     double manualBar = -1;
     if (playing && lanes.manuals) {
         const int frames = 16 - int((sampleClock - cardOrigin) & 15);
-        // All pieces of one interval read the same endpoint, the one
-        // integrated by the rotor, including through a ramp.
+        // All pieces of one interval read the same endpoint,
+        // even when a speed ramp crosses a callback boundary.
         double at = p0 * sps;
         if (std::abs(at - std::round(at)) < 1e-5) at = std::round(at);
         manualBar = laneBar(warpOn ? warp.pos(warpX + frames) : (at + frames) / sps);
@@ -2986,8 +2987,8 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
                 case FreeMidiEvent::Cc:
                     extPushMidi(fe.track, pos, 0xB0, uint8_t(fe.note & 127), uint8_t(std::clamp(fe.value, 0, 127)));
                     if (fe.note == 1) frt.modWheel = float(fe.value) / 127.0f;
-                    else if (fe.note == 11 || fe.note == 121)
-                        frt.reedPedal(S.tracks[size_t(fe.track)], fe.note == 11 ? int16_t(fe.value + 1) : 0);
+                    else if (fe.note == 121) frt.clearControllers(cur->song.tracks[size_t(fe.track)]);
+                    else if (fe.note == 11) frt.reedPedal(S.tracks[size_t(fe.track)], int16_t(fe.value + 1));
                     else if (fe.note == 64) { frt.sustain = fe.value >= 64; frt.pedal = float(fe.value) / 127.0f; }
                     else if (fe.note == 7) frt.lane[LD_LEVEL] = float(fe.value);
                     else if (fe.note == 10) frt.lane[LD_PAN] = float(fe.value);

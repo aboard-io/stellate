@@ -356,7 +356,8 @@ void Engine::relocate(double pos) {
         FreeMidiEvent dummy[64];
         (void)freeForm.flushActiveNotes(dummy, 64);
     }
-    freeForm.seek(FreeFormEngine::beatsToSeconds(S, pos / 4.0, outsideBpm()), pos / 4.0);
+    const double seconds = FreeFormEngine::beatsToSeconds(S, pos / 4.0, outsideBpm());
+    freeForm.seek(seconds, pos / 4.0);
     numPending = 0;
     const double loopLen = double(S.loop[1] - S.loop[0]) * 16;
     const double nextBar = std::floor(pos / 16 + 1e-9) * 16 + (std::fmod(pos, 16) > 1e-9 ? 16 : 0);
@@ -388,18 +389,18 @@ void Engine::relocate(double pos) {
             rt.snd = sec >= 0 && sec < int(S.secSound.size()) ? S.secSound[size_t(sec)][size_t(t)] : 0;
         }
         rt.manualOrigin = sampleClock + 1;
-        if (pos == 0 && rt.manualSeed) rt.manualPass = -1;
+        rt.manualFrame = uint64_t(std::round(seconds * sr));
+        if (rt.manualSeed) rt.manualPass = -1;
         // A speed change can precede the first sounding key.
         if (manual(tr, tr.soundOk(rt.snd)) && !tr.rotorMoves.empty()) {
             const double beat = pos / 4;
-            const double at = tr.timeBase == TB_BEATS ? beat
-                : FreeFormEngine::beatsToSeconds(S, beat, outsideBpm());
+            const double at = tr.timeBase == TB_BEATS ? beat : seconds;
             const auto& moves = tr.rotorMoves;
             const auto next = std::lower_bound(moves.begin(), moves.end(), at,
                 [](const auto& a, double b) { return a.first < b; });
             rt.modWheel = next == moves.begin() ? 0 : (next - 1)->second;
         }
-        if (rt.organ.echo) rt.organ.clear();
+        rt.organ.clear();
     }
     if (sceneModeAt >= 0) sceneModeAt = nextBar;
     barNext = std::ceil(pos / 4 - 1e-9);

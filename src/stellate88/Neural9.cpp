@@ -121,7 +121,7 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i, float* place)
         aside[k] = o.out > 0 && o.out <= engine.cur->song.nBuses && engine.currentVoiceOut() == nullptr && ((engine.opRoute[v.t] >> (o.out - 1)) & 1);
     }
     const auto sendRoom = [&](int k, int j, float l, float r) {
-        if (!pipes(P.ops[size_t(k)])) return;
+        if (!pipes(P.ops[size_t(k)]) || place || engine.currentVoiceOut()) return;
         organ.fed = true;
         const float gain = .3f * vlev * (v.fadeStep > 0 ? v.fade : 1.f);
         organ.input[size_t(i + j)] += .5f * (l + r) * gain;
