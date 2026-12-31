@@ -32,7 +32,6 @@ body { background: #f4f3ee }
   #daw .draw .nemid { flex-direction: column }
   /* (what is chosen has its settings over the notes, and More too; the notes stay where they were: ui/daw-notes.js, `fit`) */
   #daw .draw .nemid > :not(.roll) { order: -1 }
-  #daw .draw .nemore { max-height: 44vh; overflow: auto }
   #daw .draw .nemid > .roll { flex: 1 0 min(340px, 46vh); height: 0 }
 }
 /* (on its side there is no height for both: the settings are beside the notes, as at a desk) */

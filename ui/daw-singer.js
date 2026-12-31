@@ -547,7 +547,7 @@ const panel = (g, /** @type {number} */ t, besidePrimary = false) => {
   const exprCard = { id: 'vocal.' + t + '.expr', name: msg('voicelab-card-expression'), cls: 'vp vl-card', icon: 'curve', sections: [{ w: [3, 3, 4], fits: true, body: expressionBody }] };
   const filterCard = { id: 'vocal.' + t + '.filter', name: msg('voicelab-card-filter'), cls: 'vp vl-card', icon: 'curve', sections: [{ w: [3, 3, 4], fits: true, body: filterBody }] };
   const outputCard = { id: 'vocal.' + t + '.out', name: msg('voicelab-card-output'), cls: 'vp vl-card', icon: 'volume', sections: [{ w: [3, 3, 4], fits: true, body: outputBody }] };
-  const choirCard = { id: 'vocal.' + t + '.choir', name: msg('choir-title'), cls: 'vp vl-card', icon: 'voice', sections: [{ w: [3, 3, 4], fits: true, body: choirBody }] };
+  const choirCard = { id: 'vocal.' + t + '.choir', name: msg('choir-title'), cls: 'vp vl-card', icon: 'voice', under: true, sections: [{ w: [3, 3, 4], fits: true, body: choirBody }] };
   return [firstCard, choirCard, ...W.S88DawLyrics(g, t, act), exprCard, filterCard, outputCard].filter(Boolean);
 };
 

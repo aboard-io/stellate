@@ -1,5 +1,6 @@
-// The song and what is under it: a pressed clip shows its notes, Cut takes the notes that are chosen, a track is moved by its
-// head, and the tabs are Clip, the instrument by name, FX and Mix.
+// The screens of a song: Arrange is the first tab, then Clip, the instrument by name, FX and Mix. Each has the whole window, only
+// the screen itself scrolls, and Escape goes back to Arrange from any of them. A clip is chosen by a press and opened by two, Cut
+// takes the notes that are chosen, and a track is moved by its head.
 import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
 
@@ -21,9 +22,10 @@ const settle = () => p.waitForTimeout(250);
 
 // ---- the tabs
 await k('tr2').click();
+await k('dock.devices').click();
 await settle();
 const name = await p.evaluate(() => window.S88Surface.page.g.DV.nameOf(2));
-assert.deepEqual(await p.locator('.dktabs [role=tab]').allTextContents(), ['Clip', name, 'FX', 'Mix']);
+assert.deepEqual(await p.locator('.dktabs [role=tab]').allTextContents(), ['Arrange', 'Clip', name, 'FX', 'Mix']);
 assert.equal(await p.locator('[data-k="dock.mods"]').count(), 0, 'mods tab removed');
 assert.equal(await p.locator('.body.dv :is([data-card^=lfos], [data-card=keys], [data-card=record], [data-card=loops])').count(), 0, 'the instrument, and nothing else');
 await k('mover.3').click();
@@ -43,19 +45,54 @@ await p.waitForTimeout(500);
 assert.equal(await p.locator('.body.dv .lg-cell.occupied').count(), had + 1, 'one press adds a lab');
 await p.keyboard.press('Meta+z');
 
-// ---- a pressed clip shows its notes, whatever was open, and shut too
-await k('dock.mixer').click();
+// ---- Escape is the way back to Arrange, and the song is where it was
+const song = () => p.locator('.za-f[data-in=main]:not(.rest) .surface');
+for (const tab of ['clip', 'devices', 'fx', 'mixer']) {
+  await k('dock.' + tab).click();
+  await settle();
+  assert.equal((await now()).shut, false, tab);
+  assert.equal(await song().count(), 0, tab + ' has the whole screen');
+  await p.keyboard.press('Escape');
+  await settle();
+  assert.equal((await now()).shut, true, 'back from ' + tab);
+  await song().waitFor();
+}
+
+// ---- nothing in a screen scrolls by itself: at a desk the cards stand in rows, and the page goes down
+const inner = () => p.evaluate(() => {
+  const top = document.querySelector('.za-f[data-in=main]:not(.rest, [hidden])'), out = [];
+  for (const e of top.querySelectorAll('*')) {
+    const c = getComputedStyle(e), over = /auto|scroll/;
+    if (!(over.test(c.overflowY) && e.scrollHeight - e.clientHeight > 2 || over.test(c.overflowX) && e.scrollWidth - e.clientWidth > 2)) continue;
+    if (!e.matches('.body, .mxwrap') || e.parentElement.closest('.body, .mxwrap')) out.push(e.className);
+  }
+  return out;
+});
+for (const [w, h] of [[1440, 1000], [1024, 700]]) {
+  await p.setViewportSize({ width: w, height: h });
+  for (const [t, u] of [[0, { tab: 'sound' }], [1, { tab: 'sound' }], [6, { tab: 'sound' }], [7, { tab: 'sound' }], [0, { tab: 'effects' }], [0, { tab: 'chords' }], [0, { tab: 'mix' }], [0, { tab: 'mix', stage: true, stageMode: 'cube' }]]) {
+    await p.evaluate(u => { const { g } = window.S88Surface.page; Object.assign(g.U, { bus: null, shut: false, stage: false }, u); g.paint(); }, { t, ...u });
+    await p.waitForTimeout(400);
+    assert.deepEqual(await inner(), [], JSON.stringify([w, t, u]));
+  }
+}
+await p.setViewportSize({ width: 1440, height: 1000 });
+await p.evaluate(() => { window.S88Surface.page.g.U.stage = false; });
+await p.keyboard.press('Escape');
+await settle();
+
+// ---- a press chooses a clip, and two open it
 await k('c10.2').click();
 await settle();
-assert.equal((await now()).tab, 'notes');
-await k('dock.shut').click();
+assert.equal((await now()).shut, true);
+await k('c10.2').dblclick();
 await settle();
-await k('c10.2').click();
+assert.deepEqual([(await now()).tab, (await now()).shut], ['notes', false]);
+await p.keyboard.press('Escape');
 await settle();
-assert.equal((await now()).shut, false);
 
 // ---- Cut is for the notes that are chosen
-await k('c2.1').click();
+await k('c2.1').dblclick();
 await settle();
 const roll = await p.locator('.roll').boundingBox();
 await p.mouse.click(roll.x + 300, roll.y + 60);
@@ -65,23 +102,16 @@ const undo = async () => { await p.keyboard.press('Meta+z'); await settle(); };
 await choose();
 const first = (await now()).notes, none = first.replace(/^\d+/, '0');
 assert.ok(cut);
-await k('tr0.mute').click();
-await settle();
-await p.keyboard.press('Meta+x');
-await settle();
-assert.equal((await now()).notes, none, 'after Mute was pressed on the way');
-await undo();
-await choose();
 await k('snap').focus();
 await p.keyboard.press('Meta+x');
 await settle();
 assert.equal((await now()).notes, none, 'after a menu was used');
 await undo();
-await choose();
+await p.keyboard.press('Meta+a');
 await p.keyboard.press('Escape');
 await settle();
 const free = await now();
-assert.deepEqual([free.chosen, free.shut], [0, false], 'Escape lets go of the notes, and leaves them open');
+assert.equal(free.shut, true, 'Escape goes to the song, also while notes are chosen');
 
 // ---- a track by its head
 const from = await p.locator('.head[data-t="1"] .tile').boundingBox(), to = await p.locator('.head[data-t="4"]').boundingBox();
@@ -114,5 +144,5 @@ await settle();
 assert.equal(await p.evaluate(() => !!window.S88.song.tracks[0].mute), !was);
 assert.deepEqual(faults, []);
 await browser.close();
-console.log('lower panel: all passed');
+console.log('screens: all passed');
 process.exit();

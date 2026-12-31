@@ -478,7 +478,7 @@ function work(tab, box, only = '') {
   else {
     const list = tab === 'sound' && window.S88DawVoice.singing(U.t) ? window.S88DawSinger.panel(LENT, U.t) : withPlugs(({ sound, effects, mix, video: X.videoMods })[tab](), tab);
     if (tab === 'sound') list.push(...window.S88DawRecord.cards(LENT));
-    D.lay(body, list.filter(q => !only || q.id === only), { wraps: tab === 'video' || body.clientHeight >= 480 });
+    D.lay(body, list.filter(q => !only || q.id === only));
   }
 }
 /** modules another file adds to a tab (ui/daw-mixing.js and its like): plug('mix', (g) => [modules]). They come after the tab's own, in the order they are plugged */

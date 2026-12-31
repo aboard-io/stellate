@@ -96,33 +96,10 @@ function keyboardStays(f) {
   if (same) same.focus({ preventScroll: true });
 }
 
-/** the clip that was pressed, while the editor that it opened comes: that one asks for the keyboard when it has arrived, and the clip keeps it */
-let atClip = '';
-for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { atClip = ''; }, true);
-addEventListener('focusin', e => {
-  if (!atClip || !e.target.matches?.('.za-in') || partOf(e.target) !== 'dock') return;
-  const k = atClip;
-  queueMicrotask(() => document.querySelector(`.surface [data-k="${CSS.escape(k)}"]`)?.focus({ preventScroll: true }));
-}, true);
-
 /** where the last press was, which says where in a lane it was */ let pressed = null;
 for (const e of ['pointerdown', 'pointerup']) addEventListener(e, v => { pointed = v.clientX; pressed = { x: v.clientX, when: performance.now() }; }, true);
 /** where the hand points across the window, by a press, the wheel or the middle of two fingers */ let pointed = null;
 addEventListener('wheel', e => { pointed = e.clientX; }, { capture: true, passive: true });
-// Panels stand side by side in a row that scrolls across, and each scrolls down. One that has come to its end hands the rest of
-// the turn to the row, so the same movement goes on to the next panel. (What scrolls time or pitch keeps it)
-const ROWS = '.za-in, .mxall, .mxbuses', KEEPS = '.surface, .roll, .room, .finder, dialog, [popover]';
-addEventListener('wheel', e => {
-  const from = e.target;
-  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY) || !(from instanceof Element) || from.closest(KEEPS)) return;
-  /** @type {Element | null} */ let row = null;
-  for (/** @type {Element | null} */ let x = from; x && x.id !== 'daw'; x = x.parentElement) {
-    if (x.scrollHeight - x.clientHeight > 1 && /auto|scroll/.test(getComputedStyle(x).overflowY)
-      && (e.deltaY > 0 ? x.scrollTop + x.clientHeight < x.scrollHeight - 1 : x.scrollTop > 1)) return;
-    if (!row && x.matches(ROWS) && (e.deltaY > 0 ? x.scrollLeft + x.clientWidth < x.scrollWidth - 1 : x.scrollLeft > 1)) row = x;
-  }
-  if (row) row.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? row.clientWidth : 1);
-}, { passive: true });
 addEventListener('touchmove', e => { if (e.touches.length === 2) pointed = (e.touches[0].clientX + e.touches[1].clientX) / 2; }, { capture: true, passive: true });
 
 /** the editors that lie over the song and the dock, and what the dock was at before */
@@ -144,15 +121,14 @@ function partOf(el) {
 /** (a menu and the bar are not where one works: the hand comes back from them to where it was) */
 function handAt(e) {
   const at = partOf(e.target);
-  if (at && at !== 'bar' && !(hand === 'dock' && at === 'song' && !g.U.shut && e.target.closest?.(BESIDE))) return at;
-  const gone = { dock: g.U.shut, browser: finder.shut, window: !ABOVE.includes(editing()), room: !room, map: !mapped() }[hand];
-  return gone ? mapped() ? 'map' : 'song' : hand;
+  if (at && at !== 'bar') return at;
+  // (one thing is on the screen: the song, or an editor of it)
+  const gone = { song: !mapped() && !g.U.shut, dock: g.U.shut, browser: finder.shut, window: !ABOVE.includes(editing()), room: !room, map: !mapped() }[hand];
+  return gone ? mapped() ? 'map' : g.U.shut ? 'song' : 'dock' : hand;
 }
-/** Mute, a level or a tool over the tracks is pressed on the way: the notes that are chosen stay in hand, and the next Cut is theirs */
-const BESIDE = '.hb, .rg, .rowtop, .nums', beside = (e, at) => at === 'song' && hand === 'dock' && !g.U.shut && !!e.target.closest?.(BESIDE);
 // (a press or a key of a person's. The page moves the keyboard about by itself too)
 let byKey = false; // (the last thing a person did was a key, and not a press)
-for (const kind of ['pointerdown', 'keydown']) addEventListener(kind, e => { byKey = kind === 'keydown'; const at = partOf(e.target); if (at && at !== 'bar' && at !== 'menu' && !beside(e, at)) hand = at; }, true);
+for (const kind of ['pointerdown', 'keydown']) addEventListener(kind, e => { byKey = kind === 'keydown'; const at = partOf(e.target); if (at && at !== 'bar' && at !== 'menu') hand = at; }, true);
 // A part that opens takes the keyboard itself, before anything in it is chosen. Tab goes on from there to the first thing in it, and
 // back from there to what is before it: the plane would begin again at the top of the page
 const STOPS = 'a[href], button, input, select, textarea, summary, iframe, [tabindex]';
@@ -183,14 +159,12 @@ function follow() {
   const before = Places.meaning(at)?.tab;
   if (ABOVE.includes(U.tab) && !U.shut && !ABOVE.includes(before)) under = { tab: before || 'sound', shut: !before };
   // (the same editor, for another track: whoever goes along the tracks with the keyboard stays among them)
-  if (want && U.fromClip) atClip = typeof U.fromClip === 'string' ? U.fromClip : '';
-  if (!want) close(at); else if (U.fromClip || at && before === U.tab) keyboardStays(() => open(want, at)); else open(want, at);
+  if (!want) close(at); else if (at && before === U.tab) keyboardStays(() => open(want, at)); else open(want, at);
   // (an editor that is opened, and not only shown for another track, is what one works in next)
-  if (want && before !== U.tab && !mapped() && !U.fromClip) hand = ABOVE.includes(U.tab) ? 'window' : 'dock';
+  if (want && before !== U.tab && !mapped()) hand = ABOVE.includes(U.tab) ? 'window' : 'dock';
   told = editing();
   busy = false;
-  if (want && U.tab === 'notes' && byKey && !U.fromClip) toNotes();
-  U.fromClip = false;
+  if (want && U.tab === 'notes' && byKey) toNotes();
 }
 /** notes opened from the keyboard are written at once: it goes to their grid, and not to the top of the editor, a hundred stops before */
 function toNotes(tries = 20) {
@@ -310,7 +284,6 @@ function song(region) {
     seen = el.scrollLeft;
     page.holdName(el, true);
     if (moving) return;
-    wholeRows(el);
     chosenInView(el);
   };
   // Movement can still change the scale while the shell covers the song.
@@ -832,41 +805,16 @@ function besides() {
   finder.appear();
   if (over) app.run('place.open', { id: over });
 }
-/** the sizes that a hand gave the browser and the dock, as their grips have them */
-let sizing = 0; // (a hand has just let go of a grip, and its size is not kept yet: nothing is moved back meanwhile)
+/** the size that a hand gave the browser, as its grip has it */
 for (const e of ['pointerup', 'keyup']) addEventListener(e, v => {
   const grip = v.target.closest?.('.za-grip');
-  if (grip) sizing++;
-  if (grip) setTimeout(() => { sizing--; if (!small()) keepView({ sizes: { ...keptView.sizes, [grip.grip.region]: Math.round(grip.grip.px) } }); if (grip.grip.region === 'work') wholeRows($('#daw [data-in=main] .surface')); }, 80);
+  if (grip) setTimeout(() => { if (!small()) keepView({ sizes: { ...keptView.sizes, [grip.grip.region]: Math.round(grip.grip.px) } }); }, 80);
 }, true);
-/** the dock begins where a row of the song ends, so that its edge cuts no track in two: the end that is nearest to where a hand put it.
- *  It is worked out from the sizes the shell was asked for, not from those on the screen: in a low window the shell makes the bar and
- *  the dock's head lower as the dock grows, and an answer that is made of its own result is never the same twice */
-function wholeRows(surface) {
-  if (!app || !surface || app.shell.effective !== 'stellate/studio:classic' || g.U.shut || sizing || $('.za-grip.tall:active')) return;
-  const grip = /** @type {any} */ ($('.za-grip.tall'))?.grip, big = grip?.type || 1;
-  const [bar, , head, usual] = Places.shells({ type: big, grown: grown() }).classic.rows;
-  const fixed = (bar + head) * big, all = innerHeight - fixed;
-  // (the shells give the bar, the head and the dock three fifths of the window at most)
-  const most = innerHeight * 0.6 - fixed;
-  const top = surface.getBoundingClientRect().top - surface.scrollTop;
-  // (a short song leaves room under its tracks. Nobody has given the dock a size: it has that room too, and the notes are read without scrolling)
-  const last = [...surface.querySelectorAll('.arr .head[data-t]')].at(-1)?.getBoundingClientRect().bottom - top + 54 * big;
-  const work = keptView.sizes?.work ? keptView.sizes.work * big : Math.max(usual * big, Math.min(most, all - last) || 0), room = all - work;
-  const ends = [...surface.querySelectorAll('.arr .head')].map(e => e.getBoundingClientRect().bottom - top);
-  const may = ends.filter(e => all - e <= most);
-  // (a song that ends above it has nothing to cut)
-  if (!may.length || ends.at(-1) <= room) return;
-  const end = may.reduce((a, b) => Math.abs(b - room) < Math.abs(a - room) ? b : a), px = Math.round((all - end) / big);
-  if (px < 160 || Math.abs(px - (grip?.px ?? usual)) < 1) return;
-  requestAnimationFrame(() => { if (app.shell.effective === 'stellate/studio:classic') app.run('shell.size', { shell: 'stellate/studio:classic', region: 'work', px }); });
-}
-/** the dock opens over the lower tracks, and the mixer can choose one that is out of sight: the track that is chosen comes into view */
+/** the mixer, or a tab, can choose a track that is out of sight: it comes into view with the song */
 function chosenInView(/** @type {HTMLElement} */ surface) {
-  const now = g.U.t + (g.U.shut ? '' : ' with the dock'), was = inView;
+  const now = String(g.U.t), was = inView;
   inView = now;
   if (!was || was === now || small() || mapped()) return;
-  // (once the dock has the size it comes to rest at)
   requestAnimationFrame(() => requestAnimationFrame(() => {
     const seen = $('#daw [data-in=main] .surface') || surface, head = seen.querySelector(`.arr .head[data-t="${g.U.t}"]`), top = seen.querySelector('.rowtop');
     if (!head || !top || inView !== now) return;
@@ -876,18 +824,15 @@ function chosenInView(/** @type {HTMLElement} */ surface) {
   }));
 }
 function putSizes() {
-  for (const name of ['classic', 'tall']) for (const [region, px] of Object.entries(keptView.sizes || {})) {
-    if (region === 'side' || name === 'classic') app.run('shell.size', { shell: 'stellate/studio:' + name, region, px });
-  }
+  const px = keptView.sizes?.side;
+  if (px) app.run('shell.size', { shell: 'stellate/studio:classic', region: 'side', px });
 }
-// ---- the dock under the song
-const isWhole = () => !!app && /tall/.test(app.shell.name);
+// ---- the tabs
 const dockPage = {
   isPhone: () => !!app && /phone/.test(app.shell.effective),
-  isWhole,
   /** whether the browser is what a phone shows, or: it is to be */
   browser(on) { if (on) return finder.shut ? finder.open(null) : app.run('place.open', { id: 'library' }); return !finder.shut; },
-  song() { leave(); if (!finder.shut) finder.close(); g.U.shut = true; g.paint(); },
+  song() { leave(); if (small() && !finder.shut) finder.close(); g.U.shut = true; g.paint(); },
   open(tab) {
     leave();
     if (small() && !finder.shut) finder.close();
@@ -895,8 +840,6 @@ const dockPage = {
   },
   /** away with the face of one effect, which lies over the grid it was opened from */
   toGrid() { if (W.S88FxFace.now) W.S88FxFace.close(true); },
-  close() { if (isWhole()) shell('classic'); g.U.shut = true; g.paint(); },
-  whole() { shell(isWhole() ? 'classic' : 'tall'); },
 };
 
 // ======================================================================= the address
@@ -1111,7 +1054,7 @@ function show(to) {
     A.U.audio ||= { clip: 0, sel: null, fx: 0, gain: -6, in: 2, out: 0, count: 1 };
     A.U.audio.clip = to.clip;
   }
-  if (to.song) { if (small() || to.alone) U.shut = true; } else {
+  if (to.song) U.shut = true; else {
     if (!sameTrack || !to.writing) U.sel = [];
     U.tab = to.tab;
     U.shut = false;
@@ -1138,11 +1081,11 @@ function show(to) {
 
 // ---- what the commands go.* move (ui/os/app/shelves.js)
 function back() {
-  if (leave()) return;
+  if (room && !VIEW_OF[room.id]) return void leave();
   if (!finder.shut && (small() || document.activeElement?.closest('.finder'))) return finder.close();
-  if (isWhole()) return void shell('classic');
-  const at = mapped() ? app.state.front : editing();
-  if (at) close(at); else app.run('choose.out');
+  const at = mapped() && app.state.front;
+  // (from anywhere Escape is the way to Arrange. On the map what is open is closed first)
+  if (at) close(at); else shell('classic');
 }
 async function shell(/** @type {string} */ name) {
   // (the Room, Canvas and Notation are the same song, over the view one came from)
@@ -1179,7 +1122,7 @@ async function shell(/** @type {string} */ name) {
     follow();
   }
   const r = app.run('shell.use', { name: 'stellate/studio:' + name });
-  if (r.ok && (name === 'tall' || name === 'classic' && was && !phone())) { g.U.shut = false; follow(); }
+  if (r.ok && name === 'classic') { g.U.shut = true; follow(); if (!was) g.paint(); }
   if (was && name !== 'map') besides();
   bar();
   return r.ok;
@@ -1289,13 +1232,8 @@ function browser() {
   sideTurn(on);
   if (on) atSong(at);
 }
-/** the mixer comes and goes: under the song, or WHOLE, over the window and back */
-function mixer(whole) {
-  const on = !g.U.shut && g.U.tab === 'mix', all = isWhole();
-  if (!whole) { if (on) dockPage.close(); else { if (all) shell('classic'); dockPage.open('mix'); } return; }
-  if (!on) dockPage.open('mix');
-  if (!(on && !all) || !all) shell(on && all ? 'classic' : 'tall');
-}
+/** the mixer comes, and goes back to the song */
+const mixer = () => { if (!g.U.shut && g.U.tab === 'mix') dockPage.song(); else dockPage.open('mix'); };
 const CONTROL = 'button, a, summary, [role=button], [role=slider], [role=tab], [role=treeitem], [role=option], [role=switch], [role=checkbox], [role=radio]';
 /** @type {Record<string, string>} */
 const VIEW_CYCLE = { classic: 'notation', notation: 'room', room: 'canvas', canvas: 'map', map: 'classic' };
@@ -1343,10 +1281,10 @@ document.addEventListener('keydown', e => {
   if (!ready || e.defaultPrevented || e.target.closest('.pl-pop')) return;
   const stop = f => { e.preventDefault(); f?.(); };
   if (e.key === 'Escape' && $('.pl-pop')) return stop(closeMenu);
-  // (the notes that are chosen are let go of first, and only then the dock closes)
-  if (e.key === 'Escape' && !g.U.shut && g.U.tab === 'notes' && g.U.sel?.length && handAt(e) === 'dock' && (!KM().inField(e) || e.target.matches('select'))) return stop(() => { g.U.sel = []; g.paint(); });
   if (room?.on?.keys?.(e)) return stop();
-  if (KM().inField(e)) return;
+  // (Escape leaves what is typed in, and the next one goes to the song; a list that was chosen from does not hold it)
+  if (e.key === 'Escape' && KM().inField(e) && !e.target.matches('select')) return stop(() => e.target.blur());
+  if (KM().inField(e) && e.key !== 'Escape') return;
   if (e.ctrlKey && e.shiftKey && !e.metaKey && !e.altKey) {
     const key = /^(?:Digit|Key)([A-Z0-9])$/.exec(e.code)?.[1];
     const name = key && W.S88Scripts.bound(key);
@@ -1366,7 +1304,7 @@ document.addEventListener('keydown', e => {
   const shortView = act ? VIEW_SHORTCUTS[act] : '';
   if (shortView && bareRoom()) return stop(() => goView(shortView));
   if (room) {
-    if (VIEW_OF[room.id]) { if (act === 'view.browser') stop(browser); }
+    if (VIEW_OF[room.id]) { if (act === 'view.browser') stop(browser); else if (act === 'view.back') stop(back); }
     else if (act === 'view.back') stop(leave);
     return;
   }
@@ -1395,8 +1333,8 @@ document.addEventListener('keydown', e => {
   else if (act === 'view.browser') stop(browser);
   else if (act === 'song.keep') stop(() => W.S88DawFiles.keepIt(g));
   else if (act === 'song.saveAs') stop(() => W.S88DawFiles.saveAs(g, $('.bar [data-k=song]')));
-  else if (act === 'view.mixer' || act === 'view.mixerWhole') { if (!mapped()) stop(() => mixer(act === 'view.mixerWhole' && !small())); else stop(() => open('mix')); }
-  else if (act === 'track.lanes') { if (!mapped() && !g.U.bus) stop(() => g.TR.lanes()); }
+  else if (act === 'view.mixer' || act === 'view.mixerWhole') { if (!mapped()) stop(mixer); else stop(() => open('mix')); }
+  else if (act === 'track.lanes') { if (!mapped() && !g.U.bus) stop(() => { if (!g.U.shut) dockPage.song(); g.TR.lanes(); }); }
   else if (act === 'clip.split') { const c = !mapped() && g.TR.hand.chosen(); if (c) stop(() => g.TR.hand.split(c)); }
   else if (act === 'view.back') stop(back);
   else if (own) return;
@@ -1472,20 +1410,6 @@ async function readBook() {
 }
 
 // ======================================================================= the page
-// Give the grid the full dock while it is open. Leave a hand-chosen
-// tall dock, the map and the phone's single editor alone.
-let transformDock = false;
-function sizeTransforms(/** @type {{ shut?: boolean, tab?: string, writing?: { on?: boolean, tab?: string } }} */ u,
-  /** @type {{shell:{effective:string},run(id:string, args:object):void}} */ app) {
-  const open = !u.shut && u.tab === 'notes' && u.writing?.on && u.writing.tab === 'transforms';
-  if (open && !transformDock && app.shell.effective === 'stellate/studio:classic') {
-    transformDock = true;
-    app.run('shell.use', { name: 'stellate/studio:tall' });
-  } else if (!open && transformDock) {
-    transformDock = false;
-    if (isWhole()) app.run('shell.use', { name: 'stellate/studio:classic' });
-  }
-}
 function repaint() {
   finder?.refresh();
   if (P.dragging || !app) return;
@@ -1499,7 +1423,6 @@ function repaint() {
   u.docked = !room;
   W.S88.mic.check();
   g.TR.mend();
-  sizeTransforms(u, app);
   plant();
   follow();
   g.keep(() => {
@@ -1694,7 +1617,7 @@ async function start() {
   pictures = W.S88SurfacePictures;
   drawn = W.S88SurfaceMap(g, { pictures, library: () => data?.at(), pictureOf: id => data.picture(id), chapterOf: name => chapters.get(name), changed: () => atlasHost?.changed() });
   g.U.tab = 'sound';
-  g.U.shut = phone();
+  g.U.shut = true;
   g.U.docked = true;
   finder = W.S88Finder(g, finderPage());
   // (asked for on the map, the way back is to the map)

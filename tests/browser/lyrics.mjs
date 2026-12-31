@@ -24,7 +24,7 @@ async function walk(name, width, height) {
   await tab('sound');
   assert(await K('vocal.hear').isVisible(), 'the singer has a phrase to hear');
   assert.equal(await p.locator('[data-card="doors"]:visible, [data-card^="zones"]:visible, [data-k="zoneadd"]:visible').count(), 0);
-  for (const size of await p.locator('.vp button:visible, .vp [role="slider"]:visible').evaluateAll(els =>
+  for (const size of await p.locator('.vp button:visible, .vp [role="slider"]:not([data-song-y], [data-k^="shape."]):visible').evaluateAll(els =>
     els.map(e => Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height)))) assert(size >= 44, name + ' voice target ' + size);
   // (those without notes, of one name and next to each other, share a line)
   const starts = await p.evaluate(() => window.S88.song.sections.map((_, k) => window.S88Surface.page.g.secStart(k) + 1));

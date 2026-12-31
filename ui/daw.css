@@ -192,16 +192,20 @@ body.pl { background: var(--pl-ground) }
 /* the editor's grid (ui/daw-grid.js): modules on equal columns, controls in equal cells. What is in a cell never sets its size */
 .grid-lay { display: grid; grid-auto-flow: column; grid-template-rows: minmax(0, 1fr); gap: 12px; overflow: auto hidden; scroll-snap-type: x proximity; scroll-padding: 20px } .grid-lay.phone { grid-auto-flow: row; grid-template-rows: none; grid-auto-rows: max-content; overflow: hidden auto; align-content: start }
 .grid-lay.rows { display: flex; flex-flow: row wrap; overflow: hidden auto; scroll-snap-type: none; align-content: start }
-.grid-lay.rows > * { min-height: var(--g-h) } .grid-lay.rows > .g-mod { max-width: 100%; overflow: auto hidden }
+/* (each row is filled, and a card is as high as what is in it: only the page scrolls) */
+.grid-lay.rows > * { min-height: var(--g-h); flex-grow: 1 !important } .grid-lay.rows > .g-mod { max-width: 100%; overflow: visible }
+.grid-lay.rows > .g-mod > .g-sec { flex-grow: 1 !important; min-width: 0 } .grid-lay.rows .g-in > .g-body:only-child { flex-grow: 1 !important }
+.grid-lay.rows > .g-col { display: flex; flex-direction: column; gap: 12px } .g-col > .g-mod { flex: none !important; overflow: visible } .g-col > .g-mod:last-child { flex: 1 0 auto !important }
+.g-col > .g-mod > .g-sec { flex: 1 1 0 !important; min-width: 0 } .g-col .g-in > .g-body { flex: 1 1 0 !important }
 /* (a module wider than the window: its sections go down, and it is as high as they need) */
-#daw .grid-lay.rows > .g-mod.deep { flex-wrap: wrap; row-gap: 12px; overflow: visible } .g-mod.deep > .g-sec { max-width: 100%; overflow-x: auto }
+#daw .grid-lay.rows > .g-mod.deep { flex-wrap: wrap; row-gap: 12px } .g-mod.deep > .g-sec { max-width: 100% }
 .grid-lay.beyond { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent) }
 .grid-lay.beyond-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px); mask-image: linear-gradient(90deg, transparent, #000 32px) }
 .grid-lay.beyond.beyond-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 44px), transparent) }
-.draw.compact .card.g-mod { padding: 6px 0; overflow-y: auto; scrollbar-width: thin }
+.draw.compact .card.g-mod { padding: 6px 0 }
 .draw.compact .g-sec > header { margin-bottom: 3px; height: 24px }
 @media (max-height: 760px) and (min-width: 821px) {
-  .draw .card.g-mod { padding: 6px 0; overflow-y: auto; scrollbar-width: thin }
+  .draw .card.g-mod { padding: 6px 0 }
   .draw .g-sec > header { margin-bottom: 3px; height: 24px }
 }
 .grid-lay > * { min-width: 0; scroll-snap-align: start; box-sizing: border-box } .pl .grid-lay > .g-el { width: 100%; height: 100% } .phone > .g-el { height: 192px !important } .phone > .g-el.g-tall { height: 378px !important }
@@ -219,7 +223,7 @@ body.pl { background: var(--pl-ground) }
 /* the words of a singer: as much of them as there is room for */
 .pl textarea.words { flex: 1 1 74px; min-height: 72px; height: auto; box-sizing: border-box; padding: 12px 12px; line-height: 1.4; resize: none }
 .v-her { margin: 0; font-size: 14px; color: var(--pl-soft) } .v-her .pl-b { margin-left: 6px }
-.v-whole { justify-content: flex-start; overflow: auto; padding: 1px 2px 3px }
+.v-whole { justify-content: flex-start; padding: 1px 2px 3px }
 .pl .phone > .sound.g-el { height: auto !important; min-height: 192px }
 /* the video is as tall as its picture is, with no black over and under it */
 .pl .grid-lay:is(.rows, .phone) > canvas.stage { height: auto !important; min-height: 0; max-height: 52vh }

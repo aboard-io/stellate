@@ -286,9 +286,9 @@ function lay(box, made, first, tab) {
   if (U.seek) for (const q of list) if ((q.sections || []).some(s => (s.list || []).some(e => e?.dataset?.k === U.seek))) U.open.add(q.id);
   // (one card alone has the whole width: its picture takes what is left)
   if (list.length === 1 && list[0].sections?.[0]?.w) list[0] = { ...list[0], sections: list[0].sections.map((q, i) => i ? q : { ...q, w: [q.w[0], q.w[1], 99] }) };
-  g.D.lay(body, list, { stack: innerWidth <= 820 });
+  const each = g.D.lay(body, list, { stack: innerWidth <= 820 }) || [];
   // (which card is which effect, for the hand and for what goes to one)
-  list.forEach((q, i) => { if (q.moves) body.children[i].dataset.slot = q.moves.list[q.moves.i].slot; if (q.id) body.children[i].dataset.card ||= q.id; });
+  list.forEach((q, i) => { if (!each[i]) return; if (q.moves) each[i].dataset.slot = q.moves.list[q.moves.i].slot; if (q.id) each[i].dataset.card ||= q.id; });
 
   if (!U.seek) return;
   const name = CSS.escape(U.seek), e = body.querySelector(`[data-card="${name}"]`) || body.querySelector(`[data-k="${name}"]`)?.closest('[data-card]');

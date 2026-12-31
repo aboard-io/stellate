@@ -18,8 +18,6 @@ async function exercise(p,type,width) {
     return t;
   },type);
   await p.waitForFunction(async ({type,t})=>JSON.parse(await S88.call('getSong')).tracks[t].inserts?.[0]?.type===type,{type,t});
-  const whole=p.locator('[data-k="dock.whole"]:visible').first();
-  if(await whole.count()) await whole.click();
   await p.locator('[data-k="tracks.'+t+'.inserts.0.open"]').first().click();
   await pic.locator('.lab-grip').first().waitFor();
   const plain=await p.evaluate(t=>S88.song.tracks[t].inserts[0].p.slice(),t);
@@ -97,7 +95,8 @@ async function exercise(p,type,width) {
         for(const delay of [0,180]) {
           if(delay) await p.waitForTimeout(delay);
           await frame(p);
-          assert.deepEqual(await g.evaluate(center),end,label);
+          const rest=await g.evaluate(center);
+          assert.ok(Math.hypot(rest[0]-end[0],rest[1]-end[1])<=.5,label+', and stays there: '+rest+' was '+end); // (a value on a step settles by less than half a pixel)
         }
         await set(loaded[type]);await choose(i);
       }
@@ -145,7 +144,7 @@ async function exercise(p,type,width) {
   console.log('ok',type,width);
 }
 try {
-  for(const [width,height] of [[1440,1000],[390,844]]) for(const type of Object.keys(loaded)) {
+  for(const [width,height] of [[1440,1000],[390,844]]) for(const type of Object.keys(loaded).filter(x=>process.argv.length<3 || process.argv.includes(x))) {
     const page=await browser.newPage({viewport:{width,height},hasTouch:width===390});
     page.on('pageerror',err=>errors.push(err.stack));
     try {

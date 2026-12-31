@@ -51,10 +51,10 @@ W.S88Rooms.made.harmony = async (el, g) => {
   /** R: the module, a line, a line and the gap after it; how high the chords are, the notes under them, and what is under a module's name */
   let R = { m: 6, unit: 36, cell: 42, six: 246, flow: 48, under: 0, high: 0, wide: 0, rows: 3 };
   const measure = () => {
-    size = el.clientWidth <= 640 ? 'phone' : el.clientHeight < 640 ? 'low' : 'tall';
-    for (const q of ['phone', 'low', 'tall']) el.classList.toggle(q, q === size); // (its margins go with it)
+    size = el.clientWidth <= 640 ? 'phone' : 'tall';
+    for (const q of ['phone', 'tall']) el.classList.toggle(q, q === size); // (its margins go with it)
     const st0 = getComputedStyle(el), { mod: m, unit, cell, six } = P.grid(st0), H0 = el.clientHeight - parseFloat(st0.paddingTop) - parseFloat(st0.paddingBottom), W0 = el.clientWidth - parseFloat(st0.paddingLeft) - parseFloat(st0.paddingRight);
-    const flow = size === 'low' ? 48 : size === 'phone' ? (coarse() ? 96 : 60) : coarse() ? 96 : 60, under = size === 'tall' ? clamp(Math.round(H0 * 0.17), 108, 180) : 0;
+    const flow = size === 'phone' ? (coarse() ? 96 : 60) : coarse() ? 96 : 60, under = size === 'tall' ? clamp(Math.round(H0 * 0.17), 108, 180) : 0;
     const left = H0 - unit - flow - (under ? under + 6 : 0) - 12 - (size === 'phone' ? cell : 0);
     R = { m, unit, cell, six, flow, under, wide: W0, left, high: 0, rows: 0 };
   };
@@ -260,6 +260,8 @@ W.S88Rooms.made.harmony = async (el, g) => {
     const phone = () => { const f = H.KIND_GROUPS.find(x => x.id === st.family) || H.KIND_GROUPS.find(x => x.kinds.includes(q)) || H.KIND_GROUPS[0];
       return h('div', { class: 'h-stack' }, h('div', { class: 'h-families', role: 'group', 'aria-label': msg('harmony-kind-of-chord') }, H.KIND_GROUPS.map(x => button('fam' + x.id, FAMILY[x.id], () => { st.family = x.id; paint(); }, { 'aria-pressed': String(x === f), class: 'pl-b' + (x.kinds.includes(q) ? ' has' : '') }))), h('div', { class: 'h-kinds', role: 'group', 'aria-label': FAMILY[f.id] }, of(f))); };
     return { id: 'kind', name: msg('harmony-kind'), least: 459, want: H.KIND_GROUPS.reduce((n, f) => n + broad(f) + 12, 13), tools: form, cls: 'h-made', side: true,
+      /** how many times the families go round in a card W wide */
+      lines: (/** @type {number} */ W) => H.KIND_GROUPS.reduce((q, f) => { const w = broad(f) * 1.04 + 12; return q.at + w > W - 12 ? { n: q.n + 1, at: w } : { n: q.n, at: q.at + w }; }, { n: 1, at: 0 }).n,
       body: () => size === 'phone' ? phone() : h('div', { class: 'h-kinds', role: 'group', 'aria-label': msg('harmony-kind-of-chord'), style: { '--rows': rows } }, H.KIND_GROUPS.map(f => h('section', { 'aria-label': FAMILY[f.id] }, h('h4', null, FAMILY[f.id]), h('div', null, of(f))))) };
   };
 
@@ -322,10 +324,13 @@ W.S88Rooms.made.harmony = async (el, g) => {
     const next = l.map(f => f.chord), has = !!now();
     if (size === 'tall') {
       // (the chosen chord with its bass is a column beside the two rows, and stays as it is)
-      inside(R.left); const chord = chordMod(true), w = chord.want, side = R.wide - w - 6, at = cardOf(chord, w);
-      const a = clamp(Math.round((R.left - 6) * 0.43), 195, 330), b = R.left - a - 6;
-      inside(a); const up = row([has && kindMod(), nextMod(l)].filter(Boolean), a, side);
-      inside(b); return [h('div', { class: 'h-mods', style: { height: R.left + 'px' } }, at, h('div', { class: 'h-two' }, up, row([mapMod('circle', next), mapMod('fits', next), mapMod('lattice', next)], b, side)))];
+      // (what the chord can be, and what can follow it, have the width beside it and all their rows. The page goes down as far as it needs)
+      inside(Math.max(R.left, 660)); const w = chordMod(true).want, side = R.wide - w - 6;
+      inside(201); const kinds = has ? 36 + 165 * kindMod().lines(side) : 0, more = 57 + 78 * Math.ceil(l.length / Math.max(1, Math.floor((side - 18) / 198))), b = Math.max(300, R.left - (kinds && kinds + 6) - more - 6), all = (kinds && kinds + 6) + more + 6 + b;
+      inside(all); const at = cardOf(chordMod(true), w);
+      inside(201); const kind = has && row([kindMod()], kinds, side);
+      inside(more); const then = row([nextMod(l)], more, side);
+      inside(b); return [h('div', { class: 'h-mods', style: { height: all + 'px' } }, at, h('div', { class: 'h-two' }, kind, then, row([mapMod('circle', next), mapMod('fits', next), mapMod('lattice', next)], b, side)))];
     }
     inside(R.left);
     const whole = size === 'phone' || R.rows >= 6; // (high enough: the bass is with the chord)

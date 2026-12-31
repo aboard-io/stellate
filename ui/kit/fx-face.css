@@ -215,7 +215,7 @@
   content:""; width:24px; height:24px; border-radius:50%; pointer-events:none;
   box-shadow:0 0 0 3px color-mix(in srgb,var(--f) 18%,transparent);
 }
-.lab-motion,.lab-shelf { overflow:auto; padding:6px; display:grid; gap:6px; align-content:start; grid-template-columns:minmax(0,1fr) }
+.lab-motion,.lab-shelf { padding:6px; display:grid; gap:6px; align-content:start; grid-template-columns:minmax(0,1fr) }
 .lab-motion { --ink:var(--move); --c:var(--move) }
 .lab-motion .lf-pic { display:block; padding:24px; height:150px; box-sizing:border-box; background:#edf6fb; border-radius:6px }
 .lab-motion .lf-way { height:100% }
@@ -244,7 +244,7 @@
 .lab-path-drive { grid-template-columns:27fr 49fr 24fr }
 .lab-path-beat { grid-template-columns:28fr 42fr 30fr }
 .lab-path-space { grid-template-columns:32fr 39fr 29fr }
-.lab-column { container:column / inline-size; display:flex; flex-direction:column; min-width:0; gap:6px; overflow:auto; scrollbar-width:thin }
+.lab-column { container:column / inline-size; display:flex; flex-direction:column; min-width:0; gap:6px }
 .lab-column > * { flex:none }
 .lab-block { --ink:var(--f); box-sizing:border-box; display:grid; grid-template-columns:minmax(0,1fr); align-content:start; min-width:0; gap:var(--gap); padding:6px; border:1px solid color-mix(in srgb,var(--ink) 28%,white); border-top:3px solid var(--ink); border-radius:6px; background:color-mix(in srgb,var(--ink) 5%,white) }
 .lab-block:empty { display:none }
@@ -252,7 +252,6 @@
 .lab-loop { --ink:#b95713 }
 .lab-whole { --ink:#a26c00 }
 .lab-output { --ink:#22875a }
-.lab-whole:has(+ .lab-output) { flex:0 1 auto; overflow:auto; scrollbar-width:thin }
 .lab-sign { display:grid; place-items:center; flex:none; width:18px; height:18px }
 .lab-row .lab-btn > .lab-sign { width:min(20px,100%); height:20px }
 .lab-sign svg { width:100%; height:100% }
@@ -410,10 +409,8 @@
   .lab-flow { grid-template-columns:minmax(0,1fr); grid-template-rows:auto }
   .lab-flow > .lab-column { grid-row:auto }
   .lab-flow > .lab-main-mix { grid-template-columns:minmax(0,1fr) }
-  .lab-column { overflow:visible }
   .lab-flow::before { top:4px; bottom:4px; width:2px; height:auto; left:50% }
   .lab-block { padding:6px; gap:6px }
-  .lab-block.lab-whole { overflow:visible; flex:none }
   .lab-slot { grid-template-columns:44px minmax(0,1fr) }
   .lab-cells { grid-template-columns:repeat(4,minmax(0,1fr)) }
   .lab-tabs:has(:nth-child(8)) { grid-template-columns:repeat(4,minmax(0,1fr)) }
@@ -488,6 +485,8 @@
 }
 .ff-lab .lab-bank:has(.lab-tabs [aria-pressed=true],.lab-taps [aria-current=true]) .lab-row.lab-chosen { padding:3px }
 .fs .lab-input-note { stroke:#686e75; stroke-width:1.25; stroke-dasharray:3 4 }
+/* (the mark is as wide as its slider and moves along it: it never makes the page wider) */
+.ff-lab .rg-way:has(.ff-position) { overflow:clip; overflow-clip-margin:3px }
 .ff-lab .rg-way .ff-position { left:0; background:none; width:100%; height:12px; margin-left:-1px; box-shadow:none }
 .ff-lab .rg-way .ff-position::before { content:""; display:block; width:2px; height:100%; background:var(--move); border-radius:1px }
 
@@ -558,7 +557,6 @@
   .lg-send > div:not(.rg,.lab-keys) { margin:0 }
   .lg-send > :is(.rg,.lab-keys,.lg-steps) { grid-column:1/-1 }
   .lg-send > div.lg-steps:not(.rg,.lab-keys) { grid-template-columns:repeat(8,minmax(0,1fr)) }
-  .lg-send .lab-keys { max-height:86px; overflow:auto }
 }
 @media(prefers-contrast:more) {
   .lg-send button { outline:2px solid #132633 }
@@ -731,3 +729,13 @@
 .desk-presets .lab-shelf { max-height:calc(100dvh - 44px); box-sizing:border-box }
 .pl .ff-lab :is(.lab-presets,.lab-folders) .lab-btn { min-height:44px; min-width:44px }
 .pl .ff-lab .lab-presets { grid-template-columns:44px minmax(0,1fr) 44px }
+
+/* The lab's page scrolls and nothing within it does: its columns are as tall as what is in them, and the picture stays in sight beside them. */
+@container board (width >= 960px) {
+  .ff-lab:not(.model-lab) .ff-main { height:auto; min-height:100% }
+  .ff-lab:not(.model-lab) .lab { flex:1 0 auto; height:auto; grid-template-rows:auto }
+  .ff-lab:not(.model-lab) .lab-view { position:sticky; top:0; align-self:start; height:clamp(228px,calc(100cqh - 60px),720px) }
+  .ff-lab .lab-flow { align-items:start; align-content:start; grid-template-rows:auto }
+  /* (a column with nothing in it leaves its room to the others) */
+  .ff-lab .lab-flow:has(> .lab-column:nth-child(3) > .lab-block:only-child:empty) { grid-template-columns:30fr 70fr }
+}

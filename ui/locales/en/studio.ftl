@@ -6739,14 +6739,11 @@ dock-close = Close
 dock-devices = Sound
 dock-fx = FX
 dock-mixer = Mix
-dock-name = The clip and its track
-dock-open = Open
-dock-smaller = Under the song
+dock-name = Views of the song
+dock-other-track = Choose another track
 # List of song tracks in the studio dock.
-dock-tracks = Tracks
 # Whose clip it is, and what it is called: Singer · Verse 1
 dock-two = { $of } · { $name }
-dock-whole = Fill the window
 mixer-add-bus = Add bus
 # The button that adds a strip after the last bus
 mixer-bus = Bus
@@ -8236,8 +8233,7 @@ recording-monitor-auto = Auto
 recording-monitor-in = In
 recording-at-bar = Record at bar
 surface-studio-about = The studio: the song, its editors, the rooms and the library
-surface-shell-classic = The browser at the left, the song as tracks, and under it the dock: a clip, the devices of a track, or the mixer.
-surface-shell-tall = The dock in the whole window.
+surface-shell-classic = The browser at the left, and the song by its tabs: Arrange, a clip, the sound, FX and the mixer.
 surface-shell-phone = One place at a time, by the tabs under the bar.
 surface-shell-map = Everything on one map to zoom. What is opened grows from where it is.
 surface-layout-bands = Bands

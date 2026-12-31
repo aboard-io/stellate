@@ -224,7 +224,7 @@
 .model-lab[data-view=spl] .ml-detail { display: flex; flex-direction: column; gap: 6px }
 .model-lab .ml-copy { margin-inline-start: auto }
 .pl .model-lab :is(.ml-copy, .ml-apply) { min-height: 45px; min-width: 45px }
-.model-lab .ml-error { color: #a32333; overflow-wrap: anywhere; max-height: 4em; overflow: auto }
+.model-lab .ml-error { color: #a32333; overflow-wrap: anywhere; }
 .model-lab .ml-error:empty { display: none }
 .model-lab .ml-source {
   flex: 1;

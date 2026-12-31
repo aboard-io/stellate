@@ -448,7 +448,7 @@ function head(t, small) {
   const unplugged = W.S88Tabletop?.seq?.unplugged(S(),t);
   const badge = unplugged ? h('em', { class:'ff-badge' }, msg('seq-unplugged')) : midi ? h('em', { class: 'ff-badge notes' }, 'MIDI') : tr.freeze ? h('em', { class: 'ff-badge' }, W.S88Performance.frozen(tr)) : tr.free && W.S88DawFreeForm ? h('em', { class: 'ff-badge' }, W.S88DawFreeForm.timeBaseBadge(tr.timeBase)) : tr.host?.id === 'stand' ? h('em', { class: 'ff-badge', title: msg('stand-plays', { name: tr.host.name }) }, msg('stand-room')) : null;
   return headOf({ at: { 'data-t': t }, id: 'tr' + t, c: color(t), sign: sound.id, title: sound.name, number: t + 1, name, badge, small, moved: small && !midi && !!moving(t),
-    midi: midi && midiTo(t, 'tr' + t, small), from: !small && midiFrom(t, name), said: g.trackSaid(t), on: U.t === t && !U.bus, off: tr.mute, choose: () => soundOf(t), open: () => openAt('sound', t), more: el => g.trackMenu(el, t),
+    midi: midi && midiTo(t, 'tr' + t, small), from: !small && midiFrom(t, name), said: g.trackSaid(t), on: U.t === t && !U.bus, off: tr.mute, choose: () => small ? soundOf(t) : choose(t), open: () => soundOf(t), more: el => g.trackMenu(el, t),
     // (what moves a sound does nothing here, unless a line was there before)
     moves: (!midi || !!moving(t)) && key('lanes' + (moving(t) ? ' has' : ''), `tr${t}.lanes`, icon('curve', 16), midi ? msg('midi-lane-idle', { to: nice(S().tracks[midiInto(t)].name) }) : moving(t) ? msg('track-automation-moving', { name, what: moving(t) }) : msg('track-automation-of', { name }), shown.has(t), e => lanesOf(e.currentTarget, t)),
     kit: isKit(t) ? kitKey(t, name) : hasComps(t) ? compKey(t, name) : false,
@@ -551,7 +551,7 @@ function choose(t) {
   if (['chords', 'video'].includes(U.tab)) U.tab = 'sound';
   paint();
 }
-/** a track chosen by its head: its instrument is shown under the song, or that of the track that it plays */
+/** a track opened by its head: its instrument, or that of the track that it plays */
 function soundOf(t) {
   const into = midiInto(t), of = into < 0 ? t : into;
   if (U.t !== t) U.pad = 0;

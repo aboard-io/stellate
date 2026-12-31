@@ -129,10 +129,10 @@
 .mp-portrait .routed i { position: relative }
 
 /* One grid section, with the same four rows even in a tall dock. */
-.mp-card > .g-sec { min-width: 0; flex: 1 1 auto !important; container: portrait / inline-size; overflow-y: auto }
+.mp-card > .g-sec { min-width: 0; flex: 1 1 auto !important; container: portrait / inline-size }
 .mp-card .g-in { min-height: 132px }
 .mp-card .g-in > .g-body { flex: 1 1 54% !important }
-.mp-card .g-in > .g-cells { flex: 1 1 46%; overflow-y: auto }
+.mp-card .g-in > .g-cells { flex: 1 1 46% }
 .mp-card .rg-pile { height: 100%; align-content: safe center; grid-template-rows: repeat(4, minmax(var(--unit), 1fr)); max-height: 282px; align-self: center }
 .mp-card .rg-pile > .rg { height: 100% }
 .pl .mp-card .pl-b.instrument-name { min-height: var(--unit); flex: 0 1 auto }
@@ -150,8 +150,7 @@
 .phone .mp-card .mp-portrait { flex: none; height: auto; aspect-ratio: 8 / 5 }
 .phone .mp-card .mp-portrait:has(.ml-grip) { height: calc(62.5cqw + 88px) }
 @container portrait (width < 636px) {
-  .mp-card .g-in { flex-direction: column; overflow-y: auto }
-  .phone .mp-card .g-in { overflow: visible }
+  .mp-card .g-in { flex-direction: column }
   .mp-card .g-in > .g-body, .mp-card .g-in > .g-cells { flex: none !important; width: 100% }
   .mp-card .g-body { height: auto }
   .mp-card .mp-portrait { height: auto; aspect-ratio: 8 / 5; flex: none }
