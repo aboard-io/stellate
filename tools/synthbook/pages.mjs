@@ -17,6 +17,9 @@ const EFFECT = { filter: 'filters', drive: 'distortion', wear: 'distortion', ech
   delay: 'echo', spectral: 'pitch', string: 'filters' };
 const RACK = by({ skins: 'boom|club|mayfly|sideboard|jacquard|glass|cascade|triphammer', digital: 'sextant|fm6|phase|wavetable|vector|additive|wavecube|eightyfive', grains: 'tapekeys|sampler', reeds: 'tonewheel', plucked: 'machinebuilder' });
 const modelSection = k => (MODEL.get(k) || MODEL.get(k.split('.')[0]) || 'struck');
+// Some fitted instruments have a wave outside the operator picker
+// (the upright piano is wave 2). Count each such voice once.
+const fittedKey = (type, wave) => 'model:' + type + '.' + wave;
 
 export async function things() {
   const { M } = await ready(), out = [], add = (key, name, section) => out.push({ key, name, section });
@@ -27,6 +30,13 @@ export async function things() {
     if (models) for (const m of models) add(`op:${type}.${m}`, `${nice(m)} (${type})`, modelSection(`${type}.${m}`));
     else add('op:' + type, nice(type) + ' oscillator', modelSection(type));
   }
+  const fitted = new Set();
+  for (const [id, { type, wave }] of Object.entries(M.INSTRUMENTS)) {
+    const models = M.KINDS[type]?.models;
+    if (!models || models[wave] || fitted.has(fittedKey(type, wave))) continue;
+    fitted.add(fittedKey(type, wave));
+    add(fittedKey(type, wave), nice(id.replaceAll('-', ' ')), modelSection(type));
+  }
   for (const d of M.DRUM_MODELS) add('drum:' + d, nice(d), 'skins');
   for (const w of window.S88Wholes.ALL) add('rack:' + (w.id || w.unit), nice(w.title || w.id || w.unit), RACK.get(w.id || w.unit) || 'analogue');
   const inserts = M.INSERT_TYPES.filter(t => !['OFF', 'USER', 'EXT HW'].includes(t.name));
@@ -36,7 +46,7 @@ export async function things() {
   // (an effect in SPL that makes an insert of the engine is that insert: it is in the list once)
   const known = new Set(inserts.map(t => t.name));
   for (const e of json('spl/scripts.json').effects) if (!known.has(e.makes)) add('circuit:' + e.id, nice(e.name || e.id), EFFECT[e.folder] || 'distortion');
-  for (const d of readdirSync(new URL('table/things/', ui))) if (!['in', 'out'].includes(d) && !d.includes('.')) add('thing:' + d, nice(d) + ', on the Table', 'things');
+  for (const d of readdirSync(new URL('table/things/', ui))) if (!['in', 'out'].includes(d) && !d.includes('.')) add('thing:' + d, nice(d) + ', on the Table', 'table');
   return out;
 }
 
@@ -58,6 +68,7 @@ const parts = (patches, M) => {
   return [...new Set(patches.flatMap(p => (p.ops || []).filter(o => o.type !== 'OFF' && o.level !== 0).map(o => {
     if (o.type === 'DRUM') return 'drum:' + M.DRUM_MODELS[o.wave || 0];
     const models = (M.KINDS[o.type] || {}).models;
+    if (models && !models[o.wave || 0]) return fittedKey(o.type, o.wave);
     return 'op:' + o.type + (models ? '.' + models[o.wave || 0] : '');
   })))];
 };

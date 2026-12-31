@@ -26,6 +26,10 @@
 .bk .lf-seg button { flex: 1 1 auto; min-height: 45px; padding: 0 12px; border: 1.5px solid var(--bk-ink); border-radius: 10px; font: 500 14px var(--sans); text-align: center; touch-action: manipulation; }
 .bk .lf-seg button[aria-pressed=true] { background: var(--bk-ink); color: var(--paper); }
 .lf-dials { display: grid; gap: 6px; }
+.lf-pair { min-width: 0; }
+.lf .lf-pin { display: flex; align-items: center; gap: 7px; text-align: left; font: 500 14px var(--sans); min-height: 36px; white-space: normal; }
+.lf-pin::before { content: ""; flex: none; width: 10px; height: 10px; border: 2px solid currentColor; border-radius: 50%; }
+.lf-pin[aria-pressed="true"]::before { background: currentColor; }
 .lf-dials .rg { height: 46px; font: 500 14px var(--sans); --mod: 6px; }
 .lf-out { display: block; width: 100%; height: 118px; margin-bottom: 10px; }
 .lf-ways { display: flex; flex-wrap: wrap; align-items: start; gap: 6px 14px; } .lf-ways .lf-seg { flex: 1 1 190px; }

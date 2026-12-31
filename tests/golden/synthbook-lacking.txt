@@ -1,383 +1,39 @@
-filter:ACID 24
-filter:BAND
-filter:BAND 24
-filter:BUTTER
-filter:CHAOS
-filter:CHIP 12
-filter:CLIP 12
-filter:COMB +
-filter:COMB -
-filter:CRUSH 24
-filter:DIODE 24
-filter:DUAL 12
-filter:ELLIPTIC
-filter:FLANGE
-filter:FM CUT
-filter:FOLD 24
-filter:HIGH
-filter:HIGH 24
-filter:LADDER 24
-filter:LED 12
-filter:LOW 12
-filter:LOW 24
-filter:LOW 6
-filter:LPG
-filter:MULTI 12
-filter:NOTCH
-filter:OTA 24
-filter:PEAK
-filter:PHASER
-filter:POLE MIX
-filter:RESONATOR
-filter:RING 24
-filter:RIPPLE
-filter:SCREAM 12
-filter:SLOPE
-filter:SVF 24
-filter:SVF MORPH
-filter:THROAT
-filter:TILT
-filter:VOWEL
-op:ADD.DRAWN
-op:ADD.RESYNTH
-op:BRASS.FLUGEL
-op:BRASS.TROMBONE
-op:BRASS.TUBA
-op:BUILT.BOWED BAR
-op:BUILT.BOWED PLATE
-op:BUILT.CLAVI
-op:BUILT.FLUTEPIANO
-op:BUILT.HAMMER VOX
-op:BUILT.KETTLE
-op:BUILT.PICKUP
-op:BUILT.PLUCKED
-op:BUILT.PREPARED
-op:BUILT.REED PIPE
-op:BUILT.SAXOFLUTE
-op:BUILT.SLAP TUBE
-op:BUILT.STRUCK
-op:BUILT.TROMBORGAN
-op:BUILT.WIND HARP
-op:CHAOS.BOOMERANG
-op:CHAOS.BUTTERFLY
-op:CHAOS.LOGISTIC
-op:CHAOS.SPIRAL
-op:FM
-op:FM4.VINTAGE
-op:FM6.CLEAN
-op:FM6.VINTAGE
-op:FORMANT.CHOIR
-op:FORMANT.LPC
-op:FORMANT.LPC SAMPLE
-op:FORMANT.VOSIM
-op:GUITAR.BANJO
-op:GUITAR.BASS
-op:GUITAR.DULCIMER
-op:GUITAR.ELECTRIC
-op:GUITAR.FRETLESS
-op:GUITAR.HARMONICS
-op:GUITAR.HARP
-op:GUITAR.MANDOLIN
-op:GUITAR.MUTED
-op:GUITAR.OUD
-op:GUITAR.PICKED BASS
-op:GUITAR.POP
-op:GUITAR.SHAMISEN
-op:GUITAR.SLAP
-op:GUITAR.STEEL
-op:GUITAR.UKULELE
-op:GUITAR.UPRIGHT
-op:HAND.TABLA
-op:NET.BOWED STRING
-op:NET.CELLO IN WOOD
-op:NET.CROWD PIANO
-op:NET.DOUBLE VOICE
-op:NET.EIGHT CORNERS
-op:NET.GONG LION
-op:NET.GROWING DRUM
-op:NET.PLAIN
-op:NET.REED CELLO
-op:OSC
-op:PD
-op:PHYS.AGOGO
-op:PHYS.ARCO BASS
-op:PHYS.BAR
-op:PHYS.BASSES
-op:PHYS.BAYAN
-op:PHYS.BELL
-op:PHYS.BONGO
-op:PHYS.CAJON
-op:PHYS.CELLOS
-op:PHYS.CLAVES
-op:PHYS.CONGA
-op:PHYS.COWBELL
-op:PHYS.DARBUKA
-op:PHYS.DISC
-op:PHYS.FRAME DRUM
-op:PHYS.JET
-op:PHYS.MATERIAL
-op:PHYS.PIZZ BASSES
-op:PHYS.PIZZ CELLOS
-op:PHYS.PIZZ VIOLAS
-op:PHYS.PIZZ VIOLINS
-op:PHYS.SCANNED
-op:PHYS.SHAKER
-op:PHYS.TAIKO
-op:PHYS.TAMBOURINE
-op:PHYS.TIMPANI
-op:PHYS.TOM
-op:PHYS.TRIANGLE
-op:PHYS.TUBE
-op:PHYS.VIOLA
-op:PHYS.VIOLAS
-op:PHYS.VIOLINS
-op:PHYS.WOODBLOCK
-op:PLUCK
-op:SAMPLE
-op:SHAPER.COMPLEX
-op:SHAPER.CURVE
-op:SHAPER.HARMONIC
-op:SPECTRA.CROSS
-op:SPECTRA.FREEZE
-op:SPECTRA.GRAINS
-op:SPECTRA.HOLD
-op:SPECTRA.PARTICLES
-op:SPECTRA.SMEAR
-op:SPECTRA.STRETCH
-op:SPECTRA.WAVE PARTICLES
-op:SPLICE.PULSE
-op:SPLICE.SAW
-op:SPLICE.SINE
-op:SPLICE.SQUARE
-op:SPLICE.TRIANGLE
-op:STRUCK.CELESTA
-op:STRUCK.CLAV
-op:STRUCK.CROTALES
-op:STRUCK.GLOCK
-op:STRUCK.GRAND
-op:STRUCK.MUSIC BOX
-op:STRUCK.PLUCKED REED
-op:STRUCK.REED
-op:STRUCK.STAGE GRAND
-op:STRUCK.UPRIGHT
-op:STRUCK.XYLOPHONE
-op:TABLE
-op:VECTOR.SEQUENCE
-op:VECTOR.SHUFFLE
-op:WILD.ANSWER
-op:WILD.BODY
-op:WILD.BRAKE
-op:WILD.BREATH
-op:WILD.CLAPS
-op:WILD.CROWD
-op:WILD.FRET
-op:WILD.GEARS
-op:WILD.HELICOPTER
-op:WILD.ICE
-op:WILD.PRESS
-op:WILD.SCRAPE
-op:WILD.SHOT
-op:WILD.SHOUT
-op:WILD.STEAM
-op:WILD.SWARM
-op:WILD.SWELL
-op:WILD.SYRINX
-op:WILD.TELEPHONE
-op:WILD.TUTTI
-op:WILD.WHISTLER
-op:WIND.BOTTLE
-op:WIND.OCARINA
-op:WIND.PAN PIPES
-op:WIND.PICCOLO
-op:WIND.RECORDER
-op:WIND.WHISTLE
-thing:accordion
-thing:agogo
-thing:airbed
-thing:alto-sax
-thing:anvil
-thing:applause-hands
-thing:automaton
-thing:axe
 thing:baffle
-thing:bagpipe
-thing:bagpipe-trumpet
-thing:ball
-thing:bandoneon
-thing:banjo
 thing:baritone
-thing:baritone-sax
-thing:bass-clarinet
-thing:bass-viol
-thing:bassoon
-thing:bird
-thing:blast-barrel
-thing:blown-bottle
-thing:bongo
-thing:boot
 thing:bow
-thing:bowed-cello
-thing:breath-mouth
 thing:cam
 thing:camera
-thing:celesta
-thing:cello
-thing:chimes
 thing:choristers
-thing:clarinet
-thing:clav
-thing:clavkeys
-thing:closed-hat
 thing:cloth
 thing:cog
 thing:comb
-thing:concert-vibraphone
-thing:conch
-thing:conga
-thing:contrabassoon
-thing:cornett
-thing:cowbell
-thing:crash
-thing:crotales
 thing:desk
-thing:dhol
-thing:double-bass
 thing:drumgrid
-thing:dulcimer
-thing:electric-grand
-thing:electric-guitar
-thing:english-horn
-thing:erhu
-thing:fan
-thing:fiddle
-thing:finger-bass
 thing:fingers
-thing:floor-tom
-thing:flugelhorn
-thing:flute
 thing:flywheel
 thing:foot
-thing:fret-hand
-thing:fretless-bass
 thing:geneva
 thing:giant
-thing:glasswheel
 thing:glitch
-thing:glockenspiel
-thing:gong-ageng
-thing:guitar
-thing:harmonica
-thing:harmonium
-thing:harp
-thing:harpsichord
-thing:helicopter
-thing:horn
-thing:jazz-kick
-thing:jazz-ride
-thing:jazz-snare
-thing:kaleidoscope
-thing:kalimba
-thing:kendang
 thing:kettle
-thing:kick
-thing:koto
-thing:lens
 thing:looper
 thing:machine
-thing:mainspring
-thing:mallets
-thing:mandolin
 thing:marbles
-thing:marimba
-thing:melodic-tom
-thing:mirror
 thing:monitor
-thing:mridangam
-thing:music-box
-thing:muted-trumpet
-thing:needleplate
-thing:nylon-guitar
-thing:oboe
-thing:ocarina
-thing:open-hat
-thing:open-piano
-thing:orchestra-box
-thing:oud
-thing:overdriven-guitar
-thing:paired-disc
-thing:pan-pipes
-thing:pane
-thing:paper
-thing:pedal-harp
 thing:pegwheel
-thing:pendulum
-thing:piano
-thing:piccolo
 thing:picks
-thing:pipe-organ
-thing:pipes
-thing:plate
-thing:plucked-cello
-thing:prism
 thing:projector
-thing:quills
 thing:rack
-thing:recorder
-thing:reed-piano
 thing:robot
-thing:room-kick
-thing:room-snare
-thing:sarangi
-thing:saron
-thing:saxophone
 thing:scope
 thing:screen
-thing:shakuhachi
-thing:shamisen
-thing:shehnai
 thing:singer
 thing:singwheel
-thing:sitar
 thing:slide
-thing:snare
-thing:soprano-sax
 thing:speaker
-thing:springdrum
-thing:steel-guitar
-thing:steel-marimba
-thing:steel-pan
 thing:stepgears
 thing:stepseq
-thing:sticks
-thing:surdo
 thing:synth
-thing:tabla
-thing:taiko
-thing:tambourine
 thing:tape
 thing:tapper
-thing:telephone
-thing:tenor-sax
-thing:tenor-trombone
-thing:the-drop
-thing:timbales
-thing:tine-piano
-thing:tonewheel-organ
-thing:tongues
-thing:trombone
-thing:trumpet
-thing:tuba
-thing:tubular-bells
-thing:tuner
-thing:twelve-string
-thing:ukulele
-thing:upright-bass
-thing:upright-piano
-thing:vibraphone
 thing:videosynth
-thing:viola
-thing:violin
-thing:whistle
-thing:wood-hoop-snare
-thing:woodblock
-thing:xylophone

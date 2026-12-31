@@ -80,9 +80,22 @@ const T = () => root.S88Tabletop, onTable = tr => (tr.host?.id === 'tabletop' ? 
 function tableOf(name) {
   const k = T().kind(name.slice(6)); if (!k || T().plain(k.id)) throw new Error('The Table has no ' + name);
   return T().state({ things: [['in', -60, 0, 0], [k.id, 0, 0, k.faces ?? 90], ['out', 60, 0, 0]].map(([kind, x, y, turn], slot) => ({ slot, kind, x, y, turn, set: {} })),
-    strings: [...(k.ins.length ? [[0, 0, 1, 0]] : []), ...(k.outs.length ? [[1, 0, 2, 0]] : [])], from: k.ins.length ? 'TRACK' : 'KEYS', chosen: 1 });
+    strings: [...(k.ins.length ? [[0, 0, 1, 0]] : []), ...(k.outs.length ? [[1, 0, 2, 0]] : [])], from: k.ins.length && k.id !== 'marimba' ? 'TRACK' : 'KEYS', chosen: 1 });
 }
-const knobsOf = (song, t = 0) => (onTable(song.tracks[t]) ? T().kind(onTable(song.tracks[t]).kind).dials.map(d => ({ name: d.id, label: d.name, about: d.about || '', lo: 0, hi: 100, def: d.rest, now: T().value(onTable(song.tracks[t]), d.id), shown: v => T().shown(d, v) })) : root.S88Hosts.params(song, t).filter(q => !q.main && /\.i_[a-z0-9_]+\.v$/.test(q.key)).map(q => ({
+// Some fitted Room players expose only loudness. Let the book isolate
+// the bands of their sound with the track's own equalizer.
+function roomKnobs(track) {
+  const thing = onTable(track), kind = T().kind(thing.kind);
+  const knobs = kind.dials.map(d => ({ name: d.id, label: d.name, about: d.about || '', lo: 0, hi: 100, def: d.rest, now: T().value(thing, d.id), shown: v => T().shown(d, v) }));
+  if (kind.native === 'fitted' || kind.id === 'needleplate') {
+    for (const band of ['low', 'mid', 'high', 'cut', 'top']) {
+      const def = M().EQ_DEFAULTS()[band] ?? 0;
+      knobs.push({ name: 'eq.' + band, label: band, lo: 0, hi: 127, def, now: track.eq?.[band] ?? def });
+    }
+  }
+  return knobs;
+}
+const knobsOf = (song, t = 0) => (onTable(song.tracks[t]) ? roomKnobs(song.tracks[t]) : root.S88Hosts.params(song, t).filter(q => !q.main && /\.i_[a-z0-9_]+\.v$/.test(q.key)).map(q => ({
   name: q.key.replace(/^.*\.i_([a-z0-9_]+)\.v$/, '$1'), label: q.label, about: '', key: q.key, scale: q.scale, lo: q.min / q.scale, hi: q.max / q.scale, now: q.value / q.scale, def: q.def / q.scale })));
 function turn(song, set, t = 0) {
   for (const [name, value] of Object.entries(set)) {
@@ -90,6 +103,11 @@ function turn(song, set, t = 0) {
     if (!q) throw new Error('This instrument has no setting ' + name);
     if (typeof value !== 'number' || value < q.lo - 1e-9 || value > q.hi + 1e-9) throw new Error(name + ' cannot be ' + value);
     if (onTable(song.tracks[t])) {
+      if (name.startsWith('eq.')) {
+        const eq = { ...M().EQ_DEFAULTS(), ...song.tracks[t].eq, on: 1, [name.slice(3)]: value };
+        song = O().apply(song, O().set(['tracks', t, 'eq'], eq));
+        continue;
+      }
       const { host } = song.tracks[t], thing = onTable(song.tracks[t]), things = host.state.things.map(x => (x === thing ? { ...x, set: { ...x.set, [name]: value } } : x));
       song = O().apply(song, O().set(['tracks', t, 'host'], { ...host, state: T().state({ ...host.state, things }) })); continue;
     }
@@ -297,7 +315,9 @@ async function opsOf(record, set, song, t) {
     return root.S88SynthbookLab.mount(song, t, rack, page, sheet);
   }
   let first;
-  if (layer(name)) first = [O().set(['tracks', t, 'mode'], 0), O().replaceSound(['tracks', t, 'patch'], (await bare(name)).tracks[0].patch)];
+  // A pinned lesson also uses exposed resonator controls on fitted
+  // patches. Carry that same patch over so the edits have a target.
+  if (layer(name) || (record.pins && name.startsWith('patches:'))) first = [O().set(['tracks', t, 'mode'], 0), O().replaceSound(['tracks', t, 'patch'], (await bare(name)).tracks[0].patch)];
   else if (name.startsWith('thing:')) first = root.S88Hosts.mountOps(song, t, 'tabletop', { state: tableOf(name) });
   else first = await root.S88SoundKinds.itemOps(t, root.S88Library.get(name));
   if (typeof first === 'function') first = first(song);

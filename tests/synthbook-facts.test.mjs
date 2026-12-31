@@ -11,6 +11,11 @@ const page = id => { const [s, k] = id.split('/'), p = JSON.parse(readFileSync(n
 const bright = x => { let d = 0, e = 0; for (let i = 1; i < x.length; ++i) { d += (x[i] - x[i - 1]) ** 2; e += x[i] ** 2; } return Math.sqrt(d / (e || 1)) * RATE / (2 * Math.PI); };
 const heights = x => new Set(Array.from(x, v => Math.round(v * 1e5))).size;
 const ROWS = [
+  ['skins/janggu', 'stroke', bright, 'up'],
+  ['struck/gyil', 'mallet', bright, 'up'],
+  ['plucked/gayageum', 'decay', x => x.reduce((e, v) => e + v * v, 0), 'up'],
+  ['digital/six-waves-clear', 'bright', bright, 'up'],
+  ['filters/low-pass-12', 'cutoff', bright, 'up'],
   ['distortion/worn-bits', 'amount1', heights, 'down'],
   ['distortion/worn-bits', 'tone', bright, 'up'],
   ['voices/sung-vowel', 'size', bright, 'up'],

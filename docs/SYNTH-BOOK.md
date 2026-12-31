@@ -25,6 +25,21 @@ to be turned on its drawing, `dials` in `ui/spl/sounds/index.spl` names others, 
 One file to a section, so two people can write in two sections at once. Commit the script, `ui/synthbook/pages/` and
 `tests/golden/synthbook-lacking.txt`. If two branches clash in a made file, take either and run step 9 again.
 
+### Pins on a page without a record
+
+Give three dials a comparison each. For example, `pins: {strike: [0, "Darker"], ...}` puts a button below Strike.
+Press it to turn Strike to zero. Press again to go back to the page's starting value. You can still slide it by hand.
+The page shows just the dials you wrote. A pin and its slider turn the same control.
+
+Run `node tools/synthbook/pins.mjs skins/janggu` to hear the written tune once as it stands and once per pin.
+It prints the change in the wave, brightness, level and attack. An effect gets a pass with the effect off too.
+The comparisons describe what we inferred from these renders. They say nothing about the history or construction of a real instrument.
+Keep the three things of a full record and its separate audit for a lesson with sources and a history.
+
+Where two bodies share a voice, `photo` can name the whole instrument in the Sound shelf.
+Room fittings with a single named layer can share that layer's page through `of`, or `fittings` in the index for a record.
+Some other fittings give us only a level knob. On those pages a dial marked Track turns the track's equalizer.
+
 ### The drawing
 
 The book shows modeled instruments and Room instruments with the same photographs as the Sound tab.

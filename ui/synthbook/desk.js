@@ -81,6 +81,8 @@ async function dialsOf(page) {
   const all = await book.settings(sound,page.set || {});
   const out = Object.keys(page.dials || {}).map(name =>
     all.find((/** @type {{name:string}} */ q) => q.name === name) || placed(name)).filter(Boolean);
+  // A pinned lesson compares exactly the settings heard by its writer.
+  if (page.pins) return out.map(q => ({ ...q, title: page.dials[q.name] || said(q.label || q.name) }));
   // Retain the lesson's named dials, then the remaining layer settings.
   // The book plays an expanded resonator, so use its own writable paths.
   const model = page.section !== 'voices' && (Play().body?.(page.sound) || page.record?.startsWith('model/') ||
