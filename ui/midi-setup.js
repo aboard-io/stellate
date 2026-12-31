@@ -38,26 +38,46 @@ function open(g,anchor) {
     if (waiting && knobs.waiting===waiting) knobs.stop();
     waiting = '';
   };
-  function choose(label,list,value,pick,devices=false) {
-    const shown = devices ? list.map(device) : list;
+  /** @param {string} label @param {string[]} list @param {number} value @param {(i:number)=>void} pick */
+  function choose(label,list,value,pick,devices=false,missing=-1) {
     if (list.length<6) {
+      const shown = devices ? list.map((s,i)=>i===missing ? s : device(s)) : list;
       const choices = P.choice(label,shown.map((s,i)=>[i,s]),value,pick);
       if (devices) choices.querySelectorAll('button').forEach((b,i)=>{
+        if (i===missing) b.disabled = true;
         b.setAttribute('title',list[i]);
         b.setAttribute('aria-label',list[i]);
       });
       return choices;
     }
     const select = h('select',{'data-k':label,'aria-label':label,title:list[value],onchange:()=>pick(select.selectedIndex)},
-      shown.map((s,i)=>h('option',{value:i,selected:i===value,title:list[i],'aria-label':list[i]},s)));
+      list.map((s,i)=>h('option',{value:i,selected:i===value,disabled:i===missing,title:s,'aria-label':s},s)));
     return select;
   }
-  function options(key,id,list,args={}) {
-    const d = read(id,args), label = msg(key);
+  /** @param {string} key @param {string} id @param {string[]} [list] */
+  function options(key,id,list) {
+    const d = read(id), label = msg(key);
     return row(label,choose(label,list || d.opts,d.value,value=>{
-      C.exec('midi.'+id,{...args,value});
+      C.exec('midi.'+id,{value});
       paint();
-    },id==='clockIn' || id==='port'));
+    }));
+  }
+  /** @param {'inputs'|'outputs'} kind @param {{id:string}[]} devices */
+  function routing(kind,devices) {
+    const input = kind==='inputs', args = input ? {} : {p:port};
+    const key = input ? 'msetup-in' : 'msetup-device', id = input ? 'clockIn' : 'port';
+    const d = read(id,args), label = msg(key), ids = devices.map(device=>device.id);
+    const list = [msg(input?'msetup-any':'msetup-off'),...d.opts.slice(1)];
+    const missing = d.value>devices.length ? d.value : -1;
+    const control = choose(label,list,d.value,i=>{
+      // The native menu can outlive a port change. Resolve the displayed device by ID.
+      const value = i ? ports()[kind].findIndex(p=>p.id===ids[i-1])+1 : 0;
+      if (!i || value) C.exec('midi.'+id,{...args,value});
+      paint();
+    },true,missing);
+    const line = row(label,control);
+    if (missing>=0 && list.length>=6) line.append(note(list[missing]));
+    return line;
   }
   function toggle(key,id,args={}) {
     const d = read(id,args);
@@ -86,7 +106,7 @@ function open(g,anchor) {
     const names = trackNames();
     return [
       inputs.length && h('section',null,h('b',null,msg('msetup-inputs')),
-        inputs.map(d=>h('p',{title:d.name},device(d.name)))),
+        inputs.map(d=>h('p',{title:d.name},d.name))),
       group(
         !M.plugin && toggle('msetup-by','byChannel'),
         A.zones().length && note(msg('msetup-zones')),
@@ -104,7 +124,7 @@ function open(g,anchor) {
         mpe && note(msg('msetup-mpe-track'))
       ),
       channels && h('section',null,h('b',null,msg('msetup-channels')),
-        names.map((label,t)=>number(label,'track.midiCh',{t},v=>v ? String(v) : msg('msetup-off'))))
+        names.map((track,t)=>number(msg('msetup-channel',{track}),'track.midiCh',{t},v=>v ? String(v) : msg('msetup-off'))))
     ];
   }
   function clock({inputs,outputs}) {
@@ -113,11 +133,11 @@ function open(g,anchor) {
       group(
         options('msetup-source','source',[msg('msetup-internal'),msg(M.plugin?'msetup-host-clock':'msetup-midi')]),
         enabled() && !inputs.length && note(msg('msetup-empty')),
-        inputs.length && options('msetup-in','clockIn',[msg('msetup-any'),...inputs.map(d=>d.name)])
+        enabled() && (inputs.length || A.U.midi.clockIn) && routing('inputs',inputs)
       ),
       group(
         row(msg('msetup-port'),choose(msg('msetup-port'),['A','B','C','D'],port,i=>{port=i; paint();})),
-        outputs.length && options('msetup-device','port',[msg('msetup-off'),...outputs.map(d=>d.name)],args),
+        outputs.length && routing('outputs',outputs),
         enabled() && !outputs.length && note(msg('msetup-none')),
         toggle('msetup-out','clock',args),
         number(msg('msetup-offset'),'midi.offset',args,n=>msg('msetup-ms',{n}))
@@ -164,9 +184,9 @@ function open(g,anchor) {
     ];
   }
   let seen;
-  const revision = () => JSON.stringify([ports(),enabled(),A.mpe,knobs.teaching,knobs.waiting,A.knobsLearned()]);
+  const revision = () => JSON.stringify([ports(),enabled(),A.U.midi.clockIn,trackNames(),A.mpe,knobs.teaching,knobs.waiting,A.knobsLearned()]);
   function paint() {
-    const controls = () => [...body.querySelectorAll('button,select,[role=slider]')];
+    const controls = () => [...body.querySelectorAll('button,select,[role=slider]')].filter(e=>!e.disabled);
     const focused = document.activeElement, index = controls().indexOf(focused);
     const key = focused?.dataset?.k;
     if (waiting!==knobs.waiting) waiting = '';
@@ -185,7 +205,10 @@ function open(g,anchor) {
     content.replaceChildren(...section.filter(Boolean));
     if (index>=0) {
       const next = controls(), same = key && next.find(e=>e.dataset.k===key);
-      (same || next[index] || done).focus();
+      // Plain choices use label:index, native selects use just label.
+      const alternate = key && next.find(e=>e.dataset.k===key.replace(/:\d+$/,'') ||
+        (e.dataset.k?.startsWith(key+':') && e.getAttribute('aria-pressed')==='true'));
+      (same || alternate || next[index] || next.at(-1) || done).focus();
     }
   }
   dialog.append(h('header',null,h('h2',null,msg('msetup-title')),done),body);
@@ -202,7 +225,7 @@ function open(g,anchor) {
   document.body.append(dialog);
   dialog.showModal();
   const timer = setInterval(()=>{
-    if (!P.dragging && !P.typing && revision()!==seen) paint();
+    if (!P.dragging && !P.typing && document.activeElement?.tagName!=='SELECT' && revision()!==seen) paint();
   },350);
 }
 W.S88MidiSetup = {open};

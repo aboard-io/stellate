@@ -57,7 +57,7 @@ late: [
 ["machine-builder-struck.js","g9dos9odhi"],
 ["machine-builder-teeth.js","y0xtcp2sjh"],
 ["machine-builder.js","iloussxtfn"],
-["midi-setup.js","1yhulb5z40a"],
+["midi-setup.js","283flrwktsx"],
 ["n9-pack.js","1vx3swnvqgy"],
 ["note-files.js","5esn6batd5"],
 ["os/export/abl-donor.js","11q4rgwihe2"],

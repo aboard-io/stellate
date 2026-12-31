@@ -458,31 +458,35 @@ test('D. MIDI setup CSS outranks kit/plain.css cascade and keeps >=44px phone to
 
   // Verify required >= 44px dimensions and wrapping rules exist in midi-setup.css
   const segBtnBlock = /dialog\.pl\.midi-setup\s+\.pl-seg\s+button\s*\{([^}]+)\}/.exec(midiCss)?.[1] || '';
-  const minW = /min-width:\s*(\d+)px/.exec(segBtnBlock);
-  const minH = /min-height:\s*(\d+)px/.exec(segBtnBlock);
-  assert.ok(minW && Number(minW[1]) >= 44, 'MIDI setup segmented buttons have min-width >= 44px');
-  assert.ok(minH && Number(minH[1]) >= 44, 'MIDI setup segmented buttons have min-height >= 44px');
   assert.match(segBtnBlock, /white-space:\s*normal/, 'MIDI setup segmented buttons wrap long device names');
   assert.match(segBtnBlock, /overflow-wrap:\s*anywhere/, 'MIDI setup segmented buttons break unspaced names cleanly');
 
-  const ctlBlock = /dialog\.pl\.midi-setup\s+:is\(\.pl-b,\s*select,\s*\.rg\)\s*\{([^}]+)\}/.exec(midiCss)?.[1] || '';
-  const ctlW = /min-width:\s*(\d+)px/.exec(ctlBlock);
-  const ctlH = /min-height:\s*(\d+)px/.exec(ctlBlock);
-  assert.ok(ctlW && Number(ctlW[1]) >= 44, 'MIDI setup buttons/selects/sliders have min-width >= 44px');
-  assert.ok(ctlH && Number(ctlH[1]) >= 44, 'MIDI setup buttons/selects/sliders have min-height >= 44px');
+  const shared = /(dialog\.pl\.midi-setup\s+:is\(([^)]+)\))\s*\{([^}]+)\}/.exec(midiCss);
+  assert.ok(shared && shared[1] && shared[2] && shared[3]);
+  const targets = shared[2].split(',').map(s=>s.trim());
+  for (const target of ['.pl-b','.pl-seg button','select','.rg','.rg input','.rg output'])
+    assert.ok(targets.includes(target),target+' uses the shared minimum dimensions');
+  const spec = specificity(shared[1]);
+  assert.ok(beats(spec,plainSegBtn) && beats(spec,plainPressed),'shared sizes outrank Plain');
+  const minW = /min-width:\s*max\((\d+)px,\s*var\(--tap\)\)\s*;/.exec(shared[3]);
+  const minH = /min-height:\s*max\((\d+)px,\s*var\(--tap\)\)\s*;/.exec(shared[3]);
+  assert.ok(minW && Number(minW[1]) >= 44, 'all MIDI setup controls have min-width >= 44px');
+  assert.ok(minH && Number(minH[1]) >= 44, 'all MIDI setup controls have min-height >= 44px');
 
   assert.match(midiCss, /@media\s*\(max-width:\s*640px\)\s*\{[\s\S]*dialog\.pl\.midi-setup\s+\.ms-row\s*>\s*:is\(\.pl-seg,\s*select\)/,
     'phone breakpoint gives segmented controls and selects full row width');
   // Up to five choices use the segmented row. Longer lists get a select.
   const box=/width: min\((\d+)px, calc\(100vw - (\d+)px\)\)/.exec(midiCss);
   const body=Number(/\.ms-body \{[^}]*padding: (\d+)px/.exec(midiCss)?.[1]);
-  const section=Number(/section \{ padding: (\d+)px/.exec(midiCss)?.[1]);
-  const seg=/\.pl-seg \{ flex-wrap: wrap; gap: (\d+)px; padding: (\d+)px/.exec(midiCss);
+  const section=Number(/\.midi-setup section \{[^}]*padding: (\d+)px/.exec(midiCss)?.[1]);
+  const seg=/\.pl-seg \{ flex-wrap: wrap; gap: var\(--mod\); padding: (\d+)px/.exec(midiCss);
   assert.ok(box && seg);
-  const gap=Number(seg[1]), tap=Number(minW[1]);
+  const gap=Number(/--mod:\s*(\d+)px/.exec(plainCss)?.[1]);
+  const tap=Math.max(Number(minW[1]),Number(/--tap:\s*(\d+)px/.exec(plainCss)?.[1]));
+  assert.ok(gap>0 && body>0 && section>0 && tap>=44);
   for(const [width,height] of [[1440,900],[390,844],[320,568]]){
     assert.ok(width && height);
-    const space=Math.min(Number(box[1]),width-Number(box[2]))-2*(body+section+Number(seg[2]));
+    const space=Math.min(Number(box[1]),width-Number(box[2]))-2*(body+section+Number(seg[1]));
     const fit=Math.floor((space+gap)/(tap+gap));
     assert.ok(fit>=1 && tap*fit+(fit-1)*gap<=space);
     console.log(width,height,'MIDI available',space,'px, five minimum targets need',Math.ceil(5/fit),'rows');
