@@ -2051,7 +2051,7 @@ song.name: was "UNTITLED", now "MINUET 3"
 song.bpm: was 120, now 148
 song.key: was 0, now 7
 song.scale: was "MINOR", now "MAJOR"
-and 12 more changes
+and 16 more changes
 ```
 
 See also: [`slide_to`](lib-genres.md#slide-to), [`band.sliderReset`](cmd-band.md#band-sliderreset).

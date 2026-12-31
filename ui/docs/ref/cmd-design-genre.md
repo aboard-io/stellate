@@ -737,11 +737,11 @@ design.genre.hear
 ```
 
 ```result
-song.name: changed
-song.bpm: changed
-song.swing: changed
-song.key: changed
-and 17 more changes
+song.name: was "HOUSE MINE 3", now "UNTITLED"
+song.bpm: was 127, now 120
+song.swing: was 55, now 50
+song.key: was 2, now 0
+and 16 more changes
 ```
 
 See also: [`design.genre.hearStop`](cmd-design-genre.md#design-genre-hearstop), [`design.genre.make`](cmd-design-genre.md#design-genre-make), [`design.genre.reseed`](cmd-design-genre.md#design-genre-reseed).
@@ -763,11 +763,11 @@ design.genre.hearStop
 ```
 
 ```result
-song.name: changed
-song.bpm: changed
-song.swing: changed
-song.key: changed
-and 17 more changes
+song.name: was "HOUSE MINE 3", now "UNTITLED"
+song.bpm: was 127, now 120
+song.swing: was 55, now 50
+song.key: was 2, now 0
+and 16 more changes
 ```
 
 See also: [`design.genre.hear`](cmd-design-genre.md#design-genre-hear).
@@ -985,7 +985,7 @@ song.name: was "UNTITLED", now "HOUSE MINE 3"
 song.bpm: was 120, now 127
 song.swing: was 50, now 55
 song.scale: was "MINOR", now "DORIAN"
-and 16 more changes
+and 15 more changes
 ```
 
 See also: [`design.genre.hear`](cmd-design-genre.md#design-genre-hear), [`design.genre.seed`](cmd-design-genre.md#design-genre-seed), [`band.newSong`](cmd-band.md#band-newsong).
@@ -1739,7 +1739,7 @@ song.name: changed
 song.bpm: changed
 song.swing: changed
 song.key: changed
-and 17 more changes
+and 16 more changes
 ```
 
 See also: [`design.genre.seed`](cmd-design-genre.md#design-genre-seed), [`design.genre.hear`](cmd-design-genre.md#design-genre-hear).
