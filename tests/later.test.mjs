@@ -90,7 +90,7 @@ console.log('ok   the index of the scripts that wait is up to date');
 }
 { // and the index says what each is
   const kinds = Object.assign({}, ...write(p).split('\n').filter(l => l.startsWith('{"file":')).map(l => JSON.parse(l.replace(/,$| \] };$/, '')).names));
-  for (const [n, k] of Object.entries({ 'S88App.vid.state': 'p', 'S88App.vid.why': 'p', 'S88App.vid.wasmBinary': 'p', 'S88App.vid.SCRIPT_MS': 'p', 'S88App.vid.load': 'f', S88DawNoteSpace: 'f' })) assert.equal(kinds[n], k, n);
+  for (const [n, k] of Object.entries({ S88DawNoteSpace: 'f' })) assert.equal(kinds[n], k, n);
   console.log('ok   the index knows a getter from a function, and a function with names on it from an object');
 }
 { // a page is of one release: a text that is another is not run, unless somebody is only at work on it

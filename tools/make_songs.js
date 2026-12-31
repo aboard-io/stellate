@@ -11,7 +11,7 @@ const CHECK = process.argv.includes('--check');
 
 // in the order the lists show them. (general-midi: an extra, not a demo. It needs 9 MB the page fetches when the card is put in)
 const KINDS = {
-  demo: ['river', 'new-river'],
+  demo: ['river', 'new-river', 'light-wheel'],
   showcase: ['acid-jam', 'trance-gate', 'choir', 'hymn', 'spem-in-alium', 'euclid', 'fifty-hertz', 'channel-88', 'karaoke-mall', 'necklaces', 'fugue', 'acid-line', 'matrix-room', 'matrix-motor',
     'six-in-a-room', 'quarterly-results', 'fugue-stellate', 'turnstile', 'first-light', 'night-shift', 'canon-at-the-well', 'glass-house', 'low-water', 'to-be-shown'],
   band: ['band-bossa', 'band-afrobeat', 'band-jazz', 'band-acid-house', 'chant-beat', 'band-river-road'],
@@ -21,8 +21,9 @@ const KINDS = {
 const NEEDS = { 'general-midi': 'THE GM CARD' };
 /** @type {Record<string, string>} */
 const ABOUT = {
+  'light-wheel': 'VideoLab in eight bars. A camera follows the drum wheels. A drawing turns on the beat.',
   'river': 'The demo on nine tracks. D dorian: a voice over the intro, two verses, a choir chorus, a gated breakdown, a peak and an outro.',
-  'new-river': 'The tour of the machine, written in SPL. A sung verse and chorus, a drop into the STELLATE 84, and karaoke on VID.',
+  'new-river': 'The tour of the machine, written in SPL. A sung verse and chorus, a drop into the STELLATE 84, and words over a spiral of stars.',
   'acid-jam': 'A BOOM kit with CLUB hats, a sliding acid bass, a second one from the ACID mangle, a sub and rave stabs. SUBs vary the hats and the acid line each time round.',
   'trance-gate': 'A supersaw pad through the TRANCE GATE insert, four on the floor, an offbeat bass and a riser.',
   'choir': 'A hymn in four parts: soprano, alto, tenor and bass sing with pipe organ accompaniment.',
@@ -35,15 +36,15 @@ const ABOUT = {
   'band-acid-house': 'A dance plan from ACID HOUSE: builds, drops and an acid line that slides.',
   'chant-beat': 'GREGORIAN chant over a drone, with a TRIP HOP drummer and a DUB bass added.',
   'fifty-hertz': 'A STELLATE 84 tune on the music driver: chords on one voice at 50 Hz, STELLATE 84 drums, a PWM lead with slides and late vibrato.',
-  'channel-88': 'Closing time at a cable station, 1990: the ident, the announcer, the forecast as a chorus, a word from the sponsor, good night. The VSE-88 plays the station\'s picture: the test card, the globe, the forecast as karaoke.',
-  'karaoke-mall': 'The VSE-88 karaoke gamble, 1989: five of its singers in the food court, the tenor\'s words lit a syllable at a time over a neon grid. The bars bought laser discs instead.',
+  'channel-88': 'Closing time at a cable station. The announcer signs off over the weather forecast.',
+  'karaoke-mall': 'Five singers in the food court. Follow the tenor over the city lights.',
   'necklaces': 'Grown from the euclid library in SPL: a table of necklaces (beads spread evenly round a ring of steps), each turned for the second half, the tunes walks from the seeded random source. The same piece every run.',
   'fugue': 'A short fugue in A minor for three voices, written out as plain notes: a subject and a countersubject as lists, and everything else those two moved (the answer, the bass, the major, the stretto).',
   'acid-line': 'An acid track a part at a time: a line written by hand with slides and accents, its filter on a lane; a second line the ACID mangle writes from a seed; DEVELOP and HUMANIZE on the rest.',
   'matrix-room': 'Four matrix cabinets and nothing else, slow, in D minor: strings of two wandering pulses, a filter knocked like wood, a bell of two sines multiplied, a bass. Every sound is patched in its SPL.',
   'matrix-motor': 'A night road in A minor: a ten-step sequencer\'s line, chords cut up by the mix-sequencer, a brass tune, all from matrix cabinets, and a drum machine.',
   'six-in-a-room': 'Two minutes in A minor on the six classics: two drum machines, an acid line that opens, a bass, a five-voice synthesizer\'s chords, and a semi-modular one twice, as a robot and with the tune.',
-  'quarterly-results': 'The 1988 sales conference song, with its film: a folding SHAPER bass, a resynthesised choir, a transition into every section, a 3D business chart that builds itself, the words on cues, the plasma pulsed by the bass.',
+  'quarterly-results': 'A sales conference with a folding bass, a resynthesized choir and a launch for each rise.',
   'fugue-stellate': 'A fugue in D minor for harpsichord, violin, organ and cello: the subject written by hand, the rest by the machine from it (the answer, the countersubject, an episode, a stretto). Its film names each part as it comes in.',
   'turnstile': 'A dance track sung by people who are not singing: one shout played up and down the keys, a gang on the off-beat, a stadium in the break, a stamping press for a clap. No recordings: all of it is the WILD kind.',
   'first-light': 'A tune said by birds: the birdsong library turns a melody into rises, falls and trills. A bird blows a cello\'s string, a swarm holds the chord, and a harp plays the tune plainly.',
@@ -52,7 +53,7 @@ const ABOUT = {
   'glass-house': 'Eight Sextants and nothing else: FM keys, a bell, a bass, a meadow of strings, and for a drummer a cellar door, a wet snare and a tray of cutlery.',
   'low-water': 'A tide plays the harp and the flute, and a pond of frogs plays the drums. Sixteen bars from one low water to the next, and once a heron lands..',
   'to-be-shown': 'The piano is a proof: one bar is given, and every other follows from it by a rule until the first is reached again. The guitar is knitted from the same notes.',
-  'band-river-road': 'The band\'s DREAM POP from a lyric of RIVER\'s, its transitions suggested by ARRANGE, sung as karaoke over a starfield.',
+  'band-river-road': 'The band\'s DREAM POP from a lyric of RIVER\'s, its transitions suggested by ARRANGE, sung as karaoke over an ocean sunset.',
   'general-midi': 'THE GM CARD: its drum kit, a fingered bass, a grand piano, strings and a flute, five of its 128 programs. An extra: opening it puts the card in, 9 MB fetched then.',
   'init': 'An empty song: four tracks, an INIT kit and INIT sounds.',
 };

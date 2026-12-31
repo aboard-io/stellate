@@ -86,7 +86,7 @@ Listen for the second bell, which is higher and comes with the reflection. Set t
 
 A script does not have to calculate the reflection. A pixel program can reflect a finished picture.
 
-Read [the FOLD example](spl-pictures.md#changing-the-picture-that-is-there) to see a picture whose right half is the reflection of the left.
+Try the [Kaleidoscope example](spl-pictures.md#change-one-clip) to reflect a picture.
 
 ## Where to go next
 

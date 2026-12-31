@@ -2,11 +2,44 @@
 
 <!-- guide -->
 
-Video is the picture that goes with a song. It is made of scenes, which play one after another with the bars of the song. A script can also give the song a picture of its own, with four layers and cues.
+Video is the picture that goes with a song. It is made of scenes, which play one after another with the bars of the song.
 
 ## Purpose
 
-Use the editor **Video** to give each part of a song a picture: words, shapes, solids, photographs, clips and moving patterns. The video is saved with the song, and [exported](exporting.md#exporting-a-video) with its sound as a file. Every song has a video already. It is worked out from the song's parts, tempo and genre, so you can use it as it is or change it.
+Use the editor **Video** to give each part of a song a picture: words, shapes, photographs, clips and moving patterns. The video is saved with the song, and [exported](exporting.md#exporting-a-video) with its sound as a file. Every song has a video already. It is worked out from the song's parts, tempo and genre, so you can use it as it is or change it.
+
+## VideoLab
+
+1. Open *Light Wheel*, press **Play** and choose the **Wheel** track. The city lights fold into seven wedges. After eight beats the view cuts to the camera above the drum wheels. The rings and the title are on a second track. Mute **Rings** to see the camera on its own.
+2. Choose **Add track** and **Video track**. In **Clips**, set **Beat** and choose a source. Press the current picture name to replace it with a photo, clip or Room camera. A **Scenes** clip plays the scene editor's film.
+3. Drag the middle of a clip to move it or an end to trim it. Shift-drag the right end to stretch. Shift-drag the middle to copy. Alt-drag to slip. The left and right keys move a quarter beat. Hold Shift to trim or Alt to slip.
+4. Set **Beat** inside the clip to split there. Overlap two clips and select the earlier one to crossfade. Warp points are pairs of timeline and source beats from the start, such as `[[2,1],[4,4]]`.
+5. In **FX**, choose a preset or add up to eight stages. Drag a numbered stage to move it, or focus it and press Alt with Left or Right. Drag its colored handle on the picture. The colored line shows the range of motion. **Wet** mixes the result with the previous stage or an earlier numbered one.
+6. In **Output**, move the layer up or down. Set its position, size, rotation, opacity and blend. The first track is the background. The shape applies to the whole movie.
+
+### Signals and motion
+
+Press a socket and choose a picture. **This track** plays its clips. Another track supplies its picture before effects. **Feedback** returns the last frame. Choose **Key** to cut a mask with the brightness of that source. Press the trash can to unplug it.
+
+The header arrows step through presets. **Mix** blends the chain with its input. Compare previews the input without changing the song. The header power switch bypasses all stages together.
+
+Drag an LFO, envelope or beat onto a control. Drag **Lane** to write automation. Press a chip to choose an audio track and a low, middle or high band before dragging Level, Band or Note. Set depth to zero to disconnect.
+
+### Words, Lyrics, Paint and Motion
+
+Select a Words clip or stage to open **Words** or **Lyrics**. Use a slash to start a new line. Try Chrome, Neon, Airbrush or Shadow. In Lyrics, choose a singer and show the pitch bars. The current syllable lights as the song plays. Turn on the microphone to compare your pitch with the notes.
+
+Select a Paint clip, a drawing clip or a Paint stage. **Paint** opens the large drawing surface. Pick a tool in the strip and use the arrow for more settings. Drag to pick up a brush, then flip or turn it. Use Move to fly the brush through a series of frames. The palette sets the two inks and cycling ranges. Photo opens the disk and retouch tools. Keep writes the preview to the current frame.
+
+**Motion** adds shapes, words and pictures to the same drawing. Select a lane, set the time and drag to place a key. Draw a path, pick an easing curve or choose a track and use Wait, Velocity or Pitch. Play to see the composite. The back arrow returns to the Lab.
+
+Changes to the picture go into song undo. Use Undo Brush for pickups and brush changes. The selected tool and onion skin are working settings.
+
+Choose **Words** for a title. Choose a singer’s track for lyrics or **Text** for your own words. Pick a face, a path and a bend. Letter and Word advance after each period in beats. Select a letter starting at zero and move its X or Y.
+
+Choose **Paint** to draw on a sheet. Draw over the live image or switch it off. Add a frame, copy a pose and turn on onion skin to see the previous frame. Set the period in beats. A Paint stage and a clip such as `paint:0` can read the same sheet.
+
+The last pass checks changes in light and saturated red across the picture and holds a frame when changes repeat too quickly. This cannot guarantee flash safety. Review a movie before sharing it.
 
 ## The editor Video
 
@@ -101,9 +134,8 @@ Table: Things for a scene
 | **Moving patterns** | Patterns that fill the screen, such as a road or stars. |
 | **Clips**, **Photos** | Moving pictures and photographs. |
 | **Words** | Your words, or the words of the song. |
-| **Shapes** | Flat shapes such as a box, a ring, a star and a beam, and simple solids. |
+| **Shapes** | Flat shapes such as a box, a ring, a star and a beam. |
 | **The sound** | The sound of the song, as a line or as bars. |
-| **Solids** | Models of objects that turn. |
 
 **More** in the box **Where it is** has the rest: how the thing comes in and goes, its letters, its color and how it is drawn. **Hidden lines** draws a solid as wires with the back edges covered, **Four tones** shades it in four steps, and **Chrome** gives it bands of reflected light. [Controls](ref/ref-controls.md) lists them all.
 
@@ -187,205 +219,36 @@ To change a scene later, choose its picture in the video and click **Visual Lab*
 
 ## In SPL
 
-A song has four video layers. Commands count them from 0, and layer 0 is in front. A layer shows a picture generator, words or a scene. Its fader sets how much of it is seen, and its blend sets how it joins the layers behind it. Run a cell to see the picture under it.
+Use `video.track` to add a picture layer to the song. The first layer is at the back. The layer has an ID that stays the same when it moves.
 
-### One layer
+### A camera clip
 
-The first cell makes a function for the music and controls for the picture. The second puts a generator on layer 0.
-
-```spl
-use "songs"
-use "widgets"
-def beat_under()
-  song.bpm value=112
-  song.key value=9
-  song.scale value="MINOR"
-  drums(0, "DRUMS", "Electro kit", 74, [0, 0, 8])
-  beat("BEAT", {K: "x...x...x...x...", S: "....x.......x...", H: "x.x.x.x.x.x.x.xx"}, 104, 66, 118, 0)
-  setup(1, 1, "BASS", 74, [0, 0, 0])
-  preset.load for="patch" name="Square bass" track=1
-  phrase.put track=1 bar=1 bars=2 text="a1@2 a2@2 a1@2 a2@2 a1@2 a2@2 c2@2 c3@2 | f1@2 f2@2 f1@2 f2@2 g1@2 g2@2 g1@2 g2@2"
-  setup(3, 0, "PAD", 52, [0, 25, 35])
-  preset.load for="patch" name="Poly synth" track=3
-  phrase.put track=3 bar=1 bars=2 text="[a3,c4,e4]@16 | [f3,a3,c4]@8 [g3,b3,d4]@8"
-end
-let what = choice("what", "Generator", ["BARS", "PLASMA", "CYCLE", "TUNNEL", "STARS", "NOISE", "CUBE", "GRID", "SWOOP", "GLOBE", "FLARE", "LASER"], 7)
-let first = slider("first", "First knob", 0, 255, 90)
-let second = slider("second", "Second knob", 0, 255, 120)
-let third = slider("third", "Third knob", 0, 255, 60)
-let speed = slider("speed", "Speed", 0, 255, 64)
-```
+Run this in an empty song. It saves a twelve-beat clip from the camera in Room slot 3. The clip starts on beat 4. The last line puts a two-beat fade on each end.
 
 ```spl
-song.init
-song.name value="ONE LAYER"
-beat_under()
-vid.gen layer=0 value=[0, 1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13][what.value]
-vid.fader layer=0 value=255
-vid.speed layer=0 value=speed.value
-vid.knob layer=0 knob=0 value=first.value
-vid.knob layer=0 knob=1 value=second.value
-vid.knob layer=0 knob=2 value=third.value
+video.track action="add" name="Room"
+video.clip action="add" track=1 source="camera:3" at=4 length=12
+video.clip action="fade" track=1 id=2 fadeIn=2 fadeOut=2
 ```
 
-Change "Generator", and then move the three controls. Each generator uses them for something else. [`vid.gen`](ref/cmd-video.md#vid-gen) lists the generators.
+### A second layer
 
-### Two layers
-
-A blend says how a layer joins the picture behind it. `SCREEN` adds light, so the dark parts let the layer behind show through. `KEY` makes color 0 clear.
+Run this after the camera clip. The new layer gets ID 3 and its words get ID 4. The words start four beats after the camera. The last line sets the size to a tenth of the height of the picture.
 
 ```spl
-let blend_ = choice("blend_", "Blend", ["ADD", "MULTIPLY", "SCREEN", "DIFFERENCE", "KEY"], 2)
-let over = slider("over", "How much of the globe", 0, 255, 220)
+video.track action="add" name="Title"
+video.clip action="add" track=3 source="words" at=8 length=4
+video.set address="vid.lab.3.clip.4.words.text" value="After dark"
+video.set address="vid.lab.3.clip.4.words.size" value=0.1
 ```
 
-```spl
-song.init
-song.name value="TWO LAYERS"
-beat_under()
-vid.gen layer=1 value=9
-vid.preset layer=1 preset=1
-vid.fader layer=1 value=255
-vid.gen layer=0 value=11
-vid.preset layer=0 preset=1
-vid.fader layer=0 value=over.value
-vid.blend layer=0 value=blend_.value
-```
-
-This is a road behind a globe. Choose each blend and compare the dark parts of the globe.
-
-### Words
-
-The words generator draws a title in one of its typefaces and four looks. A slash starts a second line.
-
-```spl
-let says = field("says", "Say", 40, "TONIGHT/AT EIGHT")
-let face_ = choice("face_", "Face", ["SANS", "WIDE", "SERIF", "PIXEL", "NEWS", "ROUND", "SCRIPT", "TECHNO", "SLAB", "TERMINAL", "SPORT", "STENCIL", "BLOCK", "DOTS", "OUTLINE", "STRIPES", "SLANT", "SHADOW", "BUBBLE", "TALL"], 1)
-let look_ = choice("look_", "Look", ["CHROME", "AIRBRUSH", "NEON", "SOLID"], 0)
-```
-
-```spl
-song.init
-song.name value="WORDS"
-beat_under()
-vid.gen layer=1 value=9
-vid.preset layer=1 preset=1
-vid.fader layer=1 value=255
-vid.gen layer=0 value=7
-vid.text layer=0 value=says.value
-vid.font layer=0 value=face_.value
-vid.look layer=0 value=look_.value
-vid.fader layer=0 value=255
-vid.blend layer=0 value=4
-```
-
-### Cues
-
-A cue shows or hides a layer at a bar, at once or with a wipe. `cue(bar, layer, action, wipe, beats)` comes from [the songs library](ref/lib-songs.md). The bar counts from 0. The action is 0 to cut in, 1 to cut out, 2 to wipe in and 3 to wipe out.
-
-```spl
-let wipe_ = choice("wipe_", "Wipe", ["LEFT", "RIGHT", "DOWN", "UP", "DIAG L", "DIAG R", "BOX OUT", "BOX IN", "IRIS OUT", "IRIS IN", "DIAMOND", "CLOCK", "ANTICLOCK", "BLINDS", "BLINDS V", "CHECKER", "DOORS OUT", "DOORS IN", "SPLIT OUT", "SPLIT IN", "DISSOLVE", "BLOCKS", "SLANT", "CROSS", "WAVE", "SPIRAL", "STAR", "PINWHEEL", "TEETH", "RAIN", "BANDS", "BRICKS"], 11)
-let beats_ = slider("beats_", "Beats it takes", 1, 8, 3)
-```
-
-```spl
-song.init
-song.name value="AND NOW"
-beat_under()
-section.bars section=0 bars=4
-vid.gen layer=1 value=4
-vid.preset layer=1 preset=1
-vid.fader layer=1 value=255
-vid.gen layer=0 value=1
-vid.preset layer=0 preset=3
-vid.fader layer=0 value=255
-vid.blend layer=0 value=4
-cue(0, 1, 0, 0, 0)
-cue(1, 0, 2, wipe_.value, beats_.value)
-cue(3, 0, 3, wipe_.value, beats_.value)
-for q in song.video.cues
-  say f"bar {q.bar + 1}, layer {q.ch + 1}: {q.do}"
-end
-```
-
-Watch layer 1 come in at bar 2 and leave at bar 4. The cell prints the list of cues.
-
-### Solid shapes
-
-```spl
-let shape_ = choice("shape_", "Object", ["CUBE", "TEAPOT", "BALL", "RING"], 1)
-let lamp = slider("lamp", "Light goes round", -180, 180, -40)
-let tilt = slider("tilt", "Look down", -30, 45, 18)
-let turns = slider("turns", "Turns in two bars", 1, 4, 1)
-```
-
-```spl
-song.init
-song.name value="ON A STAND"
-beat_under()
-motion.new slot=0 bars=2 palette=[[1, 1, 1, 3], [2, 8, 8, 14], [3, 15, 10, 4]]
-motion.bg value=1
-solid.cam key="pitch" value=tilt.value
-solid.cam key="eye" value=520
-solid.light light=0 key="az" value=lamp.value
-solid.light light=0 key="el" value=45
-solid.light light=1 key="az" value=120
-solid.light light=1 key="level" value=35
-solid.amb value=20
-solid.add kind=["CUBE", "TEAPOT", "BALL", "RING"][shape_.value] x=160 y=100 width=130 colour=168
-motion.set key="shade" value=1
-solid.spin turns=turns.value tip=0
-solid.add kind="CUBE" x=160 y=100 width=190 colour=2
-motion.set key="shade" value=2
-solid.spin turns=-1 tip=35
-motion.at value=0
-motion.air layer=0
-```
-
-Move "Light goes round" to see the shading change. [Picture programs](spl-pictures.md#solid-shapes) has the commands.
-
-### A film of three shots
-
-This cell joins the parts: a title for a bar, a road, and a solid shape from bar 5 with the road behind it.
-
-```spl
-use "neon"
-song.init
-song.name value="THREE SHOTS"
-beat_under()
-section.bars section=0 bars=8
-vid.gen layer=2 value=9
-vid.preset layer=2 preset=2
-vid.fader layer=2 value=255
-motion.new slot=1 bars=2 palette=[[1, 0, 0, 0], [2, 15, 3, 9], [3, 3, 13, 15]]
-solid.cam key="eye" value=520
-solid.add kind="TEAPOT" x=160 y=96 width=140 colour=104
-motion.set key="shade" value=1
-solid.spin turns=1 tip=10
-motion.at value=0
-motion.air layer=1
-vid.fader layer=1 value=255
-vid.blend layer=1 value=4
-vid.gen layer=0 value=7
-vid.text layer=0 value="STUDIO 88/PRESENTS"
-vid.font layer=0 value=7
-vid.look layer=0 value=0
-vid.fader layer=0 value=255
-vid.blend layer=0 value=4
-cue(0, 0, 0, 0, 0)
-cue(1, 0, 3, 24, 4)
-cue(0, 2, 0, 0, 0)
-cue(4, 1, 2, 8, 4)
-cue(7, 1, 3, 9, 4)
-```
-
-Watch the changes at bars 2, 5 and 8.
+Read `song.videoLab.next` to find the next free ID. See [Video commands](ref/cmd-video.md#video-clip) for the edits a clip can take.
 
 ## Notes
 
 - Composing a song from a genre or a motif makes scenes for that song, in place of the ones that are there.
 - Undo takes back each change to a scene.
-- The picture of a script stands on layers, not in scenes. It plays through the whole song.
+- The film export uses the same picture layers as the player at 25 frames per second.
 
 ## Related topics
 

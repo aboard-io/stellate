@@ -36,7 +36,7 @@ function changes(a, b, g, cmds) {
     if (!same(o.inserts, t.inserts)) { const e = (t.inserts || []).length - (o.inserts || []).length; say(msg('script-effects', { name: n, change: Math.sign(e) }), i, 'effects'); }
     if (out.length === from) say(msg('script-its-settings', { value: n }), i, 'mix'); });
   if (b.tracks.length < a.tracks.length) say(msg('script-removed', { count: a.tracks.length - b.tracks.length }));
-  if (!same(a.vid, b.vid) || !same(a.video, b.video)) say(msg('script-the-video'), null, 'video'); const know = new Set(['name', 'bpm', 'swing', 'key', 'scale', 'sections', 'scenes', 'tracks', 'vid', 'video', 'micro', 'tables']);
+  if (!same(a.drawings, b.drawings) || !same(a.videoLab, b.videoLab)) say(msg('script-the-video'), null, 'video'); const know = new Set(['name', 'bpm', 'swing', 'key', 'scale', 'sections', 'scenes', 'tracks', 'drawings', 'videoLab', 'micro', 'tables']);
   const more = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => !know.has(k) && !same(a[k], b[k])); if (more.length) say(msg('script-settings', { settings: window.S88L10n.list(more.map(k => settingNames[k]?.() || k)) }));
   if (!out.length && (b.tables || []).length > (a.tables || []).length) say(msg('script-wave', { name: nice(b.tables.at(-1).name || msg('script-new-wave')) }));
   if (!out.length && (b.micro || []).length > (a.micro || []).length) say(msg('script-a-design-kept-in-the-song', { name: nice(b.micro[b.micro.length - 1].name) })); return out;
@@ -47,7 +47,6 @@ async function runHere(g, src, values, mine) {
   A.U.track = Math.min(g.U.t, M.song.tracks.length - 1);
   A.U.arrange.at = g.U.k;
   // (a change to a recording works on one picture's entrance: the first of the open part, when none is chosen)
-  if (/^\s*vid\.mangle\b/m.test(src) && A.vid) { const q = A.vid.cues(M.song), ok = i => q[i] && /IN$/.test(q[i].do), v = A.vid.ui(); if (!ok(v.cue)) { const bar = g.secStart(g.U.k), i = q.findIndex((x, j) => ok(j) && x.bar >= bar); v.cue = i < 0 ? q.findIndex((x, j) => ok(j)) : i; } }
   const was = clone(M.song);
   let r;
   if (mine && src === own.get(mine)) {

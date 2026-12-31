@@ -8,6 +8,7 @@ engine as values. Nothing else edits the song. `src/stellate88/Fold.cpp` mirrors
 - **`S88Ops`**: the ops and pure functions over them.
   - `set(path, value)`, `insert(path, at, item)`, `remove(path, at)`, `move(path, at, n, to)`, `splice`
   - `apply(song, op)`, `applyAll`, `invert`, `invertAll`, `diff(a, b)`, `equal`, `clone`, `get(song, path)`, `describe(op)`
+- **`S88VideoLab`** (`video-lab.js`) validates picture tracks, sources and control addresses.
 - **`S88Schema`**: the song's shape, field by field.
   - `at(path)`: the field's type, range and default.
   - `check(song)` and `checkOp(song, op)`.

@@ -1,9 +1,0 @@
-# @title Skip first beat
-# @section Loop
-# @icon vidSkip
-# @about Start partway through the scene. Four sixteenths skip one beat.
-
-use "controls"
-let offset = slider("offset", "Skip 16ths", 0, 64, 4)
-let panel = [offset]
-vid.mangle offset=offset.value

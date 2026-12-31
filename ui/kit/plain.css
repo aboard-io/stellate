@@ -277,3 +277,16 @@
 .rg[data-part] .rg-way s:not(.ff-position) { background:var(--c) }
 .pl select[data-part] { color:var(--ink); background:var(--fx-paper) }
 :root { --portrait-ground: #4f5661; --portrait-blue: #1366cd }
+
+@font-face {font-family:VSANS; src:url('../fonts/video/ArchivoBlack-Regular.ttf')}
+@font-face {font-family:VWIDE; src:url('../fonts/video/Michroma-Regular.ttf')}
+@font-face {font-family:VSERIF; src:url('../fonts/video/PlayfairDisplay.ttf')}
+@font-face {font-family:VNEWS; src:url('../fonts/video/Oswald.ttf')}
+@font-face {font-family:VROUND; src:url('../fonts/video/VarelaRound-Regular.ttf')}
+@font-face {font-family:VSCRIPT; src:url('../fonts/video/Pacifico-Regular.ttf')}
+@font-face {font-family:VTECHNO; src:url('../fonts/video/Orbitron.ttf')}
+@font-face {font-family:VSLAB; src:url('../fonts/video/ZillaSlab-Bold.ttf')}
+@font-face {font-family:VTERMINAL; src:url('../fonts/video/VT323-Regular.ttf')}
+@font-face {font-family:VSPORT; src:url('../fonts/video/RacingSansOne-Regular.ttf')}
+@font-face {font-family:VSTENCIL; src:url('../fonts/video/SairaStencilOne-Regular.ttf')}
+@font-face {font-family:DepartureMono; src:url('../fonts/DepartureMono-Regular.woff2')}

@@ -17,21 +17,21 @@ const cap = s => { s = String(s || '').toLowerCase(); return s.charAt(0).toUpper
 function hash(s) { let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = (a * 33) ^ c; b = (b * 31) ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); }
 
 // ---- what can be put in a scene: [kind, what of it], its name, its shelf, its icon
-const GENS = { GLOBE: ['Globe', 'vidGlobe'], PLASMA: ['Plasma', 'vidWaves'], TUNNEL: ['Tunnel', 'vidSpiral'], STARS: ['Stars', 'vidSnow'], GRID: ['Road grid', 'vidRoad'], CYCLE: ['Colour cycle', 'vidLava'], CUBE: ['Cubes', 'cube16'],
+const GENS = { GLOBE: ['Globe', 'vidGlobe'], PLASMA: ['Plasma', 'vidWaves'], TUNNEL: ['Tunnel', 'vidSpiral'], STARS: ['Stars', 'vidSnow'], GRID: ['Road grid', 'vidRoad'], CYCLE: ['Colour cycle', 'vidLava'],
   SWOOP: ['Swoop', 'video:swoop'], FLARE: ['Flare', 'vidFlower'], LASER: ['Lasers', 'vidStadium'], BARS: ['Test bars', 'vidTest'], NOISE: ['Noise', 'video:noise'] };
-const KINDS = { VSE: ['Moving pattern', 'vidWaves'], CLIP: ['Clip', 'video:clip'], PHOTO: ['Photo', 'vidCapture'], MOVING: ['Moving picture', 'vidWaves'], SCENE: ['A scene', 'pVid'], SOLID3D: ['Solid', 'filmSolid'], TEXT: ['Words', 'shText'], LYRICS: ['Lyrics', 'singer'],
-  BOX: ['Box', 'shSolidBox'], CIRCLE: ['Circle', 'shSolidOval'], RING: ['Ring', 'shOval'], STAR: ['Star', 'star'], POLY: ['Hexagon', 'video:poly'], LINE: ['Beam', 'shLine'], CUBE3D: ['Cube', 'cube16'], TORUS3D: ['Doughnut', 'video:torus'],
-  SPHERE3D: ['Sphere', 'video:sphere'], PYRAMID3D: ['Pyramid', 'video:pyramid'], WAVE: ['The sound as a line', 'shCurve'], BARSEQ: ['The sound as bars', 'eqBands'] };
+const KINDS = { PATTERN: ['Moving pattern', 'vidWaves'], CLIP: ['Clip', 'video:clip'], PHOTO: ['Photo', 'vidCapture'], MOVING: ['Moving picture', 'vidWaves'], SCENE: ['A scene', 'pVid'], TEXT: ['Words', 'shText'], LYRICS: ['Lyrics', 'singer'],
+  BOX: ['Box', 'shSolidBox'], CIRCLE: ['Circle', 'shSolidOval'], RING: ['Ring', 'shOval'], STAR: ['Star', 'star'], POLY: ['Hexagon', 'video:poly'], LINE: ['Beam', 'shLine'],
+  WAVE: ['The sound as a line', 'shCurve'], BARSEQ: ['The sound as bars', 'eqBands'] };
 const LOOKS = { CHROME: 'Chrome', NEON: 'Neon', SOLID: 'Plain', SHADOW: 'Shadow', OUTLINE: 'Outline' };
-const iconOf = o => (o.kind === 'VSE' && GENS[o.gen] ? GENS[o.gen][1] : (KINDS[o.kind] || KINDS.BOX)[1]);
+const iconOf = o => (o.kind === 'PATTERN' && GENS[o.gen] ? GENS[o.gen][1] : (KINDS[o.kind] || KINDS.BOX)[1]);
 const kindOf = o => (KINDS[o.kind] || KINDS.BOX)[0];
 /** the catalogue's id of a thing that is in a scene */
-const idOf = o => o.kind + ':' + ({ VSE: o.gen, CLIP: o.clip, PHOTO: o.photo, SOLID3D: o.solid, TEXT: o.look, MOVING: o.pic, SCENE: o.scene }[o.kind] || '');
+const idOf = o => o.kind + ':' + ({ PATTERN: o.gen, CLIP: o.clip, PHOTO: o.photo, TEXT: o.look, MOVING: o.pic, SCENE: o.scene }[o.kind] || '');
 const MOVING = () => root.S88MovingPictures?.PICTURES || [];
 /** a new thing of the catalogue's id; over: more of its fields */
 function make(id, over) {
   const at = id.indexOf(':'), kind = id.slice(0, at), of = id.slice(at + 1);
-  const o = { VSE: { gen: of, name: (GENS[of] || [cap(of)])[0] }, CLIP: { clip: of, ...(/^camera:/.test(of) ? { name: root.S88RoomFilm.film(of).card.name } : {}) }, PHOTO: { photo: of, name: cap(of.replace(/\.[^.]+$/, '').replace(/-/g, ' ')) }, SOLID3D: { solid: of, name: cap(of.split('/').pop()) }, TEXT: { look: of, name: 'Words' }, MOVING: { pic: of, name: (MOVING().find(p => p.id === of) || { name: cap(of) }).name } }[kind] || { name: (KINDS[kind] || KINDS.BOX)[0] };
+  const o = { PATTERN: { gen: of, name: (GENS[of] || [cap(of)])[0] }, CLIP: { clip: of, ...(/^camera:/.test(of) ? { name: root.S88RoomFilm.film(of).card.name } : {}) }, PHOTO: { photo: of, name: cap(of.replace(/\.[^.]+$/, '').replace(/-/g, ' ')) }, TEXT: { look: of, name: 'Words' }, MOVING: { pic: of, name: (MOVING().find(p => p.id === of) || { name: cap(of) }).name } }[kind] || { name: (KINDS[kind] || KINDS.BOX)[0] };
   const made = VE().makeObject(kind, null, { ...o, ...over });
   if (kind === 'CLIP') made.name = cap(made.name);
   return made;
@@ -57,19 +57,17 @@ async function things() {
   photos = photos || fetch('photos/index.json').then(r => (r.ok ? r.json() : [])).catch(() => []);
   const list = [], add = (id, label, group, words, first) => { const o = make(id); list.push({ id, label, group, art: iconOf(o), sub: '', words, first, line: WHAT[o.kind] || '' }); };
   let n = 0;
-  for (const [g, [name]] of Object.entries(GENS)) add('VSE:' + g, name, 'Moving patterns', ['background', ...told('g.' + g)], g === 'GLOBE' || g === 'TUNNEL' ? n++ : null);
+  for (const [g, [name]] of Object.entries(GENS)) add('PATTERN:' + g, name, 'Moving patterns', ['background', ...told('g.' + g)], g === 'GLOBE' || g === 'TUNNEL' ? n++ : null);
   for (const p of MOVING()) add('MOVING:' + p.id, p.name, 'Moving pictures', ['background', 'moving']);
   for (const c of VE().BUILTIN_CLIPS) add('CLIP:' + c.id, cap(c.name), 'Clips', ['film', 'video', ...told('c.' + c.id)], c.id === 'cat' ? n++ : null);
   for (const p of await photos) add('PHOTO:' + p.file, cap(p.name), 'Photos', [p.cat, p.title, ...told('p.' + p.id)], p.id === 'city-at-night' ? n++ : null);
   for (const [l, name] of Object.entries(LOOKS)) add('TEXT:' + l, name, 'Words', ['title', 'text'], l === 'NEON' ? n++ : null);
   add('LYRICS:', 'Lyrics', 'Words', ['sing', 'karaoke'], n++);
-  for (const k of ['BOX', 'CIRCLE', 'RING', 'STAR', 'POLY', 'LINE', 'CUBE3D', 'TORUS3D', 'SPHERE3D', 'PYRAMID3D']) add(k + ':', KINDS[k][0], 'Shapes', [k], k === 'RING' ? n++ : null);
+  for (const k of ['BOX', 'CIRCLE', 'RING', 'STAR', 'POLY', 'LINE']) add(k + ':', KINDS[k][0], 'Shapes', [k], k === 'RING' ? n++ : null);
   for (const k of ['WAVE', 'BARSEQ']) add(k + ':', KINDS[k][0], 'The sound', ['scope', 'spectrum', 'music'], n++);
-  const L = root.S88SolidLib;
-  for (const s of (L ? L.items() : [])) add('SOLID3D:' + s.id, cap(s.name), 'Solids: ' + s.folder.toLowerCase(), [s.tags || '', '3d'], s.id === 'CREATURES/DUCK' ? n++ : null);
   return current(catalogue = list);
 }
-const WHAT = { VSE: 'Fills the picture and moves by itself.', MOVING: 'Fills the picture and moves by itself.', CLIP: 'A short film, round and round.', PHOTO: 'Fills the picture.', SOLID3D: 'A solid thing that turns.', TEXT: 'Your own words.', LYRICS: 'The words the song sings, as it sings them.',
+const WHAT = { PATTERN: 'Fills the picture and moves by itself.', MOVING: 'Fills the picture and moves by itself.', CLIP: 'A short film, round and round.', PHOTO: 'Fills the picture.', TEXT: 'Your own words.', LYRICS: 'The words the song sings, as it sings them.',
   WAVE: 'Draws the sound as it plays.', BARSEQ: 'Low notes at the left, high at the right.' };
 
 // ---- the changes between scenes
@@ -100,9 +98,9 @@ function shown(o, fresh) {
   if (o.kind === 'LYRICS') return { ...o, kind: 'TEXT', text: 'La la la', ...at({ y: 50, scale: 200, opacity: 100 }) };
   if (o.kind === 'TEXT') { const text = fresh ? 'Words' : o.text; return { ...o, text, ...at({ x: 50, y: 50, rot: 0, opacity: 100, scale: Math.max(60, Math.min(260, 1900 / Math.max(5, String(text).length))) }) }; }
   if (o.kind === 'BARSEQ') return { ...o, ...at({ y: 50, scale: 150, opacity: 100 }) };
-  if (fresh) return o.kind === 'VSE' && o.gen === 'STARS' ? { ...o, ...at({ scale: 300, opacity: 100 }) } : o;
+  if (fresh) return o.kind === 'PATTERN' && o.gen === 'STARS' ? { ...o, ...at({ scale: 300, opacity: 100 }) } : o;
   // (one that is in a scene is shown as itself: a film whole, however small it is there or dim it begins)
-  if (/^(VSE|CLIP|PHOTO|MOVING|SCENE)$/.test(o.kind)) return { ...o, keys: null, ...at({ x: 50, y: 50, w: 100, h: 100, rot: 0, opacity: 100, scale: o.gen === 'STARS' ? 300 : 100 }) };
+  if (/^(PATTERN|CLIP|PHOTO|MOVING|SCENE)$/.test(o.kind)) return { ...o, keys: null, ...at({ x: 50, y: 50, w: 100, h: 100, rot: 0, opacity: 100, scale: o.gen === 'STARS' ? 300 : 100 }) };
   if (o.kind === 'WAVE') return { ...o, ...at({ x: 50, y: 50, w: 100, h: 70, scale: 100, opacity: 100 }) };
   if (o.kind === 'BOX') return { ...o, keys: null, ...at({ x: 50, y: 50, w: 64, h: 64, rot: 0, scale: 100, opacity: 100 }) };
   if (o.kind === 'RING' || o.kind === 'CIRCLE') return { ...o, keys: null, ...at({ x: 50, y: 50, w: 84, h: 84, scale: 100, opacity: 100 }) };

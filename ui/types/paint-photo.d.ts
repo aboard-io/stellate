@@ -40,7 +40,7 @@ interface PaintPhotoMaths {
   spread(pal: number[], first?: number, last?: number): number;
   quantise(rgba: ArrayLike<number>, W: number, H: number, pal: number[], o?: { dither?: number; first?: number; last?: number; spread?: number }): Uint8Array;
   /** indexed pixels as RGBA in their palette's colours */
-  rgbaOf(px: ArrayLike<number>, pal: number[]): Uint8ClampedArray;
+  rgbaOf(px: ArrayLike<number>, pal: number[],out?:Uint8ClampedArray): Uint8ClampedArray;
   /** a picture's pixels in palette `from` as the entries of `to` that look nearest */
   remap(px: ArrayLike<number>, W: number, H: number, from: number[], to: number[], o?: { dither?: number; first?: number; last?: number; keep?: number | boolean }): Uint8Array;
   /** the retouches on the scaled photo */
@@ -58,6 +58,8 @@ interface PaintPhotoApi {
   maths: PaintPhotoMaths;
   /** the photo held (the session's; null: none) and its name */
   src: PhotoImage | null; name: string;
+  disk?: Map<string, {name:string, read:()=>PhotoImage|null}>;
+  pickFile?: ()=>void;
   /** the hook the screen fills: a picked file's bytes decoded (the browser's decoder); null where there is none */
   decode: ((f: { name: string; base64: string }) => Promise<PhotoImage | null>) | null;
   OWN: string[]; SETTINGS: PhotoSetting[];

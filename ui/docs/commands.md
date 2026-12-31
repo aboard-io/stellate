@@ -141,7 +141,7 @@ Table: First parts of command names
 | `mix.`, `bus.` | The mix and its buses | [Mix](ref/cmd-mix.md) |
 | `lane.`, `auto.` | Changes over time | [Automation](ref/cmd-automation.md) |
 | `mangle.` | Changes to notes while they play | [Mangle](ref/cmd-mangle.md) |
-| `vid.`, `motion.`, `paint.` | Pictures | [Video](ref/cmd-video.md), [Motion](ref/cmd-motion.md), [Paint](ref/cmd-paint.md) |
+| `video.`, `motion.`, `paint.` | Pictures | [Video](ref/cmd-video.md), [Motion](ref/cmd-motion.md), [Paint](ref/cmd-paint.md) |
 
 [Index of SPL words](ref/index-spl.md) lists every command, function and block word in the order of the alphabet.
 

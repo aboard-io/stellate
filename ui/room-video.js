@@ -13,6 +13,7 @@
     { h, icon, choice, menu } = P;
   const msg = window.S88L10n.t,
     Units = window.S88Units;
+  /** @param {number} v @param {number} lo @param {number} hi */
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const PHONE = matchMedia('(max-width: 820px)');
   // What each setting is called. The keys are the song's own and stay as they are.
@@ -515,7 +516,7 @@
       const o = t.card
         ? VP.make('CLIP:' + t.card.ref, { name: t.card.name, secs: t.card.secs })
         : VP.make(t.id);
-      const back = ['CLIP', 'PHOTO', 'VSE'].includes(o.kind);
+      const back = ['CLIP', 'PHOTO', 'PATTERN'].includes(o.kind);
       const order = back ? [3, 2, 1, 0] : [0, 1, 2, 3];
       const free = order.find(l => !overlaps(sc, l, at, to).length);
       // The opening song already uses all four layers. Keep both pictures reachable.
@@ -1208,7 +1209,7 @@
       settling = false;
     /** the picture is as wide and as high as the film: wide, upright or square */
     const shaped = () => {
-      const [w, h] = VE.sizeOf(project().shape);
+      const [w, h] = S().videoLab?.tracks.length ? window.S88Pictures.size(S().videoLab.shape,1280) : VE.sizeOf(project().shape);
       if (stage.width === w && stage.height === h) return;
       stage.width = w;
       stage.height = h;
@@ -1321,6 +1322,7 @@
     const LANE = 48;
     const X = bar => labelWidth + bar * st.wide;
     const seek = (bar, reveal = true) => {
+      window.S88Pictures?.seek(stage);
       st.bar = clamp(bar, 0, all() - 1e-3);
       // The transport takes whole bars. The editor keeps the exact beat.
       if (g.playing()) g.goBar(Math.floor(st.bar));
@@ -1794,6 +1796,7 @@
       paint,
       close() {
         gone = true;
+        window.S88Pictures?.close(stage);
         if (hand) Hold.cancel();
         // (a dial's drag as well: it goes with the room, and its end is not heard)
         P.dragging = false;

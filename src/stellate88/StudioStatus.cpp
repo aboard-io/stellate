@@ -291,7 +291,6 @@ template <class Out> void Studio::tell(Out& o) const {
     truth(",\"stutter\":", s.stutter);
     field(",\"reduction\":", s.reduction);
     field(",\"healed\":", float(s.healed));
-    o.option(s.vidModOn, "vidMod", [&] { list("", s.vidMod, 32); });
     { // ---- MXA-88 hook: the MIX page's bands and master meters; the TRANSITION (`remix`)
         const MixStatus& m = s.mix;
         const auto nth = [&](const char* k, float v, int n) { o += k; o.nth(v, n); };

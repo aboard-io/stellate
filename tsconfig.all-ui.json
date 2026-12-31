@@ -34,7 +34,6 @@
     "ui/s88engine.js",
     "ui/s88fit.js",
     "ui/s88fit-drums.js",
-    "ui/vse88.js",
     "ui/worklet.js",
     "ui/types/worklet.d.ts",
     "ui/sw.js",

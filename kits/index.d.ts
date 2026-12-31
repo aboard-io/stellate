@@ -8,7 +8,6 @@ import * as InstrumentKit from './instrument-kit/index.js';
 import * as ModelKit from './model-kit/index.js';
 import * as EffectKit from './effect-kit/index.js';
 import * as ModKit from './mod-kit/index.js';
-import * as VideoKit from './video-kit/index.js';
 import * as AtlasKit from './atlas-kit/index.js';
 import * as ControlKit from './control-kit/index.js';
 import * as RoomKit from './room-kit/index.js';
@@ -36,7 +35,6 @@ export {
   ModelKit,
   EffectKit,
   ModKit,
-  VideoKit,
   AtlasKit,
   ControlKit,
   RoomKit,
@@ -122,7 +120,6 @@ export declare const KIT_IDS: readonly [
   'model-kit',
   'effect-kit',
   'mod-kit',
-  'video-kit',
   'atlas-kit',
   'control-kit',
   'room-kit',

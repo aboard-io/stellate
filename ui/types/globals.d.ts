@@ -140,10 +140,6 @@ declare var S88Glitches: {
 declare var S88SoundCarry: S88SoundCarryApi;
 declare var S88Rehearsal: S88RehearsalApi;
 declare var S88Web: S88WebApi | undefined;
-/** the VSE-88's calls (ui/os/video/vse.js) */
-declare var S88Vse: S88VseApi;
-/** the VSE-88's module factory, once ui/vse88.js has loaded */
-declare var VSE88: VseFactory | undefined;
 /** the plugin's web view (JUCE), only there */
 declare var __JUCE__: JuceGlobal | undefined;
 /** CPU A's natives, only on the native machine */

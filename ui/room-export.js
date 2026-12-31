@@ -113,7 +113,7 @@ if (window.S88Rooms) window.S88Rooms.made.export = async (el, g) => {
   const stop = () => { if (!job) return; job.stop = true; job.off.abort(); if (C.when('song.exportStop')) C.exec('song.exportStop'); };
   /** the song's video with its sound: every frame drawn at the bar the sound is at, as fast as it can be */
   async function film(mine, r0, tell) {
-    tell(0, msg('export-stage-loading-the-video')); await window.S88Rooms.need('os/host/encoder.js'); g.X.videoMods(); for (let i = 0; i < 200 && !ready(); ++i) { if (mine.stop) return null; await wait(100); } if (mine.stop) return null; if (!ready()) throw new Error(msg('export-the-video-did-not-load'));
+    tell(0, msg('export-stage-loading-the-video')); const rooms=window.S88Rooms; if(!rooms) throw Error(msg('export-the-video-did-not-load')); await rooms.need('os/host/mkv.js'); await rooms.need('os/host/encoder.js'); g.X.videoMods(); for (let i = 0; i < 200 && !ready(); ++i) { if (mine.stop) return null; await wait(100); } if (mine.stop) return null; if (!ready()) throw new Error(msg('export-the-video-did-not-load'));
     const song = JSON.parse(JSON.stringify(S())), a = r0.range === 'song' ? 0 : o.from - 1, b = r0.range === 'song' ? all() : o.to, proj = A.film.cut(song, JSON.parse(JSON.stringify(window.S88Video.project())), a, b), t0 = secs(a), at = Float64Array.from({ length: Math.round((b - a) * 16) + 1 }, (_, i) => barSecs(song, a + i / 16) - t0); // (as they are now, like the sound: the song can be changed meanwhile)
     let { blob, error, name: wav } = await X.ask({ ...r0, mix: true, stems: false, midi: '', format: '24', rate: 48000 }, { keep: true, progress: p => tell(p * 0.3, msg('export-stage-making-the-sound')) }); if (error) throw new Error(error); if (!blob || mine.stop) return null;
     // Release the raw WAV blob and buffer immediately after decoding so they do not coexist with video encoding.
@@ -122,20 +122,21 @@ if (window.S88Rooms) window.S88Rooms.made.export = async (el, g) => {
     let L = au.getChannelData(0), R = au.numberOfChannels > 1 ? au.getChannelData(1) : L;
     // SCENE references another entry in this same list, including scenes
     // beyond the last bar that only appear inside other scenes.
-    const FPS = song.optics?.raster?.on || proj.scenes.some(sc => sc.objects?.some(o =>
+    const FPS = song.videoLab?.tracks.length || song.optics?.raster?.on || proj.scenes.some(sc => sc.objects?.some(o =>
       /^(?:camera|scope|synth):/.test(o.clip) || o.fx?.some(f => /^(?:scope|synth):/.test(f.with?.clip)))) ? 25 : 30;
-    const block = 48000 / FPS, n = Math.ceil(au.length / block), over = A.film.held(proj, b, Math.max(0, n / FPS - at.at(-1)) * (song.bpm || 120) / 240); if (mine.stop) { au = L = R = null; return null; }
-    const [W, H] = window.S88VideoEngine.sizeOf(proj.shape), enc = await window.S88Host.encoder({ w: W, h: H, fps: FPS, rate: 48000, scale: 1, format: o.videoFormat || 'auto', asBlob: true }); if (enc.why) throw new Error(enc.why); if (mine.stop) { au = L = R = null; enc.close(); return null; }
+    const plan = window.S88Mkv.plan({bpm:song.bpm,bars:b-a,fps:FPS});
+    const block = plan.at(1), n = Math.ceil(au.length / block), over = A.film.held(proj, b, Math.max(0, n / FPS - at.at(-1)) * (song.bpm || 120) / 240); if (mine.stop) { au = L = R = null; return null; }
+    const [W, H] = song.videoLab?.tracks.length ? window.S88Pictures.size(song.videoLab.shape) : window.S88VideoEngine.sizeOf(proj.shape), enc = await window.S88Host.encoder({ w: W, h: H, fps: FPS, rate: 48000, scale: 1, format: o.videoFormat || 'auto', asBlob: true }); if (enc.why) throw new Error(enc.why); if (mine.stop) { au = L = R = null; enc.close(); return null; }
     const VE = window.S88VideoEngine, cv = document.createElement('canvas'), c = cv.getContext('2d', { willReadFrequently: true }); cv.width = W; cv.height = H;
     const v = g.X.film, clock = x => barSecs(song, Math.min(x, b)) + Math.max(0, x - b) * 240 / (song.bpm || 120); let q = 0, missing = false;
     const draw = async (k, bar, l, r) => { let e = 0; for (let i = 0; i < l.length; i += 4) e = Math.max(e, Math.abs(l[i]), Math.abs(r[i])); await VE.exactFrame(proj, { song, making: true, signal: mine.off.signal, reset: k === 0, secs: clock, selScene: 0, selObjId: '', scrubFrac: 0, syncPlayhead: true, playing: true, songBar: bar, previewTrans: null, lyrics: window.S88Video.lyrics(song, Math.min(bar, b - 0.001)), audio: { cv: window.S88NewSchool.clock(song, Math.min(bar, b - 0.001)), level: clamp(e, 0, 1), scope: l, bins: bands(l), bpm: song.bpm } }, cv); };
     const stopListening = FPS === 25 && window.S88VideoListen.print(song, L, R, t0, r0.tail);
     v.on = true; // (the pictures have one clock. It is the film's until the film is done, so the drawer's stage waits)
     try {
-      for (let i = 0; (missing = !proj.scenes.map(x => VE.sceneReady(x)).every(Boolean)) && i < 200; ++i) { if (mine.stop) return null; tell(0.3, msg('export-stage-loading-the-pictures')); await wait(100); }
+      for (let i = 0; (!song.videoLab?.tracks.length || window.S88Pictures.needsFilm(song.videoLab)) && (missing = !proj.scenes.map(x => VE.sceneReady(x)).every(Boolean)) && i < 200; ++i) { if (mine.stop) return null; tell(0.3, msg('export-stage-loading-the-pictures')); await wait(100); }
       if (mine.stop) return null;
       for (let k = 0; k < n; ++k) { if (mine.stop) return null; const t = k / FPS; while (q < at.length - 2 && at[q + 1] <= t) q++; const rest = t - at.at(-1), bar = rest < 0 ? Math.min(b - 0.001, a + (q + clamp((t - at[q]) / (at[q + 1] - at[q] || 1), 0, 1)) / 16) : Math.min(b + over - 0.001, b + rest * (song.bpm || 120) / 240); // (after its last bar the music rings, and the last picture goes on under it)
-        const l = new Float32Array(block), r = new Float32Array(block); l.set(L.subarray(k * block, (k + 1) * block)); r.set(R.subarray(k * block, (k + 1) * block));
+        const l = new Float32Array(block), r = new Float32Array(block); l.set(L.subarray(plan.at(k), plan.at(k+1))); r.set(R.subarray(plan.at(k), plan.at(k+1)));
         await draw(k, bar, l, r); if (mine.stop) return null; enc.frame(new Uint8Array(c.getImageData(0, 0, W, H).data.buffer), k); enc.audio(l, r); await enc.ready(); if (k % 10 === 0) tell(0.3 + 0.7 * k / n, msg('export-stage-drawing-the-video')); }
       if (stopListening) stopListening();
       // Release decoded stereo PCM before container finalization.
@@ -143,7 +144,7 @@ if (window.S88Rooms) window.S88Rooms.made.export = async (el, g) => {
       if (mine.stop) return null;
       const out = await enc.end(n * 1000 / FPS), name = wav.replace(/\.\w+$/, '') + '.' + out.ext; if (mine.stop) return null; const file = out.blob || new Blob([out.bytes], { type: out.mime }); window.S88Host.download(name, file, out.mime); return { name, blob: file, frames: n, missing };
     } catch (e) { if (mine.stop) return null; throw e; // (stopped in the middle of a picture)
-    } finally { if (stopListening) stopListening(); au = L = R = null; v.on = false; enc.close(); }
+    } finally { if (stopListening) stopListening(); au = L = R = null; v.on = false; if(song.videoLab) window.S88Pictures.close(cv); enc.close(); }
   }
   const ready = () => !!(window.S88Video && window.S88VideoEngine && window.S88NewSchool && (() => { try { return window.S88Video.project().scenes.length; } catch (e) { return 0; } })()), barSecs = (s, bar) => { const m = M.tempoMap(s); return m ? bar >= all() ? m.secs : m.at(bar * 16) : bar * 240 / (s.bpm || 120); };
 
@@ -168,7 +169,11 @@ if (window.S88Rooms) window.S88Rooms.made.export = async (el, g) => {
         (o.als || o.dawproject) && o.devices==='plugins' ? h('p',{class:'ex-sub'},msg('export-install-plugins')) : '',
         o.midi ? line(msg('export-written-as'), choice(msg('export-written-as'), [['midi', msg('export-midi')], ['xml', msg('export-musicxml')], ['both', msg('export-both')]], o.as, v => put({ as: v }))) : '', o.midi && o.as !== 'xml' ? line(msg('export-midi-files'), choice(msg('export-midi-files'), [[false, msg('export-one')], [true, msg('export-one-each')]], o.split, v => put({ split: v }))) : '',
         o.midi ? line(msg('export-the-notes'), choice(msg('export-the-notes'), [...(web ? [['played', msg('export-as-played')]] : []), ['written', msg('export-as-written')]], o.midi, v => put({ midi: v }))) : '',
-        o.video ? line(msg('video-shape'), choice(msg('video-shape'), [['WIDE', msg('video-shape-wide')], ['TALL', msg('video-shape-tall')], ['SQUARE', msg('video-shape-square')]], (S().film || {}).shape || 'WIDE', v => g.act('film.shape', { shape: v }))) : '',
+        o.video ? line(msg('video-shape'), choice(msg('video-shape'), [['WIDE', msg('video-shape-wide')], ['TALL', msg('video-shape-tall')], ['SQUARE', msg('video-shape-square')]], S().videoLab?.tracks.length
+          ? (S().videoLab?.shape||'wide').toUpperCase() : (S().film || {}).shape || 'WIDE',
+          v => S().videoLab?.tracks.length
+            ? window.S88C.exec('video.set',{address:'vid.lab.shape',value:String(v).toLowerCase()})
+            : g.act('film.shape', { shape: v }))) : '',
         o.video ? line(msg('export-video-format'), choice(msg('export-video-format'), [['auto', msg('export-auto')], ['mp4', msg('export-mp4')], ['webm', msg('export-webm')]], o.videoFormat || 'auto', v => put({ videoFormat: v }))) : '');
       where.replaceChildren(h('h3', null, msg('export-which-bars')), label, strip(), h('div', { class: 'ex-nums' }, h('button', { type: 'button', class: 'pl-b', 'data-k': 'exall', 'aria-pressed': String(whole()), onclick: () => put({ from: 1, to: all() }) }, msg('export-whole-song')), h('button', { type: 'button', class: 'pl-b', 'data-k': 'ex30', 'aria-pressed': String(!whole() && short().from === o.from && short().to === o.to), onclick: () => put(short()) }, msg('export-thirty-seconds')), num(msg('export-from-bar'), 'from', 1, all()), num(msg('export-to-bar'), 'to', 1, all())));
       sound.classList.toggle('off', noSound); sound.replaceChildren(h('h3', null, msg('export-sound')), line(msg('export-quality'), choice(msg('export-quality'), [['16', msg('export-16-bit')], ['24', msg('export-24-bit')], ['32f', msg('export-32-bit')]], o.format, v => put({ format: v }))), line(msg('export-rate'), choice(msg('export-rate'), [[44100, msg('export-44-1-khz')], [48000, msg('export-48-khz')], [96000, msg('export-96-khz')]], o.rate, v => put({ rate: v }))), line(msg('export-the-end'), choice(msg('export-the-end'), [[0, msg('export-cut')], [10, msg('export-rings10')], [30, msg('export-rings30')]], o.tail, v => put({ tail: v }))),

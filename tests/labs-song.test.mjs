@@ -127,7 +127,7 @@ Object.assign(global,{
   S88ModLive:{each(){}},
   S88Surface:{page:{g:{movers:{drag},color:(/** @type {number} */ i)=>['#333','#b70','#079'][i]}}},
 });
-for(const f of ['music-labels','kit/plain','kit/typed','kit/drum-icons','kit/synth-icons','kit/lfo-shape','mod-bar']) require('../ui/'+f+'.js');
+for(const f of ['music-labels','kit/plain','surface-kit','kit/typed','kit/drum-icons','kit/synth-icons','kit/lfo-shape','mod-bar']) require('../ui/'+f+'.js');
 for (const file of ['fx-shapes','widgets','fx-labs','fx-face']) require('../ui/kit/'+file+'.js');
 require('../ui/mod-table.js');
 const {S88:M,S88Doc:D,S88C:C,S88Labs:B,S88FxFace:defs} = window;

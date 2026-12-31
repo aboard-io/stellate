@@ -63,7 +63,7 @@ Table: Arguments of auto.add
 | `track` | whole number | No |  |  | The track, counted from 0. Without it, the lane is for the selected track. The settings of the whole song do not use it. |
 | `bus` | whole number | No |  |  | The bus, from 0. |
 | `pad` | whole number | No |  |  | The pad of a drum track, 0 to 7, when the lane is for one drum alone. Without it, the lane is for the whole track. |
-| `param` | string | No |  |  | The setting. For a track: `"cutoff"`, `"res"`, `"drive"`, `"fenv"`, `"glide"`, `"width"`, `"level"`, `"pan"` or `"send"`. For the song: `"bpm"`, `"swing"`, `"master"`, `"vid.hue"` or `"vid.bright"`. Without it, the setting is `"cutoff"`. |
+| `param` | string | No |  |  | The setting. For a track: `"cutoff"`, `"res"`, `"drive"`, `"fenv"`, `"glide"`, `"width"`, `"level"`, `"pan"` or `"send"`. For the song: `"bpm"`, `"swing"`, `"master"`. Without it, the setting is `"cutoff"`. |
 | `module` | string | No |  |  | The part of the song the lane is in when it is no track: `"master"`, a bus or a send. |
 | `label` | string | No |  |  | A name for the lane, up to 24 characters. Without it, the name is the track and the setting. |
 | `low` | number | No |  |  | The value of the setting where the lane is at 0. Without it, the lane covers the range the setting has. |
@@ -305,7 +305,7 @@ auto.rec on=1
 
 The song does not change.
 
-See also: [`auto.add`](cmd-automation.md#auto-add), [Playing live](../live.md).
+See also: [`auto.add`](cmd-automation.md#auto-add).
 
 ## auto.remove
 
@@ -440,7 +440,7 @@ lane.automate track=2 target="CUTOFF"
 song.tracks[2].patterns[0].lanes length: was 0, now 1
 ```
 
-See also: [`lane.add`](cmd-automation.md#lane-add), [`auto.add`](cmd-automation.md#auto-add), [Automation](../automation.md).
+See also: [`lane.add`](cmd-automation.md#lane-add), [`auto.add`](cmd-automation.md#auto-add).
 
 ## lane.clear
 

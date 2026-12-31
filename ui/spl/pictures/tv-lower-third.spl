@@ -35,4 +35,3 @@ settle(139, y + 18, -310, 2, speed.value)
 fittedline(station.value, "SPORT", 253, y + 18, 10, 48, 7)
 settle(253, y + 18, -310, 2, speed.value)
 motion.at value=0
-motion.air layer=0 key=true

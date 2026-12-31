@@ -205,6 +205,11 @@ const remapNames = (s, map, room = s) => { // (room: the song with what the mach
     }
     return { ...v, moves };
   };
+  if (s.videoLab) {
+    const lab = root.S88VideoLab || require('./video-lab.js');
+    const next = lab.remap(s.videoLab, map);
+    if (!O.equal(next, s.videoLab)) ops.push(O.set(['videoLab'], next));
+  }
   const raster=s.optics?.raster;
   if (raster) {
     const next=follow(raster);
@@ -250,8 +255,8 @@ const remapNames = (s, map, room = s) => { // (room: the song with what the mach
   const parts = (/** @type {Path} */ path) => (O.get(s, path) || []).forEach((/** @type {any} */ p, /** @type {number} */ k) => { if (!(p?.voice >= 0)) return; const n = map(p.voice); if (n !== p.voice) ops.push(O.set(path.concat(k, 'voice'), n < 0 ? undefined : n)); });
   parts(['labs', 'builder', 'parts']);
   s.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => { if (map(t) >= 0 && tr.host?.id === 'builder') parts(T(t, 'host', 'state', 'parts')); });
-  one(['remix', 'target']); one(['tapeTable', 'from']); one(['video', 'kara', 't']);
-  (s.video?.motion || []).forEach((/** @type {any} */ x, /** @type {number} */ k) => x && one(['video', 'motion', k, 'track']));
+  one(['remix', 'target']); one(['tapeTable', 'from']);
+  (s.drawings?.motion || []).forEach((/** @type {any} */ x, /** @type {number} */ k) => x && one(['drawings', 'motion', k, 'track']));
   (s.loops || []).forEach((/** @type {any} */ _, /** @type {number} */ k) => one(['loops', k, 'track']));
   // the band that wrote it: who plays each part, who came later, and the layers over a part
   list(['band', 'members'], x => (x >= 0 ? map(x) : x));
@@ -303,8 +308,8 @@ E.leaveRoom = s => {
 // Shared by commands which can remove a track, including a generated voice
 // or a seated player. follows and remapScenes also repair references to it.
 E.removeTrackWrites = ['tracks', 'scenes', 'sections', 'zones', 'transformLinks', 'automation',
-  'buses.*.inserts', 'mix.inserts', 'loss.*.inserts', 'film', 'optics', 'score', 'labs.builder',
-  'remix.target', 'tapeTable.from', 'video', 'loops.*.track', 'band'];
+  'buses.*.inserts', 'mix.inserts', 'loss.*.inserts', 'film', 'videoLab', 'optics', 'score', 'labs.builder',
+  'remix.target', 'tapeTable.from', 'drawings', 'loops.*.track', 'band'];
 E.removeTrack = (s, i) => {
   if (s.tracks.length <= 1 || !s.tracks[i]) return [];
   /** @param {number} t */

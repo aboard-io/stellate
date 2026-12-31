@@ -1,9 +1,5 @@
-// STELLATE 88 core: the DVE's maths (docs/STELLATE88.md 43.18). A picture (PAINT's brush; later a channel of the
-// VSE-88) turned about X, Y and Z, moved in X, Y and Z and seen in perspective, as a broadcast digital video effect
-// did it and as the paint programs of 1988 moved a brush through an animation, with its trails. Integers only: the
-// angles are 1024ths of a turn, the sines Q12 from a table, and every product and quotient is exact (each below 2^53,
-// a quotient of exact integers floored), so the same pose makes the same pixels in every browser, and the chip's C++
-// can make them bit for bit. Pure: bitmaps in (os/app/raster.js's { w, h, px }), changed in place.
+// Paint brush transforms. Angles use 1024 steps per turn and Q12 sines.
+// Each operation updates the supplied indexed bitmap in place.
 // Defines window.S88Dve (and module.exports in node).
 (function (root) {
 'use strict';

@@ -28,7 +28,7 @@ const strip = (/** @type {string} */ src) => src.replace(/\/\*[\s\S]*?\*\/|\/\/[
 /** the reaches that are not allowed, as 'file -> product Global' */
 export function reaches() {
   const src = new Map(), def = new Map();
-  for (const f of files()) if (/^ui\/.*\.js$/.test(f) && !/^ui\/(vendor\/|lib\/(?:excalibur|rapier)\/|s88engine|vse88\.js)/.test(f)) src.set(f, strip(fs.readFileSync(path.join(ROOT, f), 'utf8')));
+  for (const f of files()) if (/^ui\/.*\.js$/.test(f) && !/^ui\/(vendor\/|lib\/(?:excalibur|rapier)\/|s88engine)/.test(f)) src.set(f, strip(fs.readFileSync(path.join(ROOT, f), 'utf8')));
   // Scan ui/os/packages.json in runtime load order first so canonical OS exports (e.g. S88Web in ui/web-backend.js)
   // are not shadowed alphabetically by iframe wrappers (e.g. ui/kernel.js).
   const pkgPath = path.join(ROOT, 'ui/os/packages.json');

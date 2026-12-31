@@ -365,10 +365,21 @@ From the top of `tools/piano_measure.mjs`:
 
 ## 8. MODEL GRAND: the modelled grand
 
-`src/stellate88/Piano.cpp` (with `Piano.h`) is the operator kind PIANO, models GRAND, UNA CORDA, GRAND 2 and GRAND 3
-(the last two the same model fitted to two other recorded grands: section 9.14). The factory patch
-MODEL GRAND (KEYS) is that operator alone, no samples, no filter, the track's `Soundboard.h` for the other strings
-(`sympathy` 30, `board` 0). CONCERT GRAND is unchanged.
+The PIANO operator in `src/stellate88/Piano.cpp` shares a hammer, string solver and
+`PianoField.h` between two scales. Wave 0 plays Grand 3 and wave 1 recalls its soft pedal.
+The earlier grands in section 9.14 remain available to the fitting tools.
+
+Wave 2 plays the upright. The hand-written section of `PianoProfiles.h` follows the fitted tables.
+It shortens the speaking lengths and moderates the resulting bass stretch to about −38 cents
+at A0. The small vertical board has eight low modes and four shorter resonances from 367 to
+701 Hz. The direct hammer drive into these modes fades below C3 and tapers off in the treble.
+Felt mutes the rear string lengths. The over-dampers grip near the top bearing, and CC64
+controls the lift of the sympathetic strings continuously through the MIDI hold threshold.
+
+Both upright patches use that scale and its output regulation. Spread sets the distance
+between strings in a course, with a small residual beat at zero. Each wire keeps its own
+polarisation split. The honky-tonk opens out the unisons and hardens the hammer. The
+original STRUCK operator remains available to songs that specify it directly.
 
 ### 8.1 What it computes
 

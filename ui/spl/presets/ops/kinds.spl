@@ -320,7 +320,7 @@ push(presets, op({
 push(presets, op({
   name: "Worn upright", cat: "Operators", group: "Piano",
   about: "The modeled piano, thinner and out of tune.",
-  op: {type: "PIANO", wave: 0, vel: 0, pos: 80, posY: 40, posZ: 90, detune: 40, damp: 30, snap: 80, sub: 40},
+  op: {type: "PIANO", wave: 2, dens: 50, vel: 0, pos: 80, posY: 40, posZ: 90, detune: 40, damp: 30, snap: 80, sub: 40},
 }))
 
 # ---- WIND: a saxophone simulated (docs/WIND.md); the model is the size: 0 soprano, 1 alto, 2 tenor, 3 baritone
@@ -597,9 +597,9 @@ push(presets, op({
 }))
 
 push(presets, op({
-  name: "Upright piano", cat: "Operators", group: "Struck",
+  name: "Upright piano", cat: "Operators", group: "Piano",
   about: "A modeled upright.",
-  op: {type: "STRUCK", wave: 16, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0},
+  op: {type: "PIANO", wave: 2, detune: 0, dens: 50, sub: 0, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0},
 }))
 
 push(presets, op({

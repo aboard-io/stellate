@@ -1,4 +1,4 @@
-// PAINT, the VSE-88's paint program (docs/STELLATE88.md 43.18): the raster (ui/os/app/raster.js), the DVE's maths
+// Paint tools (docs/STELLATE88.md 43.18): the raster (ui/os/app/raster.js), the DVE's maths
 // (ui/os/app/dve.js) and the program's model and commands (ui/os/app/paint.js).
 
 /** a bitmap of palette indexes, a row after another */
@@ -50,7 +50,7 @@ interface S88DveApi {
 declare var S88Dve: S88DveApi;
 
 /** PAINT's screen state (U.paint) */
-interface PaintUi { stencil?: number[]; slot: number; frame: number; tool: string; fg: number; bg: number; brush: number; mode: number; opt: Record<string, Record<string, number>> & { CYCLE?: PaintCycleUi; TEXT?: { words?: string } & Record<string, number> } }
+interface PaintUi { onion?: boolean; stencil?: number[]; slot: number; frame: number; tool: string; fg: number; bg: number; brush: number; mode: number; opt: Record<string, Record<string, number>> & { CYCLE?: PaintCycleUi; TEXT?: { words?: string } & Record<string, number> } }
 /** what a tool is given */
 interface PaintTrail { x?: number; y?: number; travel: number; stamps: number }
 interface PaintCtx { trail?: PaintTrail; sequence?: RasterBrush[]; fg: number; bg: number; brush: RasterBrush; mode: RasterMode; R: S88RasterApi; DV: S88DveApi; pal: number[]; opt: Record<string, number>; W: number; H: number; frame: number }

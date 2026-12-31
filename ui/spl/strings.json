@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10998,
+ "count": 10709,
  "strings": [
   {
    "id": "001698d357",
@@ -472,14 +472,6 @@
    ]
   },
   {
-   "id": "018316171f",
-   "text": "Set hands to 3 for three clockwise blades. Change it to -3 to reverse them.",
-   "at": [
-    "wipes/146-clock:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "01839e3986",
    "text": "Kick on one and three, snare on two and four.",
    "at": [
@@ -875,14 +867,6 @@
    ]
   },
   {
-   "id": "0297b7775f",
-   "text": "Each tile opens from its own centre. Change columns to 8 for five rows of eight squares.",
-   "at": [
-    "wipes/324-matrix-squares:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "029ce6b2ed",
    "text": "An usul is more than a number of beats: it is which hand falls where.",
    "at": [
@@ -926,14 +910,6 @@
    "at": [
     "libraries/euro-sound:368 @module about"
    ]
-  },
-  {
-   "id": "02d0de8a44",
-   "text": "The top line arrives first. Multiply before dividing to keep the intermediate shades.",
-   "at": [
-    "wipes/02-down:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "02d756204d",
@@ -1132,14 +1108,6 @@
    ]
   },
   {
-   "id": "0393e17912",
-   "text": "Keep the repeat and turn off its changes.",
-   "at": [
-    "clip-mangles/19-fixed:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "039ede07f2",
    "text": "This tune uses five of the seven numbers. Tunes on five notes are common in China, and in much of the world.",
    "at": [
@@ -1173,14 +1141,6 @@
    "at": [
     "libraries/west200-generators:77 @module"
    ]
-  },
-  {
-   "id": "03b8e40696",
-   "text": "Two turns of a wave make four leaves after ABS folds it. Try a frequency of 3.",
-   "at": [
-    "wipes/136-clover:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "03b95ade7b",
@@ -1300,6 +1260,13 @@
    "text": "Pull Bass Level down to between 64 and 76. Listen for a firm low end that leaves the snare clear.",
    "at": [
     "studios/prod-gain:13 pr_set(ask)"
+   ]
+  },
+  {
+   "id": "04209ee721",
+   "text": "THANK YOU",
+   "at": [
+    "songs/quarterly-results:178 film_title(title)"
    ]
   },
   {
@@ -1521,19 +1488,18 @@
    ]
   },
   {
+   "id": "04e8767b1c",
+   "text": "THE ANSWER / VIOLIN",
+   "at": [
+    "songs/fugue-stellate:44 film_title(title)"
+   ]
+  },
+  {
    "id": "04f63580c5",
    "text": "O clemens o pia o dulcis Virgo Maria",
    "at": [
     "songs/chant-beat:578 map:text"
    ]
-  },
-  {
-   "id": "04f6b3ea18",
-   "text": "Clock",
-   "at": [
-    "wipes/11-clock:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "04fe8dc8cc",
@@ -1595,14 +1561,6 @@
    ]
   },
   {
-   "id": "0536e90967",
-   "text": "Rolling wave",
-   "at": [
-    "wipes/257-rolling-wave:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "053c722b78",
    "text": "A plucked steel comb.",
    "at": [
@@ -1650,6 +1608,13 @@
    "text": "Rest on Re",
    "at": [
     "studios/melody-desh:16 waiting(goal)"
+   ]
+  },
+  {
+   "id": "0569031bcf",
+   "text": "KARAOKE AT THE MALL",
+   "at": [
+    "songs/karaoke-mall:249 film_title(title)"
    ]
   },
   {
@@ -1742,14 +1707,6 @@
    "at": [
     "libraries/gm-bank:617 control(tip)"
    ]
-  },
-  {
-   "id": "05dc54ea03",
-   "text": "Start partway through the scene. Four sixteenths skip one beat.",
-   "at": [
-    "clip-mangles/10-skip:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "05e0520371",
@@ -2160,14 +2117,6 @@
    ]
   },
   {
-   "id": "070e670aaa",
-   "text": "Use zero to see through the gaps in Key mode. The original uses 31.",
-   "at": [
-    "pictures/brickwork:72 design.control tip="
-   ],
-   "max": 140
-  },
-  {
    "id": "071069bdeb",
    "text": "Neither player could do this alone. Shared, each plays only half as fast.",
    "at": [
@@ -2273,14 +2222,6 @@
    "at": [
     "courses/bass:35 card(text)"
    ]
-  },
-  {
-   "id": "076bbd6548",
-   "text": "Set teeth to 4 for broad points or 16 for a fine saw. Change 80 to lengthen every tooth.",
-   "at": [
-    "wipes/305-zigzag:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "07756797cd",
@@ -2795,14 +2736,6 @@
    ]
   },
   {
-   "id": "093975ebdb",
-   "text": "Anticlock",
-   "at": [
-    "wipes/12-anticlock:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "093c21c788",
    "text": "OFFSET {k}",
    "at": [
@@ -3205,14 +3138,6 @@
    ]
   },
   {
-   "id": "0a858c95bc",
-   "text": "Rain",
-   "at": [
-    "wipes/29-rain:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "0a898ea178",
    "text": "The scale is slendro, five notes to the octave, written 1 2 3 5 6. The system is called kepatihan, and is from about 1900.",
    "at": [
@@ -3323,14 +3248,6 @@
    "max": 180
   },
   {
-   "id": "0b000ef32e",
-   "text": "Key shadow",
-   "at": [
-    "pictures/key-shadow:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "0b02fd88c1",
    "text": "Muted guitar",
    "at": [
@@ -3432,14 +3349,6 @@
    ]
   },
   {
-   "id": "0b46562892",
-   "text": "One edge crosses the picture. Phase turns it clockwise from up. Try 64 for a sweep to the right.",
-   "at": [
-    "wipes/32-linear:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "0b4954a70b",
    "text": "Soften the high frequencies of the reflected sound",
    "at": [
@@ -3459,14 +3368,6 @@
    "text": "Strike closer to the rim to bring out the pitch. Compare a soft and a hard mallet.",
    "at": [
     "instruments/kettle-drum:2 @about"
-   ],
-   "max": 180
-  },
-  {
-   "id": "0b56947e2b",
-   "text": "Raise Density until the bands seem to turn back on themselves.",
-   "at": [
-    "pictures/rings:4 @about"
    ],
    "max": 180
   },
@@ -4182,14 +4083,6 @@
    "max": 180
   },
   {
-   "id": "0d797dd29d",
-   "text": "Wind the clock around the centre. Raise the distance multiplier for a tighter spiral.",
-   "at": [
-    "wipes/25-spiral:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "0d7baff887",
    "text": "Homayun: a wide step above a small one.",
    "at": [
@@ -4595,14 +4488,6 @@
    ]
   },
   {
-   "id": "0e940397b3",
-   "text": "Matrix stars",
-   "at": [
-    "wipes/330-matrix-stars:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "0e948d432b",
    "text": "3 Oscillator Modular Brass",
    "at": [
@@ -4900,14 +4785,6 @@
    ]
   },
   {
-   "id": "0f5f2f6b68",
-   "text": "Every pixel gets its own time. Try HASH for a different scattering.",
-   "at": [
-    "wipes/20-dissolve:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "0f63ccf8ec",
    "text": "The bones are a few strokes long. The rest is the player.",
    "at": [
@@ -5077,14 +4954,6 @@
    ]
   },
   {
-   "id": "0ff4122fe4",
-   "text": "Over the shoulder",
-   "at": [
-    "pictures/shoulder:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "0ffb5102cc",
    "text": "goes to the first stage, ADVANCE on to the next, and STOP holds the time still while it is high. TIME CV hurries",
    "at": [
@@ -5141,14 +5010,6 @@
    "at": [
     "courses/drums:42 guide(prompt)"
    ]
-  },
-  {
-   "id": "102523d967",
-   "text": "Block dissolve",
-   "at": [
-    "wipes/238-block-dissolve:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "102735a069",
@@ -5880,14 +5741,6 @@
    "text": "Gentle 8-foot and 4-foot stops with soft second-harmonic chime.",
    "at": [
     "racks/sb-tonewheel-flute:7 @about"
-   ],
-   "max": 180
-  },
-  {
-   "id": "127660f10e",
-   "text": "Move the start later on each pass. Count the distance in sixteenths.",
-   "at": [
-    "clip-mangles/17-advance:4 @about"
    ],
    "max": 180
   },
@@ -6913,8 +6766,7 @@
    "text": "Staircase",
    "at": [
     "racks/eurorack-endless:4 @title",
-    "stellate-85/staircase:1 @title",
-    "wipes/364-staircase:1 @title"
+    "stellate-85/staircase:1 @title"
    ],
    "max": 40
   },
@@ -6999,14 +6851,6 @@
    "at": [
     "courses/drums:109 task(text)"
    ]
-  },
-  {
-   "id": "160913444f",
-   "text": "Let the globe turn for a bar before the headline arrives.",
-   "at": [
-    "backdrops/01-the-news:3 @about"
-   ],
-   "max": 180
   },
   {
    "id": "161e2dc06e",
@@ -7385,6 +7229,13 @@
    ]
   },
   {
+   "id": "17717f0f1e",
+   "text": "THE SUBJECT / ORGAN",
+   "at": [
+    "songs/fugue-stellate:45 film_title(title)"
+   ]
+  },
+  {
    "id": "1774abfe4d",
    "text": "Between the two thirds",
    "at": [
@@ -7670,14 +7521,6 @@
    ]
   },
   {
-   "id": "1873a0b0aa",
-   "text": "Trade sides",
-   "at": [
-    "clip-mangles/18-reflect:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "187587b8c5",
    "text": "Dambatsoko: a mbira tuning near the major scale.",
    "at": [
@@ -7760,14 +7603,6 @@
    ]
   },
   {
-   "id": "18a8e2877e",
-   "text": "Each column of eight pixels gets a different head start. Change 7 for a new shower.",
-   "at": [
-    "wipes/29-rain:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "18adb64c17",
    "text": "To give a held note a little shimmer, tune the oscillators very slightly apart. That imitates the slow changes in level you can hear when a hammer strikes two or three piano strings tuned almost in unison.",
    "at": [
@@ -7808,14 +7643,6 @@
    "at": [
     "instruments/bowed-plate:8 knob(tip)"
    ]
-  },
-  {
-   "id": "18ec33ea94",
-   "text": "Choose the background colour. Zero lets another layer through in Key mode.",
-   "at": [
-    "pictures/marquee:74 design.control tip="
-   ],
-   "max": 140
   },
   {
    "id": "18ff9ef949",
@@ -9042,14 +8869,6 @@
    ]
   },
   {
-   "id": "1cb891ce1f",
-   "text": "Pointed star",
-   "at": [
-    "wipes/96-pointed-star:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "1cb8d11b4e",
    "text": "C F Dm C Em G",
    "at": [
@@ -9082,14 +8901,6 @@
    "at": [
     "studios/chords-sliding:11 choosing(ask)"
    ]
-  },
-  {
-   "id": "1cc7820a08",
-   "text": "Circle",
-   "at": [
-    "wipes/56-circle:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "1cd66ab142",
@@ -9541,7 +9352,7 @@
    "id": "1e068ae347",
    "text": "Every other kick",
    "at": [
-    "lessons/bounce:43 step(title)"
+    "lessons/bounce:41 step(title)"
    ]
   },
   {
@@ -9590,14 +9401,6 @@
    "at": [
     "songs/to-be-shown:47 proof.because why="
    ]
-  },
-  {
-   "id": "1e1bc5e40f",
-   "text": "Iris Out",
-   "at": [
-    "wipes/08-iris-out:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "1e28c2334d",
@@ -9914,14 +9717,6 @@
    ]
   },
   {
-   "id": "1f1ef7047a",
-   "text": "Try seven points. The base radius of 110 sets how deep the valleys cut into the star.",
-   "at": [
-    "wipes/96-pointed-star:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "1f25f091ef",
    "text": "CV AMT{n}",
    "at": [
@@ -10037,13 +9832,6 @@
     "theory/yaman:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "1f7a5162ae",
-   "text": "HUE",
-   "at": [
-    "studios/synth-drop-lab:41 song_knob(label)"
-   ]
   },
   {
    "id": "1f7ad6eefa",
@@ -10269,14 +10057,6 @@
    ]
   },
   {
-   "id": "2038bdec92",
-   "text": "Up",
-   "at": [
-    "wipes/03-up:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "2040f24912",
    "text": "A home",
    "at": [
@@ -10346,14 +10126,6 @@
    "at": [
     "lessons/ground:17 say"
    ]
-  },
-  {
-   "id": "2065f258a8",
-   "text": "Choose the light colour. Try 124 for gold or 231 for the original Tunnel dots.",
-   "at": [
-    "pictures/marquee:73 design.control tip="
-   ],
-   "max": 140
   },
   {
    "id": "2074e82a96",
@@ -10551,10 +10323,8 @@
    "id": "210dd62a81",
    "text": "Swap",
    "at": [
-    "clip-mangles/23-adjust:16 choice(label)",
     "studios/chance-cards:12 doing(goal)"
-   ],
-   "max": 12
+   ]
   },
   {
    "id": "21118fcc57",
@@ -10599,14 +10369,6 @@
    "at": [
     "presets/fx:208 map:about"
    ]
-  },
-  {
-   "id": "2129fa660f",
-   "text": "Average a horizontal and a vertical sweep. Each corner arrives at its own time.",
-   "at": [
-    "wipes/04-diag-l:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "21349d1e6b",
@@ -10681,14 +10443,6 @@
    ]
   },
   {
-   "id": "216f53407c",
-   "text": "Fill the screen with the middle of the picture.",
-   "at": [
-    "clip-mangles/12-crop:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "217f19c363",
    "text": "Distortion guitar",
    "at": [
@@ -10710,6 +10464,13 @@
     "racks/matrix-cabinet-sequence:5 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "21939767c3",
+   "text": "THE SUBJECT / HARPSICHORD",
+   "at": [
+    "songs/fugue-stellate:43 film_title(title)"
+   ]
   },
   {
    "id": "219c54acf2",
@@ -11131,14 +10892,6 @@
    "max": 40
   },
   {
-   "id": "22fb76e46f",
-   "text": "Travel",
-   "at": [
-    "clip-mangles/22-shuttle:10 choice(label)"
-   ],
-   "max": 12
-  },
-  {
    "id": "230003cb48",
    "text": "Supersaw unison spread",
    "at": [
@@ -11237,26 +10990,6 @@
    ]
   },
   {
-   "id": "2359b234fc",
-   "text": "Speed and direction",
-   "at": [
-    "clip-mangles/01-half:2 @section",
-    "clip-mangles/02-normal:2 @section",
-    "clip-mangles/03-double:2 @section",
-    "clip-mangles/04-reverse:2 @section",
-    "clip-mangles/05-forward:2 @section"
-   ],
-   "max": 20
-  },
-  {
-   "id": "235e309206",
-   "text": "Show the sun again below the horizon.",
-   "at": [
-    "pictures/sundown:52 design.control tip="
-   ],
-   "max": 140
-  },
-  {
    "id": "2363a22616",
    "text": "F F F F F F Dm G7 C",
    "at": [
@@ -11313,14 +11046,6 @@
    "at": [
     "studios/rhythm-iqa:15 changing(recap)"
    ]
-  },
-  {
-   "id": "238b7f9c4b",
-   "text": "Brick B",
-   "at": [
-    "pictures/brickwork:71 design.control label="
-   ],
-   "max": 16
   },
   {
    "id": "2394f408fc",
@@ -11518,14 +11243,6 @@
    "at": [
     "genres/al-jeel:5 map:about"
    ]
-  },
-  {
-   "id": "242e6c1a9a",
-   "text": "At end",
-   "at": [
-    "clip-mangles/09-hold:8 choice(label)"
-   ],
-   "max": 12
   },
   {
    "id": "24313ad7b4",
@@ -11861,14 +11578,6 @@
    "max": 40
   },
   {
-   "id": "24f6d9f0e1",
-   "text": "Shuttle",
-   "at": [
-    "clip-mangles/22-shuttle:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "24fa8ef0e4",
    "text": "Now bring Lead EQ mid down to between +2 and +6 dB. The tune should stay in front without turning sharp.",
    "at": [
@@ -12170,14 +11879,6 @@
    "max": 180
   },
   {
-   "id": "25d563e93b",
-   "text": "Set a slow dissolve between two views of the turning diamond.",
-   "at": [
-    "backdrops/10-diamond:3 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "25df9355fe",
    "text": "Funk bands, modal jazz and many West African styles stay on one ground, and change what is on top of it.",
    "at": [
@@ -12216,7 +11917,7 @@
    "id": "2601d09081",
    "text": "One frame changed. Does the same kick sound heavier?",
    "at": [
-    "lessons/bounce:55 say"
+    "lessons/bounce:53 say"
    ]
   },
   {
@@ -12582,14 +12283,6 @@
    "max": 40
   },
   {
-   "id": "272fea5f6e",
-   "text": "Turn Drift down, switch to squares and cut the colours into broad bands",
-   "at": [
-    "pictures/diamonds:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "27392c6995",
    "text": "Am B Am",
    "at": [
@@ -12906,14 +12599,6 @@
    "max": 180
   },
   {
-   "id": "2836a321f7",
-   "text": "Bend each wave with the other axis.",
-   "at": [
-    "pictures/lava:78 design.control tip="
-   ],
-   "max": 140
-  },
-  {
    "id": "284af3e888",
    "text": "Weather",
    "at": [
@@ -13095,14 +12780,6 @@
    "at": [
     "studios/tool-wow-and-flutter:39 design.dsp about="
    ]
-  },
-  {
-   "id": "28e3db34dc",
-   "text": "Watch four waves cross and move Slant to slide the diagonal one",
-   "at": [
-    "pictures/plasma:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "28ead1fd9e",
@@ -13387,14 +13064,6 @@
    ]
   },
   {
-   "id": "29c979ad48",
-   "text": "Choose the palette entry along the edge of each pool.",
-   "at": [
-    "pictures/lava:79 design.control tip="
-   ],
-   "max": 140
-  },
-  {
    "id": "29ccca7e77",
    "text": "EURO RATCHET",
    "at": [
@@ -13609,14 +13278,6 @@
    "at": [
     "studios/voices-round:16 entering(ask)"
    ]
-  },
-  {
-   "id": "2a37335eeb",
-   "text": "Heart",
-   "at": [
-    "wipes/91-heart:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "2a3940ae56",
@@ -14058,13 +13719,6 @@
    "max": 40
   },
   {
-   "id": "2b6f6e5c5a",
-   "text": "1986 RESULTS",
-   "at": [
-    "pictures/chart:21 motion.add text="
-   ]
-  },
-  {
    "id": "2b7506c9c1",
    "text": "Triphammer Gong",
    "at": [
@@ -14153,18 +13807,6 @@
    "at": [
     "studios/ear:26 earstep(recap)"
    ]
-  },
-  {
-   "id": "2bc0aa16b9",
-   "text": "Bands",
-   "at": [
-    "pictures/diamonds:67 design.control label=",
-    "pictures/marble:78 design.control label=",
-    "pictures/spiral:76 design.control label=",
-    "pictures/surf:55 design.control label=",
-    "wipes/30-bands:1 @title"
-   ],
-   "max": 16
   },
   {
    "id": "2bce229ee1",
@@ -14513,14 +14155,6 @@
    ]
   },
   {
-   "id": "2d05d0f179",
-   "text": "Plus",
-   "at": [
-    "wipes/81-plus:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "2d07a4013b",
    "text": "A SECOND VOICE IN THE SCALE, ABOVE OR BELOW, ON THE NOTES WHERE THE DICE FALL UNDER CHANCE",
    "at": [
@@ -14678,14 +14312,6 @@
    ]
   },
   {
-   "id": "2d8e159a4f",
-   "text": "Diag L",
-   "at": [
-    "wipes/04-diag-l:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "2d9340b341",
    "text": "2 4 feet). FREQUENCY tunes it in octaves. Jacks in: FREQ 1, FREQ 2 (octaves, summed), LIN FM (linear, through",
    "at": [
@@ -14824,14 +14450,6 @@
    "at": [
     "studios/acid:13 part(label)"
    ]
-  },
-  {
-   "id": "2df10ff9df",
-   "text": "Per beat",
-   "at": [
-    "clip-mangles/13-cycle:7 slider(label)"
-   ],
-   "max": 12
   },
   {
    "id": "2df22f13b0",
@@ -15741,7 +15359,8 @@
    "id": "2ff50c4f0f",
    "text": "FINE",
    "at": [
-    "libraries/euro-sources:29 pot(label)"
+    "libraries/euro-sources:29 pot(label)",
+    "songs/fugue-stellate:49 film_title(title)"
    ]
   },
   {
@@ -15981,8 +15600,7 @@
    "text": "Turns",
    "at": [
     "pictures/80-cassette:8 slider(label)",
-    "pictures/80-vector:9 slider(label)",
-    "pictures/solid:8 slider(label)"
+    "pictures/80-vector:9 slider(label)"
    ]
   },
   {
@@ -16703,7 +16321,7 @@
    "id": "327b90b2d4",
    "text": "In Paint, draw a splash on frame 1. Watch the landing again.",
    "at": [
-    "lessons/bounce:56 say"
+    "lessons/bounce:54 say"
    ]
   },
   {
@@ -16755,14 +16373,6 @@
    "at": [
     "libraries/cabinet:195 @module about"
    ]
-  },
-  {
-   "id": "32e53d93ce",
-   "text": "Reset clip",
-   "at": [
-    "clip-mangles/15-reset:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "32f257a674",
@@ -17172,14 +16782,6 @@
    "max": 40
   },
   {
-   "id": "3420a42029",
-   "text": "More arms divide the circle. Raise the multiplier on twist to wind them tighter.",
-   "at": [
-    "wipes/245-spiral-arms:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "34251e2944",
    "text": "Round and quiet, for playing under a voice.",
    "at": [
@@ -17328,17 +16930,6 @@
    "at": [
     "presets/acoustic:50 map:about"
    ]
-  },
-  {
-   "id": "3494ecee24",
-   "text": "16ths",
-   "at": [
-    "clip-mangles/09-hold:7 slider(label)",
-    "clip-mangles/14-backspin:8 slider(label)",
-    "clip-mangles/22-shuttle:7 slider(label)",
-    "clip-mangles/23-adjust:9 slider(label)"
-   ],
-   "max": 12
   },
   {
    "id": "349e14cdcc",
@@ -17721,15 +17312,6 @@
    ]
   },
   {
-   "id": "35b5a19905",
-   "text": "Hold colour",
-   "at": [
-    "pictures/marble:77 design.control label=",
-    "pictures/surf:54 design.control label="
-   ],
-   "max": 16
-  },
-  {
    "id": "35b6b30649",
    "text": "How a piece is made of parts that come back. AABA, the shape of many American songs",
    "at": [
@@ -17994,14 +17576,6 @@
    ]
   },
   {
-   "id": "368e8081b7",
-   "text": "Turn",
-   "at": [
-    "clip-mangles/23-adjust:12 choice(label)"
-   ],
-   "max": 12
-  },
-  {
    "id": "36926d4bda",
    "text": "Three strings ring together. Which notes linger under the last?",
    "at": [
@@ -18177,14 +17751,6 @@
    "at": [
     "instruments/kettle-drum:11 map:about"
    ]
-  },
-  {
-   "id": "3762345258",
-   "text": "Four waves pull the edge of a circle. Change the seed to shift all four at once.",
-   "at": [
-    "wipes/356-organic-iris:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "376990dbb4",
@@ -18376,14 +17942,6 @@
    "at": [
     "libraries/matrix-sound:121 @module about"
    ]
-  },
-  {
-   "id": "37e99f4993",
-   "text": "Repeat half beat",
-   "at": [
-    "clip-mangles/07-eighth:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "37ea5cec78",
@@ -18677,14 +18235,6 @@
    ]
   },
   {
-   "id": "3895894ce1",
-   "text": "Surf",
-   "at": [
-    "pictures/surf:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "389bb1fee4",
    "text": "Wavetable + Filter",
    "at": [
@@ -18722,14 +18272,6 @@
    "at": [
     "panels/transforms:27 slider(label)"
    ]
-  },
-  {
-   "id": "38a93519c4",
-   "text": "The doors part down the middle. Move the centre to change the seam.",
-   "at": [
-    "wipes/16-doors-out:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "38ad557899",
@@ -18902,14 +18444,6 @@
    "vars": [
     "name"
    ]
-  },
-  {
-   "id": "390975dab6",
-   "text": "MIRROR",
-   "at": [
-    "pictures/mirror:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "39105fbdd7",
@@ -19330,17 +18864,6 @@
    "at": [
     "studios/chord-compass:53 panel_col(title)",
     "studios/harmony-lab:16 panel_col(title)"
-   ]
-  },
-  {
-   "id": "3a0fad9956",
-   "text": "KARAOKE AT THE MALL: {len(song.sections)} SECTIONS, {len(song.video.cues)} CUES",
-   "at": [
-    "songs/karaoke-mall:298 say"
-   ],
-   "vars": [
-    "len(song.sections)",
-    "len(song.video.cues)"
    ]
   },
   {
@@ -19769,14 +19292,6 @@
    ]
   },
   {
-   "id": "3b1ed01024",
-   "text": "Switch vertical between 0 and 1. Each scanline arrives all at once.",
-   "at": [
-    "wipes/243-line-dissolve:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "3b232283a4",
    "text": "You hear C. Play F sharp, as far away as can be.",
    "at": [
@@ -19863,14 +19378,6 @@
     "theory/aksak-semai:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "3b71f3e406",
-   "text": "Watch the bars rise in sequence. Move Rise from four beats to eight and compare the timing.",
-   "at": [
-    "pictures/chart:3 @about"
-   ],
-   "max": 180
   },
   {
    "id": "3b80f70f4d",
@@ -20130,6 +19637,16 @@
    ]
   },
   {
+   "id": "3c1a0921e3",
+   "text": "KARAOKE AT THE MALL: {len(song.sections)} SECTIONS",
+   "at": [
+    "songs/karaoke-mall:254 say"
+   ],
+   "vars": [
+    "len(song.sections)"
+   ]
+  },
+  {
    "id": "3c1da44e43",
    "text": "Fifty-three equal",
    "at": [
@@ -20183,6 +19700,13 @@
    "max": 40
   },
   {
+   "id": "3c4591bc03",
+   "text": "QUARTERLY RESULTS",
+   "at": [
+    "songs/quarterly-results:172 film_title(title)"
+   ]
+  },
+  {
    "id": "3c472472d5",
    "text": "Eight singers on aah, each a little off the others; men low on the keyboard, women high.",
    "at": [
@@ -20230,14 +19754,6 @@
    "at": [
     "studios/words-flow:13 changing(ask)"
    ]
-  },
-  {
-   "id": "3c87f31421",
-   "text": "The last row becomes the first. Connect sweep straight to out to reverse it.",
-   "at": [
-    "wipes/03-up:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "3c91806874",
@@ -20396,14 +19912,6 @@
    "at": [
     "libraries/west200:148 @module"
    ]
-  },
-  {
-   "id": "3d02a68a77",
-   "text": "Pinwheel",
-   "at": [
-    "wipes/27-pinwheel:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "3d03f58947",
@@ -20590,10 +20098,8 @@
    "id": "3da474537a",
    "text": "Skip",
    "at": [
-    "clip-mangles/23-adjust:10 slider(label)",
     "panels/accent:7 slider(label)"
-   ],
-   "max": 12
+   ]
   },
   {
    "id": "3dbcdbcab4",
@@ -21485,7 +20991,7 @@
    "id": "40b516c0a8",
    "text": "FUGUE ON A SUBJECT: {len(order)} VOICES, {len(song.sections)} SECTIONS",
    "at": [
-    "songs/fugue-stellate:56 say"
+    "songs/fugue-stellate:52 say"
    ],
    "vars": [
     "len(order)",
@@ -21755,14 +21261,6 @@
    ]
   },
   {
-   "id": "418b45035e",
-   "text": "Matrix squares",
-   "at": [
-    "wipes/324-matrix-squares:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "418c9c1285",
    "text": "Next door, on a Saturday.",
    "at": [
@@ -21864,14 +21362,6 @@
    "vars": [
     "text"
    ]
-  },
-  {
-   "id": "41d89bb704",
-   "text": "Swell",
-   "at": [
-    "pictures/sundown:53 design.control label="
-   ],
-   "max": 16
   },
   {
    "id": "41dc2b851f",
@@ -22156,14 +21646,6 @@
    ]
   },
   {
-   "id": "42c283c232",
-   "text": "Play the loop forward, then backward.",
-   "at": [
-    "clip-mangles/16-bounce:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "42c74f8725",
    "text": "Pin Matrix Synth Sci-Fi",
    "at": [
@@ -22212,14 +21694,6 @@
    "at": [
     "libraries/west200-generators:230 @module about"
    ]
-  },
-  {
-   "id": "42f4419839",
-   "text": "Through the tube",
-   "at": [
-    "pictures/tunnel:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "42f9a04571",
@@ -22373,14 +21847,6 @@
    "at": [
     "libraries/transform-lanes:94 map:title"
    ]
-  },
-  {
-   "id": "43968db81d",
-   "text": "Pause the flight, line up the seams and shift every other row",
-   "at": [
-    "pictures/brickwork:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "43a0b3568e",
@@ -22672,7 +22138,7 @@
    "id": "444caf39e3",
    "text": "Choose BACK to compare. The drummer never changes speed.",
    "at": [
-    "lessons/bounce:47 say"
+    "lessons/bounce:45 say"
    ]
   },
   {
@@ -23339,14 +22805,6 @@
    ]
   },
   {
-   "id": "462f63b74a",
-   "text": "Start with this clip's settings. Try a change, then compare with Before.",
-   "at": [
-    "clip-mangles/23-adjust:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "4633c20431",
    "text": "fitted-lab-panel-mute",
    "at": [
@@ -23432,14 +22890,6 @@
    "max": 180
   },
   {
-   "id": "46752f14ca",
-   "text": "Step back",
-   "at": [
-    "clip-mangles/21-retreat:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "467a3b737d",
    "text": "RATE",
    "at": [
@@ -23491,14 +22941,6 @@
    ]
   },
   {
-   "id": "468426daed",
-   "text": "Growing chart",
-   "at": [
-    "pictures/chart:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "468d79c2e0",
    "text": "Rock",
    "at": [
@@ -23519,10 +22961,8 @@
    "id": "469723b643",
    "text": "Half speed",
    "at": [
-    "clip-mangles/01-half:1 @title",
     "studios/tape:18 tapestep(goal)"
-   ],
-   "max": 40
+   ]
   },
   {
    "id": "46a67cfff5",
@@ -23572,14 +23012,6 @@
    "at": [
     "studios/sound-missing:15 choosing(recap)"
    ]
-  },
-  {
-   "id": "46c7cc2f8d",
-   "text": "Move the reflected strips from side to side.",
-   "at": [
-    "pictures/sundown:53 design.control tip="
-   ],
-   "max": 140
   },
   {
    "id": "46c7f45fc0",
@@ -23991,14 +23423,6 @@
    ]
   },
   {
-   "id": "481e6a9d1f",
-   "text": "Eight strips slide in one after another. For four broad steps, change 8 to 4 and 16 to 37.",
-   "at": [
-    "pictures/wipe-cascade:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "481f011645",
    "text": "The body of a cello is bigger, so it answers lower tones. The violin sounds brighter on the very same notes.",
    "at": [
@@ -24011,14 +23435,6 @@
    "at": [
     "studios/colour-blend:14 telling(goal)"
    ]
-  },
-  {
-   "id": "482b1140d7",
-   "text": "Box In",
-   "at": [
-    "wipes/07-box-in:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "4830018b3e",
@@ -24114,12 +23530,8 @@
    "id": "4876f7b9e7",
    "text": "Drift",
    "at": [
-    "pictures/80-channel:8 slider(label)",
-    "pictures/diamonds:66 design.control label=",
-    "pictures/spiral:75 design.control label=",
-    "pictures/surf:53 design.control label="
-   ],
-   "max": 16
+    "pictures/80-channel:8 slider(label)"
+   ]
   },
   {
    "id": "487c376ae1",
@@ -24236,6 +23648,13 @@
    "text": "In natural minor, A also drops a semitone to A♭. If you hear it, try singing that note up to C.",
    "at": [
     "studios/melody:49 tunehear(recap)"
+   ]
+  },
+  {
+   "id": "48fe6ab15e",
+   "text": "SIGN-OFF",
+   "at": [
+    "songs/channel-88:223 film_title(title)"
    ]
   },
   {
@@ -24550,14 +23969,6 @@
    ]
   },
   {
-   "id": "4a0e3959c2",
-   "text": "Blinds V",
-   "at": [
-    "wipes/14-blinds-v:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "4a1476409d",
    "text": "Turnstile Exit",
    "at": [
@@ -24592,14 +24003,6 @@
    "at": [
     "scores/schumann-op68-25:15 map:text"
    ]
-  },
-  {
-   "id": "4a2dcb9951",
-   "text": "Change 8 and 5 to stretch the circle. Make them equal to see a round iris.",
-   "at": [
-    "wipes/61-ellipse:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "4a2f46595f",
@@ -24700,14 +24103,6 @@
    "at": [
     "scores/burgmuller-op100-15:13 map:text"
    ]
-  },
-  {
-   "id": "4ace6d6b1f",
-   "text": "Watch where the road meets the sky. Place your lettering above the horizon.",
-   "at": [
-    "backdrops/04-sunset-drive:3 @about"
-   ],
-   "max": 180
   },
   {
    "id": "4acee7c2dc",
@@ -24909,14 +24304,6 @@
    "max": 40
   },
   {
-   "id": "4b92049af2",
-   "text": "Match Brick A to hide the seams. The original uses 61.",
-   "at": [
-    "pictures/brickwork:71 design.control tip="
-   ],
-   "max": 140
-  },
-  {
    "id": "4b9461c590",
    "text": "Turnstile Exact",
    "at": [
@@ -24981,14 +24368,6 @@
    "at": [
     "instruments/harpsichord:7 map:title"
    ]
-  },
-  {
-   "id": "4bc05defe9",
-   "text": "Rain strips",
-   "at": [
-    "wipes/339-rain-strips:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "4bc2c72353",
@@ -25071,14 +24450,6 @@
    "at": [
     "studios/chance-cards:18 taking(recap)"
    ]
-  },
-  {
-   "id": "4bf53e22e7",
-   "text": "Flip the picture left to right.",
-   "at": [
-    "clip-mangles/11-mirror:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "4bf877a552",
@@ -25652,14 +25023,6 @@
    "max": 40
   },
   {
-   "id": "4debe4a819",
-   "text": "Turn phase by 16 to tilt the slats. Double slats for a finer set of edges.",
-   "at": [
-    "wipes/162-angled-blinds:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "4dee010654",
    "text": "fitted-lab-name-pedal-steel",
    "at": [
@@ -26186,12 +25549,8 @@
    "id": "4fba657a25",
    "text": "Variations",
    "at": [
-    "clip-mangles/14-backspin:2 @section",
-    "clip-mangles/15-reset:2 @section",
-    "clip-mangles/22-shuttle:2 @section",
     "panels/drift:6 slider(label)"
-   ],
-   "max": 20
+   ]
   },
   {
    "id": "4fbd922e8b",
@@ -26242,14 +25601,6 @@
    "at": [
     "studios/form-drop:16 layering(ask)"
    ]
-  },
-  {
-   "id": "4fd7c26309",
-   "text": "Three slanted ribbons sweep together. Change 768 to 512 for two.",
-   "at": [
-    "pictures/wipe-ribbons:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "4fdc5c9c73",
@@ -26353,14 +25704,6 @@
    "at": [
     "pictures/tv-tonight:9 slider(label)"
    ]
-  },
-  {
-   "id": "502f5e0e2e",
-   "text": "Sixteen short ramps trace the outline clockwise. The dip at the top starts at 150. The point below reaches 256.",
-   "at": [
-    "wipes/91-heart:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "5033c6250c",
@@ -26998,14 +26341,6 @@
    ]
   },
   {
-   "id": "5206d60428",
-   "text": "Monitor wall",
-   "at": [
-    "pictures/monitor-wall:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "520d9b5059",
    "text": "One bar, one number",
    "at": [
@@ -27070,14 +26405,6 @@
    "at": [
     "libraries/west200-shapers:131 @module about"
    ]
-  },
-  {
-   "id": "5237f7e450",
-   "text": "Sundown",
-   "at": [
-    "pictures/sundown:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "523b8131d6",
@@ -27214,14 +26541,6 @@
    ]
   },
   {
-   "id": "5297fc015e",
-   "text": "Close up",
-   "at": [
-    "clip-mangles/12-crop:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "52b4a62ef4",
    "text": "The recorded clean guitar with some drive.",
    "at": [
@@ -27309,27 +26628,11 @@
    ]
   },
   {
-   "id": "52f88678df",
-   "text": "Split In",
-   "at": [
-    "wipes/19-split-in:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "52fd80c2b5",
    "text": "Your own ride",
    "at": [
     "studios/rhythm-swing:18 making(goal)"
    ]
-  },
-  {
-   "id": "5301648dcf",
-   "text": "Edit",
-   "at": [
-    "clip-mangles/23-adjust:2 @section"
-   ],
-   "max": 20
   },
   {
    "id": "5319f3b896",
@@ -27410,14 +26713,6 @@
    ]
   },
   {
-   "id": "5356d18758",
-   "text": "Doors Out",
-   "at": [
-    "wipes/16-doors-out:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "5359e2cb69",
    "text": "fitted-lab-name-pakhawaj",
    "at": [
@@ -27482,14 +26777,6 @@
    "text": "Quintet Frost",
    "at": [
     "racks/quintet-frost:4 @title"
-   ],
-   "max": 40
-  },
-  {
-   "id": "537e761c4d",
-   "text": "Organic iris",
-   "at": [
-    "wipes/356-organic-iris:1 @title"
    ],
    "max": 40
   },
@@ -27566,6 +26853,13 @@
    "text": "Put the first kick on beat 1. Delaying the next one until halfway through beat 3 gives this two-step pattern its uneven kick rhythm.",
    "at": [
     "studios/drum-and-bass:130 because(why)"
+   ]
+  },
+  {
+   "id": "53ca25fcbd",
+   "text": "FIRST QUARTER",
+   "at": [
+    "songs/quarterly-results:173 film_title(title)"
    ]
   },
   {
@@ -27962,14 +27256,6 @@
    ]
   },
   {
-   "id": "54c45c033f",
-   "text": "Blocks",
-   "at": [
-    "wipes/21-blocks:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "54d552062b",
    "text": "TRANSPOSE (octaves); PRESSURE is how hard the key was struck, held while it is down; PULSE fires as it is touched,",
    "at": [
@@ -28240,14 +27526,6 @@
    ]
   },
   {
-   "id": "55bc7c18aa",
-   "text": "Brickwork",
-   "at": [
-    "pictures/brickwork:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "55c0241add",
    "text": "REACH",
    "at": [
@@ -28326,7 +27604,7 @@
    "id": "55de62fd4e",
    "text": "A different landing",
    "at": [
-    "lessons/bounce:49 step(title)"
+    "lessons/bounce:47 step(title)"
    ]
   },
   {
@@ -28381,13 +27659,6 @@
     "racks/sb-pinmatrix-siren:8 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "563339f824",
-   "text": "Rise",
-   "at": [
-    "pictures/chart:6 slider(label)"
-   ]
   },
   {
    "id": "5638804137",
@@ -28674,30 +27945,11 @@
    ]
   },
   {
-   "id": "56e44065a5",
-   "text": "Opening",
-   "at": [
-    "pictures/brickwork:67 design.control label=",
-    "pictures/marquee:70 design.control label=",
-    "pictures/petals:70 design.control label=",
-    "pictures/tunnel:60 design.control label="
-   ],
-   "max": 16
-  },
-  {
    "id": "56e9659c5d",
    "text": "Double reed stiffness",
    "at": [
     "libraries/gm-bank-ext:78 control(tip)"
    ]
-  },
-  {
-   "id": "56e9eb5fba",
-   "text": "The top and bottom edges meet at the horizon.",
-   "at": [
-    "wipes/19-split-in:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "56f406f8da",
@@ -28771,14 +28023,6 @@
    "at": [
     "studios/synth-drop-lab:46 sdk_step(goal)"
    ]
-  },
-  {
-   "id": "5733cd731a",
-   "text": "A slash starts a second line. Try a wide face for a short title or a narrow one for a long name.",
-   "at": [
-    "pictures/title-card:3 @about"
-   ],
-   "max": 180
   },
   {
    "id": "573c2ee1f3",
@@ -28978,14 +28222,6 @@
    "max": 40
   },
   {
-   "id": "57f9933768",
-   "text": "Reverse",
-   "at": [
-    "clip-mangles/04-reverse:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "57fdb88f20",
    "text": "Hear the drop",
    "at": [
@@ -29057,14 +28293,6 @@
    "at": [
     "studios/drum-and-bass:147 step(recap)"
    ]
-  },
-  {
-   "id": "5836b271ac",
-   "text": "Flip",
-   "at": [
-    "clip-mangles/23-adjust:15 choice(label)"
-   ],
-   "max": 12
   },
   {
    "id": "583821ba99",
@@ -29173,14 +28401,6 @@
    "at": [
     "studios/acoustics-bowed:15 ac_range(recap)"
    ]
-  },
-  {
-   "id": "588af61ee5",
-   "text": "Split Out",
-   "at": [
-    "wipes/18-split-out:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "588d630290",
@@ -29379,14 +28599,6 @@
    "at": [
     "presets/hands:64 drum(about)"
    ]
-  },
-  {
-   "id": "594b0cae53",
-   "text": "Whichever edge arrives first wins. Try MAX to make a box.",
-   "at": [
-    "wipes/23-cross:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "5952aca842",
@@ -29730,7 +28942,7 @@
    "id": "5a4c357088",
    "text": "NEW RIVER: {len(song.sections)} SECTIONS, {len(song.tracks)} TRACKS",
    "at": [
-    "songs/new-river:280 say"
+    "songs/new-river:236 say"
    ],
    "vars": [
     "len(song.sections)",
@@ -29780,14 +28992,6 @@
    "at": [
     "studios/chords-sliding:14 filling(recap)"
    ]
-  },
-  {
-   "id": "5a7ee0268e",
-   "text": "Repeat the first bar of a longer scene.",
-   "at": [
-    "clip-mangles/08-bar:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "5a8a855a80",
@@ -30451,7 +29655,7 @@
    "id": "5c5b75a49d",
    "text": "Choose NEXT. Keep tapping at the same speed.",
    "at": [
-    "lessons/bounce:41 say"
+    "lessons/bounce:39 say"
    ]
   },
   {
@@ -30490,14 +29694,6 @@
    "at": [
     "scores/froberger-gigue:22 map:text"
    ]
-  },
-  {
-   "id": "5c8ed1e354",
-   "text": "Each tile opens from its own centre. Change columns to 8 for five rows of eight dots.",
-   "at": [
-    "wipes/321-matrix-dots:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "5c956f3724",
@@ -30634,22 +29830,6 @@
    "at": [
     "instruments/taiko:11 map:about"
    ]
-  },
-  {
-   "id": "5d12bd5355",
-   "text": "Play",
-   "at": [
-    "clip-mangles/23-adjust:13 choice(label)"
-   ],
-   "max": 12
-  },
-  {
-   "id": "5d16fba13e",
-   "text": "Full frame",
-   "at": [
-    "clip-mangles/20-pull-back:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "5d1757c15a",
@@ -30856,14 +30036,6 @@
    "at": [
     "studios/chords-one:14 filling(recap)"
    ]
-  },
-  {
-   "id": "5d7ef56d7b",
-   "text": "Cycle colours",
-   "at": [
-    "clip-mangles/13-cycle:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "5d81368d7f",
@@ -31253,14 +30425,6 @@
    ]
   },
   {
-   "id": "5ef4541c63",
-   "text": "The slower of two edges sets the time. Try MIN to make a cross.",
-   "at": [
-    "wipes/06-box-out:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "5effbe69ec",
    "text": "fitted-lab-panel-jet",
    "at": [
@@ -31317,14 +30481,6 @@
    "at": [
     "instruments/clavi:14 control(tip)"
    ]
-  },
-  {
-   "id": "5f1c9752b3",
-   "text": "Add the two distances to get a point at each corner. Try MAX for a square.",
-   "at": [
-    "wipes/76-diamond-iris:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "5f2477f5d1",
@@ -31544,14 +30700,6 @@
    "text": "West Cabinet Arcs",
    "at": [
     "racks/west-cabinet-arcs:7 @title"
-   ],
-   "max": 40
-  },
-  {
-   "id": "5fdf865cae",
-   "text": "Matrix dots",
-   "at": [
-    "wipes/321-matrix-dots:1 @title"
    ],
    "max": 40
   },
@@ -31820,14 +30968,6 @@
     "instruments/supersaw-board:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "605e1fe22b",
-   "text": "Matrix diamonds",
-   "at": [
-    "wipes/327-matrix-diamonds:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "606997b4e1",
@@ -32180,14 +31320,6 @@
    ]
   },
   {
-   "id": "612ca7f998",
-   "text": "Start earlier on each pass. Wrap around to the end of the scene.",
-   "at": [
-    "clip-mangles/21-retreat:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "6136589d3c",
    "text": ". Where does it pause?",
    "at": [
@@ -32258,17 +31390,6 @@
    "at": [
     "libraries/east:160 @module about"
    ]
-  },
-  {
-   "id": "61852524b8",
-   "text": "Picture",
-   "at": [
-    "clip-mangles/11-mirror:2 @section",
-    "clip-mangles/12-crop:2 @section",
-    "clip-mangles/13-cycle:2 @section",
-    "clip-mangles/20-pull-back:2 @section"
-   ],
-   "max": 20
   },
   {
    "id": "61903ce294",
@@ -32391,14 +31512,6 @@
    "at": [
     "genres/galliard:5 map:about"
    ]
-  },
-  {
-   "id": "61c958ab52",
-   "text": "Hue/beat",
-   "at": [
-    "clip-mangles/23-adjust:18 slider(label)"
-   ],
-   "max": 12
   },
   {
    "id": "61ca1024c4",
@@ -32845,6 +31958,13 @@
    ]
   },
   {
+   "id": "631e260405",
+   "text": "GROWTH",
+   "at": [
+    "songs/quarterly-results:174 film_title(title)"
+   ]
+  },
+  {
    "id": "63264021cd",
    "text": "Turn RESONANCE up past three quarters. Listen for a ringing sound on each note.",
    "at": [
@@ -32991,14 +32111,6 @@
    ]
   },
   {
-   "id": "6374fa61d0",
-   "text": "Alternate squares start halfway through. The sum of two remainders sweeps across each square.",
-   "at": [
-    "wipes/15-checker:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "638a4d5d4c",
    "text": "Growl tenor sax",
    "at": [
@@ -33036,29 +32148,10 @@
    ]
   },
   {
-   "id": "63ad1b041e",
-   "text": "QUARTERLY RESULTS: {len(song.sections)} SECTIONS, {len(song.video.cues)} CUES",
-   "at": [
-    "songs/quarterly-results:214 say"
-   ],
-   "vars": [
-    "len(song.sections)",
-    "len(song.video.cues)"
-   ]
-  },
-  {
    "id": "63b1a54ecd",
    "text": "Roundelay Star",
    "at": [
     "racks/roundelay-star:4 @title"
-   ],
-   "max": 40
-  },
-  {
-   "id": "63b91ca46b",
-   "text": "Normal speed",
-   "at": [
-    "clip-mangles/02-normal:1 @title"
    ],
    "max": 40
   },
@@ -33140,14 +32233,6 @@
    "at": [
     "studios/writing-names:19 carrying(recap)"
    ]
-  },
-  {
-   "id": "63fa03cdbc",
-   "text": "Each square shares one time. Double both divisors for larger blocks.",
-   "at": [
-    "wipes/21-blocks:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "640150bed8",
@@ -33263,14 +32348,6 @@
    "at": [
     "scores/burgmuller-op100-08:13 map:text"
    ]
-  },
-  {
-   "id": "6463467975",
-   "text": "Line dissolve",
-   "at": [
-    "wipes/243-line-dissolve:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "6468357780",
@@ -33444,14 +32521,6 @@
     "racks/orrery-silk:5 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "64f5a726b0",
-   "text": "Pick a colour for the first brick. The original uses 201.",
-   "at": [
-    "pictures/brickwork:70 design.control tip="
-   ],
-   "max": 140
   },
   {
    "id": "64f7456024",
@@ -33717,14 +32786,6 @@
    ]
   },
   {
-   "id": "658eb3abc3",
-   "text": "Set the sun behind a title. Switch on the reflection and raise the swell to break up its edge.",
-   "at": [
-    "pictures/sundown:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "658f00892f",
    "text": "Where do the hands meet again?",
    "at": [
@@ -33947,19 +33008,6 @@
    "max": 180
   },
   {
-   "id": "663de282c0",
-   "text": "Each pass",
-   "at": [
-    "clip-mangles/16-bounce:2 @section",
-    "clip-mangles/17-advance:2 @section",
-    "clip-mangles/18-reflect:2 @section",
-    "clip-mangles/18-reflect:7 choice(label)",
-    "clip-mangles/19-fixed:2 @section",
-    "clip-mangles/21-retreat:2 @section"
-   ],
-   "max": 12
-  },
-  {
    "id": "663eb46afc",
    "text": "Acoustic kit",
    "at": [
@@ -34068,14 +33116,6 @@
    "at": [
     "instruments/pipe-organ:1 @title",
     "sounds/reeds:27 map:title"
-   ],
-   "max": 40
-  },
-  {
-   "id": "66aa2c278c",
-   "text": "Diamonds",
-   "at": [
-    "pictures/diamonds:1 @title"
    ],
    "max": 40
   },
@@ -34296,14 +33336,6 @@
    ]
   },
   {
-   "id": "6752b41235",
-   "text": "Subtract the sweep from 255 to bring the right edge in first.",
-   "at": [
-    "wipes/01-right:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "6754ac2f16",
    "text": "SYMPATHY: {song.micro[-1].cost} cycles",
    "at": [
@@ -34424,14 +33456,6 @@
    ]
   },
   {
-   "id": "67e70c3c1a",
-   "text": "Advance",
-   "at": [
-    "clip-mangles/17-advance:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "67ea45e54c",
    "text": "A recorded drum kit, close and dry.",
    "at": [
@@ -34534,14 +33558,6 @@
    "at": [
     "presets/grooves:121 map:about"
    ]
-  },
-  {
-   "id": "685bf48df5",
-   "text": "Shift alternate rows by half a brick at 16. At zero the seams line up.",
-   "at": [
-    "pictures/brickwork:68 design.control tip="
-   ],
-   "max": 140
   },
   {
    "id": "685d344c72",
@@ -35395,14 +34411,6 @@
    ]
   },
   {
-   "id": "6acab4e961",
-   "text": "Hide the twist to see the bands coming towards you.",
-   "at": [
-    "pictures/tunnel:61 design.control tip="
-   ],
-   "max": 140
-  },
-  {
    "id": "6acd1a7f17",
    "text": "Turnstile Stile",
    "at": [
@@ -35581,14 +34589,6 @@
    "at": [
     "lessons/home:24 say"
    ]
-  },
-  {
-   "id": "6b3f27ab7c",
-   "text": "FLIP",
-   "at": [
-    "pictures/flip:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "6b4026fce0",
@@ -36123,14 +35123,6 @@
    ]
   },
   {
-   "id": "6d5488a73f",
-   "text": "Repeat one bar",
-   "at": [
-    "clip-mangles/08-bar:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "6d5ae66a64",
    "text": "Listen to the bass: it is the tune under the tune. Then the choir, which answers every line the singer gives it",
    "at": [
@@ -36200,14 +35192,6 @@
    ]
   },
   {
-   "id": "6d80759738",
-   "text": "Choose how many colours to move through each beat. Keep index zero for keying.",
-   "at": [
-    "clip-mangles/13-cycle:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "6d865f84f5",
    "text": "Hold a chord and it runs by itself: three wheels turning at three speeds.",
    "at": [
@@ -36274,14 +35258,6 @@
    ]
   },
   {
-   "id": "6dd369beb4",
-   "text": "The left edge arrives first. Swap X and WIDTH for Y and HEIGHT to move down.",
-   "at": [
-    "wipes/00-left:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "6de1f267d2",
    "text": "Voice and whistle",
    "at": [
@@ -36309,15 +35285,6 @@
    "at": [
     "presets/gm-synth:453 map:about"
    ]
-  },
-  {
-   "id": "6dfb9a702a",
-   "text": "Step 16ths",
-   "at": [
-    "clip-mangles/17-advance:7 slider(label)",
-    "clip-mangles/21-retreat:7 slider(label)"
-   ],
-   "max": 12
   },
   {
    "id": "6dfc48583c",
@@ -36445,14 +35412,6 @@
    ]
   },
   {
-   "id": "6e51fcd070",
-   "text": "Layer the white flecks over a darker scene with Screen.",
-   "at": [
-    "backdrops/03-snowfall:3 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "6e540251fc",
    "text": "This is a wasla, from Aleppo and Cairo. The pieces are different, and their notes come from one maqam.",
    "at": [
@@ -36538,14 +35497,6 @@
     "racks/sb-ensemble-horn-pad:7 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "6ea3e3f963",
-   "text": "Bend",
-   "at": [
-    "pictures/plasma:69 design.control label="
-   ],
-   "max": 16
   },
   {
    "id": "6ea4d7174a",
@@ -36955,20 +35906,19 @@
    ]
   },
   {
-   "id": "6facf0ae6d",
-   "text": "Blinds",
-   "at": [
-    "wipes/13-blinds:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "6fb444e320",
    "text": "Frère Jacques: four voices sing one tune, each two bars after the last.",
    "at": [
     "theory/brother-john:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "6fb95b6c74",
+   "text": "RIVER ROAD",
+   "at": [
+    "songs/band-river-road:71 film_title(title)"
+   ]
   },
   {
    "id": "6fbafe8865",
@@ -37081,14 +36031,6 @@
    "at": [
     "libraries/euro-control:213 @module"
    ]
-  },
-  {
-   "id": "700adee472",
-   "text": "Two waves tug the outline. Shift the slower one by changing 40 and watch the lobes move.",
-   "at": [
-    "wipes/141-cloud:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "700de10774",
@@ -37352,14 +36294,6 @@
    ]
   },
   {
-   "id": "70ce70d798",
-   "text": "Try 8 for speckles and 16 for tiles. Feed a different size to each axis for rectangles.",
-   "at": [
-    "wipes/238-block-dissolve:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "70d63175ac",
    "text": "Every note once",
    "at": [
@@ -37424,14 +36358,6 @@
    "at": [
     "libraries/gm-bank:678 control(tip)"
    ]
-  },
-  {
-   "id": "70f14afb99",
-   "text": "Choose one for a smooth wash or raise it for hard edges.",
-   "at": [
-    "pictures/marble:78 design.control tip="
-   ],
-   "max": 140
   },
   {
    "id": "70f4054179",
@@ -37817,14 +36743,6 @@
    "max": 180
   },
   {
-   "id": "71d1df362a",
-   "text": "Subtract the angle from 255 and the clock runs backwards.",
-   "at": [
-    "wipes/12-anticlock:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "71d4dd1330",
    "text": "A line of three and a line of four that start together and drift",
    "at": [
@@ -37908,14 +36826,6 @@
    ]
   },
   {
-   "id": "71f54030fe",
-   "text": "Checker",
-   "at": [
-    "wipes/15-checker:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "71f5b8575d",
    "text": "A recorded synthesiser pad with a saw under it, dark and even.",
    "at": [
@@ -37942,14 +36852,6 @@
    "at": [
     "presets/drones:69 map:about"
    ]
-  },
-  {
-   "id": "720cbfe519",
-   "text": "Hold the bars for one beat before the opening shot.",
-   "at": [
-    "backdrops/07-test-card:3 @about"
-   ],
-   "max": 180
   },
   {
    "id": "72118293bc",
@@ -37979,14 +36881,6 @@
    "at": [
     "scores/bach-wtc1-fugue-2:14 map:text"
    ]
-  },
-  {
-   "id": "7219191883",
-   "text": "Doors In",
-   "at": [
-    "wipes/17-doors-in:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "721c1ff706",
@@ -38315,13 +37209,8 @@
    "at": [
     "libraries/sticky:25 map:label",
     "pictures/80-tunnel:9 slider(label)",
-    "pictures/brickwork:66 design.control label=",
-    "pictures/iris:8 slider(label)",
-    "pictures/marquee:69 design.control label=",
-    "pictures/petals:69 design.control label=",
-    "pictures/tunnel:59 design.control label="
-   ],
-   "max": 16
+    "pictures/iris:8 slider(label)"
+   ]
   },
   {
    "id": "737feb3980",
@@ -38624,14 +37513,6 @@
    ]
   },
   {
-   "id": "74adc5789c",
-   "text": "Mirror",
-   "at": [
-    "clip-mangles/11-mirror:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "74b298908b",
    "text": "700: each gives up only 2 cents, but now the thirds are 14 wide. No one size does both, and every keyboard has to choose.",
    "at": [
@@ -38665,14 +37546,6 @@
    "at": [
     "presets/texture:60 map:about"
    ]
-  },
-  {
-   "id": "74b83d54d2",
-   "text": "Ribbon wipe",
-   "at": [
-    "pictures/wipe-ribbons:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "74b8f0a3bc",
@@ -38971,16 +37844,6 @@
    ]
   },
   {
-   "id": "75b04b88d4",
-   "text": "Rings",
-   "at": [
-    "pictures/petals:72 design.control label=",
-    "pictures/rings:1 @title",
-    "pictures/tunnel:61 design.control label="
-   ],
-   "max": 16
-  },
-  {
    "id": "75b2e9dcf2",
    "text": "Katsanzaira: the highest of the mbira tunings, near the Dorian mode.",
    "at": [
@@ -39180,14 +38043,6 @@
    ]
   },
   {
-   "id": "766a669d64",
-   "text": "Mortar",
-   "at": [
-    "pictures/brickwork:72 design.control label="
-   ],
-   "max": 16
-  },
-  {
    "id": "76738f338c",
    "text": "A song as a list of chord numbers, one to a bar",
    "at": [
@@ -39236,14 +38091,6 @@
    "at": [
     "tutorials/drop:22 map:ask"
    ]
-  },
-  {
-   "id": "768e0c1c69",
-   "text": "Title",
-   "at": [
-    "pictures/title-card:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "768f31adca",
@@ -39623,14 +38470,6 @@
    ]
   },
   {
-   "id": "7793ff047b",
-   "text": "Each tile opens from its own centre. Change columns to 8 for five rows of eight diamonds.",
-   "at": [
-    "wipes/327-matrix-diamonds:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "779615d013",
    "text": "3 Oscillator Modular Drone",
    "at": [
@@ -39649,7 +38488,7 @@
    "id": "77a1eb2274",
    "text": "Count four kicks. Tap the table each time the ball lands.",
    "at": [
-    "lessons/bounce:40 say"
+    "lessons/bounce:38 say"
    ]
   },
   {
@@ -39750,14 +38589,6 @@
     "racks/sextant-rosin:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "77f3d0730b",
-   "text": "Turn up Swirl to bend the edges of two crossing waves",
-   "at": [
-    "pictures/lava:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "77f6e4fe20",
@@ -39973,14 +38804,6 @@
    "max": 80
   },
   {
-   "id": "78e9bbdc72",
-   "text": "Diagonal cross",
-   "at": [
-    "wipes/86-diagonal-cross:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "78ea05dae9",
    "text": "After the words",
    "at": [
@@ -40102,14 +38925,6 @@
    ]
   },
   {
-   "id": "79366cf3b4",
-   "text": "Raise this to fit more waves behind a title.",
-   "at": [
-    "pictures/surf:52 design.control tip="
-   ],
-   "max": 140
-  },
-  {
    "id": "7940268420",
    "text": "The drum says it",
    "at": [
@@ -40215,14 +39030,6 @@
    "at": [
     "scores/japan-horete-kayouni:14 map:text"
    ]
-  },
-  {
-   "id": "7973f8facd",
-   "text": "Diag R",
-   "at": [
-    "wipes/05-diag-r:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "799a07f6e5",
@@ -40340,14 +39147,6 @@
     "racks/sb-additive-flute:5 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "79d7b885e4",
-   "text": "An iris opens from the centre. Raise 189 to reveal the corners sooner.",
-   "at": [
-    "wipes/08-iris-out:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "79ddf41aab",
@@ -41199,6 +39998,13 @@
    ]
   },
   {
+   "id": "7cd94b38f2",
+   "text": "CHANNEL 88",
+   "at": [
+    "songs/channel-88:222 film_title(title)"
+   ]
+  },
+  {
    "id": "7cdb7eb75f",
    "text": "Walnut Cellar",
    "at": [
@@ -41242,14 +40048,6 @@
    "at": [
     "studios/chords-sevenths:16 filling(recap)"
    ]
-  },
-  {
-   "id": "7cfb270d06",
-   "text": "Follow the corners as the squares trade colours.",
-   "at": [
-    "pictures/munching-squares:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "7cfbff1d23",
@@ -41887,14 +40685,6 @@
    "max": 40
   },
   {
-   "id": "7e96ea1f1a",
-   "text": "Raise the density to pack more rings into the same space.",
-   "at": [
-    "pictures/rings:27 design.control tip="
-   ],
-   "max": 140
-  },
-  {
    "id": "7ea10bb3e8",
    "text": "Each is heard only while the one before it is up, and the baton goes round every bar.",
    "at": [
@@ -42114,14 +40904,6 @@
    "at": [
     "scores/japan-fuku-ju-so:13 map:text"
    ]
-  },
-  {
-   "id": "7f69421e9b",
-   "text": "Marble",
-   "at": [
-    "pictures/marble:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "7f7c69d5b7",
@@ -42561,14 +41343,6 @@
    ]
   },
   {
-   "id": "80dc8c58a5",
-   "text": "Open eight horizontal slats. For a finer comb change 25 and 24 to 10 and 9.",
-   "at": [
-    "wipes/13-blinds:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "80efa35ba9",
    "text": "Major and minor differ by one key, in the middle.",
    "at": [
@@ -42842,14 +41616,6 @@
    ]
   },
   {
-   "id": "820179e706",
-   "text": "Reverse the horizontal sweep before averaging it with the vertical one.",
-   "at": [
-    "wipes/05-diag-r:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "82030fa406",
    "text": "Clap along with the hats. Swing makes each pair long then short. At 50% the two are even. Near 66% they feel like a shuffle.",
    "at": [
@@ -42862,14 +41628,6 @@
    "at": [
     "instruments/pipe-organ:27 map:label"
    ]
-  },
-  {
-   "id": "82176d98bc",
-   "text": "An iris closes on the centre. Try moving the centre off to one side.",
-   "at": [
-    "wipes/09-iris-in:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "821a354e43",
@@ -42952,15 +41710,6 @@
    "at": [
     "studios/prod-space:14 pr_set(ask)"
    ]
-  },
-  {
-   "id": "82810cb971",
-   "text": "Square",
-   "at": [
-    "pictures/diamonds:65 design.control label=",
-    "wipes/66-square:1 @title"
-   ],
-   "max": 16
   },
   {
    "id": "8281bf1d44",
@@ -43680,14 +42429,6 @@
    ]
   },
   {
-   "id": "85066b2ca9",
-   "text": "Polygon",
-   "at": [
-    "wipes/116-polygon:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "851362d2d7",
    "text": "Harmonize +3rd",
    "at": [
@@ -43854,14 +42595,6 @@
    ]
   },
   {
-   "id": "8580e3175f",
-   "text": "Ellipse",
-   "at": [
-    "wipes/61-ellipse:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "8587eea1c6",
    "text": "Khamaj: a light raga with two sevenths.",
    "at": [
@@ -43890,14 +42623,6 @@
     "racks/quintet-frost:5 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "85a7de6e27",
-   "text": "Star",
-   "at": [
-    "wipes/26-star:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "85a9458f77",
@@ -44265,6 +42990,13 @@
    "text": "Tonewheels on a full set of drawbars, the speaker turning slowly.",
    "at": [
     "presets/keys:461 map:about"
+   ]
+  },
+  {
+   "id": "86d09f5c0d",
+   "text": "SYNERGY",
+   "at": [
+    "songs/quarterly-results:176 film_title(title)"
    ]
   },
   {
@@ -44758,11 +43490,9 @@
    "id": "8851b97536",
    "text": "Rim",
    "at": [
-    "pictures/lava:79 design.control label=",
     "studios/acid:15 padbutton(label)",
     "studios/pulse:14 padbutton(label)"
-   ],
-   "max": 16
+   ]
   },
   {
    "id": "8862ec70df",
@@ -45469,14 +44199,6 @@
    ]
   },
   {
-   "id": "8abfe30443",
-   "text": "Alternating rings",
-   "at": [
-    "wipes/351-alternating-rings:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "8ac181fcc9",
    "text": "Tenor saxophone",
    "at": [
@@ -45526,14 +44248,6 @@
    ]
   },
   {
-   "id": "8ae1c34bd3",
-   "text": "Left",
-   "at": [
-    "wipes/00-left:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "8ae2dfa25b",
    "text": "French horn, model",
    "at": [
@@ -45568,14 +44282,6 @@
    "at": [
     "presets/bass:307 map:about"
    ]
-  },
-  {
-   "id": "8af9518b1e",
-   "text": "Freeze the tunnel as it opens into petals.",
-   "at": [
-    "backdrops/11-flower:3 @about"
-   ],
-   "max": 180
   },
   {
    "id": "8afb6720d8",
@@ -45706,16 +44412,6 @@
     "racks/sb-sampler-choir-wave:6 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "8b491a9f88",
-   "text": "Zoom %",
-   "at": [
-    "clip-mangles/12-crop:7 slider(label)",
-    "clip-mangles/22-shuttle:11 slider(label)",
-    "clip-mangles/23-adjust:17 slider(label)"
-   ],
-   "max": 12
   },
   {
    "id": "8b4aa2d913",
@@ -45996,14 +44692,6 @@
    "max": 180
   },
   {
-   "id": "8c25a32593",
-   "text": "Let the colours drift behind a still drawing.",
-   "at": [
-    "backdrops/06-lava-lamp:3 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "8c2b0a09ca",
    "text": "A plucked string over a pickup.",
    "at": [
@@ -46018,12 +44706,11 @@
    ]
   },
   {
-   "id": "8c4b139828",
-   "text": "Same each pass",
+   "id": "8c44c4177c",
+   "text": "STRETTO",
    "at": [
-    "clip-mangles/19-fixed:1 @title"
-   ],
-   "max": 40
+    "songs/fugue-stellate:48 film_title(title)"
+   ]
   },
   {
    "id": "8c5504516a",
@@ -46069,14 +44756,6 @@
    "at": [
     "libraries/west200-control:56 @module about"
    ]
-  },
-  {
-   "id": "8c6a026b8b",
-   "text": "Two doors meet in the middle. Remove the last subtraction to open them.",
-   "at": [
-    "wipes/17-doors-in:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "8c6f8de19a",
@@ -46260,13 +44939,6 @@
    "text": "fitted-lab-name-fiddle",
    "at": [
     "instruments/fiddle:7 map:title"
-   ]
-  },
-  {
-   "id": "8d0cb4e740",
-   "text": "NIGHT WATCH",
-   "at": [
-    "pictures/title-card:5 vid.title text="
    ]
   },
   {
@@ -46742,14 +45414,6 @@
    ]
   },
   {
-   "id": "8e576ee688",
-   "text": "Fade the light in under a title. Try a dissolve that lasts two beats.",
-   "at": [
-    "backdrops/02-sunrise:3 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "8e588df833",
    "text": "Can you keep the pulse going when the dips disappear?",
    "at": [
@@ -47213,14 +45877,6 @@
    ]
   },
   {
-   "id": "8fdab44a45",
-   "text": "Turn the corners to the diagonals.",
-   "at": [
-    "pictures/diamonds:65 design.control tip="
-   ],
-   "max": 140
-  },
-  {
    "id": "8fea1cf452",
    "text": "fitted-lab-name-tumbi",
    "at": [
@@ -47387,6 +46043,16 @@
    "text": "Show Change twice, and leave a few bars between.",
    "at": [
     "studios/chance-cards:13 doing(ask)"
+   ]
+  },
+  {
+   "id": "9039d3c4fa",
+   "text": "CHANNEL 88 SIGN-OFF: {len(song.sections)} SECTIONS",
+   "at": [
+    "songs/channel-88:230 say"
+   ],
+   "vars": [
+    "len(song.sections)"
    ]
   },
   {
@@ -47806,14 +46472,6 @@
    "max": 180
   },
   {
-   "id": "919dfd10e7",
-   "text": "Spiral arms",
-   "at": [
-    "wipes/245-spiral-arms:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "91ab2bf0cb",
    "text": "Hear something new",
    "at": [
@@ -48202,14 +46860,6 @@
    ]
   },
   {
-   "id": "92b5bebf59",
-   "text": "Follow a single stripe all the way round. Switch Spiral off and see which stripes close into rings.",
-   "at": [
-    "pictures/spiral:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "92ba2406f1",
    "text": "G Am/G G Am G D G Am G D G",
    "at": [
@@ -48524,14 +47174,6 @@
     "racks/sextant-tin-carillon:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "93dc4e630e",
-   "text": "Return to the first beat on every pulse.",
-   "at": [
-    "clip-mangles/06-quarter:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "93e12f4e5c",
@@ -49086,22 +47728,6 @@
    ]
   },
   {
-   "id": "954d007acd",
-   "text": "KALEIDOSCOPE",
-   "at": [
-    "pictures/kaleidoscope:1 @title"
-   ],
-   "max": 40
-  },
-  {
-   "id": "954daa8b00",
-   "text": "Right",
-   "at": [
-    "wipes/01-right:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "9555f26295",
    "text": "It has moved, and its shape is the same. Thai players do shift a tune like this, to suit a singer or another instrument.",
    "at": [
@@ -49296,6 +47922,13 @@
     "racks/eurorack-nine-in-a-case:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "95c0918f9e",
+   "text": "GOOD NIGHT",
+   "at": [
+    "songs/karaoke-mall:250 film_title(title)"
+   ]
   },
   {
    "id": "95c0de7c51",
@@ -49621,6 +48254,13 @@
    ]
   },
   {
+   "id": "96d6220a59",
+   "text": "SECOND QUARTER",
+   "at": [
+    "songs/quarterly-results:175 film_title(title)"
+   ]
+  },
+  {
    "id": "96d89aac3f",
    "text": "HUNDRED 180 ENVELOPE",
    "at": [
@@ -49878,14 +48518,6 @@
     "racks/eurorack-undertones:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "9793f24a59",
-   "text": "The sweep starts at twelve. Exchange dx and dy to change its direction.",
-   "at": [
-    "wipes/11-clock:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "97a1a67b13",
@@ -50336,14 +48968,6 @@
    ]
   },
   {
-   "id": "98d391f3ea",
-   "text": "Clover",
-   "at": [
-    "wipes/136-clover:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "98df088922",
    "text": "A trombone is led by a string through a snare drum that nobody touches, and the wires answer.",
    "at": [
@@ -50729,14 +49353,6 @@
    "at": [
     "genres/kundiman:5 map:about"
    ]
-  },
-  {
-   "id": "9a2f7fd4b7",
-   "text": "Add the two distances from the centre lines. Their average draws a diamond.",
-   "at": [
-    "wipes/10-diamond:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "9a31125bdd",
@@ -51241,14 +49857,6 @@
    ]
   },
   {
-   "id": "9b668b46cc",
-   "text": "Stop the colours moving while you adjust the shape.",
-   "at": [
-    "pictures/marble:77 design.control tip="
-   ],
-   "max": 140
-  },
-  {
    "id": "9b77d010a2",
    "text": "Em D#m Em Am Em D# Em F#m B",
    "at": [
@@ -51586,18 +50194,10 @@
    "max": 40
   },
   {
-   "id": "9c85906887",
-   "text": "Hold the colour and move the diagonal wave for a quiet title background",
-   "at": [
-    "pictures/marble:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "9c86da697b",
    "text": "Which kicks get a landing now? Count ONE two THREE four.",
    "at": [
-    "lessons/bounce:46 say"
+    "lessons/bounce:44 say"
    ]
   },
   {
@@ -51974,14 +50574,6 @@
    ]
   },
   {
-   "id": "9dc4e767cc",
-   "text": "Repeat two sixteenths. Try it on a spinning shape.",
-   "at": [
-    "clip-mangles/07-eighth:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "9dc87514bb",
    "text": "Breath",
    "at": [
@@ -52217,14 +50809,6 @@
    ]
   },
   {
-   "id": "9ed5d22bb1",
-   "text": "Two edges part from a line. Set phase to 32 for a diagonal seam.",
-   "at": [
-    "wipes/48-bar:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "9ed9ad7eef",
    "text": "Sextant Wire Harp",
    "at": [
@@ -52379,15 +50963,6 @@
    ]
   },
   {
-   "id": "9f4d6c323c",
-   "text": "Slide the diagonal wave through one turn.",
-   "at": [
-    "pictures/marble:76 design.control tip=",
-    "pictures/plasma:68 design.control tip="
-   ],
-   "max": 140
-  },
-  {
    "id": "9f5251e865",
    "text": "Wave cube",
    "at": [
@@ -52489,6 +51064,13 @@
    "max": 180
   },
   {
+   "id": "9f8efb6455",
+   "text": "EPISODE",
+   "at": [
+    "songs/fugue-stellate:47 film_title(title)"
+   ]
+  },
+  {
    "id": "9fb5e7dfab",
    "text": "Sextant Cellar Door",
    "at": [
@@ -52541,14 +51123,6 @@
    "at": [
     "tutorials/bigger:17 map:goal"
    ]
-  },
-  {
-   "id": "9fc6dbe492",
-   "text": "Mirror a loop and play it backward. Four sixteenths make a beat.",
-   "at": [
-    "clip-mangles/14-backspin:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "9fc72d14a0",
@@ -52610,6 +51184,16 @@
     "theory/leading-note:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "9ffdb957ea",
+   "text": "QUARTERLY RESULTS: {len(song.sections)} SECTIONS",
+   "at": [
+    "songs/quarterly-results:181 say"
+   ],
+   "vars": [
+    "len(song.sections)"
+   ]
   },
   {
    "id": "a001992e5a",
@@ -53366,14 +51950,6 @@
    "max": 180
   },
   {
-   "id": "a24d601189",
-   "text": "Wave",
-   "at": [
-    "wipes/24-wave:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "a2522255fa",
    "text": "A saw: every harmonic, bright.",
    "at": [
@@ -53464,10 +52040,8 @@
    "id": "a29f025627",
    "text": "Scale",
    "at": [
-    "panels/transforms:26 choice(label)",
-    "pictures/lava:77 design.control label="
-   ],
-   "max": 16
+    "panels/transforms:26 choice(label)"
+   ]
   },
   {
    "id": "a2a3216b12",
@@ -53494,14 +52068,6 @@
     "libraries/euro-units:59 map:touch",
     "libraries/euro-units:67 map:touch"
    ]
-  },
-  {
-   "id": "a2bb9d34b8",
-   "text": "End",
-   "at": [
-    "clip-mangles/23-adjust:14 choice(label)"
-   ],
-   "max": 12
   },
   {
    "id": "a2bc8b449c",
@@ -53653,13 +52219,6 @@
    "text": "RAMP falls across the period, 1 to 0. Jacks in: PULSE IN. Out: PULSE, RAMP. Knobs: MODE, PERIOD.",
    "at": [
     "libraries/west200-control:121 @module about"
-   ]
-  },
-  {
-   "id": "a36ef8aba2",
-   "text": "Light",
-   "at": [
-    "pictures/solid:6 slider(label)"
    ]
   },
   {
@@ -54020,14 +52579,6 @@
    ]
   },
   {
-   "id": "a4ba7c65b8",
-   "text": "Iris In",
-   "at": [
-    "wipes/09-iris-in:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "a4bc67f330",
    "text": "Together",
    "at": [
@@ -54072,14 +52623,6 @@
    "at": [
     "courses/bass:77 card(text)"
    ]
-  },
-  {
-   "id": "a4c82227a7",
-   "text": "Let one beat of movement take two beats.",
-   "at": [
-    "clip-mangles/01-half:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "a4ccfde608",
@@ -54253,14 +52796,6 @@
    ]
   },
   {
-   "id": "a56ae6939b",
-   "text": "Count the lobes of the opening. Five gives the classic flower.",
-   "at": [
-    "pictures/petals:71 design.control tip="
-   ],
-   "max": 140
-  },
-  {
    "id": "a56c403dc8",
    "text": "Runs through the held chord in sixteenths.",
    "at": [
@@ -54361,14 +52896,6 @@
    "at": [
     "studios/chords-bossa:16 map:recap"
    ]
-  },
-  {
-   "id": "a59b0f0e19",
-   "text": "Spinning solid",
-   "at": [
-    "pictures/solid:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "a59b703bad",
@@ -54566,14 +53093,6 @@
    ]
   },
   {
-   "id": "a61c582294",
-   "text": "Leave room for the title above the sun.",
-   "at": [
-    "pictures/sundown:51 design.control tip="
-   ],
-   "max": 140
-  },
-  {
    "id": "a61f3cf958",
    "text": "fitted-lab-name-flugelhorn",
    "at": [
@@ -54587,15 +53106,6 @@
     "racks/sb-tonewheel-jazz:6 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "a6314b5573",
-   "text": "Origin 4 centres the shape in the original 320 by 200 frame. Try 0 or 1 for the upper corners and 2 or 3 for the lower ones.",
-   "at": [
-    "wipes/56-circle:2 @about",
-    "wipes/66-square:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "a634877339",
@@ -54788,7 +53298,7 @@
    "id": "a67b69f8d8",
    "text": "RIVER ROAD: {len(song.sections)} SECTIONS",
    "at": [
-    "songs/band-river-road:80 say"
+    "songs/band-river-road:74 say"
    ],
    "vars": [
     "len(song.sections)"
@@ -55071,14 +53581,6 @@
    ]
   },
   {
-   "id": "a753f564f3",
-   "text": "Every second ring closes as the previous ring opens. Change 190 in all three places to space them differently.",
-   "at": [
-    "wipes/351-alternating-rings:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "a756b49294",
    "text": "Spindrift Signal",
    "at": [
@@ -55244,14 +53746,6 @@
    "at": [
     "tutorials/rock:50 map:recap"
    ]
-  },
-  {
-   "id": "a7b93d2128",
-   "text": "Mode",
-   "at": [
-    "clip-mangles/23-adjust:8 choice(label)"
-   ],
-   "max": 12
   },
   {
    "id": "a7bae904c9",
@@ -55502,27 +53996,11 @@
    ]
   },
   {
-   "id": "a8a1b63908",
-   "text": "Watch the checks stretch as they approach. Switch to rings. Which motion disappears?",
-   "at": [
-    "pictures/tunnel:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "a8a1de426b",
    "text": "Verse 2 still shares its bass notes with Verse. You’ll separate the patterns before you edit.",
    "at": [
     "tutorials/acid:108 map:recap"
    ]
-  },
-  {
-   "id": "a8a1fd8202",
-   "text": "Widen the black centre. Try six pixels for the standard view.",
-   "at": [
-    "pictures/tunnel:60 design.control tip="
-   ],
-   "max": 140
   },
   {
    "id": "a8a53c741e",
@@ -56147,14 +54625,6 @@
    "max": 180
   },
   {
-   "id": "aa841f70bf",
-   "text": "Turn the upper left corner into four reflections.",
-   "at": [
-    "pictures/kaleidoscope:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "aa8afdf920",
    "text": "3 Oscillator Mono Lead",
    "at": [
@@ -56249,14 +54719,6 @@
    "text": "Gamelan",
    "at": [
     "lines/gamelan:1 @title"
-   ],
-   "max": 40
-  },
-  {
-   "id": "ab166bd5e8",
-   "text": "Adjust",
-   "at": [
-    "clip-mangles/23-adjust:1 @title"
    ],
    "max": 40
   },
@@ -56571,14 +55033,6 @@
    ]
   },
   {
-   "id": "ac3210f99c",
-   "text": "Chequerboard",
-   "at": [
-    "wipes/226-chequerboard:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "ac32839d2c",
    "text": "Listen for the change of bass line. You can still hear higher sounds from A while the low notes come from B.",
    "at": [
@@ -56677,17 +55131,6 @@
    "max": 40
   },
   {
-   "id": "ac8423c8f1",
-   "text": "CHANNEL 88 SIGN-OFF: {len(song.sections)} SECTIONS, {len(song.video.cues)} CUES",
-   "at": [
-    "songs/channel-88:278 say"
-   ],
-   "vars": [
-    "len(song.sections)",
-    "len(song.video.cues)"
-   ]
-  },
-  {
    "id": "ac855b1b88",
    "text": "COMPLEX OSC",
    "at": [
@@ -56707,14 +55150,6 @@
    "at": [
     "libraries/euro-sound:316 pot(label)"
    ]
-  },
-  {
-   "id": "ac9fc002f5",
-   "text": "Fit more colour cycles into each vein.",
-   "at": [
-    "pictures/marble:75 design.control tip="
-   ],
-   "max": 140
   },
   {
    "id": "acad5e19a9",
@@ -57482,16 +55917,6 @@
    "max": 40
   },
   {
-   "id": "aeef5f15ec",
-   "text": "Speed %",
-   "at": [
-    "clip-mangles/14-backspin:7 slider(label)",
-    "clip-mangles/22-shuttle:9 slider(label)",
-    "clip-mangles/23-adjust:7 slider(label)"
-   ],
-   "max": 12
-  },
-  {
    "id": "aeefefdca0",
    "text": "Santur",
    "at": [
@@ -57556,15 +55981,6 @@
    "at": [
     "studios/writing-chart:14 changed(ask)"
    ]
-  },
-  {
-   "id": "af1c31cec4",
-   "text": "Fit more colour cycles between the centre and the edge.",
-   "at": [
-    "pictures/diamonds:64 design.control tip=",
-    "pictures/spiral:73 design.control tip="
-   ],
-   "max": 140
   },
   {
    "id": "af23514c86",
@@ -57639,27 +56055,11 @@
    ]
   },
   {
-   "id": "af502f2b37",
-   "text": "Linear",
-   "at": [
-    "wipes/32-linear:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "af5e2dafa4",
    "text": "The outlined bars are the cello. The solid bars are the oboe. Read from left to right. A 1 means both play the same pitch.",
    "at": [
     "courses/counterpoint:47 card(text)"
    ]
-  },
-  {
-   "id": "af5f03ea6a",
-   "text": "Bulb",
-   "at": [
-    "pictures/marquee:72 design.control label="
-   ],
-   "max": 16
   },
   {
    "id": "af669aadf2",
@@ -57710,10 +56110,8 @@
    "id": "af7ed27586",
    "text": "Bounce",
    "at": [
-    "clip-mangles/16-bounce:1 @title",
     "pictures/80-confetti:8 slider(label)"
-   ],
-   "max": 40
+   ]
   },
   {
    "id": "af8cb674d6",
@@ -57854,14 +56252,6 @@
    ]
   },
   {
-   "id": "afbcb8e79d",
-   "text": "Add X and Y before cutting the picture into slats. Try SUB for the other diagonal.",
-   "at": [
-    "wipes/22-slant:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "afcab92c4e",
    "text": "Thirty-two pails, and what folds back comes with the note.",
    "at": [
@@ -57920,14 +56310,6 @@
    "at": [
     "libraries/euro-cube:83 @module about"
    ]
-  },
-  {
-   "id": "affa9be77b",
-   "text": "Send one live picture to four monitors. Change both shifts from 1 to 2 for sixteen.",
-   "at": [
-    "pictures/monitor-wall:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "b001a510b2",
@@ -58588,14 +56970,6 @@
    ]
   },
   {
-   "id": "b2464742da",
-   "text": "Gap",
-   "at": [
-    "pictures/brickwork:69 design.control label="
-   ],
-   "max": 16
-  },
-  {
    "id": "b246b91907",
    "text": "A bowed string can keep a steady volume while the harpsichord note fades. That makes the strings useful for a sustained line between tune and bass.",
    "at": [
@@ -58732,14 +57106,6 @@
    "at": [
     "studios/piano-pedals:7 map:title"
    ]
-  },
-  {
-   "id": "b2efeaa1a7",
-   "text": "Cloud",
-   "at": [
-    "wipes/141-cloud:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "b2f13f3168",
@@ -58907,15 +57273,6 @@
    "max": 14
   },
   {
-   "id": "b3850e04b5",
-   "text": "Diamond",
-   "at": [
-    "pictures/marquee:71 design.control label=",
-    "wipes/10-diamond:1 @title"
-   ],
-   "max": 16
-  },
-  {
    "id": "b388056963",
    "text": "THE BACKBEAT",
    "at": [
@@ -58973,14 +57330,6 @@
    "at": [
     "presets/chip:229 map:about"
    ]
-  },
-  {
-   "id": "b3c6225ccd",
-   "text": "Skip 16ths",
-   "at": [
-    "clip-mangles/10-skip:7 slider(label)"
-   ],
-   "max": 12
   },
   {
    "id": "b3cc660b91",
@@ -59373,14 +57722,6 @@
    ]
   },
   {
-   "id": "b5069ab6ce",
-   "text": "Fit two beats of movement into one.",
-   "at": [
-    "clip-mangles/03-double:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "b508e1094c",
    "text": "Harmonics 8 to 14",
    "at": [
@@ -59628,14 +57969,6 @@
    "max": 40
   },
   {
-   "id": "b5cb96e48d",
-   "text": "Pause the turn and drag Light. Watch the highlight cross the pot while the wire stays the same colour.",
-   "at": [
-    "pictures/solid:3 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "b5ce5e2455",
    "text": "A shout into a piano with the pedal down. All your notes ring one set of strings. The wheel is effort.",
    "at": [
@@ -59768,7 +58101,7 @@
    "id": "b620becac1",
    "text": "Unknown model instrument",
    "at": [
-    "libraries/model-percussion:123 fail"
+    "libraries/model-percussion:117 fail"
    ]
   },
   {
@@ -60430,14 +58763,6 @@
    ]
   },
   {
-   "id": "b80919db15",
-   "text": "A triangle wave delays the edge. Change 40 and 20 together to resize each tooth.",
-   "at": [
-    "wipes/28-teeth:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "b824072315",
    "text": "Jacks: PITCH, GATE. Knobs: TRANSPOSE.",
    "at": [
@@ -60682,6 +59007,13 @@
    ]
   },
   {
+   "id": "b8cd687f52",
+   "text": "RECORD YEAR",
+   "at": [
+    "songs/quarterly-results:177 film_title(title)"
+   ]
+  },
+  {
    "id": "b8cfb79a5e",
    "text": "Press Solo to hear the drums alone. Raise Drums Drive to between 12 and 32%: they get thicker, not louder.",
    "at": [
@@ -60752,14 +59084,6 @@
    "at": [
     "instruments/kendang:7 map:title"
    ]
-  },
-  {
-   "id": "b93365b661",
-   "text": "Join every ring to its neighbour.",
-   "at": [
-    "pictures/spiral:74 design.control tip="
-   ],
-   "max": 140
   },
   {
    "id": "b9409a86dc",
@@ -60928,14 +59252,6 @@
    "text": "One semitone, four octaves",
    "at": [
     "theory/semitone-beats:1 @title"
-   ],
-   "max": 40
-  },
-  {
-   "id": "b9a3fb9ac6",
-   "text": "Lava",
-   "at": [
-    "pictures/lava:1 @title"
    ],
    "max": 40
   },
@@ -61184,14 +59500,6 @@
    ]
   },
   {
-   "id": "ba4e722612",
-   "text": "Forward",
-   "at": [
-    "clip-mangles/05-forward:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "ba4f64fad8",
    "text": "A large pipe organ.",
    "at": [
@@ -61211,14 +59519,6 @@
    "at": [
     "lessons/fugue:54 step(title)"
    ]
-  },
-  {
-   "id": "ba54989f28",
-   "text": "Each tile opens from its own centre. Change columns to 8 for five rows of eight stars.",
-   "at": [
-    "wipes/330-matrix-stars:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "ba54c90613",
@@ -61426,16 +59726,6 @@
    "at": [
     "libraries/euro-sources:23 @module"
    ]
-  },
-  {
-   "id": "bb4ee2dfbc",
-   "text": "Slant",
-   "at": [
-    "pictures/marble:76 design.control label=",
-    "pictures/plasma:68 design.control label=",
-    "wipes/22-slant:1 @title"
-   ],
-   "max": 16
   },
   {
    "id": "bb57102176",
@@ -61832,6 +60122,13 @@
    ]
   },
   {
+   "id": "bbde75c2ab",
+   "text": "THE ANSWER / CELLO",
+   "at": [
+    "songs/fugue-stellate:46 film_title(title)"
+   ]
+  },
+  {
    "id": "bbf03dbe16",
    "text": "drive: play the cube first: play_on({c.name}, \"A\")",
    "at": [
@@ -61854,14 +60151,6 @@
    "at": [
     "studios/writing-picture:14 changed(goal)"
    ]
-  },
-  {
-   "id": "bbf736b499",
-   "text": "Lamp",
-   "at": [
-    "pictures/marquee:73 design.control label="
-   ],
-   "max": 16
   },
   {
    "id": "bbfb45fba0",
@@ -62091,14 +60380,6 @@
    "vars": [
     "name"
    ]
-  },
-  {
-   "id": "bcc3e85a21",
-   "text": "Loop a few frames. Shift the start each pass and watch the picture turn.",
-   "at": [
-    "clip-mangles/22-shuttle:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "bcc47bebe1",
@@ -62610,7 +60891,8 @@
    "id": "be418a36c9",
    "text": "SWING",
    "at": [
-    "courses/drums:97 phase(title)"
+    "courses/drums:97 phase(title)",
+    "studios/synth-drop-lab:41 song_knob(label)"
    ]
   },
   {
@@ -62827,14 +61109,6 @@
    ]
   },
   {
-   "id": "bf015c8796",
-   "text": "Skip first beat",
-   "at": [
-    "clip-mangles/10-skip:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "bf1b3df6ae",
    "text": "Make runs or meet last two beats or more. The rest will move along.",
    "at": [
@@ -62902,14 +61176,6 @@
    "at": [
     "lessons/bell:34 say"
    ]
-  },
-  {
-   "id": "bf3c1b66d7",
-   "text": "Place this small amber globe over a dark scene. Try Screen to let the picture show through the grid.",
-   "at": [
-    "backdrops/13-night-orbit:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "bf3d2d0a99",
@@ -63000,14 +61266,6 @@
    "text": "Orrery Abacus",
    "at": [
     "racks/orrery-abacus:4 @title"
-   ],
-   "max": 40
-  },
-  {
-   "id": "bf93e5ce8b",
-   "text": "Down",
-   "at": [
-    "wipes/02-down:1 @title"
    ],
    "max": 40
   },
@@ -63135,14 +61393,6 @@
    "at": [
     "studios/colour-klang:12 handing(recap)"
    ]
-  },
-  {
-   "id": "bff143d56e",
-   "text": "Try an odd number of rays. Increase the weight of radius to slow the tips.",
-   "at": [
-    "wipes/333-starburst:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "bff4583dfa",
@@ -63565,14 +61815,6 @@
    ]
   },
   {
-   "id": "c1271a380d",
-   "text": "Bricks",
-   "at": [
-    "wipes/31-bricks:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "c1275bb907",
    "text": "Place helps too. This needs headphones, or two loudspeakers with you between them.",
    "at": [
@@ -63627,14 +61869,6 @@
    "at": [
     "studios/words-melisma:16 choice(label)"
    ]
-  },
-  {
-   "id": "c158695a64",
-   "text": "Rectangle",
-   "at": [
-    "wipes/71-rectangle:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "c15d8909d7",
@@ -63870,14 +62104,6 @@
    "max": 40
   },
   {
-   "id": "c27e031b21",
-   "text": "Brick A",
-   "at": [
-    "pictures/brickwork:70 design.control label="
-   ],
-   "max": 16
-  },
-  {
    "id": "c284597afe",
    "text": "The recorded nylon guitar darkened over a synthesised string, played as an oud.",
    "at": [
@@ -63940,14 +62166,6 @@
     "studios/words-break:9 map:title"
    ],
    "max": 40
-  },
-  {
-   "id": "c2c5940954",
-   "text": "Loop or freeze at the end. Zero uses the whole scene.",
-   "at": [
-    "clip-mangles/09-hold:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "c2c74b40a1",
@@ -64417,14 +62635,6 @@
    ]
   },
   {
-   "id": "c41d9de4b8",
-   "text": "Undo the close-up. Keep the timing, mirror and colour changes.",
-   "at": [
-    "clip-mangles/20-pull-back:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "c4235f1c03",
    "text": "Change playback speed, pitch and tape wear.",
    "at": [
@@ -64548,14 +62758,6 @@
    ]
   },
   {
-   "id": "c4633c0967",
-   "text": "Wall",
-   "at": [
-    "pictures/marquee:74 design.control label="
-   ],
-   "max": 16
-  },
-  {
    "id": "c463d133e0",
    "text": "Air finding a note, and losing it.",
    "at": [
@@ -64673,14 +62875,6 @@
    "text": "Hold a note for a drum roll, then compare soft and firm strokes.",
    "at": [
     "instruments/melodic-tom:2 @about"
-   ],
-   "max": 180
-  },
-  {
-   "id": "c4d0439848",
-   "text": "Shift alternate rows by half the picture width. Change 20 to alter the brick height.",
-   "at": [
-    "wipes/31-bricks:2 @about"
    ],
    "max": 180
   },
@@ -65482,14 +63676,6 @@
    "max": 40
   },
   {
-   "id": "c712353fc6",
-   "text": "Clock hands",
-   "at": [
-    "wipes/146-clock:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "c714591dc6",
    "text": "Bellwether Hollow Reed",
    "at": [
@@ -65547,6 +63733,14 @@
    "at": [
     "scores/clementi-op42-08:15 map:text"
    ]
+  },
+  {
+   "id": "c74b635009",
+   "text": "Turn two squares in opposite directions.",
+   "at": [
+    "pictures/80-vector:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "c74bd2d477",
@@ -66614,14 +64808,6 @@
    "max": 180
   },
   {
-   "id": "ca302ea4dc",
-   "text": "A wire globe turns behind the headline. Hold the title long enough to read it aloud twice.",
-   "at": [
-    "pictures/tv-news:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "ca3975562f",
    "text": "Five strokes, two sides, and everyone in the band knows which side they are on.",
    "at": [
@@ -66826,6 +65012,14 @@
    "at": [
     "studios/chords:22 chordstep(recap)"
    ]
+  },
+  {
+   "id": "cac6ef7c7a",
+   "text": "Two rings turn behind a headline. Read the words aloud twice.",
+   "at": [
+    "pictures/tv-news:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "cac7e627bf",
@@ -67084,14 +65278,6 @@
    ]
   },
   {
-   "id": "cb835994bb",
-   "text": "Hold the colours. Let the waves slide under a title. Stop the waves and let the colours roll.",
-   "at": [
-    "pictures/surf:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "cb873a0c05",
    "text": "many times the wave turns back on itself; each has an input. MOD is the second alone.",
    "at": [
@@ -67229,14 +65415,6 @@
    ]
   },
   {
-   "id": "cc09879624",
-   "text": "Lay the light beams over a dark stage and try Screen.",
-   "at": [
-    "backdrops/12-stadium:3 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "cc108b99e6",
    "text": "Dm Dm Bb D C# A7 C#",
    "at": [
@@ -67335,6 +65513,15 @@
    ]
   },
   {
+   "id": "cc5d03e597",
+   "text": "NEW RIVER",
+   "at": [
+    "songs/new-river:221 film_title(title)",
+    "songs/new-river:222 film_title(title)",
+    "songs/new-river:223 film_title(title)"
+   ]
+  },
+  {
    "id": "cc5f628487",
    "text": "Matrix Cabinet",
    "at": [
@@ -67384,16 +65571,6 @@
    "at": [
     "libraries/transform-lanes:100 map:title"
    ]
-  },
-  {
-   "id": "cca67d7ce9",
-   "text": "Spiral",
-   "at": [
-    "pictures/spiral:1 @title",
-    "pictures/spiral:74 design.control label=",
-    "wipes/25-spiral:1 @title"
-   ],
-   "max": 16
   },
   {
    "id": "cca958727a",
@@ -67452,14 +65629,6 @@
    "at": [
     "instruments/tremolo-strings:7 map:title"
    ]
-  },
-  {
-   "id": "cccc92b105",
-   "text": "Give a cut-out title a shadow in colour 1. Use a dark first swatch and leave the background at zero.",
-   "at": [
-    "pictures/key-shadow:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "cccf447123",
@@ -67637,14 +65806,6 @@
    "at": [
     "studios/acid-line:38 step(goal)"
    ]
-  },
-  {
-   "id": "cd710fcc23",
-   "text": "Marquee",
-   "at": [
-    "pictures/marquee:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "cd760951d1",
@@ -68175,14 +66336,6 @@
    ]
   },
   {
-   "id": "cf1258763f",
-   "text": "Count bands above and below the centre. Change 10 and 9 to 5 and 19 to double the count.",
-   "at": [
-    "wipes/30-bands:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "cf12878693",
    "text": "The left ear gets more now. Bring the sound back to the middle, with time.",
    "at": [
@@ -68267,14 +66420,6 @@
    "at": [
     "scores/the-cuckoo:15 map:text"
    ]
-  },
-  {
-   "id": "cf56ddaf46",
-   "text": "Mirror a second clip and watch the ribbons change direction.",
-   "at": [
-    "backdrops/05-waves:3 @about"
-   ],
-   "max": 180
   },
   {
    "id": "cf577bf552",
@@ -68644,14 +66789,6 @@
    ]
   },
   {
-   "id": "d04be94a00",
-   "text": "Four hands turn together. Change the multiplier to choose the number of blades.",
-   "at": [
-    "wipes/27-pinwheel:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "d04ffe28c8",
    "text": "Tap when the refrain starts.",
    "at": [
@@ -68669,14 +66806,6 @@
     "song.micro[-1].cost",
     "song.tracks[1].name"
    ]
-  },
-  {
-   "id": "d055ec8988",
-   "text": "Two rectangles meet in the middle. Raise both 3s to narrow their arms.",
-   "at": [
-    "wipes/81-plus:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "d0578fe314",
@@ -68741,14 +66870,6 @@
     "racks/eurorack-pipes:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "d084a889bf",
-   "text": "Move the crests to the left. At zero they stay in place.",
-   "at": [
-    "pictures/surf:53 design.control tip="
-   ],
-   "max": 140
   },
   {
    "id": "d0853ae001",
@@ -69071,14 +67192,6 @@
    "at": [
     "studios/chords-one:17 keeping(ask)"
    ]
-  },
-  {
-   "id": "d1c66bae7c",
-   "text": "Corner 0 starts at the top left. Add 1 to start on the right or 2 to start below.",
-   "at": [
-    "wipes/364-staircase:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "d1ccedda5d",
@@ -69567,27 +67680,11 @@
    ]
   },
   {
-   "id": "d3748de1b4",
-   "text": "Chevron wipe",
-   "at": [
-    "pictures/wipe-chevron:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "d379b07d76",
    "text": "Choose the one with a borrowed chord.",
    "at": [
     "studios/chords-borrowed:16 choosing(ask)"
    ]
-  },
-  {
-   "id": "d37abf6a6f",
-   "text": "Dissolve",
-   "at": [
-    "wipes/20-dissolve:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "d37c76d4e6",
@@ -69909,14 +68006,6 @@
    "max": 40
   },
   {
-   "id": "d449ca9d23",
-   "text": "MUNCHING SQUARES",
-   "at": [
-    "pictures/munching-squares:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "d44add7bc9",
    "text": "Avoid parallel perfects",
    "at": [
@@ -69928,14 +68017,6 @@
    "text": "The light fans travel in opposite directions. Pull the beams closer for a tighter crossing.",
    "at": [
     "pictures/80-prism:4 @about"
-   ],
-   "max": 180
-  },
-  {
-   "id": "d450262254",
-   "text": "Remove all changes to this appearance.",
-   "at": [
-    "clip-mangles/15-reset:4 @about"
    ],
    "max": 180
   },
@@ -70159,14 +68240,6 @@
    "at": [
     "studios/pulse:8 map:title"
    ]
-  },
-  {
-   "id": "d50be25a00",
-   "text": "Reflect the top half of the picture in a horizontal line.",
-   "at": [
-    "pictures/flip:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "d50c1e1955",
@@ -70934,14 +69007,6 @@
    ]
   },
   {
-   "id": "d7b1726f8a",
-   "text": "Set the thickness of the mortar. Try 16 for the original Tunnel.",
-   "at": [
-    "pictures/brickwork:69 design.control tip="
-   ],
-   "max": 140
-  },
-  {
    "id": "d7b53d2c2f",
    "text": "Waltz",
    "at": [
@@ -71007,14 +69072,6 @@
    "at": [
     "studios/chords-sevenths:16 filling(goal)"
    ]
-  },
-  {
-   "id": "d7de09e59f",
-   "text": "Swap left and right on alternate passes. Works on stills too.",
-   "at": [
-    "clip-mangles/18-reflect:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "d7df93df5b",
@@ -71231,14 +69288,6 @@
    ]
   },
   {
-   "id": "d8936e8109",
-   "text": "Play from the beginning of the source window.",
-   "at": [
-    "clip-mangles/05-forward:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "d89af1f359",
    "text": "A long note parted by its neighbours, as on a whistle or the pipes.",
    "at": [
@@ -71428,10 +69477,8 @@
    "id": "d8f0bacbf9",
    "text": "Double speed",
    "at": [
-    "clip-mangles/03-double:1 @title",
     "studios/tape:24 tapestep(goal)"
-   ],
-   "max": 40
+   ]
   },
   {
    "id": "d8f2506172",
@@ -71955,14 +70002,6 @@
    ]
   },
   {
-   "id": "daced2cdef",
-   "text": "Waves sets the number of crests. Depth sets how far they reach. Way 0 to 3 travels right, left, down or up.",
-   "at": [
-    "wipes/257-rolling-wave:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "dad1857b67",
    "text": "Listen to the low C. Leave a little space after it and count four beats.",
    "at": [
@@ -72169,14 +70208,6 @@
    ]
   },
   {
-   "id": "db68d5b209",
-   "text": "Switch from stripes around the wall to rings along its length.",
-   "at": [
-    "pictures/petals:72 design.control tip="
-   ],
-   "max": 140
-  },
-  {
    "id": "db6d0cf446",
    "text": "The flat two",
    "at": [
@@ -72373,14 +70404,6 @@
    ]
   },
   {
-   "id": "dbfe7362b2",
-   "text": "Cross",
-   "at": [
-    "wipes/23-cross:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "dc07bf26cb",
    "text": "Play to it",
    "at": [
@@ -72409,14 +70432,6 @@
     "racks/field-case-clang:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "dc29b6acac",
-   "text": "Stagger",
-   "at": [
-    "pictures/brickwork:68 design.control label="
-   ],
-   "max": 16
   },
   {
    "id": "dc2a5be071",
@@ -72469,15 +70484,6 @@
    "at": [
     "sounds/modulation:8 map:title"
    ]
-  },
-  {
-   "id": "dc416e1088",
-   "text": "Step",
-   "at": [
-    "clip-mangles/22-shuttle:8 slider(label)",
-    "clip-mangles/23-adjust:11 slider(label)"
-   ],
-   "max": 12
   },
   {
    "id": "dc44fea8e7",
@@ -72569,31 +70575,11 @@
    ]
   },
   {
-   "id": "dc7a957217",
-   "text": "Five waves around a circle draw five points. Change the multiplier to try another star.",
-   "at": [
-    "wipes/26-star:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "dc7c455287",
    "text": "CABINET 1630 SHIFTER",
    "at": [
     "libraries/cabinet-filters:144 @module"
    ]
-  },
-  {
-   "id": "dc7f77b4cc",
-   "text": "Loop",
-   "at": [
-    "clip-mangles/06-quarter:2 @section",
-    "clip-mangles/07-eighth:2 @section",
-    "clip-mangles/08-bar:2 @section",
-    "clip-mangles/09-hold:2 @section",
-    "clip-mangles/10-skip:2 @section"
-   ],
-   "max": 20
   },
   {
    "id": "dc7f86325b",
@@ -72786,14 +70772,6 @@
    "max": 40
   },
   {
-   "id": "dd302f4500",
-   "text": "A point leads the shot in from the left. Change 192 and 128 to 224 and 64 for a flatter bend.",
-   "at": [
-    "pictures/wipe-chevron:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "dd3f0fff30",
    "text": "AM CV, TIMBRE CV, SYM CV. Out: FINAL (folded), SINE, MOD SAW, MOD SQR, MOD TRI.",
    "at": [
@@ -72910,14 +70888,6 @@
    "max": 180
   },
   {
-   "id": "ddb725bf50",
-   "text": "Cut to static for a beat. Does it make the next picture look sharper?",
-   "at": [
-    "backdrops/08-worn-tape:3 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "ddbc5d1ca0",
    "text": "Crackle",
    "at": [
@@ -72952,14 +70922,6 @@
    "at": [
     "studios/rhythm-swing:12 swinging(ask)"
    ]
-  },
-  {
-   "id": "dde22ae2a0",
-   "text": "Hold last frame",
-   "at": [
-    "clip-mangles/09-hold:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "dde73b4f7b",
@@ -73127,16 +71089,6 @@
    ]
   },
   {
-   "id": "de8c1e95e8",
-   "text": "Widen the dark opening. Put a title on the layer above.",
-   "at": [
-    "pictures/brickwork:67 design.control tip=",
-    "pictures/marquee:70 design.control tip=",
-    "pictures/petals:70 design.control tip="
-   ],
-   "max": 140
-  },
-  {
    "id": "de95d20c3e",
    "text": "Which notes you took does not matter. The shape is only up and down.",
    "at": [
@@ -73183,10 +71135,8 @@
    "id": "dea946f331",
    "text": "Sides",
    "at": [
-    "clip-mangles/22-shuttle:12 choice(label)",
     "pictures/80-tunnel:8 slider(label)"
-   ],
-   "max": 12
+   ]
   },
   {
    "id": "dea9f34f3a",
@@ -73478,15 +71428,6 @@
    ]
   },
   {
-   "id": "dfce5e2adb",
-   "text": "Set zero for straight spokes. Add turns to wind them around the centre.",
-   "at": [
-    "pictures/marquee:69 design.control tip=",
-    "pictures/petals:69 design.control tip="
-   ],
-   "max": 140
-  },
-  {
    "id": "dfd1eea925",
    "text": "Keep time with the hat",
    "at": [
@@ -73604,14 +71545,6 @@
    ]
   },
   {
-   "id": "e049429206",
-   "text": "Run backward from the end of the picture or repeat window.",
-   "at": [
-    "clip-mangles/04-reverse:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "e049b760bd",
    "text": "Compare the first kick of Verse with the first kick of Verse 3. The kick setting is unchanged, so listen for the effect of the gap just before it.",
    "at": [
@@ -73670,14 +71603,6 @@
    "at": [
     "studios/tape:64 tapestep(recap)"
    ]
-  },
-  {
-   "id": "e06fe56895",
-   "text": "The columns open together. Change 32 and 31 to 16 and 15 for thinner slats.",
-   "at": [
-    "wipes/14-blinds-v:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "e0702a9d8c",
@@ -74432,14 +72357,6 @@
    ]
   },
   {
-   "id": "e25ed822d8",
-   "text": "The longer distance sets the edge. Try MIN instead of MAX for two crossing bars.",
-   "at": [
-    "wipes/71-rectangle:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "e261bfd261",
    "text": "The long one first",
    "at": [
@@ -74606,14 +72523,6 @@
    ]
   },
   {
-   "id": "e2e6c04de8",
-   "text": "Eight gives the original dot size. At 32 the lights meet.",
-   "at": [
-    "pictures/marquee:72 design.control tip="
-   ],
-   "max": 140
-  },
-  {
    "id": "e2e815de87",
    "text": "A longer memory",
    "at": [
@@ -74641,14 +72550,6 @@
    "at": [
     "instruments/drawbar-organ:7 map:title"
    ]
-  },
-  {
-   "id": "e30a98ad44",
-   "text": "Stop the colours cycling so you can follow a single crest.",
-   "at": [
-    "pictures/surf:54 design.control tip="
-   ],
-   "max": 140
   },
   {
    "id": "e314d26608",
@@ -74792,14 +72693,6 @@
    "at": [
     "studios/pitch-sevens:13 shifting(ask)"
    ]
-  },
-  {
-   "id": "e36f317805",
-   "text": "Each strip waits a different time. Lower the limit on delay to bring the ends closer together.",
-   "at": [
-    "wipes/339-rain-strips:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "e37a14f514",
@@ -75162,15 +73055,6 @@
    ]
   },
   {
-   "id": "e464f1ade6",
-   "text": "Use one for a smooth gradient. Raise it to split the colours into bands.",
-   "at": [
-    "pictures/diamonds:67 design.control tip=",
-    "pictures/spiral:76 design.control tip="
-   ],
-   "max": 140
-  },
-  {
    "id": "e468ef7b85",
    "text": "Continue A big drop on the same song. Use Dropify to break up the snare roll, then add a clap and a short chord to the drop.",
    "at": [
@@ -75234,14 +73118,6 @@
    "at": [
     "studios/mix:29 mixstep(recap)"
    ]
-  },
-  {
-   "id": "e496fd2013",
-   "text": "Bar",
-   "at": [
-    "wipes/48-bar:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "e497342828",
@@ -75315,14 +73191,6 @@
    "at": [
     "libraries/west200-shapers:207 @module about"
    ]
-  },
-  {
-   "id": "e52171fb23",
-   "text": "Starburst",
-   "at": [
-    "wipes/333-starburst:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "e536e0913b",
@@ -75409,14 +73277,6 @@
    ]
   },
   {
-   "id": "e552ecc1e9",
-   "text": "Teeth",
-   "at": [
-    "wipes/28-teeth:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "e56a1c333b",
    "text": "Pelog in ninths: pelog as seven out of nine equal steps.",
    "at": [
@@ -75461,14 +73321,6 @@
    ]
   },
   {
-   "id": "e587efcd31",
-   "text": "Try Bounce on the second clip to unwind the spiral.",
-   "at": [
-    "backdrops/09-hypno-spiral:3 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "e58b88957f",
    "text": "C Am7 C Am7",
    "at": [
@@ -75500,10 +73352,8 @@
    "id": "e5aaeaac2e",
    "text": "Radius",
    "at": [
-    "pictures/bloom:8 slider(label)",
-    "pictures/sundown:51 design.control label="
-   ],
-   "max": 16
+    "pictures/bloom:8 slider(label)"
+   ]
   },
   {
    "id": "e5b5bb0615",
@@ -75796,14 +73646,6 @@
    "at": [
     "lessons/tremolo:35 say"
    ]
-  },
-  {
-   "id": "e662edd044",
-   "text": "Follow a stripe around the opening. Switch to rings and watch the same flower come towards you.",
-   "at": [
-    "pictures/petals:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "e66eb6f6c3",
@@ -76389,7 +74231,6 @@
     "pictures/80-orbit:8 slider(label)",
     "pictures/80-vector:8 slider(label)",
     "pictures/bloom:9 slider(label)",
-    "pictures/solid:7 slider(label)",
     "pictures/tv-news:9 slider(label)"
    ]
   },
@@ -76939,14 +74780,6 @@
    "max": 180
   },
   {
-   "id": "e96184c038",
-   "text": "Diamond iris",
-   "at": [
-    "wipes/76-diamond-iris:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "e963a49c0e",
    "text": "A recorded trumpet with a mute, thin and close.",
    "at": [
@@ -77339,14 +75172,6 @@
    ]
   },
   {
-   "id": "ea2c58b147",
-   "text": "Change the corners while the lights keep moving.",
-   "at": [
-    "pictures/marquee:71 design.control tip="
-   ],
-   "max": 140
-  },
-  {
    "id": "ea304dbd52",
    "text": "Two sticks and a foot read their own parts, with nobody in the room.",
    "at": [
@@ -77653,14 +75478,6 @@
    "at": [
     "studios/melody-gusheh:18 keeping(ask)"
    ]
-  },
-  {
-   "id": "eae931e5e8",
-   "text": "Wind extra turns into the checks. Zero uses the seed alone.",
-   "at": [
-    "pictures/tunnel:59 design.control tip="
-   ],
-   "max": 140
   },
   {
    "id": "eaf9ffc24b",
@@ -78056,15 +75873,6 @@
    ]
   },
   {
-   "id": "ec14f76e41",
-   "text": "Move the centre in a figure with two swings across and three up and down.",
-   "at": [
-    "pictures/diamonds:66 design.control tip=",
-    "pictures/spiral:75 design.control tip="
-   ],
-   "max": 140
-  },
-  {
    "id": "ec16fea188",
    "text": "Your own evening",
    "at": [
@@ -78259,14 +76067,6 @@
    "text": "Two tracks chase each other up and down in D minor, a bar apart. Only a wood block keeps time, and there is one word",
    "at": [
     "stellate-85/staircase:2 @about"
-   ],
-   "max": 180
-  },
-  {
-   "id": "eccebefba7",
-   "text": "Set sides to 3 for a triangle or 8 for an octagon. The edge repeats around each sector.",
-   "at": [
-    "wipes/116-polygon:2 @about"
    ],
    "max": 180
   },
@@ -78516,14 +76316,6 @@
    "max": 40
   },
   {
-   "id": "eda777fe90",
-   "text": "Fold the left half of the picture over the right.",
-   "at": [
-    "pictures/mirror:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "eda99ce5b2",
    "text": "Fm Fm C7 C7 C7 Fm E Fm G",
    "at": [
@@ -78651,14 +76443,6 @@
    "text": "Standard bell",
    "at": [
     "theory/standard-bell:1 @title"
-   ],
-   "max": 40
-  },
-  {
-   "id": "eded814423",
-   "text": "Angled blinds",
-   "at": [
-    "wipes/162-angled-blinds:1 @title"
    ],
    "max": 40
   },
@@ -79181,14 +76965,6 @@
    "text": "Saungweme",
    "at": [
     "theory/saungweme:1 @title"
-   ],
-   "max": 40
-  },
-  {
-   "id": "efcd0aa80f",
-   "text": "Backspin",
-   "at": [
-    "clip-mangles/14-backspin:1 @title"
    ],
    "max": 40
   },
@@ -79849,14 +77625,6 @@
    "max": 40
   },
   {
-   "id": "f1bbe13fa4",
-   "text": "Run a border of lights around a square or a diamond",
-   "at": [
-    "pictures/marquee:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "f1c8a32af8",
    "text": "Orrery Clockwork",
    "at": [
@@ -79898,14 +77666,6 @@
    "at": [
     "studios/chords-bossa:11 keeping_time(recap)"
    ]
-  },
-  {
-   "id": "f1db582a20",
-   "text": "Choose one for a smooth wash. Choose eight for hard edges.",
-   "at": [
-    "pictures/surf:55 design.control tip="
-   ],
-   "max": 140
   },
   {
    "id": "f1e6e22199",
@@ -80158,30 +77918,6 @@
    "text": "Two tunes in two keys, and how the second comes home. From Austria and Germany",
    "at": [
     "studios/form-sonata:4 @about"
-   ],
-   "max": 180
-  },
-  {
-   "id": "f2a92a2e21",
-   "text": "Put a half-size picture at the top right. Set this channel to Key over the presenter.",
-   "at": [
-    "pictures/shoulder:4 @about"
-   ],
-   "max": 180
-  },
-  {
-   "id": "f2aab130b7",
-   "text": "The sum and difference of X and Y turn the cross on its side. Try changing one arm at a time.",
-   "at": [
-    "wipes/86-diagonal-cross:2 @about"
-   ],
-   "max": 180
-  },
-  {
-   "id": "f2affc48ba",
-   "text": "The sine pushes a traveling edge back and forth. Double the frequency for shorter waves.",
-   "at": [
-    "wipes/24-wave:2 @about"
    ],
    "max": 180
   },
@@ -80814,14 +78550,6 @@
    ]
   },
   {
-   "id": "f4b2df96ae",
-   "text": "Zigzag",
-   "at": [
-    "wipes/305-zigzag:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "f4c12336ae",
    "text": "I is home, IV is a step away, and V is the way back.",
    "at": [
@@ -81216,14 +78944,6 @@
    ]
   },
   {
-   "id": "f5c28bbbc6",
-   "text": "Restore the original speed and keep the other changes.",
-   "at": [
-    "clip-mangles/02-normal:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "f5c2a2ac79",
    "text": "Four places with names: hum, buzz, grit and glass. The sound stands nearest {near(c)}.",
    "at": [
@@ -81394,14 +79114,6 @@
     "studios/sound-scope:18 comparing(goal)"
    ],
    "max": 12
-  },
-  {
-   "id": "f63cc846da",
-   "text": "Cascade wipe",
-   "at": [
-    "pictures/wipe-cascade:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "f64101852b",
@@ -81586,15 +79298,6 @@
    "at": [
     "presets/synth:400 map:about"
    ]
-  },
-  {
-   "id": "f715c8d534",
-   "text": "Petals",
-   "at": [
-    "pictures/petals:1 @title",
-    "pictures/petals:71 design.control label="
-   ],
-   "max": 16
   },
   {
    "id": "f71f44b4a0",
@@ -81820,14 +79523,6 @@
    ]
   },
   {
-   "id": "f7e3ce70ac",
-   "text": "Raise the scale to fit more waves across the frame.",
-   "at": [
-    "pictures/lava:77 design.control tip="
-   ],
-   "max": 140
-  },
-  {
    "id": "f7e736b171",
    "text": "Bass on one, chords on two and three, a tune in two strains.",
    "at": [
@@ -81891,14 +79586,6 @@
    "at": [
     "presets/strings:451 map:about"
    ]
-  },
-  {
-   "id": "f82ed878c6",
-   "text": "Set zero for straight seams. Add turns to wind them around the centre.",
-   "at": [
-    "pictures/brickwork:66 design.control tip="
-   ],
-   "max": 140
   },
   {
    "id": "f8341ad950",
@@ -82150,18 +79837,6 @@
    ]
   },
   {
-   "id": "f9160c22f5",
-   "text": "Density",
-   "at": [
-    "pictures/diamonds:64 design.control label=",
-    "pictures/marble:75 design.control label=",
-    "pictures/rings:27 design.control label=",
-    "pictures/spiral:73 design.control label=",
-    "pictures/surf:52 design.control label="
-   ],
-   "max": 16
-  },
-  {
    "id": "f9175cbe23",
    "text": "Low horns that take their time to open.",
    "at": [
@@ -82373,14 +80048,6 @@
    ]
   },
   {
-   "id": "f9b1d9ef48",
-   "text": "The corners open first. Follow the two distances to MAX.",
-   "at": [
-    "wipes/07-box-in:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "f9c1a0b09c",
    "text": "The little bamboo fiddle that leads the singer in Beijing opera: high, bright and biting.",
    "at": [
@@ -82573,14 +80240,6 @@
    ]
   },
   {
-   "id": "fa34f859bd",
-   "text": "Four waves",
-   "at": [
-    "pictures/plasma:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "fa38d215e5",
    "text": "The coils driven until they fill: every drum starts sharp and settles.",
    "at": [
@@ -82689,14 +80348,6 @@
     "loss/disc:37 map:tip"
    ],
    "max": 80
-  },
-  {
-   "id": "fa84fb81a9",
-   "text": "Box Out",
-   "at": [
-    "wipes/06-box-out:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "fa85b21fc4",
@@ -82882,14 +80533,6 @@
    "at": [
     "studios/melody-two-ways:13 players(recap)"
    ]
-  },
-  {
-   "id": "fb02068edb",
-   "text": "Tilt the wire cage and watch the smaller cube turn the other way.",
-   "at": [
-    "pictures/80-vector:4 @about"
-   ],
-   "max": 180
   },
   {
    "id": "fb048c323d",
@@ -83593,14 +81236,6 @@
    ]
   },
   {
-   "id": "fd1cab4e0d",
-   "text": "Swirl",
-   "at": [
-    "pictures/lava:78 design.control label="
-   ],
-   "max": 16
-  },
-  {
    "id": "fd230d7ad5",
    "text": "F G Dm C G D G C",
    "at": [
@@ -83718,14 +81353,6 @@
    ]
   },
   {
-   "id": "fd8e45bac7",
-   "text": "Direction",
-   "at": [
-    "clip-mangles/16-bounce:7 choice(label)"
-   ],
-   "max": 12
-  },
-  {
    "id": "fd900bab7c",
    "text": "Follow both lines",
    "at": [
@@ -83759,14 +81386,6 @@
    "at": [
     "libraries/west200-shapers:64 @module about"
    ]
-  },
-  {
-   "id": "fda05af620",
-   "text": "Reflection",
-   "at": [
-    "pictures/sundown:52 design.control label="
-   ],
-   "max": 16
   },
   {
    "id": "fda201fd52",
@@ -83910,14 +81529,6 @@
    "at": [
     "studios/writing-picture:17 ownpage(ask)"
    ]
-  },
-  {
-   "id": "fe4f28678c",
-   "text": "Repeat one beat",
-   "at": [
-    "clip-mangles/06-quarter:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "fe4f94dd28",
@@ -84139,14 +81750,6 @@
    ]
   },
   {
-   "id": "feee31405f",
-   "text": "Two edges move up and down from the horizon.",
-   "at": [
-    "wipes/18-split-out:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "feefea94a0",
    "text": "Listen in the gaps for hiss. On the loud hits you may hear saturation, a distortion that rounds off the peaks.",
    "at": [
@@ -84262,14 +81865,6 @@
    ]
   },
   {
-   "id": "ff66596f1c",
-   "text": "One set of squares opens before the other. Change slant from 0 to 1 to stand them on their corners.",
-   "at": [
-    "wipes/226-chequerboard:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "ff692fb6dd",
    "text": "A song in four numbers",
    "at": [
@@ -84313,14 +81908,6 @@
    "at": [
     "scores/bach-wtc1-prelude-20:13 map:text"
    ]
-  },
-  {
-   "id": "ffa3a21a62",
-   "text": "Move the crest of the curved wave.",
-   "at": [
-    "pictures/plasma:69 design.control tip="
-   ],
-   "max": 140
   },
   {
    "id": "ffa8f2ff88",

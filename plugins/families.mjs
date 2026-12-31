@@ -1,7 +1,7 @@
 // Compile the same eight destinations the device strip reads, including
 // controls whose physical value has a nonlinear scale.
 import {readFileSync} from 'node:fs';
-import {MAIN_CONTROL_SLOTS, instrumentPanel, instrumentId, instrumentRegistry, controlEdit} from '../kits/instrument-kit/spec.mjs';
+import {MAIN_CONTROL_SLOTS, instrumentPanel, instrumentId, instrumentRegistry, controlEdit, formatControlValue} from '../kits/instrument-kit/spec.mjs';
 /** @type {{name:string,dims?:number[]}[]} */
 const tables=JSON.parse(readFileSync(new URL('../ui/tables.json',import.meta.url),'utf8'));
 /** @type {Record<string,number[]>} */
@@ -26,12 +26,22 @@ export function destinations(patch,kit) {
   /** @type {PlugMapping} */
   const map={};
   const labels=[];
-  for (const {binding:b,name,label,reason,graphKey} of instrumentPanel(native)) {
+  for (const {binding:b,name,label,reason,graphKey,value} of instrumentPanel(native)) {
     labels.push(name || label);
     if (reason || graphKey) continue;
+    if(patch.instrument && (b.target==='model.scanner' || (b.target==='model.speed' && b.key==='players'))) {
+      // A saved value anywhere inside a stop must round-trip verbatim.
+      const stops=Array.from({length:b.max-b.min+1},(_,i)=>b.min+i);
+      const raw=patch.instrument.controls[b.target.slice(6)];
+      const words=stops.map(x=>x===value && raw!==undefined?raw:controlEdit(b,x).value);
+      map['main.'+b.role]=[{path:[...base,...controlEdit(b,value).path],t:[0,1],
+        words,choices:stops.map(x=>formatControlValue(b,x))}];
+      continue;
+    }
     const n=b.unit==='ms'?b.max-b.min:1;
     const steps=Array.from({length:n+1},(_,i)=>controlEdit(b,b.min+(b.max-b.min)*i/n));
-    if(steps[0]) map['main.'+b.role]=[{path:[...base,...steps[0].path],t:steps.map(edit=>Number(edit.value))}];
+    if(steps[0]) map['main.'+b.role]=[{path:[...base,...steps[0].path],t:steps.map(edit=>Number(edit.value)),
+      ...(b.target==='patch.modelVelocity'?{or:b.def}:{})}];
   }
   return {map,labels};
 }

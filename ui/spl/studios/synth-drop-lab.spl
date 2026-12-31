@@ -38,7 +38,7 @@ let room = {
   reactions: [
     on_chord("minor", track_knob(1, "send", "SPACE"), 0.8),
     on_section("CHORUS", track_knob(1, "cutoff", "FILTER"), 0.95),
-    on_note(1, song_knob("vid.hue", "HUE"), 0.65)
+    on_note(1, song_knob("swing", "SWING"), 0.65)
   ],
   lesson: [
     sdk_step("Play a bass note on the scale keyboard", "Tap any key in the bottom-right PERFORMANCE panel.", {played: true}),

@@ -46,10 +46,10 @@ score(decks, tapes + found, 4, [
 # ---- the film: four strips of 64 frames, two at a time on one print
 let ground = "#060b22"
 let strips = [
-  negative(0, ground, {kind: "TORUS3D", style: "CHROME", colour: "#82dbff", count: 1, gap: 15, wide: 54, tilt: 0, turn: 180}),
-  negative(1, ground, {kind: "SPHERE3D", style: "HIDDEN", colour: "#ffc37d", count: 1, gap: 15, wide: 28, tilt: 15, turn: 180}),
-  negative(2, ground, {kind: "TORUS3D", style: "CHROME", colour: "#658bff", count: 3, gap: 15, wide: 30, tilt: 30, turn: 180}),
-  negative(3, ground, {kind: "PYRAMID3D", style: "POSTER", colour: "#e4b1fc", count: 1, gap: 15, wide: 47, tilt: 45, turn: 180}),
+  negative(0, ground, {kind: "RING", style: "NEON", colour: "#82dbff", count: 1, gap: 15, wide: 54, tilt: 0, turn: 180}),
+  negative(1, ground, {kind: "CIRCLE", style: "OUTLINE", colour: "#ffc37d", count: 1, gap: 15, wide: 28, tilt: 15, turn: 180}),
+  negative(2, ground, {kind: "RING", style: "NEON", colour: "#658bff", count: 3, gap: 15, wide: 30, tilt: 30, turn: 180}),
+  negative(3, ground, {kind: "STAR", style: "FILL", colour: "#e4b1fc", count: 1, gap: 15, wide: 47, tilt: 45, turn: 180}),
 ]
 # [strip, its frames, strip over it, its frames, light, across, how, the fault]
 let prints = [

@@ -17,7 +17,6 @@ import {
   SongKit,
   StudioKit,
   VerifyKit,
-  VideoKit,
   isKitError,
   loadManifest,
   hz, seconds, trackIndex, midiNote, metres, bar, step,
@@ -36,7 +35,7 @@ import {
   type MainControlBinding,
 } from 'stellate88/instrument-kit';
 
-// 1. Positive usage across all 26 kits + generics inferred without explicit type arguments
+// 1. Positive usage across all 25 kits + generics inferred without explicit type arguments
 const notes = [{ s: 0, n: MusicKit.nameToMidi('Eb4'), l: 1, color: 'blue' }];
 const shifted = transposeNotes(notes, 1);
 const firstNote = shifted[0];
@@ -73,8 +72,6 @@ const lab = EffectKit.defineEffectLab({
 const lfoVal: number = ModKit.evaluateLfo({ shape: 0 }, 0.25);
 const laneVal: number = ModKit.evaluateLane([{ bar: 0, val: 10, to: 'HOLD' }], 1);
 
-const video = VideoKit.createVideoEngine({ call: (cmd, ...args) => `${cmd}:${args.length}` });
-const frameEcho: string = video.renderFrame(0.5);
 
 const shellName: string = AtlasKit.MUSIC_SHELLS.daw.name;
 const flowPluginName: string = AtlasKit.flowPlugin.name;
@@ -128,7 +125,6 @@ const note = midiNote(60);
 const track = trackIndex(0);
 RoomKit.micProximity(1, metres(0.25), freq);
 engine.noteOn(track, note);
-video.renderFrame(dur);
 ModKit.evaluateLane([], bar(1));
 
 // Typed error guard
@@ -140,16 +136,13 @@ try {
 
 bound.destroy();
 cmdEngine.close();
-video.dispose();
-void [color, quantized, pitchLabel, volume, mix, lfoVal, laneVal, frameEcho, shellName, flowPluginName, splHost, toneVal, families, sixFamilies, slot0Role, layoutReport, formattedHz, extractedState, help, studioKindKeys, cmdVerify];
+void [color, quantized, pitchLabel, volume, mix, lfoVal, laneVal, shellName, flowPluginName, splHost, toneVal, families, sixFamilies, slot0Role, layoutReport, formattedHz, extractedState, help, studioKindKeys, cmdVerify];
 
 // =========================================================================
 // 2. Compiler refusal proofs (@ts-expect-error) across every kit's exports
 // =========================================================================
 
 // Branded units cannot mix
-// @ts-expect-error Frequencies are not frame times.
-video.renderFrame(freq);
 // @ts-expect-error A note cannot select a track.
 engine.noteOn(note, track);
 // @ts-expect-error Seconds cannot be passed as Hz.
@@ -235,11 +228,6 @@ ModKit.evaluateLane([{ bar: 0, val: 1, to: 'CURVE' }], 0);
 // @ts-expect-error evaluateLfo requires numeric cycles.
 ModKit.evaluateLfo({ shape: 0 }, '0.5');
 
-// VideoKit
-// @ts-expect-error Video host must provide call().
-VideoKit.createVideoEngine({});
-// @ts-expect-error VIDEO_SPEC is readonly.
-VideoKit.VIDEO_SPEC.maxInstructions = 128;
 
 // AtlasKit
 // @ts-expect-error MUSIC_SHELLS is readonly.

@@ -2,6 +2,7 @@
 #include "Warp.h"
 #include "Vintage.h"
 #include "Model.h"
+#include "Piano.h"
 #include "RomNeeds.h"
 #include "FmVoice.h"
 #include "Kinds.h"
@@ -626,9 +627,9 @@ Op opFrom(const Json& j, const std::string& patchName = {}) {
     if (type == OP_GUITAR && wave == 13 && build == "santur") o.construction = Op::Construction::Santur;
     if (type == OP_PHYS && wave == 49 && build == "haegeum") o.construction = Op::Construction::Haegeum;
     if (type == OP_STRUCK && wave == 6 && build == "gyil") o.construction = Op::Construction::Gyil;
-    // The saved SOFT PEDAL operator uses 1 as a fixed pedal position.
-    // It still dispatches to the sole Grand 3 voice in Kinds.
-    if (type == OP_PIANO && wave == 1) o.wave = 1;
+    // Both profiles share one kind. Wave 1 is the saved soft grand.
+    if (type == OP_PIANO && (wave == 1 || wave == piano::UprightWave))
+        o.wave = wave;
     o.pos = num(j, "pos", o.pos);
     o.posY = clampf(num(j, "posY", o.posY), 0, 127);
     o.posZ = clampf(num(j, "posZ", o.posZ), 0, 127);
@@ -1745,6 +1746,9 @@ static Patch readPatch(const Json& input, const std::shared_ptr<const regions::M
             p.algo=ALGO_LAYER;
             p.body.physical=true;
         } else if (!direct) for (int k = 0; k < (p.body.anchored?1:numOps); ++k) p.ops[size_t(k)] = opFrom(j["ops"][size_t(k)], p.name);
+        const Op& first = p.ops.front();
+        if (first.type == OP_PIANO && first.wave == piano::UprightWave && !j.has("sympathy"))
+            p.sympathy = 30;
         for (int k = 0; k < 4; ++k) p.lfo[size_t(k)] = lfoFrom(j["lfo"][size_t(k)], k);
         for (int k = 0; k < int(p.mod.size()); ++k) {
             const Json& r = j["mod"][size_t(k)];

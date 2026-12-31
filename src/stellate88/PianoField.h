@@ -195,10 +195,12 @@ public:
             if(pair){fieldPair.ready=false;return false;}
             return near.process(left,right,n);
         }
+        const bool upright = profile == piano::profileOfModel(piano::UprightWave);
         // The fixed bench perspective and movable microphones are alternate listeners.
         if (pair) {
             if(!fieldPair.ready)near.reset();
-            fieldPair.prepare(*pair,OP_PIANO,0,60,float(rate));
+            const int wave = upright ? piano::UprightWave : 0;
+            fieldPair.prepare(*pair, OP_PIANO, wave, 60, float(rate));
         } else fieldPair.ready=false;
         // the lid
         if (lid != lidNow) {
@@ -229,7 +231,14 @@ public:
                 const bool on = feed && !excluded[k] && open[k] > 0;
                 // (a mode left out is silenced: what it held must not come back when it is next fed)
                 for (int j = 0; j < count[k]; ++j) { const int m = first[k] + j; if ((on || !bank.quiet(m, 1e-7f)) && (bank.pr[m] != 0 || bank.pi[m] != 0)) liveList[c++] = m; else bank.clear(m); }
-                if (dup[k] >= 0) { const int m = dup[k]; if ((feed || !bank.quiet(m, 1e-7f)) && (bank.pr[m] != 0 || bank.pi[m] != 0)) liveList[c++] = m; else bank.clear(m); }
+                // Felt braids mute the short lengths behind the upright bridge.
+                const int m = dup[k];
+                if (m >= 0) {
+                    const bool ringing = feed || !bank.quiet(m, 1e-7f);
+                    if (!upright && ringing && (bank.pr[m] != 0 || bank.pi[m] != 0))
+                        liveList[c++] = m;
+                    else bank.clear(m);
+                }
             }
             bank.gather(liveList, c);
         }

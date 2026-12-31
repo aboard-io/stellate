@@ -27,11 +27,9 @@ A.ready = () => going || (going = (async () => {
 // (what has not been used yet has nothing to do: ui/later.js)
 const used = (/** @type {string} */ file) => !window.S88Later || window.S88Later.ran(file);
 /** once a frame, whoever shows it: automation, the panels' reactions, a room's lesson, the song's video @param {number} now */
-A.beat = now => {
-  if (A.auto && /** @type {any} */ (M.song)?.automation?.length) A.auto.tick();
+A.beat = _now => {
   if (used('os/app/sdk.js') && A.sdk && A.sdk.tickReactions) A.sdk.tickReactions();
   if (U.room.id) A.roomTick();
   if (used('os/app/dj.js') && A.dj && A.dj.blendTick) A.dj.blendTick(window.S88Host.now());
-  if (used('os/video/driver.js') || M.song?.video || M.song?.tracks.some(t => ((t.vid || 0) | 0) > 0)) if (A.vid.background) A.vid.background(now);
 };
 })();

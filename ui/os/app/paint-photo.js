@@ -1,5 +1,5 @@
 // STELLATE 88 core: PAINT's photos (docs/STELLATE88.md 43.18; os/app/paint.js says how commands are
-// added). A photo is brought in as the picture: cut and scaled to its 320 x 200, retouched (brightness and contrast,
+// added). A photo is brought in as the picture: cut and scaled to the drawing, retouched (brightness and contrast,
 // posterised), then every pixel given one of the picture's 256 colours, with a dither or none: the picture's own
 // palette, or one made from the photo by median cut (PAINT's pictures each have a palette of their own, 256 of 4,096).
 // First the maths, pure (pixels in, new pixels out, integers wherever a pixel is decided, nothing read from the screen,
@@ -170,7 +170,7 @@ PH.quantise = (rgba, W, H, pal, o = {}) => {
 };
 // ======================================================================= a picture already painted
 // its pixels as RGBA in its palette's colours (the key as its own colour): where a retouch of a painted picture starts
-PH.rgbaOf = (px, pal) => { const out = new Uint8ClampedArray(px.length * 4); for (let i = 0; i < px.length; ++i) { const c = pal[px[i]] | 0; out[i * 4] = ((c >> 8) & 15) * 17; out[i * 4 + 1] = ((c >> 4) & 15) * 17; out[i * 4 + 2] = (c & 15) * 17; out[i * 4 + 3] = 255; } return out; };
+PH.rgbaOf = (px, pal, out=new Uint8ClampedArray(px.length * 4)) => { for (let i = 0; i < px.length; ++i) { const c = pal[px[i]] | 0; out[i * 4] = ((c >> 8) & 15) * 17; out[i * 4 + 1] = ((c >> 4) & 15) * 17; out[i * 4 + 2] = (c & 15) * 17; out[i * 4 + 3] = 255; } return out; };
 // the palette remapped: a picture's pixels in palette `from` as the entries of palette `to` that look nearest (with a
 // dither or none). o.keep: the key stays the key (a pixel of colour 0 is left 0)
 PH.remap = (px, W, H, from, to, o = {}) => {
@@ -194,7 +194,7 @@ PH.make = (src, W, H, pal, o = {}) => PH.coloured(PH.retouched(PH.scale(src, W, 
 if (typeof module !== 'undefined' && module.exports) module.exports = PH;
 // ======================================================================= the paint program's part (not node's)
 const A = root.S88App; if (!A || !A.paint) return;
-const C = root.S88C, PT = A.paint, vid = A.vid, Host = root.S88Host, clamp = Host.clamp;
+const C = root.S88C, PT = A.paint, vid = A.drawings, Host = root.S88Host, clamp = Host.clamp;
 const PP = PT.photo = /** @type {PaintPhotoApi} */ ({ maths: PH, src: null, name: '', decode: null });
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 // ======================================================================= the settings (the screen's: U.paint.opt.PHOTO)
@@ -218,7 +218,11 @@ PP.get = () => { const o = own(), out = /** @type {any} */ ({}); for (const q of
 PP.put = v => { Object.assign(own(), v); };
 // ======================================================================= the photo held, and what it makes
 // a photo taken up (a file's, or a frame of the picture): the session's, as the brush picked up is.
-PP.hold = (name, img) => { PP.src = img; PP.name = String(name || 'PHOTO').replace(/\.[^.]*$/, '').toUpperCase().slice(0, 24) || 'PHOTO'; };
+PP.hold = (name, img) => {
+  scaledWas={k:'',src:null,v:null};
+  touchedWas={k:'',from:null,v:null};
+  madeWas={k:'',from:null,pal:null,v:null};
+  PP.src = img; PP.name = String(name || 'PHOTO').replace(/\.[^.]*$/, '').toUpperCase().slice(0, 24) || 'PHOTO'; };
 // made in three steps, each kept while what it is made from is the same: the window scaled, the retouches, the colours
 /** @type {{ k: string, src: PhotoImage | null, v: Uint8ClampedArray | null }} */ let scaledWas = { k: '', src: null, v: null };
 /** @type {{ k: string, from: Uint8ClampedArray | null, v: Uint8ClampedArray | null }} */ let touchedWas = { k: '', from: null, v: null };
@@ -266,8 +270,12 @@ const can = (/** @type {CommandCtx} */ c) => has(c) || PT.room(c.s);
 const held = c => PP.src ? null : has(c) ? ['paint.photo.take', {}] : ['paint.clear', {}];
 const NONE = 'No photo yet. IMPORT A PHOTO brings one in';
 C.defs('vid', [
+  { id:'paint.photo.disk',gen:()=>{const id=PP.disk?.keys().next().value;return id?{id}:null;},args:{id:'str'},writes:[],label:'PHOTO DISK',icon:'vidCapture',
+    tip:'Open this photograph for retouching. Keep puts it in the current frame.',
+    when:(_,a)=>!!PP.disk?.has(String(a.id)),whyNot:'Open the photo disk first',
+    run:(_,a)=>{const entry=PP.disk?.get(String(a.id)),img=entry?.read();if(entry && img) PP.hold(entry.name,img);} },
   { id: 'paint.photo.import', args: {}, label: 'IMPORT A PHOTO', short: 'IMPORT', icon: 'import', tip: 'A PNG or JPEG from a file, shown as the picture will have it', writes: [], gen: () => ({}),
-    run: () => { PP.importFile(); } },
+    run: () => { if(PP.pickFile) PP.pickFile();else PP.importFile(); } },
   { id: 'paint.photo.take', needs: c => has(c) ? null : ['paint.clear', {}], args: {}, label: 'RETOUCH THIS FRAME', short: 'THIS FRAME', icon: 'pickup', tip: 'The frame shown taken up as the photo, to retouch and keep again', writes: [],
     when: has, whyNot: 'The slot is empty: nothing to retouch', gen: c => has(c) ? {} : null,
     run: c => { const u = PT.ui(), cl = /** @type {VidClip} */ (PT.clip(c.s, u.slot)), px = PT.frameOf(c.s, u.slot, clamp(u.frame | 0, 0, cl.n - 1)); if (px) PP.hold(cl.name, { w: PT.W, h: PT.H, data: PH.rgbaOf(px, cl.pal) }); } },

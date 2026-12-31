@@ -74,7 +74,9 @@ const ok = (/** @type {string} */ words) => console.log('ok ' + words);
     op.pos = -1;
     assert.deepEqual(patch, before, name);
   }
-  assert.equal(unsupported.length, 69);
+  // The two upright presets use wave 2, outside the grand fitter.
+  assert.equal(unsupported.length, 71);
+  assert.equal(unsupported.filter(id=>voices[id].type==='PIANO' && voices[id].wave===2).length,2);
   assert.equal(family.length, 170);
   assert.equal(new Set(family.map(p => p.name)).size, family.length);
   assert.ok(catalog.length >= family.length - unsupported.length);
