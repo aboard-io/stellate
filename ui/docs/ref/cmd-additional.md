@@ -1405,6 +1405,14 @@ session.switch track=WHOLE progression=WHOLE [k=WHOLE]
 
 Switch this player's loop on the bar.
 
+## stage.aspect
+
+```text
+stage.aspect value=NUMBER
+```
+
+Expand or narrow the 3D space cube horizontally.
+
 ## stage.bus
 
 ```text
@@ -1413,10 +1421,18 @@ stage.bus value=WHOLE
 
 The stage of the whole song, or of one bus.
 
+## stage.canon
+
+```text
+stage.canon
+```
+
+Spread 3D LFO phases evenly across all active voices so they chase each other in space.
+
 ## stage.depth
 
 ```text
-stage.depth [track=WHOLE] [pad=WHOLE] [g=WHOLE] value=NUMBER
+stage.depth [track=WHOLE] [pad=WHOLE] [g=WHOLE] [velocity=WHOLE] value=NUMBER
 ```
 
 How far back DRUMS stands: 0 is the front, 100 the back.
@@ -1429,10 +1445,18 @@ stage.ear value=NUMBER
 
 How far from the stage you listen.
 
+## stage.height
+
+```text
+stage.height [track=WHOLE] [pad=WHOLE] [g=WHOLE] [velocity=WHOLE] value=NUMBER
+```
+
+How high DRUMS floats in the cube: -100 floor to +100 overhead.
+
 ## stage.leave
 
 ```text
-stage.leave [track=WHOLE] [pad=WHOLE] [g=WHOLE]
+stage.leave [track=WHOLE] [pad=WHOLE] [g=WHOLE] [velocity=WHOLE]
 ```
 
 The sound plays as it did before it stood there.
@@ -1444,6 +1468,14 @@ stage.level value=NUMBER
 ```
 
 How loud the stage is. The places set it so that a song stays as loud as it was.
+
+## stage.lfo
+
+```text
+stage.lfo [track=WHOLE] [pad=WHOLE] [g=WHOLE] [velocity=WHOLE] [shape=WHOLE] [rate=NUMBER] [sync=WHOLE] [size=NUMBER] [tilt=NUMBER] [phase=NUMBER]
+```
+
+Move a voice automatically along a 3D trajectory inside the Space Cube.
 
 ## stage.mix
 
@@ -1464,7 +1496,7 @@ Stand the sounds of the mix at places in one room. Left and right is their pan.
 ## stage.place
 
 ```text
-stage.place [track=WHOLE] [pad=WHOLE] [g=WHOLE] [x=NUMBER] [depth=NUMBER]
+stage.place [track=WHOLE] [pad=WHOLE] [g=WHOLE] [velocity=WHOLE] [x=NUMBER] [depth=NUMBER] [height=NUMBER]
 ```
 
 Put a sound at a place: x from -100 left to 100 right, depth from 0 front to 100 back.
@@ -1484,6 +1516,14 @@ stage.size value=NUMBER
 ```
 
 How big the stage is: from the corner of a café to a cathedral.
+
+## stage.split
+
+```text
+stage.split [track=WHOLE] [count=WHOLE]
+```
+
+Unpack this track into individual voice orbs (choir singers or poly synth voices) so each can be placed and orbited independently in 3D space.
 
 ## stage.walls
 

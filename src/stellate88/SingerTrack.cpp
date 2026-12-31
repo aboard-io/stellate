@@ -11,6 +11,7 @@
 // time, tune, breath and voice, and they share the chord's notes. A group of men and women (`mixed`) is two lines, hers and
 // his: the women sing the upper half of a chord, the men the lower, and a single tune is sung by both, each in their octave.
 #include "VoiceDsp.h"
+#include "Tract.h"
 #include "EngineRt.h"
 #include "SingerLine.h"
 #include <mutex>
@@ -665,10 +666,27 @@ bool Engine::renderSingers(int t, bool men, int i0, int i1) {
         o = &singers->plain;
     }
     singer::Manners m;
+    m.precise = microtonal(t);
     m.vowel = o->vowel;
     m.breath = (o->breath - 50) * 0.24f;    // 50: as she is; 12 dB either way
     m.effort = (o->effort - 50) / 10 * card->stronger;  // 50: as the card has it
     m.air = o->singRing / 100;
+    const float baseLen = voiceTypeLen(o->voiceType);
+    m.throat = o->len > 0.5f && baseLen > 0.5f ? clampf(o->len / baseLen, 0.72f, 1.35f) : 1.f;
+    float open = clampf(o->open / 100.f, -1.f, 1.f), tongue = clampf(o->tongue / 100.f, -1.f, 1.f);
+    if (o->vsq > 0.f) {
+        float q1 = 0, q2 = 0, f6[6];
+        tract::squareToQ(o->pos, o->posY, q1, q2);
+        tract::formantsAt(q1, q2, f6);
+        const float pull = clampf(o->vsq / 100.f, 0.f, 1.f);
+        const float sqOpen = clampf(float(s88m::log2(std::max(150.f, f6[0]) / 500.f)) / 0.85f, -1.f, 1.f);
+        const float sqTongue = clampf(float(s88m::log2(std::max(400.f, f6[1]) / 1500.f)) / 0.85f, -1.f, 1.f);
+        open = clampf(open + sqOpen * pull, -1.f, 1.f);
+        tongue = clampf(tongue + sqTongue * pull, -1.f, 1.f);
+    }
+    m.open = open;
+    m.tongue = tongue;
+    m.nasal = clampf(o->nasal / 100.f, 0.f, 1.f);
     m.lead = double(o->cons) / 50;
     m.bend = float(rt.bend) + (v && v->on && v->held && v->layer < 0 && !v->says && v->byHer && v->x.mode != VoiceExpr::NONE ? v->x.now[XD_BEND] : 0.f) + o->singCoarse + o->singFine / 100;
     m.vibrato = { o->vibRate, P.speech.vib / 2, o->vibDelay / 1000 }; // (100: half a semitone either way)
@@ -681,7 +699,7 @@ bool Engine::renderSingers(int t, bool men, int i0, int i1) {
     if (o->choir > 1) {
         const bool beside = tr.mixed && menBeside(t) != nullptr;
         m.singers = !beside ? o->choir : men ? o->choir / 2 : (o->choir + 1) / 2;
-        m.scatter = o->scatter / 100; m.detune = o->detune; m.unlike = 2 - o->blend / 50; m.wide = std::min(1.f, o->stage / 50);
+        m.scatter = m.precise ? 0.f : o->scatter / 100; m.detune = o->detune; m.unlike = 2 - o->blend / 50; m.wide = std::min(1.f, o->stage / 50);
     }
     float left = 1 - clampf(o->pan / 64, -1, 1), right = 2 - left;
     const float gain = s88m::pow(10.f, card->gain / 20) * LEVEL * o->level / 100 * P.level / 100;
@@ -698,9 +716,17 @@ bool Engine::renderSingers(int t, bool men, int i0, int i1) {
     }
     path.until = sampleClock + uint64_t(i1);
     level = { left, right };
+    singer::VoiceSpatial vsp;
+    StageRoom* const srRoom = cur->song.stage.here && cur->song.stage.on ? stageRoom.get() : nullptr;
+    StagePads* const vpStage = srRoom != nullptr && tr.nVoicePlaces > 0 && cur->song.outOf(tr) == cur->song.stage.bus ? stageVoices[t].get() : nullptr;
+    if (vpStage != nullptr) {
+        vsp = { &srRoom->space, vpStage, tr.voicePlaces.data(), tr.nVoicePlaces, stageBeatsNow, stageSecNow, nullptr, nullptr };
+        m.spatial = &vsp;
+    }
     float x[256], y[256];
     for (int i = i0; i < i1; i += 256) {
         const int n = std::min(256, i1 - i);
+        if (vpStage != nullptr && i + n <= maxBlock) { vsp.roomL = vpStage->feed.data() + i; vsp.roomR = vpStage->feed.data() + maxBlock + i; }
         std::fill_n(x, n, 0.f); std::fill_n(y, n, 0.f);
         line->add(*card, studio, m, x, y, n, sampleClock - performanceOrigin + uint64_t(i), cur->song.singers, sungIn);
         for (int j = 0; j < n; ++j) {
@@ -718,6 +744,19 @@ bool Engine::renderSingers(int t, bool men, int i0, int i1) {
         }
     }
     path.first.filter.flush(); path.second.filter.flush();
+    if (!men) {
+        uint8_t sndCode = singer::PAU;
+        float voiced = 0, f1 = 500, f2 = 1500;
+        if (line->sightNow(m, sndCode, voiced, f1, f2, st.speechArea, st.speechVelum)) {
+            st.speechF1 = f1;
+            st.speechF2 = f2;
+            st.speechVoice = voiced;
+            st.speechT = t;
+            const char* nm = singer::nameOf(sndCode);
+            std::strncpy(st.speechK, nm ? nm : "", sizeof st.speechK - 1);
+            st.speechK[sizeof st.speechK - 1] = 0;
+        }
+    }
     return true;
 }
 

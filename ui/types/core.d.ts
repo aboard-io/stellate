@@ -929,6 +929,7 @@ interface WorldThing {
 interface WorldHit { s: number; n: number; v: number; o: number; word?: string }
 type WorldWords = (id: string, text: string) => string;
 interface S88WorldApi {
+  compact(r: TheoryShelfRecord): WorldThing;
   follow(subjects: { lessons: { id: string }[] }[], progress: Record<string, { at?: number; finished?: boolean }>): { id: string; action: string } | null;
   matches(x: WorldThing, text: string): boolean;
   regionWords(region: string, say: WorldWords): string;

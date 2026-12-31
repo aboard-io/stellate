@@ -115,16 +115,18 @@ const drag={
   /** @param {{ open?: unknown; drag?: unknown }} el @param {unknown} n @param {unknown} open @param {unknown} local */
   grab(el,n,open,local){void n;el.open=open;el.drag=local;}
 };
+/** @typedef {{move(event:{clientX:number,clientY:number}):void,end():void}} StepDrag */
+const gestures={rests(){},over(){}};
 Object.assign(global,{
   ResizeObserver:class { observe(){} },
-  document:doc,
-  S88Hold:{rests(){},over(){}},
+  document:doc, Node,
+  S88Hold:gestures,
   S88Frames:{alone:(/** @type {unknown} */ e)=>e,pen:()=>()=>{}},
   S88ModLive:{each(){}},
   S88Surface:{page:{g:{movers:{drag},color:(/** @type {number} */ i)=>['#333','#b70','#079'][i]}}},
 });
 for(const f of ['music-labels','kit/plain','kit/drum-icons','kit/synth-icons','kit/lfo-shape','mod-bar']) require('../ui/'+f+'.js');
-for (const file of ['fx-shapes','fx-labs','fx-face']) require('../ui/kit/'+file+'.js');
+for (const file of ['fx-shapes','widgets','fx-labs','fx-face']) require('../ui/kit/'+file+'.js');
 require('../ui/mod-table.js');
 const {S88:M,S88Doc:D,S88C:C,S88Labs:B,S88FxFace:defs} = window;
 for (const type of Object.keys(M.LABS)) {
@@ -225,13 +227,20 @@ for (const type of Object.keys(M.LABS)) {
     const steps=board.querySelector('.lg-steps');
     assert.equal(steps.children.length,16);
     const [,first,last]=steps.children;
+    /** @type {StepDrag[]} */
+    const stepDrags=[];
+    Object.assign(gestures,{
+      /** @param {unknown} _event @param {StepDrag} action */
+      start(_event,action){stepDrags.push(action);}
+    });
     first.closest=()=>first;
-    first.setPointerCapture=()=>{};
     last.closest=()=>last;
     document.elementFromPoint=()=>last;
     steps.onpointerdown({target:first});
-    first.onpointermove({clientX:120,clientY:32});
-    first.onlostpointercapture();
+    const dragSteps=stepDrags.pop();
+    assert.ok(dragSteps);
+    dragSteps.move({clientX:120,clientY:32});
+    dragSteps.end();
     delete document.elementFromPoint;
     assert.equal(get().pattern,4369|6);
     D.undo();

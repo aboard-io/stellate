@@ -42,7 +42,7 @@ const PAGES = {
   effect: e => e.id==='effects-grid'?{css:[],js:['@track.js']}:({
     css: ['kit/hint.css','kit/fx-face.css','kit/fx-pictures.css','kit/lfo-shape.css','mod-bar.css'],
     js: [...SONG,'os/core/defs.js','os/core/micro-note.js','kit/icons.js','kit/hold.js','kit/hint.js',
-      'kit/fx-shapes.js','kit/fx-pictures.js','kit/fx-labs.js','kit/fx-face.js','@lab.js'],
+      'kit/fx-shapes.js','kit/fx-pictures.js','kit/widgets.js','kit/fx-labs.js','kit/fx-face.js','@lab.js'],
     after: ['kit/lfo-shape.js','mod-bar.js','mod-drag.js']
   }),
   west: () => ({ css: ['room.css', 'west-distributor.css'], js: ['model.js', 'kit/true-lamps.js', 'kit/sketch-paper.js', 'west-distributor-dsp.js', 'os/core/lab-store.js', 'os/core/lab-west.js', 'west-distributor.js', '@west.js'] }),

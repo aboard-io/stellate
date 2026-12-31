@@ -480,6 +480,10 @@ Generated from `credits.json`. Full license texts and media notices live in [Ope
 | [music21](https://github.com/cuthbertLab/music21) | BSD-3-Clause | build | Converts study MIDI and MusicXML scores into SPL measures. |
 | [NumPy](https://numpy.org/) | BSD-3-Clause | build, training | Computes array math for sample banks, wave tables, and acoustic fitting. |
 | [SciPy](https://scipy.org/) | BSD-3-Clause | build, training | Provides signal processing and optimization for instrument fitting. |
+| [Safetensors 0.8.0](https://github.com/huggingface/safetensors) | Apache-2.0 | training | Stores the local experimental oud and violin checkpoints. |
+| [Timestral](https://github.com/mistralai/timestral/tree/a534bdbd244d64f3d9d743f46c7bf6fc330ed4ff) | Apache-2.0 | training | Runs a local time series forecast for the offline piano comparison. |
+| [sheet2midi](https://github.com/GabrielRw/sheet2midi/tree/71c86e064e990b33dd9957be3db601e24afeb6c9) | MIT | training | Maps piano score features to expressive curves for PerformerKit. |
+| [Timestral Musicality](https://github.com/GabrielRw/timestral-musicality/tree/639e61f4905ce6ca857b6643d96d37779e12c794) | MIT (repository code) | training | The offline example uses the piano-concert checkpoint locally. We do not ship weights. |
 | [PyTorch](https://pytorch.org/) | BSD-3-Clause | training | Trains neural singing and speech cards and fits plucked strings offline. |
 | [python-soundfile](https://github.com/bastibe/python-soundfile) | BSD-3-Clause | training | Reads reference audio recordings during acoustic measurement. |
 | [PocketSphinx](https://github.com/cmusphinx/pocketsphinx) | BSD-2-Clause | training | Aligns phonemes and checks speech intelligibility during voice training. |

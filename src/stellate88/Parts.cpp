@@ -236,6 +236,7 @@ template <class F> void Engine::eachPart(Song& S, F f) {
             if (stands) eachKit(tr, [&](std::vector<Patch>& kit) { for (const Patch& p : kit) apart = apart || p.strip.depth >= 0; });
             f(stagers[t], stands ? 1 : 0, [&] { auto p = made<StageSource>(); p->prepare(sr); return p; });
             f(stagePads[t], stands && drums && apart ? tr.pads() : 0, [&] { auto p = made<StagePads>(); p->at.resize(size_t(tr.pads())); for (auto& q : p->at) q.prepare(sr); p->feed.assign(size_t(2 * maxBlock), 0.f); return p; });
+            f(stageVoices[t], stands && tr.nVoicePlaces > 0 ? tr.nVoicePlaces : 0, [&] { auto p = made<StagePads>(); p->at.resize(size_t(tr.nVoicePlaces)); for (auto& q : p->at) q.prepare(sr); p->feed.assign(size_t(2 * maxBlock), 0.f); return p; });
         }
         f(places[t], here && tr.place.render != PLACE_OFF ? 1 : 0, [&] { auto p = made<Spatial>(); p->prepare(sr); return p; });
         // what its sounds have beside their voices: MANGLE operators' layers, a grand's other strings, a sounding board
@@ -507,6 +508,7 @@ void Engine::takeParts() {
         all &= take(places[t]);
         stand(stagers[t], joins);
         stand(stagePads[t], [](StagePads& q) { for (auto& at : q.at) at.join(); });
+        stand(stageVoices[t], [](StagePads& q) { for (auto& at : q.at) at.join(); });
         all &= take(trk[size_t(t)].layers);
         all &= take(trk[size_t(t)].piano);
         all &= take(trk[size_t(t)].board);
@@ -563,6 +565,7 @@ void Engine::readyParts() {
         rackOuts[t].each([&](RackOuts& a) { readyOuts(a, t); });
         places[t].each([&](Spatial& p) { p.prepare(sr); });
         stagePads[t].each([&](StagePads& p) { for (auto& q : p.at) q.prepare(sr); p.feed.assign(size_t(2 * maxBlock), 0.f); });
+        stageVoices[t].each([&](StagePads& p) { for (auto& q : p.at) q.prepare(sr); p.feed.assign(size_t(2 * maxBlock), 0.f); });
         trk[size_t(t)].piano.each([&](PianoField& p) { p.prepare(sr); });
         trk[size_t(t)].board.each([&](Soundboard& b) { b.prepare(sr); });
         for (auto& p : pdcAux[t]) clear(p);

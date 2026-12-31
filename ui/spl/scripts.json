@@ -6697,6 +6697,12 @@
    "about": "Try a firmer finger stroke. Pluck closer to the bridge for a brighter sound."
   },
   {
+   "id": "gayageum",
+   "name": "GAYAGEUM",
+   "path": "spl/instruments/gayageum.spl",
+   "about": "A finger plucks silk strings over movable bridges. Play near the bridge for a sharper attack."
+  },
+  {
    "id": "glockenspiel",
    "name": "GLOCKENSPIEL",
    "path": "spl/instruments/glockenspiel.spl",
@@ -6725,6 +6731,18 @@
    "name": "GUITAR HARMONICS",
    "path": "spl/instruments/guitar-harmonics.spl",
    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  {
+   "id": "gyil",
+   "name": "GYIL",
+   "path": "spl/instruments/gyil.spl",
+   "about": "A rubber mallet strikes a wooden bar. Play harder to wake the buzzing membrane on its gourd."
+  },
+  {
+   "id": "haegeum",
+   "name": "HAEGEUM",
+   "path": "spl/instruments/haegeum.spl",
+   "about": "A bow runs between two silk strings. Lean into a held note to hear the wooden face sing."
   },
   {
    "id": "hammered-voice",
@@ -6946,6 +6964,12 @@
    "name": "ROCK ORGAN",
    "path": "spl/instruments/rock-organ.spl",
    "about": "Pull the drawbars out. Add a short burst of upper harmonics at the start of each note."
+  },
+  {
+   "id": "santur",
+   "name": "SANTUR",
+   "path": "spl/instruments/santur.spl",
+   "about": "Light beaters roll across four metal strings at a time. Let the notes ring together."
   },
   {
    "id": "sax-tract",

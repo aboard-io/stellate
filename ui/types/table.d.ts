@@ -2053,6 +2053,154 @@ interface PlainActionOptions {
   variant?: 'standard' | 'primary' | 'quiet' | 'toggle' | 'danger';
   command?: string; symbol?: string; compact?: boolean;
 }
+interface PlainChoiceItem<T extends string | number = string | number> {
+  value: T;
+  label: string;
+  ariaLabel?: string;
+  content?: unknown;
+  key?: string;
+}
+interface PlainChoiceGroupOptions<T extends string | number = string | number> {
+  label: string;
+  items: ReadonlyArray<PlainChoiceItem<T>>;
+  read: () => T;
+  choose: (value: T) => void;
+  id?: string;
+  className?: string;
+  buttonClass?: string;
+  nearest?: boolean;
+  keys?: boolean;
+  decorate?: (button: HTMLButtonElement, item: PlainChoiceItem<T>, index: number) => void;
+}
+interface PlainStepGridOptions {
+  count?: number;
+  label?: string;
+  readPattern: () => number;
+  readLength?: () => number;
+  onChange: (pattern: number) => void;
+  stepLabel?: (index: number) => string;
+  className?: string;
+  decorate?: (button: HTMLButtonElement, index: number) => void;
+}
+interface S88WidgetsApi {
+  choiceGroup<T extends string | number>(o: PlainChoiceGroupOptions<T>): HTMLDivElement & { show(): void };
+  stepGrid(o: PlainStepGridOptions): { el: HTMLDivElement; show(): void; buttons: HTMLButtonElement[] };
+}
+interface TractBoxState {
+  pos: number;
+  posY: number;
+  pull: number;
+  nasal: number;
+  len: number;
+  customLen: boolean;
+  larynxX: number;
+  larynxLabel: string;
+  path?: { on?: number; from?: { x: number; y: number }; stages?: { x?: number; y?: number; time?: number }[] } | null;
+}
+interface TractBoxOptions {
+  track: number;
+  read: () => TractBoxState;
+  setSquare: (x: number, y: number, merge: string, pull?: number) => void;
+  setNasal: (value: number, merge: string) => void;
+  setLarynx: (len: number, xFrac: number, merge: string) => void;
+  resetLarynx: () => void;
+  onResetShape: () => void;
+  onAimPoint: (x: number, y: number) => void;
+  onPathToggle: () => void;
+  onPathClear: () => void;
+  done: () => void;
+}
+interface VibratoBoxOptions {
+  label: string;
+  depth: HTMLElement;
+  rate?: HTMLElement | null;
+  delay?: HTMLElement | null;
+  open?: boolean;
+  flip?: () => void;
+}
+interface StageBoxOptions {
+  label: string;
+  singers: number;
+  width: HTMLElement;
+  timing: HTMLElement;
+  open?: boolean;
+  flip?: () => void;
+}
+interface S88TractBoxApi {
+  tract(o: TractBoxOptions): HTMLDivElement & { sync(): void };
+  vibrato(o: VibratoBoxOptions): HTMLElement;
+  stage(o: StageBoxOptions): HTMLElement;
+}
+interface SpaceCubeVoice {
+  key: string;
+  strip: StageStrip;
+  name: string;
+  sign: string;
+  color: string;
+  x: number;
+  height: number;
+  depth: number;
+  lfo: SpaceLfo;
+  selected: boolean;
+  mute: boolean;
+  solo: boolean;
+  drum: boolean;
+  voiceIndex?: number;
+  voiceCount?: number;
+  canSplit?: boolean;
+}
+interface SpaceCubeWing {
+  key: string;
+  strip: StageStrip;
+  name: string;
+  sign: string;
+  color: string;
+}
+interface SpaceCubeOptions {
+  small?: boolean;
+  voices: () => SpaceCubeVoice[];
+  wings: () => SpaceCubeWing[];
+  selected: () => SpaceCubeVoice | null;
+  stageOn: () => boolean;
+  readAspect: () => number;
+  setAspect: (value: number, merge: string) => void;
+  readEar: () => number;
+  readWalls: () => number;
+  meter: (strip: StageStrip) => number;
+  place: (strip: StageStrip, to: { x?: number; height?: number; depth?: number }, merge: string) => void;
+  enter: (strip: StageStrip) => void;
+  leave: (strip: StageStrip) => void;
+  choose: (strip: StageStrip) => void;
+  solo?: (strip: StageStrip) => void;
+  mute?: (strip: StageStrip) => void;
+  setLfo: (strip: StageStrip, patch: Partial<SpaceLfo>, merge?: string) => void;
+  split?: (t: number, count: number) => void;
+  canon: () => void;
+  done: () => void;
+}
+interface SpaceCubeStageMount {
+  small?: boolean;
+  each: StageStrip[];
+  song: Song;
+  act: (cmd: string, args?: Record<string, unknown>, merge?: string) => unknown;
+  paint: () => void;
+  St: S88AppApi['stage'];
+  keyOf: (a: StageStrip) => string;
+  nameOf: (a: StageStrip) => string;
+  signOf: (a: StageStrip) => string;
+  hueOf: (a: StageStrip) => string;
+  chosen: (a: StageStrip) => boolean;
+  choose: (a: StageStrip) => void;
+  isMute: (a: StageStrip) => unknown;
+  put: (a: StageStrip, to: { x?: number; depth?: number; height?: number }, merge?: string) => void;
+  once: () => string;
+  side?: HTMLElement;
+}
+interface S88SpaceCubeApi {
+  create(o: SpaceCubeOptions): HTMLElement;
+  mountStage(m: SpaceCubeStageMount): HTMLElement;
+  spaceLfoAt(lfo: SpaceLfo, beats: number, seconds: number): [number, number, number];
+}
 interface S88PlainApi {
   grid(style: CSSStyleDeclaration): { mod: number; unit: number; cell: number; six: number };
   sign(name?: string): HTMLElement | null;
@@ -2061,10 +2209,10 @@ interface S88PlainApi {
   fill(el: HTMLElement, ...children: unknown[]): HTMLElement;
   icon(name: string, size?: number): HTMLElement;
   number(o: Record<string, unknown>): HTMLElement;
-  ICONS?: Record<string, string>;
+  ICONS?: Record<string, string | { lines?: string; d?: string }>;
   valued(o: Record<string, unknown>): HTMLElement;
   range(o: Record<string, unknown>): HTMLElement;
-  strip(o: Record<string, unknown>): HTMLElement;
+  strip(o: Record<string, unknown>): HTMLElement & { rise?: (n: number) => void };
   knob(o: Record<string, unknown>): HTMLElement;
   slider(o: Record<string, unknown>): HTMLElement;
   fader(o: Record<string, unknown>): HTMLElement;
@@ -2148,7 +2296,23 @@ interface S88AppApi {
 
 interface Window {
   S88Surface?: S88SurfaceGlobalApi;
+  S88Widgets: S88WidgetsApi;
+  S88TractBox: S88TractBoxApi;
+  S88SpaceCube: S88SpaceCubeApi;
+  S88Frames: {
+    each(look: (now: number) => boolean | void): () => void;
+    on(box: Element, look: (now?: number) => boolean | void, gone?: () => void): () => void;
+    stir(): void;
+    alone<T extends Element>(el: T): T;
+    sees(box: Element): boolean;
+    over(x: number, y: number): string;
+    pen(after: (ctx: CanvasRenderingContext2D) => void): unknown;
+  };
+  S88Hint: { show(el: Element): void; hide?(): void; wire?(el: Element): void };
 }
+declare var S88Widgets: S88WidgetsApi;
+declare var S88TractBox: S88TractBoxApi;
+declare var S88SpaceCube: S88SpaceCubeApi;
 
 interface TapeRoomInternalState {
   table: TapeTableState | null;

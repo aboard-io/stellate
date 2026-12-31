@@ -1759,6 +1759,7 @@ const LIST = [
   ["HAND:GONG","Drums, claps, gongs, scraped and shaken things, stroke by stroke","note",1,6,[1016,204,1431,1442,1436,1440],[100,163],[]],
   ["HAND:CUICA","Drums, claps, gongs, scraped and shaken things, stroke by stroke","note",1,6,[1016,204,1443,1444,1445],[100,163],[]],
   ["HAND:JAW HARP","Drums, claps, gongs, scraped and shaken things, stroke by stroke","note",1,6,[1016,204,1446,1447,1448,1449,1436],[100,163],[]],
+  ["HAND:JANGGU","Drums, claps, gongs, scraped and shaken things, stroke by stroke","note",1,6,[1016,204,1431,1432,1438,1439,1436,1440],[100,163],[]],
   ["fx:LAUGH TRACK","One of the machine's effects","instrument",1,6,[1450,1451,1452,1453,1454,1455,1456,1457],[170,80],[]],
   ["fx:program","A microcode effect. config: its program","instrument",1,4,[1450,1451,1452,1453,1454,1455,1456,1457,1458,1459,1460,1461,1462,1463,1464,1465,1466,1467,1468,1469],[170,80],[]],
   ["fx:WEATHER","One of the machine's effects","instrument",1,8,[1450,1451,1452,1453,1454,1455,1456,1457,1470,1471],[170,80],[]],

@@ -812,14 +812,14 @@ void Planner::wave(double start, double end) {
 void Planner::trimWaves(double end) {
     for (int i = 0; i < nWaves; ++i) if (waves[size_t(i)].line == lineNo) waves[size_t(i)].end = std::min(waves[size_t(i)].end, end);
 }
-double Planner::pitchAt(double t, const Swing* alive, int who, double leans) {
+double Planner::pitchAt(double t, const Swing* alive, int who, double leans, bool precise) {
     int done = 0;
     while (done < nMoves && moves[size_t(done)].end < t - 4) arrived(moves[size_t(done++)]);
     if (done) { std::copy(moves.begin() + done, moves.begin() + nMoves, moves.begin()); nMoves -= done; }
     done = 0;
     while (done < nWaves && waves[size_t(done)].end < t - 4) ++done;
     if (done) { std::copy(waves.begin() + done, waves.begin() + nWaves, waves.begin()); nWaves -= done; }
-    double pitch = base + double(baseUnder[size_t(who)]) + leans * leanAt(t);
+    double pitch = base + double(baseUnder[size_t(who)]) + (precise ? 0.0 : leans * leanAt(t));
     for (int i = 0; i < nMoves; ++i) {
         const Move& m = moves[size_t(i)];
         const double w = t >= m.end - 1e-6 ? 1 : clip((t - m.start) / std::max(m.end - m.start, 1e-9));
@@ -831,7 +831,7 @@ double Planner::pitchAt(double t, const Swing* alive, int who, double leans) {
             double size = 0, wide = 0;
             if (t <= w.start || t >= w.end) continue;
             const double turns = swings(w, t, alive, size, wide);
-            pitch += size * wide * w.depth * std::max(0.0, 1 + (alive ? alive->wider : 0)) * s88m::sin(turns);
+            pitch += (precise ? 0.2 : 1.0) * size * wide * w.depth * std::max(0.0, 1 + (alive ? alive->wider : 0)) * s88m::sin(turns);
             continue;
         }
         const double since = t - w.start - w.v.delay;

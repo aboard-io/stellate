@@ -29,6 +29,15 @@
 
 namespace s88 {
 
+bool microtonalIntervals(const std::array<float, 128>& keys) {
+    const float ref = keys[69];
+    for (float key : keys) {
+        const float interval = key - ref;
+        if (std::abs(interval - std::round(interval)) > 0.0001f) return true;
+    }
+    return false;
+}
+
 const float RATIOS[20] = { 0.25f, 0.5f, 0.75f, 1, 1.5f, 2, 2.5f, 3, 3.5f, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16 };
 
 int Sub::variantAt(int pass) const {
@@ -261,6 +270,22 @@ bool trackSings(const Track& tr, int snd) {
 namespace {
 float num(const Json& j, const char* k, float d) { return float(j[k].num(d)); }
 float depthFrom(const Json& j) { return j["depth"].isNumber() ? clampf(num(j, "depth", 0), 0, 100) : -1.f; } // (Stage.h; missing: not on the stage)
+float heightFrom(const Json& j) { return clampf(num(j, "height", 0), -100, 100); }
+SpaceLfo spaceLfoFrom(const Json& j) {
+    SpaceLfo l;
+    if (!j.isObject()) return l;
+    if (j["shape"].isString()) {
+        const std::string s = j["shape"].str();
+        static const char* const NAMES[7] = { "OFF", "ORBIT", "FIG8", "HELIX", "PENDULUM", "BOUNCE", "DRIFT" };
+        for (int i = 0; i < 7; ++i) if (s == NAMES[i]) { l.shape = i; break; }
+    } else l.shape = std::clamp(int(j["shape"].integer(0)), 0, 6);
+    l.rate = clampf(num(j, "rate", l.rate), 0, 100);
+    l.sync = j["sync"].integer(l.sync) != 0 ? 1 : 0;
+    l.size = clampf(num(j, "size", l.size), 0, 100);
+    l.tilt = clampf(num(j, "tilt", l.tilt), -90, 90);
+    l.phase = clampf(num(j, "phase", l.phase), 0, 360);
+    return l;
+}
 int inum(const Json& j, const char* k, int d) { return j[k].integer(d); }
 static std::shared_ptr<PluginSlotSpec> parsePluginSpec(const Json& ext, bool defaultBypass) {
     auto spec = std::make_shared<PluginSlotSpec>();
@@ -460,6 +485,8 @@ void padStripFrom(const Json& j, PadStrip& s) {
     s.level = clampf(num(j, "level", 100), 0, 127);
     s.pan = clampf(num(j, "pan", 0), -100, 100);
     s.depth = depthFrom(j);
+    s.height = heightFrom(j);
+    s.spaceLfo = spaceLfoFrom(j["spaceLfo"]);
     for (int k = 0; k < numBuses; ++k) { s.sends[k] = clampf(float(j["sends"][size_t(k)].num(0)), 0, 100); if (j["sendPre"][size_t(k)].integer(0)) s.sendPre |= 1 << k; }
     if (j["inserts"].isArray()) { for (const Json& ij : j["inserts"].items()) if (ij.isObject()) insertSlotFrom(ij, s.inserts.add()); }
     gridFrom(j, s.inserts);
@@ -592,6 +619,13 @@ Op opFrom(const Json& j, const std::string& patchName = {}) {
     applyTypeDefaults(o, type);
     const int waves = type == OP_OSC ? W_COUNT : type == OP_PD ? PD_COUNT : type == OP_PLUCK ? PL_COUNT : type == OP_DRUM ? DR_COUNT : kind::defOf(type) != nullptr ? kind::defOf(type)->nModels : 1;
     o.wave = type == OP_OSC ? oscWave(wave) : std::clamp(wave, 0, waves - 1);
+    // The fitter plays the raw operator. Keep the same construction when
+    // the instrument's controls are projected down to that operator.
+    const auto& build = j["construction"].str();
+    if (type == OP_GUITAR && wave == 12 && build == "gayageum") o.construction = Op::Construction::Gayageum;
+    if (type == OP_GUITAR && wave == 13 && build == "santur") o.construction = Op::Construction::Santur;
+    if (type == OP_PHYS && wave == 49 && build == "haegeum") o.construction = Op::Construction::Haegeum;
+    if (type == OP_STRUCK && wave == 6 && build == "gyil") o.construction = Op::Construction::Gyil;
     // The saved SOFT PEDAL operator uses 1 as a fixed pedal position.
     // It still dispatches to the sole Grand 3 voice in Kinds.
     if (type == OP_PIANO && wave == 1) o.wave = 1;
@@ -2366,6 +2400,19 @@ static void readTrack(Song& s, const Json& j, int t, const Json& edits = {}) {
     tr.level = num(tj, "level", 80);
     tr.pan = num(tj, "pan", 0);
     tr.depth = depthFrom(tj);
+    tr.height = heightFrom(tj);
+    tr.spaceLfo = spaceLfoFrom(tj["spaceLfo"]);
+    tr.nVoicePlaces = 0;
+    if (tj["voicePlaces"].isArray()) {
+        for (const auto& vj : tj["voicePlaces"].items()) {
+            if (!vj.isObject() || tr.nVoicePlaces >= maxVoicePlaces) break;
+            VoicePlace& vp = tr.voicePlaces[size_t(tr.nVoicePlaces++)];
+            vp.x = clampf(num(vj, "x", 0), -100, 100);
+            vp.height = clampf(num(vj, "height", 0), -100, 100);
+            vp.depth = clampf(num(vj, "depth", 25), 0, 100);
+            vp.lfo = spaceLfoFrom(vj["lfo"]);
+        }
+    }
     tr.width = clampf(num(tj, "width", 100), 0, 200);
     for (int k = 0; k < numBuses; ++k) tr.sends[k] = float(tj["sends"][size_t(k)].num(0));
     tr.mute = inum(tj, "mute", 0);
@@ -2540,6 +2587,7 @@ static void readBuses(Song& s, const Json& j) {
         s.stage.size = clampf(num(q, "size", was.size), 0, 100); s.stage.walls = clampf(num(q, "walls", was.walls), 0, 100);
         s.stage.ear = clampf(num(q, "ear", was.ear), 0, 100); s.stage.mix = clampf(num(q, "mix", was.mix), 0, 100);
         s.stage.level = clampf(num(q, "level", was.level), 0, 100);
+        s.stage.aspect = clampf(num(q, "aspect", was.aspect), 0, 100);
     }
     s.nBuses = 0;
     for (const auto& gj : j["buses"].items()) {
@@ -2550,6 +2598,8 @@ static void readBuses(Song& s, const Json& j) {
         g.level = clampf(num(gj, "level", 100), 0, 200);
         g.pan = clampf(num(gj, "pan", 0), -100, 100);
         g.depth = depthFrom(gj);
+        g.height = heightFrom(gj);
+        g.spaceLfo = spaceLfoFrom(gj["spaceLfo"]);
         g.vca = clampf(num(gj, "vca", 100), 0, 200);
         g.out = std::clamp(inum(gj, "out", 0), 0, numBuses);
         if (g.out == s.nBuses + 1) g.out = 0;
@@ -2627,6 +2677,7 @@ bool partsFromJson(Song& s, const Json& j, const std::vector<int>& tracks, bool 
         if (tr.mode == MODE_DRUMS) continue;
         tr.retuned = tt.isObject() ? trackTable(j, tt, s.key, tr.tune) : songOn;
         if (!tt.isObject() && songOn) tr.tune = songTune;
+        tr.microtonal = tr.retuned && microtonalIntervals(tr.tune);
     }
     if (lanes || (!tracks.empty() && !s.autos.empty())) readLanes(s, j);
     if (!tracks.empty()) sectionPlays(s);
@@ -2929,6 +2980,7 @@ Song songFromJson(const Json& j0) {
             if (tr.mode == 3) continue;
             tr.retuned = tt.isObject() ? trackTable(j, tt, s.key, tr.tune) : songOn;
             if (!tt.isObject() && songOn) tr.tune = songTune;
+            tr.microtonal = tr.retuned && microtonalIntervals(tr.tune);
         }
     }
     linkTracks(s);

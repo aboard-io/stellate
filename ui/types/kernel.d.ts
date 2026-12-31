@@ -164,7 +164,7 @@ interface Track {
   name: string; color?: string; mode: number; patch?: any; kit?: any[] | null; lyric?: string; word?: number;
   /** the VECTOR: on, where its point is (0 to 100), and the path it goes round */
   vecOn?: number; vecX?: number; vecY?: number; vecOrbit?: number;
-  level?: number; pan?: number; /** where it stands on the stage, front to back (os/app/stage.js) */ depth?: number | null; width?: number; sends?: number[]; mute?: number; solo?: number; padMute?: number; padSolo?: number;
+  level?: number; pan?: number; /** where it stands on the stage, front to back (os/app/stage.js) */ depth?: number | null; height?: number; spaceLfo?: SpaceLfo | null; voicePlaces?: VoicePlace[] | null; width?: number; sends?: number[]; mute?: number; solo?: number; padMute?: number; padSolo?: number;
   patterns: Pattern[]; cur?: number; div?: number; groove?: number; human?: number; shuffle?: number; dynamics?: number; snap?: number; midiCh?: number; midiPort?: number; midiOutCh?: number; midiLocal?: number; console?: number; follow?: string;
   insert?: any; inserts?: any[]; decay?: number; dac?: string; tuning?: any; para?: string; paraTrig?: string; place?: Partial<PlaceSettings>; role?: string; sounds?: Sound[];
   kindWas?: object | null; mixWas?: object | null; mic?: { name: string; near?: number } | null; autoMode?: string;
@@ -189,7 +189,7 @@ interface Chord { deg?: string; root?: string; q: string; inv?: number; bass?: s
 interface ChordPedal { note: string; span: number }
 interface Prog { /** rotation in beats made for a clip */ clipAt?: number; id: string; name?: string; chords: Chord[]; home?: Chord | null }
 /** a bus (song.buses; docs/machine/mix.md): what tracks play into (out) and send to */
-interface Bus { name?: string; color?: string; level?: number; pan?: number; sends?: number[]; sendPre?: number[]; inserts?: Insert[]; joins?: LabJoin[]; [k: string]: any }
+interface Bus { name?: string; color?: string; level?: number; pan?: number; depth?: number | null; height?: number; spaceLfo?: SpaceLfo | null; sends?: number[]; sendPre?: number[]; inserts?: Insert[]; joins?: LabJoin[]; [k: string]: any }
 /** an effect slot in a genre */
 interface SongFx { type: string; p: number[]; ret?: number; sync?: number; div?: number; feed?: number; [k: string]: unknown }
 /** a table set of the song's own (song.tables): its frames as text, its cube's sides, the design it was printed from */

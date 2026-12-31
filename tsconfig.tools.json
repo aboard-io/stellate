@@ -24,6 +24,8 @@
     "plugins/**/*.mjs",
     "plugins/ui/*.js",
     "tools/**/*.js",
+    "tools/compose/bayati-*.cjs", "tools/compose/layali*.cjs", "tools/compose/courtyard-phrasing.cjs",
+    "tools/compose/required.cjs",
     "tools/compose/drum-desk.cjs",
     "tools/compose/drums.cjs",
     "tools/compose/host.cjs",

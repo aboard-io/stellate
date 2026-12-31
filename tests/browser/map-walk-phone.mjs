@@ -211,7 +211,7 @@ async function walk(way, viewport) {
     const tracks = () => p.evaluate(() => S88.song.tracks.length), n = await tracks();
     await press(family);
     // (a rack is in a group of its kind)
-    if (!await find(one)) await press(`^${family.replace('.', '\\.')}\\.eurorack$`);
+    if (!await find(one)) await press(family === 'rooms.racks' ? 'rooms.racks.classics' : '^rooms\\.studios\\.');
     await reach(one);
     view = await eye();
     const id = await press(one);

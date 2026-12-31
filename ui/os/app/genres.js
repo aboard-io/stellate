@@ -40,8 +40,9 @@ function genres() {
     rec.parent = rec.tradition ? null : f.parent || g.parent || null;
     rec.mode = g.mode || f.mode;
     if (!band.stub && band.castOf) {
-      rec.scale = band.scaleOfGenre?.(rec.name) || '';
-      rec.melody = band.SCALE_NAME?.[/** @type {string} */ (g.subj)] || band.scaleLabel?.(/** @type {string} */ (g.subj)) || '';
+      // A nearest keyboard scale (e.g. MINOR) loses the identity of a tuned mode (Bayati).
+      rec.scale = (g.mode?.startsWith('=') && band.scaleLabel?.(g.mode)) || band.scaleOfGenre?.(rec.name) || '';
+      rec.melody = g.subj && band.scaleLabel?.(g.subj) || '';
       Object.defineProperty(rec, 'sounds', cast);
     }
     return rec;
@@ -142,7 +143,7 @@ function newSong(name, o = {}) {
       if (song.band?.study) {
         const part = o.staff == null ? '' : o.staff ? ' · Left hand' : ' · Right hand';
         tell(song.band.study.title + part + ' · Take ' + seed + ' · ' + song.bpm + ' BPM. Another take changes the touch, tempo and room.');
-      } else tell(comparison || line('New ' + name + ' song, seed ' + seed + ': ', [M.song.bpm + ' BPM', ((M.song.key != null && M.NOTE_NAMES[M.song.key]) || '') + ' ' + M.song.scale, M.song.tracks.length + ' tracks']));
+      } else tell(comparison || line('New ' + name + ' song, seed ' + seed + ': ', [M.song.bpm + ' BPM', ((M.song.key != null && M.NOTE_NAMES[M.song.key]) || '') + ' ' + (window.S88World.now(M.song).scale?.name || M.song.scale), M.song.tracks.length + ' tracks']));
     } catch (e) { tell("Couldn't make it: " + /** @type {Error} */ (e).message); }
   });
 }

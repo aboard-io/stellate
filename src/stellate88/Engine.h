@@ -186,7 +186,7 @@ enum MixField : int {
     MIX_BUS_INS_ON,
     MIX_BUS_INS_P,
     MIX_MST_INS_MIX, MIX_MST_INS_ON, MIX_MST_INS_P, // (the master's; b: 0)
-    MIX_TRK_DEPTH, MIX_BUS_DEPTH, MIX_STAGE, // (the stage's: c: 0 size, 1 walls, 2 ear, 3 mix, 4 level)
+    MIX_TRK_DEPTH, MIX_BUS_DEPTH, MIX_TRK_HEIGHT, MIX_BUS_HEIGHT, MIX_STAGE, // (the stage's: c: 0 size, 1 walls, 2 ear, 3 mix, 4 level, 5 aspect)
     MIX_MATERIAL,
     MIX_CONSOLE_DRIVE, MIX_CONSOLE_ON,
     MIX_MASTER_EQ, // c: 0=on, 1=low, 2=lowF, 3=mid, 4=midF, 5=midQ, 6=high, 7=highF, 8=cut, 9=mid2, 10=mid2F, 11=mid2Q, 12=top
@@ -523,6 +523,7 @@ public:
     // (the local tuning wins, as MTS-ESP asks), and never on a DRUMS track.
     void setHostTuning(const double* hz, const char* name = nullptr);
     int reg(int t, int note) const; // the half step nearest to what a key sounds at: which recording, string or fret it is. The key itself where an octave is twelve
+    bool microtonal(int t) const;
     const float* keyTable(int t) const; // the 128 pitches of track t's keys when it is not in equal temperament at A 440, or null
     double keyPitch(int t, double n) const; // a key's pitch on track t, as a fractional note: its tuning, the DAW's, or n
     /// Write one block to the main stereo pair without locking or allocating.
@@ -1031,7 +1032,7 @@ private:
     ClickQ clickQ[8];
     int nClickQ = 0;
     struct Host { bool valid = false, playing = false; double bpm = 120, pos16 = 0; } host;
-    bool hostTuned = false; std::array<float, 128> hostTune {}; char hostTuneName[32] = {}; // (MTS-ESP: setHostTuning)
+    bool hostTuned = false, hostMicrotonal = false; std::array<float, 128> hostTune {}; char hostTuneName[32] = {}; // (MTS-ESP: setHostTuning)
     bool hostWasPlaying = false;
     double expectedPos = -1;
     // How far the place has gone back since PLAY, sixteenths, all told. A place in the song and this together only ever go on, so a
@@ -1055,7 +1056,8 @@ private:
     void inOrder(Due* d, int n);
 
     // buffers
-    std::unique_ptr<wood::Voicing> woods[kind::BOWED_ALL]; // a body for each bowed string (Kinds.h bowedOf, Wood.h)
+    static constexpr int haegeumBody = kind::BOWED_ALL;
+    std::unique_ptr<wood::Voicing> woods[kind::BOWED_ALL + 1]; // a body for each bowed string (Kinds.h bowedOf, Wood.h)
     std::vector<float> woodBuf;   // a track's bowed operators, each to its own body, when it has more than one sound (Wood.h)
     std::vector<float> bridgeBuf; // dry excitation for the grand under movable mics
     std::vector<float> trackBuf;  // numTracks * 2 * maxBlock
@@ -1111,7 +1113,11 @@ private:
     TrackStrip strips[numTracks];
     Part<StageSource> stagers[numTracks + numBuses]; // THE STAGE (Stage.h): the tracks and the buses that can stand on it, a kit's drums, and the room
     Part<StagePads> stagePads[numTracks];
+    Part<StagePads> stageVoices[numTracks]; // Individual voice 3D placement inside the Space Cube (2..8 voices per track)
     Part<StageRoom> stageRoom;
+    double stageSec = 0.0; // free-running seconds clock for Space Cube 3D LFOs
+    double stageBeatsNow = 0.0, stageSecNow = 0.0;
+    std::vector<float> voiceTmpL, voiceTmpR, voiceFeed;
     Part<Spatial> places[numTracks]; // PLACE (section 67): a track's place around the listener, if it is put in one
     LedFilter led;             // the output's LED low-pass (section 68)
     OutputLimit outLimit;      // the output at song.limits' rate and bits

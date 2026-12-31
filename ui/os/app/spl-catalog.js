@@ -1639,11 +1639,14 @@ window.S88App.splFiles = {
     "folds",
     "french-horn",
     "fretless-bass",
+    "gayageum",
     "glockenspiel",
     "gm-128",
     "gm-drums",
     "gm-kit",
     "guitar-harmonics",
+    "gyil",
+    "haegeum",
     "hammered-voice",
     "harmonica",
     "harmonium",
@@ -1678,6 +1681,7 @@ window.S88App.splFiles = {
     "reed-tract",
     "rock-organ",
     "sampler",
+    "santur",
     "sax-tract",
     "saxoflute",
     "shakuhachi",
@@ -4076,6 +4080,10 @@ window.S88App.splMetadata = {
     "title": "Fretless bass",
     "about": "Try a firmer finger stroke. Pluck closer to the bridge for a brighter sound."
   },
+  "instruments/gayageum": {
+    "title": "Gayageum",
+    "about": "A finger plucks silk strings over movable bridges. Play near the bridge for a sharper attack."
+  },
   "instruments/glockenspiel": {
     "title": "Glockenspiel",
     "about": "Tap near the end, then toward the middle. Listen for the higher modes as the mallet hardens."
@@ -4095,6 +4103,14 @@ window.S88App.splMetadata = {
   "instruments/guitar-harmonics": {
     "title": "Guitar harmonics",
     "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  "instruments/gyil": {
+    "title": "Gyil",
+    "about": "A rubber mallet strikes a wooden bar. Play harder to wake the buzzing membrane on its gourd."
+  },
+  "instruments/haegeum": {
+    "title": "Haegeum",
+    "about": "A bow runs between two silk strings. Lean into a held note to hear the wooden face sing."
   },
   "instruments/harmonica": {
     "title": "Harmonica",
@@ -4211,6 +4227,10 @@ window.S88App.splMetadata = {
   "instruments/rock-organ": {
     "title": "Rock organ",
     "about": "Pull the drawbars out. Add a short burst of upper harmonics at the start of each note."
+  },
+  "instruments/santur": {
+    "title": "Santur",
+    "about": "Light beaters roll across four metal strings at a time. Let the notes ring together."
   },
   "instruments/shakuhachi": {
     "title": "Shakuhachi",

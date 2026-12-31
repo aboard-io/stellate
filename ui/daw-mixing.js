@@ -96,7 +96,7 @@ window.S88DawMixing = g => {
     return h('button', { type: 'button', style: { '--c': g.busHue(c) }, title: said, 'aria-label': said, 'aria-pressed': String(on), onclick: () => { P.closeMenu(); act('bus.color', { g: k, value: c }); paint(); }  }); }));
   const moveBus = (k, to) => { if (!act('bus.move', { from: k, to })) return; added.clear(); if (U.bus === 'bus' + k) U.bus = 'bus' + to; paint(); };
   /** what a bus is, where it stands, and away with it */
-  const busMenu = (el, k) => menu(el, [{ head: name(k) }, window.S88Bench.item({g:k}), colours(k), { label: msg('mixer-rename'), go: () => ask(el, msg('mixing-bus-name'), name(k), v => act('bus.rename', { g: k, value: v })) }, { label: msg('mixer-output'), go: () => outMenu(el, { g: k }, name(k)) }, { label: msg('mixer-add-send'), go: () => sendMenu(el, { g: k }) }, '-',
+  const busMenu = (el, k) => menu(el, [{ head: name(k) }, window.S88Bench.item({g:k}), colours(k), { label: msg('cube-bus-open'), go: () => { act('stage.bus', { value: k + 1 }); U.stage = true; U.stageMode = 'cube'; paint(); } }, { label: msg('mixer-rename'), go: () => ask(el, msg('mixing-bus-name'), name(k), v => act('bus.rename', { g: k, value: v })) }, { label: msg('mixer-output'), go: () => outMenu(el, { g: k }, name(k)) }, { label: msg('mixer-add-send'), go: () => sendMenu(el, { g: k }) }, '-',
     { label: msg('mixing-move-left'), off: !k, go: () => moveBus(k, k - 1) }, { label: msg('mixing-move-right'), off: k >= last(), go: () => moveBus(k, k + 1) }, '-',
     { label: msg('app-remove'), bad: true, go: () => { added.clear(); if (U.bus === 'bus' + k) U.bus = null; act('bus.remove', { g: k }); paint(); } }], { label: name(k) });
   /** the name of the place that a strip goes to */

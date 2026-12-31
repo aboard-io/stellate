@@ -1,12 +1,15 @@
 // STELLATE 88 core: the shell's commands: file, view, transport, keys (docs/STELLATE88.md 12) (spec 48): the page's logic and commands, no drawing.
 (function () {
 'use strict';
+const words = window.S88L10n.t;
 const Host = window.S88Host;
 const M = window.S88;
 const D = window.S88D;
 const L = window.S88L;
 const P = window.S88PNG;
 const C = window.S88C;
+/** @param {CommandArgs} a */
+const trackPreset = a => a.name && window.S88Library.named((a.kind === 'kit' ? L.presets.kits : L.presets.patches) || [], a.name);
 const Doc = window.S88Doc;
 const O = window.S88Ops;
 const E = window.S88Edits;
@@ -235,10 +238,11 @@ C.defs('global', [
       if (a.name) track.name = String(a.name).slice(0,24);
       A.addTrack(track, { label:C.labelOf('track.add',a), apart:a.apart });
     } },
-  { id: 'track.addPreset', args: { kind: 'str', name: 'str', as: 'str?' }, whyNot: 'The song has all ' + A.maxTracks() + ' tracks. Remove one first', label: (c, a) => a.name || 'FROM A PRESET', icon: (c, a) => a.kind === 'kit' ? 'mDRUMS' : 'mPOLY', requires: ['tracks.room'], tip: (c, a) => 'A track playing ' + (a.name || 'a preset'),
+  { id: 'track.addPreset', args: { kind: 'str', name: 'str', as: 'str?' }, when: (_c, a) => !!trackPreset(a),
+    whyNot: (_c, a) => !trackPreset(a) ? words(a.kind === 'kit' ? (a.name ? 'preset-kit-missing' : 'preset-kit-select') : (a.name ? 'preset-instrument-missing' : 'preset-instrument-select'), { name: a.name || '' }) : words('preset-tracks-full', { limit: A.maxTracks() }), label: (c, a) => a.name || 'FROM A PRESET', icon: (c, a) => a.kind === 'kit' ? 'mDRUMS' : 'mPOLY', requires: ['tracks.room'], tip: (c, a) => 'A track playing ' + (a.name || 'a preset'),
     gen: (c, r) => { const k = (L.presets.kits || []).filter(p => p.kit); return k.length ? { kind: 'kit', name: k[Math.floor(r() * k.length)].name } : null; },
     run: (c, a) => {
-      const all = a.kind === 'kit' ? (L.presets.kits || []) : (L.presets.patches || []), p = window.S88Library.named(all, a.name); if (!p) return;
+      const p = trackPreset(a); if (!p) return;
       const name = (a.as || p.name.replace(/, (sampled|model|sung)$/i,'')).slice(0,24); // (as: what the track is called)
       if (a.kind === 'kit') A.addTrack({ name, mode: 3, kit: /** @type {Init[]} */ (p.kit).map((q, k) => M.patch(Object.assign({ note: 36 + k }, A.clone(q)))) });
       else { const mono = /^(Bass|Woodwind)$/i.test(String(p.cat)) || /^Lead$/i.test(String(p.group || p.cat)); A.addTrack({ name, mode: mono ? 1 : 0, patch: L.patchFrom(p) }); }

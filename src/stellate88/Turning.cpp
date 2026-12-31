@@ -84,7 +84,9 @@ float* turnPlace(Song& s, const TurnKey& k) {
     case MIX_TRK_PAN: return t ? &t->pan : nullptr;
     case MIX_TRK_DEPTH: return t && t->depth >= 0 ? &t->depth : nullptr; // (one that is not on the stage has no place to move)
     case MIX_BUS_DEPTH: return g && g->depth >= 0 ? &g->depth : nullptr;
-    case MIX_STAGE: { float* const at[5] = { &s.stage.size, &s.stage.walls, &s.stage.ear, &s.stage.mix, &s.stage.level }; return s.stage.here && k.c >= 0 && k.c < 5 ? at[k.c] : nullptr; }
+    case MIX_TRK_HEIGHT: return t && t->depth >= 0 ? &t->height : nullptr;
+    case MIX_BUS_HEIGHT: return g && g->depth >= 0 ? &g->height : nullptr;
+    case MIX_STAGE: { float* const at[6] = { &s.stage.size, &s.stage.walls, &s.stage.ear, &s.stage.mix, &s.stage.level, &s.stage.aspect }; return s.stage.here && k.c >= 0 && k.c < 6 ? at[k.c] : nullptr; }
     case MIX_TRK_WIDTH: return t ? &t->width : nullptr;
     case MIX_TRK_SEND: return t && snd ? &t->sends[k.c] : nullptr;
     case MIX_TRK_VEC_X: return t ? &t->vecX : nullptr;

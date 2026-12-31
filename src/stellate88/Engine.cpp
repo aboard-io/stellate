@@ -309,6 +309,19 @@ void Engine::prepare(double rate, int block) {
     bridgeBuf.assign(size_t(numTracks * maxBlock), 0.f);
     woodBuf.assign(size_t(numTracks * numOps * maxBlock), 0.f);
     for (int m = 0; m < kind::BOWED_ALL; ++m) wood::make(*woods[size_t(m)], m, sr);
+    // Haegeum: small wooden face. Short resonances add to the bridge
+    // radiation. Its two silk strings share the tuning in Bowed.cpp.
+    static constexpr wood::Mode face[] = {
+        {337, 5, .42f, .06f}, {512, 6, .45f, -.08f}, {685, 5, .8f, .04f},
+        {864, 7, .32f, -.1f}, {1220, 6, .36f, .08f}, {1480, 6, .95f, -.08f},
+        {1740, 7, .84f, .07f}, {2660, 5, .42f, -.04f}
+    };
+    wood::Mode silk[2 * wood::partials]{};
+    for (int i = 0; i < 2; ++i) for (int h = 1; h <= wood::partials; ++h)
+        silk[i * wood::partials + h - 1] = {(i ? 391.995f : 261.626f) * float(h), 70.f + 10.f * float(h), .14f / float(h), i ? .08f : -.08f};
+    auto& box = *woods[haegeumBody];
+    wood::make(box, face, 8, silk, 2 * wood::partials, sr, 1.);
+    box.bowed = true;
     for (auto& rt : trk) for (auto& s : rt.wood) { s.rest(); s.model = -1; }
     trackBuf.assign(size_t(numTracks * 2 * maxBlock), 0.f);
     vblocks.clear(); // four voices' control blocks for a whole block, and the reference's one
@@ -339,6 +352,9 @@ void Engine::prepare(double rate, int block) {
     keyScratch.assign(size_t(numTracks * 2 * maxBlock), 0.f);
     ownKey.assign(size_t(maxBlock), 0.f);
     silence.assign(size_t(maxBlock), 0.f);
+    voiceTmpL.assign(size_t(maxBlock), 0.f);
+    voiceTmpR.assign(size_t(maxBlock), 0.f);
+    voiceFeed.assign(size_t(maxBlock), 0.f);
     busP.assign(size_t(numTracks * maxBlock), 0.f); // ---- CHIP (63.1): the CONSOLE bus
     busT.assign(size_t(numTracks * maxBlock), 0.f);
     for (auto& d : busDc) d[0] = d[1] = 0;
@@ -1570,6 +1586,7 @@ void Engine::healAll(bool opening) {
     }
     for (auto& r : busRuns) if (r) r->reset();
     for (auto& q : stagers) if (q) q->reset();
+    for (auto& q : stageVoices) if (q) { for (auto& a : q->at) a.reset(); std::fill(q->feed.begin(), q->feed.end(), 0.f); }
     if (stageRoom) stageRoom->reset();
     for (auto& o : opOuts) if (o) for (auto& s : o->strip) s.reset();
     std::fill(subTapBuf.begin(), subTapBuf.end(), 0.f);
@@ -1710,16 +1727,25 @@ bool Engine::renderWood(int t, int i0, int i1) {
     for (int k = 0; k < numOps; ++k) {
         const Op& o = P.ops[size_t(k)];
         wood::State& s = rt.wood[size_t(k)];
-        const int which = o.type == OP_PHYS ? kind::woodOf(o.wave) : -1;
+        const bool silk = o.type == OP_PHYS && o.construction == Op::Construction::Haegeum;
+        const int which = silk ? haegeumBody : o.type == OP_PHYS ? kind::woodOf(o.wave) : -1;
         const bool on = how > 0 && which >= 0 && o.level > 0;
         if (on && s.model != which) { s.rest(); s.model = which; }
         if (!on && !s.ringing()) continue;
         unsigned busy = 0;
-        if (on && which < 4) for (int i = 0; i < numVoices; ++i) { // (the others' open strings are too many to be stopped)
+        int held = 0;
+        uint64_t touchUntil = 0;
+        if (on && (which < 4 || silk)) for (int i = 0; i < numVoices; ++i) { // (the others' open strings are too many to be stopped)
             const Voice& v = voices[size_t(t * numVoices + i)];
-            if (v.on && v.held) busy |= 1u << int((strings::Body::notch(which + 1, reg(t, v.note)) + 1) * 1.5f + .5f);
+            if (!v.on || !v.held) continue;
+            ++held;
+            const auto& g = v.gesture;
+            const int step = std::abs(v.note - g.previous);
+            if (g.previous >= 0 && g.travel == 0 && g.join != JOIN_SLUR && step > 0 && step <= 5)
+                touchUntil = g.start + uint64_t(.09 * sr);
+            busy |= 1u << (silk ? int(v.note >= 67) : int((strings::Body::notch(which + 1, reg(t, v.note)) + 1) * 1.5f + .5f));
         }
-        const float pan = std::clamp(o.pan / 64.f, -1.f, 1.f), body = o.dens / 50, open = o.breath * o.breath / 2500; // (OPEN at 50: the level in WoodTables.h)
+        const float pan = std::clamp(o.pan / 64.f, -1.f, 1.f), body = o.dens / (s.model == haegeumBody ? 315.f : 50.f), open = o.breath * o.breath / 2500; // (OPEN at 50: the level in WoodTables.h)
         for (int a = i0; a < i1; a += CTL) {
             const int n = std::min(CTL, i1 - a);
             float x[CTL] = {}, l[CTL] = {}, r[CTL] = {};
@@ -1729,7 +1755,20 @@ bool Engine::renderWood(int t, int i0, int i1) {
                 left[a + i] = -side; right[a + i] = side;
             }
             else if (on) for (int i = 0; i < n; ++i) x[i] = woodBuf[size_t((t * numOps + k) * maxBlock + a + i)];
-            s.run(*woods[size_t(s.model)], x, l, r, n, body, open, busy, sr);
+            const auto& voice = *woods[size_t(s.model)];
+            // Muting the drive alone leaves a sympathetic open string
+            // ringing at the previous pitch. On a solo step, the hand
+            // brushes those strings briefly. The plates keep ringing.
+            const uint64_t now = sampleClock + uint64_t(a);
+            if (held == 1 && open > 0 && P.player > 0 && now < touchUntil) {
+                const double samples = double(std::min(uint64_t(n), touchUntil - now));
+                const float keep = float(s88m::exp(-32. * std::min(1., P.player / 50.) * samples / sr));
+                for (int j = voice.woodN; j < voice.n; ++j) {
+                    s.re[j] *= keep;
+                    s.im[j] *= keep;
+                }
+            }
+            s.run(voice, x, l, r, n, body, open, busy, sr);
             for (int i = 0; i < n; ++i) { left[a + i] += l[i] * (1 - pan); right[a + i] += r[i] * (1 + pan); }
         }
         any |= s.ringing();
@@ -1758,9 +1797,33 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
         for(const auto& op:patch.ops)if(op.level>0 && (family=strings::Body::profile(patch,op)))break;
     }
     plate.prepare(family,sr);
+    StageRoom* const srRoom = cur->song.stage.here && cur->song.stage.on ? stageRoom.get() : nullptr;
+    StagePads* const vpStage = srRoom != nullptr && tr.nVoicePlaces > 0 && cur->song.outOf(tr) == cur->song.stage.bus ? stageVoices[t].get() : nullptr;
+    const auto renderSpatialVoice = [&](Voice& v, int slot, int begin, int end) {
+        const int len = end - begin;
+        if (vpStage == nullptr || slot < 0 || slot >= int(vpStage->at.size()) || len <= 0 || len > int(voiceTmpL.size())) return renderVoice(v, begin, end);
+        float* const L = &trackBuf[size_t(t * 2 * maxBlock)];
+        float* const R = L + maxBlock;
+        std::copy_n(L + begin, len, voiceTmpL.data());
+        std::copy_n(R + begin, len, voiceTmpR.data());
+        std::fill_n(L + begin, len, 0.f);
+        std::fill_n(R + begin, len, 0.f);
+        const float pk = renderVoice(v, begin, end);
+        const VoicePlace& vp = tr.voicePlaces[size_t(slot)];
+        float sx = vp.x, sy = vp.height, sz = vp.depth;
+        if (vp.lfo.on()) {
+            float dx, dy, dz; spaceLfoAt(vp.lfo, stageBeatsNow, stageSecNow, dx, dy, dz);
+            sx = clampf(sx + dx, -100, 100); sy = clampf(sy + dy, -100, 100); sz = clampf(sz + dz, 0, 100);
+        }
+        StageSource& src = vpStage->at[size_t(slot)];
+        src.process(srRoom->space, sx, sz, true, L + begin, R + begin, voiceFeed.data(), len, 0, sy);
+        if (src.standing()) src.give(voiceFeed.data(), 1.f, vpStage->feed.data() + begin, vpStage->feed.data() + maxBlock + begin, len);
+        for (int i = 0; i < len; ++i) { L[begin + i] += voiceTmpL[size_t(i)]; R[begin + i] += voiceTmpR[size_t(i)]; }
+        return pk;
+    };
     const auto renderSpan=[&](int begin,int end) {
         // Group rendering advances envelopes by whole control blocks.
-        const bool vectorize = simdOn && !tr.seq.patched;
+        const bool vectorize = simdOn && !tr.seq.patched && vpStage == nullptr;
         const bool useSimd = vectorize && tr.mode == MODE_POLY && !para;
         Voice* group[4];
         int ng = 0, gsnd = -1; // (a group's voices play one sound's patch)
@@ -1777,7 +1840,7 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
                 continue;
             }
             if (ng > 0) { peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end)); ng = 0; } // (the voices' order)
-            const float pk = renderVoice(v, begin, end);
+            const float pk = vpStage != nullptr ? renderSpatialVoice(v, vi % tr.nVoicePlaces, begin, end) : renderVoice(v, begin, end);
             if (pk > peaks[t]) peaks[t] = pk;
         }
         if (ng > 0) peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end));

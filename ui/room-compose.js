@@ -1,4 +1,4 @@
-// WRITE, as a room: two ways to begin a song. FROM A GENRE: one is chosen, what makes it what it is stands in plain words with its
+// WRITE, as a room: ways to begin a song. FROM A GENRE: one is chosen, what makes it what it is stands in plain words with its
 // beat drawn, a few dials change it, and it is heard on an engine of its own while the open song stays as it is. Then it is written
 // as a new song, or only a part or a sound of the open song is written again in its manner. Changed, it can be kept as a genre of
 // your own. FROM AN IDEA: a few notes on a small grid, grown by copies that answer, vary, climb or turn over, and put in a part.
@@ -8,16 +8,16 @@
 'use strict';
 const msg = window.S88L10n.t;
 const Units = window.S88Units;
-const M = window.S88, A = window.S88App, C = window.S88C, O = window.S88Ops, H = window.S88Chords, L = window.S88L, P = window.S88Plain, { h, icon, choice } = P, S = () => M.song, mod = (a, n) => ((a % n) + n) % n, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), clone = O.clone;
-const NS = 'http://www.w3.org/2000/svg', s = (tag, o, ...kids) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(o || {})) if (v != null && v !== false) e.setAttribute(k, v); e.append(...kids.flat(2).filter(x => x != null && x !== false)); return e; };
+const M = window.S88, A = window.S88App, C = window.S88C, O = window.S88Ops, H = window.S88Chords, L = window.S88L, P = window.S88Plain, { h, icon, choice } = P, S = () => M.song, mod = (/** @type {number} */ a, /** @type {number} */ n) => ((a % n) + n) % n, clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.max(a, Math.min(b, v)), clone = O.clone;
+const NS = 'http://www.w3.org/2000/svg', s = (/** @type {string} */ tag, o, ...kids) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(o || {})) if (v != null && v !== false) e.setAttribute(k, v); e.append(...kids.flat(2).filter(x => x != null && x !== false)); return e; };
 const perBar = tr => 16 / (M._internal.DIV_STEPS[tr.div] || 1), PLAY = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4l14 8-14 8z"/></svg>', STOP = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 6h12v12H6z"/></svg>';
 
 // ===================================================================== a genre's writing put into another song
 /** a note some steps along the scale; one between two steps stays between them */
-const along = (n, d, key, sc) => { const rel = n - key, o = Math.floor(rel / 12), pc = rel - o * 12; let k = 0; sc.forEach((x, i) => { if (x <= pc) k = i; }); const g = o * sc.length + k + d, o2 = Math.floor(g / sc.length); return key + o2 * 12 + sc[g - o2 * sc.length] + pc - sc[k]; };
+const along = (/** @type {number} */ n, /** @type {number} */ d, /** @type {number} */ key, /** @type {number[]} */ sc) => { const rel = n - key, o = Math.floor(rel / 12), pc = rel - o * 12; let k = 0; sc.forEach((x, i) => { if (x <= pc) k = i; }); const g = o * sc.length + k + d, o2 = Math.floor(g / sc.length); return key + o2 * 12 + (sc[g - o2 * sc.length] ?? 0) + pc - (sc[k] ?? 0); };
 /** the step of the scale a sequence of chords starts from: a sound that follows the chords is written against it */
 const homeOf = (song, scene) => { const p = song.progs.find(x => x.id === (scene || {}).prog), c = p && (p.home || p.chords[0]); if (!c) return 0; const sc = M.scaleSteps(song.scale) || M.SCALES.MAJOR, i = sc.indexOf(mod(H.rootPc(c, song) - (song.key || 0), 12)); return i < 0 ? 0 : i > sc.length / 2 ? i - sc.length : i; };
-const ROLE = n => (/intro|verse|chorus|drop|build|bridge|break|solo|head|tag|outro/i.exec(n || '') || [''])[0].toUpperCase().replace('DROP', 'CHORUS');
+const ROLE = (/** @type {string} */ n) => (/intro|verse|chorus|drop|build|bridge|break|solo|head|tag|outro/i.exec(n || '') || [''])[0].toUpperCase().replace('DROP', 'CHORUS');
 /** the open song with SOUNDS (a set of tracks) written again from MADE, a song of a genre: everywhere, or in section K alone */
 function rewrite(song, made, { k = null, t = null }) {
   const out = clone(song), from = clone(made), B = M.band, mine = B.membersOf(out), theirs = B.membersOf(from), move = ((mod((out.key || 0) - (from.key || 0), 12) + 5) % 12) - 5;
@@ -177,24 +177,31 @@ window.S88Rooms.made.compose = async (el, g, id) => {
   const write = async () => { const d = draft(); if (!d) return null; const key = JSON.stringify([d, st.seed, A.band.bandMembers(), A.band.bandLength()]); if (key === madeKey && made) return made; madeKey = key; const name = changed() ? d.name : base();
     if (changed()) { const o = (L.user.genres || []).map(x => { try { return typeof x.json === 'string' ? JSON.parse(x.json) : x.json; } catch (e) { return null; } }).filter(x => x && x.name !== d.name); M.band.setOwnGenres(o.concat([clone(d)])); if (A.genreParts) A.genreParts.GS.G0 = null; } // (the band reads the draft as one of yours)
     const p = A.bandMake(name, st.seed).then(x => { x = clone(x); if (x.band && !own().includes(x.band.genre)) x.band.genre = base(); return x; }); made = p; p.catch(() => { if (made === p) { made = null; madeKey = ''; } }); return p; };
-  let shape = null; const soon = () => { clearTimeout(timer); timer = setTimeout(async () => { try { const x = await write(); if (gone) return; shape = x; const e = el.querySelector('.w-shape'); if (e) e.replaceWith(shapeEl()); if (on) hear(on, true); } catch (e) { shape = null; } }, 350); };
+  let shape = null; const soon = () => { clearTimeout(timer); timer = setTimeout(async () => { try { const x = await write(); if (gone) return; shape = x; const e = el.querySelector('.w-shape'); if (e) e.replaceWith(shapeEl()); if (on && !on.startsWith('world/')) hear(on, true); } catch (e) { shape = null; } }, 350); };
 
   // ---- heard, on the other engine
-  const hush = () => { if (on) { on = ''; Au.stop(); } };
+  const hush = () => { if (on) { if (busy === on) busy = ''; on = ''; Au.stop(); } };
   const only = (song, k) => ({ ...song, sections: [song.sections[k]] });
+  const studySong = async (/** @type {string} */ key) => {
+    const response = await fetch('songs/tunings/' + key + '.json');
+    if (!response.ok) throw Error(response.statusText);
+    return response.json();
+  };
   const songFor = async what => {
+    if (what.startsWith('world/')) return studySong(what.slice(6));
     if (what === 'idea') return only(withIdea(), K());
     const x = await write(); if (!x) return null;
     if (what === 'song') return x;
     const r = rewrite(S(), x, what === 'part' ? { k: K() } : { t: T() });
     return r.touched.length ? (what === 'part' ? only(r.song, K()) : r.song) : null;
   };
-  const hear = async (what, again) => {
+  const hear = async (/** @type {string} */ what, again = false) => {
+    opening++;
     if (on === what && !again) { hush(); return g.paint(); }
     if (g.playing()) g.play(); g.browse.stop(); on = busy = what; if (!again) g.paint();
     let x = null; try { x = await songFor(what); } catch (e) { /* said below */ }
     if (gone || on !== what) return;
-    if (!x) { on = busy = ''; say(msg('compose-it-has-nothing-to-put-there')); return g.paint(); }
+    if (!x) { on = busy = ''; say(msg(what.startsWith('world/') ? 'compose-world-error' : 'compose-it-has-nothing-to-put-there')); return g.paint(); }
     const id2 = 'compose:' + what + (again ? '' : performance.now()); if (!again) hear.id = id2;
     const ok = await Au.play(hear.id, x, [], 0);
     if (gone || on !== what) return; busy = ''; if (!ok) on = ''; g.paint();
@@ -205,8 +212,54 @@ window.S88Rooms.made.compose = async (el, g, id) => {
 
   // ---- parts of the page
   const select = (label, k, items, at, set) => { const e = h('select', { class: 'pl-pick', 'aria-label': label, 'data-k': k, onchange: () => set(e.value) }, items.map(([v, t]) => h('option', { value: v, selected: String(v) === String(at) }, t))); return e; };
-  const partPick = () => { const n = {}; return select(msg('compose-part'), 'w-part', S().sections.map((_, k) => { const t = g.secName(k); n[t] = (n[t] || 0) + 1; return [k, t + (n[t] > 1 ? ' ' + n[t] : '')]; }), K(), v => { g.U.k = +v; if (on) hear(on, true); g.paint(); }); }, soundPick = drums => select(msg('compose-sound'), 'w-sound', S().tracks.map((t, i) => (t.mode === 4 || (!drums && t.mode === 3) ? null : [i, g.nice(t.name)])).filter(Boolean), T(), v => { g.U.t = +v; if (on) hear(on, true); g.paint(); });
-  const hearBut = (what, label) => h('button', { type: 'button', class: 'pl-b w-hear', 'data-k': 'hear-' + what, 'aria-pressed': String(on === what), 'aria-label': on === what ? msg('compose-stop-hearing', { name: label }) : msg('compose-hear-this', { name: label }), onclick: () => hear(what) }, h('span', { html: on === what ? STOP : PLAY }), on === what ? (busy === what ? msg('compose-writing') : msg('compose-stop')) : msg('compose-hear'));
+  const partPick = () => { const n = {}; return select(msg('compose-part'), 'w-part', S().sections.map((_, k) => { const t = g.secName(k); n[t] = (n[t] || 0) + 1; return [k, t + (n[t] > 1 ? ' ' + n[t] : '')]; }), K(), v => { g.U.k = +v; if (on && !on.startsWith('world/')) hear(on, true); g.paint(); }); }, soundPick = drums => select(msg('compose-sound'), 'w-sound', S().tracks.map((t, i) => (t.mode === 4 || (!drums && t.mode === 3) ? null : [i, g.nice(t.name)])).filter(Boolean), T(), v => { g.U.t = +v; if (on && !on.startsWith('world/')) hear(on, true); g.paint(); });
+  const hearBut = (/** @type {string} */ what, /** @type {string} */ label) => h('button', { type: 'button', class: 'pl-b w-hear', 'data-k': 'hear-' + what, 'aria-pressed': String(on === what), 'aria-label': on === what ? msg('compose-stop-hearing', { name: label }) : msg('compose-hear-this', { name: label }), onclick: () => hear(what) }, h('span', { html: on === what ? STOP : PLAY }), on === what ? (busy === what ? msg('compose-writing') : msg('compose-stop')) : msg('compose-hear'));
+  let opening = 0;
+  const openStudy = async (/** @type {string} */ key, /** @type {string} */ mode) => {
+    hush();
+    const request = ++opening;
+    try {
+      const song = await studySong(key);
+      if (gone || request !== opening || st.tab !== 'world') return;
+      if (mode !== 'open') {
+        song.name = g.blankSong().name;
+        const clear = mode === 'lead' ? song.tracks.slice(0, 1) : song.tracks;
+        for (const t of clear) for (const p of t.patterns) p.notes = [];
+      }
+      if (g.openSong(song, song.name)) {
+        g.U.k = g.U.t = 0;
+        g.U.tab = 'notes';
+        g.U.shut = false;
+        g.leave();
+      }
+    } catch (error) {
+      if (!gone && request === opening) say(msg('compose-world-error'));
+    }
+  };
+  const worldEl = () => h('div', null, h('p', null, msg('compose-world-help')), h('div', { class: 'w-world' }, [
+    ['rai', msg('compose-world-rai-title'), msg('compose-world-rai-mode'), msg('compose-world-rai')],
+    ['hijaz', msg('compose-world-hijaz-title'), msg('compose-world-hijaz-mode'), msg('compose-world-hijaz')],
+    ['arab', msg('compose-world-arab-title'), msg('compose-world-arab-mode'), msg('compose-world-arab')],
+    ['turkey', msg('compose-world-turkey-title'), msg('compose-world-turkey-mode'), msg('compose-world-turkey')],
+    ['iran', msg('compose-world-iran-title'), msg('compose-world-iran-mode'), msg('compose-world-iran')],
+    ['segah', msg('compose-world-segah-title'), msg('compose-world-segah-mode'), msg('compose-world-segah')],
+    ['yaman', msg('compose-world-yaman-title'), msg('compose-world-yaman-mode'), msg('compose-world-yaman')],
+    ['bhairav', msg('compose-world-bhairav-title'), msg('compose-world-bhairav-mode'), msg('compose-world-bhairav')],
+    ['hamsadhwani', msg('compose-world-hamsadhwani-title'), msg('compose-world-hamsadhwani-mode'), msg('compose-world-hamsadhwani')],
+    ['china', msg('compose-world-china-title'), msg('compose-world-china-mode'), msg('compose-world-china')],
+    ['korea', msg('compose-world-korea-title'), msg('compose-world-korea-mode'), msg('compose-world-korea')],
+    ['japan', msg('compose-world-japan-title'), msg('compose-world-japan-mode'), msg('compose-world-japan')],
+    ['java', msg('compose-world-java-title'), msg('compose-world-java-mode'), msg('compose-world-java')],
+    ['bali', msg('compose-world-bali-title'), msg('compose-world-bali-mode'), msg('compose-world-bali')],
+    ['gyil', msg('compose-world-gyil-title'), msg('compose-world-gyil-mode'), msg('compose-world-gyil')],
+    ['bati', msg('compose-world-bati-title'), msg('compose-world-bati-mode'), msg('compose-world-bati')],
+  ].map(([key = '', title = '', mode = '', prompt = '']) => {
+    const action = (/** @type {string} */ label, /** @type {string} */ kind) => h('button', { type: 'button', class: 'pl-b', 'data-k': kind + '-' + key,
+      'aria-label': msg('compose-world-action', { action: label, title }), onclick: () => openStudy(key, kind) }, label);
+    return h('section', { class: 'rcard', 'aria-label': title }, h('h4', null, mode), h('h3', null, title),
+      h('p', null, prompt), h('div', { class: 'w-world-actions' }, hearBut('world/' + key, title),
+        action(msg('compose-world-open'), 'open'), action(msg('compose-world-lead'), 'lead'), action(msg('compose-world-empty'), 'empty')));
+  })));
   const chooser = (selectGenre = pick, now = base(), exclude = '') => {
     const F = selectGenre === pick ? families() : families().map(([family, list]) =>
       [family, list.filter(x => x.name !== exclude && !A.band.isStudy(x.name))]
@@ -487,29 +540,31 @@ window.S88Rooms.made.compose = async (el, g, id) => {
   const paint = () => { const top = el.scrollTop, list = el.querySelector('.w-list'), y = list ? list.scrollTop : 0, x = (el.querySelector('.w-scroll') || {}).scrollLeft || 0;
     // (in one column it is heard and opened first, and the dials are under that)
     const phone = matchMedia('(max-width: 820px)').matches;
-    const tabs = [['genre', msg('compose-from-a-genre')], ['slider', msg('compose-genre-slider')], ['idea', msg('compose-from-an-idea')]];
+    const tabs = [['genre', msg('compose-from-a-genre')], ['slider', msg('compose-genre-slider')], ['idea', msg('compose-from-an-idea')], ['world', msg('compose-world')]];
     el.replaceChildren(
       h('div', { class: 'rbar w-from' },
         window.S88Rooms.title(msg('compose-write-a-song')),
         choice(msg('compose-begin-from'), tabs, st.tab, v => {
           hush();
           if (st.tab === 'slider') leaveSlider();
+          opening++;
           st.tab = v;
           if (v === 'genre') soon();
           paint();
         })),
-      st.tab === 'idea' ? ideaEl() : st.tab === 'slider' ? sliderEl()
+      st.tab === 'world' ? worldEl() : st.tab === 'idea' ? ideaEl() : st.tab === 'slider' ? sliderEl()
         : h('div', { class: 'w-body' + (more && draft() ? ' wide' : '') }, chooser(), phone && actions(), middle(), more && draft() && moreEl(), !phone && actions()));
     el.scrollTop = top; const l2 = el.querySelector('.w-list'); if (l2) { l2.scrollTop = y; if (!list) { const o = l2.querySelector('.on'); if (o) l2.scrollTop = o.offsetTop - 120; } } const w = el.querySelector('.w-scroll'); if (w) w.scrollLeft = x; };
   const asked = /[?&]genre=([^&]+)/.exec(id || '');
   const want = asked ? asked[1].toUpperCase() : draft() ? '' : S().band?.genre || 'HOUSE';
-  if (asked) st.tab = 'genre';
+  if (/[?&]world=1/.test(id)) st.tab = 'world';
+  else if (asked) st.tab = 'genre';
   else if (/[?&]slider=1/.test(id)) st.tab = 'slider';
   else if (/[?&]idea=1/.test(id)) st.tab = 'idea';
   if (want && !run('design.genre.open', { name: want }) && !draft()) {
     run('design.genre.open', { name: 'HOUSE' });
   }
-  if (st.tab !== 'slider') soon();
+  if (st.tab !== 'slider' && st.tab !== 'world') soon();
   return { paint, close: () => {
     Au.end();
     if (st.tab === 'slider') leaveSlider();

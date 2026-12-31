@@ -1,0 +1,417 @@
+/* Voice Lab (ui/daw-singer.js, ui/kit/tract-box.js), strictly on the 6px grid (docs/GRID.md). */
+.vl-card,
+.vl-tract {
+  --vl-pink: #bd3783;
+  --vl-rose: #d95b7a;
+  --vl-air: #f8eaf0;
+  --vl-ink: #1e2a33;
+  --vl-soft: #5c6870;
+}
+
+.vl-tract {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 6px;
+  background: #fbfcfd;
+  box-shadow: inset 0 0 0 1px #cfd8de;
+}
+
+.vl-tract-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.vl-view-tabs {
+  display: inline-grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 3px;
+  flex: none;
+}
+
+.pl .vl-view-tabs .pl-b {
+  min-height: 30px;
+  min-width: 0;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #eef2f5;
+  color: var(--vl-ink);
+}
+
+.pl .vl-view-tabs .pl-b[aria-pressed=true] {
+  background: var(--vl-pink);
+  color: #fff;
+}
+
+.vl-readout {
+  flex: 1 1 96px;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 6px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--vl-soft);
+}
+
+.vl-readout strong {
+  color: var(--vl-pink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.vl-readout span {
+  color: var(--vl-ink);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pl .vl-free {
+  min-height: 30px;
+  min-width: 0;
+  padding: 0 6px;
+  font-size: 12px;
+  border-radius: 6px;
+  background: #f5e6ef;
+  color: var(--vl-pink);
+}
+
+.vl-stage {
+  position: relative;
+  width: 100%;
+  min-height: 144px;
+  max-height: 180px;
+  aspect-ratio: 280 / 180;
+  border-radius: 6px;
+  background: #f4f7f9;
+  box-shadow: inset 0 0 0 1px #d7e0e6;
+  overflow: hidden;
+}
+
+.vl-pane {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: crosshair;
+}
+
+.vl-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.vl-air {
+  fill: var(--vl-air);
+  stroke: none;
+}
+
+.vl-roof {
+  fill: none;
+  stroke: #6e7d87;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vl-floor {
+  fill: none;
+  stroke: var(--vl-rose);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vl-nose {
+  fill: none;
+  stroke: #9aa7b0;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vl-nose.is-open {
+  stroke: var(--vl-pink);
+}
+
+.vl-lip {
+  fill: var(--vl-rose);
+}
+
+.vl-glottis {
+  fill: #9aa7b0;
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.vl-glottis.is-voiced {
+  fill: var(--vl-pink);
+}
+
+.vl-glot-wave {
+  fill: none;
+  stroke: var(--vl-pink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: .75;
+}
+
+.vl-anat {
+  font: 700 .65em var(--sans, system-ui);
+  fill: #64737d;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.vl-vmark {
+  font: 600 .7em var(--sans, system-ui);
+  fill: #8d6d7c;
+  opacity: .85;
+}
+
+.vl-grid {
+  stroke: #dce4e9;
+  stroke-width: 1;
+}
+
+.vl-sq-dot {
+  fill: #5f6f7a;
+}
+
+.vl-sq-lbl {
+  font: 600 .68em ui-monospace, Menlo, monospace;
+  fill: #4f5f6a;
+}
+
+.vl-pline {
+  stroke: #9aa7b0;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.vl-pline.on {
+  stroke: var(--vl-pink);
+  stroke-dasharray: none;
+}
+
+.vl-pnode {
+  fill: #fff;
+  stroke: var(--vl-pink);
+  stroke-width: 1.5;
+}
+
+.vl-live-dot {
+  fill: #0b7fc4;
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+
+.vl-handles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pl .vl-handle {
+  position: absolute;
+  pointer-events: auto;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  margin: -12px 0 0 -12px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--vl-pink);
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(24, 30, 34, .28);
+  cursor: grab;
+  touch-action: none;
+}
+
+.pl .vl-handle::before {
+  content: "";
+  position: absolute;
+  inset: -12px;
+}
+
+.pl .vl-handle:active {
+  cursor: grabbing;
+  transform: scale(1.15);
+}
+
+.pl .vl-handle.is-active {
+  background: var(--vl-pink);
+  border-color: #fff;
+}
+
+.pl .vl-h-velum {
+  border-color: #0f8193;
+}
+
+.pl .vl-h-velum.is-active {
+  background: #0f8193;
+}
+
+.pl .vl-h-larynx {
+  border-color: #a26c00;
+}
+
+.vl-sq-tools {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.pl .vl-sq-tools .pl-b {
+  min-height: 30px;
+  min-width: 0;
+  padding: 0 6px;
+  font-size: 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .92);
+  box-shadow: inset 0 0 0 1px #c8d3da;
+}
+
+.pl .vl-sq-tools .pl-b[aria-pressed=true] {
+  background: var(--vl-pink);
+  color: #fff;
+  box-shadow: none;
+}
+
+/* Voice Lab cards: clean 6px grid stacks with shared kit controls, zero ⓘ button walls */
+.vl-card .vp-stack {
+  gap: 6px;
+}
+
+.vl-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.vl-mode-bar > .pl-choice {
+  flex: 1 1 180px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.vl-legacy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  min-height: 30px;
+  border-radius: 6px;
+  background: #f3ece2;
+  color: #7a4b00;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pl .vl-card .vl-choices {
+  gap: 3px;
+}
+
+.pl .vl-card .vl-choices .pl-b {
+  min-height: 36px;
+  min-width: 0;
+  padding: 0 6px;
+  gap: 6px;
+  border-radius: 6px;
+  background: var(--tint);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pl .vl-card .vl-choices .pl-b[aria-pressed=true] {
+  background: var(--c, #bd3783);
+  color: #fff;
+}
+
+.vl-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.vl-pair > :only-child {
+  grid-column: 1 / -1;
+}
+
+.vl-lfo-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.vl-subhead {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--pl-soft);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.pl .vl-card .rg-strip {
+  --rise: 2;
+}
+
+.pl .vl-card .rg-strip .sb-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pl .vl-split-btn {
+  min-height: 36px;
+  padding: 0 12px;
+  gap: 6px;
+  border-radius: 6px;
+  background: #f5e6ef;
+  color: var(--vl-pink, #bd3783);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.vl-select {
+  width: 100%;
+  min-height: 36px;
+  padding: 0 6px;
+  border-radius: 6px;
+  border: 1px solid #cfd8de;
+  background: #fff;
+  font-size: 12px;
+}
+
+@media (max-width: 820px), (pointer: coarse) {
+  .pl .vl-view-tabs .pl-b,
+  .pl .vl-free,
+  .pl .vl-sq-tools .pl-b,
+  .pl .vl-card .vl-choices .pl-b,
+  .pl .vl-split-btn,
+  .vl-select {
+    min-height: var(--tap, 45px);
+  }
+  .vl-pair,
+  .vl-lfo-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

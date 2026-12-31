@@ -13,6 +13,7 @@
 // It shapes its own loudness (Kinds.h done): the note lasts until the last mode has died away.
 // Deterministic: no dice but the note's seed (a repeated note varies a little, as a player's does). Real-time: no
 // allocation, a bounded loop a sample.
+#include "StringTuning.h"
 #include "Guitar.h"
 #include "Deeds.h"
 #include "Kinds.h"
@@ -173,7 +174,7 @@ struct Note {
     int nM;                     // modes sounding
     int phase;                  // 1 sounding, 2 done
     double sr, hz0, bend;
-    bool held;
+    bool held, stopped;
     int releaseAt;              // samples since note off (-1 held)
     int landAt, landLen;        // when the finger starts to land and how long it takes, samples
     float landDone;             // how much of the landing is applied, 0..1
@@ -407,6 +408,56 @@ double loaded(int k, double m, double x) {
     for (int i = 0; i < 26; ++i) { const double b = 0.5 * (lo + hi); (g(b) > 0 ? lo : hi) = b; }
     return lo / PI;
 }
+// Sanjo gayageum, guided by the National Gugak Center's medium plucks
+// (Digital Instrument Sound Archive, 2518). Retain the related koto's
+// bridge modes but favour the low soundboard and damp the silk overtones.
+static const Prof gayageum = [] {
+    Prof p = FITTED[12];
+    p.name = "GAYAGEUM";
+    p.scale = .83;
+    p.pluckM = .069;
+    p.fc[0] = 500; p.fc[1] = 1030; p.fc[2] = 2200;
+    p.steep = 2.4;
+    p.blur = .19;
+    p.polCents = .25;
+    for (int i = 0; i < p.strings; ++i) {
+        p.B0[i] *= .45;
+        // Short treble courses die much faster. Below D3 the silk bass
+        // still rings for about two seconds before losing 30 dB.
+        const double treble = std::clamp((p.open[i] - 64.) / 8., 0., 1.);
+        p.la[i] += .25 + .055 * (p.open[i] - 50.) + 2.8 * treble;
+        p.lb[i] += .00045;
+        p.lc[i] += 1.6e-6;
+        p.gain[i] += 4. * treble;
+    }
+    for (int i = 0; i < p.nMode; ++i) {
+        p.mHz[i] *= .92;
+        p.mLoss[i] *= 1.25;
+        const double f = p.mHz[i] / 540.;
+        p.mG[i] *= .65 + 3.4 / (1. + f * f);
+    }
+    return p;
+}();
+static const Prof santur = [] {
+    Prof p = FITTED[13];
+    p.name = "SANTUR";
+    p.course = 4;
+    p.courseCents = 1.6;
+    p.polCents = .16;
+    p.pluckM = .056;
+    p.fc[0] = 1460; p.fc[1] = 2880; p.fc[2] = 4650;
+    p.struck = .92;
+    p.relLoss = 1.15;
+    // Four strings load each bridge. Broaden the low soundboard
+    // modes so a narrow peak cannot dominate its adjacent courses.
+    for (int i = 0; i < p.nMode; ++i) {
+        p.mHz[i] *= 1.095;
+        const double ratio = p.mHz[i] / 450.;
+        p.mLoss[i] += 20. / (1. + ratio * ratio);
+    }
+    return p;
+}();
+
 void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     if (m.st) {
         auto& port=kind::state<strings::Modal>(m);
@@ -415,7 +466,9 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     }
     Note& n = noteOf(m);
     std::memset(&n, 0, sizeof n);
-    const Prof& P = profOf(model);
+    const bool four = c.op->construction == Op::Construction::Santur;
+    const Prof& P = four ? santur : c.op->construction == Op::Construction::Gayageum ? gayageum : profOf(model);
+    const bool oud = model == 11, qanun = model == 24;
     const Op& op = *c.op;
     n.sr = c.sr; n.hz0 = c.hz; n.bend = 1; n.held = true; n.releaseAt = -1; n.phase = 1;
     Rng rng { (c.seed ? c.seed : 1u) * 2654435761u | 1u };
@@ -467,7 +520,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     // highs gone in a few ms, the fundamental in about a second: palm muting), and the other strings muted with it
     const double palm = std::max(0.0, (0.5 - decay) / 0.5);
     // Calibrate free string loss without engaging the palm mute.
-    const double lossScale = decay >= 0.5 ? s88m::pow(2.0, (0.5 - decay - correction(3)) * 4) : s88m::pow(2.0, palm - correction(3)*4*(1-palm));
+    const double lossScale = (decay >= 0.5 ? s88m::pow(2.0, (0.5 - decay - correction(3)) * 4) : s88m::pow(2.0, palm - correction(3)*4*(1-palm))) / ((oud || qanun) ? c.stringRing : 1.f);
     const auto palmLoss = [&](double f) { return palm * palm * (3 + 0.02 * f); };
     // A player lets a string ring (decay and body, above). It is given what it was given before and spends it slower: each partial
     // has the energy of the string alone over its first quarter second, which is what is heard as how loud a note is
@@ -497,9 +550,20 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     double br[NBODY], bi[NBODY], rr_[NBODY], ri_[NBODY], cr_[NBODY], ci_[NBODY];
     double invR[NBODY], invI[NBODY];
     for (int k = 0; k < nB; ++k) {
-        const double w0 = 2 * PI * P.mHz[k], d = P.mLoss[k] * (1.5 - body), wd = std::sqrt(std::max(w0 * w0 - d * d, 1.0));
+        // The skin under the qanun bridge dissipates energy even with
+        // BODY wide open. Broaden the borrowed box modes that would
+        // otherwise ring against the longer-lived nylon courses.
+        const double w0 = 2 * PI * P.mHz[k];
+        const double loss = P.mLoss[k] * (1.5 - body);
+        const double d = qanun ? loss + 9. + w0 / 180. : loss;
+        const double wd = std::sqrt(std::max(w0 * w0 - d * d, 1.0));
         br[k] = -d; bi[k] = wd;
-        const double mg = P.mG[k] * std::sqrt((1.5 - body) / (1.5 - box0)); // (a freer body rings longer, and is no louder: on its peak it would be by all of this, beside it by none)
+        // The oud's paired strings drive the face strongly around 1.4 kHz.
+        // Scale the mode residues, so the free response and forced partials agree.
+        const double distance = (P.mHz[k] - 1400.) / 490.;
+        const double face = oud ? 1. + 2.05 / (1. + distance * distance)
+            : qanun ? .84 + .65 / (1. + P.mHz[k] * P.mHz[k] / (650.*650.)) : 1.;
+        const double mg = face * P.mG[k] * std::sqrt((1.5 - body) / (1.5 - box0)); // (a freer body rings longer, and is no louder: on its peak it would be by all of this, beside it by none)
         rr_[k] = 0.5 * mg; ri_[k] = 0.5 * mg * d / wd; // (g b / (2 i wd): b = -d + i wd)
         cr_[k] = ci_[k] = 0;
         const double b2 = 1 / (br[k] * br[k] + bi[k] * bi[k]);
@@ -549,20 +613,37 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     int np = 0;
     double peak = 0, stretch0 = 0, stretch1 = 0, stretchS = 0; // (the swing's stretch: the partials' slopes squared, and the rates they fall at)
     // a course: its strings tuned apart about the key, each its own two polarisations
-    const int nC = paired ? 2 : std::clamp(P.course, 1, 3), mostN = nC > 1 ? MAXN / nC : MAXN;
-    double cents[3] = { 0, 0, 0 };
+    const int nC = paired ? 2 : std::clamp(P.course, 1, 4), mostN = nC > 1 ? MAXN / nC : MAXN;
+    double cents[4] = {};
     if (nC > 1) for (int q = 0; q < nC; ++q) cents[q] = P.courseCents * (double(q) / (nC - 1) - 0.5) * (1 + 0.2 * rng.bi()) + 0.12 * P.courseCents * rng.bi();
+    // The middle string carries most of the energy. Keep it on the
+    // key and pair the outer strings symmetrically. Limit their split
+    // so they cannot exchange a full beat during the audible decay.
+    if (qanun && nC == 3) {
+        const double spread = std::min(P.courseCents * .08, 110. / std::max(1., f1));
+        cents[0] = -spread; cents[1] = 0; cents[2] = spread;
+    }
     touch::Dice dice(c.dice);
     if (paired) {
         cents[0] = -1.25;
         cents[1] = 1.25 + .35 * dice.bi();
+    }
+    // Hold the centre of unison courses on the mapped key. Octave pairs
+    // retain their octave below in the partial loop. Preserve the wider
+    // deliberate chorus of the twelve-string patch.
+    const bool precise = (four || oud || (!c.drum && !op.fixed && stringTuning::alteredIntervals(c.keys))) && !paired;
+    if (precise && !qanun && nC > 1) {
+        const double edge = std::min(.5 * P.courseCents, 115. / std::max(1., f1));
+        for (int q = 0; q < nC; ++q) cents[q] = edge * (2.*q/(nC-1)-1.);
     }
     // ---- on the Table (Deeds.h): what lies on the string, and what was done to the box. Null: none of this is worked out
     const Deeds* const deeds = c.deeds;
     const double windy = deeds ? s88m::log2(std::clamp(double(deeds->vent) / std::sqrt(std::max(.04, double(deeds->air))), .25, 6.)) : 0, stuffed = deeds ? double(deeds->weight) / 1000 : 0;
     // (the air in the box is heard under 160 Hz or so: there what the box answers to goes up with it. What lies in it holds the wood)
     const auto boxed = [&](double f) { const double low = 1 / (1 + s88m::pow(f / 165, 4)); return grid(P.H, f * s88m::exp2(-windy * low)) - grid(P.H, f) - stuffed * (2.2 * (1 - low) + 1.2); };
-    const double polar = s88m::pow(2.0, polC / 1200);
+    // The qanun already has three detuned strings. Let the slower
+    // polarisation sustain each pitch without adding another pitch drift.
+    const double polar = qanun || precise ? 1. : s88m::pow(2.0, polC / 1200);
     for (int k = 1; k <= mostN; ++k) {
         double f = f1 * k * std::sqrt((1 + B * k * k) / (1 + B)), held = 0;
         if (f > fMax) break;
@@ -585,12 +666,34 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
         if(model==0 && !nB && k>=2)a*=radiation[std::min(2,k-2)];
         if (electric) a *= s88m::sin(PI * k * std::clamp(pickM / L, 0.0, 0.62)) * 2.5 * std::sqrt(P.pickupM / pickM); // (the level kept about even)
         const double bridge = grid(P.G, fs) * cs.w, gB = bridge * (0.5 + body);
-        const double sv = (sigmaStr(cs, fs) + gB) * lossScale * quicker + palmLoss(f) + held, sh = (sigmaStr(cs, fs) + P.hG * gB) * lossScale * quicker + palmLoss(f) + held;
+        // Qanun courses keep their lower partials ringing after the nail leaves.
+        const double decayScale = qanun ? lossScale * (.54 + .16 * std::min(1., fs / 4000.))
+            : oud ? lossScale * (.88 + .12 * std::min(1., fs / 1800.)) : lossScale;
+        // Let the nail speak briefly. Higher partials lose energy at the
+        // bridge faster than the fundamental, including on the slow axis.
+        if (qanun) held += lossScale * 7. * (k - 1.) / (k + 2.) * fs / (fs + 850.);
+        const double sv = (sigmaStr(cs, fs) + gB) * decayScale * quicker + palmLoss(f) + held, sh = (sigmaStr(cs, fs) + P.hG * gB) * decayScale * quicker + palmLoss(f) + held;
         a *= lent(f, sigmaStr(cs, fs), bridge, sv);
         // the two polarisations share the pluck: the slow one R dB under the fast, the two together a at the start
         const double rr = s88m::pow(10.0, (grid(P.R, f) + rJit + (deeds ? double(deeds->aslant) : 0.)) / 20), sf = 1 / (1 + rr), sl = rr / (1 + rr);
         double hr = 1, hi = 0;
         if (nB) respond(a, sv, f, hr, hi);
+        if (qanun) {
+            // Blend the narrow skin resonances with a broadband bridge
+            // response. Preserve phase and limit the lift at modal nulls.
+            const double radiated = .57 + .24 * fs * fs / (fs * fs + 2500.*2500.);
+            const double gain = .09 + radiated / std::max(.12, std::sqrt(hr*hr + hi*hi));
+            hr *= gain;
+            hi *= gain;
+        }
+        if (four && k == 1) {
+            // A second path through the bridge feet carries the lowest
+            // wire motion even between the soundboard's narrow modes.
+            const double direct = .52 / (1. + fs * fs / (260. * 260.));
+            const double lift = std::hypot(1., direct / std::max(.01, std::hypot(hr, hi)));
+            hr *= lift;
+            hi *= lift;
+        }
         ampN[np] = a * sf * std::sqrt(hr * hr + hi * hi); fN[np] = f; sigV[np] = sv; ++np;
         peak = std::max(peak, std::fabs(a) * std::sqrt(hr * hr + hi * hi));
         if (k <= 24) { const double e = pull * k * pull * k, es = sf * sf * sv + sl * sl * sh; stretch0 += e; stretch1 += e * es / (sf * sf + sl * sl); stretchS += e * sh; }
@@ -616,9 +719,32 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
                 addMode(n, a2 * sf * h2, a2 * sf * i2, sig2, f2 * s88m::pow(2.0, cents[q] / 1200), finger(f2)); n.part[n.nM - 1] = uint8_t(k);
                 continue;
             }
-            const double fq = f * s88m::pow(2.0, cents[q] / 1200), aq = a / nC;
-            addMode(n, aq * sf * hr, aq * sf * hi, sv, fq, finger(f)); n.part[n.nM - 1] = uint8_t(k);
-            addMode(n, aq * sl * hr, aq * sl * hi, sh, fq * polar, finger(f)); n.part[n.nM - 1] = uint8_t(k);
+            const double fq = f * s88m::pow(2.0, cents[q] / 1200);
+            // Unequal excitation prevents a perfect moving comb null when
+            // the outer two strings beat against the middle one.
+            const double aq = qanun && nC == 3 ? a * (q == 1 ? .56 : .22) : a / nC;
+            // A plectrum crosses the three strings in sequence. Offset
+            // their phases at release to break up the synchronous sweep.
+            double real = hr, imag = hi;
+            if (four) {
+                // A light beater rolls across the four wires. Limit the
+                // contact span on high courses to preserve the fundamental.
+                const double phase = 2 * PI * fq * (q - 1.5) * std::min(.000045, .042 / f1);
+                const double co = s88m::cos(phase), si = s88m::sin(phase);
+                real = hr * co - hi * si;
+                imag = hr * si + hi * co;
+            } else if (qanun && q != 1) {
+                // Keep the crossing time a fraction of one period as
+                // the courses shorten, avoiding a notch in the high register.
+                // Crossing a fifth of a cycle on either side nearly
+                // canceled both the second and third harmonics.
+                const double phase = 2 * PI * fq / f1 * (q == 0 ? .115 : -.115);
+                const double co = s88m::cos(phase), si = s88m::sin(phase);
+                real = hr * co - hi * si;
+                imag = hr * si + hi * co;
+            }
+            addMode(n, aq * sf * real, aq * sf * imag, sv, fq, finger(f)); n.part[n.nM - 1] = uint8_t(k);
+            addMode(n, aq * sl * real, aq * sl * imag, sh, fq * polar, finger(f)); n.part[n.nM - 1] = uint8_t(k);
             if (P.feed[0] > 0 && k > 3 && n.nM >= 2) {
                 const double oct = s88m::log2(f / 1000), to = amp / nC * P.feed[0] * s88m::pow(10.0, P.feed[1] * oct / 20) * std::sqrt(hr * hr + hi * hi);
                 for (int h = 0; h < 2; ++h) { n.fed[n.nM - 2 + h] = float(to * (h ? sl : sf)); n.top[n.nM - 2 + h] = float(P.feed[3] + P.feed[4] * std::max(oct, 0.)); }
@@ -638,7 +764,11 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     // the glide: the string longer, so tighter, the wider it swings: sharp at the pluck by the square of its size,
     // falling back as the swing dies (twice as fast as the sound does, in two stages as the sound does)
     if (P.glide > 0 && stretch0 > 0) {
-        const double size = s88m::pow(10.0, (levDb - cs.gain - P.lev[1]) / 10), g0 = std::min(P.glide * size, 150.0) / 1200 * 0.693147 / (1 + .3 * std::min(1.f, c.player)); // (a player's harder strokes sharpen it by more than the softer ones do not, and he tunes to what he hears)
+        const double size = s88m::pow(10.0, (levDb - cs.gain - P.lev[1]) / 10);
+        // A qanun course shares the initial stretch across three strings.
+        // Keep hard nail strokes from scooping down into the intended pitch.
+        const double sharp = qanun ? std::min(P.glide * size / nC, 8.) : std::min(P.glide * size, 150.);
+        const double g0 = sharp / 1200 * 0.693147 / (1 + .3 * std::min(1.f, c.player)); // (a player's harder strokes sharpen it by more than the softer ones do not, and he tunes to what he hears)
         n.gl = float(g0); n.glFast = float(0.7 * g0); n.glSlow = float(0.3 * g0);
         const double fall = c.player > 0 ? loss0 / lossScale : 1; // (a player's longer ring is not a longer sharpness: it comes down as the string's own would)
         n.glMulF = float(s88m::exp(-2 * std::max(stretch1 / stretch0, 0.5) * fall * 3 * CHUNK / c.sr));
@@ -654,7 +784,10 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     if (symKnob > 0 && P.symp > 0) {
         struct Cand { double mag, ar, ai, sig, f; int to; double br, bi; };
         Cand best[NSYM]; int nb = 0;
-        const double tune = c.hz / (440 * s88m::pow(2.0, (c.note - 69) / 12.0)); // (the song's tuning and the bend at the start)
+        // Only the operator ratio is common to all courses. A retuned
+        // third does not transpose the entire instrument by its offset.
+        const bool mapped = c.keys && !c.drum && !op.fixed;
+        const double tune = c.hz / (mapped ? c.key : 440 * s88m::pow(2.0, (c.note - 69) / 12.0));
         // (a string a key: the strings an octave, a twelfth, a fifth either side, and two octaves, are the ones that answer)
         static const int NEAR[] = { -24, -19, -12, -7, 7, 12, 19, 24 };
         for (int o = 0; o < (P.every ? int(sizeof NEAR / sizeof NEAR[0]) : P.strings); ++o) {
@@ -662,7 +795,8 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
             const int ko = P.every ? c.note + NEAR[o] : int(P.open[o]);
             if (P.every && (ko < P.open[0] || ko > P.open[P.strings - 1])) continue;
             const Course co = courseOf(P, P.every ? Place { ko, 0 } : Place { o, 0 }, ko);
-            const double fo = 440 * s88m::pow(2.0, (ko - 69) / 12.0) * tune, Bo = co.B;
+            const double fo = (mapped && ko >= 0 && ko < 128 ? c.keyHz(ko)
+                : 440 * s88m::pow(2.0, (ko - 69) / 12.0)) * tune, Bo = co.B;
             for (int mo = 1; mo <= 24; ++mo) {
                 const double f = fo * mo * std::sqrt((1 + Bo * mo * mo) / (1 + Bo));
                 if (f > 4000 || f > fMax) break;
@@ -703,7 +837,9 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     for (int k = 0; k < nB; ++k) { // (a body given as its modes: what the pluck left in each)
         const double zr = rr_[k] * cr_[k] - ri_[k] * ci_[k], zi = rr_[k] * ci_[k] + ri_[k] * cr_[k];
         const double less = P.under > 0 && P.mHz[k] < f1 ? 2 * s88m::pow(10., P.under * s88m::log2(std::max(P.mHz[k] / f1, 1e-3)) / 20) : 2;
-        addMode(n, less * zr, less * zi, -br[k], bi[k] / (2 * PI), 0);
+        // Reduce the initial skin knock relative to the ringing course.
+        const double knock = qanun ? .38 * less : less;
+        addMode(n, knock * zr, knock * zi, -br[k], bi[k] / (2 * PI), 0);
     }
     if (P.pickupM <= 0 && !nB)
         for (int b = 0; b < P.nBody; ++b) {
@@ -736,10 +872,14 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     { float y0 = 0; for (int j = 0; j < n.nM; ++j) y0 += n.nHit > 0 && j < n.nStr ? n.zr[j] * n.fed[j] - n.zi[j] * n.top[j] : n.zr[j];
       n.hold = nB ? 0 : y0; n.holdMul = float(s88m::exp(-2 * PI * std::clamp(0.5 * f1, 20.0, 80.0) / c.sr)); }
     n.dcA = float(s88m::exp(-2 * PI * 10 / c.sr));
-    n.landLen = std::max(1, int(P.relMs * 1e-3 * c.sr));
+    // A qanun has a separate course for each pitch. Note-off is the
+    // hand returning to that course, even though it has no fret. Let
+    // the held wire ring freely but stop it before the next ornament.
+    const double landingMs = qanun ? .55 * P.relMs : P.relMs;
+    n.landLen = std::max(1, int(landingMs * 1e-3 * c.sr));
     // A free course can ring behind the next finger. A muted pluck still
     // stops immediately, as does a re-strike of the same string (inherit).
-    const double ring=std::max(0.,decay-.5);
+    const double ring=qanun ? 0. : std::max(0.,decay-.5);
     n.landAt = int((.004+c.player*ring*(pl.fret==0?.46:.13))*c.sr);
     n.prune = 256;
     // an electric's coil: a two-pole low-pass at pickHz with its Q (the pickup's inductance against the cable's capacitance)
@@ -774,6 +914,8 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
             const double most = n.heard0 * s88m::pow(10.0, (model == 19 ? -15 : model == 21 ? -22 : model == 22 ? -25 : -20) / 20.0), is = amp * std::sqrt(e);
             if (is > most) for (int k = 0; k < NBURST; ++k) n.bG[k] *= float(most / is);
         }
+        // Round the high edge of the risha contact without dulling the strings.
+        if (oud) for (int k = 4; k < NBURST; ++k) n.bG[k] *= .65f;
         n.env1 = n.env2 = 1;
         n.mul1 = float(s88m::exp(-1 / (std::max(0.5, P.burstMs) * 1e-3 * c.sr)));
         n.mul2 = float(s88m::exp(-1 / (0.002 * c.sr))); // (a rise of 2 ms: the finger leaving, not a tick)
@@ -1030,6 +1172,27 @@ void block(kind::Mem m, const kind::Ctl& c) {
         scrape(n,.0072f*c.handling,7);
     }
     n.held = c.held;
+    // Land once, even if the next key arrives partway through release.
+    // Increase the loss on the struck string only. Keep the resonating
+    // box, sympathetic strings and the phase of every mode intact.
+    if (!n.stopped && c.nextString && !c.held) {
+        n.stopped = true;
+        const double hand = std::min(1., 2. * c.player);
+        const bool bass = c.wave == 3 || c.wave == 4 || c.wave == 5 || c.wave == 16;
+        const double loss = c.wave == 24 ? 9. : c.wave == 11 ? 12. :
+            std::max(0., (bass ? 40. : 27.) - profOf(c.wave).relLoss);
+        if (loss > 0) {
+            n.landAt = 0;
+            n.landLen = std::min(n.landLen, int(.016 * n.sr));
+            const float extra = float(hand * loss / n.sr);
+            const float scale = float(s88m::exp(-extra * n.landDone * n.landDone));
+            for (int j = 0; j < n.nStr; ++j) {
+                n.dmp[j] += extra;
+                n.pr[j] *= scale;
+                n.pi[j] *= scale;
+            }
+        }
+    }
     // a slur (Engine.cpp noteOn: a hammer-on, a pull-off or a slide on the string sounding): the key moves under the
     // note. No new pluck: a hammer-on's finger takes a little of the string's energy (1.5 dB), a pull-off's plucks it
     // as it leaves (none lost). The string's modes are retuned below as a bend is

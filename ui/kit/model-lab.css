@@ -162,7 +162,7 @@
 .model-lab[data-view=edit] .ml-picture { grid-area: 1 / 1 / -1 / 2 }
 .model-lab .ml-tabs[hidden] { display: none }
 .model-lab .ml-tabs { grid-area: 1 / 3; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px }
-.pl .model-lab .ml-tabs button { height: 48px; flex-direction: column; gap: 1px; font-size: 14px }
+.pl .model-lab .ml-tabs button { height: 54px; flex-direction: column; gap: 1px; font-size: 14px; padding: 1px 3px }
 .model-lab .ml-tabs button[aria-pressed=false] svg { color: var(--ink) }
 .model-lab[data-view=edit] .ml-detail { display: contents }
 .model-lab .ml-lesson {
@@ -256,6 +256,7 @@
   .model-lab .ml-picture { container-type: normal; flex: none }
   .model-lab .ml-figure { width: min(100%, 324px) }
   .model-lab .ml-tabs { flex: none }
+  .pl .model-lab .ml-tabs button { height: auto; min-height: 48px; padding-block: 4px }
   .model-lab .ml-frame { width: 100% }
   .model-lab[data-view=edit] .ml-detail { display: flex; flex-direction: column; flex: 1 0 auto; gap: 12px }
   .model-lab .ml-lesson { flex: none; padding-top: 0 }

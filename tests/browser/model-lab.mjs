@@ -9,6 +9,10 @@ const presets = [
   ['Grand piano, model', 'concert-grand', 'hardness', 'C4'],
   ['Nylon guitar, model', 'nylon-guitar', 'pick', 'C4'],
   ['Violin, model', 'violin', 'pressure', 'A4'],
+  ['Gayageum, model', 'gayageum', 'pick', 'C4'],
+  ['Santur, model', 'santur', 'mallet', 'E4'],
+  ['Haegeum, model', 'haegeum', 'pressure', 'A4'],
+  ['Gyil, model', 'gyil', 'mallet', 'C4'],
   ['Flute, model', 'flute', 'breath', 'C5'],
   ['Tine piano, model', 'tine-piano', 'hammer', 'C4'],
   ['Trombone, model', 'trombone', 'breath', 'C4'],
@@ -45,7 +49,7 @@ async function allSizes(page, phone) {
     dock.style.cssText = 'position:fixed;left:0;top:0;z-index:9999';
     document.body.append(dock);
     const specs = Object.values(S88InstrumentSpecs);
-    if (specs.length !== 77) throw Error('Expected 77 panels');
+    if (specs.length !== 81) throw Error('Expected 81 panels');
     try {
       for (const spec of specs) {
         const url = 'art/instruments/' + spec.id + '.svg';
