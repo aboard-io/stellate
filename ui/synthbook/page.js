@@ -46,7 +46,7 @@ const PART_KEY = { spectra: 'synthbook-part-spectra', care: 'synthbook-part-care
 /** @type {Record<string, string>} */
 const SURE_KEY = { known: 'synthbook-sure-known', likely: 'synthbook-sure-likely', told: 'synthbook-sure-told' };
 const pinHead = (i, name) => `<button type="button" class="bk-pin" data-bk-pin="${i}" aria-pressed="false" aria-label="${esc(name)}"><span>${i + 1}</span></button>`;
-const stationsOf = record => Form().LINKS.map(k => ({ k, name: msg((Object.hasOwn(CHAIN_KEY, k) && CHAIN_KEY[k]) || 'synthbook-chain-makes'), text: record.chain[k], pins: record.defines.flatMap((d, i) => (d.on === k ? [i] : [])) }));
+const stationsOf = record => Form().LINKS.map(k => ({ k, name: msg((Object.hasOwn(CHAIN_KEY, k) && CHAIN_KEY[k]) || 'synthbook-chain-makes'), text: record.chain[k].replace(/\banalogue\b/g, 'analog'), pins: record.defines.flatMap((d, i) => (d.on === k ? [i] : [])) }));
 const GLYPH = {
   makes: '<path d="M4 20c4-16 8-16 12 0s8 16 12 0 8-16 12 0"/>',
   shapes: '<path d="M4 12h18c7 0 7 17 18 19"/>',
@@ -123,7 +123,7 @@ function relativesHtml(record, index) {
 function historyHtml({ text, sources, inferred }) {
   const said = text.map(t => `<p>${esc(t.say)} <small class="bk-sure">${esc(msg((Object.hasOwn(SURE_KEY, t.sure) && SURE_KEY[t.sure]) || 'synthbook-sure-known'))} [${t.from.map(i => i + 1).join(', ')}]</small></p>`).join('');
   const from = sources.map(s => `<li>${esc(s.by)}, <cite>${esc(s.title)}</cite>, ${s.year}${s.where ? '. ' + esc(s.where) : ''}.</li>`).join('');
-  return `${said}<h3>${esc(msg('synthbook-inferred'))}</h3><p>${esc(inferred)}</p><h3>${esc(msg('synthbook-sources'))}</h3><ol class="bk-sources">${from}</ol>`;
+  return `${said}<h3>${esc(msg('synthbook-inferred'))}</h3><p>${esc(inferred.replace(/\banalogue\b/g, 'analog'))}</p><h3>${esc(msg('synthbook-sources'))}</h3><ol class="bk-sources">${from}</ol>`;
 }
 function numbersHtml(record, entry) {
   const item = isPage(record) ? null : itemOf(record.sound), rows = [];
@@ -175,14 +175,16 @@ async function recordHtml() {
 }
 
 // ------------------------------------------------------------------------------------------------- the contents
-async function contentsHtml() {
-  const list = await Desk().sections();
-  const cards = s => s.pages.map(([key, name]) => `<li><button type="button" class="bk-card" data-bk-page="${esc(s.id + '/' + key)}"><span class="bk-thumb" data-bk-thumb="${esc(s.id + '/' + key)}" aria-hidden="true"></span><b>${esc(name)}</b></button></li>`).join('');
+function contentsHtml(list) {
+  const names = s => s.pages.slice(6).map(([key, name]) => `<li><button type="button" data-bk-page="${esc(s.id + '/' + key)}">${esc(name)}</button></li>`).join('');
+  const cards = s => s.pages.slice(0, 6).map(([key, name]) => `<li><button type="button" class="bk-card" data-bk-page="${esc(s.id + '/' + key)}"><span class="bk-thumb" data-bk-thumb="${esc(s.id + '/' + key)}" aria-hidden="true"></span><b>${esc(name)}</b></button></li>`).join('');
   const kinds = ['sound', 'effect'].map(kind => [kind, list.filter(s => s.kind === kind)]);
   return `<div class="bk-contents"><header><h1 tabindex="-1">${esc(msg('synthbook-how'))}</h1><p class="bk-sentence">${esc(msg('synthbook-pages-intro'))}</p>
     ${kinds.map(([kind, l]) => `<nav class="bk-jumps" aria-label="${esc(msg(kind === 'sound' ? 'synthbook-kind-sound' : 'synthbook-kind-effect'))}"><b>${esc(msg(kind === 'sound' ? 'synthbook-kind-sound' : 'synthbook-kind-effect'))}</b>${l.map(s => `<button type="button" data-bk-jump="${s.id}">${esc(s.name)}</button>`).join('')}</nav>`).join('')}
-    <p class="bk-ways"><button type="button" class="bk-notebook" data-bk-drawing="">${esc(msg('synthbook-notebook'))}</button><button type="button" class="lf-look" data-bk-look aria-pressed="${!Desk().sketchOff()}">${esc(msg('synthbook-by-hand'))}</button></p></header>
-    ${list.map(s => `<section data-bk-section="${s.id}"><div><h2>${esc(s.name)}</h2><p>${esc(s.about)}</p></div><ul>${cards(s)}</ul></section>`).join('')}</div>`;
+    <p class="bk-ways"><button type="button" class="bk-notebook" data-bk-drawing="">${esc(msg('synthbook-notebook'))}</button><button type="button" class="lf-look" data-bk-look aria-pressed="${!Desk().sketchOff()}">${esc(msg('synthbook-by-hand'))}</button></p>
+    <input type="search" data-bk-search aria-label="${esc(msg('synthbook-search'))}" placeholder="${esc(msg('synthbook-search'))}"></header>
+    <p data-bk-empty hidden role="status">${esc(msg('synthbook-no-match'))}</p>
+    ${list.map(s => `<section data-bk-section="${s.id}"><div><h2>${esc(s.name)}</h2><p>${esc(s.about)}</p></div><div><ul>${cards(s)}</ul>${s.pages.length > 6 ? `<ul class="bk-names">${names(s)}</ul>` : ''}</div></section>`).join('')}</div>`;
 }
 
 // ------------------------------------------------------------------------------------------------- what is held shows
@@ -249,7 +251,8 @@ async function show() {
     if (page === p && p.moved) p.box.querySelector('h1')?.focus({ preventScroll: true });
     return;
   }
-  const html = record ? await recordHtml() : await contentsHtml();
+  const sections = record ? null : await Desk().sections();
+  const html = record ? await recordHtml() : contentsHtml(sections);
   if (page !== p || openNow() !== p.id) return;
   p.box.innerHTML = `<div class="bk${record ? ' is-record' : ''}${Desk().sketchOff() ? ' is-clean' : ''}">${html}</div>`;
   if (p.moved) p.box.querySelector('h1').focus({ preventScroll: true });
@@ -259,6 +262,23 @@ async function show() {
     await drawFigure();
     return;
   }
+  const search = p.box.querySelector('[data-bk-search]');
+  const entries = new Map(sections.flatMap(s => s.pages.map(row => [s.id + '/' + row[0], Desk().foldName([s.name, ...Desk().names(row)].join(' '))])));
+  search.oninput = () => {
+    const terms = Desk().foldName(search.value).split(' ');
+    let count = 0;
+    for (const section of p.box.querySelectorAll('[data-bk-section]')) {
+      const before = count;
+      for (const b of section.querySelectorAll('[data-bk-page]')) {
+        const match = terms.every(t => entries.get(b.dataset.bkPage).includes(t));
+        b.parentElement.hidden = !match;
+        if (match) ++count;
+      }
+      section.hidden = count === before;
+      p.box.querySelector(`[data-bk-jump="${section.dataset.bkSection}"]`).hidden = section.hidden;
+    }
+    p.box.querySelector('[data-bk-empty]').hidden = !!count;
+  };
   if (p.goes) jump(p.goes);
   p.goes = '';
   p.seen = new root.IntersectionObserver(list => {

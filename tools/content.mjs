@@ -203,9 +203,9 @@ const KINDS = [{
 }, {
   id: 'sounds', about: 'The pages of the Synth Book, a file to a section, and index.spl for the book (ui/spl/sounds; docs/SYNTH-BOOK.md). Every record of ui/synthbook/records is a page too, unless a page here has it',
   async make() {
-    const files = {}, items = {}, { sections, families, others, dials = {}, words = {} } = await left('sounds/index.spl', 'book'), there = scripts('sounds').filter(n => n !== 'index'), taken = new Map(), shelves = [];
+    const files = {}, items = {}, { sections, families, others, dials = {}, words = {}, fittings = {}, order, aliases } = await left('sounds/index.spl', 'book'), there = scripts('sounds').filter(n => n !== 'index'), taken = new Map(), shelves = [];
     const odd = sections.find(n => !there.includes(n)) || there.find(n => !sections.includes(n)); if (odd) throw Error('ui/spl/sounds/index.spl: ' + odd + ' is a section without a script, or a script that is not in sections');
-    const PAGE = 'title say sound of set dials input draw record history riff bpm'.split(' '), SOUND = /^(patches|racks|thing|page|ops?|effect|circuit|filter):.+/, WORKS = /^(effect|circuit|filter):/, INPUTS = ['voice', 'drums', 'chord', 'noise', 'track'], old = JSON.parse(read('ui/synthbook/index.json')).records;
+    const PAGE = 'title say sound of set dials pins photo input draw record history riff bpm trim'.split(' '), SOUND = /^(patches|racks|thing|page|ops?|effect|circuit|filter):.+/, WORKS = /^(effect|circuit|filter):/, INPUTS = ['voice', 'drums', 'chord', 'noise', 'track'], old = JSON.parse(read('ui/synthbook/index.json')).records;
     const recordOf = id => JSON.parse(read('ui/synthbook/records/' + id + '.json')), byRecord = new Map();
     for (const id of sections) {
       const at = 'sounds/' + id + '.spl', { name, kind, about, pages } = await left(at, 'section'), out = {};
@@ -217,6 +217,18 @@ const KINDS = [{
         if (!SOUND.test(p.sound || '')) no('needs a sound: patches:, racks:, thing:, page:, op:, ops:, effect:, circuit: or filter:, and a name'); if (WORKS.test(p.sound) !== (kind === 'effect')) no('is ' + p.sound + ', in a section of ' + kind + 's');
         const n = Object.keys(p.dials || {}).length; if (n ? n < 3 || n > 6 : !p.record) no('has ' + n + ' dials: three to six'); if (p.input && !INPUTS.includes(p.input)) no('has input ' + p.input + ', which is not one of ' + INPUTS.join(', '));
         if (p.record) { if (byRecord.has(p.record)) no('has the record of ' + byRecord.get(p.record)); if (!old.some(r => r.id === p.record)) no('has a record that is not there: ' + p.record); byRecord.set(p.record, id + '/' + k); }
+        if (p.trim != null && !(!WORKS.test(p.sound) && Number.isFinite(p.trim) && p.trim < 0 && p.trim >= -24)) no('has an invalid trim');
+        if (p.pins) {
+          if (Object.keys(p.dials).some(k => /^eq\./.test(k) || (/\.fine$/.test(k) && !/pitch|tuning/i.test(p.title)))) no('uses track EQ or fine tuning');
+          const args = (p.draw || []).flatMap(row => row.slice(1)).filter(k => typeof k === 'string');
+          if (new Set(args).size !== args.length) no('repeats a drawing control');
+          if (Object.keys(p.pins).length !== 3) no('needs three pins');
+          for (const [dial, pin] of Object.entries(p.pins)) {
+            if (!Object.hasOwn(p.dials, dial) || !Array.isArray(pin) || pin.length !== 2 ||
+                !Number.isFinite(pin[0]) || typeof pin[1] !== 'string' || !pin[1].trim()) no('has a bad pin on ' + dial);
+          }
+        }
+        if (p.photo && (slug(p.photo) !== p.photo || !existsSync(join(ROOT, 'ui/kit/shelf/inst-' + p.photo + '.webp')))) no('has no photo of ' + p.photo);
         out[k] = p;
       }
       shelves.push({ id, name, kind, about, at, pages: out });
@@ -227,13 +239,16 @@ const KINDS = [{
       const own = byRecord.get(r.id), rec = recordOf(r.id), family = Object.keys(families).find(f => r.id.startsWith(f + '/')), s = shelves.find(x => x.id === (own ? own.split('/')[0] : others[r.id] || families[family]));
       if (!s) throw Error('ui/spl/sounds/index.spl: no section for the record ' + r.id); const name = own ? own.split('/')[1] : r.id.split('/').pop(), p = s.pages[name];
       if (p && !own) throw Error(lineOf(s.at, name) + ': ' + name + ' has the name of the record ' + r.id + ': give it as its record, or call it something else');
-      s.pages[name] = { title: nice(rec.title), say: rec.sentence + ' ' + rec.question, sound: rec.sound, record: r.id, ...(rec.set ? { set: rec.set } : {}), ...p, of: [...(rec.also || []), ...((p || {}).of || [])], dials: (p || {}).dials || dials[r.id] || dialsOf(rec) };
+      s.pages[name] = { title: nice(rec.title), say: rec.sentence + ' ' + rec.question, sound: rec.sound, record: r.id, ...(rec.set ? { set: rec.set } : {}), ...p, of: [...(rec.also || []), ...((p || {}).of || []), ...(fittings[r.id] || [])], dials: (p || {}).dials || dials[r.id] || dialsOf(rec) };
     }
     const index = shelves.map(({ id, name, kind, about, pages }) => {
-      const all = Object.entries(pages).sort((a, b) => a[1].title.localeCompare(b[1].title)); items[id] = { name, kind, about };
+      const keys = order[id];
+      if (new Set(keys).size !== keys.length || keys.some(k => !pages[k])) throw Error('Bad contents order in ' + id);
+      const all = [...keys, ...Object.keys(pages).filter(k => !keys.includes(k))].map(k => [k, pages[k]]);
+      items[id] = { name, kind, about };
       for (const [k, p] of all) { const at = taken.get(p.title.toLowerCase()); if (at) throw Error('two pages are called ' + p.title + ': ' + at + ' and ' + id + '/' + k); taken.set(p.title.toLowerCase(), id + '/' + k); items[id + ' ' + k] = p; }
       files['ui/synthbook/pages/' + id + '.json'] = '{\n' + all.map(([k, p]) => JSON.stringify(k) + ': ' + JSON.stringify(p)).join(',\n') + '\n}\n';
-      return { id, name, kind, about, pages: all.map(([k, p]) => [k, p.title, p.sound]) };
+      return { id, name, kind, about, pages: all.map(([k, p]) => [k, p.title, p.sound, p.of || [], aliases[id + '/' + k] || []]) };
     });
     files['ui/synthbook/pages/index.json'] = '[\n' + index.map(s => JSON.stringify(s)).join(',\n') + '\n]\n';
     return { files, items };

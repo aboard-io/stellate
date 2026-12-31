@@ -26,6 +26,10 @@
 .bk .lf-seg button { flex: 1 1 auto; min-height: 45px; padding: 0 12px; border: 1.5px solid var(--bk-ink); border-radius: 10px; font: 500 14px var(--sans); text-align: center; touch-action: manipulation; }
 .bk .lf-seg button[aria-pressed=true] { background: var(--bk-ink); color: var(--paper); }
 .lf-dials { display: grid; gap: 6px; }
+.lf-pair { min-width: 0; }
+.lf .lf-pin { display: flex; align-items: center; gap: 7px; text-align: left; font: 500 14px var(--sans); min-height: 36px; white-space: normal; }
+.lf-pin::before { content: ""; flex: none; width: 10px; height: 10px; border: 2px solid currentColor; border-radius: 50%; }
+.lf-pin[aria-pressed="true"]::before { background: currentColor; }
 .lf-dials .rg { height: 46px; font: 500 14px var(--sans); --mod: 6px; }
 .lf-out { display: block; width: 100%; height: 118px; margin-bottom: 10px; }
 .lf-ways { display: flex; flex-wrap: wrap; align-items: start; gap: 6px 14px; } .lf-ways .lf-seg { flex: 1 1 190px; }
@@ -34,6 +38,8 @@
 .bk .lf-keys .is-black { height: 62%; background: var(--bk-ink); z-index: 1; }
 .bk .lf-keys button.is-down { background: var(--gone); }
 .lf-say { color: var(--gone); padding-top: 12px !important; font: 500 15px/1.4 var(--sans); }
+.lf-also { max-width: 50em; padding-top: 12px !important; color: var(--soft); font: 15px/1.6 var(--sans); overflow-wrap: anywhere; }
+.lf-also b { margin-inline-end: 8px; }
 .lf-words { max-width: 40em; padding-top: 20px !important; font-size: clamp(18px, 1.6vw, 21px); line-height: 1.5; }
 .lf-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; padding: 20px 0 30px; }
 .bk .lf-use { min-height: 50px; padding: 0 22px; border-radius: 10px; background: var(--gone); color: #fff; font: 600 15px var(--sans); }
