@@ -17,7 +17,8 @@
 'use strict';
 const msg = (root.S88L10n || require('../lib/l10n/index.js')).t;
 const doc = root.document, X = root.S88ModelShapes;
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), f1 = n => String(+n.toFixed(1));
+/** @param {number} v @param {number} a @param {number} b */
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), f1 = (/** @type {number} */ n) => String(+n.toFixed(1));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 const MIC = { micPair: 0, micLX: 27, micLY: 62, micRX: 73, micRY: 62, micHeight: 32, micPattern: 1 };
@@ -55,11 +56,46 @@ function lie(s, w, h, foot = 20) {
     from: q => (turn ? [(q[1] - oy) / k, s.d - (q[0] - ox) / k] : [(q[0] - ox) / k, (q[1] - oy) / k]),
     at: turn ? `matrix(0 ${k} ${-k} 0 ${ox + s.d * k} ${oy})` : `matrix(${k} 0 0 ${k} ${ox} ${oy})` };
 }
+// A raw layer (including a fitted recording) can share the same body.
+const bodies = new Map();
+// Closest photographed resonator for the raw mechanisms without a panel.
+const builtBodies = ['plucked-string', 'plucked-string', 'plucked-string', 'bowed-bar',
+  'reed-flute', 'flute', 'synth-vowel-voice', 'trumpet', 'reed-flute', 'kettle-drum',
+  'finger-bass', 'woodblock-and-log-drum', 'struck-plates-and-tongues', 'harp', 'prepared-piano'];
+const physicalBodies = new Map([[0,'reed-flute'], [1,'flute'], [2,'violin'], [8,'plucked-string'],
+  [18,'tabla'], [19,'tabla'], [20,'sample-hand-drums']]);
+/**
+ * @param {{type?:string,wave?:number,instrument?:string} | undefined} op
+ * @param {{instrument?:{id?:string}} | undefined} patch
+ */
+function photo(op, patch) {
+  let id = patch?.instrument?.id || op?.instrument;
+  if (!id && op?.type === 'BUILT') id = builtBodies[op.wave ?? 0];
+  if (!id && op?.type === 'PHYS') id = physicalBodies.get(op.wave ?? 0);
+  if (!id && op && root.S88?.INSTRUMENTS) {
+    const key = op.type + ':' + op.wave;
+    if (!bodies.has(key)) {
+      const match = Object.entries(root.S88.INSTRUMENTS).find(([,v]) => v.type === op.type && v.wave === op.wave);
+      bodies.set(key, match?.[0]);
+    }
+    id = bodies.get(key);
+  }
+  if (!id || !root.S88InstrumentPhotos?.includes(id)) return null;
+  const file = 'kit/shelf/inst-' + id + '.webp';
+  return { src: 'S88Plugin' in root ? file.replaceAll('/', '__') : file, points: root.S88InstrumentPoints?.[id] };
+}
+/**
+ * @param {Operator} op @param {Patch} patch @param {number} w @param {number} h
+ * @param {{bare?:boolean,key?:number}} more
+ */
 function scene(op, patch, w, h, more = {}) {
   const s = X.of(op);
   if (!s) return null;
   const key = clamp(more.key || X.middle(s), s.k[0], s.k[1]), c = X.look(op, key), t = s.touch(c);
-  return { s, c, t, key, v: lie(s, w, h, more.bare ? 20 : footOf(w)), now: t.field ? c.v(t.field) : .5, on: !!mic(patch, 'micPair') };
+  const picture = photo(op, patch), height = h - (more.bare ? 20 : footOf(w));
+  const scale = Math.min(w / 640, height / 400);
+  const project = (/** @type {number[]} */ [x=0,y=0]) => [w/2+(x-320)*scale,height/2+(y-200)*scale];
+  return { picture, height, project, s, c, t, key, v: lie(s, w, h, more.bare ? 20 : footOf(w)), now: t.field ? c.v(t.field) : .5, on: !!mic(patch, 'micPair') };
 }
 const words = (z, patch) => ({ how: z.t.say(z.now),
   mics: z.on ? msg('model-pictures-mics-away', { far: X.cm(far(patch)) }) : msg('model-pictures-no-mics') });
@@ -122,11 +158,14 @@ function parts(z, patch, w, h, offs = {}) {
   const to = z.v.to, low = h - footOf(w), taken = [];
   pair(z, patch, w, h, offs, taken);
   return X.moves(z.s, z.c).map(m => {
-    const t = z.c.v(m.field), line = Array.from({ length: 25 }, (_, i) => to(m.at(i / 24))), at = to(m.at(t));
+    const pts = z.picture?.points;
+    const from = m.id === 'neck' ? 0 : m.id === 'touch' ? 1 : 2;
+    const onRail = pts ? f => z.project(pts[from].map((x,i) => x + f*(pts[3][i]-x))) : f => to(m.at(f));
+    const t = z.c.v(m.field), line = Array.from({ length: 25 }, (_, i) => onRail(i / 24)), at = onRail(t);
     const a = line[0], b = line[24], W = wide(m.name) / 2 + 4;
     const off = offs[m.id] = offs[m.id] || standOff(at, m.name, w, low, taken);
     taken.push({ x: at[0] + off[0], y: at[1] + off[1], w: W });
-    return { ...m, t, line, part: at, value: t * 100, turn: Math.atan2(b[1] - a[1], b[0] - a[0]) * 57.2958, say: m.say(t),
+    return { ...m, onRail, t, line, part: at, value: t * 100, turn: Math.atan2(b[1] - a[1], b[0] - a[0]) * 57.2958, say: m.say(t),
       x: clamp(at[0] + off[0], W, w - W), y: clamp(at[1] + off[1], TALL / 2 + 3, low - TALL / 2 - 2) };
   });
 }
@@ -146,10 +185,9 @@ function draw(op, patch, w, h, more = {}) {
   patch = ready(op, patch);
   const z = scene(op, patch, w, h, more);
   if (!z) return '';
-  const { s, c, v, t } = z, hit = t.at(z.now), size = Math.max(t.size, 26 / v.k);
-  const own = more.still ? [] : parts(z, patch, w, h, more.offs), held = more.held, moves = own.some(m => m.id === 'touch');
-  const lit = own.map(m => ' mp-has-' + m.id).join('');
-  const tool = `<g ${moves ? 'class="mp-tool" data-of="touch"' : 'class="mp-tool mp-stays"'} transform="${v.at}">${X.hand[t.kind](hit[0], hit[1], size)}</g>`;
+  const { s, v, t, picture, height } = z;
+  const own = more.still ? [] : parts(z, patch, w, h, more.offs), held = more.held;
+  const body = picture ? `<image href="${esc(picture.src)}" width="${w}" height="${height}" preserveAspectRatio="xMidYMid meet"/>` : '';
   const stems = own.map(m => `<g data-of="${m.id}">` + rail(m.line)
     + `<path class="mp-stem" d="M${f1(m.part[0])} ${f1(m.part[1])}L${f1(m.x)} ${f1(m.y)}"/><circle class="mp-dot" cx="${f1(m.part[0])}" cy="${f1(m.part[1])}" r="4"/></g>`).join('');
   // (as it lies in the picture: a piano on its side has its own width going down)
@@ -163,7 +201,7 @@ function draw(op, patch, w, h, more = {}) {
       return down(e, msg('model-pictures-down', { name }), m[1] / over[1] * 100, msg('model-pictures-from-top', { far: X.cm(m[1]) }))
         + grip({ ...p, name: e, label: msg('model-pictures-across', { name }), value: m[0] / over[0] * 100, say: msg('model-pictures-from-left', { far: X.cm(m[0]) }), held: held === e });
     }).join('');
-  return `<g class="mp-body${lit}" transform="${v.at}">${s.draw(c)}</g>${tool}${stems}`
+  return body + stems
     + own.map(m => grip({ ...m, held: held === m.id })).join('') + ears + (more.bare ? '' : foot(z, w, h, say));
 }
 /** what one microphone hears round itself, r at its most */
@@ -259,7 +297,7 @@ function to(svg, t, id, x, y) {
   const m = q.part(id), most = m && X.most(m.field);
   let best = 0, least = 1e9;
   for (let i = 0; m && i <= most; ++i) {
-    const p = q.z.v.to(m.at(i / most)), d = Math.hypot(p[0] - x, p[1] - y);
+    const p = m.onRail(i / most), d = Math.hypot(p[0] - x, p[1] - y);
     if (d < least) { least = d; best = i; }
   }
   if (m) put(t, { [m.field]: best }, m.name.toUpperCase(), true);
@@ -301,7 +339,7 @@ function tick(at) {
 }
 /** what is taken hold of. For a finger it is so once it rests there or goes across (ui/kit/hold.js), since on a phone it may
  * only be passing over on its way down the page */
-const OWN = '.mp-grab, [data-of], .mp-has-lid .mp-lid, .mp-has-pickup .mp-pickup';
+const OWN = '.mp-grab, [data-of]';
 let begin = (/** @type {any} */ _) => {}, touched = (/** @type {any} */ _) => {};
 const fingers = e => {
   const mine = f => ev => { if (ev.pointerType === 'touch' && ev.target.closest(OWN) === e) f(ev); };
@@ -312,7 +350,7 @@ function under(ev) {
   const e = ev.target, svg = e && e.closest && e.closest('svg[data-mp]');
   if (!svg) return null;
   const own = e.closest(OWN);
-  const id = !own ? '' : own.getAttribute('data-g') || own.getAttribute('data-of') || (own.matches('.mp-lid') ? 'lid' : 'pickup');
+  const id = !own ? '' : own.getAttribute('data-g') || own.getAttribute('data-of');
   return { svg, id, t: Number(svg.getAttribute('data-mp')) || 0 };
 }
 const gripOf = (svg, id) => svg.querySelector(`.mp-grab[data-g="${id}"]`);
@@ -401,5 +439,5 @@ const mics = t => { const p = patchOf(t); if (p) { turn++; put(t, { micPair: mic
 const spot = (op, [x, y], w, h, bare = false) => { const s = X.of(op); return s ? lie(s, w, h, bare ? 20 : footOf(w)).to([x * s.w, y * s.d]) : null; };
 /** how it is played at its settings, in words */
 const how = (op, patch, key) => { const z = scene(op, patch, 600, 400, { key }); return z ? words(z, patch).how : ''; };
-root.S88ModelPictures = { spot, how, host(x) { if (!host && doc) { host = x; bind(); } }, tick, mics, draw, beside };
+root.S88ModelPictures = { photo, spot, how, host(x) { if (!host && doc) { host = x; bind(); } }, tick, mics, draw, beside };
 })(typeof window !== 'undefined' ? window : globalThis);

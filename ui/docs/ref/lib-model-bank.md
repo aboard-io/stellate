@@ -9,6 +9,8 @@ Look up a factory instrument by its SPL identifier.
 use "model-bank"
 ```
 
+It brings in [`model-strings`](lib-model-strings.md).
+
 Table: Functions of model-bank
 
 | Function | What it does |

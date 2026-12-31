@@ -59,6 +59,7 @@ test('play leaves the mount upright, a brick frees it and a hard landing breaks 
 // Direct cable, bypassing room propagation. Includes the new bow and pickups
 // (6f2022361, c85d50587), winds and bars (3bad1d0c8, 363d576ca, 74cd7392b)
 // and struck keys (66f39fbc2). The recorder keeps its f7167df60 voicing.
+// Bowed strings and oud measured on 61a044b37.
 const dry = {
   "accordion": "64afa4c1c1d2ddfea422cc721b024b2373ed49256e05e8638e5fa201ce0e4b1c",
   "agogo": "a52cd9c7d385e9c88f4a9963a88d163939bd81df7a188c973ea7e0a3a2e1f8be",
@@ -70,7 +71,7 @@ const dry = {
   "bass-viol": "931fa2b1011f33039a1ef58c88a82701f62b65d95a7fdeb8e92af56a5e01f4a0",
   "bassoon": "85c1bd6c2fbb37741334975fe1a37cd71ab610fc6a380f16c1805d07a910c03b",
   "bongo": "4e7e52efed011b329aa010d36bc2df2f786737af9ff6abdd88155df1c16c500a",
-  "bowed-cello": "f56f6bb58d48b194ccb362cc205573ec11c706530e1b649abd3af7dfe4e28c9e",
+  "bowed-cello": "3e928b684a8cf3df48d4f604625e8a04bc7d928fd7050663faaa5e9d6e227b85",
   "celesta": "5c73731a7a3a3249a4a4a1304f1f32375d3c0490c5f571b8374085dc74fa25fc",
   "clarinet": "885f8101aab537d8871ec779ba689c14543d47599a554aa2ae1edeed9d9806a5",
   "clav": "850d9c791fe71914c20c518c13a3e93718fa19d4f808a84f81a890ee9cfd191f",
@@ -88,7 +89,7 @@ const dry = {
   "electric-guitar": "056c08cbd24338150535fa7787bce2f27b84ac37e6a6504572bbb5c33fa110da",
   "english-horn": "c3cfac59a026f7ff655e0a2440c1cc69661e9b8e1c9015b9ef5d95462cabf533",
   "erhu": "f0a58216be03c33da3e2537d14c6956172539d25c6e5384379322751f13fa72a",
-  "fiddle": "180c4eb58b2f6601c98e6fe48b2fca57c04af004728d6e1b3f9e0115beeb9da5",
+  "fiddle": "7d35a6e93fdc900bf01af3b643ca79ab601c9a94dce81ffa77615687d05923e8",
   "finger-bass": "4e9be0ca32b53f7c0fc17d805209cacb0234cd831f2df7063e3501a80cd54fa8",
   "floor-tom": "0519925e0f0ef0f52eab32756d58c52ca65cf68000a992e2a348c3511b1748ee",
   "flugelhorn": "c64806a27b6fb657312785486516baee2b797212eed19476e56f53292188436d",
@@ -113,7 +114,7 @@ const dry = {
   "oboe": "2792344a92ac024f72b43679187433b5c5c0a58dfd788e43e0a21d958807bed3",
   "open-hat": "6c8bb6b2d5947b8d464d4e2fca0f22aa5a981effcd9bf5b649b915834109f1c8",
   "open-piano": "972d79ace9cb82de39020ee324cb33512e90c8591a29bd3af7542b86ebc994a3",
-  "oud": "dd1d05ce750b843cecd1014140d91736d2da21e5609ab90b62d34843a53295ab",
+  "oud": "f3cf1dd6dc6cee167e32b024bf13dbf3021933d51b81c9d4f0fb7da9985aa355",
   "overdriven-guitar": "2daaef73b94e5ab47ade0f5cc63b3319fff93e1e150a39641a31936e9f3a8819",
   "paired-disc": "00705aa4d9eaec170ef2407ec2b20f8edd15620f91bf31b4ad6a2c36c7fffcfa",
   "pan-pipes": "d42cfc04acccae40c0199434e804b9b3c06a4de239b26fc300111d520473e8f9",
@@ -150,7 +151,7 @@ const dry = {
   "upright-bass": "58c3c81c39426279200f62c7bfd05b3c6eef768a7bd15fd925a94706d19e0dcc",
   "upright-piano": "aedd0e6a5da7e5d3d510709681286e214315cfd02f1a42d694aacea804920b41",
   "viola": "1feb8c38660bb745559815aaa386184562539fd305a904a10384104a635b6fae",
-  "violin": "8ea421707831e330dacf2a537044a5213b29a7b80f877a8a474690c4aa9b4963",
+  "violin": "881f41a3d09900c3b50c30cbc52964128f7290b7d85190cffe824603353001ec",
   "wood-hoop-snare": "f079d06c8d5a13aea0c99c298f027a244d95fa6dd6e23d6dacdf274e8fd37247",
   "woodblock": "1b44c54874c2726f7dce58729985ac7cb63a01a62f1dbf4a49958c364aeb54db",
   "xylophone": "e1efad6fa71eef8a8942bcb7f2b4d96e0158679a8c6d168cdf26107ccf508690"
@@ -168,29 +169,30 @@ test('stock Room voices are sample-identical at the output jack', async () => {
 // For the newer plucked and drum families, freeze every note mapping
 // as well as the short two-note recording. Panel projections (c85d50587),
 // unused vowel removed (ecdb413b3) and typed layer level (cc0dfa0a8).
+// Named models expand operator defaults and omit inactive layers.
 const compiled = {
   "banjo": "902029b637c4c1d317e946d14c61bbd188e98e6812aa266e38a0d506753d3f2a",
   "bongo": "08733bf10897073a83e424d27a9500438edb72cf7e6a3b0e90457f766a4f7def",
   "conga": "86d1ce107bff2e3aac630397c214cddddfaf3bfc5eb904bc509579c9118c3503",
   "cowbell": "ae7732f75f1366d555edeabb9915e33617e9b448b5890f0f0b96637a4652966d",
-  "dhol": "b1c31a03af047997576bd64ad287bbc04ab1fb77ab73bea6cb316a7fcb3015c4",
+  "dhol": "57073659ee95c05386c8b7e69713f69b45d841b7a8857b107a5fc7212b2ee3d5",
   "dulcimer": "61eb7188d552b033a9b1920dba3a5e1b30542d7dde44ae5e6536169d9a67c2c6",
   "electric-guitar": "f69e963ec99a780c82a19242a13c7ed325c225d1441038e229e3d7c30c322929",
   "finger-bass": "155ea7c28f1e8fc99464cfd9e9fb184107e96cabc156b4e802dd927dae6d0838",
-  "kendang": "f8cacefcfc2e4fcf06b01486dad507746a90df60bc4aef6687200d7063d239d1",
+  "kendang": "a0751d9a7baa7171c1e3bfe25d8daf9b899f56f78928737255f8d59b0475c52e",
   "koto": "af025ec210f95e7e650070d741b07f91e53941c4570bc4d54a0b4a3dc06745f5",
-  "mandolin": "26bfe0d47661482170bb3f16e5ce97c2887f1abef5c8d64a606c404ca2978a08",
-  "mridangam": "97e8437b6ad6069d7846a813d1fe0e318415d2298793b4af237e07a3c2965bc8",
+  "mandolin": "d28486e3176642f05201c58cba37e4eb17fec74e0b84ef2792341f3b1ea38941",
+  "mridangam": "2fb88efa153a797c29b41936e9f127257ce947a02d87dcd1cfa4114c09632d79",
   "nylon-guitar": "67d1ebacacd1ff254f9d369b9bf375a86640ec256bc2146be272c891b1c24703",
-  "oud": "2c7ea0e8932d711cce5b64a275449f93313c9cb8d5ed981f3707d4f800b1bd04",
+  "oud": "dc923032dd43ddbeeb2f419eb9657528cc9efa1ca20c50c7a2e81524dd6314d7",
   "sitar": "841c6068de9dfed7ece9683a5b36f66e954b71c40e0e95e7c5d50858a8078f24",
-  "surdo": "f0dcbb0fad0d2201bafe01e8b188b0a5220411c80db8ff7a8eedf9ddff62f13a",
-  "tabla": "73e39e1757d733636cd67a48b0597e01a54724479a3bc6252581ddc575d66399",
+  "surdo": "d1a451cd3049030939e65121ee59ddea05111b4b7f2f82a0c751ef615e767037",
+  "tabla": "0df1ead326ae43445a2f32f0a7eee92c0e649815cda04a48f94c44da33a685e6",
   "taiko": "f77bbcb60825ac6bac4a00a005296a633c5c6f088cb30323f48c280118b7c27b",
   "tambourine": "a2aa6287cce79f3d1a1767fbb9b8d8e9dc4490adee4eec876101f180830e6677",
-  "timbales": "f94481aecf53c65c010cfbbfe504853c5c96e2d995af7986fe7d609d7d66b54f",
-  "twelve-string": "e419d23a98485cd2db0d1570c77b8ff916dba647857508b8dfeca3aadcc8a4fe",
-  "ukulele": "76c2f200b7a66b047a4481294ce9f7949e88b80dadf964236460ebb95960678b"
+  "timbales": "c4e92c9ad2bf7710171ed18ba883d0b968724cca3b84985a626372c3e468eb43",
+  "twelve-string": "c3ec88ec1905571f1cf764295d07d5c68f7b737497831f731140f698fe2ab822",
+  "ukulele": "6c87cb76fc53ee6f4070e05842a4733ed8b27a88768ea9a8c90ceb74d271b709"
 };
 test('the new plucked instruments and drums retain every stock voice and patch',()=>{
   for (const [id,hash] of Object.entries(compiled)) {

@@ -4186,7 +4186,7 @@ B.build = (song, o) => {
     perTrack.set(t, line);
     const mix = { 4: player.echo, 5: player.reverb, 9: player.pan }, mutes = { [m]: player.mute || 0 };
     dress(out, t, m, { ...g, mutes, trim: g.trim.map((x, i) => i === m ? player.trim ?? x : x), colour: g.colour.map((c, i) => i === m ? /** @type {any} */ (c.map((x, k) => /** @type {Record<number, any>} */ (mix)[k] ?? x)) : c) }, own, o, player.sound); if (held) handAt(tr.patch, held.hand, player.sound || B.soundFor(g, 2));
-    balancePluck(tr?.patch, music.bars[m]);
+    balancePluck(tr?.patch, music.bars[m] ?? []);
     if (hand) handedOver(tr);
     if (player.reverb != null) tr.sends[0] = Math.round(player.reverb * 0.8); if (player.echo != null) tr.sends[1] = Math.round(player.echo * 0.8);   // (asked of this player alone: no ceiling but the slider's)
     tracks.set(player.name.toLowerCase(), [t, player.opens]);

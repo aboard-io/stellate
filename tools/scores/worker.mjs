@@ -184,7 +184,14 @@ export async function convertOne(job) {
     const bytes = new Uint8Array(fs.readFileSync(job.file));
     const sc = await MX.open(bytes, path.basename(job.file), { maxBytes: job.maxBytes || BATCH_XML_BYTES });
     const xmlMeta = sc.meta || {};
+    // Recover a default piano before grouping staves or shortening their labels.
+    for (const part of sc.parts) {
+      if (part.drums || part.program > 0) continue;
+      const program = S.staffProgram(part.name);
+      if (program > 0 && program < 128) part.program = program;
+    }
     const { song, report } = S.toSong(sc, LIB);
+    S.scoreSounds(song, LIB.patches, sc.name);
     const bad = Schema.validate(song);
     if (bad.length) throw new Error('Invalid song: ' + bad[0]);
     const splText = SongSpl.write(song);

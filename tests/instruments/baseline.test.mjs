@@ -14,7 +14,8 @@ const golden = {
   'melodic-tom': 'ad512893965c0fb59009383703563a9f347c92cf499f35f71b43471234f2ece3',
   'oboe': 'b2075d4ab3618a6f02adb3fe2c64b28dbaaaa3e7e3404af4ef71b3ff2a8005b0',
   'steel-guitar': '366f6fed5af40cb0c1c442f7ca2d3b6fee001426dfc8732b8fe4b6c9c02df157',
-  'violin': 'eb2b9a1ddae11f735a920f374581c2f2d1f636291313c44874b01d5c3822783f',
+  // Room violin after the bow changes, rendered independently on 61a044b37.
+  'violin': 'ea9e4bad7cec8ed79c9df771e0e7b2fbc5325ef13424fd229b08bddf9d701847',
 };
 
 for (const [id, hash] of Object.entries(golden)) {

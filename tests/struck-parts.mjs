@@ -6,6 +6,7 @@ const require = createRequire(import.meta.url);
 require('../tools/genre-effects.js');
 const band = require('../ui/stellate.js');
 const time = require('../ui/os/doc/freeform.js');
+assert.equal(typeof time.beatsToSeconds, 'function');
 
 // Pre-KEYS stereo RMS in dBFS, one complete pass of the score.
 // Seed 7 except TRAP, whose eighth seed selects the music box.

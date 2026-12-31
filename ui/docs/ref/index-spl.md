@@ -1900,6 +1900,8 @@ This index lists every function, library function, command and block word of SPL
 - [MODEL](words-dsp.md#model), Sound program nodes
 - [MODEL IN](words-dsp.md#model-in), Sound program nodes
 - [MODEL OUT](words-dsp.md#model-out), Sound program nodes
+- [model_percussion](lib-model-percussion.md#model-percussion), The model-percussion library
+- [model_strings](lib-model-strings.md#model-strings), The model-strings library
 - [model_view](lib-sdk.md#model-view), The sdk library
 - [model_voice](lib-app.md#model-voice), The app library
 - [model_voice](lib-model-bank.md#model-voice), The model-bank library

@@ -240,15 +240,16 @@ function soundPicture(t) {
   // (one that plays another's instrument: where its notes go)
   const into = g.TR.midiInto(t);
   if (into >= 0) return { id: 'midi', name: msg('midi-to') + ' ' + g.nice(S().tracks[into].name), wide: 1, src: wide => signOf('midi', wide), sign: signOf('midi')[0] };
-  const tr = S().tracks[t], key = tr.mode === 3 ? tr.kit : tr.patch || tr, sign = W.S88SynthIcons.of(tr);
+  const tr = S().tracks[t];
+  if (!tr) return;
+  const sign = W.S88SynthIcons.of(tr);
   const name = tr.mode === 3 ? tr.name : tr.patch?.name;
-  const is = name && name !== 'INIT' ? { ...sign, name: g.nice(name.replace(/, (model|sung|sampled)$/i, '')) } : sign, had = key && sounds.get(key);
-  // Model Lab and the overview share the same Room artwork, even at icon size.
-  const model = tr.mode < 3 && !tr.host && tr.patch?.instrument?.id;
-  if (model && W.S88InstrumentSpecs?.[model]) {
-    const art = 'art/instruments/' + model + '.svg';
-    return { id: is.id, name: is.name, wide: 1, sign: art, src: () => [art] };
+  const is = name && name !== 'INIT' ? { ...sign, name: g.nice(name.replace(/, (model|sung|sampled)$/i, '')) } : sign;
+  const photo = tr.mode < 3 && !tr.host && W.S88ModelPictures?.photo(M.layers(tr.patch)[0], tr.patch);
+  if (photo) {
+    return { id: is.id, name: is.name, wide: 1.6, src: () => [photo.src], sign: signOf(is.id)[0] };
   }
+  const key = tr.mode === 3 ? tr.kit : tr.patch || tr, had = key && sounds.get(key);
   if (had?.id === is.id) {
     const [sign] = signOf(is.id);
     const src = wide => (had.drawn ? sharp(had.at, [360, 720, 1440], wide * FINE, size => had.drawn(size / 360)) : signOf(is.id, wide));

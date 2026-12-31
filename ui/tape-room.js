@@ -1402,7 +1402,7 @@ function make(canvas) {
       const photo = document.createElement('canvas');
       photo.width = w; photo.height = h;
       photo.getContext('2d')?.drawImage(canvas, 0, canvas.height - h, w, h, 0, 0, w, h);
-      return photo;
+      return Object.assign(photo, { projection: vp });
     },
     table: t => { S.table = t; }, guests: G => { S.guests = G; }, hud: H => { S.hud = H; }, mesh, select: id => { S.sel = id || ''; }, hover: id => { S.over = id || ''; }, still: on => { S.still = !!on; }, pads: (...p) => { if (p.join() !== S.pads.join()) { S.pads = p; S.fitted = ''; } }, held: on => { S.held = !!on; },
     now: n => { if (n && n !== S.now && n.moves) { const t = performance.now(); if (!S.moves || n.moves.some((v, i) => v !== S.moves[i]) || n.moves.length !== S.moves.length) { S.moved = S.moves && S.moves.length === n.moves.length && t - S.movedAt < 400 ? S.moves : null; S.movedIn = clamp(t - S.movedAt, 16, 120) || 50; S.movedAt = t; S.moves = n.moves.slice(); } } S.now = n; S.nowAt = performance.now(); if (!n || (n.state !== 'PLAY' && n.state !== 'REC')) S.have = n && n.state === 'ARMED' && S.have ? 1 : 0; else S.have = 1; },

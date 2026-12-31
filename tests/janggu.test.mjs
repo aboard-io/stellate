@@ -1,3 +1,4 @@
+import {resonator} from '../tools/instruments/resonator.mjs';
 import required from '../tools/compose/required.cjs';
 // Check the twelve keyboard strokes and the corresponding eight kit pads.
 import assert from 'node:assert/strict';
@@ -9,15 +10,17 @@ const bank=JSON.parse(readFileSync(ui('presets/patches.json'),'utf8'));
 const patch=bank.find((/** @type {{name:string}} */ p)=>p.name==='Janggu, model').patch;
 const kit=song.tracks.find((/** @type {{name:string}} */ t)=>t.name==='Janggu kit').kit;
 assert.equal(kit.length,8);
-assert.equal(patch.ops[0].wave,18);
-assert.equal(patch.ops[0].cons,0);
+assert.equal(patch.instrument.id,'janggu');
+const raw=resonator(patch);
+assert.equal(raw.ops[0].wave,18);
+assert.equal(raw.ops[0].cons,0);
 const e=await engine({v:5,bpm:92,seed:7,tracks:[{mode:0,level:80,patch}]});
 const strokes=[];
 for(let i=0;i<12;i++){
   if(i<kit.length){
     const op=kit[i].ops[0];
     assert.equal(op.type,'HAND');
-    assert.equal(op.wave,patch.ops[0].wave);
+    assert.equal(op.wave,raw.ops[0].wave);
     assert.equal(op.cons,i+1);
   }
   e.call('noteOn',0,60+i,100);

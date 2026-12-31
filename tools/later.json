@@ -149,7 +149,6 @@
   "os/doc/settings.js",
   "daw-tracks.js",
   "os/app/reference.js",
-  "os/app/model-from.js",
   "mod-table.js",
   "os/app/capture.js",
   "kit/fx-face.js",

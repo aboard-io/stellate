@@ -1336,6 +1336,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The menu of the song](../files.md#the-menu-of-the-song), Songs and files
 - [The mixer](../mixing.md#the-mixer), Mixing
 - [The model-bank library](lib-model-bank.md)
+- [The model-percussion library](lib-model-percussion.md)
+- [The model-strings library](lib-model-strings.md)
 - [The modlab library](lib-modlab.md)
 - [The monos library](lib-monos.md)
 - [The motif-ops library](lib-motif-ops.md)

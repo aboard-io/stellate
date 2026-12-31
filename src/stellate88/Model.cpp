@@ -1608,9 +1608,14 @@ bool readModelVoice(const Json& patch, Json& settings, Patch& p) {
     voice = opFrom(source);
     if (source.has("second")) {
         p.ops[1] = opFrom(source["second"]);
+        // Quartet and section presets have four independent players.
+        if (source.has("extra")) {
+            p.ops[2] = opFrom(source["extra"][0]);
+            p.ops[3] = opFrom(source["extra"][1]);
+        }
         p.algo = ALGO_LAYER;
     } else p.source = PatchVoice::Source::Direct;
-    voice.vel = clampf(num(patch, "modelVelocity", voice.vel), 0, 100);
+    if (patch["modelVelocity"].isNumber()) voice.vel = clampf(num(patch, "modelVelocity", voice.vel), 0, 100);
     // GM tuning offsets belong to the program, independent of the eight performance controls.
     voice.fine += float(std::clamp(inum(patch, "tuningCents", 0), -100, 100));
     voice.tinkleBell = std::string_view(def->id) == "crotales" && inum(patch, "tinkleBell", 0);

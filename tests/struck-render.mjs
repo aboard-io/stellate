@@ -113,13 +113,13 @@ for (const [id, model] of Object.entries(models)) {
   if (model.type !== 'STRUCK' || id === 'clav-keys') continue;
   const patch = preset(id);
   assert(patch.instrument);
-  const controls = Object.entries(patch.instrument.controls);
+  const controls = new Map(Object.entries(patch.instrument.controls));
   for (const [key, bounds] of Object.entries(model.limits)) {
     const e = await start(patch, id === 'music-box' ? 60 : 48, 100);
     let prev = e.render(.27);
-    const original = controls.find(([k]) => k === key);
-    assert(original, id + key);
-    for (const value of [...bounds, original[1]]) {
+    const original = controls.get(key);
+    assert(original != null, id + key);
+    for (const value of [...bounds, original]) {
       assert(e.call('setValues', [[['tracks', 0, 'patch', 'instrument', 'controls', key], value]]), id + key);
       const next = e.render(.065);
       for (const channel of channels) {

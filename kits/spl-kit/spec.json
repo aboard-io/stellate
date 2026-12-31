@@ -1330,9 +1330,25 @@
       ]
     },
     "model-bank": {
-      "uses": [],
+      "uses": [
+        "model-strings"
+      ],
       "exports": [
         "model_voice"
+      ]
+    },
+    "model-percussion": {
+      "uses": [],
+      "exports": [
+        "model_percussion"
+      ]
+    },
+    "model-strings": {
+      "uses": [
+        "model-percussion"
+      ],
+      "exports": [
+        "model_strings"
       ]
     },
     "modular/cabinet": {

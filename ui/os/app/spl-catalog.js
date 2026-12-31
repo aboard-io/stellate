@@ -1483,6 +1483,8 @@ window.S88App.splFiles = {
     "matrix-sound",
     "matrix-systems",
     "model-bank",
+    "model-percussion",
+    "model-strings",
     "modlab",
     "monos",
     "motif-ops",
@@ -1605,112 +1607,201 @@ window.S88App.splFiles = {
     "agogo",
     "alto-sax",
     "analog",
+    "applause",
     "bagpipe",
     "bandoneon",
     "banjo",
     "baritone-sax",
+    "bass-clarinet",
+    "bass-section",
+    "bass-viol",
     "bassoon",
+    "bell-plate",
+    "bird-tweet",
+    "biwa",
     "blown-bottle",
+    "bouzouki",
     "bowed-bar",
     "bowed-fm-bell",
     "bowed-plate",
     "brass-section",
+    "breath-noise",
+    "cavaquinho",
     "celesta",
     "cello",
+    "cello-section",
+    "charango",
+    "choir-aahs",
+    "choir-oohs",
     "clarinet",
     "clav-keys",
     "clavi",
     "concert-grand",
+    "contrabassoon",
     "cornett",
     "crotales",
     "cubic",
+    "cuica",
+    "dhol",
     "distortion-guitar",
+    "double-bass",
     "drawbar-organ",
     "drums",
     "dulcimer",
     "electric-grand",
     "electric-guitar",
     "english-horn",
+    "erhu",
+    "fiddle",
     "finger-bass",
+    "finger-snaps",
     "flugelhorn",
     "flute",
     "flutepiano",
     "fm",
     "folds",
     "french-horn",
+    "fret-noise",
     "fretless-bass",
+    "funk-alto-sax",
     "gayageum",
     "glockenspiel",
     "gm-128",
     "gm-drums",
     "gm-kit",
+    "gong-ageng",
+    "growl-tenor-sax",
+    "guiro",
     "guitar-harmonics",
+    "gunshot",
+    "guqin",
+    "guzheng",
     "gyil",
     "haegeum",
+    "hall-stab",
     "hammered-voice",
+    "handclaps",
     "harmonica",
     "harmonium",
+    "harp",
     "harpsichord",
+    "helicopter",
     "honky-tonk-piano",
+    "janggu",
+    "jaw-harp",
+    "jinghu",
     "kalimba",
+    "kaval",
+    "kendang",
+    "kenong",
     "kettle",
     "kettle-drum",
+    "khaen",
     "koto",
     "magnetic-rain-plate",
+    "mandolin",
     "marimba",
     "melodic-tom",
+    "melodica",
+    "mridangam",
     "music-box",
     "muted-guitar",
     "muted-trumpet",
+    "ney",
     "nylon-guitar",
     "oboe",
     "ocarina",
+    "orchestra-hit",
+    "oud",
     "overdriven-guitar",
+    "pakhawaj",
     "pan-pipes",
+    "pedal-steel",
     "percussion-organ",
     "piccolo",
     "picked-bass",
     "pickup-string",
+    "pipa",
     "pipe-organ",
+    "pizzicato-strings",
+    "pluck-reed-piano",
+    "plucked-cello",
     "plucked-string",
+    "plunger-trombone",
+    "plunger-trumpet",
     "popped-bass",
     "prepared-string",
+    "qanun",
+    "quena",
     "rack",
     "recorder",
+    "reed-piano",
     "reed-pipe",
     "reed-tract",
+    "resonator-guitar",
+    "reverse-cymbal",
     "rock-organ",
     "sampler",
     "santur",
+    "sarangi",
+    "saron",
     "sax-tract",
     "saxoflute",
+    "saz",
     "shakuhachi",
     "shamisen",
     "shehnai",
+    "sho",
     "sitar",
     "slap-bass",
     "slap-tube",
+    "sleigh-bells",
+    "slow-handclap",
+    "slow-strings",
     "soprano-sax",
+    "steel-disc",
     "steel-guitar",
     "steel-pan",
+    "string-ensemble",
+    "string-quartet",
     "struck-string",
     "sub-organ-brass",
+    "subtone-tenor-sax",
     "supersaw-board",
+    "surdo",
+    "tabla",
     "taiko",
     "talking-acid",
+    "tap-shoes",
+    "telephone",
     "tenor-sax",
+    "theorbo",
+    "timbales",
+    "tin-whistle",
     "tine-piano",
+    "tonewheel-organ",
+    "tremolo-strings",
+    "tres",
     "trombone",
     "tromborgan",
     "trumpet",
     "tuba",
     "tubular-bells",
+    "tumbi",
+    "twelve-string",
+    "uilleann-pipes",
+    "ukulele",
     "unison",
     "upright-bass",
     "upright-piano",
+    "valley-shot",
     "vibraphone",
+    "viola",
+    "viola-section",
     "violin",
+    "violin-section",
     "voice",
+    "washboard",
     "whistle",
     "wind-harp",
     "woodblock",
@@ -3582,7 +3673,9 @@ window.S88App.splLibraries = {
   "line": {"funcs":{"singing":["goal","ask","notes","recap"],"hearing":["goal","ask","secs","recap"],"moving":["goal","ask","at","recap"],"shaping":["goal","ask","shape","way","recap"],"leaping":["goal","ask","n","way","recap"],"leaving":["goal","ask","which","recap"],"waiting":["goal","ask","note","n","recap"],"holding":["goal","ask","among","note","recap"],"rescaling":["goal","ask","among","to","recap"],"pitching":["goal","ask","note","lo","hi","recap"],"laying":["goal","ask","pieces","order","recap"],"sliding":["goal","ask","i","from","recap"],"slowing":["goal","ask","i","from","lo","hi","recap"],"gracing":["goal","ask","i","among","is","recap"],"speeding":["goal","ask","lo","hi","recap"],"players":["goal","ask","which","recap"],"trailing":["goal","ask","lo","hi","recap"],"picking":["goal","ask","among","shape","recap"],"making":["goal","ask","n","recap"],"keeping":["ask","recap"],"begins":["s","id","line"],"with_line":["s","line"],"with_second":["s","line","sound"],"on":["s","sound"],"over":["s","note","sound"],"starting":["s","name","value"],"also":["s","name","value"]},"fields":{"singing":["set","goal","ask","keys","show","check","recap"],"hearing":["set","goal","ask","show","check","recap"],"moving":["set","goal","ask","move","show","check","recap"],"shaping":["set","goal","ask","move","way","show","check","recap"],"leaping":["set","goal","ask","move","way","show","check","recap"],"leaving":["set","goal","ask","press","show","check","recap"],"waiting":["set","goal","ask","press","show","check","recap"],"holding":["set","goal","ask","lows","show","check","recap"],"rescaling":["set","goal","ask","scales","show","check","recap"],"pitching":["set","goal","ask","pitch","show","check","recap"],"laying":["set","goal","ask","pieces","show","check","recap"],"sliding":["set","goal","ask","press","from","show","check","recap"],"slowing":["set","goal","ask","slideBar","show","check","recap"],"gracing":["set","goal","ask","press","graces","show","check","recap"],"speeding":["set","goal","ask","rateBar","show","check","recap"],"players":["set","goal","ask","players","show","check","recap"],"trailing":["set","goal","ask","players","behindBar","show","check","recap"],"picking":["set","goal","ask","blind","shapes","show","check","recap"],"making":["set","goal","ask","move","show","check","recap"],"keeping":["set","goal","ask","keep","show","check","recap"]},"uses":[]},
   "lists": {"funcs":{"unique":["xs"],"tally":["xs","v"],"wrap_at":["xs","i"],"rotate_list":["xs","k"],"flatten":["xs"],"lerp":["a","b","t"],"pad_left":["x","n","ch"],"pad_right":["x","n","ch"]},"fields":{},"uses":[]},
   "mangles": {"funcs":{"mangle_new":["name","makes","about"],"mangle_knob":["k","name","start"],"mangle_node":["id","kind","x","y"],"mangle_set":["id","name","value"],"mangle_socket":["kind","input"],"mangle_wire":["from","to","input"],"mangle_build":["name","g"]},"fields":{},"uses":[]},
-  "model-bank": {"funcs":{"model_voice":["id"]},"fields":{},"uses":[]},
+  "model-bank": {"funcs":{"model_voice":["id"]},"fields":{},"uses":["model-strings"]},
+  "model-percussion": {"funcs":{"model_percussion":["id","base","brass","sax"]},"fields":{},"uses":[]},
+  "model-strings": {"funcs":{"model_strings":["id","base","brass","sax"]},"fields":{},"uses":["model-percussion"]},
   "cabinet-control": {"funcs":{"seq960":["r","name","rate"],"switch962":["r","name","seq"],"interface961":["r","name","threshold","length"],"mixercp3":["r","name"],"attenuators995":["r","name"],"multiple":["r","name"],"matrix984":["r","name"]},"fields":{},"uses":["east"]},
   "cabinet-filters": {"funcs":{"lowpass904a":["r","name"],"highpass904b":["r","name"],"coupler904c":["r","name","lp","hp","mode"],"fixedbank":["r","name","bands"],"filterbank914":["r","name"],"fixedfilter907":["r","name"],"shifter1630":["r","name"],"vca902":["r","name"],"reverb905":["r","name"]},"fields":{},"uses":["east","sideband"]},
   "cabinet-sequence": {"funcs":{"rowknobs":["letter","stages"],"stagegates":["m","seq","stages"],"paced":["m","rate"],"sequencer960":["r","name","rate"],"shift962":["r","name"],"chained":["sw","seq"],"triggers993":["r","name"],"multiples994":["r","name"]},"fields":{},"uses":["racks"]},
@@ -3952,6 +4045,10 @@ window.S88App.splMetadata = {
     "title": "Alto sax",
     "about": "Add a little growl to a held note and listen for the voice behind the reed."
   },
+  "instruments/applause": {
+    "title": "Applause",
+    "about": "Hold a note and listen as the tone changes."
+  },
   "instruments/bagpipe": {
     "title": "Bagpipe",
     "about": "Raise the bag pressure. Narrow the chanter reed opening and listen for a thinner tone."
@@ -3968,25 +4065,77 @@ window.S88App.splMetadata = {
     "title": "Baritone sax",
     "about": "Keep the reed against the mouthpiece. Increase the air and ease the pressure of the lower lip."
   },
+  "instruments/bass-clarinet": {
+    "title": "Bass clarinet",
+    "about": "Hold a note and loosen the grip on the reed for a darker tone."
+  },
+  "instruments/bass-section": {
+    "title": "Bass section",
+    "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
+  "instruments/bass-viol": {
+    "title": "Bass viol",
+    "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
   "instruments/bassoon": {
     "title": "Bassoon",
     "about": "Try a softer double reed on a low note and compare the attack."
+  },
+  "instruments/bell-plate": {
+    "title": "Bell plate",
+    "about": "Compare soft and hard mallets on a low wooden bar."
+  },
+  "instruments/bird-tweet": {
+    "title": "Bird tweet",
+    "about": "Hold a note and listen as the tone changes."
+  },
+  "instruments/biwa": {
+    "title": "Biwa",
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   "instruments/blown-bottle": {
     "title": "Blown bottle",
     "about": "Blow across the neck. Change the angle to excite the air inside the bottle."
   },
+  "instruments/bouzouki": {
+    "title": "Bouzouki",
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
   "instruments/brass-section": {
     "title": "Brass section",
     "about": "Blow into the cup. Tighten the lips a little at a time and listen for the next register."
+  },
+  "instruments/breath-noise": {
+    "title": "Breath noise",
+    "about": "Hold a note and listen as the tone changes."
+  },
+  "instruments/cavaquinho": {
+    "title": "Cavaquinho",
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   "instruments/celesta": {
     "title": "Celesta",
     "about": "Strike a metal bar near its end and listen to the ringing tail."
   },
+  "instruments/cello-section": {
+    "title": "Cello section",
+    "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
   "instruments/cello": {
     "title": "Cello",
     "about": "Compare a slow bow stroke with a faster one on a low note."
+  },
+  "instruments/charango": {
+    "title": "Charango",
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  "instruments/choir-aahs": {
+    "title": "Choir aahs",
+    "about": "Hold a note and listen as the tone changes."
+  },
+  "instruments/choir-oohs": {
+    "title": "Choir oohs",
+    "about": "Hold a note and listen as the tone changes."
   },
   "instruments/clarinet": {
     "title": "Clarinet",
@@ -4000,6 +4149,10 @@ window.S88App.splMetadata = {
     "title": "Concert grand",
     "about": "Listen to a chord with the lid open, then close it and compare the attack."
   },
+  "instruments/contrabassoon": {
+    "title": "Contrabassoon",
+    "about": "Hold a note and loosen the grip on the reed for a darker tone."
+  },
   "instruments/cornett": {
     "title": "Cornett",
     "about": "Try a light tongue attack on this wooden horn with finger holes."
@@ -4008,9 +4161,21 @@ window.S88App.splMetadata = {
     "title": "Crotales",
     "about": "Try a harder mallet, then shift the blow and listen for the bright partials."
   },
+  "instruments/cuica": {
+    "title": "Cuica",
+    "about": "Hold a note and listen as the tone changes."
+  },
+  "instruments/dhol": {
+    "title": "Dhol",
+    "about": "Hold a note and listen as the tone changes."
+  },
   "instruments/distortion-guitar": {
     "title": "Distortion guitar",
     "about": "Try a harder pick and move the pickup away from the bridge."
+  },
+  "instruments/double-bass": {
+    "title": "Double bass",
+    "about": "Move the bow toward the bridge and listen to the upper strings."
   },
   "instruments/drawbar-organ": {
     "title": "Drawbar organ",
@@ -4031,6 +4196,10 @@ window.S88App.splMetadata = {
   "instruments/english-horn": {
     "title": "English horn",
     "about": "Blow between the two blades. Bring your lips together until the slot narrows."
+  },
+  "instruments/erhu": {
+    "title": "Erhu",
+    "about": "Move the bow toward the bridge and listen to the upper strings."
   },
   "instruments/analog": {
     "title": "Analog synth",
@@ -4060,9 +4229,17 @@ window.S88App.splMetadata = {
     "title": "Voice",
     "about": "Shape a sung vowel with filtering, drive and converter wear."
   },
+  "instruments/fiddle": {
+    "title": "Fiddle",
+    "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
   "instruments/finger-bass": {
     "title": "Finger bass",
     "about": "Try a firmer finger stroke. Pluck closer to the bridge for a brighter sound."
+  },
+  "instruments/finger-snaps": {
+    "title": "Finger snaps",
+    "about": "Hold a note and listen as the tone changes."
   },
   "instruments/flugelhorn": {
     "title": "Flugelhorn",
@@ -4076,9 +4253,17 @@ window.S88App.splMetadata = {
     "title": "French horn",
     "about": "Move the hand into the bell to hear an open note turn into a stopped one."
   },
+  "instruments/fret-noise": {
+    "title": "Fret noise",
+    "about": "Hold a note and listen as the tone changes."
+  },
   "instruments/fretless-bass": {
     "title": "Fretless bass",
     "about": "Try a firmer finger stroke. Pluck closer to the bridge for a brighter sound."
+  },
+  "instruments/funk-alto-sax": {
+    "title": "Funk alto sax",
+    "about": "Add a little growl to a held note and listen for the voice behind the reed."
   },
   "instruments/gayageum": {
     "title": "Gayageum",
@@ -4100,8 +4285,32 @@ window.S88App.splMetadata = {
     "title": "GM drums",
     "about": "Balance kicks, snares, claps and toms. Tune the heads together without moving their keys."
   },
+  "instruments/gong-ageng": {
+    "title": "Gong ageng",
+    "about": "Hold a note and listen as the tone changes."
+  },
+  "instruments/growl-tenor-sax": {
+    "title": "Growl tenor sax",
+    "about": "Keep the reed against the mouthpiece. Increase the air and ease the pressure of the lower lip."
+  },
+  "instruments/guiro": {
+    "title": "Guiro",
+    "about": "Hold a note and listen as the tone changes."
+  },
   "instruments/guitar-harmonics": {
     "title": "Guitar harmonics",
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  "instruments/gunshot": {
+    "title": "Gunshot",
+    "about": "Hold a note and listen as the tone changes."
+  },
+  "instruments/guqin": {
+    "title": "Guqin",
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  "instruments/guzheng": {
+    "title": "Guzheng",
     "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   "instruments/gyil": {
@@ -4112,6 +4321,14 @@ window.S88App.splMetadata = {
     "title": "Haegeum",
     "about": "A bow runs between two silk strings. Lean into a held note to hear the wooden face sing."
   },
+  "instruments/hall-stab": {
+    "title": "Hall stab",
+    "about": "Hold a note and listen as the tone changes."
+  },
+  "instruments/handclaps": {
+    "title": "Handclaps",
+    "about": "Hold a note and listen as the tone changes."
+  },
   "instruments/harmonica": {
     "title": "Harmonica",
     "about": "The tongue bends through a slot. Open the gap a little and press harder to start it moving."
@@ -4120,9 +4337,17 @@ window.S88App.splMetadata = {
     "title": "Harmonium",
     "about": "The tongue bends through a slot. Open the gap a little and press harder to start it moving."
   },
+  "instruments/harp": {
+    "title": "Harp",
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
   "instruments/harpsichord": {
     "title": "Harpsichord",
     "about": "Stiffen the quill and move the pluck from the bridge toward the middle of the string."
+  },
+  "instruments/helicopter": {
+    "title": "Helicopter",
+    "about": "Hold a note and listen as the tone changes."
   },
   "instruments/honky-tonk-piano": {
     "title": "Honky-tonk piano",
@@ -4148,16 +4373,48 @@ window.S88App.splMetadata = {
     "title": "Talking Acid",
     "about": "Surreal hybrid: resonant acid saw/pulse coupled directly through a morphing physical vocal tract."
   },
+  "instruments/janggu": {
+    "title": "Janggu",
+    "about": "Play C and C sharp for the low and high heads, then D for both."
+  },
+  "instruments/jaw-harp": {
+    "title": "Jaw harp",
+    "about": "Hold a note and listen as the tone changes."
+  },
+  "instruments/jinghu": {
+    "title": "Jinghu",
+    "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
   "instruments/kalimba": {
     "title": "Kalimba",
     "about": "Pluck more firmly with your thumb. Move the release point toward the tip of the tine."
+  },
+  "instruments/kaval": {
+    "title": "Kaval",
+    "about": "Change the angle of the air across the lip plate, then add a breath pulse."
+  },
+  "instruments/kendang": {
+    "title": "Kendang",
+    "about": "Hold a note and listen as the tone changes."
+  },
+  "instruments/kenong": {
+    "title": "Kenong",
+    "about": "Hold a note and listen as the tone changes."
   },
   "instruments/kettle-drum": {
     "title": "Kettle drum",
     "about": "Strike closer to the rim to bring out the pitch. Compare a soft and a hard mallet."
   },
+  "instruments/khaen": {
+    "title": "Khaen",
+    "about": "The tongue bends through a slot. Open the gap a little and press harder to start it moving."
+  },
   "instruments/koto": {
     "title": "Koto",
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  "instruments/mandolin": {
+    "title": "Mandolin",
     "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   "instruments/marimba": {
@@ -4167,6 +4424,14 @@ window.S88App.splMetadata = {
   "instruments/melodic-tom": {
     "title": "Melodic tom",
     "about": "Hold a note for a drum roll, then compare soft and firm strokes."
+  },
+  "instruments/melodica": {
+    "title": "Melodica",
+    "about": "The tongue bends through a slot. Open the gap a little and press harder to start it moving."
+  },
+  "instruments/mridangam": {
+    "title": "Mridangam",
+    "about": "Hold a note and listen as the tone changes."
   },
   "instruments/music-box": {
     "title": "Music box",
@@ -4180,6 +4445,10 @@ window.S88App.splMetadata = {
     "title": "Muted trumpet",
     "about": "Blow into the cup. Tighten the lips a little at a time and listen for the next register."
   },
+  "instruments/ney": {
+    "title": "Ney",
+    "about": "Change the angle of the air across the lip plate, then add a breath pulse."
+  },
   "instruments/nylon-guitar": {
     "title": "Nylon-string guitar",
     "about": "Move from fingertip to nail and listen for the change in a single pluck."
@@ -4192,13 +4461,29 @@ window.S88App.splMetadata = {
     "title": "Ocarina",
     "about": "Raise the wind pressure. Change the jet offset in the model to vary the tone."
   },
+  "instruments/orchestra-hit": {
+    "title": "Orchestra hit",
+    "about": "Hold a note and listen as the tone changes."
+  },
+  "instruments/oud": {
+    "title": "Oud",
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
   "instruments/overdriven-guitar": {
     "title": "Overdriven guitar",
     "about": "Try a harder pick and move the pickup away from the bridge."
   },
+  "instruments/pakhawaj": {
+    "title": "Pakhawaj",
+    "about": "Hold a note and listen as the tone changes."
+  },
   "instruments/pan-pipes": {
     "title": "Pan pipes",
     "about": "Blow across the lip. Keep the pressure steady and turn the jet toward the edge."
+  },
+  "instruments/pedal-steel": {
+    "title": "Pedal steel",
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   "instruments/percussion-organ": {
     "title": "Percussion organ",
@@ -4212,17 +4497,61 @@ window.S88App.splMetadata = {
     "title": "Picked bass",
     "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
+  "instruments/pipa": {
+    "title": "Pipa",
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
   "instruments/pipe-organ": {
     "title": "Pipe organ",
     "about": "Add more stops, then raise the wind pressure under the pipes."
+  },
+  "instruments/pizzicato-strings": {
+    "title": "Pizzicato strings",
+    "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
+  "instruments/pluck-reed-piano": {
+    "title": "Pluck-reed piano",
+    "about": "Play one key twice. Harden the hammer and move its contact point to hear different partials."
+  },
+  "instruments/plucked-cello": {
+    "title": "Plucked cello",
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  "instruments/plunger-trombone": {
+    "title": "Plunger trombone",
+    "about": "Play two connected notes and slow the slide between them."
+  },
+  "instruments/plunger-trumpet": {
+    "title": "Plunger trumpet",
+    "about": "Start with an open bell and try each mute on the same short phrase."
   },
   "instruments/popped-bass": {
     "title": "Popped bass",
     "about": "Snap the string back harder. Move your finger toward the bridge and compare the click."
   },
+  "instruments/qanun": {
+    "title": "Qanun",
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  "instruments/quena": {
+    "title": "Quena",
+    "about": "Change the angle of the air across the lip plate, then add a breath pulse."
+  },
   "instruments/recorder": {
     "title": "Recorder",
     "about": "Raise the wind pressure. Change the jet offset in the model to vary the tone."
+  },
+  "instruments/reed-piano": {
+    "title": "Reed piano",
+    "about": "Play one key twice. Harden the hammer and move its contact point to hear different partials."
+  },
+  "instruments/resonator-guitar": {
+    "title": "Resonator guitar",
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  "instruments/reverse-cymbal": {
+    "title": "Reverse cymbal",
+    "about": "Hold a note and listen as the tone changes."
   },
   "instruments/rock-organ": {
     "title": "Rock organ",
@@ -4231,6 +4560,18 @@ window.S88App.splMetadata = {
   "instruments/santur": {
     "title": "Santur",
     "about": "Light beaters roll across four metal strings at a time. Let the notes ring together."
+  },
+  "instruments/sarangi": {
+    "title": "Sarangi",
+    "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
+  "instruments/saron": {
+    "title": "Saron",
+    "about": "Hold a note and listen as the tone changes."
+  },
+  "instruments/saz": {
+    "title": "Saz",
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   "instruments/shakuhachi": {
     "title": "Shakuhachi",
@@ -4244,6 +4585,10 @@ window.S88App.splMetadata = {
     "title": "Shehnai",
     "about": "Blow between the two blades. Bring your lips together until the slot narrows."
   },
+  "instruments/sho": {
+    "title": "Sho",
+    "about": "The tongue bends through a slot. Open the gap a little and press harder to start it moving."
+  },
   "instruments/sitar": {
     "title": "Sitar",
     "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
@@ -4252,9 +4597,25 @@ window.S88App.splMetadata = {
     "title": "Slap bass",
     "about": "Strike harder with the side of the thumb. Move toward the fingerboard for a rounder slap."
   },
+  "instruments/sleigh-bells": {
+    "title": "Sleigh bells",
+    "about": "Hold a note and listen as the tone changes."
+  },
+  "instruments/slow-handclap": {
+    "title": "Slow handclap",
+    "about": "Hold a note and listen as the tone changes."
+  },
+  "instruments/slow-strings": {
+    "title": "Slow strings",
+    "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
   "instruments/soprano-sax": {
     "title": "Soprano sax",
     "about": "Keep the reed against the mouthpiece. Increase the air and ease the pressure of the lower lip."
+  },
+  "instruments/steel-disc": {
+    "title": "Steel disc",
+    "about": "Compare soft and hard mallets on a low wooden bar."
   },
   "instruments/steel-guitar": {
     "title": "Steel-string guitar",
@@ -4264,17 +4625,69 @@ window.S88App.splMetadata = {
     "title": "Steel pan",
     "about": "Try a harder mallet, then shift the blow and listen for the bright partials."
   },
+  "instruments/string-ensemble": {
+    "title": "String ensemble",
+    "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
+  "instruments/string-quartet": {
+    "title": "String quartet",
+    "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
+  "instruments/subtone-tenor-sax": {
+    "title": "Subtone tenor sax",
+    "about": "Keep the reed against the mouthpiece. Increase the air and ease the pressure of the lower lip."
+  },
+  "instruments/surdo": {
+    "title": "Surdo",
+    "about": "Hold a note and listen as the tone changes."
+  },
+  "instruments/tabla": {
+    "title": "Tabla",
+    "about": "Hold a note and listen as the tone changes."
+  },
   "instruments/taiko": {
     "title": "Taiko",
     "about": "Try a harder stick. Move the strike from the wooden rim to the center of the head."
+  },
+  "instruments/tap-shoes": {
+    "title": "Tap shoes",
+    "about": "Hold a note and listen as the tone changes."
+  },
+  "instruments/telephone": {
+    "title": "Telephone",
+    "about": "Hold a note and listen as the tone changes."
   },
   "instruments/tenor-sax": {
     "title": "Tenor sax",
     "about": "Keep the reed against the mouthpiece. Increase the air and ease the pressure of the lower lip."
   },
+  "instruments/theorbo": {
+    "title": "Theorbo",
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  "instruments/timbales": {
+    "title": "Timbales",
+    "about": "Hold a note and listen as the tone changes."
+  },
+  "instruments/tin-whistle": {
+    "title": "Tin whistle",
+    "about": "Change the angle of the air across the lip plate, then add a breath pulse."
+  },
   "instruments/tine-piano": {
     "title": "Tine piano",
     "about": "Play one key twice. Harden the hammer and move its contact point to hear different partials."
+  },
+  "instruments/tonewheel-organ": {
+    "title": "Tonewheel organ",
+    "about": "Pull the drawbars out. Add a short burst of upper harmonics at the start of each note."
+  },
+  "instruments/tremolo-strings": {
+    "title": "Tremolo strings",
+    "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
+  "instruments/tres": {
+    "title": "Tres",
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   "instruments/trombone": {
     "title": "Trombone",
@@ -4292,6 +4705,22 @@ window.S88App.splMetadata = {
     "title": "Tubular bells",
     "about": "Try a harder mallet, then shift the blow and listen for the bright partials."
   },
+  "instruments/tumbi": {
+    "title": "Tumbi",
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  "instruments/twelve-string": {
+    "title": "Twelve-string",
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  "instruments/uilleann-pipes": {
+    "title": "Uilleann pipes",
+    "about": "Change the angle of the air across the lip plate, then add a breath pulse."
+  },
+  "instruments/ukulele": {
+    "title": "Ukulele",
+    "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
   "instruments/upright-bass": {
     "title": "Upright bass",
     "about": "Try a firmer finger stroke. Pluck closer to the bridge for a brighter sound."
@@ -4300,13 +4729,33 @@ window.S88App.splMetadata = {
     "title": "Upright piano",
     "about": "Play one key twice. Harden the hammer and move its contact point to hear different partials."
   },
+  "instruments/valley-shot": {
+    "title": "Valley shot",
+    "about": "Hold a note and listen as the tone changes."
+  },
   "instruments/vibraphone": {
     "title": "Vibraphone",
     "about": "Let a bar ring while the motor moves the vanes under it."
   },
+  "instruments/viola-section": {
+    "title": "Viola section",
+    "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
+  "instruments/viola": {
+    "title": "Viola",
+    "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
+  "instruments/violin-section": {
+    "title": "Violin section",
+    "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
   "instruments/violin": {
     "title": "Violin",
     "about": "Move the bow toward the bridge and listen to the upper strings."
+  },
+  "instruments/washboard": {
+    "title": "Washboard",
+    "about": "Hold a note and listen as the tone changes."
   },
   "instruments/whistle": {
     "title": "Whistle",

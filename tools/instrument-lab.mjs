@@ -64,7 +64,7 @@ for (const id of ids) {
   const controls = Object.entries(limits).map(([key, l]) => [key, bindings[key], ...(l.join(' ') === wide ? [] : l)].join(' ')).join(', ');
   const { family, slots } = definition;
   if (!alike.has(controls)) alike.set(controls, []);
-  alike.get(controls).push([id, Object.values(instrument.controls).join(':'), family, type, wave, ...(second || slots ? [second?.type || '-'] : []), ...(slots ? [slots] : [])].join(' '));
+  alike.get(controls).push([id, Object.values(instrument.controls).join(':'), family, type, wave, ...(second || slots ? [voices[id].extra ? [second.type, ...voices[id].extra.map((/** @type {{type:string}} */ o)=>o.type)].join('+') : second?.type || '-'] : []), ...(slots ? [slots] : [])].join(' '));
 
   for (const control of spec.controls) {
     if (!Object.hasOwn(ICONS, control.icon ?? '')) throw new Error(id + ' uses an unknown icon: ' + control.icon);

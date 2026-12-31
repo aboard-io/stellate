@@ -5,8 +5,10 @@ export async function portrait(plan) {
   const { address, source, kind, skip } = plan;
   const { room, stand } = Reflect.get(window, 'S88Table').page;
   const output = document.createElement('canvas');
-  output.width = 480;
-  output.height = 300;
+  output.width = 640;
+  output.height = 400;
+  /** @type {number[][]} */
+  let points = [];
   const ctx = output.getContext('2d');
   if (!ctx) throw Error(address);
   ctx.fillStyle = 'rgb(' + room.state.studio.clear.map((/** @type {number} */ n) => Math.round(n * 255)).join(',') + ')';
@@ -25,16 +27,39 @@ export async function portrait(plan) {
     }
     /** @type {Array<[{v:number[]}, Float32Array, number, number[], number]>} */
     const rows = [];
-    if (plan.meshes) {
+    if (plan.study) {
+      for (const { mesh, matrix, material, colour } of plan.study)
+        rows.push([room.mesh(mesh), new Float32Array(matrix), material, colour, 0]);
+    } else if (plan.meshes) {
       const colours = Reflect.get(window, 'S88TableMaterials').COLOUR;
       for (const { mesh, material } of plan.meshes)
         rows.push([room.mesh(mesh), K.at(), MATERIAL[material], colours[material], 0]);
     } else {
-      stand.miniature(kind, K.at(), 1, rows, { instrument: true, crop: { skip } });
+      // miniature's instrument flag only detaches the holder. Supply
+      // the kettle's actual patch ID to its look for this draw alone.
+      const draw = look.draw;
+      if (source === 'kettle-drum')
+        look.draw = (/** @type {object} */ p, /** @type {object} */ t) =>
+          draw.call(look,p,{...t,instrument:source});
+      try { stand.miniature(kind, K.at(), 1, rows, { instrument: true, crop: { skip } }); }
+      finally { if (source === 'kettle-drum') look.draw = draw; }
+      for (const {mesh,matrix,material,colour} of plan.extras || [])
+        rows.push([room.mesh(mesh),new Float32Array(matrix),material,colour,0]);
+      // Polished metal reflects the dark studio. Give these small
+      // silhouettes a steel gray enamel finish under the same lamps.
+      if (['agogo','bell-plate','finger-snaps'].includes(source)) {
+        for (const row of rows) {
+          const warm = row[2] === MATERIAL.brass;
+          if (warm || [MATERIAL.chrome,MATERIAL.springSteel,MATERIAL.iron,MATERIAL.metal].includes(row[2])) {
+            row[2] = MATERIAL.enamel;
+            row[3] = warm ? [.55,.36,.12] : [.24,.28,.32];
+          }
+        }
+      }
     }
     if (!rows.length) throw Error(address);
 
-    const play = look.play, strings = play?.kind === 'strings', wind = play?.kind === 'winds';
+    const play = plan.study ? null : look.play, strings = play?.kind === 'strings', wind = play?.kind === 'winds';
     const slap = source === 'slap-bass', pick = source === 'picked-bass';
     // The fitted variants share a body. Place a plectrum at the plucking
     // point or a felt damper just ahead of the bridge, never the actuator.
@@ -67,6 +92,9 @@ export async function portrait(plan) {
       above = play.player === 'thumbs' ? 1.18 : .69;
       if (play.axis === 'z') side = 1.2;
     }
+    if (source === 'bell-plate') { side = 1.24; above = .2; }
+    if (source === 'finger-snaps') { side = -.83; above = .48; }
+    if (source === 'harmonica') { side = .18; above = .34; }
     if (source === 'piano') { side = -.84; above = .52; }
     if (source === 'reed-piano') { side = -.52; above = .79; } // speaker grilles on top
     if (source === 'ocarina') above = .98;
@@ -74,9 +102,10 @@ export async function portrait(plan) {
     if (source === 'giant' || source === 'choristers') side = 1.18;
     if (source === 'helicopter') side = 1.14;
     if (kind === 'cowbell') side = .88;
+    if (plan.study) side = above = 0;
     const face = K.mul(K.roll(pitch), K.turn(yaw));
-    const pose = K.mul(K.mul(K.roll(above), K.turn(side)), face);
-    for (const row of rows) row[1] = K.mul(pose, row[1]);
+    let view = K.mul(K.mul(K.roll(above), K.turn(side)), face);
+    for (const row of rows) row[1] = K.mul(view, row[1]);
 
     // Align the major axis in the picture plane. This works for a flute
     // already lying across its mount and a reed leaning the other way.
@@ -96,36 +125,59 @@ export async function portrait(plan) {
         let diagonal = -.45;
         if (strings) diagonal = play.fretless ? -.41 : -.33;
         if (play.player === 'bowed' && fy < .5) diagonal = .36;
+        if (kind === 'tenor-trombone') diagonal = -.29;
+        if (source === 'harmonica') diagonal = -.24;
         if (pick) diagonal = -.22;
         if (slap) diagonal = .33;
         const tip = K.tip(diagonal - angle);
+        view = K.mul(tip, view);
         for (const row of rows) row[1] = K.mul(tip, row[1]);
       }
     }
-    // Room.portrait already centres all vertices at 90% of its viewport.
-    ctx.drawImage(room.portrait(rows), 12, 7.5, 456, 285);
-  } else if (address.startsWith('room/model-panel/')) {
-    const image = new Image();
-    image.src = 'art/instruments/' + encodeURIComponent(source) + '.svg';
-    await image.decode();
-    // Measure the painted area of the composite views. A viewBox may
-    // include padding on all sides, and supplies no intrinsic pixel size.
-    const panel = document.createElement('canvas');
-    panel.width = 1300; panel.height = 1000;
-    const ink = panel.getContext('2d');
-    if (!ink) throw Error(address);
-    ink.drawImage(image, 0, 0, panel.width, panel.height);
-    const { data } = ink.getImageData(0, 0, panel.width, panel.height);
-    let left = panel.width, right = 0, top = panel.height, bottom = 0;
-    for (let i = 0; i < data.length / 4; i++) if (data[i*4+3]) {
-      const x = i % panel.width, y = Math.floor(i / panel.width);
-      left = Math.min(x,left); right = Math.max(x+1,right);
-      top = Math.min(y,top); bottom = Math.max(y+1,bottom);
+    const photo = room.portrait(rows);
+    ctx.drawImage(photo, 16, 10, 608, 380);
+    // The exact orthographic projection used for the pixels. Keep the
+    // image border in the transform, so a resized image needs no offsets.
+    const vp = photo.projection;
+    /** @param {number[]} p @param {Float32Array} matrix */
+    function project(p, matrix) {
+      const [x=0,y=0,z=0] = p;
+      const m = K.mul(vp, matrix);
+      return [Math.round(320 + 304*(m[0]*x+m[4]*y+m[8]*z+m[12])),
+              Math.round(200 - 190*(m[1]*x+m[5]*y+m[9]*z+m[13]))];
     }
-    if (right <= left || bottom <= top) throw Error(address);
-    const scale = .85 * Math.min(480/(right-left),300/(bottom-top));
-    ctx.drawImage(panel,240-scale*(right+left)/2,150-scale*(bottom+top)/2,panel.width*scale,panel.height*scale);
+    // For a body without a play map, take points on the actual surface.
+    // Sampling the ordered vertices keeps the handles off empty ground.
+    /** @type {number[][]} */
+    const surface = [];
+    for (const [{v}, matrix] of rows) {
+      const stride = 8 * Math.max(1, Math.floor(v.length / 512));
+      for (let j=0; j<v.length; j+=stride) surface.push(project(v.slice(j,j+3), matrix));
+    }
+    surface.sort(([x=0],[y=0]) => x-y);
+    const point = (/** @type {number} */ n) => {
+      const p = surface[Math.floor(n*surface.length)];
+      if (!p) throw Error(address + ' has no surface');
+      return p;
+    };
+    const courses = play?.strings;
+    const string = courses?.[Math.floor(courses.length/2)];
+    const at = (/** @type {number[]} */ p) => {
+      if (!p || plan.meshes) return;
+      // A detached mouthpiece or hand may lie beyond the cropped body.
+      const [x=0,y=0] = project(p, view);
+      const distance = (/** @type {number[]} */ [a=0,b=0]) => (a-x)**2 + (b-y)**2;
+      return surface.reduce((a,b) => distance(a)<distance(b) ? a : b);
+    };
+    const start = source === 'harmonica' ? point(.15) : at(string?.slice(1,4) || play?.mouth);
+    const end = at(string?.slice(4,7) || plan.bell || play?.bell);
+    const contact = at(play?.bow?.at || string?.slice(7,10) || play?.hold);
+    const valve = at(play?.valves?.[0]);
+    points = [start || point(.15), contact || point(.4), valve || point(source === 'cello' ? .32 : .65), end || point(.85)];
+    if (!points.every(p => p && p.every((v,i) => v >= 0 && v <= (i ? 400 : 640))))
+      throw Error(address + ' has a play point outside its portrait');
   } else if (address.startsWith('room/wave-cube-panel/')) {
+    ctx.scale(4/3,4/3);
     const host = window.parent, model = Reflect.get(host, 'S88');
     await model.loadTables();
     const set = model.TABLE_ROM.find((/** @type {{name:string}} */ x) => x.name === source);
@@ -153,5 +205,10 @@ export async function portrait(plan) {
     ctx.lineJoin = 'round';
     ctx.stroke();
   } else throw Error(address);
-  return output.toDataURL('image/webp', .86);
+  for (let q=86; q>=2; q-=4) {
+    const url = output.toDataURL('image/webp', q/100);
+    if (!url.startsWith('data:image/webp;base64,')) throw Error('WebP unavailable');
+    if (url.length <= 53355) return { url, points };
+  }
+  throw Error(address + ' exceeds 40 KB');
 }
