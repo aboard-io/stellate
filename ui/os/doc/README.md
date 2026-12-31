@@ -77,7 +77,7 @@ engine as values. Nothing else edits the song. `src/stellate88/Fold.cpp` mirrors
 - `store.js`
 - `song-spl.js`
 - `gm-table.js`
-- `piece-chords.js` (`S88Piece`): `findChords(song, pickup)` reads the arrangement. `withChords(song, line)` divides the line among its scenes for `prog.find` and `node tools/import_midi.mjs --chords`.
+- `piece-chords.js` (`S88PieceChords`, waits until `S88Piece` asks for it): `findChords(song, pickup)` reads the arrangement. `withChords(song, line)` divides the line among its scenes for `prog.find` and `node tools/import_midi.mjs --chords`.
 - `piece.js` (`S88Piece`): the song as a written piece: bars of its own metre through the whole song, and two hands
 - `note-score.js`
 - `midi-file.js`
