@@ -2,32 +2,39 @@
 // inspect the song to measure the result of a preview or a compile.
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {bootKernel} from './rehearse-common.mjs';
-const {win}=await bootKernel(),require=createRequire(import.meta.url);
-require('../../ui/genre-studio-map.js');
-require('../../ui/genre-studio-recipe.js');
+import {openStage,sure} from './genre-stage.mjs';
+const {win}=await openStage(['map','recipe']),require=createRequire(import.meta.url);
 const {S88C:C,S88:M,S88App:A,S88GenreStudio:G}=win;
 C.get('band.newSong');C.get('design.genre.open');
 await M.band.ready;
 await win.S88Drawers.ready('genres');
-const D=A.designGenreParts, draft=()=>D.current().genre;
-let source; const input=JSON.stringify(M.song);
+const D=A.designGenreParts, draft=()=>sure(D.current().genre,'draft');
+/** @type {StageRecipe | null} */
+let opened=null;
+const source=()=>sure(opened,'open genre');
+const input=JSON.stringify(M.song);
+/** @param {string} name */
 async function open(name){
   await C.exec('design.genre.open',{name});
   await C.exec('design.genre.seed',{value:88});
   if(draft().code) await A.designGenreRules();
-  source=G.recipe();
+  opened=G.recipe();
 }
+/** @param {string} key @param {StageJson} [values] @param {{ confirmed?: boolean }} [how] */
 async function run(key,values,how){
-  const r=await source.run(key,values,how);
-  assert(r.ok,key+' '+r.why);
+  const r=await source().run(key,values,how);
+  assert(r.ok,key+(r.ok?'':' '+r.why));
 }
 const score=()=>JSON.stringify([M.song.tracks,M.song.scenes,M.song.sections,M.song.bpm,M.song.meter,M.song.key]);
+/** the track of one of the band: 0 the drums, 1 the bass, 2 the chords, 3 the lead @param {number} m */
+const player=m=>sure(M.song.tracks[M.song.band.members[m]??-1],'player '+m);
+/** the first value of a control @param {string} key */
+const valueOf=key=>source().read().find(i=>i.key===key)?.fields[0]?.value;
 async function preview(){
   const before=JSON.stringify(M.song);
   await run('studio-hear');
   assert(A.designGenreHearing());
-  const {band,tracks,sections}=M.song, bass=tracks[band.members[1]];
+  const {sections}=M.song, bass=player(1);
   const take={score:score(),bass:JSON.stringify(bass.patterns),patterns:bass.patterns.length,sections:sections.length};
   await run('studio-stop');
   assert(JSON.stringify(M.song)===before,'preview leaked into the open song');
@@ -38,7 +45,7 @@ if(process.argv.includes('--catalog')){
   let count=0;
   for(const {name} of genres){
     await open(name);
-    const items=source.read();
+    const items=source().read();
     assert.equal(new Set(items.map(i=>i.key)).size,items.length,name);
     assert(items.some(i=>i.command==='design.genre.hear'&&i.enabled),name);
     assert(items.some(i=>i.command==='design.genre.tune.note'),name);
@@ -50,15 +57,15 @@ if(process.argv.includes('--catalog')){
 }
 for(const name of ['ACID HOUSE','MINUET','SHAABI']){
   await open(name);
-  const before=JSON.stringify(M.song),items=source.read();
-  const step=items.find(i=>i.group==='bass'&&i.meta.kind==='pitch');
-  const old=step.fields[0].value;
+  const before=JSON.stringify(M.song),items=source().read();
+  const step=sure(items.find(i=>i.group==='bass'&&i.meta.kind==='pitch'),'note');
+  const old=valueOf(step.key);
   const next=old===0?2:0;
   const a=await preview();
   if(name==='MINUET') assert.equal(JSON.parse(a.score)[4]?.num,3);
   await run(step.key,{n:next});
   assert(!draft().bassline&&draft().melody);
-  assert.equal(source.read().find(i=>i.key===step.key).fields[0].value,next);
+  assert.equal(valueOf(step.key),next);
   const edited=await preview();
   assert(a.bass!==edited.bass,name+' ignored the edited theme');
   await run('bass-REV');
@@ -70,9 +77,10 @@ for(const name of ['ACID HOUSE','MINUET','SHAABI']){
   const theme=draft().themes[0];
   await run('studio-hear');
   const doc=win.S88Doc, entry=doc.history.at(-1), depth=doc.history.length;
-  const events=[], saved={};
-  for(const key of ['stop','locate','play','replaceSoon']){
-    saved[key]=M[key];
+  /** @type {string[]} */
+  const events=[];
+  const {stop,locate,play,replaceSoon}=M, saved={stop,locate,play,replaceSoon};
+  for(const key of /** @type {const} */ (['stop','locate','play','replaceSoon'])){
     M[key]=(...args)=>{events.push(key);return saved[key]?.(...args);};
   }
   const sounding=score();
@@ -104,7 +112,7 @@ for(const name of ['ACID HOUSE','MINUET','SHAABI']){
   assert.equal(draft().themes[0],theme);
   const kept=await preview();
   assert.equal(kept.bass===b.bass,true,'reload changed the bass');
-  assert(!(await source.run('studio-make')).ok);
+  assert(!(await source().run('studio-make')).ok);
   assert(JSON.stringify(M.song)===before);
   await run('studio-make',{},{confirmed:true});
   assert(score()===kept.score,'compiled song differs from preview');
@@ -118,24 +126,32 @@ assert.deepEqual(C.argErrors,[]);
 // Both runs enqueue a replacement, so a difference cannot be the handoff alone.
 if(process.argv.includes('--engine')){
   const {readFileSync}=await import('node:fs');
-  const Engine=require('../../ui/s88engine.js');
+  /** @param {unknown} v @returns {v is StageEngineMaker} */
+  const isMaker=v=>typeof v==='function';
+  // (by a name in a variable: the checker does not read the built engine)
+  const built='../../ui/s88engine.js', loaded=require(built);
+  assert(isMaker(loaded));
+  const Engine=loaded;
   const wasmBinary=readFileSync(new URL('../../ui/s88engine.wasm',import.meta.url));
   await open('MINUET');
   await run('studio-hear');
   const original=JSON.stringify(M.song);
   await run('lead-sound',{sound:'PATCH:Accordion, model'});
   await A.designGenreSettled();
-  assert.equal(M.song.tracks[M.song.band.members[3]].patch.name,'Accordion, model');
+  assert.equal(player(3).patch.name,'Accordion, model');
   const changed=JSON.stringify(M.song);
   await run('studio-stop');
+  /** @param {string} next */
   async function render(next){
     const m=await Engine({wasmBinary,print(){},printErr(){}});
     m._s88_init(48000,512);
+    /** @param {string} x */
     function str(x){
       const n=m.lengthBytesUTF8(x)+1,p=m._malloc(n);
       m.stringToUTF8(x,p,n);
       return p;
     }
+    /** @param {string} cmd @param {...(string | number | object)} args */
     function call(cmd,...args){
       const a=str(cmd),b=str(JSON.stringify(args));
       try {return JSON.parse(m.UTF8ToString(m._s88_call(a,b)));}
@@ -161,7 +177,7 @@ if(process.argv.includes('--engine')){
     return samples;
   }
   const control=await render(original), edit=await render(changed);
-  const first=edit.findIndex((v,i)=>Math.abs(v-control[i])>1e-5);
+  const first=edit.findIndex((v,i)=>Math.abs(v-(control[i]??NaN))>1e-5);
   assert(first>128*400 && first<edit.length,'expected a delayed audible change, got frame '+first);
   console.log('WASM · violin → accordion · playback advanced throughout · first audio difference at '+(first/48000).toFixed(3)+' s');
 }
