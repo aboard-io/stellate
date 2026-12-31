@@ -1028,7 +1028,7 @@ M.newBus = (k, o) => Object.assign({ name: 'Bus ' + (k + 1), color: M.COLORS[(k 
 M.offeredInserts = (track = true) => M.INSERT_TYPES.filter(t => (track || t.name !== 'LOOPLAB') && !t.idle && !['OFF', 'USER'].includes(t.name));
 M.insert = o => { const t = M.INSERT_TYPES.find(x => x.name === ((o && o.type) || 'OFF')) || M.INSERT_TYPES[0];
   // Earlier DelayLab presets end after Scatter. Preserve all routing indices.
-  if (t.name === 'DELAYLAB' && o.p?.length === t.params.length - M.LABS.DELAYLAB.count)
+  if (o && t.name === 'DELAYLAB' && o.p?.length === t.params.length - M.LABS.DELAYLAB.count)
     o = { ...o, p: [...o.p, ...Array(M.LABS.DELAYLAB.count).fill(0)] };
   return Object.assign({ type: t.name, p: t.params.length ? t.params.map(q => q.def) : [50, 50, 50, 50], mix: t.mix != null ? t.mix : 100, mode: 0, on: 1 }, o); };
 // A cell is row * 5 + column. Wrap a long chain back along the next row

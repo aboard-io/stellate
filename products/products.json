@@ -137,7 +137,7 @@
       "ui/sys-previews.js",
       "ui/os/host/host.js",
       "ui/faults.*", "ui/later.js", "ui/later-index.js",
-      "tools/shelf_subject.mjs", "ui/lib/**", "tests/lib-modules*", "tests/keybed*", "ui/kit/**", "ui/kits/**", "ui/rooms.js", "ui/hw-controls*", "ui/drag-lock.js", "ui/fonts/**", "ui/icons/**", "docs/icons/**", "docs/ACCESSIBLE.md", "tools/icons/**", "tools/fonts/**", "tests/drag-lock*", "tests/icons*", "tools/*icon*", "tools/check_copy.js", "ui/spl/tests/effects.test.spl", "ui/music-labels.js", "ui/instrument-name.js", "ui/instrument-picker.*", "tests/instrument-picker*.mjs", "ui/instrument-photos.js"]
+      "tools/shelf_subject.mjs", "ui/lib/**", "tests/lib-modules*", "tests/keybed*", "tests/whole-instrument*", "ui/kit/**", "ui/kits/**", "ui/rooms.js", "ui/hw-controls*", "ui/drag-lock.js", "ui/fonts/**", "ui/icons/**", "docs/icons/**", "docs/ACCESSIBLE.md", "tools/icons/**", "tools/fonts/**", "tests/drag-lock*", "tests/icons*", "tools/*icon*", "tools/check_copy.js", "ui/spl/tests/effects.test.spl", "ui/music-labels.js", "ui/instrument-name.js", "ui/instrument-picker.*", "tests/instrument-picker*.mjs", "ui/instrument-photos.js"]
   },
   "presets": {
    "kind": "shared",
