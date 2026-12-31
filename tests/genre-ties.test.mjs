@@ -16,13 +16,15 @@ console.log('ok   a held note keeps its pitch over the barline');
 
 // where the chord stays, a held note does say the next syllable
 const drone = B.build(null, { genre: 'DRONE', seed: 2 }), lead = drone.tracks[drone.band.members[3]];
-/** @param {{ notes: { w?: string }[] }} p */
-const said = p => p.notes.filter(n => n.w).length;
-assert.ok(lead.patterns.reduce((/** @type {number} */ sum, /** @type {{ notes: { w?: string }[] }} */ p) => sum + said(p), 0) >= 14, 'over one chord every syllable is sung');
+/** @type {{ w?: string }[]} */
+const sung = lead.patterns.flatMap((/** @type {{ notes: { w?: string }[] }} */ p) => p.notes).filter((/** @type {{ w?: string }} */ n) => n.w);
+assert.equal(sung.length, 28, 'over one chord every syllable is sung');
 console.log('ok   a held note is said again where the chord stays');
 
 // an instrument that stands in for a singer keeps the singer's octave only where that suits it
-for (const [genre, seat, low] of /** @type {[string, number, number][]} */ ([['ARS NOVA', 1, 36], ['WHISPER RAP', 3, 53]])) {
+/** @type {[string, number, number][]} */
+const standIns = [['ARS NOVA', 1, 36], ['WHISPER RAP', 3, 53]];
+for (const [genre, seat, low] of standIns) {
   const made = B.build(null, { genre, seed: 1 });
   const lowest = Math.min(...B.flatten(made, made.band.members[seat]).flat().map((/** @type {{ n: number }} */ n) => n.n));
   assert.ok(lowest >= low, `${genre}: its stand-in goes down to ${lowest}, and reaches ${low}`);
