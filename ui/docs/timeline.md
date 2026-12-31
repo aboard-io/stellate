@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-The song is what you see when STELLATE opens. Time runs from left to right in bars. Each row holds one kind of thing, such as the parts, the chords or the notes of a track.
+In Arrange, each row shows a track. Time runs from left to right in bars. Each row holds one kind of thing, such as the parts, the chords or the notes of a track.
 
 ## Purpose
 
@@ -57,7 +57,7 @@ Table: Ways to make the bars wider or narrower
 | With | Do this |
 | --- | --- |
 | The buttons | Click **+** or **−** beside **Lanes**. |
-| A wheel | Hold Ctrl, or Command on a Mac, and turn the wheel over the song. |
+| A wheel | Hold Ctrl, or Command, and turn the wheel over the song. |
 | A trackpad, or a finger on glass | Move two fingers apart, or together. |
 | The keyboard | Choose something in the song, and press + or −. Press 0 to see the whole song. |
 

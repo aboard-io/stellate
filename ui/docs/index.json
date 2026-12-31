@@ -472,7 +472,7 @@
  {
   "name": "studio-window",
   "title": "The window",
-  "about": "In Arrange, the bar runs across the top. The browser stands beside the tracks. The dock below them has five tabs.",
+  "about": "In Arrange, the bar runs across the top. The browser stands beside the tracks. The dock below them has four tabs.",
   "part": "studio",
   "group": "The Window",
   "number": "2.1",
@@ -570,7 +570,7 @@
  {
   "name": "timeline",
   "title": "Arranging a song",
-  "about": "The song is what you see when STELLATE opens. Time runs from left to right in bars. Each row holds one kind of thing, such as the parts, the chords or the notes of a track.",
+  "about": "In Arrange, each row shows a track. Time runs from left to right in bars. Each row holds one kind of thing, such as the parts, the chords or the notes of a track.",
   "part": "studio",
   "group": "The Window",
   "number": "2.3",
@@ -724,7 +724,7 @@
  {
   "name": "room",
   "title": "Machines in the Room",
-  "about": "In the Room, a wheel can play a drum and a microphone can hear the result across the floor. Open Room from the view bar. The notes, tracks and undo history are shared with Arrange and Notation.",
+  "about": "Open Room from the view bar. You can play a drum with a wheel and listen through two microphones. The tracks and undo history stay with the song.",
   "part": "studio",
   "group": "The Window",
   "number": "2.5",
@@ -2299,7 +2299,7 @@
  {
   "name": "pictures",
   "title": "Pictures",
-  "about": "Draw on a full-size sheet in VideoLab, or animate shapes from a script. Each clip sets the time when its picture appears.",
+  "about": "Draw in VideoLab or animate shapes in SPL.",
   "part": "studio",
   "group": "Pictures",
   "number": "2.36",
@@ -2344,7 +2344,7 @@
  {
   "name": "video",
   "title": "Video",
-  "about": "Video is the picture that goes with a song. It is made of scenes, which play one after another with the bars of the song.",
+  "about": "A video can combine scenes, recordings and live views of the Room.",
   "part": "studio",
   "group": "Pictures",
   "number": "2.37",
@@ -2431,7 +2431,7 @@
  {
   "name": "video-synth",
   "title": "Video synth",
-  "about": "Make a moving picture on the Table and play it with the notes of a song.",
+  "about": "In Room, play a moving picture with notes from the song.",
   "part": "studio",
   "group": "Pictures",
   "number": "2.38",
@@ -2923,7 +2923,7 @@
  {
   "name": "models",
   "title": "Models of instruments",
-  "about": "A model is an operator that works out how an instrument makes its sound: a string that is struck, a column of air, a drum skin. It has no recording in it. Its controls are parts of the instrument, such as the hammer, the breath or the length of the ring.",
+  "about": "A model simulates a string, a column of air or another sound source. Try changing the hammer or the breath pressure.",
   "part": "modeler",
   "group": "Modeler",
   "number": "3.7",
@@ -3231,7 +3231,7 @@
  {
   "name": "drum-kits",
   "title": "Drum kits",
-  "about": "A drum kit is a set of 8 pads on one drum track. Each pad is a whole sound, with its own operators, filter, level and effect. A row of the drum pattern plays one pad.",
+  "about": "A drum track has 8 to 16 pads. Each pad has its own sound, level and effects. Each row of notes plays one pad.",
   "part": "modeler",
   "group": "Modeler",
   "number": "3.12",
@@ -3712,7 +3712,7 @@
  {
   "name": "one-line",
   "title": "A song in one line",
-  "about": "At the prompt a whole multi-section song fits in one line — roughly the length of a post (240–300 characters), while a short phrase still works to add a single part. This acid track has a bass line, a pad, syncopated stabs, a quiet break (a), a B section (/), and sweeping filter and echo automation:",
+  "about": "Type a song on one line. This example adds a break (a), a second section (/) and changes in filter and echo to an acid bass line.",
   "part": "spl",
   "group": "Learning SPL",
   "number": "6.3",
@@ -3783,7 +3783,7 @@
  {
   "name": "commands",
   "title": "Commands and the console",
-  "about": "A command is an instruction that changes the song or the program, such as song.bpm. The console is a line in which one command or one line of SPL is typed and run at once. This chapter shows how to find the command for a task, how to run it, and what to do when it is refused.",
+  "about": "A command such as song.bpm changes the song or the app. Type a command in the console to run it right away.",
   "part": "spl",
   "group": "Learning SPL",
   "number": "6.4",
@@ -3884,7 +3884,7 @@
  {
   "name": "spl-cookbook",
   "title": "Recipes",
-  "about": "A recipe is a short script for one task. Each stands under the kind of work it does, with the problem first, then a cell that runs, then a note on how to change it. Every cell begins a song of its own, so each can be used alone.",
+  "about": "Each recipe solves one task. Run the example, then change it.",
   "part": "spl",
   "group": "Learning SPL",
   "number": "6.6",
@@ -4302,7 +4302,7 @@
  {
   "name": "river",
   "title": "River",
-  "about": "RIVER is the song that opens when STELLATE starts for the first time. This tutorial shows how the song is built, and makes a short song of the same shape with four tracks of its own.",
+  "about": "Listen to RIVER to hear how the parts fit. Build a shorter version on four tracks.",
   "part": "spl",
   "group": "Tutorials",
   "number": "6.11",
@@ -4423,7 +4423,7 @@
  {
   "name": "play-mirror",
   "title": "Follow along: One picture",
-  "about": "This page makes a picture with scripts. A mark appears on the left, and its reflection appears later on the right.",
+  "about": "Draw a mark on the left. Show its reflection a few beats later.",
   "part": "spl",
   "group": "Tutorials",
   "number": "6.14",
@@ -5511,7 +5511,7 @@
  {
   "name": "panels",
   "title": "Panels and controls",
-  "about": "A control is a slider, a switch, a menu or another object that a script puts on the screen and reads. A panel is a list of controls. This chapter covers controls in a document cell, controls on a picture, and labels on a design.",
+  "about": "A panel lists the controls a script displays and reads. Try a slider in a document or on a picture.",
   "part": "spl",
   "group": "Blocks and Programs",
   "number": "6.33",
@@ -5573,7 +5573,7 @@
  {
   "name": "spl-pictures",
   "title": "Picture programs",
-  "about": "Use video.track to add layers from back to front. A clip plays for its length in beats. For a moving drawing, use a scene slot as the source. The drawing fills the layer. Change the layer’s size and position to leave space around it.",
+  "about": "Place a drawing on a video track with video.clip.",
   "part": "spl",
   "group": "Blocks and Programs",
   "number": "6.34",
@@ -5599,6 +5599,10 @@
    {
     "id": "change-one-clip",
     "text": "Change one clip"
+   },
+   {
+    "id": "related-topics",
+    "text": "Related topics"
    }
   ]
  },
@@ -13525,7 +13529,7 @@
  {
   "name": "lib-universal-gm",
   "title": "The universal-gm library",
-  "about": "Neural 9 blends two sounds. Choose from twelve cores, including physical models, learned tones and grains.",
+  "about": "These functions read and build sounds for older patches.",
   "part": "library",
   "group": "Libraries",
   "number": "7.114",
@@ -16613,7 +16617,7 @@
  {
   "name": "cmd-colour",
   "title": "Form and color lesson commands",
-  "about": "The lessons in form and sound color use these commands. A lesson plays an example, and you change its order, its parts and its instruments.",
+  "about": "Play a lesson example and change its order, parts or instruments.",
   "part": "library",
   "group": "Commands",
   "number": "7.137",
@@ -17353,7 +17357,7 @@
  {
   "name": "cmd-drum",
   "title": "Drum and pad commands",
-  "about": "A drum track plays a kit of eight pads. These commands write the hits of its pattern, step by step, and mix each pad on a strip of its own.",
+  "about": "A drum track has 8 to 16 pads. Write hits by step and mix each pad separately.",
   "part": "library",
   "group": "Commands",
   "number": "7.140",
@@ -21805,7 +21809,7 @@
  {
   "name": "cmd-sound",
   "title": "Sound commands",
-  "about": "A sound is what a track plays its notes with: four operators, a filter, envelopes and modulation. These commands name, reset, copy and save sounds, load presets, and move a wave cube along a path.",
+  "about": "Name, copy and save sounds. Load presets or move through a wave cube.",
   "part": "library",
   "group": "Commands",
   "number": "7.162",
@@ -22281,7 +22285,7 @@
  {
   "name": "cmd-track",
   "title": "Track, bus and zone commands",
-  "about": "A track plays one part of the song: it has a sound, patterns and a strip in the mixer. These commands add, order and mix the tracks and the buses, tune them, and connect them to keyboards and other equipment.",
+  "about": "Add, reorder, tune and mix tracks. Route them to buses or connect a keyboard.",
   "part": "library",
   "group": "Commands",
   "number": "7.167",
@@ -23477,7 +23481,7 @@
  {
   "name": "cmd-voice",
   "title": "Voice commands",
-  "about": "A VOICE operator sings the words of a pattern, with one to four singers. These commands choose who sings and how: the voice, the engine that makes it, the style, the vowels, the vibrato and the way the pitch moves.",
+  "about": "A VOICE operator sings the words of a pattern. Choose the engine, style, vowels, vibrato and pitch movement.",
   "part": "library",
   "group": "Commands",
   "number": "7.173",
@@ -24707,7 +24711,7 @@
  {
   "name": "library",
   "title": "The Library",
-  "about": "The Library is everything that comes with STELLATE: sounds, effects, songs, genres, racks, studios, pictures, lessons, scripts and this manual. A list at the left of the window has all of it, and the map shows the same things as boxes. Rest the pointer on a name to hear it, and click it to load it.",
+  "about": "Open the Library at the left or on the map. Rest the pointer on a sound to hear it. Click to load it.",
   "part": "shared",
   "group": "The System",
   "number": "9.1",

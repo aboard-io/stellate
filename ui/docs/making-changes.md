@@ -116,7 +116,7 @@ Table: What can be chosen
 | Track | Click its name. | Change its notes, sound, effects and movement in the editor. |
 | Part | Click its name over the tracks. | See its notes and chords. The ⋯ after its name is its menu. |
 | A track in one part | Click its block of notes. | Change those notes. |
-| Several blocks | Hold Shift and click each. Press Ctrl-A, or Command-A on a Mac, for all of them. | Drag, copy, duplicate or remove them together. |
+| Several blocks | Hold Shift and click each. Press Ctrl-A, or Command-A, for all of them. | Drag, copy, duplicate or remove them together. |
 | Notes | Drag a box round them with the pointer tool. | Move, copy and remove them. |
 | A thing in the Library | Rest the pointer on it, or click it. | A pointer that rests on it plays it. A click loads it. |
 
@@ -141,7 +141,7 @@ Every change to the song can be undone, also a song that you opened in place of 
 
 To take back a change:
 
-1. Press Command-Z (Control-Z on Windows and Linux), or click **Undo** in the bar.
+1. Press Command-Z (Control-Z), or click **Undo** in the bar.
    The change is gone, and a message says which one it was.
 2. Press it again for the change before that.
 3. Press Command-Shift-Z to make a change again.

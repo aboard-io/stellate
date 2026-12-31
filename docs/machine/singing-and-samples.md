@@ -19,7 +19,7 @@ On a legato note the singer carries on: the breath, the filters and the vibrato 
 
 ## 21. The singing voice
 
-A `VOICE` operator is a choir of one to four singers. A note gives the pitch, the length, the velocity and a syllable. The engine works out the breath, the vibrato, the scoops, the consonants and the vowels.
+A `VOICE` operator uses up to eight singers with SINGER and four with other engines. A note gives the pitch, length, velocity and syllable. The engine adds breath, vibrato and scoops.
 
 The design and its measurements have their own documents:
 

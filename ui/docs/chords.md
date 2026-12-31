@@ -23,7 +23,7 @@ Table: What you can do with a chord in the row
 | Change a chord’s length and move everything after it | Hold Alt while you drag the line. | Shift, Alt and the left or right arrow |
 | Split it in two | Double-click where the second chord should begin. | Right-click menu |
 | Move it | Drag it sideways. | Alt and the left or right arrow |
-| Copy it | Hold Alt while you drag it sideways. | Ctrl and D, or Command and D on a Mac |
+| Copy it | Hold Alt while you drag it sideways. | Ctrl and D, or Command and D |
 | Change the [inversion](#inversions) | Drag it up or down. | The up and down arrows |
 | Add a chord after it | Right-click and choose **Add chord after…**. | + |
 | Remove it | Point at it and press the ✕ on it. On a phone, tap the chord first. | Delete |

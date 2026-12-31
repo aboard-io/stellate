@@ -73,7 +73,7 @@ Table: The menu of the song
 To save the open song:
 
 1. Open the song menu at the left of the bar.
-2. Choose **Save**, or press Command-S. On Windows and Linux the key is Control.
+2. Choose **Save**, or press Command-S. Ctrl-S also works.
    A message says that the song is saved, under Songs, Yours.
 
 The next **Save** replaces what you saved before. If you rename the song, its saved song has the new name after the next **Save**.
@@ -170,7 +170,7 @@ A person who opens the link sees the song in STELLATE. The song is in the addres
 
 ## Going back
 
-**Undo** and **Redo** are the two arrows in the bar. The keys are Command-Z and Command-Shift-Z, or Control in place of Command on Windows and Linux. Undo also takes back the opening of a song. The list of steps is empty when the page is loaded again.
+**Undo** and **Redo** are the two arrows in the bar. The keys are Command-Z and Command-Shift-Z, or Control in place of Command. Undo also takes back the opening of a song. The list of steps is empty when the page is loaded again.
 
 ## In SPL
 

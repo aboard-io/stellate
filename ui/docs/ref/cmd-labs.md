@@ -4350,7 +4350,7 @@ west.keep track=2
 ```result
 song.tracks[2].patch.name: was "INIT", now "WEST DISTRIBUTOR"
 song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.gain: was 0, now 7
+song.tracks[2].patch.gain: was 0, now 4
 song.tracks[2].patch.ops[0].wave: was 0, now 2
 and 12 more changes
 ```

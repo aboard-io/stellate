@@ -16,7 +16,7 @@ Table: The kinds of track
 
 | Kind | Function |
 | --- | --- |
-| Drums | Plays a kit of 8 pads. Each row of its notes is a pad, and each pad is a sound. |
+| Drums | Plays 8 to 16 pads. Each row plays one pad. |
 | Bass | Plays one note at a time. A new note takes the voice from the last one. |
 | Keys, strings, voices, synths | Plays chords: several notes at once, each with its own voice. |
 | Recordings | Plays recordings and not notes. See [Recording](recording.md). |
@@ -287,6 +287,6 @@ The commands for a track are `track.add`, `track.mode`, `track.rename`, `track.d
 
 - [The sound of a track](sound.md): the controls of the instrument tab.
 - [Mixing](mixing.md): levels, sends, buses and the Main strip.
-- [Drum kits](drum-kits.md): the 8 pads of a drum track.
+- [Drum kits](drum-kits.md): the pads on a drum track.
 - [MIDI](midi.md): connecting a keyboard.
 - [The track commands](ref/cmd-track.md): every command, with its arguments.

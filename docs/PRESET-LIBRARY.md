@@ -35,16 +35,13 @@ fault, so a preset that breaks the rule cannot be written.
 
 ## The kinds of sound
 
-A track has one kind of sound: MODEL, NEURON, CUBE, SAMPLE, AUDIO, STUDIO or VOICE. The buttons are at the start of its sound row,
-and the menu beside them has that kind's sounds only. The rule is in [`ui/sound-kinds.js`](../ui/sound-kinds.js), under
-THE RULE, and nowhere else:
+See [sound-kinds.js](../ui/sound-kinds.js) for how a track chooses a sound family. A hosted instrument uses PLUGIN when hosting is available.
 
 - A patch with an `instrument` is MODEL.
 - Other patches are filed by their loudest source. Wave cubes, phase distortion and vector sounds are CUBE, a recording that notes
   play is SAMPLE, and one that says words is VOICE.
-- Other sources, including physical operators, FM, grains and noise, are NEURON.
-- Four mixed voices are NEURON whatever is in them.
-- A kit is SAMPLE when most of its pads are recordings, else NEURON. There are no kits of the other kinds.
+- Other sources use MODEL. Older four-voice patches also play under MODEL.
+- A kit is SAMPLE when most of its pads are recordings, otherwise it uses MODEL.
 - A rack, a drone or a studio is STUDIO.
 - A recording with a pitch is SAMPLE. A drum hit or a found sound is AUDIO, and goes on the timeline as a clip.
 
@@ -62,7 +59,7 @@ A preset has a shelf, a family (`cat`) and a group. The one list of places is
 | Kits | Init, Drums (acoustic, electronic, percussion, chip) |
 | Effects | Init, Space, Echo, Modulation, Drive, Dynamics, Filter, Pitch, Rhythm, Wear, Chains |
 | Phrases | Grooves, Mangles |
-| Parts | Operators, Voice recipes, Recordings, Racks, Effect circuits, Aging machines |
+| Parts | Operators, Recordings, Racks, Aging machines |
 
 The family is the instrument or the job. How a sound is made is never a place in the tree: the old FM6, FM4, S84, CHIP and
 SAMPLED categories are now the word after the comma, or a tag. Chip sounds keep a group in Synth because they are an idiom
@@ -88,43 +85,28 @@ and previewed at its family's.
 
 | Kind | How many | Where | Loaded by |
 |---|---|---|---|
-| patches | 388 | `ui/spl/presets/patches/*.spl` | `ui/presets/patches.json` |
-| kits | 37 | `ui/spl/presets/kits/*.spl` | `ui/presets/kits.json` |
-| fx (send effects) | 34 | `ui/spl/presets/fx` | `ui/presets/fx.json` |
-| inserts | 127 | `ui/spl/presets/inserts` | `ui/presets/inserts.json` |
-| chains | 8 | `ui/spl/presets/chains` | `ui/presets/chains.json` |
+| patches | 549 | `ui/spl/presets/patches/*.spl` | `ui/presets/patches.json` |
+| kits | 108 | `ui/spl/presets/kits/*.spl` | `ui/presets/kits.json` |
+| fx (send effects) | 22 | `ui/spl/presets/fx` | `ui/presets/fx.json` |
+| inserts | 49 | `ui/spl/presets/inserts` | `ui/presets/inserts.json` |
+| chains | 11 | `ui/spl/presets/chains` | `ui/presets/chains.json` |
 | mangles, grooves | 28, 20 | `ui/spl/presets/mangles`, `grooves` | `ui/presets/*.json` |
-| ops (one operator) | 132 | `ui/spl/presets/ops` | `ui/presets/ops.json` |
-| programs (NEURON) | 32 | `ui/spl/libraries/universal-gm.spl` | the NEURON engine, by number |
+| ops (one operator) | 177 | `ui/spl/presets/ops` | `ui/presets/ops.json` |
 | gm (General MIDI card) | 128 | `ui/os/app/gm.js`, `ui/cards/gm.json`; listed in `ui/spl/presets/gm` | the card, by number |
 | drones | 36 | the drone lab; listed in `ui/spl/presets/drones` | the lab |
-| recipes (NEURON) | 84 | the NEURON editor; listed in `ui/spl/presets/recipes` | the editor |
 | waves | 93 | `ui/tables.json` | table name |
 | recordings | 242 | `ui/samples.json` | sample name |
-| racks | 242 | `ui/spl/racks` | rack id |
-| effects (circuits) | 49 | `ui/micro` | file name |
-| wear (aging machines) | 7 | `ui/loss` | file name |
+| racks | 568 | `ui/spl/racks` | rack id |
+| wear (aging machines) | 7 | `ui/spl/film/loss.spl` | file name |
 
 The first eight kinds are the presets proper. The rest keep their data where it was, and the index lists them so that one
 search finds everything. The `ref` field gives the name or number each goes by at home. Genres choose instruments by name (`ui/genres.json`) and are not presets.
 
 ## One sound for each thing
 
-The library holds a sound because it does something no other does. In December 2026 it went from 817 presets to 697, and
-these went:
+Compare a recording with a model of the same instrument. The recording plays samples at different pitches. The model responds to changes in the instrument as you play.
 
-- cubes that copied a piano, a guitar, a bass, a wind, a brass or a bowed instrument that has a recording or a model
-- 4-op, 6-op and FM imitations of acoustic instruments
-- the early models that a better model replaced: reed pipe, jet flute, wood bar, rosin string, the first concert grand
-- near duplicates: extra pads, leads, chip sounds, drones and choirs, and inserts and spaces a few settings apart
-
-An instrument may still have both a recording and a model. Many genres play the recordings, and the models are being
-rebuilt. When a model is the better of the two, and someone has listened to say so, its recording can go.
-
-WILD then added 43 sounds and 15 operators ([WILD.md](WILD.md)): people shouting, birds, machines and ice. They brought two places to the
-tree, Machines in Texture and Wild in Operators.
-
-There are no old names. A preset is found by the name it has, in any case: `S88Library.named(list, name)`.
+A preset is found by the name it has, in any case: `S88Library.named(list, name)`.
 [`tests/preset-uses.test.mjs`](../tests/preset-uses.test.mjs) reads every script, lesson, tutorial and page, and every
 genre, and fails if one names a preset that is not in the library.
 

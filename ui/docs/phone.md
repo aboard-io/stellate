@@ -8,13 +8,13 @@ STELLATE runs in the browser of a phone, with the same songs and the same sound 
 
 Use a phone to play a song, to change its mix or its sounds, and to write short parts. A larger screen is better for long work on notes, because more steps fit on it.
 
-For what a browser needs, see [Setting up](setting-up.md). For sound with no network, install STELLATE as this chapter describes.
+For what a browser needs, see [Setting up](setting-up.md). Connect before you install it.
 
 ## The window on a phone
 
 ![STELLATE on a phone: 1 the menu of the song, 2 plays the song, 3 the position, 4 the song or the map, 5 the tabs, 6 the lanes, 7 the parts of the song, 8 a track](img/phone-window.png)
 
-The bar takes one line and stays at the top. Under it are seven tabs. They are **Tracks**, **Clip**, **Sound**, **Mods**, **FX**, **Mix** and **Browser**. Each fills the screen. A studio or a room opens over them, with a cross at its top right.
+The bar takes one line and stays at the top. Under it are six tabs. They are **Tracks**, **Clip**, **Sound**, **FX**, **Mix** and **Browser**. Each fills the screen. A studio or a room opens over them, with a cross at its top right.
 
 ![The devices of a track on a phone: 1 the tab, 2 the instrument, 3 adds an effect](img/phone-editor.png)
 
@@ -23,7 +23,7 @@ Table: What is different on a phone
 | On a computer | On a phone |
 | --- | --- |
 | The browser stands at the left. | The tab **Browser** has the whole screen. |
-| The dock under the tracks includes **Clip**, an instrument tab, **Mods**, **FX** and **Mix**. | Each is a tab of its own, and its boxes go down the page. |
+| The dock under the tracks includes **Clip**, an instrument tab, **FX** and **Mix**. | Each is a tab of its own, and its boxes go down the page. |
 | The head of a track has its level, its pan and a dot for recording. | The head has the name, **M** and **S**. The levels are in **Mix**. |
 | The display shows the tempo, the time signature and the key. | They are in the menu at the left of the bar, with **Undo** and the metronome. |
 
@@ -67,32 +67,22 @@ To hear a song:
 1. Raise the volume of the phone.
 2. Tap **Play**.
    The song plays. The first tap also starts the sound engine.
-3. If an iPhone stays silent, turn its silent switch to ring.
+3. If the phone stays silent, check its silent mode.
 
-The sound stops while another app is in front. It comes back when you return to STELLATE. If it does not, tap the page once.
+If switching apps pauses the sound, return to the studio and tap the page.
 
 ## Installing STELLATE on the Home Screen
 
-An installed copy has an icon, uses the whole screen, and can work with no network.
+To add the studio to the home screen:
 
-To install it on an iPhone or an iPad:
+1. Open [the studio](https://stellate.app/daw/) in the browser.
+2. Open the browser menu or share sheet.
+3. Choose the option to install the page or add it to the home screen, if available.
+   An icon appears on the home screen.
+4. Open the studio from the icon while you have a connection.
+   The app can now save files for offline use.
 
-1. Open [stellate.app/daw](https://stellate.app/daw/) in Safari.
-2. Tap the Share button.
-3. In Safari, choose “Add to Home Screen”.
-4. Tap the button that adds the icon.
-   The icon appears on the Home Screen.
-5. Open STELLATE from the icon while the phone is on the network.
-   It keeps its files for later use.
-
-To install it on an Android phone:
-
-1. Open [stellate.app/daw](https://stellate.app/daw/) in Chrome.
-2. Open the menu of Chrome.
-3. Choose the command that installs the app.
-   The icon appears on the Home Screen.
-
-> **Warning:** The songs of the icon on an iPhone are kept with the icon. Deleting the icon deletes them. Save a song as a disk before you delete it.
+> **Warning:** Removing the app can erase its songs. Save each song as a disk first.
 
 ## Moving a song between a phone and a computer
 

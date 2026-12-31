@@ -10,7 +10,7 @@
   "effect": {
    "about": "Makes a module that is an effect. Its knobs, their ranges and where they start are those of the effect.",
    "params": {
-    "kind": "(string) The name of the effect, such as \"CHOPPER\", \"WEATHER\" or \"BAND SHUFFLE\", or of an effect of your own in the song"
+    "kind": "(string) The name of the effect, such as \"DELAYLAB\" or \"WEATHER\", or of an effect of your own in the song"
    },
    "returns": "(map) The jacks `in_l`, `in_r`, `key`, `out_l` and `out_r`. `key` is there for an effect that listens to a second sound",
    "errors": "Refused when the rack has four heavy effects and this is a fifth, and when there is no effect of that name",

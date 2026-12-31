@@ -10,8 +10,8 @@ Table: Requirements
 
 | Item | Requirement |
 | --- | --- |
-| Browser | A recent Chrome, Edge, Safari or Firefox. The sound engine needs WebAssembly and audio worklets, which older browsers do not have. |
-| Computer | A Mac, a Windows or Linux computer, a tablet or a phone. A song with many tracks and effects needs a faster processor. |
+| Browser | One that supports WebAssembly and audio worklets. |
+| Computer | A desktop, laptop, tablet or phone. |
 | Address | [https://stellate.app/daw/](https://stellate.app/daw/), or a copy that runs on your own computer at `localhost`. |
 | Sound | Speakers or headphones. |
 | Pointer | A mouse, a trackpad or a finger. |
@@ -32,7 +32,7 @@ To open STELLATE for the first time:
 
 The next time you visit in this browser, the page opens where you left off. To return, choose **Start page** in the song menu. Open it with the song name or the menu button at the left on a phone.
 
-The sound engine arrives first, and the samples and wave cubes follow it. They are about 38 megabytes together. Until they are there, a track that plays samples can be silent while the others sound.
+Samples and wave cubes load after the sound engine. A track may stay silent until its sounds arrive.
 
 ## Turning the sound on
 
@@ -45,7 +45,7 @@ To check the sound:
 2. If the line moves and you hear nothing, raise the volume of the computer.
 3. If you use headphones or an audio interface, choose it as the output in the sound settings of the computer.
 
-STELLATE plays through the output that the system uses. It has no menu for audio devices. If you still hear nothing, see [Troubleshooting](troubleshooting.md#no-sound).
+Check the system output. For more help, see [Troubleshooting](troubleshooting.md#no-sound).
 
 ## Play a note
 
@@ -53,7 +53,7 @@ Choose **Compose**, then **Start from scratch**. In **Arrange**, select the Keys
 
 For a MIDI keyboard, connect it first. Open the song menu and choose **MIDI setup…**. Turn on **Web MIDI** and allow access. Under **Keys**, leave **Keys by channel** off. Choose your track under **All inputs play**. See [MIDI setup](midi-setup.md).
 
-Press Command-Z on a Mac or Ctrl-Z on Windows or Linux to undo. Escape closes a menu or leaves a room. Press / to search the Library, including the manual. On a phone, open **Browser** to search.
+Press Command-Z or Ctrl-Z to undo. Escape closes a menu or leaves a room. Press / to search the Library, including the manual. On a phone, open **Browser** to search.
 
 ## What the browser keeps
 
@@ -83,33 +83,20 @@ Another browser, another computer and another address each have a store of their
 
 ## Installing STELLATE as an app
 
-An installed copy has an icon and a window of its own, with no address bar. It is the same program and works in the same way.
+To install the studio in a browser that offers installation:
 
-To install it in Chrome or Edge on a computer:
+1. Open [the studio](https://stellate.app/daw/).
+2. Look in the browser menu for the option to install the page or add it to the dock.
+3. Confirm the installation.
+   The studio gets its own icon.
 
-1. Open [stellate.app/daw](https://stellate.app/daw/).
-2. Open the menu of the browser.
-3. Choose the command that installs the page as an app.
-   The browser asks you to confirm.
-4. Confirm the installation.
-   STELLATE opens in a window of its own.
+For a touch screen, see [STELLATE on a phone](phone.md).
 
-To install it in Safari on a Mac:
-
-1. Open [stellate.app/daw](https://stellate.app/daw/).
-2. Open the File menu of Safari.
-3. Choose the command "Add to Dock".
-   Safari asks for a name.
-4. Click the button that adds the app.
-   The icon appears in the Dock.
-
-[STELLATE on a phone](phone.md) gives the steps for an iPhone and for Android.
-
-> **Note:** Safari gives an app in the Dock or on the Home Screen a store of its own. The song that is open in the browser does not appear in it. Save the song as a disk and open it in the app.
+> **Note:** The installed app may have separate storage. Save your song as a disk before switching. Open the disk in the app.
 
 ## Using STELLATE with no network
 
-After the first visit, the browser keeps a copy of every file of STELLATE. With that copy, STELLATE opens and plays with no network. The copy is made only at an address that starts with `https://` or at `localhost`.
+At an `https://` address or on `localhost`, the browser can save files for offline use. Check the sounds you need before disconnecting.
 
 To prepare a computer for use with no network:
 

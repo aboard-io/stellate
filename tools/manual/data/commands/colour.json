@@ -1,5 +1,5 @@
 {
- "about": "The lessons in form and sound color use these commands. A lesson plays an example, and you change its order, its parts and its instruments.",
+ "about": "Play a lesson example and change its order, parts or instruments.",
  "intro": "Open a lesson first, with `studio.open`. Its parts are lanes and have names such as `TUNE` and `BASS`. Its blocks are the parts of the piece in time, and are counted from 1.",
  "guide": [
   "theory",

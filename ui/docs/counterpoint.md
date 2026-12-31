@@ -86,7 +86,7 @@ To use the result in a song:
 2. Choose **Put in song**.
    The two lines are in the part of the song that the menu names. **Undo** takes them out.
 
-> **Tip:** To sketch a whole counterpoint line from the command bar or SPL, separate each bar with `|` (for example `phrase.put track=2 bar=1 bars=4 text="c5@8 b4@8 | a4@8 b4@8 | c5@8 d5@8 | b4@8 c5@8"`), then run `course.check`, `course.mend`, or `course.cantus` to try another cantus firmus.
+> **Tip:** Separate bars with `|` in `phrase.put`. Run `course.check` to check the line or `course.mend` to revise it.
 
 ## In SPL
 

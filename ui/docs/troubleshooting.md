@@ -30,7 +30,7 @@ Table: No sound, while the song plays
 | --- | --- |
 | The computer is turned down, or plays through another device. | Set the volume and the output in the system's sound settings. |
 | The browser has silenced the tab. | Open the menu of the tab and let it sound again. |
-| An iPhone is on silent. | Turn the silent switch to ring. |
+| The phone is silent. | Turn the silent switch to ring. |
 | The browser waits for a click. | Click in the page, then click **Play**. |
 | The song is turned down. | Raise **Song level** in **Mix**. |
 | A track is on solo. | Click each **S** that is in color. |
@@ -78,7 +78,7 @@ Table: A song that is missing
 
 | Cause | Remedy |
 | --- | --- |
-| Another song was opened over it. | Press Command-Z (Control-Z on Windows and Linux) before you load the page again. |
+| Another song was opened over it. | Press Command-Z (Control-Z) before you load the page again. |
 | You kept a copy. | Look in the Library, under **Songs** and **Yours**. |
 | The page is open in another browser, another profile or a private window. | Open the browser that you used before. |
 | The address is different, or the installed app is open and not the browser. | Open the same address, or the browser page. |

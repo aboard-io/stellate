@@ -132,7 +132,7 @@ To do a lesson on bass:
 
 To make a drone and put it in a song:
 
-1. Open **Racks**. Under **Experimental**, choose the second **Drone Lab** entry.
+1. Open **Racks**. Under **Experimental**, choose **Drone Lab**.
    You can also [open the studio here](#lab:drone/in).
    The lab opens, silent.
 2. Click the program, and click one of the pictures, such as *Glass cathedral*.
@@ -355,7 +355,7 @@ The Tape Table is a loop of tape in a studio. It runs over bark, stone and rust,
 
 To make a first loop:
 
-1. Open **Room** and choose **Start from**, **Tape loops**.
+1. In the browser, open **Room** and choose **Tape loops**.
 2. Choose one, such as **Bark**.
 3. Press the tape, and choose a chord under **Add a sound**.
    The tape turns, and the chord comes round again and again.

@@ -394,7 +394,7 @@ Table: Arguments of studio.put
 | `tool` | whole number | No |  |  | The tool of that studio, counted from 0, with `card`. |
 | `track` | whole number | No |  |  | The track, counted from 0. Without it, the tool goes on the selected track. |
 
-Errors: The track has 3 inserts, which is the most it holds. The track is an AUDIO track, which has no inserts. The song has 64 designs, which is the most it holds.
+Errors: The song already has 64 designs.
 
 ```spl alone
 studio.put name="TAPE LOOP" track=2

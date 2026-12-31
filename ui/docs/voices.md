@@ -147,7 +147,7 @@ Listen for the fall of the pitch at the end of each phrase. To change a voice of
 
 ## A choir
 
-A choir sound has several singers on every note, and it sings chords. A word can be a single vowel, such as `ooh` or `ah`. The next cell holds four chords, each on another vowel.
+A choir can sing a chord on one vowel. This cell uses a different vowel for each chord.
 
 ```spl
 song.init
@@ -170,7 +170,7 @@ Table: The commands of a choir
 
 | Command | Range | Function |
 | --- | --- | --- |
-| [`voice.singers`](ref/cmd-voice.md#voice-singers) | 1 to 4 | Sets how many singers each note has. |
+| [`voice.singers`](ref/cmd-voice.md#voice-singers) | 1 to 8 in SINGER, 1 to 4 otherwise | Singers per note. |
 | [`voice.harmony`](ref/cmd-voice.md#voice-harmony) | | Puts the singers in unison, octaves, fifths or triads. |
 | [`voice.scatter`](ref/cmd-voice.md#voice-scatter) | 0 to 100 | Spreads the moments at which they start. |
 | [`voice.spread`](ref/cmd-voice.md#voice-spread) | 0 to 100 | Spreads their pitch. |

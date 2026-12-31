@@ -2,13 +2,13 @@
 
 <!-- guide -->
 
-A model is an operator that works out how an instrument makes its sound: a string that is struck, a column of air, a drum skin. It has no recording in it. Its controls are parts of the instrument, such as the hammer, the breath or the length of the ring.
+A model simulates a string, a column of air or another sound source. Try changing the hammer or the breath pressure.
 
 ## Purpose
 
-Use a model when the tone has to change with the playing, or when you want an instrument that does not exist. A model takes more of the processor than a wave does, and its notes are never all alike.
+Use a model to change the tone as you play.
 
-This chapter covers three ways to get one: a preset, [a patch of units](#building-a-patch-of-units) and an instrument [built from parts](#building-an-instrument-from-parts) in a script. It also covers NEURON, a sound of up to four models with one set of controls. For recordings of instruments, see [Samples](samples.md).
+This chapter covers three ways to get one: a preset, [a patch of units](#building-a-patch-of-units) and an instrument [built from parts](#building-an-instrument-from-parts) in a script. For recordings of instruments, see [Samples](samples.md).
 
 ## The families of models
 
@@ -23,8 +23,8 @@ Table: The kinds of operator that are models
 | [STRUCK](ref/ref-operators.md#struck) | Electric pianos, mallets, bells and the harpsichord. |
 | [PHYS](ref/ref-operators.md#phys) | Bowed strings, drums played by hand, organs and free reeds. |
 | [PLUCK](ref/ref-operators.md#pluck) | One plucked string with few controls. |
-| [BUILT](ref/ref-operators.md#built) | Instruments made of parts, and those of NEURON. |
-| HAND | 18 hand percussion models, from claps and finger snaps to gongs and jaw harp. |
+| [BUILT](ref/ref-operators.md#built) | Instruments built from parts. |
+| HAND | 19 hand percussion models, from claps and finger snaps to gongs and janggu. |
 | [WILD](ref/ref-operators.md#wild) | People who shout, birds, machines, insects, ice and bodies that change their shape. |
 | [NET](ref/ref-operators.md#net) | A patch of units that push each other, such as a voice on a piano string. |
 

@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-A drum kit is a set of 8 pads on one drum track. Each pad is a whole sound, with its own operators, filter, level and effect. A row of the drum pattern plays one pad.
+A drum track has 8 to 16 pads. Each pad has its own sound, level and effects. Each row of notes plays one pad.
 
 ## Purpose
 
@@ -85,7 +85,7 @@ To change the sound of one pad:
 3. Drag **Length** to the left for a shorter sound.
 4. Click the pad to hear it again.
 
-A drum is a whole sound, so you can also build it from nothing. Shape this drum, in the menu under the three dots of the kit, opens it in [the NEURON room](models.md#neuron), with its voices and what moves them. To put a recording on a pad, see [Samples](samples.md).
+Choose a pad to change its sound. To play a recording, see [Samples](samples.md).
 
 ## The sound of one pad in a script
 

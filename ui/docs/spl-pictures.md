@@ -2,11 +2,11 @@
 
 <!-- language -->
 
+Place a drawing on a video track with `video.clip`.
+
 ## The screen and the layers
 
-Use `video.track` to add layers from back to front. A clip plays for its length in
-beats. For a moving drawing, use a scene slot as the source. The drawing fills
-the layer. Change the layer’s size and position to leave space around it.
+Add layers from back to front with `video.track`. Set clip lengths in beats.
 
 ## Shapes that move
 
@@ -98,5 +98,9 @@ video.set address="vid.lab.1.stage.3.sectors" value=5
 video.set address="vid.lab.1.clip.2.fadeIn" value=2
 ```
 
-The keyboard fades in over two beats. Set the sector count to three to see how
-the symmetry changes. Read [Video commands](ref/cmd-video.md) for the other edits.
+The keyboard fades in over two beats. Try three sectors.
+
+## Related topics
+
+- [Video commands](ref/cmd-video.md)
+- [Pictures](pictures.md)

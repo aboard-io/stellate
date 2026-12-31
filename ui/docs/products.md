@@ -82,7 +82,7 @@ Read next: [The window](studio-window.md), [Arranging a song](timeline.md) and [
 
 ## Modeler
 
-The Modeler makes the sound of a track. A sound can be a wave, a cube of waves, a recording, or a model that works out how a string, a pipe or a drum moves. NEURON joins up to four models and moves between them.
+The Modeler makes the sound of a track. A sound can be a wave, a cube of waves, a recording, or a model that works out how a string, a pipe or a drum moves.
 
 Use it when a preset is close to what you want, or when you want an instrument that does not exist. You make instruments and kits.
 
@@ -91,8 +91,8 @@ To open the Modeler on a track:
 1. Click the name of a track.
 2. Open the instrument tab. It shows the instrument name or, on a phone, **Sound**.
    The instrument appears, with its effects and its channel.
-3. Click the three dots of the instrument, and choose **Edit sound…**.
-   The NEURON room opens with this sound. It shows the voices and what moves them.
+3. On a model track, choose **Edit sound…** in the instrument menu.
+   Press **Open Model Lab** to edit the model.
 4. Click the cross at the top right to go back to the song.
 
 It gives the others an instrument. The sound belongs to the track, so the Composer's notes play it, and the Rack can stand in its place. In a script, the `instrument` libraries build one from parts.

@@ -8,7 +8,7 @@ A filter removes part of a sound by pitch, and can raise the sound at the place 
 
 Use a filter to make a sound darker or thinner, to give it a resonance, or to make it move. This chapter describes the controls and then plays the filters family by family.
 
-[The list of filters](ref/ref-filters.md) has one line for each of the 40 models, with what SHAPE does and what the model costs. A filter for a whole track is an insert effect: see [The effects rack](effects-rack.md).
+See [Filters](ref/ref-filters.md) for the 40 filter models, their Shape settings and their costs. Use [Filterlab](filterlab.md) on a whole track.
 
 ## The filter on its line
 

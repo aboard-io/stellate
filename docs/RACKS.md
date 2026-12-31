@@ -2,7 +2,7 @@
 
 [Stellate](README.md) · [machine specification, section 49](STELLATE88.md)
 
-Open **SYS → RACK** to patch a modular synthesizer. Each cabinet has panels on rails and jacks you can connect with cables. The track plays the patch, the song saves it and each edit creates one undo step.
+Open **Racks** in the browser and choose **Modular**. Each cabinet has panels on rails and jacks you can connect with cables. The track plays the patch, the song saves it and each edit creates one undo step.
 
 For a custom case see [Eurorack](EURORACK.md). For switch routing see [the Matrix Cabinet](MATRIX-CABINET.md). To trace a signal see [rack lamps](RACK-LAMPS.md).
 
@@ -423,21 +423,9 @@ Written from published descriptions, manuals and measurements. "New" was built f
 
 ## Effects as modules
 
-Every effect of the machine can stand in a rack as a module. One adapter makes them all: `ui/os/core/rack-fx.js` reads what
-an effect says of itself, its name, settings, ranges and words, and gives a module. Nothing about an effect is written twice, so
-a new one is a module as soon as it is an effect.
+Open **Modules** and choose **Effects**. The list comes from `ui/os/core/rack-fx.js`. Looplab and Advance Notice need a track. They do not appear as rack modules.
 
-    let gate = effect(r, "GATE", "NOISE GATE")
-    turned(gate, "threshold", 80)
-    cords([[v.out1, gate.in_l], [lfo.out, cv(gate, "range")], [gate.out_l, y.in1], [gate.out_r, y.in2]])
-
-The command is `rack.module effect="NOISE GATE"`. In the page they are in **Modules**, under **Effects**, by kind.
-
-A module with no name has the effect's. It has the sound in and out, left and right. IN R is the same as IN L until a cord is in it. Each setting has a knob. It
-has a jack too where a voltage makes sense: anything along a line, and a switch of two places, the first eight of them. A
-voltage of 1 is the whole reach of the knob. A list of note lengths or of modes has a knob alone. MIX goes from the sound as it
-came to the effect alone, where the effect has no MIX of its own. A setting with no quantity of its own reads in per cent. COMPRESSOR, VOCODER and the others that listen to a second
-sound have a KEY jack.
+Use `rack.module effect="FILTERLAB"` to choose Filterlab. Connect the signal to IN L. An empty IN R takes the same signal. Connect OUT L and OUT R to the rack output. Use the voltage inputs to move controls while a note plays.
 
 A script and a saved rack name a setting by its id in the effect's description (`S88.INSERT_TYPES`; for a program, its knob's
 name in small letters), never by its place. So a setting may move, or be given another label, and a rack made before still
@@ -445,9 +433,7 @@ turns the one it meant.
 
 ### How each class runs
 
-A rack is microcode, run a sample at a time, one copy for each note. Most effects cannot run that way: they have delay lines,
-or are C++. So an effect is a unit of the patch beside the rack, as the engine's models are (`fx:NOISE GATE`, `fx:program`, in
-`src/stellate88/UnitFx.cpp`), and it runs once for the track.
+A rack runs a copy of its program for each note. An effect processes the combined signal once per track. See [UnitFx.cpp](../src/stellate88/UnitFx.cpp).
 
 | Class | Runs as |
 | --- | --- |

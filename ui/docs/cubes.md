@@ -8,8 +8,6 @@ A wave cube holds waves in one, two or three directions. A point in the cube giv
 
 Use a cube when one tone must turn into another while a note sounds. A row uses X. A plane adds Y or Z. A full cube uses all three, for example for shape, brightness and width.
 
-This chapter covers the cube of a track, the cube of a NEURON voice, paths that move the point, and cubes made by a script.
-
 ## The box Place in the waves
 
 The instrument tab of a track with a wave cube starts with the cube, and the point in it is the place in the waves. Drag the point to the side and up or down, and the wave under it changes with it.
@@ -30,23 +28,13 @@ Table: The controls of a wave cube
 
 ## Choosing a cube and moving the point
 
-To give a voice of a sound a cube:
+To hear a cube on a track:
 
-1. Click the name of the track.
-2. Click the instrument tab.
-3. Click the three dots of the instrument, and choose **Edit sound…**.
-   The sound opens in NEURON, with one card for each voice.
-4. Click **Change** on the card of the voice.
-5. Click **Wave cubes**.
-   The groups tell you what the waves are, for example **Analog**, **Organ** and **Vowels**.
-6. Under **Vowels**, click *Vowel cube*.
-   You hear a note with it.
-7. Click **Done**.
-8. Drag the point in the cube.
-   The tone changes, and the wave under the cube with it.
-9. Click **Close** to go back to the song.
-
-If the voice was a model or a recording, the cube takes its place, and Undo brings it back.
+1. Select a track and open the instrument tab.
+2. Choose a wave cube from the Library.
+   The track plays the new sound. Undo restores the old sound.
+3. Drag the point in the cube.
+   The wave below changes as you move. Hold a note to hear the change.
 
 A cube can also stand in a rack, with cables for X, Y and Z. See [Wave cube](racks.md#wave-cube).
 
@@ -100,17 +88,13 @@ Listen for the vowels, which change with the place of the point.
 
 ## A cube in a NEURON voice
 
-A sound has up to four voices in [NEURON](models.md#neuron). Each of them can have a cube of its own, with its own point, brightness and tuning. The Library has ready sounds of this kind, such as Grand piano sweep.
-
-![NEURON with a wave cube: 1 the voices, 2 the balance between them, 3 the cube of the chosen voice, 4 chooses another cube, 5 the movements, 6 what moves what](img/cubes-neuron.png)
-
-A legacy voice is selected by clicking its name under **Blend**; Neural 9 editing is retired.
+Older songs can play a cube inside a [saved voice](models.md#neuron). To change a cube, use a wave cube on a track.
 
 ## Making the point move
 
 An LFO moves the point round and round at its own speed. A path is a list of places with a time between them, and the point follows it on each note.
 
-To make the point follow a path in legacy saved cube patches, use a script with [`cube.wander`](ref/cmd-table.md#cube-wander), which makes a slow path of eight places around the point. The interactive Neural 9 path editor was retired in favor of the six standardized instrument families and Model Lab.
+Run [`cube.wander`](ref/cmd-table.md#cube-wander) to make a path through eight places around the point.
 
 [Modulation](modulation.md) describes the LFOs. This cell plays one chord while the point wanders.
 
@@ -272,6 +256,6 @@ Table: The functions and commands for cubes
 
 - [Sound](sound.md): operators, envelopes and algorithms.
 - [Wave cubes](ref/ref-wavetables.md): the sets to choose from.
-- [Models of instruments](models.md): NEURON, whose voices can read a cube.
+- [Models of instruments](models.md): playing older patches.
 - [The library cube](ref/lib-cube.md): every function for cubes.
 - [Modulation](modulation.md): other ways to move a value.

@@ -7,7 +7,7 @@ These commands set what every track shares: the tempo, the key, the scale and th
 
 A song starts at 120 beats per minute in C minor. `song.key` and `song.scale` change what the chords and the scale tools follow. The notes in the patterns stay where they are. `song.modulate` and `song.mode` move the notes and the chords too.
 
-Each command in a script is one step of **UNDO**. `song.init`, `song.put` and `disk.open` replace the whole song, and `edit.undo` brings the old one back.
+One **Undo** takes back the whole script. `song.init`, `song.put` and `disk.open` replace the whole song, and `edit.undo` brings the old one back.
 
 The commands that start with `disk` work on the disk box, which holds the demos and songs that were saved by name.
 
@@ -1391,7 +1391,7 @@ Table: Arguments of tempo.pointRemove
 
 Needs: a point on the curve. Changes: the field `tempo` of the song.
 
-Errors: `tempo.pointDel REFUSED` when there is no such point.
+Errors: `tempo.pointRemove REFUSED` when there is no such point.
 
 ```spl alone
 tempo.point bar=0 bpm=100

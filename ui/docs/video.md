@@ -2,20 +2,32 @@
 
 <!-- guide -->
 
-Video is the picture that goes with a song. It is made of scenes, which play one after another with the bars of the song.
+A video can combine scenes, recordings and live views of the Room.
 
 ## Purpose
 
-Use the editor **Video** to give each part of a song a picture: words, shapes, photographs, clips and moving patterns. The video is saved with the song, and [exported](exporting.md#exporting-a-video) with its sound as a file. Every song has a video already. It is worked out from the song's parts, tempo and genre, so you can use it as it is or change it.
+Use **Video** to arrange pictures, titles and clips. [Export the video](exporting.md#exporting-a-video) with the song.
 
 ## VideoLab
 
-1. Open *Light Wheel*, press **Play** and choose the **Wheel** track. The city lights fold into seven wedges. After eight beats the view cuts to the camera above the drum wheels. The rings and the title are on a second track. Mute **Rings** to see the camera on its own.
-2. Choose **Add track** and **Video track**. In **Clips**, set **Beat** and choose a source. Press the current picture name to replace it with a photo, clip or Room camera. A **Scenes** clip plays the scene editor's film.
-3. Drag the middle of a clip to move it or an end to trim it. Shift-drag the right end to stretch. Shift-drag the middle to copy. Alt-drag to slip. The left and right keys move a quarter beat. Hold Shift to trim or Alt to slip.
-4. Set **Beat** inside the clip to split there. Overlap two clips and select the earlier one to crossfade. Warp points are pairs of timeline and source beats from the start, such as `[[2,1],[4,4]]`.
-5. In **FX**, choose a preset or add up to eight stages. Drag a numbered stage to move it, or focus it and press Alt with Left or Right. Drag its colored handle on the picture. The colored line shows the range of motion. **Wet** mixes the result with the previous stage or an earlier numbered one.
-6. In **Output**, move the layer up or down. Set its position, size, rotation, opacity and blend. The first track is the background. The shape applies to the whole movie.
+To try the controls on a film:
+
+1. Open *Light Wheel*, press **Play** and choose the **Wheel** track.
+   The lights fold into seven wedges. After eight beats you see the drum wheels.
+2. Mute **Rings** to see the camera alone.
+3. Choose **Add track** and **Video track**.
+4. In **Clips**, set **Beat** and choose a source.
+   Press the picture name to replace it with a photo, clip or Room camera.
+5. In **FX**, add a stage and drag its colored handle on the picture.
+   **Wet** blends the result with the previous stage or an earlier one.
+6. In **Output**, set the layer order, position, size, rotation, opacity and blend.
+   The first track forms the background.
+
+Drag a clip to move it or an end to trim it. Shift-drag the right end to stretch or the middle to copy. Alt-drag to slip. Left and Right move a quarter beat. Hold Shift to trim or Alt to slip.
+
+Set **Beat** inside a clip to split it. Overlap two clips and select the earlier one to crossfade. Warp points pair timeline beats with source beats, as in `[[2,1],[4,4]]`.
+
+Each track takes up to eight stages. Drag a stage to move it or focus it and press Alt with Left or Right.
 
 ### Signals and motion
 

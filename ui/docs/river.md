@@ -1,7 +1,7 @@
 # River
 <!-- tutorial -->
 
-RIVER is the song that opens when STELLATE starts for the first time. This tutorial shows how the song is built, and makes a short song of the same shape with four tracks of its own.
+Listen to RIVER to hear how the parts fit. Build a shorter version on four tracks.
 
 ## What you make
 

@@ -10,13 +10,13 @@ Put a cello wave on a green tube, measure the pitch with two cursors and send th
 
 ## Before you start
 
-Use an empty track so the Table can supply its own notes. On a track that already has notes, the instrument plays those instead.
+Choose an empty track to hear the example. A track with notes plays them instead.
 
 ## Find the tube
 
-Open **Bowed wave** in the Table. Press **Play**. Select the green tube and choose **Oscilloscope**. The cord from the cello lets you see its sound. You can unplug it without silencing the cello.
+In **Room**, open **Bowed wave**. Press **Play**. Select the green tube and choose **Oscilloscope**. The cord from the cello lets you see its sound. You can unplug it without silencing the cello.
 
-The Table follows the recorded song. Press **Live** on its panel to see a note as you play it by hand. The clip keeps following the song.
+The scope follows the song. Press **Live** on its panel to see a note as you play it by hand. The clip keeps following the song.
 
 You can also choose **Oscilloscope** from a track or bus menu, the mixer menu for the Main strip, or an effect menu. That panel listens live. Close it with Escape. Tab moves between controls and the arrow keys turn a knob one step at a time.
 
@@ -42,7 +42,7 @@ Choose **Left against right** to draw A across and B up. Identical signals give 
 
 ## Put the tube in a film
 
-Choose the Table scope as a clip in the monitor, the video synth’s **In**, the Visual Lab or a film scene. A scope in slot 2 is called `scope:2`. The first picture can take a moment while the song plays through a measuring pass. Playback and film export use 25 pictures a second.
+Choose the Room scope as a clip in the monitor, the video synth’s **In**, the Visual Lab or a film scene. A scope in slot 2 is called `scope:2`. The first picture can take a moment while the song plays through a measuring pass. Playback and film export use 25 pictures a second.
 
 ## Where to go next
 

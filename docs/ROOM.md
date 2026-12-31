@@ -12,22 +12,19 @@ See [How it goes](#how-it-goes) for mixer behavior and [Synths in the room](ROOM
 
 ## Singers
 
-On the Singers shelf, choose Soprano, Mezzo-soprano, Alto, Tenor, Baritone, Bass or Choir. The bellows breathe with the phrase and the track-coloured collar follows the pitch. Choose **Near** to see the felt lips shape each vowel. Drag the mouth down to raise the voice level. Tap the bellows to hear the body ring or drag across them to set the resonance. With reduced motion, only the mouth moves.
+Open **Add** and choose **Singers**. The bellows follow the phrase. The collar shows the track color and follows the pitch. Choose **Near** to see the lips move.
 
 When you bring a song into the Room, the leading voice layer chooses the figure. Changing Bass to Tenor shortens and narrows the brass throat at the same seat. See [Singing bodies](SINGING-ROBOTS.md) for timing, damage and saved songs.
 
 ## How it goes
 
-**Who plays.** A thing is played by the track that stands at it: one track at one thing. A second hand plays into that track, as on any
-piano. By hand, by a roll or by a machine it is played whoever stands there. With no track it only listens, and the room's pair hears it.
-Every player has their own keys, three pedals, bend and loudness. The notes of the room's own track go to the chosen thing, as before, if
-nobody else stands there.
+**Who plays.** One track plays each seated instrument. Route another track into the first to share it. You can also play by hand, with a roll or with a machine. The Room track plays the selected object if it has no player.
 
 **Mute and solo.** Muting a player stops the performance at its source. Closing the near microphone alone would still let other instruments hear the player. A muted instrument can still resonate into the stereo pair. Solo a player to hear that performance through its near microphone and the pair. Solo the Room to keep all players active and hear only the pair.
 
-**Listen.** Tap a microphone or open Walls & air. **Direct** plays the Arrange mix. **Microphones** adds the stereo pair and the reflections from the walls. Use `room.listen direct=true` in SPL to choose Direct and `room.listen direct=false` to return to Microphones. The switch is saved in the song and can be undone.
+**Listen.** Open **Walls & air**. Choose **Direct · Arrange mix** to hear the mix from Arrange. Choose **Mics · Add room sound** to hear the pair and the reflections. The song saves this choice. In SPL, use `room.listen direct=true` or `room.listen direct=false`, respectively.
 
-**DRY · ROOM** controls the balance in Microphones. At the left you hear the close sound alone. At the right the room microphones and reflections are strongest. A song keeps its close sound throughout the range. Move the pair right up to a player to use those microphones for the close sound. A seated track keeps its stereo signal on its own strip. For objects played by the Room itself, the slider fades from the close microphone 30 cm away to the pair alone. A string carries sound to its destination once.
+**Room air** sets how much of the pair you hear. A seated track keeps its close signal on its own strip. For objects the Room plays itself, the slider fades from the close microphone to the pair.
 
 **Processing order.** The engine processes the Table track first. `Band::source` hands a seated performance to the physical model when you prepare the instrument, change a part or throw it. The two sounds fade across while the engine matches their levels. Restore the instrument to hear the patch again. Blows and sympathetic vibrations can still sound between notes.
 
@@ -68,8 +65,8 @@ heard by the others.
 
 Two lists in the Room's state, in sixteenths of its own round (`bars`):
 
-- `flings`: `[when, what, x, y, z, vx, vy, vz, turns x, y, z]`, at most 512 per round (`MOST_FLINGS` in `src/stellate88/table/Thing.h`). What: brick, ball, coin, mallet, axe, shot, 0 to 5. Centimetres and
-  centimetres a second. It is thrown as a hand would throw it, and it belongs to the round: a jump into the middle finds the same things
+- `flings`: `[when, what, x, y, z, vx, vy, vz, turns x, y, z]`, at most 512 per round (`MOST_FLINGS` in `src/stellate88/table/Thing.h`). What: brick, ball, coin, mallet, axe, shot, 0 to 5. Centimeters and
+  centimeters a second. It is thrown as a hand would throw it, and it belongs to the round: a jump into the middle finds the same things
   broken, and the next round begins whole.
   For an instrument, use `100 + slot`. Three nulls for the place mean it leaves its stand.
   With a starting place it waits out of sight there until launch.
@@ -83,13 +80,13 @@ A start may have `parts: [8, 8, 6]`: its players' notes are then cut into a scen
 
 ## The arrangement in the room
 
-The top bar offers Arrange, Room, Canvas and Map. Switching views keeps the selected track, playback and solo state. Use `#song` for the arrangement, `#room/in` for the Room and `#map` for the Map. See [the surface](SURFACE.md) for navigation.
+The view bar offers Arrange, Notation, Room, Canvas and Map. Switching views keeps the selected track, playback and solo state. Use `#song` for the arrangement, `#room/in` for the Room and `#map` for the Map. See [the surface](SURFACE.md) for navigation.
 
 `stand.all` gives every track that has none yet a place, in one step:
 
-- A rack or a drum machine stands as itself, with its knobs, on a stand that puts its panel at the hands; its loudspeaker is on one too. A track with one modelled sound that has a body here stands at that body. Any
+- A rack or a drum machine stands as itself, with its knobs, on a stand that puts its panel at the hands; its loudspeaker is on one too. A track with one modeled sound that has a body here stands at that body. Any
   other track stands at a loudspeaker on a stand (kind `speaker`) and keeps its own sound, untouched.
-- Like stands with like, in this order: drums, mallets, brass, winds, keys, guitars, strings, voices, machines. Up to six metres of them
+- Like stands with like, in this order: drums, mallets, brass, winds, keys, guitars, strings, voices, machines. Up to six meters of them
   stand in one shallow arc. More stand in staggered rows, the machines in front.
 - The desk uses the song's faders. Unity is at the top (100). A seated instrument starts at 50% LOUD or LEVEL. The pair follows each player's fader and returns on the Room channel.
 
@@ -97,7 +94,7 @@ The Room holds 64 things. Run `S88_ENGINE_DIR=build/engine node tools/room-stead
 
 ### Which models have a body
 
-236 models across 19 families are defined in `ui/model.js` (`M.KINDS`). Every General MIDI program (0 to 127) now maps to one of the 80 unique Room bodies listed in `ui/table/gm-room.json` (with `toBuild` empty), including `pedal-harp`, `tubular-bells`, `concert-vibraphone`, singing bodies (`singer`, `baritone`, `choristers`, `giant`, `kettle`, `automaton`, `robot`), and acoustic models for winds, brass, guitars, keys, mallets, strings, and drums.
+The 237 models across 19 families in `ui/model.js` describe sound sources. The 128 General MIDI programs share 80 unique Room bodies. See [the program map](../ui/table/gm-room.json) for each assignment.
 
 | Family | Models | Example bodies in the Room |
 |---|---|---|
@@ -106,9 +103,9 @@ The Room holds 64 things. Run `S88_ENGINE_DIR=build/engine node tools/room-stead
 | Guitars, lutes, plucked strings (`GUITAR`) | 35 | guitar, nylon-guitar, steel-guitar, electric-guitar, overdriven-guitar, banjo, sitar, koto, shamisen, dulcimer, finger-bass, fretless-bass, upright-bass |
 | Struck, and keys (`STRUCK`) | 18 | clav, clavkeys, celesta, glockenspiel, marimba, xylophone, concert-vibraphone, tubular-bells, music-box, kalimba, tine-piano, harpsichord |
 | Bowed strings, reeds, skins, percussion (`PHYS`) | 52 | cello, violin, viola, double-bass, fiddle, pedal-harp, accordion, harmonica, bagpipe, kick, snare, melodic-tom, taiko, woodblock, steel-pan |
-| Hands and gongs (`HAND`) | 18 | applause-hands, breath-mouth, crash, agogo |
+| Hands and gongs (`HAND`) | 19 | applause-hands, breath-mouth, crash, agogo |
 | Piano (`PIANO`) | 1 | piano, upright-piano, electric-grand |
 | Synthesis and other families (12 `M.KINDS`: `ADD`, `SPECTRA`, `VECTOR`, `SPLICE`, `SHAPER`, `FORMANT`, `CHAOS`, `FM6`, `FM4`, `BUILT`, `NET`, `WILD`) | 80 | synth, tonewheel-organ, pipe-organ, harmonium, speaker |
 | Voices | | singer, baritone, choristers, giant, kettle, automaton, robot |
 
-Additional GM program mappings use `ui/table/gm-room.json` (for example `bird`, `blast-barrel`, `conch`, `crotales`, `fret-hand`, `helicopter`, `orchestra-box`, `telephone`). Unmatched tracks stand at a `speaker` until a dedicated body is built (docs/INSTRUMENTS.md).
+Additional GM program mappings use `ui/table/gm-room.json` (for example `bird`, `blast-barrel`, `conch`, `crotales`, `fret-hand`, `helicopter`, `orchestra-box`, `telephone`). A track without a matching body plays through a speaker.

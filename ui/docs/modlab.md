@@ -68,7 +68,7 @@ Choose **Parts** to build a chain of up to eight letters.
 
 ## Preset folders
 
-Open the preset name to browse 37 presets. Use the arrows to step through sounds while the same phrase plays.
+Press the preset name to browse. Use the arrows to compare sounds on the same phrase.
 
 Table: A starting point in each Modlab folder
 

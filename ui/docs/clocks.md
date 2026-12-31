@@ -217,7 +217,7 @@ def picture_(clocks, many, hour, errors)
   end
   motion.at value=0
   video.track action="add" name="Drawing 1"
-  let layer = song.videoLab.next - 1
+  layer = song.videoLab.next - 1
   video.clip action="add" track=layer source="drawing:1" length=64
   video.set address=f"vid.lab.{layer}.blend" value="screen"
 end

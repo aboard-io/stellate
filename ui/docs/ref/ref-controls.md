@@ -140,7 +140,7 @@ Table: The track menu
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Edit sound…** | Button | Opens the layers of the sound in the NEURON room. |
+| **Edit sound…** | Button | Shows the editor for this track. |
 | **Replace instrument…** | Button | Opens the Library at the left, to put another sound on the track. |
 | **Find similar sounds** | Button | Lists the sounds of the Library that are nearest to this one. |
 | **MIDI to…** | Button | Sends the notes of the track to another track’s instrument. |
@@ -1102,85 +1102,17 @@ Table: Notation
 
 ## The NEURON room
 
-Builds a sound from up to four voices, blends them, and lets one thing move another.
+This old address shows one button. The selected track determines which editor opens.
 
 Open it at [`#room:neuron/in`](#room:neuron/in).
-
-Table: The NEURON room. The shapes
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **A shape** | Points | The Envelope and the Filter are drawings. Drag their points, or press the name: that lays out the settings under it. |
 
 Table: The NEURON room
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **The sound** | One for each pad, or none | Chooses the drum that you shape. A sound with no pads does not have it. |
-| **Start from a recipe** | Button | Shows ready sounds to begin from. |
-| **Hear it** | Button | Plays the sound. |
-| **Keep as my own** | Button | Keeps the sound in the library, under Sounds. |
-| **Pad** | 8 choices | Chooses the drum, on a drum track. |
-
-Table: The NEURON room. Blend
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **On** | ON, OFF | Mixes the voices by the place of the point. With it off, each voice is at its own level. |
-| **Goes round** | ON, OFF | Lets two waves carry the point round. |
-| **Blend of the voices** | X and Y | Holds the point. The nearer it is to a corner, the louder that voice. |
-| **A voice** | ON, OFF | Chooses the voice. |
-| **Add voice** | Button | Adds a voice, up to four. |
-
-Table: The NEURON room. Each voice
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **More** | Button | Opens the rest of the controls of the box, and Less closes them. |
-| **Change** | Button | Chooses another thing to make the sound with. |
-| **Take it out** | Button | Takes the voice out of the sound. |
-| **Place** | X, Y and Z | Chooses the place in a set of waves. |
-| **Level** | 0 to 100 | Sets the level of the voice. |
-| **Fine tune** | -100 to 100 cents | Tunes the voice a little. |
-| **Touch** | 0 to 100 | Sets how much louder a hard note is. |
-
-Table: The NEURON room. All voices
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **Bright** | 0 to 127 | Opens and closes the filter that all the voices go through. |
-| **Edge** | 0 to 127 | Adds a peak where the filter cuts. |
-| **Sweep** | -127 to 127 | Opens or shuts the filter as each note starts. |
-| **Drive** | 0 to 127 | Pushes the voices into the filter. |
-| **Width** | 0 to 100 | Sets how far apart the notes stand. |
-| **Follow** | 0 to 100 | Opens the filter more for high notes. |
-
-Table: The NEURON room. Movement
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **Wave** | Button | Adds a slow wave. Drag it to what it should move. |
-| **Path** | Button | Adds a walk through a cube of waves, or about the sound. |
-| **Loudness** | ON, OFF | Shows the envelope of the loudness. |
-| **Sweep** | ON, OFF | Shows a free envelope, when the sound has one. |
-
-Table: The NEURON room. Loudness
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **Points** | ON, OFF | Draws the envelope as points, each with its own time and level. |
-| **Attack** | 0 ms to 60 s | Sets the time to full loudness. |
-| **Decay** | 0 ms to 60 s | Sets the time to the held level. |
-| **Hold** | 0 to 100 | Sets the loudness while you hold the note. |
-| **Release** | 0 ms to 60 s | Sets the time to silence after the key. |
-
-Table: The NEURON room. What moves what
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **Add** | Button | Adds a link from a thing that moves to a setting. |
-| **A link** | -100 to 100 | Sets how far the first thing moves the second. |
-| **Take it away** | Button | Takes the link out. |
+| **Open recording editor** | Button | Edit the recording on an audio track. |
+| **Open instrument face** | Button | Open the panel of the instrument on the track. |
+| **Open Model Lab** | Button | Edit the sound on other tracks, including drums. |
 
 ## The Instrument room
 
@@ -1192,7 +1124,7 @@ Table: The Instrument room
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Shape it** | Button | Opens the NEURON room with the same sound. |
+| **Shape it** | Button | Shows the editor for this track. |
 | **The instrument** | Play | Plays the sound. A modeled instrument shows where it is struck, plucked or blown. |
 
 ## The Recording room

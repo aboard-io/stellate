@@ -49,7 +49,7 @@ Table: Keys that work everywhere
 | Command-Z, Command-Shift-Z | Take back a change, and make it again. |
 | Command-S, Command-Shift-S | Save the song, or save it under another name. |
 
-On Windows and Linux, use Control in place of Command.
+Use Control if your keyboard lacks Command.
 
 ## Moving through the places
 

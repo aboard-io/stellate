@@ -258,7 +258,7 @@ The keys play one track of it. To play another, click **FILE**, and select it un
 
 Each track has its own output jack. Use **CHIP**, **FM**, **SPEECH** or **DRUMS** to route it separately. A track with a cable in its jack is not in `OUT L` and `OUT R`.
 
-A Stellate 85 uses four of the 32 tracks that a song has. When fewer are free, it is not added, and a message says so.
+Stellate 85 needs four free tracks. When fewer are free, it is not added, and a message says so.
 
 On a phone, click **More**, then **All settings**, to see the screens as wide as the phone.
 
@@ -315,7 +315,7 @@ The effects, the equalizer and the level of the track do not change an output th
 
 ## Effects in a rack
 
-Every effect can stand in a rack as a module, with a knob for each of its settings.
+Use an effect module to process the rack. Use Looplab on the track.
 
 To put an effect in a rack:
 

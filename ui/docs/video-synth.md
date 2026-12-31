@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-Make a moving picture on the Table and play it with the notes of a song.
+In **Room**, play a moving picture with notes from the song.
 
 ## Purpose
 

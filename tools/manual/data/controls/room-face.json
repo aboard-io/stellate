@@ -10,7 +10,7 @@
   {
    "name": "Shape it",
    "range": "Button",
-   "about": "Opens the NEURON room with the same sound."
+   "about": "Shows the editor for this track."
   },
   {
    "name": "The instrument",

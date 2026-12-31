@@ -39,7 +39,7 @@ With the point selected, the left and right arrow keys move the cutoff. Up and d
 
 ## Preset folders
 
-Open the preset name to browse 45 presets. Use the arrows to step through sounds while the same phrase plays.
+Press the preset name to browse. Use the arrows to compare sounds on the same phrase.
 
 Table: A starting point in each Filterlab folder
 

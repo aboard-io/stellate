@@ -2,7 +2,7 @@
 
 <!-- language -->
 
-A control is a slider, a switch, a menu or another object that a script puts on the screen and reads. A panel is a list of controls. This chapter covers controls in a document cell, controls on a picture, and labels on a design.
+A panel lists the controls a script displays and reads. Try a slider in a document or on a picture.
 
 ## Where a script can make controls
 
@@ -256,12 +256,13 @@ use "controls"
 let size = slider("size", "Diameter", 8, 160, 80)
 let panel = [size]
 song.init
-motion.new bars=1
+motion.new slot=0 bars=1
 motion.add kind="OVAL" x=160 y=100 width=size.value height=size.value colour=6
-motion.air layer=0
+video.track action="add" name="Drawing"
+video.clip action="add" track=1 source="drawing:0" length=4
 ```
 
-Use the name `panel` for the list, so that the controls belong to the picture when the script is a file of the Library.
+Name the list `panel` to keep the controls with a Library picture.
 
 ## Limits
 

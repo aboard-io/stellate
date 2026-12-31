@@ -2,7 +2,7 @@
 
 <!-- language -->
 
-A recipe is a short script for one task. Each stands under the kind of work it does, with the problem first, then a cell that runs, then a note on how to change it. Every cell begins a song of its own, so each can be used alone.
+Each recipe solves one task. Run the example, then change it.
 
 To use a recipe on the open song, leave out `song.init` and the sounds, and change the track number. Tracks, patterns and steps are counted from 0.
 
@@ -554,7 +554,7 @@ end
 say song.tracks[3].inserts[0].p
 ```
 
-A track holds three inserts, and [`insert.add`](ref/cmd-insert.md#insert-add) stops the script when it is full. `k` counts the knobs from 0. [The list of inserts](ref/ref-inserts.md) names them.
+Use [`insert.add`](ref/cmd-insert.md#insert-add) to add an effect. Count settings from zero. See [Insert effects](ref/ref-inserts.md).
 
 ### Make room for the kick
 
@@ -725,7 +725,7 @@ Draw a disc that grows on each beat.
 use "neon"
 song.init
 song.bpm value=100
-motion.new bars=1 palette=[[1, 1, 1, 3], [2, 15, 4, 5]]
+motion.new slot=0 bars=1 palette=[[1, 1, 1, 3], [2, 15, 4, 5]]
 motion.bg value=1
 disc(160, 100, 60, 60, 2)
 for beat_ in 0..4
@@ -733,7 +733,8 @@ for beat_ in 0..4
   pose(beat_ * 4 + 3, 160, 100, 80, 0)
 end
 motion.at value=0
-motion.air layer=0
+video.track action="add" name="Drawing"
+video.clip action="add" track=1 source="drawing:0" length=4
 ```
 
 Times are in steps. The disc is large at the beat and shrinks until the next one. [Picture programs](spl-pictures.md) has the other shapes.

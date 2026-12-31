@@ -2,7 +2,7 @@
 
 <!-- start -->
 
-In **Arrange**, the bar runs across the top. The browser stands beside the tracks. The dock below them has five tabs.
+In **Arrange**, the bar runs across the top. The browser stands beside the tracks. The dock below them has four tabs.
 
 The instrument tab shows the instrument name, or the track name for drums and audio. On a phone it says **Sound**. Use **Tracks** and **Browser** to switch back to the song or Library.
 
@@ -65,7 +65,7 @@ Table: What a hand does in the song
 
 ## The editor
 
-The editor is the pane under the tracks. It keeps the height that you give it.
+The editor sits under the tracks. The bar beside its tabs holds the [LFOs](modulation.md).
 
 Table: The tabs of the editor
 
@@ -73,7 +73,6 @@ Table: The tabs of the editor
 | --- | --- |
 | **Clip** | [The notes](notes.md) of the chosen clip, or its recording. |
 | Instrument name or **Sound** | [The instrument](sound.md) and its controls. |
-| **Mods** | Sources that move controls on the track. |
 | **FX** | [Effects](effects-rack.md), equalizer and channel. Use the plus button to insert an effect. |
 | **Mix** | [A strip](mixing.md) for each track, bus and the Main strip. |
 
@@ -94,7 +93,7 @@ To open [the track menu](tracks.md#the-menu-of-a-track), click the three dots on
 
 A room takes the place of the song and the editor for one kind of work. The bar and the browser stay, so the song can play on. The cross at the right of the heading, or Escape, leads back to where you were.
 
-To open a room, choose **Studios** in the browser. Scroll to its name and select it. Many rooms also have a button at the place where you need them.
+Find rooms in **Studios** or use the links below. The **Room** view has its own shelf of instruments and machines.
 
 Table: The rooms
 
@@ -106,7 +105,7 @@ Table: The rooms
 | **Video** | [Cutting the video](video.md). | **Edit** in **Video** |
 | **Export** | [Sound, notes and video](exporting.md) as files. | **Export…** in the menu of the song |
 | **Score** | [The notes on staves](score.md). | Open **Clip**, then **View**. Choose **Show score**. |
-| **Neuron** | [The voices of a sound](models.md) and what moves them. | **Edit sound…** in the menu of the instrument, in the instrument tab |
+| **Open Model Lab** | Edit [a model](models.md). | **Edit sound…** on a model track |
 | **Instrument** | [A modeled instrument](models.md), drawn as it is. | |
 | **Recording** | [A recording](recording.md), at full size. | **Record and edit** on a clip |
 | **Chords** | [Chords](chords.md) for a whole part. | Choose **Chords** in the song menu. Open the three dots in the chord editor and choose **Fill the window**. |

@@ -95,7 +95,7 @@ on Undo and Redo, even after several edits have become one step.
 
 ## Make a menu, and controls for any hands
 
-`S88Menu` puts every command and every setting of the song at one place in one tree: `Track > Sound > Filter > Bright`. A page, the REPL's `help`, a menu on a small screen and a plug-in's parameters can all read it. It has no drawing in it.
+`S88Menu` lists commands by path. Try `Track > Sound > Filter > Filter type`. A page, the REPL's `help`, a menu on a small screen and a plug-in's parameters can all read it. It has no drawing in it.
 
     const N = window.S88Menu;
     N.list('Track > Sound');                                          // rows: the places under it, then what is there

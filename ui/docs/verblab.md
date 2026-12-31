@@ -44,7 +44,7 @@ To use a recorded room, set **Space** to **Impulse**. Under **Recording**, choos
 
 ## Preset folders
 
-Open the preset name to browse 49 presets. Use the arrows to step through sounds while the same phrase plays.
+Press the preset name to browse. Use the arrows to compare sounds on the same phrase.
 
 Table: A starting point in each Verblab folder
 
