@@ -7,6 +7,25 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const MOST = 12, STEP = 1.6;
 const GLIDE = 180; // ms that a step by a button or a key takes, as on the Map
 
+/** Coordinates in the drawing's own pixels, even when the page is scaled.
+ * @param {HTMLElement} box
+ * @param {(times:number)=>boolean} can
+ * @param {(times:number,x:number,x0:number,dy:number)=>void} move
+ * @param {HTMLElement} axis */
+function pinch(box,can,move,axis=box) {
+  return root.S88Pinch?.on(box,{can,
+    /** @param {number} times @param {number} x @param {number} y @param {number} x0 @param {number} y0 */
+    by(times,x,y,x0,y0) {
+      const r=axis.getBoundingClientRect();
+      if (!r.width) return;
+      const scale=axis.clientWidth/r.width || 1;
+      move(times,(x-r.left)*scale,(x0-r.left)*scale,(y0-y)*scale);
+    }});
+}
+/** Keep the time under the fingers, with old and new time per pixel.
+ * @param {number} first @param {number} x0 @param {number} x @param {number} before @param {number} after */
+const anchored = (first,x0,x,before,after) => first + x0*before - x*after;
+
 /** @param {any} g the page's helpers */
 function make(g) {
   const shown = new Set(), { U } = g;
@@ -23,16 +42,11 @@ function make(g) {
   };
   /** the zoom at which all of the song is seen in BOX: nothing goes further out */
   const whole = box => Math.min(1, g.zoomFor(box, g.bars()));
-  /** X of the window as px of the box, which is drawn larger whole for larger type (ui/surface.js) */
-  const inside = (box, x) => {
-    const r = box.getBoundingClientRect();
-    return (x - r.left) * (box.clientWidth / r.width || 1);
-  };
   /** the zoom K, with the bar that was at X0 px of the box at X now */
   function about(q, k, x, x0 = x, moving = true) {
-    const head = g.headWide(q.box), bar = U.from + (x0 - head) / g.barWide(q.box);
+    const head = g.headWide(q.box), before = 1 / g.barWide(q.box);
     U.zoom = clamp(k, whole(q.box), MOST);
-    U.from = clamp(bar - (x - head) / g.barWide(q.box), 0, last(q.box));
+    U.from = clamp(anchored(U.from,x0-head,x-head,before,1/g.barWide(q.box)), 0, last(q.box));
     draw(moving ? undefined : null);
   }
   /** A step that nobody's fingers make glides there. Another step meanwhile goes on from where this one was going, and a hand
@@ -75,15 +89,12 @@ function make(g) {
     shown.add(q);
     const { S88C: C, S88Pinch: Pinch } = root;
     const stops = [
-      Pinch.on(q.box, {
-        // (no further than all of the song: then the same gesture leaves for the map)
-        can: times => !!q.view() && (times > 1 ? U.zoom < MOST : U.zoom > whole(q.box) + 1e-6),
-        by(times, x, y, x0, y0) {
+      pinch(q.box, times => !!q.view() && (times > 1 ? U.zoom < MOST : U.zoom > whole(q.box) + 1e-6),
+        (times,x,x0,dy) => {
           still();
-          if (times !== 1 || x !== x0) about(q, U.zoom * times, inside(q.box, x), inside(q.box, x0));
-          if (y !== y0) q.down?.((y0 - y) * (q.box.clientWidth / q.box.getBoundingClientRect().width || 1));
-        },
-      }),
+          if (times !== 1 || x !== x0) about(q, U.zoom * times, x, x0);
+          if (dy) q.down?.(dy);
+        }),
       Pinch.keys(q.box, {
         step: way => C.exec('song.zoom', { by: STEP ** way }),
         all: () => C.exec('song.zoom', { by: 0 }),
@@ -106,5 +117,5 @@ function make(g) {
     moved(/** @type {object | null} */ q, /** @type {number} */ from) { still(); U.from = from; draw(q); },
   };
 }
-root.S88SurfaceBars = { make };
+root.S88SurfaceBars = { make, pinch, anchored };
 })(window);

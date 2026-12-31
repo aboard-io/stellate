@@ -179,7 +179,7 @@ function spelled(id) {
   return words[0].toUpperCase() + words.slice(1);
 }
 
-/** @typedef {Record<string, string|number|Date>} Args */
+/** @typedef {Record<string, string|number|Date|undefined>} Args */
 /** @param {string} id @param {Args} [args] @param {string} [attr] */
 function format(id, args, attr) {
   if (!english) return spelled(id);

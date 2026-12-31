@@ -29,21 +29,28 @@ W.S88DawMarks = g => {
   const has = t => { const tr = S().tracks[t]; return tr.mode === 4 || !!tr.free; };
   /** the clip that is open of a free track, or null */
   const free = t => { const { U } = g; return S().tracks[t].free && U.t === t && !U.shut && U.tab === 'sound' ? W.S88App.U.audio?.clip || 0 : null; };
+  /** @param {AudioComp} comp @param {number} width */
+  function compName(comp, width) {
+    const name = comp.name || msg('recording-takes'), both = name + ' · ' + comp.lanes.length;
+    return g.wideOf(both,11) <= width - 12 ? both : name;
+  }
   /** those of a row of the song, a bar `wide` px and the row `high` */
   function clips(t, wide, high) {
     const { U } = g, tr = S().tracks[t], bars = g.bars(), open = free(t), seenComps = new Set(), out = [];
     for (const q of clipsOf(t).filter(x => x.from < bars)) {
-      const w = Math.max(6, (Math.min(bars, q.to) - q.from) * wide - 2), c = h('canvas');
+      const w = Math.max(6, (Math.min(bars, q.to) - q.from) * wide - 2), c = document.createElement('canvas');
       const on = tr.free ? open === q.i : !U.bus && U.mark?.t === t && U.mark.i === q.i;
       const from = Math.floor(q.from) + 1;
       const compObj = q.comp ? (tr.comps || []).find(x => x.id === q.comp) : null;
+      const name = compObj?.name || q.name;
       c.width = Math.min(2048, Math.ceil(w * 2));
       c.height = Math.ceil((high - 10) * 2);
       q.draw(c, c.width, c.height);
       out.push(h('button', { type: 'button', class: 'clip4' + (q.comp ? ' comp-clip' : '') + (tr.mute ? ' off' : ''), 'data-k': `cl${t}.${q.i}`,
         'data-comp': q.comp || null,
-        'aria-pressed': String(on || !tr.free && !!g.TR?.hand.among({ t, i: q.i })), 'data-main': on ? '' : null, 'aria-label': msg('daw-clip-said', { name: q.name, track: g.nice(tr.name), bar: from }), title: q.name,
-        style: { left: q.from * wide + 1 + 'px', width: w + 'px', '--c': g.color(t) }, ...hears(t, q) }, c));
+        'aria-pressed': String(on || !tr.free && !!g.TR?.hand.among({ t, i: q.i })), 'data-main': on ? '' : null, 'aria-label': msg('daw-clip-said', { name, track: g.nice(tr.name), bar: from }), title: name,
+        style: { left: q.from * wide + 1 + 'px', width: w + 'px', '--c': g.color(t) }, ...hears(t, q) }, c,
+        !compObj && h('span', {class:'clip-title'}, name)));
       if (compObj && !seenComps.has(compObj.id)) {
         seenComps.add(compObj.id);
         const expanded = !!g.TR?.openComps?.has(t);
@@ -52,13 +59,15 @@ W.S88DawMarks = g => {
           e.stopPropagation();
           g.TR?.toggleComps?.(t);
         };
-        out.push(h('button', { type: 'button', class: 'comp-toggle', 'data-k': `clcomp.${t}.${compObj.id}`, 'data-comp': compObj.id,
-          'aria-expanded': String(expanded),
-          'aria-label': `${compObj.name || msg('recording-takes')} (${compObj.lanes.length})`,
-          title: compObj.name || msg('recording-takes'),
-          style: { left: q.from * wide + 3 + 'px', maxWidth: Math.max(44, w - 6) + 'px' },
-          onclick: toggle },
-        `${expanded ? '▾' : '▸'} ${compObj.name || msg('recording-takes')} · ${compObj.lanes.length}`));
+        const left = compObj.at / 16, end = Math.min(bars,left + compObj.len / 16);
+        const width = Math.max(0,(end-left)*wide-2);
+        // At smaller widths the track header still opens the lanes.
+        const button = width >= 44;
+        out.push(h(button ? 'button' : 'span', { class: 'comp-toggle', 'data-comp': compObj.id,
+          ...(button ? {type:'button','data-k': `clcomp.${t}.${compObj.id}`, onclick:toggle,
+            'aria-expanded':String(expanded),'aria-label':`${name} (${compObj.lanes.length})`} : {}),
+          title:name, style:{left:left*wide+1+'px',width:width+'px','--c':g.color(t)} },
+          h('span',{class:'clip-title'},compName(compObj,width))));
       }
     }
     return out;
@@ -98,6 +107,6 @@ W.S88DawMarks = g => {
         onclick: ev => W.S88DawFreeForm?.markerMenu(ev.currentTarget, at, g.paint) }, m.name || msg('surface-marker-mark')));
     }
   }
-  return { has, clips, free, ruler };
+  return { has, clips, free, ruler, compName };
 };
 })();

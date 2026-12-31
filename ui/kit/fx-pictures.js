@@ -75,11 +75,12 @@ async function fallback(u) {
     await loadProbe();
     const prog = u.type === 'USER' ? u.micro : root.S88Micro.PORTED[(m.FX_PICTURE_BY || {})[u.type] || u.type]; if (!prog) return { kind: 'none' };
     const ps = u.type === 'USER' ? null : m.INSERT_TYPES.find(q => q.name === u.type).params, d = root.S88Effect.probe(prog, ps ? u.p.map((v, i) => (ps[i] ? v * 100 / (ps[i].max || 100) : v)) : u.p, kind, { bpm: u.bpm });
-    if (kind === 'taps') return { kind, beats: d.beats, left: d.env, right: d.env, taps: d.taps.map(q => Math.min(d.env.length - 1, Math.round(q.t / d.beats * d.env.length))) };
-    if (kind === 'response') return { kind, hz: d.hz, curves: [d.db], beats: 0 };
-    if (kind === 'transfer') return d.scale === 'db' ? { kind: 'level', x: d.x, y: d.y } : { kind, x: d.x, y: d.y };
-    if (kind === 'cycle') return { kind, beats: d.beats, secs: d.beats * 60 / u.bpm, left: d.left, right: d.right };
-    return { kind, hz: [100, 10000], width: [d.width, d.width], pan: [d.pan, d.pan] };
+    if (kind === 'taps' && 'taps' in d) return { kind, beats: d.beats, left: d.env, right: d.env, taps: d.taps.map(q => Math.min(d.env.length - 1, Math.round(q.t / d.beats * d.env.length))) };
+    if (kind === 'response' && 'hz' in d) return { kind, hz: d.hz, curves: [d.db], beats: 0 };
+    if (kind === 'transfer' && 'x' in d) return d.scale === 'db' ? { kind: 'level', x: d.x, y: d.y } : { kind, x: d.x, y: d.y };
+    if (kind === 'cycle' && 'gain' in d) return { kind, beats: d.beats, secs: d.beats * 60 / u.bpm, left: d.left, right: d.right };
+    const width = 'width' in d ? d.width : undefined, pan = 'pan' in d ? d.pan : undefined;
+    return { kind, hz: [100, 10000], width: [width, width], pan: [pan, pan] };
   } catch (e) { return { kind: 'none' }; }
 }
 

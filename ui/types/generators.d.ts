@@ -144,7 +144,7 @@ interface S88TheoryShelfApi {
 
 interface S88L10nApi {
   card(id: string, fallback: string): string;
-  t(id: string, vars?: Record<string, string | number>): string;
+  t(id: string, vars?: Record<string, string | number | undefined>): string;
 }
 
 interface S88StylesApi {

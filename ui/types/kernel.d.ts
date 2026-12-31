@@ -50,18 +50,18 @@ interface LifeGrid { keys: number[]; rows: number; cols: number; step: number }
 type LifeSettings = Required<Omit<SubLifeData, 'cells'>> & { cells?: number[] };
 interface S88SubLifeApi {
   DEFAULTS: LifeSettings; ENDS: string[]; KEYS: string[];
-  of(u: Partial<Sub>): LifeSettings; ruleOf(t: string): string | null; isShape(t: string): boolean;
+  of(u: Partial<Sub>): LifeSettings; ruleOf(t: unknown): string | null; isShape(t: string): boolean;
   grid(s: SongData, drum: boolean, u: Sub, tr?: Track): LifeGrid; run(s: SongData, drum: boolean, u: Sub, tr?: Track): { l: LifeSettings; g: LifeGrid; run: LifeRun };
   asked(s: SongData, drum: boolean, u: Sub, a: Record<string, unknown>, tr?: Track): Record<string, unknown>; change(l: Partial<SubLifeData> | null | undefined, by: Record<string, unknown>): SubLifeData | null;
   pictureAt(u: Sub, plays: number): number; notesOf(s: SongData, drum: boolean, u: Sub, g: number, tr?: Track): Note[];
-  cellsFrom(s: SongData, drum: boolean, u: Sub, notes: Note[], joined: boolean, tr?: Track): number[]; rebase(s: SongData, drum: boolean, u: Sub, to: Partial<Sub>, tr?: Track): SubLifeData | undefined;
+  cellsFrom(s: SongData, drum: boolean, u: Sub, notes: Note[], joined: boolean, tr?: Track): number[]; rebase(s: SongData, drum: boolean, u: Sub, to: Partial<Sub>, tr?: Track): SubLifeData | null | undefined;
 }
 /** ui/os/doc/sub-types.js: the types of SUB, one entry each (its header says what an entry has) */
 interface SubTypeDef { id: SubTypeId; name: string; tip: string; own?: boolean; dock?: string; over?: string; field?: 'life'; schema?(b: any): any; enter?(x: any): Op[]; leave?(x: any): Op[]; notes?(s: any, drum: boolean, u: any, plays: number, tr?: Track): any[] }
 interface SubPass { plays: number; die: number[] }
 interface S88SubTypesApi { LIST: SubTypeDef[]; ids: SubTypeId[]; get(id: string): SubTypeDef | undefined; of(u: any): any; fields(b: any): { [k: string]: any }; bySection(s: Song): ((SubPass | null)[] | null)[] | null; grown(s: any, t: number, pat: any, sec: number): { at(pass: number): Note[]; forEach(visit: (notes: Note[], i: number) => void): void } | null }
 type SubTypeId = 'NOTES' | 'LINKS' | 'LIFE';
-interface Sub { type?: SubTypeId; life?: SubLifeData; panel?: SubPanel; s: number; len: number; lo: number; hi: number; sel?: number; vars: SubVar[] }
+interface Sub { type?: SubTypeId; life?: SubLifeData | null; panel?: SubPanel; s: number; len: number; lo: number; hi: number; sel?: number; vars: SubVar[] }
 type TransformParamValue = string | number | boolean;
 type TransformParams = Record<string, TransformParamValue>;
 interface TransformCell {
@@ -173,7 +173,7 @@ interface Track {
   lang?: string; vowel?: string; wordsFrom?: number;
   /** more than one note at a time on a track that sings, and the track whose echo or hum this one is (os/app/singers.js) */
   manyVoices?: ManyVoices; voiceOf?: number;
-  eq?: any; out?: number; vca?: number; free?: number; freeKind?: string; timeBase?: string; fps?: number; freeClips?: any[]; sendPre?: number[]; phase?: number; vid?: number; clips?: any[]; clock?: any;
+  eq?: any; out?: number | undefined; vca?: number; free?: number; freeKind?: string; timeBase?: string; fps?: number; freeClips?: any[]; sendPre?: number[]; phase?: number; vid?: number; clips?: any[]; clock?: any;
   /** the inputs and outputs, and the plug-ins the track keeps (os/app/host-io-commands.js) */
   arm?: number; monitor?: string; inputBus?: number; outputBus?: number; cueSend?: number[]; extPlugins?: ExtPlugin[]; joins?: LabJoin[];
 }
@@ -600,7 +600,34 @@ interface S88PieceApi {
 declare var S88Piece: S88PieceApi;
 declare var S88PieceChords: Pick<S88PieceApi, 'findChords' | 'withChords'>;
 /** the command-graph package as a plain script (tools/atlas-vendor.mjs) */
-declare var S88CommandGraph: typeof import('../lib/command-graph/index.js');
+interface S88HelpEntry {
+  id: string;
+  owner: string;
+  name: string;
+  keys: readonly string[];
+  command: {
+    readonly doc: string;
+    readonly label: string;
+    readonly input: { type: string; properties: Record<string, object>; required?: string[] };
+    words?: string[] | undefined;
+    examples?: { say: string; args: CommandArgs }[] | undefined;
+    next?: CommandSpec['next'];
+    spares?: string[] | undefined;
+    goes: boolean;
+    needs: (ctx: CommandCtx, args: CommandArgs) => unknown[];
+  };
+}
+interface S88HelpSource {
+  readonly registry: { readonly commands: { get(id: string): S88HelpEntry | undefined; values(): S88HelpEntry[] } };
+  can(command: string, args?: CommandArgs): true | string;
+  context(): CommandCtx;
+  heard(f: (q: CommandAsked) => void): () => void;
+  readonly parts: { name: string; hints: (ctx: CommandCtx) => CommandHint[] }[];
+}
+declare var S88CommandGraph: Omit<typeof import('../lib/command-graph/index.js'), 'createHand' | 'createHelp'> & {
+  createHand(o?: { heard?(f: (q: CommandAsked) => void): unknown; goes?(command: string): boolean; log?: number }): CommandHand;
+  createHelp(source: S88HelpSource, o?: { start?(ctx: CommandCtx): readonly CommandHint[] }): CommandHelp;
+};
 /** ui/os/doc/cells.js: the clips of a track where they are on the bars */
 declare var S88CellMusic: {
   reader(s: Song, t: number, src: ClipMusic, when: SubPass): (from: number, to: number) => { q: Note; quiet: boolean; id: number; x: number }[];

@@ -1,8 +1,8 @@
 // Made by tools/net_units.mjs from the engine's net.units and net.library: change a unit in src/stellate88 and run it again.
 (function () {
 'use strict';
-const root = /** @type {any} */ (typeof window !== 'undefined' ? window : globalThis);
-/** every input there is: [name, unit, lo, hi, def, audio, log, tip] */
+const root = typeof window !== 'undefined' ? window : globalThis;
+/** every input there is: [name, unit, lo, hi, def, audio, log, tip] @type {[string, string, number, number, number, number, number, string][]} */
 const IN = [
   ["tune","semitones",-2,2,0,0,0,""],
   ["bend","semitones",-12,12,0,0,0,"The pitch wheel"],
@@ -1482,9 +1482,9 @@ const IN = [
   ["p5","",0,100,0,1,0,"A setting"],
   ["p6","",0,100,39,1,0,"A setting"]
 ];
-/** every output: [name, tip] */
+/** every output: [name, tip] @type {[string, string][]} */
 const OUT = [["out",""], ["env","The envelope"], ["lfo","The slow oscillator"], ["sub","The sub by itself"], ["at","Where the filter is, 0 to 1"], ["free","The modulating oscillator, a sine"], ["locked","The digital operator"], ["arm_free","How long the free hand is, in radians"], ["arm_locked","How long the locked hand is"], ["turn","Where the free hand has got to, 0 to 1"], ["glow","How far the gate is open, or the bell still rings"], ["note","What it is tuned to, in octaves over 1 Hz"], ["left",""], ["right",""], ["line","The ring by itself"], ["behind","The second line by itself"], ["level","How loud the ring is"], ["pails","How many there are now, in doublings"], ["clock","Its clock, in octaves over 1 kHz"], ["lets_out","What the second half of the compander multiplies by"], ["sway","Where the sway is"], ["gap","How far behind the second line is, in seconds"], ["osc3","Oscillator 3 by itself"], ["env1","Envelope 1"], ["env2","Envelope 2"], ["sound","The crowd, one side"], ["other","The other side"], ["at_x","Where the point is, across"], ["at_y","Where the point is, up the sheet"], ["at_z","How high the sheet is"], ["sound","The coil on the wall"], ["chip","CHIP by itself: while a cord is here it is not in the rest"], ["fm","FM by itself, as CHIP"], ["speech","SPEECH by itself, as CHIP"], ["drums","DRUMS by itself, as CHIP"], ["left","The mixer, left"], ["right","The mixer, right"], ["preamp",""], ["follower",""], ["ring","The ring modulator"], ["saw1",""], ["square1",""], ["triangle2",""], ["saw2",""], ["sine2",""], ["pulse2",""], ["saw3",""], ["pulse3",""], ["vcf","The filter"], ["adsr",""], ["ar",""], ["vca","The amplifier"], ["springs",""], ["keys","The keyboard, 0 volts at middle C"], ["gate",""], ["trigger",""], ["hiss","The noise"], ["inv_1",""], ["inv_2",""], ["lagged",""], ["held","The sample and hold"], ["clock",""], ["way_c","A or B, by turns"], ["way_a","C, half the time"], ["way_b","C, the other half"], ["pitch","The tongue it plucked last, in octaves from middle C"], ["gate","Up for half a sixteenth at each pluck"], ["drum","And at each blow of the hammer"], ["sound","What reaches you"], ["force","The blow"], ["turn","A ramp down for each stroke"], ["force","The push of the teeth"], ["turn","A ramp for each turn"], ["sound","Its left side"], ["other","Its right"], ["walk1","Where the first walker is: 1 is 38 ms behind"], ["walk2",""], ["walk3",""], ["osc_b","Oscillator B by itself"], ["sound","The rack"], ["other","Its right side"], ["out.1","What its SEND of that number says"], ["out.2","What its SEND of that number says"], ["out.3","What its SEND of that number says"], ["out.4","What its SEND of that number says"], ["out.5","What its SEND of that number says"], ["out.6","What its SEND of that number says"], ["out.7","What its SEND of that number says"], ["out.8","What its SEND of that number says"], ["one","The first by itself"], ["two","The second"], ["three","The third"], ["gate1","How far the first's gate is open"], ["gate2",""], ["gate3",""], ["beat","Where it is in the beat"], ["sung2","How far the second is from the first in what it sings, in semitones"], ["sung3",""], ["around","Where the strength has got to on its way round, 0 to 1"], ["force","Its push"], ["sound",""], ["op1","Operator 1 by itself"], ["op2","Operator 2 by itself"], ["op3","Operator 3 by itself"], ["op4","Operator 4 by itself"], ["op5","Operator 5 by itself"], ["op6","Operator 6 by itself"], ["sound","What it gives the air"], ["folds","A ramp for each opening of the folds"], ["hp_at","Where the high-pass is, 0 to 1 over ten octaves"], ["lp_at","Where the low-pass is"], ["env","Envelope 2"], ["high","After the first jaw"], ["first","The first comb by itself"], ["other","The second comb by itself"], ["loud1","How loud the first is"], ["loud2","How loud the second is"], ["note1","What the first is tuned to, in octaves over 1 Hz"], ["note2","What the second is tuned to"], ["wind","How much is being blown"], ["sound","The swarm, one side"], ["breath","Its breath, 0 to 1 and over"], ["pull","Its other muscle, -1 to 1"], ["low","The lower key"], ["high","The upper key"], ["env","The first envelope"], ["step","The last throw"], ["step_a","The first row's step"], ["step_b","The second row's step"], ["beat1","Ring 1 came round"], ["beat2","Ring 2 came round"], ["beat3","Ring 3 came round"], ["beat4","Ring 4 came round"], ["env","The filter's envelope"], ["loud","The loudness's"], ["pad1","The pad by itself: while a cord is here it is not in the rest"], ["pad2","The pad by itself: while a cord is here it is not in the rest"], ["pad3","The pad by itself: while a cord is here it is not in the rest"], ["pad4","The pad by itself: while a cord is here it is not in the rest"], ["pad5","The pad by itself: while a cord is here it is not in the rest"], ["pad6","The pad by itself: while a cord is here it is not in the rest"], ["pad7","The pad by itself: while a cord is here it is not in the rest"], ["pad8","The pad by itself: while a cord is here it is not in the rest"], ["pad9","The pad by itself: while a cord is here it is not in the rest"], ["pad10","The pad by itself: while a cord is here it is not in the rest"], ["pad11","The pad by itself: while a cord is here it is not in the rest"], ["pad12","The pad by itself: while a cord is here it is not in the rest"], ["pad13","The pad by itself: while a cord is here it is not in the rest"], ["pad14","The pad by itself: while a cord is here it is not in the rest"], ["pad15","The pad by itself: while a cord is here it is not in the rest"], ["pad16","The pad by itself: while a cord is here it is not in the rest"], ["cam","Which cam"], ["blow","The loudness's blow"], ["pitch_blow","The pitch's"], ["filter_blow","The filter's"], ["osc4","Oscillator 4 by itself"], ["osc3","The third oscillator"], ["bridge","The force on the bridge"], ["contact","Its speed where it is played"], ["rim","Its speed at the mount"], ["bell","What it gives the air"], ["mouth","The pressure at the closed end"], ["sound","The strings on the board, one side"], ["other","The other side, for a model that is stereo by itself"], ["force","The friction on what it plays"], ["flow","The air through it"], ["gap","How open it is"], ["push","The jet's pressure"], ["sound","One side"], ["force",""], ["sound","The effect, its left side"]];
-/** [name, tip, life, heard, slots, its inputs, its outputs, its ports: [name, domain, role, tip]] */
+/** [name, tip, life, heard, slots, its inputs, its outputs, its ports: [name, domain, role, tip]] @type {[string, string, string, number, number, number[], number[], [string, string, string, string][]][]} */
 const LIST = [
   ["basement","One oscillator and what is under it: a saw, a pulse and a sub that is counted, not tuned, on a slider each","player",1,9,[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27],[0,1,2,3,4],[]],
   ["bellwether","Two hands on one clock: a west-coast complex oscillator, whose free hand turns, and digital FM, whose hand is locked to the key","player",1,8,[28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,25,48],[0,5,6,7,8,9,10,11],[]],
@@ -1765,7 +1765,7 @@ const LIST = [
   ["fx:WEATHER","One of the machine's effects","instrument",1,8,[1450,1451,1452,1453,1454,1455,1456,1457,1470,1471],[170,80],[]],
   ["fx:lab","One of the machine's effects","instrument",1,52,[1450,1451,1452,1453,1472,1455,1473,1474,1475,1476,1460,1461],[170,80],[]]
 ];
-/** the shipped patches */
+/** the shipped patches @type {NetLibraryPatch[]} */
 const LIBRARY = [
   {"v":2,"name":"BOWED STRING","slots":[{"unit":"bow"},{"unit":"string","level":0.6},{"unit":"body","level":4,"set":{"shape":5}}],"cables":[["note.press","bow.force",0.3],["knob.x","bow.force",0.4],["knob.y","string.place",0.3],["knob.z","body.size",0.4]],"joints":[["bow.hair","string.contact"],["string.bridge","body.mount"]]},
   {"v":2,"name":"REED CELLO","slots":[{"unit":"reed"},{"unit":"cello"}],"cables":[["note.press","reed.breath",0.3],["knob.x","reed.breath",0.3],["knob.y","reed.grip",0.6],["knob.z","reed.opening",0.5]],"joints":[["reed.mouth","cello.contact","turn"]]},
@@ -1777,8 +1777,19 @@ const LIBRARY = [
   {"v":2,"name":"PLAIN","slots":[{"unit":"osc","level":0.5}],"cables":[["knob.x","osc.shape",0.9],["knob.y","osc.tune",0.25]]},
   {"v":2,"name":"CELLO IN WOOD","slots":[{"unit":"cello","level":0},{"unit":"wood","level":1,"set":{"heard":0,"strings":0.4}}],"cables":[["cello","wood.push",1],["knob.x","wood.size",0.5],["knob.y","wood.strings",0.6],["knob.z","cello.place",0.5]],"joints":[["cello.bridge","wood.bridge"]]}
 ];
-const input = (/** @type {number} */ i) => { const [name, unit, lo, hi, def, audio, log, tip] = /** @type {any[]} */ (IN[i]); return { name, unit, lo, hi, def, audio: !!audio, log: !!log, tip }; };
-const by = new Map(LIST.map(q => { const [name, tip, life, heard, slots, i, o, p] = /** @type {any[]} */ (q);
-  return [name, { name, tip, life, heard: !!heard, slots, in: i.map(input), out: o.map((/** @type {number} */ k) => ({ name: OUT[k][0], tip: OUT[k][1] })), port: p.map((/** @type {any[]} */ x) => ({ name: x[0], domain: x[1], role: x[2], tip: x[3] })) }]; }));
+/** @param {number} i @returns {NetUnitInput} */
+const input = i => {
+  const row = IN[i];
+  if (!row) throw new Error('bad net input ' + i);
+  const [name, unit, lo, hi, def, audio, log, tip] = row;
+  return { name, unit, lo, hi, def, audio: !!audio, log: !!log, tip };
+};
+/** @param {number} k */
+const output = k => { const row = OUT[k]; return { name: row ? row[0] : '', tip: row ? row[1] : '' }; };
+/** @type {Map<string, NetUnit>} */
+const by = new Map(LIST.map(([name, tip, life, heard, slots, i, o, p]) => [
+  name,
+  { name, tip, life, heard: !!heard, slots, in: i.map(input), out: o.map(output), port: p.map(([pn, domain, role, ptip]) => ({ name: pn, domain, role, tip: ptip })) },
+]));
 root.S88NetUnits = { get: (/** @type {string} */ name) => by.get(name) || null, all: () => [...by.values()], library: LIBRARY };
 })();

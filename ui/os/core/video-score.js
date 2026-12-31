@@ -1,5 +1,5 @@
 // Written by tools/video-synth.mjs
-(function (/** @type {any} */ root) {
+(function (root) {
 root.S88VideoScore = {
  "modules": [
   [

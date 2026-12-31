@@ -27,7 +27,7 @@ function long(o) {
   return Math.ceil((at + least) / bar) * bar - at; // (bars longer than all that)
 }
 /** @typedef {{ left: number, all: number, part: number, go: boolean, spent: number, held: boolean, now: number, key: string }} Wait */
-/** @param {Wait | null} w @param {{ now: number, playing?: boolean, held?: boolean, edits?: any, pos?: number | null, loop?: number, bar?: number, bpm?: number, read?: number, heard?: boolean }} o @returns {Wait} */
+/** @param {Wait | null} w @param {{ now: number, playing?: boolean, held?: boolean, edits?: string | number | undefined, pos?: number | null, loop?: number, bar?: number, bpm?: number, read?: number, heard?: boolean }} o @returns {Wait} */
 function next(w, o) {
   // (not by the loop: a song that goes on into a part of another length would begin the wait again at each, and never end it)
   const on = !!o.playing, placed = on && o.pos != null, key = [on, placed, o.edits, o.bpm, o.bar].join(), fresh = !w || w.key !== key || w.held !== !!o.held || o.now - w.now > 1500; // (nobody asked for a while: the page was asleep, or something was being shown)

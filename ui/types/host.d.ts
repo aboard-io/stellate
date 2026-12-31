@@ -19,7 +19,7 @@ interface S88HostHandlers {
   say(text: string): void;
   now(): number;
   confirm(q: { title: string; text: string; ok?: string }, yes: () => void): void;
-  prompt(q: { title: string; text: string; value: string; max?: number; upper?: boolean }, answer: (v: string) => void): void;
+  prompt(q: { title: string; text: string; value: string; max?: number; upper?: boolean | undefined }, answer: (v: string) => void): void;
   frame(): number;
   gesture(): string | null;
   hidden(): boolean;

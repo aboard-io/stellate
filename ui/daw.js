@@ -465,6 +465,7 @@ function work(tab, box, only = '') {
     if (body && tr.mode === 4 && !tr.free && tr.clips?.length) return N.notes(body);
   }
   const color1 = color(U.t), body = h('div', { class: 'body' + (tab === 'notes' ? ' stack' : ''), 'data-scroll': tab, style: { '--c': color1, '--tint': tint(color1) } });
+  if (box.querySelector('.wave-editor')) window.S88DawClips.closeEditors(box);
   box.replaceChildren(body);
   if (tab === 'notes') N.notes(body);
   else {

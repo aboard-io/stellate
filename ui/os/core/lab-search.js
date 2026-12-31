@@ -51,7 +51,8 @@ M.labPart = (type,i) => {
   }
   if (type === 'FUZZLAB') p[9] = (i+1)*100/28;
   if (type === 'FILTERLAB') {
-    p[9] = [1,3,17][i]*100/57;
+    const mode = [1,3,17][i];
+    if (mode !== undefined) p[9] = mode*100/57;
     p[16] = 0;
     if (i === 1) p[3] = 85;
   }

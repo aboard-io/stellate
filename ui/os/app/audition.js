@@ -22,7 +22,8 @@ function grid(song,div) {
 // ------------------------------------------------------- heard, not written
 // Only the open room can. An edit or Undo replaces the source
 // object and retires it, even if the new pattern has the same name.
-let preview;
+/** @type {{owner:string,t:number,p?:number,pat?:Pattern,comp?:AudioComp,lane?:number,tuning:string,stays?:boolean,always?:boolean,play:(s:Song)=>Song,exportSong?:(s:Song)=>Song} | null} */
+let preview=null;
 function tuning(song,t) {
   const { key,scale,meter } = song;
   return [key,scale,meter?.num,meter?.den,song.tracks[t]?.div,song.tracks[t]?.mode,JSON.stringify(song.tracks[t]?.tuning || song.tuning)].join('/');
@@ -36,7 +37,7 @@ const recording = () => M.transport?.rec || M.rec || M.audioRec?.state || M.audi
  * of its own audition and leaves another room's alone. */
 function hold(owner, tried) {
   if (tried && !preview && recording()) return;
-  if (tried && (!tried.pat || M.song.tracks[tried.t]?.patterns[tried.p] !== tried.pat))
+  if (tried && !tried.comp && (!tried.pat || M.song.tracks[tried.t]?.patterns[tried.p] !== tried.pat))
     tried = null;
   if (!tried && preview?.owner !== owner) return;
   preview = tried && !recording() && (tried.always || !globalThis.document?.hidden)
@@ -45,9 +46,11 @@ function hold(owner, tried) {
 }
 // (ALWAYS: it is no room's, and goes on when the page is not seen: ui/os/app/yard-stand.js)
 // A room that STAYS on a pattern goes on through its edits and Undo: play() reads the song as it is then.
-function current({ t,p,pat,tuning:was,stays }) {
+/** @param {NonNullable<typeof preview>} tried */
+function current({ t,p,pat,tuning:was,stays,comp }) {
+  if (comp) return M.song.tracks[t]?.comps?.includes(comp) && !M.song.tracks[t].freeze;
   if (stays) return !!M.song.tracks[t];
-  return M.song.tracks[t]?.patterns[p] === pat && tuning(M.song,t) === was;
+  return p!=null && M.song.tracks[t]?.patterns[p] === pat && tuning(M.song,t) === was;
 }
 M.previewing = owner => !!preview && (!owner || preview.owner === owner);
 M.stopPreview = () => { if (preview) hold(preview.owner); };
@@ -80,5 +83,6 @@ A.audition = { nearest,scaleOf,grid,hold,
     const own = window.S88Doc.own();
     return preview?.owner === 'chalk' ? (preview.exportSong || preview.play)(own) : own;
   },
+  lane: (/** @type {string} */ id) => preview?.comp?.id === id ? preview.lane ?? -1 : -1,
   holds: owner => preview?.owner === owner };
 })();

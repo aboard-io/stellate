@@ -19,7 +19,7 @@ Object.assign(globalThis,{document:{getElementsByClassName:()=>[],createElement:
 for (const file of ['music-labels','kit/plain','kit/controls','daw-settings','daw-hands','daw-tracks','daw-voice']) need('../ui/'+file+'.js');
 
 /**
- * @typedef {{at:number, pitch?:number}} Clip
+ * @typedef {{at:number, pitch?:number,formant?:number,formantKeep?:number}} Clip
  * @typedef {{arm?:number,monitor?:string,clips:Clip[]}} Track
  * @typedef {{openClip(c:object):void,hand:{clips(t:number):object[],keys(e:object):boolean}}} Timeline
  * @typedef {{acts:Node[],sections:[{body():Node,list:Node[]}]}} Card
@@ -177,11 +177,31 @@ test('7. Real level and pitch sliders cover clip.set and keep cents through one 
   assert.equal(row().clips[0]?.pitch,36.25);
 });
 
+test('Recording formant control, pitch preservation and Tune notes use this clip',()=>{
+  const {find,press,U}=river();
+  assert.ok(find('rec.open').querySelectorAll('canvas').length);
+  C.exec('clip.set',{k:0,set:{pitch:2}});
+  Doc.seal();
+  Reflect.get(find('rec.formant.8.0'),'put')(-3,'slide');
+  assert.equal(row().clips[0]?.formant,-3);
+  press('rec.keep');
+  assert.equal(row().clips[0]?.formantKeep,1);
+  Doc.undo();
+  assert.ok(!row().clips[0]?.formantKeep);
+  Doc.undo();
+  assert.ok(!row().clips[0]?.formant);
+  press('rec.tune');
+  assert.equal(U.tab,'notes');
+  assert.equal(U.tuneClip,t);
+});
+
 test('10. Empty recordings offer each action once',()=>{
   const {card}=river();
   C.exec('track.add',{mode:4});
   const empty=card(M.song.tracks.length-1);
-  assert.equal(empty.acts.length+empty.sections[0].body().querySelectorAll('button').length,2);
+  const buttons=empty.sections[0].body().querySelectorAll('button');
+  assert.deepEqual(buttons.map(n=>n.dataset.k),['rec.go','rec.room','rec.replace']);
+  assert.equal(empty.acts.length,0);
 });
 
 test('11. Plain renders no trailing zeros after switching reverse and mute off',()=>{

@@ -9,6 +9,7 @@ A.pictureLanes = bars => W.S88PictureView.lanes(bars);
 const Labels = W.S88MusicLabels, Chapter = W.S88Chapter;
 const { h, icon, closeMenu } = P;
 const $ = q => document.querySelector(q), S = () => M.song, KM = () => W.S88Keymaps;
+/** @param {string} id @param {CommandArgs} [args] */
 const exec = (id, args) => W.S88C.exec(id, args);
 const phone = () => innerWidth / type() < 821;
 
@@ -27,7 +28,7 @@ const ROOM_ICONS = { remix: 'grid16', decks: 'clipSpin', compose: 'pencil', harm
 const roomList = () => Object.entries(W.S88Rooms.LIST).filter(([, r]) => !r.lessons && !r.gone?.()).map(([key, r]) => ({ id: 'room:' + key, name: r.name }));
 /** all there is to go to. Studios, racks and lessons are there once the library is read, and chapters once the manual is */
 function everything() {
-  const shelf = id => B.shelves.find(s => s.id === id)?.families || [], F = W.S88LibraryFamilies;
+  const shelf = (/** @type {string} */ id) => B.shelves.find((/** @type {{ id: string }} */ s) => s.id === id)?.families || [], F = W.S88LibraryFamilies;
   const { video, world, experiments } = F.studios(shelf('studios'), roomList());
   const racks = F.rackGroups(shelf('racks'));
   g.photographed = new Set(shelf('racks').map(f => f.items[0]?.id));
@@ -321,6 +322,11 @@ function work(region, thing) {
   if (tab === 'lines') return lines(region, thing);
   const box = pane(region, 'draw'), over = h('div', { class: 'over-draw' }), view = tab === 'notes' ? g.notesView() : Where.cards(g, box, () => g.paint());
   region.append(over);
+  function releaseAudio() {
+    if (!box.querySelector('.wave-editor, .rec-wave')) return false;
+    W.S88DawClips.closeEditors(box);
+    return true;
+  }
   return body(box, () => {
     // (while it closes, or another takes its place, it is not the one that is chosen)
     if (!shows(thing.id)) return;
@@ -355,7 +361,10 @@ function work(region, thing) {
     const was = g.MX.says();
     g.MX.draw(box);
     if (g.MX.says() !== was) dock?.paint();
-  }, { id: thing.id, view, region, close() { if (region.contains(W.S88FxFace.now?.el)) W.S88FxFace.close(); } });
+  }, { id: thing.id, view, region, close() {
+    releaseAudio();
+    if (region.contains(W.S88FxFace.now?.el)) W.S88FxFace.close();
+  } }, releaseAudio);
 }
 
 /** an effect opens in the place it is in, over its neighbours there, and nowhere else */

@@ -24,13 +24,25 @@
 'use strict';
 const M = window.S88, Host = window.S88Host, O = window.S88Ops, S = window.S88Schema, Doc = window.S88Doc, E = window.S88Edits;
 const U = window.S88State.U;
-const C = window.S88C = /** @type {S88CApi} */ ({});
+// The registry and the app are populated in place as their files load.
+/** @type {{ S88C: Partial<S88CApi>, S88App: Partial<S88AppApi> }} */
+const g = window;
+g.S88C = {};
+const C = window.S88C;
 // the machine's logic the pages share, the core's (os/app/*.js): no drawing in it. The screen's V reads through to it
-window.S88App = window.S88App || /** @type {S88AppApi} */ ({}); // (its members: ui/os/app, ui/types/app-*.d.ts)
+g.S88App = g.S88App || {}; // (its members: ui/os/app, ui/types/app-*.d.ts)
 const A = window.S88App;
 // ---- what is in front (the screen's state, the song): every surface's, and the commands'
-A.clone = (/** @type {any} */ o) => JSON.parse(JSON.stringify(o));
-A.tr = () => M.song.tracks[Math.min(U.track, M.song.tracks.length - 1)];
+A.clone = (/** @type {unknown} */ o) => JSON.parse(JSON.stringify(o));
+/** @param {unknown} v @returns {v is PromiseLike<unknown>} */
+C.isThenable = v => !!v && (typeof v === 'object' || typeof v === 'function') && typeof Reflect.get(v, 'then') === 'function';
+// Selection is total for a validated song. A damaged song can lack an entry.
+// Return the lookup itself, as the caller may not need that track or pattern.
+/** @overload @param {Track[]} list @param {number} i @returns {Track} */
+/** @overload @param {Pattern[]} list @param {number} i @returns {Pattern} */
+/** @param {(Track | Pattern)[]} list @param {number} i @returns {Track | Pattern | undefined} */
+function selected(list, i) { return list[i]; }
+A.tr = () => selected(M.song.tracks, Math.min(U.track, M.song.tracks.length - 1));
 // An existing arrangement pattern can be edited without launching it or changing the song.
 A.patternIndex = t => {
   const cell = U.roll.editCell, put = U.roll.pat; // (put: chosen by a surface, C.front, whatever the track plays)
@@ -84,7 +96,7 @@ Doc.listeners.push((why,ops,recorded) => {
     if (!path.length) return true;
     if (path[0] !== 'tracks') return false;
     if (path.length === 1) return true;
-    if (+path[1] !== t) return false;
+    if (Number(path[1]) !== t) return false;
     return path.length === 2 || (path[2] === 'cur' && why !== 'engine');
   });
   if (why === 'load' || changedTarget || !valid(cell.p))
@@ -125,7 +137,7 @@ Doc.here = () => {
   };
 };
 A.inserts = (/** @type {Track} */ tr) => tr.inserts || [];
-A.padName = (/** @type {any} */ tr, /** @type {number} */ k) => ((tr && tr.kit) || [])[k] && tr.kit[k].name ? tr.kit[k].name : 'PAD ' + (k + 1);
+A.padName = (/** @type {Track} */ tr, /** @type {number} */ k) => tr?.kit?.[k]?.name || 'PAD ' + (k + 1);
 // Match the sound, not the slot. A ride and a cowbell can occupy the same pad.
 /** @type {Record<string,string>} */
 const drumIcons={
@@ -141,12 +153,12 @@ A.drumFace=(tr,k)=>{
     role,kit:name.slice(0,match?.index ?? 0)};
 };
 /** Drop the numeric prefix on a narrow pad. */
-A.padShort = (/** @type {any} */ tr, /** @type {number} */ k) => A.padName(tr, k).replace(/^(\d{3}|PAD) (?=\S)/, '') || A.padName(tr, k);
+A.padShort = (/** @type {Track} */ tr, /** @type {number} */ k) => A.padName(tr, k).replace(/^(\d{3}|PAD) (?=\S)/, '') || A.padName(tr, k);
 /** @type {Map<string, CommandSpec>} */
 const reg = new Map();
 // (a command of a file that waits (ui/later.js) is here with the words it has of its own: what it does runs its file)
 const later = window.S88Later && window.S88Later.commands({ put: spec => { reg.set(spec.id, spec); }, get: id => reg.get(id) });
-/** a command as its file made it @param {CommandSpec | undefined} c @returns {any} */
+/** a command as its file made it @param {CommandSpec | undefined} c @returns {CommandSpec | null | undefined} */
 const whole = c => (later ? later.whole(c) : c);
 /** @type {CommandSpec[] | null} in the order of the files, whenever each came */ let list = null;
 // ---- how a value reads, the same on every surface
@@ -172,8 +184,8 @@ C.def = spec => {
 C.defs = (scope, list) => list.forEach(s => C.def(Object.assign({ scope }, s)));
 // what a command sees
 C.ctx = () => {
-  const s = M.song, t = Math.min(U.track, s.tracks.length - 1), tr = s.tracks[t], p = Math.min(A.patternIndex(t), tr.patterns.length - 1);
-  return { s, t, tr, p, pat: tr.patterns[p], U, M, Host, O, E, drum: tr.mode === 3, mono: tr.mode === 1 || tr.mode === 2 };
+  const s = M.song, t = Math.min(U.track, s.tracks.length - 1), tr = selected(s.tracks, t), p = Math.min(A.patternIndex(t), tr.patterns.length - 1);
+  return { s, t, tr, p, pat: selected(tr.patterns, p), U, M, Host, O, E, drum: tr.mode === 3, mono: tr.mode === 1 || tr.mode === 2 };
 };
 // ======================================================================= what is in front (docs/GRAPH.md)
 // Many commands act on what is in front: the track, its pattern, the pad, the operator, the section, the notes chosen. A surface
@@ -181,7 +193,7 @@ C.ctx = () => {
 // for one command alone (C.exec's o.at: put back after). With nothing given it tells what is in front now.
 /** @param {FrontPlace} [to] @returns {FrontState} */
 C.front = to => {
-  const s = M.song, last = (/** @type {any[] | undefined} */ a) => Math.max(0, (a || []).length - 1), fit = (/** @type {any} */ v, /** @type {number} */ hi) => Math.max(0, Math.min(hi, v | 0));
+  const s = M.song, last = (/** @type {readonly unknown[] | undefined} */ a) => Math.max(0, (a || []).length - 1), fit = (/** @type {number} */ v, /** @type {number} */ hi) => Math.max(0, Math.min(hi, v | 0));
   if (to) {
     if (to.track != null) { const t = fit(to.track, last(s.tracks)); if (t !== U.track) { U.track = t; if (M.select) M.select(t); } }
     const t = U.track, tr = s.tracks[t];
@@ -221,7 +233,13 @@ const withFront = (place, f) => {
     if ((place.clip !== undefined || place.comp !== undefined) && U.audio && was.clip !== undefined) U.audio.clip = was.clip;
   }
 };
-/** @type {(f: any, ctx: CommandCtx, args: CommandArgs | undefined, d?: any) => any} */
+/** @template T, D
+ * @overload
+ * @param {Lazy<T> | undefined} f @param {CommandCtx} ctx @param {CommandArgs | undefined} args @param {D} d @returns {T | D} */
+/** @template T
+ * @overload
+ * @param {Lazy<T>} f @param {CommandCtx} ctx @param {CommandArgs | undefined} args @returns {T} */
+/** @param {unknown} f @param {CommandCtx} ctx @param {CommandArgs | undefined} args @param {unknown} [d] */
 const call = (f, ctx, args, d) => typeof f === 'function' ? f(ctx, args || {}) : f === undefined ? d : f;
 C.tipOf = (id, args) => { const c = reg.get(id); if (!c) return ''; try { return call(c.tip, C.ctx(), args, '') + (c.keys && c.keys.length ? ' (' + c.keys.slice(0, 2).map(C.keyName).join(', ') + ')' : ''); } catch (e) { return typeof c.label === 'string' ? c.label : c.id; } };
 C.labelOf = (id, args) => { const c = reg.get(id); return c ? call(c.label, C.ctx(), args, '') : ''; };
@@ -229,7 +247,7 @@ C.iconOf = (id, args) => { const c = reg.get(id); if (!c) return null; try { con
 C.when = (id, args, ctx) => { const c = reg.get(id); if (!c) return false; try { return !c.when || !!c.when(ctx || C.ctx(), args || {}); } catch (e) { return false; } };
 // can it run now, for a control drawn this frame: C.when, kept for the frame (a page asks the same few commands for
 // many controls; the cache goes with the frame's regions, so a command run between two frames is seen by the next)
-/** @type {any} */
+/** @type {unknown} */
 let canHits = null;
 /** @type {Map<string, boolean>} */
 const canCache = new Map();
@@ -308,7 +326,7 @@ C.need('redo', () => Doc.canRedo(), 'something to redo');
 /** @param {string} w @param {Path} path */
 const covers = (w, path) => { const ks = w.split('.'); if (ks.length > path.length) return false; for (let i = 0; i < ks.length; ++i) if (ks[i] !== '*' && ks[i] !== String(path[i])) return false; return true; };
 C.writeErrors = [];
-/** @param {CommandSpec} c @param {any} ops */
+/** @param {CommandSpec} c @param {unknown} ops */
 const checkWrites = (c, ops, /** @type {CommandCtx} */ ctx, /** @type {CommandArgs} */ args) => {
   if (!c.writes || !Array.isArray(ops)) return;
   const w = c.value ? [c.value.path(ctx, args).join('.'), ...c.writes] : c.writes;
@@ -320,11 +338,12 @@ const checkWrites = (c, ops, /** @type {CommandCtx} */ ctx, /** @type {CommandAr
 // a place a command says it writes is a place the song's schema has
 /** @param {string} w */
 const placeOk = w => {
-  /** @type {any} */
+  /** @type {SchemaNode | undefined} */
   let n = S.song;
   for (const k of w.split('.')) {
     if (!n) return false;
-    if (n.t === 'or') n = n.alts.find((/** @type {any} */ a) => a.t === 'obj' || a.t === 'arr') || n.alts[0];
+    if (n.t === 'or') n = n.alts.find((a) => a.t === 'obj' || a.t === 'arr') || n.alts[0];
+    if (!n) return false;
     if (n.t === 'obj') { if (!Object.prototype.hasOwnProperty.call(n.fields, k)) return false; n = n.fields[k]; }
     else if (n.t === 'arr') { if (k !== '*' && !/^\d+$/.test(k)) return false; n = n.item; }
     else return n.t === 'any';
@@ -342,7 +361,7 @@ C.whyNot = (id, args) => { const c = reg.get(id); if (!c || !c.whyNot || C.when(
 // what a command was given that its declaration does not allow ([] when all is well): a name it does not take, a
 // name it needs and lacks, a value of the wrong type. (Not a refusal: C.exec says so on the console, and the tests
 // fail on it.)
-/** @type {Record<string, (v: any) => boolean>} */
+/** @type {Record<string, (v: unknown) => boolean>} */
 const TYPES = { int: Number.isInteger, num: v => typeof v === 'number' && isFinite(v), bool: v => typeof v === 'boolean', str: v => typeof v === 'string',
   fn: v => typeof v === 'function', obj: v => !!v && typeof v === 'object' && !Array.isArray(v), list: Array.isArray, null: v => v === null, any: () => true };
 C.TYPES = TYPES;
@@ -356,15 +375,15 @@ C.checkArgs = (id, args) => {
     const t = Object.hasOwn(decl,k) && decl[k]; if (!t) { out.push(id + ': takes no ' + k); continue; }
     if (!t.replace(/\?$/, '').split('|').some(x => { const f = TYPES[x]; if (!f) throw new Error(id + ': no type ' + x); return f(a[k]); })) out.push(id + ': ' + k + ' is ' + JSON.stringify(a[k]) + ', not ' + t);
   }
-  for (const k in decl) if (!decl[k].endsWith('?') && a[k] === undefined) out.push(id + ': needs ' + k);
+  for (const k in decl) if (!decl[k]?.endsWith('?') && a[k] === undefined) out.push(id + ': needs ' + k);
   return out;
 };
 C.argErrors = []; // (what C.checkArgs found, for the tests)
 /** what a command let go of: it has the command's name from here on, and a slip of the program is told, on the console and in a line
- *  @param {any} e @param {string} id @param {CommandArgs} args @param {any} was the song before it @returns {never} */
+ *  @param {unknown} e @param {string} id @param {CommandArgs} args @param {Song} was the song before it @returns {never} */
 const fell = (e, id, args, was) => {
-  const L = /** @type {any} */ (window).S88L10n;
-  if (e?.part) throw e; // (its file did not come, and that was said: ui/later.js)
+  const L = window.S88L10n;
+  if (e != null && Reflect.get(Object(e), 'part')) throw e; // (its file did not come, and that was said: ui/later.js)
   if (window.S88Faults?.command(e, id, args) && L) {
     let name = id; try { name = C.info(id, args).label || id; } catch { /* its id, then */ }
     Host.say(L.t(M.song === was ? 'fault-command' : 'fault-command-half', { name }));
@@ -374,7 +393,7 @@ const fell = (e, id, args, was) => {
 C.exec = (id, args = {}, o = {}) => {
   args = O.ours(args); if (O.ours(o.at) !== o.at) o = Object.assign({}, o, { at: O.ours(o.at) });
   const was = M.song;
-  /** @type {any} */ let r;
+  /** @type {unknown} */ let r;
   try { r = exec(id, args, o); } catch (e) { fell(e, id, args, was); }
   return r instanceof Promise ? r.catch(e => fell(e, id, args, was)) : r;
 };
@@ -383,7 +402,7 @@ const inRoom = () => !window.S88Later || window.S88Later.ran('os/app/rooms.js');
 /** @type {S88CApi['exec']} */
 const exec = (id, args = {}, o = {}) => !o.trial && !o.played && Doc.trying() ? Doc.beneath(() => C.exec(id, args, o)) : withFront(o.at, () => {
   if (!o.played && inRoom() && A.roomRefuses?.(id)) return false;
-  const c = reg.get(id); if (!c) throw new Error('no command ' + id);
+  const c = cmd(id);
   { const bad = C.checkArgs(id, args); if (bad.length) { C.argErrors.push(...bad); if (typeof console !== 'undefined') (window.S88Faults || console).error('command arguments: ' + bad.join('; ')); } }
   const ctx = C.ctx();
   if (c.when && !c.when(ctx, args)) { const w = c.whyNot ? call(c.whyNot, ctx, args, '') : ''; if (w) Host.say(w); return false; } // (whyNot: in plain words, why it cannot run now)
@@ -403,13 +422,12 @@ const exec = (id, args = {}, o = {}) => !o.trial && !o.played && Doc.trying() ? 
     for (const f of C.watchers) f(id, args, o);
   };
   if (!o.expect) told();
-  /** @type {any} */
   const r = c.value ? C.setValue(c, ctx, args) : c.run ? c.run(ctx, args, o) : null;
   if (o.expect) { if (!Array.isArray(r) || !o.expect(r)) return 'no'; told(); }
   let label = o.label || id; if (!o.label) try { label = (typeof c.label === 'string' ? c.label : call(c.label, ctx, args, '') || id).replace(/…$/, ''); } catch (e) { /* the id, then */ }
   const g = c.value ? Host.gesture() : null, merge = o.merge || (g ? g + ':' + id : null), how = o.history === false || o.played || o.trial ? { label, history: false, played: !!o.played, trial: !!o.trial, ...(o.trial ? { again: () => C.exec(id, args, { ...o, label }) } : {}) } : { label, merge };
   if (Array.isArray(r)) { checkWrites(c, r, ctx, args); return r.length ? Doc.dispatch(r, how) : true; }
-  if (r && typeof r.then === 'function') return r.then((/** @type {unknown} */ x) => { checkWrites(c, x, ctx, args); return Array.isArray(x) && x.length && !Doc.dispatch(x, 'history' in how ? how : { label }) ? false : x; });
+  if (C.isThenable(r)) return r.then((/** @type {unknown} */ x) => { checkWrites(c, x, ctx, args); return Array.isArray(x) && x.length && !Doc.dispatch(x, 'history' in how ? how : { label }) ? false : x; });
   return r == null ? true : r;
 });
 // a value command: the value at its path, kept in its range
@@ -417,24 +435,26 @@ const exec = (id, args = {}, o = {}) => !o.trial && !o.played && Doc.trying() ? 
 const cmd = id => { const c = reg.get(id); if (!c) throw new Error('no command ' + id); return c; };
 /** @param {CommandSpec} c */
 const valueOf = c => { if (!c.value) throw new Error(c.id + ' is not a value command'); return c.value; };
-/** @param {CommandSpec} c @param {CommandCtx} ctx @param {CommandArgs} args @returns {any} */
+/** @param {CommandSpec} c @param {CommandCtx} ctx @param {CommandArgs} args */
 const nodeOf = (c, ctx, args) => S.at(valueOf(c).path(ctx, args));
 C.range = (id, args) => {
-  const c = cmd(id), v = valueOf(c), ctx = C.ctx(), n = nodeOf(c, ctx, args || {}) || {};
+  const c = cmd(id), v = valueOf(c), ctx = C.ctx();
+  /** @type {SchemaBase & {min?: number, max?: number, list?: readonly unknown[]}} */ const n = nodeOf(c, ctx, args || {}) || {};
   return { min: call(v.min, ctx, args, n.min), max: call(v.max, ctx, args, n.max), def: call(v.def, ctx, args, n.def), step: v.step || 1, opts: call(v.opts, ctx, args, n.list) };
 };
 C.getValue = (id, args) => { const c = cmd(id), ctx = C.ctx(); const v = O.get(ctx.s, valueOf(c).path(ctx, args || {})); return v === undefined ? C.range(id, args).def : v; };
 C.setValue = (c, ctx, args) => {
-  const cv = valueOf(c), path = cv.path(ctx, args), r = nodeOf(c, ctx, args) || {};
+  const cv = valueOf(c), path = cv.path(ctx, args);
+  /** @type {SchemaBase & {min?: number, max?: number}} */ const r = nodeOf(c, ctx, args) || {};
   let v = args.value;
   // (a choice may be said by its word, as it is read: "1 bar" for its place in the list)
   if (typeof v === 'string' && cv.choices && typeof O.get(ctx.s, path) === 'number') {
-    const said = v.trim().toLowerCase(), all = /** @type {any[]} */ (call(/** @type {any} */ (cv).choices, ctx, args, [])), names = all.map((/** @type {any} */ x) => String(x?.label ?? x)), at = names.findIndex((/** @type {string} */ x) => x.toLowerCase() === said);
-    if (at < 0) { Host.say(`${v} is not one of them: ${names.join(', ')}`); return /** @type {any} */ (false); }
+    const said = v.trim().toLowerCase(), all = call(cv.choices, ctx, args, []), names = all.map((/** @type {unknown} */ x) => String((x == null ? undefined : Reflect.get(Object(x), 'label')) ?? x)), at = names.findIndex((/** @type {string} */ x) => x.toLowerCase() === said);
+    if (at < 0) { Host.say(`${v} is not one of them: ${names.join(', ')}`); return false; }
     v = cv.unshow ? cv.unshow(at) : at;
   }
   if (cv.map) v = cv.map(v, ctx, args);
-  if (typeof v === 'number' && r.min != null) v = Math.max(r.min, Math.min(r.max, v));
+  if (typeof v === 'number' && r.min != null) v = Math.max(r.min, Math.min(Number(r.max), v));
   if (O.equal(O.get(ctx.s, path), v)) return [];
   const extra = cv.also ? cv.also(ctx, args, v) : [], pre = cv.prep ? cv.prep(ctx, args) : [];
   if (extra === false) return []; // (it cannot be that, and was said why)
@@ -447,16 +467,19 @@ C.setValue = (c, ctx, args) => {
 // the place over; placeArg where the value is not called value). Read one way it tells what
 // a command writes (C.placeOf); the other way, which command sets a place (C.settersOf), so a control drawn from the song's
 // shape finds the command it stands for.
-const FRONT = /** @type {Record<string, keyof FrontPlace>} */ ({ tracks: 'track', patterns: 'pattern', kit: 'pad', ops: 'op', sections: 'section' });
+/** @type {Record<string, 'track' | 'pattern' | 'pad' | 'op' | 'section'>} */
+const FRONT = { tracks: 'track', patterns: 'pattern', kit: 'pad', ops: 'op', sections: 'section' };
 /** what is in front where a path leads @param {Path} path @returns {FrontPlace} */
-const frontOf = path => { const at = /** @type {any} */ ({}); path.forEach((k, i) => { const f = FRONT[String(k)]; if (f && typeof path[i + 1] === 'number' && (i === 0 || path[0] === 'tracks') && at[f] === undefined) at[f] = path[i + 1]; }); return at; };
+const frontOf = path => {
+  /** @type {FrontPlace} */ const at = {}; path.forEach((k, i) => { const f = FRONT[String(k)]; if (f && typeof path[i + 1] === 'number' && (i === 0 || path[0] === 'tracks') && at[f] === undefined) Reflect.set(at, f, path[i + 1]); }); return at; };
 // arguments that can be told apart wherever they turn up in a path
 /** @param {CommandSpec} c */
-const marks = c => { const a = /** @type {CommandArgs} */ ({}), spec = /** @type {Record<string, string>} */ (c.args || {}); Object.keys(spec).forEach((k, i) => { if (k !== 'value') a[k] = /^(int|num)/.test(spec[k]) ? 900001 + i : '$' + k; }); return a; };
+const marks = c => {
+  /** @type {CommandArgs} */ const a = {}, spec = c.args || {}; Object.keys(spec).forEach((k, i) => { if (k !== 'value') a[k] = /^(int|num)/.test(String(spec[k])) ? 900001 + i : '$' + k; }); return a; };
 /** a value command's path with its arguments' names in it, as things are now in front; null when it cannot be told @param {CommandSpec} c @param {CommandCtx} ctx @returns {(string | number)[] | null} */
 const markedPath = (c, ctx) => {
   const a = marks(c), names = new Map(Object.entries(a).filter(([, v]) => typeof v === 'number').map(([k, v]) => [v, '$' + k]));
-  try { const p = valueOf(c).path(ctx, a); return Array.isArray(p) && p.length && p.every(k => k != null) ? p.map(k => names.get(/** @type {number} */ (k)) || k) : null; } catch (e) { return null; }
+  try { const p = valueOf(c).path(ctx, a); return Array.isArray(p) && p.length && p.every(k => k != null) ? p.map(k => names.get(k) || k) : null; } catch (e) { return null; }
 };
 /** @param {CommandSpec} c @returns {string[]} */
 const placesOf = c => Array.isArray(c.place) ? c.place : c.place ? [c.place] : [];
@@ -464,7 +487,7 @@ const placesOf = c => Array.isArray(c.place) ? c.place : c.place ? [c.place] : [
 const placesNow = (c, ctx) => { if (!c.place) { const p = c.value ? markedPath(c, ctx) : null; return p ? [p] : []; } return placesOf(c).map(w => w.split('.').map(k => k === '@track' ? ctx.t : k === '@pattern' ? ctx.p : k === '@pad' ? U.pad : k === '@op' ? U.op : k === '@section' ? U.arrange.at | 0 : /^\d+$/.test(k) ? +k : k)); };
 C.markedPath = id => markedPath(cmd(id), C.ctx());
 /** may C set PATH? A file that waits is run only for a command that may: its places are known from its words, or from what it has set
- * (sets, by tools/later.mjs: # a number, * any one name, ** whatever comes after) @param {any} c @param {Path} path */
+ * (sets, by tools/later.mjs: # a number, * any one name, ** whatever comes after) @param {CommandSpec} c @param {Path} path */
 const may = (c, path) => !later?.waits(c.id) || (c.sets ? c.sets.split(' ') : placesOf(c)).some((/** @type {string} */ w) => {
   const k = w.split('.'), open = k[k.length - 1] === '**'; if (open) k.pop();
   return (open ? path.length >= k.length : path.length === k.length) && k.every((x, i) => x === '*' || x[0] === '$' || (typeof path[i] === 'number' ? x === '#' || x[0] === '@' || x === String(path[i]) : x === path[i]));
@@ -494,13 +517,13 @@ C.settersOf = (path, value) => withFront(frontOf(path), () => {
 });
 
 // the options a kit control takes for a command
-C.bind = (id, args = {}, extra = /** @type {any} */ ({})) => { // (no extra: nothing added)
-  const c = reg.get(id); if (!c) throw new Error('no command ' + id);
+C.bind = (id, args = {}, extra) => { // (no extra: nothing added)
+  const c = cmd(id);
   const cv = c.value, cget = c.get;
   /** @type {Partial<CommandRange>} */
   const r = cv ? C.range(id, args) : {};
   // (a command with a get and opts of its own: the control picks by place in the list, the command takes the item's value)
-  const copts = !cv && c.opts ? c.opts(C.ctx(), args) : null, valued = !!copts && copts.some((/** @type {any} */ o) => o && typeof o === 'object' && 'value' in o);
+  const copts = !cv && c.opts ? c.opts(C.ctx(), args) : null, valued = !!copts && copts.some((o) => o && typeof o === 'object' && 'value' in o);
   const get = cv ? () => { const v = C.getValue(id, args); return cv.show ? cv.show(v) : v; } : cget ? (valued ? () => C.describe(id, args).value : () => cget(C.ctx(), args)) : () => 0;
   const A = window.S88App, dest = A && A.destFor ? A.destFor(id, args) : null; // (what a route or a lane can move: right-click it)
   // (a value control: can it run with the value it has now; one that takes a number from a list and has no get of its
@@ -509,7 +532,7 @@ C.bind = (id, args = {}, extra = /** @type {any} */ ({})) => { // (no extra: not
   let disabled; if (c.when && (cv || cget)) { let cur; try { cur = cv ? C.getValue(id, args) : cget ? cget(C.ctx(), args) : undefined; } catch (e) { cur = undefined; } disabled = !C.can(id, cur === undefined ? args : Object.assign({}, args, { value: cur })); }
   return Object.assign({ cmd: id, args, dest, disabled, tip: C.tipOf(id, args), label: c.short != null ? call(c.short, C.ctx(), args, undefined) : undefined, get,
     // (a bar dragged: its many sets one undo step, a command that runs as one that sets a value. A value command merges by itself)
-    set: (/** @type {any} */ v) => { const g = cv ? null : Host.gesture(); return valued ? C.act(id, args, v) : C.exec(id, Object.assign({}, args, { value: cv && cv.unshow ? cv.unshow(v) : v }), g ? { merge: g + ':' + id + ':' + JSON.stringify(args) } : {}); },
+    set: (/** @type {unknown} */ v) => { const g = cv ? null : Host.gesture(); return valued ? C.act(id, args, v) : C.exec(id, Object.assign({}, args, { value: cv && cv.unshow ? cv.unshow(v) : v }), g ? { merge: g + ':' + id + ':' + JSON.stringify(args) } : {}); },
     min: r.min != null ? r.min : c.range && c.range.min, max: r.max != null ? r.max : c.range && c.range.max, def: r.def != null ? r.def : c.range && c.range.def, step: r.step != null && cv ? r.step : (c.range && c.range.step) || r.step,
     art: c.art ? c.art(C.ctx(), args) : undefined, // (what it does, as a moving picture: docs/HIG.md 9)
     fmt: cv && (cv.fmtOf ? cv.fmtOf(C.ctx(), args) : cv.fmt), opts: cv && cv.choices ? cv.choices(C.ctx(), args) : copts || undefined }, extra);
@@ -521,29 +544,34 @@ C.bind = (id, args = {}, extra = /** @type {any} */ ({})) => { // (no extra: not
 // 'choice' (opts, by index), 'text' (a line typed), 'ask' (it asks for its answer: a prompt). value is the value now and
 // shown the way it reads; enabled, and why not in words when not; needs, what it needs, in words.
 /** the kind alone, for one who asks it of every command there is: nothing is named, and nobody is asked whether it can run now */
+/** @template T, D @param {() => T} f @param {D} d */
+const tryValue = (f, d) => { try { return f(); } catch { return d; } };
+/** @type {Partial<CommandRange>} */ const emptyRange = {};
 C.kindOf = (id, args = {}) => {
-  const c = cmd(id), ctx = C.ctx(), cv = c.value, safe = (/** @type {() => any} */ f, /** @type {any} */ d) => { try { return f(); } catch (e) { return d; } };
+  const c = cmd(id), ctx = C.ctx(), cv = c.value, safe = tryValue;
   if (cv) {
-    const opts = cv.choices ? safe(() => /** @type {any} */ (cv).choices(ctx, args), null) : safe(() => C.range(id, args), {}).opts;
+    const opts = cv.choices ? safe(() => cv.choices?.(ctx, args), null) : safe(() => C.range(id, args), emptyRange).opts;
     if (opts && opts.length) return 'choice';
-    const r = safe(() => C.range(id, args), {}), v = safe(() => C.getValue(id, args), r.def);
+    const r = safe(() => C.range(id, args), emptyRange), v = safe(() => C.getValue(id, args), r.def);
     return typeof (cv.show ? cv.show(v) : v) === 'string' ? 'text' : 'number';
   }
-  if (c.get && c.args && c.args.value) return c.opts && safe(() => /** @type {any} */ (c).opts(ctx, args), null)?.length ? 'choice' : /^str/.test(c.args.value) ? 'text' : 'number';
+  if (c.get && c.args && c.args.value) return c.opts && safe(() => c.opts?.(ctx, args), null)?.length ? 'choice' : /^str/.test(c.args.value) ? 'text' : 'number';
   return c.on ? 'toggle' : c.prompt ? 'ask' : 'action';
 };
+// All branches set kind and enabled before the descriptor leaves the registry.
+/** @param {Omit<ControlDesc, 'kind' | 'enabled'> & Partial<Pick<ControlDesc, 'kind' | 'enabled'>>} d @returns {d is ControlDesc} */
+const complete = d => d.kind !== undefined && d.enabled !== undefined;
 C.describe = (id, args = {}, at) => {
   if (at) return withFront(at, () => C.describe(id, args)); // (as it stands for another track, pad or layer than the one in front)
-  /** @type {any} */
   const c = cmd(id), ctx = C.ctx(), cv = c.value;
-  const safe = (/** @type {() => any} */ f, /** @type {any} */ d) => { try { return f(); } catch (e) { return d; } };
-  /** @type {any} */
+  const safe = tryValue;
+  /** @type {Omit<ControlDesc, 'kind' | 'enabled'> & Partial<Pick<ControlDesc, 'kind' | 'enabled'>>} */
   const d = { id, args, label: safe(() => call(c.label, ctx, args, ''), id), short: c.short != null ? safe(() => call(c.short, ctx, args), undefined) : undefined,
-    icon: safe(() => call(c.icon, ctx, args), undefined), tip: safe(() => C.tipOf(id, args), ''), keys: c.keys || [], page: c.scope };
+    icon: safe(() => call(c.icon, ctx, args), undefined), tip: safe(() => C.tipOf(id, args), ''), keys: c.keys || [], page: c.scope ?? 'global' };
   if (cv) {
-    const r = safe(() => C.range(id, args), {}), v = safe(() => C.getValue(id, args), r.def), shown = cv.show ? cv.show(v) : v;
-    const opts = cv.choices ? safe(() => cv.choices(ctx, args), null) : r.opts;
-    const name = (/** @type {any} */ o) => o && typeof o === 'object' ? o.label : String(o), fmt = cv.fmtOf ? safe(() => cv.fmtOf(ctx, args), null) : cv.fmt; // (fmtOf: a command of many values, each its own way to read)
+    const r = safe(() => C.range(id, args), emptyRange), v = safe(() => C.getValue(id, args), r.def), shown = cv.show ? cv.show(v) : v;
+    const opts = cv.choices ? safe(() => cv.choices?.(ctx, args), null) : r.opts;
+    const name = (/** @type {unknown} */ o) => o && typeof o === 'object' ? Reflect.get(o, 'label') : String(o), fmt = cv.fmtOf ? safe(() => cv.fmtOf?.(ctx, args), null) : cv.fmt; // (fmtOf: a command of many values, each its own way to read)
     Object.assign(d, { value: shown, def: r.def });
     if (opts && opts.length) Object.assign(d, { kind: 'choice', opts: opts.map(name), text: name(opts[shown | 0]) || String(shown) });
     else if (typeof shown === 'string') Object.assign(d, { kind: 'text', text: shown });
@@ -551,15 +579,16 @@ C.describe = (id, args = {}, at) => {
   } else if (c.get && c.args && c.args.value) {
     // a command with a get of its own: its choices (opts; an item {label, value} where the value is not its place) or
     // its range (range: {min, max, step, def}); a choice's value is its place in opts, the way a surface lists them
-    const v = safe(() => c.get(ctx, args), ''), opts = c.opts ? safe(() => c.opts(ctx, args), null) : null;
+    const v = safe(() => c.get?.(ctx, args), ''), opts = c.opts ? safe(() => c.opts?.(ctx, args), null) : null;
     if (opts && opts.length) {
-      const at = opts.findIndex((/** @type {any} */ o) => o && typeof o === 'object' && 'value' in o ? o.value === v : false), k = at >= 0 ? at : v | 0;
-      Object.assign(d, { kind: 'choice', value: k, opts: opts.map((/** @type {any} */ o) => o && typeof o === 'object' ? o.label : String(o)), text: (opts[k] && typeof opts[k] === 'object' ? opts[k].label : opts[k]) || String(v) });
+      const at = opts.findIndex((o) => o && typeof o === 'object' && 'value' in o ? o.value === v : false), k = at >= 0 ? at : Number(v) | 0;
+      Object.assign(d, { kind: 'choice', value: k, opts: opts.map((o) => o && typeof o === 'object' ? Reflect.get(o, 'label') : String(o)), text: (opts[k] && typeof opts[k] === 'object' ? Reflect.get(opts[k], 'label') : opts[k]) || String(v) });
     } else Object.assign(d, { kind: /^str/.test(c.args.value) ? 'text' : 'number', value: v, text: String(v) }, c.range || {});
-  } else if (c.on) Object.assign(d, { kind: 'toggle', on: !!safe(() => c.on(ctx, args), false) });
+  } else if (c.on) Object.assign(d, { kind: 'toggle', on: !!safe(() => c.on?.(ctx, args), false) });
   else Object.assign(d, { kind: c.prompt ? 'ask' : 'action' });
   const cur = d.value === undefined ? args : Object.assign({}, args, { value: d.value });
   d.enabled = C.when(id, cur, ctx);
+  if (!complete(d)) throw new Error(id);
   if (!d.enabled) d.why = C.whyNot(id, cur) || C.needsOf(id).join(', ');
   return d;
 };
@@ -567,28 +596,28 @@ C.describe = (id, args = {}, at) => {
 // What an argument is, in words and as a range, by its name: 'scene.prog.k' for one command's, 'scene.k' for a family's, 'k' for any.
 // { tip, min, max, step, unit, choices, of } each a value or a function of (ctx, args); of: what an index counts, 'tracks'
 // (ui/os/app/args.js holds the shared ones; a page's own commands add theirs with C.about)
-/** @type {Map<string, CommandArgAbout>} */ const ABOUT = new Map();
+/** @type {Map<string, CommandArgAbout | undefined>} */ const ABOUT = new Map();
 C.about = table => { for (const k in table) ABOUT.set(k, table[k]); };
 const aboutOf = (/** @type {string} */ id, /** @type {string} */ k) => { later?.about(); const w = id.split('.'); for (let i = w.length; i >= 0; i--) { const x = ABOUT.get(w.slice(0, i).concat(k).join('.')); if (x) return x; } return null; };
 C.aboutArg = aboutOf;
 /** @type {S88CApi['argsOf']} */
 C.argsOf = (id, args = {}, o = {}) => {
-  const c = cmd(id), ctx = C.ctx(), safe = (/** @type {() => any} */ f) => { try { return f(); } catch (e) { return undefined; } };
-  const spec = /** @type {Record<string, string>} */ (Object.assign({}, c.args));
+  const c = cmd(id), ctx = C.ctx(), safe = /** @template T @param {() => T} f */ f => { try { return f(); } catch (e) { return undefined; } };
+  /** @type {Record<string, string>} */ const spec = Object.assign({}, c.args);
   if (c.value && !spec.value) spec.value = 'any'; if (c.prompt && !spec.value) spec.value = 'str';
   return Object.entries(spec).map(([name, type]) => {
-    /** @type {any} */ const x = { name, word: C.wordOf ? C.wordOf(id, name) : name, type: type.replace(/\?$/, ''), optional: /\?$/.test(type) || undefined }, about = aboutOf(id, name);
-    if (about) for (const [k, v] of Object.entries(about)) { if (o.now === false && k !== 'tip' && k !== 'choices' && typeof v === 'function') continue; const y = safe(() => call(v, ctx, args)); if (y != null) x[k] = y; }
+    /** @type {CommandArg} */ const x = { name, word: C.wordOf ? C.wordOf(id, name) : name, type: type.replace(/\?$/, ''), optional: /\?$/.test(type) || undefined }, about = aboutOf(id, name);
+    if (about) for (const [k, v] of Object.entries(about)) { if (o.now === false && k !== 'tip' && k !== 'choices' && typeof v === 'function') continue; const y = safe(() => call(v, ctx, args)); if (y != null) Reflect.set(x, k, y); }
     if (name === 'value' && (c.value || c.get || c.range)) {
-      const d = safe(() => C.describe(id, args)) || {}, cd = /** @type {any} */ (c);
+      /** @type {Partial<ControlDesc>} */ const d = safe(() => C.describe(id, args)) || {}, cd = c;
       if (cd.value) x.type = typeof safe(() => C.getValue(id, args)) === 'string' ? 'str' : 'num';
-      const cv = cd.value, raw = cv && cv.choices ? safe(() => cv.choices(ctx, args)) : cv ? safe(() => C.range(id, args).opts) : cd.opts ? safe(() => /** @type {any} */ (c).opts(ctx, args)) : null;
+      const cv = cd.value, raw = cv && cv.choices ? safe(() => cv.choices?.(ctx, args)) : cv ? safe(() => C.range(id, args).opts) : cd.opts ? safe(() => c.opts?.(ctx, args)) : null;
       // (a choice as the command takes it: a word, or its place in the list)
-      if (raw && raw.length) x.choices = raw.map((/** @type {any} */ o, /** @type {number} */ i) => { const l = o && typeof o === 'object' ? o.label : String(o); return { value: cv ? (cv.unshow ? safe(() => cv.unshow(i)) : x.type === 'str' ? l : i) : o && typeof o === 'object' && 'value' in o ? o.value : i, label: l }; });
-      else for (const k of ['min', 'max', 'step']) if (d[k] != null && x[k] == null) x[k] = d[k];
-      const now = safe(() => (cv ? C.getValue(id, args) : cd.get ? /** @type {any} */ (c).get(ctx, args) : undefined)); if (o.now !== false && now !== undefined && (typeof now !== 'object' || now === null)) x.now = now;
+      if (raw && raw.length) x.choices = raw.map((o, i) => { const l = o && typeof o === 'object' ? Reflect.get(o, 'label') : String(o); return { value: cv ? (cv.unshow ? safe(() => cv.unshow?.(i)) : x.type === 'str' ? l : i) : o && typeof o === 'object' && 'value' in o ? o.value : i, label: l }; });
+      else for (const k of /** @type {const} */ (['min', 'max', 'step'])) if (d[k] != null && x[k] == null) x[k] = d[k];
+      const now = safe(() => (cv ? C.getValue(id, args) : cd.get ? c.get?.(ctx, args) : undefined)); if (o.now !== false && now !== undefined && (typeof now !== 'object' || now === null)) x.now = now;
       if (d.def != null && typeof d.def !== 'object') x.def = d.def;
-      if (!x.unit && d.kind === 'number' && typeof d.text === 'string') { const u = /^[-+]?[\d.,]+\s*(dB|Hz|kHz|ms|s|%|st|ct|BPM|bpm|\u00b0)$/.exec(d.text.trim()); if (u) x.unit = u[1]; }
+      if (!x.unit && d.kind === 'number' && typeof d.text === 'string') { const u = /^[-+]?[\d.,]+\s*(dB|Hz|kHz|ms|s|%|st|ct|BPM|bpm|\u00b0)$/.exec(d.text.trim()); if (u && u[1]) x.unit = u[1]; }
     }
     return x;
   });
@@ -600,21 +629,20 @@ C.info = (id, given, o = {}) => {
   const c = cmd(id), args = given || exampleOf(c) || {}, d = C.describe(id, args), writes = c.value && c.writes
     ? [...new Set([...C.placeOf(id), ...c.writes])]
     : c.writes || (c.value || c.place ? C.placeOf(id) : undefined);
-  /** @type {any} */ const x = { id, family: id.split('.')[0], page: c.scope, kind: d.kind, label: d.label, tip: d.tip, icon: d.icon, keys: d.keys.length ? d.keys : undefined, example: given || !Object.keys(args).length ? undefined : args, args: C.argsOf(id, args, o),
+  /** @type {CommandInfo} */ const x = { id, family: id.split('.')[0] ?? '', page: c.scope ?? 'global', kind: d.kind, label: d.label, tip: d.tip, icon: d.icon, keys: d.keys.length ? d.keys : undefined, example: given || !Object.keys(args).length ? undefined : args, args: C.argsOf(id, args, o),
     writes, menu: window.S88Menu ? window.S88Menu.of(id) : undefined, needs: C.needsOf(id).length ? C.needsOf(id) : undefined, asks: c.confirm ? 'confirm' : c.prompt ? 'prompt' : undefined, screen: c.screen };
   if (o.now !== false) Object.assign(x, { value: d.value, text: d.text, on: d.on, enabled: d.enabled, why: d.why });
-  for (const k in x) if (x[k] === undefined) delete x[k];
+  for (const k in x) if (Reflect.get(x, k) === undefined) Reflect.deleteProperty(x, k);
   return x;
 };
 /** the graph: every command, or those of a page, a family or whose id, name or words match @type {S88CApi['graph']} */
 C.graph = (o = {}) => {
   const q = String(o.match || '').toLowerCase().trim();
-  return C.all().filter(c => (!o.family || c.id.split('.')[0] === o.family) && (!o.page || c.scope === o.page) && (o.screen !== false || !(/** @type {any} */ (c)).screen))
+  return C.all().filter(c => (!o.family || c.id.split('.')[0] === o.family) && (!o.page || c.scope === o.page) && (o.screen !== false || !(c).screen))
     .map(c => C.info(c.id, undefined, { now: o.now })).filter(x => !q || (x.id + ' ' + x.label + ' ' + x.tip).toLowerCase().includes(q));
 };
 // and to act on it: run it, with a value for a value control (what a surface's control gives back)
 C.act = (id, args = {}, value, o) => {
-  /** @type {any} */
   const c = cmd(id); if (value === undefined) return C.exec(id, args, o);
   let v = value;
   if (c.value && c.value.unshow) v = c.value.unshow(v);
@@ -622,7 +650,7 @@ C.act = (id, args = {}, value, o) => {
   return C.exec(id, Object.assign({}, args, { value: v }), o);
 };
 C.buttonOpts = (id, args) => {
-  const c = reg.get(id); if (!c) throw new Error('no command ' + id);
+  const c = cmd(id);
   const ctx = C.ctx();
   return { label: c.short != null ? call(c.short, ctx, args) : undefined, icon: call(c.icon, ctx, args), tip: C.tipOf(id, args), on: c.on ? !!c.on(ctx, args || {}) : undefined,
     disabled: c.when ? !C.can(id, args) : false, click: () => C.exec(id, args) };
@@ -656,7 +684,7 @@ C.collisions = () => {
   const out = [];
   const list = C.all().filter(c => c.keys);
   for (let i = 0; i < list.length; ++i) for (let j = i + 1; j < list.length; ++j) {
-    const a = list[i], b = list[j], shared = (a.keys || []).filter(k => (b.keys || []).includes(k)); if (!shared.length) continue;
+    const a = list[i], b = list[j]; if (!a || !b) continue; const shared = (a.keys || []).filter(k => (b.keys || []).includes(k)); if (!shared.length) continue;
     const meet = a.scope === b.scope || a.scope === 'global' || b.scope === 'global';
     if (!meet) continue;
     const shadow = (/** @type {CommandSpec} */ x, /** @type {CommandSpec} */ y) => x.scope !== 'global' && y.scope === 'global' && (x.shadows || []).includes(y.id);
@@ -670,13 +698,14 @@ C.lint = () => {
   /** @type {string[]} */
   const out = [];
   for (const c of C.all().map(whole)) {
+    if (!c) continue;
     if (!c.label) out.push(c.id + ': no label');
     if (!c.tip) out.push(c.id + ': no tooltip');
     if (!c.icon && !c.noIcon) out.push(c.id + ': no icon (or noIcon: why)');
     if (!c.run && !c.value && c.scope !== 'ui') out.push(c.id + ': does nothing');
     if (!c.gen && c.scope !== 'ui' && !(typeof c.noGen === 'string' && c.noGen.trim())) out.push(c.id + ': no gen (the walk cannot reach it)');
     if (!c.args) out.push(c.id + ': no args (declare what it takes: {} for nothing)');
-    else for (const k in c.args) for (const x of c.args[k].replace(/\?$/, '').split('|')) if (!TYPES[x]) out.push(c.id + ': ' + k + ' has no type ' + x);
+    else for (const k in c.args) for (const x of (c.args[k] ?? '').replace(/\?$/, '').split('|')) if (!TYPES[x]) out.push(c.id + ': ' + k + ' has no type ' + x);
     for (const r of c.requires || []) if (!needOf(r.replace(/^!/, ''))) out.push(c.id + ': needs ' + r + ', no such need (C.need)');
     if (c.requires && !Array.isArray(c.requires)) out.push(c.id + ': requires is a list of needs');
     if (c.writes && !Array.isArray(c.writes)) out.push(c.id + ': writes is a list of places in the song');
