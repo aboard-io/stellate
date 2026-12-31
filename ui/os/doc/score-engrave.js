@@ -399,24 +399,17 @@ function drawRest(/** @type {Set<string>} */ defs, /** @type {string} */ idP, /*
 }
 
 /** @typedef {{ d: number, y: number, alter: number, accNeeded?: boolean, caut?: boolean }} EngraveMappedHead */
-/** Second-interval horizontal chord head offsets (touching shared stem thickness). */
+/** How far each head of a chord stands to the other side of the stem: a head goes there when the next one along is a second away or
+ * on the same line, and a third drum on one line stands further out. */
 function computeHeadOff(/** @type {EngraveMappedHead[]} */ mapped, /** @type {number} */ dir, /** @type {{ headStep: number }} */ hm) {
-  const headOff = mapped.map(() => 0);
-  if (mapped.length > 1) {
-    const step = hm.headStep;
-    if (dir < 0) {
-      for (let i = 1; i < mapped.length; ++i) {
-        const cur = mapped[i], prev = mapped[i - 1];
-        if (cur && prev && cur.d - prev.d <= 1 && headOff[i - 1] === 0) headOff[i] = step;
-      }
-    } else {
-      for (let i = mapped.length - 2; i >= 0; --i) {
-        const cur = mapped[i], next = mapped[i + 1];
-        if (cur && next && next.d - cur.d <= 1 && headOff[i + 1] === 0) headOff[i] = -step;
-      }
-    }
-  }
-  return headOff;
+  const col = mapped.map(() => 0), order = mapped.map((_, i) => i);
+  if (dir > 0) order.reverse();
+  order.forEach((i, k) => {
+    const near = order.slice(Math.max(0, k - 3), k).filter(j => Math.abs((mapped[j]?.d ?? 0) - (mapped[i]?.d ?? 0)) <= 1).map(j => col[j]);
+    let c = 0; while (near.includes(c)) ++c;
+    col[i] = c;
+  });
+  return col.map(c => (c ? -dir * c * hm.headStep : 0));
 }
 
 /** Accidental horizontal collision packing (sorted top-to-bottom) with exact SMuFL extents. */
@@ -798,27 +791,28 @@ function prepareStaffVoices(/** @type {any} */ staff, /** @type {any[]} */ bars,
     measureRest: !!r.measureRest,
   })).filter((/** @type {any} */ r) => r.b > r.a).sort((/** @type {any} */ a, /** @type {any} */ b) => a.a - b.a || a.b - b.b);
 
+  // Each line of notes with the number its voice goes by. A numbered voice that needs a second line gives that one a number of its own.
+  /** @type {{ vc: number, line: any[] }[]} */
   let voiceLines;
+  const height = (/** @type {any} */ x) => { if (!staff.drums) return x.n; const [step, oct] = drumPos(x.n); return diatonicAbs(step, oct); };
+  const split = (/** @type {any[]} */ l) => (mx ? mx.voices(l, told, barStarts, height) : [l]);
   const maxVc = Math.max(1, ...grid.notes.map((/** @type {any} */ x) => x.vc || 1), ...explicitRests.map((/** @type {any} */ r) => r.vc || 1));
   if (maxVc > 1) {
     /** @type {any[][]} */
     const byVc = [[], [], [], []];
     for (const x of grid.notes) byVc[clamp((x.vc || 1) - 1, 0, 3)].push(x);
     voiceLines = [];
+    let more = maxVc;
     for (let vi = 0; vi < maxVc; ++vi) {
-      if (!byVc[vi].length) { voiceLines.push([]); continue; }
-      const sub = mx ? mx.voices(byVc[vi], told) : [byVc[vi]];
-      for (const l of sub) voiceLines.push(l);
+      const sub = byVc[vi].length ? split(byVc[vi]) : [[]], own = mx ? mx.mainLine(sub) : 0;
+      sub.forEach((/** @type {any[]} */ line, /** @type {number} */ i) => voiceLines.push({ vc: i === own ? vi + 1 : ++more, line }));
     }
-  } else {
-    const mean = (/** @type {any[]} */ l) => l.length ? l.reduce((a, c) => a + c.notes.reduce((/** @type {number} */ b, /** @type {any} */ y) => b + y.n, 0) / c.notes.length, 0) / l.length : 0;
-    voiceLines = notes.length && mx ? mx.voices(grid.notes, told).sort((/** @type {any[]} */ a, /** @type {any[]} */ b) => mean(b) - mean(a)) : [[]];
-  }
+  } else voiceLines = split(grid.notes).map((/** @type {any[]} */ line, /** @type {number} */ i) => ({ vc: i + 1, line }));
 
   // Expand each voice per bar into drawn segments (notes + implied/explicit rests)
-  const voicesData = voiceLines.map((/** @type {any[]} */ line, /** @type {number} */ vi) => {
+  const voicesData = voiceLines.map(({ vc, line }, /** @type {number} */ vi) => {
     const segs = /** @type {any[]} */ ([]);
-    const vcRests = explicitRests.filter((/** @type {any} */ r) => r.vc === vi + 1);
+    const vcRests = explicitRests.filter((/** @type {any} */ r) => r.vc === vc);
     let at = 0;
     for (let bi = 0; bi < bars.length; ++bi) {
       const s0 = barStarts[bi], barTicks = Math.round(bars[bi].lenBeats * DIV), s1 = s0 + barTicks;
@@ -875,6 +869,12 @@ function prepareStaffVoices(/** @type {any} */ staff, /** @type {any[]} */ bars,
   // An empty first voice says nothing in a bar where another one plays: its rest would stand on their notes.
   for (const bar of byBar)
     if (bar.slice(1).some(l => l.length)) bar[0] = bar[0].filter((/** @type {any} */ q) => !q.measureRest || q.explicit);
+  // Voices that rest together say it once.
+  for (const bar of byBar) for (let vi = 1; vi < bar.length; ++vi) bar[vi] = bar[vi].filter((/** @type {any} */ q) => {
+    const same = q.rest && bar.slice(0, vi).flat().find((/** @type {any} */ x) => x.rest && x.p === q.p && x.d === q.d);
+    if (same) { same.shared = true; if (q.explicit && !same.explicit) Object.assign(same, { explicit: true, vc: voiceLines[vi].vc }); }
+    return !same;
+  });
   const tr = staff.transpose;
   const shift = staff.drums ? 0 : (tr?.chromatic || 0) + 12 * (tr?.octaveChange || 0);
   let clef = staff.clef;
@@ -901,12 +901,161 @@ function prepareStaffVoices(/** @type {any} */ staff, /** @type {any[]} */ bars,
       }
     }
   });
-  return { barStarts, byBar, shift, clefs };
+  byBar.forEach((lines, bi) => placeVoices(lines, clefs[bi], !!staff.drums));
+  return { barStarts, byBar, shift, clefs, numbers: voiceLines.map(l => l.vc) };
 }
 
-/** @param {any[]} stems @param {boolean} multiVoice @param {any[]} bars
+/** The voices of one bar: where each head is, which way each voice's stems go, and how far a voice stands aside for another. Heads,
+ * stems and offsets are in staff spaces here. With one voice in the bar the middle line decides; with more, the upper has its stems up
+ * and the lower down.
+ * @param {any[][]} lines @param {any} clef @param {boolean} drums */
+function placeVoices(lines, clef, drums) {
+  const { topD, midD } = clefRange(clef);
+  const parts = lines.map((line, vi) => {
+    const segs = line.filter(sg => !sg.rest);
+    for (const sg of segs) {
+      const notes = sg.c.notes.slice().sort((/** @type {any} */ a, /** @type {any} */ b) => a.n - b.n);
+      const attack = sg.p === sg.c.a && !notes[0].over;
+      const mapped = notes.map((/** @type {any} */ q) => {
+        const [step, oct, head] = drums ? drumPos(q.n) : [q.written.step, q.written.octave, ''];
+        return { q, d: diatonicAbs(step, oct), y: 0, head, accNeeded: attack && q.accidental, alter: q.written?.alter || 0,
+          caut: q.written?.cautionary || q.written?.courtesy };
+      });
+      if (drums) mapped.sort((/** @type {any} */ a, /** @type {any} */ b) => a.d - b.d);
+      for (const m of mapped) m.y = (topD - m.d) * 0.5;
+      const mean = mapped.reduce((/** @type {number} */ sum, /** @type {any} */ m) => sum + m.d, 0) / mapped.length;
+      sg.off = 0;
+      sg.heads = { notes, mapped, mean, dir: mean >= midD ? 1 : -1, gScale: notes.some((/** @type {any} */ q) => q.grace) ? .68 : 1 };
+    }
+    return { vi, line, segs, dir: vi % 2 ? 1 : -1, mean: segs.reduce((sum, sg) => sum + sg.heads.mean, 0) / Math.max(1, segs.length) };
+  });
+  const active = parts.filter(p => p.segs.length);
+  if (active.length === 2) {
+    // The voice named first is the upper one, unless it lies under the other for most of the time they share.
+    const [a, b] = active;
+    if (a && b) {
+      let over = 0, under = 0;
+      for (const x of a.segs) for (const y of b.segs) if (x.p < y.p + y.d && y.p < x.p + x.d) {
+        if (x.heads.mean > y.heads.mean) ++over; else if (x.heads.mean < y.heads.mean) ++under;
+      }
+      a.dir = under > over * 2 ? 1 : -1; b.dir = -a.dir;
+    }
+  } else if (active.length > 2) {
+    active.sort((a, b) => b.mean - a.mean);
+    active.forEach((p, i) => { p.dir = i % 2 ? 1 : -1; });
+    const [top, mid, low] = active;
+    if (active.length === 3 && top && mid && low) { low.dir = 1; mid.dir = top.mean - mid.mean > mid.mean - low.mean ? -1 : 1; }
+  }
+  const multi = active.length > 1;
+  for (const p of parts) for (const sg of p.line) {
+    sg.multi = multi; sg.dir = p.dir;
+    if (multi && !sg.rest) sg.heads.dir = p.dir;
+  }
+  if (!multi) return;
+  // (a third voice that comes and goes writes no rests of its own)
+  active.slice().sort((a, b) => a.vi - b.vi).slice(2).forEach(p => {
+    lines[p.vi] = p.line.filter(sg => !sg.rest || sg.explicit);
+  });
+  /** @type {Map<number, any[]>} */
+  const struck = new Map();
+  for (const p of active) for (const sg of p.segs) { const l = struck.get(sg.p); if (l) l.push(sg); else struck.set(sg.p, [sg]); }
+  for (const segs of struck.values()) if (segs.length > 1) {
+    for (const sg of segs) sg.mates = segs;
+    standAside(segs);
+  }
+}
+
+/** Notes that two voices strike together: the second stands aside where its heads would lie on the first one's, or a stem go through them.
+ * Two voices on one key share its head. @param {any[]} segs */
+function standAside(segs) {
+  const thin = engDef('stemThickness', 0.12);
+  /** what a voice draws, from its own place: heads, and the stem as far as it may be drawn */
+  const shape = (/** @type {any} */ sg) => {
+    const { mapped, dir, gScale } = sg.heads;
+    const hm = headMetrics(sg.type, mapped[dir < 0 ? mapped.length - 1 : 0]?.head || '', 1, gScale), off = computeHeadOff(mapped, dir, hm);
+    const heads = mapped.map((/** @type {any} */ m, /** @type {number} */ i) => ({ x: off[i] ?? 0, y: m.y, key: [m.d, m.alter, noteheadName(sg.type, m.head), sg.dot || 0, gScale].join() }));
+    const ys = heads.map((/** @type {any} */ h) => h.y), from = dir < 0 ? Math.max(...ys) + hm.stemUpDy : Math.min(...ys) + hm.stemDownDy;
+    return { sg, rx: hm.rx, heads, left: Math.min(...off) - hm.rx, right: Math.max(...off) + hm.rx,
+      stem: sg.type === 'whole' ? null : { x: dir < 0 ? hm.stemUpDx : hm.stemDownDx, y0: dir < 0 ? -1e3 : from, y1: dir < 0 ? from : 1e3 } };
+  };
+  /** @typedef {ReturnType<typeof shape>} Shape */
+  const shapes = segs.map(shape).sort((a, b) => a.sg.heads.dir - b.sg.heads.dir || b.sg.heads.mean - a.sg.heads.mean);
+  /** how much of B lies on A with B so far to the right */
+  const over = (/** @type {Shape} */ a, /** @type {Shape} */ b, /** @type {number} */ dx) => {
+    let bad = 0;
+    const one = (/** @type {any} */ h, /** @type {any} */ q) => h.key === q.key && Math.abs(h.x - q.x - dx) < 1e-6;
+    const own = (/** @type {Shape} */ s, /** @type {any} */ h, /** @type {Shape} */ t, /** @type {number} */ by) => s.heads.some((/** @type {any} */ q) => q.key === h.key && Math.abs(q.x - h.x - by) < 1e-6) && t !== s;
+    for (const h of a.heads) for (const q of b.heads) if (!one(h, q) && Math.abs(h.x - q.x - dx) < a.rx + b.rx - thin - 0.01 && Math.abs(h.y - q.y) < 0.9) ++bad;
+    // (dx moves B's stem over A's heads, and A's stem the other way over B's)
+    for (const [s, t, by] of /** @type {[Shape, Shape, number][]} */ ([[a, b, -dx], [b, a, dx]])) if (s.stem) for (const h of t.heads) {
+      if (own(s, h, t, -by)) continue;
+      if (Math.abs(s.stem.x + by - h.x) < t.rx + thin / 2 - 0.01 && s.stem.y0 < h.y + 0.45 && s.stem.y1 > h.y - 0.45) ++bad;
+    }
+    if (a.stem && b.stem && Math.abs(a.stem.x - b.stem.x - dx) < thin && a.stem.y0 < b.stem.y1 && b.stem.y0 < a.stem.y1) ++bad;
+    return bad;
+  };
+  const placed = /** @type {Shape[]} */ ([]);
+  for (const b of shapes) {
+    const right = Math.max(...placed.map(a => a.sg.off + a.right)) - b.left, left = Math.min(...placed.map(a => a.sg.off + a.left)) - b.right;
+    let least = Infinity;
+    if (placed.length) for (const dx of [0, right - thin, left + thin, right + 0.2, left - 0.2]) {
+      const bad = placed.reduce((sum, a) => sum + over(a, b, dx - a.sg.off), 0);
+      if (bad < least) { least = bad; b.sg.off = dx; }
+      if (!bad) break;
+    }
+    placed.push(b);
+  }
+}
+
+/** the accidentals of a note and of what the other voices strike with it, in one row left of all their heads */
+function signsOf(/** @type {any} */ sg, /** @type {number} */ x, /** @type {number} */ sp) {
+  const mapped = /** @type {EngraveMappedHead[]} */ ([]), at = /** @type {number[]} */ ([]); let rx = 0;
+  for (const q of sg.mates || [sg]) {
+    const { off, hm } = headsOf(q, sp);
+    q.heads.mapped.forEach((/** @type {EngraveMappedHead} */ m, /** @type {number} */ i) => { mapped.push(m); at.push((q.off || 0) * sp + (off[i] ?? 0)); });
+    rx = Math.max(rx, hm.rx);
+  }
+  return computeAccPos(mapped, at, x, rx, sp);
+}
+/** the size of a note's heads, and which stand on the other side of its stem */
+function headsOf(/** @type {any} */ sg, /** @type {number} */ sp) {
+  const { mapped, gScale } = sg.heads, dir = sg.stem ? sg.stem.dir : sg.heads.dir;
+  const hm = sg.stem?.hm || headMetrics(sg.type, mapped[dir < 0 ? mapped.length - 1 : 0]?.head || '', sp, gScale);
+  return { hm, off: computeHeadOff(mapped, dir, hm) };
+}
+/** how far right of their place all the heads struck together reach: the dots begin there */
+function headsEnd(/** @type {any} */ sg, /** @type {number} */ sp) {
+  return Math.max(...(sg.mates || [sg]).map((/** @type {any} */ q) => { const { hm, off } = headsOf(q, sp); return (q.off || 0) * sp + Math.max(...off) + hm.rx; }));
+}
+
+/** Move a voice's beams out past the heads of the others under them, or over them. @param {any[]} stems @param {{ bi: number, x: number, y: number, rx: number }[]} heads @param {number} sp */
+function clearBeams(stems, heads, sp) {
+  const thick = engDef('beamThickness', 0.5) * sp, gap = thick + engDef('beamSpacing', 0.25) * sp, air = sp * 0.75;
+  for (const first of stems) if (first.beam) {
+    const { grp, beamAt } = first.beam, dir = first.dir;
+    const levels = Math.max(...grp.map((/** @type {any} */ g) => (g.type === '32nd' ? 3 : g.type === '16th' ? 2 : 1)));
+    const deep = thick + (levels - 1) * gap, x0 = grp[0].stemX, x1 = grp[grp.length - 1].stemX;
+    const near = heads.filter(h => h.bi === first.bi && h.x + h.rx > x0 - first.stemW && h.x - h.rx < x1 + first.stemW);
+    let by = 0;
+    for (let again = true, k = 0; again && k <= near.length; ++k) {
+      again = false;
+      for (const h of near) {
+        // (how far the beam's outer edge has to be beyond the head, where the two share any height)
+        const ys = [clamp(h.x - h.rx, x0, x1), clamp(h.x + h.rx, x0, x1)].map(x => beamAt(x) + by);
+        const outer = dir < 0 ? Math.min(...ys) : Math.max(...ys), inner = (dir < 0 ? Math.max(...ys) : Math.min(...ys)) - dir * deep;
+        if (dir * (h.y - inner) < -air || dir * (outer - h.y) < -air) continue;
+        by += dir * (dir * (h.y - inner) + air + 0.01); again = true;
+      }
+    }
+    if (!by) continue;
+    first.beam.beamAt = (/** @type {number} */ x) => beamAt(x) + by;
+    for (const g of grp) g.stemEnd = first.beam.beamAt(g.stemX);
+  }
+}
+
+/** @param {any[]} stems @param {any[]} bars
  * @param {number[]} barStarts @param {number} DIV @param {number} sp */
-function groupBeams(stems, multiVoice, bars, barStarts, DIV, sp) {
+function groupBeams(stems, bars, barStarts, DIV, sp) {
   let ci = 0;
   while (ci < stems.length) {
     const first = stems[ci];
@@ -925,7 +1074,7 @@ function groupBeams(stems, multiVoice, bars, barStarts, DIV, sp) {
     if (cj === ci) { ++ci; continue; }
     // Beamed group [ci .. cj]
     const grp = stems.slice(ci, cj + 1);
-    const avgStemDir = multiVoice ? first.dir : (grp.reduce((a, q) => a + q.dir, 0) >= 0 ? 1 : -1);
+    const avgStemDir = first.multi ? first.dir : (grp.reduce((a, q) => a + q.dir, 0) >= 0 ? 1 : -1);
     // Recompute stemStart/stemX cleanly with unified group direction & exact SMuFL anchors
     for (const g of grp) {
       g.dir = avgStemDir;
@@ -1034,8 +1183,8 @@ function layout(input, opts) {
             const hm = headMetrics(sg.type, '', sp, 1);
             const attack = sg.p === sg.c.a && !notes[0]?.over;
             let hasSecond = false;
-            /** @type {number[]} */
-            const accYs = [];
+            const accYs = /** @type {number[]} */ ([]);
+            for (const mate of sg.mates || []) if (mate !== sg) for (const m of mate.heads.mapped) if (m.accNeeded) accYs.push(m.y * sp);
             let prevD = -1e9;
             for (const q of notes) {
               const d = stDrums ? q.n : (q.written ? diatonicAbs(q.written.step, q.written.octave) : q.n);
@@ -1061,9 +1210,10 @@ function layout(input, opts) {
             const secondExt = hasSecond ? hm.headStep : 0;
             const accExt = accColsN ? accColsN * sp * 1.25 + sp * 0.35 : 0;
             const dotExt = sg.dot ? (0.48 + sg.dot * 0.52) * sp : 0;
+            const aside = (/** @type {number} */ side) => Math.max(0, ...(sg.mates || []).map((/** @type {any} */ q) => side * q.off * sp));
             const flagExt = (sg.type === 'eighth' || sg.type === '16th' || sg.type === '32nd') ? sp * 0.8 : 0;
-            leftReqAt.set(sg.p, Math.max(leftReqAt.get(sg.p) || 0, hm.rx + secondExt + accExt + sp * 0.2));
-            rightReqAt.set(sg.p, Math.max(rightReqAt.get(sg.p) || 0, hm.rx + secondExt + Math.max(dotExt, flagExt) + sp * 0.2));
+            leftReqAt.set(sg.p, Math.max(leftReqAt.get(sg.p) || 0, hm.rx + secondExt + accExt + sp * 0.2 + aside(-1)));
+            rightReqAt.set(sg.p, Math.max(rightReqAt.get(sg.p) || 0, hm.rx + secondExt + Math.max(dotExt, flagExt) + sp * 0.2 + aside(1)));
           }
         }
       }
@@ -1198,7 +1348,6 @@ function layout(input, opts) {
       const st = prep.st, clef = prep.clefs[sys.bars[0].bi];
       const lines = prep.byBar[0].map((_, vi) =>
         sys.bars.flatMap(b => prep.byBar[b.bi][vi]));
-      const multiVoice = lines.filter(v => v.some(sg => !sg.rest)).length > 1;
       let high = 0, low = staffHeight;
       let dyn = false, wedge = false, lyrics = false;
       const fingers = new Map();
@@ -1206,33 +1355,24 @@ function layout(input, opts) {
         const placements = /** @type {any[]} */ ([]);
         for (const sg of line) {
           if (sg.rest) {
-            if (multiVoice && !sg.measureRest) {
-              if (vi % 2) low = Math.max(low, staffHeight + sp);
+            if (sg.multi && !sg.measureRest && !sg.shared) {
+              if (sg.dir > 0) low = Math.max(low, staffHeight + sp);
               else high = Math.min(high, -sp);
             }
             continue;
           }
-          const { topD, midD } = clefRange(prep.clefs[sg.bi]);
-          const notes = sg.c.notes.slice().sort((a, b) => a.n - b.n);
+          const { notes, mapped, dir, gScale } = sg.heads;
           const lead = notes[0], attack = sg.p === sg.c.a && !lead.over;
-          const mapped = notes.map((/** @type {any} */ q) => {
-            const [step, oct, head] = st.drums ? drumPos(q.n)
-              : [q.written.step, q.written.octave, ''];
-            const d = diatonicAbs(step, oct), y = (topD - d) * sp * .5;
-            const accNeeded = attack && q.accidental;
-            const edge = sp * (accNeeded ? 1.55 : .6);
-            high = Math.min(high, y - edge);
-            low = Math.max(low, y + edge);
-            return { q, d, y, head, accNeeded, alter: q.written?.alter || 0,
-              caut: q.written?.cautionary || q.written?.courtesy };
-          });
-          const avg = mapped.reduce((sum, m) => sum + m.d, 0) / mapped.length;
-          const dir = multiVoice ? (vi % 2 ? 1 : -1) : (avg >= midD ? 1 : -1);
-          const ys = mapped.map(m => m.y);
+          for (const m of mapped) {
+            const edge = sp * (m.accNeeded ? 1.55 : .6);
+            m.y *= sp;
+            high = Math.min(high, m.y - edge);
+            low = Math.max(low, m.y + edge);
+          }
+          const ys = mapped.map((/** @type {EngraveMappedHead} */ m) => m.y);
           const minY = Math.min(...ys), maxY = Math.max(...ys);
-          const x = tickToX(sg.p, sg.bi);
-          const isGrace = notes.some(q => q.grace), gScale = isGrace ? .68 : 1;
-          sg.heads = { notes, mapped, dir, gScale };
+          const x = tickToX(sg.p, sg.bi) + sg.off * sp;
+          const isGrace = gScale !== 1;
           sg.stem = null;
           if (sg.type !== 'whole') {
             const { bi, p, d, type } = sg;
@@ -1244,7 +1384,7 @@ function layout(input, opts) {
             const stemEnd = !isGrace
               ? (dir < 0 ? Math.min(rawTip, midLineY) : Math.max(rawTip, midLineY))
               : rawTip;
-            const pl = { bi, p, d, type, x, dir, minY, maxY, isGrace, gScale, hm, head: mainHead, stemW: hm.stemW,
+            const pl = { bi, p, d, type, x, dir, multi: sg.multi, minY, maxY, isGrace, gScale, hm, head: mainHead, stemW: hm.stemW,
               isBeamable: !isGrace && type !== 'half' && type !== 'quarter',
               stemX: x + (dir < 0 ? hm.stemUpDx : hm.stemDownDx),
               stemStart: (dir < 0 ? maxY : minY) + (dir < 0 ? hm.stemUpDy : hm.stemDownDy),
@@ -1279,13 +1419,21 @@ function layout(input, opts) {
             high = Math.min(high, Math.min(0, minY) - sp * 3.2);
           }
         }
-        groupBeams(placements, multiVoice, bars, barStarts, DIV, sp);
+        groupBeams(placements, bars, barStarts, DIV, sp);
+        return placements;
+      });
+      const heads = lines.map(line => line.flatMap(sg => {
+        if (sg.rest || !sg.multi) return [];
+        const { hm, off } = headsOf(sg, sp), x = tickToX(sg.p, sg.bi) + sg.off * sp;
+        return sg.heads.mapped.map((/** @type {EngraveMappedHead} */ m, /** @type {number} */ i) => ({ bi: sg.bi, x: x + (off[i] ?? 0), y: m.y, rx: hm.rx }));
+      }));
+      stems.forEach((placements, vi) => {
+        clearBeams(placements, heads.filter((_, vj) => vj !== vi).flat(), sp);
         for (const p of placements) {
           const tip = p.stemEnd + p.dir * sp * (p.tuplet ? 2.6 : .15);
           high = Math.min(high, tip);
           low = Math.max(low, tip);
         }
-        return placements;
       });
 
       // Resolve vertical & horizontal rest placement against all voices' noteheads, stems, beams, dots, accidentals, and ties
@@ -1300,21 +1448,18 @@ function layout(input, opts) {
         for (let idx = 0; idx < line.length; ++idx) {
           const sg = line[idx];
           if (sg.rest || !sg.heads) continue;
-          const x = tickToX(sg.p, sg.bi);
+          const tickX = tickToX(sg.p, sg.bi), x = tickX + sg.off * sp;
           const dir = sg.stem ? sg.stem.dir : sg.heads.dir;
           const { mapped, gScale } = sg.heads;
           const { topD, botD } = clefRange(prep.clefs[sg.bi]);
-          const mainHead = mapped[dir < 0 ? mapped.length - 1 : 0]?.head || '';
-          const hm = sg.stem?.hm || headMetrics(sg.type, mainHead, sp, gScale);
-          const headOff = computeHeadOff(mapped, dir, hm);
-          const { accPos } = computeAccPos(mapped, headOff, x, hm.rx, sp);
-          const maxHeadOff = Math.max(...headOff);
+          const { hm, off: headOff } = headsOf(sg, sp);
+          const { accPos } = signsOf(sg, tickX, sp);
           const rx = hm.rx, ry = sp * 0.52 * gScale;
           const p0 = sg.p, p1 = sg.p + sg.d;
           const nextSeg = line[idx + 1];
           const tieEndX = nextSeg && !nextSeg.rest && nextSeg.bi === sg.bi ? tickToX(nextSeg.p, sg.bi) : tickToX(Math.min(bars[sg.bi].s1, p1), sg.bi);
-          mapped.forEach((m, mi) => {
-            const nx = x + headOff[mi], ny = m.y;
+          mapped.forEach((/** @type {any} */ m, /** @type {number} */ mi) => {
+            const nx = x + (headOff[mi] ?? 0), ny = m.y;
             boxes.push({ x0: nx - rx - sp * 0.12, x1: nx + rx + sp * 0.12, y0: ny - ry, y1: ny + ry, p0, p1 });
             if (m.d > topD) {
               for (let ld = topD + 2; ld <= m.d; ld += 2) {
@@ -1333,11 +1478,11 @@ function layout(input, opts) {
             }
             for (let di = 0; di < (sg.dot || 0); ++di) {
               const dyDot = (topD - m.d) % 2 === 0 ? -sp * 0.5 : 0;
-              const dxDot = x + maxHeadOff + rx + sp * (0.48 + di * 0.52);
+              const dxDot = tickX + headsEnd(sg, sp) + sp * (0.48 + di * 0.52);
               boxes.push({ x0: dxDot - sp * 0.25, x1: dxDot + sp * 0.25, y0: ny + dyDot - sp * 0.25, y1: ny + dyDot + sp * 0.25, p0, p1 });
             }
             if (sg.p + sg.d < sg.c.b || m.q.on) {
-              const tieDir = mapped.length > 1 ? (mi < mapped.length / 2 ? 1 : -1) : -dir;
+              const tieDir = mapped.length > 1 ? (mi < mapped.length / 2 ? 1 : -1) : sg.multi ? dir : -dir;
               const tx0 = nx + rx * 0.4, tx1 = Math.max(tx0 + sp * 0.5, tieEndX - rx * 0.4);
               const tyA = ny + tieDir * sp * 0.35, tyB = ny + tieDir * sp * 1.1;
               boxes.push({ x0: tx0, x1: tx1, y0: Math.min(tyA, tyB) - sp * 0.1, y1: Math.max(tyA, tyB) + sp * 0.1, p0, p1 });
@@ -1384,24 +1529,22 @@ function layout(input, opts) {
         const oy = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
         return ox > 0 && oy > 0 ? ox * oy : 0;
       };
-      const hasOtherVoice = lines.length > 1;
-      lines.forEach((line, vi) => {
-        /** @type {OccBox[]} */
-        const ownBoxes = voiceBoxes[vi];
-        const otherBoxes = voiceBoxes.flatMap((bs, vj) => (vj === vi ? [] : bs));
+      const hasOtherVoice = lines.length > 1, allBoxes = voiceBoxes.flat();
+      lines.forEach(line => {
         for (const sg of line) {
           if (!sg.rest) continue;
           const bl = sys.bars.find(b => b.bi === sg.bi);
           const baseX = sg.measureRest ? (bl ? (bl.x0 + bl.x1) / 2 : tickToX(sg.p, sg.bi)) : tickToX(sg.p, sg.bi);
-          const defaultShift = multiVoice && !sg.measureRest ? (vi % 2 === 0 ? -1 : 1) : 0;
+          const up = sg.dir < 0, aside = sg.multi && !sg.shared && !sg.measureRest;
+          const defaultShift = aside ? (up ? -1 : 1) : 0;
           if (!hasOtherVoice && !sg.explicit) {
             sg.restPos = { x: baseX, vShift: 0 };
             continue;
           }
-          const blockers = otherBoxes.concat(placedRests);
-          const shifts = sg.measureRest
-            ? (vi % 2 === 0 ? [0, -1, -2, -3, 1, 2, -4, 3, -5, 4] : [0, 1, 2, 3, -1, -2, 4, -3, 5, -4])
-            : (vi % 2 === 0 ? [-1, -2, -3, 0, 1, -4, 2, -5, 3, 4] : [1, 2, 3, 0, -1, 4, -2, 5, -3, -4]);
+          const blockers = allBoxes.concat(placedRests).filter(b => b.x1 > baseX - 6 * sp && b.x0 < baseX + 6 * sp);
+          const shifts = !aside
+            ? (up ? [0, -1, -2, -3, 1, 2, -4, 3, -5, 4, -6, -7, -8] : [0, 1, 2, 3, -1, -2, 4, -3, 5, -4, 6, 7, 8])
+            : (up ? [-1, -2, -3, 0, 1, -4, 2, -5, 3, 4, -6, -7, -8] : [1, 2, 3, 0, -1, 4, -2, 5, -3, -4, 6, 7, 8]);
           const minX = bl ? bl.x0 + sp * 0.85 : baseX - sp * 2;
           const maxX = bl ? bl.x1 - sp * 0.85 : baseX + sp * 2;
           const xOffs = sg.measureRest ? [0, sp * 1.6, -sp * 1.6, sp * 3.0, -sp * 3.0] : [0, sp * 1.2, -sp * 1.2, sp * 2.0, -sp * 2.0];
@@ -1413,9 +1556,6 @@ function layout(input, opts) {
               const cand = restHitBox(cx, vs, sg);
               let area = 0;
               for (const ob of blockers) area += overlapArea(cand, ob);
-              if (sg.explicit) for (const ob of ownBoxes) {
-                if (ob.p0 != null && ob.p1 != null && ob.p0 < sg.p + sg.d && ob.p1 > sg.p) area += overlapArea(cand, ob);
-              }
               if (area === 0) {
                 bestX = cx; bestShift = vs; bestBox = cand; bestScore = 0; solved = true;
                 break;
@@ -1455,7 +1595,7 @@ function layout(input, opts) {
       if (!si && showBarNums && opts.embeddedBarNumbers) top = numberY - 1.5 * sp;
       if (clef.octaveChange > 0) top = Math.min(top, -4 * sp);
       const bottom = Math.max(low, sp * (clef.octaveChange < 0 ? 6.7 : treble ? 5.4 : 4.2));
-      return { lines, multiVoice, stems, fingers, fingerY, wedgeY, dynY, lyricY,
+      return { lines, stems, fingers, fingerY, wedgeY, dynY, lyricY,
         labelY, numberY, high, top: Math.min(top, high), bottom, y: 0 };
     });
 
@@ -1773,7 +1913,7 @@ function engraveInner(input, opts = {}) {
       const prep = staffPrep[si], row = rows[si];
       if (!prep || !row) continue;
       const st = prep.st, tY = staffTopY(sysIdx, si);
-      const { lines, multiVoice } = row;
+      const { lines } = row;
       /** @type {any[]} */
       const openSlurs = []; // track active slurs in this staff/system
       /** @type {any[]} */
@@ -1792,13 +1932,8 @@ function engraveInner(input, opts = {}) {
         for (const sg of sysSegs) {
           if (sg.rest || !sg.dot) continue;
           const { topD } = clefRange(prep.clefs[sg.bi]);
-          const dir = sg.stem ? sg.stem.dir : sg.heads.dir;
           const mapped = sg.heads.mapped;
-          const mainHead = mapped[dir < 0 ? mapped.length - 1 : 0]?.head || '';
-          const hm = sg.stem?.hm || headMetrics(sg.type, mainHead, sp, sg.heads.gScale);
-          const headOff = computeHeadOff(mapped, dir, hm);
-          const rightEdge = Math.max(...headOff) + hm.rx;
-          tickDotRight.set(sg.p, Math.max(tickDotRight.get(sg.p) ?? 0, rightEdge));
+          tickDotRight.set(sg.p, headsEnd(sg, sp));
           const items = dottedByTick.get(sg.p) || [];
           const arr = mapped.map(() => ({ dyDot: 0, col: 0 }));
           dotPlan.set(sg, arr);
@@ -1842,7 +1977,7 @@ function engraveInner(input, opts = {}) {
 
 
       lines.forEach((sysSegs, /** @type {number} */ vi) => {
-        const chordPlacements = row.stems[vi];
+        const chordPlacements = row.stems[vi], voice = prep.numbers[vi] ?? vi + 1;
         let lastDyn = '';
         /** @type {number | null} */
         let extX = null;
@@ -1860,19 +1995,19 @@ function engraveInner(input, opts = {}) {
         for (let siSeg = 0; siSeg < sysSegs.length; ++siSeg) {
           const sg = sysSegs[siSeg], B = bars[sg.bi];
           const { topD, botD } = clefRange(prep.clefs[sg.bi]);
-          const x = tickToX(sg.p, sg.bi);
+          const tickX = tickToX(sg.p, sg.bi), x = tickX + (sg.off || 0) * sp;
           if (sg.rest) {
             const expAttr = sg.explicit ? ' data-explicit="1"' : '';
             const bl = sg.measureRest ? sys.bars.find(b => b.bi === sg.bi) : null;
-            const rp = sg.restPos || { x: sg.measureRest ? (bl ? (bl.x0 + bl.x1) / 2 : x) : x, vShift: multiVoice && !sg.measureRest ? (vi % 2 === 0 ? -1 : 1) : 0 };
-            const hitY = multiVoice ? tY + (1 + rp.vShift) * sp : tY + rp.vShift * sp;
-            const hitH = multiVoice ? sp * 2 : staffHeight;
+            const rp = sg.restPos || { x: sg.measureRest ? (bl ? (bl.x0 + bl.x1) / 2 : x) : x, vShift: 0 }, voice = sg.vc ?? prep.numbers[vi];
+            const hitY = sg.multi ? tY + (1 + rp.vShift) * sp : tY + rp.vShift * sp;
+            const hitH = sg.multi ? sp * 2 : staffHeight;
             if (sg.measureRest) {
-              bodySvg.push(`<g class="score-rest" data-bar="${B.barIndex}" data-staff="${si}" data-voice="${vi + 1}" data-beat="${f2(B.beatOffset)}" data-dur="${f2(B.lenBeats)}"${expAttr} pointer-events="bounding-box"><rect x="${f2(rp.x - sp)}" y="${f2(hitY)}" width="${f2(sp * 2)}" height="${f2(hitH)}" fill="transparent" stroke="none" pointer-events="all"/>${drawRest(bodyDefs, bodyIdP, rp.x, tY, 'whole', 0, sp, fg, rp.vShift)}</g>`);
-              hits.push({ kind: 'rest', x: (rp.x - sp) * k, y: hitY * k, w: sp * 2 * k, h: hitH * k, cx: rp.x * k, cy: (tY + (2 + rp.vShift) * sp) * k, barIndex: B.barIndex, staffIdx: si, voice: vi + 1, beat: B.beatOffset, dur: B.lenBeats, ...(sg.explicit ? { explicit: true } : {}) });
+              bodySvg.push(`<g class="score-rest" data-bar="${B.barIndex}" data-staff="${si}" data-voice="${voice}" data-beat="${f2(B.beatOffset)}" data-dur="${f2(B.lenBeats)}"${expAttr} pointer-events="bounding-box"><rect x="${f2(rp.x - sp)}" y="${f2(hitY)}" width="${f2(sp * 2)}" height="${f2(hitH)}" fill="transparent" stroke="none" pointer-events="all"/>${drawRest(bodyDefs, bodyIdP, rp.x, tY, 'whole', 0, sp, fg, rp.vShift)}</g>`);
+              hits.push({ kind: 'rest', x: (rp.x - sp) * k, y: hitY * k, w: sp * 2 * k, h: hitH * k, cx: rp.x * k, cy: (tY + (2 + rp.vShift) * sp) * k, barIndex: B.barIndex, staffIdx: si, voice, beat: B.beatOffset, dur: B.lenBeats, ...(sg.explicit ? { explicit: true } : {}) });
             } else {
-              bodySvg.push(`<g class="score-rest" data-bar="${B.barIndex}" data-staff="${si}" data-voice="${vi + 1}" data-beat="${f2(B.beatOffset + (sg.p - barStarts[sg.bi]) / DIV)}" data-dur="${f2(sg.d / DIV)}"${expAttr} pointer-events="bounding-box"><rect x="${f2(rp.x - sp)}" y="${f2(hitY)}" width="${f2(sp * 2)}" height="${f2(hitH)}" fill="transparent" stroke="none" pointer-events="all"/>${drawRest(bodyDefs, bodyIdP, rp.x, tY, sg.type, sg.dot, sp, fg, rp.vShift)}</g>`);
-              hits.push({ kind: 'rest', x: (rp.x - sp) * k, y: hitY * k, w: sp * 2 * k, h: hitH * k, cx: rp.x * k, cy: (tY + (2 + rp.vShift) * sp) * k, barIndex: B.barIndex, staffIdx: si, voice: vi + 1, beat: B.beatOffset + (sg.p - barStarts[sg.bi]) / DIV, dur: sg.d / DIV, ...(sg.explicit ? { explicit: true } : {}) });
+              bodySvg.push(`<g class="score-rest" data-bar="${B.barIndex}" data-staff="${si}" data-voice="${voice}" data-beat="${f2(B.beatOffset + (sg.p - barStarts[sg.bi]) / DIV)}" data-dur="${f2(sg.d / DIV)}"${expAttr} pointer-events="bounding-box"><rect x="${f2(rp.x - sp)}" y="${f2(hitY)}" width="${f2(sp * 2)}" height="${f2(hitH)}" fill="transparent" stroke="none" pointer-events="all"/>${drawRest(bodyDefs, bodyIdP, rp.x, tY, sg.type, sg.dot, sp, fg, rp.vShift)}</g>`);
+              hits.push({ kind: 'rest', x: (rp.x - sp) * k, y: hitY * k, w: sp * 2 * k, h: hitH * k, cx: rp.x * k, cy: (tY + (2 + rp.vShift) * sp) * k, barIndex: B.barIndex, staffIdx: si, voice, beat: B.beatOffset + (sg.p - barStarts[sg.bi]) / DIV, dur: sg.d / DIV, ...(sg.explicit ? { explicit: true } : {}) });
             }
             continue;
           }
@@ -1880,14 +2015,13 @@ function engraveInner(input, opts = {}) {
           const c = sg.c, { notes: chordNotes, mapped, gScale } = sg.heads;
           // Use the final post-beam stem direction so second-interval headOff, ties, articulations, and slurs always agree
           const dir = sg.stem ? sg.stem.dir : sg.heads.dir;
-          const mainHead = mapped[dir < 0 ? mapped.length - 1 : 0]?.head || '';
-          const hm = sg.stem?.hm || headMetrics(sg.type, mainHead, sp, gScale);
+          const { hm, off: headOff } = headsOf(sg, sp);
           const stopT = sg.p > c.a || chordNotes[0].over, startT = sg.p + sg.d < c.b || chordNotes[0].on;
           const rx = hm.rx;
 
           // Record time-map mark
           const markAt = model.stepUnit ? (model.startStep + sg.p / (DIV / 4)) : (B.beatOffset + (sg.p - barStarts[sg.bi]) / DIV);
-          markPts.push([markAt, x * k]);
+          markPts.push([markAt, tickX * k]);
 
           // Boundary ties for S88ScoreWindow compatibility
           if (sg.p === 0 && chordNotes[0].over) {
@@ -1897,16 +2031,12 @@ function engraveInner(input, opts = {}) {
             for (const q of chordNotes) if (q.on) tiesOut.push({ n: q.n, side: 'out', at: model.startStep + sg.p / (DIV / 4), staff: si });
           }
 
-          // Second-interval horizontal chord head offsets (touching shared stem thickness)
-          const headOff = computeHeadOff(mapped, dir, hm);
-
           // Accidental horizontal collision packing (sorted top-to-bottom) with exact SMuFL extents
-          const { accPos } = computeAccPos(mapped, headOff, x, rx, sp);
+          const { accPos } = signsOf(sg, tickX, sp);
 
           const s0Val = chordNotes[0].origS0 ?? (model.startStep + c.a / (DIV / 4));
           const s1Val = chordNotes[0].origS1 ?? (model.startStep + c.b / (DIV / 4));
           // Draw chord noteheads + ledger lines + accidentals + dots inside .score-note
-          const maxHeadOff = Math.max(...headOff);
           let minY = Infinity, maxY = -Infinity;
           mapped.forEach((/** @type {EngraveMappedHead & { q: Note & { step?: number, noteIdx?: number, trackIdx?: number, over?: boolean, on?: boolean }, head?: string }} */ m, /** @type {number} */ mi) => {
             const q = m.q, nx = x + (headOff[mi] ?? 0), ny = tY + m.y;
@@ -1918,7 +2048,7 @@ function engraveInner(input, opts = {}) {
             const colAttr = isPlay || isSel ? accent : 'currentColor';
             const cls = 'score-note' + (isSel ? ' sel' : '') + (isPlay ? ' lit' : '');
             // Note: keep `class="score-note" data-s0="..." data-s1="..."` adjacent when neither sel nor lit so legacy test regex matches!
-            const dataAttrs = `data-s0="${f2(s0Val)}" data-s1="${f2(s1Val)}" data-bar="${B.barIndex}" data-staff="${si + 1}" data-voice="${vi + 1}" data-pitch="${q.n}" data-beat="${f2(beatVal)}" data-dur="${f2(sg.d / DIV)}"`
+            const dataAttrs = `data-s0="${f2(s0Val)}" data-s1="${f2(s1Val)}" data-bar="${B.barIndex}" data-staff="${si + 1}" data-voice="${voice}" data-pitch="${q.n}" data-beat="${f2(beatVal)}" data-dur="${f2(sg.d / DIV)}"`
               + (q.step != null ? ` data-step="${q.step}"` : '') + (q.noteIdx != null ? ` data-note="${q.noteIdx}"` : '')
               + (q.trackIdx != null ? ` data-track="${q.trackIdx}"` : '') + (st.partId ? ` data-part="${esc(st.partId)}"` : '');
 
@@ -1941,7 +2071,7 @@ function engraveInner(input, opts = {}) {
             gInner += drawNotehead(bodyDefs, bodyIdP, nx, ny, sg.type, m.head, sp, colAttr, gScale);
             // Augmentation dots (avoid colliding with staff lines and adjacent second-interval dots)
             const dotAdj = dotPlan.get(sg)?.[mi] || { dyDot: Math.abs(topD - m.d) % 2 === 0 ? -sp * 0.5 : 0, col: 0 };
-            const dotBaseX = x + (tickDotRight.get(sg.p) ?? (maxHeadOff + rx));
+            const dotBaseX = tickX + (tickDotRight.get(sg.p) ?? headsEnd(sg, sp));
             for (let di = 0; di < (sg.dot || 0); ++di) {
               const dxDot = dotBaseX + sp * (0.48 + (dotAdj.col + di) * 0.52);
               gInner += useGlyph(bodyDefs, bodyIdP, 'augmentationDot', dxDot - glyphBox('augmentationDot').cx * sp * gScale, ny + dotAdj.dyDot, sp, colAttr, gScale);
@@ -1950,7 +2080,7 @@ function engraveInner(input, opts = {}) {
             if (stopT) {
               const prev = prevSegByNote.get(q);
               if (prev) {
-                const tieDir = mapped.length > 1 ? (mi < mapped.length / 2 ? 1 : -1) : -dir;
+                const tieDir = mapped.length > 1 ? (mi < mapped.length / 2 ? 1 : -1) : sg.multi ? dir : -dir;
                 const x1 = prev.x + rx * 0.5, x2 = nx - rx * 0.5, yMid = (prev.y + ny) / 2 + tieDir * sp * 1.1;
                 bodySvg.push(`<path class="score-tie" d="M${f1(x1)} ${f1(prev.y + tieDir * sp * 0.35)}Q${f1((x1 + x2) / 2)} ${f1(yMid)} ${f1(x2)} ${f1(ny + tieDir * sp * 0.35)}" fill="none" stroke="${fg}" stroke-width="1.35"/>`);
               }
@@ -1963,13 +2093,13 @@ function engraveInner(input, opts = {}) {
             for (const side of [-1, 1]) {
               if (side < 0 ? !incoming : !outgoing) continue;
               const x1 = nx + side * rx, x2 = side < 0 ? (first ? first.x0 : nx) : (last ? last.x1 - 2 : nx);
-              const y = ny - dir * sp * .6;
-              const arc = `M${f1(x1)} ${f1(y)} Q${f1((x1+x2)/2)} ${f1(y-dir*sp)} ${f1(x2)} ${f1(y)}`;
+              const bow = sg.multi ? dir : -dir, y = ny + bow * sp * .6;
+              const arc = `M${f1(x1)} ${f1(y)} Q${f1((x1+x2)/2)} ${f1(y+bow*sp)} ${f1(x2)} ${f1(y)}`;
               bodySvg.push(`<path class="score-tie" d="${arc}" fill="none" stroke="${fg}" stroke-width="1.2"/>`);
             }
 
             bodySvg.push(`<g class="${cls}" ${dataAttrs} pointer-events="bounding-box">${gInner}</g>`);
-            hits.push({ kind: 'note', x: (nx - rx - 3) * k, y: (ny - sp * 0.55) * k, w: (rx * 2 + 6) * k, h: sp * 1.1 * k, cx: nx * k, cy: ny * k, barIndex: B.barIndex, staffIdx: si, partId: st.partId, trackIdx: q.trackIdx, step: q.step, noteIdx: q.noteIdx, voice: vi + 1, staff: st.staffNum, beat: beatVal, dur: sg.d / DIV, pitch: q.n });
+            hits.push({ kind: 'note', x: (nx - rx - 3) * k, y: (ny - sp * 0.55) * k, w: (rx * 2 + 6) * k, h: sp * 1.1 * k, cx: nx * k, cy: ny * k, barIndex: B.barIndex, staffIdx: si, partId: st.partId, trackIdx: q.trackIdx, step: q.step, noteIdx: q.noteIdx, voice, staff: st.staffNum, beat: beatVal, dur: sg.d / DIV, pitch: q.n });
           });
 
           // Dynamics & hairpins
@@ -2102,10 +2232,11 @@ function engraveInner(input, opts = {}) {
         // Stem positions are relative to the staff until painting.
         for (const first of chordPlacements) {
           const stemEnd = tY + first.stemEnd;
+          const own = `data-bar="${bars[first.bi].barIndex}" data-staff="${si + 1}" data-voice="${voice}"`;
           const sw = first.stemW || engDef('stemThickness', 0.12) * sp * first.gScale;
           if (!first.joined) {
             // Standalone stem + optional SMuFL flags + grace slash
-            bodySvg.push(`<line x1="${f2(first.stemX)}" y1="${f2(tY + first.stemStart)}" ` +
+            bodySvg.push(`<line class="score-stem" ${own} x1="${f2(first.stemX)}" y1="${f2(tY + first.stemStart)}" ` +
               `x2="${f2(first.stemX)}" y2="${f2(stemEnd)}" stroke="${fg}" ` +
               `stroke-width="${f2(sw)}"/>`);
             const fCount = first.type === '32nd' ? 3 : first.type === '16th' ? 2 : first.type === 'eighth' ? 1 : 0;
@@ -2125,12 +2256,12 @@ function engraveInner(input, opts = {}) {
           for (const g of grp) {
             const x = f2(g.stemX);
             const y = tY + g.stemStart;
-            bodySvg.push(`<line x1="${x}" y1="${f2(y)}" x2="${x}" ` +
+            bodySvg.push(`<line class="score-stem" ${own} x1="${x}" y1="${f2(y)}" x2="${x}" ` +
               `y2="${f2(beamAt(g.stemX))}" stroke="${fg}" stroke-width="${f2(g.stemW || sw)}"/>`);
           }
           // Level 1 (8th) beam: exact outer stem edges (no corner notch)
           const bxA = gA.stemX - halfW, bxZ = gZ.stemX + halfW;
-          bodySvg.push(`<polygon points="${f2(bxA)},${f2(beamAt(bxA))} ${f2(bxZ)},${f2(beamAt(bxZ))} ${f2(bxZ)},${f2(beamAt(bxZ) - avgStemDir * bThick)} ${f2(bxA)},${f2(beamAt(bxA) - avgStemDir * bThick)}" fill="${fg}"/>`);
+          bodySvg.push(`<polygon class="score-beam" ${own} points="${f2(bxA)},${f2(beamAt(bxA))} ${f2(bxZ)},${f2(beamAt(bxZ))} ${f2(bxZ)},${f2(beamAt(bxZ) - avgStemDir * bThick)} ${f2(bxA)},${f2(beamAt(bxA) - avgStemDir * bThick)}" fill="${fg}"/>`);
           // Level 2 (16th) & Level 3 (32nd) beams + broken fractional stubs
           for (const lvl of [1, 2]) {
             const joins = (/** @type {string} */ type) => type === '32nd' || (lvl === 1 && type === '16th');
@@ -2142,11 +2273,11 @@ function engraveInner(input, opts = {}) {
               while (k1 + 1 < grp.length && joins(grp[k1 + 1].type)) ++k1;
               if (k1 > k0) {
                 const x1 = grp[k0].stemX - halfW, x2 = grp[k1].stemX + halfW;
-                bodySvg.push(`<polygon points="${f2(x1)},${f2(beamAt(x1) + yOff)} ${f2(x2)},${f2(beamAt(x2) + yOff)} ${f2(x2)},${f2(beamAt(x2) + yOff - avgStemDir * bThick)} ${f2(x1)},${f2(beamAt(x1) + yOff - avgStemDir * bThick)}" fill="${fg}"/>`);
+                bodySvg.push(`<polygon class="score-beam" ${own} points="${f2(x1)},${f2(beamAt(x1) + yOff)} ${f2(x2)},${f2(beamAt(x2) + yOff)} ${f2(x2)},${f2(beamAt(x2) + yOff - avgStemDir * bThick)} ${f2(x1)},${f2(beamAt(x1) + yOff - avgStemDir * bThick)}" fill="${fg}"/>`);
               } else {
                 const sx = grp[k0].stemX, stub = (k0 === 0 ? 1 : -1) * sp * 1.45;
                 const xa = Math.min(sx - halfW, sx + stub), xb = Math.max(sx + halfW, sx + stub);
-                bodySvg.push(`<polygon points="${f2(xa)},${f2(beamAt(xa) + yOff)} ${f2(xb)},${f2(beamAt(xb) + yOff)} ${f2(xb)},${f2(beamAt(xb) + yOff - avgStemDir * bThick)} ${f2(xa)},${f2(beamAt(xa) + yOff - avgStemDir * bThick)}" fill="${fg}"/>`);
+                bodySvg.push(`<polygon class="score-beam" ${own} points="${f2(xa)},${f2(beamAt(xa) + yOff)} ${f2(xb)},${f2(beamAt(xb) + yOff)} ${f2(xb)},${f2(beamAt(xb) + yOff - avgStemDir * bThick)} ${f2(xa)},${f2(beamAt(xa) + yOff - avgStemDir * bThick)}" fill="${fg}"/>`);
               }
               k0 = k1 + 1;
             }
