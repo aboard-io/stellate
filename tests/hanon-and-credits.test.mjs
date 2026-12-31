@@ -147,10 +147,15 @@ assert.ok(Scores && typeof Scores.creditForBuiltIn === 'function', 'S88Scores.cr
 assert.equal(Scores.creditForBuiltIn, App.scores.creditForBuiltIn);
 /** @type {CreditEntry[]} */
 const index = JSON.parse(readText('ui/spl/scores/index.json'));
-const ccBySa = index.find(e => !!e.licence?.startsWith('CC BY-SA'));
-assert.ok(ccBySa, 'expected a CC BY-SA score in index.json');
+assert.equal(index.find(e => !!e.licence?.startsWith('CC BY-SA')), undefined, 'built-in scores must not include CC BY-SA');
+const ccBySa = {
+  title: 'Example Piece',
+  composer: 'Example Composer',
+  source: 'Mutopia-2010/01/01-1',
+  licence: 'CC BY-SA 4.0 (Mutopia Project)',
+};
 const note = Scores.creditForBuiltIn(ccBySa);
-for (const piece of [ccBySa.title ?? '', ccBySa.composer ?? '', ccBySa.source ?? '', ccBySa.licence ?? '', 'https://creativecommons.org/licenses/by-sa/']) {
+for (const piece of [ccBySa.title, ccBySa.composer, ccBySa.source, ccBySa.licence, 'https://creativecommons.org/licenses/by-sa/']) {
   assert.ok(note.includes(piece), `creditForBuiltIn missing ${piece}: ${note}`);
 }
 const ccBy = index.find(e => /^CC BY \d/.test(e.licence ?? ''));
