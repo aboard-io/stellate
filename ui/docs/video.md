@@ -12,7 +12,7 @@ Use **Video** to arrange pictures, titles and clips. [Export the video](exportin
 
 To try the controls on a film:
 
-1. Open *Light Wheel*, press **Play** and choose the **Wheel** track.
+1. Open *Light Wheel* under **Demo songs** in the Library, press **Play**, and choose the **Wheel** track.
    The lights fold into seven wedges. After eight beats you see the drum wheels.
 2. Mute **Rings** to see the camera alone.
 3. Choose **Add track** and **Video track**.
@@ -55,7 +55,7 @@ The last pass checks changes in light and saturated red across the picture and h
 
 ## The editor Video
 
-To open the editor **Video**, click the name of the song in the bar, and choose **Video**. It has the picture and a row of boxes. Drag the row to the side, or scroll it, to see all of them.
+To open the editor **Video**, open the song menu at the left of the bar and choose **Settings > Video**. It has the picture and a row of boxes. Drag the row to the side, or scroll it, to see all of them.
 
 ![The first row of the editor Video, in a wide window: 1 the picture, 2 the chosen scene, 3 how it comes in, 4 what is in it, 5 the chosen thing, 6 all scenes in order](img/video-tab.png)
 
@@ -106,7 +106,7 @@ Table: What each part of a song gets
 
 To add a scene:
 
-1. Open the song menu at the left of the bar and choose **Video**.
+1. Open the song menu at the left of the bar and choose **Settings > Video**.
 2. Click the scene in **Order** that the new one comes after.
 3. Click **Add**.
    A scene of four bars appears, and it is the chosen one.
@@ -186,7 +186,7 @@ What you change in a scene stays, whatever look the video has next. To go back t
 
 A picture that you slowed, colored or gave an effect is yours too, and stays in the next look. To give its color and effects to the pictures of every scene, click **Same in every scene** in **Color** or **Effects**.
 
-To make a whole build longer, open the menu of the part in the Song view and choose a length. The filter that opens over it is drawn out to the drop, and the pictures go on.
+To make a whole build longer, open the menu of the part in **Arrange** and choose a length. The filter that opens over it is drawn out to the drop, and the pictures go on.
 
 A video that a script puts in can have scenes of its own. **Follow the song’s parts** fits those scenes to the parts of the song.
 
@@ -194,7 +194,7 @@ A video that a script puts in can have scenes of its own. **Follow the song’s 
 
 To watch the video with the song:
 
-1. Click the start button in the bar.
+1. Click **Back to start** in the bar.
 2. Click **Play**.
    The scenes follow the song.
 3. Double-click the picture in **Video**.

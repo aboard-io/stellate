@@ -212,7 +212,7 @@ A sound that you change stays in the song. To have it in other songs, save it as
 To save a sound:
 
 1. Click the name of the track, and the instrument tab.
-2. Click the three dots of the instrument, and choose **Save preset**.
+2. Click the three dots of the instrument, and choose **Save preset…**.
    A field asks for a name.
 3. Type a name, and click **Save**.
    The sound is in the library, under that name.
@@ -280,7 +280,7 @@ The commands for a track are `track.add`, `track.mode`, `track.rename`, `track.d
 
 ## Notes
 
-- `track.mode` counts the kinds in this order: 0 several notes, 1 one note, 2 drums, 3 recordings.
+- `track.mode` takes `0` poly, `1` mono, `2` drums, `3` audio. When reading `song.tracks[i].mode` directly, drums are `3` and audio is `4`.
 - A song can give a track another sound in one section. The commands are [`sound.add`](ref/cmd-sound.md#sound-add) and [`sound.edit`](ref/cmd-sound.md#sound-edit).
 
 ## Related topics

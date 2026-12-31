@@ -87,7 +87,7 @@ Table: A song that is missing
 
 To move a song out of a browser where you found it:
 
-1. Choose **Save as disk** in the menu of the song.
+1. Choose **Export > Save as disk** in the song menu.
 2. Go to the browser where you want the song.
 3. Choose **Open file…** in the menu of the song.
    The browser asks for the file.
@@ -145,7 +145,7 @@ Table: Messages of scripts and of the command line
 
 | Message | Cause | Remedy |
 | --- | --- | --- |
-| "Line N: NO COMMAND" and a name | The command does not exist, or this place does not have it. | Look for it in [the index of SPL](ref/index-spl.md). The command line has [a smaller set](ref/ref-repl.md). |
+| "Line N: There is no command" and a name | The command does not exist, or this place does not have it. | Look for it in [the index of SPL](ref/index-spl.md). The command line has [a smaller set](ref/ref-repl.md). |
 | "Unknown command", with "Did you mean" | A word of the command line is spelled wrong. | Type the word that the message gives. |
 | "No notes parsed from" and your text | The text after `=` has a word that is no note. | Write notes as `c4 e g`, with `~` for a rest. |
 | "The machine that runs this script did not start" | The browser was too busy or a file was missing. | Reload the page, then run the script again. |
@@ -174,7 +174,7 @@ To play from a MIDI keyboard:
    The browser asks whether the page can use MIDI.
 5. Allow it.
 
-Some browsers have no MIDI. **Play from the keys** in the same tab plays the track from the letters of the computer's keyboard. [MIDI](midi.md) describes the rest.
+Some browsers have no MIDI. Turn on **Keys** in the **Clip** tab to play the track from your computer's keyboard. [MIDI](midi.md) describes the rest.
 
 ## Storage that is full
 
@@ -195,7 +195,7 @@ To free storage and keep your work:
 3. Free some space on the disk of the computer.
 4. Load the page again.
 5. If changes still do not stay, clear the site data of STELLATE in the settings of the browser.
-   STELLATE opens on Learn and Compose.
+   STELLATE opens on the **Start page**.
 6. Open your songs from their disks.
 
 > **Warning:** Clearing the site data removes the open song, your copies, your own sounds and genres, and your changes to the examples of this manual. Do steps 1 and 2 first.

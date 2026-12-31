@@ -21,7 +21,7 @@ Read across each row and then down. On a phone the boxes follow one another down
 
 Tap the solid dot at the foot of **In**, then the **Picture** ring at the head of **Scan**. The beam now draws the first picture directly. Tap the source name on an input to go back to its output. The arrows beside an output take you to its destinations. Tap the solid dot again to cancel a connection.
 
-**Key** feeds the other picture into **Mix**. **Deflect** steers the beam. Some settings appear only when they have a job. For example, choose **Colour key** to see **Key hue**.
+**Key** feeds the other picture into **Mix**. **Deflect** steers the beam. Some settings appear only when they have a job. For example, choose **Color key** to see **Key hue**.
 
 ## Play a control
 

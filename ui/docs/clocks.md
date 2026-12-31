@@ -16,7 +16,7 @@ You make a song with six tracks and a picture of eight clocks whose pendulums sw
 
 ## Describe the clocks
 
-Each clock is a map: its name, how many steps pass between two ticks, the pitch of its tick, and its size in the picture. This cell makes the list and five controls.
+Each clock is a map: its name, how many steps pass between two ticks, the pitch of its tick, and its size in the picture. This cell makes the list and three controls.
 
 ```spl
 use "songs"

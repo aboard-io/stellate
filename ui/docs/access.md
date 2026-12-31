@@ -28,7 +28,7 @@ Table: Use by keyboard and by screen reader
 | Export room | All parts | Fields and buttons with names. |
 | The studios of the Library | [Their own keys](ref/ref-keys.md) | Many are drawn as one picture, with nothing to read. |
 
-The control that has the keyboard has a ring round it. The pages follow the setting of the system for less motion.
+The focused control has a ring around it. The pages follow the setting of the system for less motion.
 
 To add a note to the grid you need a pointer. The command line writes notes without one.
 
@@ -69,7 +69,7 @@ To open the devices of a track by keyboard:
 1. Press Tab until the ring is on the name of the track, and press Return.
 2. Press F6 until the ring is on the tabs under the tracks.
 3. Press the right arrow until you reach the instrument tab.
-   The instrument and the effects of the track appear.
+   The instrument of the track appears. Press the right arrow once more for **FX**.
 
 ## Moving with the keys on the map
 

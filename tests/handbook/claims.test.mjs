@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { checker } from '../../tools/manual/claims.mjs';
 
 const check = await checker();
+/** @param {string} text @param {string} [file] */
 const errors = (text, file = 'ui/docs/commands.md') => check(file, text).errors;
 
 test('command paths have to exist in order, including intermediate menus', () => {
@@ -12,6 +13,7 @@ test('command paths have to exist in order, including intermediate menus', () =>
 });
 
 test('command examples, wrong examples and assignments', () => {
+  /** @param {string} s */
   const spl = s => '```spl\n' + s + '\n```';
   assert.deepEqual(errors(spl('x.n = 20\nsong.bpm value=110')), []);
   assert.match(errors(spl('motion.air layer=0')).join(), /2 command motion.air/);
@@ -37,4 +39,17 @@ test('shortcut, count, shelf, model and preset mismatches have locations', () =>
   assert.match(errors('There are seven tabs.', 'ui/docs/phone.md').join(), /dock tabs/);
   assert.match(errors('Tap **Mods**.', 'ui/docs/phone.md').join(), /Mods/);
   assert.match(errors('| Break | Made up | Sound |', 'ui/docs/delaylab.md').join(), /preset/);
+});
+
+test('submenu paths and top-bar view names are enforced', () => {
+  assert.deepEqual(errors('Choose **Export > Save as disk** in the song menu.', 'ui/docs/files.md'), []);
+  assert.deepEqual(errors('Choose **New > Compose…** in the song menu.', 'ui/docs/genres.md'), []);
+  assert.deepEqual(errors('Choose **Settings > Video** in the song menu.', 'ui/docs/video.md'), []);
+  assert.match(errors('Choose **Save as disk** in the song menu.', 'ui/docs/files.md').join(), /submenu path: use Export > Save as disk/);
+  assert.match(errors('Choose **Compose…**.', 'ui/docs/genres.md').join(), /submenu path: use New > Compose…/);
+  assert.match(errors('Choose **Chords** in the song menu.', 'ui/docs/files.md').join(), /submenu path: use Settings > Chords/);
+  assert.match(errors('Click **Song** in the bar.', 'ui/docs/library.md').join(), /retired view or tab name/);
+  assert.match(errors('Open the Score room.', 'ui/docs/scores.md').join(), /retired view or tab name/);
+  assert.match(errors('Open the tab **Notes**.', 'ui/docs/racks.md').join(), /retired view or tab name/);
+  assert.match(errors('Table: The bar\n| **Arrange**, **Map** | Views |', 'ui/docs/studio-window.md').join(), /missing top-bar view Notation/);
 });

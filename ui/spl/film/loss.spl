@@ -45,8 +45,8 @@ let loss = {
         options: percents,
       },
       {
-        key: "eccentric", widget: "bar", label: "Off centre", initial: 10,
-        tip: "Bend the pitch once per turn with an off-centre spindle",
+        key: "eccentric", widget: "bar", label: "Off center", initial: 10,
+        tip: "Bend the pitch once per turn with an off-center spindle",
         values: amounts,
         options: percents,
       },

@@ -8,7 +8,7 @@ Type a song on one line. This example adds a break (`a`), a second section (`/`)
 Am 126 AAaB <a f d e>; acid:a1 a2 a1 c2 a1 e2 b1 xDB !9 ^2 %4[c3 a2 g e c a1 c2 d e g a] %8+-2 cut20..85 res60 stay / f1 f2 e1 g2 a1 c2 e1 xDB; pad:[0,2,4]x8 room15..55; stab:.|[0,2,4]x(3,16) echo0..60..15 / [0,2,4]x(5,16); drums:k8 c08 h2 %8s000F / k8 c08 hA %4s000B
 ```
 
-First the words of the song, then its parts, with `;` between them. A part is the name of a sound, a colon, and its music. Every line on this page can be typed at the prompt, in [Script](room:script). Type `play` to hear it and `lines` for all 15 full compositions.
+First the words of the song, then its parts, with `;` between them. A part is the name of a sound, a colon, and its music. Every line on this page can be typed at the prompt, in [Script](#room:script/in). Type `play` to hear it and `lines` for all 15 full compositions.
 
 A line that begins with the song's words makes a new song. A part alone, such as `bass:a x8`, joins the song that is open, or takes the place of its part of that name. While the song plays, the new line takes over at the next bar. The arrow up brings the last line back.
 
@@ -149,7 +149,7 @@ Table: What repeats and what moves
 | `cege\|afd_\|&2` | The bar two bars back |
 | `cege &2` | After the notes, `&2` is another voice: the same line two bars later. That is a round. |
 | `cege &2+4` | The other voice is four steps higher. `&2*2` is two more voices, three in all, each two bars after the last. |
-| `\|&i` `\|&r` | The bar before upside down, counted from its first note, or backwards |
+| `\|&i` `\|&r` | The bar before upside down, counted from its first note, or backward |
 
 A new voice has the same sound, unless the part has more names: in `oboe,cello:cege &2-7` the cello is the second voice. More names than voices play the tune together, each in its own octave. For a tune of its own, write a part: `cello:.|.|c_g_`.
 
@@ -164,7 +164,7 @@ Table: After `%4`
 | `%4[agfd]` | Other notes, in the part's own rhythm |
 | `%4xF` | Another rhythm, for the same notes |
 | `%4+2` `%4+-1` | Moved by steps |
-| `%4i` `%4r` | Upside down, backwards |
+| `%4i` `%4r` | Upside down, backward |
 | `%4_` | Nothing new: what sounds rings on |
 | `%4.` | Silence |
 | `%8s000F` | In the drums, every eighth bar: this pad in another rhythm, the others as they were |

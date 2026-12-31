@@ -27,7 +27,7 @@ Table: The main settings of Filterlab
 To soften the top of a chord while keeping the low cut in place:
 
 1. Select the track and open **FX**.
-2. Under **Add effect**, choose **Filterlab**.
+2. Click an empty place in the grid and choose **Filterlab**.
 3. Click the picture to open **Open sweep**.
 4. Drag A to the left.
    The high notes grow softer. B stays in place.

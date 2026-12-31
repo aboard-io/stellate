@@ -146,7 +146,7 @@ DORIAN
 2
 ```
 
-> **Warning:** A `value` that a setting cannot have is not always an error. After `song.scale value="NOPE"`, or a song name of more than 24 characters, the setting is as it was and the script goes on. Read the setting afterwards when it matters.
+> **Warning:** A `value` that a setting cannot have is not always an error. After `song.scale value="NOPE"`, or a song name of more than 24 characters, the setting is as it was and the script goes on. Read the setting afterward when it matters.
 
 ## Refusal
 

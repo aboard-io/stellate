@@ -10,6 +10,30 @@ Use counterpoint when a second part must have a life of its own, and not only su
 
 To write blocks of notes that support a tune, use [chords](chords.md). To study canons in well-known music, use [Taking scores apart](scores.md).
 
+## Doing a lesson
+
+To write a line against a tune:
+
+1. Open the [counterpoint course](#course:counterpoint/in).
+   It is also in the Library, under **Learn**, in **Composition**, under **Voices together**.
+2. Click 2 at the top, for the lesson **Write note against note**.
+3. Click the grid above the first note, on the row of the pitch that you want.
+   A blue note appears, and the interval stands below it.
+4. Add a note for each bar.
+   The line over the grid names the first broken rule, or the next bar to fill.
+5. Press **Hear mine**.
+   Both lines play.
+
+A click on a note removes it.
+
+To use the result in a song:
+
+1. Press **More**.
+2. Choose **Put in song**.
+   The two lines are in the part of the song that the menu names. **Undo** takes them out.
+
+> **Tip:** Separate bars with `|` in `phrase.put`. Run `course.check` to check the line or `course.mend` to revise it.
+
 ## The rules
 
 The given tune is the cantus firmus, or cantus for short. The new line is the counterpoint. Intervals are counted by letter names with both ends included, so C to E is a third.
@@ -40,7 +64,7 @@ Table: The five species
 
 ![The course: 1 the nine lessons, 2 the track that plays, 3 the task, 4 what the check says, 5 when the green boxes show, 6 the given tune, 7 the interval under each note, 8 your line](img/counterpoint-course.png)
 
-The course has nine lessons in C major, and most of them offer four given tunes. The given tune is gray, and your line is blue. Green boxes mark the notes that the rules allow next, with the interval in each one. A bar that is right has a tick.
+The course has nine lessons in C major, and most of them offer four given tunes. The given tune is gray, and your line is blue. Green boxes mark the notes that the rules allow next, with the interval in each one. A bar that is right has a checkmark.
 
 Table: The controls of the counterpoint course
 
@@ -63,30 +87,6 @@ The check looks at five things:
 - how the line comes to a dissonance and leaves it
 - whether the line stays above the cantus, within an octave and a fifth
 - whether both voices arrive at the end by step, from opposite sides
-
-## Doing a lesson
-
-To write a line against a tune:
-
-1. Open the [counterpoint course](#course:counterpoint/in).
-   It is also in the Library, under **Learn**, in **Composition**, under **Voices together**.
-2. Click 2 at the top, for the lesson **Write note against note**.
-3. Click the grid above the first note, on the row of the pitch that you want.
-   A blue note appears, and the interval stands below it.
-4. Add a note for each bar.
-   The line over the grid names the first broken rule, or the next bar to fill.
-5. Press **Hear mine**.
-   Both lines play.
-
-A click on a note removes it.
-
-To use the result in a song:
-
-1. Press **More**.
-2. Choose **Put in song**.
-   The two lines are in the part of the song that the menu names. **Undo** takes them out.
-
-> **Tip:** Separate bars with `|` in `phrase.put`. Run `course.check` to check the line or `course.mend` to revise it.
 
 ## In SPL
 

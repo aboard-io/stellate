@@ -369,7 +369,7 @@ A loop outside a `def` does not count for the statements inside it, so `break` i
 
 ## Names made in a loop
 
-A name that is made with `let` inside a loop is new each time round, and it is gone after the loop. The same holds for the names after `for`, `repeat` and `as`. When such a name existed before the loop, it has its former value again afterwards.
+A name that is made with `let` inside a loop is new each time round, and it is gone after the loop. The same holds for the names after `for`, `repeat` and `as`. When such a name existed before the loop, it has its former value again afterward.
 
 ```spl alone
 let i = "before"
@@ -448,7 +448,7 @@ say song.bpm
 96
 ```
 
-A command is a statement, not an expression. It cannot stand after `=` or inside brackets, and it gives no value. Read the song afterwards to see what it did. [Commands in a script](spl-commands.md) gives the rules.
+A command is a statement, not an expression. It cannot stand after `=` or inside brackets, and it gives no value. Read the song afterward to see what it did. [Commands in a script](spl-commands.md) gives the rules.
 
 ## An expression as a statement
 

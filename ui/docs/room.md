@@ -22,7 +22,7 @@ To hear the effect of the walls on a machine:
 
 ## Choose a machine
 
-Open **Add** and look under **Machines**. A music box plays pitched notes. A hammer strikes a drum, bell or block. A step wheel repeats a pattern.
+Open **Add** and look under **Machines**. A music box plays pitched notes. A hammer strikes a drum, bell or block. A step wheel repeats a pattern. Click **Builder** in the Room to open [Machine Builder](builder.md) for the selected clockwork machine.
 
 A rack or drum machine can play through a speaker. Move the speaker or a microphone to change what the pair picks up.
 

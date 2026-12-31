@@ -10,9 +10,9 @@ This chapter covers the choice of a kit, the sound and the mix of one pad, and p
 
 ## The tab Sound of a drum track
 
-![The instrument tab of a drum track: 1 the eight pads, 2 opens the list of kits, 3 the menu of the kit, 4 the settings of the chosen drum, 5 its other settings, 6 an effect of the whole kit](img/drum-kits-row.png)
+![The instrument tab of a drum track: 1 the pads, 2 opens the list of kits, 3 the menu of the kit, 4 the settings of the chosen drum, 5 its other settings, 6 an effect of the whole kit](img/drum-kits-row.png)
 
-A click on a pad plays the drum and chooses it. The box with the name of the drum then belongs to that drum alone. The effects, the equalizer and the channel after it work on the whole kit.
+A click on a pad plays the drum and chooses it. The box with the name of the drum then belongs to that drum alone. Open **FX** for the effects, equalizer, and channel of the kit and the selected pad.
 
 Table: The settings of a drum
 
@@ -116,7 +116,7 @@ Listen to the click at the start with **Snap**, and to the length of the low not
 
 ## Mixing the pads
 
-Each pad has a level, a place from left to right, sends to the buses of the song and effects of its own. **Level** and the effect of the chosen drum are on the instrument tab, and scripts set the others. The effects after the kit, the box **EQ** and the box **Channel** work on all the pads together.
+Each pad has a level, a place from left to right, sends to the buses of the song, and effects of its own. Select a pad on the instrument tab to edit its sound, open **FX** for that pad's effects and EQ, or expand the drum track in **Mix** for per-pad level, pan, and sends.
 
 The next cells mix a kit. They work on the kit of the last cell. The snare goes to the hall and through a gated room, and the hats move to one side.
 

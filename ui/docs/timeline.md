@@ -8,7 +8,7 @@ In Arrange, each row shows a track. Time runs from left to right in bars. Each r
 
 Use this view to put the parts of a song in order, to set how long each one lasts, and to see which tracks play in it. The mix has [a chapter of its own](mixing.md).
 
-To write the notes of a track, use [the tab Clip](notes.md). To read the song on staves, use [the score](score.md). To write a whole song from a genre first and arrange it afterwards, see [Genres](genres.md).
+To write the notes of a track, use [the tab Clip](notes.md). To read the song on staves, use [the score](score.md). To write a whole song from a genre first and arrange it afterward, see [Genres](genres.md).
 
 ## Patterns, scenes and sections
 
@@ -18,7 +18,7 @@ The screen calls a section a part, and shows its name over the tracks. SPL and t
 
 Two parts can play the same scene. A change to one of them is then heard in both. A pattern that is shorter than its part repeats until the part ends.
 
-A song has up to 512 sections and 64 scenes. A section lasts from 1 to 64 bars.
+A song has up to 512 sections and 64 scenes. A section lasts from 1 to 256 bars.
 
 ## The rows
 
@@ -41,7 +41,7 @@ A row is shown when the song has something in it: its chords, its transitions, i
 To show or hide a row:
 
 1. Click **Lanes** at the left of the parts. On a phone it is the button with three lines, under the name of the song.
-   A menu opens. A tick stands beside each row that is shown.
+   A menu opens. A checkmark stands beside each row that is shown.
 2. Choose **Chords**, **Transitions**, **Feel**, **Tempo** or **Video**.
 
 A row that you show stays shown. A row that you hide, and that the song has something in, comes back with another song or the next time that you open the page.

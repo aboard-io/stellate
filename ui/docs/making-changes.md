@@ -50,7 +50,7 @@ Table: What works on every control
 
 A small diamond on the lower edge marks the usual value while the control is somewhere else. It shows how far you have gone, and where a double-click takes you. **Follow a controller** ties the setting to [a knob on a MIDI controller](midi.md#turning-a-knob-from-a-controller).
 
-The keys work on the control that has the ring round it. Click the control, or reach it with Tab.
+The keys work on the focused control, which has a ring around it. Click the control, or reach it with Tab.
 
 A square with a point in it sets two values at once. Drag the point, or move it with the arrow keys.
 
@@ -117,7 +117,7 @@ Table: What can be chosen
 | Part | Click its name over the tracks. | See its notes and chords. The ⋯ after its name is its menu. |
 | A track in one part | Click its block of notes. | Change those notes. |
 | Several blocks | Hold Shift and click each. Press Ctrl-A, or Command-A, for all of them. | Drag, copy, duplicate or remove them together. |
-| Notes | Drag a box round them with the pointer tool. | Move, copy and remove them. |
+| Notes | Drag a box around them with the pointer tool. | Move, copy and remove them. |
 | A thing in the Library | Rest the pointer on it, or click it. | A pointer that rests on it plays it. A click loads it. |
 
 > **Note:** Delete and Backspace remove the selected notes in the **Clip** tab. They do not remove a part or a track.
@@ -153,7 +153,7 @@ Table: What Undo does not take back
 | Thing | Instead |
 | --- | --- |
 | Changes from before the page was loaded again | Open a copy that you kept. The list of changes starts anew with the page. |
-| The place where you are | Click **Song** in the bar, or the cross of what is open. |
+| The place where you are | Click **Arrange** in the bar, or the cross of what is open. |
 | The place of the play line | Click **Back to start**. |
 
 ## Copying

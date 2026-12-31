@@ -286,7 +286,7 @@ Table: The jacks of a drum machine
 | `OUT`, one for each drum | The drum by itself. While a cable is here, the drum is not in **L** and **R**. |
 | **L** and **R** | All the other drums, in stereo. |
 
-The keys of the track play one part of the rack at a time. Click the name of a drum machine on its plate, then **Give it the keys**, and the keys and the tab **Notes** are for that machine. **Give the keys to the rack** gives them back to the other modules. The menu **Kit** in the same place changes the drums.
+The keys of the track play one part of the rack at a time. Click the name of a drum machine on its plate, then **Give it the keys**, and the keys and the tab **Clip** are for that machine. **Give the keys to the rack** gives them back to the other modules. The menu **Kit** in the same place changes the drums.
 
 A song can have eight drum machines in its racks.
 
@@ -375,7 +375,7 @@ say song.tracks[1].auxOut
 
 ## Related topics
 
-- [The sound of a track](sound.md): sounds made from four operators.
+- [The sound of a track](sound.md): editing track instruments, filters, and envelopes.
 - [Mixing](mixing.md): the buses.
 - [The rack library](ref/lib-racks.md): the functions that make modules and cables.
 - [Filters](filters.md): the filter that every track has.

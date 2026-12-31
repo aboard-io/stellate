@@ -187,7 +187,7 @@ To go to a thing on the map:
 
 The wheel of the mouse or a pinch also goes nearer and further, and a drag moves the map. To go straight to a thing, press / and type its name.
 
-To begin at a thing that you have in the Library, choose **Show on map** from its three dots. **Song** in the bar goes back to the song.
+To begin at a thing that you have in the Library, choose **Show on map** from its three dots. **Arrange** in the bar goes back to the song.
 
 To try a sound on a track:
 

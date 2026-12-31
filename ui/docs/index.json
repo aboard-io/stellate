@@ -76,8 +76,8 @@
     "text": "Turning the sound on"
    },
    {
-    "id": "play-a-note",
-    "text": "Play a note"
+    "id": "play-and-change-a-note",
+    "text": "Play and change a note"
    },
    {
     "id": "what-the-browser-keeps",
@@ -364,16 +364,16 @@
     "text": "Purpose"
    },
    {
+    "id": "doing-a-lesson",
+    "text": "Doing a lesson"
+   },
+   {
     "id": "the-rules",
     "text": "The rules"
    },
    {
     "id": "the-counterpoint-course",
     "text": "The counterpoint course"
-   },
-   {
-    "id": "doing-a-lesson",
-    "text": "Doing a lesson"
    },
    {
     "id": "in-spl",
@@ -856,6 +856,10 @@
     "text": "Staying in the key, or on the chords"
    },
    {
+    "id": "following-chords",
+    "text": "Following chords"
+   },
+   {
     "id": "changing-several-notes-at-once",
     "text": "Changing several notes at once"
    },
@@ -1137,8 +1141,8 @@
  },
  {
   "name": "mangles",
-  "title": "Mangles and transform lanes",
-  "about": "A mangle changes the notes of a pattern while it plays. A transform lane does the same from drawn values, a cell at a time. Both leave the notes that you wrote as they are.",
+  "title": "Mangles",
+  "about": "A mangle changes the notes of a pattern while it plays, leaving the written notes as they are. On the screen, mangles live under Rules in Clip. For visual note-transform grids under Transforms, see Transformation toolkit.",
   "part": "studio",
   "group": "Notes",
   "number": "2.13",
@@ -1161,12 +1165,8 @@
     "text": "Adding a mangle on the command line"
    },
    {
-    "id": "the-transform-lanes",
-    "text": "The transform lanes"
-   },
-   {
-    "id": "drawing-a-change-over-the-bars",
-    "text": "Drawing a change over the bars"
+    "id": "applying-a-rule-across-the-pattern",
+    "text": "Applying a rule across the pattern"
    },
    {
     "id": "in-spl",
@@ -2606,7 +2606,7 @@
  {
   "name": "instrument-panels",
   "title": "Instrument panels",
-  "about": "Open a model preset on a track and look for its instrument panel on the instrument tab. Press the instrument name to choose another instrument. Use Play for all controls, Edit for one part or SPL for text.",
+  "about": "Open a model preset on a track, open the instrument tab, and press All settings to open Model Lab. Press the instrument name to choose another instrument. Use Play for all controls, Edit for one part or SPL for text.",
   "part": "modeler",
   "group": "Modeler",
   "number": "3.2",
@@ -2633,7 +2633,7 @@
  {
   "name": "sound",
   "title": "The sound of a track",
-  "about": "The sound of a track is four operators, a filter, and envelopes that shape each note. An operator is a source of tone, such as a wave, a string model or a recording. A sound can also have LFOs, a chip and a driver, which move its values.",
+  "about": "A track's instrument tab shows its main controls. Press All settings for the full editor: Model Lab on a modeled instrument, or up to four operators, a filter, and envelopes on a layered synth patch.",
   "part": "modeler",
   "group": "Modeler",
   "number": "3.3",
@@ -3019,7 +3019,7 @@
  {
   "name": "model-recording",
   "title": "Model a recording",
-  "about": "Choose a track, open Sound, then choose Model a recording. The page changes a modeled instrument until it sounds like the one you recorded. Its address is #room:model/in.",
+  "about": "Choose a track, open the instrument tab (Sound on a phone), press All settings, and choose Model a recording (or open it from Studios under Experiments · Build sounds). The page changes a modeled instrument until it sounds like the one you recorded. Its address is #room:model/in.",
   "part": "modeler",
   "group": "Modeler",
   "number": "3.8",
@@ -4610,6 +4610,11 @@
     "text": "String literals"
    },
    {
+    "id": "formatted-strings",
+    "text": "Formatted strings",
+    "sub": 1
+   },
+   {
     "id": "text-that-stands-for-music",
     "text": "Text that stands for music"
    },
@@ -5949,7 +5954,7 @@
  {
   "name": "spl-tools",
   "title": "Tools",
-  "about": "The tools for SPL are the Script room, and two programs that are run from a terminal. The Script room has an editor that writes and runs a script, and a line that runs one command at a time. There is no formatter: the layout of a script is a matter of style.",
+  "about": "The Script room writes and runs scripts; the terminal tools format, lint, test, and verify them. The Script room has an editor that writes and runs a script, and a line that runs one command at a time.",
   "part": "spl",
   "group": "Rules and Tools",
   "number": "6.40",

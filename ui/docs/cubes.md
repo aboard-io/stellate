@@ -31,9 +31,9 @@ Table: The controls of a wave cube
 To hear a cube on a track:
 
 1. Select a track and open the instrument tab.
-2. Choose a wave cube from the Library.
+2. Open **Sounds** in the Library, open **Wave cubes**, and choose a wave cube.
    The track plays the new sound. Undo restores the old sound.
-3. Drag the point in the cube.
+3. Press **All settings** if the cube is not shown, then drag the point in the cube.
    The wave below changes as you move. Hold a note to hear the change.
 
 A cube can also stand in a rack, with cables for X, Y and Z. See [Wave cube](racks.md#wave-cube).
@@ -42,10 +42,10 @@ A cube can also stand in a rack, with cables for X, Y and Z. See [Wave cube](rac
 
 To build a cube from a saw wave:
 
-1. Under **Wave cubes**, choose **Saw** under **Analog**.
+1. On a track with a wave cube, open the instrument tab and press **All settings**. Under **Wave cube**, choose **Saw** under **Analog**.
    The first row runs along X.
 2. Drag across the row to move along X.
-3. In the voice, open **Add a row on Y** and choose **Square**.
+3. Open **Add a row on Y** and choose **Square**.
 4. Move along Y. At one end you hear the saws, at the other the squares.
 5. Under **Add a row on Z**, choose **Vowels**. Z now blends the plane toward that row.
 

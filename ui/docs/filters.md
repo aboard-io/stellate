@@ -80,25 +80,11 @@ With **All settings**, the second filter has a card of its own.
 
 ## A filter on a whole track
 
-Open [the effects rack](effects-rack.md) on the track.
-Choose **Labs**, then **Filterlab**. Pick the first filter and turn
-**Cutoff** while the track plays.
+Open **FX** on the track, click an empty place in the grid, and choose **Filterlab**. Pick the first filter and turn **Cutoff** while the track plays. See [The effects rack](effects-rack.md).
 
 ## Moving the cutoff with an envelope
 
-To open the filter at the start of each note:
-
-1. Press the type on the line **Filter**.
-   The window of the filter opens. The filter's own envelope is a line in it.
-2. Drag **Cutoff** to about 40.
-3. Drag **Sweep** to about 50.
-4. Press the kind on the line **Envelope**, such as **ADSR**.
-   The window of the envelope opens.
-5. Drag **Sustain** down to 0.
-6. Drag **Decay** to the left.
-   Each note of the track starts bright and turns dark.
-
-[Envelopes](envelopes.md) describes the other kinds.
+Press the type on the line **Filter** to open its window, lower **Cutoff**, and raise **Sweep** so the filter opens on each note. Press the kind beside **Envelope** to shape its decay, sustain, or curve: see [Envelopes](envelopes.md).
 
 An LFO moves the cutoff in the same way, again and again. To connect one, use modulation routing: see [Modulation](modulation.md).
 

@@ -29,7 +29,7 @@ thing videosynth v1
   knob TEAR = 0
   control TEAR "Tearing" linear 0 100 "%" "Tearing."
   knob BLEED = 0
-  control BLEED "Color bleed" linear 0 100 "%" "Color bleed."
+  control BLEED "Colour bleed" linear 0 100 "%" "Colour bleed."
   main RATE
   group "Video synth" RATE PHASE FREQ BEND MIX HUE GAIN TURN LIFT TWIST TEAR BLEED
   handle RATE up

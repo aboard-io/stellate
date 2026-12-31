@@ -47,9 +47,11 @@ To check the sound:
 
 Check the system output. For more help, see [Troubleshooting](troubleshooting.md#no-sound).
 
-## Play a note
+## Play and change a note
 
 Choose **Compose**, then **Start from scratch**. In **Arrange**, select the Keys track. On a phone, tap **Tracks** first. Open **Clip** and turn on **Keys**. Tap the piano or press A, S and D on a computer. A through L play white keys. Z and X move down and up an octave. Turn **Keys** off to use letter shortcuts again.
+
+To write and change a note in the grid, select **Pencil** and click an empty square. Drag the note up or down to change its pitch, then click **Play** to hear it.
 
 For a MIDI keyboard, connect it first. Open the song menu and choose **MIDI setup…**. Turn on **Web MIDI** and allow access. Under **Keys**, leave **Keys by channel** off. Choose your track under **All inputs play**. See [MIDI setup](midi-setup.md).
 
@@ -74,7 +76,7 @@ To save the open song:
 
 1. Click the name of the song at the left of the bar.
 2. Choose **Save** to have it in the browser.
-3. Choose **Save as disk** in the same menu to have it as a file.
+3. Choose **Export > Save as disk** in the same menu to save it as a file.
    The browser downloads a picture of a floppy disk. The whole song is in it.
 
 > **Warning:** Clearing the site data of the browser removes the open song and all your saved songs. A private window removes them when the window closes. Save a disk first.

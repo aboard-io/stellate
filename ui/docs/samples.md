@@ -17,7 +17,7 @@ For a bank, pick the folder that contains the instrument and all its recordings.
 To put an instrument on a track:
 
 1. Choose a melodic track.
-2. Open **Sound**.
+2. Open the instrument tab (**Sound** on a phone).
 3. Open **All settings**.
 4. Open **Sampler**.
 5. Press **Folder** or **Files** and select the instrument.
@@ -68,7 +68,7 @@ A drum track has sampled kits, such as *Acoustic kit, sampled*. See [Drum kits](
 
 The box **Recording** has the settings of the sample. **All settings** on the instrument tab shows it, and **More** in the box shows the whole of it. A sound of several layers gives each box a number, such as Recording 1.
 
-![The recording of a sound: 1 which take a note plays, 2 the slice, 3 how much of the start is left out, 4 plays it backwards, 5 its pitch](img/samples-panel.png)
+![The recording of a sound: 1 which take a note plays, 2 the slice, 3 how much of the start is left out, 4 plays it backward, 5 its pitch](img/samples-panel.png)
 
 Table: Some controls of the box
 
@@ -77,7 +77,7 @@ Table: Some controls of the box
 | **Which take** | | | Chooses among several recordings of one note: always one, each in turn, or by chance. |
 | **Slice** | −2 and up | −1 | −2 plays a slice for each key, and −1 the whole recording. |
 | **Start at** | 0 to 100% | 0% | Leaves out the start of the recording. |
-| **Backwards** | On, off | Off | Plays the recording backwards. |
+| **Backwards** | On, off | Off | Plays the recording backward. |
 
 To take the attack off a sampled sound:
 
@@ -125,7 +125,7 @@ Listen for the attack of the higher notes, which is shorter, because the recordi
 
 ## The start, the direction and the pitch
 
-A sample can start late, play backwards and be tuned. The next cells change the instrument of the last cell. Without its start, a struck sound seems to be bowed.
+A sample can start late, play backward and be tuned. The next cells change the instrument of the last cell. Without its start, a struck sound seems to be bowed.
 
 ```spl
 let from_ = slider("from_", "Start, percent", 0, 95, 0)
@@ -224,7 +224,7 @@ Table: The values of a SAMPLE operator
 | --- | --- | --- |
 | `sample` | A name | Chooses the instrument. |
 | `start` | 0 to 100% | Skips the start of the recording. |
-| `rev` | 0, 1 | Plays it backwards. |
+| `rev` | 0, 1 | Plays it backward. |
 | `coarse` | −48 to 48 | Tunes it in semitones. |
 | `root` | 0 to 127 | Sets the key with the recorded pitch. |
 | `keytrack` | 0, 1 | Makes the pitch follow the key. |

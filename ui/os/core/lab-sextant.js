@@ -227,7 +227,7 @@ const build = o => {
   return s;
 };
 // <spl sextant> made by tools/content.mjs from ui/spl/rooms/sextant.spl: change it there
-/** @type {[string, string, BuildSpec][]} */
+/** @type {any[]} */
 const SOUNDS = [
   ['keys', 'sextant-p-glass-tines', { alg: 5, fb: 2, ops: [[1, 92, [97, 34, 24, 55], [99, 88, 0, 0], { touch: 2, rates: 2 }], [14, 58, [99, 58, 40, 60], [99, 62, 0, 0], { touch: 6, rates: 3 }], [1, 79, [97, 32, 22, 55], [99, 90, 0, 0], { detune: 3, touch: 1, rates: 2 }], [1, 72, [97, 36, 24, 50], [99, 84, 30, 0], { touch: 5, right: 24 }], [1, 75, [97, 30, 22, 55], [99, 90, 0, 0], { detune: -4 }], [3, 58, [97, 44, 30, 50], [99, 74, 0, 0], { touch: 6 }]] }],
   ['keys', 'sextant-p-night-tram', { alg: 5, fb: 4, ops: [[1, 92, [92, 30, 18, 48], [99, 92, 0, 0], { touch: 2, tremolo: 1 }], [1, 76, [95, 34, 20, 48], [99, 82, 50, 0], { touch: 5 }], [1, 78, [92, 28, 18, 48], [99, 92, 0, 0], { detune: 4, tremolo: 1 }], [2, 66, [95, 40, 24, 48], [99, 78, 30, 0], { touch: 6, right: 30 }], [0.5, 74, [90, 30, 20, 48], [99, 88, 0, 0], { detune: -3 }], [1, 62, [95, 40, 20, 48], [99, 70, 20, 0], { touch: 4 }]], all: { 'lfo.speed': 34, 'lfo.level': 38, 'lfo.wave': 4, 'lfo.sync': 0 } }],

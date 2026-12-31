@@ -45,11 +45,11 @@ Table: Shapes of motion.add
 
 | Kind | Shape | Own settings |
 | --- | --- | --- |
-| `BOX` | A rectangle | `w`, `h` |
-| `OVAL` | An ellipse | `w`, `h` |
-| `LINE` | A line | `w` |
-| `POLY` | A shape with 3 to 24 sides | `n`, or corners from [`motion.points`](ref/cmd-motion.md#motion-points) |
-| `TEXT` | Words | `text`, `font`, `h`, `fit` |
+| `BOX` | A rectangle | `width`, `height` |
+| `OVAL` | An ellipse | `width`, `height` |
+| `LINE` | A line | `width` |
+| `POLY` | A shape with 3 to 24 sides | `count`, or corners from [`motion.points`](ref/cmd-motion.md#motion-points) |
+| `TEXT` | Words | `text`, `font`, `height`, `fit` |
 | `SPRITE` | A picture from a clip | The clip, by `motion.set key="clip"` |
 
 Table: Functions of the neon library
@@ -61,7 +61,7 @@ Table: Functions of the neon library
 | [`paper(x, y, corners, color)`](ref/lib-neon.md#paper) | Adds a shape with corners of its own. |
 | [`caption(words, x, y, size, color)`](ref/lib-neon.md#caption) | Adds words. |
 | [`outline()`](ref/lib-neon.md#outline) | Draws the last shape as a line and not filled. |
-| [`pose(time, x, y, size, turn)`](ref/lib-neon.md#pose) | Sets a place, a size in per cent and a turn in degrees at a time. |
+| [`pose(time, x, y, size, turn)`](ref/lib-neon.md#pose) | Sets a place, a size in percent and a turn in degrees at a time. |
 | [`glide(time, x, y)`](ref/lib-neon.md#glide) | Sets only a place at a time. |
 | [`turn(time, angle)`](ref/lib-neon.md#turn) | Sets only a turn at a time. |
 

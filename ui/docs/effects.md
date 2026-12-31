@@ -795,7 +795,7 @@ Listen for the chords an octave higher, in pieces that do not keep to the beat. 
 - The delay is never shorter than 1 ms, because `start` includes the time that a raised grain catches up.
 - A grain is a use of the ordinary functions, so it has no errors and no limits of its own. Two more grains cost about as much again.
 
-To make grains without writing a block, choose **Grain** in [Beatlab](beatlab.md). Read [Chopper](#spl:effects/chopper/in) for slices that keep to the beat.
+To make grains without writing a block, choose **Grain** in [Delaylab](delaylab.md). Read [Chopper](#spl:effects/chopper/in) for slices that keep to the beat.
 
 ## Bands
 

@@ -35,7 +35,7 @@ Table: Touch, and what it does
 | --- | --- |
 | Tap | Does what a click does. |
 | Drag up or down | Moves the page. |
-| Two fingers, apart or together | On the map, go nearer or further. In the song, in Movement and in the rooms Recording and Video, make the bars wider or narrower. In the note editor and in the Score room, make the notes larger or smaller. |
+| Two fingers, apart or together | On the map, go nearer or further. In the song, in Movement and in the rooms Recording and Video, make the bars wider or narrower. In the note editor and in **Notation**, make the notes larger or smaller. |
 | Drag along a setting | Changes it. |
 | Tap the number of a setting | Lets you type a value. |
 
@@ -56,7 +56,7 @@ To write notes:
 To go to the chords or to **Video**:
 
 1. Tap the button at the top left of the bar.
-2. Tap **Chords** or **Video**.
+2. Tap **Settings**, then **Chords** or **Video**.
    It fills the screen.
 3. Tap the cross to go back.
 
@@ -88,7 +88,7 @@ To add the studio to the home screen:
 
 To bring a song from a computer to a phone:
 
-1. On the computer, choose **Save as disk** in the menu of the song.
+1. On the computer, choose **Export > Save as disk** in the song menu.
 2. Send the picture to the phone, for example by a cloud folder.
 3. On the phone, tap the song menu button at the left.
 4. Choose **Open file…**.

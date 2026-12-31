@@ -34,7 +34,7 @@ const rest1 = (n, o, not) => {
 const text = (v, d = '') => (typeof v === 'string' ? v : d);
 
 // <spl visuals> made by tools/content.mjs from ui/spl/rooms/visuals.spl: change it there
-/** @type {S88VisualPreset[]} */
+/** @type {any[]} */
 const PRESETS = [
   { id: 'newsreel', get name() { return msg('visual-look-newsreel'); }, steps: [{ type: 'DITHER', amount: 22, a: 10, b: 0 }, { type: 'SCRATCH', amount: 85, set: { lines: 45, dust: 45 } }, { type: 'GATE', amount: 80, set: { rate: 14, weave: 45, flicker: 40, edge: 60 } }] },
   { id: 'exposure', get name() { return msg('visual-look-exposure'); }, steps: [{ type: 'STRIPS', amount: 80, set: { how: 'Double exposure', late: 2, across: 18, down: 0, size: 125 } }, { type: 'GATE', amount: 40, set: { rate: 18, weave: 25, flicker: 15, edge: 50 } }] },

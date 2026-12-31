@@ -114,8 +114,8 @@ setup(2, 0, "FIRST", 75, [0, 0, 20])
 setup(3, 0, "SECOND", 75, [0, 0, 20])
 preset.load for="patch" name="Harpsichord, sampled" track=2
 preset.load for="patch" name="Jazz organ, synth" track=3
-track.pan track=2 value=30
-track.pan track=3 value=70
+track.pan track=2 value=-40
+track.pan track=3 value=40
 let tune = "c4 d4 e4 c4 | e4 f4 g4@2"
 phrase.put track=2 bar=1 text=f"{tune} | c4 d4 e4 c4 | e4 f4 g4@2"
 phrase.put track=3 bar=1 text=f"~ | {tune} | c4 d4 e4 c4"
@@ -226,7 +226,7 @@ song.init
 preset.load for="patch" name="Kalimba, sampled" track=2
 phrase.put track=2 text="c4 e4 g4 e4"
 for tr in song.tracks as t
-  if tr.mode != 2
+  if tr.mode != 3
     track.select track=t
     let notes = copy(song.tracks[t].patterns[0].notes)
     if len(notes) > 0
@@ -242,7 +242,7 @@ say song.tracks[2].patterns[0].notes[0].n
 65
 ```
 
-Mode 2 is a drum track, where a pitch chooses a pad. The script changes the first pattern of each track. [`track.select`](ref/cmd-track.md#track-select) also shows the pattern that the track had open.
+Mode 3 is a drum track, where a pitch chooses a pad. The script changes the first pattern of each track. [`track.select`](ref/cmd-track.md#track-select) also shows the pattern that the track had open.
 
 ## Rhythm
 
@@ -471,7 +471,7 @@ preset.load for="patch" name=names_[sound_.value] track=2
 phrase.put track=2 text="c4 g4 e4 c5 | b4 g4 d4 ~"
 ```
 
-The value of a choice is the place in its list, from 0. A preset must be named exactly, in capital letters. [The Library](library.md) shows all of them.
+The value of a choice is the place in its list, from 0. Use the exact preset name as shown in [the Library](library.md).
 
 ### Open a filter through a bar
 
@@ -583,7 +583,7 @@ use "songs"
 song.init
 song.bpm value=90
 let voices_ = [2, 3, 5, 6]
-let pans = ramp(len(voices_), 15, 85)
+let pans = ramp(len(voices_), -70, 70)
 for t in voices_ as i
   preset.load for="patch" name="Kalimba, sampled" track=t
   track.pan track=t value=pans[i]
@@ -594,10 +594,10 @@ say pans
 ```
 
 ```result
-[15, 38, 62, 85]
+[-70, -23, 23, 70]
 ```
 
-The four notes go from left to right. 50 is the middle.
+The four notes go from left to right. 0 is the middle.
 
 ## The song as data
 
@@ -710,7 +710,7 @@ Give a voice words, a syllable for each note.
 use "songs"
 song.init
 song.bpm value=88
-singer(3, "VOICE", 2, 85, 50, [0, 10, 25])
+singer(3, "VOICE", 2, 85, 0, [0, 10, 25])
 track.select track=3
 sing([{s: 0, n: 60, l: 4}, {s: 4, n: 62, l: 4}, {s: 8, n: 64, l: 8}], "riv- er run")
 ```

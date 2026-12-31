@@ -184,7 +184,14 @@ say third(60)
 
 ## When a command is refused
 
-For an unknown word, type `help`. If a command rejects an argument, check the spelling against the names in the message.
+Table: Answers and remedies
+
+| Message | What to do |
+| --- | --- |
+| `There is no command ...` | Check the spelling or type `help` to list valid names. |
+| `... takes no ...` | Use one of the argument names listed in the message. |
+| `... needs ...` | Supply the missing required argument or value. |
+| `... cannot run here` | Select the right track, pattern, or room before running the command. |
 
 [Commands in a script](spl-commands.md) has the full rules, and [Error messages](spl-errors.md) has each message with an example.
 

@@ -68,7 +68,7 @@ Follow the 1 down the lines. It moves to the end, stays for one round, and comes
 
 ### Return data and not music
 
-A function that returns a list of notes is more useful than one that writes in the song. The script that uses it can still move the notes, filter them or play them backwards. A note is a map with the step `s`, the pitch `n`, the length `l` and the velocity `v`.
+A function that returns a list of notes is more useful than one that writes in the song. The script that uses it can still move the notes, filter them or play them backward. A note is a map with the step `s`, the pitch `n`, the length `l` and the velocity `v`.
 
 ```spl
 # rounds as notes. TONES the pitch of each bell, EACH a bell's steps, GAP the steps left between two pairs of rounds
@@ -128,7 +128,7 @@ A test calls a function and compares the result with what must be true. Here, ev
 def fault(rounds)
   for row in rounds as r
     if str(sort(copy(row))) != str(1..len(row) + 1)
-      return f"Round {r + 1} has not got every bell once"
+      return f"Round {r + 1} does not have every bell once"
     end
     if r > 0
       for b in row as i

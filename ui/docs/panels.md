@@ -163,7 +163,7 @@ Compare the two ends of the slider while the part plays.
 
 ## Controls on a design
 
-After a design is made, `design.control` gives its knob number `k` a label. `k` counts from 0. This cell makes an effect with two knobs and two controls that move them.
+After a design is made, `design.control` gives its `knob` a label. `knob` counts from 0. This cell makes an effect with two knobs and two controls that move them.
 
 ```spl
 let rate_ = knob("rate_", "Speed", 0, 100, 30)
@@ -206,7 +206,7 @@ Table: Settings of design.control
 
 | Setting | Value |
 | --- | --- |
-| `k` | The knob, from 0. |
+| `knob` | The knob, from 0. |
 | `label` | At most 16 characters. |
 | `group` | A heading over this control and those that follow it, in at most 16 characters. |
 | `low`, `high` | The numbers shown at the two ends. |

@@ -89,7 +89,7 @@ To teach several, open **MIDI setup…** and choose **Controllers**, then **Lear
 
 To save a MIDI file:
 
-1. Choose **Export…** in the menu of the song.
+1. Choose **Export > Export…** in the song menu.
    The [Export room](#room:export/in) opens.
 2. Choose **The notes**.
 3. Choose **MIDI** beside **Written as**.
