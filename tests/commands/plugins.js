@@ -289,5 +289,46 @@ module.exports = (H, assert) => {
         Reflect.set(M, 'host', origHost);
       }
     },
+
+    'plugin: stale freeze detection catches note, setting, and tempo edits and clears on undo or re-freeze': () => {
+      loadBlank();
+      /** @type {{ hash(s: PluginSong, t: number, p: PluginItem): string; isStale(s: PluginSong, t: number, p: PluginItem): boolean }} */
+      const PF = Object(win('S88PluginFreeze'));
+      assert.notEqual(C.exec('plugin.load', {
+        t: 0, slot: 0, role: 'instrument',
+        plugin: {
+          pluginId: 'mock://synth', name: 'Mock Synth', vendor: 'STELLATE', format: 'VST3',
+          stateRef: 'sha256:' + '5'.repeat(64),
+        },
+      }), false);
+      const inst = () => { const x = M.song.tracks[0]?.extPlugins[0]; assert.ok(x); return x; };
+
+      // Freeze computes source fingerprint automatically when frozenHash is omitted
+      assert.notEqual(C.exec('plugin.freeze', { t: 0, slot: 0, frozen: 1, frozenMediaId: 55 }), false);
+      assert.ok(inst().frozenHash?.startsWith('sha256:'), 'plugin.freeze records deterministic source hash');
+      assert.equal(PF.isStale(M.song, 0, inst()), false, 'fresh freeze matches its notes and settings');
+
+      // Editing a note on track 0 marks the freeze stale; undoing restores fresh state
+      assert.notEqual(C.exec('track.select', { t: 0 }), false);
+      assert.notEqual(C.exec('note.add', { notes: [{ s: 0, n: 64, v: 100, l: 4 }] }), false);
+      assert.equal(PF.isStale(M.song, 0, inst()), true, 'editing track notes marks freeze stale');
+      doc.undo();
+      assert.equal(PF.isStale(M.song, 0, inst()), false, 'undoing note edit clears stale flag');
+
+      // Editing an unrelated track does NOT mark track 0 stale
+      assert.notEqual(C.exec('track.select', { t: 2 }), false);
+      assert.notEqual(C.exec('note.add', { notes: [{ s: 0, n: 48, v: 100, l: 4 }] }), false);
+      assert.equal(PF.isStale(M.song, 0, inst()), false, 'editing another track keeps track 0 freeze fresh');
+
+      // Editing a plug-in parameter marks the freeze stale; re-freezing clears it
+      assert.notEqual(C.exec('plugin.param', { t: 0, slot: 0, paramId: 101, value: 0.42 }), false);
+      assert.equal(PF.isStale(M.song, 0, inst()), true, 'changing a plug-in parameter marks freeze stale');
+      assert.notEqual(C.exec('plugin.freeze', { t: 0, slot: 0, frozen: 1, frozenMediaId: 56 }), false);
+      assert.equal(PF.isStale(M.song, 0, inst()), false, 're-freezing updates source hash and clears stale flag');
+
+      // Changing song BPM marks freeze stale
+      assert.notEqual(C.exec('song.bpm', { value: 138 }), false);
+      assert.equal(PF.isStale(M.song, 0, inst()), true, 'changing song tempo marks freeze stale');
+    },
   };
 };

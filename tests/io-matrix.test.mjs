@@ -243,7 +243,7 @@ assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(
     for (const k of el.kids || []) findAll(k, pred, out);
     return out;
   };
-  /** @type {{ on: number; ext: { pluginId: string; name: string; format: string; state: string; frozenMediaId?: number; preferFreeze?: number } }[]} */
+  /** @type {{ on: number; ext: { pluginId: string; name: string; format: string; state: string; frozenMediaId?: number; preferFreeze?: number; frozenHash?: string } }[]} */
   const initInserts = [{ on: 1, ext: { pluginId: 'clap://test', name: 'TestFX', format: 'CLAP', state: 'Live' } }];
   /** @type {{ slot: number; isInstrument?: number; pluginId: string; state?: string }[]} */
   const initExtPlugins = [];
@@ -297,6 +297,20 @@ assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(
     ['hp-state Missing', 'plugins-state-missing'],
     ['hp-state Frozen', 'plugins-state-frozen'],
   ], 'M.hosting=false shows Missing and Frozen pills');
+  // Stale frozen plugin shows Out of date pill and detail even when hosting is off, and Re-freeze button when hosting is on
+  Reflect.set(fakeM, 'isFreezeStale', (/** @type {unknown} */ _s, /** @type {number} */ _t, /** @type {{ frozenHash?: string }} */ p) => p.frozenHash === 'sha256:stale');
+  tr0.inserts = [
+    { on: 1, ext: { pluginId: 'vst3://pad', name: 'StalePad', format: 'VST3', state: 'Frozen', frozenMediaId: 12, preferFreeze: 1, frozenHash: 'sha256:stale' } },
+  ];
+  const staleOffTree = reg[1](g)[0]?.sections[0]?.body();
+  assert.ok(staleOffTree);
+  assert.equal(findAll(staleOffTree, n => Reflect.get(n.props, 'class') === 'hp-stale').length, 1, 'stale freeze badge shown when M.hosting=false');
+  fakeM.hosting = true;
+  const staleOnTree = reg[1](g)[0]?.sections[0]?.body();
+  assert.ok(staleOnTree);
+  assert.equal(findAll(staleOnTree, n => n.tag === 'button' && n.kids.includes('plugins-refreeze')).length, 1, 'Re-freeze button shown for stale freeze when M.hosting=true');
+  Reflect.set(fakeM, 'isFreezeStale', undefined);
+  fakeM.hosting = false;
   tr0.inserts = origInserts;
   fakeM.hosting = true;
   const mods = reg[1](g);

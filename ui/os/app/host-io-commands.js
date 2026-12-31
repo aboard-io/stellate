@@ -42,6 +42,154 @@ const ioOf = (/** @type {any} */ s) => {
 const trackOk = (/** @type {any} */ s, /** @type {any} */ t) => Number.isInteger(t) && !!s && Array.isArray(s.tracks) && t >= 0 && t < s.tracks.length;
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
 
+const SHA_K = [
+  0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+  0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+  0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+  0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+  0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+  0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+  0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2,
+];
+
+/** Pure synchronous SHA-256 of UTF-8 text as 64 lowercase hex digits.
+ * @param {string} text @returns {string} */
+function sha256Text(text) {
+  const bytes = new TextEncoder().encode(text);
+  const len = bytes.length;
+  const total = ((len + 9 + 63) >> 6) << 6;
+  const buf = new Uint8Array(total);
+  buf.set(bytes);
+  buf[len] = 0x80;
+  const dv = new DataView(buf.buffer);
+  const bitHi = Math.floor(len / 0x20000000);
+  const bitLo = (len << 3) >>> 0;
+  dv.setUint32(total - 8, bitHi, false);
+  dv.setUint32(total - 4, bitLo, false);
+  const h = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+  const w = new Uint32Array(64);
+  const rotr = (/** @type {number} */ x, /** @type {number} */ n) => (x >>> n) | (x << (32 - n));
+  for (let off = 0; off < total; off += 64) {
+    for (let i = 0; i < 16; ++i) w[i] = dv.getUint32(off + i * 4, false);
+    for (let i = 16; i < 64; ++i) {
+      const s0 = rotr(w[i - 15] ?? 0, 7) ^ rotr(w[i - 15] ?? 0, 18) ^ ((w[i - 15] ?? 0) >>> 3);
+      const s1 = rotr(w[i - 2] ?? 0, 17) ^ rotr(w[i - 2] ?? 0, 19) ^ ((w[i - 2] ?? 0) >>> 10);
+      w[i] = ((w[i - 16] ?? 0) + s0 + (w[i - 7] ?? 0) + s1) >>> 0;
+    }
+    let a = h[0] ?? 0, b = h[1] ?? 0, c = h[2] ?? 0, d = h[3] ?? 0;
+    let e = h[4] ?? 0, f = h[5] ?? 0, g = h[6] ?? 0, hh = h[7] ?? 0;
+    for (let i = 0; i < 64; ++i) {
+      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (hh + S1 + ch + (SHA_K[i] ?? 0) + (w[i] ?? 0)) >>> 0;
+      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      hh = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    h[0] = ((h[0] ?? 0) + a) >>> 0; h[1] = ((h[1] ?? 0) + b) >>> 0;
+    h[2] = ((h[2] ?? 0) + c) >>> 0; h[3] = ((h[3] ?? 0) + d) >>> 0;
+    h[4] = ((h[4] ?? 0) + e) >>> 0; h[5] = ((h[5] ?? 0) + f) >>> 0;
+    h[6] = ((h[6] ?? 0) + g) >>> 0; h[7] = ((h[7] ?? 0) + hh) >>> 0;
+  }
+  return h.map(v => v.toString(16).padStart(8, '0')).join('');
+}
+
+/** Deterministic fingerprint of everything affecting a hosted plug-in slot's frozen stem.
+ * @param {Song | null | undefined} song @param {number} t @param {S88PluginFreezeItem | null | undefined} item @returns {string} */
+function pluginFreezeHash(song, t, item) {
+  if (!song || !item) return '';
+  const tr = song.tracks?.[t];
+  const scenes = (song.scenes || []).map(sc => ({
+    id: sc?.id ?? '',
+    pat: Array.isArray(sc?.pats) ? (sc.pats[t] ?? -1) : -1,
+  }));
+  const auto = (song.automation || []).filter(l =>
+    l && l.on !== 0 && l.on !== false && ((l.target?.track ?? 0) | 0) === t
+  );
+  const sortParams = (/** @type {Record<string, number> | undefined} */ p) =>
+    p && typeof p === 'object' ? Object.fromEntries(Object.entries(p).sort(([a], [b]) => a.localeCompare(b))) : {};
+  const slotObj = {
+    slot: item.slot ?? 0,
+    isInstrument: item.isInstrument ? 1 : 0,
+    pluginId: item.pluginId || '',
+    format: item.format || '',
+    uniqueId: item.uniqueId || 0,
+    bypass: item.bypass ? 1 : 0,
+    stateRef: item.stateRef || '',
+    params: sortParams(item.params),
+    macros: Array.isArray(item.macros) ? item.macros.slice(0, 8) : [],
+    macroMap: Array.isArray(item.macroMap) ? item.macroMap.slice(0, 8) : [],
+  };
+  let upstream = null;
+  if (!item.isInstrument && tr) {
+    const extInst = (tr.extPlugins || []).find(p => p && p.isInstrument);
+    upstream = {
+      patch: tr.patch ?? null,
+      kit: tr.kit ?? null,
+      clips: tr.clips ?? null,
+      extInst: extInst ? {
+        pluginId: extInst.pluginId || '',
+        stateRef: extInst.stateRef || '',
+        params: sortParams(extInst.params),
+        macros: Array.isArray(extInst.macros) ? extInst.macros.slice(0, 8) : [],
+        bypass: extInst.bypass ? 1 : 0,
+      } : null,
+      insertsBefore: (tr.inserts || []).slice(0, item.slot ?? 0).map(ins => ({
+        type: ins?.type || 'OFF',
+        on: ins?.on ?? 1,
+        mix: ins?.mix ?? 100,
+        p: ins?.p || [],
+        ext: ins?.ext ? {
+          pluginId: ins.ext.pluginId || '',
+          stateRef: ins.ext.stateRef || '',
+          params: sortParams(ins.ext.params),
+          macros: Array.isArray(ins.ext.macros) ? ins.ext.macros.slice(0, 8) : [],
+        } : null,
+      })),
+    };
+  }
+  const payload = {
+    v: 1,
+    bpm: song.bpm ?? 120,
+    swing: song.swing ?? 50,
+    key: song.key ?? 0,
+    scale: song.scale ?? '',
+    meter: song.meter ?? null,
+    tempo: song.tempo ?? null,
+    sections: song.sections || [],
+    scenes,
+    track: tr ? {
+      mode: tr.mode ?? 0,
+      transpose: Reflect.get(tr, 'transpose') ?? 0,
+      octave: Reflect.get(tr, 'octave') ?? 0,
+      arp: Reflect.get(tr, 'arp') ?? null,
+      swing: Reflect.get(tr, 'swing') ?? null,
+      patterns: tr.patterns || [],
+    } : null,
+    upstream,
+    auto,
+    slot: slotObj,
+  };
+  return 'sha256:' + sha256Text(JSON.stringify(payload));
+}
+
+/** True when a frozen plug-in slot has a recorded source hash that no longer matches its notes or settings.
+ * @param {Song | null | undefined} song @param {number} t @param {S88PluginFreezeItem | null | undefined} item @returns {boolean} */
+function isFreezeStale(song, t, item) {
+  if (!song || !item) return false;
+  if (!(item.preferFreeze || item.frozenMediaId || item.state === 'Frozen')) return false;
+  if (typeof item.frozenHash !== 'string' || !item.frozenHash) return false;
+  return pluginFreezeHash(song, t, item) !== item.frozenHash;
+}
+
+if (window.S88) {
+  window.S88.pluginFreezeHash = pluginFreezeHash;
+  window.S88.isFreezeStale = isFreezeStale;
+}
+Reflect.set(window, 'S88PluginFreeze', { hash: pluginFreezeHash, isStale: isFreezeStale });
+
 // (for the walk that tries every command with made-up arguments: tests/commands/kernel.js)
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 const pickDir = (/** @type {any} */ c, /** @type {() => number} */ r) => { const dir = rnd(r, 2) ? 'in' : 'out'; return { dir, list: ioOf(c.s)[dir === 'in' ? 'inputBuses' : 'outputBuses'] }; };
@@ -460,6 +608,7 @@ C.defs('global', [
       item.preferFreeze = on ? 1 : 0;
       if (a.frozenMediaId != null) item.frozenMediaId = clamp(Math.round(a.frozenMediaId), 0, 0x7FFFFFFF);
       if (typeof a.frozenHash === 'string') item.frozenHash = a.frozenHash.slice(0, 96);
+      else if (on) item.frozenHash = pluginFreezeHash(c.s, a.t, item);
       item.state = on ? 'Frozen' : 'Live';
       return savePlugin(tr, a.t, item);
     },

@@ -122,6 +122,7 @@ function boot(opts = {}) {
         return { ok: true, track: t, frozenMediaId: id, frozenHash: 'sha256:' + String(id).padStart(64, '0'), frames: 48000, sampleRate: 48000 };
       }
       case 'host.exportAudio': return { ok: true, name: 'MOCK.wav', files: ['MOCK.wav'], frames: 48000, sampleRate: 48000 };
+      case 'host.cancelExport': case 'host.cancelBounce': return true;
       case 'host.captureStates': return { refs: {}, errors: [] };
       case 'host.loadStateBlob': return mockStateBlobs.get(String(args[0] || '')) || '';
       case 'host.saveStateBlob': {

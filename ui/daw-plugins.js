@@ -10,10 +10,12 @@ const M = window.S88, P = window.S88Plain, { h, menu } = P;
 const S = () => M.song;
 const paramCache = new Map();
 /** @typedef {{ id: number; name?: string; unit?: string; value?: number; displayText?: string }} PluginParam */
-/** @typedef {{ slot: number; isInstrument?: number | boolean; pluginId?: string; name?: string; vendor?: string; format?: string; state?: string; preferFreeze?: boolean | number; frozenMediaId?: number; bypass?: boolean | number; macros?: number[]; macroNames?: string[]; params?: Record<string, number> }} HostedPlugin */
+/** @typedef {{ slot: number; isInstrument?: number | boolean; pluginId?: string; name?: string; vendor?: string; format?: string; state?: string; preferFreeze?: boolean | number; frozenMediaId?: number; frozenHash?: string; stateRef?: string; uniqueId?: number; bypass?: boolean | number; macros?: number[]; macroNames?: string[]; macroMap?: unknown[]; params?: Record<string, number> }} HostedPlugin */
 /** @typedef {{ U: { t: number }; act: (id: string, args?: object, merge?: string) => void; say: (text: string) => void; enter?: (where: string) => void }} PluginG */
 /** @type {{ t: number; slot: number; index: number; isInstrument: boolean; slotId: string } | null} */
 let learning = null;
+/** @type {Set<string>} */
+const freezingSlots = new Set();
 
 document.head.append(h('style', null, `
 .hp-list { display: flex; flex-direction: column; gap: 8px }
@@ -30,6 +32,8 @@ document.head.append(h('style', null, `
 .hp-state.Frozen { background: #e3eef6; color: #1b6a90 }
 .hp-state.Crashed { background: #f8dfdf; color: #c03a3a }
 .hp-state.Missing { background: #faeed7; color: #a16508 }
+.hp-stale { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #faeed7; color: #a16508 }
+.hp-stale-note { margin: 0; font-size: 11px; color: #a16508 }
 .hp-macros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 8px }
 .hp-mac { display: flex; flex-direction: column; gap: 2px; font-size: 11px; font-weight: 600; color: var(--pl-soft) }
 .hp-mac input[type=range] { width: 100%; accent-color: #1b7d90; margin: 0 }
@@ -106,6 +110,16 @@ const statusText = p => {
   return st === 'Missing' ? msg('plugins-state-missing') : st;
 };
 
+/** @param {number} t @param {HostedPlugin} p */
+const isStaleFreeze = (t, p) => {
+  if (effectiveState(p) !== 'Frozen') return false;
+  return typeof M.isFreezeStale === 'function' ? M.isFreezeStale(S(), t, p) : false;
+};
+
+/** @param {number} t @param {HostedPlugin} p */
+const computeFreezeHash = (t, p) =>
+  (typeof M.pluginFreezeHash === 'function' ? M.pluginFreezeHash(S(), t, p) : '');
+
 /** @param {PluginG} g @param {number} t @param {HostedPlugin} p @param {Element} box @param {string} filterText */
 const renderParamList = (g, t, p, box, filterText) => {
   const { act, say } = g;
@@ -160,13 +174,40 @@ const renderCard = (g, t, p) => {
   const macros = Array.isArray(p.macros) ? p.macros : [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5];
   const names = Array.isArray(p.macroNames) ? p.macroNames : [];
   const stateCls = effectiveState(p);
+  const stale = isStaleFreeze(t, p);
+  const isFreezing = freezingSlots.has(slotId);
+  const doFreeze = async () => {
+    if (freezingSlots.has(slotId)) return;
+    freezingSlots.add(slotId);
+    try {
+      const r = M.host?.freezeSlot ? await M.host.freezeSlot(t, p.slot, !!p.isInstrument) : await M.host?.freezeTrack?.(t);
+      if (r && r.cancelled) return say(msg('plugins-freeze-cancelled'));
+      if (!r || !r.ok) return say((r && r.error) || msg('plugins-it-could-not-be-frozen'));
+      if (r.stateRef && r.stateRef !== p.stateRef) {
+        act('plugin.state', { ...target, stateRef: r.stateRef });
+      }
+      const nextPlugin = r.stateRef ? { ...p, stateRef: r.stateRef } : p;
+      const hash = computeFreezeHash(t, nextPlugin) || r.frozenHash;
+      act('plugin.freeze', {
+        ...target,
+        frozen: true,
+        ...(r.frozenMediaId != null ? { frozenMediaId: r.frozenMediaId } : {}),
+        ...(hash ? { frozenHash: hash } : {}),
+      });
+      say(msg('plugins-frozen-stem-active-for-web-playback'));
+    } finally {
+      freezingSlots.delete(slotId);
+    }
+  };
   if (!M.hosting) {
     return h('div', { class: 'hp-card', 'data-plugin-slot': slotId },
       h('div', { class: 'hp-head' },
         h('span', { class: 'hp-name' }, name),
         p.vendor ? h('span', { class: 'hp-vendor' }, p.vendor) : null,
         h('span', { class: 'hp-badge ' + (p.format || 'CLAP') }, p.format || msg('plugins-clap')),
-        h('span', { class: 'hp-state ' + stateCls }, statusText(p))));
+        h('span', { class: 'hp-state ' + stateCls }, statusText(p)),
+        stale ? h('span', { class: 'hp-stale' }, msg('plugins-freeze-stale')) : null),
+      stale ? h('p', { class: 'hp-stale-note' }, msg('plugins-freeze-stale-detail')) : null);
   }
   const paramsPanel = h('div', { class: 'hp-params', hidden: true });
   const rowsBox = h('div', { class: 'hp-list' });
@@ -181,7 +222,9 @@ const renderCard = (g, t, p) => {
       pick || h('span', { class: 'hp-name' }, name),
       p.vendor ? h('span', { class: 'hp-vendor' }, p.vendor) : null,
       h('span', { class: 'hp-badge ' + (p.format || 'CLAP') }, p.format || msg('plugins-clap')),
-      h('span', { class: 'hp-state ' + stateCls }, statusText(p))),
+      h('span', { class: 'hp-state ' + stateCls }, statusText(p)),
+      stale ? h('span', { class: 'hp-stale' }, msg('plugins-freeze-stale')) : null),
+    stale ? h('p', { class: 'hp-stale-note' }, msg('plugins-freeze-stale-detail')) : null,
     h('div', { class: 'hp-macros' },
       Array.from({ length: 8 }, (_, i) => {
         const val = macros[i] ?? 0.5;
@@ -247,19 +290,28 @@ const renderCard = (g, t, p) => {
         type: 'button',
         class: 'pl-b' + (p.preferFreeze ? ' on' : ''),
         'data-k': 'hp-freeze-' + p.slot,
+        disabled: isFreezing,
         onclick: async () => {
-          const next = !p.preferFreeze;
-          let frozenMediaId, frozenHash;
-          if (next) {
-            const r = M.host?.freezeSlot ? await M.host.freezeSlot(t, p.slot, !!p.isInstrument) : await M.host?.freezeTrack?.(t);
-            if (!r || !r.ok) return say((r && r.error) || msg('plugins-it-could-not-be-frozen'));
-            frozenMediaId = r.frozenMediaId;
-            frozenHash = r.frozenHash;
+          if (p.preferFreeze) {
+            act('plugin.freeze', { ...target, frozen: false });
+            say(msg('plugins-switched-back-to-live-plugin'));
+            return;
           }
-          act('plugin.freeze', { ...target, frozen: next, ...(frozenMediaId != null ? { frozenMediaId } : {}), ...(frozenHash ? { frozenHash } : {}) });
-          say(next ? msg('plugins-frozen-stem-active-for-web-playback') : msg('plugins-switched-back-to-live-plugin'));
+          await doFreeze();
         },
-      }, p.preferFreeze ? msg('plugins-unfreeze') : msg('plugins-freeze-for-web')),
+      }, isFreezing ? msg('plugins-freezing') : (p.preferFreeze ? msg('plugins-unfreeze') : msg('plugins-freeze-for-web'))),
+      isFreezing ? h('button', {
+        type: 'button',
+        class: 'pl-b pl-q',
+        'data-k': 'hp-freeze-cancel-' + p.slot,
+        onclick: () => { void M.host?.cancelExport?.(); },
+      }, msg('plugins-cancel')) : null,
+      stale && p.preferFreeze && !isFreezing ? h('button', {
+        type: 'button',
+        class: 'pl-b',
+        'data-k': 'hp-refreeze-' + p.slot,
+        onclick: () => doFreeze(),
+      }, msg('plugins-refreeze')) : null,
       h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => act('plugin.bypass', target) }, p.bypass ? msg('plugins-enable') : msg('plugins-bypass')),
       h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => act('plugin.remove', target) }, msg('app-remove'))),
     paramsPanel);
@@ -325,5 +377,5 @@ if (window.S88Daw && window.S88Daw.plug) {
   window.S88Daw.plug('effects', buildModule);
 }
 
-window.S88Plugins = { statusText, renderCard, openPicker, openEditor };
+window.S88Plugins = { statusText, isStaleFreeze, renderCard, openPicker, openEditor };
 })();

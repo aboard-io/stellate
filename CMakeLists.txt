@@ -530,6 +530,9 @@ target_link_libraries(STELLATE88 PRIVATE s88_engine juce::juce_audio_utils juce:
 target_include_directories(STELLATE88 PRIVATE src/stellate88 third_party/mts-esp)
 if(TARGET STELLATE88_Standalone)
   target_sources(STELLATE88_Standalone PRIVATE src/stellate88/AppInput.cpp)
+  if(APPLE)
+    target_sources(STELLATE88_Standalone PRIVATE src/stellate88/MacWake.mm)
+  endif()
   add_dependencies(STELLATE88_Standalone s88-plugin-worker)
   add_custom_command(TARGET STELLATE88_Standalone POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_BUNDLE_CONTENT_DIR:STELLATE88_Standalone>/Helpers/s88-plugin-host.app/Contents/MacOS"

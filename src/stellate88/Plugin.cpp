@@ -24,6 +24,8 @@
 
 int (*s88DeviceLatency)() = nullptr;
 void (*s88AppOpened)() = nullptr; // set by AppInput.cpp, which only the app has
+void (*s88RegisterWakeCallback)(void (*)(void*), void*) = nullptr; // set by MacWake.mm
+void (*s88UnregisterWakeCallback)(void*) = nullptr;
 #if JUCE_IOS
 #include "IosWebView.h"
 #endif
@@ -293,9 +295,15 @@ public:
         studio.engine().setAudioWorkgroupSync(&Processor::syncWorkerWorkgroup, this);
 #endif
         studio.sung.defer = true;
+        if (wrapperType == wrapperType_Standalone && s88RegisterWakeCallback != nullptr) {
+            s88RegisterWakeCallback([](void* ctx) {
+                static_cast<Processor*>(ctx)->hostManager.notifySystemWake(2000.0);
+            }, this);
+        }
         startTimerHz(30);
     }
     ~Processor() override {
+        if (s88UnregisterWakeCallback != nullptr) s88UnregisterWakeCallback(this);
         stopTimer();
         sungPool.removeAllJobs(true, -1);
         preparing.store(true);
@@ -768,91 +776,262 @@ public:
         }
     }
 
-    // The cloned studio gets its own workers even at the device's sample rate.
-    bool openBounce(s88::OfflineRender& bounce, s88::host::PluginHostManager& workers, double rate) {
-        workers.setWorkerPath(hostManager.workerPath());
-        return bounce.open(studio, rate, [this, &workers, rate](const std::string& id, s88::PluginSlotSpec spec) {
-            auto source = hostManager.slot(id);
-            if (source && source->live && source->spec.pluginId == spec.pluginId)
-                source->live->getState(spec.stateBlob);
-            if (spec.stateBlob.empty() && !spec.stateRef.empty()) loadStateBlob(spec.stateRef, spec.stateBlob);
-            auto slot = workers.resolve(id, spec, rate, 256);
-            if (slot->live) slot->live->setNonRealtime(true);
-            return slot;
-        });
+    struct BounceSnapshot {
+        s88::Bank bank;
+        s88::MediaStore media;
+        decltype(s88::Studio::readAsset) readAsset;
+        s88::Json song;
+        double liveRate = 48000.0;
+        std::string workerPath;
+        std::map<std::string, std::pair<std::string, std::vector<uint8_t>>> liveStates;
+        std::map<std::string, std::string> liveStateRefs;
+    };
+
+    // Snapshot under studioLock so export and freeze render off the message thread.
+    BounceSnapshot captureBounceSnapshot() {
+        BounceSnapshot snap;
+        snap.bank = studio.bank();
+        snap.media = studio.media();
+        snap.readAsset = studio.readAsset;
+        snap.song = studio.savedSong();
+        snap.liveRate = studio.engine().sampleRate();
+        snap.workerPath = hostManager.workerPath();
+        for (const auto& kv : hostManager.allSlots()) {
+            auto& slot = *kv.second;
+            if (!slot.live) continue;
+            std::vector<uint8_t> blob;
+            if (slot.live->getState(blob) && !blob.empty()) {
+                const auto ref = saveStateBlob(blob);
+                if (!ref.empty()) snap.liveStateRefs[kv.first] = ref;
+                snap.liveStates[kv.first] = { slot.spec.pluginId, std::move(blob) };
+            }
+        }
+        return snap;
     }
 
-    s88::Json freezeSlotOffline(int track, int slotIdx, bool instrument) {
-        s88::Json out = s88::Json::object();
-        out.set("ok", false);
-        const double sr = studio.engine().sampleRate();
+    static bool checkBounceWorkers(const s88::host::PluginHostManager& workers,
+                                   std::string& failedSlot, std::string& failedPlugin, std::string& failedError) {
+        for (const auto& kv : workers.allSlots()) {
+            const auto& slot = *kv.second;
+            if (slot.spec.bypass || slot.usingFreeze()) continue;
+            if (slot.crashed.load(std::memory_order_acquire) || !slot.live ||
+                slot.live->health() != s88::PluginState::Live) {
+                failedSlot = kv.first;
+                failedPlugin = slot.spec.name.empty() ? slot.spec.pluginId : slot.spec.name;
+                if (slot.live && !slot.live->spec().lastError.empty()) failedError = slot.live->spec().lastError;
+                else if (!slot.spec.lastError.empty()) failedError = slot.spec.lastError;
+                else failedError = "Plug-in crashed or stopped responding";
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // The cloned studio gets its own offline workers even at the device's sample rate.
+    static bool openBounceFromSnapshot(const BounceSnapshot& snap, s88::OfflineRender& bounce,
+                                       s88::host::PluginHostManager& workers, double rate,
+                                       const std::string& forceLiveSlotId,
+                                       std::string& failedSlot, std::string& failedPlugin, std::string& failedError) {
+        workers.setWorkerPath(snap.workerPath);
+        const bool opened = bounce.openSnapshot(snap.bank, snap.media, snap.readAsset, snap.song, rate,
+            [&](const std::string& id, s88::PluginSlotSpec spec) {
+                if (!forceLiveSlotId.empty() && id == forceLiveSlotId) spec.preferFreeze = false;
+                if (const auto it = snap.liveStates.find(id);
+                    it != snap.liveStates.end() && it->second.first == spec.pluginId) {
+                    spec.stateBlob = it->second.second;
+                }
+                if (spec.stateBlob.empty() && !spec.stateRef.empty()) loadStateBlob(spec.stateRef, spec.stateBlob);
+                auto slot = workers.resolve(id, spec, rate, 256);
+                if (!slot->spec.bypass && !slot->usingFreeze()) {
+                    if (slot->live && slot->live->health() == s88::PluginState::Live) {
+                        slot->live->setNonRealtime(true);
+                    }
+                    if (!slot->live || slot->live->health() != s88::PluginState::Live ||
+                        slot->crashed.load(std::memory_order_acquire)) {
+                        if (failedSlot.empty()) {
+                            failedSlot = id;
+                            failedPlugin = spec.name.empty() ? spec.pluginId : spec.name;
+                            failedError = !slot->spec.lastError.empty() ? slot->spec.lastError
+                                : (slot->live && !slot->live->spec().lastError.empty() ? slot->live->spec().lastError
+                                : "Plug-in failed to load for offline render");
+                        }
+                    }
+                }
+                return slot;
+            });
+        if (!opened) return false;
+        if (!failedSlot.empty()) return false;
+        return checkBounceWorkers(workers, failedSlot, failedPlugin, failedError);
+    }
+
+    struct FreezeWorkResult {
+        bool ok = false;
+        bool cancelled = false;
+        int track = 0;
+        int slot = 0;
+        int frames = 0;
+        double sampleRate = 48000.0;
+        std::string error;
+        std::string failedPlugin;
+        std::string failedSlot;
+        std::string stateRef;
+        std::vector<float> interleaved;
+    };
+
+    static FreezeWorkResult runFreezeWork(const BounceSnapshot& snap, const s88::Json& req,
+                                          const std::shared_ptr<std::atomic<bool>>& cancel,
+                                          const std::function<void(double)>& onProgress) {
+        FreezeWorkResult res;
+        res.track = req["track"].integer(0);
+        res.slot = req["slot"].integer(0);
+        const bool isInstrument = req["isInstrument"].integer(0) != 0;
+        const double tailSec = std::clamp(req["tail"].num(2.0), 0.0, 30.0);
+        const double sr = snap.liveRate > 0.0 ? snap.liveRate : 48000.0;
+        res.sampleRate = sr;
+
+        const auto key = s88::host::trackKey(res.track);
+        const std::string targetId = isInstrument ? (key + ".inst") : s88::host::insertKey(key, res.slot);
+        if (const auto it = snap.liveStateRefs.find(targetId); it != snap.liveStateRefs.end()) {
+            res.stateRef = it->second;
+        }
+
         s88::host::PluginHostManager workers;
         auto bounce = std::make_unique<s88::OfflineRender>();
-        if (!openBounce(*bounce, workers, sr)) { out.set("error", "Cannot prepare freeze"); return out; }
-        const auto key = s88::host::trackKey(track);
+        std::string failedSlot, failedPlugin, failedError;
+        if (!openBounceFromSnapshot(snap, *bounce, workers, sr, targetId, failedSlot, failedPlugin, failedError)) {
+            res.failedSlot = failedSlot;
+            res.failedPlugin = failedPlugin;
+            res.error = !failedPlugin.empty()
+                ? ("Freeze stopped: plug-in \"" + failedPlugin + "\" failed (" + failedError + ")")
+                : "Cannot prepare freeze";
+            return res;
+        }
+
         const auto inst = workers.slot(key + ".inst");
-        const auto insert = workers.slot(s88::host::insertKey(key, slotIdx));
-        auto slot = instrument || (!insert && inst && inst->spec.slot == slotIdx) ? inst : insert;
+        const auto insert = workers.slot(s88::host::insertKey(key, res.slot));
+        const bool useInst = isInstrument || (!insert && inst && inst->spec.slot == res.slot);
+        auto slot = useInst ? inst : insert;
         if (!slot || !slot->live || slot->spec.bypass || slot->live->health() != s88::PluginState::Live) {
-            out.set("error", "Freeze needs an active slot");
-            return out;
+            res.error = "Freeze needs an active slot";
+            return res;
         }
-        const int produced = bounce->frames();
-        std::vector<float> inter(size_t(produced) * 2);
-        slot->spec.preferFreeze = false;
-        slot->capture = inter.data();
+        const auto r = bounce->resolveRange(req);
+        const int length = bounce->framesForRange(r.fromBar, r.toBar);
+        const int tail = int(std::ceil(tailSec * sr));
+        const int produced = length + tail;
+        const int captureDrop = bounce->engine().externalSlotLatency(res.track, res.slot, useInst);
+
+        res.interleaved.assign(size_t(produced) * 2, 0.f);
+        slot->capture = res.interleaved.data();
         slot->captureFrames = produced;
-        bounce->render(produced, 0, false, [](int, float, float, auto) {});
+        slot->captureSkip = captureDrop;
+        slot->captureWritten = 0;
+
+        bool workerDied = false;
+        const bool done = bounce->renderRange(r.fromBar, r.toBar, length, tail, false,
+            [](int, float, float) {},
+            [](int, auto) {},
+            [&] {
+                if (cancel && cancel->load(std::memory_order_acquire)) return true;
+                if (!checkBounceWorkers(workers, failedSlot, failedPlugin, failedError)) {
+                    workerDied = true;
+                    return true;
+                }
+                return false;
+            },
+            [&](double p) { if (onProgress) onProgress(p); },
+            captureDrop);
         slot->capture = nullptr;
-        if (slot->live->health() != s88::PluginState::Live) { out.set("error", "Freeze worker failed"); return out; }
-        const std::string takeName = s88::host::freezeTakeName(track, slotIdx);
-        const int mediaId = studio.importAudioPcm(inter.data(), size_t(produced), 2, sr, takeName);
-        if (mediaId <= 0) {
-            out.set("ok", false);
-            out.set("error", "Could not store frozen stem take");
-            return out;
+
+        if (cancel && cancel->load(std::memory_order_acquire)) {
+            res.cancelled = true;
+            res.error = "Freeze cancelled";
+            res.interleaved.clear();
+            return res;
         }
-        const std::string hash = "sha256:" + sha256Hex(reinterpret_cast<const uint8_t*>(inter.data()), size_t(produced) * 2 * sizeof(float));
-        out.set("ok", true);
-        out.set("track", track);
-        out.set("slot", slotIdx);
-        out.set("frozenMediaId", mediaId);
-        out.set("frozenHash", hash);
-        out.set("frames", produced);
-        out.set("sampleRate", sr);
-        return out;
+        if (!done || workerDied || !checkBounceWorkers(workers, failedSlot, failedPlugin, failedError)) {
+            res.failedSlot = failedSlot;
+            res.failedPlugin = failedPlugin;
+            res.error = !failedPlugin.empty()
+                ? ("Freeze stopped: plug-in \"" + failedPlugin + "\" crashed or stopped responding")
+                : "Freeze worker failed";
+            res.interleaved.clear();
+            return res;
+        }
+        res.ok = true;
+        res.frames = produced;
+        return res;
     }
 
-    s88::Json exportAudioOffline(const s88::Json& req) {
+    static s88::Json runExportWork(const BounceSnapshot& snap, const s88::Json& req,
+                                   const std::shared_ptr<std::atomic<bool>>& cancel,
+                                   const std::function<void(double)>& onProgress) {
         s88::Json out = s88::Json::object();
+        out.set("ok", false);
         const bool wantMix = req["mix"].num(1) != 0;
         const bool wantStems = req["stems"].num(0) != 0;
         const double sr = req["rate"].num(48000.0);
         const int bits = req["format"].str("24") == "16" ? 16 : (req["format"].str("24") == "32f" ? 32 : 24);
         const double tailSec = std::clamp(req["tail"].num(2.0), 0.0, 30.0);
+
         s88::host::PluginHostManager workers;
         auto bounce = std::make_unique<s88::OfflineRender>();
-        if (!openBounce(*bounce, workers, sr)) {
-            out.set("ok", false);
-            out.set("error", "Invalid rate or song");
+        std::string failedSlot, failedPlugin, failedError;
+        if (!openBounceFromSnapshot(snap, *bounce, workers, sr, "", failedSlot, failedPlugin, failedError)) {
+            if (!failedPlugin.empty()) {
+                out.set("failedPlugin", failedPlugin);
+                out.set("failedSlot", failedSlot);
+                out.set("error", "Export stopped: plug-in \"" + failedPlugin + "\" failed (" + failedError + ")");
+            } else {
+                out.set("error", "Invalid rate or song");
+            }
             return out;
         }
         const auto& song = bounce->song();
-        const int length = bounce->frames(), tail = int(std::ceil(tailSec * sr)), produced = length + tail;
+        const auto r = bounce->resolveRange(req);
+        const int length = bounce->framesForRange(r.fromBar, r.toBar);
+        const int tail = int(std::ceil(tailSec * sr));
+        const int produced = length + tail;
         std::vector<float> mixL(size_t(produced), 0.f), mixR(size_t(produced), 0.f);
         std::vector<std::vector<float>> stemL, stemR;
         if (wantStems) {
-            stemL.assign(size_t(song.nTracks), std::vector<float>(size_t(produced)));
+            stemL.assign(size_t(song.nTracks), std::vector<float>(size_t(produced), 0.f));
             stemR = stemL;
         }
-        bounce->render(length, tail, wantStems, [&](int i, float l, float r, auto channel) {
-            mixL[size_t(i)] = l;
-            mixR[size_t(i)] = r;
-            if (wantStems) for (int t = 0; t < song.nTracks; ++t) {
-                stemL[size_t(t)][size_t(i)] = channel(2*t);
-                stemR[size_t(t)][size_t(i)] = channel(2*t+1);
-            }
-        });
+        bool workerDied = false;
+        const bool done = bounce->renderRange(r.fromBar, r.toBar, length, tail, wantStems,
+            [&](int i, float l, float rSample) {
+                mixL[size_t(i)] = l;
+                mixR[size_t(i)] = rSample;
+            },
+            [&](int i, auto channel) {
+                for (int t = 0; t < song.nTracks; ++t) {
+                    stemL[size_t(t)][size_t(i)] = channel(2 * t);
+                    stemR[size_t(t)][size_t(i)] = channel(2 * t + 1);
+                }
+            },
+            [&] {
+                if (cancel && cancel->load(std::memory_order_acquire)) return true;
+                if (!checkBounceWorkers(workers, failedSlot, failedPlugin, failedError)) {
+                    workerDied = true;
+                    return true;
+                }
+                return false;
+            },
+            [&](double p) { if (onProgress) onProgress(p); });
+
+        if (cancel && cancel->load(std::memory_order_acquire)) {
+            out.set("cancelled", true);
+            return out;
+        }
+        if (!done || workerDied || !checkBounceWorkers(workers, failedSlot, failedPlugin, failedError)) {
+            out.set("failedPlugin", failedPlugin);
+            out.set("failedSlot", failedSlot);
+            out.set("error", !failedPlugin.empty()
+                ? ("Export stopped: plug-in \"" + failedPlugin + "\" crashed or stopped responding")
+                : "Export stopped: plug-in worker failed");
+            return out;
+        }
 
         const auto envDir = s88::exportDirFromEnv();
         const auto dir = envDir.empty() ? userFolder("Exports") : juce::File(juce::String(envDir));
@@ -870,10 +1049,13 @@ public:
             }
         }
         out.set("ok", files.size() > 0);
+        if (files.size() == 0) out.set("error", "Could not write export WAV file");
         out.set("name", files.size() > 0 ? files[0].str("") : std::string());
         out.set("files", files);
         out.set("frames", produced);
         out.set("sampleRate", sr);
+        out.set("fromBar", r.fromBar);
+        out.set("toBar", r.toBar);
         return out;
     }
 
@@ -1005,6 +1187,9 @@ public:
     }
 
     ~Editor() override {
+        if (bounceCancel) bounceCancel->store(true, std::memory_order_release);
+        bouncePool.removeAllJobs(true, -1);
+        analysis.removeAllJobs(true, -1);
         proc.onPluginEvent = nullptr;
         const std::lock_guard<std::mutex> lock(proc.studioLock);
         proc.studio.engine().taps().stopAll();
@@ -1136,6 +1321,9 @@ private:
 
     // Hold the immutable take, never the studio lock, while listening.
     juce::ThreadPool analysis { 1 };
+    juce::ThreadPool bouncePool { 1 };
+    std::shared_ptr<std::atomic<bool>> bounceCancel = std::make_shared<std::atomic<bool>>(false);
+    std::shared_ptr<std::atomic<bool>> bounceBusy = std::make_shared<std::atomic<bool>>(false);
     void findNotes(const s88::Json& opts, Done done) {
         s88::Media media;
         auto cache = std::make_shared<s88::SungCache>();
@@ -1185,6 +1373,143 @@ private:
                 ev.set("type", "scanComplete");
                 ev.set("count", int(out.size()));
                 page->web.emitEventIfBrowserIsVisible("s88plugin", juce::var(juce::String(ev.dump())));
+            });
+        });
+    }
+
+    void exportAudioAsync(const s88::Json& req, Done done) {
+        if (!proc.hostingEnabled()) {
+            s88::Json err = s88::Json::object();
+            err.set("ok", false);
+            err.set("error", "Native audio export is off");
+            done(toVar(err));
+            return;
+        }
+        if (bounceBusy->exchange(true, std::memory_order_acq_rel)) {
+            s88::Json err = s88::Json::object();
+            err.set("ok", false);
+            err.set("error", "An export or freeze is already running");
+            done(toVar(err));
+            return;
+        }
+        auto cancel = std::make_shared<std::atomic<bool>>(false);
+        bounceCancel = cancel;
+        auto busy = bounceBusy;
+        Processor::BounceSnapshot snap;
+        {
+            const std::lock_guard<std::mutex> lock(proc.studioLock);
+            snap = proc.captureBounceSnapshot();
+        }
+        juce::Component::SafePointer<Editor> page(this);
+        bouncePool.addJob([page, snap = std::move(snap), req, cancel, busy, done = std::move(done)] {
+            auto lastProgress = std::chrono::steady_clock::now() - std::chrono::milliseconds(50);
+            auto emitProg = [&](double p) {
+                const auto now = std::chrono::steady_clock::now();
+                if (p < 1.0 && std::chrono::duration_cast<std::chrono::milliseconds>(now - lastProgress).count() < 33) return;
+                lastProgress = now;
+                juce::MessageManager::callAsync([page, p] {
+                    if (!page || !page->pageReady) return;
+                    s88::Json ev = s88::Json::object();
+                    ev.set("type", "exportProgress");
+                    ev.set("progress", std::clamp(p, 0.0, 1.0));
+                    page->web.emitEventIfBrowserIsVisible("s88plugin", juce::var(juce::String(ev.dump())));
+                });
+            };
+            auto result = Processor::runExportWork(snap, req, cancel, emitProg);
+            busy->store(false, std::memory_order_release);
+            juce::MessageManager::callAsync([page, result = std::move(result), done = std::move(done)] {
+                if (!page) return;
+                done(toVar(result));
+            });
+        });
+    }
+
+    void freezeSlotAsync(const s88::Json& req, Done done) {
+        if (!proc.hostingEnabled()) {
+            s88::Json err = s88::Json::object();
+            err.set("ok", false);
+            err.set("error", "Hosting is off");
+            done(toVar(err));
+            return;
+        }
+        if (bounceBusy->exchange(true, std::memory_order_acq_rel)) {
+            s88::Json err = s88::Json::object();
+            err.set("ok", false);
+            err.set("error", "An export or freeze is already running");
+            done(toVar(err));
+            return;
+        }
+        auto cancel = std::make_shared<std::atomic<bool>>(false);
+        bounceCancel = cancel;
+        auto busy = bounceBusy;
+        Processor::BounceSnapshot snap;
+        {
+            const std::lock_guard<std::mutex> lock(proc.studioLock);
+            snap = proc.captureBounceSnapshot();
+        }
+        juce::Component::SafePointer<Editor> page(this);
+        bouncePool.addJob([page, snap = std::move(snap), req, cancel, busy, done = std::move(done)] {
+            const int tr = req["track"].integer(0);
+            const int sl = req["slot"].integer(0);
+            auto lastProgress = std::chrono::steady_clock::now() - std::chrono::milliseconds(50);
+            auto emitProg = [&](double p) {
+                const auto now = std::chrono::steady_clock::now();
+                if (p < 1.0 && std::chrono::duration_cast<std::chrono::milliseconds>(now - lastProgress).count() < 33) return;
+                lastProgress = now;
+                juce::MessageManager::callAsync([page, tr, sl, p] {
+                    if (!page || !page->pageReady) return;
+                    s88::Json ev = s88::Json::object();
+                    ev.set("type", "freezeProgress");
+                    ev.set("track", tr);
+                    ev.set("slot", sl);
+                    ev.set("progress", std::clamp(p, 0.0, 1.0));
+                    page->web.emitEventIfBrowserIsVisible("s88plugin", juce::var(juce::String(ev.dump())));
+                });
+            };
+            auto work = std::make_shared<Processor::FreezeWorkResult>(
+                Processor::runFreezeWork(snap, req, cancel, emitProg));
+            busy->store(false, std::memory_order_release);
+            juce::MessageManager::callAsync([page, work, done = std::move(done)] {
+                if (!page) return;
+                s88::Json out = s88::Json::object();
+                out.set("ok", false);
+                if (work->cancelled) {
+                    out.set("cancelled", true);
+                    out.set("error", work->error);
+                    done(toVar(out));
+                    return;
+                }
+                if (!work->ok) {
+                    out.set("error", work->error);
+                    if (!work->failedPlugin.empty()) out.set("failedPlugin", work->failedPlugin);
+                    if (!work->failedSlot.empty()) out.set("failedSlot", work->failedSlot);
+                    done(toVar(out));
+                    return;
+                }
+                int mediaId = -1;
+                {
+                    const std::lock_guard<std::mutex> lock(page->proc.studioLock);
+                    const std::string takeName = s88::host::freezeTakeName(work->track, work->slot);
+                    mediaId = page->proc.studio.importAudioPcm(
+                        work->interleaved.data(), size_t(work->frames), 2, work->sampleRate, takeName);
+                }
+                if (mediaId <= 0) {
+                    out.set("error", "Could not store frozen stem take");
+                    done(toVar(out));
+                    return;
+                }
+                const std::string pcmHash = "sha256:" + sha256Hex(
+                    reinterpret_cast<const uint8_t*>(work->interleaved.data()),
+                    work->interleaved.size() * sizeof(float));
+                out.set("ok", true);
+                out.set("track", work->track);
+                out.set("slot", work->slot);
+                out.set("frozenMediaId", mediaId);
+                out.set("frozenHash", pcmHash);
+                if (!work->stateRef.empty()) out.set("stateRef", work->stateRef);
+                out.set("frames", work->frames);
+                out.set("sampleRate", work->sampleRate);
+                done(toVar(out));
             });
         });
     }
@@ -1295,6 +1620,13 @@ private:
         if (cmd == "keyFocus") { if (a.size() > 1 && bool(a[1])) takeKeys(); done(juce::var(true)); return; }
         if (cmd == "sungFind" && a.size()>1) { findNotes(toJson(a[1]),std::move(done)); return; }
         if (cmd == "host.scanPlugins") { scanPluginsAsync(a.size() > 1 ? toJson(a[1]) : s88::Json::object(), std::move(done)); return; }
+        if (cmd == "host.exportAudio") { exportAudioAsync(a.size() > 1 ? toJson(a[1]) : s88::Json::object(), std::move(done)); return; }
+        if (cmd == "host.freezeSlot") { freezeSlotAsync(a.size() > 1 ? toJson(a[1]) : s88::Json::object(), std::move(done)); return; }
+        if (cmd == "host.cancelExport" || cmd == "host.cancelBounce") {
+            if (bounceCancel) bounceCancel->store(true, std::memory_order_release);
+            done(juce::var(true));
+            return;
+        }
         done(callNow(a));
     }
 
@@ -1336,26 +1668,6 @@ private:
         for (int k = 1; k < a.size(); ++k) args.push(a[k].isString() ? s88::Json(a[k].toString().toStdString()) : toJson(a[k]));
         bool handled = false;
         const std::string cmdName = cmd.toStdString();
-        if (cmdName == "host.freezeSlot") {
-            if (!proc.hostingEnabled()) {
-                s88::Json err = s88::Json::object();
-                err.set("ok", false);
-                err.set("error", "Hosting is off");
-                return toVar(err);
-            }
-            const int tr = args[0].isObject() ? args[0]["track"].integer(0) : args[0].integer(0);
-            const int sl = args[0].isObject() ? args[0]["slot"].integer(0) : (args.size() > 1 ? args[1].integer(0) : 0);
-            return toVar(proc.freezeSlotOffline(tr, sl, args[0]["isInstrument"].integer() != 0));
-        }
-        if (cmdName == "host.exportAudio") {
-            if (!proc.hostingEnabled()) {
-                s88::Json err = s88::Json::object();
-                err.set("ok", false);
-                err.set("error", "Native audio export is off");
-                return toVar(err);
-            }
-            return toVar(proc.exportAudioOffline(args[0].isObject() ? args[0] : s88::Json::object()));
-        }
         if (cmdName == "host.captureStates") return toVar(proc.captureStates());
         if (cmdName == "host.loadStateBlob") {
             const std::string ref = args[0].isString() ? args[0].str("") : (args[0].isObject() ? args[0]["ref"].str("") : "");

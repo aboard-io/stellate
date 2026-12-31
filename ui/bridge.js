@@ -1675,8 +1675,8 @@ const safeHostCall = async (/** @type {string} */ cmd, /** @type {any} */ arg, /
   try { const r = await call(cmd, arg); return r == null ? fallback : r; }
   catch (e) { return fallback; }
 };
-/** @typedef {{ type?: string; slotId?: string; paramId?: number; name?: string; value?: number; state?: string }} PluginHostEvent */
-/** @typedef {{ format?: string; path?: string; sampleRate?: number; bitDepth?: number; startBar?: number; endBar?: number; track?: number; normalize?: boolean; lufs?: number; stems?: boolean }} HostExportAudioOpts */
+/** @typedef {{ type?: string; slotId?: string; paramId?: number; name?: string; value?: number; state?: string; progress?: number; track?: number; slot?: number }} PluginHostEvent */
+/** @typedef {{ range?: string; from?: number; to?: number; fromBar?: number; toBar?: number; format?: string; rate?: number; tail?: number; mix?: boolean; stems?: boolean; bext?: boolean; stemsThroughMaster?: boolean }} HostExportAudioOpts */
 /** @type {Set<(ev: PluginHostEvent) => void>} */
 const pluginListeners = new Set();
 if (juce) {
@@ -1703,6 +1703,7 @@ M.host = {
   freezeSlot: (/** @type {number} */ track, /** @type {number} */ slot, isInstrument = false) => safeHostCall('host.freezeSlot', { track, slot, isInstrument: +isInstrument }, { ok: false, track, slot, error: 'Freezing a plug-in is not built yet' }),
   freezeTrack: (/** @type {number} */ track) => safeHostCall('host.freezeTrack', { track }, { ok: false, track, error: 'Freezing a plug-in is not built yet' }),
   exportAudio: (/** @type {HostExportAudioOpts | undefined} */ opts) => safeHostCall('host.exportAudio', opts || {}, { ok: false, error: 'Native offline export unavailable in browser' }),
+  cancelExport: () => safeHostCall('host.cancelExport', null, false),
   captureStates: () => safeHostCall('host.captureStates', null, { refs: {}, errors: [] }),
   loadStateBlob: (/** @type {string} */ ref) => safeHostCall('host.loadStateBlob', ref, ''),
   saveStateBlob: (/** @type {string} */ b64) => safeHostCall('host.saveStateBlob', b64, ''),

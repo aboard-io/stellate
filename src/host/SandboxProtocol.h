@@ -3,11 +3,13 @@
 #pragma once
 #include "../stellate88/ExternalNode.h"
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <cerrno>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <mutex>
 #include <string>
 #include <time.h>
 #include <vector>
@@ -51,6 +53,104 @@ constexpr uint32_t kSandboxMaxStateBytes = 64u * 1024u * 1024u;
 struct ExternalGestureEvent {
     uint32_t paramId = 0;
     float value = 0.f;
+};
+
+// Coalesces gesture-less parameter changes into one commit after the knob rests.
+// Parameters with real begin/end gestures commit immediately on gesture end with no duplicate.
+class GestureDebouncer {
+public:
+    static constexpr size_t kCap = 32;
+    static constexpr int64_t kDefaultRestNs = 300000000LL; // 300 ms
+
+    explicit GestureDebouncer(int64_t restDurationNs = kDefaultRestNs)
+        : restNs(std::max<int64_t>(1, restDurationNs)) {}
+
+    void onGestureBegin(uint32_t paramId) {
+        std::lock_guard<std::mutex> lock(mu);
+        if (auto* s = findOrAlloc(paramId)) {
+            s->inGesture = true;
+            s->pending = false;
+        }
+    }
+
+    template<class Emit>
+    void onGestureEnd(uint32_t paramId, float value, Emit&& emit) {
+        {
+            std::lock_guard<std::mutex> lock(mu);
+            for (auto& s : slots) {
+                if (s.used && s.paramId == paramId) {
+                    s = Slot {};
+                    break;
+                }
+            }
+        }
+        emit(paramId, value);
+    }
+
+    // Returns true if this is a gesture-less change (pending debounce).
+    bool onValueChanged(uint32_t paramId, float value, int64_t nowNs) {
+        std::lock_guard<std::mutex> lock(mu);
+        auto* s = findOrAlloc(paramId);
+        if (!s || s->inGesture) return false;
+        s->pending = true;
+        s->value = value;
+        s->lastChangeNs = nowNs;
+        return true;
+    }
+
+    template<class Emit>
+    int flush(int64_t nowNs, Emit&& emit, bool forceAll = false) {
+        std::array<ExternalGestureEvent, kCap> ready {};
+        size_t count = 0;
+        {
+            std::lock_guard<std::mutex> lock(mu);
+            for (auto& s : slots) {
+                if (!s.used || !s.pending || s.inGesture) continue;
+                if (!forceAll && (nowNs - s.lastChangeNs) < restNs) continue;
+                ready[count++] = { s.paramId, s.value };
+                s = Slot {};
+            }
+        }
+        for (size_t i = 0; i < count; ++i) emit(ready[i].paramId, ready[i].value);
+        return int(count);
+    }
+
+    void clear() {
+        std::lock_guard<std::mutex> lock(mu);
+        for (auto& s : slots) s = Slot {};
+    }
+
+private:
+    struct Slot {
+        bool used = false;
+        bool inGesture = false;
+        bool pending = false;
+        uint32_t paramId = 0;
+        float value = 0.f;
+        int64_t lastChangeNs = 0;
+    };
+
+    Slot* findOrAlloc(uint32_t paramId) {
+        Slot* empty = nullptr;
+        Slot* oldestPending = nullptr;
+        for (auto& s : slots) {
+            if (s.used && s.paramId == paramId) return &s;
+            if (!s.used && !empty) empty = &s;
+            if (s.used && s.pending && !s.inGesture) {
+                if (!oldestPending || s.lastChangeNs < oldestPending->lastChangeNs) oldestPending = &s;
+            }
+        }
+        Slot* dst = empty ? empty : oldestPending;
+        if (!dst) return nullptr;
+        *dst = Slot {};
+        dst->used = true;
+        dst->paramId = paramId;
+        return dst;
+    }
+
+    int64_t restNs;
+    std::mutex mu;
+    std::array<Slot, kCap> slots {};
 };
 
 enum class SandboxMsgType : uint32_t {

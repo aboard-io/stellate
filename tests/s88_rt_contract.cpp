@@ -1338,6 +1338,22 @@ static void testExport(Suite& t) {
         t.check(blocks.load() > start, "device progressed during export");
         std::printf("export %d frames at %.0f Hz, mix %.2f stem %.2f\n", count, offline->rate(), mix, stem);
         t.check(count == 192000 && offline->rate() == 96000 && mix > 0 && stem > 0, "96 kHz two-second mix and stem");
+
+        // Ranged export with tail and clean cancellation
+        Json barsReq = Json::object();
+        barsReq.set("range", "bars");
+        barsReq.set("from", 1);
+        barsReq.set("to", 1);
+        const auto rr = offline->resolveRange(barsReq);
+        const int rLen = offline->framesForRange(rr.fromBar, rr.toBar);
+        const int rTail = 24000;
+        int rCount = 0;
+        const bool rOk = offline->renderRange(rr.fromBar, rr.toBar, rLen, rTail, false,
+            [&](int, float, float) { ++rCount; },
+            [](int, auto) {},
+            [] { return false; },
+            [](double) {});
+        t.check(rOk && rCount == rLen + rTail, "ranged export produces exact chosen bars plus tail");
     }
     stop.store(true);
     device.join();

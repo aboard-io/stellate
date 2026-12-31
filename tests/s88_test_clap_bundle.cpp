@@ -22,6 +22,7 @@ struct TestPlug {
     double sr = 48000.0;
     float p0 = 0.5f; // gain (0..1 -> 0..2x)
     float p1 = 0.5f; // brightness / misc
+    bool offline = false;
     std::vector<uint8_t> opaqueState;
     // Synth voice
     bool noteOn = false;
@@ -80,22 +81,30 @@ static uint32_t latencyGet(const clap_plugin_t* p) {
 }
 static const clap_plugin_latency_t kLatency { latencyGet };
 
-static uint32_t paramCount(const clap_plugin_t*) { return 2; }
+static bool renderHasHardRealtime(const clap_plugin_t*) { return false; }
+static bool renderSet(const clap_plugin_t* p, clap_plugin_render_mode mode) {
+    selfOf(p)->offline = (mode == CLAP_RENDER_OFFLINE);
+    return true;
+}
+static const clap_plugin_render_t kRender { renderHasHardRealtime, renderSet };
+
+static uint32_t paramCount(const clap_plugin_t*) { return 3; }
 static bool paramInfo(const clap_plugin_t*, uint32_t idx, clap_param_info_t* info) {
-    if (idx >= 2) return false;
+    if (idx >= 3) return false;
     std::memset(info, 0, sizeof(*info));
     info->id = idx;
-    info->flags = CLAP_PARAM_IS_AUTOMATABLE;
-    std::snprintf(info->name, sizeof(info->name), "%s", idx == 0 ? "Gain" : "Tone");
+    info->flags = idx < 2 ? CLAP_PARAM_IS_AUTOMATABLE : CLAP_PARAM_IS_READONLY;
+    std::snprintf(info->name, sizeof(info->name), "%s", idx == 0 ? "Gain" : (idx == 1 ? "Tone" : "Offline"));
     info->min_value = 0.0;
     info->max_value = 1.0;
-    info->default_value = 0.5;
+    info->default_value = idx < 2 ? 0.5 : 0.0;
     return true;
 }
 static bool paramValue(const clap_plugin_t* p, clap_id id, double* out) {
     auto* s = selfOf(p);
     if (id == 0) { *out = s->p0; return true; }
     if (id == 1) { *out = s->p1; return true; }
+    if (id == 2) { *out = s->offline ? 1.0 : 0.0; return true; }
     return false;
 }
 static bool paramValueToText(const clap_plugin_t*, clap_id, double val, char* buf, uint32_t sz) {
@@ -237,6 +246,7 @@ static const void* plugGetExt(const clap_plugin_t* p, const char* id) {
     if (std::strcmp(id, CLAP_EXT_NOTE_PORTS) == 0) return &kNotePorts;
     if (std::strcmp(id, CLAP_EXT_PARAMS) == 0) return &kParams;
     if (std::strcmp(id, CLAP_EXT_STATE) == 0) return &kState;
+    if (std::strcmp(id, CLAP_EXT_RENDER) == 0) return &kRender;
     if (std::strcmp(id, CLAP_EXT_LATENCY) == 0 && selfOf(p)->kind == Kind::Delay) return &kLatency;
     return nullptr;
 }

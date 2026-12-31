@@ -181,6 +181,7 @@ public:
     virtual bool setState(const std::vector<uint8_t>& data) = 0;
     virtual bool popTouch(uint32_t&) { return false; }
     virtual bool popGestureEnd(uint32_t&, float&) { return false; }
+    virtual void tickGestures() {}
     virtual bool hasEditor() const { return false; }
     virtual bool openEditor() { return false; }
     virtual void closeEditor() {}
@@ -261,11 +262,21 @@ struct ExternalHostSlot {
     // A clone may capture one slot before its downstream inserts, fader and sends.
     float* capture = nullptr;
     int captureFrames = 0;
-    void record(const float* L, const float* R, int n, int64_t frame) const {
-        if (!capture || frame < 0) return;
-        for (int i = 0; i < n && frame+i < captureFrames; ++i) {
-            capture[2*(frame+i)] = L[i];
-            capture[2*(frame+i)+1] = R[i];
+    int captureSkip = 0;
+    int captureWritten = 0;
+    void record(const float* L, const float* R, int n) {
+        if (!capture || n <= 0) return;
+        int i = 0;
+        if (captureSkip > 0) {
+            const int drop = std::min(captureSkip, n);
+            captureSkip -= drop;
+            i += drop;
+        }
+        while (i < n && captureWritten < captureFrames) {
+            capture[2 * captureWritten] = L[i];
+            capture[2 * captureWritten + 1] = R[i];
+            ++captureWritten;
+            ++i;
         }
     }
     bool usingFreeze() const {
@@ -344,7 +355,7 @@ struct ExternalHostSlot {
             }
             fadeRemaining = 0;
             reportedLatency.store(std::max(0, inst->latencySamples()), std::memory_order_release);
-            record(L, R, n, playFrame);
+            record(L, R, n);
             return true;
         }
         // Fail-safe fallback when crashed or unavailable (e.g. Web/WASM).

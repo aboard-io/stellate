@@ -8,6 +8,7 @@
 #include "../src/stellate88/AudioGraph.h"
 #include "../src/stellate88/ExternalNode.h"
 #include "../src/stellate88/IoMatrix.h"
+#include "../src/stellate88/OfflineRender.h"
 #include "../src/stellate88/Studio.h"
 #include <algorithm>
 #include <chrono>
@@ -759,6 +760,231 @@ int main() {
             mgr.removeSlot("t5.sleep");
         }
 #endif
+
+        // 5k. GestureDebouncer: non-gesture knob move emits 1 commit after resting; real gesture emits once on end
+        {
+            GestureDebouncer deb(300000000LL); // 300 ms rest
+            std::vector<ExternalGestureEvent> emitted;
+            auto emit = [&](uint32_t id, float v) { emitted.push_back({ id, v }); };
+            int64_t t = 1000000000LL;
+            for (int k = 0; k < 20; ++k) {
+                t += 20000000LL; // 20 ms apart
+                deb.onValueChanged(42u, float(k) / 19.f, t);
+                deb.flush(t + 100000000LL, emit); // only 100 ms since move -> not rested yet
+            }
+            const bool silentWhileMoving = emitted.empty();
+            deb.flush(t + 299000000LL, emit); // 299 ms -> still resting
+            const bool stillSilent = emitted.empty();
+            deb.flush(t + 300000000LL, emit); // 300 ms -> rested!
+            const bool oneCommit = emitted.size() == 1 && emitted[0].paramId == 42u && std::fabs(emitted[0].value - 1.f) < 1e-6f;
+            deb.flush(t + 900000000LL, emit); // no duplicate
+            const bool noDupAfter = emitted.size() == 1;
+
+            // Real gesture: begin -> moves -> end emits once immediately, zero duplicates later
+            emitted.clear();
+            deb.onGestureBegin(7u);
+            deb.onValueChanged(7u, 0.2f, t + 1000000000LL);
+            deb.onValueChanged(7u, 0.6f, t + 1020000000LL);
+            deb.flush(t + 2000000000LL, emit);
+            const bool noMidGesture = emitted.empty();
+            deb.onGestureEnd(7u, 0.8f, emit);
+            deb.flush(t + 3000000000LL, emit);
+            const bool oneGestureCommit = emitted.size() == 1 && emitted[0].paramId == 7u && std::fabs(emitted[0].value - 0.8f) < 1e-6f;
+            check(silentWhileMoving && stillSilent && oneCommit && noDupAfter && noMidGesture && oneGestureCommit,
+                  "GestureDebouncer coalesces gesture-less knob moves into one undo commit after resting and never duplicates real gestures");
+        }
+
+        // 5l. Offline export & freeze: chosen bars + tail, offline flag, latency alignment, dead plug-in failure, and cancel
+        {
+            // Two-section 4-bar song: section 1 (bars 0..2) silent, section 2 (bars 2..4) has a synth note with release tail
+            const std::string twoSecSong =
+                "{\"v\":5,\"name\":\"BOUNCETEST\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,"
+                "\"tracks\":[{\"name\":\"Lead\",\"mode\":0,\"level\":80,\"pan\":0,"
+                "\"extPlugins\":[{\"slot\":0,\"isInstrument\":1,\"format\":\"CLAP\",\"pluginId\":\"builtin://synth\",\"params\":{\"2\":0.4}}],"
+                "\"inserts\":[{\"type\":\"EXT HW\",\"on\":1,\"ext\":{\"pluginId\":\"builtin://latency\",\"name\":\"LatProbe\",\"format\":\"CLAP\",\"params\":{\"0\":0.5}}}],"
+                "\"patch\":{\"algo\":11,\"filter\":0,\"level\":90,\"slop\":0,"
+                "\"ops\":[{\"type\":\"OSC\",\"wave\":0,\"level\":100,\"env\":{\"a\":0,\"d\":100,\"s\":100,\"r\":0}}]},"
+                "\"patterns\":["
+                "{\"name\":\"Quiet\",\"len\":16,\"notes\":[]},"
+                "{\"name\":\"Play\",\"len\":16,\"notes\":[{\"s\":0,\"n\":64,\"l\":14,\"v\":100}]}"
+                "]}],"
+                "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]},{\"id\":\"s2\",\"name\":\"B\",\"pats\":[1]}],"
+                "\"sections\":[{\"scene\":\"s1\",\"bars\":2},{\"scene\":\"s2\",\"bars\":2}],\"buses\":[],"
+                "\"machine\":{\"dac\":\"CLEAN\"}}";
+
+            // Same song with 0-latency gain (1.0x) instead of 512-sample latency probe for exact alignment reference
+            const std::string refSong =
+                "{\"v\":5,\"name\":\"BOUNCEREF\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,"
+                "\"tracks\":[{\"name\":\"Lead\",\"mode\":0,\"level\":80,\"pan\":0,"
+                "\"extPlugins\":[{\"slot\":0,\"isInstrument\":1,\"format\":\"CLAP\",\"pluginId\":\"builtin://synth\",\"params\":{\"2\":0.4}}],"
+                "\"inserts\":[{\"type\":\"EXT HW\",\"on\":1,\"ext\":{\"pluginId\":\"builtin://gain\",\"name\":\"GainRef\",\"format\":\"CLAP\",\"params\":{\"0\":0.5}}}],"
+                "\"patch\":{\"algo\":11,\"filter\":0,\"level\":90,\"slop\":0,"
+                "\"ops\":[{\"type\":\"OSC\",\"wave\":0,\"level\":100,\"env\":{\"a\":0,\"d\":100,\"s\":100,\"r\":0}}]},"
+                "\"patterns\":["
+                "{\"name\":\"Quiet\",\"len\":16,\"notes\":[]},"
+                "{\"name\":\"Play\",\"len\":16,\"notes\":[{\"s\":0,\"n\":64,\"l\":14,\"v\":100}]}"
+                "]}],"
+                "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]},{\"id\":\"s2\",\"name\":\"B\",\"pats\":[1]}],"
+                "\"sections\":[{\"scene\":\"s1\",\"bars\":2},{\"scene\":\"s2\",\"bars\":2}],\"buses\":[],"
+                "\"machine\":{\"dac\":\"CLEAN\"}}";
+
+            auto renderOfflinePair = [&](const std::string& songText, const Json& req,
+                                         std::vector<float>& mixL, std::vector<float>& stem0L,
+                                         std::vector<float>& freezeCap) {
+                Studio src;
+                src.prepare(SR, BLOCK);
+                src.setSong(songText);
+                PluginHostManager bounceMgr;
+                bounceMgr.setWorkerPath(S88_WORKER_PATH);
+                OfflineRender bounce;
+                const bool opened = bounce.open(src, SR, [&](const std::string& id, PluginSlotSpec spec) {
+                    auto slot = bounceMgr.resolve(id, spec, SR, 256);
+                    if (slot->live) slot->live->setNonRealtime(true);
+                    return slot;
+                });
+                if (!opened) return false;
+                const auto r = bounce.resolveRange(req);
+                const int len = bounce.framesForRange(r.fromBar, r.toBar);
+                const int tail = int(std::ceil(req["tail"].num(0.0) * SR));
+                const int produced = len + tail;
+                mixL.assign(size_t(produced), 0.f);
+                stem0L.assign(size_t(produced), 0.f);
+                freezeCap.assign(size_t(produced) * 2, 0.f);
+                auto insSlot = bounceMgr.slot("t0.p0");
+                const int capDrop = bounce.engine().externalSlotLatency(0, 0, false);
+                if (insSlot) {
+                    insSlot->capture = freezeCap.data();
+                    insSlot->captureFrames = produced;
+                    insSlot->captureSkip = capDrop;
+                    insSlot->captureWritten = 0;
+                }
+                const bool ok = bounce.renderRange(r.fromBar, r.toBar, len, tail, true,
+                    [&](int i, float l, float) { mixL[size_t(i)] = l; },
+                    [&](int i, auto ch) { stem0L[size_t(i)] = ch(0); },
+                    [] { return false; },
+                    [](double) {},
+                    capDrop);
+                if (insSlot) insSlot->capture = nullptr;
+                return ok;
+            };
+
+            // Export chosen bars (section 2 = bars 2..4, skipping quiet section 1!) + 0.5 s tail
+            Json sec2Req = Json::object();
+            sec2Req.set("range", "section 2");
+            sec2Req.set("tail", 0.5);
+            std::vector<float> latMix, latStem, latFreeze;
+            std::vector<float> refMix, refStem, refFreeze;
+            const bool latOk = renderOfflinePair(twoSecSong, sec2Req, latMix, latStem, latFreeze);
+            const bool refOk = renderOfflinePair(refSong, sec2Req, refMix, refStem, refFreeze);
+            const int expectedLen = int(4.0 * SR); // 2 bars @ 120 bpm = 4.0 s
+            const int expectedTail = int(0.5 * SR);
+            double mixDiff = 0.0, stemDiff = 0.0, freezeDiff = 0.0;
+            if (latOk && refOk && latMix.size() == refMix.size()) {
+                for (size_t i = 0; i < latMix.size(); ++i) {
+                    const double dm = double(latMix[i]) - double(refMix[i]);
+                    const double ds = double(latStem[i]) - double(refStem[i]);
+                    const double df = double(latFreeze[2 * i]) - double(refFreeze[2 * i]);
+                    mixDiff += dm * dm;
+                    stemDiff += ds * ds;
+                    freezeDiff += df * df;
+                }
+                mixDiff = std::sqrt(mixDiff / double(latMix.size()));
+                stemDiff = std::sqrt(stemDiff / double(latStem.size()));
+                freezeDiff = std::sqrt(freezeDiff / double(latMix.size()));
+            }
+            const double tailEnergy = latOk && latMix.size() > size_t(expectedLen + 2000)
+                ? rms(latMix, size_t(expectedLen + 256), size_t(expectedLen + 4096)) : 0.0;
+            const double freezeTailEnergy = latOk && latFreeze.size() > size_t(expectedLen + 2000) * 2
+                ? rms(latFreeze, size_t(expectedLen + 256) * 2, size_t(expectedLen + 4096) * 2) : 0.0;
+            check(latOk && refOk && int(latMix.size()) == expectedLen + expectedTail &&
+                  rms(latMix, 0, 4096) > 0.01 && tailEnergy > 1e-4 && freezeTailEnergy > 1e-4 &&
+                  mixDiff < 1e-4 && stemDiff < 1e-4 && freezeDiff < 1e-4,
+                  "Offline export & freeze render chosen bars + tail and align 512-sample latency on mix, stems, and freeze capture"
+                  " (mixDiff=" + std::to_string(mixDiff) + " stemDiff=" + std::to_string(stemDiff) +
+                  " freezeDiff=" + std::to_string(freezeDiff) + " tail=" + std::to_string(tailEnergy) + ")");
+
+            // Dead plug-in stops export and identifies which plug-in died (never silent file called good)
+            const std::string crashSong =
+                "{\"v\":5,\"name\":\"CRASHBOUNCE\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,"
+                "\"tracks\":[{\"name\":\"Lead\",\"mode\":0,\"level\":80,\"pan\":0,"
+                "\"inserts\":[{\"type\":\"EXT HW\",\"on\":1,\"ext\":{\"pluginId\":\"builtin://crash\",\"name\":\"CrashyFX\",\"format\":\"CLAP\",\"params\":{\"0\":1.0}}}],"
+                "\"patch\":{\"algo\":11,\"filter\":0,\"level\":90,\"slop\":0,"
+                "\"ops\":[{\"type\":\"OSC\",\"wave\":0,\"level\":100,\"env\":{\"a\":0,\"d\":100,\"s\":100,\"r\":0}}]},"
+                "\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[{\"s\":0,\"n\":60,\"l\":8,\"v\":100}]}]}],"
+                "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}],"
+                "\"sections\":[{\"scene\":\"s1\",\"bars\":1}],\"buses\":[]}";
+            {
+                Studio src;
+                src.prepare(SR, BLOCK);
+                src.setSong(crashSong);
+                PluginHostManager crashMgr;
+                crashMgr.setWorkerPath(S88_WORKER_PATH);
+                OfflineRender bounce;
+                bounce.open(src, SR, [&](const std::string& id, PluginSlotSpec spec) {
+                    auto slot = crashMgr.resolve(id, spec, SR, 256);
+                    if (slot->live) slot->live->setNonRealtime(true);
+                    return slot;
+                });
+                std::string failedName;
+                const bool renderOk = bounce.renderRange(0, 1, bounce.framesForRange(0, 1), 0, false,
+                    [](int, float, float) {},
+                    [](int, auto) {},
+                    [&] {
+                        for (const auto& kv : crashMgr.allSlots()) {
+                            const auto& s = *kv.second;
+                            if (!s.spec.bypass && !s.usingFreeze() &&
+                                (s.crashed.load() || !s.live || s.live->health() != PluginState::Live)) {
+                                failedName = s.spec.name;
+                                return true;
+                            }
+                        }
+                        return false;
+                    },
+                    [](double) {});
+                check(!renderOk && (failedName == "Sandbox Crash Probe" || failedName == "CrashyFX"),
+                      "Dead plug-in stops offline export immediately and names the failed plug-in (" + failedName + ")");
+            }
+
+            // Cancel stops export mid-render promptly
+            {
+                Studio src;
+                src.prepare(SR, BLOCK);
+                src.setSong(refSong);
+                OfflineRender bounce;
+                bounce.open(src, SR);
+                int progressTicks = 0;
+                const bool cancelledOk = bounce.renderRange(0, 4, bounce.framesForRange(0, 4), int(SR), false,
+                    [](int, float, float) {},
+                    [](int, auto) {},
+                    [&] { return progressTicks >= 3; },
+                    [&](double) { ++progressTicks; });
+                check(!cancelledOk && progressTicks == 3,
+                      "Offline export cancels cleanly mid-render (stopped after 3 blocks)");
+            }
+
+#ifdef S88_TEST_CLAP_BUNDLE
+            // CLAP plug-in receives CLAP_EXT_RENDER offline notice during offline render
+            {
+                PluginHostManager clapMgr;
+                clapMgr.setWorkerPath(S88_WORKER_PATH);
+                PluginSlotSpec spec;
+                spec.pluginId = "test.s88.bundle.gain";
+                spec.name = "Test Bundle Gain";
+                spec.bundlePath = S88_TEST_CLAP_BUNDLE;
+                spec.format = PluginFormat::CLAP;
+                std::string cerr;
+                auto slot = clapMgr.loadSlot("t0.p0", spec, SR, BLOCK, &cerr);
+                const float beforeOffline = slot && slot->live ? slot->live->getParam(2) : -1.f;
+                if (slot && slot->live) slot->live->setNonRealtime(true);
+                const float afterOffline = slot && slot->live ? slot->live->getParam(2) : -1.f;
+                if (slot && slot->live) slot->live->setNonRealtime(false);
+                const float backRealtime = slot && slot->live ? slot->live->getParam(2) : -1.f;
+                check(slot && slot->live && beforeOffline < 0.5f && afterOffline > 0.5f && backRealtime < 0.5f,
+                      "CLAP plug-in receives CLAP_RENDER_OFFLINE / CLAP_RENDER_REALTIME via setNonRealtime");
+                clapMgr.removeSlot("t0.p0");
+            }
+#endif
+        }
         std::filesystem::remove(regFile);
     }
 

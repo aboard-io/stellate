@@ -661,7 +661,11 @@ void SandboxClientInstance::processWithContext(float* const* inCh, int numIn,
     if (waitRes == 0 || blk->doneSeq.load(std::memory_order_acquire) < nextJob) {
         // Never call waitpid on the audio thread: worker death closes doneReadFd (waitRes < 0)
         // and hung workers are reaped/killed off the audio thread via reapHungWorkers().
-        if (!inWakeGrace()) {
+        if (offline) {
+            state.store(PluginState::Crashed, std::memory_order_release);
+            latency.store(0, std::memory_order_release);
+            killRequested.store(true, std::memory_order_release);
+        } else if (!inWakeGrace()) {
             const uint32_t misses = missCount.fetch_add(1, std::memory_order_acq_rel) + 1;
             if (misses >= kMaxConsecutiveMisses) {
                 state.store(PluginState::Crashed, std::memory_order_release);

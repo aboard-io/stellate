@@ -189,6 +189,15 @@ typedef struct clap_plugin_audio_ports {
     bool (*get)(const clap_plugin_t* plugin, uint32_t index, bool is_input, clap_audio_port_info_t* info);
 } clap_plugin_audio_ports_t;
 
+static constexpr const char* CLAP_EXT_RENDER = "clap.render";
+static constexpr int32_t CLAP_RENDER_REALTIME = 0;
+static constexpr int32_t CLAP_RENDER_OFFLINE = 1;
+
+typedef struct clap_plugin_render {
+    bool (*has_hard_realtime_requirement)(const clap_plugin_t* plugin);
+    bool (*set)(const clap_plugin_t* plugin, int32_t mode);
+} clap_plugin_render_t;
+
 } // extern "C"
 
 // Scans a .clap bundle or shared library and returns all advertised plugin descriptors.
