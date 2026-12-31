@@ -332,7 +332,8 @@ interface S88DocApi {
   history: HistoryEntry[]; future: HistoryEntry[]; errors: string[];
   listeners: ((why: string, applied: Op[], recorded: Op[], more?: DocNews) => void)[];
   log: { label?: string; ops: Op[]; source: string }[] | null;
-  load(song: SongData | RawSong | string, o?: { undoable?: boolean; label?: string; keepHistory?: boolean; source?: 'remote' }): boolean;
+  readSong(input: unknown): Song | null;
+  load(song: SongData | RawSong | string, o?: { name?: string | null | undefined; beforeLoad?: () => void; undoable?: boolean; label?: string; keepHistory?: boolean; source?: 'remote' }): boolean;
   ensure(): void;
   dispatch(ops: Op[], o?: DispatchOpts): boolean;
   receive(ops: Op[], label?: string): boolean;
@@ -534,24 +535,24 @@ interface OrNode extends SchemaBase { t: 'or'; alts: SchemaNode[] }
 type SchemaNode = NumNode | StrNode | EnumNode | KindNode | ObjNode | ArrNode | AnyNode | OrNode;
 /** ui/os/doc/schema.js: window.S88Schema. The nodes by name (S.song, S.track, S.note ...) and what reads them. */
 interface S88SchemaApi {
-  inputError(s: unknown): string;
+  inputError(s: unknown, supplied?: ReadonlySet<number>): string;
   song: ObjNode; MIN_VERSION: number; VERSION: number;
   at(path: Path, node?: SchemaNode): SchemaNode | null;
   def(n: SchemaNode): unknown;
   check(n: SchemaNode, v: unknown, path?: Path, errs?: string[]): string[];
-  invariants(s: SongData | RawSong, errs?: string[]): string[];
+  invariants(s: SongData | RawSong, errs?: string[], supplied?: ReadonlySet<number>): string[];
   /** the same, of a song that nobody writes in: only what is new in it is looked at */
   holds(s: SongData | RawSong): string[];
-  validate(song: SongData | RawSong): string[];
+  validate(song: SongData | RawSong, supplied?: ReadonlySet<number>): string[];
   /** The answer forgets the sounds that this song added. */
   openSounds(song: Song, keep?: boolean): () => void;
   checkOp(doc: SongData, op: Op, start?: SongData): string[];
   checkRemote(next: Song, prev: Song): string[];
-  readSong(input: unknown): Song;
+  readSong(input: unknown, supplied?: ReadonlySet<number>): Song;
   /** Visit the live insert chains with paths suitable for document edits. */
   insertOwner(song: Song | SongData | RawSong, path: Path): { inserts?: Insert[]; joins?: LabJoin[] } | undefined;
   forEachInsertChain(song: Song | SongData | RawSong, visit: (path: Path, inserts: Insert[]) => void): void;
-  readRaw(input: unknown): RawSong;
+  readRaw(input: unknown, supplied?: ReadonlySet<number>): RawSong;
   fold<T extends RawSong | null | undefined>(s: T): T;
   fillInPlace(s: RawSong): RawSong;
   [k: string]: any;

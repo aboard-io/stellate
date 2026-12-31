@@ -248,25 +248,25 @@ function singLimit(s) {
   try { M.vowelPlayed(s, true); return ''; }
   catch (error) { return error instanceof Error ? error.message : String(error); }
 }
-// a song in: checked and filled, the history cleared (or, with undo, one step that puts the old song back)
-Doc.load = (song, o = {}) => {
-  if (o.source === 'remote') return Doc.receive([O.set([],song)]);
-  let s;
-  try { s = S.readSong(song); }
+Doc.readSong = song => {
+  try { return S.readSong(song); }
   catch (e) {
     const why = e instanceof Error ? e.message : String(e);
     Doc.errors.push(why);
     Doc.onRefused?.(why);
-    return false;
+    return null;
   }
-  const errors = S.validate(s);
-  if (errors.length) return refuse(o, O.set([], s), errors);
-  const problem = singLimit(s);
-  if (problem) { Doc.onRefused?.(problem); return false; }
+};
+// a song in: checked and filled, the history cleared (or, with undo, one step that puts the old song back)
+Doc.load = (song, o = {}) => {
+  let s = Doc.readSong(song);
+  if (!s) return false;
+  if (o.source === 'remote') return Doc.receive([O.set([],s)]);
+  o.beforeLoad?.();
   if (o.undoable && M.song) {
     // (a song written by hand may leave a sound out: it is the plain one)
     const plain = (/** @type {Track} */ t) => t.patch || t.kit || t.mode === 3 ? t : { ...t, patch: M.patch({}) };
-    s = { ...s, tracks: s.tracks.map(plain) };
+    s = { ...s, name: o.name || s.name, tracks: s.tracks.map(plain) };
     const forget = S.openSounds(s, true), opened = Doc.dispatch([O.replaceSound([], s)], { label: o.label || 'OPEN' });
     if (!opened) forget();
     return opened;

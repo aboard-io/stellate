@@ -455,7 +455,7 @@ X.toSong = (score, o) => {
   if (sections.length > 512) throw new Error('There is no room: the song would have more than 512 sections');
   song.sections = sections; song.tracks = song.tracks.concat(added);
   if (Math.abs(bpm - (into.bpm || 120)) > 0.5 || tempo.length > 1) left.push('This song’s own tempo is kept. The file’s is ' + bpm + ' BPM' + (tempo.length > 1 ? ', and changes' : ''));
-  const done = S.readSong(song), bad = S.validate(done); if (bad.length) throw new Error('It does not fit in this song: ' + bad[0]);
+  const done = S.readSong(song);
   void M; return { song: done, report: { ...report, name: into.name, added: added.length } };
 };
 

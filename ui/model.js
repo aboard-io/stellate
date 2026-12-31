@@ -395,7 +395,7 @@ M.operatorFamily = op => {
 let starters;
 // Check incoming settings before defaults and clamping can hide bad values.
 // The declarations, display text and SPL reader can wait for the editor.
-/** @param {unknown} value @returns {value is { v?: unknown; tracks?: unknown; labs?: unknown; patterns?: unknown; notes?: unknown; subs?: unknown; vars?: unknown; mode?: unknown; host?: unknown; id?: unknown; state?: unknown; things?: unknown; patch?: unknown; ops?: unknown; type?: unknown; wave?: unknown; fmWave?: unknown; fmDb?: unknown; units?: unknown; inserts?: unknown; p?: unknown; mix?: unknown; buses?: unknown; loss?: unknown; sample?: unknown }} */
+/** @param {unknown} value @returns {value is { v?: unknown; bpm?: unknown; swing?: unknown; master?: unknown; pan?: unknown; level?: unknown; width?: unknown; tracks?: unknown; labs?: unknown; patterns?: unknown; notes?: unknown; subs?: unknown; vars?: unknown; mode?: unknown; host?: unknown; id?: unknown; state?: unknown; things?: unknown; patch?: unknown; ops?: unknown; type?: unknown; wave?: unknown; fmWave?: unknown; fmDb?: unknown; units?: unknown; inserts?: unknown; p?: unknown; mix?: unknown; buses?: unknown; loss?: unknown; sample?: unknown }} */
 const isObj = value => !!value && typeof value === 'object' && !Array.isArray(value);
 M.pluginAddress = (t,p) => 't'+t+(p.isInstrument?'.inst':'.p'+p.slot);
 // A fader move shares the same frozen knobs with the previous song.
@@ -417,13 +417,13 @@ function labIssue(strip) {
   }
   return '';
 }
-M.soundIssue = track => {
+M.soundIssue = (track, supplied) => {
   /** @param {unknown} patch @param {boolean} top */
   function check(patch,top) {
     if (!isObj(patch)) return '';
     if (Array.isArray(patch.ops)) for (const op of patch.ops) if (isObj(op)) {
       if (op.type==='OSC' && M.retiredWave(op.wave)) return 'OSC wave '+op.wave+' is no longer supported';
-      if (typeof op.sample==='number' && op.sample!==-1 && !M.samples[op.sample])
+      if (typeof op.sample==='number' && op.sample!==-1 && !M.samples[op.sample] && !supplied?.has(op.sample))
         return 'Missing sample '+op.sample;
       const w=op.fmWave;
       if ('fmWave' in op && (!Array.isArray(w) || w.length!==6 || !Array.from(w).every(n=>Number.isInteger(n)&&n>=0&&n<=8)))
@@ -450,6 +450,8 @@ M.soundIssue = track => {
   /** @param {unknown} sound @param {boolean} top @returns {string} */
   function inspect(sound,top) {
     if (!isObj(sound)) return '';
+    if (top && sound.mode === 2) return 'Track mode 2 (legacy LEGATO from format version 1) is no longer supported';
+    if (top && sound.mode !== undefined && (typeof sound.mode !== 'number' || ![0,1,3,4].includes(sound.mode))) return 'Unknown track mode';
     const issue=check(sound.patch,top) || labIssue(sound);
     if (issue) return issue;
     if (isObj(sound.units)) for (const unit of Object.values(sound.units)) {
@@ -2323,7 +2325,7 @@ M.songVersionError = v => {
   if (v > M.SONG_VERSION) return 'Song format version ' + v + ' is newer than supported version ' + M.SONG_VERSION;
   return '';
 };
-M.songInputError = s => {
+M.songInputError = (s, supplied) => {
   const maxT = M.MAX_TRACKS;
   /** @param {unknown} value @returns {unknown[]} */
   const list = value => Array.isArray(value) ? value : [];
@@ -2332,6 +2334,12 @@ M.songInputError = s => {
   if (!isObj(s)) return 'Song must be an object';
   const version = M.songVersionError(s.v);
   if (version) return version;
+  if (typeof s.bpm === 'number' && !(s.bpm >= M.BPM_MIN && s.bpm <= M.BPM_MAX))
+    return 'bpm: expected ' + M.BPM_MIN + ' to ' + M.BPM_MAX;
+  if (s.swing !== undefined && (typeof s.swing !== 'number' || !(s.swing >= 50 && s.swing <= 75)))
+    return 'swing: expected 50 to 75';
+  if (s.master != null && (typeof s.master !== 'number' || !(s.master >= 0 && s.master <= 100)))
+    return 'master: expected 0 to 100';
   const tracks = s.tracks;
   if (!Array.isArray(tracks)) return 'Song must have a tracks list';
   if (!tracks.length) return 'Song must have at least one track';
@@ -2341,20 +2349,22 @@ M.songInputError = s => {
   const master = labIssue(s.mix);
   if (master) return master;
   for (const strip of [...list(s.buses), ...list(s.loss)]) {
-    const issue = M.soundIssue(strip);
+    const issue = M.soundIssue(strip, supplied);
     if (issue) return issue;
   }
   let room = false;
   for (const tr of tracks) {
     if (!isObj(tr)) return 'Each track must be an object';
-    const issue = M.soundIssue(tr);
+    if (tr.pan !== undefined && (typeof tr.pan !== 'number' || !(tr.pan >= -100 && tr.pan <= 100))) return 'pan: expected -100 to 100';
+    if (tr.level !== undefined && (typeof tr.level !== 'number' || !(tr.level >= 0 && tr.level <= 100))) return 'level: expected 0 to 100';
+    if (tr.width !== undefined && (typeof tr.width !== 'number' || !(tr.width >= 0 && tr.width <= 200))) return 'width: expected 0 to 200';
+    const issue = M.soundIssue(tr, supplied);
     if (issue) return issue;
     for (const p of list(tr.patterns)) if (isObj(p)) {
       if (badNotes(p)) return 'Pattern notes must be a list';
       if ('subs' in p && !Array.isArray(p.subs)) return 'Pattern subs must be a list';
       for (const sub of list(p.subs)) if (isObj(sub) && list(sub.vars).some(badNotes)) return 'SUB notes must be a list';
     }
-    if (tr.mode === 2) return 'Track mode 2 (legacy LEGATO from format version 1) is no longer supported';
     const host = tr.host;
     if (!isObj(host)) continue;
     const hostId = host.id;
@@ -2532,6 +2542,12 @@ M.normalizeTrack = tr => {
   return sound(tr);
 };
 M.loadSong = json => {
+  if (M.readSong) {
+    try { M.song = M.readSong(json); return true; }
+    catch (e) { window.S88Host?.say(e instanceof Error ? e.message : String(e)); return false; }
+  }
+  // During early host startup the document scripts are still loading.
+  // ready.js reads this provisional song through the schema before use.
   let next;
   try { next = typeof json === 'string' ? JSON.parse(json) : structuredClone(json); }
   catch { window.S88Host?.say(window.S88L10n.t('files-read-failed')); return false; }

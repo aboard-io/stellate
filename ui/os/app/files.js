@@ -95,8 +95,7 @@ C.defs('files', [
           if (!s) return Host.say(a.name + ' has no song in it');
           if (!A.setSong(s, null, { label: 'OPEN' })) return false;
         } catch (e) {
-          if (!(e instanceof Error) || e.message !== M.earlySong) throw e;
-          Host.say(M.earlySong);
+          Host.say(e instanceof Error ? e.message : String(e));
           return false;
         }
       }

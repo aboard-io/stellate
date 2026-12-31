@@ -308,7 +308,7 @@ interface S88Model {
   postNow?: (object | null)[] | null;
   onLibrary?: (() => void) | null;
   pluginAddress(t:number, p: Pick<ExtPlugin,'slot'|'isInstrument'>): string;
-  soundIssue(track:unknown):string;
+  soundIssue(track:unknown, supplied?: ReadonlySet<number>):string;
   operatorFamily(op?:{type?:string;table?:string;live?:number}):string|null;
   INSTRUMENTS: Record<string, {
     family: string; type: string; wave: number; second?: string; slots?: number;
@@ -509,13 +509,15 @@ interface S88Model {
   newSong(): Song;
   earlySong: string; SONG_MIN_VERSION: number; SONG_VERSION: number;
   songVersionError(v: unknown): string;
-  songInputError(song: unknown): string;
+  songInputError(song: unknown, supplied?: ReadonlySet<number>): string;
   retiredWave(wave: unknown): boolean;
   refusedSong?: string;
   refuseSong(original: unknown): void;
   acceptSong(): void;
   openingText?: string;
   songJSON(): string;
+  /** Installed by the document layer after the model starts. */
+  readSong?: (input: unknown) => Song;
   loadSong(json: string | RawSong): boolean;
 
   // LFO shapes

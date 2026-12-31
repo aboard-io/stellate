@@ -222,7 +222,7 @@ const exportMenu = el => menu(el, [{ label: msg('daw-the-whole-song'), go: () =>
 const exportSong = async o => { try { say(msg('daw-making-the-file')); const r = await window.S88ExportPage.ask(o, { progress: p => { const e = $('.say:not(.newer)'); if (e) { clearTimeout(sayTimer); e.textContent = msg('daw-making-the-file-progress', { done: Units.percent(p * 100) }); } } }); say(r.error ? r.line : r.name ? msg('daw-saved', { name: r.name }) : r.line); } catch (e) { say(msg('daw-it-couldn-t-be-exported', { error: e.message })); } };
 /** a song opened. False when it was refused: it has been said why, and the song that was here stays */
 /** another song in place of this one. entry: the one under Songs, Yours that it is saved in */
-const open = (song, name, entry) => { if (playing()) C.exec('transport.stop'); if (!A.setSong({ ...song, id: M.newId() }, name, { label: 'OPEN' })) { paint(); return false; } if (entry) L.setEntry(S().id, entry, S().name); Object.assign(U, { t: 0, k: 0, sel: [], live: null, pad: 0, bus: null, mark: null }); Object.assign(TR.loop, { from: 0, to: 0, on: false }); A.U.arrange.at = 0; home(); setTimeout(home, 200); paint(); return true; };
+const open = (song, name, entry) => { if (!A.setSong({ ...song, id: M.newId() }, name, { label: 'OPEN' })) { paint(); return false; } if (entry) L.setEntry(S().id, entry, S().name); Object.assign(U, { t: 0, k: 0, sel: [], live: null, pad: 0, bus: null, mark: null }); Object.assign(TR.loop, { from: 0, to: 0, on: false }); A.U.arrange.at = 0; home(); setTimeout(home, 200); paint(); return true; };
 /** back to bar 1, once the engine has stopped */
 const home = () => { if (playing()) return; from = 0; A.U.arrange.stopBar = null; C.exec('transport.locate', { bar: 0 }); };
 const songMenu = el => menu(el, window.S88DawFiles.items(LENT, el), { label: msg('daw-song') });
@@ -994,10 +994,8 @@ const keys = e => { if ((KM() ? KM().inField(e) : e.target.closest('input, selec
 async function openPage() {
   // (in the plug-in the song is the host's, and it is there already. What another session kept here is not put over it)
   const store = window.S88KeptSong, hosted = !!window.__JUCE__;
-  const kept = hosted ? null : await store.get();
-  const put = song => C.exec('song.load', { song, fresh: true });
-  let opened = false; if (kept) try { opened = put(kept) !== false; } catch (e) { window.S88Faults.warn('the song kept here did not open', e); }
-  if (kept && !opened) M.refuseSong(kept);
+  const put = song => C.exec('song.load', { song, fresh: true }) !== false;
+  const opened = !hosted && !!await store.get(put);
   window.S88Daw.hasDraft = opened || !!store?.separate || M.refusedSong !== undefined;
   if (opened) { /* (as it was left) */ } else if (M.refusedSong === undefined && !hosted && new URLSearchParams(location.search).get('demo') !== 'river') { await Promise.all(['patches', 'kits'].map(window.S88Drawers.ready)); put(blank()); }
   G = window.S88DawSettings({ nice, edit, K, paint }); D = window.S88DawGrid({ U, paint });
@@ -1012,7 +1010,7 @@ async function openPage() {
   // (a singer's card may come after the page, or not at all)
   M.onSingerCard = () => paint();
   LENT = helpers(); TR = window.S88DawTracks(LENT); LENT.MX = window.S88DawMixer(LENT); LENT.DV = window.S88DawDevices(LENT); lendTo('kit/filter-box.js', 'S88FilterBox'); lendTo('kit/envelope-box.js', 'S88EnvelopeBox'); { const voice = S().tracks.findIndex(t => t.mode === 4 && (t.clips || []).length); U.t = voice >= 0 ? voice : Math.min(4, S().tracks.length - 1); } paint(); wake(); window.S88Daw.ready = true;
-  const news = M.refusedSong !== undefined ? 'files-open-refused' : store.separate ? 'files-keep-apart' : '';
+  const news = M.refusedSong === undefined && store.separate ? 'files-keep-apart' : '';
   // (said when the page can be seen)
   if (news) void Promise.resolve(window.S88Loading?.opened).then(() => say(msg(news)));
 }

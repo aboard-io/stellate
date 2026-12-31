@@ -129,19 +129,33 @@ struct Rig { // each render on a fresh machine (nothing carries over), the libra
         st->prepare(SR, BLOCK);
     }
     Engine& e() { return st->engine(); }
+    std::vector<Stereo> returns;
     Stereo render(const Json& song, double secs, bool simd = true) {
         fresh();
-        st->setSong(song);
+        if (!st->setSong(song)) check(false, "render accepts the song");
         e().setSimd(simd);
         Stereo o;
         e().process(L.data(), R.data(), nullptr, BLOCK);
         st->setTransport(1, 0, 0, -1);
         st->command({ Command::Play });
+        std::vector<float> stems;
+        if (lib) {
+            stems.resize(Engine::stemCount * 2 * BLOCK);
+            returns.clear();
+            returns.resize(song["buses"].size());
+            e().setStems(stems.data(), BLOCK);
+        }
         for (int b = 0; b < int(secs * SR / BLOCK); ++b) {
             e().process(L.data(), R.data(), nullptr, BLOCK);
+            for (size_t i = 0; i < returns.size(); ++i) {
+                const float* p = stems.data() + (numTracks + i) * 2 * BLOCK;
+                returns[i].L.insert(returns[i].L.end(), p, p + BLOCK);
+                returns[i].R.insert(returns[i].R.end(), p + BLOCK, p + 2 * BLOCK);
+            }
             o.L.insert(o.L.end(), L.begin(), L.end());
             o.R.insert(o.R.end(), R.begin(), R.end());
         }
+        if (lib) e().setStems(nullptr, BLOCK);
         return o;
     }
 };
@@ -200,7 +214,7 @@ int main() {
         check(hall > 0.005, "sent before the fader, with the echo's fader down: only the hall is heard");
     }
 
-    // ================================================================ 3. demo songs through JSON, bit for bit
+    // ================================================================ 3. the same routing with the buses reversed, bit for bit
     {
         Rig lib(true);
         const std::string ui = S88_UI_DIR;
@@ -209,16 +223,58 @@ int main() {
         for (dirent* en; d && (en = readdir(d));) { std::string n = en->d_name; if (n.size() > 5 && n.substr(n.size() - 5) == ".json" && n != "index.json") files.push_back(n); }
         if (d) closedir(d);
         std::sort(files.begin(), files.end());
-        int same = 0, old = 0;
+        int same = 0, moved = 0;
         for (const auto& f : files) {
             Json s = parsed(readFile(ui + "/songs/" + f));
-            ++old;
             const double secs = 4 * 4 * 60 / s["bpm"].num(120);
-            const uint64_t a = hashOf(lib.render(s, secs));
-            const uint64_t b = hashOf(lib.render(parsed(s.dump()), secs));
-            if (a == b) ++same; else std::printf("     differs %s\n", f.c_str());
+            const Stereo a = lib.render(s, secs);
+            auto original = std::move(lib.returns);
+            auto& buses = s.find("buses")->items();
+            const auto n = buses.size();
+            std::reverse(buses.begin(), buses.end());
+            auto remap = [n](Json& strip) {
+                for (auto key : {"sends", "sendPre"}) if (auto* list = strip.find(key)) {
+                    auto& values = list->items();
+                    values.resize(n, 0);
+                    std::reverse(values.begin(), values.end());
+                }
+                if (auto* out = strip.find("out"); out && out->num() > 0 && out->num() <= n)
+                    *out = n + 1 - out->num();
+            };
+            for (auto& tr : s.find("tracks")->items()) {
+                remap(tr);
+                for (auto& pat : tr.find("patterns")->items()) if (auto* lanes = pat.find("lanes"))
+                    for (auto& lane : lanes->items()) {
+                        const auto& dst = lane["dst"].str();
+                        const std::string letters = "ABCDEFGHIJKLMNOP";
+                        if (dst.size() != 6 || dst.substr(0, 5) != "SEND ") continue;
+                        const auto k = letters.find(dst.back());
+                        if (k < n) lane.set("dst", std::string("SEND ") + letters[n - 1 - k]);
+                    }
+                if (auto* kit = tr.find("kit")) for (auto& pad : kit->items())
+                    if (auto* strip = pad.find("strip")) remap(*strip);
+            }
+            for (auto& bus : buses) remap(bus);
+            if (n > 1) {
+                check(s["buses"][0].dump() != s["buses"][n-1].dump(), "distinct end buses in " + f);
+                ++moved;
+            }
+            const Stereo b = lib.render(s, secs);
+            std::reverse(lib.returns.begin(), lib.returns.end());
+            bool exact = true;
+            for (size_t i = 0; i < n; ++i)
+                if (hashOf(original[i]) != hashOf(lib.returns[i])) exact = false;
+            // Summing the same returns into the master in reverse order rounds differently.
+            double peak = 0, residual = 0;
+            for (size_t i = 0; i < a.L.size(); ++i) {
+                const double l = a.L[i] - b.L[i], r = a.R[i] - b.R[i];
+                peak = std::max({peak, std::abs(l), std::abs(r)});
+                residual += l*l + r*r;
+            }
+            if (exact && peak < 1e-6 && residual < 1e-8) ++same;
+            else std::printf("     %s exact returns %d peak %.8g residual %.8g\n", f.c_str(), exact, peak, residual);
         }
-        check(old > 0 && same == old, "every demo song renders the same after a JSON round trip: " + std::to_string(same) + " of " + std::to_string(old));
+        check(moved > 0 && same == files.size(), "bit-identical bus returns and matching stereo mix: " + std::to_string(same) + " of " + std::to_string(files.size()));
     }
 
     // ================================================================ 4. TRACK WIDTH

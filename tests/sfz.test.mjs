@@ -809,6 +809,7 @@ assert.deepEqual(savedRow,{...replacement,lovel:99,hivel:99});
   mobile._s88_heap_top(128<<20);
   /** @param {string} cmd @param {...unknown} args */
   const run=(cmd,...args)=>invoke(mobile,cmd,...args);
+  assert.equal(run('importWav',Buffer.from(wav).toString('base64'),'tone.wav'),sample);
   assert.equal(run('setSong',documentOf(big.slice(0,8192))),true);
   assert.equal(run('sampleFit',96<<20,24<<20,2<<20),false);
   const modulation=Object.fromEntries(Array.from({length:20},(_,i)=>['amplitude_oncc'+i,10]));
@@ -825,6 +826,7 @@ install({regions:[{sample:-1},{sample,trigger:'release',amp_veltrack:0}]});
 on();assert(rms(play(6))<.001);off();assert(rms(play(6))>.02);play(40);
 call('noteOn',0,60,100,1);assert(rms(play(6))>.02);off();play(40);
 require('../ui/os/doc/ops.js');
+require('../ui/os/doc/schema.js');
 require('../ui/os/core/lib.js');
 const rawL = Reflect.get(globalThis,'S88L'); assert.ok(isLib(rawL)); const L = rawL;
 const saved={ops:[{type:'SAMPLE',sample:901}],sampler:{regions:[{sample:901,right:902,amp_veltrack:0}]}};

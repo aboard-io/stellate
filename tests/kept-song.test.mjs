@@ -14,9 +14,9 @@ const song = (name = '', big = false) => ({
   name, tracks: [{}], pad: big ? padding : ''
 });
 /** @typedef {ReturnType<typeof stores>} Stores */
-/** @typedef {ReturnType<typeof song>} Song */
+/** @typedef {ReturnType<typeof song> & {v?:number}} Song */
 /** @typedef {{
- * put(s: Song): Promise<unknown>, get(): Promise<Song | null>, separate: boolean,
+ * put(s: Song): Promise<unknown>, get(install?: (s: Song) => boolean): Promise<Song | null>, separate: boolean,
  * soon(get: () => Song): void, flush(): void, startAutosave(get: () => Song): void,
  * getSnapshots(): Promise<{song: Song}[]>, putSnapshot(s: Song): boolean,
  * }} Page */
@@ -416,11 +416,65 @@ for (const local of both) {
     songInputError: (/** @type {{v:number}} */ s) => s.v > 5,
     refuseSong(/** @type {string} */ text) { this.refusedSong = text; }
   };
-  const page = tab(d, new Map(), { S88: model });
+  const page = tab(d, new Map(), { S88: model, S88Schema: {
+    readSong(s = {v:5}) { if (model.songInputError(s)) throw Error('future'); return s; }
+  } });
   assert.equal(await page.get(), null);
   assert.equal(model.refusedSong, raw);
   await page.put(song('edit'));
   assert.equal(d.stats.writes, 0);
+}
+// Use the real reader. Refusal lasts past accepting a different song, including
+// in another tab, and even when a valid document fails during installation.
+{
+  const loadModule = createRequire(import.meta.url);
+  const M = loadModule('../ui/model.js');
+  assert.ok(M && typeof M === 'object' && 'songInputError' in M && typeof M.songInputError === 'function');
+  const S88Schema = loadModule('../ui/os/doc/schema.js');
+  for (const local of both) for (const two of both) for (const full of both) for (const reason of ['schema','tempo','version','broken','false','throw']) {
+    const d = stores();
+    const raw = reason === 'broken' ? '{partial' : JSON.stringify({
+      v: reason === 'version' ? 4 : 5, bpm: reason === 'tempo' ? 5000 : 120, tracks:[{}], note:reason === 'schema' ? 'x'.repeat(2001) : ''
+    }, null, 2);
+    if (reason === 'schema') assert.equal(M.songInputError(JSON.parse(raw)), '');
+    const disk = { rev:'1234-a', text:raw };
+    if (local) d.local.set(key,raw);
+    else d.disk.set(key,disk);
+    d.stats.full = full;
+    const stale = tab(d,new Map(),{S88Schema});
+    const pages = [];
+    for (let n=0; n<(two ? 2 : 1); n++) {
+      /** @type {{refusedSong: string | undefined, refuseSong(value:string):void}} */
+      const model = {
+        refusedSong: undefined,
+        refuseSong(value) { this.refusedSong = value; }
+      };
+      const page = tab(d,new Map(),{S88Schema,S88:model});
+      let installs = 0;
+      assert.equal(await page.get(() => {
+        installs++;
+        if (reason === 'throw') throw Error('installation failed');
+        return false;
+      }),null,reason);
+      assert.equal(installs,Number(['false','throw'].includes(reason)));
+      assert.equal(page.separate,true);
+      assert.equal(model.refusedSong,raw);
+      model.refusedSong = undefined;
+      pages.push(page);
+    }
+    for (const [i,page] of pages.entries()) {
+      d.stats.full = full || !!i;
+      await page.put({...song('edit '+i,!!i), v:5});
+    }
+    d.stats.full = full;
+    const pending = stale.put({ ...song('stale',two), v:5 });
+    assert.equal([...d.local.keys()].some(k=>k.startsWith(key+':')),false);
+    await pending;
+    assert.equal(stale.separate,true);
+    assert.equal(d.local.get(key),local ? raw : undefined);
+    assert.equal(d.disk.get(key),local ? undefined : disk);
+    assert.equal((await tab(d).getSnapshots()).length,pages.length+1);
+  }
 }
 console.log('Deadlines, recovery, untouched pages, store moves, clocks, import and refusal passed');
 

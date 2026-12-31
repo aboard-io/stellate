@@ -189,9 +189,19 @@ function build(data) {
   if (!isObj(data)) throw new Error('song.put wants a song: {name: "MINE", bpm: 120, tracks: [...]}');
   // The score writer omits v. A score with fixed sends or groups and no buses predates v5.
   if (!('v' in data) && !('buses' in data) && ('fx' in data || 'groups' in data)) throw new Error(M.earlySong);
-  const problem = M.songInputError({ v: M.SONG_VERSION, ...data });
+  // SPL spells track modes by name. Resolve them before the song reader
+  // sees a track, while malformed lists are still visible to it.
+  const source = get(data, 'tracks');
+  const rawTracks = Array.isArray(source) ? source.map((d, i) => {
+    if (!isObj(d)) return d;
+    const name = get(d, 'mode');
+    if (typeof name !== 'string') return d;
+    const mode = MODES[name.toUpperCase()];
+    if (mode === undefined) throw new Error((get(d, 'name') || 'Track ' + (i + 1)) + ': the mode is one of ' + Object.keys(MODES).join(', '));
+    return { ...d, mode };
+  }) : source;
+  const problem = M.songInputError({ v: M.SONG_VERSION, ...data, tracks: rawTracks });
   if (problem) throw new Error(problem);
-  const rawTracks = get(data, 'tracks');
   if (!Array.isArray(rawTracks) || !rawTracks.length) throw new Error('A song needs a list of tracks');
   /** @type {RawSong} */
   const s = more(songBase(), { ...data, tracks: [] });
@@ -204,9 +214,8 @@ function build(data) {
   const builtTracks = rawTracks.map((d, i) => {
     if (!isObj(d)) throw new Error('Track ' + (i + 1) + ' is not a track: {name: "BASS", patterns: [...]}');
     const rawMode = get(d, 'mode'), rawName = get(d, 'name');
-    const mode = typeof rawMode === 'string' ? MODES[rawMode.toUpperCase()] : typeof rawMode === 'number' ? rawMode : 0;
+    const mode = typeof rawMode === 'number' ? rawMode : 0;
     const who = String(rawName || 'Track ' + (i + 1));
-    if (mode === undefined) throw new Error(who + ': the mode is one of ' + Object.keys(MODES).join(', '));
     const converted = every(d, byNumber);
     const patch = get(converted, 'patch'), kit = get(converted, 'kit'), sounds = get(converted, 'sounds'), patterns = get(converted, 'patterns');
     const rest = Object.fromEntries(Object.entries(converted).filter(([k]) => k !== 'patch' && k !== 'kit' && k !== 'sounds' && k !== 'patterns'));
@@ -270,11 +279,7 @@ function build(data) {
       if (get(orig, 'kit') === undefined) t.kit = to.kit === undefined ? null : clone(to.kit);
     }
   });
-  const out = S.readSong(s);
-  // Compact factory scores describe returns with the original four knobs.
-  const bad = S.validate(out);
-  if (bad.length) throw new Error('This is not a song yet: ' + bad[0]);
-  return out;
+  return S.readSong(s);
 }
 
 // ===================================================================== writing

@@ -52,11 +52,23 @@ for (const v of [null,{},'bad',[]]) row('subs '+JSON.stringify(v),{},[...tr,'pat
 const osc = {ops:[{type:'OSC',wave:0}]};
 for (const w of [8,9,10,11]) {
   const suffix=['ops',0,'wave'];
+  row('unit '+w,{units:{keys:{patch:osc}}},[...tr,'units','keys','patch',...suffix],w,w===11);
   row('main '+w,{patch:osc},[...patch,...suffix],w,w===11);
   row('kit '+w,{kit:[osc]},[...tr,'kit',0,...suffix],w,w===11);
   row('alternate '+w,{sounds:[{name:'Alt',patch:osc}]},[...tr,'sounds',0,'patch',...suffix],w,w===11);
   row('layer '+w,{layers:[{patch:osc}]},[...tr,'layers',0,'patch',...suffix],w,w===11);
 }
+row('unit sample',{},[...tr,'units'],{keys:{patch:{ops:[{type:'SAMPLE',sample:99999}]}}});
+row('unit alternate FM',{},[...tr,'units'],{keys:{sounds:[{patch:{ops:[{...fm,fmDb:2}]}}]}});
+row('track pan',{},[...tr,'pan'],500);
+row('track level',{},[...tr,'level'],-1);
+row('track width',{},[...tr,'width'],201);
+row('corrected pan',{},[...tr,'pan'],-100,true,[[[...tr,'pan'],500]]);
+row('unit mode type',{},[...tr,'units'],{keys:{mode:'1'}});
+row('tempo range',{},['bpm'],5000);
+row('swing range',{},['swing'],500);
+row('master range',{},['master'],-1);
+row('unit mode',{},[...tr,'units'],{keys:{mode:2}});
 row('unknown_host',{host:room},[...tr,'host','id'],'unknown_host');
 row('labs.fourth',{},['labs','fourth'],{});
 for (const {id} of Hosts.defs()) row(id,{host:room},[...tr,'host','id'],id,true);
@@ -68,6 +80,7 @@ const labStart=rows.length;
 const cycle = [...Array(60).fill(0),1,65,0,1,64,0];
 const heavy = Array(37).fill(100);
 const rack = (/** @type {number[]} */ p) => [{type:'FUZZLAB',p}];
+row('Lab unit',{},[...tr,'units'],{keys:{inserts:rack(cycle)}});
 row('Lab cycle',{},[...tr,'inserts'],rack(cycle));
 row('Lab cost',{},[...tr,'inserts'],rack(heavy));
 const pitch=Array(81).fill(0);

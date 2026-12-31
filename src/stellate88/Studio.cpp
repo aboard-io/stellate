@@ -1,4 +1,5 @@
 #include "Studio.h"
+#include "Tempo.h"
 #include "SampleImport.h"
 #include "NumText.h"
 #include "SingerNet.h"
@@ -462,9 +463,13 @@ static bool admittedRow(const Json& row) {
     return true;
 }
 bool admittedInstrument(const Json& patch); // Model.cpp, beside the voice catalogue
-static bool admittedPatch(const Json& patch) {
+static bool admittedPatch(const Bank& bank, const Json& patch) {
     if (!admittedInstrument(patch)) return false;
     for (const auto& op : patch["ops"].items()) {
+        const auto& sample = op["sample"];
+        if (sample.type() == Json::Type::Number && sample.num() != -1 &&
+            (sample.num() < 0 || sample.num() != sample.integer() ||
+             sample.integer() >= std::distance(bank.samples.begin(), bank.samples.end()))) return false;
         const double wave = op["wave"].num();
         if (op["type"].str() == "OSC" && wave >= 8 && wave <= 10) return false;
         const auto& db = op["fmDb"];
@@ -478,17 +483,31 @@ static bool admittedPatch(const Json& patch) {
     return true;
 }
 
-static bool admittedSound(const Json& sound) {
-    if (!admittedPatch(sound["patch"])) return false;
+static bool admittedSound(const Bank& bank, const Json& sound, bool top = true) {
+    if (top && sound.has("mode")) {
+        const auto& mode = sound["mode"];
+        if (mode.type() != Json::Type::Number ||
+            (mode.num() != 0 && mode.num() != 1 && mode.num() != 3 && mode.num() != 4)) return false;
+    }
+    if (!admittedPatch(bank, sound["patch"]) || !admittedRow(sound["inserts"])) return false;
+    for (const auto& unit : sound["units"].members())
+        if (!admittedSound(bank, unit.second)) return false;
     for (const auto& pad : sound["kit"].items())
-        if (!admittedPatch(pad) || !admittedRow(pad["strip"]["inserts"])) return false;
+        if (!admittedPatch(bank, pad) || !admittedRow(pad["strip"]["inserts"])) return false;
     for (auto key : {"sounds", "layers"}) for (const auto& nested : sound[key].items())
-        if (!admittedSound(nested)) return false;
+        if (!admittedSound(bank, nested, false)) return false;
     return true;
 }
 
-static bool admittedTrack(const Json& tr) {
-    if (!tr.isObject() || tr["mode"].num() == 2 || !admittedSound(tr) || !admittedRow(tr["inserts"])) return false;
+static bool admittedFader(const std::string& key, const Json& value) {
+    if (key != "pan" && key != "level" && key != "width") return true;
+    return value.type() == Json::Type::Number && value.num() >= (key == "pan" ? -100 : 0)
+        && value.num() <= (key == "width" ? 200 : 100);
+}
+static bool admittedTrack(const Bank& bank, const Json& tr) {
+    for (auto key : {"pan", "level", "width"})
+        if (tr.has(key) && !admittedFader(key, tr[key])) return false;
+    if (!tr.isObject() || !admittedSound(bank, tr)) return false;
     for (const auto& p : tr["patterns"].items()) {
         if (p.has("notes") && !p["notes"].isArray()) return false;
         if (p.has("subs") && !p["subs"].isArray()) return false;
@@ -515,16 +534,42 @@ static bool admittedHost(const Json& host, bool& room) {
     return false;
 }
 
-static bool admittedDocument(const Json& doc) {
+// The document schema measures text in UTF-16 code units, including two
+// for each code point encoded with four bytes in the engine's UTF-8.
+static bool fitsText(const Json& value, size_t limit) {
+    if (!value.isString()) return false;
+    size_t units = 0;
+    for (unsigned char c : value.str()) {
+        if ((c & 0xc0) != 0x80) units += c >= 0xf0 ? 2 : 1;
+        if (units > limit) return false;
+    }
+    return true;
+}
+static bool admittedSetting(const std::string& key, const Json& v) {
+    const bool number = v.type() == Json::Type::Number;
+    if (key == "bpm") return !number || (v.num() >= BPM_MIN && v.num() <= BPM_MAX);
+    if (key == "swing") return number && v.num() >= 50 && v.num() <= 75;
+    if (key == "swingDiv") return number && (v.num() == 8 || v.num() == 16);
+    if (key == "master") return v.isNull() || (number && v.num() >= 0 && v.num() <= 100);
+    if (key == "swell") return number && v.num() >= -50 && v.num() <= 50;
+    if (key == "key") return v.isNull() || (number && v.num() >= 0 && v.num() <= 11 && v.num() == v.integer());
+    if (key == "name") return !v.isString() || fitsText(v, 24);
+    if (key == "note") return fitsText(v, 2000);
+    if (key == "id") return fitsText(v, 64);
+    return true;
+}
+static bool admittedDocument(const Bank& bank, const Json& doc) {
     if (!currentSong(doc)) return false;
+    for (const auto& entry : doc.members())
+        if (!admittedSetting(entry.first, entry.second)) return false;
     const auto& tracks = doc["tracks"];
     if (!tracks.isArray() || !tracks.size() || tracks.size() > numTracks) return false;
     if (doc["labs"].has("fourth") || !admittedRow(doc["mix"]["inserts"])) return false;
     bool room = false;
     for (const auto& tr : tracks.items())
-        if (!admittedTrack(tr) || !admittedHost(tr["host"], room)) return false;
+        if (!admittedTrack(bank, tr) || !admittedHost(tr["host"], room)) return false;
     for (auto name : {"buses", "loss"}) for (const auto& tr : doc[name].items())
-        if (!admittedRow(tr["inserts"]) || !admittedSound(tr)) return false;
+        if (!admittedSound(bank, tr)) return false;
     return true;
 }
 
@@ -582,11 +627,11 @@ static void applyEdit(Json& root, const Json& e, size_t start = 0) {
     } else if (editItem(*in, key) && e.size() > 1) in->at(size_t(key.num())) = e[1];
 }
 static bool soundField(const std::string& field) {
-    return field == "patch" || field == "kit" || field == "sounds" || field == "layers";
+    return field == "patch" || field == "kit" || field == "sounds" || field == "layers" || field == "units";
 }
 // Check a batch as a whole: an operator can change kind and wave together.
 // Stage only affected tracks, never a song for an ordinary slider move.
-static bool admittedEdits(const Json& doc, const Json& edits) {
+static bool admittedEdits(const Bank& bank, const Json& doc, const Json& edits) {
     if (!edits.isArray()) return false;
     // Whole mixer rows and legacy lab metadata can affect other edits in the batch.
     bool whole = false, replacesTrack = false, replacesRow = false, changesType = false;
@@ -601,6 +646,12 @@ static bool admittedEdits(const Json& doc, const Json& edits) {
         if (root == "v") return false;
         if (root == "tracks" && (path.size() < 2 || !editItem(doc["tracks"], path[1]))) return false;
         if (root == "tracks" && path.size() == 2) replacesTrack = true;
+        // Only stage an out-of-range slider if a later edit could correct it.
+        if (e.size() > 1 && ((path.size() == 1 && !admittedSetting(root, e[1])) ||
+            (root == "tracks" && path.size() == 3 && !admittedFader(path[2].str(), e[1])))) {
+            if (edits.size() == 1) return false;
+            whole = true;
+        }
         if ((root == "mix" && path.size() == 1) ||
             (root == "labs" && (path.size() == 1 || path[1].str() == "fourth")) ||
             ((root == "buses" || root == "loss") && (path.size() <= 2 || soundField(path[2].str()))))
@@ -609,7 +660,7 @@ static bool admittedEdits(const Json& doc, const Json& edits) {
     if (whole) {
         Json staged = doc;
         for (const auto& e : edits.items()) applyEdit(staged, e);
-        return admittedDocument(staged);
+        return admittedDocument(bank, staged);
     }
     // Only structural replacements need staged rows. For ordinary edits
     // keep the first slot on the stack, even for a batch of knobs.
@@ -655,7 +706,7 @@ static bool admittedEdits(const Json& doc, const Json& edits) {
             if (edits.size() == 1) {
                 Json patch = doc["tracks"][t]["patch"];
                 applyEdit(patch, e, 3);
-                return admittedPatch(patch);
+                return admittedPatch(bank, patch);
             }
         }
         hosts |= path.size() == 2 || field == "host";
@@ -666,7 +717,7 @@ static bool admittedEdits(const Json& doc, const Json& edits) {
     if (single && !admittedLab(*single)) return false;
     for (const auto& item : others) if (!admittedLab(item.second)) return false;
     for (const auto& row : rows) if (!admittedRow(row.second)) return false;
-    for (const auto& row : changed) if (!admittedTrack(row.second)) return false;
+    for (const auto& row : changed) if (!admittedTrack(bank, row.second)) return false;
     if (hosts) {
         bool room = false;
         for (size_t t = 0; t < doc["tracks"].size(); ++t) {
@@ -678,7 +729,7 @@ static bool admittedEdits(const Json& doc, const Json& edits) {
     return true;
 }
 bool Studio::setValues(const Json& edits) {
-    if (refusedHost.isObject() || !admittedEdits(doc, edits)) return false;
+    if (refusedHost.isObject() || !admittedEdits(bnk, doc, edits)) return false;
     if (!doc.isObject() || !edits.isArray()) return false;
     // every path first: there, a value where a value is (no new keys, no new array items)
     std::vector<Json*> at;
@@ -853,7 +904,7 @@ static bool heard(const Json& path) {
 // changed where it is and read from there, so the song is neither written as text nor read back from it, which was half
 // the time a whole song took. False, and nothing changed: a place that is not there (the page sends the song whole)
 bool Studio::editSong(const Json& edits) {
-    return !refusedHost.isObject() && admittedEdits(doc, edits) && editAdmitted(edits);
+    return !refusedHost.isObject() && admittedEdits(bnk, doc, edits) && editAdmitted(edits);
 }
 bool Studio::editAdmitted(const Json& edits) {
     if (!doc.isObject() || !edits.isArray() || !currentSong(doc)) return false;
@@ -978,7 +1029,7 @@ bool Studio::replaceSong(Json j, bool fresh) { return openSong(std::move(j), fre
 bool Studio::openSong(Json j, bool fresh, bool atBar, bool reset) {
     if (!j.isObject() || !j["tracks"].isArray() || j["tracks"].size() < 1) return false;
     if (refusedHost.isObject() && !fresh) return false;
-    if (!admittedDocument(j) || !opened(j)) return false;
+    if (!admittedDocument(bnk, j) || !opened(j)) return false;
     const Json old = change(std::move(j));
     if (reset) ++performance;
     if (!publish(atBar, fresh)) { if (reset) --performance; return false; }
@@ -1010,7 +1061,7 @@ bool Studio::paramFromHost(int i, float v) {
 // ---------------------------------------------------------------- what is only heard
 bool Studio::ownSong(Json song) {
     if (song.isNull()) { ownDoc = Json(); return true; }
-    if (refusedHost.isObject() || !admittedDocument(song)) return false;
+    if (refusedHost.isObject() || !admittedDocument(bnk, song)) return false;
     ownDoc = std::move(song);
     return true;
 }
@@ -1041,7 +1092,7 @@ bool Studio::restoreSong(const std::string& json) {
 
 // ---------------------------------------------------------------- the page's own song
 bool Studio::pageSong(std::string text, int seen) {
-    if (seen != songVer || !doc.isObject() || refusedHost.isObject() || !admittedDocument(Json::parse(text))) return false;
+    if (seen != songVer || !doc.isObject() || refusedHost.isObject() || !admittedDocument(bnk, Json::parse(text))) return false;
     ownPage = std::move(text);
     ownPageOf = (ownDoc.isObject() ? ownDoc : doc).dump();
     return true;
@@ -1049,7 +1100,7 @@ bool Studio::pageSong(std::string text, int seen) {
 
 void Studio::restorePage(std::string text, std::string sent) {
     // An unsupported page must survive a host save, just like a refused playback song.
-    if (!refusedHost.isObject() && !text.empty() && !admittedDocument(Json::parse(text)))
+    if (!refusedHost.isObject() && !text.empty() && !admittedDocument(bnk, Json::parse(text)))
         refusedHost = savedSong();
     ownPage = std::move(text);
     if (refusedHost.isObject()) { ownPageOf = std::move(sent); return; }

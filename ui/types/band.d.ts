@@ -594,7 +594,7 @@ interface BandApi {
   CHANT_TEXTS: BandChantText[];
   latin(word: string): BandSyllable[];
   // build, addMember
-  build(song: BandSong | null, o?: BandBuildOpts | null): BandBuiltSong;
+  build(song: SongData | null, o?: BandBuildOpts | null): BandBuiltSong;
   flatten(song: BandSong, t: number): BandNote[][];
   addMember(song: BandSong, o?: BandAddOpts | null): BandBuiltSong;
   // reading a song back

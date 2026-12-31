@@ -853,7 +853,6 @@ async function hostOpened() {
   if (commitTimer) clearTimeout(commitTimer);
   commitTimer = null; sent = null; ownText = ownOf = pageText = null;
   restoring = true;
-  M.stopPreview?.();
   try {
     const text = await invoke('getSong');
     await receiveSong(text || 'null', true);
@@ -870,7 +869,10 @@ async function receiveSong(text, session) {
     const song = await pagesOwn(got) || got;
     if (!song) { delete M.openingText; return; }
     if (session) {
-      if (!M.onHostSong?.(song)) throw new Error('Session refused');
+      if (!M.readSong) throw new Error('Session reader unavailable');
+      const checked = M.readSong(song);
+      M.stopPreview?.();
+      if (!M.onHostSong?.(checked)) throw new Error('Session refused');
       delete M.openingText;
     } else {
       if (!loadSong(song)) throw new Error('Song refused');

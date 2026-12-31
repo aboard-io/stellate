@@ -1,7 +1,7 @@
 // STELLATE 88 song kernel: the song's schema, one source for its types, ranges and defaults, read by the screen, the
 // tests and the C++ defaults check (tests/ui/kernel.js compares it with model.js and src/stellate88/Model.cpp's
 // defaults). validate(song) lists what is wrong; checkOp(doc, op) checks one op before the store applies it; readSong(song)
-// fills compact song defaults, purely (the input is never touched), and is idempotent. Defines
+// fills compact song defaults and checks the whole result, purely (the input is never touched), and is idempotent. Defines
 // window.S88Schema (and module.exports in node: build(M) from model.js).
 (function (/** @type {typeof globalThis} */ root) {
 'use strict';
@@ -841,9 +841,9 @@ function build(M) {
       checkGridOwner(insertOwner(s, path), path, errs);
     });
   }
-  S.invariants = (s, errs = []) => {
+  S.invariants = (s, errs = [], supplied) => {
     if (!s || !Array.isArray(s.tracks)) return errs;
-    const problem = S.inputError(s);
+    const problem = S.inputError(s, supplied);
     if (problem) errs.push(problem);
     ownTheory(s, errs);
     gridsHold(s,errs);
@@ -970,7 +970,7 @@ function build(M) {
     if (errs.length === from) form = now;
     return errs;
   };
-  S.validate = song => S.invariants(song, S.check(S.song, song, []));
+  S.validate = (song, supplied) => S.invariants(song, S.check(S.song, song, []), supplied);
   // an op is checked where it lands: its value against the schema there (the whole song's invariants are checked after)
   /** @param {unknown} rootObj @param {Path} path @returns {unknown} */
   const getAt = (rootObj, path) => {
@@ -1375,7 +1375,7 @@ function build(M) {
   S.MIN_VERSION = MIN_VERSION;
   S.VERSION = VERSION;
   // Check before copying so invalid values cannot disappear in JSON.
-  S.readRaw = input => {
+  S.readRaw = (input, supplied) => {
     /** @type {unknown} */
     let parsed = input;
     if (typeof input === 'string') {
@@ -1383,7 +1383,7 @@ function build(M) {
       catch (e) { throw new Error('Invalid song JSON: ' + (e instanceof Error ? e.message : String(e)), { cause: e }); }
     }
     if (!isObj(parsed)) throw new Error('Song must be an object');
-    const problem = S.inputError(parsed);
+    const problem = S.inputError(parsed, supplied);
     if (problem) throw new Error(problem);
     return clone(parsed);
   };
@@ -1488,9 +1488,9 @@ function build(M) {
     }));
     return s;
   };
-  S.readSong = input => {
+  S.readSong = (input, supplied) => {
     /** @type {RawSong} */
-    const s = S.chordWords(S.flowLyrics(S.fold(S.readRaw(input))));
+    const s = S.chordWords(S.flowLyrics(S.fold(S.readRaw(input, supplied))));
     const rawTracks = Array.isArray(s.tracks) ? s.tracks : [];
     /** @type {Track[]} */
     const tracks = rawTracks.map(M.normalizeTrack);
@@ -1538,12 +1538,19 @@ function build(M) {
       if (!ops?.length) throw Error('Cannot mount '+inst.id);
       song = root.S88Ops.applyAll(song,ops);
     }
+    const errors = S.validate(song, supplied);
+    if (errors.length) throw new Error(errors.slice(0, 3).join('; '));
+    if (song.sections.some(sec => sec.vowel?.length)) M.vowelPlayed(song, true);
     return song;
   };
   S.fillInPlace = s => fill(s);
   return S;
 }
 const S = root.S88 ? build(root.S88) : null;
-if (S) root.S88Schema = S;
+if (S) {
+  root.S88Schema = S;
+  // The bridge starts before the editor. Give it the same reader once ready.
+  root.S88.readSong = S.readSong;
+}
 if (typeof module !== 'undefined' && module.exports) module.exports = S || { build };
 })(typeof window !== 'undefined' ? window : globalThis);

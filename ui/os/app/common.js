@@ -87,15 +87,25 @@ A.resetHistory = () => Doc.clearHistory();
 A.dispatch = (ops, label) => Doc.dispatch(ops, { label });
 // a song in, as one undo step. One the kernel refuses leaves the song that was here, and says why (with o.quiet, the caller does: A.songNo)
 A.songNo = '';
-const songIn = (/** @type {any} */ s, /** @type {string} */ label, /** @type {boolean | undefined} */ quiet) => {
-  const n = Doc.errors.length; A.songNo = ''; if (Doc.load(s, { undoable: true, label })) return true;
-  A.songNo = (Doc.errors[n] || '').replace(/^.*? refused: [^:]*: /, '') || 'it was refused'; if (!quiet) window.S88Host.say(A.songNo === M.earlySong ? A.songNo : (s.name || 'That song') + ' cannot be opened: ' + A.songNo); return false;
-};
+/**
+ * @param {RawSong | string} s
+ * @param {string} label
+ * @param {boolean} [quiet]
+ * @param {string | null} [name]
+ */
+function songIn(s, label, quiet, name) {
+  const n = Doc.errors.length;
+  A.songNo = '';
+  if (Doc.load(s, { undoable: true, label, name })) return true;
+  A.songNo = (Doc.errors[n] || '').replace(/^.*? refused: [^:]*: /, '') || 'it was refused';
+  const title = name || (typeof s === 'object' && s?.name) || 'That song';
+  if (!quiet && (A.songNo !== M.earlySong || !Doc.onRefused))
+    window.S88Host.say(A.songNo === M.earlySong ? A.songNo : title + ' cannot be opened: ' + A.songNo);
+  return false;
+}
 // replace the whole song (new, open, build): one undo step brings the old one back (o.label: the step's name). False when it was refused
 A.setSong = (json, name, o = {}) => {
-  const s = typeof json === 'string' ? JSON.parse(json) : O.clone(json);
-  if (name) s.name = name;
-  if (!songIn(s, o.label || 'NEW SONG', o.quiet)) return false;
+  if (!songIn(json, o.label || 'NEW SONG', o.quiet, name)) return false;
   if (A.playing() && M.stop) M.stop();
   if (o.label === 'NEW SONG' || o.label === 'OPEN') M.acceptSong();
   U.track = Math.min(U.track, M.song.tracks.length - 1); A.selectPad(0); U.roll.sel = []; return true;
@@ -103,9 +113,7 @@ A.setSong = (json, name, o = {}) => {
 // replace the whole song without stopping (COMPOSE's MIX IN): playing, the engine takes it at the next bar, the
 // arrangement's place kept (replaceSong, docs/STELLATE88.md 34); one undo step, undone the same way
 A.replaceSong = (json, label) => {
-  const s = typeof json === 'string' ? JSON.parse(json) : O.clone(json);
-  if (!s.tracks || !s.tracks.length) return false;
-  if (!songIn(s, label || 'SONG', true)) return false;
+  if (!songIn(json, label || 'SONG', true)) return false;
   if (M.replaceSoon) M.replaceSoon(); // (it is sent a moment from now, not by the edit itself)
   U.track = Math.min(U.track, M.song.tracks.length - 1); A.selectPad(0); U.roll.sel = [];
   return true;

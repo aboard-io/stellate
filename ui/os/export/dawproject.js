@@ -715,15 +715,19 @@ async function importProject(bytes) {
     if (b) audioFiles.push({ ...ref, bytes: b });
   }
   await plugins().restore(parseXml(projectXml),song,archive.get);
+  const schema = root.S88Schema || require('../doc/schema.js');
   const source=await archive.get('stellate/source.json',32<<20);
   if (source) {
     const saved=JSON.parse(dec.decode(source));
-    if (saved.xml===Z.crc32(pBytes) && Array.isArray(saved.song?.tracks) &&
-        saved.states.every((/** @type {[string,number]} */ [key,crc])=>Z.crc32(files.get(key) || new Uint8Array())===crc && files.has(key)))
+    if (saved.xml===Z.crc32(pBytes) &&
+        saved.states.every((/** @type {[string,number]} */ [key,crc])=>Z.crc32(files.get(key) || new Uint8Array())===crc && files.has(key))) {
+      // Keep the exact source for interchange, including omitted defaults.
+      schema.readSong(saved.song);
       return {song:plugins().restoreOwnership(saved.song),report,audioFiles,files};
+    }
   }
   plugins().restoreOwnership(song);
-  const filled = root.S88Schema && typeof root.S88Schema.readSong === 'function' ? root.S88Schema.readSong(song) : song;
+  const filled = schema.readSong(song);
   return { song: filled, report, audioFiles, files };
 }
 

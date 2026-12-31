@@ -312,21 +312,20 @@ L.linkSong = song => {
   return recordings.length?{...song,recordings}:song;
 };
 L.songFromLink = async song => {
-  const problem = M.songVersionError(song.v);
-  if (problem) throw new Error(problem);
-  if (!('recordings' in song) || !Array.isArray(song.recordings)) return song;
+  if (!Array.isArray(song?.recordings)) return window.S88Schema.readSong(song);
   /** @type {{ index: number; name: string; rate: number; pcm: string; right?: string; wrap?: boolean }[]} */
   const recordings = song.recordings;
   /** @type {RawSong} */
   const file = { ...song };
   delete file.recordings;
+  file.userSamples=recordings.map(s=>({index:s.index,zone:{sfz:1},right:s.right,wrap:s.wrap}));
+  const checked = readWithSamples(file, recordings.length);
   /** @type {PngSample[]} */
   const samples=recordings.map(s=>{
     const bytes=P.fromB64(s.pcm);
     return {name:s.name,rate:s.rate,root:60,pcm:new Int16Array(bytes.buffer,bytes.byteOffset,bytes.byteLength/2)};
   });
-  file.userSamples=recordings.map(s=>({index:s.index,zone:{sfz:1},right:s.right,wrap:s.wrap}));
-  return restoreSamples(file,samples);
+  return restoreSamples(checked,samples);
 };
 /** @param {Sample} s */
 function stereoOf(s) {
@@ -348,7 +347,14 @@ L.songPNG = async (name) => {
   if (us.length) file.userSamples = us.map(([s, i]) => ({ index: i, name: s.name, zone: zoneOf(s), ...stereoOf(s) }));
   return P.exportSong(JSON.stringify(L.filmsIn ? await L.filmsIn(file) : file), M, samples);
 };
-/** @template {RawSong} S @param {S} o @param {PngSample[]} samples @returns {Promise<S>} */
+// A file can bring samples absent from the local bank. Only count indices
+// backed by recordings in this file. Nothing has been imported yet.
+/** @param {RawSong} file @param {number} count @returns {RawSong} */
+function readWithSamples(file, count) {
+  const supplied = new Set(file?.userSamples?.slice(0,count).map(x => x.index));
+  return window.S88Schema.readSong(file, supplied);
+}
+/** @param {RawSong} o @param {PngSample[]} samples */
 async function restoreSamples(o,samples) {
   if (samples.length && M.importSample) {
     const tracks = Array.isArray(o.tracks) ? o.tracks : [];
@@ -403,12 +409,14 @@ async function restoreSamples(o,samples) {
         throw Error(s.name+' — '+String(e));
       }
     }
-    for (const track of tracks) for (const t of [track,...track.sounds||[]]) if (t) {
+    /** @param {SoundSlot} t */
+    function remap(t) {
       /** @type {Patch[]} */
       const patches = [];
       if (t.patch) patches.push(t.patch);
       if (t.kit) patches.push(...t.kit);
-      if (Array.isArray(t.layers)) for (const l of t.layers) if (l?.patch) patches.push(l.patch);
+      for (const nested of [...t.layers || [], ...t.sounds || [], ...Object.values(t.units || {})])
+        if (nested) remap(nested);
       for (const p of patches) {
         for (const op of p.ops || []) if (op.type === 'SAMPLE' && typeof op.sample === 'number' && map[op.sample] != null) op.sample = map[op.sample];
         for (const r of p.sampler?.regions || []) {
@@ -417,6 +425,7 @@ async function restoreSamples(o,samples) {
         }
       }
     }
+    for (const track of tracks) remap(track);
     await M.refreshSamples?.();
   }
   delete o.userSamples;
@@ -425,8 +434,7 @@ async function restoreSamples(o,samples) {
 // the song in PNG bytes (its own samples imported into the library first), or null: it is not loaded
 L.songFromPNG = async bytes => {
   const r = await P.importSong(bytes); if (!r) return null;
-  const song = JSON.parse(r.json), problem = M.songVersionError(song.v);
-  if (problem) throw new Error(problem);
+  const song = readWithSamples(JSON.parse(r.json), r.samples.length);
   const o = await restoreSamples(song,r.samples);
   if (Array.isArray(o.media)) { const map = M.audioIn ? await M.audioIn(o.media) : {}; L.remapMedia(o, map); delete o.media; }
   return L.filmsOut ? await L.filmsOut(o) : o;
