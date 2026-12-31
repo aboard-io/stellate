@@ -162,7 +162,9 @@ rooms.made.scores = async (el, g) => {
   const hasActiveFilter = () => !!(filter.q || filter.instrument || filter.tag || filter.level || filter.key || filter.meter);
 
   const visiblePieces = () => {
-    const src = filteredRemote ?? pieces;
+    // The server also searches fields such as catalogue and genres.
+    if (filteredRemote) return filteredRemote;
+    const src = pieces;
     if (!src) return null;
     if (!hasActiveFilter()) return src;
     return src.filter(it => (it.versions || [it]).some(version => matchesFilter(version, filter)));
@@ -196,53 +198,39 @@ rooms.made.scores = async (el, g) => {
     return out;
   }
 
-  let filterTurn = 0;
-  async function refreshFilteredRemote() {
-    const mine = ++filterTurn;
-    const shelf = path[0];
-    const findFn = A.scores.find;
-    if (!shelf || shelf === BUILTIN_SHELF || !findFn) {
-      filteredRemote = null;
-      return;
-    }
-    if (!hasActiveFilter()) {
-      filteredRemote = null;
-      return;
-    }
+  let filterTurn = 0, more = false, loading = false, offset = 0, total = 0;
+  function resetSearch() {
+    ++filterTurn;
+    filteredRemote = null;
+    more = loading = false;
+    total = offset = 0;
+  }
+  async function refreshFilteredRemote(append = false) {
+    if (!append) resetSearch();
+    const mine = filterTurn, shelf = path[0], find = A.scores.find;
+    if (!shelf || shelf === BUILTIN_SHELF || !find || !hasActiveFilter() || loading) return;
+    loading = true;
     try {
-      /** @type {ScorePiece[]} */
-      const items = [];
-      for (let pageIndex = 0; pageIndex < 10; pageIndex++) {
-        /** @type {{ items?: ScorePiece[], more?: boolean }} */
-        const res = await findFn({
-          shelf,
-          group: '1',
-          ...(filter.q ? { q: filter.q } : {}),
-          ...(filter.instrument ? { instrument: filter.instrument } : {}),
-          ...(filter.tag ? { tag: filter.tag } : {}),
-          ...(filter.level ? { level: filter.level } : {}),
-          ...(filter.key ? { key: filter.key } : {}),
-          ...(filter.meter ? { meter: filter.meter } : {}),
-          from: items.length,
-        });
-        if (shut || mine !== filterTurn) return;
-        items.push(...(res.items || []));
-        if (!res.more || !res.items?.length) break;
-      }
-      filteredRemote = deduplicateWorks(items, false);
-    } catch {
+      const page = await find({ shelf, group: '1', ...filter, from: offset });
       if (shut || mine !== filterTurn) return;
-      filteredRemote = null;
+      if (!page.items || (page.more && !page.items.length)) throw Error(msg('scores-failed'));
+      offset += page.items.length;
+      filteredRemote = deduplicateWorks([...(filteredRemote || []), ...page.items]);
+      more = !!page.more;
+      total = page.total ?? 0;
+    } catch {
+      if (!shut && mine === filterTurn && typeof g.say === 'function') g.say(msg('scores-failed'));
+    } finally {
+      if (mine === filterTurn) loading = false;
     }
   }
 
   /** @param {string[]} to */
   async function go(to, focus = '') {
-    ++filterTurn;
     const mine = ++turn, shelf = to[0];
     if (shelf !== path[0]) {
       pieces = shelf === BUILTIN_SHELF ? builtInWorks : null;
-      filteredRemote = null;
+      resetSearch();
       pickedWork = null;
     }
     path = to;
@@ -321,16 +309,15 @@ rooms.made.scores = async (el, g) => {
       draw();
     },
   }) : null;
-  const countLabel = explore ? h('span', { class: 'sc-count' }) : null;
+  const countLabel = explore ? h('span', { class: 'sc-count', role: 'status' }) : null;
   const clearHost = explore ? h('span', { class: 'sc-clear-host' }) : null;
   const clearBtn = explore ? h('button', {
     type: 'button',
     class: 'pl-b pl-q sc-clear',
     'data-k': 'sc.clear',
     onclick: async () => {
-      ++filterTurn;
       Object.assign(filter, { q: '', instrument: '', tag: '', level: '', key: '', meter: '' });
-      filteredRemote = null;
+      resetSearch();
       pickedWork = null;
       draw();
     },
@@ -415,8 +402,16 @@ rooms.made.scores = async (el, g) => {
     }, text);
 
     if ('value' in searchInput && searchInput.value !== filter.q) searchInput.value = filter.q;
-    countLabel.textContent = window.S88Units.number(shownCount) + ' works';
-    clearHost.replaceChildren(...(hasActiveFilter() ? [clearBtn] : []));
+    const number = window.S88Units.number;
+    countLabel.textContent = number(shownCount) + (total ? ' of ' + number(total) : '') + ' works';
+    const next = more && h('button', {
+      type: 'button', class: 'pl-b sc-clear', 'data-k': 'sc.more',
+      onclick: async () => {
+        await refreshFilteredRemote(true);
+        if (!shut) draw();
+      },
+    }, 'Show more');
+    clearHost.replaceChildren(...(next ? [next] : []), ...(hasActiveFilter() ? [clearBtn] : []));
 
     instRowEl.hidden = !topInst.length;
     instRowEl.replaceChildren(...(topInst.length

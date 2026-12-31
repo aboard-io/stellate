@@ -161,7 +161,11 @@ export function openScores(dbFile, o = {}) {
     const items = db.prepare(sql).all(...args, PAGE + 1, offset);
     const more = items.length > PAGE;
     if (more) items.pop();
-    return { from: offset, page: PAGE, more, items };
+    // Shelf downloads (group=0) already know their size. Count a search with exactly the same visibility rules.
+    if (!hasFilter && String(params.group) === '0') return { from: offset, page: PAGE, more, items };
+    const total = !more && (items.length || !offset) ? offset + items.length
+      : Number(db.prepare(`SELECT count(*) AS n FROM scores WHERE ${where.join(' AND ')}`).get(...args)?.n);
+    return { from: offset, page: PAGE, more, items, total };
   }
 
   const getSplStmt = db.prepare(`

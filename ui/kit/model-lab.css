@@ -115,7 +115,7 @@
 .model-lab .ml-pointer { pointer-events: none }
 .model-lab .ml-pointer .ml-grip { pointer-events: all; cursor: ew-resize }
 .model-lab .ml-heading,
-.model-lab .ml-bounds { justify-content: space-between; color: var(--pl-soft) }
+.model-lab .ml-bounds { flex-wrap: wrap; overflow-wrap: anywhere; justify-content: space-between; color: var(--pl-soft) }
 .model-lab .ml-heading { padding: 0 2px; font-weight: 600 }
 .model-lab .ml-heading h2 { color: var(--pl-ink); font-size: 18px; margin: 0; letter-spacing: -.01em }
 .model-lab .ml-detail { min-width: 0; min-height: 0 }
@@ -264,6 +264,7 @@
   .model-lab .ff-icon,
   .model-lab .lab-block h3, .model-lab .ml-pair .rg-pic { display: none }
   .model-lab .ml-figure { width: min(68%, 246px) }
+  .model-lab .ml-figure:has(.ml-pointer) { width: min(100%, 324px) }
   .ml-fitted .ml-figure:not(:has(.ml-pointer)) {
     width: 96%;
     height: clamp(138px, 27cqh, 210px);
@@ -289,6 +290,10 @@
 }
 
 .ml-grip, .ml-tool { touch-action: none }
+/* Allow for viewBox scaling on a phone without enlarging the drawn knobs. */
+@media (pointer: coarse) {
+  .model-lab .ml-grip > rect { x: -42px; y: -42px; width: 84px; height: 84px }
+}
 .ml-tool { cursor: move }
 .ml-grip:focus-visible circle:last-of-type { stroke: #122436; stroke-width: 2.5 }
 .ml-grip:hover circle:last-of-type, .ml-grip:active circle:last-of-type { filter: brightness(1.12) }
@@ -299,8 +304,8 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9);
 }
 .ml-cut .ml-lesson p { text-wrap: pretty }
-.ml-cut .ml-diagram .ml-reading { fill: #fbf9f5; font-weight: 650; font-size: 16px; letter-spacing: .01em }
-.ml-cut .ml-diagram .ml-draft-lbl { fill: #5e6a75; font-size: 10px; font-weight: 600; letter-spacing: .08em }
+.ml-cut .ml-diagram .ml-reading { fill: #fbf9f5; font-weight: 650; font-size: 20px; letter-spacing: .01em }
+.ml-cut .ml-diagram .ml-draft-lbl { fill: #5e6a75; font-size: 20px; font-weight: 600; letter-spacing: .02em }
 .ml-cut .ml-diagram { min-height: 126px }
 .model-lab .ml-lesson p { overflow-wrap: anywhere }
 .model-lab .ml-tabs button { white-space: normal; overflow-wrap: anywhere; line-height: 1.1 }

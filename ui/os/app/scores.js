@@ -156,7 +156,7 @@ function shelf(name) {
 
 /** Query /scores/find with deduplication (group=1 by default) and tag/attribute filters.
  * @param {Record<string, string | number | undefined>} [params]
- * @returns {Promise<{ items: ScorePiece[]; more: boolean }>} */
+ * @returns {Promise<{ items: ScorePiece[]; more: boolean; total?: number }>} */
 async function find(params = {}) {
   const mine = generation;
   const query = new URLSearchParams();
@@ -171,7 +171,7 @@ async function find(params = {}) {
   for (const it of page.items) {
     if (it && typeof it.id === 'string' && ID_RE.test(it.id)) seen.set(it.id, it);
   }
-  return { items: page.items, more: Boolean(page.more) };
+  return { items: page.items, more: Boolean(page.more), ...(Number.isSafeInteger(page.total) && { total: page.total }) };
 }
 
 /** Fetch all arrangements/editions sharing a PDMX work ID.

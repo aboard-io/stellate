@@ -1025,7 +1025,11 @@ function loopLength(ctx,/** @type {number} */ k) {
   return box;
 }
 
-function loopControls(ctx,el,flow,block,column,control) {
+/**
+ * @param {HTMLElement} mixHead
+ * @param {HTMLElement} mixSlider
+ */
+function loopControls(ctx,el,flow,block,column,control,mixHead,mixSlider) {
   const {host}=ctx;
   let timing='', selected=-1, fields=[], pending=0, length, last='';
   const start=()=>{
@@ -1099,39 +1103,9 @@ function loopControls(ctx,el,flow,block,column,control) {
       W.setTimeout(()=>{if(el.isConnected) update();},2610);
     }
   });
-  function mainMixControl() {
-    const mixReadout=h('span',{class:'lab-mix-io'});
-    const mixSlider=help(W.S88Plain.range({
-      id:host.id+'.mainmix',
-      label:W.S88L10n.t('fxface-amount'),
-      value:ctx.x().mix??100,
-      def:100,
-      min:0,
-      max:100,
-      step:1,
-      color:'#22875a',
-      format:(/** @type {number} */ v)=>Math.round(v)+'%',
-      set:(/** @type {number} */ v,/** @type {string} */ m)=>{
-        ctx.put('mix',v,m);
-      },
-      done:host.paint,
-    }),W.S88L10n.t('fxface-amount'),'mix');
-    const head=h('div',{class:'lab-mix-head'},
-      h('span',{class:'lab-mix-title'},'Main Mix'),
-      mixReadout);
-    const syncMix=()=>{
-      const x=ctx.x(), mixVal=Math.round(x?.mix??100), active=x?.on!==0;
-      mixSlider.sees(mixVal);
-      mixReadout.textContent=active?`Wet ${mixVal}% · Dry ${100-mixVal}%`:'Bypassed';
-      mixReadout.dataset.off=active?'0':'1';
-    };
-    syncMix();
-    return { head, mixSlider, syncMix };
-  }
   const output=block('output',row(together,stop));
   output.classList.add('lab-main-mix');
-  const loopMix=mainMixControl();
-  output.prepend(loopMix.head,loopMix.mixSlider);
+  output.prepend(mixHead,mixSlider);
   function update() {
     const loops=read(), running=W.S88App.playing(), off=ctx.x()?.on===0;
     const confirm=pending>performance.now();
@@ -1171,7 +1145,7 @@ function loopControls(ctx,el,flow,block,column,control) {
       selected=ctx.selected;pending=0;timing=clock;last='';
       tiles.forEach(({choose},i)=>choose.setAttribute('aria-pressed',String(i===selected)));
       if(!fields.length) el.picture.append(...tiles.flatMap(t=>[t.tile,t.pair]));
-      fields=tiles.flatMap(t=>t.bars);
+      fields=[mixSlider,...tiles.flatMap(t=>t.bars)];
       const add=j=>{
         const k=12*selected+j;
         const c=j===1?loopLength(ctx,k):control(k);
@@ -1188,7 +1162,6 @@ function loopControls(ctx,el,flow,block,column,control) {
       for(const b of [bank,machine]) tint(b,selected);
       flow.replaceChildren(column(bank),column(machine),output);
     }
-    loopMix.syncMix();
     update();
     return fields;
   };
@@ -2159,7 +2132,11 @@ function board({ctx,sheet,control,shown,status}) {
   const flow=h('div',{class:'lab-flow lab-front lab-path-'+sheet.lab.kind});
   const column=(...children)=>h('div',{class:'lab-column'},children);
   el.append(view,flow);
-  const showLoops=loop && loopControls(ctx,el,flow,block,column,control);
+  // Keep the normal effect parameter (including its address and live modulation) on the board.
+  const mixReadout=h('span',{class:'lab-mix-io'});
+  const mixHead=h('div',{class:'lab-mix-head'},h('span',{class:'lab-mix-title'},'Main Mix'),mixReadout);
+  const mixSlider=control('mix');
+  const showLoops=loop && loopControls(ctx,el,flow,block,column,control,mixHead,mixSlider);
   let editorKey='',editorControls=[],sendKey='';
   /** @type {{ panel: HTMLElement; show(): void } | null} */
   let sendState=null;
@@ -2201,29 +2178,7 @@ function board({ctx,sheet,control,shown,status}) {
       const input=block('input',add(matrix-5),add(matrix+96));
       const output=block('output');
       output.classList.add('lab-main-mix');
-      const mixReadout=h('span',{class:'lab-mix-io'});
-      const mixSlider=help(W.S88Plain.range({
-        id:host.id+'.mainmix',
-        label:W.S88L10n.t('fxface-amount'),
-        value:ctx.x().mix??100,
-        def:100,
-        min:0,
-        max:100,
-        step:1,
-        color:'#22875a',
-        format:(/** @type {number} */ v)=>Math.round(v)+'%',
-        set:(/** @type {number} */ v,/** @type {string} */ m)=>{
-          ctx.put('mix',v,m);
-        },
-        done:host.paint,
-      }),W.S88L10n.t('fxface-amount'),'mix');
-      mixSlider.show=()=>{
-        const x=ctx.x(), mixVal=Math.round(x?.mix??100), active=x?.on!==0;
-        mixSlider.sees(mixVal);
-        mixReadout.textContent=active?`Wet ${mixVal}% · Dry ${100-mixVal}%`:'Bypassed';
-        mixReadout.dataset.off=active?'0':'1';
-      };
-      output.append(h('div',{class:'lab-mix-head'},h('span',{class:'lab-mix-title'},'Main Mix'),mixReadout),mixSlider);
+      output.append(mixHead,mixSlider);
       controls.push(mixSlider);
       appendSpec(output,spec?.output(),add);
       if(taps) appendSpec(input,spec?.input?.(p),add);
@@ -2271,6 +2226,9 @@ function board({ctx,sheet,control,shown,status}) {
       [...el.querySelectorAll('button,input,summary,[role=slider],.lab-sort')].find(n=>focusId(n)===focus)?.focus({preventScroll:true});
     if(!loop) localSpans=matrixPlan(sheet.lab,p).spans;
     chips.forEach(c=>c.show(p));
+    const wet=Math.round(ctx.x().mix??100), bypassed=ctx.x().on===0;
+    mixReadout.textContent=bypassed?'Bypassed':`Wet ${wet}% · Dry ${100-wet}%`;
+    mixReadout.dataset.off=bypassed?'1':'0';
     for(const c of controls) c.show();
     for(const c of editorControls) c.show();
     if(!host.single) showPreset();

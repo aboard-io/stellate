@@ -969,112 +969,38 @@ function ensureChainStyles() {
 `));
 }
 
-/** Build or repair the serial Final Mix -> Reverb (VERBLAB) -> Delay (DELAYLAB) finishing chain on S.mix.inserts.
+/** Add a serial pair without moving existing cells, changing sends or reusing live slots.
  * @param {DawHelpers} g */
 function ensureMasterChain(g) {
-  const s=M.song, grid=M.gridOf(s.mix);
-  const nextInserts=grid.inserts.map(x=>({...x}));
-  const inserts=nextInserts.filter(x=>x.type!=='OFF');
-  let verb=inserts.find(x=>x.type==='VERBLAB');
-  let delay=inserts.find(x=>x.type==='DELAYLAB');
-  const origVerbCell=verb?verb.cell:-2;
-  const origDelayCell=delay?delay.cell:-2;
-  const others=inserts.filter(x=>x!==verb && x!==delay);
-  if (others.length > 13) {
-    g.say('Make room for Reverb and Delay first.');
-    return false;
-  }
-  // Loading a grid strips rack links and cannot retarget automation on moved cells.
-  if (inserts.some(x=>x.rack != null) || (s.automation || []).some(l=>l.target.module==='master' && l.target.param.startsWith('grid:'))) {
-    g.say('Route these effects by hand to keep rack links and automation.');
-    return false;
-  }
+  const s=M.song, {inserts,joins}=M.gridOf(s.mix);
+  const live=inserts.filter(x=>x && x.type!=='OFF');
+  const verb=live.find(x=>x.type==='VERBLAB'), delay=live.find(x=>x.type==='DELAYLAB');
+  const refuse=()=>{ g.say('Connect Reverb and Delay by hand to keep the existing routing.'); return false; };
+  if (verb && delay && joins.some(j=>j.from===verb.cell && j.to===delay.cell && j.kind==='all')) return true;
+  // Loading a grid strips rack links. An existing input on Delay would make this a parallel mix.
+  if (live.some(x=>x.rack != null) || (s.automation || []).some(l=>l.target.module==='master' && l.target.param.startsWith('grid:'))
+      || (delay && joins.some(j=>j.to===delay.cell)) || (verb && joins.some(j=>j.from===verb.cell))) return refuse();
+  const free=Array.from({length:15},(_,i)=>i).filter(i=>!live.some(x=>x.cell===i));
+  if (free.length < Number(!verb)+Number(!delay)) { g.say('Make room for Reverb and Delay first.'); return false; }
+  const cells=(verb?[verb.cell]:free).flatMap(a=>(delay?[delay.cell]:free).map(b=>({a,b})));
+  const pair=cells.find(({a,b})=>a!==b && Math.abs(a%5-b%5)<=1 && Math.abs(Math.floor(a/5)-Math.floor(b/5))<=1);
+  if (!pair) return refuse();
+  const {a,b}=pair;
+  /** @param {string} type @param {number} cell @param {number} mix */
+  const add=(type,cell,mix)=>{
+    const slot=inserts.findIndex(x=>!x || x.type==='OFF');
+    inserts[slot<0?inserts.length:slot]={...M.insert({type,cell}),mix};
+  };
   if (!verb) {
-    verb=M.insert({type:'VERBLAB',cell:0});
-    verb.mix=28;
-  } else {
-    verb.cell=0;
-    verb.on=1;
+    add('VERBLAB',a,28);
+    joins.push({from:-1,to:a,kind:'all',level:100,split:50});
   }
-  if (!delay) {
-    delay=M.insert({type:'DELAYLAB',cell:1});
-    delay.mix=22;
-  } else {
-    delay.cell=1;
-    delay.on=1;
-  }
-  // Pre-register existing cells outside {0, 1} before relocating displaced items so they cannot collide.
-  const used=new Set([0,1]);
-  const kept=new Set();
-  /** @type {Map<number, number>} */
-  const relocated=new Map();
-  for (const x of others) {
-    if (x.cell>=2 && x.cell<15 && !used.has(x.cell)) {
-      used.add(x.cell);
-      kept.add(x);
-    }
-  }
-  for (const x of others) {
-    if (kept.has(x)) continue;
-    const oldCell=x.cell;
-    let free=2;
-    while (used.has(free) && free<15) free++;
-    if (free<15) {
-      if (!relocated.has(oldCell)) relocated.set(oldCell,free);
-      x.cell=free;
-      used.add(free);
-    }
-  }
-  // Slot numbers are also used by automation. Only reuse empty slots.
-  for (const x of [verb,delay]) if (!nextInserts.includes(x)) {
-    const free=nextInserts.findIndex(i=>!i || i.type==='OFF');
-    nextInserts[free<0?nextInserts.length:free]=x;
-  }
-  const validCells=new Set(nextInserts.map(x=>x.cell));
-  const isAdjacent=(/** @type {number} */ a, /** @type {number} */ b)=>
-    Math.abs((a%5)-(b%5))<=1 && Math.abs(Math.floor(a/5)-Math.floor(b/5))<=1;
-  const pairKey=(/** @type {number} */ a, /** @type {number} */ b)=>
-    a<0 ? 'in:'+b : (Math.min(a,b)*16+Math.max(a,b));
-  /** @type {LabJoin[]} */
-  const nextJoins=[
-    {from:-1,to:0,kind:'all',level:100,split:50},
-    {from:0,to:1,kind:'all',level:100,split:50},
-  ];
-  const seenPairs=new Set([pairKey(-1,0),pairKey(0,1)]);
-  /** @param {LabJoin} cand */
-  const tryAddJoin=cand=>{
-    const key=pairKey(cand.from,cand.to);
-    if (seenPairs.has(key)) return false;
-    if (M.gridError({inserts:nextInserts,joins:[...nextJoins,cand]})) return false;
-    nextJoins.push(cand);
-    seenPairs.add(key);
-    return true;
-  };
-  const mapCell=(/** @type {number} */ c)=>{
-    if (c<0 || c===origVerbCell || c===origDelayCell) return null;
-    const moved=relocated.get(c);
-    return moved===undefined ? c : moved;
-  };
-  for (const j of grid.joins) {
-    if (!j || j.kind==='none' || j.from<0 || j.to<0) continue;
-    const nf=mapCell(j.from), nt=mapCell(j.to);
-    if (nf===null || nt===null || nf===nt || nf<2 || nt<2) continue;
-    if (!validCells.has(nf) || !validCells.has(nt) || !isAdjacent(nf,nt)) continue;
-    tryAddJoin({...j,from:nf,to:nt});
-  }
-  const hasIncoming=new Set(nextJoins.filter(j=>j.to>=2).map(j=>j.to));
-  const otherRoots=others.filter(x=>x.cell>=2 && !hasIncoming.has(x.cell)).map(x=>x.cell);
-  for (const root of otherRoots) {
-    if (isAdjacent(1,root) && tryAddJoin({from:1,to:root,kind:'all',level:100,split:50})) continue;
-    tryAddJoin({from:-1,to:root,kind:'all',level:100,split:50});
-  }
-  const nextGrid={inserts:nextInserts,joins:nextJoins};
-  if (M.gridError(nextGrid)) return false;
-  if (!W.S88C.can('grid.load',{g:-1,data:nextGrid})) {
-    g.say(W.S88C.whyNot('grid.load',{g:-1,data:nextGrid}));
-    return false;
-  }
-  if (!g.act('grid.load',{g:-1,data:JSON.stringify(nextGrid)},'masterchain+'+performance.now())) return false;
+  if (!delay) add('DELAYLAB',b,22);
+  joins.push({from:a,to:b,kind:'all',level:100,split:50});
+  const args={g:-1,data:JSON.stringify({inserts,joins})};
+  if (M.gridError({inserts,joins})) return refuse();
+  if (!W.S88C.can('grid.load',args)) { g.say(W.S88C.whyNot('grid.load',args)); return false; }
+  if (!g.act('grid.load',args)) return false;
   g.paint();
   return true;
 }
@@ -1090,7 +1016,7 @@ function finishingChain(g, opts={}) {
   const verb=verbSlot>=0?inserts[verbSlot]:null;
   const delay=delaySlot>=0?inserts[delaySlot]:null;
   const vCell=verb?.cell, dCell=delay?.cell;
-  const hasSerial=verb && delay && joins.some(j=>j.from===vCell && j.to===dCell && j.kind!=='none')
+  const hasSerial=verb && delay && joins.some(j=>j.from===vCell && j.to===dCell && j.kind==='all')
     && !joins.some(j=>j.from===dCell && j.to===vCell);
   const verbReady=!!verb && verb.on!==0;
   const delayReady=!!delay && delay.on!==0;
@@ -1115,15 +1041,7 @@ function finishingChain(g, opts={}) {
     if (!item) {
       return h('div',{class:'lg-stage',style:{'--stage-c':stageColor}},
         h('div',{class:'lg-stage-top'},h('span',{class:'lg-stage-name'},stageName)),
-        button('Add '+stageName,()=>{
-          if (type==='VERBLAB') {
-            const cell=Array.from({length:15},(_,i)=>i).find(i=>!inserts.some(x=>x && x.type!=='OFF' && x.cell===i));
-            if (cell==null) return g.say('The grid holds 15 effects.');
-            if (g.act('grid.put',{g:-1,cell,type:'VERBLAB'})) g.paint();
-          } else {
-            ensureMasterChain(g);
-          }
-        },'+ '+stageName));
+        h('span',{class:'lg-stage-sub'},'Not added'));
     }
     const active=item.on!==0, host=g.fxHost({g:-1,slot},stageColor);
     const pw=button(msg(active?'mixer-turn-off':'mixer-turn-on'),()=>{
@@ -1135,32 +1053,18 @@ function finishingChain(g, opts={}) {
     const openBtn=button('Open '+stageName,()=>Face.open(host),'Edit');
     openBtn.className='lg-chain-btn soft';
     openBtn.dataset.k='mxmaster.chain.'+type.toLowerCase()+'.open';
-    const mixBar=P.range({
-      id:'mxchain.'+type.toLowerCase(),
-      song:`mix.inserts.${slot}.mix`,
-      label:'Mix',
-      value:item.mix??100,
-      def:type==='VERBLAB'?28:22,
-      min:0,
-      max:100,
-      step:1,
-      color:stageColor,
-      format:(/** @type {number} */ v)=>Math.round(v)+'%',
-      set:(/** @type {number} */ v,/** @type {string | undefined} */ m)=>g.act('insert.mix',{g:-1,slot,value:Math.round(v)},m),
-      done:g.paint,
-    });
     return h('div',{class:'lg-stage '+(active?'on':'off'),style:{'--stage-c':stageColor}},
       h('div',{class:'lg-stage-top'},h('span',{class:'lg-stage-name'},stageName),pw,openBtn),
-      mixBar);
+      h('span',{class:'lg-stage-sub'},'Wet '+Math.round(item.mix??100)+'%'));
   };
 
-  const setupBtn=!hasSerial?button('Route Main Mix -> Reverb -> Delay',()=>ensureMasterChain(g),'Enable Reverb → Delay'):null;
+  const setupBtn=!hasSerial?button('Add Reverb → Delay to Final Mix',()=>ensureMasterChain(g),'Add Reverb → Delay'):null;
   if (setupBtn) {
     setupBtn.className='lg-chain-btn';
     setupBtn.dataset.k='mx.chain.enable';
   }
   const head=h('div',{class:'lg-chain-head'},
-    h('b',null,'Final Mix Chain · Main Mix → Reverb → Delay'),
+    h('b',null,'Final Mix'),
     setupBtn || h('span',{class:'lg-stage-sub'},verbReady && delayReady?'Active in series':'Serial chain ready'));
 
   const mainStage=h('div',{class:'lg-stage on',style:{'--stage-c':'#22875a'}},

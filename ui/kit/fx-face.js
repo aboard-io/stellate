@@ -412,8 +412,7 @@ function face(host, o = {}) {
     display = own.board({ status, ctx, sheet, control: k => control(ctx, k, 'S'), shown });
   } else row.append(...sheet.out.map((k, i) => add(control(ctx, k, i === 0))));
   if (!parts && sheet.input) row.append(add(hears(ctx)));
-  const mixCtl = !host.whole && add(control(ctx, 'mix', 'S'));
-  if (mixCtl && parts) mixCtl.dataset.labSetting = 'mix';
+  const mixCtl = !parts && !host.whole && add(control(ctx, 'mix', 'S'));
   const mixSlot = mixCtl && h('div', { class: 'ff-mix' }, mixCtl);
   const back = o.inside && h('button', { type: 'button', class: 'pl-b pl-q ff-close', 'data-k': host.id + '.close', 'aria-label': msg('fxface-back'), onclick: () => close(true) }, h('span', { class: 'ff-back', 'aria-hidden': 'true' }));
   const head = h('header', { class: 'ff-head' }, back, sign(ctx, 20), h('h2', null, nameOf({ label: sheet.name }, host.nice)), mixSlot, own && display.tools, !own && !host.single && (sheet.presets.length || sheet.declared) ? preset : null, compare, ab, h('span', { class: 'ff-gap' }, parts && warning), listen, lamp, wider, !o.inline && !o.inside && h('button', { type: 'button', class: 'pl-b pl-q ff-close', 'data-k': host.id + '.close', 'aria-label': msg('fxface-close'), onclick: () => close(true) }, icon('close', 15)));

@@ -45,14 +45,14 @@ const sources=['river','plain'].flatMap(set=>['drums','bass','chord','voice','mi
 // Maximum admitted cost in each bank before expansion (model.labCost).
 const limits={FUZZLAB:1524,FILTERLAB:971,LIMITLAB:1009,FREQLAB:1143,DELAYLAB:691,
   VERBLAB:1403,MODLAB:1095,PITCHLAB:1199,BEATLAB:639};
-// The first twelve are listening picks. The last six need a second opinion.
+// The first twelve are listening picks. The last four need a second opinion.
 const listens=[
   ['Torn ribbon','chord'],['Rolling bias','chord'],['Guitar vowel pedal','bass'],
   ['Alternating attack','drums'],['Clear the lead','mix'],['Swaying presence','voice'],
   ['Dotted climb','chord'],['Triplet pendulum','drums'],['Stairwell answer','drums'],
   ['Empty platform','voice'],['Eighth note fan','mix'],['Crossed detune','voice'],
-  ['Bass teeth','bass'],['Glass string shimmer','chord'],['Metallic keys','chord'],
-  ['Chopped tail','drums'],['Thin machine choir','voice'],['Grain behind the keys','mix']
+  ['Glass string shimmer','chord'],['Metallic keys','chord'],
+  ['Thin machine choir','voice'],['Grain behind the keys','mix']
 ];
 // Floors rounded down from the weakest approved examples per set:
 // Stairwell answer and Triplet pendulum on drums, Metallic keys on
@@ -70,8 +70,8 @@ const subtle=new Map([
   ['Bass cabinet notch',[80,125]], ['Bus rumble guard',[20,50]]
 ]);
 assert(subtle.size<=12);
-const retakes=['Bass teeth','Guitar vowel pedal','Alternating attack','Clear the lead',
-  'Swaying presence','Eighth note fan','Crossed detune','Chopped tail','Thin machine choir',
+const retakes=['Guitar vowel pedal','Alternating attack','Clear the lead',
+  'Swaying presence','Eighth note fan','Crossed detune','Thin machine choir',
   'Grain behind the keys'];
 const plainEars=process.argv.includes('--ears3');
 const ears=new Map();

@@ -64,7 +64,10 @@ import headless from '../../tests/headless.js';
  */
 
 /**
+ * @typedef {{ title: string, text: string, ok: string }} Question
+ * @typedef {{ confirm?: (question: Question, yes: () => void) => void }} ConfirmHost
  * @typedef {object} StageWin
+ * @property {{ use(overrides: ConfirmHost): ConfirmHost }} S88Host
  * @property {S88CApiLive} S88C
  * @property {{ song: HeadlessComposeSong, presetsReady?: (k: string) => Promise<void>, scaleSteps?: (s: string) => number[] }} S88
  * @property {{ ready?: Promise<void>, tabletop?: () => { things: { slot: number, kind: string, x: number, y: number, pins?: Json }[], strings: Json[], room?: { walls?: string, mix?: number } }, oneLine?: { SOUNDS: JsonObject, read: (text: string) => { ok: boolean, error?: string, bars?: number, sections?: Json[], tracks?: Json[] } }, sdkBuilder?: { state: { active: boolean, title: string, mode: string, tree: JsonObject, codeSrc: string }, flattenLeaves: () => { panelPath: string, kind: string }[] }, fuxGrid?: (which: string) => { lt: number, slots: number[], cols: { n: number }[] } | null, courseGuide?: () => { ok: boolean, marks?: Json[] } | null }} S88App
@@ -254,14 +257,21 @@ export function makeStageFactory(opts = {}) {
  * @param {string} name
  * @param {{ x: number, y: number, w?: number, h?: number }} rect
  * @param {() => [string, JsonObject?]} cmdFn
+ * @param {(question: Question) => boolean} [confirm]
  */
-export function mountButton(stage, name, rect, cmdFn) {
-  const { C } = stage.world();
+export function mountButton(stage, name, rect, cmdFn, confirm = () => false) {
+  const { C, win: { S88Host } } = stage.world();
   return stage.mount(name, {
     box: () => ({ x: rect.x, y: rect.y, w: rect.w ?? 84, h: rect.h ?? 36 }),
     down: () => {
       const [id, args] = cmdFn();
-      C.exec(id, args ?? {}, { confirmed: true, answer: true });
+      // Answer after the first command returns so listeners hear the accepted action once.
+      /** @type {{ accept?: () => void }} */
+      const reply = {};
+      const previous = S88Host.use({ confirm(question, yes) { if (confirm(question)) reply.accept = yes; } });
+      try { C.exec(id, args ?? {}); }
+      finally { S88Host.use(previous); }
+      reply.accept?.();
     },
   });
 }

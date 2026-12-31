@@ -38,7 +38,7 @@ try {
 
   await check('a clock is as wide as its words when the window is another, though the words are the same', async () => {
     try {
-      await same('at first'); await page.setViewportSize({ width: 1260, height: 900 }); await wait(1300); await same('in a narrower window'); await page.setViewportSize({ width: 1440, height: 900 }); await wait(1300); await same('back');
+      await same('at first'); await page.setViewportSize({ width: 1100, height: 900 }); await wait(1300); await same('in a narrower window'); await page.setViewportSize({ width: 1440, height: 900 }); await wait(1300); await same('back');
       await page.addStyleTag({ content: '.lcd .pos, .lcd .clock { letter-spacing: 6px }' }); await page.evaluate(() => document.fonts.dispatchEvent(new Event('loadingdone'))); await wait(1300); await same('with other letters');
     } finally {
       await page.setViewportSize({ width: 1440, height: 900 });

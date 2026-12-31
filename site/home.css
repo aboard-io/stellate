@@ -63,12 +63,11 @@ nav a:hover, footer a:hover, summary:hover, .picker button:hover { color: var(--
   display: flex;
   align-items: center;
   gap: var(--mod);
-  overflow-x: auto;
+  flex-wrap: wrap;
   padding: 3px;
-  height: calc(9 * var(--mod));
-  scrollbar-width: thin;
+  min-height: calc(9 * var(--mod));
 }
-.shortcuts a { flex: 1 0 auto; min-height: max(45px, var(--unit)); font-weight: 600 }
+.shortcuts a { flex: 1 1 auto; min-width: 45px; white-space: normal; overflow-wrap: anywhere; min-height: max(45px, var(--unit)); font-weight: 600 }
 .shortcuts svg { width: 16px; height: 16px; stroke: var(--pl-active-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none }
 .shortcuts a[aria-current] { background: var(--pl-active); color: var(--pl-active-ink); box-shadow: var(--pl-sunk) }
 
@@ -310,6 +309,8 @@ header .brand, nav a, footer a, .tour-open, .try:not([hidden]), .rack-note a, .l
 @media (max-width: 1020px) {
   .sounds { display: grid; grid-template-columns: repeat(2, 1fr) }
   .directory { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+@media (max-width: 1240px) {
   .mast:has(.find-toggle:not([hidden])) .shortcuts { display: none }
   .mast .find-toggle:not([hidden]) { display: inline-flex; margin-inline-start: auto; gap: var(--mod); min-height: calc(8 * var(--mod)) }
   .mast .find-toggle::after { content: '⌄'; position: relative; top: -2px }
@@ -423,7 +424,7 @@ header .brand, nav a, footer a, .tour-open, .try:not([hidden]), .rack-note a, .l
   .directory { grid-template-columns: 1fr }
   .directory a { padding: calc(2.5 * var(--mod)) calc(3 * var(--mod)) }
   .actions .pl-b { font-size: 14px; padding-inline: calc(2 * var(--mod)) }
-  .shortcuts { scrollbar-width: none }
+  .shortcuts a { min-height: 45px }
 }
 @media (max-width: 620px) {
   .examples { grid-template-columns: 1fr }

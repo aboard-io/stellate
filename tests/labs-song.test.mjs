@@ -212,6 +212,9 @@ for (const type of Object.keys(M.LABS)) {
   B.board=args=>{ctx=args.ctx;return board=make(args);};
   const face=defs.face(host,{inline:true});
   B.board=make;
+  assert.equal(face.querySelectorAll('.ff-mix').length,0,type+' no duplicate header mix');
+  assert.equal(face.querySelectorAll('.lab-main-mix').length,1);
+  assert.ok(!sheet.presets.some((/** @type {{name:string}} */ p)=>['Bass teeth','Chopped tail'].includes(p.name)));
   const mixStrip=face.querySelector('.lab-main-mix');
   assert.ok(mixStrip, type+' has a Main Mix');
   const mixSlider=mixStrip.querySelector('[role=slider]');

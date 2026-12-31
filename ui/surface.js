@@ -1299,18 +1299,9 @@ const keepShellFocus = () => requestAnimationFrame(() => {
 const cycleView = () => { const r = exec('go.shell', { name: VIEW_CYCLE[viewNow()] }); keepShellFocus(); return r; };
 /** @param {string} name */
 const goView = name => { const r = exec('go.shell', { name }); keepShellFocus(); return r; };
-let mapZoomUntil = 0;
 const mapFront = () => !!app?.state?.front;
-const mapNearNow = () => mapFront() || performance.now() >= mapZoomUntil;
-const bareMap = (/** @type {Event} */ e) => ready && mapped() && !mapFront() && e.target instanceof Element && !!e.target.closest('.za-map');
-const bumpMapZoom = (/** @type {Event} */ e) => { if (bareMap(e)) mapZoomUntil = performance.now() + 800; };
-addEventListener('wheel', bumpMapZoom, { capture: true, passive: true });
-addEventListener('touchstart', e => { if (e.touches.length >= 2) bumpMapZoom(e); }, { capture: true, passive: true });
-addEventListener('touchmove', e => { if (e.touches.length >= 2) bumpMapZoom(e); }, { capture: true, passive: true });
-addEventListener('keydown', e => { if (['+', '=', '-'].includes(e.key)) bumpMapZoom(e); }, true);
-addEventListener('pointerup', e => {
-  if (e.isPrimary && bareMap(e) && !(Reflect.get(W, 'S88Hold')?.several) && e.target instanceof Element && !e.target.closest('.atlas-uses')) mapZoomUntil = 0;
-}, true);
+const mapPress = Places.mapPress();
+const mapNearNow = () => mapFront() || mapPress() || (!!app && theMap()?.lock.state === 'locking');
 // (over a view that fills the window Escape is the library's first: the view has a use of its own for it)
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || !ready || !fills() || !sideOpen()) return;

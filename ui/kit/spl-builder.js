@@ -393,9 +393,10 @@
     let inRule = false;
     let llmGoal = '';
     let llmPaste = '';
-    /** @type {MutableBlueprint[]} */
+    const snapshot = () => ({ bp: clone(bp), codeDraft, codeError });
+    /** @type {ReturnType<typeof snapshot>[]} */
     let undoStack = [];
-    /** @type {MutableBlueprint[]} */
+    /** @type {ReturnType<typeof snapshot>[]} */
     let redoStack = [];
     /** @type {PaletteCardItem | null} */
     let dragPayload = null;
@@ -462,11 +463,15 @@
       wrapper.style.setProperty('--ab-accent', /^#[a-f0-9]{6}$/i.test(bp.meta.color) ? bp.meta.color : 'var(--pl-hot)');
     }
 
-    /** @param {AppBlueprint} nextBp @param {boolean} [replaceState] */
-    function pushHistory(nextBp, replaceState, sourceText = '') {
-      undoStack.push(clone(bp));
+    function remember() {
+      undoStack.push(snapshot());
       if (undoStack.length > 40) undoStack.shift();
       redoStack = [];
+    }
+
+    /** @param {AppBlueprint} nextBp @param {boolean} [replaceState] */
+    function pushHistory(nextBp, replaceState, sourceText = '') {
+      remember();
       bp = cloneBlueprint(kit.normalizeBlueprint(nextBp));
       runtimeState = replaceState ? clone(bp.state) : { ...runtimeState, ...clone(bp.state) };
       codeDraft = sourceText || kit.blueprintToSpl(bp);
@@ -478,11 +483,9 @@
     function doUndo() {
       const prev = undoStack.pop();
       if (!prev) return;
-      redoStack.push(clone(bp));
-      bp = prev;
+      redoStack.push(snapshot());
+      ({ bp, codeDraft, codeError } = prev);
       runtimeState = clone(bp.state);
-      codeDraft = kit.blueprintToSpl(bp);
-      codeError = '';
       selectedPath = [];
       statusText = t('spl-builder-undid-last-change');
       if (typeof opts.onSplChange === 'function') opts.onSplChange(codeDraft, cloneBlueprint(bp));
@@ -492,11 +495,9 @@
     function doRedo() {
       const next = redoStack.pop();
       if (!next) return;
-      undoStack.push(clone(bp));
-      bp = next;
+      undoStack.push(snapshot());
+      ({ bp, codeDraft, codeError } = next);
       runtimeState = clone(bp.state);
-      codeDraft = kit.blueprintToSpl(bp);
-      codeError = '';
       selectedPath = [];
       statusText = t('spl-builder-redid-change');
       if (typeof opts.onSplChange === 'function') opts.onSplChange(codeDraft, cloneBlueprint(bp));
@@ -711,16 +712,16 @@
 
     /** @param {string} text @returns {boolean} */
     function applyCode(text) {
-      codeDraft = text;
       const parsed = kit.parseSplApp(text);
       if (!parsed.ok || !parsed.blueprint) {
+        if (text !== codeDraft) remember();
+        codeDraft = text;
         mode = 'code';
         codeError = parsed.errors.join(' · ') || t('spl-builder-invalid-spl-app-code');
         statusText = t('spl-builder-spl-parse-error');
         render();
         return false;
       }
-      codeError = '';
       statusText = t('spl-builder-applied-spl-source-to-visual-canvas');
       selectedPath = [];
       pushHistory(parsed.blueprint, true, text);
@@ -1782,6 +1783,7 @@
             onClick() {
               const p = kit.parseSplApp(codeDraft);
               if (p.ok && p.blueprint) {
+                remember();
                 codeDraft = kit.blueprintToSpl(p.blueprint);
                 codeError = '';
                 render();
