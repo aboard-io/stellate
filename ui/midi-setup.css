@@ -1,6 +1,8 @@
 .midi-setup {
-  width: min(480px, calc(100vw - 18px));
+  width: min(480px, calc(100vw - 24px));
   max-height: calc(100dvh - 24px);
+  overflow-wrap: anywhere;
+  overflow: hidden;
   border: 0;
   border-radius: 12px;
   padding: 0;
@@ -14,7 +16,7 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--mod);
 }
 .midi-setup header { padding: 12px 18px; background: var(--pl-face) }
 .midi-setup h2 { font-size: 18px; margin: 0 }
@@ -24,41 +26,47 @@
   gap: 12px;
   overflow-wrap: anywhere;
 }
-.midi-setup .ms-body { overflow-y: auto; padding: 18px; overscroll-behavior: contain }
-.midi-setup section { padding: 12px; border-radius: 6px; background: var(--pl-face) }
+.midi-setup .ms-body { min-height: 0; overflow: hidden auto; padding: 12px; overscroll-behavior: contain }
+.midi-setup section { min-width: 0; gap: var(--mod); padding: 12px; border-radius: 6px; background: var(--pl-face) }
 .midi-setup p { margin: 0; color: var(--pl-soft) }
 .midi-setup .ms-controls { display: contents }
 .midi-setup [role=status]:empty { position: absolute }
-.midi-setup .ms-row > b { flex: 1 1 100px }
+.midi-setup .ms-row > b { flex: 1 1 102px; min-width: 0 }
 /* Loaded lazily into <head> before body's kit/plain.css: outrank .pl .pl-seg button (0,2,1) and .pl .pl-b[aria-pressed=true] (0,3,0). */
-dialog.pl.midi-setup .pl-seg { flex-wrap: wrap; gap: 3px; padding: 3px; max-width: 100% }
+dialog.pl.midi-setup .pl-seg { flex-wrap: wrap; gap: var(--mod); padding: 3px; max-width: 100% }
 dialog.pl.midi-setup .pl-seg button {
   flex: 1 1 auto;
-  min-width: 45px;
-  min-height: 45px;
-  max-width: 100%;
   padding: 6px 12px;
   white-space: normal;
   overflow: visible;
   overflow-wrap: anywhere;
 }
-dialog.pl.midi-setup :is(.pl-b, select, .rg) {
-  min-height: 45px;
-  min-width: 45px;
+dialog.pl.midi-setup :is(.pl-b, .pl-seg button, select, .rg, .rg input, .rg output) {
+  min-height: max(45px, var(--tap));
+  min-width: max(45px, var(--tap));
   max-width: 100%;
   white-space: normal;
   overflow-wrap: anywhere;
 }
 dialog.pl.midi-setup .pl-b { padding: 6px 12px !important }
 dialog.pl.midi-setup .rg { height: auto }
+dialog.pl.midi-setup .rg output { display: grid; place-items: center end; max-width: 50% }
+dialog.pl.midi-setup .rg input { height: 100% }
 dialog.pl.midi-setup .rg b { white-space: normal; overflow: visible }
 dialog.pl.midi-setup select {
   background: var(--pl-face);
   border: 1px solid var(--pl-line);
-  padding: 6px;
+  padding: 6px 30px 6px 12px;
   border-radius: var(--pl-r);
+  /* Safari draws its own small menu, whatever height it is given */
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
+  background-position: right 17px center, right 12px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
 }
 dialog.pl.midi-setup .pl-b[aria-pressed=true] { background: var(--pl-dark); color: white; box-shadow: none }
 @media (max-width: 640px) {
-  dialog.pl.midi-setup .ms-row > :is(.pl-seg, select) { flex: 1 1 180px; width: 100% }
+  dialog.pl.midi-setup .ms-row > :is(.pl-seg, select) { flex: 1 1 100%; width: 100% }
 }
