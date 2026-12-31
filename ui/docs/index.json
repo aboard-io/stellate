@@ -15062,6 +15062,42 @@
     "text": "session.switch"
    },
    {
+    "id": "shapes-choose",
+    "text": "shapes.choose"
+   },
+   {
+    "id": "shapes-clear",
+    "text": "shapes.clear"
+   },
+   {
+    "id": "shapes-keep",
+    "text": "shapes.keep"
+   },
+   {
+    "id": "shapes-play",
+    "text": "shapes.play"
+   },
+   {
+    "id": "shapes-put",
+    "text": "shapes.put"
+   },
+   {
+    "id": "shapes-set",
+    "text": "shapes.set"
+   },
+   {
+    "id": "shapes-stop",
+    "text": "shapes.stop"
+   },
+   {
+    "id": "shapes-vary",
+    "text": "shapes.vary"
+   },
+   {
+    "id": "shapes-vertex",
+    "text": "shapes.vertex"
+   },
+   {
     "id": "stage-aspect",
     "text": "stage.aspect"
    },
@@ -16963,7 +16999,7 @@
   "group": "Commands",
   "number": "7.139",
   "path": "ref/cmd-design-genre",
-  "cells": 108,
+  "cells": 110,
   "heads": [
    {
     "id": "design-genre-bars",
@@ -17262,6 +17298,10 @@
     "text": "design.genre.sec.pick"
    },
    {
+    "id": "design-genre-sec-player",
+    "text": "design.genre.sec.player"
+   },
+   {
     "id": "design-genre-sec-prog",
     "text": "design.genre.sec.prog"
    },
@@ -17332,6 +17372,10 @@
    {
     "id": "design-genre-tune-length",
     "text": "design.genre.tune.length"
+   },
+   {
+    "id": "design-genre-tune-note",
+    "text": "design.genre.tune.note"
    },
    {
     "id": "design-genre-tune-remove",

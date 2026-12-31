@@ -300,6 +300,7 @@
    "about": "The machine's core: the command registry (every action as a command, C.describe and C.act for any surface), the screen's state store, the tables, the transport's statechart, the floppy PNG, FM voices as bank files, instruments from files, files and presets.",
    "exports": [
     "S88CommandGraph",
+    "S88Shapes",
     "S88State",
     "S88D",
     "S88Transport",

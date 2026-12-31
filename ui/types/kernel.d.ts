@@ -121,6 +121,7 @@ interface ExtPluginMacroMapEntry {
 }
 interface ExtPlugin {
   slot: number;
+  uid?: string;
   id?: string;
   pluginId?: string;
   name?: string;

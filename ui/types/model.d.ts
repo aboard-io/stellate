@@ -200,6 +200,10 @@ interface S88PluginHostEvent {
   paramId?: number;
   name?: string;
   value?: number;
+  state?: string;
+  progress?: number;
+  track?: number;
+  slot?: number;
 }
 interface S88PluginDescriptor extends ExtPlugin {
   blacklisted?: boolean;
@@ -207,16 +211,23 @@ interface S88PluginDescriptor extends ExtPlugin {
 interface S88CaptureStateError {
   slotId: string;
   name?: string;
+  stateRef?: string;
+  missingBlob?: boolean;
   error: string;
 }
 interface S88CaptureStatesResult {
   refs?: Record<string, string>;
+  plugins?: Record<string, string>;
   errors?: S88CaptureStateError[];
 }
 interface S88PluginHostResult {
   ok?: boolean;
+  cancelled?: boolean;
   error?: string;
+  failedPlugin?: string;
+  failedSlot?: string;
   state?: string;
+  stateRef?: string;
   track?: number;
   slot?: number;
   name?: string;
@@ -239,12 +250,38 @@ interface S88PluginHostApi {
   freezeSlot(track: number, slot: number, isInstrument?: boolean): Promise<S88PluginHostResult>;
   freezeTrack(track: number): Promise<S88PluginHostResult>;
   exportAudio(opts?: unknown): Promise<S88PluginHostResult>;
+  cancelExport?(): Promise<boolean>;
   captureStates?(): Promise<S88CaptureStatesResult>;
   loadStateBlob?(ref: string): Promise<string>;
   saveStateBlob?(b64: string): Promise<string>;
+  markStateUntrusted?(refs: string[]): Promise<S88PluginHostResult>;
+  approveStates?(refs: string[], allow: boolean): Promise<S88PluginHostResult>;
+}
+interface S88PluginFreezeItem {
+  slot?: number | undefined;
+  isInstrument?: number | boolean | undefined;
+  pluginId?: string | undefined;
+  format?: string | undefined;
+  uniqueId?: number | undefined;
+  bypass?: number | boolean | undefined;
+  stateRef?: string | undefined;
+  state?: string | undefined;
+  preferFreeze?: number | boolean | undefined;
+  frozenMediaId?: number | undefined;
+  frozenHash?: string | undefined;
+  params?: Record<string, number> | undefined;
+  macros?: number[] | undefined;
+  macroMap?: unknown[] | undefined;
 }
 interface S88Model {
   lastSaveWarnings?: S88CaptureStateError[];
+  lastOpenWarnings?: string[];
+  pendingStateApproval?: Set<string>;
+  declinedStateRefs?: Set<string>;
+  approveOpenedStates?(allow: boolean, refs?: string[]): Promise<string[]>;
+  capturePluginStates?(): Promise<boolean>;
+  pluginFreezeHash?(song: Song | null | undefined, t: number, item: S88PluginFreezeItem | null | undefined): string;
+  isFreezeStale?(song: Song | null | undefined, t: number, item: S88PluginFreezeItem | null | undefined): boolean;
   sampleHost?: Pick<S88WebApi, 'native' | 'memoryMiB' | 'offline'>;
   /** the cast, which the page reads before its composer (ui/stellate.js) is used */
   castRead?: any;
@@ -321,7 +358,7 @@ interface S88Model {
   filtPos: (number[] | null)[];
   postNow?: (object | null)[] | null;
   onLibrary?: (() => void) | null;
-  pluginAddress(t:number, p: Pick<ExtPlugin,'slot'|'isInstrument'>): string;
+  pluginAddress(t:number, p: Pick<ExtPlugin,'slot'|'isInstrument'|'uid'>): string;
   soundIssue(track:unknown, supplied?: ReadonlySet<number>):string;
   operatorFamily(op?:{type?:string;table?:string;live?:number}):string|null;
   INSTRUMENTS: Record<string, {

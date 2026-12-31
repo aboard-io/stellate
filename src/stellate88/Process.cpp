@@ -558,6 +558,47 @@ void Engine::lagMeters(int n) {
     for (int g = 0; g < S.nBuses; ++g) st.mix.busDyn[g] = m->read(numTracks * (2 + maxPads) + g, all - pdc.wants[pdc.busFor[g]]);
 }
 
+int Engine::externalSlotLatency(int track, int slotIdx, bool isInstrument) const {
+    if (cur == nullptr || track < 0 || track >= cur->song.nTracks) return 0;
+    const Song& S = cur->song;
+    const Track& tr = S.tracks[size_t(track)];
+    int instLat = 0;
+    if (auto* es = instrumentOf(track); es && !es->spec.bypass) {
+        instLat = es->effectiveLatencySamples();
+    }
+    if (isInstrument) return instLat;
+    int L = pdc.padLat[track] + tr.netLate + instLat;
+    if (!tr.inserts.parallel()) {
+        for (int k = 0; k < tr.inserts.size(); ++k) {
+            const InsertSlot& is = tr.inserts[k];
+            int insLat = (trackInsertRuns(is) && is.fits) ? insertLatency(is, S, sr) : 0;
+            if (auto* es = outsideOf(is); es && is.on) {
+                if (es->usingFreeze()) { L = 0; if (k == slotIdx) return 0; continue; }
+                insLat += es->effectiveLatencySamples();
+            }
+            L += insLat;
+            if (k == slotIdx) return L;
+        }
+    } else if (slotIdx >= 0 && slotIdx < tr.inserts.size()) {
+        int end[15] {};
+        for (int k : tr.inserts.order) {
+            int start = L;
+            for (const auto& j : tr.inserts.joins) {
+                if (j.to == k && j.from >= 0) start = std::max(start, end[j.from]);
+            }
+            const InsertSlot& is = tr.inserts[k];
+            int insLat = (trackInsertRuns(is) && is.fits) ? insertLatency(is, S, sr) : 0;
+            if (auto* es = outsideOf(is); es && is.on) {
+                if (es->usingFreeze()) start = 0;
+                else insLat += es->effectiveLatencySamples();
+            }
+            end[k] = start + insLat;
+            if (k == slotIdx) return end[k];
+        }
+    }
+    return 0;
+}
+
 void Engine::pdcPlan(const Song& S) {
     pdc = PdcPlan();
     const bool llOn = lowLatencyOn.load(std::memory_order_relaxed) || S.io.lowLatencyActive;
@@ -579,21 +620,37 @@ void Engine::pdcPlan(const Song& S) {
         int instLat = 0;
         if (auto es = instrumentOf(t); es && !es->spec.bypass) {
             const int rawLat = es->usingFreeze() || es->crashed.load(std::memory_order_acquire)
+                || es->stateAwaitingApproval.load(std::memory_order_acquire)
+                || es->stateDeclined.load(std::memory_order_acquire)
                 || !es->live || es->live->health() != PluginState::Live
-                ? 0 : std::max(0, es->live->latencySamples());
-            const bool by = shouldBypassForLowLatency(armed, st.lowLatencyOn, rawLat, llLimit);
-            es->lowLatencyBypass.store(by, std::memory_order_relaxed);
-            instLat = by ? 0 : rawLat;
+                ? 0 : std::clamp(es->live->latencySamples(), 0, kMaxPluginLatencySamples);
+            // Never bypass the armed instrument the person is playing.
+            es->lowLatencyBypass.store(false, std::memory_order_relaxed);
+            instLat = rawLat;
         }
         int L = pdc.padLat[t] + tr.netLate + instLat;
-        L+=tr.inserts.latency([&](const InsertSlot& is) {
-            int insLat = (trackInsertRuns(is) && is.fits && !(insHush[t] && is.type == INS_USER)) ? insertLatency(is, S, sr) : 0;
-            if (auto es = outsideOf(is); es && is.on) insLat += es->effectiveLatencySamples();
-            const bool by = shouldBypassForLowLatency(armed, st.lowLatencyOn, insLat, llLimit);
-            is.at->passedBy.store(by, std::memory_order_relaxed);
-            if (by) insLat = 0;
-            return insLat;
-        });
+        if (!tr.inserts.parallel()) {
+            for (int k = 0; k < tr.inserts.size(); ++k) {
+                const InsertSlot& is = tr.inserts[k];
+                int insLat = (trackInsertRuns(is) && is.fits && !(insHush[t] && is.type == INS_USER)) ? insertLatency(is, S, sr) : 0;
+                if (auto es = outsideOf(is); es && is.on) {
+                    if (es->usingFreeze()) { L = 0; is.at->passedBy.store(false, std::memory_order_relaxed); continue; }
+                    insLat += es->effectiveLatencySamples();
+                }
+                const bool by = shouldBypassForLowLatency(armed, st.lowLatencyOn, insLat, llLimit);
+                is.at->passedBy.store(by, std::memory_order_relaxed);
+                if (!by) L += insLat;
+            }
+        } else {
+            L += tr.inserts.latency([&](const InsertSlot& is) {
+                int insLat = (trackInsertRuns(is) && is.fits && !(insHush[t] && is.type == INS_USER)) ? insertLatency(is, S, sr) : 0;
+                if (auto es = outsideOf(is); es && is.on) insLat += es->effectiveLatencySamples();
+                const bool by = shouldBypassForLowLatency(armed, st.lowLatencyOn, insLat, llLimit);
+                is.at->passedBy.store(by, std::memory_order_relaxed);
+                if (by) insLat = 0;
+                return insLat;
+            });
+        }
         pdc.trackLat[t] = L;
     }
     // each bus is fed as late as it can be: in time for whichever of the places it plays into or sends to wants it first

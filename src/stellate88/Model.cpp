@@ -292,6 +292,7 @@ static std::shared_ptr<PluginSlotSpec> parsePluginSpec(const Json& ext, bool def
     auto spec = std::make_shared<PluginSlotSpec>();
     auto& p = *spec;
     p.slot = inum(ext, "slot", 0);
+    p.uid = ext["uid"].str();
     for (const auto& kv : ext["params"].members()) {
         char* end = nullptr;
         const unsigned long id = std::strtoul(kv.first.c_str(), &end, 10);
@@ -310,6 +311,7 @@ static std::shared_ptr<PluginSlotSpec> parsePluginSpec(const Json& ext, bool def
     p.bypass = defaultBypass || inum(ext, "bypass", 0) != 0;
     p.reportedLatencySamples = std::clamp(inum(ext, "latencySamples", 0), 0, PDC_CAP - 1);
     p.stateRef = ext["stateRef"].str();
+    p.untrustedState = inum(ext, "untrustedState", 0) != 0;
     p.frozenMediaId = inum(ext, "frozenMediaId", 0);
     p.frozenName = ext["frozenName"].str();
     p.frozenHash = ext["frozenHash"].str();

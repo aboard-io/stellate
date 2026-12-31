@@ -170,7 +170,12 @@ const can = (tr, kind) => !isDrums(tr) || !!get(kind).drums;
 async function pick(t, kind) {
   const tr = song().tracks[t], k = get(kind); if (!tr || !k || kindOf(song(), t) === kind) return false;
   if (!can(tr, kind)) { studio.say(msg('sound-kinds-no-drum-kits',{kind})); return false; }
-  const drums = isDrums(tr), was = tr.kindWas && tr.kindWas[kind];
+  if (kindOf(song(), t) === 'PLUGIN' && M().hosting) {
+    const capFn = Reflect.get(M(), 'capturePluginStates');
+    if (typeof capFn === 'function') await capFn();
+  }
+  const curTr = song().tracks[t] || tr;
+  const drums = isDrums(curTr), was = curTr.kindWas && curTr.kindWas[kind];
   const ok = await run(t, kind, async () => {
     if (kind === 'PLUGIN') {
       if (was && Array.isArray(was.extPlugins) && was.extPlugins.some((/** @type {{ isInstrument?: boolean | number } | null | undefined} */ p) => p && p.isInstrument)) {
@@ -184,6 +189,7 @@ async function pick(t, kind) {
           mode: 0,
           extPlugins: [{
             slot: 0,
+            uid: 'p' + (typeof Reflect.get(M(), 'newId') === 'function' ? Reflect.get(M(), 'newId')() : Math.random().toString(36).slice(2, 10)),
             pluginId: String(firstInst.pluginId || ''),
             name: String(firstInst.name || firstInst.pluginId || 'Plugin').slice(0, 64),
             vendor: String(firstInst.vendor || '').slice(0, 64),

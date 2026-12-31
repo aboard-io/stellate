@@ -101,6 +101,8 @@ headless (`tests/core.test.mjs`).
   more whole, and on to the next step on a bar line; a busy hand is waited for. Pure: `long`, `next`, `read`.
 - **`S88TapeTime`** is the Tape Table in time: the stretches of the loop as lengths of music, and a head kept so many sixteenths after
   another, by where it stands.
+- **`S88Shapes`** (lab-shapes.js) is the Shapes lab as numbers: two figures over one scale, whose clocks meet every twelve
+  pulses. The preview, the map and the notes that are kept read the same finite performance.
 - **`S88Path`** draws an effect's signal path from what `S88Effect.read` made of it (spec 74.3): `graph(read)`, its boxes,
   wires and groups, each box a line of the script; `layout(graph, width)`, where they go in a column. No drawing here.
 - **`S88PNG`**: the song as a floppy PNG: `exportSong`, `importSong`, the picture, `deflate` and `inflate`.

@@ -174,7 +174,28 @@ L.initPatch = () => D.initPatch();
 L.patchFrom = rec => rec && rec.patch ? M.patch(JSON.parse(JSON.stringify(rec.patch))) : D.initPatch();
 
 // ======================================================================= the PNG round trip
-/** @param {RawSong | null | undefined} song */
+/** Selects the one live instrument on a track using the same rule as Model.cpp.
+ * @param {Track | null | undefined} tr */
+function liveInstrumentOf(tr) {
+  const list = tr?.extPlugins;
+  if (!Array.isArray(list) || !list.length) return null;
+  for (const ep of list) if (ep && (ep.isInstrument || ep.slot === 0)) return ep;
+  return list.find(Boolean) || null;
+}
+/** Only live hosted plug-in descriptors (first live instrument + track inserts), never kindWas.PLUGIN.
+ * @param {RawSong | null | undefined} song */
+function* livePluginDescriptors(song) {
+  for (const [t, tr] of (song?.tracks || []).entries()) {
+    if (!tr) continue;
+    const inst = liveInstrumentOf(tr);
+    if (inst) yield { t, p: inst, isInst: true, slot: inst.slot ?? 0 };
+    for (const [k, ins] of (tr.inserts || []).entries()) {
+      if (ins?.ext) yield { t, p: ins.ext, isInst: false, slot: k };
+    }
+  }
+}
+/** All hosted plug-in descriptors (including stashed kindWas.PLUGIN) for preserving media & saved blobs.
+ * @param {RawSong | null | undefined} song */
 function* pluginDescriptors(song) {
   for (const [t, tr] of (song?.tracks || []).entries()) {
     if (!tr) continue;
@@ -203,9 +224,83 @@ function* recordings(song) {
   yield song?.tapeTable?.tape;
 }
 const mediaKeys = ['media', 'firstMedia', 'latestMedia', 'worn', 'frozenMediaId'];
-/** In-memory cache of hosted plug-in state blobs so browser / hosting-off round-trips never drop them.
+/** In-memory cache + IndexedDB persistence of hosted plug-in state blobs so page reloads never drop them.
  * @type {Map<string, Uint8Array>} */
 const extStateBlobs = new Map();
+/** State refs created locally in this session or approved by the person once.
+ * @type {Set<string>} */
+const trustedStateRefs = new Set();
+const EXT_STATE_DB = 'stellate88_ext_states';
+const EXT_STATE_STORE = 'blobs';
+/** @type {Promise<IDBDatabase | null> | null} */
+let extStateDbPromise = null;
+const openExtStateDb = () => {
+  if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+  if (extStateDbPromise) return extStateDbPromise;
+  extStateDbPromise = new Promise(resolve => {
+    try {
+      const req = indexedDB.open(EXT_STATE_DB, 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains(EXT_STATE_STORE)) {
+          req.result.createObjectStore(EXT_STATE_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => { extStateDbPromise = null; resolve(null); };
+    } catch { extStateDbPromise = null; resolve(null); }
+  });
+  return extStateDbPromise;
+};
+/** @param {string} ref @param {Uint8Array} bytes @returns {Promise<boolean>} */
+const idbPutExtState = async (ref, bytes) => {
+  const db = await openExtStateDb();
+  if (!db) return false;
+  return new Promise(resolve => {
+    try {
+      const tx = db.transaction(EXT_STATE_STORE, 'readwrite');
+      tx.objectStore(EXT_STATE_STORE).put(bytes, ref);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    } catch { resolve(false); }
+  });
+};
+/** @param {string} ref @returns {Promise<Uint8Array | null>} */
+const idbGetExtState = async ref => {
+  const db = await openExtStateDb();
+  if (!db) return null;
+  return new Promise(resolve => {
+    try {
+      const tx = db.transaction(EXT_STATE_STORE, 'readonly');
+      const req = tx.objectStore(EXT_STATE_STORE).get(ref);
+      req.onsuccess = () => {
+        const v = req.result;
+        if (v instanceof Uint8Array) resolve(v);
+        else if (v instanceof ArrayBuffer) resolve(new Uint8Array(v));
+        else resolve(null);
+      };
+      req.onerror = () => resolve(null);
+    } catch { resolve(null); }
+  });
+};
+L.clearExtStateMemory = () => { extStateBlobs.clear(); extStateDbPromise = null; };
+M.pendingStateApproval ||= new Set();
+M.declinedStateRefs ||= new Set();
+M.approveOpenedStates = async (allow, refs) => {
+  const list = Array.isArray(refs) && refs.length ? refs.slice() : [...(M.pendingStateApproval || [])];
+  for (const r of list) {
+    M.pendingStateApproval?.delete(r);
+    if (allow) {
+      trustedStateRefs.add(r);
+      M.declinedStateRefs?.delete(r);
+    } else {
+      M.declinedStateRefs?.add(r);
+    }
+  }
+  if (list.length && M.host?.approveStates) {
+    await M.host.approveStates(list, !!allow);
+  }
+  return list;
+};
 L.mediaOf = song => {
   const ids = new Set();
   for (const c of recordings(song)) if (c)
@@ -254,14 +349,19 @@ const saveNow = async (/** @type {boolean} */ as) => {
   const song = M.song, id = String(song.id || ''), own = as ? null : L.entryOf(id), there = !!own && await L.api('loadSong', own.name) !== null;
   if (there && own.of === song.name) {
     const png = await L.songPNG(own.name);
+    if (Array.isArray(M.lastSaveWarnings) && M.lastSaveWarnings.some(w => w && w.missingBlob)) {
+      throw new Error('Plug-in state blob is missing; refusing to replace the saved file silently. Use Save As to keep a separate copy.');
+    }
     if (await L.api('saveSong', own.name, P.toB64(png)) !== true) throw new Error('Save not confirmed');
     window.S88App.filesDirty = true;
     return own.name;
   }
   const name = await L.saveSongCopy();
   L.setEntry(id, name, String(song.name));
-  // (only once the new one is safe)
-  if (there) await L.api('deleteSong', own.name);
+  // (only once the new one is safe; never delete the good file if a state blob was missing)
+  if (there && !(Array.isArray(M.lastSaveWarnings) && M.lastSaveWarnings.some(w => w && w.missingBlob))) {
+    await L.api('deleteSong', own.name);
+  }
   return name;
 };
 let saving = /** @type {Promise<unknown>} */ (Promise.resolve());
@@ -376,13 +476,21 @@ L.songPNG = async (name) => {
   if (M.hosting && M.host?.captureStates) {
     const cap = await M.host.captureStates();
     const refs = (cap && typeof cap === 'object' && cap.refs && typeof cap.refs === 'object') ? cap.refs : {};
+    const plugins = (cap && typeof cap === 'object' && cap.plugins && typeof cap.plugins === 'object') ? cap.plugins : {};
     if (Array.isArray(cap?.errors)) {
       for (const err of cap.errors) if (err && err.error) warnings.push(err);
     }
-    for (const { t, p, isInst, slot } of pluginDescriptors(file)) {
-      const addr = M.pluginAddress(t, { slot, isInstrument: isInst });
+    // Only stamp the live first instrument and track inserts (never kindWas.PLUGIN),
+    // and only when the live slot's pluginId matches the descriptor.
+    for (const { t, p, isInst, slot } of livePluginDescriptors(file)) {
+      const addr = M.pluginAddress(t, { slot, isInstrument: isInst, ...(p.uid ? { uid: p.uid } : {}) });
       const nextRef = Reflect.get(refs, addr);
-      if (typeof nextRef === 'string' && nextRef) p.stateRef = nextRef;
+      const capPluginId = Reflect.get(plugins, addr);
+      if (typeof nextRef === 'string' && nextRef &&
+          typeof capPluginId === 'string' && capPluginId === p.pluginId) {
+        p.stateRef = nextRef;
+        trustedStateRefs.add(nextRef);
+      }
     }
   }
   /** @type {Record<string, Uint8Array>} */
@@ -391,19 +499,30 @@ L.songPNG = async (name) => {
     const ref = typeof p.stateRef === 'string' ? p.stateRef : '';
     if (!ref || extStates[ref]) continue;
     let bytes = extStateBlobs.get(ref) || null;
-    if (M.host?.loadStateBlob) {
+    if (!bytes) {
+      bytes = await idbGetExtState(ref);
+      if (bytes && bytes.length > 0) extStateBlobs.set(ref, bytes);
+    }
+    if ((!bytes || !bytes.length) && M.host?.loadStateBlob) {
       const b64 = await M.host.loadStateBlob(ref);
       if (typeof b64 === 'string' && b64.length > 0) {
         bytes = P.fromB64(b64);
         extStateBlobs.set(ref, bytes);
+        await idbPutExtState(ref, bytes);
       }
     }
     if (bytes && bytes.length > 0) {
       extStates[ref] = bytes;
-    } else if (M.hosting) {
-      const addr = M.pluginAddress(t, { slot, isInstrument: isInst });
-      if (!warnings.some(w => w.slotId === addr)) {
-        warnings.push({ slotId: addr, name: p.name || p.pluginId || addr, error: 'Saved state blob unavailable; keeping last known reference' });
+    } else {
+      const addr = M.pluginAddress(t, { slot, isInstrument: isInst, ...(p.uid ? { uid: p.uid } : {}) });
+      if (!warnings.some(w => w.slotId === addr && w.missingBlob)) {
+        warnings.push({
+          slotId: addr,
+          name: p.name || p.pluginId || addr,
+          stateRef: ref,
+          missingBlob: true,
+          error: 'Saved plug-in state blob is missing; refusing to silently drop it',
+        });
       }
     }
   }
@@ -508,12 +627,32 @@ async function restoreSamples(o,samples) {
 // the song in PNG bytes (its own samples imported into the library first), or null: it is not loaded
 L.songFromPNG = async bytes => {
   const r = await P.importSong(bytes); if (!r) return null;
+  M.lastOpenWarnings = Array.isArray(r.extStateErrors) ? r.extStateErrors.slice() : [];
+  if (M.lastOpenWarnings.length && Host && typeof Host.say === 'function') {
+    Host.say(M.lastOpenWarnings[0] || 'Skipped a corrupt plug-in state chunk.');
+  }
+  /** @type {string[]} */
+  const untrustedRefs = [];
   if (r.extStates) {
     for (const [ref, blob] of Object.entries(r.extStates)) {
       if (!ref || !(blob instanceof Uint8Array) || !blob.length) continue;
       extStateBlobs.set(ref, blob);
-      if (M.host?.saveStateBlob) await M.host.saveStateBlob(P.toB64(blob));
+      await idbPutExtState(ref, blob);
+      if (M.host?.saveStateBlob) {
+        const savedRef = await M.host.saveStateBlob(P.toB64(blob));
+        if (!savedRef && M.hosting) {
+          M.lastOpenWarnings.push('Could not save plug-in state blob ' + ref + ' to disk.');
+        }
+      }
+      if (!trustedStateRefs.has(ref)) {
+        M.pendingStateApproval ||= new Set();
+        M.pendingStateApproval.add(ref);
+        untrustedRefs.push(ref);
+      }
     }
+  }
+  if (untrustedRefs.length && M.host?.markStateUntrusted) {
+    await M.host.markStateUntrusted(untrustedRefs);
   }
   const song = readWithSamples(JSON.parse(r.json), r.samples.length);
   const o = await restoreSamples(song,r.samples);

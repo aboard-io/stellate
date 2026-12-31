@@ -2180,8 +2180,16 @@ plugins-scan-clap-au-vst3-folders = Scan CLAP / AU / VST3 folders…
 # Placeholder in the parameter search input of a hosted plug-in card.
 plugins-search-parameters = Search parameters…
 plugins-state-crashed = Crashed — Reload
+plugins-state-declined = Silent — State declined
+plugins-state-declined-note = Saved plug-in state from the opened file was declined.
 # The plug-in is not running. A recording of its sound plays instead.
 plugins-state-frozen = Frozen
+plugins-state-held-detail = Saved plug-in state from an opened file is held until you approve it.
+plugins-state-held-frozen = Frozen — State held
+plugins-state-held-silent = Silent — State held
+plugins-state-allow = Load saved state
+plugins-state-approved = Saved plug-in state loaded
+plugins-state-decline = Keep silent
 # The plug-in is running.
 plugins-state-live = Live
 plugins-state-missing = Missing

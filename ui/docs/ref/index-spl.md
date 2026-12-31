@@ -780,6 +780,7 @@ This index lists every function, library function, command and block word of SPL
 - [design.genre.sec.move](cmd-design-genre.md#design-genre-sec-move), Genre design commands
 - [design.genre.sec.parts](cmd-design-genre.md#design-genre-sec-parts), Genre design commands
 - [design.genre.sec.pick](cmd-design-genre.md#design-genre-sec-pick), Genre design commands
+- [design.genre.sec.player](cmd-design-genre.md#design-genre-sec-player), Genre design commands
 - [design.genre.sec.prog](cmd-design-genre.md#design-genre-sec-prog), Genre design commands
 - [design.genre.sec.remove](cmd-design-genre.md#design-genre-sec-remove), Genre design commands
 - [design.genre.sec.reps](cmd-design-genre.md#design-genre-sec-reps), Genre design commands
@@ -798,6 +799,7 @@ This index lists every function, library function, command and block word of SPL
 - [design.genre.tune.add](cmd-design-genre.md#design-genre-tune-add), Genre design commands
 - [design.genre.tune.cell](cmd-design-genre.md#design-genre-tune-cell), Genre design commands
 - [design.genre.tune.length](cmd-design-genre.md#design-genre-tune-length), Genre design commands
+- [design.genre.tune.note](cmd-design-genre.md#design-genre-tune-note), Genre design commands
 - [design.genre.tune.remove](cmd-design-genre.md#design-genre-tune-remove), Genre design commands
 - [design.genre.tune.rename](cmd-design-genre.md#design-genre-tune-rename), Genre design commands
 - [design.genre.tune.set](cmd-design-genre.md#design-genre-tune-set), Genre design commands
@@ -3107,6 +3109,15 @@ This index lists every function, library function, command and block word of SPL
 - [shape_env](lib-euro-control.md#shape-env), The euro-control library
 - [shaped](lib-euro.md#shaped), The euro library
 - [shapes](lib-instrument.md#shapes), The instrument library
+- [shapes.choose](cmd-additional.md#shapes-choose), More SPL commands
+- [shapes.clear](cmd-additional.md#shapes-clear), More SPL commands
+- [shapes.keep](cmd-additional.md#shapes-keep), More SPL commands
+- [shapes.play](cmd-additional.md#shapes-play), More SPL commands
+- [shapes.put](cmd-additional.md#shapes-put), More SPL commands
+- [shapes.set](cmd-additional.md#shapes-set), More SPL commands
+- [shapes.stop](cmd-additional.md#shapes-stop), More SPL commands
+- [shapes.vary](cmd-additional.md#shapes-vary), More SPL commands
+- [shapes.vertex](cmd-additional.md#shapes-vertex), More SPL commands
 - [shaping](lib-hear.md#shaping), The hear library
 - [shaping](lib-line.md#shaping), The line library
 - [SHIFT](words-dsp.md#shift), Sound program nodes
