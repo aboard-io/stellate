@@ -44,10 +44,14 @@ bool sameSound(const Sound& a, const Sound& b, double louder) {
 }
 double dB(double v) { return 20 * std::log10(std::max(v, 1e-9)); }
 
+/** the channels of a buffer for P: two, or more when it hears a sidechain */
+int wide(const juce::AudioProcessor& p) { return std::max(2, p.getTotalNumInputChannels()); }
+
 struct Check {
     juce::AudioPluginFormatManager formats;
     juce::File pictures, wavs, floats;
     bool bad = false;
+    juce::String only;
     juce::PluginDescription what;
     std::unique_ptr<juce::AudioPluginInstance> fresh() {
         juce::String error;
@@ -159,7 +163,7 @@ struct Check {
         }
         std::thread t([&] {
             for (int at = 0, k = 0; at < n; ++k) {
-                const int len = std::min(n - at, sizes[size_t(k) % sizes.size()]); Sound b(2, len); b.clear(); juce::MidiBuffer m;
+                const int len = std::min(n - at, sizes[size_t(k) % sizes.size()]); Sound b(wide(p), len); b.clear(); juce::MidiBuffer m;
                 head.frame = at;
                 if (feed) for (int c = 0; c < 2; ++c) b.copyFrom(c, 0, *feed, c, at, len);
                 if (notes) notes(m, at, len);
@@ -244,7 +248,7 @@ struct Check {
         }
         { // presets and parameters from the audio's own thread, with nobody on the message thread meanwhile: the last word wins
             const int n = what.numInputChannels >= 0 ? playing()->getNumPrograms() : 0; auto p = playing(); auto* knob = p->getParameters()[0]; const float to = knob->getValue() > .5f ? .25f : .75f;
-            const auto ask = [&](const std::function<void()>& f) { std::thread t([&] { Sound b(2, BLOCK); b.clear(); juce::MidiBuffer m; f(); p->processBlock(b, m); }); t.join(); };
+            const auto ask = [&](const std::function<void()>& f) { std::thread t([&] { Sound b(wide(*p), BLOCK); b.clear(); juce::MidiBuffer m; f(); p->processBlock(b, m); }); t.join(); };
             ask([&] { p->setCurrentProgram(n - 1); }); ask([&] { p->setCurrentProgram(0); }); pump(150); ask([] {});
             if (p->getCurrentProgram() != 0) wrong("the preset asked for last is not the one it has"); if (steps(*p) != steps(*playing())) wrong("back at the first preset, another is there");
             // (JUCE's VST3 wrapper gives the plug-in a host's preset on the message thread, so after a parameter that came later: there the order is not ours to keep)
@@ -253,7 +257,7 @@ struct Check {
         }
         { // all at once: it is played on its thread while presets change, knobs turn, and the state is asked for and put back
             auto p = playing(&first); std::atomic<bool> on { true }; std::atomic<int> bad { 0 }, blocks { 0 };
-            std::thread t([&] { juce::Random r(1); while (on) { const int len = 1 + r.nextInt(BLOCK); Sound b(2, len); b.clear(); juce::MidiBuffer m; if (effect) for (int i = 0; i < len; ++i) b.setSample(0, i, r.nextFloat() * .2f); for (int k = 0; k < 4; ++k) m.addEvent(juce::MidiMessage(k & 1 ? 0x80 : 0x90, 40 + r.nextInt(30), 90), r.nextInt(len)); if (r.nextInt(40) == 0) p->setCurrentProgram(r.nextInt(p->getNumPrograms())); p->getParameters()[r.nextInt(p->getParameters().size())]->setValue(r.nextFloat()); p->processBlock(b, m); for (int c = 0; c < 2; ++c) for (int i = 0; i < len; ++i) if (!std::isfinite(b.getSample(c, i))) ++bad; ++blocks; if (blocks % 8 == 0) std::this_thread::sleep_for(std::chrono::milliseconds(2)); } });
+            std::thread t([&] { juce::Random r(1); while (on) { const int len = 1 + r.nextInt(BLOCK); Sound b(wide(*p), len); b.clear(); juce::MidiBuffer m; if (effect) for (int i = 0; i < len; ++i) b.setSample(0, i, r.nextFloat() * .2f); for (int k = 0; k < 4; ++k) m.addEvent(juce::MidiMessage(k & 1 ? 0x80 : 0x90, 40 + r.nextInt(30), 90), r.nextInt(len)); if (r.nextInt(40) == 0) p->setCurrentProgram(r.nextInt(p->getNumPrograms())); p->getParameters()[r.nextInt(p->getParameters().size())]->setValue(r.nextFloat()); p->processBlock(b, m); for (int c = 0; c < 2; ++c) for (int i = 0; i < len; ++i) if (!std::isfinite(b.getSample(c, i))) ++bad; ++blocks; if (blocks % 8 == 0) std::this_thread::sleep_for(std::chrono::milliseconds(2)); } });
             for (int i = 0; i < 40; ++i) { juce::MemoryBlock m; p->getStateInformation(m); pump(20); if (i % 5 == 4) p->setStateInformation(m.getData(), int(m.getSize())); }
             on = false; t.join(); if (bad > 0) wrong("played while it is changed, it makes what is not a number"); said.add(juce::String(blocks.load()) + " blocks while it was changed");
         }
@@ -291,7 +295,7 @@ struct Check {
                 const auto label = what.name == "Drums" ? "Kit accent" : "Accent";
                 for (auto* q : p->getParameters()) if (q->getName(40) == label) q->setValue(knob);
             };
-            Sound b(2, block); juce::MidiBuffer none; turn();
+            Sound b(wide(*p), block); juce::MidiBuffer none; turn();
             for (int i = 0; i < 8; ++i) { if (live) juce::MessageManager::getInstance()->runDispatchLoopUntil(25); b.clear(); p->processBlock(b, none); } // (live: the knob reaches the song by the plug-in's own timer)
             for (int at = 0; at + block <= out.getNumSamples(); at += block) { b.clear(); juce::MidiBuffer m; if (1034 >= at && 1034 < at + block) m.addEvent(juce::MidiMessage::noteOn(1, 37, juce::uint8(velocity)), 1034 - at); p->processBlock(b, m); for (int c = 0; c < 2; ++c) out.copyFrom(c, at, b, c, 0, block); }
             return out;
@@ -331,24 +335,28 @@ struct Check {
         juce::OwnedArray<juce::PluginDescription> found;
         for (auto* f : formats.getFormats()) if (f->fileMightContainThisPluginType(name)) f->findAllTypesForFile(found, name);
         if (found.isEmpty()) { wrong("it does not open"); return; }
-        for (const auto* type : found) checkType(*type);
+        for (const auto* type : found) if (only.isEmpty() || type->name == only) checkType(*type);
     }
     // A palette changes the treatment of recorded audio. With empty
     // decks all palettes pass exactly the same input through the mixer.
     void record(juce::AudioPluginInstance& p, const juce::String& name) {
         const bool grid = what.name == "Effects Grid" && name.startsWith("Loop ·");
         if (!grid && what.name != "Loop Lab") return;
-        const auto& parameters = p.getParameters();
-        for (int deck = 0; deck < 4; ++deck) {
-            // Grid keeps nine controls per slot before the extended strip.
-            const int local = 2 + 12 * deck;
-            const int index = grid && deck ? 15 * 9 + local - 9 : local;
-            if (index + 1 >= parameters.size()) {
-                wrong("missing deck controls");
-                return;
+        // By number: each format lists the controls in an order of its own,
+        // and an Audio Unit host may still show the last palette's names.
+        const auto set = [&](const juce::String& control, float value) {
+            const juce::String wanted(juce::uint32(control.hashCode()) & 0x7fffffffu);
+            for (int i = 0; i < p.getParameters().size(); ++i) {
+                auto* q = p.getHostedParameter(i);
+                if (q && q->getParameterID() == wanted) { q->setValue(value); return; }
             }
-            parameters[index]->setValue(.25f); // Record is the second of five modes.
-            parameters[index+1]->setValue(0.f);
+            wrong(name + " has no " + control);
+        };
+        for (int deck = 0; deck < 4; ++deck) {
+            const juce::String n(deck + 1);
+            // Record is the second of five modes.
+            set(grid ? "p" + juce::String(12 * deck) : "control-mode" + n, .25f);
+            set(grid ? "p" + juce::String(12 * deck + 1) : "control-steps" + n, 0.f);
         }
     }
     // The short mono chord can miss a late beat, a de-esser, a sidechain
@@ -361,7 +369,7 @@ struct Check {
         p->setPlayHead(&head);
         juce::Random random(77);
         juce::MidiBuffer midi;
-        Sound block(std::max(2,p->getTotalNumInputChannels()),BLOCK);
+        Sound block(wide(*p),BLOCK);
         Sound out(2,384000);
         for (int at = 0; at < out.getNumSamples(); at += BLOCK) {
             head.frame = at;
@@ -502,6 +510,7 @@ int main(int argc, char* argv[]) {
             c.counts.add(juce::String(argv[++i]).getIntValue());
         }
         else if (a == "--picture" && i + 1 < argc) { c.pictures = juce::File(juce::String::fromUTF8(argv[++i])); c.pictures.createDirectory(); }
+        else if (a == "--only" && i + 1 < argc) c.only = juce::String::fromUTF8(argv[++i]);
         else if (a == "--float" && i + 1 < argc) {
             c.floats = juce::File(juce::String::fromUTF8(argv[++i]));
             c.floats.createDirectory();
