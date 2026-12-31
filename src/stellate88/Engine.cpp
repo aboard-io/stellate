@@ -249,10 +249,10 @@ void Engine::extPushMidi(int t, int offset, uint8_t status, uint8_t d1, uint8_t 
         const unsigned mine = score ? 2u : 1u;
         if (status == 0x90 && d2) {
             const bool sharedKey = owners && !(owners & mine);
-            owners |= mine;
+            owners = uint8_t(owners | mine);
             if (sharedKey) return;
         } else {
-            owners &= ~mine;
+            owners = uint8_t(owners & ~mine);
             if (owners) return;
         }
     } else if (status == 0xb0 || status == 0xe0) {
