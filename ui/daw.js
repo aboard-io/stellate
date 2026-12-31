@@ -12,7 +12,6 @@ const M = window.S88, A = window.S88App, Doc = window.S88Doc, O = window.S88Ops,
 const SI = window.S88SynthIcons;
 const { h, icon, slider, fader, choice, menu, closeMenu, defs } = window.S88Plain, P = window.S88Plain, knob = window.S88Controls.control;
 if (P) {
-  P._undo = Doc;
   P._waveGroup = Lib?.waveGroup || null;
   P._audio = window.S88Web || null;
 }
