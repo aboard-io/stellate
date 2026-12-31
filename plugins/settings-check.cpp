@@ -139,7 +139,7 @@ int check() {
             const auto& q = is.knobs[k];
 #endif
             const auto who = q.name + ": ";
-            if (q.name.isEmpty() || q.brief.isEmpty()) wrong(who + "missing parameter name");
+            if (q.name.empty() || q.brief.empty()) wrong(who + "missing parameter name");
             if (a != p->params[k]) wrong(who + "out of its order"); if (a->getName(128) != q.name || a->getName(8) != q.brief) wrong(who + "its name is cut to " + a->getName(8));
             if (a->isDiscrete() != (q.steps > 0) || (q.steps > 0 && a->getNumSteps() != q.steps)) wrong(who + "its steps");
             const double at[] = { 0, .25, .5, .8, 1 };
