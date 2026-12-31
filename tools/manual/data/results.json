@@ -801,6 +801,7 @@
  "3d191e53da88": "[\"gap\", \"ms\"]",
  "3d1fefaa6bea": "{kind: \"caption\", label: \"Try the other steps.\"}",
  "3d353b89700c": "song.paths[0].free: was 0, now 1",
+ "3d40c51dc031": "",
  "3d4c7ab2da3c": "song.tracks[2].patch.name: was \"INIT\", now \"CASE\"\nsong.tracks[2].patch.filter: was 1, now 0\nsong.tracks[2].patch.ops[0].wave: was 0, now 2\nsong.tracks[2].patch.ops[0].pos: was 85, now 0\nand 9 more changes",
  "3d64943e53be": "song.tracks[6].patch.ops[0].vibDelay: was 500, now 600",
  "3d76fcfbfc60": "On the grid, write short chords for the keys in the CHORUS. Put two or three notes on the same step in time with the beat.",

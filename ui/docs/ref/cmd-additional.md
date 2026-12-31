@@ -1493,6 +1493,78 @@ session.switch track=WHOLE progression=WHOLE [k=WHOLE]
 
 Switch this player's loop on the bar.
 
+## shapes.choose
+
+```text
+shapes.choose control=TEXT [value=TEXT]
+```
+
+Choose one of a control's kinds by name.
+
+## shapes.clear
+
+```text
+shapes.clear
+```
+
+Take Shapes out of the song. It starts afresh next time.
+
+## shapes.keep
+
+```text
+shapes.keep [track=WHOLE]
+```
+
+Save four turns as an editable pattern. Place it in the current section if the cell is empty.
+
+## shapes.play
+
+```text
+shapes.play [track=WHOLE]
+```
+
+Hear the two shapes on the selected instrument. Their starting corners meet every twelve pulses.
+
+## shapes.put
+
+```text
+shapes.put value=MAP
+```
+
+Everything Shapes is set to, at once.
+
+## shapes.set
+
+```text
+shapes.set control=TEXT value=NUMBER
+```
+
+Set one of its controls by name, to a number or to what its readout says.
+
+## shapes.stop
+
+```text
+shapes.stop
+```
+
+Release the notes and reset both shapes to the start.
+
+## shapes.vary
+
+```text
+shapes.vary
+```
+
+Choose different passing notes on later turns. Keep the opening twelve pulses.
+
+## shapes.vertex
+
+```text
+shapes.vertex shape=WHOLE index=WHOLE [on=TRUE]
+```
+
+Turn one note into a rest, or bring it back. Triangle is shape 0 and square is 1. Corners count from 0.
+
 ## stage.aspect
 
 ```text

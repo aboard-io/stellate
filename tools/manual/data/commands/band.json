@@ -20,7 +20,10 @@
     "band.another",
     "band.mixIn",
     "genres"
-   ]
+   ],
+   "args": {
+    "whole": "Uses the genre's own players and length, and not those set on the band."
+   }
   },
   "band.play": {
    "about": "Makes a new song in a genre, with the seed that `band.seed` set.",

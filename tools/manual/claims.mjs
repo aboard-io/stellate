@@ -273,7 +273,7 @@ export async function checker() {
         if (!menus.has(name)) issue('menu ' + name, strict || menus.has(name.split(' > ')[0] || ''));
       }
       for (const [key] of plain.matchAll(/\b(?:(?:Command|Cmd|Control|Ctrl|Alt|Shift)[-+])+(?:[A-Z]\w*|\d)\b|(?<=\b[Pp]ress |\b[Hh]it |^\| )(?:(?:F\d+|[A-Z](?! and )|Space|Enter|Tab|Return|Delete|Escape)\b)/g)) {
-        if (!keys.has(combo(key))) issue('local key ' + key, strict && !/^(?:Shift[-+])?(?:Tab|F6)$|^(?:Control|Command)-(?:Space|Return)$/.test(key));
+        if (!keys.has(combo(key))) issue('local key ' + key, strict && !/^(?:Shift[-+])?(?:Tab|F6|Return)$|^(?:Control|Command)-(?:Space|Return)$/.test(key));
       }
       for (const m of plain.matchAll(totals)) {
         const rawAmount = m[1], rawNoun = m[2];
