@@ -8,7 +8,7 @@ Areas of particular sensitivity:
 - **Song & preset JSON parsing** (`src/stellate88/Json.cpp`, `src/stellate88/Model.cpp`, `src/stellate88/Song3.cpp`)
 - **Audio, sample, and card file loaders** (WAV/AIFF/SF2/SYX/ROM cards, `src/stellate88/Files.cpp`, `src/stellate88/Samples.cpp`)
 - **Scala tuning imports** (`src/stellate88/Scala.cpp`, `third_party/surge-tunings/`)
-- **DSP-88 & VSE-88 microcode verifiers** (`src/stellate88/Micro.cpp`, `ui/os/core/micro.js`)
+- **DSP-88 microcode verifiers** (`src/stellate88/Micro.cpp`, `ui/os/core/micro.js`)
 - **Floppy PNG & media decoding**
 
 ## Fuzzing & sanitizers

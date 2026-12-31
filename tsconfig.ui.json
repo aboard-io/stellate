@@ -6,5 +6,5 @@
   "compilerOptions": { "strict": false, "noImplicitAny": false },
   "files": [],
   "include": ["ui/types/*.d.ts", "ui/*.js", "ui/os/**/*.js"],
-  "exclude": ["ui/kit/iconsvg.js", "ui/s88engine.js", "ui/s88fit.js", "ui/s88fit-drums.js", "ui/vse88.js", "ui/stellate.js", "ui/sw.js", "ui/*-worker.js", "ui/compute.js", "ui/worklet.js", "ui/types/worklet.d.ts", "ui/model.js"]
+  "exclude": ["ui/kit/iconsvg.js", "ui/s88engine.js", "ui/s88fit.js", "ui/s88fit-drums.js", "ui/stellate.js", "ui/sw.js", "ui/*-worker.js", "ui/compute.js", "ui/worklet.js", "ui/types/worklet.d.ts", "ui/model.js"]
 }

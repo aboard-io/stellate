@@ -9,14 +9,8 @@ def model_percussion(id, base, brass, sax)
   if id == "vibraphone"
     return fill(base,{"name":"Vibraphone, model","slop":0,"player":50,"handling":20,"instrument":{"family":"model","id":"vibraphone","controls":{"mallet":64,"strike":64,"tube":64,"decay":50,"noise":50,"expression":50,"tuning":0,"motor":0}}})
   end
-  if id == "upright-piano"
-    return fill(base,{"name":"Upright piano, model","slop":0,"player":50,"handling":20,"instrument":{"family":"model","id":"upright-piano","controls":{"hammer":64,"strike":64,"stiffness":64,"ring":50,"spread":0,"knock":50,"touch":50,"tune":0}}})
-  end
   if id == "electric-grand"
     return fill(base,{"name":"Electric grand, model","slop":0,"player":50,"handling":20,"instrument":{"family":"model","id":"electric-grand","controls":{"hammer":64,"strike":64,"stiffness":64,"ring":50,"knock":50,"touch":50,"level":90,"tune":0}}})
-  end
-  if id == "honky-tonk-piano"
-    return fill(base,{"name":"Honky-tonk piano, model","slop":0,"player":50,"handling":20,"instrument":{"family":"model","id":"honky-tonk-piano","controls":{"hammer":82,"strike":60,"stiffness":64,"ring":50,"spread":42,"knock":62,"touch":50,"tune":0}}})
   end
   if id == "tine-piano"
     return fill(base,{"name":"Tine piano, model","slop":0,"player":50,"handling":20,"instrument":{"family":"model","id":"tine-piano","controls":{"hammer":64,"strike":64,"pickup":64,"ring":50,"tremolo":0,"touch":50,"level":90,"tune":0}}})

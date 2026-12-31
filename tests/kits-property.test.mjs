@@ -21,7 +21,6 @@ import {
   SongKit,
   StudioKit,
   VerifyKit,
-  VideoKit,
   isKitError,
 } from '../kits/index.mjs';
 
@@ -74,11 +73,6 @@ test('1. Exported constants across all kits are deeply frozen (cannot break inte
     EffectKit.EFFECT_LABS[0]?.front,
     ModKit.LFO_SHAPES,
     ModKit.MOD_SOURCES,
-    VideoKit.VIDEO_SPEC,
-    VideoKit.VIDEO_SPEC.presets,
-    VideoKit.VIDEO_SPEC.presets.classic,
-    VideoKit.VIDEO_MODES,
-    VideoKit.VIDEO_MODES[0],
     AtlasKit.MUSIC_SHELLS,
     ControlKit.HUES,
     RoomKit.ROOM_MATERIALS,
@@ -155,7 +149,7 @@ test('4. SongKit rejects odd values, sparse arrays, __proto__, and copies inputs
   assert.equal(frozenInput.blend.x, 0.25);
 });
 
-test('5. AudioKit and VideoKit reject wrong brands/types, NaN, huge counts, and post-dispose calls', async () => {
+test('5. AudioKit rejects wrong brands/types, NaN, huge counts, and post-dispose calls', async () => {
   assertKitThrows(() => AudioKit.analyzeBuffer(/** @type {Float32Array} */ (/** @type {unknown} */ ([0, 1])), new Float32Array(2)), 'INVALID_TYPE');
   assertKitThrows(() => AudioKit.createAudioEngine(/** @type {import('../kits/audio-kit/hosts.d.ts').AudioHost} */ (/** @type {unknown} */ ({}))), 'INVALID_TYPE');
   assertKitThrows(() => AudioKit.createMockHost({}, { sampleRate: NaN }), 'OUT_OF_RANGE');
@@ -174,16 +168,6 @@ test('5. AudioKit and VideoKit reject wrong brands/types, NaN, huge counts, and 
   await assertKitRejects(() => engine.start(), 'DISPOSED');
   assertKitThrows(() => engine.renderBlocks(1), 'DISPOSED');
 
-  const video = VideoKit.createVideoEngine({ call: (cmd, ...args) => [cmd, ...args] });
-  for (const bad of [NaN, Infinity, -Infinity, 0, -1, -0, Number.MAX_SAFE_INTEGER + 1]) {
-    assertKitThrows(() => video.setSize(bad, 200), 'OUT_OF_RANGE');
-  }
-  for (const bad of [NaN, Infinity, -Infinity]) {
-    assertKitThrows(() => video.renderFrame(bad), 'OUT_OF_RANGE');
-  }
-  video.dispose();
-  video.dispose(); // idempotent
-  assertKitThrows(() => video.renderFrame(0), 'DISPOSED');
 });
 
 test('6. InstrumentKit, EffectKit, ModKit, RoomKit, SPLKit, ModelKit, ControlKit, StudioKit, DocKit, VerifyKit reject odd values cleanly', async () => {

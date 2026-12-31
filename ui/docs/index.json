@@ -2299,11 +2299,11 @@
  {
   "name": "pictures",
   "title": "Pictures",
-  "about": "A picture is a drawing made by a script and shown in time with the song. This chapter covers the pictures of the Library, shapes that move, pictures from a formula, and the picture of an effect.",
+  "about": "Draw on a full-size sheet in VideoLab, or animate shapes from a script. Each clip sets the time when its picture appears.",
   "part": "studio",
   "group": "Pictures",
   "number": "2.36",
-  "cells": 8,
+  "cells": 4,
   "heads": [
    {
     "id": "purpose",
@@ -2321,10 +2321,6 @@
     "id": "drawing-the-notes-of-a-song",
     "text": "Drawing the notes of a song",
     "sub": 1
-   },
-   {
-    "id": "drawing-with-a-formula",
-    "text": "Drawing with a formula"
    },
    {
     "id": "the-picture-on-an-effect",
@@ -2348,15 +2344,29 @@
  {
   "name": "video",
   "title": "Video",
-  "about": "Video is the picture that goes with a song. It is made of scenes, which play one after another with the bars of the song. A script can also give the song a picture of its own, with four layers and cues.",
+  "about": "Video is the picture that goes with a song. It is made of scenes, which play one after another with the bars of the song.",
   "part": "studio",
   "group": "Pictures",
   "number": "2.37",
-  "cells": 11,
+  "cells": 2,
   "heads": [
    {
     "id": "purpose",
     "text": "Purpose"
+   },
+   {
+    "id": "videolab",
+    "text": "VideoLab"
+   },
+   {
+    "id": "signals-and-motion",
+    "text": "Signals and motion",
+    "sub": 1
+   },
+   {
+    "id": "words-lyrics-paint-and-motion",
+    "text": "Words, Lyrics, Paint and Motion",
+    "sub": 1
    },
    {
     "id": "the-editor-video",
@@ -2399,33 +2409,13 @@
     "text": "In SPL"
    },
    {
-    "id": "one-layer",
-    "text": "One layer",
+    "id": "a-camera-clip",
+    "text": "A camera clip",
     "sub": 1
    },
    {
-    "id": "two-layers",
-    "text": "Two layers",
-    "sub": 1
-   },
-   {
-    "id": "words",
-    "text": "Words",
-    "sub": 1
-   },
-   {
-    "id": "cues",
-    "text": "Cues",
-    "sub": 1
-   },
-   {
-    "id": "solid-shapes",
-    "text": "Solid shapes",
-    "sub": 1
-   },
-   {
-    "id": "a-film-of-three-shots",
-    "text": "A film of three shots",
+    "id": "a-second-layer",
+    "text": "A second layer",
     "sub": 1
    },
    {
@@ -5421,7 +5411,7 @@
   "part": "spl",
   "group": "Blocks and Programs",
   "number": "6.31",
-  "cells": 10,
+  "cells": 9,
   "heads": [
    {
     "id": "the-form-of-a-mangle",
@@ -5579,11 +5569,11 @@
  {
   "name": "spl-pictures",
   "title": "Picture programs",
-  "about": "A picture program is a script that draws on the video of a song. It uses one of two methods: shapes that move from place to place, or a formula that gives each pixel its color. The picture runs from the clock of the song, thirty frames a second.",
+  "about": "Use video.track to add layers from back to front. A clip plays for its length in beats. For a moving drawing, use a scene slot as the source. The drawing fills the layer. Change the layer’s size and position to leave space around it.",
   "part": "spl",
   "group": "Blocks and Programs",
   "number": "6.34",
-  "cells": 11,
+  "cells": 3,
   "heads": [
    {
     "id": "the-screen-and-the-layers",
@@ -5599,53 +5589,12 @@
     "sub": 1
    },
    {
-    "id": "solid-shapes",
-    "text": "Solid shapes"
-   },
-   {
     "id": "titles",
     "text": "Titles"
    },
    {
-    "id": "a-formula-for-each-pixel",
-    "text": "A formula for each pixel"
-   },
-   {
-    "id": "the-nodes",
-    "text": "The nodes",
-    "sub": 1
-   },
-   {
-    "id": "changing-the-picture-that-is-there",
-    "text": "Changing the picture that is there"
-   },
-   {
-    "id": "a-wipe",
-    "text": "A wipe"
-   },
-   {
-    "id": "controls-on-a-picture",
-    "text": "Controls on a picture"
-   },
-   {
-    "id": "backdrops",
-    "text": "Backdrops"
-   },
-   {
     "id": "change-one-clip",
     "text": "Change one clip"
-   },
-   {
-    "id": "limits",
-    "text": "Limits"
-   },
-   {
-    "id": "errors",
-    "text": "Errors"
-   },
-   {
-    "id": "related-topics",
-    "text": "Related topics"
    }
   ]
  },
@@ -10964,7 +10913,7 @@
  {
   "name": "lib-palettes",
   "title": "The palettes library",
-  "about": "The palettes library holds the eight color palettes of the video chip. A picture generator chooses one by its name.",
+  "about": "The palettes library holds eight sets of colors for drawings.",
   "part": "library",
   "group": "Libraries",
   "number": "7.85",
@@ -12829,7 +12778,7 @@
   "group": "Libraries",
   "number": "7.104",
   "path": "ref/lib-songs",
-  "cells": 32,
+  "cells": 33,
   "heads": [
    {
     "id": "setup",
@@ -12936,8 +12885,12 @@
     "text": "changes"
    },
    {
-    "id": "cue",
-    "text": "cue"
+    "id": "film-title",
+    "text": "film_title"
+   },
+   {
+    "id": "film-lyrics",
+    "text": "film_lyrics"
    },
    {
     "id": "lane-levels",
@@ -16720,12 +16673,12 @@
  {
   "name": "cmd-design",
   "title": "Design commands",
-  "about": "The design commands make instruments, sound effects, pictures, wipes and pattern changes from small parts joined by cables. A finished design belongs to the song.",
+  "about": "Design instruments, sound effects and pattern changes from small parts joined by cables. Each design belongs to the song.",
   "part": "library",
   "group": "Commands",
   "number": "7.138",
   "path": "ref/cmd-design",
-  "cells": 51,
+  "cells": 49,
   "heads": [
    {
     "id": "design-add",
@@ -16832,16 +16785,8 @@
     "text": "design.own"
    },
    {
-    "id": "design-palette",
-    "text": "design.palette"
-   },
-   {
     "id": "design-param",
     "text": "design.param"
-   },
-   {
-    "id": "design-pixel",
-    "text": "design.pixel"
    },
    {
     "id": "design-place",
@@ -19724,20 +19669,16 @@
  {
   "name": "cmd-motion",
   "title": "Motion commands",
-  "about": "The motion commands draw animated scenes for the video layers. A scene is a stage of 320 by 200 pixels with up to 16 shapes, and each shape moves between poses that are saved at keys on a timeline.",
+  "about": "The motion commands edit keyed shapes and paths in the drawing library.",
   "part": "library",
   "group": "Commands",
   "number": "7.151",
   "path": "ref/cmd-motion",
-  "cells": 27,
+  "cells": 24,
   "heads": [
    {
     "id": "motion-add",
     "text": "motion.add"
-   },
-   {
-    "id": "motion-air",
-    "text": "motion.air"
    },
    {
     "id": "motion-at",
@@ -19756,10 +19697,6 @@
     "text": "motion.ease"
    },
    {
-    "id": "motion-home",
-    "text": "motion.home"
-   },
-   {
     "id": "motion-key",
     "text": "motion.key"
    },
@@ -19770,10 +19707,6 @@
    {
     "id": "motion-keyremove",
     "text": "motion.keyRemove"
-   },
-   {
-    "id": "motion-layer",
-    "text": "motion.layer"
    },
    {
     "id": "motion-loop",
@@ -20060,20 +19993,16 @@
  {
   "name": "cmd-paint",
   "title": "Paint commands",
-  "about": "The paint commands draw the pictures that the video layers show. A picture is 320 by 200 pixels in 256 colors, and it can hold up to 64 frames for an animation.",
+  "about": "The paint commands edit brushes, palettes and animation frames in the drawing library.",
   "part": "library",
   "group": "Commands",
   "number": "7.154",
   "path": "ref/cmd-paint",
-  "cells": 71,
+  "cells": 72,
   "heads": [
    {
     "id": "paint-addframe",
     "text": "paint.addFrame"
-   },
-   {
-    "id": "paint-air",
-    "text": "paint.air"
    },
    {
     "id": "paint-beats",
@@ -20118,6 +20047,10 @@
    {
     "id": "paint-brushturn",
     "text": "paint.brushTurn"
+   },
+   {
+    "id": "paint-brushundo",
+    "text": "paint.brushUndo"
    },
    {
     "id": "paint-clear",
@@ -20268,12 +20201,20 @@
     "text": "paint.new"
    },
    {
+    "id": "paint-onion",
+    "text": "paint.onion"
+   },
+   {
     "id": "paint-opt",
     "text": "paint.opt"
    },
    {
     "id": "paint-palette",
     "text": "paint.palette"
+   },
+   {
+    "id": "paint-photo-disk",
+    "text": "paint.photo.disk"
    },
    {
     "id": "paint-photo-drop",
@@ -21861,7 +21802,7 @@
   "group": "Commands",
   "number": "7.162",
   "path": "ref/cmd-sound",
-  "cells": 40,
+  "cells": 30,
   "heads": [
    {
     "id": "morph-aimpoint",
@@ -21922,50 +21863,6 @@
    {
     "id": "rack-module",
     "text": "rack.module"
-   },
-   {
-    "id": "solid-add",
-    "text": "solid.add"
-   },
-   {
-    "id": "solid-amb",
-    "text": "solid.amb"
-   },
-   {
-    "id": "solid-cam",
-    "text": "solid.cam"
-   },
-   {
-    "id": "solid-camease",
-    "text": "solid.camEase"
-   },
-   {
-    "id": "solid-camkey",
-    "text": "solid.camKey"
-   },
-   {
-    "id": "solid-camkeyremove",
-    "text": "solid.camKeyRemove"
-   },
-   {
-    "id": "solid-data",
-    "text": "solid.data"
-   },
-   {
-    "id": "solid-grow",
-    "text": "solid.grow"
-   },
-   {
-    "id": "solid-import",
-    "text": "solid.import"
-   },
-   {
-    "id": "solid-light",
-    "text": "solid.light"
-   },
-   {
-    "id": "solid-spin",
-    "text": "solid.spin"
    },
    {
     "id": "sound-add",
@@ -23248,12 +23145,12 @@
  {
   "name": "cmd-video",
   "title": "Video commands",
-  "about": "The vid commands make the picture that plays with a song. Four layers are drawn one over the other, and cues in the sequence change what a layer shows from bar to bar.",
+  "about": "Picture tracks play timed clips through VideoLab. The film commands edit a sequence of scenes that a clip can show.",
   "part": "library",
   "group": "Commands",
   "number": "7.171",
   "path": "ref/cmd-video",
-  "cells": 146,
+  "cells": 40,
   "heads": [
    {
     "id": "film-add",
@@ -23380,504 +23277,40 @@
     "text": "film.words"
    },
    {
-    "id": "vid-a",
-    "text": "vid.a"
+    "id": "video-art",
+    "text": "video.art"
    },
    {
-    "id": "vid-aa",
-    "text": "vid.aa"
+    "id": "video-clip",
+    "text": "video.clip"
    },
    {
-    "id": "vid-backdrop",
-    "text": "vid.backdrop"
+    "id": "video-paint",
+    "text": "video.paint"
    },
    {
-    "id": "vid-blend",
-    "text": "vid.blend"
+    "id": "video-preset",
+    "text": "video.preset"
    },
    {
-    "id": "vid-boxad",
-    "text": "vid.boxAd"
+    "id": "video-route",
+    "text": "video.route"
    },
    {
-    "id": "vid-boxadd",
-    "text": "vid.boxAdd"
+    "id": "video-set",
+    "text": "video.set"
    },
    {
-    "id": "vid-boxbars",
-    "text": "vid.boxBars"
+    "id": "video-signal",
+    "text": "video.signal"
    },
    {
-    "id": "vid-boxbg",
-    "text": "vid.boxBg"
+    "id": "video-stage",
+    "text": "video.stage"
    },
    {
-    "id": "vid-boxcrawl",
-    "text": "vid.boxCrawl"
-   },
-   {
-    "id": "vid-boxduplicate",
-    "text": "vid.boxDuplicate"
-   },
-   {
-    "id": "vid-boxevery",
-    "text": "vid.boxEvery"
-   },
-   {
-    "id": "vid-boxfont",
-    "text": "vid.boxFont"
-   },
-   {
-    "id": "vid-boxkind",
-    "text": "vid.boxKind"
-   },
-   {
-    "id": "vid-boxlength",
-    "text": "vid.boxLength"
-   },
-   {
-    "id": "vid-boxlook",
-    "text": "vid.boxLook"
-   },
-   {
-    "id": "vid-boxmove",
-    "text": "vid.boxMove"
-   },
-   {
-    "id": "vid-boxmusic",
-    "text": "vid.boxMusic"
-   },
-   {
-    "id": "vid-boxpre",
-    "text": "vid.boxPre"
-   },
-   {
-    "id": "vid-boxrandom",
-    "text": "vid.boxRandom"
-   },
-   {
-    "id": "vid-boxremove",
-    "text": "vid.boxRemove"
-   },
-   {
-    "id": "vid-boxsecs",
-    "text": "vid.boxSecs"
-   },
-   {
-    "id": "vid-boxskip",
-    "text": "vid.boxSkip"
-   },
-   {
-    "id": "vid-boxtext",
-    "text": "vid.boxText"
-   },
-   {
-    "id": "vid-boxwipe",
-    "text": "vid.boxWipe"
-   },
-   {
-    "id": "vid-capture",
-    "text": "vid.capture"
-   },
-   {
-    "id": "vid-cart",
-    "text": "vid.cart"
-   },
-   {
-    "id": "vid-clip",
-    "text": "vid.clip"
-   },
-   {
-    "id": "vid-clipcat",
-    "text": "vid.clipCat"
-   },
-   {
-    "id": "vid-clipimport",
-    "text": "vid.clipImport"
-   },
-   {
-    "id": "vid-cliplength",
-    "text": "vid.clipLength"
-   },
-   {
-    "id": "vid-cliplicence",
-    "text": "vid.clipLicence"
-   },
-   {
-    "id": "vid-clipname",
-    "text": "vid.clipName"
-   },
-   {
-    "id": "vid-clipnote",
-    "text": "vid.clipNote"
-   },
-   {
-    "id": "vid-clippick",
-    "text": "vid.clipPick"
-   },
-   {
-    "id": "vid-clipremove",
-    "text": "vid.clipRemove"
-   },
-   {
-    "id": "vid-cliptest",
-    "text": "vid.clipTest"
-   },
-   {
-    "id": "vid-cliptitle",
-    "text": "vid.clipTitle"
-   },
-   {
-    "id": "vid-clipyear",
-    "text": "vid.clipYear"
-   },
-   {
-    "id": "vid-cueadd",
-    "text": "vid.cueAdd"
-   },
-   {
-    "id": "vid-cuebar",
-    "text": "vid.cueBar"
-   },
-   {
-    "id": "vid-cuebcol",
-    "text": "vid.cueBcol"
-   },
-   {
-    "id": "vid-cuebeats",
-    "text": "vid.cueBeats"
-   },
-   {
-    "id": "vid-cueborder",
-    "text": "vid.cueBorder"
-   },
-   {
-    "id": "vid-cuech",
-    "text": "vid.cueCh"
-   },
-   {
-    "id": "vid-cuedo",
-    "text": "vid.cueDo"
-   },
-   {
-    "id": "vid-cueplay",
-    "text": "vid.cuePlay"
-   },
-   {
-    "id": "vid-cueremove",
-    "text": "vid.cueRemove"
-   },
-   {
-    "id": "vid-cuerev",
-    "text": "vid.cueRev"
-   },
-   {
-    "id": "vid-cuesoft",
-    "text": "vid.cueSoft"
-   },
-   {
-    "id": "vid-cuetext",
-    "text": "vid.cueText"
-   },
-   {
-    "id": "vid-cuewipe",
-    "text": "vid.cueWipe"
-   },
-   {
-    "id": "vid-cuewords",
-    "text": "vid.cueWords"
-   },
-   {
-    "id": "vid-d",
-    "text": "vid.d"
-   },
-   {
-    "id": "vid-depth",
-    "text": "vid.depth"
-   },
-   {
-    "id": "vid-disk",
-    "text": "vid.disk"
-   },
-   {
-    "id": "vid-echo",
-    "text": "vid.echo"
-   },
-   {
-    "id": "vid-echomix",
-    "text": "vid.echoMix"
-   },
-   {
-    "id": "vid-env",
-    "text": "vid.env"
-   },
-   {
-    "id": "vid-eye",
-    "text": "vid.eye"
-   },
-   {
-    "id": "vid-fader",
-    "text": "vid.fader"
-   },
-   {
-    "id": "vid-findclip",
-    "text": "vid.findClip"
-   },
-   {
-    "id": "vid-font",
-    "text": "vid.font"
-   },
-   {
-    "id": "vid-fps",
-    "text": "vid.fps"
-   },
-   {
-    "id": "vid-from",
-    "text": "vid.from"
-   },
-   {
-    "id": "vid-fx",
-    "text": "vid.fx"
-   },
-   {
-    "id": "vid-gen",
-    "text": "vid.gen"
-   },
-   {
-    "id": "vid-generatorname",
-    "text": "vid.generatorName"
-   },
-   {
-    "id": "vid-independent",
-    "text": "vid.independent"
-   },
-   {
-    "id": "vid-join",
-    "text": "vid.join"
-   },
-   {
-    "id": "vid-kara",
-    "text": "vid.kara"
-   },
-   {
-    "id": "vid-karabars",
-    "text": "vid.karaBars"
-   },
-   {
-    "id": "vid-karafrom",
-    "text": "vid.karaFrom"
-   },
-   {
-    "id": "vid-karasing",
-    "text": "vid.karaSing"
-   },
-   {
-    "id": "vid-knob",
-    "text": "vid.knob"
-   },
-   {
-    "id": "vid-layer",
-    "text": "vid.layer"
-   },
-   {
-    "id": "vid-level",
-    "text": "vid.level"
-   },
-   {
-    "id": "vid-libcat",
-    "text": "vid.libCat"
-   },
-   {
-    "id": "vid-liblength",
-    "text": "vid.libLength"
-   },
-   {
-    "id": "vid-liblicence",
-    "text": "vid.libLicence"
-   },
-   {
-    "id": "vid-libname",
-    "text": "vid.libName"
-   },
-   {
-    "id": "vid-libnote",
-    "text": "vid.libNote"
-   },
-   {
-    "id": "vid-libpick",
-    "text": "vid.libPick"
-   },
-   {
-    "id": "vid-libput",
-    "text": "vid.libPut"
-   },
-   {
-    "id": "vid-libslot",
-    "text": "vid.libSlot"
-   },
-   {
-    "id": "vid-libtitle",
-    "text": "vid.libTitle"
-   },
-   {
-    "id": "vid-libyear",
-    "text": "vid.libYear"
-   },
-   {
-    "id": "vid-look",
-    "text": "vid.look"
-   },
-   {
-    "id": "vid-loopa",
-    "text": "vid.loopA"
-   },
-   {
-    "id": "vid-loopb",
-    "text": "vid.loopB"
-   },
-   {
-    "id": "vid-mangle",
-    "text": "vid.mangle"
-   },
-   {
-    "id": "vid-mute",
-    "text": "vid.mute"
-   },
-   {
-    "id": "vid-photopaint",
-    "text": "vid.photoPaint"
-   },
-   {
-    "id": "vid-photopick",
-    "text": "vid.photoPick"
-   },
-   {
-    "id": "vid-photoput",
-    "text": "vid.photoPut"
-   },
-   {
-    "id": "vid-ping",
-    "text": "vid.ping"
-   },
-   {
-    "id": "vid-place",
-    "text": "vid.place"
-   },
-   {
-    "id": "vid-preset",
-    "text": "vid.preset"
-   },
-   {
-    "id": "vid-prog",
-    "text": "vid.prog"
-   },
-   {
-    "id": "vid-pulse",
-    "text": "vid.pulse"
-   },
-   {
-    "id": "vid-r",
-    "text": "vid.r"
-   },
-   {
-    "id": "vid-random",
-    "text": "vid.random"
-   },
-   {
-    "id": "vid-render",
-    "text": "vid.render"
-   },
-   {
-    "id": "vid-rotx",
-    "text": "vid.rotX"
-   },
-   {
-    "id": "vid-roty",
-    "text": "vid.rotY"
-   },
-   {
-    "id": "vid-rotz",
-    "text": "vid.rotZ"
-   },
-   {
-    "id": "vid-s",
-    "text": "vid.s"
-   },
-   {
-    "id": "vid-savevariation",
-    "text": "vid.saveVariation"
-   },
-   {
-    "id": "vid-scan",
-    "text": "vid.scan"
-   },
-   {
-    "id": "vid-screen",
-    "text": "vid.screen"
-   },
-   {
-    "id": "vid-scrub",
-    "text": "vid.scrub"
-   },
-   {
-    "id": "vid-seed",
-    "text": "vid.seed"
-   },
-   {
-    "id": "vid-sel",
-    "text": "vid.sel"
-   },
-   {
-    "id": "vid-solo",
-    "text": "vid.solo"
-   },
-   {
-    "id": "vid-speed",
-    "text": "vid.speed"
-   },
-   {
-    "id": "vid-text",
-    "text": "vid.text"
-   },
-   {
-    "id": "vid-title",
-    "text": "vid.title"
-   },
-   {
-    "id": "vid-trails",
-    "text": "vid.trails"
-   },
-   {
-    "id": "vid-trig",
-    "text": "vid.trig"
-   },
-   {
-    "id": "vid-visible",
-    "text": "vid.visible"
-   },
-   {
-    "id": "vid-wide",
-    "text": "vid.wide"
-   },
-   {
-    "id": "vid-wipetry",
-    "text": "vid.wipeTry"
-   },
-   {
-    "id": "vid-wprog",
-    "text": "vid.wprog"
-   },
-   {
-    "id": "vid-x",
-    "text": "vid.x"
-   },
-   {
-    "id": "vid-y",
-    "text": "vid.y"
-   },
-   {
-    "id": "vid-zoom",
-    "text": "vid.zoom"
+    "id": "video-track",
+    "text": "video.track"
    },
    {
     "id": "related-topics",
@@ -25094,178 +24527,6 @@
   ]
  },
  {
-  "name": "words-pixel",
-  "title": "Picture program nodes",
-  "about": "Lists the nodes of a picture design, the boxes you wire together to give each pixel its color.",
-  "part": "library",
-  "group": "Words Inside Blocks",
-  "number": "7.179",
-  "path": "ref/words-pixel",
-  "cells": 0,
-  "heads": [
-   {
-    "id": "out",
-    "text": "OUT"
-   },
-   {
-    "id": "x",
-    "text": "X"
-   },
-   {
-    "id": "y",
-    "text": "Y"
-   },
-   {
-    "id": "width",
-    "text": "WIDTH"
-   },
-   {
-    "id": "height",
-    "text": "HEIGHT"
-   },
-   {
-    "id": "time",
-    "text": "TIME"
-   },
-   {
-    "id": "note",
-    "text": "NOTE"
-   },
-   {
-    "id": "speed",
-    "text": "SPEED"
-   },
-   {
-    "id": "seed",
-    "text": "SEED"
-   },
-   {
-    "id": "setting",
-    "text": "SETTING"
-   },
-   {
-    "id": "roll",
-    "text": "ROLL"
-   },
-   {
-    "id": "avg",
-    "text": "AVG"
-   },
-   {
-    "id": "number",
-    "text": "NUMBER"
-   },
-   {
-    "id": "add",
-    "text": "ADD"
-   },
-   {
-    "id": "sub",
-    "text": "SUB"
-   },
-   {
-    "id": "mult",
-    "text": "MULT"
-   },
-   {
-    "id": "scale",
-    "text": "SCALE"
-   },
-   {
-    "id": "div",
-    "text": "DIV"
-   },
-   {
-    "id": "mod",
-    "text": "MOD"
-   },
-   {
-    "id": "min",
-    "text": "MIN"
-   },
-   {
-    "id": "max",
-    "text": "MAX"
-   },
-   {
-    "id": "abs",
-    "text": "ABS"
-   },
-   {
-    "id": "less",
-    "text": "LESS"
-   },
-   {
-    "id": "pick",
-    "text": "PICK"
-   },
-   {
-    "id": "and",
-    "text": "AND"
-   },
-   {
-    "id": "or",
-    "text": "OR"
-   },
-   {
-    "id": "xor",
-    "text": "XOR"
-   },
-   {
-    "id": "shift",
-    "text": "SHIFT"
-   },
-   {
-    "id": "sin",
-    "text": "SIN"
-   },
-   {
-    "id": "dist",
-    "text": "DIST"
-   },
-   {
-    "id": "angle",
-    "text": "ANGLE"
-   },
-   {
-    "id": "ramp",
-    "text": "RAMP"
-   },
-   {
-    "id": "fit",
-    "text": "FIT"
-   },
-   {
-    "id": "hashmod",
-    "text": "HASHMOD"
-   },
-   {
-    "id": "hashlow",
-    "text": "HASHLOW"
-   },
-   {
-    "id": "hash",
-    "text": "HASH"
-   },
-   {
-    "id": "box2",
-    "text": "BOX2"
-   },
-   {
-    "id": "read",
-    "text": "READ"
-   },
-   {
-    "id": "wipe",
-    "text": "WIPE"
-   },
-   {
-    "id": "related-topics",
-    "text": "Related topics"
-   }
-  ]
- },
- {
   "name": "studios",
   "title": "Studios and rooms",
   "about": "A studio is a small instrument or desk with a screen of its own. It opens from the Library. Some studios hold a lesson in steps, and most of them work on a song of their own, which you can keep.",
@@ -26145,10 +25406,6 @@
    {
     "id": "effects",
     "text": "EFFECTS"
-   },
-   {
-    "id": "video",
-    "text": "VIDEO"
    },
    {
     "id": "rack",
@@ -27178,28 +26435,8 @@
     "text": "Video"
    },
    {
-    "id": "layer",
-    "text": "Layer",
-    "sub": 1
-   },
-   {
-    "id": "picture-effects",
-    "text": "Picture effects",
-    "sub": 1
-   },
-   {
-    "id": "cue",
-    "text": "Cue",
-    "sub": 1
-   },
-   {
-    "id": "variation",
-    "text": "Variation",
-    "sub": 1
-   },
-   {
-    "id": "clip",
-    "text": "Clip",
+    "id": "drawing-frames",
+    "text": "Drawing frames",
     "sub": 1
    },
    {

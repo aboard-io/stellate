@@ -1,19 +1,18 @@
-# KARAOKE AT THE MALL: the VSE-88's karaoke gamble, 1989. A number for the food court at closing time, D major at 96:
+# KARAOKE AT THE MALL. A number for the food court at closing time, D major at 96.
 # the band plays the tune through, a verse, the chorus, the goblins' break, a short verse, the chorus again, good night.
 # A small band (a rhythm box, a picked bass, a combo organ) under five of the card's singers, each a VOX LEAD with its
 # own voice: the POND TENOR has the tune, and his words are on his notes a syllable a note; the PRIMA SOW and LUTEFISK
 # sing his words in thirds and sixths in the chorus (SAME WORDS AS); the GOBLINS laugh in the gaps; a GHOST CHOIR holds
-# the chords. The picture is the karaoke: the tenor's lines over a neon grid, each syllable lit as it is sung, the
-# pitch bars over them, lasers on the drums in the chorus, the title wiped in and out by a heart.
+# the chords. The tenor's words appear over the city lights.
 # Run from an empty machine: node tools/spl.js ui/spl/songs/karaoke-mall.spl ui/songs/karaoke-mall.json
 use "songs"
 
-# (the score's words, n line kit drumbars bassline comp four pattern sing arp singer changes drums cue, are the
+# (the score's words, n line kit drumbars bassline comp four pattern sing arp singer changes drums, are the
 # songs library's: ui/spl/libraries/songs.spl)
 
 # the pattern shown sings track T's words: each note the syllable sounding there as it starts
 def samewords(t)
-  track.wordsFrom value=t + 1  # (0: its own; a track by its number from 1, as vid.from and vid.karaFrom)
+  track.wordsFrom value=t + 1  # (0: its own; a track by its number from 1)
 end
 
 # ---- the song
@@ -237,62 +236,19 @@ changes(4, 2)
 changes(5, 3)
 changes(9, 4)
 
-# ---- the picture (VSE-88): the karaoke over four channels
-# channel 4: a neon grid running to the horizon, its colours turned by the bass's notes
-vid.gen layer=3 value=9
-vid.preset layer=3 preset=1
-vid.fader layer=3 value=255
-vid.from layer=3 value=2
-# channel 3: lasers, added over the grid; they show only while the drums play them (the envelope on the drums' hits)
-vid.gen layer=2 value=13
-vid.preset layer=2 preset=3
-vid.blend layer=2 value=0
-vid.fader layer=2 value=200
-vid.from layer=2 value=1
-vid.env layer=2
-vid.a layer=2 value=1
-vid.d layer=2 value=8
-vid.s layer=2 value=90
-vid.r layer=2 value=10
-# channel 2: a mirror ball's stars, for the goblins' break
-vid.gen layer=1 value=4
-vid.preset layer=1 preset=3
-vid.blend layer=1 value=0
-vid.fader layer=1 value=255
-vid.from layer=1 value=7
-# channel 1: the title in neon script, keyed over the grid
-vid.gen layer=0 value=7
-vid.text layer=0 value="KARAOKE/AT THE MALL"
-vid.font layer=0 value=6
-vid.look layer=0 value=2
-vid.blend layer=0 value=4
-vid.fader layer=0 value=255
-vid.knob layer=0 knob=0 value=0
-vid.knob layer=0 knob=1 value=80
-# the karaoke: the tenor's lines, lit a syllable at a time, his notes as bars by pitch over them
-# (the seeds the four had when channel 4 was the top, before 43.2's turn: the same pictures)
-vid.seed layer=0 value=4
-vid.seed layer=1 value=3
-vid.seed layer=2 value=2
-vid.seed layer=3 value=1
-vid.kara
-vid.karaFrom value=4
-# the master: a soft screen, the lasers smeared a little, a swell every two beats
-vid.screen value=1
-vid.trails value=70
-vid.pulse value=2
-vid.depth value=16
-# the cues: the title out by a heart as the verse starts; lasers in for each chorus; the mirror ball for the break;
-# the title back for good night
-cue(0, 0, 0, 0, 1)
-cue(4, 0, 3, 91, 4)
-cue(12, 2, 2, 101, 2)
-cue(20, 2, 3, 20, 2)
-cue(20, 1, 2, 238, 4)
-cue(24, 1, 3, 238, 4)
-cue(28, 2, 2, 335, 2)
-cue(36, 2, 1, 20, 2)  # (the lasers cut as the title comes back: the two at once are more than the chip's frame)
-cue(36, 0, 2, 91, 4)
+# The city lights fold into a mirror ball during the break.
+video.track action="add" name="Lights"
+video.clip action="add" track=1 source="photo:city-at-night.png" length=152
+video.stage action="add" track=1 kind="echo"
+video.set address="vid.lab.1.stage.3.trails" value=0.7
+video.track action="add" name="Mirrors"
+video.clip action="add" track=4 source="photo:city-at-night.png" at=80 length=16
+video.stage action="add" track=4 kind="kaleidoscope"
+video.route track=4 target="vid.lab.4.stage.6.angle" by="beat" depth=0.1
+video.track action="add" name="Tenor"
+film_title(7, 0, 4, "KARAOKE AT THE MALL")
+film_title(7, 36, 2, "GOOD NIGHT")
+film_lyrics(7, 0, 38, 3)
 
 section.select section=0
-say f"KARAOKE AT THE MALL: {len(song.sections)} SECTIONS, {len(song.video.cues)} CUES"
+say f"KARAOKE AT THE MALL: {len(song.sections)} SECTIONS"

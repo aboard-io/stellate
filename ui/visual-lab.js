@@ -10,7 +10,7 @@ const sceneOf = thing => ({ bg: '#000000', bars: 4, layers: null, objects: [{ id
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), cap = s => { s = String(s).toLowerCase(); return s.charAt(0).toUpperCase() + s.slice(1); };
 const TOOLS = [['SCRATCH', 'visual-tool-scratch', 2], ['INK', 'visual-tool-ink', 4], ['CARMINE', 'visual-tool-carmine', 5], ['PUNCH', 'visual-tool-punch', 24]];
 /** the library's things that are a whole picture, on these shelves and in this order. The words that say them are the Video room's */
-const SHELVES = [['MOVING', 'visual-moving'], ['CLIP', 'visual-clips'], ['PHOTO', 'visual-photos'], ['VSE', 'visual-patterns'], ['DRAWN', 'visual-pictures-drawn'], ['SCENE', 'visual-scenes']];
+const SHELVES = [['MOVING', 'visual-moving'], ['CLIP', 'visual-clips'], ['PHOTO', 'visual-photos'], ['PATTERN', 'visual-patterns'], ['DRAWN', 'visual-pictures-drawn'], ['SCENE', 'visual-scenes']];
 
 function build(el, host) {
   const page = root.S88LabStore.page(ID, { moved: s => { st = s; if (!P.dragging) panel(); dirty = true; } }), quiet = root.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -128,11 +128,11 @@ function build(el, host) {
   const things = () => ({
     MOVING: () => root.S88MovingPictures.PICTURES.map(p => ({ id: p.id, name: p.name, thing: { ...st.thing, kind: 'MOVING', pic: p.id, name: p.name } })),
     CLIP: () => stock.filter(x => x.id.startsWith('CLIP:')).map(x => ({ id: x.id.slice(5), name: x.label })), PHOTO: () => stock.filter(x => x.id.startsWith('PHOTO:')).map(x => ({ id: x.id.slice(6), name: x.label })),
-    VSE: () => stock.filter(x => x.id.startsWith('VSE:')).map(x => ({ id: x.id.slice(4), name: x.label })),
+    PATTERN: () => stock.filter(x => x.id.startsWith('PATTERN:')).map(x => ({ id: x.id.slice(4), name: x.label })),
     DRAWN: () => (host.getPictures?.() || []).map(p => ({ id: p.id, name: cap(p.name), go: () => drawn(p) })),
     SCENE: () => (root.S88Video.project()?.scenes || []).map((s, i) => ({ id: s.id, name: cap(s.name || msg('visual-scene') + ' ' + (i + 1)) })),
   });
-  const OF = { MOVING: 'pic', CLIP: 'clip', PHOTO: 'photo', VSE: 'gen', SCENE: 'scene' };
+  const OF = { MOVING: 'pic', CLIP: 'clip', PHOTO: 'photo', PATTERN: 'gen', SCENE: 'scene' };
   async function drawn(p) { const clip = await up.S88DawVideo.clipOf(up.S88Surface.page.g, p); if (clip && !gone) page.run('source', { thing: { kind: 'CLIP', clip: clip.clip, name: cap(p.name), tapePrint: clip.tapePrint, clipLook: clip.clipLook, fit: clip.fit } }); }
   const file = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: async () => {
     const f = file.files[0]; file.value = ''; if (!f) return;

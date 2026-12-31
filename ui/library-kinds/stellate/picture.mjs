@@ -1,4 +1,4 @@
-// Motion drawings, title cards and pixel designs. Palette entries have four bits per channel. MIT
+// Motion drawings with four bits per palette channel. MIT
 import { script } from './spl.mjs';
 import { command, count, join, list, names, sheet, word } from './common.mjs';
 import { controls } from './graph.mjs';
@@ -8,21 +8,6 @@ const shapes = new Map([
   ['box', 'Box'], ['disc', 'Disc'], ['paper', 'Polygon'], ['strap', 'Strip'], ['bands', 'Bands'],
   ['ribbons', 'Ribbons'], ['fittedheadline', 'Headline'], ['fittedline', 'Text'], ['lettering', 'Letters']
 ]);
-
-// Four stops of each named palette in ui/spl/libraries/palettes.spl, in ROM order.
-const stops = [
-  ['FIRE', '000 A00 F80 FF8'], ['ICE', '003 06C 8EF FFF'], ['ACID', '020 0F2 F0F 60A'],
-  ['MONO', '000 444 AAA FFF'], ['SUNSET', '213 926 F73 FD6'], ['RAINBOW', 'F00 FF0 0F4 08F'],
-  ['MIAMI', '205 F2A 2EE FFF'], ['EARTH', '210 652 9A4 EDA']
-];
-
-/** @param {any} id */
-function namedPalette(id) {
-  const row = Number.isInteger(id) ? stops[id - 1] : stops.find(([name]) => name === id);
-  if (!row) return null;
-  const colors = row[1].split(' ').map((hex, i) => [word(i + 1), '#' + hex.replace(/./g, '$&$&')]);
-  return { name: row[0], colors };
-}
 
 /** @param {any} entries */
 function palette(entries) {
@@ -40,26 +25,19 @@ function palette(entries) {
 /** @param {import('./common.mjs').File} file */
 export function read({text}) {
   const s = script(text);
-  const pixel = command(s, 'design.pixel')?.sets;
   const motion = command(s, 'motion.new')?.sets;
-  const card = command(s, 'vid.title')?.sets;
-  if (!pixel && !motion && !card) return null;
+  if (!motion) return null;
   const lines = new Set();
   for (const {word: id, args, sets} of s.commands) {
     if (shapes.has(id)) lines.add(shapes.get(id));
     if (id === 'caption') lines.add(join(['Caption', args[0]], ' · '));
-    if (id === 'motion.add' || id === 'solid.add') {
+    if (id === 'motion.add') {
       lines.add(join([sets.kind, sets.chart, sets.text], ' · '));
     }
   }
-  const knobs = controls(s);
-  const colors = namedPalette(pixel?.palette) || palette(motion?.palette);
-  return sheet(s.meta.title || pixel?.name || card?.text, s.meta.about, [
-    ['Gallery', s.meta.gallery], ['Loop', count(motion?.bars, 'bars')],
-    ['Palette', !colors && pixel?.palette],
-    ['Text', card?.text], ['Font', card?.font], ['Look', card?.look]
+  return sheet(s.meta.title || motion.name, s.meta.about, [
+    ['Gallery', s.meta.gallery], ['Loop', count(motion.bars, 'bars')]
   ], [
-    colors, panel(s), knobs || names('Knobs', list(pixel?.knobs)),
-    names('Drawing', [...lines])
+    palette(motion.palette), panel(s), controls(s), names('Drawing', [...lines])
   ]);
 }

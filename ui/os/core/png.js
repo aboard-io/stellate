@@ -189,6 +189,55 @@ P.chunks = png => {
 };
 
 // ======================================================================= the song in and out
+// The document stores synchronous, random-access indexed frames. For
+// the disk only, deflate the bytes before base64 and store a repeated
+// exposure once. Do this before even the first JSON copy of the song.
+P.packFrames=async song=>{
+  if(!song.drawings) return song;
+  const clips=song.drawings.clips.slice(),seen=new Map();
+  for(const [i,c] of clips.entries()){
+    if(!c?.fd) continue;
+    const fd=[];
+    for(const frame of c.fd){
+      if(seen.has(frame)) fd.push('@'+seen.get(frame));
+      else{
+        seen.set(frame,seen.size);
+        const raw=frame.startsWith('~');
+        const bytes=P.fromB64(raw?frame.slice(1):frame);
+        fd.push((raw?'!~':'!')+P.toB64(await P.deflate(bytes)));
+      }
+    }
+    clips[i]={...c,fd};
+  }
+  return {...song,drawings:{...song.drawings,clips}};
+};
+/** @param {string} json */
+async function unpackFrames(json){
+  if(!json.includes('"drawings"') || !json.includes('"fd":["!')) return json;
+  /** @type {RawSong} */
+  const song=JSON.parse(json);
+  /** @type {string[]} */
+  const seen=[];
+  let count=0;
+  for(const c of song.drawings?.clips||[]){
+    if(!c?.fd) continue;
+    for(const [i,value] of c.fd.entries()){
+      if(++count>64) throw Error('Too many painting frames');
+      if(value.startsWith('@')){
+        const old=seen[Number(value.slice(1))];
+        if(old==null) throw Error('Missing painting frame');
+        c.fd[i]=old;
+      }else if(value.startsWith('!')){
+        const raw=value.startsWith('!~');
+        const b=await P.inflate(P.fromB64(value.slice(raw?2:1)));
+        if(b.length>1920*1080*2) throw Error('Oversized painting frame');
+        const frame=(raw?'~':'')+P.toB64(b);
+        c.fd[i]=frame;seen.push(frame);
+      }
+    }
+  }
+  return JSON.stringify(song);
+}
 // samples: [{name, rate, root, pcm: Int16Array}] (the user's own); returns the PNG bytes
 P.exportSong = async (song, M, samples = []) => {
   const json = te.encode(typeof song === 'string' ? song : JSON.stringify(song));
@@ -237,7 +286,7 @@ P.importSong = async png => {
       samples.push({ name, rate, root, pcm: new Int16Array(raw.buffer, raw.byteOffset, raw.byteLength >> 1) });
     }
   }
-  return { json, samples };
+  return { json:await unpackFrames(json), samples };
 };
 // The final shorts are counted once. While importing one file the engine
 // borrows its base64 JSON and decodes into 8192-frame blocks. Publishing

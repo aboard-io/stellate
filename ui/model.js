@@ -80,7 +80,6 @@ M.MEMORY = {
   rom: { at: 0x000000, size: 1 << 20 },      // DMAOS ROM, 1 MB
   ram: { at: 0x100000, size: 8 << 20 },      // RAM, 8 MB, eight banks of 1 MB
   vram: { at: 0xA00000, size: 640 << 10 },   // the VDP-88's framebuffer: 1024 x 640, a byte a pixel
-  vse: { at: 0xC00000, size: 512 << 10 },    // the VSE-88's video RAM (spec 43.1; src/vse88 VRAM_BYTES)
   get sampleRom() { return (M.BUDGET && M.BUDGET.rom) || 0; }, // 0: the size of the sample library as loaded (samples.wav)
   get sampleRam() { const B = M.BUDGET, l = M.song && M.song.limits; return !B ? 0 : l && l.memory ? l.memory * 1024 : B.ram; },
 };
@@ -334,7 +333,7 @@ const admissionRows = [
   ["mallet pos, strike posY, tube posZ, decay damp 0 100, noise snap 0 100, level patch.level, expression patch.player 0 100, tuning fine -50 50","celesta 64:64:64:50:50:90:50:0 model STRUCK 10, marimba 64:64:64:50:50:90:50:0 model STRUCK 6, gyil 45:64:64:50:50:90:50:0 model STRUCK 6, bell-plate 90:30:0:20:0:90:0:0 model PHYS 3, steel-disc 100:20:0:15:0:90:0:0 model PHYS 6 PHYS"],
   ["mallet pos, strike posY, tube posZ, decay damp 0 100, noise snap 0 100, expression patch.player 0 100, tuning fine -50 50, motor cons 0 100","vibraphone 64:64:64:50:50:50:0:0 model STRUCK 7"],
   ["strike pos, pressure posZ, roll snap 0 100, velocity vel 0 100, expression patch.player 0 100, tuning fine -50 50, level patch.level, pan pan -64 64","melodic-tom 72:0:0:0:50:0:90:0 drums PHYS 45"],
-  ["hammer pos, strike posY, stiffness posZ, ring damp 5 95, spread cons 0 75, knock snap 0 68, touch patch.player 0 100, tune fine -50 50","upright-piano 64:64:64:50:0:50:50:0 model STRUCK 16, honky-tonk-piano 82:60:64:50:42:62:50:0 model STRUCK 16"],
+  ["hammer pos, strike posY, stiffness posZ, ring damp 5 95, spread detune 0 75, knock snap 0 68, touch patch.player 0 100, tune fine -50 50","upright-piano 64:64:64:50:0:50:50:0 model PIANO 2, honky-tonk-piano 82:60:64:50:42:62:50:0 model PIANO 2"],
   ["hammer pos, strike posY, stiffness posZ, ring damp 5 95, knock snap 0 68, touch patch.player 0 100, level patch.level 45 110, tune fine -50 50","electric-grand 64:64:64:50:50:50:90:0 model STRUCK 5"],
   ["hammer pos, strike posY, pickup posZ, ring damp 5 95, tremolo cons 0 100, touch patch.player 0 100, level patch.level 45 110, tune fine -50 50","tine-piano 64:64:64:50:0:50:90:0 model STRUCK 0, reed-piano 64:64:64:50:0:50:90:0 model STRUCK 1, pluck-reed-piano 64:64:64:50:0:50:90:0 model STRUCK 2"],
   ["quill pos, pluck posY, stiffness posZ, ring damp 5 95, octave cons 0 100, knock snap 0 68, touch patch.player 0 100, tune fine -50 50","harpsichord 64:64:64:50:0:50:50:0 model STRUCK 4"],
@@ -639,8 +638,6 @@ M.DESTS = (() => {
   V('FILTER SHAPE', 'FILTER', 'lin', 0, 127, 0, 0, 'SHAPE'); // (section 50; appended, as the engine's)
   T('TRACK AZIMUTH', -180, 180); T('TRACK ELEVATION', -90, 90); T('TRACK DISTANCE', 0.5, 50); // (PLACE, section 67; appended, as the engine's)
   for (let i = 1; i <= 3; ++i) for (let q = 5; q <= 16; ++q) row('INSERT ' + i + ' P' + q, 'INSERTS', 'track', 'lin', 0, 100, 0, 0, 'USER'); // (spec 73: a USER insert's P5..P16; appended, as the engine's)
-  // VIDEO (appended, as the engine's): the VSE-88's channels moved by the routes and lanes, an offset from each one's own value
-  for (let ch = 1; ch <= 4; ++ch) for (const [p, r] of /** @type {[string, number][]} */ ([['FADER', 255], ['ZOOM', 512], ['X', 320], ['Y', 200], ['ROT X', 360], ['ROT Y', 360], ['ROT Z', 360], ['SPEED', 128]])) row('VID ' + ch + ' ' + p, 'VIDEO', 'track', 'lin', -r, r, 0, 0, '');
   // (docs/CUBE.md part two; appended, as the engine's) a cube operator's ORIGIN, moved apart from its point
   for (let k = 0; k < 4; ++k) for (const a of 'XYZ') row('OP ' + 'ABCD'[k] + ' ORIGIN ' + a, 'OP ' + 'ABCD'[k], 'voice', 'lin', -127, 127, 0, 0, a === 'X' ? 'TABLE' : 'CUBE'); // (Y and Z heard on a cube, as TABLE Y and Z)
   // NEURON's patch matrix (appended, as the engine's): how much of one operator reaches another, on a connection the patch has

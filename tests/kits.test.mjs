@@ -1,4 +1,4 @@
-// Comprehensive Node + Real Browser ESM test suite for Stellate 88's 26-Kit SDK.
+// Comprehensive Node + Real Browser ESM test suite for Stellate 88's 25-Kit SDK.
 // Verifies imports, zero globalThis.S88 side effects, command-graph proofs,
 // Studio Templates + real library.json refs + zero-warning SPL, DocKit barrel resolution,
 // real 48 kHz WASM rendering (+ sample banks), and live headless Chromium zero-build ESM loading.
@@ -26,7 +26,6 @@ const {
   ModelKit,
   EffectKit,
   ModKit,
-  VideoKit,
   AtlasKit,
   ControlKit,
   RoomKit,
@@ -35,12 +34,12 @@ const {
   VerifyKit,
 } = SDK;
 
-// 1. Umbrella & all 26 kits import cleanly in Node without touching globalThis.S88
-test('1. all 26 kits import cleanly in Node without globalThis.S88', async () => {
+// 1. Umbrella & all 25 kits import cleanly in Node without touching globalThis.S88
+test('1. all 25 kits import cleanly in Node without globalThis.S88', async () => {
   assert.equal(globalThis.S88, undefined, 'importing kits must not create globalThis.S88');
-  assert.equal(SDK.KIT_IDS.length, 26);
+  assert.equal(SDK.KIT_IDS.length, 25);
   const manifest = await SDK.loadManifest();
-  assert.equal(manifest.kits.length, 26);
+  assert.equal(manifest.kits.length, 25);
   for (const id of SDK.KIT_IDS) {
     const mod = await import(`../kits/${id}/index.mjs`);
     assert.ok(Object.keys(mod).length > 0, `${id} has exports`);
@@ -350,26 +349,6 @@ test('10. SPLKit createSplHost, compileSplStudioToAtlas, and async loadSplSpec',
 
   const spec = await SPLKit.loadSplSpec();
   assert.ok(spec === null || typeof spec === 'object');
-});
-
-// 11. VideoKit
-test('11. VideoKit exports 10 VIDEO_MODES and createVideoEngine facade', async () => {
-  assert.equal(VideoKit.VIDEO_MODES.length, 10);
-  /** @type {unknown[][]} */
-  const calls = [];
-  const ve = VideoKit.createVideoEngine({
-    call: async (cmd, ...args) => {
-      calls.push([cmd, ...args]);
-      return true;
-    },
-  });
-  await ve.setMode('plasma');
-  await ve.setSize(320, 200);
-  await ve.renderFrame(1.5);
-  assert.equal(calls.length, 3);
-  assert.deepEqual(calls[0], ['setMode', 'plasma']);
-  assert.deepEqual(calls[1], ['setSize', 320, 200]);
-  assert.deepEqual(calls[2], ['renderFrame', 1.5]);
 });
 
 // 12. AtlasKit
@@ -781,8 +760,8 @@ test('18. real headless Chromium imports /kits/index.mjs with zero errors and wo
     const res = await page.evaluate(() => window.__KIT_RES);
     assert.equal(res.ok, true, res.error || 'browser ESM check failed');
     assert.equal(res.s88Global, true, 'browser must not create globalThis.S88');
-    assert.equal(res.kitIds, 26);
-    assert.equal(res.manifestKits, 26);
+    assert.equal(res.kitIds, 25);
+    assert.equal(res.manifestKits, 25);
     assert.equal(res.consoles, 28);
     assert.equal(res.mics, 6);
     assert.equal(res.templates, 6);

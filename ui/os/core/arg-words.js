@@ -58,10 +58,9 @@ const OWN = {
   'free.i': 'note', 'free.k': 'clip', 'audio.join.j': 'next', 'audio.edit.op': 'what', 'free.noteEdit.note': 'settings', 'auto.preset.k': 'cycles', 'auto.repeat.k': 'cycles',
   'studio.keys.k': 'keyboard', 'midi.p': 'port', 'midi.move.v': 'value', 'io.midi.set.mpe': 'expression', 'words.voices.hum': 'under',
   // pictures
-  'vid.preset.k': 'preset', 'vid.knob.j': 'knob', 'vid.box.n': 'item', 'vid.photoPick.k': 'photo', 'vid.artPick.k': 'picture',
   'paint.colour.k': 'colour', 'paint.k': 'cycle', 'paint.swap.a': 'from', 'paint.swap.b': 'to', 'paint.stroke.fg': 'colour', 'paint.gun.gun': 'channel',
-  'motion.key.s': 'size', 'motion.key.r': 'turn', 'motion.key.rx': 'turnX', 'motion.key.ry': 'turnY', 'motion.key.p': 'along', 'motion.key.g': 'grow',
-  'motion.add.n': 'count', 'solid.add.n': 'count', 'solid.light.n': 'light', 'film.add.i': 'at', 'film.set.set': 'settings',
+  'motion.key.s': 'size', 'motion.key.r': 'turn', 'motion.key.p': 'along',
+  'motion.add.n': 'count', 'film.add.i': 'at', 'film.set.set': 'settings',
   // DESIGN
   'design.instrument.k': 'voice', 'design.net.k': 'voice', 'design.control.k': 'knob', 'design.knob.k': 'knob', 'design.setting.k': 'setting',
   'design.dial.cap': 'cap', 'design.case.hp': 'width', 'design.signal.n': 'signal', 'design.preview.k': 'note', 'design.preview.note': 'pitch', 'design.studioPiece.k': 'piece',
@@ -86,8 +85,6 @@ const OWN = {
 for (const id of ['headKind', 'headAt', 'headLevel', 'headPan', 'headState', 'headSet', 'clean']) OWN['room.tape.' + id + '.k'] = 'head';
 for (const id of ['speakerMove', 'speakerLevel', 'speakerTake', 'speakerTurn']) OWN['room.air.' + id + '.k'] = 'speaker';
 for (const id of ['micMove', 'micLevel', 'micTake']) OWN['room.air.' + id + '.k'] = 'mic';
-for (const id of ['Pick', 'Note', 'Name', 'Title', 'Year', 'Cat', 'Licence']) OWN['vid.lib' + id + '.k'] = 'film';
-for (const id of ['Duplicate', 'Remove', 'Move', 'Skip', 'Bg', 'Pre', 'Random', 'Kind', 'Ad', 'Font', 'Look', 'Text', 'Crawl', 'Music', 'Secs', 'Length', 'Bars', 'Every', 'Wipe']) OWN['vid.box' + id + '.n'] = 'item';
 
 const long = (/** @type {string} */ k) => k.length > 1 && !(k in ANY) || k === 'x' || k === 'y';
 /** @type {Map<string, Map<string, string>>} */ const words = new Map();

@@ -2516,16 +2516,6 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     if (rsrc < 0 || rsrc >= S.nTracks) remixer.process(mainL, mainR, n, clk); // ---- DSP-88 REMIX hook: on the master
     st.remix = remixer.status();
     st.stutter = remixer.active();
-    { // VIDEO's destinations: nothing here to move, the picture's to add (the status's vidMod)
-        static const int dVid = mixDest("VID 1 FADER");
-        st.vidModOn = false;
-        for (int i = 0; i < 32; ++i) {
-            float v = 0;
-            if (dVid > 0) for (int t = 0; t < S.nTracks; ++t) if (S.tracks[size_t(t)].genT) v += tmove(t, dVid + i, 0.f);
-            st.vidMod[i] = v;
-            st.vidModOn = st.vidModOn || v != 0;
-        }
-    }
     const bool mWatch = tapBank.masterWatched();
     const TapPlace mPl { TAP_PLACE_MASTER, 0, -1 };
     TapGrSink* mSink = nullptr;

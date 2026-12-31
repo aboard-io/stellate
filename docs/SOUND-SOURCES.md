@@ -11,7 +11,7 @@ How a sound is made:
 - **network openly**: legacy neural instrument card openly labeled neural (`neural9-morph.bin`).
 - **samples**: recorded PCM sample bank, wavetable bank, or shipped audio recording.
 
-Summary: **381** shipped sound rows — **307** clean (153 pure physics, 154 open cited sources), **74** on the open list (37 not open / must be redone, 22 not cited or license unknown, 15 own terms).
+Summary: **382** shipped sound rows — **308** clean (155 pure physics, 153 open cited sources), **74** on the open list (37 not open / must be redone, 22 not cited or license unknown, 15 own terms).
 
 [Keys and organs](#keys-and-organs) · [Mallets and bells](#mallets-and-bells) · [Plucked strings](#plucked-strings) · [Bowed strings](#bowed-strings) · [Brass](#brass) · [Reeds and pipes](#reeds-and-pipes) · [Voice and singing](#voice-and-singing) · [Drums and percussion](#drums-and-percussion) · [Synths, hybrids, and sound effects](#synths-hybrids-and-sound-effects) · [Sample banks and shipped recordings](#sample-banks-and-shipped-recordings) · [Shared player and gesture layers](#shared-player-and-gesture-layers) · [Open-source tools and libraries](#open-source-tools-and-libraries) · [Source register](#source-register) · [Not recorded in registers](#not-recorded-in-registers) · [Open list](#open-list)
 
@@ -22,7 +22,7 @@ Summary: **381** shipped sound rows — **307** clean (153 pure physics, 154 ope
 | Acoustic Grand Piano (GM 0, `concert-grand`) | physics fitted to recordings | [Open Well-Tempered Clavier](https://archive.org/details/bach-well-tempered-clavier-book-1) (Kimiko Ishizaka, year: not recorded, Public Domain Mark 1.0); [FluidR3 GM](http://deb.debian.org/debian/pool/main/f/fluid-soundfont/fluid-soundfont_3.1.orig.tar.gz) (Frank Wen, 2000–2002, 2008, MIT); [Open Goldberg](https://archive.org/details/cassetteur-open-goldberg-v1) (Kimiko Ishizaka, year: not recorded, CC0 1.0); [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) (University of Iowa Electronic Music Studios, 2001, 2011, 2013 and other sessions, “may be downloaded and used for any projects, without restrictions”); [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) (Alexander Holm, year: not recorded, CC BY 3.0); [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (Versilian Studios LLC, year: not recorded, CC0 1.0) | None |
 | Bright Acoustic Piano (GM 1) | physics fitted to recordings | [Open Well-Tempered Clavier](https://archive.org/details/bach-well-tempered-clavier-book-1) (Kimiko Ishizaka, year: not recorded, Public Domain Mark 1.0); [FluidR3 GM](http://deb.debian.org/debian/pool/main/f/fluid-soundfont/fluid-soundfont_3.1.orig.tar.gz) (Frank Wen, 2000–2002, 2008, MIT); [Open Goldberg](https://archive.org/details/cassetteur-open-goldberg-v1) (Kimiko Ishizaka, year: not recorded, CC0 1.0); [Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) (University of Iowa Electronic Music Studios, 2001, 2011, 2013 and other sessions, “may be downloaded and used for any projects, without restrictions”); [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) (Alexander Holm, year: not recorded, CC BY 3.0); [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (Versilian Studios LLC, year: not recorded, CC0 1.0) | None |
 | Electric Grand Piano (GM 2, `electric-grand`) | physics fitted to recordings | [CP80, Wurlitzer EP200 and Pianet T](https://github.com/sfzinstruments/GregSullivan.E-Pianos) (Greg Sullivan, year: not recorded, CC BY 3.0) | None |
-| Honky-tonk Piano (GM 3, `honky-tonk-piano`) | physics fitted to recordings | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (Versilian Studios LLC, year: not recorded, CC0 1.0); [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) (Versilian Studios, Sam Gossner and Simon Dalzell, 2016, CC0 1.0) | None |
+| Honky-tonk Piano (GM 3) | physics fitted to recordings | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (Versilian Studios LLC, year: not recorded, CC0 1.0); [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) (Versilian Studios, Sam Gossner and Simon Dalzell, 2016, CC0 1.0) | None |
 | Electric Piano 1 (GM 4, `tine-piano`) | physics fitted to recordings | [jRhodes3d](https://github.com/sfzinstruments/jlearman.jRhodes3d) (Jeff Learman, circa 2006, CC BY 4.0) | None |
 | Electric Piano 2 (GM 5) | physics | None (synthesis only) | None |
 | Harpsichord (GM 6, `harpsichord`) | physics fitted to recordings | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (Versilian Studios LLC, year: not recorded, CC0 1.0) | None |
@@ -37,7 +37,7 @@ Summary: **381** shipped sound rows — **307** clean (153 pure physics, 154 ope
 | Tango Accordion (GM 23, `bandoneon`) | physics | not recorded | Not cited (inherited tuning source not recorded) |
 | `clavi` (SPL) | physics | None (synthesis only) | None |
 | `flutepiano` (SPL) | physics | None (synthesis only) | None |
-| `upright-piano` (SPL) | physics fitted to recordings | [`vcsl`](#source-register), [`vsco`](#source-register) | None |
+| `upright-piano` (SPL) | physics | None (synthesis only) | None |
 | `pluck-reed-piano` (SPL) | physics fitted to recordings | [`greg`](#source-register) | None |
 | `reed-piano` (SPL) | physics fitted to recordings | [`greg`](#source-register) | None |
 | `tonewheel-organ` (SPL) | physics | None (synthesis only) | None |
@@ -413,6 +413,7 @@ Summary: **381** shipped sound rows — **307** clean (153 pure physics, 154 ope
 | Gunshot (GM 127, `gunshot`) | physics | None (synthesis only) | None |
 | `folds` (SPL) | physics | None (synthesis only) | None |
 | `gm-128` (SPL) | physics | None (synthesis only) | None |
+| `honky-tonk-piano` (SPL) | physics | None (synthesis only) | None |
 | `bowed-fm-bell` (SPL) | physics | None (synthesis only) | None |
 | `magnetic-rain-plate` (SPL) | physics | None (synthesis only) | None |
 | `sub-organ-brass` (SPL) | physics | None (synthesis only) | None |
@@ -519,7 +520,6 @@ Generated from `credits.json`. Full license texts and media notices live in [Ope
 | [Blender](https://github.com/blender/blender) | GPL-3.0-or-later | build | Renders 3D hardware parts and shapes the grand piano case mesh. |
 | [FFmpeg](https://ffmpeg.org/) | LGPL-2.1-or-later | build | Encodes archive video clips and decodes reference audio offline. |
 | [libwebp](https://developers.google.com/speed/webp) | BSD-3-Clause | build | Compresses rendered control art and thumbnails to WebP. |
-| [stb (stb_truetype.h)](https://github.com/nothings/stb) | MIT OR Unlicense | build | Rasterizes outline fonts into the baked video type ROM. |
 | [music21](https://github.com/cuthbertLab/music21) | BSD-3-Clause | build | Converts study MIDI and MusicXML scores into SPL measures. |
 | [NumPy](https://numpy.org/) | BSD-3-Clause | build, training | Computes array math for sample banks, wave tables, and acoustic fitting. |
 | [SciPy](https://scipy.org/) | BSD-3-Clause | build, training | Provides signal processing and optimization for instrument fitting. |

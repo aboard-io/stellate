@@ -1,13 +1,11 @@
 # CHANNEL 88 SIGN-OFF: closing time at a cable station, 1990. The station's song, in the station's key (C major, 100):
 # the ident, the announcer's verse, the forecast as a chorus, a word from the sponsor, the forecast again, good night.
 # Eight tracks: drums, bass, a pad, bells, a flute lead, orchestra hits and two singers (the BREATHER announces, COCAINE
-# has the weather), each through one of the disk's effects that were obviously bad in retrospect. The VSE-88 plays the
-# station's picture: the test card, the globe turning to the pad's chords, the station's name in chrome, the
-# announcer's words as a lower third, the forecast as karaoke, each change a wipe on its bar.
+# has the weather). The station card gives way to the forecast and the words follow the singers.
 # Run from an empty machine: node tools/spl.js ui/spl/songs/channel-88.spl ui/songs/channel-88.json
 use "songs"
 
-# (the score's words, n line kit drumbars bassline comp four pattern sing arp singer changes drums cue, are the
+# (the score's words, n line kit drumbars bassline comp four pattern sing arp singer changes drums, are the
 # songs library's: ui/spl/libraries/songs.spl)
 
 # ---- the song
@@ -212,67 +210,21 @@ changes(4, 2)
 changes(5, 3)
 changes(8, 2)
 
-# ---- the picture (VSE-88): four channels, the cues on the sections' bars
-# channel 4: the test card, as the station opens and through the sponsor's break
-vid.gen layer=3 value=0
-vid.preset layer=3 preset=1
-vid.fader layer=3 value=255
-# channel 3: the globe of the news, its colours turned by the pad's chords
-vid.gen layer=2 value=11
-vid.preset layer=2 preset=1
-vid.fader layer=2 value=255
-vid.blend layer=2 value=0
-vid.from layer=2 value=3
-# channel 2: the station's name in chrome, keyed over, in at the ident and at good night
-vid.gen layer=1 value=7
-vid.text layer=1 value="CHANNEL 88/SIGN-OFF"
-vid.font layer=1 value=1
-vid.look layer=1 value=0
-vid.blend layer=1 value=4
-vid.fader layer=1 value=255
-vid.knob layer=1 knob=0 value=0
-vid.knob layer=1 knob=1 value=90
-# channel 1: the announcer's words as he sings them, a lower third (no text of its own: what its track sings)
-vid.gen layer=0 value=7
-vid.preset layer=0 preset=3
-vid.font layer=0 value=4
-vid.look layer=0 value=3
-vid.blend layer=0 value=4
-vid.fader layer=0 value=255
-vid.from layer=0 value=7
-vid.trig layer=0 value=1
-# the forecast is karaoke: the weather's lines over the globe, sung a syllable at a time, with the pitch bars
-# (the seeds the four had when channel 4 was the top, before 43.2's turn: the same pictures)
-vid.seed layer=0 value=4
-vid.seed layer=1 value=3
-vid.seed layer=2 value=2
-vid.seed layer=3 value=1
-vid.kara
-vid.karaFrom value=8
-# the master: a television's lines, a little smear, a soft swell on each bar
-vid.screen value=2
-vid.scan value=70
-vid.trails value=40
-vid.pulse value=1
-vid.depth value=20
-# the cues: ident (the card and the name), the news (the globe irises out), the sponsor (blinds back to the card),
-# the forecast again (a star), good night (the name wiped in, the globe closed)
-cue(0, 3, 0, 0, 1)
-cue(0, 1, 0, 0, 1)
-cue(2, 3, 3, 13, 2)
-cue(2, 2, 2, 8, 4)
-cue(2, 1, 3, 0, 2)
-cue(2, 0, 2, 3, 2)
-cue(10, 0, 3, 2, 2)
-cue(18, 2, 3, 15, 2)
-cue(18, 3, 2, 13, 2)
-cue(18, 0, 2, 3, 2)
-cue(22, 3, 3, 14, 2)
-cue(22, 2, 2, 101, 4)
-cue(22, 0, 3, 2, 2)
-cue(30, 1, 2, 16, 4)
-cue(30, 0, 2, 3, 2)
-cue(32, 2, 3, 9, 8)
+# The station card returns during the sponsor break.
+video.track action="add" name="Forecast"
+for shot in [[0,2,"city-at-night"], [2,16,"earth-from-space"], [18,4,"city-at-night"], [22,12,"earth-from-space"]]
+  video.clip action="add" track=1 source=f"photo:{shot[2]}.png" at=shot[0]*4 length=shot[1]*4
+end
+video.stage action="add" track=1 kind="analog"
+video.set address="vid.lab.1.stage.6.scan" value=0.7
+video.set address="vid.lab.1.stage.6.tape" value=0.24
+video.track action="add" name="Station"
+film_title(7, 0, 2, "CHANNEL 88")
+film_title(7, 30, 4, "SIGN-OFF")
+film_lyrics(7, 2, 8, 6)
+film_lyrics(7, 18, 4, 6)
+film_lyrics(7, 30, 4, 6)
+film_lyrics(7, 0, 34, 7)
 
 section.select section=0
-say f"CHANNEL 88 SIGN-OFF: {len(song.sections)} SECTIONS, {len(song.video.cues)} CUES"
+say f"CHANNEL 88 SIGN-OFF: {len(song.sections)} SECTIONS"

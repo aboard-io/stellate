@@ -493,7 +493,7 @@ function walk(seed, steps) {
 {
   const outs = /(encodeSongUrl|songWithMedia|exportSong|exportAls|exportProject|exportAbl|fromSong|plan|rangeOf|moreLike)\((JSON\.(stringify|parse\(JSON\.stringify)\()?M\.song\b(?!\w)|M\.songJSON\(/;
   const where = ['daw-files.js', 'daw.js', 'daw-rows.js', 'export-page.js', 'room-export.js', 'os/core/lib.js',
-    'os/app/jam.js', 'os/app/note-files.js', 'os/app/render.js', 'os/app/shell.js', 'os/app/dj.js', 'os/app/band.js'];
+    'os/app/jam.js', 'os/app/note-files.js', 'video-player.js', 'os/app/video-lab.js', 'os/app/shell.js', 'os/app/dj.js', 'os/app/band.js'];
   const bad = where.flatMap(f => readFileSync(new URL(f, ui), 'utf8').split('\n')
     .map((line, i) => outs.test(line) || (/snapshot|createSong|KeptSong\.put/.test(line) && /M\.song\b/.test(line)) ? `${f}:${i + 1}` : '').filter(Boolean));
   check(!bad.length, 'no way out takes M.song by itself ' + bad.join(' '));

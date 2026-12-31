@@ -37,6 +37,8 @@ Engine::Room Engine::roomFor(const Song& s) const {
                 mems += borrowsMem(o);
                 mics += p.micPair && Capture::supports(o.type);
                 live += o.liveProg >= 0;
+                // The formant choir uses the pulse bank without a speech voice.
+                if (o.type == OP_FORMANT && o.wave == 4) sing::pulseTables();
                 if (!isSingingOp(o)) continue;
                 if (singerOf(p) == &o) { ++hers; continue; } // (THE SINGER has a line of her own: these are for SAY, and until her card is here)
                 ++sung;

@@ -226,7 +226,9 @@ def view(inks, stop)
   glide(stop - 24, 700, 0)
   glide(stop + 40, -500, 0)
   motion.at value=0
-  motion.air layer=3
+  video.track action="add" name="Drawing 0"
+  let layer = song.videoLab.next - 1
+  video.clip action="add" track=layer source="drawing:0" length=64
 end
 def poles(inks)
   motion.scene value=1
@@ -243,8 +245,10 @@ def poles(inks)
   glide(0, 60, 0)
   glide(16, -580, 0)
   motion.at value=0
-  motion.air layer=2
-  vid.blend layer=2 value=4
+  video.track action="add" name="Drawing 1"
+  let layer = song.videoLab.next - 1
+  video.clip action="add" track=layer source="drawing:1" length=64
+  video.set address=f"vid.lab.{layer}.blend" value="screen"
 end
 def carriage(inks, town, cross, stop, dark)
   motion.scene value=2
@@ -289,8 +293,10 @@ def carriage(inks, town, cross, stop, dark)
     glide(i * 16 + 1, 222, 159)
   end
   motion.at value=0
-  motion.air layer=0
-  vid.blend layer=0 value=4
+  video.track action="add" name="Drawing 2"
+  let layer = song.videoLab.next - 1
+  video.clip action="add" track=layer source="drawing:2" length=64
+  video.set address=f"vid.lab.{layer}.blend" value="screen"
 end
 def out_of_the_window(town, cross, stop, dark, snow)
   let inks = [[1, 1, 1, 4], [2, 15, 15, 11], [3, 2, 3, 7], [4, 1, 2, 4], [5, 1, 1, 2], [6, 15, 12, 4], [7, 3, 2, 3], [8, 14, 14, 13], [9, 15, 2, 2], [10, 1, 5, 11], [11, 15, 15, 15], [12, 1, 1, 1], [13, 15, 9, 3], [14, 7, 3, 2], [15, 11, 6, 3]]
@@ -298,10 +304,7 @@ def out_of_the_window(town, cross, stop, dark, snow)
   poles(inks)
   carriage(inks, town, cross, stop, dark)
   if snow
-    vid.gen layer=1 value=4
-    vid.preset layer=1 preset=2
-    vid.fader layer=1 value=170
-    vid.blend layer=1 value=2
+    video.stage action="add" track=1 kind="analog"
   end
 end
 ```

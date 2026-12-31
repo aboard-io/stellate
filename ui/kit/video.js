@@ -5,7 +5,7 @@
 'use strict';
 const K = root.S88Kit, P = root.S88VideoPictures, VE = () => root.S88VideoEngine;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), copy = v => JSON.parse(JSON.stringify(v));
-/** @type {any} */ let H = null; // {ui, runtime, project, save, render, paint, playing, song, Doc, O, load}
+/** @type {any} */ let H = null; // {ui, runtime, project, save, render, paint, playing, song, Doc, O}
 let rev = 1, last = null;
 
 const scenes = () => (H ? H.project().scenes : []);
@@ -74,7 +74,7 @@ function play(i) { // show the change into scene i
 
 const DO = {
   video_school() {
-    add('NEW SCHOOL', VE().makeObject('TORUS3D', 0, { name:'New School', color:'#ffd16b', react:'OFF', style:'NEON',
+    add('NEW SCHOOL', VE().makeObject('RING', 0, { name:'New School', color:'#ffd16b', react:'OFF', style:'NEON',
       patch:[{track:0, signal:'FALL', port:'SCALE', amount:55}, {track:0, signal:'LFO', port:'TURN', amount:25}] }));
   },
   video_link() { if (H.song().sections.length) run('film.link', {}, 'FOLLOW MUSIC SCENES', 0); },
@@ -84,7 +84,7 @@ const DO = {
   video_words(a) { run('film.words', a.end != null ? { end: a.end } : { title: a.title }, 'WORDS'); },
   video_repeat() { if (linked()) arrange('repeat'); },
   video_reset() { if (linked()) run('film.reset', { i: sel() }, 'AS IT WAS MADE'); },
-  video_open(a) { H.ui.zoom_row = 'video'; H.ui.raw_drawer = ''; H.load(); pick(a.scene ?? sel(), '', a.part); },
+  video_open(a) { H.ui.zoom_row = 'video'; H.ui.raw_drawer = ''; pick(a.scene ?? sel(), '', a.part); },
   video_pick(a) { pick(a.scene, a.id, a.part); },
   video_scene_add() { const i = sel(), on = linked(); if (run('film.add', { i, ...(on ? {} : { scene: VE().makeScene(scenes().length) }) }, on ? 'ADD SECTION' : 'ADD SCENE', i + 1)) K.announce('Scene added'); },
   video_scene_copy(a) { if (linked()) return arrange('copy', a); const i = a.scene ?? sel(); run('film.duplicate', { i }, 'COPY SCENE', i + 1); },
@@ -94,7 +94,7 @@ const DO = {
   video_scene_set(a) { run('film.set', { i: a.scene ?? sel(), set: { [a.field]: a.value } }, a.label || 'SCENE'); },
   video_layer(a) { run('film.layer', { i: sel(), layer: a.layer }, 'LAYER'); },
   video_add(a) { // (from the picker)
-    H.load(); const o = P.make(a.id); add('ADD ' + String(a.id).split(':')[0], o);
+    const o = P.make(a.id); add('ADD ' + String(a.id).split(':')[0], o);
     DO.video_dialog({}); K.announce(o.name + ' added');
   },
   video_swap(a) { // another thing in its place: where it stands and its colour stay
@@ -107,7 +107,7 @@ const DO = {
     run('film.change', { i, set: { mode: a.mode } }, 'CHANGE TO ' + P.changeName(a.mode).toUpperCase());
     if (!K.reduced() && H.ui.zoom_row === 'video') play(i);
   },
-  video_dialog(a) { if (a.scene != null) H.ui.vid_sel_scene = clamp(a.scene, 0, scenes().length - 1); H.ui.vid_dialog = a.open || ''; if (a.open) H.load(); H.render(); },
+  video_dialog(a) { if (a.scene != null) H.ui.vid_sel_scene = clamp(a.scene, 0, scenes().length - 1); H.ui.vid_dialog = a.open || ''; H.render(); },
   video_thing_show(a) { const o = thing(a.id); if (o) run('film.thingShow', { i: sel(), id: ref(o.id) }, 'SHOW OR HIDE'); },
   video_thing_copy(a) { const o = thing(a.id); if (!o) return; const at = scene().objects.indexOf(o); if (run('film.thingDuplicate', { i: sel(), id: ref(o.id) }, 'COPY THING')) H.ui.vid_sel_obj = scene().objects[at + 1].id; },
   video_thing_remove(a) { const o = thing(a.id); if (!o) return; const at = scene().objects.indexOf(o); if (!run('film.thingRemove', { i: sel(), id: ref(o.id) }, 'REMOVE THING')) return; const l = scene().objects; H.ui.vid_sel_obj = l.length ? l[Math.min(at, l.length - 1)].id : ''; H.focus = 'thing:' + H.ui.vid_sel_obj; K.announce('Removed'); },
@@ -225,6 +225,6 @@ root.S88Video = {
   context() { const p = H.project(); if (p !== last) { last = p; rev++; setTimeout(() => P.refresh(), 0); } return { rev, scenes: p.scenes.map(s => ({ name: s.name, bars: barsOf(s) })), thing: thing() ? P.idOf(thing()) : '', mode: scenes().length ? scene().trans.mode : 'CUT' }; },
   /** the address of what is on the page, and back */
   at() { const o = thing(), i = scene().objects.indexOf(o), base = ['video', sel() + 1]; return H.ui.vid_part === 'change' ? [...base, 'change'] : o ? [...base, 'thing', i + 1] : base; },
-  go(a, b, c) { const i = clamp((Number(a) || 1) - 1, 0, scenes().length - 1), o = b === 'thing' && scenes()[i].objects[Number(c) - 1]; H.ui.vid_sel_scene = i; H.ui.vid_sel_obj = o ? o.id : ''; H.ui.vid_part = b === 'change' && i > 0 ? 'change' : ''; rev++; H.load(); },
+  go(a, b, c) { const i = clamp((Number(a) || 1) - 1, 0, scenes().length - 1), o = b === 'thing' && scenes()[i].objects[Number(c) - 1]; H.ui.vid_sel_scene = i; H.ui.vid_sel_obj = o ? o.id : ''; H.ui.vid_part = b === 'change' && i > 0 ? 'change' : ''; rev++; },
 };
 })(typeof window !== 'undefined' ? window : globalThis);

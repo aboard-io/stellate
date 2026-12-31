@@ -6,6 +6,8 @@ namespace s88::eng {
 struct CaptureShape { float lo, hi, w, d, ax0, ay0, ax1, ay1, bx0, by0, bx1, by1; };
 constexpr CaptureShape CAPTURE_PIANO[] = {
     { 21.f, 108.f, 1.66f, 2.9f, 0.22f, 2.171f, 1.48f, 2.417f, 0.629f, 0.935f, 1.117f, 1.91f }, // Grand piano
+    { 21.f, 108.f, 1.66f, 2.9f, 0.22f, 2.171f, 1.48f, 2.417f, 0.629f, 0.935f, 1.117f, 1.91f }, // Grand piano
+    { 21.f, 109.f, 1.7f, 1.45f, 0.228f, 0.317f, 1.52f, 0.206f, 0.7f, 0.85f, 1.f, 0.662f }, // Upright piano
 };
 constexpr CaptureShape CAPTURE_PHYS[] = {
     { 36.f, 84.f, 0.68f, 0.34f, 0.59f, 0.17f, 0.59f, 0.17f, 0.4f, 0.17f, 0.4f, 0.17f }, // Reed and tube

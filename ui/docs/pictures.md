@@ -2,13 +2,10 @@
 
 <!-- guide -->
 
-A picture is a drawing made by a script and shown in time with the song. This chapter covers the pictures of the Library, shapes that move, pictures from a formula, and the picture of an effect.
-
 ## Purpose
 
-Use shapes to show an event at an exact step: a lamp for each beat, or a dot for each note. Use a formula for a pattern that fills the screen. The picture of an effect has another use: it shows the parts of the effect and how the sound goes through them.
-
-All sizes are in pixels. The screen is 320 across and 200 down.
+Draw on a full-size sheet in [VideoLab](video.md#videolab), or animate shapes
+from a script. Each clip sets the time when its picture appears.
 
 ## The pictures in the Library
 
@@ -33,7 +30,7 @@ To draw a scene:
 1. Make the scene with `motion.new`, its length and its colors.
 2. Add a shape with a function of [the neon library](ref/lib-neon.md), such as `disc`.
 3. Write a `pose` for each step at which the shape changes.
-4. Show the scene on a layer with `motion.air`.
+4. Show the scene on a layer with `video.clip`.
 5. Run the cell.
    The picture appears under the cell, and the song plays with it.
 
@@ -48,7 +45,7 @@ song.bpm value=112
 drums(0, "KIT", "Club kit", 76, [0, 0, 14])
 beat("FLOOR", {K: "x...x...x...x...", C: "....x.......x...", H: "..x...x...x...x."}, 104, 70, 118, 0)
 
-motion.new bars=1 palette=[
+motion.new slot=0 bars=1 palette=[
   [1, 1, 1, 3],
   [2, 15, 4, 5],
   [3, 15, 11, 3],
@@ -67,7 +64,8 @@ for i in 0..4
   pose(min(16, i * 4 + 4), 56 + i * 70, 100, 60, 0)
 end
 motion.at value=0
-motion.air layer=0
+video.track action="add" name="Drawing"
+video.clip action="add" track=1 source="drawing:0" length=16
 ```
 
 Compare the lamps with the four kicks.
@@ -103,7 +101,7 @@ setup(3, 0, "PAD", 62, [0, 20, 50])
 preset.load for="patch" name="Halo pad, sampled" track=3
 phrase.put track=3 bar=1 bars=4 text="[d3,a3,f4]@16 | [bb2,f3,d4]@16 | [f2,c4,a4]@16 | [g2,d3,b3]@8 [a2,e3,c#4]@8"
 
-motion.new bars=4 palette=[
+motion.new slot=0 bars=4 palette=[
   [1, 0, 0, 2],
   [2, 15, 15, 12],
   [3, 15, 11, 4],
@@ -123,84 +121,11 @@ for tail in 0..6
   end
 end
 motion.at value=0
-motion.air layer=0
+video.track action="add" name="Drawing"
+video.clip action="add" track=1 source="drawing:0" length=16
 ```
 
 Watch the first disc and listen for the pitch. The other discs follow it one step later each.
-
-## Drawing with a formula
-
-A pixel program runs for every pixel of every frame. It starts from the place of the pixel, calculates a number, and uses the number as a color.
-
-To make a pixel picture:
-
-1. Write the nodes of the program in `design.pixel`.
-2. Select a layer with `vid.sel layer=0`.
-3. Write `design.use` to put the picture on the layer.
-4. Run the cell.
-   The picture appears under the cell.
-
-This picture combines the bits of the two places with `XOR` and adds the time. The first cell makes two controls.
-
-```spl
-use "widgets"
-let paints = choice("paints", "Colors", ["RAINBOW", "FIRE", "ICE"], 0)
-let zoom = slider("zoom", "Zoom", 0, 3, 1)
-```
-
-```spl
-song.init
-song.name value="MUNCHING SQUARES"
-song.bpm value=126
-drums(0, "KIT", "Chip kit", 70, [0, 0, 0])
-beat("CHIP", {K: "x..x..x.x..x..x.", S: "....x.......x..x", H: "x.x.x.x.x.x.x.x."}, 104, 60, 118, 0)
-setup(5, 1, "CHIP", 44, [25, 0, 0])
-preset.load for="patch" name="Chip duty sweep" track=5
-phrase.put track=5 bar=1 bars=1 text="a3@1 e4@1 a4@1 c5@1 e5@1 c5@1 a4@1 e4@1 g3@1 d4@1 g4@1 b4@1 d5@1 b4@1 g4@1 d4@1"
-design.pixel name="MUNCHING" palette=["RAINBOW", "FIRE", "ICE"][paints.value] nodes=[
-  ["x", "X", 30, 20],
-  ["y", "Y", 30, 80],
-  ["xz", "SHIFT", 90, 20, {"a": "x", "n": zoom.value}],
-  ["yz", "SHIFT", 90, 80, {"a": "y", "n": zoom.value}],
-  ["xo", "XOR", 150, 50, {"a": "xz", "b": "yz"}],
-  ["t", "TIME", 30, 150],
-  ["t2", "MULT", 90, 150, {"a": "t", "b": 3}],
-  ["ad", "ADD", 270, 90, {"a": "xo", "b": "t2"}],
-  ["out", "OUT", 390, 90, {"v": "ad"}]
-]
-vid.sel layer=0
-design.use
-```
-
-Move "Zoom" to make the squares smaller or larger. Then change `"XOR"` to `"OR"` or `"AND"` in the script and run the cell again.
-
-This picture draws rings around a point. `DIST` returns the distance to the point, and `SIN` turns the distance into waves.
-
-```spl
-let center = xypad("center", "Across", "Up", 50, 50)
-let tight = knob("tight", "Rings", 1, 12, 5)
-```
-
-```spl
-design.pixel name="RIPPLE" palette="FIRE" nodes=[
-  ["x", "X", 30, 20],
-  ["y", "Y", 30, 80],
-  ["dx", "SUB", 120, 20, {"a": "x", "b": round(center.x * 3.2)}],
-  ["dy", "SUB", 120, 80, {"a": "y", "b": 200 - center.y * 2}],
-  ["d", "DIST", 210, 50, {"dx": "dx", "dy": "dy"}],
-  ["m", "MULT", 300, 50, {"a": "d", "b": tight.value}],
-  ["t", "TIME", 210, 140],
-  ["fast", "MULT", 300, 140, {"a": "t", "b": 6}],
-  ["go", "SUB", 390, 90, {"a": "m", "b": "fast"}],
-  ["s", "SIN", 480, 90, {"phase": "go"}],
-  ["up", "ADD", 570, 90, {"a": "s", "b": 128}],
-  ["out", "OUT", 660, 90, {"v": "up"}]
-]
-vid.sel layer=0
-design.use
-```
-
-Drag the point in the pad. The rings follow it. [Picture programs](spl-pictures.md) explains every node.
 
 ## The picture on an effect
 
@@ -263,11 +188,11 @@ Listen for the echo behind the snare. In the picture, the box `echo` is the dela
 ## Notes
 
 - A picture made by a cell is part of the song of that cell. **Use as the song** makes it the open song.
-- A picture on a layer plays through the whole song. The scenes of the [tab Video](video.md) change with the parts.
+- A drawing repeats inside its clip. The scenes of the [tab Video](video.md) change with the parts.
 
 ## Related topics
 
-- [Picture programs](spl-pictures.md): the rules, the nodes and the limits.
+- [Picture programs](spl-pictures.md): moving shapes and titles.
 - [Video](video.md): scenes, clips, words and wipes.
 - [The effect block](effects.md): the program behind the picture on an effect.
 - [Follow along: One picture](play-mirror.md): a mark and its reflection, step by step.

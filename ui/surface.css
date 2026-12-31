@@ -384,3 +384,190 @@ body.library-over:is(.room-inside, .canvas-inside, .notation-inside) #daw .za-f[
 .bounce-job span { max-width:26%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .bounce-job progress { flex:1; min-width:20px; accent-color:#16735b }
 .bounce-job strong { font-variant-numeric:tabular-nums }
+
+#daw .draw > .body.picture-panel {
+  display:block; padding:var(--mod); max-width:100%; overflow:auto; background:var(--paper,#f4f3ee)
+}
+.picture-row {display:flex; flex-wrap:wrap; gap:var(--mod); align-items:center}
+.picture-grid {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:var(--mod); padding:var(--mod)}
+.picture-grid > * {min-width:0; min-height:45px}
+.picture-grid .pl-b {white-space:normal; overflow-wrap:anywhere; height:auto}
+.picture-plot {position:relative; margin:auto; max-width:100%; width:fit-content; overflow:hidden}
+.picture-panel h3,.picture-panel p {margin:var(--mod)}
+.picture-head.rh {gap:2px}
+.picture-head > :first-child {flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.picture-strip {display:flex; flex-flow:column; justify-content:flex-end; gap:4px; flex:0 0 132px; padding:6px; background:#cef0ee}
+.picture-strip > .pl-b {min-height:45px; overflow:hidden; text-overflow:ellipsis}
+.lines .picture-strip {display:grid; grid-template-columns:1fr 1fr; align-items:center}
+.picture-back.pl-b {min-height:45px}
+.picture-panel {container:picture / inline-size; box-sizing:border-box; height:100%; min-width:0}
+.picture-panel .picture-row > .pl-b {white-space:normal; height:auto; overflow-wrap:anywhere; max-width:100%}
+.picture-work {display:grid; gap:8px; grid-template-columns:minmax(0,1fr); align-items:start}
+.picture-live,.picture-tools {min-width:0}
+/* VideoLab shares the Lab header, chips and slot palette. */
+#daw .draw > .body.picture-panel {background:var(--pl-face); color:var(--pl-ink)}
+.picture-panel,.picture-strip {--part:var(--fx-part-3)}
+.picture-panel .ff-lab {margin:0; width:100%; min-width:0; box-sizing:border-box; --line-h:var(--unit); --f:var(--part)}
+.picture-panel .ff-lab .ff-head {padding:6px 0; border-block:1px solid var(--pl-line)}
+.picture-panel .ff-lab .ff-mix,.picture-panel .lab-waves,.picture-panel .lab-presets {order:initial}
+.picture-panel .lab-presets {min-width:180px}
+.picture-panel .lab-presets > button {min-width:0}
+.picture-panel .lab-waves {
+  grid-template-columns:repeat(auto-fit,minmax(var(--unit),1fr));
+  flex:1 1 456px; gap:3px; margin:0; min-width:0
+}
+.pl .picture-panel .lab-waves .mvchip {
+  height:45px; padding:0; flex-direction:column; gap:0; min-width:0; font-size:12px
+}
+.picture-panel .lab-waves .mvchip svg:not(.mvdot) {width:27px}
+.picture-panel .lab-waves .mvchip:not(.idle) {color:var(--moves); border-bottom:3px solid}
+.picture-panel .lab-waves .mvchip small {font-size:12px; line-height:14px}
+.picture-panel .ff-seg {background:var(--pl-ground); max-width:100%; flex-wrap:wrap}
+.pl .picture-panel .vp-action {
+  padding-inline:6px !important; min-width:var(--unit); min-height:var(--unit);
+  gap:3px; white-space:normal; overflow-wrap:anywhere
+}
+.pl .picture-panel .ff-seg .vp-action {background:transparent; box-shadow:none; flex:1}
+.pl .picture-panel .ff-seg .vp-action[aria-pressed=true] {
+  background:var(--pl-up); color:var(--part); box-shadow:var(--pl-button-edge)
+}
+.vp-icon {display:inline-flex; align-items:center; flex:none}
+.vp-nav {margin-bottom:6px}
+.vp-tracks {flex:1 1 auto; min-width:0}
+.vp-track {
+  display:grid; align-items:center; gap:3px; flex:0 1 324px; min-width:0;
+  grid-template-columns:minmax(72px,1fr) auto auto minmax(90px,1fr)
+}
+.vp-track > button:first-child {overflow:hidden}
+.vp-track > button:first-child span,.vp-caption span:last-child {
+  min-width:0; white-space:nowrap; text-overflow:ellipsis; overflow:hidden
+}
+.vp-track canvas {width:42px; border-radius:3px; background:var(--pl-dark)}
+.vp-track .rg {font-size:12px; padding-inline-end:6px}
+.vp-track .rg b {padding-inline-start:6px}
+.vp-visible svg path:last-child {display:none}
+.vp-flow {display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding-block:12px}
+.vp-inputs {display:flex; flex-wrap:wrap; gap:6px; flex:1 1 276px; min-width:0}
+.vp-inputs .vp-socket {flex:2 1 84px}
+.vp-inputs .vp-empty {flex:1 1 45px; max-width:60px}
+.picture-panel :is(.ff-head,.vp-flow,.vp-chain,.ff-seg) {min-width:0; max-width:100%; box-sizing:border-box}
+.pl .picture-panel .ff-seg.vp-pages .vp-action,.pl .picture-back.vp-pages .vp-action {flex:1 0 auto; white-space:nowrap; overflow-wrap:normal}
+.picture-panel .vp-fields > [data-song$=".wet"] {grid-column:1 / -1}
+.vp-chain {flex:2 1 504px}
+.vp-chain::before {content:""; width:18px; height:2px; background:var(--pl-soft)}
+.pl .picture-panel .vp-tab {
+  flex:auto; touch-action:none; cursor:grab; border-bottom:3px solid var(--part);
+  color:var(--part); min-height:var(--tap); user-select:none
+}
+.vp-tab.off {opacity:.65; border-bottom-style:dashed}
+.pl .picture-panel .vp-tab[aria-pressed=true] {
+  background:color-mix(in srgb,var(--part) 14%,var(--pl-up));
+  color:var(--part); box-shadow:inset 0 0 0 2px var(--part)
+}
+.vp-drop {outline:3px dashed var(--part)}
+.picture-work {gap:12px}
+.picture-work[hidden] {display:none}
+.picture-plot {border-radius:6px; background:var(--pl-dark)}
+.picture-handle,.vp-range {
+  position:absolute; transform:translate(-50%,-50%); color:var(--part);
+  border:3px solid; box-shadow:0 0 0 2px white,0 0 6px 2px black
+}
+.picture-handle {
+  display:grid; place-items:center; z-index:1; width:45px; height:45px;
+  box-sizing:border-box; border-radius:50%; cursor:move; touch-action:none;
+  background:transparent
+}
+.picture-handle .vp-icon {display:none}
+.picture-handle:focus-visible {outline:3px solid white; outline-offset:3px}
+.vp-range {
+  border-width:2px; border-radius:3px; pointer-events:none;
+  background:color-mix(in srgb,var(--part) 30%,transparent); transform-origin:0 0
+}
+.vp-card {
+  display:grid; gap:6px; min-width:0; padding:12px; border-radius:12px;
+  background:var(--pl-up); border:1px solid var(--pl-line); margin-bottom:6px
+}
+.picture-tools .vp-card {border-top:3px solid var(--part)}
+.vp-card h3 {flex:1; min-width:0; overflow-wrap:anywhere; font-size:18px}
+.vp-card p {color:var(--pl-soft); line-height:18px}
+.vp-card > .picture-row > .vp-icon {color:var(--part)}
+.vp-fields {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; align-items:center}
+.vp-fields > * {min-width:0}
+.vp-fields .vp-seg {grid-column:1 / -1}
+.vp-fields .rg {padding-inline-end:6px}
+.vp-fields .rg b {padding-inline-start:6px}
+.vp-gallery {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(144px,100%),1fr)); gap:6px}
+.pl .picture-panel :is(.vp-gallery > button,.vp-socket) {
+  display:flex; flex-direction:column; padding:0 !important; overflow:hidden; gap:0;
+  min-width:0; min-height:60px; border:1px solid var(--pl-line)
+}
+.pl .picture-panel :is(.vp-gallery > button,.vp-socket)[aria-pressed=true] {
+  outline:2px solid var(--part); outline-offset:-1px
+}
+:is(.vp-gallery,.vp-socket) :is(img,canvas) {
+  width:100%; aspect-ratio:16/9; object-fit:cover; background:var(--pl-dark); flex:1
+}
+.vp-socket canvas {max-height:54px}
+.vp-caption {display:flex; align-items:center; justify-content:center; width:100%; gap:3px; min-height:24px}
+.vp-caption .vp-icon {color:var(--part)}
+.vp-socket .vp-caption {font-size:12px}
+.picture-panel input[type=color] {width:45px; height:45px}
+@container picture (min-width:804px) {
+  .picture-work {grid-template-columns:minmax(0,1fr) clamp(336px,29%,396px)}
+  .picture-live {position:sticky; top:0}
+}
+@container picture (max-width:1050px) {
+  .picture-panel .lab-waves {flex:1 1 100%}
+  .vp-kind {display:none}
+}
+@container picture (max-width:720px) {
+  .vp-flow {gap:6px; padding-block:6px}
+  .vp-chain::before {display:none}
+  .vp-pages {flex:1 1 100%}
+  .vp-track {flex:1 1 288px}
+  .vp-card {padding:6px}
+  .picture-panel .lab-presets {flex:1 1 180px}
+  .vp-gallery {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container picture (max-width:420px) {
+  .vp-pages button {flex-direction:column; font-size:12px}
+  .vp-track canvas {width:30px}
+  .vp-socket .vp-caption {flex-direction:column; gap:0; padding-block:3px}
+  .vp-socket .vp-caption span:last-child {white-space:normal; overflow-wrap:anywhere}
+}
+.picture-back.vp-pages {flex-wrap:wrap; max-width:100%; background:var(--pl-ground)}
+.pl .picture-back .vp-action {min-width:45px; min-height:45px; white-space:normal}
+@media (max-width:480px) {
+  .picture-back .vp-action {flex-direction:column; font-size:12px}
+}
+
+/* A drawing desk has one instrument strip and the time ruler below the image. */
+.va-editor {display:grid; grid-template-columns:minmax(0,1fr); gap:var(--mod)}
+.va-tools .va-break {margin-inline-start:var(--mod)}
+.pl .picture-panel .va-faces {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,88px),1fr)); gap:3px;
+}
+.pl .picture-panel .va-faces .vp-action {padding:2px; width:100%; min-width:0}
+.va-time > .va-faces {flex:1 1 100%; min-width:0}
+.va-faces canvas {display:block; width:100%; max-width:102px; margin:auto}
+[data-theme="dark"] .va-faces canvas {filter:invert(1)}
+.va-tools {flex:1 1 600px; min-width:0}
+.va-options,.va-time {background:var(--pl-ground); border-radius:6px; padding:var(--mod)}
+.va-options > .rg,.va-time > .rg,.va-options > :is(input,label) {flex:1 1 150px; min-width:0; max-width:100%}
+.va-options > .vp-seg,.va-disk,.va-lane {flex:1 1 100%; min-width:0}
+.va-disk:empty {display:none}
+.va-disk h3 {grid-column:1 / -1}
+.va-editor {--tap:42px}
+@media (pointer:coarse) { .va-editor {--tap:45px} }
+.va-lane {display:grid; grid-template-columns:96px minmax(0,1fr); gap:var(--mod)}
+.va-keys {position:relative; height:var(--tap); background:linear-gradient(to right,transparent var(--cursor),var(--part) var(--cursor) calc(var(--cursor) + 2px),transparent 0),var(--pl-face)}
+.va-keys button {position:absolute; width:var(--tap)}
+.va-canvas {position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:crosshair}
+.va-launch {margin-block:var(--mod)}
+.va-options .p-field {height:var(--unit); box-sizing:border-box}
+.pl .picture-panel .va-editor .vp-action {min-height:var(--tap); min-width:var(--tap)}
+.pl .vp-fields .vp-seg .vp-action:has(span:only-child) {flex:1 0 auto; white-space:nowrap}
+@container picture (max-width:540px) {
+  .va-options > .rg,.va-time > .rg {flex-basis:138px}
+  .va-tools {gap:3px}
+}

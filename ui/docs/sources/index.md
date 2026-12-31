@@ -59,7 +59,7 @@ Each page summarizes the provenance verdict, recorded sources, licenses, pipelin
 | [Harp](harp.md) | vcsl | String loss, stiffness, body, contact and noise. |
 | [Harpsichord](harpsichord.md) | vcsl | Mode ratios, losses and excitation. Only harpsi-unk sustains trained. |
 | [Helicopter](helicopter.md) | none | Gear mesh, sidebands, brake and steam estimates. No recording fit identified. |
-| [Honky Tonk Piano](honky-tonk-piano.md) | vcsl, vsco | Mode ratios, losses and excitation. Knight and Player. Honky-tonk detunes the three strings. |
+| [Honky Tonk Piano](honky-tonk-piano.md) | none | Short scale and vertical board from stiff string and plate physics. The credits below come from the shared grand tables. No upright recordings were used. Harder felt and wider unisons. |
 | [Janggu](janggu.md) | none | Two estimated membrane profiles coupled through the air in the waist. No recorded fit. |
 | [Jaw Harp](jaw-harp.md) | none | Steel tongue coupled to the mouth. |
 | [Kalimba](kalimba.md) | kalimba | Mode ratios, losses and excitation.  |
@@ -112,7 +112,7 @@ Each page summarizes the provenance verdict, recorded sources, licenses, pipelin
 | [Twelve String](twelve-string.md) | martin | Paired strings use the steel guitar profile. |
 | [Ukulele](ukulele.md) | uke | String loss, stiffness, body, contact and noise. |
 | [Upright Bass](upright-bass.md) | upright | String loss, stiffness, body, contact and noise. Sets upright. |
-| [Upright Piano](upright-piano.md) | vcsl, vsco | Mode ratios, losses and excitation. Knight and Player. |
+| [Upright Piano](upright-piano.md) | none | Short scale and vertical board from stiff string and plate physics. The credits below come from the shared grand tables. No upright recordings were used. |
 | [Valley Shot](valley-shot.md) | none | Procedural effect, no individual training identified. |
 | [Vibraphone](vibraphone.md) | iowa | Mode ratios, losses and excitation. Undamped. |
 | [Washboard](washboard.md) | none | Calculated in tools/pluck/handmade.py without a recording. |

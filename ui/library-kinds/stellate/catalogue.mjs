@@ -47,7 +47,7 @@ export function read({text, name, path}) {
       table('Groups', ['Group', presets ? 'Banks' : 'Genres'], rows)
     ]);
   }
-  const groups = ['songs','effects','mangles','clip-mangles','lessons','examples','panels','studios',
+  const groups = ['songs','effects','mangles','lessons','examples','panels','studios',
     'racks','pictures','courses','instruments','voices','tutorials','repertoire','micro','loss',
     'transitions','wipes','manual'];
   return sheet(name === 'scripts.json' ? 'Scripts' : 'Library', '', [],

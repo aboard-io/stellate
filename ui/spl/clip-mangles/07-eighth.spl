@@ -1,6 +1,0 @@
-# @title Repeat half beat
-# @section Loop
-# @icon clipHalfBeat
-# @about Repeat two sixteenths. Try it on a spinning shape.
-
-vid.mangle repeat=2 hold=0

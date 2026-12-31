@@ -58,6 +58,17 @@ function copyValue(value) {
 }
 /** @param {Op} op @returns {Op} */
 const copyOp = op => {
+  // Copy the JSON containers, retaining immutable frame strings. Going
+  // through JSON text here would allocate each HD picture all over again.
+  if(op.path[0]==='drawings'){
+    /** @param {unknown} v @returns {unknown} */
+    const copy=v=>Array.isArray(v)?v.map(copy):v && typeof v==='object'
+      ?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,copy(x)])):v;
+    const path=op.path.slice();
+    if(op.op==='splice') return {...op,path,items:op.items.map(copy)};
+    if(op.op==='set') return {...op,path,value:copy(op.value)};
+    return {...op,path};
+  }
   if (op.op === 'set' && typeof op.value === 'object' && op.value !== null && (
     regionLists.has(op.value)
     || ('regions' in op.value && typeof op.value.regions === 'object' && op.value.regions !== null && regionLists.has(op.value.regions))
@@ -248,8 +259,13 @@ function singLimit(s) {
   try { M.vowelPlayed(s, true); return ''; }
   catch (error) { return error instanceof Error ? error.message : String(error); }
 }
-Doc.readSong = (song, quiet = false) => {
-  try { return S.readSong(song); }
+Doc.readSong = (song, quiet = false, reportVideo = !quiet) => {
+  try {
+    const read=S.readSong(song);
+    const message=S.videoNotice(read);
+    if(message && reportVideo) Doc.onVideoNotice?.(message);
+    return read;
+  }
   catch (e) {
     const why = e instanceof Error ? e.message : String(e);
     Doc.errors.push(why);
@@ -259,7 +275,7 @@ Doc.readSong = (song, quiet = false) => {
 };
 // a song in: checked and filled, the history cleared (or, with undo, one step that puts the old song back)
 Doc.load = (song, o = {}) => {
-  let s = Doc.readSong(song, o.quiet);
+  let s = Doc.readSong(song, o.quiet, o.reportVideo);
   if (!s) return false;
   if (o.source === 'remote') return Doc.receive([O.set([],s)]);
   o.beforeLoad?.();

@@ -221,7 +221,7 @@ Table: What a click does on the map
 | A genre | Keeps a copy of the open song, then writes a song in this genre. |
 | A studio, a rack, a lesson or a script | Opens it. |
 | A command | Shows what it does. **Do it** runs it. |
-| A film or a photo | Selects it. **Put in a clip slot** adds it to the [video](video.md). |
+| A film or a photo | Selects it. **Add as video track** adds it to the [video](video.md). |
 | A moving picture | Draws it and adds it to the scene. |
 | A chapter or a heading | Opens the manual there. |
 

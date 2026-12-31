@@ -377,7 +377,7 @@ C.defs('notes', [
     gen: (c, r) => { const t = c.s.tracks.findIndex(x => x.mode !== 3); return t < 0 || !c.s.sections.length ? null : { k: rnd(r, c.s.sections.length), t, value: ['', ...W.VOWELS][rnd(r, W.VOWELS.length + 1)] }; },
     run: (c, a) => E.setSectionVowel(c.s, a.k, a.t ?? c.t, a.value === '' ? '' : (M.vowelNorm(a.value) || '')) },
   { id: 'track.wordsFrom', args: {}, label: 'SAME WORDS AS', short: 'WORDS', noIcon: 'a choice', requires: ['!drum'], tip: "Sing another track's words, each note the syllable sounding as it starts",
-    // (its value is the choice's place, as vid.from's and vid.karaFrom's: 0 its own, then track + 1; a choice of itself
+    // (its value is the choice's place, 0 its own, then track + 1; a choice of itself
     // is no choice: back to its own. The song keeps the track, -1 its own)
     value: { path: c => ['tracks', c.t, 'wordsFrom'], show: v => v == null || v < 0 ? 0 : v + 1, map: (v, c) => { const t = (v | 0) - 1; return t === c.t ? -1 : t; },
       choices: c => ['ITS OWN'].concat(M.song.tracks.map((x, k) => k === (c || C.ctx()).t ? '(' + x.name + ')' : x.name)) },

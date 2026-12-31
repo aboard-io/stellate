@@ -107,7 +107,6 @@ const STARTS = {
   chips: ['', 'tip voice buzz sq ratio wram arp pitch vol duty noise cube cubeY cubeZ clock semi rate sync mix', all => lines('const STARTS = [', all.map(([name, { tip, ...chip }]) =>
     `{ name: ${quoted(name)}, tip: ${quoted(tip)}, chip: { ${Object.entries(chip).map(([k, v]) => k + ': ' + (isMap(v) ? macro(v) : js(v))).join(', ')} } }`), ']'), 'ui/os/app/chip.js'],
   envelopes: ['Record<string, Partial<Env>>', 'pts sus ls le loop r', all => keyed('A.MSEG_SHAPES', all), 'ui/os/app/vintage.js'],
-  pictures: ['', '', all => keyed('vid.PRESETS', all), 'ui/os/app/video.js'],
   sounds: ['Record<string, Sound>', 'preset kit low gate mono level pan echo room fold swing cut res', all => keyed('const SOUNDS', all), 'ui/os/app/one-line.js'],
   skies: ['', 'sky far near grass leaf sun falls air winter', all => keyed('const SKY', all), 'ui/stoats-land.js'],
 };
@@ -192,16 +191,13 @@ const KINDS = [{
     return { files, items };
   },
 }, {
-  id: 'film', about: 'Transitions, wipes, backdrops and the Loss Studio\'s panels (ui/spl/film). What is in a thing is looked over by npm run spl:index, which reads what is made here',
+  id: 'film', about: 'Transitions and the Loss Studio\'s panels (ui/spl/film). What is in a thing is looked over by npm run spl:index, which reads what is made here',
   async make() {
     const files = {}, items = {}, put = (at, kind, file, id, d, keys, more) => { const odd = Object.keys(d).find(k => !keys.split(' ').includes(k)), no = keys.split(' ').find(k => d[k] == null && !'preset pad variants'.includes(k));
       if (odd || no) throw Error(lineOf(at, id) + ': ' + id + (odd ? ' has ' + odd + ', which is not one of ' + keys.replaceAll(' ', ', ') : ' has no ' + no)); const f = 'ui/' + kind + '/' + file + '.json';
       if (files[f]) throw Error(lineOf(at, id) + ': there are two of ' + file); items[kind + ' ' + file] = more; files[f] = laid(more) + '\n'; };
     for (const [name, d] of Object.entries(await left('film/transitions.spl', 'transitions'))) put('film/transitions.spl', 'transitions', slug(name), name, d, 'icon about slot colour pad steps', { name, ...d });
-    Object.entries(await left('film/backdrops.spl', 'backdrops')).forEach(([name, d], i) => put('film/backdrops.spl', 'backdrops', String(i + 1).padStart(2, '0') + '-' + slug(name), name, d, 'icon about preset gen speed knobs', { name, ...d }));
     for (const [id, d] of Object.entries(await left('film/loss.spl', 'loss'))) put('film/loss.spl', 'loss', id, id, d, 'title about panel', d);
-    for (const f of scripts('film').filter(n => n.startsWith('wipes'))) for (const [id, d] of Object.entries(await left('film/' + f + '.spl', 'wipes'))) { const { title, about, family, name, tiles, variants, nodes } = d;
-      put('film/' + f + '.spl', 'wipes', String(d.slot).padStart(2, '0') + '-' + id, id, d, 'slot title family name about tiles variants nodes', { title, about, family, name, tiles, ...(variants ? { variants } : {}), nodes }); }
     return { files, items };
   },
 }, {

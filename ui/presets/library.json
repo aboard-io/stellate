@@ -887,7 +887,7 @@
 {"id":"ops:clav","kind":"ops","name":"Clav","family":"Operators","group":"Struck","tags":["physical"],"about":"Strings pinned to an anvil under pickups."},
 {"id":"ops:harpsichord","kind":"ops","name":"Harpsichord","family":"Operators","group":"Struck","tags":["physical"],"about":"A quill on a string."},
 {"id":"ops:electric-grand","kind":"ops","name":"Electric grand","family":"Operators","group":"Struck","tags":["physical"],"about":"Short strings, leather hammers, a pickup."},
-{"id":"ops:upright-piano","kind":"ops","name":"Upright piano","family":"Operators","group":"Struck","tags":["physical"],"about":"A modeled upright."},
+{"id":"ops:upright-piano","kind":"ops","name":"Upright piano","family":"Operators","group":"Piano","tags":["physical"],"about":"A modeled upright."},
 {"id":"ops:concert-grand","kind":"ops","name":"Concert grand","family":"Operators","group":"Struck","tags":["physical"],"about":"A modeled concert grand."},
 {"id":"ops:celesta","kind":"ops","name":"Celesta","family":"Operators","group":"Struck","tags":["physical"],"about":"Felt hammers on steel plates."},
 {"id":"ops:marimba","kind":"ops","name":"Marimba","family":"Operators","group":"Struck","tags":["physical"],"about":"Rosewood bars over tubes."},

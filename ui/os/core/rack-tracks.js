@@ -200,7 +200,7 @@ const expand = (song, current = false, of = song) => {
     const room = () => out.tracks.length + idle < max || !++short, add = (/** @type {any} */ x) => { out.tracks.push(x); for (const q of out.scenes) q.pats.push(q.pats[t]); return out.tracks.length - 1; };
     const dress = (/** @type {any} */ x, /** @type {any} */ node) => { const l = s.lent.get(node.mod); if (l) Object.assign(x, { lent: 1, dac: 'CLEAN', console: 0 }, l.pads ? { lentPads: l.pads } : {}, l.struck ? { struck: 1 } : {}); return x; };
     /** what is played beside the track: no strip of its own, and shut and let go with it */
-    const beside = (/** @type {any} */ x) => { const y = { ...x, joins: t, inserts: [], sends: [0, 0, 0], level: 80, pan: 0, midiCh: 0, vid: 0, follow: 'OFF' }; for (const q of ['units', 'eq', 'place', 'vca', 'freeze', 'insert', 'midiOutCh', 'midiKnobs', 'kindWas', 'mixWas', 'width', 'lossSends', 'sendPre', 'playsInto']) delete y[q]; return y; };
+    const beside = (/** @type {any} */ x) => { const y = { ...x, joins: t, inserts: [], sends: [0, 0, 0], level: 80, pan: 0, midiCh: 0, follow: 'OFF' }; for (const q of ['units', 'eq', 'place', 'vca', 'freeze', 'insert', 'midiOutCh', 'midiKnobs', 'kindWas', 'mixWas', 'width', 'lossSends', 'sendPre', 'playsInto']) delete y[q]; return y; };
     const own = { ...tr, patterns: tr.patterns.map((/** @type {any} */ p) => { if (!p.units) return p; const { units, ...q } = p; void units; return q; }), shares: 1 }; delete own.units;
     for (const x of list(of, t)) {
       const l = s.lent.get(x.node.mod); if (x.front) { dress(own, x.node); own.patch = quiet(tr.patch, k.at.op); if (l && l.heard) lent[x.node.mod] = t; continue; }

@@ -1,4 +1,4 @@
-// Install every single SDK kit (all 26) alone in its own clean temporary folder,
+// Install every single SDK kit (all 25) alone in its own clean temporary folder,
 // packed as an npm tarball so no import can escape into the repository checkout.
 // Each kit is exercised from both plain JavaScript (node) and strict TypeScript (tsc)
 // with real @ts-expect-error refusal proofs.
@@ -352,23 +352,6 @@ const KIT_CASES = [
     `,
   },
   {
-    id: 'video-kit',
-    pkg: '@stellate/video-kit',
-    js: `
-      import { createVideoEngine, VIDEO_MODES, VIDEO_SPEC } from '@stellate/video-kit';
-      if (VIDEO_SPEC.chip !== 'VSE-88' || VIDEO_MODES.length === 0) throw Error('bad spec');
-      const v = createVideoEngine({ call: (cmd, ...args) => cmd + ':' + args.length });
-      if (v.renderFrame(0.5) !== 'renderFrame:1') throw Error('bad renderFrame');
-      v.dispose();
-    `,
-    tsExtra: `
-      // @ts-expect-error Video host requires call().
-      createVideoEngine({});
-      // @ts-expect-error VIDEO_SPEC is readonly.
-      VIDEO_SPEC.maxInstructions = 128;
-    `,
-  },
-  {
     id: 'atlas-kit',
     pkg: '@stellate/atlas-kit',
     js: `
@@ -488,7 +471,7 @@ const KIT_CASES = [
   },
 ];
 
-test('kit install suite covers all 26 kits in kits/manifest.json', () => {
+test('kit install suite covers all 25 kits in kits/manifest.json', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'kits/manifest.json'), 'utf8'));
   const expected = manifest.kits.map((/** @type {{ id: string }} */ k) => k.id).sort();
   const actual = KIT_CASES.map(c => c.id).sort();

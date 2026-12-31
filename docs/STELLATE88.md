@@ -16,11 +16,11 @@ Stellate 88 is a music workstation for browsers, plugins and standalone apps. Yo
 | Sound engine | plays the voices. A voice has up to four operators and a filter |
 | Effects processor | runs inserts on tracks, pads, buses and the Main strip, including the [nine effect labs](machine/mix.md#37-the-inserts) |
 | Mixer | mixes the tracks and masters the result |
-| Video chip | draws pictures, text and wipes in time with the song |
+| VideoLab | draws picture tracks, text and effects in time with the song |
 | Composer | turns a genre into a song |
 | SPL | the language that songs, effects and screens are written in |
 
-Source files and comments use three short names. `isd` refers to the sound engine, `dsp` to the effects processor and `vse` to the video chip.
+Source files and comments use two short names. `isd` refers to the sound engine and `dsp` to the effects processor.
 
 ## How the parts fit
 
@@ -39,14 +39,14 @@ The Studio and the script runner share the song format and command system. Each 
    the bridge: ui/bridge.js
      |
    the engine in WebAssembly, or in the plugin
-   src/stellate88        src/vse88
+   src/stellate88        ui/video-player.js
 ```
 
 | Part | Where | What it does |
 | --- | --- | --- |
 | Engine | `src/stellate88` | all the sound. C++, with no screen. [Section 7](machine/screens.md#7-the-engine-and-its-hosts) lists what it runs inside |
-| Video engine | `src/vse88` | all the pictures. C++. [Section 43](machine/video.md#43-the-video-chip) |
-| Browser build | `wasm/build.sh`, `wasm/build_vse88.sh` | make `ui/s88engine.wasm` and `ui/vse88.wasm`, which are kept in the repository |
+| Video engine | `ui/video-player.js`, `ui/video-render.js` | [Section 43](machine/video.md) |
+| Browser build | `wasm/build.sh` | Builds the audio engine for the page |
 | Bridge | `ui/bridge.js` | `window.S88`: the song, the transport, and one function that sends commands to the engine. The same in every host |
 | Browser host | `ui/web-backend.js`, `ui/worklet.js` | run the engine on the browser's audio thread, and keep songs in its database |
 | Model | `ui/model.js` | the tables the page and the commands share, and the defaults of a new song |
@@ -123,7 +123,7 @@ Choose a chapter by subject, or jump to the [numbered index](#by-number).
 | [Singing and samples](machine/singing-and-samples.md) | the singers, samples, wave cubes, kits |
 | [Effects and the mix](machine/mix.md) | inserts, buses, the desk, the Main strip |
 | [Microcode](machine/microcode.md) | the programs that effects and mangles are made of |
-| [Video](machine/video.md) | the video chip, karaoke, Paint and Motion |
+| [Video](machine/video.md) | clips, signals, effects, Paint and Motion |
 | [The band and its genres](machine/composer.md) | the composer, casting, presets, the library |
 | [Recording, MIDI and the looper](machine/recording.md) | sound and signals in and out |
 | [Export](machine/export.md) | the song as sound files, stems and MIDI |
@@ -195,7 +195,7 @@ These guides cover individual instruments, studios and design choices in more de
 | 40 | [Tunings](machine/song.md#40-tunings) |  |
 | 41 | [ROM cards: instruments as wave cubes](machine/singing-and-samples.md#41-rom-cards-instruments-as-wave-cubes) |  |
 | 42 | [Bring your own instrument](machine/singing-and-samples.md#42-bring-your-own-instrument) |  |
-| 43 | [The video chip](machine/video.md#43-the-video-chip) | [43.1](machine/video.md#431-the-chip) [43.2](machine/video.md#432-a-channel-a-video-voice) [43.3](machine/video.md#433-the-master) [43.4](machine/video.md#434-notes-and-modulation-drive-it) [43.5](machine/video.md#435-what-the-song-stores) [43.6](machine/video.md#436-fixed-choices) [43.7](machine/video.md#437-the-chip-in-the-browser-the-driver-and-vid) [43.8](machine/video.md#438-sources-clips-cues-and-karaoke) [43.9](machine/video.md#439-the-wipe-pattern-generator) [43.10](machine/video.md#4310-type-and-line-art) [43.11](machine/video.md#4311-a-wipes-edge-on-the-screen-laser-the-pitch-bars) [43.12](machine/video.md#4312-scrolling-text) [43.13](machine/video.md#4313-type-cartridge-1) [43.14](machine/video.md#4314-words-from-a-track-and-keeping-video-off-the-audio-thread) [43.15](machine/video.md#4315-setup-each-sources-settings-and-the-broadcast-playlist) [43.16](machine/video.md#4316-the-film-library-the-rest-of-the-settings-wide) [43.17](machine/video.md#4317-the-video-chips-interface) [43.18](machine/video.md#4318-paint-the-paint-program-and-the-tvs-graphics) [43.19](machine/video.md#4319-cycling-depth-and-step-in-the-chip) [43.20](machine/video.md#4320-the-chips-pixel-microcode-your-own-source-effect-and-wipe) [43.21](machine/video.md#4321-text-on-a-cue-ads-sing-along) [43.30](machine/video.md#4330-render-karaoke-the-song-as-a-film-file) [43.31](machine/video.md#4331-new-river-the-demo-song) [43.32](machine/video.md#4332-faces-disk-1) [43.33](machine/video.md#4333-motion-scenes-and-an-appearances-own-clock) [43.34](machine/video.md#4334-solid-shaded-solids-on-motions-stage) [43.35](machine/video.md#4335-chip-load-what-a-frame-costs) [43.36](machine/video.md#4336-layer-order-antialias-moving-a-layer) [43.37](machine/video.md#4337-photo-disk-1) [43.38](machine/video.md#4338-one-clock-per-video-clip) |
+| 43 | [Picture tracks](machine/video.md) | [VideoLab](VIDEOLAB.md) |
 | 44 | [The AUDIO track and the recorder](machine/recording.md#44-the-audio-track-and-the-recorder) | [44.1](machine/recording.md#441-takes-and-clips) [44.2](machine/recording.md#442-recording) [44.3](machine/recording.md#443-import) [44.4](machine/recording.md#444-memory) [44.5](machine/recording.md#445-the-editor) [44.6](machine/recording.md#446-smart-mix) [44.7](machine/recording.md#447-the-engines-calls) [44.8](machine/recording.md#448-bounce) [44.9](machine/recording.md#449-the-studios-clip-page-and-warping) [44.10](machine/recording.md#4410-what-a-recording-says-of-itself) [44.11](machine/recording.md#4411-takes-round-a-loop-and-comps) [44.12](machine/recording.md#4412-how-a-take-is-kept) |
 | 45 | [MEMORY](machine/song.md#45-memory) | [45.1](machine/song.md#451-the-stores) [45.2](machine/song.md#452-the-budget-call) [45.3](machine/song.md#453-the-commands) |
 | 46 | [RESAMPLE TO CUBE](machine/singing-and-samples.md#46-resample-to-cube) | [46.1](machine/singing-and-samples.md#461-from-a-track) [46.2](machine/singing-and-samples.md#462-from-an-audio-take) [46.3](machine/singing-and-samples.md#463-in-the-song) [46.4](machine/singing-and-samples.md#464-the-commands) |

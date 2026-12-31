@@ -13,7 +13,6 @@ Table: Programs written in SPL
 | Effect | A block, `effect NAME` | For each sample of the sound | [The effect block](effects.md) |
 | Mangle | A block, `mangle NAME` | For each note, while a pattern plays | [The mangle block](spl-mangles.md) |
 | Game | A block, `game NAME` | At each pace of the song, in the room that plays it | [The game block](spl-games.md) |
-| Picture mangle | A script with [`vid.mangle`](ref/cmd-video.md) | Once, to set a clip | [Changing a clip of video](spl-mangles.md#changing-a-clip-of-video) |
 | Controls | A cell with `use "widgets"` | Again when a control changes | [Panels and controls](panels.md) |
 | Picture | A script with drawing commands | Once, to make the picture | [Picture programs](spl-pictures.md) |
 | Rack | A script with a library such as [`east`](ref/lib-east.md) | Once, to build the instrument | [Racks](racks.md) |

@@ -40,6 +40,12 @@ def model_voice(id)
   if id == "alto-sax"
     return fill(sax,{"slop":5,"player":50,"instrument":{"family":"model","id":"alto-sax","controls":{"breath":102,"lip":40,"reed":50,"tongue":60,"throat":40,"growl":0,"noise":8,"expression":50}}})
   end
+  if id == "upright-piano"
+    return fill(base,{"name":"Upright piano, model","slop":0,"player":50,"handling":20,"instrument":{"family":"model","id":"upright-piano","controls":{"hammer":64,"strike":64,"stiffness":64,"ring":50,"spread":0,"knock":50,"touch":50,"tune":0}}})
+  end
+  if id == "honky-tonk-piano"
+    return fill(base,{"name":"Honky-tonk piano, model","slop":0,"player":50,"handling":20,"instrument":{"family":"model","id":"honky-tonk-piano","controls":{"hammer":82,"strike":60,"stiffness":64,"ring":50,"spread":42,"knock":62,"touch":50,"tune":0}}})
+  end
   if id == "rock-organ"
     return fill(base,{"name":"Rock organ, model","mod":[{"src":7,"dst":"OP A TABLE X","amt":100},{"src":0,"dst":"OFF","amt":0},{"src":0,"dst":"OFF","amt":0},{"src":0,"dst":"OFF","amt":0},{"src":0,"dst":"OFF","amt":0},{"src":0,"dst":"OFF","amt":0}],"slop":0,"rack":[72,0,60,10,0,100],"instrument":{"family":"model","id":"rock-organ","controls":{"bars":72,"perc":0,"click":60,"drive":10,"rotor":0,"scanner":100,"level":90,"tune":0}}})
   end

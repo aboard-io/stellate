@@ -80,7 +80,7 @@ SH.ovalPath = (cx, cy, rx, ry) => {
   return p;
 };
 // the radii an oval is given by a drag from its middle by (dx, dy): the drag's own; or, TV ROUND, the circle through
-// the pointer as the television shows it. A pixel of 320 x 200 on a 4:3 tube is 5/6 as wide as it is tall, so the
+// the pointer as the television shows it. A pixel in TV ROUND mode is 5/6 as wide as it is tall, so the
 // circle is 6/5 as wide in pixels as it is tall: its radius, in sixths of a pixel's height, is the whole root of
 // (5 dx)^2 + (6 dy)^2; that over 5 is rx, over 6 is ry, each to the nearest pixel
 SH.ovalRadii = (dx, dy, tv) => {

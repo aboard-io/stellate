@@ -36,6 +36,7 @@ class Fitted<P, std::tuple<>> : public PartsPlayer<std::size(P::voices)> {
     using Base = PartsPlayer<count>;
     using Base::b;
     using Base::left;
+    static constexpr bool upright = P::type == OP_PIANO && P::model == piano::UprightWave;
     static constexpr bool bowed = P::type == OP_PHYS && kind::bowedOf(P::model) >= 0;
     struct Voice {
         alignas(16) unsigned char state[kind::stateBytes];
@@ -56,7 +57,9 @@ class Fitted<P, std::tuple<>> : public PartsPlayer<std::size(P::voices)> {
             on = false;
         }
     } voices[6];
-    const kind::Model& model = kind::defOf(P::type)->models[P::model];
+    // Piano waves select profiles within a single playing model.
+    static constexpr int modelIndex = P::type == OP_PIANO ? 0 : P::model;
+    const kind::Model& model = kind::defOf(P::type)->models[modelIndex];
     struct Box { wood::Voicing wood; wood::State rings; };
     struct Bare {};
     static constexpr bool strings = Courses<P>::value || P::type == OP_PIANO;
@@ -120,6 +123,10 @@ public:
         for (auto& v : voices) {
             if constexpr (P::type == OP_NET) v.op.netUse = network.use;
             v.op.type = P::type; v.op.wave = P::model;
+            if constexpr (upright) {
+                v.op.detune = 0;
+                v.op.vel = 0;
+            }
             if constexpr (P::type == OP_BUILT) {
                 v.stop();
                 v.op.inst = P::inst;
@@ -194,6 +201,17 @@ public:
         std::memset(v.state, 0, sizeof v.state);
         std::fill_n(v.line, kind::memLen, 0.f);
         const auto& p = P::voices[i];
+        if constexpr (upright) {
+            // Room sums the raw voices without a track fader. Leave
+            // headroom for the long bass excursion and the short
+            // treble impulses. Set the level once, before the blow.
+            const float bass = std::clamp(float(55 - note) / 10.f, 0.f, 1.f);
+            const float top = std::clamp(float(note - 76) / 22.f, 0.f, 1.f);
+            const float loud = .5f - .26f * bass - .15f * top;
+            const float speed = force * std::sqrt(std::max(0.f, force));
+            const float trim = loud / std::max(.33f, speed);
+            v.op.level = 100 * std::min(.94f - .41f * top, trim);
+        }
         v.op.dens = float(p.body);
         v.op.damp = float(p.damp); v.op.snap = float(p.snap);
         v.op.cons = float(p.cons); v.op.breath = float(p.breath);
@@ -254,7 +272,8 @@ public:
                             f = hz*guitar::ratioOf(fit,p.note,k);
                             loss = guitar::openLoss(fit,course,f);
                         } else {
-                            const auto mode = piano::stringMode(p.note,k,P::model);
+                            const int profile = piano::profileOfModel(P::model);
+                            const auto mode = piano::stringMode(p.note, k, profile);
                             f = hz*mode.ratio;
                             loss = mode.loss;
                         }
@@ -344,9 +363,11 @@ public:
             // A released bow stops driving. A struck head keeps ringing.
             const bool fade = (bowed || wildHeld) ? !v.c.held : v.age > 5;
             const float target = !model.done && fade ? 0 : left(v.part);
+            float volume = 1;
+            if constexpr (upright) volume = .01f * v.op.level;
             for (int i = 0; i < n; ++i) {
                 v.gain += (target - v.gain) * .001f;
-                dry[i] += model.tick(v.mem(), 0) * v.gain;
+                dry[i] += model.tick(v.mem(), 0) * v.gain * volume;
             }
         }
         float l[STEP] {}, r[STEP] {};
