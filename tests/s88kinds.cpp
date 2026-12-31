@@ -5,6 +5,7 @@
 //   not harmonics, the freeze holds a spectrum, a partial has its own envelope, a formant stays put across the keys ...
 //   build/s88kinds --js prints the screen's table; --time each kind's cost a sample
 #include "../src/stellate88/Kinds.h"
+#include "../src/stellate88/Hand.h"
 #include "../src/stellate88/Studio.h"
 #include "../src/stellate88/Samples.h"
 #include <chrono>
@@ -220,7 +221,7 @@ int main(int argc, char** argv) {
                 const std::string name = std::string(" ") + d->name + ":" + d->models[m].name;
                 const double r = rms(a, 0.2, 1.5), p = peak(a);
                 const bool brief = name == " BUILT:SLAP TUBE" || name == " STRUCK:XYLOPHONE" || name == " WILD:TUTTI" || name == " GUITAR:MUTED"; // (a slapped pipe, a short bar of hard wood, an orchestra cut short, a string under the palm: over by 0.2 s, they are heard before that)
-                const bool blow = t == OP_HAND && m <= 12; // (claps, scrapes and shut strokes: a tenth of a second and done)
+                const bool blow = t == OP_HAND && (m <= kind::HAND_KENDANG || m == kind::HAND_JANGGU); // (claps, scrapes and shut strokes: a tenth of a second and done)
                 if (!((blow ? rms(a, 0, 0.2) : brief ? rms(a, 0.02, 0.2) : r) > (blow ? 2e-3 : brief ? 1e-2 : 2e-3)) || !finite(a)) silent += name + " " + num(r);
                 if (!(p < 1.2) || !(r < 0.35)) loud += name + " " + num(p) + "/" + num(r);
                 if (a != b) twice += name;

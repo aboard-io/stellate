@@ -1,0 +1,40 @@
+// Check the twelve keyboard strokes and the corresponding eight kit pads.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {engine,ui,SR} from './fourth-kit.mjs';
+
+const song=JSON.parse(readFileSync(ui('songs/tunings/korea.json')));
+const bank=JSON.parse(readFileSync(ui('presets/patches.json')));
+const patch=bank.find(p=>p.name==='Janggu, model').patch;
+const kit=song.tracks.find(t=>t.name==='Janggu kit').kit;
+assert.equal(kit.length,8);
+assert.equal(patch.ops[0].wave,18);
+assert.equal(patch.ops[0].cons,0);
+const e=await engine({v:5,bpm:92,seed:7,tracks:[{mode:0,level:80,patch}]});
+const strokes=[];
+for(let i=0;i<12;i++){
+  if(i<kit.length){
+    const op=kit[i].ops[0];
+    assert.equal(op.type,'HAND');
+    assert.equal(op.wave,patch.ops[0].wave);
+    assert.equal(op.cons,i+1);
+  }
+  e.call('noteOn',0,60+i,100);
+  const {L}=e.render(.45);
+  const peak=Math.max(...L.map(Math.abs));
+  assert(peak>.02 && peak<1,'stroke '+i+' peak '+peak);
+  strokes.push(L);
+  e.call('noteOff',0,60+i);
+  e.render(.4);
+}
+function power(x,hz){
+  let r=0,j=0;
+  for(let k=0;k<x.length;k++){
+    const phase=2*Math.PI*hz*k/SR;
+    r+=x[k]*Math.cos(phase);
+    j+=x[k]*Math.sin(phase);
+  }
+  return r*r+j*j;
+}
+assert(power(strokes[0],118)>power(strokes[0],209),'low head');
+assert(power(strokes[1],209)>power(strokes[1],118),'high head');

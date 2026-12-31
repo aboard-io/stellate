@@ -52,9 +52,8 @@ const segah={
 const korea={
   id:'korea',title:'Ink on Snow',scale:'korea/gyemyeonjo',tonic:60,
   meter:'korea/gutgeori',bpm:92,bars:12,cents:[0,316,498,702,1018],
-  // The rhythm still uses frame drum, darbuka and riq for a janggu's contrasting strokes.
   // The two minor thirds are just-intonation choices for this study.
-  parts:[['Gayageum',71,-15],['Haegeum',59,11],['World kit',52,-3]],
+  parts:[['Gayageum',71,-15],['Haegeum',59,11],['Janggu kit',52,-3]],
   write({note,drum}){
     // Eight cycles of four groups of three eighths. Move the resting
     // note from the fourth to the tonic as the texture thins.

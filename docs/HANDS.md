@@ -1,6 +1,6 @@
 # HAND: struck, scraped, shaken and rubbed
 
-Choose the HAND operator for an instrument you play stroke by stroke. The eighteen models in `src/stellate88/Hand.h` synthesize the sound. Recordings mentioned below serve as references.
+Choose the HAND operator for an instrument you play stroke by stroke. The nineteen models in `src/stellate88/Hand.h` synthesize the sound. Recordings mentioned below serve as references.
 
 ## A key is a stroke
 
@@ -23,10 +23,17 @@ Each entry in `HandStrokes.inc` defines one to four blows. A blow specifies the 
 | PAKHAWAJ | ga | ka | ta | ti | din | na | te | dha | tite | dhin | kat | dhet |
 | MRIDANGAM | thom | tha | nam | thi | dhin | chapu | ki | tham | thaka | dhim | gumki | arai chapu |
 | KENDANG | dah | ket | tak | tung | dhung | lung | tok | ndang | dlang | dlong | hen | |
+| JANGGU | gung | ttak | deong | tip | low mute | high open | double | rebound | low rim | high mute | low press | flam |
 
 When a row lists fewer than twelve strokes, repeat from the first stroke. SARON, KENONG, GONG and CUICA use the key for pitch. Drum syllables vary by school. The table uses common names.
 
 Choose **SONG KEY** to tune the tabla, pakhawaj or mridangam to the song. The jaw harp's tongue holds one pitch in the song key. Playing a key selects the overtone emphasized by the mouth.
+
+### Play the janggu
+
+Open **Ink on Snow** in Compose → World tunings. Count four groups of three eighth notes. Put a low stroke on the start of each group, then add a stick tip just before the next low stroke. Try replacing the first low stroke with **Deong** for both heads together. Leave room after **Rebound** so the four strikes come through.
+
+**Janggu kit, model** puts the first eight strokes on pads. **Janggu, model** gives you the whole row on a keyboard. The [Smithsonian demonstration](https://folkways.si.edu/korean-chang-go/world/music/video/smithsonian) shows the different beaters. The two estimated membrane profiles share a pair of resonances through the air in the waist. Adjust **Place** to move toward the edge or centre and **Press** to shorten and raise a stroke.
 
 ## What each is made of
 

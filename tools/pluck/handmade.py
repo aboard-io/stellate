@@ -108,6 +108,23 @@ def make():
          [noise(-16, 2400, 1.4), noise(-24, 1200, 1.6), noise(-14, 1200, 1.7)], fast=(300, .3), slow=(26, .4), slowDb=-17., dead=[1., 1., 4.5], fc=[1100., 2400., 6000.], glide=8., contact=.9)
     keep('mridangam_l', 46, 52, plain(82, (.7, .5, .3), .22, 5.2, 6., 760, None, .01, rng=R(46)) + shell(jack, [2.4, 2., 1.6], 19, .02),
          [noise(-15, 800, 1.7), noise(-21, 700, 1.6), noise(-24, 550, 1.6)], fast=(240, .4), slow=(36, .5), slowDb=-22., dead=[2.8, 1.6, 1.], fc=[280., 560., 1400.], glide=34., contact=2.4)
+    # Janggu. Two membranes linked by the air in the waist. Split the
+    # uncoupled first modes by diagonalising the two equal-mass oscillators.
+    # Include radiation from both heads, with the far head attenuated.
+    modes, shapes = np.linalg.eigh([[111**2 + 42**2, -42**2], [-42**2, 204**2 + 42**2]])
+    def head(side, where, loss, top):
+        rows = plain([111, 204][side], where, .075, loss, 6., top, rng=R(58 + side))
+        first = rows.pop(0)
+        for j in range(2):
+            response = shapes[side, j] * (shapes[side, j] + .72 * shapes[1-side, j])
+            rows.append([modes[j]**.5, [12., 18.][j], *[v * response for v in first[2:]]])
+        return rows + shell([(281, .7), (455, .6), (785, .4), (1320, .3)], [1., .3, .1], 32, .024)
+    keep('janggu_low', 58, 48, head(0, (.9, .52, .12), 7., 885),
+         [noise(-15, 1270), noise(-19, 850), noise(-21, 550)], dead=[1.6, 1.12, 1.],
+         fc=[300., 740., 1520.], contact=2.8, glide=21.)
+    keep('janggu_high', 59, 48, head(1, (.94, .6, .21), 11., 3080),
+         [noise(-8, 3850), noise(-10, 2900), noise(-15, 1950)], dead=[1.45, 1., 1.],
+         fc=[1150., 2600., 5650.], contact=.42, glide=12., fast=(265, .4), slowDb=-15.)
     # kendang (ciblon and ageng in one player's hands): two plain skins laced on jackfruit wood, bare hands
     wood = [(188, .6), (276, .8), (402, .7), (590, .5), (870, .3)]
     keep('kendang_big', 47, 50, plain(98, (.92, .55, .2), .09, 6., 5., 900, 1.45, .008, rng=R(47)) + shell(wood, [1.8, 1.8, 1.8], 21, .025),

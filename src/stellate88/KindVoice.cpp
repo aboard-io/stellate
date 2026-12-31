@@ -110,7 +110,7 @@ static const touch::Ways* waysOf(const Op& o) {
     if (o.type == OP_STRUCK) return o.wave == 4 ? &QUILLS : o.wave == 13 ? &WORKS : o.wave == 14 ? &THUMBS : o.wave == 15 ? &PANS : o.wave == 10 ? &BELLS : o.wave >= 6 && o.wave <= 12 ? &MALLETS : &KEYS;
     if ((o.type == OP_PHYS && (o.wave == 29 || o.wave == kind::PHYS_AGOGO)) || (o.type == OP_HAND && o.wave == kind::HAND_SURDO)) return &STEEP;
     if (o.type == OP_PHYS && ((o.wave >= 16 && o.wave <= 31 && o.wave != 18 && o.wave != 19 && o.wave != material::ModelIndex) || (o.wave >= kind::PHYS_AGOGO && o.wave < kind::PHYS_FIDDLES))) return &SKINS;
-    if (o.type == OP_HAND) return o.wave == kind::HAND_SARON || o.wave == kind::HAND_KENONG ? &PANS : o.wave >= kind::HAND_SURDO && o.wave <= kind::HAND_KENDANG && o.wave != kind::HAND_TABLA ? &SKINS : nullptr;
+    if (o.type == OP_HAND) return o.wave == kind::HAND_SARON || o.wave == kind::HAND_KENONG ? &PANS : ((o.wave >= kind::HAND_SURDO && o.wave <= kind::HAND_KENDANG && o.wave != kind::HAND_TABLA) || o.wave == kind::HAND_JANGGU) ? &SKINS : nullptr;
     return nullptr;
 }
 static constexpr float REEDS_FINGERS = .028f;
