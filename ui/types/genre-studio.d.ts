@@ -10,6 +10,7 @@ type StudioCommandMap = import('../lib/command-graph/index.js').CommandMap;
 type StudioMapPlacement = import('../lib/command-graph/index.js').MapPlacement;
 type StudioHistory = import('../lib/command-graph/index.js').History;
 type StudioChoices = NonNullable<StudioField['choices']>;
+type StudioValue = import('../lib/command-graph/index.js').Json;
 
 // ---- what both maps say of a cell in a pattern
 /** a key of the roll: where it sounds (midi), what is written for it (n), and how it reads */
@@ -30,6 +31,10 @@ type StudioRecipeMeta = StudioCell & {
   icon?: string; group?: string; unit?: string | undefined; detail?: string; rule?: string;
   confirm?: string; exit?: boolean; saved?: boolean; max?: number;
   locked?: boolean; target?: string; motif?: StudioMotif;
+  /** the field of the genre's script it changes, the sort of rule that is, and what it needs before it is heard */
+  source?: string | undefined; family?: string | undefined; condition?: string | undefined; description?: string | undefined;
+  /** a section's place in the form; the first section a player is heard in */
+  index?: number; first?: number | undefined;
 };
 interface StudioRecipeItem extends StudioMapItem { meta: StudioRecipeMeta }
 /** group: what is undone in one step; confirmed: the person has answered the question already */
@@ -41,6 +46,10 @@ interface StudioRecipeMap extends StudioCompiledMap {
   run(key: string, values?: StudioJson, how?: StudioHow): Promise<StudioRan>;
   readonly history: StudioHistory;
   order: StudioSeat[];
+  /** where the take that is heard stands (at an engine step), or null */ now(position?: number): StudioNow | null;
+  /** what the last edit changed of the take that is heard */ impact(): StudioImpact | null;
+  /** every bar of the take that is heard */ voices(): StudioBar[];
+  /** each field the genre's script has, and whether the Studio can change it */ coverage(): StudioCoverage[];
 }
 /** a value a control takes. It is called what the control is called */
 type StudioTake = Omit<StudioField, 'label'>;
@@ -48,7 +57,55 @@ type StudioTake = Omit<StudioField, 'label'>;
 type StudioPutRecipe = (key: string, id: string, bind: StudioJson, label: string,
   meta?: Partial<StudioRecipeMeta>, fields?: StudioTake[] | null) => void;
 /** a theme by its text, or a drum bar by its lanes */
-type StudioTheme = { text: string; lanes?: undefined } | { lanes: Record<string, string>; text?: undefined };
+type StudioTheme = { text: string; accent?: string; slide?: string; lanes?: undefined }
+  | { lanes: Record<string, string>; text?: undefined; accent?: undefined; slide?: undefined };
+
+// ---- the take that is heard, bar by bar
+/** one player in one bar. k: the pattern; v: its variation (0 as written); events and mix: to compare two takes by */
+interface StudioPlaying {
+  track: number; k: number; v: number; name: string | undefined; change: string | undefined;
+  notes: BandPatternNote[]; sweeping: boolean; player: string | undefined; sound: string | undefined; events: string; mix: string | undefined;
+}
+interface StudioBar { absolute: number; index: number; section: string; bar: number; length: number; playing: Record<string, StudioPlaying> }
+interface StudioScore { bars: StudioBar[]; pulse: BandPulse; global: string; tempo: NonNullable<SongData['tempo']> }
+interface StudioNow extends StudioBar { step: number; steps: number; beat: number }
+interface StudioImpact {
+  key: string; label: string; source: string | undefined; condition: string | undefined; scope: number | null;
+  changes: { absolute: number; index: number; bar: number; section: string; players: { seat: string; name: string | undefined }[]; global: boolean }[];
+}
+
+// ---- genre-studio-compiler.js: the fields of a genre's script, as placements
+interface StudioCoverage { path: string; status: 'editable' | 'partial' | 'derived' | 'hidden' | 'missing'; reason: string; key: string | undefined }
+/** bars: -2 as the section's role has it, -1 off, 0 the whole section; global: the player's own cycle; build: a build opens it */
+interface StudioSweep { bars: number; global: number | undefined; build: boolean; active: boolean }
+interface StudioRules {
+  /** the script's fields, and those of one group ({} when it says nothing) */ values: GenreSaid; said(group: string): GenreSaid;
+  /** the generator of each seat; the four, then who joins them; all who are there */
+  maker: Record<string, string>; seats: string[]; extras: string[]; hasKit: boolean; players: string[];
+  controls(put: StudioPutRecipe, seat?: string, sounds?: { patches: readonly { name: string }[]; kits: readonly { name: string }[] }): void;
+  condition(path: string | undefined, score: StudioScore | null): string | undefined;
+  section(put: StudioPutRecipe, i: number): void; sweep(q: BandGenreSection, seat: string): StudioSweep | null;
+  percussion(put: StudioPutRecipe, seat: string, pulse: BandPulse): void;
+  family(seat: string, path: string | undefined, kind: string | undefined): string | undefined;
+  origin(seat: string, id: string, bind: StudioJson): string | undefined;
+  coverage(items: readonly StudioRecipeItem[]): StudioCoverage[];
+}
+interface GenreFieldPlace { steps: number; meter?: string; lined?(who: string): boolean; theory?: GenreValue }
+/** a field of a genre's script (ui/genre-spl.js, FIELDS). ok: '' or what is wrong with a value; bounds: [least, most, step] of a number */
+interface GenreField {
+  path: string; about: string; words?: string | object; read(g: BandGenre): GenreValue;
+  ok: { (v: GenreValue, f?: GenreField | null, c?: GenreFieldPlace): string; bounds?: number[] };
+}
+interface S88GenreSplApi {
+  /** what the about of a field says when nothing uses it */ UNUSED: string;
+  FIELD(path: string): GenreField | undefined; FIELDS: GenreField[]; GROUPS: string[]; MEMBERS: string[];
+  WORDS: Record<string, Record<string, string | number>> & Record<'effect' | 'wave' | 'away' | 'scale' | 'tune_scale', Record<string, string>>;
+  LANES: Record<string, string>; EXTRAS: Record<string, string>; WRITTEN: Record<string, string>; EVERY: Record<string, string>;
+  SECTION: Record<string, [string, (v: GenreValue) => string]>;
+  MAKERS: Record<string, { FIELDS: Record<string, [string, string, number[]?]>; check(key: string, v: GenreValue, steps: number): string }>;
+  /** one field changed in a draft, which keeps the rest of what it has: its pattern banks and what its sections play */
+  revise(draft: BandGenre, source: GenreMap, path: string, slot: string | undefined, value: StudioValue | undefined, ctx?: object): void;
+}
 
 // ---- genre-studio-map.js: a song made in the genre, as placements
 interface StudioPriority {
@@ -172,6 +229,7 @@ interface Window {
     surface(plan: StudioPlan, o?: { whole?: boolean }): StudioSurface;
     trackOf(song: Song, panel: Pick<StudioMember, 'seat' | 'extra'>): number;
     recipe?(): StudioRecipeMap;
+    /** a genre's script as the Studio shows it */ sourceRules?(g: BandGenre): StudioRules;
     /** what running this would replace, as a question ('' nothing) */
     replaces?(item: StudioRecipeItem, values?: StudioJson): string;
     /** a mode as the app's scale menus name it */

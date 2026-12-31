@@ -2424,6 +2424,12 @@ tree-edit-free-clip = Edit free clip
 # Track > Free clip
 tree-edit-free-note = Edit free note
 
+# Design > Genre
+tree-edit-genre-rule = Edit genre rule
+
+# Design > Genre
+tree-edit-lyrics = Edit lyrics
+
 # Arrange > Cell
 tree-edit-notes = Edit notes
 
@@ -7296,6 +7302,9 @@ tree-mute = Mute
 # Track > Sound > Pad strip
 tree-mute-a-pad = Mute a pad
 
+# Design > Genre
+tree-mute-player = Mute player
+
 # Choice for Guitar model
 tree-muted = Muted
 
@@ -7478,6 +7487,9 @@ tree-notch = Notch
 
 # Track > Pattern
 tree-note = Note
+
+# Design > Genre > Tune
+tree-note-articulation = Note articulation
 
 # Track > Handwriting > Sketch
 tree-note-local = Note local
@@ -8045,6 +8057,9 @@ tree-open-a-record = Open a record
 
 # Labs > Drones
 tree-open-as-a-new-song = Open as a new song
+
+# Design > Genre
+tree-open-filter = Open filter
 
 # Studios > Studio
 tree-open-in-editor = Open in editor
@@ -9159,8 +9174,14 @@ tree-player = Player
 # Track > Sound
 tree-player-and-body = Player and body
 
+# Design > Genre
+tree-player-rule = Player rule
+
 # A layer of the kind Phys
 tree-players = Players
+
+# Design > Genre
+tree-playing-style = Playing style
 
 # Track > Pattern > Span
 tree-plays = Plays
@@ -11834,6 +11855,9 @@ tree-trumpet = Trumpet
 
 # Library > Wave cubes
 tree-try = Try
+
+# Design > Genre
+tree-try-another-take = Try another take
 
 # Choice for Brass model
 tree-tuba = Tuba

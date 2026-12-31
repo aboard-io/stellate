@@ -137,8 +137,8 @@ function grid(items,send){
   const rows=new Map();
   for(const i of items){
     const {row,kind,column=0,step=0,mark,count,beat}=i.meta;
-    if(!['add','pads','gate'].includes(kind)) continue;
-    const key=i.bind.lane??'notes';
+    if(!['add','pads','gate','mark'].includes(kind)) continue;
+    const key=i.bind.lane??i.bind.mark??i.bind.slot??'notes';
     const line=rows.get(key)||h('div',{class:'gs-row'},h('b',{},row));
     rows.set(key,line);
     line.append(h('button',{type:'button','aria-label':i.label,'data-key':i.key,
@@ -148,7 +148,7 @@ function grid(items,send){
   }
   const melodic=items.some(i=>i.meta.kind==='pitch'||i.meta.kind==='draw');
   return h('div',{class:'gs-grid'},h('div',{class:'gs-pattern',style:{'--steps':items[0]?.meta.count}},
-    melodic&&roll(items,send),[...rows.values()]));
+    melodic&&roll(items,send),[...rows.values()],h('i',{class:'gs-cursor','aria-hidden':'true',hidden:true})));
 }
 // The zoomed-out instruments show the same active step rows as the editor.
 /** @type {StudioGlance} */
@@ -184,7 +184,7 @@ function miniature(pat){
   const icon=svg('svg'),path=svg('path');
   icon.setAttribute('viewBox','0 0 100 26');
   icon.setAttribute('aria-hidden','true');
-  const ns=pat.notes.map(q=>q.n),low=Math.min(...ns,0),high=Math.max(...ns,7);
+  const ns=pat.notes.map(q=>q.n),low=ns.length?Math.min(...ns):0,high=ns.length?Math.max(...ns):7;
   path.setAttribute('d',pat.notes.map(q=>{
     const y=high===low?13:2+22*(high-q.n)/(high-low);
     return 'M'+(100*q.s/pat.len)+' '+y+'h'+Math.max(1.5,100*(q.l||1)/pat.len-.5);
@@ -217,13 +217,24 @@ function panel(items,send){
     const list=controls(kind);
     return !!list.length&&h('div',{class:cls},list.map(i=>h('button',{type:'button','data-accent':i.meta.accent,
       'aria-pressed':i.pressed==null?null:String(i.pressed),'data-key':i.key,
-      title:i.why||i.tip,disabled:!i.enabled,onclick:()=>send(i)},
+      title:i.why||i.meta.detail||i.tip,disabled:!i.enabled,onclick:()=>send(i)},
       i.meta.motif&&miniature(i.meta.motif),h('b',{},i.label),h('small',{},i.meta.detail))));
   }
   /** @param {StudioRecipeItem} item */
   function control(item){
     const f=item.fields[0],plain=()=>P.mapControl(item,(_,values,group)=>send(item,values,group));
     if(!f) return plain();
+    if(item.meta.kind==='lyrics'){
+      const area=h('textarea',{'data-key':item.key,rows:4,required:f.required,'aria-label':item.label,dir:'auto'});
+      area.value=String(f.value??'');
+      return h('form',{onsubmit:(/** @type {SubmitEvent} */ e)=>{
+        e.preventDefault();
+        const value=area.value.trim();
+        if(f.required&&!value) return undefined;
+        area.blur?.();
+        return send(item,{[f.name]:value});
+      }},h('label',{},h('b',{},item.label),area),P.action(msg('gs-apply-words'),{type:'submit',disabled:!item.enabled}));
+    }
     if(f.kind==='text'){
       const input=h('input',{value:f.value,'data-key':item.key,'aria-label':item.label,
         required:true,maxlength:item.meta.max,spellcheck:'false'});
@@ -232,9 +243,9 @@ function panel(items,send){
       }},
         input,P.action(item.label,{type:'submit',disabled:!item.enabled}));
     }
-    if(f.kind==='number') return h('div',{},plain());
+    if(f.kind==='number') return h('div',{title:item.meta.condition||item.meta.description},plain());
     const choices=f.choices||[];
-    return h('label',{class:'gs-field'},h('b',{},item.label),
+    return h('label',{class:'gs-field',title:item.why||item.meta.condition||item.meta.description||item.tip},h('b',{},item.label),
       choices.length>8?h('select',{'data-key':item.key,disabled:!item.enabled,onchange:choose},
         choices.map((c,n)=>h('option',{value:n,selected:c.value===f.value},c.label))):plain());
     /** @param {Event & { target: { value: string } }} e */
@@ -243,19 +254,37 @@ function panel(items,send){
   /** @param {string} kind @param {string} [cls] */
   function row(kind,cls='gs-tools'){
     const list=controls(kind);
-    return !!list.length&&h('div',{class:cls},list.map(control));
+    if(!list.length) return false;
+    if(!list[0]?.meta.family) return h('div',{class:cls},list.map(control));
+    /** @type {Map<string | undefined, StudioRecipeItem[]>} */
+    const families=new Map();
+    for(const item of list) families.set(item.meta.family,[...families.get(item.meta.family)||[],item]);
+    return [...families].map(([name,fields])=>h('fieldset',{class:'gs-family'},
+      h('legend',{},name),h('div',{class:cls},fields.map(control))));
   }
   const sheet=cells.length&&grid(cells,send);
   return h('article',{'data-part':first.group,'data-accent':accent},
     !saved&&h('h3',{},title),!saved&&about&&h('small',{},about),tiles('jump','gs-bank gs-jumps'),tiles('tile','gs-bank'),tiles('chord','gs-chords'),
-    row('tools'),row('write'),row('setting','gs-settings'),
+    row('tools'),row('lyrics','gs-lyrics'),row('write'),row('setting','gs-settings'),
+    !!controls('sweep').length&&h('div',{class:'gs-sweeps'},h('b',{},msg('gs-automation')),
+      h('small',{},msg('gs-sweep-help')),row('sweep','gs-settings')),
+    !!controls('tone').length&&h('div',{class:'gs-motion'},h('b',{},msg('gs-cycle')),
+      h('small',{},msg('gs-cycle-help')),row('tone','gs-settings')),
+    !!controls('player').length&&h('details',{},h('summary',{},msg('gs-player-settings')),row('player','gs-settings')),
     !!sheet&&h('div',{class:'gs-tools'},arrows(sheet),h('small',{},
       cells.some(i=>i.meta.kind==='pitch'||i.meta.kind==='draw')?msg('gs-gesture')+' '+msg('gs-draw'):msg('gs-drumming'))),
     !!sheet&&sheet,!!controls('variation').length&&h('b',{},controls('variation')[0]?.meta.rule),
     tiles('variation','gs-bank'),row('rule','gs-settings'),row('effect'));
 }
 
-/** @param {HTMLElement} box @param {StudioCommandMap} map @param {() => void} back
+/** What an edit changed, from the bar that plays on @param {StudioImpact} impact @param {StudioNow | null} now */
+function told({changes,label,scope,condition},now){
+  const at=changes.find(c=>c.absolute>=(now?.absolute||1))||changes[0];
+  if(!at) return [msg(scope==null?'gs-no-change':'gs-no-loop-change',{label}),condition].filter(Boolean).join(' ');
+  return msg('gs-impact',{label,section:at.section,bar:at.absolute,
+    players:at.players.map(p=>p.name).join(', ')||msg('gs-whole-mix')});
+}
+/** @param {HTMLElement} box @param {StudioCommandMap & Partial<Pick<StudioRecipeMap, 'now' | 'impact'>>} map @param {() => void} back
  * @param {{ openArrange?(): void } | null} [host] @returns {StudioMounted} */
 function editor(box,map,back,host){
   const body=h('div',{}), status=h('div',{role:'status'}), root=h('section',{class:'pl gs-editor'},body,status);
@@ -267,6 +296,8 @@ function editor(box,map,back,host){
   let moved=null;
   /** the part to show @type {string | null} */
   let target=null;
+  /** moves what plays: the cursors, the meters, the position */
+  let update=()=>{};
   const refresh=()=>{dirty=true;};
   /** @param {StudioRecipeItem} i @param {StudioJson} [values] @param {string} [group]
    * @returns {Promise<boolean | undefined>} */
@@ -293,6 +324,7 @@ function editor(box,map,back,host){
     const focus=active?.dataset;
     const nodes=()=>Array.from(body.querySelectorAll('.gs-grid,.gs-bank,.gs-chords'));
     const scroll=nodes().map(e=>e.scrollLeft),top=root.scrollTop;
+    const opened=Array.from(body.querySelectorAll('article')).filter(el=>el.querySelector('details')?.open).map(el=>el.dataset.part);
     /** @type {Map<string, StudioRecipeItem[]>} */
     const groups=new Map();
     for(const item of map.read().filter(isControl)){
@@ -305,7 +337,69 @@ function editor(box,map,back,host){
     const home=P.action(msg('gs-title'),{onclick:back},{symbol:'left'});
     const head=h('header',{},home,h('div',{},h('strong',{},title),h('br'),h('small',{},about)),
       tools.filter(i=>i.meta.kind==='tools').map(i=>P.mapControl(i,(_,values,group)=>send(i,values,group))));
-    body.replaceChildren(head,panel(tools.filter(i=>i.meta.kind!=='tools'),send),...[...groups.values()].map(list=>panel(list,send)));
+    const position=h('strong',{class:'gs-position'});
+    /** each player's button @type {Map<unknown, { info: HTMLElement, button: HTMLElement, muted: boolean }>} */
+    const meters=new Map();
+    const monitor=h('div',{class:'gs-monitor'},position,tools.filter(i=>i.meta.kind==='monitor').map(i=>{
+      const info=h('small',{}),name=msg(i.pressed?'gs-unmute-player':'gs-mute-player',{player:i.label});
+      const button=h('button',{type:'button','data-key':i.key,'data-accent':i.meta.accent,
+        'aria-label':name,title:name,'aria-pressed':String(i.pressed),onclick:()=>send(i)},
+        h('b',{},name),info);
+      meters.set(i.bind.seat,{info,button,muted:!!i.pressed});
+      return button;
+    }));
+    const impact=map.impact?.()??null,cue=h('output',{class:'gs-impact','aria-live':'polite'});
+    const affected=new Set(impact?.changes.map(c=>c.index));
+    const articles=[...groups.values()].map(list=>panel(list,send));
+    body.replaceChildren(head,h('div',{class:'gs-live'},monitor,cue),
+      panel(tools.filter(i=>!['tools','monitor'].includes(i.meta.kind)),send),...articles);
+    /** the button of each section @type {Map<number, HTMLElement>} */
+    const sections=new Map();
+    /** @type {{ group: string, line: HTMLElement, count: number, k: unknown }[]} */
+    const lines=[];
+    for(const el of articles){
+      const group=el.dataset.part||'',list=groups.get(group)||[];
+      const details=el.querySelector('details');
+      if(details&&opened.includes(group)) details.open=true;
+      /** @type {HTMLElement | null} */
+      const line=el.querySelector('.gs-cursor');
+      const cell=list.find(i=>i.meta.column!=null);
+      if(line&&cell) lines.push({group,line,count:cell.meta.count||1,k:cell.bind.k??0});
+      const places=new Map(list.flatMap(i=>i.meta.index==null?[]:[[i.key,i.meta.index]]));
+      if(places.size) el.querySelectorAll('button').forEach(button=>{
+        const index=places.get(button.dataset.key||'');
+        if(index!==undefined) sections.set(index,button);
+      });
+    }
+    for(const [index,button] of sections) button.classList.toggle('gs-affected',affected.has(index));
+    /** @type {string | undefined} */
+    let previous;
+    /** @type {StudioNow['playing'] | undefined} */
+    let lastParts;
+    update=()=>{
+      const now=map.now?.()??null,stamp=now?[now.absolute,now.beat,now.index].join('/'):'';
+      if(stamp!==previous||lastParts!==now?.playing){
+        lastParts=now?.playing;
+        previous=stamp;
+        const text=impact?told(impact,now):'';
+        if(impact&&cue.textContent!==text) cue.textContent=text;
+        position.textContent=now?msg('gs-now',{section:(now.index+1)+' · '+now.section,bar:now.bar,bars:now.length,beat:now.beat}):msg('gs-ready');
+        for(const [index,button] of sections) button.classList.toggle('gs-playing',index===now?.index);
+        for(const [seat,{info,button,muted}] of meters){
+          const part=now?.playing[String(seat)];
+          button.classList.toggle('gs-playing',!!part);
+          info.textContent=muted?msg('gs-muted'):!now?'':part?[part.name,part.change,part.sweeping&&'↗'].filter(Boolean).join(' · '):msg('gs-resting');
+        }
+      }
+      position.style.setProperty('--progress',now?100*(now.bar-1+now.step/now.steps)/now.length+'%':'0%');
+      for(const {group,line,count,k} of lines){
+        const part=now?.playing[group];
+        line.hidden=!part||part.k!==k;
+        if(!now||line.hidden) continue;
+        const fraction=(((now.bar-1)*now.steps+now.step)%count)/count;
+        line.style.left='calc(var(--gutter) + (100% - var(--gutter)) * '+fraction+')';
+      }
+    };
     nodes().forEach((e,j)=>{e.scrollLeft=scroll[j]||0;});
     root.scrollTop=top;
     if(target){
@@ -325,7 +419,8 @@ function editor(box,map,back,host){
     }
   }
   function paint(){
-    if(dirty&&!busy&&!P.dragging&&!P.typing&&document.activeElement?.tagName!=='INPUT'){dirty=false;draw();}
+    if(dirty&&!busy&&!P.dragging&&!P.typing&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName||'')){dirty=false;draw();}
+    update();
     frame=requestAnimationFrame(paint);
   }
   const off=map.subscribe(refresh), language=W.S88L10n.onChange?.(refresh);
@@ -335,7 +430,6 @@ function editor(box,map,back,host){
   return {rest,wake,close(){rest();off();language?.();root.remove();}};
 }
 
-const examples=['ACID HOUSE','MINUET','SHAABI','GAMELAN','DRONE','BLUEGRASS'];
 /** @type {Window['S88GenreStudioLab']['mount']} */
 async function mount(container,host,createAtlas){
   stop();
@@ -361,13 +455,12 @@ async function mount(container,host,createAtlas){
     await A.designGenreSync();
     if(disposed) return;
     const {genre,dirty}=D.current();
-    const more=band.genres().map(g=>g.name).filter(name=>!examples.includes(name)).sort();
-    const initial=genre?.parent||M.song.band?.genre||examples[0];
+    const catalog=band.genres().map(g=>g.name).sort();
+    const initial=genre?.parent||M.song.band?.genre||catalog[0];
     /** @param {string} name */
     const option=name=>h('option',{value:name,selected:name===initial},name);
     const detail=h('div',{'aria-live':'polite'});
-    const picker=h('select',{'aria-label':msg('gs-title'),onchange:()=>show(picker.value)},
-      examples.map(option),h('optgroup',{label:msg('gs-catalog')},more.map(option)));
+    const picker=h('select',{'aria-label':msg('gs-title'),onchange:()=>show(picker.value)},catalog.map(option));
     /** @param {'open' | 'blank'} [action] */
     async function choose(action){
       if(action){
@@ -397,7 +490,7 @@ async function mount(container,host,createAtlas){
         P.action(msg('gs-edit'),{onclick:()=>choose('open')},{variant:'primary',symbol:'pencil'}),
         P.action(msg('gs-blank'),{onclick:()=>choose('blank')},{symbol:'plus'}),
         genre&&P.action(msg('gs-again',{name:genre.name}),{onclick:()=>choose()},{symbol:'right'})))));
-    show(picker.value||'ACID HOUSE');
+    show(picker.value||catalog[0]||'');
   }
   await back();
 }

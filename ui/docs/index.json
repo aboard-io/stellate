@@ -16999,7 +16999,7 @@
   "group": "Commands",
   "number": "7.139",
   "path": "ref/cmd-design-genre",
-  "cells": 110,
+  "cells": 118,
   "heads": [
    {
     "id": "design-genre-bars",
@@ -17090,6 +17090,10 @@
     "text": "design.genre.flag"
    },
    {
+    "id": "design-genre-fresh",
+    "text": "design.genre.fresh"
+   },
+   {
     "id": "design-genre-fromsong",
     "text": "design.genre.fromSong"
    },
@@ -17130,6 +17134,10 @@
     "text": "design.genre.listen"
    },
    {
+    "id": "design-genre-lyrics",
+    "text": "design.genre.lyrics"
+   },
+   {
     "id": "design-genre-make",
     "text": "design.genre.make"
    },
@@ -17148,6 +17156,10 @@
    {
     "id": "design-genre-must",
     "text": "design.genre.must"
+   },
+   {
+    "id": "design-genre-mute",
+    "text": "design.genre.mute"
    },
    {
     "id": "design-genre-name",
@@ -17178,12 +17190,24 @@
     "text": "design.genre.origin"
    },
    {
+    "id": "design-genre-parameter",
+    "text": "design.genre.parameter"
+   },
+   {
+    "id": "design-genre-perform",
+    "text": "design.genre.perform"
+   },
+   {
     "id": "design-genre-pick",
     "text": "design.genre.pick"
    },
    {
     "id": "design-genre-place",
     "text": "design.genre.place"
+   },
+   {
+    "id": "design-genre-playerstyle",
+    "text": "design.genre.playerStyle"
    },
    {
     "id": "design-genre-practice",
@@ -17350,6 +17374,10 @@
     "text": "design.genre.span"
    },
    {
+    "id": "design-genre-sweep",
+    "text": "design.genre.sweep"
+   },
+   {
     "id": "design-genre-tags",
     "text": "design.genre.tags"
    },
@@ -17372,6 +17400,10 @@
    {
     "id": "design-genre-tune-length",
     "text": "design.genre.tune.length"
+   },
+   {
+    "id": "design-genre-tune-mark",
+    "text": "design.genre.tune.mark"
    },
    {
     "id": "design-genre-tune-note",

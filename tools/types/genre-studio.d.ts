@@ -8,20 +8,32 @@ type StageMapSpec = import('../../ui/lib/command-graph/index.js').CommandMapOpti
 
 type StageMeta = {
   kind: string; panel?: string; rest?: boolean; step?: number; offset?: number; mark?: string; param?: string;
+  source?: string; column?: number; motif?: { notes: { w?: string }[] };
 };
 interface StageItem extends StageMapItem { meta: StageMeta }
-interface StageNote { s: number; n: number; l?: number; v?: number; a?: number; g?: number }
+interface StageNote { s: number; n: number; l?: number; v?: number; a?: number; g?: number; w?: string }
 interface StagePattern { len: number; notes: StageNote[]; lanes: { dst: string; vals: number[] }[] }
 interface StageTrack {
-  name: string; solo?: number; sound?: string; kit?: object; patch: { name: string; cut?: number }; patterns: StagePattern[];
+  name: string; solo?: number; sound?: string; kit?: (StagePatch | null)[]; patch: StagePatch; patterns: StagePattern[];
+  role?: string; mute?: number; level: number; pan: number; sends: number[]; inserts: StageInsert[];
+}
+interface StageInsert { type: string; on?: number; mix: number }
+interface StagePatch {
+  name: string; cut: number; filter?: number; lfo?: { div?: number }[]; mod?: { src: number; dst: string; amt: number }[];
 }
 interface StageSong {
   bpm: number; meter?: { num: number; den: number }; key?: number;
-  tracks: StageTrack[]; scenes: object[]; sections: object[]; band: { members: number[] };
+  tracks: StageTrack[]; scenes: { id: string; pats: number[] }[]; sections: { scene: string }[];
+  band: { members: number[]; genre?: string };
+  // (compared whole, never read)
+  tempo?: object; swing?: number; swingDiv?: number; tuning?: object; fx?: object; mix?: object; master?: number; stage?: object;
+  buses: { level: number; inserts: StageInsert[] }[];
 }
-interface StageTune { name: string; text: string }
+interface StageTune { name: string; text: string; accent?: string; slide?: string }
+interface StageSection { name?: string; with?: string[]; tunes?: number[]; tempo?: number | number[] }
 interface StageGenre {
-  name: string; parent?: string; code?: string; bpm: number; themes: string[]; tunes: StageTune[][]; sections: object[];
+  name: string; vary?: number; parent?: string; code?: string; bpm: number; themes: string[]; tunes: StageTune[][]; sections: StageSection[];
+  words?: { text?: { chorus?: string[] } }; extras?: { name: string }[]; beat?: { style?: string; hats?: number };
   vars: { kind: string }[][]; dials?: object; flags?: string[]; bassline?: object; melody?: object;
 }
 
@@ -43,15 +55,35 @@ interface StageSurface extends StageMap {
 }
 
 // ---- a genre's own source
+/** a stroke of a player's own steps, as a script says it */
+type StageHit = number | { at: number; chance?: number };
+interface StageVoice { line?: [number, number, number][]; sound?: string; steps: { clap?: StageHit[] } }
+/** a genre as its script says it (ui/genre-spl.js, read) */
+interface StageSaid {
+  counter?: StageVoice; percussion?: StageVoice; texture?: StageVoice; tune_scale?: string; meter?: string; form: { sections: { scale?: string }[] };
+  harmony: { verse?: object; chorus?: object; bridge?: object };
+}
+interface StagePlaying { name?: string; change?: string; sweeping: boolean; notes: StageNote[] }
+interface StageBar { index: number; bar: number; playing: { [seat: string]: StagePlaying | undefined } }
+interface StageImpact {
+  key: string; condition?: string; changes: { absolute: number; section: string; players: { name?: string }[] }[];
+}
+interface StageCoverage { path: string; status: string; reason: string; key?: string }
+type StagePutRule = (key: string, id: string, bind: StageJson, label: string, meta?: object, fields?: { kind: string }[] | null) => void;
+interface StageRules {
+  values: { harmony?: object }; players: string[]; coverage(items: StageItem[]): StageCoverage[];
+  controls(put: StagePutRule, seat: string | undefined, sounds: object): void;
+}
 interface StageRecipe extends StageMap {
   read(): StageItem[];
   run(key: string, values?: StageJson, how?: { group?: string; confirmed?: boolean }): Promise<StageRan>;
+  now(step?: number): (StageBar & { beat: number }) | null; voices(): StageBar[]; impact(): StageImpact | null; coverage(): StageCoverage[];
 }
 
 interface StageModel {
   song: StageSong; transport: { playing: boolean };
   band: {
-    ready?: Promise<object>; genre(name: string): StageGenre; genres(): { name: string }[];
+    ready?: Promise<object>; genre(name: string): StageGenre; genres(): { name: string }[]; presets(): object;
     parseTheme(text: string, bar?: number): { notes: { s: number; d: number; l: number }[] };
   };
   /** what tells the engine: a rehearsal listens in on these */
@@ -66,12 +98,15 @@ interface GenreStage {
     front(at?: { track: number; pattern: number }): { track: number }; surface(spec: StageMapSpec): StageMap;
   };
   S88App: {
-    designGenreParts: { current(): { genre: StageGenre | null; seed: number } };
+    designGenreParts: { current(): { genre: StageGenre | null; seed: number }; selSec(): number };
     designGenreHearing(): { i: number | null } | null; designGenreRules(): Promise<object | null>;
     designGenreSettled(): Promise<void>; bandMake(name: string, seed: number, quiet?: boolean): Promise<string>;
     renderOffline(job: StageExportJob): Promise<{ peak: number; seconds: number; blob: Blob }>;
+    designGenreScript(g: StageGenre): string; splHost: object;
   };
+  S88Spl: { run(src: string, host: object): Promise<{ ok: boolean; error?: string }> };
   S88Doc: { history: object[] };
+  S88GenreSpl: { read(g: StageGenre): StageSaid; FIELD(path: string): object | undefined };
   S88Drawers: { ready(name: string): Promise<object> };
   S88Schema: { validate(song: object): string[] };
   S88Heard: { view(song: StageSong, tr: StageTrack, at: number): { read(note: StageNote): { n: number } } };
@@ -81,6 +116,7 @@ interface GenreStage {
     prepare(name: string, seed?: number): Promise<StagePrep>; start(prep: StagePrep, blank?: boolean): void;
     compile(genre: object, song: StageSong, available?: (id: string) => boolean): StagePlan;
     surface(plan: StagePlan): StageSurface; recipe(): StageRecipe;
+    sourceRules(g: StageGenre): StageRules;
   };
 }
 

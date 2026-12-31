@@ -87,11 +87,44 @@ Use `C.goals.compose(parts,actions)` to combine requirements, preferences, human
 
 Open `#lab:genre-studio/in` and choose **Edit genre**. The [recipe compiler](../ui/genre-studio-recipe.js) builds a map over the genre draft. It takes the core players, their priorities, meter, scale degrees, chord cycles, variations, form and performance dials from genre data. The shared renderer provides the control types, layout, gestures and picker. No genre needs its own screen.
 
-**Hear arrangement** plays a temporary song. The first edit to a generated pattern keeps that take’s motif for its player. A variation changes how a section uses the pattern. Editing the pattern updates every use. During playback the last good take keeps playing while the next take builds. Only the newest result enters the next-bar queue. Selecting a named patch or kit pins that player’s choice across takes. **Save genre** keeps the reusable source under Yours. **Compile to Arrange** replaces the song with this take after confirmation. Edits in Arrange belong to that song. Compiling again does not merge those edits into the genre.
+**Hear arrangement** plays a temporary song. The first edit to a generated pattern keeps that take’s motif for its player. A variation changes how a section uses the pattern. Editing the pattern updates every use. During playback the last good take keeps playing while the next take builds. Only the newest result enters the next-bar queue. Changing **Take number** keeps written patterns, player settings and instrument choices. **Try another take** resets the entire draft to the opened genre and advances the seed. Undo restores the edits and seed together. **Save genre** keeps the reusable source under Yours. **Compile to Arrange** replaces the song with this take after confirmation. Edits in Arrange belong to that song. Compiling again does not merge those edits into the genre.
+
+The section cards select what you edit. The monitor follows the arrangement that is playing. Choose a section, then **Use here** or copy a pattern to bring its player into that section. A variation transforms each use of the source pattern. The monitor distinguishes a generated performance from a written pattern, and shows a rest when a player drops out. A generated drum grid shows the first bar of the selected role’s phrase. The drummer can vary later bars. Inside **Playing rules and sound**, **How this player improvises** changes the generator’s style and probabilities. Writing a note or articulation pins the motif and replaces that generator for the player.
+
+The Acid House recipe illustrates three independent decisions. The bass has a repeating four-bar filter wobble at 55% depth under **Instrument motion**. **Opening up** requests a rise across eight bars. Its Build role also adds a high pass. Explicit sweeps take precedence over automatic cutoff ramps and protect the player from random dropouts. **Off** overrides the automatic build filters for that player. The patch wobble has its own Off switch. These rules are shared across genres.
 
 Command Graph's `compileMap` binds live placements and a stable view plan. Atlas maps the genre role to the shared pattern editor. Stellate chooses the musical roles, pitches, ranges, defaults, section rules and transformations. Command Graph's `createPreview` discards stale builds. Stellate owns the next-bar audio handoff and the single temporary undo step. See [Compiling a workspace](LIBRARY.md#compile-a-workspace-for-a-task) for an example outside music.
 
 Run `node tools/compose/rehearse-genre-recipe.mjs --engine` to compare a live instrument swap with unchanged playback in the browser audio engine. Run `node tools/rehearse.mjs genre-recipe` to measure what changes in the rendered score, including save and reload. Run `node tools/compose/rehearse-genre-recipe.mjs --catalog` to check placement keys and controls across the catalog as well.
+
+### Measuring what a genre studio can edit
+
+The [source compiler](../ui/genre-studio-compiler.js) reads the resolved SPL fields, including inherited defaults. Validators supply numeric limits and vocabularies. The generator tables supply styles, probabilities, ranges and choices. The map supplies availability and dispatch. A player with a filter cycle gets the same automation editor regardless of its genre. Independent percussion gets a grid for its own cycle. Additional players get their own instruments and playing rules.
+
+The specialized editors and the generated controls both report `meta.source`. An edit through `design.genre.parameter` validates the revised script and applies the difference to the draft, preserving the pattern bank, handwritten marks and section assignments. To add a musical capability, describe its values in the schema, bind the corresponding map action and test its effect on the compiled music. Keep names of individual genres in the data and rehearsal fixtures.
+
+Run `node tools/rehearse.mjs genre-coverage`. For a single case run `node tools/compose/rehearse-genre-coverage.mjs "ACID HOUSE"`, substituting `MINUET`, `SHAABI` or `DRONE` as needed.
+
+- `recipe().coverage()` reports each resolved path once. Repeated sections, buttons, voices within a choice and individual steps do not inflate the count. An editable path has an enabled binding. A partial path exposes only some operations, such as pinning a preset from a weighted bank. Derived paths include inactive parts and progressions outside the current selection. Hidden paths give a reason. A missing binding without an explanation fails the catalog rehearsal.
+- The live rehearsal changes one control per distinct generated rule or tuning path, checks the value, compares the playing arrangement at seed 88, then undoes it and checks both draft and music. It excludes text fields and measures the pattern grids and other specialized actions separately. A saved setting can leave the music identical when its player rests or its condition never occurs. A score difference alone cannot establish audibility or musical quality.
+- Known limits include per-hit chance editing, alternate drum bars, writing independent melodic parts for extra players, and editing a generator’s full library of figures. These remain available in the genre source.
+
+### Where a genre edit lands
+
+After `await A.designGenreSettled()`, inspect `recipe.impact()` on the same map instance that received the edit. Each change has an absolute bar (one-based within the audition), section index, local bar and affected players. The studio shows the next changed bar and marks affected sections. The comparison follows installed scenes and pattern passes. It excludes unused notes, muted parts and console restore data. It measures differences in the compiled performance. It cannot measure perceptual loudness, masking or effect tails.
+
+At seed 88 the 64 formerly unchanged probes break down as follows. The rehearsal keeps their source paths and checks that each repaired probe changes playback and every unchanged one carries a condition.
+
+| Take | Changed now | Still conditional | Examples |
+| --- | ---: | ---: | --- |
+| Acid House | 5 | 11 | Drum tone at bar 1, accompaniment, filter and exciter at bar 33 |
+| Minuet | 2 | 8 | Harpsichord at bar 1, violin settling at bar 19 |
+| Shaabi | 1 | 15 | Drum tone at bar 9 |
+| Drone | 3 | 19 | Cello chorus at bar 1, lead chorus and exciter at bar 29 |
+
+The other 53 probes include 9 cast choices, 8 form defaults superseded by sections, 6 settings for a missing accompaniment player, 14 harmony choices, 4 walking bass choices, 4 drummer responses, 2 melody weights or bounds, 2 played-phrase rules, 2 scale choices, 1 accompaniment mode and 1 key change. An explanation means a known prerequisite or equivalent result on this take. It does not prove that every combination of rules works. See `tests/genre-rule-performance.test.mjs` for paired examples and `tests/genre-studio-mix.test.mjs` for checks after the console.
+
+`recipe.voices()` follows the current audition. Each bar lists sounding players and the notes and syllables actually assigned to them. For Afrobeats, audition and choose Second Voice to reach Hook. Edit shared lines, a section override or the singer’s own words. Clear an override to resume shared words. The instrument cast can differ from the script. Use Switch lead to singer to hear the lead sing too. Meter edits fit each source bar separately. Steps past a shorter bar’s end are trimmed, and Undo restores them.
 
 ### Studying a compiled score
 
