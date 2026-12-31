@@ -356,9 +356,9 @@ declare var S88JamWire: {
 };
 
 interface GoalAction {
-  id: string; command: string; args?: CommandArgs;
-  requires?: string[]; gives: string[]; removes?: string[];
-  copy?: Record<string,string>; widget?: string; group?: string;
+  id: string; command: string; args?: CommandArgs|undefined;
+  requires?: string[]|undefined; gives: string[]; removes?: string[];
+  copy?: Record<string,string|undefined>; widget?: string; group?: string;
 }
 interface RankedSuggestion {
   action:GoalAction; path:string[]; resolves:string[]; supports:string[]; loses:string[]; priority:number;
@@ -367,7 +367,7 @@ interface CreativeGoal { prefer?:string[]; priority?:Record<string,number>; acti
 interface GoalControl extends CommandInfo {
   requires:string[]; gives:string[]; removes:string[];
   action: string; group: string; widget: string; title: string;
-  instruction: string; recap: string; messages?: Record<string,string>|undefined;
+  instruction: string; recap: string; messages?: Record<string,string|undefined>|undefined;
 }
 type GoalKit<T> = Record<string,{min:number;draw:(info:GoalControl,action:GoalAction)=>T}>;
 interface GoalSpec {

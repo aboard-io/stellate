@@ -66,7 +66,7 @@ function preview(p,thing){
   }
 }
 
-/** @type {Window['S88ShapesLab']['mount']} */
+/** @type {typeof S88ShapesLab.mount} */
 async function mount(container,host,createAtlas){
   stop();
   // Drums or audio selected? Prefer polyphonic keys over a mono bass.

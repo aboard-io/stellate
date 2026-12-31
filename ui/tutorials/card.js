@@ -4,15 +4,17 @@
 // Loaded by ui/room-learn.js when one is opened. Defines window.S88TutorialCard: open(id, g, source), close(), now, read(source), problems(t).
 (function (root) {
 'use strict';
-const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
+const msg = (root.S88L10n || require('../lib/l10n/index.js')).t;
 const doc = root.document, KEEP = 's88.tutorials', TICK = 150, STEADY = 450, WRITING = 1500; // (ms: a slider on its way past the right number is not there yet, and who has written enough notes may have more to write)
 const KEYS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], SCALE = { MAJOR: [0, 2, 4, 5, 7, 9, 11], MINOR: [0, 2, 3, 5, 7, 8, 10] };
 /** @type {any} */ let T = null; // the tutorial that is open: {id, t, p (its progress), phase, okAt, fresh, score, was, won (its step was just done, and is being heard)}
-/** @type {any} */ let g = null; let C = null, timer = 0, H = null;
+/** @type {any} */ let g = null; let C = null, timer = 0;
+/** the page's own element maker, there once a card is open @type {S88PlainApi['h']} */ let H;
 
 // ================================================================ WHAT A STEP CAN LOOK FOR
 // Everything is counted from 1, as on the screen. A test answers [how much there is, how much is wanted, what it says].
-const song = () => root.S88.song, canon = s => String(s || '').toUpperCase().split(',')[0].trim(), notesOf = p => (p && p.notes) || [], stepOf = n => Math.floor(n.s) + 1, bars = n => n + (n === 1 ? ' bar' : ' bars');
+const song = () => root.S88.song, canon = (/** @type {unknown} */ s) => (String(s || '').toUpperCase().split(',')[0] ?? '').trim(), notesOf = (/** @type {Pattern | null | undefined} */ p) => (p && p.notes) || [], stepOf = (/** @type {{ s: number }} */ n) => Math.floor(n.s) + 1, bars = (/** @type {number} */ n) => n + (n === 1 ? ' bar' : ' bars');
+/** @param {Song} s @param {number} part @param {number} t @returns {Pattern | null} */
 const patOf = (s, part, t) => { const x = s.sections[part - 1], sc = x && s.scenes.find(q => q.id === x.scene), i = sc && sc.pats ? sc.pats[t - 1] : -1, tr = s.tracks[t - 1]; return tr && i != null && i >= 0 ? tr.patterns[i] || null : null; };
 /** the tests on the notes of a sound: in one part, or in any part */
 const PATTERN = {
@@ -84,9 +86,10 @@ const key = k => '[data-k="' + k + '"]', named = (sel, text) => [...doc.querySel
 /** what the bar at the top has, or the menu of the song where the bar is a phone's and has no room for it */
 const top = k => { const l = [...doc.querySelectorAll('.bar ' + key(k))]; return l.length ? l : [...doc.querySelectorAll('.bar ' + key('song'))]; };
 /** the notes on the screen are those of more than one part */
+/** @param {Song} s @param {number} k @param {number} t */
 const isShared = (s,k,t) => {
   const p=patOf(s,k+1,t+1);
-  return !!p && s.sections.some((x,i)=>i!==k && patOf(s,i+1,t+1)===p);
+  return !!p && s.sections.some((_,i)=>i!==k && patOf(s,i+1,t+1)===p);
 };
 const shared = () => isShared(song(),g.U.k,g.U.t);
 /** a sound in the browser by its name, and once it is chosen the button that puts it on the track */
@@ -194,10 +197,15 @@ function problems(t) {
 }
 // A planned lesson can supply just observable checks and musical material.
 // Infer the ordinary editor location and gesture here. Explicit fields still win.
+/** @param {string} prefix @param {LessonDraft} step @returns {LessonStep} */
 function bindStep(prefix, step) {
   const {fact, check:c, example, ...overrides}=step;
   const key=prefix+'-'+fact+'-';
-  let at='top', focus, edit;
+  let at='top';
+  /** @type {string[]|undefined} */
+  let focus;
+  /** @type {LessonMove|undefined} */
+  let edit;
   if (example) {
     at='notes '+(c.part||1)+' '+c.track;
     focus=['tab:clip','notes',...(c.own?['only']:[])];
@@ -210,7 +218,7 @@ function bindStep(prefix, step) {
     if(whole) at='part 1';
     focus=whole?['play','start']:['play'];
     edit={run:'transport.from',args:{bar:0}};
-  } else if (c.parts>=2) {
+  } else if (c.parts && c.parts>=2) {
     at='part '+(c.parts-1); focus=['add part'];
     edit={run:'section.copy',args:{k:c.parts-2}};
   } else if (!step.do) throw Error('Missing command binding for '+fact);
@@ -252,19 +260,22 @@ function prepared(s, o) {
 }
 // Materialize against the current song. Both hands and cards get the same
 // command arguments, selection and copy-on-write operations.
+/** @param {LessonStep} st @param {Song} s @param {LessonMove} [d] @returns {LessonGesture|null} */
 function gesture(st,s,d=st.do) {
   const [where,part,track]=st.at.split(' ');
+  /** @type {LessonGesture['commands']} */
   const commands=[];
+  /** @type {LessonGesture['front']} */
   let front;
   if(where==='notes'){
     const k=Number(part)-1,t=Number(track)-1;
     if(!s.sections[k] || !s.tracks[t]) return null;
-    const pattern=s.tracks[t].patterns.indexOf(patOf(s,k+1,t+1));
-    if(pattern<0) return null;
+    const pat=patOf(s,k+1,t+1), pattern=pat?s.tracks[t].patterns.indexOf(pat):-1;
+    if(!pat || pattern<0) return null;
     front={section:k,track:t,pattern};
     if(d.own && isShared(s,k,t)) commands.push({id:'cell.copyNotes',args:{k,t}});
     if(d.notes){
-      const keep=notesOf(patOf(s,k+1,t+1)).filter(n=>d.drum?n.n!==d.drum-1:stepOf(n)<(d.from||1));
+      const keep=notesOf(pat).filter(n=>d.drum?n.n!==d.drum-1:stepOf(n)<(d.from||1));
       commands.push({id:'notes.put',args:{notes:[...keep,...d.notes.map(n=>written(n,d.drum))]}});
     }
   }
@@ -435,8 +446,9 @@ const study = {
   mirror: ['A cut on a strong beat reinforces the pulse. A cut just before it can make the next beat feel inevitable.', 'Video transitions', 'video']
 };
 // A lesson is one consumer of the same action descriptions a custom surface can draw.
-/** @param {{steps:any[],plans?:any[]}} t @param {string} id @returns {CompiledGoal} */
+/** @param {Lesson} t @param {string} id @returns {CompiledGoal} */
 function compile(t,id) {
+  /** @type {GoalAction[]} */
   let actions=t.steps.map(s=>({
     id:s.fact, widget:'example', command:s.do.run||'notes.put', args:s.do.args, requires:s.after, gives:[s.fact],
     copy:{title:s.goal,tip:s.why,instruction:s.ask,label:s.do.say,recap:s.recap}
@@ -448,22 +460,26 @@ function compile(t,id) {
     if(draft.notes.length) throw Error(JSON.stringify(draft.notes));
     actions=draft.actions;
   }
-  const priority=Object.fromEntries(t.steps.filter(s=>s.priority!=null).map(s=>[s.fact,s.priority]));
+  /** @type {Record<string,number>} */
+  const priority={};
+  for(const s of t.steps) if(s.priority!=null) priority[s.fact]=s.priority;
   return root.S88C.goals.compose([{id,priority,must:actions.map(a=>a.id)}],actions);
 }
-/** @param {string} fact */
+/** @param {LessonStep} st @param {Song} s @param {boolean} done */
 function achieved(st,s,done) {
   return st.check.listen ? !!done : score(st.check,s,{}).ok;
 }
+/** @param {string} fact */
 function holds(fact) {
   const i=T.goal.actions.findIndex(/** @param {GoalAction} a */ a=>a.id===fact);
   const st=T.t.steps[i];
   return !!st && achieved(st,song(),T.p.done[i]);
 }
+/** @param {CompiledGoal} goal @param {Lesson} lesson @param {Song} s @param {(fact:string)=>boolean|undefined} observe */
 function assess(goal,lesson,s,observe) {
   // Check the actual notes and any copy required by the target section.
   return root.S88C.goals.assess(goal,observe,a=>{
-    const move=gesture(lesson.steps.find(st=>st.fact===a.id),s);
+    const st=lesson.steps.find(x=>x.fact===a.id), move=st && gesture(st,s);
     return !!move && move.commands.every(c=>root.S88C.when(c.id,c.args));
   });
 }
