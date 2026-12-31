@@ -5,7 +5,7 @@
 .gs-actions, .gs-editor header, .gs-editor aside { display:flex; gap:var(--mod); align-items:center; flex-wrap:wrap }
 .gs-actions { margin:24px 0 12px }
 .gs-editor header { position:sticky; top:0; padding:var(--mod); background:var(--pl-paper); z-index:2 }
-.gs-editor header select { height:var(--unit); max-width:100%; border-radius:var(--pl-r); font:inherit; background:var(--pl-face); color:inherit }
+.gs-editor header select, .gs-editor aside select { height:var(--unit); max-width:100%; border-radius:var(--pl-r); font:inherit; background:var(--pl-face); color:inherit }
 .gs-editor header > div { flex:1 1 180px; max-width:280px }
 .gs-editor aside { justify-content:space-between; background:var(--pl-active); color:var(--pl-active-ink); padding:var(--mod) calc(2 * var(--mod)); border-radius:var(--pl-r) }
 .gs-editor article { --gs-accent:var(--pl-active-ink); min-width:0; background:var(--pl-face); border-radius:12px; padding:calc(2 * var(--mod)); margin-top:calc(2 * var(--mod)); box-shadow:var(--pl-lift) }

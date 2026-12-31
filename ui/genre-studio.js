@@ -55,13 +55,21 @@ function glance(p,thing){
 function editor(box,map,studio,view,back){
   const body=h('div',{}), status=h('div',{role:'status'}), root=h('section',{class:'pl gs-editor'},body,status);
   box.replaceChildren(root);
-  let dirty=true,frame,active=-1,clip,page;
+  let dirty=true,frame,active=-1,clip,page,goal;
   function refresh(){ dirty=true; }
   async function send(i,values,group){
     if(!i.enabled){status.textContent=i.why;return;}
     const result=await map.run(i.key,values,{group});
     status.textContent=result.ok?'':result.why;
     refresh();
+  }
+  function suggestion(idea){
+    const {options,listen,change,why,evidence}=idea;
+    const choose=options.length>1&&h('select',{'aria-label':msg('gs-goal'),'data-key':'goal',
+      onchange:event=>{goal=event.target.value;refresh();}},
+      options.map(x=>h('option',{selected:x===listen,value:x.meta.evidence.kind},x.meta.title)));
+    return h('aside',{},choose,h('span',{},why),P.action(listen.label,{onclick:()=>send(listen),disabled:!listen.enabled},{symbol:'play'}),
+      change&&P.action(change.label,{disabled:!change.enabled,onclick:()=>{goal=evidence.kind;return send(change);}},{variant:'primary'}));
   }
   function draw(){
     const pos=studio.position(), home=P.action(studio.plan.genre,{onclick:back},{symbol:'left'});
@@ -81,7 +89,7 @@ function editor(box,map,studio,view,back){
     const pages=h('select',{'data-key':'page','aria-label':msg('gs-steps'),onchange:()=>studio.turn(+pages.value)},
       Array.from({length:pos.pages},(_,j)=>h('option',{value:j,selected:page===j},
         msg('gs-page',{first:j*pos.steps+1,last:(j+1)*pos.steps}))));
-    const bar=h('header',{},home,h('strong',{},identity(studio.plan,pos.song)),chooser,pages,form.filter(i=>i.meta.kind!=='clip').map(i=>P.mapControl(i,send)));
+    const bar=h('header',{},home,h('strong',{},identity(studio.plan,pos.song)),chooser,pages,form.filter(i=>!i.meta.evidence && i.meta.kind!=='clip').map(i=>P.mapControl(i,send)));
     const next=studio.guide(items);
     const panels=[];
     for(const {tr,pat,panel,repeats,uses} of pos.parts){
@@ -102,7 +110,9 @@ function editor(box,map,studio,view,back){
     }
     const advice=next?h('aside',{},next.why,P.action(msg('gs-try'),{'data-key':'guide',
       onclick:()=>send(next.item,next.values)},{variant:'primary'})):null;
-    body.replaceChildren(bar,...(advice?[advice]:[]),...panels);
+    const idea=studio.ideas(items,goal);
+    const hint=advice||(idea&&suggestion(idea));
+    body.replaceChildren(bar,...(hint?[hint]:[]),...panels);
     if(same) body.querySelectorAll('.gs-grid').forEach((e,j)=>{e.scrollLeft=scroll[j]||0;});
     if(focus) [...body.querySelectorAll('[data-key],[data-k]')].find(e=>
       focus.key&&e.dataset.key===focus.key || focus.k&&e.dataset.k===focus.k)?.focus({preventScroll:true});
@@ -138,10 +148,17 @@ async function mount(container,host,createAtlas){
   const G=W.S88GenreStudio;
   let disposed=false,atlas,version=0;
   close=()=>{disposed=true;atlas?.destroy();container.replaceChildren();};
-  const initial=examples.includes(M.song.band?.genre)?M.song.band.genre:examples[0];
+  W.S88C.get('band.newSong');
+  await M.band.ready;
+  await W.S88Drawers.ready('genres');
+  if(disposed) return;
+  const more=M.band.genres().map(g=>g.name).filter(name=>!examples.includes(name)).sort();
+  const current=M.song.band?.genre;
+  const initial=examples.includes(current)||more.includes(current)?current:examples[0];
+  const option=name=>h('option',{value:name,selected:name===initial},name);
   const detail=h('div',{'aria-live':'polite'});
   const picker=h('select',{'aria-label':msg('gs-title'),onchange:()=>show(picker.value)},
-    examples.map(name=>h('option',{value:name,selected:name===initial},name)));
+    examples.map(option),h('optgroup',{label:msg('gs-catalog')},more.map(option)));
   const landing=h('section',{class:'pl gs-landing'},h('div',{},
     h('h1',{},msg('gs-title')),h('p',{},msg('gs-about')),picker,detail));
   const create=createAtlas||import('./lib/atlas/src/index.js').then(m=>m.createCommandAtlas);

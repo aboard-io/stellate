@@ -5,13 +5,11 @@ let genre = {
   about: "Listen for the two low strokes at the head of the bar, close together, and for the accordion that finishes the singer's sentences",
   year: 1975, place: "Cairo", tempo: [100, 122],
   feel: {swing: 52},
-  key: ["D", "G", "A"], scale: "bayati", tune_scale: "bayati",
-  harmony: {
-    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
-  },
+  key: ["D", "G", "A"], mode: "bayati",
+  harmony: {cycle: [1, 1, 1, 1], follow: "stay", held: true},
   form: {
     even: true,
-    sections: [{role: "verse", name: "Mawwal", bars: 8, with: ["bass", "lead", "counter"], tempo: [62, 66]}, {role: "verse", name: "Band", bars: 8, with: ["drums", "bass", "chords", "percussion", "counter"]}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Verse", bars: 16}, {role: "break", name: "Tabla", bars: 8, with: ["drums", "percussion"]}, {role: "chorus", name: "Refrain, faster", bars: 16, tempo: [106, 118]}, {role: "outro", name: "Cadence", bars: 4, tempo: 118}],
+    sections: [{role: "verse", name: "Mawwal", bars: 8, with: ["bass", "lead", "counter"], tempo: [62, 66]}, {role: "verse", name: "Band", bars: 8, with: ["drums", "bass", "chords", "percussion", "counter"]}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {again: "Verse", with: none}, {role: "break", name: "Tabla", bars: 8, with: ["drums", "percussion"]}, {role: "chorus", name: "Refrain, faster", bars: 16, tempo: [106, 118]}, {role: "outro", name: "Cadence", bars: 4, tempo: 118}],
   },
   practice: "heterophony", turns: [2, 2],
   dials: {trills: 15, melisma: 12, slides: 20, claps: 0, hurries: 10},

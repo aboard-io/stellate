@@ -1,5 +1,9 @@
 {
   "stages": {
+    "musical-goals": {
+      "jobs": "Hear a cadence and try an upper jins, then change the score and recheck the evidence",
+      "play": ["tools/compose/rehearse-musical-goals.mjs"]
+    },
     "genre-studios": {
       "jobs": "Write a part, hear it alone and edit the entire ensemble in five different genres",
       "play": ["tools/compose/rehearse-genre-range.mjs"]

@@ -45,7 +45,7 @@ const GROUPS = {
   rackSextant: ['kit/classics/sextant.js'],
   rack85: ['kit/classics/eightyfive.js'],
   videoPanel: ['video-synth/panel.js'],
-  'genre-studio': ['genre-studio-map.js', 'genre-studio.js'],
+  'genre-studio': ['genre-studio-music.js', 'genre-studio-map.js', 'genre-studio.js'],
   shapes: ['shapes-map.js', 'shapes-lab.js'],
   labs: ['kit/life.js', 'life-lab.js', 'workshop.js', 'studio-labs.js'],
   benches: ['sound-workshops.js'],

@@ -82,3 +82,23 @@ Run `node tools/rehearse.mjs minuet`, `node tools/rehearse.mjs club` or `node to
 Use `C.goals.compose(parts,actions)` to combine requirements, preferences, human review questions and priorities. Conflicting dimensions such as two simultaneous meters need a decision. Assign each to a separate passage or choose one. Assessment reports missing facts, unknown requirements and pending review separately. Suggestions protect achieved goals and preferences first, then favor shorter paths, author priority and useful gains.
 
 [The genre rehearsal](../tools/compose/rehearse-goals.mjs) projects meter and preferred pace from existing genres. It combines four examples with D Bayati, checks the song and Undo, and leaves phrasing to a listener.
+
+### What a genre studio can infer
+
+Open `#lab:genre-studio/in` and choose **Open the example** to hear the band. The [studio compiler](../ui/genre-studio-map.js) resolves the players, meter and form. Its [musical goals](../ui/genre-studio-music.js) inspect that score. No lesson steps, note names or per-genre selection rules are needed in the genre file.
+
+- At a section ending, ask the harmony reader to classify the last chord change. Verify the bass on both downbeats in the correct passes of its pattern. Offer a single change to the final melody note to emphasize the root. This is one possible ending. Other chord tones can work too.
+- For a maqam, find a phrase to its resting degree and a way home on the theory shelf. Try lower phrases of other maqamat from that shared note. Require a distinct pitch and the exact sounding cents on existing keys. Rank by the number of changed pitches and then the widest interval. The route is an experiment for a listener to judge. This ranking cannot establish customary melodic practice.
+- Each press goes through the map. Inspect `studio.ideas(studio.read())` for the listening action, optional change, observed pitches, target and remaining path. The editor rechecks each step after Undo. Shared patterns, ambiguous final attacks and occupied response windows limit what it can safely offer.
+
+Run `node tools/rehearse.mjs musical-goals` for the two goals in four scores. Run `node tools/compose/rehearse-musical-goals.mjs --catalog` for coverage at seed 88 or use `--audio` for before and after WAVs. The catalog counts scores with at least one recognized goal separately from scores with an available change. A score can have both cadence types.
+
+### Writing less genre code
+
+`S88GenreSpl.write(S88GenreSpl.compact(map))` condenses the explicit choices in a genre definition. Keep a file's comments and separate reading when replacing its definition. The compiler expands these choices before applying inheritance.
+
+- `mode: "bayati"` shares one scale between chords and tune. Override either with `scale` or `tune_scale`.
+- `harmony: {cycle: [1, 4, 5, 1], bridge: [6, 2, 5, 1]}` shares a cycle while keeping the bridge distinct.
+- `{again: "First strain", times: none, tempo: [100, 88]}` recalls an earlier, uniquely named section, clears its repeat count and changes its tempo.
+
+Keep the genre's musical choices explicit. The test in `tests/genre-spl.test.mjs` parses the shorter scripts and compares every resolved field, including explicit defaults that override a parent.

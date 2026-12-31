@@ -6,6 +6,7 @@ import {createRequire} from 'node:module';
 import {fromCommands,laid} from '../../ui/lib/atlas/src/core.js';
 import {bootKernel} from './rehearse-common.mjs';
 const {win}=await bootKernel();
+createRequire(import.meta.url)('../../ui/genre-studio-music.js');
 createRequire(import.meta.url)('../../ui/genre-studio-map.js');
 const {S88GenreStudio:G,S88:M,S88C:C}=win;
 const out='build/genre-studios/';

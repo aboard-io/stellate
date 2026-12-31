@@ -10,6 +10,7 @@ const document={createElement:tag=>new Node(tag),createElementNS:(_,tag)=>new No
 let frame;
 Object.assign(globalThis,{document,requestAnimationFrame:f=>{frame=f;return 1;},cancelAnimationFrame:()=>{frame=null;}});
 require('../ui/kit/plain.js');
+require('../ui/genre-studio-music.js');
 require('../ui/genre-studio-map.js');
 require('../ui/genre-studio.js');
 const {S88GenreStudioLab:lab,S88:M}=window;
@@ -24,7 +25,9 @@ function open(canvas,map,{views,open}){
 await lab.mount(container,{},open);
 const picker=container.querySelector('select');
 assert(picker && picker.children.length>=6,container.textContent);
-for(const option of picker.children){
+const catalog=picker.lastChild.children;
+assert.equal(picker.children.length-1+catalog.length,540);
+for(const option of [...picker.children].slice(0,-1)){
   picker.value=option.attrs.value;
   await picker.onchange();
   if(!studio) assert.equal(JSON.stringify(M.song),before);
@@ -40,6 +43,24 @@ for(const option of picker.children){
   const back=container.querySelector('header').querySelector('button');
   await back.onclick();
   assert.equal(frame,null);
+}
+for(const name of ['MINUET','SHAABI','WALTZ']){
+  picker.value=name;
+  await picker.onchange();
+  const actions=container.querySelector('.gs-actions');
+  const example=actions.children[actions.children.length-2];
+  example.onclick();
+  const hint=()=>container.querySelector('aside');
+  const idea=()=>studio.ideas(studio.read());
+  assert(hint().textContent.includes(idea().why));
+  await hint().lastChild.onclick();
+  frame();
+  assert.equal(studio.position().clip.k,idea().evidence.clip);
+  const kind=idea().evidence.kind;
+  await hint().lastChild.onclick();
+  frame();
+  assert.equal(studio.ideas(studio.read(),kind).evidence.known.length,1);
+  await container.querySelector('header').querySelector('button').onclick();
 }
 lab.stop();
 assert.equal(container.childNodes.length,0);

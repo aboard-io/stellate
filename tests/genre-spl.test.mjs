@@ -27,6 +27,27 @@ ok('every record reads back as its script\'s map (' + genres.size + ')');
   assert.equal(again.map.style, undefined);
   ok('a script written from a map runs to the same map, and takes the rest from its parent');
 }
+// Compact explicit choices only. Exercise the real SPL parser, inheritance,
+// defaults and generator validation, not just a JSON stringify comparison.
+{
+  let before=0,after=0,shorter=0;
+  for (const [name,m] of maps) {
+    const full=G.write(m), short=G.write(G.compact(m));
+    const rebuilt=await G.run(short,o);
+    assert.deepEqual(rebuilt.errors,[],name);
+    assert.deepEqual(rebuilt.whole,wholes.get(name),name);
+    before+=full.length; after+=short.length; shorter+=Number(short.length<full.length);
+  }
+  assert(after<before);
+  ok(shorter+' shorter definitions, '+before+' to '+after+' characters, all resolved maps identical');
+  const parent=()=>({scale:'minor',tune_scale:'minor',harmony:{bridge:[7]}});
+  const m=G.resolve({name:'X',from:'Y',mode:'major',tune_scale:'minor',harmony:{cycle:[5,1],verse:[2]}},parent);
+  assert.equal(m.scale,'major'); assert.equal(m.tune_scale,'minor');
+  assert.deepEqual(m.harmony,{verse:[2],chorus:[5,1],bridge:[5,1]});
+  assert.throws(()=>G.resolve({form:{sections:[{again:'Unknown'}]}}),/earlier/);
+  assert.throws(()=>G.resolve({form:{sections:[{name:'A'},{name:'A'},{again:'A'}]}}),/earlier/);
+  assert(G.make({name:'X',harmony:{cycle:[8]}}).errors);
+}
 // ---- one field in place
 {
   const typed = '# mine\nlet genre = {\n  name: "MINE", from: "HOUSE",   # near enough\n  tempo: 124,\n  drums: {\n    kick: [0, 8],   # half as many\n    level: 4,\n  },\n}\nsay "made"\n';

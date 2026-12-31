@@ -151,6 +151,7 @@ flagged('feel.loose', 'HUMAN', 'Players a little early or late');
 F('key', v => { const l = [].concat(v); return l.length && l.every(k => KEYS.includes(k)) ? '' : 'needs a note such as "A" or "C#", or a list of them'; }, r => r.choose?.key ? r.choose.key.map(k => KEYS[k]) : KEYS[r.key], (r, v) => { const l = [].concat(v).map(k => KEYS.indexOf(k)); r.key = l[0]; if (l.length > 1) choose(r).key = l; }, 'The home note, or a list to choose from', Object.fromEntries(KEYS.map(k => [k, 1])));
 const scaleIn = words => v => typeof v === 'string' && Object.hasOwn(words, v.toLowerCase()) ? '' : Scales.check(v), scaleId = (words, v) => Array.isArray(v) ? Scales.idOf(v) : code(words, v) ?? Scales.idOf(v), scaleWord = (words, id) => uncode(words, id) ?? Scales.wordOf(id);
 const chordal = v => scaleIn(WORDS.scale)(v) || ((Scales.steps(scaleId(WORDS.scale, v)) || []).length > 9 ? 'has too many notes to build chords on. Write it as tune_scale' : '');
+F('mode', chordal, () => undefined, () => {}, 'One scale for chords and melody. An explicit scale or tune_scale takes precedence', WORDS.scale);
 F('scale', chordal, r => scaleWord(WORDS.scale, r.mode), (r, v) => { r.mode = scaleId(WORDS.scale, v); }, 'What the chords are built on: a name, an id of the theory shelf, or half steps from the home note', WORDS.scale);
 F('tune_scale', scaleIn(WORDS.tune_scale), r => scaleWord(WORDS.tune_scale, r.subj), (r, v) => { r.subj = scaleId(WORDS.tune_scale, v); }, 'What the lines walk on: a name, an id of the theory shelf, or half steps from the home note', WORDS.tune_scale);
 F('tuning', text, r => r.tuning?.name, (r, v, c) => { r.tuning = c.tuning ? copy(c.tuning(v)) : { name: v }; }, 'A tuning from Chords');
@@ -162,6 +163,7 @@ F('theory.player', v => ['drums', ...Object.keys(EXTRAS).filter(k => EXTRAS[k] =
 F('theory.scale', v => onShelf('scale')(v) || Scales.check(v), r => r.theory?.scale, (r, v) => theory(r, 'scale', v), 'Its scale, as the theory shelf has it: what the chords and the lines are made of, unless scale and tune_scale say otherwise', shelfOf('scale'));
 F('theory.tuning', onShelf('tuning'), r => r.theory?.tuning, (r, v) => theory(r, 'tuning', v), 'Its tuning, as the theory shelf has it', shelfOf('tuning'));
 F('harmony.voicing', word(WORDS.voicing), r => uncode(WORDS.voicing, r.chord), (r, v) => { r.chord = code(WORDS.voicing, v); }, 'How full the chords are', WORDS.voicing);
+F('harmony.cycle', degrees, () => undefined, () => {}, 'One chord cycle for all sections, unless verse, chorus or bridge says otherwise');
 F('harmony.follow', word(WORDS.follow), r => uncode(WORDS.follow, r.follow), (r, v) => { r.follow = code(WORDS.follow, v); }, 'How the lines move with the chords', WORDS.follow);
 ['verse', 'chorus', 'bridge'].forEach((part, i) => F('harmony.' + part, degrees, r => r.choose?.cycles?.[i]?.map(c => c.map(chordOut)) || (r.changes?.[i] || r.cycles[i]).map(chordOut), (r, v) => { const l = (Array.isArray(v[0]) ? v : [v]).map(c => c.map(chordIn)); r.cycles[i] = l[0].map(x => isMap(x) ? x.d : x); if (l[0].some(isMap)) (r.changes ||= [null, null, null])[i] = l[0]; if (l.length > 1) (choose(r).cycles ||= {})[i] = l; }, 'The chords of a ' + part + ', a bar each'));
 on('harmony.held', 'hold', 'A chord that changes each bar lasts two');
@@ -234,7 +236,7 @@ const sectionIn = s => {
   return o;
 };
 F('form.sections', (v, f, c) => list(v, 'of sections') || v.map(s => sectionOk(s, f, c)).find(Boolean) || '', r => r.sections?.map(sectionOut), (r, v) => { if (v.length) r.sections = v.map(sectionIn); },
-  'Its own sections in order, in place of the plan. Each has a role and may have ' + Object.entries(SECTION).filter(([k]) => k !== 'role').map(([k, [about]]) => k + ' (' + about + ')').join(', '));
+  'Use {again: "Name"} to repeat one earlier named section. Override fields or clear them with none. Each section has a role and may have ' + Object.entries(SECTION).filter(([k]) => k !== 'role').map(([k, [about]]) => k + ' (' + about + ')').join(', '));
 F('form.into', intoOk, r => r.into, (r, v) => { r.into = intoIn(v); }, 'How the band comes to a section\'s own speed: "steps" to it on the first beat, as from one movement to the next, "leads in" over the bar before, or how many bars it turns over. Left out, the size of each change says', INTO);
 F('form.wait', v => [].concat(v).length <= 2 && [].concat(v).every(x => typeof x === 'number' && x >= 0 && x <= 4) ? '' : 'needs beats from 0 to 4, or [with no drums, with the drums]', r => r.wait, (r, v) => { r.wait = copy(v); }, 'Beats that a pause adds, for the pauses dial. [2, 0] is two, and none where the drums play');
 F('form.must', v => list(v, 'of sections') || (v.every(x => ROLES.includes(String(x).toUpperCase())) ? '' : 'needs sections: ' + ROLES.join(', ').toLowerCase()), r => r.must?.map(x => x.toLowerCase()), (r, v) => { if (v.length) r.must = v.map(x => x.toUpperCase()); }, 'Sections every song has');
@@ -402,8 +404,72 @@ const shelved = (o, b) => { const id = b.theory?.scale; if (id) for (const k of 
 const differ = (a, b) => { const o = {}; a = copy(a); b = copy(b); for (const g in MAKERS) { const w = WRITTEN[g]; if (!same(a[g]?.style, b[g]?.style)) delete a[g]; if (w && b[g]) { if (a[w]) delete a[w].line; if (b[w]) delete b[w].line; } else if (w && b[w]?.line) delete a[g]; } for (const f of FIELDS) { const x = get(a, f.path), y = get(b, f.path); if (!same(x, y)) set(o, f.path, y === undefined ? null : copy(y)); } for (const g in MAKERS) if (b[g] && o[g] && Object.values(o[g]).includes(null)) o[g] = copy(b[g]);
   const id = o.theory?.scale; if (id) for (const k of ['scale', 'tune_scale']) if (b[k] === scaleNamed(id, k)) delete o[k]; else o[k] = copy(b[k]); return o; };
 const OWN = ['name', 'from', 'blend', 'about', 'tags', 'score', 'console', 'theory', 'words', 'returns', ...Object.keys(EXTRAS)];   // (a child does not take these from its parent: who else is in the room, what they do the second time, and which cycle of the theory shelf it keeps, is its own business)
+// Short forms belong to the source. Expand before inheritance so a parent
+// can never leak its scale or chorus into an explicitly shared choice.
+function expand(m) {
+  if (m.mode === undefined && m.harmony?.cycle === undefined &&
+      !m.form?.sections?.some?.(s => isMap(s) && 'again' in s)) return m;
+  m = copy(m);
+  if (m.mode !== undefined) {
+    if (chordal(m.mode)) throw problem('mode', chordal(m.mode));
+    for (const k of ['scale', 'tune_scale']) if (!(k in m)) m[k] = copy(m.mode);
+    delete m.mode;
+  }
+  if (m.harmony?.cycle !== undefined) {
+    const bad = degrees(m.harmony.cycle);
+    if (bad) throw problem('harmony.cycle', bad);
+    for (const k of VERSES) if (!(k in m.harmony)) m.harmony[k] = copy(m.harmony.cycle);
+    delete m.harmony.cycle;
+  }
+  const prior = [];
+  for (const s of Array.isArray(m.form?.sections) ? m.form.sections : []) {
+    if (isMap(s) && 'again' in s) {
+      const found = prior.filter(x => x?.name && x.name === s.again);
+      if (found.length !== 1) throw problem('form.sections', 'needs one earlier section named ' + s.again);
+      const overrides = { ...s };
+      Object.assign(s, copy(found[0]), overrides);
+      delete s.again;
+      for (const k of Object.keys(s)) if (s[k] === null) delete s[k];
+    }
+    prior.push(s);
+  }
+  return m;
+}
+
+// Condense only explicit repetitions. Never erase an explicit default
+// just because today's parent happens to play the same thing.
+function compact(map) {
+  const m = copy(expand(map)), h = m.harmony;
+  if (m.scale != null && same(m.scale, m.tune_scale)) {
+    m.mode = m.scale; delete m.scale; delete m.tune_scale;
+  }
+  if (h && VERSES.every(k => h[k] != null)) {
+    for (const k of VERSES) {
+      const matches = VERSES.filter(p => same(h[k], h[p]));
+      if (matches.length < 2) continue;
+      h.cycle = h[k]; for (const p of matches) delete h[p];
+      break;
+    }
+  }
+  const sections = m.form?.sections;
+  if (sections) m.form.sections = sections.map((s, i) => {
+    let best = s;
+    const prior = sections.slice(0, i);
+    for (const a of prior) {
+      if (!a.name || a.role !== s.role || prior.filter(x => x.name === a.name).length !== 1) continue;
+      const delta = { again: a.name };
+      for (const k of new Set([...Object.keys(a), ...Object.keys(s)]))
+        if (!same(a[k], s[k])) delta[k] = s[k] ?? null;
+      if (say(delta).length < say(best).length) best = delta;
+    }
+    return best;
+  });
+  return m;
+}
+
 /** a map with everything its parent and its blends give it. of(name) is another genre's whole map */
 function resolve(m, of) {
+  m = expand(m);
   const from = typeof m.from === 'string' && m.from ? m.from.toUpperCase() : '', P = from && from !== String(m.name || '').toUpperCase() ? of(from) : null;
   if (from && !P) throw problem('from', 'has no genre called ' + m.from);
   let base = P ? copy(P) : copy(PLAIN); for (const k of OWN) delete base[k];
@@ -436,6 +502,7 @@ const mixNames = (x, y, t) => { const o = {}, add = (v, w) => { const m = isMap(
 
 /** the record a whole map makes: {genre} or {errors: [{path, say}]}. c: {sound(name), kit(name)} say whether there is one, tuning(name) gives it */
 function make(m, c = {}) {
+  try { m = expand(m); } catch (e) { return { errors: [{ path: e.path, say: e.message }] }; }
   const errors = [], known = new Set([...AT.keys()]), top = new Set([...known].map(p => p.split('.')[0]));
   for (const k of Object.keys(m)) { if (!top.has(k)) errors.push({ path: k, say: unknown(near(k, [...top])) }); else if (GROUPS.includes(k)) { if (!isMap(m[k])) errors.push({ path: k, say: msg('genre-needs-its-fields') }); else for (const q of Object.keys(m[k])) if (!known.has(k + '.' + q)) errors.push({ path: k + '.' + q, say: unknown(near(q, [...known].filter(p => p.startsWith(k + '.')).map(p => p.slice(k.length + 1))), k) }); } }
   const ctx = Object.assign({}, c, { meter: stepsOf(m.meter) ? m.meter : '4/4' }); ctx.steps = stepsOf(ctx.meter); ctx.written = m.lead?.phrases === 'as written'; ctx.exact = who => m[who]?.plays === 'as written'; ctx.lined = who => !!m[who]?.line; ctx.theory = isMap(m.theory) ? m.theory : null;
@@ -554,7 +621,7 @@ function likeness(a, b) {
 /** the genres nearest a map: [[name, distance]...]. all: name to traits */
 const nearest = (m, all, n = 5) => { const t = traits(m); return [...all].filter(([k]) => k !== m.name).map(([k, x]) => [k, likeness(t, x)]).sort((a, b) => a[1] - b[1]).slice(0, n); };
 
-const API = { SECTION, noteOf, WORDS, SEMIS, PLANS, LANES, ROLES, METERS, meterId, MEMBERS, EXTRAS, FIELDS, GROUPS, OWN, PLAIN, KEYS, CHANGES, FIELD: p => AT.get(p), get, set, read, make, over, differ, resolve, blend, traits, likeness, nearest, write, say, places, put, complete, run, near, Scales, meterOf, QUALITIES, degreeOf, lineOf, MAKERS, WRITTEN };
+const API = { compact, SECTION, noteOf, WORDS, SEMIS, PLANS, LANES, ROLES, METERS, meterId, MEMBERS, EXTRAS, FIELDS, GROUPS, OWN, PLAIN, KEYS, CHANGES, FIELD: p => AT.get(p), get, set, read, make, over, differ, resolve, blend, traits, likeness, nearest, write, say, places, put, complete, run, near, Scales, meterOf, QUALITIES, degreeOf, lineOf, MAKERS, WRITTEN };
 root.S88GenreSpl = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

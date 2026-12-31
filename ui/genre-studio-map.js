@@ -87,12 +87,13 @@ function compile(g,s,available=id=>!!C.get(id)){
   for(const [kind,id] of Object.entries({clip:'section.select',play:'transport.from',stop:'transport.stop',unsolo:'track.solo',
     loop:'transport.loopBars',unloop:'transport.loopOff',tempo:'song.bpm',undo:'edit.undo',redo:'edit.redo'}))
     capability(header,kind,id);
-  const plan={version:2,goal:'compose',genre:g.name,tempo:[g.bpmLo,g.bpmHi],meter:g.meter,time,
+  const plan={version:3,goal:'compose',genre:g.name,tempo:[g.bpmLo,g.bpmHi],meter:g.meter,time,
     form:s.band.form.map(({label,bars,with:parts})=>({name:label,bars,parts:parts||panels.map(p=>p.role)})),
     header,panels,omitted};
   // Preserve a few attacks from the band's own performance for optional
   // suggestions when the player clears a part. Never insert a phrase on load.
-  const clip=clips(s)[entry(plan,s)];
+  const all=clips(s),clip=all[entry(plan,s)];
+  plan.music=W.S88StudioMusic.compile(s,all,time,available);
   for(const panel of panels){
     const t=trackOf(s,panel),tr=s.tracks[t],p=tr.patterns[clip.pats[t]];
     if(!p) continue;
@@ -314,6 +315,25 @@ function surface(plan){
         }
       }else head(c,kind,{},msg('gs-'+kind),{},kind==='tempo'?null:[]);
     }
+    for(const goal of plan.music||[]){
+      const result=W.S88StudioMusic.advice(song,all,goal,steps);
+      if(!result) continue;
+      const {move,track,pattern,why,evidence}=result;
+      const key='music-'+goal.kind;
+      const meta={why,evidence,title:msg('gs-name-'+goal.kind)};
+      if(plan.header.controls.some(c=>c.kind==='play'))
+        head({kind:'listen',command:'transport.from'},key,{bar:evidence.from},
+          msg('gs-listen',{bar:evidence.from*16/steps+1}),meta);
+      if(!move) continue;
+      if(clip.k!==goal.clip){
+        if(plan.header.controls.some(c=>c.kind==='clip'))
+          head({kind:'phrase',command:'section.select'},key+'-go',{k:goal.clip},msg('gs-find'),meta);
+      }else{
+        const add=group(plan.header,{track,pattern});
+        add({kind:'phrase',command:move.command},key+'-'+move.id+'-'+JSON.stringify([move.args,move.stamp]),
+          move.args,msg('gs-try'),meta);
+      }
+    }
     for(const {panel,track:t,tr,pattern,pat,first,count} of parts){
       if(!pat) continue; // A rest in this section has no editing target.
       const add=group(panel,{track:t,pattern});
@@ -343,14 +363,30 @@ function surface(plan){
   function run(key,values,how){
     for(const {placements,map} of groups()){
       const place=placements.find(p=>p.key===key);
-      if(place) return place.meta.rest?{ok:false,why:msg('gs-rest')}:map.run(key,values,how);
+      if(!place) continue;
+      if(place.meta.rest) return {ok:false,why:msg('gs-rest')};
+      // Stop rewinds transport. Keep the editor on the phrase being compared.
+      const section=C.front().section,was=page;
+      const result=map.run(key,values,how);
+      if(result.ok && place.meta.kind==='stop'){
+        C.front({section});
+        lastClip=section;
+        page=was;
+        for(const fn of listeners) fn();
+      }
+      if(result.ok && place.meta.kind==='phrase'){
+        position(); // Reset the old page before revealing the changed bar.
+        page=place.meta.evidence.page;
+        for(const fn of listeners) fn();
+      }
+      return result;
     }
     return {ok:false,why:msg('gs-stale')};
   }
   function views(){
     return [{key:'studio',label:plan.genre},...plan.panels.map(p=>({
       key:p.key,label:M.song.tracks[trackOf(M.song,p)]?.name||p.key,
-      select:i=>i.meta.panel===p.key || i.meta.panel==='form'
+      select:i=>i.meta.panel===p.key || (i.meta.panel==='form' && (!i.meta.evidence || p.key==='lead'))
     }))];
   }
   // One optional change at a time. Observe the written music again after
@@ -402,7 +438,16 @@ function surface(plan){
     const values=item.command==='step.pitch'?{n:advice.next.args.n}:{};
     return {item,values,path:advice.path,why:msg('gs-try-'+advice.next.gives[0],{step:(item.bind.s||0)+1})};
   }
-  return {read,run,history,views,position,plan,guide,
+  function ideas(items,goal){
+    const options=items.filter(i=>i.meta.kind==='listen');
+    const listen=options.find(i=>i.meta.evidence.kind===goal)||
+      options.find(i=>i.meta.evidence.path?.length)||options[0];
+    if(!listen) return null;
+    const {why,evidence}=listen.meta;
+    const change=items.find(i=>i.meta.kind==='phrase' && i.meta.evidence.kind===evidence.kind);
+    return {options,listen,change,why,evidence};
+  }
+  return {read,run,history,views,position,plan,guide,ideas,
     turn(n){
       const pos=position();
       if(!pos || !Number.isInteger(n) || n<0 || n>=pos.pages) return;

@@ -5,6 +5,7 @@ import {createRequire} from 'node:module';
 import {fromCommands,laid} from '../../ui/lib/atlas/src/core.js';
 import {bootKernel} from './rehearse-common.mjs';
 const {H,win}=await bootKernel();
+createRequire(import.meta.url)('../../ui/genre-studio-music.js');
 createRequire(import.meta.url)('../../ui/genre-studio-map.js');
 const {S88C:C,S88:M,S88GenreStudio:G}=win;
 const name='ACID HOUSE', before=JSON.stringify(M.song);
