@@ -983,7 +983,7 @@ M.INSERT_TYPES.push({ name:'LOOPLAB', kind:'echo', mix:50,
   ].map(([id,def,min,max]) => ({ id:String(id)+n, label:n+' '+id, def:+def, min:+min, max:+max,
     list: id === 'mode' ? ['Clear','Record','Play','Overdub','Stop'] :
       id === 'medium' ? ['Clean','Digital','Tape','Room','Film','Disc'] : max === 1 ? ['Off','On'] : undefined }))),
-    ...[1,2,3,4].map(n=>({id:'pan'+n,label:n+' pan',def:0,min:-100,max:100}))] });
+    ...[1,2,3,4].map(n=>({id:'pan'+n,get label() { return window.S88L10n?.t('looplab-pan-label',{n}) ?? [n,'pan'].join(' '); },def:0,min:-100,max:100}))] });
 M.rowsOf = x => Array.from({ length: 8 }, (_, l) => (Array.isArray(x?.rows) ? String(x.rows[l] ?? '') : ''));
 /** a lane's 16 steps (BeatRows.h) */
 M.readRow = (text, lane) => {

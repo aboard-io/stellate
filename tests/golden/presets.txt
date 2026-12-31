@@ -111,7 +111,7 @@ kit World kit, sampled	0f5578128eac6703
 patch Aah choir, cube	e924de7b2a708edd
 patch Aah ensemble, synth	a1b89b751ad199a2
 patch Aah soprano, synth	43c5f6f432c881e3
-patch Accordion, model	bd41ae39c980ca3b
+patch Accordion, model	80624961de6bd163
 patch Accordion, sampled	a5f96a40cbc01aa7
 patch Acid bass	9b7e16412ac29687
 patch Agogo, model	4f06c832eba5f697
@@ -121,7 +121,7 @@ patch Alto sax, sampled	a677c8494f80b3d3
 patch Alto trio, sung	b9cc41418c01177f
 patch Applause, model	b55d5c3a8f570473
 patch Bagpipe, model	734ed397bc4cd3b7
-patch Bandoneon, model	33461509c1b2aa2f
+patch Bandoneon, model	2275962643792e4f
 patch Banjo, model	dce48d7ef9078ebb
 patch Banjo, sampled	95ca5aa65c9c5d57
 patch Baritone sax, model	719429a86a4b735b
@@ -353,8 +353,8 @@ patch Haegeum, model	629a1dabf49df6ec
 patch Hall stab, model	426d689f1236ba9d
 patch Halo pad, sampled	927507d1b493dbb9
 patch Handclaps, model	8f3fc5d0e487345b
-patch Harmonica, model	872cb687a118d51b
-patch Harmonium, model	b85fd9cfbfe7d46b
+patch Harmonica, model	d711dbbce085a993
+patch Harmonium, model	4473c22914c4a043
 patch Harmonium, sampled	33ebe4107b8d977f
 patch Harp, model	c8b5756fdccb3f0b
 patch Harp, sampled	868d9779dc4b6ec1

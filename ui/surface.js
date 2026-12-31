@@ -1278,7 +1278,13 @@ const CONTROL = 'button, a, summary, [role=button], [role=slider], [role=tab], [
 const VIEW_CYCLE = { classic: 'notation', notation: 'room', room: 'canvas', canvas: 'map', map: 'classic' };
 /** @type {Record<string, string>} */
 const VIEW_SHORTCUTS = { 'view.arrange': 'classic', 'view.notation': 'notation', 'view.room': 'room', 'view.canvas': 'canvas', 'view.map': 'map' };
-const FOCUS_STOP = 'button, a[href], input, select, textarea, [contenteditable], [role=slider], [role=tab], [role=menuitem], [role=option], [role=treeitem], [role=switch], [role=checkbox], [role=radio], .dktabs, .dkbody, .draw, .finder, .near-card, .pl-pop, dialog, [role=dialog], .s88-start';
+const FOCUS_STOP = [
+  'button', 'a[href]', 'input', 'select', 'textarea',
+  '[contenteditable]', '[role=slider]', '[role=tab]', '[role=menuitem]', '[role=option]',
+  '[role=treeitem]', '[role=switch]', '[role=checkbox]', '[role=radio]', '.dktabs',
+  '.dkbody', '.draw', '.finder', '.near-card', '.pl-pop',
+  'dialog', '[role=dialog]', '.s88-start'
+].join(', ');
 const bareRoom = () => !room || !!VIEW_OF[room.id];
 /** @param {KeyboardEvent} e */
 function canCycleView(e, doc = document) {

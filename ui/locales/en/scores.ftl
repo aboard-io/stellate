@@ -31,3 +31,20 @@ scores-count = { $count ->
 }
 # The folder of pieces whose composer nobody noted.
 scores-unknown = Unknown composer
+
+scores-built-in = Built-in repertoire
+scores-traditional = Traditional
+scores-beginner = Beginner
+scores-easy = Easy
+scores-versions = { $count } versions
+scores-partial = { $count } of { $total } works
+scores-works = { $count } works
+scores-filter-clear = Clear
+scores-filter-explore-scores = Explore scores
+scores-filter-instruments = Instruments
+scores-filter-no-scores-match-these-tags = No scores match these tags.
+scores-filter-search-composer-work-instrument-key-meter = Search composer, work, instrument, key, meter, tag…
+scores-filter-search-scores = Search scores
+scores-filter-show-more = Show more
+scores-filter-tags-and-level = Tags and level
+scores-filter-tags = Tags

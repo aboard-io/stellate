@@ -24,7 +24,7 @@ const styles=Array.from({length:32},(_,i)=>{
 /** @param {number} index */
 function part(index) {
   const paint=styles[index%styles.length];
-  if(!paint) throw new RangeError('Invalid part position');
+  if(!paint) throw new RangeError(msg('plain-invalid-position'));
   return paint;
 }
 /** @param {HTMLElement | SVGElement} el @param {number} index */

@@ -614,7 +614,7 @@
       "any": 0
     },
     "tests/browser/midi-setup.mjs": {
-      "errors": 17,
+      "errors": 15,
       "any": 0
     },
     "tests/browser/midi-studios.mjs": {
@@ -1426,7 +1426,7 @@
       "any": 0
     },
     "tests/commands/audition.js": {
-      "errors": 46,
+      "errors": 28,
       "any": 0
     },
     "tests/commands/band-ears.js": {
@@ -2526,7 +2526,7 @@
       "any": 0
     },
     "tests/midi-setup.test.mjs": {
-      "errors": 77,
+      "errors": 68,
       "any": 0
     },
     "tests/midi-track.test.mjs": {
@@ -3798,7 +3798,7 @@
       "any": 0
     },
     "tests/wasm_vs_native.mjs": {
-      "errors": 23,
+      "errors": 10,
       "any": 0
     },
     "tests/wasm.test.mjs": {
@@ -3902,7 +3902,7 @@
       "any": 0
     },
     "tools/atlas/spaces/db.mjs": {
-      "errors": 14,
+      "errors": 13,
       "any": 0
     },
     "tools/atlas/spaces/gather.mjs": {
@@ -4214,7 +4214,7 @@
       "any": 0
     },
     "tools/handbook/contents.mjs": {
-      "errors": 10,
+      "errors": 9,
       "any": 0
     },
     "tools/handbook/excerpts.mjs": {
@@ -4238,7 +4238,7 @@
       "any": 0
     },
     "tools/handbook/native.mjs": {
-      "errors": 24,
+      "errors": 23,
       "any": 0
     },
     "tools/handbook/query.mjs": {
@@ -4645,10 +4645,6 @@
       "errors": 22,
       "any": 0
     },
-    "tools/os_files.mjs": {
-      "errors": 1,
-      "any": 0
-    },
     "tools/os_packages.mjs": {
       "errors": 11,
       "any": 0
@@ -4930,7 +4926,7 @@
       "any": 0
     },
     "tools/spl_labs.mjs": {
-      "errors": 61,
+      "errors": 41,
       "any": 0
     },
     "tools/spl_next.mjs": {
@@ -5090,7 +5086,7 @@
       "any": 0
     },
     "tools/table-things.mjs": {
-      "errors": 298,
+      "errors": 297,
       "any": 0
     },
     "tools/targets/banks.mjs": {
@@ -5119,10 +5115,6 @@
     },
     "tools/test_morelike.js": {
       "errors": 42,
-      "any": 0
-    },
-    "tools/test.mjs": {
-      "errors": 12,
       "any": 0
     },
     "tools/tree_words.mjs": {
@@ -5335,7 +5327,7 @@
       "any": 0
     },
     "ui/daw-mixer.js": {
-      "errors": 135,
+      "errors": 134,
       "any": 1
     },
     "ui/daw-mixing.js": {
@@ -5419,7 +5411,7 @@
       "any": 0
     },
     "ui/daw-stage.js": {
-      "errors": 127,
+      "errors": 126,
       "any": 0
     },
     "ui/daw-sung.js": {
@@ -5704,7 +5696,7 @@
       "any": 2
     },
     "ui/kit/fx-labs.js": {
-      "errors": 784,
+      "errors": 776,
       "any": 0
     },
     "ui/kit/fx-measure.js": {
@@ -5820,7 +5812,7 @@
       "any": 5
     },
     "ui/kit/plain.js": {
-      "errors": 117,
+      "errors": 114,
       "any": 0
     },
     "ui/kit/rack-adapters.js": {
@@ -6213,7 +6205,7 @@
       "any": 0
     },
     "ui/midi-setup.js": {
-      "errors": 60,
+      "errors": 46,
       "any": 0
     },
     "ui/mod-bar.js": {
@@ -6777,7 +6769,7 @@
       "any": 47
     },
     "ui/os/app/table.js": {
-      "errors": 255,
+      "errors": 250,
       "any": 6
     },
     "ui/os/app/tabletop.js": {
@@ -6857,7 +6849,7 @@
       "any": 43
     },
     "ui/os/app/zones.js": {
-      "errors": 67,
+      "errors": 66,
       "any": 0
     },
     "ui/os/doc/cell-music.js": {
@@ -7121,7 +7113,7 @@
       "any": 1
     },
     "ui/room-compose.js": {
-      "errors": 435,
+      "errors": 434,
       "any": 0
     },
     "ui/room-decks.js": {

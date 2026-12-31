@@ -420,7 +420,6 @@ rack-preset-is = Preset: { $name }
 rack-preset-is-changed = Preset: { $name }, changed since it was saved
 rack-preset-changed = { $name } has changed since it was saved
 rack-preset-delete = Delete preset
-rack-panel-open = Open the panel as large as the page
 panel-attack = Attack
 panel-decay = Decay
 panel-sustain = Sustain

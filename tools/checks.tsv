@@ -480,6 +480,9 @@ native	labs-beat	tests/labs-beat.cpp	none	-
 native	labs-blocks	tests/labs-blocks.cpp	none	-
 node	tests/labs-clocks.test.mjs	tests/labs-clocks.test.mjs	test.mjs	-
 native	labs-drive	tests/labs-drive.cpp	none	-
+node	tests/labs-compat.test.mjs	tests/labs-compat.test.mjs	test.mjs	-
+node	tests/labs-console.test.mjs	tests/labs-console.test.mjs	test.mjs	-
+node	tests/labs-controls.test.mjs	tests/labs-controls.test.mjs	test.mjs	-
 node	tests/labs-edits.test.mjs	tests/labs-edits.test.mjs	test.mjs	-
 node	tests/labs-even.test.mjs	tests/labs-even.test.mjs	test.mjs	-
 node	tests/labs-face.test.mjs	tests/labs-face.test.mjs	test.mjs	-
@@ -492,9 +495,11 @@ node	tests/labs-parts.test.mjs	tests/labs-parts.test.mjs	test.mjs	-
 node	tests/labs-picture.test.mjs	tests/labs-picture.test.mjs	test.mjs	-
 node	tests/labs-pitch.test.mjs	tests/labs-pitch.test.mjs	test.mjs	-
 native	labs-review	tests/labs-review.cpp	none	-
+node	tests/labs-presets.test.mjs	tests/labs-presets.test.mjs	test.mjs	-
 node	tests/labs-song.test.mjs	tests/labs-song.test.mjs	test.mjs	-
 node	tests/labs-sound.test.mjs	tests/labs-sound.test.mjs	test.mjs	-
 node	tests/labs-start.test.mjs	tests/labs-start.test.mjs	test.mjs	2.4
+node	tests/labs-stereo.test.mjs	tests/labs-stereo.test.mjs	test.mjs	-
 node	tests/lamp-taps.test.mjs	tests/lamp-taps.test.mjs	test.mjs	-
 node	tests/lanes.test.mjs	tests/lanes.test.mjs	test.mjs	-
 node	tests/later.test.mjs	tests/later.test.mjs	test.mjs	-
@@ -512,6 +517,7 @@ node	tests/loop-steps.test.mjs	tests/loop-steps.test.mjs	test.mjs	-
 node	tests/looplab-life.test.mjs	tests/looplab-life.test.mjs	test.mjs	-
 node	tests/looplab-view.test.mjs	tests/looplab-view.test.mjs	test.mjs	-
 node	tests/looplab.test.mjs	tests/looplab.test.mjs	test.mjs	-
+node	tests/m2-overhaul.test.mjs	tests/m2-overhaul.test.mjs	test.mjs	-
 node	tests/mac-sign.test.mjs	tests/mac-sign.test.mjs	test.mjs	-
 node	tests/macros.test.mjs	tests/macros.test.mjs	test.mjs	-
 node	tests/mangle.test.mjs	tests/mangle.test.mjs	test.mjs	-
@@ -533,6 +539,7 @@ node	tests/mic-ownership.test.mjs	tests/mic-ownership.test.mjs	test.mjs	-
 node	tests/micro-wasm.test.mjs	tests/micro-wasm.test.mjs	test.mjs	-
 node	tests/micro.test.mjs	tests/micro.test.mjs	test.mjs	-
 node	tests/microops.test.mjs	tests/microops.test.mjs	test.mjs	-
+node	tests/midi-layout.test.mjs	tests/midi-layout.test.mjs	test.mjs	-
 node	tests/midi-overflow.test.mjs	tests/midi-overflow.test.mjs	test.mjs	-
 node	tests/midi-setup.test.mjs	tests/midi-setup.test.mjs	test.mjs	-
 node	tests/midi-track.test.mjs	tests/midi-track.test.mjs	test.mjs	-
@@ -554,6 +561,7 @@ node	tests/new-school.test.mjs	tests/new-school.test.mjs	test.mjs	-
 node	tests/new-synths.test.mjs	tests/new-synths.test.mjs	test.mjs	-
 node	tests/next-acceptance.test.mjs	tests/next-acceptance.test.mjs	test.mjs	-
 node	tests/no-garbage.test.mjs	tests/no-garbage.test.mjs	test.mjs	-
+node	tests/notation-dot-collision.test.mjs	tests/notation-dot-collision.test.mjs	test.mjs	-
 node	tests/notation-heard.test.mjs	tests/notation-heard.test.mjs	test.mjs	-
 node	tests/notation-musicxml.test.mjs	tests/notation-musicxml.test.mjs	test.mjs	-
 node	tests/notation-regressions.test.mjs	tests/notation-regressions.test.mjs	test.mjs	-
@@ -950,6 +958,7 @@ node	tests/wasm-builds.mjs	tests/wasm-builds.mjs	none	-
 node	tests/wasm-version.test.mjs	tests/wasm-version.test.mjs	test.mjs	-
 node	tests/wasm.test.mjs	tests/wasm.test.mjs	ctest	-
 node	tests/wave-tiles.test.mjs	tests/wave-tiles.test.mjs	test.mjs	-
+node	tests/wave1-acceptance.test.mjs	tests/wave1-acceptance.test.mjs	test.mjs	-
 node	tests/weather.test.mjs	tests/weather.test.mjs	test.mjs	-
 node	tests/web-packs.test.mjs	tests/web-packs.test.mjs	test.mjs	-
 node	tests/west-distributor.test.mjs	tests/west-distributor.test.mjs	test.mjs	-
@@ -975,6 +984,7 @@ command	chalk	tests/commands/chalk.js	commands	-
 command	chance	tests/commands/chance.js	commands	-
 command	clip-speed	tests/commands/clip-speed.js	commands	-
 command	colour	tests/commands/colour.js	commands	-
+command	comp	tests/commands/comp.js	commands	-
 command	console	tests/commands/console.js	commands	-
 command	copier	tests/commands/copier.js	commands	-
 command	course	tests/commands/course.js	commands	-

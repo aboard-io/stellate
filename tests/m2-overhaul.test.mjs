@@ -5,6 +5,7 @@
 //   2. Labs Main Mix: front-and-center .lab-main-mix strip in ui/kit/fx-labs.js + ui/kit/fx-face.css.
 //   3. Final Mix -> Reverb -> Delay: serial finishing chain on S.mix.inserts / LabGrid with undoable S88C edits.
 import assert from 'node:assert/strict';
+import S88L10n from '../ui/lib/l10n/index.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -243,7 +244,7 @@ test('built-in scores index has normalized instruments/tags/level and room-score
   ].includes(e.id));
 
   const window = {
-    S88L10n: { t: (/** @type {string} */ s) => s },
+    S88L10n,
     S88Plain: { h: (/** @type {string} */ tag, /** @type {object | null} */ attrs, /** @type {...unknown} */ ...kids) => new MiniNode(tag, attrs, ...kids), icon: () => null },
     S88Units: { number: String },
     S88App: {
@@ -616,7 +617,7 @@ test('filtered score search counts the whole shelf and reaches work 301', async 
   const root = new MiniNode('main');
   const made = { scores: async (/** @type {MiniNode} */ _root, /** @type {object} */ _g) => ({ close() {} }) };
   const window = {
-    S88Rooms:{made, need(){},stand(){}}, S88L10n:{t:String}, S88Units:{number:String},
+    S88Rooms:{made, need(){},stand(){}}, S88L10n, S88Units:{number:String},
     S88Plain:{h:(/** @type {string} */ tag, /** @type {object|null} */ attrs, /** @type {...unknown} */ ...kids)=>new MiniNode(tag,attrs,...kids),icon:()=>null},
     S88App:{scores:{...scores, check:async()=>true, summary:()=>({shelves:[{name:'Hymns',count:301}]}),builtIn:async()=>[],shelf:async()=>[]}},
     S88C:stage.world().C,

@@ -376,7 +376,7 @@ function banks() {
     ['hall',[tile('VERBLAB',0,100,'Ducked hall')],
       [edge(-1,0,'loud',65,58),direct(92)]]
   ];
-  return defs.map(([name,inserts,joins])=>({name:name==='finishing'?'Final Mix → Reverb → Delay':title(name),grid:{inserts,joins}}));
+  return defs.map(([name,inserts,joins])=>({name:name==='finishing'?msg('chain-final-mix-reverb-delay'):title(name),grid:{inserts,joins}}));
 }
 /** @type {ActiveSeam | null} */
 let activeSeam = null;
@@ -975,13 +975,13 @@ function ensureMasterChain(g) {
   const s=M.song, {inserts,joins}=M.gridOf(s.mix);
   const live=inserts.filter(x=>x && x.type!=='OFF');
   const verb=live.find(x=>x.type==='VERBLAB'), delay=live.find(x=>x.type==='DELAYLAB');
-  const refuse=()=>{ g.say('Connect Reverb and Delay by hand to keep the existing routing.'); return false; };
+  const refuse=()=>{ g.say(msg('chain-connect-reverb-and-delay-by-hand')); return false; };
   if (verb && delay && joins.some(j=>j.from===verb.cell && j.to===delay.cell && j.kind==='all')) return true;
   // Loading a grid strips rack links. An existing input on Delay would make this a parallel mix.
   if (live.some(x=>x.rack != null) || (s.automation || []).some(l=>l.target.module==='master' && l.target.param.startsWith('grid:'))
       || (delay && joins.some(j=>j.to===delay.cell)) || (verb && joins.some(j=>j.from===verb.cell))) return refuse();
   const free=Array.from({length:15},(_,i)=>i).filter(i=>!live.some(x=>x.cell===i));
-  if (free.length < Number(!verb)+Number(!delay)) { g.say('Make room for Reverb and Delay first.'); return false; }
+  if (free.length < Number(!verb)+Number(!delay)) { g.say(msg('chain-make-room-for-reverb-and-delay')); return false; }
   const cells=(verb?[verb.cell]:free).flatMap(a=>(delay?[delay.cell]:free).map(b=>({a,b})));
   const pair=cells.find(({a,b})=>a!==b && Math.abs(a%5-b%5)<=1 && Math.abs(Math.floor(a/5)-Math.floor(b/5))<=1);
   if (!pair) return refuse();
@@ -1041,7 +1041,7 @@ function finishingChain(g, opts={}) {
     if (!item) {
       return h('div',{class:'lg-stage',style:{'--stage-c':stageColor}},
         h('div',{class:'lg-stage-top'},h('span',{class:'lg-stage-name'},stageName)),
-        h('span',{class:'lg-stage-sub'},'Not added'));
+        h('span',{class:'lg-stage-sub'},msg('chain-not-added')));
     }
     const active=item.on!==0, host=g.fxHost({g:-1,slot},stageColor);
     const pw=button(msg(active?'mixer-turn-off':'mixer-turn-on'),()=>{
@@ -1050,25 +1050,25 @@ function finishingChain(g, opts={}) {
     pw.className='lg-stage-pw';
     pw.dataset.k='mxmaster.chain.'+type.toLowerCase()+'.on';
     pw.setAttribute('aria-pressed',String(active));
-    const openBtn=button('Open '+stageName,()=>Face.open(host),'Edit');
+    const openBtn=button(msg('chain-open', {name:stageName}),()=>Face.open(host),msg('chain-edit'));
     openBtn.className='lg-chain-btn soft';
     openBtn.dataset.k='mxmaster.chain.'+type.toLowerCase()+'.open';
     return h('div',{class:'lg-stage '+(active?'on':'off'),style:{'--stage-c':stageColor}},
       h('div',{class:'lg-stage-top'},h('span',{class:'lg-stage-name'},stageName),pw,openBtn),
-      h('span',{class:'lg-stage-sub'},'Wet '+Math.round(item.mix??100)+'%'));
+      h('span',{class:'lg-stage-sub'},msg('chain-wet', {amount:Math.round(item.mix??100)})));
   };
 
-  const setupBtn=!hasSerial?button('Add Reverb → Delay to Final Mix',()=>ensureMasterChain(g),'Add Reverb → Delay'):null;
+  const setupBtn=!hasSerial?button(msg('chain-add-reverb-delay-to-final-mix'),()=>ensureMasterChain(g),msg('chain-add-reverb-delay')):null;
   if (setupBtn) {
     setupBtn.className='lg-chain-btn';
     setupBtn.dataset.k='mx.chain.enable';
   }
   const head=h('div',{class:'lg-chain-head'},
-    h('b',null,'Final Mix'),
-    setupBtn || h('span',{class:'lg-stage-sub'},verbReady && delayReady?'Active in series':'Serial chain ready'));
+    h('b',null,msg('chain-final-mix')),
+    setupBtn || h('span',{class:'lg-stage-sub'},verbReady && delayReady?msg('chain-active-in-series'):msg('chain-serial-chain-ready')));
 
   const mainStage=h('div',{class:'lg-stage on',style:{'--stage-c':'#22875a'}},
-    h('div',{class:'lg-stage-top'},h('span',{class:'lg-stage-name'},msg('daw-master')),h('span',{class:'lg-stage-sub'},'Out')),
+    h('div',{class:'lg-stage-top'},h('span',{class:'lg-stage-name'},msg('daw-master')),h('span',{class:'lg-stage-sub'},msg('chain-out'))),
     masterRange);
 
   return h('div',{class:'lg-chain'+(opts.compact?' compact':''),'data-k':'mx.finishing'},
@@ -1076,9 +1076,9 @@ function finishingChain(g, opts={}) {
     h('div',{class:'lg-chain-flow'},
       mainStage,
       h('span',{class:'lg-arrow'+(verbReady?' on':''),'aria-hidden':'true'},'→'),
-      fxStage('VERBLAB',verb,verbSlot,'Reverb','#7d4cc2'),
+      fxStage('VERBLAB',verb,verbSlot,msg('chain-reverb'),'#7d4cc2'),
       h('span',{class:'lg-arrow'+(hasSerial && verbReady && delayReady?' on':''),'aria-hidden':'true'},'→'),
-      fxStage('DELAYLAB',delay,delaySlot,'Delay','#0f8193')));
+      fxStage('DELAYLAB',delay,delaySlot,msg('chain-delay'),'#0f8193')));
 }
 
 W.S88DawEffects = { channel, reuse, open, heardOn, make, card, finishingChain, ensureMasterChain, encode, decode, banks };

@@ -1027,9 +1027,9 @@ async function openPage() {
   // (a singer's card may come after the page, or not at all)
   M.onSingerCard = () => paint();
   LENT = helpers(); TR = window.S88DawTracks(LENT); LENT.MX = window.S88DawMixer(LENT); LENT.DV = window.S88DawDevices(LENT); lendTo('kit/filter-box.js', 'S88FilterBox'); lendTo('kit/envelope-box.js', 'S88EnvelopeBox'); { const voice = S().tracks.findIndex(t => t.mode === 4 && (t.clips || []).length); U.t = voice >= 0 ? voice : Math.min(4, S().tracks.length - 1); } paint(); wake(); window.S88Daw.ready = true;
-  const news = M.refusedSong === undefined && store.separate ? 'files-keep-apart' : '';
+  const news = M.refusedSong === undefined && store.separate;
   // (said when the page can be seen)
-  if (news) void Promise.resolve(window.S88Loading?.opened).then(() => say(msg(news)));
+  if (news) void Promise.resolve(window.S88Loading?.opened).then(() => say(msg('files-keep-apart')));
 }
 /** this page's helpers for a box of a sound. One that waits (ui/later.js) gets them as it is run, before it is asked for anything */
 function lendTo(file, name) {

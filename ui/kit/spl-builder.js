@@ -1081,7 +1081,7 @@
 
     /** @param {NodePath} path @returns {string} */
     function labelOfPath(path) {
-      if (!path.length) return t('spl-builder-root') || 'Studio';
+      if (!path.length) return t('spl-builder-root');
       const n = getNodeAt(bp.layout, path);
       return n ? (n.title || n.label || n.lab || n.kind) : String(path.at(-1) ?? '');
     }
@@ -1129,9 +1129,7 @@
 
       if (isFlow) {
         const items = Array.isArray(node.items) ? node.items : [];
-        const cls = node.kind === 'row' ? 's88-ab-flow s88-ab-flow-row'
-          : node.kind === 'grid' ? 's88-ab-flow s88-ab-flow-grid'
-            : 's88-ab-flow s88-ab-flow-col';
+        const cls = ['s88-ab-flow', 's88-ab-flow-' + (node.kind === 'row' ? 'row' : node.kind === 'grid' ? 'grid' : 'col')].join(' ');
         const style = node.kind === 'grid' ? `--columns:${Math.min(6, Math.max(1, Math.trunc(node.cols || 2)))}` : '';
         return el('div', {
           class: `${cls}${isSelected ? ' is-selected' : ''}`,
@@ -1748,7 +1746,7 @@
               class: `pl-b${idx === crumbs.length - 1 ? ' pl-primary' : ''}`,
               onClick() { selectedPath = cp; inspectorTab = 'props'; render(); },
             }, labelOfPath(cp)),
-          ]) : el('span', { class: 's88-ab-preview-meta' }, t('spl-builder-select-hint') || 'Click any panel or control to inspect'),
+          ]) : el('span', { class: 's88-ab-preview-meta' }, t('spl-builder-select-hint')),
         ),
         selectedPath.length > 0 ? el('div', { class: 's88-ab-sel-actions' },
           el('button', { type: 'button', class: 'pl-b', title: t('spl-builder-move-up'), onClick() { moveNode(selectedPath, -1); } }, '↑'),

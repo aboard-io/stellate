@@ -114,7 +114,11 @@ module.exports = (H, assert) => {
     closeAll(); const O = window.S88Ops, t = trackOfMode(0); keys(t); U.op = 1;
     const P = ['tracks', t, 'patch'], opNow = () => V.patch().ops[1], kept = JSON.stringify(V.patch()), set0 = U.table.set;
     try {
-      H.write(s => { s.tracks[t].patch.ops[1].type = 'OSC'; });
+      H.write((/** @type {{tracks: {patch:{ops:{type:string}[]}}[]}} */ s) => {
+        const op = s.tracks[t]?.patch.ops[1];
+        if (!op) throw Error('missing second operator');
+        op.type = 'OSC';
+      });
       for (const [id, args] of [['cube.place', { x: 40 }], ['cube.use', {}], ['morph.on', {}], ['morph.aimPoint', { x: 64, y: 64, z: 64 }]])
         assert(!C.when(id, args), id + ' cannot retag an OSC across instrument families');
       H.write(s => {

@@ -294,8 +294,8 @@ window.S88Rooms.made.compose = async (el, g, id) => {
     }, h('span', null, g.nice(x.name)), h('small', null, x.year ? Units.year(x.year) : (x.tradition ? g.nice(x.tradition) : '')));
     return h('section', { class: 'rcard w-pick', 'aria-label': msg('compose-genres') },
       selectGenre === pick && h('div', { class: 'w-pick-new' },
-        h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'g-blank', onclick: () => { hush(); run('design.genre.blank', {}, {}); st.seed = 1 + Math.floor(Math.random() * 900); sure = ''; soon(); gPaint(); } }, '+ Blank'),
-        h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'g-from-song', disabled: !(S().tracks && S().tracks.length), onclick: () => { hush(); run('design.genre.fromSong', {}, {}); st.seed = 1 + Math.floor(Math.random() * 900); sure = ''; soon(); gPaint(); } }, 'From song')),
+        h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'g-blank', onclick: () => { hush(); run('design.genre.blank', {}, {}); st.seed = 1 + Math.floor(Math.random() * 900); sure = ''; soon(); gPaint(); } }, msg('genre-editor-blank')),
+        h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'g-from-song', disabled: !(S().tracks && S().tracks.length), onclick: () => { hush(); run('design.genre.fromSong', {}, {}); st.seed = 1 + Math.floor(Math.random() * 900); sure = ''; soon(); gPaint(); } }, msg('genre-editor-from-song'))),
       find,
       !q && select(msg('compose-family'), 'family',
         F.map(f => [f[0], (window.S88LibraryFamilies?.title(f[0]) || gNice(f[0])) + ' (' + f[1].length + ')']), fam[0],
@@ -350,23 +350,23 @@ window.S88Rooms.made.compose = async (el, g, id) => {
               class: 'pl-b w-dstep ' + state + (i % 4 === 0 ? ' beat' : ''),
               'data-k': 'gdrum-' + lane + '-' + i,
               'aria-pressed': String(state !== 'off'),
-              'aria-label': lname + ' ' + (i + 1) + (state === 'accent' ? ' accent' : state === 'hit' ? ' hit' : ''),
+              'aria-label': state === 'accent' ? msg('genre-accent', {name:lname, n:i+1}) : state === 'hit' ? msg('genre-hit', {name:lname, n:i+1}) : msg('genre-rest', {name:lname, n:i+1}),
               onclick: () => { run('design.genre.drum', { lane, step: i }, {}); soon(); gPaint(); },
             }, ch === 'X' ? '!' : ch === 'x' ? '•' : '');
           })));
     });
     return h('div', { class: 'w-ed-pane' },
-      h('p', { class: 'w-say' }, 'Click steps to toggle hit, accent (!), or rest.'),
+      h('p', { class: 'w-say' }, msg('genre-editor-click-steps-to-toggle-hit-accent')),
       h('div', { class: 'w-drum-grid' }, gridRows),
       h('div', { class: 'w-ed-row' },
         unused.length > 0 && h('div', { class: 'w-inline-ctl' },
-          select('Add drum lane', 'add-lane', unused.map(k => [k, '+ ' + drumName(k)]), st.addLane && unused.includes(st.addLane) ? st.addLane : (unused[0] || 'T'), v => {
+          select(msg('genre-editor-add-drum-lane'), 'add-lane', unused.map(k => [k, '+ ' + drumName(k)]), st.addLane && unused.includes(st.addLane) ? st.addLane : (unused[0] || 'T'), v => {
             st.addLane = v;
             run('design.genre.drum', { lane: v, step: 0 }, {});
             soon();
             gPaint();
           })),
-        pickOf('kit', 'Kit'),
+        pickOf('kit', msg('genre-editor-kit')),
         soundOf(0, msg('compose-drums'))));
   };
 
@@ -379,21 +379,21 @@ window.S88Rooms.made.compose = async (el, g, id) => {
     const degs = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
     return h('div', { class: 'w-ed-pane' },
       h('div', { class: 'w-ed-row' },
-        choice('Chord section', [[0, 'Verse'], [1, 'Chorus'], [2, 'Bridge']], secIdx, (/** @type {number | string} */ v) => { st.chordSec = +v; paint(); }),
-        choice('Bars', barLens.map((n, i) => [i, n + ' bars']), lenIdx, (/** @type {number | string} */ v) => { run('design.genre.bars', { c: secIdx, value: +v }, {}); soon(); gPaint(); })),
+        choice(msg('genre-editor-chord-section'), [[0, msg('genre-editor-verse')], [1, msg('genre-editor-chorus')], [2, msg('genre-editor-bridge')]], secIdx, (/** @type {number | string} */ v) => { st.chordSec = +v; paint(); }),
+        choice(msg('genre-editor-bars'), barLens.map((n, i) => [i, msg('genre-bar-count', {n})]), lenIdx, (/** @type {number | string} */ v) => { run('design.genre.bars', { c: secIdx, value: +v }, {}); soon(); gPaint(); })),
       h('div', { class: 'w-chord-bars' },
         cycle.map((deg, bar) => h('div', { class: 'w-chord-bar' },
-          h('small', null, 'Bar ' + (bar + 1)),
-          select('Bar ' + (bar + 1) + ' chord', 'gchord-' + secIdx + '-' + bar, degs.map((lbl, di) => [di, lbl]), deg | 0, v => {
+          h('small', null, msg('genre-bar', {n:bar+1})),
+          select(msg('genre-bar-chord', {n:bar+1}), 'gchord-' + secIdx + '-' + bar, degs.map((lbl, di) => [di, lbl]), deg | 0, v => {
             run('design.genre.cycle', { c: secIdx, bar, value: +v }, {});
             soon();
             gPaint();
           })))),
       h('div', { class: 'rg-lines fill w-fields' },
-        pickOf('key', 'Key'),
+        pickOf('key', msg('genre-editor-key')),
         pickOf('mode', msg('compose-scale')),
         pickOf('chord', msg('compose-chords')),
-        pickOf('follow', 'Follow chords')));
+        pickOf('follow', msg('genre-editor-follow-chords'))));
   };
 
   // Page whole beats when possible. Both grids use absolute step numbers, even on the last page.
@@ -411,10 +411,10 @@ window.S88Rooms.made.compose = async (el, g, id) => {
     const jump = (/** @type {number} */ i) => { choose(i); paint(); };
     const pager = size < count && h('div', { class: 'w-ed-row' },
       h('button', { type: 'button', class: 'pl-b', 'data-k': 'steps-prev', disabled: !start,
-        'aria-label': 'Previous steps', onclick: () => jump(start - size) }, icon('left', 16)),
-      h('span', { role: 'status' }, 'Steps ' + (start + 1) + '–' + end + ' / ' + count),
+        'aria-label': msg('genre-editor-previous-steps'), onclick: () => jump(start - size) }, icon('left', 16)),
+      h('span', { role: 'status' }, msg('genre-step-range', {start:start+1, end, count})),
       h('button', { type: 'button', class: 'pl-b', 'data-k': 'steps-next', disabled: end === count,
-        'aria-label': 'Next steps', onclick: () => jump(end) }, icon('right', 16)));
+        'aria-label': msg('genre-editor-next-steps'), onclick: () => jump(end) }, icon('right', 16)));
     return { start, end, pager };
   };
 
@@ -425,13 +425,13 @@ window.S88Rooms.made.compose = async (el, g, id) => {
     const raw = String((d.themes && d.themes[t]) || '').padEnd(steps, '.');
     const twoBars = raw.length > steps;
     const rows = ['9', '7', '6', '5', '4', '3', '2', '1', 'a', '-'];
-    const rowLabel = (/** @type {string} */ r) => r === '-' ? 'Hold' : r === 'a' ? '-1' : r;
+    const rowLabel = (/** @type {string} */ r) => r === '-' ? msg('genre-editor-hold') : r === 'a' ? '-1' : r;
     const shownSteps = raw.length;
     const { start, end, pager } = stepsPage(shownSteps, themeStep, i => { themeStep = i; });
     const themeInput = h('input', {
       class: 'pl-in',
       'data-k': 'gtheme-text',
-      'aria-label': 'Theme pattern',
+      'aria-label': msg('genre-editor-theme-pattern'),
       value: raw.slice(0, shownSteps),
       onchange: (/** @type {Event} */ ev) => {
         const inp = ev.currentTarget;
@@ -444,10 +444,10 @@ window.S88Rooms.made.compose = async (el, g, id) => {
     });
     return h('div', { class: 'w-ed-pane' },
       h('div', { class: 'w-ed-row' },
-        choice('Instrument theme', [[0, msg('compose-bass')], [1, msg('compose-chords')], [2, msg('compose-tune')]], t, (/** @type {number | string} */ v) => { st.themeIdx = +v; paint(); }),
-        h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'gtheme-len', onclick: () => { run('design.genre.length', { t }, {}); soon(); gPaint(); } }, twoBars ? '2 bars → 1 bar' : '1 bar → 2 bars')),
+        choice(msg('genre-editor-instrument-theme'), [[0, msg('compose-bass')], [1, msg('compose-chords')], [2, msg('compose-tune')]], t, (/** @type {number | string} */ v) => { st.themeIdx = +v; paint(); }),
+        h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'gtheme-len', onclick: () => { run('design.genre.length', { t }, {}); soon(); gPaint(); } }, twoBars ? msg('genre-editor-2-bars-1-bar') : msg('genre-editor-1-bar-2-bars'))),
       h('div', { class: 'w-theme-bar' },
-        h('span', { class: 'w-say' }, 'Pattern (1-9 scale, a-c below, - hold, . rest):'),
+        h('span', { class: 'w-say' }, msg('genre-editor-pattern-1-9-scale-a-c')),
         themeInput),
       h('div', { class: 'w-scroll' },
         pager, h('div', { class: 'w-theme-grid', style: { '--n': end - start } },
@@ -461,15 +461,15 @@ window.S88Rooms.made.compose = async (el, g, id) => {
                 class: 'w-cell' + (i % 4 ? '' : ' beat') + (r === '1' ? ' home' : '') + (onCell ? ' on' : ''),
                 'data-k': 'gnote-' + t + '-' + r + '-' + i,
                 'aria-pressed': String(onCell),
-                'aria-label': 'Step ' + (i + 1) + ' ' + rowLabel(r),
+                'aria-label': msg('genre-step', {n:i+1, name:rowLabel(r)}),
                 onclick: () => { themeStep = i; run('design.genre.note', { t, step: i, value: r }, {}); soon(); gPaint(); },
               });
             })]))),
       h('div', { class: 'rg-lines fill w-fields' },
         soundOf(t + 1, [msg('compose-bass'), msg('compose-chords'), msg('compose-tune')][t] || ''),
-        t === 1 && pickOf('keys', 'Keys style'),
-        t === 2 && pickOf('sent', 'Lead phrasing'),
-        t === 2 && pickOf('amp', 'Lead amp')));
+        t === 1 && pickOf('keys', msg('genre-editor-keys-style')),
+        t === 2 && pickOf('sent', msg('genre-editor-lead-phrasing')),
+        t === 2 && pickOf('amp', msg('genre-editor-lead-amp'))));
   };
 
   /** @param {BandGenre} d */
@@ -480,22 +480,22 @@ window.S88Rooms.made.compose = async (el, g, id) => {
     return h('div', { class: 'w-ed-pane' },
       h('div', { class: 'rg-lines fill w-fields' },
         pickOf('plan', msg('compose-shape')),
-        pickOf('secbars', 'Default section bars')),
+        pickOf('secbars', msg('genre-editor-default-section-bars'))),
       h('div', { class: 'w-ed-row' },
-        h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'gsec-fill', onclick: () => { run('design.genre.sec.fill', {}, {}); soon(); gPaint(); } }, 'Customize sections from form'),
-        h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'gsec-add', onclick: () => { run('design.genre.sec.add', { role: 'VERSE' }, {}); soon(); gPaint(); } }, '+ Add section'),
-        secs.length > 0 && h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'gsec-clear', onclick: () => { run('design.genre.sec.clear', {}, {}); soon(); gPaint(); } }, 'Reset to default form')),
+        h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'gsec-fill', onclick: () => { run('design.genre.sec.fill', {}, {}); soon(); gPaint(); } }, msg('genre-editor-customize-sections-from-form')),
+        h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'gsec-add', onclick: () => { run('design.genre.sec.add', { role: 'VERSE' }, {}); soon(); gPaint(); } }, msg('genre-editor-add-section')),
+        secs.length > 0 && h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'gsec-clear', onclick: () => { run('design.genre.sec.clear', {}, {}); soon(); gPaint(); } }, msg('genre-editor-reset-to-default-form'))),
       secs.length ? h('div', { class: 'w-sec-list' },
         secs.map((sec, idx) => h('div', { class: 'w-sec-row' },
           h('span', { class: 'w-say' }, '#' + (idx + 1)),
-          select('Section ' + (idx + 1) + ' role', 'gsec-role-' + idx, roles.map((r, ri) => [ri, gNice(r)]), Math.max(0, roles.indexOf(sec.role)), v => {
+          select(msg('genre-section-role', {n:idx+1}), 'gsec-role-' + idx, roles.map((r, ri) => [ri, gNice(r)]), Math.max(0, roles.indexOf(sec.role)), v => {
             run('design.genre.sec.role', { i: idx, value: +v }, {}); soon(); gPaint();
           }),
-          select('Section ' + (idx + 1) + ' bars', 'gsec-bars-' + idx, barChoices.map((b, bi) => [bi, b ? b + ' bars' : 'Auto']), Math.max(0, barChoices.indexOf(sec.bars)), v => {
+          select(msg('genre-section-bars', {n:idx+1}), 'gsec-bars-' + idx, barChoices.map((b, bi) => [bi, b ? msg('genre-bar-count', {n:b}) : msg('genre-editor-auto')]), Math.max(0, barChoices.indexOf(sec.bars)), v => {
             run('design.genre.sec.bars', { i: idx, value: +v }, {}); soon(); gPaint();
           }),
-          h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'gsec-del-' + idx, 'aria-label': 'Remove section ' + (idx + 1), onclick: () => { run('design.genre.sec.remove', { i: idx }, {}); soon(); gPaint(); } }, '×'))))
-        : h('p', { class: 'w-say' }, 'Using the standard ' + gNice(d.plan || 'SONG') + ' arrangement. Click "Customize sections from form" to reorder or edit bars.'));
+          h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'gsec-del-' + idx, 'aria-label': msg('genre-remove-section', {n:idx+1}), onclick: () => { run('design.genre.sec.remove', { i: idx }, {}); soon(); gPaint(); } }, '×'))))
+        : h('p', { class: 'w-say' }, msg('genre-standard', {name:gNice(d.plan || 'SONG')})));
   };
 
   /** @param {BandGenre} d */
@@ -506,12 +506,12 @@ window.S88Rooms.made.compose = async (el, g, id) => {
     const prAt = pr?.get ? pr.get(C.ctx(), {}) : 0;
     return h('div', { class: 'w-ed-pane' },
       h('div', { class: 'rg-lines fill w-fields' },
-        knob('w-swing', 'Swing', 0, 90, d.swing || 0, f?.swing || 0, v => run('design.genre.num', { f: 'swing', value: v }, {}), v => Math.round(v) + '%'),
-        knob('w-glue', 'Mix glue', 0, 9, d.glue ?? 4, f?.glue ?? 4, v => run('design.genre.rule', { f: 'glue', value: v }, {}), v => Math.round(v) + ''),
-        pickOf('meter', 'Meter'),
-        prOpts.length ? h('label', null, h('b', null, 'Ensemble'), select('Ensemble', 'g-practice', prOpts.map((o, i) => [i, gNice(o && typeof o === 'object' && 'label' in o ? o.label : o)]), typeof prAt === 'number' || typeof prAt === 'string' ? prAt : 0, v => { run('design.genre.practice', { value: +v }, {}); soon(); gPaint(); })) : null),
+        knob('w-swing', msg('genre-editor-swing'), 0, 90, d.swing || 0, f?.swing || 0, v => run('design.genre.num', { f: 'swing', value: v }, {}), v => Units.percent(Math.round(v))),
+        knob('w-glue', msg('genre-editor-mix-glue'), 0, 9, d.glue ?? 4, f?.glue ?? 4, v => run('design.genre.rule', { f: 'glue', value: v }, {}), v => Math.round(v) + ''),
+        pickOf('meter', msg('genre-editor-meter')),
+        prOpts.length ? h('label', null, h('b', null, msg('genre-editor-ensemble')), select(msg('genre-editor-ensemble'), 'g-practice', prOpts.map((o, i) => [i, gNice(o && typeof o === 'object' && 'label' in o ? o.label : o)]), typeof prAt === 'number' || typeof prAt === 'string' ? prAt : 0, v => { run('design.genre.practice', { value: +v }, {}); soon(); gPaint(); })) : null),
       h('div', { class: 'w-ed-row' },
-        [['hold', 'Hold chords 2 bars'], ['anchor', 'Anchor long notes'], ['walk', 'Walking bass solos']].map(([rk, rlbl]) => {
+        [['hold', msg('genre-editor-hold-chords-2-bars')], ['anchor', msg('genre-editor-anchor-long-notes')], ['walk', msg('genre-editor-walking-bass-solos')]].map(([rk, rlbl]) => {
           const onR = Boolean(rk === 'hold' ? d.hold : rk === 'anchor' ? d.anchor : d.walk);
           return h('button', { type: 'button', class: 'pl-b' + (onR ? ' on' : ' pl-q'), 'data-k': 'grule-' + rk, 'aria-pressed': String(onR), onclick: () => { if (rk) { run('design.genre.rule', { f: rk, value: onR ? 0 : 1 }, {}); soon(); gPaint(); } } }, rlbl || '');
         })));
@@ -519,27 +519,27 @@ window.S88Rooms.made.compose = async (el, g, id) => {
 
   const middle = () => { const d = draft(); if (!d) return h('section', { class: 'rcard w-what' }, h('p', { class: 'rnone' }, msg('compose-choose-a-genre-to-begin'))); const f = factory(), mem = A.band.bandMembers(), names = (d.sounds || []).map(x => String(x).split(':').pop().split(',')[0]), dd = C.get('design.genre.density');
     const isOwn = own().includes(d.name);
-    const edTabs = [['beat', 'Drums'], ['chords', 'Chords & Key'], ['themes', 'Bass / Keys / Lead'], ['sections', 'Sections'], ['feel', 'Mix & Feel']];
+    const edTabs = [['beat', msg('genre-editor-drums')], ['chords', msg('genre-editor-chords-key')], ['themes', msg('genre-editor-bass-keys-lead')], ['sections', msg('genre-editor-sections')], ['feel', msg('genre-editor-mix-feel')]];
     const hasUndo = (D().gundo?.length || 0) > 0, hasRedo = (D().gredo?.length || 0) > 0;
     const ddVal = Number(dd?.get ? dd.get(C.ctx(), {}) : 20);
     return h('section', { class: 'rcard w-what', 'aria-label': msg('compose-the-genre') },
       h('div', { class: 'w-guide' },
-        h('span', null, '1. Pick a genre or Blank'),
-        h('span', null, '2. Edit Drums, Chords, Themes & Feel'),
-        h('span', null, '3. Hear'),
-        h('span', null, '4. Keep under Yours & write into song')),
+        h('span', null, msg('genre-editor-1-pick-a-genre-or-blank')),
+        h('span', null, msg('genre-editor-2-edit-drums-chords-themes-feel')),
+        h('span', null, msg('genre-editor-3-hear')),
+        h('span', null, msg('genre-editor-4-keep-under-yours-write-into'))),
       h('div', { class: 'w-head' },
         h('h3', null, nameOf(isOwn ? d.name : base())),
         h('span', { class: 'w-say' }, [d.place, d.year && Units.year(d.year)].filter(Boolean).join(', ')),
         h('span', { class: 'sp' }),
-        hasUndo && h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'g-undo', onclick: () => { run('design.genre.undo', {}, {}); soon(); gPaint(); } }, 'Undo'),
-        hasRedo && h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'g-redo', onclick: () => { run('design.genre.redo', {}, {}); soon(); gPaint(); } }, 'Redo')),
+        hasUndo && h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'g-undo', onclick: () => { run('design.genre.undo', {}, {}); soon(); gPaint(); } }, msg('genre-editor-undo')),
+        hasRedo && h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'g-redo', onclick: () => { run('design.genre.redo', {}, {}); soon(); gPaint(); } }, msg('genre-editor-redo'))),
       h('div', { class: 'w-about' }, h('dl', null, says(d).map(([a, b]) => [h('dt', null, a), h('dd', null, b)])), h('div', { class: 'w-pic' }, beatPic(d))),
       h('div', { class: 'rg-lines fill w-dials' }, knob('w-bpm', msg('compose-speed'), 40, 220, d.bpm, f?.bpm || d.bpm, v => run('design.genre.num', { f: 'bpm', value: v }, {}), v => Units.bpm(v)), knob('w-density', msg('compose-drum-hits'), 0, 64, ddVal, 20, v => run('design.genre.density', { value: v }, {}), v => msg('compose-hits-a-bar', { count: Math.round(v) }))),
       h('div', { class: 'w-ed' },
         h('div', { class: 'w-ed-head' },
-          h('h4', null, 'Author & edit genre'),
-          choice('Edit section', edTabs, st.edTab, (/** @type {string} */ v) => { st.edTab = v; paint(); })),
+          h('h4', null, msg('genre-editor-author-edit-genre')),
+          choice(msg('genre-editor-edit-section'), edTabs, st.edTab, (/** @type {string} */ v) => { st.edTab = v; paint(); })),
         st.edTab === 'beat' ? drumEditorEl(d)
           : st.edTab === 'chords' ? chordsEditorEl(d)
             : st.edTab === 'themes' ? themesEditorEl(d)
