@@ -14,7 +14,7 @@ For what a browser needs, see [Setting up](setting-up.md). For sound with no net
 
 ![STELLATE on a phone: 1 the menu of the song, 2 plays the song, 3 the position, 4 the song or the map, 5 the tabs, 6 the lanes, 7 the parts of the song, 8 a track](img/phone-window.png)
 
-The bar takes one line and stays at the top. Under it are seven tabs. They are **Tracks**, **Clip**, **Sound**, **Mods**, **FX**, **Mix** and **Browser**. Each fills the screen. A studio or a room opens over them, with a cross at its top right.
+The bar takes one line and stays at the top. Under it are six tabs. They are **Tracks**, **Clip**, **Sound**, **FX**, **Mix** and **Browser**. Each fills the screen. A studio or a room opens over them, with a cross at its top right.
 
 ![The devices of a track on a phone: 1 the tab, 2 the instrument, 3 adds an effect](img/phone-editor.png)
 
@@ -23,7 +23,7 @@ Table: What is different on a phone
 | On a computer | On a phone |
 | --- | --- |
 | The browser stands at the left. | The tab **Browser** has the whole screen. |
-| The dock under the tracks includes **Clip**, an instrument tab, **Mods**, **FX** and **Mix**. | Each is a tab of its own, and its boxes go down the page. |
+| The dock under the tracks includes **Clip**, an instrument tab, **FX** and **Mix**. | Each is a tab of its own, and its boxes go down the page. |
 | The head of a track has its level, its pan and a dot for recording. | The head has the name, **M** and **S**. The levels are in **Mix**. |
 | The display shows the tempo, the time signature and the key. | They are in the menu at the left of the bar, with **Undo** and the metronome. |
 

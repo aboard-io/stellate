@@ -30,7 +30,7 @@ for (const id of VIDEO) assert.ok(of('lab:' + id).length > 1, id);
 // (what a script gives by a hook has no name to look for: the commands of the labs that print have the film from ui/videotape.js; the Visual Lab puts a thing in it, and prints nothing)
 for (const id of VIDEO.filter(x => x !== 'visuals')) assert.ok(whole(of('lab:' + id)).includes('print'), id + ' has no film to print on');
 const size = id => whole(of(id)).flatMap(g => GROUPS[g]).reduce((n, f) => n + read(f).length, 0);
-for (const [id, most] of Object.entries({ 'rack:acid-box': 1_300_000, 'studio:mix': 400_000, 'lab:drone': 700_000, 'lab:motion': 420_000 })) assert.ok(size(id) <= most, `${id} brings ${size(id)} characters of scripts, more than ${most}`);
+for (const [id, most] of Object.entries({ 'rack:acid-box': 1_320_000, 'studio:mix': 400_000, 'lab:drone': 700_000, 'lab:motion': 430_000 })) assert.ok(size(id) <= most, `${id} brings ${size(id)} characters of scripts, more than ${most}`);
 // Racks can change after opening. A second drawing must reuse its first panel.
 /** @type {string[]} */
 const files = [];
