@@ -1,6 +1,6 @@
 {
-  "about": "A track plays one part of the song: it has a sound, patterns and a strip in the mixer. These commands add, order and mix the tracks and the buses, tune them, and connect them to keyboards and other equipment.",
-  "intro": "Tracks, buses, sends and zones are counted from 0. A song has 1 to 32 tracks and up to 16 buses. A new song has the tracks DRUMS, BASS, KEYS, PAD, PERC, LEAD, VOICE and TEXTURE, so `t=2` is KEYS.\n\nA command with the argument `t` acts on that track, selected or not. A track command without it, such as `track.human`, acts on the selected track, so use `track.select` first. Where a value is one of a list of names, give the name: `track.div value=\"1/8\"`.\n\nA track plays into a bus with `track.out` and sends some of its sound to one with `track.send`. A command that starts with `bus` needs a bus, and one that starts with `zone` needs a zone. Add them with `bus.add` and `zone.add`. A new song has no buses. A zone sends some of the keys of a keyboard to one track. With no zones, a keyboard plays the selected track or the track on its MIDI channel.",
+  "about": "Add, reorder, tune and mix tracks. Route them to buses or connect a keyboard.",
+  "intro": "Tracks, buses, sends and zones are counted from 0. A song has 1 to 32 tracks and up to 16 buses. A new song has the tracks DRUMS, BASS, KEYS, PAD, PERC, LEAD, VOICE and TEXTURE, so `track=2` is KEYS.\n\nA command with the argument `track` acts on that track, selected or not. A track command without it, such as `track.human`, acts on the selected track, so use `track.select` first. Where a value is one of a list of names, give the name: `track.div value=\"1/8\"`.\n\nA track plays into a bus with `track.out` and sends some of its sound to one with `track.send`. A command that starts with `bus` needs a bus, and one that starts with `zone` needs a zone. Add them with `bus.add` and `zone.add`. A new song has no buses. A zone sends some of the keys of a keyboard to one track. With no zones, a keyboard plays the selected track or the track on its MIDI channel.",
   "guide": [
     "mixing",
     "sound",
@@ -302,7 +302,7 @@
     "track.add": {
       "about": "Adds a track at the end of the song and selects it. Its name is its kind and its number, such as `POLY 8`.",
       "args": {
-        "mode": "The kind of track: 0 is POLY, which plays chords, 1 is MONO, which plays one note at a time, 3 is a drum track with eight pads, and 4 is an AUDIO track for recordings.",
+        "mode": "The kind of track: 0 is POLY, which plays chords, 1 is MONO, which plays one note at a time, 3 is a drum track with 8 to 16 pads, and 4 is an AUDIO track for recordings.",
         "kind": "A track with a sound of its own ready: `\"KEYS\"` is a grand piano, `\"DRUMS\"` the drum kit the song has or eight pads, and `\"VOICE\"` a singer with words. It is used in place of `mode`.",
         "apart": "`true` leaves the new track out of every scene, so no section plays it yet."
       },
@@ -565,7 +565,7 @@
     "track.mode": {
       "about": "Changes the kind of the selected track. A track that becomes a drum track gets a drum kit if it has none.",
       "args": {
-        "v": "0 is POLY, with up to 32 voices. 1 is MONO, with one note at a time and glide. 2 is a drum track with eight pads, and 3 is an audio track."
+        "v": "0 is POLY, with up to 32 voices. 1 is MONO, with one note at a time and glide. 2 is a drum track with 8 to 16 pads, and 3 is an audio track."
       },
       "ranges": {
         "v": "0 to 3"

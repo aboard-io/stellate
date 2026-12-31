@@ -23,6 +23,8 @@ let genre = {
     kick: [{at: 0, chance: 35}, {at: 8, chance: 25}, {at: 11, chance: 15}],
     snare: [{at: 3, chance: 20}, {at: 6, chance: 30}, {at: 10, chance: 35}, {at: 14, chance: 20}],
     level: 11, reverb: 25,
+    mic: "Small omni",
+    mic_near: 1.8,
   },
   chords: {
     sound: {"Grand piano, model": 5, "Electric guitar, model": 2, "Vibraphone, model": 1},
@@ -32,6 +34,8 @@ let genre = {
   lead: {
     sound: {"Tenor sax, model": 3, "Alto sax, model": 3, "Trumpet, model": 3},
     player: "TENOR SAX", in_thirds: false, level: 0, pan: 12, echo: 15, reverb: 45,
+    mic: "Ribbon",
+    mic_near: 0.35,
     moves: {shape: "vibrato", depth: 2}, grows: {type: "VERBLAB", part: "hall-16", low: 4, high: 14},
   },
   bassline: {style: "two then walk"},
@@ -40,6 +44,15 @@ let genre = {
     sound: "Trumpet, model", plays: "unison", player: "TRUMPET", octave: 0, level: -4,
   },
   style: {sound: "jazz", mix: "JAZZ"},
+  era: "LP, 1975",
+  space: {
+    ir: "jazz-club", stage: "quartet", size: 28, walls: 42, ear: 22, aspect: 56,
+  },
+  performer: {timing: "pocket", articulation: "accented"},
+  qualities: {energy: [45, 65, 80, 50], complexity: 78, groove: 88, warmth: 74},
+  notation: {font: "petaluma", accidentals: "standard", repeats: "barline"},
+  canvas: {paper: "staff", density: "medium"},
+  performance: {mode: "normal", fours: true, tap_bars: 4},
 }
 
 let reading = {

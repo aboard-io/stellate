@@ -10,8 +10,10 @@
 @media (max-width: 1349px), (pointer: coarse) { .bar .pl-seg .pl-sign { display: none } }
 @media (pointer: coarse) { .pl .bar .pl-q { min-height: 45px } }
 .pl .bar .pl-b:not(.pl-q) { padding: 0 12px !important }
-.pl .bar .song { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 36px; padding: 0 6px; border-radius: 6px; font-size: 18px; font-weight: 700 }
-.bar .song span { max-width: 15ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.pl .bar .song { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 36px; padding: 0 6px; border-radius: 6px; font-size: 18px; font-weight: 700 }
+.bar .song-name { max-width: 15ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; font-weight: 700; padding: 0 6px }
+.pl .bar .song.brand-menu { flex: none; padding: 0 6px; min-width: 44px; min-height: 36px }
+.bar .song.brand-menu .s88-mark { display: block; width: 32px; height: 14px }
 .pl .bar .song:hover { background: rgba(28,30,33,.08) }
 /* (what is on has its own colour: green plays, red records, blue goes round) */
 .pl .bar [data-k=play][aria-pressed=true] { background: #1e8a4c; color: #fff }
@@ -141,8 +143,6 @@
 .pl .rowend .pl-b { padding: 0 12px !important }
 /* Clip the old hit areas at the new song edge while zooming out. */
 .arr .lane { position: relative; overflow: clip }
-.song-picture { position: absolute; pointer-events: none; overflow: clip }
-.song-picture canvas { display: block; width: var(--sheet-width); height: 100% }
 .song-scale { position: sticky; top: 0; z-index: 3; background: var(--ground); pointer-events: none }
 /* Only the keyboard labels wait for the end of a zoom. */
 .lane.zooming .chd-names { opacity: 0 }

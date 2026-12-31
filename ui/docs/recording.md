@@ -99,7 +99,7 @@ To place and to trim a clip:
    The clip stays in its place and plays another part of the take.
 5. Choose **Move** again.
 
-The box **Clip** sets the level, the pitch and the fades, and plays the clip more than once or backwards. The box **Cut** splits, copies and deletes it. These boxes appear when you choose a clip.
+The box **Clip** sets the level, the pitch and the fades, and plays the clip more than once or backward. The box **Cut** splits, copies and deletes it. These boxes appear when you choose a clip.
 
 Two clips that overlap both play. To blend two clips that meet or overlap, choose the first and press **Blend**.
 
@@ -188,7 +188,7 @@ clip 1 tempo find
 - The takes are kept in this browser. [A disk](files.md) has the recordings of the song in it, up to 300 MB. A link does not.
 - A take lasts an hour at most, and the browser keeps up to 1 GB of takes.
 - A track has up to 256 clips.
-- Pins work on a clip that plays forwards, once.
+- Pins work on a clip that plays forward, once.
 
 ## Related topics
 

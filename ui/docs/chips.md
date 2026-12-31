@@ -2,6 +2,8 @@
 
 <!-- guide -->
 
+> Retro chip voices and tracker macros are packaged in an optional kit, [`kits/chip-kit`](../../kits/chip-kit/README.md). They remain supported for saved songs and opted-in apps, and are not promoted in the core Studio modulation panel.
+
 A chip sound is a plain wave that a list of numbers changes many times a second. The list is called a macro. The driver does the same work from four tables, and it can control any sound.
 
 ## Purpose
@@ -42,7 +44,7 @@ The loop of a macro is the tick that it goes back to at its end. Its release is 
 
 To hear one voice play a chord:
 
-1. Click a note of a melodic track, to choose the track.
+1. Click the name of a melodic track to choose the track.
 2. Press B to show the browser. On a phone, tap **Browser**.
 3. Type `chip major chord` in the field **Search**.
 4. Click *Chip major chord*.

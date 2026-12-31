@@ -2,11 +2,11 @@
 
 <!-- guide -->
 
-The sound of a track is four operators, a filter, and envelopes that shape each note. An operator is a source of tone, such as a wave, a string model or a recording. A sound can also have LFOs, a chip and a driver, which move its values.
+A track's instrument tab shows its main controls. Press **All settings** for the full editor: [Model Lab](instrument-panels.md) on a modeled instrument, or up to four operators, a filter, and envelopes on a layered synth patch.
 
 ## Purpose
 
-This chapter covers the parts that every sound has. It describes the instrument tab of a track, then the four operators and how they are joined. On the screen an operator is called a layer.
+This chapter covers the instrument tab of a track, then the layered synth architecture of operators, filters, and envelopes. On the screen an operator is called a layer.
 
 To pick a finished sound, see [Choosing a sound](tracks.md#choosing-a-sound). The filter, the models, the voices, the recordings and the cubes have [chapters of their own](#related-topics).
 
@@ -32,15 +32,16 @@ Table: The boxes of the tab Sound
 | Modulation | Lists [the movements](modulation.md) of the sound. |
 | **Which keys play it** | Keeps the sound to [a part of the keyboard](tracks.md#splitting-the-keyboard-with-zones). |
 | **Limits on the song** | Holds the whole song to the memory and the speed that you choose. |
-| **EQ** and **Channel** | Set the tone, the level and the place of the track in [the mix](mixing.md). |
 
-The three dots of the instrument open its menu. **Edit sound…** points to [the editor for this track](models.md#neuron), **Save preset** keeps it as your own, and **Tuning** sets its [tuning](tunings.md).
+Effects, **EQ**, and **Channel** live on the **FX** tab.
+
+The three dots of the instrument open its menu: **Save preset…** keeps the sound under **Yours**, and **Tuning…** opens [the Tuning room](tunings.md). On a modeled instrument, press **All settings** to open [Model Lab](instrument-panels.md).
 
 Drag a control to the right for more and to the left for less. Hold Shift for small steps, and double-click to go back to the usual value. [Making changes](making-changes.md#knobs-and-sliders) describes the controls, and [Controls](ref/ref-controls.md) lists every one with its range.
 
 ## The operators and the algorithms
 
-The four operators have the letters A, B, C and D. On the screen they are layers 1 to 4, and an operator that is off has no box. Older songs keep their original operator routing.
+A layered synth patch has up to four operators with the letters A, B, C and D. On the screen they are layers 1 to 4, and an operator that is off has no box. Older songs keep their original operator routing.
 
 An algorithm says how the operators are joined. An operator is either heard or used as a modulator, which means that it bends the wave of another operator. In TWO PAIRS, A bends B, and C bends D, so B and D are heard. In LAYER, all four are heard side by side. [The algorithms](ref/ref-algorithms.md) shows all 12, with their numbers.
 
@@ -74,25 +75,7 @@ Table: The values of the whole sound
 
 ## Shaping a note with an envelope
 
-An envelope has four stages. The attack is the rise to full level, the decay is the fall to the sustain level, and the release is the fall after the key goes up.
-
-To shape the envelope of the first layer:
-
-1. Click the name of the track.
-2. Click the instrument tab, and press **All settings**.
-3. Press the name **Envelope** in the box **Shape**.
-   The settings of the envelope appear under the drawing.
-4. Drag **Attack** to the right for a slower start.
-5. Drag **Decay** and **Sustain** to set the fall and the level after it.
-6. Drag **Release** to set how long the sound lasts after the key goes up.
-7. Play a note.
-   You hear the new shape.
-
-You can also drag the handles of the drawing: attack, decay, sustain and release, from left to right. A piano, a guitar or a drum shapes its own notes, and its envelope says **Natural** until you move it.
-
-The box **Shape** moves the envelopes of every layer together. The box **Envelopes** has a line for each layer. In an algorithm where a layer is a modulator, its envelope changes the tone and not the level.
-
-Press the kind beside the name, such as **ADSR**, for the other kinds: with a delay and a hold, bent, going round, or drawn with up to 16 points. [Envelopes](envelopes.md) describes them.
+An envelope shapes how a note starts, holds, and fades. Open the instrument tab, press **All settings**, and use **Envelope** in the box **Shape** (or **Envelopes** for each layer) to drag its points or open its controls. See [Envelopes](envelopes.md) for the steps and all envelope kinds. A piano, a guitar or a drum shapes its own notes, and its envelope says **Natural** until you move it. In an algorithm where a layer is a modulator, its envelope changes the tone and not the level.
 
 The next two cells compare five envelopes on one wave. The menu chooses the envelope.
 

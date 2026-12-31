@@ -40,7 +40,7 @@ Table: Parameters of effect
 | --- | --- | --- |
 | `r` | map | The rack that `rack` or `eurorack` returned. |
 | `name` | string | The name on the faceplate, once in a rack. The names of the nodes start with it. |
-| `kind` | string | The name of the effect, such as "CHOPPER", "WEATHER" or "BAND SHUFFLE", or of an effect of your own in the song. |
+| `kind` | string | The name of the effect, such as "DELAYLAB" or "WEATHER", or of an effect of your own in the song. |
 
 Returns: (map) The jacks `in_l`, `in_r`, `key`, `out_l` and `out_r`. `key` is there for an effect that listens to a second sound.
 

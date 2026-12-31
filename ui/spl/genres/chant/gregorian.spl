@@ -26,8 +26,19 @@ let genre = {
     line: [[[0, 1, 2], [2, 2, 1], [3, 4, 1], [4, 5, 4]], [[0, 1, 2], [2, 5, 2], [4, 5, 1], [5, 6, 1], [6, 5, 2]], [[0, 1, 1], [1, 2, 1], [2, 3, 2], [4, 2, 1], [5, 4, 3]]],
     phrases: "long", in_thirds: true, sings: "CHANT", level: -2, pan: 21, chorus: 10,
     reverb: 65, moves: {shape: "vibrato", depth: 1},
+    vocal: {style: "plain", breath: 35, vibrato: 10, register: "chest"},
   },
   style: {sound: "chant", mix: "CHANT", glue: 2},
+  room: "drone-cathedral",
+  era: "LP, 1975",
+  space: {
+    ir: "stone-cathedral", stage: "church", size: 95, walls: 75, ear: 45, aspect: 60,
+  },
+  performer: {timing: "free", articulation: "legato"},
+  qualities: {energy: 25, space: 95, tension: 20, warmth: 60},
+  notation: {font: "leipzig", accidentals: "standard", repeats: "barline"},
+  canvas: {paper: "parchment", density: "sparse"},
+  performance: {mode: "wide", fours: false},
 }
 
 let reading = {

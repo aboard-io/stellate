@@ -718,6 +718,9 @@ synthbook-its-record = Open in Synth Book
 
 synthbook-no-page = The Synth Book has no page { $name }
 synthbook-how = How sounds work
+synthbook-search = Find a sound or effect
+synthbook-also = Also on this page
+synthbook-no-match = No matching sounds or effects.
 synthbook-pages-intro = Everything here that makes a sound or changes one, drawn, with a few sliders to play with.
 # Above the sounds, and above the effects, in the contents.
 synthbook-kind-sound = Sounds

@@ -258,7 +258,7 @@ The keys play one track of it. To play another, click **FILE**, and select it un
 
 Each track has its own output jack. Use **CHIP**, **FM**, **SPEECH** or **DRUMS** to route it separately. A track with a cable in its jack is not in `OUT L` and `OUT R`.
 
-A Stellate 85 uses four of the 32 tracks that a song has. When fewer are free, it is not added, and a message says so.
+Stellate 85 needs four free tracks. When fewer are free, it is not added, and a message says so.
 
 On a phone, click **More**, then **All settings**, to see the screens as wide as the phone.
 
@@ -286,7 +286,7 @@ Table: The jacks of a drum machine
 | `OUT`, one for each drum | The drum by itself. While a cable is here, the drum is not in **L** and **R**. |
 | **L** and **R** | All the other drums, in stereo. |
 
-The keys of the track play one part of the rack at a time. Click the name of a drum machine on its plate, then **Give it the keys**, and the keys and the tab **Notes** are for that machine. **Give the keys to the rack** gives them back to the other modules. The menu **Kit** in the same place changes the drums.
+The keys of the track play one part of the rack at a time. Click the name of a drum machine on its plate, then **Give it the keys**, and the keys and the tab **Clip** are for that machine. **Give the keys to the rack** gives them back to the other modules. The menu **Kit** in the same place changes the drums.
 
 A song can have eight drum machines in its racks.
 
@@ -315,7 +315,7 @@ The effects, the equalizer and the level of the track do not change an output th
 
 ## Effects in a rack
 
-Every effect can stand in a rack as a module, with a knob for each of its settings.
+Use an effect module to process the rack. Use Looplab on the track.
 
 To put an effect in a rack:
 
@@ -375,7 +375,7 @@ say song.tracks[1].auxOut
 
 ## Related topics
 
-- [The sound of a track](sound.md): sounds made from four operators.
+- [The sound of a track](sound.md): editing track instruments, filters, and envelopes.
 - [Mixing](mixing.md): the buses.
 - [The rack library](ref/lib-racks.md): the functions that make modules and cables.
 - [Filters](filters.md): the filter that every track has.

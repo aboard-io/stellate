@@ -146,7 +146,8 @@ function build(M) {
   }), 0, 54);
   const pluginMacroBind = obj({ paramId: int(0, 0xFFFFFFFF, 0), name: str(48, ''), lo: num(0, 1, 0), hi: num(0, 1, 1) });
   const plugin = obj({
-      slot: int(0, 14, 0), pluginId: str(128, ''), name: str(64, ''), vendor: str(64, ''), bundlePath: str(256, ''),
+      slot: int(0, 14, 0), uid: str(48, ''), pluginId: str(128, ''), name: str(64, ''), vendor: str(64, ''), bundlePath: str(256, ''),
+      fileOrIdentifier: str(256, ''), uniqueId: int(-0x80000000, 0x7FFFFFFF, 0), deprecatedUid: int(-0x80000000, 0x7FFFFFFF, 0),
       format: oneOf(['CLAP', 'AU', 'VST3', 'NONE'], 'CLAP'), isInstrument: bit(0), bypass: bit(0),
       latencySamples: int(0, 65535, 0), macros: arr(num(0, 1, 0.5), 0, 8), macroNames: arr(str(32, ''), 0, 8),
       macroMap: arr(nul(pluginMacroBind), 0, 8),
@@ -1320,6 +1321,17 @@ function build(M) {
         (tr.inserts ||= []).push({ ...M.insert({ type: 'EXT HW' }), ext, on: bypass ? 0 : 1 });
         return false;
       });
+    }
+    // (two plug-ins of one uid would drive one worker: the later one gets its own)
+    /** @type {Set<string>} */ const uids = new Set();
+    const ownUid = (/** @type {ExtPlugin | null | undefined} */ p) => {
+      if (!p?.uid) return;
+      if (uids.has(p.uid)) p.uid = M.newPluginUid();
+      uids.add(p.uid);
+    };
+    for (const tr of tracks) {
+      (tr.extPlugins || []).forEach(ownUid);
+      for (const x of tr.inserts || []) ownUid(x?.ext);
     }
     S.forEachInsertChain(s, (path, list) => {
       if (path[0] === 'loss' || !list.length) return;

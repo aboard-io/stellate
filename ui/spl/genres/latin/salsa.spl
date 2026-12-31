@@ -40,7 +40,7 @@ let genre = {
   chords: {
     sound: "Grand piano, model", player: "PIANO", level: 4, pan: -12, reverb: 22,
   },
-  lead: {level: 5, pan: 0, echo: 12, reverb: 28},
+  lead: {level: 5, pan: 0, mic: "Stage dynamic", mic_near: 0.2, echo: 12, reverb: 28},
   bassline: {rhythms: [[3, 6, 11, 14], [3, 6, 11, 14], [0, 3, 6, 11, 14]]},
   comping: {rhythms: [[0, 2, 3, 5, 7, 9, 11, 13, 15], [0, 2, 4, 7, 9, 11, 13, 15], [0, 2, 3, 5, 7, 10, 11, 13, 15]]},
   melody: {by: {song: 3, answer: 2}, notes: [5, 9], chorus: {new: 2, higher: 2}},
@@ -63,6 +63,15 @@ let genre = {
   },
   voice: {sound: "Tenor duet, sung", plays: "refrain", player: "CORO", level: 5},
   style: {glue: 3},
+  era: "LP, 1975",
+  space: {
+    ir: "wood-studio", stage: "around", size: 36, walls: 48, ear: 18, aspect: 70,
+  },
+  performer: {timing: "pocket", articulation: "accented"},
+  qualities: {energy: [60, 80, 95, 78], complexity: 80, groove: 95, warmth: 76},
+  notation: {font: "petaluma", accidentals: "standard", repeats: "barline"},
+  canvas: {paper: "staff", density: "dense"},
+  performance: {mode: "normal", fours: true, tap_bars: 4},
 }
 
 let reading = {

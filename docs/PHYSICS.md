@@ -271,8 +271,7 @@ What it does not do:
 
 ## What a blow does to what plays
 
-Every blow is heard twice: as the blow, and in how the thing plays from then on. `tests/table/smash.test.mjs` holds every instrument to it. A steady phrase plays, a brick is thrown at each named part at
-3 and 12 m/s, and the test asks for a burst in the instrument's own sound and, after the hard one, for a phrase that is no longer the same a second later. All twelve pass.
+Listen for the impact first. Then compare the next notes with the original phrase. The [impact tests](SMASHING.md#how-it-is-tested) cover specific parts of twelve instruments.
 
 | | What a brick does | What stays |
 | --- | --- | --- |

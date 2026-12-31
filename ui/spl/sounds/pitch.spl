@@ -6,7 +6,7 @@ let section = {
   pages: {
     "ring-modulator": {
       title: "Ring modulator", sound: "effect:MODLAB", input: "voice",
-      set: {kind1: 67, plane1: 0, mix: 30},
+      set: {kind1: 67, plane1: 0, mix: 73},
       say: "Multiply the voice by a wave. Each partial splits into two, one above and one below.",
       dials: {waitms1: "Frequency", travel1: "Drift", mix: "Mix"},
       draw: [["ring", "waitms1", "travel1"]],

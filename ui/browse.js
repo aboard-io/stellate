@@ -26,7 +26,7 @@ const SHELVES = [
 // a shelf of the sounds' library, and the shelf here
 const LIB = { Instruments: 'sounds', Kits: 'sounds', Effects: 'effects', Phrases: 'parts', Parts: 'parts' };
 // commands by the first word of their names
-const GROUP = Object.fromEntries(Object.entries({ Song: 'arrange section scene song cue form meter tempo free marker colour', Playing: 'transport perf dj loop loss play jam remix machine beat hand chalk', Notes: 'score cell roll note phrase groove place words notes pattern step pat gen motif sel tune line signs verse', Chords: 'chord chords prog tuning key scale cof changes theory', Sounds: 'track sound op lfo mod env zone voice preset patch kit pad n9 vec speech wind model vector neuron instrument hear controls', Movement: 'auto mangle sub lane morph transform', 'Effects and mix': 'insert fx mix group master eq bus reference plugin', Recording: 'aud audio clip sung midi smp sample take tape comp io', Video: 'vid paint solid motion icon film visualLab videotape newSchool', Building: 'design cube rack net host sdk spl macro path paths console table fm', Learning: 'lesson studio course drum dnb rhythm voices synthbook notice', Chips: 'chip drv', Rooms: 'room stand drone west life builder radiophonic copier chordHarp frogs tide purl proof stoats chance weather game', Genres: 'band genre', 'Finding the way': 'go view menu filter follow text pop help keys dialog library list edit limits', Files: 'file files disk memory init presets feedback' }).flatMap(([k, l]) => l.split(' ').map(w => [w, k])));
+const GROUP = Object.fromEntries(Object.entries({ Song: 'arrange section scene song cue form meter tempo free marker colour', Playing: 'transport perf dj loop loss play jam remix machine beat hand chalk', Notes: 'score cell roll note phrase groove place words notes pattern step pat gen motif sel tune line signs verse', Chords: 'chord chords prog tuning key scale cof changes theory', Sounds: 'track sound op lfo mod env zone voice preset patch kit pad n9 vec speech wind model vector neuron instrument hear controls', Movement: 'auto mangle sub lane morph transform', 'Effects and mix': 'insert fx mix group master eq bus reference plugin', Recording: 'aud audio clip sung midi smp sample take tape comp io', Video: 'vid paint solid motion icon film visualLab videotape newSchool', Building: 'design cube rack net host sdk spl macro path paths console table fm', Learning: 'lesson studio course drum dnb rhythm voices synthbook notice', Chips: 'chip drv', Rooms: 'room stand drone west life shapes builder radiophonic copier chordHarp frogs tide purl proof stoats chance weather game', Genres: 'band genre', 'Finding the way': 'go view menu filter follow text pop help keys dialog library list edit limits', Files: 'file files disk memory init presets feedback' }).flatMap(([k, l]) => l.split(' ').map(w => [w, k])));
 
 // Only presentation is localized. The command id remains the searchable, executable name.
 const msg = window.S88L10n.t;
@@ -76,7 +76,12 @@ root.addEventListener?.('s88instruments', () => {
   if (coming) again();
 });
 // (until the lists are read, the shelves by their names, with nothing on them)
-let shelves = SHELVES.map(([id, icon]) => ({ id, name: root.S88L10n.fromKey('shelves-' + id), icon, about: root.S88L10n.fromKey('shelves-' + id + '-about'), families: [], n: 0 })), byId = new Map(), coming = null;
+let shelves = SHELVES.map(([id, icon]) => ({ id, name: root.S88L10n.fromKey('shelves-' + id), icon, about: root.S88L10n.fromKey('shelves-' + id + '-about'), families: [], n: 0 })), byId = new Map();
+/** @type {Promise<void> | null} */
+let coming = null;
+M.host?.onEvent?.((/** @type {{ type?: string } | null | undefined} */ ev) => {
+  if (ev && ev.type === 'scanComplete' && coming) void again();
+});
 let hay = null; // (what a search looks in: made at the first)
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), sentence = s => { s = String(s || ''); return s && s === s.toUpperCase() ? s[0] + s.slice(1).toLowerCase() : s; };
 
@@ -519,7 +524,7 @@ const straw = () => {
     const raw = e.src?.raw || {}, command = e.shelf === 'commands';
     // (a command is called by its label, and by its id where that is typed)
     const name = command && e.says ? e.says + ' ' + e.name : e.name;
-    const l = [name, [Lib.keywords(e.item || {}), e.says, e.family, raw.instruments, raw.tags, raw.level, ...e.item?.tags || [], ...command && e.src.words || []].join(' '),
+    const l = [name, [Lib.keywords(e.item || {}), e.says, e.family, raw.instruments, raw.tags, raw.level, ...e.item?.tags || [], ...(command || e.src?.kind === 'sound_page') && e.src.words || []].join(' '),
       [e.about, raw.place, raw.tradition, raw.composer, raw.set, raw.key, raw.meter, e.plays].join(' '), ' | ' + [e.shelf, e.family, e.says, ...e.item?.kind === 'grooves' ? ['beat', 'groove', 'loop'] : []].join(' | ') + ' | '].map(Words.fold);
     hay.set(e, l);
     for (const w of (l[0] + ' ' + l[1]).match(/[a-z]{4,}/g) || []) vocab.add(w);
@@ -641,7 +646,7 @@ function drum(id) {
   const p = /^pad:/.test(id) && Lib.pad(id, L.loadPresets('kits') || []);
   return p ? { id, shelf: 'sounds', family: 'Drum kits', name: p.name, says: p.kit, about: '', icon: 'synth:DRUM', hit: p.patch, hear: true, use: true, open: false } : null;
 }
-const all = { ready: () => coming || (coming = make().catch(e => { coming = null; throw e; })), get: id => byId.get(id) || drum(id), search, hear, point: e => H().point(e), stop, use, remove, get on() { return on(); },
+const all = { ready: () => coming || (coming = make().catch(e => { coming = null; throw e; })), again, get: id => byId.get(id) || drum(id), search, hear, point: e => H().point(e), stop, use, remove, get on() { return on(); },
   get auto() { return auto.on; }, set auto(v) { auto.on = v; g.heardNow(); } }; A.shelves = all;
 const listed = e => byId.get(e.id) === e || !!e.hit, byName = { hear: e => listed(e) ? C.exec('library.hear', { id: e.id }) : hear(e), use: (e, t, { pad, clip, add } = {}) => Promise.resolve(listed(e) ? C.exec('library.use', { id: e.id, t, ...(pad != null ? { pad } : {}), ...(clip != null ? { clip } : {}), ...(add ? { add } : {}) }) : use(e, t, { pad, clip, add })), remove: e => listed(e) && e.del ? C.exec('library.forget', { id: e.id }, { confirmed: true }) : remove(e) };
 return {

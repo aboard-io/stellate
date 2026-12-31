@@ -13,7 +13,7 @@ Table: The limits of a song
 
 | Name | Range | What happens past it |
 | --- | --- | --- |
-| `tracks` | 1 to 16 | Later tracks are silent. They stay in the song. |
+| `tracks` | 1 to 32 | Later tracks are silent. They stay in the song. |
 | `voices` | 1 to 1,024 | A new note ends the least audible one. |
 | `operators` | 1 to 65,535 | The same, counted in [places](#voices-that-sound-at-once). |
 | `slots` | 1 to 4 | Later operators of each sound are silent. They stay in the song. |
@@ -57,7 +57,7 @@ Some songs have no `limits` field. Such a song has 256 places for notes, 1,536 c
 
 | What | Limit |
 | --- | --- |
-| Tracks | 1 to 16 |
+| Tracks | 1 to 32 |
 | Tempo | 1 to 1000 beats per minute |
 | Swing | 50 to 75 percent |
 | Points in the tempo curve | 256 |
@@ -68,7 +68,7 @@ Some songs have no `limits` field. Such a song has 256 places for notes, 1,536 c
 | Repeats of a section | 1 to 64 |
 | Automation curves | 64, each of 256 points |
 | Name of the song, a track or a sound | 24 characters |
-| Name of a pattern or a scene | 16 characters |
+| Pattern or scene name | 24 characters |
 | Undo steps | 200 |
 
 ## Patterns and notes
@@ -111,9 +111,9 @@ Some songs have no `limits` field. Such a song has 256 places for notes, 1,536 c
 | Points in a drawn envelope | 16 |
 | Paths in a sound | 4, each of 16 places |
 | Paths in the library of a song | 32 |
-| Pads on a drum track | 8 |
+| Pads on a drum track | 8 to 16 |
 | Extra sounds on a track | 15 |
-| Singers in a VOICE operator | 4 |
+| Singers in a VOICE operator | 8 in Singer, otherwise 4 |
 | Rows in a table of the music driver | 32 |
 | Values in a macro of a chip sound | 64 |
 | Waves in the memory of a chip sound | 8, each of 32 steps |
@@ -140,7 +140,7 @@ One track can play at most 32 voices.
 | TABLE, SPLICE, FM4, WIND, BRASS | 3 |
 | PHYS, VECTOR, FM6, GUITAR, STRUCK | 4 |
 | VOICE for each singer, DRUM, ADD, FORMANT, PIANO | 6 |
-| WILD | 6 |
+| WILD, HAND | 6 |
 | BUILT | 8 or more, by the instrument |
 | NET | The sum of the models in its patch |
 | SPECTRA | 12 |
@@ -158,7 +158,7 @@ These things change the number of places:
 | --- | --- |
 | Buses | 16 |
 | Effects on a track, a drum, a bus or the Main strip | No fixed number |
-| Controls of an insert | 16 |
+| Controls of an insert | 229 |
 | Cycles for effects | The limit `effects` |
 | Delay that is made up between tracks | 16,383 samples |
 
@@ -196,15 +196,11 @@ The samples that come with the program do not count.
 
 | What | Limit |
 | --- | --- |
-| Layers | 4 |
-| Size of the picture | 320 by 200, or 384 by 216 |
-| Frames in a second | 25 or 30 |
-| Frames in a painted clip | 64 |
-| Colors in a clip | 256 of 4,096 |
-| Cues in the song | 8,000 |
-| Bars that a cue can be on | 1,000 |
+| Default export | 1920 by 1080 |
+| Layers in a film scene | 4 |
+| Stages per VideoLab track | 8 |
+| Signals per VideoLab track | 4 |
 | Shapes in a motion scene | 16, each with 32 keys |
-| Words of a layer | 49 characters |
 
 ## Words
 

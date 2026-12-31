@@ -118,7 +118,15 @@ export function wordsOf(/** @type {string} */ src, kind = '') {
     switch (e.k) {
       case 'lit': if (words && e.ty === 'str' && /[A-Za-z]{2}/.test(e.v)) out.push([e.v, lineOf(e.v, line), how]); return;
       case 'say': case 'fail': walk(e.e, line, true, e.k); return;
-      case 'map': for (const [key, v] of e.kv) walk(v, line, words || WORDS.has(key) || HINT_MAPS.has(key), WORDS.has(key) || HINT_MAPS.has(key) ? 'map:' + key : how); return;
+      case 'map':
+        // A guided step names Fluent messages. Never rewrite those IDs on translated deploys.
+        if (kind === 'tutorials' && e.kv.some(/** @param {[string, unknown]} pair */ pair => pair[0] === 'fact')) return;
+        for (const [key, v] of e.kv) {
+          const named = WORDS.has(key) || HINT_MAPS.has(key) ||
+            (kind === 'sounds' && ['say', 'dials', 'pins'].includes(key));
+          walk(v, line, words || named, named ? 'map:' + key : how);
+        }
+        return;
       case 'call': { const names = ps[e.f] || []; e.args.forEach((/** @type {any} */ a, /** @type {number} */ i) => walk(a, line, words || WORDS.has(names[i]), WORDS.has(names[i]) ? e.f + '(' + names[i] + ')' : how)); return; }
       case 'let': { const own = WORDS.has(e.n) && (e.e.k === 'lit' || e.e.k === 'bin'); walk(e.e, line, words || own, own ? 'let ' + e.n : how); return; } // (let title = "...", not let label = field("key", ...))
       case 'cmd': for (const [key, v] of Object.entries(e.args || {})) walk(v, line, WORDS.has(key), e.id + ' ' + key + '='); return;

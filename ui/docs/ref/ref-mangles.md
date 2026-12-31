@@ -584,6 +584,6 @@ See also: [Note program nodes](words-note.md), [Words in a mangle block](words-m
 
 ## Related topics
 
-- [Mangles and transform lanes](../mangles.md)
+- [Mangles](../mangles.md)
 - [Generative music](../generative.md)
 - [Rhythm from numbers](../rhythm.md)

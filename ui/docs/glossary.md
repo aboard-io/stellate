@@ -84,6 +84,10 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 
 | Term | Meaning |
 | --- | --- |
+| Harmonic | A partial whose frequency is a whole multiple of the fundamental. |
+| Harmony | Notes that sound together, and the way in which chords follow each other. [Chords](chords.md) |
+| Hertz, Hz | Vibrations in a second. |
+| High-pass filter | A filter that removes the low sounds. [Filters](filters.md) |
 | Impulse response | A recording of how a room or a device answers one click. |
 | Insert | An effect that the whole sound of a track goes through. [Effects](effects-rack.md) |
 | Interval | The distance between two pitches. |
@@ -127,7 +131,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Note | One sound with a pitch, a start, a length and a velocity. [Notes](notes.md) |
 | Numeral | A chord named by its place in the key, such as ii or V7. [Notation in scripts](spl-notation.md#numerals) |
 | Octave | An interval of 12 semitones. The higher note has twice the frequency. |
-| Operator | One source in a sound: a wave, a sample, a model or a voice. A track has four. [Operators](ref/ref-operators.md) |
+| Operator | One source in a layered patch: a wave, a sample, a model, or a voice (up to four in one patch). [Operators](ref/ref-operators.md) |
 | Oscillator | A source that repeats a wave. |
 | Oversampling | Computing a sound at a higher rate to avoid aliasing. |
 
@@ -137,6 +141,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | --- | --- |
 | Pad | One drum of a kit, or a soft sound that is held. [Drum kits](drum-kits.md) |
 | Pan | The place of a sound between left and right. |
+| Part | A section of the song. On the shelf Parts of the Library, something that a sound is built from. [Arranging a song](timeline.md) |
 | Partial | One sine wave in a sound. [The sound of a track](sound.md#a-tone-from-partials) |
 | Path | A line through a cube that the sound follows. |
 | Pattern | A piece of music on one track, which a section can play. [Arranging a song](timeline.md#patterns-scenes-and-sections) |
@@ -158,7 +163,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Rest | A silence of a known length. |
 | Reverb | An effect that adds the sound of a space. [Verblab](verblab.md) |
 | Ring modulation | Multiplying two sounds, which gives the sums and differences of their frequencies. |
-| Room | A screen for one kind of work, in the place of the song, such as Export or Score. [The window](studio-window.md#rooms) |
+| Room | A screen for one kind of work, in place of the song, such as Export or Tuning. [The window](studio-window.md#rooms) |
 | Root | The note on which a chord or a scale is built. |
 | Route | A connection from a modulation source to a control, with an amount. [Modulation](modulation.md#sources-routes-and-destinations) |
 
@@ -222,8 +227,3 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 - [About this manual](about-manual.md) for the words that every chapter uses
 - [The SPL language](spl.md) for the words of the language
 - [The song format](song-format.md) for the names of the fields
-| Harmonic | A partial whose frequency is a whole multiple of the fundamental. |
-| Harmony | Notes that sound together, and the way in which chords follow each other. [Chords](chords.md) |
-| Hertz, Hz | Vibrations in a second. |
-| High-pass filter | A filter that removes the low sounds. [Filters](filters.md) |
-| Part | A section of the song. On the shelf Parts of the Library, something that a sound is built from. [Arranging a song](timeline.md) |

@@ -11,7 +11,7 @@ use "broadcast"
 
 It brings in [`neon`](lib-neon.md).
 
-Run `motion.new bars=4` before the first shape. A position is the center of a shape on a stage of 320 by 200 pixels, and a color is an entry of the palette, from 0 to 255. Time is counted in sixteenths of a bar, so the scene ends at 64.
+Run `motion.new bars=4` before the first shape. Positions mark shape centers. Colors run from 0 to 255. Time is counted in sixteenths of a bar, so the scene ends at 64.
 
 Table: Functions of broadcast
 
@@ -51,7 +51,7 @@ Errors: `motion.add REFUSED` when the typeface has another name, or when there i
 use "broadcast"
 motion.new bars=4
 lettering("LIVE", "NEWS", 160, 100, 24, 8)
-say song.video.motion[0].shapes[0].text
+say song.drawings.motion[0].shapes[0].text
 ```
 
 ```result
@@ -82,7 +82,7 @@ Table: Parameters of headline
 use "broadcast"
 motion.new bars=4
 headline("CITY REPORT", 160, 100, 28, 8)
-let shape = song.video.motion[0].shapes[0]
+let shape = song.drawings.motion[0].shapes[0]
 say f"{shape.text}, face {shape.face}"
 ```
 
@@ -115,7 +115,7 @@ use "broadcast"
 motion.new bars=4
 headline("NEWS 8", 160, 100, 30, 8)
 settle(160, 100, -300, 2, 5)
-for k in song.video.motion[0].shapes[0].keys
+for k in song.drawings.motion[0].shapes[0].keys
   say f"{k.t}: {k.x}"
 end
 ```
@@ -153,7 +153,7 @@ Table: Parameters of bands
 use "broadcast"
 motion.new bars=4
 bands(160, 100, 80, 5, 5)
-for shape in song.video.motion[0].shapes
+for shape in song.drawings.motion[0].shapes
   say f"{shape.kind} color {shape.col}, {len(shape.keys)} keys"
 end
 ```
@@ -187,7 +187,7 @@ Table: Parameters of ribbons
 use "broadcast"
 motion.new bars=4
 ribbons(60, 109, 53, 5)
-say len(song.video.motion[0].shapes)
+say len(song.drawings.motion[0].shapes)
 ```
 
 ```result
@@ -218,7 +218,7 @@ Table: Parameters of strap
 use "broadcast"
 motion.new bars=4
 strap(160, 150, 240, 32, 3)
-say song.video.motion[0].shapes[0].pts
+say song.drawings.motion[0].shapes[0].pts
 ```
 
 ```result
@@ -253,7 +253,7 @@ Errors: `motion.add REFUSED` when the width is outside 1 to 320 or the typeface 
 use "broadcast"
 motion.new bars=4
 fittedline("EVENING REPORT", "NEWS", 160, 150, 15, 180, 8)
-let shape = song.video.motion[0].shapes[0]
+let shape = song.drawings.motion[0].shapes[0]
 say f"{shape.text} in {shape.fit} pixels"
 ```
 
@@ -286,7 +286,7 @@ Table: Parameters of fittedheadline
 use "broadcast"
 motion.new bars=4
 fittedheadline("NEWS AT TEN", 184, 110, 30, 188, 8)
-let shape = song.video.motion[0].shapes[0]
+let shape = song.drawings.motion[0].shapes[0]
 say f"{shape.text} in {shape.fit} pixels"
 ```
 

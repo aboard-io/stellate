@@ -101,8 +101,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Add the music box and the cello](../clocks.md#add-the-music-box-and-the-cello), The clock shop
 - [Adding a bus](../mixing.md#adding-a-bus), Mixing
 - [Adding a file to STELLATE](../libraries.md#adding-a-file-to-stellate), Writing a library
-- [Adding a mangle in the Clip tab](../mangles.md#adding-a-mangle-in-the-clip-tab), Mangles and transform lanes
-- [Adding a mangle on the command line](../mangles.md#adding-a-mangle-on-the-command-line), Mangles and transform lanes
+- [Adding a mangle in the Clip tab](../mangles.md#adding-a-mangle-in-the-clip-tab), Mangles
+- [Adding a mangle on the command line](../mangles.md#adding-a-mangle-on-the-command-line), Mangles
 - [Adding a picture and words](../video.md#adding-a-picture-and-words), Video
 - [Adding a scene](../video.md#adding-a-scene), Video
 - [Adding a transition](../timeline.md#adding-a-transition), Arranging a song
@@ -134,6 +134,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Answer the first phrase](../looplab.md#answer-the-first-phrase), Looplab
 - [Any value](../spl-tests.md#any-value), Tests
 - [Anywhere](ref-keys.md#anywhere), Keyboard shortcuts
+- [Applying a rule across the pattern](../mangles.md#applying-a-rule-across-the-pattern), Mangles
 - [arco](ref-articulations.md#arco), Articulations
 - [Arithmetic](../one-line.md#arithmetic), A song in one line
 - [Arithmetic](../spl-expressions.md#arithmetic), Expressions
@@ -216,7 +217,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Changing the feel along the song](../timeline.md#changing-the-feel-along-the-song), Arranging a song
 - [Changing the key](../chords.md#changing-the-key), Chords and voices
 - [Changing the length of a pattern](../notes.md#changing-the-length-of-a-pattern), Notes and the note editor
-- [Changing the order](../mangles.md#changing-the-order), Mangles and transform lanes
+- [Changing the order](../mangles.md#changing-the-order), Mangles
 - [Changing the singer](../voices.md#changing-the-singer), Voices and lyrics
 - [Changing the song as text](../spl-tools.md#changing-the-song-as-text), Tools
 - [Changing the tempo and the swing of the whole song](../timeline.md#changing-the-tempo-and-the-swing-of-the-whole-song), Arranging a song
@@ -350,7 +351,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Draw the tree](../tree.md#draw-the-tree), A tree in four seasons
 - [Draw the window](../night-train.md#draw-the-window), Night train
 - [Drawing a beat](../rhythm.md#drawing-a-beat), Rhythm from numbers
-- [Drawing a change over the bars](../mangles.md#drawing-a-change-over-the-bars), Mangles and transform lanes
 - [Drawing frames](../song-format.md#drawing-frames), The song format
 - [Drawing one](../envelopes.md#drawing-one), Envelopes
 - [Drawing shapes that move](../pictures.md#drawing-shapes-that-move), Pictures
@@ -460,13 +460,15 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Follow along: Rock](../play-rock.md)
 - [Follow along: The return](../play-return.md)
 - [Following a path](../spl-pictures.md#following-a-path), Picture programs
-- [Following the chords](../mangles.md#following-the-chords), Mangles and transform lanes
+- [Following chords](../notes.md#following-chords), Notes and the note editor
+- [Following the chords](../mangles.md#following-the-chords), Mangles
 - [Following the parts of the song](../video.md#following-the-parts-of-the-song), Video
 - [Following the tempo of the song](../recording.md#following-the-tempo-of-the-song), Recording audio
 - [For](../spl-statements.md#for), Statements
 - [Form](../theory.md#form), Music of the world
 - [Form and color lesson commands](cmd-colour.md)
 - [FORMANT](ref-operators.md#formant), Operators
+- [Formatted strings](../spl-lexical.md#formatted-strings), Lexical structure
 - [Four pads, four counts](../rhythm.md#four-pads-four-counts), Rhythm from numbers
 - [Four voices](../chips.md#four-voices), Chip sounds and the music driver
 - [free](ref-articulations.md#free), Articulations
@@ -542,7 +544,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [How a song is stored](../song-format.md#how-a-song-is-stored), The song format
 - [How a track follows the chords](../chords.md#how-a-track-follows-the-chords), Chords and voices
 - [How a value is shown](../spl-types.md#how-a-value-is-shown), Types and values
-- [How mangles work](../mangles.md#how-mangles-work), Mangles and transform lanes
+- [How mangles work](../mangles.md#how-mangles-work), Mangles
 - [How the grammar is checked](../spl-grammar.md#how-the-grammar-is-checked), Grammar
 - [How the objects fit together](../song-format.md#how-the-objects-fit-together), The song format
 - [How the products work together](../products.md#how-the-products-work-together), The seven products
@@ -712,11 +714,11 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Making the point move](../cubes.md#making-the-point-move), Wave cubes
 - [Mangle](../song-format.md#mangle), The song format
 - [Mangle commands](cmd-mangle.md)
+- [Mangles](../mangles.md)
 - [Mangles](ref-mangles.md)
-- [Mangles and transform lanes](../mangles.md)
-- [Mangles for a line](../mangles.md#mangles-for-a-line), Mangles and transform lanes
-- [Mangles for chords](../mangles.md#mangles-for-chords), Mangles and transform lanes
-- [Mangles that write notes](../mangles.md#mangles-that-write-notes), Mangles and transform lanes
+- [Mangles for a line](../mangles.md#mangles-for-a-line), Mangles
+- [Mangles for chords](../mangles.md#mangles-for-chords), Mangles
+- [Mangles that write notes](../mangles.md#mangles-that-write-notes), Mangles
 - [Many commands or one](../spl-commands.md#many-commands-or-one), Commands in a script
 - [Maps](../spl-types.md#maps), Types and values
 - [Maps](../spl.md#maps), SPL, a tour
@@ -912,7 +914,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Placing the replies](../delaylab.md#placing-the-replies), Delaylab
 - [Play](../products.md#play), The seven products
 - [Play a control](../video-synth.md#play-a-control), Video synth
-- [Play a note](../setting-up.md#play-a-note), Setting up
+- [Play and change a note](../setting-up.md#play-and-change-a-note), Setting up
 - [Play two tracks](../midi-setup.md#play-two-tracks), MIDI setup
 - [Played with others](../one-line.md#played-with-others), A song in one line
 - [Playing a chord with one voice](../chips.md#playing-a-chord-with-one-voice), Chip sounds and the music driver
@@ -1418,7 +1420,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The theory-tables library](lib-theory-tables.md)
 - [The tools](../notes.md#the-tools), Notes and the note editor
 - [The track menu](ref-controls.md#the-track-menu), Controls
-- [The transform lanes](../mangles.md#the-transform-lanes), Mangles and transform lanes
 - [The transform-lanes library](lib-transform-lanes.md)
 - [The transforms library](lib-transforms.md)
 - [The tune library](lib-tune.md)
@@ -1644,7 +1645,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Writing a document](../documents.md#writing-a-document), How these documents work
 - [Writing a genre in SPL](../genres.md#writing-a-genre-in-spl), Genres and the composer
 - [Writing a library](../libraries.md)
-- [Writing a mangle](../mangles.md#writing-a-mangle), Mangles and transform lanes
+- [Writing a mangle](../mangles.md#writing-a-mangle), Mangles
 - [Writing a part as text](../score.md#writing-a-part-as-text), Notation
 - [Writing a progression](../chords.md#writing-a-progression), Chords and voices
 - [Writing a song by typing](../access.md#writing-a-song-by-typing), Using STELLATE by keyboard

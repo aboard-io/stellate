@@ -282,7 +282,8 @@
     "who": "The name of the part, such as \"BASS\". The drummer has none. Left out, it stays.",
     "look": "The instrument the player is drawn with, for the keys and the lead. Left out, it stays.",
     "trim": "A change to the level in half decibels, so -8 is 4 dB softer. Left out, it stays.",
-    "tone": "How dark the player sounds, from 0 open to 3 darkest. Left out, it stays."
+    "tone": "How dark the player sounds, from 0 open to 3 darkest. Left out, it stays.",
+    "pin": "Keeps the sound whatever the seed. Off, a new seed may choose another. Left out, it stays."
    },
    "ranges": {
     "trim": "-60 to 60",
@@ -480,7 +481,8 @@
     "n": "The amount: degrees for \"UP\", steps for \"SHIFT\", from 1 to 4 for the others. Left out, 2 for \"UP\", \"SHIFT\" and \"THIN\", and 1 for the rest.",
     "w": "How often it is chosen beside the others, from 0 for never to 9. Left out, 1.",
     "text": "The steps of an \"EDIT\". Left out, a copy of the open pattern.",
-    "name": "The name of an \"EDIT\", up to 12 characters. Left out, \"EDIT\"."
+    "name": "The name of an \"EDIT\", up to 12 characters. Left out, \"EDIT\".",
+    "sec": "The section that plays it from now on, counted from 0. Left out, none."
    },
    "needs": "fewer than six variations of the part.",
    "example": "design.genre.blank\ndesign.genre.var.add track=2 kind=\"UP\" amount=2",
@@ -1342,6 +1344,36 @@
     "design.genre.open",
     "design.genre.dial",
     "design.genre.save"
+   ]
+  },
+  "design.genre.sec.player": {
+   "about": "Lets a player join or sit out a section. Run it again to change it back.",
+   "args": {
+    "i": "The section, counted from 0.",
+    "seat": "The player: \"drums\", \"bass\", \"chords\", \"lead\" or the name of an extra player."
+   },
+   "example": "design.genre.blank\ndesign.genre.sec.add role=\"INTRO\" bars=4\ndesign.genre.sec.player section=0 seat=\"bass\"",
+   "see": [
+    "design.genre.sec.fill",
+    "design.genre.sec.parts",
+    "design.genre.member"
+   ]
+  },
+  "design.genre.tune.note": {
+   "about": "Moves, adds, lengthens or erases one note of a theme.",
+   "args": {
+    "c": "The part: 0 bass, 1 keys or 2 lead.",
+    "k": "The theme of that part, counted from 0.",
+    "step": "The step the note is on, counted from 0.",
+    "s": "The step to move it to. Left out, it stays.",
+    "n": "The scale degree, from -9 to 8. Degree 0 is home. Left out, it stays.",
+    "l": "The length in steps. Left out, it stays.",
+    "erase": "Takes the note away."
+   },
+   "example": "design.genre.blank\ndesign.genre.tune.note part=2 theme=0 step=0 pitch=4",
+   "see": [
+    "design.genre.tune.add",
+    "design.genre.tune.set"
    ]
   }
  },

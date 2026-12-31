@@ -207,7 +207,7 @@ mangle.param slot=0 setting="k1" value=gap_.value
 mangle.param slot=0 setting="k2" value=many_.value
 ```
 
-Listen for each repeat, which is 35 per cent softer than the one before. A shift of 12 is one step.
+Listen for each repeat, which is 35 percent softer than the one before. A shift of 12 is one step.
 
 `copies` cannot depend on `copy`. It is worked out once, before the runs.
 

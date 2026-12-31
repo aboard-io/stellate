@@ -54,7 +54,7 @@ The program counts in steps, and a step is a sixteenth note. A bar of 4/4 has 16
 
 To change the meter:
 
-1. Open [Notation](#room:score/in) and choose **Score setup**.
+1. Click the time signature (such as 4/4) in the top bar, or open [Notation](#room:score/in) and choose **Score setup**.
 2. Choose the number of beats in the first menu beside **Meter**.
 3. Choose the length of a beat in the second menu. A 4 is a quarter note, and 8 an eighth.
    The bars of the song change their length.

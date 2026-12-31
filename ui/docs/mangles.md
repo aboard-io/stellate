@@ -1,22 +1,14 @@
-# Mangles and transform lanes
+# Mangles
 
 <!-- guide -->
 
-A mangle changes the notes of a pattern while it plays. A transform lane does the same from drawn values, a cell at a time. Both leave the notes that you wrote as they are.
+A mangle changes the notes of a pattern while it plays, leaving the written notes as they are. On the screen, mangles live under **Rules** in **Clip**. For visual note-transform grids under **Transforms**, see [Transformation toolkit](transforms.md).
 
 ## Purpose
 
-Use a mangle for a change that follows a rule: an arpeggio, an echo, a second voice, or random variation. Use the transform lanes to draw a development over the bars of a pattern, such as a rise by an octave or a loss of density.
+Use a mangle for a change that follows a rule: an arpeggio, an echo, a second voice, or random variation. Use [Transformation toolkit](transforms.md) to build branching grids of transforms under **Transforms**.
 
 To change the written notes, use [the tab Clip](notes.md). To change the sound and not the notes, use [effects](effects-rack.md).
-
-Table: Mangles and transform lanes compared
-
-| | Mangle | Transform lane |
-| --- | --- | --- |
-| What it is | A rule with settings | Values that you draw, one for each cell |
-| Can write notes of its own | Yes | No |
-| Where it is | **Rules**, in the tab **Clip** | **Transforms**, in the tab **Clip** |
 
 ## How mangles work
 
@@ -67,55 +59,9 @@ Table: The commands for mangles
 | `mangle 1 off` | Turns the first mangle off and keeps its settings. |
 | `mangle 1 del` | Removes the first mangle. |
 
-## The transform lanes
+## Applying a rule across the pattern
 
-![The transforms of a pattern: 1 the lane under the notes, 2 a note as you wrote it, 3 the lanes to choose from, 4 the settings of the chosen lane](img/mangles-transforms.png)
-
-A lane stands under the notes and has a value for each cell. A cell with the middle value changes nothing. The notes that play are solid, and the notes that you wrote are outlines.
-
-Table: The transform lanes
-
-| Group | Lane | Function |
-| --- | --- | --- |
-| Pitch | **Scale steps** | Moves the notes along the scale. |
-| Pitch | **Semitones** | Moves the notes by semitones. |
-| Pitch | **Octave** | Moves the notes by octaves. |
-| Pitch | **Width** | Makes the leaps wider or narrower, or turns them over. |
-| Pitch | **Harmony** | Adds notes above or below. |
-| Time | **Length** | Makes the notes shorter or longer. |
-| Time | **Early or late** | Moves the notes in time. |
-| Time | **Swing** | Delays every second step. |
-| Time | **Speed** | Plays the bar slower or faster. |
-| Time | **Echo** | Repeats each note later and softer. |
-| Cut up | **Chop** | Cuts each note into equal parts. |
-| Cut up | **More or fewer** | Adds or removes notes. |
-| Cut up | **On and off** | Silences the cell. |
-| Cut up | **Repeats** | Strikes each note several times. |
-| Touch | **Loudness** | Changes how hard the notes are. |
-| Touch | **Chance** | Sets how many of the notes play. |
-| Touch | **Loose** | Moves notes a little in time and force. |
-| Touch | **Accent** | Accents the notes. |
-| Touch | **Slide** | Slides from one note to the next. |
-
-The lanes for pitch do not work on drums. [Controls](ref/ref-controls.md) lists the rest of the buttons.
-
-## Drawing a change over the bars
-
-To raise one beat by an octave:
-
-1. Click the name of the track.
-2. Click a part of the song in which the track has notes.
-3. Click the tab **Clip**.
-4. Open **Transforms**.
-5. Choose **Octave**.
-   A lane appears under the notes, with four cells for each bar.
-6. Drag a cell up.
-   The notes over it move up, and the written ones stay as outlines.
-7. Double-click the cell to put it back.
-
-Drag a cell up to shift notes over it while the written ones stay as outlines, and double-click the cell to put it back. Use the lane resolution, repeat length, and clear controls beside the lane to shape or remove it.
-
-To apply a rule across the pattern in **Rules**, choose a rule such as Legato, toggle it beside the active list, or keep or revert the written notes. Random fill and bar exclusion let some bars play as written.
+To apply a rule across the pattern in **Rules**, choose a rule such as Legato, toggle it beside the active list, or keep or revert the written notes. Random fill and bar exclusion let some bars play as written. For visual transform grids under **Transforms**, see [Transformation toolkit](transforms.md).
 
 ## In SPL
 
@@ -334,9 +280,11 @@ The song carries the program with it. [Mangles in SPL](spl-mangles.md) describes
 - A mangle that does not fit the kind of track does nothing. An arpeggio on a drum track is an example.
 - A bar on one track can have at most 384 notes after the mangles.
 - The score shows the pattern, not the result of its mangles.
-- A pattern can play in several parts of the song. A lane or a mangle then works in all of them. **Make unique** gives the part a pattern of its own.
+- A pattern can play in several parts of the song. A mangle then works in all of them. **Make unique** gives the part a pattern of its own.
 
 ## Related topics
+
+- [Transformation toolkit](transforms.md): visual transform grids under **Transforms**.
 
 - [The list of mangles](ref/ref-mangles.md): every mangle and every setting.
 - [Mangle commands](ref/cmd-mangle.md): the commands with their arguments.

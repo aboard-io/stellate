@@ -1,7 +1,7 @@
 {
  "commands": {
   "motion.scene": {
-   "about": "Chooses the scene that the other `motion` commands change. The cursor goes back to 0 and the first shape is selected.",
+   "about": "Selects the scene and its first shape. The cursor returns to 0.",
    "args": {
     "value": "The place in the list of scenes, counted from 0. Places come four at a time, and `motion.new` makes a scene in an empty one."
    },
@@ -323,7 +323,7 @@
   }
  },
  "about": "The `motion` commands edit keyed shapes and paths in the drawing library.",
- "intro": "Add a picture track and use `drawing:0` as the clip source to show slot 0. For strokes at the full size of the picture use `video.paint`.",
+ "intro": "Use `drawing:0` on a picture track for slot 0. Use `video.paint` for full-size strokes.",
  "guide": [
   "video",
   "pictures"

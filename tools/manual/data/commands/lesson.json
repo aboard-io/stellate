@@ -127,7 +127,7 @@
    "args": {
     "step": "The step in the pattern, counted from 0 to 63."
    },
-   "needs": "a course that shows a score. `course.show` opens it",
+   "needs": "a course with a score, opened with `course.open`",
    "changes": "the screen, not the song",
    "example": "course.open name=\"counterpoint\"\ncourse.skip\ncourse.read step=16",
    "see": [

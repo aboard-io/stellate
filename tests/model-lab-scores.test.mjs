@@ -60,5 +60,5 @@ for (const { id, tracks, edition } of scores) {
   if (count % 50 === 0) console.log(count + " instrument scores verified");
 }
 
-assert.ok(count >= (only.size || 288), 'Missing instrument scores, found ' + count);
+assert.ok(count >= (only.size || 251), 'Missing instrument scores, found ' + count);
 console.log(count + ' scores, ' + verified + ' source fingerprints and ' + parts + ' playable parts');

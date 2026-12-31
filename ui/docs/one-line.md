@@ -2,13 +2,13 @@
 
 <!-- language -->
 
-At the prompt a whole multi-section song fits in one line — roughly the length of a post (240–300 characters), while a short phrase still works to add a single part. This acid track has a bass line, a pad, syncopated stabs, a quiet break (`a`), a B section (`/`), and sweeping filter and echo automation:
+Type a song on one line. This example adds a break (`a`), a second section (`/`) and changes in filter and echo to an acid bass line.
 
 ```text
 Am 126 AAaB <a f d e>; acid:a1 a2 a1 c2 a1 e2 b1 xDB !9 ^2 %4[c3 a2 g e c a1 c2 d e g a] %8+-2 cut20..85 res60 stay / f1 f2 e1 g2 a1 c2 e1 xDB; pad:[0,2,4]x8 room15..55; stab:.|[0,2,4]x(3,16) echo0..60..15 / [0,2,4]x(5,16); drums:k8 c08 h2 %8s000F / k8 c08 hA %4s000B
 ```
 
-First the words of the song, then its parts, with `;` between them. A part is the name of a sound, a colon, and its music. Every line on this page can be typed at the prompt, in [Script](room:script). Type `play` to hear it and `lines` for all 15 full compositions.
+First the words of the song, then its parts, with `;` between them. A part is the name of a sound, a colon, and its music. Every line on this page can be typed at the prompt, in [Script](#room:script/in). Type `play` to hear it and `lines` for all 15 full compositions.
 
 A line that begins with the song's words makes a new song. A part alone, such as `bass:a x8`, joins the song that is open, or takes the place of its part of that name. While the song plays, the new line takes over at the next bar. The arrow up brings the last line back.
 
@@ -149,7 +149,7 @@ Table: What repeats and what moves
 | `cege\|afd_\|&2` | The bar two bars back |
 | `cege &2` | After the notes, `&2` is another voice: the same line two bars later. That is a round. |
 | `cege &2+4` | The other voice is four steps higher. `&2*2` is two more voices, three in all, each two bars after the last. |
-| `\|&i` `\|&r` | The bar before upside down, counted from its first note, or backwards |
+| `\|&i` `\|&r` | The bar before upside down, counted from its first note, or backward |
 
 A new voice has the same sound, unless the part has more names: in `oboe,cello:cege &2-7` the cello is the second voice. More names than voices play the tune together, each in its own octave. For a tune of its own, write a part: `cello:.|.|c_g_`.
 
@@ -164,7 +164,7 @@ Table: After `%4`
 | `%4[agfd]` | Other notes, in the part's own rhythm |
 | `%4xF` | Another rhythm, for the same notes |
 | `%4+2` `%4+-1` | Moved by steps |
-| `%4i` `%4r` | Upside down, backwards |
+| `%4i` `%4r` | Upside down, backward |
 | `%4_` | Nothing new: what sounds rings on |
 | `%4.` | Silence |
 | `%8s000F` | In the drums, every eighth bar: this pad in another rhythm, the others as they were |
@@ -212,7 +212,7 @@ Dpen 120 AABA; kalimba:t*5%12x(bits(t)%2) %4x(t%3<1) pan-45..45 / t*3%10x(bits(t
 
 ## Full post-length compositions
 
-Each of the fifteen starter songs in `lines` is a complete 240–300 character composition combining multi-section form (`AAaB`, `AABACA`, `AABB`), harmony cycles (`<...>`), `/` section changes, `%4` turnarounds, `&` rounds, and parameter sweeps (`cut20..85`, `echo0..60..15`). Three contrasting examples:
+Type `lines` for starter songs. Look for repeated sections (`AAaB`), rounds (`&`) and filter sweeps (`cut20..85`). Try these three.
 
 ```text
 C 92 AABACA; oboe,flute,cello:c5 g4 a f | [g f] [e d] c _ | [c5 b4] a _ g | g d5 _ [c b4] | c5 b4 c5 a4 | g [a b] [a b] a | c5 [d c] _ [b4 a] | g b _ [c5 d] / c5 [d c] b4 a | g f e d / e5 d c b4 | a g f e &2+4 &4-7; strings:c4 _ g _ / a _ e _ / f _ g _ room20..50

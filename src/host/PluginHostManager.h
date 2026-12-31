@@ -7,9 +7,11 @@
 #include "../stellate88/Json.h"
 #include "SandboxProtocol.h"
 #include <atomic>
+#include <functional>
 #include <map>
 #include <memory>
 #include <mutex>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -27,6 +29,13 @@ struct PluginRegistryEntry {
     int64_t mtime = 0;
 };
 
+// What an offline render needs of the live plug-ins, taken before it starts.
+struct OfflineStates {
+    std::map<std::string, std::pair<std::string, std::vector<uint8_t>>> live; // slot -> pluginId, state
+    std::map<std::string, std::string> refs;                                  // slot -> the state as saved
+    std::map<std::string, std::string> held;                                  // slot -> why it is silent
+};
+
 #if S88_HAS_POSIX_IPC
 // Out-of-process plugin instance backed by `s88-plugin-worker`, POSIX shm audio exchange,
 // lock-free RT doorbell wakeup with hard deadline + 3-miss hang timeout, and AF_UNIX socket control IPC.
@@ -37,8 +46,9 @@ public:
     ~SandboxClientInstance() override;
 
     bool startAndLoad(std::string* errorOut = nullptr);
-    int workerPid() const { return pid; }
+    int workerPid() const { return pid.load(std::memory_order_acquire); }
     void killHungWorker();
+    void notifyWake(double graceMs = 2000.0);
 
     const PluginSlotSpec& spec() const override { return info; }
     void prepare(double sampleRate, int maxBlock) override;
@@ -58,6 +68,8 @@ public:
     bool getState(std::vector<uint8_t>& out) const override;
     bool setState(const std::vector<uint8_t>& data) override;
     bool popTouch(uint32_t& id) override;
+    bool popGestureEnd(uint32_t& id, float& value) override;
+    bool popGestureEnd(uint32_t& id, float& value, float& startValue) override;
     bool hasEditor() const override { return editorAvailable.load(std::memory_order_acquire); }
     bool openEditor() override;
     void closeEditor() override;
@@ -71,6 +83,8 @@ public:
 private:
     void markCrashed(const std::string& reason);
     void teardown();
+    void teardownUnlocked();
+    void reapOrKillUnlocked(bool forceKill);
     bool sendAndWait(SandboxMsgType type, const void* payload, uint32_t bytes,
                      SandboxHeader& ackHdr, std::vector<uint8_t>& ackPayload);
     bool sendAndWait(SandboxMsgType type, const std::string& payload,
@@ -78,7 +92,7 @@ private:
 
     std::string workerPath;
     PluginSlotSpec info;
-    int pid = -1;
+    std::atomic<int> pid { -1 };
     int clientFd = -1;
     int reqWriteFd = -1;
     int doneReadFd = -1;
@@ -89,11 +103,14 @@ private:
     std::atomic<uint64_t> seqCounter { 1 };
     std::atomic<uint64_t> lastSentJob { 0 };
     std::atomic<uint32_t> missCount { 0 };
+    std::atomic<int64_t> lastCallbackNs { 0 };
+    std::atomic<int64_t> wakeGraceUntilNs { 0 };
     std::atomic<int> latency { 0 };
     std::atomic<bool> nonRealtime { false };
     std::atomic<bool> killRequested { false };
     std::atomic<bool> editorAvailable { false };
     std::atomic<PluginState> state { PluginState::Empty };
+    uint32_t hostGestureRd = 0;
     mutable std::mutex ipcMu;
     std::vector<uint8_t> cachedState;
 };
@@ -115,9 +132,27 @@ public:
 
     void blacklistPlugin(const std::string& pluginId, const std::string& reason);
     bool isBlacklisted(const std::string& pluginId) const;
+    void copyRegistryFrom(const PluginHostManager& other);
+
+    // States that came inside an opened file are held until the person approves them. They stay
+    // held, or declined, on disk beside the registry, whatever the song or the app does meanwhile.
+    void markStateUntrusted(const std::string& stateRef);
+    void markStatesUntrusted(const std::vector<std::string>& stateRefs);
+    bool isStateUntrusted(const std::string& stateRef) const;
+    bool isStateDeclined(const std::string& stateRef) const;
+    void approveStateRefs(const std::vector<std::string>& refs, bool allow);
+    using SaveBlob = std::function<std::string(const std::vector<uint8_t>&)>;
+    Json captureSlotStates(const SaveBlob& saveBlob) const;
+    // For freeze and export. A held slot has the plug-in's default state, which is nobody's: it is named, not read.
+    OfflineStates offlineStates(const SaveBlob& saveBlob) const;
+    // Can every slot be rendered? If not, which plug-ins and why. A held slot is silent, so it cannot.
+    bool offlineReady(std::string& failedSlot, std::string& failedPlugin, std::string& failedError) const;
 
     // Scans directories out-of-process via `s88-plugin-worker --scan` with mtime cache and 15 s timeout.
-    std::vector<PluginRegistryEntry> scanDirectories(const std::vector<std::string>& dirs);
+    // CANCEL set: the scan ends within a few milliseconds and the registry stays as it was.
+    std::vector<PluginRegistryEntry> scanDirectories(const std::vector<std::string>& dirs,
+                                                     const std::atomic<bool>* cancel = nullptr);
+    Json scanDirectoriesJson(const std::vector<std::string>& dirs, const std::atomic<bool>* cancel = nullptr);
     std::vector<PluginRegistryEntry> listPlugins() const;
 
     // Creates a sandboxed out-of-process instance for CLAP, VST3, AU, and builtin:// probes.
@@ -133,6 +168,7 @@ public:
     std::shared_ptr<ExternalHostSlot> slot(const std::string& slotId) const;
     std::vector<std::pair<std::string, std::shared_ptr<ExternalHostSlot>>> allSlots() const;
     void reapHungWorkers();
+    void notifySystemWake(double graceMs = 2000.0);
     bool reloadSlot(const std::string& slotId, std::string* errorOut = nullptr);
     bool openEditor(const std::string& slotId, std::string* errorOut = nullptr);
     void closeEditor(const std::string& slotId);
@@ -157,6 +193,16 @@ private:
     std::vector<PluginRegistryEntry> registry;
     std::map<std::string, std::shared_ptr<ExternalHostSlot>> slots;
     std::map<std::string, std::weak_ptr<ExternalPluginInstance>> notified;
+    std::map<std::string, std::map<uint32_t, float>> slotBaselines;
+    std::string trustPath() const;
+    void loadTrustUnlocked();
+    bool saveTrustUnlocked() const;
+    void noteCaptured(const std::string& slotId, const std::string& ref) const;
+    // What a slot's running worker has given of itself: the song naming one of these is no new state.
+    mutable std::map<std::string, std::vector<std::string>> capturedRefs;
+    std::set<std::string> untrustedStateRefs; // (the declined ones too)
+    std::set<std::string> declinedStateRefs;
+    std::set<std::string> trustedStateRefs;
     IoMatrixConfig io = IoMatrixConfig::defaultConfig();
     struct JuceHostImpl;
     std::unique_ptr<JuceHostImpl> juceImpl;

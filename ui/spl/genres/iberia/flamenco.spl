@@ -38,6 +38,9 @@ let genre = {
   lead: {
     sound: "Lead singer, sung", player: "CANTAOR", phrases: "long", sings: "CANTE", level: 4,
     pan: 6, reverb: 22,
+    mic: "Large condenser",
+    mic_near: 0.4,
+    vocal: {style: "gravel", breath: 35, vibrato: 35, register: "chest"},
   },
   melody: {
     style: "flamenco", by: {recite: 2, unfold: 2, song: 1}, notes: [3, 7],
@@ -52,6 +55,17 @@ let genre = {
   },
   voice: {sound: "Nylon guitar, model", plays: "own", player: "FALSETA", level: 4},
   style: {sound: "folk", mix: "FLAMENCO", glue: 2},
+  era: "LP, 1975",
+  space: {
+    ir: "wood-studio", stage: "duo", size: 22, walls: 46, ear: 16, aspect: 52,
+  },
+  performer: {timing: "elastic", articulation: "accented"},
+  qualities: {
+    energy: [45, 72, 92, 55], complexity: 82, tension: 80, groove: 88, warmth: 74,
+  },
+  notation: {font: "bravura", accidentals: "standard", repeats: "barline"},
+  canvas: {paper: "parchment", density: "medium"},
+  performance: {mode: "normal", fours: false},
 }
 
 let reading = {

@@ -37,6 +37,7 @@ let genre = {
   lead: {
     sound: {"Synth pluck": 3, "Lead singer, sung": 3, "Saw lead": 1}, player: "SYNTH",
     phrases: "vary", level: 2, pan: 12, echo: 45,
+    space_lfo: {shape: "orbit", rate: 25, size: 18, sync: true},
     effect: {type: "chorus", amount: 60, mix: 100},
   },
   bassline: {style: "house"},
@@ -44,6 +45,16 @@ let genre = {
   melody: {style: "club voice"},
   percussion: {sound: "Hand drum kit, model", plays: "congas", level: -4},
   style: {sound: "house", mix: "HOUSE", air: true},
+  room: "house",
+  era: "Streaming",
+  space: {
+    ir: "dark-plate", stage: "around", size: 24, walls: 38, ear: 15, aspect: 68,
+  },
+  performer: {timing: "strict", articulation: "accented"},
+  qualities: {energy: [45, 72, 90, 62], groove: 92, space: 52, warmth: 64},
+  notation: {font: "leland", accidentals: "standard", repeats: "expand"},
+  canvas: {paper: "graph", density: "medium"},
+  performance: {mode: "close", fours: false},
 }
 
 let reading = {

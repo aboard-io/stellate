@@ -19,9 +19,9 @@ let section = {
     },
     weather: {
       title: "Weather", sound: "effect:WEATHER", input: "chord",
-      say: "Puts wind, rain, fog and distant thunder around whatever plays. Lift Wind to sweep air past the notes or Rain to add a steady patter behind them.",
-      dials: {wind: "Wind", rain: "Rain", fog: "Fog", thunder: "Thunder", mix: "Mix"},
-      draw: [["noise", "rain"], ["filter", "fog", "wind"]],
+      say: "Puts wind, rain, fog and distant thunder around whatever plays. Listen for the low rumble behind the chord.",
+      dials: {wind: "Wind", fog: "Fog", thunder: "Thunder", mix: "Mix"},
+      draw: [["noise", "wind"], ["filter", "fog", "wind"]],
     },
     beatlab: {
       title: "Beatlab", sound: "effect:BEATLAB", input: "drums",

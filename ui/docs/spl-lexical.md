@@ -253,6 +253,10 @@ say 'hello'
 Line 1: What is '?
 ```
 
+### Formatted strings
+
+Put `f` directly before `"` to embed expressions inside `{ }`: `f"bar {n + 1}"`. Use `{{` and `}}` for literal braces.
+
 ## Text that stands for music
 
 SPL has no literal for a note, a chord or a duration. They are written as strings, and the function or command that receives the string reads it.
@@ -286,7 +290,7 @@ The signs of the language are these.
 
 ```text
 +    -    *    /    %    =    ==   !=   <    <=   >    >=
-?    :    ??   ?.   (    )    [    ]    {    }    ,    .
+?    :    ??   ?.   ..   =>   (    )    [    ]    {    }    ,    .
 ```
 
 Table: What each sign is for
@@ -298,6 +302,8 @@ Table: What each sign is for
 | `=` | A value for a name, a part or an argument | [Assignment](spl-statements.md#assignment) |
 | `?` with `:` | A choice between two values | [The conditional](spl-expressions.md#the-conditional) |
 | `??` | A value to use in place of `none` | [A value in place of none](spl-expressions.md#a-value-in-place-of-none) |
+| `..` | Range of whole numbers, from start up to (not including) end | [Ranges](spl-expressions.md) |
+| `=>` | Short inline function, `x => x + 1` | [Functions](spl-functions.md) |
 | `.` `?.` `[ ]` | A part of a list, a map or a string | [Reading a part](spl-expressions.md#reading-a-part) |
 | `( )` | Order of work, or the values given to a function | [Calls](spl-expressions.md#calls) |
 | `[ ]` `{ }` | A list, a map | [Lists](spl-types.md#lists), [Maps](spl-types.md#maps) |

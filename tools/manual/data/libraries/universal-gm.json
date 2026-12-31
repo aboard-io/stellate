@@ -1,5 +1,5 @@
 {
- "about": "Neural 9 blends two sounds. Choose from twelve cores, including physical models, learned tones and grains.",
+ "about": "These functions read and build sounds for older patches.",
  "intro": "Use `neural9_instrument` to pick a core and a tone for each side. Turn MORPH from A to B. MATTER and DRIVE depend on the core. Each knob runs from 0 to 127.\n\nUse `universal_gm_entry` to look up a General MIDI program.",
  "guide": [
   "models",

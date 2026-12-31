@@ -1,27 +1,39 @@
-# Deck the Halls
-# Traditional (unknown), 1862
-# Score: https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/deck-the-halls-whole.musicxml
-# Licence: CC BY-SA 4.0 (Learn To Play). Encoded by Learn To Play contributors.
-# https://creativecommons.org/licenses/by-sa/4.0/ Its notes are written here as steps, under the same licence.
-# From a print of 1884, whose second half is an older form of the tune.
-# The edition prints no dynamics: the phrasing here is ours.
+# Deck the Halls (Nos Galan)
+# Traditional (unknown), 1794
+# Score: https://github.com/aboard-io/stellate/blob/main/tools/scores/settings/deck-the-halls.ly
+# Licence: MIT (Stellate). Encoded by Stellate.
+# A setting of our own, written from the tune itself.
+# Dynamics: as printed in the score.
 #
-# DECK THE HALLS: 120 BPM, C MAJOR, 2 tracks, 17 bars
-# A Welsh tune for New Year. The second half climbs, and the first rhythm stays.
+# DECK THE HALLS: 144 BPM, C MAJOR, 2 tracks, 17 bars
+# A Welsh New Year tune. The third line visits G major, with one F sharp.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "DECK THE HALLS", bpm: 120, scale: "MAJOR", prog: {text: "Em C Em C", bars: 1},
-  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
-      50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
-      47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
-      0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
-      42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
-      100, 88.37209, 16, 75, 0, 0
-    ], mix: 100}]}],
+  name: "DECK THE HALLS", bpm: 144, scale: "MAJOR", prog: {text: "C Am Dm/G C C C Am Dm/G C C", bars: 1},
+  buses: [
+    {
+      name: "Verblab", color: "TEAL", level: 62,
+      inserts: [
+        {
+          "type": "VERBLAB", mix: 100,
+          p: [
+            50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 88.37209, 16, 75, 0, 0,
+          ],
+          sync: 0, cell: 0,
+        },
+      ],
+      joins: [],
+    },
+  ],
   id: "score-deck-the-halls", meter: {"num": 4, den: 4},
-  play: {amount: 50, phrases: [0, 36, 64, 100, 128, 172, 192, 226, 256, 256], tune: [[0, 0]]},
+  play: {
+    amount: 50, phrases: [0, 36, 64, 100, 128, 172, 192, 224, 256, 256], tune: [[0, 0]],
+    loud: [[0, 78, 128, 78, 128, 66, 192, 66, 192, 92], [0, 78, 128, 78, 128, 66, 192, 66, 192, 92]],
+  },
 }
 
 # ---- chords: a degree of the key, its quality and its length in beats
@@ -29,27 +41,31 @@ data.progs = [
   {
     id: "p1", name: "BARS 1-8",
     chords: [
-      {root: "E", q: "MIN", inv: 0, beats: 4}, {root: "C", q: "MAJ", inv: 0, beats: 12},
-      {root: "E", q: "MIN", inv: 0, beats: 4}, {root: "C", q: "MAJ", inv: 0, beats: 12},
+      {root: "C", q: "MAJ", inv: 0, beats: 4}, {root: "A", q: "MIN", inv: 0, beats: 4},
+      {root: "D", q: "MIN", inv: 0, beats: 2, bass: "G"}, {root: "C", q: "MAJ", inv: 0, beats: 2},
+      {root: "C", q: "MAJ", inv: 2, beats: 4}, {root: "C", q: "MAJ", inv: 0, beats: 4},
+      {root: "A", q: "MIN", inv: 0, beats: 4}, {root: "D", q: "MIN", inv: 0, beats: 2, bass: "G"},
+      {root: "C", q: "MAJ", inv: 0, beats: 2}, {root: "C", q: "MAJ", inv: 2, beats: 4},
     ],
   },
   {
     id: "p2", name: "BARS 9-15",
     chords: [
-      {root: "D", q: "MIN", inv: 0, beats: 4}, {root: "E", q: "MIN", inv: 0, beats: 4},
-      {root: "C", q: "MAJ", inv: 0, beats: 4}, {root: "G", q: "MAJ", inv: 0, beats: 4},
-      {root: "E", q: "MIN", inv: 0, beats: 4}, {root: "C", q: "MAJ", inv: 0, beats: 4},
-      {root: "G", q: "MAJ", inv: 0, beats: 4},
+      {root: "G", q: "7", inv: 0, beats: 4}, {root: "C", q: "MAJ", inv: 0, beats: 2},
+      {root: "G", q: "MAJ", inv: 0, beats: 2, bass: "C"}, {root: "C", q: "MAJ", inv: 0, beats: 4},
+      {root: "G", q: "MAJ", inv: 0, beats: 4}, {root: "C", q: "MAJ", inv: 0, beats: 4},
+      {root: "D", q: "0 5 7 10", inv: 2, beats: 2}, {root: "C", q: "MAJ", inv: 0, beats: 2},
+      {root: "F", q: "MAJ", inv: 0, beats: 2}, {root: "C", q: "SUS4", inv: 0, beats: 2},
     ],
   },
-  {id: "p3", name: "BARS 16", chords: [{root: "C", q: "MAJ", inv: 0, beats: 8}]},
+  {id: "p3", name: "BARS 16", chords: [{root: "C", q: "MAJ", inv: 2, beats: 8}]},
 ]
 
 # ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
 data.scenes = [
   {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0, 0], prog: "p1"},
-  {id: "s2", name: "BARS 9-15", color: "SKY", pats: [1, -1], prog: "p2"},
-  {id: "s3", name: "BARS 16", color: "YELLOW", pats: [2, -1], prog: "p3"},
+  {id: "s2", name: "BARS 9-15", color: "SKY", pats: [1, 1], prog: "p2"},
+  {id: "s3", name: "BARS 16", color: "YELLOW", pats: [2, 2], prog: "p3"},
 ]
 
 # ---- the song: its scenes in order
@@ -63,50 +79,65 @@ data.sections = [
 let right_hand = {name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, sends: [24], follow: "OFF"}
 right_hand.patterns = [
   {name: "1-8", "len": 128, notes: [
-    [0, "G4", 6, 78, {fi: 5, w: "Deck"}], [6, "F4", 2, 78, {fi: 4, w: "the"}],
-    [8, "E4", 4, 78, {fi: 3, w: "hall"}], [12, "D4", 4, 78, {fi: 2, w: "with"}],
-    [16, "C4", 4, 78, {fi: 1, w: "boughs"}], [20, "D4", 4, 78, {fi: 2, w: "of"}],
-    [24, "E4", 4, 78, {fi: 3, w: "hol-"}], [28, "C4", 4, 78, {fi: 1, w: "ly,"}],
-    [32, "D4", 2, 78, {fi: 2, w: "Fa,"}], [34, "E4", 2, 78, {fi: 3, w: "la,"}],
-    [36, "F4", 2, 78, {fi: 4, w: "la,"}], [38, "D4", 2, 78, {fi: 2, w: "la,"}],
-    [40, "E4", 6, 78, {fi: 3, w: "la,"}], [46, "D4", 2, 78, {fi: 2, w: "la,"}],
-    [48, "C4", 4, 78, {fi: 1, w: "la,"}],
-    [64, "G4", 6, 78, {fi: 5, w: "'Tis"}], [70, "F4", 2, 78, {fi: 4, w: "the"}],
-    [72, "E4", 4, 78, {fi: 3, w: "sea-"}], [76, "D4", 4, 78, {fi: 2, w: "son"}],
-    [80, "C4", 4, 78, {fi: 1, w: "to"}], [84, "D4", 4, 78, {fi: 2, w: "be"}],
-    [88, "E4", 4, 78, {fi: 3, w: "jol-"}], [92, "C4", 4, 78, {fi: 1, w: "ly,"}],
-    [96, "D4", 2, 78, {fi: 2, w: "Fa,"}], [98, "E4", 2, 78, {fi: 3, w: "la,"}],
-    [100, "F4", 2, 78, {fi: 4, w: "la,"}], [102, "D4", 2, 78, {fi: 2, w: "la,"}],
-    [104, "E4", 6, 78, {fi: 3, w: "la,"}], [110, "D4", 2, 78, {fi: 2, w: "la,"}],
-    [112, "C4", 4, 78, {fi: 1, w: "la,"}],
+    [0, "G4", 6, 78, {fi: 5, w: "Deck"}], [6, "F4", 2, 78, {w: "the"}], [8, "E4", 4, 78, {w: "halls"}],
+    [12, "D4", 4, 78, {w: "with"}],
+    [16, "C4", 4, 78, {w: "boughs"}], [20, "D4", 4, 78, {w: "of"}], [24, "E4", 4, 78, {w: "hol-"}],
+    [28, "C4", 4, 78, {w: "ly,"}],
+    [32, "D4", 2, 78, {fi: 2, w: "Fa"}], [34, "E4", 2, 78, {w: "la"}], [36, "F4", 2, 78, {w: "la"}],
+    [38, "D4", 2, 78, {w: "la"}], [40, "E4", 6, 78, {fi: 3, w: "la,"}], [46, "D4", 2, 78, {w: "la"}],
+    [48, "C4", 4, 78, {fi: 2, w: "la"}], [52, "B3", 4, 78, {fi: 1, w: "la"}], [56, "C4", 8, 78, {w: "la."}],
+    [64, "G4", 6, 78, {fi: 5, w: "'Tis"}], [70, "F4", 2, 78, {w: "the"}], [72, "E4", 4, 78, {w: "sea-"}],
+    [76, "D4", 4, 78, {w: "son"}],
+    [80, "C4", 4, 78, {w: "to"}], [84, "D4", 4, 78, {w: "be"}], [88, "E4", 4, 78, {w: "jol-"}],
+    [92, "C4", 4, 78, {w: "ly,"}],
+    [96, "D4", 2, 78, {fi: 2, w: "Fa"}], [98, "E4", 2, 78, {w: "la"}], [100, "F4", 2, 78, {w: "la"}],
+    [102, "D4", 2, 78, {w: "la"}], [104, "E4", 6, 78, {fi: 3, w: "la,"}], [110, "D4", 2, 78, {w: "la"}],
+    [112, "C4", 4, 78, {fi: 2, w: "la"}], [116, "B3", 4, 78, {fi: 1, w: "la"}], [120, "C4", 8, 78, {w: "la."}],
   ]},
   {name: "9-15", "len": 112, notes: [
-    [0, "D4", 6, 78, {fi: 2}], [6, "E4", 2, 78, {fi: 3}], [8, "F4", 4, 78, {fi: 4}], [12, "D4", 4, 78, {fi: 2}],
-    [16, "E4", 6, 78, {fi: 3}], [22, "F4", 2, 78, {fi: 4}], [24, "G4", 4, 78, {fi: 5}],
-    [28, "D4", 4, 78, {fi: 2}],
-    [32, "E4", 4, 78, {fi: 3}], [36, "E4", 2, 78, {fi: 3}], [38, "F4", 2, 78, {fi: 4}],
-    [40, "G4", 4, 78, {fi: 5}], [44, "C5", 4, 78, {fi: 4}],
-    [48, "B4", 4, 78, {fi: 3}], [52, "A4", 4, 78, {fi: 2}], [56, "G4", 8, 78, {fi: 1}],
-    [64, "G4", 6, 78, {fi: 5}], [70, "F4", 2, 78, {fi: 4}], [72, "E4", 6, 78, {fi: 3}],
-    [78, "D4", 2, 78, {fi: 2}],
-    [80, "C4", 6, 78, {fi: 1}], [86, "D4", 2, 78, {fi: 2}], [88, "E4", 4, 78, {fi: 3}],
-    [92, "C4", 4, 78, {fi: 1}],
-    [96, "D4", 2, 78, {fi: 2}], [98, "A4", 2, 78, {fi: 5}], [100, "F4", 2, 78, {fi: 4}],
-    [102, "D4", 2, 78, {fi: 2}], [104, "G4", 6, 78, {fi: 5}], [110, "F4", 2, 78, {fi: 4}],
+    [0, "D4", 6, 66, {fi: 1, w: "Don"}], [6, "E4", 2, 66, {w: "we"}], [8, "F4", 4, 66, {w: "now"}],
+    [12, "D4", 4, 66, {w: "our"}],
+    [16, "E4", 6, 66, {fi: 2, w: "gay"}], [22, "F4", 2, 66, {w: "ap-"}], [24, "G4", 4, 66, {w: "par-"}],
+    [28, "D4", 4, 66, {fi: 1, w: "el,"}],
+    [32, "E4", 2, 66, {fi: 1, w: "Fa"}], [34, "F#4", 2, 66, {w: "la"}], [36, "G4", 4, 66, {fi: 3, w: "la,"}],
+    [40, "A4", 2, 66, {fi: 1, w: "la"}], [42, "B4", 2, 66, {w: "la"}], [44, "C5", 4, 66, {w: "la,"}],
+    [48, "B4", 4, 66, {fi: 3, w: "la"}], [52, "A4", 4, 66, {w: "la"}], [56, "G4", 8, 66, {w: "la."}],
+    [64, "G4", 6, 92, {fi: 5, w: "Troll"}], [70, "F4", 2, 92, {w: "the"}], [72, "E4", 4, 92, {w: "an-"}],
+    [76, "D4", 4, 92, {w: "cient"}],
+    [80, "C4", 4, 92, {w: "Yule-"}], [84, "D4", 4, 92, {w: "tide"}], [88, "E4", 4, 92, {w: "car-"}],
+    [92, "C4", 4, 92, {w: "ol,"}],
+    [96, "A4", 2, 92, {fi: 5, w: "Fa"}], [98, "A4", 2, 92, {w: "la"}], [100, "A4", 2, 92, {w: "la"}],
+    [102, "A4", 2, 92, {w: "la"}], [104, "G4", 6, 92, {w: "la,"}], [110, "F4", 2, 92, {w: "la"}],
   ]},
   {name: "16", "len": 32, notes: [
-    [0, "E4", 4, 78, {fi: 3}], [4, "D4", 4, 78, {fi: 2}], [8, "C4", 8, 78, {fi: 1}],
+    [0, "E4", 4, 92, {w: "la"}], [4, "D4", 4, 92, {w: "la"}], [8, "C4", 8, 92, {w: "la."}],
   ]},
 ]
 
 # ---- 2 LEFT HAND
-let left_hand = {
-  name: "LEFT HAND", mode: "POLY", color: "SKY", sends: [0], follow: "OFF", playsInto: "RIGHT HAND",
-}
+let left_hand = {name: "LEFT HAND", mode: "POLY", color: "SKY", follow: "OFF", playsInto: "RIGHT HAND"}
 left_hand.patterns = [
   {name: "1-8", "len": 128, notes: [
-    [52, "B3", 4, 69, {fi: 2, w: "la,"}], [56, "C4", 8, 69, {fi: 1, w: "la."}],
-    [116, "B3", 4, 69, {fi: 2, w: "la,"}], [120, "C4", 8, 69, {fi: 1, w: "la."}],
+    [0, "C3", 8, 74, {fi: 1}], [8, "C3", 4, 74], [12, "G2", 4, 74],
+    [16, "A2", 4, 74, {fi: 4}], [20, "G2", 4, 74], [24, "C3", 8, 74],
+    [32, "G2", 8, 74, {fi: 5}], [40, "C3", 8, 74],
+    [48, "G2", 8, 74], [56, "C3", 8, 74],
+    [64, "C3", 4, 74, {fi: 5}], [68, "G3", 4, 74], [72, "C3", 4, 74], [76, "G2", 4, 74],
+    [80, "A2", 4, 74, {fi: 4}], [84, "G2", 4, 74], [88, "C3", 8, 74],
+    [96, "G2", 8, 74, {fi: 5}], [104, "C3", 8, 74],
+    [112, "G2", 4, 74], [116, "G2", 4, 74], [120, "C3", 8, 74],
+  ]},
+  {name: "9-15", "len": 112, notes: [
+    [0, "G3", 4, 62, {fi: 1}], [4, "D3", 4, 62], [8, "B2", 4, 62], [12, "G2", 4, 62],
+    [16, "C3", 4, 62, {fi: 1}], [20, "G2", 4, 62], [24, "C3", 4, 62], [28, "B2", 4, 62],
+    [32, "C3", 4, 62, {fi: 5}], [36, "E3", 4, 62], [40, "D3", 4, 62], [44, "C3", 4, 62],
+    [48, "G3", 4, 62, {fi: 1}], [52, "D3", 4, 62], [56, "G2", 8, 62],
+    [64, "C3", 8, 88, {fi: 1}], [72, "C3", 4, 88], [76, "G2", 4, 88],
+    [80, "A2", 4, 88, {fi: 4}], [84, "G2", 4, 88], [88, "C3", 8, 88],
+    [96, "F3", 8, 88, {fi: 2}], [104, "C3", 8, 88, {fi: 5}],
+  ]},
+  {name: "16", "len": 32, notes: [
+    [0, "G2", 8, 88, {fi: 5}], [8, "C3", 8, 88], [8, "G3", 8, 88],
   ]},
 ]
 
@@ -115,9 +146,10 @@ left_hand.patterns = [
 right_hand.patch = {
   name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 16.31, slop: 0,
   player: 50, handling: 20, sympathy: 30,
-  instrument: {family: "model", id: "concert-grand", controls: {
-    hardness: 64, strike: 64, stiffness: 64, spread: 12, decay: 50, body: 50, lid: 0, stretch: 50,
-  }},
+  instrument: {
+    family: "model", id: "concert-grand",
+    controls: {hardness: 64, strike: 64, stiffness: 64, spread: 12, decay: 50, body: 50, lid: 0, stretch: 50},
+  },
 }
 
 data.tracks = [right_hand, left_hand]

@@ -363,6 +363,10 @@ E.duplicateTrack = (s, i) => {
   });
   // One Table per song. The copy plays the same instrument.
   if (c.host?.id === 'tabletop') { delete c.host; c.playsInto = i; }
+  // Hosted plug-ins on a duplicated track need distinct slot uids so two tracks never share one worker.
+  const freshUid = () => 'p' + (M().newId ? M().newId() : Math.random().toString(36).slice(2, 10));
+  if (Array.isArray(c.extPlugins)) for (const ep of c.extPlugins) if (ep && typeof ep === 'object') ep.uid = freshUid();
+  if (Array.isArray(c.inserts)) for (const ins of c.inserts) if (ins?.ext && typeof ins.ext === 'object') ins.ext.uid = freshUid();
   // Keep the source slot until standSyncRule copies the body.
   delete c.voiceOf; // (a copy of an echo is a track like any other)
 

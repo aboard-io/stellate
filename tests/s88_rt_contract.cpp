@@ -19,6 +19,7 @@
 #include "../src/stellate88/Filter.h"
 #include "../src/stellate88/Net.h"
 #include "../src/host/ClapHost.h"
+#include "../src/host/PluginHostManager.h"
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -1337,10 +1338,61 @@ static void testExport(Suite& t) {
         t.check(blocks.load() > start, "device progressed during export");
         std::printf("export %d frames at %.0f Hz, mix %.2f stem %.2f\n", count, offline->rate(), mix, stem);
         t.check(count == 192000 && offline->rate() == 96000 && mix > 0 && stem > 0, "96 kHz two-second mix and stem");
+
+        // Ranged export with tail and clean cancellation
+        Json barsReq = Json::object();
+        barsReq.set("range", "bars");
+        barsReq.set("from", 1);
+        barsReq.set("to", 1);
+        const auto rr = offline->resolveRange(barsReq);
+        const int rLen = offline->framesForRange(rr.fromBar, rr.toBar);
+        const int rTail = 24000;
+        int rCount = 0;
+        const bool rOk = offline->renderRange(rr.fromBar, rr.toBar, rLen, rTail, false,
+            [&](int, float, float) { ++rCount; },
+            [](int, auto) {},
+            [] { return false; },
+            [](double) {});
+        t.check(rOk && rCount == rLen + rTail, "ranged export produces exact chosen bars plus tail");
     }
     stop.store(true);
     device.join();
     t.check(live.engine().status().playing && live.engine().sampleRate() == 48000, "live transport and rate preserved");
+}
+
+static void testSandboxClientRt(Suite& t) {
+#if S88_HAS_POSIX_IPC && defined(S88_WORKER_PATH)
+    host::PluginHostManager mgr;
+    mgr.setWorkerPath(S88_WORKER_PATH);
+    PluginSlotSpec spec;
+    spec.pluginId = "builtin://gain";
+    spec.name = "Sandbox Gain";
+    spec.format = PluginFormat::CLAP;
+    std::string err;
+    auto slot = mgr.loadSlot("t0.p0", spec, 48000.0, 256, &err);
+    if (!t.check(slot && slot->live && slot->currentState() == PluginState::Live,
+                 "sandbox worker loaded for RT guard (" + err + ")")) return;
+    slot->live->setParam(0, 0.25f);
+    Studio st;
+    st.prepare(48000.0, 256);
+    t.check(st.setSong(loadTestSongJson()), "loaded song for SandboxClientInstance RT test");
+    st.engine().setExternalInsertSlot(0, 0, slot);
+    st.command({ Command::Play });
+    std::vector<float> L(256, 0.f), R(256, 0.f);
+    // Warm one block outside the guard to adopt snapshot and prime buffers.
+    st.engine().process(L.data(), R.data(), nullptr, 256, nullptr, 0);
+    checkRender(t, "SandboxClientInstance audio thread zero allocations", [&] {
+        for (int b = 0; b < 32; ++b) {
+            st.engine().process(L.data(), R.data(), nullptr, 256, nullptr, 0);
+        }
+    });
+    t.check(slot->currentState() == PluginState::Live, "sandbox worker stayed Live under RT alloc guard");
+    st.engine().setExternalInsertSlot(0, 0, nullptr);
+    st.engine().collectGarbage();
+    mgr.removeSlot("t0.p0");
+#else
+    t.ok("SandboxClientInstance RT test skipped (no POSIX IPC)");
+#endif
 }
 
 } // namespace
@@ -1365,5 +1417,6 @@ int main(int argc, char** argv) {
     suite.add("block-size-invariance", testBlockSizeInvariance);
     suite.add("modern-dsp-performance-and-taps", testModernDspPerformanceAndTaps);
     suite.add("clap-host-rt", testClapHostRt);
+    suite.add("sandbox-client-rt", testSandboxClientRt);
     return suite.run(argc, argv);
 }

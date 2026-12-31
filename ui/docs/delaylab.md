@@ -4,13 +4,13 @@
 
 Delaylab plays up to sixteen copies of a sound at times you choose. One of them can feed the next round of repeats.
 
-In **FX**, press an empty place, choose **Other effects** and open **Design in SPL** and search for `grain delay` to start with one grain tap. To hear grains alongside ordinary and reversed echoes, open Layers → Glass and dust.
+In **FX**, add Delaylab. For a single grain tap, search for `grain delay` in **Design in SPL** under **Other effects**.
 
 ## Purpose
 
 To hear grains between echoes:
 
-1. Choose **Glass and dust** in Layers.
+1. Choose **Glass and dust** under **Break**.
 2. Play a phrase.
    Grains move around the clear first repeat.
 3. Lower **Mix** to bring back more of the original.
@@ -29,7 +29,7 @@ In **Output**, **Mirror** reverses the spacing, **Thin** removes alternate taps 
 
 ## Mixing grains with echoes
 
-Open **Layers** and choose **Glass and dust**. The first tap, A, marks the pulse. B and C read short windows of the same recording on opposite sides of the stereo field. D reverses a lower copy of the phrase. Turn B and C off, then bring them back one at a time.
+Open **Break** and choose **Glass and dust**. The first tap, A, marks the pulse. B and C read short windows of the same recording on opposite sides of the stereo field. D reverses a lower copy of the phrase. Turn B and C off, then bring them back one at a time.
 
 Choose **Grain** on any tap. **Size** sets the window length from 10 to 200 milliseconds. **Density** sets how many windows overlap on average. Turn it below one to hear gaps. At zero **Scatter**, the windows open at regular intervals. Raise it to vary both their timing and where they start in the recording.
 

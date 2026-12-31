@@ -1,5 +1,7 @@
 # STELLATE 85
 
+> **Optional kit:** Stellate 85 and retro 8-bit sound-chip workflows belong to the optional **[ChipKit](../kits/chip-kit/README.md)** (`kits/chip-kit/`). They are no longer featured in the main promotional racks or default modulation panels.
+
 An 8-bit studio inside the Studio: a chip, FM, a voice and drums, on one blue screen. It is the only place in the app that
 is 8-bit on purpose. Open it from LIBRARY, MODULES, STUDIOS & LABS, or at `#/open/lab/stellate-85`.
 

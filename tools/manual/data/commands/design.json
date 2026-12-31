@@ -175,7 +175,7 @@
     "name": "The name of the set, up to 12 letters, digits and spaces.",
     "style": "The style of drawing, in up to 8 small letters, such as \"east\".",
     "value": "A map of colors, such as `{plate: \"#223\", ink: \"#fff\"}`.",
-    "wear": "`true` puts the colors on at once. Left out, `design.rackLook` does it later."
+    "wear": "Set this to `true` to apply the colors now."
    },
    "needs": "an open design with a board.",
    "example": "design.open tool=5 value=0\ndesign.look name=\"NIGHT\" style=\"east\" value={plate: \"#223\", ink: \"#fff\"} wear=true",

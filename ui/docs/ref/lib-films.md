@@ -342,7 +342,7 @@ say negative(0,"black",{count:1,gap:4,wide:20,tilt:0,turn:90,kind:"BOX",style:0,
 ```
 
 ```result
-{id: "negative1", name: "NEGATIVE 1", bars: 4, bg: "black", color: "red", objects: [{kind: "BOX", name: "Solid 1", layer: 1, style: 0, color: "red", react: "OFF", ease: "LINEAR", start: {x: 50, y: 50,
+{id: "negative1", name: "NEGATIVE 1", bars: 4, bg: "black", color: "red", objects: [{kind: "BOX", name: "Shape 1", layer: 1, style: 0, color: "red", react: "OFF", ease: "LINEAR", start: {x: 50, y: 50,
 ```
 
 ## strip

@@ -27,6 +27,7 @@ module.exports = (H, assert) => {
           assert.strictEqual(new Set(x.names).size, x.names.length, say);
           assert(x.names.length > 1 && x.names.includes(S.nameOf(x, v)), say);
           if (d) assert(d.kind === 'choice' && d.opts.length > 1, say);
+          if (d) assert.strictEqual(d.enabled, C.when(id + '.' + act, { control: k, value: S.nameOf(x, v) }), say);
         } else {
           assert(x.lo < x.hi && x.def >= x.lo && x.def <= x.hi, say);
           if (d) assert(d.kind === 'number' && d.min < d.max && typeof d.text === 'string', say);

@@ -128,7 +128,7 @@ See also: [`op.sample`](cmd-op.md#op-sample), [`op.slice`](cmd-op.md#op-slice), 
 
 ## VOICE
 
-Sings the words of the track with one to four singers.
+Sings the words on the track.
 
 ```spl alone
 track.select track=2

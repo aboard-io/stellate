@@ -220,7 +220,8 @@ assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(
 {
   // Load daw-plugins.js while M.hosting is false (before M.ready); verify lazy registration, crashed event, and hidden Learn
   const vm = await import('node:vm');
-  /** @type {((ev: { type: string; slotId: string; state: string }) => void) | null} */
+  /** @typedef {{ type: string; slotId: string; state?: string; paramId?: number; value?: number; name?: string }} MockHostEvent */
+  /** @type {((ev: MockHostEvent) => void) | null} */
   let hostListener = null;
   /** @typedef {{ tag: string; props: object; kids: unknown[]; append(...a: unknown[]): void; replaceChildren(...a: unknown[]): void }} MockEl */
   /** @typedef {{ sections: Array<{ body(): MockEl }> }} MockPluginMod */
@@ -242,13 +243,17 @@ assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(
     for (const k of el.kids || []) findAll(k, pred, out);
     return out;
   };
+  /** @type {{ on: number; ext: { pluginId: string; name: string; format: string; state: string; frozenMediaId?: number; preferFreeze?: number; frozenHash?: string } }[]} */
+  const initInserts = [{ on: 1, ext: { pluginId: 'clap://test', name: 'TestFX', format: 'CLAP', state: 'Live' } }];
+  /** @type {{ slot: number; uid?: string; isInstrument?: number; pluginId: string; state?: string }[]} */
+  const initExtPlugins = [];
   const fakeM = {
     pluginAddress: M.pluginAddress,
     hosting: false,
     plugin: true,
-    song: { tracks: [{ extPlugins: [], inserts: [{ on: 1, ext: { pluginId: 'clap://test', name: 'TestFX', format: 'CLAP', state: 'Live' } }] }] },
+    song: { tracks: [{ extPlugins: initExtPlugins, inserts: initInserts }] },
     host: {
-      /** @param {(ev: { type: string; slotId: string; state: string }) => void} fn */
+      /** @param {(ev: MockHostEvent) => void} fn */
       onEvent(fn) { hostListener = fn; },
       supportsParamTouch: false,
     },
@@ -267,12 +272,54 @@ assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(
   };
   sandbox.window = sandbox;
   vm.runInNewContext(read('ui/daw-plugins.js'), sandbox, { filename: 'ui/daw-plugins.js' });
-  assert.ok(plugged, 'daw-plugins registers S88Daw.plug even when M.hosting is false at boot');
+  // The cards wait. The mixing page tells the grid of them, and calls them only where there is a plug-in.
+  const mixing = read('ui/daw-mixing.js').split("// the track's hosted plug-ins")[1]?.split('\n\n')[0];
+  assert.ok(mixing?.includes('S88Plugins.buildModule'), 'daw-mixing.js brings the hosted plug-ins');
+  vm.runInNewContext('{ const M = S88, S = () => M.song; //' + mixing + '\n}', sandbox, { filename: 'ui/daw-mixing.js' });
+  assert.ok(plugged, 'the mixing page registers the cards even when M.hosting is false at boot');
   /** @type {[string, (g: object) => MockPluginMod[]]} */
   const reg = plugged;
   assert.equal(reg[0], 'effects');
   const g = { U: { t: 0 }, act() {}, say() {} };
-  assert.equal(reg[1](g).length, 0, 'buildModule returns empty list while M.hosting is false');
+  const tr0 = fakeM.song.tracks[0];
+  assert.ok(tr0);
+  const origInserts = tr0.inserts;
+  tr0.inserts = [];
+  const cards = Reflect.get(sandbox, 'S88Plugins');
+  Reflect.set(sandbox, 'S88Plugins', null);
+  assert.equal(reg[1](g).length, 0, 'no plug-in and no hosting: the cards are not even asked for');
+  Reflect.set(sandbox, 'S88Plugins', cards);
+  assert.equal(cards.buildModule(g).length, 0, 'buildModule returns empty list while M.hosting is false and track has no plugins');
+  // Song with hosted plugins opened while M.hosting is false shows Frozen/Missing pills and hides hosting buttons.
+  tr0.inserts = [
+    { on: 1, ext: { pluginId: 'clap://test', name: 'TestFX', format: 'CLAP', state: 'Live' } },
+    { on: 1, ext: { pluginId: 'vst3://pad', name: 'FrozenPad', format: 'VST3', state: 'Live', frozenMediaId: 12, preferFreeze: 1 } },
+  ];
+  const offMods = reg[1](g);
+  assert.equal(offMods.length, 1, 'buildModule shows existing plugins read-only when M.hosting is false');
+  const offTree = offMods[0]?.sections[0]?.body();
+  assert.ok(offTree);
+  assert.equal(findAll(offTree, n => n.tag === 'button').length, 0, 'hosting buttons are hidden when M.hosting is false');
+  const pills = findAll(offTree, n => typeof Reflect.get(n.props, 'class') === 'string' && String(Reflect.get(n.props, 'class')).includes('hp-state'));
+  assert.deepEqual(pills.map(p => [Reflect.get(p.props, 'class'), p.kids[0]]), [
+    ['hp-state Missing', 'plugins-state-missing'],
+    ['hp-state Frozen', 'plugins-state-frozen'],
+  ], 'M.hosting=false shows Missing and Frozen pills');
+  // Stale frozen plugin shows Out of date pill and detail even when hosting is off, and Re-freeze button when hosting is on
+  Reflect.set(fakeM, 'isFreezeStale', (/** @type {unknown} */ _s, /** @type {number} */ _t, /** @type {{ frozenHash?: string }} */ p) => p.frozenHash === 'sha256:stale');
+  tr0.inserts = [
+    { on: 1, ext: { pluginId: 'vst3://pad', name: 'StalePad', format: 'VST3', state: 'Frozen', frozenMediaId: 12, preferFreeze: 1, frozenHash: 'sha256:stale' } },
+  ];
+  const staleOffTree = reg[1](g)[0]?.sections[0]?.body();
+  assert.ok(staleOffTree);
+  assert.equal(findAll(staleOffTree, n => Reflect.get(n.props, 'class') === 'hp-stale').length, 1, 'stale freeze badge shown when M.hosting=false');
+  fakeM.hosting = true;
+  const staleOnTree = reg[1](g)[0]?.sections[0]?.body();
+  assert.ok(staleOnTree);
+  assert.equal(findAll(staleOnTree, n => n.tag === 'button' && n.kids.includes('plugins-refreeze')).length, 1, 'Re-freeze button shown for stale freeze when M.hosting=true');
+  Reflect.set(fakeM, 'isFreezeStale', undefined);
+  fakeM.hosting = false;
+  tr0.inserts = origInserts;
   fakeM.hosting = true;
   const mods = reg[1](g);
   assert.equal(mods.length, 1, 'buildModule renders Hosted Plugins once M.hosting flips true after M.ready');
@@ -286,8 +333,8 @@ assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(
   assert.ok(secWithTouch);
   const treeWithTouch = secWithTouch.body();
   assert.equal(findAll(treeWithTouch, n => n.tag === 'button' && n.kids.includes('plugins-learn')).length, 8, 'Learn appears when host supports paramTouched');
-  assert.ok(typeof hostListener === 'function', 'daw-plugins subscribes to M.host.onEvent');
-  /** @type {(ev: { type: string; slotId: string; state: string }) => void} */
+  assert.ok(typeof hostListener === 'function', 'the mixing page listens to M.host.onEvent');
+  /** @type {(ev: MockHostEvent) => void} */
   const fire = hostListener;
   fire({ type: 'crashed', slotId: 't0.p0', state: 'Crashed' });
   assert.deepEqual(JSON.parse(JSON.stringify(execCalls)), [['plugin.state', { t: 0, slot: 0, isInstrument:false, state: 'Crashed' }]], 'crashed event transitions plugin slot to Crashed');
@@ -311,16 +358,99 @@ assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(
   }
   const touch = { type:'paramTouched', slotId:'t0.inst', paramId:0xf1234567, name:'Gain', state:'Live' };
   fire(touch);
+  fire({ type:'paramCommit', slotId:'t0.inst', paramId:101, value:0.62, name:'Cutoff', state:'Live' });
   fire({ type:'crashed', slotId:'t0.inst', state:'Crashed' });
   Reflect.set(M,'host',host);
   exec('plugin.load',{ t:0, slot:2, plugin:instrument });
+  const loadedUid = M.song.tracks[0].extPlugins[0]?.uid;
+  assert.ok(typeof loadedUid === 'string' && loadedUid.length > 0, 'plugin.load assigns a stable descriptor uid');
   for (const open of [1,0]) exec('plugin.window',{t:0,slot:2,open});
   exec('plugin.reload',{t:0,slot:2});
-  assert.deepEqual(calls,['t0.inst','t0.inst','t0.inst',[0,2,true],'t0.inst','t0.inst','t0.inst']);
+  assert.deepEqual(calls,['t0.inst','t0.inst','t0.inst',[0,2,true],loadedUid,loadedUid,loadedUid]);
   assert.deepEqual(JSON.parse(JSON.stringify(execCalls.slice(1))),[
     ['plugin.macroMap',{t:0,slot:2,isInstrument:true,index:0,paramId:touch.paramId,name:'Gain'}],
+    ['plugin.param',{t:0,slot:2,isInstrument:true,paramId:101,value:0.62,name:'Cutoff'}],
     ['plugin.state',{t:0,slot:2,isInstrument:true,state:'Crashed'}],
   ]);
+
+  // MUST 1b & MUST 3 UI checks on daw-plugins.js:
+  // 1) State awaiting approval renders silent/frozen held notice + Load/Decline buttons
+  const heldRef = 'sha256:' + 'e'.repeat(64);
+  /** @type {boolean[]} */ const approveActions = [];
+  Reflect.set(fakeM, 'pendingStateApproval', new Set([heldRef]));
+  Reflect.set(fakeM, 'approveOpenedStates', async (/** @type {boolean} */ allow) => {
+    approveActions.push(allow);
+    Reflect.get(fakeM, 'pendingStateApproval').delete(heldRef);
+  });
+  Object.assign(fakeM.song.tracks[0] ?? {}, {
+    extPlugins: [{ slot: 0, uid: 'uid-card-1', isInstrument: 1, pluginId: 'clap://keys', state: 'Live', stateRef: heldRef }],
+    inserts: [],
+  });
+  const heldTree = reg[1](g)[0]?.sections[0]?.body();
+  assert.ok(heldTree);
+  const heldPill = findAll(heldTree, n => typeof Reflect.get(n.props, 'class') === 'string' && String(Reflect.get(n.props, 'class')).includes('hp-state'))[0];
+  assert.equal(heldPill?.kids[0], 'plugins-state-held-silent', 'MUST 1b: held opened state shows silent held pill');
+  const allowBtn = findAll(heldTree, n => Reflect.get(n.props, 'data-k') === 'hp-trust-allow')[0];
+  assert.ok(allowBtn, 'MUST 1b: Load saved state button rendered');
+  await Reflect.get(allowBtn.props, 'onclick')();
+  assert.deepEqual(approveActions, [true], 'MUST 1b: clicking Load saved state approves once');
+
+  // 2) parseSlot resolves events by descriptor uid even when track index != 0
+  execCalls.length = 0;
+  fire({ type: 'crashed', slotId: 'uid-card-1', state: 'Crashed' });
+  assert.deepEqual(JSON.parse(JSON.stringify(execCalls)), [['plugin.state', { t: 0, slot: 0, isInstrument: true, state: 'Crashed' }]], 'MUST 3: parseSlot resolves uid');
+
+  // 3) Remove needs no capture of its own and does not wait for one (M.pluginsLeave: tests/commands/plugins.js)
+  /** @type {string[]} */ const removeSeq = [];
+  const removeG = { U: { t: 0 }, act: (/** @type {string} */ id) => removeSeq.push(id), say() {} };
+  const rmTree = reg[1](removeG)[0]?.sections[0]?.body();
+  assert.ok(rmTree);
+  const rmBtn = findAll(rmTree, n => n.tag === 'button' && n.kids.includes('app-remove'))[0];
+  assert.ok(rmBtn, 'Remove button present');
+  Reflect.get(rmBtn.props, 'onclick')();
+  assert.deepEqual(removeSeq, ['plugin.remove'], 'Remove takes the plug-in out at once, before its place can change');
+
+  // 4) A freeze that ends finds its plug-in by uid: moved meanwhile, gone meanwhile, or edited meanwhile
+  {
+    const ref0 = 'sha256:' + '4'.repeat(64), ref1 = 'sha256:' + '5'.repeat(64);
+    const synth = (/** @type {string} */ uid) => ({ slot: 0, uid, isInstrument: 1, pluginId: 'clap://keys', state: 'Live', stateRef: ref0 });
+    const track = (/** @type {string} */ uid, notes = 0) => ({ name: uid, mode: 0, patterns: [{ len: 16, notes: Array.from({ length: notes }, (_, s) => ({ s, n: 60, l: 1, v: 100 })) }], extPlugins: [synth(uid)], inserts: [] });
+    const was = fakeM.song.tracks;
+    /** @type {((r: object) => void)[]} */ const waiting = [];
+    /** @type {unknown[]} */ const stamps = [];
+    Reflect.set(fakeM.host, 'freezeSlot', () => new Promise(resolve => { waiting.push(resolve); }));
+    Reflect.set(fakeM, 'pluginFreezeHash', Reflect.get(M, 'pluginFreezeHash'));
+    Reflect.set(fakeM, 'stampPluginStates', (/** @type {unknown} */ cap) => { stamps.push(cap); return true; });
+    Reflect.set(fakeM, 'findPlugin', (/** @type {string} */ uid) => {
+      for (const [t, tr] of fakeM.song.tracks.entries()) for (const p of Reflect.get(tr, 'extPlugins') || []) if (p.uid === uid) return { t, p, isInst: true, slot: p.slot };
+      return null;
+    });
+    const put = (/** @type {object[]} */ tracks) => { Reflect.set(fakeM, 'song', { ...fakeM.song, tracks }); };
+    /** freeze track 0's plug-in, and put TRACKS in the song before the stem is ready @param {object[]} tracks */
+    const freezeWhile = async tracks => {
+      put([track('uid-a'), track('uid-b')]);
+      /** @type {[string, { t?: number, slot?: number, frozenMediaId?: number, frozenHash?: string }][]} */ const acts = [];
+      const face = reg[1]({ U: { t: 0 }, act: (/** @type {string} */ id, /** @type {{ t?: number, slot?: number, frozenMediaId?: number, frozenHash?: string }} */ a) => acts.push([id, a]), say() {} })[0]?.sections[0]?.body();
+      assert.ok(face);
+      const press = findAll(face, n => Reflect.get(n.props, 'data-k') === 'hp-freeze-0')[0];
+      assert.ok(press);
+      const done = Reflect.get(press.props, 'onclick')();
+      put(tracks);
+      waiting.shift()?.({ ok: true, frozenMediaId: 77, frozenHash: 'sha256:pcm', stateRef: ref1 });
+      await done;
+      return acts;
+    };
+    const atStart = Reflect.get(M, 'pluginFreezeHash')({ ...fakeM.song, tracks: [track('uid-a'), track('uid-b')] }, 0, { ...synth('uid-a'), stateRef: ref1 });
+    const moved = await freezeWhile([track('uid-b'), track('uid-a')]);
+    assert.deepEqual(moved.map(([id, a]) => [id, a.t, a.slot, a.frozenMediaId]), [['plugin.freeze', 1, 0, 77]], 'the stem follows its plug-in to track 1');
+    assert.equal(moved[0]?.[1].frozenHash, atStart, 'the hash is of the song the freeze began with');
+    assert.deepEqual(JSON.parse(JSON.stringify(stamps.pop())), { refs: { 'uid-a': ref1 }, plugins: { 'uid-a': 'clap://keys' } });
+    assert.deepEqual(await freezeWhile([track('uid-b')]), [], 'the stem of a plug-in that has gone is dropped');
+    const edited = await freezeWhile([track('uid-a', 3), track('uid-b')]);
+    assert.equal(edited[0]?.[1].frozenHash, atStart);
+    assert.notEqual(Reflect.get(M, 'pluginFreezeHash')(fakeM.song, 0, { ...synth('uid-a'), stateRef: ref1 }), atStart, 'notes written meanwhile leave the stem out of date');
+    put(was);
+  }
 
   // Imported sessions can contain both an instrument and insert zero.
   const both = Schema.readSong(M.initSong(1));

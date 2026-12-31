@@ -424,7 +424,7 @@ function buildCatalog(sources) {
   }
 
   // The pages of the Synth Book, by section (ui/spl/sounds)
-  for (const s of idx.soundPages || []) for (const [key, name] of s.pages) byCat.learn.push({ uid: `sound:${s.id}/${key}`, cat: 'learn', kind: 'sound_page', id: s.id + '/' + key, name, title: name.toUpperCase(), section: s.name, sectionId: s.id, about: s.about, tone: 'green' });
+  for (const s of idx.soundPages || []) for (const [key, name, sound, of = [], aliases = []] of s.pages) byCat.learn.push({ uid: `sound:${s.id}/${key}`, cat: 'learn', kind: 'sound_page', words: [sound, ...of, ...aliases], id: s.id + '/' + key, name, title: name.toUpperCase(), section: s.name, sectionId: s.id, about: s.about, tone: 'green' });
 
   // 8. Documents with cells that run (ui/docs, doc-cells-plane.js)
   byCat.docs = (sources.docs || (root.S88DocPage && root.S88DocPage.index) || []).map(d => ({ uid: 'doc:' + d.name, cat: 'docs', kind: 'doc', id: d.name, name: String(d.title), group: d.group, cells: d.cells, title: String(d.title).toUpperCase(), badge: String(d.group || 'DOC').toUpperCase(),

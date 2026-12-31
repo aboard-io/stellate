@@ -31,7 +31,10 @@ let genre = {
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "RAGA", level: 3,
+    mic: "Large condenser",
+    mic_near: 0.45,
     reverb: 38,
+    vocal: {style: "folk", breath: 20, vibrato: 20, register: "chest"},
   },
   bassline: {
     style: "drone and pulse", notes: [4, 4], rhythms: [[0, 4, 8, 12]], change: 1,
@@ -43,6 +46,17 @@ let genre = {
     figures: [[1, 1, 1, -1], [-1, -1, -1, 1], [1, -1], [-1, 1, 1]], chorus: "busier",
   },
   style: {sound: "world", mix: "INDIAN", glue: 2},
+  era: "LP, 1975",
+  space: {
+    ir: "wood-studio", stage: "quartet", size: 45, walls: 48, ear: 25, aspect: 58,
+  },
+  performer: {timing: "elastic", articulation: "legato"},
+  qualities: {
+    energy: [20, 45, 70, 92], complexity: 90, tension: [20, 45, 85, 50], warmth: 72,
+  },
+  notation: {font: "sebastian", accidentals: "cents", repeats: "expand"},
+  canvas: {paper: "parchment", density: "medium"},
+  performance: {mode: "wide", fours: false},
 }
 
 let reading = {

@@ -1,6 +1,6 @@
 # Reading a genre
 
-There are 540 genres, in ten families. Each has been read about, its script says what the music is, and its song is held to that. House, Jazz, Concerto, Khyal, Gamelan, Gagaku, Highlife, Bulgarian, Dub, Thrash Metal, Trap, Huayno, Gregorian and Tarab were first and show what is wanted.
+The Library lists 540 genres in 17 groups. The ten families below organize the reading work. Each script describes what to listen for in the song.
 
 - [What a script holds](#what-a-script-holds)
 - [The theory shelf](#the-theory-shelf)

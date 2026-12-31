@@ -7,8 +7,8 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { ready } from './bench.mjs';
 
-const ui = new URL('../../ui/', import.meta.url), json = f => JSON.parse(readFileSync(new URL(f, ui), 'utf8'));
-const by = o => new Map(Object.entries(o).flatMap(([s, l]) => l.split('|').map(x => [x, s])));
+const ui = new URL('../../ui/', import.meta.url), json = (/** @type {string} */ f) => JSON.parse(readFileSync(new URL(f, ui), 'utf8'));
+const by = (/** @type {Record<string, string>} */ o) => new Map(Object.entries(o).flatMap(([s, l]) => l.split('|').map(x => [x, s])));
 // where a thing that lacks a page would stand: this only sorts the printed list
 const MODEL = by({ struck: 'PHYS.BELL|PHYS.BAR|PHYS.MALLET|PHYS.DISC|PIANO|STRUCK', plucked: 'PLUCK|GUITAR|PHYS.PIZZ VIOLINS|PHYS.PIZZ VIOLAS|PHYS.PIZZ CELLOS|PHYS.PIZZ BASSES', bowed: 'PHYS.BOWED|PHYS.VIOLIN|PHYS.VIOLA|PHYS.CELLO|PHYS.ARCO BASS|PHYS.VIOLINS|PHYS.VIOLAS|PHYS.CELLOS|PHYS.BASSES|PHYS.VIOL|PHYS.SARANGI|PHYS.JINGHU|PHYS.ERHU|NET',
   blown: 'BRASS|PHYS.JET|PHYS.TUBE|WIND.FLUTE|WIND.PICCOLO|WIND.RECORDER|WIND.PAN PIPES|WIND.SHAKUHACHI|WIND.OCARINA|WIND.BOTTLE|WIND.WHISTLE|WIND.NEY|WIND.KAVAL|WIND.QUENA|WIND.TIN WHISTLE', reeds: 'WIND|PHYS.REED|PHYS.ACCORDION|PHYS.HARMONICA|PHYS.REED ORGAN|PHYS.MELODICA|PHYS.TONEWHEEL|PHYS.PIPE ORGAN|PHYS.SHO|PHYS.KHAEN',
@@ -16,16 +16,34 @@ const MODEL = by({ struck: 'PHYS.BELL|PHYS.BAR|PHYS.MALLET|PHYS.DISC|PIANO|STRUC
 const EFFECT = { filter: 'filters', drive: 'distortion', wear: 'distortion', echo: 'echo', space: 'rooms', modulation: 'modulation', rhythm: 'modulation', pitch: 'pitch', dynamics: 'dynamics', time: 'echo',
   delay: 'echo', spectral: 'pitch', string: 'filters' };
 const RACK = by({ skins: 'boom|club|mayfly|sideboard|jacquard|glass|cascade|triphammer', digital: 'sextant|fm6|phase|wavetable|vector|additive|wavecube|eightyfive', grains: 'tapekeys|sampler', reeds: 'tonewheel', plucked: 'machinebuilder' });
-const modelSection = k => (MODEL.get(k) || MODEL.get(k.split('.')[0]) || 'struck');
+const modelSection = (/** @type {string} */ k) => (MODEL.get(k) || MODEL.get(k.split('.')[0]) || 'struck');
+// Some fitted instruments have a wave outside the operator picker
+// (the upright piano is wave 2). Count each such voice once.
+const fittedKey = (/** @type {string} */ type, /** @type {number} */ wave) => 'model:' + type + '.' + wave;
+
+// Picker position is independent of the underlying engine solver number.
+export function filterChoices(M) {
+  const source = readFileSync(new URL('spl/libraries/labs/filters.spl', ui), 'utf8');
+  const rows = (/** @type {string} */ name) => JSON.parse(source.split('def ' + name + '()')[1].match(/\[[^\]]+\]/)[0]);
+  const names = rows('types'), solvers = rows('solvers');
+  return solvers.map((solver, i) => M.FILTERS[solver] ? 'filter:' + M.FILTERS[solver] : 'lab:' + names[i]);
+}
 
 export async function things() {
-  const { M } = await ready(), out = [], add = (key, name, section) => out.push({ key, name, section });
-  const nice = s => String(s).toLowerCase().replace(/^\w/, c => c.toUpperCase());
+  const { M } = await ready(), out = [], add = (/** @type {string} */ key, /** @type {string} */ name, /** @type {string} */ section) => out.push({ key, name, section });
+  const nice = (/** @type {string} */ s) => String(s).toLowerCase().replace(/^\w/, c => c.toUpperCase());
   for (const type of M.OPTYPES) {
     if (type === 'OFF' || type === 'DRUM') continue;
     const models = (M.KINDS[type] || {}).models;
     if (models) for (const m of models) add(`op:${type}.${m}`, `${nice(m)} (${type})`, modelSection(`${type}.${m}`));
     else add('op:' + type, nice(type) + ' oscillator', modelSection(type));
+  }
+  const fitted = new Set();
+  for (const [id, { type, wave }] of Object.entries(M.INSTRUMENTS)) {
+    const models = M.KINDS[type]?.models;
+    if (!models || models[wave] || fitted.has(fittedKey(type, wave))) continue;
+    fitted.add(fittedKey(type, wave));
+    add(fittedKey(type, wave), nice(id.replaceAll('-', ' ')), modelSection(type));
   }
   for (const d of M.DRUM_MODELS) add('drum:' + d, nice(d), 'skins');
   for (const w of window.S88Wholes.ALL) add('rack:' + (w.id || w.unit), nice(w.title || w.id || w.unit), RACK.get(w.id || w.unit) || 'analogue');
@@ -33,17 +51,18 @@ export async function things() {
   for (const t of inserts) add('effect:' + t.name, nice(t.name), EFFECT[t.kind] || 'modulation');
   const multimode = inserts.find(t => t.name === 'MULTIMODE');
   for (const n of multimode ? multimode.modes : M.FILTERS.slice(1)) add('filter:' + n, nice(n), 'filters');
+  for (const k of filterChoices(M).slice(1)) if (k.startsWith('lab:')) add(k, k.slice(4), 'filters');
   // (an effect in SPL that makes an insert of the engine is that insert: it is in the list once)
   const known = new Set(inserts.map(t => t.name));
   for (const e of json('spl/scripts.json').effects) if (!known.has(e.makes)) add('circuit:' + e.id, nice(e.name || e.id), EFFECT[e.folder] || 'distortion');
-  for (const d of readdirSync(new URL('table/things/', ui))) if (!['in', 'out'].includes(d) && !d.includes('.')) add('thing:' + d, nice(d) + ', on the Table', 'things');
+  for (const d of readdirSync(new URL('table/things/', ui))) if (!['in', 'out'].includes(d) && !d.includes('.')) add('thing:' + d, nice(d) + ', on the Table', 'table');
   return out;
 }
 
 /** what a sound of the library is made of, as keys of the list */
 async function madeOf(name, all) {
   const { M, Play } = await ready();
-  if (/^(effect|filter):/.test(name)) return [name];
+  if (/^(effect|filter|lab):/.test(name)) return [name];
   if (name.startsWith('circuit:')) return [name];
   if (/^(drum|rack|thing):/.test(name)) return [name];
   if (/^op:/.test(name)) { const models = (M.KINDS[name.slice(3).split('.')[0]] || {}).models; return [models && !name.includes('.') ? name + '.' + models[0] : name]; }
@@ -58,6 +77,7 @@ const parts = (patches, M) => {
   return [...new Set(patches.flatMap(p => (p.ops || []).filter(o => o.type !== 'OFF' && o.level !== 0).map(o => {
     if (o.type === 'DRUM') return 'drum:' + M.DRUM_MODELS[o.wave || 0];
     const models = (M.KINDS[o.type] || {}).models;
+    if (models && !models[o.wave || 0]) return fittedKey(o.type, o.wave);
     return 'op:' + o.type + (models ? '.' + models[o.wave || 0] : '');
   })))];
 };

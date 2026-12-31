@@ -41,7 +41,7 @@ To open a course from the Library:
 
 ## Work through a lesson
 
-The numbers of the lessons stand in a row at the top. The lesson that you are in is dark, and a lesson that you have passed has a tick. The task and its explanation are on the left, and the board on which you write is on the right.
+The numbers of the lessons stand in a row at the top. The lesson that you are in is dark, and a lesson that you have passed has a checkmark. The task and its explanation are on the left, and the board on which you write is on the right.
 
 To do the first lesson on drums:
 
@@ -53,7 +53,7 @@ To do the first lesson on drums:
    Each square is filled, and the line above the board names the first thing that is wrong.
 4. Click the second and the fourth darker square in the row **Clap**.
 5. Click the square halfway between each pair of darker squares in the row **Hat**.
-   Bar 1 has a tick.
+   Bar 1 has a checkmark.
 6. Choose the item in **More** that copies bar 1 to the others.
    The other three bars get the same beat. The line says that the groove holds.
 7. Click **Hear mine** to play your beat.

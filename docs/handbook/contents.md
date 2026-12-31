@@ -9,6 +9,7 @@ A small edit touches several parts of Stellate. Trace one command from the page 
 - [Choose a manual, guide or specification](../README.md)
 - [What a musician should be able to do](../VISION.md)
 - [Demonstrate a song in ten minutes](../DEMO.md)
+- [Judge the app by the music people make](../CREATIVE-GOALS.md)
 - [Trace a change through the workstation](../ARCHITECTURE.md)
 - [Find the owner of a file or test](../PRODUCTS.md)
 - [Build a part in isolation](../BUILDERS.md)

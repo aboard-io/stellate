@@ -36,16 +36,17 @@ for (const [kind,name,about,size,weight] of cases) {
   writeFileSync(path(kind)+'thing.spl',lines.join('\n')+'\n');
   const near = tv ? {at:[0,22,17],wide:58,high:49,from:0,down:8}
     : {at:[0,9,0],wide:62,high:41,from:0,down:65};
-  writeFileSync(path(kind)+'page.json',json({id:'table/'+kind,plain:true,sentence:about,near},null,2)+'\n');
+  writeFileSync(path(kind)+'page.json',json({id:'table/'+kind,plain:true,shelf:'film',sentence:about,near},null,2)+'\n');
 }
 for (const [id,name,kind,preset,key,deep,notes] of tables) {
   const set = Object.fromEntries(Object.entries(pictures.find(q=>q[1]===preset)[2]).filter(([k])=>caps.includes(k)));
   const video = {preset, moves:{[key]:{by:'TRACK',track:-1,deep}}};
-  const things = [{slot:0,kind,x:-78,y:-15},{slot:1,kind:'out',x:-40,y:53},
+  const things = [{slot:0,kind,x:-78,y:-15},
     {slot:2,kind:'videosynth',x:38,y:29,video,set},
     {slot:3,kind:'monitor',x:38,y:-18,video:{clip:'synth:2'}}];
   const riff = {steps:32,notes:notes.flatMap((n,i)=>[[8*i,n,4,112],[8*i+5,n+2,2,58+i*9]])};
-  const start = {id,name,from:'KEYS',chosen:0,things,strings:[[0,0,1,0,78,0]],riff};
+  const start = {id,name,folder:'film',from:'KEYS',chosen:0,things,strings:[],riff,
+    mics:[[-96,35,40],[-60,35,40]]};
   writeFileSync(path('videosynth')+'start-'+id+'.json',json(start,null,2)+'\n');
 }
 if (!process.argv.includes('--data')) {

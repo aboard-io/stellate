@@ -22,6 +22,14 @@
 #include <unistd.h>
 #include <vector>
 
+#if defined(__APPLE__)
+#include <mach/mach.h>
+#include <mach/mach_time.h>
+#include <mach/thread_policy.h>
+#include <pthread.h>
+#include <pthread/qos.h>
+#endif
+
 #if defined(S88_HAS_JUCE) && S88_HAS_JUCE
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_gui_extra/juce_gui_extra.h>
@@ -75,6 +83,7 @@ public:
 
     const PluginSlotSpec& spec() const override { return info; }
     void prepare(double sr, int) override { sampleRate = sr; reset(); }
+    void setNonRealtime(bool offline) override { offlineMode.store(offline, std::memory_order_relaxed); }
     void reset() override {
         std::fill(delayBuf[0].begin(), delayBuf[0].end(), 0.f);
         std::fill(delayBuf[1].begin(), delayBuf[1].end(), 0.f);
@@ -83,33 +92,36 @@ public:
 
     void process(float* const* inCh, int numIn, float* const* outCh, int numOut, int n,
                  const ExternalMidiMsg*, int) override {
-        if (isHang && trigger >= 0.5f) {
+        const float trig = trigger.load(std::memory_order_relaxed);
+        if (isHang && trig >= 0.5f) {
             ::usleep(2000000);
         }
-        if (isCrash && trigger >= 0.5f) {
+        if (isCrash && trig >= 0.5f) {
             std::fflush(stdout);
             std::fflush(stderr);
             std::raise(SIGABRT);
             std::_Exit(134);
         }
-        const int d = std::clamp(fixedLat > 0 ? fixedLat : dynamicLat, 0, 65535);
+        const float g = gain.load(std::memory_order_relaxed);
+        const int dynLat = dynamicLat.load(std::memory_order_relaxed);
+        const int d = std::clamp(fixedLat > 0 ? fixedLat : dynLat, 0, 65535);
         for (int c = 0; c < numOut; ++c) {
             const float* src = (c < numIn && inCh[c]) ? inCh[c] : (numIn > 0 && inCh[0] ? inCh[0] : nullptr);
             float* dst = outCh[c];
             if (!dst) continue;
             if (d == 0 || c >= 2) {
-                for (int i = 0; i < n; ++i) dst[i] = (src ? src[i] : 0.f) * gain;
+                for (int i = 0; i < n; ++i) dst[i] = (src ? src[i] : 0.f) * g;
             } else {
                 auto& ring = delayBuf[size_t(c)];
                 size_t w = writePos;
                 for (int i = 0; i < n; ++i) {
                     ring[w] = src ? src[i] : 0.f;
-                    dst[i] = ring[(w + 65536 - size_t(d)) & 65535u] * gain;
+                    dst[i] = ring[(w + 65536 - size_t(d)) & 65535u] * g;
                     w = (w + 1) & 65535u;
                 }
             }
         }
-        if (fixedLat > 0 || dynamicLat > 0) writePos = (writePos + size_t(n)) & 65535u;
+        if (fixedLat > 0 || dynLat > 0) writePos = (writePos + size_t(n)) & 65535u;
     }
 
     void processWithContext(float* const* inCh, int numIn, float* const* outCh, int numOut, int n,
@@ -120,61 +132,69 @@ public:
         process(inCh, numIn, outCh, numOut, n, ctx.midi, ctx.numMidi);
     }
 
-    int latencySamples() const override { return fixedLat > 0 ? fixedLat : dynamicLat; }
+    int latencySamples() const override { return fixedLat > 0 ? fixedLat : dynamicLat.load(std::memory_order_relaxed); }
 
     bool setParam(uint32_t id, float v) override {
         v = std::clamp(v, 0.f, 1.f);
         if (id == 0) {
-            gain = v * 2.f;
-            if (isCrash || isHang) trigger = v;
+            gain.store(v * 2.f, std::memory_order_relaxed);
+            if (isCrash || isHang) trigger.store(v, std::memory_order_relaxed);
             return true;
         }
         if (id == 1) {
-            dynamicLat = int(std::lround(v * 65535.f));
-            info.reportedLatencySamples = latencySamples();
+            dynamicLat.store(int(std::lround(v * 65535.f)), std::memory_order_relaxed);
             return true;
         }
-        if (id == 2 && (isCrash || isHang)) { trigger = v; return true; }
+        if (id == 2 && (isCrash || isHang)) { trigger.store(v, std::memory_order_relaxed); return true; }
         return false;
     }
 
     float getParam(uint32_t id) const override {
-        if (id == 0) return std::clamp(gain * 0.5f, 0.f, 1.f);
-        if (id == 1) return float(dynamicLat) / 65535.f;
-        if (id == 2) return trigger;
+        if (id == 0) return std::clamp(gain.load(std::memory_order_relaxed) * 0.5f, 0.f, 1.f);
+        if (id == 1) return float(dynamicLat.load(std::memory_order_relaxed)) / 65535.f;
+        if (id == 2) return trigger.load(std::memory_order_relaxed);
         return 0.f;
     }
 
     bool getState(std::vector<uint8_t>& out) const override {
         out.resize(12);
-        std::memcpy(out.data(), &gain, 4);
-        std::memcpy(out.data() + 4, &dynamicLat, 4);
-        std::memcpy(out.data() + 8, &trigger, 4);
+        const float g = gain.load(std::memory_order_relaxed);
+        const int dl = dynamicLat.load(std::memory_order_relaxed);
+        const float tr = trigger.load(std::memory_order_relaxed);
+        std::memcpy(out.data(), &g, 4);
+        std::memcpy(out.data() + 4, &dl, 4);
+        std::memcpy(out.data() + 8, &tr, 4);
         return true;
     }
 
     bool setState(const std::vector<uint8_t>& data) override {
         if (data.size() < 8) return false;
-        std::memcpy(&gain, data.data(), 4);
-        std::memcpy(&dynamicLat, data.data() + 4, 4);
-        if (data.size() >= 12) std::memcpy(&trigger, data.data() + 8, 4);
+        float g = 1.f, tr = 0.f;
+        int dl = 0;
+        std::memcpy(&g, data.data(), 4);
+        std::memcpy(&dl, data.data() + 4, 4);
+        if (data.size() >= 12) std::memcpy(&tr, data.data() + 8, 4);
+        gain.store(g, std::memory_order_relaxed);
+        dynamicLat.store(dl, std::memory_order_relaxed);
+        trigger.store(tr, std::memory_order_relaxed);
         info.reportedLatencySamples = latencySamples();
         return true;
     }
 
     std::vector<PluginParamDesc> parameters() const override {
+        const float trig = trigger.load(std::memory_order_relaxed);
         return {
             { 0, "Gain", 0.f, 1.f, 0.5f, getParam(0), "x", 0, true, paramDisplayText(0) },
             { 1, "Latency", 0.f, 1.f, 0.f, getParam(1), "smp", 65535, true, paramDisplayText(1) },
-            { 2, isHang ? "Hang" : "Crash", 0.f, 1.f, 0.f, trigger, "", 1, false, trigger >= 0.5f ? "Armed" : "Safe" },
+            { 2, isHang ? "Hang" : "Crash", 0.f, 1.f, 0.f, trig, "", 1, false, trig >= 0.5f ? "Armed" : "Safe" },
         };
     }
 
     std::string paramDisplayText(uint32_t id) const override {
         char b[48] {};
-        if (id == 0) std::snprintf(b, sizeof b, "%.2f x", gain);
+        if (id == 0) std::snprintf(b, sizeof b, "%.2f x", gain.load(std::memory_order_relaxed));
         else if (id == 1) std::snprintf(b, sizeof b, "%d smp", latencySamples());
-        else if (id == 2) std::snprintf(b, sizeof b, "%s", trigger >= 0.5f ? "Armed" : "Safe");
+        else if (id == 2) std::snprintf(b, sizeof b, "%s", trigger.load(std::memory_order_relaxed) >= 0.5f ? "Armed" : "Safe");
         return b;
     }
 
@@ -183,9 +203,10 @@ private:
     bool isCrash = false;
     bool isHang = false;
     int fixedLat = 0;
-    int dynamicLat = 0;
-    float gain = 1.f;
-    float trigger = 0.f;
+    std::atomic<int> dynamicLat { 0 };
+    std::atomic<float> gain { 1.f };
+    std::atomic<float> trigger { 0.f };
+    std::atomic<bool> offlineMode { false };
     double sampleRate = 48000.0;
     std::vector<float> delayBuf[2];
     size_t writePos = 0;
@@ -206,6 +227,7 @@ public:
 
     const PluginSlotSpec& spec() const override { return info; }
     void prepare(double sr, int) override { sampleRate = std::max(8000.0, sr); reset(); }
+    void setNonRealtime(bool offline) override { offlineMode.store(offline, std::memory_order_relaxed); }
     void reset() override {
         for (auto& v : voices) v = Voice {};
         bendSemis = 0.f;
@@ -248,10 +270,14 @@ public:
                 }
             }
             float sample = 0.f;
-            const float relCoef = std::exp(-1.f / float(std::max(0.002f, releaseSec) * float(sampleRate)));
+            const float relSec = releaseSec.load(std::memory_order_relaxed);
+            const float det = detuneSemis.load(std::memory_order_relaxed);
+            const float br = bright.load(std::memory_order_relaxed);
+            const float g = gain.load(std::memory_order_relaxed);
+            const float relCoef = std::exp(-1.f / float(std::max(0.002f, relSec) * float(sampleRate)));
             for (auto& v : voices) {
                 if (!v.active) continue;
-                const double noteHz = 440.0 * std::pow(2.0, (double(v.note) - 69.0 + double(bendSemis) + double(detuneSemis)) / 12.0);
+                const double noteHz = 440.0 * std::pow(2.0, (double(v.note) - 69.0 + double(bendSemis) + double(det)) / 12.0);
                 const float sine = std::sin(float(v.phase * twoPi));
                 v.phase += noteHz / sampleRate;
                 if (v.phase >= 1.0) v.phase -= 1.0;
@@ -260,10 +286,10 @@ public:
                     v.env *= relCoef;
                     if (v.env < 1e-4f) { v.active = false; continue; }
                 }
-                const float tone = sine * (1.f - 0.15f * modWheel) + (v.phase > 0.5 ? 0.15f : -0.15f) * modWheel * bright;
+                const float tone = sine * (1.f - 0.15f * modWheel) + (v.phase > 0.5 ? 0.15f : -0.15f) * modWheel * br;
                 sample += tone * v.env * v.vel * 0.25f;
             }
-            const float y = sample * gain;
+            const float y = sample * g;
             for (int c = 0; c < numOut; ++c) if (outCh[c]) outCh[c][i] = y;
         }
     }
@@ -272,43 +298,52 @@ public:
 
     bool setParam(uint32_t id, float v) override {
         v = std::clamp(v, 0.f, 1.f);
-        if (id == 0) { gain = v * 2.f; return true; }
-        if (id == 1) { bright = v; return true; }
-        if (id == 2) { releaseSec = 0.005f + v * 1.5f; return true; }
-        if (id == 3) { detuneSemis = (v - 0.5f) * 24.f; return true; }
+        if (id == 0) { gain.store(v * 2.f, std::memory_order_relaxed); return true; }
+        if (id == 1) { bright.store(v, std::memory_order_relaxed); return true; }
+        if (id == 2) { releaseSec.store(0.005f + v * 1.5f, std::memory_order_relaxed); return true; }
+        if (id == 3) { detuneSemis.store((v - 0.5f) * 24.f, std::memory_order_relaxed); return true; }
         return false;
     }
 
     float getParam(uint32_t id) const override {
-        if (id == 0) return std::clamp(gain * 0.5f, 0.f, 1.f);
-        if (id == 1) return bright;
-        if (id == 2) return std::clamp((releaseSec - 0.005f) / 1.5f, 0.f, 1.f);
-        if (id == 3) return std::clamp(detuneSemis / 24.f + 0.5f, 0.f, 1.f);
+        if (id == 0) return std::clamp(gain.load(std::memory_order_relaxed) * 0.5f, 0.f, 1.f);
+        if (id == 1) return bright.load(std::memory_order_relaxed);
+        if (id == 2) return std::clamp((releaseSec.load(std::memory_order_relaxed) - 0.005f) / 1.5f, 0.f, 1.f);
+        if (id == 3) return std::clamp(detuneSemis.load(std::memory_order_relaxed) / 24.f + 0.5f, 0.f, 1.f);
         return 0.f;
     }
 
     bool getState(std::vector<uint8_t>& out) const override {
         out.resize(16);
-        std::memcpy(out.data(), &gain, 4);
-        std::memcpy(out.data() + 4, &bright, 4);
-        std::memcpy(out.data() + 8, &releaseSec, 4);
-        std::memcpy(out.data() + 12, &detuneSemis, 4);
+        const float g = gain.load(std::memory_order_relaxed);
+        const float br = bright.load(std::memory_order_relaxed);
+        const float rel = releaseSec.load(std::memory_order_relaxed);
+        const float det = detuneSemis.load(std::memory_order_relaxed);
+        std::memcpy(out.data(), &g, 4);
+        std::memcpy(out.data() + 4, &br, 4);
+        std::memcpy(out.data() + 8, &rel, 4);
+        std::memcpy(out.data() + 12, &det, 4);
         return true;
     }
 
     bool setState(const std::vector<uint8_t>& data) override {
         if (data.size() < 16) return false;
-        std::memcpy(&gain, data.data(), 4);
-        std::memcpy(&bright, data.data() + 4, 4);
-        std::memcpy(&releaseSec, data.data() + 8, 4);
-        std::memcpy(&detuneSemis, data.data() + 12, 4);
+        float g = 1.f, br = 0.5f, rel = 0.15f, det = 0.f;
+        std::memcpy(&g, data.data(), 4);
+        std::memcpy(&br, data.data() + 4, 4);
+        std::memcpy(&rel, data.data() + 8, 4);
+        std::memcpy(&det, data.data() + 12, 4);
+        gain.store(g, std::memory_order_relaxed);
+        bright.store(br, std::memory_order_relaxed);
+        releaseSec.store(rel, std::memory_order_relaxed);
+        detuneSemis.store(det, std::memory_order_relaxed);
         return true;
     }
 
     std::vector<PluginParamDesc> parameters() const override {
         return {
             { 0, "Gain", 0.f, 1.f, 0.5f, getParam(0), "x", 0, true, paramDisplayText(0) },
-            { 1, "Brightness", 0.f, 1.f, 0.5f, bright, "%", 0, true, paramDisplayText(1) },
+            { 1, "Brightness", 0.f, 1.f, 0.5f, bright.load(std::memory_order_relaxed), "%", 0, true, paramDisplayText(1) },
             { 2, "Release", 0.f, 1.f, 0.1f, getParam(2), "ms", 0, true, paramDisplayText(2) },
             { 3, "Tune", 0.f, 1.f, 0.5f, getParam(3), "st", 24, true, paramDisplayText(3) },
         };
@@ -316,10 +351,10 @@ public:
 
     std::string paramDisplayText(uint32_t id) const override {
         char b[48] {};
-        if (id == 0) std::snprintf(b, sizeof b, "%.2f x", gain);
-        else if (id == 1) std::snprintf(b, sizeof b, "%d%%", int(std::lround(bright * 100.f)));
-        else if (id == 2) std::snprintf(b, sizeof b, "%d ms", int(std::lround(releaseSec * 1000.f)));
-        else if (id == 3) std::snprintf(b, sizeof b, "%+.1f st", detuneSemis);
+        if (id == 0) std::snprintf(b, sizeof b, "%.2f x", gain.load(std::memory_order_relaxed));
+        else if (id == 1) std::snprintf(b, sizeof b, "%d%%", int(std::lround(bright.load(std::memory_order_relaxed) * 100.f)));
+        else if (id == 2) std::snprintf(b, sizeof b, "%d ms", int(std::lround(releaseSec.load(std::memory_order_relaxed) * 1000.f)));
+        else if (id == 3) std::snprintf(b, sizeof b, "%+.1f st", detuneSemis.load(std::memory_order_relaxed));
         return b;
     }
 
@@ -339,10 +374,11 @@ private:
     PluginSlotSpec info;
     std::array<Voice, 16> voices {};
     double sampleRate = 48000.0;
-    float gain = 1.f;
-    float bright = 0.5f;
-    float releaseSec = 0.15f;
-    float detuneSemis = 0.f;
+    std::atomic<float> gain { 1.f };
+    std::atomic<float> bright { 0.5f };
+    std::atomic<float> releaseSec { 0.15f };
+    std::atomic<float> detuneSemis { 0.f };
+    std::atomic<bool> offlineMode { false };
     float bendSemis = 0.f;
     float modWheel = 0.f;
 };
@@ -364,19 +400,79 @@ struct ShmPlayHead final : public juce::AudioPlayHead {
     }
 };
 
+class PluginEditorWindow final : public juce::DocumentWindow {
+public:
+    PluginEditorWindow(const juce::String& title, std::function<void()> onClose)
+        : juce::DocumentWindow(title, juce::Colours::lightgrey, juce::DocumentWindow::closeButton),
+          closeCb(std::move(onClose)) {
+        setUsingNativeTitleBar(true);
+        setAlwaysOnTop(true);
+    }
+    void closeButtonPressed() override {
+        if (closeCb) closeCb();
+    }
+private:
+    std::function<void()> closeCb;
+};
+
 class JuceWorkerPlugin final : public ExternalPluginInstance, private juce::AudioProcessorParameter::Listener {
-    std::atomic<uint64_t>& touch;
-    void parameterValueChanged(int, float) override {}
+    ShmAudioBlock* shmBlock = nullptr;
+    GestureDebouncer debouncer;
+    std::atomic<int> suppressHostCallbacks { 0 };
+    std::atomic<int64_t> suppressUntilNs { 0 };
+
+    void applyAudioUnitOffline(bool offline) {
+#if defined(__APPLE__)
+        if (!inst) return;
+        if (auto* au = inst->getAudioUnitClient()) {
+            const UInt32 flag = offline ? 1u : 0u;
+            AudioUnitSetProperty(au->getAudioUnitHandle(), kAudioUnitProperty_OfflineRender,
+                                 kAudioUnitScope_Global, 0, &flag, sizeof(flag));
+        }
+#else
+        (void)offline;
+#endif
+    }
+
+    void parameterValueChanged(int index, float newValue) override {
+        if (!shmBlock || index < 0 || size_t(index) >= paramEntries.size()) return;
+        auto& entry = paramEntries[size_t(index)];
+        const float prevVal = entry.lastKnownVal.exchange(newValue, std::memory_order_acq_rel);
+        if (suppressHostCallbacks.load(std::memory_order_acquire) > 0) return;
+        const int64_t nowNs = monotonicNowNs();
+        if (nowNs < suppressUntilNs.load(std::memory_order_acquire)) return;
+        const int64_t setAt = entry.lastHostSetNs.load(std::memory_order_acquire);
+        if (setAt > 0 && (nowNs - setAt) < 250000000LL &&
+            std::fabs(newValue - entry.lastHostVal.load(std::memory_order_acquire)) < 1e-4f) {
+            return;
+        }
+        if (debouncer.onValueChanged(entry.id, newValue, nowNs, prevVal)) {
+            shmBlock->touch.store((uint64_t(1) << 32) | entry.id, std::memory_order_release);
+        }
+    }
     void parameterGestureChanged(int index, bool starting) override {
-        if (starting && index >= 0 && size_t(index) < paramEntries.size())
-            touch.store((uint64_t(1) << 32) | paramEntries[size_t(index)].id);
+        if (!shmBlock || index < 0 || size_t(index) >= paramEntries.size()) return;
+        auto& entry = paramEntries[size_t(index)];
+        if (starting) {
+            const float startVal = entry.p ? entry.p->getValue() : entry.lastKnownVal.load(std::memory_order_acquire);
+            entry.lastKnownVal.store(startVal, std::memory_order_release);
+            debouncer.onGestureBegin(entry.id, startVal);
+            shmBlock->touch.store((uint64_t(1) << 32) | entry.id, std::memory_order_release);
+        } else if (entry.p) {
+            const float endVal = entry.p->getValue();
+            entry.lastKnownVal.store(endVal, std::memory_order_release);
+            debouncer.onGestureEnd(entry.id, endVal, [&](uint32_t id, float v, float sv) {
+                shmBlock->pushGesture(id, v, sv);
+            });
+        }
     }
 public:
-    JuceWorkerPlugin(std::unique_ptr<juce::AudioPluginInstance> p, PluginSlotSpec s, std::atomic<uint64_t>& event)
-        : touch(event), inst(std::move(p)), info(std::move(s)) {
+    JuceWorkerPlugin(std::unique_ptr<juce::AudioPluginInstance> p, PluginSlotSpec s, ShmAudioBlock* shm)
+        : shmBlock(shm), inst(std::move(p)), info(std::move(s)) {
         info.state = PluginState::Live;
         inst->setPlayHead(&playHead);
         const auto& ps = inst->getParameters();
+        paramEntries.reserve(size_t(ps.size()));
         for (int i = 0; i < ps.size(); ++i) {
             uint32_t id = uint32_t(i);
             if (auto* wid = dynamic_cast<juce::AudioProcessorParameterWithID*>(ps[i])) {
@@ -385,7 +481,7 @@ public:
                 const unsigned long parsed = std::strtoul(raw.c_str(), &end, 10);
                 id = (!raw.empty() && end && *end == '\0') ? uint32_t(parsed) : fnv1a32(raw);
             }
-            paramEntries.push_back({ id, ps[i] });
+            paramEntries.emplace_back(id, ps[i]);
         }
         for (auto& e : paramEntries) e.p->addListener(this);
         buf.setSize(std::max(4, std::max(inst->getTotalNumInputChannels(), inst->getTotalNumOutputChannels())), int(kShmMaxFrames));
@@ -402,18 +498,32 @@ public:
     void prepare(double sr, int maxBlock) override {
         if (!inst) return;
         const int bs = std::clamp(maxBlock, 16, int(kShmMaxFrames));
+        inst->releaseResources();
         inst->enableAllBuses();
+        inst->setNonRealtime(offlineMode);
+        applyAudioUnitOffline(offlineMode);
         inst->prepareToPlay(sr, bs);
         midiBuf.ensureSize(kShmMaxMidi * 16);
-        buf.setSize(std::max(4, std::max(inst->getTotalNumInputChannels(), inst->getTotalNumOutputChannels())), bs, false, false, true);
+        const int chs = std::max(4, std::max(inst->getTotalNumInputChannels(), inst->getTotalNumOutputChannels()));
+        // Never shrink below kShmMaxFrames so larger blocks never drop to silence.
+        buf.setSize(chs, std::max(bs, int(kShmMaxFrames)), false, false, true);
         info.reportedLatencySamples = inst->getLatencySamples();
     }
 
     void reset() override { if (inst) inst->reset(); }
 
     void setNonRealtime(bool offline) override {
+        offlineMode = offline;
         if (!inst) return;
         inst->setNonRealtime(offline);
+        applyAudioUnitOffline(offline);
+    }
+
+    void tickGestures() override {
+        if (!shmBlock) return;
+        debouncer.flush(monotonicNowNs(), [&](uint32_t id, float v, float sv) {
+            shmBlock->pushGesture(id, v, sv);
+        });
     }
 
     void process(float* const* inCh, int numIn, float* const* outCh, int numOut, int n,
@@ -492,9 +602,15 @@ public:
     int latencySamples() const override { return inst ? inst->getLatencySamples() : 0; }
 
     bool setParam(uint32_t id, float v) override {
+        const float clamped = std::clamp(v, 0.f, 1.f);
         for (auto& e : paramEntries) {
             if (e.id == id && e.p) {
-                e.p->setValue(std::clamp(v, 0.f, 1.f));
+                e.lastHostVal.store(clamped, std::memory_order_relaxed);
+                e.lastKnownVal.store(clamped, std::memory_order_relaxed);
+                e.lastHostSetNs.store(monotonicNowNs(), std::memory_order_release);
+                suppressHostCallbacks.fetch_add(1, std::memory_order_acq_rel);
+                e.p->setValue(clamped);
+                suppressHostCallbacks.fetch_sub(1, std::memory_order_acq_rel);
                 return true;
             }
         }
@@ -518,7 +634,14 @@ public:
 
     bool setState(const std::vector<uint8_t>& data) override {
         if (!inst || data.empty()) return false;
+        debouncer.clear();
+        suppressHostCallbacks.fetch_add(1, std::memory_order_acq_rel);
+        suppressUntilNs.store(monotonicNowNs() + 250000000LL, std::memory_order_release);
         inst->setStateInformation(data.data(), int(data.size()));
+        for (auto& e : paramEntries) {
+            if (e.p) e.lastKnownVal.store(e.p->getValue(), std::memory_order_relaxed);
+        }
+        suppressHostCallbacks.fetch_sub(1, std::memory_order_acq_rel);
         return true;
     }
 
@@ -529,17 +652,21 @@ public:
         if (window) { window->toFront(true); return true; }
         auto* ed = inst->createEditorAndMakeActive();
         if (!ed) return false;
-        window = std::make_unique<juce::DocumentWindow>(
-            info.name, juce::Colours::lightgrey, juce::DocumentWindow::closeButton);
-        window->setUsingNativeTitleBar(true);
+        window = std::make_unique<PluginEditorWindow>(info.name, [this] { closeEditor(); });
         window->setContentOwned(ed, true);
-        window->setAlwaysOnTop(true);
         window->centreWithSize(std::max(200, ed->getWidth()), std::max(120, ed->getHeight()));
         window->setVisible(true);
         return true;
     }
 
-    void closeEditor() override { window.reset(); }
+    void closeEditor() override {
+        if (shmBlock) {
+            debouncer.flush(monotonicNowNs(), [&](uint32_t id, float v, float sv) {
+                shmBlock->pushGesture(id, v, sv);
+            }, true);
+        }
+        window.reset();
+    }
 
     std::vector<PluginParamDesc> parameters() const override {
         std::vector<PluginParamDesc> out;
@@ -570,7 +697,27 @@ public:
     }
 
 private:
-    struct ParamEntry { uint32_t id = 0; juce::AudioProcessorParameter* p = nullptr; };
+    struct ParamEntry {
+        uint32_t id = 0;
+        juce::AudioProcessorParameter* p = nullptr;
+        std::atomic<float> lastHostVal { -1.f };
+        std::atomic<float> lastKnownVal { 0.f };
+        std::atomic<int64_t> lastHostSetNs { 0 };
+        ParamEntry(uint32_t pid, juce::AudioProcessorParameter* param)
+            : id(pid), p(param), lastKnownVal(param ? param->getValue() : 0.f) {}
+        ParamEntry(ParamEntry&& o) noexcept
+            : id(o.id), p(o.p),
+              lastHostVal(o.lastHostVal.load(std::memory_order_relaxed)),
+              lastKnownVal(o.lastKnownVal.load(std::memory_order_relaxed)),
+              lastHostSetNs(o.lastHostSetNs.load(std::memory_order_relaxed)) {}
+        ParamEntry& operator=(ParamEntry&& o) noexcept {
+            id = o.id; p = o.p;
+            lastHostVal.store(o.lastHostVal.load(std::memory_order_relaxed), std::memory_order_relaxed);
+            lastKnownVal.store(o.lastKnownVal.load(std::memory_order_relaxed), std::memory_order_relaxed);
+            lastHostSetNs.store(o.lastHostSetNs.load(std::memory_order_relaxed), std::memory_order_relaxed);
+            return *this;
+        }
+    };
     std::unique_ptr<juce::AudioPluginInstance> inst;
     PluginSlotSpec info;
     ShmPlayHead playHead;
@@ -578,6 +725,7 @@ private:
     juce::AudioBuffer<float> buf;
     juce::MidiBuffer midiBuf;
     std::unique_ptr<juce::DocumentWindow> window;
+    bool offlineMode = false;
 };
 
 juce::AudioPluginFormatManager& juceFormats() {
@@ -602,7 +750,10 @@ std::vector<PluginSlotSpec> scanJuceBundle(const std::string& bundlePath, std::s
             s.pluginId = d->createIdentifierString().toStdString();
             s.name = d->name.toStdString();
             s.vendor = d->manufacturerName.toStdString();
-            s.bundlePath = d->fileOrIdentifier.toStdString();
+            s.bundlePath = bundlePath;
+            s.fileOrIdentifier = d->fileOrIdentifier.toStdString();
+            s.uniqueId = d->uniqueId;
+            s.deprecatedUid = d->deprecatedUid;
             s.isInstrument = d->isInstrument;
             s.format = d->pluginFormatName == "AudioUnit" ? PluginFormat::AU : PluginFormat::VST3;
             out.push_back(std::move(s));
@@ -667,7 +818,27 @@ void processShmBlock(ShmAudioBlock* shm, ExternalPluginInstance* plugin) {
     }
     ctx.transport = shm->transport;
     plugin->processWithContext(inPtrs, std::min(nIn, 2), outPtrs, nOut, n, ctx);
-    shm->latencySamples.store(uint32_t(std::max(0, plugin->latencySamples())), std::memory_order_release);
+    shm->latencySamples.store(uint32_t(std::clamp(plugin->latencySamples(), 0, kMaxPluginLatencySamples)),
+                              std::memory_order_release);
+}
+
+void applyWorkerRealtimePolicy() {
+#if defined(__APPLE__)
+    (void)pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0);
+    mach_timebase_info_data_t tb {};
+    if (mach_timebase_info(&tb) == KERN_SUCCESS && tb.numer > 0 && tb.denom > 0) {
+        const double nsToAbs = double(tb.denom) / double(tb.numer);
+        thread_time_constraint_policy_data_t policy {};
+        policy.period = uint32_t(2666667.0 * nsToAbs);      // ~128 frames @ 48 kHz
+        policy.computation = uint32_t(1000000.0 * nsToAbs); // 1.0 ms nominal compute
+        policy.constraint = uint32_t(2000000.0 * nsToAbs);  // 2.0 ms deadline
+        policy.preemptible = 1;
+        const thread_t self = pthread_mach_thread_np(pthread_self());
+        (void)thread_policy_set(self, THREAD_TIME_CONSTRAINT_POLICY,
+                                reinterpret_cast<thread_policy_t>(&policy),
+                                THREAD_TIME_CONSTRAINT_POLICY_COUNT);
+    }
+#endif
 }
 
 int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
@@ -680,7 +851,9 @@ int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
     ShmAudioBlock* shm = nullptr;
     int shmFd = -1;
     std::shared_ptr<ExternalPluginInstance> plugin;
-    std::mutex audioMu;
+    std::atomic<ExternalPluginInstance*> audioPlugin { nullptr };
+    std::atomic<bool> audioQuiesce { false };
+    std::atomic<bool> audioInBlock { false };
     std::atomic<bool> audioRunning { false };
     std::thread audioThread;
 
@@ -693,6 +866,8 @@ int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
         if (!shm || reqReadFd < 0 || doneWriteFd < 0 || audioRunning.load()) return;
         audioRunning.store(true);
         audioThread = std::thread([&]() {
+            applyWorkerRealtimePolicy();
+            uint64_t lastProcessedSeq = 0;
             while (audioRunning.load(std::memory_order_acquire)) {
 #if !defined(__APPLE__)
                 if (shm->usePosixSem) {
@@ -708,19 +883,29 @@ int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
                     if (w == 0) continue;
                     if (w < 0) break;
                 }
-                const uint32_t cmd = shm->cmd;
+                const uint32_t cmd = shm->cmd.load(std::memory_order_acquire);
                 if (cmd == 3u) break;
                 const uint64_t seq = shm->jobSeq.load(std::memory_order_acquire);
-                {
-                    std::lock_guard<std::mutex> lock(audioMu);
-                    if (cmd == 2u) {
-                        if (plugin) plugin->reset();
-                    } else if (plugin) {
-                        processShmBlock(shm, plugin.get());
-                        uint32_t id;
-                        if (plugin->popTouch(id)) shm->touch.store((uint64_t(1) << 32) | id);
+                // Ignore stale doorbell wakeups that do not correspond to a new job.
+                if (seq == 0 || seq <= lastProcessedSeq) continue;
+                if (audioQuiesceTryEnter(audioInBlock, audioQuiesce)) {
+                    ExternalPluginInstance* p = audioPlugin.load(std::memory_order_acquire);
+                    if (p) {
+                        if (cmd == 2u) {
+                            p->reset();
+                        } else {
+                            processShmBlock(shm, p);
+                            uint32_t id = 0;
+                            if (p->popTouch(id)) shm->touch.store((uint64_t(1) << 32) | id, std::memory_order_release);
+                        }
                     }
+                    audioQuiesceLeave(audioInBlock);
+                } else {
+                    const uint32_t n = std::min<uint32_t>(shm->numFrames, kShmMaxFrames);
+                    const uint32_t nOut = std::min<uint32_t>(shm->numOut, kShmMaxChannels);
+                    for (uint32_t c = 0; c < nOut; ++c) std::fill_n(shm->out[c], n, 0.f);
                 }
+                lastProcessedSeq = seq;
                 shm->state.store(2u, std::memory_order_release);
                 shm->doneSeq.store(seq, std::memory_order_release);
 #if !defined(__APPLE__)
@@ -734,6 +919,8 @@ int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
 
     SandboxHeader hdr {};
     std::vector<uint8_t> payload;
+    std::vector<uint8_t> pendingSetState;
+    std::vector<uint8_t> pendingGetState;
     bool running = true;
 
     while (running) {
@@ -743,6 +930,7 @@ int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
         pollfd control { fd, POLLIN, 0 };
         if (::poll(&control, 1, 0) == 0) {
             if (!juce::MessageManager::getInstance()->runDispatchLoopUntil(5)) break;
+            if (plugin) plugin->tickGestures();
             continue;
         }
 #endif
@@ -783,6 +971,9 @@ int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
                     o.set("name", s.name);
                     o.set("vendor", s.vendor);
                     o.set("bundlePath", s.bundlePath);
+                    if (!s.fileOrIdentifier.empty()) o.set("fileOrIdentifier", s.fileOrIdentifier);
+                    if (s.uniqueId != 0) o.set("uniqueId", s.uniqueId);
+                    if (s.deprecatedUid != 0) o.set("deprecatedUid", s.deprecatedUid);
                     o.set("format", std::string(pluginFormatName(s.format)));
                     o.set("isInstrument", s.isInstrument);
                     o.set("mtime", double(mt));
@@ -815,24 +1006,47 @@ int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
                 next = std::make_shared<BuiltinSynthPlugin>();
             }
 #if defined(S88_HAS_JUCE) && S88_HAS_JUCE
-            else if ((fmt == "VST3" || fmt == "AU" || fmt == "AudioUnit") && !path.empty()) {
+            else if ((fmt == "VST3" || fmt == "AU" || fmt == "AudioUnit") && (!path.empty() || !req["fileOrIdentifier"].str("").empty())) {
                 juce::PluginDescription pd;
                 pd.pluginFormatName = (fmt == "AU" || fmt == "AudioUnit") ? "AudioUnit" : "VST3";
-                pd.fileOrIdentifier = path;
+                const std::string foi = req["fileOrIdentifier"].str("");
+                pd.fileOrIdentifier = foi.empty() ? path : foi;
                 pd.name = req["name"].str(id);
                 pd.manufacturerName = req["vendor"].str("");
                 pd.isInstrument = req["isInstrument"].num(0) != 0;
+                pd.uniqueId = req["uniqueId"].integer(0);
+                pd.deprecatedUid = req["deprecatedUid"].integer(0);
+                if (pd.uniqueId == 0 && !path.empty()) {
+                    auto& fm = juceFormats();
+                    for (int i = 0; i < fm.getNumFormats(); ++i) {
+                        auto* f = fm.getFormat(i);
+                        if (f->getName() != pd.pluginFormatName) continue;
+                        juce::OwnedArray<juce::PluginDescription> descs;
+                        f->findAllTypesForFile(descs, juce::String(path));
+                        for (auto* d : descs) {
+                            if (d->createIdentifierString().toStdString() == id ||
+                                (!pd.name.isEmpty() && d->name == pd.name)) {
+                                pd = *d;
+                                break;
+                            }
+                        }
+                        break;
+                    }
+                }
                 juce::String jerr;
                 auto inst = juceFormats().createPluginInstance(pd, 48000.0, 512, jerr);
                 if (inst && shm) {
                     PluginSlotSpec spec;
-                    spec.pluginId = id;
+                    spec.pluginId = id.empty() ? pd.createIdentifierString().toStdString() : id;
                     spec.name = inst->getName().toStdString();
                     spec.vendor = pd.manufacturerName.toStdString();
                     spec.bundlePath = path;
+                    spec.fileOrIdentifier = pd.fileOrIdentifier.toStdString();
+                    spec.uniqueId = pd.uniqueId;
+                    spec.deprecatedUid = pd.deprecatedUid;
                     spec.format = pluginFormatFrom(fmt);
                     spec.isInstrument = pd.isInstrument;
-                    next = std::make_shared<JuceWorkerPlugin>(std::move(inst), std::move(spec), shm->touch);
+                    next = std::make_shared<JuceWorkerPlugin>(std::move(inst), std::move(spec), shm);
                 } else {
                     err = jerr.toStdString();
                 }
@@ -844,7 +1058,8 @@ int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
                 err = "Unknown plugin: " + id;
             }
             {
-                std::lock_guard<std::mutex> lock(audioMu);
+                AudioQuiesceGuard guard(audioQuiesce, audioInBlock);
+                audioPlugin.store(next.get(), std::memory_order_release);
                 plugin = std::move(next);
             }
             Json ack = Json::object();
@@ -869,7 +1084,7 @@ int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
             const double sr = ok ? req["sampleRate"].num(48000.0) : 48000.0;
             const int bs = ok ? req["maxBlock"].integer(512) : 512;
             {
-                std::lock_guard<std::mutex> lock(audioMu);
+                AudioQuiesceGuard guard(audioQuiesce, audioInBlock);
                 if (plugin) plugin->prepare(sr, bs);
             }
             if (shm && plugin) shm->latencySamples.store(uint32_t(std::max(0, plugin->latencySamples())), std::memory_order_release);
@@ -881,7 +1096,7 @@ int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
         }
         case SandboxMsgType::Process: {
             {
-                std::lock_guard<std::mutex> lock(audioMu);
+                AudioQuiesceGuard guard(audioQuiesce, audioInBlock);
                 if (shm && plugin) processShmBlock(shm, plugin.get());
             }
             if (shm) shm->state.store(2u, std::memory_order_release);
@@ -890,14 +1105,14 @@ int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
             break;
         }
         case SandboxMsgType::Reset: {
-            std::lock_guard<std::mutex> lock(audioMu);
+            AudioQuiesceGuard guard(audioQuiesce, audioInBlock);
             if (plugin) plugin->reset();
             sendMsg(fd, SandboxMsgType::ResetAck, hdr.seq);
             break;
         }
         case SandboxMsgType::SetNonRealtime: {
             const bool offline = !payload.empty() && payload[0] != 0;
-            std::lock_guard<std::mutex> lock(audioMu);
+            AudioQuiesceGuard guard(audioQuiesce, audioInBlock);
             if (plugin) plugin->setNonRealtime(offline);
             if (shm) shm->nonRealtime = offline ? 1u : 0u;
             sendMsg(fd, SandboxMsgType::SetNonRealtimeAck, hdr.seq);
@@ -909,7 +1124,6 @@ int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
                 float val = 0.f;
                 std::memcpy(&id, payload.data(), 4);
                 std::memcpy(&val, payload.data() + 4, 4);
-                std::lock_guard<std::mutex> lock(audioMu);
                 plugin->setParam(id, val);
             }
             sendMsg(fd, SandboxMsgType::ParamAck, hdr.seq);
@@ -920,7 +1134,6 @@ int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
             if (plugin && payload.size() >= 4) {
                 uint32_t id = 0;
                 std::memcpy(&id, payload.data(), 4);
-                std::lock_guard<std::mutex> lock(audioMu);
                 val = plugin->getParam(id);
             }
             sendMsg(fd, SandboxMsgType::ParamAck, hdr.seq, &val, sizeof(val));
@@ -928,10 +1141,7 @@ int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
         }
         case SandboxMsgType::GetParams: {
             Json out = Json::array();
-            {
-                std::lock_guard<std::mutex> lock(audioMu);
-                if (plugin) out = paramsToJson(plugin->parameters());
-            }
+            if (plugin) out = paramsToJson(plugin->parameters());
             sendMsg(fd, SandboxMsgType::ParamsAck, hdr.seq, out.dump());
             break;
         }
@@ -940,7 +1150,6 @@ int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
             if (plugin && payload.size() >= 4) {
                 uint32_t id = 0;
                 std::memcpy(&id, payload.data(), 4);
-                std::lock_guard<std::mutex> lock(audioMu);
                 txt = plugin->paramDisplayText(id);
             }
             sendMsg(fd, SandboxMsgType::ParamTextAck, hdr.seq, txt);
@@ -948,21 +1157,100 @@ int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
         }
         case SandboxMsgType::GetState: {
             std::vector<uint8_t> st;
-            {
-                std::lock_guard<std::mutex> lock(audioMu);
-                if (plugin) plugin->getState(st);
+            if (plugin) plugin->getState(st);
+            if (st.size() > kSandboxMaxMsgBytes) {
+                sendMsg(fd, SandboxMsgType::Error, hdr.seq, "State exceeds single-message limit; use GetStateChunk");
+            } else {
+                sendMsg(fd, SandboxMsgType::StateAck, hdr.seq, st.data(), uint32_t(st.size()));
             }
-            sendMsg(fd, SandboxMsgType::StateAck, hdr.seq, st.data(), uint32_t(st.size()));
             break;
         }
         case SandboxMsgType::SetState: {
             bool ok = false;
             {
-                std::lock_guard<std::mutex> lock(audioMu);
+                AudioQuiesceGuard guard(audioQuiesce, audioInBlock);
                 ok = plugin && plugin->setState(payload);
             }
             const uint8_t b = ok ? 1 : 0;
             sendMsg(fd, SandboxMsgType::SetStateAck, hdr.seq, &b, 1);
+            break;
+        }
+        case SandboxMsgType::SetStateChunk: {
+            uint8_t status = 0;
+            if (payload.size() >= 12) {
+                uint32_t totalBytes = 0, offset = 0, flags = 0;
+                std::memcpy(&totalBytes, payload.data(), 4);
+                std::memcpy(&offset, payload.data() + 4, 4);
+                std::memcpy(&flags, payload.data() + 8, 4);
+                const size_t chunkLen = payload.size() - 12;
+                if (totalBytes > kSandboxMaxStateBytes) {
+                    pendingSetState.clear();
+                    status = 2; // too large
+                } else {
+                    if (offset == 0) {
+                        pendingSetState.clear();
+                        pendingSetState.reserve(totalBytes);
+                    }
+                    if (offset == pendingSetState.size() && offset + chunkLen <= totalBytes) {
+                        pendingSetState.insert(pendingSetState.end(), payload.begin() + 12, payload.end());
+                        if ((flags & 1u) != 0) {
+                            bool ok = false;
+                            if (pendingSetState.size() == totalBytes) {
+                                AudioQuiesceGuard guard(audioQuiesce, audioInBlock);
+                                ok = plugin && plugin->setState(pendingSetState);
+                            }
+                            pendingSetState.clear();
+                            pendingSetState.shrink_to_fit();
+                            status = ok ? 1 : 0;
+                        } else {
+                            status = 1;
+                        }
+                    } else {
+                        pendingSetState.clear();
+                        status = 0;
+                    }
+                }
+            }
+            sendMsg(fd, SandboxMsgType::SetStateAck, hdr.seq, &status, 1);
+            break;
+        }
+        case SandboxMsgType::GetStateChunk: {
+            uint32_t offset = 0, maxBytes = kSandboxStateChunkBytes;
+            if (payload.size() >= 8) {
+                std::memcpy(&offset, payload.data(), 4);
+                std::memcpy(&maxBytes, payload.data() + 4, 4);
+            }
+            maxBytes = std::clamp<uint32_t>(maxBytes, 1024u, kSandboxStateChunkBytes);
+            if (offset == 0) {
+                pendingGetState.clear();
+                if (plugin && !plugin->getState(pendingGetState)) {
+                    uint32_t resp[3] = { 0u, 0u, 2u }; // failed
+                    sendMsg(fd, SandboxMsgType::StateChunkAck, hdr.seq, resp, sizeof(resp));
+                    break;
+                }
+                if (pendingGetState.size() > kSandboxMaxStateBytes) {
+                    const uint32_t sz = uint32_t(std::min<size_t>(pendingGetState.size(), 0xffffffffu));
+                    pendingGetState.clear();
+                    pendingGetState.shrink_to_fit();
+                    uint32_t resp[3] = { sz, 0u, 1u }; // too large
+                    sendMsg(fd, SandboxMsgType::StateChunkAck, hdr.seq, resp, sizeof(resp));
+                    break;
+                }
+            }
+            const uint32_t total = uint32_t(pendingGetState.size());
+            const uint32_t start = std::min(offset, total);
+            const uint32_t len = std::min(maxBytes, total - start);
+            std::vector<uint8_t> resp(12 + len);
+            const uint32_t stCode = 0u;
+            std::memcpy(resp.data(), &total, 4);
+            std::memcpy(resp.data() + 4, &start, 4);
+            std::memcpy(resp.data() + 8, &stCode, 4);
+            if (len > 0) std::memcpy(resp.data() + 12, pendingGetState.data() + start, len);
+            if (start + len >= total) {
+                pendingGetState.clear();
+                pendingGetState.shrink_to_fit();
+            }
+            sendMsg(fd, SandboxMsgType::StateChunkAck, hdr.seq, resp.data(), uint32_t(resp.size()));
             break;
         }
         case SandboxMsgType::OpenEditor: {
@@ -988,7 +1276,8 @@ int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
 
     stopAudioThread();
     {
-        std::lock_guard<std::mutex> lock(audioMu);
+        AudioQuiesceGuard guard(audioQuiesce, audioInBlock);
+        audioPlugin.store(nullptr, std::memory_order_release);
         plugin.reset();
     }
     closeShm(shm, shmFd, false);
@@ -1066,6 +1355,9 @@ int main(int argc, char** argv) {
             o.set("name", s.name);
             o.set("vendor", s.vendor);
             o.set("bundlePath", s.bundlePath);
+            if (!s.fileOrIdentifier.empty()) o.set("fileOrIdentifier", s.fileOrIdentifier);
+            if (s.uniqueId != 0) o.set("uniqueId", s.uniqueId);
+            if (s.deprecatedUid != 0) o.set("deprecatedUid", s.deprecatedUid);
             o.set("format", std::string(pluginFormatName(s.format)));
             o.set("isInstrument", s.isInstrument);
             o.set("mtime", double(mt));

@@ -15,7 +15,8 @@ import { atOnce, slowly } from '../core/slowly.js';
 /** @typedef {import('../../../../../types/data.js').Hit} Hit */
 /** @template T @typedef {import('../../../../../types/data.js').RowMap<T>} RowMap */
 /** @template T @typedef {import('../../../../../types/data.js').TreeMap<T>} TreeMap */
-/** @template T @typedef {import('../../../../../types/data.js').EditableSource<T>} EditableSource */
+/** @template T @typedef {import('../../../../../types/data.js').EditableSource<T> &
+ *   Required<Pick<import('../../../../../types/data.js').Source, 'get' | 'locate' | 'search' | 'watch'>>} EditableSource */
 /** what is said of a thing beside its id @typedef {typeof FACTS[number]} Fact */
 /** as it was given, which may be anything @typedef {Partial<Record<Fact, unknown>>} Facts */
 /** One thing here. row: what it was made from; null for a group. facts: what a patch said of it that no field of a row says.

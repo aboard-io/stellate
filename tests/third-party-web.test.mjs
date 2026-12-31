@@ -45,6 +45,7 @@ await test('every JS/TTF file in ui/vendor/ has a README entry and matching lice
     'abc2svg.ttf': 'abc2svg.LICENSE',
     'mp4-muxer.js': 'mp4-muxer.LICENSE',
     'marked.js': 'marked.LICENSE',
+    'codemirror.js': 'codemirror.LICENSE',
   };
   for (const f of files) {
     assert.ok(readme.includes(f), `README.md missing entry for ${f}`);

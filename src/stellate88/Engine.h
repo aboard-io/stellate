@@ -393,6 +393,7 @@ public:
     bool cpu(CpuReport& out) const { return prof.read(out); } // MEMORY's CPU (Prof.h): the last second's report
     // the output's latency, to report to the host: the PDC's delay now (section 69) and the limiter's lookahead (MXA-88)
     int latencySamples() const { return pdcTotal.load(std::memory_order_relaxed) + master.latency(); }
+    int externalSlotLatency(int track, int slotIdx, bool isInstrument) const;
     bool pdcSong(const Song& S) const; // a song with any insert that reports latency (its lines are made)
     // ---- PDC (section 69): on (the paths lined up) or off (each as late as its inserts make it); a listen, not the song's
     std::atomic<bool> pdcOn { true };
@@ -1247,6 +1248,7 @@ private:
     struct RetiredSlot { uint64_t epoch; std::shared_ptr<ExternalHostSlot> slot; };
     std::vector<RetiredSlot> retiredSlots;
     int64_t extPlayFrame = 0;
+    double extBlockP0 = 0.0;
     static constexpr int kMaxExtMidi = 256;
     static constexpr int kMaxExtParams = 64;
     struct ExtParamEvent {

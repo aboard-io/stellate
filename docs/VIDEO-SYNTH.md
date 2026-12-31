@@ -31,6 +31,6 @@ Each rail is measured separately. The guard checks 8 × 6 block means of linear 
     videosynth.move slot=2 key="LIFT" by="TRACK" track=-1 deep=45
     videosynth.source slot=3 key="clip" value="synth:2"
     videosynth.keep slot=2 name="Opening eye"
-    film.put i=0 thing={kind:"CLIP",clip:"synth:2"}
+    film.put scene=0 thing={kind:"CLIP",clip:"synth:2"}
 
-Edit the two SPL files in `ui/video-synth` for the desk, labels, pictures, movement, variation and Tables. Run `node tools/video-synth.mjs` to remake the score, cases, Tables and contact sheet. Changes to case definitions also need `node tools/table-things.mjs`. Refresh the deferred script index with `node tools/later.mjs`.
+Edit both scripts in `ui/video-synth` for the desk, labels, pictures, movement, variation and Tables. Run `node tools/video-synth.mjs` to remake the score, cases, Tables and contact sheet. Changes to case definitions also need `node tools/table-things.mjs`. Refresh the deferred script index with `node tools/later.mjs`.

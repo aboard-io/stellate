@@ -465,7 +465,7 @@ function card(g,at,label) {
           P.menu(anchor,[...own,...factory].filter(Boolean),{label:title('design')});
         }},
         {label:title('hardware'),go:()=>put('EXT HW')},
-        at.t!=null && at.pad==null && {label:title('plugin'),go:()=>{ if (at.t!=null) W.S88Plugins.openPicker(anchor,g,at.t,cell); }}
+        M.hosting && at.t!=null && at.pad==null && {label:title('plugin'),go:()=>{ if (at.t!=null) W.S88Plugins.openPicker(anchor,g,at.t,cell); }}
       ].filter(Boolean),{label:title('outside')});
     },icon('more',20),title('outside'));
     const labs=[...Object.keys(M.LABS),'LOOPLAB'].map(type=>{

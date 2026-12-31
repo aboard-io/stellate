@@ -292,6 +292,7 @@ static std::shared_ptr<PluginSlotSpec> parsePluginSpec(const Json& ext, bool def
     auto spec = std::make_shared<PluginSlotSpec>();
     auto& p = *spec;
     p.slot = inum(ext, "slot", 0);
+    p.uid = ext["uid"].str();
     for (const auto& kv : ext["params"].members()) {
         char* end = nullptr;
         const unsigned long id = std::strtoul(kv.first.c_str(), &end, 10);
@@ -302,11 +303,15 @@ static std::shared_ptr<PluginSlotSpec> parsePluginSpec(const Json& ext, bool def
     p.name = ext["name"].str();
     p.vendor = ext["vendor"].str();
     p.bundlePath = ext["bundlePath"].str();
+    p.fileOrIdentifier = ext["fileOrIdentifier"].str();
+    p.uniqueId = inum(ext, "uniqueId", 0);
+    p.deprecatedUid = inum(ext, "deprecatedUid", 0);
     p.format = pluginFormatFrom(ext["format"].str());
     p.isInstrument = inum(ext, "isInstrument", 0) != 0;
     p.bypass = defaultBypass || inum(ext, "bypass", 0) != 0;
     p.reportedLatencySamples = std::clamp(inum(ext, "latencySamples", 0), 0, PDC_CAP - 1);
     p.stateRef = ext["stateRef"].str();
+    p.untrustedState = inum(ext, "untrustedState", 0) != 0;
     p.frozenMediaId = inum(ext, "frozenMediaId", 0);
     p.frozenName = ext["frozenName"].str();
     p.frozenHash = ext["frozenHash"].str();

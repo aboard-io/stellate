@@ -13,11 +13,20 @@ const look = (name, scene) => { for (const plain of [false, true]) {
 } };
 for (const b of Object.keys(S.BLOCKS)) for (const [w] of sizes) for (const v of [0, 0.5, 1]) for (const now of [null, { t: 1.7, on: true, vu: 0.8 }]) look(`${b} ${w} ${v}`, S.blocks([[b, v, v, v]], w, () => v, now));
 const models = JSON.parse(readFileSync(new URL('../kits/instrument-kit/instruments.json', import.meta.url), 'utf8'));
-const pages = readFileSync(ui('synthbook/pages/index.json'), 'utf8');
-const things = [...pages.matchAll(/thing:([a-z0-9-]+)/g)].map(m => m[1]);
 const photos = Reflect.get(window, 'S88InstrumentPhotos');
 assert.ok(Array.isArray(photos));
-for (const id of things) assert.ok(photos.includes(id), id);
+// a page of the Synth Book that a thing of the Room leads has a picture: a photograph, its outline or a drawing of its own
+const read = (/** @type {string} */ f) => JSON.parse(readFileSync(ui('synthbook/pages/' + f + '.json'), 'utf8'));
+const outlines = readFileSync(ui('synthbook/leaf.js'), 'utf8').split('const outlines = {')[1]?.split('\n};')[0] || '';
+/** @type {string[]} */
+const things = [];
+for (const section of read('index')) for (const [id, , sound] of section.pages) {
+  if (!sound.startsWith('thing:')) continue;
+  const thing = sound.slice(6), page = read(section.id)[id], shown = page.photo || thing;
+  assert.ok(photos.includes(shown) || page.draw || new RegExp(`['"]?${thing}['"]?:`).test(outlines), id + ' has no picture');
+  if (photos.includes(shown)) things.push(shown);
+}
+assert.ok(things.length, 'no page is led by a thing with a photograph');
 const subjects = [...models, ...things];
 Object.assign(window, { S88InstrumentPhotos: subjects });
 for (const instrument of subjects) for (const [w,h] of sizes) {

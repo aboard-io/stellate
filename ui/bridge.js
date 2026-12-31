@@ -1670,13 +1670,27 @@ M.files = {
 };
 
 // ------------------------------------------------------------------ hosted plugins & I/O patchbay (graceful on pre-merge WASM)
-const safeHostCall = async (/** @type {string} */ cmd, /** @type {any} */ arg, /** @type {any} */ fallback) => {
+const safeHostCall = async (/** @type {string} */ cmd, /** @type {any} */ arg, /** @type {any} */ fallback, /** @type {((err: unknown) => unknown) | undefined} */ onError = undefined) => {
   if (!M.plugin) return fallback;
-  try { const r = await call(cmd, arg); return r == null ? fallback : r; }
-  catch (e) { return fallback; }
+  try {
+    const r = await call(cmd, arg);
+    if (r != null) return r;
+    if (typeof onError === 'function') return onError(new Error(cmd + ' returned no result'));
+    return fallback;
+  } catch (e) {
+    if (typeof onError === 'function') return onError(e);
+    if (fallback && typeof fallback === 'object' && !Array.isArray(fallback)) {
+      const msg = e instanceof Error && e.message ? e.message : (cmd + ' failed');
+      if (Array.isArray(fallback.errors)) {
+        return { ...fallback, errors: [...fallback.errors, { slotId: '*', name: 'Plugin host', error: msg }] };
+      }
+      if ('ok' in fallback) return { ...fallback, ok: false, error: msg };
+    }
+    return fallback;
+  }
 };
-/** @typedef {{ type?: string; slotId?: string; paramId?: number; name?: string; value?: number; state?: string }} PluginHostEvent */
-/** @typedef {{ format?: string; path?: string; sampleRate?: number; bitDepth?: number; startBar?: number; endBar?: number; track?: number; normalize?: boolean; lufs?: number; stems?: boolean }} HostExportAudioOpts */
+/** @typedef {{ type?: string; slotId?: string; paramId?: number; name?: string; value?: number; state?: string; progress?: number; track?: number; slot?: number }} PluginHostEvent */
+/** @typedef {{ range?: string; from?: number; to?: number; fromBar?: number; toBar?: number; format?: string; rate?: number; tail?: number; mix?: boolean; stems?: boolean; bext?: boolean; stemsThroughMaster?: boolean }} HostExportAudioOpts */
 /** @type {Set<(ev: PluginHostEvent) => void>} */
 const pluginListeners = new Set();
 if (juce) {
@@ -1703,6 +1717,14 @@ M.host = {
   freezeSlot: (/** @type {number} */ track, /** @type {number} */ slot, isInstrument = false) => safeHostCall('host.freezeSlot', { track, slot, isInstrument: +isInstrument }, { ok: false, track, slot, error: 'Freezing a plug-in is not built yet' }),
   freezeTrack: (/** @type {number} */ track) => safeHostCall('host.freezeTrack', { track }, { ok: false, track, error: 'Freezing a plug-in is not built yet' }),
   exportAudio: (/** @type {HostExportAudioOpts | undefined} */ opts) => safeHostCall('host.exportAudio', opts || {}, { ok: false, error: 'Native offline export unavailable in browser' }),
+  cancelExport: () => safeHostCall('host.cancelExport', null, false),
+  captureStates: () => safeHostCall('host.captureStates', null, { refs: {}, plugins: {}, errors: [] },
+    (/** @type {unknown} */ e) => ({ refs: {}, plugins: {}, errors: [{ slotId: '*', name: 'Plugin host', error: e instanceof Error && e.message ? e.message : 'Host state capture failed' }] })),
+  loadStateBlob: (/** @type {string} */ ref) => safeHostCall('host.loadStateBlob', ref, ''),
+  saveStateBlob: (/** @type {string} */ b64) => safeHostCall('host.saveStateBlob', b64, ''),
+  markStateUntrusted: (/** @type {string[]} */ refs) => safeHostCall('host.markStateUntrusted', { refs }, { ok: true }),
+  heldStates: () => safeHostCall('host.heldStates', null, { untrusted: [], declined: [] }),
+  approveStates: (/** @type {string[]} */ refs, /** @type {boolean} */ allow) => safeHostCall('host.approveStates', { refs, allow: +!!allow }, { ok: true, allow: !!allow }),
 };
 M.io = {
   devices: () => safeHostCall('io.devices', null, { inputs: [], outputs: [], sampleRates: [44100, 48000, 96000], bufferSizes: [64, 128, 256, 512, 1024], config: null }),
@@ -2015,6 +2037,7 @@ M.ready = (async () => {
   }
   const [settings] = await Promise.all([call('settings'), lib]);
   heard(settings);
+  if (M.hosting) await stillHeld();
   if (studio) return M; // The studio supplies its own initial song and requested sound banks.
   // (the window was closed while something was looked at)
   if (juce) await call('backToOwn');
@@ -2022,6 +2045,13 @@ M.ready = (async () => {
   await refreshSamples();
   M.libraryLoaded = true;
   return M;
+  /** the plug-in states that a stranger's file brought before the app was closed are still not let in */
+  async function stillHeld() {
+    const { untrusted = [], declined = [] } = await M.host.heldStates();
+    const pending = M.pendingStateApproval ||= new Set(), no = M.declinedStateRefs ||= new Set();
+    for (const ref of declined) no.add(ref);
+    for (const ref of untrusted) if (!no.has(ref)) pending.add(ref);
+  }
   /** the engine's settings @param {any} settings */
   function heard(settings) {
     if (!settings || typeof settings !== 'object') throw new Error('the engine did not answer');

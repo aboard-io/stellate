@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-The Library is everything that comes with STELLATE: sounds, effects, songs, genres, racks, studios, pictures, lessons, scripts and this manual. A list at the left of the window has all of it, and [the map](#the-library-on-the-map) shows the same things as boxes. Rest the pointer on a name to hear it, and click it to load it.
+Open the Library at the left or on [the map](#the-library-on-the-map). Rest the pointer on a sound to hear it. Click to load it.
 
 ## Purpose
 
@@ -21,7 +21,7 @@ Table: The controls of the Library
 | **Search** | Text | Empty | Shows what has these words in its name, its kind or its description. |
 | Two waves | Button | None | **Find similar sounds**: to the chosen one, to a track, or to a sound file. |
 | Loudspeaker | On, off | On | **Auto-preview**: a name is heard when the pointer rests on it. |
-| A shelf | 11 shelves | None | Shows one kind of thing. |
+| A shelf | 13 shelves | None | Shows one kind of thing. |
 | Arrow, **Library** and the names after it | Button | None | Go back one step, to the shelves or to a group. |
 | Three dots on a name | Menu | None | What else can be done with it. |
 
@@ -35,10 +35,12 @@ Table: The shelves
 | **Songs** | Your songs, the demo songs, bands and scores: see [Taking scores apart](scores.md). |
 | **Genres** | Styles that the composer can write in: see [Genres](genres.md). |
 | **Racks** | Modular synthesizers: see [Racks](racks.md). |
+| **Room** | Instruments, machines and tape. |
 | **Studios** | Small instruments and desks: see [Studios and rooms](studios.md). |
 | **Pictures** | Scenes that move with a song: see [Video](video.md). |
 | **Learn** | All that teaches: pieces to follow along with, reading and playing, music theory by subject, styles, sounds and mixing. |
 | **Scripts** | Scripts in SPL that you can read and change. |
+| **Commands** | Actions by name. |
 | **Manual** | The chapters of this manual. |
 
 ## Finding a thing
@@ -185,7 +187,7 @@ To go to a thing on the map:
 
 The wheel of the mouse or a pinch also goes nearer and further, and a drag moves the map. To go straight to a thing, press / and type its name.
 
-To begin at a thing that you have in the Library, choose **Show on map** from its three dots. **Song** in the bar goes back to the song.
+To begin at a thing that you have in the Library, choose **Show on map** from its three dots. **Arrange** in the bar goes back to the song.
 
 To try a sound on a track:
 

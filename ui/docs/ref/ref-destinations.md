@@ -459,7 +459,7 @@ See also: [`mod.wire`](cmd-modulation.md#mod-wire), [`lane.add`](cmd-automation.
 
 ## INSERTS
 
-Moves the controls of the three inserts by number. What P1 does depends on the insert, and the pages of the inserts list them in this order.
+Controls the first three insert slots. What P1 does depends on the insert, and the pages of the inserts list them in this order.
 
 Table: Controls of INSERTS
 

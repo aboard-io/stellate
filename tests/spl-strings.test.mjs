@@ -29,6 +29,9 @@ let r = {name: "OSC 1", tip: "Two oscillators", keys: ["A", "B"]}
 assert.deepStrictEqual(found.sort(), ['@title Small room', 'design.control label= Bright', 'design.control tip= Turn it up', 'let title A title', 'map:tip Two oscillators', 'say Hello {name}'].sort());
 console.log('ok   says, tags, word keys and word lets are words; names and keys are not');
 
+assert.deepEqual(wordsOf('let tutorial = {title: "Club", steps: [{fact: "beat", after: [], goal: "club-kick-title"}]}','tutorials')
+  .map(([text])=>text),['Club']);
+
 const tmp = mkdtempSync(join(tmpdir(), 's88-strings-'));
 try {
   // refused: too long for its place, a placeholder dropped
@@ -41,8 +44,14 @@ try {
   run([tool, '--pseudo', join(tmp, 'spl')]);
   const out = run([join(root, 'tools/spl_catalog.mjs')], { S88_SPL: join(tmp, 'spl'), S88_WIPES: join(tmp, 'wipes'), S88_TRANSITIONS: join(tmp, 'transitions'), S88_BACKDROPS: join(tmp, 'backdrops'), S88_LOSS: join(tmp, 'loss'), S88_TUTORIALS: join(tmp, 'tutorials'), S88_SPL_CATALOG: join(tmp, 'cat/spl-catalog.js') });
   const cat = readFileSync(join(tmp, 'cat/spl-catalog.js'), 'utf8'), mine = readFileSync(join(root, 'ui/os/app/spl-catalog.js'), 'utf8');
-  assert(cat.includes('"[Hàlf špééd') && !cat.includes('"Half speed"'), 'the catalog carries the translated words');
-  assert(cat.includes('"title": "[Léft ~~]"') && !cat.includes('"title": "Left"'), 'and the wipes\' (ui/wipes, beside it)');
+  assert(cat.includes('"[Twélvé bàrš') && !cat.includes('"Twelve bars"'), 'the catalog carries the translated words');
+  assert(cat.includes('"about": "[Añšwér hàlf špééd') && !cat.includes('"about": "Answer half speed'), 'and the transitions\'');
+  // Course steps live in the translated script. The catalog only contains metadata.
+  const tape=readFileSync(join(tmp,'spl/studios/tape.spl'),'utf8');
+  assert(tape.includes('"[Hàlf špééd') && !tape.includes('"Half speed"'), 'the tape lesson carries the translated words');
+  assert(cat.includes('"title": "[Lùñàr Rélàý') && !cat.includes('"title": "Lunar Relay"'), 'the catalog carries the translated film title');
+  const drop=readFileSync(join(tmp,'tutorials/drop.spl'),'utf8');
+  assert(drop.includes('"club-drop-pulse-goal"') && !drop.includes('"A big drop"'), 'translate the lesson title and keep the Fluent key');
   const files = (/** @type {string} */ s) => s.split('\n').filter(l => /^window\.S88App\.(splFiles|splPaths) = /.test(l) || /^  "[a-z-]+\/[^"]+": "/.test(l)).join('\n');
   assert.strictEqual(files(cat), files(mine), 'the same scripts, by the same names, in the same folders');
   console.log('ok   pseudo-translated, every script reads and passes the catalog: ' + out.trim());

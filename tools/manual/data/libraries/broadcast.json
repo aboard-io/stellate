@@ -1,6 +1,6 @@
 {
  "about": "The broadcast library builds television titles on a motion scene: lettering, ribbons and slanted bands. Its moves are timed for a scene of four bars.",
- "intro": "Run `motion.new bars=4` before the first shape. A position is the center of a shape on a stage of 320 by 200 pixels, and a color is an entry of the palette, from 0 to 255. Time is counted in sixteenths of a bar, so the scene ends at 64.",
+ "intro": "Run `motion.new bars=4` before the first shape. Positions mark shape centers. Colors run from 0 to 255. Time is counted in sixteenths of a bar, so the scene ends at 64.",
  "guide": [
   "video",
   "pictures"
@@ -9,7 +9,7 @@
   "lettering": {
    "about": "Adds a line of text in a chosen typeface.",
    "errors": "`motion.add REFUSED` when the typeface has another name, or when there is no scene. Run `motion.new` first",
-   "example": "use \"broadcast\"\nmotion.new bars=4\nlettering(\"LIVE\", \"NEWS\", 160, 100, 24, 8)\nsay song.video.motion[0].shapes[0].text",
+   "example": "use \"broadcast\"\nmotion.new bars=4\nlettering(\"LIVE\", \"NEWS\", 160, 100, 24, 8)\nsay song.drawings.motion[0].shapes[0].text",
    "see": [
     "broadcast:headline",
     "broadcast:fittedline",
@@ -26,7 +26,7 @@
   },
   "headline": {
    "about": "Adds a line of text in the slanted drawn typeface, ITALIC.",
-   "example": "use \"broadcast\"\nmotion.new bars=4\nheadline(\"CITY REPORT\", 160, 100, 28, 8)\nlet shape = song.video.motion[0].shapes[0]\nsay f\"{shape.text}, face {shape.face}\"",
+   "example": "use \"broadcast\"\nmotion.new bars=4\nheadline(\"CITY REPORT\", 160, 100, 28, 8)\nlet shape = song.drawings.motion[0].shapes[0]\nsay f\"{shape.text}, face {shape.face}\"",
    "see": [
     "broadcast:lettering",
     "broadcast:fittedheadline"
@@ -48,7 +48,7 @@
     "delay": "(number) How long the shape waits before it moves, in sixteenths of a bar. It also leaves that much earlier",
     "length": "(number) How long each slide lasts, in sixteenths of a bar"
    },
-   "example": "use \"broadcast\"\nmotion.new bars=4\nheadline(\"NEWS 8\", 160, 100, 30, 8)\nsettle(160, 100, -300, 2, 5)\nfor k in song.video.motion[0].shapes[0].keys\n  say f\"{k.t}: {k.x}\"\nend",
+   "example": "use \"broadcast\"\nmotion.new bars=4\nheadline(\"NEWS 8\", 160, 100, 30, 8)\nsettle(160, 100, -300, 2, 5)\nfor k in song.drawings.motion[0].shapes[0].keys\n  say f\"{k.t}: {k.x}\"\nend",
    "see": [
     "neon:glide",
     "motion.ease"
@@ -63,7 +63,7 @@
     "y": "(whole number) The vertical position of the center, in pixels from the top edge",
     "speed": "(number) How long the bands take to slide in and out, in sixteenths of a bar"
    },
-   "example": "use \"broadcast\"\nmotion.new bars=4\nbands(160, 100, 80, 5, 5)\nfor shape in song.video.motion[0].shapes\n  say f\"{shape.kind} color {shape.col}, {len(shape.keys)} keys\"\nend",
+   "example": "use \"broadcast\"\nmotion.new bars=4\nbands(160, 100, 80, 5, 5)\nfor shape in song.drawings.motion[0].shapes\n  say f\"{shape.kind} color {shape.col}, {len(shape.keys)} keys\"\nend",
    "see": [
     "broadcast:ribbons",
     "broadcast:strap"
@@ -77,7 +77,7 @@
     "y": "(whole number) The vertical position of the center, in pixels from the top edge",
     "speed": "(number) How long the bands take to slide in and out, in sixteenths of a bar"
    },
-   "example": "use \"broadcast\"\nmotion.new bars=4\nribbons(60, 109, 53, 5)\nsay len(song.video.motion[0].shapes)",
+   "example": "use \"broadcast\"\nmotion.new bars=4\nribbons(60, 109, 53, 5)\nsay len(song.drawings.motion[0].shapes)",
    "see": [
     "broadcast:bands",
     "broadcast:strap"
@@ -92,7 +92,7 @@
     "x": "(whole number) The horizontal position of the center, in pixels from the left edge",
     "y": "(whole number) The vertical position of the center, in pixels from the top edge"
    },
-   "example": "use \"broadcast\"\nmotion.new bars=4\nstrap(160, 150, 240, 32, 3)\nsay song.video.motion[0].shapes[0].pts",
+   "example": "use \"broadcast\"\nmotion.new bars=4\nstrap(160, 150, 240, 32, 3)\nsay song.drawings.motion[0].shapes[0].pts",
    "see": [
     "broadcast:settle",
     "neon:paper"
@@ -110,7 +110,7 @@
     "ink": "(whole number) The color, an entry of the palette from 0 to 255"
    },
    "errors": "`motion.add REFUSED` when the width is outside 1 to 320 or the typeface has another name",
-   "example": "use \"broadcast\"\nmotion.new bars=4\nfittedline(\"EVENING REPORT\", \"NEWS\", 160, 150, 15, 180, 8)\nlet shape = song.video.motion[0].shapes[0]\nsay f\"{shape.text} in {shape.fit} pixels\"",
+   "example": "use \"broadcast\"\nmotion.new bars=4\nfittedline(\"EVENING REPORT\", \"NEWS\", 160, 150, 15, 180, 8)\nlet shape = song.drawings.motion[0].shapes[0]\nsay f\"{shape.text} in {shape.fit} pixels\"",
    "see": [
     "broadcast:lettering",
     "broadcast:fittedheadline"
@@ -126,7 +126,7 @@
     "size": "(whole number) The height of the letters in pixels, 1 to 400",
     "ink": "(whole number) The color, an entry of the palette from 0 to 255"
    },
-   "example": "use \"broadcast\"\nmotion.new bars=4\nfittedheadline(\"NEWS AT TEN\", 184, 110, 30, 188, 8)\nlet shape = song.video.motion[0].shapes[0]\nsay f\"{shape.text} in {shape.fit} pixels\"",
+   "example": "use \"broadcast\"\nmotion.new bars=4\nfittedheadline(\"NEWS AT TEN\", 184, 110, 30, 188, 8)\nlet shape = song.drawings.motion[0].shapes[0]\nsay f\"{shape.text} in {shape.fit} pixels\"",
    "see": [
     "broadcast:headline",
     "broadcast:fittedline"

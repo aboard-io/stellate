@@ -1,8 +1,8 @@
 # Tutorials
 
-A tutorial is a small card that stays on the page while the person works. It asks for one thing at a time, and the person does it with the real controls, on the open song. The card reads the song itself, so any way of doing a step counts. A step that is done stays done, also after Undo. What the step talks about has a ring round it when it is on the screen, and **Show me** goes there.
+A tutorial is a small card that stays on the page while the person works. It asks for one thing at a time, and the person does it with the real controls, on the open song. The card reads the song itself, so any way of doing a step counts. In classic lessons, a completed step stays done after Undo. The two club lessons instead check the current song before recommending another change. What the step talks about has a ring round it when it is on the screen, and **Show me** goes there.
 
-When a step is done, the thing the person did is marked in its own colour, on the beats, and the `recap` is read out and shown. The music finishes its round and is heard once more whole, 4 to 12 seconds, and the next step comes on a bar line. If nothing plays there is a short pause, long enough to read the `recap`. **Next** goes on at once and **Stay** stays. The card also waits while something is held, a menu is open, a name is being typed or the song is still being changed. [ending.js](../os/core/ending.js) says how long, and [done.js](../kit/done.js) draws the mark. The learning rooms use both.
+In a classic lesson, when a step is done, the thing the person did is marked in its own colour, on the beats, and the `recap` is read out and shown. The music finishes its round and is heard once more whole, 4 to 12 seconds, and the next step comes on a bar line. If nothing plays there is a short pause, long enough to read the `recap`. **Next** goes on at once and **Stay** stays. The card also waits while something is held, a menu is open, a name is being typed or the song is still being changed. [ending.js](../os/core/ending.js) says how long, and [done.js](../kit/done.js) draws the mark. The learning rooms use both.
 
 [The return](return.spl), [A big drop](drop.spl), [A much bigger drop](bigger.spl), [Acid house](acid.spl), [Rock](rock.spl), [Minuet](minuet.spl) and [One picture](mirror.spl) are the ones that ship. Each is in the Library, under Learn. [card.js](card.js) reads and shows them.
 
@@ -122,3 +122,13 @@ node tests/browser/run.mjs lessons-walk
 ```
 
 Commit the lists the first one writes. [lessons-walk.mjs](../../tests/browser/lessons-walk.mjs) does every step of the shipped lessons with the mouse: give a new one its steps there.
+
+
+## Goal-guided lessons
+
+See [creative goals](../../docs/CREATIVE-GOALS.md). Give every step a unique fact, an array of earlier facts it needs in `after`, one `do` gesture and a live check. The `goal`, `ask`, optional `why`, `recap` and `do.say` fields in these steps hold Fluent message IDs. Keep the text in the locale files. The map resolves the words for the receiving surface.
+
+The guide waits for the learner to choose the next change. A completed gesture can be heard again. The route is recalculated from current checks and remembered listening evidence. `anchor: [33, 4]` means MIDI note 33 starts on the first square and lasts at least four sixteenths.
+
+
+For a planned lesson like [Minuet](minuet.spl), supply `plans` and a `copy` prefix. Each plan lists fact IDs in the order a person tries them. A `{wait:"fact"}` entry records a suggestion that would be premature. Contrasting plans replace hand-coded `after` lists. The binder generates controls and editor locations for meter, listening, phrase copies and note examples. An example replaces the pattern from its first step onward, preserving earlier notes. Supply the five messages named `prefix-fact-goal`, `-why`, `-ask`, `-say` and `-recap` in Fluent. Test through `node tools/rehearse.mjs minuet`.

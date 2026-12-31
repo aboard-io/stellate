@@ -44,6 +44,15 @@ let genre = {
     player: "GAKUSO", level: 6,
   },
   style: {sound: "world", mix: "ANCIENT", glue: 1},
+  era: "LP, 1975",
+  space: {
+    ir: "forest-clearing", stage: "orchestra", size: 65, walls: 35, ear: 35, aspect: 68,
+  },
+  performer: {timing: "free", articulation: "breathy"},
+  qualities: {energy: [18, 35, 55, 65], space: 85, tension: 40, warmth: 62},
+  notation: {font: "leland", accidentals: "standard", repeats: "barline"},
+  canvas: {paper: "parchment", density: "sparse"},
+  performance: {mode: "wide", fours: false},
 }
 
 let reading = {

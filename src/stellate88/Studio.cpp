@@ -103,8 +103,11 @@ void Studio::handOver(std::unique_ptr<Snapshot> s) {
     s->hands = std::move(hands);
     hands.clear();
     auto attach = [&](int t, const PluginSlotSpec& spec, int insert = -1) {
-        // Instrument slots retain their document number, even alongside insert zero.
-        const auto id = "t" + std::to_string(t) + (insert < 0 ? ".inst" : ".p" + std::to_string(insert));
+        // Key hosted slots by their stable descriptor uid (never by track/insert position),
+        // falling back to legacy positional keys for older songs without uid.
+        const auto id = !spec.uid.empty()
+            ? spec.uid
+            : ("t" + std::to_string(t) + (insert < 0 ? ".inst" : ".p" + std::to_string(insert)));
         auto slot = resolvePlugin ? resolvePlugin(id, spec) : nullptr;
         if (!slot) {
             slot = std::make_shared<ExternalHostSlot>();

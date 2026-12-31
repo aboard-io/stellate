@@ -1,5 +1,5 @@
 {
- "about": "A VOICE operator sings the words of a pattern, with one to four singers. These commands choose who sings and how: the voice, the engine that makes it, the style, the vowels, the vibrato and the way the pitch moves.",
+ "about": "A VOICE operator sings the words of a pattern. Choose the engine, style, vowels, vibrato and pitch movement.",
  "intro": "The commands act on one VOICE operator of the selected sound. It is the selected operator, or else the first VOICE operator. `sound.put` can load a patch with one.\n\nThe commands that start with `voice.own` change the voice itself: the length of its throat, its range, its character. The first change copies the values of the voice type into the sound. `voice.type` puts the values of a type back, and `voice.keep` saves yours.\n\nThe words come from the notes: see [Words commands](cmd-words.md).",
  "guide": [
   "voices",

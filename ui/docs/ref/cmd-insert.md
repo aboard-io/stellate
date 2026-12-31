@@ -11,9 +11,9 @@ Say whose insert you mean in every command, even for the selected track:
 
 | Give | To act on |
 | --- | --- |
-| `t=2` | a track |
-| `t=0 pad=3` | one pad of a drum track |
-| `g=0` | a bus, or the Main strip with `g=-1` |
+| `track=2` | a track |
+| `track=0 pad=3` | one pad of a drum track |
+| `bus=0` | a bus, or the Main strip with `bus=-1` |
 | `loss=0` | one of the 4 loops |
 
 For `insert.` commands other than `insert.add`, give the `slot` too. The weather commands find their own insert. [The list of inserts](ref-inserts.md) shows what each one does and its settings.
@@ -72,7 +72,7 @@ Table: Arguments of grid.join
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | No |  |  | The track, counted from 0. |
 | `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the Main strip. |
-| `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
+| `pad` | whole number | No |  |  | The pad on the drum track, counted from 0. |
 | `from` | whole number | Yes |  |  | The cell that sends. Use -1 for the strip input. |
 | `to` | whole number | Yes |  |  | The cell that receives. Use -1 at both ends for Direct. |
 | `kind` | string | Yes |  |  | Choose all, lows, highs, loud, quiet, removed or listens. Choose nothing to silence an input. Choose none to break the join. |
@@ -116,7 +116,7 @@ Table: Arguments of grid.load
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | No |  |  | The track, counted from 0. |
 | `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the Main strip. |
-| `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
+| `pad` | whole number | No |  |  | The pad on the drum track, counted from 0. |
 | `data` | string or map | Yes |  |  | An object or JSON string with the inserts and joins of one grid. |
 
 ```spl alone
@@ -143,7 +143,7 @@ Table: Arguments of grid.move
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | No |  |  | The track, counted from 0. |
 | `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the Main strip. |
-| `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
+| `pad` | whole number | No |  |  | The pad on the drum track, counted from 0. |
 | `slot` | whole number | Yes |  |  | The position of the insert, counted from 0. |
 | `cell` | whole number | Yes |  |  | A place in the grid, from 0 to 14. |
 
@@ -174,7 +174,7 @@ Table: Arguments of grid.put
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | No |  |  | The track, counted from 0. |
 | `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the Main strip. |
-| `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
+| `pad` | whole number | No |  |  | The pad on the drum track, counted from 0. |
 | `cell` | whole number | Yes |  |  | A place in the grid, from 0 to 14. |
 | `type` | string | Yes |  |  | The name of an insert effect. |
 | `program` | whole number or map | No |  |  | For USER, the number of a music effect in the song or its compiled SPL program. |
@@ -205,13 +205,11 @@ Table: Arguments of insert.add
 | `track` | whole number | No |  |  | The track, counted from 0. |
 | `type` | string | Yes |  |  | The kind of insert, such as `"LIMITLAB"` or `"DELAYLAB"`. |
 | `slot` | whole number | No |  |  | The position of the insert, counted from 0. |
-| `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
+| `pad` | whole number | No |  |  | The pad on the drum track, counted from 0. |
 | `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the Main strip. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
 Errors: Choose a strip with an empty place.
-
-> **Note:** A pad cannot have a CHOPPER.
 
 ```spl alone
 insert.add track=2 type="DELAYLAB"
@@ -238,7 +236,7 @@ Table: Arguments of insert.bypass
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | No |  |  | The position of the insert, counted from 0. |
 | `track` | whole number | No |  |  | The track, counted from 0. |
-| `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
+| `pad` | whole number | No |  |  | The pad on the drum track, counted from 0. |
 | `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the Main strip. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
@@ -269,7 +267,7 @@ Table: Arguments of insert.copy
 | `track` | whole number | No |  |  | The track, counted from 0. |
 | `to` | whole number | No |  |  | The place for the copy, counted from 0. Without it, the copy goes after the last insert. |
 | `toTrack` | whole number | No |  |  | The track for the copy, counted from 0. Without it, the copy stays on the same track. |
-| `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
+| `pad` | whole number | No |  |  | The pad on the drum track, counted from 0. |
 | `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the Main strip. |
 
 ```spl alone
@@ -298,9 +296,9 @@ Table: Arguments of insert.duration
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | No |  |  | The track, counted from 0. |
-| `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
+| `pad` | whole number | No |  |  | The pad on the drum track, counted from 0. |
 | `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the Main strip. |
-| `slot` | whole number | Yes |  |  | The insert, counted from 0: 0, 1 or 2. |
+| `slot` | whole number | Yes |  |  | The insert, counted from 0. |
 | `value` | whole number | Yes |  |  | The length: a name such as `"1/8"`, `"1 beat"` or `"1 bar"`, or a number of steps from 1 to 16, where 4 steps are a beat. The value 0 sets the length in milliseconds with the LENGTH knob. |
 
 Needs: a TAPE LOOP insert, from `studio.put`.
@@ -335,7 +333,7 @@ Table: Arguments of insert.key
 | `slot` | whole number | No |  |  | The position of the insert, counted from 0. |
 | `track` | whole number | No |  |  | The track, counted from 0. |
 | `value` | whole number | Yes | 0 to the end of the list |  | The control sound. 0 is none, so the insert uses its own sound. The numbers from 1 are the other tracks, and the pads of drum tracks, in the order of the song. |
-| `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
+| `pad` | whole number | No |  |  | The pad on the drum track, counted from 0. |
 | `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the Main strip. |
 
 Needs: an insert that has a control input, such as Limitlab or Pitchlab.
@@ -367,7 +365,7 @@ Table: Arguments of insert.keyHp
 | `slot` | whole number | No |  |  | The position of the insert, counted from 0. |
 | `track` | whole number | No |  |  | The track, counted from 0. |
 | `value` | whole number | Yes |  |  | The strength of the filter, from 0 to 127. 0 is no filter. |
-| `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
+| `pad` | whole number | No |  |  | The pad on the drum track, counted from 0. |
 | `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the Main strip. |
 
 Needs: an insert with a control input that measures how loud the sound is, such as Limitlab.
@@ -397,7 +395,7 @@ Table: Arguments of insert.lab
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | No |  |  | The track, counted from 0. |
 | `slot` | whole number | Yes |  |  | The position of the insert, counted from 0. |
-| `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
+| `pad` | whole number | No |  |  | The pad on the drum track, counted from 0. |
 | `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the Main strip. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 | `type` | string | Yes |  |  | The kind of insert. |
@@ -470,7 +468,7 @@ Table: Arguments of insert.makeRoom
 | `key` | whole number | No |  |  | The track that needs the room, by its number. |
 | `keyPad` | whole number | No |  |  | One drum of that track, by its number, when it is a drum track. Without it, the lowest sounds of the whole kit set the dip. |
 
-Errors: The two tracks are the same. The message is Choose another track to make room for. All 3 places are full.
+Errors: The two tracks are the same. The message is Choose another track to make room for.
 
 ```spl alone
 insert.makeRoom track=2 key=0
@@ -498,7 +496,7 @@ Table: Arguments of insert.mix
 | `slot` | whole number | No |  |  | The position of the insert, counted from 0. |
 | `track` | whole number | No |  |  | The track, counted from 0. |
 | `value` | whole number | Yes |  |  | The amount in percent. At 0 the insert makes no change, and at 100 only the effect sounds. |
-| `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
+| `pad` | whole number | No |  |  | The pad on the drum track, counted from 0. |
 | `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the Main strip. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
@@ -529,7 +527,7 @@ Table: Arguments of insert.move
 | `track` | whole number | No |  |  | The track, counted from 0. |
 | `to` | whole number | No |  |  | The new place, counted from 0. Without it, the insert goes after the last one. |
 | `toTrack` | whole number | No |  |  | The new track, counted from 0. Without it, the insert stays on the same track. |
-| `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
+| `pad` | whole number | No |  |  | The pad on the drum track, counted from 0. |
 | `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the Main strip. |
 
 ```spl alone
@@ -540,7 +538,7 @@ insert.move track=2 slot=1 to=0
 
 ```result
 song.tracks[2].inserts[0].type: was "DELAYLAB", now "FUZZLAB"
-song.tracks[2].inserts[0].p length: was 213, now 160
+song.tracks[2].inserts[0].p length: was 229, now 160
 song.tracks[2].inserts[0].mix: was 14, now 65
 song.tracks[2].inserts[1].type: was "FUZZLAB", now "DELAYLAB"
 and 2 more changes
@@ -564,7 +562,7 @@ Table: Arguments of insert.param
 | `slot` | whole number | No |  |  | The position of the insert, counted from 0. |
 | `track` | whole number | No |  |  | The track, counted from 0. |
 | `value` | number | Yes | depends on the setting |  | The value. Most settings go from 0 to 100. A setting that is a list of choices takes the place in the list, counted from 0. |
-| `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
+| `pad` | whole number | No |  |  | The pad on the drum track, counted from 0. |
 | `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the Main strip. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
@@ -624,7 +622,7 @@ Table: Arguments of insert.prog
 | `slot` | whole number | No |  |  | The position of the insert, counted from 0. |
 | `track` | whole number | No |  |  | The track, counted from 0. |
 | `value` | whole number | Yes |  |  | The design in the song, counted from 0. The value -1 is none, and the sound goes through with no change. |
-| `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
+| `pad` | whole number | No |  |  | The pad on the drum track, counted from 0. |
 | `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the Main strip. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
@@ -663,7 +661,7 @@ Table: Arguments of insert.program
 
 Needs: a design that is a working music effect. Changes: the inserts, and the programs of the song when `prog` is a map.
 
-Errors: `insert.program REFUSED` when no track, bus or loop is named, the program is not a music effect, all 3 places are full, or the song holds 64 programs.
+Errors: `insert.program REFUSED` when no track, bus or loop is named, the program is not a music effect, or the song holds 64 programs.
 
 ```spl alone
 design.new factory=0
@@ -692,7 +690,7 @@ Table: Arguments of insert.remove
 | `slot` | whole number | No |  |  | The position of the insert, counted from 0. |
 | `track` | whole number | No |  |  | The track, counted from 0. |
 | `keep` | true or false | No |  |  | `true` leaves the place empty, so the inserts after it stay where they are. Without it, they move up. |
-| `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
+| `pad` | whole number | No |  |  | The pad on the drum track, counted from 0. |
 | `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the Main strip. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
@@ -721,7 +719,7 @@ Table: Arguments of insert.reset
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | No |  |  | The position of the insert, counted from 0. |
 | `track` | whole number | No |  |  | The track, counted from 0. |
-| `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
+| `pad` | whole number | No |  |  | The pad on the drum track, counted from 0. |
 | `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the Main strip. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
@@ -753,7 +751,7 @@ Table: Arguments of insert.row
 | `slot` | whole number | No |  |  | The position of the insert, counted from 0. |
 | `track` | whole number | No |  |  | The track, counted from 0. |
 | `value` | string | Yes |  |  | Up to sixteen steps separated by spaces. A dot gives a rest. |
-| `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
+| `pad` | whole number | No |  |  | The pad on the drum track, counted from 0. |
 | `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the Main strip. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 
@@ -784,7 +782,7 @@ Table: Arguments of insert.send
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | No |  |  | The track, counted from 0. |
 | `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the Main strip. |
-| `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
+| `pad` | whole number | No |  |  | The pad on the drum track, counted from 0. |
 | `slot` | whole number | Yes |  |  | The position of the insert, counted from 0. |
 | `send` | whole number | No |  |  | 0 always, 1 loud notes, 2 on a trigger, 3 hold. |
 | `threshold` | number | No |  |  | How loud a note must be to enter, in dB. |
@@ -821,7 +819,7 @@ Table: Arguments of insert.type
 | `slot` | whole number | No |  |  | The position of the insert, counted from 0. |
 | `track` | whole number | No |  |  | The track, counted from 0. |
 | `value` | whole number or string | Yes |  |  | The new kind, by name or by its place in the list, counted from 0. |
-| `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
+| `pad` | whole number | No |  |  | The pad on the drum track, counted from 0. |
 | `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the Main strip. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |
 

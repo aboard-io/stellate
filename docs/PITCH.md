@@ -1,47 +1,27 @@
 # Putting a performance in tune
 
-Two tools share one ear.
+- [Pitchlab](../ui/docs/pitchlab.md) adjusts a voice as it plays.
+- [Sung notes](../ui/docs/sung-notes.md) lets you move individual notes in a recording. It keeps the original take.
 
-- **PITCH FIX** is an effect. It listens to a voice or one instrument as it plays and moves it to the nearest right note, at once. Slow, nobody notices. At once, it is the hard, stepped sound of a robot.
-- **Sung notes** is an editor. It finds the notes in a recording, draws each on the piano grid, and lets you move them by hand like any other notes. The recording is never changed.
-
-Both are for one note at a time: a voice, a flute, a bass, a cello line. A chord is refused with a sentence that says so. Taking a chord apart is a later step and nothing here claims it.
+Use a single melody. Overlapping notes can make the pitch hard to detect.
 
 `sungFind` answers with `chords`, 0 to 1. Over .5 is where a page should refuse it. In 68 recordings of single notes, one was over. In 100 of real chords, nine were under. A bare fifth or octave can pass as one low note. Notes that ring over each other for a second count as a chord, and a short overlap does not. The effect cannot ask: it moves a chord as one sound where it repeats, and leaves the rest as it came.
 
 ## The ear (`Pitch.h`, `Pitch.cpp`)
 
-It answers, every 5 ms or so: the frequency, how sure it is, and whether there is a pitch at all. Range 50 to 1,600 Hz. It must not jump an octave on a breathy or creaky voice, must call S, T, breath and room noise unpitched, and must be within 3 cents on a steady tone at any level down to -50 dBFS.
+About every 5 ms the detector estimates frequency and confidence. It also flags sounds without a clear pitch.
 
 There are two readers of the same frames. The live one decides now, for the effect. The other sees the whole recording and picks the best path through it (Viterbi), for the editor.
 
 ## PITCH FIX, the effect
 
-It goes on a track, a send or a rack like any other insert, and a rack module comes with it.
+For live correction, add **Pitchlab** to the track in **FX**. Try **Gentle tune** on a single singer. The gray line shows the input pitch and the bright line shows the target.
 
-| Setting | What it does |
-| --- | --- |
-| KEY, SCALE | the notes allowed: the song's key by itself, or one you choose, or all twelve. The song's tuning is respected |
-| FOLLOW | instead of a scale, the notes played on another track |
-| SPEED | how fast a note is pulled in, 0 to 400 ms. 0 is the robot |
-| AMOUNT (Strength on its face) | how far: all the way, or part of it |
-| EASE | leaves long notes more of their own movement. The middle of the note is still brought to pitch |
-| FORMANT | moves the size of the throat, apart from the pitch, 12 semitones either way. 0 keeps the singer the singer |
-| SINGING NOW | for singing through it. OFF is for a recording. HIGH, MIDDLE and LOW VOICE say how low the voice goes |
-| MIX | dry against fixed, lined up in time |
+- Set **Speed** to change how quickly the note moves toward the target.
+- Raise **Keep slides** to preserve more of the singer’s movement.
+- Adjust **Mix** to compare the original and corrected sounds.
 
-Its words, presets and picture are in `ui/spl/effects/pitch/pitch-fix.spl`, and its face is the shared one. The engine reports the note it heard and the note it gave (`src/stellate88/Taps.h`, the fifth kind), and the face says Live only where the engine does.
-
-| SINGING NOW | Lowest note | Late by |
-| --- | --- | --- |
-| OFF | 50 Hz | 55 ms |
-| HIGH VOICE | 160 Hz | 6.4 ms |
-| MIDDLE VOICE | 100 Hz | 10.1 ms |
-| LOW VOICE | 70 Hz | 14.4 ms |
-
-A live voice is late by one period of its lowest note and no more. OFF uses the longer wait to look ahead: a jump or a gap of up to 15 ms is taken for a flaw in the voice and passed over. Changing SINGING NOW is silent for 10 ms.
-
-It reports its delay to the mixer, so the track stays in time. What is unpitched passes as it came. In tune already and with nothing to move, it does not colour the sound. No allocation, lock or file on the audio thread. It must not click when a note, a setting or voicing changes.
+In SPL, run `insert.add track=0 type="PITCHLAB"` to put the effect on the first track.
 
 ## Sung notes, the editor
 

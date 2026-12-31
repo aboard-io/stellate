@@ -374,26 +374,33 @@ int main(int argc,char **argv) {
         CHECK(NSEqualRects(v.frame,parent.bounds));
         core.prepareToPlay(48000,128);
         auto read=[&]() -> auto& {return core.lab->read(core.params);};
+        // By name: a bank grows, and its numbers move.
+        auto named=[&](const char *name) {
+            const auto &all=core.is.presets;
+            const auto at=std::find(all.begin(),all.end(),name);
+            if(at==all.end()) { std::cerr<<"No preset "<<name<<"\n"; std::exit(1); }
+            return int(at-all.begin());
+        };
         CHECK(core.tailSamples()==4*48000);
-        core.pick(171);
+        core.pick(named("Verb · Small room"));
         read();
-        core.pick(175);
+        core.pick(named("Verb · Dub spring"));
         auto &space=read();
         CHECK(core.lab->active[0]->madeFor(space,*core.lab->slots[core.lab->front].graph->song));
-        core.pick(171);
+        core.pick(named("Verb · Small room"));
         read();
-        for(int i=2;i<=7;++i) core.params[i]->setValue(core.is.stands[175][i]);
+        for(int i=2;i<=7;++i) core.params[i]->setValue(core.is.stands[size_t(named("Verb · Dub spring"))][i]);
         core.timerCallback();
         auto &changed=read();
         CHECK(core.lab->active[0]->madeFor(changed,*core.lab->slots[core.lab->front].graph->song));
-        core.pick(65);
+        core.pick(named("Fuzz · Warm the take"));
         read();
         core.params[Grid::address(0,50)]->setValue(.8f);
         auto &fuzz=read();
         CHECK(fuzz.type==s88::INS_FUZZLAB && fuzz.p[157]==80 &&
               core.lab->active[0]->madeFor(fuzz,*core.lab->graph().song));
         {
-            core.pick(24);
+            core.pick(named("Filter · Open sweep"));
             auto pair=Json::parse(core.songText());
             auto &strip=pair.find("tracks")->at(0);
             auto &slots=*strip.find("inserts");

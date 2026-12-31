@@ -155,21 +155,7 @@ To the left of its middle, the control turns the movement upside down. **More** 
 
 ## Shaping each note with an envelope
 
-An envelope is a shape that runs once for each note. Every voice of a sound has one for its loudness, the filter has one, and a sound has one that is free to move anything.
-
-To make a plucked sound:
-
-1. Open the instrument tab of the track, and press **All settings**.
-2. Press the name **Envelope** in the box **Shape**.
-   Its settings appear under the drawing.
-3. Drag **Attack** to the left.
-   The note starts at once.
-4. Drag **Sustain** down to 0.
-   The note fades even while the key is held.
-5. Drag **Sweep** to the right in the box **Filter**.
-   The filter opens at the start of each note and closes again.
-
-The box **Envelopes** has the same shapes, one for each voice, and the free one. Press the kind of one, such as **ADSR**, to choose another. There are also ready shapes, and a line that you draw with up to 16 points: see [Envelopes](envelopes.md).
+An envelope is a shape that runs once for each note. Every voice of a sound has one for its loudness, the filter has one (set its depth with **Sweep**), and a sound has one that is free to move anything. Open the instrument tab, press **All settings**, and use **Envelope** in **Shape** or **Envelopes** to drag points or choose another kind: see [Envelopes](envelopes.md).
 
 ## In SPL
 

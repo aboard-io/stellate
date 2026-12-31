@@ -3100,7 +3100,8 @@
       "genre"
     ],
     "band.newSong": [
-      "genre"
+      "genre",
+      "whole"
     ],
     "band.pick": [
       "name"
@@ -4483,6 +4484,7 @@
     "design.genre.member": [
       "member",
       "sound",
+      "pin",
       "who",
       "look",
       "trim",
@@ -4639,6 +4641,10 @@
     "design.genre.sec.pick": [
       "section"
     ],
+    "design.genre.sec.player": [
+      "section",
+      "seat"
+    ],
     "design.genre.sec.prog": [
       "section",
       "value"
@@ -4715,7 +4721,17 @@
     ],
     "design.genre.tune.length": [
       "part",
-      "theme"
+      "theme",
+      "bars"
+    ],
+    "design.genre.tune.note": [
+      "part",
+      "theme",
+      "step",
+      "step",
+      "pitch",
+      "length",
+      "erase"
     ],
     "design.genre.tune.remove": [
       "part",
@@ -4746,7 +4762,8 @@
       "amount",
       "weight",
       "text",
-      "name"
+      "name",
+      "section"
     ],
     "design.genre.var.kind": [
       "track",
@@ -6077,6 +6094,45 @@
       "by",
       "track"
     ],
+    "intel.canvas": [
+      "paper",
+      "density"
+    ],
+    "intel.era": [
+      "value"
+    ],
+    "intel.ir": [
+      "value",
+      "mix",
+      "track"
+    ],
+    "intel.notation": [
+      "font",
+      "accidentals",
+      "repeats"
+    ],
+    "intel.performance": [
+      "mode",
+      "fours",
+      "tap_bars"
+    ],
+    "intel.performer": [
+      "profile",
+      "amount",
+      "ornament",
+      "timing",
+      "articulation"
+    ],
+    "intel.room": [
+      "value"
+    ],
+    "intel.show": [],
+    "intel.vocal": [
+      "style",
+      "breath",
+      "vibrato",
+      "register"
+    ],
     "io.bus.add": [
       "way",
       "name",
@@ -6172,6 +6228,14 @@
       "tap",
       "velocity",
       "own"
+    ],
+    "lab.list": [],
+    "lab.put": [
+      "type",
+      "track",
+      "ir",
+      "mix",
+      "main"
     ],
     "lane.add": [
       "target"
@@ -9620,6 +9684,31 @@
       "progression",
       "k"
     ],
+    "shapes.choose": [
+      "control",
+      "value"
+    ],
+    "shapes.clear": [],
+    "shapes.keep": [
+      "track"
+    ],
+    "shapes.play": [
+      "track"
+    ],
+    "shapes.put": [
+      "value"
+    ],
+    "shapes.set": [
+      "control",
+      "value"
+    ],
+    "shapes.stop": [],
+    "shapes.vary": [],
+    "shapes.vertex": [
+      "shape",
+      "index",
+      "on"
+    ],
     "signs.across": [
       "sign",
       "by"
@@ -9730,6 +9819,9 @@
     "song.line": [
       "text",
       "name"
+    ],
+    "song.lineExplain": [
+      "text"
     ],
     "song.load": [
       "song",
