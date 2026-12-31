@@ -117,7 +117,7 @@ const w = /** @type {any} */ (self);
 try { w.importScripts('faults.js'); } catch { /* it works without it */ }
 w.importScripts('fit-notes.js?3');
 const worker = answers(
-  () => { w.importScripts('s88fit.js?6'); return w.S88Fit({ locateFile: () => 's88fit.wasm?7' }); },
+  () => { w.importScripts('s88fit.js?7'); return w.S88Fit({ locateFile: () => 's88fit.wasm?8' }); },
   () => { w.importScripts('s88fit-drums.js'); return w.S88FitDrums({ locateFile: () => 's88fit-drums.wasm' }); }
 );
 w.onmessage = async ({ data: { id, ask, ...rest } }) => {

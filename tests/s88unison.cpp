@@ -20,7 +20,7 @@ std::string copies(int n, int detune) { return ",\"unison\":" + std::to_string(n
 Out play(const std::string& ops, const std::vector<int>& notes, double secs, int width, bool simd = true, int cards = 0) {
     Studio st;
     st.prepare(SR, BL);
-    st.setSong("{\"v\":4,\"bpm\":120,\"master\":60,\"limits\":{},\"tracks\":[{\"mode\":0,\"level\":80,\"patch\":{\"algo\":11,\"filter\":0,\"slop\":" + std::to_string(cards) + ",\"width\":" + std::to_string(width) + ",\"ops\":["
+    st.setSong("{\"v\":5,\"bpm\":120,\"master\":60,\"limits\":{},\"tracks\":[{\"mode\":0,\"level\":80,\"patch\":{\"algo\":11,\"filter\":0,\"slop\":" + std::to_string(cards) + ",\"width\":" + std::to_string(width) + ",\"ops\":["
         + ops + "]},\"patterns\":[{\"len\":16,\"notes\":[]}]}],\"mix\":{\"limiter\":0,\"glue\":0,\"tape\":0,\"monoBass\":0,\"comp\":0}}");
     st.engine().setSimd(simd);
     std::vector<float> L(BL), R(BL);

@@ -12,16 +12,13 @@
 let data = {
   name: "CLAIR DE LUNE", bpm: 64, key: 1, scale: "MAJOR", id: "score-debussy-clair-de-lune",
   mix: {glue: 30, tape: 20}, meter: {"num": 9, den: 8},
-  fx: [
-    {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
-    {"type": "VERBLAB", p: [
+  buses: [{name: "Verblab", color: "TEAL", level: 62, inserts: [{mix: 100, "type": "VERBLAB", p: [
       50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
       47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
       0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
       42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
       100, 88.37209, 16, 75, 0, 0
-    ], ret: 62, sync: 0},
-  ],
+    ], sync: 0}]}],
   prog: {text: "Db Gbm Gb Fm7 Bbm7 Ebm7 Ab7 Ebm7 Ab7 Eb Ebm7 F7 Bbm7 Gb Bb Bbm7 Ab7", bars: 1},
   play: {
     amount: 50,
@@ -187,7 +184,7 @@ data.sections = [
 
 # ---- 1 RIGHT HAND
 let right_hand = {
-  name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, sends: [0, 0, 26], follow: "OFF",
+  name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 74, sends: [26], follow: "OFF",
 }
 right_hand.patterns = [
   {name: "1-8", "len": 144, notes: [
@@ -389,7 +386,7 @@ right_hand.patterns = [
 ]
 
 # ---- 2 LEFT HAND
-let left_hand = {name: "LEFT HAND", mode: "POLY", color: "SKY", follow: "OFF", playsInto: "RIGHT HAND"}
+let left_hand = {name: "LEFT HAND", mode: "POLY", sends: [0], color: "SKY", follow: "OFF", playsInto: "RIGHT HAND"}
 left_hand.patterns = [
   {name: "1-8", "len": 144, notes: [
     [2, "F4", 16, 38], [2, "G#4", 16, 38],

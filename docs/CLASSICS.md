@@ -343,7 +343,7 @@ answer, each two band-passes a little apart, and what is above 5 kHz in a voice 
 | A whistle at each band opens its own band most | 10 of 10 |
 | MIC silent | nothing is let through |
 
-**What they cost**, in wasm, six keys held, track and master and all, the best of forty quarter seconds, three times over: CHANDELIER 12.6 to 13.2 % of one core, 15.6 to 17.9 with
+**What they cost**, in wasm, six keys held, track and Main strip and all, the best of forty quarter seconds, three times over: CHANDELIER 12.6 to 13.2 % of one core, 15.6 to 17.9 with
 the third oscillator bending the filter at audio rate, 6.5 with all eighteen on one key. QUINTET is 12.0 to 14.5 on the same machine. Each sounding voice of any rack costs more than 1 % before its circuit does anything.
 
 Those are from before the ladder was made cheaper. It now has one division a stage, and when oscillator 3 bends only the filter, a block's corners are worked out side by side.

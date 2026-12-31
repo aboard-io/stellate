@@ -1,6 +1,7 @@
 // node plugins/export-map.mjs BUILD/plugin_data > ui/os/export/parts.js
 // Ship the stable addresses, scales and factory bank inventory used by the set writers.
 import fs from 'node:fs';
+import {gridAddress} from './shared.mjs';
 const folder = process.argv[2];
 if (!folder) throw Error('Supply the baked plug-in data directory');
 const catalog = JSON.parse(fs.readFileSync('plugins/catalog.json','utf8'));
@@ -30,7 +31,7 @@ const cubes=JSON.parse(fs.readFileSync(folder+'/sampler/page/tables.json','utf8'
 /** @type {Record<string,PlugParam[]>} */
 const sheets=JSON.parse(fs.readFileSync(folder+'/effects-grid/plugin.json','utf8')).sheet.effects;
 const macros=Object.fromEntries(Object.entries(sheets).map(([type,qs])=>[type,
-  Object.fromEntries(qs.filter(q=>q.slot!=null && (type==='LOOPLAB' || q.slot<6 || q.slot===8 || (type==='FUZZLAB'&&q.slot===157)))
+  Object.fromEntries(qs.filter(q=>gridAddress(type,q.slot))
     .map(q=>[q.key?.replace(/^control\./,''),'p'+q.slot]))]));
 const bank={macros,count:samples.length,samples:[...new Set(samples.flatMap(s=>[s.name,s.group || s.name]))],tables:cubes.map(t=>t.name)};
 console.log('globalThis.S88PluginBank = '+JSON.stringify(bank)+';');

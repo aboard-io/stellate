@@ -33,11 +33,11 @@ constexpr double SR = 48000;
 std::string song(const std::string& patch, double bpm = 125) {
     char b[64];
     std::snprintf(b, sizeof b, "%g", bpm);
-    return std::string("{\"v\":3,\"name\":\"T\",\"bpm\":") + b + ",\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,"
+    return std::string("{\"v\":5,\"name\":\"T\",\"bpm\":") + b + ",\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,"
            "\"mix\":{\"arbiter\":0,\"comp\":0,\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0},\"machine\":{\"dac\":\"CLEAN\"},"
            "\"tracks\":[{\"name\":\"A\",\"mode\":0,\"level\":100,\"pan\":0,\"human\":0,\"follow\":\"OFF\",\"patch\":" + patch +
            ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]}],\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],"
-           "\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
+           "\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"buses\":[]}";
 }
 // a patch: its operators (a JSON list) and its chip ("" none)
 std::string patch(const std::string& ops, const std::string& chip) {
@@ -345,9 +345,9 @@ int main() {
                 return std::string("{\"name\":\"") + name + "\",\"mode\":0,\"level\":100,\"pan\":0,\"human\":0,\"follow\":\"OFF\"" + (bus ? ",\"console\":1" : "") +
                        ",\"patch\":" + patch(a, "{\"voice\":[1],\"mix\":1}") + ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]}";
             };
-            const std::string s = "{\"v\":3,\"name\":\"T\",\"bpm\":125,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,"
+            const std::string s = "{\"v\":5,\"name\":\"T\",\"bpm\":125,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,"
                 "\"mix\":{\"arbiter\":0,\"comp\":0,\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0},\"machine\":{\"dac\":\"CLEAN\"},\"tracks\":[" + tr("A") + "," + tr("B") +
-                "],\"scenes\":[{\"id\":\"s1\",\"pats\":[0,0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
+                "],\"scenes\":[{\"id\":\"s1\",\"pats\":[0,0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"buses\":[]}";
             Studio st;
             st.prepare(SR, 256);
             st.setSong(s);

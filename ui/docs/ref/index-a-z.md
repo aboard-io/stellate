@@ -119,6 +119,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [ADVANCE NOTICE](ref-inserts.md#advance-notice), Insert effects
 - [Aging a track](../aging.md#aging-a-track), Aging and loss
 - [Aging and loss](../aging.md)
+- [Aim a moving camera](../room.md#aim-a-moving-camera), Machines in the Room
 - [AMP](ref-destinations.md#amp), Modulation destinations
 - [An acid line](../acid.md)
 - [An echo made of notes](../spl-cookbook.md#an-echo-made-of-notes), Recipes
@@ -452,7 +453,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Finding the notes](../sung-notes.md#finding-the-notes), Putting a voice in tune
 - [Finding what moves](../scores.md#finding-what-moves), Taking scores apart
 - [Finish the mix](../reference.md)
-- [Finishing on the master](../mixing.md#finishing-on-the-master), Mixing
+- [Finishing on the Main strip](../mixing.md#finishing-on-the-main-strip), Mixing
 - [Fitting reports](../engineering.md#fitting-reports), Engineering notes
 - [FM](ref-operators.md#fm), Operators
 - [FM](ref-wavetables.md#fm), Wave cubes
@@ -502,6 +503,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Give the tutorial its steps](../spl-errors.md#give-the-tutorial-its-steps), Error messages
 - [Give the tutorial its X](../spl-errors.md#give-the-tutorial-its-x), Error messages
 - [Giving a part of a rack its own bus](../mixing.md#giving-a-part-of-a-rack-its-own-bus), Mixing
+- [Giving a tap its own sound](../delaylab.md#giving-a-tap-its-own-sound), Delaylab
 - [Giving an effect a picture](../pictures.md#giving-an-effect-a-picture), Pictures
 - [Giving the parts to other instruments](../scores.md#giving-the-parts-to-other-instruments), Taking scores apart
 - [Glossary](../glossary.md)
@@ -684,6 +686,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Machine Builder](../racks.md#machine-builder), Modular racks
 - [Machine Builder commands](cmd-builder.md)
 - [Machines in the Room](../room.md)
+- [Main strip](../song-format.md#main-strip), The song format
 - [Make a beat turn against the bar](../builder.md#make-a-beat-turn-against-the-bar), Machine Builder
 - [Make a quiet note speak](../builder.md#make-a-quiet-note-speak), Machine Builder
 - [Make room for the kick](../spl-cookbook.md#make-room-for-the-kick), Recipes
@@ -727,7 +730,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Maps](../spl-types.md#maps), Types and values
 - [Maps](../spl.md#maps), SPL, a tour
 - [Marbles](../studios.md#marbles), Studios and rooms
-- [Master strip](../song-format.md#master-strip), The song format
 - [Measure loudness](../reference.md#measure-loudness), Finish the mix
 - [Measuring which distances fit](../scores.md#measuring-which-distances-fit), Taking scores apart
 - [Melody](../theory.md#melody), Music of the world
@@ -974,6 +976,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Random numbers](../spl-evaluation.md#random-numbers), How a script runs
 - [Read an effect layout](../spl-modules.md#read-an-effect-layout), Modules
 - [Read the result](../model-recording.md#read-the-result), Model a recording
+- [Read the ring](../looplab.md#read-the-ring), Looplab
 - [Read the tone](../reference.md#read-the-tone), Finish the mix
 - [Reading a cube another way](../cubes.md#reading-a-cube-another-way), Wave cubes
 - [Reading a drawing](../effects.md#reading-a-drawing), The effect block
@@ -1069,6 +1072,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Session](ref-repl.md#session), REPL commands
 - [Set the filter](../acid.md#set-the-filter), An acid line
 - [Set the journey](../night-train.md#set-the-journey), Night train
+- [Set the length](../looplab.md#set-the-length), Looplab
 - [Set the levels of all tracks](../spl-cookbook.md#set-the-levels-of-all-tracks), Recipes
 - [Set the tempo source](../midi-setup.md#set-the-tempo-source), MIDI setup
 - [Set the tree](../tree.md#set-the-tree), A tree in four seasons
@@ -1334,6 +1338,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The menu of the song](../files.md#the-menu-of-the-song), Songs and files
 - [The mixer](../mixing.md#the-mixer), Mixing
 - [The model-bank library](lib-model-bank.md)
+- [The model-percussion library](lib-model-percussion.md)
+- [The model-strings library](lib-model-strings.md)
 - [The modlab library](lib-modlab.md)
 - [The monos library](lib-monos.md)
 - [The motif-ops library](lib-motif-ops.md)

@@ -42,7 +42,7 @@ if (!rate) {
     engine.HEAPU8.set(bytes, p);
     return p;
   };
-  const name = put('setSong'), args = put(JSON.stringify([{ v: 4, tracks: [{ patch, mode: 0 }] }]));
+  const name = put('setSong'), args = put(JSON.stringify([{ v: 5, tracks: [{ patch, mode: 0 }] }]));
   assert.ok(JSON.parse(engine.UTF8ToString(engine._s88_call(name, args))));
   engine._free(name);
   engine._free(args);

@@ -148,7 +148,7 @@ test('12 alternate sounds normalize both fields',()=>{
   const p=patch('Upright piano, model');p.instrument.controls.ring=100;
   const s=structuredClone(M.song);s.tracks[0].sounds=[{patch:p,kit:[p]}];
   const before=M.song;
-  const migrate=()=>w.S88Schema.migrate(s);
+  const migrate=()=>w.S88Schema.readSong(s);
   assert.throws(migrate,/ring.*5.*95/);
   assert.equal(M.loadSong(s),false);
   assert.equal(M.song,before);

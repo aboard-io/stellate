@@ -704,14 +704,17 @@ function press(x) {
   return take(B.get(x.id), /^manual\./.test(x.id) ? 'lib/manual/' + x.id.slice(7) : '');
 }
 
-/** X is chosen from outside, or nothing is */
+/** X is chosen from outside, or nothing is @param {{ id: string } | null} x */
 function put(x) {
   if (x) return open(x.id);
   B.stop();
   if (!chosen && !/^lib\/manual\//.test(node)) return;
+  toList(view?.path.at(-2)?.id || ROOT);
+}
+/** @param {string} folder one of its lists, with nothing chosen in it */
+function toList(folder) {
   chosen = null;
   reaching++;
-  const folder = view?.path.at(-2)?.id || ROOT;
   setNode(folder);
   view?.go(folder, true);
   draw();
@@ -785,6 +788,15 @@ function close() {
 /** a wide window has it from the start, and nobody has asked for it: its columns and what they list come at the first touch of it, or
  *  when the page is at rest */
 const wanted = () => Promise.race([W.S88Loading.quiet(), ...['pointerover', 'focusin'].map(kind => new Promise(r => el.addEventListener(kind, r, { once: true })))]);
+/** What it was opened for is chosen: it goes from over a view. Beside the song it stands at its first list again. */
+function finish() {
+  if (shut) return;
+  if (document.body.classList.contains('library-over')) return close();
+  leaveNear(false);
+  field.value = words = '';
+  toList(ROOT);
+  page.room();
+}
 /** it is on the page, with the lists as they were */
 function appear() {
   shut = false;
@@ -896,7 +908,7 @@ function anew() {
 
 name();
 return {
-  el, open, appear, close, put, get width() { return el.clientWidth; },
+  el, open, appear, close, finish, put, get width() { return el.clientWidth; },
   /** its place has a size, or another one */
   fit() { if (!shut) view?.update(node); },
   /** the sounds like one: { id }, { t }, { t, pad }, { t, clip } or { file } */

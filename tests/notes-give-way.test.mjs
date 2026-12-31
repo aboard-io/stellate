@@ -15,7 +15,7 @@ const named = n => { const p = (all.patches || all).find(q => q.name === n); ass
 async function play(patch, notes, secs) {
   const e = await offline(RATE), x = new Float32Array(Math.floor(secs * RATE / 128) * 128);
   e.call('setSong', JSON.stringify({
-    v: 4, name: 'T', bpm: 160, seed: 7, tracks: [{ name: 'P', mode: 0, level: 74, patch, patterns: [{ name: 'A', len: 128, notes: notes.map(([s, n, l]) => ({ s, n, l, v: 60 })) }] }],
+    v: 5, name: 'T', bpm: 160, seed: 7, tracks: [{ name: 'P', mode: 0, level: 74, patch, patterns: [{ name: 'A', len: 128, notes: notes.map(([s, n, l]) => ({ s, n, l, v: 60 })) }] }],
     scenes: [{ id: 's', name: 'S', pats: [0] }], sections: [{ scene: 's', bars: 8 }],
   }));
   e.call('transport', { mode: 'SONG' }); e.call('play');

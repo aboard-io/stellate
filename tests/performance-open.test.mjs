@@ -7,7 +7,7 @@ test('a drum key before Play draws from the opened song on every track', async (
   const patch = { filter: 0, ops: [{ type: 'DRUM', wave: 2 }] };
   const tracks = [1, 2].map(midiCh => ({ patch, midiCh, sends: [0, 0, 0] }));
   function strike(/** @type {number} */ seed, /** @type {number} */ channel) {
-    assert(e.call('setSong', JSON.stringify({ seed, tracks, mix: { dither: 0 } }), 1));
+    assert(e.call('setSong', JSON.stringify({ v: 5, seed, tracks, mix: { dither: 0 } }), 1));
     e.render(.01);
     e.midi(144 + channel, 48, 90);
     return e.render(.25);
@@ -21,7 +21,7 @@ test('a drum key before Play draws from the opened song on every track', async (
 });
 
 test('a second bare setSong while stopped uses the new seed before Play', async () => {
-  const song = (/** @type {number} */ seed) => JSON.stringify({ seed, mix: { dither: 0 },
+  const song = (/** @type {number} */ seed) => JSON.stringify({ v: 5, seed, mix: { dither: 0 },
     tracks: [{ midiCh: 1, patch: { filter: 0, ops: [{ type: 'DRUM', wave: 2 }] } }] });
   async function strike(previous = false) {
     const e = await engine();
@@ -46,7 +46,7 @@ test('CC1 from 0 to 4 fades the tonewheel speaker in from the brake', async () =
     breath: 100, env: { a: 0, d: 100, s: 100, r: 40 } }], mod: [{ src: 7, dst: 'TABLE Z', amt: 100 }] };
   async function play(/** @type {number} */ wheel) {
     const e = await engine();
-    assert(e.call('setSong', JSON.stringify({ mix: { dither: 0 }, tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }), 1));
+    assert(e.call('setSong', JSON.stringify({ v: 5, mix: { dither: 0 }, tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }), 1));
     e.midi(144, 60, 100);
     e.render(.31);
     e.midi(176, 1, wheel);

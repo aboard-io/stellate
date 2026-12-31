@@ -137,7 +137,7 @@ function cards(at, edge) {
         type: 'button', class: 'pl-b', 'data-k': id, title: label, 'aria-label': label, disabled, onclick: run,
       }, P.icon(id === 'map.mix' ? 'pMix' : 'plus', 15), h('span', null, label));
       return [
-        button('map.track', msg('track-add'), e => g.TR.addMenu(e.currentTarget), S().tracks.length >= W.S88App.maxTracks()),
+        button('map.track', msg('track-add'), e => g.TR.addMenu(e.currentTarget)),
         button('map.mix', msg('tabs-mix'), () => W.S88Surface.app.run('place.open', { id: 'mix' })),
         button('map.bus', msg('mixer-add-bus'), () => g.act('bus.add', {}), S().buses.length >= M.MAX_BUSES),
       ];

@@ -152,7 +152,7 @@ const char* const OP_TYPE_NAMES[OP_TYPE_COUNT] = { "OFF", "OSC", "FM", "TABLE", 
 
                                                    "WIND", "BRASS", "BUILT", "GUITAR", "STRUCK", "NET", "WILD", "HAND" }; // (WIND: Reed.cpp; BRASS: Brass.cpp; BUILT: BuiltKind.cpp; GUITAR: Guitar.cpp)
 // slots per sounding operator (per unison voice, per singer): section 22 has the reasoning
-// (MANGLE: version 3's MANGLE operator, read only by the migration to version 4: it costs nothing and plays as OFF)
+// (MANGLE: reserved index, silent)
 // (2026-12-09, made honest by measuring: a DRUM, 2 before, takes about 90 ns a sample, as a VOICE does: 6)
 const int OP_COST[OP_TYPE_COUNT] = { 0, 1, 1, 3, 1, 2, 2, 6, 6, 0,
                                      4, 6, 12, 4, 3, 2, 6, 2, 4, 3, 6, // (the kinds of section 57, as Kinds.cpp prices them: s88kinds holds the two equal)
@@ -489,7 +489,6 @@ void padStripFrom(const Json& j, PadStrip& s) {
     s.spaceLfo = spaceLfoFrom(j["spaceLfo"]);
     for (int k = 0; k < numBuses; ++k) { s.sends[k] = clampf(float(j["sends"][size_t(k)].num(0)), 0, 100); if (j["sendPre"][size_t(k)].integer(0)) s.sendPre |= 1 << k; }
     if (j["inserts"].isArray()) { for (const Json& ij : j["inserts"].items()) if (ij.isObject()) insertSlotFrom(ij, s.inserts.add()); }
-    else if (j["insert"].isObject()) insertSlotFrom(j["insert"], s.inserts.add()); // (a kit of one effect a pad)
     gridFrom(j, s.inserts);
     eqFrom(j["eq"], s.eq);
 }
@@ -530,8 +529,7 @@ Env envFrom(const Json& j, Env d) {
 
 int opType(const Json& j) {
     const std::string t = j.str("OFF");
-    for (int i = 0; i < OP_TYPE_COUNT; ++i) if (t == OP_TYPE_NAMES[i]) return i == OP_MANGLE ? OP_OFF : i; // (version 3's MANGLE: migrated away; met anyway, silent)
-    if (t == "LA") return OP_SPLICE; // (SPLICE's name in an older song: ui/os/doc/schema.js S.RENAMED)
+    for (int i = 0; i < OP_TYPE_COUNT; ++i) if (t == OP_TYPE_NAMES[i]) return i == OP_MANGLE ? OP_OFF : i;
     return OP_OFF;
 }
 
@@ -1610,9 +1608,14 @@ bool readModelVoice(const Json& patch, Json& settings, Patch& p) {
     voice = opFrom(source);
     if (source.has("second")) {
         p.ops[1] = opFrom(source["second"]);
+        // Quartet and section presets have four independent players.
+        if (source.has("extra")) {
+            p.ops[2] = opFrom(source["extra"][0]);
+            p.ops[3] = opFrom(source["extra"][1]);
+        }
         p.algo = ALGO_LAYER;
     } else p.source = PatchVoice::Source::Direct;
-    voice.vel = clampf(num(patch, "modelVelocity", voice.vel), 0, 100);
+    if (patch["modelVelocity"].isNumber()) voice.vel = clampf(num(patch, "modelVelocity", voice.vel), 0, 100);
     // GM tuning offsets belong to the program, independent of the eight performance controls.
     voice.fine += float(std::clamp(inum(patch, "tuningCents", 0), -100, 100));
     voice.tinkleBell = std::string_view(def->id) == "crotales" && inum(patch, "tinkleBell", 0);
@@ -2192,7 +2195,7 @@ void readDesign(Song& s, size_t i, const Json& m) {
     s.waveGain[i] = std::clamp(float(m["gain"].num(1)), 0.f, 1e4f);
 }
 bool designsFromJson(Song& s, const Json& doc, const std::vector<int>& designs, const std::vector<int>& sets) {
-    if (doc["v"].integer(0) < songFormat) return false;
+    if (!currentSong(doc)) return false;
     for (int i : designs) { if (i < 0 || size_t(i) >= s.micro.size() || size_t(i) >= doc["micro"].size()) return false; readDesign(s, size_t(i), doc["micro"][size_t(i)]); }
     for (int i : sets) { // (one that has no frames is left out of the song's, so the places would not be the same)
         if (i < 0 || s.tables.size() != doc["tables"].size() || size_t(i) >= s.tables.size()) return false;
@@ -2287,7 +2290,7 @@ void pluckStrings(Song& s) {
 }
 
 bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks, const Json& edits) {
-    if (doc["v"].integer(0) < songFormat) return false; // (an older song is migrated whole)
+    if (!currentSong(doc)) return false;
     for (int t : tracks) {
         if (t < 0 || t >= s.nTracks) return false;
         Track& tr = s.tracks[size_t(t)];
@@ -2325,7 +2328,7 @@ static void sectionPlays(Song& s) {
 // a pattern drawn in: its track's patterns, all of them (they share the track's list of curves, and a lyric flows from one
 // into the next), and what is worked out from them: the words, the role, the lanes' slots, the passes before each section
 bool patternsFromJson(Song& s, const Json& doc, const std::vector<int>& tracks) {
-    if (doc["v"].integer(0) < songFormat) return false;
+    if (!currentSong(doc)) return false;
     for (int t : tracks) {
         if (t < 0 || t >= s.nTracks) return false;
         Track& tr = s.tracks[size_t(t)];
@@ -2475,12 +2478,11 @@ static void readTrack(Song& s, const Json& j, int t, const Json& edits = {}) {
             sp.air = inum(sj, "air", 1) ? 1 : 0;
         }
     }
-    // inserts, in series; an older song's single insert is the first (none if it is OFF)
+    // inserts in series
     auto insertFrom = [&](const Json& ins) {
         if (ins.isObject()) insertSlotFrom(ins, tr.inserts.add());
     };
     if (tj["inserts"].isArray()) for (const auto& ins : tj["inserts"].items()) insertFrom(ins);
-    else if (tj["insert"].isObject() && insertTypeIndex(tj["insert"]["type"].str("OFF")) != INS_OFF) insertFrom(tj["insert"]);
     tr.labWaves=0;
     gridFrom(tj, tr.inserts);
     for(const auto& slot:tr.inserts) if(isLab(slot.type)) for(int word:slot.labClock) {
@@ -2652,7 +2654,7 @@ static void readProgs(Song& s, const Json& j) {
 // parts of the song read again: tracks, the buses, the chords. False when other parts hang on what changed (how
 // many patterns or sounds a track has, a track that plays into another, a chord sequence's name): read it all then
 bool partsFromJson(Song& s, const Json& j, const std::vector<int>& tracks, bool buses, bool progs, bool lanes, const Json& edits) {
-    if (j["v"].integer(0) < songFormat || int(j["tracks"].size()) != s.nTracks) return false;
+    if (!currentSong(j) || int(j["tracks"].size()) != s.nTracks) return false;
     for (int t = 0; t < s.nTracks; ++t) if (s.tracks[size_t(t)].into >= 0 || inum(j["tracks"][size_t(t)], "playsInto", -1) >= 0) return false;
     if (progs) {
         std::vector<std::string> ids;
@@ -2696,12 +2698,10 @@ Track& Tracks::rest() {
 
 Song songFromJson(const Json& j0) {
     Song s;
-    // version 2 as 3; more tracks than the engine has folded (section 22). A current song needs neither, and is read where it is:
-    // each step copied the whole song (in the browser on the audio thread)
-    const bool current = j0.isObject() && j0["v"].integer(2) >= songFormat && !(j0["tracks"].isArray() && int(j0["tracks"].size()) > numTracks);
-    Json migrated;
-    if (!current) migrated = foldTracks(migrateSong(j0));
-    const Json& j = current ? j0 : migrated;
+    if (!currentSong(j0)) return s;
+    const bool fold = j0["tracks"].size() > numTracks;
+    const Json folded = fold ? foldTracks(j0) : Json();
+    const Json& j = fold ? folded : j0;
     s.name = j["name"].str("SONG");
     if (j["micro"].isArray()) for (const Json& m : j["micro"].items()) { if (s.micro.size() < 256) { s.micro.emplace_back(); s.notes.emplace_back(); s.waves.emplace_back(); s.waveSet.emplace_back(); s.waveGain.emplace_back(); s.waveJuice.emplace_back(); readDesign(s, s.micro.size() - 1, m); } }
     s.bpm = bpmIn(j["bpm"].num(120));

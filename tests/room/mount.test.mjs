@@ -185,7 +185,9 @@ const doc = makeDoc(1440, 900);
 const rafQueue = [];
 const winListeners = new Map();
 let nowMs = 1000;
-let roomsStand = null;
+/** @typedef {{go(id:string):void,view():string}} MountedRoom */
+/** @type {{stand?: MountedRoom}} */
+const mounted = {};
 let leaveCount = 0;
 
 class StubImage {
@@ -220,7 +222,7 @@ Object.assign(w, {
   matchMedia: globalThis.matchMedia,
   addEventListener: addWinListener,
   removeEventListener: remWinListener,
-  S88Rooms: { stand(api) { roomsStand = api; } },
+  S88Rooms: { stand(/** @type {MountedRoom} */ api) { mounted.stand = api; } },
   S88TableHands: { load() {}, ready: () => false, make: () => null, push: () => null },
   S88VideoPlay: { revision: 0, release() {} },
   S88VideoPanel: { shown: () => false, close() {} },
@@ -240,6 +242,7 @@ const LOAD_ORDER = [
   'ui/tape-room.js',
   'ui/table/tape.js',
   'ui/table/play-map.js',
+  'ui/room/camera.js',
   'ui/table/stand.js',
   'ui/table/piano-roll.js',
   'ui/table/piano-hand.js',
@@ -311,6 +314,7 @@ const host = makeHost();
 
 w.S88Table.mount(stageEl, host);
 assert(w.S88Table.page, 'S88Table.mount failed to create page');
+const roomsStand = mounted.stand;
 assert(roomsStand, 'S88Table.mount did not register S88Rooms.stand');
 
 // Navigate to #room/two-hands (or first valid preset if two-hands is a shelf script).
@@ -881,6 +885,119 @@ async function runRoomGestureChecks() {
 if (process.argv.includes('--gestures')) {
   await runRoomGestureChecks();
   console.log('mount.test.mjs --gestures: OK (all 6 real-pointer-event Room gesture proofs passed)');
+  process.exit(0);
+}
+
+// Project the opening view and its selected, moving counterpart with the real Room matrices.
+if (process.argv.includes('--camera')) {
+  for(const file of ['room/camera-safe','table/works','table/figures','table/piano-life','table/things/piano/look','table/things/camera/look']) {
+    vm.runInThisContext(readFileSync('ui/'+file+'.js','utf8'),{filename:file});
+  }
+  const {room,stand}=w.S88Table.page, camera=w.S88RoomCamera;
+  /** @typedef {[number,number,number]} Point */
+  /** @param {Point} p */
+  const project=([x,y,z])=>room.at([x,z,y]);
+  const settle=()=>{
+    stepFrames(3);
+    for(let i=0;i<150 && room.state.goal;i++) stepFrames(1);
+    assert(!room.state.goal);
+  };
+  let playing=false, step=0;
+  A.playing=()=>playing;
+  M.heardSteps=()=>step;
+  const starts=T.START.filter((/** @type {{id:string}} */ q)=>q.id.startsWith('crane-'));
+  assert.equal(starts.length,6);
+  for(const [width,height] of /** @type {const} */ ([[1440,900],[390,844]])) {
+    resizeRoot(stageEl,width,height);
+    for(const preset of starts) {
+      step=0;
+      roomsStand.go(preset.id);
+      settle();
+      const on=camera.at(M.song);
+      assert.equal(on.cameras().length,preset.id==='crane-against'?2:1);
+      /** @param {Point} point */
+      const check=([x,y,d])=>{
+        assert(d>0 && x>0 && x<width && y>56 && y<height,preset.id+' '+[width,height,x,y,d]);
+      };
+      /** @param {{slot:number,x:number,y:number,turn:number}} t @param {boolean} selected */
+      function sweep(t,selected) {
+        // One complete geared input revolution, including the 3:2 pair.
+        const id=preset.id+' '+t.slot+'@'+width;
+        const period=on.value(t,'GEARED',0)/Math.abs(on.turned(t.slot,2)-on.turned(t.slot,0))*2;
+        assert(Number.isFinite(period));
+        let min=Infinity;
+
+        for(let i=0;i<=360;i++) {
+          const p=on.pose(t,period*i/360);
+          const {rig,eye:[x,y,z]}=p, h=rig.head;
+          rig.nodes.forEach((/** @type {Point} */ a)=>check(project(a)));
+          check(project([t.x,t.y,0]));
+          rig.feet.forEach((/** @type {number} */ r,/** @type {number} */ k)=>{
+            const a=t.turn*Math.PI/180+2*Math.PI*k/3;
+            check(project([t.x+r*Math.cos(a),t.y+r*Math.sin(a),0]));
+          });
+          const {centre,turn,roll,scale}=camera.finder([x,z,y],room.eye(),h,room,selected,0,p.yaw,p.tilt);
+          for(const u of [-8.63,8.63]) for(const v of [-5.13,5.13]) {
+            const a=u*scale,b=v*scale;
+            check(room.at([centre[0]+a*Math.cos(turn)-b*Math.sin(roll)*Math.sin(turn),centre[1]+b*Math.cos(roll),centre[2]+a*Math.sin(turn)+b*Math.sin(roll)*Math.cos(turn)]));
+          }
+          // Pan gear to case or lens rim, excluding the screen, post and bracket.
+          const ys=[project([x,y,z+10.35*h])[1]];
+          for(const u of [-4.5,6.15]) for(const v of [-2.4,2.4]) {
+            const f=h*(u*Math.cos(p.tilt)-v*Math.sin(p.tilt));
+            const q=project([x+f*Math.cos(p.yaw),y+f*Math.sin(p.yaw),z+h*(u*Math.sin(p.tilt)+v*Math.cos(p.tilt))]);
+            check(q); ys.push(q[1]);
+          }
+          min=Math.min(min,(Math.max(...ys)-Math.min(...ys))/height);
+        }
+        if(!selected) {
+          console.log(id,'minimum head height',(100*min).toFixed(2)+'%');
+          assert(min>=.06,id);
+        }
+      }
+      for(const t of on.cameras()) {
+        sweep(t,false);
+        const pos=project(on.pose(t,0).eye);
+        assert.equal(room.pick(pos[0],pos[1])?.id,'g'+t.slot);
+        const target=room.projectBox(on.aimed(t,0).slot);
+        assert(target.minX>=0 && target.maxX<=width && target.minY>=56 && target.maxY<=height);
+      }
+      for(const t of on.cameras()) {
+        step=19;
+        assert(C.exec('room.look',{slot:t.slot,at:'near'}));
+        settle();
+        assert.equal(room.state.sel,'g'+t.slot);
+        const p=on.pose(t,camera.live().pos), [x,y]=project(p.eye);
+        assert(Math.abs(x-width/2)<width*.05 && y>height*.5 && y<height*.8);
+        assert(stand.sees(t.slot,x,y));
+        const lens=stand.grips(t.slot).find((/** @type {{dial:string}} */ g)=>g.dial==='LENS');
+        assert(lens && Math.hypot(lens.xy[0]-x,lens.xy[1]-y)>height*.04);
+        const optic=room.state.guests.optics.find((/** @type {{kind:string,settings:number[]}} */ o)=>o.kind==='monitor' && o.settings[0]===t.slot);
+        assert.equal(optic.settings[2],1);
+        /** @param {number} u @param {number} v */
+        const point=(u,v)=>room.at([0,1,2].map(i=>optic.model[i+12]+u*optic.model[i]+v*optic.model[4+i]+[room.state.view.x,0,room.state.view.y][i]));
+        const [cx,cy]=point(0,0);
+        assert.equal(room.pick(cx,cy)?.id,'g'+t.slot);
+        for(const u of [-optic.w,optic.w]) for(const v of [-optic.h,optic.h]) check(point(u,v));
+        assert(point(optic.w,0)[0]-point(-optic.w,0)[0]>=Math.min(width*.6,380));
+        for(const weight of [p.rig.tail,p.rig.trim]) {
+          const [wx,wy,wz]=project(weight);
+          assert(wz>point(0,0)[2]+4 || wy>point(0,-optic.h)[1]+4 || wy<point(0,optic.h)[1]-4 ||
+            wx<point(-optic.w,0)[0]-4 || wx>point(optic.w,0)[0]+4,preset.id+' weight '+[wx,wy,wz]+' screen '+point(0,0));
+        }
+        playing=true;
+        settle();
+        sweep(t,true);
+        const held={...room.state.view};
+        step=51;
+        stepFrames(4);
+        assert.deepEqual(room.state.view,held);
+        playing=false;
+        settle();
+      }
+    }
+  }
+  w.S88Table.stop();
   process.exit(0);
 }
 
@@ -1945,8 +2062,8 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
   }
   assert.equal(checkedSpots, T.START.length * 6, 'must test every shipped room at desk & phone x 3 kinds');
 
-  assert.equal(checkedSpots, 570);
-  assert.deepEqual(failedRooms, [], 'all 570 placements must fit');
+  assert.equal(checkedSpots, 606);
+  assert.deepEqual(failedRooms, [], 'all 606 placements must fit');
 
   // (a2) Round 12 #5 direct proof: a thin piano leg in front of the middle of a synth case is NOT "open"!
   {

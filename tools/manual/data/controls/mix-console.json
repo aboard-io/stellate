@@ -1,12 +1,12 @@
 {
  "title": "Console",
- "about": "**Console**, in the menu of the mixer, opens the desk, the last stage of the song, and the ways from the tracks through the buses to the master.",
+ "about": "**Console**, in the menu of the mixer, opens the desk, the last stage of the song, and the ways from the tracks through the buses to the Main strip.",
  "address": "#mix",
  "do": [
   "click:More for the mixer",
   "click:Console",
   "wait:600",
-  "eval:[...document.querySelectorAll('[data-in=work] .body button')].forEach(b=>/^More of (Where it goes|Master)$/.test(b.getAttribute('aria-label')||'')&&b.click())",
+  "eval:[...document.querySelectorAll('[data-in=work] .body button')].forEach(b=>/^More of (Where it goes|Main)$/.test(b.getAttribute('aria-label')||'')&&b.click())",
   "wait:500"
  ],
  "in": "[data-in=work] .body",
@@ -29,7 +29,7 @@
    "part": "Where it goes",
    "name": "Goes to",
    "range": "Menu",
-   "about": "Sends the track to the master or to a bus. You can drag it there too.",
+   "about": "Sends the track to the Main strip or to a bus. You can drag it there too.",
    "on": "/ goes to /"
   },
   {
@@ -47,173 +47,173 @@
    "about": "Makes a bus. Drag tracks to it to turn them up and down together."
   },
   {
-   "part": "Master",
+   "part": "Main",
    "name": "Song level",
    "range": "0 to 100",
    "about": "Sets how loud the song is."
   },
   {
-   "part": "Master",
+   "part": "Main",
    "name": "Balance levels",
    "range": "Button",
    "about": "Sets every level and tone from what each sound plays."
   },
   {
-   "part": "Master",
+   "part": "Main",
    "name": "EQ",
    "range": "ON, OFF",
    "about": "Turns the equalizer of the whole song on and off.",
-   "on": "/^EQ, Master$/"
+   "on": "/^EQ, Main$/"
   },
   {
-   "part": "Master",
+   "part": "Main",
    "name": "Compressor",
    "range": "ON, OFF",
    "about": "Turns the compressor of the whole song on and off.",
    "on": "Compressor, the whole song"
   },
   {
-   "part": "Master",
-   "name": "Master",
+   "part": "Main",
+   "name": "Main",
    "range": "Menu",
    "about": "Chooses how the song is finished.",
-   "on": "/^Master:/"
+   "on": "/^Main:/"
   },
   {
-   "part": "Master",
+   "part": "Main",
    "name": "Listen on",
    "range": "Menu",
    "about": "Lets you hear the song as other speakers play it. The song is not changed.",
    "on": "/^Listen on:/"
   },
   {
-   "part": "Master, More",
+   "part": "Main, More",
    "name": "Threshold",
    "range": "-40 to 0 dB",
    "about": "Sets the level where the compressor starts."
   },
   {
-   "part": "Master, More",
+   "part": "Main, More",
    "name": "Ratio",
    "range": "1.5 to 10",
    "about": "Sets how hard the compressor presses."
   },
   {
-   "part": "Master, More",
+   "part": "Main, More",
    "name": "Attack",
    "range": "0.1 to 30 ms",
    "about": "Sets how fast it starts. A slow one lets the hits through."
   },
   {
-   "part": "Master, More",
+   "part": "Main, More",
    "name": "Release",
    "range": "Auto to 1200 ms",
    "about": "Sets how fast it lets go. At Auto it follows the music."
   },
   {
-   "part": "Master, More",
+   "part": "Main, More",
    "name": "Make up",
    "range": "0 to 15 dB",
    "about": "Adds level after the compressor."
   },
   {
-   "part": "Master, More",
+   "part": "Main, More",
    "name": "Bass ignored",
    "range": "Off to 300 Hz",
    "about": "Keeps the compressor from the bass under this."
   },
   {
-   "part": "Master, More",
+   "part": "Main, More",
    "name": "Glue",
    "range": "0 to 100",
    "about": "Presses the whole song together by 4 dB at most."
   },
   {
-   "part": "Master, More",
+   "part": "Main, More",
    "name": "Desk drive",
    "range": "0 to 100",
    "about": "Pushes every channel into the desk."
   },
   {
-   "part": "Master, More",
+   "part": "Main, More",
    "name": "Tape",
    "range": "0 to 100",
    "about": "Puts the whole song onto tape."
   },
   {
-   "part": "Master",
+   "part": "Main",
    "name": "Finish the mix",
    "range": "Button",
    "about": "Opens the room that brings the song to the level of a record."
   },
   {
-   "part": "Master: Out",
+   "part": "Main: Out",
    "name": "Trim",
    "range": "-24 to 24 dB",
    "about": "Sets the level into the desk and all that follows it."
   },
   {
-   "part": "Master: Out",
+   "part": "Main: Out",
    "name": "Mono bass",
    "range": "ON, OFF",
    "about": "Puts the lowest sounds in the middle."
   },
   {
-   "part": "Master: Out",
+   "part": "Main: Out",
    "name": "Mono below",
    "range": "40 to 300 Hz",
    "about": "Sets how high Mono bass reaches."
   },
   {
-   "part": "Master: Out",
+   "part": "Main: Out",
    "name": "Limiter",
    "range": "ON, OFF",
    "about": "Holds back the peaks."
   },
   {
-   "part": "Master: Out",
+   "part": "Main: Out",
    "name": "Ceiling",
    "range": "-12 to 0 dB",
    "about": "Sets the level that no peak goes over."
   },
   {
-   "part": "Master: Out",
+   "part": "Main: Out",
    "name": "Bits",
    "range": "4 to 16",
    "about": "Sets how fine the steps of the sound are. 16 is the finest."
   },
   {
-   "part": "Master: Out",
+   "part": "Main: Out",
    "name": "Dither",
    "range": "ON, OFF",
    "about": "Hides the steps under a very soft noise."
   },
   {
-   "part": "Master, More",
+   "part": "Main, More",
    "name": "Curve",
    "range": "Points",
    "about": "The equalizer of the whole song. Drag its points, or press the name for its settings."
   },
   {
-   "part": "Master, More",
+   "part": "Main, More",
    "name": "Amount",
    "range": "0 to 100",
    "about": "Sets how much of the compressor you hear."
   },
   {
-   "part": "Master, More",
+   "part": "Main, More",
    "name": "Desk on",
    "range": "ON, OFF",
    "about": "Turns the sound of the desk on and off."
   },
   {
-   "part": "Master, More",
+   "part": "Main, More",
    "name": "Even level",
    "range": "ON, OFF",
    "about": "Keeps the level the same when you push the desk."
   },
   {
-   "part": "Master: Out",
+   "part": "Main: Out",
    "name": "Width",
    "range": "0 to 200 percent",
    "about": "Makes the song narrower or wider. At 0 all of it is in the middle."

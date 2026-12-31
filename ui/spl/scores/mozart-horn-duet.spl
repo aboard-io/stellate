@@ -13,16 +13,13 @@
 let data = {
   name: "DUET FOR TWO HORNS", bpm: 92, key: 5, scale: "MAJOR", id: "score-mozart-horn-duet",
   mix: {glue: 30, tape: 20}, meter: {"num": 2, den: 4},
-  fx: [
-    {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
-    {"type": "VERBLAB", p: [
+  buses: [{name: "Verblab", color: "TEAL", level: 62, inserts: [{mix: 100, "type": "VERBLAB", p: [
       50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
       47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
       0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
       42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
       100, 88.37209, 16, 75, 0, 0
-    ], ret: 62, sync: 0},
-  ],
+    ], sync: 0}]}],
   prog: {text: "F F F F F F Dm G7 C", bars: 1},
   play: {amount: 50, phrases: [0, 50, 64, 78, 128, 178, 192, 206, 254, 254], tune: [[0, 0]]},
 }
@@ -80,7 +77,7 @@ data.sections = [
 
 # ---- 1 HORN 1
 let horn_1 = {
-  name: "HORN 1", mode: "POLY", color: "ORANGE", level: 70, pan: -22, sends: [0, 0, 28], follow: "OFF",
+  name: "HORN 1", mode: "POLY", color: "ORANGE", level: 70, pan: -22, sends: [28], follow: "OFF",
 }
 horn_1.patterns = [
   {name: "1-8", "len": 64, notes: [
@@ -121,7 +118,7 @@ horn_1.patterns = [
 ]
 
 # ---- 2 HORN 2
-let horn_2 = {name: "HORN 2", mode: "POLY", color: "SKY", level: 70, pan: 22, sends: [0, 0, 28], follow: "OFF"}
+let horn_2 = {name: "HORN 2", mode: "POLY", color: "SKY", level: 70, pan: 22, sends: [28], follow: "OFF"}
 horn_2.patterns = [
   {name: "1-8", "len": 64, notes: [
     [0, "F4", 2, 78], [2, "A4", 2, 78], [4, "G4", 2, 78], [6, "F4", 2, 78], [8, "C4", 2, 78], [10, "A3", 4, 78],

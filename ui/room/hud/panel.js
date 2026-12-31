@@ -88,6 +88,9 @@ function specFor(kindDef, thingState, T, ctx = {}) {
   const targets = k.id === 'camera' && tbl && T ? tbl.things
     .filter(q => q.slot !== thingState.slot)
     .map(q => ({slot:q.slot,name:T.called(tbl,q)})) : null;
+  const shafts = k.id === 'camera' && tbl && T ? tbl.things
+    .filter(q => T.kind(q.kind).gear)
+    .map(q => ({slot:q.slot === thingState.slot ? -1 : q.slot,name:T.called(tbl,q)})) : null;
   const rawGroups = k.groups?.length ? k.groups : (k.dials.length ? [[niceTitle(k.title), k.dials.map(d => d.id)]] : []);
   const dialById = new Map(k.dials.map(d => [d.id, d]));
   const seen = new Set();
@@ -103,7 +106,7 @@ function specFor(kindDef, thingState, T, ctx = {}) {
       const d = dialById.get(id);
       if (!d || seen.has(id)) continue;
       seen.add(id);
-      items.push(controlOf(d, val(d.id), fmt, k.id === 'screen' ? ctx.filmList : targets));
+      items.push(controlOf(d, val(d.id), fmt, k.id === 'screen' ? ctx.filmList : d.id.endsWith('FROM') ? shafts : targets));
     }
     if (items.length) groups.push({ title: title || niceTitle(k.title), items });
   }
@@ -112,7 +115,7 @@ function specFor(kindDef, thingState, T, ctx = {}) {
   for (const d of k.dials) {
     if (seen.has(d.id)) continue;
     seen.add(d.id);
-    extra.push(controlOf(d, val(d.id), fmt, k.id === 'screen' ? ctx.filmList : targets));
+    extra.push(controlOf(d, val(d.id), fmt, k.id === 'screen' ? ctx.filmList : d.id.endsWith('FROM') ? shafts : targets));
   }
   if (extra.length) groups.push({ title: niceTitle(k.title), items: extra });
 
@@ -255,6 +258,10 @@ function specFor(kindDef, thingState, T, ctx = {}) {
   // Screen / Video / Scope / Tape
   /** @type {HudPanelControl[]} */
   const mediaItems = [];
+  if (k.id==='camera' && tbl && T) {
+    for (const t of tbl.things) if (t.kind==='monitor')
+      mediaItems.push({id:'act:watch:'+t.slot,name:T.called(tbl,t),type:'action',command:'videosynth.source',shown:''});
+  }
   if (k.id === 'screen') mediaItems.push({ id: 'act:clip', name: msg('hud-clip-tv'), type: 'action', command: 'room.clip', shown: '' });
   if (['glitch','projector','screen'].includes(k.id)) mediaItems.push({ id:'act:channel', name:msg(k.id==='glitch'?'hud-patch-panel':'hud-channel'), type:'action', command:'room.menu', shown:'' });
   if (k.id === 'scope' || k.id === 'videosynth' || k.id === 'monitor') {
@@ -407,6 +414,9 @@ function capWord(s) {
 function controlOf(d, value, fmt, filmList) {
   /** @type {readonly HudMark[] | null} */
   let marks = /** @type {readonly HudMark[] | null} */ (/** @type {unknown} */ (d.marks || null));
+  if (d.id.endsWith('FROM') && filmList) {
+    marks = filmList.map(q => [((q.slot ?? -1)+1)*100/64,q.name || '']);
+  }
   if (d.id === 'AIM' && filmList) {
     marks = [[0, root.S88L10n?.t('optics-straight') || ''], ...filmList.map(q =>
       /** @type {HudMark} */ ([((q.slot ?? 0)+1)*100/64,q.name || '']))];

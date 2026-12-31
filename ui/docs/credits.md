@@ -115,6 +115,7 @@ STELLATE is MIT-licensed software built with open source libraries, fonts, tools
 - [The Euclidean Algorithm Generates Traditional Musical Rhythms](https://cgm.cs.mcgill.ca/~godfried/publications/banff.pdf) by Godfried Toussaint. Evenly spaced pulse distribution used for Euclidean rhythm patterns.
 - [NVIDIA PhysX Blast](https://github.com/NVIDIA-Omniverse/PhysX) by NVIDIA Corporation (BSD-3-Clause). Conjugate-gradient bond stress solver algorithm studied for object breakage.
 - [MusicXML 4.0](https://www.w3.org/2021/06/musicxml40/) by W3C Music Notation Community Group. Open sheet music interchange format supported for score import and export.
+- [Pink Trombone](https://dood.al/pinktrombone/) by Neil Thapen. Inspiration for the interactive vocal tract.
 - [Schwung](https://github.com/charlesvestal/schwung) by Charles Vestal (MIT). Open host interface documentation studied for the portable hardware module.
 
 ## Sounds, scores, and pictures

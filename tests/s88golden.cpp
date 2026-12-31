@@ -96,7 +96,7 @@ int main(int argc, char** argv) {
         st.loadTables(tj, reinterpret_cast<const uint8_t*>(tw.data()), tw.size());
         st.prepare(SR, BLOCK);
         const bool kit = item["kit"].isArray();
-        Json song = Json::parse("{\"v\":2,\"name\":\"G\",\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"level\":80}],\"master\":85}", &ok);
+        Json song = Json::parse("{\"v\":5,\"name\":\"G\",\"bpm\":120,\"tracks\":[{\"name\":\"T\",\"level\":80}],\"master\":85}", &ok);
         Json& tr = song.find("tracks")->at(0);
         if (kit) { tr.set("mode", Json(3)); tr.set("kit", item["kit"]); }
         else { tr.set("mode", Json(0)); tr.set("patch", item["patch"]); tr.set("lyric", Json("la la la")); }

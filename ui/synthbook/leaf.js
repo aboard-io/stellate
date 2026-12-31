@@ -22,12 +22,20 @@ async function drawer(page, turned = {}, share = () => null) {
     const sheet = root.S88SynthbookLab.sheetOf(drawn); for (const k in set) if (k in sheet) sheet[k] = set[k];
     return { sheet: true, svg: () => root.S88Sheet.svg(drawn, root.S88Sheet.stateOf(drawn, sheet)) };
   }
-  if (page.sound.startsWith('thing:')) { const it = JSON.parse(await root.S88L.fetchText('synthbook/shapes/' + page.sound.slice(6) + '.json')); return { svg: (w, high) => { const wide = Math.min(w, 760); return S.svg(S.fit(it, wide, high || Math.round(Math.min(380, wide * 0.9))), { label }); } }; }
+  if (page.sound.startsWith('thing:')) {
+    const op = { instrument: page.sound.slice(6) };
+    return { photo: root.S88ModelPictures.photo(op), svg: (/** @type {number} */ w, /** @type {number} */ high) =>
+      S.svg(S.model(op, null, w, high || Math.round(w * .625)), { label }) };
+  }
   const face = page.sound.startsWith('racks:') && (root.S88Wholes?.classicDefs || {})[page.sound.slice(6).replace(/-/g, '')];
   if (face?.controls?.length) return { svg: w => S.svg(S.panel(face, Math.min(w, face.w), share), { label }) };
   if (drawn || page.sound.startsWith('racks:') || /^kits:/.test(page.sound)) return { moves: true, svg: (w, _h, now, small) => S.svg(S.blocks(small ? [['wave', 0.7]] : [['wave', 0.7], ['filter', 0.6, 0.3], ['curve', 0.1, 0.5]], w, share, now), { label }) };
   const patch = (await Play().song(page, { set: turned, notes: [] })).tracks[0].patch, op = shaped(patch);
-  if (op) return { model: true, svg: (w, high) => S.svg(S.model(op, patch, w, high, keyOf(page)), { label, cls: 'is-model' }), op };
+  const id = Play().body?.(page.sound), source = id ? {instrument:id} : op || patch.ops?.[0];
+  const photo = page.section !== 'voices' && root.S88ModelPictures.photo(source, patch);
+  if (photo) return { photo, svg: (/** @type {number} */ w, /** @type {number} */ high) =>
+    S.svg(S.model(source, patch, w, high), { label, cls:'is-model' }) };
+  // Without a portrait, draw the signal chain from the sounding layers.
   const list = S.chain(patch);
   return { moves: true, svg: (w, _h, now, small) => S.svg(S.blocks(small ? list.slice(0, 1) : list, w, () => null, now), { label }) };
 }
@@ -41,10 +49,14 @@ async function draw() {
   const l = leaf, D = Desk(); if (!l || !D.page) return;
   const mine = ++l.drawn, made = await drawer(D.page, D.turned, D.share);
   if (leaf !== l || mine !== l.drawn) return;
-  l.art = made; paint(null);
+  l.art = made;
+  if (made.photo) {
+    const bars = [...l.box.querySelectorAll('.lf-dials .rg')];
+    l.sketch.replaceChildren(root.S88ModelPictures.portrait(made.photo, D.page.title, bars));
+  } else paint(null);
 }
 function paint(now) {
-  const l = leaf, box = l.sketch, w = box.clientWidth; if (!l.art || !w) return;
+  const l = leaf, box = l.sketch, w = box.clientWidth; if (!l.art || l.art.photo || !w) return;
   box.classList.toggle('is-sheet', !!l.art.sheet);
   box.innerHTML = l.art.svg(l.art.sheet ? w : Math.min(w, 980), l.art.op ? tall(l.art.op, Math.min(w, 980)) : 0, now);
 }
@@ -164,9 +176,9 @@ function marks() {
 /** the desk has changed */
 function told(what) {
   const l = leaf, D = Desk(); if (!l || !D.page) return;
-  if (what === 'turned') { l.wet = fresh(); l.settles = performance.now() + 250; for (const q of D.dials) { const e = l.box.querySelector(`.rg[data-k="${q.name}"]`), v = D.stands(q); if (e && !e.classList.contains('turning')) e.sees(q.choices ? q.choices.indexOf(v) : v); } if (l.art?.moves && D.page.draw) { if (!l.raf) paint(null); } else draw(); wake(); return; }
+  if (what === 'turned') { l.wet = fresh(); l.settles = performance.now() + 250; for (const q of D.dials) { const e = l.box.querySelector(`.rg[data-k="${q.name}"]`), v = D.stands(q); if (e && !e.classList.contains('turning')) e.sees(q.choices ? q.choices.indexOf(v) : v); } if (l.art?.photo) { wake(); return; } if (l.art?.moves && D.page.draw) { if (!l.raf) paint(null); } else draw(); wake(); return; }
   marks();
-  if (what === 'sketch') { draw(); return; }
+  if (what === 'sketch') { if (!l.art?.photo) draw(); return; }
   if (what !== 'struck') { l.settles = performance.now() + 300; if (l.input !== D.input) { l.wet = fresh(); l.input = D.input; } }
   if (D.on || D.down.size) wake();
 }

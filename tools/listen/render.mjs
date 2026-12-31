@@ -95,7 +95,7 @@ async function player(eng, sr) {
       }
     }
     m._s88_init(sr, B);
-    const a = str('setSong'), b = str(JSON.stringify([JSON.stringify({ v: 4, mix: { monoBass: 0, comp: 0, tape: 0, limiter: 0, dither: 0 }, tracks: [{ mode: job.mono ? 1 : 0, midiCh: 1, sends: [0, 0, 0], patch }], machine: { dac: 'CLEAN' } })]));
+    const a = str('setSong'), b = str(JSON.stringify([JSON.stringify({ v: 5, mix: { monoBass: 0, comp: 0, tape: 0, limiter: 0, dither: 0 }, tracks: [{ mode: job.mono ? 1 : 0, midiCh: 1, sends: [0, 0, 0], patch }], machine: { dac: 'CLEAN' } })]));
     if (m.UTF8ToString(m._s88_call(a, b)) === 'false') throw new Error('the song does not load: ' + job.preset);
     for (let i = 0; i < 16; ++i) m._s88_process(B);
     const ev = [];

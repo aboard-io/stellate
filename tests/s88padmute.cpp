@@ -60,8 +60,8 @@ std::string pattern(const std::string& notes, const std::string& extra = "") { r
 // a song of one DRUMS track; trackExtra: its keys (",\"padMute\":1"); scenes and sections as given
 std::string song(const std::string& pat, const std::string& trackExtra = "", const std::string& scenes = "[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}]",
                  const std::string& sections = "[{\"scene\":\"s1\",\"bars\":4}]") {
-    return "{\"v\":3,\"name\":\"T\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[{\"name\":\"DR\",\"mode\":3,\"level\":100,\"pan\":0,\"human\":0,\"kit\":" + kit +
-           trackExtra + ",\"patterns\":[" + pat + "]}],\"scenes\":" + scenes + ",\"sections\":" + sections + ",\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
+    return "{\"v\":5,\"name\":\"T\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[{\"name\":\"DR\",\"mode\":3,\"level\":100,\"pan\":0,\"human\":0,\"kit\":" + kit +
+           trackExtra + ",\"patterns\":[" + pat + "]}],\"scenes\":" + scenes + ",\"sections\":" + sections + ",\"buses\":[]}";
 }
 
 using Hit = std::tuple<long, int>; // (step, pad)

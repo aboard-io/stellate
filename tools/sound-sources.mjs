@@ -255,6 +255,7 @@ const SAMPLE_USE_IDS = new Set(['gm', 'archive', 'samples', 'tables']);
 
 /** @param {UseEntry} u @returns {SoundMethod} */
 function methodOf(u) {
+  if (u.id === 'spl-melodica') return 'physics fitted to recordings';
   if (PERFORMANCE_NET_IDS.has(u.id)) return 'network for performance';
   if (u.id === 'neural9-morph') return 'network openly';
   if (SAMPLE_USE_IDS.has(u.id)) return 'samples';
@@ -293,6 +294,18 @@ function familyOfGm(e) {
 /** @param {UseEntry} u @returns {string} */
 function familyOfSpl(u) {
   const id = u.id;
+  const model = u.via || '';
+  if (model.startsWith('pluck-') || id === 'spl-jaw-harp') return 'Plucked strings';
+  if (['cello', 'violin', 'viola', 'double-bass', 'strings'].includes(model)) return 'Bowed strings';
+  if (['trumpet', 'trombone'].includes(model)) return 'Brass';
+  if (['key-reed', 'key-pluckreed', 'drawbar-organ'].includes(model)) return 'Keys and organs';
+  if (['key-marimba', 'skin-saron'].includes(model)) return 'Mallets and bells';
+  if (['bass-clarinet', 'contrabassoon', 'alto-sax', 'tenor-sax', 'shakuhachi', 'recorder', 'oboe', 'harmonica'].includes(model)
+      || id === 'spl-melodica') return 'Reeds and pipes';
+  if (model.startsWith('skin-') || model === 'HAND' || [
+    'spl-bell-plate', 'spl-steel-disc', 'spl-cuica', 'spl-janggu', 'spl-dhol', 'spl-mridangam',
+    'spl-kendang', 'spl-pakhawaj', 'spl-tabla'
+  ].includes(id)) return 'Drums and percussion';
   if (['spl-upright-piano', 'spl-clavi', 'spl-flutepiano'].includes(id)) return 'Keys and organs';
   if (['spl-bowed-bar', 'spl-bowed-plate'].includes(id)) return 'Mallets and bells';
   if (['spl-pickup-string', 'spl-plucked-string', 'spl-prepared-string', 'spl-struck-string', 'spl-wind-harp'].includes(id)) {
@@ -368,6 +381,9 @@ function formatNotOpenCell(row, srcById) {
 /** @param {SoundRow} row @param {Map<string, SourceEntry>} srcById @returns {string} */
 function formatSourcesCell(row, srcById) {
   if (row.customSource) return formatSourceCitation(row.customSource);
+  // Shared profiles are identified by their ledger keys. The register holds the full citations.
+  if (row.id.startsWith('spl-') && row.sources.length)
+    return row.sources.map(id => '[`' + esc(id) + '`](#source-register)').join(', ');
   if (!row.sources.length) {
     return row.verdict === 'clean' ? 'None (synthesis only)' : 'not recorded';
   }

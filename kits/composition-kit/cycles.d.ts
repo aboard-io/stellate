@@ -1,6 +1,7 @@
 /** One hit. s is a zero-based sixteenth, o its offset in hundredths,
  * n a zero-based index into rows, v a MIDI velocity (1–127). */
 export interface CycleHit { s: number; o: number; n: number; v: number; word?: string }
+/** A named rhythm with row names and hits for one complete cycle. */
 export interface Cycle {
   id: string;
   name: string;
@@ -23,6 +24,7 @@ export type FormPart = { readonly name: string } & (
   | { readonly bars: number; readonly cycle?: string; readonly repeat?: never }
   | { readonly repeat: number; readonly bars?: never; readonly cycle?: never }
 );
+/** A passage placed on the timeline, with hits relative to its start. */
 export interface FormSection {
   name: string;
   bars: number;

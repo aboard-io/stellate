@@ -215,7 +215,9 @@ public:
     bool publish(bool atBar = false, bool fresh = false);
     bool openSong(Json song, bool fresh, bool atBar, bool reset);
     unsigned performance = 0;
-    bool openNextSong = true; // Stop can still be queued when the next document arrives
+    // A bare initial setSong can be a live input processor. Only Stop
+    // arms a bare reload, even if the audio thread has yet to see Stop.
+    bool openNextSong = false;
     struct SampleUpload {
         int ticket = 0, frames = 0, rate = 0;
         std::vector<int16_t> left, right;

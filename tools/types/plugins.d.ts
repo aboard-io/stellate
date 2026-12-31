@@ -18,7 +18,7 @@ interface PlugParam {
 type PlugMapping = Record<string,PlugMove[]>
 type PlugTable = Record<string,Record<string,{is:string;since:number}>>
 interface PlugMeta extends PluginEntry {
-  labels?:string[][];info:{group:string;picture?:string;words?:string;icon?:string;color?:string;ref?:string}[]
+  labels?:string[][];info:{group:string;picture?:string;body?:string;words?:string;icon?:string;color?:string;ref?:string}[]
 
   ids:string[]; params:PlugParam[]; presets:string[]; keyed:boolean
 }
@@ -108,7 +108,7 @@ interface PlugMeta {
 interface PlugParam {choices?:number}
 interface PlugLook {
   p:number[];program:number;changes:number;hold:boolean;loud:number
-  blocks?:number;rate?:number;row?:number[];playing:boolean;pos:number;bpm:number;bar?:number;hears?:boolean
+  hot?:number;rings?:number[][];blocks?:number;rate?:number;row?:number[];playing:boolean;pos:number;bpm:number;bar?:number;hears?:boolean
 }
 interface PlugFace {
   mount?(el:HTMLElement,p:PlugOpenPage):void|Promise<void>
@@ -183,11 +183,14 @@ interface PlugModel {
 }
 interface PlugWindow {
   S88:PlugModel
-  S88ModelPictures:{host(o:{song():PlugSong;command(id:string,args:{fields:[string|(string|number)[],number][]}):void;render():void}):void;tick():void;mics(t:number):void}
+  S88ModelPictures:{
+    photo(op:object|undefined,patch:object):object|null
+    portrait(picture:object,name:string,bars:HTMLElement[]):HTMLElement
+    host(o:{song():PlugSong;command(id:string,args:{fields:[string|(string|number)[],number][]}):void;render():void}):void;tick():void;mics(t:number):void}
   S88FxFace:{face(host:object,opts:object):HTMLElement & {show():void}}
-  S88Frames:{stir():void;on(node:Node,draw:(now:number)=>boolean):void}
+  S88Frames:{stir():void;on(node:Node,draw:(now:number)=>boolean):()=>void}
   S88Surface:object;S88ModDrag(g:object):object
-  S88ModLive:{each(node:Node,draw:(now:number)=>void):void}
+  S88ModLive:{each(node:Node,draw:((now:number)=>void)|null):void}
   S88App:{rackError?:string;playing?():boolean;sung?:{pitches(song:PlugSong,tr:object,o:{to:string}):number[]};splFiles?:object;splMetadata?:object;splModules?:object[];designProg?():null;editBy?():void}
   S88State:object;S88Host:object;S88SplHome:object;S88L:object
   S88C:PlugCommands;S88Doc:PlugDoc

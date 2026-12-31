@@ -145,10 +145,10 @@ std::string readFile(const std::string& p) { std::ifstream f(p, std::ios::binary
 const char* const OFF = "{\"type\":\"OFF\"}";
 std::string op(int model, const std::string& more, const std::string& env = "\"a\":5,\"d\":400,\"s\":100,\"r\":200") { return "{\"type\":\"SPECTRA\",\"wave\":" + std::to_string(model) + ",\"level\":80,\"env\":{" + env + "}" + more + "}"; }
 std::string song(const std::string& ops, const std::string& notes, const std::string& inserts = "", int algo = 11, const std::string& mod = "", int bars = 2) {
-    return "{\"v\":3,\"name\":\"K\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"machine\":{\"dac\":\"CLEAN\"},\"tracks\":[{\"name\":\"A\",\"mode\":0,\"level\":80,\"pan\":0,"
+    return "{\"v\":5,\"name\":\"K\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"machine\":{\"dac\":\"CLEAN\"},\"tracks\":[{\"name\":\"A\",\"mode\":0,\"level\":80,\"pan\":0,"
            "\"sends\":[20,0,0],\"follow\":\"OFF\",\"inserts\":[" + inserts + "],\"patch\":{\"name\":\"P\",\"algo\":" + std::to_string(algo) + ",\"filter\":0,\"level\":90,\"slop\":0,\"ops\":[" + ops + "],"
            "\"lfo\":[{\"shape\":0,\"rate\":30},{\"shape\":7,\"rate\":30}],\"mod\":[" + mod + "]},\"patterns\":[{\"name\":\"A\",\"len\":" + std::to_string(bars * 16) + ",\"notes\":[" + notes + "]}]}],\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],"
-           "\"sections\":[{\"scene\":\"s1\",\"bars\":" + std::to_string(bars) + "}],\"fx\":[{\"type\":\"HALL\",\"ret\":0},{\"type\":\"ECHO\",\"ret\":0},{\"type\":\"ENSEMBLE\",\"ret\":0}]}";
+           "\"sections\":[{\"scene\":\"s1\",\"bars\":" + std::to_string(bars) + "}],\"buses\":[]}";
 }
 std::string note(int s, int n, int l, int v = 100) { return "{\"s\":" + std::to_string(s) + ",\"n\":" + std::to_string(n) + ",\"l\":" + std::to_string(l) + ",\"v\":" + std::to_string(v) + "}"; }
 Out render(const std::string& s, double secs) {

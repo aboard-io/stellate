@@ -20,7 +20,7 @@ for v in voices
   track.send track=v[0] send=0 value=24
   push(order, v[0])
 end
-track.level track=2 value=62.9
+track.level track=2 value=80.5
 track.level track=3 value=72.3
 track.level track=5 value=100
 

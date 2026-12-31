@@ -301,7 +301,7 @@ const registry = InstrumentKit.instrumentRegistry;
 const starters = Object.values(registry).filter(e => e.seed || e.id === 'concert-grand');
 
 test('every registered panel binds the actual eight destinations and refuses relabelling', () => {
-  assert.equal(Object.keys(registry).length,84);
+  assert.equal(Object.keys(registry).length,177);
   assert.deepEqual(new Set(starters.map(e => e.family)),new Set(InstrumentKit.INSTRUMENT_FAMILIES));
   for (const entry of Object.values(registry)) {
     const {panel,bindings} = entry;
@@ -516,10 +516,10 @@ test('invalid open, in-place retagging and nested legacy edits are refused witho
 });
 
 test('existing Model Lab instruments, Granular, and five modeled instruments remain intact while Neural 9 and four-op FM authoring are retired', () => {
-  // 1. All 77 Model Lab specs intact
+  // 1. All Model Lab specs intact
   /** @type {string[]} */
   const approved = JSON.parse(read('kits/instrument-kit/instruments.json'));
-  assert.equal(approved.length, 77);
+  assert.equal(approved.length, 170);
   assert.deepEqual(Object.keys(bundledSpecs), approved);
 
   // 2. Five new modeled instruments remain registered and intact

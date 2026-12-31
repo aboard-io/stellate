@@ -1,0 +1,50 @@
+# @title Oud
+# @about Try a harder pick. Pluck closer to the bridge for a brighter sound.
+
+let instrument_spec = {
+  family: "model",
+  id: "oud",
+  title: "fitted-lab-name-oud",
+  preview: 60,
+  groups: [
+    {label: "fitted-lab-pair-panel-pick",
+     about: "fitted-lab-pair-panel-pick-about"},
+    {label: "fitted-lab-pair-panel-sustain",
+     about: "fitted-lab-pair-panel-sustain-about"},
+    {label: "fitted-lab-pair-panel-resonance",
+     about: "fitted-lab-pair-panel-resonance-about"},
+    {label: "fitted-lab-pair-panel-output",
+     about: "fitted-lab-pair-panel-output-about"}
+  ],
+  controls: [
+    {key: "pick", min: 0, max: 127, def: 64, icon: "touch", hue: "grit",
+     label: "fitted-lab-panel-pick", low: "fitted-lab-panel-pick-low",
+     high: "fitted-lab-panel-pick-high"},
+    {key: "pluck", min: 0, max: 127, def: 64, icon: "x", hue: "tone",
+     label: "fitted-lab-panel-pluck", low: "fitted-lab-panel-pluck-low",
+     high: "fitted-lab-panel-pluck-high"},
+    {key: "ring", min: 5, max: 95, def: 50, icon: "decay", hue: "pitch",
+     label: "fitted-lab-panel-ring", low: "fitted-lab-panel-ring-low",
+     high: "fitted-lab-panel-ring-high"},
+    {key: "strings", min: 0, max: 90, def: 50, icon: "apart", hue: "time",
+     label: "fitted-lab-panel-strings", low: "fitted-lab-panel-strings-low",
+     high: "fitted-lab-panel-strings-high"},
+    {key: "body", min: 0, max: 90, def: 50, icon: "room", hue: "space",
+     label: "fitted-lab-panel-body", low: "fitted-lab-panel-body-low",
+     high: "fitted-lab-panel-body-high"},
+    {key: "touch", min: 0, max: 100, def: 50, icon: "person", hue: "move",
+     label: "fitted-lab-panel-touch", low: "fitted-lab-panel-touch-low",
+     high: "fitted-lab-panel-touch-high"},
+    {key: "level", min: 45, max: 110, def: 90, icon: "room", hue: "voice",
+     label: "fitted-lab-panel-level", low: "fitted-lab-panel-level-low",
+     high: "fitted-lab-panel-level-high"},
+    {key: "tune", min: -50, max: 50, def: 0, icon: "fork", hue: "plain",
+     label: "fitted-lab-panel-tune", low: "fitted-lab-panel-tune-low",
+     high: "fitted-lab-panel-tune-high"}
+  ]
+}
+
+let instrument_state = {family: instrument_spec.family, id: instrument_spec.id, controls: {}}
+for c in instrument_spec.controls
+  instrument_state.controls[c.key] = c.def
+end

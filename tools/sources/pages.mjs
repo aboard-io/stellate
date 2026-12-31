@@ -18,6 +18,7 @@ const link = (label, url) => (typeof url === 'string' && url.startsWith('http') 
 
 /** @param {string} id */
 function titleOf(id) {
+  if (id === 'tap-shoes') return 'Tap shoes';
   return id.split('-').map(w => (w === 'gm' ? 'GM' : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
 }
 
@@ -52,6 +53,13 @@ function titleOf(id) {
  * }} SourceRedo
  * @typedef {{ sources: SourceEntry[]; uses: SourceUse[]; redo: SourceRedo[] }} SourceLedger
  */
+
+// Keep product names in the source register. The instrument pages describe the material.
+const equipmentSources = new Map([
+  ['gb', 'Bundled sampler files'],
+  ['greg', 'Electric piano recordings'],
+  ['martin', 'Steel-string guitar recordings'],
+]);
 
 /** @returns {SourceLedger} */
 export function loadLedger() {
@@ -128,12 +136,15 @@ function renderInstrumentPage(id, data, srcById, usesById, redoById) {
 
   lines.push('## Sources and licenses', '');
   if (!srcRows.length) {
-    lines.push('Synthesis / physical model alone — no external recording identified in this row.', '');
+    lines.push(use.verdict === 'unknown' ? 'The recording source is undocumented.'
+      : 'Synthesis / physical model alone — no external recording identified in this row.', '');
   } else {
     lines.push('| ID | Source | Maker | License | Verdict | Notes |', '| --- | --- | --- | --- | --- | --- |');
     for (const s of srcRows) {
-      const ref = link(s.title, s.page || '') + (s.doi && s.doi !== 'unknown' ? ` (DOI: \`${esc(s.doi)}\`)` : '');
-      lines.push(`| \`${s.id}\` | ${ref} | ${esc(s.maker)} | ${esc(s.license)} | \`${esc(s.verdict)}\` | ${esc(s.note)} |`);
+      const title = equipmentSources.get(s.id) || s.title;
+      const maker = s.id === 'gb' ? 'See source register' : s.maker;
+      const ref = link(title, s.page || '') + (s.doi && s.doi !== 'unknown' ? ` (DOI: \`${esc(s.doi)}\`)` : '');
+      lines.push(`| \`${s.id}\` | ${ref} | ${esc(maker)} | ${esc(s.license)} | \`${esc(s.verdict)}\` | ${esc(s.note)} |`);
     }
     lines.push('');
   }

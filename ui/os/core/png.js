@@ -198,9 +198,19 @@ P.exportSong = async (song, M, samples = []) => {
     const nb = te.encode(s.name || 'SAMPLE'), pcm = new Uint8Array(s.pcm.buffer, s.pcm.byteOffset, s.pcm.byteLength), dp = await P.deflate(pcm);
     parts.push(new Uint8Array([(nb.length >> 8) & 255, nb.length & 255]), nb, new Uint8Array(u32(s.rate || 44100)), new Uint8Array([s.root || 60]), new Uint8Array(u32(dp.length)), dp);
   }
-  let songObj = typeof song === 'string' ? JSON.parse(song) : song;
-  // the picture and the facts draw the arrangement as clips: a version 3 song's sections, laid out so
-  if (songObj.v >= 3 && typeof window !== 'undefined' && window.S88Schema) songObj = window.S88Schema.toV2(songObj);
+  /** @type {RawSong} */
+  const data = typeof song === 'string' ? JSON.parse(song) : song;
+  // Draw each section as one rectangle per playing track.
+  /** @type {{t: number, bar: number, len: number}[]} */
+  const clips = [];
+  let bar = 0;
+  for (const section of data.sections || []) {
+    const len = (section.bars || 1) * (section.repeat || 1);
+    const scene = data.scenes?.find(x => x.id === section.scene);
+    scene?.pats.forEach((p, t) => { if (p >= 0 && data.tracks?.[t]) clips.push({ t, bar, len }); });
+    bar += len;
+  }
+  const songObj = { ...data, band: data.band ?? null, clips, loop: [0, Math.max(1, bar)] };
   return P.encode(P.picture(songObj, M), cat(parts), P.meta(songObj, M));
 };
 // the readable metadata: standard tEXt keys, and the song's own

@@ -41,7 +41,7 @@ void Master::prepare(double rate) {
     monoHzNow = widthNow = trim = -1;
     monoW = busMake = 1;
     rs = 0x2545F491u;
-    limWas = true;
+    lastCeil = 0;
     wasPlaying = false;
     eq.prepare(sr);
     reset();
@@ -83,6 +83,11 @@ void Master::reset() {
 
 void Master::process(float* L, float* R, int n, const MixSettings& m, bool playing, MixStatus& st, TapGrSink* tapSink) {
     if (n <= 0) return;
+    // Keep a bad input out of the filter, lookahead and loudness histories.
+    for (int i=0;i<n;++i) {
+        if (!std::isfinite(L[i])) L[i]=0;
+        if (!std::isfinite(R[i])) R[i]=0;
+    }
     if (playing && !wasPlaying) { for (auto& h : histCount) h = 0; st.lufsI = -100; } // the integrated loudness: since play
     wasPlaying = playing;
     // ---------------------------------------------------------------- the song's trim
@@ -222,24 +227,35 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
         for (int b = 0; b < 3; ++b) st.glueGr[b] = float(glueGr[b]);
     } else for (auto& g : st.glueGr) g = 0;
     // ---------------------------------------------------------------- the true-peak limiter
-    const float ceil = m.limiter ? s88m::pow(10.f, clampf(m.ceiling, -12, 0) / 20) : 1e9f;
+    const float ceil = m.limiter ? s88m::pow(10.f, (std::isfinite(m.ceiling) ? clampf(m.ceiling, -12, 0) : -1.f) / 20) : 1e9f;
     const int DL = MAX_LA + 2 * TP_HALF, delay = latency();
     float bpk = 0;
     for (int i = 0; i < n; ++i) bpk = std::max(bpk, std::max(std::fabs(L[i]), std::fabs(R[i])));
     // (and the block before's last samples, which this one's first windows still judge: a burst cut short went by unseen)
     float seen = bpk;
     for (auto& h : hist) seen = std::max(seen, h.loudest());
-    // switched on over a loud sound: what already waits in the lookahead is held down from here on
-    if (m.limiter && !limWas) {
+    // Lowering the ceiling or enabling the limiter also affects the audio already queued.
+    if (m.limiter && ceil < lastCeil) {
         float waiting = 0;
-        for (int c = 0; c < 2; ++c) for (int k = 1; k <= delay; ++k) waiting = std::max(waiting, std::fabs(dly[c][(dw - k + DL) % DL]));
+        // Revisit the intervals already judged against the previous ceiling.
+        // The last half-window will be judged normally as new samples arrive.
+        for (const auto& channel : dly) {
+            TruePeak::Line line;
+            for (int k = delay + TP_HALF; k > 0; --k) {
+                const float x = channel[(dw - k + DL) % DL];
+                const float* w = line.push(x);
+                if (k <= delay) waiting = std::max(waiting, std::fabs(x));
+                if (k <= delay - TP_HALF + 1)
+                    waiting = std::max(waiting, TruePeak::between(*tpTaps, w, ceil));
+            }
+        }
         if (waiting > ceil) {
-            const float t = ceil / waiting * 0.9f; // (0.9: the peaks between those samples, never measured)
+            const float t = std::min(float(std::min(relG, relSlow)), ceil / waiting);
             for (int j = 0; j < lookahead; ++j) { minQ[j] = t; box[j] = t; }
             boxSum = double(t) * lookahead; relG = t; relSlow = t; limHold = limHoldN; sinceLow = 0;
         }
     }
-    limWas = m.limiter != 0;
+    lastCeil = ceil;
     const bool easy = seen * tpTaps->most < ceil; // no peak between samples as low as these can reach it, whatever they do
     float gMin = 1;
     if (tapSink && m.limiter) tapSink->beginStage();
@@ -255,7 +271,7 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
         const float t = pk > ceil ? ceil / pk : 1.f;
         minQ[qw] = t;
         if (++qw >= lookahead) qw = 0;
-        if (t < 1) sinceLow = 0; else ++sinceLow;
+        if (t < 1) sinceLow = 0; else if (sinceLow <= 2 * lookahead) ++sinceLow;
         float h = 1;
         if (sinceLow < lookahead) for (int j = 0; j < lookahead; ++j) h = std::min(h, minQ[j]);
         relG = h < relG ? h : relG + (h - relG) * relK;

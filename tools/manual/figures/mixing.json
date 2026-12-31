@@ -7,7 +7,7 @@
     ],
     "do": [
       "wait:700",
-      "click:Output of Bass: Master",
+      "click:Output of Bass: Main",
       "click:A new group",
       "wait:500",
       "click:Fill the window",

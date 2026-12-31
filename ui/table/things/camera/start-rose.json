@@ -1,0 +1,12 @@
+{"id": "crane-rose", "name": "A rose", "folder": "film", "machine": true, "room": {"w":1100,"d":1200,"h":500,"walls":"WOOD","mix":50}, "bars": 10, "level": 74, "light": 72, "from": "KEYS", "strings": [[0, 0, 7, 0, 0, 1]], "mics": [[-20, -44, 50], [20, -44, 50]],
+  "things": [
+    {"slot":0,"kind":"mainspring","x":0,"y":0,"turn":0,"set":{"CLOCK":0,"BEAT":22,"TICK":30}},
+    {"slot":1,"kind":"pegwheel","x":-14.9,"y":0,"turn":180,"set":{"COUNT":44.8,"WORN":12,"STRIKES":0,"LEVEL":84},"pins":[[0,95],[6,58],[8,84],[11,50]]},
+    {"slot":2,"kind":"pegwheel","x":14.9,"y":0,"turn":0,"set":{"COUNT":44.8,"WORN":12,"STRIKES":8.3,"RING":58,"LEVEL":78},"pins":[[4,90],[9,24],[12,95],[15,28]]},
+    {"slot":3,"kind":"pegwheel","x":-14.9,"y":-18.3,"turn":180,"set":{"COUNT":44.8,"WORN":12,"STRIKES":25,"LEVEL":74},"pins":[[0,66],[2,40],[4,70],[6,44],[8,64],[10,38],[12,72],[13,24],[14,48]]},
+    {"slot":4,"kind":"pegwheel","x":14.9,"y":-18.3,"turn":0,"set":{"COUNT":44.8,"WORN":34,"STRIKES":58.3,"LEVEL":68},"pins":[[3,56],[10,76],[14,34]]},
+    {"slot":5,"kind":"pegwheel","x":-14.9,"y":18.3,"turn":180,"set":{"COUNT":44.8,"WORN":25,"STRIKES":83.3,"LEVEL":72},"pins":[[0,34],[1,20],[2,66],[3,22],[4,36],[5,20],[6,70],[7,28],[8,34],[9,20],[10,64],[11,24],[12,36],[13,22],[14,72],[15,38]]},
+    {"slot":6,"kind":"pegwheel","x":14.9,"y":16,"turn":0,"set":{"COUNT":31,"WORN":12,"STRIKES":50,"LEVEL":70},"pins":[[0,70],[5,56],[7,40]]},
+    {"slot":7,"kind":"camera","x":-34.6,"y":182.8,"turn":-79,"set":{"AIM":1.5625,"BOOM":20,"HIGH":40,"LENS":19,"OPEN":6,"GEARED":48.4,"ROUNDRATE":60,"ELBOWRATE":65,"HEAD":74,"JIB":56.0}}
+  ]
+}

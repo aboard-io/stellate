@@ -8,7 +8,7 @@ namespace stringTuning {
 inline bool alteredIntervals(const float* keys) {
     if (!keys || std::abs(keys[72] - keys[60] - 12.f) > .001f) return false;
     for (int i=1; i<12; ++i)
-        if (std::abs(keys[60+i] - keys[60] - i) > .001f) return true;
+        if (std::abs(keys[60+i] - keys[60] - float(i)) > .001f) return true;
     return false;
 }
 }

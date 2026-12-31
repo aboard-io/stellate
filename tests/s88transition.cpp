@@ -27,12 +27,12 @@ std::string song(int patLen) {
     for (int i = 0; i < patLen; ++i) notes += std::string(i ? "," : "") + "{\"s\":" + std::to_string(i) + ",\"n\":" + std::to_string(48 + (i * 5) % 12) + ",\"l\":1,\"v\":100}";
     notes += "]";
     const std::string saw = "{\"name\":\"P\",\"algo\":11,\"filter\":0,\"level\":90,\"ops\":[{\"type\":\"OSC\",\"wave\":2,\"level\":100,\"env\":{\"a\":1,\"d\":200,\"s\":80,\"r\":40}}]}";
-    return "{\"v\":3,\"name\":\"T\",\"bpm\":" + std::to_string(int(BPM)) + ",\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,"
+    return "{\"v\":5,\"name\":\"T\",\"bpm\":" + std::to_string(int(BPM)) + ",\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,"
            "\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0},\"machine\":{\"dac\":\"CLEAN\"},"
            "\"tracks\":[{\"name\":\"A\",\"mode\":0,\"level\":100,\"pan\":0,\"human\":0,\"patch\":" + saw + ",\"patterns\":[{\"name\":\"A\",\"len\":" + std::to_string(patLen) + ",\"notes\":" + notes + "}]}],"
            "\"scenes\":[{\"id\":\"V\",\"name\":\"VERSE\",\"pats\":[0]},{\"id\":\"C\",\"name\":\"CHORUS\",\"pats\":[0]}],"
            "\"sections\":[{\"scene\":\"V\",\"bars\":4},{\"scene\":\"C\",\"bars\":2,\"repeat\":2},{\"scene\":\"V\",\"bars\":4}],"
-           "\"progs\":[],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
+           "\"progs\":[],\"buses\":[]}";
 }
 
 bool everySection = false;

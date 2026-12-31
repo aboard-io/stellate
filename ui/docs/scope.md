@@ -18,7 +18,7 @@ Open **Bowed wave** in the Table. Press **Play**. Select the green tube and choo
 
 The Table follows the recorded song. Press **Live** on its panel to see a note as you play it by hand. The clip keeps following the song.
 
-You can also choose **Oscilloscope** from a track or bus menu, the mixer menu for the master, or an effect menu. That panel listens live. Close it with Escape. Tab moves between controls and the arrow keys turn a knob one step at a time.
+You can also choose **Oscilloscope** from a track or bus menu, the mixer menu for the Main strip, or an effect menu. That panel listens live. Close it with Escape. Tab moves between controls and the arrow keys turn a knob one step at a time.
 
 ## Count a wave
 

@@ -21,7 +21,7 @@ async function probe(drive,on,live=false,group=0){
     e._free(a);e._free(b);return out;
   };
   const mix={glue:0,tape:0,limiter:0,monoBass:0,dither:0,consoleDrive:drive,consoleOn:on};
-  const song={v:4,master:85,bpm:120,mix,tracks:[group?{...track,out:1}:track,track],groups:Array.from({length:group},(_,i)=>({level:100,pan:0,out:i+1<group?i+2:0}))};
+  const song={v:5,master:85,bpm:120,mix,tracks:[group?{...track,out:1}:track,track],buses:Array.from({length:group},(_,i)=>({level:100,pan:0,out:i+1<group?i+2:0}))};
   assert.equal(call('setSong',JSON.stringify(song)),true);
   call('noteOn',0,60,120);call('noteOn',1,60,120);
   const out=[];

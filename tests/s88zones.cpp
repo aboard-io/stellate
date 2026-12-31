@@ -58,9 +58,9 @@ std::string song(const std::string& zones) {
         return std::string("{\"name\":\"") + name + "\",\"mode\":" + std::to_string(mode) + ",\"midiCh\":" + std::to_string(ch) + ",\"level\":100,\"pan\":0,\"follow\":\"OFF\"," +
                (mode == 3 ? "\"kit\":" + kit() : "\"patch\":" + tone) + ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]}";
     };
-    return "{\"v\":4,\"name\":\"Z\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[" + trk("DRUMS", 3, 1) + "," + trk("BASS", 0, 2) + "," +
+    return "{\"v\":5,\"name\":\"Z\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[" + trk("DRUMS", 3, 1) + "," + trk("BASS", 0, 2) + "," +
            trk("LEAD", 0, 3) + "," + trk("PAD", 0, 4) + "],\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0,0,0,0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}]," +
-           "\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0}" + (zones.empty() ? "" : ",\"zones\":" + zones) + "}";
+           "\"buses\":[],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0}" + (zones.empty() ? "" : ",\"zones\":" + zones) + "}";
 }
 // the split: BASS below C4 on channel 1 (an octave down, no pedal), LEAD from C4 on any channel, PAD layered over it
 // from velocity 100, DRUMS on channel 10 from C1 (36 the kick, pad 1)

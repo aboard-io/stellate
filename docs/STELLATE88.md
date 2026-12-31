@@ -14,7 +14,7 @@ Stellate 88 is a music workstation for browsers, plugins and standalone apps. Yo
 | Part | What it does |
 | --- | --- |
 | Sound engine | plays the voices. A voice has up to four operators and a filter |
-| Effects processor | runs inserts on tracks, pads, buses and the master, including the [nine effect labs](machine/mix.md#37-the-inserts) |
+| Effects processor | runs inserts on tracks, pads, buses and the Main strip, including the [nine effect labs](machine/mix.md#37-the-inserts) |
 | Mixer | mixes the tracks and masters the result |
 | Video chip | draws pictures, text and wipes in time with the song |
 | Composer | turns a genre into a song |
@@ -121,7 +121,7 @@ Choose a chapter by subject, or jump to the [numbered index](#by-number).
 | [The song](machine/song.md) | tracks, patterns, mangles, scenes, chords, modulation, tuning, memory |
 | [Voices and sound](machine/voices.md) | operators, filters and [the eight controls by kind](machine/voices.md#eight-controls-on-a-sound) |
 | [Singing and samples](machine/singing-and-samples.md) | the singers, samples, wave cubes, kits |
-| [Effects and the mix](machine/mix.md) | inserts, buses, the desk, the master |
+| [Effects and the mix](machine/mix.md) | inserts, buses, the desk, the Main strip |
 | [Microcode](machine/microcode.md) | the programs that effects and mangles are made of |
 | [Video](machine/video.md) | the video chip, karaoke, Paint and Motion |
 | [The band and its genres](machine/composer.md) | the composer, casting, presets, the library |

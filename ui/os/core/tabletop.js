@@ -703,6 +703,11 @@ const noteAt = (t, high, song) => {
 };
 /** how many holes a wheel has, or why it has none @param {any} s @param {number} slot */
 const wheel = (s, slot) => { const t = at(s, slot); return !t ? why('not-there') : kind(t.kind).pins ? steps(t) : why('no-pegs'); };
+// These dials store slot + 1. Keep a camera pointed and its clutches
+// connected to the same things when a whole machine changes slots.
+const references = (/** @type {string} */ id) => id==='screen' ? ['SHOWS'] : id==='camera'
+  ? ['AIM', ...kind(id).dials.filter((/** @type {S88BenchDial} */ d)=>d.id.endsWith('FROM')).map((/** @type {S88BenchDial} */ d)=>d.id)] : [];
+
 const ACTS = {
   /** a new thing, where there is room for it, tied to the way out if there is one */
   add(/** @type {any} */ s, /** @type {any} */ a, /** @type {any[]} */ loop = []) {
@@ -735,9 +740,10 @@ const ACTS = {
     // what was led to the way out of its own table is led to this one's
     const ends = new Map(slots); for (const t of more.things) if (plain(t.kind)) { const o = s.things.find((/** @type {any} */ q) => q.kind === t.kind); if (o) ends.set(t.slot, o.slot); }
     const brought = (/** @type {any} */ t) => {
-      const key=t.kind==='screen'?'SHOWS':t.kind==='camera'?'AIM':null;
-      const at=key && Math.round(value(t,key)*.64)-1;
-      if (key && slots.has(at)) t={...t,set:{...t.set,[key]:(slots.get(at)+1)*100/64}};
+      for(const key of references(t.kind)) {
+        const at=Math.round(value(t,key)*.64)-1;
+        if(slots.has(at)) t={...t,set:{...t.set,[key]:(slots.get(at)+1)*100/64}};
+      }
       const m=/^(camera|synth|scope):(\d+)$/.exec(t.video?.channel);
       if (m) t={...t,video:{channel:slots.has(+m[2]) ? m[1]+':'+slots.get(+m[2]) : ''}};
       return t;
@@ -752,9 +758,8 @@ const ACTS = {
     const into = s.strings.filter((/** @type {any} */ q) => q[2] === a.slot && !q[5]), on = s.strings.filter((/** @type {any} */ q) => q[0] === a.slot && !q[5]);
     const past = into.flatMap((/** @type {any} */ q) => on.map((/** @type {any} */ o) => [q[0], q[1], o[2], o[3], Math.min(q[4], o[4]), 0]));
     return state({ ...s, things: s.things.filter((/** @type {any} */ t) => t.slot !== a.slot).map((/** @type {any} */ t) => {
-      const key = t.kind === 'screen' ? 'SHOWS' : t.kind === 'camera' ? 'AIM' : '';
-      if (key && Math.round(value(t, key) * .64) === a.slot + 1)
-        t = { ...t, set: { ...t.set, [key]: 0 } };
+      for(const key of references(t.kind)) if(Math.round(value(t,key)*.64)===a.slot+1)
+        t={...t,set:{...t.set,[key]:0}};
       const refs = ['camera:' + a.slot, 'synth:' + a.slot, 'scope:' + a.slot];
       if (refs.includes(t.video?.channel)) return {...t,video:undefined};
       if (!refs.includes(t.video?.clip)) return t;
@@ -957,6 +962,16 @@ const fresh = () => state(START[0]);
  * a saxophone (`sung`, src/stellate88/table/Rung.h) @param {any} s @param {any} [song] */
 const spec = (s, song) => {
   const M = root.S88, scale = song && M?.scaleSteps?.(song.scale);
+  // Visual controls are song data. Never send their values or lanes to
+  // the native processor (its dial indices and lane budget stay fixed).
+  const visual=new Map();
+  for(const t of s.things) {
+    const k=kind(t.kind);
+    if(k.nativeCount!=null) visual.set(t.slot,new Set(k.dials.slice(k.nativeCount).map((/** @type {S88BenchDial} */ d)=>d.id)));
+  }
+  if(visual.size) s={...s,things:s.things.map((/** @type {TableThing} */ t)=>visual.has(t.slot)
+    ? {...t,set:Object.fromEntries(Object.entries(t.set).filter(([id])=>!visual.get(t.slot).has(id)))} : t),
+    gestures:s.gestures?.filter((/** @type {[number,string,number[]]} */ g)=>!visual.get(g[0])?.has(g[1]))};
   // Extra destinations follow the main dial in thing.spl. The eight TABLE slots run in order of assembly.
   const hands = s.things.flatMap((/** @type {any} */ t) => {
     const k = kind(t.kind);

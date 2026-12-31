@@ -9,6 +9,7 @@
 #include "BowedModels.h"
 #include "Tracks.h"
 #include "SongLimits.h"
+#include "InsertCapacity.h"
 #include "ExternalNode.h"
 #include "IoMatrix.h"
 #include "Take.h"
@@ -54,8 +55,7 @@ static_assert(numTracks >= 1 && numTracks <= 32, "bit masks over the tracks are 
 constexpr int numBuses = 16; // a song has as many as it asks for, up to these: each one's memory is made with it (Buses.h)
 
 // the operator types (spec section 1), by their names in the song
-// OP_MANGLE: a version 3 song's MANGLE operator (its chain moved onto the operator to its left by the migration to
-// version 4, Song3.cpp migrateSong); never made now, and if met, played as OFF. Its place kept: tables count by kind
+// OP_MANGLE reserves its table index and plays as OFF.
 enum OpType { OP_OFF, OP_OSC, OP_FM, OP_TABLE, OP_PD, OP_PLUCK, OP_SAMPLE, OP_VOICE, OP_DRUM, OP_MANGLE,
               OP_PHYS, OP_ADD, OP_SPECTRA, OP_VECTOR, OP_SPLICE, OP_SHAPER, OP_FORMANT, OP_CHAOS, // (roadmap 1c, section 57: Kinds.h; a kind's WAVE is its model)
               OP_FM6, OP_FM4, // (section 70: a whole FM voice in the slot, FmVoice.h)
@@ -150,6 +150,12 @@ enum InsertType {
 #undef LAB
 
     INS_LOOPLAB, INS_COUNT };
+struct LoopPicture {
+    using Ring = std::array<uint16_t,192>;
+    Ring rings[4]{};
+    unsigned version[4]{};
+    float hot = 0;
+};
 inline bool isLab(int t) { return t >= INS_FUZZLAB && t < INS_LOOPLAB; }
 struct InsertSlot;
 namespace lab {
@@ -525,7 +531,6 @@ struct Driver {
 // trade); keyPad -1 the whole track, 0..15 one pad of a DRUMS key (the kick); keyHp the key's high-pass (0 off, 1..127
 // on the LOW CUT's scale, 20..500 Hz), so the bass does not pump the detector. Missing: -1, -1, 0: as ever.
 // prog (section 49): a USER insert's program, an index into song.micro (-1: none, it passes the track dry)
-constexpr int insertCapacity = 224;
 struct InsertPlace; // (InsertPlace.h)
 struct LabSend {
     float mode=0;
@@ -543,6 +548,7 @@ struct InsertSlot {
     int cell=-1;
     LabSend send;
                     int labRecall=0, labClock[4]{};
+                    bool loopLimited=false; // keep the current pages when a growth request fails
                     bool labReturn=false;
                     bool labBoth=false; // (a drone's: both rooms of a move are kept, LabSpace.h)
                     float mix = 100; int mode = 0; int on = 1;
@@ -626,7 +632,7 @@ private:
 inline float insertUnset(int type, int q) {
     if (type == INS_LOOPLAB) {
         constexpr float defaults[] = {0,16,0,40,100,75,0,0,0,0,16,0};
-        return defaults[q % 12];
+        return q >= 48 ? 0 : defaults[q % 12];
     }
     if (isLab(type)) return lab::start(type, q);
     constexpr float shadow[] = { 8, 55, 35, 50, 40, 50 };
@@ -638,7 +644,7 @@ inline float insertUnset(int type, int q) {
 int insertModes(int type);
 // how many of its settings an insert reads and routes move
 inline int insertKnobs(int type) { switch(type) {
-    case INS_LOOPLAB: return 48;
+    case INS_LOOPLAB: return 52;
 #define LAB(id,name,n,price,matrix,block) case INS_##id: return n;
 #include "LabRegistry.inc"
 #undef LAB
@@ -1466,12 +1472,12 @@ struct Song {
     IoMatrixConfig io = IoMatrixConfig::defaultConfig(); // Multi-bus physical I/O, cues, low-latency, MIDI descriptors
 };
 
-// Reads a song (any version; versions 1 and 2 migrated to 3 first), filling in the defaults.
+// Read a current document, filling in missing fields.
 TxProgram transitionFromJson(const Json& steps);
 Song songFromJson(const Json& j);
 void tapeFromJson(Song& s, const Json& j); // (song.tapeTable alone: StudioTape.cpp)
 int tapeThingKind(const std::string& name);
-// an edit to tracks' patches (or kits) alone: those tracks of s read again from the (version 3) document, as songFromJson
+// an edit to tracks' patches (or kits) alone: those tracks of s read again from the document, as songFromJson
 // reads them. False when it cannot (an older song, a track's mode changed): read the whole song then
 bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks, const Json& edits = {});
 // the designs (song.micro) and the sets (song.tables) at those places read again: a rack's knob. False: read it all
@@ -1488,14 +1494,10 @@ void eqFromJson(const Json& j, EqSettings& q);
 void clipsFromJson(Track& tr, const Json& clips);
 /// Format used by the current song catalogue and native playback tests.
 constexpr int songFormat = 5;
-
-/// Expand compact producer data to a playable song without mutating the input.
-/// Import resolves clip boundaries, chord sequences and operator chains before
-/// routing the mix. Documents at or above songFormat pass through unchanged.
-Json migrateSong(const Json& j);
-
-/// Map mixer groups and fixed sends to buses, including automation targets.
-Json sendsToBuses(Json s);
+inline bool currentSong(const Json& doc) {
+    const auto& v = doc["v"];
+    return v.type() == Json::Type::Number && v.num() == songFormat;
+}
 
 /// Name each scene from its first section's role, or from the music if the
 /// scene is unused. Names are unique, numbered as needed and at most 16

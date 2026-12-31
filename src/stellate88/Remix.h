@@ -50,7 +50,7 @@ extern const char* const REMIX_EDITS[numRemixEdit];   // SPLICER: RANDOM, SWAP 2
 struct SpliceEdit { int8_t src[16]; uint16_t rev; };
 extern const SpliceEdit SPLICE_EDITS[numRemixEdit]; // [0], RANDOM, unused
 int remixIndex(const char* const* names, int n, const std::string& s, int fallback);
-int remixModeIndex(const std::string& s, int fallback); // (an older song's AUTO REMIX is AUTO)
+int remixModeIndex(const std::string& s, int fallback);
 
 struct RemixOpts {
     TxProgram program;

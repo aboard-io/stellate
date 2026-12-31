@@ -67,8 +67,8 @@ static Stereo renderSingleTrack(double sr, int mode, const std::string& patchJso
     st.prepare(sr, 512);
     char songBuf[1024];
     std::snprintf(songBuf, sizeof songBuf,
-        "{\"v\":4,\"bpm\":120,\"machine\":{\"dac\":\"CLEAN\"},"
-        "\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],"
+        "{\"v\":5,\"bpm\":120,\"machine\":{\"dac\":\"CLEAN\"},"
+        "\"buses\":[],"
         "\"mix\":{\"gain\":0,\"comp\":0,\"limiter\":0,\"monoBass\":0,\"dither\":0},"
         "\"tracks\":[{\"name\":\"T1\",\"mode\":%d,\"level\":80,\"pan\":0,\"sends\":[0,0,0],%s}]}",
         mode, patchJson.c_str());

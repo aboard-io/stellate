@@ -13,7 +13,7 @@ for (const [way, args] of [['canvas', []], ['webgl', ['--use-angle=swiftshader',
     await p.goto(home('#map'));
     await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
     await p.evaluate(j => {
-      window.S88Doc.load(window.S88Schema.migrate(JSON.parse(j)));
+      window.S88Doc.load(window.S88Schema.readSong(JSON.parse(j)));
       window.map = () => [...window.S88Surface.app.stage.frames.values()].find(f => f.view === 'map').body.map;
     }, song);
     // (the map has arrived when the address says where it is, and each track of the song that was loaded is on it)

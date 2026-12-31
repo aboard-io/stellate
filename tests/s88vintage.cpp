@@ -191,8 +191,8 @@ int main() {
             Studio st;
             studio(st);
             const std::string op = "{\"type\":\"SAMPLE\",\"sample\":" + std::to_string(si) + ",\"keytrack\":1,\"level\":100,\"env\":{\"a\":0,\"d\":10,\"s\":100,\"r\":30}" + extra + "}";
-            const std::string song = "{\"v\":4,\"name\":\"V\",\"bpm\":120," + top + "\"tracks\":[{\"name\":\"S\",\"mode\":0,\"level\":100,\"pan\":0,\"patch\":{\"name\":\"S\",\"algo\":11,\"filter\":0,\"level\":90,\"ops\":[" + op +
-                                     "]},\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]}],\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
+            const std::string song = "{\"v\":5,\"name\":\"V\",\"bpm\":120," + top + "\"tracks\":[{\"name\":\"S\",\"mode\":0,\"level\":100,\"pan\":0,\"patch\":{\"name\":\"S\",\"algo\":11,\"filter\":0,\"level\":90,\"ops\":[" + op +
+                                     "]},\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]}],\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"buses\":[]}";
             st.setSong(song);
             bool h = false;
             Json a = Json::array(); a.push(0); a.push(67); a.push(110);
@@ -217,12 +217,12 @@ int main() {
         check(diff(base, xf) > 1e-4, "XFADE plays the crossfaded copy");
         Studio st;
         studio(st);
-        Song sg = songFromJson(Json::parse("{\"tracks\":[{\"name\":\"S\",\"mode\":0,\"patch\":{\"ops\":[{\"type\":\"SAMPLE\",\"sample\":" + std::to_string(si) + ",\"codec\":2}]}}]}"));
+        Song sg = songFromJson(Json::parse("{\"v\":5,\"tracks\":[{\"name\":\"S\",\"mode\":0,\"patch\":{\"ops\":[{\"type\":\"SAMPLE\",\"sample\":" + std::to_string(si) + ",\"codec\":2}]}}]}"));
         resolveSamples(sg, st.bank());
         check(sg.tracks[0].patch.ops[0].alt != nullptr && sg.tracks[0].patch.ops[0].alt->find(si) != nullptr, "the operator carries its copy of the sample");
         // (62.5) a library sample's loop moved for the song: on the song's copy of the bank only, and heard
         {
-            Song ls = songFromJson(Json::parse("{\"sampleLoops\":{\"VINTAGE TEST\":[8000,16000],\"NOPE\":[1,2]},\"tracks\":[{\"name\":\"S\"}]}"));
+            Song ls = songFromJson(Json::parse("{\"v\":5,\"sampleLoops\":{\"VINTAGE TEST\":[8000,16000],\"NOPE\":[1,2]},\"tracks\":[{\"name\":\"S\"}]}"));
             Bank b = st.bank();
             b.samples[size_t(si)].user = false;
             applySampleLoops(ls, b);

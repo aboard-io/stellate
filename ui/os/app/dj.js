@@ -93,8 +93,8 @@ const setXf = x => {
 /** a genre's band song, or one of the machine's songs by its file, or the song you are writing ('') @param {string} genre @param {number} seed @param {string} file */
 /** a song you kept, by its name */
 A.keptSong = async name => { const L = /** @type {any} */ (window).S88L, b = await L.api('loadSong', name), s = b && await L.songFromPNG(Uint8Array.from(atob(b), ch => ch.charCodeAt(0))); if (!s) throw new Error(name + ' has no song in it'); return typeof s === 'string' ? JSON.parse(s) : s; };
-const songFor = async (genre, seed, file) => { if (file.startsWith('kept:')) return window.S88Schema.migrate(await A.keptSong(file.slice(5))); if (genre) return A.bandMake(genre, seed); if (!file) return JSON.parse(JSON.stringify(window.S88Doc.own()));
-  const s = await window.S88L.fetchJSON('songs/' + file); if (!s) throw Error('no song ' + file); return window.S88Schema.migrate(JSON.parse(JSON.stringify(s))); };
+const songFor = async (genre, seed, file) => { if (file.startsWith('kept:')) return window.S88Schema.readSong(await A.keptSong(file.slice(5))); if (genre) return A.bandMake(genre, seed); if (!file) return JSON.parse(JSON.stringify(window.S88Doc.own()));
+  const s = await window.S88L.fetchJSON('songs/' + file); if (!s) throw Error('no song ' + file); return window.S88Schema.readSong(JSON.parse(JSON.stringify(s))); };
 // Keep the selections, not 64 bars of stereo, between visits.
 const records = new Map();
 /** @param {number} k @param {string} genre @param {number} [seed] @param {string} [file] @param {string} [name] the file's song, before it is here */

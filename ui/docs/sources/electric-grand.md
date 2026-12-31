@@ -12,7 +12,7 @@
 
 | ID | Source | Maker | License | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `greg` | [CP80, Wurlitzer EP200 and Pianet T](https://github.com/sfzinstruments/GregSullivan.E-Pianos) | Greg Sullivan | CC BY 3.0 | `open` | See uses for the measured subset. Inventory covers local holdings. |
+| `greg` | [Electric piano recordings](https://github.com/sfzinstruments/GregSullivan.E-Pianos) | Greg Sullivan | CC BY 3.0 | `open` | See uses for the measured subset. Inventory covers local holdings. |
 
 ## Outputs
 

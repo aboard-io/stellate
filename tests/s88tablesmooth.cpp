@@ -49,10 +49,10 @@ std::string opJson(const Case& c, float pos, const std::string& extra = "") {
     return b;
 }
 std::string songJson(const Case& c, float pos, const std::string& opExtra, const std::string& mods, const std::string& lanes, const std::string& lfo) {
-    return "{\"v\":3,\"name\":\"T\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[{\"name\":\"A\",\"mode\":0,\"level\":100,\"pan\":0,\"follow\":\"OFF\","
+    return "{\"v\":5,\"name\":\"T\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[{\"name\":\"A\",\"mode\":0,\"level\":100,\"pan\":0,\"follow\":\"OFF\","
            "\"patch\":{\"name\":\"P\",\"algo\":11,\"filter\":0,\"level\":90,\"slop\":0,\"width\":0,\"ops\":[" + opJson(c, pos, opExtra) + "],\"mod\":" + mods + ",\"lfo\":" + lfo + "},"
            "\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[],\"lanes\":" + lanes + "}]}],\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":8}],"
-           "\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],"
+           "\"buses\":[],"
            "\"mix\":{\"gain\":0,\"monoBass\":0,\"comp\":0,\"glue\":0,\"tape\":0,\"limiter\":0,\"bits\":24,\"dither\":0},\"machine\":{\"dac\":\"CLEAN\"}}"; // (CLEAN: the voice, not the converter)
 }
 

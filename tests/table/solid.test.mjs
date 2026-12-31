@@ -31,7 +31,7 @@ const POSES = {
   needleplate: [{ set: { COUNT: 0 } }, { set: { COUNT: 100 } }],
 };
 const LIMBS = ['pole', 'ball', 'pin', 'disc', 'nut', 'coil', 'block', 'cam', 'axle', 'works', 'sprocket'], ROPES = { cello: ['stick', 'hair', 'frog', 'guide', 'clasp', 'arm', 'joint', 'hand', 'finger'], guitar: ['tip', 'rail', 'knob', 'arm', 'sleeve', 'cap'], snare: ['arm', 'stick', 'knob'], kick: ['shaft', 'felt', 'wood', 'collar'], marimba: ['carriage', 'rod', 'head'], trombone: ['head', 'haft', 'sleeve_', 'rod', 'eye', 'tele', 'crank'], // (arms that play, over whatever they reach)
-  camera: ['bar', 'barrel', 'body', 'collar', 'finder', 'glass', 'hood', 'knob', 'pivot', 'pole', 'seam', 'spool'], // (a crane: its arm and what hangs on it are over the others, as high as they are asked to be)
+  camera: ['bar', 'barrel', 'body', 'collar', 'focus', 'glass', 'fork', 'pinion', 'pivot', 'pole', 'weight', 'cable', 'bezel', 'outrigger', 'pad'], // (a crane: its arm and what hangs on it are over the others, as high as they are asked to be)
   airbed: ['trim'], tongues: ['mallet', 'head'], piano: ['lid', 'leaf', 'grip', 'prop', 'hinge', 'knuckle'],  // (a hose, that lies as it is pushed; a finger's own stick, that gives way; and a piano's lid, that is opened by hand over all that stands there)
   // (what a machine reaches out with over the thing it hits: it lands on that, and is not in its way)
   robot: ['disc', 'shaft', 'shoe', 'felt', 'push', 'sleeve', 'palm', 'axle', 'cuff', 'rod', 'pad', 'joint', 'ball', 'rim'],

@@ -27,7 +27,7 @@ async function play(tracks, secs) {
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(sr, block);
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); m._s88_call(a, b); m._free(a); m._free(b); };
-  call('setSong', JSON.stringify({ tracks: tracks.map((t, i) => ({ patch: t.patch, lyric: t.lyric ?? 'ah', midiCh: i + 1, sends: [0, 0, 0], mode: t.mono ? 1 : 0 })) }));
+  call('setSong', JSON.stringify({ v: 5, tracks: tracks.map((t, i) => ({ patch: t.patch, lyric: t.lyric ?? 'ah', midiCh: i + 1, sends: [0, 0, 0], mode: t.mono ? 1 : 0 })) }));
   const total = Math.ceil(secs * sr / block) * block, out = new Float32Array(total);
   const ev = [];
   tracks.forEach((t, ch) => { for (const n of t.notes) { ev.push([n.t, 0x90 | ch, n.key, n.vel ?? 100]); ev.push([n.off, 0x80 | ch, n.key, 0]); } });

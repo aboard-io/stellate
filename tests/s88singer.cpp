@@ -11,7 +11,9 @@
 #include "../src/stellate88/Json.h"
 #include "../src/stellate88/Maths.h"
 #include "../src/stellate88/SingerLine.h"
+#include "../src/stellate88/Stage.h"
 #include "../src/stellate88/Studio.h"
+#include "SpaceTest.h"
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -637,7 +639,7 @@ void groups() {
 }
 // In the engine: a song with a singer on one track or two, or with none
 std::string songOf(int singers, int tracks = 2) {
-    std::string s = "{\"v\":4,\"name\":\"SHE GOES\",\"bpm\":96,\"tracks\":[";
+    std::string s = "{\"v\":5,\"name\":\"SHE GOES\",\"bpm\":96,\"tracks\":[";
     for (int t = 0; t < tracks; ++t) {
         const std::string op = t < singers ? "{\"type\":\"VOICE\",\"engine\":6,\"voiceType\":2,\"level\":100}" : "{\"type\":\"OFF\"}";
         s += std::string(t ? "," : "") + "{\"name\":\"T\",\"mode\":1,\"level\":80,\"lyric\":\"row the boat a- long\",\"patch\":{\"name\":\"P\",\"level\":100,\"ops\":[" + op +
@@ -646,6 +648,113 @@ std::string songOf(int singers, int tracks = 2) {
     }
     return s + "],\"scenes\":[{\"id\":\"s0\",\"name\":\"A\",\"pats\":[0,0]}],\"sections\":[{\"scene\":\"s0\",\"bars\":8}]}";
 }
+// A 480-sample singer frame is consumed by 31-sample host callbacks.
+// A mixed choir and its ordinary voice operators all share two places.
+void splitSingers() {
+    const auto song = [](int level, int filter, const std::string& op) {
+        auto s = songOf(1, 1);
+        s.insert(1, R"("stage":{"on":1,"walls":75,"size":45},)");
+        s.insert(s.find("\"patch\""), R"("voicePlaces":[{"x":-60,"depth":70,"height":80},{"x":60,"depth":70,"height":-80}],)");
+        const auto p = s.find("\"level\":100");
+        s.replace(p, 11, "\"level\":" + std::to_string(level) + ",\"filter\":" + std::to_string(filter) + ",\"cut\":16");
+        s.insert(s.find("\"engine\":6"), op);
+        return s;
+    };
+    const auto render = [](const std::string& s, bool clock = false) {
+        constexpr int block = 31, capacity = 512;
+        s88::Studio studio;
+        studio.prepare(96000, capacity);
+        studio.setSong(s);
+        studio.command({Command::Play});
+        auto& e = studio.engine();
+        float l[block], r[block];
+        std::vector<float> wet;
+        bool once = true, bounded = true;
+        int heard = 0;
+        for (int pos = 0; pos < 48000; pos += block) {
+            e.process(l, r, nullptr, block);
+            auto& stage = SpaceTest::places(e);
+            for (int offset : {0, capacity}) {
+                const auto channel = stage.feed.begin() + offset;
+                wet.insert(wet.end(), channel, channel + block);
+                if (clock) bounded &= std::all_of(channel + block, channel + capacity, [](float x) { return x == 0; });
+            }
+            if (clock && pos > 18000) {
+                int w[2] = {SpaceTest::cursor(stage.at[0]), SpaceTest::cursor(stage.at[1])};
+                e.process(l, r, nullptr, block);
+                pos += block;
+                for (int k = 0; k < 2; ++k) if (!SpaceTest::asleep(stage.at[size_t(k)])) {
+                    ++heard;
+                    once &= SpaceTest::advanced(stage.at[size_t(k)], w[k], block);
+                }
+            }
+        }
+        if (clock) check(heard > 100 && once, "mixed choir and keys advance each place once per callback");
+        if (clock) check(bounded, "no singer frame writes beyond the consumed samples");
+        return wet;
+    };
+    const auto choir = render(song(100, 0, R"("choir":8,"mixed":1,)"), true);
+    check(std::isfinite(power(choir)) && power(choir) > 0, "the split choir reaches the room in short blocks");
+    const auto full = render(song(100, 0, "")), half = render(song(50, 0, ""));
+    check(power(full) > 0 && std::abs(power(half) / power(full) - .25) < .001 && power(render(song(0, 0, ""))) == 0,
+          "the singer's send follows patch gain down to silence");
+    check(power(render(song(100, 1, ""))) < .1 * power(full), "the singer's low pass reaches the send");
+    auto muted = song(100, 0, "");
+    muted.replace(muted.rfind("\"level\":100"), 11, "\"level\":0");
+    check(power(render(muted)) == 0, "a silent operator cannot send");
+    const auto river = read("ui/songs/band-river-road.json");
+    bool neutral = true;
+    int found = 0;
+    for (const auto& tr : river["tracks"].items()) for (const auto& o : tr["patch"]["ops"].items())
+        if (o["type"].str() == "VOICE" && o["engine"].integer() == 6) {
+            ++found;
+            for (const auto* field : {"len","open","tongue","nasal","vsq"}) neutral &= o[field].num() == 0;
+        }
+    check(found && neutral, "River Road has no inherited Singer tract shaping");
+    check(render(song(100, 0, R"("len":14.8,)")) != full, "explicit tract length still changes the singer");
+
+    s88::Studio studio;
+    auto& e = studio.engine();
+    studio.prepare(48000, 128);
+    e.setParallelTracks(true, 2);
+    auto duet = songOf(2);
+    for (size_t i = 0; (i = duet.find("\"lyric\"", i)) != std::string::npos; i += 64)
+        duet.insert(i, R"("sounds":[{"patch":{"ops":[{"type":"OFF"}]}}],)");
+    const auto sing = [&] {
+        studio.setSong(duet);
+        studio.command({Command::Play});
+        float l[128], r[128];
+        for (int i = 0; i < 400; ++i) {
+            e.process(l, r, nullptr, 128);
+            const auto st = e.status();
+            if (st.speechVoice > .5 && st.speechT == 1) return true;
+        }
+        return false;
+    };
+    const auto resting = [&] {
+        float l[128], r[128];
+        for (int i = 0; i < 20; ++i) e.process(l, r, nullptr, 128);
+        const auto st = e.status();
+        return st.speechT == -1 && !st.speechK[0] && !st.speechVoice && !st.speechVelum &&
+               std::all_of(std::begin(st.speechArea), std::end(st.speechArea), [](float a) { return a == 0; });
+    };
+    check(sing(), "the duet voices the tract");
+    check(SpaceTest::offSound(e), "rendering a non-current line cannot write shared status");
+    studio.command({Command::Stop});
+    check(resting(), "the tract rests on stop");
+    check(sing(), "the duet can start again");
+    studio.setSong(songOf(0));
+    check(resting(), "the tract rests on song replacement");
+    studio.command({Command::Stop});
+    check(resting(), "the silent song stays at rest");
+    duet.replace(duet.find("\"len\":16"), 8, "\"len\":64");
+    duet.replace(duet.find("\"len\":16"), 8, "\"len\":64");
+    check(sing(), "the duet starts a short phrase");
+    float l[128], r[128];
+    for (int i = 0; i < 1500; ++i) e.process(l, r, nullptr, 128);
+    check(resting(), "the tract rests between phrases while playing");
+}
+
 void goes() {
     constexpr int BLOCK = 256;
     // four seconds of a song that two sing, and what is done to it in the second one
@@ -669,8 +778,8 @@ void goes() {
     int kept = 0;
     const std::vector<float> whole = played([](s88::Studio&) {}, kept);
     check(kept == 22 && power(whole) > 1e-5, "goes: two sing, and both stay");
-    check(played([](s88::Studio& st) { st.setSong(songOf(2)); }, kept) == whole && kept == 22, "goes: the same song again is the same sound");
-    const std::vector<float> none = played([](s88::Studio& st) { st.setSong(songOf(0)); }, kept);
+    check(played([](s88::Studio& st) { st.setSong(songOf(2), false, false); }, kept) == whole && kept == 22, "goes: the same song again is the same sound");
+    const std::vector<float> none = played([](s88::Studio& st) { st.setSong(songOf(0), false, false); }, kept);
     std::printf("goes      lines there a block after the song changed, and at the end: %d, %d\n", kept / 10, kept % 10);
     check(kept == 20, "goes: a line stays until it is silent, and then goes");
     // (she fades: the song's change does not cut her off)
@@ -680,11 +789,11 @@ void goes() {
     for (size_t i = at; i < at + 4800; ++i) step = std::max(step, std::fabs(none[i] - none[i - 1]));
     for (size_t i = at + 24000; i < none.size(); ++i) last = std::max(last, std::fabs(none[i]));
     check(step < 1.5f * usual && last < 1e-3f, "goes: she fades");
-    played([](s88::Studio& st) { st.setSong(songOf(1)); }, kept);
+    played([](s88::Studio& st) { st.setSong(songOf(1), false, false); }, kept);
     check(kept == 21, "goes: the one who still sings stays");
-    played([](s88::Studio& st) { st.setSong(songOf(0, 1)); }, kept);
+    played([](s88::Studio& st) { st.setSong(songOf(0, 1), false, false); }, kept);
     check(kept % 10 == 0, "goes: with the track itself");
-    played([](s88::Studio& st) { st.setSong(songOf(0)); st.setSong(songOf(2)); }, kept);
+    played([](s88::Studio& st) { st.setSong(songOf(0), false, false); st.setSong(songOf(2), false, false); }, kept);
     check(kept == 22, "goes: gone and back before it was heard");
 }
 void eviction() {
@@ -774,7 +883,7 @@ void bend() {
     // 1. Sketched per-note bend curve (x.b) playback on Soprano, sung (engine: 6, voiceType: 3)
     {
         const std::string song =
-            "{\"v\":4,\"name\":\"BEND TEST\",\"bpm\":120,\"tracks\":[{"
+            "{\"v\":5,\"name\":\"BEND TEST\",\"bpm\":120,\"tracks\":[{"
             "\"name\":\"SOPRANO\",\"mode\":0,\"level\":80,\"lyric\":\"ah\",\"patch\":{"
             "\"name\":\"Soprano, sung\",\"level\":100,\"ops\":[{\"type\":\"VOICE\",\"engine\":6,\"voiceType\":3,\"level\":100},"
             "{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]},"
@@ -798,7 +907,7 @@ void bend() {
     // 2. Live pitchBend command on non-selected soprano track (midiCh: 0)
     {
         const std::string song =
-            "{\"v\":4,\"name\":\"LIVE BEND\",\"bpm\":120,\"tracks\":["
+            "{\"v\":5,\"name\":\"LIVE BEND\",\"bpm\":120,\"tracks\":["
             "{\"name\":\"EMPTY\",\"mode\":0,\"level\":80,\"patch\":{\"name\":\"P\",\"level\":100,\"ops\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]},\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}],"
             "\"midiCh\":0},"
             "{\"name\":\"SOPRANO\",\"mode\":0,\"level\":80,\"midiCh\":0,\"lyric\":\"ah\",\"patch\":{"
@@ -871,6 +980,7 @@ int main(int argc, char** argv) {
             if (what.empty() || what == "sound") sounds(who);
         }
         if (what.empty() || what == "frames") under();
+        if (what.empty() || what == "split") splitSingers();
         if (what.empty() || what == "line") { lines(); glides(); groups(); }
         if (what.empty() || what == "goes") { goes(); eviction(); }
         if (what.empty() || what == "goes" || what == "bend") bend();

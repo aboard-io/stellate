@@ -14,7 +14,7 @@ const free = new Set();
 
 /**
  * One finger, or the mouse, takes hold of something. Null: it may not, since other fingers are down.
- * @param {{ pointerId: number, pointerType?: string }} e the press
+ * @param {{ pointerId: number, pointerType?: string, clientX?: number, clientY?: number }} e the press
  * @param {{ move?: (e: PointerEvent) => void, end?: (e: PointerEvent) => void, cancel?: () => void, waits?: boolean }} [o] end: it is let go, and
  * what it did is kept. waits: it may turn out to be only a scroll, so the page is drawn as ever until P.dragging is set. cancel: what it did is taken back already, and the picture of it is to be drawn again
  */
@@ -22,7 +22,11 @@ function start(e, o = {}) {
   if (several || down.size > 1) return null;
   cancel();
   // (a page with no song has nothing to keep or to take back: what has hold puts its own value back, in cancel)
-  now = { id: e.pointerId, mark: W.S88Doc?.mark?.(), song: W.S88Doc?.provisional?.(), at: [/** @type {any} */ (e).clientX, /** @type {any} */ (e).clientY], ...o };
+  const undo = W.S88Plain._undo;
+  now = {
+    id: e.pointerId, mark: undo?.mark?.(), song: undo?.provisional?.(),
+    at: [e.clientX ?? NaN, e.clientY ?? NaN], ...o
+  };
   if (!o.waits) W.S88Plain.dragging = true;
   return now;
 }
@@ -33,7 +37,7 @@ function finish(/** @type {any} */ e) {
   // (a quick hand is let go somewhere that no move has told of: that is where it went)
   if (e && Number.isFinite(e.clientX) && Number.isFinite(was.at[0]) && (e.clientX !== was.at[0] || e.clientY !== was.at[1])) { was.at = [e.clientX, e.clientY]; was.move?.(e); if (now !== was) return; }
   now = null;
-  if (was.song) { W.S88Doc.gather(was.mark); was.song.keep(); }
+  if (was.song) { W.S88Plain._undo?.gather?.(was.mark); was.song.keep(); }
   W.S88Plain.dragging = false;
   was.end?.(e);
 }

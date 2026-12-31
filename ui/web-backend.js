@@ -136,7 +136,12 @@ function post(msg, transfer) {
   return result;
 }
 /** a take's part k from the engine, or from the page's storage if the engine does not have that part now @param {number} take @param {number} k */
-const takePart = async (take, k) => await post({ type: 'takePart', take, k }) || ((M.takes || []).some(t => t.id === take && /** @type {any} */ (t).away) ? /** @type {any} */ (window).S88Takes.localPart(take, k) : null);
+const takePart = async (take, k) => {
+  const part = await post({ type: 'takePart', take, k });
+  if (part) return part;
+  if (!M.takes?.some(t => t.id === take && t.away)) return null;
+  return window.S88Web?.recordings?.localPart(take, k) ?? null;
+};
 const sungJobs = (/** @type {AudioWorkletNode} */ owner) => ask(owner, { type: 'call', cmd: 'sungJobs', args: [] }).then(jobs => {
   for (const job of jobs || []) void sungWork(job, owner);
 });
@@ -169,7 +174,7 @@ const rehearseNew = () => { if (rehearsal && M.song && M.songForEngine && rehear
 const HANDS = /^(noteOn|noteOff|liveNoteOn|liveNoteOff|keyIn|pitchBend|fourthTouch|restOn)$/, HAND_RESTS = 10000; // (ms after the last note)
 let handAt = -Infinity;
 /** what the engine is, in the order it is loaded. (A changed file needs a new tag: tools/cache_tags.mjs) @type {[string, ...string[]]} */
-const ENGINE = ['s88engine.js?v=1217', 'clockin.js?3', 'status.js?1', 'worklet.js?33'];
+const ENGINE = ['s88engine.js?v=1221', 'clockin.js?3', 'status.js?1', 'worklet.js?33'];
 // Pass the same query to workers so their imports match the compiled module.
 const engineTag = ENGINE[0].slice(ENGINE[0].indexOf('?'));
 const engineWasm = 's88engine.wasm' + engineTag;
@@ -231,7 +236,7 @@ const programs = async (/** @type {BaseAudioContext} */ ac) => {
 const QUIET = 700, PREPARE = 20000, WAKES = 1500, ANSWERS = 2000; // (ms: nothing told for that long first; at most to prepare, to start, to answer)
 function restartMeter() {
   node?.port.postMessage({ type: 'restart', hidden: document.hidden });
-  window.S88Glitches?.reset();
+  window.S88Web?.glitches?.reset();
 }
 let statusAt = -Infinity, beats = -1, asleep = false; // (asleep: without shared memory the engine says that it rests)
 // Whether a status was made after the engine's last answer about the song, or after another engine was put in place (ui/bridge.js, onStatus).
@@ -601,7 +606,9 @@ function cardStatus({file, why}) {
 /** a piece of a file, as an engine asked for it @param {string} file @param {number} at @param {number} bytes @param {number} [wait] @param {MessagePort} [targetPort] */
 async function piece(file, at, bytes, wait = 2000, targetPort) {
   if (file.startsWith('take/')) { // (a part of a long recording, as ui/takes.js keeps it: a part is 65536 frames)
-    const x = await /** @type {any} */ (window).S88Takes.stored(+file.slice(5), at);
+    const storage = window.S88Web?.recordings;
+    if (!storage) throw Error('Recording storage unavailable');
+    const x = await storage.stored(+file.slice(5), at);
     return x.byteLength === x.buffer.byteLength ? x.buffer : x.slice().buffer;
   }
   if (file.startsWith('cards/')) return cardBytes(file, wait, targetPort);
@@ -706,7 +713,7 @@ function heardStatus(status, d) {
   for (const fn of listeners.s88status) fn(status);
   keepReady();
   const st = M.status;
-  window.S88Glitches?.status(statusAt, d, st?.transport.bar);
+  window.S88Web?.glitches?.status(statusAt, d, st?.transport.bar);
   if (buffer && st) buffer.look({ wall: d.wall, behind: d.behind, dry: d.dry, heard: st.voices > 0 || playing(), rest: atRest() });
 }
 /** @param {AudioWorkletNode} n @param {SharedArrayBuffer} sab */
@@ -796,7 +803,7 @@ function plug(ac) {
         if (d.words) plain.take(d.words);
         heardStatus(d.text ? said(d.text) : plain.status(), d);
       } else if (d.type === 'glitches') {
-        window.S88Glitches?.status(performance.now(), d, M.status?.transport.bar);
+        window.S88Web?.glitches?.status(performance.now(), d, M.status?.transport.bar);
       } else if (d.type === 'tap') {
         const buf = d.buf, len = d.len | 0;
         try {
@@ -871,7 +878,7 @@ async function attend() {
     if (await moves()) return;
     const old = /** @type {AudioContext} */ (ctx), state = old.state;
     log.warn('the sound stood still (' + state + '), and is started again');
-    window.S88Glitches?.stood?.(state);
+    window.S88Web?.glitches?.stood?.(state);
     armWake();
     if (state === 'running') await Promise.race([old.suspend().catch(() => {}), pause(STIRS)]);
     await Promise.race([old.resume().catch(() => {}), pause(STIRS)]);
@@ -1027,7 +1034,7 @@ const platform = { // (each called with the engine call's arguments, as EngineCa
     },
     // the AUDIO track (section 44): long files and non-WAV imports stream through chunked S88Takes.put (no 600 s cap, no monolithic PCM base64)
     async audioImport(/** @type {string} */ b64, /** @type {string | undefined} */ name) {
-      const takes = window.S88Takes;
+      const takes = window.S88Web?.recordings;
       const title = String(name || 'TAKE').slice(0, 40);
       /** @type {Uint8Array<ArrayBuffer> | null} */
       let raw = fromBase64(b64);

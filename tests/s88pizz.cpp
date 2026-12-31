@@ -40,9 +40,9 @@ std::string track(const std::string& patch, const std::string& notes, int len, c
 std::string song(const std::vector<std::string>& tracks, int bars, const std::string& more = "", double bpm = 120) {
     std::string all, pats;
     for (const auto& t : tracks) { all += (all.empty() ? "" : ",") + t; pats += pats.empty() ? "0" : ",0"; }
-    return "{\"v\":4,\"name\":\"C\",\"bpm\":" + say(bpm) + ",\"key\":0,\"scale\":\"MINOR\",\"master\":80," + more + "\"tracks\":[" + all + "],"
+    return "{\"v\":5,\"name\":\"C\",\"bpm\":" + say(bpm) + ",\"key\":0,\"scale\":\"MINOR\",\"master\":80," + more + "\"tracks\":[" + all + "],"
            "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[" + pats + "]}],\"sections\":[{\"scene\":\"s1\",\"bars\":" + std::to_string(bars) + "}],"
-           "\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0,\"comp\":0,\"dither\":0}}";
+           "\"buses\":[],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0,\"comp\":0,\"dither\":0}}";
 }
 std::string plays(int amount, const std::string& phrases) { return "\"play\":{\"amount\":" + std::to_string(amount) + ",\"phrases\":[" + phrases + "],\"tune\":[[0,0]]},"; }
 

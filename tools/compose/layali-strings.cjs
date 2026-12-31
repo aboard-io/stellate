@@ -2,6 +2,8 @@
 // A string orchestra over the Layali rhythm section. The written E sounds
 // half-flat. Each desk breathes before the next attack and lands on D together.
 'use strict';
+const required = require('./required.cjs');
+/** @type {Record<number,StudyPart>} */
 const sections = {
   7: ['Violin section, model','First violins',88,-20,14,0],
   8: ['Cello section, model','Cellos',73,15,10,0],
@@ -10,27 +12,30 @@ const sections = {
   12:['Cello, model','Solo cello',65,-6,9,0]
 };
 // Durations in sixteenths. The held G is answered an octave lower.
+/** @type {[number,number,number][][]} */
 const theme = [
   [[0,74,4],[4,77,1.6],[6,79,5.6],[12,81,1],[13,79,1],[14,77,2]],
   [[0,79,3],[3,77,1],[4,76,2.6],[7,74,6]],
   [[0,81,2.8],[3,82,1],[4,81,2],[6,79,4],[10,77,1.8],[12,79,4]],
   [[0,77,3.5],[4,76,2],[6,77,.85],[7,76,1],[8,74,7]]
 ];
+/** @type {[number,number,number][][]} */
 const sweep = [
   [[0,81,2],[2,82,2],[4,84,3],[7,86,5],[12,84,2],[14,82,2]],
   [[0,81,4],[4,79,2],[6,77,1],[7,79,6]],
   [[0,79,2],[2,81,2],[4,82,2],[6,81,1],[7,79,3],[10,77,2],[12,79,3]],
-  theme[3]
+  required(theme[3])
 ];
+/** @type {[number,number,number][][]} */
 const danceTune = [
   [[0,79,2],[3,79,1],[4,81,2],[6,82,1],[7,81,3],[10,79,2],[12,77,2],[14,79,2]],
   [[0,77,3],[3,76,1],[4,74,3],[8,74,1.7],[10,72,1.7],[12,74,3]],
   [[0,79,2],[3,79,1],[4,81,2],[6,82,1],[7,84,3],[10,82,2],[12,81,2],[14,79,2]],
   [[0,77,2],[2,79,2],[4,77,3],[7,76,1],[8,74,6]]
 ];
-function play(hit,k,b,dance,lift) {
+function play(/** @type {StudyHit} */ hit,/** @type {number} */ k,/** @type {number} */ b,/** @type {boolean} */ dance,/** @type {boolean} */ lift) {
   const cut=lift&&b===3, quiet=k===7||k===13, verse=[1,2,8].includes(k);
-  const line=([5,9,11].includes(k)?sweep:dance||lift?danceTune:theme)[b];
+  const line=required(([5,9,11].includes(k)?sweep:dance||lift?danceTune:theme)[b]);
   const root=b===2&&!quiet?43:38;
   if(!quiet) {
     hit(8,0,root,cut?3:b%2?2:6,98);

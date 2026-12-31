@@ -15,7 +15,7 @@ const open = () => X.openEngine(factory, { wasm: wasm.buffer.slice(wasm.byteOffs
 const ok = t => console.log('ok   ' + t), sum = (l, f) => l.reduce((a, x) => a + f(x), 0);
 const click = { ops: [{ type: 'OSC', wave: 0, level: 100, env: { a: 0, d: 3, s: 0, r: 2 } }], filter: 0, level: 90 };
 const steps = (n, more = {}) => Array.from({ length: n }, (_, s) => ({ s, n: 60 + s % 12, l: 1, v: 100, ...more }));
-const song = (bpm, tracks = 1, more = {}, note = {}) => ({ v: 4, name: 'E', bpm, swing: 50, fx: [], mix: { limiter: 0, monoBass: 0 }, tracks: Array.from({ length: tracks }, (_, t) => ({ name: 'T' + t, mode: 0, midiPort: 1 + (t >> 4), midiOutCh: 1 + t % 16, level: 60, patch: click, patterns: [{ len: 16, notes: steps(16, note) }] })),
+const song = (bpm, tracks = 1, more = {}, note = {}) => ({ v: 5, name: 'E', bpm, swing: 50, buses: [], mix: { limiter: 0, monoBass: 0 }, tracks: Array.from({ length: tracks }, (_, t) => ({ name: 'T' + t, mode: 0, midiPort: 1 + (t >> 4), midiOutCh: 1 + t % 16, level: 60, patch: click, patterns: [{ len: 16, notes: steps(16, note) }] })),
   scenes: [{ id: 's', name: 'A', pats: Array(tracks).fill(0) }], sections: [{ scene: 's', bars: 4 }], ...more });
 /** an engine playing a song: run(seconds, see) goes on by so many, and gives the loudest sample and the biggest step between two; ons are the notes it sent */
 async function player(s, bar = 0) {

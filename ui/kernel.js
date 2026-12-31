@@ -110,7 +110,7 @@ function lesson() {
     await Promise.all(files.filter(f => !root.S88Later.waits(f)).map(load));
     signal.throwIfAborted();
     // A demo song would request a drum bank before the lesson was known.
-    root.S88.song = root.S88Schema.migrate(root.S88.initSong(1));
+    root.S88.song = root.S88Schema.readSong(root.S88.initSong(1));
     await root.S88App.ready();
     return root;
   };

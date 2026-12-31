@@ -82,14 +82,15 @@ test('a keyboard pickup has a sign in its announcement', () => {
   assert.ok(tag.querySelector('b').querySelector('.lfo-n'));
 });
 test('only the live LFO steps, and the last route going away stops the loop', () => {
-  const shape = M.lfoShapeAt;
-  M.lfoShapeAt = (...args) => { ++calls; return shape(...args); };
+  const model = Reflect.get(M, '_internal');
+  const value = model.lfoValue;
+  model.lfoValue = (/** @type {unknown[]} */ ...args) => { ++calls; return value(...args); };
   try {
     live.start(helpers); g.wait(50);
     calls = 0; g.wait(32); assert.equal(calls, 1);
     C.exec('mod.remove', { k: 2 }, { at: { track: t } }); bar.paint(); g.wait(100);
     const frames = live.spent.n; g.wait(200); assert.equal(live.spent.n, frames);
-  } finally { M.lfoShapeAt = shape; }
+  } finally { model.lfoValue = value; }
 });
 test('Movement names and removes the same wave as Arrange', () => {
   const moves = win.S88DawMoves(helpers);

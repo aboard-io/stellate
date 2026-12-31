@@ -31,7 +31,7 @@ export function compare(old, now) {
 }
 
 // Hard caps on both exception lists so neither can grow.
-const MAX_KNOWN = 259;
+const MAX_KNOWN = 0;
 const MAX_DATA = 408;
 
 /** In a checkout, prevent adding raw text to either exception list along with the source.
@@ -243,7 +243,7 @@ async function run(command) {
   for (const [code, lang] of Object.entries(catalogs)) {
     if (code !== 'en') translation(code, originals, messages(lang.files)).forEach(problem);
   }
-  const old = lines(fs.readFileSync(baseline, 'utf8'));
+  const old = lines(fs.readFileSync(baseline, 'utf8')).filter(l => !l.startsWith('#'));
   checkGrowth(old, 'l10n-known.txt', MAX_KNOWN);
   const keptLines = lines(fs.readFileSync(data, 'utf8')).filter(l => !l.startsWith('#'));
   checkGrowth(keptLines, 'l10n-data.txt', MAX_DATA);

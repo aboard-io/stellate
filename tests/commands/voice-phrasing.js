@@ -57,7 +57,7 @@ module.exports = (H, assert) => {
     for (let id = 0; id < M.SINGERS.length; ++id) {
       const r = await window.S88Spl.run('voice.singer value=' + id, window.S88App.splHost);
       assert.ok(r.ok, r.error);
-      const song = window.S88Schema.migrate(JSON.parse(JSON.stringify(M.song)));
+      const song = window.S88Schema.readSong(JSON.parse(JSON.stringify(M.song)));
       assert.equal(song.tracks[0].patch.ops[0].singer, id);
       assert.deepEqual(M.trackSingers(song.tracks[0]), [id]);
     }
@@ -68,7 +68,7 @@ module.exports = (H, assert) => {
       const song = JSON.parse(JSON.stringify(M.song)), p = song.tracks[0].patch;
       p.name = old + ', sung';
       delete p.ops[0].singer;
-      const restored = window.S88Schema.migrate(song).tracks[0];
+      const restored = window.S88Schema.readSong(song).tracks[0];
       assert.equal(restored.patch.name, M.SINGERS[id].name + ', sung');
       assert.deepEqual(M.trackSingers(restored), [id]);
     }
@@ -101,7 +101,7 @@ module.exports = (H, assert) => {
           tr.sounds = [{ patch: tr.patch }];
           const raw = JSON.stringify(s);
           assert(M.loadSong(raw));
-          for (const song of [M.song, H.W.S88Schema.migrate(JSON.parse(raw))]) {
+          for (const song of [M.song, H.W.S88Schema.readSong(JSON.parse(raw))]) {
             const t = song.tracks[0];
             for (const { patch: p } of [t, ...t.sounds]) {
               assert.equal(p.ops[0].singer, id, name);

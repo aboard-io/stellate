@@ -7,13 +7,16 @@
 //   name(type), shapeName(type), shapeSays(type)(v)   what a type and its SHAPE are called, and what SHAPE stands at
 (function (root) {
 'use strict';
-const M = root.S88, D = root.S88D, P = root.S88Plain, B = root.S88ShapeBox, CT = root.S88Controls, U = root.S88Units, { h } = P, msg = root.S88L10n.t;
-const deep = (o, p) => p.reduce((x, k) => x?.[k], o), song = () => M.song;
+const P = root.S88Plain, B = root.S88ShapeBox, CT = root.S88Controls, U = root.S88Units, { h } = P, msg = root.S88L10n.t;
+const deep = (o, p) => p.reduce((x, k) => x?.[k], o), song = () => editor.song();
+if (!P.filterEditor) return;
+const editor = P.filterEditor;
+const M = editor.model, D = editor.definitions;
 let g = null, visit = 0;
 const lend = helpers => { g = helpers; };
 
 // ================================================================== the words
-const { filterKey: key, shapeName } = root.S88Settings;
+const { filterKey: key, shapeName } = editor.labels;
 const typeOf = v => { const n = M.FILTERS.indexOf(v); return n >= 0 ? n : v | 0; };
 const name = type => msg('filter-type-' + key(M.FILTERS[type]));
 const about = type => msg('filter-about-' + key(M.FILTERS[type]));
@@ -43,7 +46,7 @@ function ofSound(path, which) {
   const k = KEYS[which], at = whereOf(path), hear = () => { if (!g.playing()) g.hearSoon(at.track, at.pad ?? undefined); };
   const patch = () => deep(song(), path), type = () => typeOf(patch()?.[which] ?? (which === 'filter' ? 1 : 0)), knob = (label, f, o) => g.K(label, path.concat(f), { hear, up: false, ...o });
   return { id: path.concat(which).join('.'), off: true, gone: () => !patch(), type, shape: () => patch()[k.shape] ?? 64, hear,
-    pick: (value, merge, kept) => root.S88C.exec('filter.type', { value, which: which === 'filter2' ? 2 : 1, ...kept }, { merge, at: at.pad == null ? { track: at.track } : at }),
+    pick: (value, merge, kept) => editor.exec('filter.type', { value, which: which === 'filter2' ? 2 : 1, ...kept }, { merge, at: at.pad == null ? { track: at.track } : at }),
     kept: () => ({ cut: patch()[k.cut] ?? k.free, res: patch()[k.res] ?? 0, shape: patch()[k.shape] ?? 64 }),
     cut: () => knob(msg('filter-cutoff'), k.cut, { max: 127, def: k.free }), res: () => knob(msg('filter-edge'), k.res, { max: 127, def: which === 'filter' ? 10 : 0 }),
     shaped: t => knob(shapeName(t), k.shape, { max: 127, def: D.filterStart(t).shape, format: shapeSays(t) }),
@@ -65,9 +68,9 @@ function show(title, note, color, places, at) {
     draw(body, box) {
       const q = places[at], type = q.type(), uses = k => type > 0 && M.filterUses(type, k);
       const parts = type ? { cut: q.cut(), ...(uses('res') && { res: q.res() }) } : {}, shaped = uses('shape') && q.shaped(type);
-      const big = CT.response(parts, { label: name(type), color: CT.HUES.tone, open: true, keys: ['cut', 'res'], lines: true }, () => [q.type(), q.shape()]);
-      if (shaped) { const was = shaped.shown; shaped.shown = live => { was?.(live); big.redraw(); }; }
-      const step = (i, n) => h('button', { type: 'button', 'aria-pressed': String(i === at), 'data-k': 'filterbox.' + i, onclick: () => { at = i; box.show(); } }, h('small', null, msg('filter-place-' + (i + 1))), h('b', null, icon(n, 20, 14), name(n)));
+      const big = CT.response(parts, { part:at, label: name(type), color: CT.HUES.tone, open: true, keys: ['cut', 'res', 'shape'], lines: true }, () => [q.type(), q.shape()]);
+      if (shaped) { big.parts={...parts,shape:shaped}; const was = shaped.shown; shaped.shown = live => { was?.(live); big.redraw(); }; }
+      const step = (i, n) => h('button', { type: 'button', style:{'--ink':P.part(i).color},'data-part':i+1,'data-off':!n, 'aria-pressed': String(i === at), 'data-k': 'filterbox.' + i, onclick: () => { at = i; box.show(); } }, h('small', null, msg('filter-place-' + (i + 1))), h('b', null, icon(n, 20, 14), name(n)));
       const lines = l => h('div', { class: 'rg-pile sb-pile' }, l.filter(Boolean).map(e => (e.stand?.(false), e)));
       const side = h('div', { class: 'sb-side' },
         places.length > 1 && h('div', { class: 'sb-chain', role: 'group', 'aria-label': msg('filter-chain') }, step(0, places[0].type()), h('i', { 'aria-hidden': 'true' }), step(1, places[1].type())),

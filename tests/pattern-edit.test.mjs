@@ -5,9 +5,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { M, engine, clone } from './hosts-kit.mjs';
-const { asBuses } = window.S88SendsToBuses;
 const dir = new URL('../ui/songs/', import.meta.url), names = process.argv.slice(2).length ? process.argv.slice(2) : ['river', 'choir', 'turnstile'];
-const all = readdirSync(dir), songs = names.filter(n => all.includes(n + '.json')).map(n => [n, asBuses(JSON.parse(readFileSync(new URL(n + '.json', dir), 'utf8')))]);
+const all = readdirSync(dir), songs = names.filter(n => all.includes(n + '.json')).map(n => [n, JSON.parse(readFileSync(new URL(n + '.json', dir), 'utf8'))]);
 assert(songs.length, 'songs to try');
 const EDITS = {
   'a note moved': p => { const n = p.notes[0]; n.s = n.s ? n.s - 1 : 1; },

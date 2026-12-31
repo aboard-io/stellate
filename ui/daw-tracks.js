@@ -896,7 +896,15 @@ function cells(t, began) {
 const touch = () => matchMedia('(pointer: coarse)').matches;
 
 // ======================================================================= all of it
-const addMenu = el => menu(el, [['daw-drums', 3], ['daw-bass', 1], ['track-instrument', 0], ['track-rack', 5], ['track-audio', 4]].map(([name, mode]) => ({ label: msg(name), go: () => g.addTrack(mode) })), { label: msg('track-add') });
+const addMenu = el => {
+  const full = S().tracks.length >= A.maxTracks();
+  const sounds = [['daw-drums', 3], ['daw-bass', 1], ['track-instrument', 0], ['track-rack', 5], ['track-audio', 4]];
+  menu(el, [
+    ...sounds.map(([name, mode]) => ({ label: msg(name), off: full, go: () => g.addTrack(mode) })),
+    // Video belongs to the song. Reuse its lane even when all sound tracks are taken.
+    { label: msg('rows-video'), go: () => { g.X.show('video', true); A.nav.open('video'); } },
+  ], { label: msg('track-add') });
+};
 const BESIDE = 600, beside = room => Math.min(BESIDE, Math.max(120, room / 2));
 // ---- what is kept from one time to the next. An edit changes a track or two, so the rows of the others stay as they are, with their
 // pictures. The song's parts are never written in: one that is the same thing says the same (ui/os/doc/ops.js)
@@ -1086,7 +1094,7 @@ function arrange(box, moving = false) {
   });
   const legacy = mixed, length = height;
   put({ h: 54, row: h('div', { class: 'xrow', style: { height: '54px' } }), head: h('div', { class: 'rowend' }, h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'add',
-    'aria-haspopup': 'menu', disabled: s.tracks.length >= A.maxTracks(), onclick: e => addMenu(e.currentTarget) }, icon('plus', 16), msg('track-add'))) });
+    'aria-haspopup': 'menu', onclick: e => addMenu(e.currentTarget) }, icon('plus', 16), msg('track-add'))) });
   view.arr.className = 'arr' + (small ? ' small' : '');
   view.arr.style.setProperty('--rh', rh + 'px');
   if (!moving) view.right.style.setProperty('--bar', ppb + 'px');
@@ -1214,7 +1222,7 @@ function follow() {
     let all = showing.get(at);
     if (!all || !all.every(e => e.isConnected)) showing.set(at, all = [...document.querySelectorAll(`[data-k="${at}"], [data-song="${at}"]`)]);
     for (const e of all) {
-      if (!e.sees || gone.get(e) === value) continue;
+      if (!e.sees || e.onShape || gone.get(e) === value) continue;
       gone.set(e, value);
       ++carried;
       e.sees(isLevel(at) ? toUp(value) : value);

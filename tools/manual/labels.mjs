@@ -3,11 +3,13 @@ import { globSync, readFileSync } from 'node:fs';
 import { FluentBundle, FluentResource } from '@fluent/bundle';
 
 const root = new URL('../../ui/', import.meta.url);
+/** @param {string} path */
 const read = path => readFileSync(new URL(path, root), 'utf8');
 export const labels = new Set();
 const ids = new Map();
 export const screenLabels = (name, pattern) => ids.get(name)?.some(id => pattern.test(id));
 // Preserve the originating control for labels assembled by menus and counters too.
+/** @param {string} id @param {string} value */
 function add(id, value) {
   labels.add(value);
   if (!ids.has(value)) ids.set(value, []);
@@ -34,6 +36,7 @@ labels.add(en.formatPattern(en.getMessage('copier-percent').value, { value: 141 
 for (const id of ['mixing-bus', 'io-out-number', 'notes-pattern-bars']) {
   for (const n of [1, 2, 3, 4]) add(id, en.formatPattern(en.getMessage(id).value, { index: n, count: n }));
 }
+for (let n = 1; n <= 16; ++n) add('labs-tapcolour-label', en.formatPattern(en.getMessage('labs-tapcolour-label').value, { n }));
 for (const count of [1, 16]) add('count-bars', en.formatPattern(en.getMessage('count-bars').value, { count }));
 // Buttons drawn with a sign in place of a translated word.
 for (const sign of ['+', '−', '×2', '◀', '▶', '↻', '↺']) labels.add(sign);

@@ -148,7 +148,7 @@ struct Tuner {
     void hear(float x) {
         // Taper the longer bass windows to reject the upper partials.
         if (span > WINDOW) {
-            const float u = std::min(1.f, float(n) / span);
+            const float u = std::min(1.f, float(n) / float(span));
             x *= u*u*(1-u)*(1-u)*16;
         }
         re += x * c; im -= x * s;
@@ -418,7 +418,7 @@ void set(Mem m, const Ctl& c) {
     }
     s.neckTarget = base;
     if (s.deeds) { const double L = std::min(1., s88m::exp2(-double(c.note - b.open[s.course]) / 12)); s.walls.set(*s.deeds, base * (1 - s.target), s.target * L, L, 1, c.sr); }
-    if (c.hand != nullptr && c.held && c.n > 0 && s.caught) { const float stop = c.hand->stop; *c.hand = { bowedOf(c.wave), c.now, s.vel, s.envS, s.most > 0 ? s.pressure / s.most : 0, s.heat, c.env, false }; c.hand->stop = stop; }
+    if (c.hand != nullptr && c.held && c.n > 0 && s.caught) { const float handStop = c.hand->stop; *c.hand = { bowedOf(c.wave), c.now, s.vel, s.envS, s.most > 0 ? s.pressure / s.most : 0, s.heat, c.env, false }; c.hand->stop = handStop; }
 }
 void start(Mem m, const Ctl& c) {
     String& s = state<String>(m);

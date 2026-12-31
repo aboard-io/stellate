@@ -65,7 +65,7 @@ async function piece({ preset = 'Lead singer, sung', set = {}, lyric = 'ah', not
   Object.assign(patch.ops.find(o => o && o.type === 'VOICE'), set, process.env.S88_STYLE != null ? { style: +process.env.S88_STYLE } : {}); // (S88_STYLE: every singer in that STYLE)
   delete patch.lyric;
   for (const r of routes) (patch.mod ??= []).push({ src: SRCS.indexOf(r.src), dst: r.dst, amt: r.amt });
-  call('setSong', JSON.stringify({ tracks: [{ patch, mode: 1, midiCh: 1, sends: [0, 0, 0], lyric }] }));
+  call('setSong', JSON.stringify({ v: 5, tracks: [{ patch, mode: 1, midiCh: 1, sends: [0, 0, 0], lyric }] }));
   const evs = [];
   let t = 0.1;
   notes.forEach((n, i) => {

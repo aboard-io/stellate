@@ -52,7 +52,7 @@ template <class Make> void weigh(const std::string& name, const Need& n, double 
 }
 
 std::string song(int labs, int notes = 1) {
-    std::string s = R"({"v":4,"name":"ROOM","bpm":120,"tracks":[)";
+    std::string s = R"({"v":5,"name":"ROOM","bpm":120,"tracks":[)";
     for (int t = 0; t < 8; ++t) {
         s += std::string(t ? "," : "") + R"({"name":"PART )" + std::to_string(t + 1) + R"(","mode":1,"patch":{"ops":[{"type":"OSC"}]},"patterns":[{"len":16,"notes":[)";
         for (int i = 0; i < notes; ++i) s += std::string(i ? "," : "") + R"({"s":)" + std::to_string(i % 16) + R"(,"n":60,"v":100,"l":4})";

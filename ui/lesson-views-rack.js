@@ -144,13 +144,20 @@ root.S88LessonRoom.views.rack = (/** @type {any} */ c) => {
 
   // ---- its lamps, by what the patch does in the note that sounds (ui/kit/rack-signals.js); the Studio's own follow its song
   // (on the sound's own clock, and dark when none of its voices sounds: ui/kit/true-lamps.js)
-  /** @type {any} */ let lit = { note: 0 }; const T = root.S88True.of(w), pace = root.S88True.pace(() => view);
+  /** @returns {{note:number, t0:number, off:number, step:number, graph:unknown, from:number[][],
+   *   read:{to(t:number, gate:number):Float64Array} | null}} */
+  function light(note = 0, t0 = 0) {
+    return { note, t0, off: 0, step: 0, graph: null, from: [], read: null };
+  }
+  let lit = light();
+  const T = root.S88True.of(w, M), pace = root.S88True.pace(() => view);
   function lamps() {
     const live1 = now ? now.lamps : []; if (!live1.length || !view.offsetParent) return;
     const t = T.clock(), sounds = T.sounds(U.room.track), held = (M.status && M.status.heldNotes && M.status.heldNotes[U.room.track]) || [], note = A.playing() ? held[held.length - 1] || 0 : 0, step = A.playStep(U.room.track) || 0;
-    if (note && (note !== lit.note || lit.off || step < lit.step)) lit = { note, t0: t, off: 0, read: null, graph: null }; else if (!note && lit.note && !lit.off) lit.off = t;
+    if (note && (note !== lit.note || lit.off || step < lit.step)) lit = light(note, t); else if (!note && lit.note && !lit.off) lit.off = t;
     lit.step = step; if (!lit.note) return;
     if (lit.graph !== graph) { const at = /** @type {any[]} */ ([]); Object.assign(lit, { graph, from: live1.map((/** @type {any} */ l) => l.at.map((/** @type {any} */ p) => at.push(p) - 1)) }); lit.read = root.S88RackSignals.reader(graph, at, { note: lit.note }); }
+    if (!lit.read) return;
     const dark = sounds === false; if (!dark && !pace.due(performance.now())) return;
     const L = root.S88RackLooks, v = lit.read.to(t - lit.t0, lit.off ? 0 : 1), got = { lo: 0, hi: 0, last: 0 }, how = { f0: 440 * 2 ** ((lit.note - 69) / 12) };
     live1.forEach((/** @type {any} */ l, /** @type {number} */ i) => {
@@ -159,7 +166,7 @@ root.S88LessonRoom.views.rack = (/** @type {any} */ c) => {
       const x = dark || !known ? 0 : l.kind === 'key' ? (lit.off ? 0 : 1) : l.kind === 'set' ? (l.set ? 1 : 0) : L.light(l, got, how);
       root.S88RackLamps.show(l, el, el.S88lamp || (el.S88lamp = { shown: 0, lit: '' }), x, !dark && !known && l.at.length > 0);
     });
-    if (dark && lit.off) lit = { note: 0 };
+    if (dark && lit.off) lit = light();
   }
 
   // ======================================================================= the lesson's own knobs, large

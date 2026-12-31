@@ -29,12 +29,12 @@ struct Player { const char* type; int wave; int glide = 0, r = 200, mode = 1, pl
 std::string song(const Player& p, const std::string& notes = "", int bars = 1, const std::string& lanes = "", const char* name = "H") {
     const auto n = [](int v) { return std::to_string(v); };
     const std::string second = p.into < 0 ? "" : ",{\"name\":\"B\",\"mode\":0,\"playsInto\":" + n(p.into) + ",\"patterns\":[{\"name\":\"A\",\"len\":" + n(bars * 16) + ",\"notes\":[" + notes + "],\"lanes\":[]}]}";
-    return "{\"v\":4,\"name\":\"" + std::string(name) + "\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"seed\":7,\"tracks\":[{\"name\":\"A\",\"mode\":" + n(p.mode) +
+    return "{\"v\":5,\"name\":\"" + std::string(name) + "\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"seed\":7,\"tracks\":[{\"name\":\"A\",\"mode\":" + n(p.mode) +
         ",\"level\":80,\"pan\":0,\"follow\":\"OFF\",\"patch\":{\"name\":\"T\",\"algo\":11,\"filter\":0,\"level\":90,\"player\":" + n(p.player) + ",\"glide\":" + n(p.glide) +
         ",\"glideMode\":" + n(p.glideMode) + ",\"voices\":" + n(p.voices) + ",\"again\":" + n(p.again) + ",\"ops\":[{\"type\":\"" + p.type + "\",\"wave\":" + n(p.wave) + ",\"pos\":80,\"posY\":64,\"level\":100,\"cons\":45,"
         "\"env\":{\"a\":5,\"d\":400,\"s\":100,\"r\":" + n(p.r) + "}}]},\"patterns\":[{\"name\":\"A\",\"len\":" + n(bars * 16) + ",\"notes\":[" + (p.into < 0 ? notes : "") + "],\"lanes\":[" + lanes + "]}]}" + second + "],"
         "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":" + n(bars) + "}],"
-        "\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0}}";
+        "\"buses\":[],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0}}";
 }
 struct Rig {
     Studio st; Sound out;

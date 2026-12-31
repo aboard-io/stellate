@@ -36,7 +36,7 @@ The engine decimates by the nearest integer to the sample rate divided by 12,000
 
 ## Timing and light
 
-The [video synth](VIDEO-SYNTH.md) listener measures distinct sources on demand with the export engine at 48 kHz. The master can use the film export's own mix. Each 40 ms frame keeps 480 pairs, about 96 kB of sample data per second per measured pair. Measuring a second address costs another pass through the song. A song edit can invalidate the measurements. Nothing is stored in the song except settings, connections and frame numbers.
+The [video synth](VIDEO-SYNTH.md) listener measures distinct sources on demand with the export engine at 48 kHz. The Main strip can use the film export's own mix. Each 40 ms frame keeps 480 pairs, about 96 kB of sample data per second per measured pair. Measuring a second address costs another pass through the song. A song edit can invalidate the measurements. Nothing is stored in the song except settings, connections and frame numbers.
 
 The common scope engine interpolates a signed level crossing. Auto scores crossings by their excursion on both sides over several distances within an 80 ms search window. This distinguishes the recurring edge of a complex waveform from small intervening ripples. With no crossing, Auto shows the latest sweep. Single finds the first crossing from the arming frame. Seeking backwards before it shows an untriggered screen. The full sweep after that edge can include later samples. Hold uses a fixed song frame. The live panel retains a sample window instead.
 

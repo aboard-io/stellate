@@ -55,7 +55,7 @@
       ]
     },
     "bus.add": {
-      "about": "Adds a bus: a mixer strip that tracks play into or send to, on its way to the master. Without arguments it has no effect on it.",
+      "about": "Adds a bus: a mixer strip that tracks play into or send to, on its way to the Main strip. Without arguments it has no effect on it.",
       "args": {
         "type": "An effect to start with, such as `\"VERBLAB\"`. All of its sound goes through the effect.",
         "name": "The name. Without it, the name is that of the effect, or Bus 1, Bus 2 and so on.",
@@ -131,7 +131,7 @@
       ]
     },
     "bus.remove": {
-      "about": "Removes a bus. What played into it goes to the master, and what was sent to it is not sent. The buses after it move down by one number, and their tracks stay with them.",
+      "about": "Removes a bus. What played into it goes to the Main strip, and what was sent to it is not sent. The buses after it move down by one number, and their tracks stay with them.",
       "example": "bus.add\ntrack.out track=0 value=1\nbus.remove bus=0",
       "see": [
         "bus.add",
@@ -612,9 +612,9 @@
       ]
     },
     "track.out": {
-      "about": "Chooses where a track goes: straight to the master, or through a bus.",
+      "about": "Chooses where a track goes: straight to the Main strip, or through a bus.",
       "args": {
-        "value": "0 is the master, 1 is the first bus, 2 the second, and so on. The number after the last bus adds a bus and sends the track to it."
+        "value": "0 is the Main strip, 1 is the first bus, 2 the second, and so on. The number after the last bus adds a bus and sends the track to it."
       },
       "example": "bus.add\ntrack.out track=0 value=1\ntrack.out track=4 value=1",
       "see": [
@@ -1035,7 +1035,7 @@
       "args": {
         "t": "One drum track to send to the bus. Without it, every drum track that has no bus."
       },
-      "needs": "a drum track that goes to the master, and room for a bus when the song has no drum bus",
+      "needs": "a drum track that goes to the Main strip, and room for a bus when the song has no drum bus",
       "changes": "the buses, and the output of the drum tracks",
       "errors": "`bus.drums REFUSED` when every drum track has a bus, or the song has 16 buses already.",
       "notes": "When a drum bus is there, the drums go to it and no bus is added.",
@@ -1065,9 +1065,9 @@
       ]
     },
     "bus.out": {
-      "about": "Sets where a bus plays into: the master, or another bus.",
+      "about": "Sets where a bus plays into: the Main strip, or another bus.",
       "args": {
-        "value": "0 is the master. 1 is the first bus, 2 the second, and so on."
+        "value": "0 is the Main strip. 1 is the first bus, 2 the second, and so on."
       },
       "ranges": {
         "value": "0, or a bus that does not come back to this one"

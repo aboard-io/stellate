@@ -46,7 +46,7 @@ function blocks(n) {
 const { patch } = await kit.preset(presetId);
 patch.slop = 0;
 const mix = { monoBass: 0, comp: 0, tape: 0, limiter: 0, dither: 0 };
-const song = JSON.stringify({ v: 4, tracks: [{ mode: 0, patch }], mix, machine: { dac: 'CLEAN' } });
+const song = JSON.stringify({ v: 5, tracks: [{ mode: 0, patch }], mix, machine: { dac: 'CLEAN' } });
 
 const rows = [];
 for (let key = lo; key <= hi; key++) {

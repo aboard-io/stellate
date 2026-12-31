@@ -3,7 +3,7 @@
 // at the silver or the end of the tube and only draws solids, so a mirror cannot see through its back.
 (function (root) {
 'use strict';
-const tau = Math.PI * 2, dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const add = (a,b,k=1) => a.map((x,i) => x+b[i]*k);
 const axis = (m,i) => Array.from(m.slice(i*4,i*4+3));
 const local = (m,p) => [0,1,2].map(i => dot(axis(m,i),add(p,axis(m,3),-1)));
@@ -287,7 +287,12 @@ void main(){
   vec3 X=vec3(1,0,0), Y=vec3(0,1,0), Z=vec3(0,0,1);
   float side=e.z<0.?-1.:1., bevel=.0;
   vec3 p;
-  if(kind==MONITOR){
+  if(kind==MONITOR && setting.y==1.){
+    if(e.z<=0. || r.z>=-.001) discard;
+    p=e-r*(e.z/r.z);
+    if(any(greaterThan(abs(p.xy),dim.xy))) discard;
+    normal=Z;
+  } else if(kind==MONITOR){
     if(e.z<0. || r.z>-.001) discard;
     // Near intersection of the eye ray with the paraboloid. Use the
     // conjugate root so a straight-on ray also works (a == 0).
@@ -349,6 +354,19 @@ void main(){
   vec3 reflected=texture(picture,.5+.5*p.xy/dim.xy).rgb;
   if(kind==MONITOR){
     vec2 q=p.xy/dim.xy;
+    if(setting.y==1.){
+      vec3 frame=texture(phosphor,.5+.5*q*vec2(1.,-1.)).rgb;
+      if(setting.z>0.){
+        vec2 px=max(fwidth(q),vec2(.0001)), d=abs(q)/px;
+        float edge=min((1.-abs(q.x))/px.x,(1.-abs(q.y))/px.y);
+        float crosshair=min(max(d.x-10.,d.y-.75),max(d.x-.75,d.y-10.));
+        float line=min(edge-1.5,crosshair);
+        frame=mix(frame,vec3(.04),1.-smoothstep(.25,1.25,line));
+        frame=mix(frame,vec3(.98),1.-smoothstep(-.5,.5,line));
+      }
+      colour=vec4(frame,1.);
+      return;
+    }
     vec3 roomLight=texture(picture,.5+.45*q+.05*q*dot(q,q)).rgb;
     colour=vec4(tubeFace(q)+(.09+.28*fresnel)*roomLight+.4*gleam+.018,1.);
     return;
@@ -511,6 +529,7 @@ function make(gl) {
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     return tex;
   }
+  /** @param {number} w @param {number} h */
   function target(w,h) {
     const fb = gl.createFramebuffer(), colour = texture(false);
     gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
@@ -549,20 +568,23 @@ function make(gl) {
       bind(pr,'surfaceColor',7,copy.colour);
     }
     if (pr===glass) {
-      bind(pr,'room',6,copy?.colour || other.colour); bind(pr,'picture',7,reflected ? other.colour : copy.colour);
+      bind(pr,'room',6,copy?.colour || other.colour); bind(pr,'picture',7,reflected ? other.colour : copy?.colour || other.colour);
       gl.uniform1f(u('reflection'),reflected ? 1 : 0);
       if (o.kind==='monitor') {
         gl.activeTexture(gl.TEXTURE4);
         if (!screens.has(a)) screens.set(a,{tex:texture(false)});
         const screen=screens.get(a);
         bind(pr,'phosphor',4,screen.tex);
-        const shot=root.S88VideoPlay.monitor(a);
+        const camera=b===1 ? a : root.S88RoomFilm?.slotOf(root.S88VideoPatch?.find(root.S88.song,a)?.video?.clip);
+        const shot=camera>=0 && (b===1 || root.S88RoomCamera?.taking)
+          ? {image:root.S88RoomFilm?.preview(camera,o.wake),light:null}
+          : root.S88VideoPlay.monitor(a);
         if ((shot?.image||null)!==screen.uploaded) {
           screen.uploaded=shot?.image||null;
-          if (shot) gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,shot.image);
+          if (shot?.image) gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,shot.image);
           else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
         }
-        if (o.keep && shot) o.keep.light=shot.light;
+        if (o.keep && shot?.light) o.keep.light=shot.light;
       } else gl.uniform1i(u('phosphor'),6);
       if (o.kind==='kaleidoscope') gl.uniform4fv(u('chips[0]'),pieces(o.chips,d));
     }
@@ -577,8 +599,8 @@ function make(gl) {
       .map(o => boundsOf(f,o,true)).filter(Boolean);
     const visible = all.map(o => boundsOf(f,o)).filter(Boolean).sort((a,b) => b.distance-a.distance);
     for (const [slot,screen] of screens) if (!visible.some(({o})=>o.kind==='monitor' && o.settings[0]===slot)) {
-      gl.deleteTexture(screen.tex); screens.delete(slot); root.S88VideoPlay.unseen(slot);
-      if(!screens.size && !visible.some(({o})=>o.kind==='monitor')) root.S88VideoPlay.release();
+      gl.deleteTexture(screen.tex); screens.delete(slot); root.S88VideoPlay?.unseen(slot);
+      if(!screens.size && !visible.some(({o})=>o.kind==='monitor')) root.S88VideoPlay?.release();
     }
     if (!lamps.length && !visible.length && !casting.length) return;
     gl.activeTexture(gl.TEXTURE0);
@@ -622,9 +644,12 @@ function make(gl) {
     let extent = 0;
     for (const q of visible) {
       const {o,bounds,distance} = q;
-      q.reflected = o.kind==='monitor' || o.kind==='kaleidoscope' || o.kind==='mirror' || (!o.cells && Math.abs(local(o.model,f.eye)[2])<.74*distance);
+      q.reflected = o.kind==='monitor' ? !o.settings[1] : o.kind==='kaleidoscope' || o.kind==='mirror' || (!o.cells && Math.abs(local(o.model,f.eye)[2])<.74*distance);
       if (q.reflected) extent=Math.max(extent,(bounds[2]-bounds[0])*w,(bounds[3]-bounds[1])*h);
     }
+    // The flat finder samples only phosphor. Keep valid sampler bindings
+    // without drawing a reflection or copying the Room for it.
+    if (!extent && !copy && !other) { other=target(1,1); restore(); }
     if (extent) {
       const n = Math.min(1536,Math.max(128,128*Math.ceil(extent/128)));
       if (other?.width!==n) { other?.drop(); other=target(n,n); }
@@ -675,7 +700,7 @@ function boundsOf(f,o,cast=false) {
   for (const i of [-1,1]) for (const j of [-1,1]) for (const k of [-1,1]) {
     const x=i*(o.w+margin), y=j*(o.h+margin), z=cast ? 0 : tube ? end : k*half;
     const h=cast && k>0 ? Math.max(0,m[13]+x*m[1]+y*m[5])/sun[1] : 0;
-    const at = a => vp[a]*x+vp[a+4]*y+vp[a+8]*z+vp[a+12] -
+    const at = (/** @type {number} */ a) => vp[a]*x+vp[a+4]*y+vp[a+8]*z+vp[a+12] -
       (h ? h*(f.lens.vp[a]*sun[0]+f.lens.vp[a+4]*sun[1]+f.lens.vp[a+8]*sun[2]) : 0);
     const w = at(3);
     if (w<.001) { ++behind; continue; }
@@ -687,6 +712,7 @@ function boundsOf(f,o,cast=false) {
   if (bounds[0]>=bounds[2] || bounds[1]>=bounds[3]) return null; // beside the picture: nothing to draw, or to draw into
   return { o,bounds,distance:Math.hypot(...eye) };
 }
+/** @param {WebGL2RenderingContext} gl */
 function draw(gl,frame) {
   if (!frame.lights.glass?.length || gl.isContextLost() || !frame.size[0] || !frame.size[1]) return;
   let renderer=cache.get(gl);
@@ -697,6 +723,7 @@ function draw(gl,frame) {
   }
   renderer.render(frame);
 }
+/** @param {WebGL2RenderingContext} gl */
 function release(gl) {
   depths.delete(gl);
   const renderer=cache.get(gl);

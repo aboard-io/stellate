@@ -75,3 +75,23 @@ export function carved({ outline, thickness, edge }, fine) {
   }
   return mesh;
 }
+
+// With the soundboard upright, local +z points down. The pad bears on
+// the rounded lower bout halfway through the slab. The blank's half-width
+// and the control polygon both miss the tangent when the neck is raised.
+/** @param {{piece:number, at:[number,number,number], outline?:[number,number][], thickness?:number, edge?:number}[]} draw
+ * @param {number} tip Neck angle in degrees. Returns the seat in metres. */
+export function lapSeat(draw, tip) {
+  const body = draw.find(q => q.piece === -1 && q.outline);
+  if (!body?.outline || !body.thickness || !body.edge) throw Error('Missing solid body');
+  const { outline, thickness, edge, at: [x,y,z] } = body;
+  const { v } = carved({ outline, thickness, edge }, true);
+  const angle = tip * Math.PI / 180, c = Math.cos(angle), s = Math.sin(angle);
+  let low = Infinity, u = 0, w = 0;
+  for (let i = 0; i < v.length; i += 8) {
+    const a = v[i] ?? 0, b = v[i+2] ?? 0;
+    const height = a*s - b*c;
+    if (height < low) { low = height; u = a; w = b; }
+  }
+  return [(x+u)/100, (y+thickness/2)/100, (z+w)/100];
+}

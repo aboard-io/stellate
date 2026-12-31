@@ -182,7 +182,7 @@ test('17 undo and redo replace a live request',async()=>{
   }finally{M.queuePattern=queue;await did('transport.stop');}
 });
 test('V2 reject orphaned fourth lab',()=>{
-  fresh(); assert.throws(()=>S.migrate({...M.song,labs:{fourth:{}}}),/fourth/i);
+  fresh(); assert.throws(()=>S.readSong({...M.song,labs:{fourth:{}}}),/fourth/i);
 });
 test('V11 changing the microphones thaws the player',async()=>{
   fresh(); await go('stand.all'); await freeze();
@@ -213,7 +213,7 @@ test('13 a cell rest leaves the ink with its pattern on disk',async()=>{
   fresh(); await draw(); await slice(2);
   const was=ink();
   await go('cell.set',{t:1,k:0,p:-1});
-  const song=S.migrate(JSON.parse(JSON.stringify(M.song)));
+  const song=S.readSong(JSON.parse(JSON.stringify(M.song)));
   assert.deepEqual(song.tracks[1].patterns[1].chalk?.strokes,was.strokes);
   await go('cell.set',{t:1,k:0,p:1});
   assert.deepEqual(ink().lines,was.lines);

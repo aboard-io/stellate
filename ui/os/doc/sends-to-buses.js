@@ -1,8 +1,5 @@
-// STELLATE 88 song kernel: version 4 to 5. A song had eight fixed send effects (song.fx, in a chain that song.fxOrder set) and
-// four groups; now both are buses (song.buses), as many as it has a use for. The groups come first, so what names one by its
-// number still does; then each send that had an effect, in its place, holding that effect. What sent to it, moved it or named it
-// follows. The sound is as it was: an effect on a bus gives what it gave as a send (docs/machine/mix.md).
-// src/stellate88/Song5.cpp does the same for the engine. Pure on the song given.
+// The composer and library chains choose shared effects by slot. Build their return buses
+// and route each part to the active effects. Saved songs already have buses.
 // Defines window.S88SendsToBuses (and module.exports in node).
 (function (/** @type {typeof globalThis} */ root) {
 'use strict';
@@ -28,22 +25,16 @@ function effect(f, type) {
   return out;
 }
 
-/** @param {BusSongLike} s @returns {s is BusSongLike & { buses: BusLike[] }} */
-const hasBuses = s => Array.isArray(s.buses);
-
 /** @template {BusSongLike} T @param {T} s @returns {T & { buses: BusLike[] }} */
-function toBuses(s) {
-  if (hasBuses(s)) return s; // (it has them already)
-  /** @type {BusLike[]} */
-  const groups = (Array.isArray(s.groups) ? s.groups : []).filter(isObj).slice(0, 4);
-  const slots = (Array.isArray(s.fx) ? s.fx : []).slice(0, 8), G = groups.length;
+function buildReturns(s) {
+  const slots = s.fx || [];
   const type = (/** @type {number} */ k) => { const slot = slots[k]; const t = isObj(slot) ? slot.type : null; return t && t !== 'OFF' ? t : ''; };
   /** @type {number[]} */ const on = [];
   /** @type {number[]} */ const off = [];
-  for (let k = 0; k < 8; ++k) (type(k) ? on : off).push(k);
+  for (let k = 0; k < slots.length; ++k) (type(k) ? on : off).push(k);
   /** the bus each send is now @type {number[]} */ const to = [];
-  on.forEach((k, i) => { to[k] = G + i; }); off.forEach((k, i) => { to[k] = G + on.length + i; });
-  const n = G + on.length;
+  on.forEach((k, i) => { to[k] = i; }); off.forEach((k, i) => { to[k] = on.length + i; });
+  const n = on.length;
   // what is sent to each, in the new order
   /** @param {BusSendHost | null | undefined} o */
   const sends = o => {
@@ -62,20 +53,18 @@ function toBuses(s) {
     sends(t);
     for (const owner of [t, ...(Array.isArray(t.sounds) ? t.sounds : [])]) if (isObj(owner) && Array.isArray(owner.kit)) for (const p of owner.kit) if (isObj(p)) sends(p.strip);
   }
-  for (const g of groups) sends(g);
-  sends(s.tapeTable);
   // each send's effect on a bus of its own; a slot that fed the next of the chain sends to it, before its fader
   const order = (() => {
     /** @type {number[]} */
-    const o = Array.isArray(s.fxOrder) ? s.fxOrder.filter((k, i, all) => Number.isInteger(k) && k >= 0 && k < 8 && all.indexOf(k) === i) : [];
-    for (let k = 0; k < 8; ++k) if (!o.includes(k)) o.push(k);
+    const o = Array.isArray(s.fxOrder) ? s.fxOrder.filter((k, i, all) => Number.isInteger(k) && k >= 0 && k < slots.length && all.indexOf(k) === i) : [];
+    for (let k = 0; k < slots.length; ++k) if (!o.includes(k)) o.push(k);
     return o;
   })();
   /** @type {Record<string, number>} */ const said = {};
-  const made = on.map((k, i) => {
+  const buses = on.map((k, i) => {
     const f = slots[k] || {}, tp = type(k), name = f.name || NAMES[tp] || tp; said[name] = (said[name] || 0) + 1;
     /** @type {BusLike} */
-    const bus = { name: (said[name] ?? 0) > 1 ? name + ' ' + said[name] : name, color: COLOURS[(G + i) % 8] ?? 'TEAL', level: clamp(num(f.ret, 0), 0, 100), inserts: [effect(f, tp)] };
+    const bus = { name: (said[name] ?? 0) > 1 ? name + ' ' + said[name] : name, color: COLOURS[(i) % 8] ?? 'TEAL', level: clamp(num(f.ret, 0), 0, 100), inserts: [effect(f, tp)] };
     const next = order.slice(order.indexOf(k) + 1).find(q => on.includes(q)), feed = clamp(num(f.feed, 0), 0, 100);
     const nextBus = next != null ? to[next] : undefined;
     if (nextBus !== undefined && feed > 0) {
@@ -84,9 +73,6 @@ function toBuses(s) {
     }
     return bus;
   });
-  groups.forEach((g, i) => { if (typeof g.color !== 'string') g.color = COLOURS[i % 8] ?? 'TEAL'; if (typeof g.level !== 'number') g.level = 80; }); // (a group that said no level had 80, and a bus has 100)
-  const buses = [...groups, ...made];
-  s.buses = buses;
   // what moves a send, or an effect's knob, by its letter: the route and lanes of every sound and pattern, a scene's, a move
   const letter = (/** @type {string} */ l) => { const idx = to[LETTERS.indexOf(l)]; return idx !== undefined ? (LETTERS[idx] ?? '') : ''; };
   const word = (/** @type {string} */ v) => {
@@ -106,21 +92,7 @@ function toBuses(s) {
     const part = s[k];
     if (part && typeof part === 'object') walk(part);
   }
-  for (const a of Array.isArray(s.automation) ? s.automation : []) {
-    const g = isObj(a) && isObj(a.target) ? a.target : null, k = g ? Math.trunc(num(g.k, 0)) : 0;
-    if (!g) continue;
-    if (g.module === 'send') {
-      g.module = 'bus'; const mapped = to[clamp(k, 0, 7)] ?? 0; g.k = mapped;
-      if (g.param === 'send_feed') { const b = made[mapped - G], at = b && b.sends ? b.sends.findIndex(x => x > 0) : -1; g.param = 'bus_send' + (LETTERS[at < 0 ? 0 : at] ?? 'A'); g.lo = round(num(g.lo, 0) / WET); g.hi = round(num(g.hi, 100) / WET); }
-      else g.param = 'bus_level';
-    } else if (!g.module && g.param && /^send[A-H]$/.test(g.param)) {
-      const ch = g.param[4];
-      if (ch) g.param = 'send' + letter(ch);
-    }
-  }
-  // (what a console put there and what was there before it: the rooms it has now are the song's)
-  for (const o of [s, ...(Array.isArray(s.tracks) ? s.tracks : [])]) if (isObj(o) && isObj(o.mixWas)) for (const sub of [o.mixWas.was, o.mixWas.set]) if (isObj(sub)) for (const k of ['fx', 'sends', 'strips']) Reflect.deleteProperty(sub, k);
-  delete s.fx; delete s.fxOrder; delete s.fxPin; delete s.groups;
+  delete s.fx; delete s.fxOrder;
   return Object.assign(s, { buses });
 }
 
@@ -219,16 +191,7 @@ function takeReturns(s, from) {
   }
   return map;
 }
-/** a song of version 4 or 5 as one of 5, the one given left as it was @template {BusSongLike} T @param {T} s @returns {T & { buses: BusLike[] }} */
-function asBuses(s) {
-  if (hasBuses(s)) return s;
-  /** @type {T} */
-  const copy = JSON.parse(JSON.stringify(s));
-  if (copy.v === 4) copy.v = 5;
-  return toBuses(copy);
-}
-
-const api = { toBuses, asBuses, follow, effect, kindOf, returns, like, sent, takeReturns, NAMES };
+const api = { buildReturns, follow, effect, kindOf, returns, like, sent, takeReturns, NAMES };
 root.S88SendsToBuses = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

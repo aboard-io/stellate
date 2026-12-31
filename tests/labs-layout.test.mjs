@@ -24,6 +24,8 @@ assert.throws(()=>pathCode([['input','unknown','output']]));
 console.log('ok   SPL paths, movement capacity and unknown fields');
 const room=await layout('use "verblab"');
 assert.equal(room.count,8);
+assert.deepEqual(room.fields[53][3].filter((/** @type {string} */ _,/** @type {number} */ i)=>i%5===0),
+  ['Hollow','GoldPlat','Spring','Box1x12','Box4x12','Sample'], 'saved v5 impulse positions');
 assert.match(pathCode(room.paths),/input\(\); reflections\(\); tank\(\); part\(0\); .*part\(7\); output\(\)/);
 assert.equal(room.geometry.prices.length,room.fields[4][3].length);
 assert.equal(room.geometry.parts.length,room.fields[9][3].length);
@@ -115,7 +117,8 @@ for (const [type, model] of Object.entries(M.LABS)) {
 
 const delay = await layout('use "delaylab"');
 assert.deepEqual(delay.fields[9][3], ['Off', 'Grain', 'Reverse', 'On']);
-assert.deepEqual(delay.fields.slice(209).map(([id]) => id), ['REPEAT', 'GRAINSIZE', 'DENSITY', 'SCATTER']);
+assert.deepEqual(delay.fields.slice(209,213).map((/** @type {string[]} */ [id]) => id), ['REPEAT', 'GRAINSIZE', 'DENSITY', 'SCATTER']);
+assert.deepEqual(delay.fields.slice(213).map((/** @type {string[]} */ [id]) => id), Array.from({length:16},(_,i)=>'TAPCOLOUR'+(i+1)));
 const routes = new Set(delay.bank.flatMap(([,values]) =>
   Object.entries(values).filter(([id]) => id.startsWith('DST')).map(([,code]) => code)));
 for (const code of [48.25, 49.25, 50.25]) assert(routes.has(code), 'Missing grain destination ' + code);

@@ -118,6 +118,11 @@ const renderParamList = (g, t, p, box, filterText) => {
 };
 
 /** @param {PluginG} g @param {number} t @param {HostedPlugin} p */
+async function openEditor(g, t, p) {
+  const r = await M.host?.openEditor?.(M.pluginAddress(t, p));
+  if (!r?.ok) g.say(r?.error || msg('plugins-floating-plugin-windows-run-in-the'));
+}
+/** @param {PluginG} g @param {number} t @param {HostedPlugin} p */
 const renderCard = (g, t, p) => {
   const { act, say } = g;
   const slotId = M.pluginAddress(t, p), target = { t, slot: p.slot, isInstrument: !!p.isInstrument };
@@ -186,10 +191,7 @@ const renderCard = (g, t, p) => {
         type: 'button',
         class: 'pl-b',
         'data-k': 'hp-open-' + p.slot,
-        onclick: async () => {
-          const r = M.host?.openEditor ? await M.host.openEditor(slotId) : { ok: false };
-          if (!r || !r.ok) say((r && r.error) || msg('plugins-floating-plugin-windows-run-in-the'));
-        },
+        onclick: () => openEditor(g, t, p),
       }, msg('plugins-open-window')),
       h('button', {
         type: 'button',
@@ -273,5 +275,5 @@ if (window.S88Daw && window.S88Daw.plug) {
   window.S88Daw.plug('effects', buildModule);
 }
 
-window.S88Plugins = { statusText, renderCard, openPicker };
+window.S88Plugins = { statusText, renderCard, openPicker, openEditor };
 })();

@@ -1,9 +1,13 @@
 // MUSIC THAT THE GRAPH WAS NOT SHAPED ON: a nocturne in 6/8, a small invention in 4/4, and a song with drums and loops that is
 // there already. What goes wrong here is a fault of the commands. node tools/compose/others.cjs
 'use strict';
-const fs = require('fs'), path = require('path');
+const fs = require('node:fs'), path = require('node:path');
 const { show, sit } = require('./session.cjs');
-sit().then(async ({ C, M, run, next, song, log }) => {
+const { deskHost } = require('./host.cjs');
+sit().then(async ({ C, run, next, song }) => {
+  const window = deskHost();
+  if (!C.help) throw new Error('Missing command help');
+  /** @param {string} id @param {object} args */
   const step = async (id, args) => {
     const r = await run(id, args);
     console.log((r.ok ? '•' : '✗') + ' ' + id + ' ' + JSON.stringify(args).slice(0, 110) + '\n     ' + (r.said || r.why || JSON.stringify(r.gave) || '').slice(0, 330) + (r.try ? '   try ' + JSON.stringify(r.try) : ''));
@@ -28,8 +32,8 @@ sit().then(async ({ C, M, run, next, song, log }) => {
   await step('score.under', { bars: '1-2', chords: 'C | G7 C/E', style: 'walking' });
   await step('score.read', {});
   console.log('\n— a song with drums');
-  const s = JSON.parse(fs.readFileSync(path.join(__dirname, '../../ui/songs', fs.readdirSync(path.join(__dirname, '../../ui/songs')).find(f => /river/i.test(f))), 'utf8'));
-  window.S88Doc.load(window.S88Schema.migrate(s));
+  const s = JSON.parse(fs.readFileSync(path.join(__dirname, '../../ui/songs', 'river.json'), 'utf8'));
+  window.S88Doc.load(s);
   await run('track.select', { t: 2 });
   await step('score.read', { bars: '1-2' });
   const before = window.S88Piece.notes(song(), 2, 0, 1 << 20).length, bass = JSON.stringify(window.S88Piece.notes(song(), 1, 0, 1 << 20).map(n => [n.s, n.n]));
@@ -41,7 +45,7 @@ sit().then(async ({ C, M, run, next, song, log }) => {
   await step('note.add', { notes: [{ s: 0, n: 67, l: 1 }] });
   await step('edit.undo', {});
   console.log(JSON.stringify(C.help.friction()).slice(0, 700));
-  const t = process.hrtime.bigint(); for (let i = 0; i < 20; ++i) C.help.find('make the left hand quieter'); const u = process.hrtime.bigint(); for (let i = 0; i < 20; ++i) next(); const v = process.hrtime.bigint();
-  console.log('find', Number(u - t) / 2e7, 'ms, next', Number(v - u) / 2e7, 'ms');
+  const t = performance.now(); for (let i = 0; i < 20; ++i) C.help.find('make the left hand quieter'); const u = performance.now(); for (let i = 0; i < 20; ++i) next(); const v = performance.now();
+  console.log('find', (u - t) / 20, 'ms, next', (v - u) / 20, 'ms');
   process.exit(0);
 }).catch(e => { process.stdout.write('ERR ' + e.stack + '\n'); process.exit(1); });

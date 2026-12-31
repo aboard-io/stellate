@@ -33,20 +33,20 @@ void check(bool ok, const std::string& what) { if (!ok) ++failures; if (!ok || s
 
 enum Where { TRACK, GROUP, PAD, MASTER };
 const char* const NAME[] = { "a track", "a GROUP", "a pad", "the master" };
-std::string fx(const char* type, int on, const std::string& p = "[60,40,70,50]", const std::string& more = "") {
-    return std::string(R"({"type":")") + type + R"(","on":)" + std::to_string(on) + R"(,"mix":100,"p":)" + p + more + "}";
+std::string fx(const char* type, int on, const std::string& p = "[60,40,70,50]", int mix = 100) {
+    return std::string(R"({"type":")") + type + R"(","on":)" + std::to_string(on) + R"(,"mix":)" + std::to_string(mix) + R"(,"p":)" + p + "}";
 }
 using Fx = std::vector<std::string>;
 std::string joined(const Fx& f) { std::string s; for (const auto& x : f) s += (s.empty() ? "" : ",") + x; return "[" + s + "]"; }
 // one note at the start of two bars, so that what is heard after it is a tail; extra: more of the track (a lane)
 std::string song(Where at, const Fx& row, const std::string& lanes = "", const std::string& mod = "") {
     const std::string patch = R"({"ops":[{"type":"OSC","wave":"SAW","level":100,"env":{"a":0,"d":80,"s":0,"r":20}}],"lfo":[{"shape":0,"rate":60}],"mod":[)" + mod + "]";
-    std::string s = R"({"v":4,"name":"ROWS","bpm":120,"seed":7,"tracks":[{"name":"ONE","mode":)" + std::string(at == PAD ? "3" : "1") + R"(,"out":)" + (at == GROUP ? "1" : "0") + R"(,"patch":)" + patch + "}";
+    std::string s = R"({"v":5,"name":"ROWS","bpm":120,"seed":7,"tracks":[{"name":"ONE","mode":)" + std::string(at == PAD ? "3" : "1") + R"(,"out":)" + (at == GROUP ? "1" : "0") + R"(,"patch":)" + patch + "}";
     if (at == PAD) s += R"(,"kit":[)" + patch + R"(,"note":48,"strip":{"level":100,"inserts":)" + joined(row) + "}}]";
     s += R"(,"patterns":[{"len":32,"lanes":[)" + lanes + R"(],"notes":[{"s":0,"n":)" + std::string(at == PAD ? "0" : "48") + R"(,"v":110,"l":2}]}])";
     if (at == TRACK) s += R"(,"inserts":)" + joined(row);
     s += "}]";
-    if (at == GROUP) s += R"(,"groups":[{"name":"BUS","level":80,"inserts":)" + joined(row) + "}]";
+    if (at == GROUP) s += R"(,"buses":[{"name":"BUS","level":80,"inserts":)" + joined(row) + "}]";
     if (at == MASTER) s += R"(,"mix":{"inserts":)" + joined(row) + "}";
     return s + "}";
 }
@@ -73,11 +73,11 @@ std::unique_ptr<Studio> playing(const std::string& text) {
     return s;
 }
 std::vector<float> heard(const std::string& text, int blocks = 200) { auto s = playing(text); return play(*s, blocks); }
-Fx off(int n) { return Fx(size_t(n), fx("FUZZ", 0)); }
+Fx off(int n) { return Fx(size_t(n), fx("FUZZLAB", 0)); }
 } // namespace
 
 int main() {
-    const std::string echo = fx("HALL", 1, "[80,20,40,90]"), drive = fx("DRIVE", 1), crush = fx("CRUSHER", 1);
+    const std::string echo = fx("VERBLAB", 1, "[80,20,40,90]", 50), drive = fx("FUZZLAB", 1), crush = fx("FILTERLAB", 1);
     for (Where at : { TRACK, GROUP, PAD, MASTER }) {
         const std::string on = std::string(" on ") + NAME[at];
         const auto dry = heard(song(at, {})), one = heard(song(at, { drive }));
@@ -93,26 +93,40 @@ int main() {
             check(apart(heard(s->songJson(false)), all) == 0, std::to_string(n) + " effects saved and opened" + on);
         }
         { // a tail goes on when its effect is moved, when others are put before it, and when one before it is taken off
-            const auto swapped = [&](const Fx& from, const Fx& to) {
+            const auto swapped = [&](const Fx& from, const Fx& to, bool rerouted = false) {
                 auto a = playing(song(at, from)), b = playing(song(at, from));
                 play(*a, 100); play(*b, 100);
-                check(b->setSong(song(at, to)), "the song with its row changed");
+                // This is an edit of the playing song. Opening a song resets its tails.
+                check(b->setSong(song(at, to), false, false), "the song with its row changed");
+                if (rerouted) {
+                    // A bypassed Lab still has a grid input. A different predecessor
+                    // crossfades that input, so check continuity and then the settled tail.
+                    // Include the downstream filters settling after the 256-frame fade.
+                    const double before = loud(play(*a, 16)), after = loud(play(*b, 16));
+                    check(before > 1e-4 && after > before * .5 && after < before * 2, "tail during grid overlap" + on);
+                }
                 const auto x = play(*a, 150), y = play(*b, 150);
                 return loud(x) > 1e-4 ? apart(x, y) : 1e9;
             };
-            Fx last = off(6), first = off(6), with = off(12), few = off(1);
-            last.push_back(echo); first.insert(first.begin(), echo); with.push_back(echo); few.push_back(echo);
-            check(swapped(last, first) == 0, "a hall moved from the seventh place to the first goes on" + on);
-            check(swapped(last, with) == 0, "and with six more before it" + on);
-            check(swapped(last, few) == 0, "and with five fewer" + on);
+            for (bool bypass : {false, true}) {
+                const auto gap = fx(bypass ? "FUZZLAB" : "OFF", 0);
+                Fx last(6, gap), first(6, gap), with(12, gap), few(1, gap);
+                last.push_back(echo); first.insert(first.begin(), echo); with.push_back(echo); few.push_back(echo);
+                // Empty slots preserve samples exactly. A live route change
+                // leaves only float rounding after the overlap.
+                const double tolerance = bypass ? 1e-7 : 0;
+                check(swapped(last, first, bypass) <= tolerance, "a hall moved from the seventh place to the first goes on" + on);
+                check(swapped(last, with, bypass) <= tolerance, "and with six more before it" + on);
+                check(swapped(last, few, bypass) <= tolerance, "and with five fewer" + on);
+            }
             check(swapped({ echo, crush }, { crush, echo }) < 1, "two that work change places" + on);
         }
     }
     { // two that differ, their places changed: each keeps its own tail
-        const std::string other = fx("ROOM", 1, "[80,20,40,90]");
+        const std::string other = fx("DELAYLAB", 1, "[80,20,40,90]", 50);
         auto a = playing(song(TRACK, { echo, other })), b = playing(song(TRACK, { echo, other }));
         play(*a, 100); play(*b, 100);
-        b->setSong(song(TRACK, { other, echo }));
+        check(b->setSong(song(TRACK, { other, echo }), false, false), "swap both live inserts");
         const auto x = play(*a, 60), y = play(*b, 60);
         check(loud(y) > loud(x) * 0.2, "two that ring and change places both go on");
     }
@@ -128,7 +142,7 @@ int main() {
         check(apart(m1, still) > 1e-3 && apart(m1, m7) == 0, "an LFO on INSERT 7 P1 moves it as one on INSERT 1 P1 does (" + std::to_string(apart(m1, still)) + ", " + std::to_string(apart(m1, m7)) + ")");
         check(apart(heard(song(TRACK, { drive }, lane(9))), still) == 0, "a lane on an insert the track has not got moves nothing");
         check(destIndex("INSERT 40 P3") == insertDest(39, 2) && destIndex("INSERT 2 MIX") == insertDest(1, DI_MIX) && destIndex("INSERT 3 KEY HP") == insertDest(2, DI_KEYHP)
-              && destIndex("INSERT 1 P17") == insertDest(0, 16) && destIndex("INSERT 0 P1") < 0 && destIndex("INSERT 4 P101") < 0 && destIndex("INSERT 4 P") < 0, "their names");
+              && destIndex("INSERT 1 P17") == insertDest(0, 16) && destIndex("INSERT 0 P1") < 0 && destIndex("INSERT 4 P101") == insertDest(3, 100) && destIndex("INSERT 4 P229") == insertDest(3, 228) && destIndex("INSERT 4 P230") < 0 && destIndex("INSERT 4 P") < 0, "their names");
         for (int d : { insertDest(0, 0), insertDest(2, 99), insertDest(1, DI_KEYHP) }) check(destAt(d).id == dests()[size_t(d)].id, "the table's own");
         check(destAt(insertDest(12, DI_KEYHP)).hi == 127 && destSlot(insertDest(12, 5)) == 12 && destSlot(insertDest(2, 5)) == -1, "and those past it");
     }
@@ -151,9 +165,9 @@ int main() {
         auto s = playing(song(TRACK, { drive }));
         play(*s, 60);
         heap::pretend(4 * heap::MB);
-        check(s->setSong(song(TRACK, Fx(40, fx("CONVOLVER", 1, "[50,50,50,50]", ",\"mode\":2")))), "forty CONVOLVERs asked for");
+        check(s->setSong(song(TRACK, Fx(40, fx("VERBLAB", 1, "[50,50,50,50]", 5)))), "forty VERBLABs asked for");
         const auto left = s->leftOut();
-        check(!left.empty() && left[0].kind == "effect" && say(left[0]) == "There is no memory left for the CONVOLVER on ONE. The song plays without it.", "some have no room, and it says so: " + (left.empty() ? "nothing" : say(left[0])));
+        check(!left.empty() && left[0].kind == "effect" && say(left[0]) == "There is no memory left for the VERBLAB on ONE. The song plays without it.", "some have no room, and it says so: " + (left.empty() ? "nothing" : say(left[0])));
         check(loud(play(*s, 1600)) > 1e-3, "and it plays on");
         heap::pretend(0);
     }

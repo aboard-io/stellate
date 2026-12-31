@@ -27,10 +27,10 @@ struct Rig {
     Rig(int wave, double rate = 48000, int size = 64, int tongue = 55, int mode = 1, int release = 165, int again = 0) : sr(rate), block(size) {
         const auto n = [](int v) { return std::to_string(v); };
         st.prepare(rate, size);
-        const bool read = st.setSong("{\"v\":4,\"name\":\"H\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"seed\":7,\"tracks\":[{\"name\":\"A\",\"mode\":" + n(mode) +
+        const bool read = st.setSong("{\"v\":5,\"name\":\"H\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"seed\":7,\"tracks\":[{\"name\":\"A\",\"mode\":" + n(mode) +
             ",\"level\":80,\"pan\":0,\"follow\":\"OFF\",\"patch\":{\"name\":\"T\",\"algo\":11,\"filter\":0,\"level\":90,\"again\":" + n(again) + ",\"ops\":[{\"type\":\"WIND\",\"wave\":" + n(wave) + ",\"pos\":80,\"posY\":64,\"level\":100,\"cons\":" + n(tongue) +
             ",\"env\":{\"a\":5,\"d\":400,\"s\":100,\"r\":" + n(release) + "}}]},\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[],\"lanes\":[]}]}],\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":1}],"
-            "\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0}}");
+            "\"buses\":[],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0}}");
         if (!read) check(false, "the song is read", 0);
         run(.3); out.clear();
     }

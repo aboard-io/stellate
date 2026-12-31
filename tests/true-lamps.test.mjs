@@ -19,7 +19,9 @@ const T = window.S88True, near = (a, b, d, what) => assert(Math.abs(a - b) <= d,
 near(T.loud(0.25), 1, 1e-9, 'the end of the scale is -12 dBFS'); near(T.rms(Float32Array.from({ length: 4800 }, (_, i) => Math.sin(i / 48 * 2 * Math.PI))), Math.SQRT1_2, 1e-4, 'the level of a full sine');
 
 // ---- which voices sound: the engine's word, and none where it says nothing
-{ const M = window.S88, was = M.activity; M.activity = [[0, 0], [0.4, 0.13, 0.15, 0, 0], [0, 0]];
+{ const M = window.S88, was = M.activity;
+  Object.assign(window, { S88Plain: { meters: { source: M } } });
+  M.activity = [[0, 0], [0.4, 0.13, 0.15, 0, 0], [0, 0]];
   assert.deepEqual([0, 1, 2, 3, 4].map(i => T.sounds(1, i)), [true, false, true, false, false]); assert.equal(T.sounds(0), false); assert.equal(T.sounds(1), true); assert.equal(T.alone(1), true);
   M.activity[2][1] = 0.05; assert.equal(T.alone(1), false, 'another still falls'); M.activity = undefined; assert.equal(T.sounds(1), null, 'nobody says'); assert.equal(T.alone(1), false); M.activity = was; }
 
@@ -236,7 +238,7 @@ test('Spindrift measures a 440 Hz sine on the master scope and the engine tap', 
   for (const rate of [44100, 48000]) for (const tap of [false, true]) {
     const hz = tap ? rate / 4 : rate;
     const sine = Float32Array.from({ length: 2048 }, (_, i) => Math.sin(i * 880 * Math.PI / hz));
-    w.S88Plain = { _audio: { masterScope: () => sine, context: () => ({ sampleRate: rate }) } };
+    w.S88Plain = { meters: { source: w.S88 }, _audio: { masterScope: () => sine, context: () => ({ sampleRate: rate }) } };
     w.S88.activity = [[1]];
     w.S88.sampleRate = () => rate;
     w.S88.watch = (at, kind, fn) => { fn({ live: tap, wave: sine }); return () => {}; };

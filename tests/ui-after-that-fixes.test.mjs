@@ -125,7 +125,7 @@ if (!win.S88Controls) {
 if (!win.S88Daw) {
   win.S88Daw = { plug() {} };
 }
-for (const script of ['music-labels', 'daw-tracks', 'mod-bar', 'kit/fx-shapes', 'kit/fx-face', 'kit/fx-labs',
+for (const script of ['music-labels', 'daw-tracks', 'mod-bar', 'kit/fx-shapes', 'kit/fx-face', 'kit/widgets', 'kit/fx-labs',
   'room/desk', 'room/machine', 'daw-voice']) {
   need('../ui/' + script + '.js');
 }

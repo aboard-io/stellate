@@ -184,7 +184,7 @@ struct Rig {
         studio.prepare(SR, BLOCK);
     }
     void song(const std::string& patch, int mode = 0, const std::string& kit = "") {
-        const std::string s = "{\"v\":2,\"name\":\"T\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"tracks\":[{\"name\":\"A\",\"mode\":" + std::to_string(mode) +
+        const std::string s = "{\"v\":5,\"name\":\"T\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"tracks\":[{\"name\":\"A\",\"mode\":" + std::to_string(mode) +
                               ",\"patch\":" + patch + (kit.empty() ? "" : ",\"kit\":" + kit) + ",\"lyric\":\"la la\",\"level\":100}],\"master\":80}";
         if (!studio.setSong(s)) std::printf("bad song json: %s\n", s.c_str());
         studio.engine().allOff();

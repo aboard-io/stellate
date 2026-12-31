@@ -128,7 +128,10 @@ template<class L> int price(const float* p,bool admission=true) {
             int id=choice(p[i],L::last[i]);
             if(!id) continue;
             ++slots;
-            if(!eq) total+=id==1?84:36;
+            if constexpr(!eq) {
+                total+=id==1?84:36;
+                if(choice(p[matrix+101+(i-9)/L::stride],6)) total+=36;
+            }
             else if(id==12) {total+=predictCost; ++predict;}
             else if(id==13) {total+=smoothCost; ++smooth;}
             else total+=id==6 || id==9 ? 200:120;
@@ -841,7 +844,7 @@ template<class Layout> struct Host final : fxl::Fx {
         if constexpr(mod) return motion.part(order[i],wet,matched);
         if constexpr(space) {wet=hall.treat(order[i],wet,key); return;}
         if constexpr(freq) return eq.part(order[i],v,sr);
-        if constexpr(taps) return echoes.add(i);
+        if constexpr(taps) return echoes.add(i,beat);
         Section& s=stages[order[i]];
         if (!s.kind) return;
         Stereo& x=mode==0 ? wet : lanes[mode==1 ? i%2 : s.band];

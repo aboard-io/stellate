@@ -173,7 +173,7 @@ struct Rig {
         studio.prepare(SR, BLOCK);
     }
     void song(const std::string& patch, int mode = 0, const std::string& lyric = "", const std::string& extra = "", const std::string& kit = "") {
-        std::string s = "{\"v\":2,\"name\":\"T\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"tracks\":[{\"name\":\"A\",\"mode\":" + std::to_string(mode) +
+        std::string s = "{\"v\":5,\"name\":\"T\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"tracks\":[{\"name\":\"A\",\"mode\":" + std::to_string(mode) +
                         ",\"patch\":" + patch + (kit.empty() ? "" : ",\"kit\":" + kit) + ",\"lyric\":\"" + lyric + "\",\"level\":100" + extra + "}],\"master\":80,\"machine\":{\"dac\":\"CLEAN\"}}"; // (the voice measured, not the converter: s88dac)
         if (!studio.setSong(s)) std::printf("bad song json: %s\n", s.c_str());
         Engine& e = studio.engine();
@@ -598,7 +598,7 @@ int main(int argc, char** argv) {
         for (int t = 0; t < 8; ++t)
             tracks += std::string(t ? "," : "") + "{\"mode\":0,\"lyric\":\"listen to the river\",\"level\":60,\"patch\":{\"name\":\"V\",\"algo\":11,\"filter\":1,"
                       "\"ops\":[{\"type\":\"VOICE\",\"choir\":4,\"harmony\":1,\"env\":{\"a\":20,\"d\":500,\"s\":100,\"r\":200}}]}}";
-        st.setSong("{\"v\":2,\"tracks\":[" + tracks + "],\"master\":70}");
+        st.setSong("{\"v\":5,\"tracks\":[" + tracks + "],\"master\":70}");
         Engine& e = st.engine();
         st.engine().process(L.data(), R.data(), nullptr, 512);
         const auto t0 = std::chrono::steady_clock::now();

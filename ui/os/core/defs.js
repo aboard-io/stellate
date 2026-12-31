@@ -14,7 +14,7 @@ D.OPTYPES = ['OFF', 'OSC', 'FM', 'TABLE', 'PD', 'PLUCK', 'SAMPLE', 'VOICE', 'DRU
 if (M.OPTYPES && M.OPTYPES.length >= 9) D.OPTYPES = M.OPTYPES.slice();
 D.OPTYPE_TIP = { OFF: 'Silent', OSC: 'Oscillator', FM: 'Sine with feedback, for FM', TABLE: 'Wave cube',
   PD: 'Phase distortion', PLUCK: 'Plucked string', SAMPLE: 'Sample from the library', VOICE: 'Formant singer, 1 to 4 voices', DRUM: 'Analog drum' };
-for (const [k, v] of Object.entries(M.KINDS || {})) D.OPTYPE_TIP[k] = v.tip; // (spec 57: the kinds past DRUM, from the engine's table)
+for (const [k, v] of Object.entries(M.KINDS || {})) Object.defineProperty(D.OPTYPE_TIP, k, { enumerable: true, get: () => v.tip }); // (spec 57: the kinds past DRUM, from the engine's table)
 // an OSC's waves as a picker shows them, and the number each is in the song (8..10 were version 1's tables)
 // (section 31: by family, M.WAVE_FAMILIES)
 D.WAVE_VALS = pref('OSC_WAVES', [0, 1, 2, 3, 4, 5, 6, 7, 11, 12]).slice();
@@ -52,7 +52,7 @@ D.ALGOS = pref('ALGOS', [
 ], v => v.length >= 12);
 D.ALGO_TIP = ['A>B>C>D', 'A and B into C, into D', 'A>B and C>D', 'A>B>C, and D alone', 'A into B, C and D', 'A>B, with C and D alone', 'A>B and C, both into D',
   'B rings A, D rings C', 'D feeds A, A>B>C>D', 'A, B and C into D', 'A>B>C, and D', 'A, B, C and D, no modulation'];
-D.TMODES = ['POLY', 'MONO', 'MONO', 'DRUMS', 'AUDIO']; // mode 2 (LEGATO) is shown as MONO; 4 AUDIO (section 44)
+D.TMODES = M.TMODES.slice();
 D.MODE_ICON = { 0: 'mPOLY', 1: 'mMONO', 2: 'mMONO', 3: 'mDRUMS', 4: 'mAUDIO' };
 D.MODE_NAME = m => m === 3 ? 'DRUMS' : m === 4 ? 'AUDIO' : m === 0 ? 'POLY' : 'MONO';
 D.GLIDE_MODES = ['ALWAYS', 'LEGATO', 'SLIDE'];
@@ -351,26 +351,29 @@ D.MANGLE_DEFS = [
   { type: 'ECHO', kind: 'rew', modes: ALL, tip: 'Repeat notes as echoes', p: [['time', 'TIME', 'o', 'DIVS', 0, 1], ['repeats', 'REPEATS', 'n', 1, 8, 2], ['decay', 'DECAY %', 'n', 0, 100, 40], ['pitch', 'PITCH', 'n', -12, 12, 0]] },
   { type: 'DEVELOP', kind: 'rew', modes: ALL, tip: 'Vary the pattern every few bars', p: [['word', 'WORD', 'o', DEVELOP_WORDS, 0, 0], ['every', 'EVERY BARS', 'n', 1, 16, 4], ['pass', 'ON PASS', 'n', 1, 16, 4]] },
 ];
-// the engine's table wins when it is there: {type|name, kind, modes, p|params}
+// Combine the model's parameters with the editor's tips.
 (function adopt() {
-  // (whatever the engine's version of it: a list, or an object by type; its fields by any of their old names)
-  /** @typedef {{ type?: string, name?: string, kind?: 'gen' | 'rew', modes?: (number | string)[], tip?: string, help?: string, about?: string, p?: unknown[], params?: unknown[], text?: { def: string, drums: string } | null }} EngineMangle */
-  const E = /** @type {EngineMangle[] | Record<string, EngineMangle> | undefined} */ (M.MANGLES); if (!E) return;
-  const list = Array.isArray(E) ? E : Object.entries(E).map(([k, v]) => Object.assign({ type: k }, v));
-  for (const e of list) {
-    const type = e.type || e.name; if (!type) continue;
+  for (const e of M.MANGLES) {
+    const type = e.name;
     let d = D.MANGLE_DEFS.find(x => x.type === type);
-    if (!d) { d = { type, kind: e.kind || 'rew', modes: /** @type {number[]} */ (e.modes || ALL), tip: D.sentence(e.tip || e.help || e.about || type), p: [] }; D.MANGLE_DEFS.push(d); }  // (its modes made numbers below)
-    if (e.modes) d.modes = /** @type {number[]} */ (e.modes.map(m => typeof m === 'string' ? /** @type {Record<string, number>} */ ({ POLY: 0, MONO: 1, DRUMS: 3 })[m] : m).filter(m => m != null));
-    if (e.kind) d.kind = e.kind;
-    const ps = e.p || e.params;
-    if (Array.isArray(ps) && ps.length && Array.isArray(ps[0])) d.p = /** @type {MangleParam[]} */ (ps);
-    else if (Array.isArray(ps) && ps.length && typeof ps[0] === 'object')
-      d.p = ps.map(q0 => { const q = /** @type {{ id?: string, key?: string, k?: string, list?: string[], opts?: string[], label?: string, text?: unknown, min?: number, max?: number, def?: number | string }} */ (q0), k = /** @type {string} */ (q.id || q.key || q.k), opts = q.list || q.opts; return /** @type {MangleParam} */ ([k, (q.label || k).toUpperCase(), opts ? 'o' : q.text ? 't' : 'n', opts || q.min || 0, opts ? 0 : (q.max || 0), q.def != null ? q.def : 0]); });
+    if (!d) {
+      d = { type, kind: e.kind, modes: e.modes.slice(), tip: D.sentence(e.help || type), p: [] };
+      D.MANGLE_DEFS.push(d);
+    }
+    d.modes = e.modes.slice();
+    d.kind = e.kind;
+    if (e.params.length) d.p = e.params.map(q => q.list
+      ? [q.id, q.label.toUpperCase(), 'o', q.list, 0, q.def]
+      : [q.id, q.label.toUpperCase(), 'n', q.min, q.max, q.def]);
+    // Keep the engine data intact and resolve the label in the current language.
+    if (M.mangleLabel) for (const param of d.p) {
+      const label = param[1];
+      Object.defineProperty(param, 1, { enumerable: true, get: () => M.mangleLabel(label) });
+    }
     // the engine's table: a mangle's text (a progression, a theme, a genre) is p.text (GROOVE keeps p.genre)
     if (e.text && typeof e.text === 'object') {
       const tk = type === 'GROOVE' ? 'genre' : 'text';
-      d.p = /** @type {MangleParam[]} */ ([[tk, tk.toUpperCase(), 't', 0, 0, e.text.def]]).concat(d.p.filter(p => p[0] !== tk));
+      d.p = [[tk, tk.toUpperCase(), 't', 0, 0, e.text.def], ...d.p.filter(p => p[0] !== tk)];
       d.textDrums = e.text.drums;
     }
     if (e.help && !d.tip) d.tip = D.sentence(e.help);
@@ -384,7 +387,7 @@ D.mangleParams = (s, m) => {
   const p = (/** @type {MicroProg[]} */ ((/** @type {any} */ (s)).micro || []))[m.prog == null ? -1 : m.prog], kn = (p && p.knobs) || [];
   return d.p.map((q, j) => { const r = /** @type {MangleParam} */ (q.slice()); r[1] = String(kn[j] || q[1]).slice(0, 10); return r; });
 };
-D.manglesFor = mode => D.MANGLE_DEFS.filter(d => d.type !== 'USER' && d.modes.includes(mode === 2 ? 1 : mode)); // (USER: one of your designs, put on from DESIGN)
+D.manglesFor = mode => D.MANGLE_DEFS.filter(d => d.type !== 'USER' && d.modes.includes(mode)); // (USER: one of your designs, put on from DESIGN)
 D.optsOf = a => a === 'DIVS' ? D.DIVS : a === 'CHORDS' ? (M.CHORDS || ['NOTE', 'TRIAD', 'SEVENTH']) : a;
 D.newMangle = (type, drums) => { if (M.mangle) { const m = M.mangle(type, null, drums); if (m) return m; } const d = /** @type {MangleUiDef} */ (D.mangleDef(type)), /** @type {Record<string, number | string>} */ p = {}; for (const [k, , , , , def] of d.p) p[k] = def; if (drums && d.textDrums) p[d.p[0][0]] = d.textDrums; return { type, on: 1, p }; };
 
@@ -432,8 +435,7 @@ D.initPatch = () => { const p = /** @type {OperatorPatch} */ (M.patch({})); p.op
 D.frameToB64 = f => { const u = new Uint8Array(256); for (let i = 0; i < 256; ++i) u[i] = (Math.max(-127, Math.min(127, Math.round(f[i] * 127))) + 256) & 255; let s = ''; for (const b of u) s += String.fromCharCode(b); return btoa(s); };
 D.b64ToFrame = b => { const out = new Float32Array(256); try { const s = atob(b); for (let i = 0; i < 256 && i < s.length; ++i) { let v = s.charCodeAt(i); if (v > 127) v -= 256; out[i] = v / 127; } } catch (e) { /* empty */ } return out; };
 D.romTables = () => {
-  const old = /** @type {{ romTables?: TableSet[] }} */ (/** @type {unknown} */ (M)).romTables; // (an older model's name for them)
-  const sets = (old && old.length ? old : null) || (M.TABLE_ROM && M.TABLE_ROM.length > 3 ? M.TABLE_ROM : null) || D._rom; // (model.js loads the ROM into M.TABLE_ROM)
+  const sets = (M.TABLE_ROM && M.TABLE_ROM.length > 3 ? M.TABLE_ROM : null) || D._rom; // (model.js loads the ROM into M.TABLE_ROM)
   if (sets) return sets;
   // the ROM sets from model.js's tables until ui/tables.json arrives
   const T = M.tables || [];

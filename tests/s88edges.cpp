@@ -27,7 +27,7 @@ const Knobs KNOBS[] = {
 };
 
 std::string song(const char* kind, int model, const char* knobs) {
-    return "{\"v\":3,\"name\":\"E\",\"bpm\":120,\"master\":80,\"tracks\":[{\"name\":\"A\",\"mode\":0,\"level\":80,"
+    return "{\"v\":5,\"name\":\"E\",\"bpm\":120,\"master\":80,\"tracks\":[{\"name\":\"A\",\"mode\":0,\"level\":80,"
         "\"sends\":[0,0,0],\"follow\":\"OFF\",\"patch\":{\"name\":\"P\",\"algo\":11,\"filter\":0,\"level\":90,\"ops\":[{"
         "\"type\":\"" + std::string(kind) + "\",\"wave\":" + std::to_string(model) + ",\"level\":80,"
         "\"env\":{\"a\":0,\"d\":200,\"s\":100,\"r\":100}" + knobs + "},{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]},"

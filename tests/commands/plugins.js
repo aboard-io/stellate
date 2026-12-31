@@ -10,11 +10,11 @@ module.exports = (H, assert) => {
   /** @type {{ song: PluginSong; hosting: boolean; initSong(n: number): PluginSong; host: { listPlugins(): Promise<{ pluginId?: string }[]>; freezeSlot(t: number, s: number): Promise<{ ok?: boolean; frozenMediaId?: number; frozenHash?: string }> } }} */ const M = Object(win('S88'));
   /** @type {{ exec(id: string, args: object, opts?: object): unknown }} */ const C = Object(win('S88C'));
   /** @type {{ load(s: PluginSong): void; history: unknown[]; undo(): void; redo(): void }} */ const doc = Object(win('S88Doc'));
-  /** @type {{ migrate(s: PluginSong): PluginSong; validate(s: PluginSong): unknown[] }} */ const Schema = Object(win('S88Schema'));
+  /** @type {{ readSong(s: PluginSong): PluginSong; validate(s: PluginSong): unknown[] }} */ const Schema = Object(win('S88Schema'));
   /** @type {{ write(s: PluginSong): string }} */ const SPL = Object(win('S88SongSpl'));
   /** @type {{ goes(s: PluginSong, lane: object): object | null }} */ const Auto = Object(win('S88Automation'));
   const loadBlank = () => {
-    const s = Schema.migrate(M.initSong(4));
+    const s = Schema.readSong(M.initSong(4));
     s.name = 'PLUGIN TEST';
     doc.load(s);
     H.frames(1);

@@ -416,7 +416,7 @@ interface BlocksParts { nextOf(n: number, loop: number): { i: number; loop: numb
 /** what an insert command addresses: a track's slots ({t, slot}), a GROUP's ({g, slot}) or a pad's one ({t, pad, slot 0}) */
 interface InsWhere { t?: number; g?: number | null; pad?: number | null; loss?: number | null; slot?: number }
 /** a pad's strip, every value filled in */
-interface FullPadStrip { level: number; pan: number; sends: number[]; sendPre: number[]; inserts: Insert[]; eq: EqSettings | null; depth?: number | null }
+interface FullPadStrip { height?: number; spaceLfo?: SpaceLfo | null; level: number; pan: number; sends: number[]; sendPre: number[]; inserts: Insert[]; eq: EqSettings | null; depth?: number | null }
 /** a KEY's choice: a track (-1 itself), a pad of it (-1 the whole track), its name */
 interface KeyChoice { key: number; keyPad: number; label: string }
 /** an EQ band: its key in the EQ, its short name, its name */
@@ -777,7 +777,6 @@ interface S88AppApi {
   tuningOpts(t: Tuning | null | undefined, first?: TuningOpt | null): TuningOpt[];
   // (common.js)
   /** the pages' old names (and hash routes) */
-  ALIAS: Record<string, string>;
   /** why a page is closed ('' open), by key */
   PAGE_NEEDS: Record<string, () => string>;
   U: UiState;

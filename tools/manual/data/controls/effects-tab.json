@@ -154,7 +154,7 @@
    "part": "Channel",
    "name": "The output",
    "range": "Menu",
-   "about": "Sends the track to Master or to a bus.",
+   "about": "Sends the track to Main or to a bus.",
    "on": "/^Output of /"
   },
   {

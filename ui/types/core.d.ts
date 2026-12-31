@@ -514,7 +514,7 @@ interface Raster {
 interface PngMeta { Title?: string; [k: string]: string | number | undefined }
 /** a user sample carried in a song's PNG */
 interface PngSample { name: string; rate: number; root: number; pcm: Int16Array }
-/** what the picture reads of a song (a version 2 song: its arrangement as clips) */
+/** what the picture reads of a song (its arrangement drawn as rectangles) */
 interface PictureSong {
   name?: string; bpm?: number; key?: number; scale?: string; tracks?: unknown[]; v?: number;
   clips?: { bar: number; len: number; t: number }[]; loop?: number[];
@@ -929,6 +929,7 @@ interface WorldThing {
 interface WorldHit { s: number; n: number; v: number; o: number; word?: string }
 type WorldWords = (id: string, text: string) => string;
 interface S88WorldApi {
+  compact(r: TheoryShelfRecord): WorldThing;
   follow(subjects: { lessons: { id: string }[] }[], progress: Record<string, { at?: number; finished?: boolean }>): { id: string; action: string } | null;
   matches(x: WorldThing, text: string): boolean;
   regionWords(region: string, say: WorldWords): string;
@@ -1223,7 +1224,7 @@ declare var S88SongSpl: S88SongSplApi;
 interface GmTableEntry {
   prog: number; name: string; label: string; family: string; cat: string; group: string;
   source: string; preset: string; sound?: string; light?: string; script?: string;
-  trim: number; lightTrim?: number; tweak?: { velLvl?: number; opVel?: number; fine?: number };
+  trim: number; lightTrim?: number; tweak?: { mechanical?: boolean; velLvl?: number; opVel?: number; fine?: number };
   reason: string; needsHearing: boolean; refit: boolean; hearingKind?: string; playabilityFix?: boolean;
 }
 interface GmPatchShape extends Omit<Partial<PatchSettings>, 'lfo' | 'mod'> {
@@ -1323,6 +1324,9 @@ interface S88ZipApi {
 declare var S88Zip: S88ZipApi;
 
 interface S88ScoreApi {
+  balanceEnsemble(song: Song, opts?: { ringOut?: boolean }): Song;
+  staffProgram(name: string): number | undefined;
+  scoreSounds(song: Song, patches: PresetRec[], title?: string): Song;
   GM: { name?: string; [k: string]: unknown }[];
   guess(name: string): number;
   linkHands(parts: ScorePart[], midi?: boolean): void;

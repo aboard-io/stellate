@@ -10,7 +10,7 @@
 // A genre and four one-bar themes (drums, bass, keys, lead) become a song: a form of sections, the chord changes,
 // and in every bar each member playing its theme the way the section asks (the words: THEME AGAIN GROWS LANDS
 // CARRIES UP SLOW HEAD FLIPPED ANSWER PADS PEDAL WALKS EIGHTHS RINGS CHUGS PICKS FILL HATS BUSIER HALF RIDE STOPS ...).
-// The result is an ordinary version 3 song: a scene per section (a repeated section a ghost of its scene), its chord
+// The result is a version 5 song: a scene per section (a repeated section a ghost of its scene), its chord
 // sequence (song.progs, one per kind of section), a pattern per section per member (the same
 // pattern used again where the music repeats), the clips in the arranger, a scene per section, the tempo, swing, key
 // and scale, and the sounds (each genre sound mapped to a preset in ui/presets/). song.band keeps the source: the
@@ -2256,18 +2256,36 @@ function scenesAndSections(song, K, form, perTrack, ofSec) {
   });
   song.scenes = scenes; song.sections = sections;
 }
-// what the band leaves in song v3: no clips, loop or single chord track
+// Give a generated part one fixed trim. The two mechanical plucks used
+// to follow speed = .06 ** (1 - velocity/127). Match their mean energy
+// against the fixed stroke at 90, counting repeats and skipping rests.
+// Only at composition time, so edits and live playing keep the same gain.
+/** @param {Patch | null | undefined} patch @param {{v:number, l:number}[][]} bars */
+function balancePluck(patch, bars) {
+  if (!patch) return;
+  const id = patch.instrument?.id;
+  if (id !== 'harpsichord' && id !== 'music-box') return;
+  let energy = 0, count = 0;
+  for (const bar of bars) for (const note of bar || []) {
+    // The comb rings free. Give longer held strings some extra weight
+    // as they decay, without counting a long hold as repeated attacks.
+    const weight = id === 'music-box' ? 1 : Math.sqrt(note.l);
+    energy += weight * .06 ** (2 * (90 - note.v) / 127);
+    count += weight;
+  }
+  if (count) patch.gain = clamp((patch.gain || 0) + 10 * Math.log10(energy / count), -24, 24);
+}
+// Each pattern carries its own mangles and lanes.
 /** @param {BandSong} out */
-function finishV3(out) {
-  out.v = 4;
-  delete out.clips; delete out.loop; delete out.prog; delete out.curScene;
+function finishPatterns(out) {
+  delete out.prog; delete out.curScene;
   out.tracks.forEach(tr => {
     const mg = tr.mangles || [];
     (tr.patterns || []).forEach(p => { // (dress puts a member's mangles on the track: they go onto each of its patterns)
       p.mangles = (p.mangles || []).concat(mg.filter(m => !(p.mangles || []).some(x => x.type === m.type)).map(m => JSON.parse(JSON.stringify(m))));
-      if (!p.lanes) p.lanes = []; delete /** @type {BandPattern & { lane?: unknown }} */ (p).lane;
+      if (!p.lanes) p.lanes = [];
     });
-    delete tr.mangles; delete tr.insert;
+    delete tr.mangles;
     if (!tr.inserts) tr.inserts = [];
   });
 }
@@ -3258,7 +3276,7 @@ function fxPackSong(out, g) {
   packDeEsser(out); packDubSurf(out, g); packWahTrem(out, g); packHarmonizer(out, g); packRotary(out, g); packVocoder(out, g); packExciter(out, g); packSpace(out, g);
   // the DSP-88's budget: what would push an insert off goes, the last added first
   const M = packM(), added = out.band.pack || [];
-  const buses = buses88().asBuses(/** @type {any} */ ({ fx: out.fx, groups: /** @type {any} */ (out).groups })).buses; // (its shared effects as the song will have them)
+  const buses = buses88().buildReturns({ fx: out.fx }).buses; // (its shared effects as the song will have them)
   while (added.length && M && M.dspLoad && M.dspLoad(/** @type {any} */ ({ ...out, buses })).bypassed > 0) {
     const a = /** @type {{ t: number, type: string }} */ (added.pop()), tr = out.tracks[a.t], i = tr ? tr.inserts.findIndex(x => x && x.type === a.type) : -1;
     if (i >= 0) tr.inserts.splice(i, 1);
@@ -3648,6 +3666,7 @@ B.openStudy = (study, seed, staff) => {
   const song = B.playStudy(study, seed, staff); if (staff != null || !PIANO.test(study.instrument)) return song;
   const [left, right] = [1, 0].map(h => B.playStudy(study, seed, h).tracks[0]); song.tracks = [];
   [left, right].forEach((tr, h) => song.tracks.push({ ...tr, name: h ? 'RIGHT HAND' : 'LEFT HAND', midiCh: h + 1, playsInto: 2 })); pianoUnder(song);
+  song.tracks[2].sends = [song.tracks[2].sends[2] || 0];
   song.scenes.forEach(sc => { sc.pats = [sc.pats[0], sc.pats[0], -1]; }); if (song.band) song.band.members = [-1, 0, -1, 1];
   return song;
 };
@@ -3694,9 +3713,10 @@ B.playStudy = (study, seed, staff) => {
   const { title, author, edition, url, encoding, source } = study;
   song.band = { genre: study.name, seed, meter: study.meter, members: [-1, -1, -1, 0], bars, units, study: { title, author, edition, url, encoding, source, staff } };
   song.fx = [{ type: 'OFF', p: [0, 0, 0, 0] }, { type: 'OFF', p: [0, 0, 0, 0] }, {type: "VERBLAB",p: [50.399932,33.8,8,100,18.181818,50,30,0,71.428571,0,64,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,88.37209,16,75,0,0,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0],mix: 100,ret: 62,name: "Hall"}];
-  finishV3(song);
+  finishPatterns(song);
+  balancePluck(song.tracks[0]?.patch, units.map(u => patterns[u.si]?.notes ?? []));
   B.chainFx(song);
-  return song;
+  return buses88().buildReturns(song);
 };
 // Curve boundaries are shared with the visual and spoken previews.
 const energyBases=/** @type {Record<string, string>} */ ({ELECTRONIC:'SYNTHWAVE',DANCE:'HOUSE',ROCK:'ROCK',JAZZ:'JAZZ',AMBIENT:'AMBIENT',WORLD:'WORLD FOLK'});
@@ -3816,9 +3836,9 @@ B.arrangeStudy = (name, genre, seed, contour, profile, entries) => {
     tr.follow='OFF';
     tr.midiCh=t+1;
   }
-  finishV3(song);
+  finishPatterns(song);
   B.chainFx(song);
-  return song;
+  return buses88().buildReturns(song);
 };
 
 // the broad kind of band a genre has, by its production style: how hard the kit, the faders and the master are pushed
@@ -4081,6 +4101,7 @@ B.build = (song, o) => {
     perTrack.set(t, writeMember(out, K, units, t, written || res.bars[m], null, null, { sub: !ch && m < 3, rings: !!ringing && (m === 2 || (m === 1 && ringing.thumb)), whole: opening(SEATED4[m], g.opens?.[m]) ? all : lanesAt, drum: m === 0, part, cycle: m || g.cycle?.by ? undefined : g.cycle }));
     if (!tr.patterns.length) { out.tracks.pop(); perTrack.delete(t); members[m] = -1; continue; }
     dress(out, t, m, g, gx, o); if (m === 1 && ringing?.thumb) tr.mode = 0; if (m === 2 && ringing) handAt(tr.patch, ringing.hand, B.soundFor(g, 2));   // (a string under the thumb rings over the next one)
+    balancePluck(tr?.patch, res.bars[m] ?? []);
     if (m === 2 && strings) handedOver(tr);
     if (ch) tr.lyric = ch.lyrics[m];
     tr.cur = Math.max(0, /** @type {number[]} */ (perTrack.get(t)).find(p => p >= 0) || 0);
@@ -4165,6 +4186,7 @@ B.build = (song, o) => {
     perTrack.set(t, line);
     const mix = { 4: player.echo, 5: player.reverb, 9: player.pan }, mutes = { [m]: player.mute || 0 };
     dress(out, t, m, { ...g, mutes, trim: g.trim.map((x, i) => i === m ? player.trim ?? x : x), colour: g.colour.map((c, i) => i === m ? /** @type {any} */ (c.map((x, k) => /** @type {Record<number, any>} */ (mix)[k] ?? x)) : c) }, own, o, player.sound); if (held) handAt(tr.patch, held.hand, player.sound || B.soundFor(g, 2));
+    balancePluck(tr?.patch, music.bars[m] ?? []);
     if (hand) handedOver(tr);
     if (player.reverb != null) tr.sends[0] = Math.round(player.reverb * 0.8); if (player.echo != null) tr.sends[1] = Math.round(player.echo * 0.8);   // (asked of this player alone: no ceiling but the slider's)
     tracks.set(player.name.toLowerCase(), [t, player.opens]);
@@ -4207,7 +4229,7 @@ B.build = (song, o) => {
   out.band.style = gx.style;
   out.band.palette = palette;
   if (added.length) out.band.added = added;
-  finishV3(out);
+  finishPatterns(out);
   if (!ch) { wordsOfBuild(out, g, gx, units, o); fillOnCall(out, gx, units); }
   produceSong(out, g);
   profileSong(out, g);
@@ -4241,6 +4263,7 @@ B.build = (song, o) => {
   turning.sound(out, dials, { members, warm, steps });
   pianoHands(out, g, K, units);
   B.fitBudget(out);
+  buses88().buildReturns(out);
   if (typeof B.smartMix === 'function') B.smartMix(out); // (SMART MIX, when the engine has it: the levels refined by measure)
   return out;
 };
@@ -4308,11 +4331,14 @@ function restoreSpace(out) {
   });
   delete out.band.space;
 }
+/** @param {BandSong} song @returns {song is BandBuiltSong} */
+function hasArrangement(song) { return !!(song.band?.form && song.band.harm); }
 B.addMember = (song, o) => {
   o = o || {};
   const m = typeof o.role === 'number' ? o.role : ['drums', 'bass', 'keys', 'lead'].indexOf(String(o.role || 'drums').toLowerCase());
   if (m < 0) throw new Error('Choose drums, bass, keys or lead');
-  const out = /** @type {BandBuiltSong} */ (buses88().asBuses(clone(song)));   // (fromBand throws where it is not)
+  const out = clone(song);
+  if (!hasArrangement(out)) throw new Error('Not a band song. Build one first');
   const { K, form, H } = fromBand(out);
   let g = B.genre(o.genre || out.band.genre); if (g && !o.genre) g = B.rollGenre(g, out.band.seed >>> 0, out.band.takes);
   if (!g) throw new Error('no genre ' + o.genre);
@@ -4367,7 +4393,7 @@ B.addMember = (song, o) => {
     perTrack.set(u, u === t ? mine : (out.sections || []).map(sec => { const sc = (out.scenes || []).find(x => x.id === sec.scene); return sc && sc.pats && sc.pats[u] != null ? sc.pats[u] : -1; }));
   scenesAndSections(out, K, units, perTrack, ofSec);
   out.band.units = units.secs.map(u => ({ start: u.start, bars: u.bars, si: u.si }));
-  finishV3(out);
+  finishPatterns(out);
   out.band.members = (out.band.members || [-1, -1, -1, -1]).slice();
   out.band.added = (out.band.added || []).concat([{ role: /** @type {BandMemberRole[]} */ (['drums', 'bass', 'keys', 'lead'])[m], genre: g.name, track: t, seed }]);
   if (out.band.members[m] < 0 || o.replace) out.band.members[m] = t;
@@ -4513,12 +4539,18 @@ B.initTrack = (i, o) => Object.assign({ name: 'TRACK ' + (i + 1), color: ['RED',
   mode: 0, patch: null, kit: null, lyric: '', level: 80, pan: 0, sends: [0, 0, 0], mute: 0, solo: 0,
   patterns: [{ name: 'A', len: 16, notes: [], mangles: [], lanes: [] }], cur: 0, div: 1, groove: 0, human: 0, midiCh: i + 1,
   inserts: [] }, o);
-B.initSong = n => ({ v: 4, name: 'NEW SONG', bpm: 120, swing: 50, swingDiv: 16, key: 0, scale: 'MINOR', master: 85,
+B.initSong = n => {
+  const song = buses88().buildReturns({ v: 5, name: 'NEW SONG', bpm: 120, swing: 50, swingDiv: 16, key: 0, scale: 'MINOR', master: 85,
   tracks: Array.from({ length: n == null ? 4 : n }, (_, i) => B.initTrack(i)), scenes: [], sections: [], progs: [], fx: [
     {"type":"DELAYLAB","p":[59.749375,36,85,0,0,67,0,0,0,100,15,18.75,100,50,0,50,12.5,100,50,0,50,18.75,100,50,0,50,25,100,50,0,50,31.25,100,50,0,50,37.5,100,50,0,50,43.75,100,50,0,50,50,100,50,0,50,56.25,100,50,0,50,62.5,100,50,0,50,68.75,100,50,0,50,75,100,50,0,50,81.25,100,50,0,50,87.5,100,50,0,50,93.75,100,50,0,50,100,100,50,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0],"mix":100,"gain":1.5,"ret":70,"feed":30},
     {"type":"MODLAB","p":[57.679282,26,85,50,100,0,50,50,50,8.333333,0,24,52,50,67,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0],"mix":100,"gain":14.358,"ret":60,"feed":0},
     {"type":"VERBLAB","p":[60.041212,59,25,100,18.181818,50,30,0,71.428571,0,64,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,0,42,42,47,100,88.37209,16,80,0,0,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0],"mix":100,"ret":80,"feed":0}],
   limits: {}, perform: { smooth: 'STEP' }, tables: [] });
+  const buses = song.buses.map(bus => ({ ...bus, inserts: (bus.inserts || []).map(slot => ({
+    ...slot, type: slot.type ?? 'OFF', p: slot.p ?? [], mix: slot.mix ?? 100, mode: slot.mode ?? 0, on: slot.on ?? 1
+  })) }));
+  return { ...song, buses };
+};
 B.defaultMembers = song => {
   const T = song.tracks || [], used = /** @type {number[]} */ ([]);
   /** @param {RegExp} re */
@@ -4718,7 +4750,7 @@ function matchMixLanes(before, after) {
 }
 B.moreLike = (song0, o) => {
   o = o || {};
-  const song = /** @type {BandBuiltSong} */ (buses88().asBuses(clone(song0))), a = clamp(+(/** @type {number} */ (o.amount)) || 0, 0, 100) / 100, seed = (/** @type {number} */ (o.seed) | 0) || 1;
+  const song = clone(song0), a = clamp(Number(o.amount) || 0, 0, 100) / 100, seed = (Number(o.seed) | 0) || 1;
   const to = String(o.genre || '').toUpperCase();
   if (!BY.has(to)) throw new Error('no genre ' + to);
   const src = B.inferGenre(song);
@@ -4794,7 +4826,7 @@ B.moreLike = (song0, o) => {
   const toEnd = lv => clamp(Math.round(lv * Math.pow(10, -gainEnd / 20) * 10) / 10, 1, 100); // (a target level into the song's domain)
   song.tracks.forEach((tr, t) => { if (mem[t] < 0 || gainEnd === gainNow) return; tr.level = clamp(Math.round(tr.level * Math.pow(10, (gainNow - gainEnd) / 20) * 10) / 10, 1, 100); });
   // the sends' effects: its own in place of the ones that do the same work, or the tracks' sends to those there are
-  const ends = buses88().asBuses(T.R), sendsFlip = h01(seed, 23) < a, into = sendsFlip ? buses88().takeReturns(song, ends) : buses88().like(ends, song);
+  const ends = T.R, sendsFlip = h01(seed, 23) < a, into = sendsFlip ? buses88().takeReturns(song, ends) : buses88().like(ends, song);
   song.tracks.forEach((tr, t) => {
     const m = mem[t] ?? -1; if (m < 0) return;
     let rt = /** @type {BandTrack} */ (T.byM[m] >= 0 ? T.R.tracks[T.byM[m]] : null); if (!rt) return;   // (none: back)

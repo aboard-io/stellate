@@ -1,14 +1,16 @@
 /* Voice Lab (ui/daw-singer.js, ui/kit/tract-box.js), strictly on the 6px grid (docs/GRID.md). */
 .vl-card,
 .vl-tract {
-  --vl-pink: #bd3783;
-  --vl-rose: #d95b7a;
-  --vl-air: #f8eaf0;
-  --vl-ink: #1e2a33;
-  --vl-soft: #5c6870;
+  --vl-move: var(--pl-loop);
+  --vl-sound: var(--orange, color-mix(in srgb, var(--pl-hot) 60%, var(--pl-tape)));
+  --vl-air: color-mix(in srgb, var(--vl-sound) 16%, white);
+  --vl-ink: var(--pl-ink);
+  --vl-soft: var(--pl-soft);
 }
 
 .vl-tract {
+  flex: none;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -25,11 +27,24 @@
   gap: 6px;
 }
 
-.vl-view-tabs {
-  display: inline-grid;
-  grid-template-columns: repeat(2, auto);
-  gap: 3px;
-  flex: none;
+.vl-tract > .vl-view-tabs {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pl .vl-card .vp-stack .pl-b,
+.pl .vl-tract .pl-b {
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.pl .vl-tract .pl-b {
+  padding-inline: 6px !important;
+  font-size: 12px;
 }
 
 .pl .vl-view-tabs .pl-b {
@@ -44,7 +59,7 @@
 }
 
 .pl .vl-view-tabs .pl-b[aria-pressed=true] {
-  background: var(--vl-pink);
+  background: var(--vl-move);
   color: #fff;
 }
 
@@ -61,8 +76,13 @@
   color: var(--vl-soft);
 }
 
+.vl-readout > * {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 .vl-readout strong {
-  color: var(--vl-pink);
+  color: var(--vl-move);
   font-size: 14px;
   font-weight: 700;
 }
@@ -81,16 +101,17 @@
   padding: 0 6px;
   font-size: 12px;
   border-radius: 6px;
-  background: #f5e6ef;
-  color: var(--vl-pink);
+  background: var(--pl-part);
+  color: var(--vl-move);
 }
 
 .vl-stage {
   position: relative;
   width: 100%;
-  min-height: 144px;
-  max-height: 180px;
-  aspect-ratio: 280 / 180;
+  flex: none;
+  min-height: 204px;
+  max-height: 246px;
+  aspect-ratio: 280 / 204;
   border-radius: 6px;
   background: #f4f7f9;
   box-shadow: inset 0 0 0 1px #d7e0e6;
@@ -129,7 +150,7 @@
 
 .vl-floor {
   fill: none;
-  stroke: var(--vl-rose);
+  stroke: var(--vl-sound);
   stroke-width: 3.5;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -143,11 +164,11 @@
 }
 
 .vl-nose.is-open {
-  stroke: var(--vl-pink);
+  stroke: var(--vl-sound);
 }
 
 .vl-lip {
-  fill: var(--vl-rose);
+  fill: var(--vl-sound);
 }
 
 .vl-glottis {
@@ -157,28 +178,51 @@
 }
 
 .vl-glottis.is-voiced {
-  fill: var(--vl-pink);
+  fill: var(--vl-sound);
 }
 
 .vl-glot-wave {
   fill: none;
-  stroke: var(--vl-pink);
-  stroke-width: 1.5;
+  stroke: var(--vl-sound);
+  stroke-width: 2;
   stroke-linecap: round;
-  opacity: .75;
 }
 
-.vl-anat {
-  font: 700 .65em var(--sans, system-ui);
-  fill: #64737d;
-  letter-spacing: .06em;
-  text-transform: uppercase;
+.vl-anat, .vl-caption {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 48px;
+  line-height: 18px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vl-soft);
+  text-align: center;
+  pointer-events: none;
 }
 
-.vl-vmark {
-  font: 600 .7em var(--sans, system-ui);
-  fill: #8d6d7c;
-  opacity: .85;
+.vl-caption {
+  top: calc(50% + 32px);
+  left: 50%;
+  color: var(--vl-move);
+}
+
+.vl-leads {
+  stroke: var(--vl-move);
+  stroke-dasharray: 3 3;
+  opacity: .6;
+}
+
+.vl-reach {
+  stroke: var(--vl-move);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: .4;
+}
+
+.vl-home {
+  fill: white;
+  stroke: var(--vl-move);
+  stroke-width: 2;
 }
 
 .vl-grid {
@@ -191,7 +235,7 @@
 }
 
 .vl-sq-lbl {
-  font: 600 .68em ui-monospace, Menlo, monospace;
+  font: 600 12px var(--sans, system-ui);
   fill: #4f5f6a;
 }
 
@@ -202,18 +246,18 @@
 }
 
 .vl-pline.on {
-  stroke: var(--vl-pink);
+  stroke: var(--vl-move);
   stroke-dasharray: none;
 }
 
 .vl-pnode {
   fill: #fff;
-  stroke: var(--vl-pink);
+  stroke: var(--vl-move);
   stroke-width: 1.5;
 }
 
 .vl-live-dot {
-  fill: #0b7fc4;
+  fill: var(--vl-sound);
   stroke: #fff;
   stroke-width: 1.5;
 }
@@ -224,55 +268,47 @@
   pointer-events: none;
 }
 
-.pl .vl-handle {
+/* The outer button is always a touch target. Only the inner grip is ink. */
+.pl .vl-tract .vl-handles .vl-handle {
   position: absolute;
   pointer-events: auto;
-  width: 24px;
-  height: 24px;
-  min-width: 24px;
-  min-height: 24px;
-  margin: -12px 0 0 -12px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -22px 0 0 -22px;
   padding: 0;
   border-radius: 50%;
-  border: 2px solid var(--vl-pink);
-  background: #fff;
-  box-shadow: 0 2px 6px rgba(24, 30, 34, .28);
-  cursor: grab;
+  background: transparent;
+  overflow: visible;
   touch-action: none;
+  cursor: grab;
 }
 
-.pl .vl-handle::before {
+.vl-handle::before {
   content: "";
   position: absolute;
-  inset: -12px;
+  inset: 12px;
+  border: 4px solid var(--vl-move);
+  border-radius: 50%;
+  background: white;
+  box-shadow: var(--pl-button-edge);
 }
 
-.pl .vl-handle:active {
-  cursor: grabbing;
-  transform: scale(1.15);
+.vl-handle.is-active::before, .vl-handle:active::before {
+  background: var(--vl-move);
+  box-shadow: inset 0 0 0 2px white;
 }
 
-.pl .vl-handle.is-active {
-  background: var(--vl-pink);
-  border-color: #fff;
+.pl .vl-tract .vl-handle:focus-visible {
+  outline: 3px solid var(--vl-move);
+  outline-offset: -6px;
 }
 
-.pl .vl-h-velum {
-  border-color: #0f8193;
-}
-
-.pl .vl-h-velum.is-active {
-  background: #0f8193;
-}
-
-.pl .vl-h-larynx {
-  border-color: #a26c00;
-}
+.vl-handle > .mv-ring { display: none }
+.vl-tract [hidden] { display: none !important }
 
 .vl-sq-tools {
-  position: absolute;
-  left: 6px;
-  bottom: 6px;
   display: flex;
   flex-wrap: wrap;
   gap: 3px;
@@ -289,30 +325,25 @@
 }
 
 .pl .vl-sq-tools .pl-b[aria-pressed=true] {
-  background: var(--vl-pink);
+  background: var(--vl-move);
   color: #fff;
   box-shadow: none;
 }
 
 /* Voice Lab cards: clean 6px grid stacks with shared kit controls, zero ⓘ button walls */
+.vl-card .g-sec > header, .vl-card .g-acts {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
 .vl-card .vp-stack {
   gap: 6px;
 }
 
-.vl-mode-bar {
+.vl-legacy {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-
-.vl-mode-bar > .pl-choice {
-  flex: 1 1 180px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.vl-legacy {
-  display: inline-flex;
+  overflow-wrap: anywhere;
   align-items: center;
   gap: 6px;
   padding: 0 6px;
@@ -337,11 +368,10 @@
   background: var(--tint);
   font-size: 12px;
   font-weight: 600;
-  white-space: nowrap;
 }
 
 .pl .vl-card .vl-choices .pl-b[aria-pressed=true] {
-  background: var(--c, #bd3783);
+  background: var(--c, var(--vl-move));
   color: #fff;
 }
 
@@ -385,8 +415,8 @@
   padding: 0 12px;
   gap: 6px;
   border-radius: 6px;
-  background: #f5e6ef;
-  color: var(--vl-pink, #bd3783);
+  background: var(--pl-part);
+  color: var(--vl-move);
   font-size: 12px;
   font-weight: 600;
 }

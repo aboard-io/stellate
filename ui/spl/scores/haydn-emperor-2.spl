@@ -11,16 +11,13 @@
 let data = {
   name: "EMPEROR VARIATIONS", bpm: 62, key: 7, scale: "MAJOR", id: "score-haydn-emperor-2",
   mix: {glue: 30, tape: 20}, meter: {"num": 2, den: 2},
-  fx: [
-    {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
-    {"type": "VERBLAB", p: [
+  buses: [{name: "Verblab", color: "TEAL", level: 62, inserts: [{mix: 100, "type": "VERBLAB", p: [
       50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
       47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
       0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
       42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
       100, 88.37209, 16, 75, 0, 0
-    ], ret: 62, sync: 0},
-  ],
+    ], sync: 0}]}],
   prog: {text: "G Gmaj7 D7 Em D7 Em C# Gmaj7 G Gmaj7 D7 Em D7 Em C#", bars: 1},
   tempo: [
     {bar: 0.5, bpm: 62, to: "HOLD"}, {bar: 12, bpm: 43.4, to: "HOLD"}, {bar: 12.5, bpm: 62, to: "HOLD"},
@@ -272,7 +269,7 @@ data.sections = [
 
 # ---- 1 VIOLIN 1
 let violin_1 = {
-  name: "VIOLIN 1", mode: "POLY", color: "ORANGE", level: 70, pan: -34, sends: [0, 0, 34], follow: "OFF",
+  name: "VIOLIN 1", mode: "POLY", color: "ORANGE", level: 70, pan: -34, sends: [34], follow: "OFF",
 }
 violin_1.patterns = [
   {name: "0-7", "len": 128, notes: [
@@ -543,7 +540,7 @@ violin_1.patterns = [
 
 # ---- 2 VIOLIN 2
 let violin_2 = {
-  name: "VIOLIN 2", mode: "POLY", color: "SKY", level: 70, pan: -12, sends: [0, 0, 34], follow: "OFF",
+  name: "VIOLIN 2", mode: "POLY", color: "SKY", level: 70, pan: -12, sends: [34], follow: "OFF",
 }
 violin_2.patterns = [
   {name: "0-7", "len": 128, notes: [
@@ -720,7 +717,7 @@ violin_2.patterns = [
 ]
 
 # ---- 3 VIOLA
-let viola = {name: "VIOLA", mode: "POLY", level: 70, pan: 14, sends: [0, 0, 34], follow: "OFF"}
+let viola = {name: "VIOLA", mode: "POLY", level: 70, pan: 14, sends: [34], follow: "OFF"}
 viola.patterns = [
   {name: "0-7", "len": 128, notes: [
     [8, "G3", 4, 54, {j: 2}],
@@ -867,7 +864,7 @@ viola.patterns = [
 ]
 
 # ---- 4 CELLO
-let cello = {name: "CELLO", mode: "POLY", level: 72, pan: 34, sends: [0, 0, 34], follow: "OFF"}
+let cello = {name: "CELLO", mode: "POLY", level: 72, pan: 34, sends: [34], follow: "OFF"}
 cello.patterns = [
   {name: "0-7", "len": 128, notes: [
     [8, "G3", 4, 54, {j: 2}],

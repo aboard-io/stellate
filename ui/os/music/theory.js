@@ -9,8 +9,7 @@
 /** @type {Partial<S88Model>} */
 const M = root.S88 || {};
 const H = /** @type {S88ChordsApi} */ ({});
-// (an older model's qualities were objects with a name)
-H.QUALS = (M.CHORD_QUALITIES && M.CHORD_QUALITIES.length ? M.CHORD_QUALITIES.map(q => /** @type {{ name?: string }} */ (/** @type {unknown} */ (q)).name || q) : null) ||
+H.QUALS = M.CHORD_QUALITIES?.length ? M.CHORD_QUALITIES.slice() :
   ['MAJ', 'MIN', '7', 'MAJ7', 'M7', 'DIM', 'M7B5', 'AUG', 'SUS2', 'SUS4', '6', 'M6', '9', 'ADD9', 'MIN9', '11', '13', '5'];
 /** @type {Record<string, number[]>} */
 const IV = { MAJ: [0, 4, 7], MIN: [0, 3, 7], 7: [0, 4, 7, 10], MAJ7: [0, 4, 7, 11], M7: [0, 3, 7, 10], DIM: [0, 3, 6], M7B5: [0, 3, 6, 10], AUG: [0, 4, 8], SUS2: [0, 2, 7], SUS4: [0, 5, 7],

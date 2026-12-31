@@ -61,11 +61,11 @@ const shelved = (song, text) => {
   // Let private records and the loaded shelf win over the generator's compact copy.
   const pitch = [...W.records(song, 'scale'), ...W.records(song, 'tuning')];
   if (!W.all('scale').length && root.S88TheoryShelf) {
-    for (const r of root.S88TheoryShelf.list) if (/^(scale|tuning)\//.test(r.id)) pitch.push(/** @type {WorldThing} */ (r));
+    for (const r of root.S88TheoryShelf.list) if (/^(scale|tuning)\//.test(r.id)) pitch.push(W.compact(r));
   }
-  const of = pitch.filter((/** @type {any} */ x) => x.steps?.length > 2 && (!kin || x.id.includes(kin[1])));
+  const of = pitch.filter(x => (x.steps?.length || 0) > 2 && (!kin || x.id.includes(kin[1])));
   const x = of.find((/** @type {any} */ v) => v.id === text || plain(v.name) === t) || of.find((/** @type {any} */ v) => plain(v.name).split(' ').join('') === t.split(' ').join('')) || of.find((/** @type {any} */ v) => plain(String(v.id).split('/').pop() || '') === t);
-  return x && { name: x.name, id: x.id, steps: x.steps.map((/** @type {number} */ c) => c / 100), period: (x.period || 1200) / 100 };
+  return x?.steps && { name: x.name, id: x.id, steps: x.steps.map((/** @type {number} */ c) => c / 100), period: (x.period || 1200) / 100 };
 };
 const LETTERS = /** @type {Record<string, number>} */ ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }), signs = (/** @type {string} */ s) => [...s].reduce((v, c) => v + (c === '#' ? 1 : c === 'b' ? -1 : 0), 0);
 const up = (/** @type {number[]} */ l) => l.every((v, i) => !i || v > l[i - 1]);

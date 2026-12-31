@@ -87,7 +87,7 @@ try {
   const n = await p.locator('.vth').count(); await p.locator('.vth button[aria-label^=Remove]').first().click(); await settle(); assert.equal(await p.locator('.vth').count(), n - 1); await undo(); assert.equal(await p.locator('.vth').count(), n); await same('the video is beside the song');
   await p.keyboard.press('Escape'); await k('vs1').waitFor(); await lane('Video'); await lane('Transitions');
   // what a song has is seen without asking, at both sizes; put away it is back with the next song, so that it never looks lost
-  const load = name => ev(async name => { window.S88Doc.load(window.S88Schema.migrate(await (await fetch('songs/' + name + '.json')).json())); }, name);
+  const load = name => ev(async name => { window.S88Doc.load(window.S88Schema.readSong(await (await fetch('songs/' + name + '.json')).json())); }, name);
   for (const width of [1440, 390]) {
     await p.setViewportSize({ width, height: width === 390 ? 844 : 900 }); await settle(); if (width === 390) await k('dock.tracks').click(); // (Clip was open, and a phone shows one thing at a time)
     await load('euclid'); await settle(); await settle();
@@ -113,7 +113,7 @@ try {
   f.on('pageerror', e => errors.push(String(e.stack).slice(0, 300)));
   await f.goto(home('#song'));
   await f.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
-  await f.evaluate(async () => { window.S88Doc.load(window.S88Schema.migrate(await (await fetch('songs/quarterly-results.json')).json())); });
+  await f.evaluate(async () => { window.S88Doc.load(window.S88Schema.readSong(await (await fetch('songs/quarterly-results.json')).json())); });
   await f.locator('.trn').first().waitFor();
   await f.waitForTimeout(400);
   const press = await f.evaluate(() => {

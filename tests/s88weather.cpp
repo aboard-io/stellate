@@ -195,7 +195,7 @@ int main() {
     Studio studio;
     studio.prepare(rate, 128);
     check(studio.setSong(Json::parse(R"({
-        "v":4, "bpm":120, "tracks":[{"name":"Pier", "mode":0, "level":80,
+        "v":5, "bpm":120, "tracks":[{"name":"Pier", "mode":0, "level":80,
         "inserts":[{"type":"WEATHER","mode":2,"on":1,"p":[40,85,30,50,1],"mix":70}],
         "patch":{"algo":11,"level":90,"ops":[{"type":"OSC","level":90,"ratio":1}]},
         "patterns":[{"len":16,"notes":[{"s":0,"n":60,"l":6,"v":100}]}]}],
@@ -332,7 +332,7 @@ int main() {
         Studio two;
         two.prepare(rate, 128);
         two.setSong(Json::parse(R"({
-            "v":4, "bpm":120, "tracks":[{"name":"Pier", "mode":0, "level":80,
+            "v":5, "bpm":120, "tracks":[{"name":"Pier", "mode":0, "level":80,
             "inserts":[
               {"type":"WEATHER","mode":0,"on":0,"p":[40,85,30,50,1,1],"mix":70},
               {"type":"WEATHER","mode":2,"on":1,"p":[40,85,30,50,1,1],"mix":70}

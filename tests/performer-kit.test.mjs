@@ -1,9 +1,11 @@
+import required from '../tools/compose/required.cjs';
 import assert from 'node:assert/strict';
 import { interpret } from 'stellate88/performer-kit';
 const score = [{s:0,n:64,l:2,v:70,x:{b:[0,-.5]}},{s:2,n:64,l:1,v:50}];
 const plan = [{shift:0,gain:12,hold:1.2},{shift:-.2,gain:-10,hold:.8}];
 assert.deepEqual(interpret(score,plan,0),score);
 const take = interpret(score,JSON.parse(JSON.stringify(plan)),.5);
+assert(take[0]?.x && take[1] && score[0]?.x && plan[0] && plan[1]);
 assert.equal(take[0].v,76);
 assert.equal(take[0].l,1.9);
 assert.equal(take[1].s,1.9);
@@ -12,4 +14,4 @@ take[0].x.b[1]=0;
 assert.equal(score[0].x.b[1],-.5);
 assert.throws(()=>interpret(score,[]),{code:'INVALID_FORMAT'});
 assert.throws(()=>interpret(score,plan,2),{code:'OUT_OF_RANGE'});
-assert.throws(()=>interpret(score,[plan[0],{...plan[1],gain:NaN}]));
+assert.throws(()=>interpret(score,[required(plan[0]),{...required(plan[1]),gain:NaN}]));

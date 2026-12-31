@@ -373,7 +373,7 @@ int main() {
     {
         Studio st;
         st.prepare(SR, 256);
-        st.setSong(std::string(R"({"v":3,"micro":[{"mc":4,"name":"KEY","code":[["KNOTE",8,0,0,0],["KNOTE",9,0,0,1],
+        st.setSong(std::string(R"({"v":5,"micro":[{"mc":4,"name":"KEY","code":[["KNOTE",8,0,0,0],["KNOTE",9,0,0,1],
             ["KMULI",9,9,0,0.25],["KADD",8,8,9],["BK",0,8],["BK",1,8]]}],
             "tracks":[{"name":"A","mode":0,"inserts":[{"type":"USER","prog":0,"mix":100}],
             "patch":{"name":"P","level":0,"ops":[{"type":"OSC","level":0,"env":{"s":100,"r":500}}]}}]})"));
@@ -422,13 +422,13 @@ int main() {
     {
         auto render = [&](const std::string& dst) {
             const std::string op = "{\"type\":\"OSC\",\"wave\":0,\"fixed\":1,\"hz\":440,\"level\":90,\"env\":{\"a\":5,\"d\":300,\"s\":90,\"r\":120}}";
-            const std::string js = "{\"v\":3,\"name\":\"Z\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80,"
+            const std::string js = "{\"v\":5,\"name\":\"Z\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80,"
                 "\"micro\":[{\"mc\":4,\"name\":\"P5\",\"code\":[[\"BMULK\",0,0,128],[\"BMULK\",1,1,128]]}],"
                 "\"tracks\":[{\"name\":\"A\",\"mode\":0,\"level\":80,\"follow\":\"OFF\",\"inserts\":[{\"type\":\"USER\",\"prog\":0,\"mix\":100}],"
                 "\"patch\":{\"name\":\"P\",\"algo\":11,\"filter\":0,\"level\":90,\"slop\":0,\"width\":0,\"ops\":[" + op + "],"
                 "\"lfo\":[{\"shape\":0,\"rate\":100}],\"mod\":[{\"src\":2,\"dst\":\"" + dst + "\",\"amt\":80}]},"
                 "\"patterns\":[{\"name\":\"A\",\"len\":64,\"notes\":[{\"s\":0,\"n\":60,\"l\":64,\"v\":100}],\"lanes\":[]}]}],"
-                "\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":8}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],"
+                "\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":8}],\"buses\":[],"
                 "\"mix\":{\"comp\":0,\"glue\":0,\"tape\":0,\"limiter\":0,\"bits\":24,\"dither\":0,\"monoBass\":0}}";
             Studio st;
             st.prepare(SR, 256);

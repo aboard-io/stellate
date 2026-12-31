@@ -5594,6 +5594,8 @@
   "lists": "lists.spl",
   "mangles": "mangles.spl",
   "model-bank": "model-bank.spl",
+  "model-percussion": "model-percussion.spl",
+  "model-strings": "model-strings.spl",
   "cabinet-control": "modular/cabinet-control.spl",
   "cabinet-filters": "modular/cabinet-filters.spl",
   "cabinet-sequence": "modular/cabinet-sequence.spl",

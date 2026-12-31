@@ -4,25 +4,29 @@ import {chromium, site} from './site.mjs';
 const browser = await chromium.launch();
 try {
   const p = await browser.newPage({viewport:{width:1320,height:856}, reducedMotion:'reduce'});
+  /** @type {string[]} */
   const errors = [];
-  p.on('pageerror',e=>errors.push(e.message));
+  p.on('pageerror',(/** @type {Error} */ e)=>errors.push(e.message));
   p.setDefaultTimeout(10000);
+  await p.addInitScript('window.studyPage = window');
   await p.goto(site+'#map');
-  await p.waitForFunction(()=>window.S88Surface?.whole);
+  await p.waitForFunction(()=>window.studyPage.S88Surface?.whole);
   const t = await p.evaluate(async()=>{
-    for (const [id,args] of [['song.init',{}], ['scale.write',{text:'D Bayati'}],
-      ['track.addPreset',{name:'Cello, model',kind:'patch'}]]) {
-      const r = await S88C.run(id,args);
+    /** @type {[string,object][]} */
+    const init = [['song.init',{}], ['scale.write',{text:'D Bayati'}],
+      ['track.addPreset',{name:'Cello, model',kind:'patch'}]];
+    for (const [id,args] of init) {
+      const r = await window.studyPage.S88C.run(id,args);
       if(!r.ok) return r.why;
     }
-    const t = S88.song.tracks.length-1;
-    const cell = await S88C.run('cell.newNotes',{k:0,t,open:false,len:16,notes:[{n:62,s:0,l:2}]});
+    const t = window.studyPage.S88.song.tracks.length-1;
+    const cell = await window.studyPage.S88C.run('cell.newNotes',{k:0,t,open:false,len:16,notes:[{n:62,s:0,l:2}]});
     return cell.ok ? t : cell.why;
   });
   assert.equal(typeof t, 'number', String(t));
   const fold = p.locator('[data-k="ne:pitches"]');
-  await p.waitForFunction(t=>S88Surface.app.thing('t'+t+'.notes') != null,t);
-  await p.evaluate(t=>S88Surface.app.run('place.open',{id:'t'+t+'.notes'}).ok,t);
+  await p.waitForFunction((/** @type {number} */ t)=>window.studyPage.S88Surface.app.thing('t'+t+'.notes') != null,t);
+  await p.evaluate((/** @type {number} */ t)=>window.studyPage.S88Surface.app.run('place.open',{id:'t'+t+'.notes'}).ok,t);
   await fold.waitFor();
   assert.match(await fold.innerText(),/Bayati/i);
   assert.match(await p.locator('[data-k="key-menu"]').innerText(),/Bayati/i);
@@ -34,8 +38,8 @@ try {
   await e.scrollIntoViewIfNeeded();
   const key = await e.boundingBox(), roll = await p.locator('.neg[data-k=roll]').boundingBox();
   await p.mouse.click(roll.x+roll.width*.28,key.y+key.height/2);
-  await p.waitForFunction(()=>S88.song.tracks.at(-1).patterns.some(p=>p.notes.some(n=>n.n===64)));
-  assert.equal(await p.evaluate(()=>S88.song.tuning.scale[1]),150);
+  await p.waitForFunction(()=>window.studyPage.S88.song.tracks.at(-1)?.patterns.some(p=>p.notes.some(n=>n.n===64)));
+  assert.equal(await p.evaluate(()=>window.studyPage.S88.song.tuning.scale[1]),150);
   await fold.click();
   await p.locator('.nekey[data-pitch="63"]').waitFor({state:'attached'});
   assert.deepEqual(errors,[]);

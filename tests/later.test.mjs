@@ -10,7 +10,7 @@ import { slim } from '../tools/targets/slim.mjs';
 // what may start with the page. A new file waits by itself if it only defines things; one that is here because it does more, or
 // because every song uses it, takes room from what is here already (node tools/later.mjs --report says which start, and why)
 // bytes: as the build ships them, without comments, so nobody saves room by leaving a comment out
-const MOST = { files: 122, bytes: 1_590_000 };
+const MOST = { files: 122, bytes: 1_586_509 };
 const shipped = f => {
   const text = f.scan.text, short = slim(text, f.file.split('/').pop()), lines = s => s.split('\n').length;
   assert.ok(!/[^\x00-\xff]/.test(short), f.file + ' ships a wide character: the whole bundle would take twice the memory');
@@ -18,7 +18,7 @@ const shipped = f => {
 };
 
 const p = await plan(), start = p.files.filter(f => f.why), bytes = start.reduce((a, f) => a + shipped(f), 0);
-for (const file of ['kit/transform-grid.js', 'os/doc/clips.js']) {
+for (const file of ['kit/transform-grid.js', 'os/doc/clips.js', 'os/app/model-from.js']) {
   const panel = p.files.find(f => f.file === file);
   assert.ok(panel && !panel.why, file + ' must wait until the editor opens');
 }
@@ -29,6 +29,48 @@ console.log('ok   the index of the scripts that wait is up to date');
   const size = text => shipped({ file: 'a.js', scan: { text } }), code = "var a = 'one';";
   assert.equal(size('// why it is so\n' + code), size('\n' + code), 'a comment costs nothing');
   assert.ok(size(code + "\nvar b = 'two';") > size(code) + 10, 'code does');
+}
+// A control can run without a song. The page lends it live settings on first use.
+{
+  /**
+   * @param {vm.Context} page
+   * @returns {page is vm.Context & {
+   *   S88Hold: { start(e: {pointerId: number}): {mark: number}, cancel(): void },
+   *   S88True: { sounds(t: number): boolean | null },
+   *   S88Later: { open(o: {files: string[], run(file: string): void}): void, ran(file: string): boolean }
+   * }}
+   */
+  function ready(page) {
+    return !!(page.S88Hold && page.S88True && page.S88Later);
+  }
+  const w = vm.createContext({ performance, addEventListener() {} });
+  w.window = w;
+  const run = (/** @type {string} */ file) =>
+    vm.runInContext(fs.readFileSync(new URL('../ui/' + file, import.meta.url), 'utf8'), w);
+  w.S88Plain = {};
+  run('kit/hold.js');
+  run('kit/true-lamps.js');
+  run('later-index.js');
+  run('later.js');
+  assert.ok(ready(w));
+  w.S88Hold.start({ pointerId: 1 });
+  w.S88Hold.cancel();
+  assert.equal(w.S88True.sounds(0), null);
+  w.S88Later.open({ files: ['surface-kit.js'], run });
+  const model = { song: { key: 2 } };
+  w.S88 = model;
+  w.S88Doc = { mark: () => 5 };
+  assert.equal(w.S88Later.ran('surface-kit.js'), false);
+  assert.equal(w.S88Hold.start({ pointerId: 2 }).mark, 5);
+  w.S88Hold.cancel();
+  const plain = w.S88Plain;
+  assert.ok(plain && typeof plain === 'object' && 'transformGrid' in plain);
+  const grid = plain.transformGrid;
+  assert.ok(grid && typeof grid === 'object' && 'key' in grid);
+  assert.equal(grid.key, 2);
+  model.song = { key: 4 };
+  assert.equal(grid.key, 4);
+  console.log('ok   controls work alone and follow a change of song on the page');
 }
 // a page with one file that waits: what stands in for its things is told from them by nothing
 {

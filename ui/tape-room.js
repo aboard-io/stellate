@@ -782,9 +782,47 @@ function make(canvas) {
   const guests = () => (S.guests ? S.guests.all() : []), guest = id => (id && id[0] !== 'h' && id[0] !== 't' ? guests().find(g => g.id === id) || null : null);
   const corners = id => { const k = +id.slice(1), g = guest(id), out = [], ring = (x, y, r) => { for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) for (const h of low ? [low, up] : [0, up]) out.push([x + a * r, y + b * r, h]); }; let low = 0, up = 13; if (g && g.hull) return g.hull; if (g) { low = g.low || 0; up = low + g.h; if (g.pts) for (const [x, y] of g.pts) ring(x, y, 1.5); else ring(g.x, g.y, g.r + 3); } else if (id[0] !== 'h' && id[0] !== 't') return out; else if (id[0] === 'h') { const q = headAt(k); up += q.up; low = q.up > 6 ? q.up - 8 : 0; ring(q.x, q.y, 6); } else { const t = S.table.things[k]; if (!Path.wraps(t)) { const p = where(k); if (p.z > 14) { low = p.z - 14; up = p.z + 14; } ring(p.x, p.y, 8); } else { if (Path.hangs(t)) { low = Path.height(t) - (t.kind === 'WEIGHT' ? 24 : 12); up = Path.height(t) + 14; } else if (t.kind === 'POST') up = Path.height(t) + 8; ring(t.x, t.y, Path.radius(t) + (Path.hangs(t) ? 8 : 4)); } } return out; };
   const everything = () => [...S.table.things.flatMap((t, k) => (Path.wraps(t) ? corners('t' + k) : [])), ...S.table.heads.flatMap((h, k) => (h.kind === 'OFF' ? [] : corners('h' + k))), ...guests().filter(g => !g.aside).flatMap(g => corners(g.id))];
-  const allOf = () => { syncBounds(); return holding(everything(), S.goal || S.view); };
+  // Centre the swept volume at its working height. A wall or ceiling can
+  // stop the dolly, so fit the lens to the final, safe eye position.
+  /** @param {CameraFrame} frame */
+  const craneView = ({pts,yaw,pitch,reserve}) => {
+    if (!S.w || !S.h || !pts.length) return S.view;
+    const mid=(/** @type {0|1|2} */ i)=>{
+      let lo=Infinity,hi=-Infinity;
+      for(const p of pts) {lo=Math.min(lo,p[i]);hi=Math.max(hi,p[i]);}
+      return (lo+hi)/2;
+    };
+    const x=mid(0), y=mid(1), h=mid(2);
+    let radius=0;
+    for(const p of pts) radius=Math.max(radius,Math.hypot(p[0]-x,p[1]-y,p[2]-h));
+    const d=radius*2.9;
+    let v={x,y,h:h-EYE,d,yaw:yaw-(tall()?Math.PI/2:0),pitch:pitch-(tall() ? .1 : 0),lens:1};
+    v.yaw-=Math.round((v.yaw-S.view.yaw)/TAU)*TAU;
+    const margin=reserve ? Math.min(.24,Math.min(400,S.w*.62)*.48/S.h) : 0;
+    for(let i=0;i<4;i++) {
+      v=insideRoom(v,null,'fly');
+      const box=projectBox(pts,v);
+      if(!box) break;
+      const fit=Math.max(box.w/(S.w*.86),box.h/(S.h*(.8-margin)));
+      if(i===3) { v.lens*=fit; break; }
+      const f=frameOf(v), cm=2*Math.tan(fov(v)/2)*v.d/S.h;
+      const dx=(box.minX+box.maxX-S.w)*.5, dy=(S.h-box.minY-box.maxY)*.5+S.h*(.025+margin*.5)*fit;
+      const shift=(/** @type {number} */ k)=>cm*(dx*(f.right[k]??0)+dy*(f.up[k]??0));
+      v={...v,x:v.x+shift(0),y:v.y+shift(2),h:v.h+shift(1),lens:v.lens*fit};
+    }
+    return v;
+  };
+  const opening=()=>{
+    const frame=S.guests?.crane?.(tall());
+    if(!frame || !S.w || !S.h || !S.table) return null;
+    for(const g of guests()) if(g && typeof g==='object' && 'id' in g && !('aside' in g) && !('picks' in g)) frame.pts.push(...corners(g.id));
+    S.table.things.forEach((t,i)=>{if(Path.wraps?.(t)) frame.pts.push(...corners('t'+i));});
+    S.table.heads.forEach((t,i)=>{if(t.kind!=='OFF') frame.pts.push(...corners('h'+i));});
+    return craneView(frame);
+  };
+  const allOf = () => { syncBounds(); return opening() || holding(everything(), S.goal || S.view); };
   /** the whole, from the side that shows it largest */
-  const best = () => { syncBounds(); const pts = everything(), k = clamp((S.path.length - 700) / 5000, 0, 1), v = { ...S.view, pitch: Math.max(0.42 + 0.4 * k, guests().some(g => g.pts) ? 0.8 : 0, ...guests().map(g => g.steep || 0)) }; /* (a long loop is seen more from above, and wheels that lie flat) */ const sits = guests().find(g => g.sits != null), front = guests().some(g => g.front); if (sits && sits.down != null) v.pitch = sits.down; let b = holding(pts, { ...v, yaw: (sits ? sits.sits : 0) - (tall() && (sits || front) ? Math.PI / 2 : 0) }); if (!sits && !front && (tall() || !S.table?.heads?.length)) for (const yaw of [Math.PI / 2, -Math.PI / 2]) { const g = holding(pts, { ...v, yaw }); if (g.d < b.d * 0.85) b = g; } /* (a loop of tape on a wide picture is seen from its heads' side) */ S.sunYaw = b.yaw; return insideRoom(b); };
+  const best = () => { syncBounds(); const crane=opening(); if(crane) return crane; const pts = everything(), k = clamp((S.path.length - 700) / 5000, 0, 1), v = { ...S.view, pitch: Math.max(0.42 + 0.4 * k, guests().some(g => g.pts) ? 0.8 : 0, ...guests().map(g => g.steep || 0)) }; /* (a long loop is seen more from above, and wheels that lie flat) */ const sits = guests().find(g => g.sits != null), front = guests().some(g => g.front); if (sits && sits.down != null) v.pitch = sits.down; let b = holding(pts, { ...v, yaw: (sits ? sits.sits : 0) - (tall() && (sits || front) ? Math.PI / 2 : 0) }); if (!sits && !front && (tall() || !S.table?.heads?.length)) for (const yaw of [Math.PI / 2, -Math.PI / 2]) { const g = holding(pts, { ...v, yaw }); if (g.d < b.d * 0.85) b = g; } /* (a loop of tape on a wide picture is seen from its heads' side) */ S.sunYaw = b.yaw; return insideRoom(b); };
   /**
    * no nearer than the log it looks at, no farther than twice the whole, and strictly inside the room
    * @param {string | null} [motion]
@@ -1205,9 +1243,9 @@ function make(canvas) {
   }
   /** WHAT THE CAMERAS ASK FOR: all that stands here as a snapshot says it stood (ui/room/camera.js), seen from anywhere, with that eye's own
    *  culling and no marks of choosing. eye: { eye, to: [x, y, how high], lens: how far it sees up and down, in radians }. target: { fb, width, height } */
-  function render(snapshot, { eye, to, lens = 0.6 }, target) {
+  function render(snapshot, { eye, to, lens = 0.6, up = [0, 1, 0] }, target) {
     if (!S.table || gl.isContextLost()) return null; S.guests?.take?.(snapshot); string(); if (!S.bows) bend(0);
-    const was = { ...S }, kept = { lvp, sun }, w = target.width, h = target.height, from = [eye[0] - to[0], eye[2], eye[1] - to[1]], at = [0, to[2], 0], up = [0, 1, 0], dir = unit(sub(from, at)), right = unit(cross(up, dir)), far = Math.max(1, Math.hypot(...sub(from, at)));
+    const was = { ...S }, kept = { lvp, sun }, w = target.width, h = target.height, from = [eye[0] - to[0], eye[2], eye[1] - to[1]], at = [0, to[2], 0], dir = unit(sub(from, at)), right = unit(cross(up, dir)), far = Math.max(1, Math.hypot(...sub(from, at)));
     const near = Math.max(0.5, far * 0.02), end = far * 30 + 900, vp = mul(persp(lens, w / h, near, end), lookAt(from, at, up));
     try {
       Object.assign(S, { shot: { eye: from, dir, right, up: cross(dir, right), fov: lens, vp }, view: { x: to[0], y: to[1], h: 0, d: clamp(far * 1.3, 90, 1200), yaw: 0, pitch: 0.4 }, w, h, at: snapshot.secs, sel: '', over: '', sunYaw: 0 });
@@ -1258,14 +1296,20 @@ function make(canvas) {
   }
   /** the ring on the table under a thing */
   function spot(id) { const k = +id.slice(1), g = guest(id); if (g) return { x: g.x, z: g.y, r: g.r * 1.12 + 1 }; if (id[0] !== 'h' && id[0] !== 't') return null; if (id[0] === 'h') { if (!S.table.heads[k]) return null; const q = headAt(k); return { x: q.x + q.nx * 0.9, z: q.y + q.ny * 0.9, r: 3.1 }; } const t = S.table.things[k]; if (!t) return null; if (!Path.wraps(t)) { const p = where(k); return { x: p.x, z: p.y, r: t.kind === 'MARBLE' ? Path.radius(t) + 1 : 3.4 }; } return { x: t.x, z: t.y, r: Path.radius(t) * (t.kind === 'POST' ? 1.35 : 1) + 1.1 }; }
-  const middle = id => { const k = +id.slice(1), g = guest(id); if (g) return [g.x, (g.low || 0) + g.h * 0.55, g.y, g.r]; if (id[0] !== 'h' && id[0] !== 't') return null; if (id[0] === 'h') { const q = headAt(k); return [q.x + q.nx * 0.6, LOW + 3 + q.up, q.y + q.ny * 0.6, 1.9]; } const t = S.table.things[k]; if (!t) return null; if (t.kind === 'MAGNET') { const m = magnetAt(k); return [m.x, m.y, m.z, 2.2]; } if (!Path.wraps(t)) { const p = where(k); return t.kind === 'MARBLE' ? [p.x, Path.radius(t), p.y, Path.radius(t)] : [p.x + p.uy * 2, p.z - 2, p.y - p.ux * 2, 2]; } if (Path.hangs(t)) { const h = S.hangs[k]; return h ? [h.c[0], h.c[1], h.c[2], Path.radius(t) + 1] : [t.x, Path.height(t), t.y, 3]; } return [t.x, t.kind === 'POST' ? Path.height(t) + 0.7 : 6, t.y, Path.radius(t)]; };
+  const middle = id => { const k = +id.slice(1), g = guest(id); if (g) return g.middle || [g.x, (g.low || 0) + g.h * 0.55, g.y, g.r]; if (id[0] !== 'h' && id[0] !== 't') return null; if (id[0] === 'h') { const q = headAt(k); return [q.x + q.nx * 0.6, LOW + 3 + q.up, q.y + q.ny * 0.6, 1.9]; } const t = S.table.things[k]; if (!t) return null; if (t.kind === 'MAGNET') { const m = magnetAt(k); return [m.x, m.y, m.z, 2.2]; } if (!Path.wraps(t)) { const p = where(k); return t.kind === 'MARBLE' ? [p.x, Path.radius(t), p.y, Path.radius(t)] : [p.x + p.uy * 2, p.z - 2, p.y - p.ux * 2, 2]; } if (Path.hangs(t)) { const h = S.hangs[k]; return h ? [h.c[0], h.c[1], h.c[2], Path.radius(t) + 1] : [t.x, Path.height(t), t.y, 3]; } return [t.x, t.kind === 'POST' ? Path.height(t) + 0.7 : 6, t.y, Path.radius(t)]; };
   /** the thing under a point of the canvas, within `reach` pixels of it. all: those that stand too close together there to be told apart */
   function pick(x, y, reach = 26) {
     if (!S.vp || !S.table) return null; let best = null;
     const near = (id, pts, r, front, room) => { for (const p of pts) { const [a, b, w] = screen(p); if (w < 0.5) continue; const off = Math.max(0, Math.hypot(a - x, b - y) - r * S.unit / w), d = off - Math.min(front, front * S.unit / w / 4); if (room && best && best.on && !best.room && w > best.w) continue; /* (a thing behind the log that is pressed is not what is pressed) */ if (d < reach && (!best || d < best.d)) best = { id, d, w, on: !off, room }; } };
     S.table.heads.forEach((h, k) => { const q = headAt(k); near('h' + k, [[q.x + q.nx * 0.6, LOW + 5 + q.up, q.y + q.ny * 0.6], [q.x + q.nx * 0.6, LOW + 1 + q.up, q.y + q.ny * 0.6]], 1.9, 8); });
     S.table.things.forEach((t, k) => { if (t.kind === 'MAGNET') { const m = magnetAt(k); near('t' + k, [[m.x, m.y, m.z]], 2.2, 10); } else if (!Path.wraps(t)) { const [a, b, c, r] = middle('t' + k); near('t' + k, [[a, b, c]], r, 12); } else if (Path.hangs(t)) { const [a, b, c, r] = middle('t' + k); near('t' + k, t.kind === 'WEIGHT' ? [[a, b, c], [a, b - 12, c]] : [[a, b, c], [a, b + 8, c]], r, 6); } else { const r = Path.radius(t), H = t.kind === 'POST' ? Path.height(t) - Path.MID : 0; near('t' + k, [...(H > 4 ? [0.25, 0.5, 0.75].map(f => [t.x, H * f, t.y]) : []), [t.x, 2 + H, t.y], [t.x, 6 + H, t.y], [t.x, 10 + H, t.y]], r * 0.95, 0); } });
-    for (const g of guests()) near(g.id, [0.15, 0.4, 0.65, 0.9].map(f => [g.x, (g.low || 0) + g.h * f, g.y]).concat(g.more || []), g.r * 0.72, 6, true);
+    for (const g of guests()) {
+      if(g.picks) {
+        for(const p of g.picks) near(g.id,[p],p[3],7,true);
+        continue;
+      }
+      near(g.id, [0.15, 0.4, 0.65, 0.9].map(f => [g.x, (g.low || 0) + g.h * f, g.y]).concat(g.more || []), g.r * 0.72, 6, true);
+    }
     if (best) { const [a, b, w] = screen(middle(best.id)), tiny = middle(best.id)[3] * S.unit / w < 5; best.all = tiny ? ids().filter(id => { const [c, d, e] = screen(middle(id)); return e > 0.5 && Math.hypot(a - c, b - d) < 13; }) : [best.id]; if (!best.all.length) best.all = [best.id]; }
     return best;
   }
@@ -1335,6 +1379,7 @@ function make(canvas) {
   const look = (g, quick) => { S.follow = false; S.quick = !!quick; S.goal = within(g, 'fly'); };
   return {
     /** close to these places, [[x, y, how high], ...], seen from there: soon there, for a hand is waiting */
+    crane: (/** @type {CameraFrame} */ frame,/** @type {boolean} */ slowly) => look(craneView(frame),!slowly),
     near: (pts, yaw, pitch, slowly) => look(holding(pts, { ...S.view, yaw: yaw - (tall() ? Math.PI / 2 : 0), pitch }, 1, S.locked ? [4, S.w < 700 ? 108 : 60, 4, 72] : null), !slowly),
     /** closer by so much about a place [x, how high, y], which comes to stand at this point of the canvas */
     about: (p, x, y, by) => {
@@ -1402,7 +1447,7 @@ function make(canvas) {
       const photo = document.createElement('canvas');
       photo.width = w; photo.height = h;
       photo.getContext('2d')?.drawImage(canvas, 0, canvas.height - h, w, h, 0, 0, w, h);
-      return photo;
+      return Object.assign(photo, { projection: vp });
     },
     table: t => { S.table = t; }, guests: G => { S.guests = G; }, hud: H => { S.hud = H; }, mesh, select: id => { S.sel = id || ''; }, hover: id => { S.over = id || ''; }, still: on => { S.still = !!on; }, pads: (...p) => { if (p.join() !== S.pads.join()) { S.pads = p; S.fitted = ''; } }, held: on => { S.held = !!on; },
     now: n => { if (n && n !== S.now && n.moves) { const t = performance.now(); if (!S.moves || n.moves.some((v, i) => v !== S.moves[i]) || n.moves.length !== S.moves.length) { S.moved = S.moves && S.moves.length === n.moves.length && t - S.movedAt < 400 ? S.moves : null; S.movedIn = clamp(t - S.movedAt, 16, 120) || 50; S.movedAt = t; S.moves = n.moves.slice(); } } S.now = n; S.nowAt = performance.now(); if (!n || (n.state !== 'PLAY' && n.state !== 'REC')) S.have = n && n.state === 'ARMED' && S.have ? 1 : 0; else S.have = 1; },

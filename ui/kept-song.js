@@ -1,12 +1,12 @@
 // THE SONG AS IT WAS LEFT: kept in this browser a moment after each change, and opened again with the page (ui/daw.js). A song too
-// large for the page's small store goes in its large one. The last song of the page this one replaced is brought over, once.
+// large for the page's small store goes in its large one.
 // Defines window.S88KeptSong:
 //   put(song)                       keep it, now. Nothing is done when that song, or its text, is what is kept already
 //   soon(getSong, busy)             keep it a moment after the last change, when the page is at rest and BUSY() is not so
 //   flush()                         keep now what SOON has yet to keep
 //   textOf(song)                    its text, the same as JSON.stringify gives. Only the parts that are new since the last time are read
-//   async get()                     the song that was open last as it was kept (Doc.load brings it to today's form), or null
-//   async bring()                   the old page's last song, the first time only, or null: { song, video, keepHere() }
+//   async get(install?)             the checked song, or null if reading or installing it failed
+//   async getOriginals()            exact texts refused here or kept for later export
 //   putSnapshot(song, meta)         append a rolling crash-recovery snapshot (up to 8, deduplicated)
 //   async getSnapshots()            list saved snapshots, newest first
 //   clearSnapshots()                remove saved snapshots
@@ -15,7 +15,6 @@
 (function () {
 'use strict';
 const KEY = 's88_daw_song', SNAP_KEY = 's88_daw_snaps', MAX_SNAPS = 8;
-const OLD = 's88.home.song.v1', OLD_VIDEO = 's88.home.video.v1', DONE = 's88_old_song_brought';
 /** @type {{get(k:string):string|null, set(k:string,v:string):boolean, drop(k:string):void}} */
 const small = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -31,9 +30,10 @@ const DB = 'stellate_song', STORE = 'song';
  * @param {string} store
  * @param {IDBTransactionMode} mode
  * @param {(q: IDBObjectStore) => {result: T, done?: () => void}} request it, and what to do once it is on the disk
+ * @param {() => void} [expired]
  * @returns {Promise<T | null | typeof FAILED>}
  */
-function large(name, store, mode, request, make = false) {
+function large(name, store, mode, request, make = false, expired) {
   return new Promise(resolve => {
     /** @type {IDBTransaction | undefined} */
     let tx;
@@ -49,7 +49,7 @@ function large(name, store, mode, request, make = false) {
       resolve(result);
     }
     const fail = () => finish(FAILED);
-    const timer = setTimeout(fail, 4000);
+    const timer = setTimeout(() => { expired?.(); fail(); }, 4000);
     async function open() {
       if (!make && indexedDB.databases) {
         const list = await indexedDB.databases();
@@ -84,7 +84,7 @@ function large(name, store, mode, request, make = false) {
 function song(raw) {
   try {
     const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
-    return window.S88Schema.migrate(parsed);
+    return window.S88Schema.readSong(parsed);
   } catch { return null; }
 }
 // ---- the text of a song. A part that has not changed is the same object as before (ui/os/doc/ops.js), and so is its text: after one
@@ -157,7 +157,83 @@ function localCopies() {
 }
 /** @param {string} rev */
 function discardOlder(rev) {
-  for (const entry of localCopies()) if (entry.rev < rev) small.drop(entry.key);
+  for (const entry of localCopies()) if (entry.rev < rev) {
+    const text = small.get(entry.key);
+    if (text != null && replaceable(text)) small.drop(entry.key);
+  }
+}
+// Originals are independent of the rolling snapshots. Only fetch their
+// contents for a refusal or when someone asks to save one.
+const ORIGINALS = KEY + '_originals', LOCAL_ORIGINAL = ORIGINALS + ':';
+let onDisk = false;
+/** @type {string | undefined} */
+let refusedHere;
+function localOriginals() {
+  return keys(LOCAL_ORIGINAL).flatMap(k => small.get(k) ?? []);
+}
+/** @returns {Promise<string[]>} */
+async function getOriginals() {
+  const list = await large(DB, STORE, 'readonly', q => q.get(ORIGINALS));
+  const all = new Set(localOriginals());
+  if (Array.isArray(list)) for (const text of list) all.add(text);
+  if (refusedHere !== undefined) all.add(refusedHere);
+  return [...all];
+}
+/** @param {string} text */
+function localOriginal(text) {
+  if (text.length > 1000000) return false;
+  if (localOriginals().includes(text)) return true;
+  const key = LOCAL_ORIGINAL + page + '-' + ++serial;
+  return small.set(key, text) && small.get(key) === text;
+}
+// Compare again in the write transaction. A different tab may already
+// have moved this copy or replaced it with a newer song.
+/** @param {string | null} key @param {string} rev @param {string} text */
+async function moveOriginal(key, rev, text) {
+  if (separate) return;
+  let wrote = false, timedOut = false;
+  const saved = await large(DB, STORE, 'readwrite', q => {
+    const current = q.get(KEY), originals = q.get(ORIGINALS);
+    const answer = { result: false };
+    function verified() {
+      const prior = current.result;
+      if (key === null && (prior?.rev || '') === rev && (prior?.text ?? prior) === text) q.delete(KEY);
+      answer.result = true;
+    }
+    originals.onsuccess = () => {
+      const list = originals.result ?? [];
+      if (!Array.isArray(list)) return;
+      if (list.includes(text) || localOriginals().includes(text)) return verified();
+      q.put([text, ...list], ORIGINALS);
+      wrote = true;
+      const check = q.get(ORIGINALS);
+      check.onsuccess = () => {
+        if (Array.isArray(check.result) && check.result[0] === text) verified();
+        else q.transaction.abort();
+      };
+    };
+    return answer;
+  }, true, () => { timedOut = true; });
+  // A timeout can fall between commit and delivery. In that case leave
+  // cleanup to the next visit instead of making a second copy.
+  if (saved === true) onDisk = true;
+  else if ((wrote && timedOut) || !localOriginal(text)) {
+    separate = true;
+    return;
+  }
+  // Local revisions are immutable. A crash before this point leaves
+  // the source intact and the next visit deduplicates the copy.
+  if (key !== null && small.get(key) === text) small.drop(key);
+}
+// A tab that missed the refusal must check the actual disk record in
+// save() and every local copy before removing it. A verified local
+// fallback can still have its source on disk after an aborted move.
+/** @type {string | undefined} */ let knownText;
+/** @param {unknown} text */
+function replaceable(text) {
+  if (text != null && text !== knownText && !song(text) &&
+      !(typeof text === 'string' && localOriginals().includes(text))) separate = true;
+  return !separate;
 }
 // IndexedDB serializes readwrite transactions across connections. Check
 // the revision inside that transaction, even if the opens finish backwards.
@@ -170,6 +246,7 @@ function save({ base, rev, shared }, text) {
     read.onsuccess = () => {
       const prior = read.result?.rev || '';
       observe(prior);
+      if (!replaceable(read.result?.text ?? read.result)) return;
       if (mine < committed) return;
       if (localCopies().some(x => x.rev > rev)) return;
       // An unwritable counter may lag a committed disk save. Only a
@@ -202,15 +279,21 @@ async function beside(text) {
 }
 /** @param {string} text */
 async function keep(text) {
-  if (separate) return beside(text);
+  if (separate || localCopies().some(x => !replaceable(small.get(x.key)))) return beside(text);
   const stamp = revision(), { rev } = stamp;
   if (stamp.shared && text.length <= 1000000 && small.set(PREFIX + rev, text)) {
-    discardOlder(rev);
+    knownText = text;
     const done = await save(stamp, null);
+    if (separate) {
+      small.drop(PREFIX + rev);
+      return beside(text);
+    }
+    if (done !== FAILED) discardOlder(rev);
     return done !== false;
   }
   const done = await save(stamp, text);
-  if (done === true) discardOlder(rev);
+  if (separate) return beside(text);
+  if (done === true) { knownText = text; discardOlder(rev); }
   return done;
 }
 // An unchanged page must not reissue a pending or superseded save.
@@ -271,32 +354,54 @@ function flush() {
   const job = due, s = job?.get(); due = null;
   if (s) put(s);
 }
-async function get() {
+/** @param {(song: Song) => boolean} [install] */
+async function get(install) {
   const before = localCopies();
-  const read = () => large(DB, STORE, 'readonly', q => q.get(KEY));
+  try { localStorage.getItem(KEY); } catch { separate = true; }
+  const read = () => large(DB, STORE, 'readonly', q => {
+    const count = q.count(ORIGINALS);
+    count.onsuccess = () => { onDisk = count.result > 0; };
+    return q.get(KEY);
+  });
   let big = await read();
   // Another page can move a small song to disk after our read committed.
   if (big !== FAILED && before.some(x => small.get(x.key) == null)) big = await read();
-  separate = big === FAILED;
-  const copies = localCopies().map(({ key, rev }) => ({ rev, text: small.get(key) }));
+  if (big === FAILED) separate = true;
+  /** @type {{ key: string | null, rev: string, text: string | null }[]} */
+  const copies = localCopies().map(({ key, rev }) => ({ key, rev, text: small.get(key) }));
   // Before revisions, a local song took precedence over the large store.
-  if (!separate && big != null) copies.push(big.rev ? big : { rev: '', text: big });
+  if (big !== FAILED && big != null) copies.push({ key: null, rev: big.rev || '', text: big.text ?? big });
   copies.sort((a, b) => a.rev === b.rev ? 0 : a.rev < b.rev ? 1 : -1);
-  let refused = null;
-  for (const { rev, text } of copies) {
+  let refused = null, opened = null, decided = false;
+  for (const { key, rev, text } of copies) {
     if (text == null) continue;
     observe(rev);
+    // Cleanup also checks older copies. Move unreadable leftovers now
+    // so they cannot strand edits to a newer, playable song.
+    if (decided) {
+      if (!song(text)) await moveOriginal(key, rev, text);
+      continue;
+    }
     // Only a broken write warrants trying an older copy. A newer
     // format may not even have the tracks we expect.
     let s;
     try { s = typeof text === 'string' ? JSON.parse(text) : text; }
-    catch { refused ??= text; continue; }
-    if (Array.isArray(s?.tracks) && s.tracks.length && !window.S88?.songInputError(s)) return s;
+    catch { await moveOriginal(key, rev, text); refused ??= text; continue; }
+    decided = true;
+    const checked = song(s);
+    try {
+      if (checked && (!install || install(checked))) {
+        knownText = text;
+        opened = checked;
+        continue;
+      }
+    } catch (e) { window.S88Faults?.warn('the song kept here did not open', e); }
+    await moveOriginal(key, rev, text);
     refused = text;
-    break;
   }
+  if (opened) return opened;
   if (refused != null) {
-    separate = true;
+    refusedHere = refused;
     window.S88?.refuseSong(refused);
   }
   return null;
@@ -371,7 +476,7 @@ function stopAutosave() { if (stopFn) { stopFn(); stopFn = null; } }
 /** @param {() => Song} getSong @param {number} [intervalMs] @param {() => Metadata} [getMeta] */
 function startAutosave(getSong, intervalMs = 30000, getMeta) {
   stopAutosave();
-  // Compare the installed document, including migration, by value.
+  // Compare the installed document, including defaults, by value.
   // Playing an automation lane can give us a new object at rest.
   seen = getSong();
   latest = { song: seen, text: seen ? textOf(seen) : '' };
@@ -408,26 +513,10 @@ function startAutosave(getSong, intervalMs = 30000, getMeta) {
   };
   return stopAutosave;
 }
-async function bring(hasCurrent = false) {
-  if (small.get(DONE)) return null;
-  const raw = small.get(OLD) ?? await large('stellate88_home_v1', 'drafts',
-    'readonly', q => q.get('current_song'));
-  if (raw === FAILED || raw == null) return null;
-  const s = song(raw);
-  if (!s) {
-    if (!hasCurrent) window.S88?.refuseSong(raw);
-    return null;
-  }
-  let video = null;
-  try { video = JSON.parse(small.get(OLD_VIDEO) || 'null'); } catch { /* none */ }
-  async function keepHere() {
-    const kept = hasCurrent ? await window.S88L.saveSongCopy() : await put(window.S88Doc.own());
-    if (kept) small.set(DONE, '1');
-  }
-  return { song: s, video, keepHere };
-}
 window.S88KeptSong = {
-  put, soon, flush, textOf, get, bring, putSnapshot, getSnapshots, clearSnapshots,
+  put, soon, flush, textOf, get, putSnapshot, getSnapshots, clearSnapshots,
+  getOriginals, get refused() { return refusedHere !== undefined; },
+  get hasOriginals() { return refusedHere !== undefined || onDisk || keys(LOCAL_ORIGINAL).length > 0; },
   startAutosave, stopAutosave, get separate() { return separate; }
 };
 })();

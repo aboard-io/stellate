@@ -14,21 +14,15 @@
 #include <bitset>
 
 namespace s88 {
-struct StageSpace;
-struct StagePads;
-struct VoicePlace;
 namespace singer {
 
 constexpr double AHEAD = 1.5;               // s: how long before a song's note she hears of it
 
-struct VoiceSpatial {                       // Optional per-singer 3D Space Cube placement
-    const StageSpace* space = nullptr;
-    StagePads* stage = nullptr;
-    const VoicePlace* places = nullptr;
-    int nPlaces = 0;
-    double beats = 0.0, sec = 0.0;
-    float* roomL = nullptr;
-    float* roomR = nullptr;
+// A frame can straddle several callbacks and even a change of places.
+// Hand out only the samples consumed now, before the line's filters.
+struct VoiceSpatial {
+    float* mono[CHORUS] = {};
+    int count = 0, offset = 0;
 };
 
 struct Manners {                            // what can be asked of her
@@ -185,7 +179,7 @@ private:
     void work(const Card& c);
     Frame frameAt(const Card& c, const Manners& m, int j, int who);
     int timeOf(const Manners& m, int j, int who);
-    void sings(const Pulse& c, const Studio& s, float stand, float* const* to, int n, double into, const VoiceSpatial* sp = nullptr);
+    void sings(const Pulse& c, const Studio& s, float stand, float* const* to, int n, double into);
     float chordOf(Under& under) const;
     void chordNow(double when);
     double seconds(double sample) const { return (sample - origin) / rate; }
@@ -235,6 +229,8 @@ private:
     int lines = 0;                          // begun since the last stop
     bool rested = false;                    // this one had the time before it for a breath
     int waits = 6, most = 8;                // the frames from a key to what it does, and the work she may do at once (shareOf)
+    std::vector<float> separate[CHORUS], endingParts[CHORUS];
+    int heldGroup = 0, tailGroup = 0;
     std::vector<float> samples[2], single;  // the frame that is sounding, left and right; and one of a group's
     int played = 0, held = 0;
     int rises = 0;                          // so many samples more until she is as loud as she is: she was let in late

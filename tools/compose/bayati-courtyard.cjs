@@ -1,9 +1,12 @@
 // The courtyard at night. Five eight-bar scenes in D Bayati.
 // node tools/compose/bayati-courtyard.cjs --write [--intimate | --dialogue]
 'use strict';
+const required = require('./required.cjs');
+const { events } = required;
 const assert=require('node:assert/strict'), fs=require('node:fs');
 const {notes,steps}=require('./bayati-solo.cjs');
 const H=require('../../tests/headless.js').boot();
+/** @type {[string,string,number,number,number][]} */
 const band=[
   ['Violin, model','One violin',98,-4,9],
   ['Oud, model','Oud',68,-22,7],
@@ -20,37 +23,38 @@ const intimate=dialogue||process.argv.includes('--intimate');
 const scenes=['The first bow','A voice across the courtyard','The dance','High windows','One bow again'];
 // Slurs may pass through the second on the F or D key. Move only the
 // inflection points at that degree. The open D and the upper octave stay put.
-function inflect(n,delta) {
+function inflect(/** @type {StudyNote} */ n,/** @type {number} */ delta) {
   const base=n.n-(n.n%12===4 ? .5 : 0);
   const b=n.x?.b;
   if(!b) return n;
-  const bend=b.map((v,i)=>{
+  const bend=b.map((/** @type {number} */ v,/** @type {number} */ i)=>{
     if(i%2===0||Math.abs(base+v-63.5)>.22) return v;
-    const falling=i+2<b.length&&base+b[i+2]<63.25;
+    const falling=i+2<b.length&&base+required(b[i+2])<63.25;
     return Math.round((v+(falling?-8:delta)/100)*100)/100;
   });
   return {...n,x:{b:bend}};
 }
-function score(k) {
+function score(/** @type {number} */ k) {
+  /** @type {StudyNote[][]} */
   const rows=band.map(()=>[]);
   // The rubato phrases use seconds. The drums and plucked ostinato use steps.
-  function play(t,s,n,l,v,w='',bend) {
-    rows[t].push({s:Math.round(s*100)/100,n,l:Math.round(l*100)/100,v,...(w?{w}:{}),...(bend?{x:{b:bend}}:{})});
+  function play(/** @type {number} */ t,/** @type {number} */ s,/** @type {number} */ n,/** @type {number} */ l,/** @type {number} */ v,w='',/** @type {number[] | undefined} */ bend=undefined) {
+    required(rows[t]).push({s:Math.round(s*100)/100,n,l:Math.round(l*100)/100,v,...(w?{w}:{}),...(bend?{x:{b:bend}}:{})});
   }
-  const at=(t,time,n,len,v,w,bend)=>play(t,steps(time),n,steps(len),v,w,bend);
-  const line=(t,list,v)=>list.forEach(([s,n,l,a=v])=>at(t,s,n,l,a));
-  const answer=(time,pitches,dt=.135,vol=81,t=2)=>pitches.forEach((n,i)=>at(t,time+i*dt,n,
+  const at=(/** @type {number} */ t,/** @type {number} */ time,/** @type {number} */ n,/** @type {number} */ len,/** @type {number} */ v,/** @type {string | undefined} */ w=undefined,/** @type {number[] | undefined} */ bend=undefined)=>play(t,steps(time),n,steps(len),v,w,bend);
+  const line=(/** @type {number} */ t,/** @type {[number,number,number,number?][]} */ list,/** @type {number} */ v)=>list.forEach(([s,n,l,a=v])=>at(t,s,n,l,a));
+  const answer=(/** @type {number} */ time,/** @type {number[]} */ pitches,dt=.135,vol=81,t=2)=>pitches.forEach((/** @type {number} */ n,/** @type {number} */ i)=>at(t,time+i*dt,n,
     i===pitches.length-1 ? .55 : dt*.88,vol-(i%2)*14));
-  const lead=(start,end,shift=0,gain=0)=> {
+  const lead=(/** @type {number} */ start,/** @type {number} */ end,shift=0,gain=0)=> {
     for(const n of notes) if(n.s>=steps(start)&&n.s<steps(end)) {
       const q=inflect(n,k===4?8:14);
-      rows[0].push({...q,n:q.n+shift,v:q.v+gain});
+      required(rows[0]).push({...q,n:q.n+shift,v:q.v+gain});
     }
   };
   // The same open vowel throughout, including turns inside a note.
-  function sing(time,n,len,curve,v=92) {
-    at(7,time,n,len,v,'ah',curve.map((x,i)=>i%2?x:steps(x)));
-    rows[7].at(-1).ph='AA';
+  function sing(/** @type {number} */ time,/** @type {number} */ n,/** @type {number} */ len,/** @type {number[]} */ curve,v=92) {
+    at(7,time,n,len,v,'ah',curve.map((/** @type {number} */ x,/** @type {number} */ i)=>i%2?x:steps(x)));
+    required(required(rows[7]).at(-1)).ph='AA';
   }
   if(k===0||k===2) {
     lead(0,30);
@@ -83,6 +87,7 @@ function score(k) {
   }
   if(k===3) {
     // A new tutti answer, broken by the soloist's high phrase.
+    /** @type {[number,number,number][]} */
     const tutti=[[0,74,.64],[.75,77,.25],[1.07,79,1.04],[2.23,81,.36],[2.65,82,.19],[2.9,81,.31],[3.27,79,1.15],
       [4.63,77,.44],[5.11,76,.31],[5.5,74,1.1],[6.76,72,.24],[7.06,74,.34],
       [7.5,79,.69],[8.27,81,.36],[8.69,82,.37],[9.13,84,.76],[9.98,82,.2],[10.24,81,.28],[10.6,79,1.11],
@@ -109,7 +114,7 @@ function score(k) {
     answer(20.17,[55,62,65,67],.19,65,1);
   }
   if(k>=1&&k<=3) for(let b=0;b<8;b++) {
-    const pulse=b*16, root=[50,55,50,55,50,55,50,50][b], full=k>1;
+    const pulse=b*16, root=required([50,55,50,55,50,55,50,50][b]), full=k>1;
     if(k===3&&b===7) break;
     if(k!==2) play(6,pulse,root,full?4:2.8,73);
     for(const s of full?[0,3,6,8,12,14]:[0,6,8,14]) {
@@ -131,9 +136,9 @@ function score(k) {
     answer(19.91,[79,81,79,77,79],.17,92);
     answer(23.53,[74,72,74],.16,84);
     answer(28.04,[74,77,79,77,76,74],.22,88);
-    for(const [s,n,l] of [[.16,62,1],[2.66,62,.77],[6.31,67,1.03],[8.39,67,.84],[10.72,62,.72],
+    for(const [s,n,l] of events([[.16,62,1],[2.66,62,.77],[6.31,67,1.03],[8.39,67,.84],[10.72,62,.72],
       [12.46,69,.48],[13.71,67,.45],[15.57,74,1.14],[17.4,72,.29],[18.23,69,.51],[19.39,67,1],
-      [21.47,65,.51],[23.44,62,.58],[25.24,67,.18],[27.45,62,1.66]]) {
+      [21.47,65,.51],[23.44,62,.58],[25.24,67,.18],[27.45,62,1.66]])) {
       at(4,s,n,l,90); at(5,s+.04,n-12,l*.87,84);
     }
   }
@@ -142,8 +147,8 @@ function score(k) {
     // The qanun takes the same answer after each soloist. Alternate hands
     // between a ringing low course and the melody, varying the last turn.
     rows[2]=[];
-    function reply(time,up=0,level=90) {
-      const strike=(s,n,l,v)=>at(2,time+s,n+up,l,Math.round(v*.82));
+    function reply(/** @type {number} */ time,up=0,level=90) {
+      const strike=(/** @type {number} */ s,/** @type {number} */ n,/** @type {number} */ l,/** @type {number} */ v)=>at(2,time+s,n+up,l,Math.round(v*.82));
       strike(0,50,1.38,level-7);
       strike(.035,62,.54,level);
       strike(.42,65,.26,level-4);
@@ -172,17 +177,18 @@ function score(k) {
 }
 async function compose(){
   await H.ready;
-  const s=()=>H.M.song;
-  async function act(id,args={}){
-    const r=await window.S88C.run(id,args);
-    assert(r.ok,id+' '+r.why);
+  const app = required.host();
+  const s=()=>app.S88.song;
+  async function act(/** @type {string} */ id,args={}){
+    const r=await app.S88C.run(id,args);
+    assert.ok(r.ok,id+' '+r.why);
   }
   await act('song.init');
   await act('song.name',{value:dialogue?'Layali • Qanun':intimate?'Layali • Courtyard II':'Layali • ليالي الدار'});
   await act('song.bpm',{value:64});
   await act('scale.write',{text:'D Bayati'});
   const old=s().tracks.length;
-  for(const [name,as] of band) await act('track.addPreset',{name,as,kind:name.includes('kit')?'kit':'patch'});
+  for(const [name,as] of band) await act('track.addPreset',{name,as,kind:required(name).includes('kit')?'kit':'patch'});
   for(let i=0;i<old;i++) await act('track.remove',{t:0});
   await act('bus.add',{name:'Courtyard',type:'VERBLAB'});
   for(const [t,[,,value,pan,send]] of band.entries()){
@@ -196,19 +202,19 @@ async function compose(){
     if(!part.length) continue;
     part.sort((a,b)=>a.s-b.s);
     await act('cell.newNotes',{k,t,len:128,notes:part,open:false});
-    const pat=s().tracks[t].patterns[window.S88Edits.sceneOf(s(),k).pats[t]];
+    const pat=required(required(s().tracks[t]).patterns[required(app.S88Edits.sceneOf(s(),k).pats[t])]);
     assert.equal(pat.notes.length,part.length);
     if(intimate&&k===0) {
-      if(t===0) assert(pat.notes.every(n=>n.s+n.o/100>=steps(11.96)));
-      if(t===1) assert(pat.notes.length>30);
+      if(t===0) assert.ok(pat.notes.every(n=>n.s+(n.o||0)/100>=steps(11.96)));
+      if(t===1) assert.ok(pat.notes.length>30);
     }
     if(!intimate&&t===0&&(k===0||k===2)) {
       assert.equal(pat.notes.length,notes.length);
-      pat.notes.forEach((n,i)=>assert(Math.abs(n.s+n.o/100-notes[i].s)<.001&&n.l===notes[i].l));
+      pat.notes.forEach((/** @type {StudyNote} */ n,/** @type {number} */ i)=>assert.ok(Math.abs(n.s+(n.o||0)/100-required(notes[i]).s)<.001&&n.l===required(notes[i]).l));
     }
   }
   assert.equal(s().tuning.scale[1],150);
-  assert.deepEqual(window.S88Schema.validate(s()),[]);
+  assert.deepEqual(app.S88Schema.validate(s()),[]);
   console.log(s().name,s().tracks.length,'tracks',s().sections.length,'sections',s().bpm,'BPM');
   if(process.argv.includes('--write')){
     fs.mkdirSync('build/layali',{recursive:true});

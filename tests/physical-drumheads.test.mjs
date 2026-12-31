@@ -108,7 +108,7 @@ function renderBrush(strikeP1, snareP2) {
     level: 95,
     ops: [{ type: 'BUILT', wave: 0, inst, level: 100, env: { a: 0, d: 400, s: 0, r: 200 } }],
   };
-  call('setSong', JSON.stringify({ bpm: 120, tracks: [{ name: 'B', mode: 0, level: 100, pan: 0, patch }] }));
+  call('setSong', JSON.stringify({ v: 5, bpm: 120, tracks: [{ name: 'B', mode: 0, level: 100, pan: 0, patch }] }));
   m._s88_midi(0, 0x90, 38, 108);
   const N = 64 * BLK;
   const out = new Float32Array(N);

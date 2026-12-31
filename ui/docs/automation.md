@@ -49,7 +49,7 @@ Table: What a line can move
 
 > **Note:** A line moves the control itself while the song plays. When the song stops, the control goes back to where you set it.
 
-A line can also move a bus or the whole song. Choose it by its name, or **Master**, in the menu **Lanes** at the top left of the song, and then what the line moves. The commands `auto.add track=-1 param="master"` and its like move the effects of the whole song. The [Script room](#room:script/in) runs them on the open song.
+A line can also move a bus or the whole song. Choose it by its name, or **Main**, in the menu **Lanes** at the top left of the song, and then what the line moves. The commands `auto.add track=-1 param="master"` and its like move the effects of the whole song. The [Script room](#room:script/in) runs them on the open song.
 
 ### Moving one drum of a kit
 

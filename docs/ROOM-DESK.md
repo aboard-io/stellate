@@ -17,7 +17,7 @@ the frame and the seats around it in place.
 4. Press a tile to work on that Lab. Swipe sideways on the glass or
    use the scribble strip to move through the Labs and back to Patch.
 5. Hold or right-click a blank part of the wing for the menu. From here
-   you can frame the field or module, choose Master or Room, or remove
+   you can frame the field or module, choose Main or Room, or remove
    the displayed Lab.
 
 The patch field shows Arrange's grid turned vertically, five cutouts down
@@ -58,7 +58,7 @@ other bus to patch more Labs. Removing a Lab leaves the bus in place.
 
 ## Construction
 
-The master sits between two banks of strips. Each strip is 4 cm wide,
+The Main strip sits between two banks of strips. Each strip is 4 cm wide,
 with 13 cm of fader travel. The 90 cm deep desk starts at 192 cm wide
 including the fixed 72 cm wing. It grows by eight strips at a time to
 48, then changes banks. The field and the Lab each span nine pitches.

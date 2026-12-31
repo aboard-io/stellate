@@ -53,6 +53,7 @@ const opening = (async () => {
   // Do not subscribe to the parent if Back beat the first download.
   let gone = false;
   addEventListener('pagehide', () => { gone = true; }, { once: true });
+  window.S88Faults.use(up.S88);
   up.S88.wakeFrom(window);
   // (the song's video is the page's too. A lab that shows it waits for it before what the page has is taken over; no other starts it)
   if (window.S88RoomParts.VIDEO.includes(id.replace(/^lab:/, ''))) await up.S88Surface.page.g.X.videoReady();

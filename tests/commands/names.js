@@ -10,7 +10,7 @@ module.exports = (H, assert) => {
       assert.equal(M.song.scenes[0].name, long);
       C.exec('track.rename', { t: 0, value: long + 'YZ' });
       assert.equal(M.song.tracks[0].name, long);
-      const again = window.S88Schema.migrate(JSON.parse(JSON.stringify(M.song)));
+      const again = window.S88Schema.readSong(JSON.parse(JSON.stringify(M.song)));
       assert.equal(again.scenes[0].name, long, 'and in a file');
     },
     'names: a copy keeps its number, however long the name'() {

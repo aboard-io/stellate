@@ -11,16 +11,13 @@
 let data = {
   name: "SERENADE", bpm: 66, key: 2, id: "score-schubert-standchen", meter: {"num": 3, den: 4},
   mix: {glue: 30, tape: 20},
-  fx: [
-    {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
-    {"type": "VERBLAB", p: [
+  buses: [{name: "Verblab", color: "TEAL", level: 62, inserts: [{mix: 100, "type": "VERBLAB", p: [
       50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
       47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
       0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
       42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
       100, 88.37209, 16, 75, 0, 0
-    ], ret: 62, sync: 0},
-  ],
+    ], sync: 0}]}],
   prog: {text: "Dm Bb E A Dm Gm E A7 Dm", bars: 1},
   tempo: [{bar: 0, bpm: 66, to: "HOLD"}, {bar: 60.75, bpm: 46.2, to: "HOLD"}],
   play: {
@@ -174,7 +171,7 @@ data.sections = [
 ]
 
 # ---- 1 VOICE
-let voice = {name: "VOICE", mode: "POLY", color: "ORANGE", level: 70, sends: [0, 0, 38], follow: "OFF"}
+let voice = {name: "VOICE", mode: "POLY", color: "ORANGE", level: 70, sends: [38], follow: "OFF"}
 voice.patterns = [
   {name: "1-8", "len": 96, notes: [
     [48, "A4", 1.333, 74], [49, "A#4", 1.333, 74, {o: 33}], [51, "A4", 1.333, 74, {o: -33}], [52, "D5", 6, 74],
@@ -263,7 +260,7 @@ voice.patterns = [
 
 # ---- 2 PIANO RIGHT HAND
 let piano_right_hand = {
-  name: "PIANO RIGHT HAND", mode: "POLY", color: "SKY", level: 74, sends: [0, 0, 26], follow: "OFF",
+  name: "PIANO RIGHT HAND", mode: "POLY", color: "SKY", level: 74, sends: [26], follow: "OFF",
 }
 piano_right_hand.patterns = [
   {name: "1-8", "len": 96, notes: [
@@ -467,7 +464,7 @@ piano_right_hand.patterns = [
 ]
 
 # ---- 3 PIANO LEFT HAND
-let piano_left_hand = {name: "PIANO LEFT HAND", mode: "POLY", follow: "OFF", playsInto: "PIANO RIGHT HAND"}
+let piano_left_hand = {name: "PIANO LEFT HAND", mode: "POLY", sends: [0], follow: "OFF", playsInto: "PIANO RIGHT HAND"}
 piano_left_hand.patterns = [
   {name: "1-8", "len": 96, notes: [
     [0, "D2", 8, 38], [0, "D3", 8, 38], [12, "A#1", 8, 38], [12, "A#2", 8, 38],

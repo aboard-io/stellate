@@ -60,7 +60,7 @@ A note row is `[step, pitch, length, velocity, {more}]`. The length is 1 and the
 
 ### Versions
 
-Write version 5 in `v`. A song stores scenes and sections, a list of inserts for each strip, and buses for groups and sends. Start a new song with `M.newSong()`. Use `S.migrate` to fill document defaults before editing a partial song.
+Write version 5 in `v`. A song stores scenes and sections, a list of inserts for each strip, and buses for groups and sends. Start a new song with `M.newSong()`. Use `S.readSong` to fill document defaults before editing a partial song.
 
 ```include
 source:insert-chains
@@ -74,7 +74,7 @@ The [factory songs](../../ui/songs/index.json) are generated from SPL. Run `node
 
 | Field | Type | Range | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `v` | int | 1 to 5 | 5 | the version |
+| `v` | int | 5 | 5 | the version |
 | `name` | text | 24 characters | UNTITLED | |
 | `bpm` | number | 20 to 300 | 120 | the tempo |
 | `tempo`, `swell` | points, number | | none, 0 | the tempo curve, below |
@@ -118,7 +118,7 @@ The scales are MAJOR, MINOR, DORIAN, PHRYGIAN, LYDIAN, MIXOLYDIAN, HARMONIC MIN,
 
 `mix`: `consoleOn` 1 and `consoleDrive` 0 to 100 (0); `gain` -24 to 24 dB (0); `monoBass` 1 under `monoHz` 40 to 300 (120); `comp` 1 with `glue` 0 to 100 (0); `tape` 0 to 100 (0); `limiter` 1 with `ceiling` -12 to 0 dB (-1); `bits` 4 to 16 (16) with `dither` 1; and an `eq`.
 
-`buses`, one bus: `name`, `color`, `level` 0 to 100 (80), `pan`, `out` 0 to 16, `sends`, `sendPre`, `mute`, `solo`, its `inserts`, an `eq`, `vca` 0 to 200 (100) and `fbLoop` 0 to 100. [Section 35](mix.md#buses) has the desk, and what becomes of the `fx` and `groups` of a song of version 4 or before.
+`buses`, one bus: `name`, `color`, `level` 0 to 100 (80), `pan`, `out` 0 to 16, `sends`, `sendPre`, `mute`, `solo`, its `inserts`, an `eq`, `vca` 0 to 200 (100) and `fbLoop` 0 to 100. [Section 35](mix.md#buses) describes the desk.
 
 `remix`: `mode`, `length` 1/4 BAR to 8 BARS (1 BAR), `quant` NOW, 1/16, BEAT, BAR or END (END), `mix` (100), `target` -1 or a track, `seed`, `slice`, `curve` LIN or EXP (EXP), `hold`, `amount` (50) and `edit`.
 
@@ -367,7 +367,7 @@ The commands are `chord.add`, `chord.deg`, `chord.q`, `chord.beats`, `chord.sugg
 | LATE | moves little at first and most at the end |
 | EARLY | moves most at first |
 
-The song's own `bpm` plays before the first point. The last point's holds to the end. A point with no `to` is an older song's and steps. If any point stands inside a bar, all of them are kept to the sixteenth.
+The song's own `bpm` plays before the first point. The last point's holds to the end. A point with no `to` steps. If any point stands inside a bar, all of them are kept to the sixteenth.
 
 `swell`, -50 to 50, leans the time inside every bar. A sixteenth at place x of the bar lasts `1 - swell/100 * sin(2πx)` of its usual length. The bar as a whole takes as long as before.
 

@@ -6,8 +6,7 @@ import { createRequire } from 'node:module';
 import test from 'node:test';
 
 const require = createRequire(import.meta.url);
-const g = /** @type {any} */ (globalThis);
-g.window = g;
+Reflect.set(globalThis,'window',globalThis);
 for (const f of [
   'model.js', 'os/doc/ops.js', 'os/doc/names.js', 'os/music/automata.js',
   'os/doc/sub-life.js', 'os/doc/sub-types.js', 'os/doc/sends-to-buses.js',
@@ -16,9 +15,12 @@ for (const f of [
   'os/core/spl.js', 'os/doc/song-spl.js',
 ]) require('../ui/' + f);
 
-const { S88Score: Score, S88Schema: Schema, S88SongSpl: SongSpl } = g;
+const Score = Reflect.get(globalThis,'S88Score');
+const Schema = Reflect.get(globalThis,'S88Schema');
+const SongSpl = Reflect.get(globalThis,'S88SongSpl');
+/** @typedef {{level:number,pan:number,depth:number,sends:number[]}} Player */
 
-/** Helper to build a minimal valid song via SongSpl.build. @param {any} spec */
+/** Helper to build a minimal valid song via SongSpl.build. @param {object} spec */
 const makeSong = (spec) => SongSpl.build({
   name: 'TEST',
   bpm: 120,
@@ -40,9 +42,9 @@ test('1-4 voice ensemble is left completely untouched', () => {
     scenes: [{ id: 's1', name: 'A', pats: [0, 0, 0, 0] }],
     sections: [{ scene: 's1', bars: 1 }],
   });
-  const before = song.tracks.map((/** @type {any} */ t) => [t.level, t.pan]);
+  const before = song.tracks.map((/** @type {Player} */ t) => [t.level, t.pan]);
   Score.balanceEnsemble(song);
-  assert.deepEqual(song.tracks.map((/** @type {any} */ t) => t.level), before.map(x => x[0]), 'levels unchanged');
+  assert.deepEqual(song.tracks.map((/** @type {Player} */ t) => t.level), before.map((/** @type {number[]} */ x) => x[0]), 'levels unchanged');
   // 4 flat-panned tracks gently fan across stereo
   assert.ok(song.tracks[0].pan < 0 && song.tracks[3].pan > 0, '4 flat melodic tracks fan across stereo');
   assert.deepEqual(Schema.validate(song), []);
@@ -74,8 +76,8 @@ test('16-track 40-voice uniform flat-pan score scales headroom and fans stereo',
   });
 
   Score.balanceEnsemble(song);
-  const levels = song.tracks.map((/** @type {any} */ t) => t.level);
-  const pans = song.tracks.map((/** @type {any} */ t) => t.pan);
+  const levels = song.tracks.map((/** @type {Player} */ t) => t.level);
+  const pans = song.tracks.map((/** @type {Player} */ t) => t.pan);
   assert.ok(levels.every((/** @type {number} */ l) => l >= 20 && l <= 30), 'levels scaled to 20..30: ' + levels.join(','));
   assert.ok(Math.min(...pans) <= -50, 'leftmost pan <= -50: ' + Math.min(...pans));
   assert.ok(Math.max(...pans) >= 50 || Math.abs(pans[15]) < Math.abs(pans[0]), 'right side fanned');
@@ -88,8 +90,8 @@ test('16-track 40-voice uniform flat-pan score scales headroom and fans stereo',
   Score.balanceEnsemble(song);
   assert.deepEqual(
     JSON.stringify({
-      levels: song.tracks.map((/** @type {any} */ t) => t.level),
-      pans: song.tracks.map((/** @type {any} */ t) => t.pan),
+      levels: song.tracks.map((/** @type {Player} */ t) => t.level),
+      pans: song.tracks.map((/** @type {Player} */ t) => t.pan),
     }),
     snap,
     'balanceEnsemble is idempotent'
@@ -109,7 +111,7 @@ test('preserves intentional panning and PAN lanes', () => {
     sections: [{ scene: 's1', bars: 1 }],
   });
   Score.balanceEnsemble(intentional);
-  assert.deepEqual(intentional.tracks.map((/** @type {any} */ t) => t.pan), [-40, 0, 0, 0]);
+  assert.deepEqual(intentional.tracks.map((/** @type {Player} */ t) => t.pan), [-40, 0, 0, 0]);
 
   const withLane = makeSong({
     tracks: [0, 1, 2, 3].map((i) => ({
@@ -128,7 +130,7 @@ test('preserves intentional panning and PAN lanes', () => {
     sections: [{ scene: 's1', bars: 1 }],
   });
   Score.balanceEnsemble(withLane);
-  assert.deepEqual(withLane.tracks.map((/** @type {any} */ t) => t.pan), [0, 0, 0, 0]);
+  assert.deepEqual(withLane.tracks.map((/** @type {Player} */ t) => t.pan), [0, 0, 0, 0]);
 });
 
 test('respects playsInto: counts routed voices in polyphony without touching follower track', () => {
@@ -203,7 +205,7 @@ test('dense choral score gets semicircular depth, cathedral VERBLAB, lifted send
   assert.ok(noTail.tracks[4].depth > noTail.tracks[7].depth, 'symmetric semicircular depth');
   assert.ok(noTail.buses[2].inserts[0].p[1] >= 70, 'VERBLAB decay upgraded to cathedral hall');
   assert.ok(noTail.buses[2].level >= 75, 'VERBLAB bus level lifted');
-  assert.ok(noTail.tracks.every((/** @type {any} */ t) => t.sends[2] >= 32 && t.sends[2] <= 44), 'depth-graded sends 32..44');
+  assert.ok(noTail.tracks.every((/** @type {Player} */ t) => Number(t.sends[2]) >= 32 && Number(t.sends[2]) <= 44), 'depth-graded sends 32..44');
   assert.ok(noTail.tracks[3].sends[2] > noTail.tracks[0].sends[2], 'center arc sends more into hall');
   assert.deepEqual(Schema.validate(noTail), []);
 
@@ -212,7 +214,7 @@ test('dense choral score gets semicircular depth, cathedral VERBLAB, lifted send
   Score.balanceEnsemble(withTail, { ringOut: true });
   assert.equal(withTail.sections.length, 2, 'appends ring-out tail section');
   const tailSec = withTail.sections[1];
-  const tailSc = withTail.scenes.find((/** @type {any} */ s) => s.id === tailSec.scene);
+  const tailSc = withTail.scenes.find((/** @type {{id:string}} */ s) => s.id === tailSec.scene);
   assert.equal(tailSc.name, 'REVERB TAIL');
   assert.ok(tailSec.bars >= 2 && tailSec.bars <= 4, 'tail is 2..4 bars: ' + tailSec.bars);
   assert.ok(tailSc.pats.every((/** @type {number} */ p) => p === -1), 'tail scene is silent');

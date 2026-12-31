@@ -71,7 +71,7 @@ struct Rig {
 };
 
 std::string songWith(const std::string& tracks, const std::string& extra = "") {
-    return "{\"v\":2,\"name\":\"T\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[" + tracks + "]" + extra + "}";
+    return "{\"v\":5,\"name\":\"T\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[" + tracks + "]" + extra + "}";
 }
 std::string tableOp(const std::string& fields) {
     return "{\"type\":\"TABLE\",\"level\":100,\"env\":{\"a\":1,\"d\":400,\"s\":100,\"r\":30}" + (fields.empty() ? "" : "," + fields) + "}";
@@ -266,8 +266,8 @@ int main(int argc, char** argv) {
     if (rest) {
         Rig rig(512);
         const std::string arp = "\"mangles\":[{\"type\":\"ARP\",\"on\":1,\"p\":{\"mode\":0,\"rate\":1,\"oct\":1,\"gate\":50}}]";
-        const std::string pat = ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[{\"s\":0,\"n\":60,\"l\":16,\"v\":100},{\"s\":0,\"n\":64,\"l\":16,\"v\":100},{\"s\":0,\"n\":67,\"l\":16,\"v\":100}]}],";
-        rig.studio.setSong(songWith("{\"name\":\"A\",\"mode\":0,\"level\":100,\"midiCh\":1,\"patch\":" + patchWith("{\"type\":\"OSC\",\"wave\":2}") + pat + arp + "}"));
+        const std::string pat = ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[{\"s\":0,\"n\":60,\"l\":16,\"v\":100},{\"s\":0,\"n\":64,\"l\":16,\"v\":100},{\"s\":0,\"n\":67,\"l\":16,\"v\":100}],";
+        rig.studio.setSong(songWith("{\"name\":\"A\",\"mode\":0,\"level\":100,\"midiCh\":1,\"patch\":" + patchWith("{\"type\":\"OSC\",\"wave\":2}") + pat + arp + "}]} "));
         rig.run(2);
         std::vector<NoteLogEntry> log;
         log.reserve(4096);
@@ -313,19 +313,18 @@ int main(int argc, char** argv) {
     if (rest) {
         Rig rig(512);
         // track 1: a C every bar through FOLLOW; track 2: a THEME; track 3: PROGRESSION from the song's chord track
-        const std::string patC = ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[{\"s\":0,\"n\":60,\"l\":2,\"v\":100}]}]";
-        const std::string t1 = "{\"name\":\"F\",\"mode\":1,\"level\":100,\"patch\":" + patchWith("{\"type\":\"OSC\",\"wave\":2}") + patC +
-                               ",\"mangles\":[{\"type\":\"FOLLOW\",\"on\":1,\"p\":{\"how\":0}}]}";
-        const std::string t2 = "{\"name\":\"T\",\"mode\":1,\"level\":100,\"patch\":" + patchWith("{\"type\":\"OSC\",\"wave\":2}") +
-                               ",\"mangles\":[{\"type\":\"THEME\",\"on\":1,\"p\":{\"text\":\"1...............\",\"note\":60,\"follow\":0}}]}";
-        const std::string t3 = "{\"name\":\"P\",\"mode\":1,\"level\":100,\"patch\":" + patchWith("{\"type\":\"OSC\",\"wave\":2}") +
-                               ",\"mangles\":[{\"type\":\"PROGRESSION\",\"on\":1,\"p\":{\"text\":\"SONG\",\"style\":0,\"low\":48}}]}";
-        // a version 2 song: the arrangement cut at bar 2 (where the lift starts), so the migration makes two sections,
-        // the second's scene on the lifted sequence; played as the song
-        std::string clips = ",\"clips\":[";
-        for (int t = 0; t < 3; ++t) clips += std::string(t ? "," : "") + "{\"t\":" + std::to_string(t) + ",\"bar\":0,\"p\":0,\"len\":2},{\"t\":" + std::to_string(t) + ",\"bar\":2,\"p\":0,\"len\":2}";
-        clips += "]";
-        const std::string liftSong = songWith(t1 + "," + t2 + "," + t3, ",\"prog\":{\"text\":\"i iv\",\"bars\":1,\"lift\":[{\"bar\":2,\"semis\":2}]}" + clips);
+        const auto part = [](const std::string& name, const std::string& notes, const std::string& mangle) {
+            return "{\"name\":\"" + name + "\",\"mode\":1,\"level\":100,\"follow\":\"OFF\",\"patch\":" + patchWith("{\"type\":\"OSC\",\"wave\":2}") +
+                   ",\"patterns\":[{\"len\":16,\"notes\":[" + notes + "],\"mangles\":[" + mangle + "]}]}";
+        };
+        const auto t1 = part("F", R"({"s":0,"n":60,"l":2,"v":100})", R"({"type":"FOLLOW","on":1,"p":{"how":0}})");
+        const auto t2 = part("T", "", R"({"type":"THEME","on":1,"p":{"text":"1...............","note":60,"follow":0}})");
+        const auto t3 = part("P", "", R"({"type":"PROGRESSION","on":1,"p":{"text":"SONG","style":0,"low":48}})");
+        const std::string liftSong = songWith(t1 + "," + t2 + "," + t3, R"(,"progs":[
+            {"id":"p1","chords":[{"deg":"i","q":"MIN","beats":4},{"deg":"iv","q":"MIN","beats":4}]},
+            {"id":"p2","chords":[{"deg":"i","q":"MIN","beats":4,"tr":2},{"deg":"iv","q":"MIN","beats":4,"tr":2}]}],
+            "scenes":[{"id":"a","pats":[0,0,0],"prog":"p1"},{"id":"b","pats":[0,0,0],"prog":"p2"}],
+            "sections":[{"scene":"a","bars":2},{"scene":"b","bars":2}])");
         rig.studio.setSong(liftSong);
         rig.studio.setTransport(1, 0, 0, 100);
         rig.run(2);
@@ -347,20 +346,20 @@ int main(int argc, char** argv) {
         const Song s = songFromJson(parsed(liftSong));
         check(s.sections.size() == 2 && chordAt(s, s.sections[0].scene, 0).root == 0 && chordAt(s, s.sections[0].scene, 4).root == 5 &&
               chordAt(s, s.sections[1].scene, 0).root == 2 && chordAt(s, s.sections[1].scene, 4).root == 7,
-              "the migration: the lift is a lifted sequence under the sections from its bar");
+              "the second section plays the lifted sequence");
     }
 
     // ---------------------------------------------------------------- three inserts in series
     if (rest) {
-        // the track dry, then through GATE > CHOPPER > FILTER in the engine; the same three run by hand in that order
+        // the track dry, then through FUZZLAB > LIMITLAB > FILTERLAB in the engine; the same three run by hand in that order
         // on the dry track must match it, and the other order must not
         const std::string pat = ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[{\"s\":0,\"n\":48,\"l\":16,\"v\":100},{\"s\":0,\"n\":55,\"l\":16,\"v\":100}]}]";
-        const std::string ins = ",\"inserts\":[{\"type\":\"TRANCE GATE\",\"p\":[0,100,10,0],\"steps\":21845,\"mix\":100},"
-                                "{\"type\":\"CHOPPER\",\"p\":[1,100,50,30],\"mix\":100},{\"type\":\"FILTER\",\"p\":[40,60,50,2],\"mix\":100,\"mode\":0}]";
+        const std::string ins = ",\"inserts\":[{\"type\":\"FUZZLAB\",\"p\":[0,100,10,0],\"steps\":21845,\"mix\":100},"
+                                "{\"type\":\"LIMITLAB\",\"p\":[1,100,50,30],\"mix\":100},{\"type\":\"FILTERLAB\",\"p\":[40,60,50,2],\"mix\":100,\"mode\":0}]";
         auto play = [&](const std::string& extra, std::vector<float>& L, std::vector<float>& R) {
             Rig rig(512);
             rig.studio.setSong(songWith("{\"name\":\"A\",\"mode\":0,\"level\":100,\"pan\":0,\"patch\":" + patchWith("{\"type\":\"OSC\",\"wave\":2,\"unison\":1}") + pat + extra + "}",
-                                        ",\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]"));
+                                        ",\"buses\":[]"));
             rig.run(2);
             rig.studio.command({ Command::Play });
             for (int b = 0; b < 200; ++b) {
@@ -372,11 +371,17 @@ int main(int argc, char** argv) {
         };
         std::vector<float> dL, dR, wL, wR;
         play("", dL, dR);
-        const Song s = play(ins, wL, wR);
+        Song s = play(ins, wL, wR);
         auto byHand = [&](std::initializer_list<int> order) {
             std::vector<float> L = dL, R = dR;
             InsertProc p[3];
-            for (auto& q : p) q.prepare(SR);
+            for (int k : order) {
+                auto& slot = s.tracks[0].inserts[k];
+                p[k].prepare(SR);
+                p[k].provisionPack(slot.type);
+                p[k].provisionMicro(slot, s);
+                p[k].provisionSteps(slot);
+            }
             for (int b = -2; b < 0; ++b) { // the two blocks before PLAY: silence, the free clock (the inserts fade in)
                 std::vector<float> zl(512, 0.f), zr(512, 0.f);
                 Clock clk;
@@ -399,12 +404,8 @@ int main(int argc, char** argv) {
         const double inOrder = byHand({ 0, 1, 2 }), reversed = byHand({ 2, 1, 0 });
         double dry = 0;
         for (size_t i = 0; i < dL.size(); ++i) dry = std::max(dry, double(std::fabs(dL[i] - wL[i])));
-        std::printf("     3 inserts: off the hand-run GATE>CHOPPER>FILTER by %.2g, off FILTER>CHOPPER>GATE by %.2g, off dry by %.2g\n", inOrder, reversed, dry);
-        check(s.tracks[0].inserts.size() == 3 && inOrder < 0.02 && reversed > 0.3 && dry > 1e-2, "three inserts run in series, in their order (a gate, a chopper, a filter)");
-        // an old song's single insert is the first of the list; an OFF one is none
-        const Song o = songFromJson(parsed(songWith("{\"name\":\"A\",\"insert\":{\"type\":\"FUZZLAB\",\"p\":[60,50,50,50],\"mix\":80}},{\"name\":\"B\",\"insert\":{\"type\":\"OFF\"}}")));
-        check(o.tracks[0].inserts.size() == 1 && o.tracks[0].inserts[0].type == INS_FUZZLAB && o.tracks[0].inserts[0].mix == 80 && o.tracks[1].inserts.size() == 0,
-              "an old song's single insert loads as the first of three (an OFF one as none)");
+        std::printf("     3 inserts: off the hand-run FUZZLAB>LIMITLAB>FILTERLAB by %.2g, off FILTERLAB>LIMITLAB>FUZZLAB by %.2g, off dry by %.2g\n", inOrder, reversed, dry);
+        check(s.tracks[0].inserts.size() == 3 && inOrder < 0.02 && reversed > 0.3 && dry > 1e-2, "three inserts run in series, in their order (drive, dynamics, filter)");
     }
 
     // ---------------------------------------------------------------- every perform control moves the sound
@@ -477,8 +478,8 @@ int main(int argc, char** argv) {
                 if (trackEnergy / double(L0.size()) < 1e-6) continue; // the track plays nothing in its first bar
                 for (const auto& p : params) {
                     if (std::string(p.k).rfind("send", 0) == 0) { // a send needs an effect that returns
-                        const Json& fx = song["fx"][size_t(p.k[4] - 'A')];
-                        if (fx["type"].str("OFF") == "OFF" || fx["ret"].num(0) < 5) continue;
+                        const Json& bus = song["buses"][size_t(p.k[4] - 'A')];
+                        if (bus["inserts"].size() == 0 || bus["level"].num(80) < 5) continue;
                     }
                     std::vector<float> La, Ra, Lb, Rb;
                     render(p.k, p.lo, La, Ra);

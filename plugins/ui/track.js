@@ -75,6 +75,7 @@ function compact() {
         min<0?String(Math.round(v)):pg.text(i,(v-min)/(max-min)),
       set:v=>pg.turn(i,from(v))});
     el.param=i;
+    if (field!=null) el.dataset.param=String(field);
     redraw.set(i,()=>el.sees?.(value()));
     return el;
   });
@@ -85,6 +86,13 @@ function compact() {
 function surface(art,list) {
   const tr=pg.song.tracks[0], p=tr.patch, pictures=root.S88SurfacePictures;
   const source=root.S88.layers(p)[0];
+  const id=about.info[pg.program]?.body;
+  const photo=about.id==='model' && root.S88ModelPictures.photo(id?{instrument:id}:source,p);
+  panel.classList.toggle('has-body',!!photo);
+  if(photo) {
+    art.replaceChildren(root.S88ModelPictures.portrait(photo,about.presets[pg.program] || about.name,list));
+    return;
+  }
   const model=about.id==='model' && source && pictures.modelPic(source,p);
   if(model) { art.replaceChildren(model); return; }
   const fields=list.map((_,i)=>pg.sets(i)[0]?.path.at(-1));
@@ -117,7 +125,7 @@ function surface(art,list) {
 function opened() {
   const tr=pg.song.tracks[0], info=about.info[pg.program];
   redraw.clear();
-  const picture=h('div',{class:'sound-art'},info?.picture?h('img',{src:info.picture,alt:''}):null,
+  const picture=h('div',{class:'sound-art'},info?.picture?h('img',{src:info.picture,alt:'',loading:'lazy'}):null,
     h('strong',null,info?.group));
   const size=grid?tr.inserts.length*9:Math.min(8,about.params.length);
   const main=!grid && about.id!=='clockwork';
@@ -131,6 +139,8 @@ function opened() {
   const strip=h('div',{class:'strip',role:'group','aria-label':about.name},list);
   panel.replaceChildren(picture,strip);
   if(grid) {
+    /** @param {string} type @param {number} k */
+    const detailAddress=(type,k)=>type==='LOOPLAB' && k<52 || type==='FUZZLAB' && k===157 || type==='DELAYLAB' && k>=213 && k<229;
     const select=document.createElement('select');
     select.setAttribute('aria-label',msg('plugin-add-effect'));
     about.presets.forEach((name,i)=>select.add(new Option(name,String(i))));
@@ -153,7 +163,7 @@ function opened() {
           if(q.sets[0]?.path[3]!==id) continue;
           const k=q.slot??-1;
           const d=about.sheet.effects?.[x.type]?.find(v=>v.slot===k) || q;
-          if(k>=6 && k!==8 && x.type!=='LOOPLAB' && !(x.type==='FUZZLAB'&&k===157)) continue;
+          if(k>=6 && k!==8 && !detailAddress(x.type,k)) continue;
           const move=d.sets[0], v=Number(pg.p[i]);
           if(!move) continue;
           if(k<0) {
@@ -215,11 +225,12 @@ function opened() {
     for(const [i,x] of tr.inserts.entries()) {
       const row=strip.children[i*10];
       if(!row) continue;
+      if(x.type==='DELAYLAB' && x.p.length===213) x.p.push(...Array(16).fill(0));
       const more=h('details',null,h('summary',null,msg('plugin-more')));
       for(const q of about.sheet.effects?.[x.type] || []) {
         const k=q.slot, move=q.sets[0];
         if(k==null || k<6 || k===8 || !move || x.p[k]==null) continue;
-        if(x.type==='LOOPLAB' || (x.type==='FUZZLAB' && k===157)) {
+        if(detailAddress(x.type,k)) {
           const index=about.params.findIndex(v=>v.slot===k && v.sets[0]?.path[3]===x.slotId);
           if(index>=0) more.append(slider(index));
           continue;

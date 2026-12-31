@@ -10,7 +10,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..'), ui = f => join(root, 'ui', f), require = createRequire(import.meta.url);
+const root = join(dirname(fileURLToPath(import.meta.url)), '..'), ui = (/** @type {string} */ f) => join(root, 'ui', f), require = createRequire(import.meta.url);
 const ctx = vm.createContext({ console, setTimeout, clearTimeout, performance,
   S88L10n: require(ui('lib/l10n/index.js')) });
 ctx.window = ctx;
@@ -21,12 +21,13 @@ const S88Engine = require(base + '.js'), wasmBinary = readFileSync(base + '.wasm
 
 async function engine() {
   const m = await S88Engine({ wasmBinary, print() {}, printErr() {} });
-  const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
+  const str = (/** @type {string} */ s) => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(SR, N);
   const tw = readFileSync(ui('tables.wav')), tj = str(readFileSync(ui('tables.json'), 'utf8')), pt = m._malloc(tw.length);
   m.HEAPU8.set(tw, pt); m._s88_load_tables(tj, pt, tw.length); m._free(tj); m._free(pt);
+  /** @param {string} cmd @param {...unknown} args */
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)), r = m.UTF8ToString(m._s88_call(a, b)); m._free(a); m._free(b); return JSON.parse(r); };
-  const render = secs => {
+  const render = (/** @type {number} */ secs) => {
     const n = Math.ceil(secs * SR / N), L = new Float32Array(n * N), R = new Float32Array(n * N);
     for (let k = 0; k < n; ++k) { m._s88_process(N); L.set(m.HEAPF32.subarray(m._s88_out_left() >> 2, (m._s88_out_left() >> 2) + N), k * N); R.set(m.HEAPF32.subarray(m._s88_out_right() >> 2, (m._s88_out_right() >> 2) + N), k * N); }
     return { L, R };
@@ -35,7 +36,7 @@ async function engine() {
 }
 const start = async s => { const e = await engine(); assert.equal(e.call('setSong', JSON.stringify(D.song(s))), true); e.call('transport', { mode: 'PATTERN' }); e.call('play'); e.call('noteOn', 0, D.root(s), 100); return e; };
 const look = ({ L, R }) => { let peak = 0, sum = 0, dc = 0, bad = 0; for (const b of [L, R]) for (const x of b) { if (!Number.isFinite(x)) ++bad; peak = Math.max(peak, Math.abs(x)); sum += x * x; dc += x; } const n = 2 * L.length; return { peak, rms: Math.sqrt(sum / n), dc: dc / n, bad }; };
-const db = x => 20 * Math.log10(Math.max(1e-9, x)), plain = o => D.state({ space: 0, level: 80, voices: [{ level: 70 }, { level: 0 }, { level: 0 }, { level: 0 }], ...o });
+const db = x => 20 * Math.log10(Math.max(1e-9, x)), plain = (o={}) => D.state({ space: 0, level: 80, voices: [{ level: 70 }, { level: 0 }, { level: 0 }, { level: 0 }], ...o });
 // as loud as it seems (BS.1770's weighting)
 const weigh = x => [[1.53512485958697, -2.69169618940638, 1.19839281085285, -1.69065929318241, 0.73248077421585], [1, -2, 1, -1.99004745483398, 0.99007225036621]].reduce((a, [b0, b1, b2, a1, a2]) => { let p = 0, q = 0; return a.map(v => { const o = b0 * v + p; p = b1 * v - a1 * o + q; q = b2 * v - a2 * o; return o; }); }, x);
 const loud = ({ L, R }) => { let s = 0; for (const b of [weigh(L), weigh(R)]) for (const x of b) s += x * x; return -0.691 + 10 * Math.log10(s / L.length + 1e-12); };
@@ -232,4 +233,25 @@ test('as many effects as there is room for: the engine takes the memory, new and
     for (let i = 0; i < 16; ++i) { assert.ok(D.addInsert(s, type, i < 8 ? 1 : 2)); tell(); const a = look(e.render(0.1)); assert.equal(a.bad, 0); assert.ok(a.peak > 0.001, type + ' ' + (i + 1) + ': it went silent'); }
     const n = await start(s); n.render(1); assert.ok(look(n.render(0.5)).peak > 0.001, type + ': silent as a new song');
   }
+});
+
+test('Drone Lab passes the last DelayLab tap color through to playback', async () => {
+  const levels = [];
+  for (const TAPCOLOUR16 of [0, 17]) {
+    const s = plain(), x = D.addInsert(s, 'DELAYLAB', 2, { mix: 100 });
+    D.through(s, x);
+    const fields = M.LABS.DELAYLAB.fields;
+    for (const [id, value] of Object.entries({ KIND1: 0, KIND16: 100, POS16: 10, VOL16: 100, TAPCOLOUR16 })) {
+      const k = fields.findIndex((/** @type {string[]} */ f) => f[0] === id);
+      assert.ok(k >= 0, id);
+      x.p[k] = value;
+    }
+    assert.equal(JSON.parse(D.spec(s)).inserts[0].p.at(-1), TAPCOLOUR16);
+    const e = await start(s);
+    e.render(1);
+    const audio = e.render(1);
+    assert.equal(look(audio).bad, 0);
+    levels.push(loud(audio));
+  }
+  assert.ok(Number(levels[0]) > Number(levels[1]), String(levels));
 });

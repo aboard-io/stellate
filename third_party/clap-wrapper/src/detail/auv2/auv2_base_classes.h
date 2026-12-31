@@ -31,6 +31,7 @@
 #include "scheduled.h"
 #include "../../../../../plugins/AudioUnit.h"
 #include <thread>
+#include <utility>
 #include "parameter.h"
 #include "detail/shared/fixedqueue.h"
 #include "detail/shared/spinlock.h"
@@ -365,6 +366,12 @@ class WrapAsAUV2 : public ausdk::AUBase,
   explicit WrapAsAUV2(const std::string &clapname, const std::string &clapid, int idx,
                       AudioComponentInstance ci);
   virtual ~WrapAsAUV2();
+
+  static OSStatus openUnit(void *self, AudioComponentInstance instance);
+  static OSStatus closeUnit(void *self);
+  OSStatus AddPropertyListener(AudioUnitPropertyID, AudioUnitPropertyListenerProc, void *) override;
+  OSStatus RemovePropertyListener(AudioUnitPropertyID, AudioUnitPropertyListenerProc, void *, bool) override;
+  void PropertyChanged(AudioUnitPropertyID, AudioUnitScope, AudioUnitElement) override;
 
  protected:
   void PostConstructor() override;
@@ -838,14 +845,49 @@ class WrapAsAUV2 : public ausdk::AUBase,
 
   // --------------- internals
 
-  /// Shares the SDK's non-realtime entry lock with idle callbacks and the Cocoa editor.
-  std::shared_ptr<ausdk::AUMutex> _mainThreadMutex = std::make_shared<ausdk::AUMutex>();
+  // The SDK serializes registration changes. A snapshot can outlive removal,
+  // so cancel that particular registration even if the same tuple is re-added.
+  struct Registration : PropertyListener
+  {
+    std::atomic_bool live{true};
+  };
+  using Registrations = std::vector<std::shared_ptr<Registration>>;
+  Registrations _listeners;
+  struct Notification
+  {
+    AudioUnitEvent event{};
+    Registrations listeners;
+    const std::atomic_uint64_t *writes = nullptr;
+    uint64_t version = 0;
+  };
+
+  // AUEntryGuard uses the virtual lock operations for the entire SDK call.
+  // Keep the instance alive through the last listener, including nested entries.
+  struct EntryMutex final : ausdk::AUMutex
+  {
+    void lock() override;
+    bool try_lock() noexcept override;
+    void unlock() noexcept override;
+    std::weak_ptr<void> lifetime;
+    std::atomic_bool published{false};
+    std::atomic_bool closed{false};
+    std::vector<Notification> pending;
+
+   private:
+    unsigned depth = 0;
+    std::shared_ptr<void> active;
+  };
+  std::shared_ptr<EntryMutex> _mainThreadMutex = std::make_shared<EntryMutex>();
+  std::shared_ptr<void> _owner;
+  void queueProperty(AudioUnitPropertyID, AudioUnitScope, AudioUnitElement);
+  void queueParameter(AudioUnitEventType type, AudioUnitParameterID id, bool rescan = false);
+  // Fixed before publishing the AU. SetParameter must never lock or allocate.
+  std::map<AudioUnitParameterID, std::atomic_uint64_t> _hostWrites;
 
   // the wrapped CLAP:
   std::string _clapname;
   std::string _clapid;
   int _idx;
-  os::State _os_attached;
 
   const clap_plugin_descriptor_t *_desc{nullptr};
   std::shared_ptr<Clap::Plugin> _plugin = nullptr;
@@ -1003,10 +1045,18 @@ class WrapAsAUV2 : public ausdk::AUBase,
   // nothing is pending.
   std::atomic<uint32_t> _requestedUISize = 0;
 
-  // set by param_rescan(), serviced in onIdle() by announceRescan()
-  void announceRescan();
-  std::atomic<clap_param_rescan_flags> _pendingRescan = 0;
-  std::recursive_mutex _announceMutex;
+  enum class Load { none, factory, restore };
+  Load _load = Load::none;
+  struct Loading
+  {
+    Load &slot;
+    Load previous;
+    Loading(Load &current, Load kind) : slot(current), previous(std::exchange(current, kind)) {}
+    ~Loading() { slot = previous; }
+  };
+  std::atomic_bool _renderErrorChanged{false};
+  std::atomic_bool _tailChanged{false};
+  bool _heldClassInfo = false;
 
   // set by mark_dirty(), serviced in onIdle()
   std::atomic_bool _requestMarkDirty = false;

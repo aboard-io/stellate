@@ -88,35 +88,6 @@
    * }} MutableLayoutNode
    */
 
-  /** @type {Readonly<Record<string, string>>} */
-  const FALLBACK_LABELS = {
-    'spl-builder-title': 'SPL App Builder',
-    'spl-builder-mode-design': 'Design',
-    'spl-builder-mode-split': 'Split',
-    'spl-builder-mode-code': 'Code',
-    'spl-builder-mode-run': 'Run',
-    'spl-builder-tab-controls': 'Controls',
-    'spl-builder-tab-instruments': 'Instruments',
-    'spl-builder-tab-effects': 'Effects',
-    'spl-builder-tab-visuals': 'Visuals',
-    'spl-builder-tab-kits': '25 Kits',
-    'spl-builder-tab-starters': 'Starters',
-    'spl-builder-ins-props': 'Props',
-    'spl-builder-ins-sound': 'Sound & FX',
-    'spl-builder-ins-rules': 'Rules',
-    'spl-builder-ins-llm': 'LLM',
-    'spl-builder-copy-llm': 'Copy LLM Brief',
-    'spl-builder-apply-spl': 'Apply SPL',
-    'spl-builder-drop-hint': 'Drag any control, instrument, or Effect Lab here',
-    'spl-builder-play': 'Play',
-    'spl-builder-stop': 'Stop',
-    'spl-builder-undo': 'Undo',
-    'spl-builder-redo': 'Redo',
-    'spl-builder-export-spl': 'Export app.spl',
-    'spl-builder-export-json': 'Export app.json',
-    'spl-builder-export-bundle': 'Export Bundle',
-  };
-
   /**
    * @param {Translator | undefined} customT
    * @returns {Translator}
@@ -135,7 +106,7 @@
           if (typeof res === 'string' && res && res !== key) return res;
         }
       }
-      return FALLBACK_LABELS[key] || key;
+      return key;
     };
   }
 
@@ -261,7 +232,7 @@
       svgEl('line', { x1: 12, y1: 52, x2: 188, y2: 52, stroke: 'var(--pl-line)', 'stroke-width': 2 }),
       svgEl('path', { d: 'M32 14 Q62 52 86 24 Q112 52 138 34 Q158 52 174 44', fill: 'none', stroke: 'var(--pl-up)', 'stroke-width': 1.8, 'stroke-dasharray': '3 3' }),
       svgEl('circle', { cx: 86, cy: 24, r: 6, fill: 'var(--pl-up)' }),
-      svgEl('text', { x: 10, y: 12, fill: 'var(--pl-up)', 'font-size': 8, 'font-family': 'ui-monospace, Menlo, monospace' }, String(scene || 'drop').toUpperCase()),
+      svgEl('text', { x: 10, y: 12, fill: 'var(--pl-up)', 'font-size': 8, 'font-family': 'ui-monospace, Menlo, monospace' }, scene),
     );
   }
 
@@ -342,26 +313,38 @@
     const opts = options;
     const kit = opts.splKit;
     const t = makeT(opts.t);
-    const source = opts.palette;
-    /** @param {string} value @param {string} fallback */
-    function translated(value, fallback) {
-      return value.startsWith('spl-') ? fallback : value;
-    }
     /** @type {SdkPalette} */
-    const palette = {
-      labs: source?.labs ?? [],
-      kits: source?.kits.map(k => ({ ...k, about: translated(t('spl-builder-kit-' + k.id), k.about) })) ?? [],
-      components: source?.components.map(c => ({
-        ...c,
-        label: translated(t('spl-builder-component-' + c.id.replaceAll('_', '-')), c.label),
-        summary: translated(t('spl-app-doc-' + c.splFn.replaceAll('_', '-')), c.summary),
-      })) ?? [],
-      templates: source?.templates.map(item => ({
-        ...item,
-        name: translated(t('spl-app-starter-' + item.id + '-name'), item.name),
-        about: translated(t('spl-app-starter-' + item.id + '-about'), item.about),
-      })) ?? [],
+    const palette = opts.palette ?? { kits: [], components: [], templates: [], labs: [] };
+    // These are state values, preset choices and SPL tokens. Only translate their captions.
+    /** @type {Readonly<Record<string, string>>} */
+    const captions = {
+      treble: 'score-clef-treble', bass: 'score-clef-bass', grand: 'spl-caption-grand',
+      instrument: 'mfr-instrument', daw: 'spl-caption-daw', minimal: 'spl-caption-minimal',
+      factory: 'spl-builder-instrument-factory', model: 'spl-builder-physical-model',
+      rack: 'spl-builder-modular-rack', synth: 'folder-synth',
+      Warm: 'spl-caption-warm', Bright: 'tree-bright', Dark: 'spl-caption-dark',
+      Bell: 'spl-caption-bell-resonator', Native: 'spl-caption-native', Tube: 'tree-tube',
+      Bar: 'spl-caption-bar', Room: 'deck-room', Plate: 'spl-caption-plate', None: 'settings-none',
+      'Euclid 5/16': 'spl-caption-five', 'Euclid 7/16': 'spl-caption-seven', 'Acid Slide': 'spl-caption-slide',
+      drop: 'spl-caption-drop', orbit: 'spl-caption-orbit', pendulum: 'spl-caption-pendulum',
+      mallet: 'tree-mallet', bar: 'spl-caption-bar', air: 'tree-air', bow: 'tree-bow',
+      'plate.free': 'spl-caption-plate', room: 'deck-room', drum: 'tree-drum', body: 'model-lab-body',
     };
+    /** @param {string} value */
+    function caption(value) {
+      if (!Object.hasOwn(captions, value)) return value;
+      const key = captions[value];
+      return key ? t(key) : value;
+    }
+    /** @param {MutableVoice} voice */
+    function voiceName(voice) {
+      if (voice.name) return voice.name;
+      if (voice.kind === 'factory') return t('spl-default-factory-voice');
+      if (voice.kind === 'model') return t('spl-default-physical-voice');
+      return caption(voice.kind);
+    }
+    /** @param {string} kind */
+    const component = kind => palette.components.find(c => c.id === kind)?.label ?? kind;
 
     if (!kit || typeof kit.blueprintToSpl !== 'function' || typeof kit.parseSplApp !== 'function') {
       throw new Error('S88SplBuilder.mount requires options.splKit exports from kits/spl-kit/builder.mjs.');
@@ -382,7 +365,7 @@
       initialBp = cloneBlueprint(palette.templates[0].blueprint);
     }
     if (!initialBp) {
-      initialBp = cloneBlueprint(kit.normalizeBlueprint({ kind: 'app', meta: { id: 'my-spl-app', title: 'My SPL App' }, layout: { kind: 'col', items: [] } }));
+      initialBp = cloneBlueprint(kit.normalizeBlueprint({ kind: 'app', meta: { id: 'my-spl-app', title: t('spl-builder-new-app') }, layout: { kind: 'col', items: [] } }));
     }
 
     /** @type {MutableBlueprint} */
@@ -527,7 +510,7 @@
       if (Object.prototype.hasOwnProperty.call(bp.state, key)) {
         bp.state = { ...bp.state, [key]: val };
       }
-      logAction(`state.${key} = ${JSON.stringify(val)}`);
+      logAction(t('spl-builder-state', { key, value: JSON.stringify(val) }));
       if (!inRule) {
         inRule = true;
         try {
@@ -667,7 +650,7 @@
         items.push(nodeCopy);
         next.layout = { kind: 'col', items };
       }
-      statusText = t('spl-builder-added-kind', { name: nodeCopy.kind });
+      statusText = t('spl-builder-added-kind', { name: component(nodeCopy.kind) });
       pushHistory(next);
     }
 
@@ -749,6 +732,7 @@
       const k = node.kind;
       if (k === 'slider') {
         const key = node.key || 'amount';
+        const label = node.label || t('tx-param-amount');
         const rawCur = runtimeState[key];
         const val = typeof rawCur === 'number' ? rawCur : Number(node.value ?? 50);
         const out = el('span', { style: 'font-family:var(--ab-mono);font-size:11px;text-align:right' }, Math.round(val));
@@ -758,7 +742,7 @@
           max: node.max ?? 100,
           step: node.step ?? 1,
           value: val,
-          'aria-label': node.label || key,
+          'aria-label': label,
           onInput(e) {
             if (!(e.target instanceof HTMLInputElement)) return;
             const n = Number(e.target.value);
@@ -766,7 +750,7 @@
             setStateValue(key, n);
           },
         });
-        return el('div', { class: 's88-ab-slider-row' }, el('span', null, node.label || key), input, out);
+        return el('div', { class: 's88-ab-slider-row' }, el('span', null, label), input, out);
       }
       if (k === 'choice' || k === 'picker') {
         const key = node.key || 'mode';
@@ -774,24 +758,24 @@
         const cur = String(runtimeState[key] ?? node.value ?? options[0] ?? '');
         if (k === 'choice') {
           return el('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex-wrap:wrap' },
-            el('span', { style: 'font-weight:600;font-size:12px' }, node.label || key),
+            el('span', { style: 'font-weight:600;font-size:12px' }, node.label || t('tx-param-mode')),
             el('div', { class: 'pl-seg' },
               options.map(opt => el('button', {
                 type: 'button',
                 'aria-pressed': String(cur === opt),
                 onClick(e) { e.stopPropagation(); setStateValue(key, opt); render(); },
-              }, opt)),
+              }, caption(opt))),
             ),
           );
         }
         return el('label', { style: 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;font-weight:600' },
-          node.label || key,
+          node.label || t('tx-fam-choice'),
           el('select', {
             class: 'pl-pick',
             onChange(e) {
               if (e.target instanceof HTMLSelectElement) setStateValue(key, e.target.value);
             },
-          }, options.map(opt => el('option', { value: opt, selected: opt === cur }, opt))),
+          }, options.map(opt => el('option', { value: opt, selected: opt === cur }, caption(opt)))),
         );
       }
       if (k === 'toggle') {
@@ -802,12 +786,12 @@
           class: `pl-b ${on ? 'pl-primary' : ''}`,
           'aria-pressed': String(on),
           onClick(e) { e.stopPropagation(); setStateValue(key, !on); render(); },
-        }, `${node.label || key}: ${on ? t('spl-builder-on') : t('spl-builder-off')}`);
+        }, t('spl-builder-toggle', { name: node.label || t('io-active'), state: on ? 'on' : 'off' }));
       }
       if (k === 'field') {
         const key = node.key || 'text';
         return el('div', { class: 's88-ab-field' },
-          el('label', null, node.label || key),
+          el('label', null, node.label || t('spl-builder-text')),
           el('input', {
             type: 'text',
             value: String(runtimeState[key] ?? node.value ?? ''),
@@ -852,16 +836,16 @@
         const keys = [];
         for (let i = 0; i < octs * 12 && low + i <= 127; i++) {
           const midi = low + i;
-          const label = names[midi % 12] || 'C';
+          const pitch = names[midi % 12] || 'C';
           keys.push(el('button', {
             type: 'button',
-            class: label.includes('#') ? 'is-sharp' : '',
-            'aria-label': `${label}${Math.floor(midi / 12) - 1}`,
+            class: pitch.includes('#') ? 'is-sharp' : '',
+            'aria-label': `${pitch}${Math.floor(midi / 12) - 1}`,
             onClick(e) {
               e.stopPropagation();
               fireAction({ do: 'note', voiceId: bp.voices[0]?.id || 'main', midi, vel: 100 });
             },
-          }, label));
+          }, pitch));
         }
         return el('div', null,
           el('div', { class: 's88-ab-preview-meta', style: 'margin-bottom:4px' }, node.label || t('spl-builder-keys')),
@@ -903,7 +887,7 @@
           },
         }, puck);
         return el('div', null,
-          el('div', { class: 's88-ab-preview-meta', style: 'margin-bottom:4px' }, `${node.label || t('spl-builder-xy-pad')} (${xKey} / ${yKey})`),
+          el('div', { class: 's88-ab-preview-meta', style: 'margin-bottom:4px' }, t('spl-builder-axes', { name: node.label || t('spl-builder-xy-pad'), x: xKey, y: yKey })),
           pad,
         );
       }
@@ -919,14 +903,14 @@
       }
       if (k === 'view_lab') {
         return el('div', null,
-          el('div', { class: 's88-ab-preview-title' }, node.title || node.lab || t('spl-builder-effect-lab')),
+          el('div', { class: 's88-ab-preview-title' }, node.title || t('spl-builder-effect-lab')),
           makeLabGraphic(node.lab || 'VERBLAB'),
         );
       }
       if (k === 'view_score') {
         return el('div', null,
           el('div', { class: 's88-ab-preview-title' }, node.title || t('spl-builder-smufl-score')),
-          makeScoreGraphic(t, node.clef || 'treble', node.bars || 4),
+          makeScoreGraphic(t, caption(node.clef || 'treble'), node.bars || 4),
         );
       }
       if (k === 'view_fifths') {
@@ -945,18 +929,18 @@
             const hits = bp.rules.filter(r => r.on === 'impact');
             if (hits.length) hits.forEach(r => fireAction(r.action));
             else fireAction({ do: 'note', voiceId: bp.voices[0]?.id || 'main', midi: 64, vel: 108 });
-            logAction(t('spl-builder-impact', { scene }));
+            logAction(t('spl-builder-impact', { scene: caption(scene) }));
           },
         },
           el('span', { class: 's88-ab-preview-title' }, node.title || t('spl-builder-physics-stage-label')),
-          makePhysicsGraphic(t, scene),
+          makePhysicsGraphic(t, caption(scene)),
         );
       }
       if (k === 'view_factory') {
         const v = bp.voices.find(x => x.id === node.voiceId) || bp.voices[0];
         const detail = v && v.kind === 'factory'
-          ? `${v.voiceA} + ${v.voiceB} · ${v.resonator}`
-          : (v ? v.name : t('spl-builder-bind-a-factory-voice'));
+          ? t('spl-builder-blend-detail', { a: v.voiceA, b: v.voiceB === 'None' ? t('settings-none') : v.voiceB, resonator: caption(v.resonator) })
+          : (v ? voiceName(v) : t('spl-builder-bind-a-factory-voice'));
         return el('div', null,
           el('div', { class: 's88-ab-preview-title' }, node.title || t('spl-builder-instrument-factory')),
           el('div', { class: 's88-ab-preview-meta' }, detail),
@@ -965,7 +949,7 @@
       if (k === 'view_model') {
         const v = bp.voices.find(x => x.id === node.voiceId) || bp.voices[0];
         const detail = v && v.kind === 'model'
-          ? `${v.exciter} → ${v.body} → ${v.radiator}`
+          ? t('spl-builder-model-detail', { exciter: caption(v.exciter), body: caption(v.body), radiator: caption(v.radiator) })
           : t('spl-builder-exciter-body-radiator');
         return el('div', null,
           el('div', { class: 's88-ab-preview-title' }, node.title || t('spl-builder-physical-model')),
@@ -1002,26 +986,28 @@
         );
       }
       if (k === 'view_mixer') {
+        /** @type {MutableVoice[]} */
         const voices = bp.voices.length ? bp.voices : [{ kind: 'synth', id: 'main', name: t('spl-builder-main'), preset: 'Tine piano, FM', cutoff: 70, res: 20, drive: 0 }];
         return el('div', null,
           el('div', { class: 's88-ab-preview-title' }, node.title || t('spl-builder-mixer')),
           el('div', { class: 's88-ab-mixer' },
             voices.map(v => {
+              const name = voiceName(v);
               const lk = `mix_${v.id}`;
               const lv = typeof runtimeState[lk] === 'number' ? runtimeState[lk] : 82;
               return el('div', { class: 's88-ab-strip' },
-                el('strong', null, v.name.slice(0, 10)),
+                el('strong', null, name.slice(0, 10)),
                 el('input', {
                   type: 'range',
                   min: 0,
                   max: 100,
                   value: lv,
-                  'aria-label': t('spl-builder-level', { name: v.name }),
+                  'aria-label': t('spl-builder-level', { name }),
                   onInput(e) {
                     if (e.target instanceof HTMLInputElement) setStateValue(lk, Number(e.target.value));
                   },
                 }),
-                el('span', { class: 's88-ab-preview-meta' }, `${Math.round(Number(lv))}%`),
+                el('span', { class: 's88-ab-preview-meta' }, t('compose-slider-percent', { value: Math.round(Number(lv)) })),
               );
             }),
           ),
@@ -1056,12 +1042,13 @@
       if (k === 'view_transport') {
         const bpm = Number(runtimeState['bpm'] ?? node.bpm) || 112;
         return el('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex-wrap:wrap' },
+          el('span', { class: 's88-ab-preview-title' }, node.title || t('spl-default-transport')),
           el('button', {
             type: 'button',
             class: `pl-b ${playing ? 'pl-danger' : 'pl-primary'}`,
             onClick(e) { e.stopPropagation(); fireAction(playing ? { do: 'stop' } : { do: 'play', bpm }); },
           }, playing ? t('spl-builder-stop') : t('spl-builder-play')),
-          el('span', { class: 's88-ab-preview-meta' }, `${bpm} BPM`),
+          el('span', { class: 's88-ab-preview-meta' }, t('app-bpm', { n: bpm })),
           interactive ? el('input', {
             type: 'number',
             'aria-label': t('spl-builder-tempo'), value: bpm,
@@ -1082,7 +1069,7 @@
             type: 'button',
             class: 'pl-b',
             onClick(e) { e.stopPropagation(); handleExport(f); },
-          }, f.toUpperCase())),
+          }, f === 'app' ? t('spl-builder-export-bundle') : f.toUpperCase())),
         );
       }
       return el('div', null,
@@ -1150,7 +1137,7 @@
                 activeTabs.set(tk, i);
                 render();
               },
-            }, tab.label)),
+            }, tab.label || t('spl-builder-tab-number', { n: i + 1 }))),
           ),
           activeTab ? renderNode(activeTab.body, [...path, 'tabs', curIdx, 'body'], interactive) : null,
         );
@@ -1184,7 +1171,7 @@
         el('div', { class: 's88-ab-node-head' },
           el('button', { type: 'button', class: 'pl-b', 'aria-pressed': String(isSelected),
             onClick(e) { e.stopPropagation(); selectedPath = path; inspectorTab = 'props'; render(); },
-          }, node.kind),
+          }, component(node.kind)),
           path.length > 0 ? el('div', { class: 's88-ab-node-tools' },
             el('button', { type: 'button', title: t('spl-builder-move-up'), onClick(e) { e.stopPropagation(); moveNode(path, -1); } }, '↑'),
             el('button', { type: 'button', title: t('spl-builder-move-down'), onClick(e) { e.stopPropagation(); moveNode(path, 1); } }, '↓'),
@@ -1217,7 +1204,7 @@
           .map(k => el('div', { class: 's88-ab-item', style: 'cursor:default' },
             el('div', { class: 's88-ab-swatch', style: 'background:var(--ab-accent)' }),
             el('div', null,
-              el('strong', null, `${k.name} · L${k.layer}`),
+              el('strong', null, t('spl-builder-layer', { name: k.name, layer: k.layer })),
               el('small', null, k.about),
               el('span', { class: 's88-ab-tag' }, k.id),
             ),
@@ -1346,7 +1333,7 @@
             el('div', { class: 's88-ab-preview-title' }, t('spl-builder-app-properties')),
             el('div', { class: 's88-ab-field' },
               el('label', null, t('spl-builder-field-title')),
-              el('input', { value: bp.meta.title, onChange(e) { if (e.target instanceof HTMLInputElement) { const n = clone(bp); n.meta.title = e.target.value; pushHistory(n); } } }),
+              el('input', { value: bp.meta.title, placeholder: t('spl-default-untitled-app'), onChange(e) { if (e.target instanceof HTMLInputElement) { const n = clone(bp); n.meta.title = e.target.value; pushHistory(n); } } }),
             ),
             el('div', { class: 's88-ab-field' },
               el('label', null, t('spl-builder-app-id-kebab-case')),
@@ -1354,12 +1341,12 @@
             ),
             el('div', { class: 's88-ab-field' },
               el('label', null, t('spl-builder-about')),
-              el('textarea', { value: bp.meta.about, onChange(e) { if (e.target instanceof HTMLTextAreaElement) { const n = clone(bp); n.meta.about = e.target.value; pushHistory(n); } } }),
+              el('textarea', { value: bp.meta.about, placeholder: t('spl-builder-default-about'), onChange(e) { if (e.target instanceof HTMLTextAreaElement) { const n = clone(bp); n.meta.about = e.target.value; pushHistory(n); } } }),
             ),
             el('div', { class: 's88-ab-field' },
               el('label', null, t('spl-builder-shell')),
               el('select', { onChange(e) { if (e.target instanceof HTMLSelectElement) { const v = e.target.value; const n = clone(bp); n.meta.shell = v === 'daw' || v === 'minimal' ? v : 'instrument'; pushHistory(n); } } },
-                ['instrument', 'daw', 'minimal'].map(s => el('option', { value: s, selected: bp.meta.shell === s }, s)),
+                ['instrument', 'daw', 'minimal'].map(s => el('option', { value: s, selected: bp.meta.shell === s }, caption(s))),
               ),
             ),
             el('div', { class: 's88-ab-field' },
@@ -1377,7 +1364,7 @@
           };
           body = [
             el('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between' },
-              el('strong', null, t('spl-builder-node', { name: sel.kind })),
+              el('strong', null, t('spl-builder-node', { name: component(sel.kind) })),
               el('button', { type: 'button', class: 'pl-b', onClick() { selectedPath = []; render(); } }, t('spl-builder-app-props')),
             ),
             sel.title !== undefined ? el('div', { class: 's88-ab-field' },
@@ -1413,13 +1400,13 @@
             sel.kind === 'view_score' ? el('div', { class: 's88-ab-field' },
               el('label', null, t('spl-builder-clef')),
               el('select', { onChange(e) { if (e.target instanceof HTMLSelectElement) updateSel({ clef: e.target.value }); } },
-                ['treble', 'bass', 'grand'].map(c => el('option', { value: c, selected: sel.clef === c }, c)),
+                ['treble', 'bass', 'grand'].map(c => el('option', { value: c, selected: sel.clef === c }, caption(c))),
               ),
             ) : null,
             sel.voiceId !== undefined ? el('div', { class: 's88-ab-field' },
               el('label', null, t('spl-builder-voice-binding')),
               el('select', { onChange(e) { if (e.target instanceof HTMLSelectElement) updateSel({ voiceId: e.target.value }); } },
-                bp.voices.map(v => el('option', { value: v.id, selected: sel.voiceId === v.id }, `${v.name} (${v.id})`)),
+                bp.voices.map(v => el('option', { value: v.id, selected: sel.voiceId === v.id }, t('spl-builder-voice-detail', { name: voiceName(v), detail: v.id }))),
               ),
             ) : null,
             sel.options !== undefined ? el('div', { class: 's88-ab-field' },
@@ -1473,7 +1460,7 @@
           ),
           ...bp.voices.map((v, i) => el('div', { class: 's88-ab-card' },
             el('div', { style: 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center' },
-              el('strong', null, `${v.name} (${v.kind})`),
+              el('strong', null, t('spl-builder-voice-detail', { name: voiceName(v), detail: caption(v.kind) })),
               el('button', { type: 'button', title: t('spl-builder-delete'), class: 'pl-b', onClick() { const n = clone(bp); n.voices.splice(i, 1); pushHistory(n); } }, '×'),
             ),
             v.kind === 'factory' ? ['voiceA', 'voiceB'].map(slot => el('div', { class: 's88-ab-field' },
@@ -1487,8 +1474,8 @@
                   pushHistory(n);
                 },
               }, [...new Set([...(slot === 'voiceB' ? ['None'] : []), ...workshopVoices])].map(name =>
-                el('option', { value: name, selected: name === (slot === 'voiceA' ? v.voiceA : v.voiceB) }, name))),
-            )) : el('div', { class: 's88-ab-preview-meta' }, `ID: ${v.id}`),
+                el('option', { value: name, selected: name === (slot === 'voiceA' ? v.voiceA : v.voiceB) }, name === 'None' ? t('settings-none') : name))),
+            )) : el('div', { class: 's88-ab-preview-meta' }, t('spl-builder-voice-id', { id: v.id })),
           )),
           ...bp.fx.map((fx, i) => el('div', { class: 's88-ab-card' },
             el('div', { style: 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center' },
@@ -1501,7 +1488,7 @@
                 type: 'range',
                 min: 0,
                 max: 100,
-                'aria-label': fx.lab + ' ' + t('spl-builder-mix'), value: fx.mix,
+                'aria-label': t('spl-builder-lab-mix', { name: fx.lab }), value: fx.mix,
                 onChange(e) {
                   if (!(e.target instanceof HTMLInputElement)) return;
                   const n = clone(bp);
@@ -1510,7 +1497,7 @@
                   pushHistory(n);
                 },
               }),
-              el('span', null, `${fx.mix}%`),
+              el('span', null, t('compose-slider-percent', { value: fx.mix })),
             ),
           )),
         ];
@@ -1527,7 +1514,7 @@
           }, t('spl-builder-button-add-beat-rule')),
           ...bp.rules.map((r, i) => el('div', { class: 's88-ab-card' },
             el('div', { style: 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center' },
-              el('strong', null, `on_${r.on}`),
+              el('strong', null, t('spl-builder-event', { name: r.on })),
               el('button', { type: 'button', title: t('spl-builder-delete'), class: 'pl-b', onClick() { const n = clone(bp); n.rules.splice(i, 1); pushHistory(n); } }, '×'),
             ),
             el('div', { class: 's88-ab-preview-meta' }, JSON.stringify(r.action)),
@@ -1544,7 +1531,7 @@
         const promptArea = el('textarea', { readonly: true, style: 'min-height:110px;font-size:10px' });
         if (promptArea instanceof HTMLTextAreaElement) promptArea.value = promptText;
         const pasteArea = el('textarea', {
-          placeholder: 'use "app"\n...\nreturn app_def(...)',
+          placeholder: t('spl-builder-paste-spl-from-llm'),
           onInput(e) { if (e.target instanceof HTMLTextAreaElement) llmPaste = e.target.value; },
         });
         if (pasteArea instanceof HTMLTextAreaElement) pasteArea.value = llmPaste;
@@ -1682,12 +1669,12 @@
           type: 'button',
           class: 'pl-b',
           onClick() { inspectorTab = 'sound'; render(); },
-        }, `${v.name} · ${v.kind}`)),
+        }, t('spl-builder-voice-detail', { name: voiceName(v), detail: caption(v.kind) }))),
         ...bp.fx.map(fx => el('button', {
           type: 'button',
           class: 'pl-b',
           onClick() { inspectorTab = 'sound'; render(); },
-        }, `${fx.lab} ${fx.mix}%`)),
+        }, t('spl-builder-mix-detail', { name: fx.lab, value: fx.mix }))),
         el('button', { type: 'button', class: 'pl-b', onClick() { inspectorTab = 'sound'; render(); } }, t('spl-builder-button-voice-lab')),
       );
 
@@ -1695,10 +1682,10 @@
         el('div', { class: 's88-ab-form' },
           el('div', { class: 's88-ab-form-head' },
             el('div', null,
-              el('h3', null, bp.meta.title),
-              el('p', null, bp.meta.about),
+              el('h3', null, bp.meta.title || t('spl-default-untitled-app')),
+              el('p', null, bp.meta.about || t('spl-builder-default-about')),
             ),
-            el('span', { class: 's88-ab-tag' }, t('spl-builder-kit-count', { n: bp.meta.kits.length, shell: bp.meta.shell })),
+            el('span', { class: 's88-ab-tag' }, t('spl-builder-kit-count', { n: bp.meta.kits.length, shell: caption(bp.meta.shell) })),
           ),
           renderNode(bp.layout, [], mode === 'run'),
         ),
@@ -1706,7 +1693,7 @@
 
       const codeTextarea = el('textarea', {
         class: 's88-ab-code-area',
-        'aria-label': 'Synchronized SPL App Code',
+        'aria-label': t('spl-builder-code-label'),
         spellcheck: 'false',
         onInput(e) { if (e.target instanceof HTMLTextAreaElement) codeDraft = e.target.value; },
         onKeydown(e) {
@@ -1772,7 +1759,7 @@
 
       // Restore the current control and scroll position across a redraw.
       const active = document.activeElement;
-      const controls = 'button, input, textarea, select, [tabindex]';
+      const controls = 'button,input,textarea,select,[tabindex]';
       const index = active && wrapper.contains(active) ? [...wrapper.querySelectorAll(controls)].indexOf(active) : -1;
       const caret = active instanceof HTMLInputElement ? active.selectionStart : null;
       const panes = '.s88-ab-scroll, .s88-ab-canvas-wrap, .s88-ab-code-wrap';
@@ -1787,6 +1774,12 @@
     }
 
     render();
+    const unsubscribe = window.S88L10n?.onChange?.(() => {
+      wrapper.setAttribute('aria-label', t('spl-builder-title'));
+      if (codeError) codeError = kit.parseSplApp(codeDraft).errors.join(' · ');
+      statusText = t('spl-builder-ready');
+      render();
+    });
     window.addEventListener('keydown', onGlobalKey);
 
     return {
@@ -1803,6 +1796,7 @@
       dispose: () => {
         if (disposed) return;
         disposed = true;
+        unsubscribe?.();
         window.removeEventListener('keydown', onGlobalKey);
         wrapper.remove();
         stop();

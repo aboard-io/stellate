@@ -20,9 +20,12 @@ function wavePic(tr, c) {
   }
   return svg(d, c);
 }
+/** @param {Operator} op @param {Patch} p */
 function modelPic(op, p) {
-  const d = window.S88ModelPictures.draw(op, p, 360, 210, { bare: true, still: true });
-  return d ? h('span', { class: 'mpic', html: `<svg class="mp" viewBox="0 0 360 210" width="100%" height="100%">${d}</svg>` }) : null;
+  const photo = window.S88ModelPictures.photo(op, p);
+  if (photo) return h('span', { class: 'mpic' }, h('img', { src: photo.src, loading: 'lazy', alt: '',
+    style: { width: '100%', height: '100%', 'object-fit': 'contain' }, onerror: (/** @type {Event} */ e) => { if (e.currentTarget instanceof HTMLImageElement) e.currentTarget.hidden = true; } }));
+  return null;
 }
 window.S88SurfacePictures = { wavePic, modelPic };
 })();

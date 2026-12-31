@@ -1,6 +1,7 @@
 // STELLATE 88 core: ARRANGE, the sections and scenes (docs/STELLATE88.md 11) (spec 48): the logic and commands, no drawing.
 (function () {
 'use strict';
+const words = window.S88L10n.t;
 const Host = window.S88Host;
 const M = window.S88;
 const D = window.S88D;
@@ -572,11 +573,11 @@ C.defs('arrange', [
       return !!(sc && tr && tr.mode !== 4 && tr.patterns[sc.pats[a.t]] && tr.patterns.length < E.PATTERNS_MAX &&
         (E.sceneRoom(c.s) || E.sceneSections(c.s,a.k).length===1));
     },
-    whyNot: (c, a) => (c.s.tracks[a.t]?.patterns.length || 0) >= E.PATTERNS_MAX ? 'This track holds 64 patterns at most' : !E.sceneRoom(c.s) ? E.SCENES_FULL : 'Choose a pattern to copy first',
+    whyNot: (c, a) => (c.s.tracks[a.t]?.patterns.length || 0) >= E.PATTERNS_MAX ? words('patterns-full', { limit: E.PATTERNS_MAX }) : !E.sceneRoom(c.s) ? E.SCENES_FULL : words('pattern-copy-first'),
     tip: (c, a) => a.open === false ? 'A copy of these notes for this section alone' : 'Open a copy in Notes. Only this section will hear your edits',
     gen: (c, r) => { const x = secArgs(c, r); return x && { k: x.k, t: rnd(r, c.s.tracks.length) }; },
     run: (c,a) => a.open===false ? E.copyCell(c.s,a.k,a.t) : A.copyCellNotes(c,a.k,a.t) },
-  { id: 'cell.newNotes', args: { alone: 'bool?', k: 'int', len: 'int?', notes: 'list?', open: 'bool?', t: 'int' }, label: 'NEW NOTES', icon: 'newnotes',
+  { id: 'cell.newNotes', args: { alone: 'bool?', k: 'int', len: 'int?', notes: 'list?', open: 'bool?', t: 'int' }, label: () => words('pattern-new-notes'), icon: 'newnotes',
     when: (c, a) => {
       const tr = c.s.tracks[a.t];
       if (!tr || !hasSec(c, a) || tr.patterns.length >= E.PATTERNS_MAX || (a.alone && !E.sceneRoom(c.s))) return false;
@@ -585,9 +586,9 @@ C.defs('arrange', [
       return Number.isInteger(len) && len >= 1 && len <= 256 && Array.isArray(a.notes) &&
         a.notes.every((/** @type {Note} */ n) => n && Number.isFinite(n.s) && n.s >= 0 && n.s < len && Number.isInteger(n.n) && n.n >= 0 && n.n <= max);
     },
-    whyNot: (c, a) => a.alone && !E.sceneRoom(c.s) ? E.SCENES_FULL : (c.s.tracks[a.t]?.patterns.length || 0) >= E.PATTERNS_MAX ? 'This track holds 64 patterns at most' : 'Choose a section and track, with each note inside the pattern and a valid pitch or drum pad',
-    examples: [{ say: 'write four notes into a section without leaving the current editor', args: { k: 0, t: 1, open: false, len: 16, notes: [0, 3, 6, 12].map((s, i) => ({ s, n: [62, 63, 66, 67][i], l: 2 })) } }],
-    tip: (c, a) => (a.notes ? 'Write a new pattern for ' : 'New empty notes for ') + (c.s.tracks[a.t] || c.tr).name + (a.alone ? ', this section only' : ''),
+    whyNot: (c, a) => a.alone && !E.sceneRoom(c.s) ? E.SCENES_FULL : (c.s.tracks[a.t]?.patterns.length || 0) >= E.PATTERNS_MAX ? words('patterns-full', { limit: E.PATTERNS_MAX }) : words('pattern-choose'),
+    examples: [{ say: words('pattern-write-example'), args: { k: 0, t: 1, open: false, len: 16, notes: [0, 3, 6, 12].map((s, i) => ({ s, n: [62, 63, 66, 67][i], l: 2 })) } }],
+    tip: (c, a) => words(a.notes ? (a.alone ? 'pattern-write-here' : 'pattern-write') : (a.alone ? 'pattern-empty-here' : 'pattern-empty'), { track: (c.s.tracks[a.t] || c.tr).name }),
     gen: (c, r) => { const x = secArgs(c, r); return x ? Object.assign(x, { t: rnd(r, c.s.tracks.length), alone: r() < 0.3 }) : null; },
     run: (c, a) => {
       const tr = c.s.tracks[a.t], sec = c.s.sections[a.k], sc = E.sceneOf(c.s, a.k), names = new Set(tr.patterns.map(p => p.name));
@@ -603,7 +604,7 @@ C.defs('arrange', [
       const ops = [O.insert(['tracks', a.t, 'patterns'], pi, pat)].concat(E.setCell(c.s, a.k, a.t, pi, !!a.alone), [O.set(['tracks', a.t, 'cur'], pi)]);
       if (a.open === false) return ops;
       openNotes(a.k, a.t);
-      Host.say('New notes for ' + tr.name + ': ' + name + ', ' + pat.len + ' steps' + (pat.len < sec.bars * spb ? ' (it loops)' : ''));
+      Host.say(words(pat.len < sec.bars * spb ? 'pattern-created-loop' : 'pattern-created', { track: tr.name, pattern: name, steps: pat.len }));
       return ops;
     } },
   { id: 'cell.pad', args: { alone: 'bool', k: 'int', pad: 'int', t: 'int' }, label: 'A PAD IN A SECTION', icon: 'mute', when: (c, a) => hasSec(c, a) && !!c.s.tracks[a.t] && c.s.tracks[a.t].mode === 3 && Number.isInteger(a.pad) && a.pad >= 0 && a.pad < M.padsOf(c.s.tracks[a.t]) && (!a.alone || E.sceneRoom(c.s)),

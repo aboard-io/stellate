@@ -1,34 +1,30 @@
 import assert from 'node:assert/strict';
+import { drawing, maxDelta, part, playPatch } from '../../tests/instruments/fixture.mjs';
 import { readParts, assemble, performance } from '../../tools/instrument.mjs';
 import { material } from '../../tools/instruments/core.mjs';
-import { engine } from '../../tests/table/harness.mjs';
 
+/** @param {string} id @param {string} key @param {number} count @param {number} expected @param {number} tolerance */
 export async function remix(id, key, count, expected, tolerance) {
   const parts = readParts(id), stock = assemble(parts);
   assert.equal(stock.voices.length,count);
   assert(Math.abs(stock.grams-expected)<tolerance);
-  assert(stock.draw.every(q=>!q.motion || q.colour==='blue'));
-  const v = stock.voices.find(q=>q.part===key);
+  assert(drawing(stock).every(q=>!q.motion || q.colour==='blue'));
+  const v = stock.voices.find((/** @type {{part:string}} */ q)=>q.part===key);
   const before = performance(stock,v.note).patch;
-  parts[key].diameter *= 1.06;
+  part(parts, key).diameter *= 1.06;
   const changed = assemble(parts), after = performance(changed,v.note).patch;
   assert(changed.grams>stock.grams);
   const a = before.ops[0], b = after.ops[0];
   assert(Math.abs(b.fine-a.fine+1200*Math.log2(1.06))<1e-8);
   assert(a.type==='PHYS' ? b.damp>a.damp && b.posY>a.posY : b.damp<a.damp && b.pos<a.pos);
-  assert.equal(changed.voices.filter(q=>q.ratio!==1).length,1);
-  async function sound(patch) {
-    const e = await engine(17);
-    e.call('setSong',JSON.stringify({tracks:[{ patch,midiCh:1,sends:[0,0,0],mode:1 }]}));
-    e.midi(0x90,v.note,96);
-    return e.render(.32).L;
-  }
+  assert.equal(changed.voices.filter((/** @type {{ratio:number}} */ q)=>q.ratio!==1).length,1);
+  const sound = async (/** @type {object} */ patch) => (await playPatch(patch, v.note, .32)).L;
   // Same pull, scale and diameter. Compare the result with the
   // square root of the ratio of linear densities.
   const swap = readParts(id);
-  const original = swap[key].of;
+  const original = part(swap, key).of;
   const replacement = original==='gut' ? 'nylon' : 'brass';
-  swap[key].of = replacement;
+  part(swap, key).of = replacement;
   const other = assemble(swap), mapped = performance(other,v.note).patch;
   const density = material(original).density/material(replacement).density;
   assert(Math.abs(mapped.ops[0].fine-a.fine-600*Math.log2(density))<1e-8);
@@ -41,6 +37,6 @@ export async function remix(id, key, count, expected, tolerance) {
   for (const patch of [after,mapped]) {
     const edited = await sound(patch);
     assert(edited.every(Number.isFinite));
-    assert(edited.some((x,i)=>Math.abs(x-clean[i])>1e-5));
+    assert(maxDelta(edited, clean)>1e-5);
   }
 }

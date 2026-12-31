@@ -1207,6 +1207,18 @@
       "group": "ideas"
     },
     {
+      "id": "pink-trombone",
+      "name": "Pink Trombone",
+      "does": "Inspiration for the interactive vocal tract.",
+      "author": "Neil Thapen",
+      "license": "",
+      "home": "https://dood.al/pinktrombone/",
+      "files": ["ui/kit/tract-box.js"],
+      "text": "",
+      "in": ["ideas"],
+      "group": "ideas"
+    },
+    {
       "id": "schwung",
       "name": "Schwung",
       "does": "Open host interface documentation studied for the portable hardware module.",

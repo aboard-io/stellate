@@ -3,6 +3,7 @@
 // with the player, so the player can still operate the original devices.
 import { Stand } from '../tests/table/drawn.mjs';
 const { lathe, box, tube, join, at, tip, roll, mul, size } = Stand.K;
+/** @param {(add:(material:string, shape:ReturnType<typeof lathe>, ...transforms:ReturnType<typeof at>[])=>void)=>void} build */
 function study(build) {
   const parts = [];
   build((material,shape,...transforms) => {

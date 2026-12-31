@@ -118,8 +118,8 @@ function makeSongSkeleton(B, opts) {
     tr.patterns = [];
   });
   const M = global.window.S88;
-  const send = (type, ret) => ({ type, ret, feed: 0, p: M.insert({ type }).p });
-  s.fx = [
+  const send = (type, level) => ({ name: type, level, inserts: [M.insert({ type, mix: 100 })] });
+  s.buses = [
     send(opts.fxA || 'DELAYLAB', 70),
     send(opts.fxB || 'MODLAB', 62),
     send(opts.fxC || 'VERBLAB', 78),
@@ -205,7 +205,7 @@ function scoreSong(entry) {
 function makeReplHost(env, initSong) {
   let activeTrack = 0, activeSec = 0, playing = false, activeTab = 'score', masterVol = 80;
   const logs = [];
-  env.Doc.load(clone(initSong));
+  if (!env.Doc.load(clone(initSong))) throw Error(env.Doc.errors.at(-1));
   return {
     logs,
     song: () => env.M.song,
@@ -359,7 +359,7 @@ export async function composeAllSongs(env = createCompositionEnv()) {
       s.scenes.push({ id: scId, name: secName, prog: `p${pIdx + 1}`, pats: [pIdx, pIdx, pIdx, pIdx] });
       s.sections.push({ id: `sec${si + 1}`, name: secName, scene: scId, bars });
     });
-    Doc.load(s);
+    if (!Doc.load(s)) throw Error(Doc.errors.at(-1));
     pushEntry(spec.title, 'Original (Doc/Ops)', clone(M.song), 'hand-written phrases & chords');
   }
 

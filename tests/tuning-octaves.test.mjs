@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const need = createRequire(import.meta.url), H = need('./headless.js').boot(); await H.ready;
 const { S88: M, S88TuningLine: T, S88Octave: O, S88Lock: L } = globalThis.window, engine = await need('../tools/spl-engine.js')(48000);
-const mod = (x, n) => ((x % n) + n) % n, base = { ...M.newSong(), v: 4 };
+const mod = (x, n) => ((x % n) + n) % n, base = { ...M.newSong(), v: 5 };
 const song = (line, o = {}) => ({ ...base, bpm: 120, key: 0, scale: 'MAJOR', tuning: line ? T.read(line).t : null, tracks: [{ ...M.newTrack(0, { mode: 0 }) }], ...o });
 const give = s => { assert.ok(engine.call('setSong', JSON.stringify(s)), 'the engine takes the song'); engine.process(128); };
 let done = 0; const ok = (name, f) => { f(); ++done; console.log('ok   ' + name); };
@@ -90,6 +90,14 @@ ok('a chord and an arpeggio drawn by hand are the tuning\'s', () => {
   const s = song('31 equal', { key: 0, scale: 'MAJOR', progs: [{ id: 'p1', name: 'C', chords: [{ deg: 'I', q: 'MAJ', beats: 4 }] }] }), A = globalThis.window.S88App, C = globalThis.window.S88C, was = M.song; M.song = s;
   const c = { ...C.ctx(), s, tr: s.tracks[0], t: 0, k: 0 }, made = A.noteChordAt(0, 60, c).notes; M.song = was;
   assert.deepEqual(made.slice(0, 3), [60, 70, 78]);
+});
+const { default: labels } = await import('../ui/music-labels.js');
+ok('the names on the page are the tuning\'s, as the commands\' are', () => {
+  const was = M.song.tuning;
+  const twelve = labels.noteName(72, true);
+  M.song.tuning = T.read('19 equal').t;
+  assert.notEqual(labels.noteName(72, true), twelve);
+  M.song.tuning = was;
 });
 console.log(done + ' passed');
 process.exit(0);

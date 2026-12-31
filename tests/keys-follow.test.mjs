@@ -22,7 +22,7 @@ const call = (cmd, ...args) => {
 m._s88_init(48000, 128);
 const tracks = [1, 2, 3].map(midiCh => (
   { mode: 0, level: 80, midiCh, sends: [0, 0, 0], patch: { algo: 11, level: 90, ops: [{ type: 'OSC', level: 90 }] } }));
-call('setSong', JSON.stringify({ v: 4, bpm: 120, master: 80, tracks }));
+call('setSong', JSON.stringify({ v: 5, bpm: 120, master: 80, tracks }));
 
 /** the tracks in which a key on channel CH is held */
 function held(ch) {

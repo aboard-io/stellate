@@ -11,16 +11,13 @@
 let data = {
   name: "MINUET IN D MINOR", bpm: 132, key: 2, id: "score-mozart-k421-minuet", meter: {"num": 3, den: 4},
   mix: {glue: 30, tape: 20},
-  fx: [
-    {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
-    {"type": "VERBLAB", p: [
+  buses: [{name: "Verblab", color: "TEAL", level: 62, inserts: [{mix: 100, "type": "VERBLAB", p: [
       50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
       47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
       0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
       42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
       100, 88.37209, 16, 75, 0, 0
-    ], ret: 62, sync: 0},
-  ],
+    ], sync: 0}]}],
   prog: {text: "Dm Gm Dm A7 C G7 Bb7 Dm A7 Dm E A7 Dm", bars: 2},
   play: {
     amount: 50,
@@ -250,7 +247,7 @@ data.sections = [
 
 # ---- 1 VIOLIN 1
 let violin_1 = {
-  name: "VIOLIN 1", mode: "POLY", color: "ORANGE", level: 70, pan: -34, sends: [0, 0, 34], follow: "OFF",
+  name: "VIOLIN 1", mode: "POLY", color: "ORANGE", level: 70, pan: -34, sends: [34], follow: "OFF",
 }
 violin_1.patterns = [
   {name: "0-X1", "len": 128, notes: [
@@ -412,7 +409,7 @@ violin_1.patterns = [
 
 # ---- 2 VIOLIN 2
 let violin_2 = {
-  name: "VIOLIN 2", mode: "POLY", color: "SKY", level: 70, pan: -12, sends: [0, 0, 34], follow: "OFF",
+  name: "VIOLIN 2", mode: "POLY", color: "SKY", level: 70, pan: -12, sends: [34], follow: "OFF",
 }
 violin_2.patterns = [
   {name: "0-X1", "len": 128, notes: [
@@ -542,7 +539,7 @@ violin_2.patterns = [
 ]
 
 # ---- 3 VIOLA
-let viola = {name: "VIOLA", mode: "POLY", level: 70, pan: 14, sends: [0, 0, 34], follow: "OFF"}
+let viola = {name: "VIOLA", mode: "POLY", level: 70, pan: 14, sends: [34], follow: "OFF"}
 viola.patterns = [
   {name: "0-X1", "len": 128, notes: [
     [20, "F4", 3, 92, {j: 2}], [23, "F4", 1, 92, {j: 2}], [24, "G4", 4, 92, {j: 2}], [28, "E4", 4, 92],
@@ -668,7 +665,7 @@ viola.patterns = [
 ]
 
 # ---- 4 CELLO
-let cello = {name: "CELLO", mode: "POLY", level: 72, pan: 34, sends: [0, 0, 34], follow: "OFF"}
+let cello = {name: "CELLO", mode: "POLY", level: 72, pan: 34, sends: [34], follow: "OFF"}
 cello.patterns = [
   {name: "0-X1", "len": 128, notes: [
     [8, "D4", 3, 92, {j: 2}], [11, "D4", 1, 92, {j: 2}], [12, "D4", 28, 92, {j: 2}],

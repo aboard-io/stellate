@@ -18,7 +18,7 @@ Use the place ID as a URL fragment. Track IDs start at zero, so `#t1.notes` open
 | Movement | `t0.lines` | the lines and waves that move its controls, and what else does: how hard a key is played, a wheel |
 | Whole song | `whole` | none of its own; its parts are the four below |
 | Chords | `chords` | the chord row |
-| Mix | `mix` | the strips and the master |
+| Mix | `mix` | the strips and the Main strip |
 | Video | `video` | the scenes |
 | Rooms | `room:KEY` | what `ui/rooms.js` mounts |
 | Library | `library` | the finder |
@@ -75,16 +75,16 @@ Use `ui/surface-plan.js` as the single source of Map positions.
 
 | Across, as the sound flows | Down, by kind |
 | --- | --- |
-| Clips, Sound, Effects, Mix, Buses, Master | the rows of the whole song (Parts, Chords, Transitions, Feel, Tempo, Video), then a straight row for each track, then Studios, Library and Manual |
+| Clips, Sound, Effects, Mix, Buses, Main | the rows of the whole song (Parts, Chords, Transitions, Feel, Tempo, Video), then a straight row for each track, then Studios, Library and Manual |
 
 - All clips are on one ruler of bars. The automation of a track is under its notes, on the same bars.
-- A track is one row from its clips to its channel. The lines to Buses and Master are the sends and the outputs of the song.
+- A track is one row from its clips to its channel. The lines to Buses and Main are the sends and the outputs of the song.
 - Zoom changes how much of a thing is shown, and not where it is. Its order: a shape, a name, its contents, its controls, itself.
 - The names of the rows and of the stages stay at the edges when their things are partly out of sight.
 - A name is written whole or by the one rule for short names (`S88MusicLabels.nameIn`), for all of a kind alike. An effect that
   has no room for its name has only its picture, and so have the others.
 - What can be turned where it is stands in `ui/surface-near.js`: a channel's mute, solo, volume, pan and sends, two settings of
-  an effect, the master's fader. One finger on a control is the control's; with a second one it is a pinch.
+  an effect, the Main strip's fader. One finger on a control is the control's; with a second one it is a pinch.
 - The four parts of a track are tabs beside each other when one is open. A studio, a rack or a chapter has the window to itself, with
   its name and its cross: what is beside it is on the map (`ALONE` in `ui/surface-places.js`).
 - Add track, Mix and Add bus sit above the signal chain. Notes, automation, sound, the effects grid and the mixer

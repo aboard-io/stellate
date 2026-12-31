@@ -14,9 +14,10 @@
 (function (root) {
 'use strict';
 const msg = (id, args) => (root.S88L10n ? root.S88L10n.t(id, args) : id);
+/** @param {number} v @param {number} a @param {number} b */
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const db = v => 20 * Math.log10(Math.max(1e-6, v));
-const f1 = v => (Math.round(v * 10) / 10).toString();
+const f1 = (/** @type {number} */ v) => (Math.round(v * 10) / 10).toString();
 
 // ================================================================== a setting's own units
 /** a setting's value as it really is, from where its knob stands (0 to 100) */
@@ -75,12 +76,41 @@ function compOut(sheet, p, v, mix = 100, duck = false) {
 }
 
 // ================================================================== what the engine says while it plays
+// All nine processors apply OUTPUT after matching (Labs.cpp), ±18 dB.
+// Loop Lab has four linear trims and reports its sum before the ceiling.
+/** @type {Record<string,string|number[]>} */
+const trims = {
+  drive:'OUTPUT',filter:'OUTPUT',dynamics:'OUTPUT',eq:'OUTPUT',delay:'OUTPUT',
+  space:'OUTPUT',modulation:'OUTPUT',pitch:'OUTPUT',beat:'OUTPUT',loop:[5,17,29,41]
+};
+/** @param {{lab?:{kind:string},params:{id:string,k:number,label:string}[]}} sheet
+ * @param {number[]} p @param {number} over */
+function reduction(sheet,p,over) {
+  const trim=trims[sheet.lab?.kind||""];
+  if (!trim || !Number.isFinite(over) || over<0) return;
+  const values=p.slice();
+  let db=Math.ceil((over+2)*10)/10, name;
+  if (Array.isArray(trim)) {
+    if (!trim.some(k=>Number(p[k])>0)) return;
+    for (const k of trim) values[k]=Number(p[k])*10**(-db/20);
+    name=msg('looplab-levels');
+  } else {
+    const q=sheet.params.find(q=>q.id===trim);
+    const value=q && p[q.k];
+    if (!q || !value || value<=0) return;
+    db=Math.min(db,value*.36);
+    values[q.k]=Math.max(0,value-db/.36);
+    name=q.label;
+  }
+  return {values,text:msg('fxface-lowered',{name,db:+db.toFixed(2)})};
+}
 /** the taps a picture asks for. `on` is called with (kind, what came). It says 'live', 'test' (a stand-in) or ''. The
  *  engine measures a few things at a time: `refused` is when it had no room for this one, to ask again later */
+/** @param {string[]} kinds */
 function taps(face, kinds, on) {
-  const M = root.S88 || {}, stops = [], fresh = new Map(), start = performance.now();
-  let refused = 0, active = true, input = -Infinity, key = -Infinity, clip = -Infinity, peak = -120;
-  const stop = () => { active = false; fresh.clear(); for (const f of stops.splice(0)) f(); };
+  const M = root.S88 || {}, stops = new Set(), fresh = new Map(), start = performance.now();
+  let refused = 0, active = true, input = -Infinity, key = -Infinity, clip = -Infinity, clipMix = 0, over = 0, peak = -120;
+  const stop = () => { active = false; fresh.clear(); for (const f of stops) f(); stops.clear(); };
   // Hits are events, never a clock. A gap between hits is normal. A refused subscription
   // or one missing continuous stream invalidates the whole reading.
   const streams = kinds.filter(k => k !== 'hits');
@@ -95,24 +125,37 @@ function taps(face, kinds, on) {
           peak = Math.max(...d.in);
           if (peak > -90) input = time;
           if (d.key?.some(v => v > -90)) key = time;
-          if (d.out.some(v => v >= 0)) clip = time;
+          // Compare corresponding peak windows. Input can be louder
+          // than output and still leave headroom after the dry scale.
+          const mix=(face.mix?.()??100)/100;
+          // A previous wet peak says nothing about a new blend.
+          if (mix!==clipMix) {clip=-Infinity; clipMix=mix;}
+          if (mix<=0) clip=-Infinity;
+          else if (face.sheet.lab && face.sheet.lab.kind!=='loop') {
+            for(let i=0;i<d.out.length;i++) {
+              const top=d.out[i];
+              if(top<0 || (1-mix)*10**(d.in[i]/20)>=1) continue;
+              over=time-clip<1200?Math.max(top,over):top;
+              clip=time;
+            }
+          }
         }
         if ((kind === 'gain' && !d.gr?.length) || (kind === 'pitch' && (!d.heard?.length || d.heard.length !== d.given?.length)) ||
             (kind === 'spectrum' && (!d.in?.length || !d.out?.length))) { fresh.delete(kind); return; }
         fresh.set(kind, time);
         on(kind, d);
       }, { hz: 30 });
-      if (typeof release === 'function') stops.push(release);
+      if (typeof release === 'function') stops.add(release);
       else throw new Error('watch');
     } catch { refused = performance.now() || 1; stop(); break; }
   }
   const word = () => active && streams.length && streams.every(k => performance.now() - (fresh.get(k) ?? -Infinity) < 200)
     ? (M.watch.fake ? 'test' : 'live') : '';
-  function alerts(test) {
+  function alerts(/** @type {boolean} */ test) {
     const time = performance.now(), out = [];
     if (!word()) return refused || time - start > 300 ? [msg(test ? 'fxface-unavailable' : 'fxface-missing')] : [];
     if (!fresh.has('level')) return [];
-    if (time - clip < 1200) out.push(msg('fxface-clipping'));
+    if (!test && (face.mix?.()??100)/100===clipMix && time-clip<1200 && face.sheet.lab && face.sheet.lab.kind!=='loop' && reduction(face.sheet,face.p(),over)) out.push(msg('fxface-clipping'));
     if (face.needsKey?.() && M.transport?.playing && time - Math.max(start, key) > 1500) out.push(msg('fxface-no-trigger'));
     if (!face.small && face.sheet.picture.kind === 'loudness') {
       if (time - Math.max(start, input) > 600) out.push(msg('fxface-no-input'));
@@ -120,7 +163,7 @@ function taps(face, kinds, on) {
     }
     return out;
   }
-  return { refused, stop, word, alerts };
+  return { refused, stop, word, alerts, excess:()=>over };
 }
 const RATE = () => { const f = root.S88 && root.S88.sampleRate; return (typeof f === 'function' ? f() : 0) || 48000; };
 /** how long one point of a tap is, in sixteenths */
@@ -145,14 +188,45 @@ function meters(w, ht, levels) {
   }).join('');
 }
 
+// Keep the paths, their hover state and the touch targets mounted. In a
+// Lab the usual frame changes only path data and handle transforms. A
+// change of structure (a tap appearing, for example) replaces one layer.
+/** @param {Element} layer @param {string} html */
+function paths(layer,html) {
+  const split=(/** @type {string} */ s)=>s.split(/ (d|transform|x|y|cx|cy)="([^"]*)"/);
+  let parts=split(html);
+  const bindings=()=>[...layer.querySelectorAll('[d],[transform],[x],[y],[cx],[cy]')].flatMap(el=>
+    [...el.attributes].filter(a=>['d','transform','x','y','cx','cy'].includes(a.name)));
+  let attributes=bindings();
+  return (/** @type {string} */ next)=>{
+    const a=split(next);
+    if(a.length===parts.length && a.length===1+3*attributes.length &&
+       a.every((v,i)=>i%3===2 || v===parts[i])) {
+      attributes.forEach((attr,i)=>{
+        const j=3*i+2;
+        if(a[j]!==parts[j]) attr.value=a[j]??'';
+      });
+      parts=a;
+      return false;
+    }
+    layer.innerHTML=next;
+    attributes=bindings(); parts=a;
+    return true;
+  };
+}
+
 /** face: { id, sheet, place, small, p(), bpm(), mix(), ghost(k) the reach of what moves a setting or null, unit(more)
  *  for the test engine, probe(kind, p) its own program run on a test (or null), key() the song's { root, tones }, put(k, value, dragId), done(), value(k, v) in words, say(word, text) } */
 function view(face) {
   const P = root.S88Plain, { h } = P, kind = face.sheet.picture.kind, made = face.sheet.lab ? root.S88Labs.shape(face) : SHAPES[kind](face);
   const art = h('div', { class: 'fs-art', 'aria-hidden': 'true' });
   const el = h('div', { class: 'fs fs-' + kind + ' fam-' + (face.sheet.family || 'none') + (face.small ? ' fs-small' : '') + (made.two ? ' fs-two' : '') }, art);
-  let w = 0, ht = 0, was = '', wasBase = '', wasLive = '', tap = null, visible = !root.IntersectionObserver, ended = false, trigger = '';
-  let levels = null, frozen = '', idle = '';
+  /** @type {ReturnType<typeof taps>|null} */ let tap=null;
+  let w = 0, ht = 0, was = '', wasBase = '', wasLive = '', wasInk = '', visible = !root.IntersectionObserver, ended = false, trigger = '';
+  /** @type {number[]|null} */ let levels=null;
+  let frozen = '', idle = '', song, lanes;
+  /** @type {ReturnType<typeof paths>|undefined} */ let inkPaths;
+  /** @type {ReturnType<typeof paths>|undefined} */ let livePaths;
   const release = () => {
     if (tap) { tap.stop(); made.reset?.(); idle = ''; }
     tap = levels = null;
@@ -170,6 +244,8 @@ function view(face) {
   // each handle is a slider of its own, so a keyboard has one for every setting
   const grips = face.small ? [] : made.handles.map(n => {
     const q = face.sheet.params[n.k], e = h('div', { class: 'fs-grip', 'data-k': 'pic.' + face.id + '.' + q.id + (n.role.endsWith('.side') ? '.side' : n.role==='low' || n.role==='high' ? '.'+n.role : ''), 'data-song': face.id + '.p.' + n.k });
+    const index=face.sheet.lab?root.S88Labs.partAt(face.sheet.lab,n.k):-1;
+    if(index>=0) P.tint(e,index);
     if (n.part!=null) {
       e.addEventListener('pointerdown',()=>face.choose(n.part));
       e.addEventListener('focus',()=>face.choose(n.part));
@@ -180,17 +256,36 @@ function view(face) {
       set: (v, id) => { face.put(n.k, v, id); show(); }, done: face.done,
       at: (ev, from) => { const r = el.getBoundingClientRect(), z = r.width / el.offsetWidth || 1;
         return n.drag((ev.clientX - from.x) / z * (ev.shiftKey ? 0.2 : 1), (ev.clientY - from.y) / z * (ev.shiftKey ? 0.2 : 1), from.v); } }, () => {});
+    const ring = face.sheet.lab && h('div', { class:'fs-home', hidden:true, 'aria-hidden':'true' });
+    if (ring) {
+      if(index>=0) P.tint(ring,index);
+      e.onShape=true;
+      e.addEventListener('pointerdown',(/** @type {PointerEvent} */ ev)=>{
+        if(ring.hidden) return;
+        const a=ring.getBoundingClientRect(),b=e.getBoundingClientRect();
+        /** @param {DOMRect} r */
+        const distance=r=>Math.hypot(ev.clientX-r.left-r.width/2,ev.clientY-r.top-r.height/2);
+        if(distance(a)<distance(b)) {ev.stopImmediatePropagation(); e.takeRing(ev);}
+      },true);
+      ring.addEventListener('pointerdown', (/** @type {PointerEvent} */ ev) => e.takeRing(ev));
+      el.append(ring);
+    }
     el.append(e);
-    return { ...n, e };
+    return { ...n, e, ring };
   });
   function show(force = false) {
-    if (ended || !visible || doc.hidden || !el.isConnected || w < 24 || ht < 24) { release(); return; }
+    if (ended || !visible || doc.hidden || root.S88Frames?.sees?.(el)===false || !el.isConnected || w < 24 || ht < 24) { release(); return; }
+    if(face.sheet.lab && !face.small && (song!==face.song?.() || lanes!==root.S88.lanesPlayed)) {
+      song=face.song?.(); lanes=root.S88.lanesPlayed; force=true;
+    }
+    const loop=face.sheet.lab?.kind==='loop';
+    const idleLoop=loop && !root.S88.transport?.playing;
     if (still.matches) {
       const key = JSON.stringify([w, ht, face.p(), face.mix(), face.bpm(), face.key(), face.trigger(), made.meterRow?.('',true)]);
       if (!force && key === frozen) return;
       frozen = key;
     } else frozen = '';
-    const measuring = !!face.place && !still.matches && face.measuring(), route = face.trigger().join('.');
+    const measuring = !idleLoop && !!face.place && !still.matches && face.measuring(), route = face.trigger().join('.');
     if (!measuring || trigger !== route || (tap?.refused && performance.now() - tap.refused > 1000)) release();
     trigger = route;
     if (!tap && measuring) {
@@ -204,11 +299,14 @@ function view(face) {
     // The shared clock still polls stopped faces. Leave a settled picture
     // alone until a reading, a setting or the state of the taps changes.
     const alerts = tap?.alerts(word === 'test') || [];
+    const sum=loop && face.place && root.S88.status?.mix?.loopPictures?.find(r=>r[0]===face.place.t && r[1]===face.place.slot)?.[2];
+    const over=loop ? 20*Math.log10(sum||0) : tap?.excess();
+    if(measuring && loop && reduction(face.sheet,face.p(),over)) alerts.push(msg('fxface-clipping'));
     if (face.sheet.lab || made.kinds.includes('spectrum')) {
       const moving = !face.small && made.moving(word);
       const key = moving ? '' : JSON.stringify([w, ht, word, levels, alerts, face.p(),
         face.mix(), face.bpm(), route, face.selected?.(), face.other?.(), face.cleared?.(),
-        !face.small && made.meterRow?.(word), face.sheet.lab?.kind==='beat' && [face.cut?.(),face.rows?.()]]);
+        made.meterRow?.(word), face.sheet.lab?.kind==='beat' && [face.cut?.(),face.rows?.()]]);
       if (!force && key && key === idle) return;
       idle = key;
     }
@@ -223,19 +321,25 @@ function view(face) {
       if (face.sheet.lab) el.closest('.lab')?.light?.();
     };
     if (now.base != null) {
-      const liveHtml = (now.live || '') + meterHtml;
+      const liveHtml = (now.live || '') + meterHtml, ink = now.ink || '';
       const baseKey = w + 'x' + ht + '\0' + now.base;
       const svg = art.firstElementChild;
       if (!svg || wasBase !== baseKey) {
         wasBase = baseKey;
         wasLive = liveHtml;
         was = now.html;
-        setSvg(`<g class="fs-base">${now.base}</g><g class="fs-live">${liveHtml}</g>`);
-      } else if (liveHtml !== wasLive) {
+        wasInk = ink;
+        setSvg(`<g class="fs-base">${now.base}</g><g class="fs-ink">${ink}</g><g class="fs-live">${liveHtml}</g>`);
+        const main=art.querySelector('.fs-ink'), signals=art.querySelector('.fs-live');
+        inkPaths=main && paths(main,ink);
+        livePaths=signals && paths(signals,liveHtml);
+      } else if (ink !== wasInk) {
+        wasInk = ink;
+        if(inkPaths?.(ink)) el.closest('.lab')?.light?.();
+      }
+      if (liveHtml !== wasLive) {
         wasLive = liveHtml;
-        was = now.html;
-        const liveGroup = svg.querySelector('.fs-live');
-        if (liveGroup) liveGroup.innerHTML = liveHtml;
+        livePaths?.(liveHtml);
       }
     } else if (now.html !== was) {
       was = now.html;
@@ -244,14 +348,28 @@ function view(face) {
     }
     for (const g of grips) {
       const at = now.at[g.role + g.k];
-      g.e.hidden = !at; if (!at) continue;
+      if (g.e.hidden !== !at) g.e.hidden = !at;
+      if (g.ring) {
+        const home = now.rest?.[g.role + g.k];
+        if (g.ring.hidden !== !home) g.ring.hidden = !home;
+        if (home) g.ring.style.transform = 'translate('+home[0]+'px,'+home[1]+'px)';
+        if (at) {
+          g.e.style.transform = 'translate('+at[0]+'px,'+at[1]+'px)';
+          if (force || !g.ready || g.selected !== face.selected?.() || g.base!==wasBase) {
+            g.base=wasBase; g.ready = true; g.selected = face.selected?.(); g.e.sees();
+          }
+        } else g.ready = false;
+        continue;
+      }
+      if (!at) continue;
       const edge = face.sheet.lab ? 22 : 14;
       g.e.style.left = f1(clamp(at[0], edge, w - edge)) + 'px'; g.e.style.top = f1(clamp(at[1], edge, ht - edge)) + 'px';
       if (g.bind) { g.e.sees(); continue; }
       const v = face.p()[g.k]; if (g.v !== v) { g.v = v; g.e.sees(v, P.dragging); }
     }
-    el.dataset.word = now.word;
-    face.say?.(now.word, now.text, now.side, alerts);
+    if (el.dataset.word !== now.word) el.dataset.word = now.word;
+    face.say?.(now.word, now.text, now.side, alerts,over);
+    return !face.small && face.sheet.lab && made.moving(word);
   }
   made.mount?.(el);
   const ro = new ResizeObserver(() => { w = el.clientWidth; ht = el.clientHeight; was = wasBase = wasLive = ''; show(); });
@@ -940,7 +1058,7 @@ function insertRow(place, length = 0) {
   const id = place.t ?? (bus < 0 ? -1 - root.S88.MAX_BUSES : -1 - bus);
   return root.S88.status?.mix?.insertNow?.find(r => r[0] === id && r[1] === place.slot && r.length >= length);
 }
-const api = { rate: RATE, insertRow, surgicalBand, surgicalCurve, ladder, ladderLoop, contourAt, sungPhrase, FRAME, bendOf, chase, dip, dipGain, dipDown, compOut, real, knobAt, markAt, beatsOf, view, taps, SHAPES };
+const api = { reduction, rate: RATE, insertRow, surgicalBand, surgicalCurve, ladder, ladderLoop, contourAt, sungPhrase, FRAME, bendOf, chase, dip, dipGain, dipDown, compOut, real, knobAt, markAt, beatsOf, view, taps, SHAPES };
 root.S88FxShapes = api;
 if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -259,7 +259,7 @@ export const patchOf = (patches, p) => {
   if (p.singers) { for (const o of patch.ops || []) if (o.type === 'VOICE') { o.choir = p.singers; o.harmony = 0; } } return patch; };
 /** what a part's track is besides its notes: a sound and a strip, or the part whose instrument it plays */
 const trackOf = (patches, p) => { if (p.playsInto) return { playsInto: p.playsInto }; const d = SOUNDS[p.sound] || { level: 70, send: 28 };
-  return { level: p.level ?? d.level, pan: p.pan ?? 0, sends: [0, 0, p.send ?? d.send], patch: patchOf(patches, p) }; };
+  return { level: p.level ?? d.level, pan: p.pan ?? 0, sends: [p.send ?? d.send], patch: patchOf(patches, p) }; };
 
 // The same mix is applied on first import and on a local --sounds refresh.
 // A level ride is [pattern, first step, exclusive end, 0..127 fader].
@@ -405,7 +405,7 @@ export function toSong(e, source, patches) {
   const tempo = []; if (factor) for (const x of sc.tempos) { const p = { bar: r3((x.t * STEP + pad) / 16), bpm: r2(Math.max(1, Math.min(1000, x.bpm * factor))), to: 'HOLD' }; if (tempo.length && Math.abs(tempo[tempo.length - 1].bar - p.bar) < 0.01) tempo.pop(); if (!tempo.length || tempo[tempo.length - 1].bpm !== p.bpm) tempo.push(p); }
   const play = playOf(e, sc, list, pad);
   const data = { name: e.name, bpm: e.bpm, key, scale, id: 'score-' + e.id, meter: sc.meters.length ? { num: sc.meters[0].num, den: sc.meters[0].den } : undefined,
-    ...(tempo.length > 1 ? { tempo } : {}), ...(play ? { play } : {}), fx: [{ type: 'OFF', p: [0, 0, 0, 0] }, { type: 'OFF', p: [0, 0, 0, 0] }, { type: 'VERBLAB', p: scoreRoom(e.room), ret: 62, sync: 0 }],
+    ...(tempo.length > 1 ? { tempo } : {}), ...(play ? { play } : {}), buses: [{ name: 'Verblab', color: 'TEAL', level: 62, inserts: [{ type: 'VERBLAB', mix: 100, p: scoreRoom(e.room), sync: 0 }] }],
     tracks, scenes, sections };
   readChords(data, up && !pad ? Math.round(first.len * STEP) : 0);
   if (tempo.length > 256) throw new Error(e.id + ': ' + tempo.length + ' tempo changes');
@@ -522,7 +522,7 @@ async function main() {
       if (!r.ok || at < 0 || M.song.tracks.length !== parts.length) { ++bad; console.log('FAIL', id, r.error || 'not as the list has it'); continue; }
       const song = JSON.parse(JSON.stringify(M.song)), notes = hashOf(heard(song)); song.tracks.forEach((t, i) => {
         const p = parts[i], into = p.playsInto ? parts.findIndex(x => x.name === p.playsInto) : -1; if (p.playsInto && into < 0) throw new Error(id + ': no part ' + p.playsInto);
-        if (into >= 0) { t.playsInto = into; t.patch = patchOf(patches, parts[into]); delete t.sound; delete t.width; t.level = 80; t.pan = 0; t.sends = [0, 0, 0]; return; }
+        if (into >= 0) { t.playsInto = into; t.patch = patchOf(patches, parts[into]); delete t.sound; delete t.width; t.level = 80; t.pan = 0; t.sends = [0]; return; }
         const d = trackOf(patches, p); delete t.playsInto; t.patch = d.patch; if (t.sound) t.sound = p.sound; t.level = d.level; applyPartMix(t, p); if (p.pan != null) t.pan = p.pan; });
       if (hashOf(heard(song)) !== notes) throw new Error(id + ': the notes changed'); fs.writeFileSync(f, was.slice(0, at) + Spl.write(song, edition ? {} : { about }));
     }

@@ -17,7 +17,7 @@ void check(bool ok, const char* what) { std::printf("%s %s\n", ok ? "ok  " : "FA
 const char* const SAW = "{\"algo\":11,\"filter\":0,\"slop\":0,\"ops\":[{\"type\":\"OSC\",\"wave\":2,\"level\":80,\"env\":{\"a\":1,\"d\":100,\"s\":100,\"r\":200}},{\"type\":\"OSC\",\"wave\":2,\"level\":40,\"env\":{\"a\":1,\"d\":100,\"s\":100,\"r\":200}}]}";
 const char* const SINE = "{\"algo\":11,\"filter\":0,\"slop\":0,\"ops\":[{\"type\":\"OSC\",\"wave\":0,\"level\":100,\"env\":{\"a\":1,\"d\":100,\"s\":100,\"r\":50}}]}";
 std::string song(int tracks, const char* patch, const std::string& extra, const std::string& track = "") {
-    std::string s = "{\"v\":4,\"bpm\":120,\"master\":60,\"tracks\":[";
+    std::string s = "{\"v\":5,\"bpm\":120,\"master\":60,\"tracks\":[";
     for (int t = 0; t < tracks; ++t) s += std::string(t ? "," : "") + "{\"mode\":0,\"level\":80,\"patch\":" + patch + track + "}";
     return s + "],\"mix\":{\"limiter\":0,\"glue\":0,\"tape\":0,\"monoBass\":0,\"comp\":0}" + extra + "}";
 }
@@ -92,7 +92,7 @@ int main(int argc, char** argv) {
         check(j["silent"].size() == 2 && j["silent"][size_t(0)].integer(0) == 2 && j["over"][size_t(0)].str("") == "tracks" && j["use"]["tracks"]["used"].integer(0) == 4, "and limits says which");
     }
     { // ---- effects
-        const std::string hall = ",\"inserts\":[{\"type\":\"CRUSHER\",\"p\":[50,50,50,50]},{\"type\":\"TRANCE GATE\",\"p\":[50,50,50,50]}]";
+        const std::string hall = ",\"inserts\":[{\"type\":\"FUZZLAB\",\"p\":[50,50,50,50]},{\"type\":\"FILTERLAB\",\"p\":[50,50,50,50]}]";
         Rig r;
         r.st.setSong(song(4, SAW, ",\"limits\":{\"effects\":1}", hall));
         r.run(2);
@@ -127,7 +127,7 @@ int main(int argc, char** argv) {
     }
     { // ---- the command
         Rig r;
-        r.st.setSong(song(3, SAW, ",\"groups\":[{}]"));
+        r.st.setSong(song(3, SAW, ",\"buses\":[{\"level\":80}]"));
         Json j = r.call("limits");
         check(j["limits"].isObject() && j["limits"].size() == 0 && j["presets"].size() == size_t(numLimitPresets), "limits: a song without any has none");
         j = r.call("limits", "[{\"voices\":8}]");

@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { engine, X } from '../tools/make_fx_pictures.mjs';
-const ok = t => console.log('ok   ' + t), at = f => new URL('../ui/' + f, import.meta.url);
-for (const f of ['os/core/micro.js', 'os/core/micro-frame.js', 'os/core/spl.js', 'os/core/spl-bands.js', 'os/core/spl-effect.js', 'os/core/micro-ported.js', 'kit/fx-shapes.js', 'kit/fx-face.js']) (0, eval)(readFileSync(at(f), 'utf8'));
+const ok = (/** @type {string} */ t) => console.log('ok   ' + t), at = (/** @type {string} */ f) => new URL('../ui/' + f, import.meta.url);
+for (const f of ['os/core/micro.js', 'os/core/micro-frame.js', 'os/core/spl.js', 'os/core/spl-bands.js', 'os/core/spl-effect.js', 'os/core/micro-ported.js', 'kit/fx-shapes.js', 'kit/fx-face.js', 'kit/fx-compare.js']) (0, eval)(readFileSync(at(f), 'utf8'));
 const E = globalThis.S88Effect, S = globalThis.S88FxShapes, F = globalThis.S88FxFace, { OWN, PORTED } = globalThis.S88Micro;
 
 // ---- the words of the language
@@ -86,13 +86,34 @@ assert.deepEqual(ctx.x(), { ...source, p: [43, ...before.p.slice(1)], mix: 25, k
 ctx.drafts.on = 'a'; assert.deepEqual(ctx.x(), before); assert.deepEqual(source, before);
 ok('both versions own their controls, Mix, bypass and trigger without touching the song');
 
-const callbacks = new Map(), view = { place: { t: 0, slot: 0 }, sheet: pitch };
+const callbacks = new Map(), view = { place: { t: 0, slot: 0 }, sheet: {...pitch,lab:{kind:"pitch"}}, p:()=>Array(pitch.params.length).fill(50) };
 globalThis.S88.watch = (_, kind, fn) => { callbacks.set(kind, fn); return () => callbacks.delete(kind); };
+for (const [mix,input,output,expected] of [
+  [0,[3],[3],false], [10,[4],[3],false], [50,[3],[1],true],
+  [100,[9],[1],true], [50,[9,-1],[2,1],true]
+]) {
+  const tap=S.taps({...view,mix:()=>mix},['level'],()=>{});
+  callbacks.get('level')({live:true,in:input,out:output});
+  assert.equal(tap.alerts(false).some(s=>/clipping/i.test(s)),expected,'wet trim at '+mix+'%');
+  tap.stop();
+}
+{
+  let mix=100;
+  const tap=S.taps({...view,mix:()=>mix},['level'],()=>{});
+  callbacks.get('level')({live:true,in:[4],out:[1]});
+  assert.equal(tap.alerts(false).length,1);
+  mix=10;
+  assert.equal(tap.alerts(false).length,0);
+  callbacks.get('level')({live:true,in:[4],out:[3]});
+  assert.equal(tap.alerts(false).length,0);
+  tap.stop();
+}
 const watched = S.taps(view, ['level', 'gain'], () => {});
 assert.equal(watched.word(), '');
 callbacks.get('level')({ live: true, in: [-6], out: [1] }); assert.equal(watched.word(), '');
 callbacks.get('gain')({ live: true, gr: [-1] }); assert.equal(watched.word(), 'live');
 assert.ok(watched.alerts(false).some(s => /clipping/i.test(s)));
+assert.equal(S.reduction({params:[]},[],1),undefined);
 globalThis.S88.watch.fake = true; assert.equal(watched.word(), 'test');
 callbacks.get('level')({ live: false }); assert.equal(watched.word(), '');
 watched.stop(); assert.equal(callbacks.size, 0);
@@ -142,7 +163,7 @@ ok('no partial Live, no simulated Live, clipping reported and no leaked subscrip
     S88App: { playing: () => playing, referenceMath: math, insOps: (s, at, fn) => fn(s.inserts.slice()) },
     S88L: { songWithMedia: async json => ({ song: JSON.parse(json), media: [] }), mediaOf: () => [] }
   };
-  vm.runInNewContext(readFileSync(at('kit/fx-face.js'), 'utf8'), env);
+  for(const file of ['kit/fx-face.js','kit/fx-compare.js']) vm.runInNewContext(readFileSync(at(file), 'utf8'), env);
   const host = { song: () => ({ inserts: [source], bpm: 240 }), at: { t: 0, slot: 0 } };
   const drafts = { a: F.snapshot(source), b: { ...F.snapshot(source), mix: 40 }, on: 'a' };
   const preview = env.S88FxFace.monitor(host, drafts, s => labels.push(s));

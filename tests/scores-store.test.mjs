@@ -382,3 +382,190 @@ test('a reset retires pending shelf pages and their credits without evicting the
   const opened = await C.exec('scores.open', { id: piece.id });
   assert.match(opened.note, /^New — Traditional/);
 });
+
+for (const { prog, gain } of [{ prog: 6, gain: 10.6 }, { prog: 10, gain: 8.1 }]) {
+  test(`opening legacy GM ${prog} pairs the velocity routes with their trim`, async () => {
+    await W.S88L.presetsReady('patches');
+    const patches = W.S88L.presets.patches;
+    const current = W.S88GmTable.patch(prog, { patches });
+    const song = M.initSong(1);
+    const lead = song.tracks[0];
+    lead.patch = { name: current.name, gain, slop: 0, mod: [{ src: 7, amt: 20 }] };
+    W.S88Score.scoreSounds(song, patches);
+    assert.deepEqual(lead.patch.mod, current.mod);
+    assert.equal(lead.patch.gain, current.gain);
+  });
+}
+
+test('a library part keeps its mix and articulation across a change of factory trim', async () => {
+  const song = M.initSong(1);
+  const lead = song.tracks[0];
+  const mix = { level: 72, pan: -19, sends: [11, 17], joins: [1, 3] };
+  Object.assign(lead, mix, { mode: 0, name: 'Solo', patch: { name: 'Trumpet, model', gain: 0.14 } });
+  song.tracks.push({ ...lead, playsInto: 0, name: 'Staff 2' });
+  await W.S88L.presetsReady('patches');
+  const current = W.S88L.presets.patches.find((/** @type {{name:string}} */ p) => p.name === lead.patch.name);
+  const patch = { ...current.patch, gain: 5 };
+  W.S88Score.scoreSounds(song, [{ name: patch.name, patch }]);
+  assert.equal(lead.patch.instrument.id, 'trumpet');
+  assert.equal(lead.patch.gain, 3);
+  assert.equal(patch.gain, 5);
+  for (const [key, value] of Object.entries(mix)) assert.deepEqual(lead[key], value);
+  assert.deepEqual(song.tracks[1].patch, lead.patch);
+  assert.notEqual(song.tracks[1].patch, lead.patch);
+});
+
+test('staff names recover pitched models from piano and drum sample defaults', async () => {
+  for (const [id, names] of Object.entries({
+    trumpet: ['1st B♭ Trumpet', '2nd Bb Tpt.', 'b flat trumpets', 'Trompeten 1/2', 'Tromba in Si bemolle', 'Trompettes en si bémol'],
+    'french-horn': ['Horns in F', 'Cors en Fa', 'Hörner', 'Corni I, II'],
+    'kettle-drum': ['Timpani', 'Pauken', 'Timbales'],
+    'bass-clarinet': ['Clarinette basse', 'Bassklarinette'],
+    viola: ['Violas', 'Bratsche 2'], cello: ['Violoncelli', 'Violoncelle'],
+  })) for (const name of names) {
+    const song = M.initSong(1), part = song.tracks[0];
+    Object.assign(part, { name, mode: 0, patch: { name: id === 'kettle-drum' ? 'Kick, sampled' : 'Grand piano, model' } });
+    await W.S88Scores.refresh(song);
+    assert.equal(part.patch.instrument.id, id, name);
+  }
+  for (const [name, program] of Object.entries({ 'Electric guitar': 27, 'Bass guitar': 33, 'Timpani': 47, '1st Bb Trumpet': 56 }))
+    assert.equal(W.S88Score.guess(name), program);
+});
+
+test('song.put and reopening a saved score keep edits, revoicing and samples', async () => {
+  await import('../ui/song-runner.js');
+  const song = M.initSong(3);
+  song.id = 'score-edited';
+  for (const [i, name] of ['Violin, model', 'Grand piano, model', 'Cello, sampled'].entries()) {
+    const preset = W.S88L.presets.patches.find((/** @type {{name:string}} */ p) => p.name === name);
+    Object.assign(song.tracks[i], { mode: 0, name: 'Violin', patch: M.patch(structuredClone(preset.patch)) });
+  }
+  song.tracks[0].patch.cut = 55;
+  song.tracks[0].patch.instrument.controls.pressure = 120;
+  const opened = await W.S88Songs.run(W.S88SongSpl.write(song));
+  assert.ok(opened.ok, opened.error);
+  assert.ok(await C.exec('song.put', {value: W.S88SongSpl.plain(song)}));
+  for (const s of [opened.song, M.song]) {
+    assert.equal(s.tracks[0].patch.instrument.controls.pressure,120);
+    assert.equal(s.tracks[0].patch.cut,55);
+    assert.equal(s.tracks[1].patch.instrument.id,'concert-grand');
+    assert.equal(s.tracks[2].patch.name,'Cello, sampled');
+  }
+});
+
+test('factory and GM gains survive repeated library opens', async () => {
+  for (const [name, gains] of Object.entries({
+    'Blown bottle, model':[2.15,16], 'Cornett, model':[5.55], 'Pan pipes, model':[-.56,.2],
+  })) for (const gain of gains) {
+    const song = M.initSong(1), part = song.tracks[0];
+    Object.assign(part,{mode:0,name:'Solo',patch:{name,gain}});
+    for (let i=0;i<2;i++) {
+      await W.S88Scores.refresh(song);
+      assert.ok(part.patch.instrument, name);
+      assert.equal(part.patch.gain,gain,name);
+    }
+  }
+});
+
+test('kit headings and sampled GM drums keep their percussion', async () => {
+  for (const name of ['Tenor Drum','Percussion (Timpani / Snare)','Drum Kit (Timbales)','Timpani']) {
+    const song = M.initSong(1), part = song.tracks[0];
+    const patch = {name:'Kick, sampled', ops:[{type:'SAMPLE',sample:name==='Timpani'?'GM DRUMS':'Kick'}]};
+    Object.assign(part,{mode:0,name,patch});
+    await W.S88Scores.refresh(song);
+    assert.equal(part.patch,patch,name);
+    if (name!=='Timpani') assert.equal(W.S88Score.guess(name),128,name);
+  }
+});
+
+for (const [group, cases] of Object.entries({
+  registers: {'Horn Section':61,'Soprano Glockenspiel':9,'Alto Xylophone':13,'Tenor Banjo':105,'Baritone Guitar':24,
+    'Alto in Eb':-1,'Tenor in Bb':-1,'Soprano in Bb':-1},
+  compounds: {'Violin Bass':33,'Bass Guitar':33,'Electric Guitar':27,'Pan Flutes':75,'Pan Flute 1':75,'Basso Continuo':-1,Basses:-1},
+  markings: {'Piano 8va':0,'Harp 8va':46,'Glockenspiel 8va':9,'Piano (Db)':0,'Nocturne (Cb)':-1,Va:41,Db:43},
+  languages: {'Englisch Horn':69,'Corno inglés':69,'Corno di bassetto':71,'Cor de basset':71,'Saxophone baryton':67,
+    'Sassofono soprano':64,'Sassofono contralto':65,'Sassofono baritono':67,Sopransaxophon:64,'Violon alto':41},
+})) test('written staff names respect '+group, () => {
+  for (const [name,expected] of Object.entries(cases)) {
+    assert.equal(W.S88Score.staffProgram(name) ?? -1,expected,name);
+    assert.equal(W.S88Score.guess(name),expected,name);
+  }
+});
+
+test('world instrument names select their own panels before and after GM conversion', async () => {
+  for (const [id, labels] of Object.entries({
+    santur:['Santur','Santoor'], gayageum:['Gayageum','Kayagum'], haegeum:['Haegeum','Haegum'],
+    gyil:['Gyil'], janggu:['Janggu','Changgu'], qanun:['Qānūn','Kanun'], oud:['Oud'],
+  })) for (const name of labels) {
+    const song = M.initSong(1);
+    Object.assign(song.tracks[0],{name,mode:0,patch:{name:'Grand piano, model'}});
+    await W.S88Scores.refresh(song);
+    assert.equal(song.tracks[0].patch.instrument.id,id,name);
+    const score = {name,tempos:[],meters:[],keys:[],marks:[],end:4,left:[],
+      parts:[{id:'1',name,program:W.S88Score.staffProgram(name),notes:[{t:0,d:1,n:60,v:90}]}]};
+    const converted = W.S88Score.toSong(score,W.S88L.presets).song;
+    assert.equal(converted.tracks[0].patch.instrument.id,id,name);
+  }
+});
+
+test('a solo generic staff uses its title before the default piano becomes a named patch', async () => {
+  await W.S88L.presetsReady('patches');
+  const part = {id:'1',name:'Part 1',program:0,notes:[{t:0,d:1,n:60,v:90}]};
+  const score = {name:'Song for Santur',tempos:[],meters:[],keys:[],marks:[],end:4,left:[],parts:[part]};
+  const instrument = () => W.S88Score.toSong(score,W.S88L.presets).song.tracks[0].patch.instrument.id;
+  assert.equal(instrument(),'santur');
+  part.name = 'Violin';
+  assert.equal(instrument(),'violin');
+  part.name = 'Part 1';
+  part.program = 56;
+  assert.equal(instrument(),'trumpet');
+});
+
+test('cold score open starts the patch drawer while the score is downloading', async t => {
+  const original = W.S88L.presetsReady;
+  A.scores.reset();
+  let downloading = false, overlap = false;
+  t.after(() => { W.S88L.presetsReady = original; globalThis.fetch = headlessFetch; A.scores.reset(); });
+  globalThis.fetch = async u => {
+    if (!String(u).endsWith('.spl')) return Response.json({scores:'stellate-scores'});
+    downloading = true;
+    await Promise.resolve();
+    downloading = false;
+    return new Response(W.S88SongSpl.write(M.initSong(1)));
+  };
+  W.S88L.presetsReady = (/** @type {string} */ kind) => {
+    if (kind==='patches' && downloading) overlap = true;
+    return original(kind);
+  };
+  assert.ok(await A.scores.check());
+  assert.ok(await C.exec('scores.open',{id:'cold'}));
+  assert.ok(overlap);
+});
+
+test('ten shipped scores and a dense choir keep their instruments and mix through refresh and SPL', async () => {
+  await import('../ui/song-runner.js');
+  const ids = ['arbeau-belle-qui','josquin-el-grillo','tallis-if-ye-love-me','milan-pavan',
+    'greensleeves','bach-kommst-du','bach-o-haupt','mozart-nachtmusik','grieg-anitra','adeste-fideles'];
+  for (const id of [...ids,'spem-in-alium']) {
+    const big = id === 'spem-in-alium';
+    const src = fs.readFileSync(new URL('../ui/spl/' + (big ? 'songs/' : 'scores/') + id + '.spl', import.meta.url), 'utf8');
+    const opened = await W.S88Songs.run(src);
+    assert.ok(opened.ok, id + ' ' + opened.error);
+    const s = opened.song;
+    if (big) {
+      assert.equal(s.tracks.length,16);
+      for (const tr of s.tracks) { tr.level=80; tr.pan=0; }
+    }
+    await W.S88Scores.refresh(s);
+    assert.deepEqual(Schema.validate(s), [], id);
+    if (big) assert.ok(s.tracks.some((/** @type {{level:number,pan:number}} */ tr)=>tr.level<60 && tr.pan!==0));
+    const saved = W.S88SongSpl.write(s);
+    const snapshot = structuredClone(s);
+    await W.S88Scores.refresh(s);
+    assert.deepEqual(s,snapshot,id+' second open');
+    const reopened = await W.S88Songs.run(saved);
+    assert.ok(reopened.ok,id+' '+reopened.error);
+    await W.S88Scores.refresh(reopened.song);
+    assert.deepEqual(W.S88SongSpl.plain(reopened.song),W.S88SongSpl.plain(snapshot),id+' SPL round trip');
+  }
+});

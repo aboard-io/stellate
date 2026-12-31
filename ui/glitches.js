@@ -138,4 +138,6 @@ function stood(state) {
   schedule();
 }
 root.S88Glitches = { list, text, reset, stood, status, command: id => commands.mark(id) };
+if (F) F.onCommand = root.S88Glitches.command;
+if (root.S88Web) root.S88Web.glitches = root.S88Glitches;
 })(globalThis);

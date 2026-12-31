@@ -33,10 +33,10 @@ std::string readFile(const std::string& p) { std::ifstream f(p, std::ios::binary
 
 // a song of one POLY track, its sound one operator (JSON, without its braces); notes [s, n, l] in sixteenths (0.125 s)
 std::string song(const std::string& op, const std::string& notes, const std::string& mod = "") {
-    return "{\"v\":3,\"name\":\"K\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"machine\":{\"dac\":\"CLEAN\"},\"tracks\":[{\"name\":\"A\",\"mode\":0,\"level\":80,\"pan\":0,"
+    return "{\"v\":5,\"name\":\"K\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"machine\":{\"dac\":\"CLEAN\"},\"tracks\":[{\"name\":\"A\",\"mode\":0,\"level\":80,\"pan\":0,"
            "\"sends\":[0,0,0],\"follow\":\"OFF\",\"patch\":{\"name\":\"P\",\"algo\":11,\"filter\":0,\"level\":90,\"slop\":0,\"ops\":[{" + op + "},{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],"
            "\"lfo\":[{\"shape\":0,\"rate\":70},{\"shape\":7,\"rate\":30}],\"mod\":[" + mod + "]},\"patterns\":[{\"name\":\"A\",\"len\":64,\"notes\":[" + notes + "]}]}],\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],"
-           "\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"fx\":[{\"type\":\"HALL\",\"ret\":0},{\"type\":\"ECHO\",\"ret\":0},{\"type\":\"ENSEMBLE\",\"ret\":0}]}";
+           "\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"buses\":[]}";
 }
 std::string op(const std::string& type, int wave, const std::string& more = "", const std::string& env = "\"a\":5,\"d\":400,\"s\":100,\"r\":200") {
     return "\"type\":\"" + type + "\",\"wave\":" + std::to_string(wave) + ",\"level\":80,\"env\":{" + env + "}" + more;
@@ -119,7 +119,7 @@ std::string num(double v) { char b[32]; std::snprintf(b, sizeof b, "%.3g", v); r
 // Exercise the public instrument schema and the scalar playback branch
 // independently of the editor or its four-operator patch builder.
 void modelVoices() {
-    const Json direct = Json::parse(R"({"instrument":{"family":"model","id":"concert-grand","controls":{"hardness":64}}})");
+    const Json direct = Json::parse(R"({"instrument":{"family":"model","id":"concert-grand","controls":{"hardness":64,"strike":64,"stiffness":64,"spread":12,"decay":50,"body":50,"lid":0,"stretch":50}}})");
     const Json factory = Json::parse(R"({
         "name":"Grand piano, model","algo":11,"filter":0,"gain":17.81,"level":90,
         "menv":{"a":0,"d":950,"s":0,"r":300},"panMode":3,"width":40,
@@ -147,7 +147,7 @@ void modelVoices() {
     stale.set("ops", Json::parse(R"([{"type":"OSC","mangles":[{}]}])"));
     stale.set("n9Mat", Json::parse("[[1,0,2,100]]"));
     stale.set("algo", 0);
-    check(strike(stale) == piano, "Model voices: stray routing cannot replace a direct instrument");
+    check(!Studio{}.setSong(document(stale)), "Model voices: stray routing cannot replace a direct instrument");
 
     Studio st;
     st.prepare(SR, 256);
@@ -532,7 +532,7 @@ int main(int argc, char** argv) {
         for (size_t i = size_t(1.5 * SR); i < size_t(2.5 * SR); ++i) diffLate = std::max(diffLate, double(std::fabs(la[i] - dry[i])));
         check(diffEarly > 0.01 && diffLate < 1e-6, "SPLICE: the sampled attack is the note's first moments only");
         check(rms(la, 2.0, 2.5) > 0.02 && std::fabs(cents(pitch(la, 2.0, 2.5), hzOf(n))) < 5 && at(la, hzOf(n) * 2, 2.0, 2.5) > 0.3 * at(la, hzOf(n), 2.0, 2.5), "and a synthesised saw sustains after it, at the key's pitch");
-        check(render(song(op("LA", 0, att + ",\"snap\":100"), note(n, 28)), 3.0) == la, "an older song's kind LA (SPLICE's name before) plays as SPLICE");
+        check(render(song(op("LA", 0, att + ",\"snap\":100"), note(n, 28)), 3.0) != la, "version 5 does not translate LA to SPLICE");
     }
 
     // ---------------------------------------------------------------- SHAPER
