@@ -9,7 +9,7 @@
 using namespace s88;
 
 int main() {
-    const char* song = "{\"tracks\":[{\"mode\":0,\"midiCh\":1,\"patch\":{\"algo\":11,\"level\":90,\"cut\":127,\"ops\":[{\"type\":\"OSC\",\"wave\":0,\"level\":90,\"env\":{\"a\":1,\"d\":100,\"s\":80,\"r\":20}}]}}],\"mix\":{\"limiter\":0,\"consoleOn\":0}}";
+    const char* song = "{\"v\":5,\"tracks\":[{\"mode\":0,\"midiCh\":1,\"patch\":{\"algo\":11,\"level\":90,\"cut\":127,\"ops\":[{\"type\":\"OSC\",\"wave\":0,\"level\":90,\"env\":{\"a\":1,\"d\":100,\"s\":80,\"r\":20}}]}}],\"mix\":{\"limiter\":0,\"consoleOn\":0}}";
     constexpr int N = 4096;
     std::vector<MidiEvent> events { { 0, 0xB0, 64, 127 } };
     for (int i = 0; i < 2000; ++i) events.push_back({ 1 + i * 2, uint8_t(i % 2 ? 0x80 : 0x90), uint8_t(48 + i / 2 % 12), uint8_t(i % 2 ? 0 : 90) });

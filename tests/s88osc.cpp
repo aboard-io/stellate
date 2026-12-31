@@ -30,10 +30,10 @@ std::string readFile(const std::string& p) { std::ifstream f(p, std::ios::binary
 // a song of one POLY track: its patch's operators, LFOs and routes as given, notes [s, n, l] in sixteenths
 std::string song(const std::string& ops, const std::string& notes, const std::string& lfo = "", const std::string& mod = "[]", const std::string& extra = "") {
     const std::string lf = lfo.empty() ? "[{\"shape\":0,\"rate\":70},{\"shape\":7,\"rate\":30}]" : lfo;
-    return "{\"v\":3,\"name\":\"O\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"machine\":{\"dac\":\"CLEAN\"},\"tracks\":[{\"name\":\"A\",\"mode\":0,\"level\":80,\"pan\":0,"
+    return "{\"v\":5,\"name\":\"O\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"machine\":{\"dac\":\"CLEAN\"},\"tracks\":[{\"name\":\"A\",\"mode\":0,\"level\":80,\"pan\":0,"
            "\"sends\":[0,0,0],\"follow\":\"OFF\",\"patch\":{\"name\":\"P\"" + extra + ",\"algo\":11,\"filter\":0,\"level\":90,\"slop\":0,\"ops\":[" + ops + "],\"lfo\":" + lf +
            ",\"mod\":" + mod + "},\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + notes + "]}]}],\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],"
-           "\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"fx\":[{\"type\":\"HALL\",\"ret\":0},{\"type\":\"ECHO\",\"ret\":0},{\"type\":\"ENSEMBLE\",\"ret\":0}]}";
+           "\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"buses\":[]}";
 }
 std::string osc(int wave, const std::string& more = "") {
     return "{\"type\":\"OSC\",\"wave\":" + std::to_string(wave) + ",\"level\":70,\"env\":{\"a\":2,\"d\":400,\"s\":90,\"r\":100}" + more + "}";

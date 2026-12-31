@@ -281,8 +281,6 @@ The bass goes through a bus whose LIMITLAB ducks when the drums play. Removing a
 
 The commands start with `bus.`: `add`, `remove`, `move`, `rename`, `color`, `level`, `pan`, `mute`, `solo`, `out`, `send`, `sendPre`, `eq`, `eqOn`, `vca`, `fbLoop`, `studio` and `drums`.
 
-**Older songs.** To version 4 a song had up to four groups (`song.groups`) and three to eight send effects (`song.fx`, `fxOrder`, each with a RETURN and a FEED into the next). Both become buses when such a song is opened: the groups first, then each send effect that is on, whose FEED is a pre-fader send to the next. `ui/os/doc/sends-to-buses.js` does it for the page and `src/stellate88/Song5.cpp` for the engine; `tests/buses.test.mjs` holds them to the same answer.
-
 A rack on a track has up to four more outputs, AUX OUT, and `auxOut` on the track says where each goes: 0 the rack's main output, 1 to 16 a bus. An output that goes to a bus has the track's high-pass, converter, preset gain, mute and solo, and none of its inserts, EQ, fader, pan or sends. `track.auxOut track=1 output=0 value=1` sends the first output of track 1 to the first bus, and a value one past the last bus makes a bus. A bus's solo keeps what goes into it. [The cabinets](../RACKS.md#other-outputs) has the rest.
 
 ### Pad strips

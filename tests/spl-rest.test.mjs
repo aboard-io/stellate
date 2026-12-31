@@ -53,7 +53,7 @@ async function engine(rest) {
 const voice = { mode: 0, patch: { ops: [{ type: 'OSC', level: 60 }] } };
 const fifty = Array(16).fill(50);
 async function both(tracks, micro, score, seconds) { // (its largest difference, when it slept, and the blocks it slept)
-  const pair = [await engine(1), await engine(0)], song = JSON.stringify({ v: 4, bpm: 120, micro, tracks });
+  const pair = [await engine(1), await engine(0)], song = JSON.stringify({ v: 5, bpm: 120, micro, tracks });
   for (const e of pair) { e.call('setSong', song); e.call('play'); }
   let far = 0, loud = 0;
   const slept = [], blocks = Math.round(seconds * 375), last = tracks.length - 1;
@@ -76,7 +76,7 @@ for (const name of ['tremolo', 'flanger', 'compressor', 'drive', 'one-cell', 'li
   assert(r.far < 1e-7, `${name}: asleep or never asleep, the same (${r.far})`);
 }
 { // a knob moved while it sleeps
-  const micro = [factory('compressor'), factory('drive')], at = p => JSON.stringify({ v: 4, bpm: 120, micro, tracks: [{ ...voice, inserts: [0, 1].map(prog => ({ type: 'USER', prog, on: 1, mix: 100, p })) }] });
+  const micro = [factory('compressor'), factory('drive')], at = p => JSON.stringify({ v: 5, bpm: 120, micro, tracks: [{ ...voice, inserts: [0, 1].map(prog => ({ type: 'USER', prog, on: 1, mix: 100, p })) }] });
   const moved = [...twice.slice(0, 2), [1.8, 'setSong', at(fifty.map(x => x + 30))], twice[2]];
   const r = await both(JSON.parse(at(fifty)).tracks, micro, moved, 3);
   assert(r.slept.length && r.far < 1e-7, `a knob moved in its sleep (${r.far})`);

@@ -678,7 +678,7 @@ async function capture(tr,keys,velocities,engine) {
   const range=(a,i)=>[i?1+Math.floor(((a[i-1]??0)+(a[i]??0))/2):0,i+1<a.length?Math.floor(((a[i]??0)+(a[i+1]??0))/2):127];
   // Unity gain through the strip and master (MixConst.h).
   /** @type {RawSong} */
-  const song={v:2,master:100/1.3,tracks:[{...tr,patterns:[],mute:0,solo:0,playsInto:-1,level:100,pan:0}]};
+  const song={v:5,master:100/1.3,tracks:[{...tr,patterns:[],mute:0,solo:0,playsInto:-1,level:100,pan:0}]};
   const eng=engine||await root.S88.sampleHost?.offline?.(rate,song);
   if (!eng) throw Error('Offline audio engine unavailable');
   try {

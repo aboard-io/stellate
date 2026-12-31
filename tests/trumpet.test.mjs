@@ -19,7 +19,7 @@ for (const block of [1, 16, 128]) {
   test('unchanged track trumpet in blocks of ' + block, async () => {
     const e = await engine(block);
     const tracks = [{ patch, midiCh: 1, sends: [0, 0, 0], mode: 1 }];
-    e.call('setSong', JSON.stringify({ tracks }));
+    e.call('setSong', JSON.stringify({ v: 5, tracks }));
     const hash = createHash('sha256');
     let last;
     for (const n of [58, 57, 52, 72, 65, 0]) {

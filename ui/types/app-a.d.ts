@@ -776,7 +776,6 @@ interface S88AppApi {
   tuningOpts(t: Tuning | null | undefined, first?: TuningOpt | null): TuningOpt[];
   // (common.js)
   /** the pages' old names (and hash routes) */
-  ALIAS: Record<string, string>;
   /** why a page is closed ('' open), by key */
   PAGE_NEEDS: Record<string, () => string>;
   U: UiState;

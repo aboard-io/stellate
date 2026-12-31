@@ -36,8 +36,8 @@ struct Rig {
 
 const std::string saw = "{\"name\":\"P\",\"algo\":11,\"filter\":1,\"cut\":90,\"level\":90,\"ops\":[{\"type\":\"OSC\",\"wave\":2,\"level\":100,\"env\":{\"a\":1,\"d\":200,\"s\":80,\"r\":40}}]}";
 std::string song(const std::string& pattern, const std::string& sections, const std::string& scenes = "[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]},{\"id\":\"s2\",\"name\":\"B\",\"pats\":[0]}]") {
-    return "{\"v\":3,\"name\":\"T\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[{\"name\":\"A\",\"mode\":0,\"level\":100,\"pan\":0,\"human\":0,\"follow\":\"OFF\",\"patch\":" + saw +
-           ",\"patterns\":[" + pattern + "]}],\"scenes\":" + scenes + ",\"sections\":" + sections + ",\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
+    return "{\"v\":5,\"name\":\"T\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[{\"name\":\"A\",\"mode\":0,\"level\":100,\"pan\":0,\"human\":0,\"follow\":\"OFF\",\"patch\":" + saw +
+           ",\"patterns\":[" + pattern + "]}],\"scenes\":" + scenes + ",\"sections\":" + sections + ",\"buses\":[]}";
 }
 // the pattern: 16 steps; 60 on step 0 and 62 on step 4 (outside both rectangles)
 //   SUB 1: steps 8..11, notes 70..80; shown variant A (the pattern's 72 on 8 and 75 on 10), rep 1; B (73 on 9), rep 2

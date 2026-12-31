@@ -11,7 +11,7 @@ const room = async (id, set = {}) =>
 async function track(parts) {
   const { patch } = performance(assemble(parts),60);
   const e = await engine();
-  e.call('setSong', JSON.stringify({ tracks:[{ patch, midiCh:1, sends:[0,0,0], mode:1 }] }));
+  e.call('setSong', JSON.stringify({ v: 5, tracks:[{ patch, midiCh:1, sends:[0,0,0], mode:1 }] }));
   e.midi(0x90,60,100);
   return e.render(.45);
 }

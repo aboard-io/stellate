@@ -63,6 +63,7 @@ for (const {id} of Hosts.defs()) row(id,{host:room},[...tr,'host','id'],id,true)
 row('one_room',{},['tracks',1,'host'],room,true);
 row('two_rooms',{host:room},['tracks',1,'host'],room);
 
+for (const v of [0,1,2,3,4,5.1,6,'5',null]) row('song version '+JSON.stringify(v),{},['v'],v);
 const labStart=rows.length;
 const cycle = [...Array(60).fill(0),1,65,0,1,64,0];
 const heavy = Array(37).fill(100);

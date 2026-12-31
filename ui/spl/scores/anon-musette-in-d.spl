@@ -10,16 +10,13 @@
 
 let data = {
   name: "MUSETTE", bpm: 102, key: 2, scale: "MAJOR", mix: {glue: 30, tape: 20},
-  fx: [
-    {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
-    {"type": "VERBLAB", p: [
+  buses: [{name: "Verblab", color: "TEAL", level: 62, inserts: [{mix: 100, "type": "VERBLAB", p: [
       50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
       47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
       0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
       42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
       100, 88.37209, 16, 75, 0, 0
-    ], ret: 62, sync: 0},
-  ],
+    ], sync: 0}]}],
   prog: {text: "D F#m A D F#m A", bars: 1}, id: "iw7wp8rvmxz90e8m", meter: {"num": 2, den: 4},
 }
 
@@ -62,7 +59,7 @@ data.sections = [
 
 # ---- 1 DOUBLE HARPSI
 let double_harpsi = {
-  name: "DOUBLE HARPSI", mode: "POLY", level: 70, sends: [0, 0, 18], follow: "OFF", sound: "Harpsichord, model",
+  name: "DOUBLE HARPSI", mode: "POLY", level: 70, sends: [18], follow: "OFF", sound: "Harpsichord, model",
 }
 double_harpsi.patterns = [
   {name: "A", "len": 64, notes: [

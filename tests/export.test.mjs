@@ -127,7 +127,7 @@ for (const wait of [401, 1024]) {
   const p = await run({ musicxml: 'played', midi: 'written', split: true }), n = p.notes.map(f => f.name), page = globalThis.S88MusicXml.read(new TextDecoder().decode(p.notes[p.notes.length - 1].bytes)); check(n.length === 5 && n[1] === 'MIDI/01 BASS.mid' && n[4] === 'Test song.musicxml' && page.parts[0].notes.length === 12 && page.parts[0].notes.every((x, i) => Math.abs(x.t * 4 - (Math.floor(i / 3) * 16 + [0, 4, 10][i % 3])) < 0.01) && page.parts[2].notes.length === lead.notes.length, 'as played on the page, each note on its step, and a MIDI file a track: ' + n.join(', ')); }
 
 // THE SINGER in a file: her stem is what the engine plays, it is not SUNG's, and without her card the file says so
-{ const read6 = await import('../tools/sing/engine/hear.mjs'), her = { v: 4, name: 'Her', bpm: 120, tracks: [
+{ const read6 = await import('../tools/sing/engine/hear.mjs'), her = { v: 5, name: 'Her', bpm: 120, tracks: [
     { name: 'HER', mode: 1, level: 80, sends: [0, 0, 0], patch: read6.patchOf(), patterns: [{ name: 'A', len: 32, notes: [{ s: 4, n: 64, l: 8, v: 100, w: 'hel' }, { s: 12, n: 67, l: 12, v: 100, w: 'lo' }] }] },
     { name: 'BASS', mode: 1, level: 60, sends: [0, 0, 0], patch: patch(), patterns: [{ name: 'A', len: 32, notes: [{ s: 0, n: 36, l: 30, v: 80 }] }] }],
     scenes: [{ id: 's1', name: 'A', pats: [0, 0] }], sections: [{ scene: 's1', bars: 2 }] };

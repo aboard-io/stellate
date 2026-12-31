@@ -25,7 +25,7 @@ std::string patch(const std::string& ops, const std::string& mod = "", const std
     return "{\"algo\":11,\"filter\":0,\"slop\":0,\"ops\":[" + ops + "],\"mod\":[" + mod + "]" + extra + "}";
 }
 std::string song(const std::string& p, const std::string& notes = "", const std::string& track = "", int tracks = 1) {
-    std::string s = "{\"v\":4,\"bpm\":120,\"master\":60,\"tracks\":[";
+    std::string s = "{\"v\":5,\"bpm\":120,\"master\":60,\"tracks\":[";
     for (int t = 0; t < tracks; ++t)
         s += std::string(t ? "," : "") + "{\"mode\":0,\"level\":80,\"midiCh\":" + std::to_string(t + 1) + ",\"patch\":" + p + track
            + ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + (t ? "" : notes) + "]}]}";

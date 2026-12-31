@@ -43,7 +43,7 @@ test('a microphone at the low end of a marimba hears its low bars louder, and th
   const m = await createRequire(import.meta.url)('../ui/s88engine.js')({wasmBinary: readFileSync(new URL('../ui/s88engine.wasm', import.meta.url)), print() {}, printErr() {}});
   const play = key => { m._s88_init(48000, 128); const str = x => { const b = Buffer.from(x + '\0'), p = m._malloc(b.length); m.HEAPU8.set(b, p); return p; }, call = (c, ...a) => m._s88_call(str(c), str(JSON.stringify(a))), sum = [0, 0];
     const patch = JSON.parse(JSON.stringify(M.newTrack(0, {name: 'X', mode: 0}).patch)); patch.ops[0] = Object.assign(patch.ops[0], {type: 'STRUCK', wave: 6}); Object.assign(patch, {micPair: 1, micLX: 5, micRX: 95, micLY: 60, micRY: 60, micHeight: 10, micPattern: 0});
-    call('setSong', JSON.stringify({v: 4, mix: {monoBass: 0, comp: 0, tape: 0, limiter: 0, dither: 0}, tracks: [{mode: 0, patch}], machine: {dac: 'CLEAN'}})); call('noteOn', 0, key, 100);
+    call('setSong', JSON.stringify({v: 5, mix: {monoBass: 0, comp: 0, tape: 0, limiter: 0, dither: 0}, tracks: [{mode: 0, patch}], machine: {dac: 'CLEAN'}})); call('noteOn', 0, key, 100);
     for (let i = 0; i < 100; ++i) { m._s88_process(128); [m._s88_out_left(), m._s88_out_right()].forEach((p, c) => { for (const v of m.HEAPF32.subarray(p >> 2, (p >> 2) + 128)) sum[c] += v * v; }); } return Math.sqrt(sum[0] / sum[1]); };
   const low = play(38), high = play(94); assert(low > 2, 'low bar ' + low); assert(high < .5, 'high bar ' + high);
 });

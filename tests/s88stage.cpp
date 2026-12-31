@@ -242,7 +242,7 @@ std::string track(const std::string& more, const std::string& mods = "", const s
            "\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[{\"s\":0,\"n\":60,\"l\":15,\"v\":100}],\"lanes\":[" + lanes + "]}]}";
 }
 std::string song(const std::string& tracks, const std::string& stage, const std::string& buses = "") {
-    return "{\"v\":3,\"name\":\"S\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80," + stage + buses + "\"tracks\":[" + tracks + "],\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],"
+    return "{\"v\":5,\"name\":\"S\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80," + stage + buses + "\"tracks\":[" + tracks + "],\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],"
            "\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"mix\":{\"comp\":0,\"glue\":0,\"tape\":0,\"limiter\":0,\"bits\":24,\"dither\":0,\"monoBass\":0}}";
 }
 struct Heard { std::vector<float> l, r; };

@@ -516,9 +516,7 @@ static bool admittedHost(const Json& host, bool& room) {
 }
 
 static bool admittedDocument(const Json& doc) {
-    const auto& v = doc["v"];
-    if (doc.has("v") && (v.type() != Json::Type::Number || v.num() < 2 ||
-        v.num() > songFormat || v.num() != std::floor(v.num()))) return false;
+    if (!currentSong(doc)) return false;
     const auto& tracks = doc["tracks"];
     if (!tracks.isArray() || !tracks.size() || tracks.size() > numTracks) return false;
     if (doc["labs"].has("fourth") || !admittedRow(doc["mix"]["inserts"])) return false;
@@ -738,7 +736,7 @@ bool Studio::setValues(const Json& edits) {
         // Publish the changed knobs together. Re-reading a track here would
         // parse even unchanged USER instruments beside the Lab.
         if (!labOnly || onParamFromSong) return editAdmitted(edits);
-        if (doc["v"].integer(0) < songFormat || !editFits()) return false;
+        if (!currentSong(doc) || !editFits()) return false;
         tries = 4;
     }
     if (!mixOnly || replan) handsAt(edits); // (a mix move says it to the engine itself)
@@ -858,7 +856,7 @@ bool Studio::editSong(const Json& edits) {
     return !refusedHost.isObject() && admittedEdits(doc, edits) && editAdmitted(edits);
 }
 bool Studio::editAdmitted(const Json& edits) {
-    if (!doc.isObject() || !edits.isArray() || doc["v"].integer(0) < songFormat) return false;
+    if (!doc.isObject() || !edits.isArray() || !currentSong(doc)) return false;
     std::vector<int> tracks;
     bool any = false, buses = false, progs = false, whole = false, lanes = false; // (what is read again)
     for (const Json& e : edits.items()) {

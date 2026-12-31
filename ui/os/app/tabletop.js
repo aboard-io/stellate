@@ -243,7 +243,7 @@ async function openPiece(/** @type {string} */ id) {
 // of the empty songs begins with, and still under the name that it was given.
 const UNNAMED = /^(NEW SONG|UNTITLED|)$/i;
 const plain = (/** @type {any} */ s) => {
-  const q = S88Schema.migrate(O.clone(s));
+  const q = S88Schema.readSong(O.clone(s));
   return JSON.stringify([q.tracks, q.progs, q.sections.map((/** @type {any} */ x) => x.bars), q.scenes.length]);
 };
 const untouched = (/** @type {any} */ s) => {

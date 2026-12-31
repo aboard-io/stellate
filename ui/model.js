@@ -1,4 +1,4 @@
-// STELLATE 88 model: the tables, patch and song constructors (song version 2), the mangle, insert and parameter
+// STELLATE 88 model: the tables, patch and song constructors (song version 5), the mangle, insert and parameter
 // tables, sample metadata, speech rules and other pure helpers, with no audio. Loaded first; ui/bridge.js adds the
 // engine on top (the plugin's, or in a browser the same engine as WebAssembly through ui/web-backend.js).
 // Defines window.S88.
@@ -87,7 +87,6 @@ M.MEMORY = {
 
 // ======================================================================= tables
 // the ISD-88's operator types (spec section 1); `wave` means something per type (M.WAVE_NAMES)
-// (a version 3 song's MANGLE operator is no kind now: its chain is on the operator it acted on, M.opChainsV4)
 M.OPTYPES = ['OFF', 'OSC', 'FM', 'TABLE', 'PD', 'PLUCK', 'SAMPLE', 'VOICE', 'DRUM', 'PHYS', 'ADD', 'SPECTRA', 'VECTOR', 'SPLICE', 'SHAPER', 'FORMANT', 'CHAOS', 'FM6', 'FM4', 'PIANO', 'WIND', 'BRASS', 'BUILT', 'GUITAR', 'STRUCK', 'NET', 'WILD', 'HAND']; // (the last eighteen: M.KINDS)
 // OSC by number (8..10 not used; 11, 12 the STELLATE 84's other AND-ed waves; 13..28 the library, 29..38 the noises:
 // section 31, src/stellate88/Model.h's Wave)
@@ -281,21 +280,6 @@ M.opLayers = (p, mode) => {
   if (mode === 3) return out;
   for (let k = 0; k < ops.length && k < 4; ++k) { const o = ops[k]; if (o && o.type && o.type !== 'OFF' && o.type !== 'MANGLE' && Array.isArray(o.mangles) && o.mangles.length) out.push({ op: k }); }
   return out;
-};
-// version 3 to 4 on one patch (Song3.cpp opChainsV4, the same): a MANGLE operator's chain onto the operator to its left,
-// which it acted on, and its socket OFF. One that did nothing (in A, beside OFF or a MANGLE, on drums) leaves no chain.
-// (another operator's chain is left as it is: version 3 wrote none, and a version 4 sound in an older song keeps its own)
-M.opChainsV4 = (p, drums) => {
-  const ops = p && Array.isArray(p.ops) ? p.ops : null;
-  if (!ops || !ops.some(o => o && o.type === 'MANGLE')) return p;
-  const was = ops.map(o => (o && o.type) || 'OFF');
-  ops.forEach((o, k) => {
-    if (was[k] !== 'MANGLE' || !o || typeof o !== 'object') return;
-    const left = ops[k - 1], chain = o.mangles;
-    if (!drums && k > 0 && was[k - 1] !== 'OFF' && was[k - 1] !== 'MANGLE' && left && typeof left === 'object' && Array.isArray(chain) && chain.length) left.mangles = chain;
-    delete o.mangles; o.type = 'OFF';
-  });
-  return p;
 };
 /** what is free, in numbers (SongLimits.h operatorsFree, effectsFree, memoryFree) */
 M.BUDGET = { pool: 65535, effects: 65535, rom: 16 << 20, ram: 512 << 20 };
@@ -736,8 +720,6 @@ M.LANES = [
   ...M.ARTICULATIONS,
 ];
 M.LANE_PLAY = ['LOOP', 'ONCE', 'PINGPONG']; // every pass; the first pass after launch, then its last value; forward, then back
-// v2's single lane as v3's lanes (the engine's migration, src/stellate88/Song3.cpp, and the screen's schema)
-M.LANE_FROM_V2 = [null, 'CUTOFF', 'RESONANCE', 'DRIVE', 'TABLE X', 'FM AMOUNT', 'BEND', 'VOWEL', 'AGE', 'PAN', 'SEND A', 'SEND B', 'SEND C', 'TABLE Y', 'TABLE Z'];
 // a lane's value at a step in a pass (-1 none), as the engine plays it
 M.laneIndex = (lane, local, pass, len) => {
   const n=lane.vals?.length, tick=pass*len+local;
@@ -1114,21 +1096,6 @@ M.gridError = grid => {
     return 'That would send sound back into itself. Break a join first.';
   return '';
 };
-// a track's single `insert` (songs before inserts were a list) as `inserts`: [it], or [] when it is OFF; in place
-M.migrateInserts = t => {
-  if (!t) return t;
-  if (!Array.isArray(t.inserts)) t.inserts = t.insert && t.insert.type && t.insert.type !== 'OFF' ? [M.insert(t.insert)] : [];
-  delete t.insert;
-  return M.padInserts(t);
-};
-// a pad's single insert as a list too; in place
-M.padInserts = t => {
-  for (const kit of [t.kit, ...(t.sounds || []).map((/** @type {any} */ x) => x && x.kit)]) for (const p of kit || []) { // (and a pad's one)
-    const st = p && p.strip;
-    if (st && 'insert' in st) { if (!st.inserts) st.inserts = st.insert && st.insert.type !== 'OFF' ? [M.insert(st.insert)] : []; delete st.insert; }
-  }
-  return t;
-};
 // Mangles (MIDI generators and rewriters per track, in list order; docs/STELLATE88.md section 4). The engine's own
 // table (src/stellate88/Mangles.cpp); tests/wasm.test.mjs checks they agree. kind 'gen' | 'rew'; modes: the track
 // modes it works on; text: the mangle has a text field p.text (def, drums: its default on a drum track); params:
@@ -1228,7 +1195,7 @@ M.STUTTER_LENS = ['1/4', '1/8', '1/16', '1/32', 'SHRINK'];
 // DSP-88 TRANSITION (src/stellate88/Remix.h; REMIX in the code, the song's key song.remix): the old STUTTER grown up. A
 // pad pressed arms it for the end of the scene playing: it runs its length up to there (quant END), then the next scene
 // plays clean. song.remix is what it (and the STUTTER parameter, held, at once) does; the bridge's remix(mode, opts) can
-// override any of it. The JSON stores names (an index loads too; an older song's AUTO REMIX loads as AUTO).
+// override any of it. The JSON stores names (an index loads too).
 // Generated from ui/transitions by tools/spl_transitions.mjs
 M.TX_OPS = ["STUTTER","SLOWDOWN","SPEEDUP","HALF","DOUBLE","REVERSE","SHUFFLE","SCRATCH","GATE","BUILD","ECHOOUT","FILTERDROP","PICKUP","AUTO","CHOPPER","SPLICER","DRY","REST"];
 M.TRANSITIONS = [
@@ -1505,7 +1472,7 @@ M.OP_TYPE_DEFAULTS = { PD: { pos: 64 }, PLUCK: { pos: 90 }, DRUM: { pos: 64 },
 M.opTypeDefaults = type => JSON.parse(JSON.stringify(M.OP_TYPE_DEFAULTS[type] || {}));
 // the singing voice's (section 21), as src/stellate88/Model.h has them (an older song's singer reads these). ENGINE: a new
 // singer is THE SINGER (2026-12-26). A song's or a preset's singer without one was saved when CUBE was the default, and
-// sings CUBE: the song's load (schema.js S.migrate) and the engine's (Model.cpp opFrom) say so before these fill in
+// sings CUBE: the song's load (schema.js S.readSong) and the engine's (Model.cpp opFrom) say so before these fill in
 // a new singer's BREATH (docs/VOICE.md 6.1): SUNG's middle, breathy (a song without it sings it at 0, as it did)
 M.SING_BREATH = 50;
 M.SING_DEFAULTS = { engine: 6, glottis: 0, len: 0, rd: 0.8, effort: 50, singRing: 15, open: 0, tongue: 0, nasal: 0, growl: 0, fry: 0, vibRate: 5.5, vibDelay: 250,
@@ -1633,7 +1600,6 @@ M.patch = o => {
     });
     while (p.ops.length < 4) p.ops.push(M.op({}));
     M.cubeOps(p); // (docs/CUBE.md: an OSC's plain and combined waves, and a PD operator, are shapes of the one oscillator)
-    M.opChainsV4(p, false); // (a sound kept before version 4 with a MANGLE operator: its chain on the operator it acted on)
   }
   p.lfo = (o && o.lfo || []).slice(0, M.NUM_LFOS).map(lfo); while (p.lfo.length < M.NUM_LFOS) p.lfo.push(lfo(p.lfo.length === 1 ? { shape: 7, rate: 30 } : {}));
   p.mod = (o && o.mod || []).slice(0, M.MAX_ROUTES).map(route); while (p.mod.length < 6) p.mod.push(route());
@@ -2148,9 +2114,7 @@ M.lyricWords = s => (s || '').trim().split(/\s+/).filter(Boolean);
 /** @type {(row: number[]) => Note} */
 const note = ([s, n, l, v, p, c, r, o, g, a]) => ({ s, n, l: l || 1, v: v || 100, p: p == null ? 100 : p, c: c || 0, r: r || 1, o: o || 0, g: g || 0, a: a || 0 });
 M.note = o => Object.assign({ s: 0, n: 60, l: 1, v: 100, p: 100, c: 0, r: 1, o: 0, g: 0, a: 0 }, o);
-// song v3: a pattern carries its mangles and lanes (an old single lane {dst: index, vals} is taken as one lane)
-M.pattern = (name, len, notes, lanes) => ({ name, len, notes: notes.map(note), mangles: [],
-  lanes: Array.isArray(lanes) ? lanes : lanes && lanes.dst ? [{ dst: M.LANE_FROM_V2[lanes.dst] || 'CUTOFF', vals: lanes.vals, play: 'LOOP', on: 1 }] : [] });
+M.pattern = (name, len, notes, lanes) => ({ name, len, notes: notes.map(note), mangles: [], lanes: lanes || [] });
 M.newPattern = (name, len = 16) => M.pattern(name, len, []);
 M.COLORS = ['RED', 'ORANGE', 'YELLOW', 'GREEN', 'TEAL', 'SKY', 'PURPLE', 'PINK'];
 // (a pitched track follows the chords, a drum track nothing: FOLLOW is OFF on it, as the engine plays it, Model.cpp)
@@ -2339,7 +2303,7 @@ M.vowelPlayed = (song, checkOnly = false) => {
   return { ...song, tracks, ...(scenes ? { scenes } : {}), sections: cleanSections };
 };
 M.newId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-// Song defaults (sections 1 and 11 of docs/STELLATE88.md); the screen's NEW SONG starts from M.initSong(): version 3, a scene
+// Song defaults (sections 1 and 11 of docs/STELLATE88.md); the screen's NEW SONG starts from M.initSong(): version 5, a scene
 // of every track's first pattern placed once for four bars, a chord sequence of the key's tonic under it
 M.SONG_DEFAULTS = () => ({ v: 5, progs: [], sections: [], perform: { smooth: 'STEP', stutter: 0, stutterLen: 2 }, tables: [], seed: 1,
   mix: M.MIX_DEFAULTS(), remix: M.REMIX_DEFAULTS() });
@@ -2349,21 +2313,25 @@ M.initSong = (n = 8) => Object.assign(M.SONG_DEFAULTS(), { buses: [], name: 'NEW
   progs: [{ id: 'p1', name: 'CHORDS', chords: [{ deg: 'i', q: 'MIN', beats: 16 }], home: { deg: 'i', q: 'MIN', beats: 16 } }],
   limits: {} }); // (limits: none, everything free: os/app/limits.js)
 M.retiredWave = wave => typeof wave === 'number' && wave >= 8 && wave <= 10;
-M.SONG_MIN_VERSION = 2;
+M.SONG_MIN_VERSION = 5;
 M.SONG_VERSION = 5;
+M.earlySong = 'This song was made by an early version of Stellate 88.';
+M.songVersionError = v => {
+  if (v === undefined) return M.earlySong;
+  if (typeof v !== 'number' || !Number.isInteger(v)) return 'Song version must be an integer.';
+  if (v < M.SONG_VERSION) return M.earlySong;
+  if (v > M.SONG_VERSION) return 'Song format version ' + v + ' is newer than supported version ' + M.SONG_VERSION;
+  return '';
+};
 M.songInputError = s => {
-  const min = M.SONG_MIN_VERSION, max = M.SONG_VERSION, maxT = M.MAX_TRACKS;
+  const maxT = M.MAX_TRACKS;
   /** @param {unknown} value @returns {unknown[]} */
   const list = value => Array.isArray(value) ? value : [];
   /** @param {unknown} item */
   const badNotes = item => isObj(item) && 'notes' in item && !Array.isArray(item.notes);
   if (!isObj(s)) return 'Song must be an object';
-  const v = s.v;
-  if (v !== undefined) {
-    if (typeof v !== 'number' || !Number.isInteger(v)) return 'Song version must be an integer between ' + min + ' and ' + max;
-    if (v < min) return 'Song format version ' + v + ' is no longer supported (minimum is ' + min + ')';
-    if (v > max) return 'Song format version ' + v + ' is newer than supported version ' + max;
-  }
+  const version = M.songVersionError(s.v);
+  if (version) return version;
   const tracks = s.tracks;
   if (!Array.isArray(tracks)) return 'Song must have a tracks list';
   if (!tracks.length) return 'Song must have at least one track';
@@ -2401,34 +2369,21 @@ M.songInputError = s => {
   }
   return '';
 };
-// A song in, in place: the screen's old names, one insert as a list; one that does not say its version is taken as version 2,
-// its missing fields filled (version 1 is no longer read)
-M.migrateSong = song => {
+// Place inserts and connect adjacent cells where the file omits a grid.
+M.fillInsertGrids = song => {
   const problem = M.songInputError(song);
   if (problem) throw new Error(problem);
-  if (!song || !song.tracks) return song;
-  song.tracks.forEach(t => { if (t.perfDecay != null) { if (t.decay == null) t.decay = t.perfDecay; delete t.perfDecay; } }); // (the screen's old name)
-  song.tracks.forEach(M.migrateInserts); // one insert, before there could be more
   const place = (/** @type {{ inserts?: Insert[]; joins?: LabJoin[] } | null | undefined} */ strip) => {
     if (strip?.inserts?.length) Object.assign(strip,M.gridOf(strip));
   };
-  for (const track of song.tracks) {
+  for (const track of song.tracks || []) {
+    track.inserts ??= [];
     place(track);
     for (const sound of [track,...(track.sounds||[])])
       for (const pad of sound.kit||[]) place(pad?.strip);
   }
   for (const bus of song.buses||[]) place(bus);
   place(song.mix);
-  if (song.v !== undefined && song.v >= 2) return song; // version 2 is left as it is: what is missing, the engine reads as its default
-  song.tracks.forEach(t => {
-    if (!t.mangles) t.mangles = []; if (t.decay == null) t.decay = 50;
-    (t.patterns || []).forEach((/** @type {Pattern} */ p) => (p.notes || []).forEach(n => { if (n.g == null) n.g = 0; if (n.a == null) n.a = 0; }));
-  });
-  /** @type {Record<string, any>} */
-  const d = { prog: { text: '', bars: 2 }, perform: { smooth: 'STEP', stutter: 0, stutterLen: 2 }, tables: [], seed: 1 }; // (version 2's)
-  for (const k of Object.keys(d)) if (Reflect.get(song, k) == null) Reflect.set(song, k, d[k]);
-  if (!song.id) song.id = M.newId();
-  song.v = 2;
   return song;
 };
 
@@ -2486,7 +2441,7 @@ function demo() {
     ...Array.from({ length: 16 }, (_, k) => [k * 2, 2, 1, k % 2 ? 55 : 85, 90]), [4, 3], [14, 3, 1, 70], [20, 3], [8, 4], [24, 4, 1, 80], [12, 5, 1, 90, 70], [28, 7, 2, 70, 50]]),
     P('SEVEN', 7, [[0, 0], [2, 1, 1, 80], [3, 0, 1, 60], [5, 1], [6, 5, 1, 70]])];
   T[1].patterns = [P('RIFF', 32, [[0, D - 12, 3], [3, D - 12, 1, 80], [4, D, 2], [7, D - 2, 1], [8, D - 12, 4], [12, D - 5, 2], [14, D - 2, 2], [16, D - 12, 3], [19, D - 12, 1, 70], [20, D + 3, 2], [22, D, 2], [24, D - 7, 4], [28, D - 9, 2], [30, D - 7, 2]],
-    { dst: 1, vals: Array.from({ length: 32 }, (_, k) => 40 + Math.round(40 * Math.sin(k / 32 * Math.PI))) })];
+    [{ dst: 'CUTOFF', play: 'LOOP', on: 1, vals: Array.from({ length: 32 }, (_, k) => 40 + Math.round(40 * Math.sin(k / 32 * Math.PI))) }])];
   /** @type {(s: number, notes: number[], l: number, v?: number) => number[][]} */
   const ch = (s, notes, l, v) => notes.map(n => [s, n, l, v || 85]);
   T[2].patterns = [P('CHORDS', 64, [...ch(0, [62, 65, 69, 72], 14), ...ch(16, [58, 62, 65, 69], 14), ...ch(32, [60, 64, 67, 71], 14), ...ch(48, [57, 60, 64, 67], 12), ...ch(60, [57, 61, 64, 67], 4, 70)])];
@@ -2544,18 +2499,23 @@ function demo() {
     tracks: T, scenes, sections, curScene: 4, progs, buses, master: 85, prog: { text: 'i VII VI v', bars: 4 },
   };
 }
-M.newSong = () => { M.song = demo(); M.migrateSong(M.song); return M.song; };
+M.newSong = () => { M.song = demo(); M.fillInsertGrids(M.song); return M.song; };
 M.songJSON = () => M.refusedSong ?? JSON.stringify(M.song);
 M.refuseSong = original => {
   M.refusedSong = typeof original === 'string' ? original : JSON.stringify(original);
-  window.S88Host?.say(window.S88L10n.t('files-open-refused'));
+  let song = original;
+  if (typeof song === 'string') {
+    try { song = JSON.parse(song); } catch { /* keep the unreadable original */ }
+  }
+  const early = isObj(song) && Array.isArray(song.tracks) && M.songVersionError(song.v) === M.earlySong;
+  window.S88Host?.say(early ? M.earlySong : window.S88L10n.t('files-open-refused'));
 };
 M.acceptSong = () => {
   if (M.refusedSong === undefined) return;
   delete M.refusedSong;
   M.commit?.();
 };
-// a song in (JSON text or an object): M.migrateSong, then filled with defaults
+// a song in (JSON text or an object): M.fillInsertGrids, then filled with defaults
 // Apply file defaults at every sound boundary, including saved rack units.
 M.normalizeTrack = tr => {
   /** @template {SoundSlot} T @param {T} q @returns {T} */
@@ -2577,7 +2537,7 @@ M.loadSong = json => {
   catch { window.S88Host?.say(window.S88L10n.t('files-read-failed')); return false; }
   const problem = M.songInputError(next);
   if (problem) { window.S88Host?.say(problem); return false; }
-  M.migrateSong(next);
+  M.fillInsertGrids(next);
   next.tracks = next.tracks.map(M.normalizeTrack);
   if (!next.tables) next.tables = [];
   M.song = next;

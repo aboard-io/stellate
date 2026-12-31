@@ -24,7 +24,7 @@ constexpr long FRAMES = 4800; // a loop of 0.1 s: one bar at the clock below
 constexpr double STEPS = 16;
 
 Song songWith(const std::string& inserts) {
-    return songFromJson(Json::parse("{\"v\":4,\"loss\":[{\"on\":1,\"copy\":2,\"inserts\":[" + inserts + "]}]}"));
+    return songFromJson(Json::parse("{\"v\":5,\"loss\":[{\"on\":1,\"copy\":2,\"inserts\":[" + inserts + "]}]}"));
 }
 
 struct Run {
@@ -123,7 +123,7 @@ std::string f3(double v) { char b[32]; std::snprintf(b, sizeof b, "%.4f", v); re
 
 int main() {
     // the song's route
-    const Song none = songFromJson(Json::parse("{\"v\":4,\"loss\":[{\"on\":1,\"copy\":2}]}"));
+    const Song none = songFromJson(Json::parse("{\"v\":5,\"loss\":[{\"on\":1,\"copy\":2}]}"));
     check(none.loss[0].inserts.size() == 0, "a loss route without \"inserts\" has none");
     const Song filt = songWith("{\"type\":\"FILTERLAB\",\"p\":[75,10,0,50],\"mode\":0},{\"type\":\"OFF\"}");
     check(filt.loss[0].inserts.size() == 2 && filt.loss[0].inserts[0].type == INS_FILTERLAB, "a loss route reads its inserts with the slots' own reader");

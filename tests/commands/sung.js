@@ -135,7 +135,7 @@ module.exports = (H, assert) => {
     }),
     'sung: the song’s file and its text keep the notes, and an edit of the sound itself takes them along': ready(async () => {
       run('sung.snap'); run('sung.set', { notes: [0], vib: 30 }); const want = notes();
-      assert.deepEqual(Schema.migrate(JSON.parse(JSON.stringify(M.song))).tracks[t].clips[0].sung.notes, want);
+      assert.deepEqual(Schema.readSong(JSON.parse(JSON.stringify(M.song))).tracks[t].clips[0].sung.notes, want);
       const text = window.S88SongSpl.write(M.song), was = JSON.stringify(notes()); run('sung.remove', { notes: 'all' });
       const ran = await window.S88Spl.run(text, A.splHost); assert(ran.ok, ran.error); assert.equal(JSON.stringify(notes()), was, 'its text says them all');
       const edit = M.audioEdit, more = M.refreshTakes; M.audioEdit = async () => 78; M.refreshTakes = async () => { M.takes = M.takes.concat([{ ...M.takes[0], id: 78 }]); };

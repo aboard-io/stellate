@@ -300,8 +300,8 @@ function makeTarget(deps, spec, seed = 1) {
   const gB = wPct > 0 ? band.genre(nameB) : null;
   if (wPct > 0 && !gB) throw new Error('Unknown blend genre: ' + nameB);
 
-  const refA = sendsOf().asBuses(band.build(null, { genre: nameA, seed: sd }));
-  const refB = gB ? sendsOf().asBuses(band.build(null, { genre: nameB, seed: sd })) : null;
+  const refA = band.build(null, { genre: nameA, seed: sd });
+  const refB = gB ? band.build(null, { genre: nameB, seed: sd }) : null;
   const w = wPct / 100;
 
   const scaleA = band.scaleOfGenre(nameA) || 'MAJOR';

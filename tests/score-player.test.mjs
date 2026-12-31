@@ -17,7 +17,7 @@ const part = (notes, more = {}) => ({
   ...more,
 });
 const song = (parts, more = {}) => ({
-  v: 4, name: 'T', bpm: 60, seed: 7, tracks: parts,
+  v: 5, name: 'T', bpm: 60, seed: 7, tracks: parts,
   scenes: [{ id: 's', name: 'S', pats: parts.map(() => 0) }], sections: [{ scene: 's', bars: 4 }], ...more,
 });
 const scored = (amount, more = {}) => ({ play: { amount, phrases: [], ...more } });

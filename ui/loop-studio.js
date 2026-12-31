@@ -150,7 +150,7 @@ async function buildLoop(n, what, host, w) {
   await M.ready; ex('song.load', { song: A.INIT.song(), fresh: true });
   const place = drafted && read(where) || {}, saved = drafted ? read(key) : null;
   let draft = saved && (!what.source || place.made === made) ? saved : null;
-  try { if (draft && w.S88Schema.validate(w.S88Schema.migrate(draft)).length) draft = null; } catch (e) { draft = null; }
+  try { if (draft && w.S88Schema.validate(w.S88Schema.readSong(draft)).length) draft = null; } catch (e) { draft = null; }
   await install(draft);
   if (now !== n) return;
 
@@ -651,7 +651,7 @@ async function buildLoss(n, what, host, w) {
     const x = drafts().find(y => y.id === id); if (!x) return say(msg('loop-studio-no-song-yet', { name: cap(id) }));
     busy = true;
     try {
-      const spec = await A.readStudio(await L.fetchText('spl/studios/' + id + '.spl'), () => [12, 24]), song = w.S88Schema.migrate(x.song); for (const p of spec.parts) song.tracks[p.track].name = p.label;
+      const spec = await A.readStudio(await L.fetchText('spl/studios/' + id + '.spl'), () => [12, 24]), song = w.S88Schema.readSong(x.song); for (const p of spec.parts) song.tracks[p.track].name = p.label;
       if (loops().some(l => l.state !== 'EMPTY')) for (const i of decks) if (C.can('loop.clear', { k: i })) ex('loop.clear', { k: i });
       await install(song, x.name); ex('loss.send', { k: 0, t: spec.parts[0].track, value: 100 }); Doc.clearHistory(); say(msg('loop-studio-a-copy-of-your-song', { name: x.name }));
     } finally { busy = false; } soon();

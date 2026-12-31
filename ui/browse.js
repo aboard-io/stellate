@@ -110,7 +110,7 @@ const adds = (s, t, l) => {
 const circuitOps = (m, t, p) => s => { const mc = (s.micro || []).slice(); let n = mc.findIndex(x => x && x.name === m.name && x.spl === m.spl); if (n < 0) { if (mc.length >= 64) throw new Error(msg('browse-song-is-full-of-effects', { most: 64 })); n = mc.push(m) - 1; } return [O.set(['micro'], mc), ...adds(s, t, [M.insert({ type: 'USER', prog: n, p: (p && p.length === (m.knobs || []).length ? p : m.defaults || [50, 50, 50, 50]).slice(0, 16) })])]; };
 /** the ops that put a chain's shared effects on buses of the song, and what sound T sends to them */
 const chainSends = (s, t, c, fx) => {
-  const Q = root.S88SendsToBuses, own = Q.toBuses({ fxOrder: c.fxOrder, tracks: [{ sends: c.sends.slice() }], fx: c.fx.map((n, k) => { const f = n && (Lib.named(fx, n) || {}).fx; return f ? { ret: 70, ...f, feed: (c.feeds || [])[k] || 0 } : { type: 'OFF' }; }) });
+  const Q = root.S88SendsToBuses, own = Q.buildReturns({ fxOrder: c.fxOrder, tracks: [{ sends: c.sends.slice() }], fx: c.fx.map((n, k) => { const f = n && (Lib.named(fx, n) || {}).fx; return f ? { ret: 70, ...f, feed: (c.feeds || [])[k] || 0 } : { type: 'OFF' }; }) });
   const list = s.buses || [], n = own.buses.length, at = list.length, all = at + n;
   if (n !== c.fx.filter(Boolean).length) throw new Error(msg('browse-did-not-load', { name: c.name }));
   if (all > M.MAX_BUSES) throw new Error(msg('browse-max-buses', { count: M.MAX_BUSES }));

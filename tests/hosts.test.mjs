@@ -13,7 +13,7 @@ const play = async (song, secs = 2) => { const e = await engine(JSON.parse(M.son
 
 test('a song with no studio on a track goes to the engine as it is, byte for byte', async () => {
   for (const f of readdirSync(new URL('ui/songs/', root)).filter(x => x.endsWith('.json')).slice(0, 4)) {
-    const s = window.S88Schema.migrate(JSON.parse(readFileSync(new URL('ui/songs/' + f, root), 'utf8')));
+    const s = window.S88Schema.readSong(JSON.parse(readFileSync(new URL('ui/songs/' + f, root), 'utf8')));
     assert.equal(Hosts.expand(s), s, f); assert.deepEqual([...window.S88Schema.validate(s)], [], f);
   }
 });
@@ -33,7 +33,7 @@ for (const id of ['drone', 's85']) test(id + ' on a track: heard, saved, undone'
   const a = await play(M.song, 3); assert.ok(rms(a) > 0.01 && peak(a) < 0.99, id + ' ' + rms(a) + ' ' + peak(a));
   if (id === 's85') { const p = pitchOf(a.subarray(24000, 60000)); assert.ok(Math.abs(1200 * Math.log2(p.hz / 146.83)) < 25, 'D3 is ' + p.hz); }
   // saved and read again: the same sound, sample for sample
-  const again = window.S88Schema.migrate(JSON.parse(JSON.stringify(M.song))); assert.deepEqual(await play(again, 3), a, 'the same after a reload');
+  const again = window.S88Schema.readSong(JSON.parse(JSON.stringify(M.song))); assert.deepEqual(await play(again, 3), a, 'the same after a reload');
   // and as a script
   const built = window.S88SongSpl.build((await (async () => { const s = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 }; let data; const r = await window.S88Spl.run(window.S88SongSpl.write(M.song), { song: () => M.song, here: () => ({}), has: () => true, check: () => [], whyNot: () => '', lib: () => null, exec: (c, q) => { data = q.value; return true; } }, s); assert.ok(r.ok, r.error); return data; })()));
   assert.deepEqual(clone(built.tracks[1].host), clone(M.song.tracks[1].host), 'its state through SPL');

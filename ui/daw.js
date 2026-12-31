@@ -995,28 +995,11 @@ async function openPage() {
   // (in the plug-in the song is the host's, and it is there already. What another session kept here is not put over it)
   const store = window.S88KeptSong, hosted = !!window.__JUCE__;
   const kept = hosted ? null : await store.get();
-  const old = hosted || store.separate || M.refusedSong !== undefined
-    ? null : await store.bring(!!kept);
   const put = song => C.exec('song.load', { song, fresh: true });
-  // (the last song of the page this one replaced: opened if nothing was made here yet, else kept under Songs, Yours)
-  if (old) {
-    try {
-      if (put(old.song) !== false) {
-        if (!kept && old.video) {
-          const key = String(old.song.id || '') + '|' + old.song.name;
-          localStorage.setItem('s88_daw_video', JSON.stringify({ key, proj: old.video }));
-        }
-        await old.keepHere();
-      } else if (!kept) M.refuseSong(old.song);
-    } catch (e) {
-      if (!kept) M.refuseSong(old.song);
-      window.S88Faults.warn('the last song of the old page was not kept', e);
-    }
-  }
   let opened = false; if (kept) try { opened = put(kept) !== false; } catch (e) { window.S88Faults.warn('the song kept here did not open', e); }
   if (kept && !opened) M.refuseSong(kept);
-  window.S88Daw.hasDraft = opened || !!old || !!store?.separate || M.refusedSong !== undefined;
-  if (opened) { /* (as it was left) */ } else if (M.refusedSong === undefined && !old && !hosted && new URLSearchParams(location.search).get('demo') !== 'river') { await Promise.all(['patches', 'kits'].map(window.S88Drawers.ready)); put(blank()); }
+  window.S88Daw.hasDraft = opened || !!store?.separate || M.refusedSong !== undefined;
+  if (opened) { /* (as it was left) */ } else if (M.refusedSong === undefined && !hosted && new URLSearchParams(location.search).get('demo') !== 'river') { await Promise.all(['patches', 'kits'].map(window.S88Drawers.ready)); put(blank()); }
   G = window.S88DawSettings({ nice, edit, K, paint }); D = window.S88DawGrid({ U, paint });
   Z = window.S88DawParts({ get TR() { return TR; }, U, nice, color, tint, edit, act, set, say, paint, K, fxPic, panText, playing, hearSoon, ask, busName, busColor });
   N = window.S88DawNotes({ drumLevel: (t, pad) => TR.drumLevel(t, pad), U, nice, color, act, play, say, paint, heard, playing, homeNote, padsOf, patAt, perBar, secName, secStart, secBars, sized, addHere, get enter() { return LENT && LENT.enter; } });

@@ -19,7 +19,7 @@ async function round(name, song) {
   if (d.total) wrong.push(name + ': ' + d.total + ' differ: ' + JSON.stringify(d).slice(0, 400));
   if (X.write({ ...again, id: song.id }) !== text) wrong.push(name + ': written again, it is another script');
 }
-if (!all) for (const f of readdirSync(ui + 'songs').filter(f => f !== 'index.json')) await round(f, w.S88Schema.migrate(JSON.parse(readFileSync(ui + 'songs/' + f, 'utf8'))));
+if (!all) for (const f of readdirSync(ui + 'songs').filter(f => f !== 'index.json')) await round(f, w.S88Schema.readSong(JSON.parse(readFileSync(ui + 'songs/' + f, 'utf8'))));
 for (const [i, f] of readdirSync(ui + 'spl', { recursive: true }).filter(f => KINDS.test(f)).sort().entries()) {
   if (all ? i % parts !== part : i % 25 !== 0) continue;
   const r = await run(readFileSync(ui + 'spl/' + f, 'utf8'), { script: true }); if (r.ok && r.after !== r.before) await round(f, JSON.parse(r.after));

@@ -28,9 +28,9 @@ const put = f => { const n = RATE * 12, x = new Float32Array(n * 2); for (let i 
 const level = put(() => 0.5), tone = put(t => 0.4 * Math.sin(2 * Math.PI * 55 * t) + 0.1 * Math.sin(2 * Math.PI * 3000 * t));
 const TIMES = [0.5, 0.93, 1.4, 1.55, 2.2, 3.1], kick = put(t => { let v = 0; for (const h of TIMES) if (t >= h) v += 0.8 * Math.exp(-(t - h) / 0.09) * Math.sin(2 * Math.PI * 55 * (t - h)); return v; });
 /** the song: an audio track with the insert, and one more it can hear */
-const song = (inserts, o = {}) => ({ v: 4, name: 'A', bpm: o.bpm || 120, swing: 50, key: 0, scale: 'MINOR', master: 100, seed: 1, micro: [prog], mix: { limiter: 0, consoleOn: 0, gain: 0 },
+const song = (inserts, o = {}) => ({ v: 5, name: 'A', bpm: o.bpm || 120, swing: 50, key: 0, scale: 'MINOR', master: 100, seed: 1, micro: [prog], mix: { limiter: 0, consoleOn: 0, gain: 0 },
   tracks: [{ name: 'PAD', mode: 4, level: 100, pan: 0, patterns: [{ name: 'A', len: 16, notes: [] }], inserts, clips: [{ media: o.media || level, at: 0, lock: 0 }] }, { name: 'KICK', mode: 4, level: 100, pan: 0, patterns: [{ name: 'A', len: 16, notes: [] }], clips: o.kick ? [{ media: kick, at: 0, lock: 0 }] : [] }],
-  scenes: [{ id: 's1', name: 'A', pats: [0, 0] }], sections: [{ scene: 's1', bars: o.bars || 64 }], fx: [{ type: 'OFF' }, { type: 'OFF' }, { type: 'OFF' }], ...o.song });
+  scenes: [{ id: 's1', name: 'A', pats: [0, 0] }], sections: [{ scene: 's1', bars: o.bars || 64 }], buses: [], ...o.song });
 const pump = (p, more) => ({ type: 'USER', prog: 0, on: 1, mix: 100, p, ...more });
 function play(inserts, secs, o = {}) {
   eng.call('stop'); eng.call('setSong', JSON.stringify(song(inserts, o))); eng.call('transport', { mode: 'SONG', rec: false, metro: false }); eng.call('locate', { bar: o.from || 0 });

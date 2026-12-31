@@ -723,8 +723,8 @@ async function importProject(bytes) {
       return {song:plugins().restoreOwnership(saved.song),report,audioFiles,files};
   }
   plugins().restoreOwnership(song);
-  const migrated = root.S88Schema && typeof root.S88Schema.migrate === 'function' ? root.S88Schema.migrate(song) : song;
-  return { song: migrated, report, audioFiles, files };
+  const filled = root.S88Schema && typeof root.S88Schema.readSong === 'function' ? root.S88Schema.readSong(song) : song;
+  return { song: filled, report, audioFiles, files };
 }
 
 const isDawProject = file => /\.dawproject$/i.test((file && file.name) || '') || /dawproject/i.test((file && file.type) || '');

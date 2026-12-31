@@ -56,7 +56,7 @@ async function render(dir,name) {
   /** @type {number[]} */
   const out=[];
   const patch={ops:[{type:'SAMPLE',sample:name,rrMode:1,level:100,env:{a:1,d:10,s:90,r:60}}]};
-  assert.equal(call('setSong',{v:2,tracks:[{mode:0,patch}]}),true);
+  assert.equal(call('setSong',{v:5,tracks:[{mode:0,patch}]}),true);
   for(let i=0;i<670;i++){
     if(i===30) call('noteOn',0,60,87);
     if(i===65) call('noteOn',0,74,121);

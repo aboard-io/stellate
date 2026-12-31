@@ -79,7 +79,7 @@ assert.equal(M.INS_COST['EXT HW'], 0, 'EXT HW insert cost is 0');
 assert.ok(Micro.NATIVES.some(([nm, cost]) => nm === 'EXT HW' && cost === 0), 'micro.js NATIVES includes EXT HW');
 
 // 2. Load a blank song into Doc and exercise every I/O & Plugin command (with undo/redo)
-const song = Schema.migrate(M.initSong(4));
+const song = Schema.readSong(M.initSong(4));
 song.name = 'IO TEST';
 Doc.load(song);
 
@@ -323,7 +323,7 @@ assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(
   ]);
 
   // Imported sessions can contain both an instrument and insert zero.
-  const both = Schema.migrate(M.initSong(1));
+  const both = Schema.readSong(M.initSong(1));
   both.tracks[0].extPlugins = [{...instrument,slot:0}];
   both.tracks[0].inserts = [{...M.insert({type:'EXT HW'}),ext:{pluginId:'clap://echo'}}];
   assert.ok(Doc.load(both));

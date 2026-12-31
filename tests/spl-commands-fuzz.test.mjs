@@ -10,7 +10,7 @@ import { commandMaker, random } from '../tools/spl/programs.mjs';
 
 const { w, H, quiet } = await machine(), ui = new URL('../ui/', import.meta.url).pathname, [seed0 = 1, word = ''] = [Number(process.argv[2]) || 1, process.argv[3]], t0 = Date.now();
 const commands = JSON.parse(readFileSync(ui + 'spl/commands.json', 'utf8')), make = commandMaker(commands), { S88App: A, S88Spl: Spl, S88Doc: Doc, S88Schema: S } = w, U = w.S88State.U;
-const start = S.migrate(JSON.parse(readFileSync(ui + 'songs/band-jazz.json', 'utf8'))), LEAK = /undefined|is not a function|not iterable|Cannot (read|set|convert|mix)|\[object|NaN|before initialization|reading '/;
+const start = S.readSong(JSON.parse(readFileSync(ui + 'songs/band-jazz.json', 'utf8'))), LEAK = /undefined|is not a function|not iterable|Cannot (read|set|convert|mix)|\[object|NaN|before initialization|reading '/;
 /** what waits for a person, a file or another machine */
 const AWAY = /^(files?|disk|init|host|cloud|midi|audio\.(rec|record|input)|machine|macro|jam|render|export|share)\./;
 const ids = Object.keys(commands).filter(id => commands[id].script && !AWAY.test(id) && id.includes(word || '')), wrong = [], slow = [];

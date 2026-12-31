@@ -61,11 +61,11 @@ const std::string tone = "{\"name\":\"T\",\"algo\":11,\"filter\":0,\"level\":90,
 std::string song(const std::string& tempo, const std::string& clips = "[]", double bpm = 120, int lead = 100) {
     std::string notes;
     for (int s = 0; s < 16; ++s) notes += std::string(s ? "," : "") + "{\"s\":" + std::to_string(s) + ",\"n\":" + std::to_string(48 + s) + ",\"l\":0.5,\"v\":100,\"p\":100}";
-    return "{\"v\":3,\"name\":\"C\",\"bpm\":" + say(bpm) + ",\"swing\":58,\"key\":0,\"scale\":\"MINOR\",\"master\":80," + tempo + "\"tracks\":["
+    return "{\"v\":5,\"name\":\"C\",\"bpm\":" + say(bpm) + ",\"swing\":58,\"key\":0,\"scale\":\"MINOR\",\"master\":80," + tempo + "\"tracks\":["
            "{\"name\":\"LEAD\",\"mode\":0,\"level\":" + std::to_string(lead) + ",\"pan\":0,\"follow\":\"OFF\",\"midiPort\":1,\"midiOutCh\":1,\"patch\":" + tone + ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + notes + "]}]},"
            "{\"name\":\"VOX\",\"mode\":4,\"level\":100,\"pan\":0,\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}],\"clips\":" + clips + "}],"
            "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0,0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],"
-           "\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0,\"comp\":0,\"dither\":0}}";
+           "\"buses\":[],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0,\"comp\":0,\"dither\":0}}";
 }
 const std::string RIT = "\"tempo\":[{\"bar\":0.5,\"bpm\":132,\"to\":\"LINE\"},{\"bar\":2,\"bpm\":96,\"to\":\"LATE\"},{\"bar\":3.25,\"bpm\":61,\"to\":\"EARLY\"},{\"bar\":3.75,\"bpm\":143,\"to\":\"HOLD\"}],\"swell\":22,";
 // the same curve worked out here, without the engine's map: a sixteenth's seconds at place p of the four bars
@@ -122,10 +122,10 @@ int main() {
     // one track's notes, as they leave on MIDI: when each key goes down and comes up, in sixteenths
     const auto n4 = [](double s, int n, double l, int o = 0) { return "{\"s\":" + say(s) + ",\"n\":" + std::to_string(n) + ",\"l\":" + say(l) + ",\"o\":" + std::to_string(o) + ",\"v\":100,\"p\":100}"; };
     const auto lone = [&](const std::string& notes, const std::string& more, double swing, int swingDiv, int len, double bpm = 120, const std::string& tempo = "") {
-        return "{\"v\":4,\"name\":\"C\",\"bpm\":" + say(bpm) + ",\"swing\":" + say(swing) + ",\"swingDiv\":" + std::to_string(swingDiv) + ",\"key\":0,\"scale\":\"MINOR\",\"master\":80," + tempo + "\"tracks\":["
+        return "{\"v\":5,\"name\":\"C\",\"bpm\":" + say(bpm) + ",\"swing\":" + say(swing) + ",\"swingDiv\":" + std::to_string(swingDiv) + ",\"key\":0,\"scale\":\"MINOR\",\"master\":80," + tempo + "\"tracks\":["
                "{\"name\":\"LEAD\",\"level\":100,\"pan\":0,\"follow\":\"OFF\",\"midiPort\":1,\"midiOutCh\":1," + more + "\"patch\":" + tone + ",\"patterns\":[{\"name\":\"A\",\"len\":" + std::to_string(len) + ",\"notes\":[" + notes + "]}]}],"
                "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],"
-               "\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0,\"comp\":0,\"dither\":0}}";
+               "\"buses\":[],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0,\"comp\":0,\"dither\":0}}";
     };
     struct Heard { int key; double on, off; };
     const auto heard = [](const std::string& text, double beats, const std::vector<int>& sizes, double bpm = 120) {
@@ -400,11 +400,11 @@ int main() {
     const auto scored = [&](int amount, const std::string& phrases, double len = 1, int human = 0, const std::string& more = "") {
         std::string notes, hits;
         for (int s = 0; s < 64; ++s) { notes += (s ? "," : "") + n4(s, 40 + s % 40, len); if (s % 2 == 0) hits += (s ? "," : "") + n4(s, 36, 1); }
-        return "{\"v\":4,\"name\":\"C\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80," + more + "\"play\":{\"amount\":" + std::to_string(amount) + ",\"phrases\":[" + phrases + "],\"tune\":[[0,0]]},\"tracks\":["
+        return "{\"v\":5,\"name\":\"C\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80," + more + "\"play\":{\"amount\":" + std::to_string(amount) + ",\"phrases\":[" + phrases + "],\"tune\":[[0,0]]},\"tracks\":["
                "{\"name\":\"LEAD\",\"level\":100,\"human\":" + std::to_string(human) + ",\"midiPort\":1,\"midiOutCh\":1,\"patch\":" + tone + ",\"patterns\":[{\"name\":\"A\",\"len\":64,\"notes\":[" + notes + "]}]},"
                "{\"name\":\"KIT\",\"mode\":3,\"level\":100,\"midiPort\":1,\"midiOutCh\":10,\"kit\":[{\"note\":36}],\"patterns\":[{\"name\":\"A\",\"len\":64,\"notes\":[" + hits + "]}]}],"
                "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0,0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],"
-               "\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0,\"comp\":0,\"dither\":0}}";
+               "\"buses\":[],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0,\"comp\":0,\"dither\":0}}";
     };
     {
         const std::string arches = "0,10,24,30,48,60,64,64";

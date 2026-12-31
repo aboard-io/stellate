@@ -637,7 +637,7 @@ void groups() {
 }
 // In the engine: a song with a singer on one track or two, or with none
 std::string songOf(int singers, int tracks = 2) {
-    std::string s = "{\"v\":4,\"name\":\"SHE GOES\",\"bpm\":96,\"tracks\":[";
+    std::string s = "{\"v\":5,\"name\":\"SHE GOES\",\"bpm\":96,\"tracks\":[";
     for (int t = 0; t < tracks; ++t) {
         const std::string op = t < singers ? "{\"type\":\"VOICE\",\"engine\":6,\"voiceType\":2,\"level\":100}" : "{\"type\":\"OFF\"}";
         s += std::string(t ? "," : "") + "{\"name\":\"T\",\"mode\":1,\"level\":80,\"lyric\":\"row the boat a- long\",\"patch\":{\"name\":\"P\",\"level\":100,\"ops\":[" + op +
@@ -774,7 +774,7 @@ void bend() {
     // 1. Sketched per-note bend curve (x.b) playback on Soprano, sung (engine: 6, voiceType: 3)
     {
         const std::string song =
-            "{\"v\":4,\"name\":\"BEND TEST\",\"bpm\":120,\"tracks\":[{"
+            "{\"v\":5,\"name\":\"BEND TEST\",\"bpm\":120,\"tracks\":[{"
             "\"name\":\"SOPRANO\",\"mode\":0,\"level\":80,\"lyric\":\"ah\",\"patch\":{"
             "\"name\":\"Soprano, sung\",\"level\":100,\"ops\":[{\"type\":\"VOICE\",\"engine\":6,\"voiceType\":3,\"level\":100},"
             "{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]},"
@@ -798,7 +798,7 @@ void bend() {
     // 2. Live pitchBend command on non-selected soprano track (midiCh: 0)
     {
         const std::string song =
-            "{\"v\":4,\"name\":\"LIVE BEND\",\"bpm\":120,\"tracks\":["
+            "{\"v\":5,\"name\":\"LIVE BEND\",\"bpm\":120,\"tracks\":["
             "{\"name\":\"EMPTY\",\"mode\":0,\"level\":80,\"patch\":{\"name\":\"P\",\"level\":100,\"ops\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]},\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}],"
             "\"midiCh\":0},"
             "{\"name\":\"SOPRANO\",\"mode\":0,\"level\":80,\"midiCh\":0,\"lyric\":\"ah\",\"patch\":{"

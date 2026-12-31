@@ -42,7 +42,7 @@ std::string songOf(const std::vector<Track>& T, int bpm, int len) {
         tr += std::string(i ? "," : "") + "{\"name\":\"V" + std::to_string(i) + "\",\"mode\":" + std::to_string(T[i].mode) + ",\"level\":" + std::to_string(T[i].level) + ",\"pan\":" + std::to_string(T[i].pan) + ",\"sends\":[" + std::to_string(gSend) + ",0,0],\"lyric\":\"" + T[i].lyric +
               "\",\"patch\":{\"name\":\"P\",\"algo\":11,\"filter\":0,\"level\":90,\"glide\":0" + T[i].extra + ",\"ops\":[" + T[i].op + "]},\"patterns\":[{\"name\":\"A\",\"len\":" + std::to_string(len) + ",\"notes\":[" + ns + "]}]}";
     }
-    return "{\"v\":2,\"name\":\"SUNG\",\"bpm\":" + std::to_string(bpm) + ",\"key\":0,\"scale\":\"MAJOR\",\"master\":85,\"tracks\":[" + tr + "],\"fx\":[{\"type\":\"HALL\",\"ret\":45},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
+    return "{\"v\":5,\"name\":\"SUNG\",\"bpm\":" + std::to_string(bpm) + ",\"key\":0,\"scale\":\"MAJOR\",\"master\":85,\"tracks\":[" + tr + "],\"fx\":[{\"type\":\"HALL\",\"ret\":45},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
 }
 std::string voiceOp(int engine, int type, const std::string& more = "", int choir = 1) {
     return "{\"type\":\"VOICE\",\"level\":100,\"choir\":" + std::to_string(choir) + ",\"voiceType\":" + std::to_string(type) + ",\"engine\":" + std::to_string(engine) +

@@ -30,9 +30,9 @@ std::string patch(const std::string& o, const std::string& more = "") {
     return "{\"name\":\"P\",\"algo\":11,\"filter\":0,\"level\":80,\"slop\":0,\"lfo\":[{\"shape\":0,\"rate\":0},{\"shape\":0,\"rate\":0}]" + more + ",\"ops\":[" + o + ",{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
 }
 std::string song(const std::string& track, const std::string& notes = "", const std::string& sections = "[{\"scene\":\"s1\",\"bars\":4}]", const std::string& more = "") {
-    return "{\"v\":4,\"name\":\"T\",\"bpm\":120,\"swing\":50,\"key\":0,\"master\":70,\"machine\":{\"dac\":\"CLEAN\"},\"mix\":{\"limiter\":0,\"glue\":0,\"tape\":0,\"monoBass\":0,\"comp\":0}" + more +
+    return "{\"v\":5,\"name\":\"T\",\"bpm\":120,\"swing\":50,\"key\":0,\"master\":70,\"machine\":{\"dac\":\"CLEAN\"},\"mix\":{\"limiter\":0,\"glue\":0,\"tape\":0,\"monoBass\":0,\"comp\":0}" + more +
            ",\"tracks\":[{\"name\":\"A\",\"level\":70,\"pan\":0,\"human\":0,\"follow\":\"OFF\",\"sends\":[0,0,0]," + track + ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + notes +
-           "]}]}],\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]},{\"id\":\"s2\",\"name\":\"B\",\"pats\":[-1]}],\"sections\":" + sections + ",\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
+           "]}]}],\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]},{\"id\":\"s2\",\"name\":\"B\",\"pats\":[-1]}],\"sections\":" + sections + ",\"buses\":[]}";
 }
 std::string poly(const std::string& p) { return "\"mode\":0,\"patch\":" + p; }
 struct Pad { int note; int choke; };

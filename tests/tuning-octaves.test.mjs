@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const need = createRequire(import.meta.url), H = need('./headless.js').boot(); await H.ready;
 const { S88: M, S88TuningLine: T, S88Octave: O, S88Lock: L } = globalThis.window, engine = await need('../tools/spl-engine.js')(48000);
-const mod = (x, n) => ((x % n) + n) % n, base = { ...M.newSong(), v: 4 };
+const mod = (x, n) => ((x % n) + n) % n, base = { ...M.newSong(), v: 5 };
 const song = (line, o = {}) => ({ ...base, bpm: 120, key: 0, scale: 'MAJOR', tuning: line ? T.read(line).t : null, tracks: [{ ...M.newTrack(0, { mode: 0 }) }], ...o });
 const give = s => { assert.ok(engine.call('setSong', JSON.stringify(s)), 'the engine takes the song'); engine.process(128); };
 let done = 0; const ok = (name, f) => { f(); ++done; console.log('ok   ' + name); };

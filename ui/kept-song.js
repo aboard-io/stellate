@@ -1,12 +1,11 @@
 // THE SONG AS IT WAS LEFT: kept in this browser a moment after each change, and opened again with the page (ui/daw.js). A song too
-// large for the page's small store goes in its large one. The last song of the page this one replaced is brought over, once.
+// large for the page's small store goes in its large one.
 // Defines window.S88KeptSong:
 //   put(song)                       keep it, now. Nothing is done when that song, or its text, is what is kept already
 //   soon(getSong, busy)             keep it a moment after the last change, when the page is at rest and BUSY() is not so
 //   flush()                         keep now what SOON has yet to keep
 //   textOf(song)                    its text, the same as JSON.stringify gives. Only the parts that are new since the last time are read
-//   async get()                     the song that was open last as it was kept (Doc.load brings it to today's form), or null
-//   async bring()                   the old page's last song, the first time only, or null: { song, video, keepHere() }
+//   async get()                     the song that was open last as it was kept, or null
 //   putSnapshot(song, meta)         append a rolling crash-recovery snapshot (up to 8, deduplicated)
 //   async getSnapshots()            list saved snapshots, newest first
 //   clearSnapshots()                remove saved snapshots
@@ -15,7 +14,6 @@
 (function () {
 'use strict';
 const KEY = 's88_daw_song', SNAP_KEY = 's88_daw_snaps', MAX_SNAPS = 8;
-const OLD = 's88.home.song.v1', OLD_VIDEO = 's88.home.video.v1', DONE = 's88_old_song_brought';
 /** @type {{get(k:string):string|null, set(k:string,v:string):boolean, drop(k:string):void}} */
 const small = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -84,7 +82,7 @@ function large(name, store, mode, request, make = false) {
 function song(raw) {
   try {
     const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
-    return window.S88Schema.migrate(parsed);
+    return window.S88Schema.readSong(parsed);
   } catch { return null; }
 }
 // ---- the text of a song. A part that has not changed is the same object as before (ui/os/doc/ops.js), and so is its text: after one
@@ -371,7 +369,7 @@ function stopAutosave() { if (stopFn) { stopFn(); stopFn = null; } }
 /** @param {() => Song} getSong @param {number} [intervalMs] @param {() => Metadata} [getMeta] */
 function startAutosave(getSong, intervalMs = 30000, getMeta) {
   stopAutosave();
-  // Compare the installed document, including migration, by value.
+  // Compare the installed document, including defaults, by value.
   // Playing an automation lane can give us a new object at rest.
   seen = getSong();
   latest = { song: seen, text: seen ? textOf(seen) : '' };
@@ -408,26 +406,8 @@ function startAutosave(getSong, intervalMs = 30000, getMeta) {
   };
   return stopAutosave;
 }
-async function bring(hasCurrent = false) {
-  if (small.get(DONE)) return null;
-  const raw = small.get(OLD) ?? await large('stellate88_home_v1', 'drafts',
-    'readonly', q => q.get('current_song'));
-  if (raw === FAILED || raw == null) return null;
-  const s = song(raw);
-  if (!s) {
-    if (!hasCurrent) window.S88?.refuseSong(raw);
-    return null;
-  }
-  let video = null;
-  try { video = JSON.parse(small.get(OLD_VIDEO) || 'null'); } catch { /* none */ }
-  async function keepHere() {
-    const kept = hasCurrent ? await window.S88L.saveSongCopy() : await put(window.S88Doc.own());
-    if (kept) small.set(DONE, '1');
-  }
-  return { song: s, video, keepHere };
-}
 window.S88KeptSong = {
-  put, soon, flush, textOf, get, bring, putSnapshot, getSnapshots, clearSnapshots,
+  put, soon, flush, textOf, get, putSnapshot, getSnapshots, clearSnapshots,
   startAutosave, stopAutosave, get separate() { return separate; }
 };
 })();

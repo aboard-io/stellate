@@ -55,9 +55,9 @@ struct Rig {
     Engine& e() { return studio.engine(); }
     // a one-track song: the patch, the mode, the lyric, a pattern's notes (JSON), the tempo
     void song(const std::string& patch, int mode, const std::string& lyric, const std::string& notes = "[]", int len = 16, double bpm = 120, const std::string& mix = "") {
-        const std::string s = "{\"v\":2,\"name\":\"V\",\"bpm\":" + std::to_string(bpm) + ",\"key\":0,\"scale\":\"MAJOR\",\"master\":80,\"tracks\":[{\"name\":\"V\",\"mode\":" +
+        const std::string s = "{\"v\":5,\"name\":\"V\",\"bpm\":" + std::to_string(bpm) + ",\"key\":0,\"scale\":\"MAJOR\",\"master\":80,\"tracks\":[{\"name\":\"V\",\"mode\":" +
                               std::to_string(mode) + ",\"level\":100,\"pan\":0,\"lyric\":\"" + lyric + "\",\"patch\":" + patch +
-                              ",\"patterns\":[{\"name\":\"A\",\"len\":" + std::to_string(len) + ",\"notes\":" + notes + "}]}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"machine\":{\"dac\":\"CLEAN\"}" + (mix.empty() ? "" : ",\"mix\":" + mix) + "}"; // (the voice measured, not the converter: s88dac)
+                              ",\"patterns\":[{\"name\":\"A\",\"len\":" + std::to_string(len) + ",\"notes\":" + notes + "}]}],\"buses\":[],\"machine\":{\"dac\":\"CLEAN\"}" + (mix.empty() ? "" : ",\"mix\":" + mix) + "}"; // (the voice measured, not the converter: s88dac)
         if (!studio.setSong(s)) std::printf("bad song: %s\n", s.c_str());
         studio.command({ Command::Stop });
         studio.command({ Command::AllOff });

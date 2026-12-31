@@ -61,12 +61,6 @@ test('startup, edits, preview, failed open and autosave cannot replace a refused
     assert.equal(JSON.parse(String(writes().reverse().find(([k])=>k==='pageSong')?.[1])).name,'OPENED');
   }
   store.delete('s88_daw_song');
-  store.set('s88.home.song.v1', text);
-  assert.equal(await kept.bring(),null);
-  assert.equal(store.has('s88_old_song_brought'),false);
-  assert.equal(M.songJSON(),text);
-  assert.ok(A.setSong(M.initSong(1),'OPENED',{label:'OPEN'}));
-  await settle();
 });
 
 test('an unsupported page beside a playable session is preserved during host restore', async () => {
@@ -94,7 +88,8 @@ test('WASM and headless refuse the same inputs without changing the last playabl
   assert.ok(Reflect.get(window,'S88App').setSong(M.initSong(1),'GOOD',{label:'OPEN'}));
   await settle();
   const song = {v:5,name:'GOOD',tracks:[{patch:{ops:[{type:'OSC',wave:7}]}}]};
-  for (const v of [2,3,4,5]) {
+  {
+    const v = 5;
     const raw = {...song,v}, source = JSON.stringify(raw);
     assert.ok(Doc.load(raw));
     assert.equal(M.loadSong(raw),true);
@@ -103,20 +98,29 @@ test('WASM and headless refuse the same inputs without changing the last playabl
     assert.equal(JSON.stringify(raw),source);
   }
   const before = H.eng('getSong');
+  const png = Reflect.get(window, 'S88PNG'), app = Reflect.get(window, 'S88App');
+  const early = { ...song, v: 4 }, current = M.songJSON();
+  const refusal = { message: 'This song was made by an early version of Stellate 88.' };
+  await assert.rejects(L.songFromLink({ ...early, recordings: [{}] }), refusal);
+  await assert.rejects(L.songFromPNG(await png.exportSong(early, M)), refusal);
+  assert.equal(app.setSong(early), false);
+  assert.equal(Host.said.at(-1), refusal.message);
+  assert.equal(M.songJSON(), current);
+  assert.equal(H.eng('getSong'), before);
   for (const bad of [
-    ...[0,1,6,null,'5',2.5].map(v=>({...song,v})),
-    {tracks:[{mode:2}]}, {tracks:[{patterns:[{notes:{n:60}}]}]},
-    {tracks:[{patterns:[{subs:[{vars:[{notes:null}]}]}]}]},
+    ...[undefined,0,1,2,3,4,6,null,'5',2.5].map(v=>({...song,v})),
+    {v:5,tracks:[{mode:2}]}, {v:5,tracks:[{patterns:[{notes:{n:60}}]}]},
+    {v:5,tracks:[{patterns:[{subs:[{vars:[{notes:null}]}]}]}]},
     ...[8,9,10].flatMap(wave=>{
       const patch={ops:[{type:'OSC',wave}]};
-      return [{patch},{kit:[patch]},{sounds:[{patch}]},{sounds:[{kit:[patch]}]}].map(tr=>({tracks:[tr]}));
+      return [{patch},{kit:[patch]},{sounds:[{patch}]},{sounds:[{kit:[patch]}]}].map(tr=>({v:5,tracks:[tr]}));
     }),
   ]) {
     const snapshot=JSON.stringify(bad);
     assert.equal(await M.call('setSong',snapshot),false);
     assert.equal(Doc.load(bad),false);
     assert.equal(M.loadSong(bad),false);
-    assert.throws(()=>M.migrateSong(bad));
+    assert.throws(()=>M.fillInsertGrids(bad));
     assert.equal(JSON.stringify(bad),snapshot);
     for (const cmd of ['setSong','replaceSong','ownSong']) assert.equal(H.eng(cmd,[bad]),false);
     assert.equal(H.eng('getSong'),before);

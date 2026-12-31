@@ -11,7 +11,7 @@ const tone = { ops: [{ type: 'OSC', wave: 0, level: 80, env: { a: 0, d: 0, s: 10
 const song = async (change = () => {}) => {
   await init(2); const s = clone(M.song); s.mix = MIX(); s.buses = [];
   for (const t of [0, 1]) Object.assign(s.tracks[t], { mode: 0, patch: M.patch(tone), inserts: [], eq: M.EQ_DEFAULTS(), sends: [], out: 0, level: 80, pan: 0, human: 0 });
-  change(s); return S.migrate(s);
+  change(s); return S.readSong(s);
 };
 const bus = (o = {}) => M.newBus(0, { level: 80, ...o }), fx = (type, o = {}) => M.insert({ type, mix: 100, ...o });
 /** NOTE seconds of a note on each of TRACKS, and what comes after it */
@@ -54,7 +54,7 @@ test('a bus into another, and one that would come back to it refused', async () 
 });
 test('saved and opened: the same buses and the same sound; sixteen of them, and no more', async () => {
   const s = await song(s => { s.buses = [bus({ name: 'Drums', color: 'RED', pan: -20 }), bus({ name: 'Hall', inserts: [fx('VERBLAB')], sends: [0, 0] })]; s.tracks[0].out = 1; s.tracks[0].sends = [0, 50]; });
-  Doc.load(clone(s)); const back = S.migrate(JSON.parse(JSON.stringify(Doc.own()))); assert.deepEqual(back.buses, s.buses); same((await hear(back)).note, (await hear(s)).note, 'heard');
+  Doc.load(clone(s)); const back = S.readSong(JSON.parse(JSON.stringify(Doc.own()))); assert.deepEqual(back.buses, s.buses); same((await hear(back)).note, (await hear(s)).note, 'heard');
   while (M.song.buses.length < 16) assert(C.exec('bus.add', {})); assert.equal(C.exec('bus.add', {}), false); assert.deepEqual([...S.validate(M.song)], []);
 });
 test('a kit: each pad sends to any of the buses, and the bus alone is heard with the pads that lead to it', async () => {

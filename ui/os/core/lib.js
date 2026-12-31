@@ -312,6 +312,8 @@ L.linkSong = song => {
   return recordings.length?{...song,recordings}:song;
 };
 L.songFromLink = async song => {
+  const problem = M.songVersionError(song.v);
+  if (problem) throw new Error(problem);
   if (!('recordings' in song) || !Array.isArray(song.recordings)) return song;
   /** @type {{ index: number; name: string; rate: number; pcm: string; right?: string; wrap?: boolean }[]} */
   const recordings = song.recordings;
@@ -423,7 +425,9 @@ async function restoreSamples(o,samples) {
 // the song in PNG bytes (its own samples imported into the library first), or null: it is not loaded
 L.songFromPNG = async bytes => {
   const r = await P.importSong(bytes); if (!r) return null;
-  const o = await restoreSamples(JSON.parse(r.json),r.samples);
+  const song = JSON.parse(r.json), problem = M.songVersionError(song.v);
+  if (problem) throw new Error(problem);
+  const o = await restoreSamples(song,r.samples);
   if (Array.isArray(o.media)) { const map = M.audioIn ? await M.audioIn(o.media) : {}; L.remapMedia(o, map); delete o.media; }
   return L.filmsOut ? await L.filmsOut(o) : o;
 };
@@ -439,7 +443,7 @@ L.localBake = (song, t, pi) => {
   const len = pat.len, drum = tr.mode === 3;
   const ks = /** @type {{ key: number, scale: string }} */ (song); // (the schema fills the key and scale)
   const o = M.octave(song, tr);
-  const chain = pat.mangles || /** @type {Track & { mangles?: Mangle[] }} */ (tr).mangles || []; // (a version 2 song's mangles were the track's)
+  const chain = pat.mangles || [];
   for (const [stage, m] of chain.entries()) {
     if (!m.on) continue; const p = m.p || {}, R = rng((p.seed || 1) + 17);
     // On other keyboards run the same note programs as Mangles.cpp, including their scale degrees and copies.

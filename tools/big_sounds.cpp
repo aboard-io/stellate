@@ -143,7 +143,7 @@ int main(int argc, char** argv) {
         const int len = int(c["len"].integer(64));
         // the song: one track, its pattern twice, the chain's slots
         auto make = [&](bool wet) {
-            Json song = parse("{\"v\":3,\"name\":\"BIG\",\"key\":4,\"scale\":\"MINOR\",\"master\":85,\"seed\":1,\"machine\":{\"dsp\":\"C\"}}");
+            Json song = parse("{\"v\":5,\"name\":\"BIG\",\"key\":4,\"scale\":\"MINOR\",\"master\":85,\"seed\":1,\"machine\":{\"dsp\":\"C\"}}");
             song.set("bpm", bpm);
             Json tr = Json::object();
             tr.set("name", name); tr.set("mode", kit ? 3 : 0); tr.set("level", 90); tr.set("pan", 0); tr.set("follow", "OFF");

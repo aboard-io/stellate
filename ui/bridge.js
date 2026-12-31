@@ -103,7 +103,7 @@
 //   tableMap(bins, from, to, video?) -> base64       the tape between two places (0..1: all of it), 5 bytes a bin: oxide
 //                                                  left and right, roughness, dirt, level
 //   tableBark(kind, points) -> [0..1, ...]           the height of a log's bark round it, one side and then the other
-//   adoptFollow(song) -> song                        the song as version 3 with its pitched tracks following the chords wherever
+//   adoptFollow(song) -> song                        the song with its pitched tracks following the chords wherever
 //                                                    their notes can be written against the home chord and still play the same
 //   ramp(param, value, smooth) -> bool               param: index or id ('t1_level', 't3_mute'); smooth: M.SMOOTH name or index (omitted: song.perform.smooth)
 //   stutter(on, len, mix)                            the old master stutter, now a held TRANSITION STUTTER: len an M.STUTTER_LENS index, mix 0..100
@@ -239,7 +239,7 @@
 //   M.song                 the song. It is never written in: a change is another song, which shares what is the same with this
 //                          one (ui/os/doc/ops.js), then M.commit() (sent at most 20 times a second)
 //   M.commit()             send the song      M.updateFx(k), M.applyLevels(): the same
-//   M.loadSong(json)       replace the song (migrated) and send it      M.newSong()  the demo song      M.songJSON()
+//   M.loadSong(json)       replace the song and send it      M.newSong()  the demo song      M.songJSON()
 //   M.onSongChanged(song)  set by the screen: the engine changed the song (recorded notes, slicesToKit)
 //   M.onGrown(mb)          set by the screen: the engine has taken more memory for the song, so many MB in all (M.grown; Heap.h)
 //   M.onLeft(list)         set by the screen: what the engine has no memory for (Reckon.h: [{kind, what, where, say}]), and plays without
@@ -370,7 +370,7 @@ const withGrooves = (k, v) => {
   if (v && v.type === 'GROOVE' && v.p && typeof v.p === 'object' && !Array.isArray(v)) { const name = v.p.genre || v.p.text, lanes = lanesOf(name); if (lanes) return Object.assign({}, v, { p: Object.assign({}, v.p, { lanes, lanesOf: name }) }); }
   return v;
 };
-// the song as the engine reads it (version 3)
+// the song as the engine reads it (version 5)
 // (a track whose instrument is a studio of several parts, as the tracks that play it: os/core/hosts.js)
 // The engine sees the operator bindings of a fitted control. A hand edits
 // its public address, so withdraw that lane from live playback until undo or stop.
@@ -505,7 +505,7 @@ const alike = (x, y) => {
 /** what is another value in B, song A having been sent. CURS is given the patterns that the engine plays already: they are not sent
  * @type {(a: any, b: any, curs?: [(string | number)[], any][]) => [(string | number)[], any][] | null} */
 const patchEdits = (a, b, curs) => {
-  if (!a || !b || a.v < 3 || !Array.isArray(a.tracks) || !Array.isArray(b.tracks) || a.tracks.length !== b.tracks.length) return null;
+  if (!a || !b || a.v !== M.SONG_VERSION || !Array.isArray(a.tracks) || !Array.isArray(b.tracks) || a.tracks.length !== b.tracks.length) return null;
   /** @type {[(string | number)[], any][]} */
   const out = [];
   /** @type {(x: any, y: any, path: (string | number)[], inPatch: boolean) => boolean} */
@@ -756,7 +756,7 @@ const sendPlayed = () => {
     else if (request && opening === request) { sentDoc = of; opening = null; }
     if (wasPreview && !sentPreview) cleanSince = tapeClock();
   }, failed);
-  sent = song && (song.v || 0) >= 3 ? song : null;
+  sent = song && song.v === M.SONG_VERSION ? song : null;
 };
 // ---- notes that are recorded are in the engine first. What is sent there takes the place of what it has, so they are fetched
 // before a song, or a pattern, is sent over them

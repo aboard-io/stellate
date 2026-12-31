@@ -100,20 +100,20 @@ static void testFactorySongRoundTrip(Suite& t) {
 static void testAdversarialJson(Suite& t) {
     const std::vector<std::pair<std::string, std::string>> cases = {
         { "empty-string", "" },
-        { "truncated-brace", "{\"v\":4,\"bpm\":" },
+        { "truncated-brace", "{\"v\":5,\"bpm\":" },
         { "null-json", "null" },
         { "array-root", "[1,2,3]" },
         { "empty-object", "{}" },
-        { "negative-bpm", "{\"v\":4,\"bpm\":-999,\"tracks\":[{\"name\":\"X\",\"mode\":0,\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]}]}" },
-        { "huge-bpm", "{\"v\":4,\"bpm\":1e9,\"tracks\":[{\"name\":\"X\",\"mode\":0,\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]}]}" },
+        { "negative-bpm", "{\"v\":5,\"bpm\":-999,\"tracks\":[{\"name\":\"X\",\"mode\":0,\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]}]}" },
+        { "huge-bpm", "{\"v\":5,\"bpm\":1e9,\"tracks\":[{\"name\":\"X\",\"mode\":0,\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]}]}" },
         { "out-of-range-enums",
-          "{\"v\":4,\"bpm\":120,\"fx\":[{\"type\":\"BOGUS\",\"ret\":99999,\"p\":[-500,1e6,999,-999]}],"
+          "{\"v\":5,\"bpm\":120,\"fx\":[{\"type\":\"BOGUS\",\"ret\":99999,\"p\":[-500,1e6,999,-999]}],"
           "\"mix\":{\"gain\":99999,\"comp\":-500,\"limiter\":99,\"monoBass\":-5,\"dither\":42},"
           "\"tracks\":[{\"name\":\"WILD\",\"mode\":99,\"level\":99999,\"pan\":-99999,\"sends\":[999,-999,500],"
           "\"patch\":{\"algo\":999,\"filter\":999,\"cut\":-999,\"res\":9999,\"drive\":1e5,"
           "\"ops\":[{\"type\":\"OSC\",\"wave\":9999,\"level\":99999,\"env\":{\"a\":-5,\"d\":1e8,\"s\":999,\"r\":-999}}]}}]}" },
         { "extreme-notes",
-          "{\"v\":4,\"bpm\":120,\"tracks\":[{\"name\":\"N\",\"mode\":0,\"level\":80,"
+          "{\"v\":5,\"bpm\":120,\"tracks\":[{\"name\":\"N\",\"mode\":0,\"level\":80,"
           "\"patterns\":[{\"name\":\"A\",\"len\":0,\"notes\":["
           "{\"s\":-10,\"n\":-50,\"l\":0,\"v\":-10},"
           "{\"s\":99999,\"n\":9999,\"l\":99999,\"v\":99999}]}]}],"
@@ -121,7 +121,7 @@ static void testAdversarialJson(Suite& t) {
         { "bad-types",
           "{\"v\":\"four\",\"bpm\":\"fast\",\"tracks\":\"none\",\"fx\":123,\"mix\":[]}" },
         { "nan-strings",
-          "{\"v\":4,\"bpm\":\"NaN\",\"tracks\":[{\"name\":\"NAN\",\"mode\":0,\"level\":\"Infinity\",\"pan\":\"-Infinity\"}]}" },
+          "{\"v\":5,\"bpm\":\"NaN\",\"tracks\":[{\"name\":\"NAN\",\"mode\":0,\"level\":\"Infinity\",\"pan\":\"-Infinity\"}]}" },
     };
 
     int ran = 0;
@@ -154,7 +154,7 @@ static void testAdversarialJson(Suite& t) {
 // ---- what is only heard: a rack that is looked at, a pattern that is tried
 /** a song of so many tracks, the last an AUDIO track with one take on it */
 static Json small(const std::string& name, int tracks, int take) {
-    Json song = Json::parse("{\"v\":4,\"bpm\":120,\"tracks\":[],\"scenes\":[],\"sections\":[]}");
+    Json song = Json::parse("{\"v\":5,\"bpm\":120,\"tracks\":[],\"scenes\":[],\"sections\":[]}");
     song.set("name", name);
     for (int t = 0; t < tracks; ++t)
         song.find("tracks")->push(Json::parse("{\"name\":\"KEYS\",\"mode\":0,\"level\":80,\"cur\":0,\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]}"));
@@ -214,7 +214,7 @@ static void testSaveDuringLook(Suite& t) {
         st.paramFromHost(level, 33.f);
         t.check(std::fabs(paramFromJson(st.savedSong(), level) - 33.f) < 1e-3f, "and so is what the host's hand does");
     }
-    t.check(!told(st, "ownSong", "{\"tracks\":[]}") && st.savedSong()["tracks"].size() == 2, "what is no song is refused");
+    t.check(!told(st, "ownSong", "{\"v\":5,\"tracks\":[]}") && st.savedSong()["tracks"].size() == 2, "what is no song is refused");
     t.check(told(st, "ownSong", Json()) && st.savedSong()["tracks"].size() == 3, "the rack is kept: it is saved");
 
     t.check(told(st, "ownSong", own.dump()) && told(st, "backToOwn", Json()), "the window is closed on a rack, and another opened");
@@ -240,7 +240,7 @@ static void testRefusedState(Suite& t) {
     st.prepare(48000, 128);
     const auto good = small("GOOD", 1, 7);
     t.check(st.setSong(good), "a playable song");
-    for (int v : {0, 1, 6}) {
+    for (int v : {0, 1, 2, 3, 4, 6}) {
         auto original = small("MINE", 1, 8);
         original.set("v", v);
         t.check(!st.setSong(original) && !st.replaceSong(original) && !st.ownSong(original), "all playback paths refuse");
@@ -260,7 +260,7 @@ static void testPageSong(Suite& t) {
     st.prepare(48000.0, 512);
     const Json own = small("MINE", 1, 7);
     const auto page = [&] { bool ok = false; Json j = Json::parse(st.pageSong(), &ok); t.check(ok, "it is JSON"); return j; };
-    const std::string text = R"({"name":"MINE","labs":{"drone":1},"tracks":[{"mode":0,"kindWas":{"AUDIO":{"mode":)" + std::to_string(int(MODE_AUDIO)) + R"(,"clips":[{"media":12}]}}}]})";
+    const std::string text = R"({"v":5,"name":"MINE","labs":{"drone":1},"tracks":[{"mode":0,"kindWas":{"AUDIO":{"mode":)" + std::to_string(int(MODE_AUDIO)) + R"(,"clips":[{"media":12}]}}}]})";
     t.check(st.setSong(own) && page().isNull(), "a page that has said nothing: there is none");
     t.check(!st.pageSong(text, st.songVersion() - 1) && page().isNull(), "one that has not seen the last notes is refused");
     t.check(st.pageSong(text, st.songVersion()) && page()["song"].dump() == Json::parse(text).dump() && !page().has("sent"), "the page's song is kept as it is");

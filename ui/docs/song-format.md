@@ -68,7 +68,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
 | `rhythms` | list, 0 to 64 objects | empty | Named rhythms saved in this song. Each uses the same fields as the [Lock](#lock) rhythm. |
-| `v` | whole number, 2 to 5 | 5 | The version of the format |
+| `v` | 5 | 5 | The version of the format |
 | `name` | text, up to 24 characters | `UNTITLED` | The name of the song |
 | `note` | text, up to 2000 characters | empty | A note about the song, such as the credit for a score |
 | `id` | text, up to 64 characters | empty | An identifier that the program gives the song |

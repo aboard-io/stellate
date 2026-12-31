@@ -33,8 +33,8 @@ constexpr double SR = 48000;
 void check(bool ok, const std::string& w) { std::printf("%s %s\n", ok ? "ok  " : "FAIL", w.c_str()); if (!ok) ++failures; }
 std::string num(double v) { char b[32]; std::snprintf(b, sizeof b, "%.4g", v); return b; }
 std::string song(int wave, const std::string& net, int mode = 0, const std::string& more = "") {
-    return "{\"v\":3,\"name\":\"N\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":100,\"machine\":{\"dac\":\"CLEAN\"},\"tracks\":[{\"name\":\"T\",\"mode\":" + std::to_string(mode) + ",\"level\":100,\"pan\":0,\"sends\":[0,0,0],\"follow\":\"OFF\",\"patch\":{\"name\":\"P\",\"algo\":11,\"level\":80,\"filter\":{\"type\":\"OFF\"},\"ops\":[{\"type\":\"NET\",\"wave\":" + std::to_string(wave) + ",\"level\":100,\"pos\":0,\"posY\":0,\"posZ\":0" + (net.empty() ? "" : ",\"net\":" + net) + more +
-           "},{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"mod\":[]},\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]}],\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":1}],\"fx\":[{\"type\":\"HALL\",\"ret\":0},{\"type\":\"ECHO\",\"ret\":0},{\"type\":\"ENSEMBLE\",\"ret\":0}]}";
+    return "{\"v\":5,\"name\":\"N\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":100,\"machine\":{\"dac\":\"CLEAN\"},\"tracks\":[{\"name\":\"T\",\"mode\":" + std::to_string(mode) + ",\"level\":100,\"pan\":0,\"sends\":[0,0,0],\"follow\":\"OFF\",\"patch\":{\"name\":\"P\",\"algo\":11,\"level\":80,\"filter\":{\"type\":\"OFF\"},\"ops\":[{\"type\":\"NET\",\"wave\":" + std::to_string(wave) + ",\"level\":100,\"pos\":0,\"posY\":0,\"posZ\":0" + (net.empty() ? "" : ",\"net\":" + net) + more +
+           "},{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"mod\":[]},\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]}],\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":1}],\"buses\":[]}";
 }
 struct Rig {
     Studio st; std::vector<float> y; std::vector<MidiEvent> ev;

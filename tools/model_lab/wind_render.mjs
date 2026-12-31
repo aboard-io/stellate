@@ -85,7 +85,7 @@ function blocks(n, hash) {
 }
 /** @param {object} patch */
 function load(patch) {
-  assert.ok(call('setSong',JSON.stringify({v:4,tracks:[{patch,mode:0,sends:[0,0,0]}],
+  assert.ok(call('setSong',JSON.stringify({v:5,tracks:[{patch,mode:0,sends:[0,0,0]}],
     machine:{dac:'CLEAN'},mix:{monoBass:0,comp:0,tape:0,limiter:0,dither:0}})));
   blocks(16);
 }

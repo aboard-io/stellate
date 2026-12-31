@@ -41,9 +41,7 @@ A.durationWords=new Map([
 A.pages = [];
  // {key, name, icon, tip}
 A.add = p => { A.pages.push(p); return p; };
-A.ALIAS = { song: 'arrange', pattern: 'notes' };
- // the pages' old names (and hash routes)
-A.page = key => A.pages.find(p => p.key === (A.ALIAS[key] || key));
+A.page = key => A.pages.find(p => p.key === key);
 // ======================================================================= what is selected (the store)
 const U = A.U = window.S88State.U;
 A.song = () => M.song;
@@ -91,14 +89,14 @@ A.dispatch = (ops, label) => Doc.dispatch(ops, { label });
 A.songNo = '';
 const songIn = (/** @type {any} */ s, /** @type {string} */ label, /** @type {boolean | undefined} */ quiet) => {
   const n = Doc.errors.length; A.songNo = ''; if (Doc.load(s, { undoable: true, label })) return true;
-  A.songNo = (Doc.errors[n] || '').replace(/^.*? refused: [^:]*: /, '') || 'it was refused'; if (!quiet) window.S88Host.say((s.name || 'That song') + ' cannot be opened: ' + A.songNo); return false;
+  A.songNo = (Doc.errors[n] || '').replace(/^.*? refused: [^:]*: /, '') || 'it was refused'; if (!quiet) window.S88Host.say(A.songNo === M.earlySong ? A.songNo : (s.name || 'That song') + ' cannot be opened: ' + A.songNo); return false;
 };
 // replace the whole song (new, open, build): one undo step brings the old one back (o.label: the step's name). False when it was refused
 A.setSong = (json, name, o = {}) => {
-  const was = A.playing(); if (was && M.stop) M.stop();
-  let s = typeof json === 'string' ? JSON.parse(json) : O.clone(json);
+  const s = typeof json === 'string' ? JSON.parse(json) : O.clone(json);
   if (name) s.name = name;
   if (!songIn(s, o.label || 'NEW SONG', o.quiet)) return false;
+  if (A.playing() && M.stop) M.stop();
   if (o.label === 'NEW SONG' || o.label === 'OPEN') M.acceptSong();
   U.track = Math.min(U.track, M.song.tracks.length - 1); A.selectPad(0); U.roll.sel = []; return true;
 };

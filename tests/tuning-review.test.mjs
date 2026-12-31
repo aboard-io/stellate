@@ -5,7 +5,7 @@ import '../ui/music-labels.js';
 const { S88TuningLine: T, S88Octave: O, S88Chords: H, S88L: L, S88SubLife: life } = window;
 const tuning = line => line === '12 equal' ? { scale: T.equal(12, 1200), keyed: 1 } : line ? T.read(line).t : null;
 const song = (line, own, chords = [{ root: 'C', beats: 4 }]) => ({
-  ...M.newSong(), v: 4, key: 0, scale: 'MAJOR', seed: 1, tuning: tuning(line),
+  ...M.newSong(), v: 5, key: 0, scale: 'MAJOR', seed: 1, tuning: tuning(line),
   scenes: [{ id: 's1', pats: [0], prog: 'p1' }], sections: [{ scene: 's1', bars: 1 }],
   progs: [{ id: 'p1', chords }], tracks: [{ ...M.newTrack(0, { mode: 0 }), tuning: tuning(own), follow: 'OFF',
     patterns: [{ name: 'A', len: 16, notes: [], lanes: [], mangles: [] }] }]

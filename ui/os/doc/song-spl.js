@@ -187,14 +187,15 @@ const noteOf = (r, drums, where) => {
 /** a song's data (what song.put is given) as a whole song; an Error in a person's words where it cannot be one @param {unknown} data @returns {Song} */
 function build(data) {
   if (!isObj(data)) throw new Error('song.put wants a song: {name: "MINE", bpm: 120, tracks: [...]}');
-  const problem = M.songInputError(data);
+  // The score writer omits v. A score with fixed sends or groups and no buses predates v5.
+  if (!('v' in data) && !('buses' in data) && ('fx' in data || 'groups' in data)) throw new Error(M.earlySong);
+  const problem = M.songInputError({ v: M.SONG_VERSION, ...data });
   if (problem) throw new Error(problem);
   const rawTracks = get(data, 'tracks');
   if (!Array.isArray(rawTracks) || !rawTracks.length) throw new Error('A song needs a list of tracks');
   /** @type {RawSong} */
   const s = more(songBase(), { ...data, tracks: [] });
-  const rawV = get(data, 'v');
-  s.v = typeof rawV === 'number' ? rawV : (get(data, 'buses') ? 5 : 4);
+  s.v = M.SONG_VERSION;
   const name = get(data, 'name'), bpm = get(data, 'bpm');
   s.name = typeof name === 'string' && name || 'UNTITLED';
   s.bpm = typeof bpm === 'number' && bpm || 120;
@@ -269,7 +270,7 @@ function build(data) {
       if (get(orig, 'kit') === undefined) t.kit = to.kit === undefined ? null : clone(to.kit);
     }
   });
-  const out = S.migrate(s);
+  const out = S.readSong(s);
   // Compact factory scores describe returns with the original four knobs.
   const bad = S.validate(out);
   if (bad.length) throw new Error('This is not a song yet: ' + bad[0]);
@@ -328,7 +329,7 @@ const reserved = () => X.reserved || (X.reserved = [...(window.S88Spl?.KEYWORDS 
 /** a song as a script @param {Song | SongData | RawSong} song @param {{ about?: string }} [o] @returns {string} */
 function write(song, o = {}) {
   words = new Set(reserved());
-  const s = S.migrate(song), used = new Set(['data']);
+  const s = S.readSong(song), used = new Set(['data']);
   /** @type {string[]} */
   const out = [];
   /** @param {string} from @param {string} or */
@@ -406,7 +407,7 @@ function write(song, o = {}) {
 
 /** a song as it compares: every default filled in, what a track cannot play left out (the tests) @param {Song | SongData | RawSong} song @returns {Song} */
 function plain(song) {
-  const s = S.migrate(song);
+  const s = S.readSong(song);
   /** @type {Song} */
   const out = more(songBase(), s);
   if (out.mix) out.mix = more(M.MIX_DEFAULTS(), out.mix);

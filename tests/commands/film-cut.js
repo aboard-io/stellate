@@ -527,8 +527,7 @@ module.exports = (H, assert) => {
     // Saved song opens identically (JSON + migrate + Doc.load, and SPL write/plain).
     const saved = JSON.stringify(M.song);
     const parsed = JSON.parse(saved);
-    const migrated = window.S88Song && window.S88Song.migrate ? window.S88Song.migrate(parsed) : parsed;
-    Doc.load(migrated);
+    Doc.load(parsed);
     assert.strictEqual(JSON.stringify(M.song), saved, 'saved song must open to the exact same bytes');
     assertInvariants('after reload');
   });

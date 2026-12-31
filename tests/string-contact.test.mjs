@@ -53,7 +53,7 @@ async function hit(p,lanes=[],edit){
   e._s88_init(48000,128);
   const pattern={name:'A',len:16,notes:[{n:60,s:0,l:10,v:95}],lanes};
   const mix={monoBass:0,comp:0,tape:0,limiter:0,dither:0};
-  assert.ok(call('setSong',JSON.stringify({v:4,bpm:120,mix,tracks:[{mode:0,patch:p,patterns:[pattern]}],machine:{dac:'CLEAN'}})));
+  assert.ok(call('setSong',JSON.stringify({v:5,bpm:120,mix,tracks:[{mode:0,patch:p,patterns:[pattern]}],machine:{dac:'CLEAN'}})));
   blocks(32);call('transport',{mode:'PATTERN'});call('play');
   const a=blocks(94);
   if(edit)assert.ok(call('setValues',edit));
@@ -118,7 +118,7 @@ console.log('String contacts, damping, pickup, independent Fuse and sharing pass
   };
   const boot = async (mode, patch) => {
     e = await engine({ wasmBinary }); e._s88_init(sr, blk);
-    call('setSong', JSON.stringify({ v: 4, bpm: 120, mix, tracks: [{ mode, patch, patterns: [{ name: 'A', len: 16, notes: [] }] }], machine: { dac: 'CLEAN' } }));
+    call('setSong', JSON.stringify({ v: 5, bpm: 120, mix, tracks: [{ mode, patch, patterns: [{ name: 'A', len: 16, notes: [] }] }], machine: { dac: 'CLEAN' } }));
     blocks(4);
   };
   for (const note of [55, 57, 59, 60, 62]) {

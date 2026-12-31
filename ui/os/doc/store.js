@@ -248,11 +248,11 @@ function singLimit(s) {
   try { M.vowelPlayed(s, true); return ''; }
   catch (error) { return error instanceof Error ? error.message : String(error); }
 }
-// a song in: migrated, the history cleared (or, with undo, one step that puts the old song back)
+// a song in: checked and filled, the history cleared (or, with undo, one step that puts the old song back)
 Doc.load = (song, o = {}) => {
   if (o.source === 'remote') return Doc.receive([O.set([],song)]);
   let s;
-  try { s = S.migrate(song); }
+  try { s = S.readSong(song); }
   catch (e) {
     const why = e instanceof Error ? e.message : String(e);
     Doc.errors.push(why);
@@ -282,7 +282,7 @@ Doc.load = (song, o = {}) => {
   ++Doc.loads; ++songs; shared = false;
   changed('load'); return true;
 };
-Doc.ensure = () => { if (!known && M.song) put(S.migrate(M.song)); };
+Doc.ensure = () => { if (!known && M.song) put(S.readSong(M.song)); };
 
 /** A step made while the song plays has nothing in it of what the lanes had moved just then: undone or done again later, that
  *  would stay in the song. OPS are put right where they are, and what undoes them is returned
@@ -911,7 +911,7 @@ Doc.fromEngine = (ops, label) => Doc.dispatch(ops, { label: label || 'ENGINE', h
 // the engine's song (after recording or slicing): the difference, as ops
 // TAKE: which recording it was. All that is played into one recording is one step, so Undo takes the recording back
 Doc.engineSong = (song, label, take) => {
-  const next = S.migrate(song);
+  const next = S.readSong(song);
   const ops = O.diff(M.song, next);
   if (!ops.length) return false;
   return Doc.dispatch(ops, { label: label || 'RECORDED', source: 'engine', merge: take ? 'take+' + take : null });

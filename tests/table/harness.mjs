@@ -48,7 +48,7 @@ export function song(state, { note = null, bars = 8, bpm = 120, voice = 'SAW', n
     const s = Math.round(at);
     return M.note({ s, o: Math.round((at - s) * 100), n, l, v: v || 100 });
   });
-  const tr = M.newTrack(0, { name: 'T', mode: 0, patch: patch ? M.patch(patch) : M.patch({ name: 'T', filter: 0, cut: 127, res: 0, ops: [M.op({ type: 'OSC', wave: voice, level: 80, vel: 0, env: { a: 0, d: 100, s: 100, r: 20 } })] }), patterns: [ctx.S88Edits.pattern3(p)], out: 0, inserts: [] });
+  const tr = M.newTrack(0, { name: 'T', mode: 0, patch: patch ? M.patch(patch) : M.patch({ name: 'T', filter: 0, cut: 127, res: 0, ops: [M.op({ type: 'OSC', wave: voice, level: 80, vel: 0, env: { a: 0, d: 100, s: 100, r: 20 } })] }), patterns: [ctx.S88Edits.fillPattern(p)], out: 0, inserts: [] });
   Object.assign(tr, { level: 80, pan: 0, sends: [], host: { id: T.ID, v: 1, name: 'T', notes: 'KEYS', state } });
   s.sections = [Object.assign({}, s.sections[0], { bars: Math.max(bars, 8) })];
   return Object.assign(s, { bpm, buses: [], tracks: [tr], scale: 'CHROMATIC', mix: Object.assign(M.MIX_DEFAULTS(), { comp: 0, glue: 0, tape: 0, limiter: 0 }) });

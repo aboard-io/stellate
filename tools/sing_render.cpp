@@ -59,7 +59,7 @@ int main(int argc, char** argv) {
         for (int e = 0; e < 3; ++e) for (int singers : { 1, 4 }) {
             std::string notes;
             for (int k = 0; k < 8; ++k) notes += std::string(k ? "," : "") + "{\"s\":0,\"n\":" + std::to_string(48 + k * 3) + ",\"l\":64,\"v\":100}";
-            const std::string song = "{\"v\":2,\"name\":\"CPU\",\"bpm\":120,\"tracks\":[{\"name\":\"V\",\"mode\":0,\"level\":80,\"lyric\":\"ah\",\"patch\":{\"name\":\"V\",\"algo\":11,\"filter\":0,"
+            const std::string song = "{\"v\":5,\"name\":\"CPU\",\"bpm\":120,\"tracks\":[{\"name\":\"V\",\"mode\":0,\"level\":80,\"lyric\":\"ah\",\"patch\":{\"name\":\"V\",\"algo\":11,\"filter\":0,"
                                      "\"ops\":[{\"type\":\"VOICE\",\"level\":100,\"choir\":" + std::to_string(singers) + ",\"engine\":" + std::to_string(e) + ",\"env\":{\"a\":20,\"d\":500,\"s\":100,\"r\":300}}]},"
                                      "\"patterns\":[{\"name\":\"A\",\"len\":64,\"notes\":[" + notes + "]}]}]}";
             double best = 1e9;
@@ -106,7 +106,7 @@ int main(int argc, char** argv) {
         int s = 2;
         const bool fast = what == "speak" || growl; // (two steps a word at 100 bpm: near speech, for a recogniser)
         for (int i = 0; i < 10; ++i) { if (fast) len[i] = 2; notes += std::string(i ? "," : "") + "{\"s\":" + std::to_string(s) + ",\"n\":" + std::to_string(base + mel[i]) + ",\"l\":" + std::to_string(len[i]) + ",\"v\":100}"; s += len[i]; }
-        const std::string song = "{\"v\":2,\"name\":\"SING\",\"bpm\":" + std::string(fast ? "100" : "72") + ",\"key\":0,\"scale\":\"MAJOR\",\"master\":85,\"tracks\":[{\"name\":\"V\",\"mode\":1,\"level\":90,\"pan\":0,\"sends\":[25,0,0],"
+        const std::string song = "{\"v\":5,\"name\":\"SING\",\"bpm\":" + std::string(fast ? "100" : "72") + ",\"key\":0,\"scale\":\"MAJOR\",\"master\":85,\"tracks\":[{\"name\":\"V\",\"mode\":1,\"level\":90,\"pan\":0,\"sends\":[25,0,0],"
                                  "\"lyric\":\"" + std::string(what != "phrase" ? "listen to the rhythm of the river in the night" : "ave maria gratia plena") + "\",\"patch\":{\"name\":\"P\",\"algo\":11,\"filter\":0,\"level\":90,\"glide\":0,\"speech\":{\"rate\":100,\"size\":100,\"vib\":" + std::string(growl ? "0" : "40") + ",\"glide\":35},\"ops\":[" +
                                  std::string(op) + "]},\"patterns\":[{\"name\":\"A\",\"len\":64,\"notes\":[" + notes + "]}]}],\"fx\":[{\"type\":\"HALL\",\"ret\":60},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
         if (!st.setSong(song)) { std::fprintf(stderr, "bad song\n"); return 1; }

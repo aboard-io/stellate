@@ -11,16 +11,13 @@
 let data = {
   name: "THE YEAR'S AT THE SPRING", bpm: 112, key: 1, scale: "MAJOR", id: "score-beach-years-at-the-spring",
   mix: {glue: 30, tape: 20}, meter: {"num": 3, den: 4},
-  fx: [
-    {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
-    {"type": "VERBLAB", p: [
+  buses: [{name: "Verblab", color: "TEAL", level: 62, inserts: [{mix: 100, "type": "VERBLAB", p: [
       50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
       47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
       0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
       42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
       100, 88.37209, 16, 75, 0, 0
-    ], ret: 62, sync: 0},
-  ],
+    ], sync: 0}]}],
   prog: {text: "Db Bbm7 Ebm/Db A/Db Dbmaj7 A/Db Bbm Ebm7 Ab Ab7 Ebm7 Ab7 Gb", bars: 1},
   tempo: [
     {bar: 0, bpm: 112, to: "HOLD"}, {bar: 4.5, bpm: 108.36, to: "LATE"}, {bar: 5, bpm: 101.08, to: "HOLD"},
@@ -111,7 +108,7 @@ data.sections = [
 ]
 
 # ---- 1 VOICE
-let voice = {name: "VOICE", mode: "POLY", color: "ORANGE", level: 70, sends: [0, 0, 38], follow: "OFF"}
+let voice = {name: "VOICE", mode: "POLY", color: "ORANGE", level: 70, sends: [38], follow: "OFF"}
 voice.patterns = [
   {name: "1-9", "len": 112, notes: [
     [3, "G#4", 1.333, 78, {o: -33}], [4, "C#5", 5.333, 78], [9, "G#4", 1.333, 78, {o: 33}],
@@ -146,7 +143,7 @@ voice.patterns = [
 
 # ---- 2 PIANO RIGHT HAND
 let piano_right_hand = {
-  name: "PIANO RIGHT HAND", mode: "POLY", color: "SKY", level: 74, sends: [0, 0, 26], follow: "OFF",
+  name: "PIANO RIGHT HAND", mode: "POLY", color: "SKY", level: 74, sends: [26], follow: "OFF",
 }
 piano_right_hand.patterns = [
   {name: "1-9", "len": 112, notes: [
@@ -359,7 +356,7 @@ piano_right_hand.patterns = [
 ]
 
 # ---- 3 PIANO LEFT HAND
-let piano_left_hand = {name: "PIANO LEFT HAND", mode: "POLY", follow: "OFF", playsInto: "PIANO RIGHT HAND"}
+let piano_left_hand = {name: "PIANO LEFT HAND", mode: "POLY", sends: [0], follow: "OFF", playsInto: "PIANO RIGHT HAND"}
 piano_left_hand.patterns = [
   {name: "1-9", "len": 112, notes: [
     [0, "C#2", 0.5, 42], [0, "C#3", 2.87, 62, {o: 50}],

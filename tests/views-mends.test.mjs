@@ -39,7 +39,7 @@ const add = kind => go('room.add',{kind});
 const note = () => go('note.add',{notes:[{s:0,n:60,l:1,v:80}]});
 const draw = (a=0,z=8) => go('chalk.draw',{t:1,strokes:[{k:0,m:[a*32,6000,90,z*32,7200,90]}]});
 const slice = (grid=2,triplets=false) => go('chalk.slice',{t:1,list:[0],grid,triplets,to:'key'});
-const reload = () => load(JSON.stringify(S.migrate(read())));
+const reload = () => load(JSON.stringify(S.readSong(read())));
 
 test('Arrange takes the edited ink, the remaining notes agree in all views and survive another stroke',async()=>{
   fresh(); await go('stand.all'); A.selectTrack(1);
@@ -94,7 +94,7 @@ test('Builder updates both the box and the pattern. Unknown hosts cannot replace
     const bad = read(), was = song();
     bad.tracks[3].host.id = id;
     assert.match(S.validate(bad).join(' '),/unknown.*host/i);
-    assert.throws(()=>S.migrate(bad),/unknown.*host/i);
+    assert.throws(()=>S.readSong(bad),/unknown.*host/i);
     M.loadSong(JSON.stringify(bad));
     assert(song() === was);
   }
@@ -192,10 +192,10 @@ test('capacity and singleton checks run before either half of an edit',async()=>
   await refused('room.add',{kind:'marimba'},/track|full/i);
   const twin = read();
   twin.tracks[0] = structuredClone(twin.tracks[31]);
-  assert.throws(()=>S.migrate(twin),/one Room/);
+  assert.throws(()=>S.readSong(twin),/one Room/);
   load(JSON.stringify(many(32)));
   await refused('stand.all',{},/track|full/i);
-  assert.throws(()=>S.migrate(many(33)),/32/);
+  assert.throws(()=>S.readSong(many(33)),/32/);
   fresh(); await go('stand.all');
   while (table().things.length < T.MOST) await add('baffle');
   one(await go('track.add',{mode:0})); assert.equal(slot(3),-1);

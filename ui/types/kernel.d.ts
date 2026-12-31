@@ -190,7 +190,7 @@ interface ChordPedal { note: string; span: number }
 interface Prog { /** rotation in beats made for a clip */ clipAt?: number; id: string; name?: string; chords: Chord[]; home?: Chord | null }
 /** a bus (song.buses; docs/machine/mix.md): what tracks play into (out) and send to */
 interface Bus { name?: string; color?: string; level?: number; pan?: number; sends?: number[]; sendPre?: number[]; inserts?: Insert[]; joins?: LabJoin[]; [k: string]: any }
-/** a send effect as the genres are written with it (version 4: ui/os/doc/sends-to-buses.js makes a bus of each) */
+/** an effect slot in a genre */
 interface SongFx { type: string; p: number[]; ret?: number; sync?: number; div?: number; feed?: number; [k: string]: unknown }
 /** a table set of the song's own (song.tables): its frames as text, its cube's sides, the design it was printed from */
 interface SongTable { name: string; frames: string[]; dims?: number[]; design?: number }
@@ -206,7 +206,7 @@ interface SongMix {
   consoleDrive?: number; consoleOn?: number; gain?: number; monoBass?: number; monoHz?: number; width?: number; comp?: number; glue?: number; tape?: number; limiter?: number; ceiling?: number; bits?: number;
   dither?: number; eq?: any; inserts?: Insert[]; [k: string]: unknown;
 }
-/** a song as it comes (a file, a factory record, a song being built): what migrate fills in may be missing */
+/** a song as it comes (a file, a factory record, a song being built): what readSong fills in may be missing */
 interface SongData {
   /** the film: its own strip of scenes, or following the music (os/app/film.js) */
   film?: any;
@@ -219,7 +219,7 @@ interface SongData {
   prog?: { text?: string; bars?: number }; progs?: Prog[]; perform?: any; seed?: number; micro?: MicroProg[];
   tables?: SongTable[]; band?: any; pron?: Record<string, string>; fold?: any; machine?: any; limits?: SongLimits | null; mix?: SongMix; video?: any; buses?: Bus[]; remix?: any; cubes?: any[]; paths?: LibPath[]; zones?: KeyZone[]; loops?: SongLoop[] | undefined; loss?: LossRoute[] | undefined; lossDry?: number; sampleLoops?: Record<string, number[]>; importEra?: number;
 }
-/** a song loaded (S88Schema.migrate's): its effects, its master section and its chord progressions always there */
+/** a song loaded (S88Schema.readSong's): its effects, its master section and its chord progressions always there */
 /** KEY ZONES (section 59): keys lo..hi on channel ch (0 any), struck vlo..vhi, to track t moved tr; pedal: the sustain pedal reaches it */
 interface KeyZone { t: number; lo: number; hi: number; ch?: number; tr?: number; vlo?: number; vhi?: number; pedal?: number; thru?: number }
 interface SongLoop { firstMedia?:number; latestMedia?:number; passCount?:number; passPhase?:number; k: number; media: number; steps: number; at?: number; level?: number; fade?: number; track?: number; stop?: number }
@@ -265,10 +265,10 @@ interface SampleZone {
   sfz?: number; group?: string; root?: number; lo?: number; hi?: number;
   vel?: number; rr?: number; tune?: number; loop?: number[] | null; peak?: number;
 }
-/** Parts of a file the migration reads after checking the input. */
+/** A checked song before filling defaults. */
 interface RawSong {
   v?: number; id?: string; name?: string; bpm?: number; seed?: number; curScene?: number;
-  tracks?: (Track & { perfDecay?: number; mangles?: Mangle[] })[]; scenes?: Scene[]; sections?: Section[]; progs?: Prog[];
+  tracks?: Track[]; scenes?: Scene[]; sections?: Section[]; progs?: Prog[];
   key?: number; scale?: string; prog?: Exclude<SongData['prog'], undefined>; tables?: SongTable[]; perform?: object;
   master?: number; loss?: LossRoute[] | undefined; theory?: Exclude<SongData['theory'], undefined>; remix?: { target?: number } | null;
   fold?: unknown[]; media?: unknown; recordings?: unknown; clips?: unknown; loop?: unknown;
@@ -298,10 +298,9 @@ interface BusSendHost { sends?: number[] | undefined; sendPre?: number[] | undef
 interface BusLike { name?: string | undefined; color?: string | undefined; level?: number | undefined; out?: number | undefined; sends?: number[] | undefined; sendPre?: number[] | undefined; inserts?: BusSendSlot[] | undefined }
 interface BusSoundHolder { patch?: { strip?: BusSendHost | null | undefined; ops?: { out?: number | undefined }[] | undefined } | null | undefined; kit?: ({ strip?: BusSendHost | null | undefined; ops?: { out?: number | undefined }[] | undefined } | null | undefined)[] | null | undefined }
 interface BusTrackLike extends BusSoundHolder { out?: number | undefined; roomOut?: number | undefined; vca?: number | undefined; auxOut?: number[] | undefined; sends?: number[] | undefined; sendPre?: number[] | undefined; sounds?: (BusSoundHolder | null | undefined)[] | null | undefined; mixWas?: { was?: object | null | undefined; set?: object | null | undefined } | null | undefined }
-interface BusSongLike { v?: number | undefined; buses?: BusLike[] | null | undefined; groups?: (BusLike | null | undefined)[] | null | undefined; fx?: (BusSendSlot | null | undefined)[] | null | undefined; fxOrder?: number[] | null | undefined; fxPin?: number | undefined; tracks?: (BusTrackLike | null | undefined)[] | undefined; scenes?: (object | null | undefined)[] | null | undefined; perform?: object | null | undefined; tapeTable?: BusSendHost | null | undefined; automation?: ({ target?: { module?: string | undefined; k?: number | undefined; param?: string | undefined; lo?: number | undefined; hi?: number | undefined } | null | undefined } | null | undefined)[] | null | undefined; stage?: { bus?: number | undefined } | null | undefined; mixWas?: { was?: object | null | undefined; set?: object | null | undefined } | null | undefined }
+interface BusSongLike { v?: number | undefined; buses?: BusLike[] | null | undefined; fx?: (BusSendSlot | null | undefined)[] | null | undefined; fxOrder?: number[] | null | undefined; tracks?: (BusTrackLike | null | undefined)[] | undefined; scenes?: (object | null | undefined)[] | null | undefined; perform?: object | null | undefined; tapeTable?: BusSendHost | null | undefined; automation?: ({ target?: { module?: string | undefined; k?: number | undefined; param?: string | undefined; lo?: number | undefined; hi?: number | undefined } | null | undefined } | null | undefined)[] | null | undefined; stage?: { bus?: number | undefined } | null | undefined; mixWas?: { was?: object | null | undefined; set?: object | null | undefined } | null | undefined }
 interface S88SendsToBusesApi {
-  toBuses<T extends BusSongLike>(s: T): T & { buses: BusLike[] };
-  asBuses<T extends BusSongLike>(s: T): T & { buses: BusLike[] };
+  buildReturns<T extends BusSongLike>(s: T): T & { buses: BusLike[] };
   follow(s: BusSongLike, next: readonly (BusLike | undefined)[], map: (g: number) => number): Op[];
   effect<T extends BusSendSlot>(f: T, type: string): T & { mix: number; type: string };
   /** what a bus is for: 'space', 'echo', 'colour' or '' */
@@ -423,7 +422,7 @@ interface S88EditsApi {
   editSound(s: Song, t: number, p: number): Op[];
   removeSound(s: Song, t: number, p: number): Op[];
   // patterns
-  pattern3(q: Omit<Pattern, 'mangles' | 'lanes'> & { mangles?: Mangle[]; lanes?: Lane[]; lane?: unknown }): Pattern;
+  fillPattern(q: Omit<Pattern, 'mangles' | 'lanes'> & { mangles?: Mangle[]; lanes?: Lane[] }): Pattern;
   newPattern(name: string, len: number): Pattern;
   freshId(s: Song): number; ownPattern<P extends Pattern>(s: Song, q: P): P;
   PATTERNS_MAX: number;
@@ -548,11 +547,11 @@ interface S88SchemaApi {
   openSounds(song: Song, keep?: boolean): () => void;
   checkOp(doc: SongData, op: Op, start?: SongData): string[];
   checkRemote(next: Song, prev: Song): string[];
-  migrate(input: unknown): Song;
+  readSong(input: unknown): Song;
   /** Visit the live insert chains with paths suitable for document edits. */
   insertOwner(song: Song | SongData | RawSong, path: Path): { inserts?: Insert[]; joins?: LabJoin[] } | undefined;
   forEachInsertChain(song: Song | SongData | RawSong, visit: (path: Path, inserts: Insert[]) => void): void;
-  migrateRaw(input: unknown): RawSong;
+  readRaw(input: unknown): RawSong;
   fold<T extends RawSong | null | undefined>(s: T): T;
   fillInPlace(s: RawSong): RawSong;
   [k: string]: any;

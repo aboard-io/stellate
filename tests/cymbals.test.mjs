@@ -35,7 +35,7 @@ const rms=a=>Math.sqrt(a.reduce((s,x)=>s+x*x,0)/a.length);
 const {kit:pads}=await kit.preset('Acoustic · Jazz');
 function hit(pad,velocity=100,choke=false){
   call('allOff');
-  assert.ok(call('setSong',JSON.stringify({v:4,tracks:[{mode:3,kit:pads}],machine:{dac:'CLEAN'}})));
+  assert.ok(call('setSong',JSON.stringify({v:5,tracks:[{mode:3,kit:pads}],machine:{dac:'CLEAN'}})));
   blocks(48);
   call('noteOn',0,pad,velocity);
   const attack=blocks(60);

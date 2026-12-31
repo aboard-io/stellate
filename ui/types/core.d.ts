@@ -514,7 +514,7 @@ interface Raster {
 interface PngMeta { Title?: string; [k: string]: string | number | undefined }
 /** a user sample carried in a song's PNG */
 interface PngSample { name: string; rate: number; root: number; pcm: Int16Array }
-/** what the picture reads of a song (a version 2 song: its arrangement as clips) */
+/** what the picture reads of a song (its arrangement drawn as rectangles) */
 interface PictureSong {
   name?: string; bpm?: number; key?: number; scale?: string; tracks?: unknown[]; v?: number;
   clips?: { bar: number; len: number; t: number }[]; loop?: number[];

@@ -48,7 +48,7 @@ module.exports = (H, assert) => {
     const go = target => window.S88Automation.goes(M.song, { target }).path;
     eq(go({ track: t, param: 'depth' }), ['tracks', t, 'depth']); eq(go({ module: 'master', param: 'stage_size' }), ['stage', 'size']); eq(go({ module: 'bus', k: 0, param: 'bus_depth' })?.at(-1), 'depth');
     const S = window.S88Schema; eq(S.validate(M.song), []);
-    const s = S.migrate(JSON.parse(JSON.stringify(M.song))), kept = s.song || s; eq(kept.stage, M.song.stage); eq(kept.tracks[t].depth, A.stage.FRONT);
+    const s = S.readSong(JSON.parse(JSON.stringify(M.song))), kept = s.song || s; eq(kept.stage, M.song.stage); eq(kept.tracks[t].depth, A.stage.FRONT);
     C.exec('mix.ab', { v: 1 }); C.exec('stage.leave', { t }); C.exec('mix.ab', { v: 0 }); eq(tr(t).depth, A.stage.FRONT); // (the other mix has its own places)
   };
   T['stage: a track that is frozen or bounced goes on standing where it stood'] = async () => {

@@ -116,7 +116,7 @@ static void testGuard(Suite& t) {
 static void testLongWord(Suite& t) {
     Studio st;
     st.prepare(48000, 256);
-    t.check(st.setSong(std::string(R"({"v":3,"bpm":120,"tracks":[{"name":"sing",
+    t.check(st.setSong(std::string(R"({"v":5,"bpm":120,"tracks":[{"name":"sing",
         "patch":{"algo":11,"ops":[{"type":"VOICE","level":100}]},"patterns":[{"name":"A","len":16,
         "notes":[{"s":0,"n":60,"l":6,"v":100,"w":"supercalifragilisticexpialidocious"}]}]}],"scenes":[{"id":"s1","pats":[0]}],"sections":[{"scene":"s1","bars":2}]})")), "loaded long word");
     st.command({Command::Play});
@@ -602,7 +602,7 @@ static void testPluginEvents(Suite& t) {
     queue.finish();
     Studio st;
     st.prepare(48000, 256);
-    st.setSong(std::string(R"({"v":3,"tracks":[{"midiPort":1,"midiLocal":false,"patterns":[{"len":16}]}]})"));
+    st.setSong(std::string(R"({"v":5,"tracks":[{"midiPort":1,"midiLocal":false,"patterns":[{"len":16}]}]})"));
     float l[256], r[256];
     auto& engine = st.engine();
     engine.process(l, r, nullptr, 256, nullptr, 0);
@@ -998,7 +998,7 @@ static void testModernDspPerformanceAndTaps(Suite& t) {
 
     // Switch to a brand-new performance (opening == true) using StruckKeys, parallel lab grid, and Looplab.
     const std::string modernSong = R"({
-      "v":3,"bpm":120,"master":80,"tracks":[
+      "v":5,"bpm":120,"master":80,"tracks":[
         {"name":"clav","level":80,"pan":0,
          "patch":{"algo":11,"filter":0,"level":90,"ops":[{"type":"STRUCK","model":3,"level":100}]},
          "inserts":[
@@ -1277,7 +1277,7 @@ static void testBrush(Suite& t) {
 static void testExport(Suite& t) {
     Studio live;
     live.prepare(48000,128);
-    const std::string doc = R"({"v":3,"bpm":120,"master":80,"tracks":[{"mode":0,"level":80,"patch":{"algo":11,"level":90,"ops":[{"type":"OSC","level":90,"env":{"a":0,"d":100,"s":100,"r":0}}]},
+    const std::string doc = R"({"v":5,"bpm":120,"master":80,"tracks":[{"mode":0,"level":80,"patch":{"algo":11,"level":90,"ops":[{"type":"OSC","level":90,"env":{"a":0,"d":100,"s":100,"r":0}}]},
         "patterns":[{"len":16,"notes":[{"s":0,"n":64,"l":8,"v":100}]}]}],
         "scenes":[{"id":"s1","pats":[0]}],"sections":[{"scene":"s1","bars":1}]})";
     t.check(live.setSong(doc), "live song");

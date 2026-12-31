@@ -19,7 +19,6 @@ const song = (name = '', big = false) => ({
  * put(s: Song): Promise<unknown>, get(): Promise<Song | null>, separate: boolean,
  * soon(get: () => Song): void, flush(): void, startAutosave(get: () => Song): void,
  * getSnapshots(): Promise<{song: Song}[]>, putSnapshot(s: Song): boolean,
- * bring(current?: boolean): Promise<{song: Song, keepHere(): Promise<void>} | null>
  * }} Page */
 /** @param {unknown} x @returns {x is Page} */
 function isPage(x) {
@@ -29,7 +28,7 @@ function isPage(x) {
 function tab(d, events = new Map(), win = {}, timeOrigin = 1800000000000) {
   const page = runInNewContext(source + ';window.S88KeptSong', {
     ...d,
-    window: { S88Schema: { migrate: Object }, requestIdleCallback: queueMicrotask, ...win },
+    window: { S88Schema: { readSong: Object }, requestIdleCallback: queueMicrotask, ...win },
     setTimeout(/** @type {() => void} */ fn, /** @type {number} */ ms) { events.set(ms, fn); return ms; },
     clearTimeout(/** @type {number} */ ms) { events.delete(ms); },
     setInterval(/** @type {() => void} */ fn) { events.set('interval', fn); },
@@ -402,33 +401,6 @@ for (const full of both) {
   assert.equal(await last, true);
   assert.equal(await earlier, false);
   await crash(d, 'last');
-}
-
-// Bringing the old song is only complete after the new transaction commits.
-{
-  const d = stores(true), events = new Map(), old = song('from home', true);
-  const done = 's88_old_song_brought';
-  const page = tab(d, events, { S88Doc: { own: () => old } });
-  d.disk.set('current_song', JSON.stringify(old));
-  const timed = page.bring();
-  events.get(4000)();
-  assert.equal(await timed, null);
-  assert.equal(d.local.has(done), false);
-  d.opens.shift()?.();
-  const retry = page.bring();
-  complete(d);
-  const brought = await retry;
-  assert.ok(brought);
-  assert.equal(brought.song.name, old.name);
-  for (const abort of [true, false]) {
-    const saving = brought.keepHere();
-    assert.equal(d.local.has(done), false);
-    complete(d, abort);
-    await saving;
-    assert.equal(d.local.has(done), !abort);
-  }
-  await crash(d, old.name, true);
-  assert.equal(await page.bring(), null);
 }
 
 // A rejected format is different from a truncated write.

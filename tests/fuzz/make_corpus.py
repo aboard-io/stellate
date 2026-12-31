@@ -17,9 +17,9 @@ def put(kind, data, name=None):
     open(os.path.join(OUT, kind, name or '%05d' % n[0]), 'wb').write(data)
 
 songs = [f for f in sorted(os.listdir(os.path.join(UI, 'songs'))) if f.endswith('.json') and f != 'index.json']
-# version 2 and 3 of the demo songs, and the band's built songs (tests/fixtures): the migration and the v3 reader
+# The band's built songs and engine fixtures.
 FIX = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'fixtures')
-for sub in ('v2', 'v3', 'band'):
+for sub in ('fold', 'smarteq', 'band'):
     d = os.path.join(FIX, sub)
     if os.path.isdir(d):
         for f in sorted(os.listdir(d)):
@@ -33,12 +33,17 @@ for f in songs:
 def track(**o):
     t = {'name': 'T', 'mode': 0, 'level': 90, 'pan': 0, 'sends': [10, 10, 0], 'midiCh': 1, 'cur': 0, 'div': 1,
          'patterns': [{'name': 'A', 'len': 16, 'notes': [{'s': s, 'n': 48 + (s * 7) % 24, 'l': 2, 'v': 100, 'p': 100, 'c': 0, 'r': 1, 'o': 0, 'g': s % 3 == 0, 'a': s % 4 == 0} for s in range(0, 16, 2)],
-                       'lane': {'dst': 1, 'vals': [(i * 9) % 128 for i in range(16)]}}]}
+                       'lanes': [{'dst': 'CUTOFF', 'vals': [(i * 9) % 128 for i in range(16)]}], 'mangles': o.pop('mangles', [])}]}
     t.update(o)
     return t
 def song(tracks, **o):
-    s = {'v': 2, 'name': 'FUZZ', 'bpm': 128, 'key': 2, 'scale': 'DORIAN', 'tracks': tracks, 'prog': {'text': 'i iv VII III', 'bars': 1, 'lift': [{'bar': 2, 'semis': 2}]},
-         'fx': [{'type': 'HALL', 'p': [50, 50, 50, 50], 'ret': 50}, {'type': 'PING-PONG', 'p': [50, 50, 50, 50], 'ret': 40, 'sync': 1, 'div': 3}, {'type': 'SHIMMER', 'p': [50, 50, 50, 50], 'ret': 30}]}
+    s = {'v': 5, 'name': 'FUZZ', 'bpm': 128, 'key': 2, 'scale': 'DORIAN', 'tracks': tracks,
+         'scenes': [{'id': 'a', 'pats': [0] * len(tracks), 'prog': 'p'}],
+         'sections': [{'scene': 'a', 'bars': 4}],
+         'progs': [{'id': 'p', 'chords': [{'deg': d, 'beats': 4, 'tr': 2 if i >= 2 else 0}
+                                           for i, d in enumerate(['i', 'iv', 'VII', 'III'])]}],
+         'buses': [{'name': name, 'level': level, 'inserts': [{'type': name, 'mix': 100}]}
+                   for name, level in [('VERBLAB', 50), ('DELAYLAB', 40), ('MODLAB', 30)]]}
     s.update(o)
     return s
 patches = J('presets', 'patches.json')
@@ -55,7 +60,7 @@ for i, m in enumerate(mangles):
     put('song', song([track(patch=patches[(i * 5) % len(patches)]['patch'], mode=mode, mangles=m.get('mangles', []))]))
 for i, fx in enumerate(J('presets', 'fx.json')):
     f = fx.get('fx', fx)
-    put('song', song([track(patch=patches[i % len(patches)]['patch'])], fx=[f, f, f]))
+    put('song', song([track(patch=patches[i % len(patches)]['patch'])], buses=[{'name': f['type'], 'level': f.get('ret', 50), 'inserts': [{k: v for k, v in f.items() if k != 'ret'}]} for _ in range(3)]))
 # cubes with morphs through them
 tabs = J('tables.json')
 for i, t in enumerate(x for x in tabs if 'dims' in x):
@@ -104,7 +109,7 @@ cmds = [('mpe', []), ('mpe', [{'lower': 15, 'bend': 48, 'masterBend': 2}]), ('mp
         ('mangles', []), ('params', []), ('launchScene', ['s2']), ('locate', [1]), ('locate', [{'bar': 3}]), ('loopScene', [True]), ('loopScene', [False]),
         ('motion', ['t1_cutoff', [{'t': 0, 'v': 20}, {'t': 4, 'v': 120}], 'PINGPONG']), ('motion', [3, [[0, 10], [250, 90], [600, 30]], 'LOOP']), ('motionStop', [-1]),
         ('recordLane', [0, 0, 'CUTOFF', [10, 20, 30], 'ONCE']), ('recordLane', [1, 0, 'MANGLE 0 hits', [1, 2], 'LOOP']), ('render', [0, 0, 4]), ('render', [2, 1]),
-        ('spell', [{'deg': 'ii', 'q': 'M7', 'inv': 2}, [60, 64], 40]), ('spell', [{'root': 'F#', 'q': '13', 'bass': 'C'}]), ('adoptFollow', [{'v': 2, 'tracks': [{'patterns': [{'len': 16, 'notes': [[0, 60]]}]}], 'prog': {'text': 'i iv', 'bars': 1}}]), ('settings', [])]
+        ('spell', [{'deg': 'ii', 'q': 'M7', 'inv': 2}, [60, 64], 40]), ('spell', [{'root': 'F#', 'q': '13', 'bass': 'C'}]), ('adoptFollow', [song([track()])]), ('settings', [])]
 for c, a in cmds:
     put('commands', c + '\n' + json.dumps(a if isinstance(a, list) else [a]))
 

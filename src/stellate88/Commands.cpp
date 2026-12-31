@@ -762,17 +762,17 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "smartMixHeard") { // (opts: {song, ...}) -> {ops, report}: SMART MIX with ears (SmartListen.h). This engine
         // plays the song to itself and is left holding it: for one of its own, never the one being listened to
         const Json opts = a[0].isObject() ? a[0] : Json::object();
-        const Json d = migrateSong(opts["song"].isString() ? Json::parse(opts["song"].str()) : opts["song"]);
-        if (!d.isObject()) return Json();
+        const Json d = opts["song"].isString() ? Json::parse(opts["song"].str()) : opts["song"];
+        if (!currentSong(d)) return Json();
         return smart::smartMixHeard(*this, d, opts);
     }
     if (cmd == "smartMix") { // (opts?) -> {ops, report}: SMART MIX, from the song's notes and its parts' roles (SmartMix.h); nothing rendered.
         // opts.song: a song other than the one playing (BUILD's, before the screen takes it): its ops are on that song
         const Json opts = a[0].isObject() ? a[0] : Json::object();
         Json other;
-        if (opts["song"].isObject() || opts["song"].isString()) other = migrateSong(opts["song"].isString() ? Json::parse(opts["song"].str()) : opts["song"]);
-        const Json& d = other.isObject() ? other : doc;
-        if (!d.isObject()) return Json();
+        if (opts["song"].isObject() || opts["song"].isString()) other = opts["song"].isString() ? Json::parse(opts["song"].str()) : opts["song"];
+        const Json& d = opts.has("song") ? other : doc;
+        if (!currentSong(d)) return Json();
         const std::unique_ptr<Song> kept(new Song(songFromJson(d))); // (a big thing for a small stack)
         Song& s = *kept;
         resolveAudio(s, med); // (section 44: where the AUDIO tracks' clips are)
@@ -832,7 +832,10 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         o.set("rules", lang == LANG_EN ? arpabet(nrlRules(w)) : std::string());
         return o;
     }
-    if (cmd == "adoptFollow") return adoptFollow(migrateSong(a[0].isString() ? Json::parse(a[0].str()) : a[0]), I(1, 0) != 0); // (a song in, as v3, following where it can)
+    if (cmd == "adoptFollow") {
+        const Json song = a[0].isString() ? Json::parse(a[0].str()) : a[0];
+        return currentSong(song) ? adoptFollow(song, I(1, 0) != 0) : Json();
+    }
     if (cmd == "spell") { // (chord, prev notes?, low?) -> notes, the bass first
         Chord c;
         double beats = 4;

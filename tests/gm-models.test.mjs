@@ -222,7 +222,7 @@ function loudness(e, patch, takes) {
   return { med40: level(40), med80: level(80), med115: level(115), min80: Math.min(...at[80]), maxJump, alias96 };
 }
 const multOf = e => ({ 14: 2, 113: 2, 115: 4 }[e.prog] || 1); // (tubular bells' strike tone is the 2nd partial; an agogo sounds an octave up, a woodblock two)
-const load = (patch, level = 80) => call('setSong', JSON.stringify({ tracks: [{ patch, level, midiCh: 1, sends: [0, 0, 0] }] }));
+const load = (patch, level = 80) => call('setSong', JSON.stringify({ v: 5, tracks: [{ patch, level, midiCh: 1, sends: [0, 0, 0] }] }));
 
 for (const e of switched) {
   const mult = multOf(e);

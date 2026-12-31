@@ -44,7 +44,7 @@ try {
     if (all.tracks) { for (const [name, s] of Object.entries(songs)) if (name !== 'studio') { const t = s.tracks.find(t => t.mode !== 3 && t.patterns.some(q => q.notes.length)) || s.tracks.find(t => t.patterns.some(q => q.notes.length));
         if (t && all.tracks.length < 16) { all.tracks.push(Object.assign(JSON.parse(JSON.stringify(t)), { id: 't' + all.tracks.length, name: name.toUpperCase() })); for (const sc of all.scenes || []) if (sc.slots) sc.slots.push(all.tracks.at(-1).patterns[0].id); }
         if (s.micro && s.micro.length) all.micro = [...(all.micro || []), ...s.micro]; }
-      await through('all of them in one song', window.S88Schema.migrate(all)); }
+      await through('all of them in one song', window.S88Schema.readSong(all)); }
     return out;
   }, MADE);
   let bad = 0;

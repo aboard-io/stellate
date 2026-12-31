@@ -12,16 +12,13 @@
 let data = {
   name: "THE SONG OF THE BIRDS", bpm: 264, key: 7, scale: "DORIAN", id: "score-janequin-oyseaux",
   mix: {glue: 30, tape: 20}, meter: {"num": 2, den: 2},
-  fx: [
-    {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
-    {"type": "VERBLAB", p: [
+  buses: [{name: "Verblab", color: "TEAL", level: 62, inserts: [{mix: 100, "type": "VERBLAB", p: [
       50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
       47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
       0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
       42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
       100, 88.37209, 16, 75, 0, 0
-    ], ret: 62, sync: 0},
-  ],
+    ], sync: 0}]}],
   prog: {text: "Gm Gm Dm Em D Gm Bb C Dm", bars: 2},
   play: {
     amount: 50,
@@ -627,7 +624,7 @@ data.sections = [
 
 # ---- 1 SUPERIUS
 let superius = {
-  name: "SUPERIUS", mode: "POLY", color: "ORANGE", level: 70, pan: -30, sends: [0, 0, 28], follow: "OFF",
+  name: "SUPERIUS", mode: "POLY", color: "ORANGE", level: 70, pan: -30, sends: [28], follow: "OFF",
 }
 superius.patterns = [
   {name: "1-8", "len": 128, notes: [
@@ -970,7 +967,7 @@ superius.patterns = [
 
 # ---- 2 CONTRATENOR
 let contratenor = {
-  name: "CONTRATENOR", mode: "POLY", color: "SKY", level: 70, pan: -10, sends: [0, 0, 28], follow: "OFF",
+  name: "CONTRATENOR", mode: "POLY", color: "SKY", level: 70, pan: -10, sends: [28], follow: "OFF",
 }
 contratenor.patterns = [
   {name: "1-8", "len": 128, notes: [
@@ -1360,7 +1357,7 @@ contratenor.patterns = [
 ]
 
 # ---- 3 TENOR
-let tenor = {name: "TENOR", mode: "POLY", level: 70, pan: 10, sends: [0, 0, 28], follow: "OFF"}
+let tenor = {name: "TENOR", mode: "POLY", level: 70, pan: 10, sends: [28], follow: "OFF"}
 tenor.patterns = [
   {name: "1-8", "len": 128, notes: [
     [32, "D4", 8, 78], [40, "D4", 4, 78], [44, "D4", 4, 78],
@@ -1780,7 +1777,7 @@ tenor.patterns = [
 ]
 
 # ---- 4 BASSUS
-let bassus = {name: "BASSUS", mode: "POLY", level: 70, pan: 30, sends: [0, 0, 28], follow: "OFF"}
+let bassus = {name: "BASSUS", mode: "POLY", level: 70, pan: 30, sends: [28], follow: "OFF"}
 bassus.patterns = [
   {name: "9-16", "len": 128, notes: [
     [64, "G3", 8, 78], [72, "G3", 4, 78], [76, "G3", 4, 78],

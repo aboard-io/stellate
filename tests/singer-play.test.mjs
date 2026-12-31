@@ -40,7 +40,7 @@ const silent = (x, a, b, what) => assert.ok(db(x, a, b) < -50, `${what}: ${db(x,
 
 const note = (s, n, l, w, more) => ({ s: Math.round(s), o: (s - Math.round(s)) * 100, n, l, v: 100, w, ...more });
 const track = (notes, more = {}) => ({ name: 'LEAD', mode: 1, level: 80, sends: [0, 0, 0], patch: patchOf(), patterns: [{ name: 'A', len: 64, notes }], ...more });
-const song = (tracks, more = {}) => ({ v: 4, name: 'T', bpm: 120, mix: { gain: 1, glue: 0, tape: 0 }, tracks, ...more });
+const song = (tracks, more = {}) => ({ v: 5, name: 'T', bpm: 120, mix: { gain: 1, glue: 0, tape: 0 }, tracks, ...more });
 const tone = { name: 'TONE', algo: 11, filter: 0, level: 80, ops: [{ type: 'OSC', wave: 0, level: 100, env: { a: 1, d: 0, s: 100, r: 30 } }, { type: 'OFF' }, { type: 'OFF' }, { type: 'OFF' }] };
 /** An engine with a song in it, its tempo settled. sec(n): the next n seconds, the left side. */
 async function open(s, options) {

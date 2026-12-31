@@ -28,7 +28,7 @@ const EIGHTHS = Array.from({ length: 32 }, (_, i) => i * 2);
 function song(more = {}, own = {}, { places = EIGHTHS, len = 64, phrasing = 0 } = {}) {
   const notes = places.map((at, i) => ({ s: Math.round(at), o: (at - Math.round(at)) * 100, n: i % 2 ? HIGH : LOW, l: (places[i + 1] ?? len) - at, v: 100, w: 'la' }));
   const track = (name, patch, keep) => ({ name, mode: 1, level: 80, sends: [0, 0, 0], patch, patterns: [{ name: 'A', len, notes: notes.map(keep) }], ...own });
-  return { v: 4, name: 'Meet', bpm: 100, seed: 3, mix: { gain: 1, glue: 0, tape: 0 }, scenes: [{ id: 's', name: 'S', pats: [0, 0] }], sections: [{ scene: 's', bars: 4 }],
+  return { v: 5, name: 'Meet', bpm: 100, seed: 3, mix: { gain: 1, glue: 0, tape: 0 }, scenes: [{ id: 's', name: 'S', pats: [0, 0] }], sections: [{ scene: 's', bars: 4 }],
     tracks: [track('BAND', tone, ({ w, ...n }) => n), track('LEAD', patchOf({ phrasing }), n => n)], ...more };
 }
 /** How strong a pitch is, every HOP samples */

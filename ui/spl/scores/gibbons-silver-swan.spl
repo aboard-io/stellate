@@ -12,16 +12,13 @@
 let data = {
   name: "THE SILVER SWAN", bpm: 66, key: 5, scale: "MAJOR", id: "score-gibbons-silver-swan",
   mix: {glue: 30, tape: 20}, meter: {"num": 4, den: 4},
-  fx: [
-    {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
-    {"type": "VERBLAB", p: [
+  buses: [{name: "Verblab", color: "TEAL", level: 62, inserts: [{mix: 100, "type": "VERBLAB", p: [
       50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
       47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
       0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
       42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
       100, 88.37209, 16, 75, 0, 0
-    ], ret: 62, sync: 0},
-  ],
+    ], sync: 0}]}],
   prog: {text: "F G7 C F Bb F C Gm Dm C F Gm7 C F C Dm Am", bars: 1},
   play: {
     amount: 50, phrases: [4, 28, 80, 116, 144, 172, 208, 228, 272, 292, 336, 336], tune: [[4, 0]],
@@ -98,7 +95,7 @@ data.sections = [
 
 # ---- 1 CANTUS
 let cantus = {
-  name: "CANTUS", mode: "POLY", color: "ORANGE", level: 70, pan: -30, sends: [0, 0, 28], follow: "OFF",
+  name: "CANTUS", mode: "POLY", color: "ORANGE", level: 70, pan: -30, sends: [28], follow: "OFF",
 }
 cantus.patterns = [
   {name: "1-8", "len": 128, notes: [
@@ -132,7 +129,7 @@ cantus.patterns = [
 
 # ---- 2 QUINTUS
 let quintus = {
-  name: "QUINTUS", mode: "POLY", color: "SKY", level: 70, pan: -10, sends: [0, 0, 28], follow: "OFF",
+  name: "QUINTUS", mode: "POLY", color: "SKY", level: 70, pan: -10, sends: [28], follow: "OFF",
 }
 quintus.patterns = [
   {name: "1-8", "len": 128, notes: [
@@ -169,7 +166,7 @@ quintus.patterns = [
 ]
 
 # ---- 3 ALTUS
-let altus = {name: "ALTUS", mode: "POLY", level: 70, pan: 10, sends: [0, 0, 28], follow: "OFF"}
+let altus = {name: "ALTUS", mode: "POLY", level: 70, pan: 10, sends: [28], follow: "OFF"}
 altus.patterns = [
   {name: "1-8", "len": 128, notes: [
     [4, "C4", 4, 70], [8, "C4", 4, 70], [12, "B3", 4, 70],
@@ -203,7 +200,7 @@ altus.patterns = [
 ]
 
 # ---- 4 TENOR
-let tenor = {name: "TENOR", mode: "POLY", level: 70, pan: 30, sends: [0, 0, 28], follow: "OFF"}
+let tenor = {name: "TENOR", mode: "POLY", level: 70, pan: 30, sends: [28], follow: "OFF"}
 tenor.patterns = [
   {name: "1-8", "len": 128, notes: [
     [4, "A3", 4, 66], [8, "A3", 4, 66], [12, "G3", 2, 66], [14, "F3", 2, 66],
@@ -237,7 +234,7 @@ tenor.patterns = [
 
 # ---- 5 BASSUS
 let bassus = {
-  name: "BASSUS", mode: "POLY", color: "PINK", level: 70, pan: 40, sends: [0, 0, 28], follow: "OFF",
+  name: "BASSUS", mode: "POLY", color: "PINK", level: 70, pan: 40, sends: [28], follow: "OFF",
 }
 bassus.patterns = [
   {name: "1-8", "len": 128, notes: [

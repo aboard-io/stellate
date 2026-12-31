@@ -73,7 +73,7 @@ for(const r of [1,5000])test('the next sung syllable starts free of the last voi
   const e=await start();
   const notes=[{s:1,n:60,v:100,l:4,w:'la',x:{b:[0,12,4,12]}},{s:8,n:64,l:8,w:'la',v:100}];
   const patch=patchOf({env:{a:1,d:1,s:100,r}});
-  const song={v:4,bpm:120,tracks:[{mode:1,patch,patterns:[{len:64,notes}],level:80}]};
+  const song={v:5,bpm:120,tracks:[{mode:1,patch,patterns:[{len:64,notes}],level:80}]};
   e.call('setSong',JSON.stringify(song)); e.process(4800);e.call('play');
   // The singer starts her consonant before the new synth voice strikes.
   // Check that precise entrance, including phase. The steady vowel alone

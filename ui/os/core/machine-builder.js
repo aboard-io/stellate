@@ -522,7 +522,7 @@ const keep = (/** @type {any} */ s, /** @type {any} */ g, /** @type {any} */ O, 
   const tr = track(s, n, g), p = m.newPattern('A', box ? box.len : 16);
   p.notes = box ? box.notes.map((/** @type {any} */ x) => m.note(x)) : [];
   const cleanState = Store.clone(s); delete cleanState.saved;
-  tr.inserts = []; tr.patterns = [E.pattern3(p)]; tr.midiCh = Math.min(16, n + 1); tr.color = m.COLORS[n % 8];
+  tr.inserts = []; tr.patterns = [E.fillPattern(p)]; tr.midiCh = Math.min(16, n + 1); tr.color = m.COLORS[n % 8];
   tr.host = { id: ID, v: 1, name: tr.name.slice(0, 24), notes: 'OWN', state: cleanState };
   const ops = [O.insert(['tracks'], n, tr)];
   g.scenes.forEach((/** @type {any} */ sc, /** @type {number} */ k) => ops.push(O.set(['scenes', k, 'pats'], Array.from({ length: n }, (_, t) => sc.pats[t] ?? -1).concat([0]))));

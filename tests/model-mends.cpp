@@ -59,7 +59,7 @@ void kit(int sr) {
     engine->prepare(sr, 128);
     engine->setParallelTracks(true, 1);
     auto snap = std::make_unique<Snapshot>();
-    snap->song = songFromJson(Json::parse(R"({"tracks":[{},{}]})"));
+    snap->song = songFromJson(Json::parse(R"({"v":5,"tracks":[{},{}]})"));
     for (int t : {0,1}) {
         auto& tr = snap->song.tracks[t];
         tr.patch = factory("gm-kit");
@@ -125,7 +125,7 @@ void pedals(const std::string& lane, bool bells=false) {
     auto e = std::make_unique<Engine>();
     e->prepare(48000,128);
     auto snap = std::make_unique<Snapshot>();
-    snap->song = songFromJson(Json::parse(R"({"v":4,"bpm":120,"tracks":[{"patterns":[{"len":16,"lanes":[{"dst":")" + lane +
+    snap->song = songFromJson(Json::parse(R"({"v":5,"bpm":120,"tracks":[{"patterns":[{"len":16,"lanes":[{"dst":")" + lane +
         R"(","vals":[0,127,127,127,127,127,0,0,0,0,0,0,0,0,0,0]}]}]}]})"));
     auto& tr = snap->song.tracks[0];
     tr.patch = factory(bells ? "concert-grand" : "upright-piano");
@@ -181,7 +181,7 @@ double board(bool pedal) {
     auto e = std::make_unique<Engine>();
     e->prepare(48000,128);
     auto snap = std::make_unique<Snapshot>();
-    snap->song = songFromJson(Json::parse(R"({"v":4,"tracks":[{"patterns":[{"len":16,"lanes":[{"dst":"SUSTAIN PEDAL","vals":[0,127,127,127,127,127,127,127]}]}]}]})"));
+    snap->song = songFromJson(Json::parse(R"({"v":5,"tracks":[{"patterns":[{"len":16,"lanes":[{"dst":"SUSTAIN PEDAL","vals":[0,127,127,127,127,127,127,127]}]}]}]})"));
     auto& tr = snap->song.tracks[0];
     tr.patch = factory("harpsichord");
     tr.patch.sympathy = 80;
@@ -229,7 +229,7 @@ void silentRepeat(bool choke) {
     auto e = std::make_unique<Engine>();
     e->prepare(48000,128);
     auto s = std::make_unique<Snapshot>();
-    s->song = songFromJson(Json::parse(R"({"v":4,"bpm":120,"tracks":[{"sends":[0,0,0],"patterns":[{"len":16,
+    s->song = songFromJson(Json::parse(R"({"v":5,"bpm":120,"tracks":[{"sends":[0,0,0],"patterns":[{"len":16,
         "notes":[{"s":0,"n":64,"l":2,"v":115},{"s":1,"n":64,"l":1,"v":10}]}]}]})"));
     auto& p = s->song.tracks[0].patch;
     p = factory("vibraphone");
@@ -262,7 +262,7 @@ void midiPedal() {
         auto e = std::make_unique<Engine>();
         e->prepare(48000,128);
         auto s = std::make_unique<Snapshot>();
-        s->song = songFromJson(Json::parse(R"({"tracks":[{"midiCh":1}]})"));
+        s->song = songFromJson(Json::parse(R"({"v":5,"tracks":[{"midiCh":1}]})"));
         s->song.tracks[0].patch = factory(id);
         e->setSnapshot(std::move(s));
         float l[128], r[128];
@@ -307,7 +307,7 @@ void writtenPedal() {
         auto e = std::make_unique<Engine>();
         e->prepare(48000,128);
         auto s = std::make_unique<Snapshot>();
-        s->song = songFromJson(Json::parse(R"({"v":4,"bpm":120,"tracks":[{"patterns":[{"len":16,
+        s->song = songFromJson(Json::parse(R"({"v":5,"bpm":120,"tracks":[{"patterns":[{"len":16,
             "notes":[{"s":0,"n":60,"l":1,"v":97},{"s":2,"n":60,"l":1,"v":97},
                      {"s":4,"n":60,"l":1,"v":97},{"s":6,"n":60,"l":1,"v":97}],
             "lanes":[{"dst":"SUSTAIN PEDAL","vals":[127,127,127,127,127,127,127,127]}]}]}]})"));
@@ -335,7 +335,7 @@ void builtLayer() {
     auto e = std::make_unique<Engine>();
     e->prepare(48000,128);
     auto s = std::make_unique<Snapshot>();
-    s->song = songFromJson(Json::parse(R"({"tracks":[{"patch":{"ops":[{"type":"OFF"},
+    s->song = songFromJson(Json::parse(R"({"v":5,"tracks":[{"patch":{"ops":[{"type":"OFF"},
         {"type":"BUILT","wave":0,"mangles":[{"type":"ECHO"}]}]}}]})"));
     const auto& layers = s->song.tracks[0].layers;
     e->setSnapshot(std::move(s));
@@ -352,7 +352,7 @@ void operatorEnds() {
     auto e = std::make_unique<Engine>();
     e->prepare(48000,128);
     auto s = std::make_unique<Snapshot>();
-    s->song = songFromJson(Json::parse(R"({"tracks":[{}]})"));
+    s->song = songFromJson(Json::parse(R"({"v":5,"tracks":[{}]})"));
     auto& tr = s->song.tracks[0];
     tr.patch = factory("gm-kit");
 
@@ -382,7 +382,7 @@ void lifecycle() {
         e->prepare(48000,128);
         auto song = [] {
             auto s = std::make_unique<Snapshot>();
-            s->song = songFromJson(Json::parse(R"({"tracks":[{},{}]})"));
+            s->song = songFromJson(Json::parse(R"({"v":5,"tracks":[{},{}]})"));
             auto& p = s->song.tracks[1].patch;
             p = factory("gm-kit");
             p.voices = 1;
@@ -452,7 +452,7 @@ void budget() {
 }
 
 void section() {
-    const Json doc = Json::parse(R"({"tracks":[{"patch":{"instrument":{"family":"model","id":"brass-section"},"tuningCents":7}}]})");
+    const Json doc = Json::parse(R"({"v":5,"tracks":[{"patch":{"instrument":{"family":"model","id":"brass-section"},"tuningCents":7}}]})");
     auto s = std::make_unique<Song>(songFromJson(doc));
     auto& ops = s->tracks[0].patch.ops;
     for (auto name : {"trumpets","air","tune","attack","brass","tension"}) {
@@ -495,7 +495,7 @@ std::array<float,2> nextSample(const char* id, int sr, bool repeat, int chain = 
     auto e = std::make_unique<Engine>();
     e->prepare(sr,128);
     auto s = std::make_unique<Snapshot>();
-    s->song = songFromJson(Json::parse(R"({"tracks":[{"sends":[0,0,0]}]})"));
+    s->song = songFromJson(Json::parse(R"({"v":5,"tracks":[{"sends":[0,0,0]}]})"));
     auto& p = s->song.tracks[0].patch;
     p = factory(id);
     if (chain == 1) { p.filter = 1; p.cut = 55; p.res = 40; }
@@ -526,7 +526,7 @@ Level roll(const char* id,int key,int rate,int sr=48000,int velocity=115) {
     auto e = std::make_unique<Engine>();
     e->prepare(sr,128);
     auto s = std::make_unique<Snapshot>();
-    s->song = songFromJson(Json::parse(R"({"tracks":[{"sends":[0,0,0]}]})"));
+    s->song = songFromJson(Json::parse(R"({"v":5,"tracks":[{"sends":[0,0,0]}]})"));
     s->song.tracks[0].patch = factory(id);
     auto& op = s->song.tracks[0].patch.ops[0];
     if (op.wave==struckkeys::VIBRAPHONE) op.cons=44;

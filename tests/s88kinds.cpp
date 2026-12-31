@@ -32,10 +32,10 @@ std::string readFile(const std::string& p) { std::ifstream f(p, std::ios::binary
 
 // a song of one POLY track, its sound one operator (JSON, without its braces); notes [s, n, l] in sixteenths (0.125 s)
 std::string song(const std::string& op, const std::string& notes, const std::string& mod = "") {
-    return "{\"v\":3,\"name\":\"K\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"machine\":{\"dac\":\"CLEAN\"},\"tracks\":[{\"name\":\"A\",\"mode\":0,\"level\":80,\"pan\":0,"
+    return "{\"v\":5,\"name\":\"K\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"machine\":{\"dac\":\"CLEAN\"},\"tracks\":[{\"name\":\"A\",\"mode\":0,\"level\":80,\"pan\":0,"
            "\"sends\":[0,0,0],\"follow\":\"OFF\",\"patch\":{\"name\":\"P\",\"algo\":11,\"filter\":0,\"level\":90,\"slop\":0,\"ops\":[{" + op + "},{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],"
            "\"lfo\":[{\"shape\":0,\"rate\":70},{\"shape\":7,\"rate\":30}],\"mod\":[" + mod + "]},\"patterns\":[{\"name\":\"A\",\"len\":64,\"notes\":[" + notes + "]}]}],\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],"
-           "\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"fx\":[{\"type\":\"HALL\",\"ret\":0},{\"type\":\"ECHO\",\"ret\":0},{\"type\":\"ENSEMBLE\",\"ret\":0}]}";
+           "\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"buses\":[]}";
 }
 std::string op(const std::string& type, int wave, const std::string& more = "", const std::string& env = "\"a\":5,\"d\":400,\"s\":100,\"r\":200") {
     return "\"type\":\"" + type + "\",\"wave\":" + std::to_string(wave) + ",\"level\":80,\"env\":{" + env + "}" + more;

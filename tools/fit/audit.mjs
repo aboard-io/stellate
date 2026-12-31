@@ -222,7 +222,7 @@ async function bootWasm() {
     return JSON.parse(r);
   };
   function renderPatch(patch, key, vel = 100, dur = 1.4, tail = 0.25) {
-    call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));
+    call('setSong', JSON.stringify({ v: 5, tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));
     const total = Math.ceil((dur + tail) * SR / BLOCK) * BLOCK;
     const out = new Float32Array(total);
     // Warm up 2 blocks silence, then time active audio rendering

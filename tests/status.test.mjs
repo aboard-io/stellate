@@ -61,7 +61,7 @@ for (const [name, s] of Object.entries(oddities)) {
 call('loop', 0, 'REC'); call('tableAct', 'RECORD'); run(200); compare('the looper');
 
 // ---- at rest nothing is said, and what is kept stays the same object
-call('loop', 0, 'CLEAR'); call('tableAct', 'CLEAR'); call('allOff'); call('setSong', JSON.stringify({ tracks: [T({}), T({}), T({}), T({})] })); for (let i = 0; i < 40; ++i) { run(100); compare('to rest'); }
+call('loop', 0, 'CLEAR'); call('tableAct', 'CLEAR'); call('allOff'); call('setSong', JSON.stringify({ v: 5, tracks: [T({}), T({}), T({}), T({})] })); for (let i = 0; i < 40; ++i) { run(100); compare('to rest'); }
 const kept = reader.status(), bands = kept.mix.bands, one = kept.activity[2];
 for (let i = 0; i < 30; ++i) { run(12); const p = m._s88_status_numbers(0) >> 2; if (p) { const was = JSON.stringify(reader.status()); reader.take(m.HEAP32.slice(p, p + m.HEAP32[p])); same(JSON.parse(JSON.stringify(reader.status())), JSON.parse(was), 'at rest'); assert.fail('at rest there is nothing to say'); } }
 call('noteOn', 0, 60, 100); run(12); compare('a key');

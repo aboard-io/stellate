@@ -406,7 +406,7 @@ void testMidi2UmpAndMpe() {
     // Engine::feedUmp integration smoke test.
     Studio st;
     st.prepare(48000.0, 128);
-    st.setSong(std::string("{\"v\":4,\"bpm\":120,\"master\":60,\"tracks\":[{\"mode\":0,\"level\":80,\"midiCh\":1,"
+    st.setSong(std::string("{\"v\":5,\"bpm\":120,\"master\":60,\"tracks\":[{\"mode\":0,\"level\":80,\"midiCh\":1,"
                "\"patch\":{\"algo\":11,\"filter\":0,\"slop\":0,\"ops\":[{\"type\":\"OSC\",\"wave\":0,\"level\":60,"
                "\"env\":{\"a\":1,\"d\":100,\"s\":100,\"r\":200}}],\"mod\":[]},\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]}],"
                "\"mix\":{\"limiter\":0,\"glue\":0,\"tape\":0,\"monoBass\":0,\"comp\":0},\"limits\":{}}"));

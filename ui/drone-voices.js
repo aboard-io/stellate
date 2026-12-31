@@ -918,7 +918,7 @@ const told = (s, trackIdx = 0) => [[['tracks', trackIdx, 'inserts', 0, 'drone'],
 const kept = (s, i, E, bars = 8) => {
   const m = M(), tr = track(s, i), len = Math.min(256, bars * 16), p = m.newPattern('DRONE', len);
   p.notes = [m.note({ s: 0, n: rootNote(s), l: len, v: 100 })];
-  tr.inserts = []; tr.patterns = [E.pattern3(p)]; tr.midiCh = Math.min(16, i + 1); tr.color = m.COLORS[i % 8] ?? '#1D5BFF';
+  tr.inserts = []; tr.patterns = [E.fillPattern(p)]; tr.midiCh = Math.min(16, i + 1); tr.color = m.COLORS[i % 8] ?? '#1D5BFF';
   tr.host = { id: 'drone', v: 2, name: (PRESETS.find(q => q.id === s.preset) || { name: 'DRONE LAB' }).name.slice(0, 24), notes: 'OWN', state: clone(s) };
   return tr;
 };

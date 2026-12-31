@@ -51,7 +51,7 @@ async function measure(patch, key, velocity, seconds) {
   const e = await engine(96); // both holds are exact multiples
   const track = { mode: 0, level: 72, pan: 0, patch, sends: [0, 0, 0] };
   assert.ok(e.call('setSong', JSON.stringify({
-    v: 4, name: 'Dry', seed: 1, bpm: 102, master: 85, tracks: [track],
+    v: 5, name: 'Dry', seed: 1, bpm: 102, master: 85, tracks: [track],
     scenes: [{ id: 's1', name: 'A', pats: [0] }], sections: [{ scene: 's1', bars: 2 }],
     machine: { dac: 'CLEAN' }, mix: { monoBass: 0, comp: 0, tape: 0, limiter: 0, dither: 0 },
   })));

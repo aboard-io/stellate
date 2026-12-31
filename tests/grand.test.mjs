@@ -44,7 +44,7 @@ for (const name of ['Grand piano, sampled', 'Layered grand, sampled']) {
   for (const key of [21, 36, 60, 84, 108]) {
     const levels = [];
     for (const vel of [32, 64, 96, 127]) {
-      call('setSong', JSON.stringify({ tracks: [{ patch, sends: [0, 0, 0] }] }));
+      call('setSong', JSON.stringify({ v: 5, tracks: [{ patch, sends: [0, 0, 0] }] }));
       measure(50);
       call('noteOn', 0, key, vel);
       const attack = measure(75);
@@ -74,7 +74,7 @@ async function strike(board, sympathy, pedal, hammerNoise = 0, key = 48) {
   const { m, call } = await piano();
   const grand = named(patches, 'Layered grand, sampled').patch;
   const patch = { ...grand, board, sympathy, hammerNoise };
-  call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));
+  call('setSong', JSON.stringify({ v: 5, tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));
   m._s88_process(block);
   m._s88_midi(0, 176, 64, pedal ? 127 : 0);
   m._s88_midi(0, 144, key, 96);

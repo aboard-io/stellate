@@ -13,16 +13,13 @@
 let data = {
   name: "BEAUTY WHO HOLDS MY LIFE", bpm: 88, key: 7, id: "score-arbeau-belle-qui", meter: {"num": 2, den: 4},
   mix: {glue: 30, tape: 20},
-  fx: [
-    {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
-    {"type": "VERBLAB", p: [
+  buses: [{name: "Verblab", color: "TEAL", level: 62, inserts: [{mix: 100, "type": "VERBLAB", p: [
       50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
       47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
       0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
       42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
       100, 88.37209, 16, 75, 0, 0
-    ], ret: 62, sync: 0},
-  ],
+    ], sync: 0}]}],
   prog: {text: "Gm D/G Gm F/G Gm7 C Gm7 Cm7 F/G Gm7", bars: 1},
   play: {
     amount: 50, phrases: [0, 36, 64, 100, 128, 144, 192, 208, 256, 292, 320, 356, 384, 400, 448, 464, 512, 512],
@@ -99,7 +96,7 @@ data.sections = [
 
 # ---- 1 SOPRANO
 let soprano = {
-  name: "SOPRANO", mode: "POLY", color: "ORANGE", level: 80.7, pan: -24, sends: [0, 0, 30], follow: "OFF",
+  name: "SOPRANO", mode: "POLY", color: "ORANGE", level: 80.7, pan: -24, sends: [30], follow: "OFF",
 }
 soprano.patterns = [
   {name: "1-8", "len": 64, notes: [
@@ -123,7 +120,7 @@ soprano.patterns = [
 ]
 
 # ---- 2 ALTO
-let alto = {name: "ALTO", mode: "POLY", color: "SKY", level: 81.1, pan: -8, sends: [0, 0, 30], follow: "OFF"}
+let alto = {name: "ALTO", mode: "POLY", color: "SKY", level: 81.1, pan: -8, sends: [30], follow: "OFF"}
 alto.patterns = [
   {name: "1-8", "len": 64, notes: [
     [0, "D5", 8, 78], [8, "D5", 4, 78], [12, "D5", 4, 78],
@@ -152,7 +149,7 @@ alto.patterns = [
 ]
 
 # ---- 3 TENOR
-let tenor = {name: "TENOR", mode: "POLY", level: 81.0, pan: 10, sends: [0, 0, 30], follow: "OFF"}
+let tenor = {name: "TENOR", mode: "POLY", level: 81.0, pan: 10, sends: [30], follow: "OFF"}
 tenor.patterns = [
   {name: "1-8", "len": 64, notes: [
     [0, "A#4", 8, 78], [8, "A#4", 4, 78], [12, "A4", 4, 78],
@@ -175,7 +172,7 @@ tenor.patterns = [
 ]
 
 # ---- 4 BASS
-let bass = {name: "BASS", mode: "POLY", level: 72, pan: 26, sends: [0, 0, 34], follow: "OFF"}
+let bass = {name: "BASS", mode: "POLY", level: 72, pan: 26, sends: [34], follow: "OFF"}
 bass.patterns = [
   {name: "1-8", "len": 64, notes: [
     [0, "G3", 8, 78], [8, "G3", 4, 78], [12, "D3", 4, 78],
@@ -198,7 +195,7 @@ bass.patterns = [
 ]
 
 # ---- 5 DRUM
-let drum = {name: "DRUM", mode: "POLY", color: "PINK", level: 58, sends: [0, 0, 28], follow: "OFF"}
+let drum = {name: "DRUM", mode: "POLY", color: "PINK", level: 58, sends: [28], follow: "OFF"}
 drum.patterns = [
   {name: "1-8", "len": 64, notes: [
     [0, "G2", 4, 69], [4, "G2", 2, 69], [6, "G2", 2, 69], [8, "G2", 4, 69], [12, "G2", 2, 69],

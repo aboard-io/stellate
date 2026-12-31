@@ -20,7 +20,7 @@ const { settings, argsFor } = window.S88DawSinger;
 const presets = JSON.parse(readFileSync(new URL('../ui/presets/patches.json', import.meta.url)));
 const preset = name => structuredClone(presets.find(p => p.name === name).patch);
 const notes = [{ s: 1, n: 64, l: 6, v: 87, w: 'shine' }, { s: 7, n: 69, l: 3, v: 104, w: '-' }, { s: 10, n: 67, l: 4, v: 96, w: 'blue' }];
-const song = patch => ({ v: 4, name: 'VOICE', bpm: 120, mix: { gain: 1, glue: 0, tape: 0 },
+const song = patch => ({ v: 5, name: 'VOICE', bpm: 120, mix: { gain: 1, glue: 0, tape: 0 },
   tracks: [{ name: 'LEAD', mode: 1, level: 80, sends: [0, 0, 0], patch, patterns: [{ name: 'A', len: 32, notes }] }] });
 const rate = 48000;
 async function render(s, cards) {

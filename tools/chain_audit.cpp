@@ -160,7 +160,7 @@ struct Song1 {
             tj += std::string(t ? "," : "") + "{\"name\":\"A\",\"mode\":4,\"level\":100,\"pan\":0" + tracks[t].extra + ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[],\"lanes\":[" + lanes + "]}],\"clips\":[{\"media\":" + std::to_string(id) + ",\"at\":0,\"lock\":0}]}";
             pats += t ? ",0" : "0";
         }
-        if (!st.setSong("{\"v\":3,\"name\":\"AUDIT\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"seed\":7,\"tracks\":[" + tj + "],\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[" + pats +
+        if (!st.setSong("{\"v\":5,\"name\":\"AUDIT\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"seed\":7,\"tracks\":[" + tj + "],\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[" + pats +
                         "]}],\"sections\":[{\"scene\":\"s1\",\"bars\":16}],\"groups\":" + groups + ",\"fx\":" + fx + ",\"mix\":" + mix + extra + "}")) std::printf("bad song\n");
         st.setTransport(1, 0, 0, 100);
         Engine& e = st.engine();
@@ -700,8 +700,8 @@ void reading() {
         const bool folds = c.hz * r > 24000;
         if (folds) for (size_t i = 0; i < x.size(); ++i) x[i] += float(0.4 * std::sin(TAU * 1000 * double(i) / c.rate));
         const int id = st.importSample(x.data(), x.size(), c.rate, "TONE");
-        const std::string song = "{\"v\":3,\"bpm\":120,\"master\":80,\"mix\":" + std::string(CLEAN_MIX) + ",\"tracks\":[{\"mode\":0,\"level\":100,\"patch\":{\"algo\":11,\"filter\":0,\"slop\":0,\"level\":90,\"ops\":[{\"type\":\"SAMPLE\",\"sample\":" + std::to_string(id) +
-            ",\"interp\":" + std::to_string(interp) + ",\"keytrack\":1,\"level\":100,\"env\":{\"a\":0,\"d\":100,\"s\":100,\"r\":0}}]},\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[{\"s\":0,\"n\":" + std::to_string(60 + c.up) + ",\"l\":16,\"v\":100}]}]}],\"scenes\":[{\"id\":\"s\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s\",\"bars\":2}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"limits\":{}}";
+        const std::string song = "{\"v\":5,\"bpm\":120,\"master\":80,\"mix\":" + std::string(CLEAN_MIX) + ",\"tracks\":[{\"mode\":0,\"level\":100,\"patch\":{\"algo\":11,\"filter\":0,\"slop\":0,\"level\":90,\"ops\":[{\"type\":\"SAMPLE\",\"sample\":" + std::to_string(id) +
+            ",\"interp\":" + std::to_string(interp) + ",\"keytrack\":1,\"level\":100,\"env\":{\"a\":0,\"d\":100,\"s\":100,\"r\":0}}]},\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[{\"s\":0,\"n\":" + std::to_string(60 + c.up) + ",\"l\":16,\"v\":100}]}]}],\"scenes\":[{\"id\":\"s\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s\",\"bars\":2}],\"buses\":[],\"limits\":{}}";
         st.setSong(song);
         st.setTransport(0, 0, 0, 100);
         Engine& e = st.engine();

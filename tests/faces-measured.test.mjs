@@ -75,7 +75,7 @@ async function openEng(rate, maxBlock = 128) {
 }
 
 const makeSong = (inserts, media, micro = [], o = {}) => ({
-  v: 4, name: 'M', bpm: o.bpm || 120, swing: 50, key: 0, scale: 'MAJOR', master: 100, seed: 1, micro,
+  v: 5, name: 'M', bpm: o.bpm || 120, swing: 50, key: 0, scale: 'MAJOR', master: 100, seed: 1, micro,
   mix: { limiter: 0, consoleOn: 0, gain: 0 },
   tracks: [
     { name: 'T1', mode: 4, level: 100, pan: 0, patterns: [{ name: 'A', len: 16, notes: [] }], inserts, clips: media ? [{ media, at: 0, lock: 0 }] : [] },
@@ -83,7 +83,7 @@ const makeSong = (inserts, media, micro = [], o = {}) => ({
   ],
   scenes: [{ id: 's1', name: 'A', pats: o.track2 ? [0, 0] : [0] }],
   sections: [{ scene: 's1', bars: 32 }],
-  fx: [{ type: 'OFF' }, { type: 'OFF' }, { type: 'OFF' }],
+  buses: [],
 });
 
 function render(e, inserts, media, frames, micro = [], o = {}) {
@@ -258,19 +258,19 @@ const eng48 = await openEng(48000, 128);
   const gIdx = eng48.m._s88_stem_layout(0) + 3;
   for (const [name, ins, micro] of [['Pump', pumpIns(), [pumpProg]], ['Comp native', compNat(), []], ['Comp SPL', compSpl(), [compProg]], ['Pitchlab', pitchIns(), []]]) {
     const song = {
-      v: 4, name: 'M', bpm: 120, swing: 50, key: 0, scale: 'MAJOR', master: 100, seed: 1, micro,
+      v: 5, name: 'M', bpm: 120, swing: 50, key: 0, scale: 'MAJOR', master: 100, seed: 1, micro,
       mix: { limiter: 0, consoleOn: 0, gain: 0 },
       tracks: [
         { name: 'P', mode: 4, level: 200, pan: 0, out: 1, patterns: [{ name: 'A', len: 16, notes: [] }], inserts: [boost, boost, boost], clips: [{ media: mP, at: 0, lock: 0 }] },
         { name: 'S', mode: 4, level: 100, pan: 0, out: 4, patterns: [{ name: 'A', len: 16, notes: [] }], inserts: [], clips: [{ media: mS, at: 0, lock: 0 }] },
       ],
-      groups: [
+      buses: [
         { name: 'G1', level: 200, out: 2, inserts: [boost, boost, boost] },
         { name: 'G2', level: 200, out: 3, inserts: [boost, boost, boost] },
         { name: 'G3', level: 200, out: 4, inserts: [boost, boost, boost] },
         { name: 'G4', level: 100, out: 0, inserts: [ins] },
       ],
-      scenes: [{ id: 's1', name: 'A', pats: [0, 0] }], sections: [{ scene: 's1', bars: 8 }], fx: [{ type: 'OFF' }, { type: 'OFF' }, { type: 'OFF' }],
+      scenes: [{ id: 's1', name: 'A', pats: [0, 0] }], sections: [{ scene: 's1', bars: 8 }],
     };
     eng48.call('stop'); eng48.call('setSong', JSON.stringify(song)); eng48.call('transport', { mode: 'SONG' }); eng48.call('play');
     let tailSq = 0;

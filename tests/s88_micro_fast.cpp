@@ -564,7 +564,8 @@ void testAotKernels(Suite& t) {
     verifyAotKernel<mc::aot::State_flanger>(t, "run_flanger", "flanger.json", mc::aot::run_flanger);
     verifyAotKernel<mc::aot::State_compressor>(t, "run_compressor", "compressor.json", mc::aot::run_compressor);
     verifyAotKernel<mc::aot::State_autopan>(t, "run_autopan", "autopan.json", mc::aot::run_autopan);
-    verifyAotKernel<mc::aot::State_chopper>(t, "run_chopper", "chopper.json", mc::aot::run_chopper);
+    verifyAotKernel<mc::aot::State_crusher>(t, "run_crusher", "crusher.json", mc::aot::run_crusher);
+    verifyAotKernel<mc::aot::State_transient>(t, "run_transient", "transient.json", mc::aot::run_transient);
     verifyAotKernel<mc::aot::State_tape>(t, "run_tape", "tape.json", mc::aot::run_tape);
     verifyAotKernel<mc::aot::State_wider>(t, "run_wider", "wider.json", mc::aot::run_wider);
 }

@@ -71,7 +71,7 @@ E.addTrack = (s, o = {}) => {
   const i = s.tracks.length, tr = M().newTrack(i, Object.assign({ patch: M().patch({}) }, o));
   tr.midiCh = Math.min(16, i + 1); tr.color = M().COLORS[i % 8];
   delete /** @type {{ mangles?: unknown }} */ (tr).mangles; tr.inserts ??= [];
-  tr.patterns = tr.patterns.map(E.pattern3);
+  tr.patterns = tr.patterns.map(E.fillPattern);
   if (tr.mode === 3 && !tr.kit) tr.kit = Array.from({ length: 8 }, (_, k) => M().patch({ name: 'PAD ' + (k + 1), note: 36 + k }));
   // it plays its first pattern in every scene
   return [O.insert(['tracks'], i, tr)].concat(s.scenes.map((sc, k) => O.set(['scenes', k, 'pats'], sc.pats.concat(Array(Math.max(0, i - sc.pats.length)).fill(-1), [0]))));
@@ -452,7 +452,7 @@ E.removeSound = (s, t, p) => {
 };
 
 // ======================================================================= patterns
-E.pattern3 = q => { const p = Object.assign({ mangles: [], lanes: [] }, q); delete p.lane; return p; };
+E.fillPattern = q => Object.assign({ mangles: [], lanes: [] }, q);
 E.newPattern = (name, len) => ({ name, len, notes: [], mangles: [], lanes: [] });
 E.PATTERNS_MAX = 64;
 E.nextPatternName = tr => {
