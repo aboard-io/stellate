@@ -78,7 +78,7 @@ def mixes()
     ["Eighth note fan", "move",
      "Swing a backing loop left and right in eighth notes.",
      93, ["Pan"],
-     {PLANE1: 0, BAND1: 0, EDGEHZ1: 49, LOCKSTEP: 75, REACH: 99, SPREAD: 100, OUTPUT: 51},
+     {PLANE1: 0, BAND1: 0, LOCKSTEP: 75, REACH: 99, SPREAD: 100, OUTPUT: 51},
      [["Level","REACH",-14]], "mix"],
     ["Tin snare", "break",
      "Put a metallic ping on a dry snare.",

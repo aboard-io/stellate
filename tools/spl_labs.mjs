@@ -194,9 +194,9 @@ async function build() {
     lines.push('end','');
     write('ui/spl/effects/'+(kind==='eq'?'filter':kind)+'/'+slug+'.spl', lines.join('\n'));
     if (bank.length>100) throw Error(type+' exceeds the native preset limit');
-    const presets = bank.map(([name,values,,folder,about]) => {
+    const presets = bank.map(([name,values,,folder,about,,labClock]) => {
       if (!about || about.startsWith('Up to ')) about = [explainStart(kind, fields, values),about].filter(Boolean).join(' ');
-      return {name, folder, about, values:Object.fromEntries(ids.flatMap((id,k)=>
+      return {name, folder, about, ...(labClock && {labClock}), values:Object.fromEntries(ids.flatMap((id,k)=>
         Object.hasOwn(values,id)?[[k,values[id]]]:[]))};
     });
     guide(slug,name,presets);

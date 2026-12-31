@@ -348,6 +348,8 @@ test('C. Labs support up to 100 presets in SPL and Room console exposes all pres
   const origLab = M.LABS[labKey];
   assert.ok(origLab);
 
+  const extras=(/** @type {string} */ type)=>JSON.parse(fs.readFileSync('ui/presets/inserts.json','utf8'))
+    .filter((/** @type {{insert:{type:string}}} */ entry)=>entry.insert.type===type).length;
   // Verify every shipped Lab exposes ALL its presets on the console wing (not sliced to 4)
   for (const type of Object.keys(M.LABS)) {
     const def = M.LABS[type];
@@ -365,11 +367,11 @@ test('C. Labs support up to 100 presets in SPL and Room console exposes all pres
     const all=w.controls.find(c=>c.key==='wing.presets.all');
     assert.ok(all?.perform);
     all.perform();
-    assert.equal(lastMenu.length,total);
+    assert.equal(lastMenu.length,total+extras(type));
     const node=openShelf();
     assert.ok(node);
     const tabs=node.all(q=>q.dataset.folder!==undefined && q.className==='lab-btn');
-    assert.deepEqual(tabs.map(q=>q.dataset.folder),['all','repair','warm','move','break','space']);
+    assert.deepEqual(tabs.map(q=>q.dataset.folder),['all','repair','warm','move','break','space',...(extras(type)?['library']:[])]);
     tabs[2]?.click();
     const warm=node.all(q=>q.className==='lab-pick-btn');
     assert.ok(warm.length && warm.every(q=>q.dataset.folder==='warm'));
@@ -406,7 +408,7 @@ test('C. Labs support up to 100 presets in SPL and Room console exposes all pres
       assert.notEqual(C.exec(cmd,args),false);
     }, 'presets.all', null);
     const items = lastMenu.filter(it => !it.head);
-    assert.equal(items.length, 100, 'All presets menu lists all 100 presets');
+    assert.equal(items.length, 100+extras(labKey), 'All presets menu lists all 100 presets');
     assert.equal(items[99]?.label, 'P100', '100th preset is listed in All presets menu');
     items[99]?.go?.();
     assert.equal(ran.length, 1, 'choosing 100th preset invokes insert.lab');

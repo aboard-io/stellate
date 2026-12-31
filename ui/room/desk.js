@@ -278,6 +278,7 @@ function refresh(keep,live) {
     if (!keep.body || key !== keep.layout || switched || wing?.dirty) {
       const reset = switched || key !== keep.layout;
       const page = reset ? 0 : wing?.page;
+      if (wing) wing.retired=true;
       const p = panel(s,bank,page);
       keep.bank = p.bank;
       keep.panel = p;

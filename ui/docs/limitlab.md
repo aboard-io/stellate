@@ -34,7 +34,7 @@ Table: A starting point in each Limitlab folder
 
 | Folder | Preset | Listen for |
 | --- | --- | --- |
-| Repair | Low end stays put | A steady bass compressor anchors two moving upper bands. Loud notes widen the middle threshold sweep. |
+| Repair | Low end stays put | A steady bass compressor anchors two moving upper bands. Loud notes widen the middle threshold sweep. Leave headroom for peaks when the bands recombine. |
 | Warm | Three jobs | Compress the low band, sharpen the middle and de-ess the top. A slow wave moves the upper threshold. Up to 2.2 LU quieter on chords. |
 | Move | Alternating attack | Hard hits alternate with softer swells on a steady beat. Up to 3.5 LU quieter on bass. |
 | Break | Short circuit drums | Break a drum loop into short uneven bursts. Up to 3.1 LU quieter on drums. |

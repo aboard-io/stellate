@@ -1,4 +1,4 @@
-// node tools/lab_presets_check.mjs [--ears | --ears3] [LAB or exact title ...]
+// node tools/lab_presets_check.mjs [--ears | --ears3 | --ears4] [LAB or exact title ...]
 // The dry pass removes only the monitor gain. Never normalize a wet render.
 import {readFileSync, mkdirSync, writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
@@ -73,9 +73,23 @@ assert(subtle.size<=12);
 const retakes=['Guitar vowel pedal','Alternating attack','Clear the lead',
   'Swaying presence','Eighth note fan','Crossed detune','Thin machine choir',
   'Grain behind the keys'];
+// One dry/wet pair per revised recipe, including restored originals and
+// settings removed because the active processors never read them.
+const revisions=[
+  ['Stepped spectrum','chord'],['Low end stays put','bass'],
+  ['Guitar octave left','chord'],['High breath right','voice'],['Crossed detune','voice'],
+  ['Eighth note walk','drums'],['Turning sixteenths','mix'],['Nervous repeat','drums'],
+  ['Dotted seams','drums'],['Reverse bass skid','bass'],['Low piano answer','chord'],
+  ['Drum dropout','drums'],['Bass octave floor','bass'],['Stuttering vowels','voice'],
+  ['Eighth note fan','mix'],['Torn ribbon','chord'],['Forest clearing','voice']
+];
+const revised=process.argv.includes('--ears4');
 const plainEars=process.argv.includes('--ears3');
 const ears=new Map();
-if(plainEars || process.argv.includes('--ears')) {
+if(revised) {
+  for(const [i,[name,source]] of revisions.entries())
+    ears.set(name,{source,id:String(i+1).padStart(2,'0')});
+} else if(plainEars || process.argv.includes('--ears')) {
   for(const [i,[name,source]] of listens.entries()) {
     if(!name || (plainEars && !retakes.includes(name))) continue;
     const number=plainEars?retakes.indexOf(name)+1:i<12?i+1:i-11;
@@ -97,7 +111,7 @@ function wav(file,clips,gain) {
     b.writeInt16LE(Math.round(32767*gain*Number(ch[i])),at);
     at+=2;
   }
-  const dir=plainEars?'build/ears3':'build/ears';
+  const dir=revised?'build/ears4':plainEars?'build/ears3':'build/ears';
   mkdirSync(dir,{recursive:true});
   writeFileSync(dir+'/'+file+'.wav',b);
 }
@@ -154,7 +168,7 @@ async function bench() {
     assert(media>0);
     return {media,at:0,len:frames,lock:0};
   });
-  /** @param {number} i @param {{type:string,p:number[],mix:number}} [unit] */
+  /** @param {number} i @param {{type:string,p:number[],mix:number,labClock?:number[]}} [unit] */
   function render(i,unit) {
     e.call('stop'); e.call('setSong',JSON.stringify(song({level:0})));
     for(let j=0;j<8;j++) e.process(128);
@@ -198,14 +212,14 @@ async function bench() {
     const {level,bands}=analyze(late);
     return {...ref,f:fingerprint(ref.x,ref.level,ref.bands),late:fingerprint(late,level,bands)};
   });
-  /** @param {string} name @param {{type:string,p:number[],mix:number}} unit */
+  /** @param {string} name @param {{type:string,p:number[],mix:number,labClock?:number[]}} unit */
   function measure(name,unit) {
     return dry.map((ref,i)=>{
       const {x,level,bands,peak,tail,seconds,cpuMs}=render(i,unit);
       const gain=10**((-20-ref.level)/20);
       const ear=ears.get(name);
       if(ear && ear.source===sources[i]?.source && sources[i]?.set===(plainEars?'plain':'river')) {
-        wav(ear.id+'-'+name.replaceAll(' ','-')+'-'+ear.source,[ref.x,x],gain);
+        wav(revised?ear.id:ear.id+'-'+name.replaceAll(' ','-')+'-'+ear.source,[ref.x,x],gain);
       }
       const f=fingerprint(x,level,bands);
       const dryDistance=Math.sqrt(unit.type==='PITCHLAB' ?
@@ -242,13 +256,13 @@ export async function check(only=[]) {
     for(const [type,max] of Object.entries(limits)) {
       const lab=await layout('use "'+type.toLowerCase()+'"');
       const bank=[],pairs=[];
-      for(const [index,[name,settings,mix,,about,target]] of lab.bank.entries()) {
+      for(const [index,[name,settings,mix,,about,target,labClock]] of lab.bank.entries()) {
         const original=index<lab.nativeBank.length;
         if(!original) assert(floors.has(target),name+' needs a listening source');
         if(only.length && !only.includes(name) && !only.includes(type)) continue;
         const p=lab.fields.map((/** @type {[string,string,number]} */ [id,,v])=>settings[id]??v);
         const cost=page.S88.labCost(type,p);
-        const results=rig.measure(name,{type,p,mix:mix<0?Number(page.S88.LABS[type]?.mix):mix});
+        const results=rig.measure(name,{type,p,labClock,mix:mix<0?Number(page.S88.LABS[type]?.mix):mix});
         const flags=[];
         if(cost>max) flags.push('cost');
         if(results.some(x=>x.peak>0)) flags.push('peak');
@@ -291,7 +305,7 @@ export async function check(only=[]) {
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   const args=process.argv.slice(2);
   console.log('Dry distances in order',sources.map(r=>r.set+'/'+r.source).join(' '));
-  const only=args.filter(x=>x!=='--ears' && x!=='--ears3');
+  const only=args.filter(x=>x!=='--ears' && x!=='--ears3' && x!=='--ears4');
   const rows=await check(only);
   mkdirSync('build',{recursive:true});
   writeFileSync('build/lab-measures.json',JSON.stringify(rows,null,2));
@@ -299,6 +313,14 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
     const faint=rows.filter(r=>r.original && r.faint.length);
     writeFileSync('build/lab-faint.txt',faint.map(r=>
       [r.type,r.name,r.minDry.toFixed(3),r.faint.join(', ')].join(' ')).join('\n')+'\n');
+  }
+  if(revised) {
+    const names=rows.filter(r=>ears.has(r.name)).map(r=>{
+      const {id,source}=ears.get(r.name);
+      return id+'.wav  '+r.type+'  '+r.name+'  '+source;
+    }).sort();
+    if(!only.length) assert.equal(names.length,revisions.length);
+    writeFileSync('build/ears4-names.txt',names.join('\n')+'\n');
   }
   const failures=rows.filter(r=>r.flags.length);
   console.log(rows.length,'presets,',failures.length,'to review');

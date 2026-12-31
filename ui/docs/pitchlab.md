@@ -90,7 +90,7 @@ Table: A starting point in each Pitchlab folder
 | Warm | Guitar low choir | A low cluster of voices hums under a guitar chord. |
 | Move | Hold the third | A fast gate envelope brings the lead into tune. Sustain the note and the harmony rises over ringing strings. Up to 4.0 LU quieter on bass. |
 | Break | Small metal voice | A thin metallic whisper follows the shape of each word. |
-| Space | Crossed detune | Two wavering doubles pull the singer in opposite directions. |
+| Space | Crossed detune | Two wavering doubles pull the singer in opposite directions. Up to 3.2 LU quieter on bass. |
 
 ## Related topics
 

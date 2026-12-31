@@ -355,7 +355,7 @@ interface S88Model {
   FX_SYNC: Record<string, string>; ECHO_SYNC: string[]; heldTime(type: string, name: string, bpm: number, p?: number[]): string; RATE_SYNC: string[];
   LIB_INSERTS: Record<string, Omit<InsertType, 'name'>>;
   INSERT_CAPACITY: number;
-  labBank?: Record<string, {name:string; folder:string; about:string; values:Record<number,number>}[]>;
+  labBank?: Record<string, {name:string; folder:string; about:string; labClock?:number[]; values:Record<number,number>}[]>;
   LABS: Record<string, { stride: number; count: number; kind: string; key: string; mix: number; cost: number; orders: number; mixes: number[]; presets: Array<{ name: string; folder: string; about: string }>; sources: number; matrix: number; fields: [string, string, number, number][]; geometry?: any }>;
   pitchDelay(p?: number[]): number;
   labTerms(type: string): string;

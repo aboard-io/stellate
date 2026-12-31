@@ -41,7 +41,7 @@ def studies()
      {JOIN: 50, CUTOFF: 51, RESONANCE: 24, OFFSET2: 46, BALANCE: 43, RATE1: 34, RATE3: 23},
      [["Wave1","OFFSET1",11], ["Wave3","BALANCE",27]]],
     ["Stepped spectrum", "move",
-     "A square wave switches the crushed cutoff. A slower saw changes the FM shape behind it.",
+     "A square wave switches the crushed cutoff. A slower saw changes the FM shape behind it. Up to 4.2 LU quieter on vocals. The crusher leaves a low residual signal.",
      42, ["Crushed","FM"],
      {CUTOFF: 58, OFFSET2: 51, RESONANCE: 23, WAVE3: 100, WAVE4: 67, RATE3: 55, RATE4: 26},
      [["Wave3","OFFSET1",7], ["Wave4","SHAPE2",29]]],
@@ -109,13 +109,7 @@ end
 
 # Mix recipes. Follow the controls by name in lab-presets.spl.
 def mixes()
-  # Replace the native version in the picker. Remove residual DC after the crusher.
   return [
-    ["Stepped spectrum", "move",
-     "A square wave switches the crushed cutoff. A slower saw changes the high pass behind it. Up to 3.2 LU quieter on bass.",
-     42, ["Crushed","High"],
-     {CUTOFF: 58, OFFSET2: 18, RESONANCE: 23, WAVE3: 100, WAVE4: 67, RATE3: 55, RATE4: 26},
-     [["Wave3","OFFSET1",7], ["Wave4","OFFSET2",5]]],
     ["Metallic keys", "break",
      "A metallic bend on the left sharpens a piano attack.",
      22, ["FM","Off"],

@@ -990,6 +990,9 @@ declare var S88PictureStudio:{
 };
 interface LabShelfItem {
   label:string;
+  folder?:string;
+  ir?:string;
+  on?:number;
   mix:number;
   p:number[];
   rows?:string[];
@@ -999,10 +1002,12 @@ interface LabShelfItem {
 interface Window {
   S88Labs:{
     icon(k:string):HTMLElement;
+    presetBank(type:string,sheet:object):LabShelfItem[];
     presetItems(sheet:object, recall?:(p:number[],item:LabShelfItem)=>void):LabShelfItem[];
     stepPreset(list:LabShelfItem[], index:number, direction:number):LabShelfItem|undefined;
     presetShelf(options:{
       sheet:object; shelf:HTMLElement; bank:LabShelfItem[]; nice:StringConstructor;
+      folder?:string; select?:(folder:string)=>void;
       bpm:()=>number; recall:(item:LabShelfItem)=>void; showPreset:()=>void;
     }):void;
   };

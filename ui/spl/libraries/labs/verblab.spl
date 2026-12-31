@@ -154,7 +154,7 @@ def mixes()
     ["Forest clearing", "space",
      "Soft, widely spaced reflections carry a voice outdoors.",
      16, ["Early","Filter"],
-     {WAIT: 83, SPACE: 91, IR: 64, PRE: 28, DOSE1: 32, TAIL: 100, OUTPUT: 100},
+     {WAIT: 83, SPACE: 91, IR: 64, DOSE1: 32, TAIL: 100, OUTPUT: 100},
      [["Env2","TONE",-28]], "voice"],
     ["Silo clang", "break",
      "Turn a snare hit into a hollow metal clang.",

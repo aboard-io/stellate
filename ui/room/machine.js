@@ -209,7 +209,7 @@ function wing(p,s,page) {
   stripButton(field,name+' / '+msg('desk-patch'),(run,_id,e)=>wing.menu(run,e,field));
   if (active && W.S88FxFace && W.S88Labs) {
     moduleFace(p,wing,s,action);
-    stripButton(module,wing.page===wing.pages.length-1?wing.pageName:title(active.type)+' / '+wing.pageName,
+    stripButton(module,title(active.type)+' / '+wing.pageName,
       (run,_id,e)=>wing.menu(run,e,module));
   } else {
     action(module,0,msg('desk-add-lab'),(run,_id,e)=>add(run,e,cells.find(q=>q.slot<0)?.cell),
@@ -252,28 +252,43 @@ function moduleFace(p,w,s,action) {
       {legend:short(label),span:9.1,format:(/** @type {number} */ v)=>value(k,v),step:.0001});
   }
   if (!page.n) {
-    // The factory bank normally materializes on first read through Later.
-    // A host may still be showing the short native sheet while inserts load.
-    let bank=W.S88Labs.presetItems(sheet);
+    // The shelf can outlive the panel that opened it. Follow immutable song
+    // edits, but never recall into a different Lab or wake a discarded page.
+    const live=s===M.song;
+    const song=()=>live?M.song:s;
+    const insert=()=>channel(song(),at)?.inserts?.[slot];
+    const inserts=W.S88L?.presets?.inserts;
+    const selected=A.U.mix.slot, owner=A.U.mix.sel, track=A.U.track;
+    let bank=W.S88Labs.presetBank(type,sheet);
     /** @type {(()=>void)|undefined} */
     let refill;
-    if(bank.length<sheet.lab.mixes.length) W.S88L?.presetsReady?.('inserts')?.then(()=>{
-      const fresh=F.sheetOf(fx,s);
-      if(fresh.presets.length<=bank.length) return;
-      bank=W.S88Labs.presetItems(fresh);
+    W.S88L?.presetsReady?.('inserts')?.then(()=>{
+      if(insert()!==fx || w.retired || w.page!==pages.length-1) return;
+      if(live && (selected!==A.U.mix.slot || owner!==A.U.mix.sel || track!==A.U.track)) return;
+      const fresh=F.sheetOf(fx,song());
+      if(fresh.presets.length===sheet.presets.length && inserts===W.S88L?.presets?.inserts) return;
+      bank=W.S88Labs.presetBank(type,fresh);
       w.dirty=true;
       presetRevision++;
       refill?.();
     });
-    const current=()=>bank.findIndex(item=>item.mix===fx.mix && item.p.every((v,k)=>v===fx.p[k]) &&
-      (fx.labClock||[]).every((/** @type {number} */ v,/** @type {number} */ k)=>v===(item.labClock?.[k]||0)) &&
-      (kind!=='beat' || M.rowsOf(fx).every((v,k)=>v===(item.rows?.[k]||''))));
+    /** @param {LabShelfItem} item */
+    const clocks=item=>(item.labClock||[0,0,0,0]).map(v=>at.g==null && at.pad==null?v:v&~56);
+    function current() {
+      const x=insert();
+      if(x?.type!==type) return -1;
+      return bank.findIndex(item=>item.mix===x.mix && (item.on==null || item.on===x.on) &&
+        item.p.every((v,k)=>v===x.p[k]) && clocks(item).every((v,k)=>v===(x.labClock?.[k]||0)) &&
+        (kind!=='space' || (x.ir||'')===(item.ir||'')) &&
+        (kind!=='beat' || M.rowsOf(x).every((v,k)=>v===(item.rows?.[k]||''))));
+    }
     const name=bank[current()]?.label || page.name;
     w.pageName=name;
     /** @param {LabShelfItem} item @param {TableRunFn} run */
     function apply(item,run) {
-      if(bank[current()]?.label===item.label) return;
-      run('insert.lab',{...args,type,p:item.p,mix:item.mix,labClock:item.labClock||[0,0,0,0],
+      if(insert()?.type!==type || bank[current()]===item) return;
+      run('insert.lab',{...args,type,p:item.p,mix:item.mix,labClock:clocks(item),
+        ...(item.on!=null && {on:item.on}), ...(kind==='space' && {ir:item.ir||''}),
         ...(kind==='beat' && {rows:item.rows||[]})});
     }
     /** @param {TableRunFn} run @param {number} d */
@@ -285,9 +300,12 @@ function moduleFace(p,w,s,action) {
       {key:'presets.prev',legend:msg('desk-prev'),span:9.1});
     action(x+10,-6.3,msg('labs-next-preset'),run=>step(run,1),
       {key:'presets.next',legend:msg('desk-next'),span:9.1});
-    action(x,-6.3,name,(run,_id,e)=>{
+    action(x,-6.3,msg('labs-preset')+' · '+name,(run,_id,e)=>{
+      const opener=W.document.activeElement;
+      const proxy=opener?.getAttribute?.('data-rh-id');
+      let folder='all';
       const shelf=W.S88Plain.h('div',{class:'lab-shelf'});
-      const fill=()=>W.S88Labs.presetShelf({sheet,shelf,bank,nice:String,bpm:()=>s.bpm,
+      const fill=()=>W.S88Labs.presetShelf({sheet,shelf,bank,folder,select:key=>{folder=key;},nice:String,bpm:()=>song().bpm,
         recall(item) { W.S88Plain.closeMenu(); apply(item,run); },
         showPreset() {
           const match=current();
@@ -298,8 +316,31 @@ function moduleFace(p,w,s,action) {
         }
       });
       fill();
-      refill=()=>{ if(shelf.isConnected) fill(); };
-      W.S88Plain.menu(anchorAt(e),[shelf],{cls:'ff-lab desk-presets',label:msg('desk-all-presets')});
+      const box=W.S88Plain.menu(anchorAt(e),[shelf],{
+        cls:'ff-lab desk-presets',label:msg('desk-all-presets'),role:'dialog',
+        closed:()=>{refill=undefined;},
+        returnFocus() {
+          const target=proxy?W.document.querySelector('[data-rh-id="'+CSS.escape(proxy)+'"]'):opener;
+          if(target && 'focus' in target && typeof target.focus==='function') target.focus({preventScroll:true});
+        }
+      });
+      refill=()=>{
+        if(!box || !shelf.isConnected) return;
+        const held=W.document.activeElement;
+        const focused=held && shelf.contains(held);
+        const card=held?.classList.contains('lab-pick-btn') && held.getAttribute('aria-label');
+        const tab=held?.getAttribute('aria-pressed')!=null && held.getAttribute('data-folder');
+        const scroll=shelf.scrollTop;
+        fill();
+        shelf.scrollTop=scroll;
+        const rect=box.getBoundingClientRect();
+        box.style.top=Math.max(8,Math.min(rect.top,W.innerHeight-rect.height-8))+'px';
+        if(focused) {
+          const target=card?bank.find(item=>item.label===card)?.card:
+            [...shelf.querySelectorAll('button')].find(b=>b.dataset.folder===tab);
+          (target || shelf.querySelector('button[aria-pressed=true]') || shelf.querySelector('button'))?.focus();
+        }
+      };
     },{key:'presets.all',legend:recallName(name),span:9.1});
   }
   p.button(x-10,8.5,1.7,cap,msg('desk-power'),'insert.bypass',args,fx.on!==0,{icon:'power',bare:true});
