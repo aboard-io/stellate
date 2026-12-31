@@ -626,24 +626,17 @@ function fieldKey(ctx,q) {
   }
   return base;
 }
-function choices(label,items,read,go,id) {
-  const buttons=items.map(([v,s,key,art])=>{
-    const e=button(label+' · '+s,key,()=>{
-      if(e.getAttribute('aria-pressed')!=='true') go(v);
-    },art);
-    if(id) e.dataset.k=id+':'+v;
-    return e;
+function choices(label,items,read,go,id,keys=true) {
+  return W.S88Widgets.choiceGroup({
+    label, id, nearest:true, keys,
+    className:'lab-row', buttonClass:'lab-btn',
+    read, choose:go,
+    items:items.map(([v,s,key,art])=>({
+      value:v, label:s, ariaLabel:label+' · '+s, key,
+      content:art!==undefined?art:icon(key)
+    })),
+    decorate:(btn,item)=>{ help(btn,label+' · '+item.label,item.key||''); }
   });
-  const box=row(buttons);
-  box.dataset.n=String(buttons.length);
-  box.setAttribute('role','group');
-  box.setAttribute('aria-label',label);
-  box.show=()=>{
-    const v=read(), best=items.reduce((a,b)=>Math.abs(a[0]-v)<=Math.abs(b[0]-v)?a:b);
-    buttons.forEach((e,i)=>e.setAttribute('aria-pressed',String(items[i]===best)));
-  };
-  box.show();
-  return box;
 }
 // The recording a room is made from: a name between two arrows, like the
 // presets. Its shelf shows every recording by its waveform, kind by kind.
@@ -894,7 +887,7 @@ function loopLength(ctx,k) {
   const items=lengths=>lengths.map(n=>[n,loopText('steps',{n}),'loop-length',String(n)]);
   const put=n=>{if(!box.locked) ctx.put(k,n,'length'+(++gesture));};
   const common=choices(label,items([4,8,12,16,24,32,48,64]),read,put);
-  const grid=choices(label,items(sequence(64).map(i=>i+1)),read,put,ctx.host.id+'.p.'+k);
+  const grid=choices(label,items(sequence(64).map(i=>i+1)),read,put,ctx.host.id+'.p.'+k,false);
   grid.classList.add('loop-steps');
   const cells=[...grid.children];
   grid.addEventListener('keydown',e=>{
@@ -996,9 +989,7 @@ function loopControls(ctx,el,flow,block,column,control) {
       W.setTimeout(()=>{if(el.isConnected) update();},2610);
     }
   });
-  const mix=control('mix');
-  mix.dataset.labSetting='mix';
-  const output=block('output',row(together,stop),mix);
+  const output=block('output',row(together,stop));
   function update() {
     const loops=read(), running=W.S88App.playing(), off=ctx.x()?.on===0;
     const confirm=pending>performance.now();
@@ -1031,7 +1022,7 @@ function loopControls(ctx,el,flow,block,column,control) {
       selected=ctx.selected;pending=0;
       tiles.forEach(({choose},i)=>choose.setAttribute('aria-pressed',String(i===selected)));
       if(!fields.length) el.picture.append(...tiles.map(t=>t.tile));
-      fields=[mix];
+      fields=[];
       const add=j=>{
         const k=12*selected+j;
         const c=j===1?loopLength(ctx,k):control(k);
@@ -1134,7 +1125,7 @@ function board({ctx,sheet,control,shown,status}) {
       const active=sequence(count).filter(i=>p[9+i*stride]);
       if(active.length===1) selected=active[0];
     }
-    status(''); key = ''; host.paint(); ctx.refresh();
+    status(''); if (extra.recall !== 0) key = ''; host.paint(); ctx.refresh();
   };
   ctx.choose=i=>{selected=i;ctx.refresh();};
   // Resolve a control to the SVG group carrying its actual parameter address.
@@ -1426,9 +1417,9 @@ function board({ctx,sheet,control,shown,status}) {
   // Change only the value of a step. Keep chance, ties and glides in the song.
   function stepCell(label,initial,lo,hi,on,write,order=false,place=0) {
     const bar=h('i'), number=order && h('span'), key=order?'sequence':'step';
-    let moved=false;
+    let cur=initial, moved=false;
     const b=button(label,key,e=>{
-      if(!moved || !e?.detail) write(initial?0:on);
+      if(!moved || !e?.detail) write(cur?0:on);
       moved=false;
     },[bar,number,place && h('small',null,String(place))]);
     if(lo<0) b.classList.add('bipolar');
@@ -1444,39 +1435,43 @@ function board({ctx,sheet,control,shown,status}) {
       b.setAttribute('aria-valuetext',String(v));
       b.setAttribute('aria-valuenow',v);
     };
-    draw(initial);
+    b.setVal=(/** @type {number} */ v)=>{ cur=v; draw(v); };
+    draw(cur);
     b.onkeydown=e=>{
       const delta={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];
       if(!delta && !['Home','End'].includes(e.key)) return;
       e.preventDefault(); e.stopPropagation();
-      write(delta?clamp(initial+delta,lo,hi):e.key==='Home'?lo:hi);
+      write(delta?clamp(cur+delta,lo,hi):e.key==='Home'?lo:hi);
     };
     b.onpointerdown=e=>{
       if(e.button) return;
       moved=false;
-      let value=initial;
+      const start=cur;
+      let value=start;
       W.S88Hold.start(e,{
         move:q=>{
           const dy=e.clientY-q.clientY;
           if(!moved && Math.abs(dy)<3) return;
           moved=true;
-          value=clamp(Math.round(initial+dy*(hi-lo)/100),lo,hi);
+          value=clamp(Math.round(start+dy*(hi-lo)/100),lo,hi);
           draw(value);
         },
-        cancel:()=>draw(initial),
-        end:()=>{ if(value!==initial) {draw(initial);write(value);} }
+        cancel:()=>draw(start),
+        end:()=>{ if(value!==start) {draw(start);write(value);} }
       });
     };
     return b;
   }
   function laneEditor(pane,add,row) {
     const names=[75,67,58,50,83,92,100].map(id=>msg('beat-kind-'+id));
-    const rows=W.S88.rowsOf(ctx.x()), line=W.S88.readRow(rows[row],row);
+    const readLine=()=>W.S88.readRow(W.S88.rowsOf(ctx.x())[row] || '',row);
     const cells=h('div',{class:'lab-cells'});
     const write=(i,value)=>{
+      const rows=W.S88.rowsOf(ctx.x()), line=W.S88.readRow(rows[row] || '',row);
       rows[row]=W.S88.writeRow(line.map((s,j)=>i===j?{...s,much:value}:s));
       const next=ctx.full(), parts=sequence(8).map(i=>Math.round(next[9+i*7]*.12));
-      if(rows[row] && !parts.includes([9,8,7,6,10,11,12][row]) && (row || !parts.includes(3))) {
+      const partKind=[9,8,7,6,10,11,12][row] ?? 0;
+      if(rows[row] && !parts.includes(partKind) && (row || !parts.includes(3))) {
         const vacant=parts.indexOf(0);
         if(vacant<0) return status(msg('full'));
         slice(next,9+7*vacant,[75,67,58,50,83,92,100][row]);
@@ -1485,25 +1480,33 @@ function board({ctx,sheet,control,shown,status}) {
       ctx.recall(next,{rows,recall:0});
     };
     const hi=row===3?24:100,lo=row===3||row===4?-hi:0;
-    line.forEach((s,i)=>{
+    const cellEls=readLine().map((/** @type {{ much: number }} */ s,/** @type {number} */ i)=>{
       const on=row===3?7:row===4?i%2?-60:60:100;
-      cells.append(stepCell(names[row]+' '+(i+1),s.much,lo,hi,on,v=>write(i,v),false,i+1));
+      const c=stepCell(names[row]+' '+(i+1),s.much,lo,hi,on,(/** @type {number} */ v)=>write(i,v),false,i+1);
+      cells.append(c);
+      return c;
     });
+    controls.push({show(){ readLine().forEach((/** @type {{ much: number }} */ s,/** @type {number} */ i)=>cellEls[i]?.setVal(s.much)); }});
     const lanes=choices(msg('beat-when-75'), names.map((t,i)=>[i,t,['level','filter','crush','pitch','pan','echo','room'][i]]),
       ()=>lane,i=>{lane=i;ctx.refresh();});
     pane.append(lanes,add(217+row),cells);
   }
   function sliceOrder(cuts) {
-    const rows=W.S88.rowsOf(ctx.x()), values=rows[7].trim().split(/ +/).map(Number);
+    const readVals=()=>(W.S88.rowsOf(ctx.x())[7] || '').trim().split(/ +/).map(Number);
     const cells=h('div',{class:'lab-cells lab-order'});
-    for(const i of sequence(cuts)) {
-      cells.append(stepCell(msg('beat-order')+' '+(i+1),values[i]||0,0,Math.max(cuts,values[i]||0),i+1,v=>{
+    const initial=readVals();
+    const cellEls=sequence(cuts).map((/** @type {number} */ i)=>{
+      const c=stepCell(msg('beat-order')+' '+(i+1),initial[i]||0,0,Math.max(cuts,initial[i]||0),i+1,(/** @type {number} */ v)=>{
+        const rows=W.S88.rowsOf(ctx.x()), values=(rows[7] || '').trim().split(/ +/).map(Number);
         while(values.length<=i) values.push(0);
         values[i]=v;
         rows[7]=values.join(' ').replace(/( 0)+$/,'').replace(/^0$/,'');
         ctx.recall(ctx.full(),{rows,recall:0});
-      },true));
-    }
+      },true);
+      cells.append(c);
+      return c;
+    });
+    controls.push({show(){ const vals=readVals(); cellEls.forEach((/** @type {{ setVal(v: number): void }} */ c,/** @type {number} */ i)=>c.setVal(vals[i]||0)); }});
     return cells;
   }
   // Move identities in the stored permutation. Never swap their settings or wires.
@@ -1541,17 +1544,206 @@ function board({ctx,sheet,control,shown,status}) {
       },end:()=>{clear();if(over) move(boxes.indexOf(over));}});
     };
   }
+  // Declarative board layout descriptors for every Effect Lab kind.
+  // Each spec declares its signal-path blocks (input, front, paneExtra, part, whole, output),
+  // optional stage zone sorting, and sidechain listener placement so one renderer builds all Labs.
+  /** @param {number[]} p @param {number} i */
+  const pv=(p,i)=>p[i]??0;
+  /** @param {number[]} p */
+  const splitInput=p=>{
+    const p4=pv(p,4), out=[4];
+    if(p4>=(count<4?75:38)) {
+      out.push(5);
+      if((count===4 && p4>=63)||count===3) out.push(7);
+      if(count===4 && p4===100) out.push(8);
+    } else if(p4) out.push(6);
+    return out;
+  };
+  /** @param {number[]} p @param {number} k */
+  const splitPart=(p,k)=>{
+    const pk=pv(p,k);
+    if(!pk) return [];
+    const out=[];
+    if(pv(p,4)>=(count<4?75:38)) out.push(k+1);
+    const part=Math.round(pk*.28);
+    const fields=count!==4 || (part!==14 && part<22) ? [2,3,4,5,6]
+      : part>=22 && part<=24 ? [2,5,6] : [2,4,5,6];
+    for(const j of fields) out.push(k+j);
+    return out;
+  };
+  /** @type {Record<string, {
+   *   input?: (p: number[]) => number[];
+   *   front?: (p: number[]) => (number | Node | false | null | undefined)[];
+   *   zone?: (p: number[], i: number) => number;
+   *   paneExtra?: (p: number[], add: (k: number) => HTMLElement) => (number | Node | false | null | undefined)[];
+   *   part?: (p: number[], k: number, add: (k: number) => HTMLElement) => (number | Node | false | null | undefined)[];
+   *   whole?: (p: number[], add: (k: number) => HTMLElement, pane: HTMLElement) => (number | Node | false | null | undefined)[];
+   *   output: () => number[];
+   *   listener: (p: number[], k: number) => '' | 'reference' | 'bank' | 'whole';
+   * }>} */
+  const LAB_SPECS={
+    drive:{
+      input:splitInput,
+      part:splitPart,
+      whole:()=>[matrix+97,matrix+98,matrix+99],
+      output:()=>[matrix-2,matrix-3,matrix-4],
+      listener:()=>'reference',
+    },
+    filter:{
+      input:splitInput,
+      part:splitPart,
+      whole:()=>[],
+      output:()=>[matrix-2,matrix-3,matrix-4],
+      listener:()=>'reference',
+    },
+    dynamics:{
+      input:splitInput,
+      part:splitPart,
+      whole:()=>[],
+      output:()=>[matrix-3,matrix+97,matrix+98,matrix-4],
+      listener:(p,k)=>[1,2,5].includes(Math.round(pv(p,k)*.07))?'bank':'',
+    },
+    eq:{
+      part:(p,k)=>{
+        const pk=pv(p,k);
+        return !pk?[]:(pk>=89?[2,3,4]:sequence(stride-1).map(i=>i+1)).map(j=>k+j);
+      },
+      whole:p=>pv(p,4)>=50?[4,5,6,7,8]:[4],
+      output:()=>[matrix-4],
+      listener:(p,k)=>pv(p,k) && pv(p,k)<89 && pv(p,k+9)>=50?'bank':'',
+    },
+    modulation:{
+      input:()=>[209],
+      part:(p,k)=>{
+        const pk=pv(p,k);
+        if(!pk) return [];
+        const id=Math.round(pk*.12), axes=motionAxes[id]||[];
+        return [...axes.map(j=>k+j),k+1,pv(p,k+1)?k+6:false,id!==10&&k+7,k+9];
+      },
+      whole:()=>[4,5,6,7,8],
+      output:()=>[matrix-4],
+      listener:()=>'',
+    },
+    space:{
+      front:()=>[4,7],
+      zone:(p,i)=>{ const v=pv(p,9+stride*i); return !v?2:v<28?0:1; },
+      part:(p,k)=>{
+        const pk=pv(p,k);
+        if(!pk) return [];
+        const id=Math.round(pk*.09);
+        return [k+(id===3?2:1),[5,8,9].includes(id)&&k+3,k+4];
+      },
+      whole:p=>{
+        const model=Math.round(pv(p,4)*.11);
+        /** @type {(number | Node | false | null | undefined)[]} */
+        const out=[];
+        if(model===10) {
+          out.push(53);
+          if(pv(p,53)>=90 && !host.rack) {
+            out.push(recording.nav);
+            controls.push(recording);
+          }
+        }
+        if(model<=4 || model===7 || model===8 || model===11) out.push(5);
+        if(model<=4 || model===7 || model===8) out.push(6);
+        if(model<=7) out.push(49);
+        if(model<=4 || model===6 || model===7) out.push(50);
+        out.push(52,8,51);
+        return out;
+      },
+      output:()=>[matrix-4],
+      listener:(p,k)=>[5,8,9].includes(Math.round(pv(p,k)*.09))?'bank':'',
+    },
+    pitch:{
+      part:(p,k)=>{
+        const pk=pv(p,k);
+        if(!pk) return [];
+        const id=Math.round(pk*.09), style=pv(p,k+4), sung=id===2 && (!style || style===25);
+        /** @type {(number | Node | false | null | undefined)[]} */
+        const out=[];
+        if(id!==4 && id!==9) out.push(k+4);
+        if(id<=2 || id===5 || id===6) {
+          out.push(4);
+          if(pv(p,4)>83) {
+            const grid=h('div',{class:'lab-scale'});
+            W.S88.NOTE_NAMES.forEach((n,j)=>{
+              const b=button(n,'allow',()=>change((/** @type {number[]} */ v)=>{v[201+j]=100-pv(v,201+j);}),n);
+              b.setAttribute('aria-pressed',String(pv(p,201+j)>=50));
+              grid.append(b);
+            });
+            out.push(grid);
+          }
+        }
+        if(id===1 && !style) {
+          out.push(5,213,214);
+          if(pv(p,214)>=50) out.push(215,216,button(msg('pitch-restore'),'restore',()=>change((/** @type {number[]} */ v)=>{
+            v[214]=0; v[215]=50; v[216]=pv(v,1);
+          })));
+        }
+        if(id===2 || id===3 || id===5 && style===50) out.push(k+1);
+        if(id===4 || sung || id<=3 && !style || id>=6) out.push(k+2);
+        if(id===2 || id===3) out.push(k+3);
+        if(sung) out.push(k+7);
+        if(id===3 && style===25) out.push(k+5,k+6);
+        if(id===3 && style===75) out.push(k+6);
+        if(id>=5) out.push(k+5,k+6);
+        out.push(k+8);
+        return out;
+      },
+      whole:()=>[6,7,8],
+      output:()=>[matrix-4],
+      listener:(p,k)=>pv(p,k)>=66 && pv(p,k+4)===50?'bank':'',
+    },
+    beat:{
+      front:()=>[4,repeatNow(),7,8],
+      paneExtra:p=>{
+        const cuts=1+Math.round(.31*pv(p,5));
+        const seams=choices(msg('beat-slices-label'),sequence(cuts).map(i=>[i,msg('beat-seam-label',{n:i+1}),'seam',String(i+1)]),
+          ()=>ctx.cut,(/** @type {number} */ i)=>{ctx.cut=i;ctx.refresh();});
+        return [5,185+ctx.cut,seams];
+      },
+      part:(p,k)=>{
+        const id=Math.round(pv(p,k)*.12), names=beatNames[id]||[];
+        /** @type {(number | Node | false | null | undefined)[]} */
+        const out=[];
+        names.forEach((nm,j)=>{ if(nm) out.push(k+1+j); });
+        if(id===1) out.push(sliceOrder(1+Math.round(.31*pv(p,5))));
+        return out;
+      },
+      whole:(_p,add,wholeEl)=>{ laneEditor(wholeEl,add,lane); return []; },
+      output:()=>[matrix-4],
+      listener:()=>'',
+    },
+    delay:{
+      input:()=>[0,4],
+      output:()=>[matrix-4],
+      listener:()=>'whole',
+    },
+  };
+  const spec=LAB_SPECS[sheet.lab.kind];
+  /** Append a declarative list of parameter numbers and DOM nodes into a Lab block.
+   * @param {HTMLElement} target @param {(number | Node | false | null | undefined)[] | undefined} items @param {(k: number) => HTMLElement} add */
+  const appendSpec=(target,items,add)=>{
+    if(!items) return;
+    for(const item of items) {
+      if(item===false || item==null) continue;
+      target.append(typeof item==='number'?add(item):item);
+    }
+  };
+  /** @param {number[]} p @param {number[]} seq @param {(k: number) => HTMLElement} add @param {HTMLElement} input */
   function stages(p,seq,add,input) {
     const front=block('reference'),pane=block('bank'),whole=block('whole');
     const tabs=h('div',{class:'lab-tabs'});
     const k=9+stride*selected;
-    const zone=i=>!space?0:!p[9+stride*i]?2:p[9+stride*i]<28?0:1;
-    if(space) seq.sort((a,b)=>zone(a)-zone(b));
+    const zoneFn=spec?.zone;
+    /** @param {number} i */
+    const zone=zoneFn ? i=>zoneFn(p,i) : ()=>0;
+    if(zoneFn) seq.sort((a,b)=>zone(a)-zone(b));
     for(const i of seq) {
-      const at=9+i*stride, q=sheet.params[at];
-      const index=Math.round(p[at]*(Object.keys(q.marks).length-1)/100);
+      const at=9+i*stride, q=sheet.params[at], val=pv(p,at);
+      const index=Math.round(val*(Object.keys(q.marks).length-1)/100);
       const key=options[fieldKey(ctx,q)].split(' ')[index];
-      const part=button(name(i)+' · '+W.S88FxShapes.markAt(q,p[at]),'part',()=>ctx.choose(i),
+      const part=button(name(i)+' · '+W.S88FxShapes.markAt(q,val),'part',()=>ctx.choose(i),
         [name(i),icon(key)]);
       part.setAttribute('aria-pressed',String(i===selected));
       part.dataset.k=host.id+'.part.'+i;
@@ -1559,118 +1751,18 @@ function board({ctx,sheet,control,shown,status}) {
       tabs.append(part);
     }
     pane.append(tabs,add(k));
-    for(const j of [0,1,2,3]) front.append(add(j));
-    if(mod) {
-      input.append(add(209));
-      for(const j of [4,5,6,7,8]) whole.append(add(j));
-    } else if(space) {
-      front.append(add(4),add(7));
-      const model=Math.round(p[4]*.11);
-      if(model===10) {
-        whole.append(add(53));
-        if(p[53]>=90 && !host.rack) {
-          whole.append(recording.nav);
-          controls.push(recording);
-        }
-      }
-      if(model<=4 || model===7 || model===8 || model===11) whole.append(add(5));
-      if(model<=4 || model===7 || model===8) whole.append(add(6));
-      if(model<=7) whole.append(add(49));
-      if(model<=4 || model===6 || model===7) whole.append(add(50));
-      whole.append(add(52),add(8),add(51));
-    } else if(eq) {
-      whole.append(add(4));
-      if(p[4]>=50) for(let j=5;j<=8;j++) whole.append(add(j));
-    } else if(beat) {
-      const cuts=1+Math.round(.31*p[5]);
-      const seams=choices(msg('beat-slices-label'),sequence(cuts).map(i=>[i,msg('beat-seam-label',{n:i+1}),'seam',String(i+1)]),
-        ()=>ctx.cut,i=>{ctx.cut=i;ctx.refresh();});
-      front.append(add(4),repeatNow(),add(7),add(8));
-      pane.append(add(5),add(185+ctx.cut),seams);
-      laneEditor(whole,add,lane);
-    } else if(vocal) whole.append(add(6),add(7),add(8));
-    else {
-      input.append(add(4));
-      if(p[4]>=(count<4?75:38)) {
-        input.append(add(5));
-        if((count===4 && p[4]>=63)||count===3) input.append(add(7));
-        if(count===4 && p[4]===100) input.append(add(8));
-      } else if(p[4]) input.append(add(6));
-      if(count===4) whole.append(add(matrix+97),add(matrix+98),add(matrix+99));
-    }
-    if(beat) {
-      const id=Math.round(p[k]*.12);
-      beatNames[id].forEach((name,j)=>{ if(name) pane.append(add(k+1+j)); });
-      if(id===1) pane.append(sliceOrder(1+Math.round(.31*p[5])));
-    } else if(vocal && p[k]) {
-      const id=Math.round(p[k]*.09),style=p[k+4];
-      const sung=id===2 && (!style || style===25);
-      if(id!==4 && id!==9) pane.append(add(k+4));
-      if(id<=2 || id===5 || id===6) {
-        pane.append(add(4));
-        if(p[4]>83) {
-          const grid=h('div',{class:'lab-scale'});
-          W.S88.NOTE_NAMES.forEach((name,j)=>{
-            const b=button(name,'allow',()=>change(v=>{v[201+j]=100-v[201+j];}),name);
-            b.setAttribute('aria-pressed',String(p[201+j]>=50));
-            grid.append(b);
-          });
-          pane.append(grid);
-        }
-      }
-      if(id===1 && !style) {
-        pane.append(add(5),add(213),add(214));
-        if(p[214]>=50) pane.append(add(215),add(216),button(msg('pitch-restore'),'restore',()=>change(v=>{
-          v[214]=0; v[215]=50; v[216]=v[1];
-        })));
-      }
-      if(id===2 || id===3 || id===5 && style===50) pane.append(add(k+1));
-      if(id===4 || sung || id<=3 && !style || id>=6) pane.append(add(k+2));
-      if(id===2 || id===3) pane.append(add(k+3));
-      if(sung) pane.append(add(k+7));
-      if(id===3 && style===25) pane.append(add(k+5),add(k+6));
-      if(id===3 && style===75) pane.append(add(k+6));
-      if(id>=5) pane.append(add(k+5),add(k+6));
-      pane.append(add(k+8));
-    } else if(mod && p[k]) {
-      const id=Math.round(p[k]*.12);
-      for(const j of motionAxes[id]) pane.append(add(k+j));
-      pane.append(add(k+1));
-      if(p[k+1]) pane.append(add(k+6));
-      if(id!==10) pane.append(add(k+7));
-      pane.append(add(k+9));
-    } else if(space && p[k]) {
-      const id=Math.round(p[k]*.09);
-      pane.append(add(k+(id===3?2:1)));
-      if([5,8,9].includes(id)) pane.append(add(k+3));
-      pane.append(add(k+4));
-    } else if(count>4 && p[k]) {
-      const adaptive=eq && p[k]>=89;
-      for(const j of adaptive?[2,3,4]:sequence(stride-1).map(i=>i+1)) pane.append(add(k+j));
-
-    } else if (p[k]) {
-      if (p[4] >= (count < 4 ? 75 : 38)) pane.append(add(k + 1));
-      const part = Math.round(p[k]*.28);
-      const fields = count!==4 || (part!==14 && part<22) ? [2,3,4,5,6]
-        : part>=22 && part<=24 ? [2,5,6] : [2,4,5,6];
-      for (const j of fields) pane.append(add(k + j));
-    }
-
+    appendSpec(input,spec?.input?.(p),add);
+    appendSpec(front,[0,1,2,3,...(spec?.front?.(p)||[])],add);
+    appendSpec(pane,spec?.paneExtra?.(p,add),add);
+    appendSpec(pane,spec?.part?.(p,k,add),add);
+    appendSpec(whole,spec?.whole?.(p,add,whole),add);
     return [front,pane,whole];
   }
   const block=(kind,...kids)=>h('div',{class:'lab-block lab-'+kind},kids);
   // The key is one insert address. Show it alongside the selected
   // detector, or with a local envelope/follower when that is the listener.
-  function listener(p) {
-    const k=9+selected*stride;
-    if(taps) return 'whole';
-    if(['drive','filter'].includes(sheet.lab.kind)) return 'reference';
-    if(space && [5,8,9].includes(Math.round(p[k]*.09))) return 'bank';
-    if(sheet.lab.kind==='dynamics' && [1,2,5].includes(Math.round(p[k]*.07))) return 'bank';
-    if(eq && p[k] && p[k]<89 && p[k+9]>=50) return 'bank';
-    if(vocal && p[k]>=66 && p[k+4]===50) return 'bank';
-    return '';
-  }
+  /** @param {number[]} p */
+  const listener=p=>spec ? spec.listener(p,9+selected*stride) : '';
   function keySources() {
     const song=host.song(), g=W.S88Surface.page.g;
     return W.S88App.keyChoices(song,host.at).map(({label,key,keyPad},i)=>{
@@ -1694,7 +1786,7 @@ function board({ctx,sheet,control,shown,status}) {
     });
     return box;
   }
-  // Rebuild only when the mode changes. Sliders keep pointer capture.
+  // Rebuild only when the mode or source layout changes. Step toggles, drags and sliders update in place.
   function sendPanel() {
     const x=ctx.x(), mode=x.send||0;
     /** @param {string} k */
@@ -1704,13 +1796,13 @@ function board({ctx,sheet,control,shown,status}) {
       ctx.change('insert.send',args,m||'send'+(++gesture));
       ctx.refresh();
     };
-    /** @param {string} id @param {string | Node} sign @param {unknown} on @param {() => void} go @param {string} [label] */
+    /** @param {string} id @param {string | Node | (string | Node)[]} sign @param {unknown} on @param {() => void} go @param {string} [label] */
     const key=(id,sign,on,go,label=word(id))=>help(h('button',{type:'button',
       'aria-pressed':String(!!on),onclick:go},sign),label,'send-'+id);
     const panel=h('div',{class:'lg-send',role:'group','aria-label':word('send')},
       h('b',null,word('send')));
     const modes=['always','notes','trigger','hold'].map((id,send)=>{
-      const b=key(id,['∞','◢','⚡','Ⅱ'][send],send===mode,()=>put({send}));
+      const b=key(id,['∞','◢','⚡','Ⅱ'][send] || '',send===mode,()=>put({send}));
       if (send===3) {
         b.setAttribute('aria-keyshortcuts','H');
         b.title=word('hold')+' (H)';
@@ -1721,61 +1813,50 @@ function board({ctx,sheet,control,shown,status}) {
       return b;
     });
     panel.append(h('div',null,modes));
-    if (mode!==1 && mode!==2) return panel;
-    const trigger=mode===2;
-    panel.append(h('div',{class:'lg-source'},
-      key(trigger?'pattern':'input',trigger?'▦':'→',!x.hears,()=>put({hears:0})),
-      key('hears',icon('key'),x.hears,()=>put({hears:1}))));
-    if (x.hears && !listener(ctx.full())) panel.append(keyInput(keySources()));
-    const steps=trigger && !x.hears;
-    if (steps) {
-      const pattern=x.pattern??4369;
-      const pads=h('div',{class:'lg-steps'},sequence(16).map(i=>{
-        const b=key('step','',pattern>>i&1,()=>put({pattern:pattern^(1<<i)}),
-          W.S88L10n.t('labgrid-step',{n:i+1}));
-        b.disabled=i>=(x.length??16);
-        b.dataset.step=String(i);
-        return b;
-      }));
-      // Draw locally until release, so the face keeps the pointer and
-      // the entire stroke takes one undo. A tap uses the normal click.
-      /** @param {unknown} x @returns {x is Element} */
-      const isEl = x => !!x && typeof x === 'object' && 'closest' in x;
-      pads.addEventListener('pointerdown',e=>{
-        const first = isEl(e.target) ? e.target.closest('button') : null;
-        if (!first || first.disabled || e.button) return;
-        const bit=1<<Number(first.dataset.step);
-        let value=pattern, moved=false;
-        first.setPointerCapture(e.pointerId);
-        /** @param {HTMLButtonElement} b */
-        const mark=b=>{
-          const step=1<<Number(b.dataset.step);
-          value=pattern&bit ? value&~step : value|step;
-          b.setAttribute('aria-pressed',String(!!(value&step)));
-        };
-        first.onpointermove=ev=>{
-          const b=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('button');
-          if (!b || !pads.contains(b) || b.disabled || (!moved && b===first)) return;
-          if (!moved) mark(first);
-          moved=true;
-          mark(b);
-        };
-        first.onlostpointercapture=()=>{
-          first.onpointermove=null;
-          if (!moved) return;
-          first.addEventListener('click',ev=>ev.stopImmediatePropagation(),{capture:true,once:true});
-          put({pattern:value});
-        };
-      });
-      panel.append(pads);
+    /** @type {(() => void)[]} */
+    const sync=[];
+    const showSend=()=>{ for (const fn of sync) fn(); };
+    if (mode===1 || mode===2) {
+      const trigger=mode===2;
+      const srcBtns=[
+        key(trigger?'pattern':'input',trigger?'▦':'→',!x.hears,()=>put({hears:0})),
+        key('hears',icon('key'),x.hears,()=>put({hears:1}))
+      ];
+      panel.append(h('div',{class:'lg-source'},srcBtns));
+      if (x.hears && !listener(ctx.full())) {
+        const ki=keyInput(keySources());
+        panel.append(ki);
+        sync.push(()=>{ if ('show' in ki && typeof ki.show==='function') ki.show(); });
+      }
+      const steps=trigger && !x.hears;
+      if (steps) {
+        const grid=W.S88Widgets.stepGrid({
+          count:16,
+          label:word('pattern'),
+          className:'lg-steps',
+          readPattern:()=>ctx.x().pattern??4369,
+          readLength:()=>ctx.x().length??16,
+          onChange:pattern=>put({pattern}),
+          stepLabel:i=>W.S88L10n.t('labgrid-step',{n:i+1}),
+          decorate:(b,i)=>{ help(b,W.S88L10n.t('labgrid-step',{n:i+1}),'send-step'); }
+        });
+        sync.push(grid.show);
+        panel.append(grid.el);
+      }
+      if (!(trigger && x.hears && x.key>=0)) {
+        const k=steps?'length':'threshold', def=steps?16:-24;
+        const slider=help(W.S88Plain.range({id:host.id+'.'+k,label:word(k),
+          value:x[k]??def,def,min:steps?1:-60,max:steps?16:0,step:1,
+          format:(/** @type {number} */ v)=>Math.round(v)+(steps?'':' dB'),
+          set:(/** @type {number} */ v,/** @type {string} */ m)=>{
+            ctx.change('insert.send',{[k]:Math.round(v)},m);
+            showSend();
+          },done:ctx.refresh}),word(k),'send-'+k);
+        sync.push(()=>slider.sees(ctx.x()[k]??def));
+        panel.append(slider);
+      }
     }
-    if (trigger && x.hears && x.key>=0) return panel;
-    const k=steps?'length':'threshold', def=steps?16:-24;
-    panel.append(help(W.S88Plain.range({id:host.id+'.'+k,label:word(k),
-      value:x[k]??def,def,min:steps?1:-60,max:steps?16:0,step:1,
-      format:(/** @type {number} */ v)=>Math.round(v)+(steps?'':' dB'),
-      set:(/** @type {number} */ v,/** @type {string} */ m)=>ctx.change('insert.send',{[k]:Math.round(v)},m),done:ctx.refresh}),word(k),'send-'+k));
-    return panel;
+    return { panel, show: showSend };
   }
   const canSend=(space||taps) && !host.single && !host.rack && !host.whole && host.at.loss==null;
   if (canSend) {
@@ -1811,7 +1892,9 @@ function board({ctx,sheet,control,shown,status}) {
   const column=(...children)=>h('div',{class:'lab-column'},children);
   el.append(view,flow);
   const showLoops=loop && loopControls(ctx,el,flow,block,column,control);
-  let editorKey='',editorControls=[];
+  let editorKey='',editorControls=[],sendKey='';
+  /** @type {{ panel: HTMLElement; show(): void } | null} */
+  let sendState=null;
   function show() {
     ctx.selected=selected;
     const p=ctx.full();
@@ -1819,10 +1902,12 @@ function board({ctx,sheet,control,shown,status}) {
     const group=hears && listener(p);
     const list=hears && (group || src>=5)?keySources():[];
     if(beat) ctx.cut=Math.min(Math.round(p[5]*.31),ctx.cut??1);
-    const now=[selected,lane,ctx.cut,ctx.x().send,ctx.x().hears,ctx.x().pattern,ctx.x().length,ctx.x().key,ctx.x().keyPad,!!ctx.drafts,ctx.x().ir,
+    const now=[selected,lane,ctx.cut,ctx.x().key,ctx.x().keyPad,!!ctx.drafts,ctx.x().ir,
       group && JSON.stringify(list),beat&&Math.round(p[5]*.31),
-      beat&&W.S88.rowsOf(ctx.x()).join('|'),...(loop?[]:p.filter((/** @type {number} */ _,/** @type {number} */ k)=>!(beat && k===6) && sheet.lab.fields[k][3]))].join('|');
+      ...(loop?[]:p.filter((/** @type {number} */ _,/** @type {number} */ k)=>!(beat && k===6) && sheet.lab.fields[k][3]))].join('|');
     const editor=[src,...clocks(),!group && JSON.stringify(list)].join('|');
+    const nextSend=canSend ? [ctx.x().send||0,!!ctx.x().hears,!!group,ctx.x().send===2 && !!ctx.x().hears && ctx.x().key>=0,
+      ctx.x().hears && !group ? JSON.stringify(keySources()) : ''].join('|') : '';
     const active=document.activeElement;
     const focusId=node=>node.dataset.k || node.getAttribute('aria-label');
     const focus=el.contains(active)&&focusId(active);
@@ -1847,11 +1932,8 @@ function board({ctx,sheet,control,shown,status}) {
       const add=k=>setting(k,controls);
       const input=block('input',add(matrix-5),add(matrix+96));
       const output=block('output');
-      if(count<=4) output.append(add(matrix-3));
-      if(count<=4 && sheet.lab.kind!=='dynamics') output.prepend(add(matrix-2));
-      if(sheet.lab.kind==='dynamics') output.append(add(matrix+97),add(matrix+98));
-      output.append(add('mix'),add(matrix-4));
-      if(taps) input.append(add(0),add(4));
+      appendSpec(output,spec?.output(),add);
+      if(taps) appendSpec(input,spec?.input?.(p),add);
       const seq=order(taps?4:count,Math.round(p[matrix-1]*last/100));
       const [first,middle,whole]=taps?delay(p,seq,add,input):stages(p,seq,add,input);
       if(group) {
@@ -1862,14 +1944,18 @@ function board({ctx,sheet,control,shown,status}) {
       const wires=routes(p,add);
       const before=taps?[column(input),column(first,...wires),column(middle)]:
         [column(input,first),column(middle,...wires)];
-      if (canSend) {
-        const old=el.querySelector('.lg-send');
-        if (old) old.replaceWith(sendPanel());
-        else view.after(sendPanel());
-      }
       const scroll=[...flow.children].map(c=>c.scrollTop);
       flow.replaceChildren(...before,column(whole,output));
       [...flow.children].forEach((c,i)=>{c.scrollTop=scroll[i]||0;});
+    }
+    if (canSend) {
+      if (nextSend!==sendKey || !sendState?.panel.isConnected) {
+        sendKey=nextSend;
+        const next=sendPanel();
+        if (sendState?.panel.isConnected) sendState.panel.replaceWith(next.panel);
+        else view.after(next.panel);
+        sendState=next;
+      } else sendState.show();
     }
     // Opening a different view never remounts or scrolls a control column.
     if(editor!==editorKey) {

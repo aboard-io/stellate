@@ -2487,7 +2487,7 @@ tree-edit-thing = Edit thing
 # Choice for tracks.#.vowel
 tree-ee = Ee
 
-# Track
+# Track > Sound > Pad strip
 tree-effect = Effect
 
 # Labs > Drones
@@ -2634,19 +2634,19 @@ tree-export-scala = Export scala
 # Track > Sound > Layer > Sample
 tree-export-sfz = Export sfz
 
-# Track > Sound > Pad strip > Insert
+# Track > Sound > Pad strip > Effect
 tree-ext = Ext
 
 # Choice for tracks.#.patch.strip.inserts.#.type
 tree-ext-hw = Ext hw
 
-# Track > Sound > Pad strip > Insert
+# Track > Sound > Pad strip > Effect
 tree-ext-hw-lat = Ext hw lat
 
-# Track > Sound > Pad strip > Insert
+# Track > Sound > Pad strip > Effect
 tree-ext-hw-ret = Ext hw ret
 
-# Track > Sound > Pad strip > Insert
+# Track > Sound > Pad strip > Effect
 tree-ext-hw-send = Ext hw send
 
 # Track
@@ -3006,7 +3006,7 @@ tree-formant = Formant
 # Track > Clip
 tree-formant-keep = Formant keep
 
-# Track > Sound > Pad strip > Insert > Ext
+# Track > Sound > Pad strip > Effect > Ext
 tree-format = Format
 
 # Track
@@ -3093,7 +3093,7 @@ tree-from-the-form = From the form
 # Choice for tracks.#.patch.strip.inserts.#.ext.state
 tree-frozen = Frozen
 
-# Track > Sound > Pad strip > Insert > Ext
+# Track > Sound > Pad strip > Effect > Ext
 tree-frozen-media-id = Frozen media id
 
 # Choice for tracks.#.patch.mod.#.dst
@@ -3648,7 +3648,7 @@ tree-hear-the-notes = Hear the notes
 # Song > Theory
 tree-hearing = Hearing
 
-# Track > Sound > Pad strip > Insert
+# Track > Sound > Pad strip > Effect > Send
 tree-hears = Hears
 
 # Loss
@@ -3867,7 +3867,7 @@ tree-input-steps = Input steps
 # Song
 tree-inputs-and-outputs = Inputs and outputs
 
-# Track > Sound > Pad strip
+# Program > Script
 tree-insert = Insert
 
 # Choice for tracks.#.patch.mod.#.dst
@@ -5958,7 +5958,7 @@ tree-iron = Iron
 # Song > Io > MIDI port
 tree-is-input = Is input
 
-# Track > Sound > Pad strip > Insert > Ext
+# Track > Sound > Pad strip > Effect > Ext
 tree-is-instrument = Is instrument
 
 # The effect Freqlab
@@ -6156,10 +6156,10 @@ tree-key-change = Key change
 # Picture > Motion
 tree-key-go = Key go
 
-# Track > Sound > Pad strip > Insert
+# Track > Sound > Pad strip > Effect > Sidechain
 tree-key-pad = Key pad
 
-# Track > Sound > Pad strip > Insert
+# Track > Sound > Pad strip > Effect > Sidechain
 tree-key-without-lows = Key without lows
 
 # The top of the tree
@@ -6279,7 +6279,7 @@ tree-latch = Latch
 # Choice for tempo.#.to
 tree-late = Late
 
-# Track > Sound > Pad strip > Insert > Ext
+# Track > Sound > Pad strip > Effect > Ext
 tree-latency-samples = Latency samples
 
 # Track > Pattern > Mangle
@@ -6807,7 +6807,7 @@ tree-machine = Machine
 # Labs
 tree-machine-builder = Machine Builder
 
-# Track > Sound > Pad strip > Insert > Ext
+# Track > Sound > Pad strip > Effect > Ext
 tree-macro-map = Macro map
 
 # Track > Sound > Chip
@@ -8784,7 +8784,7 @@ tree-para-trig = Para trig
 # Choice for oscillator waveform
 tree-parabolic = Parabolic
 
-# Track > Sound > Pad strip > Insert > Ext > Macro map
+# Track > Sound > Pad strip > Effect > Ext > Macro map
 tree-param-id = Param id
 
 # Track > Sticky > Program > Cell
@@ -9108,6 +9108,9 @@ tree-place-in-the-room = Place in the room
 # Picture > Channel
 tree-place-scene = Place scene
 
+# Track > Sound > Pad strip > Effect
+tree-placement = Placement
+
 # Page > Go
 tree-places = Places
 
@@ -9297,7 +9300,7 @@ tree-pre-delay = Pre-delay
 # Song > Io > Cue
 tree-pre-fader = Pre fader
 
-# Track > Sound > Pad strip > Insert > Ext
+# Track > Sound > Pad strip > Effect > Ext
 tree-prefer-freeze = Prefer freeze
 
 # Choice for Built model
@@ -9849,6 +9852,9 @@ tree-resample-sound = Resample sound
 # Loss
 tree-reset = Reset
 
+# Track > Effect
+tree-reset-effect = Reset effect
+
 # Labs > West
 tree-reset-leads = Reset leads
 
@@ -10341,7 +10347,7 @@ tree-semi = Semi
 # Chords
 tree-semitone = Semitone
 
-# Track
+# Track > Sound > Pad strip > Effect
 tree-send = Send
 
 # Choice for tracks.#.patch.mod.#.dst
@@ -10563,6 +10569,9 @@ tree-sid = Sid
 # Room > Tape > Thing
 tree-side = Side
 
+# Track > Sound > Pad strip > Effect
+tree-sidechain = Sidechain
+
 # Choice for Lfo.shape
 tree-sine = Sine
 
@@ -10668,7 +10677,7 @@ tree-slop = Slop
 # Choice for Filter
 tree-slope = Slope
 
-# Track > Sound > Pad strip > Insert > Ext
+# Track > Sound > Pad strip > Effect > Ext
 tree-slot = Slot
 
 # Track > Sound > Layer > FM
@@ -10956,7 +10965,7 @@ tree-starts-again = Starts again
 # Track > Sound > LFO > Starts
 tree-starts-with-the-note = Starts with the note
 
-# Track > Sound > Pad strip > Insert > Ext
+# Track > Sound > Pad strip > Effect > Ext
 tree-state = State
 
 # Studios > Lesson
@@ -11979,7 +11988,7 @@ tree-two-pairs = Two pairs
 # Arrange > Section
 tree-tx-length = Tx length
 
-# Track > Sound > Pad strip > Insert
+# Track > Sound > Pad strip > Effect
 tree-type = Type
 
 # Picture

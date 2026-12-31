@@ -15,17 +15,21 @@
 // Nothing jumps. Places are smoothed over 15 ms, every gain goes in a line over 16 samples, and a delay glides no faster
 // than SLIDE, a third of a semitone. At rest a delay is a whole number of samples: no interpolation, nothing dulled.
 #pragma once
+#include "Model.h"
 #include "Reverb.h"
 #include <vector>
 
 namespace s88 {
+
+// Evaluate a voice's 3D Spatial LFO offset in Stage coordinates (pan -100..100, height -100..100, depth 0..100).
+void spaceLfoAt(const SpaceLfo& lfo, double beats, double seconds, float& dx, float& dy, float& dz);
 
 // the floor in metres, and the walls, from the settings as they are this moment
 struct StageSpace {
     static constexpr float C = 343;
     float deep = 7.5f, wide = 10.5f, front = 5, par = 7; // par: the distance that is as loud as it was
     float walls = 0.4f, mix = 1, echo = 0.5f, dull = 0.3f, send = 0.2f, rt60 = 0.8f, gain = 1;
-    void set(float size, float walls, float ear, float mix, float level, double sr);
+    void set(float size, float walls, float ear, float mix, float level, double sr, float aspect = 50.f);
 };
 
 class StageSource {
@@ -34,30 +38,33 @@ public:
     void reset();
     // made while a song sounds: it has what goes through it from now on, so it steps up from the plain sound and does not begin at its place
     void join();
-    // L and R put at PAN (-100..100) and DEPTH (0 front .. 100 back), or left as they are (on: false; it goes from one to
-    // the other in 20 ms). feed: what the room is to have of it, before the strip's fader; late: so many samples after it
-    // came (where the strip is made to wait for others)
-    void process(const StageSpace& S, float pan, float depth, bool on, float* L, float* R, float* feed, int n, int late = 0);
+    // L and R put at PAN (-100..100), DEPTH (0 front .. 100 back), and HEIGHT (-100 floor .. 100 overhead; 0 ear level),
+    // or left as they are (on: false; it goes from one to the other in 20 ms).
+    void process(const StageSpace& S, float pan, float depth, bool on, float* L, float* R, float* feed, int n, int late = 0, float height = 0.f);
     // the feed into the room, through the fader
     void give(const float* feed, float gain, float* roomL, float* roomR, int n);
     bool standing() const { return blend > 0; }
     static constexpr float SLIDE = 0.02f, TIME = 0.35f; // samples a sample; how much of the true lateness
 
 private:
-    static constexpr int STEP = 16, WALLS = 3, GAINS = 20;
-    enum { G_LL, G_LH, G_RL, G_RH, G_SL, G_SR, G_AIR, G_AP0, G_APL, G_APR, G_FEED, G_W0, G_W1 = G_W0 + 2, G_W2 = G_W1 + 2, G_WALLK = G_W2 + 2, G_BLEND, G_USED };
+    static constexpr int STEP = 16, WALLS = 3, GAINS = 24;
+    enum { G_LL, G_LH, G_RL, G_RH, G_SL, G_SR, G_AIR, G_AP0, G_APL, G_APR, G_FEED, G_W0, G_W1 = G_W0 + 2, G_W2 = G_W1 + 2, G_WALLK = G_W2 + 2, G_BLEND, G_ELEV, G_ND, G_USED };
     static_assert(G_USED <= GAINS);
-    void aim(const StageSpace& S, float pan, float depth);
+    struct Bq { float b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0, z1 = 0, z2 = 0;
+        float run(float x) { const float y = b0 * x + z1; z1 = b1 * x - a1 * y + z2; z2 = b2 * x - a2 * y; return y; } };
+    void aim(const StageSpace& S, float pan, float depth, float height);
     double sr = 48000;
     std::vector<float> mid, side; // powers of two; the walls hear the middle alone
     int w = 0, quiet = 0;
     float opened = 1; // (stepping up as it plays: what goes into the lines opens first, and once it has come through the place is heard)
     bool fresh = true, asleep = true;
-    float px = 0, pz = 0, blend = 0, kPos = 0.02f, kLag = 0.006f, kSplit = 0.12f;
+    float px = 0, py = 0, pz = 0, blend = 0, kPos = 0.02f, kLag = 0.006f, kSplit = 0.12f, kWarm = 0.04f, kAirShelf = 0.35f;
     float now[GAINS] = {}, to[GAINS] = {};
     float lag[1 + WALLS] = {}, lagTo[1 + WALLS] = {}; // the direct way's and each wall's, in samples
-    struct { float space[9] = {}, x = 1e9f, z = 0; } was; // what `to` was worked out from
+    struct { float space[10] = {}, x = 1e9f, y = 0, z = 0; } was; // what `to` was worked out from
     float airM = 0, airS = 0, low = 0, ap[3][2] = {}, wall[2] = {}, dir = 0, side0 = 0, gain = -1;
+    Bq ntL, ntR;
+    float ntW = -1, ntTargetW = 0, elLow[2] = {}, elHi[2] = {};
 };
 
 // what is behind them all: one feedback network, with what every source gives it
@@ -70,7 +77,7 @@ public:
     void reset();
     void restart(); // at PLAY: its drift where a new one starts, so a song replays the same; the tail rings on
     // the settings as they are this block, before the sources; and, after them, the room into L and R
-    void begin(const float set[5], int n);
+    void begin(const float set[5], int n, float aspect = 50.f);
     void finish(float* L, float* R, int n);
 
 private:
@@ -78,7 +85,7 @@ private:
     std::vector<float> out;
     double sr = 48000;
     int block = 0, quiet = 0, roomAt = 0;
-    float now[5] = {}, rt = 0, hf = 0;
+    float now[6] = { 0, 0, 0, 0, 0, 50.f }, rt = 0, hf = 0;
     std::vector<float> ahead[2]; // what waits to go into it
     int w = 0;
     float lag = 0, lagTo = 0, tone[2][3] = {}, kLow = 0, kHigh = 1;

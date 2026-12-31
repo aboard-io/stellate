@@ -17,16 +17,18 @@ const PRESETS = {
   line: { size: 40, walls: 40, ear: 30, seats: [], rest: { from: -90, to: 90, depth: 25, bow: 0 } },
 };
 // </spl>
-/** @typedef {{ t?: number, pad?: number, g?: number }} Strip */
-const DEFAULTS = { on: 1, bus: 0, size: 40, walls: 40, ear: 30, mix: 100, level: 50 }, KEYS = ['size', 'walls', 'ear', 'mix', 'level'];
+/** @typedef {{ t?: number, pad?: number, g?: number, v?: number }} Strip */
+const DEFAULTS = { on: 1, bus: 0, size: 40, walls: 40, ear: 30, mix: 100, level: 50, aspect: 50 }, KEYS = ['size', 'walls', 'ear', 'mix', 'level'];
+const LFO_DEF = { shape: 0, rate: 32, sync: 1, size: 40, tilt: 20, phase: 0 };
+const lfoOf = (/** @type {unknown} */ q) => ({ ...LFO_DEF, ...(q && typeof q === 'object' ? q : {}) });
 /** how deep one stands who has just come on: there it is as loud as it was */
 const FRONT = 25;
 const song = () => M.song, of = (s = song()) => ({ ...DEFAULTS, on: s?.stage ? 1 : 0, ...s?.stage });
 
 // ======================================================================= who and where
 /** where a strip is in the song @param {Strip} a @returns {(string | number)[]} */
-const pathOf = a => a.g != null ? ['buses', a.g] : a.pad != null ? ['tracks', a.t ?? 0, 'kit', a.pad, 'strip'] : ['tracks', a.t ?? 0];
-const read = (/** @type {any} */ s, /** @type {Strip} */ a) => a.pad != null ? s.tracks[a.t ?? -1]?.kit?.[a.pad] && A.padStrip(s.tracks[a.t ?? 0], a.pad) : a.g != null ? s.buses?.[a.g] : s.tracks[a.t ?? -1];
+const pathOf = a => a.g != null ? ['buses', a.g] : a.v != null ? ['tracks', a.t ?? 0, 'voicePlaces', a.v] : a.pad != null ? ['tracks', a.t ?? 0, 'kit', a.pad, 'strip'] : ['tracks', a.t ?? 0];
+const read = (/** @type {any} */ s, /** @type {Strip} */ a) => a.v != null ? s.tracks[a.t ?? -1]?.voicePlaces?.[a.v] : a.pad != null ? s.tracks[a.t ?? -1]?.kit?.[a.pad] && A.padStrip(s.tracks[a.t ?? 0], a.pad) : a.g != null ? s.buses?.[a.g] : s.tracks[a.t ?? -1];
 /** a bus that something plays into. (The others are only sent to: an echo, a reverb) */
 const isGroup = (/** @type {any} */ s, /** @type {number} */ g) => [...s.tracks, ...(s.buses || [])].some(x => (x.out || 0) === g + 1);
 /** why a strip cannot stand on the stage, or '' @param {any} s @param {Strip} a @returns {string} */
@@ -47,6 +49,13 @@ const drums = (s, t) => (s.tracks[t]?.kit || []).slice(0, M.padsOf(s.tracks[t]))
 const home = (s, a) => (a.pad != null ? s.tracks[a.t ?? 0].pan || 0 : 0);
 /** where one stands: { x, depth }, or null in the wings @param {Strip} a */
 const at = (a, s = song()) => { const x = read(s, a); return x && x.depth != null && !whyNot(s, a) ? { x: clamp((x.pan || 0) + home(s, a), -100, 100), depth: x.depth } : null; };
+/** full 3D placement: { x, depth, height, lfo }, or null in the wings @param {Strip} a */
+const at3d = (a, s = song()) => {
+  const x = read(s, a);
+  if (!x || x.depth == null || whyNot(s, a)) return null;
+  return a.v != null ? { x: clamp(x.x || 0, -100, 100), depth: x.depth, height: clamp(x.height || 0, -100, 100), lfo: lfoOf(x.lfo) }
+    : { x: clamp((x.pan || 0) + home(s, a), -100, 100), depth: x.depth, height: clamp(x.height || 0, -100, 100), lfo: lfoOf(x.spaceLfo) };
+};
 /** it is on the stage, and the stage is on: its pan is a place there @param {Strip} a */
 const stands = (a, s = song()) => !!s?.stage && of(s).on !== 0 && !!at(a, s);
 /** all that stand: the strips, and the drums that have places of their own */
@@ -54,12 +63,21 @@ const standing = (s = song()) => strips(s).flatMap(a => [a, ...(a.t != null && s
 
 // ======================================================================= put there
 const round = (/** @type {number} */ v) => Math.round(v * 10) / 10;
-/** the edits that put strip A at a place, or in the wings (null) @param {any} s @param {Strip} a @param {{ x?: number, depth?: number } | null} to @returns {any[]} */
+/** the edits that put strip A at a place, or in the wings (null) @param {any} s @param {Strip} a @param {{ x?: number, depth?: number, height?: number, lfo?: any } | null} to @returns {any[]} */
 function put(s, a, to) {
-  const x = read(s, a), P = pathOf(a), next = /** @type {any} */ ({ depth: to ? round(clamp(to.depth ?? x.depth ?? FRONT, 0, 100)) : null });
+  const x = read(s, a), P = pathOf(a);
+  if (a.v != null) {
+    if (!x) return [];
+    const next = { ...x, ...(to?.x != null ? { x: round(clamp(to.x, -100, 100)) } : {}), ...(to?.depth != null ? { depth: round(clamp(to.depth, 0, 100)) } : {}), ...(to?.height != null ? { height: round(clamp(to.height, -100, 100)) } : {}), ...(to?.lfo != null ? { lfo: to.lfo } : {}) };
+    return JSON.stringify(x) === JSON.stringify(next) ? [] : [O.set(P, next)];
+  }
+  const next = /** @type {any} */ ({ depth: to ? round(clamp(to.depth ?? x.depth ?? FRONT, 0, 100)) : null });
   if (to?.x != null) next.pan = round(clamp(to.x - home(s, a), -100, 100));
+  if (to?.height != null) next.height = round(clamp(to.height, -100, 100));
+  if (to?.lfo != null) next.spaceLfo = to.lfo;
+  if (!to) { if (x.height) next.height = 0; if (x.spaceLfo) next.spaceLfo = null; }
   if (a.pad != null && !s.tracks[a.t ?? 0].kit[a.pad].strip) return to ? [O.set(P, { ...x, ...next })] : [];
-  return Object.entries(next).filter(([k, v]) => (x[k] ?? null) !== v).map(([k, v]) => O.set([...P, k], v));
+  return Object.entries(next).filter(([k, v]) => JSON.stringify(x[k] ?? null) !== JSON.stringify(v)).map(([k, v]) => O.set([...P, k], v));
 }
 /** the stage itself: there, and with these settings @param {any} s @param {any} [some] @returns {any[]} */
 const set = (s, some = {}) => s.stage ? Object.entries(some).filter(([k, v]) => of(s)[/** @type {'on'} */ (k)] !== v).map(([k, v]) => O.set(['stage', k], v)) : [O.set(['stage'], { ...DEFAULTS, ...some })];
@@ -122,8 +140,8 @@ function seat(s, q) {
 // ======================================================================= the commands
 /** turned on; and if nobody stood there, everybody comes on @param {any} s @param {any} [more] */
 const on = (s, more = {}) => { const q = { on: 1, ...more }, come = enter(as(s, q)), ops = [...set(s, q), ...come]; return come.length ? levelled(s, ops) : ops; };
-const writes = ['stage', 'tracks.*.pan', 'tracks.*.depth', 'tracks.*.kit.*.strip', 'buses.*.pan', 'buses.*.depth'], icon = 'vidStadium', ids = Object.keys(PRESETS);
-const strip = { t: 'int?', pad: 'int?', g: 'int?' }, pick = (/** @type {any} */ a) => a.g != null ? { g: a.g } : a.pad != null ? { t: a.t, pad: a.pad } : { t: a.t };
+const writes = ['stage', 'tracks.*.pan', 'tracks.*.depth', 'tracks.*.height', 'tracks.*.spaceLfo', 'tracks.*.voicePlaces', 'tracks.*.kit.*.strip', 'buses.*.pan', 'buses.*.depth', 'buses.*.height', 'buses.*.spaceLfo'], icon = 'vidStadium', ids = Object.keys(PRESETS);
+const strip = { t: 'int?', pad: 'int?', g: 'int?', v: 'int?' }, pick = (/** @type {any} */ a) => a.g != null ? { g: a.g } : a.v != null ? { t: a.t, v: a.v } : a.pad != null ? { t: a.t, pad: a.pad } : { t: a.t };
 const mine = (/** @type {any} */ c, /** @type {any} */ a) => pick({ ...a, t: a.t ?? c.t }), some = (/** @type {any} */ c, /** @type {() => number} */ r) => { const l = strips(c.s); return l.length ? { ...l[Math.floor(r() * l.length)] } : null; };
 const nameOf = (/** @type {any} */ s, /** @type {Strip} */ a) => a.g != null ? s.buses?.[a.g]?.name : a.pad != null ? A.padName(s.tracks[a.t ?? 0], a.pad) : s.tracks[a.t ?? 0]?.name;
 const free = (/** @type {any} */ c, /** @type {any} */ a) => whyNot(c.s, mine(c, a));
@@ -134,20 +152,63 @@ C.defs('mix', [
     opts: (/** @type {any} */ c) => [msg('stage-whole'), ...(c.s.buses || []).map((/** @type {any} */ b) => b.name)].map((label, value) => ({ label, value })),
     when: (/** @type {any} */ c, /** @type {any} */ a) => !a.value || a.value > 0 && !!c.s.buses?.[a.value - 1], whyNot: () => msg('stage-no-bus'), gen: () => ({ value: 0 }),
     run: (/** @type {any} */ c, /** @type {any} */ a) => on(c.s, { bus: a.value }) },
-  ...KEYS.map(k => ({ id: 'stage.' + k, args: {}, writes, noIcon: 'a bar', label: () => msg('stage-' + k), tip: () => msg(`stage-${k}-tip`),
-    value: { path: () => ['stage', k], def: DEFAULTS[/** @type {'size'} */ (k)], prep: (/** @type {any} */ c) => c.s.stage ? [] : on(c.s) }, gen: (/** @type {any} */ c, /** @type {() => number} */ r) => ({ value: Math.floor(r() * 101) }) })),
-  { id: 'stage.place', args: { ...strip, x: 'num?', depth: 'num?' }, writes, icon: 'hand', label: () => msg('stage-place'), tip: () => msg('stage-place-tip'), when: (/** @type {any} */ c, /** @type {any} */ a) => !free(c, a), whyNot: free,
-    gen: (/** @type {any} */ c, /** @type {() => number} */ r) => { const a = some(c, r); return a && { ...a, x: Math.floor(r() * 201) - 100, depth: Math.floor(r() * 101) }; },
-    run: (/** @type {any} */ c, /** @type {any} */ a) => [...set(c.s, { on: 1 }), ...put(c.s, mine(c, a), { x: a.x, depth: a.depth })] },
-  { id: 'stage.depth', args: { ...strip, value: 'num' }, place: ['tracks.$t.depth', 'buses.$g.depth', 'tracks.$t.kit.$pad.strip.depth'], writes, noIcon: 'a bar', label: () => msg('stage-depth'), tip: (/** @type {any} */ c, /** @type {any} */ a) => msg('stage-depth-tip', { name: nameOf(c.s, mine(c, a)) || '' }),
-    when: (/** @type {any} */ c, /** @type {any} */ a) => !free(c, a), whyNot: free, get: (/** @type {any} */ c, /** @type {any} */ a) => read(c.s, mine(c, a))?.depth ?? FRONT,
-    gen: (/** @type {any} */ c, /** @type {() => number} */ r) => { const a = some(c, r); return a && { ...a, value: Math.floor(r() * 101) }; },
-    run: (/** @type {any} */ c, /** @type {any} */ a) => [...set(c.s, { on: 1 }), ...put(c.s, mine(c, a), { depth: a.value })] },
+  ...[...KEYS, 'aspect'].map(k => ({ id: 'stage.' + k, args: {}, writes, noIcon: 'a bar', label: () => msg('stage-' + k), tip: () => msg(`stage-${k}-tip`),
+    value: { path: () => ['stage', k], def: DEFAULTS[/** @type {'size'} */ (k)], prep: (/** @type {CommandCtx} */ c) => c.s.stage ? [] : on(c.s) }, gen: (/** @type {CommandCtx} */ _c, /** @type {() => number} */ r) => ({ value: Math.floor(r() * 101) }) })),
+  { id: 'stage.place', args: { ...strip, x: 'num?', depth: 'num?', height: 'num?' }, writes, icon: 'hand', label: () => msg('stage-place'), tip: () => msg('stage-place-tip'), when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !free(c, a), whyNot: free,
+    gen: (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const a = some(c, r); return a && { ...a, x: Math.floor(r() * 201) - 100, depth: Math.floor(r() * 101), height: Math.floor(r() * 201) - 100 }; },
+    run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => [...set(c.s, { on: 1 }), ...put(c.s, mine(c, a), { x: a.x, depth: a.depth, height: a.height })] },
+  .../** @type {const} */ ([['depth', FRONT, 0, 101], ['height', 0, -100, 201]]).map(([k, def, lo, span]) => ({
+    id: 'stage.' + k, args: { ...strip, value: 'num' }, place: [`tracks.$t.${k}`, `buses.$g.${k}`, `tracks.$t.kit.$pad.strip.${k}`], writes, noIcon: 'a bar',
+    label: () => msg('stage-' + k), tip: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => msg(`stage-${k}-tip`, { name: nameOf(c.s, mine(c, a)) || '' }),
+    when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !free(c, a), whyNot: free, get: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => read(c.s, mine(c, a))?.[k] ?? def,
+    gen: (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const a = some(c, r); return a && { ...a, value: lo + Math.floor(r() * span) }; },
+    run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => [...set(c.s, { on: 1 }), ...put(c.s, mine(c, a), { [k]: Number(a.value) })]
+  })),
+  { id: 'stage.lfo', args: { ...strip, shape: 'int?', rate: 'num?', sync: 'int?', size: 'num?', tilt: 'num?', phase: 'num?' }, writes, icon: 'wave', label: () => msg('stage-lfo'), tip: () => msg('stage-lfo-tip'),
+    when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !free(c, a), whyNot: free,
+    gen: (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const a = some(c, r); return a && { ...a, shape: 1 + Math.floor(r() * 6), rate: Math.floor(r() * 101), size: 25 + Math.floor(r() * 55) }; },
+    run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
+      const t = mine(c, a), r = read(c.s, t), u = lfoOf(t.v != null ? r?.lfo : r?.spaceLfo), n = (/** @type {string} */ k, /** @type {number} */ d, /** @type {number} */ lo, /** @type {number} */ hi) => a[k] != null ? round(clamp(Number(a[k]), lo, hi)) : d;
+      return [...set(c.s, { on: 1 }), ...put(c.s, t, { lfo: { shape: Math.round(n('shape', u.shape, 0, 6)), rate: n('rate', u.rate, 0, 100), sync: a.sync != null ? (a.sync ? 1 : 0) : u.sync, size: n('size', u.size, 0, 100), tilt: n('tilt', u.tilt, -90, 90), phase: a.phase != null ? round((Number(a.phase) % 360 + 360) % 360) : u.phase } })];
+    } },
+  { id: 'stage.split', args: { t: 'int?', count: 'int?' }, writes, icon: 'hand', label: () => msg('stage-split'), tip: () => msg('stage-split-tip'),
+    when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const t = Number(a.t ?? c.t); const tr = c.s.tracks[t]; return !!tr && tr.mode !== 3 && !whyNot(c.s, { t }); },
+    whyNot: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => whyNot(c.s, { t: Number(a.t ?? c.t) }) || msg('stage-not-here'),
+    gen: (/** @type {CommandCtx} */ c) => { const a = strips(c.s).find(x => x.t != null && c.s.tracks[x.t]?.mode !== 3); return a ? { t: a.t, count: 4 } : null; },
+    run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
+      const t = Number(a.t ?? c.t), tr = c.s.tracks[t];
+      if (!tr) return [];
+      let defN = 4;
+      for (const o of tr.patch?.ops || []) if (o?.type === 'VOICE' && o.choir > 1) defN = clamp(Math.round(o.choir), 2, 8);
+      const n = a.count != null ? clamp(Math.round(Number(a.count)), 0, 8) : (tr.voicePlaces?.length ? 0 : defN);
+      if (n < 2) return [O.set(['tracks', t, 'voicePlaces'], null)];
+      const cur = tr.voicePlaces || [], cx = tr.pan || 0, cz = tr.depth ?? FRONT, cy = tr.height || 0;
+      const list = Array.from({ length: n }, (_, i) => cur[i] || {
+        x: round(clamp(cx + ((i / (n - 1)) * 2 - 1) * 62, -95, 95)),
+        height: round(clamp(cy + ((i % 2 ? 1 : -1) * 26), -80, 80)),
+        depth: round(clamp(cz + Math.abs((i / (n - 1)) * 2 - 1) * 22, 5, 95)),
+        lfo: { ...LFO_DEF }
+      });
+      return [...set(c.s, { on: 1 }), ...(tr.depth == null ? put(c.s, { t }, { depth: FRONT }) : []), O.set(['tracks', t, 'voicePlaces'], list)];
+    } },
+  { id: 'stage.canon', args: {}, writes, icon: 'wave', label: () => msg('stage-canon'), tip: () => msg('stage-canon-tip'),
+    when: (/** @type {CommandCtx} */ c) => standing(c.s).length > 0 || strips(c.s).length > 0, whyNot: () => msg('stage-not-on'), gen: () => ({}),
+    run: (/** @type {CommandCtx} */ c) => {
+      const base = standing(c.s);
+      const list = (base.length ? base : strips(c.s)).flatMap(a => {
+        const trk = a.t;
+        const vps = trk != null ? c.s.tracks[trk]?.voicePlaces : null;
+        return vps?.length && trk != null ? vps.map((_, v) => ({ t: trk, v })) : [a];
+      });
+      const getL = (/** @type {Strip} */ a) => { const r = read(c.s, a); return lfoOf(a.v != null ? r?.lfo : r?.spaceLfo); };
+      const mv = list.filter(a => getL(a).shape > 0), act = mv.length ? mv : list;
+      return [...set(c.s, { on: 1 }), ...enter(as(c.s, { on: 1 })), ...act.flatMap((a, i) => put(c.s, a, { lfo: { ...getL(a), shape: getL(a).shape || 1, phase: Math.round(i / Math.max(1, act.length) * 360) % 360 } }))];
+    } },
   { id: 'stage.leave', args: strip, writes, icon: 'cross', label: () => msg('stage-leave'), tip: () => msg('stage-leave-tip'), when: (/** @type {any} */ c, /** @type {any} */ a) => read(c.s, mine(c, a))?.depth != null, whyNot: () => msg('stage-not-on'),
     needs: () => ['stage.place', { t: 0, x: 0, depth: FRONT }], gen: (/** @type {any} */ c) => standing(c.s)[0] || null, run: (/** @type {any} */ c, /** @type {any} */ a) => put(c.s, mine(c, a), null) },
   { id: 'stage.preset', args: { id: 'str' }, writes, icon, label: () => msg('stage-preset'), tip: () => msg('stage-preset-tip'), when: (/** @type {any} */ c, /** @type {any} */ a) => Object.hasOwn(PRESETS, a.id ?? ids[0]), whyNot: () => msg('stage-no-preset', { list: ids.join(', ') }),
     gen: (/** @type {any} */ c, /** @type {() => number} */ r) => ({ id: ids[Math.floor(r() * ids.length)] }),
     run: (/** @type {any} */ c, /** @type {any} */ a) => { const q = /** @type {any} */ (PRESETS)[a.id], room = { on: 1, size: q.size, walls: q.walls, ear: q.ear, mix: q.mix ?? 100 }; return levelled(c.s, [...set(c.s, room), ...seat(as(c.s, room), q)]); } },
 ]);
-A.stage = { DEFAULTS, KEYS, PRESETS, FRONT, of, on: (s = song()) => !!s?.stage && of(s).on !== 0, at, stands, strips, drums, standing, whyNot, pathOf, nameOf };
+A.stage = { DEFAULTS, KEYS, PRESETS, FRONT, LFO_DEF, lfoOf, of, on: (s = song()) => !!s?.stage && of(s).on !== 0, at, at3d, stands, strips, drums, standing, whyNot, pathOf, nameOf };
 })();

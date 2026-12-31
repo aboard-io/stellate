@@ -14,15 +14,32 @@
 #include <bitset>
 
 namespace s88 {
+struct StageSpace;
+struct StagePads;
+struct VoicePlace;
 namespace singer {
 
 constexpr double AHEAD = 1.5;               // s: how long before a song's note she hears of it
+
+struct VoiceSpatial {                       // Optional per-singer 3D Space Cube placement
+    const StageSpace* space = nullptr;
+    StagePads* stage = nullptr;
+    const VoicePlace* places = nullptr;
+    int nPlaces = 0;
+    double beats = 0.0, sec = 0.0;
+    float* roomL = nullptr;
+    float* roomR = nullptr;
+};
 
 struct Manners {                            // what can be asked of her
     float vowel = 0;                        // 0 follows the words, otherwise the chosen vowel
     float breath = 0;                       // dB, on the breath in her vowels
     float effort = 0;                       // -5 .. 5: soft to strong
     float air = 0;                          // 0..1: the top her recordings do not have (over 7.5 kHz), made up
+    float throat = 1.f;                     // multiplier on vocal tract length (1 = card's own; <1 shorter/brighter, >1 longer/darker)
+    float open = 0.f;                       // -1..1: jaw opening (shifts F1 region smoothly)
+    float tongue = 0.f;                     // -1..1: tongue front/back (shifts F2 region smoothly)
+    float nasal = 0.f;                      // 0..1: velum nasal coupling
     double lead = 1;                        // how long her consonants are: 0 the least they can be, 1 as she speaks
     float bend = 0;                         // semitones
     Vibrato vibrato;
@@ -36,6 +53,7 @@ struct Manners {                            // what can be asked of her
     // and how wide they stand (0..1)
     int singers = 1;
     float scatter = 0, detune = 0, unlike = 1, wide = 0;
+    const VoiceSpatial* spatial = nullptr;
 };
 // The net's frame, with the pitch's say (f.hz) and what is asked of her
 void prepareLine();                         // what is worked out once, before any sound
@@ -112,6 +130,8 @@ public:
     // Phones sounding over [fromSample, fromSample + n), with block-relative times (s). Zero allocation.
     struct Cue { uint8_t sound = PAU, flags = 0; float t0 = 0, t1 = 0; };
     int cues(uint64_t fromSample, int n, const Card* c, Cue* out, int most) const;
+    // Live vocal tract snapshot for the Pink Trombone sagittal view (44 areas in cm2, velum, voicing, formants).
+    bool sightNow(const Manners& m, uint8_t& sound, float& voiced, float& f1, float& f2, float* area, float& velum) const;
 private:
     float vowel = 0;
     struct Kept {
@@ -164,7 +184,7 @@ private:
     void work(const Card& c);
     Frame frameAt(const Card& c, const Manners& m, int j, int who);
     int timeOf(const Manners& m, int j, int who);
-    void sings(const Pulse& c, const Studio& s, float stand, float* const* to, int n, double into);
+    void sings(const Pulse& c, const Studio& s, float stand, float* const* to, int n, double into, const VoiceSpatial* sp = nullptr);
     float chordOf(Under& under) const;
     void chordNow(double when);
     double seconds(double sample) const { return (sample - origin) / rate; }

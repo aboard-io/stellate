@@ -183,7 +183,7 @@ enum MixField : int {
     MIX_BUS_INS_ON,
     MIX_BUS_INS_P,
     MIX_MST_INS_MIX, MIX_MST_INS_ON, MIX_MST_INS_P, // (the master's; b: 0)
-    MIX_TRK_DEPTH, MIX_BUS_DEPTH, MIX_STAGE, // (the stage's: c: 0 size, 1 walls, 2 ear, 3 mix, 4 level)
+    MIX_TRK_DEPTH, MIX_BUS_DEPTH, MIX_TRK_HEIGHT, MIX_BUS_HEIGHT, MIX_STAGE, // (the stage's: c: 0 size, 1 walls, 2 ear, 3 mix, 4 level, 5 aspect)
     MIX_MATERIAL,
     MIX_CONSOLE_DRIVE, MIX_CONSOLE_ON,
     MIX_MASTER_EQ, // c: 0=on, 1=low, 2=lowF, 3=mid, 4=midF, 5=midQ, 6=high, 7=highF, 8=cut, 9=mid2, 10=mid2F, 11=mid2Q, 12=top
@@ -1105,7 +1105,11 @@ private:
     TrackStrip strips[numTracks];
     Part<StageSource> stagers[numTracks + numBuses]; // THE STAGE (Stage.h): the tracks and the buses that can stand on it, a kit's drums, and the room
     Part<StagePads> stagePads[numTracks];
+    Part<StagePads> stageVoices[numTracks]; // Individual voice 3D placement inside the Space Cube (2..8 voices per track)
     Part<StageRoom> stageRoom;
+    double stageSec = 0.0; // free-running seconds clock for Space Cube 3D LFOs
+    double stageBeatsNow = 0.0, stageSecNow = 0.0;
+    std::vector<float> voiceTmpL, voiceTmpR, voiceFeed;
     Part<Spatial> places[numTracks]; // PLACE (section 67): a track's place around the listener, if it is put in one
     LedFilter led;             // the output's LED low-pass (section 68)
     OutputLimit outLimit;      // the output at song.limits' rate and bits

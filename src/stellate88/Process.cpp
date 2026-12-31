@@ -63,8 +63,14 @@ void applyMixField(Song& S, int field, int b, int c, int d, float x) {
     case MIX_BUS_DEPTH:
         if (b >= 0 && b < numBuses) S.buses[size_t(b)].depth = clampf(x, 0.f, 100.f);
         break;
+    case MIX_TRK_HEIGHT:
+        if (b >= 0 && b < numTracks) S.tracks[size_t(b)].height = clampf(x, -100.f, 100.f);
+        break;
+    case MIX_BUS_HEIGHT:
+        if (b >= 0 && b < numBuses) S.buses[size_t(b)].height = clampf(x, -100.f, 100.f);
+        break;
     case MIX_STAGE:
-        (c == 0 ? S.stage.size : c == 1 ? S.stage.walls : c == 2 ? S.stage.ear : c == 3 ? S.stage.mix : S.stage.level) = clampf(x, 0.f, 100.f);
+        (c == 0 ? S.stage.size : c == 1 ? S.stage.walls : c == 2 ? S.stage.ear : c == 3 ? S.stage.mix : c == 4 ? S.stage.level : S.stage.aspect) = clampf(x, 0.f, 100.f);
         break;
     case MIX_TRK_WIDTH:
         if (b >= 0 && b < numTracks) S.tracks[size_t(b)].width = clampf(x, 0.f, 200.f);
@@ -904,7 +910,7 @@ void Engine::renderSpan(int i0, int i1) {
             if (tr.lent) continue;
             if (stemBuf && tr.skipStem && tr.mode == MODE_AUDIO) continue;
             const bool hasMat = tr.patch.n9MatAny;
-            if (trackSings(tr, trk[size_t(t)].snd) || hasMat || tr.free || tr.mode == MODE_AUDIO || instrumentOf(t) || lends(t) || tr.hears) {
+            if (trackSings(tr, trk[size_t(t)].snd) || tr.nVoicePlaces > 0 || hasMat || tr.free || tr.mode == MODE_AUDIO || instrumentOf(t) || lends(t) || tr.hears) {
                 serialTracks[size_t(nSerial++)] = t;
             } else {
                 tasks[size_t(nTasks++)] = { [](void* p, int tIdx, int wIdx) {
@@ -1405,7 +1411,13 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     // ---- THE STAGE (Stage.h): its settings as they are this block, moved by any track; and who stands on it, where
     StageRoom* const stage = S.stage.here ? stageRoom.get() : nullptr;
     const bool stageOn = stage != nullptr && S.stage.on;
+    const double stageBeats = playing ? clk.pos16 * 0.25 : stageSec * S.bpm / 60.0;
+    const double stageNowSec = stageSec;
+    stageBeatsNow = stageBeats;
+    stageSecNow = stageNowSec;
     if (stage != nullptr) {
+        stageSec += double(n) / sr;
+        for (int t = 0; t < S.nTracks; ++t) if (StagePads* vp = stageVoices[t].get()) std::fill(vp->feed.begin(), vp->feed.end(), 0.f);
         float set[5];
         for (int k = 0; k < 5; ++k) {
             const float own = S.stage.value(k);
@@ -1413,7 +1425,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             for (int t = 0; t < S.nTracks; ++t) if (S.tracks[size_t(t)].stageMoves) set[k] += tmove(t, stageDest(1 + k), own) - own;
             set[k] = clampf(set[k], 0, 100);
         }
-        stage->begin(set, n);
+        stage->begin(set, n, S.stage.aspect);
     }
     float* const roomL = stage != nullptr ? stage->in.data() : nullptr;
     float* const roomR = stage != nullptr ? roomL + maxBlock : nullptr;
@@ -1585,10 +1597,17 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             float psends[numBuses] = {};
             for (int k = 0; k < S.nBuses; ++k) if (lets(trackThru[t], k + 1)) psends[k] = clampf(k < 3 ? ps5[2 + k] : ps.sends[k], 0, 100) / 100;
             if (apart != nullptr && p < int(apart->at.size())) { // on the stage: at its own place, or its kit's
-                const float x = clampf(ps5[1] + kitPan, -100, 100), z = ps.depth >= 0 ? tmove(t, padDepthDest(p), ps.depth) : kitDepth;
+                float x = clampf(ps5[1] + kitPan, -100, 100), z = ps.depth >= 0 ? tmove(t, padDepthDest(p), ps.depth) : kitDepth, y = ps.depth >= 0 ? ps.height : tr.height;
+                if (stageOn && z >= 0) {
+                    const SpaceLfo& lfo = ps.depth >= 0 ? ps.spaceLfo : tr.spaceLfo;
+                    if (lfo.on()) {
+                        float dx, dy, dz; spaceLfoAt(lfo, stageBeats, stageNowSec, dx, dy, dz);
+                        x = clampf(x + dx, -100, 100); y = clampf(y + dy, -100, 100); z = clampf(z + dz, 0, 100);
+                    }
+                }
                 StageSource& src = apart->at[size_t(p)];
                 const int late = pdc.on && pdc.comp ? pdc.wants[S.stage.bus] - pdc.padLat[t] : 0;
-                src.process(stage->space, x, std::max(0.f, z), stageOn && z >= 0, pL, pR, feed, n, late);
+                src.process(stage->space, x, std::max(0.f, z), stageOn && z >= 0, pL, pR, feed, n, late, y);
                 if (src.standing()) src.give(feed, aMuted[t] ? 0.f : clampf(ps5[0], 0, 200) / 100, apart->feed.data(), apart->feed.data() + maxBlock, n);
                 if (stageOn) ps5[1] = z >= 0 ? 0 : x;
             }
@@ -2016,8 +2035,10 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         }
         const int og = S.outOf(tr); // (section 35: into a bus, or the master)
         StageSource* const src = stage != nullptr && og == S.stage.bus ? stagers[t].get() : nullptr;
-        const bool apart = stageOn && kitApart(t), onStage = stageOn && src != nullptr && !apart && tr.depth >= 0;
-        if (tr.place.render != PLACE_OFF && places[t] && !onStage && !apart) { // PLACE (section 67): the track put around the listener, before its width and pan
+        const bool apart = stageOn && kitApart(t);
+        const bool voicesApart = stageOn && tr.nVoicePlaces > 0 && stageVoices[t].get() != nullptr && og == S.stage.bus;
+        const bool onStage = stageOn && src != nullptr && !apart && !voicesApart && tr.depth >= 0;
+        if (tr.place.render != PLACE_OFF && places[t] && !onStage && !apart && !voicesApart) { // PLACE (section 67): the track put around the listener, before its width and pan
             const PlaceSettings& pl = tr.place;
             const float az = tr.genT ? tmove(t, dPlace, pl.az) : pl.az, el = tr.genT ? tmove(t, dPlace + 1, pl.el) : pl.el;
             const float dist = tr.genT ? tmove(t, dPlace + 2, pl.dist) : pl.dist;
@@ -2025,12 +2046,18 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         }
         const float width = tr.genT ? tmove(t, dWidth, tr.width) : tr.width;
         if (width != 100 || strips[t].widening()) strips[t].width(L, R, width, n, sr); // (100: as it is, untouched)
-        if (src != nullptr) { // THE STAGE: its place, heard. PAN is its left-right there, so the strip has none to give
-            src->process(stage->space, pan, std::max(0.f, depthOf(t)), onStage, L, R, feed, n, pdc.on ? pdc.wants[og] - pdc.wants[pdc.trackFor[t]] : 0);
+        if (src != nullptr) { // THE STAGE / SPACE CUBE: its 3D place + 3D LFO, heard. PAN is its left-right there, so the strip has none to give
+            float sx = pan, sz = std::max(0.f, depthOf(t)), sy = tr.height;
+            if (onStage && tr.spaceLfo.on()) {
+                float dx, dy, dz; spaceLfoAt(tr.spaceLfo, stageBeats, stageNowSec, dx, dy, dz);
+                sx = clampf(sx + dx, -100, 100); sy = clampf(sy + dy, -100, 100); sz = clampf(sz + dz, 0, 100);
+            }
+            src->process(stage->space, sx, sz, onStage, L, R, feed, n, pdc.on ? pdc.wants[og] - pdc.wants[pdc.trackFor[t]] : 0, sy);
             const float gain = muted || !lets(trackThru[t], og) ? 0.f : clampf(level, 0, 200) / 100;
             if (src->standing()) src->give(feed, gain, roomL, roomR, n);
             if (kitApart(t)) stagePads[t]->give(gain, roomL, roomR, n, sr);
-            if (onStage || apart) pan = 0;
+            if (voicesApart) stageVoices[t]->give(gain, roomL, roomR, n, sr);
+            if (onStage || apart || voicesApart) pan = 0;
         }
         const Aim to = aim(pdc.trackFor[t], og, mainL, mainR);
         for (int k = 0; k < S.nBuses; ++k) if (!lets(trackThru[t], k + 1)) sends[k] = 0;
@@ -2224,7 +2251,12 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         pan = clampf(pan, -100, 100);
         if (StageSource* const src = stage != nullptr && out == S.stage.bus && g + 1 != out ? stagers[numTracks + g].get() : nullptr) {
             const bool onStage = stageOn && G.depth >= 0;
-            src->process(stage->space, pan, clampf(depth, 0, 100), onStage, gL, gR, feed, n, pdc.on ? pdc.wants[out] - pdc.wants[pdc.busFor[g]] : 0);
+            float sx = pan, sz = clampf(depth, 0, 100), sy = G.height;
+            if (onStage && G.spaceLfo.on()) {
+                float dx, dy, dz; spaceLfoAt(G.spaceLfo, stageBeats, stageNowSec, dx, dy, dz);
+                sx = clampf(sx + dx, -100, 100); sy = clampf(sy + dy, -100, 100); sz = clampf(sz + dz, 0, 100);
+            }
+            src->process(stage->space, sx, sz, onStage, gL, gR, feed, n, pdc.on ? pdc.wants[out] - pdc.wants[pdc.busFor[g]] : 0, sy);
             if (src->standing()) src->give(feed, G.mute != 0 || !lets(busThru[g], out) ? 0.f : clampf(G.level, 0, 200) / 100, roomL, roomR, n);
             if (onStage) pan = 0;
         }

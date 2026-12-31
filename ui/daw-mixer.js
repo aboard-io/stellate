@@ -268,7 +268,7 @@ function draw(box) {
     return box.replaceChildren(h('div', { class: 'mxwrap small', 'data-scroll': 'mixer' + (open ? U.strip : '') }, // (this is what scrolls on a phone, and it is made again each time)
       open ? [h('div', { class: 'mxtop' }, back(msg('mixer-all-channels'), () => { U.strip = null; paint(); }), compare()), others(every, open), h('div', { class: 'mxone' }, strip({ ...open, choose: () => {} }, { ins: true, snd: true }))]
         : h('div', { class: 'mxall lines' },
-          h('div', { class: 'mxtop' }, compare(), toStage(), more()),
+          h('div', { class: 'mxtop' }, compare(), toStage(), toCube(), more()),
           each(list, o => [line(o), o.kit && eachDrum(o)]), h('hr'), each(over, line), plusBus(), h('hr'), each([last], line))));
   }
   P.fill(view.all, each(list, o => strip(o, show)));
@@ -285,7 +285,9 @@ function compare() {
   return h('div', { class: 'pl-seg mxab', role: 'group', 'aria-label': msg('mixer-compare') }, [msg('mixer-compare-a'), msg('mixer-compare-b')].map((label, v) =>
     h('button', { type: 'button', 'data-k': 'mx.' + 'ab'[v], 'aria-pressed': String(now === v), 'aria-label': label, title: label, onclick: () => { act('mix.ab', { v }); paint(); } }, 'AB'[v])));
 }
-const toStage = () => h('button', { type: 'button', class: 'pl-b pl-q mxsw', 'data-k': 'mx.stage', 'aria-pressed': String(!!U.stage), 'aria-label': msg('stage-title'), title: msg('stage-show'), onclick: () => { U.stage = !U.stage; paint(); } }, icon('stage', 16), h('b', null, msg('stage-title')));
+/** @param {string} k @param {string} ic @param {string} lbl @param {string} tip @param {string} m */
+const stageKey = (k, ic, lbl, tip, m) => { const on = !!U.stage && (U.stageMode || 'floor') === m; return h('button', { type: 'button', class: 'pl-b pl-q mxsw', 'data-k': 'mx.' + k, 'aria-pressed': String(on), 'aria-label': msg(lbl), title: msg(tip), onclick: () => { U.stage = !on; U.stageMode = m; paint(); } }, icon(ic, 16), h('b', null, msg(lbl))); };
+const toStage = () => stageKey('stage', 'stage', 'stage-title', 'stage-show', 'floor'), toCube = () => stageKey('cube', 'cube3d', 'cube-title', 'cube-show', 'cube');
 /** what is done to the whole mix */
 const more = () => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'mx.menu', 'aria-haspopup': 'menu', 'aria-label': msg('mixer-more'), title: msg('mixer-more'), onclick: ({ currentTarget: el }) => menu(el, [
   W.S88Bench.item({g:-1}), { label: msg('daw-console'), go: () => { U.console = true; paint(); } }, { label: msg('daw-balance-it-for-me'), go: () => g.balance() }, { label: msg('mixer-compare-here'), go: () => { act('mix.abForget'); paint(); } },
@@ -301,8 +303,8 @@ function tools() {
   const button = (k, name, on, title, go) => h('button', { type: 'button', class: 'pl-b pl-q mxsw', 'data-k': 'mx.' + k, 'aria-pressed': String(on), title, onclick: go }, P.sign({ ins: 'fx', snd: 'mixRoute', console: 'mixer' }[k]), name);
   if (U.console) return [button('console', msg('daw-console'), true, msg('mixer-console-about'), () => { U.console = false; paint(); })];
   const now = shown();
-  return [toStage(), button('ins', msg('mixer-effects'), now.ins, msg('mixer-show-effects'), () => turn('ins', shown().ins)), button('snd', msg('mixing-sends'), now.snd, msg('mixer-show-sends'), () => turn('snd', shown().snd)), compare(), more()];
+  return [toStage(), toCube(), button('ins', msg('mixer-effects'), now.ins, msg('mixer-show-effects'), () => turn('ins', shown().ins)), button('snd', msg('mixing-sends'), now.snd, msg('mixer-show-sends'), () => turn('snd', shown().snd)), compare(), more()];
 }
-return { draw, tools, says: () => { const now = shown(); return [!!U.stage, now.ins, now.snd, A.U.mix.ab?.cur ?? 1, !!U.console].join(); } };
+return { draw, tools, says: () => { const now = shown(); return [!!U.stage, U.stageMode || 'floor', now.ins, now.snd, A.U.mix.ab?.cur ?? 1, !!U.console].join(); } };
 };
 })();
