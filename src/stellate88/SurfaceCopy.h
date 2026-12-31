@@ -51,7 +51,8 @@ public:
         const double leak = weave * std::abs(surface::noise(cell+17u)) * 4*phase*(1-phase);
         auto read = [&](long i) {
             const auto j = 2*surface::wrap(i,len);
-            return data[j+ch] + leak*(data[j+1-ch]-data[j+ch]);
+            const float near = data[int(j+ch)], far = data[int(j+1-ch)];
+            return near + leak*(far-near);
         };
         double v = read(frame);
         for (int j=1; j<=radius; ++j)
@@ -95,7 +96,8 @@ public:
         const double pos = double(frame) + ramp * drift * s88m::sin(phase*6.283185307179586);
         auto read = [&](double p) {
             const long i = long(std::floor(p)), a = surface::wrap(i,len);
-            const double x = data[2*a+ch], y = data[2*(a+1==len ? 0 : a+1)+ch];
+            const double x = data[int(2*a+ch)],
+                         y = data[int(2*(a+1==len ? 0 : a+1)+ch)];
             return x + (p-double(i))*(y-x);
         };
         double v = read(pos);

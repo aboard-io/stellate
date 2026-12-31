@@ -595,7 +595,7 @@ int main(int argc, char** argv) {
         check(e.status().pool[2] == 0 || e.status().activity[2][0] < 0.2f, "... and the chord's notes end with the key");
     }
 
-    // the DSP-88 inserts (each as an older song's single `insert`): every one sounds, stays finite; the gate closes
+    // the DSP-88 inserts, one on the track at a time: every one sounds, stays finite; the gate closes
     {
         // Beatlab's gate opens for half of each eighth note, alternating sixteenths.
         const struct { const char* name; const char* type; const char* params; } inserts[] = {
@@ -619,10 +619,9 @@ int main(int argc, char** argv) {
             ins.set("type", inserts[k].type);
             ins.set("p", parsed(inserts[k].params));
             ins.set("mix", 100);
-            // an older song's single insert (the demo song's track has the list now: taken out, so the old key plays)
-            auto& mem = tr.members();
-            mem.erase(std::remove_if(mem.begin(), mem.end(), [](const auto& kv) { return kv.first == "inserts"; }), mem.end());
-            tr.set("insert", ins);
+            Json list = Json::array();
+            list.push(ins);
+            tr.set("inserts", list);
             for (int t = 0; t < 8; ++t) if (t != 3) j.find("tracks")->at(size_t(t)).set("mute", 1);
             for (const char* list : { "fx", "buses" }) if (Json* l = j.find(list); l != nullptr && l->isArray()) for (auto& f : l->items()) f.set(list[0] == 'f' ? "ret" : "level", 0);
             studio.setSong(j.dump());
