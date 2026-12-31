@@ -83,7 +83,7 @@ def mixes()
     ["Torn ribbon", "break",
      "A ragged edge trails the clean attack of each chord.",
      14, ["High","Starve"],
-     {DRIVE: 27, AMOUNT1: 26, AMOUNT2: 55},
+     {AMOUNT1: 26, AMOUNT2: 55},
      [["Level","BLEND2",-52]], "chord"],
     ["Bass drum point", "repair",
      "Give a soft kick a sharp knock above its thump.",

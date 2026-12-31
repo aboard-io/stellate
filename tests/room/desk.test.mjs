@@ -399,7 +399,7 @@ test('Wing keeps all main, part, motion and preset controls on the same knobs',(
           seen.add(page.pageName);
         }
         assert.equal(seen.size,def.presets.length,type+' step through bank');
-        assert.equal(keys.find((/** @type {{key:string}} */ q)=>q.key==='wing.presets.all').label,wing.pageName);
+        assert.equal(keys.find((/** @type {{key:string}} */ q)=>q.key==='wing.presets.all').label,'Lab preset · '+wing.pageName);
       }
     }
     for (let k=0;k<9+def.count*def.stride;k++) assert(found.has(k),type+' '+k);

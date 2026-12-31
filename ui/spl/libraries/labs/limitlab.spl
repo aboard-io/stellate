@@ -68,7 +68,7 @@ def studies()
      {THRESHOLD: 53, OFFSET3: 16, BLEND3: 31, BLEND2: 52, WAVE2: 33, RATE2: 34, RISE2: 68},
      [["Wave2","SHAPE2",32,"Env2"], ["Env1","BLEND3",-14]]],
     ["Low end stays put", "repair",
-     "A steady bass compressor anchors two moving upper bands. Loud notes widen the middle threshold sweep.",
+     "A steady bass compressor anchors two moving upper bands. Loud notes widen the middle threshold sweep. Leave headroom for peaks when the bands recombine.",
      79, ["Compress","Compress","De-ess"],
      {OUTPUT: 43, JOIN: 100, CUT: 28, MID: 79, BAND2: 50, BAND3: 100, THRESHOLD: 57, EDGE1: 43, RATE3: 42, RATE4: 31},
      [["Wave3","OFFSET2",14,"Level"], ["Wave4","BLEND3",-14,"Env1"], ["Env2","RELTIME",8]]]]
@@ -76,23 +76,12 @@ end
 
 # Mix recipes. Follow the controls by name in lab-presets.spl.
 def mixes()
-  # Replace the native version in the picker. Catch the peak when the three bands recombine.
   return [
-    ["Low end stays put", "repair",
-     "A steady bass compressor anchors two moving upper bands. Loud notes widen the middle threshold sweep.",
-     79, ["Compress","Compress","De-ess"],
-     {OUTPUT: 43, JOIN: 100, CUT: 32, MID: 70, BAND2: 50, BAND3: 100, THRESHOLD: 57, EDGE1: 43, RATE3: 42, RATE4: 31},
-     [["Wave3","OFFSET2",14,"Level"], ["Wave4","BLEND3",-14,"Env1"], ["Env2","RELTIME",8]]],
     ["Half bar breath", "move",
      "A pulsing dip makes space between bass accents. Up to 1.8 LU quieter on the mix.",
      62, ["Pump"],
      {THRESHOLD: 57, ATTIME: 6, RELTIME: 25, BLEND1: 85, RATE1: 42, OUTPUT: 64},
      [["Wave1","BLEND1",48], ["Level","Depth1",18]], "bass"],
-    ["Chopped tail", "break",
-     "Cut the wash off drum hits for a clipped backbeat. Up to 8.2 LU quieter on bass.",
-     62, ["Punch","Gate"],
-     {THRESHOLD: 74, RATIO: 43, ATTIME: 1, RELTIME: 1, OFFSET2: 55, BLEND1: 76, OUTPUT: 61, LEVEL1: 63},
-     [["Level","OFFSET2",-14]], "drums"],
     ["Alternating attack", "move",
      "Hard hits alternate with softer swells on a steady beat. Up to 3.5 LU quieter on bass.",
      80, ["Punch","Swell"],

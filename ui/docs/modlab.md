@@ -68,7 +68,7 @@ Choose **Parts** to build a chain of up to eight letters.
 
 ## Preset folders
 
-Open the preset name to browse 38 presets. Use the arrows to step through sounds while the same phrase plays.
+Open the preset name to browse 37 presets. Use the arrows to step through sounds while the same phrase plays.
 
 Table: A starting point in each Modlab folder
 
@@ -77,7 +77,7 @@ Table: A starting point in each Modlab folder
 | Repair | Center stays clear | A loud attack pulls chorus off the center while the side signal keeps moving. |
 | Warm | Voice soft double | A second voice spreads out behind sustained syllables. |
 | Move | Sixteenth shadows | Quick flickering doubles fill the spaces between drum hits. |
-| Break | Bass teeth | Give bass a sweeping growl that bites in pulses. |
+| Break | Tilting bell | Bend a keyboard chord into a drifting metallic chime. |
 | Space | Guitar opposite wall | A second guitar drifts across from the first. |
 
 ## In SPL

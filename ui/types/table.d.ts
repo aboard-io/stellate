@@ -2225,7 +2225,7 @@ interface S88PlainApi {
   slider(o: Record<string, unknown>): HTMLElement;
   fader(o: Record<string, unknown>): HTMLElement;
   tools(o: Record<string, unknown>): HTMLElement;
-  menu(anchor: Element | null | undefined, items: ReadonlyArray<PlainMenuItem | Node | '-' | null | undefined | false>, opts?: { cls?: string; label?: string; closed?: () => void }): HTMLElement | void;
+  menu(anchor: Element | null | undefined, items: ReadonlyArray<PlainMenuItem | Node | '-' | null | undefined | false>, opts?: { cls?: string; label?: string; role?: 'dialog'; returnFocus?: () => void; closed?: () => void }): HTMLElement | void;
   choice(label: string, items: ReadonlyArray<readonly [string, string]>, current: string, onChange: (value: string) => void, signs?: Record<string, string>): HTMLElement;
   closeMenu(): void;
   menuAt?: { x: number; y: number } | null;

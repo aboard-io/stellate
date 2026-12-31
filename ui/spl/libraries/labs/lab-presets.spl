@@ -67,7 +67,7 @@ export def expand(fields, recipes)
     let mix = -1
     let folder = "basics"
     let about = ""
-    if len(row) == 7 or len(row) == 8
+    if len(row) >= 7 and len(row) <= 9
       folder = row[1]
       about = row[2]
       mix = row[3]
@@ -113,8 +113,12 @@ export def expand(fields, recipes)
       end
     end
     let item = [row[0], changes, mix, folder, about]
-    if len(row) == 8
+    if len(row) >= 8
       push(item, row[7])
+    end
+    # Optional four labClock words. Song sync is 1 + 64 * (cycles per beat - 1).
+    if len(row) == 9
+      push(item, row[8])
     end
     push(bank, item)
   end

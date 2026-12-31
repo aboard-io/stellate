@@ -453,13 +453,13 @@ const closeMenu = () => { if (shut) shut(); };
 /** a menu under an element. items: {label, go, on, bad, off} | {head} | '-' | an element. A row is its name and nothing beside it, but for
  *  keys, the keys that do the same, and sub, which is a sign that another menu follows (tests/menus.test.mjs) */
 /** o: label, its name; closed, what is done when it has gone, however that was */
-function menu(at, items, o = {}) {
+function menu(at, items, /** @type {Parameters<S88PlainApi["menu"]>[2]} */ o = {}) {
   closeMenu();
   // A slider can have several sources at once. Its handle may have
   // no actions before the sources, so separate only populated groups.
   const slider = at.matches?.('[role=slider]');
   const rows = items.filter(Boolean);
-  const box = h('div', { class: 'pl-pop' + (o.cls ? ' ' + o.cls : ''), role: 'menu',
+  const box = h('div', { class: 'pl-pop' + (o.cls ? ' ' + o.cls : ''), role: o.role || 'menu',
     'aria-label': o.label || msg('control-menu') });
   for (const [n, i] of rows.entries()) {
     const prev = rows[n - 1];
@@ -489,7 +489,7 @@ function menu(at, items, o = {}) {
   box.style.top = (r.bottom + b.height + 8 < innerHeight || r.top < b.height ? clamp(r.bottom + 5, 8, Math.max(8, innerHeight - b.height - 8)) : r.top - b.height - 5) + 'px';
   const away = ev => { if (!box.contains(ev.target) && !ev.target.closest?.('.fb, .fb-layer')) { dismissed.add(ev); closeMenu(); } }; // (a comment can be about what is in the menu: ui/feedback.js)
   // (what it was asked from may have been drawn again meanwhile)
-  const back = () => (at.isConnected === false ? at.dataset?.k && document.querySelector(`[data-k="${CSS.escape(at.dataset.k)}"]`) : at)?.focus?.({ preventScroll: true });
+  const back = () => o.returnFocus ? o.returnFocus() : (at.isConnected === false ? at.dataset?.k && document.querySelector(`[data-k="${CSS.escape(at.dataset.k)}"]`) : at)?.focus?.({ preventScroll: true });
   const key = ev => {
     if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); closeMenu(); return; }
     const on = document.activeElement, items = [...box.querySelectorAll('button:not(:disabled)')], step = { ArrowDown: 1, ArrowUp: -1 }[ev.key], go = e => { ev.preventDefault(); ev.stopPropagation(); e?.focus(); };
