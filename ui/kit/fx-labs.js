@@ -767,6 +767,10 @@ function parameter(ctx,q,id,pick,read,choose) {
     });
     const list=key.endsWith('-kind')?groups(ctx.sheet.lab.kind,items).flatMap(([,group])=>group):items;
     const box=choices(q.label,list,key==='delay-kind'?()=>tapMode(read())*100/3:read,choose,id);
+    if(['channel','glide','delay-kind','tapcolour','colour'].includes(key)) {
+      box.classList.add('lab-named','lab-options-'+key);
+      [...box.children].forEach((e,i)=>e.append(h('span',{class:'lab-option-name'},list[i][1])));
+    }
     if(key==='wait'||key==='lockstep') box.classList.add('lab-divisions');
     if(key.endsWith('-kind')) box.classList.add('lab-models');
     return box;
@@ -1380,24 +1384,34 @@ function board({ctx,sheet,control,shown,status}) {
     }
     const send=button(msg('repeat-label')+' · '+(selected+1),'repeat',()=>change(v=>{v[209]=selected*100/15;}));
     send.setAttribute('aria-pressed',String(selected===feedback));
+    send.append(h('span',null,msg('repeat-label')+' '+(selected+1)));
+    const sub=label=>h('div',{class:'lab-subhead'},label);
+    const colorPicker=(index,local=false)=>{
+      const optionsRow=add(index);
+      if(local) optionsRow.classList.add('lab-tap-colour');
+      const name=W.S88FxShapes.markAt(sheet.params[index],p[index]);
+      const summary=h('summary',{'data-k':host.id+'.color.'+index,'aria-label':sheet.params[index].label+' · '+name},
+        icon(options.colour.split(' ')[Math.round(p[index]*.06)]),name);
+      const picker=h('details',{class:'lab-color-picker'},summary,optionsRow);
+      optionsRow.onclick=()=>{picker.open=false;summary.focus();};
+      return picker;
+    };
     const colourIndex=tapColourStart(matrix)+selected;
-    const paint=add(colourIndex);
-    const caption=h('div',{class:'lab-colour-title'},sheet.params[colourIndex].label,
-      h('strong',null,W.S88FxShapes.markAt(sheet.params[colourIndex],p[colourIndex])));
-    paint.classList.add('lab-tap-colour');
-    const bank=block('bank',taps,h('div',{class:'lab-send'},add(k),send),caption,paint,h('div',{class:'lab-pair'},[2,3,1,4].map(j=>add(k+j))));
-    const loop=block('loop',add(1),add(2));
+    const bank=block('bank',taps,sub(msg('delay-kind-label',{n:selected+1})),add(k),
+      h('div',{class:'lab-pair'},[2,3,1,4].map(j=>add(k+j))),
+      sub(sheet.params[colourIndex].label),colorPicker(colourIndex,true));
+    const loop=block('loop',send,add(1),add(2));
     const slots=h('div',{class:'lab-slots'});
     seq.forEach((id,j)=>{
       const slot=5+id;
       const grip=help(h('span',{tabindex:0,class:'lab-sort'},String(j+1)),msg('slot',{n:j+1}),'sort');
       grip.dataset.k=host.id+'.slot.'+id;
-      const box=h('div',{class:'lab-slot'},grip,add(slot));
+      const box=h('div',{class:'lab-slot'},grip,colorPicker(slot));
       sortable(box,seq,j);
       slots.append(box);
     });
-    loop.append(h('div',{class:'lab-colour-title'},msg('feedback-colors')),slots);
-    const pattern=(key,fn)=>button(msg(key),key,()=>change(v=>fn(v,active.slice())));
+    loop.append(sub(msg('feedback-colors')),slots);
+    const pattern=(key,fn)=>button(msg(key),key,()=>change(v=>fn(v,active.slice())),[icon(key),h('span',{class:'lab-option-name'},msg(key))]);
     const actions=row(pattern('mirror',(v,ids)=>{
       const times=ids.map(i=>v[11+5*i]),sum=Math.min(...times)+Math.max(...times);
       for(const i of ids) v[11+5*i]=sum-v[11+5*i];
@@ -1417,7 +1431,8 @@ function board({ctx,sheet,control,shown,status}) {
         v[k]=clamp((j===3?swung:Math.round(t/step)*step)/factor);
       }
     })));
-    return [bank,loop,block('whole',actions,snap,add(3))];
+    input.append(sub(msg('pattern-tools')),actions,sub(msg('snap-grid')),snap);
+    return [bank,loop,block('whole',add(3))];
   }
   function repeatNow() {
     const press=button(msg('beat-now-label'),'now',()=>{});
@@ -1537,7 +1552,7 @@ function board({ctx,sheet,control,shown,status}) {
       move(from+d);
     };
     handle.onpointerdown=e=>{
-      if(e.button) return;
+      if(e.button || e.target?.closest?.('details')) return;
       const boxes=[...handle.parentElement.children];
       let over;
       const clear=()=>{over?.classList.remove('lab-drop');handle.classList.remove('lab-lift');};
@@ -1570,6 +1585,9 @@ function board({ctx,sheet,control,shown,status}) {
       sortable(part,seq,seq.indexOf(i),zone);
       tabs.append(part);
     }
+    const stage=msg('stage-bank')+' · '+name(selected)+' · '+W.S88FxShapes.markAt(sheet.params[k],p[k]);
+    pane.dataset.section=stage;
+    pane.setAttribute('aria-label',stage);
     pane.append(tabs,add(k));
     for(const j of [0,1,2,3]) front.append(add(j));
     if(mod) {
@@ -1670,7 +1688,17 @@ function board({ctx,sheet,control,shown,status}) {
 
     return [front,pane,whole];
   }
-  const block=(kind,...kids)=>h('div',{class:'lab-block lab-'+kind},kids);
+  const block=(kind,...kids)=>{
+    const el=h('div',{class:'lab-block lab-'+kind},kids);
+    if(!loop) {
+      const label=msg(({input:'input-label',bank:taps?'tap-bank':'stage-bank',loop:'feedback-label',
+        reference:'main-controls',whole:taps?'duck-label':'global-controls',output:'output-label'})[kind]);
+      el.dataset.section=label;
+      el.setAttribute('role','group');
+      el.setAttribute('aria-label',label);
+    }
+    return el;
+  };
   // The key is one insert address. Show it alongside the selected
   // detector, or with a local envelope/follower when that is the listener.
   function listener(p) {
@@ -1837,7 +1865,7 @@ function board({ctx,sheet,control,shown,status}) {
     const editor=[src,...clocks(),!group && JSON.stringify(list)].join('|');
     const active=document.activeElement;
     const focusId=node=>node.dataset.k || node.getAttribute('aria-label');
-    const focus=el.contains(active)&&focusId(active);
+    const focus=el.contains(active)&&focusId(active.closest?.('.lab-color-picker')?.querySelector('summary')||active);
     const setting=(k,items)=>{
       const c=control(k);
       c.dataset.labSetting=k;
@@ -1863,7 +1891,7 @@ function board({ctx,sheet,control,shown,status}) {
       if(count<=4 && sheet.lab.kind!=='dynamics') output.prepend(add(matrix-2));
       if(sheet.lab.kind==='dynamics') output.append(add(matrix+97),add(matrix+98));
       output.append(add('mix'),add(matrix-4));
-      if(taps) input.append(add(0),add(4));
+      if(taps) input.append(add(0),h('div',{class:'lab-subhead'},msg('glide-label')),add(4));
       const seq=order(taps?4:count,Math.round(p[matrix-1]*last/100));
       const [first,middle,whole]=taps?delay(p,seq,add,input):stages(p,seq,add,input);
       if(group) {
@@ -1880,7 +1908,7 @@ function board({ctx,sheet,control,shown,status}) {
         else view.after(sendPanel());
       }
       const scroll=[...flow.children].map(c=>c.scrollTop);
-      flow.replaceChildren(...before,column(whole,output));
+      flow.replaceChildren(...before,...(taps?[column(output,whole)]:[column(whole,output)]));
       [...flow.children].forEach((c,i)=>{c.scrollTop=scroll[i]||0;});
     }
     // Opening a different view never remounts or scrolls a control column.
@@ -1901,7 +1929,7 @@ function board({ctx,sheet,control,shown,status}) {
       if(src===-1) drawShelf();
     }
     if(focus && !active.isConnected)
-      [...el.querySelectorAll('button,input,[role=slider],.lab-sort')].find(n=>focusId(n)===focus)?.focus({preventScroll:true});
+      [...el.querySelectorAll('button,input,summary,[role=slider],.lab-sort')].find(n=>focusId(n)===focus)?.focus({preventScroll:true});
     chips.forEach(c=>c.show(p));
     for(const c of controls) c.show();
     for(const c of editorControls) c.show();

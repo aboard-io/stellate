@@ -37,13 +37,13 @@ All grain taps share these three settings. Each keeps its own position, pitch, p
 
 ## Giving a tap its own sound
 
-Choose tap 1 and set **Tap 1 color** to **Tape**. Add a later tap and leave its color **Off**. With **Feedback** at zero, you can hear the first echo soften while the second stays clean.
+Choose tap 1, open **Tap 1 color** and select **Tape**. Add a later tap and leave its color **Off**. With **Feedback** at zero, you can hear the first echo soften while the second stays clean.
 
 Try **Filter** for a darker echo, **Bucket** for a grainier edge, **Shuffle** for a rhythmic pulse or **Diffuser** to spread the attack. **Bounce** swaps left and right. Pan the tap to one side first to hear it move.
 
 ## Making one tap repeat
 
-Select a tap and press the repeat arrows next to its playback controls. The arrow on the ruler marks the one that goes round again. The tap sends after its level and before its pan. Turning it off stops the return. **Feedback** reaches 95 percent. **Tone** takes highs off the first reply and each trip.
+Select a tap and press **Feedback tap** in **Feedback**. The arrow on the ruler marks the one that goes round again. The tap sends after its level and before its pan. Turning it off stops the return. **Feedback** reaches 95 percent. **Tone** takes highs off the first reply and each trip.
 
 Raise **Feedback** and try **Tape** followed by **Filter** in **Feedback colors**. Drag the numbered handles to change the order. These four slots process the shared signal on each trip around the loop. Each tap applies its own color only to the sound you hear, keeping it out of the loop.
 

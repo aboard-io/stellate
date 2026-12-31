@@ -178,7 +178,13 @@ async function shoot(type, width, height) {
       assert.equal(await lab.locator('.lab-slot').count(),4);
       assert.equal(await second.getAttribute('aria-current'),'true');
       const tape=lab.locator('.lab-tap-colour [data-k$=".214:33"]');
+      await lab.locator('.lab-bank summary').click();
       await tape.click();
+      assert.match(await lab.locator('.lab-bank summary').innerText(),/Tape/);
+      const firstSlot=lab.locator('.lab-slot').first();
+      await firstSlot.locator('summary').click();
+      await firstSlot.locator('button').nth(1).click();
+      assert.match(await firstSlot.locator('summary').innerText(),/Filter/);
       assert.equal(await tape.getAttribute('aria-pressed'),'true');
       await lab.locator('[data-k$=".part.0"]').click();
       assert.equal(await lab.locator('.lab-tap-colour [data-k$=".213:0"]').getAttribute('aria-pressed'),'true');
