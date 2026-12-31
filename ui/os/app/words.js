@@ -277,7 +277,7 @@ const onward = (c, k) => {
   return [...k != null && W.tuned(c, k) ? [{ command: 'words.tune', args: { k }, why: 'Another tune for these words' }] : [],
     ...k != null && W.sharing(c.s, c.t, W.sections(c.s, c.t)[k]?.p).length > 1 ? [{ command: 'cell.copyNotes', args: { k, t: c.t, open: false }, why: 'Other words here than where these notes come again' }] : [],
     ...x ? [{ command: 'words.section', args: { k: x.k }, ask: ['text'], why: 'This section has notes and no words' }] : [],
-    ...W.how(c.tr) !== 'THIRD' ? [{ command: 'words.voices', args: { how: 'THIRD' }, why: 'A harmony, with the same words' }] : []];
+    ...C.can('voice.member.add', { sings: 3 }) ? [{ command: 'voice.member.add', args: { sings: 3 }, why: 'A harmony, with the same words' }] : []];
 };
 const hasNote = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!c.pat.notes[a.i];
 const noteArgs = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => c.pat.notes.length ? { i: rnd(r, c.pat.notes.length) } : null;
@@ -391,6 +391,17 @@ C.defs('track', [
     value: { path: (c, a) => ['tracks', a?.t ?? c.t, 'playsInto'], show: v => v == null || v < 0 ? 0 : v + 1, map: v => v > 0 ? (v | 0) - 1 : undefined,
       choices: () => ['ITS OWN'].concat(M.song.tracks.map(x => x.name)) },
     gen: (c, r) => ({ value: rnd(r, M.song.tracks.length + 1) }) },
+  // (the same singer, with patterns as long and nothing in them)
+  { id: 'words.track', args: {}, writes: ['tracks', 'scenes', 'sections'], label: 'A SECOND TRACK FOR OTHER WORDS', short: 'SECOND TRACK', icon: 'plus', requires: ['!drum', 'tracks.room'],
+    tip: 'One track sings one line of words. This makes a second with the same singer, and its notes and words are for you to write', whyNot: () => 'It takes a track of its own, and the song has all ' + A.maxTracks() + '. Remove one first',
+    gen: () => ({}),
+    run: c => {
+      const n = c.t + 1, empty = c.tr.patterns.map(p => E.newPattern(p.name, p.len)), names = new Set(c.s.tracks.map(x => x.name));
+      let i = 2; while (names.has(c.tr.name.slice(0, 21) + ' ' + i)) i++;
+      A.U.track = n;
+      return E.duplicateTrack(c.s, c.t).concat(O.set(['tracks', n, 'patterns'], empty), O.set(['tracks', n, 'name'], c.tr.name.slice(0, 21) + ' ' + i), O.set(['tracks', n, 'lyric'], ''), O.set(['tracks', n, 'word'], 0),
+        O.set(['tracks', n, 'wordsFrom'], undefined));
+    } },
 ]);
 // ======================================================================= the words above the notes (NOTES's roll)
 // Each onset's word sits on its top note's top edge (a chord shares it); a note with a word of its own shows it above

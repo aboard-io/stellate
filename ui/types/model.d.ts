@@ -22,7 +22,7 @@ interface Operator {
   type: string; wave: number; pos: number; ratio: number; fine: number; fixed: number; hz: number; level: number; fb: number;
   unison: number; detune: number; chorus?: number; pan: number; pw: number; bend: number; sample: string | number; rrMode: number; slice: number;
   start: number; rev: number; keytrack: number; vel: number; cons: number; breath: number; env: Env; table: string;
-  posY: number; posZ: number; morph: Morph; damp: number; snap: number; choir: number; harmony: number; voiceType: number; singer?: number;
+  posY: number; posZ: number; morph: Morph; damp: number; snap: number; choir: number; members?: ChoirMember[] | null; voiceType: number; singer?: number;
   /** (52) a TABLE playing its set's voice design per voice, 1; the print, 0 */
   live?: number;
   /** its voice's own values (missing: its voiceType's from the factory) */
@@ -299,7 +299,7 @@ interface S88Model {
   hosts?: typeof S88Hosts;
   SUNG: number;
   sungIsNew(): boolean;
-  SINGERS: { name: string, low: number, high: number, partner: number, voiceType: number, breath: number, singRing: number }[];
+  SINGERS: { name: string, low: number, high: number, voiceType: number, breath: number, singRing: number }[];
   singerRest(singer?: number): Record<string, number>;
   singerFile(id: number): string;
   castSinger(patch: any, as: number, singer: number): any;
@@ -307,6 +307,9 @@ interface S88Model {
   /** the operator THE SINGER sings, of a patch's */
   singerOf(patch: Patch | null | undefined): (Operator & { singer: number }) | null;
   /** who sings a track */
+  /** the parts one of a choir may have, from the highest */ CHOIR_PARTS: number[];
+  /** who sings in an operator, one for each: the part, and whose voice */
+  choirOf(o: Partial<Operator> | null | undefined): Required<{ sings: number, voice: number }>[];
   singerOn(tr: Track | null | undefined): string;
   trackSingers(tr: Track | null | undefined): number[];
   /** is a part his, by its voice type and its notes? */

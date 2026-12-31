@@ -48,17 +48,22 @@ test('the coda follows the same filter after a short or long carrier release', a
   }
 });
 
+/** a choir of three on the tune, a part under it and the first at SINGS */
+const trio = sings => [{ sings }, { sings: 1 }, { sings: -4 }];
+/** the operator with FIELD at V, and the edit that puts it at TO. A member's part is a value of its own */
+const put = (field, v) => field === 'members' ? { members: trio(v) } : { members: trio(5), [field]: v };
+const at = field => field === 'members' ? ['members', 0, 'sings'] : [field];
 test('an edit reaches a note already scheduled ahead', async () => {
   async function take(field, initial, target, n) {
-    const e = await open(patchOf({ choir: 3, harmony: 2, phrasing: 0, [field]: initial }), {
+    const e = await open(patchOf({ choir: 3, phrasing: 0, ...put(field, initial) }), {
       notes: [{ s: 12, n, l: 6, v: 95, w: 'moon' }] });
     e.call('play');
     e.process(4800);
-    assert(e.call('setValues', [[['tracks', 0, 'patch', 'ops', 0, field], target]]));
+    assert(e.call('setValues', [[['tracks', 0, 'patch', 'ops', 0, ...at(field)], target]]));
     return e.process(108000)[0];
   }
   // A low note needs automatic octave placement only at zero transpose.
-  for (const [field, from, to, n] of [['harmony', 0, 2, 64], ['choir', 1, 3, 64], ['singCoarse', 0, 12, 47]]) {
+  for (const [field, from, to, n] of [['members', 1, 5, 64], ['choir', 1, 3, 64], ['singCoarse', 0, 12, 47]]) {
     const x = await take(field, from, to, n), y = await take(field, to, to, n);
     assert(energy(y) > 1e-6 && difference(x, y) < -90, field);
   }
@@ -66,13 +71,13 @@ test('an edit reaches a note already scheduled ahead', async () => {
 
 for (const [route, field, from, to] of [
   ['own', 'vowel', 0, 100], ['own', 'choir', 2, 8],
-  ['wordsFrom', 'harmony', 0, 2], ['playsInto', 'harmony', 0, 2],
+  ['wordsFrom', 'members', 1, 5], ['playsInto', 'members', 1, 5],
 ]) test(`a queued ${route} syllable uses the new ${field}`, async () => {
   async function take(initial) {
     const e = await start();
     const note = { s: field === 'vowel' ? 2 : 6, n: 64, l: 5, v: 95, w: 'shine' };
     const track = (notes, patch) => ({ mode: 0, level: 80, patch, patterns: [{ name: 'A', len: 32, notes }] });
-    const lead = track([note], patchOf({ choir: 3, harmony: 2, phrasing: 0, [field]: initial }));
+    const lead = track([note], patchOf({ choir: 3, phrasing: 0, ...put(field, initial) }));
     const tracks = [lead];
     if (route === 'wordsFrom') {
       tracks.unshift({ ...track([note], patchOf()), level: 0 });
@@ -86,7 +91,7 @@ for (const [route, field, from, to] of [
     e.process(4800);
     e.call('play');
     e.process(4800);
-    assert(e.call('setValues', [[['tracks', tracks.indexOf(lead), 'patch', 'ops', 0, field], to]]));
+    assert(e.call('setValues', [[['tracks', tracks.indexOf(lead), 'patch', 'ops', 0, ...at(field)], to]]));
     // The leading consonant may already have begun. Compare the vowel from
     // 100 ms past its beat in that case.
     const x = e.process(72000)[0];

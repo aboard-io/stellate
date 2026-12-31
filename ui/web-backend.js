@@ -174,7 +174,7 @@ const rehearseNew = () => { if (rehearsal && M.song && M.songForEngine && rehear
 const HANDS = /^(noteOn|noteOff|liveNoteOn|liveNoteOff|keyIn|pitchBend|fourthTouch|restOn)$/, HAND_RESTS = 10000; // (ms after the last note)
 let handAt = -Infinity;
 /** what the engine is, in the order it is loaded. (A changed file needs a new tag: tools/cache_tags.mjs) @type {[string, ...string[]]} */
-const ENGINE = ['s88engine.js?v=1225', 'clockin.js?3', 'status.js?1', 'worklet.js?35'];
+const ENGINE = ['s88engine.js?v=1226', 'clockin.js?3', 'status.js?1', 'worklet.js?35'];
 // Pass the same query to workers so their imports match the compiled module.
 const engineTag = ENGINE[0].slice(ENGINE[0].indexOf('?'));
 const engineWasm = 's88engine.wasm' + engineTag;

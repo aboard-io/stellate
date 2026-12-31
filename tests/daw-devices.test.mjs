@@ -76,7 +76,7 @@ function arrange(innerWidth, primary=false, opts={}) {
   win.S88ModelLab = { face: () => Object.assign(h('article', { class: 'ff inside ff-lab model-lab' }), { sync() { synced++; } }) };
   const g = {
     U, TR: { midiInto: () => into, midiTo: () => h('button', { class: 'midito' }) },
-    Z: { instrument: () => [], lamp() {}, LIGHT: {} }, nice: String, tint() {}, color: () => 'red',
+    Z: { mountPictures() {}, instrument: () => [], lamp() {}, LIGHT: {} }, nice: String, tint() {}, color: () => 'red',
     K:()=>h('div'), homeNote: () => 60, paint() { dock.draw(root); }, soundCards: () => U.t === 0 ? [{id:'pads'}, {id:'pad0'}] : U.t === 2 ? [{id:'deep-op'}, {id:'deep-filter'}] : [{id:'audio'}],
     D: {
       /** @param {HTMLElement} body @param {Card[]} list */

@@ -403,8 +403,6 @@ sounds = More sounds that a section can choose: see [Track sound](#track-sound)
 lang = The language of the words (or IPA for direct phonetic input)
 vowel = Sing on a vowel instead of the written words (`WORDS` sings the words, or `AH`, `EH`, `EE`, `OH`, `OO`). Written words are kept
 wordsFrom = The track whose words this track sings. -1 is its own
-manyVoices = What the track makes of more than one note at a time, when it sings: see [More than one voice](#more-than-one-voice)
-voiceOf = The track whose echo or hum this one is. Its notes are made from the notes of that track. -1 is nobody's
 still = With follow OFF: 1 keeps the notes as they are written when a hand changes the chords. 0 lets the change move them
 playsInto = The track whose instrument this track's notes play. -1 is its own. In a script, the name of the track works too
 preset = The preset that its instrument began from. A script does not need it
@@ -519,19 +517,6 @@ straight = 1 for an editable straight line with two endpoints
 k = What drew it: 0 line, 1 dots, 2 shade, 3 scribble
 m = Its points, three numbers for each: the time in 1/32 of a sixteenth from the start of the song, the pitch in cents (on drums 100 is a line of the kit), and how hard, 1 to 127
 q = How far it is straightened, 0 to 100
-@@end
-
-### More than one voice
-
-The engine does not read these. The commands that set them write what they mean into the sound, the chance of the notes and the track of the second voice.
-
-@@ tracks.[].manyVoices
-how = `TOGETHER`: all the notes of a chord sing the same syllable. `DOUBLE`: two singers on the one line. `ECHO`: the same words again, later, on a track that follows this one. `TOP`: the top note only. `HUM`: the notes under the top one hum, on a track that follows this one
-beats = How much later the echo is, in beats
-apart = Where the second singer of `DOUBLE` is: on the `SAME` note or an `OCTAVE` away
-hum = The vowel of `HUM`: `OO` or `AH`
-was = The number of singers, their harmony and their mixture before the choice, to go back to
-third = Where the voice of `THIRD` sings: `ABOVE` or `BELOW` the line
 @@end
 
 ### Audio clip
@@ -995,8 +980,7 @@ morph = Moves the operator through its wave cube: see [Morph](#morph)
 damp = How fast a string or a body dies away
 snap = The attack of a drum
 choir = The number of singers
-mixed = Makes a group of singers men and women, half and half
-harmony = What the singers sing: 0 UNISON, 1 OCTAVES, 2 FIFTHS, 3 TRIAD, 4 SPREAD
+members = What each of a choir sings, and with whose voice: see [Choir](#choir)
 voiceType{+: see [Voices](ref/ref-voices.md)} = The type of voice
 posY = The second main control, or the second axis of a wave cube
 posZ = The third main control, or the third axis of a wave cube
@@ -1086,6 +1070,15 @@ y = The point to go to, second axis
 z = The point to go to, third axis
 time = The time to get there, in milliseconds
 sync = The time in the tempo of the song. 0 is free
+@@end
+
+### Choir
+
+One for each singer, in their order: the first leads. Whoever is not in the list sings the tune in the operator's own voice.
+
+@@ tracks.[].patch.ops.[].members.[]
+sings = The part of a note: 1 the tune, 3 a third over it in the key, 8 an octave over it. A minus sign is under the tune
+voice = Whose voice: the number of a singer, 0 to 5. Without it, that of the operator
 @@end
 
 ### Voice

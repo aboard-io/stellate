@@ -85,7 +85,7 @@ const soft = (name, more) => {
   if (!s) return q;
   const op = (q.ops || []).find((/** @type {any} */ o) => o && o.type === 'VOICE');
   if (!op) return q;
-  Object.assign(op, { style: 0, choir: 1, harmony: 0, cons: s.cons, breath: 50 }, more || {});
+  Object.assign(op, { style: 0, choir: 1, cons: s.cons, breath: 50 }, more || {});
   delete q.lyric;
   Object.assign(q, { filter: 1, cut: s.cut, res: 0, speech: Object.assign({}, q.speech, { vib: s.vib, glide: 50 }) });
   return q;

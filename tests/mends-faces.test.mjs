@@ -90,7 +90,7 @@ function modelDock() {
   assert.ok('S88Spl' in window && 'S88MusicLabels' in window);
   const translate = (/** @type {string} */ key) => lang+' '+key;
   const { win, root, el } = glass(['ui/kit/plain.js','ui/kit/instrument-specs.js','ui/kit/model-lab.js','ui/daw-devices.js'], {
-    S88:M, S88Doc:Doc, S88Ops:O, S88App:A, S88Spl:window.S88Spl, S88DawTracks:{}, S88DawMixing:()=>({}),
+    S88:M, S88Doc:Doc, S88Ops:O, S88App:A, S88Spl:window.S88Spl, S88DawTracks:{}, S88DawMixing:()=>({ mountPictures() {} }),
     S88MusicLabels:window.S88MusicLabels,
     S88L10n:{ lang:()=>lang, number:String, t:translate, fromKey:translate },
     S88Controls:{ ICONS:{}, HUES:{}, control:()=>el('div') },
@@ -102,7 +102,7 @@ function modelDock() {
     button.textContent = M.song.tracks[target].name;
     return button;
   } };
-  const devices = win.S88DawDevices({ U, TR, edit:A.editBy, paint:()=>draw() });
+  const devices = win.S88DawDevices({ U, TR, Z:{ mountPictures() {} }, edit:A.editBy, paint:()=>draw() });
   function draw(t = U.t) { U.t = t; devices.draw(root); }
   const get = (/** @type {string} */ selector) => {
     const node = root.querySelector(selector);
@@ -212,6 +212,7 @@ test('all faces receive phone rules and keep their header layout', () => {
   assert.ok(!readFileSync('ui/kit/fx-face.css','utf8').includes('.ff-lab .ff-head button:not(.mvchip)'));
 });
 window.S88DawLyrics = () => [];
+Function('window',read('daw-choir'))(window);
 Function('window',read('daw-singer'))(window);
 const singer = window.S88DawSinger;
 function sing() {
@@ -258,7 +259,7 @@ test('a changed instrument uses its own automation limits', () => {
 test('track menu skips graph editing and replaces the sounding track',()=>{
   window.S88Daw={plug(){}};
   Function('window',read('daw-voice'))(window);
-  const box={U:{toSounds:t=>t},nice:String,Z:{shapeOf:()=>null}};
+  const box={U:{toSounds:t=>t},nice:String,Z:{shapeOf:()=>null,miked:()=>false}};
   const entries=window.S88DawVoice.items(box,0);
   assert.ok(!entries.some(e=>e.label==='Edit sound'));
   assert.equal(entries[0].go(),0);

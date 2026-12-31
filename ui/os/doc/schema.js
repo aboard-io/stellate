@@ -55,7 +55,7 @@ function build(M) {
     level: num(0, 127, 100), fb: num(0, 127, 0), unison: int(1, 8, 1), detune: num(0, 100, 12), chorus: num(0, 8, 0), pan: num(-100, 100, 0), pw: num(0, 100, 50), bend: num(-100, 100, 0),
     sample: either(str(64, ''), int(-1, 99999, 0)), rrMode: int(0, 3, 1), slice: int(-2, 999, -1), start: num(0, 100, 0), rev: bit(0), keytrack: num(0, 100, 1), vel: num(0, 127, 50),
     cons: num(0, 127, 100), breath: num(0, 100, 0), env, table: str(32, 'SAW'), morph: nul(morph), damp: num(0, 100, 40), snap: num(0, 100, 50),
-    choir: int(1, 8, 1), harmony: int(0, 4, 0), voiceType: int(0, 38, 1), posY: num(0, 127, 0), posZ: num(0, 127, 0), live: bit(0), // (live: 52, a TABLE playing its set's voice design per voice)
+    choir: int(1, 8, 1), members: nul(arr(obj({ sings: int(-15, 15, 1), voice: nul(int(0, M.SINGERS.length - 1, 0)) }), 0, 8)), voiceType: int(0, 38, 1), posY: num(0, 127, 0), posZ: num(0, 127, 0), live: bit(0), // (live: 52, a TABLE playing its set's voice design per voice)
     // the singing voice (docs/STELLATE88.md section 21): len 0 is the voice type's length; singRing the singer's RING
     // its voice's own values (Voices you design; Model.cpp voiceFromJson's ranges): missing or null, its voiceType's
     voice: nul(obj({ name: str(24, ''), len: num(8, 30, 17.5), lo: int(0, 127, 48), hi: int(0, 127, 72), keep: bit(0), breath: num(0, 1, 0.03), jitter: num(0, 0.1, 0.008),
@@ -69,7 +69,7 @@ function build(M) {
     vibReg: num(0, 100, 60), scoop: num(0, 100, 15), overshoot: num(0, 100, 40), diction: num(0, 100, 50), legato: num(0, 100, 50), just: num(0, 100, 0),
     scatter: num(0, 100, 40), spread: num(0, 100, 20), blend: num(0, 100, 50), stage: num(0, 100, 40), inhale: num(0, 100, 0), whistle: num(0, 100, 0),
     wharm: num(2, 16, 8), shape: num(0, 100, 50), vsq: num(0, 100, 0), singCoarse: int(-48, 48, 0), singFine: num(-50, 50, 0),
-    singer: int(0, M.SINGERS.length - 1, 0), phrasing: num(0, 100, 80), phraseAs: int(0, 3, 1), mixed: bit(0), // (THE SINGERs: how much, and as whom: SONG, FOLK, PATTER, POPULAR; a group of men and women)
+    singer: int(0, M.SINGERS.length - 1, 0), phrasing: num(0, 100, 80), phraseAs: int(0, 3, 1), // (THE SINGERs: how much, and as whom: SONG, FOLK, PATTER, POPULAR. members: what each of a choir sings, and with whose voice)
     mangles: arr(S.mangle, 0, 2), // (its MANGLE chain, section 30: with one, the operator plays the chain's notes as a layer)
     sync: int(0, 4, 0), ring: int(0, 4, 0), // the chip tricks (section 24): hard sync, STELLATE 84 ring from operator 1..4 (A..D), 0 none
     // section 31: SUB (an octave under), a noise's DENSITY, PITCH MOD (how far the voice's pitch routes move it), ADDITIVE's partials
@@ -370,10 +370,6 @@ function build(M) {
     // sounds (section 22): other sounds the track switches to at a section's sound change (sound 0 is its own)
     sounds: arr(obj({ name: str(24, 'SOUND'), patch: nul(S.patch), kit: nul(arr(S.patch, 1, 16)) }, { req: ['name'] }), 0, M.MAX_SOUNDS || 15),
     lang: oneOf(['EN', 'LA', 'JA', 'ES', 'KO', 'FR', 'DE', 'IT', 'PT', 'IPA'], 'EN'), vowel: oneOf(['WORDS', 'AH', 'EH', 'EE', 'OH', 'OO'], 'WORDS'), wordsFrom: int(-1, maxT - 1, -1), // the words' language; singing on one vowel while keeping the words; a track whose words it sings, by time (-1: its own)
-    // more than one note at a time on a track that sings (os/app/singers.js); the track whose echo or hum this one is (-1: nobody's)
-    manyVoices: nul(obj({ how: oneOf(['TOGETHER', 'DOUBLE', 'ECHO', 'THIRD', 'TOP', 'HUM'], 'TOGETHER'), beats: num(0.25, 32, 2), apart: oneOf(['SAME', 'OCTAVE'], 'SAME'), hum: oneOf(['OO', 'AH'], 'OO'), third: oneOf(['ABOVE', 'BELOW'], 'BELOW'),
-      was: nul(obj({ choir: int(1, 8, 1), harmony: int(0, 4, 0), mixed: bit(0) })) }, { req: ['how'] })),
-    voiceOf: int(-1, maxT - 1, -1),
     detached: bit(0), // explicitly left the Room
     stands: int(-1, 63, -1), // the body that plays this track in the Room (-1: none; docs/ROOM-SYNTHS.md)
     playsInto: int(-1, maxT - 1, -1), // the track whose instrument its notes play (-1: its own; src/stellate88/Hands.cpp)

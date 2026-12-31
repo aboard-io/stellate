@@ -162,7 +162,7 @@ E.playInto = (s, t, to) => to < 0 ? ((s.tracks[t]?.playsInto ?? -1) < 0 ? [] : [
   : E.whyNotInto(s, t, to) || s.tracks[t].playsInto === to ? [] : [O.set(T(t, 'playsInto'), to)];
 // What names a track by its place: the one it plays into, the one whose words it sings, the one whose echo or hum it is.
 // They follow the track they name; one whose track is removed plays, or sings, for itself again
-const NAMES = /** @type {('playsInto' | 'wordsFrom' | 'voiceOf')[]} */ (['playsInto', 'wordsFrom', 'voiceOf']);
+const NAMES = /** @type {('playsInto' | 'wordsFrom')[]} */ (['playsInto', 'wordsFrom']);
 /** @param {Song} s @param {(t: number) => number} map @returns {Op[]} */
 const remapInto = (s, map) => s.tracks.flatMap((x, t) => NAMES.flatMap(key => {
   const to = x[key] ?? -1; if (to < 0 || map(t) < 0) return [];
@@ -368,7 +368,6 @@ E.duplicateTrack = (s, i) => {
   if (Array.isArray(c.extPlugins)) for (const ep of c.extPlugins) if (ep && typeof ep === 'object') ep.uid = freshUid();
   if (Array.isArray(c.inserts)) for (const ins of c.inserts) if (ins?.ext && typeof ins.ext === 'object') ins.ext.uid = freshUid();
   // Keep the source slot until standSyncRule copies the body.
-  delete c.voiceOf; // (a copy of an echo is a track like any other)
 
   const designs = copyDesigns(s, c);
   if (!designs) return [];

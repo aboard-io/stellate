@@ -4,7 +4,7 @@
 use "presets"
 let presets = []
 
-# The singer numbers are saved with the song. Mixed groups add the partner in SingerList.h.
+# The singer numbers are saved with the song. Of a group, members says who sings what: sings 3 a third over the tune, -8 an octave under.
 def singers(who, many, more)
   let op = {type: "VOICE", engine: 6, singer: who, vel: 50, env: {a: 1, d: 0, s: 100, r: 50},
     voiceType: [3, 2, 2, 1, 1, 0][who], cons: 50, breath: [50, 46, 44, 44, 42, 41][who], effort: 50,
@@ -56,7 +56,7 @@ push(presets, patch({
     cut: 92, width: 70,
     ops: [
       {
-        type: "VOICE", engine: 3, vel: 40, env: {a: 80, d: 800, s: 90, r: 800}, choir: 3, harmony: 3, voiceType: 2, cons: 80,
+        type: "VOICE", engine: 3, vel: 40, env: {a: 80, d: 800, s: 90, r: 800}, choir: 3, members: [{sings: 5}, {sings: 3}, {sings: 1}], voiceType: 2, cons: 80,
         breath: 10,
       },
     ],
@@ -192,7 +192,7 @@ push(presets, patch({
   about: "Two men, the second in harmony; type the words.",
   patch: {
     filter: 0, cut: 127, width: 70, speech: {vib: 0},
-    ops: [singers(3, 2, {harmony: 3})],
+    ops: [singers(3, 2, {members: [{sings: 3}, {sings: 1}]})],
     mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
   },
   lyric: "ah ah ah ah",
@@ -203,7 +203,7 @@ push(presets, patch({
   about: "Three women in harmony; type the words.",
   patch: {
     filter: 0, cut: 127, width: 70, speech: {vib: 0},
-    ops: [singers(2, 3, {harmony: 3})],
+    ops: [singers(2, 3, {members: [{sings: 5}, {sings: 3}, {sings: 1}]})],
     mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
   },
   lyric: "glory glory hallelujah",
@@ -214,7 +214,7 @@ push(presets, patch({
   about: "Four women in harmony; type the words.",
   patch: {
     filter: 0, cut: 127, width: 70, speech: {vib: 0},
-    ops: [singers(0, 4, {harmony: 3, voiceType: 3})],
+    ops: [singers(0, 4, {members: [{sings: 5}, {sings: 5}, {sings: 3}, {sings: 1}], voiceType: 3})],
     mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
   },
   lyric: "ah men ah men",
@@ -225,7 +225,7 @@ push(presets, patch({
   about: "Six men who add a fifth over every note and a fourth under it; type the words.",
   patch: {
     filter: 0, cut: 127, width: 70, speech: {vib: 0},
-    ops: [singers(4, 6, {harmony: 2})],
+    ops: [singers(4, 6, {members: [{sings: 5}, {sings: 5}, {sings: 1}, {sings: 1}, {sings: -4}, {sings: -4}]})],
     mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
   },
   lyric: "kyrie eleison",
@@ -255,7 +255,7 @@ push(presets, patch({
   about: "Eight men and women in open harmony, spread across the room.",
   patch: {
     filter: 0, cut: 127, width: 100, speech: {vib: 0},
-    ops: [singers(0, 8, {mixed: 1, harmony: 4, stage: 50})],
+    ops: [singers(0, 8, {members: [{sings: 8, voice: 0}, {sings: 8, voice: 0}, {sings: 8, voice: 0}, {sings: 1, voice: 0}, {sings: 1, voice: 4}, {sings: 1, voice: 4}, {sings: -8, voice: 4}, {sings: -8, voice: 4}], stage: 50})],
     mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
   },
   lyric: "ooh ooh ooh ooh",
@@ -288,7 +288,7 @@ push(presets, patch({
   about: "Eight men and women on one tune, the men an octave under; from two notes on they share the chord.",
   patch: {
     filter: 0, cut: 127, width: 80, speech: {vib: 0},
-    ops: [singers(0, 8, {mixed: 1, stage: 50})],
+    ops: [singers(0, 8, {members: [{sings: 1, voice: 0}, {sings: 1, voice: 0}, {sings: 1, voice: 0}, {sings: 1, voice: 0}, {sings: 1, voice: 4}, {sings: 1, voice: 4}, {sings: 1, voice: 4}, {sings: 1, voice: 4}], stage: 50})],
     mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
   },
   lyric: "hallelujah hallelujah",
@@ -426,7 +426,7 @@ push(presets, patch({
   about: "Voices in harmony on a flat, buzzing pitch.",
   patch: {
     filter: 0, width: 70, bits: 10, speech: {vib: 0, glide: 0},
-    ops: [{type: "VOICE", engine: 0, vel: 40, env: {a: 10, s: 90, r: 200}, choir: 3, harmony: 3, voiceType: 4, style: 8, diction: 85, cons: 88, breath: 0}],
+    ops: [{type: "VOICE", engine: 0, vel: 40, env: {a: 10, s: 90, r: 200}, choir: 3, members: [{sings: 5}, {sings: 3}, {sings: 1}], voiceType: 4, style: 8, diction: 85, cons: 88, breath: 0}],
     mod: [{src: 5, dst: "CUTOFF", amt: 24}],
   },
   lyric: "we are the machine we are the sound",

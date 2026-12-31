@@ -338,7 +338,7 @@ const secMenu = (el, k) => {
   const move = by => () => { U.k = k + by; act('section.move', { k, to: k + by }); };
   const singChoice = () => {
     const tr = s.tracks[U.t];
-    if (!tr || !A.W?.sings(tr) || (tr.voiceOf ?? -1) >= 0) return null;
+    if (!tr || !A.W?.sings(tr)) return null;
     const trV = A.W.vowel(tr), eff = M.vowelAt(s, U.t, k), secOwn = x?.vowel?.[U.t] || '';
     /** @type {Record<string, string>} */
     const VOWEL_IDS = { ah: 'voice-vowel-ah', eh: 'voice-vowel-eh', ee: 'voice-vowel-ee', oh: 'voice-vowel-oh', oo: 'voice-vowel-oo' };

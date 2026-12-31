@@ -110,7 +110,6 @@ M.PLUCK_EXCITE = ['NOISE', 'SOFT', 'PICK', 'BOWED'];
 M.DRUM_MODELS = ['BOOM KICK', 'CLUB KICK', 'BOOM SNARE', 'CLUB SNARE', 'TOM', 'CONGA', 'RIM', 'CLAP', 'CLOSED HAT', 'OPEN HAT', 'CYMBAL', 'COWBELL', 'CLAVES', 'MARACAS', 'CLUB TOM', 'CLUB RIM', 'CLUB CLAP', 'CLUB CLOSED', 'CLUB OPEN', 'CRASH', 'RIDE',
   'MAYFLY KICK', 'MAYFLY SNARE', 'MAYFLY TOM', 'MAYFLY CLOSED', 'MAYFLY OPEN', 'MAYFLY CYMBAL', 'SIDEBOARD KICK', 'SIDEBOARD SNARE', 'SIDEBOARD RIM', 'SIDEBOARD HAT', 'SIDEBOARD CYMBAL', 'SIDEBOARD MARACAS', 'SIDEBOARD CLAVES', 'SIDEBOARD COWBELL', 'SIDEBOARD BONGO', 'SIDEBOARD TAMBOURINE', 'SIDEBOARD GUIRO', 'SIDEBOARD METAL', 'JACQUARD KICK', 'JACQUARD SNARE', 'JACQUARD TOM', 'JACQUARD WOOD', 'JACQUARD SHAKER', 'JACQUARD CYMBAL', 'JACQUARD BELL', 'GLASS KICK', 'GLASS SNARE', 'GLASS CLAP', 'GLASS CLOSED', 'GLASS OPEN', 'GLASS TOM', 'GLASS STICK', 'GLASS COWBELL', 'GLASS CONGA', 'GLASS CABASA', 'GLASS TAMBOURINE', 'GLASS CRASH', 'GLASS RIDE', 'CASCADE KICK', 'CASCADE SNARE', 'CASCADE TOM', 'CASCADE CLOSED', 'CASCADE OPEN', 'CASCADE CYMBAL'];
 M.WAVE_NAMES = { OSC: M.WAVES, PD: M.PD_SHAPES, PLUCK: M.PLUCK_EXCITE, DRUM: M.DRUM_MODELS };
-M.HARMONY = ['UNISON', 'OCTAVES', 'FIFTHS', 'TRIAD', 'SPREAD'];
 M.VOICE_TYPES = ['BASS', 'TENOR', 'ALTO', 'SOPRANO', 'ROBOT', 'WHISPER', 'CHILD', 'OLD MAN', 'OLD WOMAN', 'GIANT', 'CHIPMUNK', 'DIVA', 'MONK', 'GHOST CHOIR', 'BREATHER', 'GOBLINS', 'COCAINE', 'LUTEFISK', 'PRIMA SOW', 'POND TENOR',
   'SCREAMER', 'YELLER', 'SCATTER', 'CROONER', 'HOT LADY', 'ENCHANTRESS', 'PERSIAN CAT', 'BELTER', 'FALSETTO', 'SOUL SHOUTER', 'YODELER',
   'THROAT SINGER', 'DEATH GROWL', 'PUNK SNEER', 'CHANTEUSE', 'FLAMENCO', 'BLUES MOAN', 'LULLABY', 'SNAP']; // (the characters after WHISPER: roadmap 14.3)
@@ -1494,15 +1493,15 @@ M.SING_DEFAULTS = { engine: 6, glottis: 0, len: 0, rd: 0.8, effort: 50, singRing
 // THE SINGER's (engine 6, docs/SINGER.md "In the engine") as she was recorded: what moves her is set from here. CONS is how
 // far her consonants lead the beat, RING the air over 7.5 kHz: 100 is as much as there is in her voice under it, and without it she is not breathy. PHRASING is how
 // much of a singer's own time, slides, vibrato and level she brings to the notes; whose (phraseAs) goes with the genre
-M.SINGER_DEFAULTS = { engine: 6, singer: 0, voiceType: 3, choir: 1, harmony: 0, breath: 50, effort: 50, singRing: 100, cons: 50, vel: 50, vibRate: 5.5, vibDelay: 500, phrasing: 80 };
-// Stable song numbers, ranges and mixed-choir partners match SingerList.h.
+M.SINGER_DEFAULTS = { engine: 6, singer: 0, voiceType: 3, choir: 1, breath: 50, effort: 50, singRing: 100, cons: 50, vel: 50, vibRate: 5.5, vibDelay: 500, phrasing: 80 };
+// Stable song numbers and ranges match SingerList.h.
 M.SINGERS = [
-  { name: 'Soprano', low: 55, high: 76, partner: 4, voiceType: 3, breath: 50, singRing: 100 },
-  { name: 'Mezzo-soprano', low: 53, high: 74, partner: 3, voiceType: 2, breath: 46, singRing: 85 },
-  { name: 'Contralto', low: 50, high: 71, partner: 5, voiceType: 2, breath: 44, singRing: 72 },
-  { name: 'Tenor', low: 48, high: 69, partner: 1, voiceType: 1, breath: 44, singRing: 70 },
-  { name: 'Baritone', low: 43, high: 64, partner: 0, voiceType: 1, breath: 42, singRing: 58 },
-  { name: 'Bass', low: 38, high: 60, partner: 2, voiceType: 0, breath: 41, singRing: 52 },
+  { name: 'Soprano', low: 55, high: 76, voiceType: 3, breath: 50, singRing: 100 },
+  { name: 'Mezzo-soprano', low: 53, high: 74, voiceType: 2, breath: 46, singRing: 85 },
+  { name: 'Contralto', low: 50, high: 71, voiceType: 2, breath: 44, singRing: 72 },
+  { name: 'Tenor', low: 48, high: 69, voiceType: 1, breath: 44, singRing: 70 },
+  { name: 'Baritone', low: 43, high: 64, voiceType: 1, breath: 42, singRing: 58 },
+  { name: 'Bass', low: 38, high: 60, voiceType: 0, breath: 41, singRing: 52 },
 ];
 M.singerCards = {};
 M.singerFile = id => 'cards/singer-' + M.SINGERS[id].name.toLowerCase() + '.bin';
@@ -1517,6 +1516,17 @@ M.singerRest = (singer = 0) => {
 };
 /** the operator THE SINGERs sing, of a patch's (Model.h, singerOf): one of them, or a group @returns {any} */
 M.singerOf = patch => M.layers(patch).find((/** @type {Operator} */ o) => o?.type === 'VOICE' && (o.engine ?? M.SUNG) === M.SINGER_DEFAULTS.engine && !((o.seng?.[0] ?? -1) >= 0));
+// A CHOIR, member by member (ChoirParts.h): the part each sings of a note, and with whose voice. sings: 1 the tune itself, 3 a
+// third over it, -3 a third under, 8 an octave over. One who is not written down sings the tune in the singer's own voice
+M.CHOIR_PARTS = [8, 7, 6, 5, 4, 3, 1, -3, -4, -5, -6, -7, -8];
+M.choirOf = o => Array.from({ length: Math.max(1, Math.min(8, (o?.choir ?? 1) | 0)) }, (_, i) => ({ sings: o?.members?.[i]?.sings ?? 1, voice: o?.members?.[i]?.voice ?? o?.singer ?? 0 }));
+/** a group saved before its members had parts of their own: `harmony` 0 to 4, and `mixed`, women and men half and half @param {any} o */
+const members = o => {
+  const n = Math.min(8, (o.choir ?? 1) | 0), hers = Math.min(o.singer ?? 0, [4, 3, 5, 1, 0, 2][o.singer ?? 0] ?? 0), his = [4, 3, 5][hers] ?? 4;
+  const ways = [[1], [1, -8], [5, 1, -4], [5, 3, 1], [8, 1, -8]][o.harmony | 0] || [1], from = Math.max(0, ways.length - n);
+  return Array.from({ length: n }, (_, i) => ({ sings: ways[n < ways.length ? from + i : Math.floor(i * ways.length / n)] ?? 1,
+    voice: !o.mixed ? o.singer ?? 0 : i < Math.ceil(n / 2) ? hers : his }));
+};
 M.trackSingers = tr => {
   if (tr?.mode === 3 || tr?.mode === 4) return [];
   const ids = new Set();
@@ -1524,9 +1534,8 @@ M.trackSingers = tr => {
     const o = M.singerOf(s?.patch);
     if (!o) continue;
     const id = singerId(o, s?.patch?.name);
-    ids.add(id);
-    const card = M.SINGERS[id];
-    if (card && o.mixed && o.choir > 1) ids.add(card.partner);
+    if (!(o.choir > 1)) ids.add(id);
+    if (o.choir > 1) for (const m of M.choirOf({ ...o, singer: id })) ids.add(m.voice);
   }
   return [...ids].sort((a,b) => a-b);
 };
@@ -1537,9 +1546,8 @@ M.singerOn = tr => {
     const o = M.singerOf(patch);
     if (!o) continue;
     const id = singerId(o, patch?.name);
-    const card = M.SINGERS[id];
-    if (!card) continue;
-    return o.mixed && o.choir > 1 && card.partner < id ? M.SINGERS[card.partner]?.name || card.name : card.name;
+    const card = M.SINGERS[o.choir > 1 ? Math.min(...M.choirOf({ ...o, singer: id }).map(m => m.voice)) : id];
+    if (card) return card.name;
   }
   return '';
 };
@@ -1563,9 +1571,13 @@ M.op = o => {
   // Sing belongs to tracks and sections. Operator fields also come
   // from raw patch data, including the bundled song files.
   if (o && 'vowel' in o) { o = { ...o }; delete o.vowel; }
+  if (o && ('harmony' in o || 'mixed' in o)) {
+    o = { ...o, ...((o.harmony || o.mixed) && o.choir > 1 && !o.members ? { members: members(o) } : {}) };
+    delete o.harmony; delete o.mixed;
+  }
   return Object.assign({ type: 'OFF', wave: 0, pos: 0, ratio: 3, fine: 0, fixed: 0, hz: 440, level: 100, fb: 0, unison: 1, detune: 12, pan: 0, pw: 50,
   bend: 0, sample: '', rrMode: 1, slice: -1, start: 0, rev: 0, keytrack: 1, vel: 50, cons: 100, breath: 0, env: env(2, 400, 80, 300),
-  table: 'SAW', posY: 0, posZ: 0, morph: M.morph(), damp: 40, snap: 50, choir: 1, harmony: 0, voiceType: 1, ...M.SING_DEFAULTS,
+  table: 'SAW', posY: 0, posZ: 0, morph: M.morph(), damp: 40, snap: 50, choir: 1, voiceType: 1, ...M.SING_DEFAULTS,
   sub: 0, dens: 50, pmod: 100, partials: [100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }, o && o.type ? M.opTypeDefaults(o.type) : {},
   o?.type === 'VOICE' && (o.engine ?? 6) === 6 ? M.singerRest(o.singer) : {}, o,
   o && o.morph ? { morph: M.morph(o.morph) } : {});
@@ -2223,16 +2235,11 @@ M.vowelPlayed = (song, checkOnly = false) => {
     if (!tr || tr.mode === 3 || tr.mode === 4) return 'WORDS';
     const own = M.vowelAt(s, t, k);
     if (own !== 'WORDS') return own;
-    const lead = tr.voiceOf;
-    if (lead != null && lead >= 0 && s.tracks[lead]?.manyVoices?.how !== 'HUM') return M.vowelAt(s, lead, k);
     return 'WORDS';
   };
   s.tracks.forEach((/** @type {Track} */ tr, /** @type {number} */ t) => {
     if (!tr || tr.mode === 3 || tr.mode === 4) return;
-    const lead = tr.voiceOf;
-    const leadTr = lead != null && lead >= 0 ? s.tracks[lead] : undefined;
-    const trackDef = tr.vowel && tr.vowel !== 'WORDS' ? tr.vowel
-      : (leadTr && leadTr.manyVoices?.how !== 'HUM' ? (leadTr.vowel || 'WORDS') : 'WORDS');
+    const trackDef = tr.vowel || 'WORDS';
     const secVowels = sections.map((/** @type {Section} */ _, /** @type {number} */ k) => effectiveFor(t, k));
     const hasAny = trackDef !== 'WORDS' || secVowels.some((/** @type {string} */ v) => v !== 'WORDS');
     if (!hasAny) return;

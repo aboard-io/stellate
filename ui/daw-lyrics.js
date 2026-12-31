@@ -1,6 +1,6 @@
-// THE LYRICS EDITOR (docs/DAW.md): every section of the song with the words that a track sings there, and beside it what becomes of
-// more than one note at a time. The words are on the notes and nowhere else (ui/os/app/words.js), so the note editor shows the same
-// ones, and what is typed in either is seen in the other. Two cards of the tab Devices. Defines window.S88DawLyrics: a function of
+// THE LYRICS EDITOR (docs/DAW.md): every section of the song with the words that a track sings there. The words are on the notes and
+// nowhere else (ui/os/app/words.js), so the note editor shows the same ones, and what is typed in either is seen in the other.
+// A card of the tab Devices. Defines window.S88DawLyrics: a function of
 // the page's helpers (g), the track, and the cards' own command (act).
 (function () {
 'use strict';
@@ -11,10 +11,6 @@ const LANGS = {
   EN: () => msg('voice-lang-en'), LA: () => msg('voice-lang-la'), JA: () => msg('voice-lang-ja'), ES: () => msg('voice-lang-es'),
   KO: () => msg('voice-lang-ko'), FR: () => msg('voice-lang-fr'), DE: () => msg('voice-lang-de'), IT: () => msg('voice-lang-it'),
   PT: () => msg('voice-lang-pt'), IPA: () => msg('voice-lang-ipa'),
-};
-const HOWS = {
-  TOGETHER: () => msg('voice-how-together'), DOUBLE: () => msg('voice-how-double'), ECHO: () => msg('voice-how-echo'), THIRD: () => msg('voice-how-third'),
-  TOP: () => msg('voice-how-top'), HUM: () => msg('voice-how-hum'),
 };
 /** @type {Record<string, () => string>} */
 const VOWEL_LABELS = {
@@ -216,42 +212,7 @@ const lyrics = () => ({
   sections: [{ w: [4, 5, 6], fits: true, body: () => h('div', { class: 'ly' }, whoSings(), !whole.has(t) && vowelBar(), whole.has(t) ? verses() : sheet()) }],
 });
 
-// ======================================================================= more than one note at a time
-const BEATS = [0.5, 1, 1.5, 2, 3, 4, 8];
-/** what the choice has to set, and what it does, in a sentence */
-function about(how) {
-  const m = tr.manyVoices || {}, set = more => act('words.voices', { how, ...more }) && g.paint(), f = W.second(S(), t), second = f >= 0 ? nice(S().tracks[f].name) : '';
-  if (how === 'DOUBLE') return [line(msg('voice-double-about')), choice(msg('voice-second-singer'), [['SAME', msg('voice-same-note')], ['OCTAVE', msg('voice-an-octave')]], m.apart || 'SAME', v => set({ apart: v }))];
-  if (how === 'ECHO') {
-    const now = m.beats ?? 2, all = [...new Set([...BEATS, now])].sort((a, b) => a - b), lost = W.echoLoses(tr);
-    return [line(msg('voice-echo-about', { name: second })), line(msg('voice-later-by')),
-      h('div', { class: 'vp-pick', role: 'group', 'aria-label': msg('voice-later-by') }, all.map(b =>
-        button('vocal.beats.' + b, String(b), () => set({ beats: b }), {
-          'aria-pressed': String(b === now), 'aria-label': msg('voice-beats', { count: b }), title: msg('voice-beats', { count: b })
-        }))),
-      lost > 0 && line(msg('voice-echo-loses', { count: lost }))];
-  }
-  if (how === 'THIRD') return [line(msg('voice-third-about', { name: second })), choice(msg('voice-a-third'), [['ABOVE', msg('voice-above')], ['BELOW', msg('voice-below')]], m.third || 'BELOW', v => set({ third: v }))];
-  if (how === 'HUM') return [line(msg('voice-hum-about', { name: second })), choice(msg('voice-hum-on'), [['OO', msg('voice-hum-oo')], ['AH', msg('voice-hum-ah')]], m.hum || 'OO', v => set({ hum: v }))];
-  return [line(msg(how === 'TOP' ? 'voice-top-about' : 'voice-together-about'))];
-}
-const voices = () => {
-  const now = W.how(tr);
-  const pick = how => { if (!C.can('words.voices', { how })) return g.say(C.whyNot('words.voices', { how })); act('words.voices', { how }); g.paint(); };
-  const second = () => { const at = t + 1; if (!act('words.track')) return; g.U.t = A.U.track = at; g.paint(); };
-  return { id: 'lyrics.voices' + t, icon: 'voice', first: 1, name: msg('voice-more-than-one'), cls: 'lyr', sections: [{ w: [3, 3, 4], fits: true, body: () => h('div', { class: 'ly-many' },
-    h('div', { class: 'ly-hows', role: 'radiogroup', 'aria-label': msg('voice-more-than-one') }, W.HOWS.map(how => h('button', { type: 'button', role: 'radio', class: 'pl-b', 'data-k': 'vocal.how.' + how, 'aria-checked': String(how === now), onclick: () => pick(how) }, HOWS[how]()))),
-    h('div', { class: 'ly-about' }, about(now), h('div', { class: 'ly-two' }, line(msg('voice-two-tracks')), button('vocal.second', msg('voice-make-second'), second)))) }] };
-};
-
-/** a track that follows another has no words of its own to write */
-const follower = () => {
-  const lead = S().tracks[tr.voiceOf];
-  return { id: 'lyrics' + t, first: 1, name: msg('voice-lyrics'), icon: window.S88SynthIcons.of(tr).id, cls: 'lyr', sections: [{ w: [3, 3, 4], fits: true, body: () => h('div', { class: 'ly' },
-    whoSings(), line(msg('voice-follows', { name: nice(lead.name) })), button('vocal.lead', msg('voice-go-to', { name: nice(lead.name) }), () => { g.U.t = A.U.track = tr.voiceOf; g.paint(); })) }] };
-};
-if (!W.sings(tr)) return [];
-return (tr.voiceOf ?? -1) >= 0 && S().tracks[tr.voiceOf] ? [follower()] : [voices(), lyrics()]; // (each goes in front of the one before it)
+return W.sings(tr) ? [lyrics()] : [];
 };
 window.S88DawLyrics.section = t => open.get(t);
 window.S88DawLyrics.flush = () => pending?.();

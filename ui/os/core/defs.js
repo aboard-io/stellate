@@ -142,7 +142,6 @@ const sameNotes = (a, b) => !!a &&
 D.tuningIndex = t => { if (!t) return 0; const own = D.TUNINGS.findIndex((b, i) => i > 0 && b.name === t.name); return own > 0 ? own : D.TUNINGS.findIndex((b, i) => i > 0 &&
   [b.name, ...(b.also || [])].includes(String(t.name).toUpperCase()) && sameNotes(b.t, t)); };
 D.trackDac = (s, tr) => (tr && tr.dac && tr.dac !== 'SONG') ? tr.dac : ((s && s.machine) || {}).dac || 'CLEAN'; // the converter a track is heard through
-D.HARMONY = ['UNISON', 'OCTAVES', 'FIFTHS', 'TRIAD', 'SPREAD'];
 D.VOICE_TYPES = ['BASS', 'TENOR', 'ALTO', 'SOPRANO', 'ROBOT', 'WHISPER', 'CHILD', 'OLD MAN', 'OLD WOMAN', 'GIANT', 'CHIPMUNK', 'DIVA', 'MONK', 'GHOST CHOIR', 'BREATHER', 'GOBLINS', 'COCAINE', 'LUTEFISK', 'PRIMA SOW', 'POND TENOR',
   'SCREAMER', 'YELLER', 'SCATTER', 'CROONER', 'HOT LADY', 'ENCHANTRESS', 'PERSIAN CAT', 'BELTER', 'FALSETTO', 'SOUL SHOUTER', 'YODELER',
   'THROAT SINGER', 'DEATH GROWL', 'PUNK SNEER', 'CHANTEUSE', 'FLAMENCO', 'BLUES MOAN', 'LULLABY', 'SNAP'];
@@ -472,9 +471,9 @@ D.sampleValue = g => g.user ? g.first : g.group; // what a SAMPLE operator store
 D.keyRange = g => g.lo <= 0 && g.hi >= 127 ? 'EVERY KEY' : g.zones > 1 || g.lo !== g.hi ? M.noteName(g.lo) + '–' + M.noteName(g.hi) : M.noteName(g.lo);
 
 // ======================================================================= op / patch helpers
-D.opDefaults = { table: 'SAW', morph: null, damp: 50, snap: 50, choir: 1, harmony: 0, voiceType: 1, cons: 100, breath: 10 };
+D.opDefaults = { table: 'SAW', morph: null, damp: 50, snap: 50, choir: 1, voiceType: 1, cons: 100, breath: 10 };
 D.newMorph = () => ({ on: 0, from: 0, stages: [{ to: 2, time: 400, sync: 0 }], loop: 0 });
-D.initOp = () => M.op ? M.op({}) : { type: 'OFF', wave: 0, pos: 0, ratio: 3, fine: 0, fixed: 0, hz: 440, level: 100, fb: 0, unison: 1, detune: 12, pan: 0, pw: 50, bend: 0, sample: 0, rrMode: 1, slice: -1, start: 0, rev: 0, keytrack: 1, vel: 50, cons: 100, breath: 10, table: 'SAW', posY: 64, posZ: 64, morph: D.newMorph(), damp: 50, snap: 50, choir: 1, harmony: 0, voiceType: 1, sub: 0, dens: 50, pmod: 0, partials: [], env: { a: 2, d: 400, s: 80, r: 300 } }; // (a model without M.op: the operator's first fields)
+D.initOp = () => M.op ? M.op({}) : { type: 'OFF', wave: 0, pos: 0, ratio: 3, fine: 0, fixed: 0, hz: 440, level: 100, fb: 0, unison: 1, detune: 12, pan: 0, pw: 50, bend: 0, sample: 0, rrMode: 1, slice: -1, start: 0, rev: 0, keytrack: 1, vel: 50, cons: 100, breath: 10, table: 'SAW', posY: 64, posZ: 64, morph: D.newMorph(), damp: 50, snap: 50, choir: 1, voiceType: 1, sub: 0, dens: 50, pmod: 0, partials: [], env: { a: 2, d: 400, s: 80, r: 300 } }; // (a model without M.op: the operator's first fields)
 // the algorithm as a patch with MANGLE chains plays it (section 30): each lifted operator a carrier of its own, out of the
 // modulation (it neither modulates nor is modulated); and with the patch (pt), a VOICE always
 // heard, wherever it sits (the engine's algoOf, Model.cpp)

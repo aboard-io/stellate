@@ -58,7 +58,7 @@ test('3 routes for every Singer destination',()=>{
   }
 });
 test('18 all cards including alternate choir',()=>{
-  const tr=solo(),p=patch('Bass, sung'); Object.assign(p.ops[0],{choir:2,mixed:1});
+  const tr=solo(),p=patch('Bass, sung'); Object.assign(p.ops[0],{choir:2,members:[{sings:1,voice:2},{sings:1,voice:5}]});
   assert.deepEqual(M.trackSingers({...tr,sounds:[{patch:p}]}),[0,2,5]);
 });
 test('18 Neuron selection and MIDI agree',()=>{

@@ -17,15 +17,15 @@ const VOCAL_WORDS = {
   country: 'vocal-country', cube: 'vocal-cube', cutoff: 'vocal-cutoff', 'cutoff-modulation': 'vocal-cutoff-modulation',
   decay: 'vocal-decay', delay: 'vocal-delay', delivery: 'vocal-delivery', depth: 'vocal-depth', detune: 'vocal-detune',
   drive: 'vocal-drive', ee: 'vocal-ee', effort: 'vocal-effort', eh: 'vocal-eh', envelope: 'vocal-envelope',
-  fifths: 'vocal-fifths', filter: 'vocal-filter', 'filter-envelope': 'vocal-filter-envelope', 'fine-tune': 'vocal-fine-tune',
-  flat: 'vocal-flat', glide: 'vocal-glide', grains: 'vocal-grains', group: 'vocal-group', harmony: 'vocal-harmony',
-  intimate: 'vocal-intimate', 'key-follow': 'vocal-key-follow', level: 'vocal-level', mixed: 'vocal-mixed',
+  filter: 'vocal-filter', 'filter-envelope': 'vocal-filter-envelope', 'fine-tune': 'vocal-fine-tune',
+  flat: 'vocal-flat', glide: 'vocal-glide', grains: 'vocal-grains', group: 'vocal-group', 
+  intimate: 'vocal-intimate', 'key-follow': 'vocal-key-follow', level: 'vocal-level', 
   neural: 'vocal-neural', octaves: 'vocal-octaves', oh: 'vocal-oh', oo: 'vocal-oo', pan: 'vocal-pan',
   phrasing: 'vocal-phrasing', pop: 'vocal-pop', rate: 'vocal-rate', release: 'vocal-release', resonance: 'vocal-resonance',
   ring: 'vocal-ring', rock: 'vocal-rock', same: 'vocal-same', singer: 'vocal-singer', singers: 'vocal-singers',
   soul: 'vocal-soul', sound: 'vocal-sound', spoken: 'vocal-spoken', spread: 'vocal-spread', style: 'vocal-style',
   sung: 'vocal-sung', sustain: 'vocal-sustain', timing: 'vocal-timing', tone: 'vocal-tone', touch: 'vocal-touch',
-  transpose: 'vocal-transpose', triad: 'vocal-triad', tube: 'vocal-tube', tuned: 'vocal-tuned', type: 'vocal-type',
+  transpose: 'vocal-transpose', tube: 'vocal-tube', tuned: 'vocal-tuned', type: 'vocal-type',
   unison: 'vocal-unison', vibrato: 'vocal-vibrato', voice: 'vocal-voice', voices: 'vocal-voices',
   'volume-envelope': 'vocal-volume-envelope', vowel: 'vocal-vowel', width: 'vocal-width', soprano: 'vocal-soprano',
   'mezzo-soprano': 'vocal-mezzo-soprano', contralto: 'vocal-contralto', tenor: 'vocal-tenor', baritone: 'vocal-baritone',
@@ -34,7 +34,7 @@ const VOCAL_WORDS = {
 /** @type {Record<string, string>} */
 const VOCAL_HELP = {
   engine: 'vocal-help-engine', type: 'vocal-help-type', singer: 'vocal-help-singer', singers: 'vocal-help-singers',
-  harmony: 'vocal-help-harmony', mixed: 'vocal-help-mixed', scatter: 'vocal-help-scatter', blend: 'vocal-help-blend',
+  scatter: 'vocal-help-scatter', blend: 'vocal-help-blend',
   stage: 'vocal-help-stage', detune: 'vocal-help-detune', phrasing: 'vocal-help-phrasing', style: 'vocal-help-style',
   cons: 'vocal-help-cons', effort: 'vocal-help-effort', breath: 'vocal-help-breath', vib: 'vocal-help-vib',
   vibrate: 'vocal-help-vibrate', vibdelay: 'vocal-help-vibdelay', vowel: 'vocal-help-vowel', ring: 'vocal-help-ring',
@@ -90,13 +90,9 @@ const settings = (tr, k) => {
   if (singer) voice(who, msg('vocal-voice'), 'singer', { choices: M.SINGERS.map((s, i) => [i, word(s.name)]) });
   else voice(who, msg('vocal-voice'), 'type', { choices: M.VOICE_TYPES.flatMap((_, i) => i < 5 || i === o?.voiceType
     ? [[i, msg(VOCAL_CHARS[i] || 'vocal-character-0')]] : []) });
-  if (tr.manyVoices?.how !== 'DOUBLE') voice(who, msg('vocal-singers'), 'singers', { max: singer ? 8 : 4 });
+  voice(who, msg('vocal-singers'), 'singers', { max: singer ? 8 : 4 });
   if (group) {
     const grp = msg('vocal-group');
-    if (tr.manyVoices?.how !== 'DOUBLE') {
-      voice(grp, msg('vocal-harmony'), 'harmony', { choices: options(['vocal-unison', 'vocal-octaves', 'vocal-fifths', 'vocal-triad', 'vocal-spread']) });
-      if (singer) voice(grp, msg('vocal-voices'), 'mixed', { choices: options(['vocal-same', 'vocal-mixed']) });
-    }
     voice(grp, msg('vocal-timing'), 'scatter', { max: singer ? 50 : 100 });
     voice(grp, msg('vocal-blend'), 'blend');
     voice(grp, msg('vocal-width'), 'stage', { max: singer ? 50 : 100 });
@@ -191,13 +187,6 @@ function phrase(g, /** @type {number} */ t) {
         .map(n => ({ ...n, s: n.s - first }));
     };
     take(solo, pattern);
-    const other = S().tracks[A.W.second(S(), t)];
-    if (other?.patterns[index]) {
-      const part = M.newTrack(1, { patch: other.patch, mode: other.mode, lang: other.lang, level: other.level });
-      take(part, other.patterns[index]);
-      sample.tracks.push(part);
-      sample.scenes[0].pats[1] = 0;
-    }
   } else {
     // the example lies in this singer's own range
     const who = M.SINGERS[M.singerOf(tr.patch)?.singer];
@@ -257,13 +246,6 @@ const path = d => svg(`<path d="${d}"/>`);
 const rangeIcon = (y, len = 5) => svg(
   `<path d="M4 6h16M4 12h16M4 18h16" opacity=".28" stroke-width="1.2"/>` +
   `<rect x="6" y="${y}" width="12" height="${len}" rx="2" fill="currentColor" stroke="none"/>`, 18, 18);
-const HARMONY_ICONS = [
-  'M5 12h14', // Unison
-  'M5 6h14M5 18h14', // Octaves
-  'M5 8h14M5 15h14', // Fifths
-  'M5 7h14M5 12h14M5 17h14', // Triad
-  'M5 5h14M5 12h14M5 19h14', // Spread
-];
 const STYLE_ICONS = [
   'M4 17c4-11 12-11 16 0', // Classical
   'M12 4v16M4 12h16M7 7l10 10M17 7L7 17', // Pop
@@ -282,15 +264,13 @@ const choiceIcon = (q, value) => {
     const D = W.S88D;
     return D?.filterIconSvg ? h('span', { class: 'vp-ico fb-ico', 'aria-hidden': 'true', html: D.filterIconSvg(value, 22, 16) }) : null;
   }
-  if (q.id === 'voice.singer') return rangeIcon([3.5, 6, 8.5, 11.5, 14, 16.5][value] ?? 10);
+  if (q.id === 'voice.singer') return W.S88DawChoir.face(value, 22);
   if (q.id === 'voice.type') {
     if (value < 4) return rangeIcon([16, 12, 8, 4][value] ?? 10);
     if (value === 4) return path('M5 6h14v12H5zM9 11h.01M15 11h.01M9 15h6'); // Robot
     if (value === 5) return path('M4 9q4-3 8 0t8 0M4 15q4-3 8 0t8 0'); // Whisper
     return null;
   }
-  if (q.id === 'voice.harmony') return HARMONY_ICONS[value] ? path(HARMONY_ICONS[value]) : null;
-  if (q.id === 'voice.mixed') return value ? svg('<path d="M5 7h6M13 17h6" stroke-width="2.4"/><path d="M5 17h6M13 7h6" opacity=".25" stroke-width="1.4"/>') : svg('<path d="M5 12h6M13 12h6" stroke-width="2.4"/>');
   if (q.id === 'voice.style') return STYLE_ICONS[value] ? path(STYLE_ICONS[value]) : null;
   return null;
 };
@@ -302,7 +282,7 @@ const ICON_MAP = {
   pan: 'sides', vel: 'touch', level: 'level', ring: 'breath', breath: 'breath', stage: 'wide',
   detune: 'apart', vib: 'depth', vibDelay: 'clock', scatter: 'clock', drive: 'drive', age: 'grit', glide: 'bend',
   fshape: 'edge', keytrack: 'edge', fenv: 'edge', vibRate: 'sweep', coarse: 'fork', fine: 'fork',
-  blend: 'people', harmony: 'people', mixed: 'people',
+  blend: 'people',
 };
 const cubeSvg = () => svg('<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/>', 16, 16);
 
@@ -437,9 +417,8 @@ const panel = (g, /** @type {number} */ t, besidePrimary = false) => {
     return h('div', { class: 'vp-stack', 'data-scroll': 'vocal.' + t + '.0' },
       !tract && engine, legacy,
       tract,
-      pickOf(by('voice.singer') || by('voice.type')),
+      !(isSinger && o.choir > 1) && pickOf(by('voice.singer') || by('voice.type')),
       pairGrid([
-        barOf(by('voice.singers')),
         barOf(by('voice.effort')),
         barOf(by('voice.cons')),
         barOf(by('voice.breath')),
@@ -458,6 +437,14 @@ const panel = (g, /** @type {number} */ t, besidePrimary = false) => {
         vibOpen && pairGrid([vibDepth, vibRate, vibDelay])]
       : pairGrid([vibDepth, vibRate, vibDelay]);
 
+    return h('div', { class: 'vp-stack', 'data-scroll': id },
+      pickOf(by('voice.style')),
+      pairGrid([barOf(by('voice.phrasing')), barOf(by('patch.value', 'glide'))]),
+      ...(Array.isArray(vibWidget) ? vibWidget : [vibWidget]));
+  };
+
+  // ---- The choir: who sings, what and how far apart
+  const choirBody = () => {
     const groupRows = bySection(msg('vocal-group'));
     const widthBar = barOf(by('voice.stage')), timeBar = barOf(by('voice.scatter'));
     const stgKey = 'stage:' + t, stgOpen = openStrips.has(stgKey);
@@ -470,14 +457,9 @@ const panel = (g, /** @type {number} */ t, besidePrimary = false) => {
     const splitBtn = groupRows.length > 0 && button('vocal.split.cube', [cubeSvg(), h('span', null, msg('voicelab-split-cube'))],
       msg('voicelab-split-cube-about'), () => openCube(true), { class: 'pl-b pl-q vl-split-btn' });
 
-    return h('div', { class: 'vp-stack', 'data-scroll': id },
-      pickOf(by('voice.style')),
-      pairGrid([barOf(by('voice.phrasing')), barOf(by('patch.value', 'glide'))]),
-      ...(Array.isArray(vibWidget) ? vibWidget : [vibWidget]),
-      groupRows.length > 0 && h('h4', { class: 'vl-subhead' }, msg('vocal-group')),
-      ...(groupRows.length > 0 ? (Array.isArray(stageWidget) ? stageWidget : [stageWidget]) : []),
-      groupRows.length > 0 && pickOf(by('voice.harmony')),
-      groupRows.length > 0 && pickOf(by('voice.mixed')),
+    return h('div', { class: 'vp-stack' },
+      W.S88DawChoir.body({ t, k, o, singer: isSinger, names: M.SINGERS.map(x => word(x.name)), act, button, done: heard => { if (heard) hear(); paint(); } }),
+      ...(groupRows.length > 0 ? stageWidget ? [stageWidget].flat() : [] : []),
       groupRows.length > 0 && pairGrid([barOf(by('voice.blend')), barOf(by('op.value', 'detune'))]),
       splitBtn);
   };
@@ -565,8 +547,8 @@ const panel = (g, /** @type {number} */ t, besidePrimary = false) => {
   const exprCard = { id: 'vocal.' + t + '.expr', name: msg('voicelab-card-expression'), cls: 'vp vl-card', icon: 'curve', sections: [{ w: [3, 3, 4], fits: true, body: expressionBody }] };
   const filterCard = { id: 'vocal.' + t + '.filter', name: msg('voicelab-card-filter'), cls: 'vp vl-card', icon: 'curve', sections: [{ w: [3, 3, 4], fits: true, body: filterBody }] };
   const outputCard = { id: 'vocal.' + t + '.out', name: msg('voicelab-card-output'), cls: 'vp vl-card', icon: 'volume', sections: [{ w: [3, 3, 4], fits: true, body: outputBody }] };
-  const [many, words] = W.S88DawLyrics(g, t, act);
-  return [firstCard, words, many, exprCard, filterCard, outputCard].filter(Boolean);
+  const choirCard = { id: 'vocal.' + t + '.choir', name: msg('choir-title'), cls: 'vp vl-card', icon: 'voice', sections: [{ w: [3, 3, 4], fits: true, body: choirBody }] };
+  return [firstCard, choirCard, ...W.S88DawLyrics(g, t, act), exprCard, filterCard, outputCard].filter(Boolean);
 };
 
 W.S88DawSinger = { panel, settings, argsFor, phrase, listen };

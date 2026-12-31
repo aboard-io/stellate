@@ -127,7 +127,7 @@ interface S88DefsApi {
   sampleValue(g: SampleGroup): string | number;
   keyRange(g: SampleGroup): string;
   /** a new operator's fields for the kinds M.op does not fill */
-  opDefaults: { table: string; morph: Morph | null; damp: number; snap: number; choir: number; harmony: number; voiceType: number; cons: number; breath: number };
+  opDefaults: { table: string; morph: Morph | null; damp: number; snap: number; choir: number; voiceType: number; cons: number; breath: number };
   newMorph(): Morph;
   initOp(): Operator;
   /** the algorithm as a patch with MANGLE chains plays it: layers lifted out, a VOICE always heard */

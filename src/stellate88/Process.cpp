@@ -504,6 +504,12 @@ double Engine::laneBar(double p16) const {
     return double(S.loop[0]) + (q < 0 ? q + len : q) / 16;
 }
 
+// the bar of the song that a time on the clock is in: the clock counts from where playing began, and a loop begins where it is set
+long Engine::songBar(double p16) const {
+    const double bar = mode == 1 && playing ? laneBar(p16) : -1;
+    return long(std::floor((bar >= 0 ? bar : p16 / 16) + 1e-9));
+}
+
 double Engine::songSteps(int t, double p16, double& wrap) const {
     const Song& S = cur->song;
     if (mode == 1) { // the song: its place in the loop of its bars
@@ -1311,7 +1317,7 @@ uint16_t Engine::fourthChord(const void* engine, double pos16, int& root) {
     const Engine& e = *static_cast<const Engine*>(engine);
     const Song& S = e.cur->song;
     long sceneBar = 0;
-    const int scene = S.scenes.empty() ? -1 : e.sceneFor(long(std::floor(pos16 / 16)), sceneBar);
+    const int scene = S.scenes.empty() ? -1 : e.sceneFor(e.songBar(pos16), sceneBar);
     if (scene < 0) return 0;
     const Chord ch = chordAt(S, scene, double(sceneBar) * 4 + std::fmod(pos16, 16.0) / 4); // (by the step, as a locked track's notes are: ui/os/doc/lock.js)
     if (ch.n <= 0) return 0;
@@ -1618,11 +1624,11 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     {
         long sceneBar = 0;
         const double p16 = std::max(0.0, clk.pos16);
-        const long bar = long(std::floor(p16 / 16));
+        const long bar = songBar(p16);
         const int scene = S.scenes.empty() ? -1 : sceneFor(bar, sceneBar);
         st.chordProg = st.chordIndex = -1;
         if (scene >= 0) {
-            const Chord ch = chordAt(S, scene, double(sceneBar) * 4 + std::floor(std::fmod(p16, 16.0) / 4), &st.chordIndex, &st.chordProg);
+            const Chord ch = chordAt(S, scene, double(sceneBar) * 4 + std::floor(std::fmod(p16, 16.0)) / 4, &st.chordIndex, &st.chordProg);
             if (ch.n > 0) {
                 auto half = [&](int k) { return S.oct != nullptr ? S.oct->half(k) : ((k % 12) + 12) % 12; }; // (what reads it chooses among half steps)
                 const int root = S.oct ? S.oct->home(ch.root) : ch.root;
