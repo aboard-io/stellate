@@ -56,7 +56,7 @@ function chords(s) {
       let b=((at-start)/4)%period, i=0;
       while (i+1<l.length && b>=l[i].beats-1e-9)
         b-=l[i++].beats;
-      const steps=Math.max(1,Math.ceil(4*(l[i].beats-b)-1e-9));
+      const steps=Math.max(1,Math.ceil(4*(l[i].beats-b-1e-9)));
       const to=l.length===1?end:Math.min(end,at+steps);
       put(at,to,l[i].pcs,home,ids[i],l[i].c);
       at=to;
@@ -133,7 +133,7 @@ const gridAt = (tr,at) => Math.round(at/division(tr))*division(tr);
 /** A pickup belongs to its grid bar, even just before beat one. */
 const attack = (anchor, at) => {
   const bar = Math.floor((anchor+1e-6)/16)*16;
-  return Math.max(bar,Math.min(bar+12,4*Math.floor(at/4+1e-6)));
+  return Math.max(bar,Math.min(bar+15,Math.floor(at+1e-6)));
 };
 
 // ======================================================================= FOLLOW: what a written key sounds as (Mangles.cpp, followTrack)
@@ -235,28 +235,28 @@ function group(hits,visit) {
   }
 }
 // The score reads sequentially, the roll asks for individual pitches.
-// Both use the same four beat lookups and one pass over a bar's attacks.
+// Both use the same sixteen lookups and one pass over a bar's attacks.
 function readBar(s,tr,t,r,bar,made,spans) {
   const {sc,a}=r, pat=tr.patterns[sc.pats[t]], div=division(tr);
-  const beats=[0,4,8,12].map(d=>mapping(s,tr,spanAt(spans,bar+d)));
+  const under=Array.from({length:16},(_,d)=>mapping(s,tr,spanAt(spans,bar+d)));
   const hits=[];
   if (pat) attacks(tr,pat,div,a,bar,bar+16,made,(x,pos,i)=>{
     const local=Math.round((pos-bar)/div);
     const time=f(local+f(f(offset(x))/100));
     strikes(x,pos,div,(step,j)=>{
-      const at=f(time+f(j/(x.r||1))), m=beats[Math.max(0,Math.min(3,Math.floor(at*div/4+1e-6)))];
+      const at=f(time+f(j/(x.r||1))), m=under[Math.max(0,Math.min(15,Math.floor(at*div+1e-6)))];
       hits.push({at,m,n:m.key(x.n),x,pos,i,step,j});
     },true);
   },s);
   const groups=new Map();
-  if (!beats.some(m=>m.turned)) return {hits,groups};
-  const {bass,low,hasBass}=lowest(s,sc), under=bass.has(tr)||!hasBass;
-  const carries=under && (bass.has(tr)||low===tr);
+  if (!under.some(m=>m.turned)) return {hits,groups};
+  const {bass,low,hasBass}=lowest(s,sc), lowSeat=bass.has(tr)||!hasBass;
+  const carries=lowSeat && (bass.has(tr)||low===tr);
   hits.sort((a,b)=>a.at-b.at||a.x.n-b.x.n);
   group(hits,(i,j,notes)=>{
     for (;i<j;i++) groups.set(hits[i].step,notes);
   });
-  return {hits,groups,under,carries};
+  return {hits,groups,under:lowSeat,carries};
 }
 function play(s,tr,t,r,from,to,made,spans,put) {
   for (let bar=Math.floor((from+1e-7)/16)*16;bar<to-1e-7;bar+=16) {

@@ -559,13 +559,19 @@ void progression(const MangleDef& m, const MangleCtx& c, NoteList& io) {
     case 0: // BLOCK: struck when the chord changes, held until it changes again
         if (song) {
             const double from = double(c.sceneBar) * 4;
-            const int all = std::min(16, int(std::lround(K * c.D))); // the bar's sixteenths
-            for (int q = 0; q < all; ++q) {
-                const Chord ch = written(from + q / 4.0);
-                if (!(q == 0 && c.sceneBar == 0) && sameChord(ch, written(from + (q - 1) / 4.0))) continue;
+            const auto at = [&](int q) { return q >= 0 && q < 16 ? c.under[q] : written(from + q / 4.0); };
+            for (int q = 0; q < 16; ++q) { // the bar's sixteenths
+                const Chord ch = at(q);
+                if (!(q == 0 && c.sceneBar == 0) && sameChord(ch, at(q - 1))) continue;
                 int span = 1; // sixteenths until it changes (looking ahead, a few bars at most)
-                while (span < 256 && sameChord(written(from + (q + span) / 4.0), ch)) ++span;
-                put(ch, float(q / c.D), float(span / c.D) - 0.25f, 0);
+                for (int was = -2; span < 256; ++span) { // (one entry of the chord track is one chord: it is compared once)
+                    int index = -1;
+                    const Chord then = chordAt(*c.song, c.scene, from + (q + span) / 4.0, &index);
+                    if ((index < 0 || index != was) && !sameChord(chordOn(*c.song, c.track, then), ch)) break;
+                    was = index;
+                }
+                const float len = float(span / c.D);
+                put(ch, float(q / c.D), std::max(len * 0.5f, len - 0.25f), 0);
             }
         } else if (((c.bar % bars) + bars) % bars == 0) put(chordAtT(0), 0, float(bars * K) - 0.25f, 0);
         break;
@@ -1651,7 +1657,8 @@ Json adoptFollow(const Json& in, bool each) {
                     const NoteEv& e = P.notes[ni];
                     if (e.s != int(k % P.len)) continue;
                     const long bars = long(std::floor(double(k) * D / 16 + 1e-9));
-                    const double beat = double(bars) * 4 + std::floor(std::fmod(double(k) * D, 16) + 1e-6) / 4;
+                    const double in = std::clamp(std::floor(std::fmod(double(k) * D, 16) + e.o / 100.0 * D + 1e-6), 0.0, 15.0); // (where it is struck, as buildBar reads it)
+                    const double beat = double(bars) * 4 + in / 4;
                     const int w = unfollowTrack(s, &tr, e.n, chordOn(s, &tr, chordAt(s, scene, beat)), home, FOLLOW_DEGREE);
                     if (w < 0) { one = false; break; }
                     auto it = want.find({ p, int(ni) });

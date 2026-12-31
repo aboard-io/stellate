@@ -4320,7 +4320,7 @@ function barsOfTrack(song, K, t, whole = false) {
       if (o + n.s >= steps) return;
       const abs = start + o + n.s, bar = Math.floor(abs / BN);
       let pitch = n.n;
-      if (follows && home) { const c = chordAtBeat(Math.floor((o + n.s) / BN * beatsPerBar * 4 + 1e-6) / 4); if (c) pitch = /** @type {{ follow: (n: number, ch: BandChordRoot, home: BandChordRoot) => number }} */ (ops).follow(n.n, chordRoot(c, song.key, song.scale), home); }   // (following: ops)
+      if (follows && home) { const q = (o + n.s) / BN * beatsPerBar * 4, c = chordAtBeat(Math.max(Math.floor(q / 16 + 1e-6) * 16, Math.floor(q + (/** @type {{ o?: number }} */ (n).o || 0) / 100 * beatsPerBar * 4 / BN + 1e-6)) / 4); if (c) pitch = /** @type {{ follow: (n: number, ch: BandChordRoot, home: BandChordRoot) => number }} */ (ops).follow(n.n, chordRoot(c, song.key, song.scale), home); }   // (following: ops)
       (out[bar] = out[bar] || []).push({ ...(whole ? n : {}), s: abs - bar * BN, n: pitch, l: n.l, v: n.v });
     });
   });
