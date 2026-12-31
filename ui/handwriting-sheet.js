@@ -970,11 +970,8 @@ function mount(el, host) {
     g.fillStyle = tone(.82);
     g.font = '700 10px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif';
     g.textAlign = 'right';
-    const keyTag = drums() ? 'DRUMS' : (k.to === 'free' ? 'FREE' : k.to === 'chord' ? 'CHORD' : k.to === 'semi' ? '12-TONE' : 'SCALE');
     const gridTag = k.rhythm ? (k.rhythm.name || 'RHYTHM').slice(0, 8) : (k.grid === 4 ? '1/4' : k.grid === 2 ? '1/8' : k.grid === 1 ? '1/16' : k.grid === 0.5 ? '1/32' : String(k.grid));
-    g.fillText(keyTag, left - 6, 15, left - 8);
-    g.fillStyle = tone(.58);
-    g.fillText(gridTag, left - 6, 31, left - 8);
+    if (left >= 60) g.fillText(gridTag, left - 6, 31, left - 36); // (beside the + in the corner; the label at the right says it too)
     g.restore();
 
     chordRects = [];
