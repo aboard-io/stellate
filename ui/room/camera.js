@@ -56,13 +56,15 @@ const gap = (a,b,p) => {
 function mount(t, v, angle, obstacles, room, dock) {
   // A foot can be closer to a wall than the swinging fork. Offset the
   // column on its shoe there, leaving the meshing ring where it was put.
-  const edgeX=(room?.w||4000)/2-12, edgeY=(room?.d||4000)/2-12;
+  const head=dock ? 1 : v('HEAD') || 1;
+  const clearance=12*head;
+  const edgeX=(room?.w||4000)/2-clearance, edgeY=(room?.d||4000)/2-clearance;
   const x=clamp(t.x,-edgeX,edgeX), y=clamp(t.y,-edgeY,edgeY);
   const face=t.turn*RAD, dx=(dock?.[0]??0)-x, dy=(dock?.[1]??0)-y;
   const yaw=dock ? Math.atan2(dy,dx) : face+angle('ROUND'), bend=dock ? 0 : angle('ELBOW');
   const pitch=dock ? 0 : clamp(angle('SHOULDER'),-55*RAD,55*RAD);
   const length=dock ? Math.hypot(dx,dy) : v('BOOM')+v('EXTEND');
-  const ceiling=(room?.h || 1800)-12;
+  const ceiling=(room?.h || 1800)-(dock ? 12 : 22*head);
   // Both weights slide with their loads. Outer load 2 kg, weight 5 kg;
   // the balanced assembly and elbow weigh 8 kg, shoulder stack 20 kg.
   // The telescopes retract together against a wall, including on the return side.
@@ -71,7 +73,7 @@ function mount(t, v, angle, obstacles, room, dock) {
     const r=length*scale/2, first=r*Math.cos(pitch), rise=r*Math.sin(pitch);
     const compact=r<.001, deck=compact ? 0 : dock ? 6 : 10;
     const base=dock ? 14 : 16;
-    const lift=compact ? 12 : dock ? 12 : 16;
+    const lift=12*head+(compact || dock ? 0 : 4);
     // When the second link folds over the first the levelling column
     // extends to keep its underside above the shoulder casting.
     const step=deck+Math.max(0,-rise);
@@ -92,7 +94,7 @@ function mount(t, v, angle, obstacles, room, dock) {
       if(o.slot===t.slot) continue;
       if(gap(tail,hinge,o)<o.r+5) up=Math.max(up,o.h+6-Math.min(h,hinge[2]));
       if(gap(trim,wrist,o)<o.r+5) up=Math.max(up,o.h+6-elbow[2]);
-      if(gap(eye,eye,o)<o.r+12) up=Math.max(up,o.h+2-wrist[2]);
+      if(gap(eye,eye,o)<o.r+clearance) up=Math.max(up,o.h+2-wrist[2]);
     }
     // A wall-height neighbour cannot be overflown. Retract instead.
     if(compact) up=Math.min(up,ceiling-eye[2]);
@@ -125,7 +127,7 @@ function mount(t, v, angle, obstacles, room, dock) {
     }
     feet.push(r);
   }
-  return {...q,feet};
+  return {...q,feet,head};
 }
 
 /** the Table of a song, to be asked where all is at a place in it (in sixteenths; null: nothing plays) */
@@ -274,12 +276,177 @@ function from(s, { bpm = 120, lfos = [], sways = [], routes = [] } = {}) {
     const told = { exact: true, pos, loose: [], things: Array.from({ length: size }, (_, i) => { const t = thing(i), d = t && kind(t).gear ? drive(t, pos) : [0, 0]; return [0, 0, 0, d[0], d[1] || 0.01]; }) }; // (never quite still: a long step then sets every wheel where it is, and does not lead it there)
     return { frame, secs: frame / FPS, pos, table, told, on: self, cameras: Object.fromEntries(cameras().map(t => [t.slot, { ...pose(t, pos), focus: value(t, 'FOCUS', pos), open: value(t, 'OPEN', pos) / 100, light: 2 ** value(t, 'LIGHT', pos) }])) };
   };
-  const self = { state: s, bpm, value, raw, moved, turned, joint, pose, middle, aimed, cameras, thing, spot, snapshot };
+  // Sample each driven axle independently so reversing a train or changing
+  // its reduction never makes the framing depend on the current song time.
+  /** @param {TableThing} t */
+  function sweep(t) {
+    const controls=moves.get(t.slot);
+    // Bound automation as well as toothed drives. A lane can jump and an
+    // LFO need not share a period with any of the input wheels.
+    const peak=id=>{
+      let n=X.value(t,id);
+      for(const [,key,list] of controls.lanes) if(key===id)
+        for(let i=1;i<list.length;i+=2) n=Math.max(n,list[i]);
+      for(const [,key,,amount] of controls.ways) if(key===id) n+=Math.abs(amount);
+      return X.meant(X.dial(kind(t),id),clamp(n,0,100));
+    };
+    const animated=moved(t);
+    const v=id=>animated.includes(id)?peak(id):value(t,id,null);
+    const angles=id=>{
+      const mid=v(id), shaft=v(id+'FROM');
+      if(animated.some(key=>key.startsWith(id))) {
+        const end=id==='SHOULDER'?55:180;
+        return Array.from({length:17},(_,i)=>(i/8-1)*end*RAD);
+      }
+      if(!trains[shaft ? shaft-1 : t.slot] || !v(id+'RATE')) return [mid*RAD];
+      const span=v(id+'ARC') || (id==='SHOULDER'?55:180);
+      const n=Math.ceil(span/15)*2;
+      return Array.from({length:n+1},(_,i)=>(mid-span+2*span*i/n)*RAD);
+    };
+    const base=place(t,0);
+    if(base.dock) return [base.rig];
+    const rounds=angles('ROUND'), elbows=angles('ELBOW'), lifts=angles('SHOULDER');
+    const rigs=[base.rig];
+    for(const ROUND of rounds) for(const ELBOW of elbows) for(const SHOULDER of lifts) {
+      rigs.push(mount(t,v,id=>id==='ROUND'?ROUND:id==='ELBOW'?ELBOW:SHOULDER,obstacles,s.room));
+    }
+    return rigs;
+  }
+  const self = { sweep, state: s, bpm, value, raw, moved, turned, joint, pose, middle, aimed, cameras, thing, spot, snapshot };
   return self;
 }
 
+// The finder swivels on a second joint above the fork. Coordinates here
+// are renderer order (x, height, y), in the head's or the Room's axes.
+/** @param {TableVec3} eye @param {TableVec3} viewer @param {number} head
+ * @param {TapeRoomInstance|null} room @param {boolean} big */
+function finder(eye,viewer,head,room,big,face=0) {
+  const d=sub(viewer,eye), range=Math.hypot(...d), flat=Math.hypot(d[0],d[2])||1;
+  const pixels=Math.min(400,(room?.state.w||800)*.62);
+  const scale=big ? Math.max(head*1.35,pixels*range/(16*(room?.state.unit||1000))) : head;
+  // Raise the screen in the viewer's plane. Even looking straight down,
+  // neither the head nor the weights can stand in front of its glass.
+  const rise=8*head+5.4*scale, a=Math.atan2(d[1],flat);
+  const back=rise*Math.sin(a)/flat;
+  /** @type {TableVec3} */
+  const centre=[eye[0]-back*d[0],eye[1]+rise*Math.cos(a),eye[2]-back*d[2]];
+  // A long arm can carry the selected finder past an edge. Swing its
+  // bracket inboard at the same depth, beside the fork if space is short.
+  if(big && room?.ray && room.state.unit>0) {
+    const {w,h,unit}=room.state, c=Math.cos(face), s=Math.sin(face);
+    const from=room.eye();
+    const [x,y,depth]=room.at([from[0]-c*d[0]+s*d[2],from[1]-d[1],from[2]-s*d[0]-c*d[2]]);
+    if(depth>0) {
+      const px=unit/depth, half=scale*px*10.6, top=64+half*.6;
+      const high=y-rise*px;
+      const side=high<top && w>h*1.2;
+      const offset=half+head*px*10;
+      const u=side ? x+(x+offset+half>w?-offset:offset) : x;
+      const ray=room.ray(clamp(u,half,w-half),clamp(side?y:high,top,h-half*.6));
+      const dx=ray.dir[0]*depth, dz=ray.dir[2]*depth;
+      centre[0]=viewer[0]+c*dx+s*dz;
+      centre[1]=viewer[1]+ray.dir[1]*depth;
+      centre[2]=viewer[2]+c*dz-s*dx;
+    }
+  }
+  const normal=sub(viewer,centre);
+  const turn=Math.atan2(-normal[0],normal[2]), roll=-Math.atan2(normal[1],Math.hypot(normal[0],normal[2]));
+  return {centre,scale,turn,roll};
+}
+
+/** @param {TableVec3} p @returns {TableVec3} */
+const swap=([x,y,z])=>[x,z,y];
+/** @param {TableThing} t @param {ReturnType<typeof mount>} rig */
+function feet(t,rig) {
+  return rig.feet.map((r,i)=>along([t.x,t.y,0],t.turn*RAD+TAU*i/3,r,1));
+}
+
+/** @param {TableState} s @param {TableThing} t @param {TapeRoomInstance} room */
+function guest(s,t,room) {
+  const live=Camera.live(), on=live?.on.thing(t.slot)?.kind==='camera'?live.on:from(s);
+  const {rig,yaw}=on.pose(t,live?.pos??0);
+  const {eye,shoulder,hinge,elbow,wrist,tail,trim,head}=rig;
+  const mid=swap(eye), screen=finder(mid,room.eye(),head,room,room.state.sel==='g'+t.slot);
+  /** @type {TableVec3[]} */
+  const hull=[...rig.nodes,...feet(t,rig),[t.x,t.y,0]];
+  /** @type {number[][]} */
+  const picks=[];
+  /** @param {TableVec3} a @param {TableVec3} b @param {number} r */
+  function rail(a,b,r) {
+    const n=Math.ceil(Math.hypot(...sub(a,b))/r)||1;
+    for(let i=0;i<=n;i++) picks.push([mix(a[0],b[0],i/n),mix(a[2],b[2],i/n),mix(a[1],b[1],i/n),r]);
+  }
+  for(const pad of feet(t,rig)) rail([t.x,t.y,1],pad,2);
+  for(const side of [-1,1]) {
+    const axis=yaw+side*Math.PI/2;
+    rail(along(eye,axis,8*head,eye[2]),along(eye,axis,8*head,eye[2]-9*head),1.6*head);
+  }
+  rail([t.x,t.y,1],[t.x,t.y,6],6);
+  rail([t.x,t.y,6],shoulder,2);
+  rail(tail,shoulder,2.5); rail(shoulder,hinge,2.5);
+  rail(hinge,elbow,2.5); rail(trim,wrist,2.5); rail(wrist,eye,2.5*head);
+  picks.push([...mid,7*head]);
+  for(const i of [-1,1]) for(const j of [-1,1]) for(const k of [-11,7])
+    hull.push([eye[0]+10*i*head,eye[1]+10*j*head,eye[2]+k*head]);
+  const {turn,roll,centre,scale}=screen;
+  for(let i=-3;i<=3;i++) for(let j=-2;j<=2;j++) {
+    const x=i*2.5*scale, y=j*2*scale, z=y*Math.sin(roll);
+    const p=[centre[0]+x*Math.cos(turn)-z*Math.sin(turn),centre[1]+y*Math.cos(roll),centre[2]+x*Math.sin(turn)+z*Math.cos(turn)];
+    if(Math.abs(i)===3 && Math.abs(j)===2) {
+      const u=i*2.875*scale,v=j*2.5625*scale,w=v*Math.sin(roll);
+      hull.push([centre[0]+u*Math.cos(turn)-w*Math.sin(turn),centre[2]+u*Math.sin(turn)+w*Math.cos(turn),centre[1]+v*Math.cos(roll)]);
+    }
+    picks.push([...p,1.65*scale]);
+  }
+  return {hull,picks,middle:[...mid,7*head],h:eye[2]+7*head};
+}
+
+/** Points in Table order. A stopped close-up is a single pose. All other
+ * views are fitted once to the travel, never to successive frames.
+ * @param {TableState} s @param {boolean} tall @param {number} [slot] @param {boolean} [playing] */
+function frame(s,tall,slot,playing=false) {
+  const cams=s.things.filter(t=>t.kind==='camera' && (slot==null || t.slot===slot));
+  const first=cams[0];
+  if(!first || (slot==null && !cams.some(t=>t.set.HEAD))) return null;
+  const live=Camera.live(), on=live?.on.thing(first.slot)?.kind==='camera'?live.on:from(s);
+  const p=on.pose(first,live?.pos??0);
+  if(slot!=null && !playing) {
+    // Three-quarter view from the lens side. Leave room above for the finder.
+    // Prefer the side with the tilt wheel. At a wall, turn round the
+    // lens to the other side instead of pushing the eye against the wall.
+    const face=Math.PI/2-p.yaw;
+    const [x,y]=p.eye, d=68*p.rig.head;
+    const space=a=>Math.min((s.room?.w||4000)/2-Math.abs(x+d*Math.sin(a)),
+      (s.room?.d||4000)/2-Math.abs(y+d*Math.cos(a)));
+    let yaw=face-1.04;
+    for(const a of [face+1.04,face-2,face+2]) if(space(yaw)<48 && space(a)>space(yaw)) yaw=a;
+    const h=p.rig.head;
+    /** @type {TableVec3[]} */
+    const pts=[];
+    for(const x of [-13,13]) for(const y of [-14,24]) {
+      pts.push([p.eye[0]+x*h*Math.cos(yaw),p.eye[1]-x*h*Math.sin(yaw),p.eye[2]+y*h]);
+    }
+    return {pts,yaw,pitch:.17};
+  }
+  const piano=p.on?.kind==='piano';
+  const yaw=piano ? (tall ? 0 : -.32) : tall ? (cams.length>1 ? 0 : .54) : -1.48;
+  /** @type {TableVec3[]} */
+  const pts=[];
+  for(const t of cams) {
+    const rigs=on.sweep(t);
+    pts.push(...feet(t,rigs[0]),[t.x,t.y,0]);
+    for(const rig of rigs) {
+      const {eye,head}=rig;
+      pts.push(...rig.nodes);
+      for(const i of [-1,1]) for(const j of [-1,1]) for(const k of [-12,20])
+        pts.push([eye[0]+i*11*head,eye[1]+j*11*head,eye[2]+k*head]);
+    }
+  }
+  return {pts,yaw,pitch:piano ? .25 : .31, reserve:playing};
+}
+
 let key = [], its = null;
-const Camera = root.S88RoomCamera = { FPS, frameAt, beatOf, lfo, lane, at, from, dice,
+const Camera = root.S88RoomCamera = { guest, frame, finder, FPS, frameAt, beatOf, lfo, lane, at, from, dice,
   /** what is being filmed, while it is: { on, pos, by: the camera whose picture it is } */ taking: null,
   /** the page's own song, as it stands now */
   live() {
@@ -303,7 +470,7 @@ const Camera = root.S88RoomCamera = { FPS, frameAt, beatOf, lfo, lane, at, from,
       const u=x-(live?o.x:0), w=y-(live?o.y:0);
       return [u*c+w*z,h,w*c-u*z];
     };
-    return {feet:rig.feet,shoulder:own(rig.shoulder),hinge:own(rig.hinge),elbow:own(rig.elbow),
+    return {face:a,head:rig.head,feet:rig.feet,shoulder:own(rig.shoulder),hinge:own(rig.hinge),elbow:own(rig.elbow),
       wrist:own(rig.wrist),eye:own(rig.eye),tail:own(rig.tail),trim:own(rig.trim),compact:rig.compact,round:rig.yaw-a,
       pitch:rig.pitch,bend:rig.bend,yaw:p ? p.yaw-a : t.v('PAN')*RAD,
       tilt:p?.tilt ?? t.v('TILT')*RAD,roll:p?.roll ?? t.v('ROLL')*RAD,

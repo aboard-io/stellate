@@ -1798,6 +1798,7 @@ interface TapeRoomGuest {
   end?(): void;
   headroom(): number;
   enclosure(): TableRoomBox | null | undefined;
+  crane?(tall: boolean): CameraFrame | null;
   all(): unknown[];
   spots(X: number, Z: number): number[];
   obstacles?(): RoomSafeObstacle[];
@@ -1855,6 +1856,7 @@ interface TapeRoomInstance {
   all(straight?: boolean): void;
   overview(): void;
   go(list: string[]): void;
+  crane(frame: CameraFrame, slowly?: boolean): void;
   near(pts: TableVec3[], yaw: number, pitch?: number, slowly?: boolean): void;
   about(spot: TableVec3 | null, x: number, y: number, factor: number): void;
   window(spec: { rect: [number, number, number, number]; at: TableVec3; yaw: number; pitch: number; wide: number } | null): void;

@@ -15,10 +15,13 @@ The object definition lives in `ui/table/things/camera`. The clip provider is `u
 
 In the Room open **Film**, add a camera and select it. The monitor on its bracket turns to the viewer. Selection enlarges the picture and adds frame lines and a centre cross. For another display, add a monitor, select the camera and press the monitor's name under **Adjust → Screen**. The display takes the same clip as a video track. The command is `videosynth.source slot=8 key="clip" value="camera:7"` for monitor 8 and camera 7.
 
-Move the blue controls on the machine or use Adjust. The two sections share the reach set by Arm and Extension. The shoulder raises the first section. The elbow swings the second around its own vertical axle. At zero reach the head sits in a fork above the post. Height sets the level position before the shoulder lifts it. The two sliding weights run at two fifths of their respective horizontal reaches. The outer stage carries the head and the inner stage carries that balanced assembly.
+For a close look at **Once round**, run `room.use track=0 preset="crane-once"`, then `room.look slot=7 at="near"`. The second command selects the camera. You can also use **Look** beside the camera in **Film**. With playback stopped, the Room frames the current head, lens and finder. Press Play to see the whole reach from one fixed viewpoint. Stop to inspect the head again.
+
+Move the blue controls on the machine or use Adjust. The two sections share the reach set by Arm and Extension. The shoulder raises the first section. The elbow swings the second around its own vertical axle. At zero reach the head sits in a fork above the post. Height sets the level position before the shoulder lifts it. The two sliding stacks of steel discs run at two fifths of their respective horizontal reaches. The outer stage carries the head and the inner stage carries that balanced assembly.
 
 | Dial addresses | Use |
 |---|---|
+| `HEAD` | Scale the fork, camera and monitor from 1× to 4×. The arm leaves clearance for the larger head. |
 | `HIGH BOOM EXTEND` | Set the column and telescopes in cm. Extension covers long journeys. |
 | `ROUND SHOULDER ELBOW` | Turn the foot, raise the arm, fold the arm. |
 | `AIM THROUGH PATH LAZY` | Choose a subject or free aim, dock at an eyepiece, follow travel, soften changes in aim. |
@@ -53,7 +56,7 @@ The other starts are `crane-once`, `crane-fall`, `crane-piano`, `crane-against` 
 2. **Render a viewpoint.** `room.render(snapshot, { eye, to, lens, up }, { fb, width, height })` in `ui/tape-room.js` uses the camera's visibility rules. It hides selection marks and draws glass through the same path as the main Room view.
 3. **Read a clip.** `S88RoomFilm.film('camera:3').shot(beat, w, h, playing)` in `ui/room/camera-film.js` returns a picture on a dedicated canvas even when the Room is closed.
 
-The Room samples the same pose at the audible song frame. The look converts the world joints to local parts. A separate up vector preserves roll even looking straight down. The optical centre is the wrist pivot. Every orientation of the head fits inside a 7 cm radius. The arm decks stay below this volume, including when fully folded. Service cables hang on standoffs beside the beams.
+The Room samples the same pose at the audible song frame. The look converts the world joints to local parts. A separate up vector preserves roll even looking straight down. The optical centre is the wrist pivot. Every orientation of the head fits inside a 7 cm radius at 1×. The clearance scales with Head size. The arm decks stay below this volume, including when fully folded. Service cables hang on standoffs beside the beams.
 
 The solver retracts both sections together at room boundaries. It tests the two rail segments and the wrist against circles enclosing nearby things and raises the column as needed. These tests use placed dimensions. Moving parts, other sweeping arms and thrown objects can still cross the path. The kaleidoscope uses a fixed optical dock. The flywheel samples recorded pulls, inertia, beat lock and braking at 100 Hz. A live pull has to be recorded to replay its coast on film.
 
@@ -69,4 +72,4 @@ The optics pass clips screens before asking `S88RoomFilm.preview(slot)` for a pi
 
 A camera filming a monitor reads the previous field. Cross-connected cameras all read the old map before the new pictures are published. Playback skips missed frames. A still or export rebuilds up to eight prior fields for repeatable feedback after a seek.
 
-Run `node tests/table/camera.test.mjs` for clearance, transmission, timing and preview checks. `node tests/camera.test.mjs` covers the original shots and automation.
+Run `node tests/room/mount.test.mjs --camera` to project the six starts on desktop and phone and check selection, the live finder and the fixed view during playback. Run `node tests/table/camera.test.mjs` for clearance, transmission, timing and preview checks. `node tests/camera.test.mjs` covers the original shots and automation.

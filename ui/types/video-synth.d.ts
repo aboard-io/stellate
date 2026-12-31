@@ -264,7 +264,14 @@ interface S88NewSchoolApi {
   sense(move: Record<string, unknown>, cv: S88NewSchoolClock, fallback: number): number;
 }
 
+interface CameraFrame {
+  reserve?: boolean;
+  pts: TableVec3[];
+  yaw: number;
+  pitch: number;
+}
 interface CameraStandPose {
+  face: number; head: number;
   feet: number[]; shoulder: TableVec3; hinge: TableVec3; elbow: TableVec3; wrist: TableVec3;
   eye: TableVec3; tail: TableVec3; trim: TableVec3; viewer: TableVec3 | null;
   round: number; pitch: number; bend: number; yaw: number; tilt: number; roll: number;
@@ -274,6 +281,9 @@ interface CameraStandPose {
 interface S88RoomCameraApi {
   FPS: number;
   frameAt(beat: number, bpm: number): number;
+  frame(s: TableState, tall: boolean, slot?: number, playing?: boolean): CameraFrame | null;
+  finder(eye: TableVec3, viewer: TableVec3, head: number, room: TapeRoomInstance | null, big: boolean, face?: number): {centre: TableVec3, turn: number, roll: number, scale: number};
+  guest(s: TableState, t: TableThing, room: TapeRoomInstance): {hull: TableVec3[], picks: number[][], middle: number[], h: number};
   stands(t: StandThingArg): CameraStandPose;
   live(): { on: { thing(slot: number): TableThing | undefined }; pos: number } | null;
   taking?: { pos: number; on: { bpm: number }; still?: boolean } | null;

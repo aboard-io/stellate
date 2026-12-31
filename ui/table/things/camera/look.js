@@ -17,7 +17,7 @@ function poses(t) {
 }
 /** @param {StandThingArg} t @returns {StandGripRaw[]} */
 function grips(t) {
-  const q=poses(t);
+  const q=poses(t), h=q.head;
   /** @type {TableVec3} */
   const across=[30,0,0];
   /** @type {TableVec3} */
@@ -28,10 +28,10 @@ function grips(t) {
     {dial:'SHOULDER',at:offset(q.shoulder,q.round,0,0,4),by:up},
     {dial:'ELBOW',at:offset(q.elbow,0,0,-3,0),by:across},
     {dial:'BOOM',at:q.wrist,by:up},
-    {dial:'PAN',at:offset(q.eye,0,0,-10,0),by:across},
-    {dial:'TILT',at:offset(q.eye,q.yaw,0,0,9),by:up},
-    {dial:'ROLL',at:offset(q.eye,q.yaw,-5*Math.cos(q.tilt),-5*Math.sin(q.tilt),0),by:across},
-    {dial:'LENS',at:offset(q.eye,q.yaw,4*Math.cos(q.tilt),4*Math.sin(q.tilt),0),by:up}
+    {dial:'PAN',at:offset(q.eye,0,0,-10*h,0),by:across},
+    {dial:'TILT',at:offset(q.eye,q.yaw,0,0,9*h),by:up},
+    {dial:'ROLL',at:offset(q.eye,q.yaw,-5*h*Math.cos(q.tilt),-5*h*Math.sin(q.tilt),0),by:across},
+    {dial:'LENS',at:offset(q.eye,q.yaw,4*h*Math.cos(q.tilt),4*h*Math.sin(q.tilt),0),by:up}
   ];
 }
 S88TableLook('camera',{
@@ -53,9 +53,9 @@ S88TableLook('camera',{
       bar:box(1,1,1,.09),
       pivot:ring(1.45,-1,1),
       pinion:join([K.gear(7,2.5,-.45,.45)],[ring(1.25,-.7,.7)],[box(.38,.26,1.4,.06),at(0,.74,1.62)]),
-      weight:join(...[-1,0,1].map(i=>[ring(3.3,i*1.6-.74,i*1.6+.74)])),
+      weight:join(...[-1,0,1].map(i=>[ring(2.45,i*.85-.365,i*.85+.365)])),
       cable:lathe([[.115,0],[.115,1]],9),
-      fork:join([box(17,1.1,2.4,.3),at(0,-9.2,0)],
+      fork:join([box(2.4,1.1,17,.3),at(0,-9.2,0)],
         ...[-8,8].map(z=>[box(2.5,9.6,1,.32),at(0,-4.4,z)])),
       body:join([box(6.2,5.3,5,.6),at(-2,0,0)],
         ...Array.from({length:7},(_,i)=>[box(.22,5.55,5.12,.09),at(-4.5+i*.42,0,0)])),
@@ -66,11 +66,11 @@ S88TableLook('camera',{
     };
   },
   draw(P,t) {
-    const q=poses(t), {shoulder,hinge,elbow,wrist,eye,round,yaw,tilt,roll}=q;
+    const q=poses(t), h=q.head, {shoulder,hinge,elbow,wrist,eye,round,yaw,tilt,roll}=q;
     /** @param {string} id */
     const blue=id=>t.taken===id?'white':'blue';
     /** @param {string} id @param {TableVec3} p @param {number} angle */
-    const gear=(id,p,angle)=>P.part('pinion','enamel',blue(id),{...at(p),turn:angle});
+    const gear=(id,p,angle,size=1)=>P.part('pinion','enamel',blue(id),{...at(p),turn:angle,size});
     /** @param {TableVec3} p @param {number} h @param {number} r */
     const post=(p,h,r)=>P.part('pole','springSteel',null,{...at(p),size:[r,h,r]});
     /** @param {TableVec3} a @param {TableVec3} b @param {number} w @param {string} [material] @param {string|null} [colour] */
@@ -91,8 +91,8 @@ S88TableLook('camera',{
       link(a,middle,outer?2.2:2.9,'enamel','black');
       link(middle,b,outer?1.7:2.3,'enamel',blue('BOOM'));
       const distance=Math.hypot(tail[0]-a[0],tail[2]-a[2]);
-      const stack=Math.min(outer ? .8 : 1.25,distance/6);
-      if(stack>.01) P.part('weight','castIron',null,{...at(tail),turn:angle,tip:half,size:stack});
+      const stack=Math.min(outer ? .74 : 1.12,distance/4);
+      if(stack>.01) P.part('weight','springSteel',null,{...at(tail),turn:angle,tip:half,size:stack});
       // The service loop runs beside each telescope on two standoffs.
       const wire=(/** @type {TableVec3} */ p)=>offset(p,angle,0,1,-4.2);
       link(a,wire(a),.42); link(b,wire(b),.42);
@@ -124,36 +124,32 @@ S88TableLook('camera',{
         P.part('pivot','brass',null,{roll:half,size:[1.45,3.5,1.45]});
         P.in({z:3.85,roll:half},()=>gear('SHOULDER',[0,0,0],-q.pitch));
       });
-      post(wrist,eye[1]-wrist[1]-9,1.22);
-      gear('PAN',offset(eye,0,0,-10.35,0),yaw);
+      post(wrist,eye[1]-wrist[1]-9*h,1.22*Math.sqrt(h));
+      gear('PAN',offset(eye,0,0,-10.35*h,0),yaw,h);
       P.in({...at(eye),turn:yaw},()=>{
-        P.part('fork','springSteel');
-        P.in({z:9,roll:half},()=>gear('TILT',[0,0,0],-tilt));
+        P.part('fork','springSteel',null,{size:h});
+        P.in({z:9*h,roll:half},()=>gear('TILT',[0,0,0],-tilt,h));
         P.in({tip:tilt},()=>{
-          for(const z of [-5.4,5.4]) P.part('pivot','brass',null,{z,roll:half,size:[.8,3.1,.8]});
-          P.in({x:-5.7,tip:-half},()=>gear('ROLL',[0,0,0],-roll));
+          for(const z of [-5.4,5.4]) P.part('pivot','brass',null,{z:z*h,roll:half,size:[.8*h,3.1*h,.8*h]});
+          P.in({x:-5.7*h,tip:-half},()=>gear('ROLL',[0,0,0],-roll,h));
           P.in({roll},()=>{
-            P.part('body','enamel','black');
-            P.part('barrel','springSteel');
-            P.part('focus','enamel',blue('LENS'));
-            P.part('glass','glass',[.12,.26,.33]);
+            P.part('body','enamel','black',{size:h});
+            P.part('barrel','springSteel',null,{size:h});
+            P.part('focus','enamel',blue('LENS'),{size:h});
+            P.part('glass','glass',[.12,.26,.33],{size:h});
           });
         });
       });
     }
     if(!P.optic || !(t.slot>=0)) return;
-    // A ball head on the near side of the column, also visible in other
-    // cameras. The larger finder is in the Room's depth pass, never on film.
-    const big=P.room?.state.sel==='g'+t.slot && !S88RoomCamera?.taking;
-    const pixels=Math.min(304,(P.room?.state.w||800)*.39);
-    const scale=big ? Math.max(1,Math.min(18,pixels/(16*Math.max(.1,t.px)))) : 1;
-    const high=Math.max(6*scale,shoulder[1]-12);
-    const viewer=q.viewer || t.eye;
-    const swivel=Math.atan2(-viewer[0],viewer[2]);
-    const centre=offset([0,high,0],swivel,8*scale+5,0,12);
-    const x=viewer[0]-centre[0],y=viewer[1]-centre[1],z=viewer[2]-centre[2];
-    if(!q.filming) link([shoulder[0],Math.min(high,shoulder[1]-3),shoulder[2]],centre,1.2);
-    P.in({...at(centre),turn:Math.atan2(-x,z),roll:-Math.atan2(y,Math.hypot(x,z))},()=>{
+    if(!S88RoomCamera) return;
+    const big=P.room?.state.sel==='g'+t.slot && !S88RoomCamera.taking;
+    const {centre,turn,roll:lean,scale}=S88RoomCamera.finder(eye,q.viewer||t.eye,h,P.room,big,q.face);
+    if(!q.filming) {
+      const shoe=offset(eye,yaw,0,0,-8*h), stud=offset(shoe,0,0,8*h,0);
+      link(shoe,stud,.72*h); link(stud,centre,.72*h);
+    }
+    P.in({...at(centre),turn,roll:lean},()=>{
       P.part('bezel','rubber','black',{size:[scale,scale,1]});
       P.in({z:.66},()=>P.optic('monitor',8*scale,4.5*scale,.1,t.slot,1,big?1:0));
     });

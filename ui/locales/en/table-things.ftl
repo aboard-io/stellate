@@ -758,6 +758,10 @@ tablething-camera-dial-open-hint = Wide open, only what is in focus is sharp.
 tablething-camera-dial-light-name = Exposure
 tablething-camera-dial-light-unit = stops
 tablething-camera-dial-light-hint = How light the film is.
+# Film camera — Head size: Scale the fork, camera and finder from tabletop to studio size.
+tablething-camera-dial-head-name = Head size
+tablething-camera-dial-head-unit = ×
+tablething-camera-dial-head-hint = Scale the fork, camera and finder from tabletop to studio size.
 tablething-camera-dial-extend-name = Extension
 tablething-camera-dial-extend-unit = cm
 tablething-camera-dial-extend-hint = Adds reach to both telescopic arms. The walls limit their travel.

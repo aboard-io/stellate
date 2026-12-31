@@ -36,9 +36,11 @@ thing camera v1
   control LIGHT "Exposure" linear -2 2 "stops" "How light the film is."
   main LENS
   group "Aim" AIM THROUGH PATH PAN TILT ROLL LAZY
-  group "Arm" HIGH BOOM EXTEND ROUND SHOULDER ELBOW GEARED
+  group "Arm" HEAD HIGH BOOM EXTEND ROUND SHOULDER ELBOW GEARED
   group "Lens" LENS FOCUS OPEN LIGHT
   visual
+  knob HEAD = 0
+  control HEAD "Head size" linear 1 4 "×" "Scale the fork, camera and finder from tabletop to studio size."
   knob EXTEND = 0
   control EXTEND "Extension" linear 0 2600 "cm" "Adds reach to both telescopic arms. The walls limit their travel."
   knob PATH = 0

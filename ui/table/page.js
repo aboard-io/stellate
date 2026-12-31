@@ -98,7 +98,12 @@ function mount(el, host) {
     if (id === 'room.listen') say(msg('tabletop-listen-tip'));
     if ((id === 'room.lay' || id === 'room.make') && typeof args.slot === 'number' && A.standBy(args.slot).some((/** @type {number} */ t) => (M.song.tracks[t]?.stands ?? -1) >= 0))
       say(msg('room-prepared'));
-    if (id === 'room.use') stand?.assemble?.(calm.matches);
+    if (id === 'room.use') {
+      stand?.assemble?.(calm.matches);
+      if (room && String(args.preset).startsWith('crane-')) {
+        sel=''; leaveClose(); follow(); room.all(true);
+      }
+    }
     soon();
     return r;
   };
@@ -303,7 +308,12 @@ function mount(el, host) {
     desk?.focus.clear();
     handTo(sl);
     nearTo = sl; inner = [null];
-    nearAt = sized(); stand.goNear(sl, slowly); nearD = room.state.goal?.d ?? room.state.view.d; soon(); return true;
+    const camera=T.at(table(),sl)?.kind==='camera';
+    if(camera) choose('g'+sl,true);
+    nearAt = sized(); stand.goNear(sl, slowly);
+    const view=room.state.goal || room.state.view;
+    nearD=view.d*(camera ? view.lens || 1 : 1);
+    soon(); return true;
   };
   const deeper = () => { if (!room) return; if (nearTo >= 0) inner.push(room.state.goal || { ...room.state.view }); else kept(); };
   const desk = root.S88RoomDesk;
@@ -1410,6 +1420,7 @@ function mount(el, host) {
   });
   watching.observe(canvas);
 
+  let cranePlaying=false;
   /** @param {number} ms */
   const frame = ms => {
     if (!live) return;
@@ -1420,6 +1431,11 @@ function mount(el, host) {
     if (!room || !stand || !inView || root.S88VideoPanel?.shown() || root.S88BenchPanel?.shown()) return;
     const secs = ms / 1000, dt = clamp(secs - t0, 0, 0.1); t0 = secs;
     const s = table(), n = /** @type {TableStatus | null | undefined} */ (M.status?.tabletop);
+    // Refit only at a transport transition, never on a moving frame.
+    const playing=!!A.playing();
+    if(playing!==cranePlaying && s && nearTo>=0 && !locked && T.at(s,nearTo)?.kind==='camera' && !hud?.isModal?.())
+      nearer(nearTo,true);
+    cranePlaying=playing;
     if (opens && typeof opens === 'object' && 'playerIds' in opens && opens.playerIds && s) {
       // (the song's players fill the picture, and the desk is one press of Whole room away)
       if (room.state.shown && !stand.assembling?.()) { const { playerIds } = opens; opens = false; if (!hud?.isModal?.() && playerIds.length > 1) room.go(playerIds); }
