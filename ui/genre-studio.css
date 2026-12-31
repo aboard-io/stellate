@@ -1,0 +1,22 @@
+.gs-atlas { height:100dvh; min-width:0; overflow:auto }
+.gs-editor.pl, .gs-landing.pl { min-height:100%; background:var(--pl-paper); color:var(--pl-ink); padding:calc(2 * var(--mod)); overflow:auto }
+.gs-landing.pl { display:grid; place-items:center; min-height:100dvh }
+.gs-landing > div { max-width:36rem; padding:calc(4 * var(--mod)); border-radius:12px; background:var(--pl-face); box-shadow:var(--pl-lift) }
+.gs-landing > div > div, .gs-editor header, .gs-editor aside { display:flex; gap:var(--mod); align-items:center; flex-wrap:wrap }
+.gs-landing > div > div { margin:24px 0 12px }
+.gs-editor header { position:sticky; top:0; padding:var(--mod); background:var(--pl-paper); z-index:2 }
+.gs-editor header select { height:var(--unit); max-width:100%; border-radius:var(--pl-r); font:inherit; background:var(--pl-face); color:inherit }
+.gs-editor header > div { flex:1 1 180px; max-width:280px }
+.gs-editor aside { justify-content:space-between; background:var(--pl-active); color:var(--pl-active-ink); padding:var(--mod) calc(2 * var(--mod)); border-radius:var(--pl-r) }
+.gs-editor article { --gs-accent:var(--pl-active-ink); min-width:0; background:var(--pl-face); border-radius:12px; padding:calc(2 * var(--mod)); margin-top:calc(2 * var(--mod)); box-shadow:var(--pl-lift) }
+.gs-editor article[data-part=drums] { --gs-accent:#9b3816 }
+.gs-editor h3 { margin:0 0 var(--mod); color:var(--gs-accent) }
+.gs-grid { overflow:auto; padding-bottom:var(--mod) }
+.gs-row { display:grid; grid-template-columns:90px repeat(16,minmax(42px,1fr)); gap:3px; margin:3px 0 }
+.gs-row b { display:flex; align-items:center; position:sticky; left:0; background:var(--pl-face); font-size:var(--said) }
+.gs-editor .gs-row [data-step] { appearance:none; text-align:center; padding:0; height:var(--unit); font:inherit; font-size:var(--said); border:0; border-radius:var(--pl-r); color:var(--pl-soft); background:var(--pl-ground); cursor:pointer }
+.gs-editor .gs-row :nth-child(4n+2) { background:var(--pl-well) }
+.gs-editor .gs-row :is([aria-pressed=true],select) { background:var(--gs-accent); color:white }
+.gs-editor .gs-row :disabled { opacity:.35; cursor:default }
+.gs-editor .gs-row .gs-now { box-shadow:inset 0 -5px #f2ae39 }
+.gs-editor .gs-settings { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:var(--mod) }

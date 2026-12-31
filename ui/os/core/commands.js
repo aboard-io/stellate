@@ -180,10 +180,10 @@ C.ctx = () => {
 // says what that is on its own screen (C.front({track, pattern, pad, op, section, notes}): only what it gives is changed), or
 // for one command alone (C.exec's o.at: put back after). With nothing given it tells what is in front now.
 /** @param {FrontPlace} [to] @returns {FrontState} */
-C.front = to => {
+const front = (to, select = true) => {
   const s = M.song, last = (/** @type {any[] | undefined} */ a) => Math.max(0, (a || []).length - 1), fit = (/** @type {any} */ v, /** @type {number} */ hi) => Math.max(0, Math.min(hi, v | 0));
   if (to) {
-    if (to.track != null) { const t = fit(to.track, last(s.tracks)); if (t !== U.track) { U.track = t; if (M.select) M.select(t); } }
+    if (to.track != null) { const t = fit(to.track, last(s.tracks)); if (t !== U.track) { U.track = t; if (select && M.select) M.select(t); } }
     const t = U.track, tr = s.tracks[t];
     if (to.pattern !== undefined) U.roll.pat = to.pattern == null || !tr?.patterns[to.pattern] ? null : { t, p: to.pattern | 0 };
     if (to.pad != null) U.pad = Math.max(0, to.pad | 0);
@@ -210,17 +210,20 @@ C.front = to => {
     ...(compId ? { comp: compId } : {}),
   };
 };
+C.front = front;
 /** a thing done with something else in front, and the front put back @template T @param {FrontPlace | undefined | null} place @param {() => T} f @returns {T} */
 const withFront = (place, f) => {
   if (!place) return f();
   const was = { track: U.track, pat: U.roll.pat, pad: U.pad, op: U.op, at: U.arrange.at, sel: U.roll.sel, key: U.roll.selKey, clip: U.audio?.clip };
-  C.front(place);
+  // Temporary command targets must not redirect the keyboard or MIDI input.
+  front(place, false);
   try { return f(); } finally {
     U.track = was.track; U.roll.pat = was.pat; U.pad = was.pad; U.op = was.op; U.arrange.at = was.at;
-    if (place.notes) { U.roll.sel = was.sel; U.roll.selKey = was.key; }
+    if (place.notes || place.track != null || place.pattern != null) { U.roll.sel = was.sel; U.roll.selKey = was.key; }
     if ((place.clip !== undefined || place.comp !== undefined) && U.audio && was.clip !== undefined) U.audio.clip = was.clip;
   }
 };
+C.withFront = withFront;
 /** @type {(f: any, ctx: CommandCtx, args: CommandArgs | undefined, d?: any) => any} */
 const call = (f, ctx, args, d) => typeof f === 'function' ? f(ctx, args || {}) : f === undefined ? d : f;
 C.tipOf = (id, args) => { const c = reg.get(id); if (!c) return ''; try { return call(c.tip, C.ctx(), args, '') + (c.keys && c.keys.length ? ' (' + c.keys.slice(0, 2).map(C.keyName).join(', ') + ')' : ''); } catch (e) { return typeof c.label === 'string' ? c.label : c.id; } };

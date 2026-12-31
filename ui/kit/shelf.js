@@ -45,7 +45,7 @@ const STUDIO = lists({
   'racks.labs': 'lab:stellate-85 lab:drone lab:machine-builder lab:handwriting',
   'studios.control': 'lab:controls',
   'studios.motion': 'lab:motion lab:frogs lab:tide lab:weather',
-  'studios.patterns': 'lab:shapes lab:life lab:purl lab:proof',
+  'studios.patterns': 'lab:genre-studio lab:shapes lab:life lab:purl lab:proof',
   'studios.beats': 'studio:acid studio:pulse studio:loss studio:perform-desk studio:dub-cartridge studio:synth-drop-lab',
   'studios.tunes': 'lab:subway studio:chord-compass studio:harmony-lab studio:tonnetz-lattice lab:chord-harp',
   'studios.tape': 'lab:third-copy lab:advance-notice lab:radiophonic lab:racks studio:grain-keys studio:tape-study studio:splice-study studio:grain-study studio:tool-tape-loop studio:tool-wow-and-flutter studio:tool-generation-loss studio:tool-grain-cloud studio:tool-echo-chamber studio:tool-plate',
@@ -163,7 +163,7 @@ const ICON = { 'song:acid-jam': 'studioAcid', 'song:acid-line': 'studioAcid', 's
   'lab:weather': 'fx:DELAYLAB',
   'lab:third-copy': 'noteCopy', 'lab:advance-notice': 'fx:VERBLAB',
   'lab:controls': 'grid16',
-  'lab:drone': 'studioOsc', 'lab:machine-builder': 'gear', 'lab:visuals': 'vidWaves', 'lab:motion': 'rx:BOUNCE', 'lab:shapes': 'rx:BOUNCE', 'lab:life': 'grid16', 'lab:subway': 'mixRoute', 'lab:racks': 'studioTape',
+  'lab:drone': 'studioOsc', 'lab:machine-builder': 'gear', 'lab:visuals': 'vidWaves', 'lab:motion': 'rx:BOUNCE', 'lab:genre-studio': 'studioAcid', 'lab:shapes': 'rx:BOUNCE', 'lab:life': 'grid16', 'lab:subway': 'mixRoute', 'lab:racks': 'studioTape',
   'learn:chords': 'chord', 'learn:form': 'pSong', 'course:harmony': 'mg:HARMONY', 'course:bass': 'mMONO', 'course:drums': 'mDRUMS', 'course:counterpoint': 'studioFux', 'tut:acid': 'studioAcid', 'tut:rock': 'mDRUMS', 'tut:minuet': 'piano', 'tut:mirror': 'flip', 'tut:return': 'loop',
   'aging:tape': 'studioTape', 'aging:film': 'filmFront', 'aging:disc': 'fx:FUZZLAB', 'aging:digital': 'fx:FUZZLAB', 'aging:machines': 'studioLoss', 'aging:motion': 'fx:MODLAB', 'aging:room': 'fx:VERBLAB',
   'studio:acoustics-strings': 'T_GUITAR', 'studio:acoustics-bowed': 'T_PHYS', 'studio:acoustics-winds': 'T_BRASS', 'studio:acoustics-struck': 'T_PIANO', 'studio:acoustics-formants': 'singer', 'studio:prod-gain': 'pMix', 'studio:prod-eq': 'eqBands', 'studio:prod-dynamics': 'fx:LIMITLAB', 'studio:prod-space': 'fx:VERBLAB', 'studio:prod-master': 'smartmix' };

@@ -128,7 +128,7 @@ interface CommandRange { min: number; max: number; def: any; step: number; opts:
 interface S88CApi {
   goals: GoalEngine;
   /** Live placements for either a custom instrument or Zoom Atlas. */
-  surface(options?: import('../lib/command-graph/index.js').CommandMapOptions | { goal: CreativeGoal }): import('../lib/command-graph/index.js').CommandMap;
+  surface(options?: import('../lib/command-graph/index.js').CommandMapOptions & { at?: { track: number; pattern: number } } | { goal: CreativeGoal }): import('../lib/command-graph/index.js').CommandMap;
   /** how a value reads on every surface */
   fmt: { pct(v: number): string; ms(v: number): string; db(v: number): string; signed(v: number): string; pan(v: number): string };
   reached: Map<string, number>;
@@ -162,6 +162,8 @@ interface S88CApi {
   hand: CommandHand;
   /** what is in front; with a place, that put in front first */
   front(to?: FrontPlace): FrontState;
+  /** Inspect a target synchronously without selecting it on the instrument. */
+  withFront<T>(place: FrontPlace | undefined, read: () => T): T;
   /** where in the song a command that sets one place writes: 'tracks.$t.level' (several where its arguments choose; none for the others) */
   placeOf(id: string): string[];
   /** the commands that put a value at a place, best first: [id, args, what must be in front] */
