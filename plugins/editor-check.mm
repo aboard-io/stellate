@@ -435,6 +435,8 @@ int main(int argc,char **argv) {
                 if(k/12==deck && (k%12==6 || k%12==7))
                     core.params[Grid::address(0,j)]->setValue(1);
             }
+            core.params[Grid::address(0,Grid::pan+deck)]->setValue(.25f);
+            CHECK(read().p[48+deck]==-50);
             CHECK(read().p[deck*12+6]==1 && read().p[deck*12+7]==1);
         }
         auto *deck=core.lab->active[0].get();

@@ -92,7 +92,7 @@ void Engine::seatRow(Row& row, int n, const std::function<std::pair<int, uint64_
     if (atOnce) for (auto& p : was) if (p) { p->proc.drop(true); p->key.drop(true); }
 }
 
-void Engine::seat(Song& S, bool atOnce) {
+void Engine::seat(Song& S, bool atOnce, bool opening) {
     const auto grid=[&](Row& row,InsertRow& r) {
         if (atOnce) { row.memory.reset(); row.transition.reset(); }
         if (r.size() && !row.transition) row.transition=std::make_shared<GridFade>();
@@ -103,6 +103,10 @@ void Engine::seat(Song& S, bool atOnce) {
     const auto rowOf = [&](int whose) -> Row& { return whose >= 0 ? rows.track[whose] : whose == ON_MASTER ? rows.master : whose <= ON_LOOP ? rows.loop[ON_LOOP - whose] : rows.group[-1 - whose]; };
     eachInsert(S, [&](InsertRow& r, int whose) {
         Row& row = rowOf(whose);
+        // A take belongs to one performance. Retire through Part before
+        // matching slots, including identical reloads and queued edits.
+        if (opening) for (auto& place : row)
+            if (place && place->proc.kind()==INS_LOOPLAB) place->proc.drop(atOnce);
         seatRow(row, r.size(), [&](int k) { return std::pair(insertKind(r[size_t(k)], S, sr), setTo(r[size_t(k)])); }, atOnce, whose > ON_LOOP);
         if (whose>ON_LOOP) grid(row,r);
         r.leaving = row.leaving;
@@ -348,7 +352,12 @@ void Engine::leaveOut(Song& S) {
             Need need=plan.need(maxBlock);
             if (!need.fits() && !heap::more(need.most(),need.piece)) {
                 leave({"effect","grid",""},need);
-                for (auto& slot:r) slot.type=INS_OFF;
+                for (auto& slot:r) {
+                    // An unavailable routing buffer must not retire a take.
+                    if (slot.type==INS_LOOPLAB && slot.at && slot.at->proc.kind()==INS_LOOPLAB)
+                        slot.on=0;
+                    else slot.type=INS_OFF;
+                }
                 r.order.clear();
                 return;
             }
@@ -372,14 +381,21 @@ void Engine::leaveOut(Song& S) {
         if constexpr (late<P>) lines += partNeed(p, kind);
         if constexpr (std::is_same_v<P, Part<RemixRing>>) ring += partNeed(p, kind);
     });
-    struct Ask { Need need; InsertSlot* slot; bool ring; LeftOut said; const drone::Unit* lab = nullptr; };
+    struct Ask { Need need; InsertSlot* slot; bool ring; LeftOut said; const drone::Unit* lab = nullptr; bool growth = false; };
     std::vector<Ask> asks;
     if (ring.bytes > 0) asks.push_back({ ring, nullptr, true, { "transitions", "", "" } });
     if (lines.bytes > 0) asks.push_back({ lines, nullptr, false, { "delays", "", "" } });
     const auto slot = [&](Part<InsertProc>& p, InsertSlot& s, int kind, const std::string& where) {
         if (s.type <= INS_OFF || s.type >= INS_COUNT) return;
+        s.loopLimited=false;
         const InsertProc* i = p.newest();
         if (p.kind() == kind && i != nullptr && i->madeFor(s, S)) return;
+        if (s.type == INS_LOOPLAB && p.kind() == kind && i && i->loopBytes()) {
+            auto need = insertNeed(s,S,sr);
+            need.bytes -= i->loopBytes();
+            asks.push_back({need,&s,false,{"loopLength","LOOPLAB",where},nullptr,true});
+            return;
+        }
         // (a table that is there already wants what is new on it, and no more)
         const tabletop::Unit* more = p.kind() == kind && i != nullptr && s.type == INS_USER && s.tabletop ? i->tabletopUnit() : nullptr;
         // (a Drone Lab that is there already wants its new effects' memory)
@@ -426,7 +442,8 @@ void Engine::leaveOut(Song& S) {
         Need with = all;
         with += a.need;
         if (with.fits()) { all = with; continue; }
-        if (a.lab && a.lab->had) a.slot->drone = a.lab->had; // (it plays on as it was, without what was put in)
+        if (a.growth) a.slot->loopLimited=true;
+        else if (a.lab && a.lab->had) a.slot->drone = a.lab->had; // (it plays on as it was, without what was put in)
         else if (a.slot != nullptr) { a.slot->type = INS_OFF; a.slot->net.reset(); a.slot->netLate = 0; }
         else (a.ring ? S.noRing : S.noDelays) = true;
         leave(a.said, a.need);
@@ -444,7 +461,7 @@ void Engine::makeParts(Song& S) {
         if (i == nullptr) return;
         i->provisionRing(s.type); // (a CHOPPER's, TAPE's or VINYL's)
         i->provisionPack(s.type);
-        i->provisionMicro(s, S);
+        if (!s.loopLimited) i->provisionMicro(s, S);
         i->provisionSteps(s);
         i->provisionTest(s.type);
     };

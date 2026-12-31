@@ -58,7 +58,7 @@ bool InsertProc::packed(int t) {
 // Is what the slot asks for made already? (Reckon.h: then it takes nothing more.) An effect's settings are not in it, only
 // what makes it another: a program, an impulse, a rack's cables, how early a shadow is
 bool InsertProc::madeFor(const InsertSlot& s, const Song& song) const {
-    if (s.type == INS_LOOPLAB) return looplab.load() != nullptr;
+    if (s.type == INS_LOOPLAB) return looplab.load() && looplab.load()->allocated() >= Looplab::chunks(sr,song);
     if (s.type == INS_NOTICE) return noticeMade != nullptr && noticeMade->madeFor() == notice::lead(s.p[notice::EARLY], song.bpm, sr);
     if (lab::blockOf(s.type)==lab::Block::drive) {
         auto f=fuzzMade.load();
@@ -138,6 +138,14 @@ void InsertProc::provisionSteps(const InsertSlot& s) {
     }
 }
 
+void InsertProc::loopPicture(LoopPicture& out) const {
+    if (auto* lab = looplab.load()) lab->picture(out);
+}
+size_t InsertProc::loopBytes() const {
+    auto* lab = looplab.load();
+    return lab ? 16*Looplab::pageBlock*lab->allocated() : 0;
+}
+
 void InsertProc::loopMeters(float* dst) const {
     if (auto* lab = looplab.load()) lab->meters(dst);
     else std::fill_n(dst,16,0.f);
@@ -146,7 +154,11 @@ void InsertProc::loopMeters(float* dst) const {
 InsertProc::~InsertProc() { delete looplab.load(); letGo(); delete net.exchange(nullptr); delete droneU.exchange(nullptr); delete tabletopU.exchange(nullptr); delete fourthU.exchange(nullptr); }
 
 void InsertProc::provisionMicro(InsertSlot& s, const Song& song) {
-    if (s.type == INS_LOOPLAB && !looplab.load()) looplab.store(new Looplab());
+    if (s.type == INS_LOOPLAB) {
+        const int n = Looplab::chunks(sr,song);
+        if (auto* lab = looplab.load()) lab->provision(n);
+        else looplab.store(new Looplab(n));
+    }
     if (s.type == INS_NOTICE) {
         s.netLate = notice::late(notice::lead(s.p[notice::EARLY], song.bpm, sr), sr);
         if (!noticeMade) { noticeMade = new AdvanceNotice(sr); noticeMade->provision(s, song.bpm); noticeStore.store(noticeMade); }

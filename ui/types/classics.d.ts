@@ -461,6 +461,7 @@ interface S88TypeApi {
 }
 
 interface S88TypedApi {
+  plain(text: string): string;
   read(spec: Record<string, unknown>, text: string, fmt: (v: number) => string): number;
   measure(text: string): { n: number | null; kind?: string; scale: number };
 }

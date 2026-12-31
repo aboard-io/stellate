@@ -2,15 +2,24 @@
 // fifteen strips. The slot ID is independent of both row order and cell.
 struct Grid {
     static constexpr int width=9, capacity=15, extra=42;
-    static int id(size_t k) { return k<capacity*width?k/width:(k-capacity*width)/extra; }
+    static constexpr int pan=width+extra, end=pan+4;
+    static int id(size_t k) {
+        if(k>=capacity*pan) return (k-capacity*pan)/4;
+        return k<capacity*width?k/width:(k-capacity*width)/extra;
+    }
     static int address(int slot,int j) {
+        if(j>=pan) return capacity*pan+slot*4+j-pan;
         return j<width?slot*width+j:capacity*width+slot*extra+j-width;
     }
-    static int count(int type) { return type==s88::INS_LOOPLAB?50:width; }
-    static int field(int j) { return j==8?8:j==9?6:j==10?7:j==50?157:j-2; }
+    static bool uses(int type,int j) {
+        if(j<width) return true;
+        return j==50 ? type==s88::INS_FUZZLAB : type==s88::INS_LOOPLAB;
+    }
+    static int field(int j) { return j>=pan?48+j-pan:j==8?8:j==9?6:j==10?7:j==50?157:j-2; }
     static int number(const Json &x,int i) {return x["slotId"].integer(i);}
     static float normalized(int type,int k,float v) {
         if(type!=s88::INS_LOOPLAB || k<0) return v/100;
+        if(k>=48) return (v+100)/200;
         switch(k%12) {
             case 0:return v/4;
             case 1:case 10:return (v-1)/63;
@@ -23,6 +32,7 @@ struct Grid {
     static float value(int type,int k,float raw,float x) {
         if(std::abs(std::clamp(normalized(type,k,raw),0.f,1.f)-x)<.0000006f) return raw;
         if(type!=s88::INS_LOOPLAB || k<0) return 100*x;
+        if(k>=48) return 200*x-100;
         switch(k%12) {
             case 0:return std::round(x*4);
             case 1:case 10:return 1+std::round(x*63);
@@ -32,7 +42,7 @@ struct Grid {
             default:return 100*x;
         }
     }
-    using Raw=std::array<float,width+extra>;
+    using Raw=std::array<float,end>;
     static Raw capture(const s88::InsertSlot &s) {
         Raw a{};
         a[0]=s.mix;
@@ -43,8 +53,8 @@ struct Grid {
         auto read=[&](int j){return value(s.type,field(j),raw[j],params[address(id,j)]->get());};
         s.mix=read(0);
         s.on=params[address(id,1)]->get()>=.5f;
-        for(int j=2;j<count(s.type);++j) s.p[field(j)]=read(j);
-        if(s.type==s88::INS_FUZZLAB) s.p[157]=read(50);
+        for(int j=2;j<(s.type==s88::INS_LOOPLAB?end:s.type==s88::INS_FUZZLAB?pan:width);++j)
+            if(uses(s.type,j)) s.p[field(j)]=read(j);
     }
 
     using Proc=std::unique_ptr<s88::InsertProc>;
@@ -52,14 +62,19 @@ struct Grid {
     // algorithm on the producer. Fuzz has one optional return buffer.
     struct Variants {
         std::vector<Proc> pool;
-        void make(s88::InsertSlot &s,const s88::Song &song,double hz) {
+        void make(s88::InsertSlot &s,s88::Song &song,double hz) {
             if(s.type==s88::INS_FUZZLAB) s.labReturn=true;
             auto add=[&] {
                 for(auto &p:pool) if(p->madeFor(s,song)) return;
                 auto &p=pool.emplace_back(std::make_unique<s88::InsertProc>());
                 p->prepare(hz,true,true,true);
                 p->provisionPack(s.type);
+                // The host can slow down after setup. Reserve the same
+                // 60 BPM capacity as the standalone Loop Lab.
+                const auto bpm=song.bpm;
+                if(s.type==s88::INS_LOOPLAB) song.bpm=60;
                 p->provisionMicro(s,song);
+                song.bpm=bpm;
                 p->provisionSteps(s);
                 p->atOnce();
             };

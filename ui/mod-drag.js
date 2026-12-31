@@ -29,13 +29,13 @@ const nameOfTrack = t => g.nice(M.song.tracks[t].name);
 function nameOf(to, place, e) {
   const own = e.closest('.rg-strip')?.parts, part = own && Object.values(own).find(p => placeOf(p) === place);
   const q = part || (place === placeOf(e) && !e.dataset.songY ? e : document.querySelector(`.rg[data-k="${CSS.escape(place)}"], .rg[data-song="${CSS.escape(place)}"]`));
-  return q?.getAttribute('aria-label') || g.nice(A.destLabel(to.id, to.t, true));
+  return q?.getAttribute?.('aria-label') || g.nice(A.destLabel(to.id, to.t, true));
 }
 /** what a control stands for, each a setting that a route can go to: [{ to, name, way, own }]. way: x, y or z where it has several.
  *  own: it is of the sound that is carried */
 function settings(e) {
   if (held.local) return held.local.settings(e);
-  if (e.closest('.ff-lab:has(.lab-waves)')) return [];
+  if (e.closest('.ff-lab:has(.lab-waves)') && !e.matches('.fs-grip')) return [];
   const { t, pad, src } = held, at = placeOf(e), mine = { t, pad: pad < 0 ? 0 : pad }, own = V.lfo(src);
   if (/\.cube$/.test(at)) return A.cubeDests(at).map(q => ({ to: q, way: q.axis.toLowerCase(), name: q.axis, own: q.t === t && q.pad === pad }));
   const [, of] = /^tracks\.(\d+)\./.exec(at) || [], theirs = of != null && +of !== t;
@@ -44,7 +44,7 @@ function settings(e) {
     const to = place && (V.at(place, theirs ? { t: +of, pad: g.U.pad } : mine) || theirs && V.at(place, { t: +of, pad: 0 }));
     // (an LFO does not move itself)
     if (!to || own >= 0 && to.t === t && to.pad === pad && to.id.startsWith('LFO ' + (own + 1))) continue;
-    out.push({ to, way, name: nameOf(to, place, e), own: to.t === t && to.pad === pad });
+    out.push({ to, way: e.dataset.reverse && way ? (way==='x'?'y':'x') : way, name: nameOf(to, place, e), own: to.t === t && to.pad === pad });
   }
   return out;
 }
@@ -155,7 +155,7 @@ function goOn(now) {
 let due = 0;
 const again = () => { if (!due) due = requestAnimationFrame(() => { due = 0; if (!held) return; mark(); if (!held.keys) look(held.x, held.y); }); };
 const watch = new MutationObserver(list => {
-  if (list.some(q => !q.target.closest?.('.mvtag, .mvways, .mvbar') && [...q.addedNodes].some(e => e.nodeType === 1 && !e.matches('s, u, .mvtag, .mvways')))) again();
+  if (list.some(q => !q.target.closest?.('.mvtag, .mvways, .mvbar, .fs-ink, .fs-live') && [...q.addedNodes].some(e => e.nodeType === 1 && !e.matches('s, u, .mvtag, .mvways')))) again();
 });
 
 // ======================================================================= taking up and letting go

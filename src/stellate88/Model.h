@@ -149,6 +149,12 @@ enum InsertType {
 #undef LAB
 
     INS_LOOPLAB, INS_COUNT };
+struct LoopPicture {
+    using Ring = std::array<uint16_t,192>;
+    Ring rings[4]{};
+    unsigned version[4]{};
+    float hot = 0;
+};
 inline bool isLab(int t) { return t >= INS_FUZZLAB && t < INS_LOOPLAB; }
 struct InsertSlot;
 namespace lab {
@@ -542,6 +548,7 @@ struct InsertSlot {
     int cell=-1;
     LabSend send;
                     int labRecall=0, labClock[4]{};
+                    bool loopLimited=false; // keep the current pages when a growth request fails
                     bool labReturn=false;
                     bool labBoth=false; // (a drone's: both rooms of a move are kept, LabSpace.h)
                     float mix = 100; int mode = 0; int on = 1;
@@ -625,7 +632,7 @@ private:
 inline float insertUnset(int type, int q) {
     if (type == INS_LOOPLAB) {
         constexpr float defaults[] = {0,16,0,40,100,75,0,0,0,0,16,0};
-        return defaults[q % 12];
+        return q >= 48 ? 0 : defaults[q % 12];
     }
     if (isLab(type)) return lab::start(type, q);
     constexpr float shadow[] = { 8, 55, 35, 50, 40, 50 };
@@ -637,7 +644,7 @@ inline float insertUnset(int type, int q) {
 int insertModes(int type);
 // how many of its settings an insert reads and routes move
 inline int insertKnobs(int type) { switch(type) {
-    case INS_LOOPLAB: return 48;
+    case INS_LOOPLAB: return 52;
 #define LAB(id,name,n,price,matrix,block) case INS_##id: return n;
 #include "LabRegistry.inc"
 #undef LAB

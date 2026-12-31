@@ -644,6 +644,14 @@ C.defs('mix', [
     label: () => /** @type {any} */ (window).S88L10n.t('labs-preset'), icon: 'save', tip: () => /** @type {any} */ (window).S88L10n.t('labs-recall'), writes: ['tracks', 'buses', 'mix', 'loss'],
     when: (c, a) => {
       const x = ins(c, a), spec = x && M.LABS[x.type];
+      if (x?.type==='LOOPLAB') {
+        const params=D.insertParams(x,c.s);
+        return a.type===x.type && trackOnly(a) && !a.rows && !a.labClock && a.ir==null &&
+          Array.isArray(a.p) && a.p.length===params.length && params.every((q,k)=>{
+            const v=a.p[k];
+            return Number.isFinite(v) && v>=(q.min??0) && v<=(q.max??100) && (!q.list || Number.isInteger(v));
+          });
+      }
       if(a.rows && (x?.type!=='BEATLAB' || a.rows.length>8 ||
         !a.rows.every((/** @type {unknown} */ r)=>typeof r==='string' && r.length<=480))) return false;
       if(a.ir!=null && (x?.type!=='VERBLAB' || a.ir.length>64)) return false;

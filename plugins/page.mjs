@@ -42,7 +42,7 @@ const PAGES = {
   effect: e => e.id==='effects-grid'?{css:[],js:['@track.js']}:({
     css: ['kit/hint.css','kit/fx-face.css','kit/fx-pictures.css','kit/lfo-shape.css','mod-bar.css'],
     js: [...SONG,'os/core/defs.js','os/core/micro-note.js','kit/icons.js','kit/hold.js','kit/hint.js',
-      'kit/fx-shapes.js','kit/fx-pictures.js','kit/widgets.js','kit/fx-labs.js','kit/fx-face.js','@lab.js'],
+      'kit/fx-shapes.js','kit/fx-pictures.js','kit/widgets.js','kit/fx-labs.js','kit/fx-face.js','kit/fx-compare.js','@lab.js'],
     after: ['kit/lfo-shape.js','mod-bar.js','mod-drag.js']
   }),
   west: () => ({ css: ['room.css', 'west-distributor.css'], js: ['model.js', 'kit/true-lamps.js', 'kit/sketch-paper.js', 'west-distributor-dsp.js', 'os/core/lab-store.js', 'os/core/lab-west.js', 'west-distributor.js', '@west.js'] }),
@@ -66,7 +66,7 @@ const PAGES = {
 /** @type {Record<string,string[]>} */
 const SPARE = { 'os/core/hosts.js': ['S88Chalk', 'S88.editsBetween', 'S88.songForEngine', 'S88SongSpl', 'S88Spl'], 'rack-whole.js': ['S88WestLab', 'S88Sheet', 'S88SynthbookLab', 'S88WestDistributor'],
   'os/core/rack-whole.js': ['S88Library.waveGroup'], 'kit/classic-drums.js': ['S88DrumBench.steps'],
-  'kit/controls.js': ['S88D.filterCurve', 'S88Library.waveGroup', 'S88ShapeBox.headed', 'S88Cube', 'S88.eqDb', 'S88.eqCurve'], 'rack-studio.js': ['S88SynthbookLab', 'S88FxFace.open', 'S88RackLabFace'], 'os/core/rack-tracks.js': ['S88Lab85'], 'kit/fx-face.js': ['S88App.destFor', 'S88App.routesTo', 'S88App.reachOf', 'S88App.keyChoices', 'S88App.keyIndex', 'S88App.insOps', 'S88App.editBy', 'S88Icons.getAttribute', 'S88.call', 'S88.insertUses', 'S88.mediaPuts', 'S88.songForEngine'] };
+  'kit/controls.js': ['S88D.filterCurve', 'S88Library.waveGroup', 'S88ShapeBox.headed', 'S88Cube', 'S88.eqDb', 'S88.eqCurve'], 'rack-studio.js': ['S88SynthbookLab', 'S88FxFace.open', 'S88RackLabFace'], 'os/core/rack-tracks.js': ['S88Lab85'], 'kit/fx-face.js': ['S88App.destFor', 'S88App.routesTo', 'S88App.reachOf', 'S88App.keyChoices', 'S88App.keyIndex', 'S88App.insOps', 'S88App.editBy', 'S88Icons.getAttribute', 'S88.call', 'S88.insertUses'], 'kit/fx-compare.js': ['S88.mediaPuts', 'S88.songForEngine'] };
 const bare = (/** @type {string} */ t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '');
 /** @param {string[]} js */
 function wants(js) {

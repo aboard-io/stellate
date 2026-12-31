@@ -33,6 +33,8 @@ To soften the top of a chord while keeping the low cut in place:
    The high notes grow softer. B stays in place.
 5. Drag A up to bring out the notes at the edge.
 
+Drag a wave onto A. Move sideways for cutoff or up for resonance, then let go. The point and the curve move together, even with the song stopped. The ring marks your setting.
+
 With the point selected, the left and right arrow keys move the cutoff. Up and down change resonance. Hold Shift for smaller steps. When two points meet, choose the letter below the picture. The arrows beside the letter change the order of the filters.
 
 ## Preset folders

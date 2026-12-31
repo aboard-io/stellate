@@ -974,6 +974,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Random numbers](../spl-evaluation.md#random-numbers), How a script runs
 - [Read an effect layout](../spl-modules.md#read-an-effect-layout), Modules
 - [Read the result](../model-recording.md#read-the-result), Model a recording
+- [Read the ring](../looplab.md#read-the-ring), Looplab
 - [Read the tone](../reference.md#read-the-tone), Finish the mix
 - [Reading a cube another way](../cubes.md#reading-a-cube-another-way), Wave cubes
 - [Reading a drawing](../effects.md#reading-a-drawing), The effect block
@@ -1069,6 +1070,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Session](ref-repl.md#session), REPL commands
 - [Set the filter](../acid.md#set-the-filter), An acid line
 - [Set the journey](../night-train.md#set-the-journey), Night train
+- [Set the length](../looplab.md#set-the-length), Looplab
 - [Set the levels of all tracks](../spl-cookbook.md#set-the-levels-of-all-tracks), Recipes
 - [Set the tempo source](../midi-setup.md#set-the-tempo-source), MIDI setup
 - [Set the tree](../tree.md#set-the-tree), A tree in four seasons

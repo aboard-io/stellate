@@ -415,7 +415,8 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
         newest.store(s->serial, std::memory_order_release); // (first: the audio thread takes up no part until this song is the one it plays)
         if (cur != nullptr && (cur->song.name != s->song.name || cur->song.seed != s->song.seed)) remixAsked = 0; // (another song)
         const bool atOnce = ONE_THREAD && !s->atBar && (cur == nullptr || cur->performance != s->performance || !playing || cur->song.name != s->song.name || cur->song.seed != s->song.seed);
-        seat(s->song, atOnce);      // (Parts.cpp)
+        seat(s->song, atOnce, seatedPerformance != s->performance);
+        seatedPerformance = s->performance;
         dropParts(s->song, atOnce);
         left_.clear();
         coming_ = s->coming.fits() ? s->coming : Need(); // (if not even they fit, the notes have what there is)

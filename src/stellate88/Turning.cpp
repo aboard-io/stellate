@@ -111,7 +111,7 @@ float* turnPlace(Song& s, const TurnKey& k) {
 // those that move how late the effect is: every way through the desk is measured again for each of its values
 bool knobSteps(int type, int q) {
     if (type == INS_LOOPLAB) {
-        if (q < 0 || q >= insertKnobs(type)) return false;
+        if (q < 0 || q >= 48) return false;
         const int field = q % 12;
         return field == 0 || field == 2 || field == 6 || field == 7 || field == 8 || field == 11;
     }

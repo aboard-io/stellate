@@ -18,9 +18,10 @@ export const F = ctx.S88MachineBuilder, H = ctx.S88Hosts, M = ctx.S88, O = ctx.S
 const dir = process.env.S88_ENGINE_DIR ? resolve(root, process.env.S88_ENGINE_DIR) : ui(''), S88Engine = require(join(dir, 's88engine.js')), wasmBinary = readFileSync(join(dir, 's88engine.wasm'));
 export const SR = 48000, N = 128;
 
-export async function engine(song, rate = SR) {
+export async function engine(song, rate = SR, heapLimit = 0) {
   const m = await S88Engine({ wasmBinary, print() {}, printErr() {} });
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
+  if (heapLimit) m._s88_heap_top(heapLimit);
   m._s88_init(rate, N);
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)), r = m.UTF8ToString(m._s88_call(a, b)); m._free(a); m._free(b); return JSON.parse(r); };
   const render = secs => {
@@ -29,6 +30,6 @@ export async function engine(song, rate = SR) {
     return { L, R };
   };
   assert.equal(call('setSong', JSON.stringify(song)), true); call('transport', { mode: 'PATTERN' });
-  return { call, render, status: () => JSON.parse(m.UTF8ToString(m._s88_status(0))) };
+  return { call, render, used: () => m._s88_heap(1), status: () => JSON.parse(m.UTF8ToString(m._s88_status(0))) };
 }
 export const level = ({ L, R }) => { let s = 0; for (let i = 0; i < L.length; ++i) s += L[i] ** 2 + R[i] ** 2; return 10 * Math.log10(s / (2 * L.length) + 1e-12); };

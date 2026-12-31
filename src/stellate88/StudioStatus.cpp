@@ -318,6 +318,22 @@ template <class Out> void Studio::tell(Out& o) const {
             for (int j = 0; j < now.count; ++j) nth(",", now.p[j], 10);
             o += ']';
         }
+        // Keep the fixed-size insert row intact. The status packet sends
+        // only changed 16-word spans of the stereo peak envelopes.
+        o += "],\"loopPictures\":[";
+        bool firstPicture = true;
+        for (int i=0;i<s.insertNowCount;++i) {
+            const auto& now = s.insertNow[i];
+            if (!now.loop || now.track < 0) continue;
+            field(firstPicture ? "[" : ",[", now.track); more(now.slot);
+            firstPicture = false;
+            nth(",",now.picture.hot,1000);
+            for (int k=0;k<4;++k) {
+                more(now.picture.version[k]);
+                list(",",now.picture.rings[k].data(),192);
+            }
+            o += ']';
+        }
         o += "],\"userLevels\":[";
         const char* comma = "";
         for (int t = 0; t < nt; ++t) for (int k = 0; k < eng->insertCount(t); ++k) {

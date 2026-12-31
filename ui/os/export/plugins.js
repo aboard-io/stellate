@@ -457,7 +457,7 @@ function plan(source,opts) {
             if(!deck) continue;
             table=deck[3];
           } else if(k>=6 && k!==8 && !(cell.type==='FUZZLAB'&&k===157)) continue;
-          value=Number(k>=0 ? cell.p?.[k]:cell[key.replace(/^\d+\./,'')]);
+          value=Number(k>=0 ? cell.p?.[k]??(cell.type==='LOOPLAB' && k>=48?0:undefined):cell[key.replace(/^\d+\./,'')]);
         }
         else value=Number(key==='decay'?track.decay:track.patch?.[key==='cutoff'?'cut':key==='env'?'fenv':key]);
         if (!Number.isFinite(value)) continue;

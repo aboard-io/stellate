@@ -320,7 +320,7 @@ struct Status {
     // ---- the DSP-88 (section 3.1, 22.8): its load (cycles a sample), the inserts it could not load
     int dspLoad = 0, dspBypassed = 0;
     // The positions actually sent to watched, modulated inserts, one row per watched place.
-    struct InsertNow { int track, slot, count; float mix, p[insertCapacity + 16]; } insertNow[8] = {};
+    struct InsertNow { LoopPicture picture; bool loop; int track, slot, count; float mix, p[insertCapacity + 16]; } insertNow[8] = {};
     int insertNowCount = 0;
     // ---- PDC (section 69): each track's latency through its pads and inserts (samples), each bus's (its latest
     // track's and its own inserts'), the delay the PDC adds to the output now (0 when off), and whether it is on
@@ -1084,7 +1084,8 @@ private:
         InsertRow::Departures leaving; // also needed by a second edit during a fade
     };
     struct Rows { Row track[numTracks], group[numBuses], loop[numLoops], master, pad[numTracks][maxPads]; } rows;
-    void seat(Song& S, bool atOnce);
+    unsigned seatedPerformance = 0; // producer's latest row, even before adoption
+    void seat(Song& S, bool atOnce, bool opening = false);
     ExternalHostSlot* outsideOf(const InsertSlot& s) const;
     ExternalHostSlot* instrumentOf(int t) const;
     void publishExternal(ExternalSlot& place, std::shared_ptr<ExternalHostSlot> slot);

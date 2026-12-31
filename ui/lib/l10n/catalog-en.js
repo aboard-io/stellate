@@ -16874,6 +16874,7 @@ snap-sixteenth = 1/16
 snap-off = Off
 snap-of = Snap: { $to }
 snap-fit-about = Show the whole song
+left-loop-length = Not enough memory for longer loops on { $where }. Your takes are safe. Try a shorter length.
 left-effect = There is no memory left for { $what } on { $where }. The song plays without it.
 left-send = There is no memory left for { $what }. The song plays without it.
 left-instrument = There is no memory left for the instrument on { $where }. It is silent.
@@ -17275,12 +17276,25 @@ seq-print-tip = Write one pass to a new pattern and keep playing the original.
 seq-print-full = There is no space for another pattern of this length.
 seq-rotate = Rotate
 looplab-title = Looplab
-looplab-intro = All four loops record the audio at this point in the track. Takes are live for this session. The song saves the settings.
+looplab-intro = Each ring shows a take from this track, left outside and right inside. The song saves settings. Takes last for this session.
 looplab-together = Record empty loops
 looplab-stop = Stop loops
 looplab-track = Track
 looplab-select = Loop { $letter }
 looplab-length = Length
+looplab-pan = Pan
+looplab-lock = Clear the take to change its length.
+looplab-limit = At this tempo, up to { $n } steps fit.
+looplab-bars = { $n ->
+    [one] 1 bar
+   *[other] { $n } bars
+    }
+looplab-beats = { $n ->
+    [one] 1 beat
+   *[other] { $n } beats
+    }
+fxface-lowered = Lowered { $name } by { $db } dB.
+looplab-levels = all four levels
 looplab-steps = { $n ->
     [one] 1 step
    *[other] { $n } steps
@@ -17320,6 +17334,8 @@ looplab-period = Dip period
 labs-hear-loop-add = Capture and repeat this track on four independent loops.
 labs-hear-loop-track = Choose the track whose loops you want to hear and edit.
 labs-hear-loop-select = Shape this loop while the others keep playing.
+labs-hear-lower = Lower the output to prevent clipping.
+labs-hear-loop-pan = Move this loop left or right.
 labs-hear-loop-level = Raise or lower this loop in the mix.
 labs-hear-loop-take = Record this track at the next bar and repeat the take.
 labs-hear-loop-cancel = Cancel the next recording before it starts.
@@ -17335,7 +17351,7 @@ labs-hear-loop-undo = Hear the loop as it sounded before the last overdub.
 labs-hear-loop-reset = Return to the first recording without wear or added layers.
 labs-hear-loop-clear = Press twice to erase this take and silence the loop.
 labs-hear-loop-confirm = Press again to erase this take and silence the loop.
-labs-hear-loop-length = Set how many sixteenth notes repeat, up to the recording limit.
+labs-hear-loop-length = Drag the ring by beats or hold Shift for single steps.
 labs-hear-loop-clean = Repeat the take without changing its tone.
 labs-hear-loop-digital = Hear quiet details break into steps as the resolution drops.
 labs-hear-loop-tape = Soften the highs and let the pitch drift on each pass.

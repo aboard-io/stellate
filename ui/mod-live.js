@@ -1,5 +1,5 @@
-// WHAT MOVES A SOUND, SEEN MOVING. An LFO runs in its chip and on its line, and what it moves has a second mark: where the setting is at
-// this moment, on a band that says how far it can be taken. What the hand set stays as it is.
+// WHAT MOVES A SOUND, SEEN MOVING. An LFO runs in its chip and on its line, and a shape and its handles follow it.
+// A ring marks the setting, a line its reach. Numbers always show the setting.
 //
 // Where the numbers come from. While a note of a track sounds, the engine says some thirty times a second where each LFO of its newest
 // voice is and what it gives (M.status.lfoNow), where the filter and the cube are read, and what the effects have. Between two of those the
@@ -25,27 +25,40 @@ const BEAT = 30;
 const REST = 30000, LATE = 250; // ms: with nothing to see it for, the page rests; and a report older than this is no report
 const still = W.matchMedia('(prefers-reduced-motion: reduce)');
 let g = null, marks = [], due = 0, last = 0, hand = 0, dirty = true, was = '';
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, f) => a + (b - a) * f;
+/** @param {number} v @param {number} a @param {number} b */
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+/** @param {number} a @param {number} b @param {number} f */
+const mix = (a, b, f) => a + (b - a) * f;
 
 // ======================================================================= the four LFOs of each sound
 /** two reports, the newer last: { st, at } */
-let older = null, newer = null;
+/** @typedef {{of:EngineStatus,at:number,st:ReturnType<typeof snapshot>}} Report */
+/** @type {Report|null} */ let older=null;
+/** @type {Report|null} */ let newer=null;
+/** @param {EngineStatus} s */
+function snapshot(s) {
+  return {pool:s.pool,eq:s.eq,transport:s.transport,lfoNow:s.lfoNow,filtPos:s.filtPos,mix:{insertNow:s.mix?.insertNow}};
+}
+/** @param {number} now */
 function hear(now) {
   const s = M.status;
   // (what is read here is kept as it was: a member that changes later is another object, ui/status.js)
-  if (s && s !== newer?.of) { older = newer; newer = { of: s, at: now, st: { pool: s.pool, lfoNow: s.lfoNow, filtPos: s.filtPos, mix: { insertNow: s.mix?.insertNow } } }; }
+  if (s && s !== newer?.of) { older = newer; newer = { of: s, at: now, st:snapshot(s) }; }
 }
 /** the engine is telling: one that has gone to sleep leaves its last report behind */
-const tells = now => !!newer && now - newer.at < LATE;
+const tells = (/** @type {number} */ now) => !!newer && now - newer.at < LATE;
 /** a track has a voice that sounds. (A report keeps what the last voice had, after it) */
-const alive = (st, t) => st.pool?.[t] > 0;
+/** @param {Report['st']} st @param {number} t */
+const alive = (st, t) => (st.pool?.[t]??0)>0;
 /** what a report says, between it and the one before. read(status): numbers, or null */
+/** @template T @param {number} now @param {(st:Report['st'])=>T} read */
 function between(now, read) {
-  if (!tells(now)) return null;
+  if (!newer || !tells(now)) return null;
   const b = read(newer.st), a = older && read(older.st);
   if (!b) return null;
-  const f = a ? clamp((now - newer.at) / clamp(newer.at - older.at, 16, 100), 0, 1) : 1;
-  return { a: a || b, b, f, gap: a ? newer.at - older.at : 0 };
+  const gap=a && older ? newer.at-older.at : 0;
+  const f=gap && gap<LATE ? clamp((now-newer.at)/clamp(gap,16,100),0,1) : 1;
+  return {a:a||b,b,f,gap};
 }
 // (chance has no shape of its own: what it gave last is kept, so many times a turn, to be drawn)
 const RANDOM = new Set([6, 7, 12]), HISTORY = 24, OFTEN = 8;
@@ -56,32 +69,27 @@ function speed(l) {
   const bpm = Number(M.song.bpm) || 120;
   return l.div ? bpm / 60 / M._internal.LFO_DIV_BEATS[l.div] : 0.02 * 2 ** (clamp(l.rate, Math.min(0, l.rate), 127) / 127 * 12);
 }
-/** what an LFO's shape gives at a place in its turn, from -1 to 1. held: the two throws a random one goes between */
-function shape(l, p, held) {
-  const s = l.shape | 0, [a, b] = held, slow = (l.glide || 0) / 100;
-  if (s === 6) return b;
-  if (s === 7) return mix(a, b, p * p * (3 - 2 * p));
-  if (s === 12) return slow > 0 && p < slow ? mix(a, b, p / slow) : b;
-  return M.lfoShapeAt(s, p || 0.0001, l) || 0;
-}
 /** the LFOs of a sound at NOW, once a frame */
+/** @param {number} t @param {number} pad @param {number} now */
 function sound(t, pad, now) {
   const key = t + '.' + pad, p = V.sound({ t, pad });
   let s = sounds.get(key);
   // (another track that has come to this place has not been where this one was)
   const name = M.song.tracks[t]?.name;
-  if (!s || s.name !== name) sounds.set(key, s = { name, at: now, l: [0, 1, 2, 3].map(() => ({ phase: 0, value: 0, held: [0.4, -0.5], past: new Array(HISTORY).fill(0), step: 0 })) });
+  if (!s || s.name !== name) sounds.set(key, s = { name, at: now, l: [0, 1, 2, 3].map(() => ({ phase: 0, value: 0, lfoHold:[-0.5,0,0.4,0],lfoPh:[0], past: new Array(HISTORY).fill(0), step: 0 })) });
   const routes = M.song.tracks[t]?.mode === 4 ? null : p?.mod;
   if (s.at === now && s.made && routes === s.routes) return s.l;
   if (!s.made || routes !== s.routes) {
     s.routes = routes;
     s.used = V.LFOS.map(src => routes?.some(r => V.uses(r, src)));
   }
-  const dt = clamp(now - s.at, 0, 200) / 1000, told = pad < 0 && between(now, st => alive(st, t) && st.lfoNow?.[t]);
+  const dt = Math.max(0,now - s.at) / 1000, told = pad < 0 && between(now, st => alive(st, t) && st.lfoNow?.[t]);
   s.at = now; s.made = true;
   s.l.forEach((x, i) => {
-    if (!s.used[i]) return;
+    if (!s.used[i]) { x.age=null; return; }
     const l = lfoOf(p, i), hz = speed(l);
+    const offset=(l.phase||0)/360;
+    if(x.age==null) { x.age=0; x.phase=offset%1; x.lfoPh[0]=0; x.smoothed=null; }
     // (one that moves nothing is not run by the engine)
     if (told) {
       const { a, b, f, gap } = told, step = ((b[i][0] - a[i][0]) % 1 + 1) % 1, on = hz * gap / 1000 % 1;
@@ -89,12 +97,25 @@ function sound(t, pad, now) {
       const even = Math.min(Math.abs(step - on), 1 - Math.abs(step - on)) < 0.12;
       x.phase = even ? (a[i][0] + step * f) % 1 : b[i][0];
       x.value = even && Math.abs(b[i][1] - a[i][1]) < 0.7 ? mix(a[i][1], b[i][1], f) : b[i][1];
+      x.lfoPh[0]=(x.phase-offset+1)%1;
+      x.age+=dt;
     } else {
-      const to = x.phase + hz * dt;
-      if (to >= 1) x.held = [x.held[1], Math.random() * 2 - 1];
-      x.phase = to % 1;
-      const y = shape(l, x.phase, x.held);
-      x.value = (l.uni ? (y + 1) / 2 : y) * (l.depth ?? 100) / 100;
+      const age=x.age;
+      x.age+=dt;
+      const wait=(l.wait||0)/1000;
+      const elapsed=l.once || l.retrig ? Math.max(0,x.age-wait)-Math.max(0,age-wait) : dt;
+      const step=l.once ? Math.min(elapsed,Math.max(0,.999999999-x.lfoPh[0])/hz) : elapsed;
+      // The model owns waveform, skew, phase, random steps and polarity.
+      // The held note owns the start delay and the smoothing history.
+      const y=M._internal.lfoValue({...l,delay:0},0,x,0,step,Number(M.song.bpm)||120);
+      x.phase=(x.lfoPh[0]+offset)%1;
+      if(x.age<wait) x.value=0;
+      else {
+        const round=l.glide && l.shape!==12 && (l.shape!==11||l.pts?.length);
+        x.smoothed=round && x.smoothed!=null ? mix(x.smoothed,y,1-Math.exp(-elapsed*hz/(.35*(l.glide/100)**2))) : y;
+        const fade=l.delay?clamp((x.age-wait)*1000/l.delay,0,1):1;
+        x.value=x.smoothed*(l.depth??100)/100*fade;
+      }
     }
     if (!RANDOM.has(l.shape) || Math.floor(x.phase * OFTEN) === x.step) return;
     x.step = Math.floor(x.phase * OFTEN);
@@ -108,7 +129,7 @@ function sound(t, pad, now) {
 function moving(to, routes, now) {
   let x = 0, known = false;
   const l = sound(to.t, to.pad, now);
-  const say = src => { const i = V.lfo(src); return i >= 0 ? l[i].value : M.MOD_SRCS[src] === 'MOD WHEEL' ? M.modWheel || 0 : null; };
+  const say = src => { const i = V.lfo(src); return i >= 0 ? l[i].value : M.MOD_SRCS[src] === 'MOD WHEEL' ? M.modWheel || 0 : M.MOD_SRCS[src]==='SINGER' ? M.singer : null; };
   for (const r of routes) {
     const v = say(r.src);
     if (v == null) continue;
@@ -120,28 +141,84 @@ function moving(to, routes, now) {
 /** what the engine itself says a setting is, while it does: the filter's, and an effect's */
 function told(to, now) {
   if (to.pad >= 0) return null;
-  const f = { CUTOFF: 0, RESONANCE: 1 }[to.id], fx = /^INSERT (\d+) (?:P(\d+)|MIX)$/.exec(to.id);
-  if (f == null && !fx) return null;
-  const x = between(now, st => !alive(st, to.t) ? null : f != null ? st.filtPos?.[to.t]
-    : st.mix?.insertNow?.find(r => r[0] === to.t && r[1] === fx[1] - 1)), i = f ?? (fx[2] ? +fx[2] + 2 : 2);
+  const f = ['CUTOFF','RESONANCE'].indexOf(to.id), fx = /^INSERT (\d+) (?:P(\d+)|MIX)$/.exec(to.id);
+  const eq=['EQ LOW','EQ MID','EQ MID FREQ','EQ HIGH'].indexOf(to.id);
+  if(eq>=0) {
+    const q=between(now,st=>st.transport?.playing || alive(st,to.t)?st.eq?.[to.t]:null);
+    return q && Number.isFinite(q.b[eq]) ? mix(q.a[eq]??q.b[eq],q.b[eq],q.f) : null;
+  }
+  if (f<0 && !fx) return null;
+  const slot=Number(fx?.[1])-1, i=f>=0?f:Number(fx?.[2]||0)+2;
+  const x=between(now,st=>!alive(st,to.t)?null:f>=0?st.filtPos?.[to.t]
+    : st.mix.insertNow?.find(r=>r[0]===to.t && r[1]===slot));
   return x && Number.isFinite(x.b[i]) ? mix(x.a[i] ?? x.b[i], x.b[i], x.f) : null;
+}
+// A change of clock starts at the last painted value. The correction
+// disappears over two status intervals, without smoothing the wave itself.
+function handoff() {
+  /** @type {number|null} */ let last=null;
+  let from=0, delta=0, engine=false;
+  return (/** @type {number} */ now, /** @type {number} */ v, /** @type {boolean} */ real)=>{
+    if(real!==engine) {from=now;delta=(last??v)-v;engine=real;}
+    return last=v+delta*clamp(1-(now-from)/66,0,1);
+  };
 }
 const reach = to => A.reachOf(V.sound(to), to.id);
 /** a setting that something moves: { to, routes, far(): [low, high], now(time) } as numbers of the song, or null */
 function moved(place) {
-  const to = place && V.at(place, g.U);
+  if(!place || !g) return null;
+  const lane=M.lanesPlayed?.findIndex(l=>l.at===place)??-1;
+  const to = V.at(place, g.U) || (lane>=0 && {t:Number(place.split('.')[1]),pad:-1,id:''});
   if (!to) return null;
+  const p=V.sound(to);
   const r = reach(to);
-  if (!r.routes.length) return null;
+  // An all-layer route also drives the corresponding operator editor.
+  if(/^OP . ENV [ADSR]$/.test(to.id)) {
+    const all=A.reachOf(p,'AMP ENV '+to.id.slice(-1));
+    r.routes.push(...all.routes);
+    r.lo+=all.lo; r.hi+=all.hi;
+  }
+  const steps=M.song.tracks[to.t]?.patterns?.flatMap(pt=>pt.lanes?.filter(l=>to.id && l.on!==0 && l.dst===to.id)||[])||[];
+  if (!r.routes.length && lane<0 && !steps.length) return null;
+  const smooth=handoff();
   // (one knob for all the layers shows the first)
-  const all = /^(?:tracks\.\d+\.env:([adsr])|pad\.len)$/.exec(place), p = V.sound(to), first = all && M.layers(p).findIndex(o => o.env && o.type !== 'OFF' && o.level > 0);
-  const path = all ? ['tracks', to.t, ...(to.pad >= 0 ? ['kit', to.pad] : ['patch']), 'ops', Math.max(0, first), 'env', all[1] || 'd'] : place.split('.'), rack = /^RACK (\d+)$/.exec(to.id);
+  const all = /^(?:tracks\.\d+\.env:([adsr])|pad\.len)$/.exec(place), first = all && M.layers(p).findIndex(o => o.env && o.type !== 'OFF' && o.level > 0);
+  const path = all ? ['tracks', to.t, ...(to.pad >= 0 ? ['kit', to.pad] : ['patch']), 'ops', Math.max(0, first), 'env', all[1] || 'd'] : place.split('.').map(k=>/^\d+$/.test(k)?Number(k):k), rack = /^RACK (\d+)$/.exec(to.id);
   const read = () => rack ? p.rack?.[rack[1] - 1] ?? 50 : O.get(M.song, path) ?? W.S88Schema.at(path)?.def ?? 0;
+  // Insert destinations are lanes of 0..100. Loop levels and pan are
+  // stored and reported in their own units, including the extra gain.
+  const loop=path[2]==='inserts' && path[4]==='p' && M.song.tracks[to.t]?.inserts?.[path[3]]?.type==='LOOPLAB';
+  const k=Number(path[5]), scale=!loop?1:k>=48?2:k%12===5?1.5:1, bias=loop && k>=48?-100:0;
+  const setting=(/** @type {number} */ n)=>bias+n*scale;
+  const offset=(/** @type {number} */ v,/** @type {number} */ d)=>setting(A.movedTo(to.id,(v-bias)/scale,d));
   return { to, routes: r.routes, read,
-    far: (v = read()) => [r.lo, r.hi].map(x => A.movedTo(to.id, v, x)),
-    now(time) {
-      const real = told(to, time), x = real == null ? moving(to, r.routes, time) : 0;
-      return real ?? (x == null ? null : A.movedTo(to.id, read(), x));
+    far: (v = read()) => {
+      let lo=offset(v,r.lo), hi=offset(v,r.hi);
+      const line=M.lanesPlayed?.[lane];
+      if(line && Array.isArray(line.pts)) {
+        const heights=line.pts.filter((_,i)=>i%3===1);
+        for(const h of heights) {
+          const at=(line.add?v:Number(line.lo))+(h-(line.add?.5:0))*(Number(line.hi)-Number(line.lo));
+          lo=Math.min(lo,at); hi=Math.max(hi,at);
+        }
+      }
+      if(steps.length) {
+        const d=M.destOf(to.id);
+        if(d) for(const l of steps) for(const n of l.vals||[]) if(n>=0) {
+          const at=setting(d.min+n/127*(d.max-d.min));
+          lo=Math.min(lo,at); hi=Math.max(hi,at);
+        }
+      }
+      return [lo,hi];
+    },
+    now(/** @type {number} */ time,preview=false) {
+      hear(time);
+      const real=preview?null:told(to,time);
+      if(real!=null) return smooth(time,real,true);
+      const auto=lane>=0 && between(time,st=>st.transport?.playing && Reflect.get(st.transport,'autos'));
+      const base=auto && auto.b.length===M.lanesPlayed?.length && auto.b[lane]!=null ? mix(auto.a[lane]??auto.b[lane],auto.b[lane],auto.f) : null;
+      const x=r.routes.length?moving(to,r.routes,time):null;
+      return x==null && base==null ? null : smooth(time,offset(base??read(),x??0),!!auto);
     } };
 }
 
@@ -178,22 +255,27 @@ function strip(e) {
   if (!e.parts || !e.ghost) return null;
   const own = Object.entries(e.parts).map(([k, p]) => [k, p, moved(place(p))]).filter(q => q[2]);
   if (!own.length) return null;
-  // (the first is drawn at once)
-  let turn = 1;
-  return { e, m: own[0][2], off() { e.ghost(null); }, draw(time) {
-    // (a line of sixty points is drawn every other frame)
-    if (time != null && ++turn % 2) return;
-    const far = {}, now = {};
+  let previous='';
+  return { e, fast:true, m: own[0][2], off() { if(e.isConnected) e.ghost(null); }, draw(time) {
+    if(e.classList.contains('turning')) return;
+    /** @type {Record<string,number[]>} */ const far={};
+    /** @type {Record<string,number>} */ const now={};
     for (const [k, p, m] of own) {
-      far[k] = m.far().map(p.shareOf);
-      const v = time == null ? m.far()[1] : m.now(time);
-      if (v != null) now[k] = p.shareOf(v);
+      const share=p.shareOf || ((/** @type {number} */ v)=>v);
+      far[k] = m.far().map(share);
+      const v = time==null?null:m.now(time);
+      if (v != null) now[k] = share(v);
     }
-    e.ghost(now, far);
+    const active=Object.keys(now).length>0;
+    const key=active?'':JSON.stringify(far);
+    if(active || key!==previous) e.ghost(now, far);
+    previous=key;
+    return active;
   } };
 }
 /** a handle of an effect's picture: a ring that opens and closes with what moves it (the picture has its reach already) */
 function grip(e) {
+  if(e.closest('.ff-lab')) return null;
   const m = moved(place(e)) || moved(e.dataset.songY);
   if (!m) return null;
   const ring = W.S88Frames.alone(h('s', { class: 'mv-ring' })), most = Math.max(0.01, ...m.routes.map(r => Math.abs(r.amt) / 100));
@@ -204,9 +286,18 @@ function grip(e) {
   } };
 }
 const KINDS = [['.rg[role=slider]', bar], ['.rg-strip', strip], ['.fs-grip, .fxp > u', grip]];
-const seen = new WeakMap(), io = new IntersectionObserver(list => { for (const q of list) seen.set(q.target, q.isIntersecting); if (list.some(q => q.isIntersecting)) wake(); });
+const seen = new WeakMap();
+const visibleNow=e=>seen.get(e) && W.S88Frames?.sees?.(e)!==false;
+const io = new IntersectionObserver(list => {
+  for (const q of list) seen.set(q.target, q.isIntersecting);
+  if (document.hidden || !list.some(q => q.isIntersecting)) return;
+  if(still.matches) for(const m of marks) if(m.fast && visibleNow(m.e)) m.draw(null);
+  wake();
+});
 /** what is on the page now and is moved by something, each with its mark */
+let lanes;
 function scan() {
+  lanes=M.lanesPlayed;
   dirty = false;
   for (const m of marks) { m.off(); io.unobserve(m.e); }
   marks = [];
@@ -218,17 +309,17 @@ function scan() {
     if (m) { marks.push(m); io.observe(m.e); }
   }
   // (at once, so that no mark is seen to jump)
-  const now = still.matches ? null : last || performance.now();
+  const now = still.matches ? null : performance.now();
   if (now != null) hear(now);
-  for (const m of marks) m.draw(now);
+  for (const m of marks) if(!m.fast || visibleNow(m.e)) m.active=m.draw(now);
 }
 
 /** The page has other controls than it had? These lists are the browser's own and always as the page is, so it is told by comparing them,
  *  while the page is awake: nobody watches the document. Called too as the page is made again, so that its marks are there before it is seen */
 const LISTS = ['rg', 'rg-strip', 'fs-grip', 'fxp'].map(c => document.getElementsByClassName(c)), had = LISTS.map(() => /** @type {Element[]} */ ([]));
 function renewed() {
-  if (!g || !M.song) return;
-  let other = false;
+  if (!g || !M.song || document.hidden) return;
+  let other = lanes!==M.lanesPlayed;
   LISTS.forEach((now, i) => {
     const was = had[i], n = now.length;
     let same = was.length === n;
@@ -243,39 +334,46 @@ function renewed() {
 const later = () => { W.clearTimeout(waits); waits = W.setTimeout(() => { waits = 0; due ||= requestAnimationFrame(frame); }, BEAT - 4); };
 let waits = 0;
 const each = new Map(), were = new WeakSet(), spent = { ms: 0, n: 0 };
-const sounding = now => tells(now) && (M.status.transport?.playing || M.status.pool?.some(n => n > 0));
-function frame(now) {
+const sounding = (/** @type {number} */ now) => tells(now) && (M.status?.transport?.playing || M.status?.pool?.some(n => n > 0));
+function frame(/** @type {number} */ now) {
   due = 0;
   // (one that was asked for sooner is in place of the one that waits)
   W.clearTimeout(waits); waits = 0;
   const from = performance.now(), anew = dirty;
+  if (document.hidden) return;
   if (still.matches) return rested();
   last = now;
   if (anew) scan();
   hear(now);
   if (sounding(now)) hand = now;
-  let visible = false;
-  for (const [e, go] of each) if (!e.isConnected) { each.delete(e); io.unobserve(e); } else if (were.add(e) && seen.get(e)) { visible = true; go(now); }
-  for (const m of marks) if (m.e.isConnected && seen.get(m.e)) { visible = true; if (!anew) m.draw(now); }
+  let visible = false, fast=false;
+  for (const [e, go] of each) if (!e.isConnected) { each.delete(e); io.unobserve(e); } else if (were.add(e) && visibleNow(e)) { visible = true; go(now); }
+  for (const m of marks) if (m.e.isConnected && visibleNow(m.e)) { visible = true; if (!anew) m.active=m.draw(now); fast ||= m.fast && m.active; }
   spent.ms += performance.now() - from; spent.n++;
   // (a look over the page may have asked for the next one already)
-  if (!due && !still.matches && !document.hidden && now - hand < REST && visible) later();
+  if (!due && !still.matches && !document.hidden && visible) {
+    if(now-hand<REST) {
+      if(fast) due=requestAnimationFrame(frame);
+      else later();
+    }
+  }
 }
 /** the page is asked for less movement: nothing waits, and each says how far it can go. What is no more on the page is let go here too */
 function rested() {
   W.clearTimeout(waits); W.cancelAnimationFrame(due); waits = due = 0;
   if (dirty) scan();
   // (one that has not been on the page yet is only on its way there)
-  for (const [e, go] of each) if (e.isConnected || !were.has(e)) { if (e.isConnected) were.add(e); go(null); } else { each.delete(e); io.unobserve(e); }
+  for (const [e, go] of each) if (e.isConnected || !were.has(e)) { if (e.isConnected) were.add(e); if(visibleNow(e)) go(null); } else { each.delete(e); io.unobserve(e); }
 }
 /** there is something to see: a hand, a sound, another page */
 function wake() {
+  if (document.hidden) return;
   if (still.matches) return rested();
-  if (due || waits && !dirty || document.hidden || !dirty && !each.size && !marks.length) return;
+  if (due || waits && !dirty || !dirty && !each.size && !marks.length) return;
   due = requestAnimationFrame(frame);
 }
 /** the routes and the LFOs of every sound: when they are others, so are the marks */
-const written = () => JSON.stringify(M.song.tracks.map(tr => tr.mode === 4 ? null : (tr.mode === 3 ? tr.kit : [tr.patch])?.map(p => p?.mod?.some(r => r?.amt) ? [p.mod, p.lfo] : 0)));
+const written = () => JSON.stringify([M.song.automation,M.song.tracks.map(tr => [tr.patterns?.map(p=>p.lanes), tr.mode === 4 ? null : (tr.mode === 3 ? tr.kit : [tr.patch])?.map(p => p?.mod?.some(r => r?.amt) ? [p.mod, p.lfo] : 0)])]);
 function start(page) {
   g = page;
   const stir = () => { hand = performance.now(); wake(); };
@@ -283,7 +381,7 @@ function start(page) {
   document.addEventListener('visibilitychange', stir);
   still.addEventListener('change', () => { dirty = true; wake(); });
   W.S88Frames.each(renewed);
-  W.S88Doc.listeners.push((why, ops, recorded, more) => {
+  W.S88Doc.listeners.push((_why, _ops, _recorded, more) => {
     if (more?.played) return;
     const now = written();
     if (now !== was) { was = now; dirty = true; }
@@ -298,7 +396,8 @@ function start(page) {
 const rests = () => still.matches || performance.now() - hand > REST;
 const KEYS = ['pos', 'posY', 'posZ'];
 W.S88ModLive = {
-  start, wake, renewed, RANDOM, spent, moved,
+  start, wake, renewed, RANDOM, spent, moved, handoff,
+  clock:(/** @type {number} */ t,/** @type {number} */ i)=>speed(lfoOf(V.sound({t,pad:-1}),i)),
   get still() { return still.matches; },
   lfo: (t, pad, i, now) => sound(t, pad, now)[i],
   each(e, go) {

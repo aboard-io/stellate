@@ -154,6 +154,10 @@ function build(M) {
       frozenMediaId: int(0, 0x7FFFFFFF, 0), frozenName: str(64, ''), frozenHash: str(96, ''), preferFreeze: bit(0),
       state: oneOf(['Empty', 'Live', 'Frozen', 'Crashed', 'Loading', 'Missing'], 'Empty'),
     }, { open: true });
+  const loopPan = num(-100,100,0), loopLevel = num(0,150,75);
+  const insertValue=num(0,100,50);
+  const loopField = (/** @type {number} */ k) =>
+    k>=48 && k<52 ? loopPan : k<48 && k%12===5 ? loopLevel : insertValue;
   const insert = obj({ ext:plugin, cell: int(0, 14, 0), rack: bit(0), // (rack: it came with the track's rack, and goes with it)
     send: int(0, 3, 0), threshold: num(-60, 0, -24), hears: bit(),
     pattern: int(0, 65535, 4369), length: int(1, 16, 16), sendSteps: arr(int(0,3,0),0,16),
@@ -165,8 +169,7 @@ function build(M) {
     extHwSend: int(-1, 15, -1), extHwRet: int(-1, 15, -1), extHwLat: int(0, 65535, 0) }); // (EXT HW: IoMatrix send/return pair & ping latency)
   S.insert = insert;
   // Looplab.h: each deck's playback gain is a percentage of the recorded signal.
-  const loopParams = arr(num(0,100,50),0,M.INSERT_CAPACITY), loopGain = num(0,150,75);
-  const gains = [5,17,29,41];
+  const loopParams = arr(insertValue,0,M.INSERT_CAPACITY);
 
   // @handbook insert-chains
   // A track, each drum pad, each bus and the master mix can own an effects grid.
@@ -697,7 +700,7 @@ function build(M) {
     if (n.t === 'arr') {
       if (!Array.isArray(v)) { errs.push(path.join('.') + ': not a list'); return errs; }
       if (v.length < n.min || v.length > n.max) errs.push(path.join('.') + `: ${v.length} items (${n.min} to ${n.max})`);
-      v.forEach((x, i) => S.check(n === loopParams && gains.includes(i) ? loopGain : n.item, x, path.concat(i), errs));
+      v.forEach((x, i) => S.check(n === loopParams ? loopField(i) : n.item, x, path.concat(i), errs));
       return errs;
     }
     if (!typeOk(n, v)) errs.push(path.join('.') + ': ' + show(v) + (n.t === 'enum' ? ' is not one of ' + show(n.list) : n.t === 'kind' ? ' is no name and no notes written out, as in 0 4 7' : n.t === 'str' ? ` (text up to ${n.max})` : ` (${n.t} ${n.min} to ${n.max})`));

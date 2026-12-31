@@ -134,15 +134,14 @@ for (const plug of list) {
         }));
       assert(names.length && names.every(Boolean),'hidden or unnamed Lab slider');
       {
-        const selector='.loop-steps';
+        const selector='.loop-length .lab-row';
         const widths = await p.locator(selector).first().evaluate(row => {
           const first=row.firstElementChild;
           if (!(first instanceof HTMLElement)) throw Error('Missing first control');
           const y=first.offsetTop;
           return [...row.children].filter(e=>e instanceof HTMLElement && e.offsetTop===y).map(e=>e.clientWidth);
         });
-        assert([8,16].includes(widths.length) && Math.min(...widths)>=19);
-
+        assert(widths.length===5 && Math.min(...widths)>=44);
       }
       assert(a.height > h * .70 && a.y+a.height <= h+1);
       assert.equal(await p.locator('.ff-gap .ff-warn:visible').count(), 0, 'no readings expected while idle');

@@ -2203,6 +2203,14 @@
     "text": "Catch a bar"
    },
    {
+    "id": "set-the-length",
+    "text": "Set the length"
+   },
+   {
+    "id": "read-the-ring",
+    "text": "Read the ring"
+   },
+   {
     "id": "answer-the-first-phrase",
     "text": "Answer the first phrase"
    },
