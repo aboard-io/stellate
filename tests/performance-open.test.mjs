@@ -20,18 +20,19 @@ test('a drum key before Play draws from the opened song on every track', async (
   }
 });
 
-test('a second bare setSong while stopped uses the new seed before Play', async () => {
+for (const opening of [false, true]) test((opening ? 'an explicit open' : 'a bare seed edit') +
+  ' while stopped uses the new seed before Play', async () => {
   const song = (/** @type {number} */ seed) => JSON.stringify({ v: 5, seed, mix: { dither: 0 },
     tracks: [{ midiCh: 1, patch: { filter: 0, ops: [{ type: 'DRUM', wave: 2 }] } }] });
   async function strike(previous = false) {
     const e = await engine();
     if (previous) {
-      assert(e.call('setSong', song(37)));
+      assert(e.call('setSong', song(37), +opening));
       e.render(.01);
     }
-    assert(e.call('setSong', song(88)));
-    // Strike at the same sample in both runs so the mix has settled equally.
-    e.render(previous ? .01 : .02);
+    assert(opening ? e.call('setSong', song(88), 1) : e.call('setSong', song(88)));
+    // Allow equal settling time since the start of the performance.
+    e.render(previous || opening ? .01 : .02);
     e.midi(144, 48, 90);
     return e.render(.25);
   }

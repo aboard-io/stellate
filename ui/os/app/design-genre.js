@@ -886,7 +886,7 @@ const hearEnd = () => {
     if (A.chart && A.chart().state !== 'STOPPED') A.transport('STOP');
     const k = Doc.history.indexOf(h.entry);
     if (k >= 0) while (Doc.history.length > k) Doc.undo();
-    else if (!Doc.future.includes(h.entry)) Doc.load(h.song);
+    else if (!Doc.future.includes(h.entry)) Doc.load(h.song, { opening: false });
     Doc.future.splice(0, Doc.future.length, ...h.future);
     const n = M.song.tracks.length; U.track = Math.min(h.track, n - 1); U.pad = h.pad; U.roll.sel = h.sel; U.arrange.at = h.at;
     if (M.flush) M.flush(); if (M.locate) M.locate({ bar: h.bar });
@@ -901,7 +901,7 @@ const hearStart = (song, label, i) => {
   const T = /** @type {any} */ (M.transport) || {}, was = { future: Doc.future.slice(), song: M.song, track: U.track, pad: U.pad | 0, sel: U.roll.sel, at: U.arrange.at | 0, bar: Math.floor((T.posSteps || 0) / 16) };
   hearEnding = true;
   try { if (A.chart().state !== 'STOPPED') A.transport('STOP'); } finally { hearEnding = false; }
-  if (!Doc.load(song, { undoable: true, label })) { Host.say('Could not play it'); return false; }
+  if (!Doc.load(song, { opening: false, undoable: true, label })) { Host.say('Could not play it'); return false; }
   HEARD = Object.assign(was, { entry: Doc.history[Doc.history.length - 1], where: whereHear(), i, ran: false });
   U.track = Math.min(U.track, M.song.tracks.length - 1); A.selectPad(0); U.roll.sel = []; U.arrange.at = 0;
   if (M.flush) M.flush(); if (M.locate) M.locate({ bar: 0 }); A.transport('PLAY');

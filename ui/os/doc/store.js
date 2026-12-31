@@ -278,6 +278,8 @@ Doc.load = (song, o = {}) => {
   let s = Doc.readSong(song, o.quiet, o.reportVideo);
   if (!s) return false;
   if (o.source === 'remote') return Doc.receive([O.set([],s)]);
+  // Document loads start a performance unless the caller is editing in place.
+  const opening = o.opening !== false;
   o.beforeLoad?.();
   if (o.undoable && M.song) {
     // (a song written by hand may leave a sound out: it is the plain one)
@@ -285,6 +287,7 @@ Doc.load = (song, o = {}) => {
     s = { ...s, name: o.name || s.name, tracks: s.tracks.map(plain) };
     const forget = S.openSounds(s, true), opened = Doc.dispatch([O.replaceSound([], s)], { label: o.label || 'OPEN' });
     if (!opened) forget();
+    else if (opening) M.openPerformance?.();
     return opened;
   }
   for (const f of Doc.rules) { const more = f(null, s); if (Array.isArray(more)) for (const op of more) if (!S.checkOp(s, op).length) s = O.apply(s, O.clone(op)); }
@@ -296,6 +299,7 @@ Doc.load = (song, o = {}) => {
   if (!o.keepHistory) { history.length = 0; future.length = 0; }
   blocked = null;
   ++Doc.loads; ++songs; shared = false;
+  if (opening) M.openPerformance?.();
   changed('load'); return true;
 };
 Doc.ensure = () => { if (!known && M.song) put(S.readSong(M.song)); };

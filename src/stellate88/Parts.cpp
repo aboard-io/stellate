@@ -317,7 +317,11 @@ template <class F> void Engine::eachPart(Song& S, F f) {
 // The message thread, before the song is handed over. What the song has no use for goes first, at once where nothing
 // plays meanwhile (Part.h), and only then is what it needs made: opening one song after another, only one's parts are held.
 void Engine::dropParts(Song& S, bool atOnce) {
-    eachPart(S, [&](auto& p, int kind, auto&&) { if (p.kind() != 0 && p.kind() != kind) p.drop(atOnce); });
+    eachPart(S, [&](auto& p, int kind, auto&&) {
+        if (!p.kind() || p.kind() == kind) return;
+        // Layer key ownership transfers at adoption, even in a stopped worklet.
+        p.drop(atOnce && !std::is_same_v<decltype(p), Part<Layers>&>);
+    });
     if (atOnce) lendLines(); // (what was freed just now is let go of)
 }
 
@@ -535,7 +539,11 @@ void Engine::takeParts() {
         const bool fading = split && split->active && (split->blend > 0 || split->pending > 0) && t < S.nTracks &&
             S.stage.here && S.outOf(S.tracks[size_t(t)]) == S.stage.bus;
         all &= take(split, fading && split.due());
-        all &= take(trk[size_t(t)].layers);
+        // A resize keeps the live output lists of the surviving layers.
+        all &= take(rt.layers, false, [&](Layers& to, const Layers& from) {
+            for (size_t j = 0; j < std::min(to.at.size(), from.at.size()); ++j)
+                std::swap(to.at[j].live, rt.layers->at[j].live);
+        });
         all &= take(trk[size_t(t)].piano);
         all &= take(trk[size_t(t)].board);
     }

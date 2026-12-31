@@ -71,7 +71,7 @@ async function asked(B, j) {
 
 async function play(song, seconds) {
   const e = await offline(RATE), half = [];
-  e.call('setSong', JSON.stringify(song)); e.call('transport', { mode: 'SONG' }); e.call('play');
+  e.call('setSong', JSON.stringify(song), 1); e.call('transport', { mode: 'SONG' }); e.call('play');
   let last = 0;
   for (let i = 0; i < seconds * RATE / BLOCK; ++i) {
     const [l, r] = e.process(BLOCK);

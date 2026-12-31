@@ -12,8 +12,9 @@
 //
 // The song and the transport
 //   setModelFit(physId, values) -> {ok, id}  override up to eight physical model values, or pass "reset" alone to restore defaults
-//   setSong(json, fresh?) -> bool     1 opens a song, 0 keeps the performance. Defaults to open on first load or after stop, then edit.
-//   replaceSong(json) -> bool         the whole song, taken at the next bar while playing (the arrangement's place kept)
+//   setSong(json, fresh?) -> bool     1 opens a song, 0 keeps the performance. Omission means edit.
+//   replaceSong(json, fresh?) -> bool         the whole song, taken at the next bar while playing (the arrangement's place kept)
+//   Only true accepts either command. The Wasm memory check can return {error} before Studio sees it.
 //   editSong([[path, value] or [path], ...]) -> bool  any change to the song, put in or taken out where it is
 //   knobSteps(type) -> [knob, ...]           which knobs of an effect, by its number, go to a new place at once; the others glide (Turning.h)
 //   setValues([[path, value], ...]) -> bool  values already in the song changed (patches alone: read again cheaply)
@@ -448,8 +449,8 @@ let sent = null;
 let sentOf = null;
 /** which document the engine has (M.standing) @type {number | undefined} */
 let sentDoc;
-/** A fresh send can have edits behind it before the reply arrives.
- * @type {{song: number | undefined} | null} */
+/** Keep subsequent edits off the old song until the whole score is accepted.
+ * @type {{fresh: boolean, edited: boolean} | null} */
 let opening = null;
 // a mix move (a fader, a send, an insert's knob) goes as a value too
 const MIX_TRK_SCALAR = new Set(['level', 'pan', 'width', 'mute', 'solo', 'phase', 'vecOn', 'vecX', 'vecY', 'vecOrbit']);
@@ -582,15 +583,22 @@ let sentRevision = 0, receivedRevision = 0, wholeRevision = 0;
 /** the first status after the engine has an edit may have been made before it: its values are not the engine's own changes */
 let early = false, answeredAt = 0;
 /** @param {string} cmd @param {unknown} data */
-async function sendEdit(cmd, data, fresh = false) {
+function sendEdit(cmd, data, fresh = false) {
   const revision = ++sentRevision;
-  if (cmd === 'setSong' || cmd === 'replaceSong') wholeRevision = revision;
-  try {
-    // A whole-document edit keeps the performance. An open starts a new one.
-    if (cmd === 'setSong') return await call(cmd, data, +fresh);
-    return fresh ? await call(cmd, data, 1) : await call(cmd, data);
-  }
-  finally { receivedRevision = Math.max(receivedRevision, revision); early = true; answeredAt = performance.now(); statusOf()?.answered(); lookAgain(); }
+  const whole = cmd === 'setSong' || cmd === 'replaceSong';
+  if (whole) wholeRevision = revision;
+  const answered = () => {
+    receivedRevision = Math.max(receivedRevision, revision);
+    early = true;
+    answeredAt = performance.now();
+    statusOf()?.answered();
+    lookAgain();
+  };
+  // Observe the same reply as the sender. An extra await here would leave
+  // the score pending through the next command's reply (for example play).
+  const reply = whole ? call(cmd, data, +fresh) : call(cmd, data);
+  void reply.then(answered, answered);
+  return reply;
 }
 // Keep reads closed until the engine acknowledges the restoration, even
 // when a room closes between the request and the reply.
@@ -684,10 +692,25 @@ async function pagesOwn(got) {
   return own;
 }
 /** was the open song what was sent last? (Not a preview of it, nor the one it is compared with) */ let songItself = true;
-let restoring = false;
+let restoring = false, openPending = false;
+// A document revision alone (for example undo) is not an open.
+M.openPerformance = () => {
+  if (restoring) return;
+  // A hand on the incoming document can move before its reply arrives.
+  heldModels.clear();
+  openPending = true;
+  M.replaceAtBar = false;
+};
 /** @param {boolean} [heard] the notes that the engine recorded are fetched already */
 const sendSong = heard => {
   if (restoring || M.refusedSong !== undefined) { commitTimer = null; return; }
+  // An explicit resend, bar replacement or preview needs the whole score
+  // now. It supersedes the outstanding request and carries its open flag.
+  if (opening && !openPending && sent && !M.replaceAtBar && !privatePlayback()) {
+    opening.edited = true;
+    commitTimer = null;
+    return;
+  }
   if (!heard && overNotes()) { void notesFirst(); return; }
   sendPlayed();
   ownAgain();
@@ -711,15 +734,9 @@ const sendPlayed = () => {
   }
   // (another document goes whole, and never as a difference: what was recorded into the last one is not to stay in it)
   const of = M.standing?.().song;
-  const fresh = of !== (opening ? opening.song : sentDoc);
-  if (fresh) {
-    sent = null;
-    heldModels.clear();
-    // Clearing the display is not the engine's confirmation that a loop ended.
-    if (micOpen && capturingLoop()) awaitingLoop = true;
-    Object.assign(M.looper, { inputMissing: false, monitor: false, learn: false, sel: 0,
-      loops: Array.from({ length: 4 }, emptyLoop) });
-  }
+  const fresh = openPending || !!opening?.fresh;
+  openPending = false;
+  if (fresh || of !== sentDoc) sent = null;
   /** @type {[(string | number)[], any][]} */ const curs = [];
   const song = playedSong(source, true), edits = atBar ? null : patchEdits(sent, song, curs);
   sentOf = source === M.song ? { song: /** @type {Song} */ (M.song), whos: M.whos?.() } : null;
@@ -737,25 +754,36 @@ const sendPlayed = () => {
     return;
   }
   const text = JSON.stringify(song, withGrooves);
-  const request = fresh ? (opening = { song: of }) : null;
+  sentDoc = of;
+  const request = opening = { fresh, edited: false };
   const sentFull = sendEdit(atBar ? 'replaceSong' : 'setSong', text, fresh);
-  const revision = wholeRevision;
-  // Only an accepted whole document owns the deck. A refusal or a failed
-  // transport must retry the whole song, even if edits followed the request.
   const failed = () => {
-    if (request && opening === request) {
-      opening = null;
-      sentDoc = undefined;
-      if (atBar && of === M.standing?.().song) M.replaceAtBar = true;
-    } else if (revision !== wholeRevision) return;
+    if (opening !== request) return;
+    opening = null;
+    if (!openPending && atBar && of === M.standing?.().song) M.replaceAtBar = true;
+    if (fresh) openPending = true;
+    sentDoc = undefined;
     sent = null;
   };
   void sentFull.then(ok => {
-    if (/** @type {any} */ (ok)?.error) {
+    if (opening !== request) return;
+    if (ok !== true && ok !== 'true') {
       failed();
-      M.onLeft?.([{ kind: 'song', what: '', where: '', say: '' }], true);
-    } else if (ok === false || ok === 'false') failed();
-    else if (request && opening === request) { sentDoc = of; opening = null; }
+      if (/** @type {any} */ (ok)?.error)
+        M.onLeft?.([{ kind: 'song', what: '', where: '', say: '' }], true);
+    } else {
+      opening = null;
+      if (fresh) {
+        M.looper.inputMissing = false;
+        // The sounding deck stays on screen until the engine takes the bar.
+        if (!atBar) {
+          if (micOpen && capturingLoop()) awaitingLoop = true;
+          Object.assign(M.looper, { monitor: false, learn: false, sel: 0,
+            loops: Array.from({ length: 4 }, emptyLoop) });
+        }
+      }
+      if (request.edited) { M.commit(); M.flush(); }
+    }
     if (wasPreview && !sentPreview) cleanSince = tapeClock();
   }, failed);
   sent = song && song.v === M.SONG_VERSION ? song : null;
@@ -767,7 +795,7 @@ let recordedAt = -Infinity;
 /** may the engine have notes that the song has not yet? (Also when they have been asked for, and are on their way) */
 const unheard = M.unheard = () => !!T.rec || !!fetching || performance.now() - recordedAt < 300;
 const overNotes = () => {
-  if (!unheard() || !sent || !sentOf || M.replaceAtBar || privatePlayback() || M.monitorSong?.() || sentDoc !== M.standing?.().song) return false;
+  if (openPending || opening || !unheard() || !sent || !sentOf || M.replaceAtBar || privatePlayback() || M.monitorSong?.() || sentDoc !== M.standing?.().song) return false;
   const song = playedSong(M.song), places = patchEdits(sent, song) || songEdits(sent, song);
   return !places || places.some(([path]) => path[0] === 'tracks' && (path.length < 3 || path[2] === 'patterns'));
 };
@@ -795,14 +823,14 @@ M.commit = () => {
 const loadSong = M.loadSong, newSong = M.newSong;
 M.loadSong = json => {
   if (loadSong(json) === false) return false;
-  if (M.refusedSong !== undefined) { sent = null; sentDoc = undefined; }
+  M.openPerformance();
   M.acceptSong();
   M.commit();
   return true;
 };
 M.newSong = () => {
   newSong();
-  if (M.refusedSong !== undefined) { sent = null; sentDoc = undefined; }
+  M.openPerformance();
   M.acceptSong(); M.commit(); return M.song;
 };
 // the engine's song (recorded notes, slices to a kit): what the engine has done to the song it was sent is done to the song that
@@ -854,6 +882,7 @@ async function fetchNow(why) {
 async function hostOpened() {
   if (commitTimer) clearTimeout(commitTimer);
   commitTimer = null; sent = null; ownText = ownOf = pageText = null;
+  openPending = false; opening = null;
   restoring = true;
   try {
     const text = await invoke('getSong');
@@ -1109,7 +1138,7 @@ function onStatus(raw, again = false) {
     const lp = st.looper; M.looper.sel = lp.sel; M.looper.cc = lp.cc; M.looper.learn = !!lp.learn; if (Array.isArray(lp.loops)) M.looper.loops = lp.loops;
     M.looper.monitor = !!lp.monitor; M.looper.io = lp.io | 0; M.looper.trim = lp.trim | 0; M.looper.late = lp.late | 0;
     // A queued status from the previous song must never erase incoming takes.
-    if (settled && owed.delete('looper') && M.onLoops) M.onLoops();
+    if (settled && !openPending && !lp.outgoing && owed.delete('looper') && M.onLoops) M.onLoops();
   }
   if (st.tapeTable) {
     M.tapeTable = st.tapeTable;
@@ -1979,6 +2008,7 @@ M.ready = (async () => {
   if (lazy && lib && web.firstSong) {
     M.libraryLoaded = false;
     await receiveSong(await web.firstSong(), false);
+    M.openPerformance();
     call('settings').then(heard).then(() => Promise.all([lib, web.banks?.()])).then(refreshSamples).then(() => { M.libraryLoaded = true; if (M.onLibrary) M.onLibrary(); })
       .then(() => window.S88Loading?.quiet()).then(() => M.loadTables()).then(() => M.onTables?.()).catch(e => log.error('the samples and wave tables', e));
     return M;

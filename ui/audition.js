@@ -154,9 +154,11 @@ function player(/** @type {{memory?:number}} */ of = {}) {
     if (!p.on || !p.engine || !p.song) return false;
     const M = root.S88, text = s => M.songForEngine(s), was = JSON.parse(text(p.song)), is = JSON.parse(text(song));
     const edits = M.editsBetween && M.editsBetween(was, is), e = p.engine;
-    p.song = song;
     if (edits && !edits.length) return true;
-    return (edits ? await e.call('setValues', edits) : await e.call('setSong', JSON.stringify(is), 0)) !== false;
+    const taken = edits ? await e.call('setValues', edits) : await e.call('setSong', JSON.stringify(is), 0);
+    if (taken !== true) return false;
+    p.song = song;
+    return true;
   };
   p.ready = async () => !!await start();
   p.stop = async () => { ++p.turn; if (p.on) silent = performance.now() + 80; p.on = null; if (!p.engine) return; fade(0); const e = p.engine, t = p.turn; await pause(80); if (t === p.turn && e === p.engine) await e.call('stop'); };

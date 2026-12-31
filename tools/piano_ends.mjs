@@ -40,7 +40,7 @@ async function engine() {
 // notes: [{ key, vel, at (s) }], the pedal down from the start if pedal; mono
 export async function play(notes, seconds, pedal = false) {
   const { m, call, patches } = await engine(), block = 128;
-  call('setSong', JSON.stringify({ v: 5, tracks: [{ patch: named(patches, PRESET).patch, sends: [0, 0, 0] }] }));
+  call('setSong', JSON.stringify({ v: 5, tracks: [{ patch: named(patches, PRESET).patch, sends: [0, 0, 0] }] }), 1);
   for (let i = 0; i < 50; ++i) m._s88_process(block);
   if (pedal) m._s88_midi(0, 176, 64, 127);
   const n = Math.ceil(seconds * RATE / block) * block, out = new Float64Array(n);

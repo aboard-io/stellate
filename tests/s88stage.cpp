@@ -11,6 +11,7 @@
 #include <cmath>
 #include <cstdio>
 #include <functional>
+#include <limits>
 #include <random>
 #include <string>
 #include <vector>
@@ -69,6 +70,241 @@ std::pair<double, double> turned(const std::vector<float>& v, double hz) {
 std::vector<float> above(std::vector<float> v, double hz) { const float k = float(1 - std::exp(-2 * 3.14159265358979 * hz / SR)); float z = 0; for (float& x : v) { z += (x - z) * k; x -= z; } return v; }
 // the sharpest corner: a click's
 double corner(const std::vector<float>& v, size_t from) { double m = 0; for (size_t i = from + 3; i < v.size(); ++i) m = std::max(m, std::fabs(double(v[i]) - 3 * double(v[i - 1]) + 3 * double(v[i - 2]) - double(v[i - 3]))); return m; }
+
+// State that cannot be reached by a valid song or observed in a normal render.
+void organRecovery() {
+    Studio st;
+    st.prepare(SR, B);
+    st.setSong(std::string(R"({"v":5,"tracks":[{"patch":{"ops":[{"type":"PHYS","wave":33}]}}]})"));
+    auto& e = st.engine();
+    float l[B], r[B];
+    e.process(l, r, nullptr, B);
+    auto& room = SpaceTest::organ(e);
+    room.air[0] = room.wall[0] = std::numeric_limits<float>::quiet_NaN();
+    room.echo = 100;
+    SpaceTest::recover(e);
+    check(!room.echo && !room.wall[0] && !room.air[0], "master recovery clears poisoned pipe reflections");
+    room.echo = 0;
+    room.load(6, 1);
+    room.load(1, 4800);
+    SpaceTest::relocate(e);
+    check(room.pallets < 0 && !room.loss && !room.changed, "a silent locate refills the windchest");
+    check(SpaceTest::emptyLoop(e), "an empty loop cannot divide the rotor pass by zero");
+}
+
+// Drive the same command and MIDI entry points as the page. Inspect between blocks.
+struct ConsoleRig {
+    Studio st;
+    Engine& e = st.engine();
+    ConsoleRig(const std::string& track, bool run = false) {
+        st.prepare(SR, B);
+        st.setTransport(1, 0, 0, 100);
+        st.setSong(std::string(R"({"v":5,"name":"one","seed":7,"tracks":[)") + track + "]}", true);
+        if (run) st.command({Command::Play});
+        block();
+    }
+    void block(std::initializer_list<MidiEvent> events = {}) {
+        float l[B], r[B];
+        e.process(l, r, nullptr, B, events.begin(), int(events.size()));
+        st.idle();
+    }
+    bool call(const char* cmd, Json args = Json::array()) {
+        bool handled = false;
+        auto answer = st.call(cmd, args, handled);
+        block();
+        return handled && answer.dump() == "true";
+    }
+    void hold() {
+        block({{0,144,60,100},{1,176,64,127},{2,176,11,40},{3,176,1,95},{4,224,0,96}});
+    }
+    bool kept() {
+        auto& rt = SpaceTest::track(e);
+        return SpaceTest::held(e) == 1 && rt.sustain && rt.pedal == 1 &&
+            rt.sampler.cc[11] == 41 && rt.modWheel > .7f && rt.bend == 1;
+    }
+};
+
+void songChanges() {
+    const std::string keys = R"({"midiCh":1,"patch":{"ops":[{"type":"PHYS","wave":33}]}})";
+    for (bool run : {false,true}) {
+        const std::string when = run ? " playing" : " stopped";
+        for (const auto& field : {"name","seed","swing"}) {
+            ConsoleRig r(keys,run);
+            r.hold();
+            Json edit = Json::parse(std::string("[[[\"") + field + "\"]," +
+                (std::string(field) == "name" ? "\"two\"" : "55") + "]]");
+            check(r.st.editSong(edit) && (r.block(), r.kept()), field + when);
+        }
+        ConsoleRig r(keys,run);
+        r.hold();
+        auto old = r.st.song();
+        for (const auto cmd : {"setSong", "replaceSong"}) {
+            auto invalid = old;
+            invalid.set("tracks", Json::array());
+            Json refused = Json::array();
+            refused.push(invalid);
+            refused.push(1);
+            check(!r.call(cmd, refused) && r.st.song().dump() == old.dump() && r.kept(),
+                  std::string(cmd) + " refusal preserves song, keys and controllers" + when);
+        }
+        auto mix = old;
+        mix.set("seed", 12);
+        r.st.ownSong(old);
+        r.st.savedSong();
+        check(r.st.replaceSong(mix,false), "queue mix");
+        for (int i = 0; i < (run ? 780 : 1); ++i) r.block();
+        check(r.kept(), "mix in" + when);
+        r.st.replaceSong(old,false);
+        for (int i = 0; i < (run ? 780 : 1); ++i) r.block();
+        check(r.kept(), "undo" + when);
+        check(r.call("backToOwn") && r.kept(), "back to own" + when);
+        r.hold();
+        auto& rt = SpaceTest::track(r.e);
+        rt.manualFrame = 5000;
+        Json args = Json::array(); args.push(old); args.push(1);
+        check(r.call("setSong",args) && !SpaceTest::held(r.e) && !rt.sustain && !rt.modWheel &&
+              !rt.bend && !rt.sampler.cc[11] && !rt.manualFrame, "same title and seed opened" + when);
+    }
+    ConsoleRig r(keys);
+    r.call("stop");
+    r.hold();
+    Json args = Json::array(); args.push(r.st.song());
+    check(r.call("setSong",args) && r.kept(), "bare set after Stop is an edit");
+    r.hold();
+    args.push(1);
+    check(r.call("replaceSong",args) && !SpaceTest::held(r.e) && !SpaceTest::track(r.e).sustain,
+          "explicit bar replacement opens even with identical data");
+    check(SpaceTest::hostJump(r.e), "a host jump beyond elapsed frames cannot wrap the rotor clock");
+    ConsoleRig next(keys,true);
+    next.hold();
+    const bool queued = next.st.replaceSong(next.st.song(),true) &&
+        next.st.editSong(Json::parse(R"([[["swing"],55]])"));
+    next.block();
+    for (int i = 0; i < 746; ++i) next.block();
+    const bool playingOld = next.kept(); // 749 blocks of 128 frames at 120 BPM
+    for (int i = 0; i < 34; ++i) next.block();
+    check(queued && playingOld && !SpaceTest::held(next.e) && !SpaceTest::track(next.e).sustain,
+          "a coalesced edit keeps the pending open at the bar");
+}
+
+void controllers() {
+    const std::string reed = R"("midiCh":1,"patch":{"ops":[{"type":"PHYS","wave":13}]})";
+    const auto clip = [](const std::string& data) {
+        return R"(,"free":1,"timeBase":"BEATS","freeClips":[{"dur":8,)" + data + "}]}";
+    };
+    const auto moves = clip(R"("cc":[{"cc":64,"val":127},{"cc":1,"val":120},{"cc":11,"val":3}],
+        "notes":[{"pitch":72,"dur":4,"bend":4096}])");
+    for (bool hand : {false,true}) {
+        ConsoleRig r("{" + reed + moves);
+        if (hand) r.hold();
+        r.st.command({Command::Play});
+        r.block(); r.block();
+        auto& rt = SpaceTest::track(r.e);
+        check(rt.sustain && rt.modWheel > .9 && rt.sampler.cc[11] == 4 && rt.bend == 1, "clip took control");
+        if (!hand) r.block({{0,144,60,100},{8,128,60,64}});
+        r.call("stop");
+        check(hand ? r.kept() : (!rt.sustain && !rt.pedal && !rt.modWheel && !rt.bend &&
+              !rt.sampler.cc[11] && !rt.sustained[60] && !SpaceTest::held(r.e)),
+              hand ? "Stop restores the live key, wheel and pedals" : "Stop lifts only playback pedals and releases waiting keys");
+    }
+    ConsoleRig idle("{" + reed + "}");
+    idle.hold(); idle.call("stop");
+    check(idle.kept(), "idle Stop keeps bellows expression");
+    {
+        ConsoleRig host("{" + reed + moves);
+        host.e.setExternalInstrumentSlot(0, std::make_shared<ExternalHostSlot>());
+        host.block({{0,144,60,100},{1,176,1,95},{2,176,11,40},{3,224,0,80}});
+        host.st.command({Command::Play});
+        host.block(); host.block();
+        check(SpaceTest::hostedStop(host.e), "hosted instrument receives only the score releases at Stop");
+    }
+    {
+        ConsoleRig live("{" + reed + moves,true);
+        live.hold();
+        live.call("stop");
+        check(live.kept(), "a live controller moved after the clip wins at Stop");
+    }
+    {
+        ConsoleRig shared(std::string(R"({"midiCh":1,"playsInto":1)") +
+            clip(R"("cc":[{"t":0.03,"cc":121,"val":0}])") +
+            R"(,{"midiCh":2,"patch":{"ops":[{"type":"PHYS","wave":34}]}})", true);
+        shared.hold();
+        shared.block({{0,128,60,64}});
+        auto& src = SpaceTest::track(shared.e);
+        const bool waited = src.sustained[60] && SpaceTest::held(shared.e,1);
+        for (int i = 0; i < 8; ++i) shared.block();
+        check(waited && !src.sustained[60] && !SpaceTest::held(shared.e,1),
+              "clip CC121 lifts a pedal on the shared instrument");
+    }
+    {
+        ConsoleRig together(std::string(R"({"midiCh":1,"playsInto":1)") +
+            clip(R"("notes":[{"pitch":60,"vel":110,"dur":4}])") +
+            R"(,{"midiCh":2,"patch":{"ops":[{"type":"PHYS","wave":34}]}})", true);
+        together.block({{0,145,60,40}});
+        const bool one = SpaceTest::held(together.e,1) == 1;
+        together.call("stop");
+        const bool down = SpaceTest::held(together.e,1) == 1;
+        together.block({{0,129,60,64}});
+        check(one && down && !SpaceTest::held(together.e,1),
+              "a shared key struck with a clip lasts until the hand lets go");
+    }
+    for (bool recorded : {false,true}) {
+        const std::string bank = R"({"midiCh":1,"patch":{"sampler":{"regions":[{"sample":1}]}})";
+        ConsoleRig r(bank + clip(R"("cc":[{"t":0.02,"cc":121,"val":0}])"),recorded);
+        auto& rt = SpaceTest::track(r.e);
+        r.block({{0,176,7,50},{1,176,10,20},{2,176,0,3},{3,176,20,77},{4,176,11,5},{5,176,64,127}});
+        if (recorded) { for (int i = 0; i < 8; ++i) r.block(); }
+        else r.block({{0,176,121,0}});
+        const auto& cc = rt.sampler.cc;
+        check(SpaceTest::sound(r.e).sampler && cc[7]==51 && cc[10]==21 && cc[0]==4 && cc[20]==78 &&
+              !cc[11] && !cc[64], recorded ? "bank keeps mix on clip CC121" : "bank keeps mix on live CC121");
+    }
+    for (int cc : {64,121}) {
+        ConsoleRig r("{" + reed + clip("\"cc\":[{\"t\":0.03,\"cc\":" + std::to_string(cc) + ",\"val\":0}]"),true);
+        r.hold(); r.block({{0,128,60,64}});
+        auto& rt = SpaceTest::track(r.e);
+        const bool waited = rt.sustained[60] && SpaceTest::held(r.e);
+        for (int i = 0; i < 8; ++i) r.block();
+        check(waited && !rt.sustained[60] && !SpaceTest::held(r.e), "clip lifts waiting key on CC" + std::to_string(cc));
+    }
+    ConsoleRig r(R"({"midiCh":1,"patch":{"glide":20},"sounds":[{"patch":{"glide":123}}]})");
+    SpaceTest::track(r.e).snd = 1;
+    auto& sound = SpaceTest::sound(r.e);
+    const float base = sound.glide;
+    r.block({{0,176,5,127}});
+    const bool moved = sound.glide == 1500;
+    r.block({{0,176,121,0}});
+    check(moved && base == 123 && sound.glide == base, "CC121 restores the active program's own glide");
+    r.block({{0,176,101,0},{1,176,100,6},{2,176,6,5},{3,225,0,96},{4,209,100,0},{5,177,74,100}});
+    const bool bent = !SpaceTest::memberReset(r.e);
+    r.block({{0,177,121,0}});
+    check(bent && SpaceTest::memberReset(r.e), "member CC121 clears bend, pressure and slide");
+}
+
+void lostPipes() {
+    const std::string pipe = R"({"midiCh":1,"patch":{"algo":11,"ops":[{"type":"PHYS","wave":34)";
+    const std::string layer = R"(,"mangles":[{"type":"ECHO","on":0}])";
+    const std::string other = R"(},{"type":"OSC")" + layer;
+    const std::string end = "}]}}";
+    const std::string before[] = {pipe + layer + end, pipe + end, pipe + end,
+                                  pipe + layer + other + end, pipe + other + end};
+    const std::string after[] = {pipe + end, R"({"mode":4})", "{}", pipe + layer + end, pipe + end};
+    const char* labels[] = {"lost layer", "audio track", "removed track", "surviving pipe layer", "direct pipes"};
+    for (int k = 0; k < 5; ++k) {
+        const int t = k == 2 ? 1 : 0;
+        ConsoleRig r((t ? R"({"midiCh":2},)" : "") + before[k]);
+        for (uint8_t n = 60; n < 66; ++n) r.block({{0,144,n,100}});
+        auto& wind = SpaceTest::track(r.e,t).organ;
+        const bool loaded = wind.pallets == 6 && wind.pressure(wind.changed + 48000) > 0;
+        r.st.setSong(std::string(R"({"v":5,"name":"one","seed":7,"tracks":[)") +
+                     after[k] + "]}", false);
+        r.block();
+        const bool survived = k < 3 || wind.pallets == 6;
+        for (uint8_t n = 60; n < 66; ++n) r.block({{0,128,n,64}});
+        check(loaded && survived && !SpaceTest::held(r.e,t) && wind.pallets <= 0 &&
+              !wind.pressure(wind.changed + 48000), labels[k]);
+    }
+}
 
 void places() {
     const Set dry { 40, 0, 30, 100 };
@@ -255,7 +491,7 @@ Heard play(const std::string& s, double secs = 1.5, const std::string& then = ""
     Heard o; std::vector<float> L(B), R(B);
     bool turned = then.empty();
     for (int b = 0; b < int(secs * SR / B); ++b) {
-        if (!turned && b * B >= at * SR) { st.setSong(then, false, false); turned = true; }
+        if (!turned && b * B >= at * SR) { st.setSong(then, false); turned = true; }
         st.engine().process(L.data(), R.data(), nullptr, B); st.idle();
         o.l.insert(o.l.end(), L.begin(), L.end()); o.r.insert(o.r.end(), R.begin(), R.end());
     }
@@ -334,16 +570,16 @@ void voicePlaces() {
     check(SpaceTest::asleep(a), "an abandoned place drains on silence and sleeps");
     st.command({Command::Play});
     run(100);
-    st.setSong(split(2, 6, R"("stage":{"on":0},)"), false, false);
+    st.setSong(split(2, 6, R"("stage":{"on":0},)"), false);
     run(40);
     check(SpaceTest::reset(a), "switching off clears the delay, filters and blend");
 
     const auto only = split(2, 1, cube), together = split(0, 1, cube);
     const auto out = play(only, 1.2, together, .8), in = play(together, 1.2, only, .8);
     check(corner(out.l, 24000) < .01 && corner(in.l, 24000) < .01, "live split and rejoin have no click");
-    st.setSong(together, false, false);
+    st.setSong(together, false);
     run(80);
-    st.setSong(only, false, false);
+    st.setSong(only, false);
     bool once = true, sent = false;
     for (int j = 0; j < 80; ++j) {
         run(1);
@@ -505,7 +741,8 @@ void clear() {
 int main(int argc, char** argv) {
     if (argc > 1 && std::string(argv[1]) == "eight") { eight(); return 0; }
     if (argc > 1 && std::string(argv[1]) == "split") { voicePlaces(); return failures != 0; }
-    if (argc < 2) { voicePlaces(); places(); smooth(); read(); clear(); engine(); }
+    if (argc > 1 && std::string(argv[1]) == "organ") { organRecovery(); songChanges(); controllers(); lostPipes(); return failures != 0; }
+    if (argc < 2) { organRecovery(); songChanges(); controllers(); lostPipes(); voicePlaces(); places(); smooth(); read(); clear(); engine(); }
     cost();
     std::printf("%s\n", failures ? "THE STAGE TEST FAILED" : "THE STAGE TEST PASSED");
     return failures ? 1 : 0;

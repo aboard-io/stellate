@@ -37,7 +37,7 @@ const make = (/** @type {any} */ o) => {
       const song = job === mine && text(); if (!song) { engine.dispose(); return; } const ac = engine.context;
       run.engine = engine; run.gain = ac.createGain(); run.tap = ac.createAnalyser(); run.tap.fftSize = 2048; run.x = new Float32Array(2048); engine.node.connect(run.gain); run.gain.connect(run.tap); run.gain.connect(ac.destination);
       run.text = song; run.was = JSON.parse(song); run.len = o.round().len;
-      if ((await engine.call('setSong', song)) !== true) throw new Error('song'); if (job !== mine) { engine.dispose(); return; }
+      if ((await engine.call('setSong', song, 1)) !== true) throw new Error('song'); if (job !== mine) { engine.dispose(); return; }
       engine.call('transport', { mode: 'PATTERN' }); engine.call('play'); P.run = run; push();
     } catch (e) { if (engine) engine.dispose(); if (job === mine) { P.on = false; P.say = 'The sound did not start. Press POWER to try again.'; } (root.S88Faults || console).error('the sound did not start', e); }
     if (job === mine) job = null; head();

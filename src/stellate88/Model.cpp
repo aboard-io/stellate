@@ -738,7 +738,21 @@ Op opFrom(const Json& j, const std::string& patchName = {}) {
     if (o.type == OP_NET && j["net"].isObject()) o.net = std::make_shared<const std::string>(j["net"].dump());
     else if (o.type == OP_NET && !j["net"].str("").empty()) o.net = std::make_shared<const std::string>(j["net"].str("")); // (NET: its patch or its cube)
     if (o.type == OP_NET && o.net && j["turn"].isObject()) { o.netTurn = turnedNets(*o.net, j["turn"]["moves"]); o.netTurnAt = std::clamp(float(j["turn"]["at"].num(0)), 0.f, 1.f); }
-    if (o.type == OP_NET) { const graph::Checked c = graph::check(graph::textOf(o)); o.netSlots = c.ok ? c.prog->cost : 1; }
+    if (o.type == OP_NET) {
+        const graph::Checked c = graph::check(graph::textOf(o));
+        o.netSlots = c.ok ? c.prog->cost : 1;
+        if (c.ok) for (const auto& slot : c.prog->slots) {
+            if (std::string_view(slot.d->name) != "PHYS:TONEWHEEL") continue;
+            o.rotaryKnob = 0;
+            const int input = slot.d->findIn("rotary");
+            for (const auto& cable : c.prog->cables) {
+                if (cable.from >= 0 || &c.prog->slots[size_t(cable.to)] != &slot ||
+                    cable.in != input || cable.out < graph::S_1 || cable.out >= graph::S_BEAT) continue;
+                o.rotaryKnob = int8_t(1 + cable.out - graph::S_1);
+            }
+            break;
+        }
+    }
     if (o.type == OP_BUILT) o.builtSlots = built::check(built::descOf(o.inst, o.wave)).slots;
     o.out = std::clamp(inum(j, "out", 0), 0, numBuses);
     return o;

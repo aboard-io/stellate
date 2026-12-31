@@ -406,7 +406,7 @@ private:
             std::fill_n(o.string, size_t(kind::memLen), 0.f);
             o.on = o.fresh = true; o.id = v.id; o.note = v.note; o.horn = v.horn; o.how = v.how;
             const bool low = v.note < 77; // (a slide follows the air down. The trumpet's bore would not, so it has only what is over the trombone)
-            o.model = !v.horn ? &kind::ACCORDION : low ? &kind::BRASS_TROMBONE : &kind::BRASS_TRUMPET;
+            o.model = !v.horn ? &kind::AIRBED_REED : low ? &kind::BRASS_TROMBONE : &kind::BRASS_TRUMPET;
             o.op.type = v.horn ? OP_BRASS : OP_PHYS;
             o.op.wave = v.horn ? (low ? 2 : 0) : 13;
             o.op.env = Env(12, 100, 100, 60);

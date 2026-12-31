@@ -2,7 +2,8 @@
 // and compare both channels through attack, loop wrap, and release.
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
-import {readFileSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 
 /**
@@ -67,8 +68,20 @@ async function render(dir,name) {
   assert(out.some(x=>Math.abs(x)>.001));
   return Buffer.from(Float32Array.from(out).buffer);
 }
+const reference = process.env.S88_ENGINE_WAS || 'ui';
+const candidate = process.env.S88_ENGINE_DIR || 'build/engine';
+// A partial build or a missing explicitly selected candidate is an error.
+/** @param {string} dir */
+const absent = dir => ['js','wasm'].every(ext => !existsSync(resolve(dir,'s88engine.'+ext)));
+const skip = absent(reference)
+  ? 'No legacy s88engine.js and .wasm in ' + reference + '. Set S88_ENGINE_WAS to the reference directory.'
+  : !process.env.S88_ENGINE_DIR && absent(candidate)
+    ? 'No comparison engine. Run JOBS=2 S88_ENGINE_DIR=build/engine sh wasm/build.sh or set S88_ENGINE_DIR.'
+    : false;
 for (const name of ['GRAND PIANO','CELLO','KALIMBA']) {
-  const ref=await render(process.env.S88_ENGINE_WAS||'ui',name),test=await render(process.env.S88_ENGINE_DIR||'build/engine',name);
-  assert(ref.equals(test),name);
-  console.log(name,'matched the shipping engine for',test.length/8,'stereo frames');
+  test(name + ' matches 85,760 stereo frames from the legacy engine', {skip}, async () => {
+    const ref = await render(reference,name), actual = await render(candidate,name);
+    assert.equal(actual.length,85760*8);
+    assert(ref.equals(actual),name);
+  });
 }

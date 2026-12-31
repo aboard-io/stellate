@@ -98,7 +98,7 @@ Verdict judge(const Json& doc, double secsMost) {
     int bars = 0;
     for (const Section& x : s.sections) bars += std::max(1, x.repeat) * std::max(1, x.bars);
     { Json l = Json::array(); l.push(0); l.push(bars); d.set("loop", l); }
-    st->setSong(d);
+    st->setSong(d, true);
     st->setTransport(1, 0, 0, -1);
     Engine& e = st->engine();
     std::vector<float> L(B), R(B), sb(size_t(Engine::stemCount) * 2 * B);
@@ -138,7 +138,7 @@ Verdict judge(const Json& doc, double secsMost) {
 }
 Json mixed(const Json& doc, const Json& opts, bool ear, Json* rep, double* secs = nullptr) {
     auto st = fresh();
-    st->setSong(doc);
+    st->setSong(doc, true);
     const Json d = st->song();
     const auto t0 = std::chrono::steady_clock::now();
     const Json r = ear ? smart::smartMixHeard(*st, d, opts) : smart::smartMix(songFromJson(d), d, opts);

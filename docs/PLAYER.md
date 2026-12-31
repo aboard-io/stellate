@@ -54,14 +54,14 @@ So there is one touch for all of them ([Touch.h](../src/stellate88/Touch.h)). It
 
 Player is the depth. At 50 (100 for bowed strings) it is a natural player, at 100 a loose one, at 0 none of it is there and the sound is the old one to the last bit. The tabla, the guqin and the singer have players of their own and take none of this.
 
-The Real and Before columns preserve the original study with `tools/listen/spread.py`. Now gives [UI engine renders](../tools/listen/open/engine.tsv) with the pre-refit gesture curves across five keys and three velocities, rounded here. The [open comparison](../tools/listen/open/README.md) uses seven decimal places and separate recordings. The first table gives the median difference in dB between two strokes meant alike for loudness, the first 40 ms and the next 260 ms.
+The Real and Before columns preserve the original study with `tools/listen/spread.py`. Now gives [WebAssembly engine renders](../tools/listen/open/engine.tsv) with the pre-refit gesture curves across five keys and three velocities, rounded here. The [open comparison](../tools/listen/open/README.md) uses seven decimal places and separate recordings. The first table gives the median difference in dB between two strokes meant alike for loudness, the first 40 ms and the next 260 ms.
 
 | | Real | Before | Now |
 | --- | --- | --- | --- |
-| Upright piano | .5, 2.9, 3.1 | .2, 1.2, 1.8 | 1.358, 2.343, 2.874 |
+| Upright piano | .5, 2.9, 3.1 | .2, 1.2, 1.8 | 1.039, 1.498, 1.725 |
 | Grand piano | the upright's | 0, 0, 0 | 1.043, 1.807, 1.889 |
-| Electric guitar | .7, 2.0, 2.4 | .2, .8, 1.2 | 1.396, 2.839, 4.284 |
-| Finger bass model, plucked upright reference | .9, 2.7, 2.5 | .3, .7, 1.0 | 1.073, 2.429, 2.778 |
+| Electric guitar | .7, 2.0, 2.4 | .2, .8, 1.2 | 1.302, 2.790, 4.247 |
+| Finger bass model, plucked upright reference | .9, 2.7, 2.5 | .3, .7, 1.0 | 0.989, 2.434, 2.760 |
 | Steel pan | .8, 3.2, 3.3 | .1, .6, .3 | 1.094, 1.356, 1.763 |
 | Hand drums | 1.4, 3.5, 3.0 | .1, .4, .3 | 1.500, 2.324, 1.348 |
 
@@ -77,9 +77,9 @@ And how far a held note of three seconds moves, slowly, from its softest to its 
 | Clarinet | 2.8, 10 | .5, .5 | 1.679, 3.710 |
 | Alto saxophone | .9, 6.8 | .5, .4 | 1.414, 4.495 |
 | Bassoon | 1.7, 4.0 | .5, .2 | 2.792, 1.294 |
-| Accordion | | .3, .5 | 2.783, 2.371 |
-| Bandoneon | | 0, 0 | 2.202, 0.526 |
-| Harmonica | | 0, 0 | 1.691, 1.190 |
+| Accordion | | .3, .5 | 1.888, 1.947 |
+| Bandoneon | | 0, 0 | 2.257, 0.683 |
+| Harmonica | | 0, 0 | 1.324, 0.829 |
 
 **A horn’s edge can move independently of its loudness.** The following changes were made in the original study.
 

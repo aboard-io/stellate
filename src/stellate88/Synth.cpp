@@ -366,6 +366,38 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     Voice& v = voiceAt(t, vi);
     const Track& tr = cur->song.tracks[size_t(t)];
     TrackRt& rt = trk[size_t(t)];
+    if (playing && mode == 1 && !drum && std::any_of(P0.ops.begin(), P0.ops.end(), rotary)) {
+        // Repeat the original key-contact sequence on each full pass.
+        const double length = 16. * (cur->song.loop[1] - cur->song.loop[0]);
+        const auto now = sampleClock + uint64_t(std::max(0, blockPos));
+        const double position = beatAt(now) * 4;
+        const double pass = length > 0 ? std::floor(position / length + 1e-9) : 0;
+        if (!rt.manualSeed) rt.manualSeed = seeds[size_t(t)];
+        if (pass != rt.manualPass) {
+            seeds[size_t(t)] = rt.manualSeed;
+            // First strike of a new loop, possibly after a silent lead-in.
+            if (rt.manualPass >= 0) {
+                const double beat = (position - pass * length) * .25;
+                const double seconds = FreeFormEngine::beatsToSeconds(cur->song, beat, outsideBpm());
+                const auto frames = uint64_t(std::round(std::max(0., seconds) * sr));
+                // A host can jump further into the loop than this engine has run.
+                rt.manualOrigin = now + 1 - std::min(now + 1, frames);
+                rt.manualFrame = frames > now + 1 ? frames - (now + 1) : 0;
+            }
+            rt.manualPass = pass;
+            // On a silent join the rack effect must start with the
+            // same input fade as on its first pass. Leave tails alone.
+            for (const auto& o : P0.ops) {
+                if (!o.netUse || !rotary(o)) continue;
+                const int seat = o.netUse->seat;
+                auto* fx = o.netUse->pool->sharedOf(t, seat);
+                if (fx && !fx->were.held && fx->level == 0) {
+                    fx->run.reset();
+                    rt.nets.over[seat] = 1;
+                }
+            }
+        }
+    }
     const bool layer = vi >= numVoices; // (a MANGLE operator's layer: the track's glide and accents are its own voices')
     insHush[t] = false; busHush = false; // (a note: the track's designs heard again, Engine::hushInserts)
     v.on = true;
@@ -395,6 +427,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     {
         const auto at = sampleClock + uint64_t(std::max(0, blockPos));
         auto hand = throwFor(t, flags);
+        hand.reed = sharedReedPatch(P0);
         const bool bows = bowedOnly(P0);
         if (bows && P0.player > 0) chooseStroke(hand, reg(t, note), rt.performer.last);
         const bool slur = bows && rt.performer.flows(at, sr, v.snd, reg(t, note), hand.join);
@@ -849,6 +882,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
     v.bowAt = 0;
     const bool stroke = !v.held && bowedOnly(P); // (a bow back on a string that rings)
     auto hand = throwFor(v.t, flags);
+    hand.reed = sharedReedPatch(P);
     if (stroke && P.player > 0) chooseStroke(hand, reg(v.t, note), rt.performer.last);
     const bool flows = stroke && rt.performer.flows(at, sr, v.snd, reg(v.t, note), hand.join);
     const bool turns = v.held && hand.join >= JOIN_STROKE && bowedOnly(P);
@@ -994,23 +1028,27 @@ float Engine::renderVoice(Voice& v, int i0, int i1, float* place) {
     // per sample so even the short final chunk follows the same curve.
     const int step = cur->song.tracks[size_t(v.t)].seq.patched ? 1 : CTL;
     // Keep a split control step until all its samples have sounded.
-    // Otherwise a short host block advances the bow twice at the join.
-    const bool strings = step == CTL && stringPatch(patchOf(v));
-    if (!strings) v.bowAt = 0;
+    // A short host block must not advance a bow or the bellows twice.
+    const Patch& patch = patchOf(v);
+    const bool ramp = playing && lanes.manuals &&
+        std::any_of(patch.ops.begin(), patch.ops.end(), wheel);
+    const bool resume = step == CTL &&
+        (sharedReedPatch(patch) || stringPatch(patch) || organPatch(patch) || ramp);
+    if (!resume) v.bowAt = 0;
     for (int i = i0; i < i1; i += b.n) {
         b.n = std::min(step - v.bowAt, i1 - i);
         if (v.drv.on) { const int64_t u = v.drv.nextS - v.drv.pos; if (u > 0 && u < b.n) b.n = int(u); } // (a driver's tick starts a block)
         if (v.chip.on) { const int64_t u = v.chip.nextS - v.chip.pos; if (u > 0 && u < b.n) b.n = int(u); } // (and a chip's macro tick, section 63)
-        b.bowStep = strings;
+        b.bowStep = resume;
         if (!voiceControl(v, i, b)) break;
-        if (strings) {
+        if (resume) {
             for (int k = 0; k < numOps; ++k) {
                 if (!v.bowAt) v.bowFrom[k] = b.opLv0[k];
                 b.opLv0[k] = v.bowFrom[k];
             }
         }
         peak = std::max(peak, renderScalar(v, b, i, place));
-        if (strings) v.bowAt = (v.bowAt + b.n) % CTL;
+        if (resume) v.bowAt = (v.bowAt + b.n) % CTL;
     }
     voiceFlush(v);
     return peak;

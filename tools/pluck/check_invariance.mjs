@@ -58,7 +58,7 @@ function renderOne(eng, opType, wave, note, velocity) {
       { type: 'OFF' }, { type: 'OFF' }, { type: 'OFF' },
     ],
   };
-  call('setSong', JSON.stringify({ v: 5, tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));
+  call('setSong', JSON.stringify({ v: 5, tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }), 1);
   m._s88_midi(0, 0xB0, 120, 0);
   m._s88_midi(0, 0xB0, 123, 0);
   for (let b = 0; b < 4; b++) m._s88_process(128);

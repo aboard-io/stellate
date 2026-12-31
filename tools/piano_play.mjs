@@ -63,7 +63,7 @@ const call = (cmd, ...a) => { const x = str(cmd), y = str(JSON.stringify(a)); m.
 const found = named(JSON.parse(readFileSync(join(root, 'ui/presets/patches.json'), 'utf8')), PRESET);
 if (!found) { console.error('piano_play: no preset named ' + PRESET); process.exit(2); }
 const patch = opt.model == null ? found.patch : resonator(found.patch, { wave: +opt.model });
-call('setSong', JSON.stringify({ v: 5, tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));
+call('setSong', JSON.stringify({ v: 5, tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }), 1);
 for (let i = 0; i < 50; ++i) m._s88_process(BLOCK);
 
 // events: [seconds, status, data1, data2]; the part rendered to its last event and tail seconds more, stereo

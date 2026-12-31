@@ -513,12 +513,12 @@ interface S88AppApi {
   vidSel(): number;
   ramp(param: number | string, value: number, smooth?: string | null, local?: RampLocal | null): void;
   removeTrack(i: number): boolean;
-  replaceSong(json: string | RawSong, label?: string): boolean;
+  replaceSong(json: string | RawSong, label?: string, opening?: boolean): boolean;
   resetHistory(): void;
   sectionAtBar(bar: number): number;
   sectionOfScene(i: number): number;
   /** false when the song was refused: the one that was here stays, and songNo is why */
-  setSong(json: string | RawSong, name?: string | null, o?: { label?: string; quiet?: boolean }): boolean;
+  setSong(json: string | RawSong, name?: string | null, o?: { opening?: boolean; label?: string; quiet?: boolean }): boolean;
   songNo: string;
   song(): Song;
   transport(ev: TransportEvent | TransportSimpleEvent): TransportState;

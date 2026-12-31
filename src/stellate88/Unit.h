@@ -100,6 +100,8 @@ struct SongClock {
     SongGrid grid{};
     const StruckNotes* struck = nullptr;    // the track's notes, at their samples in the engine's block (FxPack.h); null to a unit that a cord plays
 };
+// A new pass rewinds a rack's local clock. A locate also places the rotor.
+struct RotorStart { uint64_t origin = 0, frame = 0; };
 struct NoteOn {
     double hz = 440;
     int key = 69;
@@ -109,6 +111,7 @@ struct NoteOn {
     bool accent = false, slide = false; // the song's marks on it (slide: it slid here from the note before)
     int voice = 0;     // which of its track's voices plays it: a circuit that is always the same one
     uint32_t circuit = 0; // how a rack's parts are off true in this note, as an operator's LIVE rack has it; 0 when nobody says
+    RotorStart rotor;
 };
 struct Block {
     const float* in = nullptr; // each input's value now, in its own unit

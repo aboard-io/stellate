@@ -78,17 +78,18 @@ void Engine::outForget(int t, int key, OutStroke* s) {
     --outStrokes[t][key];
 }
 
-void Engine::outLetGo(int t) {
+void Engine::outLetGo(int t, bool keepHands) {
     for (int k = 0; k < 128; ++k) {
+        if (keepHands && outHand[t][k]) { outStrokes[t][k] = 0; continue; }
         if (outHeld[t][k]) outEmit(outHeld[t][k], blockPos, uint8_t(0x80 | outHeldCh[t][k]), uint8_t(k), 64, 3);
         outHeld[t][k] = 0; outHand[t][k] = 0; outStrokes[t][k] = 0;
     }
 }
 
-void Engine::outNotesOff() {
-    for (auto& src : thruKeys) // (the zones' THRU keys too)
+void Engine::outNotesOff(bool keepHands) {
+    if (!keepHands) for (auto& src : thruKeys) // (the zones' THRU keys too)
         for (ThruKey& tk : src) { for (int i = 0; i < tk.n; ++i) outEmit(tk.port[i], blockPos, uint8_t(0x80 | tk.ch[i]), tk.note[i], 64, 3); tk.n = 0; }
-    for (int t = 0; t < numTracks; ++t) outLetGo(t);
+    for (int t = 0; t < numTracks; ++t) outLetGo(t, keepHands);
 }
 
 void Engine::outControls(int t) {

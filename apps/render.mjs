@@ -36,7 +36,7 @@ self.onmessage = async ({ data: { id, project, key, velocity = 100 } }) => {
     const call = (...args) =>
       read ? pieces.run(read, () => host.callSync(...args)) : host.callSync(...args);
     try {
-      call('setSong', JSON.stringify(project));
+      call('setSong', JSON.stringify(project), 1);
       if (key != null) project.tracks.forEach((_, i) => call('noteOn', i, key, velocity));
       else call('play');
       if (!project.sections[0]) throw Error("Missing section");

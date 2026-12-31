@@ -3,17 +3,16 @@
 [All instrument sources](index.md) · Instrument ID: `slow-handclap`
 
 - **Verdict:** `unknown`
-- **What was learned:** The hand model uses a 20 dB decay in 3 ms and a measured group spread of 35 ms.
+- **What was learned:** WILD 16, the applause model with greater synchronization and lower density. Seven mono optical audiences supplied octave, 5 ms spread and kurtosis comparisons. The Red Library is documented for the separate crowd unit. Recover the seven filenames and analysis windows from the 65f494232 study to check their origin and licence.
 - **Tool / pipeline:** `SPL instrument definition`
-- **Inherited from:** `HAND`
+- **Inherited from:** `CLAPS`
 - **Definition:** `ui/spl/instruments/slow-handclap.spl`
 
 ## Sources and licenses
 
 | ID | Source | Maker | License | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `claps` | Four solo and six group claps | unknown | unknown | `unknown` | Reference named only as far as the measurement notes permit. |
-| `vcsl` | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) | Versilian Studios LLC | CC0 1.0 | `open` | Recording attribution according to the local family README. No external license verification. |
+| `film` | Seven optical film audiences | unknown | unknown | `unknown` | The seven mono optical audiences in docs/WILD.md:224–229 are unnamed. The Red Library is documented for the earlier crowd study. Recover the selection and analysis windows from the 65f494232 comparison to verify whether the same collection supplied these seven. |
 
 ## Outputs
 
@@ -22,7 +21,14 @@
 ## Evidence
 
 - `ui/spl/instruments/slow-handclap.spl:1`
-- `docs/HANDS.md:59`
+- `tools/model-lab-voices.json:32506`
+- `ui/spl/presets/patches/wild.spl:280`
+- `65f494232`
+- `docs/WILD.md:224`
+- `docs/STUDY-SOURCES.md:5`
+- `ui/spl/presets/patches/wild.spl:277`
+- `src/stellate88/Kinds.cpp:304`
+- `src/stellate88/Indoors.cpp:577`
 
 ## Shared layer note
 

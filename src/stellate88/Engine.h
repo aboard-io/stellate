@@ -70,7 +70,6 @@ struct Snapshot {
     // at the next bar, the arrangement's place kept (docs/STELLATE88.md 34); stopped, at once
     bool atBar = false;
     unsigned performance = 0; // a new performance, including a reload of the same title
-    unsigned loopSong = 0; // changes only on a new document, survives edits before adoption
     std::vector<LanePlace> hands; // the settings that a hand has just been at (Lanes.h: they are its own until the song stops)
     std::vector<TurnKey> turned; // the settings of a sound that a hand has just moved: the engine takes them there from where they are (Turning.h)
     Need coming;         // the sounds that are on their way to it (Pieces.h): their room is left for them
@@ -256,6 +255,7 @@ struct Status {
     float inPeak = 0;
     // ---- THE LOOPER (section 60): each loop; the one the footswitch works, its MIDI CC (-1 none), LEARN waiting
     unsigned loopSong = 0;
+    unsigned waitingSong = 0; // performance actually waiting for the next bar in this block
     LoopStatus loops[numLoops];
     TapeStatus table;
     int loopSel = 0, loopCc = 80;
@@ -758,6 +758,10 @@ private:
     void runCommand(const Command& c);
     int screenNote(int t, int n) const; // a screen's live note: on a drum track, the pad a keyboard's note plays (36 + pad)
     void handleMidi(const MidiEvent& e);
+    void releaseWaiting(int t);
+    void resetControllers(int t);
+    void stopControllers(int t);
+    void openPerformance();
     // ---- per-note expression (Mpe.h)
     bool mpeMessage(int ch, int type, int d1, int d2);
     void mpeSetup(int lower, int upper, float bend, float masterBend);
@@ -801,10 +805,10 @@ private:
     void outEmit(int port, int off, uint8_t a, uint8_t b, uint8_t c, int n);
     bool outNoteOn(int t, int note, int vel);    // false: LOCAL OFF, the track's own voice stays silent
     void outNoteOff(int t, int note, int rvel, uint32_t own = ANYONE);
-    void outLetGo(int t); // every key a track has down on other gear, where it went down
+    void outLetGo(int t, bool keepHands = false); // every key a track has down on other gear, where it went down
     OutStroke* outFind(int t, int key, uint32_t own); // that stroke, if it still has the key down there
     void outForget(int t, int key, OutStroke* s);
-    void outNotesOff();                          // every note sent, let go
+    void outNotesOff(bool keepHands = false);
     void outControls(int t);                     // the bend, the mod wheel and the lanes, where they moved
     void outClock(double p0, double p1, double sps, int n);
     void outFinish();                            // the whole block's events in order
@@ -1248,14 +1252,23 @@ private:
         float value = 0.f;
         uint8_t isInst = 0;
     };
+    // The score sends on channel one. Other channels belong to live input.
+    struct ExtPerformance {
+        uint8_t keys[128] = {}; // bit 0 live, bit 1 score
+        struct Control { int value = 0; bool written = false; };
+        Control cc[128], bend{8192};
+        ExtPerformance() { cc[11].value = 127; }
+    };
     struct ExtBlockQueue {
+        ExtPerformance performance;
+        unsigned used = 0, silence = 0;
         ExternalMidiMsg midi[kMaxExtMidi] {};
         int nMidi = 0;
         ExtParamEvent params[kMaxExtParams] {};
         int nParams = 0;
     };
     std::array<ExtBlockQueue, numTracks> extEv {};
-    void extPushMidi(int t, int offset, uint8_t status, uint8_t d1, uint8_t d2);
+    void extPushMidi(int t, int offset, uint8_t status, uint8_t d1, uint8_t d2, bool score = false);
     void extPushParam(int t, int slot, bool isInst, int offset, uint32_t paramId, float value);
     void extCollectAutomation(const Song& S, int n, double p0, double p1);
     ExternalTransport extTransport(int64_t samplePos, int n) const;

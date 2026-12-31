@@ -114,7 +114,7 @@ const load = async (k, genre, seed = 1, file = '', name = '') => {
     let theSong = song;
     if (!genre) { const sm = await window.S88L.songWithMedia(file ? M.songForEngine(song) : M.songForEngine()); if (d.job !== job) return; theSong = sm.song; for (const m of sm.media) for (const [meta, pcm] of M.mediaPuts(m)) eng.call('audioPut', m.id, meta, pcm); }
     theSong = Object.assign({}, theSong, { tempo: [], swell: 0 }); // (a deck's beats are even: its pitch and the beat match count on one tempo)
-    if (eng.call('setSong', JSON.stringify(theSong)) !== true) throw Error('the engine would not take the song');
+    if (eng.call('setSong', JSON.stringify(theSong), 1) !== true) throw Error('the engine would not take the song');
     for (let i = 0; i * 128 < RATE; ++i) eng.process(128); // (a second to settle on its tempo, thrown away)
     eng.call('transport', { mode: 'SONG', rec: false, metro: false }); eng.call('locate', 0); eng.call('play');
     const L = new Float32Array(n), R = new Float32Array(n);

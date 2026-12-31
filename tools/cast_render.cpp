@@ -41,7 +41,7 @@ Render render(const std::string& ui, const Json& song, double secs) {
     st.loadLibrary(lib, reinterpret_cast<const uint8_t*>(wav.data()), wav.size());
     st.loadTables(tj, reinterpret_cast<const uint8_t*>(tw.data()), tw.size());
     st.prepare(SR, BLOCK);
-    st.setSong(song);
+    st.setSong(song, true);
     Engine& e = st.engine();
     const int nt = int(song["tracks"].size());
     std::vector<float> L(BLOCK), R(BLOCK);

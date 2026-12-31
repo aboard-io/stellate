@@ -231,6 +231,7 @@ void Engine::letGo(Voice& v) {
     v.flt.xf.lend(nullptr); v.flt2.xf.lend(nullptr);
     lent->curves.give(v.xc);
     lent->moveds.give(v.mp);
+    v.gen = v.genStarted = false;
     lent->racks.give(v.rack);
     lent->words.give(v.word);
     lent->lyrics.give(v.lyric);
@@ -278,6 +279,10 @@ void Engine::spareMems() {
 
 // (its last sample goes on from where it stood and dies away in 2 ms, on its track: a step there would be a click)
 void Engine::cutShort(Voice& v) {
+    if (!v.ghost && v.gesture.slot >= 0) {
+        const auto now = sampleClock + uint64_t(std::max(0, blockPos));
+        trk[size_t(v.t)].performer.lift(now, sr, v.snd, v.gesture.slot);
+    }
     if (v.on && !v.player && v.pad < 0) for (int c = 0; c < 2; ++c) trk[size_t(v.t)].cut[c] += v.last[c];
     v.stop(); v.held = false;
     letGo(v);

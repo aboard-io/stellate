@@ -38,7 +38,7 @@ async function take(song, from, seconds, only = '') {
   const engine = await start({ cards });
   const [how, t] = only.split('=');
   if (how) song.tracks.forEach((x, i) => { if (how === 'solo') x.solo = i === +t ? 1 : 0; else if (i === +t) x.mute = 1; });
-  engine.call('setSong', JSON.stringify(song));
+  engine.call('setSong', JSON.stringify(song), 1);
   engine.call('transport', { mode: 'SONG' });
   engine.process(9600);
   engine.call('play');

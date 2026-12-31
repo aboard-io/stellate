@@ -23,8 +23,8 @@ for (const name of SONGS) {
     try { const p = C.exec(c.id, a, { confirmed: true }); H.frames(1); await Promise.race([Promise.resolve(p).catch(() => 0), breathe().then(breathe)]); } catch { ++skipped.refused; continue; }
     const now = played(M.song), edits = M.editsBetween(was, now); if (edits && !edits.length) { ++skipped['nothing in the song']; continue; } ++ran;
     const places = edits ? null : M.placesBetween(was, now);
-    const send = () => edits ? e.call('setValues', edits) : places ? e.call('editSong', places) : e.call('setSong', JSON.stringify(now));
-    const t = ms(), ok = send(), cost = ms() - t; const no = String(ok) === 'false'; e.call('setSong', text); e.play(0.02);
+    const send = () => edits ? e.call('setValues', edits) : places ? e.call('editSong', places) : e.call('setSong', JSON.stringify(now), 0);
+    const t = ms(), ok = send(), cost = ms() - t; const no = String(ok) === 'false'; e.call('setSong', text, 0); e.play(0.02);
     const ops = O.diff(was, now), size = JSON.stringify(ops).length;
     // which of its changes is the one that will not go alone
     const why = edits && !no ? [...new Set(edits.map(q => shape(q[0])))] : [...new Set(ops.filter(o => { try { return !M.editsBetween(was, O.applyAll(clone(was), [o])); } catch { return true; } }).map(o => (o.op === 'set' ? '' : o.op + ' ') + shape(o.path)))];
