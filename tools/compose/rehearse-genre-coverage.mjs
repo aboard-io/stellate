@@ -119,8 +119,8 @@ async function rehearse(name){
     assert(JSON.stringify(draft())!==before,name+' ignored '+item.key);
     const after=source().read().find(i=>i.key===item.key)?.fields[0];
     assert.equal(after?.value,value,name+' readback '+item.key);
-    const impact=source().impact();
-    assert(impact?.key===item.key,name+' missing playback evidence for '+path);
+    const impact=sure(source().impact(),'playback evidence for '+path);
+    assert(impact.key===item.key,name+' missing playback evidence for '+path);
     if(quiet.includes(path)){
       const first=impact.changes[0];
       if(repaired[name]?.includes(path)) assert(first,name+' silent again '+path);

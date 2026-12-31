@@ -4,24 +4,28 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { chromium, home } from './site.mjs';
-const browser = await chromium.launch(), errors = [];
-const open = async viewport => {
+const browser = await chromium.launch();
+/** @typedef {Awaited<ReturnType<typeof browser.newPage>>} Page */
+/** @typedef {{ name: string, patch?: { instrument?: { id?: string } } }} Preset */
+/** @type {string[]} */
+const errors = [];
+const open = async (/** @type {{ width: number, height: number }} */ viewport) => {
   const p = await browser.newPage({ viewport });
-  p.setDefaultTimeout(12000); p.on('pageerror', e => errors.push(String(e.stack).slice(0, 300)));
-  await p.goto(home('#t2.sound')); await p.waitForFunction(() => window.S88Surface?.whole && window.S88InstrumentSpecs, null, { timeout: 45000 });
+  p.setDefaultTimeout(12000); p.on('pageerror', (/** @type {Error} */ e) => errors.push(String(e.stack).slice(0, 300)));
+  await p.goto(home('#t2.sound')); await p.waitForFunction(() => Reflect.get(window, 'S88Surface')?.whole && Reflect.get(window, 'S88InstrumentSpecs'), null, { timeout: 45000 });
   return p;
 };
-const put = (p, name) => p.evaluate(name => { S88C.exec('preset.load', { for: 'patch', t: 2, name }); const g = S88Surface.page.g; Object.assign(g.U, { t: 2, tab: 'sound', shut: false }); g.paint(); }, name);
+const put = (/** @type {Page} */ p, /** @type {string} */ name) => p.evaluate((/** @type {string} */ name) => { Reflect.get(window, 'S88C').exec('preset.load', { for: 'patch', t: 2, name }); const { g } = Reflect.get(window, 'S88Surface').page; Object.assign(g.U, { t: 2, tab: 'sound', shut: false }); g.paint(); }, name);
 
 /** what a hand does with them, on one instrument */
 async function hands() {
-  const p = await open({ viewport: { width: 1440, height: 900 } }.viewport), patch = () => p.evaluate(() => { const q = S88.song.tracks[2].patch; return Object.fromEntries(['micPair', 'micLX', 'micLY', 'micRX', 'micRY', 'micHeight', 'micPattern'].map(k => [k, q[k]])); });
-  const undo = async () => { await p.evaluate(() => S88Doc.undo()); await p.waitForTimeout(150); }, steps = () => p.evaluate(() => S88Doc.history.length);
+  const p = await open({ viewport: { width: 1440, height: 900 } }.viewport), patch = () => p.evaluate(() => { const q = Reflect.get(window, 'S88').song.tracks[2].patch; return Object.fromEntries(['micPair', 'micLX', 'micLY', 'micRX', 'micRY', 'micHeight', 'micPattern'].map(k => [k, q[k]])); });
+  const undo = async () => { await p.evaluate(() => Reflect.get(window, 'S88Doc').undo()); await p.waitForTimeout(150); }, steps = () => p.evaluate(() => Reflect.get(window, 'S88Doc').history.length);
   await put(p, 'Grand piano, model');
   await p.locator('.dv button', { hasText: 'All settings' }).first().click();
   const lab = p.locator('.model-lab:visible'); await lab.waitFor();
   const lamp = lab.locator('[data-k=mics]'), L = lab.locator('.mp-grab[data-g=L]').first(), R = lab.locator('.mp-grab[data-g=R]').first();
-  const centre = async at => { const b = await at.locator('.mp-ring').boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+  const centre = async (/** @type {typeof L} */ at) => { const b = await at.locator('.mp-ring').boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
   // down until they are asked for, so a sound is what it was; and one press puts them up
   assert.ok(!(await patch()).micPair); assert.equal(await lamp.getAttribute('aria-pressed'), 'false');
   await lamp.click(); assert.equal((await patch()).micPair, 1); assert.equal(await lamp.getAttribute('aria-pressed'), 'true');
@@ -46,16 +50,22 @@ async function hands() {
   await p.close();
 }
 /** they are on every instrument, a third of them on each page */
-async function every(part, of) {
+async function every(/** @type {number} */ part, /** @type {number} */ of) {
   const p = await open({ width: 1440, height: 900 });
-  const [bad, seen] = await p.evaluate(async ([part, of]) => {
-    const all = await fetch('presets/patches.json').then(r => r.json()), list = (all.patches || all).filter(x => x.patch?.instrument || /, (model|built)$/.test(x.name)), bad = [], seen = [], frame = () => new Promise(ok => requestAnimationFrame(ok)), g = S88Surface.page.g;
+  const [bad, seen] = await p.evaluate(async (/** @type {[number, number]} */ [part, of]) => {
+    const all = await fetch('presets/patches.json').then(r => r.json()), frame = () => new Promise(ok => requestAnimationFrame(ok)), { g } = Reflect.get(window, 'S88Surface').page;
+    /** @type {Preset[]} */
+    const list = (all.patches || all).filter((/** @type {Preset} */ x) => x.patch?.instrument || /, (model|built)$/.test(x.name));
+    /** @type {string[]} */
+    const bad = [];
+    /** @type {string[]} */
+    const seen = [];
     const ids = new Set();
     for (const x of list) {
       const id = x.patch?.instrument?.id || x.name; if (ids.has(id)) continue; ids.add(id);
       if (ids.size % of !== part) continue;
-      S88C.exec('preset.load', { for: 'patch', t: 2, name: x.name });
-      const is = S88.song.tracks[2].patch?.instrument?.id; if (!is) continue;
+      Reflect.get(window, 'S88C').exec('preset.load', { for: 'patch', t: 2, name: x.name });
+      const is = Reflect.get(window, 'S88').song.tracks[2].patch?.instrument?.id; if (!is) continue;
       Object.assign(g.U, { t: 2, tab: 'sound', shut: false }); g.paint(); await frame(); await frame();
       seen.push(is);
       // (the pair is drawn when the photograph has come)

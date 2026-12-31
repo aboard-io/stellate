@@ -8,7 +8,7 @@
  * }} LabSlider
  * @typedef {{
  *   S88Plain: Pick<PlainKit, 'h' | 'icon' | 'choice'>,
- *   S88Controls: {HUES: PlainKit['HUES'], ICONS: PlainKit['CONTROL_ICONS'], control(o: LabSlider): HTMLElement},
+ *   S88Controls: {HUES: PlainKit['HUES'], ICONS: PlainKit['CONTROL_ICONS'], control(o: LabSlider): RangeControl},
  *   S88InstrumentKit: {
  *     readInstrumentState(source: string, spec: object, spl: S88SplApi):
  *       Promise<{controls: Record<string, number>}>
@@ -1367,18 +1367,17 @@ function face(options) {
       onerror() {
         pictureUrl = false;
         overlay = null;
-        figure.replaceChildren(...(zone ? [zone] : []), name, ...(mics ? [Pictures.ears(track)] : []));
+        figure.replaceChildren(...(zone ? [zone] : []), name, ...(mics ? [mics.ears()] : []));
       } }) : name);
   // The microphones stand in every view: two over the photograph, and under it their switch, what they hear and how far off
   // they are. Moving or setting any of it puts them up.
-  const Pictures = options.track == null ? null : root.S88ModelPictures;
-  const track = options.track;
   const drawn = (/** @type {string} */ inside) => {
     const e = svg('svg', { viewBox: '-12 -12 24 24', 'aria-hidden': 'true', class: 'ml-mic-sign' });
     e.innerHTML = inside;
     return e;
   };
-  function microphones() {
+  /** @param {S88ModelPicturesApi} Pictures @param {number} track */
+  function microphones(Pictures, track) {
     const was = Pictures.pairOf(track), song = 'tracks.' + track + '.patch.micHeight';
     const lamp = button('lab-btn ml-mic-on', () => { Pictures.mics(track); sync(); }, drawn(Pictures.micSign(0, 0)), h('span', null, t('parts-microphones')));
     lamp.dataset.k = 'mics';
@@ -1394,8 +1393,8 @@ function face(options) {
     const bar = control({
       song, k: 'micHeight', id: song, label: t('parts-distance'), about: t('parts-distance-of-the-microphones'), min: 0, max: 100, def: 32,
       value: was.micHeight, icon: 'dial', hue: 'space', step: 1, arrow: 1, up: false, format: Pictures.away,
-      parse: input => typed({ key: 'micHeight', min: 0, max: 100 }, Pictures.away, input), done: options.done,
-      set(value, gesture) { Pictures.pair(track, { micHeight: Math.round(value) }, 'far' + gesture); sync(); },
+      parse: (/** @type {string} */ input) => typed({ key: 'micHeight', min: 0, max: 100 }, Pictures.away, input), done: options.done,
+      set(/** @type {number} */ value, /** @type {string} */ gesture) { Pictures.pair(track, { micHeight: Math.round(value) }, 'far' + gesture); sync(); },
     });
     keyboard(bar);
     const el = h('div', { class: 'ml-mics', role: 'group', 'aria-label': t('parts-microphones') }, lamp, hears, bar);
@@ -1408,10 +1407,12 @@ function face(options) {
       if (bar.stands() !== now.micHeight) bar.sees(now.micHeight);
     }
     sync();
-    return { el, sync };
+    return { el, sync, ears: () => Pictures.ears(track) };
   }
-  const mics = Pictures && microphones();
-  if (mics) figure.append(Pictures.ears(track));
+  /** @type {number | null | undefined} */
+  const track = options.track;
+  const mics = track != null && root.S88ModelPictures ? microphones(root.S88ModelPictures, track) : null;
+  if (mics) figure.append(mics.ears());
   const detail = h('div', { class: 'ml-detail' });
   const picture = h('div', { class: 'ml-picture' }, figure, mics?.el || null);
   const lesson = h('div', { class: 'ml-lesson' });
@@ -1464,7 +1465,7 @@ function face(options) {
       view.replaceChildren(picture, detail);
       detail.replaceChildren(heading(text('controls'), name), ...parts.map(group));
       if (pictureUrl && root.S88ModelPictures) {
-        const body = root.S88ModelPictures.portrait({id:spec.id, src:pictureUrl, points}, name, [...sliders.values()], mics ? { track } : {});
+        const body = root.S88ModelPictures.portrait({id:spec.id, src:pictureUrl, points}, name, [...sliders.values()], mics && track != null ? { track } : {});
         for (const grip of body.querySelectorAll('.ml-grip')) keyboard(grip);
         picture.replaceChildren(body, ...(zone ? [zone] : []), ...(mics ? [mics.el] : []));
       }

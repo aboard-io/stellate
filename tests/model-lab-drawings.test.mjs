@@ -55,8 +55,22 @@ function panel(spec, section, mode = 'edit') {
   return { view, values, svg, grips: find(svg, 'ml-grip') };
 }
 
+/** @typedef {{ attrs: { class?: string, choose?(mode: string): void }, children: (DrawnNode | string | null)[] }} DrawnNode */
+/** @param {DrawnNode} head @returns {{ attrs: { choose(mode: string): void } } | null} */
+const picks = head => {
+  for (const e of head.children) {
+    if (!e || typeof e === 'string') continue;
+    const { choose } = e.attrs ?? {}, at = choose ? { attrs: { choose } } : e.children && picks(e);
+    if (at) return at;
+  }
+  return null;
+};
 /** what picks the view, wherever it stands in the head */
-const modes = head => { for (const e of head.children) { const at = e?.attrs?.choose ? e : e?.children && modes(e); if (at) return at; } return null; };
+const modes = (/** @type {DrawnNode} */ head) => {
+  const at = picks(head);
+  if (!at) throw Error('nothing picks the view');
+  return at;
+};
 test('whole-instrument image is always first in .ml-view across all modes', () => {
   for (const spec of specs) {
     for (const mode of ['edit', 'play', 'spl']) {

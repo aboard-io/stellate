@@ -61,7 +61,7 @@ function chainHtml(record, pinned) {
 }
 /** a long thin instrument is given a low picture, and room above it for the pins */
 function heightOf(op, /** @type {number} */ w) {
-  const { w: across, d: down } = Shapes().of(page.whole || op), most = Math.min(420, w * 0.66);
+  const { w: across, d: down } = Shapes().of(page.whole || op) ?? { w: 1, d: 1 }, most = Math.min(420, w * 0.66);
   return Math.round(Math.max(200, Math.min(most, down > across ? most : w * down / across + 130)));
 }
 /** the instrument, drawn into its box at the box's own size */
@@ -75,7 +75,7 @@ async function drawFigure() {
   if (!op || !w) return;
   const key = Play().keyOf(record.play.keys[1]), pins = pinsAt(record, p.whole || op, w, h) /* (they stay where they are in the whole instrument) */;
   const stems = pins.map(q => `<path class="bk-stem" data-bk-stem="${q.i}" d="M${f1(q.hx)} ${f1(q.hy)}L${f1(q.x)} ${f1(q.y)}"/><circle class="bk-foot" cx="${f1(q.x)}" cy="${f1(q.y)}" r="3"/>`).join('');
-  const name = Shapes().of(op).name;
+  const name = Shapes().of(op)?.name ?? '';
   const art = `<svg class="mp" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(name + '. ' + Pictures().how(op, patch, key))}">
     ${Pictures().draw(op, patch, w, h, { key, still: true })}${stems}</svg>`;
   const heads = pins.map(q => `<div class="bk-pin-at" style="left:${f1(q.hx)}px;top:${f1(q.hy)}px">${pinHead(q.i, record.defines[q.i].what)}</div>`).join('');
@@ -127,9 +127,9 @@ function historyHtml({ text, sources, inferred }) {
 }
 function numbersHtml(record, entry) {
   const item = isPage(record) ? null : itemOf(record.sound), rows = [];
-  const op = page.whole;
-  if (op) {
-    const { k, w, d } = Shapes().of(op);
+  const shape = page.whole && Shapes().of(page.whole);
+  if (shape) {
+    const { k, w, d } = shape;
     rows.push([msg('synthbook-number-range'), msg('synthbook-number-range-is', { low: nameOfKey(k[0]), high: nameOfKey(k[1]) })], [msg('synthbook-number-size'), Shapes().cm(Math.max(w, d))]);
   }
   if (item && item.cost) rows.push([msg('synthbook-number-price'), msg('synthbook-number-price-is', { percent: item.cost })]);

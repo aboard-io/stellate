@@ -21,7 +21,7 @@ const mountPictures = () => MP.host({ song: S, command: (id, args, o) => { if (o
 const svg = (t, side) => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); e.setAttribute('class', 'mp ' + (side ? 'mp-far' : 'mp-near')); e.setAttribute('data-mp', String(t)); e.setAttribute('role', 'group'); if (side) e.setAttribute('data-mp-side', ''); return e; };
 const shapeOf = tr => tr.mode !== 3 && tr.mode !== 4 && tr.patch && !tr.patch.instrument ? SH.of(M.layers(tr.patch)[0]) : null;
 /** whether a pair of microphones can stand before it: also an instrument that keeps its controls alone, whose panel is Model Lab's */
-const miked = tr => tr.mode !== 3 && tr.mode !== 4 && !!tr.patch && !!SH.of(M.layers(tr.patch)[0]);
+const miked = (/** @type {Track} */ tr) => tr.mode !== 3 && tr.mode !== 4 && !!tr.patch && !!SH.of(M.layers(tr.patch)[0]);
 /** the layers of a sound that are models with settings of their own */
 const modelled = tr => tr.patch.instrument ? [] : M.layers(tr.patch).map((op, k) => ({ op, k })).filter(({ op }) => op.type !== 'OFF' && op.type !== 'TABLE' && op.level > 0 && M.kindFields(op).length);
 /** an instrument as it stands, and its microphones, as modules (ui/daw-grid.js). Its settings are its layer's, in ui/daw.js */

@@ -150,8 +150,8 @@ function seat(s, q) {
 // ======================================================================= one after another round the same path
 /** who goes round with strip A: the voices of its track where they stand apart, or all that stand @param {Song} s @param {Strip} a @returns {Strip[]} */
 const company = (s, a) => {
-  const apart = a.t != null && a.pad == null ? s.tracks[a.t]?.voicePlaces : null;
-  if (apart?.length) return apart.map((/** @type {unknown} */ _, /** @type {number} */ v) => ({ t: a.t, v }));
+  const { t } = a, apart = t != null && a.pad == null ? s.tracks[t]?.voicePlaces : null;
+  if (t != null && apart?.length) return apart.map((/** @type {unknown} */ _, /** @type {number} */ v) => ({ t, v }));
   const all = standing(s);
   return all.length ? all : strips(s);
 };

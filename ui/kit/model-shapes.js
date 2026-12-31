@@ -260,7 +260,8 @@ const BY_HAND = [
  * @param {string} name @param {number} w @param {number} d @param {number} deep @param {[P, P]} hi @param {[P, P]} lo @param {string} say */
 const standing = (name, w, d, deep, hi, lo, say, heard = '', k = [36, 84]) => ({ name, w, d, deep, k, hi, lo, heard,
   touch: () => ({ kind: 'hand', field: '', at: () => lo[0], say: () => say, size: .14 }), facts: () => [] });
-/** @type {(name: string, w: number, d: number, deep: number, hi: P, lo: P, say: string) => () => any} */
+/** the same, for one whose sound leaves it at the same places at every key
+ * @param {string} name @param {number} w @param {number} d @param {number} deep @param {P} hi @param {P} lo @param {string} say */
 const fixed = (name, w, d, deep, hi, lo, say) => () => standing(name, w, d, deep, [hi, hi], [lo, lo], say);
 const cabinet = () => standing('Speaker cabinet', .9, .9, .3, [[.45, .4], [.45, .4]], [[.45, .56], [.45, .56]], 'Heard through its speaker', 'speaker');
 const choir = () => standing('Choir', 3, 1.6, .8, [[2.5, .45], [.5, .45]], [[2.4, .85], [.6, .85]], 'Basses at the right, sopranos at the left', '', [36, 84]);

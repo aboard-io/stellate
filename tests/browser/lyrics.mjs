@@ -60,13 +60,13 @@ async function walk(name, width, height) {
   await undo(); await undo(); await wait(300);
 
   // the choir: one more sings, a fifth over the tune, in another voice
-  const op = () => p.evaluate(t => window.S88.choirOf(window.S88.song.tracks[t].patch.ops.find(o => o.type === 'VOICE')), t);
+  const op = () => p.evaluate(t => window.S88.choirOf(window.S88.song.tracks[t].patch.ops.find((/** @type {{ type: string }} */ o) => o.type === 'VOICE')), t);
   const many = (await op()).length;
   await press('choir.add.' + t); assert.equal((await op()).length, many + 1);
   await press('choir.part.5'); await press('choir.voice.2');
   assert.deepEqual(await op().then(l => [l.at(-1).sings, l.at(-1).voice]), [5, 2]);
   assert(await sideways() <= 0, name + ': nothing goes sideways');
-  if (phone) for (const h of await p.locator('.ly-row:visible, .ch-parts button:visible').evaluateAll(l => l.map(e => e.getBoundingClientRect().height))) assert(h >= 44, 'a finger has 44 px: ' + h);
+  if (phone) for (const h of await p.locator('.ly-row:visible, .ch-parts button:visible').evaluateAll((/** @type {Element[]} */ l) => l.map(e => e.getBoundingClientRect().height))) assert(h >= 44, 'a finger has 44 px: ' + h);
   assert.deepEqual(errs, []);
   console.log('ok   ' + name);
 }

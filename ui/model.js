@@ -1520,10 +1520,11 @@ M.singerOf = patch => M.layers(patch).find((/** @type {Operator} */ o) => o?.typ
 // third over it, -3 a third under, 8 an octave over. One who is not written down sings the tune in the singer's own voice
 M.CHOIR_PARTS = [8, 7, 6, 5, 4, 3, 1, -3, -4, -5, -6, -7, -8];
 M.choirOf = o => Array.from({ length: Math.max(1, Math.min(8, (o?.choir ?? 1) | 0)) }, (_, i) => ({ sings: o?.members?.[i]?.sings ?? 1, voice: o?.members?.[i]?.voice ?? o?.singer ?? 0 }));
-/** a group saved before its members had parts of their own: `harmony` 0 to 4, and `mixed`, women and men half and half @param {any} o */
+/** a group saved before its members had parts of their own: `harmony` 0 to 4, and `mixed`, women and men half and half
+ * @param {Partial<Operator> & { harmony?: number, mixed?: number }} o */
 const members = o => {
   const n = Math.min(8, (o.choir ?? 1) | 0), hers = Math.min(o.singer ?? 0, [4, 3, 5, 1, 0, 2][o.singer ?? 0] ?? 0), his = [4, 3, 5][hers] ?? 4;
-  const ways = [[1], [1, -8], [5, 1, -4], [5, 3, 1], [8, 1, -8]][o.harmony | 0] || [1], from = Math.max(0, ways.length - n);
+  const ways = [[1], [1, -8], [5, 1, -4], [5, 3, 1], [8, 1, -8]][(o.harmony ?? 0) | 0] || [1], from = Math.max(0, ways.length - n);
   return Array.from({ length: n }, (_, i) => ({ sings: ways[n < ways.length ? from + i : Math.floor(i * ways.length / n)] ?? 1,
     voice: !o.mixed ? o.singer ?? 0 : i < Math.ceil(n / 2) ? hers : his }));
 };

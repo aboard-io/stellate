@@ -14,14 +14,15 @@ const ok = (/** @type {string} */ t) => console.log('ok   ' + t);
 // ======================================================================= the ink of a drawing
 const source = readFileSync(new URL('../ui/os/doc/score-engrave.js', import.meta.url), 'utf8');
 /** @type {Record<string, { b: number[] }>} */
-const GLYPHS = JSON.parse(/** @type {string} */ (/const SMUFL = (\{.*\});/.exec(source)?.[1])).g;
+const GLYPHS = JSON.parse(/const SMUFL = (\{.*\});/.exec(source)?.[1] ?? '').g;
 /** @typedef {{ x0: number, x1: number, y0: number, y1: number }} Box */
 /** @typedef {Box & { bar: number, staff: number, voice: number, beat: number, name: string, pitch: number }} Mark */
 /** @typedef {{ bar: number, staff: number, voice: number, pts: number[][] }} Beam */
 const attr = (/** @type {string} */ s, /** @type {string} */ k) => +(new RegExp('\\b' + k + '="([^"]*)"').exec(s)?.[1] ?? NaN);
 /** every notehead, stem, beam, rest and accidental that an SVG has @param {string} svg */
 function ink(svg) {
-  const out = { heads: /** @type {Mark[]} */ ([]), rests: /** @type {Mark[]} */ ([]), signs: /** @type {Mark[]} */ ([]), stems: /** @type {Mark[]} */ ([]), beams: /** @type {Beam[]} */ ([]) };
+  /** @type {{ heads: Mark[], rests: Mark[], signs: Mark[], stems: Mark[], beams: Beam[] }} */
+  const out = { heads: [], rests: [], signs: [], stems: [], beams: [] };
   const of = (/** @type {string} */ s, /** @type {number} */ up) => ({ bar: attr(s, 'data-bar'), staff: attr(s, 'data-staff') + up, voice: attr(s, 'data-voice') });
   for (const m of svg.matchAll(/<g class="score-(note|rest)[^"]*" ([^>]*)>([\s\S]*?)<\/g>/g)) {
     const [, kind, tag = '', body = ''] = m, who = of(tag, kind === 'rest' ? 1 : 0);
@@ -57,7 +58,9 @@ function beamOver(/** @type {Beam} */ m, /** @type {Box} */ b) {
 }
 /** what stands on what: how many of each, and the first few by name @param {string} svg */
 function clashes(svg) {
-  const { heads, rests, signs, stems, beams } = ink(svg), n = { beam: 0, stem: 0, rest: 0, head: 0, sign: 0 }, said = /** @type {string[]} */ ([]);
+  const { heads, rests, signs, stems, beams } = ink(svg), n = { beam: 0, stem: 0, rest: 0, head: 0, sign: 0 };
+  /** @type {string[]} */
+  const said = [];
   const say = (/** @type {keyof typeof n} */ k, /** @type {{ bar: number, voice: number }} */ a, /** @type {Mark} */ b) => { ++n[k]; if (said.length < 6) said.push(`${k} of voice ${a.voice} on ${b.name} ${b.pitch} of voice ${b.voice}, bar ${b.bar + 1} beat ${b.beat}`); };
   /** @type {Map<string, Mark[]>} */
   const by = new Map();
@@ -83,7 +86,9 @@ const bar4 = { num: 4, den: 4, fifths: 0 };
 /** @param {Note[]} notes @param {Bar[]} [bars] */
 const draw = (notes, bars = [bar4]) => {
   const doc = { name: 'Two voices', bars, parts: [{ id: 'P1', name: 'Piano', staves: 1, notes }] };
-  return /** @type {{ svg: string }} */ (Eng.engrave(doc, { space: SP, wrapWidth: 900, showInitialSigInBody: false })).svg;
+  /** @type {{ svg: string }} */
+  const { svg } = Eng.engrave(doc, { space: SP, wrapWidth: 900, showInitialSigInBody: false });
+  return svg;
 };
 const n = (/** @type {number} */ t, /** @type {number} */ d, /** @type {number} */ key, more = {}) => ({ t, d, n: key, ...more });
 /** which way the stem of a note goes, -1 up @param {ReturnType<typeof ink>} g @param {number} beat @param {number} pitch @param {number} bar */
@@ -98,10 +103,14 @@ const way = (g, beat, pitch, bar) => {
 {
   const at = (/** @type {number} */ b) => [n(b, 1, 86), n(b, 1, 71), n(b + 1, 0.5, 84), n(b + 1.5, 0.5, 83), n(b + 1, 1, 72), n(b + 2, 2, 81), n(b + 2, 2, 65)];
   const low = [n(0, 4, 74), n(1, 1, 60), n(2, 1, 60), n(3, 1, 60)];
-  for (const [what, notes, bars, b] of /** @type {[string, Note[], Bar[], number][]} */ ([['alone', at(0), [bar4], 0], ['after another', [...low, ...at(4)], [bar4, bar4], 1]])) {
+  /** @type {[string, Note[], Bar[], number][]} */
+  const both = [['alone', at(0), [bar4], 0], ['after another', [...low, ...at(4)], [bar4, bar4], 1]];
+  /** @type {[number, number, number][]} */
+  const pairs = [[0, 86, 71], [1, 84, 72], [2, 81, 65]];
+  for (const [what, notes, bars, b] of both) {
     const svg = draw(notes, bars), g = ink(svg);
     assert.deepEqual(clashes(svg).said, [], what);
-    for (const [beat, up, down] of /** @type {[number, number, number][]} */ ([[0, 86, 71], [1, 84, 72], [2, 81, 65]])) {
+    for (const [beat, up, down] of pairs) {
       assert.equal(way(g, beat, up, b), -1, `${what}: ${up} has its stem up`);
       assert.equal(way(g, beat, down, b), 1, `${what}: ${down} has its stem down`);
     }
@@ -147,7 +156,9 @@ const dice = (/** @type {number} */ seed) => () => { seed = (seed + 0x6D2B79F5) 
 const SCALE = [0, 2, 4, 5, 7, 9, 11];
 /** @param {number} seed @param {boolean} told are the voices numbered? @param {number} apart how many scale steps lie between them */
 function made(seed, told, apart) {
-  const r = dice(seed), pick = (/** @type {number[]} */ l) => l[Math.floor(r() * l.length)] ?? 1, meter = pick([44, 44, 34, 68, 24]), num = Math.floor(meter / 10), den = meter % 10, len = num * 4 / den, notes = /** @type {Note[]} */ ([]), count = 3;
+  const r = dice(seed), pick = (/** @type {number[]} */ l) => l[Math.floor(r() * l.length)] ?? 1, meter = pick([44, 44, 34, 68, 24]), num = Math.floor(meter / 10), den = meter % 10, len = num * 4 / den, count = 3;
+  /** @type {Note[]} */
+  const notes = [];
   for (let b = 0; b < count; ++b) for (const v of [0, 1]) {
     let at = 0, step = (v ? 0 : apart) + Math.floor(r() * 3);
     if (r() < 0.12) continue; // (a bar that a voice has nothing in)
@@ -164,8 +175,13 @@ function made(seed, told, apart) {
   return { notes, bars: Array.from({ length: count }, () => ({ num, den, fifths: 0 })) };
 }
 const total = () => ({ beam: 0, stem: 0, rest: 0, head: 0, sign: 0 });
-const add = (/** @type {ReturnType<typeof total>} */ a, /** @type {ReturnType<typeof total>} */ b) => { for (const k of /** @type {(keyof typeof a)[]} */ (Object.keys(a))) a[k] += b[k]; };
-const report = /** @type {string[]} */ ([]), first = /** @type {string[]} */ ([]);
+/** @type {(keyof ReturnType<typeof total>)[]} */
+const KINDS = ['beam', 'stem', 'rest', 'head', 'sign'];
+const add = (/** @type {ReturnType<typeof total>} */ a, /** @type {ReturnType<typeof total>} */ b) => { for (const k of KINDS) a[k] += b[k]; };
+/** @type {string[]} */
+const report = [];
+/** @type {string[]} */
+const first = [];
 let bad = 0;
 for (const told of [true, false]) for (const apart of [9, 5, 1]) {
   const sum = total(); let heads = 0, rests = 0;
@@ -183,18 +199,21 @@ for (const way of ['page', 'room']) {
   const sum = total(); let heads = 0, rests = 0;
   for (const id of SONGS) {
     const song = JSON.parse(readFileSync(new URL('../ui/songs/' + id + '.json', import.meta.url), 'utf8'));
-    const doc = /** @type {Doc} */ (Song.fromSong(song, { preserveRepeats: true, includeMuted: true }));
+    /** @type {Doc} */
+    const doc = Song.fromSong(song, { preserveRepeats: true, includeMuted: true });
     for (const part of doc.parts) {
       // (a page of the part as it is printed, and the staves of the Notation room, where a keyboard has two hands)
       const l = part.notes.map(q => ({ ...q, s: q.t * 4, l: q.d * 4 })).sort((a, b) => a.s - b.s || a.n - b.n);
-      const hands = /** @type {boolean[] | null} */ (way === 'room' && !part.drums ? Win.halves(l) : null);
+      /** @type {boolean[] | null} */
+      const hands = way === 'room' && !part.drums ? Win.halves(l) : null;
       const staves = hands ? [{ clef: 'treble', notes: l.filter((_, i) => !hands[i]) }, { clef: 'bass', notes: l.filter((_, i) => hands[i]) }] : [{ clef: part.drums ? 'percussion' : 'treble', drums: part.drums, notes: l }];
       const lines = doc.bars.flatMap((b, i) => {
         if (i % 4) return [];
         const some = doc.bars.slice(i, i + 4), steps = some.reduce((a, q) => a + q.lenBeats * 4, 0);
         return [{ start: b.beatOffset * 4, steps, barSteps: b.lenBeats * 4, num: b.num || 4, den: b.den || 4, fifths: b.fifths || 0, minor: !!b.minor, barMeta: some, space: SP }];
       });
-      const sums = /** @type {({ svg: string } | null)[]} */ (way === 'page' ? [Eng.engrave({ ...doc, parts: [part] }, { space: SP, wrapWidth: 900 })] : lines.map(o => Eng.engrave(staves, o)));
+      /** @type {({ svg: string } | null)[]} */
+      const sums = way === 'page' ? [Eng.engrave({ ...doc, parts: [part] }, { space: SP, wrapWidth: 900 })] : lines.map(o => Eng.engrave(staves, o));
       for (const g of sums) if (g) {
         const c = clashes(g.svg); add(sum, c.n); heads += c.heads; rests += c.rests; bad += c.all;
         if (c.all && first.length < 24) first.push(`${id} ${part.name} ${way}: ${c.said.slice(0, 2).join('; ')}`);

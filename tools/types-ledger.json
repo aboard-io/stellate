@@ -529,10 +529,6 @@
       "errors": 28,
       "any": 0
     },
-    "tests/browser/screens.mjs": {
-      "errors": 12,
-      "any": 0
-    },
     "tests/browser/lyrics.mjs": {
       "errors": 48,
       "any": 0

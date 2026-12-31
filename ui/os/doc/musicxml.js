@@ -761,22 +761,27 @@ function toGrid(/** @type {any[]} */ notes, /** @type {number[]} */ starts, /** 
   const out = notes.map(x => { let a = snap(x.t * DIV); if (a >= end) a = end - 3; const i = beatOf(a), least = grid[i] ?? 6; let b = snap(Math.min(end, (x.t + x.d) * DIV)); if (b < a + least) b = Math.min(beats[i + 1] ?? end, a + least); if (Math.abs(a - x.t * DIV) > 0.3) ++told.moved; return { a, b, orig:x, n: x.n, v: x.v, w: x.w, ...(x.extender ? { extender: x.extender } : {}), how: x.how || 0, ...(x.vc != null || x.voice != null ? { vc: clamp(x.vc || x.voice || 1, 1, 4) } : {}), ...(x.fi ? { fi: x.fi } : {}), ...(x.dy ? { dy: x.dy } : {}), ...(x.over ? { over: true } : {}), ...(x.on ? { on: true } : {}) }; }).filter(x => x.b > x.a);
   return { notes: out, beats, trip: grid.map(g => g === 8 || g === 4 || g === 2), beatOf };
 }
-/** @typedef {{ a: number, b: number, notes: any[] }} Chord */
+/** @typedef {{ a: number, b: number, n: number, vc?: number }} GridNote a note on the grid: from, to, its key, the voice it is written in */
+/** @template N @typedef {{ a: number, b: number, notes: N[] }} Chord */
+/** @typedef {{ held: number }} Held how many notes were written shorter */
 /** The notes of a staff in lines, none of which sounds two things at once: one where one is enough, and at most four, the highest
  * first. Every line has stems of its own, so where two go together the notes struck at once are shared out between them: the upper
  * line has the top ones. Bars that nothing is held into are settled by themselves.
- * @param {any[]} notes @param {any} told @param {number[]} [starts] where the bars begin @param {(x: any) => number} [height] of a note on the staff
- * @returns {Chord[][]} */
+ * @template {GridNote} N
+ * @param {N[]} notes @param {Held} told @param {number[]} [starts] where the bars begin @param {(x: N) => number} [height] of a note on the staff
+ * @returns {Chord<N>[][]} */
 function voices(notes, told, starts = [], height = x => x.n) {
   // Each attack is a voice, even when following or quantising makes a unison.
-  /** @type {Map<string, Chord>} */
+  /** @type {Map<string, Chord<N>>} */
   const chords = new Map();
   for (const x of notes) {
-    const id = x.a + '/' + x.b + (x.vc > 1 ? '/' + x.vc : '');
+    const id = x.a + '/' + x.b + ((x.vc ?? 1) > 1 ? '/' + x.vc : '');
     const c = chords.get(id);
     if (c) c.notes.push(x); else chords.set(id, { a: x.a, b: x.b, notes: [x] });
   }
-  const list = [...chords.values()].sort((a, b) => a.a - b.a || b.b - a.b), out = /** @type {Chord[][]} */ ([[]]);
+  const list = [...chords.values()].sort((a, b) => a.a - b.a || b.b - a.b);
+  /** @type {Chord<N>[][]} */
+  const out = [[]];
   let bar = 0;
   for (let i = 0; i < list.length;) {
     let j = i, end = 0;
@@ -790,7 +795,9 @@ function voices(notes, told, starts = [], height = x => x.n) {
       end = Math.max(end, c.b);
     }
     const some = list.slice(i, j); i = j;
-    let most = 1, held = /** @type {number[]} */ ([]);
+    /** @type {number[]} */
+    let held = [];
+    let most = 1;
     for (const c of some) { held = held.filter(q => q > c.a); held.push(c.b); most = Math.max(most, held.length); }
     const lines = most === 1 ? [some] : most <= 4 ? shared(some, most, starts[bar] ?? 0, height) : crowded(some, told, height);
     lines.forEach((l, k) => { (out[k] ??= []).push(...l); });
@@ -798,18 +805,21 @@ function voices(notes, told, starts = [], height = x => x.n) {
   return out;
 }
 /** a hand that plays on with the next note's voice: the lines that leap and cross least, and rest least
- * @param {Chord[]} chords in order @param {number} n how many lines @param {number} start @param {(x: any) => number} height @returns {Chord[][]} */
+ * @template N
+ * @param {Chord<N>[]} chords in order @param {number} n how many lines @param {number} start @param {(x: N) => number} height @returns {Chord<N>[][]} */
 function shared(chords, n, start, height) {
-  /** @typedef {{ v: number, c: Chord, top: number, low: number }} Piece */
+  /** @typedef {{ v: number, c: Chord<N>, top: number, low: number }} Piece */
   /** @typedef {{ end: number, top: number, low: number, any: boolean }} Line */
   /** @typedef {{ cost: number, lines: Line[], pieces: Piece[], from: State | null }} State */
   /** @type {State[]} */
   let states = [{ cost: 0, lines: Array.from({ length: n }, () => ({ end: start, top: 0, low: 0, any: false })), pieces: [], from: null }];
-  const piece = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b, /** @type {any[]} */ notes) => {
+  const piece = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b, /** @type {N[]} */ notes) => {
     const at = notes.map(height); return { v, c: { a, b, notes }, top: Math.max(...at), low: Math.min(...at) };
   };
   for (let i = 0; i < chords.length;) {
-    const a = chords[i]?.a ?? 0, now = /** @type {Chord[]} */ ([]);
+    const a = chords[i]?.a ?? 0;
+    /** @type {Chord<N>[]} */
+    const now = [];
     for (let c = chords[i]; c && c.a === a; c = chords[++i]) now.push(c);
     const notes = now.flatMap(c => c.notes.map(x => ({ x, b: c.b }))).sort((p, q) => height(q.x) - height(p.x) || q.b - p.b);
     /** @type {Map<string, State>} */
@@ -835,7 +845,7 @@ function shared(chords, n, start, height) {
         if (!was || cost < was.cost) best.set(key, { cost, lines, pieces, from: s });
       };
       // The top of what is struck to the upper lines, the rest below: every way to cut it.
-      /** @type {{ x: any, b: number }[][]} */
+      /** @type {{ x: N, b: number }[][]} */
       const cut = Array.from({ length: n }, () => []);
       const deal = (/** @type {number} */ k, /** @type {number} */ v) => {
         const q = notes[k];
@@ -855,19 +865,29 @@ function shared(chords, n, start, height) {
     }
     states = [...best.values()].sort((p, q) => p.cost - q.cost).slice(0, 48);
   }
-  const lines = /** @type {Chord[][]} */ (Array.from({ length: n }, () => []));
+  /** @type {Chord<N>[][]} */
+  const lines = Array.from({ length: n }, () => []);
   for (let s = states[0] ?? null; s; s = s.from) for (const p of s.pieces) lines[p.v]?.unshift(p.c);
   return lines;
 }
-/** which line of a voice goes by the voice's number: the one that sounds longest @param {Chord[][]} lines */
+/** which line of a voice goes by the voice's number: the one that sounds longest @param {{ a: number, b: number }[][]} lines */
 const mainLine = lines => { const long = lines.map(l => l.reduce((s, c) => s + c.b - c.a, 0)); return long.indexOf(Math.max(...long)); };
 /** more at once than four lines hold: the one that would end first is let go where the next begins
- * @param {Chord[]} list @param {any} told @param {(x: any) => number} height @returns {Chord[][]} */
+ * @template N
+ * @param {Chord<N>[]} list @param {Held} told @param {(x: N) => number} height @returns {Chord<N>[][]} */
 function crowded(list, told, height) {
-  const out = /** @type {any[][]} */ ([]);
-  for (const c of list) { let v = out.find(l => l[l.length - 1].b <= c.a); if (!v) { if (out.length < 4) out.push(v = []); else { v = out.reduce((m, l) => { const p = l[l.length - 1], q = m[m.length - 1]; return p.a < c.a && (q.a >= c.a || p.b < q.b) ? l : m; }); const p = v[v.length - 1]; if (p.a >= c.a) { p.notes.push(...c.notes); told.held += c.notes.length; continue; } p.b = c.a; told.held += p.notes.length; } } v.push(c); }
-  const mean = (/** @type {Chord[]} */ l) => l.reduce((s, c) => s + c.notes.reduce((q, x) => q + height(x), 0) / c.notes.length, 0) / Math.max(1, l.length);
-  return out.sort((a, b) => mean(b) - mean(a));
+  /** @type {{ line: Chord<N>[], end: Chord<N> }[]} each line, and the last of it */
+  const out = [];
+  for (const c of list) {
+    const free = out.find(l => l.end.b <= c.a);
+    if (free) { free.line.push(c); free.end = c; continue; }
+    if (out.length < 4) { out.push({ line: [c], end: c }); continue; }
+    const v = out.reduce((m, l) => l.end.a < c.a && (m.end.a >= c.a || l.end.b < m.end.b) ? l : m), p = v.end;
+    if (p.a >= c.a) { p.notes.push(...c.notes); told.held += c.notes.length; continue; }
+    p.b = c.a; told.held += p.notes.length; v.line.push(c); v.end = c;
+  }
+  const mean = (/** @type {Chord<N>[]} */ l) => l.reduce((s, c) => s + c.notes.reduce((q, x) => q + height(x), 0) / c.notes.length, 0) / Math.max(1, l.length);
+  return out.map(l => l.line).sort((a, b) => mean(b) - mean(a));
 }
 
 /** may a length be written from here, where a beat is a dotted quarter? It fills the beat, or stays in it @param {number} w @param {number} r how far into the bar */
@@ -1004,13 +1024,15 @@ X.write = sc => {
         if (orig.wedge) gn.wedge = orig.wedge;
         if (orig.harmony) gn.harmony = orig.harmony;
       }
-      let vList; const height = (/** @type {any} */ x) => { const d = drums && DRUM_AT[x.n]; return d ? d[1] * 7 + 'CDEFGAB'.indexOf(d[0]) : x.n; };
+      let vList; const height = (/** @type {{ n: number }} */ x) => { const d = drums && DRUM_AT[x.n]; return d ? d[1] * 7 + 'CDEFGAB'.indexOf(d[0]) : x.n; };
       if (byBeat.notes.some((/** @type {any} */ x) => x.vc > 1)) {
         /** @type {any[][]} */
         const byVc = [[], [], [], []];
         for (const x of byBeat.notes) byVc[clamp((x.vc || 1) - 1, 0, 3)].push(x);
         // (a voice keeps its number, and what it cannot say in one line comes after them all)
-        const packed = /** @type {any[][]} */ ([[], [], [], []]), more = /** @type {any[][]} */ ([]);
+        /** @type {ReturnType<typeof voices<typeof byBeat.notes[number]>>} */
+        const packed = [[], [], [], []];
+        const more = packed.slice(0, 0);
         byVc.forEach((l, vi) => { if (l.length) { const sub = voices(l, told, starts, height), own = mainLine(sub); packed[vi] = sub[own] ?? []; more.push(...sub.filter((_, i) => i !== own)); } });
         vList = [...packed, ...more];
       } else {

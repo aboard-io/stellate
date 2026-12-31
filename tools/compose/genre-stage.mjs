@@ -6,7 +6,7 @@ const require=createRequire(import.meta.url);
 
 /** @template T @param {T | null | undefined} x @param {string} what @returns {T} */
 export function sure(x,what){
-  assert(x!=null,'Missing '+what);
+  if(x==null) throw Error('Missing '+what);
   return x;
 }
 /** @param {unknown} w @returns {w is GenreStage} */
@@ -18,7 +18,7 @@ export async function openStage(modules){
   for(const name of modules) require('../../ui/genre-studio-'+name+'.js');
   /** @type {unknown} */
   const win=globalThis;
-  assert(isStage(win),'Genre Studio did not load');
+  if(!isStage(win)) throw Error('Genre Studio did not load');
   return {H,win};
 }
 
