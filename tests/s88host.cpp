@@ -512,7 +512,8 @@ int main() {
                   " play=" + std::to_string(probe->playingSeen) + " bpm=" + std::to_string(probe->bpmSeen) +
                   " pdc=" + std::to_string(extStudio.engine().status().pdcTrack[0]) + ")");
 
-            // Low Latency Mode bypasses high-latency external instrument on armed track
+            // Low Latency Mode does NOT bypass the armed instrument the person is playing,
+            // while high-latency inserts on the armed track ARE bypassed (MUST 11).
             Studio llInst;
             llInst.prepare(SR, BLOCK);
             llInst.setSong(makeSong({ sineTrack("ArmedExt", 60, ",\"arm\":1") }));
@@ -526,8 +527,8 @@ int main() {
             llInst.engine().process(eL.data(), eR.data(), nullptr, BLOCK);
             llProbe->processCalls = 0;
             llInst.engine().process(eL.data(), eR.data(), nullptr, BLOCK);
-            check(llSlot->lowLatencyBypass.load() && llProbe->processCalls == 0 && llInst.engine().status().pdcTrack[0] == 0,
-                  "Low Latency Mode bypasses high-latency external instrument on armed track");
+            check(!llSlot->lowLatencyBypass.load() && llProbe->processCalls == 1 && llInst.engine().status().pdcTrack[0] == 1200,
+                  "Low Latency Mode never bypasses the armed instrument the person is playing");
         }
 
         // The song snapshot, including simultaneous instrument and insert zero.
@@ -681,8 +682,21 @@ int main() {
                       "Live worker survives sample rate change (48 kHz -> 96 kHz)");
             }
 
-            // Prune removed bundle on rescan
+            // Prune removed bundle on rescan + LATER 11: blacklist rows cleared after a good rescan
             bMgr.removeSlot("b.gain"); bMgr.removeSlot("b.synth"); bMgr.removeSlot("b.delay");
+            bMgr.blacklistPlugin(bundleCopy.string(), "simulated prior scan crash");
+            check(bMgr.isBlacklisted(bundleCopy.string()), "Simulated scan blacklist row present before good rescan");
+            // Bump mtime by 2s so rescan re-probes the fixed bundle instead of hitting cache
+            {
+                const auto ft = fs::last_write_time(bundleCopy, ec);
+                fs::last_write_time(bundleCopy, ft + std::chrono::seconds(2), ec);
+            }
+            const auto afterGoodRescan = bMgr.scanDirectories({ scanRoot.string() });
+            const bool anyBlacklistedAfterGood = std::any_of(afterGoodRescan.begin(), afterGoodRescan.end(),
+                [](const PluginRegistryEntry& e) { return e.blacklisted; });
+            check(!anyBlacklistedAfterGood && afterGoodRescan.size() == 3,
+                  "Blacklist rows are cleared after a good rescan of the bundle");
+
             fs::remove(bundleCopy, ec);
             const auto afterPrune = bMgr.scanDirectories({ scanRoot.string() });
             check(afterPrune.empty(), "Removing bundle and rescanning prunes uninstalled entries from registry");
@@ -963,14 +977,22 @@ int main() {
             }
 
 #ifdef S88_TEST_CLAP_BUNDLE
-            // CLAP plug-in receives CLAP_EXT_RENDER offline notice during offline render
+            // CLAP plug-in receives CLAP_EXT_RENDER offline notice during offline render (loaded via scanned registry!)
             {
+                namespace fs = std::filesystem;
+                const fs::path clapRoot = fs::temp_directory_path() / "s88host_clap_render_reg";
+                std::error_code ec;
+                fs::remove_all(clapRoot, ec);
+                fs::create_directories(clapRoot, ec);
+                fs::copy_file(S88_TEST_CLAP_BUNDLE, clapRoot / "s88_test_bundle.clap", fs::copy_options::overwrite_existing, ec);
                 PluginHostManager clapMgr;
                 clapMgr.setWorkerPath(S88_WORKER_PATH);
+                clapMgr.setRegistryPath((clapRoot / "plugins.json").string());
+                clapMgr.scanDirectories({ clapRoot.string() });
                 PluginSlotSpec spec;
                 spec.pluginId = "test.s88.bundle.gain";
                 spec.name = "Test Bundle Gain";
-                spec.bundlePath = S88_TEST_CLAP_BUNDLE;
+                spec.bundlePath = "/song/supplied/path/must/be/ignored.clap";
                 spec.format = PluginFormat::CLAP;
                 std::string cerr;
                 auto slot = clapMgr.loadSlot("t0.p0", spec, SR, BLOCK, &cerr);
@@ -982,6 +1004,530 @@ int main() {
                 check(slot && slot->live && beforeOffline < 0.5f && afterOffline > 0.5f && backRealtime < 0.5f,
                       "CLAP plug-in receives CLAP_RENDER_OFFLINE / CLAP_RENDER_REALTIME via setNonRealtime");
                 clapMgr.removeSlot("t0.p0");
+                fs::remove_all(clapRoot, ec);
+            }
+#endif
+        }
+
+        // ------------------------------------------------------------------ 6. Round-3 review mends (MUST 1-6, 9-11 + LATER)
+        {
+            // MUST 1a: Unscanned bundlePath/fileOrIdentifier from a stranger's song is refused;
+            // scanned entry takes paths strictly from the registry, never from the song.
+#ifdef S88_TEST_CLAP_BUNDLE
+            {
+                namespace fs = std::filesystem;
+                const fs::path regDir = fs::temp_directory_path() / "s88host_must1_reg";
+                std::error_code ec;
+                fs::remove_all(regDir, ec);
+                fs::create_directories(regDir, ec);
+                const fs::path scannedBundle = regDir / "s88_test_bundle.clap";
+                fs::copy_file(S88_TEST_CLAP_BUNDLE, scannedBundle, fs::copy_options::overwrite_existing, ec);
+
+                PluginHostManager gateMgr;
+                gateMgr.setWorkerPath(S88_WORKER_PATH);
+                gateMgr.setRegistryPath((regDir / "plugins.json").string());
+
+                // Stranger's song points directly at S88_TEST_CLAP_BUNDLE without it being in registry -> REFUSED!
+                PluginSlotSpec stranger;
+                stranger.pluginId = "test.s88.bundle.gain";
+                stranger.format = PluginFormat::CLAP;
+                stranger.bundlePath = scannedBundle.string();
+                stranger.fileOrIdentifier = scannedBundle.string();
+                std::string gErr;
+                auto refused = gateMgr.loadSlot("stranger.0", stranger, SR, BLOCK, &gErr);
+                check(refused && !refused->live && refused->currentState() == PluginState::Missing,
+                      "MUST 1a: unscanned bundlePath/fileOrIdentifier from song is refused without starting a worker");
+
+                // After scanning, a song naming the same pluginId+format+uniqueId with a spoofed path
+                // loads strictly from the registry's bundlePath, never the song's path.
+                gateMgr.scanDirectories({ regDir.string() });
+                PluginSlotSpec spoofed;
+                spoofed.pluginId = "test.s88.bundle.gain";
+                spoofed.format = PluginFormat::CLAP;
+                spoofed.bundlePath = "/tmp/attacker/evil.clap";
+                spoofed.fileOrIdentifier = "/tmp/attacker/evil.clap";
+                auto allowed = gateMgr.loadSlot("trusted.0", spoofed, SR, BLOCK, &gErr);
+                check(allowed && allowed->live && allowed->spec.bundlePath == scannedBundle.string(),
+                      "MUST 1a: scanned registry entry overrides song bundlePath/fileOrIdentifier");
+                gateMgr.removeSlot("trusted.0");
+                fs::remove_all(regDir, ec);
+            }
+#endif
+
+            // MUST 1b: Untrusted state blob from an opened file is held until answered once;
+            // until answered the slot is silent (or frozen) and says so.
+            {
+                PluginSlotSpec seedSpec;
+                seedSpec.pluginId = "builtin://gain";
+                seedSpec.format = PluginFormat::CLAP;
+                auto seedSlot = mgr.loadSlot("must1b.seed", seedSpec, SR, BLOCK);
+                seedSlot->live->setParam(0, 0.25f); // 0.5x gain
+                std::vector<uint8_t> blob05;
+                seedSlot->live->getState(blob05);
+                mgr.removeSlot("must1b.seed");
+
+                const std::string openedRef = "sha256:" + std::string(64, '7');
+                mgr.markStateUntrusted(openedRef);
+                PluginSlotSpec openedSpec;
+                openedSpec.pluginId = "builtin://gain";
+                openedSpec.format = PluginFormat::CLAP;
+                openedSpec.stateRef = openedRef;
+                openedSpec.stateBlob = blob05;
+                auto heldSlot = mgr.loadSlot("must1b.held", openedSpec, SR, BLOCK);
+                std::vector<float> hL(64, 0.8f), hR(64, 0.8f);
+                const bool ranWhileHeld = heldSlot->processBlock(hL.data(), hR.data(), 64, 0);
+                const float peakHeld = *std::max_element(hL.begin(), hL.end());
+                const bool saysHeld = heldSlot->stateAwaitingApproval.load() &&
+                    heldSlot->spec.lastError.find("approval") != std::string::npos;
+                // Worker must NOT have received the untrusted blob yet (still default 1.0x = 0.5 param)
+                const bool blobNotAppliedYet = heldSlot->live && std::fabs(heldSlot->live->getParam(0) - 0.5f) < 1e-4f;
+
+                // Approve once -> state blob is applied and slot goes Live with 0.5x gain!
+                mgr.approveStateRefs({ openedRef }, true);
+                std::fill(hL.begin(), hL.end(), 0.8f);
+                std::fill(hR.begin(), hR.end(), 0.8f);
+                const bool ranAfterApprove = heldSlot->processBlock(hL.data(), hR.data(), 64, 0);
+                check(!ranWhileHeld && peakHeld == 0.f && saysHeld && blobNotAppliedYet &&
+                      ranAfterApprove && !heldSlot->stateAwaitingApproval.load() &&
+                      std::fabs(hL[10] - 0.4f) < 1e-4f,
+                      "MUST 1b: untrusted opened-file state is held silent with notice until approved once");
+                mgr.removeSlot("must1b.held");
+            }
+
+            // MUST 2: controls() keeps live value as baseline on first turn; native knobs send value at gesture start.
+            {
+                // 2a. Card knob: saved state has Brightness (param 1) = 0.80 (factory default 0.50).
+                // Turn to 0.30 then undo -> MUST restore 0.80, NOT 0.50!
+                PluginSlotSpec synthSpec;
+                synthSpec.pluginId = "builtin://synth";
+                synthSpec.format = PluginFormat::CLAP;
+                synthSpec.isInstrument = true;
+                auto s0 = mgr.loadSlot("must2.seed", synthSpec, SR, BLOCK);
+                s0->live->setParam(1, 0.80f);
+                std::vector<uint8_t> state80;
+                s0->live->getState(state80);
+                mgr.removeSlot("must2.seed");
+
+                PluginSlotSpec cardSpec = synthSpec;
+                cardSpec.stateRef = "sha256:" + std::string(64, '8');
+                cardSpec.stateBlob = state80;
+                auto cSlot = mgr.resolve("must2.card", cardSpec, SR, BLOCK);
+                const float initialVal = cSlot->live->getParam(1);
+                cardSpec.params = { { 1u, 0.30f } };
+                cSlot = mgr.resolve("must2.card", cardSpec, SR, BLOCK);
+                const float turnedVal = cSlot->live->getParam(1);
+                cardSpec.params.clear(); // Undo first turn!
+                cSlot = mgr.resolve("must2.card", cardSpec, SR, BLOCK);
+                const float undoneVal = cSlot->live->getParam(1);
+                check(std::fabs(initialVal - 0.80f) < 1e-4f &&
+                      std::fabs(turnedVal - 0.30f) < 1e-4f &&
+                      std::fabs(undoneVal - 0.80f) < 1e-4f,
+                      "MUST 2a: undoing first turn of a card knob restores saved 0.80 baseline, not factory 0.50 (got " +
+                      std::to_string(undoneVal) + ")");
+                mgr.removeSlot("must2.card");
+
+                // 2b. Native knob: live worker starts at 0.80, native knob drags live worker to 0.30
+                // and emits gesture with startValue = 0.80 -> undo restores 0.80!
+                struct NativeKnobStub final : public ExternalPluginInstance {
+                    PluginSlotSpec s;
+                    float val = 0.80f;
+                    bool hasGesture = false;
+                    float gEnd = 0.30f, gStart = 0.80f;
+                    NativeKnobStub() { s.pluginId = "stub://native-knob"; s.format = PluginFormat::CLAP; s.state = PluginState::Live; }
+                    const PluginSlotSpec& spec() const override { return s; }
+                    void prepare(double, int) override {}
+                    void reset() override {}
+                    void process(float* const*, int, float* const*, int, int, const ExternalMidiMsg*, int) override {}
+                    int latencySamples() const override { return 0; }
+                    bool setParam(uint32_t, float v) override { val = v; return true; }
+                    float getParam(uint32_t) const override { return val; }
+                    bool getState(std::vector<uint8_t>&) const override { return true; }
+                    bool setState(const std::vector<uint8_t>&) override { return true; }
+                    bool popGestureEnd(uint32_t& id, float& v) override {
+                        if (!hasGesture) return false;
+                        hasGesture = false; id = 1u; v = gEnd; return true;
+                    }
+                    bool popGestureEnd(uint32_t& id, float& v, float& sv) override {
+                        if (!hasGesture) return false;
+                        hasGesture = false; id = 1u; v = gEnd; sv = gStart; return true;
+                    }
+                    std::vector<PluginParamDesc> parameters() const override {
+                        return { { 1u, "Cutoff", 0.f, 1.f, 0.50f, val, "", 0, true, "" } };
+                    }
+                };
+                PluginHostManager natMgr;
+                auto stub = std::make_shared<NativeKnobStub>();
+                auto nSlot = natMgr.loadSlot("must2.nat", stub->s, SR, BLOCK);
+                nSlot->spec = stub->s;
+                nSlot->live = stub;
+                // Native knob turned from 0.80 -> 0.30 directly in worker
+                stub->val = 0.30f;
+                stub->hasGesture = true;
+                const auto evs = natMgr.events();
+                const bool sentStart = evs.size() == 1 && evs[0]["type"].str() == "paramCommit" &&
+                    std::fabs(evs[0]["startValue"].num(-1.0) - 0.80) < 1e-4;
+                PluginSlotSpec natSpec = stub->s;
+                natSpec.params = { { 1u, 0.30f } };
+                natMgr.resolve("must2.nat", natSpec, SR, BLOCK);
+                natSpec.params.clear(); // Undo first native knob turn!
+                natMgr.resolve("must2.nat", natSpec, SR, BLOCK);
+                check(sentStart && std::fabs(stub->val - 0.80f) < 1e-4f,
+                      "MUST 2b: native knob sends startValue (0.80) at gesture start and undo restores 0.80 (got " +
+                      std::to_string(stub->val) + ")");
+
+                // 2c. GestureDebouncer preserves startValue for both real gestures and gesture-less moves
+                GestureDebouncer deb2(100000000LL);
+                float gotStart1 = -1.f, gotVal1 = -1.f, gotStart2 = -1.f, gotVal2 = -1.f;
+                deb2.onGestureBegin(5u, 0.80f);
+                deb2.onGestureEnd(5u, 0.30f, [&](uint32_t, float v, float sv) { gotVal1 = v; gotStart1 = sv; });
+                deb2.onValueChanged(6u, 0.60f, 1000000000LL, 0.80f);
+                deb2.onValueChanged(6u, 0.30f, 1020000000LL, 0.60f);
+                deb2.flush(1200000000LL, [&](uint32_t, float v, float sv) { gotVal2 = v; gotStart2 = sv; });
+                check(std::fabs(gotStart1 - 0.80f) < 1e-5f && std::fabs(gotVal1 - 0.30f) < 1e-5f &&
+                      std::fabs(gotStart2 - 0.80f) < 1e-5f && std::fabs(gotVal2 - 0.30f) < 1e-5f,
+                      "MUST 2c: GestureDebouncer retains gesture-start value for real and gesture-less turns");
+            }
+
+            // MUST 3: Slots keyed by descriptor uid (not position): deleting or moving a track keeps each track's worker & state.
+            {
+                PluginHostManager uidMgr;
+                uidMgr.setWorkerPath(S88_WORKER_PATH);
+                Studio st;
+                st.prepare(SR, BLOCK);
+                st.resolvePlugin = [&](const std::string& id, const PluginSlotSpec& spec) {
+                    return uidMgr.resolve(id, spec, SR, BLOCK);
+                };
+                const std::string trA = sineTrack("TrackA", 60,
+                    R"(,"inserts":[{"type":"EXT HW","ext":{"uid":"uid-gain-a","pluginId":"builtin://gain","params":{"0":0.25}}}])");
+                const std::string trB = sineTrack("TrackB", 64,
+                    R"(,"inserts":[{"type":"EXT HW","ext":{"uid":"uid-gain-b","pluginId":"builtin://gain","params":{"0":0.75}}}])");
+                st.setSong(makeSong({ trA, trB }));
+                auto slotA = uidMgr.slot("uid-gain-a");
+                auto slotB = uidMgr.slot("uid-gain-b");
+                auto workerB = slotB ? slotB->live : nullptr;
+                // Simulate unsaved native edit inside worker B (e.g. gain set to 0.90 directly in worker B)
+                if (workerB) workerB->setParam(0, 0.90f);
+
+                // Delete TrackA -> TrackB moves from index 1 to index 0!
+                st.setSong(makeSong({ trB }));
+                auto afterDel = uidMgr.slot("uid-gain-b");
+                const bool keptWorkerAfterDel = afterDel && afterDel->live == workerB &&
+                    std::fabs(afterDel->live->getParam(0) - 0.90f) < 1e-4f;
+
+                // Move/swap TrackB and TrackA -> both keep their distinct workers & states!
+                st.setSong(makeSong({ trB, trA }));
+                auto slotBAfterSwap = uidMgr.slot("uid-gain-b");
+                auto slotAAfterSwap = uidMgr.slot("uid-gain-a");
+                const bool keptAfterSwap = slotBAfterSwap && slotAAfterSwap &&
+                    slotBAfterSwap->live == workerB &&
+                    slotBAfterSwap->live != slotAAfterSwap->live &&
+                    std::fabs(slotBAfterSwap->live->getParam(0) - 0.90f) < 1e-4f &&
+                    std::fabs(slotAAfterSwap->live->getParam(0) - 0.25f) < 1e-4f;
+                check(slotA && slotB && keptWorkerAfterDel && keptAfterSwap,
+                      "MUST 3: descriptor uid keying keeps worker identity and native state across track delete and reorder");
+            }
+
+            // MUST 4: sendAndWait drops stale lower-seq answers after idle timeout; mid-message timeout = connection lost.
+#if S88_HAS_POSIX_IPC
+            {
+                int sp[2] = { -1, -1 };
+                check(::socketpair(AF_UNIX, SOCK_STREAM, 0, sp) == 0, "MUST 4 socketpair created");
+                if (sp[0] >= 0 && sp[1] >= 0) {
+                    const timeval tv { 0, 40000 }; // 40 ms timeout
+                    ::setsockopt(sp[0], SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+                    ::setsockopt(sp[0], SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv));
+                    std::atomic<uint64_t> seq { 1 };
+                    SandboxHeader ack {};
+                    std::vector<uint8_t> resp;
+                    bool connLost = false;
+
+                    // 4a. Request seq=1 times out idle (peer sends nothing yet) -> connection NOT lost
+                    const bool r1 = sendAndWaitControl(sp[0], seq, SandboxMsgType::Ping, nullptr, 0, ack, resp, connLost);
+                    const bool idleTimeoutOk = !r1 && !connLost;
+
+                    // Peer drains req 1 and writes late reply seq=1, then drains req 2 and writes seq=2
+                    SandboxHeader peerHdr {};
+                    std::vector<uint8_t> peerPayload;
+                    recvMsg(sp[1], peerHdr, peerPayload); // seq=1
+                    sendMsg(sp[1], SandboxMsgType::Pong, 1, "stale1");
+                    sendMsg(sp[1], SandboxMsgType::Pong, 2, "fresh2");
+
+                    // 4b. Request seq=2 MUST drop stale seq=1 and return fresh seq=2!
+                    bool connLost2 = false;
+                    const bool r2 = sendAndWaitControl(sp[0], seq, SandboxMsgType::Ping, nullptr, 0, ack, resp, connLost2);
+                    const uint64_t seq2 = ack.seq;
+                    const std::string body2(resp.begin(), resp.end());
+                    recvMsg(sp[1], peerHdr, peerPayload); // drain req 2
+
+                    // 4c. Mid-message timeout (header claiming 16 bytes + only 4 bytes sent) = connectionLost!
+                    SandboxHeader partialHdr {};
+                    partialHdr.type = uint32_t(SandboxMsgType::Pong);
+                    partialHdr.payloadBytes = 16;
+                    partialHdr.seq = 3;
+                    sendAll(sp[1], &partialHdr, sizeof(partialHdr));
+                    const char fourBytes[4] = { 'a', 'b', 'c', 'd' };
+                    sendAll(sp[1], fourBytes, 4);
+                    bool connLost3 = false;
+                    const bool r3 = sendAndWaitControl(sp[0], seq, SandboxMsgType::Ping, nullptr, 0, ack, resp, connLost3);
+                    check(idleTimeoutOk && r2 && !connLost2 && seq2 == 2 && body2 == "fresh2" && !r3 && connLost3,
+                          "MUST 4: sendAndWait drops lower-seq late answers after idle timeout and marks mid-message timeout as connection lost");
+                    ::close(sp[0]);
+                    ::close(sp[1]);
+                }
+            }
+#endif
+
+            // MUST 5: getState refuses zero-length premature end and changing total, keeping old state.
+            {
+                std::vector<uint8_t> oldState { 11, 22, 33, 44 };
+                std::vector<uint8_t> out;
+                std::string err5;
+
+                // 5a. 1000 declared, 100 sent, then 0-length chunk -> MUST fail and keep oldState!
+                int stepA = 0;
+                const bool okA = readChunkedStateControl(
+                    [&](SandboxMsgType, const void*, uint32_t, SandboxHeader& ack, std::vector<uint8_t>& resp) {
+                        ack.type = uint32_t(SandboxMsgType::StateChunkAck);
+                        const uint32_t total = 1000u, st = 0u;
+                        if (stepA++ == 0) {
+                            const uint32_t off = 0u;
+                            resp.assign(12 + 100, 0xAB);
+                            std::memcpy(resp.data(), &total, 4);
+                            std::memcpy(resp.data() + 4, &off, 4);
+                            std::memcpy(resp.data() + 8, &st, 4);
+                        } else {
+                            const uint32_t off = 100u;
+                            resp.resize(12); // zero-length chunk before total!
+                            std::memcpy(resp.data(), &total, 4);
+                            std::memcpy(resp.data() + 4, &off, 4);
+                            std::memcpy(resp.data() + 8, &st, 4);
+                        }
+                        return true;
+                    }, out, oldState, err5);
+
+                // 5b. 1000 declared on chunk 0, then total changes to 500 on chunk 1 -> MUST fail and keep oldState!
+                int stepB = 0;
+                std::vector<uint8_t> outB;
+                const bool okB = readChunkedStateControl(
+                    [&](SandboxMsgType, const void*, uint32_t, SandboxHeader& ack, std::vector<uint8_t>& resp) {
+                        ack.type = uint32_t(SandboxMsgType::StateChunkAck);
+                        const uint32_t st = 0u;
+                        if (stepB++ == 0) {
+                            const uint32_t total = 1000u, off = 0u;
+                            resp.assign(12 + 100, 0xCD);
+                            std::memcpy(resp.data(), &total, 4);
+                            std::memcpy(resp.data() + 4, &off, 4);
+                            std::memcpy(resp.data() + 8, &st, 4);
+                        } else {
+                            const uint32_t total = 500u, off = 100u; // total changed!
+                            resp.assign(12 + 400, 0xEF);
+                            std::memcpy(resp.data(), &total, 4);
+                            std::memcpy(resp.data() + 4, &off, 4);
+                            std::memcpy(resp.data() + 8, &st, 4);
+                        }
+                        return true;
+                    }, outB, oldState, err5);
+
+                check(!okA && out == std::vector<uint8_t>({ 11, 22, 33, 44 }) &&
+                      !okB && outB == std::vector<uint8_t>({ 11, 22, 33, 44 }) &&
+                      oldState == std::vector<uint8_t>({ 11, 22, 33, 44 }),
+                      "MUST 5: getState refuses premature zero-length chunk and changing total, keeping old state");
+            }
+
+            // MUST 6: Untrusted ring indexes bounded, at most 32 pops/call, latencySamples clamped.
+            {
+                ShmAudioBlock badShm {};
+                badShm.gestureRd.store(999999u, std::memory_order_relaxed);
+                badShm.gestureWr.store(1u, std::memory_order_relaxed);
+                uint32_t pid = 0; float pv = 0.f, psv = 0.f;
+                const bool oobRd = badShm.popGesture(pid, pv, psv);
+                badShm.gestureRd.store(0u, std::memory_order_relaxed);
+                badShm.gestureWr.store(888888u, std::memory_order_relaxed);
+                const bool oobWr = badShm.popGesture(pid, pv, psv);
+
+                struct FloodPlugin final : public ExternalPluginInstance {
+                    PluginSlotSpec s;
+                    int pops = 0;
+                    FloodPlugin() { s.pluginId = "stub://flood"; s.format = PluginFormat::CLAP; s.state = PluginState::Live; }
+                    const PluginSlotSpec& spec() const override { return s; }
+                    void prepare(double, int) override {}
+                    void reset() override {}
+                    void process(float* const*, int, float* const*, int, int, const ExternalMidiMsg*, int) override {}
+                    int latencySamples() const override { return 9999999; }
+                    bool setParam(uint32_t, float) override { return true; }
+                    float getParam(uint32_t) const override { return 0.f; }
+                    bool getState(std::vector<uint8_t>&) const override { return true; }
+                    bool setState(const std::vector<uint8_t>&) override { return true; }
+                    bool popGestureEnd(uint32_t& id, float& v) override { ++pops; id = 1u; v = 0.5f; return true; }
+                };
+                PluginHostManager floodMgr;
+                auto flood = std::make_shared<FloodPlugin>();
+                auto fSlot = floodMgr.loadSlot("must6.flood", flood->s, SR, BLOCK);
+                fSlot->spec = flood->s;
+                fSlot->live = flood;
+                const auto fevs = floodMgr.events();
+                check(!oobRd && !oobWr && fevs.size() == kShmMaxGestures && flood->pops == int(kShmMaxGestures) &&
+                      fSlot->effectiveLatencySamples() == kMaxPluginLatencySamples,
+                      "MUST 6: out-of-bounds ring indexes rejected, events() bounded to 32 pops, latency clamped to 65535");
+            }
+
+            // MUST 9: captureSlotStates reports failed saveStateBlob in BOTH branches (disk full).
+            {
+                struct ReadFailPlugin final : public ExternalPluginInstance {
+                    PluginSlotSpec s;
+                    bool succeedRead = true;
+                    explicit ReadFailPlugin(bool okRead) : succeedRead(okRead) {
+                        s.pluginId = okRead ? "stub://okread" : "stub://failread";
+                        s.name = okRead ? "OkRead" : "FailRead";
+                        s.format = PluginFormat::CLAP;
+                        s.state = PluginState::Live;
+                        s.lastError = okRead ? "" : "Worker timed out";
+                    }
+                    const PluginSlotSpec& spec() const override { return s; }
+                    void prepare(double, int) override {}
+                    void reset() override {}
+                    void process(float* const*, int, float* const*, int, int, const ExternalMidiMsg*, int) override {}
+                    int latencySamples() const override { return 0; }
+                    bool setParam(uint32_t, float) override { return true; }
+                    float getParam(uint32_t) const override { return 0.f; }
+                    bool getState(std::vector<uint8_t>& out) const override {
+                        out = { 1, 2, 3, 4 };
+                        return succeedRead;
+                    }
+                    bool setState(const std::vector<uint8_t>&) override { return true; }
+                };
+                PluginHostManager capMgr;
+                auto pOk = std::make_shared<ReadFailPlugin>(true);
+                auto pBad = std::make_shared<ReadFailPlugin>(false);
+                auto sOk = capMgr.loadSlot("cap.ok", pOk->s, SR, BLOCK); sOk->spec = pOk->s; sOk->live = pOk;
+                auto sBad = capMgr.loadSlot("cap.bad", pBad->s, SR, BLOCK); sBad->spec = pBad->s; sBad->live = pBad;
+                // Simulate disk full: saveBlob returns ""
+                const Json cap = capMgr.captureSlotStates([](const std::vector<uint8_t>&) { return std::string(); });
+                bool reportedOkBranch = false, reportedFailBranch = false;
+                for (const auto& e : cap["errors"].items()) {
+                    if (e["slotId"].str() == "cap.ok" && e["error"].str().find("save") != std::string::npos) reportedOkBranch = true;
+                    if (e["slotId"].str() == "cap.bad" && e["error"].str().find("save") != std::string::npos) reportedFailBranch = true;
+                }
+                check(reportedOkBranch && reportedFailBranch,
+                      "MUST 9: captureStates reports failed saveStateBlob (disk full) in both success and fallback branches");
+            }
+
+            // MUST 10: AudioQuiesceGuard seq_cst mutual exclusion stress test (also run under ThreadSanitizer).
+            {
+                std::atomic<bool> req { false }, active { false }, stop { false };
+                int sharedNonAtomic = 0;
+                int overlapCount = 0;
+                std::thread audio([&] {
+                    while (!stop.load(std::memory_order_relaxed)) {
+                        if (audioQuiesceTryEnter(active, req)) {
+                            const int before = sharedNonAtomic;
+                            sharedNonAtomic = before + 1;
+                            if (sharedNonAtomic != before + 1) ++overlapCount;
+                            audioQuiesceLeave(active);
+                        }
+                    }
+                });
+                for (int i = 0; i < 50000; ++i) {
+                    AudioQuiesceGuard g(req, active);
+                    const int before = sharedNonAtomic;
+                    sharedNonAtomic = before + 1;
+                    if (sharedNonAtomic != before + 1) ++overlapCount;
+                }
+                stop.store(true, std::memory_order_relaxed);
+                audio.join();
+                check(overlapCount == 0 && sharedNonAtomic >= 50000,
+                      "MUST 10: AudioQuiesceGuard seq_cst enforces mutual exclusion with zero overlaps");
+            }
+
+            // MUST 11: Bypass drops MIDI -> first block after bypass sends silence messages (no stuck note).
+            {
+                PluginHostManager midiMgr;
+                midiMgr.setWorkerPath(S88_WORKER_PATH);
+                Studio st;
+                st.prepare(SR, BLOCK);
+                st.resolvePlugin = [&](const std::string& id, const PluginSlotSpec& spec) {
+                    return midiMgr.resolve(id, spec, SR, BLOCK);
+                };
+                const std::string synthSong = makeSong({
+                    sineTrack("Synth", 60, R"(,"extPlugins":[{"uid":"uid-must11","slot":0,"isInstrument":1,"pluginId":"builtin://synth"}])")
+                });
+                st.setSong(synthSong);
+                auto slot = midiMgr.slot("uid-must11");
+                std::vector<float> L(BLOCK, 0.f), R(BLOCK, 0.f);
+                // Block 1: send live Note-On (note 60) -> synth produces sound
+                MidiEvent noteOn { 0, 0x90, 60, 100 };
+                st.engine().process(L.data(), R.data(), nullptr, BLOCK, &noteOn, 1);
+                st.engine().process(L.data(), R.data(), nullptr, BLOCK);
+                const double playingRms = rms(L);
+
+                // Block 2: enable bypass while note is held, and send Note-Off during bypass (gets dropped!)
+                if (slot) slot->spec.bypass = true;
+                MidiEvent noteOff { 0, 0x80, 60, 0 };
+                st.engine().process(L.data(), R.data(), nullptr, BLOCK, &noteOff, 1);
+                for (int b = 0; b < 4; ++b) st.engine().process(L.data(), R.data(), nullptr, BLOCK);
+                const double bypassedRms = rms(L);
+
+                // Block 3: disable bypass with NO further MIDI -> first block after bypass MUST send
+                // CC 64=0 / CC 123=0 / CC 120=0 so the held note stops instead of sticking!
+                if (slot) slot->spec.bypass = false;
+                for (int b = 0; b < 6; ++b) st.engine().process(L.data(), R.data(), nullptr, BLOCK);
+                const double afterBypassRms = rms(L);
+                check(playingRms > 0.01 && bypassedRms < 1e-5 && afterBypassRms < 1e-5,
+                      "MUST 11: first block after bypass sends MIDI silence messages so held note never sticks (play=" +
+                      std::to_string(playingRms) + " by=" + std::to_string(bypassedRms) + " after=" + std::to_string(afterBypassRms) + ")");
+            }
+
+            // LATER 2: pdcSong counts only slots with ->live (zero PDC allocation on Web/hosting-off).
+            {
+                Studio webStudio;
+                webStudio.prepare(SR, BLOCK);
+                webStudio.setSong(makeSong({
+                    sineTrack("WebExt", 60,
+                        R"(,"extPlugins":[{"uid":"web-inst","slot":0,"isInstrument":1,"pluginId":"builtin://synth"}],)"
+                        R"("inserts":[{"type":"EXT HW","ext":{"uid":"web-fx","pluginId":"builtin://latency"}}])")
+                }));
+                std::vector<float> L(BLOCK), R(BLOCK);
+                webStudio.engine().process(L.data(), R.data(), nullptr, BLOCK);
+                const bool pdcWithoutLive = webStudio.engine().pdcSong(webStudio.engine().current()->song);
+
+                Studio liveStudio;
+                liveStudio.prepare(SR, BLOCK);
+                liveStudio.resolvePlugin = [&](const std::string& id, const PluginSlotSpec& spec) {
+                    return mgr.resolve(id, spec, SR, BLOCK);
+                };
+                liveStudio.setSong(makeSong({
+                    sineTrack("LiveExt", 60,
+                        R"(,"extPlugins":[{"uid":"live-inst","slot":0,"isInstrument":1,"pluginId":"builtin://synth"}])")
+                }));
+                liveStudio.engine().process(L.data(), R.data(), nullptr, BLOCK);
+                const bool pdcWithLive = liveStudio.engine().pdcSong(liveStudio.engine().current()->song);
+                mgr.removeSlot("live-inst");
+                check(!pdcWithoutLive && pdcWithLive,
+                      "LATER 2: pdcSong is false without ->live workers (web memory) and true with ->live");
+            }
+
+            // LATER 6: Spawned worker inherits NO unintended open file descriptors (posix_spawn + CLOEXEC_DEFAULT).
+#if S88_HAS_POSIX_IPC
+            {
+                int leakPipe[2] = { -1, -1 };
+                check(::pipe(leakPipe) == 0, "LATER 6 test pipe created");
+                if (leakPipe[0] >= 0 && leakPipe[1] >= 0) {
+                    // Explicitly leave FD_CLOEXEC CLEARED on both ends to prove child does NOT inherit them!
+                    ::fcntl(leakPipe[0], F_SETFD, 0);
+                    ::fcntl(leakPipe[1], F_SETFD, 0);
+                    PluginSlotSpec fdSpec;
+                    fdSpec.pluginId = "builtin://gain";
+                    fdSpec.format = PluginFormat::CLAP;
+                    auto fdSlot = mgr.loadSlot("later6.fd", fdSpec, SR, BLOCK);
+                    ::close(leakPipe[1]); // Close parent's write end; if child inherited it, read blocks / poll has no POLLHUP!
+                    setNonBlocking(leakPipe[0]);
+                    char b = 0;
+                    const ssize_t r = ::read(leakPipe[0], &b, 1);
+                    ::close(leakPipe[0]);
+                    check(fdSlot && fdSlot->live && r == 0,
+                          "LATER 6: spawned worker inherits no open files from host (read returned EOF=0, got " + std::to_string(r) + ")");
+                    mgr.removeSlot("later6.fd");
+                }
             }
 #endif
         }

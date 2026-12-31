@@ -260,7 +260,15 @@ const headEl = t => { const tr = S().tracks[t], c = color(t); return h('div', { 
   h('span', { class: 'tile', title: SI.of(tr).name }, icon(SI.of(tr).id, 20)), h('button', { type: 'button', class: 'name', 'data-k': 'tr' + t, 'aria-pressed': String(U.t === t) }, h('span', null, nice(tr.name))),
   h('span', { class: 'keys' }, TR.mute(t, nice(tr.name), tr), TR.solo(t, nice(tr.name), tr))); };
 function removeTrack(el, t) {
-  const s = S(), remove = () => act('track.remove', { t });
+  const s = S(), remove = () => {
+    const tr = S().tracks[t];
+    const hasHosted = !!(tr && ((tr.extPlugins && tr.extPlugins.length) || (tr.inserts && tr.inserts.some(x => x?.ext))));
+    if (M.hosting && hasHosted && typeof M.capturePluginStates === 'function') {
+      void M.capturePluginStates().then(() => act('track.remove', { t }));
+    } else {
+      act('track.remove', { t });
+    }
+  };
   const affected = s.tracks.flatMap((tr, i) => i !== t && TR.midiInto(i) < 0 && A.inserts(tr).some(x => x.key === t && A.activeKey(s, x)) ? [i] : []);
   if (!affected.length) return remove();
   menu(el, [{ head: msg('fxface-print-first') }, ...affected.map(i => ({

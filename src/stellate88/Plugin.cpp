@@ -198,7 +198,7 @@ bool validStateRef(const std::string& ref, std::string& hexOut) {
 }
 
 std::string saveStateBlob(const std::vector<uint8_t>& blob) {
-    if (blob.empty()) return {};
+    if (blob.empty() || blob.size() > s88::host::kSandboxMaxStateBytes) return {};
     const std::string hex = sha256Hex(blob.data(), blob.size());
     const auto f = userFolder("States").getChildFile(juce::String(hex) + ".bin");
     if (!f.existsAsFile() && !f.replaceWithData(blob.data(), blob.size())) return {};
@@ -283,7 +283,10 @@ public:
             if (const std::string wp = findWorkerExecutable(); !wp.empty()) hostManager.setWorkerPath(wp);
             studio.resolvePlugin = [this](const std::string& id, s88::PluginSlotSpec spec) {
                 if (freshSongOpen) hostManager.removeSlot(id);
-                if (!spec.stateRef.empty()) loadStateBlob(spec.stateRef, spec.stateBlob);
+                if (!spec.stateRef.empty()) {
+                    loadStateBlob(spec.stateRef, spec.stateBlob);
+                    if (hostManager.isStateUntrusted(spec.stateRef)) spec.untrustedState = true;
+                }
                 auto slot = hostManager.resolve(id, spec, studio.engine().sampleRate(), std::clamp(getBlockSize(), 64, 4096));
                 songSlots[id] = slot;
                 return slot;
@@ -715,38 +718,10 @@ public:
 
     // The document and host map belong to the control thread (studioLock).
     // Save from the live instance once, then stamp the same refs on both song representations.
-    // Never drop state silently: if a live slot cannot yield its state, report an error entry
-    // and preserve the last known state blob/ref.
+    // Never drop state silently: if a live slot cannot yield its state or saveStateBlob fails,
+    // report an error entry in both branches and preserve the last known state blob/ref.
     s88::Json captureStates() {
-        s88::Json refs = s88::Json::object();
-        s88::Json errs = s88::Json::array();
-        for (const auto& kv : hostManager.allSlots()) {
-            std::vector<uint8_t> bytes;
-            auto& slot = *kv.second;
-            if (!slot.live) continue;
-            if (slot.live->getState(bytes)) {
-                if (!bytes.empty()) {
-                    const auto ref = saveStateBlob(bytes);
-                    if (!ref.empty()) refs.set(kv.first, ref);
-                }
-            } else {
-                // Keep the last known state (from cachedState or song spec) and surface why capture failed.
-                if (!bytes.empty()) {
-                    const auto ref = saveStateBlob(bytes);
-                    if (!ref.empty()) refs.set(kv.first, ref);
-                }
-                s88::Json e = s88::Json::object();
-                e.set("slotId", kv.first);
-                e.set("name", slot.spec.name.empty() ? slot.spec.pluginId : slot.spec.name);
-                const std::string why = slot.live->spec().lastError;
-                e.set("error", why.empty() ? "Could not read plug-in state" : why);
-                errs.push(e);
-            }
-        }
-        s88::Json out = s88::Json::object();
-        out.set("refs", refs);
-        out.set("errors", errs);
-        return out;
+        return hostManager.captureSlotStates(saveStateBlob);
     }
 
     void stampStates(s88::Json& song, const s88::Json& refs, std::set<std::string>& used) {
@@ -755,16 +730,25 @@ public:
         int t = 0;
         for (auto& tr : tracks->items()) {
             const auto key = s88::host::trackKey(t++);
-            auto stamp = [&](s88::Json& desc, const std::string& id) {
+            auto stamp = [&](s88::Json& desc, const std::string& fallbackId) {
+                const auto uid = desc["uid"].str();
+                const std::string id = uid.empty() ? fallbackId : uid;
                 const auto slot = hostManager.slot(id);
                 if (slot && slot->spec.pluginId == desc["pluginId"].str() && refs[id].isString())
                     desc.set("stateRef", refs[id]);
                 if (!desc["stateRef"].str().empty()) used.insert(desc["stateRef"].str());
             };
-            if (auto* list = tr.find("extPlugins")) for (auto& desc : list->items()) {
-                const auto slot = hostManager.slot(key + ".inst");
-                if (slot && slot->spec.slot == desc["slot"].integer()) stamp(desc, key + ".inst");
-                else if (desc["stateRef"].isString()) used.insert(desc["stateRef"].str());
+            if (auto* list = tr.find("extPlugins")) {
+                s88::Json* chosen = nullptr;
+                for (auto& desc : list->items()) {
+                    if (!desc.isObject()) continue;
+                    if (desc["isInstrument"].integer(0) != 0 || desc["slot"].integer(-1) == 0) { chosen = &desc; break; }
+                    if (!chosen) chosen = &desc;
+                }
+                for (auto& desc : list->items()) {
+                    if (&desc == chosen) stamp(desc, key + ".inst");
+                    else if (desc["stateRef"].isString() && !desc["stateRef"].str().empty()) used.insert(desc["stateRef"].str());
+                }
             }
             if (auto* row = tr.find("inserts")) {
                 int k = 0;
@@ -783,6 +767,7 @@ public:
         s88::Json song;
         double liveRate = 48000.0;
         std::string workerPath;
+        std::shared_ptr<s88::host::PluginHostManager> registrySource;
         std::map<std::string, std::pair<std::string, std::vector<uint8_t>>> liveStates;
         std::map<std::string, std::string> liveStateRefs;
     };
@@ -796,6 +781,8 @@ public:
         snap.song = studio.savedSong();
         snap.liveRate = studio.engine().sampleRate();
         snap.workerPath = hostManager.workerPath();
+        snap.registrySource = std::make_shared<s88::host::PluginHostManager>();
+        snap.registrySource->copyRegistryFrom(hostManager);
         for (const auto& kv : hostManager.allSlots()) {
             auto& slot = *kv.second;
             if (!slot.live) continue;
@@ -833,6 +820,7 @@ public:
                                        const std::string& forceLiveSlotId,
                                        std::string& failedSlot, std::string& failedPlugin, std::string& failedError) {
         workers.setWorkerPath(snap.workerPath);
+        if (snap.registrySource) workers.copyRegistryFrom(*snap.registrySource);
         const bool opened = bounce.openSnapshot(snap.bank, snap.media, snap.readAsset, snap.song, rate,
             [&](const std::string& id, s88::PluginSlotSpec spec) {
                 if (!forceLiveSlotId.empty() && id == forceLiveSlotId) spec.preferFreeze = false;
@@ -890,7 +878,24 @@ public:
         res.sampleRate = sr;
 
         const auto key = s88::host::trackKey(res.track);
-        const std::string targetId = isInstrument ? (key + ".inst") : s88::host::insertKey(key, res.slot);
+        std::string instKey = key + ".inst";
+        std::string insKey = s88::host::insertKey(key, res.slot);
+        if (snap.song["tracks"].isArray() && res.track >= 0 && size_t(res.track) < snap.song["tracks"].size()) {
+            const auto& tr = snap.song["tracks"][size_t(res.track)];
+            if (tr["extPlugins"].isArray()) {
+                for (const auto& ep : tr["extPlugins"].items()) {
+                    if (ep["isInstrument"].integer(0) != 0 || ep["slot"].integer(-1) == 0) {
+                        if (!ep["uid"].str().empty()) instKey = ep["uid"].str();
+                        break;
+                    }
+                }
+            }
+            if (tr["inserts"].isArray() && res.slot >= 0 && size_t(res.slot) < tr["inserts"].size()) {
+                const auto& ext = tr["inserts"][size_t(res.slot)]["ext"];
+                if (ext.isObject() && !ext["uid"].str().empty()) insKey = ext["uid"].str();
+            }
+        }
+        const std::string targetId = isInstrument ? instKey : insKey;
         if (const auto it = snap.liveStateRefs.find(targetId); it != snap.liveStateRefs.end()) {
             res.stateRef = it->second;
         }
@@ -907,8 +912,8 @@ public:
             return res;
         }
 
-        const auto inst = workers.slot(key + ".inst");
-        const auto insert = workers.slot(s88::host::insertKey(key, res.slot));
+        const auto inst = workers.slot(instKey);
+        const auto insert = workers.slot(insKey);
         const bool useInst = isInstrument || (!insert && inst && inst->spec.slot == res.slot);
         auto slot = useInst ? inst : insert;
         if (!slot || !slot->live || slot->spec.bypass || slot->live->health() != s88::PluginState::Live) {
@@ -1362,10 +1367,12 @@ private:
         if (opts.isObject() && opts["dirs"].isArray()) {
             for (const auto& d : opts["dirs"].items()) if (d.isString()) dirs.push_back(d.str(""));
         }
+        // Never dereference Component::SafePointer on a worker thread: capture hostManager here,
+        // and only inspect `page` inside callAsync on the JUCE message thread.
+        auto* hostMgr = &proc.hostManager;
         juce::Component::SafePointer<Editor> page(this);
-        analysis.addJob([page, dirs = std::move(dirs), done = std::move(done)] {
-            if (!page) return;
-            const auto out = page->proc.hostManager.scanDirectoriesJson(dirs);
+        analysis.addJob([page, hostMgr, dirs = std::move(dirs), done = std::move(done)] {
+            const auto out = hostMgr->scanDirectoriesJson(dirs);
             juce::MessageManager::callAsync([page, out, done = std::move(done)] {
                 if (!page) return;
                 done(toVar(out));

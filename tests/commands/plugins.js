@@ -4,7 +4,7 @@
 module.exports = (H, assert) => {
   /** @param {string} k */
   const win = k => Reflect.get(globalThis.window, k);
-  /** @typedef {{ pluginId?: string; isInstrument?: number; stateRef?: string; params?: Record<string, number>; macroMap?: ({ paramId: number } | null)[]; macros?: number[]; bypass?: number; preferFreeze?: number; frozenMediaId?: number; frozenHash?: string; state?: string }} PluginItem */
+  /** @typedef {{ uid?: string; pluginId?: string; isInstrument?: number; stateRef?: string; params?: Record<string, number>; macroMap?: ({ paramId: number } | null)[]; macros?: number[]; bypass?: number; preferFreeze?: number; frozenMediaId?: number; frozenHash?: string; state?: string }} PluginItem */
   /** @typedef {{ extPlugins: PluginItem[]; inserts: { ext: { pluginId?: string; format?: string } }[] }} PluginTrack */
   /** @typedef {{ name: string; tracks: PluginTrack[] }} PluginSong */
   /** @type {{ song: PluginSong; hosting: boolean; initSong(n: number): PluginSong; host: { listPlugins(): Promise<{ pluginId?: string }[]>; freezeSlot(t: number, s: number): Promise<{ ok?: boolean; frozenMediaId?: number; frozenHash?: string }> } }} */ const M = Object(win('S88'));
@@ -235,12 +235,14 @@ module.exports = (H, assert) => {
         Reflect.set(M, 'audioOut', async (/** @type {number[]} */ ids) => ids.map(id => ({ id, name: 'FREEZE', rate: 48000, pcm: fakePcm })));
         Reflect.set(M, 'audioIn', async (/** @type {{ id: number }[]} */ items) => Object.fromEntries(items.map(it => [it.id, it.id + 11])));
 
-        // Save as PNG while captureStates reports a new ref for t0.inst
+        // Save as PNG while captureStates reports a new ref (with matching pluginId) for the live instrument's uid
+        const instUid = M.song.tracks[0]?.extPlugins[0]?.uid;
+        assert.ok(typeof instUid === 'string' && instUid.length > 0, 'plugin.load assigns a stable uid');
         const rawState2 = new Uint8Array([99, 98, 97, 96, 95, 94, 93, 92]);
         const ref2 = await Reflect.get(origHost, 'saveStateBlob')(P.toB64(rawState2));
         Reflect.set(M, 'host', {
           ...origHost,
-          captureStates: async () => ({ refs: { 't0.inst': ref2 }, errors: [] }),
+          captureStates: async () => ({ refs: { [instUid]: ref2 }, plugins: { [instUid]: 'mock://synth' }, errors: [] }),
         });
         const png1 = await L.songPNG('ROUNDTRIP');
         const rawImported = await P.importSong(png1);
@@ -251,7 +253,7 @@ module.exports = (H, assert) => {
         M.hosting = false;
         Reflect.set(M, 'host', {
           ...origHost,
-          captureStates: async () => ({ refs: {}, errors: [] }),
+          captureStates: async () => ({ refs: {}, plugins: {}, errors: [] }),
           loadStateBlob: async () => '',
           saveStateBlob: async () => '',
         });
@@ -275,11 +277,11 @@ module.exports = (H, assert) => {
         M.hosting = true;
         Reflect.set(M, 'host', {
           ...origHost,
-          captureStates: async () => ({ refs: {}, errors: [{ slotId: 't0.inst', name: 'Mock Synth', error: 'Worker crashed' }] }),
+          captureStates: async () => ({ refs: {}, plugins: {}, errors: [{ slotId: instUid, name: 'Mock Synth', error: 'Worker crashed' }] }),
         });
         const pngWarn = await L.songPNG('WARN_SAVE');
         const warnings = Reflect.get(M, 'lastSaveWarnings');
-        assert.ok(Array.isArray(warnings) && warnings.length === 1 && warnings[0].slotId === 't0.inst', 'save records warning when state capture fails');
+        assert.ok(Array.isArray(warnings) && warnings.length === 1 && warnings[0].slotId === instUid, 'save records warning when state capture fails');
         const afterWarn = await L.songFromPNG(pngWarn);
         assert.equal(afterWarn?.tracks[0]?.extPlugins[0]?.stateRef, ref2, 'last known stateRef kept on capture failure');
       } finally {
@@ -329,6 +331,252 @@ module.exports = (H, assert) => {
       // Changing song BPM marks freeze stale
       assert.notEqual(C.exec('song.bpm', { value: 138 }), false);
       assert.equal(PF.isStale(M.song, 0, inst()), true, 'changing song tempo marks freeze stale');
+    },
+
+    'plugin: MUST 1b/3/7/8/9 + LATER 8/9/10 — trust prompt, uid remove+undo capture, IDB persistence & missing-blob refusal, strict stamping, safeHostCall, corrupt/hash/limit PNG': async () => {
+      loadBlank();
+      /** @type {{ songPNG(name?: string): Promise<Uint8Array>; songFromPNG(b: Uint8Array): Promise<PluginSong | null>; clearExtStateMemory(): void; saveSong(o?: object): Promise<string> }} */
+      const L = Object(win('S88L'));
+      /** @type {{ toB64(u: Uint8Array): string; fromB64(b: string): Uint8Array; sha256Bytes(u: Uint8Array): string; MAX_EXT_STATE_TOTAL: number; exportSong(s: string, m: unknown, sm?: unknown[], ex?: Record<string, Uint8Array> | null): Promise<Uint8Array>; importSong(b: Uint8Array): Promise<{ json: string; extStates?: Record<string, Uint8Array>; extStateErrors?: string[] } | null>; chunks(b: Uint8Array): { type: string; data: Uint8Array }[]; encode(r: unknown, ex: Uint8Array, meta: unknown, extra: { type: string; data: Uint8Array }[]): Promise<Uint8Array> }} */
+      const P = Object(win('S88PNG'));
+      const wasHosting = M.hosting;
+      const origHost = Reflect.get(M, 'host');
+      const origIdb = Reflect.get(globalThis, 'indexedDB');
+      const origMaxTotal = P.MAX_EXT_STATE_TOTAL;
+      /** @type {Map<string, Uint8Array>} */
+      const fakeIdbStore = new Map();
+      // Minimal in-memory IndexedDB stand-in to test page-reload persistence of state blobs
+      const fakeIdb = {
+        open() {
+          /** @type {{ result: object; onsuccess?: () => void }} */
+          const req = {
+            result: {
+              objectStoreNames: { contains: () => true },
+              createObjectStore() {},
+              transaction() {
+                /** @type {{ objectStore: () => object; oncomplete?: () => void }} */
+                const tx = {
+                  objectStore: () => ({
+                    put: (/** @type {Uint8Array} */ val, /** @type {string} */ key) => { fakeIdbStore.set(key, val); },
+                    get: (/** @type {string} */ key) => {
+                      /** @type {{ result: Uint8Array | undefined; onsuccess?: () => void }} */
+                      const greq = { result: fakeIdbStore.get(key) };
+                      queueMicrotask(() => { if (typeof greq.onsuccess === 'function') greq.onsuccess(); });
+                      return greq;
+                    },
+                  }),
+                };
+                queueMicrotask(() => { if (typeof tx.oncomplete === 'function') tx.oncomplete(); });
+                return tx;
+              },
+            },
+          };
+          queueMicrotask(() => { if (typeof req.onsuccess === 'function') req.onsuccess(); });
+          return req;
+        },
+      };
+      try {
+        Reflect.set(globalThis, 'indexedDB', fakeIdb);
+        M.hosting = true;
+
+        // --- MUST 3: uid + capturePluginStates before plugin.remove keeps edits in the SAME undo step!
+        assert.notEqual(C.exec('plugin.load', {
+          t: 0, slot: 0, role: 'instrument',
+          plugin: { pluginId: 'mock://synth', name: 'Mock Synth', format: 'VST3', stateRef: 'sha256:' + '1'.repeat(64) },
+        }), false);
+        const uid0 = Reflect.get(M.song.tracks[0]?.extPlugins[0] || {}, 'uid');
+        assert.ok(typeof uid0 === 'string' && uid0.length > 0, 'MUST 3: plugin.load sets descriptor uid');
+        const liveBytes = new Uint8Array([42, 43, 44, 45, 46, 47, 48, 49]);
+        const liveRef = 'sha256:' + P.sha256Bytes(liveBytes);
+        Reflect.set(M, 'host', {
+          ...origHost,
+          captureStates: async () => ({ refs: { [uid0]: liveRef }, plugins: { [uid0]: 'mock://synth' }, errors: [] }),
+          loadStateBlob: async (/** @type {string} */ r) => r === liveRef ? P.toB64(liveBytes) : '',
+        });
+        const histBefore = doc.history.length;
+        await Reflect.get(M, 'capturePluginStates')();
+        assert.equal(doc.history.length, histBefore, 'capturePluginStates adds no extra undo step');
+        assert.notEqual(C.exec('plugin.remove', { t: 0, slot: 0, isInstrument: true }), false);
+        assert.equal(doc.history.length, histBefore + 1, 'MUST 3: capture + remove is ONE undo step');
+        assert.equal(M.song.tracks[0]?.extPlugins.length, 0);
+        doc.undo();
+        assert.equal(M.song.tracks[0]?.extPlugins[0]?.stateRef, liveRef, 'MUST 3: undo of remove restores captured live stateRef');
+        assert.equal(Reflect.get(M.song.tracks[0]?.extPlugins[0] || {}, 'uid'), uid0, 'MUST 3: undo restores same uid');
+
+        // Duplicating a track gives the copy a distinct uid
+        assert.notEqual(C.exec('track.duplicate', { t: 0 }), false);
+        const dupUid = Reflect.get(M.song.tracks[1]?.extPlugins[0] || {}, 'uid');
+        assert.ok(typeof dupUid === 'string' && dupUid && dupUid !== uid0, 'MUST 3: duplicateTrack assigns a fresh uid');
+
+        // --- MUST 8: lib.js stamps ONLY live first instrument & inserts with matching pluginId, NEVER kindWas.PLUGIN or 2nd instrument
+        loadBlank();
+        assert.notEqual(C.exec('plugin.load', {
+          t: 0, slot: 0, role: 'instrument',
+          plugin: { pluginId: 'mock://synth', name: 'LiveInst', format: 'VST3', stateRef: 'sha256:' + 'a'.repeat(64) },
+        }), false);
+        assert.notEqual(C.exec('plugin.load', {
+          t: 0, slot: 1, role: 'effect',
+          plugin: { pluginId: 'mock://effect', name: 'LiveFx', format: 'AU', stateRef: 'sha256:' + 'b'.repeat(64) },
+        }), false);
+        // Inject a secondary entry in extPlugins and a stashed kindWas.PLUGIN entry
+        const draft = JSON.parse(JSON.stringify(M.song));
+        const liveInstUid = draft.tracks[0].extPlugins[0].uid;
+        const liveFxUid = draft.tracks[0].inserts[1].ext.uid;
+        draft.tracks[0].extPlugins.push({
+          slot: 1, uid: 'uid-second-inst', isInstrument: 1, pluginId: 'mock://synth',
+          name: 'SecondInst', format: 'VST3', stateRef: 'sha256:' + 'c'.repeat(64),
+        });
+        draft.tracks[0].kindWas = {
+          PLUGIN: {
+            mode: 0,
+            extPlugins: [{
+              slot: 0, uid: 'uid-stashed', isInstrument: 1, pluginId: 'mock://synth',
+              name: 'StashedInst', format: 'VST3', stateRef: 'sha256:' + 'd'.repeat(64),
+            }],
+          },
+        };
+        doc.load(draft);
+        const newInstRef = 'sha256:' + P.sha256Bytes(new Uint8Array([1, 2, 3, 4]));
+        const wrongFxRef = 'sha256:' + P.sha256Bytes(new Uint8Array([5, 6, 7, 8]));
+        const stashedRef = 'sha256:' + P.sha256Bytes(new Uint8Array([9, 10, 11, 12]));
+        Reflect.set(M, 'host', {
+          ...origHost,
+          captureStates: async () => ({
+            refs: {
+              [liveInstUid]: newInstRef,
+              'uid-second-inst': stashedRef,
+              'uid-stashed': stashedRef,
+              [liveFxUid]: wrongFxRef,
+            },
+            plugins: {
+              [liveInstUid]: 'mock://synth',
+              'uid-second-inst': 'mock://synth',
+              'uid-stashed': 'mock://synth',
+              [liveFxUid]: 'mock://DIFFERENT-PLUGIN', // Mismatched pluginId!
+            },
+            errors: [],
+          }),
+          loadStateBlob: async (/** @type {string} */ r) => {
+            if (r === newInstRef) return P.toB64(new Uint8Array([1, 2, 3, 4]));
+            return '';
+          },
+        });
+        const stampPng = await L.songPNG('STAMP_CHECK');
+        const stampRaw = await P.importSong(stampPng);
+        assert.ok(stampRaw);
+        const stampSong = JSON.parse(stampRaw.json);
+        assert.equal(stampSong.tracks[0].extPlugins[0].stateRef, newInstRef, 'MUST 8: live first instrument stamped');
+        assert.equal(stampSong.tracks[0].extPlugins[1].stateRef, 'sha256:' + 'c'.repeat(64), 'MUST 8: secondary instrument NOT stamped');
+        assert.equal(stampSong.tracks[0].kindWas.PLUGIN.extPlugins[0].stateRef, 'sha256:' + 'd'.repeat(64), 'MUST 8: kindWas.PLUGIN NOT stamped');
+        assert.equal(stampSong.tracks[0].inserts[1].ext.stateRef, 'sha256:' + 'b'.repeat(64), 'MUST 8: mismatched pluginId NOT stamped');
+
+        // --- MUST 1b & MUST 7: Opened file marks state untrusted until approved once; IndexedDB survives reload; missing blob warns & refuses silent overwrite!
+        const blobBytes = new Uint8Array([71, 72, 73, 74, 75, 76]);
+        const blobRef = 'sha256:' + P.sha256Bytes(blobBytes);
+        loadBlank();
+        assert.notEqual(C.exec('plugin.load', {
+          t: 0, slot: 0, role: 'instrument',
+          plugin: { pluginId: 'mock://synth', name: 'Mock Synth', format: 'VST3', stateRef: blobRef },
+        }), false);
+        const pngWithBlob = await P.exportSong(JSON.stringify(M.song), M, [], { [blobRef]: blobBytes });
+        /** @type {string[][]} */ const untrustedCalls = [];
+        /** @type {[string[], boolean][]} */ const approveCalls = [];
+        M.hosting = false;
+        Reflect.set(M, 'host', {
+          ...origHost,
+          loadStateBlob: async () => '',
+          saveStateBlob: async () => '',
+          markStateUntrusted: async (/** @type {string[]} */ refs) => { untrustedCalls.push(refs); return { ok: true }; },
+          approveStates: async (/** @type {string[]} */ refs, /** @type {boolean} */ allow) => { approveCalls.push([refs, allow]); return { ok: true }; },
+        });
+        const opened7 = await L.songFromPNG(pngWithBlob);
+        assert.ok(opened7);
+        assert.ok(Reflect.get(M, 'pendingStateApproval').has(blobRef), 'MUST 1b: opened file stateRef marked pending approval');
+        assert.deepEqual(untrustedCalls, [[blobRef]], 'MUST 1b: host.markStateUntrusted called for opened blob');
+        await Reflect.get(M, 'approveOpenedStates')(true);
+        assert.ok(!Reflect.get(M, 'pendingStateApproval').has(blobRef), 'MUST 1b: approveOpenedStates clears pending');
+        assert.deepEqual(approveCalls, [[[blobRef], true]], 'MUST 1b: host.approveStates called once');
+
+        // Simulate browser page reload: clear RAM cache, keep IndexedDB!
+        doc.load(opened7);
+        L.clearExtStateMemory();
+        const savedAfterReload = await L.songPNG('RELOADED_OK');
+        const reimported7 = await P.importSong(savedAfterReload);
+        assert.ok(reimported7?.extStates?.[blobRef], 'MUST 7: blob recovered from IndexedDB after RAM cleared (page reload)');
+        assert.deepEqual([...reimported7.extStates[blobRef]], [...blobBytes]);
+        assert.equal((Reflect.get(M, 'lastSaveWarnings') || []).length, 0);
+
+        // Save song into Songs, Yours so there IS an existing good file, then lose both RAM and IDB!
+        await L.saveSong({ as: true });
+        L.clearExtStateMemory();
+        fakeIdbStore.clear();
+        const missingPng = await L.songPNG('MISSING_WARN');
+        assert.ok(missingPng instanceof Uint8Array);
+        const missWarns = Reflect.get(M, 'lastSaveWarnings');
+        assert.ok(Array.isArray(missWarns) && missWarns.some((/** @type {{ missingBlob?: boolean }} */ w) => w.missingBlob),
+          'MUST 7: missing blob warns even when M.hosting is false');
+        await assert.rejects(() => L.saveSong(), /missing/i, 'MUST 7: saveSong refuses to overwrite existing good file silently when blob is missing');
+
+        // --- MUST 9: bridge.js safeHostCall reports error entry when host.captureStates throws!
+        Reflect.set(M, 'host', origHost);
+        const origOverride = Reflect.get(H, 'replyOverride');
+        Reflect.set(H, 'replyOverride', (/** @type {string} */ cmd) => {
+          if (cmd === 'host.captureStates') return null; // null result / failure on native plugin
+          return undefined;
+        });
+        try {
+          const capErr = await Reflect.get(origHost, 'captureStates')();
+          assert.ok(Array.isArray(capErr.errors) && capErr.errors.length > 0,
+            'MUST 9: bridge.js safeHostCall returns an error entry instead of silent empty errors');
+        } finally {
+          Reflect.set(H, 'replyOverride', origOverride);
+        }
+
+        // --- LATER 8, 9, 10: corrupt state chunk does not stop song open; hash mismatch rejected; total size limit throws clear message
+        const goodB = new Uint8Array([1, 3, 5, 7, 9]);
+        const goodRef = 'sha256:' + P.sha256Bytes(goodB);
+        const badHashRef = 'sha256:' + 'f'.repeat(64); // hash does not match bytes!
+        const pngWithMismatch = await P.exportSong(JSON.stringify(M.song), M, [], {
+          [goodRef]: goodB,
+          [badHashRef]: new Uint8Array([9, 9, 9]),
+        });
+        const resMismatch = await P.importSong(pngWithMismatch);
+        assert.ok(resMismatch && resMismatch.extStates?.[goodRef] && !resMismatch.extStates?.[badHashRef],
+          'LATER 9: hash mismatch blob rejected while valid blob kept');
+        assert.ok(resMismatch.extStateErrors?.some(e => /hash mismatch/i.test(e)), 'LATER 9: hash mismatch reported');
+
+        // Corrupt the deflate bytes of one entry inside stEs -> song STILL opens!
+        const chunks = P.chunks(pngWithBlob);
+        const stEs = chunks.find(c => c.type === 'stEs');
+        assert.ok(stEs);
+        const corruptData = stEs.data.slice();
+        // Flip last 4 bytes of compressed deflate stream
+        for (let i = corruptData.length - 4; i < corruptData.length; ++i) corruptData[i] = (corruptData[i] ?? 0) ^ 0xff;
+        const pngCorrupt = await P.encode(
+          Reflect.get(P, 'picture')({ ...M.song, clips: [], loop: [0, 1], band: null }, M),
+          chunks.find(c => c.type === 'stLa')?.data || new Uint8Array(),
+          null,
+          [{ type: 'stEs', data: corruptData }],
+        );
+        const resCorrupt = await P.importSong(pngCorrupt);
+        assert.ok(resCorrupt && typeof resCorrupt.json === 'string' && resCorrupt.json.length > 0,
+          'LATER 8: one corrupt state chunk never stops a song from opening');
+        assert.ok(resCorrupt.extStateErrors?.some(e => /corrupt/i.test(e)), 'LATER 8: corrupt state chunk reported');
+
+        // Total size limit throws a clear message
+        P.MAX_EXT_STATE_TOTAL = 16;
+        await assert.rejects(
+          () => P.exportSong(JSON.stringify(M.song), M, [], { [goodRef]: new Uint8Array(32).fill(1) }),
+          /limit/i,
+          'LATER 10: exceeding total state size limit throws a clear message',
+        );
+      } finally {
+        P.MAX_EXT_STATE_TOTAL = origMaxTotal;
+        M.hosting = wasHosting;
+        Reflect.set(M, 'host', origHost);
+        Reflect.set(globalThis, 'indexedDB', origIdb);
+        L.clearExtStateMemory();
+      }
     },
   };
 };

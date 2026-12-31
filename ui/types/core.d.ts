@@ -234,6 +234,7 @@ interface S88LibApi {
   linkSong(song: Song): Song & { recordings?: { index: number; name: string; rate: number; pcm: string }[] };
   songFromLink(song: RawSong): Promise<RawSong>;
   songPNG(name?: string): Promise<Uint8Array>;
+  clearExtStateMemory?(): void;
   /** a song with its own films put in, and with them taken out (ui/os/video/footage.js) */
   filmsIn?(song: any): Promise<any>;
   filmsOut?(song: any): Promise<any>;
@@ -533,10 +534,13 @@ interface S88PNGApi {
   encode(r: Raster, extra?: Uint8Array | null, meta?: PngMeta | null, extraChunks?: { type: string; data: Uint8Array }[] | null): Promise<Uint8Array>;
   chunks(png: Uint8Array): { type: string; data: Uint8Array }[];
   packFrames(song:Song):Promise<Song>;
+  sha256Bytes(bytes: Uint8Array): string;
+  MAX_EXT_STATE_BLOB: number;
+  MAX_EXT_STATE_TOTAL: number;
   exportSong(song: string | RawSong, M: S88Model, samples?: PngSample[], extStates?: Record<string, Uint8Array> | null): Promise<Uint8Array>;
   meta(song: PictureSong, M: S88Model | null | undefined): PngMeta;
   /** the song's JSON, samples, and optional hosted plugin state blobs, or null when the PNG carries no song */
-  importSong(png: Uint8Array): Promise<{ json: string; samples: PngSample[]; extStates?: Record<string, Uint8Array> } | null>;
+  importSong(png: Uint8Array): Promise<{ json: string; samples: PngSample[]; extStates?: Record<string, Uint8Array>; extStateErrors?: string[] } | null>;
   /** a WAV file from 16-bit PCM */
   sampleFits(bytes:number,largest:number,rows?:number):Promise<boolean>;
   wav(pcm: Int16Array, rate: number): Uint8Array;

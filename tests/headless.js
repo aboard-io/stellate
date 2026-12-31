@@ -123,18 +123,16 @@ function boot(opts = {}) {
       }
       case 'host.exportAudio': return { ok: true, name: 'MOCK.wav', files: ['MOCK.wav'], frames: 48000, sampleRate: 48000 };
       case 'host.cancelExport': case 'host.cancelBounce': return true;
-      case 'host.captureStates': return { refs: {}, errors: [] };
+      case 'host.captureStates': return { refs: {}, plugins: {}, errors: [] };
+      case 'host.markStateUntrusted': return { ok: true };
+      case 'host.approveStates': return { ok: true, allow: !!(args[0] && args[0].allow) };
       case 'host.loadStateBlob': return mockStateBlobs.get(String(args[0] || '')) || '';
       case 'host.saveStateBlob': {
         const b64 = String(args[0] || '');
         if (!b64) return '';
-        let h1 = 0x811c9dc5, h2 = 0x01000193;
-        for (let i = 0; i < b64.length; ++i) {
-          const ch = b64.charCodeAt(i);
-          h1 = Math.imul(h1 ^ ch, 0x01000193) >>> 0;
-          h2 = Math.imul(h2 ^ (ch + i), 0x85ebca6b) >>> 0;
-        }
-        const hex = (h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0')).repeat(4);
+        const raw = Buffer.from(b64, 'base64');
+        const pngApi = Object(Reflect.get(window, 'S88PNG'));
+        const hex = pngApi.sha256Bytes(new Uint8Array(raw.buffer, raw.byteOffset, raw.byteLength));
         const ref = 'sha256:' + hex;
         mockStateBlobs.set(ref, b64);
         return ref;

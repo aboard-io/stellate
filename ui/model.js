@@ -402,7 +402,7 @@ let starters;
 // The declarations, display text and SPL reader can wait for the editor.
 /** @param {unknown} value @returns {value is { v?: unknown; bpm?: unknown; swing?: unknown; master?: unknown; pan?: unknown; level?: unknown; width?: unknown; tracks?: unknown; labs?: unknown; patterns?: unknown; notes?: unknown; subs?: unknown; vars?: unknown; mode?: unknown; host?: unknown; id?: unknown; state?: unknown; things?: unknown; patch?: unknown; ops?: unknown; type?: unknown; wave?: unknown; fmWave?: unknown; fmDb?: unknown; units?: unknown; inserts?: unknown; p?: unknown; mix?: unknown; buses?: unknown; loss?: unknown; sample?: unknown }} */
 const isObj = value => !!value && typeof value === 'object' && !Array.isArray(value);
-M.pluginAddress = (t,p) => 't'+t+(p.isInstrument?'.inst':'.p'+p.slot);
+M.pluginAddress = (t,p) => (p && typeof p.uid === 'string' && p.uid) ? p.uid : ('t'+t+(p.isInstrument?'.inst':'.p'+p.slot));
 // A fader move shares the same frozen knobs with the previous song.
 // Recheck a new array, a different Lab, or any mutable input.
 /** @type {WeakMap<number[], string>} */

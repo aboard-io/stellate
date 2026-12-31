@@ -359,7 +359,8 @@ void Engine::extRunInstruments(int start, int end) {
         ExternalHostSlot* extInst = instrumentOf(t);
         if (!extInst) continue;
         auto& q = extEv[size_t(t)];
-        if (extInst->lowLatencyBypass.load(std::memory_order_relaxed)) {
+        if (extInst->lowLatencyBypass.load(std::memory_order_relaxed) || extInst->spec.bypass) {
+            extInst->needsMidiSilence = true;
             float* tL = &trackBuf[size_t(t * 2 * maxBlock + start)];
             float* tR = tL + maxBlock;
             std::fill_n(tL, n, 0.f);
@@ -381,10 +382,31 @@ void Engine::extRunInstruments(int start, int end) {
         for (int i = 0; i < q.nParams && np < kMaxExtParams; ++i) {
             if (q.params[i].isInst && q.params[i].offset >= start && q.params[i].offset < end) instParams[np++] = { q.params[i].offset - start, q.params[i].paramId, q.params[i].value };
         }
+        ExternalMidiMsg midiOut[kMaxExtMidi] {};
+        int nm = 0;
+        if (extInst->needsMidiSilence) {
+            extInst->needsMidiSilence = false;
+            const uint16_t mask = extInst->activeMidiChannels ? extInst->activeMidiChannels : uint16_t(1u);
+            extInst->activeMidiChannels = 0;
+            for (int ch = 0; ch < 16 && nm + 3 <= kMaxExtMidi; ++ch) {
+                if (!((mask >> ch) & 1u)) continue;
+                const uint8_t cc = uint8_t(0xB0 | ch);
+                midiOut[nm++] = { 0, cc, 64, 0, 0 };  // Sustain off
+                midiOut[nm++] = { 0, cc, 123, 0, 0 }; // All Notes Off
+                midiOut[nm++] = { 0, cc, 120, 0, 0 }; // All Sound Off
+            }
+        }
+        for (int i = 0; i < q.nMidi && nm < kMaxExtMidi; ++i) {
+            ExternalMidiMsg m = q.midi[i];
+            m.offset = std::max(0, m.offset - start);
+            if ((m.status & 0xF0) == 0x90 && m.d2 > 0) {
+                extInst->activeMidiChannels |= uint16_t(1u << (m.status & 0x0F));
+            }
+            midiOut[nm++] = m;
+        }
         ExternalProcessContext ctx {};
-        for (int i = 0; i < q.nMidi; ++i) q.midi[i].offset -= start;
-        ctx.midi = q.midi;
-        ctx.numMidi = q.nMidi;
+        ctx.midi = midiOut;
+        ctx.numMidi = nm;
         ctx.params = instParams;
         ctx.numParams = np;
         ctx.transport = tr;
@@ -635,14 +657,12 @@ bool Engine::pdcSong(const Song& S) const {
     for (int t = 0; t < std::min(numTracks, S.nTracks); ++t) {
         const Track& tr = S.tracks[size_t(t)];
         if (tr.netLate > 0 || tr.printDelay > 0) return true; // (a rack whose effects are late)
-        if (tr.extInst && !tr.extInst->bypass) return true;
-        // This also runs on the control thread for a pending song. Do not consult cur.
-        if (tr.hosted && !tr.hosted->spec.bypass) return true;
-        if (auto* es = extInstSlots[size_t(t)].published.load(); es && !es->spec.bypass) return true;
+        // Count only slots that actually have a live worker (never allocate PDC lines on Web/hosting-off).
+        if (tr.hosted && tr.hosted->live && !tr.hosted->spec.bypass) return true;
+        if (auto* es = extInstSlots[size_t(t)].published.load(); es && es->live && !es->spec.bypass) return true;
         for (const InsertSlot& s : tr.inserts) {
             if (insertCanLate(s, S, sr)) return true;
-            if (s.ext && !s.ext->bypass) return true;
-            if (auto es = outsideOf(s); es && !es->spec.bypass) return true;
+            if (auto es = outsideOf(s); es && es->live && !es->spec.bypass) return true;
         }
         auto kitLate = [&](const std::vector<Patch>& kit) { for (const Patch& p : kit) for (const InsertSlot& s : p.strip.inserts) if (insertCanLate(s, S, sr)) return true; return false; };
         if (kitLate(tr.kit)) return true;

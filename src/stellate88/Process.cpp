@@ -620,11 +620,13 @@ void Engine::pdcPlan(const Song& S) {
         int instLat = 0;
         if (auto es = instrumentOf(t); es && !es->spec.bypass) {
             const int rawLat = es->usingFreeze() || es->crashed.load(std::memory_order_acquire)
+                || es->stateAwaitingApproval.load(std::memory_order_acquire)
+                || es->stateDeclined.load(std::memory_order_acquire)
                 || !es->live || es->live->health() != PluginState::Live
-                ? 0 : std::max(0, es->live->latencySamples());
-            const bool by = shouldBypassForLowLatency(armed, st.lowLatencyOn, rawLat, llLimit);
-            es->lowLatencyBypass.store(by, std::memory_order_relaxed);
-            instLat = by ? 0 : rawLat;
+                ? 0 : std::clamp(es->live->latencySamples(), 0, kMaxPluginLatencySamples);
+            // Never bypass the armed instrument the person is playing.
+            es->lowLatencyBypass.store(false, std::memory_order_relaxed);
+            instLat = rawLat;
         }
         int L = pdc.padLat[t] + tr.netLate + instLat;
         if (!tr.inserts.parallel()) {

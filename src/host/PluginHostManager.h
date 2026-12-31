@@ -7,9 +7,11 @@
 #include "../stellate88/Json.h"
 #include "SandboxProtocol.h"
 #include <atomic>
+#include <functional>
 #include <map>
 #include <memory>
 #include <mutex>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -60,6 +62,7 @@ public:
     bool setState(const std::vector<uint8_t>& data) override;
     bool popTouch(uint32_t& id) override;
     bool popGestureEnd(uint32_t& id, float& value) override;
+    bool popGestureEnd(uint32_t& id, float& value, float& startValue) override;
     bool hasEditor() const override { return editorAvailable.load(std::memory_order_acquire); }
     bool openEditor() override;
     void closeEditor() override;
@@ -100,6 +103,7 @@ private:
     std::atomic<bool> killRequested { false };
     std::atomic<bool> editorAvailable { false };
     std::atomic<PluginState> state { PluginState::Empty };
+    uint32_t hostGestureRd = 0;
     mutable std::mutex ipcMu;
     std::vector<uint8_t> cachedState;
 };
@@ -121,6 +125,12 @@ public:
 
     void blacklistPlugin(const std::string& pluginId, const std::string& reason);
     bool isBlacklisted(const std::string& pluginId) const;
+    void copyRegistryFrom(const PluginHostManager& other);
+
+    void markStateUntrusted(const std::string& stateRef);
+    bool isStateUntrusted(const std::string& stateRef) const;
+    void approveStateRefs(const std::vector<std::string>& refs, bool allow);
+    Json captureSlotStates(const std::function<std::string(const std::vector<uint8_t>&)>& saveBlob) const;
 
     // Scans directories out-of-process via `s88-plugin-worker --scan` with mtime cache and 15 s timeout.
     std::vector<PluginRegistryEntry> scanDirectories(const std::vector<std::string>& dirs);
@@ -165,6 +175,9 @@ private:
     std::vector<PluginRegistryEntry> registry;
     std::map<std::string, std::shared_ptr<ExternalHostSlot>> slots;
     std::map<std::string, std::weak_ptr<ExternalPluginInstance>> notified;
+    std::map<std::string, std::map<uint32_t, float>> slotBaselines;
+    std::set<std::string> untrustedStateRefs;
+    std::set<std::string> trustedStateRefs;
     IoMatrixConfig io = IoMatrixConfig::defaultConfig();
     struct JuceHostImpl;
     std::unique_ptr<JuceHostImpl> juceImpl;

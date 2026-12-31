@@ -184,9 +184,58 @@ function isFreezeStale(song, t, item) {
   return pluginFreezeHash(song, t, item) !== item.frozenHash;
 }
 
+let pluginUidSeq = 1;
+const nextPluginUid = () => 'p' + (window.S88?.newId ? window.S88.newId() : (Date.now().toString(36) + (pluginUidSeq++).toString(36)));
+
+/** Captures live plug-in stateRefs into M.song without adding an undo step so a following
+ * destructive edit (remove plugin, remove track, replace instrument) records the live stateRef
+ * in its own single undo step.
+ * @returns {Promise<boolean>} */
+async function capturePluginStates() {
+  const M = window.S88, Doc = window.S88Doc;
+  if (!M?.hosting || !M.host?.captureStates || !M.song || !Doc?.dispatch) return false;
+  const cap = await M.host.captureStates();
+  const refs = cap && typeof cap === 'object' && cap.refs && typeof cap.refs === 'object' ? cap.refs : {};
+  const pluginsMap = cap && typeof cap === 'object' && cap.plugins && typeof cap.plugins === 'object' ? cap.plugins : {};
+  /** @type {Op[]} */
+  const ops = [];
+  for (const [t, tr] of (M.song.tracks || []).entries()) {
+    if (!tr) continue;
+    const list = tr.extPlugins || [];
+    let instIdx = list.findIndex(ep => ep && (ep.isInstrument || ep.slot === 0));
+    if (instIdx < 0) instIdx = list.findIndex(Boolean);
+    if (instIdx >= 0) {
+      const ep = list[instIdx];
+      if (ep) {
+        const addr = M.pluginAddress(t, { slot: ep.slot ?? 0, isInstrument: true, ...(ep.uid ? { uid: ep.uid } : {}) });
+        const nextRef = Reflect.get(refs, addr);
+        const capId = Reflect.get(pluginsMap, addr);
+        if (typeof nextRef === 'string' && nextRef && nextRef !== ep.stateRef &&
+            typeof capId === 'string' && capId === ep.pluginId) {
+          ops.push(O.set(['tracks', t, 'extPlugins', instIdx, 'stateRef'], nextRef.slice(0, 96)));
+        }
+      }
+    }
+    for (const [k, ins] of (tr.inserts || []).entries()) {
+      const ext = ins?.ext;
+      if (!ext) continue;
+      const addr = M.pluginAddress(t, { slot: k, isInstrument: false, ...(ext.uid ? { uid: ext.uid } : {}) });
+      const nextRef = Reflect.get(refs, addr);
+      const capId = Reflect.get(pluginsMap, addr);
+      if (typeof nextRef === 'string' && nextRef && nextRef !== ext.stateRef &&
+          typeof capId === 'string' && capId === ext.pluginId) {
+        ops.push(O.set(['tracks', t, 'inserts', k, 'ext', 'stateRef'], nextRef.slice(0, 96)));
+      }
+    }
+  }
+  if (!ops.length) return false;
+  return !!Doc.dispatch(ops, { history: false, source: 'engine', label: 'CAPTURE PLUGIN STATE' });
+}
+
 if (window.S88) {
   window.S88.pluginFreezeHash = pluginFreezeHash;
   window.S88.isFreezeStale = isFreezeStale;
+  window.S88.capturePluginStates = capturePluginStates;
 }
 Reflect.set(window, 'S88PluginFreeze', { hash: pluginFreezeHash, isStale: isFreezeStale });
 
@@ -493,6 +542,7 @@ C.defs('global', [
       const slot = pluginSlot(tr, { ...a, plugin: { ...p, isInstrument: isInst } });
       const entry = {
         slot,
+        uid: (typeof p.uid === 'string' && p.uid) ? p.uid.slice(0, 48) : nextPluginUid(),
         pluginId: String(p.pluginId || p.id || '').slice(0, 128),
         name: String(p.name || p.pluginId || 'Plugin').slice(0, 64),
         vendor: String(p.vendor || '').slice(0, 64),

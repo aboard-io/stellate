@@ -436,28 +436,33 @@ class JuceWorkerPlugin final : public ExternalPluginInstance, private juce::Audi
 
     void parameterValueChanged(int index, float newValue) override {
         if (!shmBlock || index < 0 || size_t(index) >= paramEntries.size()) return;
+        auto& entry = paramEntries[size_t(index)];
+        const float prevVal = entry.lastKnownVal.exchange(newValue, std::memory_order_acq_rel);
         if (suppressHostCallbacks.load(std::memory_order_acquire) > 0) return;
         const int64_t nowNs = monotonicNowNs();
         if (nowNs < suppressUntilNs.load(std::memory_order_acquire)) return;
-        const auto& entry = paramEntries[size_t(index)];
         const int64_t setAt = entry.lastHostSetNs.load(std::memory_order_acquire);
         if (setAt > 0 && (nowNs - setAt) < 250000000LL &&
             std::fabs(newValue - entry.lastHostVal.load(std::memory_order_acquire)) < 1e-4f) {
             return;
         }
-        if (debouncer.onValueChanged(entry.id, newValue, nowNs)) {
+        if (debouncer.onValueChanged(entry.id, newValue, nowNs, prevVal)) {
             shmBlock->touch.store((uint64_t(1) << 32) | entry.id, std::memory_order_release);
         }
     }
     void parameterGestureChanged(int index, bool starting) override {
         if (!shmBlock || index < 0 || size_t(index) >= paramEntries.size()) return;
-        const auto& entry = paramEntries[size_t(index)];
+        auto& entry = paramEntries[size_t(index)];
         if (starting) {
-            debouncer.onGestureBegin(entry.id);
+            const float startVal = entry.p ? entry.p->getValue() : entry.lastKnownVal.load(std::memory_order_acquire);
+            entry.lastKnownVal.store(startVal, std::memory_order_release);
+            debouncer.onGestureBegin(entry.id, startVal);
             shmBlock->touch.store((uint64_t(1) << 32) | entry.id, std::memory_order_release);
         } else if (entry.p) {
-            debouncer.onGestureEnd(entry.id, entry.p->getValue(), [&](uint32_t id, float v) {
-                shmBlock->pushGesture(id, v);
+            const float endVal = entry.p->getValue();
+            entry.lastKnownVal.store(endVal, std::memory_order_release);
+            debouncer.onGestureEnd(entry.id, endVal, [&](uint32_t id, float v, float sv) {
+                shmBlock->pushGesture(id, v, sv);
             });
         }
     }
@@ -516,8 +521,8 @@ public:
 
     void tickGestures() override {
         if (!shmBlock) return;
-        debouncer.flush(monotonicNowNs(), [&](uint32_t id, float v) {
-            shmBlock->pushGesture(id, v);
+        debouncer.flush(monotonicNowNs(), [&](uint32_t id, float v, float sv) {
+            shmBlock->pushGesture(id, v, sv);
         });
     }
 
@@ -601,6 +606,7 @@ public:
         for (auto& e : paramEntries) {
             if (e.id == id && e.p) {
                 e.lastHostVal.store(clamped, std::memory_order_relaxed);
+                e.lastKnownVal.store(clamped, std::memory_order_relaxed);
                 e.lastHostSetNs.store(monotonicNowNs(), std::memory_order_release);
                 suppressHostCallbacks.fetch_add(1, std::memory_order_acq_rel);
                 e.p->setValue(clamped);
@@ -632,6 +638,9 @@ public:
         suppressHostCallbacks.fetch_add(1, std::memory_order_acq_rel);
         suppressUntilNs.store(monotonicNowNs() + 250000000LL, std::memory_order_release);
         inst->setStateInformation(data.data(), int(data.size()));
+        for (auto& e : paramEntries) {
+            if (e.p) e.lastKnownVal.store(e.p->getValue(), std::memory_order_relaxed);
+        }
         suppressHostCallbacks.fetch_sub(1, std::memory_order_acq_rel);
         return true;
     }
@@ -652,8 +661,8 @@ public:
 
     void closeEditor() override {
         if (shmBlock) {
-            debouncer.flush(monotonicNowNs(), [&](uint32_t id, float v) {
-                shmBlock->pushGesture(id, v);
+            debouncer.flush(monotonicNowNs(), [&](uint32_t id, float v, float sv) {
+                shmBlock->pushGesture(id, v, sv);
             }, true);
         }
         window.reset();
@@ -692,15 +701,19 @@ private:
         uint32_t id = 0;
         juce::AudioProcessorParameter* p = nullptr;
         std::atomic<float> lastHostVal { -1.f };
+        std::atomic<float> lastKnownVal { 0.f };
         std::atomic<int64_t> lastHostSetNs { 0 };
-        ParamEntry(uint32_t pid, juce::AudioProcessorParameter* param) : id(pid), p(param) {}
+        ParamEntry(uint32_t pid, juce::AudioProcessorParameter* param)
+            : id(pid), p(param), lastKnownVal(param ? param->getValue() : 0.f) {}
         ParamEntry(ParamEntry&& o) noexcept
             : id(o.id), p(o.p),
               lastHostVal(o.lastHostVal.load(std::memory_order_relaxed)),
+              lastKnownVal(o.lastKnownVal.load(std::memory_order_relaxed)),
               lastHostSetNs(o.lastHostSetNs.load(std::memory_order_relaxed)) {}
         ParamEntry& operator=(ParamEntry&& o) noexcept {
             id = o.id; p = o.p;
             lastHostVal.store(o.lastHostVal.load(std::memory_order_relaxed), std::memory_order_relaxed);
+            lastKnownVal.store(o.lastKnownVal.load(std::memory_order_relaxed), std::memory_order_relaxed);
             lastHostSetNs.store(o.lastHostSetNs.load(std::memory_order_relaxed), std::memory_order_relaxed);
             return *this;
         }
@@ -805,7 +818,8 @@ void processShmBlock(ShmAudioBlock* shm, ExternalPluginInstance* plugin) {
     }
     ctx.transport = shm->transport;
     plugin->processWithContext(inPtrs, std::min(nIn, 2), outPtrs, nOut, n, ctx);
-    shm->latencySamples.store(uint32_t(std::max(0, plugin->latencySamples())), std::memory_order_release);
+    shm->latencySamples.store(uint32_t(std::clamp(plugin->latencySamples(), 0, kMaxPluginLatencySamples)),
+                              std::memory_order_release);
 }
 
 void applyWorkerRealtimePolicy() {
@@ -827,44 +841,6 @@ void applyWorkerRealtimePolicy() {
 #endif
 }
 
-struct WorkerParamSpsc {
-    struct Entry { uint32_t id = 0; float val = 0.f; };
-    static constexpr size_t kCap = 256;
-    static constexpr size_t kMask = kCap - 1;
-    std::array<Entry, kCap> ring {};
-    std::atomic<size_t> wr { 0 };
-    std::atomic<size_t> rd { 0 };
-
-    bool push(uint32_t id, float val) {
-        const size_t w = wr.load(std::memory_order_relaxed);
-        const size_t next = (w + 1) & kMask;
-        if (next == rd.load(std::memory_order_acquire)) return false;
-        ring[w] = { id, val };
-        wr.store(next, std::memory_order_release);
-        return true;
-    }
-
-    bool pop(Entry& out) {
-        const size_t r = rd.load(std::memory_order_relaxed);
-        if (r == wr.load(std::memory_order_acquire)) return false;
-        out = ring[r];
-        rd.store((r + 1) & kMask, std::memory_order_release);
-        return true;
-    }
-};
-
-struct AudioQuiesceGuard {
-    std::atomic<bool>& req;
-    std::atomic<bool>& active;
-    AudioQuiesceGuard(std::atomic<bool>& r, std::atomic<bool>& a) : req(r), active(a) {
-        req.store(true, std::memory_order_release);
-        while (active.load(std::memory_order_acquire)) std::this_thread::yield();
-    }
-    ~AudioQuiesceGuard() {
-        req.store(false, std::memory_order_release);
-    }
-};
-
 int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
 #if !S88_HAS_POSIX_IPC
     (void)fd; (void)reqReadFd; (void)doneWriteFd;
@@ -878,7 +854,6 @@ int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
     std::atomic<ExternalPluginInstance*> audioPlugin { nullptr };
     std::atomic<bool> audioQuiesce { false };
     std::atomic<bool> audioInBlock { false };
-    WorkerParamSpsc paramSpsc;
     std::atomic<bool> audioRunning { false };
     std::thread audioThread;
 
@@ -892,6 +867,7 @@ int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
         audioRunning.store(true);
         audioThread = std::thread([&]() {
             applyWorkerRealtimePolicy();
+            uint64_t lastProcessedSeq = 0;
             while (audioRunning.load(std::memory_order_acquire)) {
 #if !defined(__APPLE__)
                 if (shm->usePosixSem) {
@@ -907,29 +883,29 @@ int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
                     if (w == 0) continue;
                     if (w < 0) break;
                 }
-                const uint32_t cmd = shm->cmd;
+                const uint32_t cmd = shm->cmd.load(std::memory_order_acquire);
                 if (cmd == 3u) break;
                 const uint64_t seq = shm->jobSeq.load(std::memory_order_acquire);
-                audioInBlock.store(true, std::memory_order_release);
-                if (!audioQuiesce.load(std::memory_order_acquire)) {
+                // Ignore stale doorbell wakeups that do not correspond to a new job.
+                if (seq == 0 || seq <= lastProcessedSeq) continue;
+                if (audioQuiesceTryEnter(audioInBlock, audioQuiesce)) {
                     ExternalPluginInstance* p = audioPlugin.load(std::memory_order_acquire);
                     if (p) {
-                        WorkerParamSpsc::Entry pe;
-                        while (paramSpsc.pop(pe)) p->setParam(pe.id, pe.val);
                         if (cmd == 2u) {
                             p->reset();
                         } else {
                             processShmBlock(shm, p);
                             uint32_t id = 0;
-                            if (p->popTouch(id)) shm->touch.store((uint64_t(1) << 32) | id);
+                            if (p->popTouch(id)) shm->touch.store((uint64_t(1) << 32) | id, std::memory_order_release);
                         }
                     }
+                    audioQuiesceLeave(audioInBlock);
                 } else {
                     const uint32_t n = std::min<uint32_t>(shm->numFrames, kShmMaxFrames);
                     const uint32_t nOut = std::min<uint32_t>(shm->numOut, kShmMaxChannels);
                     for (uint32_t c = 0; c < nOut; ++c) std::fill_n(shm->out[c], n, 0.f);
                 }
-                audioInBlock.store(false, std::memory_order_release);
+                lastProcessedSeq = seq;
                 shm->state.store(2u, std::memory_order_release);
                 shm->doneSeq.store(seq, std::memory_order_release);
 #if !defined(__APPLE__)
@@ -1149,7 +1125,6 @@ int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
                 std::memcpy(&id, payload.data(), 4);
                 std::memcpy(&val, payload.data() + 4, 4);
                 plugin->setParam(id, val);
-                paramSpsc.push(id, val);
             }
             sendMsg(fd, SandboxMsgType::ParamAck, hdr.seq);
             break;

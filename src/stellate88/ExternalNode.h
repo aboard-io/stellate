@@ -31,6 +31,7 @@ enum class PluginState : uint8_t {
 };
 
 constexpr int kMaxPluginMacros = 8;
+constexpr int kMaxPluginLatencySamples = 65535;
 
 inline const char* pluginFormatName(PluginFormat f) {
     switch (f) {
@@ -120,6 +121,7 @@ struct PluginMacroBinding {
 struct PluginSlotSpec {
     std::vector<std::pair<uint32_t, float>> params;
     int slot = 0;
+    std::string uid;
     std::string pluginId;
     std::string name;
     std::string vendor;
@@ -136,6 +138,7 @@ struct PluginSlotSpec {
     std::array<PluginMacroBinding, kMaxPluginMacros> macroMap {};
     std::vector<uint8_t> stateBlob;
     std::string stateRef;
+    bool untrustedState = false;
     // Auto-Freeze fallback: media ID of the pre-rendered stem for Web/WASM or missing-plugin playback.
     int frozenMediaId = 0;
     std::string frozenName;
@@ -181,6 +184,10 @@ public:
     virtual bool setState(const std::vector<uint8_t>& data) = 0;
     virtual bool popTouch(uint32_t&) { return false; }
     virtual bool popGestureEnd(uint32_t&, float&) { return false; }
+    virtual bool popGestureEnd(uint32_t& id, float& value, float& startValue) {
+        startValue = -1.f;
+        return popGestureEnd(id, value);
+    }
     virtual void tickGestures() {}
     virtual bool hasEditor() const { return false; }
     virtual bool openEditor() { return false; }
@@ -253,11 +260,15 @@ struct ExternalHostSlot {
     std::atomic<bool> crashed { false };
     std::atomic<bool> needsKill { false };
     std::atomic<bool> lowLatencyBypass { false };
+    std::atomic<bool> stateAwaitingApproval { false };
+    std::atomic<bool> stateDeclined { false };
     std::atomic<int> reportedLatency { 0 };
-    // Audio-thread-only state for click-free 64-sample crash/hang fade.
+    // Audio-thread-only state for click-free 64-sample crash/hang fade and bypass MIDI silence.
     int fadeRemaining = 0;
     float lastOutL = 0.f;
     float lastOutR = 0.f;
+    bool needsMidiSilence = false;
+    uint16_t activeMidiChannels = 0;
 
     // A clone may capture one slot before its downstream inserts, fader and sends.
     float* capture = nullptr;
@@ -281,6 +292,8 @@ struct ExternalHostSlot {
     }
     bool usingFreeze() const {
         if (spec.preferFreeze && frozen.valid()) return true;
+        if (stateAwaitingApproval.load(std::memory_order_acquire) ||
+            stateDeclined.load(std::memory_order_acquire)) return frozen.valid();
         if (crashed.load(std::memory_order_acquire)) return frozen.valid();
         if (!live || live->health() == PluginState::Crashed) return frozen.valid();
         return false;
@@ -288,14 +301,20 @@ struct ExternalHostSlot {
 
     int effectiveLatencySamples() const {
         if (spec.bypass || lowLatencyBypass.load(std::memory_order_relaxed) || usingFreeze()) return 0;
+        if (stateAwaitingApproval.load(std::memory_order_acquire) ||
+            stateDeclined.load(std::memory_order_acquire)) return 0;
         if (crashed.load(std::memory_order_acquire)) return 0;
         if (!live || live->health() != PluginState::Live) return 0;
-        return std::max(0, live->latencySamples());
+        return std::clamp(live->latencySamples(), 0, kMaxPluginLatencySamples);
     }
 
     PluginState currentState() const {
         if (crashed.load(std::memory_order_acquire)) {
             return frozen.valid() ? PluginState::Frozen : PluginState::Crashed;
+        }
+        if (stateAwaitingApproval.load(std::memory_order_acquire) ||
+            stateDeclined.load(std::memory_order_acquire)) {
+            return (frozen.valid() || spec.frozenMediaId > 0) ? PluginState::Frozen : PluginState::Missing;
         }
         if (spec.preferFreeze && frozen.valid()) return PluginState::Frozen;
         if (live) {
@@ -331,6 +350,12 @@ struct ExternalHostSlot {
     bool processBlock(float* L, float* R, int n, int64_t playFrame,
                       const ExternalProcessContext& ctx) {
         if (spec.bypass) return false;
+        if (stateAwaitingApproval.load(std::memory_order_acquire) ||
+            stateDeclined.load(std::memory_order_acquire)) {
+            fadeRemaining = 0;
+            renderFailSafe(L, R, n, playFrame, true);
+            return false;
+        }
         if (spec.preferFreeze && frozen.valid()) {
             fadeRemaining = 0;
             renderFrozenFallback(frozen, playFrame, L, R, n, false);
@@ -354,7 +379,7 @@ struct ExternalHostSlot {
                 lastOutR = R[n - 1];
             }
             fadeRemaining = 0;
-            reportedLatency.store(std::max(0, inst->latencySamples()), std::memory_order_release);
+            reportedLatency.store(std::clamp(inst->latencySamples(), 0, kMaxPluginLatencySamples), std::memory_order_release);
             record(L, R, n);
             return true;
         }
@@ -383,7 +408,7 @@ struct ExternalHostSlot {
             lastOutL = lastOutR = 0.f;
             spec.state = PluginState::Live;
             spec.lastError.clear();
-            reportedLatency.store(std::max(0, live->latencySamples()), std::memory_order_release);
+            reportedLatency.store(std::clamp(live->latencySamples(), 0, kMaxPluginLatencySamples), std::memory_order_release);
             return true;
         }
         crashed.store(true, std::memory_order_release);

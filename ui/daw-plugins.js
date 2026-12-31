@@ -10,7 +10,7 @@ const M = window.S88, P = window.S88Plain, { h, menu } = P;
 const S = () => M.song;
 const paramCache = new Map();
 /** @typedef {{ id: number; name?: string; unit?: string; value?: number; displayText?: string }} PluginParam */
-/** @typedef {{ slot: number; isInstrument?: number | boolean; pluginId?: string; name?: string; vendor?: string; format?: string; state?: string; preferFreeze?: boolean | number; frozenMediaId?: number; frozenHash?: string; stateRef?: string; uniqueId?: number; bypass?: boolean | number; macros?: number[]; macroNames?: string[]; macroMap?: unknown[]; params?: Record<string, number> }} HostedPlugin */
+/** @typedef {{ slot: number; uid?: string; isInstrument?: number | boolean; pluginId?: string; name?: string; vendor?: string; format?: string; state?: string; preferFreeze?: boolean | number; frozenMediaId?: number; frozenHash?: string; stateRef?: string; uniqueId?: number; bypass?: boolean | number; macros?: number[]; macroNames?: string[]; macroMap?: unknown[]; params?: Record<string, number> }} HostedPlugin */
 /** @typedef {{ U: { t: number }; act: (id: string, args?: object, merge?: string) => void; say: (text: string) => void; enter?: (where: string) => void }} PluginG */
 /** @type {{ t: number; slot: number; index: number; isInstrument: boolean; slotId: string } | null} */
 let learning = null;
@@ -56,11 +56,22 @@ if (M.host && typeof M.host.onEvent === 'function') {
     if (!ev) return;
     const parseSlot = (/** @type {string | undefined} */ slotId) => {
       if (typeof slotId !== 'string') return null;
+      const tracks = S()?.tracks || [];
+      for (let t = 0; t < tracks.length; ++t) {
+        const tr = tracks[t];
+        if (!tr) continue;
+        const inst = (tr.extPlugins || []).find((/** @type {HostedPlugin} */ p) => p && p.uid === slotId);
+        if (inst) return { t, slot: inst.slot ?? 0, isInstrument: !!inst.isInstrument };
+        for (let k = 0; k < (tr.inserts || []).length; ++k) {
+          const ins = tr.inserts?.[k];
+          if (ins?.ext && Reflect.get(ins.ext, 'uid') === slotId) return { t, slot: k, isInstrument: false };
+        }
+      }
       const m = /^t(\d+)\.(?:inst|p(\d+))$/.exec(slotId);
       if (!m?.[1]) return null;
       const t = +m[1];
       const isInstrument = m[2] == null;
-      const tr = S()?.tracks?.[t];
+      const tr = tracks[t];
       const slot = m[2] == null ? tr?.extPlugins?.find((/** @type {HostedPlugin} */ p) => p.isInstrument)?.slot : +m[2];
       return slot != null ? { t, slot, isInstrument } : null;
     };
@@ -93,8 +104,14 @@ if (M.host && typeof M.host.onEvent === 'function') {
 }
 
 /** @param {HostedPlugin} p */
+const isStateHeld = p => !!(M.hosting && p.stateRef && M.pendingStateApproval?.has(p.stateRef));
+/** @param {HostedPlugin} p */
+const isStateDeclined = p => !!(M.hosting && p.stateRef && M.declinedStateRefs?.has(p.stateRef));
+
+/** @param {HostedPlugin} p */
 const effectiveState = p => {
   if (!M.hosting) return (p.preferFreeze || p.frozenMediaId || p.state === 'Frozen') ? 'Frozen' : 'Missing';
+  if (isStateHeld(p) || isStateDeclined(p)) return (p.preferFreeze || p.frozenMediaId) ? 'Frozen' : 'Missing';
   if (p.state === 'Crashed') return 'Crashed';
   if (p.preferFreeze || p.state === 'Frozen') return 'Frozen';
   if (p.state === 'Live') return 'Live';
@@ -103,6 +120,8 @@ const effectiveState = p => {
 
 /** @param {HostedPlugin} p */
 const statusText = p => {
+  if (isStateHeld(p)) return p.frozenMediaId ? msg('plugins-state-held-frozen') : msg('plugins-state-held-silent');
+  if (isStateDeclined(p)) return p.frozenMediaId ? msg('plugins-state-frozen') : msg('plugins-state-declined');
   const st = effectiveState(p);
   if (st === 'Crashed') return msg('plugins-state-crashed');
   if (st === 'Frozen') return msg('plugins-state-frozen');
@@ -174,6 +193,8 @@ const renderCard = (g, t, p) => {
   const macros = Array.isArray(p.macros) ? p.macros : [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5];
   const names = Array.isArray(p.macroNames) ? p.macroNames : [];
   const stateCls = effectiveState(p);
+  const held = isStateHeld(p);
+  const declined = isStateDeclined(p);
   const stale = isStaleFreeze(t, p);
   const isFreezing = freezingSlots.has(slotId);
   const doFreeze = async () => {
@@ -225,6 +246,23 @@ const renderCard = (g, t, p) => {
       h('span', { class: 'hp-state ' + stateCls }, statusText(p)),
       stale ? h('span', { class: 'hp-stale' }, msg('plugins-freeze-stale')) : null),
     stale ? h('p', { class: 'hp-stale-note' }, msg('plugins-freeze-stale-detail')) : null,
+    held ? h('p', { class: 'hp-stale-note', 'data-k': 'hp-trust-note' }, msg('plugins-state-held-detail')) : null,
+    held ? h('div', { class: 'hp-actions' },
+      h('button', {
+        type: 'button', class: 'pl-b', 'data-k': 'hp-trust-allow',
+        onclick: async () => {
+          await M.approveOpenedStates?.(true);
+          say(msg('plugins-state-approved'));
+        },
+      }, msg('plugins-state-allow')),
+      h('button', {
+        type: 'button', class: 'pl-b pl-q', 'data-k': 'hp-trust-decline',
+        onclick: async () => {
+          await M.approveOpenedStates?.(false);
+          say(msg('plugins-state-declined-note'));
+        },
+      }, msg('plugins-state-decline'))) : null,
+    declined ? h('p', { class: 'hp-stale-note' }, msg('plugins-state-declined-note')) : null,
     h('div', { class: 'hp-macros' },
       Array.from({ length: 8 }, (_, i) => {
         const val = macros[i] ?? 0.5;
@@ -313,7 +351,13 @@ const renderCard = (g, t, p) => {
         onclick: () => doFreeze(),
       }, msg('plugins-refreeze')) : null,
       h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => act('plugin.bypass', target) }, p.bypass ? msg('plugins-enable') : msg('plugins-bypass')),
-      h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => act('plugin.remove', target) }, msg('app-remove'))),
+      h('button', {
+        type: 'button', class: 'pl-b pl-q',
+        onclick: async () => {
+          await M.capturePluginStates?.();
+          act('plugin.remove', target);
+        },
+      }, msg('app-remove'))),
     paramsPanel);
 };
 

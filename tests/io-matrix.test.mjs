@@ -354,14 +354,54 @@ assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(
   fire({ type:'crashed', slotId:'t0.inst', state:'Crashed' });
   Reflect.set(M,'host',host);
   exec('plugin.load',{ t:0, slot:2, plugin:instrument });
+  const loadedUid = M.song.tracks[0].extPlugins[0]?.uid;
+  assert.ok(typeof loadedUid === 'string' && loadedUid.length > 0, 'plugin.load assigns a stable descriptor uid');
   for (const open of [1,0]) exec('plugin.window',{t:0,slot:2,open});
   exec('plugin.reload',{t:0,slot:2});
-  assert.deepEqual(calls,['t0.inst','t0.inst','t0.inst',[0,2,true],'t0.inst','t0.inst','t0.inst']);
+  assert.deepEqual(calls,['t0.inst','t0.inst','t0.inst',[0,2,true],loadedUid,loadedUid,loadedUid]);
   assert.deepEqual(JSON.parse(JSON.stringify(execCalls.slice(1))),[
     ['plugin.macroMap',{t:0,slot:2,isInstrument:true,index:0,paramId:touch.paramId,name:'Gain'}],
     ['plugin.param',{t:0,slot:2,isInstrument:true,paramId:101,value:0.62,name:'Cutoff'}],
     ['plugin.state',{t:0,slot:2,isInstrument:true,state:'Crashed'}],
   ]);
+
+  // MUST 1b & MUST 3 UI checks on daw-plugins.js:
+  // 1) State awaiting approval renders silent/frozen held notice + Load/Decline buttons
+  const heldRef = 'sha256:' + 'e'.repeat(64);
+  /** @type {boolean[]} */ const approveActions = [];
+  Reflect.set(fakeM, 'pendingStateApproval', new Set([heldRef]));
+  Reflect.set(fakeM, 'approveOpenedStates', async (/** @type {boolean} */ allow) => {
+    approveActions.push(allow);
+    Reflect.get(fakeM, 'pendingStateApproval').delete(heldRef);
+  });
+  Object.assign(fakeM.song.tracks[0] ?? {}, {
+    extPlugins: [{ slot: 0, uid: 'uid-card-1', isInstrument: 1, pluginId: 'clap://keys', state: 'Live', stateRef: heldRef }],
+    inserts: [],
+  });
+  const heldTree = reg[1](g)[0]?.sections[0]?.body();
+  assert.ok(heldTree);
+  const heldPill = findAll(heldTree, n => typeof Reflect.get(n.props, 'class') === 'string' && String(Reflect.get(n.props, 'class')).includes('hp-state'))[0];
+  assert.equal(heldPill?.kids[0], 'plugins-state-held-silent', 'MUST 1b: held opened state shows silent held pill');
+  const allowBtn = findAll(heldTree, n => Reflect.get(n.props, 'data-k') === 'hp-trust-allow')[0];
+  assert.ok(allowBtn, 'MUST 1b: Load saved state button rendered');
+  await Reflect.get(allowBtn.props, 'onclick')();
+  assert.deepEqual(approveActions, [true], 'MUST 1b: clicking Load saved state approves once');
+
+  // 2) parseSlot resolves events by descriptor uid even when track index != 0
+  execCalls.length = 0;
+  fire({ type: 'crashed', slotId: 'uid-card-1', state: 'Crashed' });
+  assert.deepEqual(JSON.parse(JSON.stringify(execCalls)), [['plugin.state', { t: 0, slot: 0, isInstrument: true, state: 'Crashed' }]], 'MUST 3: parseSlot resolves uid');
+
+  // 3) Remove button captures live state before calling plugin.remove
+  /** @type {string[]} */ const removeSeq = [];
+  Reflect.set(fakeM, 'capturePluginStates', async () => { removeSeq.push('capture'); return true; });
+  const removeG = { U: { t: 0 }, act: (/** @type {string} */ id) => removeSeq.push(id), say() {} };
+  const rmTree = reg[1](removeG)[0]?.sections[0]?.body();
+  assert.ok(rmTree);
+  const rmBtn = findAll(rmTree, n => n.tag === 'button' && n.kids.includes('app-remove'))[0];
+  assert.ok(rmBtn, 'Remove button present');
+  await Reflect.get(rmBtn.props, 'onclick')();
+  assert.deepEqual(removeSeq, ['capture', 'plugin.remove'], 'MUST 3: Remove button captures live state before committing plugin.remove');
 
   // Imported sessions can contain both an instrument and insert zero.
   const both = Schema.readSong(M.initSong(1));
