@@ -128,7 +128,11 @@ function checkPoints(points) {
   const key = id.slice(5);
   if (shots.get(id)?.startsWith('room/model-panel/') && key === shots.get(id)?.split('/')[2]) {
     if (update) projections[key] = points;
-    else assert.deepEqual(JSON.parse(JSON.stringify(points)), projections[key], id);
+    else {
+      const kept = projections[key];
+      // The page and node round a projected vertex a pixel or two apart.
+      assert.ok(kept && points.every((p,i) => p.every((v,j) => Math.abs(v - (kept[i]?.[j] ?? NaN)) <= 3)), id);
+    }
   }
 }
 

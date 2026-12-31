@@ -158,11 +158,14 @@ export async function portrait(plan) {
       const stride = 8 * Math.max(1, Math.floor(v.length / 512));
       for (let j=0; j<v.length; j+=stride) surface.push(project(v.slice(j,j+3), matrix));
     }
-    surface.sort(([x=0],[y=0]) => x-y);
+    surface.sort(([a=0,b=0],[x=0,y=0]) => a-x || b-y);
+    // The middle of the body at that place along it. Many vertices share
+    // one column, so the first of them would be an accident of their order.
     const point = (/** @type {number} */ n) => {
-      const p = surface[Math.floor(n*surface.length)];
-      if (!p) throw Error(address + ' has no surface');
-      return p;
+      const [x] = surface[Math.floor(n*surface.length)] || [];
+      if (x === undefined) throw Error(address + ' has no surface');
+      const column = surface.filter(([a=0]) => Math.abs(a-x) <= 4).sort(([,a=0],[,b=0]) => a-b);
+      return /** @type {number[]} */ (column[column.length >> 1]);
     };
     const courses = play?.strings;
     const string = courses?.[Math.floor(courses.length/2)];
