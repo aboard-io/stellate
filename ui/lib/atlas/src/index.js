@@ -1,5 +1,5 @@
 // @ts-check
-// zoom-atlas: the public door, with the map. What is not here is not public. types/index.d.ts. MIT
+// Public entry point for Zoom Atlas (includes the zoomable map). See types/index.d.ts. MIT
 import { FaultError as AtlasError } from '../../command-graph/faults.js';
 import { definePlugin } from './core/plugin.js';
 import { defineShell } from './core/shell.js';

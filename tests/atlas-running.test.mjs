@@ -10,7 +10,8 @@ import * as Marks from '../ui/lib/atlas/marks.js';
 import * as Scope from '../ui/lib/atlas/scope.js';
 
 /** @typedef {import('../tools/atlas/running.mjs').System} System @typedef {import('../ui/lib/atlas/people-view.js').State} State */
-/** @typedef {import('../ui/lib/atlas/index.js').Doing} Doing */
+/** (as much of a repository as is looked at) @typedef {Parameters<typeof createScanner>[0]} Index */
+/** @typedef {Parameters<typeof Marks.build>[0][number]} Shown @typedef {import('../ui/lib/atlas/index.js').Doing} Doing */
 
 const start = Date.UTC(2026, 0, 1);
 const now = start + 240000;
@@ -20,7 +21,7 @@ const files = ['server.js', 'my test.mjs', 'app.py', 'bin/app', 'build.sh',
   'tools/atlas/server.mjs', 'tsserver.js', 'escape.js'];
 const fileNodes = new Map(files.map(name => [name, { id: 'f:' + name, parent, name, kind: 'code' }]));
 const nodes = new Map([parent, ...fileNodes.values()].map(n => [n.id, n]));
-const index = { root: '/repo', fileNodes, nodes, rootId: 'system' };
+const index = /** @type {Index} */ (/** @type {unknown} */ ({ root: '/repo', fileNodes, nodes, rootId: 'system' }));
 const secret = 'private-key-NOT-FOR-ATLAS';
 const outside = '/private/elsewhere';
 const hostile = ' --password=' + secret + ' ' + outside + '/app.py $(echo git) <script>';
@@ -146,7 +147,7 @@ test('marks, count and scopes outlast edits, stopped runs leave no mark', async 
   /** @type {State} */ const state = { me: '', news: running, people: [], notes: [], presence: [] };
   const marks = People.bundle(state, { now });
   assert.equal(marks[0]?.label, 'running 4 min · main');
-  const face = { id: 'f:server.js', x: 0, y: 0, w: 340, h: 280 };
+  const face = /** @type {Shown} */ ({ id: 'f:server.js', x: 0, y: 0, w: 340, h: 280 });
   const measure = (/** @type {string} */ s) => s.length * .6;
   const drawn = Marks.build([face], { w: 390, h: 844 }, {
     company: marks, list: [], measure
@@ -172,7 +173,7 @@ test('marks, count and scopes outlast edits, stopped runs leave no mark', async 
   assert.deepEqual(People.bundle(state, { now }), []);
   const stopped = Marks.build([face], { w: 390, h: 844 }, { list: [], measure, doing: state.news, now });
   assert.equal(stopped.marks.length, 0);
-  const items = [parent, { ...face, parent: 0 }];
+  const items = /** @type {Parameters<typeof Scope.matchStatic>[0]['items']} */ (/** @type {unknown} */ ([parent, { ...face, parent: 0 }]));
   for (const s of [{ running: true }, { doing: true }]) {
     assert.deepEqual(Scope.matchStatic({ items }, s, { running }).ids, [face.id]);
     assert.equal(Scope.matchStatic({ items }, s).total, 0);
@@ -203,29 +204,22 @@ test('connected readers, backoff, news permission, ephemeral runs and durable st
   /** @param {string} url @param {Record<string, string>} h */
   async function get(url, h = auth) {
     const req = Object.assign(new EventEmitter(), { url, method: 'GET', headers: h });
-    /** @type {Record<string, string | undefined>} */ let resHeaders = {};
-    /** @type {unknown} */ let resBody = undefined;
     const res = Object.assign(new EventEmitter(), {
-      code: 0, statusCode: 0, headers: resHeaders, body: resBody, raw: '',
-      setHeader() {},
+      code: 0, headers: /** @type {Record<string, string | undefined>} */ ({}), body: /** @type {unknown} */ (undefined),
       /** @param {number} code @param {Record<string, string | undefined>} headers */
-      writeHead(code, headers) { this.code = code; this.headers = headers; return this; },
-      end(/** @type {string} */ buf) { this.raw = buf; this.body = JSON.parse(buf); return this; },
-      write(/** @type {string} */ data) { wire.push(data); return true; }, writableLength: 0
+      writeHead(code, headers) { this.code = code; this.headers = headers; },
+      end(/** @type {string} */ buf) { this.body = JSON.parse(buf); },
+      write(/** @type {string} */ data) { wire.push(data); }, writableLength: 0
     });
-    await app.atlas(req, res);
+    /** @typedef {Parameters<typeof app.atlas>} Handled */
+    await app.atlas(/** @type {Handled[0]} */ (/** @type {unknown} */ (req)), /** @type {Handled[1]} */ (/** @type {unknown} */ (res)));
     return res;
   }
-  const news = async () => {
-    const res = await get('/atlas/news');
-    /** @type {Doing[]} */ const out = JSON.parse(res.raw);
-    return out;
-  };
+  const news = async () => /** @type {Doing[]} */ ((await get('/atlas/news')).body);
   /** @param {string} url @param {Record<string, string>} [h] */
   const found = async (url, h) => {
-    const { raw, headers } = await get(url, h);
-    /** @type {import('../ui/lib/atlas/index.js').Found} */ const body = JSON.parse(raw);
-    return { headers, body };
+    const { body, headers } = await get(url, h);
+    return { headers, body: /** @type {import('../ui/lib/atlas/index.js').Found} */ (body) };
   };
   await advance(5000);
   assert.equal(system.calls.length, 0);

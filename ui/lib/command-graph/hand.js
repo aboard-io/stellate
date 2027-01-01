@@ -1,12 +1,12 @@
 // @ts-check
-// A HAND, AS COMMANDS. What a pointer does is asked for like anything else: go over, press, press twice, drag, rest (for a menu),
-// scroll, pinch. Each is done on a named thing, at a place in the thing's own terms (a step and a pitch, a row, a value), never at
-// bare pixels, so the same log plays again in a window of another size, in a page or with no page at all.
-//   hand.put('notes', surface)                       a thing that can be pointed at
-//   hand.press('notes', { s: 0, n: 60 })              { ok, did: [the commands that came of it], travel, why? }
-//   hand.log, hand.play(log), hand.friction()         what was done, all of it again, and where the work went
-// What is out of sight can't be pressed: it is scrolled to first, and that is in the log too, as it is work. In a page the browser
-// moves the pointer, and saw() writes the same lines from what it did. MIT
+// Headless and live pointer-gesture simulator (`createHand`).
+// Models hover, press, double-press, drag, context-press, scroll, and pinch on named
+// surfaces using domain coordinates rather than pixels, so logs replay across window sizes.
+//   hand.put('notes', surface)                       register an interactive surface
+//   hand.press('notes', { s: 0, n: 60 })             returns { ok, did, travel, why? }
+//   hand.log, hand.play(log), hand.friction()        inspect, replay, and measure effort
+// Off-screen targets fail until scrolled into view via `reach()`. In browsers, `saw()` and
+// `begin()` record real pointer events in the same format. MIT
 /** @typedef {{ x: number, y: number }} Point */
 /** @typedef {{ shift?: boolean, alt?: boolean, own?: boolean, touch?: boolean }} Keys own: Cmd on a Mac, Ctrl elsewhere */
 /** @typedef {import('./index.js').Json} Json */

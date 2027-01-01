@@ -1,6 +1,6 @@
 // @ts-check
-// ONE SENTENCE IN ANY LANGUAGE. t`There is no ${name}` is looked for as "There is no {}", and is said as it stands when nobody
-// has translated it. A language with another order of words writes {0} and {1}. MIT
+// Lightweight string interpolation helper for localization.
+// Looks up templates using `{}` placeholders (or indexed `{0}`, `{1}` when word order changes). MIT
 /** @typedef {(s: TemplateStringsArray, ...v: unknown[]) => string} Tongue */
 
 /** @param {() => Record<string, string> | undefined} [words] asked each time, for they may change @returns {Tongue} */

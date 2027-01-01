@@ -1,5 +1,6 @@
 // @ts-check
-// WHAT CAN BE WRITTEN DOWN: plain JSON, frozen, and checked against a schema. State, input and answers are only this. MIT
+// JSON validation, deep-freezing, structural equality, and schema-based value generation.
+// Command state, inputs, and effect payloads are restricted to plain JSON. MIT
 import { near } from './faults.js';
 /** @typedef {import('./index.js').Schema} Schema */
 /** @typedef {import('./index.js').Json} Json */

@@ -1,5 +1,6 @@
 // @ts-check
-// KEYS: one way to write them, how a person reads them, and whether one press means two things. Mod is Ctrl, and Command on a Mac. MIT
+// Keyboard shortcut normalization, human-readable formatting, and conflict detection.
+// `Mod` maps to Command on macOS and Ctrl elsewhere. MIT
 
 /** A key pressed, as it is written in a list. Shift is said with Mod and with keys of no letter. What Option or another alphabet makes
  * of a letter is still that letter's key: Mod+Z is where Z is

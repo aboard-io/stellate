@@ -13,8 +13,8 @@ import http from 'node:http';
 import crypto from 'node:crypto';
 import { Duplex } from 'node:stream';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import * as SourceHttp from '../ui/lib/atlas/source-http.js';
 
 import { buildIndex } from '../tools/atlas/index.mjs';
 import { yardstick } from './atlas/yardstick.mjs';
@@ -63,6 +63,9 @@ import { runSay, parseHookEvent, formatHookConfig, resolveTarget } from '../tool
 /** @typedef {{ upgraded: false, status: number | undefined, body: string }} Refused */
 /** why a part was not run @typedef {{ skipped: string } | void} Skipped */
 
+const need = createRequire(import.meta.url);
+const SourceHttp = /** @type {typeof import('../ui/lib/atlas/source-http.js')} */ (need('../ui/lib/atlas/source-http.js'));
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const T_START = performance.now();
 
@@ -79,9 +82,9 @@ function ok(cond, msg) {
   }
 }
 
-/** what a loop inside a list reads of it, which is there @template T @param {readonly T[]} l @param {number} i @returns {T} */
-const nth = (l, i) => { const v = l[i]; if (v === undefined) throw new Error('missing index ' + i); return v; };
-const addressOf = (/** @type {http.Server} */ s) => { const a = s.address(); if (!a || typeof a === 'string') throw new Error('no address'); return a; };
+/** what a loop inside a list reads of it, which is there @template T @param {readonly T[]} l @param {number} i */
+const nth = (l, i) => /** @type {T} */ (l[i]);
+const addressOf = (/** @type {http.Server} */ s) => /** @type {import('node:net').AddressInfo} */ (s.address());
 
 /** the token of someone the owner asks in @param {Live} live @param {Parameters<Live['createInvite']>[1]} input */
 function inviteToken(live, input) {
@@ -114,15 +117,15 @@ async function runPart(name, fn) {
       console.log(`[${name}] ${df ? `FAIL (${df}/${dc})` : `ok (${dc})`} in ${dt.toFixed(0)} ms`);
     }
   } catch (e) {
+    const err = /** @type {NodeJS.ErrnoException | null} */ (e);
     const dt = performance.now() - t0;
-    const code = e && typeof e === 'object' && 'code' in e && typeof e.code === 'string' ? e.code : '';
-    const msg = e instanceof Error ? e.message : (e && typeof e === 'object' && 'syscall' in e ? String(e.syscall) : '');
-    if ((code === 'EPERM' || code === 'EACCES') && /listen|bind|worktree/i.test(msg)) {
+    const msg = String((err && (err.message || err.syscall)) || '');
+    if (err && (err.code === 'EPERM' || err.code === 'EACCES') && /listen|bind|worktree/i.test(msg)) {
       ++skipped;
-      console.log(`[${name}] SKIPPED (${code}: ${msg}) in ${dt.toFixed(0)} ms`);
+      console.log(`[${name}] SKIPPED (${err.code}: ${msg}) in ${dt.toFixed(0)} ms`);
     } else {
       ++failed;
-      console.error(`[${name}] ERROR in ${dt.toFixed(0)} ms:`, e);
+      console.error(`[${name}] ERROR in ${dt.toFixed(0)} ms:`, err);
     }
   }
 }
@@ -150,14 +153,13 @@ function percentile(arr, p) {
 async function probeTcpLoopback() {
   const s = http.createServer((_q, r) => r.end('ok'));
   try {
-    await new Promise((resolve, reject) => {
+    await /** @type {Promise<void>} */ (new Promise((resolve, reject) => {
       s.once('error', reject);
-      s.listen(0, '127.0.0.1', () => resolve(undefined));
-    });
+      s.listen(0, '127.0.0.1', () => resolve());
+    }));
   } catch (err) {
-    const code = err && typeof err === 'object' && 'code' in err && typeof err.code === 'string' ? err.code : 'ERR';
-    const msg = err instanceof Error ? err.message : String(err);
-    return { canListen: false, canConnect: false, reason: `${code}: ${msg}` };
+    const e = /** @type {NodeJS.ErrnoException} */ (err);
+    return { canListen: false, canConnect: false, reason: `${e.code || 'ERR'}: ${e.message}` };
   }
   const { port } = addressOf(s);
   try {
@@ -170,13 +172,13 @@ async function probeTcpLoopback() {
     });
     return { canListen: true, canConnect: true, reason: '' };
   } catch (e) {
-    const code = e && typeof e === 'object' && 'code' in e && typeof e.code === 'string' ? e.code : '';
+    const code = /** @type {NodeJS.ErrnoException | null} */ (e)?.code;
     if (code === 'EPERM' || code === 'EACCES') {
       return { canListen: true, canConnect: false, reason: code };
     }
     throw e;
   } finally {
-    await new Promise(r => s.close(() => r(undefined)));
+    await /** @type {Promise<void>} */ (new Promise(r => s.close(() => r())));
   }
 }
 
@@ -254,8 +256,7 @@ function rawRequest(srv, reqPath, opts = {}) {
         const body = Buffer.concat(parts);
         /** @type {Answer | null} */ let json = null;
         try {
-          /** @type {Answer} */ const parsed = JSON.parse(body.toString('utf8'));
-          json = parsed;
+          json = /** @type {Answer} */ (JSON.parse(body.toString('utf8')));
         } catch {
           // Non-JSON response.
         }
@@ -318,7 +319,7 @@ function openSse(srv, reqPath, headers = {}) {
           }
           if (dataLines.length) {
             try {
-              events.push({ type, id, data: JSON.parse(dataLines.join('\n')) });
+              events.push({ type, id, data: /** @type {unknown} */ (JSON.parse(dataLines.join('\n'))) });
             } catch {
               // Ignore malformed JSON.
             }
@@ -427,8 +428,7 @@ function openWs(srv, reqPath, headers = {}, streamOpts = {}) {
           buf = buf.subarray(off + len);
           if (op === OP_TEXT) {
             try {
-              /** @type {Said} */ const parsed = JSON.parse(payload.toString('utf8'));
-              messages.push(parsed);
+              messages.push(/** @type {Said} */ (JSON.parse(payload.toString('utf8'))));
             } catch {
               messages.push({ type: payload.toString('utf8') });
             }
@@ -503,7 +503,7 @@ function makeFetchFor(srv) {
   if (USE_TCP) {
     return fetch;
   }
-  return (/** @type {string} */ urlStr, /** @type {Asking} */ init = {}) => new Promise((resolve, reject) => {
+  return /** @type {typeof fetch} */ (/** @type {unknown} */ ((/** @type {string} */ urlStr, /** @type {Asking} */ init = {}) => new Promise((resolve, reject) => {
     const u = new URL(urlStr);
     const signal = init.signal;
     if (signal && signal.aborted) {
@@ -561,7 +561,7 @@ function makeFetchFor(srv) {
         resolve({
           ok: Number(res.statusCode) >= 200 && Number(res.statusCode) < 300,
           status: res.statusCode,
-          async json() { return JSON.parse(buf.toString('utf8')); },
+          async json() { return /** @type {unknown} */ (JSON.parse(buf.toString('utf8'))); },
           async text() { return buf.toString('utf8'); },
         });
       });
@@ -577,7 +577,7 @@ function makeFetchFor(srv) {
       req.write(init.body);
     }
     req.end();
-  });
+  })));
 }
 
 /** @param {Srv} srv @returns {NonNullable<Parameters<typeof runSay>[2]>['request']} */
@@ -790,7 +790,7 @@ await runPart('1-sqlite-migrations-crash', async () => {
       }
       s.close();
     `;
-    const runChild = (/** @type {string} */ tag) => new Promise((resolve, reject) => {
+    const runChild = (/** @type {string} */ tag) => /** @type {Promise<void>} */ (new Promise((resolve, reject) => {
       const c = spawn(process.execPath, ['--input-type=module', '-e', workerCode, sharedDb, tag], {
         stdio: ['ignore', 'pipe', 'pipe'],
       });
@@ -799,12 +799,12 @@ await runPart('1-sqlite-migrations-crash', async () => {
       c.stderr.on('data', (/** @type {Buffer} */ d) => { errOut += d.toString(); });
       c.on('exit', code => {
         if (code === 0) {
-          resolve(undefined);
+          resolve();
         } else {
           reject(new Error(`child ${tag} exited ${code}: ${errOut}`));
         }
       });
-    });
+    }));
     await Promise.all([runChild('procA'), runChild('procB')]);
     const checkShared = openStore({ dbPath: sharedDb, importLegacy: false });
     try {
@@ -943,7 +943,7 @@ await runPart('2-roles-sql-html-chat', /** @returns {Promise<Skipped>} */ async 
       guest: { id: 'gu1', role: 'guest' },
       anonymous: { id: '', role: 'anonymous' },
     };
-    for (const role of Object.keys(PERMISSIONS).filter(/** @returns {r is keyof typeof PERMISSIONS} */ r => r in PERMISSIONS)) {
+    for (const role of /** @type {(keyof typeof PERMISSIONS)[]} */ (Object.keys(PERMISSIONS))) {
       for (const verb of PERMISSION_VERBS) {
         const rule = PERMISSIONS[role][verb];
         const actor = actors[role];
@@ -1173,8 +1173,7 @@ await runPart('3-hostile-http-security', /** @returns {Promise<Skipped>} */ asyn
     ok(rCutBody.status === 201 && Buffer.byteLength(rCutBody.json?.note?.text ?? '', 'utf8') === MAX_BODY_BYTES, 'body cut at 32 KB');
 
     // Oversized body refused BEFORE it is read whole
-    /** @type {Promise<{ status: number | undefined, read: number }>} */
-    const clEarlyP = new Promise(resolve => {
+    const clEarly = await /** @type {Promise<{ status: number | undefined, read: number }>} */ (new Promise(resolve => {
       /** @type {http.RequestOptions} */ const reqOpts = {
         host: '127.0.0.1',
         port: on.port,
@@ -1197,12 +1196,10 @@ await runPart('3-hostile-http-security', /** @returns {Promise<Skipped>} */ asyn
       });
       req.on('error', () => done({ status: 413, read: on.live.stats().lastRejectedBytesRead }));
       req.write('{"on":"f:src/engine.js","text":"' + 'a'.repeat(8192));
-    });
-    const clEarly = await clEarlyP;
+    }));
     ok(clEarly.status === 413 && clEarly.read === 0, 'Content-Length 5MB refused with 0 B read');
 
-    /** @type {Promise<{ status: number | undefined, read: number }>} */
-    const streamEarlyP = new Promise(resolve => {
+    const streamEarly = await /** @type {Promise<{ status: number | undefined, read: number }>} */ (new Promise(resolve => {
       /** @type {http.RequestOptions} */ const reqOpts = {
         host: '127.0.0.1',
         port: on.port,
@@ -1247,8 +1244,7 @@ await runPart('3-hostile-http-security', /** @returns {Promise<Skipped>} */ asyn
         setImmediate(pump);
       };
       setImmediate(pump);
-    });
-    const streamEarly = await streamEarlyP;
+    }));
     metrics.earlyRejectBytes = streamEarly.read;
     ok(streamEarly.status === 413 && streamEarly.read > MAX_HTTP_BYTES && streamEarly.read < 128 * 1024,
       `chunked 4MB refused early at ${streamEarly.read} B`);
@@ -1788,7 +1784,7 @@ await runPart('7-git-worktrees-3-and-12', /** @returns {Promise<Skipped>} */ asy
       try {
         repo.git(['worktree', 'add', '-q', '-b', br, wp, 'main']);
       } catch (err) {
-        return { skipped: `git worktree add failed: ${(err instanceof Error ? err.message : String(err)).split('\n')[0]}` };
+        return { skipped: `git worktree add failed: ${/** @type {Error} */ (err).message.split('\n')[0]}` };
       }
       wtPaths.push(wp);
     }
@@ -1886,8 +1882,7 @@ await runPart('8-say-cli-hooks-source-http', /** @returns {Promise<Skipped>} */ 
   /** @type {ReturnType<ReturnType<typeof SourceHttp.create>['connectLive']> | null} */ let conn = null;
   try {
     const printRes = spawnSync(process.execPath, [path.join(ROOT, 'tools/atlas/say.mjs'), '--print-hook'], { encoding: 'utf8' });
-    /** @type {{ hooks?: { PreToolUse?: unknown, SubagentStop?: unknown } }} */
-    const hookCfg = JSON.parse(printRes.stdout);
+    const hookCfg = /** @type {{ hooks?: { PreToolUse?: unknown, SubagentStop?: unknown } }} */ (JSON.parse(printRes.stdout));
     ok(printRes.status === 0 && hookCfg.hooks?.PreToolUse && hookCfg.hooks?.SubagentStop, 'say.mjs --print-hook ok');
     ok(formatHookConfig().includes('--hook'), 'formatHookConfig includes --hook');
 
@@ -1936,9 +1931,10 @@ await runPart('8-say-cli-hooks-source-http', /** @returns {Promise<Skipped>} */ 
     conn = src.connectLive({ message: m => gotChat.push(m) }, { WebSocket: null });
     await new Promise(r => setTimeout(r, 30));
 
-    const sent = await conn.send({ type: 'chat', room_id: 'all', text: 'hello via connectLive #f:src/engine.js' });
-    ok(!!sent && typeof sent === 'object' && 'refs' in sent && Array.isArray(sent.refs) && sent.refs.includes('f:src/engine.js'), 'connectLive fallback sends chat with #ref');
-    assert(sent && typeof sent === 'object' && 'message' in sent && sent.message && typeof sent.message === 'object' && 'id' in sent.message && typeof sent.message.id === 'string');
+    const sent = /** @type {import('../ui/lib/atlas/source-http.js').Sent | null} */ (
+      await conn.send({ type: 'chat', room_id: 'all', text: 'hello via connectLive #f:src/engine.js' }));
+    ok(sent && sent.refs.includes('f:src/engine.js'), 'connectLive fallback sends chat with #ref');
+    assert(sent);
     const found = await src.messages({ q: 'connectLive' });
     ok(found.length === 1, 'source-http messages({ q }) searches chat');
     await src.editMessage(sent.message.id, 'edited via source-http');

@@ -1,9 +1,8 @@
-# The math of the zoomable interface
+# Spatial math for the zoomable interface
 
-All of it, with nothing about a web page in it. `ui/lib/atlas/math.js` and `lock.js` are this in JavaScript. A port in another language (C++ for native apps, a terminal, or hardware controllers) is right when it gives the same answers to `tests/atlas-vectors.json`.
+Pure math with zero browser dependencies. Implemented in `ui/lib/atlas/math.js` and `lock.js`. Ports to other platforms (C++ native apps, terminals, hardware controllers) are verified against `tests/atlas-vectors.json`.
 
-A host gives the core four things: the size of its window, gestures as numbers, the time, and chunks. The core gives back a **display list**
-([12](#12-what-the-core-gives-a-renderer)). It never asks what a pixel, a mouse or a font is.
+The host supplies four inputs: viewport dimensions, numeric gestures, timestamps, and loaded chunks. The core outputs a renderer-agnostic **display list** ([§12](#12-what-the-core-gives-a-renderer)).
 
 ## 1. The view
 

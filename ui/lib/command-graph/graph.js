@@ -1,9 +1,8 @@
 // @ts-check
-// THE COMMANDS AS A GRAPH: every state that they can bring about, each once, with the command that leads from one to the next.
-// `can` and `does` answer at once and change nothing, so a state is a node, a command an edge, and an answer from outside an edge
-// too, in any order that it may come. What must always be so is asked in each state, and what breaks it is told by the shortest
-// way there. `explore` tries all; `fuzz` goes far by chance, and then drops every step that was not needed. Nothing here knows of a map,
-// or of anything else that the commands are about: whoever has a world outside says what it may tell (`outside`). No page in it. MIT
+// State-space exploration and fuzzing for command Maps.
+// `explore` performs exhaustive BFS over reachable states and effect outcomes.
+// `fuzz` runs seeded random walks and shrinks any counterexample to a minimal path.
+// Domain-agnostic and DOM-free; hosts supply external events via `outside`. MIT
 import { createEngine } from './engine.js';
 import { chance, made, range } from './json.js';
 /** @typedef {import('./index.js').WalkOptions} Options */
