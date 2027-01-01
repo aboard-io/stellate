@@ -67,7 +67,7 @@ X.fill = async (to, { roms, cards, from, still = () => {} }) => {
   const own = ((await from(call('budget'))) || {}).items || [];
   if (own.some((/** @type {any} */ x) => /^(userSamples|longSamples)$/.test(x.kind))) throw new Error('It holds samples of its own');
   for (const m of (await from(call('audioList'))) || []) {
-    const meta = { name: m.name, bpm: m.bpm || 0, rate: m.rate, ...(m.pack ? { pack: 1 } : {}) };
+    const meta = { name: m.name, bpm: m.bpm || 0, rate: m.rate, ...(m.pack ? { pack: 1 } : {}), ...(m.mono ? { mono: 1 } : {}) };
     if (m.away) await put({ type: 'takePut', take: m.id, meta: { ...meta, frames: m.frames, away: 1 }, data: new Float32Array(0) }); // (the page has it)
     else if (m.kind === 'CUBE') await put(call('audioPut', m.id, { kind: m.kind, name: m.name, pts: m.pts, dims: m.dims }, await from(call('audioPcm', m.id))));
     else for (let k = 0; k * PART < m.frames; ++k) {

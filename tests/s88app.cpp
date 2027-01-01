@@ -36,7 +36,7 @@ int main(int argc, char** argv) {
         }
         return most;
     };
-    std::string song;
+    std::string song, kept;
     {
         auto a = open();
         double t = 100;
@@ -75,10 +75,20 @@ int main(int argc, char** argv) {
         check(a->importSample(x, 1, 48000, "HUM") >= 0, "a sample goes in");
         const int take = a->importTake(x, 1, 44100, "TAKE ONE");
         check(take > 0, "a take goes in");
+        // one side only, and in 16 bits: each is half the memory, and stays so
+        std::vector<float> both(8000);
+        for (size_t i = 0; i < both.size(); ++i) both[i] = float(int(i / 2) % 100) / 128.f;
+        Json small = Json::array();
+        for (const char* how : { "mono", "pack" }) {
+            Json m = Json::object(), c = Json::object();
+            m.set("name", how); m.set("rate", 44100); m.set(how, 1);
+            c.set("media", a->call("audioPut", args({ 0, m, app::base64(reinterpret_cast<const uint8_t*>(both.data()), both.size() * 4) }), handled)); c.set("at", 0); c.set("len", 1);
+            small.push(std::move(c));
+        }
         doc.set("bpm", 97);
         Json clip = Json::object(), clips = Json::array(), tr = Json::object();
         clip.set("media", take); clip.set("at", 0); clip.set("len", 16);
-        clips.push(std::move(clip)); tr.set("mode", 4); tr.set("clips", std::move(clips));
+        clips.push(std::move(clip)); for (const Json& c : small.items()) clips.push(c); tr.set("mode", 4); tr.set("clips", std::move(clips));
         doc.find("tracks")->push(std::move(tr));
         a->call("setSong", args({ doc.dump() }), handled);
         a->call("settings", args({ [] { Json o = Json::object(); o.set("selected", 2); return o; }() }), handled);
@@ -86,11 +96,12 @@ int main(int argc, char** argv) {
         check(a->save(work), "it is kept");
         check(!a->changed(), "and then there is nothing new");
         const auto files = [&] { size_t n = 0; for (const auto& f : fs::directory_iterator(work)) n += f.path().extension() != ".json"; return n; };
-        check(files() == 2, "a file for the sample and one for the take");
+        check(files() == 4, "a file for the sample and one for each take");
         const auto when = fs::last_write_time(fs::path(work) / "2.take");
         a->save(work);
-        check(files() == 2 && fs::last_write_time(fs::path(work) / "2.take") == when, "a sound that has not changed is not written again");
+        check(files() == 4 && fs::last_write_time(fs::path(work) / "2.take") == when, "a sound that has not changed is not written again");
         song = a->call("getSong", args({}), handled).str();
+        kept = a->call("audioList", args({}), handled).dump();
 
         // MIDI: what the tracks play has the time that it is heard
         a->call("midiOut", args({ [] { Json o = Json::object(); o.set("clock", 1); return o; }() }), handled);
@@ -110,7 +121,8 @@ int main(int argc, char** argv) {
         check(a->call("getSong", args({}), handled).str() == song, "the same song");
         check(a->call("settings", args({}), handled)["selected"].integer(0) == 2, "the same track");
         const Json takes = a->call("audioList", args({}), handled);
-        check(takes.size() == 1 && takes[0]["name"].str() == "TAKE ONE" && takes[0]["frames"].num() == 48000 * 3, "the same take");
+        check(takes.size() == 3 && takes[0]["name"].str() == "TAKE ONE" && takes[0]["frames"].num() == 48000 * 3, "the same take");
+        check(takes.dump() == kept, "and each as large as it was");
         check(a->save(work) && fs::exists(fs::path(work) / "2.take"), "kept again, it uses the files it has");
         double t = 5;
         app::Timed k; // (a key on the selected track)

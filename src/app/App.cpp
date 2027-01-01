@@ -467,6 +467,8 @@ bool App::save(const std::string& dir) {
             o.set("id", id); o.set("name", m.name); o.set("bpm", m.bpm);
             if (m.take) {
                 o.set("rate", m.take->rate);
+                // (how it is kept in memory. One with parts that were written over since is kept whole)
+                if (m.take->parts.empty()) { o.set("mono", !m.take->mono.empty()); o.set("pack", !m.take->packed.empty()); }
                 o.set("take", piece(m.take, ".take", [x = m.take](std::FILE* f) { return writeTake(f, *x); }));
             } else {
                 Json dims = Json::array();
@@ -544,7 +546,7 @@ bool App::restore(const std::string& dir) {
             std::vector<float> x(size_t(Take::partFrames) * 2);
             const auto size = long(fs::file_size(at / file, bad) / 8);
             Json meta = Json::object();
-            meta.set("name", o["name"]); meta.set("bpm", o["bpm"]); meta.set("rate", o["rate"]);
+            meta.set("name", o["name"]); meta.set("bpm", o["bpm"]); meta.set("rate", o["rate"]); meta.set("mono", o["mono"]); meta.set("pack", o["pack"]);
             for (long done = 0; done < size;) {
                 const size_t n = std::fread(x.data(), 8, size_t(std::min(Take::partFrames, size - done)), f);
                 if (!n) break;
