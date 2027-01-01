@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Command proofs by ftrain/command-graph, theme checks by ftrain/zoom-atlas.
-import { clashes, createEngine, explore, vouch } from '../command-kit/index.mjs';
+import { clashes, createEngine, explore, fuzz, measure, sweep, vouch } from '../command-kit/index.mjs';
 import { check as checkTheme, tell as tellTheme } from '../atlas-kit/index.mjs';
 import { analyzeBuffer, createAudioEngine } from '../audio-kit/index.mjs';
 import { KitRangeError, KitTypeError } from '../shared/errors.mjs';
@@ -64,8 +64,17 @@ function isPartList(value) {
   return Array.isArray(value);
 }
 
+const WALKS = 16;
+/** @param {Part[]} list @param {import('../command-kit/index.js').WalkOptions & { seed?: number, steps?: number }} o */
+function walks(list, o) {
+  const { seed = 1, steps = 100 } = o;
+  let last = fuzz(list, { ...o, seed, steps });
+  for (let i = 1; i < WALKS && !last.broken; i++) last = fuzz(list, { ...o, seed: seed + i, steps });
+  return last;
+}
+
 /**
- * Look for broken transitions, shortcut conflicts and unreachable help steps.
+ * Look for broken transitions, commands that refuse what they offer, steps out of order, shortcut conflicts and help that leads nowhere.
  * A bounded walk can succeed with whole=false. Check both fields for a proof.
  * @param {VerifyParts} parts
  * @param {VerifyCommandOptions} [opts={}]
@@ -83,6 +92,11 @@ export function verifyCommandParts(parts, opts = {}) {
   }
   if (opts !== undefined) assertObject(opts, 'opts', 'Verify command options');
   const graph = explore(list, opts.explore ?? {});
+  // (explore asks a rule about order only of the shortest way to each state. Another way there is found by chance, and one walk that
+  // did what comes first has done it for good: so many short walks)
+  const long = opts.explore?.trace?.length || opts.fuzz ? walks(list, { ...opts.explore, ...opts.fuzz }) : null;
+  const swept = sweep(list, opts.sweep ?? {});
+  const { deadEnds, cycles } = measure(graph);
   const keyClashes = checkKeys(list, opts.clashes ?? opts.keyReasons ?? {});
   /** @type {string[]} */
   const emptyIssues = [];
@@ -90,10 +104,13 @@ export function verifyCommandParts(parts, opts = {}) {
     ? { ok: true, whole: graph.whole, issues: emptyIssues }
     : checkHelp(list, opts.vouch ?? opts.explore ?? {});
   return {
-    ok: !graph.broken && !keyClashes.twice.length && help.ok,
+    ok: !graph.broken && !long?.broken && !swept.defects.length && !keyClashes.twice.length && help.ok,
     states: graph.states.length,
     whole: graph.whole,
-    broken: graph.broken ?? null,
+    broken: graph.broken ?? long?.broken ?? null,
+    sweep: { defects: swept.defects, unreached: swept.unreached },
+    deadEnds: deadEnds.length,
+    cycles: cycles.length,
     clashes: keyClashes,
     vouch: help,
   };

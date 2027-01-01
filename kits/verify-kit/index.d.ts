@@ -1,5 +1,5 @@
 import type { AudioEngine, AudioHost, AudioMetrics } from '../audio-kit/index.js';
-import type { Broken, Entry, Part, WalkOptions, clashes } from '../command-kit/index.js';
+import type { Broken, Entry, Part, SweepOptions, SweepReport, WalkOptions, clashes } from '../command-kit/index.js';
 import type { check } from '../atlas-kit/index.js';
 
 /** Optional key overlap rules and explanations for intentional shortcuts. */
@@ -9,7 +9,11 @@ export type VerifyParts = Part | readonly Part[];
 
 /** Options for verifyCommandParts. */
 export interface VerifyCommandOptions {
+  /** With `trace` rules here, random walks are checked against them as well. */
   readonly explore?: WalkOptions;
+  /** Sixteen random walks, from `seed` up, of `steps` each (100 unless given). */
+  readonly fuzz?: WalkOptions & { seed?: number; steps?: number };
+  readonly sweep?: SweepOptions;
   readonly clashes?: VerifyKeyOptions;
   readonly keyReasons?: VerifyKeyOptions;
   readonly vouch?: WalkOptions;
@@ -22,6 +26,12 @@ export interface CommandVerificationResult {
   readonly states: number;
   readonly whole: boolean;
   readonly broken: Broken | null;
+  /** Commands that crash, refuse what they offered or do nothing, and those no example or sample could reach. */
+  readonly sweep: Pick<SweepReport, 'defects' | 'unreached'>;
+  /** States nothing leads out of. Partial unless whole. */
+  readonly deadEnds: number;
+  /** Groups of states that lead back to one another. Partial unless whole. */
+  readonly cycles: number;
   readonly clashes: ReturnType<typeof clashes>;
   readonly vouch: { readonly ok: boolean; readonly whole: boolean; readonly issues: string[] };
 }

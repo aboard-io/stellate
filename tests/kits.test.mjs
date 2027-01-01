@@ -542,6 +542,22 @@ test('17. VerifyKit verifies commands, theme, real 48 kHz WASM audio with deltaR
   assert.equal(cmdRes.whole, true);
   assert.equal(cmdRes.clashes.twice.length, 0);
   assert.equal(cmdRes.vouch.ok, true);
+  assert.deepEqual(cmdRes.sweep, { defects: [], unreached: [] });
+  assert.equal(cmdRes.deadEnds, 0);
+
+  // a lock that is opened by the key, or picked in two turns. Explore goes in after the key, the shortest way. A walk goes in after the picking
+  const lock = CommandKit.definePart({ name: 'lock', state: { turns: 0, inside: false }, commands: {
+    key: { doc: 'Turn the key', does: () => ({ set: { turns: 2 } }) },
+    pick: { doc: 'Pick the lock', can: (/** @type {{state:{turns:number}}} */ c) => c.state.turns < 2 || 'It is open',
+      does: (/** @type {{state:{turns:number}}} */ c) => ({ set: { turns: c.state.turns + 1 } }) },
+    enter: { doc: 'Go in', can: (/** @type {{state:{turns:number}}} */ c) => c.state.turns === 2 || 'It is locked', does: () => ({ set: { inside: true } }) },
+  } });
+  const rule = { node: (/** @type {object} */ s) => (Reflect.get(Reflect.get(s, 'lock'), 'inside') ? 'inside' : 'outside'),
+    trace: [{ id: 'the key first', kind: /** @type {const} */ ('before'), step: 'inside', by: 'lock:key' }] };
+  assert.equal(CommandKit.explore([lock], rule).broken, null);
+  const ordered = VerifyKit.verifyCommandParts(lock, { explore: rule });
+  assert.equal(ordered.ok, false);
+  assert.match(String(ordered.broken?.why), /the key first/);
 
   const { themeOf } = await import('../ui/lib/atlas/src/look/theme.js');
   const paper = themeOf('paper');
