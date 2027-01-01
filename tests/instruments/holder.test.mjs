@@ -174,29 +174,30 @@ test('stock Room voices are sample-identical at the output jack', async () => {
 // as well as the short two-note recording. Panel projections (c85d50587),
 // unused vowel removed (ecdb413b3) and typed layer level (cc0dfa0a8).
 // Named models expand operator defaults and omit inactive layers.
+// (1 January 2027: every one differs from the last only by `harmony: 0`, a field of Neural 9, which is gone)
 const compiled = {
-  "banjo": "902029b637c4c1d317e946d14c61bbd188e98e6812aa266e38a0d506753d3f2a",
-  "bongo": "08733bf10897073a83e424d27a9500438edb72cf7e6a3b0e90457f766a4f7def",
-  "conga": "86d1ce107bff2e3aac630397c214cddddfaf3bfc5eb904bc509579c9118c3503",
-  "cowbell": "ae7732f75f1366d555edeabb9915e33617e9b448b5890f0f0b96637a4652966d",
-  "dhol": "57073659ee95c05386c8b7e69713f69b45d841b7a8857b107a5fc7212b2ee3d5",
-  "dulcimer": "61eb7188d552b033a9b1920dba3a5e1b30542d7dde44ae5e6536169d9a67c2c6",
-  "electric-guitar": "f69e963ec99a780c82a19242a13c7ed325c225d1441038e229e3d7c30c322929",
-  "finger-bass": "155ea7c28f1e8fc99464cfd9e9fb184107e96cabc156b4e802dd927dae6d0838",
-  "kendang": "a0751d9a7baa7171c1e3bfe25d8daf9b899f56f78928737255f8d59b0475c52e",
-  "koto": "af025ec210f95e7e650070d741b07f91e53941c4570bc4d54a0b4a3dc06745f5",
-  "mandolin": "d28486e3176642f05201c58cba37e4eb17fec74e0b84ef2792341f3b1ea38941",
-  "mridangam": "2fb88efa153a797c29b41936e9f127257ce947a02d87dcd1cfa4114c09632d79",
-  "nylon-guitar": "67d1ebacacd1ff254f9d369b9bf375a86640ec256bc2146be272c891b1c24703",
-  "oud": "dc923032dd43ddbeeb2f419eb9657528cc9efa1ca20c50c7a2e81524dd6314d7",
-  "sitar": "841c6068de9dfed7ece9683a5b36f66e954b71c40e0e95e7c5d50858a8078f24",
-  "surdo": "d1a451cd3049030939e65121ee59ddea05111b4b7f2f82a0c751ef615e767037",
-  "tabla": "0df1ead326ae43445a2f32f0a7eee92c0e649815cda04a48f94c44da33a685e6",
-  "taiko": "f77bbcb60825ac6bac4a00a005296a633c5c6f088cb30323f48c280118b7c27b",
-  "tambourine": "a2aa6287cce79f3d1a1767fbb9b8d8e9dc4490adee4eec876101f180830e6677",
-  "timbales": "c4e92c9ad2bf7710171ed18ba883d0b968724cca3b84985a626372c3e468eb43",
-  "twelve-string": "c3ec88ec1905571f1cf764295d07d5c68f7b737497831f731140f698fe2ab822",
-  "ukulele": "6c87cb76fc53ee6f4070e05842a4733ed8b27a88768ea9a8c90ceb74d271b709"
+  "banjo": "bbb62ad81fd16554c0a7c950e3e2474223b08a99ef4cd7c582820f3539931748",
+  "bongo": "39185d7af1ce6de6a9a4b7d4e93cb67ffaa60e3e5b35250eead37aee90f7f750",
+  "conga": "35a21cd56a827460939627076c1464d528fd3f4746d906063f564ff12dc3684c",
+  "cowbell": "04cfd32caf562e22cad5a29591c4ccb7e0fc0030139ffd1e7b61be23d9d35fcb",
+  "dhol": "3ca15a516ba353e6f53ce57aea9044f2c7d7be54a3ef70ccc2c6a62f47f84fbe",
+  "dulcimer": "4a768be3d1ef08915deedee60a2a2cfc792973bf4a1e39f43f359b5ce0ba53d9",
+  "electric-guitar": "a183dd227d9ea8cf95f8f4466a4f3df32197f9e7e3fc8434120e290e5cc70b6e",
+  "finger-bass": "87fa747ba6f7f2715546c9fedc035022b4337e184f7f677b4b2d2c3e4016fe69",
+  "kendang": "8c4951ec1f49d17868c9eac1ebb4cc58fdb62092d9131991826468401d06e1ae",
+  "koto": "39a51b9f1faee7ebe186a5921819dc01581b0d5fd0b9820ed0a17e2a157744af",
+  "mandolin": "581adec94f661e440d438c853db4625d5e2d21541681cecff3dfddc79c6b6f2c",
+  "mridangam": "8b7ab7587c6cd52e84213eba8276c6e330451e19bcd840fe3a3a3996c157a3bd",
+  "nylon-guitar": "bc15cc4682c72fce2c1e18eb46ee9c315a9a90a9be0a4bc429ad79ef47f282dc",
+  "oud": "13d711404dddede8b206d809daf4f0fd48b31ee6f1cbd43592ab1a56d9c2e50d",
+  "sitar": "754d1e770f68aac87133a1a9ef259fcce567d711a232867b41709d977f7f6074",
+  "surdo": "62566151ec3c195db0063e391429d5cbfe848eb0b9d6127da34578287f68eb92",
+  "tabla": "e0968cc46f7b5c67d300b373eea107ebb93bd86264b78fb7fb7a761e9b6422d4",
+  "taiko": "bebbc0511f563feb31d736009822a3877acedbd0d1dada9ad3d01e28f8bfd128",
+  "tambourine": "184f106162be0427348cc6e55619761ec4544f7b7b363441bf43031eed989e83",
+  "timbales": "9da86dfcf32a27c72027cbedae27fb67b645d70f6c5e70c5a2d65019565958ae",
+  "twelve-string": "63c63b104243feac4a8fc4db6a477b9ba1ea7f701205f6673e0ead45b7056438",
+  "ukulele": "ddb50392ba2a3b4fb90dc802f8c8b006d1cf61eb4d6776ee833890b12630cdb2"
 };
 test('the new plucked instruments and drums retain every stock voice and patch',()=>{
   for (const [id,hash] of Object.entries(compiled)) {
