@@ -680,7 +680,6 @@ Op opFrom(const Json& j, const std::string& patchName = {}) {
     o.snap = clampf(num(j, "snap", o.snap), 0, 100);
     o.engine = std::clamp(inum(j, "engine", o.engine), 0, 6);
     o.choir = std::clamp(inum(j, "choir", o.choir), 1, o.engine == 6 ? 8 : 4); // (THE SINGERs are up to eight)
-    o.harmony = std::clamp(inum(j, "harmony", o.harmony), 0, HM_COUNT - 1);
     o.voiceType = std::clamp(inum(j, "voiceType", o.voiceType), 0, VT_COUNT - 1);
     o.ownVoice = j["voice"].isObject();
     if (o.ownVoice) o.voice = voiceFromJson(j["voice"], o.voiceType);
@@ -722,7 +721,13 @@ Op opFrom(const Json& j, const std::string& patchName = {}) {
         patchName == "Man, sung" || voiceTypeLen(o.voiceType) >= 16 ? singer::BARITONE : singer::SOPRANO;
     o.singerId = singer::Who(std::clamp(inum(j, "singer", previous), 0, singer::SINGERS - 1));
     o.phraseAs = std::clamp(inum(j, "phraseAs", 1), 0, 3);
-    o.mixed = o.choir > 1 && inum(j, "mixed", 0) != 0;
+    for (size_t i = 0; i < o.members.size(); ++i) { // (one that is not described sings the tune, with the singer's own voice)
+        const Json& one = j["members"][i];
+        auto& m = o.members[i];
+        m.sings = std::clamp(one.isObject() ? inum(one, "sings", 1) : 1, -15, 15);
+        if (m.sings >= -1 && m.sings <= 1) m.sings = 1;
+        m.voice = singer::Who(std::clamp(one.isObject() ? inum(one, "voice", o.singerId) : int(o.singerId), 0, singer::SINGERS - 1));
+    }
     o.sync = std::clamp(inum(j, "sync", 0), 0, numOps);
     o.ring = std::clamp(inum(j, "ring", 0), 0, numOps);
     o.sub = clampf(num(j, "sub", 0), 0, 100);

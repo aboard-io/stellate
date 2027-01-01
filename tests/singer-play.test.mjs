@@ -265,7 +265,7 @@ const tests = {
     const chord = (more, voices = [[60, 8]]) => song([track(voices.map(([n]) => note(0, n, 28, 'la')), { patch: patchOf(more) })]);
     const cards = { cards: ['singer-soprano', 'vox-ml'] };
     const sing = async s => { const e = await open(s, cards); e.call('play'); return e.sec(3); };
-    const choir = await sing(chord({ choir: 4, harmony: 3 })), one = await sing(chord({})), same = await sing(chord({ choir: 4, harmony: 3 }));
+    const choir = await sing(chord({ choir: 4, members: [{ sings: 5 }, { sings: 5 }, { sings: 3 }, { sings: 1 }] })), one = await sing(chord({})), same = await sing(chord({ choir: 4, members: [{ sings: 5 }, { sings: 5 }, { sings: 3 }, { sings: 1 }] }));
     assert.ok(apart(choir, one) > 0.02, 'they are not her alone');
     assert.ok(apart(choir, same) < 1e-6, 'the same four each time');
     heard(choir, 1, 2, 'the choir');

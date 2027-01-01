@@ -11,7 +11,9 @@ const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {num
 const msg = (k, v) => root.S88L10n ? root.S88L10n.t(k, v) : k;
 
 // Persisted camera & individual-voice selection across mixer repaints so edits never jolt the user's 3D view.
-const CAM = { yaw: -0.42, pitch: 0.40, preset: '3d', targetYaw: -0.42, targetPitch: 0.40 };
+const CAM = { yaw: -0.42, pitch: 0.40, preset: '3d', targetYaw: -0.42, targetPitch: 0.40, zoom: 1, panX: 0, panY: 0 };
+const NEAR = 4, FAR = 0.6;
+const wholeBox = () => { CAM.zoom = 1; CAM.panX = CAM.panY = 0; };
 let selectedVoiceKey = '';
 const PRESET_VIEWS = {
   '3d':    { yaw: -0.42, pitch: 0.40 },
@@ -104,6 +106,7 @@ function create(o) {
   let dragSeq = 0;
   let hoverKey = '';
   let pingKey = '', pingAt = 0;
+  let told = () => {};
 
   // Viewport container
   const box = h('div', { class: 'sc-wrap' + (o.small ? ' small' : '') });
@@ -126,6 +129,7 @@ function create(o) {
         CAM.preset = id;
         CAM.targetYaw = PRESET_VIEWS[id].yaw;
         CAM.targetPitch = PRESET_VIEWS[id].pitch;
+        wholeBox();
         syncViewBtns();
       }
     }, msg(key));
@@ -185,22 +189,24 @@ function create(o) {
 
   // ---- 3D Camera projection math
   let cw = 320, ch = 260, dpr = 1;
-  /** @param {number} wx @param {number} wy @param {number} wz @returns {{ sx: number, sy: number, cz: number, scale: number }} */
+  function camera() {
+    const hx = halfXOf(o.readAspect());
+    return { cy: Math.cos(CAM.yaw), sy: Math.sin(CAM.yaw), cp: Math.cos(CAM.pitch), sp: Math.sin(CAM.pitch),
+      dist: 4.35 + Math.max(0, hx - 1.35) * 0.95, fov: Math.min(cw / (hx * 1.22 + 1.05), ch / 2.02) * 2.1 * CAM.zoom };
+  }
+  /** (a pitch over 0 looks down from above: what is further back stands higher in the picture)
+   * @param {number} wx @param {number} wy @param {number} wz @returns {{ sx: number, sy: number, cz: number, scale: number }} */
   function project(wx, wy, wz) {
-    const cy = Math.cos(CAM.yaw), sy = Math.sin(CAM.yaw);
-    const cp = Math.cos(CAM.pitch), sp = Math.sin(CAM.pitch);
+    const { cy, sy, cp, sp, dist, fov } = camera();
     // Rotate around Y (yaw)
     const x1 = wx * cy - wz * sy;
     const z1 = wx * sy + wz * cy;
     // Rotate around X (pitch)
-    const y2 = wy * cp - z1 * sp;
-    const z2 = wy * sp + z1 * cp;
-    const hx = halfXOf(o.readAspect());
-    const camDist = 4.35 + Math.max(0, hx - 1.35) * 0.95;
-    const fov = Math.min(cw / (hx * 1.22 + 1.05), ch / 2.02) * 2.1;
-    const cz = camDist + z2;
+    const y2 = wy * cp + z1 * sp;
+    const z2 = z1 * cp - wy * sp;
+    const cz = dist + z2;
     const scale = fov / Math.max(0.8, cz);
-    return { sx: cw * 0.5 + x1 * scale, sy: ch * 0.51 - y2 * scale, cz, scale };
+    return { sx: cw * 0.5 + CAM.panX + x1 * scale, sy: ch * 0.51 + CAM.panY - y2 * scale, cz, scale };
   }
 
   /** Convert song coordinates (pan -100..100, height -100..100, depth 0..100) to cube world space.
@@ -336,29 +342,27 @@ function create(o) {
     return { kind: 'cube', p: null };
   }
 
-  /** Map screen delta (dx, dy) to world delta on the camera-appropriate plane. */
-  function dragDeltaToSong(/** @type {number} */ dx, /** @type {number} */ dy, /** @type {boolean} */ verticalOnly, /** @type {number} */ refScale) {
-    const s = Math.max(45, refScale);
-    if (verticalOnly) return { dx: 0, dy: (-dy / s) * 100, dz: 0 };
-    // In Front view, horizontal drag = pan, vertical drag = height
-    if (Math.abs(CAM.pitch) < 0.22 && Math.abs(CAM.yaw) < 0.5) {
-      const hx = halfXOf(o.readAspect());
-      return { dx: (dx / s) / hx * 100, dy: (-dy / s) * 100, dz: 0 };
+  /** The place in the song under a point of the picture, for one that stands at FROM and moves in the plane the eye looks
+   * onto: the floor from above, the wall in front of it from the front or the side. Up and down alone with `vertical`.
+   * null: the eye looks along that plane @param {number} sx @param {number} sy
+   * @param {{ x: number, height: number, depth: number }} from @param {boolean} vertical
+   * @returns {{ x: number, height: number, depth: number } | null} */
+  function placeUnder(sx, sy, from, vertical) {
+    const { cy, sy: sn, cp, sp, dist, fov } = camera(), [ax, ay, az] = toWorld(from.x, from.height, from.depth);
+    const X = (sx - cw * 0.5 - CAM.panX) / fov, Y = (ch * 0.51 + CAM.panY - sy) / fov;
+    const back = (/** @type {number} */ wx, /** @type {number} */ wy, /** @type {number} */ wz) => ({
+      x: clamp(wx / halfXOf(o.readAspect()) * 100, -100, 100), height: clamp(wy * 100, -100, 100), depth: clamp((wz + 1) * 50, 0, 100) });
+    if (vertical) {
+      const z1 = ax * sn + az * cy, by = cp + Y * sp;
+      return by < 0.25 ? null : back(ax, (Y * (dist + z1 * cp) - z1 * sp) / by, az);
     }
-    // In Side view, horizontal drag = depth, vertical drag = height
-    if (Math.abs(CAM.pitch) < 0.22 && Math.abs(Math.abs(CAM.yaw) - Math.PI / 2) < 0.5) {
-      const sign = CAM.yaw < 0 ? 1 : -1;
-      return { dx: 0, dy: (-dy / s) * 100, dz: (dx / s) * sign * 50 };
-    }
-    // General 3D / Top view: drag parallel to the horizontal floor (X, Z) rotated by camera yaw!
-    const cy = Math.cos(CAM.yaw), sy = Math.sin(CAM.yaw);
-    const sinP = Math.max(0.32, Math.sin(Math.abs(CAM.pitch)));
-    const wx = dx / s;
-    const wz = (-dy / s) / sinP;
-    const rx = wx * cy + wz * sy;
-    const rz = -wx * sy + wz * cy;
-    const hx = halfXOf(o.readAspect());
-    return { dx: (rx / hx) * 100, dy: 0, dz: rz * 50 };
+    // the ray from the eye: E + D * t
+    const dz = Y * sp + cp, D = [X * cy + dz * sn, Y * cp - sp, -X * sn + dz * cy], E = [-dist * cp * sn, dist * sp, -dist * cp * cy], at = [ax, ay, az];
+    const axis = Math.abs(CAM.pitch) >= 0.22 ? 1 : Math.abs(cy) > 0.7 ? 2 : 0;
+    const t = ((at[axis] ?? 0) - (E[axis] ?? 0)) / (D[axis] || 1e-9);
+    if (!(t > 0.4 && t < 40)) return null;
+    const to = D.map((d, k) => k === axis ? at[k] ?? 0 : (E[k] ?? 0) + d * t);
+    return back(to[0] ?? 0, to[1] ?? 0, to[2] ?? 0);
   }
 
   canvas.addEventListener('pointermove', (/** @type {PointerEvent} */ ev) => {
@@ -367,6 +371,18 @@ function create(o) {
     canvas.style.cursor = hit.kind === 'elev' ? 'ns-resize' : hit.kind === 'orb' ? 'grab' : 'move';
   });
   canvas.addEventListener('pointerleave', () => { hoverKey = ''; });
+  // Two fingers, a trackpad's pinch, or Ctrl or Cmd with the wheel: nearer to what is under the hand
+  root.S88Pinch?.on(stageEl, {
+    can: times => times > 1 ? CAM.zoom < NEAR : CAM.zoom > FAR,
+    by(times, x, y, x0, y0) {
+      const r = stageEl.getBoundingClientRect(), was = CAM.zoom;
+      CAM.zoom = clamp(was * times, FAR, NEAR);
+      const f = CAM.zoom / was, cx = r.left + cw * 0.5, cy = r.top + ch * 0.51;
+      CAM.panX = clamp(x - cx - (x0 - cx - CAM.panX) * f, -cw * CAM.zoom, cw * CAM.zoom);
+      CAM.panY = clamp(y - cy - (y0 - cy - CAM.panY) * f, -ch * CAM.zoom, ch * CAM.zoom);
+      if (CAM.zoom <= 1) CAM.panX = CAM.panY = 0;
+    }
+  });
 
   canvas.addEventListener('dblclick', (/** @type {MouseEvent} */ ev) => {
     const hit = hitTest(ev);
@@ -378,6 +394,7 @@ function create(o) {
       o.done();
     } else {
       CAM.preset = '3d'; CAM.targetYaw = PRESET_VIEWS['3d'].yaw; CAM.targetPitch = PRESET_VIEWS['3d'].pitch;
+      wholeBox();
       syncViewBtns();
     }
   });
@@ -411,7 +428,7 @@ function create(o) {
       stack.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
     }
     const isElev = hit.kind === 'elev';
-    const refScale = hit.p.anchor.scale;
+    const from = hit.p.anchor;
     const startX = ev.clientX, startY = ev.clientY;
     const merge = 'sc-orb-' + (++dragSeq);
     let moved = false;
@@ -423,13 +440,12 @@ function create(o) {
         moved = true;
         const slow = q.altKey ? 0.25 : 1;
         const vert = isElev || q.shiftKey;
-        const d = dragDeltaToSong(dpx * slow, dpy * slow, vert, refScale);
-        let nx = clamp(v0.x + d.dx, -100, 100);
-        let ny = clamp(v0.height + d.dy, -100, 100);
-        let nz = clamp(v0.depth + d.dz, 0, 100);
-        if (!q.altKey && Math.abs(nx) < 3 && d.dx !== 0) nx = 0;
-        if (!q.altKey && Math.abs(ny) < 4 && d.dy !== 0) ny = 0;
-        o.place(v0.strip, { x: Math.round(nx), height: Math.round(ny), depth: Math.round(nz) }, merge);
+        const to = placeUnder(from.sx + dpx * slow, from.sy + dpy * slow, v0, vert)
+          || (vert ? { x: v0.x, height: clamp(v0.height - dpy * slow / Math.max(45, from.scale) * 100, -100, 100), depth: v0.depth } : null);
+        if (!to) return;
+        if (!q.altKey && Math.abs(to.x) < 3 && to.x !== v0.x) to.x = 0;
+        if (!q.altKey && Math.abs(to.height) < 4 && to.height !== v0.height) to.height = 0;
+        o.place(v0.strip, { x: Math.round(to.x), height: Math.round(to.height), depth: Math.round(to.depth) }, merge);
       },
       end() {
         canvas.style.cursor = 'grab';
@@ -804,6 +820,7 @@ function create(o) {
     ctx.restore();
 
     syncA11y();
+    told();
     return true;
   }
 
@@ -812,6 +829,21 @@ function create(o) {
   // ---- Per-Voice Identity & 3D LFO Sculptor Strip (below the translucent cube)
   const sel = o.selected();
   const lfoPanel = h('div', { class: 'sc-lfo' });
+  const coords = h('span', { class: 'sc-coords' });
+  /** @type {RangeControl | null} */
+  let heightBar = null;
+  let said = '';
+  /** the numbers of the chosen one go with the hand */
+  const saysPlace = () => {
+    const v = o.selected();
+    if (!v || v.key !== sel?.key) return;
+    const text = `X ${Math.round(v.x)} · Y ${Math.round(v.height)} · Z ${Math.round(v.depth)}`;
+    if (text === said) return;
+    said = coords.textContent = text;
+    if (heightBar && heightBar.stands?.() !== v.height) heightBar.sees?.(v.height);
+  };
+  told = saysPlace;
+  saysPlace();
   if (sel) {
     const lfo = sel.lfo;
     const splitCtrl = o.split && sel.strip.t != null && sel.strip.pad == null && (sel.canSplit || sel.voiceIndex != null)
@@ -828,7 +860,7 @@ function create(o) {
     const head = h('div', { class: 'sc-lfo-head', style: { '--c': sel.color } },
       h('span', { class: 'sc-dot' }, icon(sel.sign, 15)),
       h('b', { class: 'sc-vname' }, sel.name),
-      h('span', { class: 'sc-coords' }, `X ${Math.round(sel.x)} · Y ${Math.round(sel.height)} · Z ${Math.round(sel.depth)}`),
+      coords,
       h('div', { class: 'sc-vacts' },
         ...splitCtrl,
         o.solo && h('button', { type: 'button', class: 'pl-b sc-mini', 'data-k': 'cube.solo', 'aria-pressed': String(!!sel.solo), title: msg('daw-solo-button', { name: sel.name }), onclick: () => o.solo?.(sel.strip) }, msg('daw-solo-short')),
@@ -851,7 +883,7 @@ function create(o) {
 
     // Always show Height bar + LFO controls when LFO is active
     lfoKnobs.append(
-      range({
+      heightBar = range({
         id: 'cube.height.' + sel.key, label: msg('stage-height'), about: msg('stage-height-tip', { name: sel.name }),
         min: -100, max: 100, def: 0, mid: true, value: sel.height, color: sel.color,
         format: (/** @type {number} */ v) => (v > 0 ? '+' : '') + Math.round(v),
@@ -894,7 +926,8 @@ function create(o) {
       shapes,
       h('button', {
         type: 'button', class: 'pl-b sc-canon', 'data-k': 'cube.canon',
-        title: msg('stage-canon-tip'), onclick: () => { o.canon(); }
+        title: o.inCanon(sel.strip).tip, 'aria-pressed': String(o.inCanon(sel.strip).on), disabled: !o.inCanon(sel.strip).can,
+        onclick: () => o.canon(sel.strip)
       }, msg('stage-canon'))
     );
     lfoPanel.append(head, lfoRow, lfoKnobs);
@@ -939,7 +972,7 @@ function mountStage(m) {
     const sizeBar = side.querySelector('[data-k="stage.size"], .rg');
     const aspBar = root.S88Plain.range({
       id: 'stage.aspect', song: 'stage.aspect', label: msg('stage-aspect'), about: msg('stage-aspect-tip'),
-      min: 0, max: 100, def: 50, mid: true, value: St.of().aspect ?? 50, color: '#1c1e21', disabled: !song.stage,
+      min: 0, max: 100, def: 50, mid: true, value: St.of().aspect ?? 50, color: '#1c1e21', disabled: !song().stage,
       format: (/** @type {number} */ v) => msg('cube-width-readout', { value: Math.pow(2, (v - 50) / 50).toFixed(1) }),
       set: (/** @type {number} */ v, /** @type {string} */ drag) => { act('stage.aspect', { value: Math.round(v) }, drag); },
       done: paint
@@ -947,16 +980,16 @@ function mountStage(m) {
     if (sizeBar?.parentElement === side) sizeBar.after(aspBar); else side.append(aspBar);
   }
   const whereIs3d = (/** @type {StageStrip} */ a) => {
-    const q = St.at3d(a, song);
+    const q = St.at3d(a, song());
     if (q) return q;
-    if (St.standing(song).length || a.pad != null) return null;
-    const raw = a.g != null ? song.buses?.[a.g] : song.tracks[a.t ?? 0];
+    if (St.standing(song()).length || a.pad != null) return null;
+    const raw = a.g != null ? song().buses?.[a.g] : song().tracks[a.t ?? 0];
     if (!raw) return null;
     return { x: raw.pan || 0, depth: St.FRONT, height: raw.height || 0, lfo: St.lfoOf(raw.spaceLfo) };
   };
   const isSolo = (/** @type {StageStrip} */ a) => {
-    if (a.g != null) return !!song.buses?.[a.g]?.solo;
-    const tr = song.tracks[a.t ?? 0];
+    if (a.g != null) return !!song().buses?.[a.g]?.solo;
+    const tr = song().tracks[a.t ?? 0];
     if (!tr) return false;
     return a.pad != null ? !!((tr.padSolo || 0) & (1 << a.pad)) : !!tr.solo;
   };
@@ -969,7 +1002,7 @@ function mountStage(m) {
     for (const a of each) {
       if (a.t != null && a.pad == null) {
         const trk = a.t;
-        const tr = song.tracks[trk];
+        const tr = song().tracks[trk];
         const vps = tr?.voicePlaces;
         if (vps && vps.length > 0 && whereIs3d(a)) {
           const baseName = nameOf(a), sign = signOf(a), col = hueOf(a), mute = !!isMute(a), solo = isSolo(a);
@@ -988,7 +1021,7 @@ function mountStage(m) {
       }
       const q = whereIs3d(a);
       if (!q) continue;
-      const tr = a.t != null ? song.tracks[a.t] : null;
+      const tr = a.t != null ? song().tracks[a.t] : null;
       const k = voiceKey(a);
       out.push({
         key: k, strip: a, name: nameOf(a), sign: signOf(a), color: hueOf(a),
@@ -1018,7 +1051,7 @@ function mountStage(m) {
     setAspect: (value, merge) => { if (!St.on()) act('stage.on', {}, merge); act('stage.aspect', { value }, merge); },
     readEar: () => St.of().ear ?? 30,
     readWalls: () => St.of().walls ?? 40,
-    clock: clock || (() => ({ playing: false, bpm: song?.bpm || 120, pos16: 0 })),
+    clock: clock || (() => ({ playing: false, bpm: song()?.bpm || 120, pos16: 0 })),
     meter: meterOf,
     place: (a, to, merge) => put(a, to, merge),
     enter: a => { put(a, { depth: St.FRONT, height: 0 }, once()); paint(); },
@@ -1038,7 +1071,11 @@ function mountStage(m) {
     },
     setLfo: (a, patch, merge) => { if (!St.on()) act('stage.on', {}, merge); act('stage.lfo', { ...a, ...patch }, merge); },
     split: (t, count) => { act('stage.split', count < 0 ? { t } : { t, count }); paint(); },
-    canon: () => { act('stage.canon'); paint(); },
+    canon: a => { act('stage.canon', { ...a }); paint(); },
+    inCanon: a => {
+      const no = root.S88C.can('stage.canon', { ...a }) ? '' : root.S88C.whyNot('stage.canon', { ...a });
+      return { can: !no, on: !no && St.inCanon({ ...a }, song()), tip: no || msg('stage-canon-tip') };
+    },
     done: paint
   });
   return side ? root.S88Plain.h('div', { class: 'sg sg-cube' + (small ? ' small' : '') + (St.on() ? '' : ' off') }, root.S88Plain.h('div', { class: 'sg-main' }, el), side) : el;

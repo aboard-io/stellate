@@ -24,7 +24,7 @@ async function walk(name, width, height) {
   await tab('sound');
   assert(await K('vocal.hear').isVisible(), 'the singer has a phrase to hear');
   assert.equal(await p.locator('[data-card="doors"]:visible, [data-card^="zones"]:visible, [data-k="zoneadd"]:visible').count(), 0);
-  for (const size of await p.locator('.vp button:visible, .vp [role="slider"]:visible').evaluateAll(els =>
+  for (const size of await p.locator('.vp button:visible, .vp [role="slider"]:not([data-song-y], [data-k^="shape."]):visible').evaluateAll(els =>
     els.map(e => Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height)))) assert(size >= 44, name + ' voice target ' + size);
   // (those without notes, of one name and next to each other, share a line)
   const starts = await p.evaluate(() => window.S88.song.sections.map((_, k) => window.S88Surface.page.g.secStart(k) + 1));
@@ -59,16 +59,14 @@ async function walk(name, width, height) {
   assert.match(await K('vocal.words.' + first).inputValue(), /^sing-ing now/, 'and the lyrics editor has them');
   await undo(); await undo(); await wait(300);
 
-  // more than one note at a time
-  const tracks = () => p.evaluate(() => window.S88.song.tracks.map(x => x.name));
-  const names = await tracks();
-  await press('vocal.how.ECHO'); assert.equal((await tracks()).length, names.length + 1);
-  await press('vocal.beats.1');
-  assert.equal(await p.evaluate(t => window.S88.song.tracks[t].manyVoices.beats, t), 1);
-  await press('vocal.how.DOUBLE'); assert.deepEqual(await tracks(), names, 'the echo goes with the choice');
-  await press('vocal.second'); assert.equal((await tracks()).length, names.length + 1);
+  // the choir: one more sings, a fifth over the tune, in another voice
+  const op = () => p.evaluate(t => window.S88.choirOf(window.S88.song.tracks[t].patch.ops.find((/** @type {{ type: string }} */ o) => o.type === 'VOICE')), t);
+  const many = (await op()).length;
+  await press('choir.add.' + t); assert.equal((await op()).length, many + 1);
+  await press('choir.part.5'); await press('choir.voice.2');
+  assert.deepEqual(await op().then(l => [l.at(-1).sings, l.at(-1).voice]), [5, 2]);
   assert(await sideways() <= 0, name + ': nothing goes sideways');
-  if (phone) for (const h of await p.locator('.ly-row:visible, .ly-hows button:visible').evaluateAll(l => l.map(e => e.getBoundingClientRect().height))) assert(h >= 44, 'a finger has 44 px: ' + h);
+  if (phone) for (const h of await p.locator('.ly-row:visible, .ch-parts button:visible').evaluateAll((/** @type {Element[]} */ l) => l.map(e => e.getBoundingClientRect().height))) assert(h >= 44, 'a finger has 44 px: ' + h);
   assert.deepEqual(errs, []);
   console.log('ok   ' + name);
 }

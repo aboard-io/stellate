@@ -56,7 +56,7 @@ const OWN = {
   // the song
   'section.pc.v': 'sound', 'section.k': 'section', 'words.section.k': 'section', 'init.part.i': 'part', 'clip.markMove.i': 'marker', 'clip.unmark.i': 'marker',
   'free.i': 'note', 'free.k': 'clip', 'audio.join.j': 'next', 'audio.edit.op': 'what', 'free.noteEdit.note': 'settings', 'auto.preset.k': 'cycles', 'auto.repeat.k': 'cycles',
-  'studio.keys.k': 'keyboard', 'midi.p': 'port', 'midi.move.v': 'value', 'io.midi.set.mpe': 'expression', 'words.voices.hum': 'under',
+  'studio.keys.k': 'keyboard', 'midi.p': 'port', 'midi.move.v': 'value', 'io.midi.set.mpe': 'expression',
   // pictures
   'paint.colour.k': 'colour', 'paint.k': 'cycle', 'paint.swap.a': 'from', 'paint.swap.b': 'to', 'paint.stroke.fg': 'colour', 'paint.gun.gun': 'channel',
   'motion.key.s': 'size', 'motion.key.r': 'turn', 'motion.key.p': 'along',

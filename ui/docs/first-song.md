@@ -59,7 +59,7 @@ On a phone, tap **Tracks** to choose a track or part. Tap **Clip** to return to 
 
 ## Writing the drums
 
-The tab **Clip** in the editor under the song shows the notes of one track. For drums, each row is a drum and each column is a step. A bar has 16 steps, and 4 steps make a beat.
+The tab **Clip** shows the notes of one track. For drums, each row is a drum and each column is a step. A bar has 16 steps, and 4 steps make a beat.
 
 To make a beat:
 

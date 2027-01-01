@@ -2293,7 +2293,7 @@ voice.patch = {
   name: "Alto trio, sung", "filter": 0, cut: 127, width: 70, gain: -6, speech: {vib: 0, glide: 0},
   ops: [
     {
-      "type": "VOICE", cons: 50, breath: 50, env: {a: 1, d: 0, s: 100, r: 50}, choir: 3, harmony: 3,
+      "type": "VOICE", cons: 50, breath: 50, env: {a: 1, d: 0, s: 100, r: 50}, choir: 3, members: [{sings: 5}, {sings: 3}, {sings: 1}],
       voiceType: 2, singRing: 100, vibDelay: 500, phrasing: 80, phraseAs: 1,
     },
   ],

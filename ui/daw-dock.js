@@ -1,5 +1,5 @@
-// THE HEAD OF THE DOCK UNDER THE SONG: Clip, the instrument by its name, FX and Mix, then what moves the sound (ui/mod-bar.js),
-// and at the right the whole window and Close. On a phone it is under the bar, with the song and the browser as tabs too
+// THE TABS UNDER THE BAR: Arrange, Clip, the instrument by its name, FX and Mix, then what moves the sound (ui/mod-bar.js). Each has
+// the whole screen, and Escape goes back to Arrange. On a phone the browser is a tab too
 // (ui/surface-places.js has the shells). Defines window.S88DawDock: a function of the page's helpers (g) and of what the page does.
 (function () {
 'use strict';
@@ -9,15 +9,15 @@ const W = window, msg = W.S88L10n.t, { h, icon } = W.S88Plain, SI = W.S88SynthIc
 const SIGNS = { tracks: 'rows', clip: 'newnotes', devices: 'keys', fx: 'fx', mixer: 'mixer', browser: 'side' };
 const OF = { notes: 'clip', lines: 'clip', chords: 'clip', sound: 'devices', mods: 'devices', effects: 'fx', mix: 'mixer' }, EDITOR = { clip: 'notes', devices: 'sound', fx: 'effects', mixer: 'mix' };
 
-/** page: { open(tab), close(), whole(), isWhole(), isPhone(), browser(), song() } */
+/** page: { open(tab), isPhone(), browser(), song() } */
 W.S88DawDock = (g, page) => {
 const { U } = g, song = () => W.S88.song;
 const bars = new Set();
-/** the tab that is open: clip, devices or mixer, on a phone tracks or browser too, or '' while the dock is closed */
+/** the tab that is open: tracks (Arrange), clip, devices, fx or mixer, and on a phone browser */
 function now() {
   if (page.isPhone() && page.browser()) return 'browser';
   // (a bus and the master have effects and no instrument)
-  return U.shut ? page.isPhone() ? 'tracks' : '' : U.bus && U.tab === 'sound' ? 'fx' : OF[U.tab] || '';
+  return U.shut ? 'tracks' : U.bus && U.tab === 'sound' ? 'fx' : OF[U.tab] || '';
 }
 /** whose the open things are: the clip, the track, or nothing where they are the whole song's */
 function whose(tab) {
@@ -49,8 +49,11 @@ function title(it, phone, two) {
     h('span', { class: 'dkbars' }, turn('prev', bars.previous, '‹'),
       h('span', { role: 'status', title: bars.label }, bars.label), turn('next', bars.next, '›')));
   return h(phone ? 'div' : 'span', { class: phone ? 'dkof dkline' : 'dkof', style: { '--c': it.c } },
-    h('i', { 'aria-hidden': 'true' }, icon(it.sign, phone ? 14 : 16)), clip || name, two && two.pick());
+    h('i', { 'aria-hidden': 'true' }, icon(it.sign, phone ? 14 : 16)), clip || name, !U.bus && other(), two && two.pick());
 }
+/** another track, at the same tab */
+const other = () => h('button', { type: 'button', class: 'pl-b pl-q dkother', 'data-k': 'dock.track', 'aria-haspopup': 'menu', 'aria-label': msg('dock-other-track'), title: msg('dock-other-track'),
+  onclick: ({ currentTarget: el }) => W.S88Plain.menu(el, song().tracks.map((tr, t) => ({ label: g.nice(tr.name), icon: SI.of(tr).id, on: t === U.t, go: () => g.TR.choose(t) })), { label: msg('dock-other-track') }) }, icon('down', 16));
 /** a piece for two hands: which of them is in front stands with whose the clip is. Null for anything else */
 function hands() {
   const s = song(), q = s.tracks[U.t]?.mode !== 3 && U.tab === 'notes' && W.S88Piece.hands(s, U.t);
@@ -69,9 +72,9 @@ function go(tab) {
 function draw(el) {
   // A removal may repaint the dock before the selection listener runs.
   if (!song().tracks[U.t]) U.t = Math.max(0,song().tracks.length-1);
-  const tab = now(), phone = page.isPhone(), it = whose(tab || !phone && 'devices'), whole = page.isWhole(), device = phone ? msg('dock-devices') : g.DV.nameOf(U.t);
+  const tab = now(), phone = page.isPhone(), it = tab && tab !== 'tracks' ? whose(tab) : null, device = phone ? msg('dock-devices') : g.DV.nameOf(U.t);
   const two = !phone && tab === 'clip' && hands();
-  const key = [W.S88L10n.lang(), two && two.now, tab, device, tab === 'mixer' && g.MX?.says(), phone, whole, JSON.stringify(it)].join('|');
+  const key = [W.S88L10n.lang(), two && two.now, tab, device, tab === 'mixer' && g.MX?.says(), phone, !phone && song().tracks.map(q => q.name).join(), JSON.stringify(it)].join('|');
   if (el.dataset.is === key) return;
   const had = el.contains(document.activeElement) && document.activeElement.dataset.k;
   el.dataset.is = key;
@@ -81,26 +84,23 @@ function draw(el) {
   // (a bus and the master have none)
   movers.hidden = !!U.bus;
   for (const e of [...el.children]) if (e !== movers) e.remove();
-  const list = [phone && ['tracks', msg('dock-tracks')], ['clip', msg('track-clip')], ['devices', device], ['fx', msg('dock-fx')], ['mixer', msg('dock-mixer')], phone && ['browser', msg('bar-browser')]].filter(Boolean);
+  const list = [['tracks', msg('app-arrange')], ['clip', msg('track-clip')], ['devices', device], ['fx', msg('dock-fx')], ['mixer', msg('dock-mixer')], phone && ['browser', msg('bar-browser')]].filter(Boolean);
   const tabs = h('div', { class: 'dktabs', role: 'tablist', 'aria-label': phone ? msg('app-view') : msg('dock-name'), onkeydown: e => {
     const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], all = [...e.currentTarget.children];
     if (!d) return;
     e.preventDefault();
     for (let i = all.indexOf(document.activeElement) + d, n = 0; n < all.length; i += d, ++n) { const to = all[(i + all.length) % all.length]; if (!to.disabled) return to.focus(); }
   } }, list.map(([id, name], i) => h('button', { type: 'button', role: 'tab', 'data-k': 'dock.' + id, 'aria-selected': String(id === tab), tabindex: id === tab || !tab && !i ? 0 : -1, title: id === 'devices' ? name : null, onclick: () => go(id) }, W.S88Plain.sign(SIGNS[id]), h('span', { class: 'dklabel' }, name))));
-  const tool = (k, label, sign, go, on) => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': k, 'aria-label': label, title: label, 'aria-pressed': on == null ? null : String(on), onclick: go }, icon(sign, 18));
   movers.before(tabs, phone ? '' : it ? title(it, false, two) : h('span', { class: 'dkof' }));
   movers.after(...(phone ? [] : [
     h('span', { class: 'sp' }),
     tab === 'mixer' && g.MX ? h('span', { class: 'dktools' }, g.MX.tools()) : '',
-    tab ? tool('dock.whole', whole ? msg('dock-smaller') : msg('dock-whole'), 'whole', page.whole, whole) : '',
-    tool('dock.shut', tab ? msg('dock-close') : msg('dock-open'), tab ? 'down' : 'up', () => tab ? page.close() : go('clip')),
   ]));
   if (had) el.querySelector(`[data-k="${CSS.escape(had)}"]`)?.focus({ preventScroll: true });
 }
 /** for a screen reader: the part of the page the chosen tab opened */
 function tell(el) {
-  const at = page.isPhone() ? 'main' : 'work', shown = document.querySelector(`.za-f[data-in=${at}]:not(.rest, [hidden])`);
+  const shown = document.querySelector('.za-f[data-in=main]:not(.rest, [hidden])');
   if (shown) el.querySelector('.dktabs [aria-selected=true]')?.setAttribute('aria-controls', shown.id);
 }
 /** on a phone, whose they are is a line over the clip and over the devices */

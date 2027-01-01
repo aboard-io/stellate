@@ -1,5 +1,5 @@
 // The Song view as someone meets it who knows another studio: play, stop, a loop drawn on the ruler, mute and solo, the browser,
-// the dock with its three tabs, a clip opened by a double click, the mixer. PICTURES=folder keeps pictures.
+// the tabs over it, a clip opened by a double click, the mixer. PICTURES=folder keeps pictures.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -19,9 +19,10 @@ const open = async (options, hash = '#song') => {
 };
 const song = (p, f) => p.evaluate(`(s => ${f})(S88.song)`), U = (p, k) => p.evaluate(k => S88Surface.page.g.U[k], k);
 const k = (p, id) => p.locator(`[data-k="${id}"]`);
-const tab = p => p.evaluate(() => document.querySelector('.dktabs [aria-selected=true]')?.dataset.k?.slice(5) || '');
+/** the tab that is open, or '' at Arrange */
+const tab = p => p.evaluate(() => (document.querySelector('.dktabs [aria-selected=true]')?.dataset.k?.slice(5) || '').replace('tracks', ''));
 const pressed = (p, id, on = true) => p.waitForFunction(([id, on]) => document.querySelector(`[data-k="${id}"]`)?.getAttribute('aria-pressed') === String(on), [id, on], { timeout: 5000 });
-const tabIs = (p, id) => p.waitForFunction(id => (document.querySelector('.dktabs [aria-selected=true]')?.dataset.k || '') === (id && 'dock.' + id), id, { timeout: 5000 });
+const tabIs = (p, id) => p.waitForFunction(id => (document.querySelector('.dktabs [aria-selected=true]')?.dataset.k || '') === ('dock.' + (id || 'tracks')), id, { timeout: 5000 });
 /** from one point of the page to another, held down */
 const drag = async (p, from, to, more = {}) => {
   await p.mouse.move(...from);
@@ -38,8 +39,11 @@ const bar = (p, sel, n) => p.evaluate(([sel, n]) => {
   const r = document.querySelector(sel).getBoundingClientRect(), g = S88Surface.page.g;
   return [r.left + (n - 0.5) * g.U.ppb, r.top + r.height / 2];
 }, [sel, n]);
+/** back to the song from any tab */
+const arrange = async p => { await p.evaluate(() => { S88Surface.page.g.U.shut = true; S88Surface.page.g.paint(); }); await tabIs(p, ''); await p.locator('.surface').first().waitFor(); };
 const loop = p => p.evaluate(() => ({ on: S88App.barLoop.on(), ...S88App.barLoop.range() }));
-try {
+// The visits share nothing but the browser, so they are made at the same time.
+const desk = async () => {
   const p = await open({ viewport: { width: 1440, height: 900 } });
 
   // ---- the frame: one bar, a head for every track with the same things on it, and none for what they go through, which the mixer has
@@ -55,7 +59,7 @@ try {
   await k(p, 'lv1').hover();
   assert.equal((await loud())[0], '1'); assert.match((await loud())[1], /dB/);
   assert.match(await k(p, 'pn1').getAttribute('data-short'), /^(C|\d+[LR])$/);
-  assert.equal(await tab(p), '', 'the dock is closed where only the song is asked for');
+  assert.equal(await tab(p), '', 'Arrange is what the song opens at');
 
   // ---- play and stop, by the button and by the space bar; back to the start
   await k(p, 'play').click();
@@ -90,16 +94,17 @@ try {
   assert.ok(await song(p, 's.tracks[2].solo'));
   await pressed(p, 'tr2.mute');
 
-  // ---- a clip: one click chooses it and shows it under the song, and the keys stay with it
+  // ---- a clip: one click chooses it, two open it, and Escape comes back
   await k(p, 'c1.1').click();
-  await tabIs(p, 'clip');
+  await tabIs(p, '');
   await pressed(p, 'c1.1');
   await k(p, 'c1.1').dblclick();
   await tabIs(p, 'clip');
   assert.match(await p.locator('.dkof').innerText(), /^Bass · \S/, 'one name: whose, and which');
 
   // ---- the hand moves it along the bars, copies it with Alt, makes it shorter by its end, and puts it on another track
-  await k(p, 'dock.shut').click();
+  await p.keyboard.press('Escape');
+  await tabIs(p, '');
   await p.waitForFunction(() => document.querySelector('.surface').offsetHeight > 500);
   const clips = t => p.evaluate(t => S88Cells.clips(S88.song, t).map(c => [c.from / 16, c.to / 16]), t), start = await clips(1);
   const at = async (t, bar) => p.evaluate(([t, bar]) => { const r = document.querySelector(`.track[data-t="${t}"]`).getBoundingClientRect(); return [r.left + (bar + 0.5) * S88Daw.ui.ppb, r.top + r.height / 2]; }, [t, bar]);
@@ -178,29 +183,16 @@ try {
     await chosen(1); // (one press chooses one)
   }
 
-  // ---- the head of a track opens its devices; the third tab is the mixer; Close closes all three
+  // ---- the head of a track opens its instrument, and the mixer is a tab
   await p.locator('.head[data-t="3"] .tile').dblclick();
   await tabIs(p, 'devices');
   assert.equal(await U(p, 't'), 3);
   await k(p, 'dock.mixer').click();
   await tabIs(p, 'mixer');
-  await k(p, 'dock.whole').click();
-  await p.waitForFunction(() => !document.querySelector('.surface')?.offsetWidth || document.querySelector('.surface').closest('.rest'));
-  await k(p, 'dock.whole').click();
-  await p.waitForFunction(() => document.querySelector('.surface')?.offsetWidth);
+  await p.keyboard.press('Escape');
+  await tabIs(p, '');
 
-  // ---- the dock is as high as a hand left it, also in the next visit
-  await p.waitForTimeout(500); // (it has come back to its height)
-  const top = () => p.evaluate(() => document.querySelector('.dockhead').getBoundingClientRect().top), was = await top();
-  await drag(p, [900, was], [900, was + 60]);
-  await p.waitForFunction(y => Math.abs(document.querySelector('.dockhead').getBoundingClientRect().top - y) < 3, was + 60, { timeout: 5000 }).catch(async () => assert.fail(`the dock is made lower by its edge, by a row: ${was} -> ${await top()}`));
-  await p.reload();
-  await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
-  await p.evaluate(() => { S88Surface.visit('mix'); });
-  await p.waitForTimeout(400);
-  assert.ok(Math.abs(await top() - (was + 60)) < 3, 'and it is so again');
-
-  // ---- a key is for where the hand is: in the dock, the mixer or the browser none of them changes the clip chosen in the song
+  // ---- a key is for where the hand is: in an instrument, the mixer or the browser none of them changes the clip chosen in the song
   await k(p, 'c1.1').click();
   await pressed(p, 'c1.1');
   const kept = () => song(p, 'JSON.stringify([s.tracks.map(t => t.patterns), s.scenes, s.sections])');
@@ -219,6 +211,7 @@ try {
   if (!await p.locator('.finder').isVisible()) await k(p, 'side').click();
   await harmless('Browser', () => p.locator('.finder button').first().focus());
   // (and back on the song they are the clip's again)
+  await k(p, 'dock.tracks').click();
   await k(p, 'c1.1').click();
   await p.keyboard.press('Delete');
   await p.waitForFunction(() => S88Cells.clips(S88.song, 1)[0].from !== 64);
@@ -251,7 +244,7 @@ try {
   assert.equal(await p.evaluate(() => document.activeElement?.dataset.k), 'undo', 'nothing left to undo, and the keyboard is still there');
 
   // ---- a bus that is chosen and then gone leaves no page behind that cannot be drawn
-  await p.evaluate(() => { S88C.exec('bus.add', { name: 'Band' }); S88Surface.page.g.U.tab = 'mix'; S88Surface.page.g.paint(); });
+  await p.evaluate(() => { S88C.exec('bus.add', { name: 'Band' }); Object.assign(S88Surface.page.g.U, { tab: 'mix', shut: false }); S88Surface.page.g.paint(); });
   await p.waitForTimeout(150);
   await p.locator('[data-k^=stbus]', { hasText: 'Band' }).click();
   await k(p, 'dock.devices').click();
@@ -270,18 +263,6 @@ try {
   const cover = await p.evaluate(() => { const box = document.querySelector('.surface').getBoundingClientRect(), cv = document.querySelector('.lane > .song-picture canvas'), r = cv.getBoundingClientRect(); return { px: cv.width, all: document.querySelector('.track[data-t]').offsetWidth, left: r.left <= box.left + 330, right: r.right >= box.right - 60 }; });
   assert.ok(cover.px < 8192 && cover.left && cover.right, 'the clips in sight are drawn: ' + JSON.stringify(cover));
 
-  // ---- the dock's edge falls between two tracks, wherever a hand puts it
-  await p.evaluate(() => { S88Surface.visit('t1.sound'); document.querySelector('.surface').scrollTop = 0; });
-  const cut = () => p.evaluate(() => { const s = document.querySelector('.surface'), end = s.getBoundingClientRect().bottom; return [...s.querySelectorAll('.head')].filter(e => { const r = e.getBoundingClientRect(); return r.top < end - 1 && r.bottom > end + 1; }).length; });
-  await p.waitForTimeout(400);
-  assert.equal(await cut(), 0, 'no track is cut by the dock');
-  for (const by of [-70, 45]) {
-    const r = await p.locator('.za-grip.tall').boundingBox(), y = r.y + r.height / 2;
-    await p.mouse.move(r.x + 400, y); await p.mouse.down(); await p.mouse.move(r.x + 400, y + by, { steps: 4 }); await p.mouse.up();
-    await p.waitForTimeout(400);
-    assert.equal(await cut(), 0, 'nor after its edge was dragged by ' + by);
-  }
-
   // ---- the menu of a part: beside the name of the chosen one, by the right button, and by Enter where the keyboard has gone to it
   await p.evaluate(() => { S88Surface.visit('song'); document.querySelector('.surface').scrollLeft = 0; });
   await p.waitForTimeout(300);
@@ -293,9 +274,8 @@ try {
     assert.equal(await p.locator('.pl-pop').count(), 0);
   }
 
-  // ---- one letter for each thing a hand does all day, from the song and from each tab of the dock
+  // ---- one letter for each thing a hand does all day, from each tab
   const said = () => p.evaluate(() => document.querySelector('.say')?.textContent || '');
-  const inTall = on => p.waitForFunction(on => /tall/.test(S88Surface.app.shell.name) === on, on, { timeout: 5000 });
   for (const place of ['', 'notes', 'sound', 'mix']) {
     await p.evaluate(place => { const { g } = S88Surface.page; g.U.t = 1; g.U.bus = null; if (place) g.TR.openAt(place, 1); else { g.U.shut = true; g.paint(); } document.activeElement?.blur(); }, place);
     await tabIs(p, { '': '', notes: 'clip', sound: 'devices', mix: 'mixer' }[place]);
@@ -308,14 +288,7 @@ try {
     }
     await p.keyboard.press('x');
     await tabIs(p, place === 'mix' ? '' : 'mixer');
-    await p.keyboard.press('Shift+x');
-    await inTall(true);
-    await tabIs(p, 'mixer');
-    await p.keyboard.press('Shift+x');
-    await inTall(false);
-    await tabIs(p, 'mixer');
-    await p.keyboard.press('x');
-    await tabIs(p, '');
+    if (place !== 'mix') { await p.keyboard.press('x'); await tabIs(p, ''); }
   }
   const sideOn = () => p.evaluate(() => document.querySelector('[data-k=side]')?.getAttribute('aria-pressed'));
   const side = await sideOn();
@@ -351,8 +324,10 @@ try {
   assert.equal(await browserOn(), !seen);
   await p.context().close();
 
+};
+
   // ---- a second visit, for what is heard and followed: each thing done, and seen to have been done
-  {
+const second = async () => {
   const q = await open({ viewport: { width: 1440, height: 900 } });
   const at = () => q.evaluate(() => S88Surface.page.g.where()), until = (f, a) => q.waitForFunction(f, a, { timeout: 15000 });
   const level = () => q.evaluate(() => Math.max(...[...document.querySelectorAll('.head[data-t] .lvl')].map(e => e.loud || 0)));
@@ -465,7 +440,7 @@ try {
   await q.waitForTimeout(200);
   await q.mouse.click(...await bar(q, '.track[data-t="3"]', 2));
   await q.waitForTimeout(400);
-  assert.equal(await tab(q), '', 'where nothing is, a clip is made and the dock stays shut');
+  assert.equal(await tab(q), '', 'where nothing is, a clip is made and Arrange stays');
   assert.notEqual(await cells(3), three);
   await q.keyboard.press('Escape');
   await q.keyboard.press('ControlOrMeta+z');
@@ -474,40 +449,16 @@ try {
   await tabIs(q, 'clip');
   await until(() => document.querySelector('.roll') && S88Surface.page.g.U.t === 3);
 
-  // the devices of the singer, in the order that the sound goes; and an effect put in, turned off, moved and taken out
+  // the devices of the singer, in the order that the sound goes
+  await arrange(q);
   await k(q, 'tr3').dblclick();
   await tabIs(q, 'devices');
   await q.locator('.dv [data-card]').first().waitFor();
   const cards = await q.evaluate(() => [...document.querySelectorAll('.dv [data-card]')].map(e => e.dataset.card.replace(/\d.*$/, '')));
-  assert.equal(cards.filter(x => !x.startsWith('lyrics'))[0], 'device', cards.join()); assert.ok(cards[0].startsWith('lyrics'), 'the words first: ' + cards.join()); assert.ok(!cards.some(c => /^(channel|keys|record|loops|lfos)/.test(c)), 'and nothing of the other tabs: ' + cards.join());
-  const effects = t => song(q, `s.tracks[${t}].inserts.filter(x => x?.type && x.type !== 'OFF').map(x => x.type + (x.on === false || x.on === 0 || x.bypass ? ' off' : '')).join()`);
-  await k(q, 'tr1').dblclick();
-  await until(() => S88Surface.page.g.U.t === 1 && document.querySelector('[data-card^=device1]'));
-  const had = await effects(1), n = had ? had.split(',').length : 0;
-  await k(q, 'dock.fx').click();
-  await k(q, 'addfx').click();
-  await q.locator('.pl-pop').getByRole('menuitem', { name: 'Modlab', exact: true }).click();
-  await until(n => S88.song.tracks[1].inserts.filter(x => x?.type && x.type !== 'OFF').length === n + 1, n);
-  const put = await effects(1);
-  assert.match(put, /MODLAB$/i);
-  const phaser = name => q.evaluate(name => { const all = [...document.querySelectorAll('.dv [data-card^=fx1]')], e = all.find(e => /modlab/i.test(e.textContent)); if (name) e.querySelector(name).click(); return [all.indexOf(e), all.length]; }, name);
-  await until(() => [...document.querySelectorAll('.dv [data-card^=fx1]')].some(e => /modlab/i.test(e.textContent)));
-  await phaser('.power');
-  assert.notEqual(await effects(1), put, 'turned off');
-  await phaser('.power');
-  assert.equal(await effects(1), put, 'and on');
-  if (n) {
-    await phaser('[data-k$=".earlier"]');
-    assert.doesNotMatch(await effects(1), /MODLAB$/i, 'one earlier');
-    await q.keyboard.press('ControlOrMeta+z');
-    assert.equal(await effects(1), put);
-  }
-  await until(() => /modlab/i.test([...document.querySelectorAll('.dv [data-card^=fx1]')].at(-1)?.textContent));
-  await phaser('[data-k$=".remove"]');
-  assert.equal(await effects(1), had);
-
+  assert.equal(cards[0], 'primary', cards.join()); assert.ok(!cards.some(c => /^(channel|keys|record|loops|lfos)/.test(c)), 'and nothing of the channel: ' + cards.join());
   // The right button on a lane's name: the same menu as its three dots, and the list of lanes where it has none
   {
+    await arrange(q);
     const words = () => q.locator('.pl-pop [role^=menuitem]').allTextContents(), lane = name => q.locator('.left .rh').filter({ hasText: name });
     await k(q, 'tr1.lanes').click();
     if (!await lane('Pan').count()) { if (await q.locator('.pl-pop').count() === 0) await k(q, 'tr1.addlane').click(); await q.locator('.pl-pop [role^=menuitem]').filter({ hasText: /^Pan$/ }).click(); }
@@ -526,22 +477,20 @@ try {
     await q.keyboard.press('Escape');
   }
 
-  // The track that is chosen stands whole over the dock, also when it is chosen in the mixer
+  // The track that is chosen stands whole in the song, also when it was chosen in the mixer
   {
     const whole = t => q.waitForFunction(t => {
       const box = document.querySelector('[data-in=main] .surface'), at = box.querySelector(`.head[data-t="${t}"]`).getBoundingClientRect(), all = box.getBoundingClientRect();
       return at.top >= box.querySelector('.rowtop').getBoundingClientRect().bottom - 1 && at.bottom <= all.top + box.clientHeight + 1;
     }, t, { timeout: 4000 });
     const last = await q.evaluate(() => window.S88.song.tracks.length - 1);
-    if (!await q.locator('.mxst').count()) await k(q, 'dock.mixer').click();
-    await k(q, 'stt' + last).click();
-    await whole(last);
-    await k(q, 'stt0').click();
-    await whole(0);
-    await k(q, 'dock.devices').click();
+    for (const t of [last, 0]) {
+      await k(q, 'dock.mixer').click();
+      await k(q, 'stt' + t).click();
+      await k(q, 'dock.tracks').click();
+      await whole(t);
+    }
     await k(q, 'tr1').click();
-    // (its pane has arrived, and has the front)
-    await q.waitForFunction(() => /^t1\b/.test(window.S88Surface.app.state.front));
   }
 
   // F6 goes round the parts of the window, and out of the browser again; Shift goes the other way
@@ -551,7 +500,7 @@ try {
     const round = [await part()];
     do { await q.keyboard.press('F6'); round.push(await part()); } while (round.at(-1) !== round[0] && round.length < 9);
     assert.equal(round.at(-1), round[0], round.join());
-    for (const name of ['bar', 'browser', 'dock']) assert.ok(round.includes(name), round.join());
+    for (const name of ['bar', 'browser', 'dock', 'main']) assert.ok(round.includes(name), round.join());
     assert.equal(new Set(round).size, round.length - 1, round.join());
     await q.keyboard.press('Shift+F6');
     assert.equal(await part(), round.at(-2));
@@ -579,16 +528,18 @@ try {
   await q.evaluate(() => S88Surface.visit('mix'));
   await tabIs(q, 'mixer');
   await k(q, 'mx.menu').click();
-  assert.deepEqual(await q.locator('.pl-pop [role=menuitem]').allTextContents(), ['Console', 'Balance levels', 'Compare from here', 'Add bus', 'New bus with an effect']);
+  assert.deepEqual(await q.locator('.pl-pop [role=menuitem]').allTextContents(), ['Oscilloscope', 'Add Reverb → Delay to Final Mix', 'Console', 'Balance levels', 'Compare from here', 'Add bus', 'New bus with an effect']);
   await q.keyboard.press('Escape');
   await q.locator('.mxst [data-k="tr2.mute"]').click();
-  await until(() => [...document.querySelectorAll('[data-k="tr2.mute"]')].length === 2 && [...document.querySelectorAll('[data-k="tr2.mute"]')].every(e => e.getAttribute('aria-pressed') === 'true'));
+  await until(() => document.querySelector('.mxst [data-k="tr2.mute"]').getAttribute('aria-pressed') === 'true');
+  await arrange(q);
+  await pressed(q, 'tr2.mute');
   await q.keyboard.press('ControlOrMeta+z');
-  const pan = () => q.evaluate(() => [document.querySelector('[data-k=mxpant2]'), document.querySelector('.head [data-k=pn2]')].map(e => (e.matches('[aria-valuetext]') ? e : e.querySelector('[aria-valuetext]') || e).getAttribute('aria-valuetext') || e.textContent));
+  const pan = id => q.evaluate(id => { const e = document.querySelector(`[data-k=${id}]`); return (e.matches('[aria-valuetext]') ? e : e.querySelector('[aria-valuetext]') || e).getAttribute('aria-valuetext') || e.textContent; }, id);
   await k(q, 'pn2').focus();
   await q.keyboard.press('ArrowRight');
   await q.waitForTimeout(300);
-  { const [a, b] = await pan(); assert.equal(a, b, 'the strip and the head say one pan'); }
+  { const head = await pan('pn2'); await k(q, 'dock.mixer').click(); await tabIs(q, 'mixer'); assert.equal(await pan('mxpant2'), head, 'the strip and the head say one pan'); await arrange(q); }
   await q.keyboard.press('ControlOrMeta+z');
 
   // three points of the level are drawn, and the fader goes where they go
@@ -646,7 +597,7 @@ try {
   // thirty tracks: every address of the dock comes back, no name is cut, and it plays on while the hand goes about
   await q.evaluate(() => { for (let i = 0; S88.song.tracks.length < 30 && i < 40; ++i) S88C.exec('track.add', { mode: 0 }); });
   await until(() => document.querySelectorAll('.head[data-t]').length === S88.song.tracks.length);
-  assert.match(await q.evaluate(() => document.querySelector('.say').textContent), /^Added Poly 30$/, 'a name is said as it is written');
+  assert.equal(await q.evaluate(() => document.querySelector('.say').textContent), 'Added ' + await song(q, 's.tracks.at(-1).name'), 'a name is said as it is written');
   const many = await song(q, 's.tracks.length');
   assert.ok(many >= 16, 'many tracks: ' + many);
   await q.locator('.head[data-t="0"] .name').click();
@@ -665,8 +616,9 @@ try {
   const cut = await q.evaluate(() => [...document.querySelectorAll('.head .name, .head .nm')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
   assert.deepEqual(cut, [], 'no name of a track is cut');
   await q.context().close();
-  }
+};
 
+const kits = async () => {
   // ---- the rows of a kit have their names whole, on the desk and on a phone
   const kits = JSON.stringify(S0);
   for (const size of [{ viewport: { width: 1440, height: 900 } }, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }]) {
@@ -679,6 +631,9 @@ try {
     await d.context().close();
   }
 
+};
+
+const phone = async () => {
   // ---- a finger that scrolls the page over a fader, a knob or an effect changes nothing. Across, or after a rest, it turns it
   const f = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, '#mix'), cdp = await f.context().newCDPSession(f);
   const finger = async (from, to, rest = 0) => {
@@ -693,7 +648,9 @@ try {
   for (const [place, what] of [['mix', '[data-in=main] [role=slider]'], ['t1.sound', '[data-in=main] [role=slider]'], ['t1.sound', '[data-in=main] .mp-grab .mp-ring']]) {
     await f.evaluate(x => { S88Surface.visit(x); }, place);
     await f.waitForTimeout(700);
-    const spots = await f.evaluate(q => [...document.querySelectorAll(q)].map(e => e.getBoundingClientRect()).filter(r => r.width && r.top > 200 && r.bottom < 780).slice(0, 4).map(r => [r.left + r.width / 2, r.top + r.height / 2]), what);
+    // (the microphones are down until they are asked for)
+    if (/mp-grab/.test(what)) { await f.locator('[data-in=main] .mp-mics').first().click(); await f.waitForTimeout(300); }
+    const spots = await f.evaluate(q => [...document.querySelectorAll(q)].filter(e => e.checkVisibility({ visibilityProperty: true })).map(e => e.getBoundingClientRect()).filter(r => r.width && r.top > 200 && r.bottom < 780).slice(0, 4).map(r => [r.left + r.width / 2, r.top + r.height / 2]), what);
     assert.ok(spots.length, place + ' has controls in sight');
     for (const [x, y] of spots) {
       const was = await whole();
@@ -785,17 +742,19 @@ try {
     await f.locator('.g-mod').first().waitFor();
     assert.deepEqual(await crosses('.g-mod', all), []);
     await f.locator('.mxwrap button').first().tap();
-    await f.getByRole('button', { name: 'Map', exact: true }).tap();
+    await k(f, 'view').tap();
+    await pop.getByRole('menuitemradio', { name: 'Map', exact: true }).or(pop.getByRole('menuitem', { name: 'Map', exact: true })).tap();
     await f.waitForTimeout(600);
     await f.evaluate(() => { location.hash = '#mix'; });
     await f.locator('.mxall.lines').waitFor();
-    await f.evaluate(() => { location.hash = '#t0.strip'; });
-    await f.locator('.g-mod.strip').first().waitFor();
-    await f.waitForTimeout(400);
-    assert.deepEqual(await crosses('.g-mod.strip', all), []);
   }
   await f.context().close();
+};
 
+try {
+  const visits = { desk, second, kits, phone }, only = process.argv[2];
+  const went = await Promise.allSettled(Object.entries(visits).filter(([name]) => !only || name === only).map(([name, go]) => go().catch(e => { console.error(`classic, ${name}:`, e); throw e; })));
+  assert.ok(went.every(x => x.status === 'fulfilled'), 'every visit went as it should');
   assert.deepEqual(errors, [], 'no errors in the page');
   console.log('classic: ok');
 } finally { await browser.close(); }

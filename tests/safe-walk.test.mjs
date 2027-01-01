@@ -173,15 +173,6 @@ function boundaries() {
   assert.deepEqual(track().patterns[slot].notes[0],kept);
   assert.equal(track().patterns[slot].notes.length,2);
   unique(M.song);
-  run('chalk.new',{kind:'voice'});
-  const v=M.song.tracks.length-1;
-  run('track.select',{t:v});
-  run('chalk.draw',{t:v,strokes:[stroke(4)]});
-  run('words.voices',{how:'THIRD'});
-  const follower=M.song.tracks[v+1];
-  assert.equal(follower.voiceOf,v);
-  assert(!follower.chalk && follower.patterns.every(p=>!p.chalk));
-  assert(follower.patterns.some(p=>p.notes.length));
   unique(M.song);
 }
 boundaries();

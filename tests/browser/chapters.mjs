@@ -13,9 +13,9 @@ try {
   const to = await p.evaluate(() => { const a = [...document.querySelectorAll('.words.page a')].find(a => /^[\w-]+\.md$/.test(a.getAttribute('href')) && a.getAttribute('href') !== 'mixing.md'); a.click(); return a.getAttribute('href').slice(0, -3); });
   await p.waitForFunction(t => location.hash.includes('manual.' + t), to);
   // a link to a script opens it
-  await up('#manual.river');
-  await p.locator('.words.page a[href^="#spl:songs/river"]').first().click();
-  await p.waitForFunction(() => location.hash.startsWith('#spl:songs/river'));
+  await up('#manual.effects');
+  await p.locator('.words.page a[href^="#spl:effects/string"]').first().click();
+  await p.waitForFunction(() => location.hash.startsWith('#spl:effects/string'));
   // a word that no title or heading has
   await up('#map');
   const said = await p.evaluate(() => window.S88C.exec('go.places', { text: 'sidechain' }));
@@ -23,6 +23,6 @@ try {
   // and the library beside the song
   await up('');
   await p.locator('.finder input[type=search]').fill('sidechain');
-  await p.locator('[data-id^="manual."]', { hasText: /Glossary/ }).first().waitFor();
+  await p.locator('[data-id^="manual.glossary"]').first().waitFor();
   assert.deepEqual(errors, []); console.log('the manual\'s chapters: ok');
 } finally { await b.close(); }

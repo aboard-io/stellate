@@ -55,6 +55,22 @@ function panel(spec, section, mode = 'edit') {
   return { view, values, svg, grips: find(svg, 'ml-grip') };
 }
 
+/** @typedef {{ attrs: { class?: string, choose?(mode: string): void }, children: (DrawnNode | string | null)[] }} DrawnNode */
+/** @param {DrawnNode} head @returns {{ attrs: { choose(mode: string): void } } | null} */
+const picks = head => {
+  for (const e of head.children) {
+    if (!e || typeof e === 'string') continue;
+    const { choose } = e.attrs ?? {}, at = choose ? { attrs: { choose } } : e.children && picks(e);
+    if (at) return at;
+  }
+  return null;
+};
+/** what picks the view, wherever it stands in the head */
+const modes = (/** @type {DrawnNode} */ head) => {
+  const at = picks(head);
+  if (!at) throw Error('nothing picks the view');
+  return at;
+};
 test('whole-instrument image is always first in .ml-view across all modes', () => {
   for (const spec of specs) {
     for (const mode of ['edit', 'play', 'spl']) {
@@ -65,7 +81,7 @@ test('whole-instrument image is always first in .ml-view across all modes', () =
     const { view } = panel(spec, 0, 'play');
     const [mlView] = find(view, 'ml-view');
     const [head] = find(view, 'ff-head');
-    const modeSelector = head.children.at(-1);
+    const modeSelector = modes(head);
     for (const mode of ['edit', 'spl', 'play', 'edit']) {
       modeSelector.attrs.choose(mode);
       assert.equal(mlView.children[0]?.attrs?.class, 'ml-picture', spec.id + ' switch->' + mode);
@@ -345,9 +361,9 @@ function dock(U) {
   const { h, icon } = window.S88Plain;
   /** @param {string} k @param {string} name @param {() => void} go @param {Record<string, string>} [more] */
   const button = (k, name, go, more) => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': k, onclick: go, ...more }, name);
-  return Function('W', 'M', 'S', 'U', 'TR', 'msg', 'paint', 'g', 'h', 'icon', 'button',
+  return Function('W', 'M', 'S', 'U', 'TR', 'msg', 'paint', 'g', 'h', 'icon', 'button', 'Z',
     src.slice(src.indexOf('const labViews'), src.indexOf('/** ID: a bus')) + 'return modelLab;')
-    (window, M, () => M.song, U, { midiInto: () => -1 }, k => k, () => {}, { edit: A.editBy }, h, icon, button);
+    (window, M, () => M.song, U, { midiInto: () => -1 }, k => k, () => {}, { edit: A.editBy }, h, icon, button, { mountPictures() {} });
 }
 
 test('two identical instruments retain their own section, labels and new song paths after removal', async () => {
@@ -390,7 +406,7 @@ test('live values stay out of SPL and a standalone host receives only the change
   view.isConnected = true;
   find(view, 'rg')[0].sees(90);
   const header = find(view, 'ff-head')[0];
-  header.children.at(-1).attrs.choose('spl');
+  modes(header).attrs.choose('spl');
   const [code] = find(view, 'ml-source');
   assert.equal(code.value, window.S88InstrumentKit.instrumentToSpl(saved));
   code.value = code.value.replace('pressure: 40', 'pressure: 41');
@@ -456,7 +472,7 @@ test('the portrait uses projected coordinates and edits the same controls as the
     const image = figure.children.find(child => child?.tag === 'img');
     image.attrs.onerror();
     assert.match(String(figure), /trumpet/i);
-    const selector = find(view, 'ff-head')[0].children.at(-1);
+    const selector = modes(find(view, 'ff-head')[0]);
     for (const mode of ['play', 'edit']) {
       selector.attrs.choose(mode);
       assert.equal(find(view, 'ml-pointer').length, 0);

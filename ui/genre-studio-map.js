@@ -46,7 +46,7 @@ function priority(g,role,seat){
   const line=seat===1?g.bassline:seat===3?g.melody:null;
   if(line?.style) weigh((seat===1?'bassline':'melody')+'.style.'+line.style,4);
   if(seat===3 && g.melody?.notes) weigh('melody.notes',5);
-  const slides=seat===1&&W.S88GenreSpl.FIELD('bass.slides').read(g);
+  const slides=seat===1&&!!W.S88GenreSpl.FIELD('bass.slides')?.read(g);
   if(slides) weigh('bass.slides',15);
   return {evidence,opens,slides,weight:evidence.reduce((sum,e)=>sum+e.weight,0)};
 }

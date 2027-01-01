@@ -467,7 +467,7 @@ int main() {
         const Song s = songFromJson(parsed(arrangement(track(1, "[{\"name\":\"A\",\"len\":16}]"), "[{\"id\":\"A\",\"pats\":[0],\"prog\":\"P\"}]", "[{\"scene\":\"A\",\"bars\":2}]", pr)));
         const bool beats = chordAt(s, 0, 0).root == 0 && chordAt(s, 0, 1.5).root == 0 && chordAt(s, 0, 2).root == 10 && chordAt(s, 0, 5).root == 8 &&
                            chordAt(s, 0, 7).root == 7 && chordAt(s, 0, 7).n == 4 && chordAt(s, 0, 8).root == 0;
-        check(beats, "the chord track at beat resolution, from the scene's sequence (looped)");
+        check(beats, "the chord track, from the scene's sequence (looped)");
         // a FOLLOW line moves with the chords inside the bar
         const std::string pats = "[{\"name\":\"A\",\"len\":16,\"notes\":[{\"s\":0,\"n\":60},{\"s\":8,\"n\":60},{\"s\":12,\"n\":60}],\"mangles\":[{\"type\":\"FOLLOW\",\"p\":{\"how\":1}}]}]";
         int len = 0;
@@ -476,6 +476,108 @@ int main() {
         for (const auto& n : r.items()) f += std::to_string(n["n"].integer()) + " ";
         std::printf("     FOLLOW (semitones) over i VII VI V7, a chord a half bar: %s\n", f.c_str());
         check(f == "60 58 58 ", "FOLLOW moves with the chord under each note, beat by beat (C, then Bb at beat 3)");
+        // half of a 3/4 bar ends inside its second beat: the chord changes there, for a line that follows and for a block struck
+        const std::string halves = R"([{"id":"P","chords":[{"deg":"i","beats":1.5},{"deg":"iv","beats":1.5},{"deg":"V","beats":1}]}])";
+        auto inHalves = [&](const std::string& notes, const std::string& mangle) {
+            const std::string pat = "[{\"name\":\"A\",\"len\":16,\"notes\":[" + notes + "],\"mangles\":[" + mangle + "]}]";
+            const Json got = renderPattern(songFromJson(parsed(arrangement(track(1, pat), R"([{"id":"A","pats":[0],"prog":"P"}])",
+                                                                             R"([{"scene":"A","bars":1}])", halves))), 0, 0, 1, -1, len);
+            std::string all;
+            for (const auto& n : got.items()) all += std::to_string(n["s"].integer()) + ":" + std::to_string(n["n"].integer()) + " ";
+            return all;
+        };
+        const std::string line = inHalves(R"({"s":5,"n":60},{"s":6,"n":60},{"s":7,"n":60},{"s":11,"n":60},{"s":12,"n":60})", R"({"type":"FOLLOW","p":{"how":1}})");
+        std::printf("     FOLLOW over i iv in halves of 3/4: %s\n", line.c_str());
+        check(line.rfind("5:60 6:65 7:65 11:65 12:", 0) == 0, "a chord that changes inside a beat is followed from there");
+        const std::string struck = inHalves("", R"({"type":"PROGRESSION","p":{"style":0}})");
+        std::printf("     PROGRESSION over them: %s\n", struck.c_str());
+        check(struck.find("0:") == 0 && struck.find(" 6:") != std::string::npos && struck.find(" 8:") == std::string::npos && struck.find(" 12:") != std::string::npos,
+              "a block chord is struck where the chord changes, inside a beat too");
+        // the keys played by hand over the same halves: what sounds is by the chord of the moment, not by the bar's first
+        rig.studio.command({ Command::Locate, 0 }); // (the song from its top: what came before left it further on)
+        double gone = 0; // (sixteenths since PLAY: at 120 one is 6000 samples)
+        const auto go = [&] { rig.run(1); gone += BLOCK / 6000.0; };
+        const auto play = [&] { gone = 0; rig.studio.command({ Command::Play }); };
+        const auto until = [&](double at) { while (gone < at) go(); };
+        bool did = false;
+        const auto key = [&](int n) { // (what one key sounds as, now)
+            std::vector<NoteLogEntry> log;
+            log.reserve(64);
+            rig.e().noteLog = &log;
+            rig.studio.call("liveNoteOn", parsed("[0," + std::to_string(n) + ",100]"), did);
+            go();
+            rig.studio.call("liveNoteOff", parsed("[0," + std::to_string(n) + "]"), did);
+            go();
+            rig.e().noteLog = nullptr;
+            return log.size() == 1 ? log[0].n : -1;
+        };
+        const std::string follower = R"([{"name":"A","len":16,"notes":[],"mangles":[{"type":"FOLLOW","p":{"how":1}}]}])";
+        rig.studio.setSong(arrangement(track(1, follower), R"([{"id":"A","pats":[0],"prog":"P"}])", R"([{"scene":"A","bars":2}])", halves));
+        for (const int mode : { 0, 1 }) {
+            rig.studio.setTransport(mode, 0, 0, 100);
+            rig.run(2);
+            play();
+            std::string heard;
+            for (const double at : { 4.5, 6.5, 8.5, 12.5, 16.5, 22.5 }) { until(at); heard += std::to_string(key(60)) + " "; }
+            rig.studio.command({ Command::Stop });
+            rig.run(2);
+            std::printf("     a key under FOLLOW, %s: %s\n", mode ? "in the song" : "a pattern looping", heard.c_str());
+            check(heard == "60 65 65 55 60 65 ", std::string("a key played live follows the chord that sounds now, ") + (mode ? "in the song" : "over a pattern that loops"));
+        }
+        // a loop that begins at the second bar: its first bar is that bar's scene, for the key and for the chord shown
+        rig.studio.setSong(arrangement(track(1, follower), R"([{"id":"A","pats":[0],"prog":"P"},{"id":"B","pats":[0],"prog":"Q"}])",
+                                       R"([{"scene":"A","bars":1},{"scene":"B","bars":2}])",
+                                       halves.substr(0, halves.size() - 1) + R"(,{"id":"Q","home":{"deg":"i"},"chords":[{"deg":"VII","beats":2.5},{"deg":"iv","beats":5.5}]}])"));
+        rig.studio.setTransport(1, 0, 0, 100);
+        rig.run(2);
+        const_cast<Song&>(rig.e().current()->song).loop[0] = 1; // (no song is read with one: the page has no such loop yet)
+        play();
+        std::string there;
+        for (const double at : { 8.5, 10.5, 17.0, 40.5, 42.5 }) { // (two bars long: from 32 it goes round)
+            until(at);
+            const Status st = rig.e().status();
+            there += std::to_string(st.chordProg) + "." + std::to_string(st.chordIndex) + ":" + std::to_string(key(60)) + " ";
+        }
+        rig.studio.command({ Command::Stop });
+        rig.run(2);
+        std::printf("     a loop from bar 2: %s\n", there.c_str());
+        check(there == "1.0:58 1.1:65 1.1:65 1.0:58 1.1:65 ", "a loop that begins at bar 2 has that bar's chords under it, each time round");
+        // recorded a little before the chord changes: the note is written against the chord it was heard over, and comes back as it was
+        for (const char* how : { "SEMITONE", "DEGREE" }) {
+            rig.studio.setSong(arrangement(track(1, R"([{"name":"A","len":16,"notes":[]}])", std::string(",\"follow\":\"") + how + "\""),
+                                           R"([{"id":"A","pats":[0],"prog":"P"}])", R"([{"scene":"A","bars":1}])", halves));
+            rig.studio.setTransport(0, 1, 0, 0);
+            rig.run(2);
+            play();
+            for (const double at : { 5.7, 8.3, 11.7 }) { until(at); key(65); }
+            until(17);
+            std::vector<NoteLogEntry> log;
+            log.reserve(64);
+            rig.e().noteLog = &log;
+            until(31);
+            rig.e().noteLog = nullptr;
+            const Json notes = parsed(rig.studio.songJson(false))["tracks"][0]["patterns"][0]["notes"];
+            rig.studio.command({ Command::Stop });
+            rig.run(2);
+            std::string kept, back;
+            bool early = notes.size() == 3;
+            for (const auto& n : notes.items()) kept += std::to_string(n["s"].integer()) + (n["o"].integer() < 0 ? "" : "+") + std::to_string(n["o"].integer()) + ":" + std::to_string(n["n"].integer()) + " ";
+            for (const int k : { 0, 2 }) early = early && notes[size_t(k)]["o"].integer() < -20;
+            for (const auto& x : log) back += std::to_string(x.n) + " ";
+            std::printf("     65 recorded by hand, %s: written %s, played %s\n", how, kept.c_str(), back.c_str());
+            check(early && notes[0]["s"].integer() == 6 && notes[2]["s"].integer() == 12 && back == "65 65 65 ",
+                  std::string("a key recorded just before a chord changes inside a beat is heard again as it was played, ") + how);
+        }
+        // the same for notes already written, a little early or on the change: made to follow, they sound as they did
+        for (const int o : { 0, -10 }) {
+            const std::string plain = arrangement(track(1, "[{\"name\":\"A\",\"len\":16,\"notes\":[{\"s\":6,\"n\":60,\"l\":1,\"o\":" + std::to_string(o) + "}]}]", ",\"follow\":\"OFF\""),
+                                                  R"([{"id":"A","pats":[0],"prog":"P"}])", R"([{"scene":"A","bars":1}])", halves);
+            const Json made = adoptFollow(parsed(plain));
+            const auto was = playback(rig, plain, 0, 1, 1), now = playback(rig, made.dump(), 0, 1, 1);
+            check(made["tracks"][0]["follow"].str() == "DEGREE" && (made["tracks"][0]["patterns"][0]["notes"][0]["n"].integer() == 60) == (o < 0) && was.size() == 1 && was == now,
+                  "a note " + std::string(o ? "just before" : "on") + " a change inside a beat sounds the same when its track is made to follow");
+        }
+        rig.studio.setTransport(0, 0, 0, 100);
         // spelling with voice leading: Am -> F -> C -> G, close and smooth
         int prev[8], np = 0, out[8];
         int moved = 0;

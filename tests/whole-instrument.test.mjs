@@ -59,7 +59,7 @@ function open(screen, height, id, pad=false, live=false) {
   const made=[];
   const device=Reflect.get(win,'S88DawDevices')({
     U:{t:0,pad:1,open:new Set()},TR:{midiInto:()=>-1},nice:String,tint:String,color:String,
-    edit:A.editBy, soundCards:()=>[], Z:{instrument:()=>[]},
+    edit:A.editBy, soundCards:()=>[], Z:{instrument:()=>[],mountPictures(){}},
     K(/** @type {string} */ label,/** @type {string[]} */ path,/** @type {object} */ options) {
       const bar=Reflect.get(win,'S88Controls').control({label,id:path.join('.'),k:path.at(-1),...options});
       made.push(bar);
@@ -67,7 +67,7 @@ function open(screen, height, id, pad=false, live=false) {
     },
     D:{lay(/** @type {HTMLElement} */ el,/** @type {object[]} */ cards,/** @type {object} */ opts) {
       Object.assign(el,{clientWidth:width,clientHeight:dock});
-      grid.lay(el,cards,opts);
+      return grid.lay(el,cards,opts);
     }}
   });
   device.draw(root);
@@ -84,7 +84,7 @@ function open(screen, height, id, pad=false, live=false) {
   assert.equal(root.querySelectorAll('.g-sec').length,1);
   const inner=width-2*side-24, rows=4;
   if (phone) assert.ok(root.querySelector('.g-in.down'));
-  else assert.equal(parseFloat(body.style.gridTemplateColumns),inner+24);
+  else { assert.ok(body.classList.contains('rows')); assert.equal(body.style.gridTemplateColumns,''); } // (a row has the whole width)
   const wide=sheet.match(/g-body \{ flex: 1 1 (\d+)%/);
   const narrow=sheet.match(/g-body \{ flex-basis: (\d+)%/);
   assert.ok(wide && narrow);

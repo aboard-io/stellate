@@ -20,34 +20,49 @@
    "needs": "a VOICE operator",
    "example": "track.select track=6\nsound.put sound={patch: {ops: [{type: \"VOICE\", level: 100}]}}\nvoice.singers value=3",
    "see": [
-    "voice.harmony",
+    "voice.member",
     "voice.spread",
     "voice.stage",
     "voices#a-choir"
    ]
   },
-  "voice.mixed": {
-   "about": "Puts men and women in a group of the engine SINGER. The men sing an octave under the women.",
+  "voice.member": {
+   "about": "Changes what one of a choir sings, and with whose voice. A single note is sung in the parts of all of them, in the key of the song. The notes of a chord are shared out instead.",
    "args": {
-    "value": "0 all alike, 1 men and women."
+    "i": "The member, counted from 0. The first leads.",
+    "sings": "The part: 1 is the tune, 3 a third over it, 5 a fifth over it, 8 an octave over it. A minus sign is under the tune: -8 is an octave under it.",
+    "voice": "Whose voice, with the engine SINGER: 0 Soprano, 1 Mezzo-soprano, 2 Contralto, 3 Tenor, 4 Baritone, 5 Bass."
    },
-   "needs": "a VOICE operator",
-   "example": "track.select track=6\nsound.put sound={patch: {ops: [{type: \"VOICE\", level: 100}]}}\nvoice.engine value=6\nvoice.singers value=8\nvoice.mixed value=1",
+   "needs": "a VOICE operator with more than one singer",
+   "example": "track.select track=6\nsound.put sound={patch: {ops: [{type: \"VOICE\", level: 100}]}}\nvoice.singers value=2\nvoice.member i=1 sings=-8 voice=4",
    "see": [
-    "voice.singers",
-    "voice.engine"
+    "voice.member.add",
+    "voice.member.remove",
+    "voice.just"
    ]
   },
-  "voice.harmony": {
-   "about": "Sets what the singers sing together.",
+  "voice.member.add": {
+   "about": "Adds one to the choir: up to eight with the engine SINGER, up to four with the others.",
    "args": {
-    "value": "0 UNISON, 1 OCTAVES, 2 FIFTHS, 3 TRIAD, 4 SPREAD."
+    "sings": "The part: 1 is the tune, 3 a third over it, 5 a fifth over it, 8 an octave over it. A minus sign is under the tune: -8 is an octave under it. Without it, a part that nobody has yet.",
+    "voice": "Whose voice, with the engine SINGER: 0 Soprano, 1 Mezzo-soprano, 2 Contralto, 3 Tenor, 4 Baritone, 5 Bass. Without it, the leader's voice, or a lower one for a part under the tune."
    },
    "needs": "a VOICE operator",
-   "example": "track.select track=6\nsound.put sound={patch: {ops: [{type: \"VOICE\", level: 100}]}}\nvoice.singers value=3\nvoice.harmony value=3",
+   "example": "track.select track=6\nsound.put sound={patch: {ops: [{type: \"VOICE\", level: 100}]}}\nvoice.member.add sings=3\nvoice.member.add sings=5",
    "see": [
-    "voice.singers",
-    "voice.just"
+    "voice.member",
+    "voice.singers"
+   ]
+  },
+  "voice.member.remove": {
+   "about": "Takes one out of the choir. The others keep their parts.",
+   "args": {
+    "i": "The member, counted from 0."
+   },
+   "needs": "a VOICE operator with more than one singer",
+   "example": "track.select track=6\nsound.put sound={patch: {ops: [{type: \"VOICE\", level: 100}]}}\nvoice.singers value=3\nvoice.member.remove i=2",
+   "see": [
+    "voice.member.add"
    ]
   },
   "voice.type": {
@@ -555,9 +570,9 @@
     "value": "%"
    },
    "needs": "a VOICE operator",
-   "example": "track.select track=6\nsound.put sound={patch: {ops: [{type: \"VOICE\", level: 100}]}}\nvoice.singers value=3\nvoice.harmony value=3\nvoice.just value=100",
+   "example": "track.select track=6\nsound.put sound={patch: {ops: [{type: \"VOICE\", level: 100}]}}\nvoice.member.add sings=3\nvoice.member.add sings=5\nvoice.just value=100",
    "see": [
-    "voice.harmony",
+    "voice.member",
     "tunings"
    ]
   },

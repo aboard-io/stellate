@@ -10,8 +10,6 @@
       "click:Output of Bass: Main",
       "click:A new group",
       "wait:500",
-      "click:Fill the window",
-      "wait:500",
       "click:Sends",
       "wait:500"
     ],

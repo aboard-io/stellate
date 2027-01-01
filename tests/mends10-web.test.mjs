@@ -63,11 +63,11 @@ test('23 phone fetches one card at a time',async()=>{
   const b=backend();await b.give({postMessage(){}},[1,2,3].map(i=>[i,b.M.singerFile(i),0,4]));
   assert.equal(b.peak(),1);
 });
-test('18 a follower shows both missing cards and retries both',async()=>{
+test('18 a choir shows both missing cards and retries both',async()=>{
   const calls=[], singerCards={0:{state:'missing'},4:{state:'missing'}};
   const frame={
-    S88:{singerCards,trackSingers:()=>[0,4],song:{tracks:[{name:'Lead'},{voiceOf:0}]}},
-    S88App:{W:{sings:()=>true}},S88Plain:{h:(tag,attr,...kids)=>({...attr,kids})},
+    S88:{singerCards,trackSingers:()=>[0,4],song:{tracks:[{name:'Lead'}]}},
+    S88App:{W:{sings:()=>true,sections:()=>[],lang:()=>'EN',LANGS:[],VOWELS:[],vowel:()=>'WORDS',verses:()=>[],sharing:()=>[]}},S88Plain:{icon:()=>null,choice:()=>null,h:(tag,attr,...kids)=>({...attr,kids})},
     S88Web:{loadSinger:async id=>calls.push(id)},S88L10n:{t:id=>id},S88SynthIcons:{of:()=>({})}
   };
   Function('window',read('daw-lyrics'))(frame);

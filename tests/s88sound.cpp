@@ -303,25 +303,26 @@ int main(int argc, char** argv) {
 
     // ---------------------------------------------------------------- drums
     {
-        const char* names[] = { "boom_kick", "club_kick", "boom_snare", "club_snare", "tom", "conga", "rim", "clap", "closed_hat", "open_hat", "cymbal", "cowbell" };
+        const char* named[] = { "boom_kick", "club_kick", "boom_snare", "club_snare", "tom", "conga", "rim", "clap", "closed_hat", "open_hat", "cymbal", "cowbell" };
+        const auto nameOf = [&](int m) { return m < int(std::size(named)) ? std::string(named[m]) : "machine_" + std::to_string(m); };
         std::vector<float> all;
         for (int m = 0; m < DR_COUNT; ++m) {
             rig.song(patch(op("\"type\":\"DRUM\",\"wave\":" + std::to_string(m) + ",\"keytrack\":1,\"env\":{\"a\":0,\"d\":400,\"s\":0,\"r\":100}")));
             double cpu = 0;
             const auto x = rig.render(1.6, { { 0.0, 1, 60, 120, 0 } }, &cpu);
-            writeWav(std::string("s88_drum_") + names[m] + ".wav", x);
+            writeWav("s88_drum_" + nameOf(m) + ".wav", x);
             all.insert(all.end(), x.begin(), x.begin() + long(SR * 0.6));
-            basic(std::string("DRUM ") + names[m], x, 0.03, 1.0);
+            basic("DRUM " + nameOf(m), x, 0.03, 1.0);
             const double early = rms(x, 0, size_t(0.03 * SR)), late = rms(x, size_t(1.4 * SR), size_t(1.6 * SR));
             const double c = centroid(x, 0, 4096);
-            std::printf("     %-10s peak %.3f, early rms %.3f, late rms %.5f, centroid %5.0f Hz, %.2f%% of a core", names[m], peakOf(x), early, late, c, cpu * 100);
+            std::printf("     %-10s peak %.3f, early rms %.3f, late rms %.5f, centroid %5.0f Hz, %.2f%% of a core", nameOf(m).c_str(), peakOf(x), early, late, c, cpu * 100);
             if (m == DR_BOOM_KICK || m == DR_CLUB_KICK || m == DR_TOM || m == DR_CONGA) std::printf(", body %.1f Hz", pitchOf(x, size_t(0.08 * SR), 4096, 30, 600));
             std::printf("\n");
-            check(late < early * 0.05, std::string("DRUM ") + names[m] + " decays");
-            if (m == DR_CLOSEDHAT || m == DR_OPENHAT || m == DR_CYMBAL) check(c > 5000, std::string("DRUM ") + names[m] + " is bright (metal through the high-pass)");
+            check(late < early * 0.05, "DRUM " + nameOf(m) + " decays");
+            if (m == DR_CLOSEDHAT || m == DR_OPENHAT || m == DR_CYMBAL) check(c > 5000, "DRUM " + nameOf(m) + " is bright (metal through the high-pass)");
             if (m == DR_BOOM_KICK || m == DR_CLUB_KICK) {
                 const double f = pitchOf(x, size_t(0.12 * SR), 4096, 30, 200);
-                check(f > 40 && f < 70, std::string("DRUM ") + names[m] + " settles low (40..70 Hz)");
+                check(f > 40 && f < 70, "DRUM " + nameOf(m) + " settles low (40..70 Hz)");
             }
         }
         writeWav("s88_drums_all.wav", all);
@@ -473,7 +474,8 @@ int main(int argc, char** argv) {
     // ---------------------------------------------------------------- the choir
     {
         auto voiceOp = [](int choir, int harmony, int type) {
-            return op("\"type\":\"VOICE\",\"choir\":" + std::to_string(choir) + ",\"harmony\":" + std::to_string(harmony) + ",\"voiceType\":" + std::to_string(type) +
+            // (harmony 1: the tune with octaves under and over it)
+            return op("\"type\":\"VOICE\",\"choir\":" + std::to_string(choir) + (harmony ? ",\"members\":[{},{\"sings\":-8},{\"sings\":8},{\"sings\":-8}]" : "") + ",\"voiceType\":" + std::to_string(type) +
                       ",\"detune\":12,\"env\":{\"a\":20,\"d\":500,\"s\":100,\"r\":200}");
         };
         // F0 and formants on a held AH
@@ -510,8 +512,8 @@ int main(int argc, char** argv) {
             { "hello_world_4", "hello world", 4, 0, VT_TENOR, 45, 0.7, false },
             { "lyric_1", "listen to the rhythm of the river in the night", 1, 0, VT_TENOR, 50, 0.5, false },
             { "lyric_4", "listen to the rhythm of the river in the night", 4, 0, VT_TENOR, 50, 0.5, false },
-            { "kyrie_4_unison", "kyrie eleison kyrie eleison", 4, HM_UNISON, VT_BASS, 50, 0.9, false },
-            { "kyrie_4_octaves", "kyrie eleison kyrie eleison", 4, HM_OCTAVES, VT_TENOR, 50, 0.9, false },
+            { "kyrie_4_unison", "kyrie eleison kyrie eleison", 4, 0, VT_BASS, 50, 0.9, false },
+            { "kyrie_4_octaves", "kyrie eleison kyrie eleison", 4, 1, VT_TENOR, 50, 0.9, false },
         };
         for (const auto& s : sung) {
             // chant: one voice, legato from word to word (MONO), long vowels, a touch of breath

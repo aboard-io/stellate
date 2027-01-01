@@ -95,12 +95,14 @@ const moreButton = (id, of) => h('button', { type: 'button', class: 'pl-b pl-q g
  *  first where it has cells to spare. most: columns of controls when closed. all: there is nothing to open, every section stands there */
 /** what says that a body has more at its sides, as it was laid out last */
 const edges = new WeakMap();
-/** wraps: a window as high as the page has its modules in rows, each as wide as the window, and goes down rather than to the side. So has
- *  every body on a phone on its side */
-function lay(body, mods, { wraps = false, stack = false } = {}) {
+/** At a desk the modules stand in rows, each as wide as the window, and the page goes down: nothing in it scrolls by itself. On a phone
+ *  they go under each other. stack: as on a phone, however wide it is */
+function lay(body, mods, { stack = false } = {}) {
   mods = mods.filter(Boolean); const st = getComputedStyle(body), W = body.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight), all0 = body.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom); if (!(W >= 40)) return; /* (nor is what is off the page, which has no width at all) */
   const { mod: IN, cell: LINE } = window.S88Plain.grid(st), CELL = 3 * LINE;
-  const phone = stack || W < 640, rows = (wraps || innerHeight < 560) && !phone, H = rows ? clamp((all0 - GAP) / 2, 220, 340) : all0, pitch = phone ? (W + GAP) / 4 : CELL, room = H - HEAD - 2 * PADY, R = phone ? 2 : clamp(Math.floor(room / (2 * LINE)), 2, 5), px = u => u * pitch - (phone ? GAP : IN);
+  const phone = stack || W < 640, rows = !phone, 
+    // (one thing that is drawn has the whole screen; settings alone are as high as they are elsewhere)
+    H = !rows ? all0 : mods.length === 1 && (mods[0].el || mods[0].sections[0].body) ? Math.max(all0, 330) : clamp((all0 - GAP) / 2, 330, 384), pitch = phone ? (W + GAP) / 4 : CELL, room = H - HEAD - 2 * PADY, R = phone ? 2 : clamp(Math.floor(room / (2 * LINE)), 2, 5), px = u => u * pitch - (phone ? GAP : IN);
   const tall = Math.max(3, Math.floor((room + IN) / LINE));
   const all = mods.map(m => { if (m.el) return { m, w: m.w, cur: 0, shown: [] };
     const is = m.all || open(m.id), first = m.sections[0], own = shapes((first.list || []).filter(Boolean).concat((first.list || []).some(e => e && e.matches('.rg')) ? (m.extra || []).filter(Boolean) : []), m.id), list = pile(own, tall, phone, LINE), whole = own, most = m.most || MOST; let show = list, cut = false;
@@ -117,7 +119,9 @@ function lay(body, mods, { wraps = false, stack = false } = {}) {
   const broad = a => a.m.px || (a.m.el ? drawn(a) : a.shown.reduce((n, s) => n + part(s), 0)), sum = l => l.reduce((n, a) => n + broad(a) + GAP, -GAP);
   const pictures = l => l.flatMap(a => a.m.el ? (a.m.px || a.m.fixed ? [] : [a]) : a.shown.filter(s => s.b[0]));
   const wanted = a => broad(a) + pictures([a]).reduce((n, f) => n + Math.max(0, f.b[1] - f.cur) * CELL, GAP);
-  const lines = rows ? all.reduce((l, a) => { const last = l.at(-1); if (last && !last.some(q => q.m.whole) && !a.m.whole && last.reduce((n, q) => n + wanted(q), -GAP) + wanted(a) <= W) last.push(a); else l.push([a]); return l; }, []) : [all];
+  // (a card that may stand under another does so where that one is settings alone, beside something higher: it fills the column)
+  const host = rows && all.length > 2 && !all[0].m.el && !all[0].shown.some((/** @type {{ b: number[] }} */ s) => s.b[0]) && all.some((/** @type {{ m: { under?: boolean } }} */ a) => a.m.under) ? all[0] : null, hung = (/** @type {{ m: { under?: boolean } }} */ a) => !!host && a !== host && !!a.m.under;
+  const lines = rows ? all.filter(a => !hung(a)).reduce((l, a) => { const last = l.at(-1); if (last && !last.some(q => q.m.whole) && !a.m.whole && last.reduce((n, q) => n + wanted(q), -GAP) + wanted(a) <= W) last.push(a); else l.push([a]); return l; }, []) : [all];
   if (!phone) for (const row of lines) {
     const pics = pictures(row), least = to => pics.filter(f => f.cur < f.b[to]).sort((a, b) => a.cur / a.b[1] - b.cur / b.b[1])[0];
     if (sum(row) > W) pics.forEach(f => { f.cur = Math.max(f.cur, f.b[1]); });
@@ -126,7 +130,7 @@ function lay(body, mods, { wraps = false, stack = false } = {}) {
   }
   // cells that are left in a module's first section take its extras, while they add no row
   if (!phone) for (const a of all) if (!a.is) for (const e of (a.m.extra || []).filter(e => e && !e.matches('.rg'))) { const s = a.shown[0], l = s.l.concat(e); if (e && !s.b[0] && place(l, s.cols, R)) s.l = l; }
-  body.classList.add('grid-lay'); body.classList.toggle('phone', phone); body.classList.toggle('rows', rows); if (rows) body.style.setProperty('--g-h', H + 'px'); body.style.setProperty('--g-r', R); body.style.gridTemplateColumns = phone ? 'repeat(4, minmax(0, 1fr))' : rows ? '' : all.map(a => broad(a).toFixed(1) + 'px').join(' ');
+  body.classList.add('grid-lay'); body.classList.toggle('phone', phone); body.classList.toggle('rows', rows); if (rows) body.style.setProperty('--g-h', H + 'px'); body.style.setProperty('--g-r', R); body.style.gridTemplateColumns = phone ? 'repeat(4, minmax(0, 1fr))' : rows ? '' : all.map((/** @type {{ m: object }} */ a) => broad(a).toFixed(1) + 'px').join(' ');
   body.dataset.cols = String(phone ? 4 : Math.floor(W / CELL)); body.dataset.rows = String(R);
   const cells = (l, n) => {
     // (lines and what stands go under each other on a phone, each as high as it is)
@@ -135,7 +139,9 @@ function lay(body, mods, { wraps = false, stack = false } = {}) {
     return h('div', { class: 'g-cells', style: { 'column-gap': phone ? '' : IN + 'px', 'grid-template-columns': `repeat(${Math.max(1, n)}, minmax(0, 1fr))`, 'grid-template-rows': phone ? `repeat(${at.rows}, ${2 * LINE - IN}px)` : `repeat(${Math.max(R, at.rows)}, minmax(0, 1fr))` } }, l.map((e, i) => {
       const [c, r, w, d] = at[i], alone = l.length === 1 && e.matches('.rg-pile, .rg-ups'); e.style.gridArea = alone ? '1 / 1 / -1 / -1' : `${r + 1} / ${c + 1} / span ${d} / span ${w}`; return e; }));
   };
-  const draw = (b, w, ht) => typeof b === 'function' ? b(Math.max(40, w), Math.max(40, ht), tall) : b, put = [];
+  const draw = (b, w, ht) => typeof b === 'function' ? b(Math.max(40, w), Math.max(40, ht), tall) : b;
+  /** @type {[HTMLElement, number][]} */
+  const put = [];
   for (const a of all) { const { m } = a; let n = Math.max(1, units(a));
     if (phone) n = m.el ? (m.w[0] < 3 && !m.fixed ? 2 : 4) : (a.is || a.shown.some(s => s.b[0] > 2)) ? 4 : clamp(a.shown.reduce((k, s) => k + s.cols + s.b[0], 0), 2, 4);
     if (m.el) { const e = draw(m.el, phone ? px(n) : broad(a), phone ? 190 : H); e.classList.add('g-el'); if (m.tall) e.classList.add('g-tall'); if (rows) e.style.flex = `0 0 ${broad(a).toFixed(1)}px`; put.push([e, n]); continue; }
@@ -146,16 +152,25 @@ function lay(body, mods, { wraps = false, stack = false } = {}) {
   if (phone) { let at = 0, row = []; const end = () => { if (row.length && at < 4) row[row.length - 1][1] += 4 - at; at = 0; row = []; }; for (const q of put) { if (at + q[1] > 4) end(); row.push(q); at += q[1]; } end(); }
   // (the right button on a card's head opens the menu of its three dots; a finger that rests there takes the card with it)
   for (const [e] of put) e.querySelector('header, .fst-top')?.addEventListener('contextmenu', ev => {
+    /** @type {HTMLElement | null} */
     const dots = e.querySelector('header [data-k$=".menu"], .fst-top [data-k$=".menu"]');
-    if (!dots || ev.defaultPrevented || ev.pointerType === 'touch') return;
+    if (!dots || ev.defaultPrevented || 'pointerType' in ev && ev.pointerType === 'touch') return;
     ev.preventDefault(); dots.click();
   });
+  // (each module's element, in the order they were given)
+  const each = put.map(([e]) => e);
+  if (host) {
+    const col = h('div', { class: 'g-col', style: { flex: each[0]?.style.flex } }), under = all.flatMap((/** @type {{ m: { under?: boolean } }} */ a, /** @type {number} */ i) => hung(a) ? [i] : []);
+    col.append(...each.filter((_, i) => !i || under.includes(i)));
+    put.splice(0, put.length, [col, 0], ...put.filter((_, i) => i && !under.includes(i)));
+  }
   body.append(...put.map(([e, n]) => { if (phone) e.style.gridColumn = 'span ' + n; return e; })); put.forEach(([e]) => { if (e.tagName === 'CANVAS') e.style.width = '100%'; });
   // (on a phone a body has its usual height, or what is in it needs)
   if (phone) for (const b of body.querySelectorAll('.g-body')) if (b.scrollHeight > b.clientHeight + 2) b.style.height = 'auto';
   // (one listener for each body, however often it is laid out again)
-  const edge = () => { body.classList.toggle('beyond', !phone && body.scrollLeft + body.clientWidth < body.scrollWidth - 4); body.classList.toggle('beyond-l', !phone && body.scrollLeft > 4); }; if (!edges.has(body)) body.addEventListener('scroll', () => edges.get(body)(), { passive: true });
+  const edge = () => { body.classList.toggle('beyond', !phone && !rows && body.scrollLeft + body.clientWidth < body.scrollWidth - 4); body.classList.toggle('beyond-l', !phone && !rows && body.scrollLeft > 4); }; if (!edges.has(body)) body.addEventListener('scroll', () => edges.get(body)(), { passive: true });
   edges.set(body, edge); edge();
+  return each;
 }
 return { lay, parts, open, moreButton };
 };

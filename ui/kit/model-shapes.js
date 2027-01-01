@@ -254,12 +254,38 @@ const BY_HAND = [
   () => still('Saron', .9, .42, [.45, .21], 'A wooden mallet on a bar of bronze', 'mallet'), () => still('Kenong', .6, .6, [.3, .3], 'A wound stick on the boss', 'mallet'),
   () => thing('Gong ageng', 1.3, 1.2, .16, [.35, .62], [.95, .62], 'mallet', t => (Math.abs(t - .5) < .04 ? 'Struck on the boss' : 'Struck ' + cm(Math.abs(t - .5) * .6) + ' off the boss'), .3, [.65, .62]),
   () => still('Cuica', .7, .42, [.44, .21], 'A wet cloth draws along the stick inside', 'hand', .1), () => still('Jaw harp', .4, .3, [.285, .12], 'A finger plucks the tongue, and the mouth is the box', 'finger', .08)];
+// ================================================================== what has a panel in Model Lab and is not one instrument's body:
+// heard through a cabinet, sung by a choir, or made by a machine, a crowd or a whole orchestra. Nothing on them is moved by hand
+/** hi, lo: at the lowest key and at the highest, so a choir's basses and an orchestra's stand apart from its sopranos and violins
+ * @param {string} name @param {number} w @param {number} d @param {number} deep @param {[P, P]} hi @param {[P, P]} lo @param {string} say */
+const standing = (name, w, d, deep, hi, lo, say, heard = '', k = [36, 84]) => ({ name, w, d, deep, k, hi, lo, heard,
+  touch: () => ({ kind: 'hand', field: '', at: () => lo[0], say: () => say, size: .14 }), facts: () => [] });
+/** the same, for one whose sound leaves it at the same places at every key
+ * @param {string} name @param {number} w @param {number} d @param {number} deep @param {P} hi @param {P} lo @param {string} say */
+const fixed = (name, w, d, deep, hi, lo, say) => () => standing(name, w, d, deep, [hi, hi], [lo, lo], say);
+const cabinet = () => standing('Speaker cabinet', .9, .9, .3, [[.45, .4], [.45, .4]], [[.45, .56], [.45, .56]], 'Heard through its speaker', 'speaker');
+const choir = () => standing('Choir', 3, 1.6, .8, [[2.5, .45], [.5, .45]], [[2.4, .85], [.6, .85]], 'Basses at the right, sopranos at the left', '', [36, 84]);
+const NETS = Array.from({ length: 9 }, () => cabinet), CHOIRS = Array.from({ length: 5 }, () => choir);
+const WILDS = [
+  fixed('Shout', .6, .8, .25, [.3, .28], [.3, .6], 'From the mouth and the chest'), () => standing('Crowd', 3, 1.8, 1, [[2.4, .5], [.6, .5]], [[2.2, 1.1], [.8, 1.1]], 'Many throats'),
+  fixed('Answering voice', .6, .8, .25, [.3, .28], [.3, .6], 'From the mouth and the chest'), fixed('Bird', .3, .3, .1, [.17, .09], [.14, .17], 'From the beak and the breast'),
+  fixed('Gears', .8, .6, .3, [.55, .22], [.35, .35], 'Teeth on teeth'), fixed('Press', 1.2, 1.4, .6, [.6, .95], [.6, .5], 'The plates meet'),
+  fixed('Steam', 1, 1, .4, [.75, .2], [.4, .6], 'From the valve'), fixed('Brake', .8, .6, .3, [.55, .3], [.35, .3], 'A shoe on a wheel'),
+  fixed('Swarm', 1.2, 1, .8, [.8, .35], [.45, .6], 'All round it'), fixed('Scraped metal', .8, .5, .1, [.6, .2], [.35, .25], 'An edge along a plate'),
+  fixed('Ice', 2.4, 1.6, .3, [1.8, .5], [.8, 1], 'A crack runs through the sheet'), fixed('Whistler', 2, 1.4, .4, [1.4, .4], [.7, .9], 'Heard on a long wire'),
+  fixed('Strange body', 1, .8, .4, [.7, .25], [.4, .5], 'Struck, and rings'), () => standing('Sea', 3.2, 1.8, 1, [[2.6, 1.3], [.6, 1.3]], [[1.6, .6], [1.6, .6]], 'Breaks at the front'),
+  fixed('Helicopter', 1.2, 1, .5, [.55, .2], [.6, .6], 'The rotor, and the engine under it'), fixed('Shot', 1, .6, .2, [.85, .25], [.35, .32], 'From the muzzle'),
+  () => standing('Clapping crowd', 3, 1.8, 1, [[2.4, .6], [.6, .6]], [[2.2, 1], [.8, 1]], 'Many hands'), fixed('Telephone', .4, .36, .14, [.27, .12], [.2, .22], 'A hammer between two bells'),
+  fixed('Fret', .9, .42, .1, [.35, .21], [.66, .21], 'A finger along the string'), fixed('Breath', .4, .4, .15, [.2, .14], [.2, .28], 'From the mouth'),
+  fixed('Cymbal', .6, .6, .06, [.46, .3], [.3, .3], 'The edge and the bell'), () => standing('Orchestra', 3.2, 2, 1.6, [[2.6, .7], [.6, 1.2]], [[2.4, .9], [.9, 1.1]], 'Violins at the left, basses at the right')];
 /** @type {Record<string, (() => any)[]>} */
-const ALL = { PIANO: [piano3, piano3, upright], PHYS, GUITAR: PLUCKED.map((_, m) => (m === 6 ? harp : BOARDS[m] ? () => board(m) : () => guitar(m))), STRUCK, BRASS: [() => trumpet(0), () => trumpet(1), trombone, horn, tuba, cornett], WIND: winds, HAND: BY_HAND, BUILT };
+const ALL = { PIANO: [piano3, piano3, upright], PHYS, GUITAR: PLUCKED.map((_, m) => (m === 6 ? harp : BOARDS[m] ? () => board(m) : () => guitar(m))), STRUCK, BRASS: [() => trumpet(0), () => trumpet(1), trombone, horn, tuba, cornett], WIND: winds, HAND: BY_HAND, BUILT, NET: NETS, FORMANT: CHOIRS, WILD: WILDS };
+/** these have a place for microphones only as an instrument with a panel: a raw operator of the kind is not a thing one can stand before */
+const PANELS = new Set(['NET', 'FORMANT', 'WILD']);
 
 const kept = new Map();
 /** the instrument of an operator, or null: a wave table has no body */
-function of(/** @type {any} */ op) { const list = op && ALL[op.type]; if (!list || (op.type === 'BUILT' && op.inst)) return null; const w = clamp(Math.round(op.wave || 0), 0, list.length - 1), k = op.type + w; if (!kept.has(k)) kept.set(k, list[w]()); return kept.get(k); }
+function of(/** @type {any} */ op) { const list = op && ALL[op.type]; if (!list || (op.type === 'BUILT' && op.inst) || (PANELS.has(op.type) && !op.instrument)) return null; const w = clamp(Math.round(op.wave || 0), 0, list.length - 1), k = op.type + w; if (!kept.has(k)) kept.set(k, list[w]()); return kept.get(k); }
 const MOST = /** @type {Record<string, number>} */ ({ pos: 127, posY: 127, posZ: 127, dens: 127 }), START = /** @type {Record<string, number>} */ ({ pos: 64, posY: 64, posZ: 0, damp: 50, snap: 0, sub: 0 });
 /** what a picture looks at: a key, and the settings 0 to 1 */
 const look = (/** @type {any} */ op, /** @type {number} */ key) => ({ op, key, v: (/** @type {string} */ name) => clamp(Number(op[name] ?? START[name] ?? 0) / (MOST[name] || 100), 0, 1) });
@@ -277,6 +303,6 @@ const most = (/** @type {string} */ field) => MOST[field] || 100;
 const middle = (/** @type {any} */ s) => Math.round(mix(s.k[0], s.k[1], .4));
 /** where a source is for a key, as the engine has it: Capture.h goes straight from the lowest key's to the highest's */
 const source = (/** @type {any} */ s, /** @type {'hi' | 'lo'} */ which, /** @type {number} */ key) => { const t = clamp((key - s.k[0]) / (s.k[1] - s.k[0]), 0, 1), q = s[which]; return /** @type {P} */ ([mix(q[0][0], q[1][0], t), mix(q[0][1], q[1][1], t)]); };
-const rows = () => Object.entries(ALL).map(([type, list]) => ({ type, rows: list.map((_, wave) => { const s = of({ type, wave }); return { name: s.name, n: [s.k[0], s.k[1], s.w, s.d, ...s.hi.flat(), ...s.lo.flat()] }; }) }));
-root.S88ModelShapes = { of, look, moves, most, middle, source, rows, cm, TYPES: Object.keys(ALL) };
+const rows = () => Object.entries(ALL).map(([type, list]) => ({ type, rows: list.map((_, wave) => { const s = of({ type, wave, instrument: type }); return { name: s.name, n: [s.k[0], s.k[1], s.w, s.d, ...s.hi.flat(), ...s.lo.flat()] }; }) }));
+root.S88ModelShapes = { of, look, moves, most, middle, source, rows, cm, TYPES: Object.keys(ALL).filter(k => !PANELS.has(k)) };
 })();

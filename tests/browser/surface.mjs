@@ -30,21 +30,24 @@ const fits = async (p, why) => assert.deepEqual(await p.evaluate(() => {
   return wide;
 }), [], why);
 try {
-  // ---- Classic: the song, the editor under it, the places at the side
+  // ---- Classic: the song or one editor of it, the places at the side
   const p = await page(1280, 800, '#t2.notes');
   assert.deepEqual(await state(p), { shell: 'classic', open: ['t2.notes'], side: true, tab: 'notes', t: 2, shut: false, hash: '#t2.notes' });
-  const boxes = await p.evaluate(() => ['.surface', '.draw'].map(q => { const r = document.querySelector(q).getBoundingClientRect(); return [r.top, r.bottom, r.left]; }));
-  assert(boxes[0][1] <= boxes[1][0] && boxes[0][2] === boxes[1][2], 'the editor is under the song');
+  assert.equal(await p.locator('.surface:visible').count(), 0, 'the editor has the screen');
+  assert(await p.evaluate(() => document.querySelector('.draw').getBoundingClientRect().bottom > innerHeight - 12), 'all of it');
   await p.locator('[data-k="dock.devices"]').click();
   await isOpen(p, 't2.sound');
   assert.equal((await state(p)).tab, 'sound');
   // an editor that says what is open is followed, and so is a click in the song
   await p.evaluate(() => { const { g } = window.S88Surface.page; g.U.tab = 'mix'; g.paint(); });
   await isOpen(p, 'mix');
+  await p.locator('[data-k="dock.tracks"]').click();
   await p.locator('.head[data-t="1"] .name').click();
   await until(p, () => window.S88Surface.page.g.U.t === 1);
-  // closed: the song has the room, over the three tabs
-  await p.getByRole('button', { name: 'Close', exact: true }).click();
+  // Escape from anywhere: the song has the room
+  await p.locator('[data-k="dock.mixer"]').click();
+  await isOpen(p, 'mix');
+  await p.keyboard.press('Escape');
   await until(p, () => window.S88Surface.page.g.U.shut);
   await p.waitForTimeout(200);
   assert.deepEqual((await state(p)).open, []);
@@ -152,7 +155,7 @@ try {
     assert.deepEqual(small, [], id);
   }
   await q.getByRole('button', { name: /^Back/ }).first().click();
-  await q.getByRole('tab', { name: 'Tracks' }).click();
+  await q.getByRole('tab', { name: 'Arrange' }).click();
   await until(q, () => !window.S88Surface.app.state.open.length && document.querySelector('.surface').checkVisibility());
   await q.close();
 

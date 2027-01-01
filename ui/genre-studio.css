@@ -4,7 +4,7 @@
 .gs-landing > div { max-width:36rem; padding:calc(4 * var(--mod)); border-radius:12px; background:var(--pl-face); box-shadow:var(--pl-lift) }
 .gs-actions, .gs-editor header, .gs-editor aside { display:flex; gap:var(--mod); align-items:center; flex-wrap:wrap }
 .gs-actions { margin:24px 0 12px }
-.gs-editor header { position:sticky; top:0; padding:var(--mod); background:var(--pl-paper); z-index:2 }
+.gs-editor header { position:relative; padding:var(--mod); background:var(--pl-paper); z-index:2 }
 .gs-editor header select, .gs-editor aside select { height:var(--unit); max-width:100%; border-radius:var(--pl-r); font:inherit; background:var(--pl-face); color:inherit }
 .gs-editor header > div { flex:1 1 180px; max-width:280px }
 .gs-editor aside { justify-content:space-between; background:var(--pl-active); color:var(--pl-active-ink); padding:var(--mod) calc(2 * var(--mod)); border-radius:var(--pl-r) }
@@ -20,7 +20,7 @@
 .gs-editor .gs-row .gs-now { box-shadow:inset 0 -5px #f2ae39 }
 .gs-editor .gs-settings { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); gap:var(--mod) }
 .gs-landing select { width:100%; font:inherit; font-weight:bold; background:var(--pl-face); color:var(--pl-ink); height:var(--tap); border-radius:var(--pl-r); padding:0 var(--mod) }
-.gs-pattern { --gutter:88px; min-width:calc(var(--gutter) + var(--steps) * 42px); isolation:isolate }
+.gs-pattern { position:relative; --gutter:96px; min-width:calc(var(--gutter) + var(--steps) * 42px); isolation:isolate }
 .gs-roll { display:grid; grid-template-columns:var(--gutter) 1fr }
 .gs-keys { position:sticky; left:0; z-index:1; background:var(--pl-face); text-align:right; padding-right:8px; font-size:12px; font-variant-numeric:tabular-nums }
 .gs-plane { position:relative; isolation:isolate; background:var(--pl-paper) }
@@ -79,6 +79,32 @@
 .gs-jumps svg { grid-column:1 / -1; height:34px }
 .gs-editor .gs-field .pl-seg { min-width:max-content }
 .gs-editor .gs-field { overflow-x:auto }
+.gs-monitor { position:sticky; top:0; z-index:3; display:flex; align-items:stretch; gap:var(--mod); overflow-x:auto; padding:var(--mod); background:var(--pl-paper); border-bottom:1px solid var(--pl-line) }
+.gs-position { padding-block:6px; background:linear-gradient(var(--pl-loop),var(--pl-loop)) left bottom/var(--progress,0%) 3px no-repeat; align-self:center; min-width:170px; font-variant-numeric:tabular-nums; font-size:var(--said) }
+.gs-monitor button { flex:1 0 auto; display:grid; text-align:left; padding:4px 10px; font:inherit; font-size:var(--said); border:1px solid var(--pl-line); border-radius:var(--pl-r); background:var(--pl-face); color:var(--pl-ink); cursor:pointer }
+.gs-monitor button[aria-pressed=true] { color:var(--pl-active-ink); background:var(--pl-active) }
+.gs-monitor .gs-playing, .gs-bank .gs-playing { box-shadow:inset 0 -4px var(--gs-accent,var(--pl-loop)) }
+.gs-cursor { position:absolute; inset-block:0; width:2px; pointer-events:none; background:#da4923; box-shadow:0 0 0 1px #fff8 }
+.gs-editor summary { cursor:pointer; font-weight:bold; padding-block:var(--mod) }
+.gs-sweeps { padding-block:var(--mod) }
+.gs-motion small, .gs-sweeps small { display:block; margin-block:var(--mod) }
+.gs-motion .gs-settings, .gs-sweeps .gs-settings { grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr)) }
+.gs-sweeps .gs-field { overflow:auto }
+.gs-editor article { scroll-margin-top:80px }
+
+.gs-editor .gs-family { min-inline-size:0; margin:calc(2 * var(--mod)) 0 0; padding:0; border:0; border-block-start:1px solid var(--pl-line) }
+.gs-editor .gs-family legend { padding:0 var(--mod) 0 0; color:var(--gs-accent); font-weight:bold; font-size:var(--said) }
+.gs-live { position:sticky; top:0; z-index:3; background:var(--pl-paper) }
+.gs-live .gs-monitor { position:static }
+.gs-impact:not(:empty) { display:block; padding:var(--mod); font-size:var(--said); border-left:3px solid var(--pl-loop); background:var(--pl-up) }
+.gs-editor .gs-bank button.gs-affected { border-top:3px solid var(--pl-loop) }
+.gs-lyrics { display:grid; gap:calc(2 * var(--mod)); grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); margin-top:var(--mod) }
+.gs-lyrics label { display:grid; gap:var(--mod) }
+.gs-lyrics textarea { box-sizing:border-box; width:100%; font:inherit; color:inherit; border:1px solid var(--pl-line); border-radius:var(--pl-r); background:var(--pl-paper); resize:vertical; padding:var(--mod); margin-bottom:var(--mod) }
+.gs-jumps button { flex:1 0 155px; max-width:none; border-top:3px solid var(--gs-accent) }
+.gs-editor .gs-jumps button { display:flex; flex-wrap:nowrap; min-width:155px }
+.gs-editor .gs-jumps small { white-space:normal; overflow:auto; max-height:4.5em }
+.gs-editor .gs-jumps svg { flex-shrink:0 }
 
 /* One view at a time: the trail above already names it and leads out. */
 .gs-atlas:not(:has(.za-f:not(.bare) ~ .za-f:not(.bare))) .za-h { display:none }

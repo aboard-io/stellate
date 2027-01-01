@@ -45,6 +45,7 @@ interface BandCycle { id: string; name: string; by: string; meter: { num: number
 /** by player, and `last` (the lead's last time), `harmony` (other chords) and `turn` (a bar that leads back) */
 type BandReturns = { turn?: boolean } & { [player: string]: string[] | boolean | undefined };
 interface BandGenre {
+  silent?: string[];
   motion?: { m: number; type: string; part?: string; low: number; high: number }[];
   tradition?: string; tuning?: Tuning; practice?: string;
   /** how its players play (ui/generators/played.js), one word for all of them or one for each seat */
@@ -159,7 +160,7 @@ declare var S88GenreIntel: S88GenreIntelApi;
 interface BandGenreChord { deg: number; q?: string; beats?: number; /** a root outside the scale: half steps from its degree */ alt?: number }
 interface BandGenreProg { name: string; chords: BandGenreChord[] }
 /** a named theme of a chair: a step a character, as themes are */
-interface BandGenreTune { name: string; text: string }
+interface BandGenreTune { name: string; text: string; accent?: string; slide?: string }
 /** a named drum bar: its lanes, as drums are */
 interface BandGenreBeat { name: string; lanes: Record<string, string> }
 /** every genre's named parts, filled in (B.genreParts) */
@@ -187,7 +188,7 @@ interface BandGenreSection { role: string; bars: number; reps: number; keep: num
  * away, its scale, its chords; the styles its players take; the drummer's bar; its tune as written; who has the tune;
  * whose filter opens; a rising noise */
 interface BandOwnMusic { meter?: BandMeter; key?: number; scale?: string; chords?: BandChange[]; comping?: string | object; bassline?: string | object; melody?: string | object;
-  groove?: Record<string, BandHit[]>; line?: [number, number | string, number][]; lead?: string[]; opens?: string[]; riser?: number; words?: string }
+  groove?: Record<string, BandHit[]>; line?: [number, number | string, number][]; lead?: string[]; opens?: string[]; sweepBars?: Record<string,number>; riser?: number; words?: string }
 /** a section in its own metre while it is written: a song of its own, and how its steps lie in the song's */
 interface BandRegion { s: BandSection; K: BandSongCtx; form: BandForm; H: BandHarm[]; of: { N: number, T: number }; into: { N: number, T: number } }
 /** a genre or only its name (what the style rules read) */
@@ -568,6 +569,10 @@ interface BandApi {
   varName(v: BandVar): string;
   bpmOf(g: BandGenre, seed: number): number;
   formOf(g: BandGenre | string, seed: number, rules?: BandRules | null, curve?: string | number[]): BandFormShown | null;
+  beatSketch(g: BandGenre, seed: number, role?: string): Record<string,string>;
+  buildSweep(section: {role:string}): boolean;
+  playerStyles(t: number): { value:string; label:string }[];
+  playerControls(g: BandGenre, t: number): { field:string; label:string; value:number }[];
   genreParts(g: Partial<BandGenre>): BandGenreParts; sectionParts(g: Partial<BandGenre>, sec: Partial<BandGenreSection> | null | undefined, P?: BandGenreParts): BandSectionParts;
   progBars(p: BandGenreProg, meter?: string): { degs: number[]; r2: (number | null)[] | null; q: string[][] | null };
   barBeats(meter?: string): number; PROG_NAMES: string[]; QUALITIES: string[]; PART_DEFAULT: number; PART_ANY: number;
@@ -613,6 +618,8 @@ interface BandApi {
   MIX_PROFILES: BandMixProfile[];
   mixProfile(g: BandGenreRef | string): BandFullProfile | null;
   eqProfile(g: BandGenreRef | string): BandMixProfile | null;
+  userGlue(genre: BandGenre | string): number | undefined;
+  userMix(genre: string): ((before: SongData, mixed: SongData) => void) | undefined;
   smartProfile(g: BandGenreRef): BandSmartProfile | undefined;
   hasInsert(name: string): boolean;
   hasColour(type: string, part: string): boolean;
@@ -682,13 +689,14 @@ interface BandApi {
   arrangeSong(out: BandBuiltSong, g: BandGenre, gx: BandGx, units: BandUnits, lanesAt: Set<number>): void;
   fillOnCall(out: BandBuiltSong, gx: BandGx, units: BandUnits): void;
   LYRICS: Record<string, Record<string, BandLyricText>>;
+  singsWords(sound?: string | null): boolean;
   lyricBankOf(g: BandGenre): { key: string; lang: string; text: BandLyricText };
   syllables(text: string | null | undefined): string[];
   singWords(out: BandSong, t: number, units: BandUnits, bank: { lang: string; text: BandLyricText }, custom: string | null): number;
   rapBar(bar: number, inn: number, BN: number): BandLineNote[];
   players(list: unknown, steps: number): BandPlayer[];
   membersWanted(ms: BandMembersWanted): number[];
-  notesAtPass(pat: BandPattern, pass: number, at?: { song: BandSong; tr?: BandTrack; drum: boolean; before: number }): BandPatternNote[];
+  notesAtPass(pat: BandPattern, pass: number, at?: { song: SongData; tr?: Track; drum: boolean; before: number }): BandPatternNote[];
   feelOf(name: string | null | undefined): BandFeel;
   NOT_DEVELOP: Record<string, string>;
   // the song's scale, and the chords of its genres

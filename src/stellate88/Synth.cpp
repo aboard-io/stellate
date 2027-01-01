@@ -286,7 +286,7 @@ static bool functionWord(const std::string& w0) {
 
 static void choirSetup(ChoirSetup& cs, bool precise, const Op& o, const Patch& P, int note, const Song& song, float vel, bool phrase, float lenMs) {
     cs.singers = std::min(o.choir, Choir::maxSingers);
-    cs.harmony = o.harmony;
+    cs.members = o.members;
     cs.voiceType = o.voiceType;
     cs.voice = &voiceOf(o);
     cs.note = note;

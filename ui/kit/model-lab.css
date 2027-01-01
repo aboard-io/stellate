@@ -7,20 +7,29 @@
   --line-h: 44px;
   --gap: 6px;
 }
+/* The bar above stands on the columns of what is under it: Touch and Hear are as wide as the last. */
 .model-lab .ml-frame {
+  --cols: minmax(0, 31fr) minmax(0, 36fr) minmax(0, 33fr);
   height: 100%;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: var(--cols);
+  column-gap: 12px;
   grid-template-rows: auto minmax(0, 1fr);
+  row-gap: 6px;
+  padding: 6px;
+  box-sizing: border-box;
 }
+.model-lab:is([data-view=play], [data-view=spl]) .ml-frame { --cols: minmax(0, 55fr) minmax(0, 45fr) }
+.model-lab:is([data-view=play], [data-view=spl]) .ff-head { grid-area: 1 / 1 }
 .model-lab .ff-head,
 .model-lab .ml-identity,
 .model-lab .ml-listen,
 .model-lab .ml-heading,
 .model-lab .ml-bounds { display: flex; align-items: center; gap: 6px }
-.model-lab .ff-head { flex-wrap: nowrap; min-width: 0; padding: 2px 6px; gap: 6px }
-.model-lab .ml-identity { margin-inline-end: auto; min-width: 0 }
+.model-lab .ff-head { grid-area: 1 / 1 / 2 / -2; flex-wrap: nowrap; min-width: 0; padding: 0; gap: 6px }
+.model-lab .ml-identity { flex: 0 1 auto; min-width: 0 }
+.model-lab .ff-head > .ff-seg { margin-inline-end: auto }
 .model-lab .ml-identity h2 { margin: 0 }
 .model-lab .ml-name {
   color: var(--pl-soft);
@@ -39,21 +48,34 @@
   font-weight: 600;
   color: var(--pl-soft);
 }
+/* One height for all of the bar. The chosen one is inset by its border, so a finger has the whole of it. */
+.model-lab .ff-seg { padding: 0; flex: none }
 .pl .model-lab .ff-seg button {
   display: flex;
   align-items: center;
   justify-content: center;
   min-width: 45px;
+  height: 45px;
   min-height: 45px;
-  padding-inline: 12px !important;
+  box-sizing: border-box;
+  border: 3px solid transparent;
+  border-radius: 6px;
+  background-clip: padding-box;
+  box-shadow: none;
+  padding-inline: 9px !important;
   flex: 1 1 auto;
 }
 .model-lab .ml-listen {
-  grid-area: 1 / 2;
+  grid-area: 1 / -2 / 2 / -1;
   color: var(--pl-soft);
   font-weight: 600;
-  padding-inline: 6px;
+  padding: 0;
+  min-width: 0;
 }
+.model-lab .ml-listen .ff-seg { flex: 1 1 auto }
+.pl .model-lab .ff-head :is(.ml-back, .ml-reset, .ml-sources, .pl-b) { display: flex; align-items: center; min-height: 45px; box-sizing: border-box }
+.pl .model-lab .ml-sources, .pl .model-lab .ml-sources:visited { color: var(--pl-soft); font-weight: 600; text-decoration: none; padding-inline: 12px }
+.pl .model-lab .ml-sources:hover { color: var(--pl-ink) }
 .pl .model-lab .ml-listen .ml-hear {
   gap: 6px;
   padding-inline: 12px;
@@ -78,15 +100,15 @@
 
 /* Keep illustration, close-up and settings separate. The center column
    becomes part of the control grid when all eight sliders are visible. */
-.model-lab .ff-body { grid-area: 2 / 1 / 3 / -1; min-width: 0 }
+.model-lab .ff-body { grid-area: 2 / 1 / 3 / -1; min-width: 0; padding: 0 }
 .model-lab .ml-view {
   display: grid;
-  grid-template-columns: 31% minmax(0, 1fr);
+  grid-template-columns: var(--cols);
   grid-template-rows: minmax(0, 1fr);
-  gap: 12px;
+  gap: 6px 12px;
   height: 100%;
-  min-height: 252px;
-  padding: 0 6px 6px;
+  min-height: 246px;
+  padding: 0;
   box-sizing: border-box;
 }
 .model-lab .ml-picture,
@@ -100,11 +122,27 @@
 .model-lab .ml-picture {
   grid-area: 1 / 1 / -1 / 2;
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  grid-auto-rows: auto;
   place-items: center;
   container: instrument / size;
   overflow: hidden;
 }
-.model-lab .ml-figure { position: relative; width: 96%; height: 96%; display: grid; place-items: center }
+/* the microphones: their switch, what they hear, how far off */
+.model-lab .ml-mics {
+  display: flex; gap: 6px; box-sizing: border-box; width: 100%; padding: 6px;
+  border-top: 1px solid var(--pl-line); background: var(--pl-face, #fff); min-width: 0;
+}
+.pl .model-lab .ml-mics .ml-mic-on { flex: none; gap: 6px; height: 45px; min-width: 45px; padding-inline: 9px; font-size: 14px }
+.model-lab .ml-mic-sign { width: 24px; height: 24px; flex: none }
+.model-lab .ml-mic-sign path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+.model-lab .ml-mics .rg { flex: 1 1 96px; min-width: 0; height: 45px; padding-inline: 9px; gap: 6px; font-size: 14px }
+.model-lab .ml-mics .rg-pic { display: none }
+.model-lab .ml-mics .rg b { display: block; padding: 0 }
+.model-lab .ml-mics .rg output { font-size: inherit; white-space: nowrap }
+.model-lab .ml-mics-off :is(.ff-seg, .rg):not(:hover, :focus-within) { opacity: .6 }
+@container instrument (width < 420px) { .model-lab .ml-mic-on > span { display: none } }
+.model-lab .ml-figure { position: relative; width: 100%; height: 100%; display: grid; place-items: center }
 .model-lab .ml-figure img, .model-lab .ml-pointer {
   position: absolute;
   inset: 0 0 auto;
@@ -145,13 +183,12 @@
 }
 .model-lab .ml-bounds { font-size: 14px; margin: 3px 2px 0 }
 
-.model-lab[data-view=edit] .ml-view {
-  grid-template-columns: 31% 36% minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
-}
+.model-lab[data-view=edit] .ml-view { grid-template-rows: auto minmax(0, 1fr) }
 .model-lab[data-view=edit] .ml-picture { grid-area: 1 / 1 / -1 / 2 }
 .model-lab .ml-tabs[hidden] { display: none }
-.model-lab .ml-tabs { grid-area: 1 / 3; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px }
+.model-lab .ml-tabs { grid-area: 1 / 3; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px }
+/* (the Labs number their parts: here each has its own name and sign) */
+.ff-lab.model-lab .ml-tabs [data-part]::after { content: none }
 .pl .model-lab .ml-tabs button { height: 54px; flex-direction: column; gap: 1px; font-size: 14px; padding: 1px 3px }
 .model-lab .ml-tabs button[aria-pressed=false] svg { color: var(--ink) }
 .model-lab[data-view=edit] .ml-detail { display: contents }
@@ -161,7 +198,6 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  padding-top: 6px;
 }
 .model-lab .ml-lesson p { margin: 6px 2px 0; font-size: 15px; line-height: 1.38 }
 .model-lab .ml-diagram { flex: 1; position: relative; margin-top: 6px; min-height: 0 }
@@ -172,7 +208,7 @@
 /* A single instrument illustration can fill the dock. Only a model with
    anchored callouts needs the reference aspect ratio of the SVG overlay. */
 @container face (width >= 960px) {
-  .ml-fitted .ml-figure:not(:has(.ml-pointer)) { width: 96%; height: 96%; aspect-ratio: auto }
+  .ml-fitted .ml-figure:not(:has(.ml-pointer)) { width: 100%; height: 100%; aspect-ratio: auto }
 }
 .model-lab[data-view=play] .ml-detail {
   display: grid;
@@ -188,7 +224,7 @@
 .model-lab[data-view=spl] .ml-detail { display: flex; flex-direction: column; gap: 6px }
 .model-lab .ml-copy { margin-inline-start: auto }
 .pl .model-lab :is(.ml-copy, .ml-apply) { min-height: 45px; min-width: 45px }
-.model-lab .ml-error { color: #a32333; overflow-wrap: anywhere; max-height: 4em; overflow: auto }
+.model-lab .ml-error { color: #a32333; overflow-wrap: anywhere; }
 .model-lab .ml-error:empty { display: none }
 .model-lab .ml-source {
   flex: 1;
@@ -209,6 +245,8 @@
   text-align: left;
 }
 
+@container face (width <= 1300px) { .model-lab .ml-identity h2 { display: none } }
+@container face (width <= 1200px) { .model-lab .ml-reset > span { display: none } }
 @container face (width <= 1120px) {
   .model-lab .ml-listen > span { display: none }
   .pl .model-lab .ff-seg button { padding-inline: 6px !important }
@@ -235,16 +273,18 @@
 
 /* In a narrow dock only the body scrolls. Touch and Hear stay reachable. */
 @container face (width < 960px) {
-  .model-lab .ml-frame { display: flex; flex-direction: column }
-  .model-lab .ff-head { padding: 3px 6px; flex-wrap: wrap }
-  .model-lab .ff-head .ff-seg { width: 100% }
+  .model-lab .ml-frame { display: flex; flex-direction: column; padding: 0; gap: 0 }
+  .model-lab .ff-head { padding: 6px; flex-wrap: wrap }
+  .model-lab .ff-body { padding-inline: 6px }
+  .model-lab .ff-head .ff-seg { width: 100%; order: 1 }
+  .model-lab .ml-identity { flex: 1 1 90px }
   .model-lab .ml-listen { order: 1; border-top: 1px solid var(--pl-line); padding: 6px 12px; flex: none }
   .model-lab .ml-listen .ff-seg { flex: 1 }
   .pl .model-lab .ff-seg button { flex: 1 1 0; padding-inline: 6px !important }
   .model-lab .ml-message:not(:empty) { bottom: 70px }
   .model-lab .ml-view { display: flex; flex-direction: column; height: auto; min-height: 100%; gap: 12px }
   .model-lab .ml-picture { container-type: normal; flex: none }
-  .model-lab .ml-figure { width: min(100%, 324px) }
+  .model-lab .ml-figure, .ml-fitted .ml-figure:not(:has(.ml-pointer)) { width: 100%; height: clamp(186px, 50cqw, 300px); aspect-ratio: auto }
   .model-lab .ml-tabs { flex: none }
   .pl .model-lab .ml-tabs button { height: auto; min-height: 48px; padding-block: 4px }
   .model-lab .ml-frame { width: 100% }
@@ -263,14 +303,9 @@
 @container face (width <= 520px) {
   .model-lab .ff-icon,
   .model-lab .lab-block h3, .model-lab .ml-pair .rg-pic { display: none }
-  .model-lab .ml-figure { width: min(68%, 246px) }
-  .model-lab .ml-figure:has(.ml-pointer) { width: min(100%, 324px) }
-  .ml-fitted .ml-figure:not(:has(.ml-pointer)) {
-    width: 96%;
-    height: clamp(138px, 27cqh, 210px);
-    aspect-ratio: auto;
-  }
   .model-lab .ml-identity { gap: 6px }
+  .model-lab .ml-mic-on > span { display: none }
+  .pl .model-lab .ml-sources { padding-inline: 6px }
   .model-lab .ml-identity h2 { display: none }
   .model-lab .ml-name {
     font-size: 15px;
@@ -292,7 +327,7 @@
 .ml-grip, .ml-tool { touch-action: none }
 /* Allow for viewBox scaling on a phone without enlarging the drawn knobs. */
 @media (pointer: coarse) {
-  .model-lab .ml-grip > rect { x: -42px; y: -42px; width: 84px; height: 84px }
+  .model-lab .ml-grip > rect { x: -47px; y: -47px; width: 94px; height: 94px }
 }
 .ml-tool { cursor: move }
 .ml-grip:focus-visible circle:last-of-type { stroke: #122436; stroke-width: 2.5 }
@@ -348,13 +383,10 @@
 }
 .ml-fitted .ml-figure:has(.ml-zone) { --ml-zone-space: 48px }
 
-.model-lab[data-view=play] .ml-picture:has(.mp-portrait) {
-  background: var(--portrait-ground); grid-template: minmax(0,1fr) / minmax(0,1fr);
+.model-lab .ml-picture:has(img) {
+  background: var(--portrait-ground);
 }
-.model-lab[data-view=play] .ml-zone { position: static; grid-row: 2 }
-@container face (width >= 960px) {
-  .model-lab[data-view=play] .ml-view { grid-template-columns: 52% minmax(0,1fr) }
-}
+.model-lab[data-view=play] .ml-zone { position: static }
 @container face (width < 960px) {
   .model-lab[data-view=play] .mp-portrait { height: auto; aspect-ratio: 8 / 5 }
   .model-lab[data-view=play] .mp-portrait:has(.ml-grip) { height: calc(62.5cqw + 78px) }

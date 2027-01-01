@@ -133,7 +133,6 @@ checkCount('Drum Models (DR_COUNT vs M.DRUM_MODELS)', countCppEnum(modelH, 'Drum
 checkCount('Voice Types (VT_COUNT vs M.VOICE_TYPES)', countCppEnum(modelH, 'VoiceType', 'VT_COUNT'), (M.VOICE_TYPES || []).length);
 checkCount('PD Shapes (PD_COUNT vs M.PD_SHAPES)', countCppEnum(modelH, 'PdShape', 'PD_COUNT'), (M.PD_SHAPES || []).length);
 checkCount('Pluck Excite (PL_COUNT vs M.PLUCK_EXCITE)', countCppEnum(modelH, 'PluckExcite', 'PL_COUNT'), (M.PLUCK_EXCITE || []).length);
-checkCount('Harmony Modes (HM_COUNT vs M.HARMONY)', countCppEnum(modelH, 'Harmony', 'HM_COUNT'), (M.HARMONY || []).length);
 
 console.log('=== STELLATE 88 DSP REGISTRY PARITY AUDIT ===');
 for (const c of checks) {

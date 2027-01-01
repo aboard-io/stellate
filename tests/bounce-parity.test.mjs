@@ -176,6 +176,17 @@ await spl('bounce.run what="clip" track=0 clip=0 tap="raw" tail="none" to="inPla
 assert.ok(H.L.mediaOf(M.song).includes(media));
 await go('bounce.unbounce',{t:0});
 assert.deepEqual(M.song,before);
+// A copy of a bounced track is a track of its own: it is heard, it can be bounced, and to unbounce the other leaves it alone.
+{
+  await go('track.bounceInPlace',{t:0});
+  await go('track.duplicate',{t:0});
+  assert.deepEqual([M.song.tracks[1]?.bounce,M.song.tracks[1]?.mute||0],[undefined,before.tracks[0]?.mute||0]);
+  await go('track.bounceInPlace',{t:1});
+  await go('bounce.unbounce',{t:0});
+  assert.ok(M.song.tracks[1]?.bounce,'the copy keeps its own bounce');
+  while(JSON.stringify(M.song)!==JSON.stringify(before) && D.undo()!==false);
+  assert.deepEqual(M.song,before);
+}
 // Exercise the worker's real message handler and private engine without a sound device.
 {
   const context=vm.createContext({console,performance,TextEncoder,TextDecoder,URL,Blob,atob,btoa,

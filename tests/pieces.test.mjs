@@ -103,7 +103,7 @@ test('singer numbers follow the patch through a change of song, including a mixe
     assert.deepEqual(status.singers, [[id]]);
     assert.ok(loud(strike(e, s)) > .001);
   }
-  const s = song({ type: 'VOICE', engine: 6, singer: 3, choir: 4, mixed: 1 });
+  const s = song({ type: 'VOICE', engine: 6, singer: 3, choir: 4, members: [{ voice: 1 }, { voice: 1 }, { voice: 3 }, { voice: 3 }] });
   e.call('setSong', JSON.stringify(s));
   e.play(80);
   assert.deepEqual(e.raw('singer').cards, [1, 3]);

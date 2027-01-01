@@ -4,7 +4,6 @@
   "os/core/commands.js": "the registry of the commands",
   "os/core/lab-store.js": "the registry of the labs",
   "os/core/hosts.js": "the registry of the instruments",
-  "os/app/singers.js": "a rule of the song",
   "os/doc/score-follow.js": "a rule of the song",
   "os/doc/rules.js": "rules of the song",
   "os/app/wakes.js": "what waits is woken here",

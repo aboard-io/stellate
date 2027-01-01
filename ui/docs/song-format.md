@@ -396,8 +396,6 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `lang` | EN, LA, JA, ES, KO, FR, DE, IT, PT, IPA | `EN` | The language of the words (or IPA for direct phonetic input) |
 | `vowel` | WORDS, AH, EH, EE, OH, OO | `WORDS` | Sing on a vowel instead of the written words (`WORDS` sings the words, or `AH`, `EH`, `EE`, `OH`, `OO`). Written words are kept |
 | `wordsFrom` | whole number, -1 to 31 | -1 | The track whose words this track sings. -1 is its own |
-| `manyVoices` | object, or `null` | none | What the track makes of more than one note at a time, when it sings: see [More than one voice](#more-than-one-voice) |
-| `voiceOf` | whole number, -1 to 31 | -1 | The track whose echo or hum this one is. Its notes are made from the notes of that track. -1 is nobody's |
 | `detached` | 0 or 1 | 0 | Whether the player has explicitly left the Room |
 | `stands` | whole number, -1 to 63 | -1 | The number of the synth in the Room that plays this track's rack or drum machine. -1 means none |
 | `playsInto` | whole number, -1 to 31 | -1 | The track whose instrument this track's notes play. -1 is its own. In a script, the name of the track works too |
@@ -516,19 +514,6 @@ Each mark writes notes into clips using the track’s lock and the song’s chor
 | `sid` | whole number, 0 to 1,000,000,000 | 0 | Identifier that links slices to the original line |
 | `len` | number, 0 to 256 | 0 | Duration of a sliced note in sixteenths |
 | `fine` | number, -0.5 to 0.5 | 0 | Fractional timing adjustment |
-
-### More than one voice
-
-The engine does not read these. The commands that set them write what they mean into the sound, the chance of the notes and the track of the second voice.
-
-| Field | Type and range | Default | Meaning |
-| --- | --- | --- | --- |
-| `how` | TOGETHER, DOUBLE, ECHO, THIRD, TOP, HUM | required | `TOGETHER`: all the notes of a chord sing the same syllable. `DOUBLE`: two singers on the one line. `ECHO`: the same words again, later, on a track that follows this one. `TOP`: the top note only. `HUM`: the notes under the top one hum, on a track that follows this one |
-| `beats` | number, 0.25 to 32 | 2 | How much later the echo is, in beats |
-| `apart` | SAME, OCTAVE | `SAME` | Where the second singer of `DOUBLE` is: on the `SAME` note or an `OCTAVE` away |
-| `hum` | OO, AH | `OO` | The vowel of `HUM`: `OO` or `AH` |
-| `third` | ABOVE, BELOW | `BELOW` | Where the voice of `THIRD` sings: `ABOVE` or `BELOW` the line |
-| `was` | object, or `null` | none | The number of singers, their harmony and their mixture before the choice, to go back to |
 
 ### Audio clip
 
@@ -986,7 +971,7 @@ An operator is one source of sound in a patch. Its type decides which of the fie
 | `damp` | number, 0 to 100 | 40 | How fast a string or a body dies away |
 | `snap` | number, 0 to 100 | 50 | The attack of a drum |
 | `choir` | whole number, 1 to 8 | 1 | The number of singers |
-| `harmony` | whole number, 0 to 4 | 0 | What the singers sing: 0 UNISON, 1 OCTAVES, 2 FIFTHS, 3 TRIAD, 4 SPREAD |
+| `members` | list, 0 to 8 objects, or `null` | none | What each of a choir sings, and with whose voice: see [Choir](#choir) |
 | `voiceType` | whole number, 0 to 38: see [Voices](ref/ref-voices.md) | 1 | The type of voice |
 | `posY` | number, 0 to 127 | 0 | The second main control, or the second axis of a wave cube |
 | `posZ` | number, 0 to 127 | 0 | The third main control, or the third axis of a wave cube |
@@ -1027,7 +1012,6 @@ An operator is one source of sound in a patch. Its type decides which of the fie
 | `singer` | whole number, 0 to 5 | 0 | Singer index, from soprano (0) to bass (5) |
 | `phrasing` | number, 0 to 100 | 80 | How much SINGER phrases as a person does |
 | `phraseAs` | whole number, 0 to 3 | 1 | As whom SINGER phrases: 0 a concert singer, 1 a folk singer, 2 patter, 3 a popular singer |
-| `mixed` | 0 or 1 | 0 | Makes a group of singers men and women, half and half |
 | `mangles` | list, 0 to 2 objects | empty | Mangles of the operator's own notes: see [Mangle](#mangle) |
 | `sync` | whole number, 0 to 4 | 0 | The operator that restarts this one: 0 none, 1 to 4 are A to D |
 | `ring` | whole number, 0 to 4 | 0 | The operator that rings this one: 0 none, 1 to 4 are A to D |
@@ -1078,6 +1062,15 @@ An operator is one source of sound in a patch. Its type decides which of the fie
 | `z` | number, 0 to 127 | 0 | The point to go to, third axis |
 | `time` | number, 0 to 600000 | 400 | The time to get there, in milliseconds |
 | `sync` | whole number, 0 to 64 | 0 | The time in the tempo of the song. 0 is free |
+
+### Choir
+
+One for each singer, in their order: the first leads. Whoever is not in the list sings the tune in the operator's own voice.
+
+| Field | Type and range | Default | Meaning |
+| --- | --- | --- | --- |
+| `sings` | whole number, -15 to 15 | 1 | The part of a note: 1 the tune, 3 a third over it in the key, 8 an octave over it. A minus sign is under the tune |
+| `voice` | whole number, 0 to 5, or `null` | none | Whose voice: the number of a singer, 0 to 5. Without it, that of the operator |
 
 ### Voice
 

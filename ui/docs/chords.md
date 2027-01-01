@@ -40,7 +40,7 @@ Right-click a chord to see all these actions. On a phone, press and hold. Tap a 
 
 ![The chord editor: 1 part, 2 key, 3 scale, 4 loop chords, 5 typed chords, 6 smooth bass, 7 progressions, 8 chord row, 9 add a chord, 10 selected chord, 11 kinds of chord, 12 what pressing a card does, 13 suggested next chord, 14 circle, 15 chords in the key](img/chords-window.png)
 
-The editor opens in the dock below the song. Choose **Fill the window** from the three-dot menu for more space. The [Chords room](#room:harmony/in) opens the same editor.
+The editor opens over the whole window. Escape goes back to the song. The [Chords room](#room:harmony/in) opens the same editor.
 
 Edit the row of chords as you would in the song. Below it, panels stand side by side. Press the name of a folded panel to open it. The selected chord stays where it is. In a taller window more panels are open at once.
 

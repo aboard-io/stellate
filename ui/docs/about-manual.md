@@ -52,7 +52,7 @@ Table: Words with one meaning in every chapter
 | The browser | The list at the left, with the Library. The button at the left of the bar shows it and hides it. [The window](studio-window.md#the-browser) describes it. |
 | The map | The song, the studios, the Library and this manual on one surface that you zoom. The button **Map** shows it. |
 | The bar | The row of buttons at the top of the window. |
-| The editor | The area under the song, with its tabs. On a phone it fills the screen. |
+| The editor | What the tabs beside **Arrange** show, over the whole window. On a phone it fills the screen. |
 | A room | A screen for one kind of work, in the place of the song. |
 | The Library | Everything that you can put in a song. The browser at the left lists it. |
 | A studio | One of the [small instruments](studios.md) of the Library. |

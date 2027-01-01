@@ -97,7 +97,6 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i, float* place)
     for (int k = 0; k < sourcesInVoice; ++k) {
         const Op& o = P.ops[size_t(k)];
         const K kernel = blk.program[k];
-        plain = plain && (n9::vectorizable(kernel) || kernel == K::Choir || kernel == K::Drum);
         if (kernel == K::PCM) pcm[k].open(v.ops[k], o, blk.smp[k]);
         // Wind and bowed models already interpret their modulation
         // input as pressure or force. Keep it separate from ring gain.
@@ -105,6 +104,7 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i, float* place)
             || (o.type == OP_WIND && o.wave >= 4) || o.type == OP_WILD || o.type == OP_HAND;
         sings[k] = isSingingOp(o);
         miked[k] = v.ops[k].mic && v.ops[k].mic->ready && Capture::supports(o.type);
+        plain = plain && !miked[k] && (n9::vectorizable(kernel) || kernel == K::Choir || kernel == K::Drum);
         auto& state = v.ops[k];
         if (state.mem && state.kind.opType == OP_STRUCK && state.kind.model != struckkeys::CLAV &&
             state.kind.model != struckkeys::VIBRAPHONE && state.kind.nu == 1) {
@@ -166,6 +166,11 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i, float* place)
             s.mic->tick(mono, action, grand, left, right);
             left *= level * (1 - pan);
             right *= level * (1 + pan);
+            if (wide != 0 && !n9MatAny && Capture::wide(o.type)) {
+                const float w = wide * level * (ring ? ringIn : 1.f) * sign;
+                left -= w * (1 - pan);
+                right += w * (1 + pan);
+            }
         } else {
             left = out * (1 - pan);
             right = out * (1 + pan);

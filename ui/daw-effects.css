@@ -4,7 +4,7 @@
 .fxm > header { flex: none; display: flex; align-items: center; gap: 6px; padding: 12px 12px 6px }
 .fxm > header .pl-in { flex: 1; min-width: 0; height: 36px }
 .pl .fxm > header .pl-in:focus-visible { outline-width: 2px; outline-offset: 0 }
-.fxm-list { flex: 1 1 auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 0 12px 6px }
+.fxm-list { flex: 1 1 auto; min-height: 0; overflow: hidden auto; padding: 0 12px 6px }
 .fxm-list > p { margin: 12px; color: var(--pl-soft) }
 .fxm:not(.found) .fxm-cols, .fxm-late > div, .found .fxm-g > div { display: grid; grid-template-columns: repeat(var(--cols), minmax(176px, 1fr)); gap: 0 12px; align-items: start }
 .fxm-late { padding-bottom: 6px; border-bottom: 1px solid var(--pl-line) }

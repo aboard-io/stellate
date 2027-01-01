@@ -12,7 +12,13 @@ To pick a finished sound, see [Choosing a sound](tracks.md#choosing-a-sound). Th
 
 ## The tab Sound
 
-To see the sound of a track, click the name of the track, and then the instrument tab. Look for the instrument name on a computer or **Sound** on a phone. Open **FX** for the effects, equalizer and channel.
+To see the sound of a track:
+
+1. Click the name of the track in **Arrange**.
+2. Open the instrument tab. It has the instrument's name on a computer, and says **Sound** on a phone.
+   The instrument fills the window.
+
+Open **FX** for the effects, equalizer and channel.
 
 The instrument shows its picture and a few settings: **Envelope**, the level, pitch and touch of its first layer, **Filter** and **Sweep**. They are the ones that change a sound the most. **All settings** shows the rest, a box for each part of the sound. It stays on when you go to another track, until you press it again.
 

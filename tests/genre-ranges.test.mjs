@@ -12,6 +12,7 @@ const MEANT = {
   'NEWS THEME bass': 'a lead synth played low', 'SYNTHPOP bass': 'a lead synth played low',
   'ELECTROPOP bass': 'a lead synth played low', 'EPICHYBRID bass': 'a lead synth played low',
   'SON JAROCHO bass': 'a leona, which is a low guitar', 'MUGHAM bass': 'an oud for a lower drone',
+  'RETRO HORROR chords': 'a lead synth played low',
   'JIAHU lead': 'a bone flute, smaller than a shakuhachi', 'BACHATA chords': 'a requinto, above a guitar',
   'YAYUE chords': 'a guqin and a se: a koto played low',
 };
@@ -29,8 +30,8 @@ function strokes(g) {
   return l;
 }
 
-for (const g of genres) {
-  const song = B.build(null, { genre: g.name, seed: 1 });
+for (const seed of [1, 6]) for (const g of genres) {
+  const song = B.build(null, { genre: g.name, seed });
   const four = song.band.members.map((t, m) => ({ track: t, seat: SEATS[m], main: true }));
   for (const { track, seat, main } of [...four, ...(song.band.added || [])]) {
     const t = song.tracks[track], r = t && B.RANGES[t.sound], what = g.name + ' ' + seat;
@@ -49,5 +50,5 @@ for (const g of genres) {
   assert.ok(!stray, `${g.name} strikes ${song.tracks[song.band.members[0]].kit[stray?.n]?.name}, which it does not write`);
 }
 assert.deepEqual(Object.keys(MEANT).filter(k => !met.has(k)), [], 'these keep inside now: take them off the list');
-assert.ok(read > 1200 && struck > 40, `seats ${read}, kits ${struck}`);
+assert.ok(read > 2400 && struck > 80, `seats ${read}, kits ${struck}`);
 console.log(`ok   ${read} seats in range, ${struck} kits with their own strokes`);

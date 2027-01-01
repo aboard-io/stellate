@@ -435,25 +435,7 @@ void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSet
     swoopNow = legato || ti.snap ? 0.f : ti.swoop;
     // the harmony: semitones per singer
     int iv[maxSingers] = { 0, 0, 0, 0 };
-    switch (su.harmony) {
-    case HM_OCTAVES: iv[1] = -12; iv[2] = 12; iv[3] = -12; break;
-    case HM_FIFTHS: iv[1] = 7; iv[2] = -5; iv[3] = 12; break;
-    case HM_SPREAD: iv[1] = -12; iv[2] = 12; iv[3] = 19; break;
-    case HM_TRIAD: {
-        // (a plain array: this runs as a note starts, where nothing may be allocated)
-        static constexpr int plain[7] = { 0, 2, 4, 5, 7, 9, 11 };
-        const bool own = su.scale != nullptr && !su.scale->empty();
-        const int* sc = own ? su.scale->data() : plain;
-        const int m = own ? int(su.scale->size()) : 7;
-        const int pc = ((su.note - su.key) % 12 + 12) % 12;
-        int deg = 0, best = 99;
-        for (int d = 0; d < m; ++d) { const int dd = std::abs(sc[size_t(d)] - pc); if (dd < best) { best = dd; deg = d; } }
-        auto up = [&](int steps) { const int d = deg + steps, o = d / m; return sc[size_t(d % m)] + o * 12 - sc[size_t(deg)]; };
-        iv[1] = up(2); iv[2] = up(4); iv[3] = -12;
-        break;
-    }
-    default: break;
-    }
+    if (n > 1) for (int i = 0; i < n; ++i) iv[i] = choirInterval(su.members[size_t(i)].sings, su.note, su.key, su.scale);
     // BLEND: how alike the singers are. At 50 they differ as the old choir's did (tract, vibrato rate); at 100 they are
     // one voice four times, at 0 twice as different (and their Rd too)
     const float unlike = 2 * (1 - su.blend / 100);

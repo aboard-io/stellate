@@ -86,7 +86,7 @@ try {
   await p.evaluate(() => { S88C.exec('go.shell', { name: 'map' }); });
   await until(p, () => /map/.test(S88Surface.app.shell.effective) && S88Surface.app.state.chosen === 't4.sound');
   await p.evaluate(() => { S88C.exec('go.shell', { name: 'classic' }); });
-  await until(p, () => S88Surface.page.g.U.tab === 'sound' && S88Surface.page.g.U.t === 4 && S88Surface.app.state.open.some(q => q.id === 't4.sound'));
+  await until(p, () => S88Surface.page.g.U.shut && S88Surface.page.g.U.t === 4); // (Arrange, with the track that was chosen)
 
   // ---- an empty song is short, says what to do first, and a genre is chosen in its place on the map
   await p.evaluate(() => { const { g } = S88Surface.page; g.openSong(g.blankSong()); S88C.exec('go.shell', { name: 'map' }); });

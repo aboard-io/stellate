@@ -239,13 +239,13 @@ def neural9_core_voices(core_idx)
   end
   if c == 7
     return [
-      {name: "Soprano Lyric Solo", sub: "Bright soprano singing voice + lyrics", matter: 24, drive: 54, prog: 52, vt: 3, style: 0, choir: 1, harmony: 0, effort: 60, ring: 42, growl: 0},
-      {name: "Alto Warm Lyric", sub: "Smooth alto pop/soul singer + lyrics", matter: 44, drive: 48, prog: 52, vt: 2, style: 1, choir: 1, harmony: 0, effort: 58, ring: 28, growl: 0},
-      {name: "Tenor Lyric Lead", sub: "Expressive tenor lead singer + lyrics", matter: 32, drive: 58, prog: 52, vt: 1, style: 1, choir: 1, harmony: 0, effort: 66, ring: 36, growl: 0},
-      {name: "Bass Deep Singer", sub: "Deep chest bass singing voice + lyrics", matter: 78, drive: 44, prog: 54, vt: 0, style: 0, choir: 1, harmony: 0, effort: 64, ring: 22, growl: 0},
-      {name: "Cathedral Choir ×4", sub: "4-voice harmonized choir singing lyrics", matter: 56, drive: 52, prog: 52, vt: 2, style: 0, choir: 4, harmony: 2, effort: 58, ring: 38, growl: 0},
-      {name: "Robot Lyric Vocoder", sub: "Robotic lyric vocoder voice", matter: 52, drive: 92, prog: 85, vt: 4, style: 6, choir: 1, harmony: 0, effort: 70, ring: 50, growl: 12},
-      {name: "Whisper Lyric Voice", sub: "Intimate breathy whispered lyrics", matter: 96, drive: 34, prog: 53, vt: 5, style: 2, choir: 1, harmony: 0, effort: 40, ring: 8, growl: 0}
+      {name: "Soprano Lyric Solo", sub: "Bright soprano singing voice + lyrics", matter: 24, drive: 54, prog: 52, vt: 3, style: 0, choir: 1, effort: 60, ring: 42, growl: 0},
+      {name: "Alto Warm Lyric", sub: "Smooth alto pop/soul singer + lyrics", matter: 44, drive: 48, prog: 52, vt: 2, style: 1, choir: 1, effort: 58, ring: 28, growl: 0},
+      {name: "Tenor Lyric Lead", sub: "Expressive tenor lead singer + lyrics", matter: 32, drive: 58, prog: 52, vt: 1, style: 1, choir: 1, effort: 66, ring: 36, growl: 0},
+      {name: "Bass Deep Singer", sub: "Deep chest bass singing voice + lyrics", matter: 78, drive: 44, prog: 54, vt: 0, style: 0, choir: 1, effort: 64, ring: 22, growl: 0},
+      {name: "Cathedral Choir ×4", sub: "4-voice harmonized choir singing lyrics", matter: 56, drive: 52, prog: 52, vt: 2, style: 0, choir: 4, members: [{sings: 5}, {sings: 5}, {sings: 1}, {sings: -4}], effort: 58, ring: 38, growl: 0},
+      {name: "Robot Lyric Vocoder", sub: "Robotic lyric vocoder voice", matter: 52, drive: 92, prog: 85, vt: 4, style: 6, choir: 1, effort: 70, ring: 50, growl: 12},
+      {name: "Whisper Lyric Voice", sub: "Intimate breathy whispered lyrics", matter: 96, drive: 34, prog: 53, vt: 5, style: 2, choir: 1, effort: 40, ring: 8, growl: 0}
     ]
   end
   if c == 8
@@ -387,12 +387,12 @@ def neural9_recipes()
     {name: "Thumb Kalimba", cat: "Bells & Modal", sub: "Kalimba tines and modal resonance", trim: 0.83, ca: 0, cb: 6, pa: 185, pb: 108, morph: 75, matter: 46, drive: 60, matter_b: 64, drive_b: 33, uni: 26, strike: 89, bright: 48, space: 52, env: {a: 2, d: 1479, s: 53, r: 270}, soft: 0.56, loud: 0.89, vel: 32, balance: [1.7, 1.4, 1.3, 1.3, 1.6, 2.2, 2.9, 3.5, 4.2, 4.6, 5.1, 5.4, 5.5, 5.8, 5.4, 5, 4.3, 2.9, 1.3, -0.1, -0.8, -1.2, -1.6, -1.4, -1.2, -1.3, -2, -2.6, -2.7, -2.4, -1.8, -1.1, -0.5, -1.7, -2.5, -1.4, -1.1, -3.3, -4, -2, 0.4, -0.1, -1.7, -2.4, -3.3, -3.5, -2.2, -1.9, -3.8], cents: [10.2, 9.6, 8.4, 7.7, 7.6, 7.1, 6.6, 6.3, 6.4, 6.5, 5.8, 5.6, 5.1, 2.7, 0, 0, 0, 0, 0, 0.9, 0.9, 0, 0, 0, 0, 0, 0, 0, 1.3, 1, 0, 0, 0, 0, 1.3, 1.9, 1.4, 0, 1.4, 2.4, 2.2, 1.2, 1.5, 1.8, 1.2, 1.1, 1.3, 1.5, 1.4]},
     {name: "Tubular Chimes", cat: "Bells & Modal", sub: "Hammer blow and bronze tube modes", trim: 5, ca: 0, cb: 10, pa: 184, pb: 7, morph: 0, matter: 64, drive: 66, matter_b: 42, drive_b: 0, uni: 57, strike: 78, bright: 80, space: 51, env: {a: 1, d: 3400, s: 81, r: 750}, soft: 0.53, loud: 0.92, vel: 50, variation: 0.21, balance: [6.6, 6.4, 6.7, 7.1, 5.9, 5.2, 4.6, 4.1, 3.4, 3.3, 5.9, 7, 5.5, 4.6, 5.3, 5.1, 6.3, 3.9, 5.2, 5, 3.4, 6.1, 3.3, 3.9, 4.9, 5.6, 2.7, 2.4, 2.4, 3.7, 3.3, 2.6, 3.2, 2.2, 3, 5.1, 4.5, 5.6, 7.1, 5.3, 8.6, 9.1, 11.3, 9.3, 10.8, 11.1, 8.9, 10.5, 9.8], cents: [0, 0, 0, 0, 0, 0, 0, 0.8, 0.9, 0, 0, 0, 0, 0, 0, 0, 0.8, 0.8, 0, 0, 0, 0, 1, 1.1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]},
     # Vocal & Choir (6 — real Choir lyric singing engine folded into VOX!)
-    {name: "Soprano Lyric Solo", cat: "Vocal & Choir", sub: "Real soprano lyric/phoneme singing voice", ca: 7, cb: 7, pa: 52, pb: 52, morph: 0, matter: 24, drive: 54, uni: 42, strike: 0, bright: 62, space: 30, vt: 3, style: 0, choir: 1, harmony: 0, effort: 60, ring: 42, growl: 0},
-    {name: "Tenor Lyric Lead", cat: "Vocal & Choir", sub: "Real tenor lyric lead singer", ca: 7, cb: 7, pa: 52, pb: 52, morph: 0, matter: 32, drive: 58, uni: 45, strike: 0, bright: 58, space: 28, vt: 1, style: 1, choir: 1, harmony: 0, effort: 66, ring: 36, growl: 0},
-    {name: "Cathedral Choir ×4", cat: "Vocal & Choir", sub: "4-voice harmonized choir singing lyrics", ca: 7, cb: 7, pa: 52, pb: 53, morph: 0, matter: 56, drive: 52, uni: 80, strike: 0, bright: 56, space: 36, vt: 2, style: 0, choir: 4, harmony: 2, effort: 58, ring: 38, growl: 0},
-    {name: "Robot Lyric Vocoder", cat: "Vocal & Choir", sub: "Robotic lyric vocoder voice", ca: 7, cb: 7, pa: 85, pb: 85, morph: 0, matter: 52, drive: 92, uni: 48, strike: 0, bright: 66, space: 22, vt: 4, style: 6, choir: 1, harmony: 0, effort: 70, ring: 50, growl: 12},
-    {name: "Lyric Choir ↔ Grains", cat: "Vocal & Choir", sub: "Real lyric singing dissolving into grains", ca: 7, cb: 4, pa: 52, pb: 98, morph: 42, matter: 56, drive: 52, matter_b: 72, drive_b: 60, uni: 78, strike: 0, bright: 60, space: 48, vt: 2, style: 1, choir: 2, harmony: 0, effort: 58, ring: 32, growl: 0},
-    {name: "Aah-Ooh Choir Tract", cat: "Vocal & Choir", sub: "Lush vocal choir + Singer's Formant ring", ca: 7, cb: 7, pa: 52, pb: 53, morph: 0, matter: 42, drive: 46, uni: 80, strike: 0, bright: 58, space: 34, vt: 2, style: 0, choir: 4, harmony: 0, effort: 55, ring: 30, growl: 0},
+    {name: "Soprano Lyric Solo", cat: "Vocal & Choir", sub: "Real soprano lyric/phoneme singing voice", ca: 7, cb: 7, pa: 52, pb: 52, morph: 0, matter: 24, drive: 54, uni: 42, strike: 0, bright: 62, space: 30, vt: 3, style: 0, choir: 1, effort: 60, ring: 42, growl: 0},
+    {name: "Tenor Lyric Lead", cat: "Vocal & Choir", sub: "Real tenor lyric lead singer", ca: 7, cb: 7, pa: 52, pb: 52, morph: 0, matter: 32, drive: 58, uni: 45, strike: 0, bright: 58, space: 28, vt: 1, style: 1, choir: 1, effort: 66, ring: 36, growl: 0},
+    {name: "Cathedral Choir ×4", cat: "Vocal & Choir", sub: "4-voice harmonized choir singing lyrics", ca: 7, cb: 7, pa: 52, pb: 53, morph: 0, matter: 56, drive: 52, uni: 80, strike: 0, bright: 56, space: 36, vt: 2, style: 0, choir: 4, members: [{sings: 5}, {sings: 5}, {sings: 1}, {sings: -4}], effort: 58, ring: 38, growl: 0},
+    {name: "Robot Lyric Vocoder", cat: "Vocal & Choir", sub: "Robotic lyric vocoder voice", ca: 7, cb: 7, pa: 85, pb: 85, morph: 0, matter: 52, drive: 92, uni: 48, strike: 0, bright: 66, space: 22, vt: 4, style: 6, choir: 1, effort: 70, ring: 50, growl: 12},
+    {name: "Lyric Choir ↔ Grains", cat: "Vocal & Choir", sub: "Real lyric singing dissolving into grains", ca: 7, cb: 4, pa: 52, pb: 98, morph: 42, matter: 56, drive: 52, matter_b: 72, drive_b: 60, uni: 78, strike: 0, bright: 60, space: 48, vt: 2, style: 1, choir: 2, effort: 58, ring: 32, growl: 0},
+    {name: "Aah-Ooh Choir Tract", cat: "Vocal & Choir", sub: "Lush vocal choir + Singer's Formant ring", ca: 7, cb: 7, pa: 52, pb: 53, morph: 0, matter: 42, drive: 46, uni: 80, strike: 0, bright: 58, space: 34, vt: 2, style: 0, choir: 4, effort: 55, ring: 30, growl: 0},
     # West Coast & FX (4)
     {name: "West Coast Bongo LPG", cat: "West Coast & FX", sub: "Folded percussion and a bongo body", trim: 4.91, ca: 8, cb: 0, pa: 117, pb: 191, morph: 54, matter: 13, drive: 56, matter_b: 33, drive_b: 43, uni: 78, strike: 12, bright: 98, space: 58, env: {a: 2, d: 704, s: 45, r: 170}, vel: 33, balance: [-0.8, 0.3, 1.1, -0.6, 0.0]},
     {name: "Wavefold Acid Arp", cat: "West Coast & FX", sub: "5-stage wavefold pluck + PD phase edge", ca: 8, cb: 3, pa: 81, pb: 80, morph: 36, matter: 58, drive: 98, uni: 28, strike: 84, bright: 76, space: 34},
@@ -549,7 +549,7 @@ def neural9_sound_presets()
     {name: "Four choir voices", cat: "★ Acoustic & Physical", sub: "Pure 4-voice VOX singing choir with lyrics (never VA)",
       vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 80, d: 600, s: 85, r: 620}, n9_mat: [],
       voices: [
-        {on: 1, core: 7, prog: 52, level: 100, pan: 0, semi: 0, fine: 0, matter: 52, drive: 50, uni: 80, strike: 0, bright: 58, space: 36, vt: 2, style: 0, choir: 4, harmony: 2, effort: 58, ring: 38, growl: 0, env: {a: 90, d: 600, s: 92, r: 620}}
+        {on: 1, core: 7, prog: 52, level: 100, pan: 0, semi: 0, fine: 0, matter: 52, drive: 50, uni: 80, strike: 0, bright: 58, space: 36, vt: 2, style: 0, choir: 4, members: [{sings: 5}, {sings: 5}, {sings: 1}, {sings: -4}], effort: 58, ring: 38, growl: 0, env: {a: 90, d: 600, s: 92, r: 620}}
     ]},
     {name: "Warm nylon strings", cat: "★ Acoustic & Physical", sub: "Real plucked nylon strings + warm acoustic body",
       vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 2, d: 350, s: 0, r: 180}, n9_mat: [],

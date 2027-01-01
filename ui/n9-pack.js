@@ -449,7 +449,7 @@ function encodePreset(track) {
     out[i++] = clamp(Math.round(vo.voiceType || 0), 0, 31);
     out[i++] = clamp(Math.round(vo.style || 0), 0, 15);
     out[i++] = clamp(Math.round(vo.choir || 1), 1, 8);
-    out[i++] = clamp(Math.round(vo.harmony || 0), 0, 15);
+    out[i++] = 0; // reserved
     out[i++] = encLin8(vo.effort != null ? vo.effort : 50, 0, 100);
     out[i++] = encLin8(vo.diction != null ? vo.diction : 50, 0, 100);
     out[i++] = encLin8(vo.breath != null ? vo.breath : 10, 0, 100);
@@ -546,11 +546,11 @@ function decodePreset(bytes) {
     const block = bytes.subarray(i, i + 16);
     i += 16;
     const voxMeta = {
-      voiceType: block[0], style: block[1], choir: block[2], harmony: block[3],
+      voiceType: block[0], style: block[1], choir: block[2],
       effort: Math.round(decLin8(block[4], 0, 100)),
       diction: Math.round(decLin8(block[5], 0, 100)),
       breath: Math.round(decLin8(block[6], 0, 100)),
-      // Byte 7 is reserved.
+      // Bytes 3 and 7 are reserved.
       singRing: Math.round(decLin8(block[8], 0, 100)),
       growl: Math.round(decLin8(block[9], 0, 100)),
       vibRate: Number(decLin8(block[10], 3, 9).toFixed(1)),

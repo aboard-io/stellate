@@ -22,7 +22,8 @@ constexpr double AHEAD = 1.5;               // s: how long before a song's note 
 // Hand out only the samples consumed now, before the line's filters.
 struct VoiceSpatial {
     float* mono[CHORUS] = {};
-    int count = 0, offset = 0;
+    int count = 0;
+    std::array<uint8_t, CHORUS> place {}; // where each of the line's singers stands
 };
 
 struct Manners {                            // what can be asked of her
@@ -47,6 +48,7 @@ struct Manners {                            // what can be asked of her
     // a group (up to CHORUS): how far apart they are in time (0..1) and in tune (cents), how unlike their voices (0..2),
     // and how wide they stand (0..1)
     int singers = 1;
+    int line = 0, lines = 1;                // of a choir with several kinds of voice: which this is, from the highest
     float scatter = 0, detune = 0, unlike = 1, wide = 0;
     const VoiceSpatial* spatial = nullptr;
 };
@@ -69,6 +71,8 @@ struct Person { float size, breath, effort, tune, level, place; };
 const Person& person(int who);
 // A group's chord, from the top, shared among its singers: a note to each as far as there are singers, the top ones first
 Under shared(const float* notes, int count, int singers);
+// Is a chord's note, by its place from the top, sung by this one of so many lines? With more lines than notes some double
+bool sungBy(int note, int notes, int line, int lines);
 
 // The song's tempo from one moment on: where it is, how fast, and the glide it may be in to another tempo
 struct Pace {
@@ -138,7 +142,7 @@ private:
     };
     static constexpr double NOT_YET = -1e9;
     double when(const Kept& k) const { return std::max(seconds(k.start) + k.off, k.soonest); } // s
-    struct Key { int key = 0; float midi = 60; Under under; }; // (under: what a group sings to this key alone)
+    struct Key { int key = 0; float midi = 60; Under under; float part = 0; }; // (under, part: what a group sings to this key alone)
     // One who sings the line: the only one, or one of a group. All of them sing the net's frames, each in their own time
     struct Throat {
         Sound sound;
@@ -204,6 +208,8 @@ private:
     std::atomic<Others*> waiting { nullptr }; // handed to the audio thread
     Others* others = nullptr;               // and let in
     Throat& throat(int who) { return who == 0 ? leader : (*others)[size_t(who - 1)]; }
+    int lineNow = 0, linesNow = 1;          // (which of a choir's lines this is)
+    bool crowd() const { return group > 1 || linesNow > 1; }
     int group = 1;                          // how many of them sing,
     float wide = 0;                         // and how wide they stand
     Ear ear;

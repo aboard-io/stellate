@@ -6,20 +6,39 @@ const require=createRequire(import.meta.url);
 
 /** @template T @param {T | null | undefined} x @param {string} what @returns {T} */
 export function sure(x,what){
-  assert(x!=null,'Missing '+what);
+  if(x==null) throw Error('Missing '+what);
   return x;
 }
 /** @param {unknown} w @returns {w is GenreStage} */
 const isStage=w=>typeof w==='object' && w!==null && 'S88C' in w && 'S88' in w && 'S88GenreStudio' in w;
 
-/** @param {('music' | 'map' | 'recipe')[]} modules in the order they load */
+/** @param {('music' | 'map' | 'compiler' | 'recipe')[]} modules in the order they load */
 export async function openStage(modules){
   const {H}=await bootKernel();
   for(const name of modules) require('../../ui/genre-studio-'+name+'.js');
   /** @type {unknown} */
   const win=globalThis;
-  assert(isStage(win),'Genre Studio did not load');
+  if(!isStage(win)) throw Error('Genre Studio did not load');
   return {H,win};
+}
+
+/** The stage with Genre Studio's editor on it, and its catalog read */
+export async function openEditor(){
+  const {win}=await openStage(['map','compiler','recipe']);
+  const {S88C:C,S88:M,S88App:A,S88GenreStudio:G}=win, D=A.designGenreParts;
+  C.get('band.newSong');C.get('design.genre.open');
+  await M.band.ready;
+  await win.S88Drawers.ready('genres');
+  return {
+    win,draft:()=>sure(D.current().genre,'draft'),
+    /** a genre opened at the seed all the rehearsals use @param {string} name */
+    async open(name){
+      await C.exec('design.genre.open',{name});
+      await C.exec('design.genre.seed',{value:88});
+      if(D.current().genre?.code) await A.designGenreRules();
+      return G.recipe();
+    }
+  };
 }
 
 /** Meta comes from a map as JSON @param {StageMapItem} item @returns {item is StageItem} */

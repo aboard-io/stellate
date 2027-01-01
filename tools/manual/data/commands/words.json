@@ -95,26 +95,6 @@
     "cell.copyNotes"
    ]
   },
-  "words.voices": {
-   "about": "Chooses what a singing track makes of more than one note at a time, or gives it a second voice.",
-   "args": {
-    "how": "`\"TOGETHER\"`: all the notes of a chord sing the same syllable. `\"DOUBLE\"`: two singers on the one line. `\"ECHO\"`: the same words again, later, on a track that follows this one. `\"TOP\"`: the top note only. `\"HUM\"`: the notes under the top one hum, on a track that follows this one.",
-    "beats": "How much later the echo is, in beats. Notes that would start after the end of the pattern are left out.",
-    "apart": "Where the second singer of `DOUBLE` is: `\"SAME\"` or `\"OCTAVE\"`.",
-    "hum": "The vowel of `HUM`: `\"OO\"` or `\"AH\"`."
-   },
-   "ranges": {
-    "beats": "0.25 to 32"
-   },
-   "needs": "a singer on the track",
-   "changes": "the field `manyVoices` of the track, the number of its singers, the chance of its lower notes, and the track of the echo or hum",
-   "errors": "`words.voices REFUSED` on a track that follows another, and when an echo or a hum needs a track and the song is full.",
-   "example": "track.select track=6\nsound.put sound={patch: {ops: [{type: \"VOICE\", level: 100}]}}\nnote.add notes=[[0, \"C4\", 2], [4, \"D4\", 2]] words=\"oh ri-\"\nwords.voices how=\"ECHO\" beats=2\nsay song.tracks[7].name",
-   "see": [
-    "words.track",
-    "voice.singers"
-   ]
-  },
   "words.track": {
    "about": "Makes a second track with the same singer, for other words at the same time. Its patterns are as long, and have no notes.",
    "needs": "a track that is not DRUMS, and room for another track",
@@ -122,7 +102,7 @@
    "errors": "`words.track REFUSED` when the song is full.",
    "example": "track.select track=6\nwords.track\nsay song.tracks[7].name",
    "see": [
-    "words.voices",
+    "voice.member.add",
     "track.duplicate"
    ]
   },

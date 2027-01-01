@@ -1584,7 +1584,7 @@ The stage of the whole song, or of one bus.
 ## stage.canon
 
 ```text
-stage.canon
+stage.canon [track=WHOLE] [pad=WHOLE] [g=WHOLE] [velocity=WHOLE]
 ```
 
 Stagger the motion of the voices so they follow each other.

@@ -1,6 +1,7 @@
 /* Translucent 3D Space Cube component (ui/kit/space-cube.js) — strictly on the 6px grid */
 .sc-wrap { container: space / inline-size; flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 6px }
-.sc-wrap:not(.small) { overflow-y: auto }
+/* (at a desk the box is at the left, and the chosen voice with all the others beside it) */
+.sc-wrap:not(.small) > .sc-viewport { flex: none; height: 540px }
 .sc-viewport { position: relative; flex: 1; min-height: 216px; border-radius: 6px; overflow: hidden;
   background: radial-gradient(circle at 50% 38%, #f8fbfd 0%, #e7eef2 66%, #d9e3e8 100%);
   box-shadow: inset 0 0 0 1px rgba(64, 103, 121, .24); touch-action: none; user-select: none }
@@ -61,7 +62,7 @@
 .sc-empty { padding: 6px 3px; font-size: 12px; color: var(--pl-soft, #4b555a) }
 
 /* Voice Roster / Wings chips */
-.sc-roster { flex: none; max-height: 72px; overflow: hidden auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px; border-radius: 6px; background: #dfe5e7 }
+.sc-roster { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px; border-radius: 6px; background: #dfe5e7 }
 .pl .sc-chip { min-width: 0; max-width: 100%; min-height: 30px; padding: 0 12px 0 3px !important; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600 }
 .pl .sc-chip.in { background: #f8f9f8 }
 .pl .sc-chip.in.on { background: var(--c); color: #fff }
@@ -88,5 +89,4 @@
 .pl .sc-wrap.small :is(.pl-b, .sc-vbtn),
 .pl .sg-cube.small .sg-side .pl-b,
 .sc-wrap.small .sc-lfo-knobs .rg { min-height: 44px; height: 44px }
-.sc-wrap.small .sc-roster { max-height: 106px }
 .sc-wrap.small .sc-chip { justify-content: flex-start }

@@ -45,7 +45,7 @@ Table: Keys that work everywhere
 | Page Up, Page Down | Move a setting by ten steps. |
 | Home, End | Move a setting to its lowest or highest value. |
 | / | Opens the Library. |
-| Escape | Closes what is on top: a menu, the Library or a room. With none of them open, it closes the editor under the song. |
+| Escape | Closes what is on top: a menu, the Library or a room. With none of them open, it goes back to **Arrange**. |
 | Escape, then Tab or Shift-Tab | Leaves an editor of code, where Tab indents or completes. |
 | Command-Z, Command-Shift-Z | Take back a change, and make it again. |
 | Command-S, Command-Shift-S | Save the song, or save it under another name. |

@@ -1670,9 +1670,6 @@
  "voice.growl": {
   "src": "op.kind operator=1 type=\"VOICE\"\nvoice.growl value=40"
  },
- "voice.harmony": {
-  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.harmony value=1"
- },
  "voice.inhale": {
   "src": "op.kind operator=1 type=\"VOICE\"\nvoice.inhale value=40"
  },
@@ -1684,6 +1681,15 @@
  },
  "voice.leg": {
   "src": "op.kind operator=1 type=\"VOICE\"\nvoice.wide k=1\nvoice.aimPoint x=30 y=100\nvoice.leg leg=0 steps=1"
+ },
+ "voice.member": {
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.singers value=2\nvoice.member i=1 sings=3"
+ },
+ "voice.member.add": {
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.member.add sings=5"
+ },
+ "voice.member.remove": {
+  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.singers value=2\nvoice.member.remove i=1"
  },
  "voice.legato": {
   "src": "op.kind operator=1 type=\"VOICE\"\nvoice.legato value=40"

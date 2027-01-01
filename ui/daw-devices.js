@@ -90,11 +90,14 @@ function primary(t) {
   });
   const name = nameOf(t);
   const photo = id !== 'voice' && (patch.instrument || M.KINDS?.[op?.type]?.models) && !W.S88DawVoice?.singing(t) && W.S88ModelPictures?.photo(op,patch);
+  // (its microphones stand over its photograph: a pad of a kit has none of its own)
+  const miked = !!photo && !drum && !!W.S88ModelShapes?.of(M.layers(patch)[0]);
+  if (miked) Z.mountPictures();
   const title = W.S88InstrumentName?.button(t, name, SI?.of(tr).id), head = headActs(t, name);
   // The picker may show a longer family label than the patch name (e.g. Init).
   if (title) head.actsW += 72;
   return [{id:'primary'+t,name:title?.textContent || name,title,
-    ...photo ? W.S88ModelPictures.panel(photo,drum && patch.name ? nice(patch.name) : name,list) : {most:8,cls:'inst',sections:[{list}]}, ...head}];
+    ...photo ? W.S88ModelPictures.panel(photo,drum && patch.name ? nice(patch.name) : name,list,miked ? t : undefined) : {most:8,cls:'inst',sections:[{list}]}, ...head}];
 }
 /** @param {number} t */
 function instrument(t) {
@@ -234,6 +237,7 @@ function modelLab(box) {
   }
   const path = ['tracks', t, 'patch', 'instrument', 'controls'];
   const label = spec.title ? W.S88L10n.fromKey(spec.title) : msg('model-lab-grand');
+  Z.mountPictures();
   const view = W.S88ModelLab.face({
     spec, track: t, values: controls, state: views.get(id), t: msg, path: path.join('.'),
     art: { hammer: 'art/instruments/hammer.svg' },
@@ -282,9 +286,9 @@ function lay(box, made, first, tab) {
   if (U.seek) for (const q of list) if ((q.sections || []).some(s => (s.list || []).some(e => e?.dataset?.k === U.seek))) U.open.add(q.id);
   // (one card alone has the whole width: its picture takes what is left)
   if (list.length === 1 && list[0].sections?.[0]?.w) list[0] = { ...list[0], sections: list[0].sections.map((q, i) => i ? q : { ...q, w: [q.w[0], q.w[1], 99] }) };
-  g.D.lay(body, list, { stack: innerWidth <= 820 });
+  const each = g.D.lay(body, list, { stack: innerWidth <= 820 }) || [];
   // (which card is which effect, for the hand and for what goes to one)
-  list.forEach((q, i) => { if (q.moves) body.children[i].dataset.slot = q.moves.list[q.moves.i].slot; if (q.id) body.children[i].dataset.card ||= q.id; });
+  list.forEach((q, i) => { if (!each[i]) return; if (q.moves) each[i].dataset.slot = q.moves.list[q.moves.i].slot; if (q.id) each[i].dataset.card ||= q.id; });
 
   if (!U.seek) return;
   const name = CSS.escape(U.seek), e = body.querySelector(`[data-card="${name}"]`) || body.querySelector(`[data-k="${name}"]`)?.closest('[data-card]');

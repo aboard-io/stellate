@@ -23,7 +23,7 @@ return ctx => {
   const { t, pi, tr, pat, x, run } = ctx;
   if (!W.shows(tr)) return null;
   const touch = matchMedia('(pointer: coarse)').matches, H = touch ? 45 : 36, size = touch ? 14 : 12;
-  const follows = (tr.voiceOf ?? -1) >= 0, at = n => n.s + (n.o || 0) / 100;
+  const at = n => n.s + (n.o || 0) / 100;
   const el = h('div', { class: 'new', 'data-k': 'words', role: 'group', 'aria-label': msg('voice-words-under') }, h('canvas'));
   /** one for each onset, a chord's on its top note */
   const labels = () => W.labels({ s: M.song, t, p: pi, tr: M.song.tracks[t], pat: pat() }).filter(l => l.top);
@@ -177,7 +177,6 @@ return ctx => {
   };
   /** type under the onset that has note i, or under the first */
   const type = i => {
-    if (follows) { g.say(msg('voice-follows', { name: g.nice(M.song.tracks[tr.voiceOf].name) })); return false; }
     const list = labels(), to = Math.max(0, list.findIndex(l => l.g.includes(i)));
     if (!list.length) { g.say(msg('voice-draw-first')); return false; }
     if (box) settle();

@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-A pattern is a list of notes that a track plays. The tab **Clip**, in the editor under the song, is the note editor. There you draw a pattern, move its notes and set how each one is played.
+A pattern is a list of notes that a track plays. The tab **Clip** is the note editor. There you draw a pattern, move its notes and set how each one is played.
 
 ## Purpose
 

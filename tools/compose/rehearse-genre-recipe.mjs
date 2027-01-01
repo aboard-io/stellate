@@ -2,23 +2,16 @@
 // inspect the song to measure the result of a preview or a compile.
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {openStage,sure} from './genre-stage.mjs';
-const {win}=await openStage(['map','recipe']),require=createRequire(import.meta.url);
-const {S88C:C,S88:M,S88App:A,S88GenreStudio:G}=win;
-C.get('band.newSong');C.get('design.genre.open');
-await M.band.ready;
-await win.S88Drawers.ready('genres');
-const D=A.designGenreParts, draft=()=>sure(D.current().genre,'draft');
+import {openEditor,sure} from './genre-stage.mjs';
+const {win,draft,open:openGenre}=await openEditor(),require=createRequire(import.meta.url);
+const {S88C:C,S88:M,S88App:A}=win, D=A.designGenreParts;
 /** @type {StageRecipe | null} */
 let opened=null;
 const source=()=>sure(opened,'open genre');
 const input=JSON.stringify(M.song);
 /** @param {string} name */
 async function open(name){
-  await C.exec('design.genre.open',{name});
-  await C.exec('design.genre.seed',{value:88});
-  if(draft().code) await A.designGenreRules();
-  opened=G.recipe();
+  opened=await openGenre(name);
 }
 /** @param {string} key @param {StageJson} [values] @param {{ confirmed?: boolean }} [how] */
 async function run(key,values,how){
@@ -28,6 +21,8 @@ async function run(key,values,how){
 const score=()=>JSON.stringify([M.song.tracks,M.song.scenes,M.song.sections,M.song.bpm,M.song.meter,M.song.key]);
 /** the track of one of the band: 0 the drums, 1 the bass, 2 the chords, 3 the lead @param {number} m */
 const player=m=>sure(M.song.tracks[M.song.band.members[m]??-1],'player '+m);
+/** what plays at an engine step @param {number} step */
+const at=step=>sure(source().now(step),'position');
 /** the first value of a control @param {string} key */
 const valueOf=key=>source().read().find(i=>i.key===key)?.fields[0]?.value;
 async function preview(){
@@ -55,6 +50,76 @@ if(process.argv.includes('--catalog')){
   console.log(genres.length+' genre maps, '+count+' placements. Browsing left the song intact.');
   assert(JSON.stringify(M.song)===input);
 }
+// Follow a choice all the way from the map to the sounding lane or note.
+await open('ACID HOUSE');
+const originalDraft=JSON.stringify(draft());
+const groove=()=>source().read().filter(i=>i.group==='drums'&&i.meta.kind==='pads').map(i=>i.meta.mark).join('');
+const initialBeat=groove();
+await run('studio-hear');
+/** a choice while it plays @param {string} key @param {StageJson} [values] */
+const live=async(key,values)=>{
+  await run(key,values);
+  await A.designGenreSettled();
+  assert(A.designGenreHearing(),key+' ended playback');
+};
+const drums=JSON.stringify(player(0).patterns);
+assert.deepEqual(Object.keys(at(0).playing),['drums']);
+assert.equal(at(24*16+4).index,2);
+assert.equal(at(24*16+4).beat,2);
+assert(at(24*16).playing.bass?.sweeping);
+const cutoffs=()=>player(1).patterns.flatMap(p=>p.lanes.filter(l=>l.dst==='CUTOFF').map(l=>l.vals));
+assert(cutoffs().length>=2,'the dropouts swallowed the opening bars');
+await live('form-part2');
+await live('form-sweep-bass',{bars:-1});
+assert.equal(cutoffs().length,0,'automatic build overrode Off');
+await live('form-sweep-bass',{bars:2});
+assert(cutoffs().length>=2);
+for(const lane of cutoffs()){
+  const [first=0]=lane;
+  assert((lane[31]??0)>first);
+  assert.equal(lane[32],first);
+}
+await live('studio-mute-bass');
+assert.equal(player(1).mute,1);
+assert(!at(24*16).playing.bass);
+await live('studio-mute-bass');
+assert.equal(player(1).mute,0);
+const route=()=>player(1).patch.mod?.find(x=>x.src===3&&x.dst==='CUTOFF');
+assert.equal(route()?.amt,55);
+await live('bass-period',{sync:'2BAR'});
+assert.equal(player(1).patch.lfo?.[1]?.div,15);
+await live('bass-depth',{depth:21});
+assert.equal(route()?.amt,21);
+await live('bass-motion',{lfo:'NONE'});
+assert(!route());
+assert(cutoffs().length,'turning off the wobble erased the section sweep');
+await live('drums-style',{style:'machine'});
+assert.equal(draft().beat?.style,'machine');
+await live('drums-player-hats',{value:100});
+assert.equal(draft().beat?.hats,100);
+await live('form-part0');
+await live('bass-copy');
+assert(draft().sections[0]?.with?.includes('bass'));
+assert.equal(draft().sections[0]?.tunes?.[0],1);
+await live('bass-accent1');
+await live('bass-slide1');
+const bassNotes=()=>player(1).patterns.flatMap(p=>p.notes);
+assert(bassNotes().some(x=>x.s===1&&x.a&&x.g),'articulation missing in the actual notes');
+await live('bass-bars',{bars:4});
+assert.equal(draft().tunes[0]?.[1]?.slide?.length,64);
+await live('bass-REV');
+assert.equal(at(0).playing.bass?.name,'B');
+assert.equal(at(0).playing.bass?.change,'Reverse');
+await live('studio-another');
+assert.equal(JSON.stringify(draft()),originalDraft);
+assert.notEqual(groove(),initialBeat,'the drum grid still shows the unrolled source');
+assert(JSON.stringify(player(0).patterns)!==drums);
+await live('studio-undo');
+assert.equal(draft().tunes[0]?.[1]?.slide?.length,64);
+await run('studio-stop');
+assert.equal(JSON.stringify(M.song),input);
+console.log('Acid · sweep, mute, beat rules, assignment, articulation, variation, fresh take and undo reached playback.');
+
 for(const name of ['ACID HOUSE','MINUET','SHAABI']){
   await open(name);
   const before=JSON.stringify(M.song),items=source().read();
@@ -76,6 +141,10 @@ for(const name of ['ACID HOUSE','MINUET','SHAABI']){
   await run('studio-undo');
   const theme=draft().themes[0];
   await run('studio-hear');
+  if(name==='MINUET'){
+    assert.equal(at(12).bar,2);
+    assert.equal(at(20).beat,3);
+  }
   const doc=win.S88Doc, entry=doc.history.at(-1), depth=doc.history.length;
   /** @type {string[]} */
   const events=[];
@@ -93,8 +162,10 @@ for(const name of ['ACID HOUSE','MINUET','SHAABI']){
   await run('studio-another');
   assert(A.designGenreHearing(),'new take should play even during a preview');
   assert.equal(D.current().seed,89);
+  assert(draft().bassline, 'fresh take should restore the original generator');
+  await run('studio-undo');
+  assert.equal(D.current().seed,88);
   assert.equal(draft().themes[0],theme);
-  await run('rules-seed',{value:88});
   await A.designGenreSettled();
   assert(score()===sounding,'returning to the same seed changed the take');
   assert.equal(events.length,4);
@@ -141,8 +212,8 @@ if(process.argv.includes('--engine')){
   assert.equal(player(3).patch.name,'Accordion, model');
   const changed=JSON.stringify(M.song);
   await run('studio-stop');
-  /** @param {string} next */
-  async function render(next){
+  /** @param {string} next @param {string} [start] what plays before it */
+  async function render(next,start=original){
     const m=await Engine({wasmBinary,print(){},printErr(){}});
     m._s88_init(48000,512);
     /** @param {string} x */
@@ -157,12 +228,13 @@ if(process.argv.includes('--engine')){
       try {return JSON.parse(m.UTF8ToString(m._s88_call(a,b)));}
       finally {m._free(a);m._free(b);}
     }
-    assert.equal(call('setSong',original,1),true);
+    assert.equal(call('setSong',start,1),true);
     call('transport',{mode:'SONG'});
     call('play');
-    const samples=new Float32Array(128*1400);
+    const blocks=start===original?1400:3500;
+    const samples=new Float32Array(128*blocks);
     let pos=0;
-    for(let k=0;k<1400;k++){
+    for(let k=0;k<blocks;k++){
       if(k===220) assert.equal(call('replaceSong',next,1),true);
       m._s88_process(128);
       const at=m._s88_out_left()>>>2;
@@ -173,9 +245,21 @@ if(process.argv.includes('--engine')){
         pos=transport.posSteps;
       }
     }
-    assert(pos>32);
+    assert(pos>(start===original?32:64));
     return samples;
   }
+  await open('ACID HOUSE');
+  await run('form-part1');
+  await run('form-listen');
+  const acid=JSON.stringify(M.song);
+  await run('bass-bars',{bars:4});
+  await A.designGenreSettled();
+  assert.equal(draft().themes[0]?.length,64);
+  const longer=JSON.stringify(M.song);
+  await run('studio-stop');
+  const playing=await render(longer,acid);
+  assert(playing.slice(-24000).some(v=>Math.abs(v)>.01),'silent after switching to four bars');
+  console.log('WASM · four-bar bass · playback advanced throughout, output audible');
   const control=await render(original), edit=await render(changed);
   const first=edit.findIndex((v,i)=>Math.abs(v-(control[i]??NaN))>1e-5);
   assert(first>128*400 && first<edit.length,'expected a delayed audible change, got frame '+first);

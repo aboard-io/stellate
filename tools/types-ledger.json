@@ -529,10 +529,6 @@
       "errors": 28,
       "any": 0
     },
-    "tests/browser/lower-panel.mjs": {
-      "errors": 12,
-      "any": 0
-    },
     "tests/browser/lyrics.mjs": {
       "errors": 48,
       "any": 0
@@ -5547,7 +5543,7 @@
       "any": 1
     },
     "ui/genre-book.js": {
-      "errors": 72,
+      "errors": 64,
       "any": 0
     },
     "ui/genre-dials.js": {
@@ -5564,7 +5560,7 @@
       "any": 126
     },
     "ui/genre-spl.js": {
-      "errors": 824,
+      "errors": 818,
       "any": 0
     },
     "ui/glitches.js": {
@@ -6357,7 +6353,7 @@
       "any": 0
     },
     "ui/os/app/design-genre.js": {
-      "errors": 590,
+      "errors": 554,
       "any": 82
     },
     "ui/os/app/design.js": {
@@ -7373,7 +7369,7 @@
       "any": 0
     },
     "ui/stellate.js": {
-      "errors": 1373,
+      "errors": 1296,
       "any": 82
     },
     "ui/sticky-data.js": {

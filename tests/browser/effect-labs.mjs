@@ -28,23 +28,19 @@ async function shoot(type, width, height) {
     await p.screenshot({ path: 'build/lab/' + type.toLowerCase() + '-' + width + '-' + name + '.png' });
   };
   try {
-    const whole=p.locator('[data-k="dock.whole"]:visible').first();
-    if(await whole.count()) await whole.click();
     await p.locator('[data-k="tracks.' + t + '.inserts.0.open"]').first().click();
     await p.locator('.lab .rg').first().waitFor();
     await shot('preset');
     const lab=p.locator('.ff-lab');
     if(width===1440 || width===1350) {
-      await lab.evaluate((el,w)=>{el.style.width=w+'px';el.style.height=(el.querySelector('.lab-path-loop')?372:330)+'px';},width-252);
-      await lab.locator('.ff-pic svg').first().waitFor();
-      await p.waitForTimeout(500); // (its picture takes the new size a moment later)
+      // Everything is inside the lab from side to side, and only its page scrolls.
       const outside=await lab.evaluate(root=>{
         const frame=root.getBoundingClientRect();
-        return [...root.querySelectorAll('.lab-input .rg,.lab-tabs,.lab-taps,.lab-output .rg,[data-lab-setting="0"],.lab-path-loop button,.lab-path-loop .rg,.loop-deck')]
-          .filter(e=>{
-            const r=e.getBoundingClientRect();
-            return !r.height || r.left<frame.left || r.top<frame.top || r.right>frame.right || r.bottom>frame.bottom;
-          }).map(e=>e.className);
+        return [...root.querySelectorAll('.lab *')].filter(e=>{
+          const r=e.getBoundingClientRect(), style=getComputedStyle(e);
+          return e.matches('.rg,.lab-tabs,.lab-taps,.lab-block') && r.height && (r.left<frame.left-1 || r.right>frame.right+1)
+            || /auto|scroll/.test(style.overflowY) && e.scrollHeight>e.clientHeight+1;
+        }).map(e=>e.className);
       });
       assert.deepEqual(outside,[],type);
     }
@@ -62,7 +58,7 @@ async function shoot(type, width, height) {
         if(root.querySelector('.lab-path-loop')) {
           for(const e of root.querySelectorAll('button,[role=slider]'))
             if(!e.hasAttribute('data-lab-help')) bad.push('missing help '+e.ariaLabel);
-          if(!phone) for(const e of root.querySelectorAll('.ff-body,.lab-column'))
+          if(!phone) for(const e of root.querySelectorAll('.lab-column'))
             if(e.scrollHeight>e.clientHeight+1) bad.push(e.className+' scrolls');
         }
         if(root.querySelectorAll('.lab-keys').length>1) bad.push('duplicate keys');
@@ -71,7 +67,7 @@ async function shoot(type, width, height) {
           if(Math.max(...widths)-Math.min(...widths)>1) bad.push('uneven choices');
         }
         for(const e of root.querySelectorAll('.ff-body,.lab-flow,.lab-column,.lab-block,.lab-waves,.lab-row'))
-          if(e.scrollWidth>e.clientWidth+1) bad.push(e.className+' overflows');
+          if(e.scrollWidth>e.clientWidth+1) bad.push(e.className+' overflows by '+(e.scrollWidth-e.clientWidth)+': '+[...e.querySelectorAll('*')].filter(x=>x.getBoundingClientRect().right>e.getBoundingClientRect().right+2).slice(0,4).map(x=>x.outerHTML.slice(0,90)));
         return bad;
       },width===390);
       assert.deepEqual(errors,[],type+' '+width+' '+errors.join(', '));

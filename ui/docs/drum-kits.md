@@ -116,7 +116,7 @@ Listen to the click at the start with **Snap**, and to the length of the low not
 
 ## Mixing the pads
 
-Each pad has a level, a place from left to right, sends to the buses of the song, and effects of its own. Select a pad on the instrument tab to edit its sound, open **FX** for that pad's effects and EQ, or expand the drum track in **Mix** for per-pad level, pan, and sends.
+Each pad has a level, a place from left to right, sends to the buses of the song, and effects of its own. Select a pad on the instrument tab to edit its sound. **FX** has that pad's effects and equalizer. For its level, place and sends, open the drum track in **Mix**.
 
 The next cells mix a kit. They work on the kit of the last cell. The snare goes to the hall and through a gated room, and the hats move to one side.
 

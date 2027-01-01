@@ -338,7 +338,7 @@ const secMenu = (el, k) => {
   const move = by => () => { U.k = k + by; act('section.move', { k, to: k + by }); };
   const singChoice = () => {
     const tr = s.tracks[U.t];
-    if (!tr || !A.W?.sings(tr) || (tr.voiceOf ?? -1) >= 0) return null;
+    if (!tr || !A.W?.sings(tr)) return null;
     const trV = A.W.vowel(tr), eff = M.vowelAt(s, U.t, k), secOwn = x?.vowel?.[U.t] || '';
     /** @type {Record<string, string>} */
     const VOWEL_IDS = { ah: 'voice-vowel-ah', eh: 'voice-vowel-eh', ee: 'voice-vowel-ee', oh: 'voice-vowel-oh', oo: 'voice-vowel-oo' };
@@ -478,7 +478,7 @@ function work(tab, box, only = '') {
   else {
     const list = tab === 'sound' && window.S88DawVoice.singing(U.t) ? window.S88DawSinger.panel(LENT, U.t) : withPlugs(({ sound, effects, mix, video: X.videoMods })[tab](), tab);
     if (tab === 'sound') list.push(...window.S88DawRecord.cards(LENT));
-    D.lay(body, list.filter(q => !only || q.id === only), { wraps: tab === 'video' || body.clientHeight >= 480 });
+    D.lay(body, list.filter(q => !only || q.id === only));
   }
 }
 /** modules another file adds to a tab (ui/daw-mixing.js and its like): plug('mix', (g) => [modules]). They come after the tab's own, in the order they are plugged */
