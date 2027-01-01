@@ -547,16 +547,16 @@ const playsLine = (g, q) => { if (q.prog == null && q.tunes == null && q.beat ==
 /** @param {BandGenre} g @param {{ drums?: string, themes?: string, cycles?: boolean, run?: string }} [o] drums, themes: a grooves function that says them; cycles: named changes are the grooves library's; run: how to run it */
 // what a genre keeps of the one it came from that GENRE DESIGN has no control for
 const IDIOM = ['theory', 'plan', 'mode', 'feel', 'form', 'scale', 'blues', 'majorTonic', 'style', 'tag', 'air', 'chant', 'voice', 'extras', 'chance', 'always', 'never', 'contour', 'choose', 'dials', 'melody', 'bassline', 'comping', 'beat', 'flow', 'then', 'timeline', 'turns', 'octaves', 'free', 'written', 'mutes', 'loops', 'opens', 'chop',
-  'played', 'returns', 'words', 'into', 'wait', 'console', 'room', 'era', 'space', 'stage3d', 'performer', 'transform', 'qualities', 'notation', 'canvas', 'performance', 'vocal', 'tuning', 'score'];
+  'played', 'returns', 'words', 'into', 'wait', 'console', 'room', 'era', 'space', 'stage3d', 'performer', 'actions', 'transform', 'qualities', 'notation', 'canvas', 'performance', 'vocal', 'tuning', 'score'];
 // the fields only `field` can write, for a genre changed from the one it came from
-const FIELD_KEYS = ['free', 'written', 'mutes', 'loops', 'opens', 'chop', 'room', 'era', 'space', 'stage3d', 'performer', 'transform', 'qualities', 'notation', 'canvas', 'performance', 'vocal'];
+const FIELD_KEYS = ['free', 'written', 'mutes', 'loops', 'opens', 'chop', 'room', 'era', 'space', 'stage3d', 'performer', 'actions', 'transform', 'qualities', 'notation', 'canvas', 'performance', 'vocal'];
 const FIELD_ONLY = ['drums.loop', 'lead.phrases', 'lead.line', 'lead.chop', 'lead.vocal', 'console', 'room', 'era', 'score', 'tuning',
   ...['bass', 'chords', 'lead'].flatMap(m => [m + '.mute', m + '.loop', m + '.opens', m + '.depth', m + '.height', m + '.mic', m + '.mic_near', m + '.space_lfo']),
   ...['repeats', 'dynamics', 'accents', 'strums', 'room'].map(k => 'played.' + k),
   ...['lead', 'bass', 'chords', 'drums', 'last', 'harmony', 'turn'].map(k => 'returns.' + k),
   ...['ir', 'stage', 'size', 'walls', 'ear', 'aspect'].map(k => 'space.' + k),
   ...['profile', 'amount', 'ornament', 'timing', 'articulation'].map(k => 'performer.' + k),
-  'transform.steps',
+  'actions', 'transform.steps',
   ...['energy', 'complexity', 'tension', 'groove', 'space', 'warmth'].map(k => 'qualities.' + k),
   ...['font', 'accidentals', 'repeats'].map(k => 'notation.' + k),
   ...['paper', 'density'].map(k => 'canvas.' + k),
@@ -1491,6 +1491,86 @@ A.designGenreParts = {
   kindsOf, ranges: VAR_N, dialOf, PROG_NAMES, CHAIRS, PART_MAX, chordsOf, chordsText, partsOf, selSec, formSecs,
   /** what section i of the draft plays, its defaults filled in @param {number} i */
   playsOf: i => { const g = draft(); return g ? band().sectionParts(g, secsOf(g)[i] || null) : null; } };
+
+// A command named by a recipe is data. Only song reducers admitted by
+// genreRun can execute. Try the change on the current audition before adding
+// it to the draft, so a full DSP budget never leaves an unplayable recipe.
+const labTypes=()=>M.INSERT_TYPES.filter(t=>M.LABS[t.name]||t.name==='LOOPLAB').map(t=>t.name);
+const voiceAction=(/** @type {string} */ id)=>id.startsWith('voice.')&&(!!C.get(id)?.value||
+  ['voice.square','voice.aimPoint','voice.pathOn','voice.pathLoop','voice.pathClear','voice.leg','voice.member'].includes(id));
+const studioPlayer=(/** @type {string} */ seat)=>has()&&!!A.designGenreHearing()&&A.genreTrack(M.song,seat)>=0;
+C.defs('design',[
+  {id:'design.genre.lab',args:{seat:'str',lab:'str'},label:'Explore a lab',noIcon:'lab shelf',
+    tip:'Select a player and a lab. The first edit installs it on that player in every take.',
+    when:(_,a)=>studioPlayer(a.seat)&&(labTypes().includes(a.lab)||a.lab==='VOICE'&&
+      M.song.tracks[A.genreTrack(M.song,a.seat)]?.patch?.ops?.some((/** @type {Operator} */ o)=>o.type==='VOICE')),
+    whyNot:'Audition the genre and choose a player with that sound',gen:()=>null,
+    run:(_,a)=>{A.genreLab={seat:a.seat,lab:a.lab};}},
+  {id:'design.genre.action',args:{seat:'str',command:'str',lab:'str?',k:'int?',value:'any?',args:'obj?',axis:'str?'},label:'Perform a genre command',noIcon:'mapped control',
+    tip:'Run a voice or insert command on this take and remember it by player for the next take.',
+    when:(_,a)=>studioPlayer(a.seat)&&(a.lab?labTypes().includes(a.lab)&&['insert.param','insert.lab','insert.mix','insert.type','insert.row','auto.points','reset'].includes(a.command):
+      voiceAction(a.command)||a.command==='reset'),
+    whyNot:'Choose a player in the audition and a lab or voice command',gen:()=>null,
+    run:(_,a,o)=>{
+      const {seat,command,lab,k,value}=a;
+      const args=a.axis?{...a.args,[a.axis]:value}:a.args;
+      if(a.axis==='steps')args.steps=Math.round(Math.log(value/Math.max(10,Number(a.args?.was)||400))/Math.log(1.06));
+      if(args&&'was' in args)delete args.was;
+      /** @type {GenreAction} */
+      const move={seat,command,...lab&&{lab},...k!=null&&{k},...args&&{args},
+        ...command==='insert.lab'?{preset:value}:!args&&value!=null?{value}:{}};
+      const clearing=command==='reset'||command==='auto.points'&&value===0;
+      if(!clearing){
+        try{
+          const test=A.genreRun(M.song,{actions:[move]},[]);
+          if(!test.band?.performed?.length&&command!=='insert.type')return false;
+        }catch(err){Host.say(String(err));return false;}
+      }
+      const before=draft()?.actions||[];
+      const after=before.filter(x=>x.seat!==seat||x.lab!==lab||
+        (command!=='reset'&&!(command==='insert.lab'&&x.command==='insert.param')&&
+        (x.command!==command||x.k!==k||(!lab&&!C.get(command)?.value))));
+      if(!clearing)after.push(move);
+      if(after.length>512)return false;
+      edit(g=>{if(after.length)g.actions=after;else delete g.actions;},o?.merge);
+      return true;
+    }},
+  {id:'design.genre.transition',args:{i:'int',field:'str',value:'any'},label:'Transition out',noIcon:'form',
+    tip:'The final bar of this section, even when it was split into several patterns.',
+    when:(_,a)=>inSecs(a.i)&&(/** @type {Record<string,()=>boolean>} */ ({mode:()=>['AUTO','OFF',...M.REMIX_MODES].includes(a.value),
+      length:()=>M.REMIX_LENGTHS.includes(a.value),mix:()=>Number.isInteger(a.value)&&a.value>=0&&a.value<=100,
+      amount:()=>Number.isInteger(a.value)&&a.value>=0&&a.value<=100}))[String(a.field)]?.()===true,
+    whyNot:'Choose a section and transition setting',gen:()=>null,
+    run:(_,a,o)=>edit(g=>{
+      const section=secsOf(g)[a.i];if(!section)return;
+      const own=section.own??={};
+      if(a.field==='mode'&&a.value==='AUTO')delete own.transition;
+      else own.transition={mode:'BUILD',...own.transition,[a.field]:a.value};
+      if(!Object.keys(own).length)delete section.own;
+    },o?.merge)},
+  {id:'design.genre.tile',args:{i:'int',field:'str',value:'any'},label:'Transform the melody',noIcon:'transform row',
+    tip:'Edit the ordered transformation tiles that play the lead patterns of every new take.',
+    when:(_,a)=>{
+      const steps=draft()?.transform?.steps||[];
+      if(!has()||a.i<0||a.i>steps.length||a.i>=16)return false;
+      const TT=window.S88TransformTiles;
+      if(a.field==='tile')return a.value==='OFF'?a.i<=steps.length:TT.LIST.some(t=>t.id===a.value&&t.in==='notes'&&t.out==='notes');
+      const q=TT.get(steps[a.i]?.tile||'')?.params.find(x=>x.key===a.field);
+      return !!q&&(q.choices?q.choices.includes(a.value):q.type==='bool'?typeof a.value==='boolean':
+        q.type==='str'?typeof a.value==='string':Number.isFinite(a.value)&&a.value>=(q.min??-Infinity)&&a.value<=(q.max??Infinity));
+    },whyNot:'Choose a melody transform and one of its settings',gen:()=>null,
+    run:(_,a,o)=>edit(g=>{
+      const steps=(g.transform??={}).steps??=[];
+      if(a.field==='tile'){
+        if(a.value==='OFF')steps.splice(a.i,1);
+        else steps[a.i]={tile:a.value};
+      }else {
+        const item=steps[a.i];
+        if(item)(item.params??={})[a.field]=a.value;
+      }
+      if(!steps.length)delete g.transform;
+    },o?.merge)}
+]);
 
 C.defs('design', [
   // ---- progressions

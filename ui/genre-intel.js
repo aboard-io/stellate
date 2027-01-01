@@ -260,6 +260,25 @@ function finish(song, genre) {
   return song;
 }
 
+/** @type {S88GenreIntelApi['transform']} */
+function transform(song,genre,T){
+  const band=song.band||(song.band={});
+  const steps = genre.transform?.steps;
+  if (steps?.length) band.transform = clone({ steps });
+  if (steps?.length && T && !band.transformApplied) {
+    const lead = song.tracks[trackIndexFor(song, '3')], seed = band.seed || 1;
+    for (const [i, pat] of (lead?.patterns || []).entries()) {
+      if (!pat.notes?.length) continue;
+      const prog = { id: 'genre-transform', name: genre.name, rows: 1, cols: steps.length, seed: seed + i, cells: steps.map((x, c) => ({ r: 0, c, tile: x.tile, params: { ...x.params } })) };
+      const played = T.run(prog, pat.notes, { key: song.key ?? 0, scale: song.scale || 'MAJOR', seed: seed + i }).notes;
+      const end = pat.len ?? Infinity;
+      pat.notes = played.filter(n=>n.s>=0&&n.s<end).map(n=>({...n,l:Math.min(n.l||1,end-n.s)}));
+      band.transformApplied = true;
+    }
+  }
+
+}
+
 /** All that a genre says of the room and the players, on a song just made (and through its console, which had finish() first).
  * @type {S88GenreIntelApi['apply']} */
 function apply(song, genre, deps = {}) {
@@ -299,17 +318,7 @@ function apply(song, genre, deps = {}) {
   if (genre.performer) { band.performer = clone(genre.performer); applyRegionalProfile(song, genre.performer); }
 
   // 4. the lead's patterns through its tiles, each with a seed of its own
-  const steps = genre.transform?.steps, T = deps.transforms;
-  if (steps?.length) band.transform = clone({ steps });
-  if (steps?.length && T) {
-    const lead = song.tracks[trackIndexFor(song, '3')], seed = band.seed || 1;
-    for (const [i, pat] of (lead?.patterns || []).entries()) {
-      if (!pat.notes?.length) continue;
-      const prog = { id: 'genre-transform', name: genre.name, rows: 1, cols: steps.length, seed: seed + i, cells: steps.map((x, c) => ({ r: 0, c, tile: x.tile, params: { ...x.params } })) };
-      pat.notes = T.run(prog, pat.notes, { key: song.key ?? 0, scale: song.scale || 'MAJOR', seed: seed + i }).notes;
-      band.transformApplied = true;
-    }
-  }
+  transform(song,genre,deps.transforms);
 
   // 5. kept with the song (KEPT)
   if (genre.room) band.room = genre.room;
@@ -365,6 +374,7 @@ const API = {
   applyVerblabIr,
   applyRegionalProfile,
   finish,
+  transform,
   apply,
   coverage,
 };

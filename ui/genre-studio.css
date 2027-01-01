@@ -367,3 +367,9 @@
  .pf-blend input { grid-row:2; grid-column:1 / 3 }
  .pf-blend button { grid-row:1 / 3; grid-column:3 }
 }
+
+.gs-editor .gs-outline { display:grid; gap:var(--mod); min-width:0 }
+.gs-editor .gs-outline input { width:100%; padding:var(--mod); font:inherit }
+.gs-editor .gs-outline summary { padding:var(--mod); font-weight:bold; cursor:pointer; border-block-start:1px solid var(--pl-line) }
+.gs-editor .gs-map-entry { margin-inline-start:var(--mod); padding:var(--mod); border-inline-start:2px solid var(--gs-accent); display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:var(--mod); overflow-wrap:anywhere }
+.gs-editor .gs-map-entry small { display:block }

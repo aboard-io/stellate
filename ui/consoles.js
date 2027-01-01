@@ -155,7 +155,7 @@ const eqPart = (a, b, t) => { // (a band that did nothing takes the other's plac
 const OWNS = ['LIMITLAB', 'FUZZLAB'];
 // The console can replace processors, but the score addresses automated
 // devices by slot, independently of their cells in the effects grid.
-function automatedInserts(tr) {
+function automatedInserts(tr, song, track) {
   const fixed = new Set();
   const pin = route => {
     const match = /^INSERT (\d+) /.exec(route?.dst);
@@ -164,6 +164,19 @@ function automatedInserts(tr) {
   };
   for (const p of tr.patterns || []) (p?.lanes || []).forEach(pin);
   (tr.patch?.mod || []).forEach(pin);
+  // Arrangement lanes and performed genre edits also address slots. Moving a
+  // processor here would leave its wet curve driving the wrong device.
+  for (const {target} of song.automation || []) {
+    if (target?.track !== track || target.module === 'bus' || target.module === 'master') continue;
+    const match = /^insert:(\d+):/.exec(target.param);
+    const device = match && tr.inserts?.[Number(match[1])];
+    if (device && device.type !== 'OFF') fixed.add(device);
+  }
+  for (const call of song.band?.performed || []) {
+    if (!call?.lab || call.t !== track || !call.command.startsWith('insert.')) continue;
+    const device = tr.inserts?.[call.args.slot];
+    if (device?.type === call.lab) fixed.add(device);
+  }
   return fixed;
 }
 function keepSlots(previous, list, fixed) {
@@ -193,7 +206,7 @@ function plan(now, song, K, amount, rep, heard, more) {
   // the desk's tools for a part: what the song had of them goes as the console comes in, and the console's come in as it goes on.
   // Then how loud the part is with them on, and at a compressor (`dry`)
   const chain = x => {
-    const { tr, p } = x, fixed = automatedInserts(tr), had = (tr.inserts || []).filter(q => q && q.type !== 'OFF'), keep = K.bare ? had : had.filter(q => fixed.has(q) || !OWNS.includes(q.type) || q.band === 'air' || (q.key != null && q.key >= 0)), said = [];
+    const { tr, p } = x, fixed = automatedInserts(tr, song, x.i), had = (tr.inserts || []).filter(q => q && q.type !== 'OFF'), keep = K.bare ? had : had.filter(q => fixed.has(q) || !OWNS.includes(q.type) || q.band === 'air' || (q.key != null && q.key >= 0)), said = [];
     x.fixed = fixed; x.keep = keep; x.olds = had.filter(q => !keep.includes(q)); x.room = Math.max(0, 3 - keep.length); x.mine = []; x.tools = said;
     // (a kit: the loudest drum it plays stays where the kit was asked for, and the others come down)
     const kit = tr.mode === 3 && tr.kit, its = kit && K.pads ? [...hits(tr).keys()].map(i => K.pads[padIs((kit[i] || {}).name)]).filter(Boolean) : [];

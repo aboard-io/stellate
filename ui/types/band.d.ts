@@ -44,7 +44,16 @@ interface BandCycle { id: string; name: string; by: string; meter: { num: number
 /** a genre (ui/genres.json), with what the arranger lays over it (B.genre, section 28) */
 /** by player, and `last` (the lead's last time), `harmony` (other chords) and `turn` (a bar that leads back) */
 type BandReturns = { turn?: boolean } & { [player: string]: string[] | boolean | undefined };
+type GenreAction={args?:CommandArgs;seat:string;command:string;lab?:string;k?:number;value?:number;preset?:string};
+type GenreCall={command:string;args:CommandArgs;t:number;lab?:string;preset?:string;follow?:number};
+interface S88AppApi {
+  genreLab?:{seat:string;lab:string};
+  genreTrack(song:Song,seat:string):number;
+  genreContext(song:Song,t:number):CommandCtx;
+  genreRun(song:Song,g:Pick<BandGenre,'actions'> & {meter?:BandMeter},units:BandUnit[]):Song;
+}
 interface BandGenre {
+  actions?:GenreAction[];
   silent?: string[];
   motion?: { m: number; type: string; part?: string; low: number; high: number }[];
   tradition?: string; tuning?: Tuning; practice?: string;
@@ -152,6 +161,7 @@ interface S88GenreIntelApi {
   applyRegionalProfile(song: GenreIntelSong, performer: GenrePerformer | null | undefined): boolean;
   /** what the console's planning reads: the era and the microphones. Before the console */ finish<S extends GenreIntelSong>(song: S, genre: BandGenre | null | undefined): S;
   /** and the rest: stage, recording, tuning, transform. After it. Both only on a song just made */
+  transform(song: GenreIntelSong, genre: BandGenre, T?: S88TransformsApi): void;
   apply<S extends GenreIntelSong>(song: S, genre: BandGenre | null | undefined, deps?: { transforms?: S88TransformsApi | undefined }): S;
   coverage(genres: readonly BandGenre[]): Record<string, number>;
 }
@@ -187,7 +197,7 @@ interface BandGenreSection { role: string; bars: number; reps: number; keep: num
 /** what a section says of its own music, over its genre's (genre-spl.js SECTION): its metre, how many half steps its key is
  * away, its scale, its chords; the styles its players take; the drummer's bar; its tune as written; who has the tune;
  * whose filter opens; a rising noise */
-interface BandOwnMusic { meter?: BandMeter; key?: number; scale?: string; chords?: BandChange[]; comping?: string | object; bassline?: string | object; melody?: string | object;
+interface BandOwnMusic { transition?:{mode:string;length?:string;mix?:number;amount?:number}; meter?: BandMeter; key?: number; scale?: string; chords?: BandChange[]; comping?: string | object; bassline?: string | object; melody?: string | object;
   groove?: Record<string, BandHit[]>; line?: [number, number | string, number][]; lead?: string[]; opens?: string[]; sweepBars?: Record<string,number>; riser?: number; words?: string }
 /** a section in its own metre while it is written: a song of its own, and how its steps lie in the song's */
 interface BandRegion { s: BandSection; K: BandSongCtx; form: BandForm; H: BandHarm[]; of: { N: number, T: number }; into: { N: number, T: number } }
@@ -377,6 +387,7 @@ interface BandStudy {
   parts: Record<string, { bars: number; notes: [number, number, number, number, number?][]; dynamics?: number[] }>;
 }
 interface BandRecord extends Partial<BandKept> {
+  performed?:GenreCall[];
   study?: { staff?: number } & Pick<BandStudy, 'title' | 'author' | 'edition' | 'url' | 'source' | 'encoding'>;
   text?: BandChantText; cast?: { voice: string; sing: Record<string, number> };
   units?: { start: number; bars: number; si: number }[]; style?: string;

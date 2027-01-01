@@ -15,17 +15,19 @@ interface StageNote { s: number; n: number; l?: number; v?: number; a?: number; 
 interface StagePattern { len: number; notes: StageNote[]; lanes: { dst: string; vals: number[] }[] }
 interface StageTrack {
   sounds?: { kit?: (StagePatch | null)[] | null }[];
-  name: string; solo?: number; sound?: string; kit?: (StagePatch | null)[]; patch: StagePatch; patterns: StagePattern[];
+  mode?:number; clips?:object[]; name: string; solo?: number; sound?: string; kit?: (StagePatch | null)[]; patch: StagePatch; patterns: StagePattern[];
   role?: string; mute?: number; level: number; pan: number; sends: number[]; inserts: StageInsert[];
 }
 interface StageInsert { p:number[]; prog?:number; type: string; on?: number; mix: number; band?: string }
 interface StagePatch {
+  ops?: {type:string; effort?:number}[];
   name: string; cut: number; filter?: number; lfo?: { div?: number }[]; mod?: { src: number; dst: string; amt: number }[];
 }
 interface StageSong {
   bpm: number; meter?: { num: number; den: number }; key?: number;
-  tracks: StageTrack[]; scenes: { id: string; pats: number[] }[]; sections: { scene: string; pc?: number[]; vowel?: string[] }[];
-  band: { members: number[]; genre?: string };
+  tracks: StageTrack[]; scenes: { id: string; pats: number[] }[]; sections: { transition?:{mode:string;mix:number}; scene: string; pc?: number[]; vowel?: string[] }[];
+  automation?: {points:{val:number}[]}[];
+  band: { members: number[]; genre?: string; performed?:{command:string}[]; transformApplied?:boolean };
   // (compared whole, never read)
   tempo?: object; swing?: number; swingDiv?: number; tuning?: object; fx?: object; mix?: {inserts?:StageInsert[]; tape?:number; glue?:number; monoHz?:number}; micro?:{name:string}[]; master?: number; stage?: object;
   buses: { level: number; inserts: StageInsert[] }[];
@@ -33,6 +35,7 @@ interface StageSong {
 interface StageTune { name: string; text: string; accent?: string; slide?: string }
 interface StageSection { name?: string; with?: string[]; tunes?: number[]; tempo?: number | number[] }
 interface StageGenre {
+  actions?:object[];
   sounds:string[]; mode:string;
   name: string; vary?: number; parent?: string; code?: string; bpm: number; themes: string[]; tunes: StageTune[][]; sections: StageSection[];
   words?: { text?: { chorus?: string[] } }; extras?: { name: string }[]; beat?: { style?: string; hats?: number };
@@ -62,6 +65,7 @@ type StageHit = number | { at: number; chance?: number };
 interface StageVoice { line?: [number, number, number][]; sound?: string; steps: { clap?: StageHit[] } }
 /** a genre as its script says it (ui/genre-spl.js, read) */
 interface StageSaid {
+  actions?:object[];
   counter?: StageVoice; percussion?: StageVoice; texture?: StageVoice; tune_scale?: string; meter?: string; form: { sections: { scale?: string }[] };
   harmony: { verse?: object; chorus?: object; bridge?: object };
 }
@@ -77,6 +81,7 @@ interface StageRules {
   controls(put: StagePutRule, seat: string | undefined, sounds: object): void;
 }
 interface StageRecipe extends StageMap {
+  outline():{title:string; entries:{key?:string;id:string;label:string;detail:string}[]}[];
   network(): {
     points: {name:string; x:number; y:number; group:number}[];
     links: {i:number; j:number}[]; groups: number[][];
@@ -90,6 +95,7 @@ interface StageRecipe extends StageMap {
 }
 
 interface StageModel {
+  INSERT_TYPES:{name:string; params:object[]}[];
   song: StageSong; transport: { playing: boolean };
   band: {
     ready?: Promise<object>; genre(name: string): StageGenre; genres(): { name: string }[]; presets(): object;
@@ -107,6 +113,8 @@ interface GenreStage {
     front(at?: { track: number; pattern: number }): { track: number }; surface(spec: StageMapSpec): StageMap;
   };
   S88App: {
+    genreRun(s:StageSong,g:{actions:object[]},units:object[]):StageSong;
+    genreTrack(s:StageSong,seat:string):number;
     designGenreParts: { current(): { genre: StageGenre | null; seed: number }; selSec(): number };
     designGenreHearing(): { i: number | null } | null; designGenreRules(): Promise<object | null>;
     designGenreSettled(): Promise<void>; bandMake(name: string, seed: number, quiet?: boolean): Promise<string>;

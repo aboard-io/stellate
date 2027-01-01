@@ -276,7 +276,9 @@ for(const [bar,snapshot] of live.entries()){
   assert.equal(at('swing',saved.swing),snapshot.swing);
   for(const k of /** @type {const} */ (['glue','tape','monoHz']))
     assert.equal(at('mix.'+k,saved.mix?.[k]),snapshot.mix?.[k],k+' at bar '+bar);
-  for(const [i,fx] of (saved.mix?.inserts||[]).entries()){
+  /** @type {StageInsert[]} */
+  const inserts=saved.mix?.inserts||[];
+  for(const [i,fx] of inserts.entries()){
     const expected=snapshot.mix?.inserts?.[i],path='mix.inserts.'+i;
     assert.equal(at(path+'.mix',fx.mix),expected?.mix??0);
     if(expected)for(const [j,v] of expected.p.entries())
@@ -298,3 +300,25 @@ for(const [bar,snapshot] of live.entries()){
 journey.close();win.S88Doc.undo();
 assert.equal(JSON.stringify(M.song),original);
 console.log('Production · five live desks match replay and reopened Arrange, including levels, sends and master inserts');
+
+// Same direction, two distinct operations. A translation stays editable
+// as notes. A sample must survive a change of chop density and Keep.
+step=0;
+const transfer=win.S88App.playgroundField(()=>step);
+const pair={from:'MINUET',to:'LO-FI',amount:30};
+assert((await transfer.map.run('translate',pair)).ok);
+assert(!M.song.tracks.some(t=>t.mode===4));
+assert((await transfer.map.run('sample',pair)).ok);
+assert(M.song.tracks.some(t=>t.mode===4&&t.clips?.length));
+assert((await transfer.map.run('record')).ok);
+step=60;
+assert((await transfer.map.run('sample',{...pair,amount:74})).ok);
+step=128;
+assert((await transfer.map.run('finish')).ok);
+assert((await transfer.map.run('keep',{},{confirmed:true})).ok);
+assert.deepEqual(win.S88Schema.validate(M.song),[]);
+const reel=sure(M.song.tracks.find(t=>t.mode===4),'recorded reel');
+assert((reel.clips?.length||0)>8);
+transfer.close();win.S88Doc.undo();
+assert.equal(JSON.stringify(M.song),original);
+console.log('Minuet into Lo-fi · translated notes, sampled audio, two densities, Keep and Undo');

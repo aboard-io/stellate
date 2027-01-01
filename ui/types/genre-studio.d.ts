@@ -52,7 +52,9 @@ interface StudioRecipeItem extends StudioMapItem { meta: StudioRecipeMeta }
 interface StudioHow { group?: string; confirmed?: boolean }
 /** a player's place in the band: t 0 bass, 1 chords, 2 lead, 3 drums */
 interface StudioSeat extends StudioPriority { seat: string; t: number }
+type StudioBranch={title:string;group:string;entries:{id:string;label:string;key?:string;detail:string}[]};
 interface StudioRecipeMap extends StudioCompiledMap {
+  outline(): StudioBranch[];
   network():StudioNetwork|undefined;
   read(): StudioRecipeItem[];
   run(key: string, values?: StudioJson, how?: StudioHow): Promise<StudioRan>;
@@ -78,7 +80,7 @@ interface StudioPlaying {
   track: number; k: number; v: number; name: string | undefined; change: string | undefined;
   notes: BandPatternNote[]; sweeping: boolean; player: string | undefined; sound: string | undefined; events: string; mix: string | undefined;
 }
-interface StudioBar { absolute: number; index: number; section: string; bar: number; length: number; playing: Record<string, StudioPlaying> }
+interface StudioBar {transition?:string; absolute: number; index: number; section: string; bar: number; length: number; playing: Record<string, StudioPlaying> }
 interface StudioScore { bars: StudioBar[]; pulse: BandPulse; global: string; tempo: NonNullable<SongData['tempo']> }
 interface StudioNow extends StudioBar { step: number; steps: number; beat: number }
 interface StudioImpact {

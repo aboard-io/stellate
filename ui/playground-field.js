@@ -30,8 +30,10 @@ async function mount(box,host,back){
   /** @type {FieldPoint[]} */
   let trail=[];
   let lasso=false,pairing=false,serial=0;
+  /** @type {'blend'|'sample'|'translate'} */
+  let pairingMode='blend';
   const projection=()=>lens==='focus'?seat()?.role||'all':lens;
-  const pairFor=()=>active<0?live.view().find(s=>!s.pin)?.blend:seat()?.blend;
+  const pairFor=()=>active<0?live.view().find(s=>!s.pin)?.blend:seat()?.transfer||seat()?.blend;
   /** @type {PlayPoint[]} */
   let polygon=[];
   const buttons=new Map();
@@ -70,7 +72,8 @@ async function mount(box,host,back){
     stamp='';dirty=true;refresh();
   }
   /** @param {number} i @param {FieldBlend} pair @param {string} [group] */
-  const send=(i,pair,group)=>run(i<0?'blend':'blend-'+i,pair,group);
+  const send=(i,pair,group)=>run('mode' in pair?String(pair.mode):i<0?'blend':'blend-'+i,
+    {from:pair.from,to:pair.to,amount:pair.amount},group);
   // Submit only the latest position
   // during a rapid sweep, then flush the release. One drag = one undo.
   let timer=0;
@@ -116,7 +119,12 @@ async function mount(box,host,back){
     search.value='';results.replaceChildren();hover=p;
     const from=seat()?.genre||live.view().find(s=>!s.pin)?.genre;
     if(pairing&&from){
-      pairing=false;void send(active,{from,to:p.name,amount:50});
+      pairing=false;
+      if(pairingMode==='blend')void send(active,{from,to:p.name,amount:50});
+      else{
+        active=live.view().findIndex(s=>s.role==='melody');
+        void run(pairingMode,{from,to:p.name,amount:50});
+      }
     }else void run(active<0?'everyone':'place-'+active,{genre:p.name});
   }
   /** @param {string} id @param {()=>void} fn @param {boolean} [on] */
@@ -173,7 +181,7 @@ async function mount(box,host,back){
     for(const [i,s] of live.view().entries()){
       const data=/** @type {StudioJson} */(item('place-'+i)?.meta||{});
       const sound=String(data?.instrument||'').replace(/(, (model|sampled|sung)| machine kit)$/i,'');
-      const genre=s.blend?describe(s.blend):s.genre;
+      const genre=s.transfer?s.genre+' → '+s.transfer.to:s.blend?describe(s.blend):s.genre;
       const src=String(data?.picture||'');
       const art=h('div',{class:'pf-art','aria-hidden':'true'});
       const fallback=()=>art.replaceChildren(P.icon(s.role==='production'?'mix':'keys',32));
@@ -195,8 +203,13 @@ async function mount(box,host,back){
     tools.replaceChildren();
     const current=seat();
     if(!state.review){
-      const blend=button(pairing?'cancel':'blend',()=>{pairing=!pairing;lasso=drawing=false;refresh();},pairing);
-      blend.disabled=!item(active<0?'blend':'blend-'+active)?.enabled;tools.append(blend);
+      for(const mode of /** @type {const} */ (['blend','sample','translate'])){
+        if(pairing&&pairingMode!==mode)continue;
+        const pick=button(pairing?'cancel':mode,()=>{pairingMode=mode;pairing=!pairing;lasso=drawing=false;refresh();},pairing);
+        pick.disabled=!pairing&&(!!current?.pin||(mode==='blend'?!item(active<0?'blend':'blend-'+active)?.enabled:!!live.view().find(s=>s.role==='melody')?.pin));
+        if(mode!=='blend')pick.title=msg('pg-'+mode+'-help');
+        tools.append(pick);
+      }
     }
     if(current&&!state.review){
       for(const [id,on] of /** @type {[string,boolean][]} */ ([['pin',current.pin],['join',current.linked],['mute',current.mute],[current.copy?'remove':'clone',false]])){
@@ -212,12 +225,16 @@ async function mount(box,host,back){
     strip.hidden=!p||!!state.message||!!current?.pin||pairing||drawing||lasso;
     hint.hidden=!strip.hidden;
     if(p){
-      fromName.textContent=p.from+' '+(100-p.amount)+'%';
-      toName.textContent=p.to+' '+p.amount+'%';
-      slider.value=String(p.amount);slider.setAttribute('aria-valuetext',describe(p));
+      const what=current?.transfer?msg('pg-'+current.transfer.mode+'-amount'):null;
+      slider.setAttribute('aria-label',what||msg('pg-share'));
+      half.textContent=what?'50%':'50/50';
+      half.setAttribute('aria-label',what?what+' 50%':msg('pg-even'));
+      fromName.textContent=what?p.from+' → '+p.to:p.from+' '+(100-p.amount)+'%';
+      toName.textContent=(what||p.to)+' '+p.amount+'%';
+      slider.value=String(p.amount);slider.setAttribute('aria-valuetext',what?what+' '+p.amount+'%':describe(p));
       slider.disabled=half.disabled=state.review;
     }
-    hint.textContent=state.message||(pairing?msg('pg-pair'):state.review?msg('pg-listening'):lasso?msg('pg-circle'):drawing?msg('pg-path-help'):current?.pin?msg('pg-locked'):msg('pg-intro'));
+    hint.textContent=state.message||(pairing?msg(pairingMode==='blend'?'pg-pair':'pg-'+pairingMode+'-help'):state.review?msg('pg-listening'):lasso?msg('pg-circle'):drawing?msg('pg-path-help'):current?.pin?msg('pg-locked'):msg('pg-intro'));
     dirty=true;
   }
   // Let people grab a name as well as its small dot. A cluster caption
@@ -451,7 +468,7 @@ async function mount(box,host,back){
     frame=requestAnimationFrame(draw);
     live.tick();
     const s=live.status();
-    const key=[s.review,s.playing,s.recording,s.recording?0:s.length,s.queued,s.message,live.view().map(v=>(v.blend?describe(v.blend):v.genre)+v.mute+v.pin+v.linked)].join('/');
+    const key=[s.review,s.playing,s.recording,s.recording?0:s.length,s.queued,s.message,live.view().map(v=>(v.transfer?JSON.stringify([v.transfer.mode,v.transfer.amount,v.transfer.from,v.transfer.to]):v.blend?describe(v.blend):v.genre)+v.mute+v.pin+v.linked)].join('/');
     if(stamp!==key){stamp=key;refresh();}
     const titleText=s.playing?(s.recording?msg('pg-recording')+' · ':'')+msg('pg-bar',{n:s.bar+1})+(s.queued?' → '+s.queued:''):
       s.length?msg('pg-take',{n:s.length}):msg('pg-map');

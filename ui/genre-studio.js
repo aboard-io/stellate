@@ -637,6 +637,74 @@ function exploreRules(net,tools,rules,send,shape,state,refresh){
   return h('div',{class:'gs-explorer'},nav,views);
 }
 
+/** @param {StudioRecipeItem} item @param {StudioSend} send */
+function fieldControl(item,send){
+  const f=item.fields[0],plain=()=>P.mapControl(item,(_,values,group)=>send(item,values,group));
+  if(!f) return plain();
+  if(item.meta.kind==='lyrics'){
+    const area=h('textarea',{'data-key':item.key,rows:4,required:f.required,'aria-label':item.label,dir:'auto'});
+    area.value=String(f.value??'');
+    return h('form',{onsubmit:(/** @type {SubmitEvent} */ e)=>{
+      e.preventDefault();
+      const value=area.value.trim();
+      if(f.required&&!value) return undefined;
+      area.blur?.();
+      return send(item,{[f.name]:value});
+    }},h('label',{},h('b',{},item.label),area),P.action(msg('gs-apply-words'),{type:'submit',disabled:!item.enabled}));
+  }
+  if(f.kind==='text'){
+    const input=h('input',{value:f.value,'data-key':item.key,'aria-label':item.label,
+      required:true,maxlength:item.meta.max,spellcheck:'false'});
+    return h('form',{onsubmit:(/** @type {SubmitEvent} */ e)=>{
+      e.preventDefault();input.blur?.();return send(item,{[f.name]:input.value});
+    }},
+      input,P.action(item.label,{type:'submit',disabled:!item.enabled}));
+  }
+  if(f.kind==='number') return h('div',{title:item.meta.condition||item.meta.description},plain());
+  const choices=f.choices||[];
+  return h('label',{class:'gs-field',title:item.why||item.meta.condition||item.meta.description||item.tip},h('b',{},item.label),
+    choices.length>8?h('select',{'data-key':item.key,disabled:!item.enabled,onchange:choose},
+      choices.map((c,n)=>h('option',{value:n,selected:c.value===f.value},c.label))):plain());
+  /** @param {Event & { target: { value: string } }} e */
+  function choose(e){ return send(item,{[item.fields[0]?.name||'value']:choices[Number(e.target.value)]?.value}); }
+}
+
+// Only instantiate a branch's controls when it opens. There can be thousands
+// of note placements, all reached by the same key as in a scripted rehearsal.
+/** @param {StudioRecipeMap} studio @param {StudioSend} send */
+function outline(studio,send,query=''){
+  const items=new Map(studio.read().map(p=>[p.key,p]));
+  const input=h('input',{type:'search',placeholder:msg('gs-filter-map'),'aria-label':msg('gs-filter-map')});
+  input.value=query;
+  const list=h('div',{});
+  const branches=studio.outline();
+  function filter(){
+    const words=input.value.toLowerCase().trim().split(/\s+/);
+    list.replaceChildren();
+    for(const {title,entries} of branches){
+      const found=entries.filter(e=>{
+        const text=[title,e.id,e.label,e.key,e.detail].join(' ').toLowerCase();
+        return words.every(w=>text.includes(w));
+      });
+      if(!found.length)continue;
+      const rows=h('div',{});
+      const detail=h('details',{},h('summary',{},title+' · '+found.length),rows);
+      detail.ontoggle=()=>{
+        if(!detail.open||rows.childElementCount)return;
+        for(const e of found){
+          const p=e.key&&items.get(e.key);
+          rows.append(h('div',{class:'gs-map-entry'},h('div',{},h('code',{},e.id),h('small',{},e.detail)),
+            p&&p.fields.length<=1?fieldControl(p,send):h('b',{},e.label)));
+        }
+      };
+      list.append(detail);
+      if(input.value.trim()&&found.length<=20)detail.open=true;
+    }
+  }
+  input.oninput=filter;filter();
+  return h('article',{class:'gs-outline'},h('h3',{},msg('gs-map')),h('p',{},msg('gs-map-help')),input,list);
+}
+
 // Layout is defined by the projection. The renderer has no genre names,
 // player rules, song state or command ids.
 /** @param {StudioRecipeItem[]} items @param {StudioSend} send */
@@ -654,36 +722,7 @@ function panel(items,send){
       i.meta.motif&&miniature(i.meta.motif),h('b',{},i.label),h('small',{},i.meta.detail))));
   }
   /** @param {StudioRecipeItem} item */
-  function control(item){
-    const f=item.fields[0],plain=()=>P.mapControl(item,(_,values,group)=>send(item,values,group));
-    if(!f) return plain();
-    if(item.meta.kind==='lyrics'){
-      const area=h('textarea',{'data-key':item.key,rows:4,required:f.required,'aria-label':item.label,dir:'auto'});
-      area.value=String(f.value??'');
-      return h('form',{onsubmit:(/** @type {SubmitEvent} */ e)=>{
-        e.preventDefault();
-        const value=area.value.trim();
-        if(f.required&&!value) return undefined;
-        area.blur?.();
-        return send(item,{[f.name]:value});
-      }},h('label',{},h('b',{},item.label),area),P.action(msg('gs-apply-words'),{type:'submit',disabled:!item.enabled}));
-    }
-    if(f.kind==='text'){
-      const input=h('input',{value:f.value,'data-key':item.key,'aria-label':item.label,
-        required:true,maxlength:item.meta.max,spellcheck:'false'});
-      return h('form',{onsubmit:(/** @type {SubmitEvent} */ e)=>{
-        e.preventDefault();input.blur?.();return send(item,{[f.name]:input.value});
-      }},
-        input,P.action(item.label,{type:'submit',disabled:!item.enabled}));
-    }
-    if(f.kind==='number') return h('div',{title:item.meta.condition||item.meta.description},plain());
-    const choices=f.choices||[];
-    return h('label',{class:'gs-field',title:item.why||item.meta.condition||item.meta.description||item.tip},h('b',{},item.label),
-      choices.length>8?h('select',{'data-key':item.key,disabled:!item.enabled,onchange:choose},
-        choices.map((c,n)=>h('option',{value:n,selected:c.value===f.value},c.label))):plain());
-    /** @param {Event & { target: { value: string } }} e */
-    function choose(e){ return send(item,{[item.fields[0]?.name||'value']:choices[Number(e.target.value)]?.value}); }
-  }
+  const control=item=>fieldControl(item,send);
   /** @param {string} kind @param {string} [cls] */
   function row(kind,cls='gs-tools'){
     const list=controls(kind);
@@ -699,6 +738,8 @@ function panel(items,send){
   return h('article',{'data-part':first.group,'data-accent':accent},
     !saved&&h('h3',{},title),!saved&&about&&h('small',{},about),tiles('jump','gs-bank gs-jumps'),tiles('tile','gs-bank'),tiles('chord','gs-chords'),
     row('tools'),row('lyrics','gs-lyrics'),row('write'),row('setting','gs-settings'),
+    !!controls('instrument').length&&h('div',{class:'gs-device'},tiles('effect','gs-bank'),
+      h('h3',{},controls('instrument')[0]?.meta.family),row('instrument','gs-settings')),
     !!controls('sweep').length&&h('div',{class:'gs-sweeps'},h('b',{},msg('gs-automation')),
       h('small',{},msg('gs-sweep-help')),row('sweep','gs-settings')),
     !!controls('tone').length&&h('div',{class:'gs-motion'},h('b',{},msg('gs-cycle')),
@@ -707,7 +748,7 @@ function panel(items,send){
     !!sheet&&h('div',{class:'gs-tools'},arrows(sheet),h('small',{},
       cells.some(i=>i.meta.kind==='pitch'||i.meta.kind==='draw')?msg('gs-gesture')+' '+msg('gs-draw'):msg('gs-drumming'))),
     !!sheet&&sheet,!!controls('variation').length&&h('b',{},controls('variation')[0]?.meta.rule),
-    tiles('variation','gs-bank'),row('rule','gs-settings'),row('effect'));
+    tiles('variation','gs-bank'),row('rule','gs-settings'),!controls('instrument').length&&row('effect'));
 }
 
 /** What an edit changed, from the bar that plays on @param {StudioImpact} impact @param {StudioNow | null} now */
@@ -838,6 +879,7 @@ function editor(box,map,back,studio,host){
       const seat=tools.find(i=>i.meta.kind==='monitor'&&i.bind.seat===group);
       pages.set(group,seat?.label||(group==='form'?msg('gs-form'):list[0]?.meta.title||group));
     }
+    pages.set('outline',msg('gs-map'));
     const switching=!!target;
     if(target){page=target;target=null;top=0;}
     if(!pages.has(page))page='explore';
@@ -852,9 +894,15 @@ function editor(box,map,back,studio,host){
     const explore=h('div',{class:'gs-explore'},exploreRules(studio.network(),tools,rules,send,state,explorer,refresh),
       song.view,panel(tools.filter(i=>i.meta.kind==='jump'||i.meta.kind==='write'),send));
     explore.hidden=page!=='explore';
-    const articles=[...groups.values()].map(list=>panel(list,send));
+    const articles=[...groups.values()].filter(list=>list[0]?.group!=='labs'||page==='labs').map(list=>panel(list,send));
     for(const article of articles)article.hidden=article.dataset.part!==page;
+    if(page==='outline'){
+      const search=body.querySelector('.gs-outline input[type=search]');
+      articles.push(outline(studio,send,search instanceof HTMLInputElement?search.value:''));
+    }
+    const openBranches=new Set(Array.from(body.querySelectorAll('.gs-outline details[open]')).map(el=>el.querySelector('summary')?.textContent));
     body.replaceChildren(head,h('div',{class:'gs-live'},monitor,nav,cue),explore,...articles);
+    if(!switching)for(const el of body.querySelectorAll('.gs-outline details'))if(openBranches.has(el.querySelector('summary')?.textContent))el.setAttribute('open','');
     /** the button of each section @type {Map<number, HTMLElement>} */
     const sections=new Map();
     /** @type {{ group: string, line: HTMLElement, count: number, k: unknown }[]} */

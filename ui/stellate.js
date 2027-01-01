@@ -4455,6 +4455,13 @@ B.build = (song, o) => {
       });
     });
   }
+  if (g.transform?.steps?.length) {
+    const intel=root.S88GenreIntel||(typeof require==='function'&&require('./genre-intel.js'));
+    const tiles=root.S88Transforms||(typeof require==='function'&&require('./os/music/transforms.js'));
+    intel?.transform(out,g,tiles);
+  }
+  if (root.S88App?.genreRun && (g.actions?.length || units.secs.some(u=>u.own?.transition||u.role==='DROP'||u.role==='BUILD')))
+    Object.assign(out,root.S88App.genreRun(/** @type {Song} */ (/** @type {unknown} */ (out)),g,units.secs));
   if (typeof B.smartMix === 'function') B.smartMix(out); // (SMART MIX, when the engine has it: the levels refined by measure)
   return out;
 };

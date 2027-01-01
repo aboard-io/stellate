@@ -208,6 +208,10 @@ const INTO = { steps: 1, 'leads in': 1 };
 const intoOk = v => typeof v === 'number' ? (Number.isInteger(v) && v >= 1 && v <= 16 ? '' : 'needs whole bars, 1 to 16') : word(INTO)(v);
 const intoIn = v => typeof v === 'number' ? v : v.toLowerCase();
 const SECTION = {
+  transition: ['the outgoing transition, length, wet mix and strength', (/** @type {unknown} */ x) => isMap(x)&&typeof x.mode==='string'&&
+    (x.mode==='OFF'||root.S88?.REMIX_MODES?.includes(x.mode)||(!root.S88?.REMIX_MODES&&/^[A-Z -]{1,24}$/.test(x.mode)))&&
+    (x.length==null||['1/4 BAR','1/2 BAR','1 BAR','2 BARS','4 BARS','8 BARS'].includes(String(x.length)))&&
+    [x.mix,x.amount].every(n=>n==null||!whole(0,100)(n))?'':'needs a transition mode, length and percentages'],
   role: ['what it is, such as verse', v => ROLES.includes(String(v).toUpperCase()) ? '' : 'needs ' + says(ROLES).toLowerCase()],
   name: ['what it is called', v => typeof v === 'string' && /^[^"\\]{1,16}$/.test(v) ? '' : 'needs a name of 16 letters or fewer'],
   bars: ['its bars', whole(1, 64)], times: ['how often it is played', whole(1, 8)], chance: ['how often a song has it', number(1, 100)],
@@ -234,6 +238,7 @@ const sectionOk = (s, f, c) => {
 };
 // what a section says of its own music, kept beside its role and its bars: [field, record to script, script to record]
 const same1 = v => copy(v), OWN_MUSIC = {
+  transition:[same1,same1],
   meter: [x => meterOf({ meter: x }), meterId], key: [x => uncode(WORDS.away, x), v => code(WORDS.away, v)],
   scale: [x => scaleWord(WORDS.tune_scale, x), v => scaleId(WORDS.tune_scale, v)], chords: [x => x.map(chordOut), v => v.map(chordIn)],
   comping: [same1, same1], bassline: [same1, same1], melody: [same1, same1], line: [same1, same1], words: [same1, same1], lead: [x => x.length > 1 ? copy(x) : x[0], v => [].concat(v)], opens: [same1, same1], riser: [Boolean, Number],
@@ -465,6 +470,10 @@ grouped('performer', 'amount', number(0, 100), 'Strength of the regional intonat
 grouped('performer', 'ornament', word(Intel.PERFORMER_ORNAMENTS), 'PerformerKit plucked-string ornament style' + UNUSED, Intel.PERFORMER_ORNAMENTS);
 grouped('performer', 'timing', word(Intel.PERFORMER_TIMINGS), 'Expressive timing archetype' + UNUSED, Intel.PERFORMER_TIMINGS);
 grouped('performer', 'articulation', word(Intel.PERFORMER_ARTICULATIONS), 'Default note articulation character' + UNUSED, Intel.PERFORMER_ARTICULATIONS);
+kept('actions','actions', v=>Array.isArray(v)&&v.length<=512&&v.every(x=>isMap(x)&&typeof x.seat==='string'&&
+  typeof x.command==='string'&&(/^(insert\.(type|param|mix|lab|row)|auto\.points|voice\.[a-zA-Z.]+)$/.test(x.command))&&
+  (x.value==null||num(x.value)))?'':'needs player commands with a seat and numeric values',
+  'Ordered mix and voice commands, addressed by player and lab');
 grouped('transform', 'steps', v => list(v, 'of transform steps') || v.map(transformStepOk).find(Boolean) || '', 'Transform tiles that the lead’s patterns go through, in order: [{tile, params?}]');
 for (const axis of Intel.QUALITY_AXES) grouped('qualities', axis, qualityCurveOk, 'Default ' + axis + ' curve for genre-qualities.js (0 to 100, or array of 2 to 16 values)' + UNUSED);
 grouped('notation', 'font', word(Intel.NOTATION_FONTS), 'Default SMuFL engraving font for NotationKit' + UNUSED, Intel.NOTATION_FONTS);
@@ -592,7 +601,7 @@ function blend(a, b, amount) {
   const turned = new Set([...Object.keys(a.dials || {}), ...Object.keys(b.dials || {})]); delete o.dials;
   for (const k of turned) set(o, 'dials.' + k, lerp(a.dials?.[k] ?? DIALS[k].rest, b.dials?.[k] ?? DIALS[k].rest));
   if (t >= 0.5) { o.style = copy(b.style); }
-  for (const p of ['era', 'notation', 'canvas', 'performance', 'transform', 'performer']) if (t >= 0.5) { if (b[p] === undefined) delete o[p]; else o[p] = copy(b[p]); }
+  for (const p of ['era', 'notation', 'canvas', 'performance', 'actions', 'transform', 'performer']) if (t >= 0.5) { if (b[p] === undefined) delete o[p]; else o[p] = copy(b[p]); }
   if (a.space || b.space) {
     const sa = a.space || {}, sb = b.space || {}, next = copy(t < 0.5 ? sa : sb);
     for (const k of ['size', 'walls', 'ear', 'aspect']) if (sa[k] !== undefined && sb[k] !== undefined) next[k] = mid(sa[k], sb[k]);

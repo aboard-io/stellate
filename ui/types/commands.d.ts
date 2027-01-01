@@ -171,7 +171,7 @@ interface S88CApi {
   /** the commands that put a value at a place, best first: [id, args, what must be in front] */
   /** where a command that holds a value puts it in the song now, or null */ markedPath(id: string): Path | null;
   settersOf(path: Path, value: unknown): [string, CommandArgs, FrontPlace][];
-  range(id: string, args?: CommandArgs): CommandRange;
+  range(id: string, args?: CommandArgs, context?:CommandCtx): CommandRange;
   getValue(id: string, args?: CommandArgs): any;
   setValue(c: CommandSpec, ctx: CommandCtx, args: CommandArgs): Op[] | false;
   bind<X extends object = {}>(id: string, args?: CommandArgs, extra?: X): CommandBinding & X;
