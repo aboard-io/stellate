@@ -1,6 +1,6 @@
 {
  "version": "1.0.0-rc.1",
- "commit": "060f1eb916e5ddeece12e8e0f22979dde646a2bb",
+ "commit": "fe82b3907ea77a25d343d7d480930bdc61007e50",
  "files": {
   "docs/LIBRARY.md": "17c502aa0ac15fe8",
   "docs/ZUI-DESIGN.md": "27f3fefc96a08faa",
@@ -146,7 +146,7 @@
   "tools/atlas/media.mjs": "d113d940ab349f2d",
   "tools/atlas/notes.mjs": "55ebf742182fb563",
   "tools/atlas/parse.mjs": "8dd0f840258e94fa",
-  "tools/atlas/plain.mjs": "756cce97e8f83dfb",
+  "tools/atlas/plain.mjs": "656f4db73a562d82",
   "tools/atlas/running.mjs": "63204a66ae822b33",
   "tools/atlas/say.mjs": "0f1a597d138a6ee7",
   "tools/atlas/scope.mjs": "10dcf26ec2a02594",
@@ -157,7 +157,7 @@
   "tools/atlas/spaces/gather.mjs": "500e13a5ad58d64c",
   "tools/atlas/spaces/history.mjs": "b4822f305f465c07",
   "tools/atlas/spaces/html.mjs": "249af2f6042d82a9",
-  "tools/atlas/spaces/html5.mjs": "29f10aa26ada02c2",
+  "tools/atlas/spaces/html5.mjs": "f03d8e771757cedd",
   "tools/atlas/spaces/religions.mjs": "086e5518284938af",
   "tools/atlas/spaces/serve.mjs": "34cb0f2d2225fb24",
   "tools/atlas/spaces/subjects.mjs": "5a71a550366e3ee6",

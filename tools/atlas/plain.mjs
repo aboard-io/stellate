@@ -40,6 +40,7 @@ export function plain(from, to = path.join(LIB, 'plain.js')) {
         return '';
       })
       .replace(/^ *export \{([^}]+)\};$/gm, (_, /** @type {string} */ list) => { for (const [a, b] of names(list)) give(b || a, a); return ''; })
+      .replace(/^export ((?:async )?function\*? |const |class )(\w+)/gm, (_, /** @type {string} */ kind, /** @type {string} */ name) => { give(name, name); return kind + name; })
       .replace(/^export default /m, () => { give('default', 'whole'); return 'const whole = '; })
       .replaceAll('import.meta.url', () => url);
     const odd = /^ *(import|export)\b.*/m.exec(code) || /\bimport\.meta\b.*/.exec(code);
