@@ -48,6 +48,7 @@ const printKit = (/** @type {string[]} */ struck) => A.INIT.kit().map((/** @type
   return !what ? pad : M.patch({ name: msg('builder-sound-' + what), note: 36 + k, filter: 0, ...(/hat/.test(what) ? { choke: 1 } : {}),
     ops: [M.op({ type: 'SAMPLE', sample: NEAR[what], keytrack: 0, rrMode: 1, env: M.env(0, 3000, 100, 150) })] });
 });
+const refuse = (/** @type {string} */ why) => { Host.say(why); return false; };
 const printNo = (/** @type {any} */ c, /** @type {any} */ a) => {
   if (a.t != null && !Store.raw('builder', a.t)) return msg('builder-why-track'); const s = st(a.t);
   if (!s.parts.some((/** @type {any} */ p) => (p.notes || []).length)) return msg('builder-why-bare'); if (!M.call) return msg('builder-why-no-engine');
@@ -214,7 +215,7 @@ A.labCommands('builder', { track: true, what: msg('builder-the') }, [
       const comb = s.comb;
       return happens(s, len - 0.5, 2 * len + 64).then((/** @type {any[]} */ heard) => {
         const all = heard.map((/** @type {any} */ e) => ({ ...e, at: e.at - len, meant: e.meant - len }));
-        if (M.song !== song) throw new Error(msg('builder-why-changed'));
+        if (M.song !== song) return refuse(msg('builder-why-changed'));
         /** @type {any[][]} */ const lists = [[], [], []];
         const struck = [...new Set(s.parts.filter((/** @type {any} */ p) => p.kind === 'hammer').map((/** @type {any} */ p) => p.what))];
         for (const e of all) {
@@ -227,7 +228,7 @@ A.labCommands('builder', { track: true, what: msg('builder-the') }, [
           else if (k === 1) put(struck.indexOf(p.what), 1, 127 * Math.sqrt(e.how / 640));
           else for (const key of chord(p, stands)) put(key, lasts, 127 * (0.25 + 0.6 * e.how));
         }
-        if (!lists.some(l => l.length)) throw new Error(msg('builder-why-silent'));
+        if (!lists.some(l => l.length)) return refuse(msg('builder-why-silent'));
         if (s.transform && W.S88Transforms) {
           const txCtx = A.transforms.ctxOf(song, 0);
           for (const i of [0, 1, 2]) {

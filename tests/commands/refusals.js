@@ -46,5 +46,10 @@ module.exports = (/** @type {{ M: { song: Song } }} */ H, /** @type {Assert} */ 
     Doc.load(few);
     if (C.can('course.check', {})) await run('course.check'); else assert.match(C.whyNot('course.check', {}), /course/i);
   };
+  T['refusals: a music box whose pins miss the comb says so, as a refusal'] = async () => {
+    W.start(W.SONGS.wired?.()); assert(C.can('builder.print', {}));
+    const was = M.song, { did, said } = await run('builder.print');
+    assert.strictEqual(did, false); assert.match(said.join(), /No pins reach the comb/); assert(M.song === was);
+  };
   return T;
 };
