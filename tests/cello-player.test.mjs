@@ -14,8 +14,8 @@ test('a firm stroke released on its own string keeps its original tail', async (
   // Note off at 750 ms. Compare 100 ms either side.
   const power = (x, t) => x.subarray(t * SR, (t + .02) * SR).reduce((a, b) => a + b * b, 0);
   const tail = x => power(x, .85) / power(x, .65);
-  // The 55 ms string release also excites a longer tail in the wood.
-  assert(Math.abs(tail(await stroke(76)) - .153) < .01);
+  // The 55 ms string release also excites a longer tail in the wood. (It was .153 before the low plate resonances were shortened)
+  assert(Math.abs(tail(await stroke(76)) - .045) < .01);
 });
 
 test('a firm crossing to B damps the abandoned open D', async () => {
