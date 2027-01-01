@@ -80,7 +80,9 @@ const tracked = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '-
   assert.ok(off / heads < 0.01, `${off} of ${heads} headings mismatched`);
   const tables = tracked.filter(f => f.endsWith('.tsv') || f.endsWith('.csv'));
   for (const f of tables) {
-    const rows = cells(fs.readFileSync(path.join(ROOT, f), 'utf8'), f.endsWith('.tsv') ? '\t' : ',');
+    // a table may begin with lines that say what it is
+    const text = fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/^(?:# .*\n)+/, '');
+    const rows = cells(text, f.endsWith('.tsv') ? '\t' : ',');
     assert.ok(rows.length > 1 && rows.every(r => r.length === rows[0]?.length), f + ' has uneven rows');
   }
   console.log(`stellate docs: ${mdFiles.length} md, ${tables.length} csv/tsv`);
