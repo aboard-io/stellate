@@ -1,4 +1,4 @@
-// PAINT's photos, the maths (docs/STELLATE88.md 43.18), in node: the window cut from a photo and scaled to the picture,
+// PAINT's photos, the maths, in node: the window cut from a photo and scaled to the picture,
 // brightness, contrast and posterise, a palette made by median cut, the colours chosen with each dither, a painted
 // picture's palette remapped, and all of it in one. The photos are made here (ramps, blocks, a hashed noise).
 //   node tests/paint-photo.test.mjs

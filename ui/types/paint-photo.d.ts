@@ -1,4 +1,4 @@
-// PAINT's photos (docs/STELLATE88.md 43.18): ui/os/app/paint-photo.js (the maths, the PHOTO panel's state and its
+// PAINT's photos: ui/os/app/paint-photo.js (the maths, the PHOTO panel's state and its
 // commands), beside ui/types/paint.d.ts.
 
 /** a photo as it came: w x h, RGBA */

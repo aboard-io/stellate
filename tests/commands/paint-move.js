@@ -1,4 +1,4 @@
-// PAINT's MOVE (docs/STELLATE88.md 43.18): the settings set by their commands; DRAW THE MOVE into an empty slot is a new
+// PAINT's MOVE: the settings set by their commands; DRAW THE MOVE into an empty slot is a new
 // picture of a frame a step, each frame exactly what the DVE's DV.move makes on blank frames with the same brush and
 // settings, and one undo step takes all of it; TO HERE is the move backwards (SPIN IN lands as a plain stamp); STILL
 // draws every step into the one frame; frames past the picture's end are added as copies of its last; a move past 64

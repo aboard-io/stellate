@@ -1,4 +1,4 @@
-// The clip library's films (spec 43.16): a shot of each film in tools/clips.json, cut from archive.org's Prelinger
+// The clip library's films: a shot of each film in tools/clips.json, cut from archive.org's Prelinger
 // Archives: ui/clips/<id>.mp4, with its sound, and its poster, <id>.jpg. ui/clips/index.json lists them with where each
 // came from (the item, its page, the second it starts at), its title, year and licence, and a note on what it is.
 // Each is cut from the item's own 640 x 480 file, at the film's own speed. ffmpeg reads only the part it needs, over HTTP.

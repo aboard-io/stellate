@@ -76,10 +76,10 @@ interface TuningOpt { label: string; tip: string }
 interface VidClip {
   name: string; n: number; pal: number[]; data: string;
   note?: string; url?: string; title?: string; year?: string; cat?: string; licence?: string;
-  /** (43.18) PAINT's: a string a frame, in place of data; colour cycling's ranges */
+  /** PAINT's: a string a frame, in place of data; colour cycling's ranges */
   fd?: string[]; cycle?: VidCycle[]; beats?: number;
 }
-/** a range of a clip's palette turned round as it plays (43.18) */
+/** a range of a clip's palette turned round as it plays */
 interface VidCycle { lo: number; hi: number; rate: number; beat: number; rev: number; on: number }
 /** a film of the clip library (ui/clips/index.json), with the notes kept on this machine */
 interface LibClip {

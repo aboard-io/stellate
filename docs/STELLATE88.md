@@ -195,7 +195,7 @@ These guides cover individual instruments, studios and design choices in more de
 | 40 | [Tunings](machine/song.md#40-tunings) |  |
 | 41 | [ROM cards: instruments as wave cubes](machine/singing-and-samples.md#41-rom-cards-instruments-as-wave-cubes) |  |
 | 42 | [Bring your own instrument](machine/singing-and-samples.md#42-bring-your-own-instrument) |  |
-| 43 | [Picture tracks](machine/video.md) | [VideoLab](VIDEOLAB.md) |
+| 43 | [VideoLab](machine/video.md#43-videolab) |  |
 | 44 | [The AUDIO track and the recorder](machine/recording.md#44-the-audio-track-and-the-recorder) | [44.1](machine/recording.md#441-takes-and-clips) [44.2](machine/recording.md#442-recording) [44.3](machine/recording.md#443-import) [44.4](machine/recording.md#444-memory) [44.5](machine/recording.md#445-the-editor) [44.6](machine/recording.md#446-smart-mix) [44.7](machine/recording.md#447-the-engines-calls) [44.8](machine/recording.md#448-bounce) [44.9](machine/recording.md#449-the-studios-clip-page-and-warping) [44.10](machine/recording.md#4410-what-a-recording-says-of-itself) [44.11](machine/recording.md#4411-takes-round-a-loop-and-comps) [44.12](machine/recording.md#4412-how-a-take-is-kept) |
 | 45 | [MEMORY](machine/song.md#45-memory) | [45.1](machine/song.md#451-the-stores) [45.2](machine/song.md#452-the-budget-call) [45.3](machine/song.md#453-the-commands) |
 | 46 | [RESAMPLE TO CUBE](machine/singing-and-samples.md#46-resample-to-cube) | [46.1](machine/singing-and-samples.md#461-from-a-track) [46.2](machine/singing-and-samples.md#462-from-an-audio-take) [46.3](machine/singing-and-samples.md#463-in-the-song) [46.4](machine/singing-and-samples.md#464-the-commands) |

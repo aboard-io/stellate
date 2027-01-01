@@ -1,4 +1,4 @@
-// STELLATE 88 system software: a film as a file (docs/STELLATE88.md 43.30). window.S88Mkv: a Matroska writer, no more
+// STELLATE 88 system software: a film as a file. window.S88Mkv: a Matroska writer, no more
 // than RENDER KARAOKE needs: one video track and one audio track, their coded frames in blocks, a cluster about
 // every second, the cues of the video's key frames, the lot in memory (a song's film is a few megabytes). A WebM file
 // is the same container with VP8, VP9 or AV1 and Opus in it and its DocType saying so. And a reader of what it wrote:

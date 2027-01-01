@@ -1,4 +1,4 @@
-// PAINT's raster and the DVE's maths (docs/STELLATE88.md 43.18), in node: what each draws, exactly. The DVE's pixels
+// PAINT's raster and the DVE's maths, in node: what each draws, exactly. The DVE's pixels
 // for a few poses and a MOVE are pinned by hash: they are the integers the chip's C++ will be held to, so a change
 // that moves one is a change to the machine (say so in the spec, as a chip's golden).
 //   node tests/paint.test.mjs

@@ -154,7 +154,7 @@ PT.strokeOn = (s, a) => {
 /** @param {unknown} p @returns {number[][]} */
 // (a point's third number, the puffs a held AIRBRUSH sprayed there, is kept when there are any)
 const ptsOf = p => (Array.isArray(p) ? p : []).filter(q => Array.isArray(q) && q.length >= 2).slice(0, 4096).map(q => { const xy = [clamp(Math.round(+q[0] || 0), -PT.W, PT.W*2), clamp(Math.round(+q[1] || 0), -PT.H, PT.H*2)], k = clamp(Math.round(+q[2] || 0), 0, 255); return k ? xy.concat([k]) : xy; });
-// the two tools every paint program starts with (the rest: their own files, 43.18)
+// the two tools every paint program starts with (the rest: their own files)
 PT.tool({ key: 'DRAW', name: 'DRAW', icon: 'pencil', order: 10, kind: 'free', tip: 'Freehand: the brush drawn along the pointer',
   opts: [{ key: 'spacing', label: 'SPACING', tip: 'Distance in pixels between stamps', min: 1, max: 128, def: 1 },
     { key: 'back', label: 'BRUSH FRAMES', tip: 'Order of the poses in an animated brush', list: ['FORWARD', 'REVERSE', 'BOUNCE'], max: 2, def: 0 }],

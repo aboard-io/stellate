@@ -368,7 +368,7 @@ interface UiState {
   voiceWide?: number; voiceWideT?: number; voiceThroat: number; voiceValues?: number;
   /** FM6 and FM4 (spec 70): the operator edited wide, on which track; MIDI in listened to */
   fmWide?: number; fmWideT?: number; fmListen?: boolean; fmView?: number; fmBank?: FmBank | null;
-  /** PAINT (43.18, ui/os/app/paint.js) */
+  /** PAINT (ui/os/app/paint.js) */
   paint?: PaintUi;
   /** HELP: the chapter, the command looked up, the page it came from */
 }

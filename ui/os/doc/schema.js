@@ -444,9 +444,9 @@ function build(M) {
   const table = obj({ name: str(24, 'USER 1'), frames: arr(str(400, ''), 1, 64), dims: arr(int(1, 64, 1), 3, 3),
     design: int(-1, 63, -1) }); // (section 49, VOICE DESIGN: the voice design it was printed from, song.micro's; -1 none, drawn)
   S.vidClip = obj({ name: str(24, 'CLIP'), n: int(1, 64, 1), pal: arr(int(0, 4095, 0), 256, 256), data: str(4000000, ''),
-    note: str(200, ''), url: str(200, ''), info: str(200, ''), // (43.16: what the clip is, where it came from; info: the first songs' one line)
+    note: str(200, ''), url: str(200, ''), info: str(200, ''), // (what the clip is, where it came from; info: the first songs' one line)
     title: str(60, ''), year: str(12, ''), cat: str(24, ''), licence: str(40, ''),
-    // (43.18) PAINT's: a string a frame (each the frame's pairs, as data), in place of data; and colour cycling, ranges of
+    // PAINT's: a string a frame (each the frame's pairs, as data), in place of data; and colour cycling, ranges of
     // the palette turned round as it plays (rate: steps a second, or with beat steps a beat; rev: the other way)
     beats: int(0, 16, 0), fd: arr(str(1920 * 1080 * 8 / 3, ''), 0, 64), cycle: arr(obj({ lo: int(0, 255, 1), hi: int(0, 255, 1), rate: int(0, 255, 0), beat: bit(0), rev: bit(0), on: bit(1) }), 0, 4) });
   // Motion (43.33): a scene of shapes on the stage, each with keys on a timeline in sixteenths (a key

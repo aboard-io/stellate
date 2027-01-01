@@ -1,4 +1,4 @@
-// PAINT's shape tools (ui/os/app/paint-shapes.js, docs/STELLATE88.md 43.18), in node: the geometry of each, exactly,
+// PAINT's shape tools (ui/os/app/paint-shapes.js), in node: the geometry of each, exactly,
 // and the rule every tool keeps, that the view's preview (a free tool a piece at a time, a shape again from the frame
 // at each move, a click on the press) and the stroke replayed whole from its points are the same pixels. The pixels of
 // a scene with every tool are pinned by hash: a change that moves one is a change to what a song's pictures hold.

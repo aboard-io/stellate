@@ -1,4 +1,4 @@
-// STELLATE 88 core: PAINT's shape tools (docs/STELLATE88.md 43.18): LINE, CURVE, BOX and SOLID BOX, OVAL and SOLID OVAL
+// STELLATE 88 core: PAINT's shape tools: LINE, CURVE, BOX and SOLID BOX, OVAL and SOLID OVAL
 // (TV ROUND: a circle that is round on the television), SHAPE (a freehand shape, closed and filled), AIRBRUSH, and the
 // patterned fills DITHER and GRADIENT. Each is a pure tool (os/app/paint.js, PT.tool): the frame's pixels, the
 // pointer's points and what it is given in, the pixels changed in place, integers only, so the preview and the stroke

@@ -1,4 +1,4 @@
-// PAINT's shape tools (ui/os/app/paint-shapes.js, docs/STELLATE88.md 43.18): the geometry the tools are made of, as
+// PAINT's shape tools (ui/os/app/paint-shapes.js): the geometry the tools are made of, as
 // A.paint.shapes (and module.exports in node), beside ui/types/paint.d.ts.
 
 /** what a path is drawn with: the brush, the draw mode, the colour (a tool's PaintCtx is one) */

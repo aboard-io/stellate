@@ -17,7 +17,7 @@ the system's. `tests/core.test.mjs` runs on it.
 | `gesture()` | Returns the drag going on (a string), or null. Its many edits undo as one. |
 | `pickFile(exts)` | Returns a promise of `{name, bytes}` or null: a file the person picks. |
 | `download(name, bytes, mime)` | Returns a bool: a file handed to the person. |
-| `encoder({w, h, fps, rate, scale})` | Returns a promise of a film's encoder, or `{why}` where there is none (spec 43.30). |
+| `encoder({w, h, fps, rate, scale})` | Returns a promise of a film's encoder, or `{why}` where there is none. |
 | `use(impl)` | Puts in a page's own calls, over the ones already in. Returns the ones replaced. |
 | `headless()` | Goes back to the headless host. |
 | `nextFrame()` | Advances a headless run's frame. |

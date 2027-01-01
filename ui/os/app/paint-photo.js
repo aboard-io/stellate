@@ -1,4 +1,4 @@
-// STELLATE 88 core: PAINT's photos (docs/STELLATE88.md 43.18; os/app/paint.js says how commands are
+// STELLATE 88 core: PAINT's photos (os/app/paint.js says how commands are
 // added). A photo is brought in as the picture: cut and scaled to the drawing, retouched (brightness and contrast,
 // posterised), then every pixel given one of the picture's 256 colours, with a dither or none: the picture's own
 // palette, or one made from the photo by median cut (PAINT's pictures each have a palette of their own, 256 of 4,096).

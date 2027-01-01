@@ -1,4 +1,4 @@
-// PHOTO DISK 1 (docs/STELLATE88.md 43.37): every photo is a 320 x 200 picture with its source, author and a
+// PHOTO DISK 1: every photo is a 320 x 200 picture with its source, author and a
 // public-domain or CC0 licence, in ui/CREDITS.txt too.
 'use strict';
 module.exports = (H, assert) => {

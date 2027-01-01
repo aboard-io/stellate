@@ -1,4 +1,4 @@
-// PAINT's photos (docs/STELLATE88.md 43.18): a photo held is shown over the canvas as the picture will have it, made
+// PAINT's photos: a photo held is shown over the canvas as the picture will have it, made
 // again at each change of the PHOTO panel's settings; a drag moves the part shown; KEEP stores it as the frame and its
 // palette as the picture's, one undo step, counted in the clip memory as any picture; IMPORT A PHOTO picks a file
 // through the machine's own layer; THIS FRAME takes up what is painted; a picture of more frames keeps the others'

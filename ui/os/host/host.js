@@ -18,7 +18,7 @@
 //   script: src -> Promise<bool>               a vendored script brought in when it is first wanted (once); headless: none
 //   mic: on -> Promise<bool>                   the microphone opened (true once it is listening) or closed; headless: none
 //   micRead: -> {buf, rate}|null               the newest window of what it hears (a Float32Array at rate), or null
-//   encoder: {w, h, fps, rate, scale} -> Promise<{why} | encoder>   a film's encoder (43.30; os/host/encoder.js is a
+//   encoder: {w, h, fps, rate, scale} -> Promise<{why} | encoder>   a film's encoder (os/host/encoder.js is a
 //                                              browser's, WebCodecs), or why there is none here. An encoder:
 //     kind ('WEBM VP9 + OPUS')   frame(rgba, k)   audio(left, right)   ready() -> Promise (room for more: wait on it)
 //     end(ms) -> Promise<{bytes, mime, ext, frames, packets}>   close()

@@ -1,4 +1,4 @@
-// PAINT's brush you pick up and the colour picker (docs/STELLATE88.md 43.18): ui/os/app/paint-brush.js's
+// PAINT's brush you pick up and the colour picker: ui/os/app/paint-brush.js's
 // members of window.S88App.paint, beside ui/types/paint.d.ts.
 
 /** the brush changes: each a new brush from the one given (never written to) */

@@ -248,7 +248,7 @@ registers, five vowels and five efforts). Only those frames ship; no recording d
 theirs, and are released under the same licence. Fetched 2026-12-08.
 
 
-9. PHOTO DISK 1 (ui/photos/, section 43.37): stock photos, every one public domain or CC0
+9. PHOTO DISK 1 (ui/photos/): stock photos, every one public domain or CC0
 ----------------------------------------------------------------------------------------
 Each photo below is in the public domain (a work of the U.S. federal government, or released into
 the public domain by its author) or dedicated to it under CC0 1.0, as its page says; each licence
@@ -413,7 +413,7 @@ DOLPHIN (ui/photos/dolphin.png): "Tursiops truncatus 01"
     File: https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Tursiops_truncatus_01.jpg/960px-Tursiops_truncatus_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
 
 
-10. CLIP ART DISK 1 (ui/clipart/icons.json, section 43.37)
+10. CLIP ART DISK 1 (ui/clipart/icons.json)
 ----------------------------------------------------------
 The machine's own: every icon was drawn for the STELLATE 88, pixel by pixel, as the letter maps in
 tools/clipart/*.txt (tools/make_clipart.mjs bakes them). None is copied or traced from any other icon

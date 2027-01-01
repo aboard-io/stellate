@@ -1,4 +1,4 @@
-// PAINT's palette maths (docs/STELLATE88.md 43.18), in node: SPREAD's ramp, SWAP's pixels, the colours a composite
+// PAINT's palette maths, in node: SPREAD's ramp, SWAP's pixels, the colours a composite
 // signal can carry and MAKE SAFE, colour cycling (the rule the chip's C++ is held to: these cases worked by hand) and
 // the rows that twitter.
 //   node tests/paint-palette.test.mjs

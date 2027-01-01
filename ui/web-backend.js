@@ -1276,7 +1276,7 @@ async function call(cmd, ...args) {
   return post({ type: 'call', cmd, args });
 }
 
-// ------------------------------------------------------------------ a third engine, off line (RENDER KARAOKE, 43.30)
+// ------------------------------------------------------------------ a third engine, off line (RENDER KARAOKE)
 // The same engine on the page's own thread, with the ROMs and the cards in use, THE SINGER's too (not a song's
 // recorded samples or audio clips), run a block at a time by whoever asked: it plays no sound, and its samples and status are read as it goes.
 //   offline(rate) -> Promise<{rate, call(cmd, ...args) -> answer, process(n) -> [left, right] (n at most 128; views,

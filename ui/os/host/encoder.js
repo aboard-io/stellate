@@ -1,4 +1,4 @@
-// STELLATE 88 system software: a browser's film encoder, put in as the host's (os/host/host.js `encoder`; spec 43.30)
+// STELLATE 88 system software: a browser's film encoder, put in as the host's (os/host/host.js `encoder`)
 // wherever there is WebCodecs: the picture through a VideoEncoder, the sound through an AudioEncoder.
 // - H.264 with AAC, or any pair MP4 holds when MP4 is asked for (opts.format): a fast-start .mp4 by mp4-muxer
 //   (ui/vendor/mp4-muxer.js), fetched when the first one is made.

@@ -1,4 +1,4 @@
-// RENDER KARAOKE's pure parts (docs/STELLATE88.md 43.30): the film's container as os/host/mkv.js writes it, read back
+// RENDER KARAOKE's pure parts: the film's container as os/host/mkv.js writes it, read back
 // (and by ffprobe, where the machine has one), and the plan: which samples each frame holds, where the bars fall.
 //   node tests/render.test.mjs
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';

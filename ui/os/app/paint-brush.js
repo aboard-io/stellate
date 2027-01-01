@@ -1,4 +1,4 @@
-// STELLATE 88 core: PAINT's brush you pick up and the colour picker (docs/STELLATE88.md 43.18), the model, the
+// STELLATE 88 core: PAINT's brush you pick up and the colour picker, the model, the
 // tools and the commands.
 // BRUSH: a box dragged over the picture is picked up as the brush (raster.js R.grab, its key the background colour, its
 // handle in the middle), then drawn with as any brush is: in MATTE its own colours, in COLOUR its shape in the colour.

@@ -1,4 +1,4 @@
-// STELLATE 88 core: the raster, PAINT's drawing on indexed pixels (docs/STELLATE88.md 43.18). A bitmap is { w, h, px }:
+// STELLATE 88 core: the raster, PAINT's drawing on indexed pixels. A bitmap is { w, h, px }:
 // px a Uint8Array of w x h palette indexes, a row after another. Everything here is integer and pure (a bitmap in,
 // changed in place; nothing drawn on the screen), so a stroke replayed from its points makes the same pixels in any
 // browser, and the tests run it in node. A brush is a bitmap with a handle (ox, oy: the pixel under the pointer) and a
@@ -98,7 +98,7 @@ R.grab = (b, x0, y0, x1, y1, key = 0) => {
   for (let j = 0; j < h; ++j) for (let i = 0; i < w; ++i) br.px[j * w + i] = R.get(b, xa + i, ya + j) & 255;
   return br;
 };
-// the brush put down with its handle at (x, y). The draw modes (DRAW MODE, 43.18):
+// the brush put down with its handle at (x, y). The draw modes (DRAW MODE):
 //   MATTE    the brush's own colours, its key left out (a picked-up brush as it was)
 //   COLOUR   every pixel but the key in fg (a brush as a shape: the built-in brushes, a picked-up one as a stencil)
 //   REPLACE  every pixel, the key too (a block pasted whole)

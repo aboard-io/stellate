@@ -1,4 +1,4 @@
-// FACES DISK 1 (docs/STELLATE88.md 43.32): eight pixel faces for WORDS beside TYPE CARTRIDGE 1's, drawn by the chip
+// FACES DISK 1: eight pixel faces for WORDS beside TYPE CARTRIDGE 1's, drawn by the chip
 // (the real one, its WebAssembly in node); the disk in or out of its drive on SETUP of both screens; out, its faces
 // are SANS and the song says so, whatever the cartridge does.
 'use strict';

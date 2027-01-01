@@ -1,4 +1,4 @@
-// PHOTO DISK 1 (docs/STELLATE88.md 43.37): stock photos for the STELLATE 88, every one public domain or CC0, made into
+// PHOTO DISK 1: stock photos for the STELLATE 88, every one public domain or CC0, made into
 // PAINT pictures here by PAINT's own photo maths (ui/os/app/paint-photo.js, the code IMPORT A PHOTO runs): cut to the
 // picture's 320 x 200 (FILL, with the photo's ZOOM, ACROSS and DOWN), a palette of its own by median cut, the colours
 // chosen with a dither; then its colours moved to entries 192 up, the rest PAINT's palette as a new picture has it. Each is written as a PNG of 8-bit

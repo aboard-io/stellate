@@ -1,4 +1,4 @@
-// PAINT's palette, colour cycling and the TV's graphics (docs/STELLATE88.md 43.18): ui/os/app/paint-palette.js (the
+// PAINT's palette, colour cycling and the TV's graphics: ui/os/app/paint-palette.js (the
 // maths, the panels' state and the commands), beside ui/types/paint.d.ts.
 
 /** the pure maths (os/app/paint-palette.js; module.exports in node): colours are 12-bit, 0xRGB */

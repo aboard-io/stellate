@@ -1,5 +1,5 @@
-// STELLATE 88 core: PAINT's palette, its colour cycling and the TV's graphics (docs/STELLATE88.md 43.18;
-// os/app/paint.js registers the tools). First the maths, pure (a palette in, a new one out,
+// STELLATE 88 core: PAINT's palette, its colour cycling and the TV's graphics
+// (os/app/paint.js registers the tools). First the maths, pure (a palette in, a new one out,
 // nothing read from the screen or the clock, so node's tests load this file alone): a 12-bit colour's guns, SPREAD's
 // ramp, the colours a composite signal can carry and MAKE SAFE's pull toward grey, colour cycling as the chip turns a
 // clip's palette and the rows that twitter on an

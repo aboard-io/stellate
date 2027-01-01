@@ -1,4 +1,4 @@
-// The STELLATE 88's own clips (spec 43.16): drawn here, frame by frame, and put in the clip LIBRARY beside the Prelinger
+// The STELLATE 88's own clips: drawn here, frame by frame, and put in the clip LIBRARY beside the Prelinger
 // films. Each a seamless loop of 5 1/3 seconds, 640 x 400 at 24 a second: ui/clips/<id>.mp4 and its poster, their cards at
 // the head of ui/clips/index.json. A clip is drawn in units of 160 x 100, and t goes from 0 to 1 once round its loop.
 //   node tools/make_factory_clips.mjs [id ...]
