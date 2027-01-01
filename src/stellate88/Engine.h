@@ -468,7 +468,7 @@ public:
     }
     int voiceLimit() const { return cur == nullptr ? 0 : cur->song.limits.voices; }
     // a drum struck this hard by a hand (a key, a pad, a MIDI note) is an accented note, as a pattern's `a` is: 1..127, 0 none.
-    // The Mac drum machines set it (plugins/PluginShell.cpp); a pattern's notes are accented by the pattern alone
+    // The Mac drum machines set it (plugins/Core.h); a pattern's notes are accented by the pattern alone
     std::atomic<int> hardAccent { 0 };
     // everything silent from the next block on, before that block's commands: asked for from any thread (command() is one thread's)
     void hush() { hushWanted.store(true, std::memory_order_release); }

@@ -312,7 +312,7 @@ int main(int argc, char** argv) {
                 if (!ok && st.song().dump() != before) std::abort();
                 reset();
             }
-            // JUCE retains a refused session for lossless re-save, without publishing it.
+            // An app retains a refused session for lossless re-save, without publishing it.
             if (!st.restoreSong(song.dump())) std::abort();
             result.set("restoreSong", !Json::parse(st.pageSong())["refused"].integer());
             reset();

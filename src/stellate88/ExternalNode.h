@@ -1,4 +1,4 @@
-// External plugin slot interface (pure C++17, JUCE-free).
+// External plugin slot interface (pure C++17).
 // Supports CLAP, VST3, and AU plugins hosted natively or out-of-process, with
 // Auto-Freeze stem fallback so songs containing desktop plugins play seamlessly
 // on Web/WASM or machines where the plugin is unavailable or crashed.
@@ -159,7 +159,7 @@ struct PluginSlotSpec {
     }
 };
 
-// JUCE-free abstract runtime instance of a hosted plugin (in-process or sandboxed out-of-process).
+// Abstract runtime instance of a hosted plugin (in-process or sandboxed out-of-process).
 class ExternalPluginInstance {
 public:
     virtual ~ExternalPluginInstance() = default;

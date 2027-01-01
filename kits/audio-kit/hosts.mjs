@@ -373,13 +373,13 @@ export function createBrowserHost(backend, opts = {}) {
     : assertSafeInteger(rawBlockSize, 1, 16384, 'opts.blockSize', 'Block size');
 
   const hasNativeBridge = typeof globalThis !== 'undefined'
-    && Boolean(Reflect.get(globalThis, '__JUCE__'));
+    && Boolean(Reflect.get(globalThis, '__S88_APP__'));
   const rawKind = safeOpts.get('kind');
   /** @type {AudioHostKind} */
   let kind;
   if (rawKind === undefined) {
-    kind = hasNativeBridge ? 'native-juce' : 'web-worklet';
-  } else if (rawKind === 'web-worklet' || rawKind === 'native-juce' || rawKind === 'node-headless' || rawKind === 'mock') {
+    kind = hasNativeBridge ? 'native-app' : 'web-worklet';
+  } else if (rawKind === 'web-worklet' || rawKind === 'native-app' || rawKind === 'node-headless' || rawKind === 'mock') {
     kind = rawKind;
   } else {
     throw new KitTypeError('UNKNOWN_VALUE', 'opts.kind', `Unknown AudioHost kind "${String(rawKind)}".`);

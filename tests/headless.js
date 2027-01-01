@@ -195,11 +195,11 @@ function boot(opts = {}) {
   global.S88_FROZEN = true; // (a write in a song throws: ui/os/doc/store.js)
   global.addEventListener = (n, f) => { const prev = winH[n]; winH[n] = prev ? e => { prev(e); f(e); } : f; }; // every listener, as a browser would
   global.devicePixelRatio = 1;
-  global.__JUCE__ = { backend: { addEventListener: (n, f) => { (listeners[n] = listeners[n] || []).push(f); }, emitEvent: (n, d) => {
-    if (n !== '__juce__invoke') return;
+  global.__S88_APP__ = { backend: { addEventListener: (n, f) => { (listeners[n] = listeners[n] || []).push(f); }, emitEvent: (n, d) => {
+    if (n !== 's88invoke') return;
     const value = reply(d.params[0], d.params.slice(1));
     const result = ['getSong', 'getPageSong'].includes(d.params[0]) ? Buffer.from(value, 'utf8').toString('base64') : value;
-    Promise.resolve().then(() => (listeners.__juce__complete || []).forEach(f => f({ promiseId: d.resultId, result })));
+    Promise.resolve().then(() => (listeners.s88complete || []).forEach(f => f({ promiseId: d.resultId, result })));
   } } };
   global.fetch = async (p, o) => { const f = R + String(p).replace(/^\.\//, ''); const ok = fs.existsSync(f), part = ok && /bytes=(\d+)-(\d+)/.exec(o?.headers?.Range || '');
     if (part) { // (some of a file, as the page asks for a sound: ui/model.js, M.bank)

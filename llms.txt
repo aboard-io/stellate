@@ -1,6 +1,6 @@
 # Stellate 88
 
-> MIT music workstation, SPL programming environment, JUCE-free C++17 audio/video engines, and standalone zero-build web libraries.
+> MIT music workstation, SPL programming environment, C++17 audio/video engines, and standalone zero-build web libraries.
 
 ## Start with the SDK
 
@@ -33,7 +33,7 @@ Enforced by `node tools/os_packages.mjs --check` against `ui/os/packages.json`:
 - [Machine-readable SPL Spec](kits/spl-kit/spec.json)
 - Verify & audition any `.spl`: `node tools/spl_verify.mjs path/to/file.spl --json`
 
-## Composable C++17 CMake Targets (JUCE-free)
+## Composable C++17 CMake Targets
 
 - `s88_musl_math`: Vendored musl 1.2.5 transcendentals (MIT) for bit-exact native == WASM determinism.
 - `s88_dsp_core`: Standalone `Engine.h`-free primitives (`Json`, `Eq`, `Filter`, `FilterLib`, `Bbd`, `Reverb`, `Antialias`, `Converter`, `Glottis`, `FmVoice`).
@@ -62,5 +62,5 @@ Enforced by `node tools/os_packages.mjs --check` against `ui/os/packages.json`:
 - `node tools/os_packages.mjs --check`
 - `node tests/lib-modules.test.mjs`
 - `node tests/library-source.test.mjs`
-- `cmake -S . -B build/engine -G Ninja -DS88_PLUGINS=OFF && cmake --build build/engine --target s88_dsp_core s88_micro s88_engine s88micro s88test`
+- `cmake -S . -B build/engine -G Ninja && cmake --build build/engine --target s88_dsp_core s88_micro s88_engine s88micro s88test`
 - `ctest --test-dir build/engine -R '^(s88micro|s88test)$' --output-on-failure`

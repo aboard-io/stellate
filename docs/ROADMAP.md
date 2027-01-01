@@ -17,7 +17,7 @@ Use [open checks](ISSUES.md) to find a failure to reproduce. For a proposed chan
 
 ## Hosts and devices
 
-Check the [build targets](TARGETS.md) before choosing a host. Test signing, plug-in discovery, MIDI and project recovery on the target hardware. The [plug-in hosting proposal](PLUGIN-HOSTING.md) lists decisions for loading other instruments in the Mac app.
+Check the [build targets](TARGETS.md) before choosing a host. Test signing, plug-in discovery, MIDI and project recovery on the target hardware. The [plug-in host](PLUGIN-HOSTING.md) page says what there is for loading other instruments in the Mac app.
 
 ## First use
 

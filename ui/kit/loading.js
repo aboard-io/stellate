@@ -18,7 +18,7 @@ const doc = root.document, html = doc.documentElement, box = /** @type {HTMLElem
 /** @type {{ sizes: Record<string, [number, number]>, start: string[] }} */
 const plan = root.S88Plan || { sizes: {}, start: [] };
 const FILE = 25, LONG = 15000, SOON = 500; // (KB of a script when nobody knows; ms with nothing new before it says so; ms before the small line)
-const kept = !!root.navigator.serviceWorker?.controller || !/^http/.test(root.location.protocol) || !!root.__JUCE__; // (on this computer already)
+const kept = !!root.navigator.serviceWorker?.controller || !/^http/.test(root.location.protocol) || !!root.__S88_APP__; // (on this computer already)
 
 /** one of the two. moved(share): it is further than it was @param {(share: number) => void} moved */
 function meter(moved) {

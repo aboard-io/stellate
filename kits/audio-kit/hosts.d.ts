@@ -1,7 +1,7 @@
 import type { Hz, Input, SampleFrame } from '../shared/units.js';
 
 /** Audio backend identifier. */
-export type AudioHostKind = 'web-worklet' | 'native-juce' | 'node-headless' | 'wasm-offline' | 'mock';
+export type AudioHostKind = 'web-worklet' | 'native-app' | 'node-headless' | 'wasm-offline' | 'mock';
 /** Optional banks for the headless engine. */
 export type AudioBankName = 'samples' | 'tables' | 'gm';
 

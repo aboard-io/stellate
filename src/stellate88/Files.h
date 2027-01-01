@@ -1,5 +1,5 @@
 // STELLATE 88: files the screen sends out (an exported floppy PNG). The plugin's save dialog decides where; this is
-// the writing, kept apart from JUCE so it is tested (tests/s88test.cpp) without a dialog no one can click.
+// the writing, kept apart so it is tested (tests/s88test.cpp) without a dialog no one can click.
 #pragma once
 #include <string>
 #include <vector>

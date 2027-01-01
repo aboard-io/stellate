@@ -1,5 +1,5 @@
-// STELLATE 88 bridge: window.S88 (M below) backed by the engine. One engine, two backends: inside the plugin JUCE
-// provides it (window.__JUCE__); in a browser ui/web-backend.js does (window.S88Web: the same C++ engine as
+// STELLATE 88 bridge: window.S88 (M below) backed by the engine. One engine, two backends: inside an app its host
+// provides it (window.__S88_APP__); in a browser ui/web-backend.js does (window.S88Web: the same C++ engine as
 // WebAssembly in an AudioWorklet). The screen (ui.js) is written against M and never sees which.
 //
 // Load order (index.html): model.js, web-backend.js (browser only), bridge.js, stellate.js, then the screen (os/*.js).
@@ -7,7 +7,7 @@
 //
 // ============================================================================ the native protocol
 // One native function, "s88": its first argument the command, the rest its arguments. Engine commands are
-// answered by Studio::call (src/stellate88/Commands.cpp) in both backends; the platform's by Plugin.cpp in the
+// answered by Studio::call (src/stellate88/Commands.cpp) in both backends; the platform's by the host in the
 // plugin and by web-backend.js in a browser.
 //
 // The song and the transport
@@ -133,7 +133,7 @@
 //   getSample(i, startFrame?, frameCount?) -> {...that, pcm, right?: base64 of signed 16-bit little-endian channels}
 // The AUDIO track (docs/STELLATE88.md section 44): takes and cubes kept by id in the engine's media store
 //   audioImport(base64 of a file, name) -> id (-1: not a WAV or AIFF; the platform decodes it: the browser's decoder,
-//                                     JUCE's readers)   audioImportPcm(base64 float32 interleaved, rate, channels, name) -> id
+//                                     the host's readers)   audioImportPcm(base64 float32 interleaved, rate, channels, name) -> id
 //   audioReserve() -> take id for a recording streamed to browser storage
 //   audioList() -> [{id, kind, name, frames, bytes, rate, bpm, used, loaded, pts, dims}]
 //   audioPeaks(id, from, to, cols) -> [lo, hi, ...]    audioPcm(id, from, to) -> base64 (a take: float32, stereo; a cube: 16-bit)
@@ -180,7 +180,7 @@
 //   exportFile(name, base64, mime) -> path|name ('' if cancelled)   (a save dialog / a download)
 //   importFile(['png', 'wav', ...]) -> {name, base64} | null           (an open dialog / a file input)
 //   importFiles(['wav', 'sfz', ...]) -> [{name, base64}] | null       (several at once: an instrument's files)
-// The keyboard and the clipboard (plugin: JUCE; browser: navigator.clipboard)
+// The keyboard and the clipboard (app: its host; browser: navigator.clipboard)
 //   clipboardSet(text) -> bool   clipboardGet() -> text | null   the system's clipboard (M.clipboard: the text fields' cut, copy, paste)
 //   keyFocus(on) -> bool          a text field is open (on) or closed: the editor takes the keyboard's focus from the host
 // The microcode's tests (section 49): one run of a program, as the core's interpreter runs it
@@ -235,7 +235,7 @@
 // Everything model.js defines (tables, constructors, M.MANGLES, M.INSERT_TYPES, M.PARAMS ...), plus:
 //   track.inserts          Ordered processor chain ({type, p, mix, mode, on}).
 //   M.ready                Promise: the song, settings and samples are in. Await it before drawing.
-//   M.backend              'juce' | 'web'        M.plugin  true inside the plugin
+//   M.backend              'app' | 'web'        M.plugin  true inside the plugin
 //   M.call(cmd, ...args)   the native function, a Promise
 //   M.song                 the song. It is never written in: a change is another song, which shares what is the same with this
 //                          one (ui/os/doc/ops.js), then M.commit() (sent at most 20 times a second)
@@ -291,37 +291,37 @@
 // =========================================================================================
 (function () {
 'use strict';
-const juce = window.__JUCE__ && window.__JUCE__.backend;
-const web = !juce && window.S88Web;
-if (!juce && !web) return;
+const app = window.__S88_APP__ && window.__S88_APP__.backend;
+const web = !app && window.S88Web;
+if (!app && !web) return;
 /** @type {S88Model} */
 const M = window.S88, log = window.S88Faults || console;
 if (window.S88Web) M.sampleHost = window.S88Web;
-M.plugin = !!juce;
-M.backend = juce ? 'juce' : 'web';
+M.plugin = !!app;
+M.backend = app ? 'app' : 'web';
 
 // ------------------------------------------------------------------ calling native
 /** @type {EngineCall} */
 let call;
-if (juce) {
+if (app) {
   const calls = new Map();
-  let nextId = 1e9; // clear of the ids JUCE's own frontend module uses
-  juce.addEventListener('__juce__complete', (/** @type {{ promiseId: number, result: any }} */ { promiseId, result }) => {
+  let nextId = 1e9; // clear of the host's own
+  app.addEventListener('s88complete', (/** @type {{ promiseId: number, result: any }} */ { promiseId, result }) => {
     const done = calls.get(promiseId);
     if (done) { calls.delete(promiseId); done(result); }
   });
   call = (cmd, ...args) => new Promise((resolve, reject) => {
     const id = nextId++;
-    // Only JUCE wraps the score to avoid repeatedly escaping its JSON in the event.
+    // Only an app wraps the score, to avoid repeatedly escaping its JSON in the event.
     calls.set(id, cmd === 'getSong' || cmd === 'getPageSong' ? (/** @type {string} */ encoded) => {
       try { resolve(new TextDecoder().decode(fromBase64(encoded))); }
       catch (error) { reject(error); }
     } : resolve);
-    juce.emitEvent('__juce__invoke', { name: 's88', params: [cmd, ...args], resultId: id });
+    app.emitEvent('s88invoke', { name: 's88', params: [cmd, ...args], resultId: id });
   });
-} else call = /** @type {S88WebApi} */ (web).call; // (no JUCE: the web's, checked above)
+} else call = /** @type {S88WebApi} */ (web).call; // (no app: the web's, checked above)
 /** @type {(name: string, fn: (e: any) => void) => void} */
-const onEvent = (name, fn) => (juce || /** @type {S88WebApi} */ (web)).addEventListener(name, fn);
+const onEvent = (name, fn) => (app || /** @type {S88WebApi} */ (web)).addEventListener(name, fn);
 // Check both the named methods and direct M.call users (film, loops,
 // Tape Table). The note and video editors locally bake a missing render.
 const invoke = call;
@@ -346,10 +346,10 @@ call = (cmd, ...args) => {
   return invoke(cmd,...args);
 };
 M.call = call;
-// the system's clipboard and the keyboard: in the plugin JUCE's (SystemClipboard; the editor grabs the keyboard's focus
+// the system's clipboard and the keyboard: in an app its host's (SystemClipboard; the editor grabs the keyboard's focus
 // from the host while a field is open, as hosts keep keys for themselves), in the native machine SDL's (its host.js)
-M.clipboard = juce ? { write: s => call('clipboardSet', String(s)), read: () => call('clipboardGet') } : /** @type {S88WebApi} */ (web).clipboard || null;
-M.keyFocus = juce ? on => call('keyFocus', !!on) : /** @type {S88WebApi} */ (web).keyFocus || null;
+M.clipboard = app ? { write: s => call('clipboardSet', String(s)), read: () => call('clipboardGet') } : /** @type {S88WebApi} */ (web).clipboard || null;
+M.keyFocus = app ? on => call('keyFocus', !!on) : /** @type {S88WebApi} */ (web).keyFocus || null;
 
 // ------------------------------------------------------------------ the song
 /** @type {ReturnType<typeof setTimeout> | null} */
@@ -622,7 +622,7 @@ function cleanTape(back, length) {
 /** @type {any} */ let ownOf = null;
 /** @param {any} source what is heard */
 function tellOwn(source) {
-  if (M.refusedSong !== undefined || !juce) return;
+  if (M.refusedSong !== undefined || !app) return;
   if (!M.ownSong || source === M.song && !M.heardOnly?.()) return;
   const song = M.ownSong();
   if (ownText !== null && song === ownOf) return;
@@ -646,7 +646,7 @@ let pageSince = 0;
 function tellPage() {
   if (pageTimer) clearTimeout(pageTimer);
   pageTimer = null;
-  if (restoring || M.refusedSong !== undefined || !juce || !M.ownSong || !M.onHostSong) return;
+  if (restoring || M.refusedSong !== undefined || !app || !M.ownSong || !M.onHostSong) return;
   if (commitTimer || unheard()) { pageSoon(); return; } // (the engine's song and this are to be the same one)
   const text = JSON.stringify(M.ownSong());
   if (text === pageText) return;
@@ -655,14 +655,14 @@ function tellPage() {
 }
 /** it is a long text: told when the hand has rested, or after three seconds of it */
 function pageSoon() {
-  if (!juce) return;
+  if (!app) return;
   if (pageTimer) clearTimeout(pageTimer); else pageSince = performance.now();
   pageTimer = setTimeout(tellPage, Math.max(0, Math.min(400, pageSince + 3000 - performance.now())));
 }
 /** the song that the host kept with GOT, the engine's: the page's own, with what the engine has done since; or null
  * @param {any} got @returns {Promise<any>} */
 async function pagesOwn(got) {
-  const text = juce && await invoke('getPageSong');
+  const text = app && await invoke('getPageSong');
   if (!text || text === 'null') return null;
   const original = M.openingText;
   M.openingText = text;
@@ -982,7 +982,7 @@ Object.defineProperty(M, 'monoMonitor', { get: () => monoMon, set: v => { monoMo
 // (the plugin keeps its own in the host's state)
 const PDC_KEY = 's88.pdc';
 let pdcOn = true;
-Object.defineProperty(M, 'pdc', { get: () => pdcOn, set: v => { pdcOn = !!v; call('settings', { pdc: pdcOn ? 1 : 0 }); try { if (!juce && typeof localStorage !== 'undefined') localStorage.setItem(PDC_KEY, pdcOn ? '1' : '0'); } catch (e) { /* kept for this run */ } } });
+Object.defineProperty(M, 'pdc', { get: () => pdcOn, set: v => { pdcOn = !!v; call('settings', { pdc: pdcOn ? 1 : 0 }); try { if (!app && typeof localStorage !== 'undefined') localStorage.setItem(PDC_KEY, pdcOn ? '1' : '0'); } catch (e) { /* kept for this run */ } } });
 // how far behind the transport what is heard is (the PDC's delay), in sixteenths: the picture waits for the sound
 M.lateSteps = () => { const p = M.status && M.status.mix && M.status.mix.pdc; return p && p.total > 0 ? p.total / M.stepSamples() : 0; };
 // where the song is as heard (the transport less the PDC's delay, not before 0): the position, the playheads
@@ -1572,8 +1572,8 @@ M.midiPorts = () => (web && web.midiPorts ? web.midiPorts() : { inputs: [], outp
 M.midiSetup = c => {
   const clock = (c.clock || []).reduce((m, on, p) => m | (on ? 1 << p : 0), 0), offsets = (c.offset || []).map(x => Math.round(+x || 0));
   if (web && web.midiSetup) return web.midiSetup(c); // (it tells the engine too)
-  if (juce && c.src != null) call('settings', { syncToHost: c.src === 1 ? 1 : 0 });
-  if (juce) return call('midiOut', { clock, offsets });
+  if (app && c.src != null) call('settings', { syncToHost: c.src === 1 ? 1 : 0 });
+  if (app) return call('midiOut', { clock, offsets });
   return call('midiOut', { clock, offsets, clockIn: c.src === 1 ? 1 : 0 }); // (the native machine: the engine reads MIDI clock in, 60.4)
 };
 M.midiClock = () => (web && web.midiClock ? web.midiClock() : M.status && /** @type {any} */ (M.status).clockIn || null);
@@ -1693,8 +1693,8 @@ const safeHostCall = async (/** @type {string} */ cmd, /** @type {any} */ arg, /
 /** @typedef {{ range?: string; from?: number; to?: number; fromBar?: number; toBar?: number; format?: string; rate?: number; tail?: number; mix?: boolean; stems?: boolean; bext?: boolean; stemsThroughMaster?: boolean }} HostExportAudioOpts */
 /** @type {Set<(ev: PluginHostEvent) => void>} */
 const pluginListeners = new Set();
-if (juce) {
-  juce.addEventListener('s88plugin', (/** @type {string | PluginHostEvent | null | undefined} */ raw) => {
+if (app) {
+  app.addEventListener('s88plugin', (/** @type {string | PluginHostEvent | null | undefined} */ raw) => {
     /** @type {PluginHostEvent | null} */
     let ev = null;
     if (typeof raw === 'string') { try { ev = JSON.parse(raw); } catch { return; } }
@@ -2019,8 +2019,8 @@ M.ready = (async () => {
   const B = window.S88Boot, native = !!(web && web.native);
   // the plugin's engine and the native machine's are there already (the host built them): attached when they answer
   // (the native machine's audio output is its own line, the Snd88's: src/machine/Stellate88.cpp)
-  if (juce || native) B.begin('engine', 'ENGINE');
-  if (juce) B.begin('audio', 'AUDIO OUT');
+  if (app || native) B.begin('engine', 'ENGINE');
+  if (app) B.begin('audio', 'AUDIO OUT');
   // A silent script borrows sample metadata only when the script asks.
   const data = typeof document !== 'undefined' && document.body?.dataset;
   const studio = data && (data.studio || data.script);
@@ -2040,7 +2040,7 @@ M.ready = (async () => {
   if (M.hosting) await stillHeld();
   if (studio) return M; // The studio supplies its own initial song and requested sound banks.
   // (the window was closed while something was looked at)
-  if (juce) await call('backToOwn');
+  if (app) await call('backToOwn');
   await fetchSong();
   await refreshSamples();
   M.libraryLoaded = true;
@@ -2055,12 +2055,12 @@ M.ready = (async () => {
   /** the engine's settings @param {any} settings */
   function heard(settings) {
     if (!settings || typeof settings !== 'object') throw new Error('the engine did not answer');
-    if (juce || native) B.done('engine', (juce ? 'PLUGIN, ' + String(settings.wrapper || 'HOST').toUpperCase() : 'NATIVE') + ', ATTACHED');
-    if (juce) B.done('audio', 'THE HOST' + (settings.sampleRate > 0 ? ', ' + (settings.sampleRate | 0) + ' HZ' : ''), { rate: settings.sampleRate | 0 });
+    if (app || native) B.done('engine', (app ? 'PLUGIN, ' + String(settings.wrapper || 'HOST').toUpperCase() : 'NATIVE') + ', ATTACHED');
+    if (app) B.done('audio', 'THE HOST' + (settings.sampleRate > 0 ? ', ' + (settings.sampleRate | 0) + ' HZ' : ''), { rate: settings.sampleRate | 0 });
     // the sound chips answered (the engine's settings): how many ISD-88s it holds, the DSP-88's effects, the MXA-88
     B.note('isd', 'ISD-88 x' + (settings.maxTracks || M.MAX_TRACKS), (M.OPTYPES.length - 1) + ' OPERATOR KINDS');
     // (a browser loads THE SINGERs' cards itself, and says how it went: web-backend.js)
-    if (juce || native) call('singer').then(r => {
+    if (app || native) call('singer').then(r => {
       if (!r?.cards) return;
       M.SINGERS.forEach((_,id) => {
         M.singerCards[id] = { state:r.cards.includes(id) ? 'in' : 'missing', why:'' };
@@ -2073,10 +2073,10 @@ M.ready = (async () => {
     if (settings.sampleRate) rate = settings.sampleRate;
     M.pluginSettings = settings;
     M.hosting = !!settings.hosting;
-    M.host.supportsParamTouch = !!juce && M.hosting;
+    M.host.supportsParamTouch = !!app && M.hosting;
     M.host.canExportAudio = !!settings.exportAudio;
     pdcOn = settings.pdc !== false;
-    try { if (!juce && typeof localStorage !== 'undefined' && localStorage.getItem(PDC_KEY) === '0') M.pdc = false; } catch (e) { /* on, as ever */ }
+    try { if (!app && typeof localStorage !== 'undefined' && localStorage.getItem(PDC_KEY) === '0') M.pdc = false; } catch (e) { /* on, as ever */ }
     if ((settings.songVersion | 0) < 5) B.fail('song', 'the engine reads songs of version ' + (settings.songVersion | 0) + ', the screen writes version 5', 'update the plugin');
   }
 })();

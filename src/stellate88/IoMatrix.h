@@ -1,5 +1,5 @@
 // Multi-bus Physical I/O Matrix, Direct Monitoring, Cue Mixes, External Hardware Insert
-// latency ping calibration, and MIDI/Clock/MPE routing descriptors (pure C++17, JUCE-free).
+// latency ping calibration, and MIDI/Clock/MPE routing descriptors (pure C++17).
 #pragma once
 #include "Json.h"
 #include "Pdc.h"

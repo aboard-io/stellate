@@ -68,7 +68,7 @@ function lesson() {
     for (const pkg of packages) {
       if (!pkg.lazy) for (const name of pkg.exports) delete root[name];
     }
-    delete root.__JUCE__;
+    delete root.__S88_APP__;
     document.body.dataset.studio = '1';
     // (its own commands wait until they are used, as the page's do: their text is the page's)
     await load('later.js');

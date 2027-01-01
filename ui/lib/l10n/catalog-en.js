@@ -13806,7 +13806,7 @@ plugins-freezing = Freezing…
 plugins-cancel = Cancel
 plugins-refreeze = Re-freeze
 plugins-frozen-stem-active-for-web-playback = Frozen stem active for Web playback
-plugins-host-native-clap-au-or-vst3 = Host native CLAP, AU, or VST3 plugins in an isolated sandbox
+plugins-host-native-clap-au-or-vst3 = Host CLAP plug-ins in an isolated sandbox
     worker, or freeze them for Web.
 plugins-hosted-plugins = Hosted Plugins
 plugins-i-o-patchbay = Inputs and outputs
@@ -13828,7 +13828,7 @@ plugins-plugin-reloaded = Plugin reloaded
 plugins-plugin-scan-complete = Plugin scan complete
 plugins-reload = Reload
 plugins-reload-failed = Reload failed
-plugins-scan-clap-au-vst3-folders = Scan CLAP / AU / VST3 folders…
+plugins-scan-clap-au-vst3-folders = Scan CLAP folders…
 plugins-search-parameters = Search parameters…
 plugins-state-crashed = Crashed — Reload
 plugins-state-declined = Silent — State declined

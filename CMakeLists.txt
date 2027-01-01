@@ -9,15 +9,10 @@ if(CCACHE_PROGRAM)
   set(CMAKE_CXX_COMPILER_LAUNCHER ${CCACHE_PROGRAM})
 endif()
 
-# Link-time optimisation for the plugins (JUCE's recommended flags): on for releases; a working build turns it off
-# (cmake -B build -DS88_LTO=OFF), because each plugin's link takes about 50 s with it and ccache cannot keep links
-option(S88_LTO "Link the plugins with link-time optimisation" ON)
-set(S88_LTO_FLAGS $<$<BOOL:${S88_LTO}>:juce::juce_recommended_lto_flags>)
-
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
-# Composable JUCE-free static libraries (downstream projects can link s88_dsp_core, s88_micro, or all of s88_engine)
+# Composable static libraries (downstream projects can link s88_dsp_core, s88_micro, or all of s88_engine)
 set(S88_DSP_CORE_SOURCES
   src/stellate88/Json.cpp src/stellate88/Eq.cpp src/stellate88/Filter.cpp src/stellate88/FilterLib.cpp
   src/stellate88/Reverb.cpp src/stellate88/Antialias.cpp src/stellate88/Converter.cpp
@@ -124,32 +119,13 @@ if(S88_FUZZ)
   include(tests/fuzz/fuzz.cmake)
   return()
 endif()
-include(FetchContent)
-# iPhone and iPad (cmake -G Xcode -DCMAKE_SYSTEM_NAME=iOS): the plugin as an app and an AUv3, nothing else (docs/IPHONE.md)
-if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
-  include(cmake/ios.cmake)
-  return()
-endif()
-
-# S88_PLUGINS=OFF: the engine and its tests alone, with no JUCE and nothing fetched (a Linux box or a
-# cloud session without the plugins' GUI libraries): cmake -B build -G Ninja -DS88_PLUGINS=OFF
-option(S88_MAC_VSTS "Build individual Mac plug-ins" OFF)
-option(S88_NATIVE_PLUGINS "Use the native plug-in shell" ON)
-set(studio_default ON)
-if(S88_MAC_VSTS AND S88_NATIVE_PLUGINS)
-  set(studio_default OFF)
-endif()
-option(S88_PLUGINS "Build the JUCE studio targets" ${studio_default})
-if(S88_PLUGINS)
-FetchContent_Declare(juce GIT_REPOSITORY https://github.com/juce-framework/JUCE.git GIT_TAG 9.0.6 GIT_SHALLOW TRUE)
-FetchContent_MakeAvailable(juce)
-endif() # S88_PLUGINS
+option(S88_MAC_VSTS "Build the Mac plug-ins" OFF)
 enable_testing()
 
 # =============================================================================
 # STELLATE 88: an imaginary 1986 groovebox (src/stellate88, ui/)
 # =============================================================================
-# The engine is plain C++17 with no JUCE, so it can run headless (and in WebAssembly).
+# The engine is plain C++17, so it can run headless (and in WebAssembly).
 find_package(Threads REQUIRED)
 # Composable sub-libraries (s88_dsp_core, s88_micro) expose standalone DSP primitives and the DSP-88 VM without Engine.h/Model.h.
 add_library(s88_dsp_core STATIC ${S88_DSP_CORE_SOURCES})
@@ -500,62 +476,6 @@ add_executable(s88measure tests/s88measure.cpp)
 target_link_libraries(s88measure PRIVATE s88_engine)
 target_compile_definitions(s88measure PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui")
 target_compile_options(s88measure PRIVATE -O2)
-
-if(S88_PLUGINS)
-# Exercise the actual host buffer separately from the JUCE-free RT contract.
-add_executable(s88pluginmidi tests/s88_plugin_midi.cpp)
-target_link_libraries(s88pluginmidi PRIVATE s88_engine juce::juce_audio_basics)
-target_compile_definitions(s88pluginmidi PRIVATE JUCE_USE_CURL=0)
-add_test(NAME s88pluginmidi COMMAND s88pluginmidi)
-
-# The plugin: the engine, MIDI from the host, host sync, nine stereo outputs, and the
-# screen (the pages of ui/, a folder in each bundle, shown in a WebBrowserComponent).
-juce_add_plugin(STELLATE88
-  COMPANY_NAME emuvst
-  PLUGIN_MANUFACTURER_CODE Emuv
-  PLUGIN_CODE S88a
-  IS_SYNTH TRUE
-  NEEDS_MIDI_INPUT TRUE
-  NEEDS_MIDI_OUTPUT TRUE # (section 60: the tracks' MIDI out and the clock, for the host to route)
-  NEEDS_WEB_BROWSER TRUE
-  FORMATS VST3 AU Standalone
-  MICROPHONE_PERMISSION_ENABLED TRUE # (the AUDIO track's recorder, section 44: the standalone app's input)
-  MICROPHONE_PERMISSION_TEXT "STELLATE 88 records audio from the input onto its AUDIO tracks."
-  PRODUCT_NAME "STELLATE 88")
-target_sources(STELLATE88 PRIVATE src/stellate88/Plugin.cpp src/host/ClapHost.cpp src/host/PluginHostManager.cpp third_party/mts-esp/libMTSClient.cpp) # (MTS-ESP's client, 0BSD)
-option(S88_HOSTING_DEFAULT "Enable native plug-in hosting and offline audio export by default" OFF)
-target_compile_definitions(STELLATE88 PUBLIC JUCE_WEB_BROWSER=1 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0 JUCE_PLUGINHOST_VST3=1 $<$<PLATFORM_ID:Darwin>:JUCE_PLUGINHOST_AU=1> S88_HAS_JUCE=1 S88_HOSTING_DEFAULT=$<BOOL:${S88_HOSTING_DEFAULT}>)
-target_link_libraries(STELLATE88 PRIVATE s88_engine juce::juce_audio_utils juce::juce_audio_formats juce::juce_gui_extra ${CMAKE_DL_LIBS}
-  PUBLIC juce::juce_recommended_config_flags ${S88_LTO_FLAGS} juce::juce_recommended_warning_flags)
-target_include_directories(STELLATE88 PRIVATE src/stellate88 third_party/mts-esp)
-if(TARGET STELLATE88_Standalone)
-  target_sources(STELLATE88_Standalone PRIVATE src/stellate88/AppInput.cpp)
-  if(APPLE)
-    target_sources(STELLATE88_Standalone PRIVATE src/stellate88/MacWake.mm)
-  endif()
-  add_dependencies(STELLATE88_Standalone s88-plugin-worker)
-  add_custom_command(TARGET STELLATE88_Standalone POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_BUNDLE_CONTENT_DIR:STELLATE88_Standalone>/Helpers/s88-plugin-host.app/Contents/MacOS"
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:s88-plugin-worker>" "$<TARGET_BUNDLE_CONTENT_DIR:STELLATE88_Standalone>/Helpers/s88-plugin-host.app/Contents/MacOS/s88-plugin-host"
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_SOURCE_DIR}/cmake/s88-plugin-host-Info.plist" "$<TARGET_BUNDLE_CONTENT_DIR:STELLATE88_Standalone>/Helpers/s88-plugin-host.app/Contents/Info.plist"
-    VERBATIM)
-endif()
-set_source_files_properties(third_party/mts-esp/libMTSClient.cpp PROPERTIES COMPILE_OPTIONS "-w") # (ODDSound's code as it comes: its warnings are not ours)
-
-# the standalone app opens the mix and every track's output on the device (34 channels: 1-2 the mix, 3-4 track 1, ...),
-# and two inputs (JUCE's settings mute them until the user turns them on)
-if(TARGET STELLATE88_Standalone)
-  target_compile_definitions(STELLATE88_Standalone PRIVATE "JucePlugin_PreferredChannelConfigurations={2,34}") # (the input: the AUDIO track's recorder)
-endif()
-
-# the pages, with the sounds and tables among them, into every bundle's Resources
-include(cmake/app-pages.cmake)
-foreach(fmt VST3 AU Standalone)
-  if(TARGET STELLATE88_${fmt})
-    s88_put_pages(STELLATE88_${fmt} "$<TARGET_BUNDLE_CONTENT_DIR:STELLATE88_${fmt}>/Resources/ui")
-  endif()
-endforeach()
-endif() # S88_PLUGINS
 
 # MXA-88 and DSP-88 rev B: the trim, the master, the reverbs and the REMIX, by the numbers
 add_executable(s88mix tests/s88mix.cpp)
@@ -1011,23 +931,11 @@ target_include_directories(s88_west_distributor PRIVATE ${CMAKE_SOURCE_DIR}/src/
 target_link_libraries(s88_west_distributor PRIVATE s88_yyjson s88_musl_math)
 add_test(NAME s88_west_distributor COMMAND s88_west_distributor)
 
-# Out-of-process plugin sandbox worker (built even with -DS88_PLUGINS=OFF) & native host test
+# Out-of-process plugin sandbox worker & native host test
 add_executable(s88-plugin-worker src/host/SandboxWorker.cpp src/host/ClapHost.cpp src/stellate88/Json.cpp)
 target_link_libraries(s88-plugin-worker PRIVATE s88_yyjson ${CMAKE_DL_LIBS} Threads::Threads)
 target_compile_features(s88-plugin-worker PRIVATE cxx_std_17)
 target_include_directories(s88-plugin-worker PRIVATE ${CMAKE_SOURCE_DIR}/src)
-if(S88_PLUGINS)
-  target_compile_definitions(s88-plugin-worker PRIVATE
-    S88_HAS_JUCE=1
-    JUCE_PLUGINHOST_VST3=1
-    $<$<PLATFORM_ID:Darwin>:JUCE_PLUGINHOST_AU=1>
-    JUCE_WEB_BROWSER=0
-    JUCE_USE_CURL=0
-    JUCE_VST3_CAN_REPLACE_VST2=0
-    JUCE_MODAL_LOOPS_PERMITTED=1
-    JUCE_STANDALONE_APPLICATION=1)
-  target_link_libraries(s88-plugin-worker PRIVATE juce::juce_audio_processors juce::juce_audio_utils juce::juce_gui_extra)
-endif()
 
 add_library(s88_host STATIC src/host/ClapHost.cpp src/host/PluginHostManager.cpp)
 target_compile_features(s88_host PUBLIC cxx_std_17)
@@ -1071,7 +979,7 @@ if(S88_MAC_VSTS)
   include(plugins/plugins.cmake)
 endif()
 
-# The instrument for the portable controller (tools/portable/), with no JUCE
+# The instrument for the portable controller (tools/portable/)
 option(S88_PORTABLE "Build the portable controller module and its stand-in host" OFF)
 if(S88_PORTABLE)
   include(tools/portable/portable.cmake)

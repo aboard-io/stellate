@@ -19,11 +19,6 @@ extern char** environ;
 #endif
 #endif
 
-#if defined(S88_HAS_JUCE) && S88_HAS_JUCE
-#include <juce_audio_devices/juce_audio_devices.h>
-#include <juce_audio_processors/juce_audio_processors.h>
-#include <juce_gui_extra/juce_gui_extra.h>
-#endif
 
 namespace fs = std::filesystem;
 
@@ -973,19 +968,10 @@ bool SandboxClientInstance::reload() {
 #endif // S88_HAS_POSIX_IPC
 
 // =============================================================================
-// JUCE Device Manager helper (VST3/AU plugins execute out-of-process via worker!)
-// =============================================================================
-struct PluginHostManager::JuceHostImpl {
-#if defined(S88_HAS_JUCE) && S88_HAS_JUCE
-    juce::AudioDeviceManager deviceManager;
-#endif
-};
-
-// =============================================================================
 // PluginHostManager
 // =============================================================================
 PluginHostManager::PluginHostManager()
-    : regPath(defaultRegistryPath()), juceImpl(std::make_unique<JuceHostImpl>()) {
+    : regPath(defaultRegistryPath()) {
     loadRegistry();
 }
 
@@ -1021,19 +1007,6 @@ std::vector<std::string> PluginHostManager::defaultClapDirectories() {
     dirs.push_back("/usr/local/lib/clap");
     if (const char* home = std::getenv("HOME"); home && home[0]) {
         dirs.push_back(std::string(home) + "/.clap");
-    }
-#endif
-    return dirs;
-}
-
-std::vector<std::string> PluginHostManager::defaultPluginDirectories() {
-    std::vector<std::string> dirs = defaultClapDirectories();
-#if defined(__APPLE__)
-    dirs.push_back("/Library/Audio/Plug-Ins/VST3");
-    dirs.push_back("/Library/Audio/Plug-Ins/Components");
-    if (const char* home = std::getenv("HOME"); home && home[0]) {
-        dirs.push_back(std::string(home) + "/Library/Audio/Plug-Ins/VST3");
-        dirs.push_back(std::string(home) + "/Library/Audio/Plug-Ins/Components");
     }
 #endif
     return dirs;
@@ -1359,7 +1332,7 @@ std::vector<PluginRegistryEntry> PluginHostManager::scanDirectories(const std::v
                                                                     const std::atomic<bool>* cancel) {
     const auto stopped = [cancel] { return cancel && cancel->load(std::memory_order_acquire); };
     std::vector<PluginRegistryEntry> found;
-    auto scanList = dirs.empty() ? defaultPluginDirectories() : dirs;
+    auto scanList = dirs.empty() ? defaultClapDirectories() : dirs;
     std::string wpath;
     std::vector<PluginRegistryEntry> cached;
     {
@@ -1401,7 +1374,7 @@ std::vector<PluginRegistryEntry> PluginHostManager::scanDirectories(const std::v
         for (; !ec && it != end && !stopped(); it.increment(ec)) {
             const auto& entry = *it;
             const std::string ext = entry.path().extension().string();
-            const bool isBundle = (ext == ".clap" || ext == ".vst3" || ext == ".component");
+            const bool isBundle = (ext == ".clap");
             if (isBundle || ext == ".app") it.disable_recursion_pending();
             if (!isBundle) continue;
             const std::string p = entry.path().string();
@@ -1426,7 +1399,7 @@ std::vector<PluginRegistryEntry> PluginHostManager::scanDirectories(const std::v
                     bl.spec.pluginId = p;
                     bl.spec.name = entry.path().stem().string();
                     bl.spec.bundlePath = p;
-                    bl.spec.format = ext == ".component" ? PluginFormat::AU : (ext == ".vst3" ? PluginFormat::VST3 : PluginFormat::CLAP);
+                    bl.spec.format = PluginFormat::CLAP;
                     bl.spec.state = PluginState::Crashed;
                     bl.blacklisted = true;
                     bl.reason = reason;
@@ -2027,19 +2000,6 @@ Json PluginHostManager::callBridge(const std::string& cmd, const Json& args, boo
     if (cmd == "io.devices") {
         Json out = Json::object();
         Json inputs = Json::array(), outputs = Json::array(), rates = Json::array(), buffers = Json::array();
-#if defined(S88_HAS_JUCE) && S88_HAS_JUCE
-        if (juceImpl) {
-            for (auto* type : juceImpl->deviceManager.getAvailableDeviceTypes()) {
-                type->scanForDevices();
-                for (const auto& nm : type->getDeviceNames(true)) {
-                    Json d = Json::object(); d.set("id", nm.toStdString()); d.set("name", nm.toStdString()); inputs.push(d);
-                }
-                for (const auto& nm : type->getDeviceNames(false)) {
-                    Json d = Json::object(); d.set("id", nm.toStdString()); d.set("name", nm.toStdString()); outputs.push(d);
-                }
-            }
-        }
-#endif
         for (int r : { 44100, 48000, 88200, 96000 }) rates.push(r);
         for (int b : { 64, 128, 256, 512, 1024 }) buffers.push(b);
         out.set("inputs", inputs);

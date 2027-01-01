@@ -57,7 +57,7 @@ async function page({ phone = false, song = null, title = '' } = {}) {
     localStorage: { getItem: (/** @type {string} */ k) => kept.get(k) ?? null, setItem: (/** @type {string} */ k, /** @type {string} */ v) => kept.set(k, String(v)), removeItem: (/** @type {string} */ k) => kept.delete(k) },
     location: { hash: '', search: '', href: '' }, navigator: { language: 'en', platform: '', userAgent: '' }, history: { replaceState: noop },
     URLSearchParams, URL, structuredClone, fetch: global.fetch, Blob, queueMicrotask, AbortController,
-    DOMRect: class { constructor(/** @type {[number,number,number,number]} */ ...a) { Object.assign(this, box(...a)); } }, __JUCE__: true });
+    DOMRect: class { constructor(/** @type {[number,number,number,number]} */ ...a) { Object.assign(this, box(...a)); } }, __S88_APP__: true });
   const g = deskGlass(more), W = g.win, Node = W.Node;
   /** @type {string[]} */ const faults = [];
   W.document.getElementsByClassName = c => g.root.querySelectorAll('.' + c);

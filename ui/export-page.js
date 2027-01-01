@@ -362,7 +362,7 @@ if (root.S88App) {
 
 /** @param {{ blob: Blob; name: string }} file */
 async function deliver({blob,name}) {
-  if (M.plugin || root.__JUCE__) return (await root.S88L.exportFile(name,new Uint8Array(await blob.arrayBuffer()),blob.type)).ok;
+  if (M.plugin || root.__S88_APP__) return (await root.S88L.exportFile(name,new Uint8Array(await blob.arrayBuffer()),blob.type)).ok;
   if (root.S88App?.renderOffline)
     return root.S88Host.download(name,new Uint8Array(await blob.arrayBuffer()),blob.type);
   save(blob,name);

@@ -1,5 +1,5 @@
 // One of our instruments as a sound generator for the portable controller under Schwung (docs/CONTROLS.md, step 3): the engine
-// with no JUCE and no JavaScript. What the instrument is comes in Baked.h (tools/portable/bake.mjs): its knobs, its presets' names
+// with no JavaScript. What the instrument is comes in Baked.h (tools/portable/bake.mjs): its knobs, its presets' names
 // and where each knob stands in each. The songs the engine plays are in bank.txt, beside the library.
 //
 // MIDI and parameter calls publish bounded messages. Only render touches the

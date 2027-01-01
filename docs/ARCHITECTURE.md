@@ -100,7 +100,7 @@ The browser collects what nothing points to any more. A page grows when somethin
 
 | Responsibility | Source | Check |
 | --- | --- | --- |
-| Devices, file access and playback | `ui/web-backend.js`, `ui/worklet.js`, `src/stellate88/Plugin.cpp` | Compare host output and timing |
+| Devices, file access and playback | `ui/web-backend.js`, `ui/worklet.js`, `plugins/Clap.cpp` | Compare host output and timing |
 | Rendering, scheduling and memory | `src/stellate88`, `src/vse88` | Native tests and WebAssembly renders |
 | DSP instruction metadata | `src/stellate88/Instructions.inc` | `node tools/instructions.mjs`, then native `s88micro` |
 | DSP compiler and verifier | `ui/os/core/micro.js`, `ui/os/core/spl-effect.js` | `node tests/micro.test.mjs`, `node tests/spl.test.mjs` |
@@ -114,7 +114,7 @@ Follow the [package boundaries](../ui/os/README.md). The application runs withou
 
 ## Standalone libraries & catalogs
 
-Reusable, zero-build pieces live under [ui/lib/](../ui/lib/index.html) (`surface`, `plain`, `audio-visuals`, `music`, `ops`) and are exposed via `package.json` `"exports"`. The full JS, OS-package, and JUCE-free C++ static library map (`s88_dsp_core`, `s88_micro`, `s88_engine`) is in [MODULES.md](../MODULES.md) and [llms.txt](../llms.txt). Check [open source credits](handbook/credits.md) before choosing a dependency.
+Reusable, zero-build pieces live under [ui/lib/](../ui/lib/index.html) (`surface`, `plain`, `audio-visuals`, `music`, `ops`) and are exposed via `package.json` `"exports"`. The full JS, OS-package, and C++ static library map (`s88_dsp_core`, `s88_micro`, `s88_engine`) is in [MODULES.md](../MODULES.md) and [llms.txt](../llms.txt). Check [open source credits](handbook/credits.md) before choosing a dependency.
 
 ## What to run after a change
 
@@ -142,7 +142,7 @@ A web build refuses an engine that is older than the page ([engine-now.mjs](../t
 The engine's own tests need CMake 3.22 and a C++20 compiler, and no plugin libraries:
 
 ```sh
-cmake -S . -B build/engine -DS88_PLUGINS=OFF -DCMAKE_BUILD_TYPE=Release
+cmake -S . -B build/engine -DCMAKE_BUILD_TYPE=Release
 cmake --build build/engine --target s88micro
 ctest --test-dir build/engine -R '^s88micro$' --output-on-failure
 ```

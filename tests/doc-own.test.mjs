@@ -34,19 +34,19 @@ const CALLS = {
 };
 let wholeFlag = -1;
 const events = new Map();
-const juce = {
+const app = {
   addEventListener: (name, f) => events.set(name, f),
   emitEvent(_, { params: [cmd, ...args], resultId }) {
     if (cmd === 'setSong' || cmd === 'replaceSong') wholeFlag = args[1];
     const result = CALLS[cmd]?.(...copy(args)) ?? null;
     if (['setSong', 'replaceSong', 'setValues', 'editSong', 'ownSong', 'backToOwn'].includes(cmd)) told.push([cmd, saved()?.tracks.length]);
-    setTimeout(() => events.get('__juce__complete')({ promiseId: resultId, result }));
+    setTimeout(() => events.get('s88complete')({ promiseId: resultId, result }));
   },
 };
 /** a page on it, which begins with SONG if the plug-in has none @param {any} [song] */
 async function page(song) {
   const ctx = { console, setTimeout, clearTimeout, setInterval, clearInterval, queueMicrotask, structuredClone, performance, TextEncoder, TextDecoder, atob, btoa,
-    fetch: async () => ({ ok: false, status: 404, json: async () => ({}), text: async () => '' }), __JUCE__: { backend: juce } };
+    fetch: async () => ({ ok: false, status: 404, json: async () => ({}), text: async () => '' }), __S88_APP__: { backend: app } };
   ctx.window = ctx.globalThis = ctx;
   vm.createContext(ctx);
   for (const f of [...files('engine').filter(f => f !== 'web-backend.js'), 'os/host/host.js', ...files('music'), ...files('doc'), 'stellate-85-voices.js', ...HOSTS]) {

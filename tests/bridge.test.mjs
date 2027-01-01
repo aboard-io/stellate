@@ -76,7 +76,7 @@ check(M.backend === 'web' && M.song.name === 'RIVER' && M.song.v === 5 && M.song
   const box = vm.createContext({ ...ctx, window: again });
   for (const f of ['model.js', 'bridge.js']) vm.runInContext(readFileSync(ui(f), 'utf8'), box, { filename: f });
   const opened = Reflect.get(again, 'S88');
-  opened.plugin = true; // (as under JUCE; the settings have not come yet)
+  opened.plugin = true; // (as in an app; the settings have not come yet)
   await opened.ready;
   check([...opened.pendingStateApproval || []].join() === 'sha256:w' && [...opened.declinedStateRefs || []].join() === 'sha256:n', 'opened again: held and declined plug-in states are known to the page');
 }

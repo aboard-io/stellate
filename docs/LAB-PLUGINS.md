@@ -45,7 +45,7 @@ From the repository root, with the project dependencies present, build the nativ
 cmake -S . -B build/labs -G Ninja -DCMAKE_BUILD_TYPE=Release -DS88_MAC_VSTS=ON \
   -DS88_PRODUCTS=fuzz-lab,filter-lab,limit-lab,freq-lab,delay-lab,verb-lab,mod-lab,pitch-lab,beat-lab,loop-lab
 cmake --build build/labs --target plugins clap-check lab-check au-check vst-check editor-check suite-check
-ctest --test-dir build/labs -R '^(clap_|insert_|plugin_editor|plugin_suite|plugin_au|plugin_vst|plugin_bundles|plugins_no_juce)' --output-on-failure
+ctest --test-dir build/labs -R '^(clap_|insert_|plugin_editor|plugin_suite|plugin_au|plugin_vst|plugin_bundles)' --output-on-failure
 node plugins/lab-page-check.mjs build/labs/plugin_data
 ```
 
