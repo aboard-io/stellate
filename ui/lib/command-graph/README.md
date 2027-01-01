@@ -54,12 +54,15 @@ const graph = explore([cart]);                  // { whole: true, states: 10, br
 
 | Export | Purpose |
 | --- | --- |
-| `createEngine`, `replay`, `part` | Run commands atomically with undo/redo, async effects, derived state, and deterministic log replay. `part()` infers TypeScript types directly from `state` and `input` schemas. |
-| `explore`, `fuzz`, `asItems` | Exhaustively visit reachable states (`explore`) or run seeded random fuzzing with minimal counterexample shrinking (`fuzz`). `asItems` converts a state graph into items for `zoom-atlas`. |
+| `createEngine`, `foretell`, `replay`, `part` | Run commands atomically with undo/redo, async effects, derived state, deterministic log replay, and pure speculative outcome preview (`engine.preview` / `foretell`). `part()` infers TypeScript types directly from `state` and `input` schemas. |
+| `explore`, `fuzz`, `sweep`, `asItems` | Exhaustively visit reachable states (`explore`), run seeded random fuzzing with minimal counterexample shrinking (`fuzz`), or sweep every reachable command via BFS and `needs()` chaining (`sweep`). `asItems` converts a state graph into items for `zoom-atlas`. |
+| `findPaths`, `goalPaths`, `matchGoals` | Compute shortest or k-shortest weighted simple paths over static directed Maps (`findPaths`), search a live engine for shortest command sequences reaching a Goal (`goalPaths`), and rank declared Goals by natural-language query (`matchGoals`). |
+| `components`, `measure` | Measure structural Map health: iterative Tarjan strongly connected components, cyclomatic complexity, unreachable/unfinishable vertices, dead ends, cycles, bridges, DAG depth, and actor handoffs. |
+| `checkTrace`, `auditTrace` | Evaluate temporal trace invariants (`before`, `never`, `within`, `eventually`) over ordered histories or directly inside `explore()` and `fuzz()` via the `trace` option. |
 | `createHelp`, `vouch` | Search commands (`find`), inspect arguments and prerequisites (`about`), compute prerequisite paths (`way`), suggest valid next actions (`next`), and summarize session friction (`friction`). `vouch` verifies help metadata across reachable states. |
 | `createHand` | Model pointer actions (hover, press, double-press, drag, context-press, scroll, pinch) on named surfaces using domain coordinates rather than raw pixels. Works identically in Node and in the browser. |
 | `rehearse`, `compare`, `sheet` | Run tasks against a fresh application stage with simulated or LLM players, compare effort and pass/fail regressions across changes, and generate a public command reference sheet. |
-| `createCommandMap`, `selectCommands`, `compileMap`, `createPreview` | Project public commands into frozen JSON controls, scope them into Views, compile stable View plans, and manage cancellable latest-wins async previews. |
+| `createCommandMap`, `roleAllowed`, `selectCommands`, `compileMap`, `createPreview` | Project public commands into frozen JSON controls with optional `actor` role scoping, scope them into Views, compile stable View plans, and manage cancellable latest-wins async previews. |
 | `tour`, `follow`, `pairs` | Generate minimal gesture tours covering every state transition of a control (`tour`), execute them (`follow`), and compute pairwise condition coverage (`pairs`). |
 | `stroll`, `acts` | Run seeded random walks against a live application (Playwright, server, or async program), checking invariants after each step and shrinking failures. |
 | `clashes`, `keyOf`, `keyName` | Normalize keyboard events, format human-readable shortcut names, and detect conflicting shortcuts minus documented exceptions. |

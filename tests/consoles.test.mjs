@@ -26,6 +26,20 @@ assert(P.wrong({ name: 'x', parts: [{ for: ['LEAD'], wet: { barn: -9 } }] }).len
     t.patterns[0].notes = [{ s: 0, n: 64, l: 4, v: 100, ...(w && { w }) }]; return P.plan(s, s, K, 100, null, null, { mics }).ops.find(o => o.path.join() === 'tracks,3,sends').value[0]; };
   assert(Math.abs(20 * Math.log10(wet(6, 'song') / wet(6)) + 8) < .3); assert.equal(wet(5, 'song'), wet(6)); }
 
+// A console may replace unaddressed devices, but moving an automated one
+// leaves its pattern or patch addressing another effect (or an empty slot).
+{
+  const song=clone(M.song), track=song.tracks[1];
+  track.inserts=[M.insert({type:'LIMITLAB'}),M.insert({type:'FUZZLAB'}),M.insert({type:'FILTERLAB'})];
+  Object.assign(track,M.gridOf(track));
+  track.patterns[0].lanes=[{dst:'INSERT 3 MIX',vals:[0,127]}];
+  track.patch.mod=[{dst:'INSERT 2 P1',src:1,amt:50}];
+  const desk=Ks.find(k=>k.name==='Chamber');
+  const {ops}=P.plan(song,song,desk,100,null,null,{mics});
+  const mixed=window.S88Ops.applyAll(song,ops);
+  assert.deepEqual(mixed.tracks[1].inserts.slice(1).map(x=>x.type),['FUZZLAB','FILTERLAB']);
+  assert.deepEqual(P.before(mixed).tracks[1].inserts,track.inserts);
+}
 const start = plain(M.song);
 for (const K of Ks) {
   const n = Doc.history.length; await C.exec('mix.console', { value: K.name });

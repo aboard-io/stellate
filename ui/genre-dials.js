@@ -102,9 +102,14 @@ D('dropouts', 'BAND', 'Two bars at a time without the drums, the bass or the cho
   const l = [];
   for (const m of [DRUMS, BASS, CHORDS]) for (let b = 2; b + 1 < c.total; b += 2) if (heard(c, m, b)) l.push([m, b]);
   for (const [m, b] of some(c, v * 0.6, l, x => x.join(' '))) {
-    // A player explicitly opening its filter must still have notes to play.
-    const opening = i => at(c, i).s.own?.opens?.includes(['drums', 'bass', 'chords'][m]);
-    if (opening(b) || opening(b+1)) continue;
+    // Keep a section's explicitly staged part playing when its filter is
+    // switched off. Returning the sweep to Auto releases it to dropouts.
+    const seat = ['drums', 'bass', 'chords'][m];
+    const staged = i => {
+      const own = at(c, i).s.own;
+      return own?.opens?.includes(seat) || own?.sweepBars?.[seat] === -1;
+    };
+    if (staged(b) || staged(b+1)) continue;
     if ([0, 1, 2, 3].some(q => q !== m && heard(c, q, b))) { c.bars[m][b] = []; c.bars[m][b + 1] = []; }
   }
 } });

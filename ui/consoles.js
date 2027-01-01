@@ -153,6 +153,25 @@ const eqPart = (a, b, t) => { // (a band that did nothing takes the other's plac
   o.cut = x.cut > 0 && b.cut > 0 ? r1(x.cut + (b.cut - x.cut) * t) : t >= 0.5 ? b.cut : x.cut; return o;
 };
 const OWNS = ['LIMITLAB', 'FUZZLAB'];
+// The console can replace processors, but the score addresses automated
+// devices by slot, independently of their cells in the effects grid.
+function automatedInserts(tr) {
+  const fixed = new Set();
+  const pin = route => {
+    const match = /^INSERT (\d+) /.exec(route?.dst);
+    const device = match && tr.inserts?.[Number(match[1]) - 1];
+    if (device && device.type !== 'OFF') fixed.add(device);
+  };
+  for (const p of tr.patterns || []) (p?.lanes || []).forEach(pin);
+  (tr.patch?.mod || []).forEach(pin);
+  return fixed;
+}
+function keepSlots(previous, list, fixed) {
+  if (!fixed.size) return list;
+  const free = list.filter(device => !fixed.has(device));
+  const slots = previous.slice(0, previous.findLastIndex(device => fixed.has(device)) + 1);
+  return slots.map(device => fixed.has(device) ? device : free.shift() || M.insert()).concat(free);
+}
 const side = p => !p ? 'in the middle' : (Math.abs(p) >= 75 ? 'far ' : Math.abs(p) < 30 ? 'a little ' : '') + (p < 0 ? 'left' : 'right');
 /**
  * a console on a song. song: what before() gave; rep: SMART MIX's report on it (none: roles guessed, levels by place alone);
@@ -174,8 +193,8 @@ function plan(now, song, K, amount, rep, heard, more) {
   // the desk's tools for a part: what the song had of them goes as the console comes in, and the console's come in as it goes on.
   // Then how loud the part is with them on, and at a compressor (`dry`)
   const chain = x => {
-    const { tr, p } = x, had = (tr.inserts || []).filter(q => q && q.type !== 'OFF'), keep = K.bare ? had : had.filter(q => !OWNS.includes(q.type) || q.band === 'air' || (q.key != null && q.key >= 0)), said = [];
-    x.keep = keep; x.olds = had.filter(q => !keep.includes(q)); x.room = Math.max(0, 3 - keep.length); x.mine = []; x.tools = said;
+    const { tr, p } = x, fixed = automatedInserts(tr), had = (tr.inserts || []).filter(q => q && q.type !== 'OFF'), keep = K.bare ? had : had.filter(q => fixed.has(q) || !OWNS.includes(q.type) || q.band === 'air' || (q.key != null && q.key >= 0)), said = [];
+    x.fixed = fixed; x.keep = keep; x.olds = had.filter(q => !keep.includes(q)); x.room = Math.max(0, 3 - keep.length); x.mine = []; x.tools = said;
     // (a kit: the loudest drum it plays stays where the kit was asked for, and the others come down)
     const kit = tr.mode === 3 && tr.kit, its = kit && K.pads ? [...hits(tr).keys()].map(i => K.pads[padIs((kit[i] || {}).name)]).filter(Boolean) : [];
     x.front = its.length ? Math.max(...its.map(q => q.level || 0)) : 0;
@@ -184,6 +203,8 @@ function plan(now, song, K, amount, rep, heard, more) {
     x.dry = loud(keep) - dB((tr.level ?? 80) / 100);
     if (p.squeeze) { x.mine.push(squeeze(p.squeeze, x.dry)); said.push((p.squeeze.ratio >= 6 ? 'held hard, ' : 'held, ') + p.squeeze.ratio + ' to 1' + ((p.squeeze.mix ?? 100) < 100 ? ', mixed with itself' : '')); }
     for (const q of p.inserts || []) { x.mine.push(fresh(q)); if (q.say) said.push(q.say); }
+    // A processor with its own automation already occupies that job.
+    if (fixed.size) x.mine = x.mine.filter(q => !keep.some(device => fixed.has(device) && device.type === q.type));
     x.heard = loud(keep.concat(x.mine.slice(0, x.room)));
   };
   // where each part should stand, and how far its fader has to go. All of it then moves together, so that no fader is over 95
@@ -212,7 +233,7 @@ function plan(now, song, K, amount, rep, heard, more) {
     for (const [k, w] of [['low', 'bottom'], ['mid', 'middle'], ['high', 'top']]) if (p.eq && p.eq[k] && Math.abs(p.eq[k][0]) >= 1.5) said.push((p.eq[k][0] > 0 ? 'more ' : 'less ') + w);
     said.push(...x.tools);
     if (t > 0) set.inserts = keep.concat(mine.slice(0, room).map(q => { const o = olds.find(z => z.type === q.type); return o ? Object.assign({}, q, { p: mixIn(o.p.slice(0, q.p.length), q.p, t), mix: r1(o.mix + (q.mix - o.mix) * t) }) : Object.assign({}, q, { mix: r1(q.mix * t) }); }), t < 0.5 ? olds.filter(z => !mine.some(q => q.type === z.type)).slice(0, Math.max(0, room - mine.length)) : []);
-    if (set.inserts) Object.assign(set,M.gridOf(tr,set.inserts));
+    if (set.inserts) Object.assign(set,M.gridOf(tr,keepSlots(tr.inserts,set.inserts,x.fixed)));
     // the rooms: how loud each comes back against the part itself (its own rooms and no others: a console is its rooms too)
     const wet = Object.assign({}, p.wet || {}); if (x.sit && hall) wet[hall.name] = back(x); if (x.yours.room) for (const k in wet) wet[k] += x.yours.room;
     const much = s => wet[s.name] == null ? 0 : r1(clamp(100 * amp(wet[s.name] - s.db), 0, 100));

@@ -106,9 +106,93 @@
 .gs-editor .gs-jumps small { white-space:normal; overflow:auto; max-height:4.5em }
 .gs-editor .gs-jumps svg { flex-shrink:0 }
 
-/* One view at a time: the trail above already names it and leads out. */
+/* One view at a time. */
 .gs-atlas:not(:has(.za-f:not(.bare) ~ .za-f:not(.bare))) .za-h { display:none }
-.gs-editor header strong, .gs-editor header br { display:none }
+.gs-editor header strong { font-size:var(--said) }
 @media (max-width:640px) {
   .gs-bank button, .gs-chords button { flex:1 1 calc(50% - var(--mod)); max-width:none }
+}
+
+/* Contour. Every column shares its centre with the corresponding axis
+   in the score-independent SVG coordinate space. */
+.gs-editor :is(article,.gs-explore)[hidden] { display:none }
+.gs-editor .gs-pages, .gs-pan { overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin }
+.gs-pages { display:flex; align-items:stretch; gap:var(--mod); padding-inline:var(--mod); border-bottom:1px solid var(--pl-line) }
+.gs-editor .gs-pages button, .gs-editor .gs-chart button {
+  font:inherit; font-size:var(--said); font-weight:bold; text-align:left; color:var(--pl-soft);
+  appearance:none; background:transparent; border:0; border-radius:0; box-shadow:none; white-space:nowrap;
+  min-width:0; min-height:0; padding:0 var(--mod)
+}
+.gs-editor .gs-pages button { height:var(--unit); flex:none; border-bottom:3px solid transparent }
+.gs-editor .gs-pages button[aria-pressed=true] { color:var(--gs-accent,var(--pl-active-ink)); border-color:currentColor }
+.gs-editor :is(.gs-pages,.gs-chart) button:hover { background:var(--pl-active); color:var(--pl-active-ink) }
+.gs-instrument, .gs-song { padding:calc(2 * var(--mod)); margin-block:calc(2 * var(--mod)); border-radius:12px; background:var(--pl-face); box-shadow:var(--pl-lift) }
+.gs-caption, .gs-shape-actions, .gs-explain { display:flex; align-items:center; flex-wrap:wrap; gap:var(--mod) }
+.gs-caption, .gs-explain { justify-content:space-between }
+.gs-instrument { --sea:#087873; --pin:#c05524 }
+.gs-instrument h3 { color:var(--sea); margin:0 }
+.gs-plot { min-width:calc(var(--axes) * 90px); padding-block:calc(2 * var(--mod)) var(--mod) }
+.gs-families, .gs-surface, .gs-labels { display:grid; grid-template-columns:repeat(var(--axes),minmax(0,1fr)); text-align:center }
+.gs-plot [data-color] { --tone:var(--sea); color:var(--tone) }
+.gs-plot [data-color=LOW] { --tone:#15677e }
+.gs-plot [data-color=DRUMS] { --tone:#a44217 }
+.gs-plot [data-color=SOUND] { --tone:#265bb0 }
+.gs-plot [data-color=TUNE] { --tone:#6b449d }
+.gs-plot [data-color=CHORDS] { --tone:#226947 }
+.gs-plot [data-color=TIME] { --tone:#913661 }
+.gs-plot [data-color=LOUDNESS] { --tone:#604bac }
+.gs-families > div { display:flex; align-items:center; margin:0 2px; border-bottom:2px solid; font-size:var(--said); background:color-mix(in srgb,currentColor 7%,transparent) }
+.gs-families b { flex:1; min-width:0; overflow-wrap:anywhere; padding-block:6px; cursor:ns-resize; user-select:none; touch-action:none }
+.gs-editor .gs-families button { min-width:28px; min-height:28px; padding:0; border:0; border-radius:0; background:transparent; color:inherit; font-size:18px; box-shadow:none }
+.gs-editor .gs-families button:hover { background:color-mix(in srgb,currentColor 12%,transparent) }
+.gs-surface {
+  position:relative; height:clamp(150px,23vh,310px); margin:18px 0 14px; touch-action:none; user-select:none; cursor:crosshair;
+  background:linear-gradient(to bottom,var(--pl-line) 1px,transparent 1px) 0 0 / 100% 25%;
+  box-shadow:0 1px var(--pl-line)
+}
+.gs-surface svg { pointer-events:none; position:absolute; inset:0; width:100%; height:100%; overflow:visible }
+.gs-surface path { fill:none; vector-effect:non-scaling-stroke; stroke:var(--sea) }
+.gs-surface .gs-wash { fill:var(--sea); stroke:none; opacity:.085 }
+.gs-surface .gs-thread { opacity:.21; stroke-width:1 }
+.gs-surface .gs-ghost { stroke:var(--pin); stroke-width:2; stroke-dasharray:6 5 }
+.gs-surface .gs-crest { stroke-width:3 }
+.gs-point { position:relative; background:linear-gradient(color-mix(in srgb,currentColor 26%,transparent) 100%,transparent) center / 1px 100% no-repeat }
+.gs-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+.gs-point i, .gs-point span { position:absolute; bottom:var(--neutral); left:50%; transform:translate(-50%,50%); width:14px; height:2px; background:currentColor }
+.gs-point span { bottom:var(--height); width:16px; height:16px; border:3px solid white; border-radius:50%; box-shadow:0 0 0 2px,0 2px 5px #16324e55; cursor:ns-resize }
+.gs-point.gs-reading span { box-shadow:0 0 0 2px,0 0 0 8px color-mix(in srgb,currentColor 15%,transparent) }
+.gs-point:focus-visible { outline:2px solid currentColor; outline-offset:-2px }
+.gs-labels b { display:block; font-size:var(--said); overflow-wrap:anywhere; color:var(--pl-ink) }
+.gs-labels output { font-size:1.25em; font-weight:bold; font-variant-numeric:tabular-nums }
+.gs-explain { border-top:1px solid var(--pl-line); padding-top:var(--mod); font-size:var(--said) }
+.gs-editor .gs-explain output, .gs-editor .gs-impact { white-space:normal; overflow-wrap:anywhere; font-weight:normal }
+.gs-explain b { margin-right:var(--mod); color:var(--sea) }
+.gs-explain small::before { content:""; display:inline-block; width:22px; border-top:2px dashed var(--pin); margin-right:6px; vertical-align:middle }
+.gs-chart { display:flex; width:max-content; min-width:100%; --row:26px }
+.gs-names { display:grid; position:sticky; left:0; z-index:1; background:var(--pl-face); flex:0 0 auto; max-width:min(30vw,180px); padding-right:var(--mod) }
+.gs-score { position:relative; display:grid; flex:1; width:0; min-width:calc(9px * var(--bars)); grid-template-columns:repeat(var(--bars),minmax(0,1fr)) }
+.gs-names, .gs-score { grid-auto-rows:var(--row); align-items:stretch; row-gap:2px }
+.gs-editor .gs-chart button, .gs-names b { overflow:hidden; text-overflow:ellipsis; font-size:12px; height:100%; line-height:var(--row); display:block }
+.gs-editor .gs-names button { color:var(--gs-accent,var(--pl-ink)); padding-left:0 }
+.gs-editor .gs-score button { border-inline-start:1px solid var(--pl-tick); background:var(--pl-well); color:var(--pl-ink) }
+.gs-score button small { margin-right:5px }
+.gs-staff { grid-column:1/-1; display:flex; color:var(--gs-accent,#586785); background:var(--pl-paper) }
+.gs-staff span { flex:1; display:flex; align-items:center; box-shadow:inset 1px 0 var(--pl-line) }
+.gs-staff span[data-entry] { box-shadow:inset 1px 0 var(--pl-tick) }
+.gs-staff i { width:100%; margin:0 1px; background:currentColor; opacity:.8; border-radius:2px }
+.gs-editor .gs-score .gs-changed { background:#ffda88; border-bottom:3px solid #db7300 }
+.gs-needle { position:absolute; inset-block:0; width:2px; background:#d42c18; pointer-events:none }
+
+.gs-legend::before { content:""; display:inline-block; width:12px; height:8px; margin-right:6px; background:#ffda88; border-bottom:3px solid #db7300 }
+@media (max-width:640px) {
+  .gs-instrument, .gs-song { padding:var(--mod); margin-block:var(--mod) }
+  .gs-plot { min-width:calc(var(--axes) * 64px) }
+  .gs-labels b, .gs-families b { font-size:11px; overflow-wrap:anywhere }
+  .gs-labels output { font-size:var(--said) }
+  .gs-editor .gs-shape-actions button { min-height:34px; padding-inline:5px; font-size:12px }
+  .gs-shape-actions { gap:3px }
+  .gs-editor .gs-monitor { align-items:center }
+  .gs-editor .gs-shape-actions { width:100%; flex-wrap:nowrap; overflow-x:auto }
+  .gs-editor .gs-pages button { padding-inline:4px }
+  .gs-editor .gs-surface { height:165px }
 }

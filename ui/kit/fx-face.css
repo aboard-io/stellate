@@ -239,7 +239,9 @@
 .lab-mix-io[data-off="1"] { color:#aa4100 }
 .lab-flow > .lab-main-mix > .rg { grid-column:auto }
 .lab-flow > .lab-main-mix > .rg b { display:block; padding-inline:6px }
-.lab-path-delay { grid-template-columns:repeat(4,minmax(0,1fr)) }
+.lab-path-delay { grid-template-columns:repeat(5,minmax(0,1fr)); grid-template-rows:auto }
+.lab-path-delay > .lab-column { grid-row:auto }
+.lab-path-delay .lab-mix-head { flex-wrap:wrap; gap:2px 6px; white-space:normal }
 .lab-path-filter { grid-template-columns:27fr 52fr 21fr }
 .lab-path-drive { grid-template-columns:27fr 49fr 24fr }
 .lab-path-beat { grid-template-columns:28fr 42fr 30fr }
@@ -584,11 +586,11 @@
 .lab-block[data-section] [aria-pressed=true] .lab-tile { background:var(--tile); color:white }
 .lab-block[data-section] .lab-keys::before { content:attr(aria-label); grid-column:1/-1; color:#4c5e66; font-weight:650; font-size:12px; line-height:18px; margin-top:4px }
 .lab-option-name { font-size:12px; line-height:14px; font-weight:600; white-space:normal; overflow-wrap:anywhere }
-.lab-named.lab-row,.lab-path-delay .lab-input > .lab-row:not(.lab-named) { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.lab-named.lab-row,.lab-path-delay .lab-patterns > .lab-row { grid-template-columns:repeat(2,minmax(0,1fr)) }
 .lab-named.lab-options-channel { grid-template-columns:repeat(3,minmax(0,1fr)) }
 .pl .ff-lab .lab-options-channel .lab-sign { display:none }
-.lab-path-delay .lab-input > .lab-row:not(.lab-named):has(>:nth-child(3):last-child) { grid-template-columns:repeat(3,minmax(0,1fr)) }
-.pl .ff-lab .lab-input > .lab-row:not(.lab-named) .lab-btn:has(.lab-option-name) { flex-direction:column; gap:1px; min-height:38px }
+.lab-path-delay .lab-patterns > .lab-row:has(>:nth-child(3):last-child) { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.pl .ff-lab :is(.lab-input,.lab-patterns) > .lab-row:not(.lab-named) .lab-btn:has(.lab-option-name) { flex-direction:column; gap:1px; min-height:38px }
 .lab-path-delay .lab-block > * { grid-column:1/-1 }
 
 .lab-path-delay .lab-pair { grid-template-columns:minmax(0,1fr) }
@@ -622,6 +624,32 @@
   .ff-lab .lab [data-section] .rg .rg-pic { display:none }
 }
 .lab-path-delay .lab-loop > .lab-btn { gap:5px }
+.lab-path-delay .lab-patterns { --ink:#784ac2 }
+@container board (min-width:960px) {
+  /* Share the available height with Send instead of sizing the plot from the entire face. */
+  .ff-lab.inside .lab:has(.lab-path-delay):has(> .lg-send) { grid-template-rows:minmax(222px,1fr) auto }
+  .ff-lab.inside .lab:has(.lab-path-delay) .lab-view { height:auto; align-self:stretch; min-height:222px }
+  .lab-path-delay .lab-block { --button:clamp(28px,5cqh,42px); --line-h:clamp(32px,5.5cqh,45px) }
+}
+@container face (min-width:960px) and (max-height:570px) {
+  .lab-path-delay .lab-block[data-section] { padding:5px; gap:3px }
+  .lab-path-delay .lab-block[data-section]::before { margin:0; font-size:14px; line-height:18px }
+  .lab-path-delay .lab-subhead { margin-top:1px; line-height:15px }
+  .lab-path-delay .lab-pair { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .ff-lab .lab-path-delay .lab-pair .rg { padding-block:0 3px; height:37px; flex-direction:column; justify-content:center; gap:1px }
+  .ff-lab .lab-path-delay .lab-pair .rg .rg-pic { display:none }
+  .ff-lab .lab-path-delay .lab-pair .rg :is(b,output) { flex:none; display:block; padding:0; font-size:12px }
+  .lab-path-delay .lab-taps { gap:3px }
+  .pl .ff-lab .lab-path-delay .lab-taps button { height:clamp(27px,7cqh,34px) }
+  @container column (min-width:200px) {
+    .lab-path-delay .lab-bank:not(:has(details[open])) { grid-template-columns:2fr 3fr; align-items:center }
+    .lab-path-delay .lab-bank:not(:has(details[open])) > :is(.lab-subhead:has(+ details),details) { grid-column:auto }
+  }
+}
+@container column (min-width:200px) {
+  .lab-path-delay .lab-options-delay-kind { grid-template-columns:repeat(4,minmax(0,1fr)) }
+  .pl .ff-lab .lab-path-delay .lab-options-delay-kind .lab-sign { display:none }
+}
 
 /* The signal path stays in three columns. Keep each bank's choices aligned. */
 .lab-flow:not(.lab-path-delay,.lab-path-loop) { grid-template-columns:27fr 46fr 27fr }

@@ -283,8 +283,18 @@ window.S88CommandGraph = (function(exports) {
 		}, value, field.name);
 		return wrong({ type: field.kind === "text" ? "string" : "boolean" }, value, field.name);
 	}
+	/** Check whether an actor's role(s) may access a command declaring `roles`.
+	* Commands without `roles` (or empty `roles`) are unrestricted. Passing no `actor` applies no filter.
+	* A wildcard actor `'*'` matches any role.
+	* @param {readonly string[] | undefined} roles @param {string | readonly string[] | undefined} actor @returns {boolean} */
+	function roleAllowed(roles, actor) {
+		if (!roles?.length || actor === void 0) return true;
+		const held = typeof actor === "string" ? [actor] : actor;
+		if (held.includes("*")) return true;
+		return roles.some((r) => held.includes(r));
+	}
 	/** @param {CommandMapSource} source @param {CommandMapOptions} [options] @returns {CommandMap} */
-	function createCommandMap(source, { placements } = {}) {
+	function createCommandMap(source, { placements, actor } = {}) {
 		/** @param {string} [only] */
 		function current(only) {
 			const commands = source.registry.commands;
@@ -299,6 +309,7 @@ window.S88CommandGraph = (function(exports) {
 				if (!e || e.command.touch === "inner") return [];
 				if (!p.key || seen.has(p.key)) throw Error("Expected a unique placement key, got " + p.key);
 				seen.add(p.key);
+				if (!roleAllowed(e.command.roles, actor)) return [];
 				if (only !== void 0 && p.key !== only) return [];
 				const scalar = single(e.command.input);
 				const bind = p.bind || {}, fields = p.fields ?? source.fields?.(e.id, bind) ?? fieldsOf(e.command.input, bind);
@@ -311,6 +322,7 @@ window.S88CommandGraph = (function(exports) {
 					fields,
 					label: p.label ?? e.command.label ?? e.command.doc,
 					tip: p.tip ?? e.command.doc,
+					...e.command.roles?.length ? { roles: [...e.command.roles] } : {},
 					...p.meta === void 0 ? {} : { meta: p.meta }
 				};
 				/** @param {JsonObject} values */
@@ -464,6 +476,346 @@ window.S88CommandGraph = (function(exports) {
 			settled: () => tail
 		};
 	}
+	// ui/lib/command-graph/clusters.js
+	/** @typedef {{ id: string }} ClusterVertex */
+	/** @typedef {{ from: string, to: string, weight?: number }} ClusterEdge */
+	/** @typedef {{ id: number, vertices: string[], internalEdges: number, externalEdges: number }} Cluster */
+	/** @typedef {{ clusters: Cluster[], membership: Record<string, number>, cutEdges: number, totalEdges: number, modularity: number }} ClusterResult */
+	/**
+	* Find weakly connected components of an undirected/directed graph.
+	* @param {readonly (string | ClusterVertex)[]} vertices
+	* @param {readonly ClusterEdge[]} edges
+	* @returns {string[][]}
+	*/
+	function connectedComponents(vertices, edges) {
+		const ids = vertices.map((v) => typeof v === "string" ? v : v.id);
+		/** @type {Map<string, string[]>} */ const adj = new Map(ids.map((id) => [id, []]));
+		for (const e of edges) {
+			if (!adj.has(e.from) || !adj.has(e.to)) continue;
+			adj.get(e.from)?.push(e.to);
+			adj.get(e.to)?.push(e.from);
+		}
+		/** @type {Set<string>} */ const seen = /* @__PURE__ */ new Set();
+		/** @type {string[][]} */ const groups = [];
+		for (const id of ids) {
+			if (seen.has(id)) continue;
+			/** @type {string[]} */ const comp = [];
+			const stack = [id];
+			seen.add(id);
+			while (stack.length > 0) {
+				const cur = stack.pop();
+				comp.push(cur);
+				for (const next of adj.get(cur) ?? []) if (!seen.has(next)) {
+					seen.add(next);
+					stack.push(next);
+				}
+			}
+			comp.sort();
+			groups.push(comp);
+		}
+		groups.sort((a, b) => (a[0] ?? "").localeCompare(b[0] ?? ""));
+		return groups;
+	}
+	/**
+	* Cluster a Map deterministically using weighted label propagation (zero random seed, reproducible output).
+	* @param {readonly (string | ClusterVertex)[]} vertices
+	* @param {readonly ClusterEdge[]} edges
+	* @param {{ maxIterations?: number }} [opts]
+	* @returns {ClusterResult}
+	*/
+	function clusterMap(vertices, edges, opts = {}) {
+		const maxIterations = opts.maxIterations ?? 20;
+		const ids = [...new Set(vertices.map((v) => typeof v === "string" ? v : v.id))].sort();
+		/** @type {Map<string, Map<string, number>>} */ const adj = new Map(ids.map((id) => [id, /* @__PURE__ */ new Map()]));
+		let totalWeight = 0;
+		let totalEdges = 0;
+		for (const e of edges) {
+			if (e.from === e.to || !adj.has(e.from) || !adj.has(e.to)) continue;
+			const w = e.weight ?? 1;
+			const a = adj.get(e.from);
+			const b = adj.get(e.to);
+			a.set(e.to, (a.get(e.to) ?? 0) + w);
+			b.set(e.from, (b.get(e.from) ?? 0) + w);
+			totalWeight += w;
+			totalEdges++;
+		}
+		/** @type {Map<string, string>} */ const label = new Map(ids.map((id) => [id, id]));
+		for (let iter = 0; iter < maxIterations; iter++) {
+			let changed = false;
+			for (const id of ids) {
+				const nbrs = adj.get(id);
+				if (!nbrs || nbrs.size === 0) continue;
+				/** @type {Map<string, number>} */ const score = /* @__PURE__ */ new Map();
+				for (const [n, w] of nbrs) {
+					const l = label.get(n);
+					score.set(l, (score.get(l) ?? 0) + w);
+				}
+				let bestLabel = label.get(id);
+				let bestScore = -1;
+				for (const [l, s] of score) if (s > bestScore || s === bestScore && l.localeCompare(bestLabel) < 0) {
+					bestScore = s;
+					bestLabel = l;
+				}
+				if (bestLabel !== label.get(id)) {
+					label.set(id, bestLabel);
+					changed = true;
+				}
+			}
+			if (!changed) break;
+		}
+		/** @type {Map<string, string[]>} */ const byRaw = /* @__PURE__ */ new Map();
+		for (const id of ids) {
+			const l = label.get(id);
+			const list = byRaw.get(l);
+			if (list) list.push(id);
+			else byRaw.set(l, [id]);
+		}
+		const ordered = [...byRaw.values()].sort((a, b) => (a[0] ?? "").localeCompare(b[0] ?? ""));
+		/** @type {Record<string, number>} */ const membership = {};
+		/** @type {Cluster[]} */ const clusters = ordered.map((verts, idx) => {
+			for (const v of verts) membership[v] = idx;
+			return {
+				id: idx,
+				vertices: verts,
+				internalEdges: 0,
+				externalEdges: 0
+			};
+		});
+		let cutEdges = 0;
+		/** @type {Map<number, number>} */ const degreeSum = /* @__PURE__ */ new Map();
+		/** @type {Map<number, number>} */ const innerWeight = /* @__PURE__ */ new Map();
+		for (const e of edges) {
+			if (e.from === e.to || !adj.has(e.from) || !adj.has(e.to)) continue;
+			const ca = membership[e.from];
+			const cb = membership[e.to];
+			const w = e.weight ?? 1;
+			degreeSum.set(ca, (degreeSum.get(ca) ?? 0) + w);
+			degreeSum.set(cb, (degreeSum.get(cb) ?? 0) + w);
+			if (ca === cb) {
+				/** @type {Cluster} */ clusters[ca].internalEdges++;
+				innerWeight.set(ca, (innerWeight.get(ca) ?? 0) + w);
+			} else {
+				cutEdges++;
+				/** @type {Cluster} */ clusters[ca].externalEdges++;
+				/** @type {Cluster} */ clusters[cb].externalEdges++;
+			}
+		}
+		let modularity = 0;
+		if (totalWeight > 0) {
+			const twoM = 2 * totalWeight;
+			for (const c of clusters) {
+				const inC = innerWeight.get(c.id) ?? 0;
+				const degC = degreeSum.get(c.id) ?? 0;
+				modularity += inC / totalWeight - (degC / twoM) ** 2;
+			}
+		}
+		return {
+			clusters,
+			membership,
+			cutEdges,
+			totalEdges,
+			modularity: Math.round(modularity * 1e4) / 1e4
+		};
+	}
+	// ui/lib/command-graph/cpm.js
+	/** @typedef {'FS' | 'SS' | 'FF' | 'SF'} DepKind */
+	/** @typedef {{ id: string, duration: number }} CpmTask */
+	/** @typedef {{ from: string, to: string, kind?: DepKind, lag?: number }} CpmDep */
+	/** @typedef {{ id: string, duration: number, es: number, ef: number, ls: number, lf: number, totalFloat: number, freeFloat: number, critical: boolean }} ScheduledTask */
+	/** @typedef {{ ok: true, duration: number, tasks: Record<string, ScheduledTask>, order: string[], criticalPath: string[] } | { ok: false, cycle: string[], error: string }} CpmResult */
+	/**
+	* Compute forward and backward CPM passes over tasks and dependencies.
+	* @param {readonly CpmTask[]} tasks
+	* @param {readonly CpmDep[]} [deps]
+	* @param {{ epsilon?: number }} [opts]
+	* @returns {CpmResult}
+	*/
+	function schedule(tasks, deps = [], opts = {}) {
+		const eps = opts.epsilon ?? 1e-9;
+		/** @type {Map<string, CpmTask>} */ const byId = /* @__PURE__ */ new Map();
+		/** @type {Map<string, CpmDep[]>} */ const out = /* @__PURE__ */ new Map();
+		/** @type {Map<string, CpmDep[]>} */ const into = /* @__PURE__ */ new Map();
+		/** @type {Map<string, number>} */ const indeg = /* @__PURE__ */ new Map();
+		for (const t of tasks) {
+			if (!Number.isFinite(t.duration) || t.duration < 0) return {
+				ok: false,
+				cycle: [t.id],
+				error: `Task "${t.id}" has invalid duration ${t.duration}.`
+			};
+			if (byId.has(t.id)) return {
+				ok: false,
+				cycle: [t.id],
+				error: `Duplicate task "${t.id}".`
+			};
+			byId.set(t.id, t);
+			out.set(t.id, []);
+			into.set(t.id, []);
+			indeg.set(t.id, 0);
+		}
+		for (const d of deps) {
+			if (!byId.has(d.from) || !byId.has(d.to)) continue;
+			if (d.from === d.to) return {
+				ok: false,
+				cycle: [d.from, d.to],
+				error: `Task "${d.from}" depends on itself.`
+			};
+			out.get(d.from)?.push(d);
+			into.get(d.to)?.push(d);
+			indeg.set(d.to, (indeg.get(d.to) ?? 0) + 1);
+		}
+		/** @type {string[]} */ const queue = [];
+		for (const [id, deg] of indeg) if (deg === 0) queue.push(id);
+		/** @type {string[]} */ const order = [];
+		for (let head = 0; head < queue.length; head++) {
+			const id = queue[head];
+			if (id === void 0) continue;
+			order.push(id);
+			for (const d of out.get(id) ?? []) {
+				const next = (indeg.get(d.to) ?? 0) - 1;
+				indeg.set(d.to, next);
+				if (next === 0) queue.push(d.to);
+			}
+		}
+		if (order.length < byId.size) {
+			const stuck = [...indeg.entries()].filter(([, deg]) => deg > 0).map(([id]) => id);
+			return {
+				ok: false,
+				cycle: findCycle(stuck, out),
+				error: `Dependency cycle detected involving: ${stuck.slice(0, 6).join(", ")}.`
+			};
+		}
+		/** @type {Map<string, number>} */ const es = /* @__PURE__ */ new Map();
+		/** @type {Map<string, number>} */ const ef = /* @__PURE__ */ new Map();
+		let duration = 0;
+		for (const id of order) {
+			const task = byId.get(id);
+			let start = 0;
+			for (const d of into.get(id) ?? []) {
+				const kind = d.kind ?? "FS";
+				const lag = d.lag ?? 0;
+				const pEs = es.get(d.from) ?? 0;
+				const pEf = ef.get(d.from) ?? 0;
+				if (kind === "FS") start = Math.max(start, pEf + lag);
+				else if (kind === "SS") start = Math.max(start, pEs + lag);
+				else if (kind === "FF") start = Math.max(start, pEf + lag - task.duration);
+				else start = Math.max(start, pEs + lag - task.duration);
+			}
+			es.set(id, start);
+			ef.set(id, start + task.duration);
+			duration = Math.max(duration, start + task.duration);
+		}
+		/** @type {Map<string, number>} */ const ls = /* @__PURE__ */ new Map();
+		/** @type {Map<string, number>} */ const lf = /* @__PURE__ */ new Map();
+		for (let i = order.length - 1; i >= 0; i--) {
+			const id = order[i];
+			const task = byId.get(id);
+			let finish = duration;
+			for (const d of out.get(id) ?? []) {
+				const kind = d.kind ?? "FS";
+				const lag = d.lag ?? 0;
+				const sLs = ls.get(d.to) ?? duration;
+				const sLf = lf.get(d.to) ?? duration;
+				if (kind === "FS") finish = Math.min(finish, sLs - lag);
+				else if (kind === "SS") finish = Math.min(finish, sLs - lag + task.duration);
+				else if (kind === "FF") finish = Math.min(finish, sLf - lag);
+				else finish = Math.min(finish, sLf - lag + task.duration);
+			}
+			lf.set(id, finish);
+			ls.set(id, finish - task.duration);
+		}
+		/** @type {Record<string, ScheduledTask>} */ const scheduled = {};
+		/** @type {string[]} */ const criticalPath = [];
+		for (const id of order) {
+			const task = byId.get(id);
+			const tEs = es.get(id) ?? 0;
+			const tEf = ef.get(id) ?? 0;
+			const tLs = ls.get(id) ?? 0;
+			const tLf = lf.get(id) ?? 0;
+			const totalFloat = Math.abs(tLs - tEs) <= eps ? 0 : tLs - tEs;
+			let freeFloat = Math.max(0, duration - tEf);
+			const succs = out.get(id) ?? [];
+			if (succs.length > 0) {
+				freeFloat = 1e400;
+				for (const d of succs) {
+					const kind = d.kind ?? "FS";
+					const lag = d.lag ?? 0;
+					const sEs = es.get(d.to) ?? 0;
+					const sEf = ef.get(d.to) ?? 0;
+					let gap = 0;
+					if (kind === "FS") gap = sEs - lag - tEf;
+					else if (kind === "SS") gap = sEs - lag - tEs;
+					else if (kind === "FF") gap = sEf - lag - tEf;
+					else gap = sEf - lag - tEs;
+					freeFloat = Math.min(freeFloat, gap);
+				}
+				freeFloat = Math.abs(freeFloat) <= eps ? 0 : Math.max(0, freeFloat);
+			}
+			const critical = Math.abs(totalFloat) <= eps;
+			scheduled[id] = {
+				id,
+				duration: task.duration,
+				es: tEs,
+				ef: tEf,
+				ls: tLs,
+				lf: tLf,
+				totalFloat,
+				freeFloat,
+				critical
+			};
+			if (critical) criticalPath.push(id);
+		}
+		return {
+			ok: true,
+			duration,
+			tasks: scheduled,
+			order,
+			criticalPath
+		};
+	}
+	/**
+	* Extract one representative cycle from the stuck node set.
+	* @param {readonly string[]} stuck
+	* @param {Map<string, CpmDep[]>} out
+	* @returns {string[]}
+	*/
+	function findCycle(stuck, out) {
+		const allowed = new Set(stuck);
+		/** @type {Set<string>} */ const visited = /* @__PURE__ */ new Set();
+		/** @type {Map<string, number>} */ const onStack = /* @__PURE__ */ new Map();
+		/** @type {string[]} */ const stack = [];
+		for (const root of stuck) {
+			if (visited.has(root)) continue;
+			/** @type {{ id: string, i: number }[]} */ const work = [{
+				id: root,
+				i: 0
+			}];
+			onStack.set(root, 0);
+			stack.push(root);
+			visited.add(root);
+			while (work.length > 0) {
+				const top = work.at(-1);
+				const next = (out.get(top.id) ?? []).filter((d) => allowed.has(d.to))[top.i++];
+				if (!next) {
+					work.pop();
+					stack.pop();
+					onStack.delete(top.id);
+					continue;
+				}
+				const at = onStack.get(next.to);
+				if (at !== void 0) return [...stack.slice(at), next.to];
+				if (!visited.has(next.to)) {
+					visited.add(next.to);
+					onStack.set(next.to, stack.length);
+					stack.push(next.to);
+					work.push({
+						id: next.to,
+						i: 0
+					});
+				}
+			}
+		}
+		return [...stuck];
+	}
 	// ui/lib/command-graph/registry.js
 	/** @typedef {import('./index.js').AnyCommand} Command */
 	/** @typedef {import('./index.js').AnyEffect} Effect */
@@ -491,6 +843,7 @@ window.S88CommandGraph = (function(exports) {
 		"keys",
 		"touch",
 		"replaces",
+		"roles",
 		"can",
 		"does",
 		"words",
@@ -603,6 +956,7 @@ window.S88CommandGraph = (function(exports) {
 				const help = { ...c };
 				for (const k of ["needs", "next"]) if (help[k] !== void 0 && typeof help[k] !== "function") bad("command." + k, place, `${k} is not a function`, "a function that gives a list", k === "needs" ? `needs: ctx => [['open', {}]]` : `next: ctx => [{ command: 'close', why: '…' }]`);
 				for (const k of ["words", "spares"]) if (help[k] !== void 0 && !(Array.isArray(help[k]) && help[k].every((w) => typeof w === "string"))) bad("command." + k, place, `${k} is not a list of text`, "a list of text", `${k}: ['…']`);
+				if (help["roles"] !== void 0 && !(Array.isArray(help["roles"]) && help["roles"].every((r) => typeof r === "string" && r.trim().length > 0))) bad("command.roles", place, "roles is not a list of non-empty role names", "a list of non-empty role names", `roles: ['editor']`);
 				if (c?.examples !== void 0 && !list(c.examples)) bad("command.examples", place, "examples is not a list", "a list", `examples: [{ say: '…', args: {} }]`);
 				else for (const x of c?.examples || []) {
 					const why = typeof x?.say !== "string" || !x.say ? "it does not say what it is for" : wrong(c.input || { type: "object" }, x.args ?? {});
@@ -720,7 +1074,7 @@ window.S88CommandGraph = (function(exports) {
 	* @typedef {import('./index.js').Waits} Later
 	* @typedef {Later & { stop: AbortController, fn?: Effect['does'] | undefined }} Waiting
 	* @typedef {import('./index.js').AnyEffect} Effect */
-	/** @typedef {{ slices: Slices, say: string[], later: Later[], n: number, call: Partial<Doing>, looked: boolean, did: Record<string, Json> | null }} Work */
+	/** @typedef {{ slices: Slices, say: string[], later: Later[], ran: Call[], n: number, call: Partial<Doing>, looked: boolean, did: Record<string, Json> | null }} Work */
 	/** how many were passed over by an undo, and what each step of it came to @typedef {{ over: number, each: (Did | null)[] }} Turned */
 	/** @typedef {import('./index.js').Change} Change */
 	/** how it all stands @typedef {{ slices: Slices, past: Step[], future: Step[], begun: number, at: number, waiting: Iterable<[number, Later & { stop?: AbortController, fn?: Effect['does'] | undefined }]> }} Stand */
@@ -763,6 +1117,20 @@ window.S88CommandGraph = (function(exports) {
 	const refuse = (why) => {
 		throw new Refused(why);
 	};
+	/** @param {string} part @param {Json | undefined} before @param {Json | undefined} after @param {string} at @param {import('./index.js').FieldDiff[]} out */
+	function diffSlice(part, before, after, at, out) {
+		if (same(before, after)) return;
+		if (named(before) && named(after)) {
+			for (const k of /* @__PURE__ */ new Set([...Object.keys(before), ...Object.keys(after)])) diffSlice(part, before[k], after[k], `${at}/${k.replace(/~/g, "~0").replace(/\//g, "~1")}`, out);
+			return;
+		}
+		out.push({
+			part,
+			path: at || "/",
+			before,
+			after
+		});
+	}
 	/** @template [Kind=unknown]
 	* @typedef {{ parts: readonly import('./registry.js').Part<Kind>[], thing?: (id: string) => unknown, data?: unknown, now?: () => number,
 	*   things?: () => Iterable<unknown>, t?: import('./tongue.js').Tongue, keys?: Record<string, string | readonly string[] | null>, history?: import('./index.js').History,
@@ -830,6 +1198,7 @@ window.S88CommandGraph = (function(exports) {
 			slices,
 			say: [],
 			later: [],
+			ran: [],
 			n: 0,
 			call,
 			looked: false,
@@ -908,6 +1277,7 @@ window.S88CommandGraph = (function(exports) {
 			}
 			if (!named(gave)) return wrongly(e, "command.done", "does() gave " + (JSON.stringify(gave) ?? "nothing"), "an object", "return {}");
 			/** @type {import('./index.js').AnyDone} */ const d = gave;
+			w.ran.push([e.id, args]);
 			for (const k of Object.keys(d)) if (!DONE.includes(k)) wrongly(e, "command.done", `"${k}" is not something a command gives back`, DONE.join(", "), near(k, DONE) || "leave it out");
 			if (o.check && !quiet && !was1 && !same(JSON.parse(JSON.stringify(d)), JSON.parse(JSON.stringify(does())))) wrongly(e, "command.pure", "does() gave two answers to one question", "the same answer each time", "use ctx.now for the time, and no chance");
 			if (w.looked) try {
@@ -1369,6 +1739,74 @@ window.S88CommandGraph = (function(exports) {
 				at: now
 			}], false)).why || true;
 		}
+		/** Speculatively execute a command without mutating state, history, log, effects, or listeners.
+		* Reports whether it would succeed, exact field-level state diffs, nested calls, scheduled effects,
+		* undoability, and which zero-argument public commands would become enabled or disabled.
+		* @param {string} command @param {Json} [args] @returns {import('./index.js').Foretold} */
+		function preview(command, args) {
+			/** @param {string} why @returns {import('./index.js').Foretold} */
+			const denied = (why) => ({
+				ok: false,
+				why,
+				slices,
+				changes: [],
+				calls: [],
+				later: [],
+				canUndo: false,
+				enabled: [],
+				disabled: []
+			});
+			if (shut) return denied(t`This is closed`);
+			const no = o.refuse?.(slices[""], command);
+			if (no) return denied(no);
+			const now = Math.max(at, clock());
+			/** @type {{ w: Work | null, back: Call[], why: string }} */ let res;
+			if (command === "undo" || command === "redo") {
+				if (lent) return denied(t`Cannot preview external undo history`);
+				const turned1 = quietly(() => turn(command === "undo", now));
+				res = {
+					w: turned1.w,
+					back: turned1.b,
+					why: turned1.why
+				};
+			} else res = quietly(() => work([{
+				command,
+				args,
+				at: now
+			}], false));
+			if (!res.w) return denied(res.why);
+			const nextSlices = Object.freeze(res.w.slices);
+			/** @type {import('./index.js').FieldDiff[]} */ const changes = [];
+			for (const k of /* @__PURE__ */ new Set([...Object.keys(slices), ...Object.keys(nextSlices)])) diffSlice(k, slices[k], nextSlices[k], "", changes);
+			const later = res.w.later.map((l) => ({
+				...l,
+				effect: full(l.owner, l.effect),
+				done: l.done === void 0 ? void 0 : reg.find(l.done, l.owner)?.id,
+				failed: l.failed === void 0 ? void 0 : reg.find(l.failed, l.owner)?.id
+			}));
+			const pubs = [...new Map([...reg.commands.values()].filter((q) => q.command.touch !== "inner" && !q.command.input?.required?.length).map((q) => [q.id, q])).keys()];
+			const afterView = api.from(nextSlices);
+			/** @type {string[]} */ const enabled = [];
+			/** @type {string[]} */ const disabled = [];
+			for (const id of pubs) {
+				const beforeOk = can(id, {}) === true;
+				const afterOk = afterView.can(id, {}) === true;
+				if (!beforeOk && afterOk) enabled.push(id);
+				else if (beforeOk && !afterOk) disabled.push(id);
+			}
+			const said = res.w.say.join(". ");
+			return {
+				ok: true,
+				...said ? { said } : {},
+				slices: nextSlices,
+				changes,
+				calls: res.w.ran,
+				later,
+				canUndo: res.back.length > 0,
+				enabled,
+				disabled
+			};
+		}
 		const api = {
 			run: (command, args = void 0, q = {}) => {
 				const was = slices, r = run(command, args, q.group === void 0 ? {} : { group: q.group });
@@ -1389,6 +1827,7 @@ window.S88CommandGraph = (function(exports) {
 			/** for the library alone: also what only commands run @param {string} command @param {Json} [args] */
 			inner: (command, args) => run(command, args, { inner: true }),
 			can,
+			preview,
 			/** whether it is on, or null for what is not on or off @param {string} command @returns {boolean | null} */
 			pressed(command) {
 				const e = reg.find(command, "");
@@ -1571,6 +2010,59 @@ window.S88CommandGraph = (function(exports) {
 		}
 		return e;
 	}
+	/** Preview the full effect of running a command on an engine without mutating state.
+	* @template {readonly import('./index.js').AnyPart[]} P
+	* @param {{ preview(command: string, args?: Json): import('./index.js').Foretold<P> }} engine
+	* @param {string} command @param {Json} [args] @returns {import('./index.js').Foretold<P>} */
+	const foretell = (engine, command, args) => engine.preview(command, args);
+	// ui/lib/command-graph/invariants.js
+	/** @typedef {import('./index.js').TraceStep} TraceStep */
+	/** @typedef {import('./index.js').TraceRule} TraceRule */
+	/** @typedef {import('./index.js').TraceResult} TraceResult */
+	/** Evaluate one temporal rule over an ordered trace of visited nodes/states.
+	* A partial trace (`ended = false`) leaves open deadlines as `'pending'`; a finished trace
+	* (`ended = true`) marks still-open deadlines as `'violation'`. The oldest pending deadline
+	* survives loops through its origin step.
+	* @param {TraceRule} rule @param {readonly TraceStep[]} trace @param {boolean} [ended] @returns {TraceResult} */
+	function checkTrace(rule, trace, ended = false) {
+		let observed = false, approved = false;
+		/** @type {number | undefined} */ let pending = void 0;
+		/** @param {'violation' | 'observed' | 'pending' | 'untested'} status @param {number} index @returns {TraceResult} */
+		const result = (status, index) => ({
+			status,
+			index,
+			witness: status === "violation" ? trace.slice(0, index + 1).map(({ to, by }) => ({
+				to,
+				...by !== void 0 ? { by } : {}
+			})) : []
+		});
+		for (const [i, move] of trace.entries()) {
+			if (rule.kind === "before") {
+				if (move.by === rule.by) approved = true;
+				if (move.to === rule.step && !approved) return result("violation", i);
+			} else if (rule.kind === "never") {
+				if (observed && move.to === rule.forbidden) return result("violation", i);
+			} else if (rule.kind === "within") {
+				if (pending !== void 0 && rule.targets.includes(move.to)) pending = void 0;
+				if (pending !== void 0 && i - pending >= rule.within) return result("violation", i);
+				if (move.to === rule.step) pending ??= i;
+			} else if (rule.kind === "eventually") {
+				if (pending !== void 0 && rule.targets.includes(move.to)) pending = void 0;
+				if (move.to === rule.step) pending ??= i;
+			}
+			if (move.to === rule.step) observed = true;
+		}
+		return result(pending !== void 0 ? ended ? "violation" : "pending" : observed ? "observed" : "untested", trace.length - 1);
+	}
+	/** Evaluate a list of temporal rules over a trace, attaching each rule's `id` if present.
+	* @param {readonly TraceRule[]} rules @param {readonly TraceStep[]} trace @param {boolean} [ended]
+	* @returns {(TraceResult & { id?: string })[]} */
+	function auditTrace(rules, trace, ended = false) {
+		return rules.map((rule) => ({
+			...rule.id !== void 0 ? { id: rule.id } : {},
+			...checkTrace(rule, trace, ended)
+		}));
+	}
 	// ui/lib/command-graph/graph.js
 	/** @typedef {import('./index.js').WalkOptions} Options */
 	/** @typedef {import('./index.js').Step} Step */
@@ -1650,6 +2142,12 @@ window.S88CommandGraph = (function(exports) {
 				return String(x);
 			}
 		};
+		const nodeOf = o.node ?? ((s) => JSON.stringify(s));
+		/** @param {readonly import('./index.js').TraceStep[]} trace @param {boolean} ended */
+		const traceWrong = (trace, ended) => {
+			for (const rule of o.trace || []) if (checkTrace(rule, trace, ended).status === "violation") return `trace invariant violated (${rule.id || rule.kind})`;
+			return "";
+		};
 		/** @param {State} s @param {Step} c @returns {Went} */
 		function go(s, c) {
 			if (c.outside) return next(s, s.waits, c.outside, c.args, true);
@@ -1705,7 +2203,9 @@ window.S88CommandGraph = (function(exports) {
 			word,
 			go,
 			answers,
-			wrongIn
+			wrongIn,
+			nodeOf,
+			traceWrong
 		};
 	}
 	/** Every state, from the first one out, so that what is found is found by the shortest way
@@ -1737,6 +2237,18 @@ window.S88CommandGraph = (function(exports) {
 			for (let at = states[i]; at?.by; at = states[at.up]) l.unshift(at.by);
 			return l;
 		};
+		/** @param {number} i @returns {import('./index.js').TraceStep[]} */
+		const traceOf = (i) => {
+			/** @type {import('./index.js').TraceStep[]} */ const l = [];
+			for (let at = states[i]; at; at = at.up >= 0 ? states[at.up] : void 0) {
+				const by = at.by ? at.by.command ?? at.by.effect ?? at.by.outside : void 0;
+				l.unshift({
+					to: m.nodeOf(at.state.slices),
+					...by !== void 0 ? { by } : {}
+				});
+			}
+			return l;
+		};
 		const graph = (broken) => {
 			const leads = new Set(steps.flatMap((q) => q.from === q.to ? [] : [q.from]));
 			return {
@@ -1755,8 +2267,9 @@ window.S88CommandGraph = (function(exports) {
 				stuck: broken || !whole ? [] : states.flatMap((_, i) => leads.has(i) ? [] : [i])
 			};
 		};
-		if (first) return graph({
-			why: first,
+		const startBroken = first || (o.trace?.length ? m.traceWrong([{ to: m.nodeOf(m.start.slices) }], false) : "");
+		if (startBroken) return graph({
+			why: startBroken,
 			way: []
 		});
 		for (const [i, { state }] of states.entries()) for (const c of [...calls, ...m.answers(state)]) {
@@ -1768,6 +2281,18 @@ window.S88CommandGraph = (function(exports) {
 			if (!r.to) {
 				++refused;
 				continue;
+			}
+			if (o.trace?.length) {
+				const s1 = c;
+				const by = s1.command ?? s1.effect ?? s1.outside;
+				const tb = m.traceWrong([...traceOf(i), {
+					to: m.nodeOf(r.to.slices),
+					...by !== void 0 ? { by } : {}
+				}], false);
+				if (tb) return graph({
+					why: tb,
+					way: [...way(i), c]
+				});
 			}
 			if (c.command) able.add(c.command);
 			const k = key(r.to);
@@ -1789,6 +2314,17 @@ window.S88CommandGraph = (function(exports) {
 				to,
 				...c
 			});
+		}
+		if (o.trace?.length && whole) {
+			const leads = new Set(steps.flatMap((q) => q.from === q.to ? [] : [q.from]));
+			for (let i = 0; i < states.length; ++i) {
+				if (leads.has(i)) continue;
+				const tb = m.traceWrong(traceOf(i), true);
+				if (tb) return graph({
+					why: tb,
+					way: way(i)
+				});
+			}
 		}
 		return graph(null);
 	}
@@ -1820,14 +2356,42 @@ window.S88CommandGraph = (function(exports) {
 		/** what breaks when these are done one after another, and those that are refused are left out @param {readonly Step[]} l */
 		const breaks = (l) => {
 			let q = m.start;
+			/** @type {import('./index.js').TraceStep[]} */ const tr = o.trace?.length ? [{ to: m.nodeOf(q.slices) }] : [];
+			if (o.trace?.length) {
+				const tb = m.traceWrong(tr, false);
+				if (tb) return tb;
+			}
 			for (const c of l) {
 				const r = m.go(q, c);
 				if (r.broken) return r.broken;
-				if (r.to) q = r.to;
+				if (r.to) {
+					q = r.to;
+					if (o.trace?.length) {
+						const by = c.command ?? c.effect ?? c.outside;
+						tr.push({
+							to: m.nodeOf(q.slices),
+							...by !== void 0 ? { by } : {}
+						});
+						const tb = m.traceWrong(tr, false);
+						if (tb) return tb;
+					}
+				}
 			}
 			return "";
 		};
 		/** @type {Step[]} */ let way = [];
+		/** @type {import('./index.js').TraceStep[]} */ const trace = o.trace?.length ? [{ to: m.nodeOf(s.slices) }] : [];
+		if (o.trace?.length) {
+			const tb = m.traceWrong(trace, false);
+			if (tb) return {
+				tried: 0,
+				refused: 0,
+				broken: {
+					why: tb,
+					way: []
+				}
+			};
+		}
 		for (let n = 0; n < (o.steps ?? 1e3); ++n) {
 			const waits = m.answers(s);
 			if (!m.commands.length && !waits.length) break;
@@ -1838,7 +2402,16 @@ window.S88CommandGraph = (function(exports) {
 			} : one(waits);
 			if (!c) break;
 			const r = m.go(s, c);
-			if (!r.broken) {
+			let broken = r.broken || "";
+			if (!broken && r.to && o.trace?.length) {
+				const by = c.command ?? c.effect ?? c.outside;
+				trace.push({
+					to: m.nodeOf(r.to.slices),
+					...by !== void 0 ? { by } : {}
+				});
+				broken = m.traceWrong(trace, false);
+			}
+			if (!broken) {
 				if (r.to) {
 					s = r.to;
 					way.push(c);
@@ -2606,6 +3179,557 @@ window.S88CommandGraph = (function(exports) {
 			stale: Object.keys(known).filter((p) => !met.has(p))
 		};
 	}
+	// ui/lib/command-graph/measure.js
+	/** @typedef {import('./index.js').MeasureGraph} MeasureGraph */
+	/** @typedef {import('./index.js').MeasureVertex} MeasureVertex */
+	/** @typedef {import('./index.js').MeasureEdge} MeasureEdge */
+	/** @typedef {import('./index.js').MapMetrics} MapMetrics */
+	/** @typedef {import('./index.js').Graph} ExploredGraph */
+	const ANY$1 = "*";
+	/** Normalize either an explicit MeasureGraph or an explore() Graph into canonical vertices, edges, entries, and goals.
+	* @param {MeasureGraph | ExploredGraph} g */
+	function normalize(g) {
+		if ("states" in g && "steps" in g) {
+			const vertices = g.states.map((s) => ({
+				id: String(s.id),
+				entry: s.id === 0,
+				goal: false
+			}));
+			return {
+				vertices,
+				edges: g.steps.map((s, i) => ({
+					id: `${s.from}->${s.to}:${s.command ?? s.effect ?? s.outside ?? i}`,
+					from: String(s.from),
+					to: String(s.to),
+					auto: !s.command,
+					actor: !!s.command
+				})),
+				entries: vertices.length ? ["0"] : [],
+				goals: []
+			};
+		}
+		const entrySet = new Set(g.entries ?? []);
+		const goalSet = new Set(g.goals ?? []);
+		const vertices = g.vertices.map((v) => typeof v === "string" ? {
+			id: v,
+			entry: entrySet.has(v),
+			goal: goalSet.has(v)
+		} : {
+			id: v.id,
+			entry: Boolean(v.entry || entrySet.has(v.id)),
+			goal: Boolean(v.goal || goalSet.has(v.id))
+		});
+		const entries = vertices.filter((v) => v.entry).map((v) => v.id);
+		const goals = vertices.filter((v) => v.goal).map((v) => v.id);
+		return {
+			vertices,
+			edges: g.edges,
+			entries,
+			goals
+		};
+	}
+	/** @param {readonly { id: string }[]} vertices @param {readonly MeasureEdge[]} edges @param {string} [skip] */
+	function adjacency(vertices, edges, skip) {
+		/** @type {Map<string, MeasureEdge[]>} */ const out = new Map(vertices.map((v) => [v.id, []]));
+		/** @type {Map<string, MeasureEdge[]>} */ const into = new Map(vertices.map((v) => [v.id, []]));
+		for (const e of edges) {
+			if (e.id === skip) continue;
+			out.get(e.from)?.push(e);
+			into.get(e.to)?.push(e);
+		}
+		return {
+			out,
+			into
+		};
+	}
+	/** @param {readonly string[]} from @param {Map<string, MeasureEdge[]>} adj @param {(e: MeasureEdge) => string} end @param {string} [skip] */
+	function bfs(from, adj, end, skip) {
+		const seen = new Set(from);
+		const queue = [...from];
+		for (let head = 0; head < queue.length; head++) {
+			const v = queue[head];
+			if (v === void 0) continue;
+			for (const e of adj.get(v) ?? []) {
+				if (e.id === skip) continue;
+				const w = end(e);
+				if (!seen.has(w)) {
+					seen.add(w);
+					queue.push(w);
+				}
+			}
+		}
+		return seen;
+	}
+	/** Iterative Tarjan strongly connected components in reverse topological order.
+	* @param {MeasureGraph | ExploredGraph} g @returns {string[][]} */
+	function components(g) {
+		const norm = normalize(g);
+		const { out } = adjacency(norm.vertices, norm.edges);
+		/** @type {Map<string, number>} */ const index = /* @__PURE__ */ new Map();
+		/** @type {Map<string, number>} */ const low = /* @__PURE__ */ new Map();
+		/** @type {Set<string>} */ const on = /* @__PURE__ */ new Set();
+		/** @type {string[]} */ const stack = [];
+		/** @type {string[][]} */ const found = [];
+		let n = 0;
+		for (const { id: root } of norm.vertices) {
+			if (index.has(root)) continue;
+			/** @type {{ v: string, i: number }[]} */ const work = [{
+				v: root,
+				i: 0
+			}];
+			index.set(root, n);
+			low.set(root, n++);
+			stack.push(root);
+			on.add(root);
+			for (let top = work.at(-1); top; top = work.at(-1)) {
+				const next = out.get(top.v)?.[top.i++];
+				if (next) {
+					const w = next.to;
+					if (!index.has(w)) {
+						index.set(w, n);
+						low.set(w, n++);
+						stack.push(w);
+						on.add(w);
+						work.push({
+							v: w,
+							i: 0
+						});
+					} else if (on.has(w)) low.set(top.v, Math.min(low.get(top.v) ?? 0, index.get(w) ?? 0));
+					continue;
+				}
+				work.pop();
+				const parent = work[work.length - 1];
+				if (parent) low.set(parent.v, Math.min(low.get(parent.v) ?? 0, low.get(top.v) ?? 0));
+				if (low.get(top.v) === index.get(top.v)) {
+					/** @type {string[]} */ const comp = [];
+					for (let w = stack.pop(); w !== void 0; w = stack.pop()) {
+						on.delete(w);
+						comp.push(w);
+						if (w === top.v) break;
+					}
+					found.push(comp);
+				}
+			}
+		}
+		return found;
+	}
+	/** Measure structural health of a directed Map or an explored state graph.
+	* @param {MeasureGraph | ExploredGraph} g @returns {MapMetrics} */
+	function measure(g) {
+		const { vertices, edges, entries, goals } = normalize(g);
+		const steps = vertices.filter((v) => !v.entry);
+		const hasGoals = goals.length > 0;
+		const { out, into } = adjacency(vertices, edges);
+		/** @param {string} [skip] */
+		const reach = (skip) => ({
+			reached: bfs(entries, out, (e) => e.to, skip),
+			finishing: hasGoals ? bfs(goals, into, (e) => e.from, skip) : /* @__PURE__ */ new Set()
+		});
+		const { reached, finishing } = reach();
+		const comps = components(g);
+		const cycles = comps.filter((c) => c.length > 1 || (out.get(c[0] ?? "") ?? []).some((e) => e.to === c[0])).map((c) => [...c].sort());
+		/** @type {Map<string, number>} */ const weakOf = /* @__PURE__ */ new Map();
+		/** @type {string[][]} */ const weakVerts = [];
+		/** @type {string[][]} */ const weakEntries = [];
+		/** @type {string[][]} */ const weakGoals = [];
+		const entrySet = new Set(entries);
+		const goalSet = new Set(goals);
+		for (const v of vertices) {
+			if (weakOf.has(v.id)) continue;
+			const cid = weakVerts.length;
+			const verts = [];
+			const ents = [];
+			const gls = [];
+			const stack = [v.id];
+			weakOf.set(v.id, cid);
+			while (stack.length > 0) {
+				const cur = stack.pop();
+				if (cur === void 0) break;
+				verts.push(cur);
+				if (entrySet.has(cur)) ents.push(cur);
+				if (goalSet.has(cur)) gls.push(cur);
+				for (const e of out.get(cur) ?? []) if (!weakOf.has(e.to)) {
+					weakOf.set(e.to, cid);
+					stack.push(e.to);
+				}
+				for (const e of into.get(cur) ?? []) if (!weakOf.has(e.from)) {
+					weakOf.set(e.from, cid);
+					stack.push(e.from);
+				}
+			}
+			weakVerts.push(verts);
+			weakEntries.push(ents);
+			weakGoals.push(gls);
+		}
+		const bridges = edges.filter((e) => e.from !== e.to).filter((e) => {
+			const cid = weakOf.get(e.from);
+			if (cid === void 0) return false;
+			const wEntries = weakEntries[cid] ?? [];
+			const wGoals = weakGoals[cid] ?? [];
+			const withoutReached = bfs(wEntries, out, (x) => x.to, e.id);
+			const withoutFinishing = wGoals.length > 0 ? bfs(wGoals, into, (x) => x.from, e.id) : /* @__PURE__ */ new Set();
+			return (weakVerts[cid] ?? []).some((vid) => !entrySet.has(vid) && !goalSet.has(vid) && reached.has(vid) && (!withoutReached.has(vid) || hasGoals && finishing.has(vid) && !withoutFinishing.has(vid)));
+		}).map((e) => e.id);
+		/** @type {Map<string, number>} */ const compOf = /* @__PURE__ */ new Map();
+		comps.forEach((c, i) => {
+			for (const v of c) compOf.set(v, i);
+		});
+		const best = new Array(comps.length).fill(-1);
+		comps.forEach((c, i) => {
+			let b = hasGoals ? c.some((v) => goalSet.has(v)) ? 0 : -1 : 0;
+			for (const v of c) for (const e of out.get(v) ?? []) {
+				const j = compOf.get(e.to);
+				const there = j === void 0 || j === i ? -1 : best[j] ?? -1;
+				if (there < 0) continue;
+				b = Math.max(b, there + 1);
+			}
+			best[i] = b;
+		});
+		const depth = Math.max(0, ...entries.map((d) => best[compOf.get(d) ?? -1] ?? 0));
+		const isActor = (e) => e.actor ?? !e.auto;
+		/** @type {Map<string, Set<string>>} */ const brought = /* @__PURE__ */ new Map();
+		/** @param {string} v @param {Set<string>} [seen] @returns {Set<string>} */
+		const cameBy = (v, seen = /* @__PURE__ */ new Set()) => {
+			const had = brought.get(v);
+			if (had) return had;
+			if (seen.has(v)) return /* @__PURE__ */ new Set();
+			seen.add(v);
+			/** @type {Set<string>} */ const acc = /* @__PURE__ */ new Set();
+			for (const e of into.get(v) ?? []) {
+				const roles = isActor(e) ? e.anyone ? [ANY$1] : e.roles ?? [] : e.auto ? cameBy(e.from, seen) : [];
+				for (const r of roles) acc.add(r);
+			}
+			brought.set(v, acc);
+			return acc;
+		};
+		let handoffs = 0;
+		for (const v of steps) {
+			const came = cameBy(v.id);
+			if (!came.size) continue;
+			for (const e of (out.get(v.id) ?? []).filter(isActor)) if (e.roles?.length && !e.roles.some((r) => came.has(r))) handoffs++;
+		}
+		/** @type {Record<string, { edges: number, vertices: number }>} */ const byActor = {};
+		/** @type {Map<string, Set<string>>} */ const actorVertices = /* @__PURE__ */ new Map();
+		for (const e of edges) for (const r of e.roles ?? []) {
+			if (!byActor[r]) {
+				byActor[r] = {
+					edges: 0,
+					vertices: 0
+				};
+				actorVertices.set(r, /* @__PURE__ */ new Set());
+			}
+			byActor[r].edges++;
+			actorVertices.get(r)?.add(e.from);
+		}
+		for (const [r, set] of actorVertices) {
+			const row = byActor[r];
+			if (row) row.vertices = set.size;
+		}
+		return {
+			vertices: vertices.length,
+			edges: edges.length,
+			entries: entries.length,
+			cyclomatic: edges.length - vertices.length + 2 * entries.length,
+			unreachable: steps.filter((v) => !reached.has(v.id)).map((v) => v.id),
+			unfinishable: hasGoals ? steps.filter((v) => reached.has(v.id) && !finishing.has(v.id)).map((v) => v.id) : [],
+			deadEnds: steps.filter((v) => !v.goal && !(out.get(v.id) ?? []).length).map((v) => v.id),
+			cycles,
+			bridges,
+			depth,
+			handoffs,
+			byActor
+		};
+	}
+	// ui/lib/command-graph/paths.js
+	/** @import { Call, FindPathsOptions, Goal, GoalPath, GoalPathsOptions, HelpSource, Json, JsonObject, PathEdge, Route } from './index.js' */
+	const ANY = "*";
+	const STOP = new Set("a an and any are as at be been being but by can could did do does doing done for from get gets getting go going got had has have having here how i if in into is it its just let like make makes me more most my need needs no not now of on one or our out over please should show so some still than that the their them then there these they thing things this those to too up us want was we were what when where which who whom whose why will with would you your".split(" "));
+	/** @type {Record<string, string>} */
+	const DEFAULT_SYNONYMS = {
+		sign: "approv",
+		accept: "approv",
+		signoff: "approv",
+		ok: "approv",
+		okay: "approv",
+		finish: "complet",
+		close: "complet",
+		ship: "releas",
+		launch: "releas",
+		live: "releas",
+		bin: "cancel",
+		drop: "cancel",
+		reject: "declin",
+		refus: "declin"
+	};
+	/** @param {string} w @returns {string} */
+	function stem(w) {
+		let s = w.toLowerCase().replace(/['’]s$/, "");
+		if (s.length > 4) s = s.replace(/ies$/, "y").replace(/(ations?|ments?|ings?|edly|ed|als?|ers?|es|s|e)$/, (end, _g, at) => at >= 3 ? "" : end);
+		if (s.length > 3) s = s.replace(/([^aeiouls])\1$/, "$1").replace(/([a-z]{3})ll$/, "$1l").replace(/e$/, "");
+		return s;
+	}
+	/** @param {string} text @param {Record<string, string>} synonyms */
+	function tokens(text, synonyms) {
+		const raw = text.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+		return [...new Set(raw.filter((w) => !STOP.has(w) && (w.length > 1 || /\d/.test(w))).map((w) => {
+			const st = stem(w);
+			return synonyms[st] ?? st;
+		}))];
+	}
+	/** Count role handoffs and blocked edges along a candidate route.
+	* @template {PathEdge} E
+	* @param {readonly E[]} edges @param {string | readonly string[] | undefined} actor */
+	function summarizeRoute(edges, actor) {
+		let handoffs = 0;
+		/** @type {string[] | null} */ let prevRoles = null;
+		/** @type {string[]} */ const blocked = [];
+		for (const e of edges) {
+			const allowed = roleAllowed(e.roles, actor);
+			if (e.can === false || !e.auto && !e.anyone && !allowed) blocked.push(e.id);
+			if (e.auto) continue;
+			const cur = e.anyone ? [ANY] : e.roles ? [...e.roles] : [];
+			if (cur.length) {
+				if (prevRoles && prevRoles.length && !cur.some((r) => prevRoles?.includes(r))) handoffs++;
+				prevRoles = cur;
+			}
+		}
+		return {
+			handoffs,
+			blocked
+		};
+	}
+	/** Find up to `most` shortest simple paths through a directed graph of command/transition edges.
+	* Supports vertex goals, vertex sets, or custom edge/destination predicates, custom weights,
+	* and optional actor role filtering (`allowHandoffs: false`).
+	* @template {PathEdge} [E=PathEdge]
+	* @param {readonly E[]} edges @param {FindPathsOptions<E>} options @returns {Route<E>[]} */
+	function findPaths(edges, options) {
+		const { from, goal, most = 1, maxSteps = 32, actor, allowHandoffs = true, nonEmpty = false, weight } = options;
+		if (most <= 0) return [];
+		const isGoalFn = typeof goal === "function";
+		const goalSet = isGoalFn ? null : new Set(typeof goal === "string" ? [goal] : goal);
+		if (!isGoalFn && !nonEmpty && goalSet?.has(from)) return [{
+			vertices: [from],
+			edges: [],
+			cost: 0,
+			handoffs: 0,
+			blocked: []
+		}];
+		/** @type {Map<string, { edge: E, index: number }[]>} */ const out = /* @__PURE__ */ new Map();
+		for (const edge of edges) {
+			if (!allowHandoffs && !edge.auto && !edge.anyone && !roleAllowed(edge.roles, actor)) continue;
+			const list = out.get(edge.from);
+			if (list) list.push({
+				edge,
+				index: list.length
+			});
+			else out.set(edge.from, [{
+				edge,
+				index: 0
+			}]);
+		}
+		/** @param {E} edge @param {number} index */
+		const edgeCost = (edge, index) => {
+			const c = weight ? weight(edge, index) : edge.weight ?? 1;
+			return Number.isFinite(c) && c >= 0 ? c : 1;
+		};
+		/** @param {E} edge */
+		const matches = (edge) => isGoalFn ? goal(edge, edge.to) : Boolean(goalSet?.has(edge.to));
+		if (most === 1) {
+			/** @type {Map<string, { d: number, vertices: string[], edges: E[] }>} */
+			const best = /* @__PURE__ */ new Map([[from, {
+				d: 0,
+				vertices: [from],
+				edges: []
+			}]]);
+			const open = [from];
+			/** @type {{ d: number, vertices: string[], edges: E[] } | null} */ let found = null;
+			while (open.length) {
+				open.sort((a, b) => (best.get(a)?.d ?? 1e400) - (best.get(b)?.d ?? 1e400));
+				const at = open.shift();
+				const here = best.get(at);
+				if (found && here.d >= found.d) break;
+				if (here.edges.length >= maxSteps) continue;
+				for (const { edge, index } of out.get(at) ?? []) {
+					const d = here.d + edgeCost(edge, index);
+					const nextEdges = [...here.edges, edge];
+					const nextVertices = [...here.vertices, edge.to];
+					if (matches(edge)) {
+						if (!found || d < found.d) found = {
+							d,
+							vertices: nextVertices,
+							edges: nextEdges
+						};
+						continue;
+					}
+					const had = best.get(edge.to);
+					if (had && had.d <= d) continue;
+					best.set(edge.to, {
+						d,
+						vertices: nextVertices,
+						edges: nextEdges
+					});
+					if (!open.includes(edge.to)) open.push(edge.to);
+				}
+			}
+			if (!found) return [];
+			const { handoffs, blocked } = summarizeRoute(found.edges, actor);
+			return [{
+				vertices: found.vertices,
+				edges: found.edges,
+				cost: found.d,
+				handoffs,
+				blocked
+			}];
+		}
+		/** @type {{ d: number, at: string, vertices: string[], edges: E[], seen: Set<string> }[]} */
+		const queue = [{
+			d: 0,
+			at: from,
+			vertices: [from],
+			edges: [],
+			seen: /* @__PURE__ */ new Set([from])
+		}];
+		/** @type {Route<E>[]} */ const routes = [];
+		/** @type {Set<string>} */ const emitted = /* @__PURE__ */ new Set();
+		const MAX_POP = Math.max(4e3, most * 400);
+		let popped = 0;
+		while (queue.length && routes.length < most && ++popped <= MAX_POP) {
+			queue.sort((a, b) => a.d - b.d || a.edges.length - b.edges.length);
+			const cur = queue.shift();
+			if (cur.edges.length >= maxSteps) continue;
+			for (const { edge, index } of out.get(cur.at) ?? []) {
+				const d = cur.d + edgeCost(edge, index);
+				const nextEdges = [...cur.edges, edge];
+				const nextVertices = [...cur.vertices, edge.to];
+				if (matches(edge)) {
+					const sig = nextEdges.map((e) => e.id).join("\0");
+					if (!emitted.has(sig)) {
+						emitted.add(sig);
+						const { handoffs, blocked } = summarizeRoute(nextEdges, actor);
+						routes.push({
+							vertices: nextVertices,
+							edges: nextEdges,
+							cost: d,
+							handoffs,
+							blocked
+						});
+					}
+					continue;
+				}
+				if (cur.seen.has(edge.to)) continue;
+				const seen = new Set(cur.seen);
+				seen.add(edge.to);
+				queue.push({
+					d,
+					at: edge.to,
+					vertices: nextVertices,
+					edges: nextEdges,
+					seen
+				});
+			}
+		}
+		return routes.sort((a, b) => a.cost - b.cost || a.edges.length - b.edges.length).slice(0, most);
+	}
+	/** Search a live Engine / HelpSource for up to `most` shortest valid command paths reaching a Goal predicate.
+	* Uses `aside()` so the source engine is never mutated.
+	* @param {HelpSource} source @param {Goal | ((slices: Readonly<Record<string, JsonObject>>) => boolean)} goal
+	* @param {GoalPathsOptions} [options] @returns {GoalPath[]} */
+	function goalPaths(source, goal, options = {}) {
+		const done = typeof goal === "function" ? goal : goal.done;
+		if (!done) return [];
+		const { most = 3, maxStates = 500, maxDepth = 12, actor, weight } = options;
+		const startSlices = source.slices ?? {};
+		if (done(startSlices)) return [{
+			steps: [],
+			cost: 0,
+			slices: startSlices
+		}];
+		if (!source.aside) return [];
+		/** @type {Call[]} */
+		const calls = [...new Map([...source.registry.commands.values()].filter((q) => q.command.touch !== "inner" && !["undo", "redo"].includes(q.id) && roleAllowed(q.command.roles, actor)).map((q) => [q.id, q])).values()].flatMap((q) => {
+			const ex = q.command.examples || [];
+			if (q.command.input?.required?.length) return ex.map((x) => [q.id, x.args ?? {}]);
+			if (ex.length) return [[q.id, {}], ...ex.map((x) => [q.id, x.args ?? {}])];
+			return [[q.id, {}]];
+		});
+		/** @type {{ cost: number, src: HelpSource, steps: Call[] }[]} */
+		const queue = [{
+			cost: 0,
+			src: source,
+			steps: []
+		}];
+		/** @type {Map<string, number>} */ const seen = /* @__PURE__ */ new Map([[JSON.stringify(startSlices), 0]]);
+		/** @type {GoalPath[]} */ const found = [];
+		/** @type {Set<string>} */ const sigs = /* @__PURE__ */ new Set();
+		while (queue.length && found.length < most) {
+			queue.sort((a, b) => a.cost - b.cost || a.steps.length - b.steps.length);
+			const cur = queue.shift();
+			if (cur.steps.length >= maxDepth) continue;
+			for (const c of calls) {
+				const to = cur.src.aside?.(c[0], c[1]);
+				if (!to) continue;
+				const nextSlices = to.slices ?? {};
+				const stepCost = weight ? weight(c) : 1;
+				const nextCost = cur.cost + (Number.isFinite(stepCost) && stepCost >= 0 ? stepCost : 1);
+				const nextSteps = [...cur.steps, c];
+				if (done(nextSlices)) {
+					const sig = JSON.stringify(nextSteps);
+					if (!sigs.has(sig)) {
+						sigs.add(sig);
+						found.push({
+							steps: nextSteps,
+							cost: nextCost,
+							slices: nextSlices
+						});
+						if (found.length >= most) break;
+					}
+					continue;
+				}
+				const key = JSON.stringify(nextSlices);
+				const prev = seen.get(key);
+				if (prev !== void 0 && prev <= nextCost) continue;
+				if (prev === void 0 && seen.size >= maxStates) continue;
+				seen.set(key, nextCost);
+				queue.push({
+					cost: nextCost,
+					src: to,
+					steps: nextSteps
+				});
+			}
+		}
+		return found.sort((a, b) => a.cost - b.cost || a.steps.length - b.steps.length);
+	}
+	/** Rank declared Goals against a natural-language query using stemming and synonyms.
+	* @template {Goal} [G=Goal]
+	* @param {readonly G[]} goals @param {string} query @param {{ most?: number, synonyms?: Record<string, string> }} [options]
+	* @returns {{ goal: G, score: number }[]} */
+	function matchGoals(goals, query, options = {}) {
+		const { most = 8, synonyms = DEFAULT_SYNONYMS } = options;
+		const merged = synonyms === DEFAULT_SYNONYMS ? DEFAULT_SYNONYMS : {
+			...DEFAULT_SYNONYMS,
+			...synonyms
+		};
+		const asked = tokens(query, merged);
+		if (!asked.length) return [];
+		/** @type {{ goal: G, score: number }[]} */ const scored = [];
+		for (const [i, goal] of goals.entries()) {
+			const nameTokens = tokens(goal.name, merged);
+			const idTokens = tokens(goal.id, merged);
+			const wordTokens = (goal.words ?? []).flatMap((w) => tokens(w, merged));
+			const hitsOf = (bag) => bag.filter((t) => asked.includes(t)).length;
+			const nameHit = hitsOf(nameTokens), idHit = hitsOf(idTokens), wordHit = hitsOf(wordTokens);
+			const nameScore = nameTokens.length ? nameHit ? nameHit + nameHit / nameTokens.length + .3 : 0 : 0;
+			const idScore = idTokens.length ? idHit ? idHit + idHit / idTokens.length : 0 : 0;
+			const wordScore = wordTokens.length ? wordHit ? wordHit + wordHit / wordTokens.length + .1 : 0 : 0;
+			const score = Math.max(nameScore, idScore, wordScore) - i * .001;
+			if (score > 0) scored.push({
+				goal,
+				score
+			});
+		}
+		return scored.sort((a, b) => b.score - a.score).slice(0, most);
+	}
 	// ui/lib/command-graph/rehearse.js
 	/** What a guest can ask for, from the public words and inputs alone.
 	* @param {import('./index.js').CommandList} graph */
@@ -2819,6 +3943,271 @@ window.S88CommandGraph = (function(exports) {
 		}
 		out.worse = out.lost.length > 0;
 		return out;
+	}
+	// ui/lib/command-graph/sweep.js
+	/** @typedef {import('./index.js').AnyPart} Part */
+	/** @typedef {import('./index.js').Call} Call */
+	/** @typedef {import('./index.js').Json} Json */
+	/** @typedef {import('./index.js').Schema} Schema */
+	/** @typedef {import('./index.js').HelpSource} HelpSource */
+	/** @typedef {import('./index.js').SweepOptions} SweepOptions */
+	/** @typedef {import('./index.js').SweepDefect} SweepDefect */
+	/** @typedef {import('./index.js').SweepReport} SweepReport */
+	const SAMPLES = 4;
+	const SAMPLE_WORDS = ["a", "b"];
+	/** Generate a small bounded list of valid candidate arguments for a schema.
+	* @param {Schema | undefined} s @param {(name: string) => readonly (string | number)[] | undefined} named @param {string} [name] @returns {Json[]} */
+	function sampleArgs(s, named, name = "") {
+		if (!s) return [{}];
+		if (s.enum?.length) return [...s.enum.slice(0, SAMPLES)];
+		if (s.type === "boolean") return [true, false];
+		if (s.type === "string") {
+			const l = named(name)?.filter((v) => typeof v === "string");
+			return l?.length ? l.slice(0, SAMPLES) : [...SAMPLE_WORDS];
+		}
+		if (s.type === "number" || s.type === "integer") {
+			const l = named(name)?.filter((v) => typeof v === "number");
+			if (l?.length) return l.slice(0, SAMPLES);
+			const [least, most] = range(s);
+			const over = s.exclusiveMinimum;
+			let lo = least ?? Math.min(0, (most ?? 1) - 1);
+			const hi = most ?? Math.max(1, lo + 1);
+			if (s.type === "number" && over !== void 0 && lo <= over) lo = over + (hi - over) / 2;
+			return lo === hi ? [lo] : [lo, hi];
+		}
+		if (s.type === "array") {
+			const inner = sampleArgs(s.items, named, name)[0];
+			return inner === void 0 ? [[]] : [[inner], []];
+		}
+		if (s.type === "object") {
+			const props = Object.entries(s.properties || {});
+			const req = new Set(s.required || []);
+			if (!req.size) return [{}];
+			/** @type {Record<string, Json>} */ const base = {};
+			for (const [k, prop] of props) {
+				if (!req.has(k)) continue;
+				base[k] = prop.default !== void 0 ? prop.default : sampleArgs(prop, named, k)[0] ?? null;
+			}
+			return [base];
+		}
+		return [null];
+	}
+	/** Reach every reachable public command using bounded BFS and `needs()` prerequisite chaining.
+	* Accepts either a list of `Part`s (runs a clean checked engine) or a live `Engine` / `HelpSource`
+	* (non-mutating, explored strictly through `aside()`).
+	* @param {readonly Part[] | (HelpSource & { preview?(command: string, args?: Json): import('./index.js').Foretold })} target
+	* @param {SweepOptions} [options] @returns {SweepReport} */
+	function sweep(target, options = {}) {
+		const { words, only, maxStates = 500, maxDepth = 12, actor } = options;
+		/** @type {string[]} */ const engineFaults = [];
+		const isParts = Array.isArray(target);
+		const owned = isParts ? createEngine({
+			parts: target,
+			still: true,
+			check: true,
+			fault: (f) => engineFaults.push(`${f.at}: ${f.found}`)
+		}) : null;
+		const root = owned ? owned.from(owned.slices) : target;
+		const previewEngine = owned ?? (!isParts && typeof target.preview === "function" ? target : null);
+		const named = (n) => words?.[n];
+		const entries = [...new Map([...root.registry.commands.values()].filter((q) => q.command.touch !== "inner" && !["undo", "redo"].includes(q.id) && roleAllowed(q.command.roles, actor) && (!only || only(q.id))).map((q) => [q.id, q])).values()];
+		const byId = new Map(entries.map((q) => [q.id, q]));
+		/** @param {typeof entries[number]} q @returns {Json[]} */
+		const argsFor = (q) => {
+			/** @type {Json[]} */ const out = [];
+			for (const ex of q.command.examples || []) out.push(ex.args ?? {});
+			if (!q.command.input?.required?.length && !out.some((a) => same(a, {}))) out.unshift({});
+			if (!out.length) out.push(...sampleArgs(q.command.input, named));
+			return out;
+		};
+		const candidates = new Map(entries.map((q) => [q.id, argsFor(q)]));
+		/** @type {Set<string>} */ const reached = /* @__PURE__ */ new Set();
+		/** @type {Set<string>} */ const hadEffect = /* @__PURE__ */ new Set();
+		/** @type {Map<string, Call[]>} */ const silentWay = /* @__PURE__ */ new Map();
+		/** @type {SweepDefect[]} */ const defects = [];
+		/** @type {Set<string>} */ const defectKeys = /* @__PURE__ */ new Set();
+		/** @param {SweepDefect} d */
+		const record = (d) => {
+			const key = `${d.command}\0${d.kind}\0${d.why}`;
+			if (!defectKeys.has(key)) {
+				defectKeys.add(key);
+				defects.push(d);
+			}
+		};
+		/** @type {{ src: HelpSource, way: Call[] }[]} */
+		const queue = [{
+			src: root,
+			way: []
+		}];
+		/** @type {Set<string>} */ const seen = /* @__PURE__ */ new Set([JSON.stringify(root.slices ?? {})]);
+		/** Try running one call from a state, recording defects and returning the next state if it succeeded.
+		* @param {HelpSource} src @param {Call[]} way @param {typeof entries[number]} q @param {Json} args */
+		function attempt(src, way, q, args) {
+			engineFaults.length = 0;
+			/** @type {true | string} */ let ok;
+			try {
+				ok = src.can(q.id, args);
+			} catch (err) {
+				record({
+					command: q.id,
+					kind: "crash",
+					why: String(err),
+					way: [...way, [q.id, args]]
+				});
+				return null;
+			}
+			if (engineFaults[0]) {
+				record({
+					command: q.id,
+					kind: "crash",
+					why: engineFaults[0],
+					way: [...way, [q.id, args]]
+				});
+				return null;
+			}
+			if (ok !== true) return null;
+			engineFaults.length = 0;
+			/** @type {HelpSource | null} */ let next = null;
+			try {
+				next = src.aside?.(q.id, args) ?? null;
+			} catch (err) {
+				record({
+					command: q.id,
+					kind: "crash",
+					why: String(err),
+					way: [...way, [q.id, args]]
+				});
+				return null;
+			}
+			if (engineFaults[0]) {
+				record({
+					command: q.id,
+					kind: "crash",
+					why: engineFaults[0],
+					way: [...way, [q.id, args]]
+				});
+				return null;
+			}
+			if (!next) {
+				record({
+					command: q.id,
+					kind: "offered-refused",
+					why: `${q.id} reported can() === true but refused to run`,
+					way: [...way, [q.id, args]]
+				});
+				return null;
+			}
+			reached.add(q.id);
+			if (q.command.goes || !same(src.slices, next.slices)) hadEffect.add(q.id);
+			else if (!hadEffect.has(q.id)) {
+				let silent = true;
+				if (owned) {
+					if (owned.after(src.slices, q.id, args, false).later?.length) silent = false;
+					if (silent) {
+						const prev = createEngine({
+							parts: target,
+							still: true,
+							from: { hand: () => ({
+								slices: src.slices,
+								past: [],
+								future: [],
+								begun: 0,
+								at: 0,
+								waiting: []
+							}) }
+						}).preview(q.id, args);
+						if (prev.ok && (prev.said || prev.later.length || prev.changes.length)) silent = false;
+					}
+				} else if (previewEngine && way.length === 0) {
+					const p = previewEngine.preview(q.id, args);
+					if (p.ok && (p.said || p.later.length || p.changes.length)) silent = false;
+				}
+				if (!silent) hadEffect.add(q.id);
+				else if (!silentWay.has(q.id)) silentWay.set(q.id, [...way, [q.id, args]]);
+			}
+			return next;
+		}
+		/** Follow declared `needs()` prerequisites recursively up to `depth` to unlock an unreached command.
+		* @param {HelpSource} src @param {Call[]} way @param {typeof entries[number]} q @param {Json} args @param {number} depth @returns {{ src: HelpSource, way: Call[] } | null} */
+		function unlock(src, way, q, args, depth) {
+			if (depth <= 0) return null;
+			/** @type {readonly Call[]} */ let needed = [];
+			try {
+				needed = q.command.needs?.(src.context(q.owner), args) || [];
+			} catch (err) {
+				record({
+					command: q.id,
+					kind: "crash",
+					why: `needs() threw: ${String(err)}`,
+					way
+				});
+				return null;
+			}
+			if (!needed.length) return null;
+			let cur = src;
+			let curWay = way;
+			for (const [rawId, rawArgs = {}] of needed) {
+				const id = cur.registry.commands.get(full(q.owner, rawId))?.id ?? rawId;
+				const entry = byId.get(id) ?? cur.registry.commands.get(id);
+				if (!entry) return null;
+				if (cur.can(entry.id, rawArgs) !== true) {
+					const pre = unlock(cur, curWay, entry, rawArgs, depth - 1);
+					if (!pre) return null;
+					cur = pre.src;
+					curWay = pre.way;
+				}
+				const next = cur.aside?.(entry.id, rawArgs) ?? null;
+				if (!next) return null;
+				cur = next;
+				curWay = [...curWay, [entry.id, rawArgs]];
+				if (byId.has(entry.id)) reached.add(entry.id);
+			}
+			return {
+				src: cur,
+				way: curWay
+			};
+		}
+		for (let i = 0; i < queue.length; ++i) {
+			const item = queue[i];
+			if (item.way.length >= maxDepth) continue;
+			for (const q of entries) {
+				const list = candidates.get(q.id) ?? [{}];
+				for (const args of list) {
+					let next = attempt(item.src, item.way, q, args);
+					let nextWay = [...item.way, [q.id, args]];
+					if (!next && !reached.has(q.id) && q.command.needs) {
+						const unlocked = unlock(item.src, item.way, q, args, 4);
+						if (unlocked) {
+							next = attempt(unlocked.src, unlocked.way, q, args);
+							nextWay = [...unlocked.way, [q.id, args]];
+						}
+					}
+					if (!next) continue;
+					const key = JSON.stringify(next.slices ?? {});
+					if (!seen.has(key) && seen.size < maxStates) {
+						seen.add(key);
+						queue.push({
+							src: next,
+							way: nextWay
+						});
+					}
+				}
+			}
+		}
+		for (const [id, way] of silentWay) if (!hadEffect.has(id)) record({
+			command: id,
+			kind: "silent",
+			why: `${id} succeeded without changing state, saying anything, or starting an effect`,
+			way
+		});
+		const allIds = entries.map((q) => q.id);
+		return {
+			total: allIds.length,
+			reached: allIds.filter((id) => reached.has(id)),
+			unreached: allIds.filter((id) => !reached.has(id)),
+			defects,
+			statesVisited: seen.size
+		};
 	}
 	// ui/lib/command-graph/testing.js
 	/** @param {string} text */
@@ -3134,19 +4523,29 @@ window.S88CommandGraph = (function(exports) {
 	exports.acts = acts;
 	exports.agree = agree;
 	exports.asItems = asItems;
+	exports.auditTrace = auditTrace;
+	exports.checkTrace = checkTrace;
 	exports.clashes = clashes;
+	exports.clusterMap = clusterMap;
 	exports.compare = compare;
 	exports.compileMap = compileMap;
+	exports.components = components;
+	exports.connectedComponents = connectedComponents;
 	exports.createCommandMap = createCommandMap;
 	exports.createEngine = createEngine;
 	exports.createHand = createHand;
 	exports.createHelp = createHelp;
 	exports.createPreview = createPreview;
 	exports.explore = explore;
+	exports.findPaths = findPaths;
 	exports.follow = follow;
+	exports.foretell = foretell;
 	exports.fuzz = fuzz;
+	exports.goalPaths = goalPaths;
 	exports.keyName = keyName;
 	exports.keyOf = keyOf;
+	exports.matchGoals = matchGoals;
+	exports.measure = measure;
 	exports.pairs = pairs;
 	exports.part = part;
 	exports.planted = planted;
@@ -3154,10 +4553,13 @@ window.S88CommandGraph = (function(exports) {
 	exports.rehearse = rehearse;
 	exports.replay = replay;
 	exports.residue = residue;
+	exports.roleAllowed = roleAllowed;
+	exports.schedule = schedule;
 	exports.selectCommands = selectCommands;
 	exports.sheet = sheet;
 	exports.smells = smells;
 	exports.stroll = stroll;
+	exports.sweep = sweep;
 	exports.tour = tour;
 	exports.verdict = verdict;
 	exports.vouch = vouch;

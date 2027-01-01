@@ -1,8 +1,9 @@
 # Built-in spaces
 
-Zoom Atlas renders any tree of items through a `Source`. Three built-in space servers run locally on loopback without committing downloaded datasets to the repository:
+Zoom Atlas renders any tree of items through a `Source`. Four built-in space servers run locally on loopback without committing downloaded datasets to the repository:
 
     node tools/atlas/spaces/serve.mjs repo --root <a clone>
+    node tools/atlas/spaces/serve.mjs html5 [--cache <dir>] [--source <toc.html>]
     node tools/atlas/spaces/serve.mjs religions --zim <file.zim> --from <folder>
     node tools/atlas/spaces/serve.mjs time --zim <file.zim> --from <folder>
 
@@ -19,6 +20,10 @@ Zoom Atlas renders any tree of items through a `Source`. Three built-in space se
 
 Without a repository layout adapter the first level is the top folders. The largest is opened into its own until none has more than a third
 of the files, and there are never more than 24. The kinds are code, third party, settings and data, tests, and docs, told from the paths.
+
+## HTML5 Living Standard
+
+`node tools/atlas/spaces/serve.mjs html5` (`npm run start:html5`) maps the full WHATWG HTML Living Standard table of contents across six color-coded discipline groups (Foundation & DOM, Elements of HTML, Interaction & Microdata, Web Platform APIs, Syntax & Rendering, and Obsolete & Reference). Sections are fetched on demand from `html.spec.whatwg.org/multipage/`, cached locally under `.cache/html5` (ignored by git), and rendered as clean Markdown with WebIDL blocks, element summary tables, and internal cross-reference links. Cross-reference links connect elements in Chapter 4 to their Rendering rules (Chapter 15) and Obsolete notes (Chapter 16). Pass `--source <toc.html>` and `--cache <dir>` for offline use.
 
 ## Religions
 

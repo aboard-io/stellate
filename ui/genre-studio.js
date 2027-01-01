@@ -204,6 +204,156 @@ function arrows(node){
     }},{symbol:d<0?'left':'right',compact:true});
   });
 }
+// The map names each axis, its neutral value, its musical family and its
+// command. Interpolate between pointer samples so even a quick stroke touches
+// every axis it crosses. Only the final shape enters history.
+/** @typedef {Record<string,number>} Shape */
+/** @typedef {{pin:Shape|null, current:string, holding:boolean}} ContourState */
+/** @param {StudioRecipeItem[]} axes @param {StudioRecipeItem} batch @param {StudioSend} send
+ * @param {ContourState} state @param {()=>void} refresh */
+function contour(axes,batch,send,state,refresh){
+  const n=axes.length;
+  /** @param {StudioRecipeItem} i */
+  const id=i=>sure(i.meta.dial,'dial');
+  /** @param {(i:StudioRecipeItem)=>number} read @returns {Shape} */
+  const shape=read=>Object.fromEntries(axes.map(i=>[id(i),read(i)]));
+  const original=shape(i=>i.meta.initial??0), current=shape(i=>Number(i.fields[0]?.value));
+  const reference=shape(i=>state.pin?.[id(i)]??original[id(i)]??0);
+  const draft={...current};
+  /** @param {Shape} values */
+  async function apply(values){
+    const changed=Object.entries(values).filter(([key,v])=>v!==current[key]);
+    if(!changed.length)return false;
+    return send(batch,{shape:Object.fromEntries(changed)});
+  }
+  const same=axes.every(i=>current[id(i)]===reference[id(i)]);
+  const controls=h('div',{class:'gs-shape-actions'},
+    P.action(msg('gs-hold-shape'),{onclick:()=>{state.pin=current;refresh();}}),
+    P.action(msg('gs-swap-shape'),{disabled:same,onclick:async()=>{if(await apply(reference)){state.pin=current;refresh();}}}),
+    P.action(msg('gs-mix-shape'),{disabled:same,onclick:()=>apply(shape(i=>Math.round(((reference[id(i)]??0)+(current[id(i)]??0))/2)))}),
+    P.action(msg('gs-flat-shape'),{onclick:()=>apply(shape(i=>i.meta.rest??0))}),
+    P.action(msg('gs-reset-shape'),{onclick:()=>apply(original)}));
+  const readout=h('output',{'aria-live':'polite'}), caption=h('div',{class:'gs-explain'},readout,h('small',{},msg(state.pin?'gs-marked':'gs-original-line')));
+  const graph=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  graph.setAttribute('viewBox','0 0 '+n*100+' 100');
+  graph.setAttribute('preserveAspectRatio','none');
+  graph.setAttribute('aria-hidden','true');
+  /** @param {string} kind */
+  function path(kind){
+    const line=document.createElementNS(graph.namespaceURI||'http://www.w3.org/2000/svg','path');
+    line.setAttribute('class',kind);graph.append(line);return line;
+  }
+  /** @param {Shape} values @param {number} [gain] */
+  function wave(values,gain=1){
+    const heights=axes.map(i=>100-(values[id(i)]??0)*gain);
+    let d='M0 '+heights[0]+' H50';
+    for(let k=1;k<n;k++){
+      const x=100*k;
+      d+=' C'+x+' '+heights[k-1]+' '+x+' '+heights[k]+' '+(x+50)+' '+heights[k];
+    }
+    return d+' H'+n*100;
+  }
+  const wash=path('gs-wash'),lines=Array.from({length:9},()=>path('gs-thread'));
+  const ghost=path('gs-ghost'),edge=path('gs-crest');
+  ghost.setAttribute('d',wave(reference));
+  const families=h('div',{class:'gs-families'}),labels=h('div',{class:'gs-labels'});
+  // Change a whole family without flattening the differences between
+  // its members. Bounds apply to each dial independently.
+  const clamp=(/** @type {number} */ x)=>Math.max(0,Math.min(100,x));
+  /** @param {number} first @param {number} end @param {string} family */
+  function familyBand(first,end,family){
+    const members=axes.slice(first,end);
+    /** @param {number} by */
+    function shift(by){
+      for(const i of members) draft[id(i)]=clamp((current[id(i)]??0)+by);
+      draw();inspect(first);
+    }
+    /** @param {number} by */
+    const step=by=>h('button',{type:'button','data-k':id(sure(members[0],'family'))+by,
+      'aria-label':msg(by>0?'gs-raise-family':'gs-lower-family',{family}),onclick:()=>{shift(by);return apply(draft);}},by>0?'+':'−');
+    /** @param {PointerEvent} e */
+    function lift(e){
+      if(e.button>0)return;
+      const height=surface.getBoundingClientRect().height;
+      if(height&&W.S88Hold.start(e,{
+        move:p=>shift(Math.round((e.clientY-p.clientY)*100/height)),
+        cancel(){state.holding=false;refresh();},
+        end(){state.holding=false;return apply(draft);}
+      }))state.holding=true;
+    }
+    const multi=end>first+1;
+    return h('div',{'data-color':members[0]?.meta.dialGroup,style:{'grid-column':'span '+members.length}},
+      multi&&step(-5),h('b',{onpointerdown:lift},family),multi&&step(5));
+  }
+  /** @param {number} at */
+  function inspect(at){
+    const item=axes[at];if(!item)return;
+    state.current=id(item);
+    readout.replaceChildren(h('b',{},item.label+' · '+draft[state.current]+'%'),item.meta.description||item.tip);
+    points.forEach((p,k)=>p.classList.toggle('gs-reading',k===at));
+  }
+  const points=axes.map((item,k)=>{
+    const key=id(item);
+    if(!k||item.meta.dialGroup!==axes[k-1]?.meta.dialGroup){
+      let end=k+1;
+      while(end<n&&axes[end]?.meta.dialGroup===item.meta.dialGroup) end++;
+      families.append(familyBand(k,end,item.meta.family||''));
+    }
+    const family=item.meta.dialGroup;
+    const value=h('output',{}),label=h('b',{},item.label);
+    labels.append(h('div',{'data-color':family},label,value));
+    const point=h('div',{class:'gs-point',role:'slider','aria-label':item.label,'aria-orientation':'vertical',
+      'aria-valuemin':0,'aria-valuemax':100,'aria-description':item.meta.description,
+      tabindex:0,'data-k':item.key,'data-color':family,style:{'--neutral':(item.meta.rest??0)+'%'},
+      onfocus:()=>inspect(k),onpointerenter:()=>{if(!state.holding)inspect(k);},
+      onkeydown:(/** @type {KeyboardEvent} */ e)=>{
+        const v=draft[key]??0,by=e.shiftKey?10:1;
+        const next=/** @type {Record<string,number>} */ ({ArrowUp:v+by,ArrowRight:v+by,ArrowDown:v-by,ArrowLeft:v-by,
+          PageUp:v+10,PageDown:v-10,Home:0,End:100,Delete:item.meta.rest??0})[e.key];
+        if(next===undefined)return;
+        e.preventDefault();e.stopPropagation();
+        return apply({...draft,[key]:clamp(next)});
+      }},h('b',{class:'gs-sr'},item.label),h('i',{}),h('span',{}));
+    return Object.assign(point,{reading:value});
+  });
+  function draw(){
+    const d=wave(draft);
+    wash.setAttribute('d',d+' V100 H0 Z');edge.setAttribute('d',d);
+    lines.forEach((l,k)=>l.setAttribute('d',wave(draft,(k+1)/10)));
+    axes.forEach((item,k)=>{
+      const p=sure(points[k],'point'),v=String(draft[id(item)]);
+      p.setAttribute('aria-valuenow',v);p.setAttribute('aria-valuetext',v+'%');
+      p.style.setProperty('--height',v+'%');p.reading.textContent=v+'%';
+    });
+  }
+  /** @param {PointerEvent} event */
+  function begin(event){
+    if(event.button>0)return;
+    const box=surface.getBoundingClientRect();
+    if(!box.width||!box.height)return;
+    let last=-1,level=0;
+    /** @param {PointerEvent} e */
+    const trace=e=>{
+      const at=Math.max(0,Math.min(n-1,Math.floor((e.clientX-box.left)*n/box.width)));
+      const v=Math.max(0,Math.min(100,Math.round(100*(box.bottom-e.clientY)/box.height)));
+      if(last>=0&&last!==at) for(let k=last+Math.sign(at-last);k!==at;k+=Math.sign(at-last))
+        draft[id(sure(axes[k],'axis'))]=Math.round(level+(v-level)*(k-last)/(at-last));
+      draft[id(sure(axes[at],'axis'))]=v;last=at;level=v;
+      draw();inspect(at);
+    };
+    if(W.S88Hold.start(event,{move:trace,cancel(){state.holding=false;refresh();},end(){
+      state.holding=false;return apply(draft);
+    }})){
+      state.holding=true;trace(event);
+    }
+  }
+  const surface=h('div',{class:'gs-surface',onpointerdown:begin},graph,points);
+  draw();inspect(Math.max(0,axes.findIndex(i=>id(i)===state.current)));
+  return h('div',{class:'gs-instrument'},
+    h('div',{class:'gs-caption'},h('div',{},h('h3',{},batch.label),h('small',{},msg('gs-contour-help'))),controls),
+    h('div',{class:'gs-pan'},h('div',{class:'gs-plot',style:{'--axes':n}},families,surface,labels)),caption);
+}
+
 // Layout is defined by the projection. The renderer has no genre names,
 // player rules, song state or command ids.
 /** @param {StudioRecipeItem[]} items @param {StudioSend} send */
@@ -284,9 +434,53 @@ function told({changes,label,scope,condition},now){
   return msg('gs-impact',{label,section:at.section,bar:at.absolute,
     players:at.players.map(p=>p.name).join(', ')||msg('gs-whole-mix')});
 }
-/** @param {HTMLElement} box @param {StudioCommandMap & Partial<Pick<StudioRecipeMap, 'now' | 'impact'>>} map @param {() => void} back
- * @param {{ openArrange?(): void } | null} [host] @returns {StudioMounted} */
-function editor(box,map,back,host){
+// One column per actual bar, aligned across every player. Changes come
+// from the two compiled takes, including entrances and newly silent bars.
+/** @param {StudioBar[]} bars @param {StudioRecipeItem[]} players @param {StudioRecipeItem[]} form
+ * @param {StudioImpact|null} impact @param {StudioSend} send @param {()=>void} visit */
+function bandMap(bars,players,form,impact,send,visit){
+  const line=h('div',{class:'gs-needle','aria-hidden':'true'});
+  const changes=new Map(impact?.changes.map(c=>[c.absolute,c]));
+  const sections=new Map(form.flatMap(i=>i.meta.index==null?[]:[[i.meta.index,i]]));
+  const names=h('div',{class:'gs-names'},h('b',{},msg('gs-form')),players.map(p=>
+    h('button',{type:'button','data-key':p.key,'data-accent':p.meta.accent,title:p.label,
+      disabled:!p.enabled,onclick:()=>send(p)},p.label.split(' · ')[0])));
+  const chart=h('div',{class:'gs-score',style:{'--bars':bars.length}},line);
+  for(const b of bars){
+    if(b.bar!==1)continue;
+    const item=sections.get(b.index);
+    chart.append(h('button',{type:'button',title:item?.label||b.section,
+      class:bars.slice(b.absolute-1,b.absolute-1+b.length).some(bar=>changes.get(bar.absolute)?.global)?'gs-changed':'',
+      style:{'grid-column':'span '+b.length},onclick:async()=>{if(!item||await send(item))visit();}},
+      h('small',{},b.absolute),b.section));
+  }
+  for(const p of players){
+    const seat=p.meta.target||'';
+    const row=h('div',{class:'gs-staff','data-accent':p.meta.accent},bars.map(b=>{
+      const part=b.playing[seat],change=changes.get(b.absolute);
+      const changed=change?.players.some(q=>q.seat===seat);
+      return h('span',{class:changed?'gs-changed':'',title:[b.absolute,b.section,part?.name,part?.change].filter(Boolean).join(' · '),
+        'data-entry':b.bar===1?'':null},part&&h('i',{style:{height:Math.min(100,32+part.notes.length*5)+'%'}}));
+    }));
+    chart.append(row);
+  }
+  const view=h('div',{class:'gs-song'},h('div',{class:'gs-caption'},h('h3',{},msg('gs-band-map')),
+    !!impact?.changes.length&&h('small',{class:'gs-legend'},msg('gs-heard-change'))),
+    bars.length?h('div',{class:'gs-pan'},h('div',{class:'gs-chart'},names,chart)):h('small',{},msg('gs-hear-map')));
+  /** @param {StudioNow|null} now */
+  function follow(now){
+    line.hidden=!now;
+    if(now) line.style.left=(now.absolute-1+now.step/now.steps)*100/bars.length+'%';
+  }
+  return {view,follow};
+}
+
+/** @param {HTMLElement} box @param {StudioCommandMap} map @param {() => void} back
+ * @param {StudioRecipeMap} studio @param {{ openArrange?(): void } | null} [host] @returns {StudioMounted} */
+function editor(box,map,back,studio,host){
+  /** @type {ContourState} */
+  const state={pin:null,current:'',holding:false};
+  let page='explore';
   const body=h('div',{}), status=h('div',{role:'status'}), root=h('section',{class:'pl gs-editor'},body,status);
   box.replaceChildren(root);
   let dirty=true,busy=false;
@@ -322,8 +516,9 @@ function editor(box,map,back,host){
     /** @type {(Element & { dataset?: DOMStringMap }) | null} */
     const active=document.activeElement;
     const focus=active?.dataset;
-    const nodes=()=>Array.from(body.querySelectorAll('.gs-grid,.gs-bank,.gs-chords'));
-    const scroll=nodes().map(e=>e.scrollLeft),top=root.scrollTop;
+    const nodes=()=>Array.from(body.querySelectorAll('.gs-grid,.gs-bank,.gs-chords,.gs-pan,.gs-pages,.gs-monitor'));
+    const scroll=nodes().map(e=>e.scrollLeft);
+    let top=root.scrollTop;
     const opened=Array.from(body.querySelectorAll('article')).filter(el=>el.querySelector('details')?.open).map(el=>el.dataset.part);
     /** @type {Map<string, StudioRecipeItem[]>} */
     const groups=new Map();
@@ -348,11 +543,34 @@ function editor(box,map,back,host){
       meters.set(i.bind.seat,{info,button,muted:!!i.pressed});
       return button;
     }));
-    const impact=map.impact?.()??null,cue=h('output',{class:'gs-impact','aria-live':'polite'});
+    const impact=studio.impact(),cue=h('output',{class:'gs-impact','aria-live':'polite'});
     const affected=new Set(impact?.changes.map(c=>c.index));
+    const batch=tools.find(i=>i.meta.kind==='contour');
+    const axes=(groups.get('rules')||[]).filter(i=>i.meta.dial);
+    if(batch&&axes.length) groups.set('rules',(groups.get('rules')||[]).filter(i=>!i.meta.dial));
+    const jumps=tools.filter(i=>i.meta.kind==='jump');
+    const pages=new Map([['explore',msg('gs-explore')]]);
+    for(const [group,list] of groups){
+      const seat=tools.find(i=>i.meta.kind==='monitor'&&i.bind.seat===group);
+      pages.set(group,seat?.label||(group==='form'?msg('gs-form'):group==='rules'?msg('gs-controls'):list[0]?.meta.title||group));
+    }
+    const switching=!!target;
+    if(target){page=target;target=null;top=0;}
+    if(!pages.has(page))page='explore';
+    /** @param {string} name */
+    function visit(name){target=name;refresh();}
+    const nav=h('nav',{class:'gs-pages'},[...pages].map(([key,label])=>{
+      const jump=jumps.find(i=>i.meta.target===key);
+      return h('button',{type:'button','data-k':'page-'+key,'data-page':key,'data-accent':jump?.meta.accent,'aria-pressed':String(key===page),
+        title:jump?.label||label,onclick:()=>visit(key)},label);
+    }));
+    const song=bandMap(studio.voices(),jumps,groups.get('form')||[],impact,send,()=>visit('form'));
+    const explore=h('div',{class:'gs-explore'},batch&&axes.length?contour(axes,batch,send,state,refresh):null,
+      song.view,panel(tools.filter(i=>i.meta.kind==='jump'||i.meta.kind==='write'),send));
+    explore.hidden=page!=='explore';
     const articles=[...groups.values()].map(list=>panel(list,send));
-    body.replaceChildren(head,h('div',{class:'gs-live'},monitor,cue),
-      panel(tools.filter(i=>!['tools','monitor'].includes(i.meta.kind)),send),...articles);
+    for(const article of articles)article.hidden=article.dataset.part!==page;
+    body.replaceChildren(head,h('div',{class:'gs-live'},monitor,nav,cue),explore,...articles);
     /** the button of each section @type {Map<number, HTMLElement>} */
     const sections=new Map();
     /** @type {{ group: string, line: HTMLElement, count: number, k: unknown }[]} */
@@ -377,7 +595,8 @@ function editor(box,map,back,host){
     /** @type {StudioNow['playing'] | undefined} */
     let lastParts;
     update=()=>{
-      const now=map.now?.()??null,stamp=now?[now.absolute,now.beat,now.index].join('/'):'';
+      const now=studio.now(),stamp=now?[now.absolute,now.beat,now.index].join('/'):'';
+      if(!explore.hidden) song.follow(now);
       if(stamp!==previous||lastParts!==now?.playing){
         lastParts=now?.playing;
         previous=stamp;
@@ -401,17 +620,14 @@ function editor(box,map,back,host){
       }
     };
     nodes().forEach((e,j)=>{e.scrollLeft=scroll[j]||0;});
+    if(switching)nav.querySelector('[aria-pressed=true]')?.scrollIntoView?.({block:'nearest',inline:'nearest'});
     root.scrollTop=top;
-    if(target){
-      Array.from(body.querySelectorAll('article')).find(el=>el.dataset.part===target)?.scrollIntoView?.({block:'start'});
-      target=null;
-    }
     if(moved){
       const {group,s,n}=moved;
       const pitch=groups.get(group)?.find(i=>i.meta.kind==='pitch'&&i.meta.step===s&&i.fields[0]?.value===n);
       moved=null;
       if(pitch) body.querySelectorAll('button').forEach(e=>{if(e.dataset.key===pitch.key)e.focus({preventScroll:true});});
-    }else if(focus){
+    }else if(focus&&!switching){
       const {key,k}=focus;
       /** @type {NodeListOf<HTMLElement>} */
       const marked=body.querySelectorAll('[data-key],[data-k]');
@@ -419,7 +635,7 @@ function editor(box,map,back,host){
     }
   }
   function paint(){
-    if(dirty&&!busy&&!P.dragging&&!P.typing&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName||'')){dirty=false;draw();}
+    if(dirty&&!busy&&!state.holding&&!P.dragging&&!P.typing&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName||'')){dirty=false;draw();}
     update();
     frame=requestAnimationFrame(paint);
   }
@@ -473,7 +689,7 @@ async function mount(container,host,createAtlas){
       if(disposed) return;
       const studio=sure(G.recipe?.(),'recipe'),canvas=h('div',{class:'gs-atlas'});
       /** @type {StudioAtlasOptions['renderers']} */
-      const renderers={genre:{draw:{glance},mount:(box,map)=>editor(box,map,back,host)}};
+      const renderers={genre:{draw:{glance},mount:(box,map)=>editor(box,map,back,studio,host)}};
       container.replaceChildren(canvas);
       history=studio.history;
       atlas=build(canvas,studio,{renderers,open:['studio']});

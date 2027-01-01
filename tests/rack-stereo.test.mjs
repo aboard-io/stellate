@@ -32,7 +32,7 @@ test('the engine plays the two sides, and a rack with one stays exactly in the m
     assert(rms(l) > 0.005 && rms(r) > 0.005, id + ' is heard on both sides'); assert(peak(l) < 1 && peak(r) < 1); assert.equal(same, !wide, id); if (wide) assert(Math.sqrt(d / l.length) > 0.1 * rms(l), id + ' is wide');
   }
 });
-test('a rack that is a slot of a NEURON patch keeps its two sides', async () => {
+test('a rack that is a slot of a patch keeps its two sides', async () => {
   await init(2); await mountRack('matrix-cabinet-wide', 1); const net = window.S88RackNet.netOf(M.song.micro[0]), s = clone(M.song), op = s.tracks[1].patch.ops[0]; op.type = 'NET'; op.net = JSON.stringify(net); op.live = 0;
   const hear = async song => { const e = await engine(song); e.call('noteOn', 1, 45, 110); const { l, r } = e.stereo(2); return l.reduce((a, v, i) => a + (v - r[i]) ** 2, 0) / l.reduce((a, v, i) => a + (v + r[i]) ** 2, 0); };
   const a = await hear(M.song), b = await hear(s); assert(a > 0.02 && b > 0.02, a + ' ' + b); // (its wanders are another note's: not the same twice)

@@ -116,6 +116,55 @@ for(const name of ['JAZZ-FUNK','FM SOUL','FUGUE','GIRL GROUP']){
   }
   await back();
 }
+await choose('ACID HOUSE');
+{
+  const values=()=>studio().read().filter(i=>i.meta.dial).map(i=>Number(i.fields[0]?.value));
+  const original=values();
+  const surface=()=>{
+    const el=one(container,'.gs-surface');
+    measure(el,{left:0,bottom:100,height:100,width:700});
+    return el;
+  };
+  /** @param {number} n */
+  const action=async n=>{await send(sure(one(container,'.gs-shape-actions').querySelectorAll('button')[n],'shape action'),'click');paint();};
+  await action(0); // pin
+  send(surface(),'pointerdown',{clientX:5,clientY:80});
+  hand().move({clientX:650,clientY:20});
+  assert.deepEqual(values(),original,'moving only previews');
+  hand().cancel();paint();
+  assert.deepEqual(values(),original);
+  send(surface(),'pointerdown',{clientX:5,clientY:80});
+  hand().move({clientX:650,clientY:20});
+  await hand().end();paint();
+  assert.deepEqual(values(),[20,30,40,50,60,70,80],'interpolate across skipped columns');
+  await action(1); // swap with pin
+  assert.deepEqual(values(),original);
+  await action(2);
+  assert.deepEqual(values(),original.map((v,i)=>Math.round((v+20+10*i)/2)));
+  for(let j=0;j<3;j++)await click('studio-undo');
+  assert.deepEqual(values(),original);
+  surface();
+  send(one(one(container,'.gs-families'),'b'),'pointerdown',{clientY:60});
+  hand().move({clientX:50,clientY:45});
+  await hand().end();paint();
+  assert.deepEqual(values(),original.map((v,i)=>i<2?v+15:v));
+  await click('studio-undo');
+  const event={key:'ArrowUp',preventDefault(){},stopPropagation(){}};
+  await send(one(container,'.gs-point'),'keydown',event);paint();
+  assert.deepEqual(values(),original.map((v,i)=>i===0?v+1:v));
+  await click('studio-undo');
+  const pages=()=>one(container,'.gs-pages').querySelectorAll('button');
+  await send(sure(pages().find(p=>p.dataset.page==='bass'),'bass page'),'click');paint();
+  assert.equal(Reflect.get(panel('bass'),'hidden'),false);
+  assert.equal(Reflect.get(one(container,'.gs-explore'),'hidden'),true);
+  await send(sure(pages()[0],'explore'),'click');paint();
+  await click('studio-hear');
+  assert.equal(container.querySelectorAll('.gs-staff').length,4);
+  await send(one(one(container,'.gs-score'),'button'),'click');paint();
+  assert.equal(Reflect.get(panel('form'),'hidden'),false);
+  await click('studio-stop');
+}
+await back();
 await choose('AFROBEATS');
 await click('studio-hear');
 assert.equal(studio().read().filter(i=>i.meta.kind==='jump').length,7);

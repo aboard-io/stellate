@@ -281,6 +281,18 @@ const has = () => !!draft();
 /** a dial of the players (ui/genre-dials.js), by its name @returns {any} */
 const dialOf = (/** @type {unknown} */ name) => (/** @type {any} */ (window).S88GenreDials?.DIALS || {})[String(name)] || null;
 
+// A stroke is one change to the players, even across several dials. Keep
+// explicit rests in the draft so a newly drawn dial can be moved back again.
+/** @param {unknown} shape @returns {shape is Record<string,number>} */
+function validContour(shape){
+  return !!shape && typeof shape==='object' && !Array.isArray(shape) && Object.keys(shape).length>0 &&
+    Object.entries(shape).every(([name,v])=>dialOf(name)?.name===name && Number.isInteger(v) && v>=0 && v<=100);
+}
+/** @param {Record<string,number>} shape @param {string|null} [merge] */
+function contour(shape,merge){
+  edit(g=>{ g.dials={...g.dials,...shape}; },merge);
+}
+
 // THE LIBRARY (spec 50) for a chair: 0 the drums, 1..3 a theme (any of the library's themes, whatever chair it was
 // written for); the suggestions: the genre's own family first, then those of its feel and tempo, at most 8 a chair
 const LIB_KIND = ['DRUMS', 'THEME', 'THEME', 'THEME'];
@@ -1031,7 +1043,12 @@ C.defs('design', [
     tip: (c, a) => (dialOf(a.name) || { about: 'A habit of the players, from 0 to 100: trills, stops, a walking bass' }).about,
     get: (c, a) => { const g = /** @type {any} */ (draft()), d = dialOf(a.name); return g && d ? (g.dials || {})[d.name] ?? d.rest : 0; },
     gen: (c, r) => { const l = Object.keys(/** @type {any} */ (window).S88GenreDials?.DIALS || {}); return has() && l.length ? { name: l[rnd(r, l.length)], value: rnd(r, 101) } : null; },
-    run: (c, a, o) => edit(g => { const G = /** @type {any} */ (g), d = dialOf(a.name), v = clamp(a.value | 0, 0, 100); G.dials = Object.assign({}, G.dials); if (v === d.rest) delete G.dials[d.name]; else G.dials[d.name] = v; }, o?.merge || 'dial ' + a.name) },
+    run: (c, a, o) => contour({[a.name]:clamp(a.value | 0,0,100)},o?.merge || 'dial '+a.name) },
+  { id:'design.genre.contour', args:{shape:'obj'}, label:'SHAPE PERFORMANCE', noIcon:'a continuous gesture',
+    tip:'Draw several performance dials in one stroke. Undo restores the entire stroke.',
+    when:(_c,a)=>has()&&validContour(a.shape), whyNot:()=>has()?'Use named performance dials with whole values from 0 to 100':'Open a genre first',
+    gen:()=>has()?{shape:{layers:25,dropouts:10}}:null,
+    run:(_c,a,o)=>{ if(validContour(a.shape)) contour(a.shape,o?.merge); } },
   { id: 'design.genre.lift', args: { value: 'int' }, label: 'KEY CHANGE', noIcon: 'a choice', when: has, whyNot: () => 'Open a genre first', tip: 'Key change at the peak',
     get: () => { const g = draft(), l = g ? g.lift | 0 : 0; return l < 0 ? 1 : l > 0 ? l + 1 : 0; }, opts: () => LIFTS.map(l => ({ label: l })),
     gen: (c, r) => has() ? { value: rnd(r, LIFTS.length) } : null, run: (c, a) => edit(g => { const v = clamp(a.value | 0, 0, LIFTS.length - 1); if (!v) delete g.lift; else g.lift = v === 1 ? -1 : v - 1; }) },

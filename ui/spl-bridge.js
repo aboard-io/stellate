@@ -1,4 +1,4 @@
-// THE SPL THE PAGE ITSELF RUNS ON: the transforms, the composer's steps, the NEURON's instruments and programs are SPL
+// THE SPL THE PAGE ITSELF RUNS ON: the transforms, the composer's steps, the instruments and programs are SPL
 // libraries (ui/spl/libraries), loaded here once into the interpreter (ui/os/core/spl.js) and called as functions.
 // Defines window.S88SplBridge.
 (function (root) {

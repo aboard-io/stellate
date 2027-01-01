@@ -4,6 +4,7 @@
 // `fuzz` runs seeded random walks and shrinks any counterexample to a minimal path.
 // Domain-agnostic and DOM-free; hosts supply external events via `outside`. MIT
 import { createEngine } from './engine.js';
+import { checkTrace } from './invariants.js';
 import { chance, made, range } from './json.js';
 /** @typedef {import('./index.js').WalkOptions} Options */
 /** @typedef {import('./index.js').Step} Step */
@@ -60,6 +61,15 @@ function model(parts, o) {
     try { const r = o.always?.(s.slices, s.waits); return r === undefined || r === true ? '' : r || 'what must always be so is not'; }
     catch (x) { return String(x); }
   };
+  const nodeOf = o.node ?? ((/** @type {Slices} */ s) => JSON.stringify(s));
+  /** @param {readonly import('./index.js').TraceStep[]} trace @param {boolean} ended */
+  const traceWrong = (trace, ended) => {
+    for (const rule of o.trace || []) {
+      const res = checkTrace(rule, trace, ended);
+      if (res.status === 'violation') return `trace invariant violated (${rule.id || rule.kind})`;
+    }
+    return '';
+  };
   /** @param {State} s @param {Step} c @returns {Went} */
   function go(s, c) {
     if (c.outside) return next(s, s.waits, c.outside, c.args, true);
@@ -81,7 +91,7 @@ function model(parts, o) {
   }
   /** what the world may answer, and what it may say of itself @param {State} s @returns {Step[]} */
   const answers = s => [...(o.outside?.(s.slices) || []).map(([outside, args = {}]) => ({ outside, args })), ...s.waits.flatMap((q, wait) => [...(o.answers?.[q.effect] ?? [null]).map(answer => ({ effect: q.effect, wait, answer })), { effect: q.effect, wait, why: 'failed' }])];
-  return { start: /** @type {State} */ ({ slices: e.slices, waits: [] }), commands, named, word, go, answers, wrongIn };
+  return { start: /** @type {State} */ ({ slices: e.slices, waits: [] }), commands, named, word, go, answers, wrongIn, nodeOf, traceWrong };
 }
 
 /** Every state, from the first one out, so that what is found is found by the shortest way
@@ -100,13 +110,29 @@ function explore(parts, o = {}) {
     return l.slice(0, TRIES).map(args => ({ command: q.id, args }));
   });
   const way = (/** @type {number} */ i) => { const l = /** @type {Step[]} */ ([]); for (let at = states[i]; at?.by; at = states[at.up]) l.unshift(at.by); return l; };
+  /** @param {number} i @returns {import('./index.js').TraceStep[]} */
+  const traceOf = i => {
+    /** @type {import('./index.js').TraceStep[]} */ const l = [];
+    for (let at = states[i]; at; at = at.up >= 0 ? states[at.up] : undefined) {
+      const by = at.by ? (at.by.command ?? at.by.effect ?? at.by.outside) : undefined;
+      l.unshift({ to: m.nodeOf(at.state.slices), ...(by !== undefined ? { by } : {}) });
+    }
+    return l;
+  };
   const graph = (/** @type {import('./index.js').Broken | null} */ broken) => { const leads = new Set(steps.flatMap(q => q.from === q.to ? [] : [q.from])); return { states: states.map((s, i) => ({ id: i, state: s.state.slices, waits: s.state.waits.length, by: s.by })), steps, refused, whole: whole && !broken, some: [...some], broken,
     never: m.commands.map(q => q.id).filter(id => !able.has(id)), stuck: broken || !whole ? [] : states.flatMap((_, i) => leads.has(i) ? [] : [i]) }; };
-  if (first) return graph({ why: first, way: [] });
+  const startBroken = first || (o.trace?.length ? m.traceWrong([{ to: m.nodeOf(m.start.slices) }], false) : '');
+  if (startBroken) return graph({ why: startBroken, way: [] });
   for (const [i, { state }] of states.entries()) for (const c of [...calls, ...m.answers(state)]) {
     const r = m.go(state, c);
     if (r.broken) return graph({ why: r.broken, way: [...way(i), c] });
     if (!r.to) { ++refused; continue; }
+    if (o.trace?.length) {
+      const s1 = /** @type {Step} */ (c);
+      const by = s1.command ?? s1.effect ?? s1.outside;
+      const tb = m.traceWrong([...traceOf(i), { to: m.nodeOf(r.to.slices), ...(by !== undefined ? { by } : {}) }], false);
+      if (tb) return graph({ why: tb, way: [...way(i), c] });
+    }
     if (c.command) able.add(c.command);
     const k = key(r.to);
     let to = seen.get(k);
@@ -116,6 +142,14 @@ function explore(parts, o = {}) {
       states.push({ state: r.to, by: c, up: i });
     }
     steps.push({ from: i, to, ...c });
+  }
+  if (o.trace?.length && whole) {
+    const leads = new Set(steps.flatMap(q => q.from === q.to ? [] : [q.from]));
+    for (let i = 0; i < states.length; ++i) {
+      if (leads.has(i)) continue;
+      const tb = m.traceWrong(traceOf(i), true);
+      if (tb) return graph({ why: tb, way: way(i) });
+    }
   }
   return graph(null);
 }
@@ -137,8 +171,31 @@ function fuzz(parts, o = {}) {
   /** @template T @param {readonly T[]} l */
   const one = l => l[Math.floor(rnd() * l.length)];
   /** what breaks when these are done one after another, and those that are refused are left out @param {readonly Step[]} l */
-  const breaks = l => { let q = m.start; for (const c of l) { const r = m.go(q, c); if (r.broken) return r.broken; if (r.to) q = r.to; } return ''; };
+  const breaks = l => {
+    let q = m.start;
+    /** @type {import('./index.js').TraceStep[]} */ const tr = o.trace?.length ? [{ to: m.nodeOf(q.slices) }] : [];
+    if (o.trace?.length) { const tb = m.traceWrong(tr, false); if (tb) return tb; }
+    for (const c of l) {
+      const r = m.go(q, c);
+      if (r.broken) return r.broken;
+      if (r.to) {
+        q = r.to;
+        if (o.trace?.length) {
+          const by = c.command ?? c.effect ?? c.outside;
+          tr.push({ to: m.nodeOf(q.slices), ...(by !== undefined ? { by } : {}) });
+          const tb = m.traceWrong(tr, false);
+          if (tb) return tb;
+        }
+      }
+    }
+    return '';
+  };
   /** @type {Step[]} */ let way = [];
+  /** @type {import('./index.js').TraceStep[]} */ const trace = o.trace?.length ? [{ to: m.nodeOf(s.slices) }] : [];
+  if (o.trace?.length) {
+    const tb = m.traceWrong(trace, false);
+    if (tb) return { tried: 0, refused: 0, broken: { why: tb, way: [] } };
+  }
   for (let n = 0; n < (o.steps ?? 1000); ++n) {
     const waits = m.answers(s);
     if (!m.commands.length && !waits.length) break;
@@ -146,7 +203,13 @@ function fuzz(parts, o = {}) {
     const c = q ? { command: q.id, args: made(q.command.input, rnd, name => one(m.word(name)) ?? 'x') } : one(waits);
     if (!c) break;
     const r = m.go(s, c);
-    if (!r.broken) { if (r.to) { s = r.to; way.push(c); } else ++refused; continue; }
+    let broken = r.broken || '';
+    if (!broken && r.to && o.trace?.length) {
+      const by = c.command ?? c.effect ?? c.outside;
+      trace.push({ to: m.nodeOf(r.to.slices), ...(by !== undefined ? { by } : {}) });
+      broken = m.traceWrong(trace, false);
+    }
+    if (!broken) { if (r.to) { s = r.to; way.push(c); } else ++refused; continue; }
     way.push(c);
     for (let i = way.length - 2; i >= 0; --i) { const less = way.toSpliced(i, 1); if (breaks(less)) way = less; }
     for (let less = smaller(way).find(breaks); less; less = smaller(way).find(breaks)) way = less;

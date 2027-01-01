@@ -8,6 +8,10 @@
       "jobs": "Audit every genre map and compare isolated rule edits to the same playing take in four genres",
       "play": ["tools/compose/rehearse-genre-coverage.mjs --catalog"]
     },
+    "genre-navigation": {
+      "jobs": "Find a sounding part, change its lyrics, filter or mute state and verify the result at the same bar",
+      "play": ["tools/compose/rehearse-genre-navigation.mjs"]
+    },
     "genre-recipe": {
       "jobs": "Edit a source motif, transform it, hear alternative takes and compile a saved genre to Arrange",
       "play": ["tools/compose/rehearse-genre-recipe.mjs"]
