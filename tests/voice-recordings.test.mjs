@@ -136,28 +136,18 @@ test('3. A stale grant cannot enable monitoring on a different selection',async(
   assert.equal(Doc.history.length,n);
 });
 
-test('4. River rows stay inside their list at desktop and phone widths',()=>{
+test('4. River rows are all there at full height: the panel scrolls, never the list in it',()=>{
   const {card}=river();
   const css=readFileSync('ui/daw-mixer.css','utf8');
   const rows=card().sections[0].body().querySelectorAll('li').length;
   const row=Number(/\.pl \.rec-row \{[^}]*min-height: (\d+)px/.exec(css)?.[1]);
   const tap=Number(/:is\(\.vp, \.lyr\) :is\(button,[^}]*min-height: (\d+)px/.exec(css)?.[1]);
   const line=Number(/\.rec-card \.rg-pile \{ --unit: (\d+)px/.exec(css)?.[1]);
-  const cap=Number(/\.rec-list \{ max-height: (\d+)px/.exec(css)?.[1]);
-  assert.ok(row>=44 && tap>=44 && rows===15);
-  const needed=rows*Math.max(row,tap)+rows-1; // one separator between neighbours
-  assert.ok(cap<needed);
-  assert.match(css,/\.ly-list \{[^}]*overflow: auto/);
-  for(const [w,h] of [[1440,900],[390,844],[320,568]]){
-    assert.ok(w && h);
-    if(w<640){
-      assert.match(css,/\.phone \.rec-list \{[^}]*max-height: none; flex: none/);
-      assert.match(css,/\.phone \.rec-card \.ly \{ height: auto/);
-      assert.match(css,/\.pl \.rec-row, \.rec-card \.g-acts \{ flex-wrap: wrap; max-width: 100%/);
-    }
-    assert.ok(line>=tap);
-    console.log(w,h,'Voice list minimum',needed,'row pitch',line);
-  }
+  assert.ok(row>=44 && tap>=44 && rows===15 && line>=tap);
+  const lists=[...css.matchAll(/[^{}]*\.(?:rec|ly)-list[^{}]*\{([^}]*)\}/g)].map(m=>m[1]||'');
+  assert.ok(lists.length>3);
+  for(const rule of lists) assert.doesNotMatch(rule,/max-height: \d|overflow(-y)?: (auto|scroll)/);
+  assert.match(css,/\.pl \.rec-row, \.rec-card \.g-acts \{ flex-wrap: wrap; max-width: 100%/);
 });
 
 test('7. Real level and pitch sliders cover clip.set and keep cents through one undo',()=>{
