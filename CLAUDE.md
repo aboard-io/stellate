@@ -28,7 +28,8 @@ copy checks, ctest) unless the user asks for it, and don't offer it. stellate88 
 
 **In between**, `node tools/test.mjs` with no argument is the fast suite. It runs every command test, split across
 the cores, plus the unit tests, in a few minutes. Run it only when the user asks. It leaves out the long ones (30 s or
-more in `tools/checks.tsv`), which the gate runs.
+more in `tools/checks.tsv`), which the gate runs, and takes a quarter of the slow ones (8 to 30 s) and of the longest
+tables of sounds and songs: another quarter each day.
 
 **Don't test every instrument** unless the change reaches every instrument. Most long tests play them all, or turn every
 control and listen. When one instrument changes, run its own test file, or the long one for it alone
