@@ -150,6 +150,16 @@ Zoom Atlas indexes the notes in musical steps across player rows. At a bar line,
 
 Run `node tools/rehearse.mjs genre-navigation` to try five edits in memory, check every genre is reachable, and rehearse routes, blends, energy, undo and restoration of the previous song. This measures the compiled score. Listening is still necessary to judge how much a filter changes the sound.
 
+### Playground
+
+Open **Studios → Playground** or choose **Playground** in Genre Studio. Pull a sound toward the middle to bring it forward, left or right to pan, and up or down to play pitched notes. A drum gesture selects a pad horizontally. Put two sounds close together and the second answers the first a measure later. Arrow keys move a focused sound and Space plays it. **New sounds** changes the ensemble.
+
+The [Playground map](../ui/playground.js) seats six different communities from the genre network. Each seat exposes its community, source genre and patch in its command metadata. The composer supplies the rhythms, accents and contours. A shared 4/4 pulse, median tempo and a five-note scale chosen for pitch overlap let unrelated parts play together. This is a blend, so it does not preserve each source's meter and tuning.
+
+Choose **Record**, move the sounds and choose **Finish**. **Hear recording** previews the take. **Open in Arrange** commits it in one undoable step. The take stays in memory until you leave Playground or record again. It captures notes and level and pan lanes in sixteenth steps, up to 128 bars. Each four-bar span gets independent patterns. The last span rounds up to a whole bar.
+
+Run `node tools/rehearse.mjs playground` to start mid-phrase, pair voices, replay a take after changing sounds, and compare the editable song with the audition and the original after Undo.
+
 ### Studying a compiled score
 
 The [score map](../ui/genre-studio-map.js) and its [musical goals](../ui/genre-studio-music.js) remain available for headless rehearsals on a realized song. These operate on notes and clips after compilation.

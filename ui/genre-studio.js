@@ -938,6 +938,7 @@ async function mount(container,host,createAtlas){
   /** @type {{ destroy(): void } | null} */
   let atlas=null;
   function leave(){
+    W.S88Playground?.stop();
     atlas?.destroy(); atlas=null; history=null;
     if(C.when('design.genre.hearStop')) C.exec('design.genre.hearStop');
   }
@@ -985,7 +986,9 @@ async function mount(container,host,createAtlas){
         h('p',{},g.who?.filter(Boolean).join(' · ')));
     }
     container.replaceChildren(h('section',{class:'pl gs-landing'},h('div',{},
-      h('h1',{},msg('gs-title')),h('p',{},msg('gs-about')),picker,detail,
+      h('h1',{},msg('gs-title')),
+      W.S88Playground&&h('div',{class:'pg-entry'},P.action(msg('pg-title'),{onclick:()=>W.S88Playground.mount(container,host,back)},{symbol:'play',variant:'primary'}),h('span',{},msg('pg-about'))),
+      h('p',{},msg('gs-about')),picker,detail,
       h('div',{class:'gs-actions'},
         P.action(msg('gs-edit'),{onclick:()=>choose('open')},{variant:'primary',symbol:'pencil'}),
         P.action(msg('gs-blank'),{onclick:()=>choose('blank')},{symbol:'plus'}),

@@ -1257,6 +1257,12 @@ A.auditions.push({ stop: hearEnd, on: () => !!HEARD, watch() { const h = HEARD; 
     const playing = A.chart().state !== 'STOPPED'; if (playing) { h.ran = true; h.still = 0; } else if (h.ran) h.still = (h.still | 0) + 1;
     if ((h.still || 0) > 8) hearEnd(); } });
 
+// Share the editor's temporary song and undo boundary. Playground supplies
+// finished tracks and lanes directly, without modifying the genre draft.
+A.playgroundHear = (song, keep) => {
+  preview?.cancel(); pending=null;
+  hearStart(clone(song),song.name,null,keep);
+};
 // ======================================================================= NEW GENRE FROM THIS SONG
 // The open song read as a sketch: its arrangement's sections (a built song's units, VERSE 1/1 VERSE 1/2, one section
 // again where they play the same), each by the role its scene's name says; each prog a named progression (its degrees and qualities); each
@@ -1372,6 +1378,19 @@ const genreOfSong = s => {
   return /** @type {BandGenre} */ (g); };
 
 C.defs('design', [
+  { id:'playground.tug', args:{i:'int',x:'num',y:'num',begin:'bool?'}, label:'Move a sound', noIcon:'position on the field',
+    tip:'Pull towards the middle to bring in the instrument. Move across to play notes. Bring two together to play both.',
+    when:(_,a)=>!!A.playground?.can('tug')&&!!A.playground.voices[a.i]&&[a.x,a.y].every(v=>Number.isFinite(v)&&Math.abs(v)<=1),
+    gen:()=>A.playground?{i:0,x:0,y:0}:null,
+    run:(_,a)=>{ A.playground?.tug(a.i,a.x,a.y,!!a.begin); } },
+  { id:'playground.action',args:{id:'str'},label:(_,a)=>String(a.id),noIcon:'transport',tip:'Play, record or replay the sounds on the field.',
+    when:(_,a)=>!!A.playground?.can(a.id)&&a.id!=='keep'&&a.id!=='tug',
+    gen:()=>A.playground?{id:'play'}:null,
+    run:(_,a)=>{ A.playground?.action(a.id); } },
+  { id:'playground.keep',args:{},label:'Open recording in Arrange',icon:'pSong',tip:'Make an editable song with notes and automation on each track.',
+    when:()=>!!A.playground?.can('keep'),gen:()=>null,
+    confirm:{title:'Playground',text:'Replace the open song with your recorded performance?',ok:'Open in Arrange'},
+    run:()=>{ A.playground?.action('keep'); } },
   { id: 'design.genre.hear', args: { i: 'int?' }, label: (c, a) => a.i == null ? 'HEAR IT' : 'HEAR THE SECTION', icon: 'play', on: (c, a) => !!HEARD && HEARD.i === (a.i == null ? null : a.i | 0),
     when: (c, a) => has() && (a.i == null || inSecs(a.i)) && !!A.bandMake, whyNot: () => 'Open a genre first',
     tip: (c, a) => HEARD && HEARD.i === (a.i == null ? null : a.i | 0) ? 'Stop, and your song comes back as it was'

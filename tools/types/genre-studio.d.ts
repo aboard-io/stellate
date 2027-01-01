@@ -112,7 +112,11 @@ interface GenreStage {
     designGenreScript(g: StageGenre): string; splHost: object;
   };
   S88Spl: { run(src: string, host: object): Promise<{ ok: boolean; error?: string }> };
-  S88Doc: { history: object[] };
+  S88Doc: { history: object[]; undo(): unknown };
+  S88Playground: {create(clock:()=>number):{
+    map: {read(): (StageMapItem & {meta?:{group:number;source:string}})[]; run(key:string,values?:StageJson,how?:{confirmed?:boolean}):StageRan|Promise<StageRan>};
+    playing():boolean; length():number; recording():boolean; dispose():void;
+  }};
   S88GenreSpl: { read(g: StageGenre): StageSaid; FIELD(path: string): object | undefined };
   S88Drawers: { ready(name: string): Promise<object> };
   S88Schema: { validate(song: object): string[] };
