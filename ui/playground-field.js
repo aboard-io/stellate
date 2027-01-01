@@ -21,8 +21,6 @@ async function mount(box,host,back){
   await C.exec('playground.open');
   if(token!==generation||!A.field)return;
   const live=A.field,net=network(),P=W.S88Plain,h=P.h;
-  // Playback and the controls don't wait for the instrument library.
-  void W.S88Instruments?.ready().then(()=>{if(generation===token)stamp='';},()=>{});
   let active=0,zoom=1,cx=.5,cy=.5,drawing=false,frame=0,stamp='',last='',dirty=true;
   /** @type {'focus'|'all'|'world'|'tone'} */
   let lens='all';
@@ -175,7 +173,7 @@ async function mount(box,host,back){
       const data=/** @type {StudioJson} */(item('place-'+i)?.meta||{});
       const sound=String(data?.instrument||'').replace(/(, (model|sampled|sung)| machine kit)$/i,'');
       const genre=s.blend?describe(s.blend):s.genre;
-      const src=s.role==='production'?'kit/shelf/studio-mix.webp':String(data?.picture||'');
+      const src=String(data?.picture||'');
       const art=h('div',{class:'pf-art','aria-hidden':'true'});
       const fallback=()=>art.replaceChildren(P.icon(s.role==='production'?'mix':'keys',32));
       if(src)art.append(h('img',{src,alt:'',draggable:'false',onerror:fallback}));

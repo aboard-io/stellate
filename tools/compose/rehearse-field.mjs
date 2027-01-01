@@ -1,11 +1,23 @@
 // node tools/compose/rehearse-field.mjs --song also saves the rehearsed
 // performance in build/. Every musical decision goes through a placement.
 import assert from 'node:assert/strict';
-import {mkdirSync,writeFileSync} from 'node:fs';
+import {existsSync,mkdirSync,writeFileSync} from 'node:fs';
 import {openEditor,sure} from './genre-stage.mjs';
 const {win}=await openEditor(),M=win.S88;
-await Promise.all(['kits','patches'].map(k=>win.S88Drawers.ready(k)));
 const original=JSON.stringify(M.song);
+await win.S88C.exec('playground.open',{});
+// Every client can draw the band using only the open command and the map.
+function bandRow(){
+  const row=sure(win.S88App.field,'open field').map.read().filter(x=>x.key.startsWith('place-'));
+  for(const {key,meta} of row){
+    assert(meta?.instrument,key+' instrument');
+    const picture=meta?.picture;
+    assert(picture&&existsSync(new URL('../../ui/'+picture,import.meta.url)),key+' picture for '+meta?.instrument);
+  }
+  return row;
+}
+assert.deepEqual(bandRow().map(x=>x.meta?.role),['drums','bass','harmony','melody','voice','production']);
+// Use a controlled transport clock for the rest of the rehearsal.
 let step=0;
 const s=win.S88App.playgroundField(()=>step),map=s.map;
 /** @param {string} key */
@@ -37,7 +49,7 @@ for(const lens of ['all','world','tone','drums','bass','melody','harmony','voice
 assert(!(await map.run('place-0',{genre:'not a genre'})).ok);
 await run('play');
 const music=()=>JSON.stringify(M.song.tracks.map(t=>t.patterns[0]?.notes));
-const baseline=music();
+const baseline=music(),firstKit=item('place-0').meta?.picture;
 // Scrub a real pair, compare the resulting attacks, then undo the whole drag.
 const net=sure(win.S88GenreNetwork.network(),'genre field');
 const a=sure(net.points[0],'first point');
@@ -66,6 +78,7 @@ for(const source of [left,right]){
   assert.equal(mid.find(n=>addr(n)===addr(unique))?.v,Math.round((unique.v??100)/2));
 }
 await run('undo');assert.equal(music(),baseline);
+assert.equal(item('place-0').meta?.picture,firstKit);
 await run('blend-0',{from:ends.to,to:ends.from,amount:50});
 assert.equal(JSON.stringify(hits()),JSON.stringify(mid));
 await run('undo');assert.equal(music(),baseline);
@@ -106,6 +119,7 @@ for(const [role,genre] of [['drums','DRUM+BASS'],['bass','DRUM+BASS'],['harmony'
 assert.match(String(item('place-4').meta?.instrument),/Soprano/);
 const drum=JSON.stringify(M.song.tracks[0]?.patterns);
 await run('clone-0');
+assert.equal(bandRow().length,7);
 assert.notEqual(JSON.stringify(M.song.tracks[5]?.patterns),drum);
 for(const key of ['mute-6','mute-0','mute-1','mute-4','mute-2'])await run(key);
 await run('record');
@@ -129,8 +143,17 @@ step=0;await run('listen');
 const take=()=>JSON.stringify([M.song.tracks,M.song.sections,M.song.buses,M.song.tempo]);
 const preview=take();
 assert.equal(item('place-3').meta?.source,'SHAABI');
+const ney=item('place-3').meta;
+assert.equal(ney?.instrument,'Ney, model');
+bandRow();
 step=8*16;s.tick();assert.equal(item('place-3').meta?.source,'TAQSIM');
+const oud=item('place-3').meta;
+assert.equal(oud?.instrument,'Oud, model');
+bandRow();
+assert.notEqual(oud?.picture,ney?.picture);
 step=16*16;s.tick();assert.equal(item('place-3').meta?.source,'SHAABI');
+assert.equal(item('place-3').meta?.picture,ney?.picture);
+console.log('Band row · six pictures, a double, ney to oud and back on replay');
 await run('stop');await run('keep');
 assert.equal(take(),preview);
 assert.deepEqual(win.S88Schema.validate(M.song),[]);

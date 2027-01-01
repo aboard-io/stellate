@@ -615,7 +615,7 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
       const what=s?label(s.role):msg('pg-all');
       const part=s&&s.role!=='production'?band.part(s):null;
       const meta={...s,source:s?.genre||'',group:p?.group??-1,tradition:p?.tradition||'',tone:p?.tone||'',
-        picture:part?picture(part):'',
+        picture:part?picture(part):s?.role==='production'?'kit/shelf/studio-mix.webp':'',
         instrument:part?.name||ctx.desk.buses?.map(b=>b.name).join(' · ')||'',
         bpm:ctx.bpm,key:ctx.key,scale:ctx.scale,tuning:ctx.melody.tuning?.name||'',nextBar:playing()?bar()+2:1};
       const genre=s?.genre||seats[0]?.genre||initial;
@@ -697,7 +697,10 @@ C.defs('design',[
   {id:'playground.open',args:{mixer:'bool?'},label:'PLAYGROUND',icon:'pBand',tip:'Put six players on the map of genres. mixer: six sounds to pull toward the middle instead',gen:()=>({}),
     run:async(_,a)=>{
       C.get('band.newSong');C.get('design.genre.open');
-      await bank().ready;await Promise.all(['genres','kits','patches'].map(k=>W.S88Drawers.ready(k)));
+      // Prepare catalogue metadata for the first map read. Missing art mustn't block music.
+      const catalogue=a.mixer?undefined:W.S88Instruments?.ready().catch(()=>{});
+      await bank().ready;
+      await Promise.all([catalogue,...['genres','kits','patches'].map(k=>W.S88Drawers.ready(k))]);
       if(a.mixer)A.playgroundMixer();else create();
     }},
   {id:'playground.close',args:{},label:'LEAVE PLAYGROUND',icon:'left',tip:'Stop, and your song comes back as it was',gen:()=>({}),run:()=>{A.field?.close();A.playground?.dispose();}},
