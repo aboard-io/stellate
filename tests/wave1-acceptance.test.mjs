@@ -7,7 +7,6 @@ import { chromium, home, site } from './browser/site.mjs';
 test('Wave 1 black-box R1 & R2 acceptance criteria in headless Chromium', { timeout: 90000 }, async (t) => {
   const browser = await chromium.launch({
     args: ['--autoplay-policy=no-user-gesture-required'],
-    ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}),
   });
   /** @type {string[]} */
   const errors = [];
@@ -219,6 +218,10 @@ test('Wave 1 black-box R1 & R2 acceptance criteria in headless Chromium', { time
       await page.locator('[data-k="mover.3"]').click();
       await page.locator('.body.dv [data-card^="lfos"]').waitFor();
       assert.equal(await page.evaluate(() => Reflect.get(window, 'S88Surface').page.g.U.tab), 'sound', 'Direct LFO click opens inline LFO in sound tab');
+
+      // (an editor has the whole screen: Escape goes back to Arrange)
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => location.hash === '#song');
 
       // Focus inside panel control: Tab moves focus inside panel, does NOT cycle view
       const muted = page.locator('[data-k="tr0.mute"]').first();

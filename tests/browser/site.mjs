@@ -32,11 +32,13 @@ async function guarded(/** @type {Promise<any>} */ opened) {
   b.newPage = async (/** @type {any[]} */ ...a) => { const p = await page(...a); await p.addInitScript(FROZEN); return p; };
   return b;
 }
+/** which browser: CHROME_PATH, else Playwright's own, else (that one not downloaded) the Chrome of this computer */
+const CHROME = process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : existsSync(chromium.executablePath()) ? {} : { channel: 'chrome' };
 for (const how of ['launch', 'launchPersistentContext']) {
   const plain = chromium[how].bind(chromium);
   chromium[how] = (...a) => {
     const at = how === 'launch' ? 0 : 1, o = a[at] || {};
-    a[at] = { ...o, args: ['--disable-audio-output', ...(o.args || [])] };
+    a[at] = { ...(o.executablePath || o.channel ? {} : CHROME), ...o, args: ['--disable-audio-output', ...(o.args || [])] };
     return guarded(plain(...a));
   };
 }
