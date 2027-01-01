@@ -2,7 +2,7 @@
 // four voices at a time): a control block's constants, and the waveform helpers both use. Internal to the engine.
 #pragma once
 #include "EngineImpl.h"
-#include "Neural9.h"
+#include "Kernels.h"
 #include "Tables.h"
 #include "OscLib.h"
 #include "Maths.h"
@@ -11,7 +11,7 @@ namespace s88 {
 
 // what a voice's control block (16 samples) works out for its samples
 struct VoiceBlock {
-    n9::Kernel program[numOps] {};
+    kernels::Kernel program[numOps] {};
     int n = 0;
     bool bowStep = false; // resume the control interval after a host split
     int filt = 0, filt2 = 0, ramp = 0, crush = 0, law = 0;
@@ -313,8 +313,8 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
     const float *wp = b.wp, *pwv = b.pwv, *pdAmt = b.pdAmt, *nk = b.nk, *fbScale = b.fbScale;
     const Corners* tc = b.tc;
     float w = 0;
-    if (b.program[k] == n9::Kernel::Analog && isNoiseWave(wv)) return noiseWave(s, wv, inc[k][u], nk[k], b.dens[k], b.sr); // (section 31)
-    if (b.program[k] == n9::Kernel::Analog && (wv == W_NOISE || wv == W_METAL)) {
+    if (b.program[k] == kernels::Kernel::Analog && isNoiseWave(wv)) return noiseWave(s, wv, inc[k][u], nk[k], b.dens[k], b.sr); // (section 31)
+    if (b.program[k] == kernels::Kernel::Analog && (wv == W_NOISE || wv == W_METAL)) {
         const bool white = wv == W_NOISE;
         s.nph += inc[k][u] * 8;
         while (s.nph >= 1) {
@@ -330,7 +330,7 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
     double ph = s.ph[u] += inc[k][u];
     if (ph >= 1) { ph -= std::floor(ph); s.ph[u] = ph; if (u == 0) wrapped = true; s.sflip[u] ^= 1; }
     const double fbv = fbk;
-    if (b.program[k] == n9::Kernel::FM && o.fb != 0) {
+    if (b.program[k] == kernels::Kernel::FM && o.fb != 0) {
         // DX feedback: the mean of the outputs one and two samples back; pos bends it towards a square. It runs
         // the loop at twice the rate (the half step, then this one) and brings it down through a half-band
         // (Antialias.h); the feedback still comes from one and two whole samples back (two and four half steps), so
@@ -365,12 +365,12 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
     if (dtp > 0.5 || dtp < 1e-7) dtp = inc[k][u];
     dtp = std::min(dtp, 0.25);
     s.prev[u] = p;
-    const double raw = p, bb = wp[k] > 0 && b.program[k] != n9::Kernel::FM ? (128 - wp[k]) / 256 : 0.5;
+    const double raw = p, bb = wp[k] > 0 && b.program[k] != kernels::Kernel::FM ? (128 - wp[k]) / 256 : 0.5;
     if (bb < 0.5) { p = p < bb ? p * 0.5 / bb : 0.5 + (p - bb) * 0.5 / (1 - bb); }
     switch (b.program[k]) {
-    case n9::Kernel::FM: w = fsin(p); s.fy2[u] = s.fy1[u]; s.fy1[u] = w; break;
-    case n9::Kernel::PhaseDistortion: w = pdWave(wv, p, pdAmt[k]); break;
-    case n9::Kernel::Table: {
+    case kernels::Kernel::FM: w = fsin(p); s.fy2[u] = s.fy1[u]; s.fy1[u] = w; break;
+    case kernels::Kernel::PhaseDistortion: w = pdWave(wv, p, pdAmt[k]); break;
+    case kernels::Kernel::Table: {
         const Corners& c = tc[k];
         const VoiceBlock::TableMix& tm = b.tmx[k];
         if (b.gen[k] != GEN_NONE) { // a generated set: each frame worked out as the oscillator it is, mixed as stored frames are
@@ -413,7 +413,7 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
         break;
     }
     default: return 0;
-    case n9::Kernel::Analog:
+    case kernels::Kernel::Analog:
         switch (wv) {
         case W_SINE: case W_TRIANGLE: case W_SAW: case W_PULSE: w = plainWave(wv, raw, dtp, pwv[k], bb); break;
         case W_TRISAW: { const int a = int((p < 0.5 ? p * 2 : 2 - p * 2) * 4095), bb_ = int(p * 4095); w = float(a & bb_) / 2047.5f - 1; break; }
@@ -434,10 +434,10 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
 struct Sync { bool on = false; double since = 0, every = 0; };
 inline bool syncClean(const Op& o, int wv, int k, const VoiceBlock& b) {
     switch (b.program[k]) {
-    case n9::Kernel::Analog: return wv == W_SINE || wv == W_TRIANGLE || wv == W_SAW || wv == W_PULSE || (wv >= W_LIB0 && wv <= W_LIB1 && wv != W_ORGAN);
-    case n9::Kernel::FM: return o.fb == 0;
-    case n9::Kernel::PhaseDistortion: return true;
-    case n9::Kernel::Table: return b.gen[k] == GEN_NONE;
+    case kernels::Kernel::Analog: return wv == W_SINE || wv == W_TRIANGLE || wv == W_SAW || wv == W_PULSE || (wv >= W_LIB0 && wv <= W_LIB1 && wv != W_ORGAN);
+    case kernels::Kernel::FM: return o.fb == 0;
+    case kernels::Kernel::PhaseDistortion: return true;
+    case kernels::Kernel::Table: return b.gen[k] == GEN_NONE;
     default: return false;
     }
 }
@@ -447,8 +447,8 @@ inline float syncedWave(OpState& s, const Op&, int wv, int k, int u, const Voice
     if (ph >= 1) { ph -= std::floor(ph); s.ph[u] = ph; if (u == 0) wrapped = true; s.sflip[u] ^= 1; }
     const double p = wrap(ph + pm + fbk);
     s.prev[u] = p;
-    const bool analog = b.program[k] == n9::Kernel::Analog, saw = analog && wv == W_SAW, pulse = analog && wv == W_PULSE, tri = analog && wv == W_TRIANGLE;
-    const bool sine = (analog && wv == W_SINE) || b.program[k] == n9::Kernel::FM, bent = b.wp[k] > 0 && b.program[k] != n9::Kernel::FM;
+    const bool analog = b.program[k] == kernels::Kernel::Analog, saw = analog && wv == W_SAW, pulse = analog && wv == W_PULSE, tri = analog && wv == W_TRIANGLE;
+    const bool sine = (analog && wv == W_SINE) || b.program[k] == kernels::Kernel::FM, bent = b.wp[k] > 0 && b.program[k] != kernels::Kernel::FM;
     const double bb = (128 - b.wp[k]) / 256, pw = b.pwv[k];
     const auto shape = [&](double q) -> float { // the wave at phase q, its edges as drawn
         if (bent) q = q < bb ? q * 0.5 / bb : 0.5 + (q - bb) * 0.5 / (1 - bb);
@@ -456,7 +456,7 @@ inline float syncedWave(OpState& s, const Op&, int wv, int k, int u, const Voice
         if (pulse) return q < pw ? 1.f : -1.f;
         if (tri) return float(q < 0.5 ? 4 * q - 1 : 3 - 4 * q);
         if (sine) return fsin(q);
-        if (b.program[k] == n9::Kernel::PhaseDistortion) return pdWave(wv, q, b.pdAmt[k]);
+        if (b.program[k] == kernels::Kernel::PhaseDistortion) return pdWave(wv, q, b.pdAmt[k]);
         if (analog) return oscLib().wave(wv, b.mip[k], q, b.shp[k]);
         const VoiceBlock::TableMix& tm = b.tmx[k];
         float w = 0;

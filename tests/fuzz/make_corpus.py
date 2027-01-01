@@ -72,8 +72,8 @@ for i, t in enumerate(x for x in tabs if 'dims' in x):
 for i, l in enumerate([{}, {'voices': 3, 'tracks': 2}, {'operators': 5, 'effects': 100, 'rate': 26040, 'bits': 12, 'memory': 768, 'converter': 'LADDER'},
                        {'rate': 1000, 'bits': 1, 'converter': '8-BIT'}, {'voices': -1, 'rate': 1e300, 'bits': 'x', 'memory': 1e9}]):
     put('song', song([track(patch=patches[(i + k) % len(patches)]['patch']) for k in range(16 if i == 1 else 3)], limits=l))
-# MPE (src/stellate88/Mpe.h): notes with curves, NEURON's matrix opened by a route
-put('song', song([track(patch={'name': 'X', 'algo': 11, 'ops': [{'type': 'OSC', 'wave': 0}, {'type': 'FM', 'ratio': 2}], 'n9Mat': [[1, 0, 1, 0], [0, 1, 5, 40]],
+# MPE (src/stellate88/Mpe.h): notes with curves, a link between operators opened by a route
+put('song', song([track(patch={'name': 'X', 'algo': 11, 'ops': [{'type': 'OSC', 'wave': 0}, {'type': 'FM', 'ratio': 2}], 'opLinks': [[1, 0, 1, 0], [0, 1, 5, 40]],
                                'mod': [{'src': 15, 'dst': 'OP A FROM B', 'amt': 100}, {'src': 28, 'dst': 'CUTOFF', 'amt': 50}, {'src': 29, 'dst': 'OP B FROM A', 'amt': -50}]},
                         patterns=[{'name': 'A', 'len': 16, 'mangles': [{'type': 'CHORD', 'on': 1}], 'notes': [
                             {'s': 0, 'n': 60, 'l': 4, 'v': 100, 'x': {'b': [0, 0, 1, 2, 3, -12], 'p': [0, 0, 2, 127], 'y': [0, 64, 4, 0]}},
@@ -144,7 +144,7 @@ def walk(x):
     elif isinstance(x, str) and len(x) < 20 and x.isupper(): words.add(x)
 for f in songs: walk(J('songs', f))
 walk(patches[:40]); walk(mangles); walk(inserts)
-words.update(['limits', 'tracks', 'voices', 'operators', 'slots', 'effects', 'rate', 'bits', 'memory', 'converter', 'LADDER', '8-BIT', 'x', 'b', 'p', 'y', 'lower', 'upper', 'bend', 'masterBend', 'OP A FROM B', 'n9Mat'])
+words.update(['limits', 'tracks', 'voices', 'operators', 'slots', 'effects', 'rate', 'bits', 'memory', 'converter', 'LADDER', '8-BIT', 'x', 'b', 'p', 'y', 'lower', 'upper', 'bend', 'masterBend', 'OP A FROM B', 'opLinks'])
 words.update(['clips', 'media', 'marks', 'hits', 'passes', 'curve', 'rev', 'pitch', 'grain', 'flux', 'loops', 'lock', 'from', 'fadeIn', 'fadeOut', 'comps', 'lanes', 'parts', 'BEATS', 'TONES', 'TEXTURE', 'FULL', 'REPITCH', 'AUTO', 'float', 'rate', 'more', 'open'])
 words.update(['shape', 'intensity', 'STEP', 'GLIDE', 'CURVE', 'RISE', 'FALL']) # (lane shapes, 14.1: no demo song has them yet)
 with open(os.path.join(OUT, 'song.dict'), 'w') as f:

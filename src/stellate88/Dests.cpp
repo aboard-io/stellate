@@ -53,8 +53,6 @@ const Row ROWS[] = {
     { "VOWEL", "VOICE", DS_VOICE, DC_LIN, -1, 1, F_CODE, 0, 0, 19, false, "VOICE" },
     { "VOICE PAN", "VOICE", DS_VOICE, DC_LIN, -1, 1, F_CODE, 0, 0, 11, false, "" },
     { "VOICE VOLUME", "VOICE", DS_VOICE, DC_LIN, 0, 2, F_CODE, 0, 0, 12, false, "" },
-    { "VEC X", "VOICE", DS_VOICE, DC_LIN, -100, 100, F_CODE, 0, 0, 29, false, "" },
-    { "VEC Y", "VOICE", DS_VOICE, DC_LIN, -100, 100, F_CODE, 0, 0, 30, false, "" },
     { "GLIDE", "VOICE", DS_VOICE, DC_LOG, 0, 5000, F_GLIDE, 0, 0, 0, false, "GLIDE" },
     { "WIDTH", "VOICE", DS_VOICE, DC_LIN, 0, 100, F_WIDTH, 0, 0, 0, false, "UNISON" },
     { "ACCENT", "VOICE", DS_VOICE, DC_LIN, 0, 100, F_ACCENT, 0, 0, 0, false, "ACCENT" },
@@ -226,7 +224,7 @@ std::vector<DestDef> build() {
         const std::string g = std::string("OP ") + char('A' + k);
         for (int a = 0; a < 3; ++a) put({ "", "", DS_VOICE, DC_LIN, -127, 127, F_OP_OX + a, 0, 0, 0, false, a ? "CUBE" : "TABLE" }, g + " ORIGIN " + char('X' + a), g, k, 0); // (Y and Z heard on a cube, as TABLE Y and Z)
     }
-    // Neural 9's patch matrix (appended, the indexes above hold): what of each operator reaches each other one
+    // the links between operators (appended, the indexes above hold): what of each operator reaches each other one
     for (int k = 0; k < numOps; ++k) {
         const std::string g = std::string("OP ") + char('A' + k);
         for (int q = 0; q < numOps; ++q) if (q != k) put({ "", "", DS_VOICE, DC_LIN, -100, 100, F_OP_FROM, 0, q, 0, false, "MATRIX" }, g + " FROM " + char('A' + q), g, k, 0);
@@ -420,7 +418,7 @@ float* fieldOf(const DestDef& d, Patch& p, int op) {
     case F_OP_OX: return &o.origin[0];
     case F_OP_OY: return &o.origin[1];
     case F_OP_OZ: return &o.origin[2];
-    case F_OP_FROM: return &p.n9Mat[size_t(std::clamp(d.sub, 0, numOps - 1))][size_t(std::clamp(d.op, 0, numOps - 1))].amt;
+    case F_OP_FROM: return &p.opLinks[size_t(std::clamp(d.sub, 0, numOps - 1))][size_t(std::clamp(d.op, 0, numOps - 1))].amt;
     case F_OP_START: return &o.start;
     case F_OP_VEL: return &o.vel;
     case F_OP_VOWEL: return &o.vowel;

@@ -29,7 +29,7 @@ function wake(ac) {
   return done;
 }
 /** whether a song plays recordings, which the engine is sent the first time one does */
-const sampled = song => song.tracks.some(t => (t.patterns || []).some(p => p.notes.length) && JSON.stringify([t.patch, t.kit]).match(/"type":"(SAMPLE|VOICE|WIND|BRASS|SPLICE)"|"(sample|smp)":"[^"]|ddsp|neural/)) || (song.tracks || []).some(t => (t.clips || []).length);
+const sampled = song => song.tracks.some(t => (t.patterns || []).some(p => p.notes.length) && JSON.stringify([t.patch, t.kit]).match(/"type":"(SAMPLE|VOICE|WIND|BRASS|SPLICE)"|"(sample|smp)":"[^"]/)) || (song.tracks || []).some(t => (t.clips || []).length);
 /** what an engine of its own needs of the page's before it can play a song: the ROM of samples, the singer, the cards. SENT: what it has
  * had already. False: it is no longer wanted */
 async function furnish(e, song, sent, wanted = () => true) {

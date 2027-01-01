@@ -270,7 +270,7 @@ The [SPL frame](../ui/spl/libraries/labs/frame.spl) assembles the front, variabl
 
 ## Layered sounds
 
-Every instrument, layer and drum pad turns its four slots into a [NEURON program](../src/stellate88/Neural9.h), and [Neural9.cpp](../src/stellate88/Neural9.cpp) plays it. In the song, a row of `n9Mat` is a source slot, a destination slot, a way of joining them and an amount. An earlier slot gives its sample now, a later one its last. A row of `n9Input` names a track in place of a slot: it reads that track after its inserts and before its fader, one block late.
+Every instrument, layer and drum pad turns its four slots into [programs for its voice kernels](../src/stellate88/Kernels.h), and [VoiceScalar.cpp](../src/stellate88/VoiceScalar.cpp) plays them. In the song, a row of `opLinks` is a source slot, a destination slot, a way of joining them and an amount. An earlier slot gives its sample now, a later one its last. A row of `trackIn` names a track in place of a slot: it reads that track after its inserts and before its fader, one block late.
 
 The sounds in the Voice factory come from [ui/spl/voices](../ui/spl/voices). `npm run spl:index` compiles them. A song keeps its own copy, so changing the factory does not change old songs.
 

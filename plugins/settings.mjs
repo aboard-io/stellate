@@ -125,7 +125,7 @@ export const LEFT = [
   ['drone', /^inserts\.\d+\.(type|gear|id|mode)$/, 'which effect is in a place: a patch, kept in the state'],
   ['drone', /^lfos\.\d+\.(wheel|over|under)$/, 'a wheel connection and its gear ratio replace the LFO clock together and stay with the patch'],
   ['drone', /^lfos\.\d+\.table$/, 'which drawing an LFO follows: a drawn curve, kept in the state'],
-  ['model', /^(name|algo|ops\.0\.type|ops\.0\.wave|ops\.[1-3]\.|mod\.\d+\.(src|dst|via)|paths|material|n9|drv|chip|speech|rack|strip)/, 'what the instrument is and how it is joined: the preset\'s, kept in the state'],
+  ['model', /^(name|algo|ops\.0\.type|ops\.0\.wave|ops\.[1-3]\.|mod\.\d+\.(src|dst|via)|paths|material|opLinks|trackIn|drv|chip|speech|rack|strip)/, 'what the instrument is and how it is joined: the preset\'s, kept in the state'],
   ['model', /^(level|gain|ops\.0\.level)$/, 'the presets\' loudness made alike: Level is the setting'],
   ['model', /^(note|choke|accent)$/, 'for a drum pad or a written accent: a host\'s notes have neither'],
   ['model', /^lfo\.\d\.(steps|table|pos|posY|posZ|sync)/, 'a drawn curve, kept in the state'],

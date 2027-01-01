@@ -20,12 +20,11 @@ constexpr int busPlaces = numBuses + 1; // where a sound goes: 0 the master, 1..
 struct BusRun {
     StripEq eq;
     TrackStrip strip;
-    float dc[2] = {};       // its feedback tap's DC blocker (x1, y1)
     bool fresh = true;      // no block has gone through it yet
     std::vector<float> in;  // played into it, L and R, then sent to it, L and R: a block each
     BusRun(double sr, int block) { prepare(sr, block); }
     void prepare(double sr, int block) { eq.prepare(sr); in.assign(size_t(4 * block), 0.f); reset(); }
-    void reset() { eq.reset(); strip.reset(); dc[0] = dc[1] = 0; }
+    void reset() { eq.reset(); strip.reset(); }
 };
 
 // what waits between two places

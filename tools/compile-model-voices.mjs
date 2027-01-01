@@ -38,7 +38,7 @@ for (const id of Object.keys(models).sort()) {
     }
   }
   assert((voice.unison ?? 1) === 1 && !voice.fb && !voice.chorus && !voice.out, id);
-  for (const field of ['ops', 'algo', 'n9Mat', 'n9Input']) assert(!(field in patch), `${id}.${field}`);
+  for (const field of ['ops', 'algo', 'opLinks', 'trackIn']) assert(!(field in patch), `${id}.${field}`);
 
   const first = bindings.length;
   const targets = new Set();

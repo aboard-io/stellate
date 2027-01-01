@@ -1,4 +1,4 @@
-// Shared resonating body for the four Neural9 sources. Complex rotations keep
+// Shared resonating body for the four operators. Complex rotations keep
 // stored energy bounded even during a sweep. No allocation on the audio thread.
 #pragma once
 #include "Maths.h"

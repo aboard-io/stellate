@@ -376,7 +376,7 @@ export async function checker() {
         if (/\*\*Open Model Lab\*\*|\*\*Edit sound…\*\* on a model track|\bUnder \*\*Add effect\*\*|\bthe transform lanes\b|\*\*Compressor\*\*[^.\n]*\*\*Dynamics\*\*/i.test(line))
           issue('retired UI path: ' + plain.slice(0, 90));
       }
-      if (strict && /\b(?:up to |holds |has )(?:3|three) inserts|\b320\s*(?:by|×|x)\s*200\b|\bNEURON room\b|\bred CLIP\b/i.test(plain)) issue('check retired feature: ' + plain.slice(0, 90));
+      if (strict && /\b(?:up to |holds |has )(?:3|three) inserts|\b320\s*(?:by|×|x)\s*200\b|\bred CLIP\b/i.test(plain)) issue('check retired feature: ' + plain.slice(0, 90));
     }
     if (page === 'studio-window.md' && text.includes('Table: The bar')) {
       for (const view of topViews) if (!seenViews.has(view)) errors.push('1 missing top-bar view ' + view);

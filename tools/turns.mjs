@@ -66,7 +66,7 @@ export function settings(M) {
     add('track EQ ' + k, song({ eq: { ...e } }), ['tracks', 0, 'eq', k], 0, 127); add('master EQ ' + k, song({}, { mix: { ...song().mix, eq: { ...e } } }), ['mix', 'eq', k], 0, 127);
   }
   add('bus EQ mid', song({ out: 1 }, { buses: [bus({ eq: { ...EQ, on: 1, mid: 105 } })] }), ['buses', 0, 'eq', 'mid'], 0, 127);
-  for (const [k, lo, hi] of [['level', 0, 100], ['pan', -100, 100], ['width', 0, 200], ['vecX', 0, 100], ['vecY', 0, 100]]) add('track ' + k.toUpperCase(), song(k.startsWith('vec') ? { vecOn: 1, vecX: 50, vecY: 50 } : {}), ['tracks', 0, k], lo, hi);
+  for (const [k, lo, hi] of [['level', 0, 100], ['pan', -100, 100], ['width', 0, 200]]) add('track ' + k.toUpperCase(), song({}), ['tracks', 0, k], lo, hi);
   for (const [k, lo, hi] of [['level', 0, 100], ['pan', -100, 100], ['vca', 0, 100]]) add('bus ' + k.toUpperCase(), song({ out: 1, vca: k === 'vca' ? 1 : 0 }, { buses: [bus()] }), ['buses', 0, k], lo, hi);
   const mod = M.insert({ type: 'MODLAB', mix: 100 });
   add('master MODLAB Width', song({}, { mix: { ...song().mix, inserts: [mod] } }), ['mix', 'inserts', 0, 'p', 2], 0, 100);

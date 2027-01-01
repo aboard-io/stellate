@@ -272,7 +272,7 @@ test('jam: judge the resulting song, including nested unit sounds and Lab wiring
   const sample=M.patch({ops:[M.op({type:'SAMPLE',sample:99999})]});
   const units=(/** @type {object} */ patch)=>O.set(['tracks',1,'units'],{a:{patch}});
   for(const op of [row(cycle),row(Array(37).fill(100)),O.set(['tracks',1,'patch'],sample),
-    units(sample),units(M.patch({ops:[M.op({type:'FM4'})]})),units(M.patch({n9Mat:[[0,1,1,50]]})),
+    units(sample),units(M.patch({ops:[M.op({type:'FM4'})]})),units(M.patch({opLinks:[[0,1,1,50]]})),
     units(M.patch({ops:[M.op({type:'OSC',wave:8})]})),units(M.patch({sampler:{regions:[{sample:99999}]}}))]){
     A.jam.receive({from,t:'ops',seq:++seq,ops:[O.set(['bpm'],99),op]});
     assert.equal(M.song===before,true,JSON.stringify(op).slice(0,100));

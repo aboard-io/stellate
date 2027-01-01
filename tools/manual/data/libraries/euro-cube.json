@@ -1,5 +1,5 @@
 {
- "about": "The euro-cube library holds the modules that bring something in from outside the case. That is the cube, how the key is played, another track, or another slot of a NEURON.",
+ "about": "The euro-cube library holds the modules that bring something in from outside the case. That is the cube, how the key is played, another track, or another layer of the track's sound.",
  "intro": "`use \"euro-systems\"` brings this library with the others, and the examples here do that. On the page of a rack, **Cube** moves the point and **Slots** chooses the track and the slots.",
  "guide": [
   "racks",

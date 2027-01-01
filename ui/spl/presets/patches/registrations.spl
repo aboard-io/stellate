@@ -1,5 +1,5 @@
 # The basic waves, organ registrations and fitted sounds of the former shelf.
-# The fitted instruments use the physical programs of AcousticModels.h on core 0.
+# The fitted instruments use the physical models of AcousticModels.h.
 use "presets"
 use "universal-gm"
 let presets = []
@@ -9,9 +9,9 @@ def single(name, family, group, about, op)
     patch: {filter: 0, cut: 127, ops: [op]}})
 end
 
-def fitted(program)
-  let p = physical_program(physical_model_presets(), program)
-  return {type: "BUILT", inst: neural9_instrument(0, 0, program, program),
+def fitted(model)
+  let p = physical_entry(physical_model_presets(), model)
+  return {type: "BUILT", inst: physical_instrument(model),
     pos: 0, posY: p.pos, posZ: p.posY, damp: p.damp, snap: p.snap, cons: p.posZ,
     breath: p.cons, level: 90, env: p.env}
 end
@@ -52,40 +52,40 @@ push(presets, single("Church bell", "Mallets", "Bells", "A cast bell and its slo
   {type: "PHYS", wave: 3, pos: 86, posY: 43, damp: 21, level: 82, env: {a: 1, d: 3400, s: 0, r: 740}}))
 
 push(presets, single("Fitted tine piano", "Keys", "Electric piano", "A hammer on a tine beside a coil.",
-  fitted(171)))
+  fitted(43)))
 
 push(presets, single("Fitted reed piano", "Keys", "Electric piano", "A hammer on a reed in a charged plate.",
-  fitted(172)))
+  fitted(44)))
 
 push(presets, single("Fitted clav", "Keys", "Harpsichord and clav", "Strings pinned to an anvil.",
-  fitted(173)))
+  fitted(45)))
 
 push(presets, single("Fitted cathedral organ", "Keys", "Organ", "A large pipe organ.",
-  fitted(174)))
+  fitted(46)))
 
 push(presets, single("Fitted tonewheel organ", "Keys", "Organ", "A tonewheel organ.",
-  fitted(175)))
+  fitted(47)))
 
 push(presets, single("Fitted positive organ", "Keys", "Organ", "A small, bright pipe organ.",
-  fitted(176)))
+  fitted(48)))
 
 push(presets, single("Fitted violin", "Strings", "Violin", "A violin fitted to recordings.",
-  fitted(177)))
+  fitted(49)))
 
 push(presets, single("Fitted cello", "Strings", "Cello", "A cello fitted to recordings.",
-  fitted(178)))
+  fitted(50)))
 
 push(presets, single("Fitted chamber strings", "Strings", "Section", "A small string section.",
-  fitted(179)))
+  fitted(51)))
 
 push(presets, single("Fitted flute", "Woodwind", "Flute", "A concert flute fitted to recordings.",
-  fitted(180)))
+  fitted(52)))
 
 push(presets, single("Fitted marimba", "Mallets", "Mallets", "Rosewood bars over tubes.",
-  fitted(181)))
+  fitted(53)))
 
 push(presets, single("Fitted vibraphone", "Mallets", "Mallets", "Aluminum bars over tubes.",
-  fitted(182)))
+  fitted(54)))
 
 # The mallet and head assemblies in model-kit.js. Only the kettle is tuned.
 def membrane(name, tuned, strike, contact, low, values)

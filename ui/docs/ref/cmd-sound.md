@@ -32,8 +32,6 @@ Table: Commands on this page
 | [`rack.module`](#rack-module) | Adds a module to the rack of the track. |
 | [`sound.add`](#sound-add) | Adds a copy of the track's sound to the track's list of sounds. |
 | [`sound.audition`](#sound-audition) | Plays one note of the selected sound: the pad on a drum track, or C in the keyboard's octave on the others. |
-| [`sound.blend`](#sound-blend) | Sets where the sound is between its four voices, as a point on a square. |
-| [`sound.blended`](#sound-blended) | Blends the four voices by one point, or leaves each at its own level. |
 | [`sound.builtGm`](#sound-builtgm) | Loads a General MIDI program, or the General MIDI drum kit of 47 pieces. |
 | [`sound.builtHybrid`](#sound-builthybrid) | Loads a hybrid instrument on operator A and turns off the others. |
 | [`sound.edit`](#sound-edit) | Selects another sound for editing. |
@@ -44,8 +42,6 @@ Table: Commands on this page
 | [`sound.pad`](#sound-pad) | Selects a pad of the drum track and plays it for a moment, so that the sound commands act on it. |
 | [`sound.put`](#sound-put) | Puts a whole sound on the selected track, or on the selected pad of a drum track: a patch, a drum kit, clips, a studio or a rack. |
 | [`sound.remove`](#sound-remove) | Removes an added sound from the track. |
-| [`sound.round`](#sound-round) | Starts or stops two waves that move the blend point. |
-| [`sound.voice`](#sound-voice) | Puts one whole voice in the sound, or takes it out. |
 
 ## morph.aimPoint
 
@@ -563,57 +559,6 @@ The song does not change.
 
 See also: [`sound.pad`](cmd-sound.md#sound-pad).
 
-## sound.blend
-
-```text
-sound.blend x=NUMBER y=NUMBER
-```
-
-Sets where the sound is between its four voices, as a point on a square. The corners are the voices.
-
-Table: Arguments of sound.blend
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `x` | number | Yes |  |  | How far across. Voices 1 and 3 are at 0, and voices 2 and 4 at 100. |
-| `y` | number | Yes |  |  | How far up. Voices 1 and 2 are at 0, and voices 3 and 4 at 100. |
-
-Needs: a melodic track.
-
-```spl alone
-track.select track=2
-sound.blend x=30 y=60
-```
-
-```result
-song.tracks[2].vecOn: added 1
-song.tracks[2].vecX: added 30
-song.tracks[2].vecY: added 60
-```
-
-See also: [`sound.blended`](cmd-sound.md#sound-blended).
-
-## sound.blended
-
-```text
-sound.blended
-```
-
-Blends the four voices by one point, or leaves each at its own level. The command switches between the two.
-
-Needs: a melodic track.
-
-```spl alone
-track.select track=2
-sound.blended
-```
-
-```result
-song.tracks[2].vecOn: added 1
-```
-
-See also: [`sound.blend`](cmd-sound.md#sound-blend).
-
 ## sound.builtGm
 
 ```text
@@ -893,58 +838,6 @@ song.tracks[2].sounds: removed
 ```
 
 See also: [`sound.add`](cmd-sound.md#sound-add), [`sound.edit`](cmd-sound.md#sound-edit).
-
-## sound.round
-
-```text
-sound.round
-```
-
-Starts or stops two waves that move the blend point.
-
-Needs: a melodic track.
-
-```spl alone
-track.select track=2
-sound.blended
-sound.round
-```
-
-```result
-song.tracks[2].patch.lfo[0].rate: was 50, now 38
-song.tracks[2].patch.lfo[0].retrig: was 1, now 0
-song.tracks[2].patch.lfo[0].phase: added 0
-song.tracks[2].patch.lfo[1].shape: was 7, now 0
-and 9 more changes
-```
-
-See also: [`sound.blend`](cmd-sound.md#sound-blend), [`sound.blended`](cmd-sound.md#sound-blended).
-
-## sound.voice
-
-```text
-sound.voice voice=WHOLE [settings=MAP]
-```
-
-Puts one whole voice in the sound, or takes it out.
-
-Table: Arguments of sound.voice
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `voice` | whole number | Yes |  |  | The leg of the path, counted from 0. |
-| `settings` | map | No |  |  | The voice, as an operator of the song. Without it, the voice is taken out, with what it did to the others. |
-
-Needs: a melodic track.
-
-```spl alone
-track.select track=2
-sound.voice voice=3
-```
-
-```result
-song.tracks[2].patch.ops[3].level: was 100, now 0
-```
 
 ## Related topics
 

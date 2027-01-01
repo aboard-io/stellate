@@ -138,7 +138,7 @@ test('a release cannot overtake a held MIDI attack while the last sample loads',
   /** @type {number[]} */
   const events = [];
   const engine = { ...silent(), _s88_midi: /** @param {number} _ @param {number} status */ (_, status) => events.push(status) };
-  let wanted = [[1, 'cards/neural9-morph.bin', 0, 0], [2, 'samples', 0, 4]];
+  let wanted = [[1, 'cards/vox-ml.bin', 0, 0], [2, 'samples', 0, 4]];
   const w = await worklet({ engine, pieces: () => ({
     need: () => wanted.splice(0), put: () => true, done: () => true,
   }) });
@@ -158,7 +158,7 @@ test('two fast taps each have a sounding interval after a delayed card', async (
   /** @type {[number, number, number][]} */
   const events = [];
   const engine = { ...silent(), _s88_midi: /** @param {number} _ @param {number} status @param {number} key @param {number} vel */ (_, status, key, vel) => events.push([status, key, vel]) };
-  const wanted = [[1, 'cards/neural9-morph.bin', 0, 0]];
+  const wanted = [[1, 'cards/vox-ml.bin', 0, 0]];
   const w = await worklet({ engine, pieces: () => ({
     need: () => wanted.splice(0), put: () => true, done: () => true
   }) });
@@ -176,7 +176,7 @@ test('two fast taps each have a sounding interval after a delayed card', async (
 
 test('only explicit opens discard live keys waiting for the same card', async () => {
   const engine = {...silent(), _s88_call:()=>1, UTF8ToString:()=>'true', _free() {}};
-  const card = [1,'cards/neural9-morph.bin',0,0];
+  const card = [1,'cards/vox-ml.bin',0,0];
   const w = await worklet({engine, pieces: () => ({
     need: () => [card], lacked: () => false,
   })});
@@ -197,7 +197,7 @@ test('only explicit opens discard live keys waiting for the same card', async ()
 test('restore and GM changes reject the old performance even with the same pending ID', async () => {
   for (const cmd of ['restoreSong','gmProgram']) {
     const engine = {...silent(), _s88_call:()=>1, UTF8ToString:()=>'true', _free() {}};
-    const card = [1,'cards/neural9-morph.bin',0,0];
+    const card = [1,'cards/vox-ml.bin',0,0];
     let first = true;
     const w = await worklet({engine, pieces: () => ({
       /** @param {boolean} [refresh] */

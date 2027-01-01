@@ -122,7 +122,7 @@ function entry(id) {
   return byPrint.get(id) || B.get(id);
 }
 const printOf = e => Alike.of(e.item?.id || e.id);
-const SOUND = new Set(['patches', 'kits', 'programs', 'gm', 'drones', 'waves', 'recordings', 'racks']);
+const SOUND = new Set(['patches', 'kits', 'gm', 'drones', 'waves', 'recordings', 'racks']);
 const can = e => !!e && !!e.hear && (e.hit || e.item && SOUND.has(e.item.kind) || (e.kept || e.saved) && e.shelf === 'sounds');
 const isHit = e => !!e.hit || printOf(e)?.sort === 'hit' && e.item.kind === 'recordings';
 

@@ -1173,7 +1173,7 @@ export function soundIssue(track) {
     const {id,family} = identity(setting,'instrument');
     const entry = Object.hasOwn(instrumentRegistry,id) && instrumentRegistry[id];
     if (!entry || entry.family !== family || (!top && entry.seed) ||
-        ['ops','algo','n9Mat','n9Input'].some(k=>k in patch))
+        ['ops','algo','opLinks','trackIn'].some(k=>k in patch))
       throw badType('INVALID_TYPE','instrument','Unknown or mixed instrument: '+id);
     matchState(entry.spec,setting);
   }

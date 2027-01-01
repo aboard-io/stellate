@@ -1,6 +1,6 @@
 {
- "about": "These functions read and build sounds for older patches.",
- "intro": "Use `neural9_instrument` to pick a core and a tone for each side. Turn MORPH from A to B. MATTER and DRIVE depend on the core. Each knob runs from 0 to 127.\n\nUse `universal_gm_entry` to look up a General MIDI program.",
+ "about": "These functions look up the General MIDI programs and build the physical models.",
+ "intro": "Use `universal_gm_entry` to look up a General MIDI program.\n\nUse `physical_instrument` to build one of the physical models by its number. The lists of models and drums give the numbers.",
  "guide": [
   "models",
   "sound"
@@ -37,146 +37,60 @@
     "gm-table:gm_table"
    ]
   },
-  "_ugm_profile": {
-   "about": "Gives the envelope, vibrato and space that suit a program.",
-   "params": {
-    "prog": "(number) The program, 0 to 127. A number outside goes to the nearest end"
-   },
-   "returns": "(map) `atk`, `dec` and `rel` in seconds, and `sus`, `vib`, `breath` and `space` from 0 to 1",
-   "example": "use \"universal-gm\"\nsay _ugm_profile(73)",
-   "see": [
-    "universal-gm:neural9_instrument"
-   ]
-  },
-  "neural9_cores": {
-   "about": "Lists the twelve cores, each a way of making sound.",
-   "returns": "(list of maps) For each core `id`, 0 to 11, and `tag`, `name`, `cat` and `sub`, a line about it",
-   "example": "use \"universal-gm\"\nfor c in neural9_cores()\n  say f\"{c.id} {c.name}\"\nend",
-   "see": [
-    "universal-gm:neural9_core_voices",
-    "universal-gm:neural9_instrument"
-   ],
-   "notes": "They are 0 acoustic, 1 analog, 2 FM, 3 wave cube, 4 granular, 5 plucked and bowed, and 6 bells. Then come 7 voice, 8 West Coast, 9 samples, 10 additive and organ, and 11 wave cubes."
-  },
   "physical_model_presets": {
-   "about": "Lists the modeled instruments of core 0, such as a grand piano, guitars, brass, saxophones and organs.",
-   "returns": "(list of maps) For each one `prog`, the program number for core 0, with its `name` and `sub`, a line about it, and its settings",
-   "example": "use \"universal-gm\"\nfor m in physical_model_presets()\n  say f\"{m.prog} {m.name}\"\nend",
+   "about": "Lists the modeled instruments, such as a grand piano, guitars, brass, saxophones and organs.",
+   "returns": "(list of maps) For each one `model`, its number, with its `name` and `sub`, a line about it, and its settings",
+   "example": "use \"universal-gm\"\nfor m in physical_model_presets()\n  say f\"{m.model} {m.name}\"\nend",
    "see": [
-    "universal-gm:physical_program",
-    "universal-gm:neural9_instrument"
+    "universal-gm:physical_entry",
+    "universal-gm:physical_instrument"
    ],
-   "notes": "The programs are 131 to 146 and 171 to 182."
+   "notes": "The models are 3 to 18 and 43 to 54."
   },
   "acoustic_drum_presets": {
-   "about": "Lists the twelve modeled acoustic drums and cymbals of core 0, programs 159 to 170.",
-   "returns": "(list of maps) For each one `name`, `sub`, `prog` and the settings of its knobs, 0 to 127",
-   "example": "use \"universal-gm\"\nlet kick = acoustic_drum_presets()[0]\nsay kick.name\ndesign.instrument instrument=neural9_instrument(0, 0, kick.prog, kick.prog)",
+   "about": "Lists the twelve modeled acoustic drums and cymbals, models 31 to 42.",
+   "returns": "(list of maps) For each one `name`, `sub`, `model` and the settings of its knobs, 0 to 127",
+   "example": "use \"universal-gm\"\nlet kick = acoustic_drum_presets()[0]\nsay kick.name\ndesign.instrument instrument=physical_instrument(kick.model)",
    "see": [
     "universal-gm:drum_circuit_presets",
-    "universal-gm:neural9_instrument"
+    "universal-gm:physical_instrument"
    ]
   },
   "drum_circuit_presets": {
-   "about": "Lists the twelve drum machine sounds of core 0, programs 147 to 158.",
-   "returns": "(list of maps) For each one `name`, `sub`, `prog` and the settings of its knobs, 0 to 127",
-   "example": "use \"universal-gm\"\nfor d in drum_circuit_presets()\n  say f\"{d.prog} {d.name}\"\nend",
+   "about": "Lists the twelve drum machine sounds, models 19 to 30.",
+   "returns": "(list of maps) For each one `name`, `sub`, `model` and the settings of its knobs, 0 to 127",
+   "example": "use \"universal-gm\"\nfor d in drum_circuit_presets()\n  say f\"{d.model} {d.name}\"\nend",
    "see": [
     "universal-gm:acoustic_drum_presets",
-    "universal-gm:neural9_drum_kit_defaults"
+    "universal-gm:physical_instrument"
    ]
   },
-  "_n9_circuit": {
-   "about": "Turns an entry of `drum_circuit_presets` into a recipe, with the same sound as A and B.",
-   "params": {
-    "d": "(map) The entry"
-   },
-   "returns": "(map) The recipe, in the form that `neural9_recipes` lists",
-   "example": "use \"universal-gm\"\nsay _n9_circuit(drum_circuit_presets()[7])",
-   "see": [
-    "universal-gm:neural9_recipes",
-    "universal-gm:drum_circuit_presets"
-   ]
-  },
-  "neural9_drum_kit_defaults": {
-   "about": "Lists the eight pads of the usual kit: kick, snare, two hats, conga, tom, rim and cymbal.",
-   "returns": "(list of maps) For each pad its `name`, its programs `pa` and `pb`, and the settings of its knobs",
-   "example": "use \"universal-gm\"\nfor pad in neural9_drum_kit_defaults()\n  say f\"{pad.name} {pad.pa}\"\nend",
-   "see": [
-    "universal-gm:drum_circuit_presets"
-   ]
-  },
-  "neural9_core_voices": {
-   "about": "Lists the starting sounds of a core.",
-   "params": {
-    "core_idx": "(number) The core, 0 to 11"
-   },
-   "returns": "(list of maps) For each one `name`, `sub`, `matter`, `drive` and `prog`",
-   "example": "use \"universal-gm\"\nlet v = neural9_core_voices(2)[0]\nsay v.name\ndesign.instrument instrument=neural9_instrument(2, 2, v.prog, v.prog)",
-   "see": [
-    "universal-gm:neural9_cores",
-    "universal-gm:physical_model_presets"
-   ]
-  },
-  "physical_program": {
-   "about": "Finds a modeled instrument by its program number.",
+  "physical_entry": {
+   "about": "Finds a modeled instrument by its number.",
    "params": {
     "models": "(list of maps) The list that `physical_model_presets` returned",
-    "prog": "(number) The program"
+    "model": "(number) The number of the model"
    },
    "returns": "(map) The entry. A number that is not in the list gives the first one, the grand piano",
-   "example": "use \"universal-gm\"\nsay physical_program(physical_model_presets(), 144).name",
+   "example": "use \"universal-gm\"\nsay physical_entry(physical_model_presets(), 16).name",
    "see": [
     "universal-gm:physical_model_presets"
    ]
   },
-  "neural9_recipes": {
-   "about": "Lists the ready sounds of the instrument, each a pair of sounds with every knob set.",
-   "returns": "(list of maps) For each one `name`, `cat` and `sub`, the cores `ca` and `cb`, the programs `pa` and `pb`, and the knobs from 0 to 127",
-   "example": "use \"universal-gm\"\nlet r = neural9_recipes()[4]\nsay r.name\ndesign.instrument instrument=neural9_instrument(r.ca, r.cb, r.pa, r.pb)",
-   "see": [
-    "universal-gm:neural9_instrument",
-    "universal-gm:neural9_sound_presets"
-   ],
-   "notes": "Set the knobs from the recipe and add its optional `trim` in dB to the instrument gain."
-  },
-  "neural9_instrument": {
-   "about": "Builds an instrument that blends from sound A to sound B with its MORPH knob.",
+  "physical_instrument": {
+   "about": "Builds one physical model as an instrument, through a filter and a chorus.",
    "params": {
-    "core_a": "(number) The core of sound A, 0 to 11",
-    "core_b": "(number) The core of sound B, 0 to 11",
-    "prog_a": "(number) The tone for A, 0 to 182. In core 0, learned tones run from 0 to 127 and models from 128 to 182",
-    "prog_b": "(number) The program of sound B, 0 to 182"
-   },
-   "returns": "(map) The instrument, ready for `design.instrument`. A number out of range goes to the nearest end",
-   "example": "use \"universal-gm\"\ntrack.select track=2\ndesign.instrument instrument=neural9_instrument(1, 6, 81, 14)",
-   "see": [
-    "universal-gm:neural9_cores",
-    "design.instrument"
-   ],
-   "notes": "The envelope comes from sound A."
-  },
-  "neural9_chip": {
-   "about": "Builds an instrument with both sounds on the same core.",
-   "params": {
-    "prog_a": "(number) The program of sound A, 0 to 182",
-    "prog_b": "(number) The program of sound B, 0 to 182",
-    "chip_mode": "(number) The core for both, 0 to 11"
+    "model": "(number) The number of the model, 0 to 74. A number outside goes to the nearest end"
    },
    "returns": "(map) The instrument, ready for `design.instrument`",
-   "example": "use \"universal-gm\"\ntrack.select track=2\ndesign.instrument instrument=neural9_chip(4, 16, 2)",
+   "example": "use \"universal-gm\"\ntrack.select track=2\ndesign.instrument instrument=physical_instrument(16)",
    "see": [
-    "universal-gm:neural9_instrument",
-    "universal-gm:neural9_cores"
-   ]
-  },
-  "neural9_sound_presets": {
-   "about": "Lists complete sounds of up to four voices, with filter, envelopes and patch routes.",
-   "returns": "(list of maps) For each one `name`, `cat` and `sub`, the settings of the filter and the envelopes, and `voices`, a map for each voice",
-   "example": "use \"universal-gm\"\nfor p in neural9_sound_presets()\n  say f\"{p.name}, {len(p.voices)} voices\"\nend",
-   "see": [
-    "universal-gm:neural9_recipes"
-   ]
+    "universal-gm:physical_model_presets",
+    "universal-gm:acoustic_drum_presets",
+    "universal-gm:drum_circuit_presets",
+    "design.instrument"
+   ],
+   "notes": "Its seven knobs are VARY, MATTER, DRIVE, SPREAD, STRIKE, BRIGHT and SPACE."
   }
  }
 }

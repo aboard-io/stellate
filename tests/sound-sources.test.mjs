@@ -56,7 +56,6 @@ test('every shipped sound has a row with a valid method label', () => {
     'physics',
     'physics fitted to recordings',
     'network for performance',
-    'network openly',
     'samples',
   ]);
   for (const r of rows) {
@@ -97,9 +96,7 @@ test('every shipped sound has a row with a valid method label', () => {
   for (const file of cards) {
     const expected = file === 'gm.bin' || file === 'archive.bin'
       ? 'samples'
-      : file === 'neural9-morph.bin'
-        ? 'network openly'
-        : 'network for performance';
+      : 'network for performance';
     assert.ok(
       page.includes(`(\`${file}\`) | ${expected} |`),
       `missing or misclassified card ${file} (expected ${expected})`

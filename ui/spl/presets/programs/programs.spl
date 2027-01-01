@@ -1,5 +1,0 @@
-# PROGRAMS: Neural 9 whole-sound authoring is retired (SDK piece 10).
-# Standardized authoring uses the six families in ui/spl/instruments/families/*.spl.
-# Legacy saved Neural 9 patches remain readable via read-only engine playback compatibility.
-use "presets"
-let presets = []

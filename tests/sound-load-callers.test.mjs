@@ -73,7 +73,7 @@ import { createRequire } from 'node:module';
  * @typedef {{ rackOf(s: SongRec, t: number): { g: object } | null; start(s: SongRec, t: number, g: object): { error: string; ops: object[] }; back(s: SongRec, t: number, id: string, ops: object[]): object[] }} RackTracksApi
  * @typedef {{ items(): unknown[]; ready(): Promise<void> }} LibraryApi
  * @typedef {{ sampleGroups(): SampleGroupRec[] }} DataApi
- * @typedef {{ encodePresetUrl(track: object, base: string): { url: string } }} N9PackApi
+ * @typedef {{ encodePresetUrl(track: object, base: string): { url: string } }} SongPackApi
  * @typedef {{ link(g: object, hash: string): Promise<boolean> }} DawFilesApi
  * @typedef {{ repl(src: string, song: SongRec, at: { track: number; section: number }, shelf: object): Promise<{ ok: boolean; error?: string; song: SongRec }> }} DocRunApi
  * @typedef {{ mount(s: SongRec, t: number, built: object, page: object, sheet: object): object[]; sheetOf(page: object): object }} SynthbookLabApi
@@ -126,7 +126,7 @@ if (!Reflect.get(globalThis, 'document')) {
     },
   });
 }
-for (const file of ['sound-kinds.js', 'n9-pack.js', 'daw-files.js', 'doc-run.js', 'repl-engine.js', 'os/core/lab-synthbook.js', 'audition.js', 'daw-effects.js', 'browse.js']) {
+for (const file of ['sound-kinds.js', 'song-pack.js', 'daw-files.js', 'doc-run.js', 'repl-engine.js', 'os/core/lab-synthbook.js', 'audition.js', 'daw-effects.js', 'browse.js']) {
   loadScript(file);
 }
 
@@ -161,8 +161,8 @@ const isRackTracks = v => typeof prop(v, 'back') === 'function';
 const isLibrary = v => typeof prop(v, 'items') === 'function';
 /** @param {unknown} v @returns {v is DataApi} */
 const isData = v => typeof prop(v, 'sampleGroups') === 'function';
-/** @param {unknown} v @returns {v is N9PackApi} */
-const isN9Pack = v => typeof prop(v, 'encodePresetUrl') === 'function';
+/** @param {unknown} v @returns {v is SongPackApi} */
+const isSongPack = v => typeof prop(v, 'encodePresetUrl') === 'function';
 /** @param {unknown} v @returns {v is DawFilesApi} */
 const isDawFiles = v => typeof prop(v, 'link') === 'function';
 /** @param {unknown} v @returns {v is DocRunApi} */
@@ -198,7 +198,7 @@ const rawRacks = needGlobal('S88Racks'); assert.ok(isRacks(rawRacks)); const Rac
 const rawRT = needGlobal('S88RackTracks'); assert.ok(isRackTracks(rawRT)); const RackTracks = rawRT;
 const rawLib = needGlobal('S88Library'); assert.ok(isLibrary(rawLib)); const Lib = rawLib;
 const rawD = needGlobal('S88D'); assert.ok(isData(rawD)); const D = rawD;
-const rawN9 = needGlobal('S88N9Pack'); assert.ok(isN9Pack(rawN9)); const N9Pack = rawN9;
+const rawPack = needGlobal('S88SongPack'); assert.ok(isSongPack(rawPack)); const SongPack = rawPack;
 const rawDF = needGlobal('S88DawFiles'); assert.ok(isDawFiles(rawDF)); const DawFiles = rawDF;
 const rawDR = needGlobal('S88DocRun'); assert.ok(isDocRun(rawDR)); const DocRun = rawDR;
 const rawSB = needGlobal('S88SynthbookLab'); assert.ok(isSynthbookLab(rawSB)); const SynthbookLab = rawSB;
@@ -315,7 +315,6 @@ test('single-operator edits stay guarded cross-family', () => {
   assert.equal(C.exec('op.kind', { k: 0, type: 'SAMPLE' }), false);
   assert.equal(C.exec('op.put', { k: 0, op: { type: 'FM6' }, fresh: true }), false);
   assert.equal(C.exec('patch.set', { fields: [[['ops', 0, 'type'], 'SAMPLE']] }), false);
-  assert.equal(C.exec('sound.voice', { k: 1, op: { type: 'FM6' } }), false);
   assert.equal(JSON.stringify(M.song), before);
 });
 
@@ -384,14 +383,14 @@ test('point 3 & 1: fm.slotSend and A.fmImport cross-family + truthful refusal on
 test('sound links #p= (daw-files.js) replace cross-family in 1 Undo', async () => {
   await checkOneUndo('#p= link FM6->analog', 'analog', async t => {
     const fmPatch = A.fmPatch('FM6', F.INIT.FM6 || [], 'LINK FM6');
-    const { url } = N9Pack.encodePresetUrl({ name: 'LINK FM6', patch: fmPatch, vecOn: 0, vecX: 64, vecY: 64, vecOrbit: 0 }, '');
+    const { url } = SongPack.encodePresetUrl({ name: 'LINK FM6', patch: fmPatch }, '');
     const hash = url.slice(url.indexOf('#p='));
     const g = { U: { t }, edit: (/** @type {object[]} */ ops, /** @type {string} */ label) => A.editBy(ops, label), nice: String, say() {} };
     return DawFiles.link(g, hash);
   }, s => assert.equal(s.tracks[1]?.patch?.ops?.[0]?.type, 'FM6'));
 });
 
-test('Browse callers (mine patches/kits, ops single-op guard, recipes, sound-kinds) cross-family + 1 Undo', async () => {
+test('Browse callers (mine patches/kits, ops single-op guard, sound-kinds) cross-family + 1 Undo', async () => {
   const g = { U: { t: 1, k: 0 }, edit: (/** @type {object[]} */ ops, /** @type {string} */ label) => A.editBy(ops, label), nice: String, say() {}, hearSoon() {}, playing: () => false, patAt: () => 0, secName: () => 'A' };
   const browse = makeBrowse(g);
   await browse.ready();
@@ -421,12 +420,6 @@ test('Browse callers (mine patches/kits, ops single-op guard, recipes, sound-kin
   if (!/FM/i.test(fmOpEntry.name)) {
     assert.equal(await browse.use(fmOpEntry, 1), false, 'single-operator browse ops edit stays guarded cross-family');
     assert.equal(JSON.stringify(M.song), beforeOp);
-  }
-
-  const recipeEntry = allItems.find(e => e.item?.kind === 'recipes');
-  if (recipeEntry) {
-    await checkOneUndo('browse recipe -> fm6', 'fm6', t => browse.use(recipeEntry, t),
-      s => assert.equal(s.tracks[1]?.patch?.ops?.[0]?.type, 'BUILT'));
   }
 
   const wholeOps = SoundKinds.whole ? SoundKinds.whole('TEST', 0)() : null;

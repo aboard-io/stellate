@@ -432,7 +432,7 @@ far_bird.patch = {
 
 # CELLO
 cello.patch = {
-  name: "Bird on a cello", "filter": 0, gain: -10.08, slop: 0, n9Mat: [[0, 1, 4, 100], [1, 0, 1, 14]],
+  name: "Bird on a cello", "filter": 0, gain: -10.08, slop: 0, opLinks: [[0, 1, 4, 100], [1, 0, 1, 14]],
   ops: [
     {
       "type": "WILD", wave: 3, pos: 96, level: 34, detune: 40, cons: 57.142857142857146, breath: 10,

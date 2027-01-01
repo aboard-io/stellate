@@ -30,7 +30,7 @@ export async function ready() {
     wasm: readFileSync(built + '.wasm'),
     lib: { json: read('samples.json').toString(), buf: bytes(read('samples.wav')) },
     tables: { json: read('tables.json').toString(), buf: bytes(read('tables.wav')) },
-    cards: ['vox-ml', 'singer-soprano', 'singer-mezzo-soprano', 'singer-contralto', 'singer-tenor', 'singer-baritone', 'singer-bass', 'neural9-morph'].map(card)
+    cards: ['vox-ml', 'singer-soprano', 'singer-mezzo-soprano', 'singer-contralto', 'singer-tenor', 'singer-baritone', 'singer-bass'].map(card)
   };
   factory = require(built + '.js');
   kit = { M, Play: window.S88SynthbookPlay, Ear: window.S88SynthbookEar, Lib: window.S88Library, Form: window.S88SynthbookForm };

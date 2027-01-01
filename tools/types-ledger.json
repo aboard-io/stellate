@@ -941,10 +941,6 @@
       "errors": 24,
       "any": 0
     },
-    "tests/browser/room-neuron.mjs": {
-      "errors": 26,
-      "any": 0
-    },
     "tests/browser/room-pieces.mjs": {
       "errors": 30,
       "any": 0
@@ -2575,10 +2571,6 @@
     },
     "tests/motion.test.mjs": {
       "errors": 62,
-      "any": 0
-    },
-    "tests/neural9.test.mjs": {
-      "errors": 52,
       "any": 0
     },
     "tests/new-school.test.mjs": {
@@ -6236,10 +6228,6 @@
       "errors": 48,
       "any": 1
     },
-    "ui/n9-pack.js": {
-      "errors": 92,
-      "any": 0
-    },
     "ui/new-school.js": {
       "errors": 57,
       "any": 0
@@ -7158,10 +7146,6 @@
     },
     "ui/room-model.js": {
       "errors": 150,
-      "any": 0
-    },
-    "ui/room-neuron.js": {
-      "errors": 7,
       "any": 0
     },
     "ui/room-notation.js": {

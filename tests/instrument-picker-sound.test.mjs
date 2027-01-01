@@ -180,7 +180,7 @@ test('render every catalog entry with a clean engine and compare stereo samples'
 });
 
 test('legacy tracks move, survive removals and duplicate without authoring retired settings', async () => {
-  for (const fields of [{ops:[M.op({type:'FM4'})]}, {n9Mat:[[0,1,1,50]]}]) {
+  for (const fields of [{ops:[M.op({type:'FM4'})]}, {opLinks:[[0,1,1,50]]}]) {
     await init(3);
     const song=O.clone(M.song);
     song.tracks[1].patch=M.patch(fields);
@@ -197,7 +197,7 @@ test('legacy tracks move, survive removals and duplicate without authoring retir
     }
     const changed=O.clone(old);
     if (fields.ops) changed.patch.ops[0].fm[0]=11;
-    else changed.patch.n9Mat[0][3]=11;
+    else changed.patch.opLinks[0][3]=11;
     assert.equal(Doc.dispatch([O.insert(['tracks'],1,changed)]),false);
     assert.equal(Doc.dispatch([O.set(['tracks',1],changed)]),false);
   }

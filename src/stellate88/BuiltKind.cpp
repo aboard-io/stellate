@@ -26,7 +26,7 @@
 namespace s88 {
 namespace built {
 
-// ---------------------------------------------------------------- Physical & drum models embedded inside Neural9
+// ---------------------------------------------------------------- Physical & drum models, for a part of the kind "physical"
 namespace {
 struct DrumWrap {
     DrumState st;
@@ -611,18 +611,10 @@ void Registry::provision(Song& s, double sr, uint64_t clock) {
     }
     each([&](Op& o, int t) {
         o.built.reset();
-        o.builtVoxMask = 0;
         const std::string& key = descOf(o.inst, o.wave);
         const Checked& c = check(key);
         o.builtSlots = c.slots > 0 ? c.slots : OP_COST[OP_BUILT];
         if (!c.inst) return; // (refused: it plays nothing; design.instrument said why)
-        for (const auto& pt : c.inst->parts) {
-            if (pt.kind != "ddsp") continue;
-            for (const auto& kv : pt.set) {
-                if (kv.first == "coreA" && int(std::lround(kv.second)) == 7) o.builtVoxMask |= 1;
-                if (kv.first == "coreB" && int(std::lround(kv.second)) == 7) o.builtVoxMask |= 2;
-            }
-        }
         std::shared_ptr<Pool> pool;
         for (auto& p : pools) if (p->track == t && p->sr == sr && p->key == key) { pool = p; break; }
         if (!pool) {
@@ -702,24 +694,6 @@ void fields(const Ctl& c, const inst::Instrument& I, float* v) {
     const double raw[inst::maxControls] = { c.pos, c.posY, c.posZ, o.damp / 100, o.snap / 100, o.cons / 100, o.breath / 100 };
     for (size_t k = 0; k < I.controls.size() && k < inst::maxControls; ++k) v[k] = around(raw[k], k < 3 ? 64.0 / 127 : 0.5, I.controls[k].def);
 }
-void applyEnv(inst::Voice* v, const Ctl& c) {
-    if (!v || !c.op) return;
-    const Env& e = c.op->env;
-    if (c.wide && (!c.drum || e.over)) {
-        // (an envelope is laid over it: its own exciter stays open, and Synth.cpp shapes the note)
-        v->setEnvelope(0.002, 0.01, 1.0, 30.0);
-    } else {
-        const double sus = c.drum ? 0.0 : clip(float(e.s / 100.0), 0.0, 1.0);
-        const double att = c.drum ? clip(float(e.a / 1000.0), 0.001f, 5.0) : clip(float(e.a / 1000.0), 0.001f, 20.0);
-        const double dec = c.drum ? clip(float(e.d / 1000.0), 0.005f, 1.2f) : clip(float(e.d / 1000.0), 0.005f, 30.0);
-        const double rel = c.drum ? clip(float(e.r / 1000.0), 0.005f, 0.5) : clip(float(e.r / 1000.0), 0.005f, 30.0);
-        v->setEnvelope(v->ddspCached ? att * v->ddspCached->attackScale : att, dec, sus, rel);
-    }
-    // Independent Core B Sculpt parameters carried on Op::pw (MATTER B) and Op::fb (DRIVE B)
-    v->setCoreB(
-        clip(float(c.op->pw / 100.0), 0.0, 1.0),
-        clip(float(c.op->fb / 100.0), 0.0, 1.0));
-}
 inst::Voice* voiceOf(St& S) { return S.slot != nullptr && !S.dead && S.slot->gen == S.gen ? S.slot->v : nullptr; }
 
 // the pitches its parts can be tuned to; past them the voice is run faster or slower
@@ -764,12 +738,8 @@ void begin(St& S, float* buf, const Ctl& c, bool fresh) {
     const double key = std::round(69 + 12 * s88m::log2(S.hz0 / 440)), at = 440 * s88m::pow(2.0, (key - 69) / 12);
     if (std::fabs(1200 * s88m::log2(S.hz0 / at)) < 20) S.hz0 = at;
     S.ratio = c.hz / S.hz0; S.ph = 0; S.o0 = S.o1 = 0;
-    if (auto* dd = v->ddspCached; dd && dd->variation > 0) {
-        dd->hit = c.gesture() | 1u;
-        touch::Dice hand(dd->hit);
-        dd->attackScale = 1 + dd->variation * (.42 * hand.bi() + .55 * (.65 - c.vel));
-    }
-    applyEnv(v, c);
+    const auto* model = v->physical;
+    if (model && model->variation > 0) v->physical->hit = c.gesture() | 1u;
     // More jet pressure alone can reduce output near the register break.
     // Keep fixed-pressure organ pipes independent of key velocity.
     const bool jet = !v->I.parts.empty() && v->I.parts.front().kind == "jet.flute";
@@ -777,8 +747,8 @@ void begin(St& S, float* buf, const Ctl& c, bool fresh) {
     S.airDriven=jet || (!v->I.parts.empty() && v->I.parts.front().kind=="reed");
     S.fixedSupply=jet && v->I.soft==v->I.loud;
     S.level = jet && v->I.soft != v->I.loud ? .22f + clip(c.vel, 0, 1) : 1.f;
-    if (v->ddspCached && v->ddspCached->variation > 0)
-        S.level *= float(1 + v->ddspCached->variation * (c.vel - .65));
+    if (model && model->variation > 0)
+        S.level *= float(1 + model->variation * (c.vel - .65));
     v->noteOn(S.hz0, clip(c.vel, 0, 1));
     S.zoneRate = 1;
     S.skin = S.slot->choke = false;
@@ -835,7 +805,6 @@ void block(Mem m, const Ctl& c) {
     float now[inst::maxControls];
     fields(c, v->I, now);
     for (int k = 0; k < S.nctl; ++k) if (std::fabs(now[k] - S.ctl[k]) > 1e-4f) { S.ctl[k] = now[k]; v->setControl(size_t(k), now[k]); }
-    applyEnv(v, c);
     // the pitch: bends, glides and vibrato by the voice's own rate (it is run faster or slower and read between its
     // samples); a new note far from the one it was tuned to (a slur on a MONO track) tunes it again
     // (measured against what it can be tuned to: a key above that began again at every block)

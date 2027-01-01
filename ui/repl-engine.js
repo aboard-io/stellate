@@ -56,7 +56,7 @@ const CMD_SPECS = [
   { cmd: 'del', cat: 'COMPOSE', syntax: 'del', get desc() { return msg('repl-cmd-del'); }, example: 'del', takesArgs: false },
   { cmd: 'add', cat: 'COMPOSE', syntax: 'add <midi 0..127>', get desc() { return msg('repl-cmd-add'); }, example: 'add 60', takesArgs: true },
   { cmd: 'chord', cat: 'COMPOSE', syntax: 'chord <C Am | F G@3 | vi | %>', get desc() { return msg('repl-cmd-chord'); }, example: 'chord C Am F G', takesArgs: true },
-  { cmd: 'kind', cat: 'SOUND', syntax: 'kind [neuron|cube|sample|audio|studio|voice]', get desc() { return msg('repl-cmd-kind'); }, example: 'kind cube', takesArgs: true },
+  { cmd: 'kind', cat: 'SOUND', syntax: 'kind [model|cube|sample|audio|studio|voice]', get desc() { return msg('repl-cmd-kind'); }, example: 'kind cube', takesArgs: true },
   { cmd: 'preset', cat: 'SOUND', syntax: 'preset <name>', get desc() { return msg('repl-cmd-preset'); }, example: 'preset SPEECH NARRATOR', takesArgs: true },
   { cmd: 'bpm', cat: 'SESSION', syntax: 'bpm <1..1000>', get desc() { return msg('repl-cmd-bpm'); }, example: 'bpm 122', takesArgs: true },
   { cmd: 'tempo', cat: 'SESSION', syntax: 'tempo <bar> <bpm> [line|hold|late|early] | tempo swell <-50..50> | tempo off', get desc() { return msg('repl-cmd-tempo'); }, example: 'tempo 5 90', takesArgs: true },
@@ -1812,7 +1812,7 @@ function create(host) {
       push('out', 'MIX: ls [tracks|scenes|presets] · in <track> [s <n>] [m <a-b>] · mute [t] · solo [t] · vol [t] <0..100> · pan [t] <-50..50>');
       push('out', 'TRACKS: track add mono bass · track rename acid · track remove · mono · poly');
       push('out', 'SECTIONS: section · section add 8 · section copy · section repeat · section move 3 · section remove');
-      push('out', 'SOUND: preset <query> (loads a sound by its name) | kind <neuron|cube|sample|audio|studio|voice>');
+      push('out', 'SOUND: preset <query> (loads a sound by its name) | kind <model|cube|sample|audio|studio|voice>');
       return;
     }
     if (topic === 'spl') {

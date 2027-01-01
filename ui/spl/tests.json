@@ -382,12 +382,9 @@
  ],
  "libraries/universal-gm.test": [
   "eight programs to a family",
-  "a kit of eight pads, each on a drum circuit",
-  "voices of core {core}: settings on their knobs, no name twice",
-  "a recipe is a model with some of its knobs moved",
-  "a program that is no model plays the first",
-  "a whole sound: {preset.name}",
-  "two programs on one chip"
+  "a model that is not listed plays the first",
+  "each list has its models in the engine's range",
+  "model {n} is an instrument named after it"
  ],
  "libraries/widgets.test": [
   "a knob and a switch",

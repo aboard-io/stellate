@@ -20,12 +20,12 @@ const AUTO_PARAMS = [
   { id: 'eqHigh', lo: 0, hi: 127, paramKey: 'eqHigh' },
   ...[...'ABCDEFGHIJKLMNOP'].map((l, k) => ({ id: 'send' + l, lo: 0, hi: 100, paramKey: 'send' + k, send: k })), // (how much goes to each bus)
   // Physical Modeling & 3D Wavecube Expression Lanes
-  { id: 'n9_matter', get label() { return msg('song-lane-expression-1'); }, lo: 0, hi: 127, paramKey: 'posY', opPath: ['ops', 0, 'posY'], padPath: ['ops', 0, 'posY'] },
-  { id: 'n9_drive',  get label() { return msg('song-lane-expression-2'); }, lo: 0, hi: 127, paramKey: 'posZ', opPath: ['ops', 0, 'posZ'], padPath: ['ops', 0, 'posZ'] },
-  { id: 'n9_unison', get label() { return msg('song-lane-expression-3'); }, lo: 0, hi: 100, paramKey: 'damp', opPath: ['ops', 0, 'damp'], padPath: ['ops', 0, 'damp'] },
-  { id: 'n9_strike', get label() { return msg('song-lane-expression-4'); }, lo: 0, hi: 100, paramKey: 'snap', opPath: ['ops', 0, 'snap'], padPath: ['ops', 0, 'snap'] },
-  { id: 'n9_bright', get label() { return msg('song-lane-expression-5'); }, lo: 0, hi: 100, paramKey: 'cons', opPath: ['ops', 0, 'cons'], padPath: ['ops', 0, 'cons'] },
-  { id: 'n9_space',  get label() { return msg('song-lane-expression-6'); }, lo: 0, hi: 100, paramKey: 'breath', opPath: ['ops', 0, 'breath'], padPath: ['ops', 0, 'breath'] },
+  { id: 'model_matter', get label() { return msg('song-lane-expression-1'); }, lo: 0, hi: 127, paramKey: 'posY', opPath: ['ops', 0, 'posY'], padPath: ['ops', 0, 'posY'] },
+  { id: 'model_drive',  get label() { return msg('song-lane-expression-2'); }, lo: 0, hi: 127, paramKey: 'posZ', opPath: ['ops', 0, 'posZ'], padPath: ['ops', 0, 'posZ'] },
+  { id: 'model_spread', get label() { return msg('song-lane-expression-3'); }, lo: 0, hi: 100, paramKey: 'damp', opPath: ['ops', 0, 'damp'], padPath: ['ops', 0, 'damp'] },
+  { id: 'model_strike', get label() { return msg('song-lane-expression-4'); }, lo: 0, hi: 100, paramKey: 'snap', opPath: ['ops', 0, 'snap'], padPath: ['ops', 0, 'snap'] },
+  { id: 'model_bright', get label() { return msg('song-lane-expression-5'); }, lo: 0, hi: 100, paramKey: 'cons', opPath: ['ops', 0, 'cons'], padPath: ['ops', 0, 'cons'] },
+  { id: 'model_space',  get label() { return msg('song-lane-expression-6'); }, lo: 0, hi: 100, paramKey: 'breath', opPath: ['ops', 0, 'breath'], padPath: ['ops', 0, 'breath'] },
 ];
 
 /** what a lane can move on one drum of a kit: where that is in the drum, and how far it goes. What is in its strip is the

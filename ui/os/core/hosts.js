@@ -2,7 +2,7 @@
 // rack or a whole studio, as a plug-in is in another DAW. Each says what it is once, with define(): its state, whether
 // notes and sound go in, its knobs with their units and reach, its page, its cost. Then the song holds it like any sound:
 //   a rack      IS the track's voice: its patch is in song.micro and the engine plays it LIVE. A rack with models among
-//               its modules, or a second rack in one sound, is given to the engine as a NEURON patch (S88RackNet.netOf)
+//               its modules, or a second rack in one sound, is given to the engine as a patch of operators (S88RackNet.netOf)
 //   a drum machine  is a DRUMS track's kit of the machine's circuits (drum-machines.js)
 //   a studio    of several parts (the Drone Lab's four voices, STELLATE 85's three) is kept whole at track.host
 //               { id, v, name, notes: KEYS | OWN, state }. The song has one track; expand() gives the engine the parts it
@@ -149,7 +149,6 @@ const soundOps = (song, t, w) => {
   if (w.host || tr.host) set('host', w.host || null);
   if (Array.isArray(w.extPlugins)) set('extPlugins', clone(w.extPlugins));
   else if (Array.isArray(tr.extPlugins) && tr.extPlugins.some(p => p && p.isInstrument)) set('extPlugins', tr.extPlugins.filter(p => !p || !p.isInstrument));
-  const v = w.vec || [0, tr.vecX, tr.vecY, tr.vecOrbit]; if (w.vec || tr.vecOn) ['vecOn', 'vecX', 'vecY', 'vecOrbit'].forEach((k, i) => { if (v[i] != null) set(k, v[i]); });
   return ops;
 };
 
@@ -567,7 +566,7 @@ const DEFAULT_LEVEL = 80;
 const same = (/** @type {unknown} */ a, /** @type {unknown} */ b) => JSON.stringify(a) === JSON.stringify(b);
 /** a lane sent to one of the twelve, sent to what a part has there instead; the rest as they are @param {Lane[] | undefined} lanes @param {HostDef} def */
 const lanesFor = (lanes, def) => (lanes || []).flatMap(l => { const m = /^RACK (\d+)$/.exec(l.dst); if (!m) return [l]; const s = def.slots[+(m[1] ?? 1) - 1]; return s && s.dst ? [{ ...l, dst: s.dst }] : []; });
-// ---- a rack the engine plays as a NEURON patch
+// ---- a rack the engine plays as a patch of operators
 /** @type {Promise<unknown> | null} */ let fetching = null;
 const compiler = () => {
   if (root.S88Micro && R()) return true;
@@ -590,7 +589,7 @@ const textOf = (song, e, effect = false, op = null) => {
 const designOf = (song, op) => { if (!op || op.type !== 'TABLE' || !op.live) return null; const s = (song.tables || []).find(q => q.name === op.table), e = s && s.design != null && s.design >= 0 && (song.micro || [])[s.design]; return e && e.graph && e.wave ? e : null; };
 /** a design as the engine plays it: one instrument whole in a rack, with nothing patched to it, by its own patch (rack-whole.js) @param {MicroProg} e */
 const playedOf = e => (e && e.graph && e.wave && e.graph.nodes.some(n => n.inner) && compiler() ? W().played(e) : e);
-/** a NEURON patch that names racks of the song, with those racks in it. Kept until one of the song's designs changes */
+/** a patch of operators that names racks of the song, with those racks in it. Kept until one of the song's designs changes */
 /** @type {WeakMap<object, { k: string, net: unknown, m: MicroProg[], op: Operator }>} */ const fills = new WeakMap();
 /** @param {SongData} song @param {Operator} op @returns {Operator} */
 const fillOf = (song, op) => {
@@ -653,7 +652,7 @@ const netsOf = (song, p, bare = false) => {
   if (!p || !p.ops) return p; let live = 0, ops = p.ops, ear = -1;
   p.ops.forEach((op, k) => { if (op && op.type === 'NET') { const to = fillOf(song, op); if (to !== op) { if (ops === p.ops) ops = p.ops.slice(); ops[k] = to; } return; } const rod = rods.get(p); let e = designOf(song, op); if (!e) return; if (rod?.ear && !live) { const with_ = eared(e, song); if (with_) { e = with_; ear = k; } } const q = playedOf(e); if (q === e || (!live && (bare || !W().tail(e).length))) e = q; if (!live++ && !rod && !N().has(e.graph)) return; const net = textOf(song, e, false, op); if (!net) return; if (ops === p.ops) ops = p.ops.slice(); ops[k] = { ...op, type: 'NET', live: 0, net, ...(rod?.key ? turnOf(rod, op, net) || {} : {}) }; });
   const rod = rods.get(p);
-  return ops === p.ops ? p : { ...p, ops, ...(ear >= 0 && rod ? { n9Input: [...(p.n9Input || []).filter((/** @type {number[]} */ q) => q[1] !== ear), [rod.room ?? 0, ear, 0, 0]] } : {}) };
+  return ops === p.ops ? p : { ...p, ops, ...(ear >= 0 && rod ? { trackIn: [...(p.trackIn || []).filter((/** @type {number[]} */ q) => q[1] !== ear), [rod.room ?? 0, ear, 0, 0]] } : {}) };
 };
 /** a rack in an insert: a USER insert whose design is a voice's (src/stellate88/NetInsert.cpp) @param {SongData} song @param {Insert | null | undefined} x */
 const rackIn = (song, x) => { const e = x && x.type === 'USER' && x.prog != null && x.prog >= 0 && (song.micro || [])[x.prog]; return e && e.tool === 'VOICE' && e.graph && e.wave ? e : null; };
@@ -685,7 +684,7 @@ const asNets = (/** @type {SongData} */ song) => {
 const asRacks = (got, song) => {
   rods = turning(song); if (!got || !got.tracks || asNets(song) === song) return got;
   /** @param {Patch | null | undefined} p @param {Patch | null | undefined} was */
-  const back = (p, was) => { const played = was && netsOf(song, was, song.tracks.some(q => q && q.patch === was && tailOf(song, q).length > 0)); return !p || !p.ops || played === was || !was || !played ? p : { ...p, ...(played.n9Input !== was.n9Input ? { n9Input: was.n9Input } : {}), ops: p.ops.map((/** @type {Operator} */ op, /** @type {number} */ k) => { const wOp = was.ops?.[k], pOp = played.ops?.[k]; return op && op.type === 'NET' && wOp && pOp !== wOp ? wOp : op; }) }; };
+  const back = (p, was) => { const played = was && netsOf(song, was, song.tracks.some(q => q && q.patch === was && tailOf(song, q).length > 0)); return !p || !p.ops || played === was || !was || !played ? p : { ...p, ...(played.trackIn !== was.trackIn ? { trackIn: was.trackIn } : {}), ops: p.ops.map((/** @type {Operator} */ op, /** @type {number} */ k) => { const wOp = was.ops?.[k], pOp = played.ops?.[k]; return op && op.type === 'NET' && wOp && pOp !== wOp ? wOp : op; }) }; };
   /** @template {{ inserts?: Insert[] }} X @param {X} x @returns {X} */
   const dry = x => (x && Array.isArray(x.inserts) ? { ...x, inserts: over(x.inserts, q => { if (!q || !('net' in q) || !rackIn(song, q)) return q; const { net, ...rest } = q; void net; return rest; }) } : x);
   const groups = g_(got, 'groups');
@@ -756,7 +755,7 @@ const studios = (song, current = song === M()?.song, map = new Map()) => {
         level: bus ? (q.level ?? 80) : clamp((q.level ?? 80) * scale, 0, 100), pan: bus ? (q.pan ?? 0) : clamp((q.pan ?? 0) + (tr.pan ?? 0), -100, 100), midiCh: tr.midiCh ?? 0 });
       if (bus) x.sends = []; else if (!own) { Object.assign(x, { sends: tr.sends, eq: tr.eq }); }
       x.inserts = ins(q.inserts && q.inserts.length ? q.inserts : b.group ? [] : tr.inserts);
-      if (q.patch && q.patch.n9Input) x.patch = { ...q.patch, n9Input: q.patch.n9Input.flatMap((/** @type {number[]} */ r) => (r[0] != null && r[0] < idx.length ? [[idx[r[0]] ?? 0, ...r.slice(1)]] : [])) };
+      if (q.patch && q.patch.trackIn) x.patch = { ...q.patch, trackIn: q.patch.trackIn.flatMap((/** @type {number[]} */ r) => (r[0] != null && r[0] < idx.length ? [[idx[r[0]] ?? 0, ...r.slice(1)]] : [])) };
       const routes = d.ownMod ? [] : ((tr.patch && tr.patch.mod) || []).filter((/** @type {Route} */ r) => r && r.amt).flatMap((/** @type {Route} */ r) => { if (d.route) return d.route(r, tr); const m = /^RACK (\d+)$/.exec(r.dst), s = m && d.slots[+(m[1] ?? 1) - 1]; return s && s.dst ? [{ ...r, dst: s.dst }] : []; });
       if (routes.length && x.patch && tr.patch) x.patch = { ...x.patch, lfo: tr.patch.lfo, mod: (x.patch.mod || []).filter((/** @type {Route} */ r) => r && r.amt).concat(routes).slice(0, 16) };
       delete x.host; tidy(x);

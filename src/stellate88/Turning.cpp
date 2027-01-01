@@ -89,8 +89,6 @@ float* turnPlace(Song& s, const TurnKey& k) {
     case MIX_STAGE: { float* const at[6] = { &s.stage.size, &s.stage.walls, &s.stage.ear, &s.stage.mix, &s.stage.level, &s.stage.aspect }; return s.stage.here && k.c >= 0 && k.c < 6 ? at[k.c] : nullptr; }
     case MIX_TRK_WIDTH: return t ? &t->width : nullptr;
     case MIX_TRK_SEND: return t && snd ? &t->sends[k.c] : nullptr;
-    case MIX_TRK_VEC_X: return t ? &t->vecX : nullptr;
-    case MIX_TRK_VEC_Y: return t ? &t->vecY : nullptr;
     case MIX_TRK_EQ: return t ? eqPlace(t->eq, k.c) : nullptr;
     case MIX_TRK_INS_MIX: return t && t->inserts.has(k.c) ? &t->inserts[size_t(k.c)].mix : nullptr;
     case MIX_TRK_INS_P: return t ? knobPlace(t->inserts, s, k.c, k.d) : nullptr;

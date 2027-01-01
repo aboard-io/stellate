@@ -315,10 +315,6 @@ bool parseMixEdit(const Json& path, const Json& val, Command& outCmd) { // (Lane
             if (p2 == "mute") return make(MIX_TRK_MUTE, t);
             if (p2 == "solo") return make(MIX_TRK_SOLO, t);
             if (p2 == "phase") return make(MIX_TRK_PHASE, t);
-            if (p2 == "vecOn") return make(MIX_TRK_VEC_ON, t);
-            if (p2 == "vecX") return make(MIX_TRK_VEC_X, t);
-            if (p2 == "vecY") return make(MIX_TRK_VEC_Y, t);
-            if (p2 == "vecOrbit") return make(MIX_TRK_VEC_ORBIT, t);
         } else if (n == 4 && p2 == "sends" && path[size_t(3)].isNumber()) {
             const int s = path[size_t(3)].integer(-1);
             if (s >= 0 && s < numBuses) return make(MIX_TRK_SEND, t, s);
@@ -348,7 +344,6 @@ bool parseMixEdit(const Json& path, const Json& val, Command& outCmd) { // (Lane
             if (p2 == "vca") return make(MIX_BUS_VCA, g);
             if (p2 == "depth") return make(MIX_BUS_DEPTH, g);
             if (p2 == "height") return make(MIX_BUS_HEIGHT, g);
-            if (p2 == "fbLoop") return make(MIX_BUS_FBLOOP, g);
             if (p2 == "mute") return make(MIX_BUS_MUTE, g);
             if (p2 == "solo") return make(MIX_BUS_SOLO, g);
         } else if (n == 4 && p2 == "sends" && path[size_t(3)].isNumber()) {
@@ -730,7 +725,7 @@ static bool admittedEdits(const Bank& bank, const Json& doc, const Json& edits) 
         const auto t = size_t(path[1].num());
         if (field == "patch" && path.size() > 3) {
             const auto& key = path[3].str();
-            if (key != "instrument" && key != "ops" && key != "algo" && key != "n9Mat" && key != "n9Input") continue;
+            if (key != "instrument" && key != "ops" && key != "algo" && key != "opLinks" && key != "trackIn") continue;
             // A dial needs only its patch, even on a track with thousands of notes.
             if (edits.size() == 1) {
                 Json patch = doc["tracks"][t]["patch"];

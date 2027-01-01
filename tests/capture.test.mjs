@@ -11,7 +11,7 @@ for(const f of ['os/core/spl.js','spl-bridge.js','model.js','model-tuning.js','m
   runInNewContext(read(f).toString(),{window,fetch,performance,structuredClone,TextEncoder,TextDecoder,console});
 const spl=window.S88SplBridge;
 await spl.ensureReady();
-const kit=window.S88ModelKit.build(spl.meta,spl.neural9Instrument);
+const kit=window.S88ModelKit.build(spl.meta,spl.physicalInstrument);
 const engine=require('../ui/s88engine.js'), wasmBinary=read('s88engine.wasm');
 let e=await engine({wasmBinary});
 e._s88_init(48000,128);
@@ -33,7 +33,7 @@ function blocks(n){
   for(const x of out)assert.ok(x.every(Number.isFinite));
   return out;
 }
-const codec=require('../ui/n9-pack.js');
+const codec=require('../ui/song-pack.js');
 const pair={micPair:1,micLX:23,micLY:84,micRX:76,micRY:34,micPattern:2,micHeight:21};
 const rms=a=>Math.sqrt(a.reduce((s,v)=>s+v*v,0)/a.length);
 const delta=(a,b)=>rms(a.map((x,i)=>x-b[i]));
@@ -50,8 +50,8 @@ async function probe(patch,move=false){
 for(const id of ['piano_grand3','cello','gtr_nylon']){
   const {patch}=await kit.preset(id);
   Object.assign(patch,pair,{slop:0,sympathy:0});
-  const saved=codec.decodePreset(codec.encodePreset({patch})).patch;
-  for(const [key,value] of Object.entries(pair))assert.equal(saved[key],value);
+  const saved=new Map(Object.entries(codec.decodePreset(codec.encodePreset({patch}))?.patch??{}));
+  for(const [key,value] of Object.entries(pair))assert.equal(saved.get(key),value);
   const [l,r]=await probe(patch);
   assert.ok(delta(l,r)>1e-5,id+' separate pickup');
   const [x,y]=await probe(patch,true);

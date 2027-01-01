@@ -68,7 +68,7 @@ int patchShift(const Patch& P) {
     }
     return sh;
 }
-// a kit with a kick: a pad's drum model, Neural9 analog kick circuit (147/148), or a pad, sample or name that says so
+// a kit with a kick: a pad's drum model, a kick's circuit played as a physical model (19, 20), or a pad, sample or name that says so
 bool kitHasKick(const Track& tr) {
     for (const Patch& P : tr.kit) {
         if (hasWord(P.name, { "KICK", "BD ", "BASS DRUM", "BOOM SUB" }) || P.name == "BD") return true;
@@ -80,11 +80,10 @@ bool kitHasKick(const Track& tr) {
                 const Json ji = Json::parse(*o.inst.text, &ok);
                 if (ok && ji["parts"].isArray()) {
                     for (const Json& pt : ji["parts"].items()) {
-                        if (pt["kind"].str("") != "ddsp") continue;
+                        if (pt["kind"].str("") != "physical") continue;
                         const Json& st = pt["set"].isObject() ? pt["set"] : pt["params"];
-                        const int ca = int(std::lround(st["coreA"].num(0)));
-                        const int pa = int(std::lround(st["program"].num(0)));
-                        if (ca == 0 && (pa == 147 || pa == 148)) return true;
+                        const int model = int(std::lround(st["model"].num(0)));
+                        if (model == 19 || model == 20) return true;
                     }
                 }
             }

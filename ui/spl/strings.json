@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 11121,
+ "count": 11120,
  "strings": [
   {
    "id": "001698d357",
@@ -602,6 +602,13 @@
    "text": "One sound takes on the tone of another. Change the wave underneath and follow the moving outline.",
    "at": [
     "sounds/grains:245 map:say"
+   ]
+  },
+  {
+   "id": "01db69fedf",
+   "text": "How hard it is played",
+   "at": [
+    "libraries/universal-gm:135 control(tip)"
    ]
   },
   {
@@ -3782,7 +3789,7 @@
    "id": "0bec14f205",
    "text": "Rising",
    "at": [
-    "libraries/step-compose:470 map:label"
+    "libraries/step-compose:458 map:label"
    ]
   },
   {
@@ -9011,13 +9018,6 @@
    "text": "A string, a pipe and a voice each hold a whole row of notes. Many scales begin with the nearest of them.",
    "at": [
     "studios/pitch-string:19 taking(recap)"
-   ]
-  },
-  {
-   "id": "1bc4a1ed76",
-   "text": "Morph Synthesis Core A <-> Core B and Voice A <-> Voice B",
-   "at": [
-    "libraries/universal-gm:525 control(tip)"
    ]
   },
   {
@@ -15148,7 +15148,7 @@
    "id": "2dbbe92de7",
    "text": "Ornamented",
    "at": [
-    "libraries/step-compose:449 map:label"
+    "libraries/step-compose:437 map:label"
    ]
   },
   {
@@ -19154,22 +19154,22 @@
    "id": "388ad1c312",
    "text": "dd",
    "at": [
-    "presets/acoustic:250 map:play",
-    "presets/acoustic:284 map:play",
-    "presets/acoustic:318 map:play",
-    "presets/acoustic:352 map:play",
-    "presets/acoustic:386 map:play",
-    "presets/acoustic:420 map:play",
-    "presets/acoustic:454 map:play",
-    "presets/acoustic:488 map:play",
-    "presets/acoustic:531 map:play",
-    "presets/acoustic:565 map:play",
-    "presets/acoustic:599 map:play",
-    "presets/acoustic:633 map:play",
-    "presets/acoustic:667 map:play",
-    "presets/acoustic:701 map:play",
-    "presets/acoustic:735 map:play",
-    "presets/acoustic:769 map:play"
+    "presets/acoustic:248 map:play",
+    "presets/acoustic:280 map:play",
+    "presets/acoustic:312 map:play",
+    "presets/acoustic:344 map:play",
+    "presets/acoustic:376 map:play",
+    "presets/acoustic:408 map:play",
+    "presets/acoustic:440 map:play",
+    "presets/acoustic:472 map:play",
+    "presets/acoustic:513 map:play",
+    "presets/acoustic:545 map:play",
+    "presets/acoustic:577 map:play",
+    "presets/acoustic:609 map:play",
+    "presets/acoustic:641 map:play",
+    "presets/acoustic:673 map:play",
+    "presets/acoustic:705 map:play",
+    "presets/acoustic:737 map:play"
    ]
   },
   {
@@ -21830,13 +21830,6 @@
    ]
   },
   {
-   "id": "4030c37d16",
-   "text": "Decay/Blare/Reed, sympathetic twin-string, Supersaw & choir",
-   "at": [
-    "libraries/universal-gm:528 control(tip)"
-   ]
-  },
-  {
    "id": "4040272e55",
    "text": "curve: breakpoints, as [0, .5, 1], or a function's name",
    "at": [
@@ -23315,6 +23308,13 @@
    "text": "Play C, then B, then A flat.",
    "at": [
     "studios/pitch-wolf:17 chording(ask)"
+   ]
+  },
+  {
+   "id": "4451b1be1c",
+   "text": "The top of the sound, with the filter",
+   "at": [
+    "libraries/universal-gm:138 control(tip)"
    ]
   },
   {
@@ -31674,13 +31674,6 @@
    ]
   },
   {
-   "id": "5ec9ade859",
-   "text": "The other three slots of this track's NEURON, as one signal. Slots says what they are and how much of each comes in.",
-   "at": [
-    "libraries/euro-cube:105 @module about"
-   ]
-  },
-  {
    "id": "5ecc1a9c9b",
    "text": "Jacks: IN, CV; OUT. Knobs: LEVEL.",
    "at": [
@@ -32367,6 +32360,13 @@
     "racks/west-distributor-spark:9 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "608075edb4",
+   "text": "The other three slots of this track's sound, as one signal. Slots says what they are and how much of each comes in.",
+   "at": [
+    "libraries/euro-cube:105 @module about"
+   ]
   },
   {
    "id": "60878eac8a",
@@ -40381,6 +40381,13 @@
    ]
   },
   {
+   "id": "786bf487e9",
+   "text": "How much no two notes are alike",
+   "at": [
+    "libraries/universal-gm:133 control(tip)"
+   ]
+  },
+  {
    "id": "786d2321c5",
    "text": "Quintet Galleon",
    "at": [
@@ -45972,6 +45979,13 @@
    ]
   },
   {
+   "id": "8a3c9f1a3f",
+   "text": "Decay, blare or beating strings",
+   "at": [
+    "libraries/universal-gm:136 control(tip)"
+   ]
+  },
+  {
    "id": "8a466ec72e",
    "text": "Round again",
    "at": [
@@ -47566,7 +47580,7 @@
    "id": "8f15733bbe",
    "text": "Shorter",
    "at": [
-    "libraries/step-compose:469 map:label"
+    "libraries/step-compose:457 map:label"
    ]
   },
   {
@@ -53138,7 +53152,6 @@
    "text": "Wave cube",
    "at": [
     "instruments/cubic:1 @title",
-    "libraries/step-compose:435 map:label",
     "racks/wave-cube:4 @title",
     "sounds/digital:100 map:title"
    ],
@@ -56792,13 +56805,6 @@
    "max": 180
   },
   {
-   "id": "a9e83f4349",
-   "text": "Strike/Pluck/Lip, FM index, PD res, bow, West Coast wavefold",
-   "at": [
-    "libraries/universal-gm:527 control(tip)"
-   ]
-  },
-  {
    "id": "a9ea9c3bfe",
    "text": "ATTENUATOR",
    "at": [
@@ -56998,6 +57004,13 @@
    "text": "Two hand drums spread across the keys. Compare the ringing strokes with the short taps.",
    "at": [
     "sounds/skins:128 map:say"
+   ]
+  },
+  {
+   "id": "aa724a2415",
+   "text": "The start of the note",
+   "at": [
+    "libraries/universal-gm:137 control(tip)"
    ]
   },
   {
@@ -58546,13 +58559,6 @@
    "max": 40
   },
   {
-   "id": "af90f2f72e",
-   "text": "Changing sound",
-   "at": [
-    "libraries/step-compose:443 map:label"
-   ]
-  },
-  {
    "id": "af92577ea3",
    "text": "Sawtooth corner A pushed hard into a sweeping four-pole filter.",
    "at": [
@@ -58582,6 +58588,13 @@
    "text": "These are its partials, two to five times as fast. A string or a voice has them all inside, and here is a major chord.",
    "at": [
     "studios/chords-spectrum:11 stacking(recap)"
+   ]
+  },
+  {
+   "id": "afa6649093",
+   "text": "Hammer, pick, lips, reed or skin",
+   "at": [
+    "libraries/universal-gm:134 control(tip)"
    ]
   },
   {
@@ -58955,13 +58968,6 @@
    "text": "Start with a kick. Move another kick off the beat. Keep the backbeat.",
    "at": [
     "courses/drums:158 guide(prompt)"
-   ]
-  },
-  {
-   "id": "b099d8154b",
-   "text": "Body/Tongue, hammer, pluck, mallet, breath chiff & LPG ping",
-   "at": [
-    "libraries/universal-gm:529 control(tip)"
    ]
   },
   {
@@ -59344,13 +59350,6 @@
    "text": "The kick and bass both have plenty of low frequencies. A short kick makes it easier to hear a bass note just after it.",
    "at": [
     "tutorials/acid:20 map:why"
-   ]
-  },
-  {
-   "id": "b1b8799624",
-   "text": "Hammer/Pick/Breath, PWM, FM alg, PD curve, grain size, vowel, fold",
-   "at": [
-    "libraries/universal-gm:526 control(tip)"
    ]
   },
   {
@@ -60864,7 +60863,7 @@
    "id": "b6b6c2cc96",
    "text": "Upside down",
    "at": [
-    "libraries/step-compose:457 map:label",
+    "libraries/step-compose:445 map:label",
     "studios/chance-round:15 reaching(goal)",
     "studios/chance-row:13 reaching(goal)"
    ]
@@ -66773,7 +66772,7 @@
    "id": "c7a1dc0744",
    "text": "The whole song",
    "at": [
-    "libraries/step-compose:468 map:label"
+    "libraries/step-compose:456 map:label"
    ]
   },
   {
@@ -68279,6 +68278,13 @@
    "text": "Fm C Fm G Fm C Fm Bbm Fm Gm C",
    "at": [
     "scores/handel-aylesford-15:14 map:text"
+   ]
+  },
+  {
+   "id": "cbb09d1774",
+   "text": "Lid, air or chamber, with the chorus",
+   "at": [
+    "libraries/universal-gm:139 control(tip)"
    ]
   },
   {
@@ -71867,7 +71873,7 @@
    "id": "d68d97647a",
    "text": "A modeled kit in a room, with a floor tom and a crash.",
    "at": [
-    "presets/acoustic:499 map:about"
+    "presets/acoustic:483 map:about"
    ]
   },
   {
@@ -77593,13 +77599,6 @@
    ]
   },
   {
-   "id": "e8116e0ba8",
-   "text": "Stiff/Neck/Mute/Throat, spectral tilt + SVF filter cutoff",
-   "at": [
-    "libraries/universal-gm:530 control(tip)"
-   ]
-  },
-  {
    "id": "e822fae61f",
    "text": "Kürdî: a very small first step.",
    "at": [
@@ -80194,13 +80193,6 @@
     "instruments/upright-piano:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "ef0a194f52",
-   "text": "Lid/Sympathy/Air/Chamber + stereo chorus",
-   "at": [
-    "libraries/universal-gm:531 control(tip)"
-   ]
   },
   {
    "id": "ef27099649",

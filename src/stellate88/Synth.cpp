@@ -1,4 +1,4 @@
-// A voice controls four Neural9 slots in one of twelve algorithms, the filter (Filter.h: zero-delay
+// A voice controls four operators in one of twelve algorithms, the filter (Filter.h: zero-delay
 // feedback in every mode), the DAC (bits and rate), glide and accent. Its parts are in their own files:
 // Filter.h, Antialias.h (ADAA drive, 2x FM feedback, the crush's pre-filter, PD's edges), VoiceCard.h (tolerances).
 #include <cctype>
@@ -12,7 +12,7 @@
 
 namespace s88 {
 using namespace eng;
-using n9::Kernel;
+using kernels::Kernel;
 
 namespace eng {
 const SineTable sineTable;
@@ -444,7 +444,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     for (auto& c : v.combs) lent->mems.give(c);
     for (int k = 0; k < numOps; ++k) {
         OpState& s = v.ops[k];
-        const Kernel kernel = n9::program(P0.ops[size_t(k)].type);
+        const Kernel kernel = kernels::program(P0.ops[size_t(k)].type);
         if (kernel != Kernel::String && kernel != Kernel::Model && kernel != Kernel::Graph) lent->mems.give(s.mem);
         s.hold();
         if (s.mic != nullptr) s.mic->ready = false;
@@ -525,7 +525,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.stereo = false;
     for (auto& o : v.outv) o = 0;
     v.body = {};
-    for (int q = 0; q < 4; ++q) { v.n9Prev[q] = 0; v.n9Env[q] = v.n9InEnv[q] = 0; }
+    for (int q = 0; q < 4; ++q) { v.linkPrev[q] = 0; v.linkEnv[q] = v.trackEnv[q] = 0; }
     for (int k = 0; k < 4; ++k) // (LFO 3 and 4 only when routed: a patch without them throws the dice as before)
         if ((P.lfoUsed[k] || (tr.labWaves&(1u<<k))) && (P.lfo[size_t(k)].retrig || P.lfo[size_t(k)].once)) { v.labTurns[k]=v.lfoPh[k] = 0; v.lfoHold[k < 2 ? k : k + 2] = srand(t); }
     const float w = P.width / 100;
@@ -538,14 +538,14 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     uint32_t dice = seeds[size_t(t)]; // where the dice would be when LIVE, below, asks how its rack is off true, were a patch here that rack: a throw an operator, its drift, and one a phase
     for (int i = 0; i < numOps; ++i) {
         const Op& o = P.ops[size_t(i)];
-        const Kernel k = n9::program(o.type);
+        const Kernel k = kernels::program(o.type);
         for (int n = k == Kernel::Model || k == Kernel::Graph || o.type == OP_FM || ((o.type == OP_OSC || o.type == OP_TABLE || o.type == OP_PD) && o.unison == 1) ? 1 : 9; n > 0; --n) { dice ^= dice << 13; dice ^= dice >> 17; dice ^= dice << 5; }
     }
     const uint32_t offTrue = hash32(dice, uint32_t(placeOf(v)), 0xD71Fu); // (so a rack in a patch is off true just as it is by itself)
     for (int i = 0; i < numOps; ++i) {
         const Op& o = P.ops[size_t(i)];
         OpState& s = v.ops[i];
-        const Kernel program = n9::program(o.type);
+        const Kernel program = kernels::program(o.type);
         s.st = program == Kernel::Silent ? 0 : 1;
         s.env = 0;
         s.lv = -1;
@@ -655,7 +655,6 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
             if (!lendMem(v, s)) { s.done = true; s.st = 0; break; }
             v.circuit = offTrue ^ uint32_t(i) * 2654435761u;
             kindStart(s, o, v, note, v.vel, rnd(t), sampleClock + uint64_t(std::max(0, blockPos)));
-            if (o.builtVoxMask != 0) { if (voiceOp < 0) voiceOp = i; s.mt = 0; }
             break;
         default: break;
         }
@@ -751,7 +750,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
         }
         v.released = sayAll;
         v.spDone = false;
-        for (int i = voiceOp; i < numOps; ++i) { // each VOICE / Neural9 VOX operator its own section
+        for (int i = voiceOp; i < numOps; ++i) { // each VOICE operator its own section
             const Op& o = P.ops[size_t(i)];
             if (!isSingingOp(o) || !v.choirs[i] || hers(v, P, o)) continue; // (THE SINGER's own line sings)
             ChoirSetup cs;
@@ -1119,7 +1118,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     double pitch = rt.bend + v.card.semis((double(sampleClock - cardOrigin) + i) / sr, slop); // (the cards' drift on the clock since PLAY)
     if (v.x.mode != VoiceExpr::NONE) { exprStep(v, n); pitch += v.x.now[XD_BEND]; } // (the note's own bend: Mpe.h)
     double rpitch = 0; // the voice's PITCH routes alone (an operator's PITCH MOD scales them for it, section 31)
-    float cut = 0, res = 0, drv = 0, tpos = 0, tposY = 0, tposZ = 0, fm = 1, pan = 0, vol = 1, bend = 0, det = 0, pw = 0, vowel = 0, ageMod = 0, sstart = 0, vecXMod = 0, vecYMod = 0;
+    float cut = 0, res = 0, drv = 0, tpos = 0, tposY = 0, tposZ = 0, fm = 1, pan = 0, vol = 1, bend = 0, det = 0, pw = 0, vowel = 0, ageMod = 0, sstart = 0;
     ol[0] = ol[1] = ol[2] = ol[3] = 1;
     float amp = 0;
     for (int k = 0; k < 4; ++k) if (A.out[k]) amp = std::max(amp, v.ops[k].env);
@@ -1197,8 +1196,6 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         case MD_LFO3RATE: lfoRate[2] += x * 64; break;
         case MD_LFO4RATE: lfoRate[3] += x * 64; break;
         case MD_LFO1SHAPE: case MD_LFO1SHAPE + 1: case MD_LFO1SHAPE + 2: case MD_LFO4SHAPE: lfoPos[code - MD_LFO1SHAPE] += x * 127; break;
-        case MD_VEC_X: vecXMod += x * 100.f; break;
-        case MD_VEC_Y: vecYMod += x * 100.f; break;
         default: break;
         }
     };
@@ -1389,7 +1386,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             }
         }
         if (s.live && o.liveProg >= 0 && size_t(o.liveProg) < S.waves.size()) { s.live->retune(S.waves[size_t(o.liveProg)]); const float hit = Juice::touch(v.vel); s.juice.set(S.waveJuice[size_t(o.liveProg)], float(sr), hit); if (s.liveWide) s.juiceR.set(S.waveJuice[size_t(o.liveProg)], float(sr), hit); s.live->setJuice(s.juice.amount(), sr, hit); } // (a rack's knob turned under the note)
-        b.program[k] = n9::compile(o, cOn && P.chip.voice[k] != CV_NONE,
+        b.program[k] = kernels::compile(o, cOn && P.chip.voice[k] != CV_NONE,
             s.live && o.liveProg >= 0 && size_t(o.liveProg) < S.waveSet.size());
         if (b.program[k] == Kernel::Silent) { opLv[k] = 0; continue; }
         const double ratio = RATIOS[o.ratio] * s.mRatio.pow2((o.fine + s.drift) / 1200);
@@ -1416,9 +1413,8 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             if (!laid) s.env = 1.f;
             else if (builtDrawn) envStep(s, o.env, n, leak, esr);
             else layOver(s, o.env, n, leak, esr);
-            const bool voxOver = o.type != OP_BUILT || o.builtVoxMask == 0 || v.spDone || !v.spOn;
-            const bool kOver = !builtDrawn && ((o.type == OP_BUILT && o.builtVoxMask == 3) || kind::finished(s.kind, s.pl.buf, o.type));
-            if (s.st != 0 && ((voxOver && kOver) || s.gain < 1e-3f)) { s.done = true; s.st = 0; }
+            const bool over = !builtDrawn && kind::finished(s.kind, s.pl.buf, o.type);
+            if (s.st != 0 && (over || s.gain < 1e-3f)) { s.done = true; s.st = 0; }
             if (s.done) {
                 s.env = 0;
                 if (o.type == OP_BUILT) {
@@ -1445,20 +1441,19 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         if (P.body.on && o.type == OP_PIANO) opLv[k] *= 5.f;
         opPan[k] = clampf(o.pan / 64 + pan + v.panOff, -1, 1);
     }
-    // 4-Corner Constant-Power Equal-Energy Modulatable Vector XY Pad across Neural9 V1–V4
+    // MATERIAL: where the four sources stand about its body, at equal power
     {
-        const Track& vTr = cur->song.tracks[size_t(v.t)];
-        if (!P.body.anchored && !P.body.physical && (P.body.on || vTr.vecOn)) {
-            const float tx = clampf(((P.body.on ? P.body.values[material::X] : vTr.vecX) + vecXMod) / 100.f, 0.f, 1.f);
-            const float ty = clampf(((P.body.on ? P.body.values[material::Y] : vTr.vecY) + vecYMod) / 100.f, 0.f, 1.f);
-            if (v.fresh) { v.vecXCur = tx; v.vecYCur = ty; }
+        if (!P.body.anchored && !P.body.physical && P.body.on) {
+            const float tx = clampf(P.body.values[material::X] / 100.f, 0.f, 1.f);
+            const float ty = clampf(P.body.values[material::Y] / 100.f, 0.f, 1.f);
+            if (v.fresh) { v.bodyX = tx; v.bodyY = ty; }
             else {
                 const float g = float(1.0 - s88m::exp(-double(n) / (0.008 * sr)));
-                v.vecXCur += (tx - v.vecXCur) * g;
-                v.vecYCur += (ty - v.vecYCur) * g;
+                v.bodyX += (tx - v.bodyX) * g;
+                v.bodyY += (ty - v.bodyY) * g;
             }
-            const float vx = clampf(v.vecXCur, 0.f, 1.f);
-            const float vy = clampf(v.vecYCur, 0.f, 1.f);
+            const float vx = clampf(v.bodyX, 0.f, 1.f);
+            const float vy = clampf(v.bodyY, 0.f, 1.f);
             const float ce[4] = { (1.f - vx) * (1.f - vy), vx * (1.f - vy), (1.f - vx) * vy, vx * vy };
             float eSum = 0.f;
             int nAct = 0;
@@ -1746,9 +1741,9 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             cornersOf(*ws, pt, tc[k], o.wrap);
             if (s.live) { // (docs/STUDIO-INSTRUMENTS.md: the rack's parameters, its cube's point and the song's clock)
                 const float yz[2] = { clampf(axis[1] / 127, 0, 1), clampf(axis[2] / 127, 0, 1) };
-                // (TRACK IN: the track named in Neural 9's inputs, as it was mixed a block ago, before its fader and its mute)
-                const int from = P.n9Input[size_t(k)].track;
-                const float* sd = from >= 0 && i + n <= tapFrames ? &subTapBuf[size_t((numBuses + from) * maxBlock + i)] : nullptr;
+                // (TRACK IN: the track it listens to, as it was mixed a block ago, before its fader and its mute)
+                const int from = P.trackIn[size_t(k)].track;
+                const float* sd = from >= 0 && i + n <= tapFrames ? &subTapBuf[size_t(from * maxBlock + i)] : nullptr;
                 s.live->setLive(v.rackNow, P.rackCube ? yz : nullptr, bpmSong, playing ? spanP0 + i / spanSps : 0, 1 / s16(), playing, sd);
                 s.live->setLook(looksAt(v, k));
             }
@@ -1831,7 +1826,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             }
             break;
         }
-        case Kernel::VocalGraph: case Kernel::Graph: case Kernel::Model: {
+        case Kernel::Graph: case Kernel::Model: {
             if (s.mem == nullptr) { // (the same, to a model: it starts there)
                 if (!lent->mems.take(s.mem, v.on)) { s.done = true; b.program[k] = Kernel::Silent; break; }
                 s.hold();
@@ -1841,8 +1836,8 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             if (o.type == OP_SPECTRA && !A_.ring[k]) for (int m = 0; m < A_.numMods[k]; ++m) fed |= P.ops[size_t(A_.mods[k][m])].type != OP_OFF;
             if (o.type == OP_WILD) { // (ANSWER and BODY sound only what reaches them: by the algorithm, or by the patch matrix)
                 if (!A_.ring[k]) for (int m = 0; m < A_.numMods[k]; ++m) fed |= P.ops[size_t(A_.mods[k][m])].type != OP_OFF;
-                if (P.n9MatAny) for (int src_ = 0; src_ < numOps; ++src_) if (src_ != k && P.ops[size_t(src_)].type != OP_OFF) { const int q = P.n9Mat[size_t(src_)][size_t(k)].mode; fed |= q == N9P_FM || q == N9P_EXCITE; }
-                fed |= P.n9Input[size_t(k)].track >= 0;
+                if (P.opLinksAny) for (int src_ = 0; src_ < numOps; ++src_) if (src_ != k && P.ops[size_t(src_)].type != OP_OFF) { const int q = P.opLinks[size_t(src_)][size_t(k)].mode; fed |= q == LINK_FM || q == LINK_EXCITE; }
+                fed |= P.trackIn[size_t(k)].track >= 0;
             }
             if (!v.bowAt)
                 kindBlock(s, o, v, opHz[k], b.bowStep ? CTL : n,

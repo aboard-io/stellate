@@ -7,7 +7,7 @@ import { chromium, home } from './site.mjs';
 
 const ALONG_TIME = '.roll, .surface, .v-time, .ws-frames, .s5-lanes, .crs-roll', OWN_WAY = '.ed, .rk-view';
 const PLACES = ['t0.sound', 't0.effects', 't0.strip', 't1.sound', 't1.effects', 't1.strip', 't6.sound',
-  ...['reference', 'model', 'remix', 'video', 'export', 'score', 'neuron', 'face', 'recording', 'harmony', 'compose', 'theory', 'tuning', 'io', 'script'].map(q => 'room:' + q),
+  ...['reference', 'model', 'remix', 'video', 'export', 'score', 'face', 'recording', 'harmony', 'compose', 'theory', 'tuning', 'io', 'script'].map(q => 'room:' + q),
   'studio:chords-one', 'studio:rhythm-swing', 'lab:drone', 'lab:visuals', 'lab:stellate-85', 'lab:fourth-hand'];
 const browser = await chromium.launch(), errors = [], bad = [];
 for (const [width, height] of [[844, 390], [390, 844], [1280, 800]]) {

@@ -24,6 +24,7 @@ export function compile(parts, fit, g, shop) {
   const height = shop.target ? shop.target + arm.travel + stick.radius - base.height : arm.height;
   plank(base.of, [0, base.height/2, 0], [base.width, base.height, base.depth]);
   plank(arm.of, [0, base.height + height/2, 0], [arm.width, height, arm.width]);
+  /** @type {[number, number, number]} */
   const pivot = [0, base.height + height, 0];
   const part = Object.keys(parts).find(id => parts[id] === stick);
   const stroke = strike(shop, stick, pivot, arm);

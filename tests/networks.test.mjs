@@ -26,27 +26,16 @@ import { createInstrument, INSTRUMENT_FAMILIES } from '../kits/instrument-kit/in
  * }} EngineModule
  * @typedef {{ of: (program: WebAssembly.Module, opts: object) => Promise<EngineModule>, pieces: (m: EngineModule) => EnginePieces }} EngineFactory
  * @typedef {{ id: string, family?: string }} ModelEntry
- * @typedef {{ name: string, ca: number, cb: number, pa: number, pb: number }} N9Recipe
- * @typedef {{ name: string, pa: number, pb: number }} N9DrumPad
- * @typedef {{ name: string, prog: number }} N9CoreVoice
- * @typedef {{ name: string }} N9SoundPreset
- * @typedef {{ kind?: string, set?: { couple?: number, coreA?: number, coreB?: number, program?: number, morphTarget?: number } }} SynthPart
+ * @typedef {{ kind?: string, set?: Record<string, number> }} SynthPart
  * @typedef {{ instrument?: string, parts?: SynthPart[] }} BuiltInst
  * @typedef {{
  *   ensureReady: () => Promise<void>,
- *   meta: {
- *     n9DrumKit: N9DrumPad[],
- *     n9Recipes: N9Recipe[],
- *     n9SoundPresets: N9SoundPreset[],
- *     n9CoreVoices: N9CoreVoice[][],
- *   },
- *   neural9Instrument: (ca: number, cb: number, pa: number, pb: number) => Promise<BuiltInst>,
- *   neural9Of: (a: { core: number, prog: number, name?: string }, b: { core: number, prog: number }) => Promise<BuiltInst>,
- *   programPatch: (preset: N9SoundPreset, opts: object) => Promise<unknown>,
+ *   meta: object,
+ *   physicalInstrument: (model: number) => Promise<BuiltInst>,
  * }} SplBridgeApi
  * @typedef {{
  *   kits: Array<{ name: string }>,
- *   build: (meta: SplBridgeApi['meta'], n9: SplBridgeApi['neural9Instrument']) => {
+ *   build: (meta: SplBridgeApi['meta'], make: SplBridgeApi['physicalInstrument']) => {
  *     models: ModelEntry[],
  *     preset: (nameOrId: string) => Promise<object>,
  *   },
@@ -74,9 +63,6 @@ const json = f => JSON.parse(read(f));
 const inventory = read('../docs/NETWORKS.md');
 const cards = readdirSync(join(ui,'cards')).filter(f => f.endsWith('.bin') && !['gm.bin','archive.bin'].includes(f));
 assert.ok(!readdirSync(join(ui,'cards')).some(f=>f.endsWith('.card.json')));
-for (const f of readdirSync(join(ui,'../tools/playernet_train/records')).filter(f=>f.endsWith('.card.json'))) {
-  assert.ok(cards.includes(f.replace('.card.json','.bin')), 'Card record without a binary: ' + f);
-}
 for (const f of cards) {
   const size = statSync(join(ui,'cards',f)).size;
   assert.ok(inventory.includes(`| ${f} | ${size} |`), 'Unlisted card or wrong size: ' + f);
@@ -137,7 +123,7 @@ let { m, pieces, piece } = await openEngine();
 async function cold(files = banks) {
   ({ m, pieces, piece } = await openEngine(files));
 }
-const morph = 'cards/neural9-morph.bin', voice = 'cards/vox-ml.bin';
+const voice = 'cards/vox-ml.bin', baritone = 'cards/singer-baritone.bin';
 const singers = cards.filter(f=>f.startsWith('singer-')).map(f=>'cards/'+f);
 const vocal = [voice,...singers];
 /** @param {string} s */
@@ -199,7 +185,7 @@ assert.ok(window.S88SplBridge && window.S88ModelKit && window.S88InstrumentSpecs
 const spl = window.S88SplBridge;
 const splRunner = window.S88Spl;
 await spl.ensureReady();
-const kit = window.S88ModelKit, library = kit.build(spl.meta,spl.neural9Instrument);
+const kit = window.S88ModelKit, library = kit.build(spl.meta,spl.physicalInstrument);
 for (const {name} of kit.kits) check(name,[{mode:3,...await library.preset(name)}]);
 for (const id of [...library.models.map(x=>x.id),'great','material','stringMaterial'])
   check(id,[await library.preset(id)],[],library.models.find(x=>x.id===id)?.family==='VOICE' ? vocal : []);
@@ -251,64 +237,19 @@ for (const {prog,name} of gm.entries) {
   check('SPL '+name,built(inst));
 }
 check('SPL drum kit',built(await instrument(read('spl/instruments/gm-drums.spl'))));
-for (const pad of spl.meta.n9DrumKit) check(pad.name,built(await spl.neural9Instrument(0,0,pad.pa,pad.pb)));
 // Keep the registry cold for every negative check. A loaded card would
-// mask an unexpected request. Positive checks each start a new engine.
-/** @type {Array<[string, unknown[], string[]]>} */
-const positive = [];
-/** @param {string} name @param {unknown[]} tracks */
-function sound(name, tracks) {
-  const expected = [];
-  if (/neural/i.test(name)) expected.push(morph);
-
-  if (expected.length) positive.push([name, tracks, expected]);
-  else check(name, tracks);
-}
-for (const r of spl.meta.n9Recipes)
-  sound(r.name,built(await spl.neural9Instrument(r.ca,r.cb,r.pa,r.pb)));
-for (const preset of spl.meta.n9SoundPresets)
-  sound(preset.name,[await spl.programPatch(preset,{})]);
-for (const [c, voices] of spl.meta.n9CoreVoices.entries()) {
-  for (const v of voices)
-    sound(v.name,built(await spl.neural9Instrument(c,c,v.prog,v.prog)));
-}
+// mask an unexpected request.
 for (const f of readdirSync(join(ui,'spl/instruments/hybrids')).filter(f=>f.endsWith('.spl'))) {
   const graph = await instrument(read('spl/instruments/hybrids/'+f));
   assert.ok(typeof graph.instrument === 'string');
-  sound(graph.instrument,built(graph));
-}
-// Core 7 uses the selected singing engine. SUNG needs no card.
-const choir = built(await spl.neural9Instrument(7,7,52,52));
-choir[0].patch.ops[0].engine = 4;
-positive.push(['VOX ML in a graph', choir, [voice]]);
-for (const args of positive) {
-  await cold();
-  check(...args);
+  check(graph.instrument,built(graph));
 }
 await cold();
 // A positive control also catches an engine with the card request path disabled.
 check('River',json('songs/river.json').tracks,['cards/singer-contralto.bin','cards/singer-soprano.bin']);
-const inst = await spl.neural9Instrument(0, 0, 89, 14);
-/** @param {string} name @param {unknown[]} tracks @param {string[]} expected */
-function play(name, tracks, expected) {
-  check(name,tracks,expected);
-  for (let i=0;i<64;i++) m._s88_process(128);
-  call('noteOn',[0,60,100]);
-  /** @type {number[]} */
-  const audio = [];
-  for (let i=0;i<80;i++) {
-    m._s88_process(128);
-    const at = m._s88_out_left() >> 2;
-    audio.push(...m.HEAPF32.subarray(at,at+128));
-  }
-  call('allOff',[]);
-  assert.ok(audio.every(Number.isFinite) && audio.some(x=>Math.abs(x)>.001),name);
-  return audio;
-}
-const a = play('Neural 9 A',built(inst),['cards/neural9-morph.bin']);
-const b = play('Neural 9 B',built(inst,127),[]);
-assert.notDeepEqual(a,b);
-console.log('Cold start, card inventory, GM, kits, factory instruments, saved families and Neural 9 passed');
+/** @type {SynthTrack} */
+const sung = {patch:{algo:11,filter:0,ops:[{type:'VOICE',engine:4,text:'hello',level:100}]}};
+console.log('Cold start, card inventory, GM, kits, factory instruments and saved families passed');
 
 // Run the real worklet before either bank has been listed. A card arriving
 // just inside the two-second wait must sound from the first attack.
@@ -332,10 +273,10 @@ async function coldWorklet() {
 /** @param {boolean} delay */
 async function firstNote(delay) {
   const {w,send} = await coldWorklet();
-  assert.equal(await send('setSong',JSON.stringify({v:5,tracks:built(inst)})),true);
+  assert.equal(await send('setSong',JSON.stringify({v:5,tracks:[sung]})),true);
   const need = w.said.find(x=>x.type==='need')?.list;
-  assert.equal(need?.[0][1],morph);
-  const deliver = () => w.tell({type:'pieces',list:[[need[0][0],Uint8Array.from(readFileSync(join(ui,morph))).buffer]]});
+  assert.equal(need?.[0][1],voice);
+  const deliver = () => w.tell({type:'pieces',list:[[need[0][0],Uint8Array.from(readFileSync(join(ui,voice))).buffer]]});
   if (!delay) { w.turn(700); deliver(); }
   const hit = send('noteOn',0,60,100);
   const ready = w.ask({type:'settled'});
@@ -361,66 +302,26 @@ console.log('A delayed first note renders with the complete card');
 await cold({});
 /** @type {string[]} */
 const fromDisk = [];
-assert.equal(call('setSong',[JSON.stringify({v:5,tracks:built(inst)})],(file,at,n) => {
+assert.equal(call('setSong',[JSON.stringify({v:5,tracks:[sung]})],(file,at,n) => {
   fromDisk.push(file);
   return piece(file,at,n);
 }),true);
-assert.deepEqual(fromDisk,[morph]);
+assert.deepEqual(fromDisk,[voice]);
 
-// Listen well past the seeded buffer. At full EXCITE the output is only
-// grains, so changing the source has to change the signal in the ring.
-/** @param {{ core: number, prog: number, name?: string }} source */
-async function grains(source) {
-  await cold();
-  const graph = await spl.neural9Of(source,{core:4,prog:88});
-  const ddsp = graph.parts?.find(p=>p.kind==='ddsp');
-  assert.ok(ddsp?.set);
-  ddsp.set.couple = 1;
-  const tracks = built(graph,127);
-  tracks[0].patch.ops[0].fb = 30;
-  check('grain excitation',tracks);
-  call('noteOn',[0,60,100]);
-  /** @type {number[]} */
-  const samples=[];
-  for(let i=0;i<160;i++) {
-    m._s88_process(128);
-    if(i>=120) {
-      const at=m._s88_out_left()>>2;
-      samples.push(...m.HEAPF32.subarray(at,at+128));
-    }
-  }
-  assert.ok(samples.every(Number.isFinite) && samples.some(x=>Math.abs(x)>.001));
-  return samples;
-}
-for (const core of [9,11]) {
-  const voices = spl.meta.n9CoreVoices[core];
-  assert.ok(voices?.[0] && voices[1]);
-  const [a,b] = voices;
-  const x = await grains({core,...a}), y = await grains({core,...b});
-  assert.ok(x.some((v,i)=>Math.abs(v-(y[i] ?? 0))>.001),'grains hear core '+core);
-}
-
-// Isolate one slot at a time. The default second slot itself needs MORPH.
+// Only an operator that sings asks for the voice's card, whatever else it says.
 {
   const source = read('web-backend.js');
   const files = Function('M', source.slice(source.indexOf('const nets ='), source.indexOf('function releaseSingers')) +
     'return cardFilesFor;')({trackSingers: () => [], singerFile: String});
-  /** @type {ReadonlyArray<[number, number, string[]]>} */
-  const slotCases = [[.2, 200, [morph]], [.49, 127.49, [morph]], [.5, 56, []],
-    [0, 127.5, []], [0, 191.49, []], [0, 191.5, [morph]], [6.6, 60, [voice]]];
-  for (const [core, prog, expected] of slotCases) {
-    for (const side of /** @type {const} */ (['A','B'])) {
-      const set = {coreA:1,coreB:1,['core'+side]:core,[side==='A'?'program':'morphTarget']:prog};
-      const tracks = built({parts:[{kind:'ddsp',set}]});
-      tracks[0].patch.ops[0].engine = 4;
-      assert.deepEqual([...files({tracks})], expected);
-    }
-  }
+  for (const [op, expected] of /** @type {const} */ ([
+    [{type:'VOICE', engine:4}, [voice]], [{type:'VOICE', engine:0}, []], [{type:'OSC', engine:4}, []],
+    [{type:'BUILT', engine:4, inst:{parts:[{kind:'physical',set:{model:45}}]}}, []]]))
+    assert.deepEqual([...files({tracks:[{patch:{ops:[op]}}]})], expected);
 }
 
 for (const switchAway of [true, false]) {
   const {w,send} = await coldWorklet();
-  const song = JSON.stringify({v:5,tracks:built(inst)});
+  const song = JSON.stringify({v:5,tracks:[sung]});
   await send('setSong',song);
   const [id] = w.said.find(x=>x.type==='need').list[0];
   const down = send('noteOn',0,60,100);
@@ -438,7 +339,7 @@ for (const switchAway of [true, false]) {
   } else {
     const up = send('noteOff',0,60);
     w.turn(640); // delivery at 700 blocks, before the deadline
-    w.tell({type:'pieces',list:[[id,Uint8Array.from(readFileSync(join(ui,morph))).buffer]]});
+    w.tell({type:'pieces',list:[[id,Uint8Array.from(readFileSync(join(ui,voice))).buffer]]});
     await Promise.all([down,up]);
     w.turn(45);
     assert.ok(leftOut(w).some(x=>Math.abs(x)>.001),'short tap has a sounding interval');
@@ -455,13 +356,13 @@ const trackOf = op => ({patch:{algo:11, ops:[op]}});
 /** @param {...SynthTrack} tracks */
 const songOf = (...tracks) => JSON.stringify({v:5, tracks});
 const plainSong = songOf(trackOf(osc));
-const neural = built(inst)[0], vox = trackOf({type:'VOICE', engine:4, text:'hello', level:100});
+const singer = trackOf({type:'VOICE', engine:6, level:100}), vox = trackOf({type:'VOICE', engine:4, text:'hello', level:100});
 // Give the real worklet the page's answer, including the reason. Neither
 // side may depend on the other's clock to release play and settled.
 const backendSource = read('web-backend.js');
 const cardBackend = backendSource.slice(backendSource.indexOf('const nets ='), backendSource.indexOf('// LISTEN ON ('));
 for (const [failure, track] of /** @type {const} */ ([
-  ['404', neural], ['offline', vox], ['slow', trackOf({type:'VOICE',engine:6,level:100})], ['absent', neural]
+  ['404', singer], ['offline', vox], ['slow', singer], ['absent', singer]
 ])) {
   const {w,send} = await coldWorklet();
   // On phones a healthy second card must get its turn before the deadline.
@@ -501,7 +402,7 @@ for (const [failure, track] of /** @type {const} */ ([
   await Promise.all([hit,play,settled]);
   for (const m of w.said) if (m.type==='cardStatus') page.cardStatus(m);
   assert.equal(messages.length,1);
-  const label = file === voice ? 'VOX ML' : file === morph ? 'Neural 9 Morph' : 'Baritone';
+  const label = file === voice ? 'VOX ML' : 'Baritone';
   const firstMsg = messages[0];
   assert.ok(firstMsg && firstMsg.includes(label), firstMsg);
   assert.match(firstMsg,failure==='404'?/not found/i:failure==='offline'?/offline/i:/timed out/i);
@@ -525,7 +426,7 @@ console.log('Missing, offline, slow and unanswered cards leave only their voice 
 
 for (const cmd of ['setSong','replaceSong']) {
   const {w,send} = await coldWorklet();
-  assert.equal(await send('setSong',songOf(neural),1),true);
+  assert.equal(await send('setSong',songOf(singer),1),true);
   const down = send('noteOn',0,60,100), start = send('play');
   assert.equal(await send(cmd,'{"v":5,"tracks":[]}',1),false);
   assert.equal(w.p.held.length,2);
@@ -538,13 +439,13 @@ for (const cmd of ['setSong','replaceSong']) {
 const opPath = ['tracks',0,'patch','ops',0];
 /** @type {ReadonlyArray<[string, SynthTrack[], unknown[], number]>} */
 const patchCases = [
-  ['editSong',[neural],[[[opPath,osc]]],0],
-  ['editSong',[neural,neural],[[[opPath,osc]]],1],
+  ['editSong',[singer],[[[opPath,osc]]],0],
+  ['editSong',[singer,singer],[[[opPath,osc]]],1],
   ['setValues',[vox],[[[[...opPath,'engine'],0]]],0],
-  ['backToOwn',[neural],[],0],
-  ['setSong',[neural],[songOf(neural)],1],
-  ['replaceSong',[neural,vox],[songOf(neural)],1],
-  ['setSong',[neural,trackOf({type:'SAMPLE',sample:0,level:100})],[plainSong],0],
+  ['backToOwn',[singer],[],0],
+  ['setSong',[singer],[songOf(singer)],1],
+  ['replaceSong',[singer,vox],[songOf(singer)],1],
+  ['setSong',[singer,trackOf({type:'SAMPLE',sample:0,level:100})],[plainSong],0],
 ];
 for (const [cmd,tracks,args,retained] of patchCases) {
   const {w,send} = await coldWorklet();
@@ -553,7 +454,7 @@ for (const [cmd,tracks,args,retained] of patchCases) {
   await send('setSong', plainSong);
   await send('ownSong', plainSong);
   await send('setSong', songOf(...tracks));
-  assert.equal(w.p.cards.size,tracks.includes(vox) && tracks.includes(neural) ? 2 : 1);
+  assert.equal(w.p.cards.size,tracks.includes(vox) && tracks.includes(singer) ? 2 : 1);
   if (sample) assert.ok(w.p.due.size > w.p.cards.size);
   const down = send('noteOn',0,60,100), start = send('play');
   assert.equal(await send(cmd,...args),true,cmd);
@@ -564,7 +465,7 @@ for (const [cmd,tracks,args,retained] of patchCases) {
   w.tell({type:'dispose'});
 }
 /** @type {ReadonlyArray<[SynthTrack, string]>} */
-const retryCases = [[neural,morph],[vox,voice]];
+const retryCases = [[singer,baritone],[vox,voice]];
 for (const [track,file] of retryCases) {
   const {w,send} = await coldWorklet();
   const select = async () => {
@@ -582,12 +483,12 @@ for (const [track,file] of retryCases) {
 }
 for (const stop of [true,false]) {
   const {w,send} = await coldWorklet();
-  await send('setSong',songOf(neural));
+  await send('setSong',songOf(singer));
   const [id] = w.p.cards.keys();
   const taps = [send('noteOn',0,60,100),send('noteOff',0,60),
     send('noteOn',0,65,100),send('noteOff',0,65)];
   const done = stop ? send('stop') : w.ask({type:'settled'});
-  w.tell({type:'pieces',list:[[id,Uint8Array.from(readFileSync(join(ui,morph))).buffer]]});
+  w.tell({type:'pieces',list:[[id,Uint8Array.from(readFileSync(join(ui,baritone))).buffer]]});
   await Promise.all(taps);
   if (stop) assert.equal(w.p.replay.length,0);
   else {
@@ -624,5 +525,4 @@ console.log('Patch changes, shared cards, retried cards, sample retirement and t
 }
 assert.doesNotMatch(read('spl/next.json'), /NEURON (JAZZ TOM|OPEN HAT|SIDE STICK)/);
 assert.doesNotMatch(inventory, /move a control/i);
-assert.match(read('../tools/playernet_train/RESULTS.md').split('\n')[0] ?? '', /neural9-morph/i);
 console.log('Whole-song take and network names passed');

@@ -1,5 +1,5 @@
 // A UNIT (docs/MODELLER.md 2, docs/MODELLER-GUIDE.md): one model, with everything about it said in one declaration. The
-// engine, Neural 9's graph (Graph.h), the editor, SPL, the fitter and the tests read the declaration; none of them knows a
+// engine, the graph (Graph.h), the editor, SPL, the fitter and the tests read the declaration; none of them knows a
 // model by name. A new model is one file with S88_UNIT(name) in it.
 //
 // A sample of a unit with ports is two steps. begin() runs the unit freely and leaves each port's line,
@@ -160,7 +160,7 @@ struct Unit {
 
 // ---- the list. A model's file is called Unit*.cpp, defines `const Decl& NAME()` in this namespace, and says so in a line
 // of its own, S88_UNIT(NAME). That line, read as the engine is built (tools/units.cmake), puts it in the editor, SPL,
-// Neural 9, the fitter and the tests: nothing else is to be changed.
+// The graph, the fitter and the tests: nothing else is to be changed.
 #define S88_UNIT(name) const Decl& name();
 
 // every unit: those, then one for each model of each kind of Kinds.h ("PIANO:GRAND", "WIND:TENOR SAX")

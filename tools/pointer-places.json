@@ -76,7 +76,6 @@
  "ui/room-compose.js": 1,
  "ui/room-decks.js": 2,
  "ui/room-export.js": 1,
- "ui/room-neuron.js": 2,
  "ui/room-recording.js": 1,
  "ui/room-remix.js": 1,
  "ui/room-sampler.js": 3,

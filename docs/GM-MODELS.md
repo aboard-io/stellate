@@ -2,7 +2,7 @@
 
 [The program table](../ui/os/doc/gm-table.js) picks a physical model for 96 programs and a synth patch for 32. Channel 10 uses a kit with 47 zones. The library, file import and SPL use the same assignments. If a preset is missing, the lookup returns no patch.
 
-[Instrument coverage](INSTRUMENT-COVERAGE.md) lists the bodies, controls and preview notes. [The player](PLAYER.md) describes how a note moves the controls. [Networks](NETWORKS.md) lists the learned gestures, voices and Neural 9 tones.
+[Instrument coverage](INSTRUMENT-COVERAGE.md) lists the bodies, controls and preview notes. [The player](PLAYER.md) describes how a note moves the controls. [Networks](NETWORKS.md) lists the learned gestures and voices.
 
 ## Checking a program
 

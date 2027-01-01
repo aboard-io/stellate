@@ -413,10 +413,6 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `fps` | number, 23.976 to 60 | 30 | The frames in a second, for SMPTE |
 | `autoMode` | READ, TOUCH, LATCH, WRITE | `READ` | A word kept for how the fader would write automation. Nothing records from it yet |
 | `freeClips` | list, 0 to 512 objects | empty | The clips of a free track |
-| `vecOn` | 0 or 1 | 0 | The vector stick, which balances the four operators |
-| `vecX` | number, 0 to 100 | 50 | The stick from left to right |
-| `vecY` | number, 0 to 100 | 50 | The stick from bottom to top |
-| `vecOrbit` | whole number, 0 to 3 | 0 | Moves the stick by itself: 0 off, 1 a circle, 2 a figure of eight, 3 from side to side |
 | `host` | object, open, or `null` | none | The studio instrument that the track plays: its `id`, version, name and state. `notes` is KEYS, or OWN when it plays by itself |
 | `preset` | object, or `null` | none | The preset that its instrument began from. A script does not need it |
 | `units` | object: a machine's id to its own `mode`, `kit`, `patch` and other fields of a track | none | The drum machines in the track's rack that the keys of the track do not play. [Drum machines](racks.md#drum-machines) |
@@ -675,8 +671,8 @@ A patch is a sound: a declared `instrument`, a `sampler` map, or up to four oper
 | `materialMix` | list, 0 to 16 of 0 to 1 | empty | The mix of the contacts, bodies and pickups |
 | `materialCorners` | list, 0 to 4 lists | empty | The settings at the four corners of the body's square |
 | `material` | list, 0 to 22 of 0 to 100 | empty | The controls of the shared body, in the order of `Material.h` |
-| `n9Input` | list, 0 to 4 lists | empty | Inputs from other tracks: the track, the operator, the mode and the amount |
-| `n9Mat` | list, 0 to 12 lists | empty | Links between the operators: from, to, the mode and the amount |
+| `trackIn` | list, 0 to 4 lists | empty | Inputs from other tracks: the track, the operator, the mode and the amount |
+| `opLinks` | list, 0 to 12 lists | empty | Links between the operators: from, to, the mode and the amount |
 
 ### Speech
 
@@ -1335,7 +1331,6 @@ A bus is a strip of the mixer that takes other strips. A track plays into it wit
 | `height` | number, -100 to 100 | 0 | Vertical position in the Space Cube, from below the listener to above |
 | `spaceLfo` | object, or `null` | none | Motion in the cube. Choose a shape (0 for off), rate, beat sync, size, tilt and starting phase |
 | `out` | whole number, 0 to 16 | 0 | Where the bus goes: 0 the Main strip, otherwise another bus, counted from 1 |
-| `fbLoop` | whole number, 0 to 100 | 0 | How much of the bus returns to its own input |
 | `sends` | list, 0 to 16 of 0 to 100 | empty | The amounts to the buses, in their order |
 | `sendPre` | list, 0 to 16 of 0 or 1 | empty | Takes each send before the fader |
 | `mute` | 0 or 1 | 0 | Silences the bus |

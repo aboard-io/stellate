@@ -71,7 +71,7 @@ A tag says what the place cannot. Some are given by hand, some are read from the
 
 | About | Tags |
 |---|---|
-| Engine (read) | analog, cube, fm, physical, sampled, additive, spectral, formant, chaos, vector, built, sung, neuron, chip |
+| Engine (read) | analog, cube, fm, physical, sampled, additive, spectral, formant, chaos, vector, built, sung, chip |
 | Character | bright, dark, slow, long, heavy (measured), soft, wide, growl, noise |
 | Playing | held, short, legato, glide, slide, chord, harmony, arpeggio, drone, accent |
 | Articulation | hammer, mallet, pick, finger, slap, mute, palm-mute, arco, pizzicato, tremolo, breath, swell, vibrato |

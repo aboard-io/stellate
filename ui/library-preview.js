@@ -127,7 +127,7 @@ function genre(n, data, msg, nice = root.S88Settings?.nice || String) {
 
 // The Map owns the temporary phrase. Only Put and Add run song commands.
 const effects = new Set(['inserts', 'fx']);
-const parts = new Set(['waves', 'recordings', 'ops', 'recipes']);
+const parts = new Set(['waves', 'recordings', 'ops']);
 const editable = e => e?.hear && (e.shelf === 'sounds' ||
   effects.has(e.item?.kind) || parts.has(e.item?.kind));
 
@@ -349,7 +349,7 @@ function editor(e, phrase, box, g, pictures, edit) {
 
 const HIT = /\b(kick|snare|clap|hat|tom|rim(shot)?|ride|crash|cymbal|conga|cowbell|shaker)s?\b/i;
 /** one drum by itself, whose place is a pad of the kit */
-const single = entry => !!entry && (!!entry.hit || entry.item?.kind === 'recipes' && entry.item.group === 'Drum'
+const single = entry => !!entry && (!!entry.hit
   || entry.item?.kind === 'recordings' && HIT.test(entry.name));
 
 /** The track a thing goes on: the one in front if it fits. If not, one with nothing written yet, before the sound of a line is changed */

@@ -29,9 +29,8 @@ function nameFaults(kind, p) {
   if (more != null) bad.push('one comma at most');
   for (const w of n.split(/[ ,]+/).slice(1)) if (/[A-Z]/.test(w) && !PROPER.test(w)) bad.push('"' + w + '" is not in sentence case');
   if (/\b(1988|88|303|808|909)\b/.test(n)) bad.push('a year or a model number');
-  if (kind === 'patches' || kind === 'programs') {
-    if (maker != null && kind === 'patches' && !(maker in MADE)) bad.push('"' + maker + '" is not a maker word (' + Object.keys(MADE).join(', ') + ')');
-    if (kind === 'programs' && maker) bad.push('use a plain sound name');
+  if (kind === 'patches') {
+    if (maker != null && !(maker in MADE)) bad.push('"' + maker + '" is not a maker word (' + Object.keys(MADE).join(', ') + ')');
     const need = maker && MADE[maker];
     if (need && p.patch && !need.includes(models[p.patch.instrument?.id]?.type) && !(p.patch.ops || []).some(o => need.includes(o.type))) bad.push('says ' + maker + ' and has no such operator');
   }

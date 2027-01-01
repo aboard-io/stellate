@@ -37,7 +37,7 @@
   ["^(room-script|spl-bridge|song-runner|song-automation|kernel|script\\.html|genre-spl)|/spl|/micro|/console", "Scripts"],
   ["^room-(decks|remix)|/dj\\.js", "Decks"],
   ["^room-tuning|^model-tuning|/zones", "Tunings"],
-  ["^(room-(model|neuron|face)|fit-|s88fit|n9-pack|model-kit)|/(cube|model-from|net-units)|kit/(net|model-)", "Modeler"],
+  ["^(room-(model|face)|fit-|s88fit|song-pack|model-kit)|/(cube|model-from|net-units)|kit/(net|model-)", "Modeler"],
   ["^(room-compose|genre|generators/|stellate\\.js|room-first|house-ear|room-house)|/(genres|band|design-genre)", "Compose"],
   ["^room-io|^midi-|/(midi-knobs|mpe|host-io)|^clockin", "MIDI"],
   ["^export-", "Export"],

@@ -42,7 +42,7 @@ module.exports = H => {
     const sound = (/** @type {string} */ at, /** @type {any} */ p, /** @type {any} */ tr) => { if (!p) return;
       (p.mod || []).forEach((/** @type {any} */ r, /** @type {number} */ k) => { const m = INS.exec(String(r?.dst)); if (m) { const x = inserts(tr)[+m[1] - 1]; say(`${at}.mod.${k}`, 'insert', x && x.type !== 'OFF' ? x : null); } });
       (p.ops || []).forEach((/** @type {any} */ o, /** @type {number} */ k) => { if (o?.type === 'TABLE' && o.table) say(`${at}.ops.${k}.table`, 'table', G.S88D.tables?.some?.((/** @type {any} */ t) => t.name === o.table) ? o.table : (s.tables || []).find((/** @type {any} */ t) => t.name === o.table) || o.table); });
-      (p.n9Input || []).forEach((/** @type {any} */ q, /** @type {number} */ k) => track(`${at}.n9Input.${k}`, q[0]));
+      (p.trackIn || []).forEach((/** @type {any} */ q, /** @type {number} */ k) => track(`${at}.trackIn.${k}`, q[0]));
     };
     const lanes = (/** @type {string} */ at, /** @type {any} */ q, /** @type {any} */ tr) => (q?.lanes || []).forEach((/** @type {any} */ l, /** @type {number} */ k) => { const m = INS.exec(l.dst), n = MAN.exec(l.dst); if (m) { const x = inserts(tr)[+m[1] - 1]; say(`${at}.lanes.${k}`, 'insert', x && x.type !== 'OFF' ? x : null); } if (n) say(`${at}.lanes.${k}`, 'mangle', (q.mangles || [])[+n[1]]); });
     s.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => {

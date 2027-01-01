@@ -21,14 +21,14 @@ const FALL = 77;   // (the bend of the four stages' fall, exp(-4.6 x))
 D.ENV_KINDS = ['ADSR', 'DAHDSR', 'AD', 'CURVE', 'LOOP', 'DRAWN'];
 /** @typedef {[number, number, number]} EnvPoint
  * @typedef {Partial<Env>} EnvLike
- * @typedef {{ type?: string, wave?: number, inst?: { parts?: ({ kind?: string } | null)[] } }} OpLike
+ * @typedef {{ type?: string, wave?: number }} OpLike
  * @typedef {{ a?: number, d?: number, s?: number, r?: number, pts?: number[][] | null, sus?: number | null, ls?: number | null, le?: number | null, loop?: string | null, inv?: number | null, beats?: number | null, over?: number | null, ring?: number | null }} EnvPatch */
 /** the models that shape their own notes (kind::ownsEnvelope, Kinds.h). WIND and BRASS do too, but take the four stages as the
- * player's breath, all but the drones; and so does a BUILT instrument with a learned part in it */
-const OWN = ['FM6', 'FM4', 'PIANO', 'GUITAR', 'STRUCK', 'NET', 'HAND', 'DRUM'];
+ * player's breath, all but the drones */
+const OWN = ['FM6', 'FM4', 'PIANO', 'GUITAR', 'STRUCK', 'NET', 'HAND', 'DRUM', 'BUILT'];
 const DRONES = window.S88.KINDS.WIND?.models.indexOf('DRONES') ?? -1;
 /** @param {OpLike | null | undefined} o */
-D.envOwn = o => !!o && ((o.type !== undefined && OWN.includes(o.type)) || (o.type === 'WIND' && ((o.wave ?? 0) | 0) === DRONES) || (o.type === 'BUILT' && !o.inst?.parts?.some(q => q?.kind === 'ddsp')));
+D.envOwn = o => !!o && ((o.type !== undefined && OWN.includes(o.type)) || (o.type === 'WIND' && ((o.wave ?? 0) | 0) === DRONES));
 /** sounds that end as they do when the key is up, whatever Release says, until it is set by hand (env.ring) @param {OpLike | null | undefined} o */
 const ends = o => !!o && ((o.type !== undefined && !!window.S88.KINDS[o.type]) || o.type === 'VOICE' || o.type === 'DRUM');
 /** @param {OpLike | null | undefined} o */

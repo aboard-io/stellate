@@ -984,7 +984,7 @@
    ]
   },
   "SEND": {
-   "about": "Sends a sound out of a rack to the NEURON sound that the rack is a slot of.",
+   "about": "Sends a sound out of a rack to the sound that the rack is a layer of.",
    "params": {
     "port": "Picks which of the eight ways out it uses, counted from 0."
    },
@@ -994,7 +994,7 @@
    ]
   },
   "RECEIVE": {
-   "about": "Brings a sound into a rack from the NEURON sound that the rack is a slot of.",
+   "about": "Brings a sound into a rack from the sound that the rack is a layer of.",
    "params": {
     "port": "Picks which of the eight ways in it uses, counted from 0."
    },
@@ -1017,7 +1017,7 @@
   "MODEL": {
    "about": "Stands for a model of the engine in a rack, such as a bow or a string. The model runs beside the program of the rack.",
    "params": {
-    "patch": "Picks the NEURON sound when the model is a whole one, counted from 0."
+    "patch": "Picks the sound when the model is a whole one, counted from 0."
    },
    "see": [
     "design.model",

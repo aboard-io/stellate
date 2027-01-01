@@ -31,7 +31,6 @@ const controls = /^(K|pick|num|toggle|field|select|big|reading|action|lamp|notes
 const local = {
   'room-decks.js': ['eq'],
   'room-face.js': ['b', 'one', 'E'],
-  'room-neuron.js': ['b', 'add', 'q', 'E'],
   'room-learn.js': ['B'],
   'room-harmony.js': ['view'],
   'room-recording.js': ['text', 'list'],

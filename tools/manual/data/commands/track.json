@@ -1045,25 +1045,6 @@
       ],
       "why": "The automatic setup still requests retired effects. Use `bus.add` to make each bus separately."
     },
-    "bus.fbLoop": {
-      "about": "Sets how much of the bus goes round again in its feedback loop. A limiter holds the loop.",
-      "args": {
-        "value": "How much, in percent. 0 is none."
-      },
-      "ranges": {
-        "value": "0 to 100"
-      },
-      "units": {
-        "value": "%"
-      },
-      "needs": "a bus",
-      "changes": "the field `fbLoop` of the bus",
-      "example": "bus.add\nbus.fbLoop bus=0 value=30\nsay song.buses[0].fbLoop",
-      "see": [
-        "bus.level",
-        "bus.add"
-      ]
-    },
     "bus.out": {
       "about": "Sets where a bus plays into: the Main strip, or another bus.",
       "args": {

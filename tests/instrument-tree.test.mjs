@@ -162,7 +162,7 @@ function branding(file, text) {
   const m = BRAND_RE.exec(cleaned);
   if (m) assert.fail(file + ': ' + cleaned.slice(Math.max(0, m.index - 35), m.index + 45));
 }
-for (const root of ['ui', 'apps', 'kits', 'site', 'src/stellate88', 'src/vse88', 'tools', 'tests', 'plugins', 'targets', 'cmake']) {
+for (const root of ['ui', 'apps', 'kits', 'site', 'src/stellate88', 'src/vse88', 'tools', 'tests', 'plugins', 'targets']) {
   for (const name of fs.readdirSync(path.join(ROOT, root), { recursive: true })) {
     const file = root + '/' + name;
     // Preserve the original project donors and their source paths.
@@ -251,14 +251,10 @@ for (const d of W.S88DroneVoices.PRESETS) {
   checkRef('drones-core', libMatch ? libMatch.id : 'drones:' + d.id);
 }
 
-const libPrograms = libJson.items.filter(x => x.kind === 'programs');
-assert.deepEqual(libPrograms, [], 'NEURON authoring is retired');
-assert.match(fs.readFileSync(path.join(UI, 'spl/presets/programs/programs.spl'), 'utf8'), /let presets = \[\]/);
 assert.equal(allEntries.length, 282);
 const declared = fs.readdirSync(path.join(UI, 'spl/instruments/families')).filter(f => f.endsWith('.spl')).map(f => f.slice(0, -4)).sort();
 assert.deepEqual(declared, ['analog', 'cubic', 'drums', 'fm', 'rack', 'sampler', 'voice']);
 for (const id of declared) checkRef('families', 'family:' + id);
-assert.deepEqual([...forCounts.keys()].filter(k => k.startsWith('programs:')), []);
 
 const skSrc = fs.readFileSync(path.join(UI, 'sound-kinds.js'), 'utf8');
 /** @type {{ S88L10n: { t: (k: string) => string }, S88SoundKinds?: { VOICES?: readonly { id: string }[] }, window?: unknown, globalThis?: unknown }} */
@@ -743,7 +739,7 @@ console.log(`PASS 4: 60 search queries matched #1 (max ${maxMs.toFixed(2)} ms on
   tr.patch.chip = { rate: 1 };
   tr.stands = 34;
   tr.midiKnobs = { 7: 'level', 8: 'patch.instrument.controls.hammer', 9: 'patch.cut' };
-  s.automation = ['level','cutoff','grit','pitch','decay','n9_drive','model:hammer','host:gone'].map(param =>
+  s.automation = ['level','cutoff','grit','pitch','decay','model_drive','model:hammer','host:gone'].map(param =>
     ({ id:param, name:param, on:1, mode:'override', target:{ track:0, param }, points:[{ bar:0, val:0.2 }] }));
   W.S88Doc.load(s);
   for (const id of ['boom-machine','studio-pulse','cello']) await change(id, () => {

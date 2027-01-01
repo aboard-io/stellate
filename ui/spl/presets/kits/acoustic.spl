@@ -231,12 +231,10 @@ push(presets, kit({
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
-                id: "dd", kind: "ddsp",
+                id: "dd", kind: "physical",
                 set: {
-                  program: 159, morphTarget: 159, morph: 0, bright: 0.48, breath: 0.3, warmth: 0.54, vibrato: 0.05,
-                  inharm: 0.28346456692913385, brassiness: 0.09448818897637795, unison: 0.52, strike: 0.58, coreA: 0,
-                  coreB: 0, couple: 0, pcmA: -1, pcmB: -1, pcmStart: 0, pcmLoop: 1, pcmRev: 0, busIn: 0, busFx: 0,
-                  cubeIdx: 0, level: 0.94, velSens: 0.85, attack: 0.001, decay: 0.9, sustain: 0, release: 0.18,
+                  model: 31, matter: 0.28346456692913385, drive: 0.09448818897637795, spread: 0.52, strike: 0.58,
+                  bright: 0.48, breath: 0.3, level: 0.94,
                 },
                 fit: [],
               },
@@ -265,12 +263,10 @@ push(presets, kit({
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
-                id: "dd", kind: "ddsp",
+                id: "dd", kind: "physical",
                 set: {
-                  program: 161, morphTarget: 161, morph: 0, bright: 0.6, breath: 0.3, warmth: 0.54, vibrato: 0.05,
-                  inharm: 0.33070866141732286, brassiness: 0.5354330708661418, unison: 0.46, strike: 0.64, coreA: 0,
-                  coreB: 0, couple: 0, pcmA: -1, pcmB: -1, pcmStart: 0, pcmLoop: 1, pcmRev: 0, busIn: 0, busFx: 0,
-                  cubeIdx: 0, level: 0.94, velSens: 0.85, attack: 0.001, decay: 0.9, sustain: 0, release: 0.18,
+                  model: 33, matter: 0.33070866141732286, drive: 0.5354330708661418, spread: 0.46, strike: 0.64,
+                  bright: 0.6, breath: 0.3, level: 0.94,
                 },
                 fit: [],
               },
@@ -299,12 +295,10 @@ push(presets, kit({
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
-                id: "dd", kind: "ddsp",
+                id: "dd", kind: "physical",
                 set: {
-                  program: 163, morphTarget: 163, morph: 0, bright: 0.52, breath: 0.34, warmth: 0.54, vibrato: 0.05,
-                  inharm: 0.4566929133858268, brassiness: 0.6456692913385826, unison: 0.62, strike: 0.32, coreA: 0,
-                  coreB: 0, couple: 0, pcmA: -1, pcmB: -1, pcmStart: 0, pcmLoop: 1, pcmRev: 0, busIn: 0, busFx: 0,
-                  cubeIdx: 0, level: 0.94, velSens: 0.85, attack: 0.001, decay: 0.9, sustain: 0, release: 0.18,
+                  model: 35, matter: 0.4566929133858268, drive: 0.6456692913385826, spread: 0.62, strike: 0.32,
+                  bright: 0.52, breath: 0.34, level: 0.94,
                 },
                 fit: [],
               },
@@ -333,12 +327,10 @@ push(presets, kit({
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
-                id: "dd", kind: "ddsp",
+                id: "dd", kind: "physical",
                 set: {
-                  program: 167, morphTarget: 167, morph: 0, bright: 0.64, breath: 0.24, warmth: 0.54, vibrato: 0.05,
-                  inharm: 0.28346456692913385, brassiness: 0.23622047244094488, unison: 0.24, strike: 0.62, coreA: 0,
-                  coreB: 0, couple: 0, pcmA: -1, pcmB: -1, pcmStart: 0, pcmLoop: 1, pcmRev: 0, busIn: 0, busFx: 0,
-                  cubeIdx: 0, level: 0.94, velSens: 0.85, attack: 0.001, decay: 0.9, sustain: 0, release: 0.18,
+                  model: 39, matter: 0.28346456692913385, drive: 0.23622047244094488, spread: 0.24, strike: 0.62,
+                  bright: 0.64, breath: 0.24, level: 0.94,
                 },
                 fit: [],
               },
@@ -367,12 +359,10 @@ push(presets, kit({
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
-                id: "dd", kind: "ddsp",
+                id: "dd", kind: "physical",
                 set: {
-                  program: 168, morphTarget: 168, morph: 0, bright: 0.66, breath: 0.38, warmth: 0.54, vibrato: 0.05,
-                  inharm: 0.36220472440944884, brassiness: 0.3779527559055118, unison: 0.68, strike: 0.54, coreA: 0,
-                  coreB: 0, couple: 0, pcmA: -1, pcmB: -1, pcmStart: 0, pcmLoop: 1, pcmRev: 0, busIn: 0, busFx: 0,
-                  cubeIdx: 0, level: 0.94, velSens: 0.85, attack: 0.001, decay: 0.9, sustain: 0, release: 0.18,
+                  model: 40, matter: 0.36220472440944884, drive: 0.3779527559055118, spread: 0.68, strike: 0.54,
+                  bright: 0.66, breath: 0.38, level: 0.94,
                 },
                 fit: [],
               },
@@ -401,12 +391,10 @@ push(presets, kit({
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
-                id: "dd", kind: "ddsp",
+                id: "dd", kind: "physical",
                 set: {
-                  program: 164, morphTarget: 164, morph: 0, bright: 0.52, breath: 0.32, warmth: 0.54, vibrato: 0.05,
-                  inharm: 0.3464566929133858, brassiness: 0.06299212598425197, unison: 0.56, strike: 0.48, coreA: 0,
-                  coreB: 0, couple: 0, pcmA: -1, pcmB: -1, pcmStart: 0, pcmLoop: 1, pcmRev: 0, busIn: 0, busFx: 0,
-                  cubeIdx: 0, level: 0.94, velSens: 0.85, attack: 0.001, decay: 0.9, sustain: 0, release: 0.18,
+                  model: 36, matter: 0.3464566929133858, drive: 0.06299212598425197, spread: 0.56, strike: 0.48,
+                  bright: 0.52, breath: 0.32, level: 0.94,
                 },
                 fit: [],
               },
@@ -435,12 +423,10 @@ push(presets, kit({
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
-                id: "dd", kind: "ddsp",
+                id: "dd", kind: "physical",
                 set: {
-                  program: 166, morphTarget: 166, morph: 0, bright: 0.62, breath: 0.22, warmth: 0.54, vibrato: 0.05,
-                  inharm: 0.5354330708661418, brassiness: 0, unison: 0.32, strike: 0.86, coreA: 0, coreB: 0,
-                  couple: 0, pcmA: -1, pcmB: -1, pcmStart: 0, pcmLoop: 1, pcmRev: 0, busIn: 0, busFx: 0, cubeIdx: 0,
-                  level: 0.94, velSens: 0.85, attack: 0.001, decay: 0.9, sustain: 0, release: 0.18,
+                  model: 38, matter: 0.5354330708661418, drive: 0, spread: 0.32, strike: 0.86, bright: 0.62,
+                  breath: 0.22, level: 0.94,
                 },
                 fit: [],
               },
@@ -469,12 +455,10 @@ push(presets, kit({
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
-                id: "dd", kind: "ddsp",
+                id: "dd", kind: "physical",
                 set: {
-                  program: 169, morphTarget: 169, morph: 0, bright: 0.6, breath: 0.44, warmth: 0.54, vibrato: 0.05,
-                  inharm: 0.3779527559055118, brassiness: 0.4094488188976378, unison: 0.78, strike: 0.72, coreA: 0,
-                  coreB: 0, couple: 0, pcmA: -1, pcmB: -1, pcmStart: 0, pcmLoop: 1, pcmRev: 0, busIn: 0, busFx: 0,
-                  cubeIdx: 0, level: 0.94, velSens: 0.85, attack: 0.001, decay: 0.9, sustain: 0, release: 0.18,
+                  model: 41, matter: 0.3779527559055118, drive: 0.4094488188976378, spread: 0.78, strike: 0.72,
+                  bright: 0.6, breath: 0.44, level: 0.94,
                 },
                 fit: [],
               },
@@ -512,12 +496,10 @@ push(presets, kit({
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
-                id: "dd", kind: "ddsp",
+                id: "dd", kind: "physical",
                 set: {
-                  program: 160, morphTarget: 160, morph: 0, bright: 0.54, breath: 0.36, warmth: 0.54, vibrato: 0.05,
-                  inharm: 0.33070866141732286, brassiness: 0.11023622047244094, unison: 0.56, strike: 0.64, coreA: 0,
-                  coreB: 0, couple: 0, pcmA: -1, pcmB: -1, pcmStart: 0, pcmLoop: 1, pcmRev: 0, busIn: 0, busFx: 0,
-                  cubeIdx: 0, level: 0.94, velSens: 0.85, attack: 0.001, decay: 0.9, sustain: 0, release: 0.18,
+                  model: 32, matter: 0.33070866141732286, drive: 0.11023622047244094, spread: 0.56, strike: 0.64,
+                  bright: 0.54, breath: 0.36, level: 0.94,
                 },
                 fit: [],
               },
@@ -546,12 +528,10 @@ push(presets, kit({
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
-                id: "dd", kind: "ddsp",
+                id: "dd", kind: "physical",
                 set: {
-                  program: 162, morphTarget: 162, morph: 0, bright: 0.64, breath: 0.38, warmth: 0.54, vibrato: 0.05,
-                  inharm: 0.36220472440944884, brassiness: 0.5826771653543307, unison: 0.54, strike: 0.68, coreA: 0,
-                  coreB: 0, couple: 0, pcmA: -1, pcmB: -1, pcmStart: 0, pcmLoop: 1, pcmRev: 0, busIn: 0, busFx: 0,
-                  cubeIdx: 0, level: 0.94, velSens: 0.85, attack: 0.001, decay: 0.9, sustain: 0, release: 0.18,
+                  model: 34, matter: 0.36220472440944884, drive: 0.5826771653543307, spread: 0.54, strike: 0.68,
+                  bright: 0.64, breath: 0.38, level: 0.94,
                 },
                 fit: [],
               },
@@ -580,12 +560,10 @@ push(presets, kit({
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
-                id: "dd", kind: "ddsp",
+                id: "dd", kind: "physical",
                 set: {
-                  program: 166, morphTarget: 166, morph: 0, bright: 0.62, breath: 0.22, warmth: 0.54, vibrato: 0.05,
-                  inharm: 0.5354330708661418, brassiness: 0, unison: 0.32, strike: 0.86, coreA: 0, coreB: 0,
-                  couple: 0, pcmA: -1, pcmB: -1, pcmStart: 0, pcmLoop: 1, pcmRev: 0, busIn: 0, busFx: 0, cubeIdx: 0,
-                  level: 0.94, velSens: 0.85, attack: 0.001, decay: 0.9, sustain: 0, release: 0.18,
+                  model: 38, matter: 0.5354330708661418, drive: 0, spread: 0.32, strike: 0.86, bright: 0.62,
+                  breath: 0.22, level: 0.94,
                 },
                 fit: [],
               },
@@ -614,12 +592,10 @@ push(presets, kit({
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
-                id: "dd", kind: "ddsp",
+                id: "dd", kind: "physical",
                 set: {
-                  program: 167, morphTarget: 167, morph: 0, bright: 0.64, breath: 0.24, warmth: 0.54, vibrato: 0.05,
-                  inharm: 0.28346456692913385, brassiness: 0.23622047244094488, unison: 0.24, strike: 0.62, coreA: 0,
-                  coreB: 0, couple: 0, pcmA: -1, pcmB: -1, pcmStart: 0, pcmLoop: 1, pcmRev: 0, busIn: 0, busFx: 0,
-                  cubeIdx: 0, level: 0.94, velSens: 0.85, attack: 0.001, decay: 0.9, sustain: 0, release: 0.18,
+                  model: 39, matter: 0.28346456692913385, drive: 0.23622047244094488, spread: 0.24, strike: 0.62,
+                  bright: 0.64, breath: 0.24, level: 0.94,
                 },
                 fit: [],
               },
@@ -648,12 +624,10 @@ push(presets, kit({
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
-                id: "dd", kind: "ddsp",
+                id: "dd", kind: "physical",
                 set: {
-                  program: 168, morphTarget: 168, morph: 0, bright: 0.66, breath: 0.38, warmth: 0.54, vibrato: 0.05,
-                  inharm: 0.36220472440944884, brassiness: 0.3779527559055118, unison: 0.68, strike: 0.54, coreA: 0,
-                  coreB: 0, couple: 0, pcmA: -1, pcmB: -1, pcmStart: 0, pcmLoop: 1, pcmRev: 0, busIn: 0, busFx: 0,
-                  cubeIdx: 0, level: 0.94, velSens: 0.85, attack: 0.001, decay: 0.9, sustain: 0, release: 0.18,
+                  model: 40, matter: 0.36220472440944884, drive: 0.3779527559055118, spread: 0.68, strike: 0.54,
+                  bright: 0.66, breath: 0.38, level: 0.94,
                 },
                 fit: [],
               },
@@ -682,12 +656,10 @@ push(presets, kit({
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
-                id: "dd", kind: "ddsp",
+                id: "dd", kind: "physical",
                 set: {
-                  program: 164, morphTarget: 164, morph: 0, bright: 0.52, breath: 0.32, warmth: 0.54, vibrato: 0.05,
-                  inharm: 0.3464566929133858, brassiness: 0.06299212598425197, unison: 0.56, strike: 0.48, coreA: 0,
-                  coreB: 0, couple: 0, pcmA: -1, pcmB: -1, pcmStart: 0, pcmLoop: 1, pcmRev: 0, busIn: 0, busFx: 0,
-                  cubeIdx: 0, level: 0.94, velSens: 0.85, attack: 0.001, decay: 0.9, sustain: 0, release: 0.18,
+                  model: 36, matter: 0.3464566929133858, drive: 0.06299212598425197, spread: 0.56, strike: 0.48,
+                  bright: 0.52, breath: 0.32, level: 0.94,
                 },
                 fit: [],
               },
@@ -716,12 +688,10 @@ push(presets, kit({
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
-                id: "dd", kind: "ddsp",
+                id: "dd", kind: "physical",
                 set: {
-                  program: 165, morphTarget: 165, morph: 0, bright: 0.46, breath: 0.36, warmth: 0.54, vibrato: 0.05,
-                  inharm: 0.31496062992125984, brassiness: 0.07874015748031496, unison: 0.64, strike: 0.52, coreA: 0,
-                  coreB: 0, couple: 0, pcmA: -1, pcmB: -1, pcmStart: 0, pcmLoop: 1, pcmRev: 0, busIn: 0, busFx: 0,
-                  cubeIdx: 0, level: 0.94, velSens: 0.85, attack: 0.001, decay: 0.9, sustain: 0, release: 0.18,
+                  model: 37, matter: 0.31496062992125984, drive: 0.07874015748031496, spread: 0.64, strike: 0.52,
+                  bright: 0.46, breath: 0.36, level: 0.94,
                 },
                 fit: [],
               },
@@ -750,12 +720,10 @@ push(presets, kit({
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
-                id: "dd", kind: "ddsp",
+                id: "dd", kind: "physical",
                 set: {
-                  program: 170, morphTarget: 170, morph: 0, bright: 0.68, breath: 0.52, warmth: 0.54, vibrato: 0.05,
-                  inharm: 0.4881889763779528, brassiness: 0.5669291338582677, unison: 0.86, strike: 0.64, coreA: 0,
-                  coreB: 0, couple: 0, pcmA: -1, pcmB: -1, pcmStart: 0, pcmLoop: 1, pcmRev: 0, busIn: 0, busFx: 0,
-                  cubeIdx: 0, level: 0.94, velSens: 0.85, attack: 0.001, decay: 0.9, sustain: 0, release: 0.18,
+                  model: 42, matter: 0.4881889763779528, drive: 0.5669291338582677, spread: 0.86, strike: 0.64,
+                  bright: 0.68, breath: 0.52, level: 0.94,
                 },
                 fit: [],
               },

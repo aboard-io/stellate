@@ -167,7 +167,6 @@ interface Track {
   /** the preset its instrument began from (ui/os/core/rack-presets.js) */ preset?: { for: string; of: string; id: string; name: string; sum: string } | null;
   name: string; color?: string; mode: number; patch?: any; kit?: any[] | null; lyric?: string; word?: number;
   /** the VECTOR: on, where its point is (0 to 100), and the path it goes round */
-  vecOn?: number; vecX?: number; vecY?: number; vecOrbit?: number;
   level?: number; pan?: number; /** where it stands on the stage, front to back (os/app/stage.js) */ depth?: number | null; height?: number; spaceLfo?: SpaceLfo | null; voicePlaces?: VoicePlace[] | null; width?: number; sends?: number[]; mute?: number; solo?: number; padMute?: number; padSolo?: number;
   patterns: Pattern[]; cur?: number; div?: number; groove?: number; human?: number; shuffle?: number; dynamics?: number; snap?: number; midiCh?: number; midiPort?: number; midiOutCh?: number; midiLocal?: number; console?: number; follow?: string;
   insert?: any; inserts?: any[]; decay?: number; dac?: string; tuning?: any; para?: string; paraTrig?: string; place?: Partial<PlaceSettings>; role?: string; sounds?: Sound[];

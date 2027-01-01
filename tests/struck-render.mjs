@@ -88,7 +88,7 @@ for (const [program, id] of /** @type {const} */ ([[6, 'harpsichord'], [10, 'mus
 const channels = ['L', 'R'];
 // Compare each ear to its own dry pickup over the same 4.2 Hz half turns.
 // A dry side added around the microphones won't follow their phase.
-for (const route of [{}, { micPair: 1, micLX: 23, micLY: 84, micRX: 76, micRY: 34 }, { n9Mat: [[0, 1, 2, 25]] }]) {
+for (const route of [{}, { micPair: 1, micLX: 23, micLY: 84, micRX: 76, micRY: 34 }, { opLinks: [[0, 1, 2, 25]] }]) {
   /** @type {{L:Float32Array,R:Float32Array}[]} */
   const pair = [];
   for (const cons of [0, 100]) {

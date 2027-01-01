@@ -107,22 +107,14 @@ test('15 Undo and Redo drop Canvas selections before repainting',()=>{
   assert.deepEqual(listen('played'),[[0],{bar:0},null]);
   for(const why of ['undo','redo']) assert.deepEqual(listen(why),[[],null,[[],null]]);
 });
-test('a cold export gathers cards from both slots, nested pads and program changes', async () => {
+test('a cold export gathers cards from both singers of a voice, a drum, a layer and a program change', async () => {
   const b=backend();
-  /** @param {{ coreA: number, coreB: number, program?: number, morphTarget?: number }} set */
-  const graph=set=>({parts:[{kind:'ddsp',set}]});
-  /** @param {object} inst */
-  const built=inst=>({type:'BUILT',inst});
-  const song={tracks:[{
-    ids:[3],
-    patch:{ops:[built(graph({coreA:3,coreB:4}))]},
-    kit:[{ops:[built({zones:[{inst:graph({coreA:0,program:189,coreB:0,morphTarget:48})}]})]}],
-    sounds:[{patch:{ops:[{...built(graph({coreA:7,coreB:7})),engine:4}]}}]
-  }]};
-  const {cards}=await b.exportRoms(song);
-  assert.deepEqual(cards.map(/** @param {{ name: string }} c */ c=>c.name).sort(),['neural9-morph','singer-3','vox-ml']);
-  assert.ok(cards.every(/** @param {{ blob: { size: number } }} c */ c=>c.blob.size===4));
-  assert.equal(b.count(),3);
-  const {cards:plain}=await b.exportRoms({tracks:[{ids:[],patch:song.tracks[0]?.patch}]});
-  assert.deepEqual(plain,[]);
+  const ml={type:'VOICE',engine:4}, plain={type:'VOICE',engine:0};
+  const gathered=async (/** @type {object} */ track)=>(await b.exportRoms({tracks:[track]})).cards.map(/** @param {{ name: string }} c */ c=>c.name).sort();
+  assert.deepEqual(await gathered({ids:[3],patch:{ops:[plain]},kit:[{ops:[ml]}]}),['singer-3','vox-ml']);
+  assert.deepEqual(await gathered({ids:[],patch:{ops:[{...plain,seng:[0,4]}]}}),['vox-ml']);
+  assert.deepEqual(await gathered({ids:[],layers:[{patch:{ops:[ml]}}]}),['vox-ml']);
+  assert.deepEqual(await gathered({ids:[],sounds:[{patch:{ops:[ml]}}]}),['vox-ml']);
+  assert.deepEqual(await gathered({ids:[],patch:{ops:[plain]}}),[]);
+  assert.equal(b.count(),2);
 });

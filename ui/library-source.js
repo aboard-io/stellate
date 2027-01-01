@@ -89,7 +89,7 @@ function sounds(groups, options, msg) {
     msg('folder-modelled-instruments'), msg('folder-voices'), msg('folder-analogue'),
     msg('folder-fm'), msg('folder-wave-cubes'), msg('folder-bent-and-shaped-waves'),
     msg('folder-spectra-and-grains'), msg('folder-creatures-and-chaos'),
-    msg('folder-neuron-voices'), msg('folder-drones'), msg('folder-drum-kits'),
+    msg('folder-drones'), msg('folder-drum-kits'),
     msg('folder-sampled'), msg('library-general-midi')
   ];
   const models = [
@@ -143,7 +143,7 @@ function sounds(groups, options, msg) {
   if (model.length) out.push(within(base + '/@models', made[0], model));
   return out.concat(add(bins, made, [
     'models', 'voices', 'analogue', 'fm', 'wave-cubes', 'shaper', 'spectra',
-    'wild', 'neuron', 'drones', 'kits', 'sampled', 'gm'
+    'wild', 'drones', 'kits', 'sampled', 'gm'
   ]));
 }
 

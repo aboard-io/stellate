@@ -1,4 +1,4 @@
-// NEURAL 9'S GRAPH (src/stellate88/Graph.h, Unit.h, Joint.h): units, cables, joints, and what docs/MODELLER.md 7 asks.
+// THE INSTRUMENT GRAPH (src/stellate88/Graph.h, Unit.h, Joint.h): units, cables, joints, and what docs/MODELLER.md 7 asks.
 //   the declarations: every unit made, played and finite; its numbers round trip
 //   joints: the energy books, to rounding, for hold, spring, turn and two laws on one line, with every setting moving
 //   a reed on the fitted cello, two-way, in tune over two octaves (item 3)

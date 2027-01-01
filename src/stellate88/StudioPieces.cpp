@@ -27,34 +27,17 @@ template <class F> void eachPatch(Song& s, F&& fn) {
         }
     }
 }
-template<class SampleUse, class CubeUse>
-void builtSources(const inst::Instrument& inst, SampleUse use, CubeUse wave) {
-    for (const auto& part : inst.parts) if (part.kind == "ddsp") {
-        int cube = 0; bool cubes = false; // (the first cube, when it says none; a number past them all is the last)
-        for (const auto& kv : part.set) {
-            const int i = int(std::lround(kv.second));
-            if (kv.first == "pcmA" || kv.first == "pcmB") use(i);
-            else if (kv.first == "cubeIdx") { cube = i; cubes = true; }
-            else if (kv.first == "coreA" || kv.first == "coreB") cubes = cubes || i == 11;
-        }
-        if (cubes) wave(cube);
-    }
-}
 // One dispatch for numbered sources, whether inspecting a bank on
 // demand or stamping the pieces held by a playback snapshot.
-template<class Region, class SampleUse, class CubeUse, class Voice>
-void patchSources(Patch& patch, Region region, SampleUse use, CubeUse wave, Voice voice) {
+template<class Region, class SampleUse, class Voice>
+void patchSources(Patch& patch, Region region, SampleUse use, Voice voice) {
     if (patch.sampler) {
         for (int i : regions::recordings(*patch.sampler)) region(i);
         return; // the display operator would request its entire group
     }
     for (auto& op : patch.ops) {
         if (op.type == OP_SAMPLE || borrowsSample(op)) use(op.sample);
-        if (op.type == OP_BUILT) {
-            const auto made = built::check(built::descOf(op.inst, op.wave));
-            voice(op, made.inst.get());
-            if (made.inst) builtSources(*made.inst, use, wave);
-        } else voice(op, nullptr);
+        voice(op);
     }
 }
 Need netRoom(size_t file) { return { file * 5 / 2, file }; } // (the file, and what is read from it)
@@ -68,7 +51,7 @@ RomNeeds romNeeds(const Json& document) {
     sampleNeeds(*scratch, need);
     auto pcm = [&](int) { need.samples = true; };
     eachPatch(*scratch, [&](Patch& patch) {
-        patchSources(patch, pcm, pcm, [&](int) { need.tables = true; }, [](Op&, const inst::Instrument*) {});
+        patchSources(patch, pcm, pcm, [](Op&) {});
     });
     return need;
 }
@@ -83,8 +66,7 @@ Need Studio::pieceNeed(const Piece& p) const {
 void Studio::refusePiece(const Piece& p, const Need& need) {
     std::string name = p.file;
     if (p.file == "tables") { for (const WaveSet& w : bnk.tables->sets) if (w.place == long(p.at)) { name = w.name; break; } }
-    else if (p.file.compare(0, 6, "cards/") == 0) name = p.file == pieces.nets[Pieces::VOX].file ? "VOX ML" :
-        p.file == pieces.nets[Pieces::MORPH].file ? "NEURAL 9 MORPH" : "THE SINGER";
+    else if (p.file.compare(0, 6, "cards/") == 0) name = p.file == pieces.nets[Pieces::VOX].file ? "VOX ML" : "THE SINGER";
     else for (const Sample& m : bnk.samples) if (m.at == long(p.at) && p.file == m.file()) { name = m.name; break; }
     pieces.refused.push_back({ p.file, p.at, p.bytes, need.bytes, name, lastTurn });
 }
@@ -105,20 +87,20 @@ void Studio::lookUp(Snapshot& s) {
         for (const auto& z : bnk.groups[size_t(g)].zones) for (const auto& c : z.cands) for (int k : c) own[size_t(k)].used = now;
     };
     for (size_t i = 0; i < own.size() && i < s.bank.samples.size(); ++i) own[i].used = std::max(own[i].used, s.bank.samples[i].used);
-    bool asked[Pieces::MORPH + 1] = {};
+    bool asked[Pieces::VOX + 1] = {};
     const auto net = [&](int k) {
         Pieces::Net& n = pieces.nets[k];
         n.used = now;
         if (k >= Pieces::VOX) {
             const auto& registry = pnet::registry();
-            if (n.refused || (k == Pieces::VOX ? registry.vox4().loaded : bool(registry.get(pnet::ROLE_MORPH)))) return;
+            if (n.refused || registry.vox4().loaded) return;
             if (readAsset) {
                 std::vector<uint8_t> bytes;
                 n.in = readAsset(n.file, bytes) && pnet::registry().loadCard(bytes.data(), bytes.size());
                 n.refused = !n.in;
             } else if (pieces.on) {
                 pieces.want(n.file, 0, 0, now);
-                if (!asked[k]) coming += netRoom(k == Pieces::VOX ? 3600 * heap::KB : 20992);
+                if (!asked[k]) coming += netRoom(3600 * heap::KB);
                 asked[k] = true;
             }
             return;
@@ -153,46 +135,21 @@ void Studio::lookUp(Snapshot& s) {
     // Silence only the dependent operator in this playback snapshot. The
     // document still has the original patch for a retry or a new session.
     const auto missing = [&](int k) { return pieces.on && pieces.nets[k].refused; };
-    const auto graph = [&](const auto& self, const inst::Instrument& inst, bool vox, Op& op) -> void {
-        for (const auto& zone : inst.zones) if (zone.inst) self(self, *zone.inst, vox, op);
-        for (const auto& part : inst.parts) if (part.kind == "ddsp") {
-            int a = 0, b = 0, pa = 0, pb = 56;
-            for (const auto& kv : part.set) {
-                const int v = int(std::lround(kv.second));
-                if (kv.first == "coreA") a = v;
-                if (kv.first == "coreB") b = v;
-                if (kv.first == "program") pa = v;
-                if (kv.first == "morphTarget") pb = v;
-            }
-            if (vox && (a == 7 || b == 7)) {
-                net(Pieces::VOX);
-                if (missing(Pieces::VOX)) op.type = OP_OFF;
-            }
-            if (port::DdspExciter::learned(a, pa) || port::DdspExciter::learned(b, pb)) {
-                net(Pieces::MORPH);
-                if (missing(Pieces::MORPH)) op.type = OP_OFF;
-            }
-        }
-    };
     eachPatch(s.song, [&](Patch& p) {
         patchSources(p, [&](int i) {
             if (size_t(i) < own.size()) own[size_t(i)].used = now;
-        }, use, [&](int cube) {
-            const auto& sets = s.bank.tables->sets;
-            if (!sets.empty()) sets[size_t(std::clamp(cube, 0, int(sets.size()) - 1))].ensure();
-        }, [&](Op& o, const inst::Instrument* instrument) {
+        }, use, [&](Op& o) {
             const bool vox = o.engine == SE_VOX_ML || std::count(std::begin(o.seng), std::end(o.seng), int(SE_VOX_ML)) > 0;
             if (o.type == OP_VOICE && vox) {
                 net(Pieces::VOX);
                 if (missing(Pieces::VOX)) o.type = OP_OFF;
             }
             if (isSinger(o) && missing(upperSinger(o))) o.type = OP_OFF;
-            if (instrument) graph(graph, *instrument, vox, o);
         });
     });
     // A failed card stays quiet until it leaves the song. Reselecting
     // it starts a fresh request, without a retry loop on each publish.
-    for (int k = 0; k <= Pieces::MORPH; ++k)
+    for (int k = 0; k <= Pieces::VOX; ++k)
         if (pieces.nets[k].used != now) pieces.nets[k].refused = false;
     for (const Sample& m : own) if (m.used >= now && m.lacks()) pieces.want(m.file(), size_t(m.at), m.storedBytes(), now);
     for (const WaveSet& w : bnk.tables->sets) if (w.used >= now && w.lacks()) pieces.want("tables", size_t(w.place), w.storedBytes(), now);
@@ -312,7 +269,7 @@ bool Studio::piecesDone() {
         if (!p.in) continue;
         if (p.part || p.part16) { any |= partCame(p, false); continue; } // (the song has the take already)
         any = true;
-        for (int k = 0; k <= Pieces::MORPH; ++k) if (p.file == pieces.nets[k].file) {
+        for (int k = 0; k <= Pieces::VOX; ++k) if (p.file == pieces.nets[k].file) {
             if (p.data.empty()) pieces.nets[k].in = false;
             else if (k >= Pieces::VOX) pieces.nets[k].in = pnet::registry().loadCard(p.data.data(), p.data.size());
             else {

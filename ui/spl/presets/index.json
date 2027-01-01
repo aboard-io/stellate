@@ -15,7 +15,12 @@
   "chip",
   "six-op",
   "four-op",
-  "built", "hands", "wild", "wild-joined", "touch", "registrations"
+  "built",
+  "hands",
+  "wild",
+  "wild-joined",
+  "touch",
+  "registrations"
  ],
  "kits": [
   "init",
@@ -44,16 +49,10 @@
  "ops": [
   "kinds"
  ],
- "programs": [
-  "programs"
- ],
  "gm": [
   "gm"
  ],
  "drones": [
   "drones"
- ],
- "recipes": [
-  "recipes"
  ]
 }

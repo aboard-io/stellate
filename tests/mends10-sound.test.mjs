@@ -61,14 +61,14 @@ test('18 all cards including alternate choir',()=>{
   const tr=solo(),p=patch('Bass, sung'); Object.assign(p.ops[0],{choir:2,members:[{sings:1,voice:2},{sings:1,voice:5}]});
   assert.deepEqual(M.trackSingers({...tr,sounds:[{patch:p}]}),[0,2,5]);
 });
-test('18 Neuron selection and MIDI agree',()=>{
+test('18 singer selection and MIDI agree',()=>{
   const o=solo().patch.ops[0];
   assert.equal(w.S88Settings.layer(o).says.singer.list.length,6);
   const knob=A.knobAt('tracks.0.patch.ops.0.singer');
   Doc.dispatch(knob.ops(1),{label:'MIDI'});
   assert.equal(M.song.tracks[0].patch.ops[0].breath,41);
 });
-test('18 picking a voice from the Neuron settings applies the resting air',()=>{
+test('18 picking a voice from the settings of a layer applies the resting air',()=>{
   const op=solo().patch.ops[0],path=['tracks',0,'patch','ops',0,'singer'];
   const h=(tag,attrs,...kids)=>({tag,...attrs,kids});
   const frame={S88:w.S88,S88Ops:O,S88App:A,S88C:C,S88L10n:w.S88L10n,
@@ -166,8 +166,7 @@ test('12 alternate sounds normalize both fields',()=>{
 });
 test('22 fitted patches decline graph commands',()=>{
   use(grand());
-  for(const id of ['sound.voice','sound.algo','neuron.route'])
-    assert.equal(C.when(id,{k:0,value:0,src:0,dst:1,amt:50,mode:1}),false,id);
+  assert.equal(C.when('sound.algo',{value:0}),false);
 });
 test('8 second play moves the same slider',()=>{
   const src=read('daw-tracks.js');

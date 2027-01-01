@@ -274,7 +274,7 @@ function boot(opts = {}) {
       roms ||= {
         program:await WebAssembly.compile(fs.readFileSync(path.resolve(process.env.S88_ENGINE_DIR || R,'s88engine.wasm'))),
         lib:bank('samples'), tables:bank('tables'),
-        cards:fs.readdirSync(R+'cards').filter((/** @type {string} */ f)=>/^(vox-ml|singer|player-|ddsp-).*\.bin$/.test(f))
+        cards:fs.readdirSync(R+'cards').filter((/** @type {string} */ f)=>/^(vox-ml|singer|player-).*\.bin$/.test(f))
           .map((/** @type {string} */ f)=>({name:f.slice(0,-4),buf:fs.readFileSync(R+'cards/'+f)}))
       };
       return global.S88Export.openEngine(global.S88Engine,roms,rate);

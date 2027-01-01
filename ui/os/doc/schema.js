@@ -251,9 +251,9 @@ function build(M) {
     materialOrigin: arr(num(0,100,0),0,16),
     materialMix: arr(num(0,1,0),0,16),
     materialCorners: arr(arr(num(0,100,0),19,19),0,4),
-    material: arr(num(0, 100, 0), 0, 22), // NEURON instrument Wavecube and shared resonator
-    n9Input: arr(arr(num(-100, 100, 0), 4, 4), 0, 4), // [source track, destination voice, mode, amount]
-    n9Mat: arr(arr(num(-100, 100, 0), 4, 4), 0, 12), // NEURON 12-point inter-voice patch matrix: [src, dst, mode, amt]
+    material: arr(num(0, 100, 0), 0, 22), // the cube of four operators and the body they share
+    trackIn: arr(arr(num(-100, 100, 0), 4, 4), 0, 4), // [source track, destination voice, mode, amount]
+    opLinks: arr(arr(num(-100, 100, 0), 4, 4), 0, 12), // how one operator moves another: [src, dst, mode, amt]
   });
   // the words (spec 21.x): w the syllable a note sings ("hal-" goes on into the next, "-" carries the vowel on, "_" a breath),
   // ph its own phonemes (ARPAbet), cl how many ms before the beat its consonants start (-1: as long as they are)
@@ -385,7 +385,6 @@ function build(M) {
     timeBase: oneOf(M.FREE_TIME_BASES || ['SECONDS', 'BEATS', 'SMPTE'], 'SECONDS'),
     fps: num(23.976, 60, 30), autoMode: oneOf(M.AUTO_MODES || ['READ', 'TOUCH', 'LATCH', 'WRITE'], 'READ'),
     freeClips: arr(S.freeClip, 0, 512),
-    vecOn: bit(0), vecX: num(0, 100, 50), vecY: num(0, 100, 50), vecOrbit: int(0, 3, 0),
     // a studio as this track's instrument (docs/STUDIO-INSTRUMENTS.md): which, its version, its name, what plays it, all it is
     host: nul(obj({ id: str(16, ''), v: int(1, 999, 1), name: str(24, ''), notes: oneOf(['KEYS', 'OWN'], 'KEYS') }, { open: true })),
     // the preset its instrument began from, and what its settings came to then (ui/os/core/rack-presets.js). The engine is not sent it
@@ -415,7 +414,7 @@ function build(M) {
   }, { req: ['name', 'mode', 'patterns'] });
   { const f = S.track.fields, uNode = f.units; if (uNode && uNode.t === 'obj' && uNode.each && uNode.each.t === 'obj') { const u = uNode.each.fields; for (const k of ['mode', 'patch', 'kit', 'sounds', 'shuffle', 'groove', 'human', 'dynamics', 'padMute', 'padSolo', 'div', 'lyric']) { const fk = f[k]; if (fk) u[k] = fk; } } }
   // ---- a bus (docs/machine/mixer.md): what tracks play into and send to, a strip of its own: effects, EQ, level, pan, sends, mute, solo
-  S.bus = obj({ room: bit(0), name: str(24, 'Bus'), color: str(12, 'TEAL'), level: num(0, 100, 100), vca: num(0, 200, 100), pan: num(-100, 100, 0), ...placement, out: int(0, maxB, 0), fbLoop: int(0, 100, 0), sends: arr(num(0, 100, 0), 0, maxB), sendPre: arr(bit(0), 0, maxB),
+  S.bus = obj({ room: bit(0), name: str(24, 'Bus'), color: str(12, 'TEAL'), level: num(0, 100, 100), vca: num(0, 200, 100), pan: num(-100, 100, 0), ...placement, out: int(0, maxB, 0), sends: arr(num(0, 100, 0), 0, maxB), sendPre: arr(bit(0), 0, maxB),
     mute: bit(0), solo: bit(0), joins, inserts: arr(insert, 0, WIDE), eq: eqS }, { req: ['name'] });
   // a track's padMute, padSolo: a DRUMS track's pads muted and soloed live (bit n: pad n; a solo plays only its pads)
   // a scene: which pattern each track plays (-1: it rests), and the pads it drops on each drum track (padMute); a section: a scene placed in the song for some bars
@@ -700,7 +699,7 @@ function build(M) {
         errs.push(path + ': unknown or incomplete instrument');
         return;
       }
-      if (['ops','algo','n9Mat','n9Input'].some(k => k in p)) errs.push(path + ': an instrument cannot also have an operator graph');
+      if (['ops','algo','opLinks','trackIn'].some(k => k in p)) errs.push(path + ': an instrument cannot also have an operator graph');
       for (const key of Object.keys(controls)) if (!Object.hasOwn(def.limits, key)) errs.push(path + ': unknown control ' + key);
       for (const key of Object.keys(def.limits)) {
         const bounds = def.limits[key];
@@ -948,7 +947,7 @@ function build(M) {
     return cur;
   };
   const familyError = 'Replace the sound to change instrument family.';
-  const legacyError = 'Neural and four-operator FM settings are read-only.';
+  const legacyError = 'The links, the shared body and the four-operator FM of a built-in sound are read-only.';
   // Only the retired settings are immutable. A filter, level or name is
   // still editable. Keep the fields together so two voices cannot be mixed.
   /** @typedef {Record<string,number|number[]|number[][]|undefined>} LegacySettings */
@@ -956,7 +955,7 @@ function build(M) {
   function legacy(p) {
     /** @type {LegacySettings} */
     const fields = {};
-    for (const key of ['n9Mat','n9Input','material','materialCorners','materialMix','materialOrigin','materialMode']) {
+    for (const key of ['opLinks','material','materialCorners','materialMix','materialOrigin','materialMode']) {
       const v = Reflect.get(p,key);
       if (v == null || (Array.isArray(v) && !v.length) || (key === 'materialMode' && !v)) continue;
       fields[key] = v;

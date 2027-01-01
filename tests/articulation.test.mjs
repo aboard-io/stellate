@@ -11,7 +11,7 @@ for(const f of ['os/core/spl.js','spl-bridge.js','model.js','model-tuning.js','m
   runInNewContext(read(f).toString(),{window,fetch,performance,structuredClone,TextEncoder,TextDecoder,console});
 const spl=window.S88SplBridge;
 await spl.ensureReady();
-const kit=window.S88ModelKit.build(spl.meta,spl.neural9Instrument);
+const kit=window.S88ModelKit.build(spl.meta,spl.physicalInstrument);
 const engine=require('../ui/s88engine.js'), wasmBinary=read('s88engine.wasm');
 let e=await engine({wasmBinary});
 e._s88_init(48000,128);

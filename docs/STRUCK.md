@@ -8,7 +8,7 @@ The STRUCK operator models the contact and vibration of 18 instruments. Choose a
 | Strings | HARPSICHORD, UPRIGHT, GRAND |
 | Bars, bells and other percussion | MARIMBA, VIBES, XYLOPHONE, GLOCK, CELESTA, CROTALES, CHIMES, MUSIC BOX, KALIMBA, STEEL PAN |
 
-The 22 December 2026 implementation used [StruckKeys.cpp](../src/stellate88/StruckKeys.cpp), `StruckKeys.h` and `StruckKeysTables.inc`. NEURON programs 171–173 and 181–182 share its tine, reed, electric clavichord, marimba and vibraphone voices.
+The 22 December 2026 implementation used [StruckKeys.cpp](../src/stellate88/StruckKeys.cpp), `StruckKeys.h` and `StruckKeysTables.inc`. Physical models 43–45 and 53–54 share its tine, reed, electric clavichord, marimba and vibraphone voices.
 
 **Check one fit.** The vibraphone example needs external reference recordings. The repository stores the fitted values in `tools/fit/struck/fitted/*.json`.
 
@@ -112,15 +112,15 @@ are marked with (`baseline.py`). Less is closer.
 
 | Instrument | Nearest sound before | Before | Now |
 |---|---|---|---|
-| Tine | the voice NEURON had | 10.7 | 6.0 |
-| Reed | the voice NEURON had | 10.2 | 6.6 |
+| Tine | the earlier voice | 10.7 | 6.0 |
+| Reed | the earlier voice | 10.2 | 6.6 |
 | Pluckreed | SAMPLED EP | 14.3 | 6.1 |
 | Harpsichord | HARPSICHORD (samples) | 7.7 | 6.7 |
 | Stage grand | MODEL GRAND | 9.6 | 6.8 |
 | Upright | MODEL GRAND | 9.9 | 9.5 |
 | Grand | MODEL GRAND | 8.8 | 7.3 |
-| Marimba | the voice NEURON had | 12.5 | 6.0 |
-| Vibraphone | the voice NEURON had | 12.4 | 6.2 |
+| Marimba | the earlier voice | 12.5 | 6.0 |
+| Vibraphone | the earlier voice | 12.4 | 6.2 |
 | Xylophone | XYLOPHONE | 14.2 | 7.1 |
 | Glockenspiel | TABLE BELLS | 19.1 | 8.8 |
 | Celesta | CELESTA | 10.6 | 7.4 |

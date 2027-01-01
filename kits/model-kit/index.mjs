@@ -51,8 +51,8 @@ export const RESONATORS = Object.freeze([
 
 /** @type {readonly string[]} */
 export const EXCITERS = Object.freeze([
-  'bow', 'ddsp', 'fold', 'folds', 'glottis', 'hammer', 'jet', 'jet.flute',
-  'lips', 'mallet', 'osc.blep', 'osc.fm', 'osc.noise', 'osc.supersaw',
+  'bow', 'fold', 'folds', 'glottis', 'hammer', 'jet', 'jet.flute',
+  'lips', 'mallet', 'osc.blep', 'osc.fm', 'osc.noise', 'osc.supersaw', 'physical',
   'plectrum', 'rattle', 'reed', 'slap', 'tangent', 'wind',
 ]);
 
@@ -476,7 +476,6 @@ function parseFittedModel(raw, path) {
   const bestVecRaw = f.get('bestVec');
   return {
     id: typeof f.get('id') === 'number' ? Number(f.get('id')) : 0,
-    prog: typeof f.get('prog') === 'number' ? Number(f.get('prog')) : 0,
     name: typeof f.get('name') === 'string' ? String(f.get('name')) : '',
     family: typeof f.get('family') === 'string' ? String(f.get('family')) : '',
     sample: typeof f.get('sample') === 'string' ? String(f.get('sample')) : '',

@@ -1909,30 +1909,6 @@ tide.use [value=TEXT]
 
 Another one to start from. Its bars, height and loudness stay.
 
-## vector.at
-
-```text
-vector.at x=NUMBER y=NUMBER
-```
-
-Where the point is between the four operators.
-
-## vector.on
-
-```text
-vector.on
-```
-
-Mix the four operators by a point between them.
-
-## vector.orbit
-
-```text
-vector.orbit value=NUMBER
-```
-
-The path the point goes round by itself. 0 is none.
-
 ## videosynth.keep
 
 ```text

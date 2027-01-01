@@ -258,9 +258,8 @@ A song has up to sixteen buses, in `song.buses` (`numBuses`, `M.MAX_BUSES`), and
 | `inserts`, `eq` | as a track | none |
 | `mute`, `solo` | 0 or 1 | 0 |
 | `vca` | 0 to 200 | 100 |
-| `fbLoop` | 0 to 100 | 0 |
 
-A bus runs its inserts, then its EQ, then its fader. It may play into any other bus and send to it, as long as the sound never comes back to where it was: the commands refuse what would close a circle, and the engine cuts one that a file has. `fbLoop` drives the signal an instrument hears when it takes a bus as its input. `vca` turns the tracks whose `vca` names the bus, wherever they play.
+A bus runs its inserts, then its EQ, then its fader. It may play into any other bus and send to it, as long as the sound never comes back to where it was: the commands refuse what would close a circle, and the engine cuts one that a file has. `vca` turns the tracks whose `vca` names the bus, wherever they play.
 
 A bus costs memory only when the song has it: its blocks of sound are made when the song is loaded or the bus is added, off the audio thread, and its effects cost what they cost on a track.
 
@@ -278,7 +277,7 @@ insert.keyHp bus=0 slot=0 value=20
 
 The bass goes through a bus whose LIMITLAB ducks when the drums play. Removing a bus sends its tracks to the master and closes what was sent to it, `bus.move` puts it in another place, and all that names a bus (outputs, sends, automation, MIDI controllers, the tape Table) follows.
 
-The commands start with `bus.`: `add`, `remove`, `move`, `rename`, `color`, `level`, `pan`, `mute`, `solo`, `out`, `send`, `sendPre`, `eq`, `eqOn`, `vca`, `fbLoop`, `studio` and `drums`.
+The commands start with `bus.`: `add`, `remove`, `move`, `rename`, `color`, `level`, `pan`, `mute`, `solo`, `out`, `send`, `sendPre`, `eq`, `eqOn`, `vca`, `studio` and `drums`.
 
 A rack on a track has up to four more outputs, AUX OUT, and `auxOut` on the track says where each goes: 0 the rack's main output, 1 to 16 a bus. An output that goes to a bus has the track's high-pass, converter, preset gain, mute and solo, and none of its inserts, EQ, fader, pan or sends. `track.auxOut track=1 output=0 value=1` sends the first output of track 1 to the first bus, and a value one past the last bus makes a bus. A bus's solo keeps what goes into it. [The cabinets](../RACKS.md#other-outputs) has the rest.
 

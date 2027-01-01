@@ -70,7 +70,7 @@ import {resolve} from 'node:path';
  * @typedef {{
  *   encodeSongUrl(song: object): Promise<{ chars: number; hash: string }>;
  *   decodeSongHash(hash: string): Promise<{ tracks: unknown }>;
- * }} SfzTestN9PackApi
+ * }} SfzTestPackApi
  */
 
 /** @param {unknown} v @returns {v is SfzTestWasmFactory} */
@@ -87,8 +87,8 @@ const isPng = v => typeof v === 'object' && v !== null && 'wav' in v;
 const isZip = v => typeof v === 'object' && v !== null && 'write' in v;
 /** @param {unknown} v @returns {v is SfzTestLibApi} */
 const isLib = v => typeof v === 'object' && v !== null && 'songFromPNG' in v;
-/** @param {unknown} v @returns {v is SfzTestN9PackApi} */
-const isN9 = v => typeof v === 'object' && v !== null && 'encodeSongUrl' in v;
+/** @param {unknown} v @returns {v is SfzTestPackApi} */
+const isPack = v => typeof v === 'object' && v !== null && 'encodeSongUrl' in v;
 
 const require=createRequire(import.meta.url);
 Reflect.set(globalThis,'window',globalThis);
@@ -852,16 +852,16 @@ assert(block(m._s88_out_left())>.01);
 near(block(m._s88_out_right())/block(m._s88_out_left()),.25,.001);
 console.log('Isolated preview and PNG remap passed');
 // The same compact map crosses the link with its own recordings.
-require('../ui/n9-pack.js');
-const rawN9 = Reflect.get(globalThis,'S88N9Pack'); assert.ok(isN9(rawN9)); const N9 = rawN9;
+require('../ui/song-pack.js');
+const rawPack = Reflect.get(globalThis,'S88SongPack'); assert.ok(isPack(rawPack)); const Pack = rawPack;
 M.samples[901]={user:true,name:'Left',rate,data:left};
 M.samples[902]={user:true,name:'Right',rate,data:right};
 const linkSource={v:5,tracks:[{patch:{ops:[],sampler:{regions:many.concat(many.slice(0,2338)).map((r,i)=>({
   ...r,sample:901,right:902,region_label:'R'+i,...(i%127===0?{pan:10}:{})
 }))}}}]};
-const encoded=await N9.encodeSongUrl(L.linkSong(linkSource));
+const encoded=await Pack.encodeSongUrl(L.linkSong(linkSource));
 assert(encoded.chars<60000,String(encoded.chars));
-const decoded=await N9.decodeSongHash(encoded.hash);
+const decoded=await Pack.decodeSongHash(encoded.hash);
 assert.deepEqual(decoded.tracks,linkSource.tracks);
 const remapped=await L.songFromLink(decoded);
 const linked=remapped.tracks[0]?.patch.sampler.regions.at(-1);

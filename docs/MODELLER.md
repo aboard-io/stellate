@@ -1,6 +1,6 @@
 # The modeller, rebuilt
 
-The brief on 22 December 2026 was to rebuild the modeller and NEURON before adding more instruments. The goal was to let a fitted instrument share forces and signals with another model.
+The brief on 22 December 2026 was to rebuild the modeller and the patch of operators before adding more instruments. The goal was to let a fitted instrument share forces and signals with another model.
 
 Sections 1–6 describe the design. Section 7 sets the acceptance tests. Compare those goals with the implementation report in section 9, which records the results and remaining gaps on that date.
 
@@ -17,7 +17,7 @@ At the start of the redesign, the fitted instruments and BUILT solved different 
 | Input while sounding | one number a sample (`Tick(mem, pm)`), and `Ctl` once a block | one number for modulation, one for excitation |
 | Memory | 4,096 floats and 2,048 bytes, the same for all | a pool built when the song loads |
 
-NEURON joins four operators with a matrix of six modes. Every one is a one-way signal, one sample late. So nothing an operator does can push back on another, which is what makes a reed play a pipe or a string shake a bridge.
+A patch joins four operators with a matrix of six modes. Every one is a one-way signal, one sample late. So nothing an operator does can push back on another, which is what makes a reed play a pipe or a string shake a bridge.
 
 Three more limits:
 
@@ -51,7 +51,7 @@ A legato note takes over its player. A new note on a free player starts from res
 
 A player turns notes, velocity, MPE, lanes and phrase marks into movements over time: bow speed and force, breath, lip, tongue, hand. It is a part like any other, so its movements can be modulated, recorded, drawn, or learned from measured playing. The engine stream turns MIDI and MPE into one value set for each note (`bend`, `press`, `slide`, `lift`, and their rate of change). The player reads that and nothing below it.
 
-## 5. NEURON
+## 5. The patch
 
 - **Any model in any slot**, with all its inputs as destinations.
 - **Two kinds of cable.** A signal, as now, from any output to any input. A joint, which is two-way and solved within the sample, between two ports.
@@ -60,12 +60,12 @@ A player turns notes, velocity, MPE, lanes and phrase marks into movements over 
 - **Everything can move during a note**, including size, material and shape. When a stored length or stiffness changes, the energy is accounted for, so growing a body cannot make it louder for nothing.
 - One new format for patches and codes. The shipped presets, songs and demos are converted to it once, and the old readers are deleted.
 
-### NEURON keeps changing
+### A patch keeps changing
 
 The proposal called for crossfades as connections or models changed during a held note. The old editor has since been retired. These were the design ideas.
 
-1. **A cube of patches.** Eight corners, each a whole NEURON patch. The place in the cube is the sound, a path through it is a performance, and an MPE finger moves its own note through it.
-2. **A rack in a slot, and NEURON as a module.** Either can hold the other, to a set depth.
+1. **A cube of patches.** Eight corners, each a whole patch. The place in the cube is the sound, a path through it is a performance, and an MPE finger moves its own note through it.
+2. **A rack in a slot, and a patch as a module.** Either can hold the other, to a set depth.
 3. **A cube as a body.** X is size, Y is material, Z is shape. A cello becomes a bell becomes a room while it is bowed.
 4. **A patch that listens.** Another track, a kick or a voice sets where the patch is. The bass moves toward metal when the snare hits.
 5. **Growth.** From one patch, make eight neighbors to hear, keep one, and go again. The kept ones are the corners of a cube.
@@ -84,7 +84,7 @@ The proposal called for crossfades as connections or models changed during a hel
 ## 7. Done when these work
 
 1. Every shipped preset, song and demo plays on the new modeller: in tune, at its level, not silent. A changed sound is measured against its recording, where there is one, and is no further from it.
-2. A new model can be added in one file and a line in a list, and appears in the editor, SPL, NEURON and the fitter.
+2. A new model can be added in one file and a line in a list, and appears in the editor, SPL and the fitter.
 3. A reed plays a fitted cello string, two-way, in tune over two octaves.
 4. A shout drives a piano's open strings, shared by all voices, and costs one set of strings.
 5. A drum's shell grows to twice its size within a note, with no jump and no gained energy.

@@ -545,7 +545,7 @@ static void articulate(kind::Ctl& c, const Op& o, const float* lanes) {
 ExprValues Engine::expression(const Voice& v) const { return noteValues(v); }
 
 // what a patch of units may hear besides the note (Graph.h): the instrument's knobs, and the track named in
-// Neural 9's inputs, as it was mixed a block ago, before its fader and its mute (TRACK IN)
+// another track, as it was mixed a block ago, before its fader and its mute (TRACK IN)
 void Engine::tell(kind::Ctl& c, const Op& o, const Voice& v) const {
     c.x = expression(v);
     if (sharedReed(o) && v.t >= 0 && v.t < numTracks) {
@@ -559,8 +559,8 @@ void Engine::tell(kind::Ctl& c, const Op& o, const Voice& v) const {
     const int i = int(c.now - sampleClock);
     c.wide = kind::ownsEnvelope(o.type) && (o.env.over || o.env.m.n > 0);
     const Patch& p = patchOf(v); c.rack = (v.fresh || o.type == OP_BUILT) ? p.rack : v.rackNow;
-    int from = -1; for (size_t k = 0; k < size_t(numOps); ++k) if (&p.ops[k] == &o) { from = p.n9Input[k].track; c.look = looksAt(v, int(k)); }
-    if (o.type == OP_NET && from >= 0 && i >= 0 && i + 16 <= tapFrames) c.side = &subTapBuf[(size_t(numBuses) + size_t(from)) * size_t(maxBlock) + size_t(i)];
+    int from = -1; for (size_t k = 0; k < size_t(numOps); ++k) if (&p.ops[k] == &o) { from = p.trackIn[k].track; c.look = looksAt(v, int(k)); }
+    if (o.type == OP_NET && from >= 0 && i >= 0 && i + 16 <= tapFrames) c.side = &subTapBuf[size_t(from) * size_t(maxBlock) + size_t(i)];
 }
 
 // ---- a rack's lamps (RackLook.h) follow one voice of its track: the newest whose key is down, else the newest there is

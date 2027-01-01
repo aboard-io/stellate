@@ -1157,7 +1157,7 @@ interface S88RackNetApi {
   split(g: MicroGraph): { graph: MicroGraph; cables: any[]; error: string };
   /** the two parts of a rack: a note's, and its own, which always runs */
   parts(g: MicroGraph): { voice: any; own: any; error: string };
-  /** a design as a NEURON patch, or a cube of eight; null where it cannot be one */
+  /** a design as a patch of operators, or a cube of eight; null where it cannot be one */
   netOf(e: any, o?: { scale?: any; key?: number; effect?: boolean }): any;
   config(e: any, o?: { scale?: any; key?: number; effect?: boolean }): any;
   /** why the engine cannot hold what a design is played as, or '' */

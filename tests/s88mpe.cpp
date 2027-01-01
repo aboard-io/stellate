@@ -1,5 +1,5 @@
 // Per-note expression (src/stellate88/Mpe.h): MPE in through its zones, played, routed and recorded; a note's curves
-// played back; Neural 9's patch matrix as destinations. The MIDI here is made up: no controller has been played.
+// played back; the links between operators as destinations. The MIDI here is made up: no controller has been played.
 #include "../src/stellate88/Dests.h"
 #include "../src/stellate88/Studio.h"
 #include <algorithm>
@@ -228,7 +228,7 @@ int main() {
         q.send({ cc(1, 74, 0) }); q.run(100);
         check(std::fabs(a / rest - 1) < 0.02 && at(q.out, hz(60)) < 0.02 * a, "without a zone SLIDE is the channel's CC 74, at rest until one comes");
     }
-    // ---------------------------------------------------------------- CUBE X, Y, Z and the Neural 9 matrix
+    // ---------------------------------------------------------------- CUBE X, Y, Z and the links between operators
     {
         const auto moved = [&](const std::string& p, std::initializer_list<MidiEvent> m) {
             Rig a(song(p), true), b(song(p), true);
@@ -249,7 +249,7 @@ int main() {
         check(x > 0.05 && y > 0.05 && z > 0.05, "bend moves its X, slide its Y, pressure its Z (" + f2(x) + ", " + f2(y) + ", " + f2(z) + ")");
         const std::string two = "{\"type\":\"OSC\",\"wave\":0,\"level\":80,\"env\":{\"a\":1,\"d\":100,\"s\":100,\"r\":100}},{\"type\":\"OSC\",\"wave\":0,\"level\":80,\"ratio\":2,\"env\":{\"a\":1,\"d\":100,\"s\":100,\"r\":100}}";
         const std::string route = "{\"src\":15,\"dst\":\"OP A FROM B\",\"amt\":100}";
-        const double open = moved(patch(two, route, ",\"n9Mat\":[[1,0,1,0]]"), { press(2, 127) });
+        const double open = moved(patch(two, route, ",\"opLinks\":[[1,0,1,0]]"), { press(2, 127) });
         const double none = moved(patch(two, route), { press(2, 127) });
         check(open > 0.05 && none == 0, "the matrix: pressure opens B into A, from nothing (" + f2(open) + "); without the connection it does nothing");
         // The current Touch bank. Touch matrix and Touch coupled are legacy

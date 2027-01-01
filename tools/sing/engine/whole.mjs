@@ -10,7 +10,7 @@ import { start, wav } from './hear.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../../..'), read = f => JSON.parse(readFileSync(f, 'utf8'));
 const [what, name, out, ...rest] = process.argv.slice(2);
-const cards = ['singer-soprano', 'singer-mezzo-soprano', 'singer-contralto', 'singer-tenor', 'singer-baritone', 'singer-bass', 'vox-ml', 'gm', 'archive', 'neural9-morph'];
+const cards = ['singer-soprano', 'singer-mezzo-soprano', 'singer-contralto', 'singer-tenor', 'singer-baritone', 'singer-bass', 'vox-ml', 'gm', 'archive'];
 
 /** a song's script, or a genre at seed 88, with SUNG switched to her (ui/model.js M.SUNG) and SMART MIX at work */
 async function make(of, before) {

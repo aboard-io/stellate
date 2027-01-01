@@ -230,8 +230,6 @@ Table: Controls of VOICE
 | **VOWEL** | -1 to 1 | **VOICE** operator | Moves **VOWEL**. |
 | **VOICE PAN** | -1 to 1 |  | Moves **VOICE PAN**. |
 | **VOICE VOLUME** | 0 to 2 |  | Moves **VOICE VOLUME**. |
-| **VEC X** | -100 to 100 |  | Moves **VEC X**. |
-| **VEC Y** | -100 to 100 |  | Moves **VEC Y**. |
 | **GLIDE** | 0 to 5000 | **GLIDE** operator | Moves **GLIDE**. |
 | **WIDTH** | 0 to 100 | **UNISON** operator | Moves **WIDTH**. |
 | **ACCENT** | 0 to 100 | **ACCENT** operator | Moves **ACCENT**. |

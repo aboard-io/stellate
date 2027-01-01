@@ -1,6 +1,6 @@
-# NEURON model kit
+# Model kit
 
-Use [ModelKit](../kits/model-kit/SKILL.md) to construct an instrument graph in JavaScript and export it to SPL. NEURON is the older name for the voice system. Use Model Lab to edit a model.
+Use [ModelKit](../kits/model-kit/SKILL.md) to construct an instrument graph in JavaScript and export it to SPL. Use Model Lab to edit a model.
 
 For playing technique, see [Modeling the player](PLAYER.md). For measurements, compare the generated [fit report](MODELING_REPORT.md) with the [General MIDI audit](GM-MODELS.md). Each describes the particular models and engine build tested at the time.
 
@@ -20,7 +20,7 @@ To add an assembly, define its parts, couplings and exposed controls in `ui/mode
 ```sh
 cmake --build build --target s88instrumenttune
 node tools/model_lab/tune_graphs.mjs build/s88instrumenttune
-node tests/neural9.test.mjs
+node tests/operator-links.test.mjs
 ```
 
 The tuner measures which keys speak. The current bass clarinet starts at MIDI 47, flute spans 41–79 and timpani spans 44–68. The Great organ puts 16′, 8′, 4′ and 2′ ranks on A–D. Their respective calibrated MIDI ranges before transposition are 47–61, 44–79, 46–78 and 48–80. Use the four Level controls to mix the ranks. These graphs still need listening tests and calibration across registers and playing pressures.
@@ -45,7 +45,7 @@ Related research includes [DAFx on modal identification of percussive sounds](ht
 
 The Material engine blends four models and couples them to a shared resonator. To hear how coupling changes the sound, start with the direct mix and increase **Body depth** while holding a note.
 
-The horizontal and vertical axes use NEURON's smoothed equal-power weights. The bottom row is A and B. The top row is C and D. The patch coordinates take precedence over the track vector pad while Material is on. Vector X and Y modulation still applies. The factory patch uses a piano, bell, cello and alto voice. Starting levels were balanced at MIDI 60, velocity 100. Contact levels will vary with pitch, articulation and model.
+The horizontal and vertical axes use smoothed equal-power weights. The bottom row is A and B. The top row is C and D. The factory patch uses a piano, bell, cello and alto voice. Starting levels were balanced at MIDI 60, velocity 100. Contact levels will vary with pitch, articulation and model.
 
 **Body depth** moves from the direct mix to a shared eight-mode resonator with a small direct component. The three selectors choose the drive envelope, modal ratios and output filtering. The sixteen controls affect the shared body, so set depth above zero to hear them. Coupling scatters energy between modes. Sympathy separates the contact positions. The reaction at each contact drives available solver inputs. String delays, vocal tracts, pressure-driven winds, mallet and reed networks, and modal instruments respond to motion. Piano and guitar accumulate forces into their first six free modes, heard after the buffered samples finish. Fitted programs use their existing excitation handling, which can include direct signal mixing. Sources without an excitation input drive the body in one direction. The shared resonator approximates physical responses. It does not solve the complete geometry of every object.
 
@@ -53,7 +53,7 @@ The horizontal and vertical axes use NEURON's smoothed equal-power weights. The 
 
 The original fitting experiment used isolated recordings with known pitches and velocities. It reserved check notes before model selection, level estimation and parameter search.
 
-For each note it measured normalized energy and autocorrelation in several windows over the strongest channel, starting at onset and covering about half a second. A 128 × 128 WebGL 2 grid predicted a blend across training notes. A CPU fallback evaluated the same quadratic estimate. NEURON rendered candidates again and refined a subset of body parameters in WASM. The fit used the supplied velocities without learning a new velocity curve.
+For each note it measured normalized energy and autocorrelation in several windows over the strongest channel, starting at onset and covering about half a second. A 128 × 128 WebGL 2 grid predicted a blend across training notes. A CPU fallback evaluated the same quadratic estimate. The engine rendered candidates again and refined a subset of body parameters in WASM. The fit used the supplied velocities without learning a new velocity curve.
 
 The comparison used loudness-matched excerpts of the reference, corner A alone and the fitted blend. A lower root mean square feature error on check notes indicates a closer match under that measure. A listening test may give a different result.
 
@@ -153,7 +153,7 @@ A lane affects every compatible voice on the track, including kit pads. Use sepa
 | Hand drums | Set Strike and Contact point at impact. Raise Head pressure while a bayan rings. Draw Roll to repeat strikes. | Contact weights the membrane modes. Pressure retunes their ongoing motion. Damping shortens their decay. |
 | Shaker and tambourine | Set Strike at onset and sustain Shake for a stream of collisions. | Energy feeds discrete impacts into the resonances. Damping changes how long they ring. |
 
-The strings, free reeds and percussion use the same damped resonator implementation in `AcousticMode.h`. The double reeds share the cone, tract and bell solver in `Reed.cpp`. NEURON excitation and Material feedback feed the new solvers directly. The family profiles are estimates. The double-reed pitch corrections use isolated engine measurements, independent of any recorded timbre fit.
+The strings, free reeds and percussion use the same damped resonator implementation in `AcousticMode.h`. The double reeds share the cone, tract and bell solver in `Reed.cpp`. Links between operators and Material feedback feed the new solvers directly. The family profiles are estimates. The double-reed pitch corrections use isolated engine measurements, independent of any recorded timbre fit.
 
 ### Material operations
 

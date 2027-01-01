@@ -16,7 +16,7 @@ S88Engine.of = (program, o) => program instanceof WebAssembly.Module
 //   open({ lib, tables, cards })     an engine given all a page has, where files can be read at once (a worker, node, the bytes in
 //                                    hand): its read. Each file: { json, buf or blob, at?, bytes? }, a card's name too
 S88Engine.pieces = m => {
-  const NETS = /^(singer-[a-z-]+|vox-ml|neural9-morph)$/;
+  const NETS = /^(singer-[a-z-]+|vox-ml)$/;
   const source = (r, wav) => {
     const all = r.buf && new Uint8Array(r.buf), size = all ? all.length : r.blob.size;
     const bytes = (at, n) => all ? all.subarray(at, at + n) : new Uint8Array(new FileReaderSync().readAsArrayBuffer(r.blob.slice(at, at + n)));
@@ -79,7 +79,7 @@ S88Engine.pieces = m => {
           // An explicit set of singers may omit a range for a SUNG render.
           const selected = file.startsWith('cards/singer-') && cards.some(c => c.name.startsWith('singer-'));
           files[file] = (!selected && local(file)) || fetched(file);
-          if (!files[file] && /^cards\/(neural9-morph|vox-ml)\.bin$/.test(file)) throw Error('Missing sound card ' + file);
+          if (!files[file] && /^cards\/vox-ml\.bin$/.test(file)) throw Error('Missing sound card ' + file);
         }
         return files[file] && files[file].read(at, n || files[file].bytes);
       };

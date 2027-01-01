@@ -21,7 +21,7 @@ export const STUDIO_KINDS = deepFreeze([
   { id: 'drum_grid', name: 'Drum Grid', about: 'Step sequencer and pad grid for drum kits and machines.' },
   { id: 'score', name: 'Score', about: 'Engraved multi-staff notation with Score Player marks and ABC.' },
   { id: 'mixer', name: 'Mixer', about: 'Channel strips, EQ, sends, buses, VCA groups, and master meter.' },
-  { id: 'quartet', name: 'Quartet', about: '4-instrument meta-instrument blender pad and slot editor (replaces Neuron).' },
+  { id: 'quartet', name: 'Quartet', about: '4-instrument meta-instrument blender pad and slot editor.' },
   { id: 'modular_rack', name: 'Modular Rack', about: 'Patchable modular synth rack with cables and classic cabinets.' },
   { id: 'model_workshop', name: 'Model Workshop', about: 'BUILT physical model graph editor (exciters, resonators, radiators).' },
   { id: 'chords', name: 'Chords & Fifths', about: 'Circle of Fifths, progression lane, and voice-leading matrix.' },

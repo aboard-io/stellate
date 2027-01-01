@@ -64,7 +64,7 @@ end
 
 Limits: **max 32 parts**, **max 7 controls**, control names **1–8 chars**, tips **<= 79 chars**, `exp` curves need `lo > 0, hi > 0`.
 - **Resonators:** `bar`, `board`, `bolt`, `bore`, `bus`, `drum`, `duct`, `pipe`, `plate`, `plate.free`, `slide`, `string.bridged`, `string.modes`, `string.pickup`, `string.prepared`, `string.tangent`, `string.wave`, `tract`, `tube`
-- **Exciters:** `bow`, `ddsp`, `fold`, `folds`, `glottis`, `hammer`, `jet`, `jet.flute`, `lips`, `mallet`, `osc.blep`, `osc.fm`, `osc.noise`, `osc.supersaw`, `plectrum`, `rattle`, `reed`, `slap`, `tangent`, `wind`
+- **Exciters:** `bow`, `fold`, `folds`, `glottis`, `hammer`, `jet`, `jet.flute`, `lips`, `mallet`, `osc.blep`, `osc.fm`, `osc.noise`, `osc.supersaw`, `physical`, `plectrum`, `rattle`, `reed`, `slap`, `tangent`, `wind`
 - **Radiators:** `air`, `bell`, `body`, `chorus.ens`, `filter.ladder`, `filter.svf`, `none`, `pickup`, `room`, `shaper.fold`
 
 ```spl

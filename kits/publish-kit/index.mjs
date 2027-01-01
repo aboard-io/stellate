@@ -1,4 +1,4 @@
-import '../../ui/n9-pack.js';
+import '../../ui/song-pack.js';
 import '../../ui/os/doc/midi-file.js';
 import '../../ui/export-core.js';
 import {
@@ -48,13 +48,13 @@ export const studioLink = async function (song, base = '/daw/') {
   assertObject(song, 'song', 'Song');
   assertDenseArray(song.tracks, 'tracks', 'Tracks');
   assertNonEmptyString(base, 'base', 'Studio address');
-  return base.split('#')[0] + (await Reflect.get(globalThis, 'S88N9Pack').encodeSongUrl(song, '')).hash;
+  return base.split('#')[0] + (await Reflect.get(globalThis, 'S88SongPack').encodeSongUrl(song, '')).hash;
 };
 /** @type {typeof import('./index.d.ts').readSong} */
 export const readSong = async function (link) {
   assertNonEmptyString(link, 'link', 'Song link');
   try {
-    const song = await Reflect.get(globalThis, 'S88N9Pack').decodeSongHash(link.slice(link.indexOf('#')));
+    const song = await Reflect.get(globalThis, 'S88SongPack').decodeSongHash(link.slice(link.indexOf('#')));
     if (!Array.isArray(song?.tracks)) throw new Error('Missing tracks');
     return song;
   } catch (cause) {

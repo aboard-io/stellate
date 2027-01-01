@@ -170,10 +170,6 @@ enum MixField : int {
     MIX_TRK_SOLO,
     MIX_TRK_PHASE,
     MIX_TRK_SEND,
-    MIX_TRK_VEC_ON,
-    MIX_TRK_VEC_X,
-    MIX_TRK_VEC_Y,
-    MIX_TRK_VEC_ORBIT,
     MIX_TRK_EQ,      // c: 0=on, 1=low, 2=lowF, 3=mid, 4=midF, 5=midQ, 6=high, 7=highF, 8=cut, 9=mid2, 10=mid2F, 11=mid2Q, 12=top
     MIX_TRK_INS_MIX, // c: insert idx
     MIX_TRK_INS_ON,  // c: insert idx
@@ -181,7 +177,6 @@ enum MixField : int {
     MIX_BUS_LEVEL,
     MIX_BUS_PAN,
     MIX_BUS_VCA,
-    MIX_BUS_FBLOOP,
     MIX_BUS_MUTE,
     MIX_BUS_SOLO,
     MIX_BUS_SEND,
@@ -854,7 +849,7 @@ private:
     bool voiceControl(Voice& v, int i, VoiceBlock& b);       // Synth.cpp: a control block (false: the voice ended)
     void hardRestart(int t, int lay = -1); // (lay: a MANGLE operator's layer's voices, docs 30)                                // a driver's hard restart: the track's held notes let go fast (section 24)
     float renderScalar(Voice& v, const VoiceBlock& b, int i, float* place = nullptr);
-    struct Neural9 {
+    struct Together { // up to four voices of one sound, side by side (VoiceSimd.cpp)
         Engine& engine;
         float renderGroup(Voice* const* vs, int nv, int i0, int i1);
     };
@@ -1144,10 +1139,7 @@ private:
     // ---- the Loss Studio's loops' inserts (LossInserts.h): run over each generation as it is copied
     LossInserts lossChain[numLoops];
     int tapFrames = 0; // Valid extent of the previous mix block
-    std::vector<float> subTapBuf;              // (numBuses + numTracks) * maxBlock: post-EQ mono audio tap feeding Neural9 busIn
-    std::vector<float> busChBuf;               // numTracks * 2048: shared track-bus stereo EnsembleChorus ring for BFX tracks
-    int busChWp[numTracks] = {};
-    double busChPh[numTracks][3] = {};
+    std::vector<float> subTapBuf;              // numTracks * maxBlock: each track in mono, for what listens to it (TRACK IN)
     // pads 9 to 16 of a track whose kit has them: made off the audio thread for a song whose kit does
     // (setSnapshot), so a song of 8 pads has neither their memory nor their time
     Part<PadMore> padMore[numTracks];

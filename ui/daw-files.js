@@ -1,6 +1,6 @@
 // SONGS IN AND OUT, for the plane's song menu (ui/daw.js songMenu): new, open, keep, and give away. A song goes as a picture of a
 // floppy disk, which has the whole song in it with its recordings (ui/os/core/png.js), or as a link, which has the song in its
-// address (ui/n9-pack.js). A file dropped on the page opens too. A sound file goes where it is dropped: a recording on the bar
+// address (ui/song-pack.js). A file dropped on the page opens too. A sound file goes where it is dropped: a recording on the bar
 // under the pointer, a pad's sample, a sound's own; while it is held over the page a mark says which. Defines window.S88DawFiles:
 //   items(g, el)       the menu's rows
 //   open(g, file)      a file as the song: a disk picture, a song file or a song in SPL. A sound file is a recording at the start
@@ -189,13 +189,13 @@ const saveAs = (g, el) => M.refusedSong !== undefined ? original(g) : g.ask(el, 
   return keepIt(g, true);
 }, 20);
 const copyText = async s => { try { await navigator.clipboard.writeText(s); return true; } catch (e) { const t = document.createElement('textarea'); t.value = s; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok; } };
-const share = async g => { await need('n9-pack.js'); try { const r = await window.S88N9Pack.encodeSongUrl(L.linkSong(window.S88Doc.own())); if (r.url.length > 60000) return g.say(L.hasMappedSamples(M.song)?msg('files-link-no-sampler'):msg('files-this-song-is-too-long-for')); g.say(await copyText(r.url) ? msg('files-link-copied', { audio: M.song.tracks.some(t => t.mode === 4 && t.clips?.length) ? 'yes' : 'no' }) : msg('files-the-link-could-not-be-copied')); } catch (e) { g.say(msg('files-this-song-won-t-go-in', { error: e.message })); } };
+const share = async g => { await need('song-pack.js'); try { const r = await window.S88SongPack.encodeSongUrl(L.linkSong(window.S88Doc.own())); if (r.url.length > 60000) return g.say(L.hasMappedSamples(M.song)?msg('files-link-no-sampler'):msg('files-this-song-is-too-long-for')); g.say(await copyText(r.url) ? msg('files-link-copied', { audio: M.song.tracks.some(t => t.mode === 4 && t.clips?.length) ? 'yes' : 'no' }) : msg('files-the-link-could-not-be-copied')); } catch (e) { g.say(msg('files-this-song-won-t-go-in', { error: e.message })); } };
 async function link(g, hash) {
-  if (!/^#[sp]=/.test(hash || '')) return false; await need('n9-pack.js'); const N = window.S88N9Pack;
+  if (!/^#[sp]=/.test(hash || '')) return false; await need('song-pack.js'); const N = window.S88SongPack;
   try {
     if (hash.startsWith('#s=')) { const s = await N.decodeSongHash(hash); if (!s || !Array.isArray(s.tracks)) throw new Error(); put(g, await L.songFromLink(s)); return true; }
     const p = N.decodePresetHash(hash); if (!p || !p.patch) throw new Error(); const t = Math.max(0, M.song.tracks[g.U.t].mode < 3 ? g.U.t : M.song.tracks.findIndex(x => x.mode < 3));
-    const tr = M.song.tracks[t], ops = [O.replaceSound(['tracks', t, 'patch'], p.patch), ...(tr?.host ? [O.set(['tracks', t, 'host'], null)] : []), O.set(['tracks', t, 'vecOn'], p.vecOn ? 1 : 0), ...['vecX', 'vecY', 'vecOrbit'].map(k => O.set(['tracks', t, k], p[k]))];
+    const tr = M.song.tracks[t], ops = [O.replaceSound(['tracks', t, 'patch'], p.patch), ...(tr?.host ? [O.set(['tracks', t, 'host'], null)] : [])];
     if (g.edit(ops, 'OPEN A SOUND')) g.say(msg('files-is-on', { name: g.nice(p.name), track: g.nice(tr?.name || '') })); return true;
   } catch (e) { g.say(e instanceof Error && e.message === M.earlySong ? M.earlySong : msg('files-that-link-has-no-song-in')); return true; }
 }

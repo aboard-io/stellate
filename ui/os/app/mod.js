@@ -42,7 +42,7 @@ const freeSlot = A.freeModSlot = (/** @type {CommandCtx} */ c) => { const mod = 
 
 // the four LFOs as sources, the note length one runs at until it is told (1/4), and the axes of a cube
 const LFO_SRC = [2, 3, 12, 13], LFO_DIV = 9, AXES3 = ['X', 'Y', 'Z'];
-/** the destination that moves one axis of operator K's cube: a TABLE's own; a NEURON keeps X, Y and Z in others @type {(op: Partial<Operator> | null | undefined, k: number, axis: string) => string} */
+/** the destination that moves one axis of operator K's cube: a TABLE's own; a built instrument's are its second and third knobs and its DAMP @type {(op: Partial<Operator> | null | undefined, k: number, axis: string) => string} */
 A.cubeDest = (op, k, axis) => 'OP ' + OPN[clamp(Math.round(k || 0), 0, 3)] + ' ' + (op && op.type === 'TABLE' ? 'TABLE ' + axis : axis === 'X' ? 'TABLE Y' : axis === 'Y' ? 'TABLE Z' : 'DAMP');
 /** what sweeps each axis of operator K's cube now @param {CommandCtx} c @param {number} k */
 const swept = (c, k) => AXES3.map(x => { const d = A.cubeDest(A.soundOp(c, k), k, x); return (patchOf(c).mod || []).some(m => !!m && m.amt !== 0 && dstId(m) === d); });
@@ -168,7 +168,7 @@ C.defs('mod', [
   // joining the two takes the amount, else the first free one. One op, one undo step
   // CLEAR: a zero removes only this pair.
   // ONE: the only route to that destination, whatever moved it before, and an amount of 0 takes it out. LFO: what its LFO is to be
-  // where it has none, or was not used; it is turned up if it was at 0. A route to the VECTOR turns the VECTOR on
+  // where it has none, or was not used; it is turned up if it was at 0.
   // (an envelope stage of a sound that shapes its own notes moves nothing until the envelope is laid over it: os/core/envelope-kinds.js)
   { id: 'mod.wire', args: { src: 'int|str', dst: 'str', amt: 'num', one: 'bool?', clear: 'bool?', lfo: 'obj?', key: 'str?' }, writes: ['tracks', 'micro', 'tables'], label: 'WIRE A ROUTE', noIcon: 'a script', when: (c, a) => !wireIssue(c, a), whyNot: (c, a) => wireIssue(c, a),
     tip: 'A route from a script: a source, a destination and an amount, in a free slot',
@@ -178,7 +178,7 @@ C.defs('mod', [
       if (a.key) { const r = /** @type {any} */ (window).S88Hosts.assignOps(c.s, c.t, a.key); if (r.error) return []; const next = O.applyAll(c.s, r.ops), dst = 'RACK ' + (r.slot + 1); return r.ops.concat(/** @type {any} */ (C.get('mod.wire')).run({ ...c, s: next, tr: next.tracks[c.t] }, { ...a, dst, key: undefined })); }
       const src = wireSrc(a.src), mod = patchOf(c).mod || [], have = mod.findIndex(m => !!m && (a.one || m.src === src) && dstId(m) === a.dst), k = have >= 0 ? have : freeSlot(c), P = PP(c).concat('mod');
       if ((a.one || a.clear) && !+a.amt) return have >= 0 ? [O.remove(P, have)] : [];
-      const more = lfoReady(c, src, a.lfo).concat(!c.drum && (a.dst === 'VEC X' || a.dst === 'VEC Y') && +a.amt && !c.tr.vecOn ? [O.set(['tracks', c.t, 'vecOn'], 1)] : []).concat(+a.amt ? envReady(c, String(a.dst)) : []);
+      const more = lfoReady(c, src, a.lfo).concat(+a.amt ? envReady(c, String(a.dst)) : []);
       const r = Object.assign({ via: 0 }, mod[k] || {}, { src, dst: a.dst, amt: Math.max(-100, Math.min(100, +a.amt)) });
       if (!patchOf(c).mod) return [O.set(P, /** @type {any} */ ([r])), ...more];
       return (k < mod.length ? O.equal(mod[k], r) ? [] : [O.set(P.concat(k), r)] : [O.insert(P, k, r)]).concat(more); } },
@@ -186,9 +186,9 @@ C.defs('mod', [
   { id: 'mod.sweep', args: { k: 'int' }, writes: ['tracks'], label: 'Sweep the wave cube', short: 'SWEEP', noIcon: 'its label', when: (c, a) => !!A.soundOp(c, a.k), whyNot: 'No operator there', on: (c, a) => swept(c, a.k | 0).some(Boolean),
     tip: 'Move through the cube by itself, each side at its own slow rate', gen: (c, r) => ({ k: rnd(r, 4) }),
     run: (c, a) => { const p = patchOf(c), k = a.k | 0, dst = AXES3.map(x => A.cubeDest(A.soundOp(c, k), k, x)), rest = (p.mod || []).filter(m => !m || !dst.includes(dstId(m))), P = PP(c); if (swept(c, k).some(Boolean)) return [O.set(P.concat('mod'), rest)];
-      const op = /** @type {any} */ (A.soundOp(c, k)), q = op.inst && (op.inst.parts || []).find((/** @type {any} */ x) => x && x.kind === 'ddsp'), cube = !!q && (q.set || q.params || {}).coreA === 11, lfo = (p.lfo || []).slice();
-      const dims = cube ? M.TABLE_ROM[(q.set || q.params).cubeIdx || 0]?.dims : op.type === 'TABLE' ? sets().find(s => s.name === op.table)?.dims : [2, 2, 1];
-      const plan = (cube ? [[0, 22, 68], [1, 15, 58], [0, 9, 52]] : [[0, 22, 72], [1, 15, 42], [0, 9, 52]])
+      const op = /** @type {any} */ (A.soundOp(c, k)), lfo = (p.lfo || []).slice();
+      const dims = op.type === 'TABLE' ? sets().find(s => s.name === op.table)?.dims : [2, 2, 1];
+      const plan = [[0, 22, 72], [1, 15, 42], [0, 9, 52]]
         .map(([shape, rate, amt], at) => ({ shape, rate, amt, at })).filter(({ at }) => !at || (dims?.[at] || 1) > 1);
       plan.forEach(({ shape, rate, at }) => { const was = lfo[at]; if (!was || was.rate == null || was.rate === 50) lfo[at] = M.lfo(Object.assign({ div: 0, retrig: 0, depth: 100 }, was || {}, { shape, rate })); });
       return [O.set(P.concat('lfo'), lfo), O.set(P.concat('mod'), rest.concat(plan.map(({ amt, at }) => ({ src: LFO_SRC[at], dst: dst[at], amt, via: 0 }))).slice(0, NR()))]; } },

@@ -81,7 +81,7 @@ Attack is a straight line. Decay and release are exponential, and their time is 
 `Engine::renderVoice` in `src/stellate88/Synth.cpp` works in blocks of 16 samples (`CTL` in `EngineImpl.h`). A block also ends early at a tick of the chip or the music driver. For each block:
 
 1. `voiceControl` reads the envelopes, LFOs, paths, routes and glide, and works out every operator's pitch and level and the filter's target.
-2. `Engine::Neural9::render` in `Neural9.cpp` makes the samples.
+2. The operator renderer in `VoiceScalar.cpp` makes the samples.
 3. Leftover values too small to hear are cleared.
 
 For each sample, in this order:
@@ -106,18 +106,16 @@ Raise AGE to reduce bit depth, add crush, introduce pitch drift and make the env
 
 ### The operator renderer
 
-The native renderer compiles each operator in an instrument, layer or kit pad into a program defined in [Neural9.h](../../src/stellate88/Neural9.h). Every playable kind must have a program or the build fails. The renderer allocates no memory on the audio thread. See [the architecture guide](../ARCHITECTURE.md) for the full path.
+The native renderer compiles each operator in an instrument, layer or kit pad into a program defined in [Kernels.h](../../src/stellate88/Kernels.h). Every playable kind must have a program or the build fails. The renderer allocates no memory on the audio thread. See [the architecture guide](../ARCHITECTURE.md) for the full path.
 
-Use the patch bay to connect operators before the filter.
+Operators can also be linked, before the filter.
 
 | Field | What it holds |
 |---|---|
-| `n9Mat` | Up to 12 rows of source, destination, mode and amount (−100 to 100) |
-| `n9Input` | Up to 4 rows with another track in place of the source |
+| `opLinks` | Up to 12 rows of source, destination, mode and amount (−100 to 100) |
+| `trackIn` | Up to 4 rows with another track in place of the source |
 
 The modes are phase, ring, subtract, excite, fold and follow. Follow makes the destination track the source's loudness, or duck when negative. A source later in the order than its destination is heard one sample late. Another track is heard one block late, after its inserts and before its fader.
-
-The track's vector pad (`vecOn`, `vecX`, `vecY`, 0 to 100) mixes operators A to D as four corners at equal power, with an 8 ms glide.
 
 ### Four voices at a time
 
@@ -175,7 +173,7 @@ mod.wire source="LFO 1" target="CUTOFF" amount=20
 phrase.put track=1 bar=1 bars=1 text="a2@4 c3@4 e3@4 a3@4"
 ```
 
-Tests: `tests/s88sound.cpp`, `tests/s88test.cpp`, `tests/s88tune.cpp`, `tests/s88golden.cpp`, `tests/s88measure.cpp`, `tests/s88budget.cpp` and `tests/neural9.test.mjs`.
+Tests: `tests/s88sound.cpp`, `tests/s88test.cpp`, `tests/s88tune.cpp`, `tests/s88golden.cpp`, `tests/s88measure.cpp`, `tests/s88budget.cpp` and `tests/operator-links.test.mjs`.
 
 ## 30. MANGLE tabs: an operator with its own notes
 

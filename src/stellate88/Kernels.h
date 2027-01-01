@@ -1,13 +1,13 @@
-// Neural9's internal instruction set. Song operator ids remain a file format.
+// What plays an operator. Song operator ids remain a file format.
 // Compile each slot at control rate so live edits, generated patches and kit pads
 // use the same programs without changing the patch or allocating on the audio thread.
 #pragma once
 #include "Model.h"
 
-namespace s88::n9 {
+namespace s88::kernels {
 enum class Kernel : uint8_t {
     Silent, Analog, FM, Table, PhaseDistortion, String, PCM, Choir, Drum,
-    Chip, LiveTable, Model, Graph, VocalGraph
+    Chip, LiveTable, Model, Graph
 };
 
 // Keep the exact DSP for older instruments. A generic GM program would lose
@@ -36,13 +36,12 @@ constexpr bool complete() {
         if ((program(i) == Kernel::Silent) != (i == OP_OFF || i == OP_MANGLE)) return false;
     return true;
 }
-static_assert(complete(), "Every playable operator needs a Neural9 program");
+static_assert(complete(), "Every playable operator needs something to play it");
 
 inline Kernel compile(const Op& o, bool chip, bool live) {
     const Kernel k = program(o.type);
     if (k == Kernel::Analog && chip) return Kernel::Chip;
     if (k == Kernel::Table && live) return Kernel::LiveTable;
-    if (k == Kernel::Graph && o.builtVoxMask) return Kernel::VocalGraph;
     return k;
 }
 
@@ -55,4 +54,4 @@ inline bool turns(Kernel k, int wave) {
     return (k == Kernel::Analog && wave != W_NOISE && wave != W_METAL && !isNoiseWave(wave)) || k == Kernel::FM || k == Kernel::PhaseDistortion ||
            k == Kernel::Table || k == Kernel::LiveTable;
 }
-} // namespace s88::n9
+} // namespace s88::kernels

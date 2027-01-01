@@ -1,4 +1,4 @@
-// STELLATE 88: a rack as a cube, and the other slots of its NEURON (docs/RACK-CUBE.md), two drawers of the rack page
+// STELLATE 88: a rack as a cube, and the other layers of its sound (docs/RACK-CUBE.md), two drawers of the rack page
 // (ui/rack-studio.js). Cube: eight patches of the rack, one a corner; a corner picked is the patch the panels show and change,
 // and the point between them is dragged, or carried by a path. Slots: the track heard by TRACK IN, what the other three slots
 // are, how much of each comes in at SLOTS, and what the rack does to them. The corners are os/core/rack-cube.js.
@@ -53,7 +53,7 @@ function cubeHtml(now) {
     <div class="cu-acts"><button type="button" data-cu-act="vary">Vary the knobs</button><label>Copy to <select data-cu-copy>${option('', '', true)}${Array.from({ length: 8 }, (_, i) => (i === S.corner ? '' : option(i, 'Corner ' + (i + 1)))).join('')}</select></label><button type="button" data-cu-act="flat">Keep only this corner</button></div>`;
 }
 /** the route from slot A to slot B in the matrix: [from, to, mode, amount] */
-const link = (patch, a, b) => (patch.n9Mat || []).find(r => r[0] === a && r[1] === b) || null;
+const link = (patch, a, b) => (patch.opLinks || []).find(r => r[0] === a && r[1] === b) || null;
 const designs = () => { const s = P.song(), mine = patchNow().now.at.design; return (s.tables || []).filter(t => t.design >= 0 && t.design !== mine && s.micro[t.design] && s.micro[t.design].graph && s.micro[t.design].tool === 'VOICE' && s.micro[t.design].graph.nodes.some(n => n.mod)); };
 const kindOf = op => (op.type === 'OFF' ? '' : op.type === 'OSC' && WAVES.some(w => w[0] === op.wave) ? 'w' + op.wave : op.type === 'TABLE' && op.live && designs().some(t => t.name === op.table) ? 'r' + op.table : 'own');
 const hung = now => P.song().tracks.flatMap((tr, i) => ((tr.inserts || []).some(x => x && x.type === 'USER' && x.prog === now.at.design) ? [i] : []));
@@ -62,16 +62,16 @@ function hang(i) {
   const tr = P.song().tracks[i]; P.say(msg('rack-cube-on-track',{name:tr.name,index:tr.inserts.findLastIndex(x => x && x.type === 'USER' && x.prog === now.at.design) + 1}));
 }
 function slotsHtml(now) {
-  const { t, k, patch } = patchNow(), s = P.song(), row = (patch.n9Input || []).find(r => r[1] === k), has = n => now.whole.nodes.some(q => q.type === n), slots = now.whole.nodes.some(n => /\.back$/.test(n.id) && n.type === 'EXPR');
+  const { t, k, patch } = patchNow(), s = P.song(), row = (patch.trackIn || []).find(r => r[1] === k), has = n => now.whole.nodes.some(q => q.type === n), slots = now.whole.nodes.some(n => /\.back$/.test(n.id) && n.type === 'EXPR');
   const add = (title, name) => `<button type="button" data-cu-add="${title}">Add ${name}</button>`;
   return `<h3>From another track</h3>${lines(choose('Track', 'track', option('', 'None', !row) + s.tracks.map((tr, i) => (i === t ? '' : option(i, (i + 1) + ' ' + tr.name, row && row[0] === i))).join('')))}${has('KEY') ? '' : `<p>The TRACK IN module hears it.</p>${add('EURO TRACK IN', 'TRACK IN')}`}
-    <h3>The other slots</h3><p>This rack is slot ${LETTER[k]} of the track's NEURON.${slots ? '' : ' The SLOTS module is where the others come in.'}</p>${slots ? '' : add('EURO SLOTS', 'SLOTS')}
+    <h3>The other slots</h3><p>This rack is slot ${LETTER[k]} of the track's sound.${slots ? '' : ' The SLOTS module is where the others come in.'}</p>${slots ? '' : add('EURO SLOTS', 'SLOTS')}
     ${[0, 1, 2, 3].filter(i => i !== k).map(i => { const op = patch.ops[i] || { type: 'OFF' }, kind = kindOf(op), into = link(patch, i, k), out = link(patch, k, i), a = into && into[2] === 1 ? Math.round(Math.abs(into[3]) / KEEP * 100) : 0;
       return `<fieldset class="cu-slot"><legend>Slot ${LETTER[i]}</legend>${lines(
         choose('Sound', `kind="${i}"`, option('', 'Off', !kind) + WAVES.map(w => option('w' + w[0], w[1], kind === 'w' + w[0])).join('') + designs().map(q => option('r' + q.name, 'Rack ' + q.name, kind === 'r' + q.name)).join('') + (kind === 'own' ? option('own', op.type, true) : '')),
         ...(kind ? [slide('Heard', 'level', i, Math.round(op.level), { k: 'level' }), slide('Into the rack', 'into', i, clamp(a, 0, 100), { k: 'send' }), choose('Rack does', `mode="${i}"`, MODES.map((m, q) => option(q, m, (out ? out[2] : 0) === q)).join(''))] : []),
         kind && out ? slide('How much', 'amt', i, Math.abs(out[3]), { min: 1, k: 'depth' }) : '')}</fieldset>`; }).join('')}
-    <p><a href="#/?track=${t + 1}&view=sound">Open NEURON</a></p>
+    <p><a href="#/?track=${t + 1}&view=sound">Open the track’s sound</a></p>
     <h3>As an effect</h3>${has('KEY') ? `<p>The rack can hang on a track, always playing. TRACK IN is then that track.${hung(now).map(i => ` It is on <a href="#/?track=${i + 1}">${esc(s.tracks[i].name)}</a>.`).join('')}</p>${lines(choose('Put it on', 'hang', option('', 'Choose a track', true) + s.tracks.map((tr, i) => (hung(now).includes(i) ? '' : option(i, (i + 1) + ' ' + tr.name, false))).join('')))}` : '<p>A rack with a TRACK IN module can hang on a track as an effect.</p>'}`;
 }
 const drawer = now => `<aside class="rc-drawer cu-drawer" aria-label="${P.state.side === 'cube' ? 'Cube' : 'Slots'}">${P.state.side === 'cube' ? cubeHtml(now) : slotsHtml(now)}</aside>`;
@@ -93,8 +93,8 @@ const slotOp = (p, i, v, own) => { while (p.ops.length < 4) p.ops.push(M().op({}
 const HANDS = {
   cuAxis(i, v) { const at = [null, null, null]; at[i] = v / 100; point(at); show(); },
   cuLevel(i, v) { root.S88App.editBy([O().set(['tracks', P.state.track, 'patch', 'ops', i, 'level'], v)], 'SLOT LEVEL', 'slot level' + i); },
-  cuInto(i, v) { const { patch, k } = patchNow(), mat = (patch.n9Mat || []).filter(r => !(r[0] === i && r[1] === k)); if (v > 0) mat.push([i, k, 1, v / 100 * KEEP]); write('INTO THE RACK', ['n9Mat', mat], 'slot into' + i); },
-  cuAmt(i, v) { const { patch, k } = patchNow(), r = link(patch, k, i); if (!r) return; const mat = (patch.n9Mat || []).filter(q => !(q[0] === k && q[1] === i)); if (v > 0) mat.push([k, i, r[2], v]); write('RACK DOES', ['n9Mat', mat], 'slot amt' + i); },
+  cuInto(i, v) { const { patch, k } = patchNow(), mat = (patch.opLinks || []).filter(r => !(r[0] === i && r[1] === k)); if (v > 0) mat.push([i, k, 1, v / 100 * KEEP]); write('INTO THE RACK', ['opLinks', mat], 'slot into' + i); },
+  cuAmt(i, v) { const { patch, k } = patchNow(), r = link(patch, k, i); if (!r) return; const mat = (patch.opLinks || []).filter(q => !(q[0] === k && q[1] === i)); if (v > 0) mat.push([k, i, r[2], v]); write('RACK DOES', ['opLinks', mat], 'slot amt' + i); },
 };
 function bind(el, page) {
   P = page;
@@ -125,10 +125,10 @@ function bind(el, page) {
     else if (d.cuStep != null) { const { patch: p, k } = patchNow(), list = clone(p.paths); list[p.ops[k].drive - 1].places.forEach(q => { q.sync = n; }); write('PATH TIME', ['paths', list]); }
     else if (d.cuHang != null) { if (v !== '') hang(n); }
     else if (d.cuCopy != null) { if (v !== '') P.edit('COPY CORNER', 'rack.copy', { from: S.corner, to: n }, 'Corner ' + (S.corner + 1) + ' copied to corner ' + (n + 1)); return; }
-    else if (d.cuTrack != null) { const { patch: p, k } = patchNow(), l = p.n9Input || [], r = l.find(q => q[1] === k); write('TRACK IN', ['n9Input', l.filter(q => q !== r).concat(v === '' ? [] : [[n, k, r ? r[2] : 0, r ? r[3] : 0]])]); }
-    else if (d.cuKind != null) { if (v !== 'own') { const { patch, k } = patchNow(), i = Number(d.cuKind), p = clone(patch), mat = p.n9Mat || []; slotOp(p, i, v, p.ops[k]); // (a slot turned on comes into the rack)
-      write('SLOT ' + LETTER[i], ['ops', p.ops], ['n9Mat', v === '' ? mat.filter(r => r[0] !== i && r[1] !== i) : link(p, i, k) ? mat : mat.concat([[i, k, 1, KEEP]])]); } }
-    else if (d.cuMode != null) { const { patch, k } = patchNow(), dst = Number(d.cuMode), r = link(patch, k, dst), mat = (patch.n9Mat || []).filter(q => !(q[0] === k && q[1] === dst)); mat.push([k, dst, n, r ? r[3] : 50]); write('RACK DOES', ['n9Mat', mat]); }
+    else if (d.cuTrack != null) { const { patch: p, k } = patchNow(), l = p.trackIn || [], r = l.find(q => q[1] === k); write('TRACK IN', ['trackIn', l.filter(q => q !== r).concat(v === '' ? [] : [[n, k, r ? r[2] : 0, r ? r[3] : 0]])]); }
+    else if (d.cuKind != null) { if (v !== 'own') { const { patch, k } = patchNow(), i = Number(d.cuKind), p = clone(patch), mat = p.opLinks || []; slotOp(p, i, v, p.ops[k]); // (a slot turned on comes into the rack)
+      write('SLOT ' + LETTER[i], ['ops', p.ops], ['opLinks', v === '' ? mat.filter(r => r[0] !== i && r[1] !== i) : link(p, i, k) ? mat : mat.concat([[i, k, 1, KEEP]])]); } }
+    else if (d.cuMode != null) { const { patch, k } = patchNow(), dst = Number(d.cuMode), r = link(patch, k, dst), mat = (patch.opLinks || []).filter(q => !(q[0] === k && q[1] === dst)); mat.push([k, dst, n, r ? r[3] : 50]); write('RACK DOES', ['opLinks', mat]); }
     else return;
     P.draw();
   });

@@ -45,7 +45,7 @@ enum DestField {
     F_CUT2, F_RES2, F_FENV2, F_FSHAPE2, F_PUSH, // the second filter's, and the gain into the drive before it
     F_T_PLACE, // PLACE (section 67): the track's azimuth, elevation, distance (op 0..2)
     F_OP_OX, F_OP_OY, F_OP_OZ, // (docs/CUBE.md part two) a cube operator's ORIGIN (op: 0..3), added to its point
-    F_OP_FROM, // Neural 9's patch matrix: how much of operator sub reaches operator op (a connection the patch has)
+    F_OP_FROM, // a link: how much of operator sub reaches operator op (a connection the patch has)
     F_RACK,    // (docs/STUDIO-INSTRUMENTS.md) a rack's RACK 1..12 (op: 0..11): KNOBs 5 to 16 of the patch's LIVE design
     F_T_PADDRUM, // a pad's DRUM operators (op: the pad; sub: 0 TUNE, 1 TONE, 2 SNAP, 3 DECAY), added to each one's own as it sounds (Synth.cpp, Kernel::Drum)
     F_T_STAGE, // THE STAGE (Stage.h): op 0 the strip's own DEPTH; 1..5 the stage's SIZE, WALLS, LISTENER, MIX, LEVEL, song-wide as FX A P1 is

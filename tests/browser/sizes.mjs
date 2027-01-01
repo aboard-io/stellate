@@ -33,7 +33,7 @@ async function sizes(browser,name,touch,sizes) {
       assert.ok(drawn<5,`${name} ${width}x${height}: the editor was drawn ${drawn} times while nothing changed`);
     }
   };
-  for (const place of ['t0.notes','t0.sound','mix','room:neuron/in']) {
+  for (const place of ['t0.notes','t0.sound','mix']) {
     assert.ok(await p.evaluate(place=>S88Surface.visit(place,0),place),'nothing is called '+place);
     await p.waitForTimeout(800);
     await turned();

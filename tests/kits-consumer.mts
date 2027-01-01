@@ -180,7 +180,7 @@ CommandKit.createS88CommandAdapter({});
 
 // SongKit
 // @ts-expect-error Invalid Quartet slot kind must be rejected.
-SongKit.createQuartet({ slots: [{ kind: 'NEURON' }] });
+SongKit.createQuartet({ slots: [{ kind: 'NOTHING' }] });
 // @ts-expect-error blendWeights requires two numeric coordinates.
 SongKit.blendWeights(0.5);
 

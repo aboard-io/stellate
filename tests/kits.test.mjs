@@ -174,12 +174,11 @@ test('4. MusicKit exposes Chords, Counterpoint, Rhythm, Abc, and pitch helpers',
   assert.equal(MusicKit.nameToMidi('C4'), 60);
 });
 
-// 5. SongKit (Quartet replaces Neuron, STUDIO matches live ui/sound-kinds.js, async score catalog)
+// 5. SongKit (Quartet, STUDIO matches live ui/sound-kinds.js, async score catalog)
 test('5. SongKit SOUND_KINDS, Quartet blending/explore, and async score catalog', async () => {
   assert.ok(SongKit.SOUND_KINDS.includes('MODEL'));
   assert.ok(SongKit.SOUND_KINDS.includes('QUARTET'));
   assert.ok(SongKit.SOUND_KINDS.includes('STUDIO'));
-  assert.ok(!SongKit.SOUND_KINDS.includes('NEURON'));
   assert.ok(!SongKit.SOUND_KINDS.includes('RACK'));
 
   const q = SongKit.createQuartet({ name: 'Warm Strings', blend: { x: 0.25, y: 0.75 } });

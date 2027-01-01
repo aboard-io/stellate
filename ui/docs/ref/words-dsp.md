@@ -44,7 +44,7 @@ See also: [`NUMBER`](words-dsp.md#number), [`Cx`](words-dsp.md#cx).
 
 ## SEND
 
-Sends a sound out of a rack to the NEURON sound that the rack is a slot of.
+Sends a sound out of a rack to the sound that the rack is a layer of.
 
 Inputs: `in`.
 
@@ -58,7 +58,7 @@ See also: [`RECEIVE`](words-dsp.md#receive), [Modular racks](../racks.md).
 
 ## RECEIVE
 
-Brings a sound into a rack from the NEURON sound that the rack is a slot of.
+Brings a sound into a rack from the sound that the rack is a layer of.
 
 Outputs: `out`.
 
@@ -93,7 +93,7 @@ Table: Parameters of MODEL
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `patch` | 0 to 63 | 0 | Picks the NEURON sound when the model is a whole one, counted from 0. |
+| `patch` | 0 to 63 | 0 | Picks the sound when the model is a whole one, counted from 0. |
 
 See also: [`design.model`](cmd-design.md#design-model), [`MODEL IN`](words-dsp.md#model-in), [`MODEL OUT`](words-dsp.md#model-out).
 

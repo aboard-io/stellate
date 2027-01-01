@@ -174,7 +174,7 @@ const rehearseNew = () => { if (rehearsal && M.song && M.songForEngine && rehear
 const HANDS = /^(noteOn|noteOff|liveNoteOn|liveNoteOff|keyIn|pitchBend|fourthTouch|restOn)$/, HAND_RESTS = 10000; // (ms after the last note)
 let handAt = -Infinity;
 /** what the engine is, in the order it is loaded. (A changed file needs a new tag: tools/cache_tags.mjs) @type {[string, ...string[]]} */
-const ENGINE = ['s88engine.js?v=1227', 'clockin.js?3', 'status.js?1', 'worklet.js?35'];
+const ENGINE = ['s88engine.js?v=1228', 'clockin.js?3', 'status.js?1', 'worklet.js?35'];
 // Pass the same query to workers so their imports match the compiled module.
 const engineTag = ENGINE[0].slice(ENGINE[0].indexOf('?'));
 const engineWasm = 's88engine.wasm' + engineTag;
@@ -455,39 +455,15 @@ async function loadBanks() {
 const nets = new Map();
 const singerFiles = (/** @type {RawSong} */ song = M.song) => new Set((song?.tracks || [])
   .filter(tr => !tr.freeze).flatMap(M.trackSingers).map(M.singerFile));
-// Mirror StudioPieces::eachPatch, including the graphs inside drum zones.
+// Mirror StudioPieces::eachPatch.
 // The export may be the first engine to see this song.
 function cardFilesFor(/** @type {RawSong} */ song = M.song) {
   const files = singerFiles(song);
   const vox = 'cards/vox-ml.bin';
-  /** @param {unknown} inst @param {boolean} ml */
-  function graph(inst, ml) {
-    /** @type {unknown} */
-    let raw = inst;
-    if (typeof raw === 'string') {
-      try { raw = JSON.parse(raw); } catch { return; }
-    }
-    if (!raw || typeof raw !== 'object') return;
-    if ('zones' in raw && Array.isArray(raw.zones)) {
-      for (const z of raw.zones) graph(z && typeof z === 'object' && 'inst' in z ? z.inst : z, ml);
-    }
-    if ('parts' in raw && Array.isArray(raw.parts)) {
-      for (const part of raw.parts) if (part && typeof part === 'object' && part.kind === 'ddsp') {
-        const { coreA = 0, program = 0, coreB = 0, morphTarget = 56 } = part.set || {};
-        // Match Studio::lookUp and DdspExciter::learned for both slots.
-        for (const [core, prog] of [[coreA, program], [coreB, morphTarget]]) {
-          const c = Math.sign(core) * Math.round(Math.abs(core)), p = Math.round(prog);
-          if (ml && c === 7) files.add(vox);
-          if (c === 0 && (p < 128 || p > 191)) files.add('cards/neural9-morph.bin');
-        }
-      }
-    }
-  }
-  /** @param {{ ops?: ReadonlyArray<{ engine?: number; seng?: readonly number[]; type?: string; inst?: unknown }> } | null | undefined} patch */
+  /** @param {{ ops?: ReadonlyArray<{ engine?: number; seng?: readonly number[]; type?: string }> } | null | undefined} patch */
   function scan(patch) {
     for (const op of patch?.ops || []) {
       const ml = op?.engine === 4 || Boolean(op?.seng?.includes(4));
-      if (op?.type === 'BUILT') graph(op.inst, ml);
       if (op?.type === 'VOICE' && ml) files.add(vox);
     }
   }
@@ -539,7 +515,6 @@ const lateHooked = new WeakSet();
 /** @param {string} file */
 function cardName(file) {
   if (file === 'cards/vox-ml.bin') return 'VOX ML';
-  if (file === 'cards/neural9-morph.bin') return 'Neural 9 Morph';
   const stem = file.replace(/^cards\/|\.bin$/g, '');
   if (stem.startsWith('singer-')) {
     const label = stem.slice(7);

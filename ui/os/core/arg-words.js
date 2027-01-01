@@ -29,8 +29,8 @@ const ANY = {
 const OWN = {
   'song.meter.num': 'beats', 'song.meter.den': 'unit', 'song.ref.n': 'note', 'tuning.set.t': 'tuning',
   // sound
-  'sound.voice.k': 'voice', 'sound.voice.op': 'settings', 'sound.edit.p': 'sound', 'mod.add.g': 'group', 'op.put.op': 'settings',
-  'op.model.inst': 'model', 'op.rackKnob.n': 'knob', 'op.partial.h': 'partial', 'op.rsPartial.h': 'partial', 'drv.ops.k': 'operator',
+  'sound.edit.p': 'sound', 'mod.add.g': 'group', 'op.put.op': 'settings',
+  'op.rackKnob.n': 'knob', 'op.partial.h': 'partial', 'op.rsPartial.h': 'partial', 'drv.ops.k': 'operator',
   'drv.row.i': 'row', 'drv.row.add.c': 'kind', 'drv.row.flag.bit': 'flag', 'voice.singerEngine.s': 'singer', 'voice.leg.k': 'leg',
   'table.f': 'frame', 'table.harmonics.hs': 'levels', 'cube.harmonics.hs': 'levels', 'spl.compare.i': 'variation', 'spl.effect.k': 'setting', 'spl.voice.k': 'setting', 'spl.picture.j': 'setting', 'spl.open.ch': 'channel', 'take.use.i': 'take', 'room.roll.track': 'from', 'table.put.dims': 'sides', 'morph.k': 'leg', 'filter.type.cut': 'cutoff',
   'lfo.step.i': 'step', 'lfo.point.i': 'step', 'lfo.pointRemove.i': 'step', 'lfo.steps.n': 'steps', 'env.i': 'point',

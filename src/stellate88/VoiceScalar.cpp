@@ -1,13 +1,12 @@
-// Scalar playback for direct instruments and Neural9. The vector backend
+// Scalar playback, one voice at a time. The vector backend
 // in VoiceSimd.cpp consumes the same compiled operator programs.
-#include "Neural9Pcm.h"
+#include "PcmRead.h"
 #include "Maths.h"
 #include "Piano.h"
 #include "StruckKeys.h"
 
 namespace s88 {
 using namespace eng;
-void s88SetBlockSampleIdx(int idx);
 
 // LAW COMPAND: the word holds mu-law (mu 255, as the telephone's and the 8-bit samplers' words): fine steps
 // near zero, coarse ones near full scale, so a quiet tail keeps its detail at 8 bits and a loud one wears the grit
@@ -22,8 +21,8 @@ static float compand(float x, float steps) {
 // a control block's samples, one voice at a time (the reference; VoiceSimd.cpp runs four voices at once)
 float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i, float* place) {
     Engine& engine = *this;
-    using K = n9::Kernel;
-    using n9::PcmRead;
+    using K = kernels::Kernel;
+    using kernels::PcmRead;
     const int n = blk.n;
     const Patch& P = engine.patchOf(v);
     const bool direct = P.source == PatchVoice::Source::Direct;
@@ -73,8 +72,8 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i, float* place)
             opW[k]=(ok.type==OP_PHYS && ok.wave==material::ModelIndex) ? clampf(P.body.mix[4],0.f,1.f) : 1.f;
         }
     }
-    const bool n9MatAny = P.n9MatAny;
-    const float n9EnvK = n9MatAny ? float(1.0 - s88m::exp(-1.0 / (0.004 * engine.sr))) : 0.f;
+    const bool opLinksAny = P.opLinksAny;
+    const float linkEnvK = opLinksAny ? float(1.0 - s88m::exp(-1.0 / (0.004 * engine.sr))) : 0.f;
     for (int k = 0; k < sourcesInVoice; ++k) {
         auto& mic=v.ops[k].mic;
         const auto type=P.ops[k].type;
@@ -93,7 +92,7 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i, float* place)
     // plain: an oscillator, a table, a sample, a drum or a choir in every slot, and nothing that ties the operators to one another
     // but the algorithm. The loop below is built twice, once with the rest known to be absent: it is most of a song's voices
     struckkeys::Output* keys[4] = {};
-    bool plain = !n9MatAny && !P.body.on && !tricks;
+    bool plain = !opLinksAny && !P.body.on && !tricks;
     for (int k = 0; k < sourcesInVoice; ++k) {
         const Op& o = P.ops[size_t(k)];
         const K kernel = blk.program[k];
@@ -104,7 +103,7 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i, float* place)
             || (o.type == OP_WIND && o.wave >= 4) || o.type == OP_WILD || o.type == OP_HAND;
         sings[k] = isSingingOp(o);
         miked[k] = v.ops[k].mic && v.ops[k].mic->ready && Capture::supports(o.type);
-        plain = plain && !miked[k] && (n9::vectorizable(kernel) || kernel == K::Choir || kernel == K::Drum);
+        plain = plain && !miked[k] && (kernels::vectorizable(kernel) || kernel == K::Choir || kernel == K::Drum);
         auto& state = v.ops[k];
         if (state.mem && state.kind.opType == OP_STRUCK && state.kind.model != struckkeys::CLAV &&
             state.kind.model != struckkeys::VIBRAPHONE && state.kind.nu == 1) {
@@ -114,7 +113,7 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i, float* place)
                 controls.gain = vlev;
                 controls.ready = true;
             }
-            controls.defer = miked[k] || n9MatAny;
+            controls.defer = miked[k] || opLinksAny;
             keys[k] = &controls;
         }
         // an operator that goes to a bus by itself (Engine::mixOps)
@@ -160,13 +159,13 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i, float* place)
             OpState& s = v.ops[k];
             const Op& o = P.ops[size_t(k)];
             const bool grand = o.type == OP_PIANO;
-            const float action = grand && s.kind.tick && !ring && !n9MatAny ? piano::actionTap(s.pl.buf) * sign : 0.f;
+            const float action = grand && s.kind.tick && !ring && !opLinksAny ? piano::actionTap(s.pl.buf) * sign : 0.f;
             if (grand && P.micPair && !o.out && !engine.currentVoiceOut())
                 engine.bridgeBuf[size_t(v.t * engine.maxBlock + i + j)] += out * vlev * .3f * (v.fadeStep > 0 ? v.fade : 1.f);
             s.mic->tick(mono, action, grand, left, right);
             left *= level * (1 - pan);
             right *= level * (1 + pan);
-            if (wide != 0 && !n9MatAny && Capture::wide(o.type)) {
+            if (wide != 0 && !opLinksAny && Capture::wide(o.type)) {
                 const float w = wide * level * (ring ? ringIn : 1.f) * sign;
                 left -= w * (1 - pan);
                 right += w * (1 + pan);
@@ -174,7 +173,7 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i, float* place)
         } else {
             left = out * (1 - pan);
             right = out * (1 + pan);
-            if (wide != 0 && !n9MatAny) {
+            if (wide != 0 && !opLinksAny) {
                 const float w = wide * level * (ring ? ringIn : 1.f) * sign;
                 left -= w * (1 - pan);
                 right += w * (1 + pan);
@@ -194,7 +193,6 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i, float* place)
     constexpr bool PATCHED = decltype(mode)::value == Mode::Patched;
     int slots[4] = { 0, 1, 2, 3 }, nSlots = 4;
     for (int j = 0; j < n; ++j) {
-        if (!PLAIN) s88SetBlockSampleIdx(i + j);
         const float at = float(v.bowAt + j + 1) / float(blk.bowStep ? CTL : n);
         float L = 0, R = 0;
         int auxed = 0;          // (this sample: the outputs with something of their own)
@@ -237,7 +235,7 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i, float* place)
                 if (const int m = blk.syncSrc[k]; m >= 0 && m != k) {
                     // where the master is at this sample (one that comes after this operator has not moved yet)
                     const double step = blk.inc[m][0];
-                    if (n9::turns(blk.program[m], blk.wave[m]) && !blk.test[m] && !(opLv[m] == 0 && v.ops[m].done) && step > 1e-9 && step < 0.5) {
+                    if (kernels::turns(blk.program[m], blk.wave[m]) && !blk.test[m] && !(opLv[m] == 0 && v.ops[m].done) && step > 1e-9 && step < 0.5) {
                         double phase = v.ops[m].ph[0];
                         bool round = wrapped[m];
                         if (m > k) { phase += step; round = phase >= 1; phase -= std::floor(phase); }
@@ -250,66 +248,56 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i, float* place)
                 }
                 if (blk.ringSrc[k] >= 0) rsign = v.ops[blk.ringSrc[k]].ph[0] < 0.5 ? 1.f : -1.f;
             }
-            float pm = 0, n9Pm = 0, n9Exc = 0;
+            float pm = 0, linkPm = 0, linkPush = 0;
             for (int m = 0; m < A.numMods[k]; ++m) pm += outv[A.mods[k][m]];
             pm *= fm;
             // Track feeds use the completed mix, so reciprocal routes never depend on render order.
-            const auto& input = P.n9Input[size_t(k)];
+            const auto& input = P.trackIn[size_t(k)];
             const int sources = numOps + (input.track >= 0);
             float feed = 0.f;
             if (!PLAIN && input.track >= 0 && i + j < engine.tapFrames) {
-                const auto offset = (numBuses + input.track) * engine.maxBlock + i + j;
+                const auto offset = input.track * engine.maxBlock + i + j;
                 const float x = engine.subTapBuf[size_t(offset)];
                 if (std::isfinite(x)) feed = clampf(x, -1.f, 1.f);
             }
-            if (!PLAIN && n9MatAny) {
+            if (!PLAIN && opLinksAny) {
                 for (int src = 0; src < sources; ++src) {
                     if (src == k) continue;
-                    const N9Patch& np = src == numOps ? input.route : P.n9Mat[size_t(src)][size_t(k)];
-                    if (np.mode == N9P_OFF) continue;
+                    const OpLink& np = src == numOps ? input.route : P.opLinks[size_t(src)][size_t(k)];
+                    if (np.mode == LINK_OFF) continue;
                     const float d = np.amt * 0.01f;
-                    const float ss = src == numOps ? feed : src < k ? curRaw[src] : v.n9Prev[src];
-                    if (np.mode == N9P_FM) n9Pm += ss * d * 7.5f;
-                    else if (np.mode == N9P_EXCITE) n9Exc += ss * d * 2.4f;
+                    const float ss = src == numOps ? feed : src < k ? curRaw[src] : v.linkPrev[src];
+                    if (np.mode == LINK_FM) linkPm += ss * d * 7.5f;
+                    else if (np.mode == LINK_EXCITE) linkPush += ss * d * 2.4f;
                 }
-                n9Pm = clampf(n9Pm, -18.f, 18.f);
-                n9Exc = clampf(n9Exc, -4.f, 4.f);
+                linkPm = clampf(linkPm, -18.f, 18.f);
+                linkPush = clampf(linkPush, -4.f, 4.f);
             }
-            // Native single-core programs and A/B graphs share the same patch
-            // matrix. Graphs take excitation at the exciter, strings at the
+            // Every operator takes links. Built instruments take excitation at the exciter, strings at the
             // delay line, other native sources at their pre-envelope output.
-            const bool graph_ = !PLAIN && (kernel == K::Graph || kernel == K::VocalGraph);
+            const bool graph_ = !PLAIN && kernel == K::Graph;
             const float reaction = !PLAIN && P.body.on ? v.body.reaction[k] : 0.f;
             if (!PLAIN && (graph_ || kernel == K::String))
-                n9Exc = clampf(n9Exc + reaction, -4.f, 4.f);
+                linkPush = clampf(linkPush + reaction, -4.f, 4.f);
             const bool acoustic = !PLAIN && forced[k];
-            const float pressure = acoustic ? clampf(reaction + n9Exc, -4.f, 4.f)
+            const float pressure = acoustic ? clampf(reaction + linkPush, -4.f, 4.f)
                 : (o.type == OP_WIND || o.type == OP_BRASS || (o.type == OP_PHYS && o.wave <= 2)) ? reaction : 0.f;
             // The excitation already enters the physical solver. Do not mix
             // the source into the output again as a dry signal.
-            if (acoustic) n9Exc = 0;
+            if (acoustic) linkPush = 0;
             const bool ring = A.ring[k];
             const float ringIn = pm / 2.2f;
             if (ring) pm = 0;
-            if (!graph_) pm += n9Pm;
+            if (!graph_) pm += linkPm;
             const float fbk = o.fb != 0 && kernel != K::FM ? (s.o1 + s.o2) * 0.5f * fbScale[k] : 0;
             const int nu = nus[k];
             float sumL = 0, sumR = 0, mono = 0;
             float wide = 0; // (57.11: a model stereo by itself, half its right less its left)
-            if (kernel == K::Choir || (!PLAIN && kernel == K::VocalGraph)) {
+            if (kernel == K::Choir) {
                 float choirL = 0, choirR = 0;
-                if (v.choirs[k]) v.choirs[k]->run((graph_ ? pm + n9Pm * 0.25f : pm) + reaction, choirL, choirR);
+                if (v.choirs[k]) v.choirs[k]->run(pm + reaction, choirL, choirR);
                 sumL = choirL;
                 sumR = choirR;
-                if (graph_ && o.builtVoxMask != 3) {
-                    const float mix = clampf(o.pos / 127.f, 0.f, 1.f);
-                    const float weight = o.builtVoxMask == 1 ? 1.f - mix : mix;
-                    const float other = weight < 0.995f && s.kind.tick
-                        ? kind::tickBuilt(s.kind, s.pl.buf, (ring ? 0.f : pm + fbk) + n9Pm, n9Exc) * (ring ? ringIn : 1.f) * rsign
-                        : 0.f;
-                    sumL = choirL * weight + other * (1.f - weight);
-                    sumR = choirR * weight + other * (1.f - weight);
-                }
                 mono = (sumL + sumR) * 0.5f;
             } else if (!PLAIN && kernel == K::String) {
                 PluckState& pl = s.pl;
@@ -320,7 +308,7 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i, float* place)
                 const float ap = plC[k] * (lp - pl.apY) + pl.apX; // the fractional delay (first-order allpass)
                 pl.apX = lp;
                 pl.apY = ap;
-                float in = pm * 0.25f + n9Exc;
+                float in = pm * 0.25f + linkPush;
                 if (plBow[k] > 0 && s.st && s.st < 4) in += (float(engine.throwOf(v) >> 8) / float(1 << 24) * 2 - 1) * plBow[k] * (0.4f + 0.6f * s.env);
                 const float y = ap * plG[k] + in;
                 pl.buf[pl.w & (pluckLen - 1)] = std::fabs(y) < 1e-20f ? 0.f : y; // no denormals in the string
@@ -387,7 +375,7 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i, float* place)
             } else if (kernel == K::Drum) {
                 mono = drumSample(s.dr, dp[k], pm);
             } else if (!PLAIN && kernel == K::Graph && nu == 1) {
-                mono = s.kind.tick != nullptr ? kind::tickBuilt(s.kind, s.pl.buf, (ring ? 0.f : pm + fbk) + n9Pm, n9Exc) * (ring ? ringIn : 1.f) * rsign : 0.f;
+                mono = s.kind.tick != nullptr ? kind::tickBuilt(s.kind, s.pl.buf, (ring ? 0.f : pm + fbk) + linkPm, linkPush) * (ring ? ringIn : 1.f) * rsign : 0.f;
             } else if (!PLAIN && kernel == K::Model && nu == 1) { // (section 57: a kind's model, a sample at a time)
                 mono = tickModel(k, j, reaction, (ring ? 0.f : pm + fbk) + pressure, ring ? ringIn : 1.f, rsign, wide);
             } else for (int u = 0; u < nu; ++u) {
@@ -429,26 +417,26 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i, float* place)
             }
             if (ring && (kernel == K::Choir || kernel == K::String || kernel == K::Drum)) mono *= ringIn;
             if (!PLAIN && tricks && (kernel == K::Choir || kernel == K::String || kernel == K::Drum)) mono *= rsign;
-            if (!PLAIN && !graph_ && kernel != K::String && n9Exc != 0) {
-                mono += n9Exc * float(nu);
-                if (nu > 1 || kernel == K::Choir) { const float x = nu > 1 ? n9Exc / blk.uni[k] : n9Exc; sumL += x; sumR += x; }
+            if (!PLAIN && !graph_ && kernel != K::String && linkPush != 0) {
+                mono += linkPush * float(nu);
+                if (nu > 1 || kernel == K::Choir) { const float x = nu > 1 ? linkPush / blk.uni[k] : linkPush; sumL += x; sumR += x; }
             }
-            // Apply raw pre-patch sample into Neural9 matrix memory before post-operators (avoid runaway feedback)
-            if (!PLAIN && n9MatAny) {
+            // Apply raw pre-patch sample into the links' memory before post-operators (avoid runaway feedback)
+            if (!PLAIN && opLinksAny) {
                 const float rawNow = std::isfinite(mono) ? clampf(mono, -2.5f, 2.5f) : 0.f;
                 for (int src = 0; src < sources; ++src) {
                     if (src == k) continue;
-                    const N9Patch& np = src == numOps ? input.route : P.n9Mat[size_t(src)][size_t(k)];
-                    if (np.mode <= N9P_FM || np.mode == N9P_EXCITE) continue;
+                    const OpLink& np = src == numOps ? input.route : P.opLinks[size_t(src)][size_t(k)];
+                    if (np.mode <= LINK_FM || np.mode == LINK_EXCITE) continue;
                     const float d = std::fabs(np.amt) * 0.01f;
-                    const float ss = src == numOps ? feed : src < k ? curRaw[src] : v.n9Prev[src];
-                    if (src == numOps) v.n9InEnv[k] += (std::fabs(feed) - v.n9InEnv[k]) * n9EnvK;
+                    const float ss = src == numOps ? feed : src < k ? curRaw[src] : v.linkPrev[src];
+                    if (src == numOps) v.trackEnv[k] += (std::fabs(feed) - v.trackEnv[k]) * linkEnvK;
                     auto applyPost = [&](float x) -> float {
-                        if (np.mode == N9P_RING) return x * (1.f - d) + (x * ss * 2.6f) * d;
-                        if (np.mode == N9P_SUB)  return x * (1.f - 0.55f * d * std::fabs(ss)) - ss * d * 0.85f;
-                        if (np.mode == N9P_FOLD) return x * (1.f - d) + s88m::sin((x * (1.f + 2.2f * d) + ss * 2.8f * d) * 1.5707963f) * d;
-                        if (np.mode == N9P_MASK) {
-                            const float ev = src == numOps ? v.n9InEnv[k] : v.n9Env[src];
+                        if (np.mode == LINK_RING) return x * (1.f - d) + (x * ss * 2.6f) * d;
+                        if (np.mode == LINK_SUB)  return x * (1.f - 0.55f * d * std::fabs(ss)) - ss * d * 0.85f;
+                        if (np.mode == LINK_FOLD) return x * (1.f - d) + s88m::sin((x * (1.f + 2.2f * d) + ss * 2.8f * d) * 1.5707963f) * d;
+                        if (np.mode == LINK_MASK) {
+                            const float ev = src == numOps ? v.trackEnv[k] : v.linkEnv[src];
                             return np.amt >= 0.f
                                 ? x * ((1.f - d) + d * std::min(1.8f, ev * 3.5f))
                                 : x * std::max(0.f, 1.f - d * std::min(1.f, ev * 3.2f));
@@ -461,7 +449,7 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i, float* place)
                     if (sings[k] || nu > 1) { sumL = applyPost(sumL); sumR = applyPost(sumR); }
                 }
                 curRaw[k] = rawNow;
-                v.n9Env[k] += (std::fabs(rawNow) - v.n9Env[k]) * n9EnvK;
+                v.linkEnv[k] += (std::fabs(rawNow) - v.linkEnv[k]) * linkEnvK;
             }
             // (what modulates and feeds back is the copies' mean, so its depth does not grow with them; what is heard keeps its loudness)
             const float lv2 = blk.opLv0[k] + (opLv[k] - blk.opLv0[k]) * at, mean = nu == 1 ? mono : mono / float(nu), outm = mean * lv2;
@@ -482,7 +470,7 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i, float* place)
                 if (!PLAIN && woodSend && o.type == OP_PHYS && o.out == 0 && kind::woodOf(o.wave) >= 0) { // (one sound among others: to its own body, Engine::renderWood)
                     engine.woodBuf[size_t((v.t * numOps + k) * engine.maxBlock + i + j)] += .5f * (ol + or_) * vlev * .3f * (v.fadeStep > 0 ? v.fade : 1.f);
                     // (a section's players sit left and right: what differs between the ears stays, past the wood)
-                    const float apart = kind::sectionOf(o.wave) && !n9MatAny ? wide * lv2 * (ring ? ringIn : 1.f) * rsign : 0.f;
+                    const float apart = kind::sectionOf(o.wave) && !opLinksAny ? wide * lv2 * (ring ? ringIn : 1.f) * rsign : 0.f;
                     ol = -apart; or_ = apart;
                 }
                 if (aside[k]) {
@@ -502,7 +490,7 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i, float* place)
             nSlots = 0;
             for (int k = 0; k < 4; ++k) if (blk.program[k] != K::Silent) slots[nSlots++] = k;
         }
-        if (PATCHED && n9MatAny) { for (int q = 0; q < 4; ++q) v.n9Prev[q] = curRaw[q]; }
+        if (PATCHED && opLinksAny) { for (int q = 0; q < 4; ++q) v.linkPrev[q] = curRaw[q]; }
         if (PATCHED && onBus) { // (63.1: on the CONSOLE bus, its DACs' inputs there, at the voice's level; Engine::consoleBus mixes them)
             float pu, tr, nz;
             chipConsoleIn(v.chip, P.chip, opLv, chipOp, pu, tr, nz);
@@ -606,7 +594,7 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i, float* place)
     }
     };
     if (direct) samples(std::integral_constant<Mode, Mode::Direct>{});
-    else if (plain) { samples(std::integral_constant<Mode, Mode::Plain>{}); s88SetBlockSampleIdx(i + n - 1); }
+    else if (plain) samples(std::integral_constant<Mode, Mode::Plain>{});
     else samples(std::integral_constant<Mode, Mode::Patched>{});
     v.heard = std::max(peak, v.heard * std::max(0.f, 1 - float(n / (0.02 * engine.sr))));
     return peak;

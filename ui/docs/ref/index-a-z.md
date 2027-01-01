@@ -25,7 +25,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A chord from one voice](../chips.md#a-chord-from-one-voice), Chip sounds and the music driver
 - [A control is a map](../panels.md#a-control-is-a-map), Panels and controls
 - [A control that does nothing](../troubleshooting.md#a-control-that-does-nothing), Troubleshooting
-- [A cube in a NEURON voice](../cubes.md#a-cube-in-a-neuron-voice), Wave cubes
 - [A cube of patches](../models.md#a-cube-of-patches), Models of instruments
 - [A drum beat from rows](../spl-cookbook.md#a-drum-beat-from-rows), Recipes
 - [A drum that plays a melody](../drum-kits.md#a-drum-that-plays-a-melody), Drum kits
@@ -797,7 +796,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Names without an octave](../spl-notation.md#names-without-an-octave), Notation in strings
 - [Naming and ordering the tracks](../tracks.md#naming-and-ordering-the-tracks), Tracks
 - [NET](ref-operators.md#net), Operators
-- [NEURON](../models.md#neuron), Models of instruments
 - [Newlines inside brackets](../spl-grammar.md#newlines-inside-brackets), Grammar
 - [Night train](../night-train.md)
 - [No sound](../troubleshooting.md#no-sound), Troubleshooting
@@ -1338,7 +1336,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The movement library](lib-movement.md)
 - [The music library](lib-music.md)
 - [The neon library](lib-neon.md)
-- [The NEURON room](ref-controls.md#the-neuron-room), Controls
 - [The note editor window](../notes.md#the-note-editor-window), Notes and the note editor
 - [The notebook](../synth-book.md#the-notebook), Synth Book
 - [The notes library](lib-notes.md)

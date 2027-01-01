@@ -16,18 +16,19 @@ const BUILT_PART_KINDS = [
   'bus', 'string.wave', 'string.bridged', 'string.tangent', 'string.pickup', 'string.modes',
   'bar', 'tube', 'slide', 'bore', 'duct', 'tract', 'drum', 'plate', 'board',
   'hammer', 'mallet', 'plectrum', 'tangent', 'bow', 'reed', 'lips', 'fold', 'folds', 'jet', 'jet.flute', 'glottis',
-  'osc.blep', 'osc.supersaw', 'osc.fm', 'osc.noise', 'ddsp',
+  'osc.blep', 'osc.supersaw', 'osc.fm', 'osc.noise', 'physical',
   'plate.free', 'pipe', 'string.prepared', 'bolt', 'slap', 'wind', 'rattle', 'room',
   'body', 'bell', 'pickup', 'air', 'none',
   'filter.ladder', 'filter.svf', 'shaper.fold', 'chorus.ens',
 ];
-const BUILT_PART_TIPS = /** @type {Record<string, string>} */ ({
-  bus: 'Zero-latency audio summing bus for synth & DDSP exciters',
+/** @type {Record<string, string>} */
+const BUILT_PART_TIPS = {
+  bus: 'Zero-latency audio summing bus for synth & physical exciters',
   'osc.blep': 'Band-limited PolyBLEP saw/square/triangle/sine oscillator',
   'osc.supersaw': '7-voice detuned stereo supersaw oscillator',
   'osc.fm': '2-operator linear FM oscillator with ratio & index envelope',
   'osc.noise': 'Filtered white/pink/metallic noise burst exciter',
-  ddsp: 'Neural 9 morph voice',
+  physical: 'One of the physical models, by its number',
 
   'filter.ladder': '4-pole ZDF TPT analog transistor ladder low-pass filter',
   'filter.svf': 'Zero-delay state-variable filter (LP/BP/HP/Notch)',
@@ -64,7 +65,7 @@ const BUILT_PART_TIPS = /** @type {Record<string, string>} */ ({
   pickup: 'Nonlinear magnetic pole pickup + coil resonance radiator',
   air: 'Small surface velocity radiation into room air',
   none: 'Direct pass-through radiator',
-});
+};
 /** Static check for unknown use "..." imports and invalid BUILT v2 part(...) kinds @param {string} src @param {any} parsed @param {SplEditorMode} mode */
 function inspectExtra(src, parsed, mode) {
   const lines = src.split('\n');

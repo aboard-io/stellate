@@ -1,5 +1,5 @@
 // A RACK IN STEREO: the OUTPUT's two ways in (one alone in the middle), the STEREO MIX and its PAN CVs, and the two sides
-// as the engine plays them, from a track (src/stellate88/Neural9.cpp) and as a slot of a patch (UnitRack.cpp).
+// as the engine plays them, from a track (src/stellate88/VoiceScalar.cpp) and as a slot of a patch (UnitRack.cpp).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { H, MC, M, R, SR, clone, engine, init, lib, mountRack, rms, peak } from './hosts-kit.mjs';

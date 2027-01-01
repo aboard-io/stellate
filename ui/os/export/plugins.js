@@ -194,9 +194,9 @@ function missingSample(sample) {
   const s=model.samples[sample];
   return sample>=bank.count || (s ? !!(s.user || s.cardIn) : model.samples.length>0);
 }
-/** @param {number|string} cube */
+/** @param {string} cube */
 function missingCube(cube) {
-  const t=typeof cube==='number'?model.TABLE_ROM?.[cube]:model.TABLE_ROM?.find(x=>x.name===cube);
+  const t=model.TABLE_ROM?.find(x=>x.name===cube);
   return !!(t && (t.cardIn || t.user || t.card && !bank.tables.includes(t.name)));
 }
 /** @param {Song} song @param {number} index @param {boolean} bus */
@@ -211,47 +211,6 @@ function channelLanes(song,index,bus) {
 function peak(lane,base) {
   const offset=lane.mode==='offset'?base-.5:0;
   return (lane.points || []).reduce((v,p)=>Math.max(v,p.val+offset),base);
-}
-/** @typedef {{part?:string,param?:string,lo?:number,hi?:number}} Move */
-/** DdspExciter::stepControl and tick, including nested drum zones.
- * @param {unknown} inst @param {boolean} ml @param {Lane[]} lanes @returns {boolean} */
-function externalGraph(inst,ml,lanes) {
-  if (typeof inst==='string') {
-    try { inst=JSON.parse(inst); } catch { return true; }
-  }
-  if (!inst || typeof inst!=='object') return false;
-  if ('zones' in inst && Array.isArray(inst.zones))
-    for (const z of inst.zones) if (externalGraph(z?.inst ?? z,ml,lanes)) return true;
-  /** @type {(Move & {moves?:Move[]})[]} */
-  const controls='controls' in inst && Array.isArray(inst.controls)?inst.controls:[];
-  const moves=controls.flatMap(c=>c.moves || [c]);
-  if ('parts' in inst && Array.isArray(inst.parts)) for (const part of inst.parts) {
-    if (part?.kind!=='ddsp') continue;
-    const {coreA=0,coreB=0,program=0,morphTarget=56,pcmA=-1,pcmB=-1,cubeIdx=0,morph=0,couple=0}=part.set || {};
-    /** @param {string} param @param {number} value @param {number} scale */
-    function reach(param,value,scale) {
-      for (const m of moves) if (m.part===part.id && m.param===param)
-        value=Math.max(value,m.lo??0,m.hi??1);
-      for (const lane of lanes) if (lane.target.param===param) value=Math.max(value,peak(lane,value/scale)*scale);
-      return value;
-    }
-    // A nonnegative PCM index selects playback independently of the core number.
-    /** @param {number} core @param {number} prog @param {number} pcm */
-    function needs(core,prog,pcm) {
-      if (Math.round(pcm)>=0) return missingSample(Math.round(pcm));
-      const c=Math.round(core), p=Math.round(prog);
-      return (ml && c===7) || (c===0 && (p<128 || p>191)) || (c===11 && missingCube(Math.round(cubeIdx)));
-    }
-    if (needs(coreA,program,pcmA)) return true;
-    const mix=reach('morph',morph,1);
-    // A physical lead promotes B to the primary oscillator in stepControl.
-    // Its output, PCM and cubes are mixed directly, even below the learned-slot threshold.
-    const physical=Math.round(coreA)===0 && Math.round(program)>=128 && Math.round(program)<=191;
-    const direct=physical || Math.round(pcmB)>=0 || Math.round(coreB)===11;
-    const used=mix>(direct ? 0 : .005) || Math.round(reach('couple',couple,4))>0;
-    if (used && needs(coreB,morphTarget,pcmB)) return true;
-  }
-  return false;
 }
 /** @param {Bus|undefined} strip @param {Lane[]} lanes @param {Track} [track] */
 function impulse(strip,lanes,track) {
@@ -288,7 +247,7 @@ function external(tr,song,lanes) {
       for (const o of patch?.ops || []) {
         if (!o) continue;
         const ml=o.engine===4 || !!o.seng?.includes(4);
-        if (o.type==='VOICE' && ml || o.type==='BUILT' && externalGraph(o.inst,ml,own)) return true;
+        if (o.type==='VOICE' && ml) return true;
         if (o.card || o.media || (['SAMPLE','SPLICE','ADD','SPECTRA','FORMANT'].includes(o.type) && missingSample(o.sample)) ||
             (o.table && (missingCube(o.table) || song.cubes?.some(c=>c.name===o.table && c.media)))) return true;
       }

@@ -1098,20 +1098,6 @@ Table: Notation
 | **Smaller, Larger** | Buttons | Fit more or fewer bars on each line. |
 | **File** | Menu | Import a score, edit MusicXML or save the score as SVG, MusicXML or compressed MusicXML. |
 
-## The NEURON room
-
-This old address shows one button. The selected track determines which editor opens.
-
-Open it at [`#room:neuron/in`](#room:neuron/in).
-
-Table: The NEURON room
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **Open recording editor** | Button | Edit the recording on an audio track. |
-| **Open instrument face** | Button | Open the panel of the instrument on the track. |
-| **Open Model Lab** | Button | Edit the sound on other tracks, including drums. |
-
 ## The Instrument room
 
 Shows the instrument itself: its keys, strings or horn and where the microphone stands, or the panel of a rack or a studio. What is on it depends on the sound.

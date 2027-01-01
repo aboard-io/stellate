@@ -58,7 +58,7 @@ S88_API void s88_init(double sampleRate, int block) {
         primer->prepare(sampleRate, 128);
         primer->setSong(std::string(R"({"v":5,"tracks":[{"mode":0,"patch":{"algo":11,"ops":[
             {"type":"BUILT","level":100,"inst":{"instrument":"head","parts":[
-                {"id":"b","kind":"bus"},{"id":"d","kind":"ddsp","set":{"program":163,"morphTarget":163}},
+                {"id":"b","kind":"bus"},{"id":"d","kind":"physical","set":{"model":35}},
                 {"id":"f","kind":"filter.svf"}],"joins":[{"excite":"d","on":"b"}],
                 "radiate":[{"from":"b","to":"f"}],"play":{"exciters":["d"]}}}]}}]})"), true);
         float left[128], right[128];

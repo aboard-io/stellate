@@ -365,8 +365,6 @@ C.defs('mix', [
     opts: (c, a) => ['MAIN'].concat(buses(c.s).map(g => g.name || 'BUS')).map((label, value) => ({ value, label, disabled: value > 0 && A.busReaches(c.s, value - 1, a.g) })),
     gen: (c, r) => { const x = busGen(c, r); if (!x) return null; const free = buses(c.s).map((_, i) => i + 1).filter(v => !A.busReaches(c.s, v - 1, x.g)); return Object.assign(x, { value: free.length && r() < 0.5 ? free[rnd(r, free.length)] : 0 }); }, needs: busNeeds,
     run: (c, a) => (busAt(c.s, a.g).out || 0) === a.value ? [] : [O.set(['buses', a.g, 'out'], a.value)] },
-  { id: 'bus.fbLoop', args: { g: 'int' }, label: 'BUS FEEDBACK LIMIT', short: 'FB LIM', noIcon: 'a bar', requires: ['desk.bus'], tip: (c, a) => 'How much of ' + ((busAt(c.s, a.g) || {}).name || 'the bus') + ' goes round again, held by a limiter', value: { path: (c, a) => ['buses', a.g, 'fbLoop'], fmt: C.fmt.pct },
-    gen: (c, r) => { const x = busGen(c, r); return x ? Object.assign(x, { value: rnd(r, 101) }) : null; }, needs: busNeeds },
   // the buses of a studio's desk, and the drums' own
   { id: 'bus.studio', args: {}, writes: ['buses', 'tracks.*.out'], label: 'STUDIO BUSES', short: 'BUSES', icon: 'mixRoute', tip: 'Three buses, Drums, Bass and Music, and every track sent to its own', gen: () => ({}),
     when: c => buses(c.s).length + 3 <= M.MAX_BUSES, whyNot: () => 'A song has ' + M.MAX_BUSES + ' buses at most',

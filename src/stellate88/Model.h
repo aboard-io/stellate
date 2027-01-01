@@ -65,7 +65,7 @@ enum OpType { OP_OFF, OP_OSC, OP_FM, OP_TABLE, OP_PD, OP_PLUCK, OP_SAMPLE, OP_VO
               OP_BUILT, // (BUILT: an instrument built of parts and joins from a description, Built.h; docs/INSTRUMENT.md 11)
               OP_GUITAR, // (GUITAR: plucked strings by physical model, fitted to recordings, Guitar.h; docs/GUITAR.md)
               OP_STRUCK, // (STRUCK: struck and plucked keyboards, bars and bells by physical model, StruckKeys.h; docs/STRUCK.md)
-              OP_NET, // (NET: Neural 9's graph, units joined two-way, a patch or a cube of them; Net.h, docs/MODELLER.md)
+              OP_NET, // (NET: a graph, units joined two-way, a patch or a cube of them; Net.h, docs/MODELLER.md)
               OP_WILD, // (WILD: people, birds, machines and strange bodies by physical description, Wild.h; docs/WILD.md)
               OP_HAND, // (HAND: what is struck, scraped, shaken and rubbed by hand, stroke by stroke, Hand.h; docs/HANDS.md)
               OP_TYPE_COUNT };
@@ -422,7 +422,6 @@ struct Op {
     std::shared_ptr<const std::vector<std::shared_ptr<const std::string>>> netTurn;
     float netTurnAt = 0;
     int netSlots = 0;
-    int builtVoxMask = 0; // bit 0: Neural9 Core A is VOX (7), bit 1: Core B is VOX (7)
     int out = 0;          // 0 = parent track strip, 1..numBuses = split directly to a bus
 };
 inline bool isSinger(const Op& o) { return o.type == OP_VOICE && o.engine == 6; } // (THE SINGER, SE_SINGER: SingerTrack.cpp)
@@ -431,7 +430,7 @@ template <class P> const Op* singerOf(const P& p) {
     for (const Op& o : p.ops) if (isSinger(o) && o.seng[0] < 0) return &o;
     return nullptr;
 }
-inline bool isSingingOp(const Op& o) { return o.type == OP_VOICE || (o.type == OP_BUILT && o.builtVoxMask != 0); }
+inline bool isSingingOp(const Op& o) { return o.type == OP_VOICE; }
 // what a new operator of a type starts with, over Op's defaults (pos, wave and so on)
 void applyTypeDefaults(Op& o, int type);
 
@@ -480,7 +479,7 @@ struct Route { int src = 0, dst = 0; float amt = 0; int code = 0, slot = -1, via
 // then PATH 1 X, PATH 1 Y, PATH 1 Z ... PATH 4 Z (docs/CUBE.md part two): where the patch's path n is, 0..1 an axis
 enum { MS_LFO3 = 12, MS_LFO4 = 13, MS_RELVEL = 14, MS_PRESSURE = 15, MS_PATH1X = 16, 
        MS_SLIDE = 28, MS_BEND = 29, MS_ROD = 30, numModSrcs = 31 }; // SLIDE (CC 74) -1..1 about its rest, BEND in octaves: the note's own with the channel's (Mpe.h)
-enum { MD_LFO3RATE = 23, MD_LFO4RATE = 24, MD_LFO1SHAPE = 25, MD_LFO4SHAPE = 28, MD_VEC_X = 29, MD_VEC_Y = 30, numModDsts = 31 }; // (25..28: LFO n SHAPE; 29..30: Neural9 XY morph)
+enum { MD_LFO3RATE = 23, MD_LFO4RATE = 24, MD_LFO1SHAPE = 25, MD_LFO4SHAPE = 28, numModDsts = 29 }; // (25..28: LFO n SHAPE)
 struct Speech { float rate = 100, size = 100, vib = 30, glide = 35; };
 enum { RULE_MIX = 0, RULE_STEP = 1 };
 
@@ -675,9 +674,9 @@ struct PadStrip {
 #endif
 };
 
-// Neural9 12-point inter-voice cross-patch matrix (4x4, diagonal unused)
-enum N9PatchMode { N9P_OFF = 0, N9P_FM = 1, N9P_RING = 2, N9P_SUB = 3, N9P_EXCITE = 4, N9P_FOLD = 5, N9P_MASK = 6, N9P_COUNT = 7 };
-struct N9Patch { uint8_t mode = 0; float amt = 0; };
+// what one operator does to another, apart from the algorithm: [from][to] (an operator to itself is unused)
+enum LinkMode { LINK_OFF = 0, LINK_FM = 1, LINK_RING = 2, LINK_SUB = 3, LINK_EXCITE = 4, LINK_FOLD = 5, LINK_MASK = 6, LINK_COUNT = 7 };
+struct OpLink { uint8_t mode = 0; float amt = 0; };
 
 // what a voice plays of a patch: all of it but the strip of the pad that it is
 struct PatchVoice {
@@ -732,10 +731,10 @@ struct PatchVoice {
     ChipPatch chip; // ---- CHIP (section 63): macros, chip voices, the console mix (Chip.h)
     std::array<Path, numPaths> paths; // (docs/CUBE.md part two) its paths: npaths of them (JSON "paths")
     int npaths = 0;
-    std::array<std::array<N9Patch, numOps>, numOps> n9Mat {}; // Neural9 12-point cross-patch matrix [src][dst]
-    struct TrackInput { int track = -1; N9Patch route {}; };
-    std::array<TrackInput, numOps> n9Input {};
-    bool n9MatAny = false;
+    std::array<std::array<OpLink, numOps>, numOps> opLinks {}; // [from][to]
+    struct TrackInput { int track = -1; OpLink route {}; };
+    std::array<TrackInput, numOps> trackIn {};
+    bool opLinksAny = false;
     uint32_t turns = 0; // scalar edits since load, for voices with their own modulation copy
 };
 struct Patch : PatchVoice {
@@ -1046,9 +1045,6 @@ struct Track {
     std::vector<FreeClip> freeClips;
     std::vector<std::pair<double, float>> rotorMoves; // CC1 in playback order, for locating
     int auxOut[auxOuts] = {}; // a rack's AUX OUTs (RackOuts.h): the bus each goes to, 1..numBuses; 0 the rack's main output
-    // ---- Neural9 4-Corner Vector XY Pad across INST 1–4 (0=off, 1=on; X/Y 0..100; Orbit 0=off,1=circ,2=fig8,3=sweep)
-    int vecOn = 0, vecOrbit = 0;
-    float vecX = 50, vecY = 50;
     // a DRUMS track's pads muted and soloed live (bit n: pad n); solo means only those pads play. Not on other tracks
     int padMute = 0, padSolo = 0;
     std::vector<Pattern> patterns;
@@ -1329,7 +1325,6 @@ struct MixBus {
     SpaceLfo spaceLfo;
     float level = 100, pan = 0, vca = 100; // vca: 0..200% Track Stack / VCA gain
     int out = 0; // 0 the master, 1..numBuses another bus
-    int fbLoop = 0; // 0..100: DC-blocked + tanh soft-limited feedback tap drive for cybernetic Neural9 loops
     float sends[numBuses] = {};
     int sendPre = 0, mute = 0, solo = 0;
     InsertRow inserts;

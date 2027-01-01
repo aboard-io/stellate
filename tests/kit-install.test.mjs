@@ -226,7 +226,7 @@ const KIT_CASES = [
     `,
     tsExtra: `
       // @ts-expect-error Unknown quartet slot kind must be rejected.
-      createQuartet({ slots: [{ kind: 'NEURON' }] });
+      createQuartet({ slots: [{ kind: 'NOTHING' }] });
     `,
   },
   {

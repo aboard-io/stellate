@@ -2,7 +2,7 @@
 #include "VoiceDsp.h"
 #include "Vintage.h"
 
-namespace s88::n9 {
+namespace s88::kernels {
 using namespace eng;
 inline float frame(int mode, FrameRef d, double p, double rate, size_t end, int loop) {
     return mode == vin::INTERP_CUBIC ? vin::cubic(d, p, end, loop) : mode == vin::INTERP_SINC ? vin::readSinc(d, p, rate, end, loop) : vin::read(mode, d, p, end, loop);
@@ -54,4 +54,4 @@ struct PcmRead {
         return w;
     }
 };
-} // namespace s88::n9
+} // namespace s88::kernels

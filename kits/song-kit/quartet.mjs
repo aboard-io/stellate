@@ -1,4 +1,4 @@
-// Stellate 88 SongKit — Quartet 4-instrument meta-instrument (replaces Neuron).
+// Stellate 88 SongKit — Quartet 4-instrument meta-instrument.
 // A Quartet blends four instruments (MODEL, CUBE, SAMPLE, STUDIO, or VOICE) on a 2D pad
 // with per-slot gain/transpose/pan/mute, optional coupling routes, and up to 4 macros.
 import { definePart } from '../command-kit/index.mjs';

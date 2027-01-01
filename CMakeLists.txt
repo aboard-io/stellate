@@ -24,7 +24,7 @@ set(S88_MICRO_SOURCES
 set(S88_ENGINE_SOURCES
   src/stellate88/FreeForm.cpp src/stellate88/Model.cpp src/stellate88/Samples.cpp src/stellate88/Regions.cpp
   src/stellate88/Fx.cpp src/stellate88/FxPack.cpp src/stellate88/Doomed.cpp src/stellate88/Turning.cpp src/stellate88/FxLib.cpp src/stellate88/Engine.cpp src/stellate88/Parts.cpp src/stellate88/Heap.cpp src/stellate88/Reckon.cpp src/stellate88/Studio.cpp
-  src/stellate88/Tables.cpp src/stellate88/Phonemes.cpp src/stellate88/Words.cpp src/stellate88/CmuDict.cpp src/stellate88/Speech.cpp src/stellate88/Drums.cpp src/stellate88/DrumsMore.cpp src/stellate88/Synth.cpp src/stellate88/Neural9.cpp
+  src/stellate88/Tables.cpp src/stellate88/Phonemes.cpp src/stellate88/Words.cpp src/stellate88/CmuDict.cpp src/stellate88/Speech.cpp src/stellate88/Drums.cpp src/stellate88/DrumsMore.cpp src/stellate88/Synth.cpp src/stellate88/VoiceScalar.cpp
   src/stellate88/Harmony.cpp src/stellate88/Octave.cpp src/stellate88/Mangles.cpp src/stellate88/Life.cpp src/stellate88/Insert.cpp src/stellate88/Sequencer.cpp
   src/stellate88/Live.cpp src/stellate88/Hands.cpp src/stellate88/MidiOut.cpp src/stellate88/Perform.cpp src/stellate88/Lanes.cpp src/stellate88/Process.cpp src/stellate88/Commands.cpp
   src/stellate88/Song3.cpp src/stellate88/Audio.cpp src/stellate88/Stretch.cpp src/stellate88/TakeEdit.cpp src/stellate88/StudioTakes.cpp src/stellate88/StudioPieces.cpp src/stellate88/StudioStreams.cpp src/stellate88/StudioTape.cpp src/stellate88/StudioStatus.cpp src/stellate88/TapeTable.cpp src/stellate88/TapeAir.cpp src/stellate88/Weather.cpp src/stellate88/AdvanceNotice.cpp src/stellate88/Pitch.cpp src/stellate88/SurgicalEq.cpp src/stellate88/SungTake.cpp src/stellate88/TapeHeads.cpp src/stellate88/TapeMotion.cpp src/stellate88/Warp.cpp src/stellate88/Looper.cpp src/stellate88/Fold.cpp src/stellate88/Chords.cpp src/stellate88/Files.cpp src/stellate88/Spatial.cpp src/stellate88/Stage.cpp src/stellate88/VoiceSimd.cpp src/stellate88/OscLib.cpp src/stellate88/Furnace.cpp src/stellate88/Labs.cpp
@@ -51,7 +51,7 @@ list(APPEND S88_ENGINE_SOURCES src/stellate88/Shout.cpp src/stellate88/Syrinx.cp
 list(APPEND S88_ENGINE_SOURCES src/stellate88/SingerPhrase.cpp src/stellate88/SingerPlan.cpp src/stellate88/SingerNet.cpp src/stellate88/SingerSound.cpp src/stellate88/SingerLife.cpp src/stellate88/SingerLine.cpp src/stellate88/SingerTrack.cpp) # THE SINGER (docs/SINGER.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Room.cpp) # the voices, and what they borrow while they sound (Lender.h)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Struck.cpp) # drums, cymbals and small percussion, a stroke's modes and its noise
-list(APPEND S88_ENGINE_SOURCES src/stellate88/Joint.cpp src/stellate88/Graph.cpp src/stellate88/NetKind.cpp src/stellate88/NetInsert.cpp) # Neural 9's graph (docs/MODELLER-GUIDE.md)
+list(APPEND S88_ENGINE_SOURCES src/stellate88/Joint.cpp src/stellate88/Graph.cpp src/stellate88/NetKind.cpp src/stellate88/NetInsert.cpp) # the graph of units (docs/MODELLER-GUIDE.md)
 # its units: a new model is one file, Unit*.cpp, with S88_UNIT(name) in it. The list is read from the files as they are built
 file(GLOB S88_UNIT_SOURCES CONFIGURE_DEPENDS src/stellate88/Unit*.cpp)
 list(APPEND S88_ENGINE_SOURCES ${S88_UNIT_SOURCES})
@@ -290,7 +290,7 @@ target_link_libraries(s88built PRIVATE s88_engine)
 add_test(NAME s88built COMMAND s88built WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}) # (BUILT: docs/INSTRUMENT.md 11, the instruments through the engine)
 add_executable(s88graph tests/s88graph.cpp)
 target_link_libraries(s88graph PRIVATE s88_engine)
-add_test(NAME s88graph COMMAND s88graph WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}) # (Neural 9's graph: docs/MODELLER.md 7)
+add_test(NAME s88graph COMMAND s88graph WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}) # (the graph of units: docs/MODELLER.md 7)
 add_executable(classics tests/classics.cpp) # the six classic machines against their published figures (docs/CLASSICS.md)
 target_link_libraries(classics PRIVATE s88_engine)
 add_test(NAME classics COMMAND classics)
@@ -349,10 +349,10 @@ target_link_libraries(s88net PRIVATE s88_engine)
 add_test(NAME s88net COMMAND s88net WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}) # (NET: the graph through the engine)
 add_executable(s88built_v2 tests/s88built_v2.cpp)
 target_link_libraries(s88built_v2 PRIVATE s88_engine)
-add_test(NAME s88built_v2 COMMAND s88built_v2 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}) # (BUILT v2: synth parts, Neural-DDSP, GM-128, multi-zone kits, hybrids)
+add_test(NAME s88built_v2 COMMAND s88built_v2 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}) # (BUILT v2: synth parts, physical models, GM-128, multi-zone kits, hybrids)
 add_executable(s88playernet tests/s88playernet.cpp)
 target_link_libraries(s88playernet PRIVATE s88_engine)
-add_test(NAME s88playernet COMMAND s88playernet WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}) # (PlayerNet 100 Hz int8 GRU + VOX-ML + DDSP + speech CV clarity)
+add_test(NAME s88playernet COMMAND s88playernet WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}) # (VOX-ML + the singers' voice + speech CV clarity)
 add_executable(s88grains tests/s88grains.cpp)
 target_link_libraries(s88grains PRIVATE s88_engine)
 add_test(NAME s88grains COMMAND s88grains WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}) # (56.2: THE GRANULAR OSCILLATOR, SPECTRA's GRAINS)

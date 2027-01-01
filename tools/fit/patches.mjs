@@ -18,7 +18,7 @@ const fetch = async f => ({ ok: true, text: async () => read(f).toString() });
 for (const f of ['os/core/spl.js', 'spl-bridge.js', 'model.js', 'model-tuning.js', 'model-kit.js'])
   runInNewContext(read(f).toString(), { window, fetch, performance, structuredClone, TextEncoder, TextDecoder, console });
 await window.S88SplBridge.ensureReady();
-const kit = window.S88ModelKit.build(window.S88SplBridge.meta, window.S88SplBridge.neural9Instrument);
+const kit = window.S88ModelKit.build(window.S88SplBridge.meta, window.S88SplBridge.physicalInstrument);
 const [out, ...names] = args;
 const FAM = ['WIND', 'BRASS', 'doubleReed', 'freeReed', 'flue', 'organ'];
 const factory = JSON.parse(read('presets/patches.json')).map(p => p.patch.instrument ? { ...p, patch: resonator(p.patch) } : p);

@@ -104,7 +104,6 @@ Engine::Engine() : lent(std::make_unique<Lenders>()), ghosts(size_t(numTracks * 
 #ifndef S88_PORTABLE_SILVERFISH
     // The fixed controller bank has its own oscillator and no sample playback.
     sincTab(); // (its table made here, never on the audio thread)
-    installAudioBridges(); // (global audio bridge pointers initialized once, off the audio thread)
 #endif
     for (int t = 0; t < numTracks; ++t)
         for (int g = 0; g < numGhosts; ++g) { Voice& v = ghosts[size_t(t * numGhosts + g)]; v.t = t; v.ghost = true; }
@@ -495,9 +494,7 @@ void Engine::prepare(double rate, int block) {
     consoleRamp = {};
     nowhere.assign(size_t(2 * maxBlock), 0.f);
     tapFrames = 0;
-    subTapBuf.assign(size_t((numBuses + numTracks) * maxBlock), 0.f);
-    busChBuf.assign(size_t(numTracks * 2048), 0.f);
-    for (int t = 0; t < numTracks; ++t) { busChWp[t] = 0; busChPh[t][0] = 0.0; busChPh[t][1] = 0.3333; busChPh[t][2] = 0.6667; }
+    subTapBuf.assign(size_t(numTracks * maxBlock), 0.f);
     padBuf.assign(size_t(numTracks * 8 * 2 * maxBlock), 0.f);
     keyBuf.assign(size_t(numTracks * maxBlock), 0.f);
     keyPadBuf.assign(size_t(numTracks * 8 * maxBlock), 0.f);
@@ -796,8 +793,6 @@ void Engine::openPerformance() {
         std::fill(rt.glane.begin(), rt.glane.end(), -1.f);
         for (auto* v : { &rt.tx, &rt.txM, &rt.txN }) std::fill(v->begin(), v->end(), 0.f);
         busDc[t][0] = busDc[t][1] = 0;
-        busChWp[t] = 0;
-        busChPh[t][0] = 0; busChPh[t][1] = .3333; busChPh[t][2] = .6667;
         // A strip's ordinary reset preserves width and a converter's
         // preserves clock phase. Neither belongs to the next song.
         strips[t] = {};
@@ -1816,7 +1811,6 @@ void Engine::healAll(bool opening) {
     if (stageRoom) stageRoom->reset();
     for (auto& o : opOuts) if (o) for (auto& s : o->strip) s.reset();
     std::fill(subTapBuf.begin(), subTapBuf.end(), 0.f);
-    std::fill(busChBuf.begin(), busChBuf.end(), 0.f);
     // Recovery keeps the existing latency. A new performance must begin
     // with the same delay crossfade as a fresh engine, even at frame zero.
     const auto clear = [opening](PdcLine& l) { if (opening) l.reset(); else l.wipe(); };
@@ -1954,7 +1948,7 @@ void Engine::deskMasks() {
 
 // The bowed strings' wood (Wood.h). A patch that is one bowed string plays its whole voice into it, so the voice's filter and
 // drive come before the body. Where it is one sound among others (a quartet, a layer) each bowed operator has a body of its
-// own, fed at the operator's output (Neural9.cpp, woodBuf).
+// own, fed at the operator's output (VoiceScalar.cpp, woodBuf).
 int Engine::woodOps(const Patch& P) {
     int n = 0, all = 0; bool section = false;
     for (const Op& o : P.ops) {
@@ -2075,17 +2069,17 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
             any = true;
             if (padRoute && v.pad >= 0 && v.pad < maxPads && ((padRoute >> v.pad) & 1)) { padAny |= 1 << v.pad; peaks[t] = std::max(peaks[t], renderPadVoice(v, t, begin, end)); continue; }
             if (useSimd && groupable(tr.sound(v.snd)) && laneable(v)) {
-                if (ng > 0 && v.snd != gsnd) { peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end)); ng = 0; }
+                if (ng > 0 && v.snd != gsnd) { peaks[t] = std::max(peaks[t], Together{*this}.renderGroup(group, ng, begin, end)); ng = 0; }
                 gsnd = v.snd;
                 group[ng++] = &v;
-                if (ng == 4) { peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end)); ng = 0; }
+                if (ng == 4) { peaks[t] = std::max(peaks[t], Together{*this}.renderGroup(group, ng, begin, end)); ng = 0; }
                 continue;
             }
-            if (ng > 0) { peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end)); ng = 0; } // (the voices' order)
+            if (ng > 0) { peaks[t] = std::max(peaks[t], Together{*this}.renderGroup(group, ng, begin, end)); ng = 0; } // (the voices' order)
             const float pk = playVoice(v, begin, end);
             if (pk > peaks[t]) peaks[t] = pk;
         }
-        if (ng > 0) peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end));
+        if (ng > 0) peaks[t] = std::max(peaks[t], Together{*this}.renderGroup(group, ng, begin, end));
         if (para) { // the keys' ghosts (a steal's 4 ms) go through it too; then the one filter and the one VCA
             for (int g = 0; g < numGhosts; ++g) { Voice& v = ghosts[size_t(t * numGhosts + g)]; if (v.on && v.layer < 0) { any = true; playVoice(v, begin, end); } }
             if (!vpStage) paraShared(t, begin, end);
@@ -2099,17 +2093,17 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
             any = true;
             if (padRoute && v.pad >= 0 && v.pad < maxPads && ((padRoute >> v.pad) & 1)) { padAny |= 1 << v.pad; peaks[t] = std::max(peaks[t], renderPadVoice(v, t, begin, end)); continue; } // (a layer's pad: its strip too)
             if (vectorize && groupable(patchOf(v)) && laneable(v)) {
-                if (ng > 0 && (v.snd != gsnd || v.layer != glayer)) { peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end)); ng = 0; }
+                if (ng > 0 && (v.snd != gsnd || v.layer != glayer)) { peaks[t] = std::max(peaks[t], Together{*this}.renderGroup(group, ng, begin, end)); ng = 0; }
                 gsnd = v.snd;
                 glayer = v.layer;
                 group[ng++] = &v;
-                if (ng == 4) { peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end)); ng = 0; }
+                if (ng == 4) { peaks[t] = std::max(peaks[t], Together{*this}.renderGroup(group, ng, begin, end)); ng = 0; }
                 continue;
             }
-            if (ng > 0) { peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end)); ng = 0; }
+            if (ng > 0) { peaks[t] = std::max(peaks[t], Together{*this}.renderGroup(group, ng, begin, end)); ng = 0; }
             peaks[t] = std::max(peaks[t], playVoice(v, begin, end));
         }
-        if (ng > 0) peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end));
+        if (ng > 0) peaks[t] = std::max(peaks[t], Together{*this}.renderGroup(group, ng, begin, end));
         for (int g = 0; g < numGhosts; ++g) {
             Voice& v = ghosts[size_t(t * numGhosts + g)];
             if (!v.on || (para && v.layer < 0)) continue;

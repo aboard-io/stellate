@@ -14,8 +14,6 @@ This index lists every function, library function, command and block word of SPL
 - [_gm_synth_lead](lib-gm-bank-ext.md#gm-synth-lead), The gm-bank-ext library
 - [_gm_synth_pad](lib-gm-bank-ext.md#gm-synth-pad), The gm-bank-ext library
 - [_gm_unpack](lib-gm-table.md#gm-unpack), The gm-table library
-- [_n9_circuit](lib-universal-gm.md#n9-circuit), The universal-gm library
-- [_ugm_profile](lib-universal-gm.md#ugm-profile), The universal-gm library
 
 ## A
 
@@ -292,7 +290,6 @@ This index lists every function, library function, command and block word of SPL
 - [bus.drums](cmd-track.md#bus-drums), Track, bus and zone commands
 - [bus.eq](cmd-track.md#bus-eq), Track, bus and zone commands
 - [bus.eqOn](cmd-track.md#bus-eqon), Track, bus and zone commands
-- [bus.fbLoop](cmd-track.md#bus-fbloop), Track, bus and zone commands
 - [bus.level](cmd-track.md#bus-level), Track, bus and zone commands
 - [bus.move](cmd-track.md#bus-move), Track, bus and zone commands
 - [bus.mute](cmd-track.md#bus-mute), Track, bus and zone commands
@@ -2018,13 +2015,6 @@ This index lists every function, library function, command and block word of SPL
 - [nearest](lib-cube.md#nearest), The cube library
 - [negative](lib-films.md#negative), The films library
 - [nest_patch](lib-euro-units.md#nest-patch), The euro-units library
-- [neural9_chip](lib-universal-gm.md#neural9-chip), The universal-gm library
-- [neural9_core_voices](lib-universal-gm.md#neural9-core-voices), The universal-gm library
-- [neural9_cores](lib-universal-gm.md#neural9-cores), The universal-gm library
-- [neural9_drum_kit_defaults](lib-universal-gm.md#neural9-drum-kit-defaults), The universal-gm library
-- [neural9_instrument](lib-universal-gm.md#neural9-instrument), The universal-gm library
-- [neural9_recipes](lib-universal-gm.md#neural9-recipes), The universal-gm library
-- [neural9_sound_presets](lib-universal-gm.md#neural9-sound-presets), The universal-gm library
 - [newnote](lib-panels.md#newnote), The panels library
 - [newSchool.move](cmd-labs.md#newschool-move), Lab commands
 - [newSchool.plug](cmd-labs.md#newschool-plug), Lab commands
@@ -2429,8 +2419,9 @@ This index lists every function, library function, command and block word of SPL
 - [phrase.fugue](cmd-pattern.md#phrase-fugue), Pattern and note commands
 - [phrase.move](cmd-pattern.md#phrase-move), Pattern and note commands
 - [phrase.put](cmd-pattern.md#phrase-put), Pattern and note commands
+- [physical_entry](lib-universal-gm.md#physical-entry), The universal-gm library
+- [physical_instrument](lib-universal-gm.md#physical-instrument), The universal-gm library
 - [physical_model_presets](lib-universal-gm.md#physical-model-presets), The universal-gm library
-- [physical_program](lib-universal-gm.md#physical-program), The universal-gm library
 - [physics_view](lib-sdk.md#physics-view), The sdk library
 - [pick](functions.md#pick), Built-in functions
 - [PICK](words-dsp.md#pick), Sound program nodes
@@ -3234,8 +3225,6 @@ This index lists every function, library function, command and block word of SPL
 - [sound_stage](lib-sdk.md#sound-stage), The sdk library
 - [sound.add](cmd-sound.md#sound-add), Sound commands
 - [sound.audition](cmd-sound.md#sound-audition), Sound commands
-- [sound.blend](cmd-sound.md#sound-blend), Sound commands
-- [sound.blended](cmd-sound.md#sound-blended), Sound commands
 - [sound.builtGm](cmd-sound.md#sound-builtgm), Sound commands
 - [sound.builtHybrid](cmd-sound.md#sound-builthybrid), Sound commands
 - [sound.edit](cmd-sound.md#sound-edit), Sound commands
@@ -3246,8 +3235,6 @@ This index lists every function, library function, command and block word of SPL
 - [sound.pad](cmd-sound.md#sound-pad), Sound commands
 - [sound.put](cmd-sound.md#sound-put), Sound commands
 - [sound.remove](cmd-sound.md#sound-remove), Sound commands
-- [sound.round](cmd-sound.md#sound-round), Sound commands
-- [sound.voice](cmd-sound.md#sound-voice), Sound commands
 - [sound85](lib-s85.md#sound85), The s85 library
 - [Space](lib-euro-effects.md#space), The euro-effects library
 - [space](lib-path.md#space), The path library
@@ -3773,9 +3760,6 @@ This index lists every function, library function, command and block word of SPL
 - [VCO](words-dsp.md#vco), Sound program nodes
 - [vco_free](lib-racks.md#vco-free), The racks library
 - [vco921](lib-cabinet.md#vco921), The cabinet library
-- [vector.at](cmd-additional.md#vector-at), More SPL commands
-- [vector.on](cmd-additional.md#vector-on), More SPL commands
-- [vector.orbit](cmd-additional.md#vector-orbit), More SPL commands
 - [velocity](lib-east.md#velocity), The east library
 - [VELOCITY](words-dsp.md#velocity), Sound program nodes
 - [VELOCITY](words-note.md#velocity), Note program nodes

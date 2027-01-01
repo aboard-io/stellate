@@ -145,7 +145,7 @@ void modelVoices() {
           "Model voices: the concert grand matches the factory strike and release sample for sample");
     Json stale = direct;
     stale.set("ops", Json::parse(R"([{"type":"OSC","mangles":[{}]}])"));
-    stale.set("n9Mat", Json::parse("[[1,0,2,100]]"));
+    stale.set("opLinks", Json::parse("[[1,0,2,100]]"));
     stale.set("algo", 0);
     check(!Studio{}.setSong(document(stale)), "Model voices: stray routing cannot replace a direct instrument");
 
@@ -306,7 +306,7 @@ int main(int argc, char** argv) {
         const auto fed = [&](bool on) {
             std::string j = song(op("WILD", 2, knobs(90, 54, 10, 30, 0, 80, 0, 0)), note(57, 16));
             const std::string rest = ",{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]";
-            j.replace(j.find(rest), rest.size(), pluck + ",\"n9Mat\":[[1,0,4," + (on ? "100" : "0") + "]]");
+            j.replace(j.find(rest), rest.size(), pluck + ",\"opLinks\":[[1,0,4," + (on ? "100" : "0") + "]]");
             return render(j, 2.0);
         };
         const auto answered = fed(true);

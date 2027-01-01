@@ -1,4 +1,4 @@
-// NET (src/stellate88/Net.h): Neural 9's graph played through the engine: a song, MIDI, blocks of any size.
+// NET (src/stellate88/Net.h): the instrument graph played through the engine: a song, MIDI, blocks of any size.
 //   every shipped patch sounds, is finite, allocates nothing; the same whatever the block's size
 //   shared units: a crowd's notes let go, the open strings ring on
 //   a song edited under a sounding note: numbers, cables, units; no click, nothing allocated, the string not struck again

@@ -147,7 +147,7 @@ enum Op : uint8_t {
     BQGATE,     // process only while the gate is positive, otherwise bypass and freeze history
     BSTEP,      // THE RACKS' sequencer: up to sixteen stages, by its own pace and by pulses, each stage's length its own
     BPICK,      // a knob a stage, read at BSTEP's stage (or gliding to the next); or a gate a stage, or 16 switches in one number
-    // (a rack in a slot of Neural 9: UnitRack.cpp) what comes in from the patch round it, and what goes out to it. A program
+    // (a rack in a slot of a graph: UnitRack.cpp) what comes in from the patch round it, and what goes out to it. A program
     // run any other way reads silence, and sends to nobody
     BRECV,      // d = the rack's input imm, 0..7
     BSEND,      // a to the rack's output imm, 0..7; its AUX OUTs, 8..15

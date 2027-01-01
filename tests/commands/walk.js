@@ -18,10 +18,10 @@ module.exports = (/** @type {any} */ H, /** @type {any} */ assert) => {
 
   // ------------------------------------------------------------------------------------------------ what a track is named by
   T['walk: what names a track by its place goes with it when it is moved, copied over or removed'] = async () => {
-    const song = wired(s => { s.tapeTable = { from: 3 }; s.tracks[2].patch.n9Input = [[4, 0, 1, 50], [1, 1, 1, 50]]; s.band = { members: [0, 1, 4, -1], added: [{ role: 'lead', track: 4 }], layers: [{ track: 5, of: 4 }] }; });
+    const song = wired(s => { s.tapeTable = { from: 3 }; s.tracks[2].patch.trackIn = [[4, 0, 1, 50], [1, 1, 1, 50]]; s.band = { members: [0, 1, 4, -1], added: [{ role: 'lead', track: 4 }], layers: [{ track: 5, of: 4 }] }; });
     const names = (/** @type {any} */ s) => { const n = (/** @type {number} */ t) => t >= 0 ? s.tracks[t].name : t; return {
       words: Object.fromEntries(s.tracks.map((/** @type {any} */ t) => [t.name, n(t.wordsFrom ?? -1)])), loops: s.loops.map((/** @type {any} */ x) => n(x.track)), remix: n(s.remix.target), tape: n(s.tapeTable.from),
-      heard: s.tracks.find((/** @type {any} */ t) => t.name === 'T2').patch.n9Input.map((/** @type {any} */ x) => n(x[0])), band: s.band.members.map(n), added: s.band.added.map((/** @type {any} */ x) => n(x.track)), layers: s.band.layers.map((/** @type {any} */ x) => [n(x.track), n(x.of)]) }; };
+      heard: s.tracks.find((/** @type {any} */ t) => t.name === 'T2').patch.trackIn.map((/** @type {any} */ x) => n(x[0])), band: s.band.members.map(n), added: s.band.added.map((/** @type {any} */ x) => n(x.track)), layers: s.band.layers.map((/** @type {any} */ x) => [n(x.track), n(x.of)]) }; };
     const was = names(song);
     assert.deepStrictEqual(names(await go(song, ['track.move', { from: 1, to: 4 }])), was, 'moved');
     const now = names(await go(song, ['track.duplicate', { t: 0 }])); delete now.words[M.song.tracks[1].name]; assert.deepStrictEqual(now, was, 'and past a copy');

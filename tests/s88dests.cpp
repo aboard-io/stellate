@@ -159,7 +159,7 @@ std::string songFor(const DestDef& d, const std::string& route, const std::strin
                               ",\"menv\":{\"a\":50,\"d\":200,\"s\":30,\"r\":200},\"ops\":[" + ops + "],"
                               + std::string(need == "FILTER2" ? "\"filter2\":" + std::string(d.id == "FILTER 2 SHAPE" ? "16" : "1") + ",\"cut2\":80,\"res2\":20,\"drive\":30," : "") +
                               "\"lfo\":[" + lfos + "],\"mod\":" + routes +
-                              (need == "DRIVER" ? ",\"drv\":{\"rate\":0,\"vib\":{\"depth\":40,\"speed\":8,\"delay\":5},\"porta\":30,\"arp\":{\"rows\":[{\"t\":2,\"v\":0},{\"t\":2,\"v\":7},{\"c\":1,\"v\":0}]}}" : "") + (need == "MATRIX" ? ",\"n9Mat\":[[0,1,1,30],[0,2,1,30],[0,3,1,30],[1,0,1,30],[1,2,1,30],[1,3,1,30],[2,0,1,30],[2,1,1,30],[2,3,1,30],[3,0,1,30],[3,1,1,30],[3,2,1,30]]" : "") + "}";
+                              (need == "DRIVER" ? ",\"drv\":{\"rate\":0,\"vib\":{\"depth\":40,\"speed\":8,\"delay\":5},\"porta\":30,\"arp\":{\"rows\":[{\"t\":2,\"v\":0},{\"t\":2,\"v\":7},{\"c\":1,\"v\":0}]}}" : "") + (need == "MATRIX" ? ",\"opLinks\":[[0,1,1,30],[0,2,1,30],[0,3,1,30],[1,0,1,30],[1,2,1,30],[1,3,1,30],[2,0,1,30],[2,1,1,30],[2,3,1,30],[3,0,1,30],[3,1,1,30],[3,2,1,30]]" : "") + "}";
     std::string notes;
     const int ns[4] = { 48, 55, 60, 52 };
     const bool drums = need == "DRUMS"; // (a pad strip's: a DRUMS track, each pad struck in turn, section 35)
@@ -181,8 +181,6 @@ std::string songFor(const DestDef& d, const std::string& route, const std::strin
     const bool staged = d.field == F_T_STAGE || d.field == F_T_BUSPLACE || d.field == F_T_PADDEPTH;
     const std::string depth = staged && d.field != F_T_BUSPLACE ? ",\"depth\":30" : "", stage = staged ? ",\"stage\":{\"on\":1}" : "";
     if (d.field == F_T_PADDEPTH) for (size_t at = 0; (at = kit.find("{\"name\":\"P\",", at)) != std::string::npos; at += 8) kit.insert(at + 1, "\"strip\":{\"depth\":30},");
-    // (the vector pad's two: heard with the pad on, off its middle; Neural9)
-    const std::string vec = d.id.rfind("VEC ", 0) == 0 ? ",\"vecOn\":1,\"vecX\":30,\"vecY\":30" : "";
     // (spec 73: a USER insert's P5..P16, heard through a program whose level is the twelve knobs' sum)
     std::string micro, sum = "[\"KADD\",8,128,129]";
     for (int k = 130; k < 140; ++k) sum += ",[\"KADD\",8,8," + std::to_string(k) + "]";
@@ -208,7 +206,7 @@ std::string songFor(const DestDef& d, const std::string& route, const std::strin
     std::string oneIns = d.field == F_T_INS && d.sub >= 16 ? labInsertFor(d.sub) : "{\"type\":\"FUZZLAB\",\"p\":[50,50,50,50],\"mix\":80}";
     std::string ins = !ins0.empty() ? ins0 : !kit.empty() ? kit : need == "INSERT" ? ",\"inserts\":[" + oneIns + "," + oneIns + "," + oneIns + "]" : "";
     return "{\"v\":5,\"name\":\"D\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80" + micro + tables + stage + ",\"tracks\":[{\"name\":\"A\",\"mode\":" + std::string(drums ? "3" : mono ? "1" : "0") +
-           ",\"level\":80,\"pan\":0,\"sends\":" + sends + ",\"eq\":{\"on\":1,\"mid\":96},\"follow\":\"OFF\",\"lyric\":\"sa ta ka fa\",\"patch\":" + patch + ins + vec + depth +
+           ",\"level\":80,\"pan\":0,\"sends\":" + sends + ",\"eq\":{\"on\":1,\"mid\":96},\"follow\":\"OFF\",\"lyric\":\"sa ta ka fa\",\"patch\":" + patch + ins + depth +
            ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + notes + "],\"lanes\":" + lanes + "}]}],\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],"
            "\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"buses\":" + buses + "}";
 }

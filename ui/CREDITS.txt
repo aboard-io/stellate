@@ -733,12 +733,6 @@ The card has the S88VOX4 header and version number 5. The training script
 tools/vox2_train/retrain.sh runs train_vox_v5.py with five CMU ARCTIC speakers
 (bdl, slt, rms, clb and jmk). See the CMU notice in section 15.
 
-18. Neural 9 morph (ui/cards/neural9-morph.bin)
---------------------------------------------------------------------------------
-
-The morph card uses FluidR3 GM (Frank Wen, MIT, section 1) and choir spectra from VocalSet (section 8).
-The inventory, recording credits and train/test partitions are in tools/playernet_train/sources.json.
-
 19. Departure Mono (ui/fonts/DepartureMono-Regular.woff2)
 ---------------------------------------------------------
 Copyright 2022–2024 Helena Zhang (helenazhang.com).

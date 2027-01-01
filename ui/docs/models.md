@@ -201,10 +201,6 @@ track.send track=2 send=0 value=40
 phrase.put track=2 bar=1 bars=2 text="[c3,g3,e4]@4 [d3,g3,f4]@4 [e3,g3,g4]@8 | [f3,a3,f4]@4 [g3,b3,d4]@4 [c3,g3,e4]@8"
 ```
 
-## NEURON
-
-Songs saved with Neural 9 still play with their original voices and connections. The four-voice editor has been retired. Opening [the old room address](#room:neuron/in) offers the recording editor for an audio track, the instrument face for a rack or Model Lab for a modeled sound.
-
 ## Shouts, birds and machines
 
 The operator WILD has 22 models. None of them is a recording, and a key sets the pitch where there is one.

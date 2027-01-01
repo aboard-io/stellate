@@ -1,4 +1,4 @@
-// AcousticModels.h: Zero-alloc C++ physical & modal acoustic instruments for Stellate 88 Neural9 (physId 31..54).
+// AcousticModels.h: Zero-alloc C++ physical & modal acoustic instruments (physical models 31..54).
 // Covers:
 //   31..38: Fitted Acoustic Membrane Drums (Jazz Kick, Room Kick, Jazz Snare, Room Snare, Brush Snare, Jazz Tom, Floor Tom, Side Stick)
 //   39..42: Fitted B20 Bronze Cymbals & Hats (Jazz Closed Hat, Jazz Open Hat, Jazz Ride, Acoustic Crash)

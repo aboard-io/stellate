@@ -43,14 +43,9 @@ const meta = {
   proRecipes: { lead: [], bass: [], keys: [], drums: [] },
   gmNames: [],
   gmFamilies: [],
-  n9Cores: [],
-  n9Recipes: [],
-  n9SoundPresets: [],
   physPresets: [],
   drumCircuits: [],
   acousticDrums: [],
-  n9DrumKit: [],
-  n9CoreVoices: [],
 };
 
 async function fetchLib(name, bypassCache = false) {
@@ -105,14 +100,9 @@ async function bootSession() {
     'let __pro_recipes = {lead: pro_role_recipes("lead"), bass: pro_role_recipes("bass"), keys: pro_role_recipes("keys"), drums: pro_role_recipes("drums")}',
     'let __gm_names = universal_gm_names()',
     'let __gm_fams = universal_gm_families()',
-    'let __n9_cores = neural9_cores()',
-    'let __n9_recipes = neural9_recipes()',
-    'let __n9_sound_presets = neural9_sound_presets()',
     'let __phys_presets = physical_model_presets()',
     'let __drum_circuits = drum_circuit_presets()',
     'let __acoustic_drums = acoustic_drum_presets()',
-    'let __n9_drum_kit = neural9_drum_kit_defaults()',
-    'let __n9_core_voices = [neural9_core_voices(0), neural9_core_voices(1), neural9_core_voices(2), neural9_core_voices(3), neural9_core_voices(4), neural9_core_voices(5), neural9_core_voices(6), neural9_core_voices(7), neural9_core_voices(8), neural9_core_voices(9), neural9_core_voices(10), neural9_core_voices(11)]',
   ].join('\n');
   const r = await P.run(bootSrc, makeHost({}), nextSess);
   if (!r.ok) {
@@ -133,14 +123,9 @@ async function bootSession() {
   meta.proRecipes = session.vars.get('__pro_recipes') || { lead: [], bass: [], keys: [], drums: [] };
   meta.gmNames = session.vars.get('__gm_names') || [];
   meta.gmFamilies = session.vars.get('__gm_fams') || [];
-  meta.n9Cores = session.vars.get('__n9_cores') || [];
-  meta.n9Recipes = session.vars.get('__n9_recipes') || [];
-  meta.n9SoundPresets = session.vars.get('__n9_sound_presets') || [];
   meta.physPresets = session.vars.get('__phys_presets') || [];
   meta.drumCircuits = session.vars.get('__drum_circuits') || [];
   meta.acousticDrums = session.vars.get('__acoustic_drums') || [];
-  meta.n9DrumKit = session.vars.get('__n9_drum_kit') || [];
-  meta.n9CoreVoices = session.vars.get('__n9_core_voices') || [];
   ready = true;
   return { ok: true, steps: r.steps };
 }
@@ -373,111 +358,13 @@ const API = {
     call('pro_build_section_notes', role, motifNotes || [], numBars, barSteps, keyPc, scaleName, barChords || [], recipeId),
   proStarterMotif: (role, keyPc, scaleName, styleId) =>
     call('pro_starter_motif', role, keyPc, scaleName, styleId),
-  neural9Instrument: (coreA, coreB, progA, progB) => call('neural9_instrument', coreA, coreB, progA, progB),
-  /** the same, from its two sounds, each { core, prog, cube, pcm }: a wave cube says which, and a recording which (there is one cube between the two) */
-  neural9Of: async (a, b) => {
-    const inst = clone(await API.neural9Instrument(a.core, b.core, a.prog, b.prog)), d = inst.parts.find(p => p.kind === 'ddsp').set;
-    d.cubeIdx = (a.core === 11 ? a.cube : b.core === 11 ? b.cube : 0) || 0;
-    d.pcmA = a.core === 9 ? Math.max(0, a.pcm || 0) : -1;
-    d.pcmB = b.core === 9 ? Math.max(0, b.pcm || 0) : -1;
-    return inst;
-  },
+  /** a physical model, by its number, as an instrument */
+  physicalInstrument: model => call('physical_instrument', model),
   getLibSource: name => libCache.get(name) || null,
   getStats: () => Object.assign({}, stats),
   formatLaneScript,
   getLibrarySource,
 };
-
-const clone = v => JSON.parse(JSON.stringify(v)), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-/** a NEURON program (meta.n9SoundPresets) as a patch, on what BASE has besides its voices: { patch, vec } */
-async function programPatch(preset, base) {
-  const nextPatch = clone(base || M.patch({}));
-  nextPatch.name = String(preset.name || 'NEURON').slice(0, 24);
-  nextPatch.algo = 11;
-  nextPatch.filter = preset.filter != null ? preset.filter : 0;
-  nextPatch.cut = preset.cut != null ? preset.cut : 127;
-  nextPatch.res = preset.res != null ? preset.res : 0;
-  nextPatch.fenv = preset.fenv != null ? preset.fenv : 0;
-  nextPatch.drive = preset.drive != null ? preset.drive : 0;
-  if (preset.menv) nextPatch.menv = clone(preset.menv);
-  nextPatch.n9Input = [];
-  nextPatch.n9Mat = Array.isArray(preset.n9_mat) ? clone(preset.n9_mat) : [];
-  nextPatch.mod = Array.isArray(preset.mod) ? clone(preset.mod) : [];
-  if (Array.isArray(preset.lfo) && preset.lfo.length > 0) {
-    const baseLfo = Array.isArray(nextPatch.lfo) ? clone(nextPatch.lfo) : [];
-    for (let li = 0; li < preset.lfo.length; li++) {
-      const pl = preset.lfo[li];
-      if (!pl) continue;
-      const prev = baseLfo[li] || { shape: 0, rate: 50, div: 0, delay: 0, retrig: 0, uni: 0, depth: 100 };
-      baseLfo[li] = Object.assign({}, prev, {
-        shape: pl.shape != null ? clamp(Math.round(pl.shape), 0, 13) : prev.shape,
-        rate: pl.rate != null ? clamp(Number(pl.rate), 0, 127) : prev.rate,
-        div: pl.div != null ? clamp(Math.round(pl.div), 0, 20) : prev.div,
-        delay: pl.delay != null ? clamp(Number(pl.delay), 0, 10000) : prev.delay,
-        retrig: pl.retrig != null ? (pl.retrig ? 1 : 0) : prev.retrig,
-        uni: pl.uni != null ? (pl.uni ? 1 : 0) : prev.uni,
-        depth: pl.depth != null ? clamp(Number(pl.depth), 0, 100) : (prev.depth != null ? prev.depth : 100),
-      });
-    }
-    nextPatch.lfo = baseLfo;
-  }
-  nextPatch.ops = [];
-  const pv = Array.isArray(preset.voices) ? preset.voices : [];
-  for (let oi = 0; oi < 4; oi++) {
-    const vp = pv[oi];
-    if (!vp || !vp.on) {
-      nextPatch.ops.push({ type: 'OFF', level: 0, ratio: 3, fine: 0, coarse: 0, fixed: 0, hz: 440, pan: 0, env: { a: 4, d: 300, s: 80, r: 250 } });
-      continue;
-    }
-    const isPcm = vp.core === 9;
-    const coreA = clamp(Math.round(vp.core || 0), 0, 11);
-    const progA = clamp(Math.round(vp.prog || 0), 0, 191);
-    const instObj = await API.neural9Instrument(coreA, coreA, progA, progA);
-    if (instObj && Array.isArray(instObj.parts)) {
-      const ddNew = instObj.parts.find(pt => pt && pt.kind === 'ddsp');
-      if (ddNew) {
-        ddNew.set = Object.assign({}, ddNew.set || {}, {
-          coreA, coreB: coreA,
-          cubeIdx: vp.cube != null ? Math.round(vp.cube) : 0,
-          pcmA: isPcm ? (vp.pcm != null ? vp.pcm : 0) : -1,
-          pcmB: isPcm ? (vp.pcm ?? 0) : -1, pcmStart: 0, pcmLoop: 1, pcmRev: 0,
-        });
-      }
-    }
-    nextPatch.ops.push({
-      type: 'BUILT', inst: instObj,
-      level: vp.level != null ? vp.level : 100,
-      pan: vp.pan != null ? vp.pan : 0,
-      coarse: vp.semi != null ? vp.semi : 0,
-      fine: vp.fine != null ? vp.fine : 0,
-      fixed: vp.fixed ? 1 : 0,
-      hz: vp.hz != null ? vp.hz : 440,
-      ratio: 3, keytrack: 1, unison: 1, detune: 0, vel: 50,
-      pos: 0,
-      posY: vp.matter != null ? vp.matter : 50,
-      posZ: vp.drive != null ? vp.drive : 64,
-      damp: vp.uni != null ? vp.uni : 50,
-      snap: vp.strike != null ? vp.strike : 0,
-      cons: vp.bright != null ? vp.bright : 58,
-      breath: vp.space != null ? vp.space : 40,
-      pw: 50, fb: 50,
-      env: vp.env ? clone(vp.env) : { a: 4, d: 500, s: 80, r: 300 },
-      ...(coreA === 7 ? {
-        voiceType: vp.vt != null ? vp.vt : 2,
-        style: vp.style != null ? vp.style : 0,
-        choir: vp.choir != null ? vp.choir : 4,
-        harmony: vp.harmony != null ? vp.harmony : 0,
-        effort: vp.effort != null ? vp.effort : 58,
-        diction: 72,
-        singRing: vp.ring != null ? vp.ring : 30,
-        growl: vp.growl != null ? vp.growl : 0,
-        legato: 50, vibRate: 5.5,
-      } : {}),
-    });
-  }
-  return { patch: nextPatch, vec: [preset.vec_on ? 1 : 0, preset.vec_x != null ? preset.vec_x : 0, preset.vec_y != null ? preset.vec_y : 0, preset.vec_orbit || 0] };
-}
-API.programPatch = programPatch;
 
 root.S88SplBridge = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;

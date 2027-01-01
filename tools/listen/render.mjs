@@ -70,7 +70,7 @@ async function presetsOf(ui) {
       for (const f of ['os/core/spl.js', 'spl-bridge.js', 'model.js', 'model-tuning.js', 'model-kit.js'])
         runInNewContext(read(f).toString(), { window, fetch, performance, structuredClone, TextEncoder, TextDecoder, console });
       await window.S88SplBridge.ensureReady();
-      kit = window.S88ModelKit.build(window.S88SplBridge.meta, window.S88SplBridge.neural9Instrument);
+      kit = window.S88ModelKit.build(window.S88SplBridge.meta, window.S88SplBridge.physicalInstrument);
     }
     return (await kit.preset(name.slice(4))).patch;
   };

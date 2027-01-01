@@ -124,7 +124,7 @@ arrive first, so a click becomes a fall. BODY's twenty modes move while they rin
 
 ## Connecting them
 
-WILD is an operator like any other, so anything can move it and it can move anything. In the NEURON matrix, EXCITE or FM into a
+WILD is an operator like any other, so anything can move it and it can move anything. In the links between operators, EXCITE or FM into a
 WILD operator is a push:
 
 | Pushed | What the push does |

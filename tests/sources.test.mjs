@@ -12,11 +12,11 @@ const bad = structuredClone(data);
 const phil = bad.sources.find(s => s.id === 'phil');
 assert.ok(phil);
 phil.license = '';
-bad.uses = bad.uses.filter(u => !['spl-violin', 'neural9-morph', 'drum-38', 'gm-2'].includes(u.id));
+bad.uses = bad.uses.filter(u => !['spl-violin', 'drum-38', 'gm-2'].includes(u.id));
 assert.ok(bad.uses[0]);
 bad.uses[0].sources.push('unlisted');
 const errors = validate(bad).join('\n');
-for (const item of ['phil missing license', 'violin.spl', 'neural9-morph.bin', 'drum-38', 'gm-2', 'unlisted'])
+for (const item of ['phil missing license', 'violin.spl', 'drum-38', 'gm-2', 'unlisted'])
   assert.ok(errors.includes(item), item);
 
 const reader = 'read("/Library/Application Support/Logic/EXS Factory Samples/Piano")';
@@ -166,9 +166,9 @@ assert.equal(expected.size,270);
 const snapshots = {
   'Touch.h': '8182a07488d844b89b7ee2b59aaf49c924417febd43e7b81761eb92535dce0f8',
   'BowPlayer.h': '1ff45401669d6c2b7ebd8cafcf226179a863c4cd9ecf818065e910247bbbfaee',
-  'KindVoice.cpp': 'd1de536306f8af35d2bfc4a68b8e623dec61aa6375c19cabdd63e173082e2bdf',
+  'KindVoice.cpp': 'd753477b6145a82f5baf69789a3c6e649ae3c2aed780bf43b1c54f24eb4bb24c',
   'Performer.h': '4d398f37c1b942bcefd0668dfb2376971d5e44f4213845c96376480ddfdde383',
-  'BuiltKind.cpp': '65c429e14e67d000d127ef22cc7e43e04f012b22e7ce9990f173aeb5ae3cfd3f',
+  'BuiltKind.cpp': '8ef3871b0fe5fae82dbc2c401133f285ce25352551e7b66aeea679d324cd89a5',
   'Brass.cpp': '122c274ec62c3f501dbb3f711f1fd068e47530226733204f5b4ecfa29ca34940',
   'Flue.cpp': '8410df07a3897d922566563f849e631237776ffee59a8e297fcb1fd73fbfb030',
   'Reed.cpp': '4fc739453411579c3a1e0a8a226cbf06b9b32a764ea02ec36653f4ab83904541',

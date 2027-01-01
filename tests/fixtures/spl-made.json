@@ -832,8 +832,6 @@
 "presets/patches/wild": {"song":"0ec933d1884c","values":"eaa3f5818715","said":"da39a3ee5e6b","commands":0},
 "presets/patches/wild-joined": {"song":"0ec933d1884c","values":"c71b02172d18","said":"da39a3ee5e6b","commands":0},
 "presets/patches/woodwind": {"song":"0ec933d1884c","values":"1278940e97be","said":"da39a3ee5e6b","commands":0},
-"presets/programs/programs": {"song":"0ec933d1884c","values":"3082e7dbaa23","said":"da39a3ee5e6b","commands":0},
-"presets/recipes/recipes": {"song":"0ec933d1884c","values":"641cbae1f1a0","said":"da39a3ee5e6b","commands":0},
 "presets/tree": {"song":"0ec933d1884c","values":"dd507a9a1130","said":"da39a3ee5e6b","commands":0},
 "racks/acid-box": {"song":"6ddfba4162df","values":"77054a7eb5d6","said":"5b4b3745e134","commands":145},
 "racks/acid-pair": {"song":"d0479a3749c5","values":"bf21a9e8fbc5","said":"884e19cfe5ea","commands":291},

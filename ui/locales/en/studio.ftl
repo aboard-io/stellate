@@ -1130,8 +1130,6 @@ wave-family-song = Song
 wave-add-row = Add a row on { $axis }
 wave-free = Free
 wave-row-hint = Drag across to move along X
-# Starting points for a NEURON voice.
-folder-neuron-voices = Voice recipes
 folder-nocturnes = Nocturnes
 # Commands that write notes.
 folder-notes = Notes
@@ -2296,7 +2294,6 @@ rooms-harmony = Chords
 rooms-io = Inputs and outputs
 rooms-is-not-here-yet = { $name } is not here yet
 rooms-learn = Learn
-rooms-neuron = Neuron
 rooms-recording = Recording
 rooms-remix = Remix
 rooms-score = Score

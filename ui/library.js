@@ -19,7 +19,7 @@
 'use strict';
 const fold = s => String(s == null ? '' : s).trim().toLowerCase();
 
-// The same families in the shelf, NEURON and the rack. A row belongs with the
+// The same families in the shelf and the rack. A row belongs with the
 // other waves of its instrument, whatever the number of directions.
 function waveGroup(name, cat) {
   if (!cat) return 'Song';

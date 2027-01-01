@@ -1,59 +1,25 @@
-# Read-only legacy compatibility shim for universal-gm.spl (Neural 9 authoring retired in SDK piece 10).
-# Verifies every legacy program entry and setting stays in range.
+# The names of General MIDI, and the physical models as instruments.
 use "universal-gm"
 
 test "eight programs to a family"
   expect len(universal_gm_families()) is 16
 end
 
-test "a kit of eight pads, each on a drum circuit" for pad in neural9_drum_kit_defaults()
-  expect pad.pa is pad.pb
-  expect pad.pa between 147 and 158
-  for knob in ["matter", "drive", "uni", "strike", "bright", "space"]
-    expect pad[knob] between 0 and 127
-  end
-end
-
-test "voices of core {core}: settings on their knobs, no name twice" for core in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
-  let voices = neural9_core_voices(core)
-  expect len(voices) > 0
-  let names = map(voices, v => v.name)
-  for v in voices as i
-    expect v.matter between 0 and 127
-    expect v.drive between 0 and 127
-    expect index(names, v.name) is i
-    if core == 9
-      expect v.pcm between 0 and 497
-    end
-    if core == 11
-      expect v.cube between 0 and 92
-    end
-  end
-end
-
-test "a recipe is a model with some of its knobs moved" for recipe in neural9_recipes()
-  let model = physical_program(physical_model_presets(), recipe.pa)
-  if model.name == recipe.name
-    expect recipe.drive is model.posY
-  end
-  for knob in ["matter", "drive", "uni", "strike", "bright", "space"]
-    expect recipe[knob] between 0 and 127
-  end
-end
-
-test "a program that is no model plays the first"
+test "a model that is not listed plays the first"
   let models = physical_model_presets()
-  expect physical_program(models, 999) is models[0]
+  expect physical_entry(models, 999) is models[0]
 end
 
-test "a whole sound: {preset.name}" for preset in neural9_sound_presets()
-  expect len(preset.voices) between 1 and 4
-  for v in preset.voices
-    expect v.core between 0 and 11
-    expect v.level between 0 and 127
+test "each list has its models in the engine's range" for list in [physical_model_presets(), drum_circuit_presets(), acoustic_drum_presets()]
+  let names = map(list, m => m.name)
+  for m in list as i
+    expect m.model between 0 and 74
+    expect index(names, m.name) is i
   end
 end
 
-test "two programs on one chip" for mode in [-3, 0, 11, 40]
-  expect neural9_chip(0, 40, mode) is neural9_chip(0, 40, clamp(mode, 0, 11))
+test "model {n} is an instrument named after it" for n in [3, 15, 19, 31, 45, 54, 55, 63]
+  let i = physical_instrument(n)
+  expect len(i.controls) is 7
+  expect i.parts[1].set.model is n
 end

@@ -160,7 +160,7 @@ if (wants('route')) {
     atMost('route.effect.late', Math.abs(d), 0, 'smp', 'a rack as a track\'s effect, TRACK IN straight out: how late (its level ' + db(rms(b) / rms(a)).toFixed(2) + ' dB)');
     // ... and a rack that listens to another track, muted: how late against that track
     const far = H.clone(song), solo = H.clone(dry), src = H.clone(dry.tracks[1]); solo.tracks[2] = { ...solo.tracks[2], ...src, name: 'B', mode: 0, mute: 0, solo: 0 }; far.tracks[2] = { ...far.tracks[2], ...src, name: 'B', mode: 0, mute: 1, solo: 0 };
-    far.tracks[1].patch.n9Input = [[2, 0, 0, 0]]; far.tracks[1].inserts = [];
+    far.tracks[1].patch.trackIn = [[2, 0, 0, 0]]; far.tracks[1].inserts = [];
     const both = async (q, held) => { const e = await engine(q); if (held) e.call('noteOn', 1, 57, 100); e.play(0.1); e.call('noteOn', 2, 33, 100); e.play(0.5); return e.play(1).L; };
     const c = await both(solo, false), f = await both(far, true); if (!(rms(c) > 1e-4 && rms(f) > 1e-4)) throw new Error('route: silent, ' + rms(c) + ' ' + rms(f));
     atMost('route.track.late', Math.abs(later(c, f, 400)), 128, 'smp', "TRACK IN from another track: how late (its level " + db(rms(f) / rms(c)).toFixed(2) + ' dB)');

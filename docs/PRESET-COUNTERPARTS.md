@@ -2,7 +2,7 @@
 
 Search for the name in the second column. A slash separates a kit from the pad to play. The 24 restored patches are in [registrations.spl](../ui/spl/presets/patches/registrations.spl). They include the individual organ registrations and church bell because a shared oscillator alone does not identify those sounds.
 
-The four basic waves use the Basics wavetable. The twelve fitted instruments run the physical and modal programs 171–182 of [AcousticModels.h](../src/stellate88/AcousticModels.h) through Neural 9 core 0. The two built drums use a mallet and a membrane. None of the restored sounds uses a granular source or neural inference.
+The four basic waves use the Basics wavetable. The twelve fitted instruments run the physical and modal models 43–54 of [AcousticModels.h](../src/stellate88/AcousticModels.h). The two built drums use a mallet and a membrane. None of the restored sounds uses a granular source or neural inference.
 
 ## Paired measurements
 

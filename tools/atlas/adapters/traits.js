@@ -59,7 +59,6 @@ module.exports = {
   decks: show('Two discs', 'Deck positions, tempos and crossfade', desk),
   export: show('Arrow through rim', 'Range, format and job progress', form),
   face: show('Instrument profile', 'Playing position and microphone placement', desk),
-  neuron: show('Four lobes', 'Voice mix, routing and envelope', desk),
   recording: show('Take reel', 'Clips, selected range and take lanes', time),
   io: show('Opposed sockets', 'Port assignments and connection state', desk),
   learn: show('Open book', 'Exercise, last attempt and progress', page),

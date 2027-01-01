@@ -79,7 +79,7 @@ function live(box, track, face) {
     root.S88C.exec('track.knobs', { t: track, set: to }, { label: face.name + ' ' + msg('rack-cube-place'), merge: 'wavecube ' + track + ' ' + face.name + ' ' + id });
     const now = root.S88Hosts.at(M().song, track); if (now && root.S88RackStudio) root.S88RackStudio.state.seen = M().song.micro?.[now.design]; // (the panel stays as it is under the hand)
   };
-  const cube = CT.cube({ id: 'cube ' + face.name, label: msg('neuron-place-in', { name: nice(set ? set.name : face.name) }), color: HOT, set, point: value(), wave: (/** @type {[number, number, number]} */ [x, y, z], /** @type {number} */ p) => (set ? M().cubeAt(set, x, y, p, z) : 0), live: () => (face.seen && face.seen.every(q => q != null) ? face.seen.map(q => (q ?? 0) * 127) : null), set3: put });
+  const cube = CT.cube({ id: 'cube ' + face.name, label: msg('wavecube-place-in', { name: nice(set ? set.name : face.name) }), color: HOT, set, point: value(), wave: (/** @type {[number, number, number]} */ [x, y, z], /** @type {number} */ p) => (set ? M().cubeAt(set, x, y, p, z) : 0), live: () => (face.seen && face.seen.every(q => q != null) ? face.seen.map(q => (q ?? 0) * 127) : null), set3: put });
   at.replaceChildren(cube);
   /** @param {string} name @param {Element} el */
   const pick = (name, el) => { root.S88RackStudio?.faceSet(face.name, { waves: name }, el.getAttribute('aria-label')); };

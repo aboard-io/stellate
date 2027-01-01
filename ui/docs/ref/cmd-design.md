@@ -30,7 +30,7 @@ Table: Commands on this page
 | [`design.link`](#design-link) | Joins a line of one cabinet to the same line of the cabinet under it, or parts the two. |
 | [`design.look`](#design-look) | Gives the rack of the open design a set of colors that it can wear. |
 | [`design.matrix`](#design-matrix) | Gives the rack matrix lines: ten above each row of modules for sound, and ten below for control. |
-| [`design.model`](#design-model) | Adds a module that is one of the models of the engine, such as a bow, a string or a whole NEURON sound. |
+| [`design.model`](#design-model) | Adds a module that is one of the models of the engine, such as a bow, a string or a whole sound. |
 | [`design.module`](#design-module) | Adds a module from a library to the rack of the open voice design. |
 | [`design.move`](#design-move) | Moves a node to another place on the board. |
 | [`design.net`](#design-net) | Gives the selected operator a patch of units, cables and joints, and makes it a NET operator. |
@@ -647,7 +647,7 @@ See also: [`design.side`](cmd-design.md#design-side), [`design.slider`](cmd-desi
 design.model unit=TEXT module=TEXT id=TEXT [patch=WHOLE] [config=MAP] [x=WHOLE] [y=WHOLE] [face=TEXT] [row=WHOLE]
 ```
 
-Adds a module that is one of the models of the engine, such as a bow, a string or a whole NEURON sound. It gets a knob and a jack for each input of the model.
+Adds a module that is one of the models of the engine, such as a bow, a string or a whole sound. It gets a knob and a jack for each input of the model.
 
 Table: Arguments of design.model
 
@@ -656,7 +656,7 @@ Table: Arguments of design.model
 | `unit` | string | Yes |  |  | The model, by its name, such as "bow", "string" or "body". An effect is `fx:` and its name, as in "fx:NOISE GATE". |
 | `module` | string | Yes |  |  | The name on the faceplate. |
 | `id` | string | Yes |  |  | What the names of its nodes start with. Up to 16 letters, digits and underscores. |
-| `patch` | whole number | No |  |  | For the unit "nest": which NEURON sound of the library it is, counted from 0. For an effect with modes: which mode. |
+| `patch` | whole number | No |  |  | For the unit "nest": which sound of the library it is, counted from 0. For an effect with modes: which mode. |
 | `config` | map | No |  |  | The settings of the model that no knob holds, as a map. |
 | `x` | whole number | No |  |  | The place from the left edge of the board, from 0 to 2000. |
 | `y` | whole number | No |  |  | The place from the top edge of the board, from 0 to 2000. |

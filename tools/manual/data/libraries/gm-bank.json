@@ -25,7 +25,7 @@
    "see": [
     "design.instrument",
     "gm-bank:gm_names",
-    "universal-gm:neural9_instrument",
+    "universal-gm:physical_instrument",
     "instrument:instrument"
    ],
    "notes": "The families are piano 0, chromatic percussion 8, organ 16, guitar 24, bass 32, strings 40, ensemble 48 and brass 56. Then come reed 64, pipe 72, synth lead 80, synth pad 88, synth effects 96, world 104, percussive 112 and sound effects 120."

@@ -186,7 +186,7 @@ const remapNames = (s, map, room = s) => { // (room: the song with what the mach
   /** @type {Op[]} */ const ops = [];
   const one = (/** @type {Path} */ path) => { const t = O.get(s, path); if (!(t >= 0)) return; const n = map(t); if (n !== t) ops.push(O.set(path, n)); };
   const list = (/** @type {Path} */ path, /** @type {(x: any) => any} */ f) => { const l = O.get(path[2] === 'host' ? room : s, path); if (!Array.isArray(l)) return; const n = l.map(f).filter(x => x !== null); if (!O.equal(n, l)) ops.push(O.set(path, n)); };
-  const heard = (/** @type {Path} */ path) => list(path.concat('n9Input'), x => (map(x[0]) < 0 ? null : [map(x[0]), ...x.slice(1)]));
+  const heard = (/** @type {Path} */ path) => list(path.concat('trackIn'), x => (map(x[0]) < 0 ? null : [map(x[0]), ...x.slice(1)]));
   const sound = (/** @type {any} */ x, /** @type {Path} */ path) => { if (x?.patch) heard(path.concat('patch')); (x?.kit || []).forEach((/** @type {any} */ p, /** @type {number} */ k) => p && heard(path.concat('kit', k))); };
   const follow = (/** @type {any} */ v) => {
     for (const key of ['in','key','channel']) {

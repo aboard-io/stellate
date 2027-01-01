@@ -11,7 +11,7 @@ for(const f of ['os/core/spl.js','spl-bridge.js','model.js','model-tuning.js','m
   runInNewContext(read(f).toString(),{window,fetch,performance,structuredClone,TextEncoder,TextDecoder,console});
 const spl=window.S88SplBridge;
 await spl.ensureReady();
-const kit=window.S88ModelKit.build(spl.meta,spl.neural9Instrument);
+const kit=window.S88ModelKit.build(spl.meta,spl.physicalInstrument);
 const engine=require('../ui/s88engine.js'), wasmBinary=read('s88engine.wasm');
 let e=await engine({wasmBinary});
 e._s88_init(48000,128);
@@ -32,7 +32,7 @@ function blocks(n){
   return a;
 }
 const rms=a=>Math.sqrt(a.reduce((s,x)=>s+x*x,0)/a.length);
-const codec=require('../ui/n9-pack.js');
+const codec=require('../ui/song-pack.js');
 const performanceState=()=>JSON.parse(e.UTF8ToString(e._s88_status(0))).performance[0];
 async function probe(patch,change=null,key=60){
   e=await engine({wasmBinary});
@@ -62,7 +62,8 @@ for(const id of ['piano_grand3','gtr_nylon','cello','wnd_alto','brs_horn','flute
   const {patch}=await kit.preset(id);
   assert.ok(patch.player>0,id);
   patch.handling=37;
-  const saved=codec.decodePreset(codec.encodePreset({patch})).patch;
+  const saved=codec.decodePreset(codec.encodePreset({patch}))?.patch;
+  assert.ok(saved);
   assert.equal(saved.handling,37);
   assert.equal(saved.player,patch.player);
   if(id==='piano_grand3')assert.equal(saved.sympathy,patch.sympathy);

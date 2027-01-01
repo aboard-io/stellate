@@ -714,9 +714,9 @@ G's burst, F's noise shaped lower, and for high voices the formants read from th
 ### 8.1 Two root causes
 
 1. **UI and preset routing.** Choir presets (`CHOIR 1..4`, `Lead singer, sung`, `Soprano, sung`) used `SE_SUNG` (`engine: 5`), while
-   `Robot choir, sung`, `Robot, spoken`, `WHISPER`, and NEURON's `Voice` action (`vox_enable_track`) defaulted to `SE_CUBE`
+   `Robot choir, sung`, `Robot, spoken`, `WHISPER`, and the sound page's `Voice` action (`vox_enable_track`) defaulted to `SE_CUBE`
    (`engine: 3`), which ignored `spoken` mode and kept singing 5-vowel wavetable grains (`78.9 %` test / `81.8 %`
-   held-out WER). NEURON's `LYRICS` module had no engine selector, and `vox_audition_phrase` always sang a C4–A4
+   held-out WER). The `LYRICS` module had no engine selector, and `vox_audition_phrase` always sang a C4–A4
    ascending scale split by words instead of syllables.
 2. **Phonetic/acoustic modeling.** Fixed static stop loci with midpoint truncation (`bin = (a + v) / 2`), hardcoded
    `2300 Hz` velar bursts misclassified by an `fp` heuristic, a single `270 / 450 Hz` nasal pole/zero for all three
@@ -752,7 +752,7 @@ G's burst, F's noise shaped lower, and for high voices the formants read from th
   `FLAT`/`SPOKEN` mode to `SE_KLATT` (`buzz`) or `SE_SUNG`. Added Hombert (1978) consonant-intrinsic F0 perturbation
   (`+0.7 st` voiceless, `-0.4 st` voiced).
 - **UI & presets (`ui/spl/presets/patches/voice.spl`):**
-  `vox_enable_track` defaults to `SE_SUNG` (`engine: 5`); NEURON `LYRICS` now exposes the engine selector;
+  `vox_enable_track` defaults to `SE_SUNG` (`engine: 5`); `LYRICS` now exposes the engine selector;
   `vox_audition_phrase` splits by syllables and speaks at natural pitch/timing in `FLAT`/`SPOKEN`/`ROBOT`; `Robot choir, sung`,
   `Robot, spoken`, and `WHISPER` moved off `SE_CUBE`; added `Narrator, spoken`, `Narrator, spoken`, `Speech synth, spoken`, and
   `Robot, spoken`.
@@ -788,7 +788,7 @@ phoneme errors dropped sharply across the board (`B` 23->3 %, `D` 59->25 %, `R` 
 - `build/s88words`: all dictionary/pronunciation/syllable/stream checks pass; 2 pre-existing legacy-lyric assertions unchanged.
 - `ui/s88engine.wasm` rebuilt cleanly (`3,695,080` bytes).
 - `node tests/voice-sung.test.mjs`: **20/20 passed** (`SUNG` 245 ns/sample/singer, 8 singers 9.4 % of a core).
-- `node tests/voice-style.test.mjs`, `node tests/neural9.test.mjs`, `node tests/spl.test.mjs`: all passed.
+- `node tests/voice-style.test.mjs`, `node tests/spl.test.mjs`: all passed.
 - `node tools/presets.js --check`: 716 presets equal.
 
 ## 9. Pass seven: acoustic-driven diphthong, fricative, nasal-release, and soprano polish

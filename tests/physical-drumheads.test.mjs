@@ -1,5 +1,5 @@
 // Verify physical circular Bessel drum heads: modal ratios j_mn/j_01, strike-radius coupling J_m(j_mn r0),
-// PortNet.h reusable head-profile table, skin 29 TOM untouched, and Neural9 Brush Snare (physId 35) output.
+// PortNet.h reusable head-profile table, skin 29 TOM untouched, and the Brush Snare (model 35) output.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -71,7 +71,7 @@ const struckTables = readFileSync(join(ROOT, 'src/stellate88/StruckTables.h'), '
 assert.ok(struckTables.includes('{ "TOM", // 29: 5 strokes fitted, 1 held out (VCSL TomH_HitS, CC0; stationary (0,1) glide-split artifacts consolidated into 110 Hz fundamental)'));
 assert.ok(struckTables.includes('{ "TIMPANI", // 20: 5 strokes fitted, 1 held out'));
 
-// 3. Render Neural9 Brush Snare (prog 163 / physId 35) through WASM engine and verify finite output.
+// 3. Render the brushed snare (physical model 35) through WASM engine and verify finite output.
 const engineDir = resolve(process.env.S88_ENGINE_DIR || join(ROOT, 'ui'));
 /** @typedef {{ _s88_init(sr: number, blk: number): void; _malloc(n: number): number; _free(p: number): void; _s88_call(a: number, b: number): number; _s88_midi(ch: number, st: number, d1: number, d2: number): void; _s88_process(blk: number): void; _s88_out_left(): number; lengthBytesUTF8(s: string): number; stringToUTF8(s: string, p: number, n: number): void; UTF8ToString(p: number): string; HEAPF32: Float32Array }} WasmMod */
 /** @type {(opts: { wasmBinary: Buffer; print(): void; printErr(): void }) => Promise<WasmMod>} */
@@ -97,7 +97,7 @@ function renderBrush(strikeP1, snareP2) {
     gain: 1.0,
     parts: [
       { id: 'b', kind: 'bus', set: { gain: 1.0 } },
-      { id: 'd', kind: 'ddsp', set: { coreA: 0, program: 163, inharm: strikeP1, brassiness: snareP2, unison: 0.5, strike: 0.55, bright: 0.55, breath: 0.5, level: 0.9 } },
+      { id: 'd', kind: 'physical', set: { model: 35, matter: strikeP1, drive: snareP2, spread: 0.5, strike: 0.55, bright: 0.55, breath: 0.5, level: 0.9 } },
     ],
     joins: [{ excite: 'd', on: 'b' }],
     radiate: [],

@@ -2958,10 +2958,6 @@
     "text": "Winds, reeds and pipes"
    },
    {
-    "id": "neuron",
-    "text": "NEURON"
-   },
-   {
     "id": "shouts-birds-and-machines",
     "text": "Shouts, birds and machines"
    },
@@ -3126,10 +3122,6 @@
    {
     "id": "drag-through-one",
     "text": "Drag through one"
-   },
-   {
-    "id": "a-cube-in-a-neuron-voice",
-    "text": "A cube in a NEURON voice"
    },
    {
     "id": "making-the-point-move",
@@ -8015,7 +8007,7 @@
  {
   "name": "lib-euro-cube",
   "title": "The euro-cube library",
-  "about": "The euro-cube library holds the modules that bring something in from outside the case. That is the cube, how the key is played, another track, or another slot of a NEURON.",
+  "about": "The euro-cube library holds the modules that bring something in from outside the case. That is the cube, how the key is played, another track, or another layer of the track's sound.",
   "part": "library",
   "group": "Libraries",
   "number": "7.30",
@@ -13534,12 +13526,12 @@
  {
   "name": "lib-universal-gm",
   "title": "The universal-gm library",
-  "about": "These functions read and build sounds for older patches.",
+  "about": "These functions look up the General MIDI programs and build the physical models.",
   "part": "library",
   "group": "Libraries",
   "number": "7.114",
   "path": "ref/lib-universal-gm",
-  "cells": 16,
+  "cells": 8,
   "heads": [
    {
     "id": "universal-gm-families",
@@ -13554,14 +13546,6 @@
     "text": "universal_gm_entry"
    },
    {
-    "id": "ugm-profile",
-    "text": "_ugm_profile"
-   },
-   {
-    "id": "neural9-cores",
-    "text": "neural9_cores"
-   },
-   {
     "id": "physical-model-presets",
     "text": "physical_model_presets"
    },
@@ -13574,36 +13558,12 @@
     "text": "drum_circuit_presets"
    },
    {
-    "id": "n9-circuit",
-    "text": "_n9_circuit"
+    "id": "physical-entry",
+    "text": "physical_entry"
    },
    {
-    "id": "neural9-drum-kit-defaults",
-    "text": "neural9_drum_kit_defaults"
-   },
-   {
-    "id": "neural9-core-voices",
-    "text": "neural9_core_voices"
-   },
-   {
-    "id": "physical-program",
-    "text": "physical_program"
-   },
-   {
-    "id": "neural9-recipes",
-    "text": "neural9_recipes"
-   },
-   {
-    "id": "neural9-instrument",
-    "text": "neural9_instrument"
-   },
-   {
-    "id": "neural9-chip",
-    "text": "neural9_chip"
-   },
-   {
-    "id": "neural9-sound-presets",
-    "text": "neural9_sound_presets"
+    "id": "physical-instrument",
+    "text": "physical_instrument"
    },
    {
     "id": "related-topics",
@@ -15268,18 +15228,6 @@
    {
     "id": "tide-use",
     "text": "tide.use"
-   },
-   {
-    "id": "vector-at",
-    "text": "vector.at"
-   },
-   {
-    "id": "vector-on",
-    "text": "vector.on"
-   },
-   {
-    "id": "vector-orbit",
-    "text": "vector.orbit"
    },
    {
     "id": "videosynth-keep",
@@ -21943,7 +21891,7 @@
   "group": "Commands",
   "number": "7.162",
   "path": "ref/cmd-sound",
-  "cells": 30,
+  "cells": 26,
   "heads": [
    {
     "id": "morph-aimpoint",
@@ -22014,14 +21962,6 @@
     "text": "sound.audition"
    },
    {
-    "id": "sound-blend",
-    "text": "sound.blend"
-   },
-   {
-    "id": "sound-blended",
-    "text": "sound.blended"
-   },
-   {
     "id": "sound-builtgm",
     "text": "sound.builtGm"
    },
@@ -22060,14 +22000,6 @@
    {
     "id": "sound-remove",
     "text": "sound.remove"
-   },
-   {
-    "id": "sound-round",
-    "text": "sound.round"
-   },
-   {
-    "id": "sound-voice",
-    "text": "sound.voice"
    },
    {
     "id": "related-topics",
@@ -22419,7 +22351,7 @@
   "group": "Commands",
   "number": "7.167",
   "path": "ref/cmd-track",
-  "cells": 106,
+  "cells": 105,
   "heads": [
    {
     "id": "bus-add",
@@ -22440,10 +22372,6 @@
    {
     "id": "bus-eqon",
     "text": "bus.eqOn"
-   },
-   {
-    "id": "bus-fbloop",
-    "text": "bus.fbLoop"
    },
    {
     "id": "bus-level",
@@ -25415,10 +25343,6 @@
    {
     "id": "notation",
     "text": "Notation"
-   },
-   {
-    "id": "the-neuron-room",
-    "text": "The NEURON room"
    },
    {
     "id": "the-instrument-room",

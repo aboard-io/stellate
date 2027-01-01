@@ -143,7 +143,7 @@ push(presets, sound("Bird on a cello", "Texture", "Nature", ["held"], 55,
   "A bird blows a string as long as a cello's, and the string pushes back.", {
     ops: [wild(SYRINX, {pos: 96, posY: 60, posZ: 34, cons: phrase(4), damp: 40, dens: 40, snap: 60, level: 34}, env(20, 200, 100, 200)),
       wild(BODY, {pos: 70, posY: 6, posZ: 64, cons: 62, damp: 34}, env(0, 200, 100, 1500)), OFF, OFF],
-    n9Mat: [[0, 1, 4, 100], [1, 0, 1, 14]],
+    opLinks: [[0, 1, 4, 100], [1, 0, 1, 14]],
     mod: hand("A", "DENSITY"),
 }))
 

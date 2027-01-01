@@ -101,8 +101,7 @@ function channel(p, strip, x, i, song, step) {
     { min:-100,step:1,format:units.pan });
   p.knob(x + .93, 11.7, .72, bus ? gold : milk, bus ? 'VCA' : 'Width',
     bus ? 'bus.vca' : 'track.width',at,bus ? q.vca : q.width,100,{ max:200,step:1,format:units.percent });
-  if (bus) p.knob(x,9.2,.64,red,msg('tree-feedback'),'bus.fbLoop',at,q.fbLoop,0,{ step:1,format:units.percent });
-  else {
+  if (!bus) {
     p.button(x-.93,9.2,.54,gold,msg('tree-polarity'),'track.phase',at,q.phase);
     if (buses.length) p.knob(x+.93,9.2,.64,gold,'VCA','track.vca',at,q.vca,0,
       { names:[msg('daw-none'),...buses.map(b => b.name)],max:buses.length,step:1 });

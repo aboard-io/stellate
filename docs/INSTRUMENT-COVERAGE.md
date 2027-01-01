@@ -243,7 +243,6 @@ Bandoneon, brass section and bagpipe retain their second voice.
 Rock organ and the two amplified guitars keep their signal graphs.
 The recording fitter requires a supported single sound source.
 
-- **Neural-DDSP and hybrids.** Neural 9 Morph, Neural reed synth, and Neural Glass Choir Pluck authoring scripts were retired in SDK piece 10 in favor of the six standardized instrument families (`ui/spl/instruments/families/*.spl`). Legacy saved songs remain playable.
 - **Granular synthesis remains available.** Grain piano, Grain choir and Bell dust use the `SPECTRA` grain mode. Preserve the source material and grain controls when these sounds move. Beat Lab and Delay Lab also have granular effects. An insert preset is separate from a generator port.
 
 ## Verify a change

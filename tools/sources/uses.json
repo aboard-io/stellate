@@ -658,30 +658,6 @@
    "verdict": "clean"
   },
   {
-   "id": "neural9-morph",
-   "group": "Cards",
-   "name": "Neural 9 morph card",
-   "learned": "16 harmonic and 8 noise Bark bands plus envelope trajectories for programs 0–127 from FluidR3 GM card and listed FluidR3 ROM groups, with up to 25% VocalSet AA/UW sustain spectra on programs 52 and 53. Seed 8805, 12 epochs, manifest-pinned.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/neural9-morph.bin"
-   ],
-   "sources": [
-    "fluid",
-    "vocal"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:405",
-    "tools/playernet_train/train_cards.mjs:458",
-    "tools/playernet_train/rom_extractor.mjs:257",
-    "tools/playernet_train/rom_extractor.mjs:295",
-    "tools/playernet_train/sources.json:1",
-    "tools/playernet_train/records/neural9-morph.card.json:1",
-    "ui/CREDITS.txt:739"
-   ],
-   "verdict": "clean"
-  },
-  {
    "id": "vox-ml",
    "group": "Cards",
    "name": "VOX-ML v5",

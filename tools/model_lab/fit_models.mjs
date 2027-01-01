@@ -181,17 +181,12 @@ async function bootWasm() {
   return { m, call };
 }
 
-function makeInst(prog) {
+function makeInst(model) {
   return {
-    instrument: 'N9', gain: 0.90,
+    instrument: 'MODEL', gain: 0.90,
     parts: [
       { id: 'b', kind: 'bus', set: { gain: 1 }, fit: [] },
-      { id: 'dd', kind: 'ddsp', set: {
-        program: prog, morphTarget: prog, morph: 0, bright: 0.54, breath: 0.25, warmth: 0.54,
-        vibrato: 0.05, inharm: 0.45, brassiness: 0.55, unison: 0.50, strike: 0.62,
-        coreA: 0, coreB: 0, couple: 0, pcmA: -1, pcmB: -1, pcmStart: 0, pcmLoop: 1, pcmRev: 0,
-        busIn: 0, busFx: 0, cubeIdx: 0, level: 0.94, velSens: 0.80, attack: 0.002, decay: 1.2, sustain: 0.90, release: 0.35
-      }, fit: [] },
+      { id: 'dd', kind: 'physical', set: { model, matter: 0.45, drive: 0.55, spread: 0.50, strike: 0.62, bright: 0.54, breath: 0.25, level: 0.94 }, fit: [] },
       { id: 'f', kind: 'filter.svf', set: { cutoff: 16000, res: 0.08, mode: 0, envAmt: 0.1, envDecay: 0.32, keyTrack: 0.2 }, fit: [] },
     ],
     joins: [{ excite: 'dd', on: 'b' }],
@@ -204,7 +199,7 @@ function makeInst(prog) {
 function renderModel(wasm, mdl, vec) {
   if (!wasm.call('setModelFit', [mdl.id, vec]).ok) throw Error('Fit rejected '+mdl.id);
   const op = {
-    type: 'BUILT', inst: makeInst(mdl.prog), level: 100, ratio: 3, keytrack: 1, vel: 60, pw: 50, fb: 50,
+    type: 'BUILT', inst: makeInst(mdl.id), level: 100, ratio: 3, keytrack: 1, vel: 60, 
     env: { a: 1, d: mdl.isDrum ? 600 : 1200, s: mdl.isDrum ? 0 : 90, r: 220 },
     pos: 0, posY: 56, posZ: 64, damp: 55, snap: 65, cons: 60, breath: 35
   };
@@ -247,7 +242,7 @@ function generateHeader(results) {
       const rounded = Math.abs(v) >= 100 ? v.toFixed(1) : (Math.abs(v) >= 10 ? v.toFixed(2) : v.toFixed(3));
       return rounded + 'f';
     });
-    rows.push(`    {{ ${nums.map(s => s.padStart(8)).join(', ')} }}, // ${r.id} (${r.prog}): ${r.name} [score ${r.baseScore} -> ${r.bestScore}]`);
+    rows.push(`    {{ ${nums.map(s => s.padStart(8)).join(', ')} }}, // ${r.id}: ${r.name} [score ${r.baseScore} -> ${r.bestScore}]`);
   }
   return `// AcousticFitTables.h: Fitted physical parameter tables for Stellate 88 acoustic models (physId 31..54).
 // Generated automatically by: node tools/model_lab/fit_models.mjs --apply
@@ -330,7 +325,7 @@ for (const mdl of MODELS) {
   const bestScore = scoreFromLoss(bestLoss);
   console.log(`  [${mdl.id}] ${mdl.name.padEnd(20)} ref=${mdl.sample.padEnd(14)} score: ${String(baseScore).padStart(5)} -> ${String(bestScore).padStart(5)}  RMS=${rmsDb.toFixed(1)}dB  NaN=${totalNans}`);
   results.push({
-    id: mdl.id, prog: mdl.prog, name: mdl.name, family: mdl.family, sample: mdl.sample,
+    id: mdl.id, name: mdl.name, family: mdl.family, sample: mdl.sample,
     params: mdl.params, baseVec: current?.bestVec || mdl.defaults, bestVec: bestVec.map(v => Number(v.toFixed(4))),
     baseScore, bestScore, delta: Number((bestScore - baseScore).toFixed(1)),
     rmsDb: Number(rmsDb.toFixed(1)), nans: totalNans
@@ -371,10 +366,10 @@ if (APPLY) {
     '|---|---|',
     ...Object.entries(runEntry.byFamily).map(([k, v]) => `| ${k} | **${v}** / 100 |`),
     '',
-    '## Individual Fitted Models (`physId 31..54`, Neural9 `prog 159..182`)',
+    '## Individual Fitted Models (`model 31..54`)',
     '| ID | Prog | Model | Family | Ref Sample | Before | After | Δ | RMS dB | NaNs |',
     '|---|---|---|---|---|---|---|---|---|---|',
-    ...results.map(r => `| ${r.id} | ${r.prog} | **${r.name}** | ${r.family} | \`${r.sample}\` | ${r.baseScore} | **${r.bestScore}** | ${r.delta >= 0 ? '+' : ''}${r.delta} | ${r.rmsDb} dB | ${r.nans} |`),
+    ...results.map(r => `| ${r.id} | **${r.name}** | ${r.family} | \`${r.sample}\` | ${r.baseScore} | **${r.bestScore}** | ${r.delta >= 0 ? '+' : ''}${r.delta} | ${r.rmsDb} dB | ${r.nans} |`),
     '',
     'Re-run fitting anytime with:',
     '```sh',

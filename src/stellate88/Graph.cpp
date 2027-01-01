@@ -33,7 +33,7 @@ float spanOf(const In& i) { return i.curve == Curve::Lin && i.lo < 0 ? .5f : 1.f
 bool Patch::read(const Json& j, Patch& o, std::string* why) {
     o = Patch {};
     if (!j.isObject()) return fail(why, "A patch is an object with slots");
-    if (j["v"].integer(2) != 2) return fail(why, "This patch is of a version this Neural 9 does not read");
+    if (j["v"].integer(2) != 2) return fail(why, "This patch is of a version that cannot be read here");
     o.name = j["name"].str("");
     const Json& sl = j["slots"];
     if (int(sl.size()) > maxSlots) return fail(why, "A patch has at most " + std::to_string(maxSlots) + " slots");

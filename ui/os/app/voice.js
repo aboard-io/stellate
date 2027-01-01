@@ -15,10 +15,8 @@ const PP = (/** @type {CommandCtx} */ c) => c.drum ? ['tracks', c.t, 'kit', Math
 const pt = (/** @type {CommandCtx} */ c) => /** @type {Patch | undefined} */ (O.get(c.s, PP(c)));
 // the VOICE operator the page edits (each VOICE operator is a section of its own, spec 21): the one a command names (K),
 // else the one expanded on SOUND, else the operator chosen if it is a VOICE, else the first
-/** a NEURON operator whose core is the singer takes the same settings, where a command names it @param {any} o */
-const sings = o => !!o && o.type === 'BUILT' && !!o.inst && (o.inst.parts || []).some((/** @type {any} */ q) => q && q.kind === 'ddsp' && (q.set || q.params || {}).coreA === 7);
 const vop = (/** @type {CommandCtx} */ c, a = /** @type {CommandArgs | undefined} */ (undefined)) => { const p = pt(c); if (!p?.ops) return -1; const isV = (/** @type {any} */ k) => k != null && k >= 0 && p.ops[k | 0] && p.ops[k | 0].type === 'VOICE';
-  if (a && (isV(a.k) || sings(p.ops[a.k | 0]))) return a.k | 0; if (!c.drum) { const w = A.voiceWideOp ? A.voiceWideOp(p) : -1; if (w >= 0) return w; if (isV(U.op)) return U.op | 0; } return p.ops.findIndex(o => o.type === 'VOICE'); };
+  if (a && isV(a.k)) return a.k | 0; if (!c.drum) { const w = A.voiceWideOp ? A.voiceWideOp(p) : -1; if (w >= 0) return w; if (isV(U.op)) return U.op | 0; } return p.ops.findIndex(o => o.type === 'VOICE'); };
 /** the VOICE operator the pages show (the shown track's sound): its index, -1 none */
 A.voiceK = () => vop(C.ctx());
 const vo = (/** @type {CommandCtx} */ c, a = /** @type {CommandArgs | undefined} */ (undefined)) => { const p = pt(c), k = vop(c, a); return p?.ops && k >= 0 ? p.ops[k] : null; };

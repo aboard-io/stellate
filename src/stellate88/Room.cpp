@@ -5,14 +5,14 @@
 #include "EngineImpl.h"
 #include "Glottis.h"
 #include "OscLib.h"
-#include "Neural9.h"
+#include "Kernels.h"
 
 namespace s88 {
 using namespace eng;
 
 static bool borrowsMem(const Op& o) {
-    const n9::Kernel k = n9::program(o.type);
-    return k == n9::Kernel::String || k == n9::Kernel::Model || k == n9::Kernel::Graph;
+    const kernels::Kernel k = kernels::program(o.type);
+    return k == kernels::Kernel::String || k == kernels::Kernel::Model || k == kernels::Kernel::Graph;
 }
 
 // notes of it ring on when their keys are up, over the notes after them: struck and plucked, and not one player's breath or bow

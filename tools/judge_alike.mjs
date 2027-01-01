@@ -24,7 +24,7 @@ export function labelled(Alike, library = json('presets/library.json'), kits = j
     const item = k ? null : library.items.find(i => i.id === id), name = k ? kit.get(k).kit[n].name : item.name;
     const drum = sort === 'hit' ? drumOf(name) : '';
     if (drum) out.push({ id, name, sort, family: drum, group: drum, from: k || id.split(':')[0] });
-    else if (sort === 'note' && ['patches', 'gm', 'programs'].includes(item.kind)) out.push({ id, name, sort, family: item.family, group: item.group, from: item.kind });
+    else if (sort === 'note' && ['patches', 'gm'].includes(item.kind)) out.push({ id, name, sort, family: item.family, group: item.group, from: item.kind });
   }
   return out;
 }

@@ -25,7 +25,7 @@ namespace built {
 
 // the most a BUILT voice may cost: slots of the pool (section 22, a slot about 10 ns a sample natively)
 constexpr int maxSlots = 40;
-constexpr int maxVoices = 64; // a pool's voices at most (up to 64 per shared Neural9 instrument)
+constexpr int maxVoices = 64; // a pool's voices at most (up to 64 an instrument)
 
 // a description checked once (Instrument::load and the cost), kept by its text
 struct Checked {

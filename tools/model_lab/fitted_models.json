@@ -3,7 +3,6 @@
   "models": [
     {
       "id": 31,
-      "prog": 159,
       "name": "Jazz Kick",
       "family": "DRUMS",
       "sample": "JAZZ KICK",
@@ -45,7 +44,6 @@
     },
     {
       "id": 32,
-      "prog": 160,
       "name": "Room Kick",
       "family": "DRUMS",
       "sample": "ROOM KICK",
@@ -87,7 +85,6 @@
     },
     {
       "id": 33,
-      "prog": 161,
       "name": "Jazz Snare",
       "family": "DRUMS",
       "sample": "JAZZ SNARE",
@@ -129,7 +126,6 @@
     },
     {
       "id": 34,
-      "prog": 162,
       "name": "Room Snare",
       "family": "DRUMS",
       "sample": "ROOM SNARE",
@@ -171,7 +167,6 @@
     },
     {
       "id": 35,
-      "prog": 163,
       "name": "Brush Snare",
       "family": "DRUMS",
       "sample": "BRUSH SNARE",
@@ -213,7 +208,6 @@
     },
     {
       "id": 36,
-      "prog": 164,
       "name": "Jazz Tom",
       "family": "DRUMS",
       "sample": "JAZZ TOM MID",
@@ -255,7 +249,6 @@
     },
     {
       "id": 37,
-      "prog": 165,
       "name": "Floor Tom",
       "family": "DRUMS",
       "sample": "JAZZ TOM LO",
@@ -297,7 +290,6 @@
     },
     {
       "id": 38,
-      "prog": 166,
       "name": "Side Stick",
       "family": "DRUMS",
       "sample": "JAZZ RIM",
@@ -339,7 +331,6 @@
     },
     {
       "id": 39,
-      "prog": 167,
       "name": "Jazz Closed Hat",
       "family": "CYMBALS",
       "sample": "JAZZ HAT",
@@ -381,7 +372,6 @@
     },
     {
       "id": 40,
-      "prog": 168,
       "name": "Jazz Open Hat",
       "family": "CYMBALS",
       "sample": "JAZZ OPEN HAT",
@@ -423,7 +413,6 @@
     },
     {
       "id": 41,
-      "prog": 169,
       "name": "Jazz Ride",
       "family": "CYMBALS",
       "sample": "JAZZ RIDE",
@@ -465,7 +454,6 @@
     },
     {
       "id": 42,
-      "prog": 170,
       "name": "Acoustic Crash",
       "family": "CYMBALS",
       "sample": "JAZZ CRASH",
@@ -507,7 +495,6 @@
     },
     {
       "id": 43,
-      "prog": 171,
       "name": "Tine EP",
       "family": "EP",
       "sample": "TINE EP",
@@ -549,7 +536,6 @@
     },
     {
       "id": 44,
-      "prog": 172,
       "name": "Reed EP",
       "family": "EP",
       "sample": "FM EP",
@@ -591,7 +577,6 @@
     },
     {
       "id": 45,
-      "prog": 173,
       "name": "Clav",
       "family": "EP",
       "sample": "CLAV",
@@ -633,7 +618,6 @@
     },
     {
       "id": 46,
-      "prog": 174,
       "name": "Cathedral Pipe Organ",
       "family": "ORGAN",
       "sample": "CHURCH ORGAN",
@@ -675,7 +659,6 @@
     },
     {
       "id": 47,
-      "prog": 175,
       "name": "Tonewheel Organ",
       "family": "ORGAN",
       "sample": "DRAWBAR ORGAN",
@@ -717,7 +700,6 @@
     },
     {
       "id": 48,
-      "prog": 176,
       "name": "Baroque Positive",
       "family": "ORGAN",
       "sample": "REED ORGAN",
@@ -759,7 +741,6 @@
     },
     {
       "id": 49,
-      "prog": 177,
       "name": "Solo Violin",
       "family": "STRINGS",
       "sample": "VIOLIN",
@@ -801,7 +782,6 @@
     },
     {
       "id": 50,
-      "prog": 178,
       "name": "Solo Cello",
       "family": "STRINGS",
       "sample": "CELLO",
@@ -843,7 +823,6 @@
     },
     {
       "id": 51,
-      "prog": 179,
       "name": "Chamber Strings",
       "family": "STRINGS",
       "sample": "STRINGS",
@@ -885,7 +864,6 @@
     },
     {
       "id": 52,
-      "prog": 180,
       "name": "Concert Flute",
       "family": "WIND",
       "sample": "FLUTE",
@@ -927,7 +905,6 @@
     },
     {
       "id": 53,
-      "prog": 181,
       "name": "Concert Marimba",
       "family": "MALLETS",
       "sample": "MARIMBA",
@@ -969,7 +946,6 @@
     },
     {
       "id": 54,
-      "prog": 182,
       "name": "Motor Vibraphone",
       "family": "MALLETS",
       "sample": "VIBRAPHONE",

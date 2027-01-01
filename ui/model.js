@@ -440,7 +440,7 @@ M.soundIssue = (track, supplied) => {
       return 'Choose an instrument and its family.';
     const list=Object.hasOwn(M.INSTRUMENTS,s.id) ? M.INSTRUMENTS : top ? (starters??=instruments(starterRows)) : null;
     const def=list && Object.hasOwn(list,s.id) && list[s.id];
-    if (!def || def.family!==s.family || ['ops','algo','n9Mat','n9Input'].some(k=>k in patch))
+    if (!def || def.family!==s.family || ['ops','algo','opLinks','trackIn'].some(k=>k in patch))
       return 'Unknown or mixed instrument: '+s.id;
     if (Object.keys(s).some(k=>!['family','id','controls'].includes(k)) || !('controls' in s) ||
         !s.controls || typeof s.controls!=='object' || Array.isArray(s.controls)) return 'Check the controls for '+s.id+'.';
@@ -595,7 +595,6 @@ M.DESTS = (() => {
   V('FM AMOUNT', 'VOICE', 'lin', 0, 2, 6, 0, 'FM'); V('TABLE X', 'VOICE', 'lin', 0, 127, 5, 0, 'TABLE'); V('TABLE Y', 'VOICE', 'lin', 0, 127, 21, 0, 'CUBE');
   V('TABLE Z', 'VOICE', 'lin', 0, 127, 22, 0, 'CUBE'); V('PULSE WIDTH', 'VOICE', 'lin', -50, 50, 18, 0, 'PULSE'); V('SAMPLE START', 'VOICE', 'lin', 0, 1, 15, 0, 'SAMPLE');
   V('VOWEL', 'VOICE', 'lin', -1, 1, 19, 0, 'VOICE'); V('VOICE PAN', 'VOICE', 'lin', -1, 1, 11, 0, ''); V('VOICE VOLUME', 'VOICE', 'lin', 0, 2, 12, 0, '');
-  V('VEC X', 'VOICE', 'lin', -100, 100, 29, 0, ''); V('VEC Y', 'VOICE', 'lin', -100, 100, 30, 0, '');
   V('GLIDE', 'VOICE', 'log', 0, 5000, 0, 0, 'GLIDE'); V('WIDTH', 'VOICE', 'lin', 0, 100, 0, 0, 'UNISON'); V('ACCENT', 'VOICE', 'lin', 0, 100, 0, 0, 'ACCENT'); V('SLOP', 'VOICE', 'lin', 0, 100, 0, 0, '');
   V('CUTOFF', 'FILTER', 'lin', 0, 127, 2, 0, ''); V('RESONANCE', 'FILTER', 'lin', 0, 127, 3, 0, ''); V('DRIVE', 'FILTER', 'lin', 0, 127, 4, 0, '');
   V('ENV', 'FILTER', 'lin', -127, 127, 0, 0, ''); V('KEYTRACK', 'FILTER', 'lin', 0, 100, 0, 0, ''); V('GRIT', 'FILTER', 'lin', 0, 127, 0, 1, '');
@@ -639,7 +638,7 @@ M.DESTS = (() => {
   for (let i = 1; i <= 3; ++i) for (let q = 5; q <= 16; ++q) row('INSERT ' + i + ' P' + q, 'INSERTS', 'track', 'lin', 0, 100, 0, 0, 'USER'); // (spec 73: a USER insert's P5..P16; appended, as the engine's)
   // (docs/CUBE.md part two; appended, as the engine's) a cube operator's ORIGIN, moved apart from its point
   for (let k = 0; k < 4; ++k) for (const a of 'XYZ') row('OP ' + 'ABCD'[k] + ' ORIGIN ' + a, 'OP ' + 'ABCD'[k], 'voice', 'lin', -127, 127, 0, 0, a === 'X' ? 'TABLE' : 'CUBE'); // (Y and Z heard on a cube, as TABLE Y and Z)
-  // NEURON's patch matrix (appended, as the engine's): how much of one operator reaches another, on a connection the patch has
+  // the links between operators (appended, as the engine's): how much of one operator reaches another, on a connection the patch has
   for (let k = 0; k < 4; ++k) for (let q = 0; q < 4; ++q) if (q !== k) row('OP ' + 'ABCD'[k] + ' FROM ' + 'ABCD'[q], 'OP ' + 'ABCD'[k], 'voice', 'lin', -100, 100, 0, 0, 'MATRIX');
   for (let k = 1; k <= 12; ++k) V('RACK ' + k, 'RACK', 'lin', 0, 100, 0, 0, 'RACK'); // (docs/STUDIO-INSTRUMENTS.md: a rack's parameters; appended, as the engine's)
   // a kit of 9 to 16 pads (appended, as the engine's): those pads' mutes and strips, as pads 1 to 8 have above. Then every

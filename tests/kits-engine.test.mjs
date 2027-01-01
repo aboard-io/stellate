@@ -106,8 +106,8 @@ test('ModelKit ships the latest fit for every model in the calibration catalogue
   assert.ok(registry.latest);
   assert.equal(registry.latest.modelCount, MODELS.length);
   assert.deepEqual(registry.latest, registry.runs.at(-1));
-  /** @param {readonly { id: number; prog: number }[]} rows */
-  const identities = rows => rows.map(({ id, prog }) => [id, prog]).sort(([a], [b]) => a - b);
+  /** @param {readonly { id: number }[]} rows */
+  const identities = rows => rows.map(({ id }) => id).sort((a, b) => a - b);
   assert.deepEqual(identities(registry.models), identities(MODELS));
 });
 

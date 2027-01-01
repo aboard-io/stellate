@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
 import { whole } from './room.mjs';
-const ROOMS = ['video', ...['compose', 'decks', 'export', 'face', 'harmony', 'io', 'looplab', 'model', 'neuron', 'recording', 'reference', 'remix', 'score', 'script', 'theory', 'tuning'].map(k => 'room:' + k)];
+const ROOMS = ['video', ...['compose', 'decks', 'export', 'face', 'harmony', 'io', 'looplab', 'model', 'recording', 'reference', 'remix', 'score', 'script', 'theory', 'tuning'].map(k => 'room:' + k)];
 const STUDIOS = [...ROOMS, 'lab:stoats'];
 const RACK_LABS = ['lab:drone', 'lab:fourth-hand', 'sys:eurorack'];
 const b = await chromium.launch(), errors = [];

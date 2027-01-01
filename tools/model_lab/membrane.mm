@@ -1,6 +1,6 @@
 // Metal seed search for the fundamental of a pitch-bending membrane.
 // One SIMD group projects one reference onto a damped chirp, solving for
-// unknown strike phase with the two quadratures. Only Neural9 scores full kits.
+// unknown strike phase with the two quadratures. Only the whole physical voice scores full kits.
 #import <Metal/Metal.h>
 #include <cmath>
 #include <cstdio>

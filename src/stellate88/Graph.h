@@ -1,4 +1,4 @@
-// NEURAL 9'S GRAPH (docs/MODELLER.md 5): units in slots, cables between them, joints between their ports.
+// THE GRAPH (docs/MODELLER.md 5): units in slots, cables between them, joints between their ports.
 //
 // The patch is data. What is in it splits in two:
 //   the Program: which units, which cable goes where, which ports are joined. Voices are built for it off the audio thread.

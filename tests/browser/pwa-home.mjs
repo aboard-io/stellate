@@ -16,7 +16,7 @@ try {
   await page.evaluate(() => window.S88C.exec('section.copy', { k: 0 })); const parts = await page.evaluate(() => S88.song.sections.length); await page.waitForTimeout(2000);
   await context.setOffline(true); await page.reload(); await up(); assert.equal(await page.evaluate(() => S88.song.sections.length), parts, 'the song as it was left');
   await page.goto(site + '?studio=acid'); await up(); await room(); assert.match(page.url(), /#studio:acid\/in$/); await page.goto(site + 'acid.html'); await up(); await room();
-  await page.evaluate(() => S88Surface.page.leave()); for (const id of ['room:neuron', 'room:score', 'room:export', 'room:recording']) { await page.evaluate(id => S88Surface.page.enter(id), id); await page.waitForFunction(() => document.querySelector('.room')?.innerText.length > 30, null, { timeout: 20000 }); await page.evaluate(() => S88Surface.page.leave()); await page.waitForTimeout(500); }
+  await page.evaluate(() => S88Surface.page.leave()); for (const id of ['room:model', 'room:score', 'room:export', 'room:recording']) { await page.evaluate(id => S88Surface.page.enter(id), id); await page.waitForFunction(() => document.querySelector('.room')?.innerText.length > 30, null, { timeout: 20000 }); await page.evaluate(() => S88Surface.page.leave()); await page.waitForTimeout(500); }
   await context.setOffline(false); newer = true; await page.evaluate(async () => { await (await navigator.serviceWorker.ready).update(); }); await page.waitForFunction(() => /Update ready/.test(document.title), null, { timeout: 60000 });
   assert.deepEqual(errors, []); console.log('The page installs, is whole offline with its song and rooms, and says when an update is ready');
 } finally { await browser.close(); }

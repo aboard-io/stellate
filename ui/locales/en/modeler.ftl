@@ -40,9 +40,9 @@ face-this-row-plays-recordings-not-an = This row plays recordings, not an instru
 face-this-sound-is-made-of-waves = This sound is made of waves and voices, with no instrument to draw
 face-which-sound = Which sound
 
-## Neuron
+## Wave cubes
 
-neuron-place-in = Place in { $name }
+wavecube-place-in = Place in { $name }
 
 ## Settings
 
@@ -205,14 +205,3 @@ mfr-unreadable = Can’t read this file. Try a WAV file.
 mfr-microphone = The microphone isn’t available. Allow it in your browser, or choose a file.
 mfr-full = This track plays drums or recordings, and the song has no room for another. Remove a track first.
 mfr-unsaved = It is on the track, but this browser wouldn’t save it in the library.
-
-# Heading shown when opening the retired Neural 9 authoring room (#room:neuron).
-neuron-retired-title = Neural 9 editor retired
-# Explanation shown when opening the retired Neural 9 authoring room (#room:neuron).
-neuron-retired-body = Saved Neural 9 songs still play back, but new authoring uses the standardized six instrument families and Model Lab.
-# Button in the retired Neural 9 room to jump to the recording editor.
-neuron-open-recording = Open recording editor
-# Button in the retired Neural 9 room to jump to the instrument face editor.
-neuron-open-face = Open instrument face
-# Button in the retired Neural 9 room to jump to Model Lab.
-neuron-open-model = Open Model Lab

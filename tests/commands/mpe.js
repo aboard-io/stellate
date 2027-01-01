@@ -1,5 +1,5 @@
 // MPE (ui/os/app/mpe.js; the engine's half: tests/s88mpe.cpp): the zone commands, a note's curves in the schema, and
-// NEURON's matrix and the note's own sources by name.
+// the links between operators and the note's own sources by name.
 'use strict';
 const fs = require('fs'), path = require('path');
 module.exports = (H, assert) => {

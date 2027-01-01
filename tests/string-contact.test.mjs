@@ -12,7 +12,7 @@ for(const f of ['os/core/spl.js','spl-bridge.js','model.js','model-tuning.js','m
   runInNewContext(read(f).toString(),{window,fetch,performance,structuredClone,TextEncoder,TextDecoder,console});
 const spl=window.S88SplBridge;
 await spl.ensureReady();
-const kit=window.S88ModelKit.build(spl.meta,spl.neural9Instrument);
+const kit=window.S88ModelKit.build(spl.meta,spl.physicalInstrument);
 const base=resolve(process.env.S88_ENGINE_DIR || new URL('../ui/',import.meta.url).pathname,'s88engine');
 const engine=require(base+'.js'), wasmBinary=readFileSync(base+'.wasm');
 let e=await engine({wasmBinary});
@@ -36,7 +36,7 @@ function blocks(n){
 const rms=a=>Math.sqrt(a.reduce((s,x)=>s+x*x,0)/a.length);
 
 const cube=window.S88ModelKit;
-const codec=require('../ui/n9-pack.js');
+const codec=require('../ui/song-pack.js');
 const {patch}=await kit.preset('material');
 const guitar=(await kit.preset('gtr_nylon')).patch.ops[0];
 const ops=[patch.ops[0],guitar,patch.ops[2],guitar];
@@ -45,7 +45,8 @@ assert.equal(hybrid.materialMix[13],.5);
 assert.equal(hybrid.materialMix[0],.25);
 assert.equal(hybrid.materialMix[1],.25);
 hybrid.materialMix=cube.stringMix(hybrid.materialMix);
-const saved=codec.decodePreset(codec.encodePreset({patch:hybrid})).patch;
+const saved=codec.decodePreset(codec.encodePreset({patch:hybrid}))?.patch;
+assert.ok(saved?.materialMix);
 assert.deepEqual(saved.materialMix,[...hybrid.materialMix]);
 assert.deepEqual([...cube.replaceCorner(hybrid,2,guitar).materialMix],saved.materialMix);
 

@@ -1,4 +1,4 @@
-// Instrument definitions compile to ordinary NEURON patches. A graph owns
+// Instrument definitions compile to ordinary patches. A graph owns
 // its control bindings so a song remains editable without the factory catalog.
 (() => {
 'use strict';
@@ -48,16 +48,16 @@ const graphs={
 // The kinds of oscillator that are a family of models by themselves. describe() names the family of any other.
 const families=new Set(['PIANO','GUITAR','WIND','BRASS','VOICE']);
 // Ordered by specificity so each suggestion appears only once.
-const fittedFamily=p=>p<=166?'head':p<=170?'plate':p<=173?'electric':p<=176?'organ':p<=179?'bowed':p===180?'flue':'bar';
+const fittedFamily=n=>n<=38?'head':n<=42?'plate':n<=45?'electric':n<=48?'organ':n<=51?'bowed':n===52?'flue':'bar';
 const assemblies={timpani:'head',bassDrum:'head'};
 const ranks=['bourdon','principal','octave','mixture'];
 for(const id of ranks) graphs[id].play.soft=graphs[id].play.loud=.65;
 const hand=['conga','bongo','dayan','bayan','djembe','frame','shaker','tambourine'];
 const kits=[
   {name:'Acoustic · Hands',pads:hand},
-  {name:'Acoustic · Jazz',pads:[159,161,167,168,164,165,169,170]},
-  {name:'Acoustic · Room',pads:[160,162,167,168,164,165,166,170]},
-  {name:'Acoustic · Brushes',pads:[159,163,167,168,166,165,169,170]}
+  {name:'Acoustic · Jazz',pads:[31,33,39,40,36,37,41,42]},
+  {name:'Acoustic · Room',pads:[32,34,39,40,36,37,38,42]},
+  {name:'Acoustic · Brushes',pads:[31,35,39,40,38,37,41,42]}
 ];
 function native(spec){
   const {kind:type,wave,pos,posY,posZ,damp,snap,cons,breath,detune,sub_p:sub,env}=spec;
@@ -79,7 +79,7 @@ function build(meta,makeGraph){
   function register(id,name,family,create){
     models.push({id,name:name.replace(/^Model /,'').replace(' (Modeled)',''),family,create});
   }
-  // Four positions on one continuous NEURON source, available as cube corners.
+  // Four positions on one continuous source, available as cube corners.
   ['Sine','Triangle','Saw','Pulse'].forEach((name,i)=>
     register('classic'+i,name,'classic',()=>({type:'TABLE',table:'BASICS',pos:Math.round(i*127/3),posY:64,posZ:0,ratio:3,level:50})));
   const physical=(wave,pos,posY,posZ,damp,level,env)=>({
@@ -132,7 +132,7 @@ function build(meta,makeGraph){
     if(spec.kind!=='ACU')register(spec.id,spec.name,spec.kind,()=>native(spec));
     else register(spec.id,spec.name,fittedFamily(spec.wave),()=>fitted(spec.wave,spec));
   }
-  for(const d of meta.acousticDrums)register(d.id,d.name,fittedFamily(d.prog),()=>fitted(d.prog,d));
+  for(const d of meta.acousticDrums)register(d.id,d.name,fittedFamily(d.model),()=>fitted(d.model,d));
   for(const [id,family] of Object.entries(assemblies))register(id,graphs[id].instrument,family,()=>assembly(id));
   for(const [i,name] of ['Bass','Tenor','Alto','Soprano'].entries()){
     register('singer'+i,name+' voice','VOICE',()=>({type:'VOICE',voiceType:i,choir:1,effort:60,breath:12,env:{a:32,d:450,s:90,r:180}}));
@@ -142,11 +142,11 @@ function build(meta,makeGraph){
     const inst=structuredClone({...graphs[id],...window.S88Tuning?.[id]});
     return {...graphOp(inst),env:{a:4,d:1200,s:95,r:320}};
   }
-  async function fitted(program,spec){
-    const inst=await makeGraph(0,0,program,program);
+  async function fitted(number,spec){
+    const inst=await makeGraph(number);
     if(!inst)throw Error('Cannot build '+spec.name);
-    if(program<=170)return {...graphOp(inst),pos:0,posY:spec.matter,posZ:spec.drive,damp:spec.uni,
-      snap:spec.strike,cons:spec.bright,breath:spec.space,env:{a:1,d:program>=168?2800:1100,s:0,r:180}};
+    if(number<=42)return {...graphOp(inst),pos:0,posY:spec.matter,posZ:spec.drive,damp:spec.uni,
+      snap:spec.strike,cons:spec.bright,breath:spec.space,env:{a:1,d:number>=40?2800:1100,s:0,r:180}};
     return {...graphOp(inst),pos:0,posY:spec.pos,posZ:spec.posY,damp:spec.damp,
       snap:spec.snap,cons:spec.posZ,breath:spec.cons,env:spec.env};
   }
@@ -163,9 +163,9 @@ function build(meta,makeGraph){
           kit.push(patch);
           continue;
         }
-        const d=meta.acousticDrums.find(row=>row.prog===p);
+        const d=meta.acousticDrums.find(row=>row.model===p);
         kit.push(window.S88.patch({name:d.name.replace(/ \(Modeled\)$/,'').replace(/^Jazz /,''),note:60,
-          choke:p===167||p===168?1:0,algo:11,filter:0,ops:[await fitted(p,d)]}));
+          choke:p===39||p===40?1:0,algo:11,filter:0,ops:[await fitted(p,d)]}));
       }
       return {name:id,kit};
     }
@@ -208,12 +208,11 @@ function describe(o){
   if(o.type==='PHYS'&&o.wave>=9&&o.wave<=23)
     return o.wave<=12?'bowed':o.wave<=15?'freeReed':o.wave<=21?'head':'loose';
   if(o.type==='PHYS'&&o.wave===3)return 'bell';
-  const d=o.inst?.parts?.find(p=>p.kind==='ddsp')?.set;
-  if(d?.coreA===0&&d.program>=128&&d.program<=146)
-    return d.program<=131?'PIANO':d.program<=137?'GUITAR':d.program<=142?'BRASS':'WIND';
-  if(d?.coreA===0&&d.program>=159&&d.program<=182)return fittedFamily(d.program);
-  if(d?.coreA===0&&d.program>=183&&d.program<=191)
-    return ['PIANO','bell','bar','GUITAR','GUITAR','GUITAR','bowed','bell','head'][d.program-183];
+  const n=o.inst?.parts?.find(p=>p.kind==='physical')?.set.model;
+  if(n<=18)return n<=3?'PIANO':n<=9?'GUITAR':n<=14?'BRASS':'WIND';
+  if(n>=31&&n<=54)return fittedFamily(n);
+  if(n>=55&&n<=63)
+    return ['PIANO','bell','bar','GUITAR','GUITAR','GUITAR','bowed','bell','head'][n-55];
   if(o.type==='STRUCK')return o.wave===4||o.wave>=16?'PIANO':o.wave<=5?'electric':[9,11,12,13].includes(o.wave)?'bell':'bar'; // (StruckKeys.h's order)
   if(o.type!=='BUILT')return families.has(o.type)?o.type:null;
   const driver=o.inst?.parts?.[0]?.kind;

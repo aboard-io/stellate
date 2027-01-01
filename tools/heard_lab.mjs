@@ -30,7 +30,7 @@ async function hear() {
   const { start } = await import('./sing/engine/hear.mjs'), H = need('../tests/headless.js').boot();
   await H.ready;
   const w = globalThis.window, seed = +opt('--seed', 88), had = new Set(rows(files[0]).map(r => r.genre + r.seed));
-  const cards = ['singer-soprano', 'singer-mezzo-soprano', 'singer-contralto', 'singer-tenor', 'singer-baritone', 'singer-bass', 'vox-ml', 'GM', 'ARCHIVE', 'neural9-morph'];
+  const cards = ['singer-soprano', 'singer-mezzo-soprano', 'singer-contralto', 'singer-tenor', 'singer-baritone', 'singer-bass', 'vox-ml', 'GM', 'ARCHIVE'];
   let e = await start({ cards }), n = 0;
   H.replyOverride = (cmd, a) => cmd === 'smartMix' && a[0]?.song ? e.call('smartMix', a[0]) : undefined;
   for (const [i, genre] of list.entries()) {

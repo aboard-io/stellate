@@ -1,5 +1,5 @@
 // THE DRAWER, MORE OF IT: the sound as a whole (Sound). Modules for the DAW page's grid (docs/DAW.md), plugged in with S88Daw.plug.
-//   The whole sound     the ways into the rooms where it is made: its voices (NEURON), and its own face when it is an instrument
+//   The whole sound     the ways into the rooms where it is made: its layers, and its own face when it is an instrument
 //                       or a rack; kept as one of your own; its tuning
 //   Which keys play it  the song's key zones, drawn over a keyboard: drag an end, or the whole of one. More has the rest of each
 //   Limits              what the song is held to, as on a smaller machine
@@ -28,8 +28,10 @@ const face = (g, t) => {
     g.enter('room:face');
   } };
 };
+/** where a sound with no panel of its own is shaped @param {{ mode?: number } | null | undefined} tr */
+const shaper = tr => (tr?.mode === 4 ? 'room:recording' : 'room:model');
 /** @param {VoiceHost} g @param {unknown} pad */
-const editSound = (g, pad) => ({ room: true, label: pad ? msg('voice-shape-drum') : msg('dev-edit-sound'), go: () => g.enter('room:neuron') });
+const editSound = (g, pad) => ({ room: true, label: pad ? msg('voice-shape-drum') : msg('dev-edit-sound'), go: () => g.enter(shaper(S().tracks[g.U.t])) });
 /** @param {VoiceHost} g @param {number} t */
 const expand = (g, t) => {
   const tr = S().tracks[t];
@@ -227,7 +229,7 @@ window.S88Daw.plug('sound', g => {
     const keep = e => g.ask(e.currentTarget, msg('voice-keep-it-as'), name.slice(0, 14), v => act('sound.keep', { value: v.slice(0, 14) }));
     const rooms = [
       !rack && btn(pad ? msg('voice-shape-drum') : msg('voice-shape-it'), 'shapeit',
-        () => g.enter('room:neuron'), { title: msg('voice-its-voices-and-what-moves-them') }),
+        () => g.enter(shaper(tr)), { title: msg('voice-its-voices-and-what-moves-them') }),
       (host || pic) && btn(isStand ? msg('stand-open') : host ? msg('voice-open-face', { kind: host.kind }) : msg('voice-open-the-instrument'), 'face', open,
         { title: g.nice(host ? host.name : pic.name) + ', ' + msg('voice-as-large-as-the-page') }),
       !rack && btn(msg('voice-keep-it'), 'keepmine', keep, { title: msg('voice-as-my-own') })];

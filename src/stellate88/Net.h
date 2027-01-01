@@ -1,4 +1,4 @@
-// NET: Neural 9's graph (Graph.h) as an operator. The operator carries a patch, or a cube of patches, as text; its knobs X, Y
+// NET: a graph of units (Graph.h) as an operator. The operator carries a patch, or a cube of patches, as text; its knobs X, Y
 // and Z are the patch's knob.x, knob.y and knob.z. Everything that takes memory is made here off the audio thread, when the
 // song reaches the engine (Engine::setSnapshot): one Pool of voices for each Program and rate, one set of Numbers for each
 // text, and for each track that plays an instrument's shared units, one Shared.

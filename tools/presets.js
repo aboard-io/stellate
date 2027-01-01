@@ -15,7 +15,7 @@ const ROOT = path.join(__dirname, '..'), UI = path.join(ROOT, 'ui');
 const DIR = process.env.S88_PRESETS_SPL || path.join(UI, 'spl', 'presets'), OUT = process.env.S88_PRESETS_OUT || path.join(UI, 'presets');
 const LIB = require('./library.js'), { named } = require('../ui/library.js');
 // the kinds written to a file each, and the ones kept elsewhere, which are only listed (entry() in the library)
-const KINDS = ['patches', 'kits', 'fx', 'inserts', 'chains', 'mangles', 'grooves', 'ops'], LISTED = ['programs', 'gm', 'drones', 'recipes'];
+const KINDS = ['patches', 'kits', 'fx', 'inserts', 'chains', 'mangles', 'grooves', 'ops'], LISTED = ['gm', 'drones'];
 // the file as it has always been written: one preset a line
 /** @param {unknown[]} list */
 const text = list => JSON.stringify(list).replace(/\},\{"name"/g, '},\n{"name"');

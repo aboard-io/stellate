@@ -31,7 +31,7 @@ for (const id of racks) test(id + ': the room goes into its input, and through i
   const open = await heard(player), alone = await heard();
   assert(open.loud > 1.2 * alone.loud, `the marimba above feedback alone: ${open.loud} against ${alone.loud}`);
   if (process.env.SAY) console.log(id, 'its loudspeaker, shut', shut.loud.toFixed(4), 'and hearing', open.loud.toFixed(4), 'the whole at most', open.top.toFixed(2));
-  assert(open.song.tracks[1].patch.n9Input.some(q => q[0] === M.song.tracks.findIndex(x => x.host?.id === 'tabletop'))); assert(open.loud > 1.2 * shut.loud + 0.005, `it hears: ${shut.loud} ${open.loud}`); assert(open.top < 3.99 && Number.isFinite(open.top));
+  assert(open.song.tracks[1].patch.trackIn.some(q => q[0] === M.song.tracks.findIndex(x => x.host?.id === 'tabletop'))); assert(open.loud > 1.2 * shut.loud + 0.005, `it hears: ${shut.loud} ${open.loud}`); assert(open.top < 3.99 && Number.isFinite(open.top));
   await C.exec('edit.undo', {}); assert.equal(JSON.stringify(M.song.micro), rack, 'one step, and undone'); assert(!first().hears);
 });
 // Keep the seated neighbour as a separate check. Its drum hit is shorter

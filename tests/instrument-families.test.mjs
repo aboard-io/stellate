@@ -27,7 +27,7 @@ import patchesBank from '../ui/presets/patches.json' with { type: 'json' };
  * @typedef {import('../kits/instrument-kit/index.d.ts').MainControlBinding} MainControlBinding
  * @typedef {import('../kits/instrument-kit/index.d.ts').PatchControlValues} PatchControlValues
  * @typedef {import('../kits/instrument-kit/index.d.ts').InstrumentSpec} InstrumentSpec
- * @typedef {{ validate(song: unknown): string[]; checkOp(doc: unknown, op: unknown): string[]; patch: { fields: { n9Mat?: object; n9Input?: object; algo?: object } } }} SongSchema
+ * @typedef {{ validate(song: unknown): string[]; checkOp(doc: unknown, op: unknown): string[]; patch: { fields: { opLinks?: object; trackIn?: object; algo?: object } } }} SongSchema
  */
 
 /**
@@ -532,17 +532,17 @@ test('invalid open, in-place retagging and nested legacy edits are refused witho
   assert.equal(C.when('op.put',{k:0,op:{type:'TABLE',table:'ANALOG CUBE'}}),false);
   assert.equal(C.exec('sound.put',{sound:{patch:{...M.song.tracks[0].patch,algo:3}}}),false);
   assert.equal(C.exec('preset.load',{for:'patch',name:'Touch matrix'}),false);
-  assert.equal(C.exec('sound.put',{sound:{patch:{...M.song.tracks[0].patch,n9Mat:[[0,1,1,50]]}}}),false);
+  assert.equal(C.exec('sound.put',{sound:{patch:{...M.song.tracks[0].patch,opLinks:[[0,1,1,50]]}}}),false);
   assert.equal(JSON.stringify(M.song),before);
   assert.equal(Doc.history.length,n);
   const old = JSON.parse(before);
-  old.tracks[0].patch = M.patch({ops:[M.op({type:'FM4'})],n9Mat:[[0,1,1,50]]});
+  old.tracks[0].patch = M.patch({ops:[M.op({type:'FM4'})],opLinks:[[0,1,1,50]]});
   assert.ok(Doc.load(old));
   const saved = JSON.stringify(M.song), audio = await hear(60);
   assert.ok(audio.some(x=>Math.abs(x)>.001));
   assert.equal(C.when('fm.value',{k:0,i:0,value:2}),false);
   assert.match(C.whyNot('fm.value',{k:0,i:0,value:2}),/read-only/);
-  for (const path of [['ops',0,'fm',0],['n9Mat',0,3],['algo']])
+  for (const path of [['ops',0,'fm',0],['opLinks',0,3],['algo']])
     assert.equal(Doc.dispatch([O.set(['tracks',0,'patch',...path],2)],{label:'retired'}),false);
   assert.ok(await C.exec('instrument.load',{id:'analog'}));
   Doc.undo();
@@ -550,7 +550,7 @@ test('invalid open, in-place retagging and nested legacy edits are refused witho
   assert.deepEqual(await hear(60),audio);
 });
 
-test('existing Model Lab instruments, Granular, and five modeled instruments remain intact while Neural 9 and four-op FM authoring are retired', () => {
+test('existing Model Lab instruments, Granular, and five modeled instruments remain intact while four-op FM authoring is retired', () => {
   // 1. All Model Lab specs intact
   /** @type {string[]} */
   const approved = JSON.parse(read('kits/instrument-kit/instruments.json'));
@@ -575,24 +575,11 @@ test('existing Model Lab instruments, Granular, and five modeled instruments rem
     assert.equal(preset.patch.ops?.[0]?.type, 'SPECTRA');
   }
 
-  // 4. Neural 9 authoring is retired (read-only legacy playback compat remains)
-  assert.equal(existsSync(new URL('../ui/spl/instruments/neural-morph.spl', import.meta.url)), false);
-  assert.equal(existsSync(new URL('../ui/spl/instruments/hybrids/neural-reed-synth.spl', import.meta.url)), false);
-  assert.equal(existsSync(new URL('../ui/spl/instruments/hybrids/glass-choir-pluck.spl', import.meta.url)), false);
-  assert.match(read('ui/spl/presets/programs/programs.spl'), /let presets = \[\]/);
-  assert.match(read('ui/spl/presets/recipes/recipes.spl'), /let presets = \[\]/);
-  assert.match(read('ui/room-neuron.js'), /neuron-retired-title/);
-  /** @type {{ S88SoundKinds?: { IDS: string[] } }} */
-  const kindsWin = {};
-  runInNewContext(read('ui/sound-kinds.js'), { window: kindsWin, globalThis: kindsWin, require: (/** @type {string} */ id) => id === './lib/l10n/index.js' ? { t: (/** @type {string} */ k) => k } : {} });
-  assert.ok(kindsWin.S88SoundKinds && !kindsWin.S88SoundKinds.IDS.includes('NEURON'));
-  for (const cmd of ['neuron.route', 'neuron.clear', 'sound.join', 'sound.feed', 'op.model']) {
-    assert.equal(C.when(cmd, { k: 0, src: 0, dst: 1, from: 0, to: 1, mode: 1, amt: 50 }), false, `${cmd} should be retired`);
-  }
-  assert.ok(Object.hasOwn(schema.patch.fields, 'n9Mat'));
-  assert.ok(Object.hasOwn(schema.patch.fields, 'n9Input'));
-  assert.ok(schema.checkOp({ tracks: [{ patch: { n9Mat: [] } }] }, { op: 'set', path: ['tracks', 0, 'patch', 'n9Mat'], value: [[0, 1, 1, 50]] }).length > 0);
-  assert.deepEqual(schema.checkOp({ tracks: [{ patch: { n9Mat: [[0, 1, 1, 50]] } }] }, { op: 'set', path: ['tracks', 0, 'patch', 'n9Mat'], value: [] }), []);
+  // 4. Links between operators belong to the built-in sounds: they are read, and not written
+  assert.ok(Object.hasOwn(schema.patch.fields, 'opLinks'));
+  assert.ok(Object.hasOwn(schema.patch.fields, 'trackIn'));
+  assert.ok(schema.checkOp({ tracks: [{ patch: { opLinks: [] } }] }, { op: 'set', path: ['tracks', 0, 'patch', 'opLinks'], value: [[0, 1, 1, 50]] }).length > 0);
+  assert.deepEqual(schema.checkOp({ tracks: [{ patch: { opLinks: [[0, 1, 1, 50]] } }] }, { op: 'set', path: ['tracks', 0, 'patch', 'opLinks'], value: [] }), []);
 
   // 5. Four-operator FM authoring is retired (Digital bass migrated onto FM6; read-only compat remains)
   assert.equal(C.when('sound.algo', { value: 0 }), false);
@@ -710,8 +697,7 @@ test('a family is fixed across fresh, silent, secondary and aggregate operator w
   const cases=[
     ['op.put',{k:0,op:{type:'SAMPLE'},fresh:true}],
     ['patch.set',{fields:[[['ops',0,'type'],'SAMPLE']]}],
-    ['op.kind',{k:0,type:'OFF'}],['op.kind',{k:1,type:'SAMPLE'}],
-    ['sound.voice',{k:1,op:{type:'FM6'}}]
+    ['op.kind',{k:0,type:'OFF'}],['op.kind',{k:1,type:'SAMPLE'}]
   ];
   for(const [id,args] of cases) {
     assert.equal(C.when(id,args),false);
@@ -742,8 +728,8 @@ test('the original routing algorithms load, Neural settings stay in old songs',a
     const args={for:'patch',name};
     assert.ok(C.exec('preset.load',args),name+' '+C.whyNot('preset.load',args));
   }
-  assert.equal(C.exec('patch.set',{fields:[[['n9Mat',0,3],14]]}),false);
-  assert.match(C.whyNot('patch.set',{fields:[[['n9Mat',0,3],14]]}),/read-only/);
+  assert.equal(C.exec('patch.set',{fields:[[['opLinks',0,3],14]]}),false);
+  assert.match(C.whyNot('patch.set',{fields:[[['opLinks',0,3],14]]}),/read-only/);
   for (const name of ['Answered piano','Touch matrix','Touch coupled']) {
     const args={for:'patch',name};
     assert.equal(C.exec('preset.load',args),false);

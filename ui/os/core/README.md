@@ -59,7 +59,7 @@ headless (`tests/core.test.mjs`).
 - **`S88RackFx`**: an effect as a module of a rack (docs/RACKS.md, Effects as modules): every insert and microcode effect
   read from its own description, its knobs, jacks, panel and price, and the limit on heavy ones.
 - **`S88RackNet`**: a rack among the engine's models (docs/RACK-CUBE.md): a model's module, and the rack with its models as one
-  NEURON patch (`netOf`). The one place that writes the patch format for a rack.
+  patch of operators (`netOf`). The one place that writes the patch format for a rack.
 - **`S88RackMatrix`**: a rack's matrix switches (docs/MATRIX-CABINET.md): sliders, sides, links, and what each line joins.
 - **`S88Wholes`**: a synth with a face of its own as one module of a rack (docs/RACKS.md, Whole instruments): which there are, their
   jacks, their own program beside the rack's, their size in a case, and one put in, taken apart or set to another of its programs

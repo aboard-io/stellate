@@ -118,7 +118,7 @@ The scales are MAJOR, MINOR, DORIAN, PHRYGIAN, LYDIAN, MIXOLYDIAN, HARMONIC MIN,
 
 `mix`: `consoleOn` 1 and `consoleDrive` 0 to 100 (0); `gain` -24 to 24 dB (0); `monoBass` 1 under `monoHz` 40 to 300 (120); `comp` 1 with `glue` 0 to 100 (0); `tape` 0 to 100 (0); `limiter` 1 with `ceiling` -12 to 0 dB (-1); `bits` 4 to 16 (16) with `dither` 1; and an `eq`.
 
-`buses`, one bus: `name`, `color`, `level` 0 to 100 (80), `pan`, `out` 0 to 16, `sends`, `sendPre`, `mute`, `solo`, its `inserts`, an `eq`, `vca` 0 to 200 (100) and `fbLoop` 0 to 100. [Section 35](mix.md#buses) describes the desk.
+`buses`, one bus: `name`, `color`, `level` 0 to 100 (80), `pan`, `out` 0 to 16, `sends`, `sendPre`, `mute`, `solo`, its `inserts`, an `eq` and `vca` 0 to 200 (100). [Section 35](mix.md#buses) describes the desk.
 
 `remix`: `mode`, `length` 1/4 BAR to 8 BARS (1 BAR), `quant` NOW, 1/16, BEAT, BAR or END (END), `mix` (100), `target` -1 or a track, `seed`, `slice`, `curve` LIN or EXP (EXP), `hold`, `amount` (50) and `edit`.
 
@@ -162,7 +162,6 @@ A song has one to 32 tracks (`S88_TRACKS` in `src/stellate88/Tracks.h`, `M.MAX_T
 | `lang`, `wordsFrom` | EN, LA, JA; -1 or a track | EN, -1 | the singer's language; sing another track's words |
 | `midiCh`, `midiPort` | 0 to 16, 0 to 4 | its number, 0 | what comes in; 0 is any |
 | `midiOutCh`, `midiLocal` | 1 to 16; 0 or 1 | 1, 1 | what goes out, and whether it sounds here too |
-| `vecOn`, `vecX`, `vecY`, `vecOrbit` | 0 or 1; 0 to 100; 0 to 3 | 0, 50, 50, 0 | the vector stick over the operators |
 | `clips` | up to 256 | | an AUDIO track's clips: `media`, `at`, `from`, `len`, `loops`, fades, `gain`, `lock`, `bpm` ([section 44](recording.md#44-the-audio-track-and-the-recorder)) |
 
 An insert is `type`, `p` (up to 16 controls, 0 to 100), `mix` 0 to 100 (100), `on`, `mode`, and where the type uses them `steps` (a 16 step gate), `key` and `keyPad` (the track and pad that key it), `keyHp`, `prog` (a design from `song.micro`) and `fir`. An `eq` is `on`, `low`, `mid`, `high` and their frequencies `lowF`, `midF`, `highF`, `midQ`, `cut`, a second bell (`mid2`, `mid2F`, `mid2Q`) and a high cut `top`, each 0 to 127. A gain of 64 is flat, 0 is -15 dB and 127 is +15 dB.
@@ -566,7 +565,7 @@ One list names every value a modulator can move. A route in a patch and a lane i
 | Group | Destinations |
 | --- | --- |
 | OP A to OP D | PITCH, FINE, RATIO, HZ, COARSE, LEVEL, FB, DETUNE, PAN, PW, BEND, SUB, DENSITY, TABLE X, Y, Z, ORIGIN X, Y, Z, SAMPLE START, VELOCITY, VOWEL, CONSONANTS, BREATH, DAMP, SNAP, PITCH MOD, ENV A, D, S, R |
-| VOICE | PITCH, BEND, DETUNE, FM AMOUNT, TABLE X, Y, Z, PULSE WIDTH, SAMPLE START, VOWEL, VOICE PAN, VOICE VOLUME, VEC X, VEC Y, GLIDE, WIDTH, ACCENT, SLOP |
+| VOICE | PITCH, BEND, DETUNE, FM AMOUNT, TABLE X, Y, Z, PULSE WIDTH, SAMPLE START, VOWEL, VOICE PAN, VOICE VOLUME, GLIDE, WIDTH, ACCENT, SLOP |
 | FILTER | CUTOFF, RESONANCE, DRIVE, ENV, KEYTRACK, GRIT, FILTER SHAPE, FILTER 2 CUTOFF, RESONANCE, ENV, SHAPE, PUSH |
 | AMP, ENVELOPES | PATCH LEVEL; AMP ENV and MOD ENV A, D, S, R |
 | LFOS | LFO 1 to 4: RATE, SHAPE, AMOUNT, DELAY, GLIDE |

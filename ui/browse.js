@@ -26,7 +26,7 @@ const SHELVES = [
 // a shelf of the sounds' library, and the shelf here
 const LIB = { Instruments: 'sounds', Kits: 'sounds', Effects: 'effects', Phrases: 'parts', Parts: 'parts' };
 // commands by the first word of their names
-const GROUP = Object.fromEntries(Object.entries({ Song: 'arrange section scene song cue form meter tempo free marker colour', Playing: 'transport perf dj loop loss play jam remix machine beat hand chalk', Notes: 'score cell roll note phrase groove place words notes pattern step pat gen motif sel tune line signs verse', Chords: 'chord chords prog tuning key scale cof changes theory', Sounds: 'track sound op lfo mod env zone voice preset patch kit pad n9 vec speech wind model vector neuron instrument hear controls', Movement: 'auto mangle sub lane morph transform', 'Effects and mix': 'insert fx mix group master eq bus reference plugin', Recording: 'aud audio clip sung midi smp sample take tape comp io', Video: 'vid paint solid motion icon film visualLab videotape newSchool', Building: 'design cube rack net host sdk spl macro path paths console table fm', Learning: 'lesson studio course drum dnb rhythm voices synthbook notice', Chips: 'chip drv', Rooms: 'room stand drone west life shapes builder radiophonic copier chordHarp frogs tide purl proof stoats chance weather game', Genres: 'band genre', 'Finding the way': 'go view menu filter follow text pop help keys dialog library list edit limits', Files: 'file files disk memory init presets feedback' }).flatMap(([k, l]) => l.split(' ').map(w => [w, k])));
+const GROUP = Object.fromEntries(Object.entries({ Song: 'arrange section scene song cue form meter tempo free marker colour', Playing: 'transport perf dj loop loss play jam remix machine beat hand chalk', Notes: 'score cell roll note phrase groove place words notes pattern step pat gen motif sel tune line signs verse', Chords: 'chord chords prog tuning key scale cof changes theory', Sounds: 'track sound op lfo mod env zone voice preset patch kit pad speech wind model instrument hear controls', Movement: 'auto mangle sub lane morph transform', 'Effects and mix': 'insert fx mix group master eq bus reference plugin', Recording: 'aud audio clip sung midi smp sample take tape comp io', Video: 'vid paint solid motion icon film visualLab videotape newSchool', Building: 'design cube rack net host sdk spl macro path paths console table fm', Learning: 'lesson studio course drum dnb rhythm voices synthbook notice', Chips: 'chip drv', Rooms: 'room stand drone west life shapes builder radiophonic copier chordHarp frogs tide purl proof stoats chance weather game', Genres: 'band genre', 'Finding the way': 'go view menu filter follow text pop help keys dialog library list edit limits', Files: 'file files disk memory init presets feedback' }).flatMap(([k, l]) => l.split(' ').map(w => [w, k])));
 
 // Only presentation is localized. The command id remains the searchable, executable name.
 const msg = window.S88L10n.t;
@@ -86,13 +86,11 @@ let hay = null; // (what a search looks in: made at the first)
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), sentence = s => { s = String(s || ''); return s && s === s.toUpperCase() ? s[0] + s.slice(1).toLowerCase() : s; };
 
 // ---- what a sound needs before it can be put on a track
-const loud = i => (i.kind === 'patches' || i.kind === 'kits' ? null : i.kind === 'programs' ? ['spl-bridge.js'] : i.kind === 'racks' ? ['rack-studio.js'] : null);
-async function readyFor(i) { const f = loud(i); if (f) await need(...f); if (i.kind === 'programs') await root.S88SplBridge.ensureReady(); await Promise.all(['patches', 'kits'].map(L.presetsReady)); }
-SK.connect({ needs: readyFor, act: () => {}, part: () => {}, say: g.say, changed: () => {}, hear: t => { if (!g.playing()) setTimeout(() => g.hearSoon(t), 150); }, kits: () => L.loadPresets('kits'), patches: () => L.loadPresets('patches'), ready: () => Promise.all([Lib.ready(), ...['patches', 'kits'].map(L.presetsReady)]),
-  program: item => root.S88SplBridge.programPatch(root.S88SplBridge.meta.n9SoundPresets.find(p => p.name === item.name), null) });
+async function readyFor(i) { if (i.kind === 'racks') await need('rack-studio.js'); await Promise.all(['patches', 'kits'].map(L.presetsReady)); }
+SK.connect({ needs: readyFor, act: () => {}, say: g.say, changed: () => {}, hear: t => { if (!g.playing()) setTimeout(() => g.hearSoon(t), 150); }, kits: () => L.loadPresets('kits'), patches: () => L.loadPresets('patches'), ready: () => Promise.all([Lib.ready(), ...['patches', 'kits'].map(L.presetsReady)]) });
 
 // ---- the ways a kind is used. For: what the button says. hear: a song to play. use: true when it went on
-const SOUND = new Set(['instruments', 'patches', 'kits', 'programs', 'gm', 'drones', 'waves', 'recordings', 'racks']);
+const SOUND = new Set(['instruments', 'patches', 'kits', 'gm', 'drones', 'waves', 'recordings', 'racks']);
 const presets = async kind => { await L.presetsReady(kind); return L.loadPresets(kind) || []; };
 /** an effect as an insert of a sound */
 const insertOf = async i => {
@@ -101,7 +99,7 @@ const insertOf = async i => {
   return p && (p.insert || (p.fx && root.S88.INSERT_TYPES.some(t => t.name === p.fx.type) ? { type: p.fx.type, p: p.fx.p, mix: 60 } : null));
 };
 // ---- what is not a sound: a chain, a circuit, an aging machine, a groove, a transform, one layer
-const PARTS = { chains: ['chains.json'], effects: 1, wear: 1, mangles: 1, grooves: 1, ops: 1, recipes: 1 };
+const PARTS = { chains: ['chains.json'], effects: 1, wear: 1, mangles: 1, grooves: 1, ops: 1 };
 let chains = null; const chainOf = async i => Lib.named(chains || (chains = await getJson('presets/chains.json') || []), i.name);
 const circuit = async i => { const m = await getJson('micro/' + i.ref + '.json'); if (!m) throw new Error(msg('browse-did-not-load', { name: i.name })); return m; };
 const lively = l => (l || []).filter(x => x && x.type !== 'OFF');
@@ -163,28 +161,10 @@ async function partOps(t, i, p, whole) {
     return s => { const grid = M.gridOf(null, list.map(x => M.insert(x))); return put(s).concat(O.set(['tracks', t, 'inserts'], grid.inserts), O.set(['tracks', t, 'joins'], grid.joins), O.set(['tracks', t, 'width'], c.width ?? 100), ...chainSends(s, t, c, fx)); }; }
   if (i.kind === 'mangles') { const x = Lib.named(await presets('mangles'), i.name); return () => [O.set(['tracks', t, 'patterns', p, 'mangles'], O.clone(x.mangles || []))]; }
   if (i.kind === 'ops') { const x = Lib.named(await presets('ops'), i.name); return s => { const tr = s.tracks[t]; if (tr.mode === 3 || tr.mode === 4) throw new Error(msg('browse-not-the-drums')); const k = whole ? 0 : Math.max(0, SK.mainOp(tr.patch)); return whole ? [O.replaceSound(['tracks', t, 'patch'], M.patch({ name: i.name.slice(0, 24), algo: 11, ops: [O.clone(x.op)] }))] : [O.set(['tracks', t, 'patch', 'ops', k], M.op(O.clone(x.op)))]; }; }
-  if (i.kind === 'recipes') { await need('spl-bridge.js'); await root.S88SplBridge.ensureReady(); const x = root.S88SplBridge.meta.n9Recipes.find(q => q.name === i.ref); if (!x) throw new Error(msg('browse-is-not-here', { name: i.name })); const op = await recipeOp(x); return s => { if (s.tracks[t].mode === 3 || s.tracks[t].mode === 4) throw new Error(msg('browse-not-the-drums')); return [O.replaceSound(['tracks', t, 'patch'], M.patch({ name: i.name.slice(0, 24), algo: 11, cut: 127, ops: [op] }))]; }; }
 }
-/** a NEURON recipe as one layer */
-/** a recipe as one voice, with all it says of the singer too */
-async function recipeOp(r) { const n = (v, hi, d = 0) => Math.max(0, Math.min(hi, Math.round(v ?? d))), inst = await root.S88SplBridge.neural9Of({ core: n(r.ca, 11), prog: n(r.pa, 191), cube: r.cube, pcm: r.pcm }, { core: n(r.cb, 11), prog: n(r.pb, 191), cube: r.cube, pcm: r.pcm });
-  if (r.soft != null) Object.assign(inst.play, { soft: r.soft, loud: r.loud });
-  // Narrow body resonances need per-key measurements. For smoother
-  // instruments interpolate the five octave anchors from C2 to C6.
-  const curve = (/** @type {number[]} */ values) => values.length === 5 ? Array.from({ length: 49 }, (_, i) => {
-    const k = Math.min(3, Math.floor(i / 12)), t = i / 12 - k;
-    return (values[k] ?? 0) * (1 - t) + (values[k + 1] ?? 0) * t;
-  }) : values;
-  if (r.balance || r.cents) inst.keys = { lo: 36 };
-  if (r.balance) inst.keys.db = curve(r.balance);
-  if (r.cents) inst.keys.cents = curve(r.cents);
-  if (r.variation) inst.parts.find((/** @type {{ kind: string; set: { variation?: unknown } }} */ p) => p.kind === 'ddsp').set.variation = r.variation;
-  if (r.trim) inst.gain *= 10 ** (r.trim / 20);
-  return M.op({ type: 'BUILT', inst: O.clone(inst), level: 100, ratio: 3, keytrack: 1, unison: 1, detune: 0, vel: r.vel ?? 50, pos: n(r.morph, 127), posY: n(r.matter, 127, 64), posZ: n(r.drive, 127, 64), pw: n(r.matter_b ?? (r.matter ?? 64) * 100 / 127, 100), fb: n(r.drive_b ?? (r.drive ?? 64) * 100 / 127, 100), damp: n(r.uni, 100, 50), snap: n(r.strike, 100, 0), cons: n(r.bright, 100, 58), breath: n(r.space, 100, 40), env: { a: 5, d: 900, s: 80, r: 350, ...(r.env || {}) },
-    ...(r.vt != null ? { voiceType: r.vt, style: r.style || 0, choir: r.choir || 1, ...(r.members ? { members: r.members } : {}), effort: r.effort ?? 58, singRing: r.ring ?? 30, growl: r.growl || 0, diction: 72, legato: 50 } : {}) }); }
 async function partHeard(i) {
   const drums = i.kind === 'grooves' || !!(Lib.phrase(i) || {}).drums;
-  if (i.kind === 'ops' || i.kind === 'recipes') { const f = await partOps(0, i, 0, true); return Au.sample(f, { notes: [[0, 60, 7, 100], [8, 64, 7, 100], [16, 67, 14, 100]] }); }
+  if (i.kind === 'ops') { const f = await partOps(0, i, 0, true); return Au.sample(f, { notes: [[0, 60, 7, 100], [8, 64, 7, 100], [16, 67, 14, 100]] }); }
   if (i.kind === 'chains') { const c = await chainOf(i), f = await partOps(0, i, 0, true), s = Au.sample(f, { notes: c.notes }, { drums: !!c.sound.kit, bpm: c.bpm }); const q = s.tracks[0].patterns[0]; q.len = c.len; q.notes = c.notes.map(([a, n, l, v]) => ({ s: a, n, l, v, p: 100, c: 0, r: 1, o: 0 })); return s; }
   const put = await SK.itemOps(0, Lib.get(drums ? 'kits:boom-kit' : 'patches:poly-synth')), s = Au.sample(put, Lib.phrase(i) || { notes: [[0, 48, 4, 100], [4, 55, 4, 100], [8, 60, 4, 100], [12, 63, 4, 100], [16, 48, 4, 100], [20, 55, 4, 100], [24, 60, 8, 100]] }, { drums }); return O.applyAll(s, (await partOps(0, i, 0, true))(s));
 }
@@ -475,7 +455,7 @@ async function make() {
   }
   const effectFolder = { Echo: 'Space and echo', Space: 'Space and echo',
     Modulation: 'Colour', Drive: 'Colour', Filter: 'Colour', Wear: 'Aging' };
-  // the sounds' library. Racks stand on their own shelf, where all of them are; recipes are the parts of a NEURON voice
+  // the sounds' library. Racks stand on their own shelf, where all of them are
   const racks = new Map();
   // (an aging machine is on the shelf of effects, as aging:ID. The sounds' library has it again, by a name that is still answered to)
   const worn = [];
@@ -638,7 +618,6 @@ function found(q, { from = '', own = [], chapters = [], hits = search(q) } = {})
 }
 // (a sound or a song kept anywhere in the page is in the library at once)
 for (const k of ['saveUser', 'saveSong', 'saveSongCopy']) { const was = L[k]; L[k] = async (...a) => { const r = await was(...a); if (coming) await again(); return r; }; }
-root.S88Browse.recipeOp = recipeOp; // (NEURON's room cooks them the same way)
 // (the page asks by the commands too, so what is done here is done by name: ui/os/app/shelves.js. A thing the lists do not have as it is, a studio
 // with what is in it now, is used as it stands)
 /** a drum of a kit is not in the lists, and has an id all the same */

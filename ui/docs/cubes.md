@@ -86,10 +86,6 @@ phrase.put track=2 bar=1 bars=4 text="[c3,g3,eb4]@16 | [ab2,eb3,c4]@16 | [f2,c3,
 
 Listen for the vowels, which change with the place of the point.
 
-## A cube in a NEURON voice
-
-Older songs can play a cube inside a [saved voice](models.md#neuron). To change a cube, use a wave cube on a track.
-
 ## Making the point move
 
 An LFO moves the point round and round at its own speed. A path is a list of places with a time between them, and the point follows it on each note.

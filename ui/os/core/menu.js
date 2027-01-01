@@ -39,7 +39,7 @@ const LEFT = {
 const HOMES = {
   Play: 'transport take', 'Play > Keys': 'keys', 'Play > Jam': 'jam', 'Play > Listen': 'aud follow',
   Track: 'track', 'Track > Sound': 'sound patch', 'Track > Sound > Presets': 'preset presets pop', 'Track > Sound > From a recording': 'model', 'Track > Sound > Layer': 'op', 'Track > Sound > Layer > Envelope': 'env', 'Track > Sound > Layer > Voice': 'voice', 'Track > Sound > Layer > FM': 'fm',
-  'Track > Sound > Layer > Sample': 'sample', 'Track > Sound > Layer > NEURON': 'neuron', 'Track > Sound > Layer > Morph': 'morph', 'Track > Sound > Layer > Vector': 'vector',
+  'Track > Sound > Layer > Sample': 'sample',
   'Track > Sound > Filter': 'filter', 'Track > Sound > LFO': 'lfo', 'Track > Sound > Route': 'mod', 'Track > Sound > Driver': 'drv', 'Track > Sound > Chip': 'chip', 'Track > Sound > Path': 'path', 'Track > Sound > Pad strip': 'pad',
   'Track > Sound > Rack': 'rack instrument', 'Track > Effect': 'insert', 'Track > Effect > Grid': 'grid', 'Track > Weather': 'weather',
   'Song > Theory': 'theory scale',

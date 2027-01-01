@@ -147,7 +147,7 @@ const PINCH_SAFE = /** @type {const} */ ({ runs: [''], view: 'move', writes: 'no
 const THROW_OK = /** @type {const} */ ({ runs: ['room.throw'], writes: 'throw' });
 const CONSOLE_COMMANDS = /** @type {const} */ ([
   'track.level', 'track.pan', 'track.width', 'track.send', 'track.vca', 'track.eq', 'track.out',
-  'bus.level', 'bus.pan', 'bus.width', 'bus.send', 'bus.vca', 'bus.fbLoop', 'bus.eq',
+  'bus.level', 'bus.pan', 'bus.width', 'bus.send', 'bus.vca', 'bus.eq',
   'song.master', 'mix.gain', 'mix.width', 'mix.monoHz', 'mix.ceiling', 'mix.glue', 'mix.tape',
   'mix.summingDrive', 'mix.bits', 'mix.busThr', 'mix.busRatio', 'mix.busAtk', 'mix.busRel',
   'mix.busMake', 'mix.busMix', 'mix.busHp', 'mix.eq', 'insert.mix',

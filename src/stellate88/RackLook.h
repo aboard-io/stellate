@@ -15,7 +15,7 @@ namespace s88 {
 struct RackLook {
     static constexpr int MOST = 128, EVERY = 8, HEAD = 2, EACH = 3;
     // REG after instruction AFTER of the rack's program has run; or, where UNIT is not 0, output OUT of that unit of a
-    // NEURON patch (tagOf its slot's name, and of the output's)
+    // patch of units (tagOf its slot's name, and of the output's)
     struct Ask { int16_t after = -1; uint8_t op = 0, reg = 0; bool block = false; uint32_t unit = 0, out = 0; };
     struct List { int serial = 0, track = -1, op = 0, size = 0, count = 0; Ask ask[MOST]; };
 

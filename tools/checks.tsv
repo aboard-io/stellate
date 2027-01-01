@@ -555,7 +555,8 @@ node	tests/model-pictures.test.mjs	tests/model-pictures.test.mjs	test.mjs	-
 node	tests/mono3.test.mjs	tests/mono3.test.mjs	test.mjs	-
 node	tests/motion.test.mjs	tests/motion.test.mjs	test.mjs	-
 node	tests/networks.test.mjs	tests/networks.test.mjs	test.mjs	-
-node	tests/neural9.test.mjs	tests/neural9.test.mjs	test.mjs	-
+node	tests/operator-links.test.mjs	tests/operator-links.test.mjs	test.mjs	-
+node	tests/physical-pitch.test.mjs	tests/physical-pitch.test.mjs	test.mjs	-
 node	tests/new-school.test.mjs	tests/new-school.test.mjs	test.mjs	-
 node	tests/new-synths.test.mjs	tests/new-synths.test.mjs	test.mjs	-
 node	tests/next-acceptance.test.mjs	tests/next-acceptance.test.mjs	test.mjs	-

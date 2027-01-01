@@ -1,4 +1,4 @@
-// A PATCH AS AN EFFECT (docs/RACK-CUBE.md): a rack, or any Neural 9 patch, in an insert. One voice of it, always playing: the
+// A PATCH AS AN EFFECT (docs/RACK-CUBE.md): a rack, or any patch of the graph, in an insert. One voice of it, always playing: the
 // track's sound is its in.audio (a rack's IN), the insert's KEY its in.track, P1 to P3 its knob.x, y and z, P5 to P16 its
 // knob.1 to 12. The key is the track's newest note and its gate; where nothing is played, middle C held down.
 //

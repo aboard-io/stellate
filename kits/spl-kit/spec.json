@@ -214,7 +214,6 @@
         ],
         "exciters": [
           "bow",
-          "ddsp",
           "fold",
           "folds",
           "glottis",
@@ -227,6 +226,7 @@
           "osc.fm",
           "osc.noise",
           "osc.supersaw",
+          "physical",
           "plectrum",
           "rattle",
           "reed",
@@ -2799,19 +2799,11 @@
         "gm-table"
       ],
       "exports": [
-        "_n9_circuit",
-        "_ugm_profile",
         "acoustic_drum_presets",
         "drum_circuit_presets",
-        "neural9_chip",
-        "neural9_core_voices",
-        "neural9_cores",
-        "neural9_drum_kit_defaults",
-        "neural9_instrument",
-        "neural9_recipes",
-        "neural9_sound_presets",
+        "physical_entry",
+        "physical_instrument",
         "physical_model_presets",
-        "physical_program",
         "universal_gm_entry",
         "universal_gm_families",
         "universal_gm_names"

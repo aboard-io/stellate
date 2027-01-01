@@ -1,6 +1,6 @@
 // A rack as a cube (ui/os/core/rack-cube.js, rack-passes.js, docs/RACK-CUBE.md): eight patches at its corners, each heard as
 // itself and mixed between; the key's pressure and wheel as voltages; another track's sound in a rack; the other slots of
-// its NEURON in it.
+// its sound in it.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { A, Doc, Hosts, M, MC, O, Passes, R, SR, clone, engine, file, init, lib, peak, pitchOf, rms } from './hosts-kit.mjs';
@@ -69,11 +69,11 @@ test('a key leant on moves its own voice, by MIDI poly pressure', async () => {
 });
 test('TRACK IN hears another track, muted or not, while a key is held here', async () => {
   await mount(await make('let t = trackin(r, "TRACK IN")\ncords([[t.out, v.in1]])')); const s = clone(M.song), src = s.tracks[2]; Object.assign(src.patch.ops[0], { type: 'OSC', wave: 0, level: 100 }); src.mode = 0; src.mute = 1; src.inserts = [];
-  const go = q => heard(q, 0.8, 40, e => e.call('noteOn', 2, 69, 110)); assert(rms(await go(s)) < 1e-5); s.tracks[1].patch.n9Input = [[2, 0, 0, 0]]; assert(M.song && window.S88Schema.validate(s).length === 0); const y = (await go(s)).subarray(SR / 4); assert(rms(y) > 0.01, 'heard: ' + rms(y)); assert(Math.abs(pitchOf(y, 200).hz - 440) < 4, 'at its own pitch: ' + pitchOf(y, 200).hz);
+  const go = q => heard(q, 0.8, 40, e => e.call('noteOn', 2, 69, 110)); assert(rms(await go(s)) < 1e-5); s.tracks[1].patch.trackIn = [[2, 0, 0, 0]]; assert(M.song && window.S88Schema.validate(s).length === 0); const y = (await go(s)).subarray(SR / 4); assert(rms(y) > 0.01, 'heard: ' + rms(y)); assert(Math.abs(pitchOf(y, 200).hz - 440) < 4, 'at its own pitch: ' + pitchOf(y, 200).hz);
   const e = await engine(s); e.call('noteOn', 2, 69, 110); assert(rms(e.play(0.5)) < 1e-5, 'nothing with no key down');
 });
 test('SLOTS brings the other slots in, not heard by themselves', async () => {
   await mount(await make('let t = slotsin(r, "SLOTS")\ncords([[t.out, v.in1]])')); const s = clone(M.song), p = s.tracks[1].patch; Object.assign(p.ops[1], { type: 'OSC', wave: 0, level: 0, env: clone(p.ops[0].env) });
-  assert(rms(await heard(s, 0.5)) < 1e-4); p.n9Mat = [[1, 0, 1, 6]]; for (const key of [45, 57, 72]) { const y = (await heard(s, 0.8, key)).subarray(SR / 4), hz = 440 * 2 ** ((key - 69) / 12); assert(rms(y) > 0.05 && peak(y) < 0.9); assert(Math.abs(1200 * Math.log2(pitchOf(y).hz / hz)) < 10, pitchOf(y).hz + ' for ' + hz); }
+  assert(rms(await heard(s, 0.5)) < 1e-4); p.opLinks = [[1, 0, 1, 6]]; for (const key of [45, 57, 72]) { const y = (await heard(s, 0.8, key)).subarray(SR / 4), hz = 440 * 2 ** ((key - 69) / 12); assert(rms(y) > 0.05 && peak(y) < 0.9); assert(Math.abs(1200 * Math.log2(pitchOf(y).hz / hz)) < 10, pitchOf(y).hz + ' for ' + hz); }
   let step = 0; const y = await heard(s, 0.8); for (let i = 9601; i < y.length; ++i) step = Math.max(step, Math.abs(y[i] - y[i - 1])); assert(step < 0.05, 'a sine with no jump in it: ' + step);
 });

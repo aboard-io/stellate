@@ -453,8 +453,8 @@ let sentDoc;
  * @type {{fresh: boolean, edited: boolean} | null} */
 let opening = null;
 // a mix move (a fader, a send, an insert's knob) goes as a value too
-const MIX_TRK_SCALAR = new Set(['level', 'pan', 'width', 'mute', 'solo', 'phase', 'vecOn', 'vecX', 'vecY', 'vecOrbit']);
-const MIX_GRP_SCALAR = new Set(['level', 'pan', 'vca', 'fbLoop', 'mute', 'solo']);
+const MIX_TRK_SCALAR = new Set(['level', 'pan', 'width', 'mute', 'solo', 'phase']);
+const MIX_GRP_SCALAR = new Set(['level', 'pan', 'vca', 'mute', 'solo']);
 const MIX_TOP_SCALAR = new Set(['master', 'bpm', 'swing']);
 const MIX_BUS_SCALAR = new Set(['consoleDrive', 'consoleOn', 'gain', 'monoBass', 'monoHz', 'width', 'comp', 'glue', 'tape', 'limiter', 'ceiling', 'bits', 'dither', 'bus', 'busThr', 'busRatio', 'busAtk', 'busRel', 'busMake', 'busMix', 'busHp']);
 const isMixPath = (/** @type {(string | number)[]} */ path) => {

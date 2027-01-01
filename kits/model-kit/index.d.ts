@@ -101,7 +101,6 @@ export declare function modelSpecToSpl(spec: ModelSpec): string;
 /** A physical model calibrated to a ROM sample. Each vector follows the order of `params`. */
 export interface FittedModel {
   readonly id: number;
-  readonly prog: number;
   readonly name: string;
   readonly family: string;
   readonly sample: string;

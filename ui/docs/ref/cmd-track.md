@@ -20,7 +20,6 @@ Table: Commands on this page
 | [`bus.drums`](#bus-drums) | Sends the drum tracks that have no bus to a bus of their own, named DRUMS, with a compressor on it. |
 | [`bus.eq`](#bus-eq) | Sets one control of the EQ of a bus. |
 | [`bus.eqOn`](#bus-eqon) | Turns the EQ of a bus on or off. |
-| [`bus.fbLoop`](#bus-fbloop) | Sets how much of the bus goes round again in its feedback loop. |
 | [`bus.level`](#bus-level) | Sets the fader of a bus. |
 | [`bus.move`](#bus-move) | Moves a bus to another place among the buses. |
 | [`bus.mute`](#bus-mute) | Silences a bus, or plays it again if it was silent. |
@@ -266,35 +265,6 @@ song.buses[0].eq.on: was 1, now 0
 ```
 
 See also: [`bus.eq`](cmd-track.md#bus-eq), [`track.eqOn`](cmd-track.md#track-eqon).
-
-## bus.fbLoop
-
-```text
-bus.fbLoop bus=WHOLE value=NUMBER
-```
-
-Sets how much of the bus goes round again in its feedback loop. A limiter holds the loop.
-
-Table: Arguments of bus.fbLoop
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `bus` | whole number | Yes |  |  | The bus, counted from 0. |
-| `value` | number | Yes | 0 to 100 |  | How much, in percent. 0 is none. |
-
-Needs: a bus. Changes: the field `fbLoop` of the bus.
-
-```spl alone
-bus.add
-bus.fbLoop bus=0 value=30
-say song.buses[0].fbLoop
-```
-
-```result
-30
-```
-
-See also: [`bus.level`](cmd-track.md#bus-level), [`bus.add`](cmd-track.md#bus-add).
 
 ## bus.level
 

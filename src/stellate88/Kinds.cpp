@@ -246,7 +246,7 @@ const Field BRASS_FIELDS[] = {
 // is a control of the instruments that have it (bit m: model m)
 const Field BUILT_FIELDS[] = { S88_BUILT_FIELDS };
 
-// ---- NET (Net.h): Neural 9's graph. The model is a shipped patch; the operator's own is its "net". The knobs are the patch's
+// ---- NET (Net.h): a graph of units. The model is a shipped patch; the operator's own is its "net". The knobs are the patch's
 const Field NET_FIELDS[] = {
     { "pos", "X", "The first knob, wherever the cables of the patch take it", 0 },
     { "posY", "Y", "The second knob", 0 },

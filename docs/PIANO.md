@@ -3057,7 +3057,7 @@ Moving a mic changes path delay, attenuation and pickup angle. The
 delay line holds 512 samples, 3.6 m of air at 48 kHz. The common sympathetic bank
 is driven before pickup, then captured along with pedal noise. The fixed
 bench reflections are bypassed in this view. The mic pair does not feed
-the NEURON modulation matrix. With matrix processing or ring modulation
+the links between operators. With matrix processing or ring modulation
 the key uses the processed body alone to keep the dry action from leaking.
 
 Other single-copy physical operators approximate attack and body with

@@ -61,7 +61,7 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
     const png = await H.L.songPNG();
     blank(); assert(A.setSong(await H.L.songFromPNG(png)));
     assert.strictEqual(W.now(M.song).scale?.name, 'Glass');
-    const pack = require('../../ui/n9-pack.js');
+    const pack = require('../../ui/song-pack.js');
     const link = await pack.encodeSongUrl(M.song);
     blank(); assert(A.setSong(await pack.decodeSongHash(link.hash)));
     assert.deepStrictEqual(W.now(M.song).scale?.steps, thing.steps);

@@ -247,12 +247,10 @@ void refreshLayers(Track& tr) {
             // The lifted operator is OFF in P. Only its layer was provisioned.
             auto& op = L.patch.ops[size_t(L.op)];
             auto pool = std::move(op.built);
-            const int mask = op.builtVoxMask;
             L.patch = P; // (the same strings each time: no allocation once built)
             for (int k = 0; k < numOps; ++k) L.patch.ops[size_t(k)].type = k == L.op ? L.type : OP_OFF;
             if (pool) {
                 op.built = std::move(pool);
-                op.builtVoxMask = mask;
             }
             op.sync = op.ring = 0; // (alone: nothing to sync to or ring from)
             L.patch.algo = ALGO_LAYER; // lifted out of the algorithm: a carrier, alone
@@ -1655,7 +1653,7 @@ bool admittedInstrument(const Json& patch) {
     const auto& instrument = patch["instrument"];
     const auto* def = modelOf(instrument);
     const auto& controls = instrument["controls"];
-    if (!def || instrument.members().size() != 3 || patch.has("ops") || patch.has("algo") || patch.has("n9Mat") || patch.has("n9Input") ||
+    if (!def || instrument.members().size() != 3 || patch.has("ops") || patch.has("algo") || patch.has("opLinks") || patch.has("trackIn") ||
         !controls.isObject() || controls.members().size() != def->count) return false;
     for (size_t i = def->first; i < def->first + def->count; ++i) {
         const auto& binding = voiceBindings[i];
@@ -1816,9 +1814,9 @@ static Patch readPatch(const Json& input, const std::shared_ptr<const regions::M
             for (size_t k=0;k<body.size();++k)
                 p.body.values[k] = clampf(float(body[k].num(0)),0.f,100.f);
         }
-        p.n9Mat = {};
-        p.n9MatAny = false;
-        p.n9Input = {};
+        p.opLinks = {};
+        p.opLinksAny = false;
+        p.trackIn = {};
         // (a connection turned down to nothing is kept where a route opens it: OP B FROM A)
         auto routed = [&](int src, int dst) {
             for (const Route& r : p.mod) {
@@ -1829,20 +1827,20 @@ static Patch readPatch(const Json& input, const std::shared_ptr<const regions::M
         };
         for (bool external : {false, true}) {
             if ((physical || p.body.anchored) && !external) continue;
-            const auto& rows = j[external ? "n9Input" : "n9Mat"];
+            const auto& rows = j[external ? "trackIn" : "opLinks"];
             if (!rows.isArray()) continue;
             for (const auto& entry : rows.items()) {
                 if (!entry.isArray() || entry.items().size() < 4) continue;
                 const int src = int(entry[0].integer(-1)), dst = int(entry[1].integer(-1));
                 if (src < 0 || src >= (external ? numTracks : numOps) || dst < 0 || dst >= numOps) continue;
-                const int mode = std::clamp(int(entry[2].integer(0)), 0, N9P_COUNT - 1);
+                const int mode = std::clamp(int(entry[2].integer(0)), 0, LINK_COUNT - 1);
                 const float amt = clampf(float(entry[3].num(0)), -100.f, 100.f);
-                if (external) p.n9Input[size_t(dst)].track = src; // (a rack hears it with no route: Synth.cpp, TRACK IN)
+                if (external) p.trackIn[size_t(dst)].track = src; // (a rack hears it with no route: Synth.cpp, TRACK IN)
                 if ((!external && src == dst) || mode <= 0 || (std::fabs(amt) <= 0.5f && (external || !routed(src, dst)))) continue;
-                const N9Patch route { uint8_t(mode), amt };
-                if (external) p.n9Input[size_t(dst)] = {src, route};
-                else p.n9Mat[size_t(src)][size_t(dst)] = route;
-                p.n9MatAny = true;
+                const OpLink route { uint8_t(mode), amt };
+                if (external) p.trackIn[size_t(dst)] = {src, route};
+                else p.opLinks[size_t(src)][size_t(dst)] = route;
+                p.opLinksAny = true;
             }
         }
     } else {
@@ -2524,10 +2522,6 @@ static void readTrack(Song& s, const Json& j, int t, const Json& edits = {}) {
     tr.out = std::clamp(inum(tj, "out", 0), 0, numBuses);
     tr.vca = std::clamp(inum(tj, "vca", 0), 0, numBuses);
     for (int k = 0; k < auxOuts; ++k) tr.auxOut[k] = std::clamp(int(tj["auxOut"][size_t(k)].integer(0)), 0, numBuses);
-    tr.vecOn = inum(tj, "vecOn", 0) ? 1 : 0;
-    tr.vecX = clampf(num(tj, "vecX", 50), 0, 100);
-    tr.vecY = clampf(num(tj, "vecY", 50), 0, 100);
-    tr.vecOrbit = std::clamp(inum(tj, "vecOrbit", 0), 0, 3);
     for (int k = 0; k < 4; ++k) tr.lossSends[k] = clampf(float(tj["lossSends"][size_t(k)].num(0)), 0, 100) / 100;
     tr.sendPre = 0;
     for (int k = 0; k < numBuses; ++k) if (tj["sendPre"][size_t(k)].integer(0)) tr.sendPre |= 1 << k;
@@ -2636,7 +2630,6 @@ static void readBuses(Song& s, const Json& j) {
         g.vca = clampf(num(gj, "vca", 100), 0, 200);
         g.out = std::clamp(inum(gj, "out", 0), 0, numBuses);
         if (g.out == s.nBuses + 1) g.out = 0;
-        g.fbLoop = std::clamp(inum(gj, "fbLoop", 0), 0, 100);
         for (int k = 0; k < numBuses; ++k) if (k != s.nBuses) { g.sends[k] = clampf(float(gj["sends"][size_t(k)].num(0)), 0, 100); if (gj["sendPre"][size_t(k)].integer(0)) g.sendPre |= 1 << k; }
         g.mute = inum(gj, "mute", 0) ? 1 : 0;
         g.solo = inum(gj, "solo", 0) ? 1 : 0;

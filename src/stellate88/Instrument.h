@@ -73,7 +73,7 @@ inline std::unique_ptr<Exciter> makeExciter(const std::string& k) {
     if (k == "osc.supersaw") return std::make_unique<OscSupersaw>();
     if (k == "osc.fm") return std::make_unique<OscFm>();
     if (k == "osc.noise") return std::make_unique<OscNoise>();
-    if (k == "ddsp") return std::make_unique<DdspExciter>();
+    if (k == "physical") return std::make_unique<PhysicalExciter>();
     return nullptr;
 }
 struct NoRadiator : Radiator { void prepare(double) override {} double run(double in) override { return in; } };
@@ -448,11 +448,11 @@ struct Voice {
     Net net;
     std::vector<std::unique_ptr<Voice>> zoneVoices;    // pre-allocated child voices for multi-zone kits
     int activeZone = -1;
-    // Fast direct pointers for standard Neural9 ("ddsp") bus -> [svf] -> [chorus] chain (zero virtual/string overhead)
-    DdspExciter* ddspCached = nullptr;
+    // a physical model through a filter and a chorus: what each of them is, asked once
+    PhysicalExciter* physical = nullptr;
     SvfFilter* svfCached = nullptr;
     EnsembleChorus* chorusCached = nullptr;
-    bool fastDdspChain = false;
+    bool straight = false;
     double hz = 261.63, t = 0;
     long sinceOff = -1;
     bool damped = false;
@@ -485,7 +485,7 @@ struct Voice {
             } else if (auto x = makeExciter(d.kind)) {
                 for (auto& kv : d.set) setParam(*x, kv.first, kv.second, nullptr);
                 x->prepare(sr);
-                if (d.kind == "ddsp" && !ddspCached) ddspCached = static_cast<DdspExciter*>(x.get());
+                if (d.kind == "physical" && !physical) physical = static_cast<PhysicalExciter*>(x.get());
                 exciters[i] = std::move(x);
             } else if (auto r = makeRadiator(d.kind)) {
                 for (auto& kv : d.set) setRadiatorParam(*r, kv.first, kv.second);
@@ -556,9 +556,8 @@ struct Voice {
             }
             ctl[c] = I.controls[c].def;
         }
-        // Enable zero-overhead fast path for Neural9 bus -> [svf] -> [chorus] instruments
-        fastDdspChain = I.lanes.empty() && I.dampers.empty() && I.zones.empty()
-            && ddspCached != nullptr && I.parts.size() <= 4
+        straight = I.lanes.empty() && I.dampers.empty() && I.zones.empty()
+            && physical != nullptr && I.parts.size() <= 4
             && exciters.size() <= 4 && I.joins.size() == 1
             && net.parts.size() == 1;
     }
@@ -593,31 +592,6 @@ struct Voice {
             const double x = r.exp ? r.lo * s88m::pow(r.hi / r.lo, v) : r.lo + (r.hi - r.lo) * v;
             if (r.lane >= 0) lanePos[size_t(r.lane)] = v;
             else *r.v = x;
-        }
-    }
-    void setCoreB(double mB, double dB) {
-        if (!zoneVoices.empty()) {
-            if (activeZone >= 0 && activeZone < int(zoneVoices.size()))
-                zoneVoices[size_t(activeZone)]->setCoreB(mB, dB);
-            return;
-        }
-        if (ddspCached) {
-            ddspCached->matterB = mB;
-            ddspCached->driveB = dB;
-        }
-    }
-    // Live ADSR wiring for Neural9 ("ddsp") exciters from the track's Sound view ENV panel (zero alloc)
-    void setEnvelope(double aSec, double dSec, double sus01, double rSec) {
-        if (!zoneVoices.empty()) {
-            if (activeZone >= 0 && activeZone < int(zoneVoices.size()))
-                zoneVoices[size_t(activeZone)]->setEnvelope(aSec, dSec, sus01, rSec);
-            return;
-        }
-        if (ddspCached) {
-            ddspCached->env.attack = aSec;
-            ddspCached->env.decay = dSec;
-            ddspCached->env.sustain = sus01;
-            ddspCached->env.release = rSec;
         }
     }
     // the end each resonator is tuned for: the exciter on it (a reed's closed port, a jet's open one)
@@ -702,12 +676,10 @@ struct Voice {
             if (activeZone < 0 || activeZone >= int(zoneVoices.size())) return 0;
             return zoneVoices[size_t(activeZone)]->tick(extPm, extExc) * I.gain;
         }
-        if (fastDdspChain) {
-            double o = ddspCached->effortMod(extPm, extExc);
-            if (ddspCached->busFx < 0.5) {
-                if (svfCached) o = svfCached->run(o);
-                if (chorusCached) o = chorusCached->run(o);
-            }
+        if (straight) {
+            double o = physical->effortMod(extPm, extExc);
+            if (svfCached) o = svfCached->run(o);
+            if (chorusCached) o = chorusCached->run(o);
             t += 1.0 / sr;
             o *= I.gain * keyGain;
             dcy = o - dcx + dcR * dcy;
@@ -766,9 +738,9 @@ inline double estimateNs(const Instrument& I) {
                     }
         return false;
     };
-    bool hasDdsp = false;
-    for (const auto& pt : I.parts) if (pt.kind == "ddsp") { hasDdsp = true; break; }
-    double ns = hasDdsp ? 15 : 40; // optimized Neural9 fast-chain base overhead
+    bool direct = false;
+    for (const auto& pt : I.parts) if (pt.kind == "physical") { direct = true; break; }
+    double ns = direct ? 15 : 40;
     for (size_t i = 0; i < I.parts.size(); ++i) {
         const std::string& k = I.parts[i].kind;
         double c = 0;
@@ -803,7 +775,7 @@ inline double estimateNs(const Instrument& I) {
         else if (k == "osc.supersaw") c = 24;
         else if (k == "osc.fm") c = 10;
         else if (k == "osc.noise") c = 6;
-        else if (k == "ddsp") c = 5;
+        else if (k == "physical") c = 5;
         else if (k == "body") c = 10;
         else if (k == "air") c = 2;
         else if (k == "bell") c = 5;
