@@ -146,11 +146,11 @@ double lfoHz(const Json& l) { return 0.02 * std::pow(2.0, std::clamp(l["rate"].n
 } // namespace
 
 // s88tune      every section
-// s88tune N    one section, 1 to 7; s88tune 2 K P: section 2's patches i with i % P == K (ctest runs them side by
-//              side: together they took 310 s; the totals over every patch are checked only when it runs whole)
+// s88tune N    one section, 1 to 7; s88tune 2 K P: section 2's patches i with i % P == K, and s88tune 3 K P its songs (ctest
+//              runs them side by side; the totals over every patch are checked only when section 2 runs whole)
 int main(int argc, char** argv) {
     const int only = argc > 1 ? std::atoi(argv[1]) : 0;
-    const int partP = only == 2 && argc > 3 ? std::max(1, std::atoi(argv[3])) : 1, partK = partP > 1 ? std::atoi(argv[2]) % partP : 0;
+    const int partP = (only == 2 || only == 3) && argc > 3 ? std::max(1, std::atoi(argv[3])) : 1, partK = partP > 1 ? std::atoi(argv[2]) % partP : 0;
     const auto want = [&](int n) { return only == 0 || only == n; };
     lib = readFile(UI + "/samples.json"); wav = readFile(UI + "/samples.wav"); tj = readFile(UI + "/tables.json"); tw = readFile(UI + "/tables.wav");
     bool ok = false;
@@ -279,7 +279,9 @@ int main(int argc, char** argv) {
     for (dirent* en; dir && (en = readdir(dir));) { std::string f = en->d_name; if (f.size() > 5 && f.substr(f.size() - 5) == ".json" && f != "index.json" && f != "init.json") files.push_back(f); }
     if (dir) closedir(dir);
     std::sort(files.begin(), files.end());
-    for (const auto& f : files) {
+    for (size_t i = 0; i < files.size(); ++i) {
+        if (int(i) % partP != partK) continue;
+        const std::string& f = files[i];
         Json song = Json::parse(readFile(UI + "/songs/" + f), &ok);
         if (!ok) { check(false, f + ": reads"); continue; }
         auto st = fresh();

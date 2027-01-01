@@ -98,8 +98,8 @@ std::string userSet(const std::string& name, int n, const std::string& dims) {
 
 int main(int argc, char** argv) {
     const std::string ui = S88_UI_DIR;
-    // (no arguments: everything. `rest`: all but the perform sweep. `sweep K N`: the sweep alone, over every Nth demo
-    // song's track from the Kth, so ctest runs it in N parts side by side: it took over 4 minutes alone)
+    // (no arguments: everything. `rest`: all but the perform sweep. `sweep K N`: the sweep alone, over every Nth kind of
+    // sound from the Kth, so ctest runs it in N parts side by side)
     const std::string mode = argc > 1 ? argv[1] : "";
     const bool rest = mode != "sweep", sweep = mode != "rest";
     const int partN = mode == "sweep" && argc > 3 ? std::max(1, std::atoi(argv[3])) : 1, partK = partN > 1 ? std::atoi(argv[2]) % partN : 0;
@@ -412,8 +412,9 @@ int main(int argc, char** argv) {
     }
 
     // ---------------------------------------------------------------- every perform control moves the sound
-    // Paul: "In perform a lot of the sliders don't work like cutoff etc." Every demo song, every track that plays
-    // in its first bar, soloed; each parameter set low then high by a JUMP ramp;
+    // Paul: "In perform a lot of the sliders don't work like cutoff etc." Every kind of sound in the
+    // demo songs, on the first track that plays it in its first bar, soloed. (A kind: what makes the sound, and its filters. Every
+    // track of every song was 217 of them, nine tenths of them a kind that had been heard already.) Each parameter set low then high by a JUMP ramp;
     // the two renders must differ: by more than 3% of the signal (LEVEL, CUTOFF, RES, DRIVE, ENV, DECAY, AGE, the
     // sends), or in the balance (PAN). PAN is judged against the track's own sound, not the mix's: at the track's out
     // (the strip, where PAN acts) the balance must swing by half the track's level, and on the master it must swing
@@ -431,13 +432,52 @@ int main(int argc, char** argv) {
         std::vector<fs::path> files;
         for (const auto& f : fs::directory_iterator(ui + "/songs")) if (f.path().extension() == ".json" && f.path().filename() != "index.json") files.push_back(f.path());
         std::sort(files.begin(), files.end());
-        for (size_t fi = 0; fi < files.size(); ++fi) {
-            const auto& f = files[fi];
-            const Json song = parsed(readFile(f.string()));
+        // (a modelled instrument is a kind by its name, and a WILD sound by its model)
+        const auto kindOf = [](const Json& tr) {
+            const int mode = tr["mode"].integer(0);
+            std::set<std::string> has;
+            const auto add = [&](const Json& p) {
+                bool any = false;
+                for (const auto& o : p["ops"].items()) {
+                    const std::string type = o["type"].str("OFF");
+                    if (type == "OFF") continue;
+                    any = true;
+                    has.insert(type == "WILD" ? type + std::to_string(o["wave"].integer(0)) : type);
+                }
+                if (!any) has.insert(p["name"].str());
+                if (mode != 3) has.insert("filters " + std::to_string(p["filter"].integer(0)) + " " + std::to_string(p["filter2"].integer(0)));
+            };
+            if (mode == 3) for (const auto& p : tr["kit"].items()) { if (p["ops"].size() > 0) add(p); }
+            else add(tr["patch"]);
+            std::string k = std::to_string(mode);
+            for (const auto& h : has) k += ", " + h;
+            return k;
+        };
+        struct At { size_t song; int track; };
+        std::vector<Json> songs;
+        std::map<std::string, std::vector<At>> kinds;
+        for (const auto& f : files) {
+            songs.push_back(parsed(readFile(f.string())));
+            const Json& song = songs.back();
             if (song["machine"]["gm"].integer(0)) continue; // (THE GM CARD's song: s88golden and s88gm play it with the card in)
-            const int nt = std::min(int(song["tracks"].size()), numTracks);
-            for (int t = 0; t < nt; ++t) {
-                if (int((fi * size_t(numTracks) + size_t(t)) % size_t(partN)) != partK) continue; // (a song's tracks cost alike: the others render, muted)
+            for (int t = 0; t < std::min(int(song["tracks"].size()), numTracks); ++t) kinds[kindOf(song["tracks"][size_t(t)])].push_back({ songs.size() - 1, t });
+        }
+        int nth = 0, heard = 0;
+        for (const auto& kind : kinds) {
+            if (nth++ % partN != partK) continue;
+            for (const At& at : kind.second) {
+                const auto& f = files[at.song];
+                const int t = at.track;
+                // (the other tracks have no notes: soloed out, they were rendered all the same, and cost more than this one)
+                Json song = songs[at.song];
+                const int nt = std::min(int(song["tracks"].size()), numTracks);
+                for (int u = 0; u < nt; ++u) {
+                    Json& tr = song.find("tracks")->at(size_t(u));
+                    tr.set("solo", u == t ? 1 : 0); tr.set("mute", 0);
+                    if (u == t) continue;
+                    if (tr["clips"].isArray()) tr.set("clips", Json::array());
+                    for (size_t n = 0; n < tr["patterns"].size(); ++n) { Json& pt = tr.find("patterns")->at(n); pt.set("notes", Json::array()); pt.set("mangles", Json::array()); }
+                }
                 // (a fresh machine for each track, so what one measures never rides on what played before it: a
                 // song's transport and its tracks' voices are the last render's, and the parts run in any order)
                 Rig rig(512);
@@ -445,9 +485,7 @@ int main(int argc, char** argv) {
                 rig.studio.loadTables(tj, reinterpret_cast<const uint8_t*>(tw.data()), tw.size());
                 double trackEnergy = 0, trackBal = 0, trackAbs = 0;
                 auto render = [&](const char* k, float v, std::vector<float>& L, std::vector<float>& R) {
-                    Json j = song;
-                    for (int u = 0; u < nt; ++u) { j.find("tracks")->at(size_t(u)).set("solo", u == t ? 1 : 0); j.find("tracks")->at(size_t(u)).set("mute", 0); }
-                    rig.studio.setSong(j);
+                    rig.studio.setSong(song);
                     rig.studio.setTransport(0, 0, 0, 100);
                     rig.studio.command({ Command::Stop });
                     rig.studio.command({ Command::AllOff });
@@ -478,7 +516,8 @@ int main(int argc, char** argv) {
                 };
                 std::vector<float> L0, R0;
                 render(nullptr, 0, L0, R0);
-                if (trackEnergy / double(L0.size()) < 1e-6) continue; // the track plays nothing in its first bar
+                if (trackEnergy / double(L0.size()) < 1e-6) continue; // the track plays nothing in its first bar: the next one of its kind
+                ++heard;
                 for (const auto& p : params) {
                     if (std::string(p.k).rfind("send", 0) == 0) { // a send needs an effect that returns
                         const Json& bus = song["buses"][size_t(p.k[4] - 'A')];
@@ -529,13 +568,14 @@ int main(int argc, char** argv) {
                     if (moved) tl.first++;
                     else { char m[24]; std::snprintf(m, sizeof m, " (%.2f%%)", how * 100); stuck.push_back(f.filename().string() + " t" + std::to_string(t + 1) + " " + p.k + m); }
                 }
+                break;
             }
         }
         std::string line;
         for (const auto& kv : tally) line += kv.first + " " + std::to_string(kv.second.first) + "/" + std::to_string(kv.second.second) + "  ";
-        std::printf("     perform controls that moved the sound: %s\n", line.c_str());
+        std::printf("     %d kinds of sound heard; perform controls that moved them: %s\n", heard, line.c_str());
         for (size_t i = 0; i < stuck.size() && i < 40; ++i) std::printf("     stuck: %s\n", stuck[i].c_str());
-        check(stuck.empty() && (!tally.empty() || partN > 1), "every perform control moves the sound of every demo track that plays (" + std::to_string(stuck.size()) + " stuck)");
+        check(stuck.empty() && heard > 0, "every perform control moves every kind of sound in the demo songs (" + std::to_string(stuck.size()) + " stuck)");
     }
 
     // ---------------------------------------------------------------- the fuzzers' finds, replayed

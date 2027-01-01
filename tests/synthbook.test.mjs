@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
@@ -65,20 +64,12 @@ test('every control drawn on a page is wired to its sound, and every wire has a 
   }
 });
 
-test('All Synthbook sb-*.spl racks (15 base + presets) execute cleanly via tools/spl.js', () => {
-  const splTool = path.join(ROOT, 'tools', 'spl.js');
-  const rackDir = path.join(ROOT, 'ui', 'spl', 'racks');
-  const files = fs.readdirSync(rackDir).filter(f => f.startsWith('sb-') && f.endsWith('.spl')).sort();
-  assert.ok(files.length >= 15, `expected at least 15 sb-*.spl racks, got ${files.length}`);
+// (that each runs, mounts and is heard is tests/rack-files.test.mjs)
+test('the racks of the Synthbook are all there', () => {
+  const files = fs.readdirSync(path.join(ROOT, 'ui', 'spl', 'racks'));
   for (const base of [
     'sb-additive.spl', 'sb-phase.spl', 'sb-fm6.spl', 'sb-ensemble.spl', 'sb-chorus6.spl',
     'sb-tapekeys.spl', 'sb-ondes.spl', 'sb-wavetable.spl', 'sb-radiophonic.spl', 'sb-sampler.spl',
     'sb-modular3.spl', 'sb-theremin.spl', 'sb-tonewheel.spl', 'sb-pinmatrix.spl', 'sb-vector.spl',
   ]) assert.ok(files.includes(base), `missing base Synthbook rack ${base}`);
-  for (const f of files) {
-    const res = spawnSync(process.execPath, [splTool, path.join(rackDir, f)], { encoding: 'utf8' });
-    assert.equal(res.status, 0, `${f} failed: ${res.stderr}`);
-    const out = `${res.stdout || ''}\n${res.stderr || ''}`;
-    assert.match(out, /commands,\s*\d+\s*steps/, `unexpected SPL output for ${f}: ${out}`);
-  }
 });

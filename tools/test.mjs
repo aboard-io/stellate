@@ -4,10 +4,13 @@
 //   node tools/test.mjs "/^spl:/"   the command tests and SPL tests whose names match (or a part of one)
 //   node tools/test.mjs rack        one product's own tests (products/products.json): unit, SPL, engine, browser
 //   node tools/test.mjs together    the products with each other (tests/together)
-//   node tools/test.mjs             the fast suite: the command tests on every core, the unit tests, and then every test
+//   node tools/test.mjs             the fast suite: the command tests, the unit tests but the long ones, and then every test
 //                                   written in SPL (docs/SPL-TESTS.md) and what no test touches; a few minutes
-//   node tools/test.mjs gate        before a release: the fast suite, the type and copy checks, ctest (less the CPU-time
-//                                   tests, which want a quiet machine: zsh tools/check.sh full)
+//   node tools/test.mjs gate        before a release: the fast suite, the long unit tests, the type and copy checks, ctest (less
+//                                   the CPU-time tests, which want a quiet machine: zsh tools/check.sh full)
+//
+// A long unit test is one that tools/checks.tsv gives LONG seconds or more. Nearly all of them play every instrument or turn every
+// control and listen. What they hear changes with the engine or that instrument: then run that one, by its file.
 //   node tools/test.mjs --stale     every native, node and command check that no runner runs (tools/checks.tsv)
 //
 // Prints what failed and the time taken; exits 1 on a failure.
@@ -22,6 +25,12 @@ const arg = process.argv[2] || '', GATE = arg === 'gate', t0 = Date.now();
 const N = Math.max(2, Math.min(4, cpus().length));
 // every tests/NAME.test.mjs but those ctest runs with the engine (so a new unit file needs no line here)
 const UNIT = readdirSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'tests')).filter(f => /\.test\.mjs$/.test(f) && !/^(bridge|voice|wasm)\./.test(f)).sort().map(f => `tests/${f}`);
+const LONG = 30, WIDE = Math.max(4, Math.floor(cpus().length * 0.6)); // (WIDE: how many unit tests at once)
+/** the seconds of each unit test, by its file @type {Map<string, number>} */
+const SECONDS = new Map(readFileSync(join(ROOT, 'tools/checks.tsv'), 'utf8').split('\n').filter(l => l.startsWith('node\t')).map(l => { const x = l.split('\t'); return [x[2] ?? '', Number(x[4]) || 0]; }));
+const secs = (/** @type {string} */ f) => SECONDS.get(f) ?? 0;
+// (one shares itself among the cores, and the others say how fast something is)
+const ALONE = ['synthbook-real', 'atlas-server', 'atlas-on-stellate-server', 'atlas-on-stellate-links', 'instrument-tree', 'no-garbage'].map(n => `tests/${n}.test.mjs`);
 const TIMED = '^(s88sound|s88smarteq|s88smartmix|s88budget)$';
 
 /** run a command, its output kept; resolves { name, code, out }
@@ -170,16 +179,23 @@ if (arg && !GATE) { // one pattern: the command tests it names, here, as they ru
   const spl = await here(['tools/spl-test.mjs', '--if-any', arg]);
   process.exit(commands || spl);
 } else {
+  /** @type {Parameters<typeof run>[]} */
   const jobs = [];
-  for (let k = 0; k < N; ++k) jobs.push(run(`commands ${k + 1}/${N}`, 'node', ['tests/commands/run.js'], { SHARD: `${k}/${N}` }));
-  for (const u of UNIT) if (existsSync(join(ROOT, u))) jobs.push(run(u, 'node', [u]));
+  for (let k = 0; k < WIDE; ++k) jobs.push([`commands ${k + 1}/${WIDE}`, 'node', ['tests/commands/run.js'], { SHARD: `${k}/${WIDE}` }]);
+  // (the longest first, so that none is left running by itself at the end)
+  const units = UNIT.filter(u => GATE || secs(u) < LONG).sort((a, b) => secs(b) - secs(a));
+  for (const u of units) if (!ALONE.includes(u)) jobs.push([u, 'node', [u]]);
   if (GATE) {
     /** @type {[string, string, ...string[]][]} */
     const checks = [['types', 'tools/tsc_ui.mjs'], ['copy', 'tools/check_copy.js'], ['packages', 'tools/os_packages.mjs', '--check'], ['cache tags', 'tools/cache_tags.mjs']];
     for (const [name, file, ...a] of checks)
-      jobs.push(run(name, 'node', [file, ...a]));
+      jobs.push([name, 'node', [file, ...a]]);
   }
-  const done = await Promise.all(jobs);
+  /** @type {Awaited<ReturnType<typeof run>>[]} */
+  const done = [];
+  await Promise.all(Array.from({ length: WIDE }, async () => { for (let job; (job = jobs.shift());) done.push(await run(...job)); }));
+  for (const u of ALONE) if (units.includes(u)) done.push(await run(u, 'node', [u]));
+  if (!GATE) console.log(`left to the gate: ${UNIT.length - units.length} long unit tests`);
   if (GATE && existsSync(join(ROOT, 'build', 'CTestTestfile.cmake'))) // (after the rest: ctest wants the cores)
     done.push(await run('ctest', 'ctest', ['--test-dir', 'build', '-j', String(N - 1), '-E', TIMED, '--output-on-failure']));
   // (alone too: they are shared among as many machines as there are free cores, and have a time limit each)

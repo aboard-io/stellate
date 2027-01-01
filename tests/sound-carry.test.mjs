@@ -18,7 +18,7 @@ await say('setSong', JSON.stringify(song));
 const hum = new Float32Array(2 * 70000).map((_, i) => Math.sin(i / 30) / 4), part = hum.slice(0, 131072), rest = hum.slice(131072);
 assert.equal(await old.ask({ type: 'takePut', take: 7, meta: { name: 'HUM', rate: 44100, open: 1 }, data: part }), 7);
 assert.equal(await old.ask({ type: 'takePut', take: 7, meta: { name: 'HUM', rate: 44100, more: 1 }, data: rest }), 7);
-assert.equal(await old.ask({ type: 'takePut', take: 8, meta: { name: 'ONE SIDE', rate: 44100, mono: 1 }, data: hum.slice(0, 4000).map((x, i, all) => all[i & ~1]) }), 8);
+assert.equal(await old.ask({ type: 'takePut', take: 8, meta: { name: 'ONE SIDE', rate: 44100, mono: 1 }, data: hum.slice(0, 4000).map((_, i) => hum[i & ~1] ?? 0) }), 8);
 await say('audioNext', 5000); await say('transport', { quant: 4 }); await say('transport', { metro: 1 }); await say('locate', { bar: 5 }); await say('settings', { follow: 0 });
 const clock = { type: 'clock', on: true }; j.note(clock); await old.ask(clock);
 assert.equal(C.atWork(status(old)), '');

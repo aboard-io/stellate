@@ -75,15 +75,14 @@ void dump(const std::string& name, const Out& o) {
 int main(int argc, char** argv) {
     const std::string ui = S88_UI_DIR, dir = S88_GOLDEN_DIR;
     const bool update = std::getenv("S88_UPDATE_GOLDEN") != nullptr && *std::getenv("S88_UPDATE_GOLDEN") == '1';
-    // (`part K N`: the presets and songs whose names hash to K of N, so ctest runs them in N parts side by side; each part
-    // compares its own names against the goldens, a gone one included. No arguments: all of them, as an update must be)
+    // (`part K N`: every Nth preset and every Nth song from the Kth, so ctest runs them in N parts side by side; each part
+    // compares its own names against the goldens, and the first one finds those that are gone. No arguments: all of them, as an
+    // update must be)
     const int partN = argc > 3 && std::string(argv[1]) == "part" ? std::max(1, std::atoi(argv[3])) : 1, partK = partN > 1 ? std::atoi(argv[2]) % partN : 0;
     if (update && partN > 1) { std::printf("S88_UPDATE_GOLDEN writes every golden: run s88golden whole\n"); return 1; }
-    auto mine = [&](const std::string& name) {
-        uint32_t h = 2166136261u;
-        for (const unsigned char c : name) h = (h ^ c) * 16777619u;
-        return int(h % uint32_t(partN)) == partK;
-    };
+    std::map<std::string, int> place; // (the presets and the songs are counted apart: a song costs as much as thirty presets)
+    int presetsSeen = 0, songsSeen = 0;
+    auto mine = [&](const std::string& name) { const auto it = place.find(name); return (it == place.end() ? 0 : it->second % partN) == partK; };
     const std::string lib = readFile(ui + "/samples.json"), wav = readFile(ui + "/samples.wav");
     const std::string tj = readFile(ui + "/tables.json"), tw = readFile(ui + "/tables.wav");
     std::map<std::string, std::string> presets, songs;
@@ -122,19 +121,24 @@ int main(int argc, char** argv) {
         const Json list = Json::parse(readFile(ui + "/presets/" + file), &ok);
         for (const auto& item : list.items()) {
             const bool kit = item["kit"].isArray();
-            if (!mine(std::string(kit ? "kit " : "patch ") + item["name"].str("?"))) continue;
-            items.push_back({ std::string(kit ? "kit " : "patch ") + item["name"].str("?"), item });
+            const std::string name = std::string(kit ? "kit " : "patch ") + item["name"].str("?");
+            place.emplace(name, presetsSeen++);
+            if (!mine(name)) continue;
+            items.push_back({ name, item });
             Out o;
             renderPreset(item, true, o);
-            presets[std::string(kit ? "kit " : "patch ") + item["name"].str("?")] = o.h.hex();
-            dump(std::string(kit ? "kit " : "patch ") + item["name"].str("?"), o);
+            presets[name] = o.h.hex();
+            dump(name, o);
         }
     }
     // ---------------------------------------------------------------- the demo songs: 8 bars from the top
     std::vector<std::string> files;
     DIR* d = opendir((ui + "/songs").c_str());
-    for (dirent* en; d && (en = readdir(d));) { std::string n = en->d_name; if (n.size() > 5 && n.substr(n.size() - 5) == ".json" && n != "index.json") if (mine(n)) files.push_back(n); }
+    for (dirent* en; d && (en = readdir(d));) { std::string n = en->d_name; if (n.size() > 5 && n.substr(n.size() - 5) == ".json" && n != "index.json") files.push_back(n); }
     if (d) closedir(d);
+    std::sort(files.begin(), files.end());
+    for (const auto& f : files) place.emplace(f, songsSeen++);
+    files.erase(std::remove_if(files.begin(), files.end(), [&](const std::string& f) { return !mine(f); }), files.end());
     // simd: the SIMD voice engine (the default) or the scalar reference (Engine::setSimd)
     auto renderSong = [&](const std::string& f, bool simd, Out& o) {
         Studio st;

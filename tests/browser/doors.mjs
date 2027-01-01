@@ -56,12 +56,12 @@ for (const [of, width, height] of [['desk', 1440, 900], ['phone', 390, 844]]) {
     // (what is drawn closes a frame or two after the state says so, more on a busy machine)
     await back(id);
   };
-  const checkView = async id => {
+  const checkView = async (/** @type {string} */ id) => {
     await list.locator(`[data-id="${id}"]`).click();
-    await page.waitForFunction(i => window.S88Surface.app.state.front === i && document.querySelector(`.za-f[data-place="${i}"] .room`)?.checkVisibility(), id);
+    await page.waitForFunction((/** @type {string} */ i) => Reflect.get(window, 'S88Surface').app.state.front === i && document.querySelector(`.za-f[data-place="${i}"] .room`)?.checkVisibility(), id);
     assert.equal(await page.locator(`.za-f[data-place="${id}"] > .za-h:visible`).count(), 0, `${of}: ${id} has the whole screen`);
     await page.keyboard.press('Escape');
-    await page.waitForFunction(i => !window.S88Surface.app.state.open.some(o => o.id === i), id);
+    await page.waitForFunction((/** @type {string} */ i) => !Reflect.get(window, 'S88Surface').app.state.open.some((/** @type {{ id: string }} */ o) => o.id === i), id);
     if (phone) await page.locator('[data-k="dock.tracks"]').click();
     await back(id);
   };
@@ -92,9 +92,9 @@ for (const [of, width, height] of [['desk', 1440, 900], ['phone', 390, 844]]) {
   // ---- and from the track it plays on
   if (!phone) {
     await page.locator('[data-k="dock.devices"]').click();
-    await page.waitForFunction(() => !window.S88Surface.page.g.U.shut);
+    await page.waitForFunction(() => !Reflect.get(window, 'S88Surface').page.g.U.shut);
     await page.keyboard.press('Escape');
-    await page.waitForFunction(() => window.S88Surface.page.g.U.shut);
+    await page.waitForFunction(() => Reflect.get(window, 'S88Surface').page.g.U.shut);
     assert.equal((await song(page)).t, 2);
   }
   for (const id of ['rack:orrery', 'rack:mono3']) {

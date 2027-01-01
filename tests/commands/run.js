@@ -16,11 +16,11 @@ process.on('beforeExit', () => { process.stdout.write('HARNESS the test never fi
   await H.ready;
   const fs = require('fs'), path = require('path'), shard = /^(\d+)\/(\d+)$/.exec(process.env.SHARD || '');
   const MODS = fs.readdirSync(__dirname).filter(f => /\.js$/.test(f) && f !== 'run.js').map(f => f.slice(0, -3)).sort();
-  // (SHARD=i/n: one nth of the modules, balanced by size)
+  // (SHARD=i/n: one nth of the modules, by the seconds that tools/checks.tsv gives each; a new one counts as one second)
   const mine = (() => {
     if (process.env.MODS) return MODS.filter(m => process.env.MODS.split(',').includes(m));
     if (!shard) return MODS;
-    const load = Array(+shard[2]).fill(0), at = /** @type {Record<string, number>} */ ({}), size = (/** @type {string} */ m) => fs.statSync(path.join(__dirname, m + '.js')).size;
+    const load = Array(+shard[2]).fill(0), at = /** @type {Record<string, number>} */ ({}), rows = String(fs.readFileSync(path.join(__dirname, '../../tools/checks.tsv'))).split('\n').map((/** @type {string} */ l) => l.split('\t')), size = (/** @type {string} */ m) => Number(rows.find((/** @type {string[]} */ x) => x[0] === 'command' && x[1] === m)?.[4]) || 1;
     for (const m of MODS.slice().sort((a, b) => size(b) - size(a))) { const k = load.indexOf(Math.min(...load)); load[k] += size(m); at[m] = k; }
     return MODS.filter(m => at[m] === +shard[1]);
   })();

@@ -27,7 +27,13 @@ copy checks, ctest) unless the user asks for it, and don't offer it. stellate88 
 (`git push origin HEAD:stellate88`, a fast-forward from the working branch) only when the user says so.
 
 **In between**, `node tools/test.mjs` with no argument is the fast suite. It runs every command test, split across
-the cores, plus the unit tests, in a few minutes. Run it only when the user asks.
+the cores, plus the unit tests, in a few minutes. Run it only when the user asks. It leaves out the long ones (30 s or
+more in `tools/checks.tsv`), which the gate runs.
+
+**Don't test every instrument** unless the change reaches every instrument. Most long tests play them all, or turn every
+control and listen. When one instrument changes, run its own test file, or the long one for it alone
+(`ONLY=` or a name after the file: the head of each test says). When the engine changes, compare all the sounds:
+`ctest --test-dir build/engine -j 12 -R s88golden`.
 
 `zsh tools/check.sh quick|full` is for the engine and the builds (C++, wasm, fuzzers). The CPU-time tests (s88sound,
 s88smarteq, s88smartmix, s88budget) want a quiet machine, so leave them out. A failure of theirs on a shared
