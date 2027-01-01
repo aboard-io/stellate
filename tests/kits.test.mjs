@@ -554,7 +554,7 @@ test('17. VerifyKit verifies commands, theme, real 48 kHz WASM audio with deltaR
   assert.deepEqual(cmdRes.sweep, { defects: [], unreached: [] });
   assert.equal(cmdRes.deadEnds, 0);
 
-  // a lock that is opened by the key, or picked in two turns. Explore goes in after the key, the shortest way. A walk goes in after the picking
+  // a lock that is opened by the key, or picked in two turns. The key is the shortest way in, and the other way must be found too
   const lock = CommandKit.definePart({ name: 'lock', state: { turns: 0, inside: false }, commands: {
     key: { doc: 'Turn the key', does: () => ({ set: { turns: 2 } }) },
     pick: { doc: 'Pick the lock', can: (/** @type {{state:{turns:number}}} */ c) => c.state.turns < 2 || 'It is open',
@@ -563,7 +563,7 @@ test('17. VerifyKit verifies commands, theme, real 48 kHz WASM audio with deltaR
   } });
   const rule = { node: (/** @type {object} */ s) => (Reflect.get(Reflect.get(s, 'lock'), 'inside') ? 'inside' : 'outside'),
     trace: [{ id: 'the key first', kind: /** @type {const} */ ('before'), step: 'inside', by: 'lock:key' }] };
-  assert.equal(CommandKit.explore([lock], rule).broken, null);
+  assert.deepEqual(CommandKit.explore([lock], rule).broken?.way.map(s => s.command), ['lock:pick', 'lock:pick', 'lock:enter']);
   const ordered = VerifyKit.verifyCommandParts(lock, { explore: rule });
   assert.equal(ordered.ok, false);
   assert.match(String(ordered.broken?.why), /the key first/);

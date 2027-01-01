@@ -312,7 +312,7 @@ export interface WalkOptions<P extends readonly Part[] = readonly Part[]> {
   only?(command: string): boolean;
   /** Invariant checked in every reachable state. Return `true`/`undefined` when valid, or an error string. */
   always?(state: Slices<P>, waits: readonly Waits[]): boolean | string | void;
-  /** Temporal trace invariants checked along explored or fuzzed paths. */
+  /** Rules about order. `explore` asks them of every way through the states it found, `fuzz` of the ways it walked. */
   trace?: readonly TraceRule[];
   /** Project a state into a node ID for `trace` invariants. Defaults to `JSON.stringify(state)`. */
   node?(state: Slices<P>): string;
@@ -347,8 +347,9 @@ export interface Graph<P extends readonly Part[] = readonly Part[]> {
  * Each command is also checked for determinism and clean undo. */
 export function explore<const P extends readonly Part[]>(parts: P, o?: WalkOptions<P>): Graph<P>;
 export interface Fuzzed { tried: number; refused: number; broken: Broken | null }
-/** Run a seeded random walk over the command state machine. On failure, shrinks the failing path to the minimal reproducer. */
-export function fuzz<const P extends readonly Part[]>(parts: P, o?: WalkOptions<P> & { seed?: number; steps?: number }): Fuzzed;
+/** Run seeded random walks over the command state machine: `walks` of them (default 1), of `steps` each, each from the start and with the next seed.
+ * One long walk tries little of what comes first, so a rule about order wants many short ones where `explore` cannot be whole. On failure, shrinks the failing path to the minimal reproducer. */
+export function fuzz<const P extends readonly Part[]>(parts: P, o?: WalkOptions<P> & { seed?: number; steps?: number; walks?: number }): Fuzzed;
 /** Convert an explored state graph into Atlas items with `data.to` edges (renderable with `zoom-atlas/flow`). */
 export function asItems(graph: Graph): { id: string; kind: string; name: string; note: string; data: { state: Slices; to: string[] } }[];
 
@@ -410,6 +411,8 @@ export interface HelpSource {
   /** Snapshot used to detect visited states during prerequisite search. */
   readonly slices?: unknown;
   aside?(command: string, args?: Json): HelpSource | null;
+  /** What a command would do here, so that `sweep` can hear one that only speaks or begins an effect. */
+  preview?(command: string, args?: Json): Foretold;
 }
 export interface Found { id: string; label: string; doc: string; example?: Example }
 export interface About {
@@ -740,7 +743,8 @@ export interface GoalPath {
   readonly cost: number;
   readonly slices: Readonly<Record<string, JsonObject>>;
 }
-/** Find shortest valid command paths on a live engine/source to satisfy a Goal predicate without mutating state. */
+/** Find shortest valid command paths on a live engine/source to satisfy a Goal predicate without mutating state.
+ * A command is tried with its examples, or with some inputs its schema has where it has none. A path that is another with idle steps added is left out. */
 export function goalPaths(source: HelpSource, goal: Goal | ((slices: Readonly<Record<string, JsonObject>>) => boolean), options?: GoalPathsOptions): GoalPath[];
 /** Rank declared Goals against a natural-language query using stemming and synonym normalization. */
 export function matchGoals<G extends Goal = Goal>(goals: readonly G[], query: string, options?: { most?: number; synonyms?: Record<string, string> }): { goal: G; score: number }[];
@@ -827,7 +831,7 @@ export interface SweepReport {
   readonly statesVisited: number;
 }
 /** Sweep a command Map or live engine using bounded BFS and `needs()` chaining to reach every reachable public command. */
-export function sweep(target: readonly Part[] | (HelpSource & { preview?(command: string, args?: Json): Foretold }), options?: SweepOptions): SweepReport;
+export function sweep(target: readonly Part[] | HelpSource, options?: SweepOptions): SweepReport;
 
 // ---- Compiler hooks for declarative Studio View plans (data only; renderers attach externally)
 /** Declarative View specification pairing a stable key and label with command groups and an optional renderer role. */

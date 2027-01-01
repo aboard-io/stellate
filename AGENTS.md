@@ -18,7 +18,7 @@ There are two kinds of command here. The song's commands (`S88C`, in `ui/os`) ac
 |---|---|
 | Specific refusals | `whyNot` on the song's commands, a string from `can` on a part |
 | A sweep of every command | `tests/commands/sweep.js` for the song, `sweep` inside `verifyCommandParts` and `tests/kits-commands.test.mjs` for the parts |
-| `explore`, `measure`, and `trace` rules about order | `verifyCommandParts` in `kits/verify-kit`. It asks trace rules of random walks (`fuzz`) as well, because `explore` keeps only the shortest way to each state |
+| `explore`, `measure`, and `trace` rules about order | `verifyCommandParts` in `kits/verify-kit`. Where `explore` could not see every state, it asks the trace rules of random walks (`fuzz`) as well |
 | `matchGoals` and `goalPaths` | `QUARTET_GOALS`, `ROOM_GOALS` and `modGoals()` |
 | `createCommandMap` | `C.surface` in `ui/os/core/ask.js` |
 | `createPreview` | The genre design preview in `ui/os/app/design-genre.js` |

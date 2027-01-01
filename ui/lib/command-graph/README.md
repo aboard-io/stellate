@@ -58,8 +58,9 @@ const graph = explore([cart]);                  // { whole: true, states: 10, br
 | `explore`, `fuzz`, `sweep`, `asItems` | Exhaustively visit reachable states (`explore`), run seeded random fuzzing with minimal counterexample shrinking (`fuzz`), or sweep every reachable command via BFS and `needs()` chaining (`sweep`). `asItems` converts a state graph into items for `zoom-atlas`. |
 | `findPaths`, `goalPaths`, `matchGoals` | Compute shortest or k-shortest weighted simple paths over static directed Maps (`findPaths`), search a live engine for shortest command sequences reaching a Goal (`goalPaths`), and rank declared Goals by natural-language query (`matchGoals`). |
 | `components`, `measure` | Measure structural Map health: iterative Tarjan strongly connected components, cyclomatic complexity, unreachable/unfinishable vertices, dead ends, cycles, bridges, DAG depth, and actor handoffs. |
-| `checkTrace`, `auditTrace` | Evaluate temporal trace invariants (`before`, `never`, `within`, `eventually`) over ordered histories or directly inside `explore()` and `fuzz()` via the `trace` option. |
+| `checkTrace`, `auditTrace` | Evaluate temporal trace invariants (`before`, `never`, `within`, `eventually`) over ordered histories or directly inside `explore()` and `fuzz()` via the `trace` option. `explore` asks them of every way through the states it finds. |
 | `createHelp`, `vouch` | Search commands (`find`), inspect arguments and prerequisites (`about`), compute prerequisite paths (`way`), suggest valid next actions (`next`), and summarize session friction (`friction`). `vouch` verifies help metadata across reachable states. |
+| `command-graph/cpm`, `command-graph/clusters` | `schedule` finds the critical path through tasks that depend on each other. `connectedComponents` and `clusterMap` group the vertices of a Map. |
 | `createHand` | Model pointer actions (hover, press, double-press, drag, context-press, scroll, pinch) on named surfaces using domain coordinates rather than raw pixels. Works identically in Node and in the browser. |
 | `rehearse`, `compare`, `sheet` | Run tasks against a fresh application stage with simulated or LLM players, compare effort and pass/fail regressions across changes, and generate a public command reference sheet. |
 | `createCommandMap`, `roleAllowed`, `selectCommands`, `compileMap`, `createPreview` | Project public commands into frozen JSON controls with optional `actor` role scoping, scope them into Views, compile stable View plans, and manage cancellable latest-wins async previews. |
@@ -72,6 +73,29 @@ const graph = explore([cart]);                  // { whole: true, states: 10, br
 External packages can contribute parts that plug straight into the same engine, log, and proofs. For example, [`zoom-atlas/earth`](https://github.com/ftrain/zoom-atlas/blob/main/docs/ZUI-EARTH.md) exports `earthPart`, a map-and-timeline part whose commands, shortcuts, and undo history share your engine.
 
 `explore` verifies your command state machine in isolation. Use `stroll` to verify the live UI or server that renders it.
+
+## Checking a whole Map
+
+Four checks answer four questions. Run them together in one test:
+
+```js
+import { explore, fuzz, measure, sweep } from 'command-graph';
+
+const order = {
+  node: s => s.order.status,        // names each state for the rules
+  trace: [{ id: 'paid-first', kind: 'before', step: 'shipped', by: 'order:pay' }],
+};
+const graph = explore(parts, order);
+assert.equal(graph.broken, null);                                // no rule is broken
+if (!graph.whole) assert.equal(fuzz(parts, { ...order, steps: 100, walks: 16 }).broken, null);
+const { defects, unreached } = sweep(parts);
+assert.deepEqual([defects, unreached], [[], []]);                // every command can be reached and does something
+assert.deepEqual(measure(graph).deadEnds, []);                   // nobody gets stuck
+```
+
+- A `trace` rule is about the order of steps: `before`, `never`, `within` or `eventually`. Two ways can lead to the same state and only one of them break the rule, so `explore` follows each rule along every way and returns the shortest that breaks it. When `whole` is false, some inputs or states were not tried. Give `words` for the inputs, or walk at random as well.
+- `fuzz` starts again from the beginning for each of its `walks`. Use many short ones: a long walk tries what comes first only once.
+- `sweep` reports a command that throws (`crash`), one that `can` allows and the engine refuses (`offered-refused`), and one that changes nothing, says nothing and begins nothing (`silent`). It tries each command with its `examples`, and with sample inputs from the schema where there are none.
 
 ## Derived state across views
 
@@ -161,6 +185,19 @@ engine.run('cart:pay');          // { ok: false, why: 'The basket is empty' }
 help.next();                     // [{ command: 'cart:put', args: { n: 1 }, why: 'Then Pay can be done' }]
 help.friction();                 // { asked: 9, made: 3, went: 4, refused: 2, again: [...], ... }
 ```
+
+To get from a sentence to commands, declare **Goals**. Each has a name, the words people use for it and a test of the state:
+
+```js
+const goals = [{ id: 'bought', name: 'Buy tea', words: ['purchase', 'order'], done: s => s.cart.paid }];
+
+const [hit] = matchGoals(goals, 'I want to order tea');   // { goal, score }
+goalPaths(engine, hit.goal, { most: 3 });                 // [{ steps: [['cart:put', { n: 1 }], ['cart:pay', {}]], cost: 2, slices }]
+```
+
+`goalPaths` tries commands aside, so the engine does not change. It returns different ways to the Goal, never one way with idle steps added to it. Give `weight(call)` to prefer some commands over others.
+
+`roles` on a command only filter what help, maps and sweeps show to an `actor`. `engine.run()` does not enforce them: check permission in the host or the server.
 
 - `part.hints(ctx)` returns context-sensitive next-step hints regardless of the previous command.
 - `help.next()` filters hints to commands that are currently valid.

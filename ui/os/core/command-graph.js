@@ -1907,6 +1907,7 @@ window.S88CommandGraph = (function(exports) {
 					slices: at,
 					context: (owner) => there(() => api.context(owner)),
 					can: (c, a) => there(() => can(c, a)),
+					preview: (c, a) => there(() => preview(c, a)),
 					aside: (c, a) => {
 						const to = quietly(() => api.after(at, c, a)).to;
 						return to ? api.from(to) : null;
@@ -2019,14 +2020,28 @@ window.S88CommandGraph = (function(exports) {
 	/** @typedef {import('./index.js').TraceStep} TraceStep */
 	/** @typedef {import('./index.js').TraceRule} TraceRule */
 	/** @typedef {import('./index.js').TraceResult} TraceResult */
+	/** One rule followed move by move. All that it remembers is one small number, so a walk over every state can carry it along:
+	* `before` and `never` remember whether it has happened, and the two deadlines how many moves ago they began (from 1), or 0.
+	* @param {TraceRule} rule @param {number} mark what it remembers, 0 at first @param {TraceStep} move @returns {number} what it remembers then, or -1 when the move breaks it */
+	function follow$1(rule, mark, move) {
+		if (rule.kind === "before") {
+			const so = mark || (move.by === rule.by ? 1 : 0);
+			return move.to === rule.step && !so ? -1 : so;
+		}
+		if (rule.kind === "never") return mark && move.to === rule.forbidden ? -1 : mark || (move.to === rule.step ? 1 : 0);
+		const open = rule.targets.includes(move.to) ? 0 : mark;
+		if (open && rule.kind === "within" && open >= rule.within) return -1;
+		return open ? rule.kind === "within" ? open + 1 : open : move.to === rule.step ? 1 : 0;
+	}
+	/** whether a rule that remembers this has a deadline still open @param {TraceRule} rule @param {number} mark */
+	const open = (rule, mark) => mark > 0 && (rule.kind === "within" || rule.kind === "eventually");
 	/** Evaluate one temporal rule over an ordered trace of visited nodes/states.
 	* A partial trace (`ended = false`) leaves open deadlines as `'pending'`; a finished trace
 	* (`ended = true`) marks still-open deadlines as `'violation'`. The oldest pending deadline
 	* survives loops through its origin step.
 	* @param {TraceRule} rule @param {readonly TraceStep[]} trace @param {boolean} [ended] @returns {TraceResult} */
 	function checkTrace(rule, trace, ended = false) {
-		let observed = false, approved = false;
-		/** @type {number | undefined} */ let pending = void 0;
+		let observed = false, mark = 0;
 		/** @param {'violation' | 'observed' | 'pending' | 'untested'} status @param {number} index @returns {TraceResult} */
 		const result = (status, index) => ({
 			status,
@@ -2037,22 +2052,11 @@ window.S88CommandGraph = (function(exports) {
 			})) : []
 		});
 		for (const [i, move] of trace.entries()) {
-			if (rule.kind === "before") {
-				if (move.by === rule.by) approved = true;
-				if (move.to === rule.step && !approved) return result("violation", i);
-			} else if (rule.kind === "never") {
-				if (observed && move.to === rule.forbidden) return result("violation", i);
-			} else if (rule.kind === "within") {
-				if (pending !== void 0 && rule.targets.includes(move.to)) pending = void 0;
-				if (pending !== void 0 && i - pending >= rule.within) return result("violation", i);
-				if (move.to === rule.step) pending ??= i;
-			} else if (rule.kind === "eventually") {
-				if (pending !== void 0 && rule.targets.includes(move.to)) pending = void 0;
-				if (move.to === rule.step) pending ??= i;
-			}
+			mark = follow$1(rule, mark, move);
+			if (mark < 0) return result("violation", i);
 			if (move.to === rule.step) observed = true;
 		}
-		return result(pending !== void 0 ? ended ? "violation" : "pending" : observed ? "observed" : "untested", trace.length - 1);
+		return result(open(rule, mark) ? ended ? "violation" : "pending" : observed ? "observed" : "untested", trace.length - 1);
 	}
 	/** Evaluate a list of temporal rules over a trace, attaching each rule's `id` if present.
 	* @param {readonly TraceRule[]} rules @param {readonly TraceStep[]} trace @param {boolean} [ended]
@@ -2143,10 +2147,14 @@ window.S88CommandGraph = (function(exports) {
 			}
 		};
 		const nodeOf = o.node ?? ((s) => JSON.stringify(s));
-		/** @param {readonly import('./index.js').TraceStep[]} trace @param {boolean} ended */
-		const traceWrong = (trace, ended) => {
-			for (const rule of o.trace || []) if (checkTrace(rule, trace, ended).status === "violation") return `trace invariant violated (${rule.id || rule.kind})`;
-			return "";
+		const rules = o.trace ?? [];
+		/** where a step has come to, as the rules about order see it @param {Slices} at @param {Step | null} by @returns {import('./index.js').TraceStep} */
+		const move = (at, by) => {
+			const name = by?.command ?? by?.effect ?? by?.outside;
+			return {
+				to: nodeOf(at),
+				...name === void 0 ? {} : { by: name }
+			};
 		};
 		/** @param {State} s @param {Step} c @returns {Went} */
 		function go(s, c) {
@@ -2204,10 +2212,12 @@ window.S88CommandGraph = (function(exports) {
 			go,
 			answers,
 			wrongIn,
-			nodeOf,
-			traceWrong
+			rules,
+			move
 		};
 	}
+	/** @param {import('./index.js').TraceRule} rule */
+	const against = (rule) => `trace invariant violated (${rule.id || rule.kind})`;
 	/** Every state, from the first one out, so that what is found is found by the shortest way
 	* @param {Parts} parts @param {Options} [o] @returns {import('./index.js').Graph} */
 	function explore(parts, o = {}) {
@@ -2218,7 +2228,11 @@ window.S88CommandGraph = (function(exports) {
 			up: -1
 		}];
 		/** @type {(Step & { from: number, to: number })[]} */ const steps = [], able = /* @__PURE__ */ new Set();
-		const key = (s) => JSON.stringify([o.see ? o.see(s.slices) : s.slices, s.waits]), seen = /* @__PURE__ */ new Map([[key(m.start), 0]]);
+		const key = (s) => JSON.stringify([
+			o.see ? o.see(s.slices) : s.slices,
+			s.waits,
+			...o.see && m.rules.length ? [m.move(s.slices, null).to] : []
+		]), seen = /* @__PURE__ */ new Map([[key(m.start), 0]]);
 		/** inputs of which only some were tried @type {Set<string>} */ const some = /* @__PURE__ */ new Set();
 		let whole = true, refused = 0;
 		const calls = m.commands.flatMap((q) => {
@@ -2235,18 +2249,6 @@ window.S88CommandGraph = (function(exports) {
 		const way = (i) => {
 			const l = [];
 			for (let at = states[i]; at?.by; at = states[at.up]) l.unshift(at.by);
-			return l;
-		};
-		/** @param {number} i @returns {import('./index.js').TraceStep[]} */
-		const traceOf = (i) => {
-			/** @type {import('./index.js').TraceStep[]} */ const l = [];
-			for (let at = states[i]; at; at = at.up >= 0 ? states[at.up] : void 0) {
-				const by = at.by ? at.by.command ?? at.by.effect ?? at.by.outside : void 0;
-				l.unshift({
-					to: m.nodeOf(at.state.slices),
-					...by !== void 0 ? { by } : {}
-				});
-			}
 			return l;
 		};
 		const graph = (broken) => {
@@ -2267,11 +2269,11 @@ window.S88CommandGraph = (function(exports) {
 				stuck: broken || !whole ? [] : states.flatMap((_, i) => leads.has(i) ? [] : [i])
 			};
 		};
-		const startBroken = first || (o.trace?.length ? m.traceWrong([{ to: m.nodeOf(m.start.slices) }], false) : "");
-		if (startBroken) return graph({
-			why: startBroken,
+		if (first) return graph({
+			why: first,
 			way: []
 		});
+		/** the steps from each state, for the rules. A step to more states than there is room for leads to -1 @type {{ c: Step, to: number, move: import('./index.js').TraceStep }[][]} */ const from = [];
 		for (const [i, { state }] of states.entries()) for (const c of [...calls, ...m.answers(state)]) {
 			const r = m.go(state, c);
 			if (r.broken) return graph({
@@ -2282,26 +2284,20 @@ window.S88CommandGraph = (function(exports) {
 				++refused;
 				continue;
 			}
-			if (o.trace?.length) {
-				const s1 = c;
-				const by = s1.command ?? s1.effect ?? s1.outside;
-				const tb = m.traceWrong([...traceOf(i), {
-					to: m.nodeOf(r.to.slices),
-					...by !== void 0 ? { by } : {}
-				}], false);
-				if (tb) return graph({
-					why: tb,
-					way: [...way(i), c]
-				});
-			}
 			if (c.command) able.add(c.command);
 			const k = key(r.to);
 			let to = seen.get(k);
+			const room = to !== void 0 || states.length < most;
+			if (m.rules.length) (from[i] ??= []).push({
+				c,
+				to: to ?? (room ? states.length : -1),
+				move: m.move(r.to.slices, c)
+			});
+			if (!room) {
+				whole = false;
+				continue;
+			}
 			if (to === void 0) {
-				if (states.length >= most) {
-					whole = false;
-					continue;
-				}
 				seen.set(k, to = states.length);
 				states.push({
 					state: r.to,
@@ -2315,18 +2311,55 @@ window.S88CommandGraph = (function(exports) {
 				...c
 			});
 		}
-		if (o.trace?.length && whole) {
-			const leads = new Set(steps.flatMap((q) => q.from === q.to ? [] : [q.from]));
-			for (let i = 0; i < states.length; ++i) {
-				if (leads.has(i)) continue;
-				const tb = m.traceWrong(traceOf(i), true);
-				if (tb) return graph({
-					why: tb,
-					way: way(i)
-				});
+		/** The shortest way that goes against a rule. What a rule says hangs on the way and not only on the state, so each state is gone to again
+		* with each thing that the rule can remember there @returns {import('./index.js').Broken | null} */
+		function disorder() {
+			/** @type {import('./index.js').Broken | null} */ let least = null;
+			for (const rule of m.rules) {
+				const begin = follow$1(rule, 0, m.move(m.start.slices, null));
+				if (begin < 0) return {
+					why: against(rule),
+					way: []
+				};
+				const at = [{
+					state: 0,
+					mark: begin,
+					up: -1,
+					by: null
+				}], been = /* @__PURE__ */ new Set([`0 ${begin}`]);
+				const ways = (i, ...end) => {
+					const l = end;
+					for (let q = at[i]; q?.by; q = at[q.up]) l.unshift(q.by);
+					return l;
+				};
+				/** @type {Step[] | null} */ let bad = null;
+				for (let i = 0; i < at.length && !bad; ++i) {
+					const here = at[i], leads = from[here.state] ?? [];
+					for (const { c, to, move } of leads) {
+						const mark = follow$1(rule, here.mark, move);
+						if (mark < 0) {
+							bad = ways(i, c);
+							break;
+						}
+						if (to < 0 || been.has(`${to} ${mark}`)) continue;
+						been.add(`${to} ${mark}`);
+						at.push({
+							state: to,
+							mark,
+							up: i,
+							by: c
+						});
+					}
+					if (!bad && whole && open(rule, here.mark) && leads.every((q) => q.to === here.state)) bad = ways(i);
+				}
+				if (bad && (!least || bad.length < least.way.length)) least = {
+					why: against(rule),
+					way: bad
+				};
 			}
+			return least;
 		}
-		return graph(null);
+		return graph(disorder());
 	}
 	/** Ways with one step less, with the answer to an earlier effect, or without two steps that need each other
 	* @param {readonly Step[]} l @returns {Generator<Step[]>} */
@@ -2346,86 +2379,78 @@ window.S88CommandGraph = (function(exports) {
 		}
 	}
 	/** Far, by chance, where there are too many states to try all. The same seed goes the same way
-	* @param {Parts} parts @param {Options & { seed?: number, steps?: number }} [o] @returns {import('./index.js').Fuzzed} */
+	* @param {Parts} parts @param {Options & { seed?: number, steps?: number, walks?: number }} [o] @returns {import('./index.js').Fuzzed} */
 	function fuzz(parts, o = {}) {
-		const m = model(parts, o);
-		let s = m.start, refused = 0;
-		const rnd = chance(o.seed ?? 1);
-		/** @template T @param {readonly T[]} l */
-		const one = (l) => l[Math.floor(rnd() * l.length)];
+		const m = model(parts, o), { seed = 1, steps = 1e3, walks = 1 } = o;
+		/** the rules about order, followed from the start: a function that says what a step goes against */
+		const order = () => {
+			const marks = m.rules.map(() => 0);
+			return (s, by) => {
+				if (!m.rules.length) return "";
+				const move = m.move(s.slices, by);
+				for (const [i, rule] of m.rules.entries()) if ((marks[i] = follow$1(rule, marks[i] ?? 0, move)) < 0) return against(rule);
+				return "";
+			};
+		};
 		/** what breaks when these are done one after another, and those that are refused are left out @param {readonly Step[]} l */
 		const breaks = (l) => {
-			let q = m.start;
-			/** @type {import('./index.js').TraceStep[]} */ const tr = o.trace?.length ? [{ to: m.nodeOf(q.slices) }] : [];
-			if (o.trace?.length) {
-				const tb = m.traceWrong(tr, false);
-				if (tb) return tb;
-			}
+			const rules = order();
+			let q = m.start, why = rules(q, null);
 			for (const c of l) {
+				if (why) return why;
 				const r = m.go(q, c);
 				if (r.broken) return r.broken;
-				if (r.to) {
-					q = r.to;
-					if (o.trace?.length) {
-						const by = c.command ?? c.effect ?? c.outside;
-						tr.push({
-							to: m.nodeOf(q.slices),
-							...by !== void 0 ? { by } : {}
-						});
-						const tb = m.traceWrong(tr, false);
-						if (tb) return tb;
-					}
-				}
+				if (r.to) why = rules(q = r.to, c);
 			}
-			return "";
+			return why;
 		};
-		/** @type {Step[]} */ let way = [];
-		/** @type {import('./index.js').TraceStep[]} */ const trace = o.trace?.length ? [{ to: m.nodeOf(s.slices) }] : [];
-		if (o.trace?.length) {
-			const tb = m.traceWrong(trace, false);
-			if (tb) return {
-				tried: 0,
-				refused: 0,
-				broken: {
-					why: tb,
-					way: []
-				}
-			};
-		}
-		for (let n = 0; n < (o.steps ?? 1e3); ++n) {
-			const waits = m.answers(s);
-			if (!m.commands.length && !waits.length) break;
-			const q = !m.commands.length || waits.length && rnd() < .4 ? null : one(m.commands);
-			const c = q ? {
-				command: q.id,
-				args: made(q.command.input, rnd, (name) => one(m.word(name)) ?? "x")
-			} : one(waits);
-			if (!c) break;
-			const r = m.go(s, c);
-			let broken = r.broken || "";
-			if (!broken && r.to && o.trace?.length) {
-				const by = c.command ?? c.effect ?? c.outside;
-				trace.push({
-					to: m.nodeOf(r.to.slices),
-					...by !== void 0 ? { by } : {}
-				});
-				broken = m.traceWrong(trace, false);
+		const first = breaks([]);
+		if (first) return {
+			tried: 0,
+			refused: 0,
+			broken: {
+				why: first,
+				way: []
 			}
-			if (!broken) {
+		};
+		let tried = 0, refused = 0;
+		/** one walk from the start, and the way that broke something @param {number} seed1 @returns {Step[] | null} */
+		const walk = (seed1) => {
+			const rnd = chance(seed1), rules = order();
+			/** @template T @param {readonly T[]} l */
+			const one = (l) => l[Math.floor(rnd() * l.length)];
+			/** @type {Step[]} */ const way = [];
+			let s = m.start;
+			rules(s, null);
+			for (let n = 0; n < steps; ++n) {
+				const waits = m.answers(s);
+				const q = !m.commands.length || waits.length && rnd() < .4 ? null : one(m.commands);
+				const c = q ? {
+					command: q.id,
+					args: made(q.command.input, rnd, (name) => one(m.word(name)) ?? "x")
+				} : one(waits);
+				++tried;
+				if (!c) continue;
+				const r = m.go(s, c);
+				if (r.broken || r.to && rules(r.to, c)) return [...way, c];
 				if (r.to) {
 					s = r.to;
 					way.push(c);
 				} else ++refused;
-				continue;
 			}
-			way.push(c);
+			return null;
+		};
+		for (let n = 0; n < walks; ++n) {
+			const found = walk(seed + n);
+			if (!found) continue;
+			let way = found;
 			for (let i = way.length - 2; i >= 0; --i) {
 				const less = way.toSpliced(i, 1);
 				if (breaks(less)) way = less;
 			}
-			for (let less = smaller(way).find(breaks); less; less = smaller(way).find(breaks)) way = less;
+			for (let less = way; less; less = smaller(way).find(breaks)) way = less;
 			return {
-				tried: n + 1,
+				tried,
 				refused,
 				broken: {
 					why: breaks(way),
@@ -2434,7 +2459,7 @@ window.S88CommandGraph = (function(exports) {
 			};
 		}
 		return {
-			tried: o.steps ?? 1e3,
+			tried,
 			refused,
 			broken: null
 		};
@@ -3440,8 +3465,251 @@ window.S88CommandGraph = (function(exports) {
 			byActor
 		};
 	}
+	// ui/lib/command-graph/sweep.js
+	/** @typedef {import('./index.js').AnyPart} Part */
+	/** @typedef {import('./index.js').Call} Call */
+	/** @typedef {import('./index.js').Json} Json */
+	/** @typedef {import('./index.js').Schema} Schema */
+	/** @typedef {import('./index.js').HelpSource} HelpSource */
+	/** @typedef {import('./index.js').SweepOptions} SweepOptions */
+	/** @typedef {import('./index.js').SweepDefect} SweepDefect */
+	/** @typedef {import('./index.js').SweepReport} SweepReport */
+	const SAMPLES = 4;
+	const SAMPLE_WORDS = ["a", "b"];
+	/** Generate a small bounded list of valid candidate arguments for a schema.
+	* @param {Schema | undefined} s @param {(name: string) => readonly (string | number)[] | undefined} named @param {string} [name] @returns {Json[]} */
+	function sampleArgs(s, named, name = "") {
+		if (!s) return [{}];
+		if (s.enum?.length) return [...s.enum.slice(0, SAMPLES)];
+		if (s.type === "boolean") return [true, false];
+		if (s.type === "string") {
+			const l = named(name)?.filter((v) => typeof v === "string");
+			return l?.length ? l.slice(0, SAMPLES) : [...SAMPLE_WORDS];
+		}
+		if (s.type === "number" || s.type === "integer") {
+			const l = named(name)?.filter((v) => typeof v === "number");
+			if (l?.length) return l.slice(0, SAMPLES);
+			const [least, most] = range(s);
+			const over = s.exclusiveMinimum;
+			let lo = least ?? Math.min(0, (most ?? 1) - 1);
+			const hi = most ?? Math.max(1, lo + 1);
+			if (s.type === "number" && over !== void 0 && lo <= over) lo = over + (hi - over) / 2;
+			return lo === hi ? [lo] : [lo, hi];
+		}
+		if (s.type === "array") {
+			const inner = sampleArgs(s.items, named, name)[0];
+			return inner === void 0 ? [[]] : [[inner], []];
+		}
+		if (s.type === "object") {
+			const props = Object.entries(s.properties || {});
+			const req = new Set(s.required || []);
+			if (!req.size) return [{}];
+			/** @type {Record<string, Json>} */ const base = {};
+			for (const [k, prop] of props) {
+				if (!req.has(k)) continue;
+				base[k] = prop.default !== void 0 ? prop.default : sampleArgs(prop, named, k)[0] ?? null;
+			}
+			return [base];
+		}
+		return [null];
+	}
+	/** What a command is tried with: its examples, nothing where nothing is required, and where neither is there some inputs that its schema has
+	* @param {import('./index.js').Command} command @param {(name: string) => readonly (string | number)[] | undefined} [named] @returns {Json[]} */
+	function argsFor(command, named = () => void 0) {
+		/** @type {Json[]} */ const out = [];
+		for (const ex of command.examples || []) out.push(ex.args ?? {});
+		if ((!command.input || command.input.type === "object" && !command.input.required?.length) && !out.some((a) => same(a, {}))) out.unshift({});
+		if (!out.length) out.push(...sampleArgs(command.input, named));
+		return out;
+	}
+	/** Reach every reachable public command using bounded BFS and `needs()` prerequisite chaining.
+	* Accepts either a list of `Part`s (runs a clean checked engine) or a live `Engine` / `HelpSource`
+	* (non-mutating, explored strictly through `aside()`).
+	* @param {readonly Part[] | HelpSource} target
+	* @param {SweepOptions} [options] @returns {SweepReport} */
+	function sweep(target, options = {}) {
+		const { words, only, maxStates = 500, maxDepth = 12, actor } = options;
+		/** @type {string[]} */ const engineFaults = [];
+		const owned = Array.isArray(target) ? createEngine({
+			parts: target,
+			still: true,
+			check: true,
+			fault: (f) => engineFaults.push(`${f.at}: ${f.found}`)
+		}) : null;
+		const root = owned ? owned.from(owned.slices) : target;
+		const named = (n) => words?.[n];
+		const entries = [...new Map([...root.registry.commands.values()].filter((q) => q.command.touch !== "inner" && !["undo", "redo"].includes(q.id) && roleAllowed(q.command.roles, actor) && (!only || only(q.id))).map((q) => [q.id, q])).values()];
+		const byId = new Map(entries.map((q) => [q.id, q]));
+		const candidates = new Map(entries.map((q) => [q.id, argsFor(q.command, named)]));
+		/** @type {Set<string>} */ const reached = /* @__PURE__ */ new Set();
+		/** @type {Set<string>} */ const hadEffect = /* @__PURE__ */ new Set();
+		/** @type {Map<string, Call[]>} */ const silentWay = /* @__PURE__ */ new Map();
+		/** @type {SweepDefect[]} */ const defects = [];
+		/** @type {Set<string>} */ const defectKeys = /* @__PURE__ */ new Set();
+		/** @param {SweepDefect} d */
+		const record = (d) => {
+			const key = `${d.command}\0${d.kind}\0${d.why}`;
+			if (!defectKeys.has(key)) {
+				defectKeys.add(key);
+				defects.push(d);
+			}
+		};
+		/** @type {{ src: HelpSource, way: Call[] }[]} */
+		const queue = [{
+			src: root,
+			way: []
+		}];
+		/** @type {Set<string>} */ const seen = /* @__PURE__ */ new Set([JSON.stringify(root.slices ?? {})]);
+		/** Try running one call from a state, recording defects and returning the next state if it succeeded.
+		* @param {HelpSource} src @param {Call[]} way @param {typeof entries[number]} q @param {Json} args */
+		function attempt(src, way, q, args) {
+			engineFaults.length = 0;
+			/** @type {true | string} */ let ok;
+			try {
+				ok = src.can(q.id, args);
+			} catch (err) {
+				record({
+					command: q.id,
+					kind: "crash",
+					why: String(err),
+					way: [...way, [q.id, args]]
+				});
+				return null;
+			}
+			if (engineFaults[0]) {
+				record({
+					command: q.id,
+					kind: "crash",
+					why: engineFaults[0],
+					way: [...way, [q.id, args]]
+				});
+				return null;
+			}
+			if (ok !== true) return null;
+			engineFaults.length = 0;
+			/** @type {HelpSource | null} */ let next = null;
+			try {
+				next = src.aside?.(q.id, args) ?? null;
+			} catch (err) {
+				record({
+					command: q.id,
+					kind: "crash",
+					why: String(err),
+					way: [...way, [q.id, args]]
+				});
+				return null;
+			}
+			if (engineFaults[0]) {
+				record({
+					command: q.id,
+					kind: "crash",
+					why: engineFaults[0],
+					way: [...way, [q.id, args]]
+				});
+				return null;
+			}
+			if (!next) {
+				record({
+					command: q.id,
+					kind: "offered-refused",
+					why: `${q.id} reported can() === true but refused to run`,
+					way: [...way, [q.id, args]]
+				});
+				return null;
+			}
+			reached.add(q.id);
+			if (q.command.goes || !same(src.slices, next.slices)) hadEffect.add(q.id);
+			else if (!hadEffect.has(q.id)) {
+				const p = src.preview?.(q.id, args);
+				if (!!(p?.ok && (p.said || p.later.length || p.changes.length))) hadEffect.add(q.id);
+				else if (!silentWay.has(q.id)) silentWay.set(q.id, [...way, [q.id, args]]);
+			}
+			return next;
+		}
+		/** Follow declared `needs()` prerequisites recursively up to `depth` to unlock an unreached command.
+		* @param {HelpSource} src @param {Call[]} way @param {typeof entries[number]} q @param {Json} args @param {number} depth @returns {{ src: HelpSource, way: Call[] } | null} */
+		function unlock(src, way, q, args, depth) {
+			if (depth <= 0) return null;
+			/** @type {readonly Call[]} */ let needed = [];
+			try {
+				needed = q.command.needs?.(src.context(q.owner), args) || [];
+			} catch (err) {
+				record({
+					command: q.id,
+					kind: "crash",
+					why: `needs() threw: ${String(err)}`,
+					way
+				});
+				return null;
+			}
+			if (!needed.length) return null;
+			let cur = src;
+			let curWay = way;
+			for (const [rawId, rawArgs = {}] of needed) {
+				const id = cur.registry.commands.get(full(q.owner, rawId))?.id ?? rawId;
+				const entry = byId.get(id) ?? cur.registry.commands.get(id);
+				if (!entry) return null;
+				if (cur.can(entry.id, rawArgs) !== true) {
+					const pre = unlock(cur, curWay, entry, rawArgs, depth - 1);
+					if (!pre) return null;
+					cur = pre.src;
+					curWay = pre.way;
+				}
+				const next = cur.aside?.(entry.id, rawArgs) ?? null;
+				if (!next) return null;
+				cur = next;
+				curWay = [...curWay, [entry.id, rawArgs]];
+				if (byId.has(entry.id)) reached.add(entry.id);
+			}
+			return {
+				src: cur,
+				way: curWay
+			};
+		}
+		for (let i = 0; i < queue.length; ++i) {
+			const item = queue[i];
+			if (item.way.length >= maxDepth) continue;
+			for (const q of entries) {
+				const list = candidates.get(q.id) ?? [{}];
+				for (const args of list) {
+					let next = attempt(item.src, item.way, q, args);
+					let nextWay = [...item.way, [q.id, args]];
+					if (!next && !reached.has(q.id) && q.command.needs) {
+						const unlocked = unlock(item.src, item.way, q, args, 4);
+						if (unlocked) {
+							next = attempt(unlocked.src, unlocked.way, q, args);
+							nextWay = [...unlocked.way, [q.id, args]];
+						}
+					}
+					if (!next) continue;
+					const key = JSON.stringify(next.slices ?? {});
+					if (!seen.has(key) && seen.size < maxStates) {
+						seen.add(key);
+						queue.push({
+							src: next,
+							way: nextWay
+						});
+					}
+				}
+			}
+		}
+		for (const [id, way] of silentWay) if (!hadEffect.has(id)) record({
+			command: id,
+			kind: "silent",
+			why: `${id} succeeded without changing state, saying anything, or starting an effect`,
+			way
+		});
+		const allIds = entries.map((q) => q.id);
+		return {
+			total: allIds.length,
+			reached: allIds.filter((id) => reached.has(id)),
+			unreached: allIds.filter((id) => !reached.has(id)),
+			defects,
+			statesVisited: seen.size
+		};
+	}
 	// ui/lib/command-graph/paths.js
-	/** @import { Call, FindPathsOptions, Goal, GoalPath, GoalPathsOptions, HelpSource, Json, JsonObject, PathEdge, Route } from './index.js' */
+	/** @import { Call, FindPathsOptions, Goal, GoalPath, GoalPathsOptions, HelpSource, JsonObject, PathEdge, Route } from './index.js' */
 	const ANY = "*";
 	const STOP = new Set("a an and any are as at be been being but by can could did do does doing done for from get gets getting go going got had has have having here how i if in into is it its just let like make makes me more most my need needs no not now of on one or our out over please should show so some still than that the their them then there these they thing things this those to too up us want was we were what when where which who whom whose why will with would you your".split(" "));
 	/** @type {Record<string, string>} */
@@ -3646,55 +3914,80 @@ window.S88CommandGraph = (function(exports) {
 			slices: startSlices
 		}];
 		if (!source.aside) return [];
-		/** @type {Call[]} */
-		const calls = [...new Map([...source.registry.commands.values()].filter((q) => q.command.touch !== "inner" && !["undo", "redo"].includes(q.id) && roleAllowed(q.command.roles, actor)).map((q) => [q.id, q])).values()].flatMap((q) => {
-			const ex = q.command.examples || [];
-			if (q.command.input?.required?.length) return ex.map((x) => [q.id, x.args ?? {}]);
-			if (ex.length) return [[q.id, {}], ...ex.map((x) => [q.id, x.args ?? {}])];
-			return [[q.id, {}]];
-		});
-		/** @type {{ cost: number, src: HelpSource, steps: Call[] }[]} */
-		const queue = [{
+		const calls = [...new Map([...source.registry.commands.values()].filter((q) => q.command.touch !== "inner" && !["undo", "redo"].includes(q.id) && roleAllowed(q.command.roles, actor)).map((q) => [q.id, q])).values()].flatMap((q) => argsFor(q.command).map((args) => [q.id, args]));
+		/** whether a way that was found is this one with idle steps left out @param {readonly Call[]} steps */
+		const idle = (steps) => {
+			const l = steps.map((c) => JSON.stringify(c));
+			return found.some((f) => {
+				let n = 0;
+				for (const c of l) if (c === JSON.stringify(f.steps[n])) ++n;
+				return n === f.steps.length;
+			});
+		};
+		/** @typedef {{ cost: number, src: HelpSource, steps: Call[], been: readonly string[], done: boolean }} Way */
+		const start = JSON.stringify(startSlices);
+		/** @type {Way[]} */ const queue = [{
 			cost: 0,
 			src: source,
-			steps: []
+			steps: [],
+			been: [start],
+			done: false
 		}];
-		/** @type {Map<string, number>} */ const seen = /* @__PURE__ */ new Map([[JSON.stringify(startSlices), 0]]);
+		/** how often each state was gone on from: as often as there are ways to find, because two ways can meet and part again */
+		/** @type {Map<string, number>} */ const seen = /* @__PURE__ */ new Map();
 		/** @type {GoalPath[]} */ const found = [];
-		/** @type {Set<string>} */ const sigs = /* @__PURE__ */ new Set();
+		const take = (w) => {
+			if (!idle(w.steps)) found.push({
+				steps: w.steps,
+				cost: w.cost,
+				slices: w.src.slices ?? {}
+			});
+		};
 		while (queue.length && found.length < most) {
-			queue.sort((a, b) => a.cost - b.cost || a.steps.length - b.steps.length);
+			queue.sort((a, b) => a.cost - b.cost || Number(b.done) - Number(a.done) || a.steps.length - b.steps.length);
 			const cur = queue.shift();
+			if (cur.done) {
+				take(cur);
+				continue;
+			}
+			const at = cur.been.at(-1) ?? start, times = seen.get(at) ?? 0;
+			if (times >= most || !times && seen.size >= maxStates) continue;
+			seen.set(at, times + 1);
 			if (cur.steps.length >= maxDepth) continue;
 			for (const c of calls) {
 				const to = cur.src.aside?.(c[0], c[1]);
 				if (!to) continue;
 				const nextSlices = to.slices ?? {};
 				const stepCost = weight ? weight(c) : 1;
-				const nextCost = cur.cost + (Number.isFinite(stepCost) && stepCost >= 0 ? stepCost : 1);
-				const nextSteps = [...cur.steps, c];
+				const cost = cur.cost + (Number.isFinite(stepCost) && stepCost >= 0 ? stepCost : 1), steps = [...cur.steps, c];
 				if (done(nextSlices)) {
-					const sig = JSON.stringify(nextSteps);
-					if (!sigs.has(sig)) {
-						sigs.add(sig);
-						found.push({
-							steps: nextSteps,
-							cost: nextCost,
-							slices: nextSlices
+					if (weight) queue.push({
+						cost,
+						src: to,
+						steps,
+						been: cur.been,
+						done: true
+					});
+					else {
+						take({
+							cost,
+							src: to,
+							steps,
+							been: cur.been,
+							done: true
 						});
 						if (found.length >= most) break;
 					}
 					continue;
 				}
 				const key = JSON.stringify(nextSlices);
-				const prev = seen.get(key);
-				if (prev !== void 0 && prev <= nextCost) continue;
-				if (prev === void 0 && seen.size >= maxStates) continue;
-				seen.set(key, nextCost);
+				if (cur.been.includes(key) || (seen.get(key) ?? 0) >= most) continue;
 				queue.push({
-					cost: nextCost,
+					cost,
 					src: to,
-					steps: nextSteps
+					steps,
+					been: [...cur.been, key],
+					done: false
 				});
 			}
 		}
@@ -3943,271 +4236,6 @@ window.S88CommandGraph = (function(exports) {
 		}
 		out.worse = out.lost.length > 0;
 		return out;
-	}
-	// ui/lib/command-graph/sweep.js
-	/** @typedef {import('./index.js').AnyPart} Part */
-	/** @typedef {import('./index.js').Call} Call */
-	/** @typedef {import('./index.js').Json} Json */
-	/** @typedef {import('./index.js').Schema} Schema */
-	/** @typedef {import('./index.js').HelpSource} HelpSource */
-	/** @typedef {import('./index.js').SweepOptions} SweepOptions */
-	/** @typedef {import('./index.js').SweepDefect} SweepDefect */
-	/** @typedef {import('./index.js').SweepReport} SweepReport */
-	const SAMPLES = 4;
-	const SAMPLE_WORDS = ["a", "b"];
-	/** Generate a small bounded list of valid candidate arguments for a schema.
-	* @param {Schema | undefined} s @param {(name: string) => readonly (string | number)[] | undefined} named @param {string} [name] @returns {Json[]} */
-	function sampleArgs(s, named, name = "") {
-		if (!s) return [{}];
-		if (s.enum?.length) return [...s.enum.slice(0, SAMPLES)];
-		if (s.type === "boolean") return [true, false];
-		if (s.type === "string") {
-			const l = named(name)?.filter((v) => typeof v === "string");
-			return l?.length ? l.slice(0, SAMPLES) : [...SAMPLE_WORDS];
-		}
-		if (s.type === "number" || s.type === "integer") {
-			const l = named(name)?.filter((v) => typeof v === "number");
-			if (l?.length) return l.slice(0, SAMPLES);
-			const [least, most] = range(s);
-			const over = s.exclusiveMinimum;
-			let lo = least ?? Math.min(0, (most ?? 1) - 1);
-			const hi = most ?? Math.max(1, lo + 1);
-			if (s.type === "number" && over !== void 0 && lo <= over) lo = over + (hi - over) / 2;
-			return lo === hi ? [lo] : [lo, hi];
-		}
-		if (s.type === "array") {
-			const inner = sampleArgs(s.items, named, name)[0];
-			return inner === void 0 ? [[]] : [[inner], []];
-		}
-		if (s.type === "object") {
-			const props = Object.entries(s.properties || {});
-			const req = new Set(s.required || []);
-			if (!req.size) return [{}];
-			/** @type {Record<string, Json>} */ const base = {};
-			for (const [k, prop] of props) {
-				if (!req.has(k)) continue;
-				base[k] = prop.default !== void 0 ? prop.default : sampleArgs(prop, named, k)[0] ?? null;
-			}
-			return [base];
-		}
-		return [null];
-	}
-	/** Reach every reachable public command using bounded BFS and `needs()` prerequisite chaining.
-	* Accepts either a list of `Part`s (runs a clean checked engine) or a live `Engine` / `HelpSource`
-	* (non-mutating, explored strictly through `aside()`).
-	* @param {readonly Part[] | (HelpSource & { preview?(command: string, args?: Json): import('./index.js').Foretold })} target
-	* @param {SweepOptions} [options] @returns {SweepReport} */
-	function sweep(target, options = {}) {
-		const { words, only, maxStates = 500, maxDepth = 12, actor } = options;
-		/** @type {string[]} */ const engineFaults = [];
-		const isParts = Array.isArray(target);
-		const owned = isParts ? createEngine({
-			parts: target,
-			still: true,
-			check: true,
-			fault: (f) => engineFaults.push(`${f.at}: ${f.found}`)
-		}) : null;
-		const root = owned ? owned.from(owned.slices) : target;
-		const previewEngine = owned ?? (!isParts && typeof target.preview === "function" ? target : null);
-		const named = (n) => words?.[n];
-		const entries = [...new Map([...root.registry.commands.values()].filter((q) => q.command.touch !== "inner" && !["undo", "redo"].includes(q.id) && roleAllowed(q.command.roles, actor) && (!only || only(q.id))).map((q) => [q.id, q])).values()];
-		const byId = new Map(entries.map((q) => [q.id, q]));
-		/** @param {typeof entries[number]} q @returns {Json[]} */
-		const argsFor = (q) => {
-			/** @type {Json[]} */ const out = [];
-			for (const ex of q.command.examples || []) out.push(ex.args ?? {});
-			if (!q.command.input?.required?.length && !out.some((a) => same(a, {}))) out.unshift({});
-			if (!out.length) out.push(...sampleArgs(q.command.input, named));
-			return out;
-		};
-		const candidates = new Map(entries.map((q) => [q.id, argsFor(q)]));
-		/** @type {Set<string>} */ const reached = /* @__PURE__ */ new Set();
-		/** @type {Set<string>} */ const hadEffect = /* @__PURE__ */ new Set();
-		/** @type {Map<string, Call[]>} */ const silentWay = /* @__PURE__ */ new Map();
-		/** @type {SweepDefect[]} */ const defects = [];
-		/** @type {Set<string>} */ const defectKeys = /* @__PURE__ */ new Set();
-		/** @param {SweepDefect} d */
-		const record = (d) => {
-			const key = `${d.command}\0${d.kind}\0${d.why}`;
-			if (!defectKeys.has(key)) {
-				defectKeys.add(key);
-				defects.push(d);
-			}
-		};
-		/** @type {{ src: HelpSource, way: Call[] }[]} */
-		const queue = [{
-			src: root,
-			way: []
-		}];
-		/** @type {Set<string>} */ const seen = /* @__PURE__ */ new Set([JSON.stringify(root.slices ?? {})]);
-		/** Try running one call from a state, recording defects and returning the next state if it succeeded.
-		* @param {HelpSource} src @param {Call[]} way @param {typeof entries[number]} q @param {Json} args */
-		function attempt(src, way, q, args) {
-			engineFaults.length = 0;
-			/** @type {true | string} */ let ok;
-			try {
-				ok = src.can(q.id, args);
-			} catch (err) {
-				record({
-					command: q.id,
-					kind: "crash",
-					why: String(err),
-					way: [...way, [q.id, args]]
-				});
-				return null;
-			}
-			if (engineFaults[0]) {
-				record({
-					command: q.id,
-					kind: "crash",
-					why: engineFaults[0],
-					way: [...way, [q.id, args]]
-				});
-				return null;
-			}
-			if (ok !== true) return null;
-			engineFaults.length = 0;
-			/** @type {HelpSource | null} */ let next = null;
-			try {
-				next = src.aside?.(q.id, args) ?? null;
-			} catch (err) {
-				record({
-					command: q.id,
-					kind: "crash",
-					why: String(err),
-					way: [...way, [q.id, args]]
-				});
-				return null;
-			}
-			if (engineFaults[0]) {
-				record({
-					command: q.id,
-					kind: "crash",
-					why: engineFaults[0],
-					way: [...way, [q.id, args]]
-				});
-				return null;
-			}
-			if (!next) {
-				record({
-					command: q.id,
-					kind: "offered-refused",
-					why: `${q.id} reported can() === true but refused to run`,
-					way: [...way, [q.id, args]]
-				});
-				return null;
-			}
-			reached.add(q.id);
-			if (q.command.goes || !same(src.slices, next.slices)) hadEffect.add(q.id);
-			else if (!hadEffect.has(q.id)) {
-				let silent = true;
-				if (owned) {
-					if (owned.after(src.slices, q.id, args, false).later?.length) silent = false;
-					if (silent) {
-						const prev = createEngine({
-							parts: target,
-							still: true,
-							from: { hand: () => ({
-								slices: src.slices,
-								past: [],
-								future: [],
-								begun: 0,
-								at: 0,
-								waiting: []
-							}) }
-						}).preview(q.id, args);
-						if (prev.ok && (prev.said || prev.later.length || prev.changes.length)) silent = false;
-					}
-				} else if (previewEngine && way.length === 0) {
-					const p = previewEngine.preview(q.id, args);
-					if (p.ok && (p.said || p.later.length || p.changes.length)) silent = false;
-				}
-				if (!silent) hadEffect.add(q.id);
-				else if (!silentWay.has(q.id)) silentWay.set(q.id, [...way, [q.id, args]]);
-			}
-			return next;
-		}
-		/** Follow declared `needs()` prerequisites recursively up to `depth` to unlock an unreached command.
-		* @param {HelpSource} src @param {Call[]} way @param {typeof entries[number]} q @param {Json} args @param {number} depth @returns {{ src: HelpSource, way: Call[] } | null} */
-		function unlock(src, way, q, args, depth) {
-			if (depth <= 0) return null;
-			/** @type {readonly Call[]} */ let needed = [];
-			try {
-				needed = q.command.needs?.(src.context(q.owner), args) || [];
-			} catch (err) {
-				record({
-					command: q.id,
-					kind: "crash",
-					why: `needs() threw: ${String(err)}`,
-					way
-				});
-				return null;
-			}
-			if (!needed.length) return null;
-			let cur = src;
-			let curWay = way;
-			for (const [rawId, rawArgs = {}] of needed) {
-				const id = cur.registry.commands.get(full(q.owner, rawId))?.id ?? rawId;
-				const entry = byId.get(id) ?? cur.registry.commands.get(id);
-				if (!entry) return null;
-				if (cur.can(entry.id, rawArgs) !== true) {
-					const pre = unlock(cur, curWay, entry, rawArgs, depth - 1);
-					if (!pre) return null;
-					cur = pre.src;
-					curWay = pre.way;
-				}
-				const next = cur.aside?.(entry.id, rawArgs) ?? null;
-				if (!next) return null;
-				cur = next;
-				curWay = [...curWay, [entry.id, rawArgs]];
-				if (byId.has(entry.id)) reached.add(entry.id);
-			}
-			return {
-				src: cur,
-				way: curWay
-			};
-		}
-		for (let i = 0; i < queue.length; ++i) {
-			const item = queue[i];
-			if (item.way.length >= maxDepth) continue;
-			for (const q of entries) {
-				const list = candidates.get(q.id) ?? [{}];
-				for (const args of list) {
-					let next = attempt(item.src, item.way, q, args);
-					let nextWay = [...item.way, [q.id, args]];
-					if (!next && !reached.has(q.id) && q.command.needs) {
-						const unlocked = unlock(item.src, item.way, q, args, 4);
-						if (unlocked) {
-							next = attempt(unlocked.src, unlocked.way, q, args);
-							nextWay = [...unlocked.way, [q.id, args]];
-						}
-					}
-					if (!next) continue;
-					const key = JSON.stringify(next.slices ?? {});
-					if (!seen.has(key) && seen.size < maxStates) {
-						seen.add(key);
-						queue.push({
-							src: next,
-							way: nextWay
-						});
-					}
-				}
-			}
-		}
-		for (const [id, way] of silentWay) if (!hadEffect.has(id)) record({
-			command: id,
-			kind: "silent",
-			why: `${id} succeeded without changing state, saying anything, or starting an effect`,
-			way
-		});
-		const allIds = entries.map((q) => q.id);
-		return {
-			total: allIds.length,
-			reached: allIds.filter((id) => reached.has(id)),
-			unreached: allIds.filter((id) => !reached.has(id)),
-			defects,
-			statesVisited: seen.size
-		};
 	}
 	// ui/lib/command-graph/testing.js
 	/** @param {string} text */

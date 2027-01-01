@@ -29,6 +29,8 @@ assert.equal(graph.history.canUndo, false);
 
 For small state spaces, call `explore([notes])` to exhaustively visit every reachable state. Inspect `broken` for counterexamples and `some` for inputs that were sampled rather than enumerated.
 
+When steps must come in an order, pass `trace` rules to `explore` instead of writing walks by hand. Call `sweep([notes])` to see that every command can be reached and does something. [Checking a whole Map](README.md#checking-a-whole-map) has one test with all four checks.
+
 For larger apps, use [`stroll`](walk.js) to run a seeded random walk and check invariants after every step. `acts(graph)` turns the engine's commands into randomized actions:
 
 ```js

@@ -9,10 +9,10 @@ export type VerifyParts = Part | readonly Part[];
 
 /** Options for verifyCommandParts. */
 export interface VerifyCommandOptions {
-  /** With `trace` rules here, random walks are checked against them as well. */
+  /** With `trace` rules here, random walks are checked against them as well where not every state was seen. */
   readonly explore?: WalkOptions;
-  /** Sixteen random walks, from `seed` up, of `steps` each (100 unless given). */
-  readonly fuzz?: WalkOptions & { seed?: number; steps?: number };
+  /** Random walks from the start: `walks` of them (16 unless given), of `steps` each (100), from `seed` up. */
+  readonly fuzz?: WalkOptions & { seed?: number; steps?: number; walks?: number };
   readonly sweep?: SweepOptions;
   readonly clashes?: VerifyKeyOptions;
   readonly keyReasons?: VerifyKeyOptions;

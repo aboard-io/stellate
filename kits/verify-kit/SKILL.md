@@ -27,6 +27,6 @@ For real measurements, supply an [AudioKit](../audio-kit/SKILL.md) offline host.
 
 ## Interpret a report
 
-- `verifyCommandParts` uses [Command Graph](https://github.com/ftrain/command-graph). Check `whole` for coverage, `broken` for a failing path, `sweep.defects` for commands that refuse what they offer, `sweep.unreached` for commands that need an example, and `vouch.issues` for incorrect help. Put rules about order in `explore.trace`: they are checked on random walks too, since `explore` keeps only the shortest way to each state.
+- `verifyCommandParts` uses [Command Graph](https://github.com/ftrain/command-graph). Check `whole` for coverage, `broken` for a failing path, `sweep.defects` for commands that refuse what they offer, `sweep.unreached` for commands that need an example, and `vouch.issues` for incorrect help. Put rules about order in `explore.trace`: they are asked of every way through the states it saw, and of random walks where it could not see them all.
 - `verifyTheme` uses [Zoom Atlas](https://github.com/ftrain/zoom-atlas). Read `text` for contrast and target-size advice.
 - `verifyApp` runs only the checks you supply. Use StudioKit to validate the manifest separately.

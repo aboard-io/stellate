@@ -4,7 +4,8 @@
 // `goalPaths` searches a live Engine/HelpSource for shortest command sequences reaching a Goal predicate.
 // `matchGoals` ranks declared Goals against a natural-language query using stemming and synonyms. MIT
 import { roleAllowed } from './map.js';
-/** @import { Call, FindPathsOptions, Goal, GoalPath, GoalPathsOptions, HelpSource, Json, JsonObject, PathEdge, Route } from './index.js' */
+import { argsFor } from './sweep.js';
+/** @import { Call, FindPathsOptions, Goal, GoalPath, GoalPathsOptions, HelpSource, JsonObject, PathEdge, Route } from './index.js' */
 
 const ANY = '*';
 const STOP = new Set('a an and any are as at be been being but by can could did do does doing done for from get gets getting go going got had has have having here how i if in into is it its just let like make makes me more most my need needs no not now of on one or our out over please should show so some still than that the their them then there these they thing things this those to too up us want was we were what when where which who whom whose why will with would you your'.split(' '));
@@ -166,46 +167,46 @@ function goalPaths(source, goal, options = {}) {
     .filter(q => q.command.touch !== 'inner' && !['undo', 'redo'].includes(q.id) && roleAllowed(q.command.roles, actor))
     .map(q => [q.id, q])).values()];
 
-  /** @type {Call[]} */
-  const calls = entries.flatMap(q => {
-    const ex = q.command.examples || [];
-    if (q.command.input?.required?.length) return ex.map(x => /** @type {Call} */ ([q.id, /** @type {Json} */ (x.args ?? {})]));
-    if (ex.length) return [/** @type {Call} */ ([q.id, {}]), ...ex.map(x => /** @type {Call} */ ([q.id, /** @type {Json} */ (x.args ?? {})]))];
-    return [/** @type {Call} */ ([q.id, {}])];
-  });
+  const calls = entries.flatMap(q => argsFor(q.command).map(args => /** @type {Call} */ ([q.id, args])));
+  /** whether a way that was found is this one with idle steps left out @param {readonly Call[]} steps */
+  const idle = steps => {
+    const l = steps.map(c => JSON.stringify(c));
+    return found.some(f => { let n = 0; for (const c of l) if (c === JSON.stringify(f.steps[n])) ++n; return n === f.steps.length; });
+  };
 
-  /** @type {{ cost: number, src: HelpSource, steps: Call[] }[]} */
-  const queue = [{ cost: 0, src: source, steps: [] }];
-  /** @type {Map<string, number>} */ const seen = new Map([[JSON.stringify(startSlices), 0]]);
+  /** @typedef {{ cost: number, src: HelpSource, steps: Call[], been: readonly string[], done: boolean }} Way */
+  const start = JSON.stringify(startSlices);
+  /** @type {Way[]} */ const queue = [{ cost: 0, src: source, steps: [], been: [start], done: false }];
+  /** how often each state was gone on from: as often as there are ways to find, because two ways can meet and part again */
+  /** @type {Map<string, number>} */ const seen = new Map();
   /** @type {GoalPath[]} */ const found = [];
-  /** @type {Set<string>} */ const sigs = new Set();
+  const take = (/** @type {Way} */ w) => {
+    if (!idle(w.steps)) found.push({ steps: w.steps, cost: w.cost, slices: /** @type {Readonly<Record<string, JsonObject>>} */ (w.src.slices ?? {}) });
+  };
 
   while (queue.length && found.length < most) {
-    queue.sort((a, b) => a.cost - b.cost || a.steps.length - b.steps.length);
-    const cur = /** @type {typeof queue[number]} */ (queue.shift());
+    queue.sort((a, b) => a.cost - b.cost || Number(b.done) - Number(a.done) || a.steps.length - b.steps.length);
+    const cur = /** @type {Way} */ (queue.shift());
+    if (cur.done) { take(cur); continue; }
+    const at = cur.been.at(-1) ?? start, times = seen.get(at) ?? 0;
+    if (times >= most || !times && seen.size >= maxStates) continue;
+    seen.set(at, times + 1);
     if (cur.steps.length >= maxDepth) continue;
     for (const c of calls) {
       const to = cur.src.aside?.(c[0], c[1]);
       if (!to) continue;
       const nextSlices = /** @type {Readonly<Record<string, JsonObject>>} */ (to.slices ?? {});
       const stepCost = weight ? weight(c) : 1;
-      const nextCost = cur.cost + (Number.isFinite(stepCost) && stepCost >= 0 ? stepCost : 1);
-      const nextSteps = [...cur.steps, c];
+      const cost = cur.cost + (Number.isFinite(stepCost) && stepCost >= 0 ? stepCost : 1), steps = [...cur.steps, c];
       if (done(nextSlices)) {
-        const sig = JSON.stringify(nextSteps);
-        if (!sigs.has(sig)) {
-          sigs.add(sig);
-          found.push({ steps: nextSteps, cost: nextCost, slices: nextSlices });
-          if (found.length >= most) break;
-        }
+        // (where steps weigh the same, the first found is the shortest. Where they do not, a longer one may still cost less)
+        if (weight) queue.push({ cost, src: to, steps, been: cur.been, done: true });
+        else { take({ cost, src: to, steps, been: cur.been, done: true }); if (found.length >= most) break; }
         continue;
       }
       const key = JSON.stringify(nextSlices);
-      const prev = seen.get(key);
-      if (prev !== undefined && prev <= nextCost) continue;
-      if (prev === undefined && seen.size >= maxStates) continue;
-      seen.set(key, nextCost);
-      queue.push({ cost: nextCost, src: to, steps: nextSteps });
+      if (cur.been.includes(key) || (seen.get(key) ?? 0) >= most) continue;
+      queue.push({ cost, src: to, steps, been: [...cur.been, key], done: false });
     }
   }
   return found.sort((a, b) => a.cost - b.cost || a.steps.length - b.steps.length);

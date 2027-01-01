@@ -64,15 +64,6 @@ function isPartList(value) {
   return Array.isArray(value);
 }
 
-const WALKS = 16;
-/** @param {Part[]} list @param {import('../command-kit/index.js').WalkOptions & { seed?: number, steps?: number }} o */
-function walks(list, o) {
-  const { seed = 1, steps = 100 } = o;
-  let last = fuzz(list, { ...o, seed, steps });
-  for (let i = 1; i < WALKS && !last.broken; i++) last = fuzz(list, { ...o, seed: seed + i, steps });
-  return last;
-}
-
 /**
  * Look for broken transitions, commands that refuse what they offer, steps out of order, shortcut conflicts and help that leads nowhere.
  * A bounded walk can succeed with whole=false. Check both fields for a proof.
@@ -92,9 +83,9 @@ export function verifyCommandParts(parts, opts = {}) {
   }
   if (opts !== undefined) assertObject(opts, 'opts', 'Verify command options');
   const graph = explore(list, opts.explore ?? {});
-  // (explore asks a rule about order only of the shortest way to each state. Another way there is found by chance, and one walk that
-  // did what comes first has done it for good: so many short walks)
-  const long = opts.explore?.trace?.length || opts.fuzz ? walks(list, { ...opts.explore, ...opts.fuzz }) : null;
+  // (explore asks the rules about order of every way through what it saw. Where it could not see all, chance goes further: many short walks,
+  // because what comes first is tried only once in each)
+  const long = opts.fuzz || !graph.whole && opts.explore?.trace?.length ? fuzz(list, { steps: 100, walks: 16, ...opts.explore, ...opts.fuzz }) : null;
   const swept = sweep(list, opts.sweep ?? {});
   const { deadEnds, cycles } = measure(graph);
   const keyClashes = checkKeys(list, opts.clashes ?? opts.keyReasons ?? {});

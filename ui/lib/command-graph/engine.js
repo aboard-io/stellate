@@ -525,7 +525,7 @@ function createEngine(o) {
     /** the engine as it would answer in another state, on the side @param {Slices} at @returns {HelpSource} */
     from(at) {
       const there = /** @template T @param {() => T} f @returns {T} */ f => { const was = slices; slices = at; try { return f(); } finally { slices = was; } };
-      return { registry: reg, parts: o.parts, slices: at, context: (/** @type {string} */ owner) => there(() => api.context(owner)), can: (c, a) => there(() => can(c, a)),
+      return { registry: reg, parts: o.parts, slices: at, context: (/** @type {string} */ owner) => there(() => api.context(owner)), can: (c, a) => there(() => can(c, a)), preview: (c, a) => there(() => preview(c, a)),
         aside: (c, a) => { const to = quietly(() => api.after(at, c, a)).to; return to ? api.from(to) : null; } };
     },
     /** where one command leads, on the side, or null @param {string} command @param {Json} [args] @returns {HelpSource | null} */

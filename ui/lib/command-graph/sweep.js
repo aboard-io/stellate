@@ -56,10 +56,21 @@ function sampleArgs(s, named, name = '') {
   return [null];
 }
 
+/** What a command is tried with: its examples, nothing where nothing is required, and where neither is there some inputs that its schema has
+ * @param {import('./index.js').Command} command @param {(name: string) => readonly (string | number)[] | undefined} [named] @returns {Json[]} */
+function argsFor(command, named = () => undefined) {
+  /** @type {Json[]} */ const out = [];
+  for (const ex of command.examples || []) out.push(/** @type {Json} */ (ex.args ?? {}));
+  const open = !command.input || command.input.type === 'object' && !command.input.required?.length;
+  if (open && !out.some(a => same(a, {}))) out.unshift({});
+  if (!out.length) out.push(...sampleArgs(command.input, named));
+  return out;
+}
+
 /** Reach every reachable public command using bounded BFS and `needs()` prerequisite chaining.
  * Accepts either a list of `Part`s (runs a clean checked engine) or a live `Engine` / `HelpSource`
  * (non-mutating, explored strictly through `aside()`).
- * @param {readonly Part[] | (HelpSource & { preview?(command: string, args?: Json): import('./index.js').Foretold })} target
+ * @param {readonly Part[] | HelpSource} target
  * @param {SweepOptions} [options] @returns {SweepReport} */
 function sweep(target, options = {}) {
   const { words, only, maxStates = 500, maxDepth = 12, actor } = options;
@@ -68,8 +79,7 @@ function sweep(target, options = {}) {
   const owned = isParts
     ? createEngine({ parts: target, still: true, check: true, fault: f => engineFaults.push(`${f.at}: ${f.found}`) })
     : null;
-  const root = owned ? owned.from(owned.slices) : /** @type {HelpSource & { preview?(command: string, args?: Json): import('./index.js').Foretold }} */ (target);
-  const previewEngine = owned ?? (!isParts && typeof /** @type {{ preview?: unknown }} */ (target).preview === 'function' ? /** @type {{ preview(c: string, a?: Json): import('./index.js').Foretold }} */ (target) : null);
+  const root = owned ? owned.from(owned.slices) : /** @type {HelpSource} */ (target);
 
   const named = (/** @type {string} */ n) => words?.[n];
   const entries = [...new Map([...root.registry.commands.values()]
@@ -77,15 +87,7 @@ function sweep(target, options = {}) {
     .map(q => [q.id, q])).values()];
   const byId = new Map(entries.map(q => [q.id, q]));
 
-  /** @param {typeof entries[number]} q @returns {Json[]} */
-  const argsFor = q => {
-    /** @type {Json[]} */ const out = [];
-    for (const ex of q.command.examples || []) out.push(/** @type {Json} */ (ex.args ?? {}));
-    if (!q.command.input?.required?.length && !out.some(a => same(a, {}))) out.unshift({});
-    if (!out.length) out.push(...sampleArgs(q.command.input, named));
-    return out;
-  };
-  const candidates = new Map(entries.map(q => [q.id, argsFor(q)]));
+  const candidates = new Map(entries.map(q => [q.id, argsFor(q.command, named)]));
 
   /** @type {Set<string>} */ const reached = new Set();
   /** @type {Set<string>} */ const hadEffect = new Set();
@@ -138,18 +140,8 @@ function sweep(target, options = {}) {
     if (q.command.goes || !same(src.slices, next.slices)) {
       hadEffect.add(q.id);
     } else if (!hadEffect.has(q.id)) {
-      let silent = true;
-      if (owned) {
-        const after = owned.after(/** @type {import('./engine.js').Slices} */ (src.slices), q.id, args, false);
-        if (after.later?.length) silent = false;
-        if (silent) {
-          const prev = createEngine({ parts: /** @type {readonly Part[]} */ (target), still: true, from: { hand: () => ({ slices: /** @type {import('./engine.js').Slices} */ (src.slices), past: [], future: [], begun: 0, at: 0, waiting: [] }) } }).preview(q.id, args);
-          if (prev.ok && (prev.said || prev.later.length || prev.changes.length)) silent = false;
-        }
-      } else if (previewEngine && way.length === 0) {
-        const p = previewEngine.preview(q.id, args);
-        if (p.ok && (p.said || p.later.length || p.changes.length)) silent = false;
-      }
+      const p = src.preview?.(q.id, args);
+      const silent = !(p?.ok && (p.said || p.later.length || p.changes.length));
       if (!silent) hadEffect.add(q.id);
       else if (!silentWay.has(q.id)) silentWay.set(q.id, [...way, [q.id, args]]);
     }
@@ -229,4 +221,4 @@ function sweep(target, options = {}) {
   };
 }
 
-export { sweep };
+export { argsFor, sweep };
