@@ -252,7 +252,7 @@ const items = (g, el) => {
     const names = [...new Set(l.map(x => g.nice(x.name)))];
     return names.flatMap(name => [{ head: name }, ...l.filter(x => g.nice(x.name) === name).map(x => ({
       label: language.date(x.ts, { weekday: 'short', hour: 'numeric', minute: '2-digit' }),
-      go: () => opened(g, x.song, '', L.entryOf(x.song.id)?.name)
+      go: async () => { if (await C.exec('song.restore', { ts: x.ts }) !== false) g.leave?.(); }
     }))]);
   };
   return [

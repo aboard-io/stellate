@@ -468,7 +468,7 @@ const untold = (l, at) => {
 };
 /** destructive at one touch, or needs a dialog/screen/arguments a pad cannot supply */
 const RISKY = /(?:^|\.)(?:remove|delete|clear|reset|init|empty|forget|wipe|erase|clean|del|delFrame|cueDel|keyDel|removeAll|clearTrack|clearLane|gardenClear|subwayClear|duetClear|pathClear)$|Remove$|Delete$|Clear$|Reset$/i;
-const NO_PAD = new Set([
+const NO_PAD = new Set(['track.keyedBy', 
   'track.select', 'sound.pad', 'sound.audition', 'pattern.queue', 'song.meter', 'song.modulate', 'song.import',
   'transport.from', 'jam.name', 'jam.accept', 'insert.copy', 'insert.move', 'rack.module',
   'paint.spread', 'paint.swap', 'paint.copyColour',

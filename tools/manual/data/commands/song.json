@@ -776,6 +776,37 @@
    "see": [
     "io.hwInsert.set"
    ]
+  },
+  "song.feel": {
+   "about": "Shapes how the song feels from bar to bar, by changing its notes, swing and sounds. Each shape starts from the song as it was before the first, so they do not add up.",
+   "args": {
+    "shape": "A whole shape: build, drop, wave, climax or flat. Flat brings the song back.",
+    "curve": "One curve instead: energy, complexity, tension, groove, space or warmth.",
+    "points": "The curve's points, each with a bar and a val from 0 to 1. A val of 0.5 is as written."
+   },
+   "example": "song.feel shape=\"build\"",
+   "see": [
+    "song.swing"
+   ]
+  },
+  "song.versions": {
+   "about": "Gives the songs as they were earlier, the newest first, each with its time and name. The app keeps them by itself.",
+   "see": [
+    "song.restore"
+   ],
+   "needs": "the page, which keeps them",
+   "why": "It needs versions that the page kept earlier."
+  },
+  "song.restore": {
+   "about": "Opens the song as it was at an earlier time. Undo brings back the one that was open.",
+   "args": {
+    "ts": "The time, as `song.versions` gives it."
+   },
+   "see": [
+    "song.versions"
+   ],
+   "needs": "the page, which keeps them",
+   "why": "It needs versions that the page kept earlier."
   }
  }
 }

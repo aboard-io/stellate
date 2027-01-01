@@ -17,7 +17,7 @@ const { U, nice, color, tint, edit, act, say, secName, secStart, secBars, sceneA
 const HAS = {
   chords: () => S().progs.length > 0,
   trans: () => S().sections.some(q => q.transition?.mode),
-  feel: () => !!feel?.base && feel.made !== feel.was,
+  feel: () => A.feel.on(),
   tempo: () => (S().tempo || []).length > 0 || !!S().swell,
   video: () => !!S().film || !!S().optics?.raster?.on,
 };
@@ -323,16 +323,12 @@ function transMenu(el, k) {
 }
 
 // ======================================================================= the feel: six curves that rewrite the parts, and the tempo
-const GQ = () => window.S88GenreQual; let feel = null;
-/** the curves and the song as it was before them. A song changed some other way since is a new start, its curves flat */
-const feelNow = () => { const sig = JSON.stringify([S().tracks, S().scenes, S().swing]), n = bars(); if (!feel || (sig !== feel.made && sig !== feel.was) || feel.bars !== n) feel = { base: null, was: sig, made: sig, bars: n, curves: GQ().makePresetCurves('flat', n) }; else if (sig === feel.was && feel.made !== feel.was) { feel.curves = GQ().makePresetCurves('flat', n); feel.made = sig; } return feel; };
-function applyFeel(label) { const s = S(), f = feel; if (!f.base) f.base = O.clone({ key: s.key || 0, scale: s.scale || 'MAJOR', swing: s.swing ?? 50, sections: s.sections, scenes: s.scenes, tracks: s.tracks }); const r = GQ().transformSong(O.clone(f.base), f.curves);
-  if (edit([O.set(['tracks'], r.tracks), O.set(['scenes'], r.scenes), O.set(['swing'], r.swing)], label)) f.made = JSON.stringify([S().tracks, S().scenes, S().swing]); paint(); }
+const Q6 = window.S88GenreQual.QUALITIES, feelNow = () => A.feel.now(); /** @type {{ id: string, points: { bar: number, val: number }[] } | null} */ let drawn = null; // (a curve while a hand is on it)
 function feelRow(W) {
-  if (!GQ()) return null; const f = feelNow(), Q = GQ().QUALITIES, q = Q.find(x => x.id === (U.feel || 'energy')), half = v => { const d = Math.round((v - 0.5) * 200); return d ? Units.percent(d, { sign: true }) : msg('rows-as-written'); };
-  const head = name('', h('button', { type: 'button', class: 'pl-b pl-q pickq', 'data-k': 'feel', onclick: e => menu(e.currentTarget, [...Q.map(x => ({ label: x.name, on: x.id === q.id, go: () => { U.feel = x.id; paint(); } })), '-', { head: msg('rows-shape-them-all') }, ...[['build', msg('rows-slow-build')], ['drop', msg('rows-build-and-drop')], ['wave', msg('rows-waves')], ['climax', msg('rows-one-peak')], ['flat', msg('rows-as-written')]].map(([id, w]) => ({ label: w, go: () => { feel.curves = GQ().makePresetCurves(id, bars()); applyFeel('FEEL'); } }))], { label: msg('rows-feel') }) }, q.name, icon('down', 13)), hide('feel'));
+  const q = Q6.find(x => x.id === (U.feel || 'energy')) || Q6[0], half = v => { const d = Math.round((v - 0.5) * 200); return d ? Units.percent(d, { sign: true }) : msg('rows-as-written'); };
+  const head = name('', h('button', { type: 'button', class: 'pl-b pl-q pickq', 'data-k': 'feel', onclick: e => menu(e.currentTarget, [...Q6.map(x => ({ label: x.name, on: x.id === q.id, go: () => { U.feel = x.id; paint(); } })), '-', { head: msg('rows-shape-them-all') }, ...[['build', msg('rows-slow-build')], ['drop', msg('rows-build-and-drop')], ['wave', msg('rows-waves')], ['climax', msg('rows-one-peak')], ['flat', msg('rows-as-written')]].map(([id, w]) => ({ label: w, go: () => act('song.feel', { shape: id }) }))], { label: msg('rows-feel') }) }, q.name, icon('down', 13)), hide('feel'));
   const dark = { groove: '#a87400', warmth: '#27855a', energy: '#cf3a1c', space: '#1b7d90' }[q.id] || q.col;
-  return { id: 'feel', h: 58, head, row: curve({ w: W, h: 58, color: dark, label: q.name, points: f.curves[q.id], text: half, min: 2, set: p => { feel.curves = { ...feel.curves, [q.id]: GQ().cleanPoints(p, bars()) }; }, done: () => applyFeel(q.name.toUpperCase()) }) };
+  return { id: 'feel', h: 58, head, row: curve({ w: W, h: 58, color: dark, label: q.name, points: drawn?.id === q.id ? drawn.points : feelNow().curves[q.id], text: half, min: 2, set: p => { drawn = { id: q.id, points: p }; }, done: () => { const points = drawn?.points; drawn = null; if (points) act('song.feel', { curve: q.id, points }); } }) };
 }
 const TEMPO_TO = window.S88L10n.table(() => ({
   HOLD: msg('rows-tempo_to-holds-then-jumps'),
@@ -755,7 +751,7 @@ function drawFrame(bar) { if (film.on || vid !== 2 || U.shut || U.tab !== 'video
 
 // ======================================================================= what the page asks for
 /** the feel that is drawn, if one is, and the tempo with its changes, as lines: [{ bar, val: 0 to 1, to }] */
-const feelLine = () => HAS.feel() ? { points: feel.curves[U.feel || 'energy'] || [] } : null;
+const feelLine = () => HAS.feel() ? { points: feelNow().curves[U.feel || 'energy'] || [] } : null;
 const tempoLine = () => {
   const { tempo, bpm } = S(), t = tempo || [], [lo, hi] = tempoSpan();
   return { name: Units.bpm(bpm), points: t.map(p => ({ ...p, val: (p.bpm - lo) / (hi - lo) })) };

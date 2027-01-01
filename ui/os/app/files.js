@@ -93,6 +93,14 @@ C.defs('files', [
       try { return await L.saveSong({ as: !!(a.as || name) }); }
       catch (e) { Host.say(t('files-it-couldn-t-be-saved', { error: e instanceof Error ? e.message : String(e) })); return false; }
     } },
+  { id: 'song.versions', writes: [], args: {}, words: ['earlier', 'history', 'backup', 'recover'], label: 'EARLIER VERSIONS', icon: 'open', tip: 'The songs as they were earlier, which are kept by themselves, the newest first', when: () => !!window.S88KeptSong, whyNot: 'No earlier versions are kept here', gen: () => ({}),
+    run: async () => ({ versions: (await window.S88KeptSong.getSnapshots()).map(x => ({ ts: x.ts, name: x.name, id: x.song.id })) }) },
+  { id: 'song.restore', args: { ts: 'num' }, label: 'OPEN AN EARLIER VERSION', noIcon: 'one of a list', tip: 'Open the song as it was at a time that song.versions gives. Undo brings back the one that was open', when: () => !!window.S88KeptSong, whyNot: 'No earlier versions are kept here', gen: () => null, walk: 'a version kept earlier',
+    run: async (_c, a) => {
+      const was = (await window.S88KeptSong.getSnapshots()).find(x => x.ts === a.ts);
+      if (!was) { Host.say('There is no version from that time'); return false; }
+      return A.setSong(was.song, L.entryOf(was.song.id || '')?.name, { label: 'OPEN' });
+    } },
   { id: 'song.link', args: {}, words: ['share', 'url', 'address'], label: 'LINK TO THE SONG', icon: 'link', tip: 'The song as a web address. Opening it opens the song',
     when: () => !!(window.S88SongPack || window.S88Rooms), whyNot: 'Nothing here can pack a song into an address', gen: () => ({}),
     run: async () => {

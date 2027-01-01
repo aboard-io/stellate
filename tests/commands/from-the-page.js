@@ -3,16 +3,17 @@
 'use strict';
 /** @typedef {{ s: number, n: number, l: number, v: number }} Note
  * @typedef {{ len: number, name: string, notes: Note[], spans?: { name: string }[] }} Pattern
- * @typedef {{ mode: number, free?: unknown, arm?: number, patterns: Pattern[], patch: { ops?: { type: string }[] }, clips: { name: string, at: number }[] }} Track
- * @typedef {{ name: string, tracks: Track[], mix: object, io: { hwInsert: object } }} Song
+ * @typedef {{ mode: number, free?: unknown, arm?: number, patterns: Pattern[], inserts: object[], patch: { ops?: { type: string }[] }, clips: { name: string, at: number }[] }} Track
+ * @typedef {{ id: string, name: string, swing: number, tracks: Track[], mix: object, io: { hwInsert: object } }} Song
  * @typedef {{ inserts: { type: string, cell: number }[], joins: { from: number, to: number }[] }} Grid
- * @typedef {{ song: Song, transport: { quant?: number | undefined, mode: string }, mic: { start(...a: unknown[]): Promise<unknown> }, samples: ({ group?: string } | null)[], refusedSong?: string, io: { pingHardware: (send: number, back: number) => Promise<object> },
+ * @typedef {{ song: Song, transport: { quant?: number | undefined, mode: string }, locate(at: object): void, mic: { start(...a: unknown[]): Promise<unknown> }, samples: ({ group?: string } | null)[], refusedSong?: string, io: { pingHardware: (send: number, back: number) => Promise<object> },
  *   note(n: object): Note, insert(o: object): object, gridOf(x: object): Grid }} Model
- * @typedef {{ M: Model, errors: string[], calls: unknown[][], wait(ms: number): void }} Harness
+ * @typedef {{ M: Model, errors: string[], calls: unknown[][], wait(ms: number): void, frames(): void, statusPatch?: object | null }} Harness
  * @typedef {{ (ok: unknown, why?: string): void, strictEqual(a: unknown, b: unknown, why?: string): void, deepStrictEqual(a: unknown, b: unknown, why?: string): void, match(s: string, r: RegExp, why?: string): void }} Assert
  * @typedef {{ list: { p: number, span: number }[], from: number }} Cell
  * @typedef {{ S88C: { exec(id: string, args?: object, o?: object): unknown, can(id: string, args: object): boolean, whyNot(id: string, args: object): string },
- *   S88App: { patternIndex(t: number): number }, S88Doc: { history: unknown[] }, S88L: { api(name: string): Promise<{ name: string }[]> },
+ *   S88App: { patternIndex(t: number): number, U: { track: number }, barLoop: { on(): boolean, range(): { from: number, to: number } }, inserts(tr?: Track): object[], hasKey(it?: object): boolean,
+ *     feel: { now(): { curves: Record<string, { bar: number, val: number }[]> } } }, S88Doc: { history: unknown[] }, S88L: { api(name: string): Promise<{ name: string }[]> },
  *   S88Cells: { of(s: Song, t: number): Cell[], at(s: Song, t: number, bar: number): Cell, steps(tr?: Track): number },
  *   S88SongPack: { decodeSongHash(hash: string): Promise<Song> }, S88L10n: { lang(): string, setLang(code: string): void },
  *   S88MusicLabels: { noteSystem(): string, setNoteSystem(names: string): void } }} Page */
@@ -128,6 +129,45 @@ module.exports = (/** @type {Harness} */ H, /** @type {Assert} */ assert) => {
         C.exec('app.language', { lang: 'ar' }); assert.strictEqual(lang(), 'ar'); assert.match(C.whyNot('app.language', { lang: 'xx' }), /en/);
         C.exec('app.noteNames', { names: 'solfege' }); assert.strictEqual(words.noteSystem(), 'solfege'); assert.match(C.whyNot('app.noteNames', { names: 'xx' }), /cde/);
       } finally { setLang(was); words.setNoteSystem(names); }
+    },
+    'page: some bars go round, and the switch brings the same ones back'() {
+      song(); const { barLoop } = A, to = M.locate;
+      /** @type {object[]} */
+      const sent = [];
+      M.locate = at => { sent.push(at); };
+      const play = (/** @type {number} */ at, playing = true) => { H.statusPatch = { transport: { playing, posSteps: at, bpm: 120, mode: 'SONG' } }; H.frames(); };
+      try {
+        C.exec('transport.loopBars', { from: 1, to: 3 }); assert.deepStrictEqual(barLoop.range(), { from: 1, to: 3 });
+        play(36); play(38); assert.deepStrictEqual(sent, [{ bar: 1, at: 3 }], 'it turns once, at the end of its last bar');
+        C.exec('transport.loopTurn'); assert.strictEqual(barLoop.on(), false); play(17); play(39); assert.strictEqual(sent.length, 1, 'off, the song goes on');
+        C.exec('transport.loopTurn'); assert.deepStrictEqual([barLoop.on(), barLoop.range()], [true, { from: 1, to: 3 }]);
+      } finally { C.exec('transport.loopOff'); play(0, false); H.statusPatch = null; M.locate = to; }
+    },
+    'page: the next track, and round to the first'() {
+      song(); const n = M.song.tracks.length; C.exec('track.select', { t: n - 1 }); C.exec('track.step', { by: 1 }); assert.strictEqual(A.U.track, 0);
+      C.exec('track.step', { by: -1 }); assert.strictEqual(A.U.track, n - 1);
+    },
+    'page: what listens to a track is told before it goes'() {
+      song(); C.exec('song.edit', { ops: [{ op: 'set', path: ['tracks', 1, 'inserts'], value: [M.insert({ type: 'LIMITLAB', key: 0 })] }], label: 'KEY' });
+      assert.deepStrictEqual(C.exec('track.keyedBy', { t: 0 }), { tracks: [1] }); assert.deepStrictEqual(C.exec('track.keyedBy', { t: 2 }), { tracks: [] });
+    },
+    'page: the feel is shaped from the song as it was, and flat brings it back'() {
+      song(); const notes = () => JSON.stringify([M.song.tracks.map(t => t.patterns), M.song.swing]), was = notes();
+      assert.match(C.whyNot('song.feel', { shape: 'no such' }), /build/); assert.match(C.whyNot('song.feel', { curve: 'nothing', points: [] }), /energy/);
+      oneStep(() => assert(C.exec('song.feel', { shape: 'drop' }) !== false)); const drop = notes(); assert(drop !== was);
+      C.exec('song.feel', { shape: 'build' }); C.exec('song.feel', { shape: 'drop' }); assert.strictEqual(notes(), drop, 'a shape does not add to the last one');
+      C.exec('song.feel', { curve: 'energy', points: [{ bar: 0, val: 1 }, { bar: 8, val: 1 }] }); assert(notes() !== drop);
+      assert.strictEqual(A.feel.now().curves['energy']?.[0]?.val, 1);
+    },
+    async 'page: an earlier version of the song comes back'() {
+      song(); const old = JSON.parse(JSON.stringify(M.song)); old.name = 'AS IT WAS';
+      const had = Reflect.get(globalThis, 'S88KeptSong'); Reflect.set(globalThis, 'S88KeptSong', { getSnapshots: async () => [{ ts: 77, name: 'AS IT WAS', song: old }] });
+      try {
+        assert.deepStrictEqual(await C.exec('song.versions'), { versions: [{ ts: 77, name: 'AS IT WAS', id: old.id }] });
+        assert.strictEqual(await C.exec('song.restore', { ts: 1 }), false); assert(M.song.name !== 'AS IT WAS');
+        await C.exec('song.restore', { ts: 77 }); assert.strictEqual(M.song.name, 'AS IT WAS'); C.exec('edit.undo'); assert(M.song.name !== 'AS IT WAS');
+      } finally { Reflect.set(globalThis, 'S88KeptSong', had); }
+      if (!had) assert.match(C.whyNot('song.versions', {}), /kept/i);
     },
   };
 };

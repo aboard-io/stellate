@@ -9929,6 +9929,11 @@
       "tail"
     ],
     "song.exportStop": [],
+    "song.feel": [
+      "shape",
+      "curve",
+      "points"
+    ],
     "song.import": [
       "data",
       "text",
@@ -9983,6 +9988,9 @@
       "note",
       "frequency"
     ],
+    "song.restore": [
+      "ts"
+    ],
     "song.save": [
       "as",
       "name"
@@ -10000,6 +10008,7 @@
     "song.tuning": [
       "value"
     ],
+    "song.versions": [],
     "song.zoom": [
       "by"
     ],
@@ -10741,6 +10750,9 @@
       "id",
       "sound"
     ],
+    "track.keyedBy": [
+      "track"
+    ],
     "track.knob": [
       "track",
       "key",
@@ -10853,6 +10865,9 @@
     "track.snap": [],
     "track.solo": [
       "track"
+    ],
+    "track.step": [
+      "by"
     ],
     "track.studio": [
       "track",
@@ -10999,6 +11014,7 @@
     "transport.loopBars": [
       "from",
       "to",
+      "on",
       "label",
       "kind",
       "section",
@@ -11006,6 +11022,7 @@
       "chord"
     ],
     "transport.loopOff": [],
+    "transport.loopTurn": [],
     "transport.metro": [],
     "transport.play": [
       "on"

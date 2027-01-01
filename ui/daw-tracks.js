@@ -49,34 +49,12 @@ W.S88DawTracks.played = g.X.played;
 const { U, nice, color, tint, act, edit, paint } = g, hand = W.S88DawHands(g);
 
 // ======================================================================= the loop
-/** some bars of the song that go round while it plays. They stay where they are while the loop is off */
-const loop = { from: 0, to: 0, on: false };
-let turned = false, was = -1;
-const partRange = () => { const s = S().sections[U.k]; return s ? { from: g.secStart(U.k), to: g.secStart(U.k) + g.secBars(s) } : { from: 0, to: 4 }; };
-function range() {
-  const bars = g.bars();
-  if (loop.to <= loop.from || loop.from >= bars) Object.assign(loop, partRange());
-  return { from: loop.from, to: Math.min(bars, loop.to) };
-}
-A.barLoop = {
-  on: () => loop.on, range,
-  set(r) {
-    if (r) Object.assign(loop, { from: Math.max(0, Math.round(r.from * 16) / 16), to: Math.max(1, Math.round(r.to * 16)) / 16, on: true }); else loop.on = false;
-    turned = false;
-    paint();
-  },
-};
-/** once its last bar plays, the engine is told where to go on at the end of it. It does so to the sample */
-function turn() {
-  const T = M.transport;
-  if (!loop.on || !T?.playing || T.mode !== 'SONG' || U.loop) { turned = false; was = -1; return; }
-  const r = range(), bar = (T.posSteps || 0) / 16;
-  if (bar < was - 0.25 || bar < r.to - 1 || bar >= r.to) turned = false;
-  if (!turned && bar >= r.to - 1 && bar < r.to - 0.02) { turned = true; M.locate({ bar: r.from, at: r.to }); }
-  was = bar;
-}
-M.statusTo.add(turn); addEventListener('pagehide', () => M.statusTo.delete(turn)); // (a page that is hidden draws nothing, and its song goes on)
-function toggleLoop() { if (loop.on) C.exec('transport.loopOff'); else C.exec('transport.loopBars', range()); }
+/** which bars go round is the transport's (ui/os/app/bar-loop.js). The page says which part is open */
+const { range } = A.barLoop;
+A.barLoop.part = () => { const s = S().sections[U.k]; return s ? { from: g.secStart(U.k), to: g.secStart(U.k) + g.secBars(s) } : { from: 0, to: 4 }; };
+A.barLoop.held = () => !!U.loop;
+A.barLoop.told = paint;
+const toggleLoop = () => C.exec('transport.loopTurn');
 
 // ======================================================================= a head
 /** a small button of a head: M, S, a dot for recording, or a sign. on: whether it is lit, null when it does not light */
@@ -730,18 +708,18 @@ function scrub(ev) {
 }
 /** the loop: drawn by dragging, moved by its middle, made longer or shorter at its ends, and pressed to turn it on or off */
 function loopBar(preview) {
-  const r = range(), bar = h('div', { class: 'lp' + (loop.on ? ' on' : ''), 'data-k': 'loop.bar', role: 'button', tabindex: 0, 'aria-pressed': String(loop.on),
+  const r = range(), bar = h('div', { class: 'lp' + (A.barLoop.on() ? ' on' : ''), 'data-k': 'loop.bar', role: 'button', tabindex: 0, 'aria-pressed': String(A.barLoop.on()),
     'aria-label': msg('track-loop-said', { from: Math.round(r.from / own()) + 1, to: Math.round(r.to / own()) }), title: msg('track-loop-about') }, h('i', { 'data-end': 'from' }), h('i', { 'data-end': 'to' }));
   const lay = (/** @type {{ from: number, to: number }} */ q) => { bar.style.left = inBars(q.from); bar.style.width = `max(6px, ${inBars(q.to - q.from)})`; };
   lay(r);
   bar.onkeydown = e => {
-    const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], press = e.key === 'Enter' || e.key === ' ';
+    const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key] || 0, press = e.key === 'Enter' || e.key === ' ';
     if (!d && !press) return;
     e.preventDefault();
     e.stopPropagation();
     if (press) return toggleLoop();
     const u = own(), q = range(), long = q.to - q.from, from = clamp(q.from + d * u, 0, g.bars() - long);
-    Object.assign(loop, e.shiftKey ? { from: q.from, to: clamp(q.to + d * u, q.from + u, g.bars()) } : { from, to: from + long });
+    C.exec('transport.loopBars', { ...(e.shiftKey ? { from: q.from, to: clamp(q.to + d * u, q.from + u, g.bars()) } : { from, to: from + long }), on: A.barLoop.on() });
     paint();
   };
   const strip = h('div', { class: 'loops', 'data-k': 'loops', style: { width: inBars(g.bars()) }, onpointerdown: ev => {
@@ -1025,7 +1003,7 @@ function arrange(box, moving = false) {
   const sections = kept(rows, 'sections', [rest], () => partsOf(began));
   const { from, to } = range(), ticks = marksAt(ppb), flags = flagsAt(ppb, sections, small);
   const bars = moving ? view.bars : kept(rows, 'ruler',
-    [rest, small, U.k, U.next, loop.on, from, to, view.fonts], () =>
+    [rest, small, U.k, U.next, A.barLoop.on(), from, to, view.fonts], () =>
       ruler(ticks, flags, box, (/** @type {{from:number,to:number}} */ q) => {
         // Only a loop preview changes the ruler behind the song's back.
         rows.delete('ruler');
@@ -1137,7 +1115,7 @@ function arrange(box, moving = false) {
       ppb: scale, width, height: Math.max(1, length), room, high, head: headHeight,
       colors, meter, starts: began, rows: music, fit: g.fitted, beside: besideView,
       ruler: { ...marks, flags: parts, chosen: U.k, one: own(), small, tap: touch() ? 45 : 42,
-        from, to, on: loop.on }
+        from, to, on: A.barLoop.on() }
     });
   };
   // Other kinds of row still have width-dependent controls or drawings.
@@ -1173,7 +1151,6 @@ let ran = false;
 const meters = document.getElementsByClassName('lvl');
 /** the meters, and what the song moves by itself. Whether a meter has some way to fall */
 function frame() {
-  turn();
   const on = g.playing(), fresh = on && !ran, now = performance.now();
   let falling = false;
   if (fresh || lanesSeen !== M.lanesPlayed) {
@@ -1221,7 +1198,7 @@ function follow() {
 Object.assign(g, { record, recording });
 /** a line of movement under the chosen track, or away again */
 const lanes = (t = U.t) => { const el = document.querySelector(`.surface [data-k="tr${t}.lanes"]`) || document.querySelector(`.head[data-t="${t}"]`); if (el) lanesOf(el, t); };
-return { moveTrack, afresh, restOf, kept, headFrom, moved: () => carried, midiInto, midiMenu, midiTo, openInto, kits, openComps, toggleComps, isKit, hasComps, drumsOf, openKit, kitKey, padMute, padSolo, padLevel, drumLevel, chooseDrum, hand, lanes, openClip, arrange, close, rest: box => views.get(box)?.rest(), zoom, mend, headOf, frame, loop, range, toggleLoop, choose, chooseCell, openAt, openBus, openCell, records, arm, key, mute, solo, armed, meter, volume, place, addMenu };
+return { moveTrack, afresh, restOf, kept, headFrom, moved: () => carried, midiInto, midiMenu, midiTo, openInto, kits, openComps, toggleComps, isKit, hasComps, drumsOf, openKit, kitKey, padMute, padSolo, padLevel, drumLevel, chooseDrum, hand, lanes, openClip, arrange, close, rest: box => views.get(box)?.rest(), zoom, mend, headOf, frame, range, toggleLoop, choose, chooseCell, openAt, openBus, openCell, records, arm, key, mute, solo, armed, meter, volume, place, addMenu };
 };
 Object.assign(W.S88DawTracks, { arm, records, isLevel, toLevel, toUp, dbText, meterOf, peak, headWide, INK });
 })();

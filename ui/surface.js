@@ -1319,8 +1319,8 @@ document.addEventListener('keydown', e => {
   else if (act === 'track.prev' || act === 'track.next') {
     const trs = S().tracks, n = trs.length;
     if (n > 1) stop(() => {
-      const ui = g.U, next = (ui.t + (act === 'track.next' ? 1 : -1) + n) % n;
-      if (mapped()) { ui.t = next; A.U.track = next; g.paint(); } else g.TR.choose(next);
+      exec('track.step', { by: act === 'track.next' ? 1 : -1 }); const next = A.U.track;
+      if (mapped()) { g.U.t = next; g.paint(); } else g.TR.choose(next);
       KM().announce(g.nice(trs[next].name));
     });
   }

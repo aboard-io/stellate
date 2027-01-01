@@ -14,11 +14,12 @@ const KEPT = () => {
     const arr = document.querySelector(window.LOOKED), copy = arr.cloneNode(true);
     for (const e of copy.querySelectorAll('.lvl')) e.replaceChildren();
     for (const e of copy.querySelectorAll('.lvl, .head2')) e.removeAttribute('style');
+    for (const e of copy.querySelectorAll('[hidden]')) e.remove(); // (not seen)
     return { words: copy.outerHTML.replace(/></g, '>\n<').split('\n'), pictures: [...arr.querySelectorAll('canvas')].map(c => c.width && c.height ? c.toDataURL() : 'none') };
   };
   window.kept = async act => {
     await act();
-    await two(); await new Promise(done => setTimeout(done, 60)); await two();
+    await two(); await new Promise(done => setTimeout(done, 60)); while (document.querySelector('.zooming')) await two(); await two(); // (a zoom is drawn whole once it rests)
     const was = look(), rows = [...document.querySelectorAll(window.LOOKED + ' [data-t], ' + window.LOOKED + ' [data-strip]')], { g } = S88Surface.page;
     g.TR.afresh(); g.paint(); await two();
     const now = look(), i = was.words.findIndex((w, i) => w !== now.words[i]);

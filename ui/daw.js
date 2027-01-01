@@ -146,7 +146,7 @@ const play = () => {
   else if (U.loop) loopHere();
   else {
     // (with the loop on, a song that stands outside it begins at its start)
-    const r = TR.loop.on && TR.range();
+    const r = A.barLoop.on() && TR.range();
     if (r && (stopped() < r.from || stopped() >= r.to)) goBar(r.from);
     C.exec('transport.play', { on: true });
   }
@@ -261,7 +261,7 @@ const headEl = t => { const tr = S().tracks[t], c = color(t); return h('div', { 
   h('span', { class: 'keys' }, TR.mute(t, nice(tr.name), tr), TR.solo(t, nice(tr.name), tr))); };
 function removeTrack(el, t) {
   const s = S(), remove = () => act('track.remove', { t });
-  const affected = s.tracks.flatMap((tr, i) => i !== t && TR.midiInto(i) < 0 && A.inserts(tr).some(x => x.key === t && A.activeKey(s, x)) ? [i] : []);
+  const affected = C.exec('track.keyedBy', { t }).tracks.filter(i => TR.midiInto(i) < 0);
   if (!affected.length) return remove();
   menu(el, [{ head: msg('fxface-print-first') }, ...affected.map(i => ({
     label: msg('print-bounce'), off: s.tracks.length >= A.maxTracks(),

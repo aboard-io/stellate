@@ -21799,7 +21799,7 @@
   "group": "Commands",
   "number": "7.162",
   "path": "ref/cmd-song",
-  "cells": 51,
+  "cells": 52,
   "heads": [
    {
     "id": "disk-open",
@@ -21910,6 +21910,10 @@
     "text": "song.exportStop"
    },
    {
+    "id": "song-feel",
+    "text": "song.feel"
+   },
+   {
     "id": "song-import",
     "text": "song.import"
    },
@@ -21970,6 +21974,10 @@
     "text": "song.ref"
    },
    {
+    "id": "song-restore",
+    "text": "song.restore"
+   },
+   {
     "id": "song-save",
     "text": "song.save"
    },
@@ -21992,6 +22000,10 @@
    {
     "id": "song-tuning",
     "text": "song.tuning"
+   },
+   {
+    "id": "song-versions",
+    "text": "song.versions"
    },
    {
     "id": "song-zoom",
@@ -22495,7 +22507,7 @@
   "group": "Commands",
   "number": "7.168",
   "path": "ref/cmd-track",
-  "cells": 105,
+  "cells": 107,
   "heads": [
    {
     "id": "bus-add",
@@ -22746,6 +22758,10 @@
     "text": "track.instrument"
    },
    {
+    "id": "track-keyedby",
+    "text": "track.keyedBy"
+   },
+   {
     "id": "track-knob",
     "text": "track.knob"
    },
@@ -22864,6 +22880,10 @@
    {
     "id": "track-solo",
     "text": "track.solo"
+   },
+   {
+    "id": "track-step",
+    "text": "track.step"
    },
    {
     "id": "track-studio",
@@ -23059,7 +23079,7 @@
   "group": "Commands",
   "number": "7.170",
   "path": "ref/cmd-transport",
-  "cells": 50,
+  "cells": 51,
   "heads": [
    {
     "id": "follow-adopt",
@@ -23252,6 +23272,10 @@
    {
     "id": "transport-loopoff",
     "text": "transport.loopOff"
+   },
+   {
+    "id": "transport-loopturn",
+    "text": "transport.loopTurn"
    },
    {
     "id": "transport-metro",

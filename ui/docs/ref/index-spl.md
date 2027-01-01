@@ -3231,6 +3231,7 @@ This index lists every function, library function, command and block word of SPL
 - [song.edit](cmd-song.md#song-edit), Song and file commands
 - [song.export](cmd-song.md#song-export), Song and file commands
 - [song.exportStop](cmd-song.md#song-exportstop), Song and file commands
+- [song.feel](cmd-song.md#song-feel), Song and file commands
 - [song.import](cmd-song.md#song-import), Song and file commands
 - [song.init](cmd-song.md#song-init), Song and file commands
 - [song.key](cmd-song.md#song-key), Song and file commands
@@ -3246,12 +3247,14 @@ This index lists every function, library function, command and block word of SPL
 - [song.player](cmd-song.md#song-player), Song and file commands
 - [song.put](cmd-song.md#song-put), Song and file commands
 - [song.ref](cmd-song.md#song-ref), Song and file commands
+- [song.restore](cmd-song.md#song-restore), Song and file commands
 - [song.save](cmd-song.md#song-save), Song and file commands
 - [song.scale](cmd-song.md#song-scale), Song and file commands
 - [song.swell](cmd-song.md#song-swell), Song and file commands
 - [song.swing](cmd-song.md#song-swing), Song and file commands
 - [song.tapTempo](cmd-song.md#song-taptempo), Song and file commands
 - [song.tuning](cmd-song.md#song-tuning), Song and file commands
+- [song.versions](cmd-song.md#song-versions), Song and file commands
 - [song.zoom](cmd-song.md#song-zoom), Song and file commands
 - [songlength](lib-genres.md#songlength), The genres library
 - [sort](functions.md#sort), Built-in functions
@@ -3607,6 +3610,7 @@ This index lists every function, library function, command and block word of SPL
 - [track.hand](cmd-track.md#track-hand), Track, bus and zone commands
 - [track.human](cmd-track.md#track-human), Track, bus and zone commands
 - [track.instrument](cmd-track.md#track-instrument), Track, bus and zone commands
+- [track.keyedBy](cmd-track.md#track-keyedby), Track, bus and zone commands
 - [track.knob](cmd-track.md#track-knob), Track, bus and zone commands
 - [track.knobs](cmd-track.md#track-knobs), Track, bus and zone commands
 - [track.lang](cmd-track.md#track-lang), Track, bus and zone commands
@@ -3637,6 +3641,7 @@ This index lists every function, library function, command and block word of SPL
 - [track.shuffle](cmd-track.md#track-shuffle), Track, bus and zone commands
 - [track.snap](cmd-track.md#track-snap), Track, bus and zone commands
 - [track.solo](cmd-track.md#track-solo), Track, bus and zone commands
+- [track.step](cmd-track.md#track-step), Track, bus and zone commands
 - [track.studio](cmd-track.md#track-studio), Track, bus and zone commands
 - [track.tuning](cmd-track.md#track-tuning), Track, bus and zone commands
 - [track.unfreeze](cmd-track.md#track-unfreeze), Track, bus and zone commands
@@ -3672,6 +3677,7 @@ This index lists every function, library function, command and block word of SPL
 - [transport.loop](cmd-transport.md#transport-loop), Transport and performance commands
 - [transport.loopBars](cmd-transport.md#transport-loopbars), Transport and performance commands
 - [transport.loopOff](cmd-transport.md#transport-loopoff), Transport and performance commands
+- [transport.loopTurn](cmd-transport.md#transport-loopturn), Transport and performance commands
 - [transport.metro](cmd-transport.md#transport-metro), Transport and performance commands
 - [transport.play](cmd-transport.md#transport-play), Transport and performance commands
 - [transport.quant](cmd-transport.md#transport-quant), Transport and performance commands

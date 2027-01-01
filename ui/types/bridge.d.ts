@@ -270,7 +270,7 @@ interface S88Model {
 
   // scenes and perform
   launchScene(i: string | number): Promise<unknown> | undefined;
-  locate(x: number | { bar: number; preview?: SplTransition['steps'] }): Promise<unknown>;
+  locate(x: number | { bar: number; at?: number; preview?: SplTransition['steps'] }): Promise<unknown>;
   loopScene(on: boolean): Promise<unknown>;
   motion(param: number | string, points: unknown[], play?: string): Promise<unknown>;
   motionStop(param?: number | string | null): Promise<unknown>;

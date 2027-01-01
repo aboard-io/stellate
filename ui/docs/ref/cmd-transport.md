@@ -66,6 +66,7 @@ Table: Commands on this page
 | [`transport.loop`](#transport-loop) | Plays the current scene again and again. |
 | [`transport.loopBars`](#transport-loopbars) | Plays from one bar to another over and over. |
 | [`transport.loopOff`](#transport-loopoff) | Lets the song go on past the loop of bars. |
+| [`transport.loopTurn`](#transport-loopturn) | Turns the loop on or off. |
 | [`transport.metro`](#transport-metro) | Turns the metronome on or off. |
 | [`transport.play`](#transport-play) | Plays the song from the chosen section, or stops it if it is playing. |
 | [`transport.quant`](#transport-quant) | Sets how far a recorded note moves onto the steps. |
@@ -1097,7 +1098,7 @@ See also: [`transport.play`](cmd-transport.md#transport-play), [`scene.launch`](
 ## transport.loopBars
 
 ```text
-transport.loopBars from=NUMBER to=NUMBER [label=TEXT] [kind=TEXT] [section=WHOLE] [bar=WHOLE] [chord=WHOLE]
+transport.loopBars from=NUMBER to=NUMBER [on=TRUE] [label=TEXT] [kind=TEXT] [section=WHOLE] [bar=WHOLE] [chord=WHOLE]
 ```
 
 Plays from one bar to another over and over.
@@ -1108,13 +1109,14 @@ Table: Arguments of transport.loopBars
 | --- | --- | --- | --- | --- | --- |
 | `from` | number | Yes |  |  | The first bar, counted from 0. |
 | `to` | number | Yes |  |  | The bar it turns back at. It is after `from`. |
+| `on` | true or false | No |  |  | Off moves the loop and leaves it off. |
 | `label` | string | No |  |  | What to call the loop. |
 | `kind` | string | No |  |  | What is looped, such as a section or a chord. |
 | `section` | whole number | No |  |  | The section it stands for, counted from 0. |
 | `bar` | whole number | No |  |  | The bar it stands for, counted from 0. |
 | `chord` | whole number | No |  |  | The chord it stands for, counted from 0. |
 
-Errors: `transport.loopBars REFUSED` when `to` is not after `from`, or when the page has no loop of bars.
+Errors: `transport.loopBars REFUSED` when `to` is not after `from`.
 
 This command has no example here. The loop belongs to a page with a playhead, and a script has none.
 
@@ -1135,6 +1137,23 @@ Errors: `transport.loopOff REFUSED` when no bars are looping.
 This command has no example here. The loop belongs to a page with a playhead, and a script has none.
 
 See also: [`transport.loopBars`](cmd-transport.md#transport-loopbars).
+
+## transport.loopTurn
+
+```text
+transport.loopTurn
+```
+
+Turns the loop on or off. On, it takes the bars that looped last, or the section that is open.
+
+```spl alone
+transport.loopBars from=0 to=4
+transport.loopTurn
+```
+
+The song does not change.
+
+See also: [`transport.loopBars`](cmd-transport.md#transport-loopbars), [`transport.loopOff`](cmd-transport.md#transport-loopoff).
 
 ## transport.metro
 

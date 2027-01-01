@@ -2373,6 +2373,9 @@ tree-ear = Ear
 # Track > Pattern > Mangle
 tree-earlier = Earlier
 
+# Song
+tree-earlier-versions = Earlier versions
+
 # Labs > Notice
 tree-early = Early
 
@@ -2682,7 +2685,7 @@ tree-feedback-loop = Feedback loop
 # The effect Delaylab
 tree-feedback-tap = Feedback tap
 
-# Track > Pattern > Drums
+# Song
 tree-feel = Feel
 
 # Choice for tapeTable.things.#.kind
@@ -6684,6 +6687,9 @@ tree-loop-noise = Loop noise
 # Play
 tree-loop-off = Loop off
 
+# Play
+tree-loop-on-or-off = Loop on or off
+
 # Mix > Whole song
 tree-loop-reference = Loop reference
 
@@ -8075,6 +8081,9 @@ tree-open-a-page = Open a page
 
 # Labs > Synth book
 tree-open-a-record = Open a record
+
+# Song
+tree-open-an-earlier-version = Open an earlier version
 
 # Labs > Drones
 tree-open-as-a-new-song = Open as a new song
@@ -12425,6 +12434,9 @@ tree-what-goes-in = What goes in
 
 # Design > Genre > Sec
 tree-what-it-plays = What it plays
+
+# Track
+tree-what-listens-to-it = What listens to it
 
 # Track > Pattern > Note > Line
 tree-when = When

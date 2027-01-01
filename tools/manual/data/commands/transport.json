@@ -605,9 +605,10 @@
     "kind": "What is looped, such as a section or a chord.",
     "sec": "The section it stands for, counted from 0.",
     "bar": "The bar it stands for, counted from 0.",
-    "chord": "The chord it stands for, counted from 0."
+    "chord": "The chord it stands for, counted from 0.",
+    "on": "Off moves the loop and leaves it off."
    },
-   "errors": "`transport.loopBars REFUSED` when `to` is not after `from`, or when the page has no loop of bars.",
+   "errors": "`transport.loopBars REFUSED` when `to` is not after `from`.",
    "why": "The loop belongs to a page with a playhead, and a script has none.",
    "see": [
     "transport.loopOff",
@@ -636,6 +637,14 @@
    "see": [
     "transport.rec",
     "sel.quantize"
+   ]
+  },
+  "transport.loopTurn": {
+   "about": "Turns the loop on or off. On, it takes the bars that looped last, or the section that is open.",
+   "example": "transport.loopBars from=0 to=4\ntransport.loopTurn",
+   "see": [
+    "transport.loopBars",
+    "transport.loopOff"
    ]
   }
  }

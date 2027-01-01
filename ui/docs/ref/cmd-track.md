@@ -77,6 +77,7 @@ Table: Commands on this page
 | [`track.hand`](#track-hand) | Write in the other hand of the same instrument: right or left, or whichever is not in front |
 | [`track.human`](#track-human) | Sets how loosely the selected track plays: each note is a little off in time and in level. |
 | [`track.instrument`](#track-instrument) | Puts any instrument from the catalog on track `t` in one Undo step while keeping the track's notes, effects, mixer settings, sends, and automation lanes whose targets still exist. |
+| [`track.keyedBy`](#track-keyedby) | Gives the tracks with an effect that listens to this one, such as a compressor that ducks under the kick. |
 | [`track.knob`](#track-knob) | Sets a knob of the instrument on a track, when the instrument is a studio or a rack. |
 | [`track.knobs`](#track-knobs) | Sets several knobs of the instrument of a track in one step, when the instrument is a studio or a rack. |
 | [`track.lang`](#track-lang) | Sets the language of the words that the selected track sings. |
@@ -107,6 +108,7 @@ Table: Commands on this page
 | [`track.shuffle`](#track-shuffle) | Plays every second sixteenth of the selected track late. |
 | [`track.snap`](#track-snap) | Turns the scale snap of the selected track on or off. |
 | [`track.solo`](#track-solo) | Solos a track, or stops soloing it. |
+| [`track.step`](#track-step) | Selects the next track, or the one before. |
 | [`track.studio`](#track-studio) | Gives a track a studio as its instrument, such as the Drone Lab. |
 | [`track.tuning`](#track-tuning) | Gives the selected track a tuning of its own, or lets it use the tuning of the song. |
 | [`track.unfreeze`](#track-unfreeze) | Return to the original notes, clips and effects. |
@@ -1760,6 +1762,28 @@ song.tracks[0].preset: added a map
 
 See also: [`sound.put`](cmd-sound.md#sound-put), [`preset.load`](cmd-sound.md#preset-load).
 
+## track.keyedBy
+
+```text
+track.keyedBy [track=WHOLE]
+```
+
+Gives the tracks with an effect that listens to this one, such as a compressor that ducks under the kick. They change when the track goes.
+
+Table: Arguments of track.keyedBy
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | No |  |  | The track. Left out, the selected one. |
+
+```spl alone
+track.keyedBy track=0
+```
+
+The song does not change.
+
+See also: [`track.remove`](cmd-track.md#track-remove).
+
 ## track.knob
 
 ```text
@@ -2560,6 +2584,28 @@ song.tracks[1].solo: was 0, now 1
 ```
 
 See also: [`track.mute`](cmd-track.md#track-mute), [`bus.solo`](cmd-track.md#bus-solo).
+
+## track.step
+
+```text
+track.step by=WHOLE
+```
+
+Selects the next track, or the one before. After the last comes the first.
+
+Table: Arguments of track.step
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `by` | whole number | Yes |  |  | How many tracks to go by: 1 for the next, -1 for the one before. |
+
+```spl alone
+track.step by=1
+```
+
+The song does not change.
+
+See also: [`track.select`](cmd-track.md#track-select).
 
 ## track.studio
 

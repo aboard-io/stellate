@@ -871,6 +871,15 @@ declare var S88MachineArt: S88MachineArtApi | undefined;
 declare var S88MachineBuilder: S88MachineBuilderApi | undefined;
 declare var S88MachinePlate: { turns(plate: unknown, at: number): unknown; build?(s: unknown): unknown };
 declare var S88MachineBuilderPage: { make(): S88MachineBuilderPageInstance } | undefined;
+type FeelCurves = Record<string, { bar: number, val: number }[]>;
+interface S88GenreQualApi {
+  QUALITIES: { id: string, name: string, col: string, desc: string }[]; ARC_ORDER: string[];
+  makePresetCurves(name: string, bars: number): FeelCurves; cleanPoints(points: unknown[], bars: number): { bar: number, val: number }[];
+  transformSong(song: Partial<Song>, curves: FeelCurves): { tracks: Track[], scenes: Scene[], swing: number };
+}
+declare var S88GenreQual: S88GenreQualApi;
+/** the songs the page keeps by itself (ui/kept-song.js) */
+declare var S88KeptSong: { getSnapshots(): Promise<{ ts: number, name: string, song: Song }[]> };
 declare var S88MusicLabels: S88MusicLabelsApi | undefined;
 declare var S88LabStore: S88LabStoreApi;
 declare var S88Controls: S88ControlsApi | undefined;

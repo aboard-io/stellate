@@ -42,6 +42,7 @@ Table: Commands on this page
 | [`song.edit`](#song-edit) | Makes a list of changes to the song in one step. |
 | [`song.export`](#song-export) | Makes files of the song: the mix, a file for each track, the notes as MIDI or MusicXML, a floppy picture, a drawn score or a project file. |
 | [`song.exportStop`](#song-exportstop) | Gives up the export that is under way. |
+| [`song.feel`](#song-feel) | Shapes how the song feels from bar to bar, by changing its notes, swing and sounds. |
 | [`song.import`](#song-import) | Opens a MIDI or MusicXML file as a new song, or adds its parts to the song that is open. |
 | [`song.init`](#song-init) | Replaces the song with an empty one: eight tracks with no notes, at 120 beats per minute in C minor. |
 | [`song.key`](#song-key) | Sets the note that the scale and the chords start from. |
@@ -57,12 +58,14 @@ Table: Commands on this page
 | [`song.player`](#song-player) | Sets how much the players shape a song that came from a score. |
 | [`song.put`](#song-put) | Replaces the song with one written as a map: its tempo, tracks, scenes and sounds. |
 | [`song.ref`](#song-ref) | Sets the pitch that the song is tuned from. |
+| [`song.restore`](#song-restore) | Opens the song as it was at an earlier time. |
 | [`song.save`](#song-save) | Saves the song with your songs and returns its name. |
 | [`song.scale`](#song-scale) | Sets the scale of the song. |
 | [`song.swell`](#song-swell) | Makes every bar breathe: above 0 its first half goes faster and its second half slower, and below 0 the other way. |
 | [`song.swing`](#song-swing) | Plays every second step late, for a rhythm that swings. |
 | [`song.tapTempo`](#song-taptempo) | Call once on each beat. |
 | [`song.tuning`](#song-tuning) | Chooses the tuning of the whole song from the list that comes with STELLATE. |
+| [`song.versions`](#song-versions) | Gives the songs as they were earlier, the newest first, each with its time and name. |
 | [`song.zoom`](#song-zoom) | Makes the bars of the song wider or narrower. |
 | [`tempo.clear`](#tempo-clear) | Makes the tempo one all through: it takes away every point of the curve and the swell. |
 | [`tempo.here`](#tempo-here) | The tempo at a bar, or where the song is. |
@@ -812,6 +815,36 @@ This command has no example here. An export runs beside a page. A script has non
 
 See also: [`song.export`](cmd-song.md#song-export).
 
+## song.feel
+
+```text
+song.feel [shape=TEXT] [curve=TEXT] [points=LIST]
+```
+
+Shapes how the song feels from bar to bar, by changing its notes, swing and sounds. Each shape starts from the song as it was before the first, so they do not add up.
+
+Table: Arguments of song.feel
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `shape` | string | No |  |  | A whole shape: build, drop, wave, climax or flat. Flat brings the song back. |
+| `curve` | string | No |  |  | One curve instead: energy, complexity, tension, groove, space or warmth. |
+| `points` | list | No |  |  | The curve's points, each with a bar and a val from 0 to 1. A val of 0.5 is as written. |
+
+```spl alone
+song.feel shape="build"
+```
+
+```result
+song.swing: was 50, now 56
+song.tracks[0].patch.res: was 10, now 11
+song.tracks[0].patch.drive: was 0, now 4
+song.tracks[0].patch.cutoff: added 91
+and 21 more changes
+```
+
+See also: [`song.swing`](cmd-song.md#song-swing).
+
 ## song.import
 
 ```text
@@ -1225,6 +1258,26 @@ song.ref: added {"n":69,"hz":415}
 
 See also: [`tuning.write`](cmd-track.md#tuning-write), [`song.tuning`](cmd-song.md#song-tuning), [Tunings and scales](../tunings.md).
 
+## song.restore
+
+```text
+song.restore ts=NUMBER
+```
+
+Opens the song as it was at an earlier time. Undo brings back the one that was open.
+
+Table: Arguments of song.restore
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `ts` | number | Yes |  |  | The time, as `song.versions` gives it. |
+
+Needs: the page, which keeps them.
+
+This command has no example here. It needs versions that the page kept earlier.
+
+See also: [`song.versions`](cmd-song.md#song-versions).
+
 ## song.save
 
 ```text
@@ -1364,6 +1417,20 @@ song.tuning: added a map
 ```
 
 See also: [`tuning.set`](cmd-track.md#tuning-set), [`tuning.import`](cmd-track.md#tuning-import), [Tunings and scales](../tunings.md).
+
+## song.versions
+
+```text
+song.versions
+```
+
+Gives the songs as they were earlier, the newest first, each with its time and name. The app keeps them by itself.
+
+Needs: the page, which keeps them.
+
+This command has no example here. It needs versions that the page kept earlier.
+
+See also: [`song.restore`](cmd-song.md#song-restore).
 
 ## song.zoom
 
