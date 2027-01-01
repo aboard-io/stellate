@@ -1,6 +1,6 @@
 /* The studio's page (ui/surface.js): what stands in the regions that Zoom Atlas lays out. The controls are kit/plain.css. */
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none }
-body { background: #f4f3ee }
+body.pl { background: #f4f3ee } /* (the color of the bar, which a phone shows under its clock) */
 :root { --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px) } /* (a phone's notch and its home bar) */
 #daw { position: fixed; inset: var(--safe-t) 0 var(--safe-b); touch-action: manipulation; user-select: none; -webkit-user-select: none; display: block }
 /* (the editors scroll by themselves) */

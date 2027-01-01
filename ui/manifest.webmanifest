@@ -8,8 +8,8 @@
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],
   "orientation": "any",
-  "theme_color": "#e4e7e7",
-  "background_color": "#e4e7e7",
+  "theme_color": "#f4f3ee",
+  "background_color": "#f4f3ee",
   "categories": ["music", "entertainment"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

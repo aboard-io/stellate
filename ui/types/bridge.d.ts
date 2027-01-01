@@ -114,6 +114,8 @@ interface S88Model {
   monitorSong?: () => Song | null;
   replaceAtBar: boolean;
   openPerformance(): void;
+  /** What the page has not told the app yet, told now: the app is about to close */
+  tellHost(): void;
   replaceSoon(): void;
   /** the whole song sent again, as to an engine that has nothing (after a revive) */
   resendSong(): void;

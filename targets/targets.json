@@ -38,6 +38,24 @@
       "out": "dist/pages",
       "checks": []
     },
+    "mac": {
+      "name": "Mac app",
+      "does": "The whole of Stellate in a window of its own, with the engine built for the Mac, and a disk image",
+      "face": "full page",
+      "needs": ["ui/s88engine.js", "ui/s88engine.wasm"],
+      "build": "tools/targets/mac.mjs",
+      "out": "dist/mac",
+      "checks": []
+    },
+    "ios": {
+      "name": "iPhone and iPad app",
+      "does": "The same for an iPhone or iPad, built for the simulator",
+      "face": "full page",
+      "needs": ["ui/s88engine.js", "ui/s88engine.wasm"],
+      "build": "tools/targets/ios.mjs",
+      "out": "dist/ios",
+      "checks": []
+    },
     "plugins": {
       "name": "Mac plug-ins",
       "does": "Every plug-in in plugins/catalog.json as CLAP, VST3, Audio Unit and app, with one installer",

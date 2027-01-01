@@ -25,12 +25,37 @@ There are four faces to choose from:
 | Target | Face | Graph runs in | Host | What exists |
 | --- | --- | --- | --- | --- |
 | **Web** | Full page | The browser | Web Audio, Web MIDI | Live. Installs and works offline |
-| **Mac app** | Full page | The app's web view | To be written | None. The old one was removed on 1 January 2027 |
-| **iOS app** | Full page, one instrument | Web view | To be written | The web app, on the home screen ([IPHONE.md](IPHONE.md)). No app of its own |
+| **Mac app** | Full page | The app's web view | `src/app`: Core Audio, Core MIDI, files | `node tools/build.mjs mac`. Signed for this Mac only. See [the apps](#the-mac-and-iphone-apps) |
+| **iOS app** | Full page | Web view | The same | `node tools/build.mjs ios`, for the simulator. On a phone through Xcode ([IPHONE.md](IPHONE.md)) |
 | **Plug-ins** | One instrument or effect | Its own page | The music program | Native CLAP, VST3, Audio Unit and standalone builds in testing. See [the plug-in builds](#plug-ins). |
 | **Whole-studio plug-in** | Full page | Web view | The music program | None. It was the same program as the old Mac app |
 | **Text** | Text | Node | Files, and audio out | `tests/headless.js` starts in 0.6 s. No program to install |
 | **Portable controller** | Controls | A small JavaScript engine | Schwung, unofficial | Silverfish as a module (`node tools/build.mjs portable`), tried in a stand-in host on a Mac. Not yet compiled for a the controller, or run on one ([CONTROLS.md](CONTROLS.md)) |
+
+### The Mac and iPhone apps
+
+Both are the page in a web view with the engine built for the machine under it. The host is ours, in `src/app`, and uses only what Apple supplies.
+
+| File | What is in it |
+| --- | --- |
+| `App.h`, `App.cpp` | The engine, the calls of the page, songs and presets on the disk, and the work kept between runs. Nothing of Apple's |
+| `Shell.mm` | The web view, the page's files and the two-way talk with it |
+| `Sound.mm` | The sound output, the microphone and MIDI. `Input.h` keeps a microphone with its own clock in step |
+| `Mac.mm`, `Phone.mm` | The window or the screen, the menus and the file dialogs |
+
+- **The talk** is the native protocol at the top of `ui/bridge.js`: `s88invoke` and `s88complete` for a call, `s88status` thirty times a second.
+- **The work** is kept every ten seconds if it has changed, and again when the app closes or goes to the background. It is in `Application Support/Stellate/Work`: `work.json`, and a file for each recording and sample. Work that cannot be read is put aside, never written over.
+- **Songs, presets and exports** are in `Music/Stellate` on a Mac. On a phone they are in the Files app, under On My iPhone.
+- **MIDI.** Every keyboard plays the app. What the tracks send goes to every MIDI device, and other apps see a port named Stellate. A port cannot be sent to one device alone yet.
+- **The microphone** opens when something is recorded, and the system asks the first time.
+
+Plug-ins cannot be opened inside the apps.
+
+`node tools/build.mjs mac` makes `Stellate.app` and `Stellate.dmg` in `dist/mac`, for both kinds of Mac. It signs them as the plug-ins are signed, so without the certificates other Macs refuse them. The checks are `s88app` (ctest, no window) and `tests/app.mjs`, which opens the app twice:
+
+    cmake -S . -B build/app -G Ninja -DCMAKE_BUILD_TYPE=Release -DS88_APP=ON -DS88_APP_TEST=ON -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0
+    cmake --build build/app --target s88app StellatePages
+    build/app/s88app ui && node tests/app.mjs
 
 ### Plug-ins
 
@@ -186,9 +211,9 @@ Signing and publishing are separate commands, never part of a build.
 3. **Text.** A `stellate` command: a prompt, run a script, render a song to a file, play it. It is the smallest whole target, so it proves the contract.
 4. **Memory.** A song takes 420 to 690 MB now, mostly before a note is played. Load only the sounds a song uses. iOS and the controller both need it.
 5. **Mac plug-ins.** Finish Audio Unit, editor and standalone validation before distribution.
-6. **Mac app.**
+6. **Mac app.** Done, but for signing it for other people's Macs and choosing devices inside the app.
 7. **The controls face, on the screen.** Set the number of knobs and pads and play it. Then a MIDI controller, then the controller.
-8. **iOS app, then its AUv3.**
+8. **iOS app, then its AUv3.** The app runs in the simulator. Next, a phone.
 9. **Windows plug-ins.**
 
 Steps 3, 4 and 5 can run at the same time once 2 is done. Step 7 waits for the command tree and its order of importance.

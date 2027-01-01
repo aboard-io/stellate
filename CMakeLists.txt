@@ -192,6 +192,13 @@ else()
   target_compile_options(s88_engine PUBLIC -ffp-contract=off)
 endif()
 
+# the Mac and iPhone apps (src/app): a phone's build is the app alone, without the tests
+option(S88_APP "Build the Mac or iPhone app" OFF)
+if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+  include(src/app/app.cmake)
+  return()
+endif()
+
 # the tests keep whole engines on the stack, and an engine of 32 tracks is larger than a Mac's 8 MB (the app's are on the heap)
 if(APPLE AND NOT CMAKE_CROSSCOMPILING)
   add_link_options("$<$<STREQUAL:$<TARGET_PROPERTY:TYPE>,EXECUTABLE>:-Wl,-stack_size,0x4000000>") # (a plug-in is a bundle, which has no stack of its own)
@@ -978,6 +985,8 @@ add_test(NAME s88_hw_silicon COMMAND s88_hw_silicon WORKING_DIRECTORY ${CMAKE_BI
 if(S88_MAC_VSTS)
   include(plugins/plugins.cmake)
 endif()
+
+include(src/app/app.cmake)
 
 # The instrument for the portable controller (tools/portable/)
 option(S88_PORTABLE "Build the portable controller module and its stand-in host" OFF)

@@ -141,7 +141,7 @@
 //   audioEdit(id, op, from, to, {gain, effect, track, at}) -> the new take's id (-1 refused)    audioClipboard() -> frames
 //   audioRecord(t, inBar, outBar (-1: STOP), countBars) -> bool   audioRecStop()   audioGc(ids kept) -> how many went
 //   audioNext(id) -> the id the next take gets, at least that (each browser tab numbers its own takes)
-//   audioInput(on) -> bool             (the browser's microphone into the worklet; the plugin's input is the host's)
+//   audioInput(on) -> bool             (the microphone into the engine: false when there is none, or the person says no)
 // THE LOOPER (docs/STELLATE88.md section 60): four loops on the transport, recorded from the input
 //   loop(k, act) -> bool   act: REC PLAY DUB STOP CYCLE (the footswitch) UNDO REDO CLEAR HALF DOUBLE REVERSE
 //   loopCapture(mask) -> arm the selected empty track loops together
@@ -659,6 +659,8 @@ function pageSoon() {
   if (pageTimer) clearTimeout(pageTimer); else pageSince = performance.now();
   pageTimer = setTimeout(tellPage, Math.max(0, Math.min(400, pageSince + 3000 - performance.now())));
 }
+/** An app is about to close: it gets what the page has not told it yet */
+M.tellHost = () => { M.flush(); tellPage(); };
 /** the song that the host kept with GOT, the engine's: the page's own, with what the engine has done since; or null
  * @param {any} got @returns {Promise<any>} */
 async function pagesOwn(got) {
@@ -1165,7 +1167,7 @@ onEvent('s88status', raw => onStatus(raw));
 //   M.takes      [{id, kind, name, frames, bytes, rate, bpm, used, loaded}], refreshed when the store changes
 //   M.audioPeaks(id, from, to, cols) -> [lo, hi, ...]; M.audioEdit(id, op, from, to, opts) -> the new take's id (-1)
 //   M.audioImport(b64, name) -> id (-1); M.audioRecord(t, inBar, outBar, countBars); M.audioRecStop()
-//   M.audioInput(on): the browser's microphone (the plugin's input is the host's); M.audioGc(ids)
+//   M.audioInput(on): the microphone; M.audioGc(ids)
 //   M.audioOut(ids) -> [{id, kind, name, bpm, pts, dims, pcm}] (a song file's); M.audioIn(list) -> {old id: new id}
 M.audioRec = { state: 0, track: -1, in: 0, frames: 0, input: 0, armed: false, media: -1 };
 M.takes = [];
@@ -1183,7 +1185,7 @@ M.audioRecord = async (t, inBar, outBar, count) => {
   return call('audioRecord', t, inBar, outBar ?? -1, count ?? 1);
 };
 M.audioRecStop = () => call('audioRecStop');
-M.audioInput = (on, device) => web ? call('audioInput', !!on, device) : Promise.resolve(true);
+M.audioInput = (on, device) => call('audioInput', !!on, device);
 
 // One browser stream. A saved IN is a routing choice, never permission.
 // A view can leave while permission is pending. A recorder takes over from

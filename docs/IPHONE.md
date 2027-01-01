@@ -97,4 +97,7 @@ covers installation and offline use. The
 - `ui/manifest.webmanifest`, `ui/sw.js`, the tags at the top of `ui/index.html`: the web app.
   `tools/build.mjs web` makes the deployable folder (the service worker's file list and version);
   `.github/workflows/pages.yml` publishes it (by hand only).
+- `node tools/build.mjs ios` builds the app itself for the simulator ([the apps](TARGETS.md#the-mac-and-iphone-apps)).
+  For a phone, run it once, open `build/ios/emuvst.xcodeproj`, choose your team under **Signing & Capabilities** of
+  the target Stellate, pick the phone and press Run.
 - `tools/make_app_icons.mjs` draws every icon (web, iOS) from `tools/icons/app.mjs`. `--check` tells if they are stale.

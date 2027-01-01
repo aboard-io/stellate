@@ -4,7 +4,7 @@ For people who change the code. It says where things are, what happens between a
 
 ## One interface, and the commands behind it
 
-There is one page, `ui/index.html`. It runs in the browser, in the plug-in and in the iPhone app. It has two views: **Song** is an ordinary DAW, and **Map** is everything there is on one plane to zoom into ([SURFACE.md](SURFACE.md)).
+There is one page, `ui/index.html`. It runs in the browser, in the Mac app and in the iPhone app. It has two views: **Song** is an ordinary DAW, and **Map** is everything there is on one plane to zoom into ([SURFACE.md](SURFACE.md)).
 
 | | The page | The hidden page |
 | --- | --- | --- |
