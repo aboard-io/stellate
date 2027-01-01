@@ -142,6 +142,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "noteOff" || cmd == "liveNoteOff") { command({ cmd == "noteOff" ? C::NoteOff : C::LiveNoteOff, I(0), I(1, 60), I(2, 64) }); return true; } // (2: the release velocity)
     if (cmd == "keyIn") { command({ C::KeyIn, I(0), I(1, 60), I(2, 100), I(3, 64) }); return true; } // (the screen's keys through the KEY ZONES: t, key, velocity (0 up), release velocity)
     if (cmd == "queuePattern") { command({ C::Queue, I(0), I(1) }); return true; }
+    if (cmd == "handOn") { command({ C::HandOn, I(0, -1) }); return true; }
     if (cmd == "say") { command({ C::Say, I(0) }); return true; }
     if (cmd == "transport") {
         const Json& o = a[0];

@@ -80,6 +80,7 @@ function mount(el, host, opts = {}) {
     if (b.slot < 0) return;
     const path = ['tracks', b.t, 'inserts', b.slot];
     const sent = Object.entries(values).map(([k, v]) => k === 'on' ? [[...path, 'on'], v] : [[...path, 'p', KNOBS[k]], v]);
+    if (values.live || values.onward) M.call?.('handOn', b.t)?.catch?.(() => {}); // (a song opened and not played yet keeps its effects hushed)
     M.call?.('setValues', sent)?.catch?.(() => {});
   }
   let going = false, since = 0, touching = false, erasing = false;

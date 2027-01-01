@@ -171,10 +171,10 @@ const rehearseNew = () => { if (rehearsal && M.song && M.songForEngine && rehear
 
 // Where the browser keeps too little sound ready the engine runs in a Worker, ahead of it (ui/sound-ahead.js): as far ahead as the
 // Buffer setting says while a song only plays, and close by while a hand plays, something is recorded or a clock is followed.
-const HANDS = /^(noteOn|noteOff|liveNoteOn|liveNoteOff|keyIn|pitchBend|fourthTouch|restOn)$/, HAND_RESTS = 10000; // (ms after the last note)
+const HANDS = /^(noteOn|noteOff|liveNoteOn|liveNoteOff|keyIn|pitchBend|fourthTouch|handOn|restOn)$/, HAND_RESTS = 10000; // (ms after the last note)
 let handAt = -Infinity;
 /** what the engine is, in the order it is loaded. (A changed file needs a new tag: tools/cache_tags.mjs) @type {[string, ...string[]]} */
-const ENGINE = ['s88engine.js?v=1228', 'clockin.js?3', 'status.js?1', 'worklet.js?35'];
+const ENGINE = ['s88engine.js?v=1229', 'clockin.js?3', 'status.js?1', 'worklet.js?35'];
 // Pass the same query to workers so their imports match the compiled module.
 const engineTag = ENGINE[0].slice(ENGINE[0].indexOf('?'));
 const engineWasm = 's88engine.wasm' + engineTag;
