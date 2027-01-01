@@ -111,7 +111,7 @@
       "tests/browser/video-synth.mjs", "docs/VIDEO-SYNTH.md", "docs/VIDEO.md", "docs/VIDEOLAB.md", "tests/video-lab.test.mjs", "tests/video-light*.mjs", "tests/video-studio.test.mjs", "tests/video-player.test.mjs", "tests/video-room.test.mjs", "tests/video-crane.test.mjs", "tests/video-legacy.test.mjs",
       "ui/sw.js", "ui/manifest*", "ui/_headers",
       "ui/spl/studios/**", "ui/spl/panels/**", "ui/spl/pictures/**",
-      "ui/transitions/**",  "ui/photos/**", "src/app/**", "tests/s88app.cpp", "tests/app.mjs", "src/vse88/**",
+      "ui/transitions/**",  "ui/photos/**", "src/app/**", "tests/s88app.cpp", "tests/app.mjs", "tests/app-update.mjs", "src/vse88/**",
       "docs/STUDIO*", "docs/PICTURES.md", "tests/daw/**", "tests/daw-devices.test.mjs", "tests/lab-dom.mjs", "tests/browser/**",
       "tests/studio*", "tests/views-*.test.mjs", "tests/sub-lines*", "tests/clip*", "tests/cells*", "tests/export*",
       "ui/os/export/**", "ui/keymaps.js", "ui/locales/**", "tests/i18n*",

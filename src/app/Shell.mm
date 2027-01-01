@@ -224,6 +224,13 @@ static std::vector<float> decode(const Bytes &file, NSString *name, int most, in
         dispatch_async(dispatch_get_main_queue(), ^{ [self->_sound listen:on done:^(BOOL is) { [self answer:call with:is ? "true" : "false"]; }]; });
         return;
     }
+#if !TARGET_OS_IPHONE
+    if (cmd == "io.devices" || cmd == "io.configure") {
+        const Json want = cmd == "io.configure" ? args[0] : Json();
+        dispatch_async(dispatch_get_main_queue(), ^{ [self device:want id:call]; });
+        return;
+    }
+#endif
     if (cmd == "keyFocus") { [self answer:call with:"true"]; return; } // (the keys are always the page's here)
     if (cmd == "sungFind" || cmd == "importSample" || cmd == "audioImport") {
         const std::string what = cmd;
@@ -235,6 +242,43 @@ static std::vector<float> decode(const Bytes &file, NSString *name, int most, in
     const Json r = app->call(cmd, args, handled);
     [self answer:call with:handled ? r.dump() : ""];
 }
+
+#if !TARGET_OS_IPHONE
+/// What the page asks of the sound device, {output, sampleRate, bufferSize}, and what there is
+- (void)device:(const Json &)want id:(NSNumber *)call {
+    Json o = Json::object();
+    NSError *e = nil;
+    if (want["output"].isString()) e = [_sound setDevice:text(want["output"].str()) input:NO];
+    if (!e && want["bufferSize"].isNumber()) _sound.buffer = want["bufferSize"].integer(512);
+    const bool later = !e && want["sampleRate"].isNumber() && want["sampleRate"].num() != _sound.rate;
+    if (later) _sound.rate = want["sampleRate"].num();
+    o.set("ok", !e);
+    if (e) o.set("error", e.localizedDescription.UTF8String);
+    for (const bool in : { false, true }) {
+        Json all = Json::array();
+        for (NSDictionary *d in [_sound devices:in]) {
+            if (![d[@"id"] length]) continue; // (the page has a name for the system's)
+            Json x = Json::object();
+            x.set("id", [d[@"id"] UTF8String]);
+            x.set("name", [d[@"name"] UTF8String]);
+            all.push(std::move(x));
+        }
+        o.set(in ? "inputs" : "outputs", std::move(all));
+    }
+    Json rates = Json::array(), sizes = Json::array(), now = Json::object();
+    for (NSNumber *r in _sound.rates) rates.push(r.doubleValue);
+    for (NSNumber *b in _sound.buffers) sizes.push(b.intValue);
+    o.set("sampleRates", std::move(rates));
+    o.set("bufferSizes", std::move(sizes));
+    now.set("output", [_sound device:NO].UTF8String);
+    now.set("sampleRate", _sound.rate);
+    now.set("bufferSize", _sound.buffer);
+    o.set("config", std::move(now));
+    const std::string json = o.dump();
+    // (a device takes a moment to have another rate, and the page asks what it is when it has this answer)
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, later ? NSEC_PER_SEC / 2 : 0), dispatch_get_main_queue(), ^{ [self answer:call with:json]; });
+}
+#endif
 
 - (void)slow:(const std::string &)cmd args:(const Json &)a id:(NSNumber *)call {
     if (cmd == "sungFind") {

@@ -42,20 +42,37 @@ Both are the page in a web view with the engine built for the machine under it. 
 | `Shell.mm` | The web view, the page's files and the two-way talk with it |
 | `Sound.mm` | The sound output, the microphone and MIDI. `Input.h` keeps a microphone with its own clock in step |
 | `Mac.mm`, `Phone.mm` | The window or the screen, the menus and the file dialogs |
+| `Settings.mm` | The Mac's Settings window: General, Sound and MIDI |
+| `Update.mm` | The Mac app's updates, from GitHub |
 
 - **The talk** is the native protocol at the top of `ui/bridge.js`: `s88invoke` and `s88complete` for a call, `s88status` thirty times a second.
 - **The work** is kept every ten seconds if it has changed, and again when the app closes or goes to the background. It is in `Application Support/Stellate/Work`: `work.json`, and a file for each recording and sample. Work that cannot be read is put aside, never written over.
 - **Songs, presets and exports** are in `Music/Stellate` on a Mac. On a phone they are in the Files app, under On My iPhone.
-- **MIDI.** Every keyboard plays the app. What the tracks send goes to every MIDI device, and other apps see a port named Stellate. A port cannot be sent to one device alone yet.
+- **MIDI.** Every keyboard plays the app. What the tracks send goes to every MIDI device, and other apps see a port named Stellate. On a Mac, Settings turns each device on or off. A track cannot send to one device alone yet.
+- **Settings** (⌘,) on a Mac has the output, the microphone, the sample rate, the buffer, the MIDI devices and the updates. The page's **Inputs and outputs** room shows and sets the same output, rate and buffer. A device that was chosen and is unplugged is used again when it is back.
 - **The microphone** opens when something is recorded, and the system asks the first time.
 
 Plug-ins cannot be opened inside the apps.
 
-`node tools/build.mjs mac` makes `Stellate.app` and `Stellate.dmg` in `dist/mac`, for both kinds of Mac. It signs them as the plug-ins are signed, so without the certificates other Macs refuse them. The checks are `s88app` (ctest, no window) and `tests/app.mjs`, which opens the app twice:
+#### Updates of the Mac app
+
+The app looks at the repository's releases when it opens and once a day, unless **Update Stellate automatically** is off in Settings. It gets a newer one in the background, and puts it in its own place when it closes. **Restart to Update** in the Stellate menu does it at once. By itself it does not download over a telephone's connection. GitHub sees the request, and nothing else is sent.
+
+A release counts if its tag is `mac-vX.Y.Z`, above the app's version, and it is not a draft or a pre-release. Its `Stellate.zip` must have the size and SHA-256 that GitHub gives for it, and hold a Stellate of that version, signed with a Developer ID. An app that is signed takes only what the same team signed. If any of this is wrong, nothing is changed and Settings says why.
+
+To make a release:
+
+1. Put the new version in `targets/targets.json`. The plug-ins have the same one.
+2. Commit it, and push it to `main`.
+3. Tag that commit and push the tag: `git tag mac-v0.2.0`, then `git push origin mac-v0.2.0`.
+
+`.github/workflows/mac-app.yml` then builds, signs and publishes it. It stops before it builds if the tag and the version differ, if the commit is not on `main`, or if one of the five signing secrets is missing.
+
+`node tools/build.mjs mac` makes `Stellate.app`, `Stellate.dmg` and `Stellate.zip` in `dist/mac`, for both kinds of Mac. It signs them as the plug-ins are signed, so without the certificates other Macs refuse them. The checks are `s88app` (ctest, no window), `tests/app.mjs`, which opens the app twice, and `tests/app-update.mjs`, which updates it from releases of its own:
 
     cmake -S . -B build/app -G Ninja -DCMAKE_BUILD_TYPE=Release -DS88_APP=ON -DS88_APP_TEST=ON -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0
     cmake --build build/app --target s88app StellatePages
-    build/app/s88app ui && node tests/app.mjs
+    build/app/s88app ui && node tests/app.mjs && node tests/app-update.mjs
 
 ### Plug-ins
 
@@ -211,7 +228,7 @@ Signing and publishing are separate commands, never part of a build.
 3. **Text.** A `stellate` command: a prompt, run a script, render a song to a file, play it. It is the smallest whole target, so it proves the contract.
 4. **Memory.** A song takes 420 to 690 MB now, mostly before a note is played. Load only the sounds a song uses. iOS and the controller both need it.
 5. **Mac plug-ins.** Finish Audio Unit, editor and standalone validation before distribution.
-6. **Mac app.** Done, but for signing it for other people's Macs and choosing devices inside the app.
+6. **Mac app.** Done, but for signing it for other people's Macs.
 7. **The controls face, on the screen.** Set the number of knobs and pads and play it. Then a MIDI controller, then the controller.
 8. **iOS app, then its AUv3.** The app runs in the simulator. Next, a phone.
 9. **Windows plug-ins.**

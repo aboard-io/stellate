@@ -1,5 +1,5 @@
 // The Mac app (src/app): the engine, the page and a window, for both kinds of Mac.
-//   node tools/build.mjs mac            into dist/mac: Stellate.app, and Stellate.dmg to give away
+//   node tools/build.mjs mac            into dist/mac: Stellate.app, Stellate.dmg to give away, and Stellate.zip for a release
 //   S88_ARCHS=arm64 node tools/build.mjs mac       for this kind of Mac alone, which is twice as quick
 // It is signed as tools/mac-sign.mjs says: ad hoc, unless this Mac has the certificates.
 import fs from 'node:fs';
@@ -27,6 +27,10 @@ export async function build({ root, out }) {
   const app = path.join(out, 'Stellate.app'), disk = path.join(out, 'Stellate.dmg');
   go('ditto', ['--noextattr', '--norsrc', path.join(dir, 'Stellate.app'), app]);
   sig.bundle(app, path.join(root, 'src/app/Mac.entitlements'));
+  // the zip, which the apps that people have put in their own place (src/app/Update.mm). What Apple says of the app is fastened to it first
+  const zip = path.join(out, 'Stellate.zip'), pack = () => go('ditto', ['-c', '-k', '--keepParent', app, zip]);
+  pack();
+  if (sig.notary) { sig.notarize(zip, [app]); sig.assess(app); fs.rmSync(zip); pack(); }
   // the disk image: the app, and a way to put it where apps go
   const tray = path.join(dir, 'tray');
   fs.rmSync(tray, { recursive: true, force: true });
@@ -34,6 +38,7 @@ export async function build({ root, out }) {
   go('ditto', [app, path.join(tray, 'Stellate.app')]);
   fs.symlinkSync('/Applications', path.join(tray, 'Applications'));
   go('hdiutil', ['create', '-quiet', '-ov', '-fs', 'HFS+', '-format', 'UDZO', '-volname', 'Stellate', '-srcfolder', tray, disk]);
-  if (sig.real) { sig.sign(disk); sig.notarize(disk); }
+  if (sig.real) sig.sign(disk);
+  if (sig.notary) { sig.notarize(disk); sig.assess(disk); }
   return { version: sig.word };
 }

@@ -7,6 +7,7 @@
 #import <TargetConditionals.h>
 #include "Input.h"
 #include <mach/mach_time.h>
+#include <os/lock.h>
 
 using s88::app::App;
 using s88::app::Timed;
@@ -85,26 +86,80 @@ OSStatus render(void *ctx, AudioUnitRenderActionFlags *flags, const AudioTimeSta
 }
 } // namespace
 
+#if !TARGET_OS_IPHONE
+static UInt32 number(AudioObjectID o, AudioObjectPropertySelector what, AudioObjectPropertyScope scope) {
+    const AudioObjectPropertyAddress a { what, scope, kAudioObjectPropertyElementMain };
+    UInt32 x = 0, size = sizeof x;
+    return AudioObjectGetPropertyData(o, &a, 0, nullptr, &size, &x) == noErr ? x : 0;
+}
+static double late(AudioObjectID device, AudioObjectPropertyScope scope) { // in frames
+    return double(number(device, kAudioDevicePropertyLatency, scope)) + number(device, kAudioDevicePropertySafetyOffset, scope) +
+        number(device, kAudioDevicePropertyBufferFrameSize, scope);
+}
+static NSString *words(AudioObjectID o, AudioObjectPropertySelector what) {
+    const AudioObjectPropertyAddress a { what, kAudioObjectPropertyScopeGlobal, kAudioObjectPropertyElementMain };
+    CFStringRef s = nullptr;
+    UInt32 size = sizeof s;
+    return AudioObjectGetPropertyData(o, &a, 0, nullptr, &size, &s) == noErr && s ? CFBridgingRelease(s) : @"";
+}
+template <class T> static std::vector<T> listOf(AudioObjectID o, AudioObjectPropertySelector what, AudioObjectPropertyScope scope = kAudioObjectPropertyScopeGlobal) {
+    const AudioObjectPropertyAddress a { what, scope, kAudioObjectPropertyElementMain };
+    UInt32 size = 0;
+    if (AudioObjectGetPropertyDataSize(o, &a, 0, nullptr, &size) != noErr) return {};
+    std::vector<T> x(size / sizeof(T));
+    if (x.empty() || AudioObjectGetPropertyData(o, &a, 0, nullptr, &size, x.data()) != noErr) return {};
+    x.resize(size / sizeof(T));
+    return x;
+}
+static AudioObjectID systems(BOOL input) {
+    return number(kAudioObjectSystemObject, input ? kAudioHardwarePropertyDefaultInputDevice : kAudioHardwarePropertyDefaultOutputDevice, kAudioObjectPropertyScopeGlobal);
+}
+static AudioObjectPropertyScope side(BOOL input) { return input ? kAudioObjectPropertyScopeInput : kAudioObjectPropertyScopeOutput; }
+/// The device with this id that is there now, or 0
+static AudioObjectID deviceOf(NSString *uid) {
+    if (uid.length) for (const auto d : listOf<AudioObjectID>(kAudioObjectSystemObject, kAudioHardwarePropertyDevices))
+        if ([words(d, kAudioDevicePropertyDeviceUID) isEqual:uid]) return d;
+    return 0;
+}
+#endif
+
+static BOOL isDevice(MIDIEndpointRef e) {
+    MIDIEntityRef entity = 0;
+    return MIDIEndpointGetEntity(e, &entity) == noErr && entity;
+}
+
 @implementation S88Sound {
     Wire wire;
     MIDIClientRef client;
     MIDIPortRef in, out;
     MIDIEndpointRef source, destination;
     std::atomic<bool> closing;
+    os_unfair_lock guard;
+    std::vector<MIDIEndpointRef> outs; // (guarded: where the notes go)
     NSThread *sender;
     BOOL wants, listening, letGo;
+#if !TARGET_OS_IPHONE
+    AudioObjectID picked, ear; // the chosen output that plays (0: the system's), and the microphone that is open
+#endif
 }
 
 - (instancetype)initWithApp:(App *)app {
     if (!(self = [super init])) return nil;
     wire.app = app;
     wire.sent = dispatch_semaphore_create(0);
+    guard = OS_UNFAIR_LOCK_INIT;
     [self openMidi];
 #if TARGET_OS_IPHONE
     NSNotificationCenter *n = NSNotificationCenter.defaultCenter;
     [n addObserver:self selector:@selector(interrupted:) name:AVAudioSessionInterruptionNotification object:nil];
     [n addObserver:self selector:@selector(routed:) name:AVAudioSessionRouteChangeNotification object:nil];
     [n addObserver:self selector:@selector(again) name:AVAudioSessionMediaServicesWereResetNotification object:nil];
+#else
+    __weak S88Sound *me = self;
+    for (const auto what : { kAudioHardwarePropertyDevices, kAudioHardwarePropertyDefaultOutputDevice, kAudioHardwarePropertyDefaultInputDevice }) {
+        const AudioObjectPropertyAddress a { what, kAudioObjectPropertyScopeGlobal, kAudioObjectPropertyElementMain };
+        AudioObjectAddPropertyListenerBlock(kAudioObjectSystemObject, &a, dispatch_get_main_queue(), ^(UInt32, const AudioObjectPropertyAddress *) { [me plugged]; });
+    }
 #endif
     return self;
 }
@@ -143,7 +198,9 @@ static NSError *why(OSStatus s, NSString *what) {
     AudioComponentDescription d { kAudioUnitType_Output, kAudioUnitSubType_RemoteIO, kAudioUnitManufacturer_Apple, 0, 0 };
 #else
     const bool input = listening && [self openMic];
-    AudioComponentDescription d { kAudioUnitType_Output, kAudioUnitSubType_DefaultOutput, kAudioUnitManufacturer_Apple, 0, 0 };
+    // (the default output follows the system's choice by itself; a chosen device needs the other kind of unit)
+    AudioObjectID chosen = deviceOf([self device:NO]);
+    AudioComponentDescription d { kAudioUnitType_Output, chosen ? kAudioUnitSubType_HALOutput : kAudioUnitSubType_DefaultOutput, kAudioUnitManufacturer_Apple, 0, 0 };
 #endif
     AudioUnit u = nullptr;
     AudioComponent c = AudioComponentFindNext(nullptr, &d);
@@ -154,6 +211,9 @@ static NSError *why(OSStatus s, NSString *what) {
     if (input) AudioUnitSetProperty(u, kAudioOutputUnitProperty_EnableIO, kAudioUnitScope_Input, 1, &on, sizeof on);
 #else
     (void)on;
+    picked = chosen;
+    if (chosen) e = AudioUnitSetProperty(u, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0, &chosen, sizeof chosen);
+    if (e != noErr) { AudioComponentInstanceDispose(u); return why(e, @"The sound output cannot be used"); }
     AudioStreamBasicDescription now {};
     UInt32 size = sizeof now;
     if (AudioUnitGetProperty(u, kAudioUnitProperty_StreamFormat, kAudioUnitScope_Output, 0, &now, &size) == noErr && now.mSampleRate > 0) rate = now.mSampleRate;
@@ -185,7 +245,11 @@ static NSError *why(OSStatus s, NSString *what) {
     double late = 0;
     UInt32 n = sizeof late;
     if (AudioUnitGetProperty(u, kAudioUnitProperty_Latency, kAudioUnitScope_Global, 0, &late, &n) == noErr) wire.wait = late;
-    [self measure];
+    [self fit];
+    AudioUnitAddPropertyListener(u, kAudioOutputUnitProperty_CurrentDevice, [](void *me, AudioUnit unit, AudioUnitPropertyID, AudioUnitScope, AudioUnitElement) {
+        S88Sound *s = (__bridge S88Sound *)me;
+        dispatch_async(dispatch_get_main_queue(), ^{ if (s->wire.unit == unit) [s fit]; }); // (the new device has a block of its own)
+    }, (__bridge void *)self);
     AudioUnitAddPropertyListener(u, kAudioUnitProperty_StreamFormat, [](void *me, AudioUnit unit, AudioUnitPropertyID, AudioUnitScope scope, AudioUnitElement) {
         if (scope != kAudioUnitScope_Output) return;
         S88Sound *s = (__bridge S88Sound *)me;
@@ -248,19 +312,9 @@ static NSError *why(OSStatus s, NSString *what) {
 }
 
 #if !TARGET_OS_IPHONE
-static UInt32 number(AudioObjectID o, AudioObjectPropertySelector what, AudioObjectPropertyScope scope) {
-    const AudioObjectPropertyAddress a { what, scope, kAudioObjectPropertyElementMain };
-    UInt32 x = 0, size = sizeof x;
-    return AudioObjectGetPropertyData(o, &a, 0, nullptr, &size, &x) == noErr ? x : 0;
-}
-static double late(AudioObjectID device, AudioObjectPropertyScope scope) { // in frames
-    return double(number(device, kAudioDevicePropertyLatency, scope)) + number(device, kAudioDevicePropertySafetyOffset, scope) +
-        number(device, kAudioDevicePropertyBufferFrameSize, scope);
-}
 // how long a sound takes from the app, through the air, and back into it
 - (void)measure {
-    const AudioObjectID to = number(kAudioObjectSystemObject, kAudioHardwarePropertyDefaultOutputDevice, kAudioObjectPropertyScopeGlobal);
-    const AudioObjectID from = number(kAudioObjectSystemObject, kAudioHardwarePropertyDefaultInputDevice, kAudioObjectPropertyScopeGlobal);
+    const AudioObjectID to = [self playing], from = [self hearing];
     double s = late(to, kAudioObjectPropertyScopeOutput) / wire.rate;
     if (wire.input) s += (late(from, kAudioObjectPropertyScopeInput) + wire.mic.sound.slack()) / wire.mic.sound.rate() + 512 / wire.rate;
     wire.app->deviceLatency(int(std::lround(s * wire.rate)));
@@ -269,10 +323,11 @@ static double late(AudioObjectID device, AudioObjectPropertyScope scope) { // in
     [self closeMic];
     AudioComponentDescription d { kAudioUnitType_Output, kAudioUnitSubType_HALOutput, kAudioUnitManufacturer_Apple, 0, 0 };
     AudioComponent c = AudioComponentFindNext(nullptr, &d);
-    AudioObjectID device = number(kAudioObjectSystemObject, kAudioHardwarePropertyDefaultInputDevice, kAudioObjectPropertyScopeGlobal);
+    AudioObjectID device = [self hearing];
     AudioUnit u = nullptr;
     if (!device || !c || AudioComponentInstanceNew(c, &u) != noErr) return NO;
     Mic &m = wire.mic;
+    ear = device;
     const UInt32 on = 1, off = 0;
     OSStatus e = AudioUnitSetProperty(u, kAudioOutputUnitProperty_EnableIO, kAudioUnitScope_Input, 1, &on, sizeof on);
     if (!e) e = AudioUnitSetProperty(u, kAudioOutputUnitProperty_EnableIO, kAudioUnitScope_Output, 0, &off, sizeof off);
@@ -307,6 +362,108 @@ static double late(AudioObjectID device, AudioObjectPropertyScope scope) { // in
     AudioComponentInstanceDispose(m.unit);
     m.unit = nullptr;
 }
+
+// ------------------------------------------------------------------ what was chosen
+- (AudioObjectID)playing { return picked ?: systems(NO); }
+- (AudioObjectID)hearing { return deviceOf([self device:YES]) ?: systems(YES); }
+
+// a device came or went, or the system's choice is another
+- (void)plugged {
+    if (wants && (deviceOf([self device:NO]) != picked || (wire.input && ear != [self hearing]))) {
+        if (NSError *e = [self start]) NSLog(@"Stellate: %@ (%ld)", e.localizedDescription, (long)e.code);
+    }
+    [NSNotificationCenter.defaultCenter postNotificationName:S88Changed object:self];
+}
+// the block that was chosen, as near as this device has it
+- (void)fit {
+    const auto range = listOf<AudioValueRange>([self playing], kAudioDevicePropertyBufferFrameSizeRange, kAudioObjectPropertyScopeOutput);
+    const double want = [S88Defaults() integerForKey:@"soundBuffer"];
+    if (wire.unit && want > 0 && !range.empty()) {
+        const UInt32 n = UInt32(std::clamp(want, range[0].mMinimum, std::min(4096., range[0].mMaximum)));
+        AudioUnitSetProperty(wire.unit, kAudioDevicePropertyBufferFrameSize, kAudioUnitScope_Global, 0, &n, sizeof n);
+    }
+    [self measure];
+    [NSNotificationCenter.defaultCenter postNotificationName:S88Changed object:self];
+}
+
+- (NSArray *)devices:(BOOL)input {
+    NSMutableArray *all = [NSMutableArray arrayWithObject:@{ @"id" : @"", @"name" : words(systems(input), kAudioObjectPropertyName) }];
+    for (const auto d : listOf<AudioObjectID>(kAudioObjectSystemObject, kAudioHardwarePropertyDevices)) {
+        if (number(d, kAudioDevicePropertyIsHidden, kAudioObjectPropertyScopeGlobal) || listOf<AudioObjectID>(d, kAudioDevicePropertyStreams, side(input)).empty()) continue;
+        NSString *uid = words(d, kAudioDevicePropertyDeviceUID);
+        if (uid.length && ![uid hasPrefix:@"CADefaultDeviceAggregate"]) [all addObject:@{ @"id" : uid, @"name" : words(d, kAudioObjectPropertyName) }];
+    }
+    return all;
+}
+- (NSString *)device:(BOOL)input { return [S88Defaults() stringForKey:input ? @"soundInput" : @"soundOutput"] ?: @""; }
+- (NSError *)setDevice:(NSString *)uid input:(BOOL)input {
+    NSString *key = input ? @"soundInput" : @"soundOutput", *was = [self device:input];
+    if ([uid isEqual:was]) return nil;
+    [S88Defaults() setObject:uid forKey:key];
+    NSError *e = nil;
+    if (wants && (!input || listening)) {
+        e = [self start];
+        if (!e && input && !wire.input) e = why(kAudioHardwareBadDeviceError, @"The microphone cannot be used");
+        if (e) { [S88Defaults() setObject:was forKey:key]; [self start]; }
+    }
+    [NSNotificationCenter.defaultCenter postNotificationName:S88Changed object:self];
+    return e;
+}
+- (NSArray<NSNumber *> *)buffers {
+    const auto range = listOf<AudioValueRange>([self playing], kAudioDevicePropertyBufferFrameSizeRange, kAudioObjectPropertyScopeOutput);
+    const int now = self.buffer;
+    NSMutableArray *all = [NSMutableArray array];
+    for (const int n : { 32, 64, 128, 256, 512, 1024, 2048 }) if (!range.empty() && n >= range[0].mMinimum && n <= range[0].mMaximum) [all addObject:@(n)];
+    if (now && ![all containsObject:@(now)]) { [all addObject:@(now)]; [all sortUsingSelector:@selector(compare:)]; }
+    return all;
+}
+- (int)buffer { return int(number([self playing], kAudioDevicePropertyBufferFrameSize, kAudioObjectPropertyScopeOutput)); }
+- (void)setBuffer:(int)frames {
+    [S88Defaults() setInteger:frames forKey:@"soundBuffer"];
+    [self fit];
+}
+- (NSArray<NSNumber *> *)rates {
+    const auto have = listOf<AudioValueRange>([self playing], kAudioDevicePropertyAvailableNominalSampleRates);
+    NSMutableArray *all = [NSMutableArray array];
+    for (const double r : { 44100., 48000., 88200., 96000., 176400., 192000. })
+        for (const auto &h : have) if (r >= h.mMinimum && r <= h.mMaximum) { [all addObject:@(r)]; break; }
+    if (wire.rate && ![all containsObject:@(wire.rate)]) { [all addObject:@(wire.rate)]; [all sortUsingSelector:@selector(compare:)]; }
+    return all;
+}
+- (double)rate { return wire.rate; }
+- (void)setRate:(double)rate { // (it is the device's own, for every app; the unit says when it has changed)
+    const AudioObjectPropertyAddress a { kAudioDevicePropertyNominalSampleRate, kAudioObjectPropertyScopeGlobal, kAudioObjectPropertyElementMain };
+    AudioObjectSetPropertyData([self playing], &a, 0, nullptr, sizeof rate, &rate);
+}
+- (double)delay { return late([self playing], kAudioObjectPropertyScopeOutput) / wire.rate; }
+
+static NSNumber *portId(MIDIEndpointRef e) {
+    SInt32 id = 0;
+    MIDIObjectGetIntegerProperty(e, kMIDIPropertyUniqueID, &id);
+    return @(id);
+}
+static BOOL isOn(MIDIEndpointRef e, BOOL input) { return ![[S88Defaults() arrayForKey:input ? @"midiInOff" : @"midiOutOff"] containsObject:portId(e)]; }
+- (NSArray<NSDictionary *> *)ports:(BOOL)input {
+    NSMutableArray *all = [NSMutableArray array];
+    for (ItemCount i = 0; i < (input ? MIDIGetNumberOfSources() : MIDIGetNumberOfDestinations()); ++i) {
+        const MIDIEndpointRef e = input ? MIDIGetSource(i) : MIDIGetDestination(i);
+        if (e == source || e == destination || (!input && !isDevice(e))) continue;
+        CFStringRef name = nullptr;
+        MIDIObjectGetStringProperty(e, kMIDIPropertyDisplayName, &name);
+        [all addObject:@{ @"id" : portId(e), @"name" : name ? CFBridgingRelease(name) : @"MIDI", @"on" : @(isOn(e, input)) }];
+    }
+    return all;
+}
+- (void)setPort:(NSNumber *)port input:(BOOL)input on:(BOOL)on {
+    NSString *key = input ? @"midiInOff" : @"midiOutOff";
+    NSMutableArray *off = [NSMutableArray arrayWithArray:[S88Defaults() arrayForKey:key] ?: @[]];
+    [off removeObject:port];
+    if (!on) [off addObject:port];
+    [S88Defaults() setObject:off forKey:key];
+    [self connect];
+}
+#else
+static BOOL isOn(MIDIEndpointRef, BOOL) { return YES; }
 #endif
 
 - (void)again {
@@ -335,7 +492,7 @@ static double late(AudioObjectID device, AudioObjectPropertyScope scope) { // in
 
 // ------------------------------------------------------------------ MIDI
 // Every keyboard there is plays the app, and other apps can send to "Stellate". What the tracks play goes to every output
-// that is a device, and from "Stellate" to any app that listens.
+// that is a device, and from "Stellate" to any app that listens. On a Mac a person can turn each of them off.
 - (void)openMidi {
     __weak S88Sound *me = self;
     if (MIDIClientCreateWithBlock(CFSTR("Stellate"), &client, ^(const MIDINotification *n) {
@@ -387,8 +544,21 @@ static double late(AudioObjectID device, AudioObjectPropertyScope scope) { // in
 - (void)connect {
     for (ItemCount i = 0; i < MIDIGetNumberOfSources(); ++i) {
         const MIDIEndpointRef e = MIDIGetSource(i);
-        if (e != source) MIDIPortConnectSource(in, e, nullptr); // (one that is connected already stays so)
+        if (e == source) continue;
+        if (isOn(e, YES)) MIDIPortConnectSource(in, e, nullptr); // (one that is connected already stays so)
+        else MIDIPortDisconnectSource(in, e);
     }
+    std::vector<MIDIEndpointRef> to;
+    for (ItemCount i = 0; i < MIDIGetNumberOfDestinations(); ++i) {
+        const MIDIEndpointRef e = MIDIGetDestination(i);
+        if (e != destination && isDevice(e) && isOn(e, NO)) to.push_back(e);
+    }
+    os_unfair_lock_lock(&guard);
+    outs.swap(to);
+    os_unfair_lock_unlock(&guard);
+#if !TARGET_OS_IPHONE
+    [NSNotificationCenter.defaultCenter postNotificationName:S88Changed object:self];
+#endif
 }
 
 - (void)send {
@@ -397,11 +567,9 @@ static double late(AudioObjectID device, AudioObjectPropertyScope scope) { // in
         MIDIPacketList list;
         MIDIPacket *p = MIDIPacketListInit(&list);
         if (!MIDIPacketListAdd(&list, sizeof list, p, host(t.at), t.n, t.b)) continue;
-        for (ItemCount i = 0; i < MIDIGetNumberOfDestinations(); ++i) {
-            const MIDIEndpointRef e = MIDIGetDestination(i);
-            MIDIEntityRef device = 0;
-            if (e != destination && MIDIEndpointGetEntity(e, &device) == noErr && device) MIDISend(out, e, &list);
-        }
+        os_unfair_lock_lock(&guard);
+        for (const auto e : outs) MIDISend(out, e, &list);
+        os_unfair_lock_unlock(&guard);
         MIDIReceived(source, &list);
     }
 }

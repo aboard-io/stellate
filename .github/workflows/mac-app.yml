@@ -1,0 +1,88 @@
+# A release of the Mac app. It runs when a tag mac-vX.Y.Z is pushed, and X.Y.Z is the version in targets/targets.json:
+#   git tag mac-v0.2.0 && git push origin mac-v0.2.0
+# It builds the app for both kinds of Mac, signs it, has Apple check it, and publishes a GitHub release with
+#   Stellate.dmg   for a person to download
+#   Stellate.zip   which the apps that people have find by themselves (src/app/Update.mm)
+# It needs the five secrets that mac-plugins.yml names, and publishes nothing without them: the apps would refuse it.
+name: Mac app
+
+on:
+  push:
+    tags: ['mac-v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-app-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: The tag, the version and the secrets agree
+        env:
+          TAG: ${{ github.ref_name }}
+          HAVE: ${{ secrets.MACOS_CERTIFICATE_P12 != '' && secrets.MACOS_CERTIFICATE_PASSWORD != '' && secrets.APPLE_API_KEY_P8 != '' && secrets.APPLE_API_KEY_ID != '' && secrets.APPLE_API_ISSUER_ID != '' }}
+        run: |
+          VERSION=$(node -p "JSON.parse(require('fs').readFileSync('targets/targets.json', 'utf8')).version")
+          [ "$TAG" = "mac-v$VERSION" ] || { echo "::error::The tag is $TAG, and targets/targets.json says $VERSION"; exit 1; }
+          git merge-base --is-ancestor HEAD origin/main || { echo "::error::$TAG is not on main"; exit 1; }
+          [ "$HAVE" = true ] || { echo "::error::A release needs all five signing secrets (.github/workflows/mac-plugins.yml)"; exit 1; }
+      - run: npm ci
+      - run: command -v ninja || brew install ninja
+
+      - name: The certificates
+        uses: ./.github/actions/certificates
+        with:
+          certificate: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+          password: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          api-key: ${{ secrets.APPLE_API_KEY_P8 }}
+          api-key-id: ${{ secrets.APPLE_API_KEY_ID }}
+          api-issuer: ${{ secrets.APPLE_API_ISSUER_ID }}
+
+      - name: Build, sign and pack
+        run: JOBS=$(sysctl -n hw.ncpu) node tools/build.mjs mac
+
+      - name: Take the keys away
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/cert.p12" "$RUNNER_TEMP/notary.p8"
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stellate-mac
+          path: |
+            dist/mac/Stellate.dmg
+            dist/mac/Stellate.zip
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  # (apart from the build, so that nothing that runs there may write to the repository)
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: stellate-mac
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" Stellate.dmg Stellate.zip --verify-tag --title "Stellate ${TAG#mac-v} for Mac" --generate-notes

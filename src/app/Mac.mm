@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
-// Stellate on a Mac: one window, the menus every app has, and the two file dialogs.
+// Stellate on a Mac: one window, the menus every app has, the two file dialogs, and its settings (Settings.mm).
+#import "Settings.h"
 #import "Shell.h"
+#import "Update.h"
 #import <Cocoa/Cocoa.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 
@@ -16,6 +18,15 @@ NSString *S88Home(void) {
     return own ?: [NSSearchPathForDirectoriesInDomains(NSMusicDirectory, NSUserDomainMask, YES).firstObject stringByAppendingPathComponent:@"Stellate"];
 }
 
+NSNotificationName const S88Changed = @"S88Changed";
+NSUserDefaults *S88Defaults(void) {
+#if S88_APP_TEST
+    static NSUserDefaults *own = [] { NSString *name = NSProcessInfo.processInfo.environment[@"S88_DEFAULTS"]; return name ? [[NSUserDefaults alloc] initWithSuiteName:name] : nil; }();
+    if (own) return own; // (a test's: the person's choices are left alone)
+#endif
+    return NSUserDefaults.standardUserDefaults;
+}
+
 @interface S88Window : NSWindow
 @end
 @implementation S88Window
@@ -27,7 +38,10 @@ NSString *S88Home(void) {
 @implementation S88Delegate {
     S88Window *window;
     S88Shell *shell;
-    BOOL left;
+    S88Updater *updater;
+    S88Settings *settings;
+    NSMenuItem *update;
+    BOOL left, again;
 }
 
 - (void)applicationWillFinishLaunching:(NSNotification *)n {
@@ -38,7 +52,9 @@ NSString *S88Home(void) {
     };
     NSMenu *app = menu(@"Stellate");
     [app addItemWithTitle:@"About Stellate" action:@selector(orderFrontStandardAboutPanel:) keyEquivalent:@""];
+    update = [app addItemWithTitle:@"Check for Updates…" action:@selector(update:) keyEquivalent:@""];
     [app addItem:NSMenuItem.separatorItem];
+    [app addItemWithTitle:@"Settings…" action:@selector(showSettings:) keyEquivalent:@","];
     [app addItemWithTitle:@"Show Songs in Finder" action:@selector(showSongs:) keyEquivalent:@""];
     [app addItem:NSMenuItem.separatorItem];
     [app addItemWithTitle:@"Hide Stellate" action:@selector(hide:) keyEquivalent:@"h"];
@@ -81,21 +97,73 @@ NSString *S88Home(void) {
     [window makeKeyAndOrderFront:nil];
     [window makeFirstResponder:shell.view];
     [NSApp activate];
+    updater = [S88Updater new];
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(changed) name:S88Changed object:updater];
+    [updater begin];
+#if S88_APP_TEST
+    [self probe];
+#endif
     if (NSError *e = [shell.sound start]) {
         NSAlert *a = [NSAlert new];
         a.messageText = e.localizedDescription;
-        a.informativeText = @"Choose a sound output in System Settings, then open Stellate again.";
-        [a beginSheetModalForWindow:window completionHandler:nil];
+        a.informativeText = @"Choose another sound output in Settings.";
+        [a addButtonWithTitle:@"Open Settings"];
+        [a addButtonWithTitle:@"Not Now"];
+        [a beginSheetModalForWindow:window completionHandler:^(NSModalResponse r) { if (r == NSAlertFirstButtonReturn) [self openSettings:@"Sound"]; }];
     }
 }
 
-- (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)a { return YES; }
+- (void)windowWillClose:(NSNotification *)n { [NSApp terminate:nil]; } // (the studio's window, with Settings open or not)
+
+- (void)openSettings:(NSString *)tab {
+    __weak S88Delegate *me = self;
+    if (!settings) settings = [[S88Settings alloc] initWithSound:shell.sound updater:updater restart:^{ [me restart]; }];
+    [settings show:tab];
+}
+- (void)showSettings:(id)sender { [self openSettings:nil]; }
+- (void)update:(id)sender {
+    if (updater.state == S88UpdateReady) { [self restart]; return; }
+    [self openSettings:@"General"];
+    [updater check];
+}
+- (void)changed {
+    update.title = updater.state == S88UpdateReady ? [NSString stringWithFormat:@"Restart to Update to %@", updater.newer] : @"Check for Updates…";
+#if S88_APP_TEST
+    NSData *d = [NSJSONSerialization dataWithJSONObject:@{ @"state" : @(updater.state), @"newer" : updater.newer ?: @"", @"trouble" : updater.trouble ?: @"", @"version" : updater.version } options:0 error:nil];
+    [shell run:[@"window.S88Update = " stringByAppendingString:[[NSString alloc] initWithData:d encoding:NSUTF8StringEncoding]]];
+    if (updater.state == S88UpdateReady && NSProcessInfo.processInfo.environment[@"S88_RESTART"]) [self restart];
+#endif
+}
+#if S88_APP_TEST
+// A test's page reads the updater's state in S88Update. S88_SETTINGS=Sound opens that tab, and S88_SETTINGS_PNG has its picture.
+- (void)probe {
+    __weak S88Delegate *me = self;
+    shell.loaded = ^{ [me changed]; };
+    NSDictionary *env = NSProcessInfo.processInfo.environment;
+    if (!env[@"S88_SETTINGS"]) return;
+    [self openSettings:env[@"S88_SETTINGS"]];
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+        NSView *all = self->settings.window.contentView.superview;
+        NSBitmapImageRep *b = [all bitmapImageRepForCachingDisplayInRect:all.bounds];
+        [all cacheDisplayInRect:all.bounds toBitmapImageRep:b];
+        [[b representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:env[@"S88_SETTINGS_PNG"] atomically:YES];
+    });
+}
+#endif
+- (void)restart {
+    again = YES;
+    [NSApp performSelector:@selector(terminate:) withObject:nil afterDelay:0]; // (never from a block on the main queue, which closing waits for)
+}
 - (BOOL)applicationSupportsSecureRestorableState:(NSApplication *)a { return YES; }
 - (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication *)a {
     if (left || !shell) return NSTerminateNow;
     left = YES;
     [shell.sound stop];
-    [shell leave:^{ [NSApp replyToApplicationShouldTerminate:YES]; }];
+    [shell leave:^{
+        [self->updater place];
+        if (self->again) [self->updater reopen];
+        [NSApp replyToApplicationShouldTerminate:YES];
+    }];
     return NSTerminateLater;
 }
 - (void)showSongs:(id)sender {

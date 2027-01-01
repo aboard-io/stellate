@@ -71,6 +71,8 @@ window.S88Rooms.made.io = async (el, g) => {
     newOutName: '',
     newOutWidth: 2,
     sinkId: '',
+    /** what an app says of its own device @type {{ output: string, sampleRate: number, bufferSize: number } | null} */
+    config: null,
   };
 
   const refreshDevices = async () => {
@@ -82,6 +84,8 @@ window.S88Rooms.made.io = async (el, g) => {
           st.outputs = Array.isArray(res.outputs) ? res.outputs : [];
           if (Array.isArray(res.sampleRates) && res.sampleRates.length) st.rates = res.sampleRates;
           if (Array.isArray(res.bufferSizes) && res.bufferSizes.length) st.buffers = res.bufferSizes;
+          st.config = res.config;
+          if (res.config) st.sinkId = res.config.output;
         }
       } else if (typeof navigator !== 'undefined' && navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
         const list = await navigator.mediaDevices.enumerateDevices();
@@ -110,12 +114,14 @@ window.S88Rooms.made.io = async (el, g) => {
       try { await ac.setSinkId(id); g.say(msg('io-output-device-updated')); }
       catch (e) { g.say(msg('io-could-not-switch-browser-output-device')); }
     }
-    if (M.io) {
-      const io = getIo();
-      io.deviceName = id || 'Default';
-      await M.io.configure(io);
-    }
-    paint();
+    if (M.plugin) await ask({ output: id });
+    else paint();
+  };
+  // An app has its device for itself, whatever song is open: what is asked for here is what its Settings show.
+  const ask = async (/** @type {{ output?: string, sampleRate?: number, bufferSize?: number }} */ want) => {
+    const r = await M.io.configure(want);
+    if (r && r.ok === false && r.error) g.say(r.error);
+    await refreshDevices();
   };
 
   const runPing = async () => {
@@ -188,10 +194,10 @@ window.S88Rooms.made.io = async (el, g) => {
   };
 
   const paint = () => {
-    const s = S(), io = getIo(), top = el.scrollTop;
+    const s = S(), io = getIo(), dev = st.config || io, top = el.scrollTop;
     const pdcSamples = M.status && M.status.mix && M.status.mix.pdc ? Number(M.status.mix.pdc.total || 0) : 0;
     const out = window.S88Web && window.S88Web.latency ? window.S88Web.latency() : 0; // (a browser says how long its way out is; an interface has a buffer each way)
-    const rtMs = Units.number(out ? 1000 * out + pdcSamples * 1000 / Math.max(8000, io.sampleRate) : (io.bufferSize * 2 + pdcSamples) * 1000 / Math.max(8000, io.sampleRate), { places: 1 });
+    const rtMs = Units.number(out ? 1000 * out + pdcSamples * 1000 / Math.max(8000, io.sampleRate) : (dev.bufferSize * 2 + pdcSamples) * 1000 / Math.max(8000, dev.sampleRate), { places: 1 });
     const armedCount = (s.tracks || []).filter(t => !!t.arm).length;
 
     const outSel = h('select', {
@@ -206,14 +212,14 @@ window.S88Rooms.made.io = async (el, g) => {
     const rateSel = h('select', {
       class: 'pl-pick',
       'aria-label': msg('io-sample-rate'),
-      onchange: e => { const nio = getIo(); nio.sampleRate = +e.target.value; if (M.io) M.io.configure(nio); paint(); },
-    }, st.rates.map(r => h('option', { value: r, selected: Math.round(io.sampleRate) === r }, msg('io-khz', { value: (r / 1000) }))));
+      onchange: e => ask({ sampleRate: +e.target.value }),
+    }, st.rates.map(r => h('option', { value: r, selected: Math.round(dev.sampleRate) === r }, msg('io-khz', { value: (r / 1000) }))));
 
     const bufSel = h('select', {
       class: 'pl-pick',
       'aria-label': msg('io-buffer-size'),
-      onchange: e => { const nio = getIo(); nio.bufferSize = +e.target.value; if (M.io) M.io.configure(nio); paint(); },
-    }, st.buffers.map(b => h('option', { value: b, selected: io.bufferSize === b }, msg('io-spl', { value: b }))));
+      onchange: e => ask({ bufferSize: +e.target.value }),
+    }, st.buffers.map(b => h('option', { value: b, selected: dev.bufferSize === b }, msg('io-spl', { value: b }))));
     // (a browser takes no number of samples: it is asked for a small buffer or a large one, ui/sound-buffer.js)
     const web = window.S88Web && window.S88Web.soundBuffer ? window.S88Web.soundBuffer() : null, playing = () => !!(M.status && M.status.transport && M.status.transport.playing);
     const webSel = web && h('select', { class: 'pl-pick', 'aria-label': msg('io-buffer-size'), onchange: e => { web.choose(e.target.value, playing()); paint(); } },
@@ -267,9 +273,10 @@ window.S88Rooms.made.io = async (el, g) => {
           h('h3', null, msg('io-audio-interface-2')),
           h('p', { class: 'io-note' }, msg('io-up-to-32-physical-input-output', { value: st.deviceNote })),
           h('div', { class: 'rg-lines fill' },
-            choice(msg('io-output'), outSel),
-            choice(msg('io-rate'), rateSel),
-            choice(msg('io-buffer'), webSel || bufSel),
+            // (a phone chooses its own: an app that says nothing of a device has none to choose)
+            (!M.plugin || st.config) && choice(msg('io-output'), outSel),
+            st.config && choice(msg('io-rate'), rateSel),
+            (webSel || st.config) && choice(msg('io-buffer'), webSel || bufSel),
             h('div', { class: 'fld' },
               h('button', {
                 type: 'button',
