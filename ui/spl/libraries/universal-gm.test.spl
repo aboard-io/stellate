@@ -10,9 +10,9 @@ test "a model that is not listed plays the first"
   expect physical_entry(models, 999) is models[0]
 end
 
-test "each list has its models in the engine's range" for list in [physical_model_presets(), drum_circuit_presets(), acoustic_drum_presets()]
-  let names = map(list, m => m.name)
-  for m in list as i
+test "each list has its models in the engine's range" for models in [physical_model_presets(), drum_circuit_presets(), acoustic_drum_presets()]
+  let names = map(models, m => m.name)
+  for m in models as i
     expect m.model between 0 and 74
     expect index(names, m.name) is i
   end
