@@ -1,6 +1,6 @@
 {
  "version": "1.0.0-rc.1",
- "commit": "430fc9c27408a3b887aca17e4c87ac40941fea9f",
+ "commit": "cabdff36c04e59db9c089f0fa87b0c61d7fcc8a5",
  "files": {
   "docs/LIBRARY.md": "17c502aa0ac15fe8",
   "docs/ZUI-DENSITY.md": "c2ea9016df5c6afc",
@@ -18,7 +18,7 @@
   "tests/atlas-doc.test.mjs": "00332325fecb3e18",
   "tests/atlas-drawing.test.mjs": "9378c7248cecc591",
   "tests/atlas-form.test.mjs": "6d728bd9df17bb55",
-  "tests/atlas-format.test.mjs": "dea7565d0191ed58",
+  "tests/atlas-format.test.mjs": "1e1cedb3dfd7b016",
   "tests/atlas-kinds.test.mjs": "837417a2fa10aa6c",
   "tests/atlas-links.test.mjs": "50cce3f070c6fc8c",
   "tests/atlas-live.test.mjs": "2ba470a57e9756d2",
@@ -134,7 +134,7 @@
   "tools/atlas/check-peers.mjs": "42328a2bdf0ea5c1",
   "tools/atlas/earth.mjs": "ea5fb4ed64e667db",
   "tools/atlas/export.mjs": "536a207a9adf3f51",
-  "tools/atlas/format.mjs": "9dff4ab7046e2b34",
+  "tools/atlas/format.mjs": "f276f8116e978450",
   "tools/atlas/index.mjs": "e9032424c6a60fbf",
   "tools/atlas/json.mjs": "110e6c07677ffca6",
   "tools/atlas/kinds-wanted.mjs": "9a03389530e2c1d9",

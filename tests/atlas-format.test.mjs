@@ -98,6 +98,9 @@ try {
     ['ts-as-satisfies', 'ts', 'const cfg = { host: "localhost", port: 8080, retries: 3, timeoutMs: 5000, verbose: true } satisfies Record<string, unknown>;'],
     ['numeric-dot-spacing', 'js', 'const s = 1 .toString() + (a + +b) + (a - -b) + (a ? .5 : 1);'],
     ['type-in-a-comment', 'js', '/** a list or an object with many words before it: what is in it, by its name or number @typedef {{ readonly [key: string]: unknown }} Branch */\n/** whether it is one of those that are long enough to be wrapped just here, at the end of @param {unknown} v @returns {v is string} */\nconst is = v => typeof v === "string";\n'],
+    ['choice-in-a-comment', 'js', '/**\n * @overload\n * @param {Omit<import("./index.d.ts").SplHostOptions<State, Library>, "readState"> & ((<T>() => T extends State ? 1 : 2) extends (<T>() => T extends Slices ? 1 : 2) ? 3 : 4)} opts\n */\nexport function a(opts) {}\n'],
+    ['typed-in-a-line', 'js', 'export function f(a) { for (const s of a) { /** @type {number[]} */ const all = []; for (let q = 0; q <= s && all.length < 20; ++q) if (q % 2) all.push(q); if (!all.length) all.push(s); use(all[0] ?? 0, { w: s ? "lands" : "theme" }); } }\n'],
+    ['members-by-line', 'ts', 'interface A {\n  S: {\n    a: Record<string, { b: number[] }>; c: [string, number?][]\n    d: { e: string }[]; f: string[]\n  }\n}\n'],
     ['css-rules-decls-url', 'css', '/* long css comment that explains layout rules across multiple words and exceeds one hundred characters easily */ body, .card { color: red; background: url(data:image/svg+xml;utf8,<svg></svg>); } @media (max-width: 600px) { .a { display: flex; gap: 4px } }'],
     ['json-short-and-long-lists', 'json', '{"short":[1,2,3],"nested":[[1,2],[3,4]],"long":["alpha","beta","gamma","delta","epsilon","zeta","eta","theta","iota","kappa","lambda","mu"],"num":1.0,"exp":1e5,"empty":{},"arr":[]}'],
   ];

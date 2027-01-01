@@ -138,7 +138,7 @@ const tracked = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '-
 // 4. Formatter across ALL tracked Stellate JS/TS/CSS/JSON files
 try {
   const CHECK_EXTS = new Set(['js', 'mjs', 'ts', 'css', 'json']);
-  const KNOWN_INVALID = new Set(['tests/fuzz/regressions/json/nan-inf-overflow.json', 'tests/fixtures/atlas/data/broken.json']);
+  const KNOWN_INVALID = new Set(['tests/fuzz/regressions/json/nan-inf-overflow.json', 'tests/fixtures/atlas/data/broken.json', 'wasm/memory.js']); // (the last has Emscripten's #if in it)
   const timings = [];
   let checked = 0, first = true;
   for (const rel of tracked) {

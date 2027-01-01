@@ -130,6 +130,8 @@ function analyzeTree(text, tree) {
   /** @type {Set<number>} */ const ternaryCStarts = new Set();
   /** @type {Set<number>} */ const noBreakAfter = new Set();
   /** @type {Set<number>} */ const noBreakBefore = new Set();
+  /** @type {Set<number>} what begins a line, for only the line's end tells it from what is before it */
+  const lineStarts = new Set();
   /** @type {Set<number>} */ const typeAnglePos = new Set();
   /** @type {Array<[number, number]>} */ const jsxTagSpans = [];
   /** @type {Node[]} */ const foldNodes = [];
@@ -232,6 +234,11 @@ function analyzeTree(text, tree) {
     ) {
       foldNodes.push(n.body);
     }
+    if (ast.isTypeLiteralNode(n)) {
+      for (const m of n.members.slice(1)) {
+        if (!/[;,]$/.test(text.slice(0, m.pos).slice(-1))) lineStarts.add(skip(m.pos));
+      }
+    }
     n.forEachChild(walk);
   };
   walk(tree);
@@ -247,6 +254,7 @@ function analyzeTree(text, tree) {
     ternaryCStarts,
     noBreakAfter,
     noBreakBefore,
+    lineStarts,
     typeAnglePos,
     jsxTagSpans,
     foldNodes,
@@ -582,10 +590,11 @@ function isReflowableLineComment(text) {
   return text.slice(2).trim().length > 0;
 }
 
-/** A type in a comment is another type when a line ends here:
- * `readonly` is then a name, and `x is T` is x alone
+/** A type in a comment is another type, or none, when a line ends here:
+ * `readonly` is then a name, `x is T` is x alone, and `A extends B ? C : D` cannot be read
  * @param {string} before @param {string} word */
-const tied = (before, word) => /(?:^|[^\w$.])(?:readonly|asserts)$/.test(before) || word === 'is';
+const tied = (before, word) =>
+  /(?:^|[^\w$.])(?:readonly|asserts)$/.test(before) || word === 'is' || word === 'extends';
 
 /** Wrap long lines inside a standalone block comment without adding extra '*' tokens.
  * @param {string} text @param {string} indentStr @param {number} startCol */
@@ -647,6 +656,7 @@ function emitJS(text, tree, tokens, starts, meta) {
     const forced =
       t.kind === K.SingleLineCommentTrivia ||
       t.text.includes('\n') ||
+      meta.lineStarts.has(t.start) ||
       t.kind === -1;
     const before = prefixW[i] ?? 0, space = spBefore[i] ?? 0;
     prefixW[i + 1] = before + space + t.text.length;
@@ -710,6 +720,7 @@ function emitJS(text, tree, tokens, starts, meta) {
         (tok(i).kind === K.SingleLineCommentTrivia ||
         tok(i).text.includes('\n') ||
         tok(i).kind === -1 ||
+        meta.lineStarts.has(tok(i).start) ||
         blockOpenTok.has(i)
           ? 1
           : 0);
@@ -788,7 +799,7 @@ function emitJS(text, tree, tokens, starts, meta) {
     if (lastEmitted && lastEmitted.kind === K.SingleLineCommentTrivia && curLine.length > 0) {
       flushLine();
     }
-    if (lastEmitted && lastEmitted.kind === -1 && curLine.length > 0) {
+    if (curLine.length > 0 && (lastEmitted?.kind === -1 || meta.lineStarts.has(t.start))) {
       flushLine();
     }
 
@@ -2107,6 +2118,8 @@ function verifyJS(outText, ext, srcTree, srcTokens) {
       n.forEachChild(c => { list.push(c); });
       return list;
     };
+    /** whether a part is in the code itself, and not made out of a comment */
+    const written = (/** @type {Node} */ n) => !(n.flags & ast.NodeFlags.Reparsed);
     /** @param {Node} a @param {Node} b */
     const cmp = (a, b) => {
       if (mismatch) return;
@@ -2118,8 +2131,13 @@ function verifyJS(outText, ext, srcTree, srcTokens) {
           ast.formatSyntaxKind(b.kind);
         return;
       }
-      const ka = kidsOf(a);
-      const kb = kidsOf(b);
+      let ka = kidsOf(a), kb = kidsOf(b);
+      // (a comment that says a type, and has moved to a line of its own,
+      // is now read as the type of what is after it)
+      if (ka.length !== kb.length) {
+        ka = ka.filter(written);
+        kb = kb.filter(written);
+      }
       if (ka.length !== kb.length) {
         mismatch =
           'AST child count mismatch in ' +
