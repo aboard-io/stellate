@@ -544,6 +544,7 @@ Table: Arguments of design.genre.dial
 | `value` | whole number | Yes |  |  | 0 for never, 100 for as much as it can. |
 
 ```spl alone
+design.genre.open name="DISCO"
 design.genre.dial name="trills" value=40
 ```
 
@@ -711,10 +712,10 @@ design.genre.fresh
 ```
 
 ```result
-song.name: changed
-song.bpm: changed
-song.swing: changed
-song.key: changed
+song.name: was "UNTITLED", now "DISCO MINE 2"
+song.bpm: was 120, now 119
+song.swing: was 50, now 51
+song.key: was 0, now 2
 and 14 more changes
 ```
 
@@ -763,10 +764,10 @@ design.genre.hear
 ```
 
 ```result
-song.name: was "HOUSE MINE 3", now "UNTITLED"
-song.bpm: was 127, now 120
+song.name: was "HOUSE MINE 1", now "UNTITLED"
+song.bpm: was 125, now 120
 song.swing: was 55, now 50
-song.key: was 2, now 0
+song.key: was 9, now 0
 and 16 more changes
 ```
 
@@ -789,10 +790,10 @@ design.genre.hearStop
 ```
 
 ```result
-song.name: was "HOUSE MINE 3", now "UNTITLED"
-song.bpm: was 127, now 120
+song.name: was "HOUSE MINE 1", now "UNTITLED"
+song.bpm: was 125, now 120
 song.swing: was 55, now 50
-song.key: was 2, now 0
+song.key: was 9, now 0
 and 16 more changes
 ```
 
@@ -1791,10 +1792,10 @@ design.genre.reseed
 ```
 
 ```result
-song.name: changed
-song.bpm: changed
-song.swing: changed
-song.key: changed
+song.name: was "UNTITLED", now "HOUSE MINE 2"
+song.bpm: was 120, now 123
+song.swing: was 50, now 55
+song.key: was 0, now 5
 and 16 more changes
 ```
 

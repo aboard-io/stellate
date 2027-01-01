@@ -114,7 +114,7 @@ say song.name
 ```
 
 ```result
-BACK ROOM 3
+BACK ROOM 1
 ```
 
 See also: [`fromsong`](lib-genres.md#fromsong), [`tempo`](lib-genres.md#tempo), [`design.genre.make`](cmd-design-genre.md#design-genre-make).
@@ -474,8 +474,8 @@ end
 ```result
 INTRO/1
 INTRO/2
-DROP 1/1
-DROP 1/2
+BUILD 1/1
+BUILD 1/2
 ```
 
 See also: [`section`](lib-filters.md#section), [`songlength`](lib-genres.md#songlength).
@@ -529,6 +529,7 @@ Returns: a map for `verse`, `chorus`, `bridge` or `changes`.
 
 ```spl alone
 use "genres"
+design.genre.blank
 let blues = named("TWELVE", "I I I I IV IV I I V IV I I")
 say blues
 verse(blues)
@@ -655,10 +656,10 @@ design.genre.make
 ```
 
 ```result
-song.name: was "UNTITLED", now "MINE 3"
-song.sections length: was 1, now 27
+song.name: was "UNTITLED", now "MINE 1"
+song.sections length: was 1, now 31
 song.tracks length: was 8, now 4
-song.scenes length: was 1, now 27
+song.scenes length: was 1, now 31
 and 6 more changes
 ```
 
@@ -869,10 +870,10 @@ design.genre.make
 ```
 
 ```result
-song.name: was "UNTITLED", now "MINE 3"
-song.sections length: was 1, now 27
+song.name: was "UNTITLED", now "MINE 1"
+song.sections length: was 1, now 31
 song.tracks length: was 8, now 3
-song.scenes length: was 1, now 27
+song.scenes length: was 1, now 31
 and 6 more changes
 ```
 
@@ -1330,7 +1331,7 @@ say song.bpm
 ```
 
 ```result
-126
+121
 ```
 
 See also: [`tempo`](lib-genres.md#tempo).
@@ -1893,7 +1894,7 @@ say song.bpm
 ```
 
 ```result
-UNTITLED 3
+UNTITLED 1
 140
 ```
 
@@ -1924,7 +1925,7 @@ say song.bpm
 ```
 
 ```result
-202
+147
 ```
 
 See also: [`slide_blend`](lib-genres.md#slide-blend), [`slide_layer`](lib-genres.md#slide-layer), [`band.slider`](cmd-band.md#band-slider).
@@ -1986,8 +1987,8 @@ slide_layer("drums", 80)
 ```
 
 ```result
-song.name: was "UNTITLED", now "MINUET 3"
-song.bpm: was 120, now 148
+song.name: was "UNTITLED", now "MINUET 1"
+song.bpm: was 120, now 142
 song.key: was 0, now 7
 song.scale: was "MINOR", now "MAJOR"
 and 197 more changes
@@ -2020,9 +2021,9 @@ slide_to("JAZZ", 75)
 ```
 
 ```result
-song.name: was "UNTITLED", now "MINUET 3"
-song.bpm: was 120, now 209
-song.swing: was 50, now 59
+song.name: was "UNTITLED", now "MINUET 1"
+song.bpm: was 120, now 148
+song.swing: was 50, now 65
 song.swingDiv: was 16, now 8
 and 197 more changes
 ```
@@ -2047,8 +2048,8 @@ slide_reset()
 ```
 
 ```result
-song.name: was "UNTITLED", now "MINUET 3"
-song.bpm: was 120, now 148
+song.name: was "UNTITLED", now "MINUET 1"
+song.bpm: was 120, now 142
 song.key: was 0, now 7
 song.scale: was "MINOR", now "MAJOR"
 and 16 more changes

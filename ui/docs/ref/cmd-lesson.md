@@ -1279,9 +1279,7 @@ studio.open name="acid-line"
 lesson.reset
 ```
 
-```result
-song.tracks[1].patterns[0].notes length: was 13, now 0
-```
+The song does not change.
 
 See also: [`lesson.nextLesson`](cmd-lesson.md#lesson-nextlesson), [`lesson.prevLesson`](cmd-lesson.md#lesson-prevlesson), [`lesson.show`](cmd-lesson.md#lesson-show), [`lesson.stay`](cmd-lesson.md#lesson-stay).
 

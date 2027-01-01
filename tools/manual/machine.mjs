@@ -22,6 +22,9 @@ export function machine() {
       // Studio commands can leave their own command scope active across song loads.
       const U = w.S88State.U;
       if (U.room.id) await C.exec('studio.leave', {}, { confirmed: true });
+      // What an earlier script left sounding in place of the song goes too, and the sketch it had open.
+      for (const id of ['playground.close', 'design.genre.hearStop']) await C.exec(id, {}, { confirmed: true });
+      U.design = app.clone(design);
       w.S88Doc.load(w.S88App.clone(blank)); Object.assign(U, { track: 0, page: 'notes', pad: 0, op: 0 }); U.arrange.at = 0;
       for (const name of ['counterpoint', 'harmony', 'bass', 'drums']) await C.exec('course.forget', { name }, { confirmed: true }); // (a course keeps its drafts from one run to the next)
       await C.exec('song.init', {}, { confirmed: true }); H.frames(1);
@@ -31,7 +34,7 @@ export function machine() {
       try { r = await Promise.race([all(), new Promise(f => { timer = setTimeout(() => f({ ok: false, error: 'it did not end in ' + LIMIT / 1000 + ' seconds', line: 0 }), LIMIT); })]); } finally { clearTimeout(timer); Doc.end(); }
       return { ok: r.ok, out: r.out || [], error: r.error || '', line: r.line || 0, before, after: JSON.stringify(w.S88.song) };
     });
-    const blank = w.S88App.clone(w.S88.song);
+    const app = Reflect.get(w, 'S88App'), blank = app.clone(Reflect.get(w, 'S88').song), design = app.clone(Reflect.get(w, 'S88State').U.design);
     return { w, H, A, C, Doc, Spl, run, quiet };
   })());
 }

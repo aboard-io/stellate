@@ -1341,7 +1341,7 @@
     "name": "The name of the dial, such as \"trills\", \"walking\", \"fills\" or \"ghosts\".",
     "value": "0 for never, 100 for as much as it can."
    },
-   "example": "design.genre.dial name=\"trills\" value=40",
+   "example": "design.genre.open name=\"DISCO\"\ndesign.genre.dial name=\"trills\" value=40",
    "see": [
     "design.genre.open",
     "design.genre.save"
