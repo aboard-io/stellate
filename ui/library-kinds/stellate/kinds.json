@@ -75,7 +75,7 @@
     {
       "id": "instrument",
       "name": "Instrument",
-      "path": "(^|/)spl/instruments/",
+      "path": "(^|/)(spl/instruments/|instruments/[^/]+/([^/]+|room/thing)\\.spl$)",
       "ends": ["spl", "json"],
       "whole": true
     },

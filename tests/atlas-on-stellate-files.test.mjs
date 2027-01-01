@@ -152,7 +152,7 @@ try {
     const t0 = performance.now();
     const r = format(text, ext);
     const ms = performance.now() - t0;
-    if (!first) timings.push({ rel, ms });
+    if (!first) timings.push({ rel, ms, size: text.length });
     first = false;
     assert.ok(r && r.ok && r.lines.length > 0 && r.from.length === r.lines.length, rel);
     if (rel === 'ui/surface.js' || rel === 'ui/daw-notes.js') {
@@ -168,7 +168,8 @@ try {
   const med = timings[Math.floor(timings.length / 2)];
   const top = timings[0];
   assert.ok(top && med);
-  assert.ok(top.ms < slowLim, `slowest ${top.rel} took ${top.ms.toFixed(1)} ms (>= ${slowLim.toFixed(0)} ms)`);
+  // (a bundle of ours is 850 KB: past 300 KB, a millisecond for each)
+  for (const t of timings) assert.ok(t.ms < Math.max(slowLim, ys.limit(t.size / 1000)), `${t.rel} took ${t.ms.toFixed(1)} ms for ${Math.round(t.size / 1000)} KB`);
   assert.ok(med.ms < medLim, `median took ${med.ms.toFixed(2)} ms (>= ${medLim.toFixed(1)} ms)`);
   console.log(`stellate format: ${checked} files (median ${med.ms.toFixed(2)} ms, max ${top.ms.toFixed(1)} ms, yardstick ${ys.scale.toFixed(2)}x)`);
 } finally {
