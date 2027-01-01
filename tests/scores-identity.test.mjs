@@ -326,7 +326,7 @@ test('the score room is folders: a kind, its composers, a set of pieces',async t
   const made={};
   let resize = () => {};
   const window={
-    S88L10n:{t:(/** @type {string} */ s)=>s},S88Plain:{h,icon:()=>null},S88Units:{number:String},
+    S88L10n:{t:(/** @type {string} */ s)=>s==='scores-traditional'?'Traditional':s},S88Plain:{h,icon:()=>null},S88Units:{number:String},
     S88App:{scores:{check(){},summary:()=>({shelves:[{name:'Keyboard',count:scores.length},{name:'Carols',count:1},{name:'Hymns',count:1},{name:'Film',count:0}]}),
       shelf:async (/** @type {string} */ name)=>{asked.push(name);return name==='Keyboard'?scores:[{...scores[2],id:'d',title:'Snow'}];}}},
     S88C:{exec:(/** @type {string} */ cmd, /** @type {{id:string}} */ args)=>{if(cmd==='scores.open') clicked.push(args.id);}},
