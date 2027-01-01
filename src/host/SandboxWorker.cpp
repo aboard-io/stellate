@@ -501,31 +501,16 @@ public:
         if (!inst) return;
         const int bs = std::clamp(maxBlock, 16, int(kShmMaxFrames));
         inst->releaseResources();
-        preparedRate = sr;
-        preparedBlock = bs;
         inst->enableAllBuses();
-        sidePort = inst->getBusCount(true) > 1;
-        if (!sideOn) for (int i = 1; i < inst->getBusCount(true); ++i) inst->getBus(true, i)->enable(false);
         inst->setNonRealtime(offlineMode);
         applyAudioUnitOffline(offlineMode);
         inst->prepareToPlay(sr, bs);
-#if defined(__APPLE__)
-        // JUCE connects every input of an Audio Unit, switched on or not. One that nothing is fed to is taken off.
-        if (auto* au = sideOn ? nullptr : inst->getAudioUnitClient()) {
-            const AURenderCallbackStruct none {};
-            for (int i = 1; i < inst->getBusCount(true); ++i)
-                AudioUnitSetProperty(au->getAudioUnitHandle(), kAudioUnitProperty_SetRenderCallback, kAudioUnitScope_Input, UInt32(i), &none, sizeof none);
-        }
-#endif
         midiBuf.ensureSize(kShmMaxMidi * 16);
         const int chs = std::max(4, std::max(inst->getTotalNumInputChannels(), inst->getTotalNumOutputChannels()));
         // Never shrink below kShmMaxFrames so larger blocks never drop to silence.
         buf.setSize(chs, std::max(bs, int(kShmMaxFrames)), false, false, true);
         info.reportedLatencySamples = inst->getLatencySamples();
     }
-
-    bool sideDiffers(bool fed) const override { return sidePort && sideOn.load(std::memory_order_acquire) != fed; }
-    void useSide(bool fed) override { sideOn.store(fed, std::memory_order_release); prepare(preparedRate, preparedBlock); }
 
     void reset() override { if (inst) inst->reset(); }
 
@@ -743,9 +728,6 @@ private:
     juce::MidiBuffer midiBuf;
     std::unique_ptr<juce::DocumentWindow> window;
     bool offlineMode = false;
-    std::atomic<bool> sidePort { false }, sideOn { false };
-    double preparedRate = 48000.0;
-    int preparedBlock = 512;
 };
 
 juce::AudioPluginFormatManager& juceFormats() {
@@ -758,45 +740,13 @@ juce::AudioPluginFormatManager& juceFormats() {
     return fm;
 }
 
-// A .component may hold many Audio Units, and JUCE reads the first alone. Each is asked for by the name the system
-// knows it by. (So one that is not installed is not found: an Audio Unit is made by the system, not out of a file.)
-juce::StringArray audioUnitsIn(const std::string& bundlePath) {
-    juce::StringArray out;
-#if JUCE_MAC
-    const auto text = [](CFDictionaryRef d, CFStringRef key) {
-        CFTypeRef v = CFDictionaryGetValue(d, key);
-        return v && CFGetTypeID(v) == CFStringGetTypeID() ? juce::String::fromCFString(CFStringRef(v)) : juce::String();
-    };
-    CFURLRef url = CFURLCreateFromFileSystemRepresentation(nullptr, reinterpret_cast<const UInt8*>(bundlePath.data()), CFIndex(bundlePath.size()), true);
-    CFDictionaryRef info = url ? CFBundleCopyInfoDictionaryInDirectory(url) : nullptr;
-    CFTypeRef list = info ? CFDictionaryGetValue(info, CFSTR("AudioComponents")) : nullptr;
-    if (list && CFGetTypeID(list) == CFArrayGetTypeID()) {
-        for (CFIndex i = 0; i < CFArrayGetCount(CFArrayRef(list)); ++i) {
-            CFTypeRef d = CFArrayGetValueAtIndex(CFArrayRef(list), i);
-            if (!d || CFGetTypeID(d) != CFDictionaryGetTypeID()) continue;
-            const auto type = text(CFDictionaryRef(d), CFSTR("type")), sub = text(CFDictionaryRef(d), CFSTR("subtype")),
-                       maker = text(CFDictionaryRef(d), CFSTR("manufacturer"));
-            if (type.length() == 4 && sub.length() == 4 && maker.length() == 4) out.add("AudioUnit:" + type + "," + sub + "," + maker);
-        }
-    }
-    if (info) CFRelease(info);
-    if (url) CFRelease(url);
-#else
-    juce::ignoreUnused(bundlePath);
-#endif
-    return out;
-}
-
 std::vector<PluginSlotSpec> scanJuceBundle(const std::string& bundlePath, std::string* errOut) {
     std::vector<PluginSlotSpec> out;
     auto& fm = juceFormats();
-    juce::StringArray names;
-    if (fs::path(bundlePath).extension() == ".component") names = audioUnitsIn(bundlePath);
-    if (names.isEmpty()) names.add(juce::String(bundlePath));
     for (int i = 0; i < fm.getNumFormats(); ++i) {
         auto* fmt = fm.getFormat(i);
         juce::OwnedArray<juce::PluginDescription> descs;
-        for (const auto& name : names) fmt->findAllTypesForFile(descs, name);
+        fmt->findAllTypesForFile(descs, juce::String(bundlePath));
         for (auto* d : descs) {
             PluginSlotSpec s;
             s.pluginId = d->createIdentifierString().toStdString();
