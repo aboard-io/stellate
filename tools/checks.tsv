@@ -125,7 +125,6 @@ native	s88tune_2_2	tests/s88tune.cpp	ctest	11.3
 native	s88tune_2_3	tests/s88tune.cpp	ctest	12.7
 native	s88tune_2_4	tests/s88tune.cpp	ctest	13.7
 native	s88tune_2_5	tests/s88tune.cpp	ctest	13.1
-native	s88pluginmidi	tests/s88_plugin_midi.cpp	ctest-plugins	-
 native	s88mix	tests/s88mix.cpp	ctest	9.6
 native	s88mix_remix_0	tests/s88mix.cpp	ctest	14.0
 native	s88mix_remix_1	tests/s88mix.cpp	ctest	11.3
@@ -212,9 +211,9 @@ native	s88rtcontract	tests/s88_rt_contract.cpp	ctest	5.7
 native	s88stateroundtrip	tests/s88_state_roundtrip.cpp	ctest	4.8
 native	s88onesided	tests/one-sided.cpp	ctest	-
 native	s88_west_distributor	tests/s88_west_distributor.cpp	ctest	-
-native	s88host	tests/s88host.cpp	ctest-plugins	0.7
-native	s88_third_party	tests/s88_third_party.cpp	ctest-plugins	-
-native	s88_hw_silicon	tests/s88_hw_silicon.cpp	ctest-plugins	0.4
+native	s88host	tests/s88host.cpp	ctest	0.7
+native	s88_third_party	tests/s88_third_party.cpp	ctest	-
+native	s88_hw_silicon	tests/s88_hw_silicon.cpp	ctest	0.4
 node	tests/abc-notation.test.mjs	tests/abc-notation.test.mjs	test.mjs	-
 node	tests/advance-notice.test.mjs	tests/advance-notice.test.mjs	test.mjs	-
 node	tests/alike.test.mjs	tests/alike.test.mjs	test.mjs	-

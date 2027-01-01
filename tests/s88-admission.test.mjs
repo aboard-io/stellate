@@ -1,4 +1,4 @@
-// CTest passes s88stateroundtrip so the same rows exercise JUCE's Studio and WASM.
+// CTest passes s88stateroundtrip so the same rows exercise the native Studio and WASM.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { runInNewContext } from 'node:vm';

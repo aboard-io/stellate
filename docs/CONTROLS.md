@@ -31,7 +31,7 @@ That bakes the instrument, builds the library for this machine, tries it, and pu
 
 | File | What it does |
 | --- | --- |
-| `tools/portable/Module.cpp` | The module: the engine behind Schwung's calls, with no JUCE and no JavaScript |
+| `tools/portable/Module.cpp` | The module: the engine behind Schwung's calls, with no JavaScript |
 | `tools/portable/schwung.h` | The few declarations it needs of Schwung's, written by us |
 | `tools/portable/screen.js` | The screen, the knobs and the lights, in plain JavaScript. It makes the view; `ui/controls-screen.js` draws it |
 | `tools/portable/bake.mjs` | From the plug-in's `plugin.json` and `bank.txt`: a header for the library, `module.json`, `ui.js`, `ui_chain.js` |
@@ -99,7 +99,7 @@ These pages were read through a tool that sums them up, so compare `tools/portab
 
 - **Tree:** `ui/os/core/menu.js` (`S88Menu`) walks `ui/os/doc/schema.js`, `ui/os/doc/settings.js` (`S88Settings`), and `ui/os/core/commands.js` (`S88C`). `S88Menu.controls(path, { knobs, pads, page })` already pages controls for any N and M (`short` ≤ 8, `text` ≤ 10), tested in `tests/graph.test.mjs`.
 - **Host & MIDI:** `ui/os/host/host.js` (`S88Host`) holds `say`, `confirm`, `prompt`, `gesture`, `go`. `ui/os/app/midi-knobs.js` and `ui/midi-io.js` handle MIDI CC and clock. The surface contract is `ui/os/core/control-surface.js`.
-- **Engine & bake:** `CMakeLists.txt` builds JUCE-free `s88_engine` (`-DS88_PLUGINS=OFF`). `src/stellate88/Studio.h` and `WasmApi.cpp` drive audio via JSON commands, `setValues`, MIDI, and `setHostClock`. `plugins/bake.mjs` and `plugins/PluginShell.cpp` play presets as plain numbers with no JS. (`src/host/` hosts *other* makers' plug-ins inside Stellate.) `tools/portable/` wraps the same bank for Schwung. Missing: lower song RAM (420–690 MB in browsers today, [TARGETS.md](TARGETS.md)).
+- **Engine & bake:** `CMakeLists.txt` builds `s88_engine` (``). `src/stellate88/Studio.h` and `WasmApi.cpp` drive audio via JSON commands, `setValues`, MIDI, and `setHostClock`. `plugins/bake.mjs` and `plugins/Core.h` play presets as plain numbers with no JS. (`src/host/` hosts *other* makers' plug-ins inside Stellate.) `tools/portable/` wraps the same bank for Schwung. Missing: lower song RAM (420–690 MB in browsers today, [TARGETS.md](TARGETS.md)).
 
 ## 1. The tree
 
@@ -140,7 +140,7 @@ Keep LED and drawing logic in the device adapter. The session handles paging, to
 
 The first module uses a prebuilt instrument through `sound_generator`. It can produce audio without loading the JavaScript command graph.
 
-`s88_engine` compiles without JUCE, and `plugins/bake.mjs` outputs `plugin.json` + `bank.txt` (played without JS in `plugins/PluginShell.cpp`). Wrapping `s88_engine` in Schwung's `api_version 2` C API (`move_plugin_init_v2`, `render_block` at 44100 Hz / 128 frames int16, `on_midi`, `set_param`/`get_param`) with a QuickJS screen baked from `plugin.json` proves audio on the controller first, without betting on `ui/os` (6.8 MB JS) or 420–690 MB song RAM ([TARGETS.md](TARGETS.md)).
+`s88_engine` compiles by itself, and `plugins/bake.mjs` outputs `plugin.json` + `bank.txt` (played without JS in `plugins/Core.h`). Wrapping `s88_engine` in Schwung's `api_version 2` C API (`move_plugin_init_v2`, `render_block` at 44100 Hz / 128 frames int16, `on_midi`, `set_param`/`get_param`) with a QuickJS screen baked from `plugin.json` proves audio on the controller first, without betting on `ui/os` (6.8 MB JS) or 420–690 MB song RAM ([TARGETS.md](TARGETS.md)).
 
 *Runners-up lose:*
 - **Whole graph in QuickJS first:** QuickJS ticks ~344 Hz, warns against heavy per-tick work, and gives no RAM limit. Loading 6.8 MB JS plus `ui/samples.wav` (19 MB) and `ui/tables.wav` (18 MB) risks OOM or stalls.

@@ -1667,7 +1667,7 @@ int main() {
                       states.held.size() == 2 && states.held.at("held").find("approval") != std::string::npos &&
                       states.held.at("declined").find("declined") != std::string::npos,
                       "a snapshot for an offline render takes no state from held and declined slots");
-                // The render's own workers, as Plugin.cpp makes them
+                // The render's own workers, as an app makes them
                 PluginHostManager offline;
                 offline.setWorkerPath(S88_WORKER_PATH);
                 offline.copyRegistryFrom(app);

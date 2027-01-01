@@ -51,13 +51,10 @@ if (arg === '--stale') {
   const execs = new Map();
   for (const m of cm.matchAll(/add_executable\(\s*([^\s)]+)\s+(?:EXCLUDE_FROM_ALL\s+)?([^\s)]+)/g)) execs.set(m[1], m[2]);
   const ctests = [], ctestFiles = new Set(['tests/s88test.cpp', 'tests/s88rawrender.cpp']);
-  let inPlugins = false;
   /** @type {{variable:string, values:string[]} | undefined} */
   let loop;
   for (const raw of cm.split('\n')) {
     const l = raw.trim();
-    if (/^if\(S88_PLUGINS\)/.test(l)) inPlugins = true;
-    else if (/^endif\(\)\s*#\s*S88_PLUGINS/.test(l)) inPlugins = false;
     const fm = l.match(/^foreach\(\s*(\w+)\s+([^)]+)\)/);
     if (fm?.[1] && fm[2]) {
       const parts = fm[2].trim().split(/\s+/);
@@ -78,7 +75,7 @@ if (arg === '--stale') {
       const cmd = command.trim().split(/\s+/);
       if (name === 's88test' && cmd[0] === 's88test') continue;
       let file = cmd[0] === '${NODE_EXECUTABLE}' ? (cmd.find(a => a.includes('${CMAKE_SOURCE_DIR}/')) || '').replace(/^.*\$\{CMAKE_SOURCE_DIR\}\//, '') : (execs.get(cmd[0]) || cmd[0]);
-      const runner = inPlugins ? 'ctest-plugins' : new RegExp(TIMED).test(name) ? 'ctest-timed' : 'ctest';
+      const runner = new RegExp(TIMED).test(name) ? 'ctest-timed' : 'ctest';
       ctests.push({ kind: 'native', name, file, runner });
       if (file) ctestFiles.add(file);
     }
@@ -127,7 +124,7 @@ if (arg === '--stale') {
   }
   const liveKeys = new Set(live.map(c => `${c.kind}\t${c.name}`));
   const unrun = live.filter(c => c.runner === 'none');
-  const special = live.filter(c => /^(ctest-timed|ctest-plugins|together|vitest)$/.test(c.runner));
+  const special = live.filter(c => /^(ctest-timed|together|vitest)$/.test(c.runner));
   for (const c of unrun) console.log(`none\t${c.kind}\t${c.name}\t${secs.get(`${c.kind}\t${c.name}`) || '-'}\t${c.file}`);
   for (const c of live) {
     const k = c.kind + '\t' + c.name, actual = c.file + '\t' + c.runner;

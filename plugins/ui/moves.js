@@ -1,5 +1,5 @@
 // What a plug-in's parameter does to its song, and how it reads: the page, plugins/bake.mjs and the tests use this, and the shell does the
-// same (PluginShell.cpp: Move and Knob; plugins/settings-check.cpp prints what it says, and tests/plugin-settings.test.mjs holds the two together).
+// same (Core.h: Move and Knob; plugins/settings-check.cpp prints what it says, and tests/plugin-settings.test.mjs holds the two together).
 //   q     a parameter of plugin.json: { name, unit, min, max, curve, names?, between?, steps?, none?, sets: [set, ...] }
 //   set   { path, sub?, t, words?, by?, or? }: the place in the song, and in a text of the song that is itself JSON (a step may be { id }: the
 //         item with that id); its value at even steps from 0 to 1 (WORDS: or what is written there for each choice, a word or a list); BY { of, most }: how far it goes there

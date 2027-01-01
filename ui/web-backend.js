@@ -1,14 +1,14 @@
 // STELLATE 88 in a browser: the backend that stands in for the plugin's. It runs the engine (WebAssembly, the same
-// C++ as the plugin) in an AudioWorklet (worklet.js) and provides what JUCE provides inside the plugin:
-//   window.S88Web.call(cmd, ...args) -> Promise   (JUCE: the native function "s88")
-//   window.S88Web.addEventListener('s88status', fn)  fn(json text), about 30 times a second (JUCE: the "s88status" event)
+// C++ as the plugin) in an AudioWorklet (worklet.js) and provides what its host provides inside an app:
+//   window.S88Web.call(cmd, ...args) -> Promise   (an app: the native function "s88")
+//   window.S88Web.addEventListener('s88status', fn)  fn(json text), about 30 times a second (an app: the "s88status" event)
 // plus start() (the audio, after a click), context(), midi(status, d1, d2) and enableMidi() (Web MIDI keyboards).
 // Engine commands go to the worklet; the platform's (songs and presets in IndexedDB, downloads for export, a file
-// input for import, decoding audio files) are answered here, by the names Plugin.cpp answers them.
-// Loaded after model.js and before bridge.js, only when there is no window.__JUCE__.
+// input for import, decoding audio files) are answered here, by the names an app answers them.
+// Loaded after model.js and before bridge.js, only when there is no window.__S88_APP__.
 (function () {
 'use strict';
-if (window.__JUCE__) return;
+if (window.__S88_APP__) return;
 const M = window.S88 = window.S88 || /** @type {any} */ ({}), log = window.S88Faults || console;
 /** @type {Record<string, Set<(json: string) => void>>} */
 const listeners = { s88status: new Set() };
@@ -979,7 +979,7 @@ function pickFile(exts) {
   });
 }
 
-// ------------------------------------------------------------------ the platform's commands (Plugin.cpp's, here)
+// ------------------------------------------------------------------ the platform's commands (an app's, here)
 /** @typedef {{ name: string, modified: number, png: string }} SongRec a song as the store keeps it */
 /** @typedef {{ key: string, kind: string, name: string, modified: number, json: unknown }} PresetRec a preset as the store keeps it */
 // <platform>

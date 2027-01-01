@@ -1,6 +1,6 @@
 // The STELLATE 88's message-thread side: it owns the song (as JSON, the same document the screen
 // edits), the sample bank and the Engine, and turns edits into Snapshots for the audio thread.
-// No JUCE here either, so tests can drive it headless.
+// Plain C++, so tests can drive it headless.
 #pragma once
 #include "Engine.h"
 #include "Audio.h"

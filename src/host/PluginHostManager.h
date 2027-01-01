@@ -1,6 +1,5 @@
 // Unified Plugin Host Manager: out-of-process POSIX sandbox worker for CLAP/crash isolation,
-// crash-blacklisted plugin registry (~/Music/STELLATE 88/plugins.json), and JUCE AU/VST3 +
-// native editor windows + CoreAudio/ASIO/WASAPI device config under #if S88_HAS_JUCE.
+// crash-blacklisted plugin registry (~/Music/STELLATE 88/plugins.json).
 #pragma once
 #include "../stellate88/ExternalNode.h"
 #include "../stellate88/IoMatrix.h"
@@ -184,7 +183,6 @@ public:
 
     static std::string defaultRegistryPath();
     static std::vector<std::string> defaultClapDirectories();
-    static std::vector<std::string> defaultPluginDirectories();
 
 private:
     std::string workerExe;
@@ -204,8 +202,6 @@ private:
     std::set<std::string> declinedStateRefs;
     std::set<std::string> trustedStateRefs;
     IoMatrixConfig io = IoMatrixConfig::defaultConfig();
-    struct JuceHostImpl;
-    std::unique_ptr<JuceHostImpl> juceImpl;
 };
 
 } // namespace s88::host

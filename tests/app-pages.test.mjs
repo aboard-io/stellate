@@ -1,4 +1,4 @@
-// The folder of pages that the Mac and iOS apps show (tools/build.mjs pages, cmake/app-pages.cmake): whatever a page of it
+// The folder of pages for an app to carry (tools/build.mjs pages): whatever a page of it
 // loads is in it, nothing is that only a browser needs to work offline, and it is made again only when the pages change.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

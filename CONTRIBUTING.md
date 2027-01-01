@@ -7,7 +7,7 @@ Thank you for contributing to Stellate 88! The project is open source and design
 You only need CMake 3.22+ and a C++17 compiler (C++20 for `Scala.cpp`):
 
 ```sh
-cmake -S . -B build -DS88_PLUGINS=OFF -DS88_NATIVE=OFF -DCMAKE_BUILD_TYPE=Release
+cmake -S . -B build -DS88_NATIVE=OFF -DCMAKE_BUILD_TYPE=Release
 cmake --build build --target s88dspmatrix s88rtcontract s88stateroundtrip -j
 ctest --test-dir build -R '^(s88dspmatrix|s88rtcontract|s88stateroundtrip)$' --output-on-failure
 ```

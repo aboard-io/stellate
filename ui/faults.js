@@ -90,7 +90,7 @@ function address() {
 function browser() {
   const ua = root.navigator?.userAgent || '', v = r => r.exec(ua)?.[1];
   const is = [['Edge', /Edg\/(\d+)/], ['Firefox', /(?:Firefox|FxiOS)\/(\d+)/], ['Chrome', /(?:Chrome|CriOS)\/(\d+)/], ['Safari', /Version\/(\d+(?:\.[1-9]\d*)?)/]].find(([, r]) => v(r));
-  return (is ? is[0] + ' ' + v(is[1]) : root.__JUCE__ ? 'in an app' : 'a browser') + (/iPhone|iPad|Android/.exec(ua)?.[0].replace(/^/, ', ') || '');
+  return (is ? is[0] + ' ' + v(is[1]) : root.__S88_APP__ ? 'in an app' : 'a browser') + (/iPhone|iPad|Android/.exec(ua)?.[0].replace(/^/, ', ') || '');
 }
 const build = () => { const d = doc?.documentElement?.dataset || {}; return d.made ? 'build ' + d.made : d.build && d.build !== 'dev' ? 'build ' + d.build.slice(0, 7) : 'not built'; };
 

@@ -11,7 +11,7 @@ objects=()
 # Incremental builds can leave objects from sources removed on another branch.
 for file in build-wasm/*.o; do
   case "$file" in
-    */WasmApi.o|*/Plugin.o|*/AppInput.o|*/Files.o) continue ;;
+    */WasmApi.o|*/Files.o) continue ;;
     */yyjson.o|*/pocketfft.o) ;;
     */Labs.o) if [ "$1" = review ]; then continue; fi ;;
     *) [ -f "src/stellate88/$(basename "$file" .o).cpp" ] || continue ;;

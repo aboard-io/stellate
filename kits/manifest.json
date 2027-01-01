@@ -187,7 +187,7 @@
       "entry": "./kits/studio-kit/index.mjs",
       "types": "./kits/studio-kit/index.d.ts",
       "skill": "./kits/studio-kit/SKILL.md",
-      "sources": ["ui/daw.js", "ui/rooms.js", "ui/finder.js", "ui/kit/sdk-canvas.js", "plugins/PluginShell.cpp", "tools/portable/"]
+      "sources": ["ui/daw.js", "ui/rooms.js", "ui/finder.js", "ui/kit/sdk-canvas.js", "plugins/Core.h", "tools/portable/"]
     },
     {
       "id": "doc-kit",

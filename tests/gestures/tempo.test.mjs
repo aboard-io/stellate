@@ -12,7 +12,7 @@ const g = glass(['ui/kit/hold.js', 'ui/kit/typed.js', 'ui/kit/plain.js', 'ui/rig
   S88DawTracks: stub, S88DawParts: stub, S88DawRows: stub, S88DawNotes: stub, S88DawSettings: stub,
   S88DawGrid: stub, S88DawMixer: stub, S88DawDevices: stub, S88Faults: { run: (f, ...a) => f?.(...a) }, S88ModLive: { renewed: noop },
   S88EnvelopeBox: { lend: noop }, S88FilterBox: { lend: noop }, S88KeptSong: { soon: noop, flush: noop },
-  S88ModelPictures: {}, __JUCE__: true, innerWidth: 1200, innerHeight: 900
+  S88ModelPictures: {}, __S88_APP__: true, innerWidth: 1200, innerHeight: 900
 });
 const song = (bpm, tempo) => {
   const s = A.INIT.song();

@@ -44,7 +44,7 @@ function view(setting, without = [], extraEn = '') {
   };
   const context = vm.createContext({
     document: { documentElement: html }, localStorage: storage, URLSearchParams,
-    navigator: { languages: ['de', 'zh-CN', 'hi'] }, __JUCE__: {}, console: { error() {} }
+    navigator: { languages: ['de', 'zh-CN', 'hi'] }, __S88_APP__: {}, console: { error() {} }
   });
   for (const file of scripts) {
     if (without.some(name => file.endsWith('/' + name))) continue;

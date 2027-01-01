@@ -78,7 +78,6 @@ The 27 native parts share one processor. CLAP, clap-wrapper and the VST3 SDK use
 | Component | Author | License | What it does |
 | --- | --- | --- | --- |
 | [MTS-ESP](https://github.com/ODDSound/MTS-ESP) | ODDSound Ltd. | [0BSD](../../third_party/mts-esp/LICENSE) | Provides optional dynamic tuning declarations. |
-| [JUCE](https://github.com/juce-framework/JUCE) | Raw Material Software Ltd. | AGPL-3.0-only ([juce.LICENSE.md](../../cmake/juce.LICENSE.md), [agpl-3.0.txt](../../cmake/agpl-3.0.txt)) | Supports the optional studio apps and legacy comparison build. |
 | [Tonal (@tonaljs/interval)](https://github.com/tonaljs/tonal) | Dani Gómez | MIT | Generates musical interval tables for the scripting language. |
 | [TypeScript](https://www.typescriptlang.org/) | Microsoft Corporation | Apache-2.0 | Type-checks scripts and extracts API declarations for the handbook. |
 | [Rolldown](https://rolldown.rs/) | Rolldown Team | MIT | Parses, minifies, and bundles JavaScript for the web build. |

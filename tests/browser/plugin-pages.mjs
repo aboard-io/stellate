@@ -17,7 +17,7 @@ const dir = process.env.S88_PAGE_DIR || mkdtempSync(join(tmpdir(), 's88-plugin-p
 /** @type {Record<string,string>} */
 const KINDS = {html: 'text/html', js: 'text/javascript', css: 'text/css', webp: 'image/webp', png: 'image/png', svg: 'image/svg+xml'}, browser = await launch(), failed = [];
 if (!process.env.S88_PAGE_DIR) for (const f of ['bake', 'page']) execFileSync(process.execPath, [join(root, `plugins/${f}.mjs`), dir, ...only], {stdio: ['ignore', 'ignore', 'inherit']});
-// (a folder is in a file's name there, as PluginShell.cpp serves it)
+// (a folder is in a file's name there, as the plug-in serves it)
 const missing = new Set(), address = 'https://plugins.invalid';
 /** @param {PlugRoute} route */
 async function serve(route) {

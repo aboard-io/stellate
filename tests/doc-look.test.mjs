@@ -10,7 +10,7 @@ const all = JSON.parse(readFileSync(new URL('os/packages.json', ui), 'utf8')).pa
 const files = n => { const p = all.find(q => q.name === n); return p.files.map(f => p.dir === '..' ? f : `os/${p.dir}/${f}`); };
 const ctx = { console, setTimeout, clearTimeout, setInterval, clearInterval, queueMicrotask, performance, TextEncoder, TextDecoder, atob, btoa };
 ctx.window = ctx.globalThis = ctx;
-ctx.__JUCE__ = { backend: { addEventListener() {}, emitEvent() {} } };
+ctx.__S88_APP__ = { backend: { addEventListener() {}, emitEvent() {} } };
 vm.createContext(ctx);
 const wanted = [...files('engine').filter(f => f !== 'web-backend.js'), 'os/host/host.js', ...files('music'), ...files('doc')];
 for (const f of wanted) vm.runInContext(readFileSync(new URL(f, ui), 'utf8'), ctx, { filename: f });

@@ -63,7 +63,7 @@ if (window.S88Later) window.S88Later.onNewer = newer;
 /** Ask for the offline copy once the page is up: it fetches everything, so the sounds go first. Not in the apps or a plug-in, which have their own files */
 async function offline() {
   const workers = navigator.serviceWorker, build = document.documentElement.dataset.build, local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  if (window.__JUCE__ || window.top !== window || !workers || !(location.protocol === 'https:' || local)) return;
+  if (window.__S88_APP__ || window.top !== window || !workers || !(location.protocol === 'https:' || local)) return;
   if (build !== 'dev') {
     workers.addEventListener('message', e => { if (e.source !== workers.controller || !e.data || e.data.type !== 'stellate.build' || e.data.version === build) return; window.S88Later.newer(); });
     const ask = () => workers.controller && workers.controller.postMessage('stellate.build'); workers.addEventListener('controllerchange', ask); ask();
@@ -83,7 +83,7 @@ function prepare(g) {
   let last;
   try { last = JSON.parse(localStorage.getItem(key)); } catch { /* storage is optional */ }
   const link = location.hash.slice(1), demo = new URLSearchParams(location.search).get('demo') === 'river';
-  const first = !demo && !link && !last && !root.S88Daw.hasDraft && !root.__JUCE__;
+  const first = !demo && !link && !last && !root.S88Daw.hasDraft && !root.__S88_APP__;
   const resume = last && !demo && (!link || last.address === link) &&
     (last.song === root.S88.song.id || (!root.S88Daw.hasDraft && last.empty));
   const address = link || (resume && last.address) || '';

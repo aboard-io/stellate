@@ -32,7 +32,19 @@ typedef struct clap_event_header {
 
 static constexpr uint16_t CLAP_CORE_EVENT_SPACE_ID = 0;
 static constexpr uint16_t CLAP_EVENT_PARAM_VALUE = 5;
+static constexpr uint16_t CLAP_EVENT_TRANSPORT = 9;
 static constexpr uint16_t CLAP_EVENT_MIDI = 10;
+// Beats and seconds go as whole numbers, this many to one.
+static constexpr int64_t CLAP_BEATTIME_FACTOR = int64_t(1) << 31;
+static constexpr int64_t CLAP_SECTIME_FACTOR = int64_t(1) << 31;
+enum : uint32_t {
+    CLAP_TRANSPORT_HAS_TEMPO = 1 << 0,
+    CLAP_TRANSPORT_HAS_BEATS_TIMELINE = 1 << 1,
+    CLAP_TRANSPORT_HAS_SECONDS_TIMELINE = 1 << 2,
+    CLAP_TRANSPORT_HAS_TIME_SIGNATURE = 1 << 3,
+    CLAP_TRANSPORT_IS_PLAYING = 1 << 4,
+    CLAP_TRANSPORT_IS_LOOP_ACTIVE = 1 << 6,
+};
 
 typedef struct clap_event_param_value {
     clap_event_header_t header;
@@ -70,10 +82,27 @@ typedef struct clap_audio_buffer {
     uint64_t constant_mask;
 } clap_audio_buffer_t;
 
+typedef struct clap_event_transport {
+    clap_event_header_t header;
+    uint32_t flags;
+    int64_t song_pos_beats;
+    int64_t song_pos_seconds;
+    double tempo;
+    double tempo_inc;
+    int64_t loop_start_beats;
+    int64_t loop_end_beats;
+    int64_t loop_start_seconds;
+    int64_t loop_end_seconds;
+    int64_t bar_start;
+    int32_t bar_number;
+    uint16_t tsig_num;
+    uint16_t tsig_denom;
+} clap_event_transport_t;
+
 typedef struct clap_process {
     int64_t steady_time;
     uint32_t frames_count;
-    const void* transport;
+    const clap_event_transport_t* transport;
     const clap_audio_buffer_t* audio_inputs;
     clap_audio_buffer_t* audio_outputs;
     uint32_t audio_inputs_count;
@@ -188,6 +217,11 @@ typedef struct clap_plugin_audio_ports {
     uint32_t (*count)(const clap_plugin_t* plugin, bool is_input);
     bool (*get)(const clap_plugin_t* plugin, uint32_t index, bool is_input, clap_audio_port_info_t* info);
 } clap_plugin_audio_ports_t;
+
+typedef struct clap_plugin_audio_ports_activation {
+    bool (*can_activate_while_processing)(const clap_plugin_t* plugin);
+    bool (*set_active)(const clap_plugin_t* plugin, bool is_input, uint32_t port_index, bool is_active, uint32_t sample_size);
+} clap_plugin_audio_ports_activation_t;
 
 static constexpr const char* CLAP_EXT_RENDER = "clap.render";
 static constexpr int32_t CLAP_RENDER_REALTIME = 0;

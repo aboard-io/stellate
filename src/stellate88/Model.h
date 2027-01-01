@@ -1,5 +1,5 @@
 // STELLATE 88 song model and constant tables, as in the prototype's engine.js.
-// Plain C++17, no JUCE: the same code runs headless, in the plugin and (later) in WebAssembly.
+// Plain C++17: the same code runs headless, in the plug-ins and in WebAssembly.
 #pragma once
 #include "Regions.h"
 #include "Lanes.h"

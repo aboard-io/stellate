@@ -1,6 +1,6 @@
 // The engine as a C API for WebAssembly (wasm/build.sh): the browser runs the same Studio and Engine as the plugin,
 // in an AudioWorklet (ui/worklet.js). Commands are Studio::call's, as JSON text: s88_call("setSong", "[\"{...}\",1]")
-// returns the result as JSON text. No JUCE, no threads: calls and audio run on the worklet's thread in turn.
+// returns the result as JSON text. No threads: calls and audio run on the worklet's thread in turn.
 #include "SingerNet.h"
 #include "Studio.h"
 #include "MidiQueue.h"

@@ -19,7 +19,7 @@ window.S88Host.textMask = (PT,name,size,s) => {
 };
 window.S88Host.fontReady = font => document.fonts?.check(font);
 // A private player shares the factory code, never the editor's document.
-if (!window.__JUCE__) window.S88Host.openStudio = (name,src) => {
+if (!window.__S88_APP__) window.S88Host.openStudio = (name,src) => {
   const dialog=document.createElement('dialog'), frame=document.createElement('iframe');
   dialog.className='studio-preview';
   dialog.setAttribute('aria-label',name+' studio');

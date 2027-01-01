@@ -1,4 +1,4 @@
-// A plug-in's page and the shell under it (plugins/PluginShell.cpp): what the page asks and is told, its head (name, presets, how
+// A plug-in's page and the shell under it (plugins/Page.h): what the page asks and is told, its head (name, presets, how
 // loud it is) and the keys along its foot. A kind of plug-in adds its face: S88Face.mount(el, page), in the file of its kind.
 //   page.about         plugin.json: name, params, presets
 //   page.p             where each parameter stands, 0 to 1
@@ -23,10 +23,10 @@ const V = root.S88PluginMoves, about = root.S88Plugin, P = root.S88Plain, { h } 
   const e = doc.getElementById(id);
   if (!e) throw Error(id);
   return e;
-}, bridge = root.webkit?.messageHandlers?.s88, native = bridge || root.S88LegacyBridge;
+}, bridge = root.webkit?.messageHandlers?.s88, native = bridge;
 for (const f of Object.keys(root.S88PluginFiles || {})) { const was = root.fetch; root.fetch = (u, ...o) => (String(u).endsWith(f) ? Promise.resolve(new Response(root.S88PluginFiles[f])) : was.call(root, u, ...o)); }
 doc.documentElement.style.setProperty('--own', about.accent); Object.assign(P.ICONS, { play: 'M7 4l13 8-13 8z', stop: 'M6 6h12v12H6z' }); root.S88Errors = []; root.addEventListener('error', ev => root.S88Errors.push(String(ev.message))); root.addEventListener('unhandledrejection', ev => root.S88Errors.push(String(ev.reason && ev.reason.message || ev.reason)));
-/** what runs over the edge of the window, for the check (plugins/check.mm) */
+/** what runs over the edge of the window, for the check (plugins/editor-check.mm) */
 root.S88Cut = () => {
   const out = [];
   // The grid and detail drawers scroll inside the family viewport.
@@ -144,7 +144,7 @@ const controls = new Set();
 const hostWindow = root;
 hostWindow.S88Page = page;
 
-// ---- engine taps (M.watch) for a plug-in window (plugins/PluginShell.cpp)
+// ---- engine taps (M.watch) for a plug-in window (plugins/Page.h)
 {
   const TAP_MAX = 8;
   /** @type {Record<string,number>} */

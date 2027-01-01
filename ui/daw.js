@@ -1005,7 +1005,7 @@ const keys = e => { if ((KM() ? KM().inField(e) : e.target.closest('input, selec
 
 async function openPage() {
   // (in the plug-in the song is the host's, and it is there already. What another session kept here is not put over it)
-  const store = window.S88KeptSong, hosted = !!window.__JUCE__;
+  const store = window.S88KeptSong, hosted = !!window.__S88_APP__;
   const put = song => C.exec('song.load', { song, fresh: true }) !== false;
   const opened = !hosted && !!await store.get(put);
   window.S88Daw.hasDraft = opened || !!store?.separate || M.refusedSong !== undefined;

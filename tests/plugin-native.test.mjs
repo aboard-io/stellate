@@ -48,7 +48,7 @@ test('one installer, three suite bundles and one self-contained app for the coll
     assert.match(page,/one installer and one remover/);
     assert.match(page,/CLAP, clap-wrapper and the VST3 SDK use the MIT license/);
     assert.match(page,/AudioUnitSDK uses the Apache License 2.0/);
-    assert.doesNotMatch(page,/JUCE|AGPL/);
+    assert.doesNotMatch(page,/AGPL/);
     assert.doesNotMatch(page + xml, /Bucket|Worn Tape|Spring Tank|Grains|Surgical EQ|runtime|dylib|href="[^"]*pkg/);
     assert.equal(xml.match(/<choice id=/g)?.length,4);
     assert.deepEqual([...xml.matchAll(/<choice id="[^"]+" title="([^"]+)"/g)].map(m=>m[1]),

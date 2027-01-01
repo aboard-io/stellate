@@ -1,5 +1,5 @@
 // STELLATE 88 Free-Form linear tracks (Audio & MIDI) running simultaneously alongside session/pattern tracks.
-// Pure C++17, zero JUCE, zero allocation on the audio thread.
+// Pure C++17, zero allocation on the audio thread.
 #pragma once
 #include "Take.h"
 #include <array>

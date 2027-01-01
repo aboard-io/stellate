@@ -52,7 +52,7 @@ fi
 
 if [ "${FOUND_ANY}" -eq 0 ]; then
   echo "No validated plugin bundles found in '${BUILD_DIR}' (or validator tools unavailable)."
-  echo "Build plugin targets with -DS88_PLUGINS=ON and ensure pluginval/clap-validator are on PATH."
+  echo "Build plugin targets with -DS88_MAC_VSTS=ON and ensure pluginval/clap-validator are on PATH."
   exit 0
 fi
 

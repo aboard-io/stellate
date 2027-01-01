@@ -162,9 +162,6 @@ Start with the action a person needs to take. Give it a name and a keyboard path
 
 - [Apply the interface rules](../HIG.md)
 - [Review an instrument or effect](../PLUGIN-STANDARD.md)
-- [Build the native plug-ins](../JUCE-FREE.md)
-- [Check the native bundles](../JUCE-FREE-CHECKS.md)
-- [Review the second round of native checks](../JUCE-FREE-ROUND2.md)
 - [Play a Lab in another program](../LAB-PLUGINS.md)
 - [Twelve plug-ins](../PLUGIN-TWELVE.md)
 - [Exchange sets with Stellate devices](../PLUGIN-SETS.md)
@@ -212,7 +209,7 @@ These documents record decisions to make and designs to test. Check the relevant
 
 - [Read the development roadmap](../ROADMAP.md)
 - [Reproduce an open issue](../ISSUES.md)
-- [Compare build targets](../TARGETS.md)
+- [Compare build targets, and build the plug-ins](../TARGETS.md)
 - [Manage the website](../HOMEPAGE.md)
 - [Evaluate plug-in hosting on macOS](../PLUGIN-HOSTING.md)
 - [Review the model editor design](../MODELLER.md)

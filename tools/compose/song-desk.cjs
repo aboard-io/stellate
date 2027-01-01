@@ -14,7 +14,7 @@ const FIRST = ['lib/l10n/fluent.js', 'lib/l10n/catalog.js', 'lib/l10n/catalog-en
 function around(phone, /** @type {number} */ wide, /** @type {number} */ high) {
   /** @type {Record<string,string>} */
   const kept = {}, none = class { observe() {} unobserve() {} disconnect() {} };
-  return { navigator: { platform: 'MacIntel', userAgent: '' }, location: { search: '', hash: '', href: '' }, __JUCE__: {},
+  return { navigator: { platform: 'MacIntel', userAgent: '' }, location: { search: '', hash: '', href: '' }, __S88_APP__: {},
     localStorage: { getItem: (/** @type {string} */ k) => kept[k] ?? null, setItem: (/** @type {string} */ k, /** @type {string} */ v) => { kept[k] = String(v); }, removeItem: (/** @type {string} */ k) => { delete kept[k]; } },
     getComputedStyle: (/** @type {GlassNode} */ e) => ({ overflowX: 'visible', overflowY: 'visible', getPropertyValue: (/** @type {string} */ k) => e.style?.getPropertyValue(k) || '' }),
     matchMedia: (/** @type {string} */ q) => ({ matches: phone && /coarse/.test(q), addEventListener() {} }), setInterval: () => 0, clearInterval() {}, innerWidth: wide, innerHeight: high, devicePixelRatio: 1,

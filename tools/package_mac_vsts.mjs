@@ -233,7 +233,7 @@ export async function pack({ build = 'build/native', out = 'dist/plugins', only 
   build = path.resolve(ROOT, build); out = path.resolve(ROOT, out);
   const version = catalog.version, want = only ? only.split(',') : null, list = catalog.plugins.filter(p => !want || want.includes(p.id));
   const cache = read(path.join(build,'CMakeCache.txt'));
-  if (!/^S88_NATIVE_PLUGINS:BOOL=ON$/m.test(cache) || !minimum ||
+  if (!/^S88_MAC_VSTS:BOOL=ON$/m.test(cache) || !minimum ||
       /^CMAKE_OSX_DEPLOYMENT_TARGET:[^=]+=(.+)$/m.exec(cache)?.[1]!==minimum)
     throw new Error('Expected a native build with the current deployment target');
   if (!list.length || (want && list.length !== new Set(want).size)) throw Error('Unknown plug-in in ' + only);

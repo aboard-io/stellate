@@ -151,20 +151,17 @@ check(r0.ms < secs * 1000 * 0.5, 'fast enough: under half of realtime on one cor
   check(silent.length === 0, `every pad of the ${kits.length} factory kits sounds${silent.length ? ': silent ' + silent.slice(0, 8).join(', ') : ''}`);
 }
 
-// ---------------------------------------------------------------- the web backend answers every command the plugin does
+// ---------------------------------------------------------------- bridge.js documents every command, and no other
 {
   const src = f => readFileSync(join(root, f), 'utf8');
   const cmds = (text, re) => new Set([...text.matchAll(re)].map(m => m[1]));
   const engineCmds = cmds(src('src/stellate88/Commands.cpp'), /cmd == "(\w+)"/g);
-  const pluginCmds = cmds(src('src/stellate88/Plugin.cpp'), /cmd == "(\w+)"/g);
   const wb = src('ui/web-backend.js');
   const platform = new Set([...wb.slice(wb.indexOf('// <platform>'), wb.indexOf('// </platform>')).matchAll(/^ {4}(?:async )?(\w+)(?:: | ?\()/gm)].map(m => m[1]));
-  const missing = [...pluginCmds].filter(c => !engineCmds.has(c) && !platform.has(c));
-  check(missing.length === 0, `web-backend.js covers the plugin's own commands (${[...pluginCmds].filter(c => !engineCmds.has(c)).join(' ')})${missing.length ? ': missing ' + missing.join(' ') : ''}`);
   const bridge = src('ui/bridge.js');
   const documented = cmds(bridge.slice(bridge.indexOf('// The song and the transport'), bridge.indexOf('// ====END')), /\b(\w+)\(/g);
-  const undocumented = [...engineCmds, ...pluginCmds].filter(c => !documented.has(c));
-  const unknown = [...documented].filter(c => !engineCmds.has(c) && !pluginCmds.has(c) && !platform.has(c));
+  const undocumented = [...engineCmds].filter(c => !documented.has(c));
+  const unknown = [...documented].filter(c => !engineCmds.has(c) && !platform.has(c));
   check(undocumented.length === 0 && unknown.length === 0, `bridge.js documents every command (${documented.size})${undocumented.length ? ': undocumented ' + undocumented.join(' ') : ''}${unknown.length ? '; unknown ' + unknown.join(' ') : ''}`);
 }
 
