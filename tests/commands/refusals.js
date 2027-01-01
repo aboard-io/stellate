@@ -51,5 +51,8 @@ module.exports = (/** @type {{ M: { song: Song } }} */ H, /** @type {Assert} */ 
     const was = M.song, { did, said } = await run('builder.print');
     assert.strictEqual(did, false); assert.match(said.join(), /No pins reach the comb/); assert(M.song === was);
   };
+  T['refusals: a loudness target with no purpose or number says what to choose'] = async () => {
+    W.start(W.SONGS.wired?.()); await no('reference.target', {}, /streaming, club, speech, album/i);
+  };
   return T;
 };

@@ -15,9 +15,13 @@ const state = {
 };
 A.reference = state;
 
-function target(_, { purpose = 'custom', value }) {
-  const level = purpose === 'custom' ? value : presets[purpose];
-  if (!Number.isFinite(level) || level < -40 || level > -5) return false;
+/** the loudness asked for, by its purpose or its number @param {CommandArgs} a */
+const levelOf = ({ purpose = 'custom', value }) => purpose === 'custom' ? value : presets[purpose];
+/** @param {CommandCtx} _ @param {CommandArgs} a */
+const targetNo = (_, a) => { const level = levelOf(a); return level !== undefined && Number.isFinite(level) && level >= -40 && level <= -5 ? '' : 'Choose streaming, club, speech, album, or a number from -40 to -5 LUFS'; };
+/** @param {CommandCtx} _ @param {CommandArgs} a */
+function target(_, a) {
+  const { purpose = 'custom' } = a, level = levelOf(a);
   state.error = '';
   if (state.trial && level !== state.goal()) state.job?.abort();
   state.target = level;
@@ -132,7 +136,7 @@ C.defs('mix', [
     screen: 'Opens the Mix page.', run: () => state.open ? state.open() : false },
   { id: 'reference.target', label: 'Loudness target', icon: 'reference',
     tip: 'Choose streaming, club, speech, album or a custom value in LUFS.',
-    args: { purpose: 'str?', value: 'num?' }, writes: [], run: target },
+    args: { purpose: 'str?', value: 'num?' }, writes: [], when: (c, a) => !targetNo(c, a), whyNot: targetNo, run: target },
   { id: 'reference.measure', label: 'Measure the whole song', icon: 'reference',
     screen: 'Needs the export renderer.', tip: 'Measure the master offline.',
     args: {}, writes: [], run: c => measure(c, false) },
