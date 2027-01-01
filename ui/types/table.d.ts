@@ -2298,8 +2298,6 @@ interface S88PlainApi {
   fader(o: Record<string, unknown>): HTMLElement;
   tools(o: Record<string, unknown>): HTMLElement;
   menu(anchor: Element | null | undefined, items: ReadonlyArray<PlainMenuItem | Node | '-' | null | undefined | false>, opts?: { cls?: string; label?: string; role?: 'dialog'; find?: boolean; returnFocus?: () => void; closed?: () => void }): HTMLElement | void;
-  /** One of many: a button that says what is chosen, and its menu. options: [value, label, the group it is under] */
-  pick(o: { label: string; value: string; options: ReadonlyArray<readonly [string, string, string?]>; set: (value: string) => void; id?: string; class?: string; empty?: string; disabled?: boolean }): HTMLButtonElement;
   choice(label: string, items: ReadonlyArray<readonly [string, string]>, current: string, onChange: (value: string) => void, signs?: Record<string, string>): HTMLElement;
   closeMenu(): void;
   menuAt?: { x: number; y: number } | null;

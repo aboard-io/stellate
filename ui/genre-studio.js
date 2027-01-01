@@ -957,11 +957,17 @@ async function mount(container,host,createAtlas){
     if(disposed) return;
     const {genre,dirty}=D.current();
     const catalog=band.genres().map(g=>g.name).sort();
+    /** the genres by family, as the picker of them has them @param {string[]} names @returns {[string,string[]][]} */
+    const families=names=>{
+      const family=new Map(Reflect.get(window,'S88GenrePicks')?.items().map((/** @type {{id:string,group:string}} */ x)=>[x.id,x.group])),by=new Map();
+      for(const name of names){ const group=family.get(name)||msg('gs-title'); by.set(group,[...by.get(group)||[],name]); }
+      return [...by].sort(([a],[b])=>a.localeCompare(b));
+    };
     const initial=genre?.parent||M.song.band?.genre||catalog[0];
     /** @param {string} name */
     const option=name=>h('option',{value:name,selected:name===initial},name);
     const detail=h('div',{'aria-live':'polite'});
-    const picker=h('select',{'aria-label':msg('gs-title'),onchange:()=>show(picker.value)},catalog.map(option));
+    const picker=h('select',{'aria-label':msg('gs-title'),onchange:()=>show(picker.value)},families(catalog).map(([label,names])=>h('optgroup',{label},names.map(option))));
     /** @param {'open' | 'blank'} [action] */
     async function choose(action){
       if(action){

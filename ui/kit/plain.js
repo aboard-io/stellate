@@ -495,22 +495,33 @@ function finds(list, text) {
   const all = leaves(list).map(x => ({ row: x.row, name: plainText(x.row.label), by: plainText(x.row.label + ' ' + x.of) })).filter(x => words.every(w => x.by.includes(w)));
   return all.sort((a, b) => Number(b.name.startsWith(q)) - Number(a.name.startsWith(q))).map(x => x.row);
 }
-/** ONE OF MANY, where a list on the page would be a screen long: a button that says what is chosen, and its menu.
- *  @type {S88PlainApi['pick']} */
-function pick(o) {
-  const now = o.options.find(x => x[0] === o.value), name = now ? now[1] : o.empty || '';
-  const open = (/** @type {Event & { currentTarget: HTMLElement }} */ e) => {
-    /** @type {PlainMenuItem[]} */ const out = [];
-    for (const [v, label, group] of o.options) {
-      const row = { label, on: v === o.value, go: () => o.set(v) };
-      if (!group) { out.push(row); continue; }
-      const at = out.find(i => i.items && i.label === group)?.items;
-      if (Array.isArray(at)) at.push(row); else out.push({ label: group, items: [row] });
-    }
-    menu(e.currentTarget, out, { label: o.label, find: o.options.length > LONG });
-  };
-  return h('button', { type: 'button', class: 'pl-pick' + (o.class ? ' ' + o.class : ''), 'data-k': o.id || null, 'aria-haspopup': 'menu', 'aria-label': o.label + ': ' + name, title: o.label, disabled: !!o.disabled, onclick: open },
-    h('span', null, lfos(name)));
+/** A LONG DROPDOWN OPENS AS A MENU, its groups smaller menus and a field on top to find one in. The <select> stays what it was, to its page
+ *  and to the keyboard: what is chosen is given to it, and it says so as it would itself. (One inside a menu is the system's: one menu is open at a time) */
+const longOne = (/** @type {Event} */ e) => {
+  const at = e.composedPath()[0], s = at instanceof Element ? at.closest('select') : null;
+  return s && !s.closest('.pl-pop') && !s.multiple && s.size < 2 && !s.disabled && s.options.length > LONG ? s : null;
+};
+function unfold(/** @type {HTMLSelectElement} */ s) {
+  const row = (/** @type {HTMLOptionElement} */ o) => ({ label: o.label, on: o.selected, off: o.disabled, go: () => {
+    if (!o.selected) { o.selected = true; for (const type of ['input', 'change']) s.dispatchEvent(new Event(type, { bubbles: true })); }
+    if (s.isConnected) s.focus({ preventScroll: true });
+  } });
+  const options = (/** @type {Element} */ of) => [...of.children].filter(c => c instanceof HTMLOptionElement).filter(o => !o.hidden).map(row);
+  /** @type {PlainMenuRow[]} */
+  const rows = [...s.children].flatMap(c => c instanceof HTMLOptGroupElement ? [{ label: c.label, items: options(c), on: [...c.children].some(o => o instanceof HTMLOptionElement && o.selected) }] : c instanceof HTMLOptionElement && !c.hidden ? [row(c)] : []);
+  // (the words of a label it stands in, without its own)
+  const said = [...s.labels?.[0]?.childNodes || []].filter(n => !n.contains(s)).map(n => n.textContent).join(' ').trim();
+  s.focus({ preventScroll: true });
+  menu(s, rows, { label: s.getAttribute('aria-label') || said || s.title || msg('control-menu'), find: true });
+}
+if (root.document?.addEventListener) {
+  /** @type {{ x: number, y: number } | null} */ let down = null;
+  const open = (/** @type {Event} */ e) => { const s = longOne(e); if (!s) return; e.preventDefault(); unfold(s); };
+  document.addEventListener('mousedown', e => { if (!e.button) open(e); }, true);
+  // (a finger opens the system's own list after it has left, and would after a menu of ours too)
+  document.addEventListener('touchstart', e => { const t = e.touches[0]; down = t && e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null; }, { capture: true, passive: true });
+  document.addEventListener('touchend', e => { const t = e.changedTouches[0]; if (down && t && Math.hypot(t.clientX - down.x, t.clientY - down.y) < 10) open(e); down = null; }, { capture: true, passive: false });
+  document.addEventListener('keydown', e => { if ([' ', 'Enter', 'ArrowDown', 'ArrowUp'].includes(e.key)) open(e); }, true);
 }
 
 let shut = null;
@@ -663,7 +674,10 @@ function menu(at, items, /** @type {Parameters<S88PlainApi["menu"]>[2]} */ o = {
   };
   const rows = fillPanel(box, items, 0, rootLabel);
   stack.push({ panel: box, rows, label: rootLabel, depth: 0 });
-  (document.querySelector('.pl') || document.body).append(box);
+  // (a page of the kit's own, such as Pulse, has nothing drawn in this look: the menu brings it)
+  const home = document.querySelector('.pl'), lent = home ? null : h('div', { class: 'pl', style: { display: 'contents' } });
+  if (lent) document.body.append(lent);
+  (home || lent || document.body).append(box);
   placeRoot();
   const away = (/** @type {Event} */ ev) => { const t = ev.target; if (isElem(t) && !box.contains(t) && !t.closest?.('.fb, .fb-layer')) { dismissed.add(ev); closeMenu(); } }; // (a comment can be about what is in the menu: ui/feedback.js)
   // (what it was asked from may have been drawn again meanwhile)
@@ -719,7 +733,7 @@ function menu(at, items, /** @type {Parameters<S88PlainApi["menu"]>[2]} */ o = {
   // (closed again before this runs, it must not listen: it would shut every menu after it)
   setTimeout(() => { if (box.isConnected) document.addEventListener('pointerdown', away, true); }); box.addEventListener('keydown', key);
   // (the keyboard was in it: it goes back to what the menu is of, before what was chosen is done)
-  shut = () => { clearHover(); const held = box.contains(document.activeElement) || document.activeElement === document.body; shut = null; document.removeEventListener('pointerdown', away, true); document.removeEventListener('keydown', lost, true); dropEl(box); if (held) back(); if ('closed' in o && typeof o.closed === 'function') o.closed(); };
+  shut = () => { clearHover(); const held = box.contains(document.activeElement) || document.activeElement === document.body; shut = null; document.removeEventListener('pointerdown', away, true); document.removeEventListener('keydown', lost, true); dropEl(box); if (lent) dropEl(lent); if (held) back(); if ('closed' in o && typeof o.closed === 'function') o.closed(); };
   // (one that holds only a slider is for the slider)
   // (on a phone the field to find by waits to be pressed, or its keyboard lies over the list)
   const first = box.querySelector((matchMedia('(pointer: coarse)').matches ? 'input:not(.pl-find)' : 'input') + ', [aria-checked=true], button') || box.querySelector('[role=slider]'); if (isHtml(first)) first.focus({ preventScroll: false });
@@ -775,5 +789,5 @@ function mapControl(item,send){
     set:(/** @type {number} */ n,/** @type {string} */ group)=>send(item,{[field.name]:n},group)});
   throw Error('No compact control for '+field.kind);
 }
-root.S88Plain = { mapControl, goalKit, part, tint, h, grid, fill, icon, sign, action, lfos, number, ICONS, valued, range, pin, reachLine, strip, knob, slider, fader, choice, tools, menu, pick, closeMenu, dismissed: e => dismissed.has(e), defs, dragging: false };
+root.S88Plain = { mapControl, goalKit, part, tint, h, grid, fill, icon, sign, action, lfos, number, ICONS, valued, range, pin, reachLine, strip, knob, slider, fader, choice, tools, menu, closeMenu, dismissed: e => dismissed.has(e), defs, dragging: false };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
