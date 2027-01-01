@@ -54,5 +54,12 @@ module.exports = (/** @type {{ M: { song: Song } }} */ H, /** @type {Assert} */ 
   T['refusals: a loudness target with no purpose or number says what to choose'] = async () => {
     W.start(W.SONGS.wired?.()); await no('reference.target', {}, /streaming, club, speech, album/i);
   };
+  T['refusals: a bounce to a new track writes only where it says it does'] = async () => {
+    const n = C.writeErrors.length;
+    const song = W.SONGS.wired?.(); song.band = { members: [0, 1, 4, -1] }; W.start(song); C.exec('track.select', { t: 0 });
+    await run('bounce.run', { t: 0, what: 'track' });
+    assert.deepStrictEqual(M.song.band?.members, [0, 2, 5, -1], 'the new track stands after the first');
+    assert.deepStrictEqual(C.writeErrors.slice(n), []);
+  };
   return T;
 };

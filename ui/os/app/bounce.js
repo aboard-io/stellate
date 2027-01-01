@@ -304,7 +304,7 @@ function action(preset) {
   }
   return {when:(/** @type {CommandCtx} */ c,/** @type {CommandArgs} */ a)=>!why(c,a),whyNot:why,
     run:(/** @type {CommandCtx} */ c,/** @type {CommandArgs} */ a)=>run(c,preset(c,a)),gen:()=>null,
-    writes:['tracks','scenes','sections','automation']};
+    writes:E.removeTrackWrites}; // (a print goes beside its track: what names the tracks after it follows)
 }
 A.captureAudio=action((_c,a)=>({t:a.t,what:'track',from:(a.bar??0)*16,to:'newTrack'}));
 const track={t:'int?'};
@@ -312,7 +312,7 @@ C.defs('audio',[
   {id:'bounce.run',label:'Bounce',icon:'bake',tip:'Print a clip, selection, track, bus or song. From and end count sixteenths.',
     args:{...track,k:'int?',bus:'int?',what:'str?',tap:'str?',sends:'bool?',tail:'str?',maxTail:'num?',seconds:'num?',bars:'num?',
       to:'str?',from:'num?',end:'num?',mute:'bool?',name:'str?',format:'str?',rate:'int?',stems:'bool?'},...action((_c,a)=>a)},
-  {id:'bounce.unbounce',label:'Unbounce',icon:'undo',tip:'Restore the source of this print.',args:track,writes:['tracks','scenes','automation'],
+  {id:'bounce.unbounce',label:'Unbounce',icon:'undo',tip:'Restore the source of this print.',args:track,writes:E.removeTrackWrites,
     when:restorable,whyNot:'Choose a frozen track or a bounce with its source',run:restore,gen:()=>null},
   {id:'clip.consolidate',label:'Consolidate',icon:'bake',args:{...track,from:'num',end:'num',name:'str?'},
     tip:'Join the clips in this range before effects. Keep the originals for Unbounce.',
