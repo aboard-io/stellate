@@ -27,8 +27,6 @@ export type {
   Failed,
   /** A sample command invocation paired with text describing what it does. */
   Example,
-  /** A lookup table of commands indexed by their fully qualified names. */
-  Registry,
   /** A registry or a host that exposes one. Pass either form to sheet(). */
   CommandList,
   /** Search commands, plan prerequisite steps and ask what the user can do next. */
@@ -69,12 +67,8 @@ export type {
   Player,
   /** A requested improvement attached to the step where the player needed it. */
   Wish,
-  /** Suggestions returned by a player after attempting a task. */
-  Wishes,
   /** Stage factory and the tasks and players to run together. */
   RehearsalOptions,
-  /** A task and player identified by name for comparison across rehearsals. */
-  Pair,
   /** A single attempt, with a trace of commands, help suggestions, refusals and optional gestures. */
   Take,
   /** Numeric effort and completion summary for one task and player. */
@@ -91,7 +85,14 @@ export type {
 export * from '../../ui/lib/ops/index.js';
 export { createS88CommandAdapter } from './adapter.js';
 export type { S88Registry, S88CommandAdapter, S88CommandAdapterOptions } from './adapter.js';
-import type { Part } from '../../ui/lib/command-graph/index.js';
+import type { HelpSource, Part, Player, Take } from '../../ui/lib/command-graph/index.js';
+
+/** A lookup table of commands indexed by their fully qualified names. */
+export type Registry = HelpSource['registry'];
+/** Suggestions returned by a player after attempting a task. */
+export type Wishes = Exclude<Awaited<ReturnType<Player['play']>>, void>;
+/** A task and player identified by name for comparison across rehearsals. */
+export type Pair = Pick<Take, 'task' | 'player'>;
 
 /** Invariant check callbacks attached to a part definition. */
 export type PartChecks<S extends object> = Readonly<Record<string, (state: S) => string | boolean | void>>;

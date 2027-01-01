@@ -10,6 +10,14 @@
       "types": "./index.d.ts",
       "default": "./index.js"
     },
+    "./clusters": {
+      "types": "./clusters.d.ts",
+      "default": "./clusters.js"
+    },
+    "./cpm": {
+      "types": "./cpm.d.ts",
+      "default": "./cpm.js"
+    },
     "./page": {
       "types": "./page.d.ts",
       "default": "./page.js"

@@ -3,39 +3,8 @@
 // and explicit adapter for legacy S88C registries.
 import { assertNonEmptyString, assertObject } from '../shared/validate.mjs';
 
-export {
-  FaultError,
-  acts,
-  agree,
-  asItems,
-  clashes,
-  compare,
-  compileMap,
-  createCommandMap,
-  createEngine,
-  createHand,
-  createHelp,
-  createPreview,
-  explore,
-  follow,
-  fuzz,
-  keyName,
-  keyOf,
-  pairs,
-  part,
-  planted,
-  ratchet,
-  rehearse,
-  replay,
-  residue,
-  selectCommands,
-  sheet,
-  smells,
-  stroll,
-  tour,
-  verdict,
-  vouch,
-} from '../../ui/lib/command-graph/index.js';
+// Mirror the public entry point, as the kit's declarations do.
+export * from '../../ui/lib/command-graph/index.js';
 
 export {
   Ops,

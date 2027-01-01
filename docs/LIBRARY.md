@@ -1146,6 +1146,8 @@ interface Command<S = unknown, A = unknown, C = Context<S>, E = A, I = Schema> {
   touch?: 'bar' | 'more' | 'tap' | 'view' | 'inner';
   /** Fully qualified ID of an existing command that this command overrides (e.g. `'cart:add'`). */
   replaces?: string;
+  /** Optional role names permitted to run this command. Omit for unrestricted commands. */
+  roles?: readonly string[];
   /** Guard returning `true` when the command is allowed, or a refusal reason string otherwise. */
   can?(ctx: C, args: A): true | string;
   /** Pure state transition returning updates, follow-up calls, messages, async effects, and undo instructions. */

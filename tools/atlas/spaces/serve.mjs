@@ -1,6 +1,7 @@
 // ANY SPACE ON A PAGE (docs/ZUI-SPACES.md): the map of ui/atlas.html over a space that is not this
 // repository, on this machine alone.
 //   node tools/atlas/spaces/serve.mjs repo --root <a clone>
+//   node tools/atlas/spaces/serve.mjs html5 [--cache <dir>] [--source <toc.html>]
 //   node tools/atlas/spaces/serve.mjs religions --zim <file.zim> --from <the folder of gather.mjs>
 //   node tools/atlas/spaces/serve.mjs time --zim <file.zim> --from <the folder of gather.mjs>
 // It serves the page and the space from one address, as tools/serve.mjs does for this repository. What it
@@ -15,6 +16,7 @@ import { buildIndex } from '../index.mjs';
 import { createAtlas } from '../server.mjs';
 /** @import { buildLinks } from '../links.mjs' */
 import { gather } from './gather.mjs';
+import { html5 } from './html5.mjs';
 import { religions } from './religions.mjs';
 import { time } from './time.mjs';
 import { openZim } from './zim.mjs';
@@ -36,6 +38,11 @@ export const SPACES = {
     const index = await buildIndex(need(o, 'root'));
     return Object.assign(index, { about: { title: path.basename(path.resolve(need(o, 'root'))) } });
   } },
+  html5: { says: '[--source <toc.html>] [--cache <dir>]',
+    make: async o => html5({
+      ...(o['source'] ? { source: o['source'] } : {}),
+      ...(o['cache'] ? { cache: o['cache'] } : {}),
+    }) },
   religions: { says: '--zim <file.zim> --from <the folder of gather.mjs>',
     make: async o => religions({ from: await gathered(o), zim: openZim(need(o, 'zim')) }) },
   time: { says: '--zim <file.zim> --from <the folder of gather.mjs>',

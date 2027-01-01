@@ -72,6 +72,8 @@ export interface Command<S = unknown, A = unknown, C = Context<S>, E = A, I = Sc
   touch?: 'bar' | 'more' | 'tap' | 'view' | 'inner';
   /** Fully qualified ID of an existing command that this command overrides (e.g. `'cart:add'`). */
   replaces?: string;
+  /** Optional role names permitted to run this command. Omit for unrestricted commands. */
+  roles?: readonly string[];
   /** Guard returning `true` when the command is allowed, or a refusal reason string otherwise. */
   can?(ctx: C, args: A): true | string;
   /** Pure state transition returning updates, follow-up calls, messages, async effects, and undo instructions. */
@@ -234,12 +236,37 @@ export type AnyContext = Context<unknown, unknown>;
 export type AnyExample = Example<unknown>;
 /** Transition result with erased state type. */
 export type AnyDone = Done<unknown>;
+/** One leaf field difference produced by `engine.preview()` / `foretell()`. */
+export interface FieldDiff {
+  readonly part: string;
+  /** JSON Pointer path within the part's state slice (e.g. `'/count'` or `'/items'`). */
+  readonly path: string;
+  readonly before: Json | undefined;
+  readonly after: Json | undefined;
+}
+/** Speculative outcome of running a command without mutating the engine. */
+export interface Foretold<P extends readonly Part[] = readonly Part[]> {
+  readonly ok: boolean;
+  readonly why?: string;
+  readonly said?: string;
+  readonly slices: Slices<P>;
+  readonly changes: readonly FieldDiff[];
+  readonly calls: readonly Call[];
+  readonly later: readonly Waits[];
+  readonly canUndo: boolean;
+  /** Zero-argument public commands that were unavailable before and become available after. */
+  readonly enabled: readonly string[];
+  /** Zero-argument public commands that were available before and become unavailable after. */
+  readonly disabled: readonly string[];
+}
 export interface Entry { id: string; owner: string; name: string; command: Command; keys: readonly string[] }
 export interface Engine<P extends readonly Part[] = readonly Part[]> {
   /** Execute a command atomically (`undo` and `redo` are built-in). Pass the same `group` across a drag to undo it in one step. */
   run(command: string, args?: Json, o?: { group?: string }): Ran;
   /** Check availability without mutating state. Returns `true` or a refusal reason. */
   can(command: string, args?: Json): true | string;
+  /** Speculatively execute a command without mutating state, history, log, effects, or listeners. */
+  preview(command: string, args?: Json): Foretold<P>;
   /** Execute a command on behalf of the host, including `touch: 'inner'` commands hidden from public callers. */
   inner(command: string, args?: Json): Ran;
   /** Return the toggle state from `command.pressed()`, or `null` for non-toggle commands. */
@@ -265,6 +292,8 @@ export interface Engine<P extends readonly Part[] = readonly Part[]> {
 /** Notification emitted after a command or effect commits a state change. */
 export interface Change<P extends readonly Part[] = readonly Part[]> { command?: string; effect?: string; args?: Json; said: string; was: Slices<P>; now: Slices<P> }
 export function createEngine<const P extends readonly Part[]>(o: EngineOptions<P>): Engine<P>;
+/** Speculatively preview the full outcome of a command on an engine without mutating state. */
+export function foretell<const P extends readonly Part[]>(engine: Pick<Engine<P>, 'preview'>, command: string, args?: Json): Foretold<P>;
 /** Replay a recorded log from the initial state without executing effects. Throws if any line fails. */
 export function replay<const P extends readonly Part[]>(o: EngineOptions<P>, log: readonly LogLine[]): Engine<P>;
 
@@ -283,6 +312,10 @@ export interface WalkOptions<P extends readonly Part[] = readonly Part[]> {
   only?(command: string): boolean;
   /** Invariant checked in every reachable state. Return `true`/`undefined` when valid, or an error string. */
   always?(state: Slices<P>, waits: readonly Waits[]): boolean | string | void;
+  /** Temporal trace invariants checked along explored or fuzzed paths. */
+  trace?: readonly TraceRule[];
+  /** Project a state into a node ID for `trace` invariants. Defaults to `JSON.stringify(state)`. */
+  node?(state: Slices<P>): string;
   /** Projection used for state deduplication. Omitted fields must not affect explored command behavior. */
   see?(state: Slices<P>): unknown;
   /** Maximum number of states to explore. Defaults to 5,000. */
@@ -610,17 +643,19 @@ export interface MapPlacement {
 /** Live snapshot of a command placement including computed availability, refusal reason, and editable fields. */
 export interface MapItem extends MapPlacement {
   group: string; bind: JsonObject; label: string; tip: string; fields: readonly MapField[];
-  enabled: boolean; why: string; pressed?: boolean;
+  enabled: boolean; why: string; pressed?: boolean; roles?: readonly string[];
 }
 /** Options for `createCommandMap`. Omit `placements` to expose every public command once. */
 export interface CommandMapOptions {
   placements?: readonly MapPlacement[] | (() => readonly MapPlacement[]);
+  /** Scope visible and runnable commands to this actor role or role set (`'*'` matches any role). */
+  actor?: string | readonly string[];
 }
 /** Host adapter interface read by `createCommandMap`. Implemented natively by `Engine`. */
 export interface CommandMapSource {
   readonly history?: History;
   registry: { commands: Pick<ReadonlyMap<string, {
-    id: string; owner: string; command: Pick<Command, 'doc' | 'label' | 'input' | 'touch'>;
+    id: string; owner: string; command: Pick<Command, 'doc' | 'label' | 'input' | 'touch' | 'roles'>;
   }>, 'get' | 'values'> };
   can(command: string, args?: Json): true | string;
   run(command: string, args?: Json, options?: { group?: string }): Ran | Promise<Ran>;
@@ -639,8 +674,160 @@ export interface CommandMap {
 }
 /** Create a live command Map projection for UI renderers, Views, or headless tests. */
 export function createCommandMap(source: CommandMapSource, options?: CommandMapOptions): CommandMap;
+/** Check whether an actor role or role set is permitted for a command's declared `roles`. */
+export function roleAllowed(roles: readonly string[] | undefined, actor: string | readonly string[] | undefined): boolean;
 /** Return a scoped live View over a `CommandMap`, preserving order, subscriptions, and shared undo history. */
 export function selectCommands(map: CommandMap, select: readonly string[] | ((item: MapItem) => boolean)): CommandMap;
+
+// ---- First-class Goals and weighted multi-path routing
+/** Directed transition edge used by `findPaths`. */
+export interface PathEdge {
+  readonly id: string;
+  readonly from: string;
+  readonly to: string;
+  readonly weight?: number;
+  readonly roles?: readonly string[];
+  readonly anyone?: boolean;
+  readonly auto?: boolean;
+  readonly can?: boolean;
+  readonly label?: string;
+}
+/** Options for `findPaths`. */
+export interface FindPathsOptions<E extends PathEdge = PathEdge> {
+  readonly from: string;
+  readonly goal: string | readonly string[] | ((edge: E, to: string) => boolean);
+  /** Maximum number of simple paths to return. Defaults to 1. */
+  readonly most?: number;
+  /** Maximum edges per path. Defaults to 32. */
+  readonly maxSteps?: number;
+  /** Optional actor role(s) used to flag blocked edges or forbid handoffs. */
+  readonly actor?: string | readonly string[];
+  /** When `false` and `actor` is set, only edges allowed for `actor` (plus `auto`/`anyone`) are traversed. Defaults to `true`. */
+  readonly allowHandoffs?: boolean;
+  /** Require at least one edge even when `from` matches a vertex `goal`. Defaults to `false`. */
+  readonly nonEmpty?: boolean;
+  /** Custom non-negative edge cost function receiving the edge and its 0-based outgoing index from `edge.from`. */
+  weight?(edge: E, index: number): number;
+}
+/** One weighted route computed by `findPaths`. */
+export interface Route<E extends PathEdge = PathEdge> {
+  readonly vertices: readonly string[];
+  readonly edges: readonly E[];
+  readonly cost: number;
+  readonly handoffs: number;
+  readonly blocked: readonly string[];
+}
+/** Find up to `most` shortest simple paths through a directed Map of edges. */
+export function findPaths<E extends PathEdge = PathEdge>(edges: readonly E[], options: FindPathsOptions<E>): Route<E>[];
+
+/** A named Goal that users or agents want to accomplish. */
+export interface Goal {
+  readonly id: string;
+  readonly name: string;
+  readonly words?: readonly string[];
+  done?(slices: Readonly<Record<string, JsonObject>>): boolean;
+}
+export interface GoalPathsOptions {
+  readonly most?: number;
+  readonly maxStates?: number;
+  readonly maxDepth?: number;
+  readonly actor?: string | readonly string[];
+  weight?(call: Call): number;
+}
+/** One command sequence reaching a Goal from the current engine state. */
+export interface GoalPath {
+  readonly steps: readonly Call[];
+  readonly cost: number;
+  readonly slices: Readonly<Record<string, JsonObject>>;
+}
+/** Find shortest valid command paths on a live engine/source to satisfy a Goal predicate without mutating state. */
+export function goalPaths(source: HelpSource, goal: Goal | ((slices: Readonly<Record<string, JsonObject>>) => boolean), options?: GoalPathsOptions): GoalPath[];
+/** Rank declared Goals against a natural-language query using stemming and synonym normalization. */
+export function matchGoals<G extends Goal = Goal>(goals: readonly G[], query: string, options?: { most?: number; synonyms?: Record<string, string> }): { goal: G; score: number }[];
+
+// ---- Structural Map health metrics
+export interface MeasureVertex {
+  readonly id: string;
+  readonly entry?: boolean;
+  readonly goal?: boolean;
+}
+export interface MeasureEdge {
+  readonly id: string;
+  readonly from: string;
+  readonly to: string;
+  readonly roles?: readonly string[];
+  readonly anyone?: boolean;
+  readonly auto?: boolean;
+  readonly actor?: boolean;
+}
+export interface MeasureGraph {
+  readonly vertices: readonly (string | MeasureVertex)[];
+  readonly edges: readonly MeasureEdge[];
+  readonly entries?: readonly string[];
+  readonly goals?: readonly string[];
+}
+export interface MapMetrics {
+  readonly vertices: number;
+  readonly edges: number;
+  readonly entries: number;
+  readonly cyclomatic: number;
+  readonly unreachable: readonly string[];
+  readonly unfinishable: readonly string[];
+  readonly deadEnds: readonly string[];
+  readonly cycles: readonly (readonly string[])[];
+  readonly bridges: readonly string[];
+  readonly depth: number;
+  readonly handoffs: number;
+  readonly byActor: Readonly<Record<string, { readonly edges: number; readonly vertices: number }>>;
+}
+/** Strongly connected components via iterative Tarjan's algorithm (reverse topological order). */
+export function components(graph: MeasureGraph | Graph): string[][];
+/** Compute structural health metrics (reachability, finishability, dead ends, cycles, bridges, depth, handoffs). */
+export function measure(graph: MeasureGraph | Graph): MapMetrics;
+
+// ---- Temporal / trace invariants
+export interface TraceStep {
+  readonly to: string;
+  readonly by?: string;
+}
+export type TraceRule =
+  | { readonly id?: string; readonly kind: 'before'; readonly step: string; readonly by: string }
+  | { readonly id?: string; readonly kind: 'never'; readonly step: string; readonly forbidden: string }
+  | { readonly id?: string; readonly kind: 'within'; readonly step: string; readonly targets: readonly string[]; readonly within: number }
+  | { readonly id?: string; readonly kind: 'eventually'; readonly step: string; readonly targets: readonly string[] };
+export interface TraceResult {
+  readonly status: 'violation' | 'observed' | 'pending' | 'untested';
+  readonly index: number;
+  readonly witness: readonly TraceStep[];
+}
+/** Evaluate one temporal rule (`before`, `never`, `within`, `eventually`) over an ordered trace. */
+export function checkTrace(rule: TraceRule, trace: readonly TraceStep[], ended?: boolean): TraceResult;
+/** Evaluate a list of temporal rules over an ordered trace. */
+export function auditTrace(rules: readonly TraceRule[], trace: readonly TraceStep[], ended?: boolean): (TraceResult & { id?: string })[];
+
+// ---- Prerequisite-chaining coverage sweep
+export interface SweepOptions {
+  readonly words?: Record<string, readonly (string | number)[]>;
+  only?(command: string): boolean;
+  readonly maxStates?: number;
+  readonly maxDepth?: number;
+  readonly actor?: string | readonly string[];
+}
+export interface SweepDefect {
+  readonly command: string;
+  readonly kind: 'crash' | 'offered-refused' | 'silent';
+  readonly why: string;
+  readonly way: readonly Call[];
+}
+export interface SweepReport {
+  readonly total: number;
+  readonly reached: readonly string[];
+  readonly unreached: readonly string[];
+  readonly defects: readonly SweepDefect[];
+  readonly statesVisited: number;
+}
+/** Sweep a command Map or live engine using bounded BFS and `needs()` chaining to reach every reachable public command. */
+export function sweep(target: readonly Part[] | (HelpSource & { preview?(command: string, args?: Json): Foretold }), options?: SweepOptions): SweepReport;
 
 // ---- Compiler hooks for declarative Studio View plans (data only; renderers attach externally)
 /** Declarative View specification pairing a stable key and label with command groups and an optional renderer role. */
@@ -677,3 +864,8 @@ export function createPreview<Input, Output>(hooks: {
   publish(output: Output, input: Input): void;
   failed(error: unknown, input: Input): void;
 }): Preview<Input>;
+
+export type { Cluster, ClusterEdge, ClusterResult, ClusterVertex } from './clusters.js';
+export { clusterMap, connectedComponents } from './clusters.js';
+export type { CpmDep, CpmResult, CpmTask, DepKind, ScheduledTask } from './cpm.js';
+export { schedule } from './cpm.js';

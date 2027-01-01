@@ -3,8 +3,8 @@
   "name": "@stellate/sdk",
   "description": "Build music software with Stellate’s tools for composition, sound, interfaces and testing.",
   "upstreams": {
-    "command-graph": { "repo": "ftrain/command-graph", "path": "ui/lib/command-graph", "commit": "67b650094d265a662cecc553bc045e1c0174b1fd" },
-    "zoom-atlas": { "repo": "ftrain/zoom-atlas", "path": "ui/lib/atlas", "commit": "24478fd782bce3e0b4d7b14876e5b43350a14f81" }
+    "command-graph": { "repo": "ftrain/command-graph", "path": "ui/lib/command-graph", "commit": "3b2d19aee6d58ea3bf75321397bca132bc94287c" },
+    "zoom-atlas": { "repo": "ftrain/zoom-atlas", "path": "ui/lib/atlas", "commit": "060f1eb916e5ddeece12e8e0f22979dde646a2bb" }
   },
   "kits": [
     {
