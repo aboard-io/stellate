@@ -47,12 +47,21 @@
 #daw .bar.small { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 3px; padding: 0 3px 0 0 }
 .pl .bar.small .pl-q, .pl .bar.small .song { width: var(--tap); min-height: var(--tap); padding: 0 !important; justify-content: center }
 .pl .bar.small .pl-q, .pl .bar.small .song { flex: none }
+/* (Record and Loop are a pair, and stand as one. What a finger can press is as wide as before: it reaches out to the other side) */
+.pl .bar.small :is([data-k=record], [data-k=loop]) { position: relative; width: calc(var(--tap) - 10px); min-width: 0 }
+.bar.small [data-k=record] { margin-inline-start: 10px } .bar.small [data-k=loop] { margin-inline-end: 10px }
+.bar.small :is([data-k=record], [data-k=loop])::after { content: ''; position: absolute; inset: 0 }
+.bar.small [data-k=record]::after { inset-inline-start: -10px } .bar.small [data-k=loop]::after { inset-inline-end: -10px }
 .bar.small .pl-seg { flex: none; padding: 0 }
 .pl .bar.small .pl-seg button { min-height: var(--tap); min-width: var(--tap); padding: 0 6px; font-size: 14px }
 .bar.small > div { gap: 0 }
 .bar.small > div:nth-child(2) { justify-content: center }
 .bar.small .lcd { flex: 0 1 60px; min-width: 0; height: var(--tap); margin: 0; margin-inline-end: 3px }
 .bar.small .lcd .pos { font-size: 14px; min-width: 0; flex: 1; padding: 0 3px !important }
+/* (with the tempo under the time, and a press on it for both) */
+#daw .bar.small button.lcd { flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; padding: 0; background: var(--pl-dark); color: #fff }
+.bar.small button.lcd .pos { flex: none; height: 18px }
+#daw .bar.small button.lcd b { padding: 0 !important; font-size: 12px; line-height: 14px; color: #b9bfc3 }
 
 /* Leave space for a single, stable bar.beat.subdivision readout. */
 @media (max-width: 425px) {
@@ -131,7 +140,7 @@
 #daw .za-grip.wide { width: 12px; margin-left: -6px }
 
 /* ---- the song: heads at the left, bars along the top */
-.surface { height: 100%; box-sizing: border-box; overflow: auto; overscroll-behavior: contain; background: var(--ground); touch-action: pan-x pan-y }
+.surface { height: 100%; box-sizing: border-box; overflow: auto; overscroll-behavior: none; background: var(--ground); touch-action: pan-x pan-y }
 .arr { position: relative; display: grid; grid-template-columns: var(--heads) 1fr; min-width: min-content }
 .arr .left { position: sticky; left: 0; z-index: 4; display: flex; flex-direction: column; background: var(--ground); border-inline-end: 1px solid var(--line) }
 .arr .rowtop { flex: none; box-sizing: border-box; display: flex; align-items: flex-end; gap: 0; padding: 0 6px 6px; position: sticky; top: 0; z-index: 5; background: var(--ground); border-bottom: 1px solid var(--line) }

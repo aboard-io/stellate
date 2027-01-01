@@ -1042,7 +1042,6 @@ folder-bands = Bands
 # Bass guitars and basses.
 folder-bass = Bass
 folder-beats-and-lines = Beats and lines
-folder-beginner = Beginner
 folder-bent-and-shaped-waves = Bent and shaped waves
 folder-blues-country-and-folk = Blues, country and folk
 folder-bowed-strings = Bowed strings
@@ -1055,7 +1054,6 @@ folder-chains = Chains
 # Commands for the sound chips of old games.
 folder-chips = Chips
 folder-chords = Chords
-folder-christmas-carols = Christmas carols
 folder-classical-and-early = Classical and early
 folder-creatures-and-chaos = Creatures and chaos
 folder-demo-songs = Demo songs
@@ -1070,7 +1068,6 @@ folder-drums = Drums
 folder-dynamics = Dynamics
 # Two schools of synthesizer in the United States: the coasts.
 folder-east-and-west = East and west
-folder-easy-pieces = Easy pieces
 folder-effect-circuits = Effect circuits
 folder-effects-and-mix = Effects and mix
 folder-examples = Examples
@@ -1158,7 +1155,6 @@ folder-rhythm = Rhythm
 folder-rock = Rock
 folder-rooms = Rooms
 folder-sampled = Sampled
-folder-scores = Scores
 # Music for films and games.
 folder-screen = Screen
 folder-song = Song
@@ -2282,6 +2278,9 @@ recording-title = Recordings
 ## Room
 
 room-open-error = This room did not open: { $error }
+# Shown over the 3D Room until its first picture is drawn.
+room-loading = Loading the Room
+room-load-failed = The Room did not load. Check your connection.
 
 ## Rooms
 
@@ -8067,6 +8066,7 @@ hud-focus-look = { $name } look
 hud-prev-page = Previous page
 hud-next-page = Next page
 hud-room-controls = Room controls
+hud-dock = What is chosen, and the session
 hud-place-touch = Drag, tap Set down
 hud-place-click = Click to set down
 hud-set-down = Set down

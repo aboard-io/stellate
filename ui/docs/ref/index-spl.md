@@ -3011,7 +3011,8 @@ This index lists every function, library function, command and block word of SPL
 - [score.shade](cmd-additional.md#score-shade), More SPL commands
 - [score.under](cmd-additional.md#score-under), More SPL commands
 - [score.write](cmd-additional.md#score-write), More SPL commands
-- [scores.open](cmd-additional.md#scores-open), More SPL commands
+- [scores.list](cmd-song.md#scores-list), Song and file commands
+- [scores.open](cmd-song.md#scores-open), Song and file commands
 - [sdk_step](lib-sdk.md#sdk-step), The sdk library
 - [sdk.builder](cmd-mangle.md#sdk-builder), Mangle commands
 - [sdk.builder.add](cmd-mangle.md#sdk-builder-add), Mangle commands

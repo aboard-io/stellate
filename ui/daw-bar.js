@@ -69,8 +69,8 @@ function draw() {
     // (narrower, it is in the song's menu)
     wide > 1560 && !its && fresh && button('capture', msg('keep-playing'), keep, msg('keep-short'), { class: 'pl-b' }));
   const metre = its?.metre || s.meter || { num: 4, den: 4 };
-  const lcd = h('div', { class: 'lcd' },
-    h('span', { class: 'pos', title: msg('app-bar-and-beat'), 'aria-label': msg('app-bar-and-beat') }),
+  const pos = h('span', { class: 'pos', title: msg('app-bar-and-beat'), 'aria-label': msg('app-bar-and-beat') });
+  const lcd = small && !its ? g.timeButton(pos) : h('div', { class: 'lcd' }, pos,
     wide > 1240 && h('span', { class: 'clock', title: msg('bar-time'), 'aria-label': msg('bar-time') }),
     !small && its && [h('span', { class: 'its' }, h('b', null, String(its.bpm)), h('small', null, msg('bar-bpm'))),
       h('span', { class: 'its' }, metre.num + '/' + metre.den)],

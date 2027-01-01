@@ -139,7 +139,7 @@ A.noteDefs([
   { id: 'sel.louder', needs, args: { by: 'int' }, writes: ['tracks.*.patterns'], label: (c, a) => a.by < 0 ? 'SOFTER' : 'LOUDER', icon: 'noteVelocity', requires: ['notes.sel'],
     when: (c, a) => some(c) && !!a.by, whyNot: first, tip: 'Every chosen note louder or softer by as much', gen: (c, r) => ({ by: rnd(r, [10, -10]) }),
     run: (c, a) => E.setNotes(c.s, c.t, c.p, sel(c), n => ({ v: clamp(Math.round(n.v + a.by), 1, 127) })) },
-  { id: 'sel.shade', needs, args: { shape: 'str', from: 'int?', to: 'int?' }, writes: ['tracks.*.patterns'], label: 'SHADE THE NOTES', icon: 'noteVelocity', requires: ['notes.sel'], words: ['crescendo', 'diminuendo', 'even', 'loudness'],
+  { id: 'sel.shade', needs, args: { shape: 'str', from: 'int?', to: 'int?' }, writes: ['tracks.*.patterns'], label: 'SHADE THE NOTES', icon: 'noteVelocity', requires: ['notes.sel'], words: ['louder', 'softer', 'even', 'loudness'],
     when: (c, a) => some(c) && Object.hasOwn(SHADES, a.shape), whyNot: c => some(c) ? 'The shape is ' + SHADED.join(', ') : first, tip: 'The chosen notes louder or softer from the first to the last: RISING, FALLING, SWELL (up and back) or EVEN. From and to say how loud',
     examples: [{ say: 'a crescendo', args: { shape: 'RISING' } }], gen: (_c, r) => ({ shape: rnd(r, SHADED) }),
     run: (c, a) => {

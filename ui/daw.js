@@ -201,7 +201,15 @@ const tempoNumber = (number, unit) => {
   return P.number({ 'data-k': 'tempo-menu', 'data-held': '', 'aria-haspopup': 'menu', title: msg('app-tempo'), 'aria-label': tempoLabel(number.textContent),
     min: M.BPM_MIN, max: M.BPM_MAX, value: grabTempo, set: putTempo, open: e => tempoMenu(e.currentTarget), done: doneTempo }, number, unit);
 };
-const tempoMenu = el => {
+/** On a phone the time is the way to the tempo, which is under it, and to what else sets the time: the bar has no room for each */
+const timeButton = (/** @type {Node} */ pos) => {
+  const label = tempoLabel(tempoText());
+  return h('button', { type: 'button', class: 'lcd', 'data-k': 'time-menu', 'aria-haspopup': 'menu', title: msg('app-tempo'), 'aria-label': label, onclick: (/** @type {MouseEvent & { currentTarget: HTMLElement }} */ e) => timeMenu(e.currentTarget) },
+    pos, speed = h('b', null, tempoText()));
+};
+const timeMenu = (/** @type {HTMLElement} */ el) => tempoMenu(el, ['-', { label: msg('meter-title'), go: () => meterMenu(el) }, { label: msg('app-key-and-scale'), go: () => keyMenu(el) },
+  { label: msg('bar-metronome'), check: true, on: !!M.transport.metro, go: () => C.exec('transport.metro') }, { label: msg('app-back-to-start'), go: () => goBar(0) }]);
+const tempoMenu = (/** @type {HTMLElement} */ el, /** @type {unknown[]} */ more = []) => {
   const line = P.range({ id: 'bpm', song: 'bpm', label: msg('app-tempo'), min: M.BPM_MIN, max: M.BPM_MAX, step: 1, arrow: 1, fine: 0.1, curve: tempoWay, value: tempoNow(), format: Units.bpm,
     parse: s => { const n = window.S88Typed.measure(s.replace(/(\d),(\d{3})(?!\d)/, '$1$2')).n; if (n == null || n < M.BPM_MIN || n > M.BPM_MAX) { say(msg('tap-range', { min: M.BPM_MIN, max: M.BPM_MAX })); return NaN; } return n; },
     grab: grabTempo, set: putTempo, done: doneTempo });
@@ -216,7 +224,7 @@ const tempoMenu = el => {
     half.disabled = lo > 0.5; twice.disabled = hi < 2;
   };
   const swing = window.S88Plain.range({ id: 'swing', song: 'swing', label: msg('app-swing'), min: 50, max: 75, def: 50, value: S().swing || 50, format: x => Units.percent(x), set: set(['swing'], 'SWING'), done: paint });
-  menu(el, [h('div', { class: 'tempos' }, half, line, twice, swing), S().tempo?.length > 0 && h('p', { class: 'tempo-line' }, msg('tempo-line-too')), ...window.S88Performance.tempoItems()], { label: msg('app-tempo'), closed: () => { followTempo = null; if (line.classList.contains('turning')) window.S88Hold.cancel(); } });
+  menu(el, [h('div', { class: 'tempos' }, half, line, twice, swing), S().tempo?.length > 0 && h('p', { class: 'tempo-line' }, msg('tempo-line-too')), ...window.S88Performance.tempoItems(), ...more], { label: msg('app-tempo'), closed: () => { followTempo = null; if (line.classList.contains('turning')) window.S88Hold.cancel(); } });
   followTempo = sync; sync(tempoNow());
 };
 /** the way to the shelf of rhythms, scales and tunings (ui/room-theory.js), at the end of a menu */
@@ -1051,7 +1059,7 @@ const scriptStop = at => {
   menu(at, [{ label: msg('macro-stop'), go: () => ask(at, msg('script-name'), '', keep) },
     { label: msg('macro-cancel'), go: () => { C.exec('macro.cancel'); paint(); } }], { label: msg('macro-stop') });
 };
-const helpers = () => ({ get TR() { return TR; }, scriptStop, balance, seat, zoomFor, wideOf, holdName, headWide, laneRoom, barWide, notesView: () => N.view(), songMenu, tempoMenu, tempoNumber, tempoText, tempoNow, meterMenu, exportMenu, play, playing, lendBar, inHand: () => inHand, undo, barNow, where: () => playing() ? barNow() : stopped(), seen: () => { seen(); }, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange: box => TR.arrange(box), starts, fitted, laneLeast, work, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, openLooplab, fxName, onFace, putEffect, effectMenu, fxCard, busColor, busHue, busName, ways: Ways, soundCards: brief => withPlugs(sound(brief), 'sound'), mixCards: () => withPlugs(mix(false), 'mix'), padEffects, addEffect, panText, waveCube, padsOf, secMenu, trackMenu, addTrack, openSong: open, keyMenu, remix, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, X, Z, N, D, G, U });
+const helpers = () => ({ get TR() { return TR; }, scriptStop, balance, seat, zoomFor, wideOf, holdName, headWide, laneRoom, barWide, notesView: () => N.view(), songMenu, tempoMenu, timeButton, tempoNumber, tempoText, tempoNow, meterMenu, exportMenu, play, playing, lendBar, inHand: () => inHand, undo, barNow, where: () => playing() ? barNow() : stopped(), seen: () => { seen(); }, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange: box => TR.arrange(box), starts, fitted, laneLeast, work, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, openLooplab, fxName, onFace, putEffect, effectMenu, fxCard, busColor, busHue, busName, ways: Ways, soundCards: brief => withPlugs(sound(brief), 'sound'), mixCards: () => withPlugs(mix(false), 'mix'), padEffects, addEffect, panText, waveCube, padsOf, secMenu, trackMenu, addTrack, openSong: open, keyMenu, remix, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, X, Z, N, D, G, U });
 async function lend(host) { U.host = host; await openPage(); return LENT; }
 window.S88Daw = { lend, plug, ui: U, paint, ready: false, /** into a room, where the page has rooms */ enter: room => LENT && LENT.enter && LENT.enter(room) };
 })();

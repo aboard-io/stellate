@@ -14974,10 +14974,6 @@
     "text": "score.write"
    },
    {
-    "id": "scores-open",
-    "text": "scores.open"
-   },
-   {
     "id": "seq-add",
     "text": "seq.add"
    },
@@ -21799,7 +21795,7 @@
   "group": "Commands",
   "number": "7.162",
   "path": "ref/cmd-song",
-  "cells": 52,
+  "cells": 54,
   "heads": [
    {
     "id": "disk-open",
@@ -21884,6 +21880,14 @@
    {
     "id": "limits-set",
     "text": "limits.set"
+   },
+   {
+    "id": "scores-list",
+    "text": "scores.list"
+   },
+   {
+    "id": "scores-open",
+    "text": "scores.open"
    },
    {
     "id": "song-audition",

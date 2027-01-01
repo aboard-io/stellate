@@ -52,7 +52,7 @@
 .pl-seg .pl-sign { margin-inline-end: 3px; vertical-align: -3px }
 @media (pointer: coarse) { :root { --unit: 45px; --said: 15px; --tap: var(--unit); --pl-button: var(--unit); --pl-compact: var(--unit) } .pl .pl-b, .pl .pl-seg button { min-width: 45px } }
 /* a menu lies over every view, full window ones, windows and dialogs too (tests/menu-layer.test.mjs); only a hint lies over it */
-.pl-pop { position: fixed; z-index: 9000; background: #fff; color: var(--pl-ink); border-radius: 12px; padding: 6px; box-shadow: 0 16px 50px rgba(24,30,34,.34); min-width: 192px; max-width: min(420px, 94vw); max-height: calc(100dvh - 18px); overflow: auto }
+.pl-pop { position: fixed; z-index: 9000; background: #fff; color: var(--pl-ink); border-radius: 12px; padding: 6px; box-shadow: 0 16px 50px rgba(24,30,34,.34); min-width: 192px; max-width: min(420px, 94vw); scroll-margin-top: max(8px, env(safe-area-inset-top, 0px)); max-height: calc(100dvh - 10px - max(8px, env(safe-area-inset-top, 0px))); overflow: auto } /* (scroll-margin-top: how high it may stand, which plain.js reads: under a phone's clock) */
 .pl-sub { position: fixed; z-index: 9001; background: #fff; color: var(--pl-ink); border-radius: 12px; padding: 6px; box-shadow: 0 16px 50px rgba(24,30,34,.34), 0 0 0 1px rgba(28,30,33,.08); min-width: 192px; max-width: min(360px, 90vw); max-height: calc(100dvh - 18px); overflow: auto }
 .pl-pop hr { border: 0; border-top: 1px solid var(--pl-line); margin: 6px 6px }
 .tempos { display: flex; flex-wrap: wrap; gap: var(--mod); box-sizing: border-box; width: min(calc(var(--six) * 1.5), 94vw - 12px); padding: 6px }
@@ -60,7 +60,7 @@
 .tempos > .rg:not(:last-child) output { cursor: text; text-decoration: underline dotted 1.5px; text-underline-offset: 4px } /* (a press on the number types one) */
 .pl-pop h4 { margin: 6px 12px 3px; font-size: 14px; font-weight: 600; color: var(--pl-soft) }
 .pl :is(.pl-pop, .pl-sub) > button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 24px; text-align: start; min-height: 36px; padding: 6px 12px; border-radius: 6px }
-.pl :is(.pl-pop, .pl-sub) > button > span { flex: 1 1 auto; min-width: 0 }
+.pl :is(.pl-pop, .pl-sub) > button > span:not([aria-hidden]) { flex: 1 1 auto; min-width: 0 }
 .pl :is(.pl-pop, .pl-sub) > button.pl-sub-back { justify-content: flex-start; gap: 12px; font-weight: 700; color: var(--pl-soft) }
 .pl :is(.pl-pop, .pl-sub) > button:hover, .pl :is(.pl-pop, .pl-sub) > button:focus-visible, .pl :is(.pl-pop, .pl-sub) > button[aria-expanded=true] { background: #eceeee } .pl :is(.pl-pop, .pl-sub) > button:focus-visible { outline-width: 2px; outline-offset: -2px }
 .pl :is(.pl-pop, .pl-sub) > button kbd { color: var(--pl-soft); font: inherit; font-weight: 500; letter-spacing: .04em } .pl :is(.pl-pop, .pl-sub) > button svg { flex: none; margin-inline-end: -3px }
@@ -75,7 +75,9 @@
 
 .pl-in { height: 36px; border: 0; border-radius: var(--pl-r); background: #eceeee; padding: 0 12px; box-shadow: var(--pl-sunk); width: 100% }
 .pl-pick { appearance: none; -webkit-appearance: none; height: 36px; border: 0; border-radius: 6px; padding-block: 0; padding-inline: 12px 30px; font-weight: 600 !important; box-shadow: var(--pl-lift); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%231c1e21' stroke-width='2'/%3E%3C/svg%3E") right 10px center/12px no-repeat, linear-gradient(#fff, #eceeee) }
-@media (pointer: coarse) { .pl-b, .pl .pl-seg button, .pl :is(.pl-pop, .pl-sub) > button, .pl-pick, .pl-in { min-height: var(--tap) } .pl-seg { padding-block: 0 } }
+@media (pointer: coarse) { .pl-b, .pl .pl-seg button, .pl :is(.pl-pop, .pl-sub) > button, .pl-pick, .pl-in { min-height: var(--tap) } }
+/* (for a finger each half is as large as the frame, and the chosen one is drawn as far from it on every side) */
+@media (pointer: coarse) { .pl-seg { padding: 0 } .pl .pl-seg button { border: 3px solid transparent; border-radius: 6px; background-clip: padding-box !important } .pl .pl-seg button[aria-pressed=true] { box-shadow: none } }
 @media (prefers-reduced-motion: reduce) { .pl * { transition: none !important; animation: none !important } }
 /* controls with a look of their own (ui/kit/controls.js) */
 .pc-pad b { font-size: 14px; font-weight: 600 } .pl output { font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap }

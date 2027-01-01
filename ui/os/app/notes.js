@@ -54,8 +54,10 @@ const barsOf = (/** @type {CommandCtx} */ c) => Math.max(1, Math.ceil(c.pat.len 
       const len = A.arrangeParts.stepsPerBar(c.tr.div), from = a.bar * len, p = O.clone(c.pat);
       delete p.shaped;
       const notes = p.notes.filter(n => n.s >= from && n.s < from + len).map(n => ({ ...n, s: n.s - from, l: Math.min(NL(n), from + len - n.s) }));
+      // (a curve is as long as the pattern, but for one that goes round in steps of its own)
+      const lanes = p.lanes.map(l => { if (l.steps) return l; const { handles: _h, tail: _t, ...rest } = l; return { ...rest, vals: l.vals.slice(from, from + len) }; });
       Host.say(window.S88L10n.t('writing-bar-goes-round', { value: a.bar + 1 }));
-      return A.selectAfterEdit(c, [O.set(['tracks', c.t, 'patterns', c.p], { ...p, len, notes, subs: [] })], []);
+      return A.selectAfterEdit(c, [O.set(['tracks', c.t, 'patterns', c.p], { ...p, len, notes, lanes, subs: [] })], []);
     } };
 C.defs('notes', [keepBar]);
 // ======================================================================= the selection

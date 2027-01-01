@@ -261,6 +261,8 @@ const items = (g, el) => {
     { label: msg('visual-new'), items: [
       { label: msg('song-menu-new-piece'), go: () => window.S88DawNoteBase.begin(g, el) },
       { label: msg('song-menu-write-new-song'), go: () => g.enter('room:compose') },
+      { label: msg('pg-title'), go: () => g.enter('lab:playground') },
+      { label: msg('gs-title'), go: () => g.enter('lab:genre-studio') },
     ] },
     { label: msg('song-menu-open'), go: () => g.find('songs') },
     { label: msg('song-menu-open-file'), go: () => choose(g) },

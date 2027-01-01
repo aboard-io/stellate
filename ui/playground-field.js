@@ -233,6 +233,9 @@ async function mount(box,host,back){
     }
     return {hit,best};
   }
+  /** a finger's move given up, for the second finger that came */
+  /** @type {() => void} */
+  let letGo=()=>{};
   /** @param {PointerEvent} e @param {number} [from] */
   function grab(e,from){
     if(e.button!==0||live.status().review)return;
@@ -328,9 +331,27 @@ async function mount(box,host,back){
       else if(pick)choose(pick);
       dirty=true;
     }
+    letGo=()=>end(new PointerEvent('pointercancel',{pointerId:e.pointerId}));
     slide(e);b.addEventListener('pointermove',slide);b.addEventListener('pointerup',end);b.addEventListener('lostpointercapture',end);
   }
-  canvas.addEventListener('pointerdown',e=>grab(e));
+  // Two fingers spread the map and carry it. What the first one had begun is given up.
+  /** @type {Map<number,PlayPoint>} */
+  const fingers=new Map();
+  canvas.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='touch')fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(fingers.size<2){grab(e);return;}
+    letGo();root.setPointerCapture(e.pointerId);
+  });
+  root.addEventListener('pointermove',e=>{
+    const was=fingers.get(e.pointerId);if(!was)return;
+    const now={x:e.clientX,y:e.clientY},other=[...fingers].find(([id])=>id!==e.pointerId)?.[1];
+    fingers.set(e.pointerId,now);
+    if(!other||fingers.size!==2)return;
+    const r=rect(),w=r.width-54,h=r.height-96,mid=(/** @type {PlayPoint} */ p)=>({x:(p.x+other.x)/2,y:(p.y+other.y)/2}),a=mid(was),z=mid(now);
+    cx=clamp(cx-(z.x-a.x)/(w*zoom),0,1);cy=clamp(cy-(z.y-a.y)/(h*zoom),0,1);
+    magnify(Math.hypot(now.x-other.x,now.y-other.y)/Math.max(1,Math.hypot(was.x-other.x,was.y-other.y)),(z.x-r.left-r.width/2)/w,(z.y-r.top-r.height/2)/h);
+  });
+  for(const gone of /** @type {const} */(['pointerup','pointercancel','lostpointercapture']))root.addEventListener(gone,e=>{fingers.delete(e.pointerId);});
   canvas.addEventListener('pointermove',e=>{
     if(e.buttons||lasso||drawing||pairing||live.status().review)return;
     const {hit,best}=closest(e.clientX,e.clientY);

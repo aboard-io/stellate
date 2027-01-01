@@ -2,7 +2,7 @@
 // refused in the same words.
 'use strict';
 /** @typedef {{ s: number, n: number, l: number, v: number }} Note
- * @typedef {{ len: number, name: string, notes: Note[], spans?: { name: string }[] }} Pattern
+ * @typedef {{ len: number, name: string, notes: Note[], spans?: { name: string }[], lanes: { dst: string, vals: number[], steps?: number }[] }} Pattern
  * @typedef {{ mode: number, free?: unknown, arm?: number, patterns: Pattern[], inserts: object[], patch: { ops?: { type: string }[] }, clips: { name: string, at: number }[] }} Track
  * @typedef {{ id: string, name: string, swing: number, tracks: Track[], mix: object, io: { hwInsert: object } }} Song
  * @typedef {{ inserts: { type: string, cell: number }[], joins: { from: number, to: number }[] }} Grid
@@ -56,6 +56,11 @@ module.exports = (/** @type {Harness} */ H, /** @type {Assert} */ assert) => {
       oneStep(() => assert(C.exec('pattern.keepBar', { bar: 1 })));
       assert.strictEqual(p.now().len, 16);
       assert.deepStrictEqual(p.now().notes.map(n => [n.s, n.n, n.l]), [[4, 64, 12], [15, 67, 1]], 'none is longer than the bar');
+      // (the curves drawn over it are cut to the same bar; one with a length of its own goes on as it is)
+      const q = part([{ s: 20, n: 64, l: 2 }], 32), up = Array.from({ length: 32 }, (_, i) => i);
+      assert(C.exec('pattern.put', { pattern: { ...q.now(), lanes: [{ dst: 'CUTOFF', vals: up }, { dst: 'PAN', vals: [5, 6, 7], steps: 3 }] } }));
+      assert(C.exec('pattern.keepBar', { bar: 1 }));
+      assert.deepStrictEqual(q.now().lanes.map(l => [...l.vals]), [up.slice(16), [5, 6, 7]]);
       assert(!C.can('pattern.keepBar', { bar: 0 })); assert.match(C.whyNot('pattern.keepBar', { bar: 0 }), /one bar/);
       part([{ s: 0, n: 60 }], 32); assert.match(C.whyNot('pattern.keepBar', { bar: 2 }), /2 bars/);
     },

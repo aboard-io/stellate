@@ -36,6 +36,8 @@ Table: Commands on this page
 | [`limits.converter`](#limits-converter) | Sets the converter for every track that has none of its own. |
 | [`limits.preset`](#limits-preset) | Replaces all the limits of the song with a named set. |
 | [`limits.set`](#limits-set) | Sets one limit on what the song may use of the engine, or removes it. |
+| [`scores.list`](#scores-list) | Lists the scores the way the Scores room files them: composers, then kinds of music, then the pieces. |
+| [`scores.open`](#scores-open) | Opens a score as the song, one track for each part. |
 | [`song.audition`](#song-audition) | Puts a song in the place of the one you have, to hear it before you choose. |
 | [`song.auditionEnd`](#song-auditionend) | Ends a listen that `song.audition` began: keeps the song that is heard, or puts the one you had back. |
 | [`song.bpm`](#song-bpm) | Sets the tempo in beats per minute. |
@@ -638,6 +640,65 @@ say song.limits
 ```
 
 See also: [`limits.preset`](cmd-song.md#limits-preset), [`limits.converter`](cmd-song.md#limits-converter), [Limits](../limits.md).
+
+## scores.list
+
+```text
+scores.list [composer=TEXT] [kind=TEXT] [text=TEXT] [from=WHOLE]
+```
+
+Lists the scores the way the Scores room files them: composers, then kinds of music, then the pieces. Without anything it gives the composers.
+
+Table: Arguments of scores.list
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `composer` | string | No |  |  | Part of a composer's name. It gives the kinds of music by that composer, or the pieces when there are only a few. |
+| `kind` | string | No |  |  | Part of the name of a kind, such as "Nocturnes". It gives the pieces. |
+| `text` | string | No |  |  | Words to look for in the title, the composer and the instruments. |
+| `from` | whole number | No |  |  | Where to start in a long list, counted from 0. It gives 100 pieces at a time. |
+
+> **Note:** A program that runs the command gets a map: `n`, `folders`, `scores` and `more`. Each piece has the `id` that `scores.open` takes.
+
+```spl alone
+scores.list composer="Chopin" kind="Nocturnes"
+```
+
+The song does not change.
+
+See also: [`scores.open`](cmd-song.md#scores-open), [`library.find`](cmd-view.md#library-find).
+
+## scores.open
+
+```text
+scores.open id=TEXT
+```
+
+Opens a score as the song, one track for each part.
+
+Table: Arguments of scores.open
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | Its id, as `scores.list` gives it. |
+
+Changes: the whole song. Undo brings the last one back.
+
+Errors: It says so, and the song stays as it was, when there is no score with that id.
+
+```spl alone
+scores.open id="chopin-nocturne-op15-1"
+```
+
+```result
+song.limits: removed
+song.name: was "UNTITLED", now "NOCTURNE OP. 15 NO. 1"
+song.bpm: was 120, now 69
+song.key: was 0, now 5
+and 13 more changes
+```
+
+See also: [`scores.list`](cmd-song.md#scores-list).
 
 ## song.audition
 

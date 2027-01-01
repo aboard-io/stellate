@@ -214,6 +214,8 @@ function show() {
           ['course:counterpoint','bars','#abcfee',msg('start-counterpoint'),msg('start-counterpoint-about')]
         ]),
         group(msg('start-compose'),msg('start-open-a-song'),'songs',[
+          ['lab:playground','orbit','#9be0d6',msg('pg-title'),msg('pg-about')],
+          ['lab:genre-studio','ear','#ffcf62',msg('gs-title'),msg('gs-about')],
           ['room:compose','keys','#649fdc',msg('start-compose-in', { count }),msg('start-compose-in-about')],
           ['room:compose?world=1','orbit','#d4c4f6',msg('compose-world'),msg('start-world-about')],
           ['room:compose?idea=1','bars','#a7dcca',msg('start-compose-idea-1'),msg('start-compose-idea-1-about')],
@@ -223,14 +225,10 @@ function show() {
           ['blank','plus','#c4d8ed',msg('start-blank'),msg('start-blank-about')]
         ])),
       h('footer',null,msg('start-come-back-here'))));
-  // (only where a server has the scores: ui/os/app/scores.js asks it)
-  const opened = dialog;
-  root.S88App.scores?.check().then(has => {
-    const list = has && opened.querySelectorAll('section .start-list')[1];
-    if (!list) return;
-    const available = root.S88App.scores.summary()?.counts.available ?? 0;
-    list.children[0].after(choice(['room:scores','bars','#a7dcca',msg('rooms-scores'),msg('scores-count', { count: available })]));
-  });
+  const opened = dialog, { scores } = root.S88App;
+  Promise.all([scores.builtIn(), scores.check()]).then(([own]) => {
+    opened.querySelectorAll('section .start-list')[1]?.children[0].after(choice(['room:scores','bars','#a7dcca',msg('rooms-scores'),msg('scores-count', { count: scores.count(own.length) })]));
+  }).catch(() => { /* the list of scores did not come: the library has the door to them too */ });
   switchTo('Learn');
   document.body.append(dialog); dialog.showModal();
   // (a link followed, or a step back, while this page is open: it makes way for the place)
