@@ -34,10 +34,10 @@ assert(P.wrong({ name: 'x', parts: [{ for: ['LEAD'], wet: { barn: -9 } }] }).len
   Object.assign(track,M.gridOf(track));
   track.patterns[0].lanes=[{dst:'INSERT 3 MIX',vals:[0,127]}];
   track.patch.mod=[{dst:'INSERT 2 P1',src:1,amt:50}];
-  const desk=Ks.find(k=>k.name==='Chamber');
+  const desk=Ks.find((/** @type {{name:string}} */ k)=>k.name==='Chamber');
   const {ops}=P.plan(song,song,desk,100,null,null,{mics});
-  const mixed=window.S88Ops.applyAll(song,ops);
-  assert.deepEqual(mixed.tracks[1].inserts.slice(1).map(x=>x.type),['FUZZLAB','FILTERLAB']);
+  const mixed=Reflect.get(window,'S88Ops').applyAll(song,ops);
+  assert.deepEqual(mixed.tracks[1].inserts.slice(1).map((/** @type {{type:string}} */ x)=>x.type),['FUZZLAB','FILTERLAB']);
   assert.deepEqual(P.before(mixed).tracks[1].inserts,track.inserts);
 }
 const start = plain(M.song);

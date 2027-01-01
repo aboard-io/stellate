@@ -358,7 +358,8 @@ function project(order,score){
   const base=typeof g.parent==='string'?B.stellateGenre(g.parent):null;
   // Carry the instrument's layout and reference levels in the map so a
   // gesture has the same meaning on the page and in a rehearsal.
-  const levels=/** @type {Record<string,number>} */ ({});
+  /** @type {{[dial:string]:number}} */
+  const levels={};
   // Preserve the composer's order of families and keep each one together,
   // even if a script lists related dials in different places.
   const names=Object.keys({...base?.dials,...g.dials});

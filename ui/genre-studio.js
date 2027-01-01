@@ -308,8 +308,8 @@ function contour(axes,batch,send,state,refresh){
       onfocus:()=>inspect(k),onpointerenter:()=>{if(!state.holding)inspect(k);},
       onkeydown:(/** @type {KeyboardEvent} */ e)=>{
         const v=draft[key]??0,by=e.shiftKey?10:1;
-        const next=/** @type {Record<string,number>} */ ({ArrowUp:v+by,ArrowRight:v+by,ArrowDown:v-by,ArrowLeft:v-by,
-          PageUp:v+10,PageDown:v-10,Home:0,End:100,Delete:item.meta.rest??0})[e.key];
+        const next=new Map(Object.entries({ArrowUp:v+by,ArrowRight:v+by,ArrowDown:v-by,ArrowLeft:v-by,
+          PageUp:v+10,PageDown:v-10,Home:0,End:100,Delete:item.meta.rest??0})).get(e.key);
         if(next===undefined)return;
         e.preventDefault();e.stopPropagation();
         return apply({...draft,[key]:clamp(next)});

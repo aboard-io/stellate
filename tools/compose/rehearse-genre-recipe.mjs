@@ -49,7 +49,7 @@ if(process.argv.includes('--catalog')){
     const contour=items.find(i=>i.meta.kind==='contour');
     if(dials.length){
       assert(contour?.enabled,name+' cannot draw');
-      assert.deepEqual(contour.fields[0]?.value,Object.fromEntries(dials.map(i=>[String(i.meta.dial),i.fields[0]?.value])),name);
+      assert.deepEqual(sure(contour,'contour').fields[0]?.value,Object.fromEntries(dials.map(i=>[String(i.meta.dial),i.fields[0]?.value])),name);
       const groups=dials.map(i=>i.meta.dialGroup);
       assert(groups.every(Boolean)&&new Set(groups).size===groups.filter((g,j)=>g!==groups[j-1]).length,name+' split family');
       instruments++;
