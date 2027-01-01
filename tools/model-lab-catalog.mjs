@@ -1,6 +1,7 @@
 // Project approved SPL instruments into the factory bank and the headless song schema.
 // The editor's labels and exercises stay in the lazy workstation bundle.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { laidOut } from './spl/layout.mjs';
 import { createInstrument, readInstrumentSpec } from '../kits/instrument-kit/index.mjs';
 import { modelVoices } from './model-zones.mjs';
 import { language } from './spl_tests.mjs';
@@ -47,8 +48,8 @@ function emit(file, contents) {
     if (read(file) !== contents) throw Error(file + ' is stale. Run node tools/model-lab-catalog.mjs');
   } else writeFileSync(file, contents);
 }
-emit('ui/spl/libraries/model-bank.spl', bank.join('\n'));
-emit('ui/spl/libraries/model-strings.spl', strings.join('\n'));
-emit('ui/spl/libraries/model-percussion.spl', percussion.join('\n'));
+emit('ui/spl/libraries/model-bank.spl', laidOut(bank.join('\n')));
+emit('ui/spl/libraries/model-strings.spl', laidOut(strings.join('\n')));
+emit('ui/spl/libraries/model-percussion.spl', laidOut(percussion.join('\n')));
 const fitJob = 'ui/fit-job.js';
 emit(fitJob, read(fitJob).replace(/\/\/ BEGIN FIT VOICES[\s\S]*?\/\/ END FIT VOICES/, fits.join('\n')));

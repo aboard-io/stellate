@@ -91,7 +91,7 @@ function thing(text) {
 /** @param {import('./common.mjs').File} file */
 export function read({text, name, path}) {
   const at = /^instruments\/([^/]+)\/(room\/)?[^/]+\.spl$/.exec(path || '');
-  if (at) return at[2] ? thing(text) : parts(text, at[1]);
+  if (at) return at[2] ? thing(text) : parts(text, at[1] || name);
   const data = name.endsWith('.json') ? json(text) : model(text);
   if (!data?.instrument || !Array.isArray(data.parts)) return null;
   const paths = [];
