@@ -18,7 +18,7 @@ interface StageTrack {
   name: string; solo?: number; sound?: string; kit?: (StagePatch | null)[]; patch: StagePatch; patterns: StagePattern[];
   role?: string; mute?: number; level: number; pan: number; sends: number[]; inserts: StageInsert[];
 }
-interface StageInsert { prog?:number; type: string; on?: number; mix: number; band?: string }
+interface StageInsert { p:number[]; prog?:number; type: string; on?: number; mix: number; band?: string }
 interface StagePatch {
   name: string; cut: number; filter?: number; lfo?: { div?: number }[]; mod?: { src: number; dst: string; amt: number }[];
 }
@@ -27,7 +27,7 @@ interface StageSong {
   tracks: StageTrack[]; scenes: { id: string; pats: number[] }[]; sections: { scene: string; pc?: number[]; vowel?: string[] }[];
   band: { members: number[]; genre?: string };
   // (compared whole, never read)
-  tempo?: object; swing?: number; swingDiv?: number; tuning?: object; fx?: object; mix?: {inserts?:StageInsert[]; tape?:number}; micro?:{name:string}[]; master?: number; stage?: object;
+  tempo?: object; swing?: number; swingDiv?: number; tuning?: object; fx?: object; mix?: {inserts?:StageInsert[]; tape?:number; glue?:number; monoHz?:number}; micro?:{name:string}[]; master?: number; stage?: object;
   buses: { level: number; inserts: StageInsert[] }[];
 }
 interface StageTune { name: string; text: string; accent?: string; slide?: string }
@@ -129,7 +129,8 @@ interface GenreStage {
   S88GenreNetwork: { network():ReturnType<StageRecipe['network']> };
   S88GenreSpl: { read(g: StageGenre): StageSaid; FIELD(path: string): object | undefined };
   S88Drawers: { ready(name: string): Promise<object> };
-  S88Schema: { validate(song: object): string[] };
+  S88Schema: { validate(song: object): string[]; readSong(raw:string):StageSong };
+  S88Automation:{forEngine(song:StageSong):{at:string;lo:number;hi:number;pts:number[]}[]};
   S88Heard: { view(song: StageSong, tr: StageTrack, at: number): { read(note: StageNote): { n: number } } };
   S88Lock: { tuned(song: StageSong, tr: StageTrack, n: number): number };
   S88ExportPage: { plan(song: StageSong, how: object): StageExportJob };

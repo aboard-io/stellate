@@ -112,6 +112,17 @@ function conductor(){
   // arrangement for every old drum kit on each movement of the pointer.
   /** @type {Map<string,number>} */
   const pads=new Map();
+  // Keep just the nominal faders alongside the pad counts. Capacity
+  // checks must not load every old patch as a long take fills up.
+  /** @type {Map<string,number>} */
+  const faders=new Map();
+  /** @param {FieldSeat} seat */
+  function fader(seat){
+    const key=seat.role+'/'+seat.genre+'/'+!!seat.copy;
+    let level=faders.get(key);
+    if(level==null){level=part(seat).level;faders.set(key,level);}
+    return level;
+  }
   /** @param {FieldSeat} seat */
   function padCount(seat){
     const key=seat.genre+'/'+!!seat.copy;
@@ -122,7 +133,8 @@ function conductor(){
   // Rechecking a long recording must not rebuild every arrangement once
   // the score cache rolls over. Keep only what the conductor still needs.
   /** @param {BandBuiltSong} s */
-  const settings=s=>({
+  const settings=(s,/** @type {string} */ name)=>({
+    balance:B.smartMixOpts(name).profile.roleDb,
     key:s.key,scale:s.scale,tuning:s.tuning,bpm:s.bpm,swing:s.swing,swingDiv:s.swingDiv,
     buses:s.buses,mix:/** @type {SongMix|undefined} */(s.mix),micro:s.micro,members:s.band.members.map(i=>{
       const tr=s.tracks[i];
@@ -134,7 +146,7 @@ function conductor(){
   /** @param {string} name */
   function setup(name){
     let d=desks.get(name);
-    if(!d){d=settings(score(name));desks.set(name,d);}
+    if(!d){d=settings(score(name),name);desks.set(name,d);}
     return d;
   }
   // The desk can lean modern without moving any musician, tempo or tuning.
@@ -278,6 +290,81 @@ function conductor(){
     }
     return line;
   }
+  // Write only changes, held until the next downbeat. These are normal
+  // song lanes, so seeking, export and reopening use the same values.
+  /** @param {Song} song @param {string} param @param {{bar:number,value:number}[]} steps
+   * @param {number} [track] @param {number} [lo] @param {number} [hi] @param {string} [title] */
+  function lane(song,param,steps,track,lo=0,hi=100,title=param){
+    const points=steps.flatMap(({bar,value},i)=>i&&steps[i-1]?.value===value?[]:
+      [{bar,val:(value-lo)/(hi-lo),curve:'step'}]);
+    if(points.length<2)return;
+    const module=track==null&&param!=='swing'?'master':'';
+    const name=track==null?title:(song.tracks[track]?.name||'')+' '+title;
+    (song.automation??=[]).push({id:'pg-'+(track??module)+'-'+param,name:name.slice(0,32),
+      target:{module,...(track==null?{}:{track}),param,lo,hi,label:title.slice(0,24)},mode:'override',on:1,points});
+  }
+  /** @param {Song} song @param {FieldSpan[]} spans */
+  function printDesk(song,spans){
+    const defaults=song.mix;
+    let bar=0;
+    const rows=spans.map(span=>{
+      const seat=span.seats.find(s=>s.role==='production'&&!s.mute);
+      const master=seat?production(seat).master:{};
+      const row={bar,swing:context(span.seats).swing,mix:{...defaults,...master},
+        micro:seat?setup(seat.genre).micro:undefined};
+      bar+=span.bars;
+      return row;
+    });
+    const first=rows[0];if(!first)return;
+    song.mix=structuredClone(first.mix);
+    if(rows.length===1){
+      if(first.micro)song.micro=structuredClone(first.micro);
+      return;
+    }
+    for(const key of /** @type {const} */ (['glue','tape','monoHz'])){
+      lane(song,key,rows.map(r=>({bar:r.bar,value:r.mix[key]??0})),undefined,
+        key==='monoHz'?40:0,key==='monoHz'?300:100);
+    }
+    lane(song,'swing',rows.map(r=>({bar:r.bar,value:r.swing})),undefined,50,75);
+
+    // Share slots across compatible chains, including different settings
+    // of one vinyl program. Absent chains run dry. Keep serial order.
+    const slots=/** @type {Insert[]} */ ([]);
+    const programs=/** @type {MicroProg[]} */ ([]);
+    const chains=rows.map(({mix,micro})=>{
+      const active=/** @type {Map<number,Insert>} */ (new Map());
+      let after=-1;
+      for(const fx of mix.inserts||[]){
+        let prog=fx.prog;
+        if(fx.type==='USER'){
+          const program=micro?.[prog];if(!program)continue;
+          prog=programs.findIndex(p=>p===program||JSON.stringify(p)===JSON.stringify(program));
+          if(prog<0)prog=programs.push(program)-1;
+        }
+        let i=slots.findIndex((x,k)=>k>after&&x.type===fx.type&&x.prog===prog&&x.mode===fx.mode);
+        if(i<0)i=slots.push({...fx,prog})-1;
+        active.set(i,fx);after=i;
+      }
+      return active;
+    });
+    if(slots.length>15||programs.length>64)throw new TakeFull(msg('pg-cap'));
+    if(programs.length)song.micro=structuredClone(programs);
+    if(!slots.length)return;
+    song.mix.inserts=structuredClone(slots);
+    for(const [i,fx] of song.mix.inserts.entries()){
+      fx.mix=chains[0]?.get(i)?.mix??0;
+      const prefix='insert:'+i+':';
+      const title=fx.type==='USER'?programs[fx.prog]?.name||fx.type:fx.type;
+      lane(song,prefix+'mix',rows.map((r,k)=>({bar:r.bar,value:chains[k]?.get(i)?.mix??0})),
+        undefined,0,100,title+' Mix');
+      fx.p.forEach((v,j)=>{
+        if(!chains.some(c=>(c.get(i)?.p[j]??v)!==v))return;
+        const knob=W.S88D.insertParams(fx,song)[j]?.label||'P'+(j+1);
+        lane(song,prefix+j,rows.map((r,k)=>({bar:r.bar,value:chains[k]?.get(i)?.p[j]??v})),
+          undefined,0,100,title+' '+knob);
+      });
+    }
+  }
   // Both live and recorded playback compile the same bar snapshots. Use
   // ordinary sections, editable patterns, native sound changes and tempo.
   // During a drag, check the same allocations without copying patches
@@ -299,13 +386,11 @@ function conductor(){
     song.name=msg('pg-title');song.key=tonic??ctx.key;song.scale=ctx.scale;song.bpm=ctx.bpm;
     song.swing=ctx.swing;song.swingDiv=ctx.rhythm.swingDiv||16;
     song.master=79;song.tempo=[];song.scenes=[];song.sections=[];song.buses=[];
-    const initial=first.seats.find(s=>s.role==='production');
-    if(initial&&!initial.mute&&!budget){
-      Object.assign(song.mix,structuredClone(production(initial).master));
-      if(ctx.desk.micro)song.micro=structuredClone(ctx.desk.micro);
-    }
-    const automate=!loop&&spans.some(x=>x.seats.some(s=>s.role==='production'&&
-      (s.blend||s.genre!==initial?.genre||s.mute!==initial?.mute)));
+    printDesk(song,spans);
+    /** @type {{bar:number,value:number}[][]} */
+    const levels=[];
+    /** @type {{bar:number,sends:Map<number,number>}[][]} */
+    const routes=[];
     const oneTone=spans.every(x=>source(x.seats,'melody')===ctx.lead);
     if(oneTone&&ctx.melody.tuning)song.tuning=structuredClone(ctx.melody.tuning);
     /** @type {Map<string,number>} */
@@ -371,6 +456,13 @@ function conductor(){
         let slot=list.indexOf(voice);
         const fresh=slot<0;
         if(fresh)slot=list.push(voice)-1;
+        // Use the producer's Smart Mix role targets on the live faders.
+        // Blend in dB and print the resulting fader, including sound changes.
+        const role=seat.role==='melody'?'lead':seat.role==='harmony'?'keys':seat.role;
+        const db=sources.reduce((sum,d)=>sum+d.weight*(setup(d.name).balance?.[role]??0),0);
+        const level=clamp(Math.round(fader(seat)*(seat.copy ? .72 : 1)*10**(db/20)),0,100);
+        (levels[t]??=[]).push({bar:elapsed,value:level});
+        (routes[t]??=[]).push({bar:elapsed,sends});
         if(budget)continue;
         const v=part(seat);
         let kit=v.kit??null;
@@ -380,14 +472,10 @@ function conductor(){
           tr.name=(label(seat.role)+(seat.copy?' 2':'')).slice(0,24);
           tr.mode=drum?3:seat.role==='harmony'?0:1;tr.follow='OFF';tr.color=M.COLORS[i%8]||'GREEN';
           tr.patch=structuredClone(v.patch);tr.kit=structuredClone(kit);
-          tr.pan=seat.copy?34:v.pan;tr.level=seat.copy?Math.round(v.level*.72):v.level;
+          tr.pan=seat.copy?34:v.pan;tr.level=level;
           tr.patterns=[];tr.sounds=[];tr.sends=[];
           if(!oneTone&&tuning)tr.tuning=structuredClone(tuning);
           tr.inserts=structuredClone(inserts);
-          if(!automate)for(const [dest,value] of sends){
-            while(tr.sends.length<=dest)tr.sends.push(0);
-            tr.sends[dest]=Math.round(value);
-          }
           song.tracks.push(tr);
         }
         const tr=song.tracks[t];if(!tr)throw Error('Missing channel');
@@ -396,9 +484,6 @@ function conductor(){
         }
         program[t]=slot;vowel[t]=seat.role==='voice'?'AH':'';
         const pattern=M.newPattern((seat.blend?describe(seat.blend):seat.genre).slice(0,24),bars*16);
-        if(automate)pattern.lanes=Array.from(sends,([dest,value])=>({
-          dst:'SEND '+String.fromCharCode(65+dest),vals:Array(bars*16).fill(Math.round(Math.min(100,Math.round(value))*127/100))
-        }));
         if(!seat.mute)for(let j=0;j<bars;j++){
           for(const note of phrase(seat,c,(start+j)%cycle)){
             note.s+=j*16;
@@ -417,6 +502,22 @@ function conductor(){
       song.sections.push({scene:id,bars:loop?256:bars,pc:program,vowel});
       elapsed+=bars;
     }
+    levels.forEach((steps,t)=>lane(song,'level',steps,t));
+    // Pattern send lanes address A–C only. A take can visit sixteen
+    // returns. Use the full-resolution mixer path, closing old sends
+    // explicitly when the next desk routes to a different bus.
+    routes.forEach((rows,t)=>{
+      const tr=song.tracks[t];
+      song.buses.forEach((_,dest)=>{
+        const steps=rows.map(r=>({bar:r.bar,value:Math.round(r.sends.get(dest)??0)}));
+        if(tr?.sends&&steps[0]?.value){
+          while(tr.sends.length<=dest)tr.sends.push(0);
+          tr.sends[dest]=steps[0].value;
+        }
+        lane(song,'send'+String.fromCharCode(65+dest),steps,t);
+      });
+    });
+    if((song.automation?.length??0)>64)throw new TakeFull(msg('pg-cap'));
     // Channels may be introduced halfway through a take.
     for(const tr of song.tracks)if(!tr.patterns.length)tr.patterns=[M.newPattern('–',16)];
     for(const scene of song.scenes)while(scene.pats.length<song.tracks.length)scene.pats.push(-1);
@@ -471,10 +572,13 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
     }
     return seats;
   }
-  /** @param {FieldSeat[]} next */
-  function play(next){
-    const tonic=writing&&frames[0]?band.context(frames[0].seats).key:undefined;
-    const song=band.build([{start:0,bars:cycle,seats:next}],true,tonic);
+  /** @param {FieldSeat[]} next @param {FieldFrame[]} [take] */
+  function play(next,take=frames){
+    // Tonic and swing subdivision are song-wide. Hold both while
+    // recording so the live groove matches the saved song.
+    const opening=writing&&take[0]?band.context(take[0].seats):null;
+    const song=band.build([{start:0,bars:cycle,seats:next}],true,opening?.key);
+    if(opening)song.swingDiv=opening.rhythm.swingDiv||16;
     A.playgroundHear(song,false);owned=String(M.song.id);review=false;
   }
   function stop(){
@@ -509,7 +613,7 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
         ?moving*Math.ceil((limit-due-1)/(M.MAX_SOUNDS+1)):0;
       recorded(due+1,take,Math.max(next.length,M.MAX_TRACKS-reserve));
     }
-    if(sound)play(next);
+    if(sound)play(next,take);
     if(remember){undo.push(structuredClone(seats));if(undo.length>96)undo.shift();}
     seats.splice(0,seats.length,...next);frames=take;
   }

@@ -169,12 +169,14 @@ function goes(s, lane, was = path => path.reduce((x, k) => x?.[k], s)) {
     return i>=0 && (field==='level' || field==='split')
       ? {lo:0,hi:100,half:1,path:[...home,'joins',i,field]} : null;
   }
-  // Track inserts: a mix or one parameter, indexed by slot as in the engine.
+  // Insert slots belong to the addressed strip. A master lane has no track.
   const fx = /^insert:(\d+):(mix|\d+)$/.exec(pid);
   if (fx) {
-    const i = Number(fx[1]), x = tr?.inserts?.[i], knob = fx[2];
+    const i = Number(fx[1]), knob = fx[2];
+    const home = mod === 'master' ? ['mix'] : mod === 'bus' ? ['buses',k] : ['tracks',t];
+    const x = (mod === 'master' ? s.mix : mod === 'bus' ? s.buses?.[k] : tr)?.inserts?.[i];
     if (!x || x.type === 'OFF' || (knob !== 'mix' && x.p?.[Number(knob)] == null)) return null;
-    return { ...out, hi:g.hi ?? 100, path:['tracks',t,'inserts',i,...(knob === 'mix' ? ['mix'] : ['p',Number(knob)])] };
+    return { ...out, hi:g.hi ?? 100, path:[...home,'inserts',i,...(knob === 'mix' ? ['mix'] : ['p',Number(knob)])] };
   }
   // Explicit inst and pN disambiguate the two slot spaces. Legacy N prefers the instrument.
   if (pid.startsWith('plugin:')) {

@@ -89,6 +89,9 @@ for(let i=0;i<(all?36:3);i++){
   const song=M.song;
   assert.deepEqual(win.S88Schema.validate(song),[]);
   assert.equal(song.sections.length,stops+1);
+  const lanes=win.S88Automation.forEngine(song);
+  assert.equal(new Set(lanes.map(l=>l.at)).size,lanes.length,'one lane per mixer control');
+  assert(lanes.length<=64,'within the engine lane budget');
   for(const section of song.sections){
     const scene=sure(song.scenes.find(s=>s.id===section.scene),'scene');
     for(const [t,p] of scene.pats.entries()){
@@ -98,11 +101,11 @@ for(let i=0;i<(all?36:3);i++){
       const sound=slot>0?sure(track.sounds?.[slot-1],'sound'):track;
       if(sound.kit)assert(pattern.notes.every(n=>sound.kit?.[n.n]),'pad in selected kit');
       if(section.vowel?.[t]==='AH')assert(pattern.notes.every(n=>n.n>=60&&n.n<=81),'transposed soprano');
-      assert.equal(new Set(pattern.lanes.map(l=>l.dst)).size,pattern.lanes.length,'one envelope per send');
     }
   }
   await move('stop');await move('keep');
-  for(const k of /** @type {const} */ (['tracks','sections','buses','tempo']))assert.deepEqual(M.song[k],song[k],k);
+  assert.deepEqual(win.S88Automation.forEngine(M.song),lanes,'same automation in Arrange');
+  for(const k of /** @type {const} */ (['tracks','sections','buses','tempo','mix','micro']))assert.deepEqual(M.song[k],song[k],k);
   take.close();win.S88Doc.undo();assert.equal(JSON.stringify(M.song),original);
 }
 assert.deepEqual(win.S88C.argErrors,[]);

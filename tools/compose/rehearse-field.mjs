@@ -224,3 +224,75 @@ last.close();
 assert.equal(JSON.stringify(M.song),original);
 assert.deepEqual(win.S88C.argErrors,[]);
 console.log('Held back · Minuet to Acid House and back');
+
+// Record dry → worn → another pressing → a new desk → bypass. Compare
+// what reached the live mixer to the engine addresses after a file round trip.
+step=0;
+const journey=win.S88App.playgroundField(()=>step);
+/** @param {string} key @param {StageJson} [args] */
+async function move(key,args){
+  const result=await journey.map.run(key,args,{confirmed:key==='keep'});
+  assert(result.ok,key);
+}
+await move('place-5',{genre:'MINUET'});
+await move('record');
+const live=[structuredClone(M.song)];
+for(const genre of ['LO-FI','TRAP','TECHNO','']){
+  step=(live.length-1)*16+4;
+  if(genre==='LO-FI')await move('place-0',{genre});
+  if(genre)await move('place-5',{genre});
+  else await move('mute-5');
+  live.push(structuredClone(M.song));
+}
+step=live.length*16;await move('finish');step=0;await move('listen');
+const lanes=win.S88Automation.forEngine(M.song);
+assert(lanes.some(l=>/\.sends\.[3-9]/.test(l.at)),'routes beyond the three pattern sends');
+const vinyl=sure(live[1],'vinyl');
+const echo=vinyl.buses.findIndex(b=>b.inserts.some(x=>x.type==='DELAYLAB'));
+assert(echo>=0&&Number(vinyl.buses[echo]?.level)>=70,'audible echo return');
+assert(Number(vinyl.tracks[3]?.sends[echo])>=30,'melody feeds echo');
+await move('stop');await move('keep');
+const saved=win.S88Schema.readSong(JSON.stringify(M.song));
+assert.deepEqual(win.S88Schema.validate(saved),[]);
+assert.deepEqual(win.S88Automation.forEngine(saved),lanes);
+assert.equal(saved.micro?.length,1);
+assert.equal(saved.mix?.inserts?.length,2);
+assert(lanes.some(l=>l.at==='mix.inserts.1.p.1'),'wear follows the stylus');
+for(const [bar,snapshot] of live.entries()){
+  /** @param {string} path @param {number|undefined} base */
+  function at(path,base){
+    const l=lanes.find(r=>r.at===path);
+    if(!l)return base??0;
+    let v=0;
+    for(let i=0;i<l.pts.length;i+=3){
+      assert.equal(l.pts[i+2],4,'hold until next bar');
+      if(Number(l.pts[i])<=bar)v=Number(l.pts[i+1]);
+    }
+    return Math.round((l.lo+v*(l.hi-l.lo))*100)/100;
+  }
+  assert.equal(saved.swingDiv,snapshot.swingDiv);
+  assert.equal(at('swing',saved.swing),snapshot.swing);
+  for(const k of /** @type {const} */ (['glue','tape','monoHz']))
+    assert.equal(at('mix.'+k,saved.mix?.[k]),snapshot.mix?.[k],k+' at bar '+bar);
+  for(const [i,fx] of (saved.mix?.inserts||[]).entries()){
+    const expected=snapshot.mix?.inserts?.[i],path='mix.inserts.'+i;
+    assert.equal(at(path+'.mix',fx.mix),expected?.mix??0);
+    if(expected)for(const [j,v] of expected.p.entries())
+      assert.equal(at(path+'.p.'+j,fx.p[j]),v,path+' knob '+j);
+  }
+  const scene=sure(saved.scenes.find(s=>s.id===saved.sections[bar]?.scene),'recorded bar');
+  const active=scene.pats.flatMap((p,t)=>p>=0?[t]:[]);
+  assert.equal(active.length,snapshot.tracks.length);
+  for(const t of active){
+    const got=sure(saved.tracks[t],'saved part');
+    const want=sure(snapshot.tracks.find(x=>x.name===got.name),'live part');
+    assert.equal(at('tracks.'+t+'.level',got.level),want.level);
+    for(const [j,bus] of saved.buses.entries()){
+      const dest=snapshot.buses.findIndex(b=>JSON.stringify(b)===JSON.stringify(bus));
+      assert.equal(at('tracks.'+t+'.sends.'+j,got.sends[j]),want.sends[dest]??0,'bus '+j+' at bar '+bar);
+    }
+  }
+}
+journey.close();win.S88Doc.undo();
+assert.equal(JSON.stringify(M.song),original);
+console.log('Production · five live desks match replay and reopened Arrange, including levels, sends and master inserts');

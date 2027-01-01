@@ -4435,6 +4435,22 @@ B.build = (song, o) => {
   pianoHands(out, g, K, units);
   B.fitBudget(out);
   buses88().buildReturns(out);
+  // A worn record needs audible repeats behind the harmonic parts.
+  // Work on the actual returns after the style has reordered the buses.
+  if (!g.own && g.motion?.some(x => x.part === 'vinyl')) {
+    const Q = buses88();
+    (out.buses || []).forEach((bus, k) => {
+      const kind = Q.kindOf(bus);
+      if (kind !== 'echo' && kind !== 'space') return;
+      if (kind === 'echo') bus.level = Math.max(bus.level ?? 0, 70);
+      members.forEach((t, m) => {
+        const sends = out.tracks[t]?.sends;
+        if (!sends || m < 2) return;
+        const floor = kind === 'echo' ? (m === 2 ? 28 : 39) : 23;
+        sends[k] = Math.max(sends[k] || 0, floor);
+      });
+    });
+  }
   if (typeof B.smartMix === 'function') B.smartMix(out); // (SMART MIX, when the engine has it: the levels refined by measure)
   return out;
 };
