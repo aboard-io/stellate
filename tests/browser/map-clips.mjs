@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { chromium, home } from './site.mjs';
 
 const song = readFileSync(new URL('../../ui/songs/band-river-road.json', import.meta.url), 'utf8');
-for (const [way, args] of [['canvas', []], ['webgl', ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']]]) {
+for (const [way, args] of [['canvas', ['--disable-3d-apis']], ['webgl', ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']]]) {
   const browser = await chromium.launch({ args });
   try {
     const p = await browser.newPage({ viewport: { width: 1440, height: 900 } }), errors = [];
