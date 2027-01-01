@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>close</title>
+  <path d="M5.5 5.5l13 13" stroke-width="3" style="stroke:var(--accent,#e44)"/>
+  <path d="M18.5 5.5l-13 13" stroke-width="3" style="stroke:var(--accent,#e44)"/>
+</svg>
