@@ -118,7 +118,7 @@ patch Agogo, model	4f06c832eba5f697
 patch Agreeing crickets	43dc92e68b961cd6
 patch Alto sax, model	20e02be5cef4091f
 patch Alto sax, sampled	a677c8494f80b3d3
-patch Alto trio, sung	b9cc41418c01177f
+patch Alto trio, sung	e682c098803e4a9f
 patch Applause, model	b55d5c3a8f570473
 patch Bagpipe, model	734ed397bc4cd3b7
 patch Bandoneon, model	2275962643792e4f
@@ -260,7 +260,7 @@ patch Fat saw bass	ca026b368f12d421
 patch Felt piano, sampled	636a1aed1e02471d
 patch Fiddle, model	73c4f8c84decb6d3
 patch Fiddle, sampled	29698af15e9da483
-patch Fifths choir, sung	8a1ee1eda4b1ad33
+patch Fifths choir, sung	81e7d64587fd389b
 patch Finger bass, model	de94b23c1ba8a66b
 patch Finger bass, sampled	4a7c1443d8ad3b37
 patch Finger snaps, model	6d7e13f6f60b7783
@@ -492,7 +492,7 @@ patch Ring-mod bell	891182d3d44b03de
 patch Ringing nylon guitar	ef0fd0a12e5378d8
 patch Riser	080183defc8786b0
 patch Rising motor	306960467faa7847
-patch Robot choir, sung	2a5bfe8c7d39cd00
+patch Robot choir, sung	90a46d00c9e683c2
 patch Robot, spoken	861f729eba574a23
 patch Rock organ, model	36c66259acea4b6b
 patch Rock organ, sampled	7355cb134886b431
@@ -541,7 +541,7 @@ patch Smeared strings	ff3c1b7e5157af7b
 patch Soaring sync lead	e1f18235bc36f874
 patch Soft saw pad	9be9c99b1e2ae210
 patch Solid bass, 6-op	17727b1c3bc9b723
-patch Soprano quartet, sung	57932c4221086072
+patch Soprano quartet, sung	0442249f55ad6561
 patch Soprano sax, model	522509413b6427ab
 patch Soprano, sung	d22bd1023a5c54ff
 patch Space choir pad, sampled	bed7ea8d4773b60b
@@ -589,7 +589,7 @@ patch Tangent string, built	c89f882e02dac13f
 patch Tanpura, synth	d7f6aa150184bd1e
 patch Tap shoes, model	ef446440a12ea6d1
 patch Telephone, model	9249ff7562a0696b
-patch Tenor duet, sung	b6e06b04d50ae8e1
+patch Tenor duet, sung	07ab84bb81a0bf91
 patch Tenor sax, model	7f44fcd57e338b07
 patch Tenor sax, sampled	657cccd31142ce8f
 patch Tenor, sung	ebd4efdc4f808a9b
@@ -644,14 +644,14 @@ patch Violin, model	bc9fa21807d3a05f
 patch Violin, sampled	1c1f802c59dab2a7
 patch Vocoder voice	0f24f38c94ad258e
 patch Vowel pad	56f377ebf7f7e4e8
-patch Vowel sweep	74c6efb1dd60187e
+patch Vowel sweep	83e4a1a160ee1a73
 patch Wah guitar, sampled	65181d22e9dfa69f
 patch Warm pad, sampled	e4beb6f1d046dc03
 patch Washboard, model	c1e5039a25729787
 patch Wave sequence	edb02ccaa8624e13
 patch Whale	8e563fb543c8baa3
 patch Whistle, model	6e4a95a10187890f
-patch Wide choir, sung	f3cdcf640bdd9e68
+patch Wide choir, sung	5de23c5c6b25ebdd
 patch Wind harp, built	849ca8aff552df8b
 patch Woodblock, model	15d491753d52f06b
 patch Worn piano pad	95a39a1afff25039
