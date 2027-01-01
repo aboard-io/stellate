@@ -27,8 +27,8 @@ const silent={
 };
 /** @type {Record<string, string[]>} */
 const repaired={
-  'ACID HOUSE':['drums.dark','lead.mute','chords.plays','chords.mute','style.air'],
-  MINUET:['chords.plays','harmony.settle'],
+  'ACID HOUSE':['drums.dark','lead.mute','chords.mute','style.air'],
+  MINUET:['harmony.settle'],
   SHAABI:['drums.dark'],
   DRONE:['lead.chorus','bass.chorus','style.air']
 };

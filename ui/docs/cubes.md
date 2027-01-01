@@ -33,7 +33,7 @@ To hear a cube on a track:
 1. Select a track and open the instrument tab.
 2. Open **Sounds** in the Library, open **Wave cubes**, and choose a wave cube.
    The track plays the new sound. Undo restores the old sound.
-3. Press **All settings** if the cube is not shown, then drag the point in the cube.
+3. Drag the point in the cube. If the cube is not shown, **All settings** has it.
    The wave below changes as you move. Hold a note to hear the change.
 
 A cube can also stand in a rack, with cables for X, Y and Z. See [Wave cube](racks.md#wave-cube).

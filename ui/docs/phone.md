@@ -56,9 +56,10 @@ To write notes:
 To go to the chords or to **Video**:
 
 1. Tap the button at the top left of the bar.
-2. Tap **Settings**, then **Chords** or **Video**.
+2. Tap **Settings**.
+3. Tap **Chords** or **Video**.
    It fills the screen.
-3. Tap the cross to go back.
+4. Tap the cross to go back.
 
 ## Turning the sound on with a phone
 

@@ -217,7 +217,7 @@ test('the name stays outside the hidden heading of a phone model panel, includin
     S88Controls: { ICONS: {}, HUES: {}, control: () => el('div') }
   });
   assert.ok('S88DawDevices' in win && typeof win.S88DawDevices === 'function');
-  const devices = win.S88DawDevices({ U: { t: 0 }, TR: { midiInto: () => 1, midiTo: () => el('button') } });
+  const devices = win.S88DawDevices({ U: { t: 0 }, Z: { mountPictures() {} }, TR: { midiInto: () => 1, midiTo: () => el('button') } });
   devices.draw(root);
   const button = root.querySelector('.ml-identity > button.instrument-name');
   assert.ok(button);
@@ -367,7 +367,7 @@ test('sequencer cards never steal the name and drum machines get exactly one', (
     const devices = win.S88DawDevices({U:{t:0,wide:true}, TR:{midiInto:()=>-1}, Z:{instrument:()=>[]},
       nice:String,color:String,tint:String, soundCards: () => [{id:'roomseq.1'}, {id:drum?'pads':kind,most:8,title:el('button')},{id:'pad0'}],
       D:{lay(/** @type {HTMLElement} */ body, /** @type {{title?:HTMLElement}[]} */ cards) {
-        for (const c of cards) body.append(c.title || el('div'));
+        return cards.map(c => { const e = c.title || el('div'); body.append(e); return e; });
       }}});
     devices.draw(root);
     assert.equal(root.querySelectorAll('button').length, 1, kind);
