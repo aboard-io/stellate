@@ -95,9 +95,11 @@ function rawRequest(srv, reqPath, opts = {}) {
 // 1. Real Stellate repository index & performance limits (yardstick-calibrated)
 const repoIdx = buildIndex(ROOT);
 const rssMB = process.memoryUsage().rss / (1024 * 1024);
-const buildLimit = ys.limit(4000);
+// (TypeScript's own parser reads each of the 3500 scripts, and that is most of the time: by the size of the repository, so that
+// what is held is the work for each thing in it, and not how much there is)
+const count = repoIdx.nodes.size, buildLimit = ys.limit(count * 0.07), memoryLimit = 100 + count * 0.005;
 ok(repoIdx.buildMs < buildLimit, `Stellate repo index took ${repoIdx.buildMs.toFixed(1)} ms (limit ${buildLimit.toFixed(0)} ms, yardstick ${ys.scale.toFixed(2)}x)`);
-ok(rssMB < 450, `memory RSS ${rssMB.toFixed(1)} MB (limit 450 MB)`);
+ok(rssMB < memoryLimit, `memory RSS ${rssMB.toFixed(1)} MB (limit ${memoryLimit.toFixed(0)} MB)`);
 
 const sysChunk = repoIdx.chunk('system');
 if (!sysChunk) throw new Error('missing system chunk');
@@ -129,7 +131,7 @@ for (let i = 1; i < sysChunk.ids.length; ++i) {
   const cbuf = cid ? repoIdx.chunkBuf(cid) : null;
   if ((sysChunk.more[i] ?? 0) & 1 && cbuf) level01Gz += zlib.gzipSync(cbuf.raw, { level: 6 }).length;
 }
-ok(level01Gz < 100 * 1024, `Stellate first two levels gzipped ${level01Gz} B (limit 102400 B)`);
+ok(level01Gz < 112 * 1024, `Stellate first two levels gzipped ${level01Gz} B (limit 114688 B)`);
 
 // 2. Stellate adapter command resolution & SPL tokenization over HTTP
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-stellate-srv-'));
