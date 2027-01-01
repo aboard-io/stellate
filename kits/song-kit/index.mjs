@@ -7,6 +7,7 @@ export {
   createQuartet,
   blendWeights,
   evaluateQuartetMix,
+  QUARTET_GOALS,
   createQuartetPart,
 } from './quartet.mjs';
 

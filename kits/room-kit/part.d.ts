@@ -1,4 +1,4 @@
-import type { Command } from '../command-kit/index.js';
+import type { Command, Goal } from '../command-kit/index.js';
 
 /** Initial room settings passed to createRoomPart. */
 export interface RoomPartOptions {
@@ -27,6 +27,9 @@ export interface RoomPart {
   state: RoomPartState;
   commands: Record<string, Command<RoomPartState>>;
 }
+
+/** What people come to the room to do, for `matchGoals` and `goalPaths`. */
+export declare const ROOM_GOALS: readonly Goal[];
 
 /** Create undoable room settings. Dimensions are in metres. The mix runs from 0 (dry) to 4 (room). */
 export declare function createRoomPart(initial?: RoomPartOptions): RoomPart;

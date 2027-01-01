@@ -1,4 +1,4 @@
-import type { Command } from '../command-kit/index.js';
+import type { Command, Goal } from '../command-kit/index.js';
 
 /** Track source identifiers understood by the song editor (frozen). */
 export declare const SOUND_KINDS: readonly ['MODEL', 'QUARTET', 'CUBE', 'SAMPLE', 'AUDIO', 'STUDIO', 'VOICE'];
@@ -68,5 +68,7 @@ export declare function createQuartet(spec?: QuartetInput): QuartetSpec;
 export declare function blendWeights(x: number, y: number): [number, number, number, number];
 /** Multiply each corner weight by its gain (returns a fresh array). Muted corners contribute zero without rescaling. */
 export declare function evaluateQuartetMix(quartet: QuartetSpec): QuartetMixEntry[];
+/** What people come to a Quartet to do, for `matchGoals` and `goalPaths`. */
+export declare const QUARTET_GOALS: readonly Goal[];
 /** Create undoable slot commands. Blend and macro values use five integer positions from 0 to 4. */
 export declare function createQuartetPart(initial?: QuartetInput): QuartetPart;

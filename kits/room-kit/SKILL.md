@@ -24,4 +24,8 @@ Positions use metres. The x coordinate runs left to right from the centre. The y
 
 Use `validateStudioTemplate` for an immediate structural check. Use `verifyStudioTemplate` to also check console names, microphones and library references. Then call `templateToSpl(template)`. Quartet slots appear as comments in the exported program.
 
+## Change a room with commands
+
+Pass `createRoomPart()` to [CommandKit](../command-kit/SKILL.md) for undoable walls, size, console and dry to room balance. `ROOM_GOALS` names what people come to do, such as sounding like a large hall. Find one from their words with `matchGoals`, then ask `goalPaths(engine, goal)` for the commands that get there.
+
 The room model uses Sabine’s decay equation and Barron’s hall model, following [the console implementation](../../ui/consoles.js).

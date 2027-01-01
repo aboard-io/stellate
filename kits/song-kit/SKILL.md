@@ -18,6 +18,6 @@ Omit the slots to start with four library sounds. To choose your own, supply exa
 
 ## Add editing and browsing
 
-Use `createQuartetPart` with [CommandKit](../command-kit/SKILL.md) for undoable controls. Its pad uses whole steps from 0 to 4. Divide by four before passing those coordinates to the mix.
+Use `createQuartetPart` with [CommandKit](../command-kit/SKILL.md) for undoable controls. Its pad uses whole steps from 0 to 4. Divide by four before passing those coordinates to the mix. `QUARTET_GOALS` names what people come to do, for `matchGoals` and `goalPaths`.
 
 Use `listScores({ composer: 'Bach' })` to browse entries. Keep each score’s source, credit and licence with it. Pass an entry’s id to `readScoreSource` to open its SPL text. A custom directory requires Node.

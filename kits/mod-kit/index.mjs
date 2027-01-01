@@ -136,6 +136,22 @@ export function evaluateLane(points, bar) {
   return zeroPos(before.val + (after.val - before.val) * fraction);
 }
 
+/** @param {string} [name] @returns {readonly import('../command-kit/index.js').Goal[]} */
+export function modGoals(name = 'mod') {
+  return [
+    { id: name + ':move', name: 'Make a sound move by itself', words: ['wobble', 'vibrato', 'tremolo', 'LFO'],
+      done: slices => { const routes = slices[name]?.['routes']; return Array.isArray(routes) && routes.length > 0; } },
+    { id: name + ':fade', name: 'Fade something in over the song', words: ['rise', 'build', 'automation', 'swell'],
+      done: slices => {
+        const lanes = slices[name]?.['lanes'];
+        return !!lanes && typeof lanes === 'object' && Object.values(lanes).some(l => {
+          const points = Array.isArray(l) ? l.filter(isRecord).map(p => Number(ownProp(p, 'val'))) : [], [first = 0] = points;
+          return points.length > 1 && (points.at(-1) ?? 0) > first;
+        });
+      } },
+  ];
+}
+
 /**
  * Create a native CommandKit modulation Part supporting wiring, unwiring, amounts, LFOs, and lane points.
  * @param {ModPartOptions} [opts={}]

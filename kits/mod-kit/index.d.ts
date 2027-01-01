@@ -1,6 +1,6 @@
 import type { Bar, Input } from '../shared/units.js';
 
-import type { Command } from '../command-kit/index.js';
+import type { Command, Goal } from '../command-kit/index.js';
 
 /** Waveform names in engine index order (frozen). */
 export declare const LFO_SHAPES: readonly string[];
@@ -49,5 +49,7 @@ export declare function evaluateLfo(lfo: LfoSpec, cycles: number): number;
 /** Sample unsorted points without changing them. Last edit wins at a shared bar. Empty lanes return 0.5. */
 export declare function evaluateLane(points: readonly LanePoint[], bar: Input<Bar>): number;
 
+/** What people come to modulation to do, for `matchGoals` and `goalPaths`. Give the name of the part. */
+export declare function modGoals(name?: string): readonly Goal[];
 /** Create a command graph part for routes and automation. Amounts range from −100 to 100. */
 export declare function createModPart(opts?: ModPartOptions): ModPart;

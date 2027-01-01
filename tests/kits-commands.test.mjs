@@ -1,12 +1,12 @@
 // The commands of the kits' parts, by command-graph's own checks: each can be reached and does what it offers, and can be
-// found by the words people use.
+// found by the words people use; what must come first does; and what people come to do is found, and its commands get there.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createEngine, createHelp, explore, fuzz, sweep } from '../kits/command-kit/index.mjs';
+import { createEngine, createHelp, explore, fuzz, goalPaths, matchGoals, sweep } from '../kits/command-kit/index.mjs';
 import { defineEffectLab } from '../kits/effect-kit/index.mjs';
-import { createModPart } from '../kits/mod-kit/index.mjs';
-import { createRoomPart } from '../kits/room-kit/index.mjs';
-import { createQuartetPart } from '../kits/song-kit/index.mjs';
+import { createModPart, modGoals } from '../kits/mod-kit/index.mjs';
+import { ROOM_GOALS, createRoomPart } from '../kits/room-kit/index.mjs';
+import { QUARTET_GOALS, createQuartetPart } from '../kits/song-kit/index.mjs';
 
 const lab = defineEffectLab({ id: 'fuzz', title: 'Fuzz', params: { drive: { label: 'Drive', min: 0, max: 3, def: 1 } },
   choices: { mode: { label: 'Mode', values: ['tape', 'valve'], def: 'tape' } } });
@@ -47,4 +47,23 @@ test('mod: a route and a drawn lane are there only once they were made, and the 
   // (and the rules can fail: a route that was there from the start was never made)
   const made = { ...part, state: { ...part.state, routes: [{ src: 'LFO1', dst: 'cutoff', amt: 50 }] } };
   assert.match(String(explore([made], routes).broken?.why), /made first/);
+});
+
+test('what people come to do is found from their own words, and its commands get there', () => {
+  const goals = [...QUARTET_GOALS, ...ROOM_GOALS, ...modGoals()], list = [createQuartetPart({ blend: { x: 0.5, y: 0.5 } }), createRoomPart(), createModPart()];
+  /** @type {[string, string, number][]} */
+  const asked = [['make it sound like a church', 'room:hall', 2], ['record it dry', 'room:close', 1],
+    ['use my own recording', 'quartet:own', 1], ['solo one of them', 'quartet:solo', 1], ['add some wobble', 'mod:move', 1], ['fade in slowly', 'mod:fade', 2]];
+  for (const [words, id, steps] of asked) {
+    const goal = matchGoals(goals, words)[0]?.goal;
+    assert.equal(goal?.id, id, words);
+    if (!goal) continue;
+    const engine = createEngine({ parts: list });
+    try {
+      const way = goalPaths(engine, goal, { most: 1, maxDepth: 3, maxStates: 400 })[0];
+      assert.equal(way?.steps.length, steps, id);
+      for (const [command, args] of way?.steps ?? []) assert(engine.run(command, args).ok, command);
+      assert.deepEqual(goalPaths(engine, goal)[0]?.steps, [], id + ' is done');
+    } finally { engine.close(); }
+  }
 });

@@ -12,4 +12,4 @@ export {
   loadStudioTemplate,
   templateToSpl,
 } from './templates.mjs';
-export { createRoomPart } from './part.mjs';
+export { ROOM_GOALS, createRoomPart } from './part.mjs';

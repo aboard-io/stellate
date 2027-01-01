@@ -19,6 +19,6 @@ A hold ends exactly at the following point. At a shared bar the last edit wins. 
 
 ## Wire a control
 
-Pass `createModPart()` to [CommandKit](../command-kit/SKILL.md) and run `mod:wire` with `src`, `dst` and signed percentage `amt`. A negative amount reverses the effect. Use `mod:setAmount` for an existing route.
+Pass `createModPart()` to [CommandKit](../command-kit/SKILL.md) and run `mod:wire` with `src`, `dst` and signed percentage `amt`. A negative amount reverses the effect. Use `mod:setAmount` for an existing route. `modGoals()` names what people come to do: find one from their words with `matchGoals`, then ask `goalPaths(engine, goal)` for the commands that get there.
 
 Waveform previews follow [the workstation editor](../../ui/daw-moves.js). Random shapes use deterministic preview noise and may differ from audio playback.

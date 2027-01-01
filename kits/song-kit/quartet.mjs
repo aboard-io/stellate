@@ -202,6 +202,16 @@ export function evaluateQuartetMix(quartet) {
   });
 }
 
+/** @param {unknown} slots @returns {unknown[]} */
+const slotList = slots => (Array.isArray(slots) ? slots : []);
+/** @type {readonly import('../command-kit/index.js').Goal[]} */
+export const QUARTET_GOALS = Object.freeze([
+  { id: 'quartet:own', name: 'Play your own recording', words: ['sample', 'import', 'mine'],
+    done: ({ quartet }) => slotList(quartet?.['slots']).some(s => isRecord(s) && ownProp(s, 'kind') === 'SAMPLE') },
+  { id: 'quartet:solo', name: 'Hear one instrument alone', words: ['solo', 'isolate', 'single'],
+    done: ({ quartet }) => [0, 4].includes(Number(quartet?.['blendX'])) && [0, 4].includes(Number(quartet?.['blendY'])) },
+]);
+
 /**
  * Create a native command-graph Part controlling a Quartet's 4 slots, blend position, mute, and macros.
  * Uses bounded integers/enums so command-graph explore() can exhaustively verify reachable states.

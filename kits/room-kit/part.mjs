@@ -11,6 +11,13 @@ import { assertDenseArray, assertFiniteNumber, assertNonEmptyString, isRecord, o
 
 const MATERIALS = Object.keys(ROOM_MATERIALS);
 
+/** @type {readonly import('../command-kit/index.js').Goal[]} */
+export const ROOM_GOALS = Object.freeze([
+  { id: 'room:hall', name: 'Sound like a large hall', words: ['church', 'cathedral', 'big', 'reverb'],
+    done: ({ room }) => Number(room?.['width']) >= 16 && Number(room?.['height']) >= 8 && Number(room?.['dryRoom']) >= 3 },
+  { id: 'room:close', name: 'Record up close and dry', words: ['near', 'booth', 'dead'], done: ({ room }) => room?.['dryRoom'] === 0 },
+]);
+
 /**
  * Create a native CommandKit (`command-graph`) Part for configuring a 3D Room:
  * wall finish, dry/room balance, console preset, and dimensions.
