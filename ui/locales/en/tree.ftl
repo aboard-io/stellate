@@ -393,9 +393,6 @@ tree-a-whole-lyric = A whole lyric
 # Mix
 tree-ab = Ab
 
-# Choice for tracks.#.manyVoices.third
-tree-above = Above
-
 # Choice for oscillator waveform
 tree-abs-sine = Abs sine
 
@@ -515,6 +512,9 @@ tree-add-microphone = Add microphone
 
 # Design
 tree-add-node = Add node
+
+# Track > Sound > Layer > Voice > Member
+tree-add-one-to-the-choir = Add one to the choir
 
 # Arrange > Section
 tree-add-part = Add part
@@ -921,9 +921,6 @@ tree-bell = Bell
 # Choice for tracks.#.patch.instrument.id
 tree-bell-plate = bell-plate
 
-# Choice for tracks.#.manyVoices.third
-tree-below = Below
-
 # A layer of the kind Wild
 tree-belt = Belt
 
@@ -978,10 +975,7 @@ tree-blend = Blend
 # Studios > Decks
 tree-blend-go = Blend go
 
-# Track > Sound
-tree-blend-the-voices = Blend the voices
-
-# Track > Sound
+# Choice for layer Rule
 tree-blended = Blended
 
 # Track > Sound > Chip
@@ -1410,7 +1404,7 @@ tree-chipmunk = Chipmunk
 # A layer of the kind Wild
 tree-chirp = Chirp
 
-# Track > Many voices > Was
+# Choice for Formant model
 tree-choir = Choir
 
 # Choice for tracks.#.patch.instrument.id
@@ -2667,9 +2661,6 @@ tree-family = Family
 # A layer of the kind Wild
 tree-far = Far
 
-# Mix > Bus
-tree-fb-loop = Fb loop
-
 # Page
 tree-feedback = Feedback
 
@@ -2699,9 +2690,6 @@ tree-fiddle = fiddle
 
 # Chords
 tree-fifth = Fifth
-
-# Choice for layer Harmony
-tree-fifths = Fifths
 
 # Song
 tree-file = File
@@ -3756,7 +3744,7 @@ tree-how-together = How together
 # Track > Sound > Driver
 tree-hr = Hr
 
-# Track > Many voices
+# Room > Tape > Head > Set
 tree-hum = Hum
 
 # Track > Pattern > Lane
@@ -6882,9 +6870,6 @@ tree-mandolin = Mandolin
 # Track > Sound > Layer
 tree-mangle = Mangle
 
-# Track
-tree-many-voices = Many voices
-
 # Page > Go
 tree-map = Map
 
@@ -6939,7 +6924,7 @@ tree-melody = Melody
 # A layer of the kind Wild
 tree-melt = Melt
 
-# Band
+# Track > Sound > Layer
 tree-member = Member
 
 # Song > Limits
@@ -7032,9 +7017,6 @@ tree-mix-in = Mix in
 # Track
 tree-mix-was = Mix was
 
-# Track > Sound > Layer > Singers
-tree-mixed = Mixed
-
 # Choice for Song > Scale
 tree-mixolydian = Mixolydian
 
@@ -7097,9 +7079,6 @@ tree-more = More
 
 # Room > Tape
 tree-more-tape = More tape
-
-# Track > Pattern > Words
-tree-more-than-one-note-at-a-time = More than one note at a time
 
 # Track > Sound > Layer
 tree-morph = Morph
@@ -7554,9 +7533,6 @@ tree-octave-down = Octave down
 # Play > Keys
 tree-octave-up = Octave up
 
-# Choice for layer Harmony
-tree-octaves = Octaves
-
 # Track > Pattern > Span
 tree-of = Of
 
@@ -7598,6 +7574,9 @@ tree-once = Once
 
 # Design
 tree-one-instrument = One instrument
+
+# Track > Sound > Layer > Voice
+tree-one-of-the-choir = One of the choir
 
 # Track > Sound > Rack
 tree-one-patch = One patch
@@ -10074,9 +10053,6 @@ tree-safe-clip = Safe clip
 # Song
 tree-said-as = Said as
 
-# Choice for tracks.#.manyVoices.apart
-tree-same = Same
-
 # Track > Sound > Layer
 tree-sample = Sample
 
@@ -10425,6 +10401,9 @@ tree-shamisen = Shamisen
 # Track > Sound > Filter > Envelope
 tree-shape = Shape
 
+# Design > Genre
+tree-shape-performance = Shape performance
+
 # Track > Clip
 tree-shape-the-notes = Shape the notes
 
@@ -10529,6 +10508,9 @@ tree-singer-engine = Singer engine
 
 # Track > Sound > Layer
 tree-singers = Singers
+
+# Track > Sound > Layer > Member
+tree-sings = Sings
 
 # Choice for Guitar model
 tree-sitar = Sitar
@@ -11319,6 +11301,9 @@ tree-take-line-away = Take line away
 # Song > Theory > Pitch
 tree-take-one-off = Take one off
 
+# Track > Sound > Layer > Voice > Member
+tree-take-one-out-of-the-choir = Take one out of the choir
+
 # Tape > Loop
 tree-take-out = Take out
 
@@ -11445,9 +11430,6 @@ tree-text = Text
 # Choice for tracks.#.clips.#.mode
 tree-texture = Texture
 
-# Track > Sound
-tree-the-blend-goes-round = The blend goes round
-
 # Mix > Console
 tree-the-console = The console
 
@@ -11553,17 +11535,11 @@ tree-theorbo = Theorbo
 # Song
 tree-theory = Theory
 
-# Track > Sound > Layer > Singers
-tree-they-sing = They sing
-
 # Room > Tape
 tree-thing = Thing
 
 # Picture > Film
 tree-thing-order = Thing order
-
-# Track > Many voices
-tree-third = Third
 
 # Studios > Lesson > Melody
 tree-this-note = This note
@@ -11820,9 +11796,6 @@ tree-tres = Tres
 # Choice for oscillator waveform
 tree-tri-to-saw = Tri to saw
 
-# Choice for layer Harmony
-tree-triad = Triad
-
 # Choice for oscillator waveform
 tree-triandsaw = Tri&saw
 
@@ -11991,9 +11964,6 @@ tree-ungroup = Ungroup
 # Track > Sound > Pad strip > Effect > Ext
 tree-unique-id = Unique id
 
-# Choice for layer Harmony
-tree-unison = Unison
-
 # Track > Pattern
 tree-units = Units
 
@@ -12132,23 +12102,8 @@ tree-vc = Vc
 # Track
 tree-vca = Vca
 
-# Track
-tree-vec-on = Vec on
-
-# Track
-tree-vec-orbit = Vec orbit
-
-# Track
-tree-vec-x = Vec x
-
-# Track
-tree-vec-y = Vec y
-
-# Track > Sound > Layer
+# Choice for tracks.#.patch.ops.#.type
 tree-vector = Vector
-
-# Track > Sound > Layer > Vector
-tree-vector-xy = Vector xy
 
 # Choice for From
 tree-velocity = Velocity
@@ -12258,9 +12213,6 @@ tree-voice-lab-profile = Voice lab profile
 # Track > Sound > Layer > Model
 tree-voice-model = Voice model
 
-# Track
-tree-voice-of = Voice of
-
 # Choice for tracks.#.patch.mod.#.dst
 tree-voice-pan = Voice pan
 
@@ -12348,7 +12300,7 @@ tree-warp = Warp
 # Track > Free clip
 tree-warp-free-clip = Warp free clip
 
-# Track > Many voices
+# Track > Clip > Sung > Note
 tree-was = Was
 
 # A layer of the kind Wild

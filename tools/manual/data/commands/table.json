@@ -322,8 +322,8 @@
    "args": {
     "script": "`\"examples/cube-glass\"`, `\"examples/cube-pipe\"`, `\"examples/cube-tide\"` or `\"examples/cube-gravel\"`."
    },
-   "needs": "a track that is not in AUDIO",
-   "example": "track.select track=2\ncube.make script=\"examples/cube-glass\"",
+   "needs": "a track whose sound is made of waves",
+   "example": "track.select track=2\nsound.put sound={patch: {ops: [{type: \"TABLE\", table: \"ANALOG CUBE\", level: 100}]}}\ncube.make script=\"examples/cube-glass\"",
    "see": [
     "cube.try",
     "cube.put",

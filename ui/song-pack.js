@@ -324,6 +324,6 @@ const S88SongPack = {
   encodeSongUrl,
   decodeSongHash,
 };
-if (typeof window !== 'undefined') window.S88SongPack = S88SongPack;
+Reflect.set(typeof window !== 'undefined' ? window : globalThis, 'S88SongPack', S88SongPack);
 if (typeof module !== 'undefined' && module.exports) module.exports = S88SongPack;
 })();

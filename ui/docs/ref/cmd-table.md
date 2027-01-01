@@ -405,14 +405,16 @@ Table: Arguments of cube.make
 | --- | --- | --- | --- | --- | --- |
 | `script` | string | Yes |  |  | `"examples/cube-glass"`, `"examples/cube-pipe"`, `"examples/cube-tide"` or `"examples/cube-gravel"`. |
 
-Needs: a track that is not in AUDIO.
+Needs: a track whose sound is made of waves.
 
 ```spl alone
 track.select track=2
+sound.put sound={patch: {ops: [{type: "TABLE", table: "ANALOG CUBE", level: 100}]}}
 cube.make script="examples/cube-glass"
 ```
 
 ```result
+song.tracks[2].patch.ops[0].table: was "ANALOG CUBE", now "GLASS"
 song.tables length: was 0, now 1
 ```
 

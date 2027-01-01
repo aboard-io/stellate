@@ -4394,6 +4394,9 @@
       "sync",
       "pan"
     ],
+    "design.genre.contour": [
+      "shape"
+    ],
     "design.genre.curve": [
       "value"
     ],
