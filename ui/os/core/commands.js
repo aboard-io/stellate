@@ -450,6 +450,8 @@ C.setValue = (c, ctx, args) => {
   const cv = valueOf(c), path = cv.path(ctx, args);
   /** @type {SchemaBase & {min?: number, max?: number}} */ const r = nodeOf(c, ctx, args) || {};
   let v = args.value;
+  // (a switch may turn without one: its map says to what)
+  if (v === undefined && !cv.map) { Host.say('Choose a value for ' + String(call(c.label, ctx, args, '') || c.id)); return false; }
   // (a choice may be said by its word, as it is read: "1 bar" for its place in the list)
   if (typeof v === 'string' && cv.choices && typeof O.get(ctx.s, path) === 'number') {
     const said = v.trim().toLowerCase(), all = call(cv.choices, ctx, args, []), names = all.map((/** @type {unknown} */ x) => String((x == null ? undefined : Reflect.get(Object(x), 'label')) ?? x)), at = names.findIndex((/** @type {string} */ x) => x.toLowerCase() === said);

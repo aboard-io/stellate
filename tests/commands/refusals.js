@@ -1,0 +1,37 @@
+// WHAT A COMMAND SAYS WHEN IT CANNOT: one that can run does run, and one that cannot says why in plain words and leaves the
+// song as it was. tests/commands/sweep.js asks it of every command; here is each fault that it found.
+'use strict';
+/** @typedef {{ [name: string]: unknown }} Args
+ * @typedef {{ tracks: { mode: number }[], band?: { members: number[] } }} Song
+ * @typedef {{ exec(id: string, args?: Args, o?: { confirmed?: boolean }): unknown, can(id: string, args: Args): boolean, whyNot(id: string, args: Args): string, writeErrors: string[] }} Commands
+ * @typedef {{ S88C: Commands, S88Host: { say(s: string): void }, S88Doc: { errors: string[], load(s: Song): boolean } }} Page
+ * @typedef {{ (ok: unknown, why?: string): void, strictEqual(a: unknown, b: unknown, why?: string): void, deepStrictEqual(a: unknown, b: unknown, why?: string): void, match(s: string, r: RegExp, why?: string): void }} Assert */
+module.exports = (/** @type {{ M: { song: Song } }} */ H, /** @type {Assert} */ assert) => {
+  /** @type {Page} */ const page = Object.assign({}, { S88C: Reflect.get(globalThis, 'S88C'), S88Host: Reflect.get(globalThis, 'S88Host'), S88Doc: Reflect.get(globalThis, 'S88Doc') });
+  const W = require('../command-walk')(H), { M } = H, { S88C: C, S88Host: Host, S88Doc: Doc } = page;
+  /** @type {{ [name: string]: () => Promise<void> }} */ const T = {};
+  /** a command run, and what it said @param {string} id @param {Args} [args] */
+  const run = async (id, args = {}) => {
+    /** @type {string[]} */ const said = [], say = Host.say;
+    Host.say = s => { said.push(String(s)); say(s); };
+    try { return { did: await C.exec(id, args, { confirmed: true }), said }; } finally { Host.say = say; }
+  };
+  /** it cannot run, says why, and nothing changes @param {string} id @param {Args} args @param {RegExp} why */
+  const no = async (id, args, why) => {
+    const was = M.song, errors = Doc.errors.length;
+    assert.strictEqual(C.can(id, args), false, id + ' is offered');
+    assert.match(C.whyNot(id, args), why, id);
+    assert.strictEqual((await run(id, args)).did, false, id + ' ran');
+    assert(M.song === was, id + ' changed the song'); assert.strictEqual(Doc.errors.length, errors, id + ' reached the song and was refused there');
+  };
+
+  T['refusals: a setting with no value given says so, and writes nothing'] = async () => {
+    W.start(W.SONGS.wired?.());
+    for (const id of ['sound.name', 'pattern.name', 'pattern.length']) {
+      const was = M.song, errors = Doc.errors.length, { did, said } = await run(id);
+      assert.strictEqual(did, false, id); assert.match(said.join(), /Choose a value/, id);
+      assert(M.song === was); assert.strictEqual(Doc.errors.length, errors, id + ' wrote nothing');
+    }
+  };
+  return T;
+};
