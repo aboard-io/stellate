@@ -126,6 +126,20 @@ The other 53 probes include 9 cast choices, 8 form defaults superseded by sectio
 
 `recipe.voices()` follows the current audition. Each bar lists sounding players and the notes and syllables actually assigned to them. For Afrobeats, audition and choose Second Voice to reach Hook. Edit shared lines, a section override or the singer’s own words. Clear an override to resume shared words. The instrument cast can differ from the script. Use Switch lead to singer to hear the lead sing too. Meter edits fit each source bar separately. Steps past a shorter bar’s end are trimmed, and Undo restores them.
 
+### Finding a control by ear
+
+Start with a bar you want to change. These commands use the same take as the genre rehearsals (seed 88). They list the playing parts and suggest up to three enabled map controls. They leave the suggestions for you to choose.
+
+```sh
+node tools/compose/inspect-genre.mjs "ACID HOUSE" 25 filter
+node tools/compose/inspect-genre.mjs AFROBEATS 5 "section lyrics"
+node tools/compose/inspect-genre.mjs MINUET 1 "mute viola"
+```
+
+Zoom Atlas indexes the notes in musical steps across player rows. At a bar line, a held note belongs to the new bar and a released note drops out. Command Graph ranks controls from the selected section and players. A syllable on a note makes lyric controls relevant. The word “voice” in a part name alone tells us little about who sings.
+
+Run `node tools/rehearse.mjs genre-navigation` to try five edits in memory and check the affected bars, undo and restoration of the previous song. This measures the compiled score. Listening is still necessary to judge how much a filter changes the sound.
+
 ### Studying a compiled score
 
 The [score map](../ui/genre-studio-map.js) and its [musical goals](../ui/genre-studio-music.js) remain available for headless rehearsals on a realized song. These operate on notes and clips after compilation.

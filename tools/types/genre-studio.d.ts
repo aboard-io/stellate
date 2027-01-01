@@ -7,7 +7,7 @@ type StageMap = import('../../ui/lib/command-graph/index.js').CommandMap;
 type StageMapSpec = import('../../ui/lib/command-graph/index.js').CommandMapOptions & { at?: { track: number; pattern: number } };
 
 type StageMeta = {
-  kind: string; panel?: string; rest?: boolean; step?: number; offset?: number; mark?: string; param?: string;
+  kind: string; index?: number; panel?: string; rest?: boolean; step?: number; offset?: number; mark?: string; param?: string;
   source?: string; column?: number; motif?: { notes: { w?: string }[] };
 };
 interface StageItem extends StageMapItem { meta: StageMeta }
@@ -64,9 +64,9 @@ interface StageSaid {
   harmony: { verse?: object; chorus?: object; bridge?: object };
 }
 interface StagePlaying { name?: string; change?: string; sweeping: boolean; notes: StageNote[] }
-interface StageBar { index: number; bar: number; playing: { [seat: string]: StagePlaying | undefined } }
+interface StageBar { absolute: number; section: string; index: number; bar: number; playing: { [seat: string]: StagePlaying | undefined } }
 interface StageImpact {
-  key: string; condition?: string; changes: { absolute: number; section: string; players: { name?: string }[] }[];
+  key: string; condition?: string; changes: { absolute: number; section: string; players: { seat: string; name?: string }[] }[];
 }
 interface StageCoverage { path: string; status: string; reason: string; key?: string }
 type StagePutRule = (key: string, id: string, bind: StageJson, label: string, meta?: object, fields?: { kind: string }[] | null) => void;
@@ -77,7 +77,7 @@ interface StageRules {
 interface StageRecipe extends StageMap {
   read(): StageItem[];
   run(key: string, values?: StageJson, how?: { group?: string; confirmed?: boolean }): Promise<StageRan>;
-  now(step?: number): (StageBar & { beat: number }) | null; voices(): StageBar[]; impact(): StageImpact | null; coverage(): StageCoverage[];
+  now(step?: number): (StageBar & { beat: number; steps: number }) | null; voices(): StageBar[]; impact(): StageImpact | null; coverage(): StageCoverage[];
 }
 
 interface StageModel {

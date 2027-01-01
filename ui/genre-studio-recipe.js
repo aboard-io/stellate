@@ -409,8 +409,19 @@ function timeline(song,hearing){
   const scenes=new Map(song.scenes.map(s=>[s.id,s]));
   /** how often each pattern has been round @type {Map<Pattern, number>} */
   const passes=new Map();
-  const mix=song.tracks.map(({patch,kit,level,pan,depth,height,spaceLfo,eq,sends,inserts,lang,groove,human,shuffle,decay})=>
-    JSON.stringify([patch,kit,level,pan,depth,height,spaceLfo,eq,sends,inserts,lang,groove,human,shuffle,decay]));
+  const mix=song.tracks.map(({patch,kit,level,pan,depth,height,spaceLfo,eq,sends,inserts,lang,groove,human,shuffle,decay})=>{
+    // The band's high pass is dry outside its build. Installing it on a
+    // track changes only bars where a MIX lane actually brings it in.
+    const chain=inserts||[];
+    const hp=chain.findIndex(x=>x.band==='hp'&&x.mix===0);
+    const dst='INSERT '+(hp+1)+' MIX';
+    const active=chain.filter(x=>x.type!=='OFF');
+    /** @param {Insert[]} effects */
+    const key=effects=>JSON.stringify([patch,kit,level,pan,depth,height,spaceLfo,eq,sends,effects,lang,groove,human,shuffle,decay]);
+    const full=key(active);
+    const dry=hp<0||patch?.mod?.some((/** @type {Route} */ r)=>r.dst===dst)?full:key(active.filter(x=>x!==chain[hp]));
+    return {full,dry,dst};
+  });
   let at=0;
   for(const [j,u] of song.sections.entries()){
     const scene=scenes.get(u.scene),unit=made.units?.[j];
@@ -436,8 +447,9 @@ function timeline(song,hearing){
         if(!notes.length||!here||!tr){delete playing[seat];continue;}
         const lanes=(pat?.lanes||[]).filter(l=>l.on!==0).map(({dst,vals})=>
           ({dst,vals:series(pulse.steps).map(t=>vals[(k*pulse.steps+t)%vals.length])}));
+        const strip=mix[p.track];
         Object.assign(here,{notes,sweeping:lanes.some(({dst})=>dst==='CUTOFF'),player:tr.name,sound:'sound' in tr&&typeof tr.sound==='string'?tr.sound:undefined,
-          events:JSON.stringify([notes,lanes]),mix:mix[p.track]});
+          events:JSON.stringify([notes,lanes]),mix:strip&&lanes.some(l=>l.dst===strip.dst&&l.vals.some(v=>(v??0)>0))?strip.full:strip?.dry});
       }
     }
     at+=count;
