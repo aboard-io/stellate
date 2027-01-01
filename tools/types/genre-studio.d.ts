@@ -17,7 +17,7 @@ interface StageTrack {
   name: string; solo?: number; sound?: string; kit?: (StagePatch | null)[]; patch: StagePatch; patterns: StagePattern[];
   role?: string; mute?: number; level: number; pan: number; sends: number[]; inserts: StageInsert[];
 }
-interface StageInsert { type: string; on?: number; mix: number }
+interface StageInsert { type: string; on?: number; mix: number; band?: string }
 interface StagePatch {
   name: string; cut: number; filter?: number; lfo?: { div?: number }[]; mod?: { src: number; dst: string; amt: number }[];
 }

@@ -42,11 +42,13 @@ for(const [m,key] of /** @type {const} */ ([[2,'chords.mute'],[3,'lead.mute']]))
   await edit(key,true);
   assert(member(m).patch.cut<was,key);
 }
-assert(active(3,'FUZZLAB'));
+// (the lead keeps its own drive, which the song automates: only the exciter, in the air band, comes and goes)
+const airy=()=>member(3).inserts.some(i=>i.type==='FUZZLAB'&&i.band==='air'&&i.on&&i.mix>0);
+assert(airy());
 await edit('bass.chorus',70);
 assert(active(1,'MODLAB'));
 await edit('style.air',false);
-assert(!active(3,'FUZZLAB'));
+assert(!airy());
 const level=member(3).level;
 await edit('lead.level',-42);
 assert(member(3).level<level/2);

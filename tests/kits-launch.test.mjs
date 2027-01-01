@@ -8,7 +8,10 @@ test('a browser launch failure closes the listener and exits', () => {
     import http from 'node:http';
     import { createRequire } from 'node:module';
     const require = createRequire(process.cwd() + '/package.json');
-    const { chromium } = require('playwright-core');
+    // (whichever of the two is there, as the test itself looks for them)
+    for (const name of ['playwright', 'playwright-core']) {
+      try { require(name).chromium.launch = async () => { throw Error('deliberate launch refusal'); }; } catch { /* not there */ }
+    }
     http.createServer = () => {
       let timer;
       return {
@@ -26,7 +29,6 @@ test('a browser launch failure closes the listener and exits', () => {
         closeAllConnections() {}
       };
     };
-    chromium.launch = async () => { throw Error('deliberate launch refusal'); };
   `;
   const child = spawnSync(process.execPath, [
     '--import', 'data:text/javascript,' + encodeURIComponent(preload),

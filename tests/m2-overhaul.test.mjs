@@ -330,7 +330,8 @@ test('Labs Main Mix strip is front-and-center in fx-labs.js and fx-face.css', ()
   assert.match(css, /\.lab-flow\s*>\s*\.lab-column\s*\{\s*grid-row:\s*2/);
   const js = fs.readFileSync(new URL('../ui/kit/fx-labs.js', import.meta.url), 'utf8');
   assert.match(js, /output\.classList\.add\('lab-main-mix'\)/);
-  assert.match(js, /flow\.replaceChildren\(\.\.\.before,column\(whole\),output\)/);
+  assert.match(js, /\[column\(output,patterns\),column\(input\)/); // (Delay Lab's output is a regular column, the first)
+  assert.match(js, /\[column\(input,first\),column\(middle,\.\.\.wires\),column\(whole\),output\]/);
   assert.match(js, /flow\.replaceChildren\(column\(bank\),column\(machine\),output\)/);
 });
 
