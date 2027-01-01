@@ -95,6 +95,8 @@ const pair = which => CO ? (which === 'example' ? [CO.voices[2], CO.voices[3]] :
 // A variable in the course source may stand for a different melody next time.
 /** @type {WeakMap<CPhase, Map<number, {pattern:number, len:number, notes:Note[]}>>} */
 const fixed = new WeakMap();
+/** the tracks the task is written on are in the song (undone far enough, or in another song, they are not) */
+const here = () => pair('task').every(t => t !== undefined && !!M.song.tracks[t]?.patterns?.length);
 const cantusPattern = () => {
   const tr = M.song.tracks[pair('task')[0]];
   return tr.patterns[tr.cur || 0];
@@ -114,7 +116,7 @@ const draftKey = (i,k) => {
 };
 const linePattern = () => { const t = pair('task')[1], tr = M.song.tracks[t], p = tr.cur || 0; return { t, p, notes: tr.patterns[p].notes }; };
 const saveLine = () => {
-  if (!CO || CO.name !== 'counterpoint' || CO.at < 0 || running) return;
+  if (!CO || CO.name !== 'counterpoint' || CO.at < 0 || running || !here()) return;
   const key = draftKey(CO.at,pickNow()), data = JSON.stringify(linePattern().notes);
   note(p => { (p.drafts ||= {})[key] = data; });
 };
@@ -184,7 +186,7 @@ const celloState = () => {
     text: 'CELLO NOTE ' + (i+1) + ' HAS CHANGED.' };
 };
 /** which cantus of the phase is up, read from the cantus track (so UNDO keeps it true): another's, or the phase's own */
-const pickNow = () => { const co = CO, p = ph(); if (!co || !p || !p.choices.length) return 0;
+const pickNow = () => { const co = CO, p = ph(); if (!co || !p || !p.choices.length || !here()) return 0;
   if (co.name === 'counterpoint') { celloState(); return co.pick[co.at]; }
   const now = notesOf(pair('task')[0]).sort((a, b) => a.s - b.s).map(x => x.n).join();
   const k = p.choices.findIndex(c => pitches(c.cf) === now); co.pick[co.at] = k + 1; return k + 1; };
@@ -207,7 +209,7 @@ const runPhase = async (i, whole = i === 0, choice) => {
   C.exec('transport.stop', {}); hush(); demo.on = false; looped = false; // (FUX's loop starts again on the new phase)
   const k = Math.min(choice ?? (co.pick[i] || 0), p.choices.length);
   const src = (whole ? co.pre + '\n' : '') + [p.lead, p.example ? p.example.src : '', p.given, k ? choiceSrc(p, k) : ''].join('\n');
-  Doc.seal(); Doc.begin(); let r; running++; try { r = await sess.run(src); if (r.ok) { rememberCantus(p,k); restoreLine(i,k); const ops = sceneOps(); if (ops.length) Doc.dispatch(ops, { label: 'SCENES' }); } } finally { running--; Doc.end(); }
+  Doc.seal(); Doc.begin(); let r; running++; try { r = await sess.run(src); if (r.ok && !here()) r = { ok: false, error: 'ANOTHER SONG CAME IN' }; if (r.ok && p) { rememberCantus(p,k); restoreLine(i,k); const ops = sceneOps(); if (ops.length) Doc.dispatch(ops, { label: 'SCENES' }); } } finally { running--; Doc.end(); }
   Doc.collapse(h0, ('COURSE ' + (i + 1) + ': ' + p.title).slice(0, 32));
   if (!r.ok) { while (Doc.history.length > h0 && Doc.canUndo()) A.undo(); Host.say('THE PHASE COULD NOT RUN' + (r.line ? ' (LINE ' + r.line + ')' : '') + ': ' + r.error); return false; }
   if (choice != null) { co.marks = []; co.jump = i; }
@@ -467,8 +469,6 @@ const mendOf = k => { invalidate(); const ms = U.course.mends || []; const index
   return index >= 0 ? ms[index] || null : ms.find(m => !!m) || null; };
 
 // ============================================================ the commands
-/** the tracks the task is written on are in the song (undone far enough, or in another song, they are not) */
-const here = () => pair('task').every(t => t !== undefined && !!M.song.tracks[t]?.patterns?.length);
 const has = () => !!CO, noCourse = 'NO COURSE UNDER WAY: OPEN ONE (COURSES, OR course AT THE CONSOLE)';
 const canNext = () => { invalidate(); const p = ph(); return !!CO && (!p || !p.check || !!CO.passed[CO.at] || !!A.courseGuide()?.ok); };
 const WHICH = (/** @type {any} */ a) => a.which === 'example' || a.which === 'task' ? a.which : (ph() || { task: '' }).task ? 'task' : 'example';
@@ -541,7 +541,7 @@ C.defs('global', [
   { id: 'course.cantus', args: {}, label: 'NEW CANTUS', icon: 'dice', tip: () => { const p = ph(); return 'Another cantus to write against' + (p && p.choices.length ? ' (' + ((pickNow() + 1) % (p.choices.length + 1) + 1) + ' of ' + (p.choices.length + 1) + ')' : '') + (CO?.name === 'counterpoint' ? ': return to a cantus to resume its line' : ': your line starts again'); },
     when: () => { const p = ph(); return !!p && !!p.task && p.choices.length > 0; }, whyNot: () => CO ? 'This phase has one cantus' : noCourse, gen: () => ({}),
     run: async () => { const co = CO, p = ph(); if (!co || !p) return null; hush(); saveLine(); const k = (pickNow() + 1) % (p.choices.length + 1), h0 = Doc.history.length;
-      Doc.seal(); Doc.begin(); let r, restored = false; running++; try { r = await sess.run(choiceSrc(p, k)); if (r.ok) { rememberCantus(p,k); restored = restoreLine(co.at,k); } } finally { running--; Doc.end(); }
+      Doc.seal(); Doc.begin(); let r, restored = false; running++; try { r = await sess.run(choiceSrc(p, k)); if (r.ok && p) { rememberCantus(p,k); restored = restoreLine(co.at,k); } } finally { running--; Doc.end(); }
       Doc.collapse(h0, 'NEW CANTUS');
       if (!r.ok) { Host.say('THAT CANTUS COULD NOT BE WRITTEN: ' + r.error); return null; }
       co.pick[co.at] = k; co.passed[co.at] = false; const open = U.course.open, shown = U.course.shown; fresh(); U.course.open = open; U.course.shown = shown; note();
@@ -559,7 +559,7 @@ C.defs('global', [
     run: (c,a) => {
       U.course.mark = a.number-1; U.course.target = null; U.course.open = 1;
     } },
-  { id: 'course.read', args: { step:'int' }, label:'READ', noIcon:'tap a note on the staff', tip:'Locate this step on the roll and the keys',
+  { id: 'course.read', whyNot: () => A.courseScore() ? 'The staff has steps 0 to 63' : CO ? 'This phase has no staff to read' : noCourse, args: { step:'int' }, label:'READ', noIcon:'tap a note on the staff', tip:'Locate this step on the roll and the keys',
     when: (c,a) => !!A.courseScore() && a.step >= 0 && a.step < 64, gen: () => ({step:0}),
     run: (c,a) => {
       const score=A.courseScore(); if (!score) return;

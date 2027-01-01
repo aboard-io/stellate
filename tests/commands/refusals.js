@@ -1,7 +1,7 @@
 // WHAT A COMMAND SAYS WHEN IT CANNOT: one that can run does run, and one that cannot says why in plain words and leaves the
 // song as it was. tests/commands/sweep.js asks it of every command; here is each fault that it found.
 'use strict';
-/** @typedef {{ [name: string]: unknown }} Args
+/** @typedef {object} Args
  * @typedef {{ tracks: { mode: number }[], band?: { members: number[] } }} Song
  * @typedef {{ exec(id: string, args?: Args, o?: { confirmed?: boolean }): unknown, can(id: string, args: Args): boolean, whyNot(id: string, args: Args): string, writeErrors: string[] }} Commands
  * @typedef {{ S88C: Commands, S88Host: { say(s: string): void }, S88Doc: { errors: string[], load(s: Song): boolean } }} Page
@@ -45,6 +45,8 @@ module.exports = (/** @type {{ M: { song: Song } }} */ H, /** @type {Assert} */ 
     const few = W.SONGS.wired?.(); few.tracks = few.tracks.slice(0, 1); few.scenes.forEach((/** @type {{ pats: number[] }} */ s) => { s.pats = s.pats.slice(0, 1); });
     Doc.load(few);
     if (C.can('course.check', {})) await run('course.check'); else assert.match(C.whyNot('course.check', {}), /course/i);
+    await C.exec('course.open', { name: 'counterpoint' }); assert(C.can('course.stop', {}), 'and it opens again');
+    Doc.load(few); await C.exec('course.stop', {}); assert.match(C.whyNot('course.stop', {}), /NO COURSE/, 'or is left');
   };
   T['refusals: a music box whose pins miss the comb says so, as a refusal'] = async () => {
     W.start(W.SONGS.wired?.()); assert(C.can('builder.print', {}));
