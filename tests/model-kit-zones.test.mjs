@@ -30,7 +30,7 @@ Doc.undo();
 assert.equal(track().patch.name, original.name);
 
 async function render(patch, size = 128, notes = groups.map((_, i) => i + 35)) {
-  const e = await engine({ tracks: [{ patch }] }, false);
+  const e = await engine({ v: M.song.v, tracks: [{ patch }] }, false);
   return notes.map(note => {
     e.call('noteOn', 0, note, 98);
     const { l, r } = e.stereo(.13, size);
