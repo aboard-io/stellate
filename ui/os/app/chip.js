@@ -75,20 +75,30 @@ C.need('chip.on', hasChip, 'a chip on the sound');
 /** the three cube registers from places, looping from the first @param {CommandCtx} c @param {number[][]} pl */
 const putTicks = (c, pl) => { U.chip.mac = 5; return CUBE.map((q, a) => O.set(CP(c, MACS[q]), mac(pl.map(p => clamp(Math.round(p[a]), 0, 127)), 0, -1, 0))); };
 let wanders = 0;
+/** a chip program on this sound: the chip, and each operator it plays as the chip's own wave @param {CommandCtx} c @param {unknown} name @returns {Op[]} */
+const startOps = (c, name) => {
+  const p = STARTS.find(x => x.name === name); if (!p) return [];
+  const voice = [0, 1, 2, 3].map(k => (p.chip.voice || [])[k] | 0), ops = patchOf(c).ops || [], out = [O.set(CP(c), Object.assign(newChip(), O.clone(p.chip), { voice }))];
+  voice.forEach((v, k) => { const op = ops[k], wave = VWAVE[v]; if (v && op && (op.type !== 'OSC' || op.wave !== wave)) out.push(O.set(PP(c).concat('ops', k), Object.assign({}, op, { type: 'OSC', wave }))); });
+  return out;
+};
+/** operator K as a chip voice, the chip made if the sound has none @param {CommandCtx} c @param {CommandArgs} a @returns {Op[]} */
+const voiceOps = (c, a) => {
+  const op = (patchOf(c).ops || [])[a.k]; if (!op) return [];
+  const v = clamp(a.value == null ? 1 : a.value | 0, 1, 5), chip = Object.assign({}, chipOf(c) || newChip());
+  chip.voice = (chip.voice || [0, 0, 0, 0]).slice(); chip.voice[a.k] = v;
+  return [O.set(CP(c), chip), O.set(PP(c).concat('ops', a.k), Object.assign({}, op, { type: 'OSC', wave: VWAVE[v] }))];
+};
+const startNo = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !STARTS.some(p => p.name === a.name) ? 'One of the chip programs: ' + STARTS.map(p => p.name).join(', ') : window.S88App.songRefuses(c, startOps(c, a.name));
+const voiceNo = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !(patchOf(c).ops || [])[a.k] ? 'This sound has no such operator' : window.S88App.songRefuses(c, voiceOps(c, a));
 C.defs('chip', [
   { id: 'chip.add', args: {}, label: 'ADD A CHIP', short: 'ADD', icon: 'plus', when: c => !hasChip(c), tip: 'Give this sound a chip: macros and chip voices', gen: () => ({}),
     run: c => { Host.say('A chip for ' + (patchOf(c).name || 'the sound')); return [O.set(CP(c), newChip())]; } },
   { id: 'chip.remove', args: {}, label: 'REMOVE THE CHIP', short: 'REMOVE', icon: 'del', requires: ['chip.on'], needs: needChip, tip: 'Take the chip off: the sound plays as before', gen: () => ({}),
     run: c => { Host.say('The chip is off'); return [O.set(CP(c), undefined)]; } },
-  { id: 'chip.start', args: { name: 'str' }, label: (c, a) => a.name || 'A START', icon: 'star', when: (c, a) => !!STARTS.find(p => p.name === a.name),
+  { id: 'chip.start', args: { name: 'str' }, label: (c, a) => a.name || 'A START', icon: 'star', when: (c, a) => !startNo(c, a), whyNot: startNo,
     tip: (c, a) => (STARTS.find(p => p.name === a.name) || { tip: 'A chip program' }).tip, gen: (c, r) => ({ name: STARTS[rnd(r, STARTS.length)].name }),
-    run: (c, a) => {
-      const p = /** @type {{ name: string, chip: any }} */ (STARTS.find(x => x.name === a.name)), ch = Object.assign(newChip(), O.clone(p.chip));
-      ch.voice = [0, 1, 2, 3].map(k => (p.chip.voice || [])[k] | 0);
-      const ops = /** @type {Partial<Operator>[]} */ (patchOf(c).ops || []), out = [O.set(CP(c), ch)];
-      ch.voice.forEach((/** @type {number} */ v, /** @type {number} */ k) => { if (v && ops[k] && (ops[k].type !== 'OSC' || ops[k].wave !== VWAVE[v])) out.push(O.set(PP(c).concat('ops', k), Object.assign({}, ops[k], { type: 'OSC', wave: VWAVE[v] }))); });
-      Host.say('Chip: ' + p.name); return out;
-    } },
+    run: (c, a) => { Host.say('Chip: ' + a.name); return startOps(c, a.name); } },
   { id: 'chip.value', args: { key: 'str' }, label: 'A CHIP SETTING', noIcon: 'a field', when: (c, a) => hasChip(c) && !!KEYT[a.key], needs, tip: (c, a) => KEYT[a.key] || 'A chip setting',
     value: { path: (c, a) => CP(c, a.key), min: (c, a) => (KEYR[a.key] || [0])[0], max: (c, a) => (KEYR[a.key] || [0, 1])[1], def: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (KEYR[a.key] || [0, 1, 0])[2],
  },
@@ -100,11 +110,9 @@ C.defs('chip', [
   { id: 'chip.ratio', args: {}, label: 'BUZZ RATIO', short: 'RATIO', noIcon: 'a field', requires: ['chip.on'], needs: needChip, tip: "The buzzer's period: the note's times this",
     value: { path: c => CP(c, 'ratio'), min: 0.125, max: 8, def: 1, step: 0.125, fmt: (/** @type {number} */ v) => 'X' + v }, gen: (c, r) => hasChip(c) ? { value: [0.25, 0.5, 1, 2, 4][rnd(r, 5)] } : null },
   // an operator as a chip voice, from SOUND's kinds: the chip made if the sound has none, the voice set, the operator an OSC
-  { id: 'chip.op', args: { k: 'int', value: 'int?' }, label: 'A CHIP VOICE HERE', short: 'CHIP', icon: 'driver', when: (c, a) => a.k >= 0 && a.k < 4 && !!(patchOf(c).ops || [])[a.k],
+  { id: 'chip.op', args: { k: 'int', value: 'int?' }, label: 'A CHIP VOICE HERE', short: 'CHIP', icon: 'driver', when: (c, a) => !voiceNo(c, a), whyNot: voiceNo,
     tip: (c, a) => 'Operator ' + OPN[clamp(a.k | 0, 0, 3)] + ' as an old chip channel: pulse, triangle, drawn wave, noise or buzzer', gen: (c, r) => ({ k: rnd(r, 4), value: 1 + rnd(r, 5) }),
-    run: (c, a) => { const v = clamp(a.value == null ? 1 : a.value | 0, 1, 5), chip = Object.assign({}, chipOf(c) || newChip()), op = /** @type {Partial<Operator>} */ ((patchOf(c).ops || [])[a.k] || {});
-      chip.voice = (chip.voice || [0, 0, 0, 0]).slice(); chip.voice[a.k] = v; Host.say('Operator ' + OPN[a.k] + ' is a chip ' + VOICES[v]);
-      return [O.set(CP(c), chip), O.set(PP(c).concat('ops', a.k), Object.assign({}, op, { type: 'OSC', wave: VWAVE[v] }))]; } },
+    run: (c, a) => { Host.say('Operator ' + OPN[a.k] + ' is a chip ' + VOICES[clamp(a.value == null ? 1 : a.value | 0, 1, 5)]); return voiceOps(c, a); } },
   { id: 'chip.voice', args: { k: 'int' }, label: 'A CHIP VOICE', noIcon: 'its name', when: (c, a) => hasChip(c) && a.k >= 0 && a.k < 4 && !!(patchOf(c).ops || [])[a.k], needs,
     tip: (c, a) => 'Operator ' + OPN[clamp(a.k | 0, 0, 3)] + ' as a chip voice', value: { path: (c, a) => CP(c, 'voice', a.k), min: 0, max: 5, def: 0, opts: VOICES,
       also: (c, a, v) => { const op = /** @type {Partial<Operator>} */ ((patchOf(c).ops || [])[a.k] || {}); return v > 0 && (op.type !== 'OSC' || op.wave !== VWAVE[v]) ? [O.set(PP(c).concat('ops', a.k), Object.assign({}, op, { type: 'OSC', wave: VWAVE[v] }))] : []; } },

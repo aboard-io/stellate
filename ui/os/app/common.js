@@ -87,6 +87,9 @@ A.resetHistory = () => Doc.clearHistory();
 A.dispatch = (ops, label) => Doc.dispatch(ops, { label });
 // a song in, as one undo step. One the kernel refuses leaves the song that was here, and says why (with o.quiet, the caller does: A.songNo)
 A.songNo = '';
+/** why the song would not take these changes, '' when it would: for a command that must say so before it is run
+ * @param {CommandCtx} c @param {Op[]} ops */
+A.songRefuses = (c, ops) => { let s = c.s; for (const op of ops) { const why = window.S88Schema.checkOp(s, op)[0]; if (why) return why; s = O.apply(s, op); } return ''; };
 /**
  * @param {RawSong | string} s
  * @param {string} label

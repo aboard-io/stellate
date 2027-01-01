@@ -517,6 +517,8 @@ interface S88AppApi {
   resetHistory(): void;
   sectionAtBar(bar: number): number;
   sectionOfScene(i: number): number;
+  /** why the song would not take these changes, '' when it would */
+  songRefuses(c: CommandCtx, ops: Op[]): string;
   /** false when the song was refused: the one that was here stays, and songNo is why */
   setSong(json: string | RawSong, name?: string | null, o?: { opening?: boolean; label?: string; quiet?: boolean }): boolean;
   songNo: string;

@@ -106,18 +106,17 @@ C.defs('path', [
       Host.say(OPN(a.k) + ' walks ' + lp.name + ': click in the cube to add places');
       return [O.set(['paths'], libOf(c.s).concat([lp])), O.set(PPATH(c), all.concat([toCopy(lp, bpmOf(c.s))])), O.set(opPath(c, a.k | 0).concat('drive'), n + 1)]; } },
   { id: 'cube.try', args: { name: 'str', lfo: 'bool?' }, label: (c, a) => a.name ? 'TRY ' + String(a.name) : 'TRY A CUBE', short: 'TRY', icon: 'play',
-    when: (c, a) => !!c.tr && c.tr.mode !== 4 && (a.name === 'HARMONY' || !!setNamed(c, String(a.name))), whyNot: (c, a) => c.tr && c.tr.mode === 4 ? 'An AUDIO track has no sound to play a cube' : 'No set called ' + a.name,
+    when: (c, a) => !tryNo(c, a), whyNot: (c, a) => tryNo(c, a),
     tip: (c, a) => a.name === 'HARMONY' ? 'The harmony cube: CHORDS, the song\'s chords as a path over the 24 triads' : a.lfo ? 'LFO 1 reads its shape from ' + a.name + ', and a note plays' : 'The operator you are on plays ' + (a.name || 'a set') + ', and a note plays',
     gen: (c, r) => { const all = D.tableSets(c.s).filter(q => !q.cube); return all.length ? { name: all[rnd(r, all.length)].name } : null; },
     run: (c, a) => {
       const name = String(a.name), U = window.S88State.U;
       if (name === 'HARMONY') { U.chords.view = 0; Host.go('chords'); return []; }
-      const k = clamp(U.op | 0, 0, 3), out = a.lfo ? [O.set(PP(c).concat('lfo', 0), Object.assign({}, (patchOf(c).lfo || [])[0] || M.lfo(), { shape: 13, table: name }))]
-        : [O.set(opPath(c, k), Object.assign({}, (patchOf(c).ops || [])[k] || {}, { type: 'TABLE', table: name }))];
+      const k = clamp(U.op | 0, 0, 3), out = tryOps(c, name, !!a.lfo);
       const n = 48 + ((c.s.key || 0) % 12), t = c.t; setTimeout(() => { if (M.start) M.start(); if (M.noteOn) M.noteOn(t, n, 100); setTimeout(() => { if (M.noteOff) M.noteOff(t, n); }, 900); }, 0);
       Host.say(a.lfo ? 'LFO 1 reads ' + name : OPN(k) + ' plays ' + name); return out; } },
   { id: 'cube.make', args: { script: 'str' }, label: (c, a) => a.script ? 'MAKE ' + String(a.script).replace(/^.*cube-/, '').toUpperCase() : 'MAKE A CUBE', short: 'MAKE', icon: 'studyCode',
-    when: (c, a) => !!c.tr && c.tr.mode !== 4 && GALLERY_SCRIPTS.some(g => g.script === a.script), whyNot: () => 'One of the gallery\'s scripts: ' + GALLERY_SCRIPTS.map(g => g.script).join(', '),
+    when: (c, a) => !makeNo(c, a), whyNot: (c, a) => makeNo(c, a),
     tip: (c, a) => { const g = GALLERY_SCRIPTS.find(q => q.script === a.script); return g ? 'Run a script that makes ' + g.name + ', then play it here' : 'Run a script that makes a cube'; },
     gen: (c, r) => ({ script: GALLERY_SCRIPTS[rnd(r, GALLERY_SCRIPTS.length)].script }),
     run: (c, a) => { const g = /** @type {{ script: string, name: string }} */ (GALLERY_SCRIPTS.find(q => q.script === a.script));
@@ -127,6 +126,15 @@ C.defs('path', [
 ]);
 const A = window.S88App;
 const D = window.S88D;
+/** the operator in front, or LFO 1, reads a set @param {CommandCtx} c @param {string} table @param {boolean} [lfo] @returns {Op[]} */
+const tryOps = (c, table, lfo) => { const k = clamp(window.S88State.U.op | 0, 0, 3);
+  return lfo ? [O.set(PP(c).concat('lfo', 0), Object.assign({}, (patchOf(c).lfo || [])[0] || M.lfo(), { shape: 13, table }))]
+    : [O.set(opPath(c, k), Object.assign({}, (patchOf(c).ops || [])[k] || {}, { type: 'TABLE', table }))]; };
+const noSound = (/** @type {CommandCtx} */ c) => !c.tr ? 'No track' : c.tr.mode === 4 ? 'An AUDIO track has no sound to play a cube' : '';
+/** @param {CommandCtx} c @param {CommandArgs} a */
+const tryNo = (c, a) => noSound(c) || (a.name === 'HARMONY' ? '' : !setNamed(c, String(a.name)) ? 'No set called ' + a.name : A.songRefuses(c, tryOps(c, String(a.name), !!a.lfo)));
+/** @param {CommandCtx} c @param {CommandArgs} a */
+const makeNo = (c, a) => { const g = GALLERY_SCRIPTS.find(q => q.script === a.script); return noSound(c) || (g ? A.songRefuses(c, tryOps(c, g.name)) : 'One of the gallery\'s scripts: ' + GALLERY_SCRIPTS.map(q => q.script).join(', ')); };
 /** a set of the song's or the machine's, by name @param {CommandCtx} c @param {string} name */
 const setNamed = (c, name) => D.tableSets(c.s).find(q => q.name === name) || (M.GEN[name] ? { name } : null);
 // the cubes the gallery's scripts make (ui/spl/examples/cube-*.spl, with the cube library): what each is called

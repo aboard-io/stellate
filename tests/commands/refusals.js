@@ -33,5 +33,12 @@ module.exports = (/** @type {{ M: { song: Song } }} */ H, /** @type {Assert} */ 
       assert(M.song === was); assert.strictEqual(Doc.errors.length, errors, id + ' wrote nothing');
     }
   };
+  T['refusals: a chip voice or a cube is not offered where the sound is of another family'] = async () => {
+    W.start(W.SONGS.kit?.()); C.exec('track.select', { t: M.song.tracks.findIndex(x => x.mode === 3) });
+    await no('chip.op', { k: 0, value: 3 }, /change instrument family/);
+    await no('chip.start', { name: 'MAJOR ARP' }, /change instrument family/);
+    await no('cube.try', { name: 'BASIC SHAPES' }, /change instrument family/);
+    await no('cube.make', { script: 'examples/cube-glass' }, /change instrument family/);
+  };
   return T;
 };
