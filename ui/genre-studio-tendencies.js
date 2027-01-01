@@ -152,7 +152,21 @@ function network(maps,rows,genres){
     }
     fields.set(lens,dots);return dots;
   }
-  return {points,links,groups,route,blend,field};
+  // Interpolate in screen distance, using the active projection. Keep
+  // the ends in the same order when the closest neighbour switches.
+  /** @type {StudioNetwork['between']} */
+  function between(lens,x,y,aspect){
+    let from='',to='',first=Infinity,second=Infinity;
+    for(const p of field(lens)){
+      const d=Math.hypot((p.x-x)*aspect,p.y-y);
+      if(d<first){second=first;to=from;first=d;from=p.name;}
+      else if(d<second){second=d;to=p.name;}
+    }
+    const amount=Math.round(100*first/(first+second||1));
+    if(!to||amount===0)return {from,to:from,amount:0};
+    return from<to?{from,to,amount}:{from:to,to:from,amount:100-amount};
+  }
+  return {points,links,groups,route,blend,field,between};
 }
 /** Short, deterministic spring layout. No work in the playback loop.
  * @param {StudioDot[]} points @param {StudioLink[]} links @param {number[][]} groups */

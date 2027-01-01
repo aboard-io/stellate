@@ -41,6 +41,38 @@ assert(!(await map.run('place-0',{genre:'not a genre'})).ok);
 await run('play');
 const music=()=>JSON.stringify(M.song.tracks.map(t=>t.patterns[0]?.notes));
 const baseline=music();
+// Scrub a real pair, compare the resulting attacks, then undo the whole drag.
+const net=sure(win.S88GenreStudio.network(),'genre field');
+const a=sure(net.points[0],'first point');
+const b=sure(net.points.filter(p=>p!==a).sort((p,q)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(q.x-a.x,q.y-a.y))[0],'neighbour');
+assert.equal(net.between('all',a.x,a.y,1).from,a.name);
+const halfway=net.between('all',(a.x+b.x)/2,(a.y+b.y)/2,1);
+assert.equal(halfway.amount,50);
+assert.deepEqual(new Set([halfway.from,halfway.to]),new Set([a.name,b.name]));
+const ends={from:'ACID HOUSE',to:'DRUM+BASS'};
+const hits=()=>sure(M.song.tracks[0]?.patterns[0],'drum pattern').notes;
+const sweep=async(/** @type {number} */ amount)=>{
+  const r=await map.run('blend-0',{...ends,amount},{group:'drag'});
+  assert(r.ok);assert(s.status().playing);
+  assert.equal(item('place-0').meta?.blend?.amount,amount);
+  return hits();
+};
+assert(!(await map.run('blend-0',{...ends,amount:101})).ok);
+const left=await sweep(0),quarter=await sweep(25),mid=await sweep(50);
+assert.equal(M.song.bpm,149);
+assert.notEqual(JSON.stringify(quarter),JSON.stringify(mid));
+const right=await sweep(100);
+const addr=(/** @type {StageNote} */ n)=>n.s*128+n.n;
+for(const source of [left,right]){
+  const other=source===left?right:left;
+  const unique=sure(source.find(n=>!other.some(m=>addr(n)===addr(m))),'distinct hit');
+  assert.equal(mid.find(n=>addr(n)===addr(unique))?.v,Math.round((unique.v??100)/2));
+}
+await run('undo');assert.equal(music(),baseline);
+await run('blend-0',{from:ends.to,to:ends.from,amount:50});
+assert.equal(JSON.stringify(hits()),JSON.stringify(mid));
+await run('undo');assert.equal(music(),baseline);
+console.log('Halfway · attacks from both beats, 149 BPM, symmetric, one undo per drag');
 // A beginner looks up a tradition, links two parts, then changes their mind.
 assert(!(await map.run('lasso',{value:'0,98'})).ok);
 await run('lasso',{value:'0,1'});
@@ -54,6 +86,7 @@ assert.equal(item('place-3').meta?.tone,'bayati');
 const lines=music();
 await run('pin-3');
 assert(!item('place-3').enabled);
+assert(!(await map.run('blend-3',{...ends,amount:50})).ok);
 assert(!(await map.run('place-3',{genre:'JUNGLE'})).ok);
 await run('everyone',{genre:'JUNGLE'});
 assert.equal(item('place-3').meta?.tone,'bayati');
@@ -126,6 +159,15 @@ for(const genre of ['MINUET','ACID HOUSE']){
 }
 assert((await last.map.run('undo')).ok);
 assert.equal(last.map.read().find(x=>x.key==='place-2')?.meta?.source,'MINUET');
+await last.map.run('blend',{from:'MINUET',to:'DASTGAH',amount:35});
+const hybrid=JSON.stringify(M.song.tracks[3]?.patterns[0]?.notes);
+assert((await last.map.run('record')).ok);
+step=32;assert((await last.map.run('finish')).ok);
+step=0;assert((await last.map.run('listen')).ok);
+assert.deepEqual(win.S88Schema.validate(M.song),[]);
+assert.equal(JSON.stringify(M.song.tracks[3]?.patterns[0]?.notes),JSON.stringify(JSON.parse(hybrid).filter((/** @type {StageNote} */ n)=>n.s<32)));
+assert((await last.map.run('stop')).ok);
+assert((await last.map.run('undo')).ok);
 last.close();
 assert.equal(JSON.stringify(M.song),original);
 assert.deepEqual(win.S88C.argErrors,[]);

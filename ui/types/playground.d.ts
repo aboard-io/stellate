@@ -33,7 +33,8 @@ declare var S88Playground: Window['S88Playground'];
 
 type FieldRole='drums'|'bass'|'harmony'|'melody'|'voice'|'production';
 type FieldLens=FieldRole|'tone'|'world'|'all';
-type FieldSeat={role:FieldRole;genre:string;pin:boolean;mute:boolean;linked:boolean;copy?:boolean};
+type FieldBlend={from:string;to:string;amount:number};
+type FieldSeat={blend?:FieldBlend;role:FieldRole;genre:string;pin:boolean;mute:boolean;linked:boolean;copy?:boolean};
 type FieldFrame={bar:number;seats:FieldSeat[]};
 type FieldPoint=StudioDot & {cluster:number;tag:string;bpm:number};
 type FieldSpan={start:number;bars:number;seats:FieldSeat[]};
@@ -41,6 +42,7 @@ type FieldPart={role:FieldRole;source:string;name:string;patch:Patch;kit?:Patch[
 interface FieldSession {
   find(query:string,lens?:FieldLens):FieldPoint[]; view():FieldSeat[];
   seats:FieldSeat[]; map:PlaygroundSession['map'];
+  blend(i:number,pair:FieldBlend):void;
   edit(action:string,i:number,value:string):void;
   can(action:string,i:number,value:string):boolean;
   tick():void; close():void;

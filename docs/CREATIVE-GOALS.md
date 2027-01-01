@@ -154,6 +154,10 @@ Run `node tools/rehearse.mjs genre-navigation` to try five edits in memory, chec
 
 Open **Studios → Playground** or choose **Playground** in Genre Studio. Select a musician and search for a genre, tradition or scale. You can also drag the musician onto a dot. **By role**, **Tonality** and **Traditions** redraw the same catalogue around different musical relationships. Changing the view leaves the song alone.
 
+Drag a musician between dots to hear a blend of its two nearest genres. To compare any two genres, choose the first one, select **Blend with…** and pick the second. Start at **50/50**, then drag the marker along the line or adjust the percentage. Pull off the line to explore other pairs. Each sweep takes one **Undo move**. The beat continues while the next bar picks up the latest position.
+
+Shared hits interpolate timing, strength and length. Attacks unique to each side fade in or out. The player chooses whole pitches and chord voicings from each side and keeps a single instrument and tuning from the stronger side. Drums blend tempo and swing, and Production blends the effects sends. The recorded song keeps its opening swing setting.
+
 Try **Drums** and **Bass** on “drum and bass”, **Melody** on “Arabic pop” → **Shaabi**, and **Voice** on **Beirut Tarab**. **Link** or **Lasso** moves several players together. **Pin** holds one in place even when you choose **Move everyone**. **Double** adds a second player you can move independently. **Draw path** visits one stop per bar.
 
 The [genre field](../ui/playground-field.js) takes up to eight sounding bars per part from Stellate’s composer. The drummer sets the tempo. The melody supplies the mode and tuning. Other pitched parts adapt to it. Voice uses a soprano on “ah” and borrows a melodic contour when there is no sung line. Production supplies sends and effects. All players share a 4/4 grid, so a source in another meter is stretched to fit.

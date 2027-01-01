@@ -324,7 +324,7 @@
 .pf .pf-role { flex:1 0 50px; display:grid; align-content:center; gap:3px; font:inherit; text-align:left; touch-action:none; cursor:grab; background:#1b3039; border:2px solid transparent; border-left:5px solid var(--ink); border-radius:9px; padding:4px 10px; color:var(--ink); box-shadow:none }
 .pf .pf-role[aria-pressed=true] { border-color:var(--ink); background:#31505b }
 .pf-role b { font-size:15px }
-.pf-role span { color:#fff; font-size:11px; letter-spacing:.045em }
+.pf-role span { color:#fff; overflow-wrap:anywhere; font-size:11px; letter-spacing:.045em }
 .pf-surface { position:relative; isolation:isolate; border-radius:12px; overflow:hidden; background:radial-gradient(ellipse at 45% 45%,#1b3a45,#0e1e28 80%) }
 .pf-surface canvas { position:absolute; width:100%; height:100%; touch-action:none; cursor:crosshair }
 .pf-scale { position:absolute; right:8px; top:8px }
@@ -342,7 +342,7 @@
  .pf-surface { flex:1 }
  .pf-hint { font-size:12px; white-space:normal; line-height:1.2 }
  .pf .pf-tools { gap:3px }
- .pf .pf-tools button { padding-inline:4px; font-size:12px }
+ .pf .pf-tools button { padding-inline:3px; font-size:12px }
  .pf .pf-scale button { padding:0 5px; min-width:32px; min-height:32px }
  .pf header strong { flex-basis:100%; font-size:13px }
  .pf header button { flex:auto }
@@ -350,4 +350,16 @@
  .pf .pf-role { min-width:0; grid-template-columns:minmax(0,1fr) }
  .pf-readout,.pf-lenses { flex-basis:100%; font-size:13px }
  .pf :is(.pf-lenses,footer,.pf-tools) button { flex:auto }
+}
+.pf-blend { position:absolute; bottom:6px; left:6px; right:6px; display:grid; grid-template-columns:minmax(0,1fr) minmax(100px,2fr) minmax(0,1fr) auto; align-items:center; gap:8px; background:#0c1a24ee; color:white; border-radius:8px; padding:4px 10px; font-size:12px; line-height:1.15 }
+.pf :is(.pf-hint,.pf-blend)[hidden] { display:none }
+.pf .pf-blend button { color:#15363a; background:#91ebd0; border-color:#91ebd0; font-weight:700 }
+.pf-blend span { white-space:normal; text-align:center }
+.pf .pf-blend input { width:100%; min-width:0; cursor:ew-resize; margin:0; accent-color:#75e4bc; touch-action:none }
+@media(max-width:750px) {
+ .pf .pf-tools { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)) }
+ .pf .pf-tools button:first-child { grid-column:span 2 }
+ .pf-blend { grid-template-columns:1fr 1fr auto; gap:2px 6px; font-size:10px }
+ .pf-blend input { grid-row:2; grid-column:1 / 3 }
+ .pf-blend button { grid-row:1 / 3; grid-column:3 }
 }

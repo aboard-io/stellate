@@ -29,7 +29,7 @@ type StudioCell = {
 type StudioLens='w'|'tone'|'sound'|'world';
 type StudioDot={name:string;group:number;x:number;y:number;tradition:string;tone:string;tuning:string;meter:string};
 type StudioLink={i:number;j:number;w:number;tone:number;sound:number;world:number};
-type StudioNetwork={field(lens:FieldLens):FieldPoint[];points:StudioDot[];links:StudioLink[];groups:number[][];blend(x:number,y:number,aspect:number):Record<string,number>;route(from:string,goal:string,lens:StudioLens):readonly string[]};
+type StudioNetwork={between(lens:FieldLens,x:number,y:number,aspect:number):FieldBlend;field(lens:FieldLens):FieldPoint[];points:StudioDot[];links:StudioLink[];groups:number[][];blend(x:number,y:number,aspect:number):Record<string,number>;route(from:string,goal:string,lens:StudioLens):readonly string[]};
 type StudioTendency = {
   id:string; count:number; traits:string[]; thresholds:number[]; examples:string[]; sounds:string[];
   dials:Record<string,number>; sends:number[][]; swing:number; glue:number;

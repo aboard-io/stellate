@@ -15,6 +15,22 @@ const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 /** @param {number} n */
 const pc=n=>((n%12)+12)%12;
 
+// Use a stable order for tied choices, even when the pointer crosses
+// the bisector or a pair is approached from the opposite side.
+/** @param {FieldBlend} pair */
+function ordered({from,to,amount}){
+  return from<to?{from,to,amount}:{from:to,to:from,amount:100-amount};
+}
+/** @param {FieldBlend} pair */
+function dominant(pair){
+  const {from,to,amount}=ordered(pair);
+  return amount>50?to:from;
+}
+/** @param {number} a @param {number} b @param {number} t */
+const mix=(a,b,t)=>Math.round(a+(b-a)*t);
+/** @param {FieldBlend} pair */
+const describe=({from,to,amount})=>from+' '+(100-amount)+'% · '+to+' '+amount+'%';
+
 function conductor(){
   const B=bank(),presets=B.presets();
   // Limit resident scores. Extracted bars and patches cost far less than
@@ -84,8 +100,10 @@ function conductor(){
   function context(seats){
     const melody=source(seats,'melody'),rhythm=source(seats,'drums'),desk=source(seats,'production');
     const key=melody.key,scale=melody.scale,steps=M.scaleSteps(scale)||[0,7];
-    const bpm=clamp(Math.round(rhythm.bpm),40,240);
-    return {key,scale,steps,bpm,rhythm,melody,desk};
+    const beat=seats.find(s=>s.role==='drums')?.blend;
+    const left=beat?score(beat.from):rhythm,right=beat?score(beat.to):rhythm,t=(beat?.amount||0)/100;
+    const bpm=clamp(mix(left.bpm,right.bpm,t),40,240),swing=mix(left.swing,right.swing,t);
+    return {key,scale,steps,bpm,swing,rhythm,melody,desk};
   }
   /** @param {FieldPart} part @param {ReturnType<typeof context>} ctx @param {number} bar */
   function notes(part,ctx,bar){
@@ -138,6 +156,54 @@ function conductor(){
     if(solo)line.forEach((n,i)=>{n.l=Math.min(n.l||1,(line[i+1]?.s??16)-n.s);});
     return line;
   }
+  // Merge in musical time, after transposition and meter conversion. A
+  // shared attack keeps its strength. Unique attacks enter as ghost notes.
+  // On pitched collisions keep a whole voicing or syllable together, handing
+  // more attacks to the second player as its share grows. Stable across takes.
+  /** @param {FieldSeat} seat @param {ReturnType<typeof context>} ctx @param {number} bar */
+  function phrase(seat,ctx,bar){
+    const pair=seat.blend;
+    if(!pair||pair.amount===0||pair.amount===100)return notes(part(seat),ctx,bar);
+    const {from,to,amount}=ordered(pair),t=amount/100;
+    const drum=seat.role==='drums';
+    /** @param {string} genre */
+    function attacks(genre){
+      /** @type {Map<number,Note[]>} */
+      const out=new Map();
+      for(const n of notes(part({...seat,genre}),ctx,bar)){
+        const k=drum?n.s*128+n.n:n.s;
+        const group=out.get(k)||[];group.push(n);out.set(k,group);
+      }
+      return out;
+    }
+    const a=attacks(from),b=attacks(to);
+    /** @type {Note[]} */
+    const line=[];
+    for(const k of [...new Set([...a.keys(),...b.keys()])].sort((x,y)=>x-y)){
+      const left=a.get(k),right=b.get(k);
+      if(!left||!right){
+        for(const n of left||right||[]){
+          const v=Math.round((n.v??100)*(left?1-t:t));
+          if(v>=4)line.push({...n,v});
+        }
+        continue;
+      }
+      // A low-discrepancy sequence avoids the same decision on every beat.
+      const useRight=((bar*16+k)*.61803398875+.25)%1<t;
+      const primary=useRight?right:left,secondary=useRight?left:right;
+      for(const [i,n] of primary.entries()){
+        const m=secondary[i%secondary.length];if(!m)continue;
+        const x=useRight?m:n,y=useRight?n:m;
+        line.push({...n,v:mix(x.v??100,y.v??100,t),l:mix(x.l??1,y.l??1,t),o:mix(x.o??0,y.o??0,t)});
+      }
+    }
+    if(!drum)for(let i=0;i<line.length;i++){
+      const n=line[i];if(!n)continue;
+      const next=line.slice(i+1).find(other=>other.s>n.s);
+      if(next)n.l=Math.min(n.l||1,next.s-n.s);
+    }
+    return line;
+  }
   // Both live and recorded playback compile the same bar snapshots. Use
   // ordinary sections, editable patterns, native sound changes and tempo.
   /** @param {FieldSpan[]} spans @param {boolean} [loop] @param {number} [tonic] */
@@ -145,9 +211,10 @@ function conductor(){
     const first=spans[0];if(!first)throw Error('Empty journey');
     const ctx=context(first.seats),song=M.initSong(1);
     song.name=msg('pg-title');song.key=tonic??ctx.key;song.scale=ctx.scale;song.bpm=ctx.bpm;
-    song.swing=ctx.rhythm.swing;song.swingDiv=ctx.rhythm.swingDiv||16;
+    song.swing=ctx.swing;song.swingDiv=ctx.rhythm.swingDiv||16;
     song.master=79;song.tempo=[];song.scenes=[];song.sections=[];song.buses=[];
     Object.assign(song.mix,structuredClone(ctx.desk.mix||{}));
+    const changingDesk=spans.some(x=>x.seats.some(s=>s.role==='production'&&s.blend));
     const oneTone=spans.every(x=>source(x.seats,'melody')===ctx.melody);
     if(oneTone&&ctx.melody.tuning)song.tuning=structuredClone(ctx.melody.tuning);
     /** @type {Map<string,number>} */
@@ -162,21 +229,29 @@ function conductor(){
       if(c.bpm!==bpm){if(!song.tempo.length)song.tempo.push({bar:0,bpm});bpm=c.bpm;song.tempo.push({bar:elapsed,bpm});}
       const production=seats.find(s=>s.role==='production');
       const desk=production?.mute?null:c.desk;
-      const routing=(desk?.buses||[]).slice(0,3).map((bus,j)=>{
-        const key=production?.genre+'/'+j;
+      const pair=desk&&production?.blend&&ordered(production.blend);
+      const desks=pair?[{name:pair.from,weight:1-pair.amount/100},{name:pair.to,weight:pair.amount/100}]:
+        desk&&production?[{name:production.genre,weight:1}]:[];
+      const routing=desks.filter(d=>d.weight>0).flatMap(({name,weight})=>(score(name).buses||[]).slice(0,3).map((bus,j)=>{
+        const key=name+'/'+j;
         let dest=returns.get(key);
         if(dest==null){
           if(song.buses.length>=16)throw Error(msg('pg-cap'));
           dest=song.buses.length;returns.set(key,dest);song.buses.push(structuredClone(bus));
         }
-        return dest;
-      });
+        return {dest,j,weight,source:score(name)};
+      }));
       const pats=song.tracks.map(()=>-1),program=song.tracks.map(()=>-1),vowel=song.tracks.map(()=>'');
       for(const [i,seat] of seats.entries()){
         if(seat.role==='production')continue;
         const v=part(seat),drum=seat.role==='drums';
         const tuning=drum?null:c.melody.tuning||null;
         const channel=[i,seat.role,production?.mute?'dry':production?.genre,JSON.stringify(tuning)].join('/');
+        const chair=Math.min(3,roles.indexOf(seat.role));
+        const sends=routing.map(({dest,j,weight,source})=>{
+          const ref=source.tracks[source.band.members[chair]??-1];
+          return {dest,value:Math.round(weight*Math.min(68,ref?.sends?.[j]??(drum?8:25)))};
+        });
         let t=tracks.get(channel);
         if(t==null){
           t=song.tracks.length;
@@ -189,13 +264,15 @@ function conductor(){
           tr.pan=seat.copy?34:v.pan;tr.level=seat.copy?Math.round(v.level*.72):v.level;
           tr.patterns=[];tr.sounds=[];tr.sends=[];
           if(!oneTone&&tuning)tr.tuning=structuredClone(tuning);
-          const member=desk?.band.members[Math.min(3,roles.indexOf(seat.role))]??-1;
+          const member=desk?.band.members[chair]??-1;
           const ref=desk?.tracks[member];
           // Inherit the desk's dynamics and colour, leaving any sidechain
           // that addresses an unrelated source arrangement behind.
           tr.inserts=structuredClone((ref?.inserts||[]).filter(f=>(f.key??-1)<0&&f.on&&f.mix));
-          routing.forEach((dest,j)=>{while((tr.sends?.length||0)<=dest)tr.sends?.push(0);
-            if(tr.sends)tr.sends[dest]=Math.min(68,ref?.sends?.[j]??(drum?8:25));});
+          if(loop||!changingDesk)for(const {dest,value} of sends){
+            while(tr.sends.length<=dest)tr.sends.push(0);
+            tr.sends[dest]=value;
+          }
           song.tracks.push(tr);
         }
         const tr=song.tracks[t],list=sounds[t];if(!tr||!list)continue;
@@ -206,9 +283,12 @@ function conductor(){
           tr.sounds?.push({name:seat.genre.slice(0,24),patch:structuredClone(v.patch),kit:structuredClone(v.kit||null)});
         }
         program[t]=slot;vowel[t]=seat.role==='voice'?'AH':'';
-        const pattern=M.newPattern(seat.genre.slice(0,24),bars*16);
+        const pattern=M.newPattern((seat.blend?describe(seat.blend):seat.genre).slice(0,24),bars*16);
+        if(changingDesk&&!loop)pattern.lanes=sends.map(({dest,value})=>({
+          dst:'SEND '+String.fromCharCode(65+dest),vals:Array(bars*16).fill(Math.round(value*127/100))
+        }));
         if(!seat.mute)for(let j=0;j<bars;j++){
-          for(const note of notes(v,c,(start+j)%cycle)){
+          for(const note of phrase(seat,c,(start+j)%cycle)){
             note.s+=j*16;
             if(!drum)note.n=clamp(note.n+pc(song.key-c.key+6)-6,0,127);
             pattern.notes.push(note);
@@ -309,16 +389,26 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
     if(remember){undo.push(structuredClone(seats));if(undo.length>96)undo.shift();}
     seats.splice(0,seats.length,...next);frames=take;
   }
-  /** @param {number} i @param {string} name @param {boolean} [remember] */
-  function place(i,name,remember=true){
+  let gesture='',lastGesture='';
+  /** @param {number} i @param {string} name @param {boolean} [remember] @param {FieldBlend} [pair] */
+  function place(i,name,remember=true,pair){
     const next=structuredClone(seats);
     for(const [j,s] of next.entries()){
       if(!s.pin&&(j===i||i===-1||(next[i]?.linked&&s.linked))){
         s.genre=name;
+        if(pair)s.blend=pair;else delete s.blend;
         if(j===i)s.mute=false;
       }
     }
     commit(next,remember);
+  }
+  /** @type {FieldSession['blend']} */
+  function blend(i,pair){
+    tick();
+    if(!can('place',i,pair.from)||!can('place',i,pair.to)||!Number.isInteger(pair.amount)||pair.amount<0||pair.amount>100)return;
+    message='';path=null;
+    place(i,dominant(pair),!gesture||gesture!==lastGesture,pair.from===pair.to?undefined:pair);
+    lastGesture=gesture;
   }
   function tick(){
     if(!playing()){writing=false;review=false;path=null;return;}
@@ -357,6 +447,7 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
   function edit(action,i,value){
     tick();
     if(!can(action,i,value))return;
+    lastGesture='';
     message='';
     if(action==='stop'||action==='finish'){
       if(writing)length=Math.max(1,length);
@@ -415,6 +506,13 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
       out.push({key:i<0?'everyone':'place-'+i,command:'playground.place',group:'playground',bind:{i},meta,
         label:s?msg('pg-move',{role:what}):msg('pg-all-roles'),
         fields:[{kind:'choice',name:'genre',label:msg('pg-genre'),required:true,value:genre,choices}]});
+      const pair=s?.blend;
+      out.push({key:i<0?'blend':'blend-'+i,command:'playground.blend',group:'playground',bind:{i},meta,
+        label:msg('pg-blend')+' · '+what,fields:[
+          {kind:'choice',name:'from',label:msg('pg-from'),required:true,value:pair?.from||genre,choices},
+          {kind:'choice',name:'to',label:msg('pg-to'),required:true,value:pair?.to||genre,choices},
+          {kind:'number',name:'amount',label:msg('pg-share'),required:true,value:pair?.amount??50,min:0,max:100,step:1}
+        ]});
       if(!s)continue;
       for(const id of ['pin','join','mute',s.copy?'remove':'clone']){
         const on=id==='pin'&&s.pin||id==='join'&&s.linked||id==='mute'&&s.mute;
@@ -433,7 +531,10 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
   const map={...compiled,run(key,values,how){
     if(A.field!==session)return {ok:false,why:msg('pg-unavailable')};
     try{
-      if(key!=='keep')return compiled.run(key,values,how);
+      if(key!=='keep'){
+        gesture=how?.group?key+'/'+how.group:'';
+        try{return compiled.run(key,values,how);}finally{gesture='';}
+      }
       if(!how?.confirmed||!can('keep',-1,''))return {ok:false,why:msg('pg-replace')};
       const before=M.song;C.exec('playground.keep',{},{confirmed:true});
       return before===M.song||playing()?{ok:false,why:msg('pg-replace')}:{ok:true};
@@ -442,7 +543,7 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
       return {ok:false,why:message};
     }
   }};
-  const session={map,seats,find,view,edit,can,tick,status:()=>({playing:playing(),recording:writing,review,bar:bar(),length,queued:path?.names.length||0,message}),
+  const session={map,seats,find,view,blend,edit,can,tick,status:()=>({playing:playing(),recording:writing,review,bar:bar(),length,queued:path?.names.length||0,message}),
     close(){stop();if(A.field===session)delete A.field;}};
   A.field=session;
   return session;
@@ -472,7 +573,9 @@ async function mount(box,host,back){
   let hover;
   /** @type {FieldPoint[]} */
   let trail=[];
-  let lasso=false;
+  let lasso=false,pairing=false,serial=0;
+  const projection=()=>lens==='focus'?seat()?.role||'all':lens;
+  const pairFor=()=>active<0?live.view().find(s=>!s.pin)?.blend:seat()?.blend;
   /** @type {PlayPoint[]} */
   let polygon=[];
   const buttons=new Map();
@@ -485,41 +588,80 @@ async function mount(box,host,back){
   const hint=h('output',{class:'pf-hint',role:'status'},msg('pg-intro'));
   const rack=h('div',{class:'pf-roles'}),tools=h('div',{class:'pf-tools'});
   const readout=h('div',{class:'pf-readout'}),scale=h('div',{class:'pf-scale'});
-  const surface=h('div',{class:'pf-surface'},canvas,scale,hint);
+  const fromName=h('span'),toName=h('span');
+  const slider=/** @type {HTMLInputElement} */(h('input',{type:'range',min:'0',max:'100',step:'1','aria-label':msg('pg-share')}));
+  const half=P.action('50/50',{onclick:()=>{const p=pairFor();if(p)void send(active,{...p,amount:50});},'aria-label':msg('pg-even')},{compact:true});
+  const strip=h('div',{class:'pf-blend'},fromName,slider,toName,half);
+  const surface=h('div',{class:'pf-surface'},canvas,scale,hint,strip);
   const footer=h('footer',{},readout);
   const root=h('section',{class:'pl pf'},transport,h('div',{class:'pf-picker-bar'},picker,lenses),
     h('div',{class:'pf-body'},rack,surface),tools,footer);
   box.replaceChildren(root);
   const seat=()=>live.view()[active];
-  /** @param {string} key @param {StudioJson} [args] */
-  async function run(key,args){
-    if(key==='listen')drawing=lasso=false;
+  /** @param {string} key @param {StudioJson} [args] @param {string} [group] */
+  async function run(key,args,group){
+    if(key==='listen')pairing=drawing=lasso=false;
+    if(!group)clearTimeout(timer);
     if(key==='keep'&&!W.confirm(msg('pg-replace')))return;
     if(key==='record'&&live.status().length&&!W.confirm(msg('pg-erase')))return;
-    const result=await live.map.run(key,args,{confirmed:key==='keep'});
-    if(!result.ok){hint.textContent=result.why;return;}
+    const result=await live.map.run(key,args,{confirmed:key==='keep',...group&&{group}});
+    if(token!==generation)return;
+    if(!result.ok){strip.hidden=true;hint.hidden=false;hint.textContent=result.why;return;}
     if(key==='keep'){host?.openArrange?.();return;}
     if(key.startsWith('clone-'))active=live.view().length-1;
     active=Math.min(active,live.view().length-1);
     if(key.startsWith('route-'))drawing=false;
     stamp='';dirty=true;refresh();
   }
+  /** @param {number} i @param {FieldBlend} pair @param {string} [group] */
+  const send=(i,pair,group)=>run(i<0?'blend':'blend-'+i,pair,group);
+  // Submit only the latest position
+  // during a rapid sweep, then flush the release. One drag = one undo.
+  let timer=0;
+  function drag(){
+    const group='drag-'+(++serial);
+    let lastAt=-Infinity,sent='';
+    /** @param {number} i @param {FieldBlend} p @param {boolean} [finish] */
+    return (i,p,finish=false)=>{
+      clearTimeout(timer);
+      const id=JSON.stringify([i,p]);
+      if(id===sent)return;
+      const publish=()=>{
+        if(token!==generation)return;
+        sent=id;lastAt=performance.now();
+        void send(i,p,group);
+      };
+      const delay=175-(performance.now()-lastAt);
+      if(finish||delay<=0)publish();else timer=W.setTimeout(publish,delay);
+    };
+  }
+  let scrub=drag();
+  slider.addEventListener('input',()=>{
+    const p=pairFor();if(p)scrub(active,{...p,amount:Number(slider.value)});
+  });
+  slider.addEventListener('change',()=>{
+    const p=pairFor();if(p)scrub(active,{...p,amount:Number(slider.value)},true);
+    scrub=drag();
+  });
   const home=()=>{cx=cy=.5;zoom=1;dirty=true;};
   function refocus(){
-    dots=net.field(lens==='focus'?seat()?.role||'all':lens);
+    dots=net.field(projection());
     hover=undefined;trail=[];home();refresh();
   }
   /** @param {number} i */
   function select(i){
     if(active===i)return;
-    active=i;drawing=lasso=false;stamp='';
+    active=i;pairing=drawing=lasso=false;stamp='';
     if(lens==='focus')refocus();else refresh();
   }
   /** @param {FieldPoint} p */
   function choose(p){
     if(seat()?.pin){hint.textContent=msg('pg-locked');return;}
     search.value='';results.replaceChildren();hover=p;
-    void run(active<0?'everyone':'place-'+active,{genre:p.name});
+    const from=seat()?.genre||live.view().find(s=>!s.pin)?.genre;
+    if(pairing&&from){
+      pairing=false;void send(active,{from,to:p.name,amount:50});
+    }else void run(active<0?'everyone':'place-'+active,{genre:p.name});
   }
   /** @param {string} id @param {()=>void} fn @param {boolean} [on] */
   const button=(id,fn,on=false)=>P.action(msg('pg-'+id),{onclick:fn,'aria-pressed':String(on)},{compact:true});
@@ -544,7 +686,7 @@ async function mount(box,host,back){
   }
   function searchResults(){
     results.replaceChildren();if(!words(search.value))return;
-    const match=live.find(search.value,lens==='focus'?seat()?.role||'all':lens);
+    const match=live.find(search.value,projection());
     if(!match.length)results.append(h('p',{},msg('pg-none')));
     for(const p of match)results.append(h('button',{type:'button',onclick:()=>choose(p),onfocus:()=>{hover=p;dirty=true;}},
       h('b',{},p.name),h('small',{},[p.tradition,p.tone,p.bpm+' BPM'].join(' · '))));
@@ -571,24 +713,37 @@ async function mount(box,host,back){
     for(const [i,s] of live.view().entries()){
       const b=h('button',{type:'button',class:'pf-role','aria-pressed':String(i===active),onclick:()=>select(i)},
         h('b',{},label(s.role)+(s.copy?' 2':'')+(s.pin?' ◈':'')+(s.linked?' ↔':'')+(s.mute?' · '+msg('pg-off'):'')),
-        h('span',{},s.genre));
+        h('span',{title:s.blend?describe(s.blend):s.genre},s.blend?describe(s.blend):s.genre));
       b.style.setProperty('--ink',ink(i));b.dataset.role=String(i);
       b.addEventListener('pointerdown',e=>grab(e,i));rack.append(b);
     }
     rack.append(button('all-roles',()=>select(-1),active===-1));
     tools.replaceChildren();
     const current=seat();
+    if(!state.review){
+      const blend=button(pairing?'cancel':'blend',()=>{pairing=!pairing;lasso=drawing=false;refresh();},pairing);
+      blend.disabled=!item(active<0?'blend':'blend-'+active)?.enabled;tools.append(blend);
+    }
     if(current&&!state.review){
       for(const [id,on] of /** @type {[string,boolean][]} */ ([['pin',current.pin],['join',current.linked],['mute',current.mute],[current.copy?'remove':'clone',false]])){
         const key=id+'-'+active,b=button((on?'un':'')+id,()=>run(key),on);
         b.disabled=!item(key)?.enabled;tools.append(b);
       }
-      tools.append(button(drawing?'last':'path',()=>{drawing=!drawing;lasso=false;refresh();},drawing));
+      tools.append(button(drawing?'last':'path',()=>{drawing=!drawing;pairing=lasso=false;refresh();},drawing));
     }
-    if(!state.review)tools.append(button('lasso',()=>{lasso=!lasso;drawing=false;refresh();},lasso));
+    if(!state.review)tools.append(button('lasso',()=>{lasso=!lasso;pairing=drawing=false;refresh();},lasso));
     const meta=/** @type {StudioJson} */ (item(active<0?'everyone':'place-'+active)?.meta||{});
     readout.textContent=[meta.instrument,meta.tuning||meta.scale,msg('pg-pulse',{bpm:Number(meta.bpm)})].filter(Boolean).join('  ·  ');
-    hint.textContent=state.message||(state.review?msg('pg-listening'):lasso?msg('pg-circle'):drawing?msg('pg-path-help'):current?.pin?msg('pg-locked'):msg('pg-intro'));
+    const p=pairFor();
+    strip.hidden=!p||!!state.message||!!current?.pin||pairing||drawing||lasso;
+    hint.hidden=!strip.hidden;
+    if(p){
+      fromName.textContent=p.from+' '+(100-p.amount)+'%';
+      toName.textContent=p.to+' '+p.amount+'%';
+      slider.value=String(p.amount);slider.setAttribute('aria-valuetext',describe(p));
+      slider.disabled=half.disabled=state.review;
+    }
+    hint.textContent=state.message||(pairing?msg('pg-pair'):state.review?msg('pg-listening'):lasso?msg('pg-circle'):drawing?msg('pg-path-help'):current?.pin?msg('pg-locked'):msg('pg-intro'));
     dirty=true;
   }
   // Let people grab a name as well as its small dot. A cluster caption
@@ -600,6 +755,13 @@ async function mount(box,host,back){
   function positions(w,h){
     const dx=(w-54)*zoom,dy=(h-96)*zoom;
     return dots.map(p=>({p,x:w/2+dx*(p.x-cx),y:h/2+dy*(p.y-cy)}));
+  }
+  /** @param {FieldSeat} s @param {Map<string,ReturnType<typeof positions>[number]>} points */
+  function marker(s,points){
+    const d=points.get(s.genre);
+    if(!s.blend||!d)return d;
+    const a=points.get(s.blend.from),b=points.get(s.blend.to),t=s.blend.amount/100;
+    return a&&b?{...d,x:mix(a.x,b.x,t),y:mix(a.y,b.y,t)}:d;
   }
   /** @param {number} x @param {number} y */
   function closest(x,y){
@@ -621,7 +783,20 @@ async function mount(box,host,back){
     const b=root;
     const r=rect(),startX=cx,startY=cy,near=closest(e.clientX,e.clientY);
     const group=lasso&&from==null;
-    const pan=from==null&&!group&&!drawing&&near.best>22&&zoom>1;
+    const points=new Map(positions(r.width,r.height).map(d=>[d.p.name,d]));
+    const update=drag(),lensAtStart=projection();
+    let moving=false,player=from??active;
+    const hit=live.view().map(s=>{
+      const d=marker(s,points);
+      return !!d&&Math.hypot(e.clientX-r.left-d.x,e.clientY-r.top-d.y)<12;
+    });
+    if(from==null&&active>=0&&!hit[active]&&hit.includes(true))player=hit.indexOf(true);
+    const pan=from==null&&!group&&!drawing&&!pairing&&!hit.includes(true)&&near.best>22&&zoom>1;
+    // Scrub a selected pair directly along its segment, even where another
+    // cluster crosses it. Pull sideways to return to free exploration.
+    const pair=from==null&&hit[player]?live.seats[player]?.blend:undefined;
+    const a=pair&&points.get(pair.from),z=pair&&points.get(pair.to);
+    let along=!!pair;
     const route=drawing&&from==null&&active>=0;
     const trace=/** @type {FieldPoint[]} */ ([]);
     b.setPointerCapture(e.pointerId);
@@ -637,6 +812,26 @@ async function mount(box,host,back){
         cy=clamp(startY-(q.clientY-e.clientY)/((r.height-96)*zoom),0,1);return;
       }
       const over=q.clientX>=r.left&&q.clientX<=r.right&&q.clientY>=r.top&&q.clientY<=r.bottom;
+      if(!route&&!pairing&&(moving||Math.hypot(q.clientX-e.clientX,q.clientY-e.clientY)>3)){
+        if(!moving){
+          moving=true;
+          if(player!==active){active=player;refresh();}
+        }
+        if(over&&!seat()?.pin){
+          const w=r.width-54,h=r.height-96;
+          const x=q.clientX-r.left,y=q.clientY-r.top;
+          let p=net.between(lensAtStart,cx+(x-r.width/2)/(w*zoom),cy+(y-r.height/2)/(h*zoom),w/h);
+          if(along&&pair&&a&&z){
+            const dx=z.x-a.x,dy=z.y-a.y;
+            const t=clamp(((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1),0,1);
+            along=Math.hypot(x-a.x-t*dx,y-a.y-t*dy)<16;
+            if(along)p={...pair,amount:Math.round(t*100)};
+          }
+          update(player,p,q.type==='pointerup');
+          hover=undefined;trail=[];
+        }
+        return;
+      }
       hover=over?closest(q.clientX,q.clientY).hit:undefined;
       if(hover){
         hint.textContent=[hover.name,hover.tradition,hover.tone,hover.bpm+' BPM'].join(' · ');
@@ -649,13 +844,15 @@ async function mount(box,host,back){
     function end(q){
       if(q.pointerId!==e.pointerId)return;
       b.removeEventListener('pointermove',slide);b.removeEventListener('pointerup',end);b.removeEventListener('lostpointercapture',end);
-      if(q.type!=='pointerup'||pan){trail=[];polygon=[];dirty=true;return;}
+      if(q.type!=='pointerup'||pan){clearTimeout(timer);trail=[];polygon=[];dirty=true;return;}
       if(group){
         const path=new Path2D(),ctx=canvas.getContext('2d');
         for(const p of polygon)path.lineTo(p.x,p.y);
         path.closePath();
-        const inside=new Set(positions(r.width,r.height).filter(p=>ctx?.isPointInPath(path,p.x*(canvas.width/r.width),p.y*(canvas.height/r.height))).map(d=>d.p.name));
-        const indices=live.seats.flatMap((s,i)=>inside.has(s.genre)&&!s.pin?[i]:[]);
+        const indices=live.seats.flatMap((s,i)=>{
+          const d=marker(s,points);
+          return !s.pin&&d&&ctx?.isPointInPath(path,d.x*canvas.width/r.width,d.y*canvas.height/r.height)?[i]:[];
+        });
         polygon=[];dirty=true;
         if(indices[0]!=null){
           active=indices[0];lasso=false;
@@ -665,12 +862,12 @@ async function mount(box,host,back){
         return;
       }
       slide(q);
+      if(moving){
+        if(lens==='focus'&&projection()!==lensAtStart)refocus();
+        return;
+      }
       const pick=hover;
       if(from!=null)select(from);
-      else if(!route&&near.hit&&near.best<=14&&Math.hypot(q.clientX-e.clientX,q.clientY-e.clientY)>8){
-        const moved=live.view().findIndex(s=>s.genre===near.hit?.name);
-        if(moved>=0&&seat()?.genre!==near.hit.name)select(moved);
-      }
       if(route&&trace.length)void run('route-'+active,{value:trace.map(p=>p.name).join('|')});
       else if(pick)choose(pick);
       dirty=true;
@@ -679,7 +876,7 @@ async function mount(box,host,back){
   }
   canvas.addEventListener('pointerdown',e=>grab(e));
   canvas.addEventListener('pointermove',e=>{
-    if(e.buttons||lasso||drawing||live.status().review)return;
+    if(e.buttons||lasso||drawing||pairing||live.status().review)return;
     const {hit,best}=closest(e.clientX,e.clientY);
     hover=best<24?hit:undefined;dirty=true;
     if(hover)hint.textContent=[hover.name,hover.tradition,hover.tone,hover.bpm+' BPM'].join(' · ');
@@ -735,16 +932,23 @@ async function mount(box,host,back){
       ctx.stroke();
     }
     const current=seat();
-    const selected=points.get(current?.genre||'');
-    if(selected)tag(selected,selected.p.name,color,true);
+    const pair=pairFor(),selected=points.get(current?.genre||'');
+    if(pair){
+      const a=points.get(pair.from),b=points.get(pair.to);
+      if(a&&b){
+        ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+        tag(a,a.p.name,color,true);tag(b,b.p.name,color);
+      }
+    }else if(selected)tag(selected,selected.p.name,color,true);
     const others=live.view().map((s,i)=>({s,i})).sort((a,b)=>Number(a.i===active)-Number(b.i===active));
     const seen=new Map();
     for(const {s,i} of others){
-      const d=points.get(s.genre);if(!d)continue;
-      const count=seen.get(s.genre)||0;seen.set(s.genre,count+1);
+      const d=marker(s,points);if(!d)continue;
+      const key=s.blend?describe(s.blend):s.genre;
+      const count=seen.get(key)||0;seen.set(key,count+1);
       ctx.lineWidth=i===active?3:1.5;ctx.strokeStyle=ink(i)+(s.mute?'70':'ff');
       ctx.beginPath();ctx.arc(d.x,d.y,7+count*3,0,Math.PI*2);ctx.stroke();
-      if(i!==active&&current?.genre!==s.genre&&!count)tag(d,s.genre,ink(i));
+      if(!s.blend&&i!==active&&current?.genre!==s.genre&&!count)tag(d,s.genre,ink(i));
     }
     if(hover){
       const d=points.get(hover.name);
@@ -773,7 +977,7 @@ async function mount(box,host,back){
     frame=requestAnimationFrame(draw);
     live.tick();
     const s=live.status();
-    const key=[s.review,s.playing,s.recording,s.recording?0:s.length,s.queued,s.message,live.view().map(v=>v.genre+v.mute+v.pin+v.linked)].join('/');
+    const key=[s.review,s.playing,s.recording,s.recording?0:s.length,s.queued,s.message,live.view().map(v=>(v.blend?describe(v.blend):v.genre)+v.mute+v.pin+v.linked)].join('/');
     if(stamp!==key){stamp=key;refresh();}
     const titleText=s.playing?(s.recording?msg('pg-recording')+' · ':'')+msg('pg-bar',{n:s.bar+1})+(s.queued?' → '+s.queued:''):
       s.length?msg('pg-take',{n:s.length}):msg('pg-map');
@@ -781,7 +985,7 @@ async function mount(box,host,back){
     const dims=[canvas.clientWidth,canvas.clientHeight,W.devicePixelRatio].join('/');
     if(dirty||dims!==last){paint();dirty=false;last=dims;}
   }
-  dispose=()=>{cancelAnimationFrame(frame);live.close();box.replaceChildren();};
+  dispose=()=>{clearTimeout(timer);cancelAnimationFrame(frame);live.close();box.replaceChildren();};
   draw();
 }
 W.S88Field={create,stop,mount};
