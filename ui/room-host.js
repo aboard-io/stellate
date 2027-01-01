@@ -27,6 +27,8 @@ async function open(id, el, up) {
     roomStarts: () => B.shelves.find(s => s.id === 'room').families.flatMap(f => f.items).filter(e => e.table),
     leave: () => id === 'room' ? page.outOfRoom() : page.leave(),
     barred: id === 'room', // (the page's bar is over it, with Play, the time, Undo and the way out)
+    /** the first picture of the 3D Room is on the screen, or there will be none */
+    drawn: (/** @type {boolean} */ ok) => { const f = root.frameElement; f?.dispatchEvent(new up.CustomEvent(ok ? 'room-drawn' : 'room-failed')); },
     play: () => g.play(),
     playing: () => g.playing(),
     undo: () => { up.S88C.exec('edit.undo'); g.paint(); },

@@ -11,6 +11,7 @@
 //   S88Loading.scripts     the page's own scripts are here (scriptsHere() says it)     quiet()  nothing is waited for, and the page is at rest
 //   S88Loading.open()      the page is there: the string is at rest, and goes      opened   a promise of it
 //   S88Loading.fail()      it will not come, and what to do. True if there was a start to say it on
+//   S88Loading.place(o)    the same string over one place in the page that takes a while to open (the 3D Room): ui/index.html .coming-in
 // `after` shows itself when something has been waited for longer than half a second.
 (function (root) {
 'use strict';
@@ -166,5 +167,38 @@ const atRest = async () => {
   await new Promise(r => (root.requestIdleCallback || root.setTimeout)(r, root.requestIdleCallback ? { timeout: 6000 } : 250));
 };
 let scriptsHere = () => {}; const scripts = /** @type {Promise<void>} */ (new Promise(r => { scriptsHere = r; }));
-root.S88Loading = { start, after, open, opened, fail, quiet: atRest, scripts, scriptsHere };
+
+// ======================================================================= one place in the page, until its first picture is drawn
+/** o: name, what is said of it; again, asks for it once more. at(share) is what of its files is here: the last tenth of the string
+ * sounds on until gone(). fail(words, again) says why it will not come @param {{ name: string, again(): void }} o */
+function place({ name, again }) {
+  const el = doc.createElement('div'), p = doc.createElement('p'); let over = false;
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let late;
+  el.className = 'coming-in'; el.setAttribute('role', 'status');
+  el.innerHTML = '<div><b></b><div class="string" role="progressbar" aria-valuemin="0" aria-valuemax="100"><u></u><svg viewBox="0 0 100 42" preserveAspectRatio="none"><path d="M0 21Q50 -27 100 21M0 21Q50 69 100 21"/><path d="M0 21Q50 -3 100 21M0 21Q50 45 100 21"/></svg><s></s></div></div>';
+  /** @type {HTMLElement | null} */
+  const string = el.querySelector('.string'), title = el.querySelector('b');
+  if (!string || !title) throw new Error('the loading view has no string');
+  title.textContent = name; string.setAttribute('aria-label', name); el.firstElementChild?.append(p);
+  const words = (/** @type {string} */ text, go = again) => { const b = doc.createElement('button'); b.type = 'button'; b.textContent = say('app-load-again', 'Try again'); b.onclick = go; p.replaceChildren(text, b); };
+  const view = {
+    el,
+    at(/** @type {number} */ share) {
+      if (over) return;
+      clearTimeout(late); p.replaceChildren();
+      el.style.setProperty('--p', (share * 0.9).toFixed(4)); string.setAttribute('aria-valuenow', String(Math.floor(share * 90)));
+      if (share < 1) late = setTimeout(() => words(say('app-load-slow', 'Still waiting. Check your connection.')), LONG);
+    },
+    gone() {
+      over = true; clearTimeout(late);
+      if (root.matchMedia('(prefers-reduced-motion: reduce)').matches) return el.remove();
+      el.classList.add('gone'); setTimeout(() => el.remove(), 250);
+    },
+    fail(/** @type {string} */ text, go = again) { if (over) return; over = true; clearTimeout(late); el.classList.add('failed'); title.textContent = text; words('', go); },
+  };
+  view.at(0);
+  return view;
+}
+root.S88Loading = { start, after, open, opened, fail, quiet: atRest, scripts, scriptsHere, place };
 })(window);

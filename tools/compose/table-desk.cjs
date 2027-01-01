@@ -543,7 +543,7 @@ async function roomDesk({ screen = 'desk', bpm = 100 } = {}) {
   const placeDomEl = el => {
     if (el.dataset.hud === 'menu') return { left: phone ? 12 : 24, top: 14, width: phone ? 56 : 72, height: 36 };
     if (el.dataset.hud === 'undo') return { left: phone ? 124 : 168, top: 14, width: phone ? 52 : 64, height: 36 };
-    if (el.classList.contains('rh-tape-open')) return { left: phone ? 314 : 1330, top: 14, width: phone ? 64 : 84, height: 36 };
+    if (el.dataset.k === 'room-tape') return { left: phone ? 180 : 1200, top: vh - 56, width: 60, height: 44 };
     const pop = el.closest('.pl-pop');
     if (pop) {
       const items = pop.querySelectorAll('button');
@@ -878,7 +878,7 @@ async function roomDesk({ screen = 'desk', bpm = 100 } = {}) {
     const sheet = stageEl.querySelector('.rh-tape-panel');
     if (!sheet) throw Error('Tape sheet missing');
     if (sheet.hidden) {
-      clickSel('.rh-tape-open');
+      clickSel('[data-k="room-tape"]');
       if (measuring) ++metrics.menus;
     }
     clickSel(triggerSel);
@@ -892,7 +892,7 @@ async function roomDesk({ screen = 'desk', bpm = 100 } = {}) {
       throw Error(`Option ${optionRe} not in menu (${labels})`);
     }
     clickEl(hit);
-    if (!keepSheetOpen && !sheet.hidden) clickSel('.rh-tape-open');
+    if (!keepSheetOpen && !sheet.hidden) clickSel('[data-k="room-tape"]');
   };
 
   /** Put all clocks in time via Menu -> Walls & air -> In time. */

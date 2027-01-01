@@ -115,9 +115,10 @@ function make(o) {
   const svg = (/** @type {string} */ d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
   const pieces = KINDS.map(what => { const e = h('button', { type: 'button', class: 'tb-throw', title: msg('tabletop-throw-tip'), 'aria-label': msg('tabletop-throw-one', { what: name(what) }), 'data-k': 'throw' + what, html: svg(ICON[what]) }); e.addEventListener('pointerdown', ev => { if (!ev.button && !g) start(ev, what, -1, e, null); }); e.addEventListener('pointermove', move); e.addEventListener('click', ev => { if (ev.detail === 0) lob(what); }); return e; });
   const clear = h('button', { type: 'button', class: 'tb-throw bin', title: msg('tabletop-gather-tip'), 'aria-label': msg('tabletop-gather'), 'data-k': 'gather', onclick: () => o.run('room.gather', {}), html: svg('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13') });
-  const box = h('div', { class: 'tb-tray', role: 'group', 'aria-label': msg('tabletop-throw') }, pieces, clear); void C;
+  const box = h('div', { class: 'tb-tray', role: 'group', 'aria-label': msg('tabletop-throw') }, pieces, clear,
+    h('button', { type: 'button', class: 'tb-throw shut', title: msg('app-close'), 'aria-label': msg('app-close'), 'data-k': 'throw-close', onclick: () => o.run('room.menu', { section: 'throw', open: false }), html: svg('M6 6l12 12M18 6L6 18') })); void C;
   return {
-    box, /** what has changed: whether there is a table, and whether anything lies about */ paint(s, hidden) { box.hidden = !s || hidden; clear.hidden = !s?.thrown?.length; },
+    box, /** what has changed: whether there is a table, whether the Menu has brought these out, and whether anything lies about */ paint(s, hidden) { box.hidden = !s || hidden || !root.S88App.roomUi?.throwing; clear.hidden = !s?.thrown?.length; },
     /** a finger on something that lies about takes it up again @returns {boolean} */
     begin(ev, xy, canvas) {
       const s = o.table(); if (g || ev.button || ev.altKey || !s?.thrown?.length) return false; let best = -1, d = ev.pointerType === 'touch' ? 24 : 12;

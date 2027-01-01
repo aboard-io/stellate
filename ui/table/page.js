@@ -157,27 +157,19 @@ function mount(el, host) {
     },
   }, h('span'), h('i'));
 
-  const txRoomBtn = h('button', {
-    type: 'button',
-    class: 'rh-sign',
-    'data-k': 'room-transform',
-    onclick: () => hud?.openTransform?.(chosen()?.slot),
-  }, msg('tx-title'));
   const lockSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
   const unlockSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.4-2"/></svg>';
   const lockBtn = h('button', {
     type: 'button',
-    class: 'pl-b',
     'data-k': 'room-lock-chip',
     onclick: (/** @type {MouseEvent} */ ev) => {
       ev.stopPropagation();
-      const sl = lockChipSlot;
-      if (sl >= 0) run('room.lock', { slot: sl, on: true });
+      const t = namedThing();
+      if (t) run('room.lock', { slot: t.slot, on: true });
     },
   });
   const unlockKey = h('button', {
     type: 'button',
-    class: 'pl-b',
     'data-k': 'room-unlock',
     'aria-pressed': 'true',
     onclick: (/** @type {MouseEvent} */ ev) => {
@@ -185,12 +177,14 @@ function mount(el, host) {
       run('room.lock', { on: false });
     },
   });
-  const lockChip = h('div', { class: 'rh-lock-chip', hidden: true }, lockBtn);
-  const unlockBtn = h('div', { class: 'rh-unlock', hidden: true }, unlockKey);
+  // What is chosen, with its lock: first in the bar below, and at the end of the bar above while it is locked.
+  const lockChip = h('div', { class: 'rh-sign rh-name rh-lock-chip', hidden: true }, lockBtn);
+  const unlockBtn = h('div', { class: 'rh-sign rh-name rh-unlock', hidden: true }, unlockKey);
   // Keep the camera lock independent of the instrument name beside it.
   /** @param {HTMLElement} chip @param {HTMLElement} key @param {number} slot @param {string} title */
   function namePlate(chip, key, slot, title) {
-    const t = A.standBy(slot)[0], unlock = key === unlockKey;
+    // (what has no lock, a loudspeaker or a microphone, is no instrument to be changed for another: its name alone)
+    const t = stand?.offersLock(slot) ? A.standBy(slot)[0] : null, unlock = key === unlockKey;
     const stamp = [t, title].join('/');
     if (chip.dataset.title === stamp) return;
     chip.dataset.title = stamp;
@@ -228,8 +222,11 @@ function mount(el, host) {
   for (const n of /** @type {const} */ (['pointerup', 'pointercancel'])) scribbleBar.addEventListener(n, ev => {
     if (scribbleDrag?.id === ev.pointerId) scribbleDrag = null;
   });
-  let lockChipSlot = -1;
-  const box = h('div', { class: 'rh-root pl' }, canvas, pin, long, line, txRoomBtn, lockChip, unlockBtn, scribbleBar);
+  // (what is said and the things to throw have a row each, over the buttons)
+  const sayRow = h('div', { class: 'rh-row rh-said' }, line), thrown = h('div', { class: 'rh-row' });
+  const tapeToggle = h('button', { type: 'button', class: 'rh-sign', 'data-k': 'room-tape', hidden: true, onclick: () => { sheet.hidden = !sheet.hidden; tapeView(); } }, msg('room-kind-tape'));
+  const dock = h('footer', { class: 'rh-dock', role: 'group', 'aria-label': msg('hud-dock') }, sayRow, thrown, lockChip, tapeToggle);
+  const box = h('div', { class: 'rh-root pl', 'data-barred': host?.barred ? '1' : null }, canvas, pin, long, dock, scribbleBar);
   el.replaceChildren(box);
 
   const calm = root.matchMedia('(prefers-reduced-motion: reduce)');
@@ -452,6 +449,11 @@ function mount(el, host) {
     if (Math.abs(nx - locked.panX) < 1e-4 && Math.abs(ny - locked.panY) < 1e-4) return;
     panLockedTo(nx, ny);
   };
+  /** the thing that is chosen, or else the one come near to, where it can be locked to */
+  const namedThing = () => {
+    const sl = slot() >= 0 ? slot() : nearTo, t = sl >= 0 ? T.at(table(), sl) : null;
+    return t && (sl === slot() || stand?.offersLock(sl)) ? t : null;
+  };
   const syncLockUi = () => {
     const s = table();
     if (locked) {
@@ -460,7 +462,6 @@ function mount(el, host) {
       const title = deviceLabel(t);
       box.dataset.locked = '1';
       lockChip.hidden = true;
-      lockChipSlot = -1;
       unlockBtn.hidden = false;
       namePlate(unlockBtn, unlockKey, locked.slot, title);
       syncScribble();
@@ -469,80 +470,10 @@ function mount(el, host) {
     delete box.dataset.locked;
     unlockBtn.hidden = true;
     scribbleBar.hidden = true;
-    if (!room || !stand || !s || hud?.isModal?.() || hud?.openPlates?.().length) {
-      lockChip.hidden = true;
-      lockChipSlot = -1;
-      return;
-    }
-    const overId = room.state.over || '';
-    const pickId = (overId[0] === 'g' ? overId : '') || (sel[0] === 'g' ? sel : '');
-    const sl = pickId ? +pickId.slice(1) : -1;
-    const t = sl >= 0 ? T.at(s, sl) : null;
-    if (!t || !stand.offersLock(sl)) {
-      lockChip.hidden = true;
-      lockChipSlot = -1;
-      return;
-    }
-    const m = room.middle('g' + sl);
-    const z = T.sizeOf(t);
-    const [fx, fy, fw] = m ? room.at([m[0], 0, m[2]]) : [0, 0, -1];
-    // Project the thing's 3D bounding box so the lock chip always sits UNDER the feet or BESIDE it,
-    // never covering a singer's face or the playing surface.
-    let minSx = Infinity, maxSx = -Infinity, minSy = Infinity, maxSy = -Infinity, anyInFront = false;
-    if (m && z) {
-      const rad = (t.turn || 0) * Math.PI / 180, ca = Math.cos(rad), sa = Math.sin(rad);
-      const hx = (z[0] || 40) * 0.5, hz = (z[1] || 40) * 0.5, hh = z[2] || 90;
-      for (const ix of [-1, 1]) for (const iz of [-1, 1]) for (const iy of [0, hh]) {
-        const wx = m[0] + ix * hx * ca - iz * hz * sa;
-        const wz = m[2] + ix * hx * sa + iz * hz * ca;
-        const [px, py, pw] = room.at([wx, iy, wz]);
-        if (pw >= 0.5) {
-          anyInFront = true;
-          if (px < minSx) minSx = px;
-          if (px > maxSx) maxSx = px;
-          if (py < minSy) minSy = py;
-          if (py > maxSy) maxSy = py;
-        }
-      }
-    }
-    const W = room.state.w, H = room.state.h;
-    if (!anyInFront || maxSx < -40 || minSx > W + 40 || maxSy < -20 || minSy > H + 20) {
-      lockChip.hidden = true;
-      lockChipSlot = -1;
-      return;
-    }
-    const title = deviceLabel(t);
-    lockChipSlot = sl;
-    namePlate(lockChip, lockBtn, sl, title);
-    lockChip.hidden = false;
-    const cw = lockChip.offsetWidth || 120;
-    const ch = lockChip.offsetHeight || 44;
-    const footX = fw >= 0.5 ? fx : (minSx + maxSx) * 0.5;
-    const footY = Math.max(fw >= 0.5 ? fy : -Infinity, maxSy);
-    const botPad = W < 700 ? 128 : 68;
-    let cx, cy;
-    // 1. Prefer directly under the feet / base of the thing
-    if (footY + 10 + ch <= H - botPad) {
-      cx = clamp(footX - cw * 0.5, 12, Math.max(12, W - cw - 12));
-      cy = Math.max(60, footY + 10);
-    } else {
-      // 2. Otherwise sit beside the lower silhouette (never over a singer's face or keys)
-      const rightSpace = W - 12 - (maxSx + 12);
-      const leftSpace = minSx - 24;
-      const lowerY = clamp(minSy + (maxSy - minSy) * 0.72 - ch * 0.5, 64, Math.max(64, H - ch - botPad));
-      if (rightSpace >= cw && rightSpace >= leftSpace) {
-        cx = maxSx + 12;
-        cy = lowerY;
-      } else if (leftSpace >= cw) {
-        cx = minSx - cw - 12;
-        cy = lowerY;
-      } else {
-        // 3. Very close up filling screen width: tuck cleanly above bottom chrome, away from face/controls
-        cx = clamp(footX - cw * 0.5, 12, Math.max(12, W - cw - 12));
-        cy = Math.max(64, H - ch - botPad);
-      }
-    }
-    lockChip.style.transform = `translate(${Math.round(cx)}px, ${Math.round(cy)}px)`;
+    const t = namedThing();
+    lockChip.hidden = !t;
+    lockBtn.hidden = !t || !stand?.offersLock(t.slot);
+    if (t) namePlate(lockChip, lockBtn, t.slot, deviceLabel(t));
   };
   const unlockNow = (restoreView = true) => {
     if (!locked) return;
@@ -670,6 +601,8 @@ function mount(el, host) {
       } else panels?.adjust(q, delta, xy);
     },
     onLook: flyLook, onLock: applyLock, zoom,
+    onThrow: () => tray?.paint(table(), Boolean(hud?.isModal())),
+    chosen: () => chosen()?.slot,
     onModal: (/** @type {boolean} */ modal) => tray?.paint(table(), modal),
     isNear: () => nearTo >= 0 || Boolean(locked),
     isPlaying: () => Boolean(A.playing?.() || host?.playing?.()),
@@ -678,8 +611,9 @@ function mount(el, host) {
     deselect: () => choose('', true),
   }) : null;
   if (stand && hud) stand.lift(sl => hud.liftOf(sl));
+  hud?.bar.append(unlockBtn);
   const session = root.S88RoomSession ? root.S88RoomSession.make({
-    stage: box, run, host,
+    stage: box, dock, run, host,
     onFocusSlot: (/** @type {number} */ sl) => { choose('g' + sl); flyLook({ slot: sl }); },
     chosenSlot: () => chosen()?.slot ?? -1,
   }) : null;
@@ -837,7 +771,7 @@ function mount(el, host) {
   if (piano) held_.push(piano);
   if (grips) held_.push(grips);
   const tray = room ? root.S88TableThrow.make({ run, room, table, says, stage: box, chosen: () => chosen()?.slot, paint: soon, hush: () => { long.hidden = true; } }) : null;
-  if (tray) box.append(tray.box);
+  if (tray) thrown.append(tray.box);
   // Tape controls are local to the selected reel or head. Keep the room
   // canvas live behind them. Close the sheet to reach the floor again.
   /** @type {TablePanelBtnFn} */
@@ -847,9 +781,7 @@ function mount(el, host) {
   /** @type {TablePanelSetFn} */
   const tapeSection=(label,...items)=>h('section',{},h('h3',{},label),...items.filter(Boolean));
   const sheet=h('div',{class:'rh-tape-panel pl',hidden:true});
-  const tapeToggle=h('button',{type:'button',class:'rh-tape-open',hidden:true,
-    onclick:()=>{sheet.hidden=!sheet.hidden;tapeView();}},msg('room-kind-tape'));
-  box.append(tapeToggle,sheet);
+  box.append(sheet);
   /** @type {{media:number, job:ReturnType<typeof root.S88WaveView.overview>} | undefined} */
   let overview;
   /** @type {unknown[] | undefined} */
@@ -1444,6 +1376,9 @@ function mount(el, host) {
   });
   watching.observe(canvas);
 
+  // (until the first picture is drawn the page says that the Room is on its way)
+  let coming = true;
+  if (!room) host?.drawn?.(false);
   let cranePlaying=false;
   /** @param {number} ms */
   const frame = ms => {
@@ -1485,6 +1420,7 @@ function mount(el, host) {
     if (session?.isOpen()) session.paint();
     if (!stirs(n, ms, hudBusy)) return;
     room.draw(secs);
+    if (coming && room.state.shown) { coming = false; root.requestAnimationFrame(() => host?.drawn?.(true)); }
     desk?.listen?.(secs);
   };
 

@@ -285,13 +285,12 @@ test('Angle 4: Phone 390px viewport, >=44px touch targets, and view-switch fluid
 
   // Phone responsive rules exist covering 390px width
   assert.ok(/@media \(max-width:\s*699px\)/.test(hudCss), 'hud.css handles <=699px phones');
-  assert.ok(/699px[\s\S]*\.rs-toggle \{ right: 10px; bottom: 66px; \}\s*\.rs-builder \{ right: 94px; bottom: 66px; \}/.test(hudCss), 'on a phone Builder and Sheet stand above the tray of tools');
+  assert.ok(/\.rh-top, \.rh-dock \{[^}]*flex-wrap:\s*wrap;[^}]*gap:\s*var\(--rh-gap\)/.test(hudCss), 'the two bars of the Room wrap, with one gap');
   assert.ok(/@media \(max-width:\s*700px\)/.test(hwCss), 'handwriting.css handles <=700px phones');
   assert.ok(/@media \(max-width:\s*759px\)/.test(mbCss), 'machine-builder.css handles <=759px phones');
 
   // 44px touch targets across all new/updated controls
-  assert.ok(/\.rs-toggle[\s\S]*min-height:\s*44px/.test(hudCss), 'Session Sheet toggle >= 44px');
-  assert.ok(/\.rs-builder[\s\S]*min-height:\s*44px/.test(hudCss), 'Room Builder button >= 44px');
+  assert.ok(/\.rh-sign \{[^}]*min-width:\s*44px;\s*min-height:\s*44px/.test(hudCss), 'every button of the two bars, Builder and Sheet among them, >= 44px');
   assert.ok(/\.rs-mini[\s\S]*min-width:\s*44px;\s*min-height:\s*44px/.test(hudCss), 'Session Sheet mini buttons >= 44px');
   assert.ok(/\.hs-loops \.pl-b[\s\S]*min-height:\s*var\(--tap\)/.test(hwCss), 'Canvas loop strip buttons >= 44px');
   assert.ok(/\.hs-sticky-pop \.pl-b\s*\{\s*min-height:\s*45px;\s*min-width:\s*45px/.test(hwCss), 'Canvas sticky popover buttons >= 44px on phone');

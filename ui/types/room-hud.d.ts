@@ -1155,6 +1155,7 @@ interface HudRoomUiState {
   menu: { open: boolean; section: string; shelf: string; folder?: string };
   plates: number[];
   look?: { at: string; slot: number | null };
+  throwing?: boolean;
   emit: ((kind: string, data: { open?: boolean; section?: string; shelf?: string; folder?: string; plates?: number[]; at?: string; slot?: number | null }) => void) | null;
 }
 
@@ -1187,6 +1188,9 @@ interface HudMakeOptions {
   isPlaying?: () => boolean;
   isRecording?: () => boolean;
   isNear?: () => boolean;
+  /** the slot of the thing that is chosen */
+  chosen?: () => number | undefined;
+  onThrow?: () => void;
   selected?: () => unknown;
   deselect?: () => void;
   zoom?: (factor: number) => void;

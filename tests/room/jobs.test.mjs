@@ -404,8 +404,16 @@ let jobD = 0;
 {
   const piano = A.tabletop().things.find(t => t.kind === 'piano');
   const mendsBefore = piano.mends || 0;
-  // 1. Tap Brick button on throw belt
-  const brickBtn = stageEl.querySelector('[data-k="throwbrick"]');
+  // 1. Menu, Throw: the belt is brought out, and the case is shut
+  const belt = stageEl.querySelector('.tb-tray');
+  assert(belt.hidden, 'Job (d): the things to throw are put away until they are asked for');
+  clickBtn('[data-hud="menu"]'); jobD++;
+  const lidLay = Tray.layout({ section: '' }, { w: 1440, h: 900 }, T, C);
+  const throwCell = lidLay.cells.find((/** @type {{ id: string }} */ c) => c.id === 'throw');
+  tapCanvas(lidLay.x + throwCell.x + throwCell.w * 0.5, lidLay.y + throwCell.y + throwCell.h * 0.5); jobD++;
+  assert(!belt.hidden, 'Job (d): Throw in the Menu brings them out');
+  // Brick, on the belt
+  const brickBtn = belt.querySelector('[data-k="throwbrick"]');
   assert(brickBtn, 'Job (d): Brick button should stand on throw belt');
   brickBtn.click(); jobD++;
   for (let i = 0; i < 12; ++i) await Promise.resolve();
