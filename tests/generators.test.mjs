@@ -24,9 +24,9 @@ for (const g of genres) {
   for (const seed of [1, 2, 3, 4, 5, 6]) {
     const x = B.build(null, { genre: g.name, seed });
     if (g.name === 'HOUSE' && seed === 1) {
-      // HOUSE seed 1 in v5, field-identical to the previous snapshot after return routing.
+      // HOUSE seed 1 in v5, field-identical to the previous snapshot but for the operators' `harmony: 0`, which went with Neural 9.
       assert.equal(createHash('sha256').update(JSON.stringify(x)).digest('hex'),
-        '8656c1f0b00f3dfec920cfe5a02623e734d86e549214e6f73b2cdeb732067d96');
+        'ed6e6d4d573602bce8a657a5cb23a11c8c0db752c9bcf50b241312ea40cd69aa');
     }
     for (const m of [0, 1, 2]) {
       const t = part(x, m);

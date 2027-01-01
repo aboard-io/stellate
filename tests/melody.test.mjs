@@ -23,7 +23,8 @@ assert.ok(seeds.every(s => flat(tune({ range: [1, 5], leaps: 60 }, s)).every(x =
 ok('each parameter does what it says');
 
 let least = 99; const lead = x => x.tracks[x.band.members[3]];
-for (const { name } of genres) { if (B.isChant(name)) continue; const said = new Set(); for (const seed of [1, 2, 3, 4, 5, 6]) { const x = B.build(null, { genre: name, seed }), t = lead(x); assert.ok(t, name + ' has no lead at seed ' + seed); said.add(JSON.stringify(t.patterns.map(p => p.notes.map(n => [n.s, (n.n - x.key + 120) % 12])))); } least = Math.min(least, said.size); assert.ok(said.size === 6, name + ' gives ' + said.size + ' leads from six seeds'); }
-ok('every genre gives another lead for each of six seeds');
+// (where the tune is written out, as Carmen's is, it is played as written, and a seed can only choose among the lines there are)
+for (const { name, themes } of genres) { if (B.isChant(name)) continue; const written = themes?.[2]; const said = new Set(); for (const seed of [1, 2, 3, 4, 5, 6]) { const x = B.build(null, { genre: name, seed }), t = lead(x); assert.ok(t, name + ' has no lead at seed ' + seed); said.add(JSON.stringify(t.patterns.map(p => p.notes.map(n => [n.s, (n.n - x.key + 120) % 12])))); } least = Math.min(least, said.size); assert.ok(said.size === 6 || written, name + ' gives ' + said.size + ' leads from six seeds'); }
+ok('every genre whose tune is not written out gives another lead for each of six seeds');
 { const a = B.build(null, { genre: 'HOUSE', seed: 4 }), b = B.build(null, { genre: 'HOUSE', seed: 4, takes: { melody: 9 } }), t = x => JSON.stringify(x.tracks.slice(0, 3).map(q => q.patterns)); assert.equal(t(a), t(b)); assert.notDeepEqual(lead(a).patterns, lead(b).patterns); const c = B.build(null, { genre: 'HOUSE', seed: 4, themes: [null, null, null, '1---3---5---3---'] }); assert.notDeepEqual(lead(a).patterns, lead(c).patterns); }
 ok('another tune leaves the band as it was, and a line typed plays in its place');
