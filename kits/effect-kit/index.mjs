@@ -221,6 +221,9 @@ export function defineEffectLab(spec) {
 
   const frozenDefaults = Object.freeze({ ...initialState });
 
+  /** each choice, or the two ends of a range @param {typeof controls[number]['input']} input @returns {(string | number)[]} */
+  const examplesOf = input => input.enum ? [...input.enum] : [...new Set([input.minimum, input.maximum])].filter(v => v !== undefined);
+
   function toCommandPart() {
     /** @type {Record<string, EffectLabCommand>} */
     const commands = { ...acts };
@@ -234,6 +237,8 @@ export function defineEffectLab(spec) {
       commands[command] = {
         doc,
         label,
+        words: [key],
+        examples: examplesOf(input).map(value => ({ say: `${label} ${String(value)}`, args: { value } })),
         input: { type: 'object', properties: { value: input }, required: ['value'] },
         can: (c, /** @type {unknown} */ a) => {
           const val = argValue(a);
@@ -250,6 +255,8 @@ export function defineEffectLab(spec) {
     }
     commands['reset'] = {
       doc: `Reset ${title} controls to their defaults`,
+      label: 'Reset',
+      words: ['initial', 'undo everything'],
       input: { type: 'object', properties: {} },
       can: c => controls.some(({ key }) => c.state[key] !== frozenDefaults[key]) || 'Already at defaults',
       does: c => {

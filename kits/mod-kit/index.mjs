@@ -200,11 +200,16 @@ export function createModPart(opts = {}) {
     return out;
   };
 
+  const src0 = sources[0] ?? '', dst0 = targets[0] ?? '';
   /** @typedef {{ readonly state: import('./index.d.ts').ModPartState }} ModCtx */
   /** @type {Record<string, import('../command-kit/index.js').Command<import('./index.d.ts').ModPartState>>} */
   const commands = {
       wire: {
         doc: 'Connect a modulation source to a target parameter',
+        label: 'Connect',
+        words: ['cable', 'patch', 'wobble', 'vibrato'],
+        examples: [{ say: `${src0} moves ${dst0}`, args: { src: src0, dst: dst0, amt: 50 } }],
+        next: (/** @type {ModCtx} */ _c, /** @type {unknown} */ a) => [{ command: 'setAmount', args: { src: argStr(a, 'src'), dst: argStr(a, 'dst') }, ask: ['amt'], why: 'Set how far it moves' }],
         input: {
           type: 'object',
           properties: {
@@ -233,6 +238,9 @@ export function createModPart(opts = {}) {
       },
       unwire: {
         doc: 'Remove a modulation route between a source and target',
+        label: 'Disconnect',
+        words: ['unplug', 'delete'],
+        examples: [{ say: `${src0} leaves ${dst0} alone`, args: { src: src0, dst: dst0 } }],
         input: {
           type: 'object',
           properties: {
@@ -246,7 +254,7 @@ export function createModPart(opts = {}) {
           const dst = argStr(a, 'dst');
           return c.state.routes.some(r => r.src === src && r.dst === dst) || `No route from ${src} to ${dst}`;
         },
-        needs: (_c, /** @type {unknown} */ a) => [['wire', { src: argStr(a, 'src') || sources[0], dst: argStr(a, 'dst') || targets[0], amt: 50 }]],
+        needs: (_c, /** @type {unknown} */ a) => [['wire', { src: argStr(a, 'src') || src0, dst: argStr(a, 'dst') || dst0, amt: 50 }]],
         does: (/** @type {ModCtx} */ c, /** @type {unknown} */ a) => {
           const src = argStr(a, 'src');
           const dst = argStr(a, 'dst');
@@ -259,6 +267,11 @@ export function createModPart(opts = {}) {
       },
       setAmount: {
         doc: 'Adjust the depth of an existing modulation route',
+        label: 'Amount',
+        words: ['more', 'less', 'invert'],
+        examples: [{ say: 'all the way', args: { src: src0, dst: dst0, amt: 100 } }, { say: 'the other way up', args: { src: src0, dst: dst0, amt: -50 } }],
+        needs: (/** @type {ModCtx} */ c, /** @type {unknown} */ a) => c.state.routes.some(r => r.src === argStr(a, 'src') && r.dst === argStr(a, 'dst')) ? []
+          : [['wire', { src: argStr(a, 'src') || src0, dst: argStr(a, 'dst') || dst0, amt: argNum(a, 'amt') === 50 ? 25 : 50 }]],
         input: {
           type: 'object',
           properties: {
@@ -289,6 +302,9 @@ export function createModPart(opts = {}) {
       },
       setLfoShape: {
         doc: 'Set the waveform shape of LFO 1 or 2',
+        label: 'Shape',
+        words: ['sine', 'square', 'wave'],
+        examples: LFO_SHAPES.map((name, shape) => ({ say: `the first LFO as ${String(name).toLowerCase()}`, args: { index: 0, shape } })),
         input: {
           type: 'object',
           properties: {
@@ -314,6 +330,9 @@ export function createModPart(opts = {}) {
       },
       setLanePoint: {
         doc: 'Add or update a breakpoint in a parameter automation lane',
+        label: 'Draw',
+        words: ['automate', 'fade', 'curve'],
+        examples: [{ say: `${dst0} starts at nothing`, args: { dst: dst0, bar: 0, val: 0 } }, { say: 'and is all the way up at bar 4', args: { dst: dst0, bar: 4, val: 100 } }],
         input: {
           type: 'object',
           properties: {

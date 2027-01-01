@@ -234,6 +234,10 @@ export function createQuartetPart(initial) {
   const commands = {
     setSlotKind: {
       doc: 'Change the instrument kind in one of the four Quartet slots',
+      label: 'Instrument',
+      words: ['swap', 'replace', 'sample', 'voice', 'cube'],
+      examples: QUARTET_SLOT_KINDS.map(kind => ({ say: `play a ${kind.toLowerCase()} in the second slot`, args: { slot: 1, kind } })),
+      next: () => [{ command: 'setBlend', args: { x: 4, y: 0 }, why: 'Move the blend toward it to hear it' }],
       input: {
         type: 'object',
         properties: {
@@ -259,6 +263,9 @@ export function createQuartetPart(initial) {
     },
     muteSlot: {
       doc: 'Mute or unmute one Quartet slot',
+      label: 'Mute',
+      words: ['silence', 'quiet'],
+      examples: [{ say: 'silence the first slot', args: { slot: 0, mute: true } }, { say: 'hear it again', args: { slot: 0, mute: false } }],
       input: {
         type: 'object',
         properties: {
@@ -284,6 +291,9 @@ export function createQuartetPart(initial) {
     },
     setBlend: {
       doc: 'Move the Quartet blend position (0..4 grid along X and Y)',
+      label: 'Blend',
+      words: ['mix', 'morph', 'between'],
+      examples: [{ say: 'only the first slot', args: { x: 0, y: 0 } }, { say: 'all four alike', args: { x: 2, y: 2 } }, { say: 'only the second slot', args: { x: 4, y: 0 } }],
       input: {
         type: 'object',
         properties: {
@@ -304,6 +314,9 @@ export function createQuartetPart(initial) {
     },
     setMacro: {
       doc: 'Set one of the four Quartet macro controls (0..4 steps)',
+      label: 'Macro',
+      words: ['knob', 'tweak'],
+      examples: [{ say: 'the first macro all the way up', args: { index: 0, value: 4 } }, { say: 'and off', args: { index: 0, value: 0 } }],
       input: {
         type: 'object',
         properties: {

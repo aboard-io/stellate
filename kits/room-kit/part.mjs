@@ -62,6 +62,10 @@ export function createRoomPart(initial = {}) {
   const commands = {
     setMaterial: {
       doc: 'Change the acoustic wall finish of the 3D Room',
+      label: 'Walls',
+      words: ['surface', 'echo', 'bright'],
+      examples: MATERIALS.map(material => ({ say: `walls of ${material.toLowerCase()}`, args: { material } })),
+      next: c => c.state.dryRoom ? [] : [{ command: 'setDryRoom', args: { level: 2 }, why: 'Only the near microphones are heard. Bring up the room to hear its walls' }],
       input: { type: 'object', properties: { material: { enum: MATERIALS } }, required: ['material'] },
       can: (c, /** @type {unknown} */ a) => {
         const material = argStr(a, 'material');
@@ -74,6 +78,9 @@ export function createRoomPart(initial = {}) {
     },
     setDryRoom: {
       doc: 'Adjust the DRY · ROOM blend between near mics and room stereo pair (0..4)',
+      label: 'Dry · Room',
+      words: ['reverb', 'distance', 'closer', 'farther'],
+      examples: [{ say: 'close and dry', args: { level: 0 } }, { say: 'all room', args: { level: 4 } }],
       input: { type: 'object', properties: { level: { type: 'integer', minimum: 0, maximum: 4 } }, required: ['level'] },
       can: (c, /** @type {unknown} */ a) => {
         const level = argNum(a, 'level', c.state.dryRoom);
@@ -86,6 +93,9 @@ export function createRoomPart(initial = {}) {
     },
     applyConsole: {
       doc: 'Apply a historical mixing console setup to the Room',
+      label: 'Console',
+      words: ['desk', 'mixer'],
+      examples: consoles.map(name => ({ say: `mix on the ${name.toLowerCase()}`, args: { console: name } })),
       input: { type: 'object', properties: { console: { enum: consoles } }, required: ['console'] },
       can: (c, /** @type {unknown} */ a) => {
         const name = argStr(a, 'console');
@@ -98,6 +108,9 @@ export function createRoomPart(initial = {}) {
     },
     setDimensions: {
       doc: 'Resize the 3D Room in metres',
+      label: 'Size',
+      words: ['bigger', 'smaller', 'hall', 'booth'],
+      examples: [{ say: 'a small booth', args: { width: 4, depth: 4, height: 2 } }, { say: 'a large hall', args: { width: 20, depth: 20, height: 12 } }],
       input: {
         type: 'object',
         properties: {

@@ -461,6 +461,7 @@ node	tests/kind-of.test.mjs	tests/kind-of.test.mjs	test.mjs	-
 node	tests/kit-install.test.mjs	tests/kit-install.test.mjs	test.mjs	-
 node	tests/kit16.test.mjs	tests/kit16.test.mjs	test.mjs	-
 node	tests/kits-consumer-js.mjs	tests/kits-consumer-js.mjs	none	-
+node	tests/kits-commands.test.mjs	tests/kits-commands.test.mjs	test.mjs	-
 node	tests/kits-engine.test.mjs	tests/kits-engine.test.mjs	test.mjs	-
 node	tests/kits-interface.test.mjs	tests/kits-interface.test.mjs	test.mjs	-
 node	tests/kits-launch.test.mjs	tests/kits-launch.test.mjs	test.mjs	-
