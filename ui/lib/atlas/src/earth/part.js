@@ -41,6 +41,8 @@ const earthPart = /** @template {string} N @template W @param {import('../../../
     'map.shut': { doc: 'Close the place', words: ['dismiss', 'back'], keys: 'Escape', touch: 'tap', can: c => c.state.open !== null || 'No place is open.', does: () => ({ set: { open: null } }) },
     'time.scrub': { doc: 'Go to another time', words: ['year', 'date', 'jump'], touch: 'tap', input: obj({ to: { type: 'number' } }), does: (c, a) => ({ set: { ...during(see(c), a.to, c.state.long), plays: false } }) },
     'time.span': { doc: 'See a longer or a shorter time at once, by so many doublings', touch: 'tap', input: obj({ by: num(-24, 24) }), can: (c, a) => span(a.by).can(c), does: (c, a) => ({ set: during(see(c), see(c).at, c.state.long * 2 ** a.by) }) },
+    'time.edge': { doc: 'Move one end of the time that is seen, and leave the other where it is', words: ['longer', 'shorter', 'range'], touch: 'tap', input: obj({ end: { enum: ['from', 'to'] }, to: { type: 'number' } }),
+      does: (c, a) => { const w = see(c), half = c.state.long / 2, from = w.at - half, to = w.at + half, [x, y] = a.end === 'from' ? [Math.max(w.begin, to - w.long, Math.min(to - w.short, a.to)), to] : [from, Math.min(w.end, from + w.long, Math.max(from + w.short, a.to))]; return { set: { ...during(w, (x + y) / 2, y - x), plays: false } }; } },
     'time.longer': { doc: 'More time at once', words: ['zoom out'], keys: ']', touch: 'bar', ...span(1) },
     'time.shorter': { doc: 'Less time at once', words: ['zoom in'], keys: '[', touch: 'bar', ...span(-1) },
     'time.on': { doc: 'Later on the map', words: ['next', 'forward'], keys: 'ArrowRight', touch: 'bar', ...step(1) }, 'time.off': { doc: 'Earlier on the map', words: ['previous', 'back'], keys: 'ArrowLeft', touch: 'bar', ...step(-1) },

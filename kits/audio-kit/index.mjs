@@ -14,7 +14,7 @@ export { analyzeBuffer, createOfflineHost, createNodeHeadlessHost, createBrowser
  */
 
 /**
- * Composable JUCE-free C++17 static library tiers in CMakeLists.txt (deeply frozen).
+ * Composable C++17 static library tiers in CMakeLists.txt (deeply frozen).
  * @type {readonly CppTargetDescriptor[]}
  */
 export const CPP_TARGETS = deepFreeze([

@@ -72,7 +72,7 @@ for (const [name, directions] of Object.entries({ Time: ['right'], Wow: ['up', '
     addEventListener: listeners.addEventListener.bind(listeners),
     S88L10n: { t: (/** @type {string} */ k) => k }, S88Plain: { ICONS: {}, h: () => ({}) },
     S88Plugin: { params: [{ name }], size: [840, 300] },
-    S88LegacyBridge: { postMessage(/** @type {unknown[]} */ message) { gestures.push([...message]); } },
+    webkit: { messageHandlers: { s88: { postMessage(/** @type {unknown[]} */ message) { gestures.push([...message]); } } } },
   };
   const context = { window, document, performance, innerWidth: 630, innerHeight: 225,
     ResizeObserver: class { observe() {} }, clearTimeout() {}, setTimeout(/** @type {() => void} */ f, /** @type {number} */ ms) { if (!ms) f(); } };

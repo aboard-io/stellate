@@ -31,7 +31,7 @@ tidy() { # clang-tidy's bugprone and performance checks on the engine (.clang-ti
   local T=/opt/homebrew/opt/llvm/bin/clang-tidy; command -v clang-tidy >/dev/null && T=clang-tidy
   [ -x "$T" ] || command -v "$T" >/dev/null || { echo "  (no clang-tidy: brew install llvm)"; return; }
   [ -f build-tidy/compile_commands.json ] || cmake -S . -B build-tidy -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_BUILD_TYPE=Release >/dev/null 2>&1 || { fail "configuring build-tidy"; return; }
-  local out; out=$(grep -o '"file": "[^"]*"' build-tidy/compile_commands.json | sed 's/"file": "//;s/"$//' | grep -E "src/(stellate88|vse88)/" | grep -v Plugin.cpp | sort -u |
+  local out; out=$(grep -o '"file": "[^"]*"' build-tidy/compile_commands.json | sed 's/"file": "//;s/"$//' | grep -E "src/(stellate88|vse88)/" | sort -u |
     xargs -P "$CPUS" -n 1 "$T" -p build-tidy --quiet --extra-arg=-isysroot"$(xcrun --show-sdk-path 2>/dev/null)" 2>/dev/null | grep -E "(warning|error):" | sort -u)
   [ -z "$out" ] || { echo "$out" | head -10; fail "clang-tidy"; }
 }

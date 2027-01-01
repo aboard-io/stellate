@@ -37,25 +37,10 @@ cpp-stellate88-studio#s88studiocall
 | Host | How the engine runs | Files |
 | --- | --- | --- |
 | Browser | the C++ engine built as WebAssembly by `wasm/build.sh`, in an audio worklet | `ui/web-backend.js`, `ui/worklet.js`, `ui/s88engine.wasm` |
-| Plugin and standalone app | the C++ engine in the plugin, with the Studio in a web view | `src/stellate88/Plugin.cpp` |
-| iPhone and iPad app | the same plugin, as an app and an AUv3 | `cmake/ios.cmake`, `src/ios` |
 
-Songs and your own presets are kept in the browser's database, or in `Music/STELLATE 88` for the plugin.
+Songs and your own presets are kept in the browser's database.
 
-### The plugin
-
-It builds as VST3, AU and a standalone app.
-
-| Feature | How it works |
-| --- | --- |
-| Outputs | Main carries the whole mix. Track 1 to Track 32 (`numTracks`) carry each track after its fader, and are off until the host turns them on. In the standalone app all 33 are always on |
-| Input | one optional stereo input, for recording and looping |
-| Host sync | the plugin takes the host's tempo and place for every block of audio |
-| MIDI | notes arrive at their exact sample and go through the track's mangles. Key zones and MIDI out are in [recording](recording.md) |
-| Automation | the values a performer uses are parameters the host can move |
-| Latency | the limiter's look-ahead, plus the delay that lines up the tracks ([section 69](mix.md#69-delay-compensation) in [the mix](mix.md)), plus any early MIDI port |
-
-Tests: `tests/s88sync.cpp` checks that notes land on their sample and stay with the host's clock. `tests/s88mix.cpp` checks the separate outputs.
+The plug-ins play one instrument or effect each and have a page of their own ([Targets](../TARGETS.md#plug-ins)).
 
 ## 10. The song as a document
 

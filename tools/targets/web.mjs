@@ -26,7 +26,7 @@ export function build(at) {
 /** @param {{ root: string, out: string, was: string, target?: { inApp?: boolean } }} at @returns {{ version: string }} */
 function write({ root: ROOT, out: OUT, was, target }) {
   const UI = path.join(ROOT, 'ui');
-  // In an app (the target "pages", cmake/app-pages.cmake) every file is there already: no service worker and nothing for
+  // In an app (the target "pages") every file is there already: no service worker and nothing for
   // one, no sounds packed for the way, no old addresses. The browser's engine stays: song scripts run on it (ui/kernel.js).
   const inApp = !!(target && target.inApp);
   const SKIP = new Set(['sw.js', 'spl/strings.json', ...(inApp ? ['sheet.html'] : [])]); // sw.js is written below; the words are for translators

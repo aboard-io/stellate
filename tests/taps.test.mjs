@@ -2,7 +2,7 @@
 //   1. Browser worklet + web-backend + bridge in SharedArrayBuffer mode (zero postMessage on audio frames).
 //   2. Browser worklet + web-backend + bridge in transferable-buffer reuse mode (tapReturn pool reuse).
 //   3. Reused payload object identity, 200 ms `live` timeout, 8-watcher cap with sentence refusal, immediate drop.
-//   4. Mac app / JUCE bridge (`s88tap` binary packet, including real native C++ packet from s88taps --dump-packet).
+//   4. Mac app / app bridge (`s88tap` binary packet, including real native C++ packet from s88taps --dump-packet).
 //   5. Plug-in window shell (`plugins/ui/shell.js` `S88.watch`), and no plug-in page or `orrery.js` pretends.
 //   6. SPL `live` and `meter <var>` compiler bindings + regression check for `let live = ...` in the tape fixture.
 'use strict';
@@ -363,8 +363,8 @@ async function testWorkletAndWebBackend(useSab) {
   assert.equal(intervals.size, 0, 'dropping all watches must stop all polling timers');
 }
 
-// Test Mac app / JUCE bridge receiving a REAL native C++ binary packet from s88taps --dump-packet
-async function testJuceBridgeAndNativePacket() {
+// Test Mac app / app bridge receiving a REAL native C++ binary packet from s88taps --dump-packet
+async function testAppBridgeAndNativePacket() {
   const s88tapsBin = path.join(ROOT, 'build/engine/s88taps');
   let b64 = null;
   if (fs.existsSync(s88tapsBin)) {
@@ -384,11 +384,11 @@ async function testJuceBridgeAndNativePacket() {
     clearTimeout: () => {},
     setInterval: () => 1,
     clearInterval: () => {},
-    __JUCE__: {
+    __S88_APP__: {
       backend: {
         addEventListener: (n, f) => { (listeners[n] = listeners[n] || []).push(f); },
         emitEvent: (n, d) => {
-          if (n !== '__juce__invoke') return;
+          if (n !== 's88invoke') return;
           const cmd = d.params[0];
           calls.push(d.params);
           let res = true;
@@ -398,7 +398,7 @@ async function testJuceBridgeAndNativePacket() {
           else if (cmd === 'getSamples') res = [];
           else if (cmd === 'tapWatch') res = { id: nextTapId++ };
           else if (cmd === 'tapStop') res = true;
-          Promise.resolve().then(() => (listeners.__juce__complete || []).forEach(f => f({ promiseId: d.resultId, result: res })));
+          Promise.resolve().then(() => (listeners.s88complete || []).forEach(f => f({ promiseId: d.resultId, result: res })));
         },
       },
     },
@@ -410,7 +410,7 @@ async function testJuceBridgeAndNativePacket() {
   for (let i = 0; i < 400; ++i) await Promise.resolve();
 
   const M = pageCtx.S88;
-  assert.equal(M.backend, 'juce');
+  assert.equal(M.backend, 'app');
   let gotG = null, gotL = null, gotS = null, gotH = null;
   const s0 = M.watch({ t: 0, slot: 1 }, 'gain', d => { gotG = { live: d.live, min: Math.min(...d.gr), n: d.gr.length }; });
   const s1 = M.watch({ t: 0, slot: 1 }, 'level', d => { gotL = { live: d.live, in0: d.in[d.in.length - 1], out0: d.out[d.out.length - 1] }; });
@@ -426,10 +426,10 @@ async function testJuceBridgeAndNativePacket() {
   ])).toString('base64');
 
   for (const f of listeners.s88tap || []) f(payloadB64);
-  assert.ok(gotG && gotG.live && gotG.min < -5, 'JUCE bridge gain decode failed: ' + JSON.stringify(gotG));
-  assert.ok(gotL && gotL.live && gotL.in0 > -10, 'JUCE bridge level decode failed: ' + JSON.stringify(gotL));
-  assert.ok(gotS && gotS.live && gotS.len === 96 && gotS.max > -20, 'JUCE bridge spectrum decode failed: ' + JSON.stringify(gotS));
-  assert.ok(gotH && gotH.live && gotH.n >= 1, 'JUCE bridge hits decode failed: ' + JSON.stringify(gotH));
+  assert.ok(gotG && gotG.live && gotG.min < -5, 'app bridge gain decode failed: ' + JSON.stringify(gotG));
+  assert.ok(gotL && gotL.live && gotL.in0 > -10, 'app bridge level decode failed: ' + JSON.stringify(gotL));
+  assert.ok(gotS && gotS.live && gotS.len === 96 && gotS.max > -20, 'app bridge spectrum decode failed: ' + JSON.stringify(gotS));
+  assert.ok(gotH && gotH.live && gotH.n >= 1, 'app bridge hits decode failed: ' + JSON.stringify(gotH));
   s0(); s1(); s2(); s3();
   let trace;
   const off=M.watch({t:1,thing:3,end:1},'trace',d=>{trace=d;});
@@ -683,15 +683,15 @@ async function testHeadlessNodeBackend() {
 }
 
 if(process.argv.includes('--trace')) {
-  await testJuceBridgeAndNativePacket();
+  await testAppBridgeAndNativePacket();
   console.log('ok   Room address, four trace rows and tap release');
   process.exit(0);
 }
 await testWorkletAndWebBackend(true);
 await testWorkletAndWebBackend(false);
-await testJuceBridgeAndNativePacket();
+await testAppBridgeAndNativePacket();
 testSplLiveBinding();
 testNoPretending();
 testLabPluginMeterLifecycle();
 await testHeadlessNodeBackend();
-console.log('taps.test.mjs: ALL PASS (SAB, transfer-reuse, JUCE/native, SPL live, plug-in lab lifecycle, headless Node)');
+console.log('taps.test.mjs: ALL PASS (SAB, transfer-reuse, app/native, SPL live, plug-in lab lifecycle, headless Node)');

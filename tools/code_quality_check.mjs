@@ -107,7 +107,6 @@ runStep('Hot RT Path Debug-Print Scan', () => {
   const hotFiles = [
     'src/stellate88/Process.cpp',
     'src/stellate88/AudioGraph.cpp',
-    'src/stellate88/Plugin.cpp',
     'src/stellate88/PluginBlock.h',
     'src/stellate88/MidiOut.cpp',
     'src/stellate88/Synth.cpp',

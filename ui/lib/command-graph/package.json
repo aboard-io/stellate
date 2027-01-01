@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "Commands as data: undo, a log that plays again, and proofs of every state.",
+  "description": "Declare an application's command map as data: atomic execution, undo/redo, deterministic replay, help, rehearsals, and state-space checks.",
   "exports": {
     ".": {
       "types": "./index.d.ts",

@@ -475,7 +475,6 @@ Generated from `credits.json`. Full license texts and media notices live in [Ope
 | [PSL](https://github.com/free-audio/clap-wrapper) | Public domain | plugins | Declares the gain reduction interface. |
 | [ARA declarations](https://github.com/Celemony/ARA_API) | Apache-2.0 | plugins | Defines the wrapper’s extension interfaces. |
 | [MTS-ESP](https://github.com/ODDSound/MTS-ESP) | 0BSD | build | Provides optional dynamic tuning declarations. |
-| [JUCE](https://github.com/juce-framework/JUCE) | AGPL-3.0-only | build | Supports the optional studio apps and legacy comparison build. |
 | [abc2svg](https://chiselapp.com/user/moinejf/repository/abc2svg) | LGPL-3.0-or-later | app | Engraves ABC music notation as SVG with its music glyph font. |
 | [CodeMirror](https://codemirror.net/) | MIT | app | Edits SPL in the script room, the app builder and the console. |
 | [Marked](https://marked.js.org/) | MIT AND BSD-3-Clause | app | Parses Markdown for manual chapters and playable documents. |

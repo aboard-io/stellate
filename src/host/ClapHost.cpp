@@ -141,6 +141,7 @@ public:
     ClapPluginInstance(void* handle, const clap_plugin_entry_t* entry,
                        const clap_plugin_t* plugin, PluginSlotSpec spec, bool ownPlugin = true)
         : dlHandle(handle), entry(entry), plugin(plugin), ownPlugin(ownPlugin), info(std::move(spec)) {
+        for (auto& q : sideScratch) q.assign(size_t(scratchCap), 0.f);
         inScratch[0].assign(size_t(scratchCap), 0.f);
         inScratch[1].assign(size_t(scratchCap), 0.f);
         outScratch[0].assign(size_t(scratchCap), 0.f);
@@ -150,6 +151,8 @@ public:
             latencyExt = static_cast<const clap_plugin_latency_t*>(plugin->get_extension(plugin, "clap.latency"));
             stateExt = static_cast<const clap_plugin_state_t*>(plugin->get_extension(plugin, "clap.state"));
             audioPortsExt = static_cast<const clap_plugin_audio_ports_t*>(plugin->get_extension(plugin, "clap.audio-ports"));
+            for (const char* name : { "clap.audio-ports-activation/2", "clap.audio-ports-activation/draft-2" })
+                if (!portSwitch) portSwitch = static_cast<const clap_plugin_audio_ports_activation_t*>(plugin->get_extension(plugin, name));
             renderExt = static_cast<const clap_plugin_render_t*>(plugin->get_extension(plugin, CLAP_EXT_RENDER));
         }
         if (paramsExt && paramsExt->count && paramsExt->get_info) {
@@ -192,9 +195,12 @@ public:
 
     void prepare(double sampleRate, int maxBlock) override {
         if (!plugin) return;
+        if (sampleRate > 0.0) rate = sampleRate;
         const uint32_t bs = uint32_t(std::clamp(maxBlock, 16, 8192));
         if (processing && plugin->stop_processing) { plugin->stop_processing(plugin); processing = false; }
         if (activated && plugin->deactivate) { plugin->deactivate(plugin); activated = false; }
+        sidePort = audioPortsExt && audioPortsExt->count && audioPortsExt->count(plugin, true) > 1;
+        if (sidePort && portSwitch && portSwitch->set_active) portSwitch->set_active(plugin, true, 1, sideOn, 32);
         if (plugin->activate && plugin->activate(plugin, sampleRate, 1, bs)) {
             activated = true;
             if (plugin->start_processing && plugin->start_processing(plugin)) processing = true;
@@ -205,11 +211,15 @@ public:
         hasAudioIn = inPorts > 0;
         hasAudioOut = outPorts > 0;
         scratchCap = int(bs);
+        for (auto& q : sideScratch) q.assign(bs, 0.f);
         inScratch[0].assign(bs, 0.f);
         inScratch[1].assign(bs, 0.f);
         outScratch[0].assign(bs, 0.f);
         outScratch[1].assign(bs, 0.f);
     }
+
+    bool sideDiffers(bool fed) const override { return sidePort && portSwitch && sideOn.load(std::memory_order_acquire) != fed; }
+    void useSide(bool fed) override { sideOn.store(fed, std::memory_order_release); prepare(rate, scratchCap); }
 
     void reset() override {
         if (plugin && plugin->reset) plugin->reset(plugin);
@@ -225,7 +235,12 @@ public:
                             const ExternalProcessContext& ctx) override {
         automation = ctx.params;
         nAutomation = ctx.numParams;
+        song = &ctx.transport;
+        side[0] = ctx.sideL;
+        side[1] = ctx.sideR ? ctx.sideR : ctx.sideL;
         process(in, ni, out, no, n, ctx.midi, ctx.numMidi);
+        song = nullptr;
+        side[0] = side[1] = nullptr;
         nAutomation = 0;
         automation = nullptr;
     }
@@ -310,13 +325,21 @@ public:
             if (inPtrs[0] == inScratch[0].data()) std::fill_n(inPtrs[0], chunk, 0.f);
             if (inPtrs[1] == inScratch[1].data()) std::fill_n(inPtrs[1], chunk, 0.f);
 
-            clap_audio_buffer_t inBuf { inPtrs, nullptr, 2, 0, 0 };
+            float* sidePtrs[2];
+            for (int c = 0; c < 2; ++c) {
+                sidePtrs[c] = sideScratch[c].data();
+                if (side[c]) std::copy_n(side[c] + base, chunk, sidePtrs[c]);
+                else std::fill_n(sidePtrs[c], chunk, 0.f);
+            }
+            clap_audio_buffer_t inBuf[2] { { inPtrs, nullptr, 2, 0, 0 }, { sidePtrs, nullptr, 2, 0, 0 } };
             clap_audio_buffer_t outBuf { outPtrs, nullptr, 2, 0, 0 };
             clap_process_t proc {};
             proc.steady_time = steadyTime;
+            const clap_event_transport_t now = song ? transportAt(*song, base) : clap_event_transport_t {};
+            proc.transport = song ? &now : nullptr;
             proc.frames_count = uint32_t(chunk);
-            proc.audio_inputs = hasAudioIn ? &inBuf : nullptr;
-            proc.audio_inputs_count = hasAudioIn ? 1u : 0u;
+            proc.audio_inputs = hasAudioIn ? inBuf : nullptr;
+            proc.audio_inputs_count = !hasAudioIn ? 0u : sidePort ? 2u : 1u;
             proc.audio_outputs = hasAudioOut ? &outBuf : nullptr;
             proc.audio_outputs_count = hasAudioOut ? 1u : 0u;
             proc.in_events = &inEv;
@@ -326,6 +349,35 @@ public:
             steadyTime += chunk;
             base += chunk;
         }
+    }
+
+    // Where the song is, `offset` samples into the block
+    clap_event_transport_t transportAt(const ExternalTransport& t, int offset) const {
+        const auto beats = [](double b) { return int64_t(std::llround(b * double(CLAP_BEATTIME_FACTOR))); };
+        const auto secs = [](double x) { return int64_t(std::llround(x * double(CLAP_SECTIME_FACTOR))); };
+        const double bpm = t.bpm > 0.0 ? t.bpm : 120.0, on = t.playing ? double(offset) / rate : 0.0;
+        const double perBar = 4.0 * std::max(1, int(t.timeSigNum)) / std::max(1, int(t.timeSigDen));
+        const double at = t.ppqPosition + on * bpm / 60.0;
+        const double bar = t.barStartPpq + std::floor((at - t.barStartPpq) / perBar + 1e-9) * perBar;
+        clap_event_transport_t e {};
+        e.header.size = sizeof e;
+        e.header.space_id = CLAP_CORE_EVENT_SPACE_ID;
+        e.header.type = CLAP_EVENT_TRANSPORT;
+        e.flags = CLAP_TRANSPORT_HAS_TEMPO | CLAP_TRANSPORT_HAS_BEATS_TIMELINE | CLAP_TRANSPORT_HAS_SECONDS_TIMELINE | CLAP_TRANSPORT_HAS_TIME_SIGNATURE;
+        if (t.playing) e.flags |= CLAP_TRANSPORT_IS_PLAYING;
+        if (t.looping) e.flags |= CLAP_TRANSPORT_IS_LOOP_ACTIVE;
+        e.song_pos_beats = beats(at);
+        e.song_pos_seconds = secs(double(t.samplePos) / rate + on);
+        e.tempo = bpm;
+        e.loop_start_beats = beats(t.loopStartPpq);
+        e.loop_end_beats = beats(t.loopEndPpq);
+        e.loop_start_seconds = secs(t.loopStartPpq * 60.0 / bpm);
+        e.loop_end_seconds = secs(t.loopEndPpq * 60.0 / bpm);
+        e.bar_start = beats(bar);
+        e.bar_number = int32_t(std::floor(bar / perBar + 0.5));
+        e.tsig_num = uint16_t(std::max(1, int(t.timeSigNum)));
+        e.tsig_denom = uint16_t(std::max(1, int(t.timeSigDen)));
+        return e;
     }
 
     int latencySamples() const override {
@@ -409,6 +461,10 @@ private:
     const clap_plugin_latency_t* latencyExt = nullptr;
     const clap_plugin_state_t* stateExt = nullptr;
     const clap_plugin_audio_ports_t* audioPortsExt = nullptr;
+    const clap_plugin_audio_ports_activation_t* portSwitch = nullptr;
+    bool sidePort = false;
+    std::atomic<bool> sideOn { false };
+    const float* side[2] {}; // (for the block being played)
     const clap_plugin_render_t* renderExt = nullptr;
     PluginSlotSpec info;
     std::vector<PluginParamDesc> paramCache;
@@ -420,11 +476,13 @@ private:
     }
     const ExternalParamChange* automation = nullptr;
     int nAutomation = 0;
+    const ExternalTransport* song = nullptr; // (for the block being played)
+    double rate = 48000.0;
     ParamQueue paramQueue;
     mutable std::mutex paramMu; // control-thread only; never locked on audio thread
     EventListCtx evCtx;
     int scratchCap = 512;
-    std::vector<float> inScratch[2], outScratch[2];
+    std::vector<float> inScratch[2], outScratch[2], sideScratch[2];
     bool activated = false;
     bool processing = false;
     bool hasAudioIn = true;

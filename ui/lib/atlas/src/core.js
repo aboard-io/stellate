@@ -1,5 +1,5 @@
 // @ts-check
-// zoom-atlas/core: what needs no page. Sources, themes and layouts, and marks as SVG or as letters. types/core.d.ts. MIT
+// zoom-atlas/core: headless sources, themes, layouts, and SVG/text rendering. See types/core.d.ts. MIT
 import { FaultError as AtlasError } from '../../command-graph/faults.js';
 import { read } from './core/data.js';
 import { laid } from './core/laid.js';

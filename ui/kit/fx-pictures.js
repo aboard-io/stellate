@@ -35,7 +35,7 @@ let worker = null, busy = null, idle = 0, nextId = 1, lost = false;
 const keyOf = u => JSON.stringify([u.type, u.p, u.mode | 0, u.mix == null ? 100 : Math.round(u.mix), [u.sync, u.div], u.fir || 0, u.rows || 0, u.ir || 0, u.micro ? [u.micro.name, u.micro.spl, u.micro.code && u.micro.code.length, u.picture] : 0, u.bpm, u.view ? [u.view, u.turn, u.hears, u.odd] : u.turn || 0, u.view === 'notes' || u.type === 'PITCHLAB' ? [u.key, u.scale, u.ref, u.tuning] : 0]);
 async function hire() {
   if (worker || lost) return worker;
-  if (typeof Worker === 'undefined' || root.__JUCE__) { lost = true; return null; } // (an app or a plug-in has no engine for the page)
+  if (typeof Worker === 'undefined' || root.__S88_APP__) { lost = true; return null; } // (an app or a plug-in has no engine for the page)
   if (!root.S88Web?.engineTag) return null;
   try {
     await root.S88Later?.sure();

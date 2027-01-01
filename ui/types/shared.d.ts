@@ -95,12 +95,12 @@ interface S88WebApi {
   keyFocus?: (on: boolean) => unknown;
   /** the native machine's start-up log, and its version (a count of changes) */
 }
-/** the plugin's web view (JUCE): its backend, the native function's events */
-interface JuceBackend {
+/** an app's web view: its backend, the native function's events */
+interface AppBackend {
   addEventListener<T = unknown>(name: string, fn: (e: T) => void): void; // (each event its own payload)
   emitEvent(name: string, payload: unknown): void;
 }
-interface JuceGlobal { backend: JuceBackend }
+interface AppGlobal { backend: AppBackend }
 /** the native machine's own calls: the clock the start-up log reads */
 interface S88Natives { clock?: () => number }
 /** claude.ai's page API, where the page runs inside an artifact */

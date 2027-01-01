@@ -1,4 +1,4 @@
-// zoom-atlas/check: tries a theme in every way that it may be used. It needs no page.
+// zoom-atlas/check: headless theme validation without a browser.
 import type { Fault } from './fault.js';
 import type { Theme } from './theme.js';
 
@@ -7,8 +7,8 @@ export interface Report {
   ok: boolean;
   parts: readonly { part: CheckPart; ok: boolean; tried: number; faults: readonly Fault[] }[];
 }
-/** `shape`: its names and rules. `reading`: words are 7 to 1 and edges 3 to 1. `kinds`: they can be told apart, by those too
- * who see fewer colors. `targets`: a name has room on a phone. Samples common depths and states in each mode */
+/** Validate a theme across four checks: `shape` (names and rules), `reading` (7:1 text and 3:1 edge contrast),
+ * `kinds` (distinguishable under color-vision deficiencies), and `targets` (label room on phone widths). */
 export function check(theme: Theme | string, o?: { only?: readonly CheckPart[] }): Promise<Report>;
-/** A report as text: each part, and each fault with what to write in its place */
+/** Format a validation report as human-readable text with suggested fixes. */
 export function tell(report: Report): string;

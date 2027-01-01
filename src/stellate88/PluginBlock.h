@@ -6,7 +6,7 @@
 
 namespace s88 {
 
-// JUCE calls post on audio threads, possibly overlapping. Workers pin the
+// A host may post on audio threads, possibly overlapping. Workers pin the
 // current cell until they leave. Only the control thread destroys handles.
 template<class T>
 class WorkgroupInbox {

@@ -4,7 +4,7 @@ Header-only C++17 port of [ui/lib/atlas/math.js](../../ui/lib/atlas/math.js) and
 
 - **Single header:** `src/atlas/atlas.hpp` (`namespace s88::atlas`).
 - **Zero heap allocations** in all math, layout, and lock functions (`strips` uses either a stack buffer up to `MAX_CHUNK_NODES = 600` or caller-provided scratch arrays; `Lock` uses `std::string_view` or integer IDs and a template callable with no `std::function`).
-- **No exceptions** (`noexcept` throughout, compiles cleanly with `-fno-exceptions`), **no JUCE**, **no OS headers**.
+- **No exceptions** (`noexcept` throughout, compiles cleanly with `-fno-exceptions`), **no OS headers**.
 - **Doubles throughout**, verified against `tests/atlas-vectors.json` to 1 part in $10^9$ (measured worst-case relative error $< 3 \times 10^{-15}$).
 
 ---
@@ -94,7 +94,7 @@ Each renderer consumes the exact same `Op` list, differing only in coordinate tr
   1. $k$ **must** include `contentsScale` $s$; omitting $s$ on a 2× or 3× display makes glyph edges $s\times$ too soft.
   2. Clamping $2qk \ge 1$ prevents the glyph quad's exterior ($d = 0$) from acquiring non-zero alpha ($0.5 - qk > 0$) when tiny text falls below $k < 1/(2q)$ (and the scene builder already replaces text below 7 logical px with bar rects).
 - **Clip stack:** Intersect nested `OpKind::Clip` rects, scale by $s$, clamp to $[0, W_{\text{px}}] \times [0, H_{\text{px}}]$, and call `setScissorRect` (Metal validates that `x + width <= drawableWidth` and traps otherwise).
-- **Locked view:** Hide the locked node id from the display list and place the native `NSView` / `UIView` / JUCE component at `round(L.x * s) / s`, `round(L.y * s) / s` at scale `1.0`. Never rasterize text into a texture and scale it during `Locking`/`Leaving`.
+- **Locked view:** Hide the locked node id from the display list and place the native `NSView` / `UIView` at `round(L.x * s) / s`, `round(L.y * s) / s` at scale `1.0`. Never rasterize text into a texture and scale it during `Locking`/`Leaving`.
 - **Optional far-out globe:** If enabled when zoomed all the way out, apply the sphere warp in the vertex shader (and inverse warp on pointer hit-tests), restricting longitude to the front hemisphere ($\lambda = \frac{\pi}{2} x$ or discarding $\cos\lambda < 0$) so the back hemisphere does not fold over the front.
 
 ### 2. Core Graphics (`CGContext` on macOS / iOS, offline snapshots)

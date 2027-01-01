@@ -1,5 +1,5 @@
 // THE MATH AND LOCK MACHINE OF THE ZOOMABLE INTERFACE (docs/ZUI-MATH.md, docs/ZUI.md).
-// Header-only C++17: no heap allocation, no exceptions, no JUCE, no OS headers.
+// Header-only C++17: no heap allocation, no exceptions, no OS headers.
 // Mirrors ui/lib/atlas/math.js and ui/lib/atlas/lock.js with the same names and behaviour, in doubles.
 // Verified against tests/atlas-vectors.json to 1 part in 1e9. MIT
 

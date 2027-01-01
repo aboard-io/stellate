@@ -1,71 +1,67 @@
-// Where places stand. A shell is data. Decisions 1, 7, 18 and 20 of docs/LIBRARY.md.
+// Declarative Shell layout definitions governing how Views and layers are arranged.
 import type { Json, Thing } from './data.js';
 import type { Is } from './plugin.js';
 
-/** Scaled px, a share of the remainder, or a standard toolbar size */
+/** Grid track size in scaled px, flexible remainder (`'*'`), or standard toolbar height (`'auto'`). */
 export type Track = number | '*' | 'auto';
-/** Layout and controls surrounding the atlas view. */
+/** Declarative layout of regions, overlay layers, and item routes surrounding the Atlas. */
 export interface Shell {
   name: string;
   about?: string;
-  /** the names of the regions, as in a CSS grid */
+  /** CSS-grid-like area names defining rows and columns. */
   area: readonly string[];
   columns: readonly Track[];
   rows: readonly Track[];
-  /** always there */
+  /** Persistent regions always mounted in the shell. */
   regions: Record<string, Region>;
-  /** there when a route sends something to them */
+  /** Overlay layers activated when a route targets them. */
   layers?: Record<string, Layer>;
-  /** where an opened place goes. The first that fits */
+  /** Routing rules deciding where opened items appear (first match wins). */
   routes: readonly Route[];
-  /** what gives way when there is no room, in this order. When there is room again, all of it comes back */
+  /** Responsive fallbacks applied when viewport space shrinks (restored automatically when space returns). */
   narrow?: readonly Narrow[];
 }
 export interface Region {
-  /** the id of a place. '' is everything */
+  /** Pinned item ID (`''` means root). */
   shows?: string;
-  /** it shows the chosen thing, or the nearest of this kind that the chosen one is in */
+  /** Track the selected item or its nearest ancestor of the given kind. */
   follows?: { kind: string };
-  /** the parts of what it shows, a list, or the parts beside the one that is open in it */
+  /** Automatic tab source for this region. */
   tabs?: 'children' | 'siblings' | readonly string[];
-  /** it is there only while something is open in it. Its row or column is a number */
+  /** Show this region only while an item is open inside it. */
   opened?: boolean;
-  /** 'map', 'list', 'bar', or a plug-in's by its whole name. Without it, the place's own body */
+  /** View renderer name (`'map'`, `'list'`, `'bar'`, or a qualified plugin View). Defaults to the item's own body. */
   view?: string;
   head?: boolean;
-  /** a person can change its size */
+  /** Allow users to resize this region by dragging. */
   drag?: boolean;
   folds?: boolean;
   key?: string;
 }
 export interface Layer {
-  /** 'window', a region, or several that it covers together */
+  /** Region name(s) or `'window'` covered by this layer. */
   over: string | readonly string[];
   size: 'all' | 'half' | 'body';
-  /** where it comes from: the thing's own place, or an end */
+  /** Entrance animation origin (`'place'` zooms from the item's bounds; `'end'` slides from the edge). */
   from?: 'place' | 'end';
   side?: 'end' | 'bottom';
   shade?: boolean;
   outside?: 'close';
-  /** how many at once. The oldest rests */
+  /** Maximum simultaneously mounted items in this layer. */
   holds?: number;
-  /** the parts beside the one that is open in it */
   tabs?: 'siblings';
 }
 export interface Route { id?: string; kind?: string; is?: Is; to: string }
-/** `under` is px at type 1. It also comes when the bodies cannot have their `least` */
-/** What gives way. One of `under` and `lower` is enough */
+/** Responsive collapse or shell-switch rule triggered by viewport width/height (in px at text scale 1). */
 export interface Narrow {
-  /** in a window narrower than this, in px at type 1 */
   under?: number;
-  /** in a window lower than this, such as a phone on its side */
   lower?: number;
   fold?: readonly string[];
   shell?: string;
 }
-/** What a person has done to a shell. Each shell keeps its own */
+/** Current shell layout state (persisted independently per shell name). */
 export interface ShellNow {
-  /** The visible shell after narrow rules. name is the requested shell. */
+  /** Active shell name after applying `narrow` rules. `name` is the user-requested shell. */
   readonly effective: string;
   readonly name: string;
   readonly folded: readonly string[];
@@ -73,37 +69,37 @@ export interface ShellNow {
   readonly tabs: Readonly<Record<string, string>>;
 }
 
-/** What the address says */
+/** Addressable navigation location synced to the URL hash. */
 export interface Place {
-  /** what the eye is on, or what is open in front */
+  /** Focused item ID, or frontmost open item ID. */
   readonly id: string;
   readonly open: boolean;
-  /** the others that are open */
+  /** Additional open background item IDs. */
   readonly with: readonly string[];
 }
 export interface OpenPlace {
   readonly id: string;
-  /** the open place that opened it */
+  /** ID of the open View that launched this one, if any. */
   readonly by: string | null;
-  /** where the focus goes when it closes */
+  /** Focus restoration target when this View closes. */
   readonly returnTo: { readonly place: string | null; readonly control: string | null };
 }
-/** A question that must be answered before anything else */
+/** Blocking modal prompt. Pressing Escape selects `safe`. */
 export interface Question { readonly text: string; readonly answers: readonly string[]; readonly safe: string }
-/** What is so, whichever shell shows it */
+/** Shell-independent Atlas state snapshot. */
 export interface State {
   readonly chosen: string | null;
-  /** the open place with the focus */
+  /** Frontmost open View with focus. */
   readonly front: string | null;
   readonly open: readonly OpenPlace[];
   readonly asked: Question | null;
   readonly settings: Readonly<Record<string, Json>>;
-  /** what a map shows and how: a scope, a layer, one thing alone. It is the same in every shell, and can be taken back */
+  /** Map presentation state (scope, lens, focus mode), shared across shells and undoable. */
   readonly look: Readonly<Record<string, Json>>;
-  /** each plug-in's own, by its name */
+  /** Private plugin state slices keyed by plugin name. */
   readonly plugins: Readonly<Record<string, Json>>;
 }
-/** A thing as it is on the map now, in px of the window */
+/** Visible item with computed viewport coordinates in CSS px. */
 export interface Placed {
   readonly thing: Thing;
   readonly x: number; readonly y: number; readonly w: number; readonly h: number;

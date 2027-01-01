@@ -1,46 +1,45 @@
-// What is in an open place: elements of the page. Decision 17 of docs/LIBRARY.md.
+// Lifecycle and interface for open View bodies rendered in DOM elements.
 import type { Json, Size, Stop, Thing } from './data.js';
 import type { PluginHost } from './plugin.js';
 
-/** How a kind of thing opens */
+/** Configuration describing how a kind opens into a live View body. */
 export interface Open<S extends object = object> {
-  /** the size it is best at, in px at type 1 */
+  /** Preferred width in CSS px at text scale 1. */
   width: number;
   height: number;
-  /** Preferred minimum. Triggers narrow rules when space runs out. */
+  /** Preferred minimum dimensions. Triggers shell `narrow` rules when unavailable. */
   least?: readonly [width: number, height: number];
-  /** what a drag or a wheel moves in it */
+  /** Axes scrolled internally by this body. */
   scroll: 'none' | 'x' | 'y' | 'both';
-  /** whether it has a scale of its own. A pinch in it then changes that, and not the map */
+  /** Axes with internal zoom. Pinches affect the body instead of the Atlas until its edge is reached. */
   zoom?: 'none' | 'x' | 'both';
-  /** false: coming near it on a map, or a press there, goes to it like any folder. Only a command opens it */
+  /** Set `false` to prevent zooming or clicking on the map from auto-opening this View (commands can still open it). */
   near?: boolean;
-  /** A panel grows over the map without enlarging the map behind it. */
+  /** When `true`, renders as an overlay panel without zooming the underlying map. */
   panel?: boolean;
-  /** Fills the box. It is called once, and the box stays the same element until `close`.
-   * A drag that is the body's own calls `preventDefault` in `pointerdown` */
+  /** Mount the View body once into `box` (the element persists until `close()`).
+   * Call `preventDefault()` in `pointerdown` to claim a drag gesture. */
   mount(box: HTMLElement, thing: Thing, ctx: BodyHost<S>, was: { kept: Json | undefined }): Body | void;
 }
-/** All of it may be left out */
+/** Optional lifecycle hooks returned by `Open.mount()`. */
 export interface Body {
-  /** What is done with all of the thing, in the heading beside its name. It stays the same element */
+  /** Optional toolbar element placed beside the View title. */
   tools?: HTMLElement;
-  /** The thing has other facts, or the plug-in's own state has changed: read `ctx.state` again. A command that this body ran
-   * is told of here too, so there is one place that shows what is so */
+  /** Called when the item's data or plugin state changes (including after commands run by this body). */
   update?(thing: Thing): void;
-  /** the box has another size. Go by this, never by the window */
+  /** Called when the container box resizes. Lay out relative to `size`, not the browser window. */
   resize?(size: Size): void;
-  /** At the start of a pinch. Return 'start' or 'both' to let the map take over. */
+  /** Called at the start of a pinch gesture. Return `'start'` or `'both'` to hand zoom control back to the Atlas. */
   atEdge?(axis: 'zoom'): 'start' | 'end' | 'both' | null;
-  /** it is covered: stop every frame. Sound goes on */
+  /** Called when covered or hidden: pause animation loops, while keeping audio playing if active. */
   rest?(): void;
   wake?(): void;
-  /** what its next `mount` should have, when it is put away */
+  /** Return serializable UI state (scroll offset, local zoom) to preserve across unmount/remount. */
   keep?(): Json;
-  /** undo all that `mount` did */
+  /** Clean up listeners, timers, and resources created in `mount()`. */
   close?(): void;
 }
 export interface BodyHost<S extends object = object> extends PluginHost<S> {
-  /** Says that this body has work that is not saved. It is not put away until the hold is let go */
+  /** Mark this View as having unsaved changes so it is not evicted until the returned release function is called. */
   hold(why: string): Stop;
 }

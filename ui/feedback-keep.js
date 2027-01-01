@@ -45,7 +45,7 @@ function tidy() {
   if (Object.keys(some).length < Object.keys(all).length) write(SONGS, some);
 }
 
-const local = () => /^https?:$/.test(location.protocol) && !root.__JUCE__;
+const local = () => /^https?:$/.test(location.protocol) && !root.__S88_APP__;
 const ask = (method, event) => fetch(new URL('/feedback', location.href), {
   method, cache: 'no-store', credentials: 'same-origin',
   ...(event ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(event) } : { headers: { Accept: 'application/json' } }),

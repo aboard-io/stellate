@@ -25,10 +25,10 @@ There are four faces to choose from:
 | Target | Face | Graph runs in | Host | What exists |
 | --- | --- | --- | --- | --- |
 | **Web** | Full page | The browser | Web Audio, Web MIDI | Live. Installs and works offline |
-| **Mac app** | Full page | The app's web view | JUCE | The `STELLATE88_Standalone` target. Compiles and starts; its window has not been checked end to end |
-| **iOS app** | Full page, one instrument | Web view | JUCE | The web app, and an Xcode build of an app and an AUv3 (`cmake/ios.cmake`, [IPHONE.md](IPHONE.md)). Builds again; not yet checked on hardware |
+| **Mac app** | Full page | The app's web view | To be written | None. The old one was removed on 1 January 2027 |
+| **iOS app** | Full page, one instrument | Web view | To be written | The web app, on the home screen ([IPHONE.md](IPHONE.md)). No app of its own |
 | **Plug-ins** | One instrument or effect | Its own page | The music program | Native CLAP, VST3, Audio Unit and standalone builds in testing. See [the plug-in builds](#plug-ins). |
-| **Whole-studio plug-in** | Full page | Web view | The music program | The same `STELLATE88` target makes VST3 and AU |
+| **Whole-studio plug-in** | Full page | Web view | The music program | None. It was the same program as the old Mac app |
 | **Text** | Text | Node | Files, and audio out | `tests/headless.js` starts in 0.6 s. No program to install |
 | **Portable controller** | Controls | A small JavaScript engine | Schwung, unofficial | Silverfish as a module (`node tools/build.mjs portable`), tried in a stand-in host on a Mac. Not yet compiled for a the controller, or run on one ([CONTROLS.md](CONTROLS.md)) |
 
@@ -47,10 +47,8 @@ The host lists each product with its own name, ID, editor and presets. `plugins/
 
 Four of the racks are the classics in [CLASSICS.md](CLASSICS.md) under the names we give them. No plug-in is named after another maker's.
 
-**How one is made.** The twelve native plug-ins share one processor. CLAP, clap-wrapper and the VST3 SDK use the MIT licence. AudioUnitSDK uses Apache-2.0. The native bundles have no JUCE dependency. See
-[the native plan](JUCE-FREE.md). `plugins/Core.h` owns the song,
+**How one is made.** The twelve native plug-ins share one processor. CLAP, clap-wrapper and the VST3 SDK use the MIT licence. AudioUnitSDK uses Apache-2.0. `plugins/Core.h` owns the song,
 `Clap.cpp` handles the host and `Page.h` and `Mac.mm` connect the page.
-The previous processor remains in `PluginShell.cpp` for comparison.
 
 - `plugins/bake.mjs` runs the app without a screen and writes down each preset as the song the engine plays, and each parameter as the numbers in that song it moves. The plug-in runs no commands and no SPL.
 - `plugins/page.mjs` puts the page together: `plugins/ui` and only the files of `ui/` it needs. The sound never waits for the page. With the window shut, the engine plays on.
@@ -87,10 +85,9 @@ For a local audition, `tools/user-plugins.py lay` copies only the three plug-in 
 **To build just one locally** without the studio targets, signing or installation
 
     cmake -S . -B build/clap -G Ninja -DCMAKE_BUILD_TYPE=Release \
-      -DS88_MAC_VSTS=ON -DS88_PLUGINS=OFF -DS88_PRODUCTS=silverfish \
-      -DS88_LTO=OFF -DFETCHCONTENT_FULLY_DISCONNECTED=ON
+      -DS88_MAC_VSTS=ON -DS88_PRODUCTS=silverfish
     cmake --build build/clap -j4 --target plugins clap-check au-check vst-check incoming-check notes-check
-    ctest --test-dir build/clap -R '^(clap_silverfish|plugin_au|plugin_vst|plugin_incoming|plugin_notes|plugin_bundles|plugins_no_juce)$'
+    ctest --test-dir build/clap -R '^(clap_silverfish|plugin_au|plugin_vst|plugin_incoming|plugin_notes|plugin_bundles)$'
 
 Use comma-separated catalog IDs in `S88_PRODUCTS`. Leaving it empty
 selects all 17 instruments and 10 effects. The four self-contained bundles
@@ -112,24 +109,18 @@ with new names, inspect dependencies and exports, and query VST3 classes and AU
 factories in process. The AU probe calls the SDK dispatch table directly
 without registering a component.
 
-An optional local source tree in `-DS88_CHECK_JUCE=...` adds the
-comparison host and the settings and shell fixtures. No product links it.
-
 **The release command** `node tools/build.mjs plugins` builds both
 architectures, runs host checks and packages under `dist/plugins/`.
-It requires a local `JUCE_DIR` for the tests. `S88_PLUGINS=silverfish,walnut`
+`S88_PLUGINS=silverfish,walnut`
 selects those two. Packaging signs the copies. It installs nothing.
-Keep release builds on hold pending the checks in the linked record.
 
 It replaces `dist/plugins/` only if it made what is there. If the folder holds anything else, it stops and changes nothing. The same goes for any folder given with `--out`.
 
 **Accents on the drum machines.** A MIDI note at velocity 112 or more is an accent, and the Accent knob says how much louder and sharper it is. On the page, press a pad near its top, hold Shift, or turn on the panel's accent button. `tests/s88accent.cpp` checks it in the engine (`Engine::hardAccent`, which only the drum machines set).
 
-**The check** (`plugins/check.mm`) opens each built plug-in as a music program does. It plays every preset and says how loud each is, and that no two are the same. It turns the first 16 parameters and says which cannot be heard. It saves, opens again and compares the sound. For an effect, it checks that the sound passes unchanged with the mix at 0, and that the delay told to the host is the true one. With `--picture DIR` it opens the window and keeps a picture of it. On a drum machine it also plays accents, offline and live, in blocks of 1, 64 and 517, and presses each pad to see that it plays the drum its MIDI note plays.
 
-It then plays each one live, with the sound on a second thread: blocks of changing length, a note and a pedal let go while bypassed, 2,000 notes in one block, and presets and parameters changed while it plays. A bypassed effect gives back what came in, as late as the delay it tells the host.
 
-**The other checks.** `plugins/settings-check.cpp` (ctest `plugin_settings`) takes every setting of every plug-in. It puts each at its ends and its middle and reads it back, from the host's side and from the song's. It reads the value as text and types that text in. It moves each one while a note sounds, and fails if the sound jumps by more than 0.01 of full scale at each block. It saves, opens again and compares the sound, opens a state from before the settings were there, and sees that a knob turned on the page is one gesture and that the host is never told what it said itself. `--cost` says how long each takes to open and what it costs while nothing plays. `plugins/shell-check.cpp` is the shell without JUCE's wrappers. It is given blocks longer than it was told to expect, because JUCE's VST3 wrapper has no room for those and fails before the shell sees them. It also checks which change wins when a preset and automation meet, and that an edit made in one preset never lands in another. `node tests/browser/plugin-pages.mjs` opens the catalog pages in a browser and uses a control, a preset and a key on each.
+**The other checks.** `plugins/settings-check.cpp` (ctest `plugin_settings`) takes every setting of every plug-in. It puts each at its ends and its middle and reads it back, from the host's side and from the song's. It reads the value as text and types that text in. It moves each one while a note sounds, and fails if the sound jumps by more than 0.01 of full scale at each block. It saves, opens again and compares the sound, opens a state from before the settings were there, and sees that a knob turned on the page is one gesture and that the host is never told what it said itself. `--cost` says how long each takes to open and what it costs while nothing plays. `plugins/shell-check.cpp` runs the shared core with no plug-in format round it. It is given blocks longer than it was told to expect. It also checks which change wins when a preset and automation meet, and that an edit made in one preset never lands in another. `node tests/browser/plugin-pages.mjs` opens the catalog pages in a browser and uses a control, a preset and a key on each.
 
 **The installer** (`tools/package_mac_vsts.mjs`, `plugins/installer/`) comes on one disk image with the remover. Each selected format installs the whole collection. The four choices are CLAP, VST3, Audio Unit and App. App starts off. The download page offers just the disk image. The disk also contains the source archive and licenses. It can install for everyone, or for one person, in their home folder. Its pages are web pages. `node plugins/installer/look.mjs dist/plugins/pages OUT` draws them in a window like the installer's, in light and dark.
 
@@ -175,7 +166,7 @@ One list, `targets/targets.json`, says for each target its face, host, formats, 
     node tools/build.mjs portable
     node tools/build.mjs --list
 
-The `pages` target is the web one without what only a browser needs to work offline. CMake runs it, and puts the folder into the Mac app, the iOS app and the whole-studio plug-in.
+The `pages` target is the web one without what only a browser needs to work offline. It is for an app to carry. No app uses it now.
 
 The web target is done: the command builds it, the deploy script and the GitHub workflow use it, and it joins the hundreds of small files into a few. The others join the list as they are built.
 
@@ -204,17 +195,14 @@ Steps 3, 4 and 5 can run at the same time once 2 is done. Step 7 waits for the c
 
 ## Decided
 
-- **License: MIT**, for all the code that is ours (2026-12-24; it was GPL). What a build takes in from others keeps its own license, and two of those ask for more than MIT does:
-  - **JUCE**, in the Mac and iPhone apps, whole studio and legacy shell: AGPL version 3, or a paid JUCE license. Without the paid one, a build with JUCE in it goes out under the AGPL, with its source. Our own files in it are still MIT.
+- **License: MIT**, for all the code that is ours (2026-12-24; it was GPL). What a build takes in from others keeps its own license, and one of those asks for more than MIT does:
   - **abc2svg**, a file by itself in the page: LGPL. It may stay beside MIT code as long as it can be replaced and its license goes with it.
-  The engine, the page, the command line, the libraries in `ui/lib/` and the map have no JUCE in them.
 - **Windows comes later**, after the Mac apps and plug-ins are finished.
 
 ## To settle before iOS
 
 Apple's App Store terms conflict with the GPL and the AGPL. Our own code is MIT and can go there. Code owned by others can go only if its license allows:
 
-- JUCE under its own license, not AGPL, for that build alone; or no JUCE.
 - `ui/vendor/abc2svg-1.js`, the notation library, is LGPL. Check it, or leave it out.
 - Any GPL code borrowed from another project stays out of the iOS build. List each as it comes in.
 

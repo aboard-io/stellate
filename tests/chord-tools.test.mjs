@@ -23,10 +23,10 @@ const CORE = WORDS.concat(['model.js', 'midi-io.js', 'sound-carry.js', 'song-aut
 const listeners = {};
 const ctx = { console, setTimeout, clearTimeout, setInterval, clearInterval, queueMicrotask, Promise, performance, TextEncoder, TextDecoder, URLSearchParams, atob, btoa, Uint8Array };
 ctx.window = ctx; ctx.globalThis = ctx;
-ctx.__JUCE__ = { backend: { addEventListener: (n, f) => { (listeners[n] = listeners[n] || []).push(f); }, emitEvent: (n, d) => {
-  if (n !== '__juce__invoke') return;
+ctx.__S88_APP__ = { backend: { addEventListener: (n, f) => { (listeners[n] = listeners[n] || []).push(f); }, emitEvent: (n, d) => {
+  if (n !== 's88invoke') return;
   const result = d.params[0] === 'status' ? JSON.stringify({ transport: { playing: false } }) : d.params[0] === 'listPresets' ? '[]' : true;
-  Promise.resolve().then(() => (listeners.__juce__complete || []).forEach(f => f({ promiseId: d.resultId, result })));
+  Promise.resolve().then(() => (listeners.s88complete || []).forEach(f => f({ promiseId: d.resultId, result })));
 } } };
 vm.createContext(ctx);
 for (const f of CORE) vm.runInContext(readFileSync(join(ui, f), 'utf8'), ctx, { filename: f });

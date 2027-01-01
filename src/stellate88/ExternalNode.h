@@ -1,4 +1,4 @@
-// External plugin slot interface (pure C++17, JUCE-free).
+// External plugin slot interface (pure C++17).
 // Supports CLAP, VST3, and AU plugins hosted natively or out-of-process, with
 // Auto-Freeze stem fallback so songs containing desktop plugins play seamlessly
 // on Web/WASM or machines where the plugin is unavailable or crashed.
@@ -159,7 +159,7 @@ struct PluginSlotSpec {
     }
 };
 
-// JUCE-free abstract runtime instance of a hosted plugin (in-process or sandboxed out-of-process).
+// Abstract runtime instance of a hosted plugin (in-process or sandboxed out-of-process).
 class ExternalPluginInstance {
 public:
     virtual ~ExternalPluginInstance() = default;
@@ -189,6 +189,11 @@ public:
         return popGestureEnd(id, value);
     }
     virtual void tickGestures() {}
+#ifndef __EMSCRIPTEN__ // (a page has no workers, and its engine stays as it is)
+    // The side input is switched on only while something is fed to it: an effect that hears it, hears silence otherwise.
+    virtual bool sideDiffers(bool /*fed*/) const { return false; }
+    virtual void useSide(bool /*fed*/) {}   // prepares again, so never while a block plays
+#endif
     virtual bool hasEditor() const { return false; }
     virtual bool openEditor() { return false; }
     virtual void closeEditor() {}

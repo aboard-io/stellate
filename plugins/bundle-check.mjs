@@ -48,7 +48,6 @@ for (const file of binaries) {
       const key = p.id+'/'+name, [offset,size,n] = index[key];
       const data = inflateSync(packed.subarray(start+offset,start+offset+size));
       assert(data.length===n && data.equals(fs.readFileSync(src)),key);
-      if (/\.(js|html|css)$/.test(name)) assert(!/juce/i.test(data.toString()),key+' contains a legacy bridge');
       if (name==='samples.wav') assert(notices.includes('Frank Wen'));
       if (name==='tables.wav') assert(notices.includes('VocalSet 1.2'));
       if (name.startsWith('cards__singer-')) assert(notices.includes('CMU ARCTIC') && notices.includes('VocalSet 1.2'));

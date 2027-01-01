@@ -395,8 +395,7 @@ assert.equal(sample.slices?.length,8);
     assert.equal(M.song,was);assert.ok(abort.signal.aborted&&!started);
   } finally {M.audioOut=carry;A.renderOffline=render;delete A.printRules.watch;}
 }
-// The native surface uses the host file picker for a WAV, including its
-// requested extension. The test host records the actual file arguments.
+// An app uses its host's file picker for a WAV. The test host records the actual file arguments.
 {
   const native=g.S88L.exportFile, plugin=M.plugin;
   let name='';
@@ -409,10 +408,6 @@ assert.equal(sample.slices?.length,8);
     M.plugin=true;
     await go('bounce.run',{t:0,to:'file',tail:'none'});
     assert.match(name,/\.wav$/i);
-    const source=readFileSync(new URL('../src/stellate88/Plugin.cpp',import.meta.url),'utf8');
-    const picker=source.slice(source.indexOf('if (cmd == "exportFile")'),source.indexOf('if (cmd == "importFile")'));
-    assert.match(picker,/withFileExtension\(ext\)/);
-    assert.doesNotMatch(picker,/withFileExtension\("png"\)/);
   } finally {M.plugin=plugin;g.S88L.exportFile=native;}
 }
 // Interrupt specifically during the per-track through-master render.

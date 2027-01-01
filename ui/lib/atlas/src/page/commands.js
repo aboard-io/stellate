@@ -1,6 +1,6 @@
 // @ts-check
-// Default open body for a public command. Zooming only describes it. A submit
-// resolves the key against the live map, with the user's edits as JSON. MIT
+// Default open View body for a public command or CommandView.
+// Navigating to a command inspects it without executing; submitting invokes the live Map. MIT
 import { definePlugin } from '../core/plugin.js';
 import { h } from './dom.js';
 

@@ -1,7 +1,7 @@
-// zoom-atlas/remote: any source, on a server, as the same source in a page.
+// zoom-atlas/remote: expose any Atlas Source over HTTP and consume it in the browser.
 import type { Source } from './data.js';
 
-/** On the server: a function from a Request to a Response, for one address. Who may ask is for you to say, before it */
+/** Server adapter converting a `Request` into a `Response` for a single route. Authenticate callers before delegating. */
 export function answers(source: Source): (request: Request) => Promise<Response>;
-/** In the page */
+/** Browser client connected to a remote `answers()` endpoint. */
 export function fromRemote(url: string, o?: { fetch?: typeof fetch }): Promise<Source>;

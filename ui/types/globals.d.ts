@@ -140,8 +140,8 @@ declare var S88Glitches: {
 declare var S88SoundCarry: S88SoundCarryApi;
 declare var S88Rehearsal: S88RehearsalApi;
 declare var S88Web: S88WebApi | undefined;
-/** the plugin's web view (JUCE), only there */
-declare var __JUCE__: JuceGlobal | undefined;
+/** an app's web view, only there */
+declare var __S88_APP__: AppGlobal | undefined;
 /** CPU A's natives, only on the native machine */
 declare var __s88: S88Natives;
 /** claude.ai's page API, only inside an artifact */

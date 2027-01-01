@@ -1,9 +1,8 @@
 # The zoomable interface
 
-One idea, used everywhere: everything there is has a place on one surface. You move over it like a map. What you want to work on
-locks to the window, at its normal size, and lets go when you pull away.
+One unifying model: every item has a stable place on a single zoomable surface. Pan and zoom like a map. When you open an item to work on it, it **locks** to the viewport at scale 1 (pixel-aligned DOM), and unlocks back to its original map position when you pull away.
 
-The same engine (`ui/lib/atlas/`) shows any hierarchical or timed space through a `Source`:
+The same core engine (`ui/lib/atlas/`) renders any hierarchical or timed space through a `Source`:
 
 | Space | What is on it | Where it comes from |
 | --- | --- | --- |
@@ -11,7 +10,7 @@ The same engine (`ui/lib/atlas/`) shows any hierarchical or timed space through 
 | Structured trees | Encyclopedias, documents, tables, or any custom tree | `tools/atlas/spaces/` |
 | Time | Events along a zoomable timeline from centuries to days | `ui/atlas-time.html` |
 
-The math, with no web page in it, is in [ZUI-MATH.md](ZUI-MATH.md). How it looks and behaves for a person is in [ZUI-DESIGN.md](ZUI-DESIGN.md).
+The math, with no web page in it, is in [ZUI-MATH.md](ZUI-MATH.md), and how much of it is seen, and in which state, in [ZUI-DENSITY.md](ZUI-DENSITY.md). How it looks and behaves for a person is in [ZUI-DESIGN.md](ZUI-DESIGN.md).
 
 ## 1. Chunks, not everything
 
@@ -110,19 +109,13 @@ tiles by level, 3D Tiles the choice of tile by its error on the screen, Mapbox t
 
 ## 8. Everything is a command
 
-The page's hands, the keys, a screen reader, a script, an agent and a fuzz test all do the same things by the same list, `ui/lib/atlas/commands.js`. It is Tiny Little
-Office's way (a registry declared once, everything else drawn or checked from it) with a state that can be written down.
+Pointer gestures, keyboard shortcuts, screen readers, scripts, agents, and fuzz tests all invoke the same command list in `ui/lib/atlas/commands.js`—extending TinyLittleOffice's single-registry pattern with serializable state.
 
-- **The model** (`model.js`) is all of the map but its drawing: where the eye is, what is chosen, the lock, the layer, the filter, whose links are shown, the size of type, who is
-  followed. It has no page in it and takes the time as an argument, so a test runs an hour of use in a second.
-- **A command** is `{ doc, keys?, input?, touch?, can?, does }`. `input` is a JSON Schema: a fuzz makes arguments from it, an agent reads it as a tool. `can(ctx, args)` says if it can be done now,
-  or why not. `does` changes nothing itself: it looks at the map (`ctx.world`, `src/core/sight.js`) and gives what is to be, as data. The engine (`ui/lib/command-graph/engine.js`) keeps that, and the map goes there.
-- **The map is a part of the engine**, `map`. Its state is what is chosen, the lock, and where the eye was sent last. What is shown and how is the library's, and undo gives it back; going about is not undone.
-  The map says when it has come (`map:came`, `map:opens`, `map:arrived`, `map:lost`). In a proof these come at any time, and the map is one that nobody sees (`src/core/unseen.js`).
-- **The graph**: a node is a kind of state (free, near, locked, finding, filtered, following…), an edge a command. It is walked, not drawn by hand, and tests hold that: every kind of state is reached
-  by keys alone; from every one of them `home` leads back in at most three commands; no key means two things in one state; nothing is a trap.
-- **What always holds**, after any commands in any order: numbers are finite; one thing at most is locked; the chosen thing exists or nothing is chosen; a filter never hides the thing that is locked or the way
-  to it; `undo` of a filter, layer or link change gives back the same state; the same commands from the same state give the same state.
+- **The model** (`model.js`) holds all map state except rendering: camera coordinates, selection, lock state, active layer, filter, link overlay, text scale, and followed collaborator. It is DOM-free and accepts time as an argument so tests can simulate hours of interaction in milliseconds.
+- **A command** is `{ doc, keys?, input?, touch?, can?, does }`. `input` is a JSON Schema used by both fuzzers and agent tool sheets. `can(ctx, args)` returns `true` or a refusal reason. `does` is pure: it reads `ctx.world` (`src/core/sight.js`) and returns state updates as data executed by `ui/lib/command-graph/engine.js`.
+- **The map is a part of the engine** (`map`), owning selection, lock state, and the latest camera target. Presentation settings are undoable; camera navigation is not. Asynchronous map lifecycle notifications (`map:came`, `map:opens`, `map:arrived`, `map:lost`) are simulated in any order against the headless map (`src/core/unseen.js`).
+- **State-space graph**: nodes are mode states (free, near, locked, finding, filtered, following) and edges are commands. Tests verify that every mode is reachable by keyboard, `home` returns from any state in at most three commands, no shortcut collides inside a single mode, and no state is a trap.
+- **Invariants** checked across arbitrary command sequences: all coordinates are finite; at most one item is locked; any selected item exists; filters never hide the locked item or its ancestors; undoing a filter, layer, or link toggle restores the exact previous state; and identical command sequences produce identical state.
 
 ## 9. What is happening: agents, people and programs
 

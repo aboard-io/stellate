@@ -4,7 +4,7 @@ Stellate 88 is licensed **MIT** (what it borrows keeps its own licence: docs/TAR
 
 1. **Standalone zero-build JS libraries** under [`ui/lib/`](ui/lib/index.html) (also exported from `package.json`).
 2. **Internal headless OS packages** under [`ui/os/`](ui/os/README.md) (checked by `tools/os_packages.mjs`).
-3. **Composable JUCE-free C++17 static libraries** in [`CMakeLists.txt`](CMakeLists.txt).
+3. **Composable C++17 static libraries** in [`CMakeLists.txt`](CMakeLists.txt).
 
 ---
 
@@ -47,7 +47,7 @@ engine (model.js, midi-io.js, web-backend.js, bridge.js)
 
 ## 3. Composable C++17 Static Libraries (`CMakeLists.txt`)
 
-All five targets compile with **zero JUCE dependency** (`-DS88_PLUGINS=OFF`) and `-ffp-contract=off` for deterministic output:
+All five targets compile with no framework and `-ffp-contract=off` for deterministic output:
 
 ```text
 s88_musl_math (MIT, third_party/musl-math/)

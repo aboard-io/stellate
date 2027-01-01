@@ -1,6 +1,6 @@
 // @ts-check
-// A projection of the application's own command map. Descriptions travel with
-// the source. Execution, validation and undo stay with the original engine. MIT
+// Projects a command-graph Map into Atlas data rows.
+// Execution, validation, and undo history remain owned by the source engine. MIT
 import { createCommandMap, selectCommands } from '../../../command-graph/index.js';
 import { fromRows } from './rows.js';
 

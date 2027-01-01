@@ -2,13 +2,14 @@
 // Communicates with the host over:
 //   - POSIX shared memory (ShmAudioBlock) + dedicated lock-free RT doorbell for audio/MIDI/params/transport
 //   - AF_UNIX socket for control, state, parameter descriptors, and native editor windows
-// Supports CLAP, builtin:// probes (gain, latency, crash, synth, hang), and VST3/AU under S88_HAS_JUCE.
+// Supports CLAP and the builtin:// probes (gain, latency, crash, synth, hang).
 #include "ClapHost.h"
 #include "SandboxProtocol.h"
 #include "../stellate88/Json.h"
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <cerrno>
 #include <cmath>
 #include <csignal>
 #include <cstdio>
@@ -17,6 +18,7 @@
 #include <filesystem>
 #include <memory>
 #include <mutex>
+#include <poll.h>
 #include <string>
 #include <thread>
 #include <unistd.h>
@@ -30,13 +32,6 @@
 #include <pthread/qos.h>
 #endif
 
-#if defined(S88_HAS_JUCE) && S88_HAS_JUCE
-#include <juce_audio_processors/juce_audio_processors.h>
-#include <juce_gui_extra/juce_gui_extra.h>
-#if defined(__APPLE__)
-#include <AudioToolbox/AudioToolbox.h>
-#endif
-#endif
 
 namespace fs = std::filesystem;
 using namespace s88;
@@ -383,398 +378,13 @@ private:
     float modWheel = 0.f;
 };
 
-#if defined(S88_HAS_JUCE) && S88_HAS_JUCE
-struct ShmPlayHead final : public juce::AudioPlayHead {
-    ExternalTransport t {};
-    juce::Optional<PositionInfo> getPosition() const override {
-        PositionInfo p;
-        p.setIsPlaying(t.playing != 0);
-        p.setIsLooping(t.looping != 0);
-        p.setBpm(t.bpm > 0.0 ? t.bpm : 120.0);
-        p.setPpqPosition(t.ppqPosition);
-        p.setPpqPositionOfLastBarStart(t.barStartPpq);
-        p.setTimeSignature(TimeSignature { std::max(1, int(t.timeSigNum)), std::max(1, int(t.timeSigDen)) });
-        p.setTimeInSamples(t.samplePos);
-        if (t.looping) p.setLoopPoints(LoopPoints { t.loopStartPpq, t.loopEndPpq });
-        return p;
-    }
-};
-
-class PluginEditorWindow final : public juce::DocumentWindow {
-public:
-    PluginEditorWindow(const juce::String& title, std::function<void()> onClose)
-        : juce::DocumentWindow(title, juce::Colours::lightgrey, juce::DocumentWindow::closeButton),
-          closeCb(std::move(onClose)) {
-        setUsingNativeTitleBar(true);
-        setAlwaysOnTop(true);
-    }
-    void closeButtonPressed() override {
-        if (closeCb) closeCb();
-    }
-private:
-    std::function<void()> closeCb;
-};
-
-class JuceWorkerPlugin final : public ExternalPluginInstance, private juce::AudioProcessorParameter::Listener {
-    ShmAudioBlock* shmBlock = nullptr;
-    GestureDebouncer debouncer;
-    std::atomic<int> suppressHostCallbacks { 0 };
-    std::atomic<int64_t> suppressUntilNs { 0 };
-
-    void applyAudioUnitOffline(bool offline) {
-#if defined(__APPLE__)
-        if (!inst) return;
-        if (auto* au = inst->getAudioUnitClient()) {
-            const UInt32 flag = offline ? 1u : 0u;
-            AudioUnitSetProperty(au->getAudioUnitHandle(), kAudioUnitProperty_OfflineRender,
-                                 kAudioUnitScope_Global, 0, &flag, sizeof(flag));
-        }
-#else
-        (void)offline;
-#endif
-    }
-
-    void parameterValueChanged(int index, float newValue) override {
-        if (!shmBlock || index < 0 || size_t(index) >= paramEntries.size()) return;
-        auto& entry = paramEntries[size_t(index)];
-        const float prevVal = entry.lastKnownVal.exchange(newValue, std::memory_order_acq_rel);
-        if (suppressHostCallbacks.load(std::memory_order_acquire) > 0) return;
-        const int64_t nowNs = monotonicNowNs();
-        if (nowNs < suppressUntilNs.load(std::memory_order_acquire)) return;
-        const int64_t setAt = entry.lastHostSetNs.load(std::memory_order_acquire);
-        if (setAt > 0 && (nowNs - setAt) < 250000000LL &&
-            std::fabs(newValue - entry.lastHostVal.load(std::memory_order_acquire)) < 1e-4f) {
-            return;
-        }
-        if (debouncer.onValueChanged(entry.id, newValue, nowNs, prevVal)) {
-            shmBlock->touch.store((uint64_t(1) << 32) | entry.id, std::memory_order_release);
-        }
-    }
-    void parameterGestureChanged(int index, bool starting) override {
-        if (!shmBlock || index < 0 || size_t(index) >= paramEntries.size()) return;
-        auto& entry = paramEntries[size_t(index)];
-        if (starting) {
-            const float startVal = entry.p ? entry.p->getValue() : entry.lastKnownVal.load(std::memory_order_acquire);
-            entry.lastKnownVal.store(startVal, std::memory_order_release);
-            debouncer.onGestureBegin(entry.id, startVal);
-            shmBlock->touch.store((uint64_t(1) << 32) | entry.id, std::memory_order_release);
-        } else if (entry.p) {
-            const float endVal = entry.p->getValue();
-            entry.lastKnownVal.store(endVal, std::memory_order_release);
-            debouncer.onGestureEnd(entry.id, endVal, [&](uint32_t id, float v, float sv) {
-                shmBlock->pushGesture(id, v, sv);
-            });
-        }
-    }
-public:
-    JuceWorkerPlugin(std::unique_ptr<juce::AudioPluginInstance> p, PluginSlotSpec s, ShmAudioBlock* shm)
-        : shmBlock(shm), inst(std::move(p)), info(std::move(s)) {
-        info.state = PluginState::Live;
-        inst->setPlayHead(&playHead);
-        const auto& ps = inst->getParameters();
-        paramEntries.reserve(size_t(ps.size()));
-        for (int i = 0; i < ps.size(); ++i) {
-            uint32_t id = uint32_t(i);
-            if (auto* wid = dynamic_cast<juce::AudioProcessorParameterWithID*>(ps[i])) {
-                const std::string raw = wid->paramID.toStdString();
-                char* end = nullptr;
-                const unsigned long parsed = std::strtoul(raw.c_str(), &end, 10);
-                id = (!raw.empty() && end && *end == '\0') ? uint32_t(parsed) : fnv1a32(raw);
-            }
-            paramEntries.emplace_back(id, ps[i]);
-        }
-        for (auto& e : paramEntries) e.p->addListener(this);
-        buf.setSize(std::max(4, std::max(inst->getTotalNumInputChannels(), inst->getTotalNumOutputChannels())), int(kShmMaxFrames));
-    }
-
-    ~JuceWorkerPlugin() override {
-        closeEditor();
-        for (auto& e : paramEntries) e.p->removeListener(this);
-        if (inst) inst->setPlayHead(nullptr);
-    }
-
-    const PluginSlotSpec& spec() const override { return info; }
-
-    void prepare(double sr, int maxBlock) override {
-        if (!inst) return;
-        const int bs = std::clamp(maxBlock, 16, int(kShmMaxFrames));
-        inst->releaseResources();
-        inst->enableAllBuses();
-        inst->setNonRealtime(offlineMode);
-        applyAudioUnitOffline(offlineMode);
-        inst->prepareToPlay(sr, bs);
-        midiBuf.ensureSize(kShmMaxMidi * 16);
-        const int chs = std::max(4, std::max(inst->getTotalNumInputChannels(), inst->getTotalNumOutputChannels()));
-        // Never shrink below kShmMaxFrames so larger blocks never drop to silence.
-        buf.setSize(chs, std::max(bs, int(kShmMaxFrames)), false, false, true);
-        info.reportedLatencySamples = inst->getLatencySamples();
-    }
-
-    void reset() override { if (inst) inst->reset(); }
-
-    void setNonRealtime(bool offline) override {
-        offlineMode = offline;
-        if (!inst) return;
-        inst->setNonRealtime(offline);
-        applyAudioUnitOffline(offline);
-    }
-
-    void tickGestures() override {
-        if (!shmBlock) return;
-        debouncer.flush(monotonicNowNs(), [&](uint32_t id, float v, float sv) {
-            shmBlock->pushGesture(id, v, sv);
-        });
-    }
-
-    void process(float* const* inCh, int numIn, float* const* outCh, int numOut, int n,
-                 const ExternalMidiMsg* midi, int numMidi) override {
-        ExternalProcessContext ctx {};
-        ctx.midi = midi;
-        ctx.numMidi = numMidi;
-        processWithContext(inCh, numIn, outCh, numOut, n, ctx);
-    }
-
-    void processWithContext(float* const* inCh, int numIn, float* const* outCh, int numOut, int n,
-                            const ExternalProcessContext& ctx) override {
-        if (!inst || n <= 0) return;
-        playHead.t = ctx.transport;
-        const int totalIn = inst->getTotalNumInputChannels();
-        const int totalOut = inst->getTotalNumOutputChannels();
-        const int chs = std::max(2, std::max(std::max(numIn, numOut), std::max(totalIn, totalOut)));
-        if (buf.getNumChannels() < chs || buf.getNumSamples() < n) {
-            for (int c = 0; c < numOut; ++c) if (outCh && outCh[c]) std::fill_n(outCh[c], n, 0.f);
-            return;
-        }
-        buf.clear(0, n);
-        for (int c = 0; c < std::min(numIn, 2); ++c) {
-            if (inCh && inCh[c]) buf.copyFrom(c, 0, inCh[c], n);
-        }
-        if (ctx.sideL && chs >= 4) {
-            buf.copyFrom(2, 0, ctx.sideL, n);
-            buf.copyFrom(3, 0, ctx.sideR ? ctx.sideR : ctx.sideL, n);
-        }
-        // Apply sample-offset parameter changes using 32-sample internal sub-blocks when mid-block offsets arrive.
-        auto runSub = [&](int s0, int s1) {
-            const int len = s1 - s0;
-            if (len <= 0) return;
-            midiBuf.clear();
-            for (int i = 0; i < ctx.numMidi; ++i) {
-                const int off = ctx.midi[i].offset;
-                if (off >= s0 && off < s1) {
-                    const uint8_t d[3] = { ctx.midi[i].status, ctx.midi[i].d1, ctx.midi[i].d2 };
-                    midiBuf.addEvent(d, 3, off - s0);
-                }
-            }
-            if (s0 == 0 && len == n && n == buf.getNumSamples() && chs == buf.getNumChannels()) {
-                inst->processBlock(buf, midiBuf);
-            } else {
-                juce::AudioBuffer<float> view(buf.getArrayOfWritePointers(), chs, s0, len);
-                inst->processBlock(view, midiBuf);
-            }
-        };
-        if (ctx.numParams <= 0 || !ctx.params) {
-            runSub(0, n);
-        } else {
-            int pi = 0;
-            int pos = 0;
-            while (pos < n) {
-                while (pi < ctx.numParams && ctx.params[pi].offset <= pos) {
-                    setParam(ctx.params[pi].paramId, ctx.params[pi].value);
-                    ++pi;
-                }
-                int nextPos = n;
-                if (pi < ctx.numParams) {
-                    nextPos = std::clamp(int(ctx.params[pi].offset), pos + 1, n);
-                    nextPos = std::min(nextPos, pos + 32);
-                }
-                runSub(pos, nextPos);
-                pos = nextPos;
-            }
-        }
-        for (int c = 0; c < numOut; ++c) {
-            if (outCh && outCh[c]) {
-                if (c < buf.getNumChannels()) std::memcpy(outCh[c], buf.getReadPointer(c), size_t(n) * sizeof(float));
-                else std::fill_n(outCh[c], n, 0.f);
-            }
-        }
-    }
-
-    int latencySamples() const override { return inst ? inst->getLatencySamples() : 0; }
-
-    bool setParam(uint32_t id, float v) override {
-        const float clamped = std::clamp(v, 0.f, 1.f);
-        for (auto& e : paramEntries) {
-            if (e.id == id && e.p) {
-                e.lastHostVal.store(clamped, std::memory_order_relaxed);
-                e.lastKnownVal.store(clamped, std::memory_order_relaxed);
-                e.lastHostSetNs.store(monotonicNowNs(), std::memory_order_release);
-                suppressHostCallbacks.fetch_add(1, std::memory_order_acq_rel);
-                e.p->setValue(clamped);
-                suppressHostCallbacks.fetch_sub(1, std::memory_order_acq_rel);
-                return true;
-            }
-        }
-        return false;
-    }
-
-    float getParam(uint32_t id) const override {
-        for (const auto& e : paramEntries) {
-            if (e.id == id && e.p) return e.p->getValue();
-        }
-        return 0.f;
-    }
-
-    bool getState(std::vector<uint8_t>& out) const override {
-        if (!inst) return false;
-        juce::MemoryBlock mb;
-        inst->getStateInformation(mb);
-        out.assign(static_cast<const uint8_t*>(mb.getData()), static_cast<const uint8_t*>(mb.getData()) + mb.getSize());
-        return true;
-    }
-
-    bool setState(const std::vector<uint8_t>& data) override {
-        if (!inst || data.empty()) return false;
-        debouncer.clear();
-        suppressHostCallbacks.fetch_add(1, std::memory_order_acq_rel);
-        suppressUntilNs.store(monotonicNowNs() + 250000000LL, std::memory_order_release);
-        inst->setStateInformation(data.data(), int(data.size()));
-        for (auto& e : paramEntries) {
-            if (e.p) e.lastKnownVal.store(e.p->getValue(), std::memory_order_relaxed);
-        }
-        suppressHostCallbacks.fetch_sub(1, std::memory_order_acq_rel);
-        return true;
-    }
-
-    bool hasEditor() const override { return inst && inst->hasEditor(); }
-
-    bool openEditor() override {
-        if (!inst || !inst->hasEditor()) return false;
-        if (window) { window->toFront(true); return true; }
-        auto* ed = inst->createEditorAndMakeActive();
-        if (!ed) return false;
-        window = std::make_unique<PluginEditorWindow>(info.name, [this] { closeEditor(); });
-        window->setContentOwned(ed, true);
-        window->centreWithSize(std::max(200, ed->getWidth()), std::max(120, ed->getHeight()));
-        window->setVisible(true);
-        return true;
-    }
-
-    void closeEditor() override {
-        if (shmBlock) {
-            debouncer.flush(monotonicNowNs(), [&](uint32_t id, float v, float sv) {
-                shmBlock->pushGesture(id, v, sv);
-            }, true);
-        }
-        window.reset();
-    }
-
-    std::vector<PluginParamDesc> parameters() const override {
-        std::vector<PluginParamDesc> out;
-        out.reserve(paramEntries.size());
-        for (const auto& e : paramEntries) {
-            if (!e.p) continue;
-            PluginParamDesc d;
-            d.id = e.id;
-            d.name = e.p->getName(64).toStdString();
-            d.minVal = 0.f;
-            d.maxVal = 1.f;
-            d.defVal = e.p->getDefaultValue();
-            d.value = e.p->getValue();
-            d.unit = e.p->getLabel().toStdString();
-            d.steps = e.p->getNumSteps() >= 0x7fffffff ? 0 : e.p->getNumSteps();
-            d.automatable = e.p->isAutomatable();
-            d.displayText = e.p->getCurrentValueAsText().toStdString();
-            out.push_back(std::move(d));
-        }
-        return out;
-    }
-
-    std::string paramDisplayText(uint32_t id) const override {
-        for (const auto& e : paramEntries) {
-            if (e.id == id && e.p) return e.p->getCurrentValueAsText().toStdString();
-        }
-        return {};
-    }
-
-private:
-    struct ParamEntry {
-        uint32_t id = 0;
-        juce::AudioProcessorParameter* p = nullptr;
-        std::atomic<float> lastHostVal { -1.f };
-        std::atomic<float> lastKnownVal { 0.f };
-        std::atomic<int64_t> lastHostSetNs { 0 };
-        ParamEntry(uint32_t pid, juce::AudioProcessorParameter* param)
-            : id(pid), p(param), lastKnownVal(param ? param->getValue() : 0.f) {}
-        ParamEntry(ParamEntry&& o) noexcept
-            : id(o.id), p(o.p),
-              lastHostVal(o.lastHostVal.load(std::memory_order_relaxed)),
-              lastKnownVal(o.lastKnownVal.load(std::memory_order_relaxed)),
-              lastHostSetNs(o.lastHostSetNs.load(std::memory_order_relaxed)) {}
-        ParamEntry& operator=(ParamEntry&& o) noexcept {
-            id = o.id; p = o.p;
-            lastHostVal.store(o.lastHostVal.load(std::memory_order_relaxed), std::memory_order_relaxed);
-            lastKnownVal.store(o.lastKnownVal.load(std::memory_order_relaxed), std::memory_order_relaxed);
-            lastHostSetNs.store(o.lastHostSetNs.load(std::memory_order_relaxed), std::memory_order_relaxed);
-            return *this;
-        }
-    };
-    std::unique_ptr<juce::AudioPluginInstance> inst;
-    PluginSlotSpec info;
-    ShmPlayHead playHead;
-    std::vector<ParamEntry> paramEntries;
-    juce::AudioBuffer<float> buf;
-    juce::MidiBuffer midiBuf;
-    std::unique_ptr<juce::DocumentWindow> window;
-    bool offlineMode = false;
-};
-
-juce::AudioPluginFormatManager& juceFormats() {
-    static juce::AudioPluginFormatManager fm;
-    static bool init = false;
-    if (!init) {
-        init = true;
-        juce::addDefaultFormatsToManager(fm);
-    }
-    return fm;
-}
-
-std::vector<PluginSlotSpec> scanJuceBundle(const std::string& bundlePath, std::string* errOut) {
-    std::vector<PluginSlotSpec> out;
-    auto& fm = juceFormats();
-    for (int i = 0; i < fm.getNumFormats(); ++i) {
-        auto* fmt = fm.getFormat(i);
-        juce::OwnedArray<juce::PluginDescription> descs;
-        fmt->findAllTypesForFile(descs, juce::String(bundlePath));
-        for (auto* d : descs) {
-            PluginSlotSpec s;
-            s.pluginId = d->createIdentifierString().toStdString();
-            s.name = d->name.toStdString();
-            s.vendor = d->manufacturerName.toStdString();
-            s.bundlePath = bundlePath;
-            s.fileOrIdentifier = d->fileOrIdentifier.toStdString();
-            s.uniqueId = d->uniqueId;
-            s.deprecatedUid = d->deprecatedUid;
-            s.isInstrument = d->isInstrument;
-            s.format = d->pluginFormatName == "AudioUnit" ? PluginFormat::AU : PluginFormat::VST3;
-            out.push_back(std::move(s));
-        }
-        if (!out.empty()) break;
-    }
-    if (out.empty() && errOut) *errOut = "No VST3/AU plugin descriptors found in bundle";
-    return out;
-}
-#endif
 
 std::vector<PluginSlotSpec> scanAnyBundle(const std::string& bundlePath, std::string* errOut) {
     if (fs::path(bundlePath).extension() == ".clap") {
         return clap::scanClapBundle(bundlePath, errOut);
     }
-#if defined(S88_HAS_JUCE) && S88_HAS_JUCE
-    return scanJuceBundle(bundlePath, errOut);
-#else
-    if (errOut) *errOut = "VST3/AU scanning requires S88_HAS_JUCE";
+    if (errOut) *errOut = "Only CLAP plug-ins can be hosted";
     return {};
-#endif
 }
 
 Json paramsToJson(const std::vector<PluginParamDesc>& list) {
@@ -888,6 +498,17 @@ int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
                 const uint64_t seq = shm->jobSeq.load(std::memory_order_acquire);
                 // Ignore stale doorbell wakeups that do not correspond to a new job.
                 if (seq == 0 || seq <= lastProcessedSeq) continue;
+                // A bounce waits for the side input to be switched, so that it is the same every time.
+                for (int k = 0; shm->nonRealtime && cmd != 2u && k < 2000; ++k) {
+                    bool differs = true;
+                    if (audioQuiesceTryEnter(audioInBlock, audioQuiesce)) {
+                        ExternalPluginInstance* p = audioPlugin.load(std::memory_order_acquire);
+                        differs = p && p->sideDiffers(shm->hasSidechain != 0);
+                        audioQuiesceLeave(audioInBlock);
+                    }
+                    if (!differs) break;
+                    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+                }
                 if (audioQuiesceTryEnter(audioInBlock, audioQuiesce)) {
                     ExternalPluginInstance* p = audioPlugin.load(std::memory_order_acquire);
                     if (p) {
@@ -923,17 +544,20 @@ int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
     std::vector<uint8_t> pendingGetState;
     bool running = true;
 
+    // The side input follows what is fed to it. Seen twice, a few milliseconds apart, before a live sound is broken into.
+    int sideSeen = 0;
+    auto settleSide = [&]() {
+        if (!plugin || !shm || !plugin->sideDiffers(shm->hasSidechain != 0)) { sideSeen = 0; return; }
+        if (!shm->nonRealtime && ++sideSeen < 2) return;
+        sideSeen = 0;
+        AudioQuiesceGuard guard(audioQuiesce, audioInBlock);
+        plugin->useSide(shm->hasSidechain != 0);
+        shm->latencySamples.store(uint32_t(std::max(0, plugin->latencySamples())), std::memory_order_release);
+    };
+
     while (running) {
-#if defined(S88_HAS_JUCE) && S88_HAS_JUCE
-        // recvMsg alone blocks the message thread between host commands,
-        // including while the editor should paint and deliver gestures.
         pollfd control { fd, POLLIN, 0 };
-        if (::poll(&control, 1, 0) == 0) {
-            if (!juce::MessageManager::getInstance()->runDispatchLoopUntil(5)) break;
-            if (plugin) plugin->tickGestures();
-            continue;
-        }
-#endif
+        if (::poll(&control, 1, 5) == 0) { settleSide(); continue; }
         if (!recvMsg(fd, hdr, payload)) break;
         const auto type = static_cast<SandboxMsgType>(hdr.type);
         const std::string body(payload.begin(), payload.end());
@@ -1005,53 +629,6 @@ int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
             } else if (id == "builtin://synth") {
                 next = std::make_shared<BuiltinSynthPlugin>();
             }
-#if defined(S88_HAS_JUCE) && S88_HAS_JUCE
-            else if ((fmt == "VST3" || fmt == "AU" || fmt == "AudioUnit") && (!path.empty() || !req["fileOrIdentifier"].str("").empty())) {
-                juce::PluginDescription pd;
-                pd.pluginFormatName = (fmt == "AU" || fmt == "AudioUnit") ? "AudioUnit" : "VST3";
-                const std::string foi = req["fileOrIdentifier"].str("");
-                pd.fileOrIdentifier = foi.empty() ? path : foi;
-                pd.name = req["name"].str(id);
-                pd.manufacturerName = req["vendor"].str("");
-                pd.isInstrument = req["isInstrument"].num(0) != 0;
-                pd.uniqueId = req["uniqueId"].integer(0);
-                pd.deprecatedUid = req["deprecatedUid"].integer(0);
-                if (pd.uniqueId == 0 && !path.empty()) {
-                    auto& fm = juceFormats();
-                    for (int i = 0; i < fm.getNumFormats(); ++i) {
-                        auto* f = fm.getFormat(i);
-                        if (f->getName() != pd.pluginFormatName) continue;
-                        juce::OwnedArray<juce::PluginDescription> descs;
-                        f->findAllTypesForFile(descs, juce::String(path));
-                        for (auto* d : descs) {
-                            if (d->createIdentifierString().toStdString() == id ||
-                                (!pd.name.isEmpty() && d->name == pd.name)) {
-                                pd = *d;
-                                break;
-                            }
-                        }
-                        break;
-                    }
-                }
-                juce::String jerr;
-                auto inst = juceFormats().createPluginInstance(pd, 48000.0, 512, jerr);
-                if (inst && shm) {
-                    PluginSlotSpec spec;
-                    spec.pluginId = id.empty() ? pd.createIdentifierString().toStdString() : id;
-                    spec.name = inst->getName().toStdString();
-                    spec.vendor = pd.manufacturerName.toStdString();
-                    spec.bundlePath = path;
-                    spec.fileOrIdentifier = pd.fileOrIdentifier.toStdString();
-                    spec.uniqueId = pd.uniqueId;
-                    spec.deprecatedUid = pd.deprecatedUid;
-                    spec.format = pluginFormatFrom(fmt);
-                    spec.isInstrument = pd.isInstrument;
-                    next = std::make_shared<JuceWorkerPlugin>(std::move(inst), std::move(spec), shm);
-                } else {
-                    err = jerr.toStdString();
-                }
-            }
-#endif
             else if (!path.empty()) {
                 next = clap::loadClapPlugin(path, id, &err);
             } else {
@@ -1095,6 +672,7 @@ int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
             break;
         }
         case SandboxMsgType::Process: {
+            settleSide();
             {
                 AudioQuiesceGuard guard(audioQuiesce, audioInBlock);
                 if (shm && plugin) processShmBlock(shm, plugin.get());
@@ -1340,11 +918,12 @@ int main(int argc, char** argv) {
 
     if (selfTest) return runSelfTest();
 
-#if defined(S88_HAS_JUCE) && S88_HAS_JUCE
-    juce::ScopedJuceInitialiser_GUI juceInit;
-#endif
 
     if (!scanPath.empty()) {
+        // What a plug-in prints while it loads goes to the error output, never into the answer.
+        std::fflush(stdout);
+        const int answer = ::dup(STDOUT_FILENO);
+        ::dup2(STDERR_FILENO, STDOUT_FILENO);
         std::string err;
         const int64_t mt = fileMtimeSec(scanPath);
         const auto list = scanAnyBundle(scanPath, &err);
@@ -1363,7 +942,13 @@ int main(int argc, char** argv) {
             o.set("mtime", double(mt));
             out.push(o);
         }
-        std::printf("%s\n", out.dump().c_str());
+        const std::string said = out.dump() + "\n";
+        for (size_t at = 0; at < said.size();) {
+            const ssize_t n = ::write(answer, said.data() + at, said.size() - at);
+            if (n < 0 && errno == EINTR) continue;
+            if (n <= 0) return 1;
+            at += size_t(n);
+        }
         return (!list.empty() || err.empty()) ? 0 : 1;
     }
 

@@ -1,7 +1,7 @@
 // @ts-check
-// A REHEARSAL asks how well a piece of work goes. Each player gets the same job on a fresh stage.
-// Keep what was asked, what came of it and what help offered just then. Change the graph and play
-// again. A shorter way that no longer gets there is a loss. MIT
+// Rehearsal harness for evaluating Goals and Paths on fresh stages.
+// Records requests, pointer motions, refusals, and help suggestions so before/after
+// runs can compare effort without losing completed Goals. MIT
 import { told } from './faults.js';
 import { named, same } from './json.js';
 

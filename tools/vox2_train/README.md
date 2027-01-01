@@ -37,7 +37,7 @@ build/vox-venv/bin/python tools/vox2_train/train_vox_v5.py --corpus-root build/v
 These steps need the engine and three Python packages:
 
 ```bash
-cmake -S . -B build/engine -G Ninja -DCMAKE_BUILD_TYPE=Release -DS88_PLUGINS=OFF && cmake --build build/engine --target s88_engine
+cmake -S . -B build/engine -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build/engine --target s88_engine
 ```
 
 ```bash

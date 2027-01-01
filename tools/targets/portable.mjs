@@ -70,7 +70,7 @@ export function build({ root, out }) {
   go(process.execPath, ['tools/portable/bake.mjs', path.join(work, 'baked'), ID, data]);
 
   // ---- here, and tried
-  const options = ['-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Release', '-DS88_PLUGINS=OFF', '-DS88_PORTABLE=ON', '-DS88_PORTABLE_DATA=build/portable/data'];
+  const options = ['-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Release', '-DS88_PORTABLE=ON', '-DS88_PORTABLE_DATA=build/portable/data'];
   const targets = ['-j', jobs, '--target', 'stellate_portable', 'portable_host'];
   go('cmake', ['-S', '.', '-B', native, ...options, `-DS88_PORTABLE_DATA=${data}`]);
   go('cmake', ['--build', native, ...targets]);

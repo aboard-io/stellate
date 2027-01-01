@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds the STELLATE 88 engine for the browser: ui/s88engine.js + ui/s88engine.wasm (run from anywhere).
-# The same C++ as the plugin (src/stellate88, without Plugin.cpp), behind the C API in WasmApi.cpp.
+# The same C++ as the plug-ins (src/stellate88), behind the C API in WasmApi.cpp.
 # S88_ENGINE_DIR=build keeps a test engine separate from the shipping files.
 # Needs Emscripten (em++). The module runs in an AudioWorklet (ui/worklet.js) and in node (tests/wasm.test.mjs).
 # Incremental: each file compiles to build-wasm/<name>.o, again only when it or a header it includes changed (the
@@ -11,8 +11,8 @@ SRC=src/stellate88
 EMCC=${EMCC:-em++}
 OBJ=build-wasm
 if [ -n "$S88_ENGINE_DIR" ]; then OBJ="$S88_ENGINE_DIR/obj"; fi
-# every engine source but the plugin's own (Plugin.cpp and AppInput.cpp, and Files.cpp: the desktop's disk): a new file needs no line here
-SRCS=$(for f in $SRC/*.cpp; do n=$(basename $f .cpp); case $n in (Plugin|Files|AppInput) ;; (*) echo $n ;; esac; done)
+# every engine source but Files.cpp (the desktop's disk): a new file needs no line here
+SRCS=$(for f in $SRC/*.cpp; do n=$(basename $f .cpp); case $n in (Files) ;; (*) echo $n ;; esac; done)
 # Optional multi-core WebAssembly threads (requires COOP/COEP headers, e.g. node tools/serve.mjs):
 #   MT=1 sh wasm/build.sh   -> outputs ui/s88engine-mt.js + ui/s88engine-mt.wasm
 #   sh wasm/build.sh        -> outputs ui/s88engine.js + ui/s88engine.wasm (default single-threaded)

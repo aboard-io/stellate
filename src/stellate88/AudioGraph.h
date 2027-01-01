@@ -1,6 +1,6 @@
 // Lock-free real-time multithreaded DAG worker pool for parallel track processing
 // (clean single-threaded fallback on __EMSCRIPTEN__), plus full-graph PDC alignment
-// and Low Latency Mode bypass helpers (pure C++17, JUCE-free).
+// and Low Latency Mode bypass helpers (pure C++17).
 #pragma once
 #include "Pdc.h"
 #include <array>
@@ -100,7 +100,7 @@ public:
     void setAudioWorkgroup(void* osWorkgroup);
     void* audioWorkgroup() const;
 
-    // Optional platform bridge (e.g. JUCE AudioWorkgroup join/leave via public WorkgroupToken API).
+    // Optional platform bridge (joining and leaving an audio workgroup).
     // Called only on worker threads when starting, stopping, or after notifyAudioWorkgroupChanged().
     // Control thread. On return no worker can still use the previous context.
     void setAudioWorkgroupSync(WorkgroupSyncFn fn, void* ctx);

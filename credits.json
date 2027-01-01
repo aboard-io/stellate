@@ -288,19 +288,6 @@
       "group": "build"
     },
     {
-      "id": "juce",
-      "name": "JUCE",
-      "does": "Supports the optional studio apps and legacy comparison build.",
-      "author": "Raw Material Software Ltd.",
-      "license": "AGPL-3.0-only",
-      "home": "https://github.com/juce-framework/JUCE",
-      "files": ["CMakeLists.txt", "cmake/ios.cmake"],
-      "text": ["cmake/juce.LICENSE.md", "cmake/agpl-3.0.txt"],
-      "cmake": ["juce"],
-      "in": ["build"],
-      "group": "build"
-    },
-    {
       "id": "abc2svg",
       "name": "abc2svg",
       "does": "Engraves ABC music notation as SVG with its music glyph font.",

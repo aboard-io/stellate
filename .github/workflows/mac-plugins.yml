@@ -45,13 +45,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: command -v ninja || brew install ninja
-      # Only the comparison tests use it. Nothing of it goes into the plug-ins
-      - uses: actions/checkout@v4
-        with:
-          repository: juce-framework/JUCE
-          ref: 654bdbc7a9db0dae90849b44abe91f339e9f0768 # 9.0.6
-          path: build/juce-src
-          persist-credentials: false
 
       - name: The certificates
         if: inputs.sign
@@ -87,7 +80,6 @@ jobs:
       - name: Build, check and pack
         env:
           S88_PLUGINS: ${{ inputs.only }}
-          JUCE_DIR: build/juce-src
         run: JOBS=$(sysctl -n hw.ncpu) node tools/build.mjs plugins
 
       - name: Take the keys away

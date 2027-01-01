@@ -39,7 +39,7 @@ test('every parameter of every plug-in has an id, and the id says what the param
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('no two ids of a plug-in are one number to a host', () => { // (JUCE gives a VST3 and an Audio Unit the id's hash)
+test('no two ids of a plug-in are one number to a host', () => { // (a wrapper gives a VST3 and an Audio Unit the id's hash)
   for (const [which, mine] of Object.entries(all)) { const seen = new Map(); for (const id of Object.keys(mine)) { let h = 0; for (const c of id) h = (Math.imul(h, 31) + /** @type {number} */ (c.codePointAt(0))) | 0; h &= 0x7fffffff; assert(!seen.has(h), `${which}: ${id} and ${seen.get(h)}`); seen.set(h, id); } }
 });
 

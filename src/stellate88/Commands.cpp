@@ -1,4 +1,4 @@
-// Every engine command the screen sends, by name, as JSON (ui/bridge.js documents them). Plugin.cpp and
+// Every engine command the screen sends, by name, as JSON (ui/bridge.js documents them). The plug-ins and
 // WasmApi.cpp both come here; they add only what is theirs (files, dialogs, decoding audio files).
 #include "Mangles.h"
 #include "Micro.h"

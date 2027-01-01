@@ -271,7 +271,8 @@ static const clap_plugin_t* facCreate(const clap_plugin_factory_t*, const clap_h
 }
 static const clap_plugin_factory_t kFactory { facCount, facDesc, facCreate };
 
-static bool entryInit(const char*) { return true; }
+// (a plug-in may print what it likes: it must not spoil the answer of a scan)
+static bool entryInit(const char*) { std::puts("[bundle] hello from a plug-in"); return true; }
 static void entryDeinit() {}
 static const void* entryGetFactory(const char* id) {
     return std::strcmp(id, CLAP_PLUGIN_FACTORY_ID) == 0 ? &kFactory : nullptr;

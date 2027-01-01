@@ -196,7 +196,7 @@ const Later = root.S88Later = {
   }),
   /** a page kept on this computer, or in an app, has them here: they are read before the song is opened, as a file asked for in
    *  the middle of something comes from the network alone. Elsewhere there is nothing to wait for */
-  kept: async () => { if (I?.pack && (root.navigator?.serviceWorker?.controller || root.__JUCE__ || !/^http/.test(root.location.protocol))) await Later.fetch().catch(() => {}); },
+  kept: async () => { if (I?.pack && (root.navigator?.serviceWorker?.controller || root.__S88_APP__ || !/^http/.test(root.location.protocol))) await Later.fetch().catch(() => {}); },
   text: (/** @type {string} */ file) => { const at = I?.pack?.at[file]; return at && text ? new TextDecoder().decode(text.subarray(at[0], at[0] + at[1])) : own.get(file) ?? null; },
   hash, /** there is another release on the site */ old: false, /** what the page does about it @type {null | (() => void)} */ onNewer: null,
   newer: (what = '') => {
@@ -208,7 +208,7 @@ const Later = root.S88Later = {
   // built site says which release it is in build.txt; ui/ has the index, which stays as it is while a file is only edited)
   same: () => {
     const up = above(); if (up?.same) return up.same();
-    if (!I || run || root.__JUCE__ || !/^http/.test(root.location?.protocol || '')) return Promise.resolve(true);
+    if (!I || run || root.__S88_APP__ || !/^http/.test(root.location?.protocol || '')) return Promise.resolve(true);
     if (Later.old) return Promise.resolve(false);
     return asking ||= new Promise(r => setTimeout(r, 5)).then(() => { asking = null; return root.fetch(here + (built ? 'build.txt' : 'later-index.js'), { cache: 'no-store' }); }).then(r => r.ok ? r.text() : '').then(t => {
       const of = built ? /^[0-9a-f]{16}$/m.exec(t)?.[0] : [...rows(t).values()].join(), is = !of || of === (built ? build : [...(I.late || []).map(l => l[1]), ...I.files.map(p => p.hash)].join());
@@ -220,7 +220,7 @@ const Later = root.S88Later = {
   joins: async (/** @type {string | undefined} */ of) => { if (built ? of !== build : !await Later.same()) throw Later.newer(); },
   /** what the program of a page asks for late, a script of a language or of the engine, is of this release or is not had @param {any} w */
   guard: w => {
-    if (!built || !I || run || root.__JUCE__) return;
+    if (!built || !I || run || root.__S88_APP__) return;
     const get = w.fetch.bind(w), sound = w.AudioWorklet?.prototype, add = sound?.addModule;
     w.fetch = async (/** @type {any} */ what, /** @type {any} */ how) => { const r = await get(what, how); if (/\.spl(\?|$)/.test(r.url)) await Later.sure(); return r; }; // (what a pack of this release has has no address)
     if (add) sound.addModule = async function (/** @type {any[]} */ ...a) { await Later.sure(); return add.apply(this, a); };

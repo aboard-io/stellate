@@ -62,7 +62,7 @@ test('the disk gives the notices a separate icon with or without source',async()
 test('one disk image, with or without bundled source', () => {
   assert.deepEqual(FORMATS.map(f => f.ext), ['clap', 'vst3', 'component', 'app']);
   const disk = { file: 'plug.dmg', bytes: 1000 }, page = { disk, version: '1', plugins: [] };
-  assert.doesNotMatch(downloadPage({ ...page, source: null }), /Source code|AGPL|JUCE/);
+  assert.doesNotMatch(downloadPage({ ...page, source: null }), /Source code|AGPL/);
   const html = downloadPage({ ...page, source: { file: 'source.zip', bytes: 123 } });
   assert.match(html,/Source code is included/);
   assert.equal(html.match(/ download>/g)?.length,1);

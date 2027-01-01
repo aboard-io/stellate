@@ -1,100 +1,98 @@
-// Things, and where they come from. Decisions 8, 11 and 16 of docs/LIBRARY.md.
+// Data model, items, pages, and Source interfaces for Zoom Atlas.
 import type { Fault } from './fault.js';
 import type { Sheet } from './sheet.js';
 
-/** Ends what began it. It may be called more than once */
+/** Idempotent unsubscribe/cleanup callback. */
 export type Stop = () => void;
 export interface Size { w: number; h: number }
-/** What can be written down as JSON. What is kept, sent or written in the log is only this */
+/** Strict JSON value type used for state, logs, and serialized messages. */
 export type Json = null | boolean | number | string | readonly Json[] | { readonly [key: string]: Json | undefined };
 
-/** One thing, as a source gives it */
+/** Raw item returned by a data `Source`. */
 export interface Item {
-  /** the same thing has the same id, always. Without one, it is made from the names on the way to it */
+  /** Stable identifier. If omitted, derived from the ancestor path and name. */
   id?: string;
   name: string;
   kind?: string;
-  /** how much of the map it asks for, beside the others in the same place. 1 when nothing is said */
+  /** Relative layout weight compared to siblings. Defaults to 1. */
   size?: number;
-  /** a short second line */
+  /** Optional secondary subtitle or status line. */
   note?: string;
-  /** its place among the others. Without it, the order is that of the list */
+  /** Explicit sort order among siblings. Defaults to source order. */
   order?: number;
-  /** from and to, in years */
+  /** Optional time span `[startYear, endYear]`. */
   when?: readonly [number, number];
-  /** what your own rows hold. `match` and `where` look in it by name; your own plug-ins do what they like. One name is
-   * the library's: with `door: true` a thing leads to another place, and is no tab beside its neighbours. Who made the rows knows what they
-   * hold, and says it: `Thing & { data: { load: number } }` */
+  /** Arbitrary domain payload inspected by plugins, `where` rules, and custom Views.
+   * Setting `door: true` marks the item as a link to another place rather than a sibling tab. */
   data?: unknown;
-  /** how many children it has, when they are to be asked for */
+  /** Child count hint when children are loaded lazily. */
   count?: number;
-  /** true: it has children, to be asked for */
+  /** Inline child array, or `true` to indicate lazily loadable children. */
   children?: readonly Item[] | true;
 }
 
-/** One thing, as the library gives it back. It is frozen */
+/** Normalized, frozen item returned by the Atlas API. */
 export interface Thing extends Readonly<Omit<Item, 'children'>> {
   readonly id: string;
   readonly kind: string;
   readonly size: number;
-  /** what it is in. null: it is everything */
+  /** Parent item ID, or `null` for the root item. */
   readonly up: string | null;
-  /** Child count. 1 also means children are present but the count is unknown. */
+  /** Child count (`1` also indicates lazily loaded children whose exact count is not yet known). */
   readonly count: number;
 }
 
-/** Some of the children of one thing. */
+/** One page of children for a parent item. */
 export interface Page {
   items: readonly Item[];
-  /** how many there are in all, when that is known */
+  /** Total number of children if known. */
   total?: number;
-  /** which children there are, and in what order, as a number that only goes up. The first page pins it. A page
-   * with a lower one is dropped; a higher one moves all the pages on */
+  /** Monotonically increasing revision number. Stale pages with lower revisions are ignored; higher revisions refresh sibling pages. */
   rev: number;
-  /** what the source wants to be given for the next page, when it cannot go by number */
+  /** Optional opaque cursor for cursor-paginated sources. */
   cursor?: string;
 }
 export interface PageAsked {
   from: number;
   limit: number;
   cursor?: string;
-  /** it goes off when nobody wants the answer any more */
+  /** Aborted when the caller no longer needs this page. */
   signal: AbortSignal;
 }
 export interface Asked { signal: AbortSignal }
 
-/** What changed at the source. A watch says nothing else */
+/** Incremental change event emitted by `Source.watch()`. */
 export type SourceChange =
-  /** facts of things. Nothing beside them is asked again */
+  /** Update properties of existing items without refetching siblings. */
   | { type: 'patch'; items: readonly (Partial<Item> & { id: string })[] }
-  /** other children in it, or another order */
+  /** Child list membership or ordering changed for `id`. */
   | { type: 'children'; id: string; rev: number }
   | { type: 'remove'; ids: readonly string[] }
-  /** ask for everything again */
+  /** Invalidate and refetch the entire source. */
   | { type: 'reset' };
 
-/** Where things come from: rows, a server, files. Only `root` and `children` are needed */
+/** Data provider interface for rows, trees, databases, streams, and servers. Only `root` and `children` are required. */
 export interface Source {
   readonly root: string;
   children(id: string, q: PageAsked): Promise<Page>;
-  /** things that are not loaded, by id. One that is gone is left out */
+  /** Batch-fetch unloaded items by ID. Missing items are omitted. */
   get?(ids: readonly string[], q: Asked): Promise<readonly Item[]>;
-  /** the way to a thing that is not loaded. null: there is no such thing */
+  /** Return the ancestor path and sibling index for an unloaded item, or `null` if absent. */
   locate?(id: string, q: Asked): Promise<Located | null>;
-  /** what is in a thing: its words, or where its picture is */
+  /** Fetch an item's readable body content (text, media, JSON, or structured sheet). */
   content?(id: string, q: { from: number; signal: AbortSignal }): Promise<Content>;
   search?(words: string, q: { limit: number; signal: AbortSignal }): Promise<readonly Hit[]>;
   links?(id: string, q: Asked): Promise<readonly Link[]>;
   watch?(changed: (change: SourceChange) => void): Stop;
 }
 export interface Located {
-  /** the ids from the root down to what holds it */
+  /** Ancestor IDs from root down to the item's parent. */
   path: readonly string[];
-  /** its number among the children there. It says which range to load */
+  /** Zero-based sibling index within the parent, used to fetch the right page. */
   at?: number;
 }
 export interface Hit { id: string; name: string; kind?: string; path?: readonly string[] }
-/** `from` uses `to`, `count` times */
+/** Directed reference indicating `from` uses `to` (`count` times). */
 export interface Link { from: string; to: string; kind: string; count?: number }
 
 export type Content =
@@ -104,35 +102,34 @@ export type Content =
   | { type: 'data'; value: Json }
   | { type: 'sheet'; sheet: Sheet };
 
-/** A source of your own rows. The map follows what you change */
+/** Mutable in-memory data source that notifies the Atlas on every change. */
 export interface EditableSource<T = unknown> extends Source {
-  /** all of the rows anew. What stays keeps its place where it can */
+  /** Replace all rows while preserving layout stability for unchanged IDs. */
   set(rows: T): void;
   patch(id: string, facts: Partial<Item> | { [key: string]: unknown }): void;
   remove(...ids: string[]): void;
 }
-/** How a row is read. A name of one of its fields, or a function */
+/** Field mapping options for `fromRows()`. */
 export interface RowMap<T> {
   id?: keyof T | ((row: T) => string);
   name?: keyof T | ((row: T) => string);
   kind?: keyof T | ((row: T) => string);
   size?: keyof T | ((row: T) => number);
   note?: keyof T | ((row: T) => string);
-  /** its place among the others */
+  /** Sort order among siblings. */
   order?: keyof T | ((row: T) => number);
-  /** from and to, in years */
+  /** Time span `[startYear, endYear]`. */
   when?: keyof T | ((row: T) => readonly [number, number] | undefined);
-  /** 'name': by name, as a person counts: 2 is before 10. Or a comparison of two rows. Without it, the order is that of
-   * the list */
+  /** `'name'` sorts naturally (2 before 10), or pass a comparator. Defaults to input order. */
   sort?: 'name' | ((a: T, b: T) => number);
-  /** the names of what it is in, from the outside in */
+  /** Ancestor folder names from outermost to innermost. */
   group?: (row: T) => readonly string[];
-  /** what becomes `thing.data`. The row itself when nothing is said */
+  /** Value stored in `thing.data`. Defaults to the row itself. */
   data?: (row: T) => unknown;
 }
 export interface TreeMap<T> extends Omit<RowMap<T>, 'group'> { children?: (node: T) => readonly T[] | undefined }
 
-/** What was asked for, as it is now. While it loads, and when it failed, `value` is what was there before */
+/** Async load state. Preserves the last known `value` while loading or after failure. */
 export type Reading<T> =
   | { state: 'ready'; value: T }
   | { state: 'loading'; value: T | null }
@@ -142,10 +139,9 @@ export interface Range {
   total: number | null;
   things: readonly Thing[];
 }
-/** The way in which bodies and plug-ins read a source. Each tells at once what there is and again at each change,
- * until it is stopped. What several ask for is loaded once */
+/** Subscription-based reader exposed to plugins and View bodies. Deduplicates concurrent requests. */
 export interface Data {
-  /** at most 200 at a time */
+  /** Up to 200 items per page. */
   children(id: string, q: { from: number; limit: number }, tell: (r: Reading<Range>) => void): Stop;
   content(id: string, q: { from: number }, tell: (r: Reading<Content>) => void): Stop;
   things(ids: readonly string[], tell: (r: Reading<readonly Thing[]>) => void): Stop;

@@ -60,6 +60,8 @@ body { display: flex; flex-direction: column; width: 100%; font: 500 14px/1.35 "
 /* Only the plug-in loads this stylesheet. The studio keeps its own board. */
 @container board (min-width:960px) {
   .kind-effect .ff-lab .lab { --line-h:39px; --button:33px }
+  /* (the picture fills the window under the head and stays while the columns scroll) */
+  .kind-effect .ff-lab.inline:not(.model-lab) .lab-view { height:calc(100vh / var(--z, 1) - 104px) }
   .kind-effect .lab-path-modulation .lab-divisions[data-n="9"] { grid-template-columns:repeat(3,minmax(0,1fr)) }
   .kind-effect .lab-path-beat .lab-row[data-n="16"] { grid-template-columns:repeat(8,minmax(0,1fr)) }
   .kind-effect .lab-path-delay .lab-input .lab-row[data-n="5"] { grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px }
