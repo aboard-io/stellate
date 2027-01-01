@@ -234,28 +234,6 @@ function contour(axes,batch,send,state,refresh){
     P.action(msg('gs-flat-shape'),{onclick:()=>apply(shape(i=>i.meta.rest??0))}),
     P.action(msg('gs-reset-shape'),{onclick:()=>apply(original)}));
   const readout=h('output',{'aria-live':'polite'}), caption=h('div',{class:'gs-explain'},readout,h('small',{},msg(state.pin?'gs-marked':'gs-original-line')));
-  const graph=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  graph.setAttribute('viewBox','0 0 '+n*100+' 100');
-  graph.setAttribute('preserveAspectRatio','none');
-  graph.setAttribute('aria-hidden','true');
-  /** @param {string} kind */
-  function path(kind){
-    const line=document.createElementNS(graph.namespaceURI||'http://www.w3.org/2000/svg','path');
-    line.setAttribute('class',kind);graph.append(line);return line;
-  }
-  /** @param {Shape} values @param {number} [gain] */
-  function wave(values,gain=1){
-    const heights=axes.map(i=>100-(values[id(i)]??0)*gain);
-    let d='M0 '+heights[0]+' H50';
-    for(let k=1;k<n;k++){
-      const x=100*k;
-      d+=' C'+x+' '+heights[k-1]+' '+x+' '+heights[k]+' '+(x+50)+' '+heights[k];
-    }
-    return d+' H'+n*100;
-  }
-  const wash=path('gs-wash'),lines=Array.from({length:9},()=>path('gs-thread'));
-  const ghost=path('gs-ghost'),edge=path('gs-crest');
-  ghost.setAttribute('d',wave(reference));
   const families=h('div',{class:'gs-families'}),labels=h('div',{class:'gs-labels'});
   // Change a whole family without flattening the differences between
   // its members. Bounds apply to each dial independently.
@@ -304,7 +282,7 @@ function contour(axes,batch,send,state,refresh){
     labels.append(h('div',{'data-color':family},label,value));
     const point=h('div',{class:'gs-point',role:'slider','aria-label':item.label,'aria-orientation':'vertical',
       'aria-valuemin':0,'aria-valuemax':100,'aria-description':item.meta.description,
-      tabindex:0,'data-k':item.key,'data-color':family,style:{'--neutral':(item.meta.rest??0)+'%'},
+      tabindex:0,'data-k':item.key,'data-color':family,style:{'--neutral':(item.meta.rest??0)+'%','--reference':reference[key]+'%'},
       onfocus:()=>inspect(k),onpointerenter:()=>{if(!state.holding)inspect(k);},
       onkeydown:(/** @type {KeyboardEvent} */ e)=>{
         const v=draft[key]??0,by=e.shiftKey?10:1;
@@ -317,9 +295,6 @@ function contour(axes,batch,send,state,refresh){
     return Object.assign(point,{reading:value});
   });
   function draw(){
-    const d=wave(draft);
-    wash.setAttribute('d',d+' V100 H0 Z');edge.setAttribute('d',d);
-    lines.forEach((l,k)=>l.setAttribute('d',wave(draft,(k+1)/10)));
     axes.forEach((item,k)=>{
       const p=sure(points[k],'point'),v=String(draft[id(item)]);
       p.setAttribute('aria-valuenow',v);p.setAttribute('aria-valuetext',v+'%');
@@ -347,11 +322,319 @@ function contour(axes,batch,send,state,refresh){
       state.holding=true;trace(event);
     }
   }
-  const surface=h('div',{class:'gs-surface',onpointerdown:begin},graph,points);
+  const surface=h('div',{class:'gs-surface',onpointerdown:begin},points);
   draw();inspect(Math.max(0,axes.findIndex(i=>id(i)===state.current)));
   return h('div',{class:'gs-instrument'},
     h('div',{class:'gs-caption'},h('div',{},h('h3',{},batch.label),h('small',{},msg('gs-contour-help'))),controls),
     h('div',{class:'gs-pan'},h('div',{class:'gs-plot',style:{'--axes':n}},families,surface,labels)),caption);
+}
+
+/** @typedef {{bank:string, picked:string, holding:boolean, goal:string, origin:string, lens:StudioLens}} ExplorerState */
+/** @param {number} group */
+const ink=group=>'hsl('+Math.round(166+group*137.5)%360+' 56% 36%)';
+/** Render the same graph used by the headless recipe. Coordinates stay put
+ * while the route changes. A stroke previews weights and commits one edit.
+ * @param {StudioNetwork} net @param {StudioRecipeItem[]} pulls @param {StudioRecipeItem} item @param {StudioRecipeItem} visit
+ * @param {StudioSend} send @param {ExplorerState} state @param {()=>void} refresh */
+function genreMap(net,pulls,item,visit,send,state,refresh){
+  const {points,links}=net,byName=new Map(points.map(p=>[p.name,p]));
+  const origin=item.meta.origin||'';
+  const saved=/** @type {Record<string,number>} */ (item.fields[0]?.value||{});
+  if(state.origin!==origin){state.origin=origin;state.goal='';}
+  const goal=state.goal||Object.keys(saved)[0]||origin;
+  const route=goal!==origin&&byName.has(origin)?net.route(origin,goal,state.lens):[];
+  const stop=byName.get(goal);
+  const read=h('div',{class:'gs-net-read','aria-live':'polite'});
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 1000 400');svg.setAttribute('preserveAspectRatio','none');
+  svg.setAttribute('aria-hidden','true');
+  /** @param {string} d @param {string} stroke @param {number} width */
+  function path(d,stroke,width){
+    const el=document.createElementNS('http://www.w3.org/2000/svg','path');
+    el.setAttribute('d',d);el.setAttribute('stroke',stroke);el.setAttribute('stroke-width',String(width));
+    svg.append(el);return el;
+  }
+  /** @param {{x:number,y:number}} p */
+  const xy=p=>(p.x*1000).toFixed(2)+' '+(p.y*400).toFixed(2);
+  /** @param {number} i */
+  const dot=i=>sure(points[i],'genre');
+  path(links.filter(e=>dot(e.i).group!==dot(e.j).group).map(e=>'M'+xy(dot(e.i))+'L'+xy(dot(e.j))).join(''),'currentColor',.7).setAttribute('opacity','.045');
+  path(links.filter(e=>dot(e.i).group===dot(e.j).group).map(e=>'M'+xy(dot(e.i))+'L'+xy(dot(e.j))).join(''),'currentColor',.85).setAttribute('opacity','.125');
+  const plot=h('div',{class:'gs-net-plot',onpointerdown:drag},svg);
+  const way=route.flatMap(name=>byName.get(name)||[]);
+  const endpoints=way.length?[way[0],way.at(-1)]:[stop];
+  const important=endpoints.flatMap(p=>p?[p]:[]).filter((p,i)=>i||!stop||p===stop||
+    Math.abs(p.x-stop.x)>.16||Math.abs(p.y-stop.y)>.10);
+  for(const p of important)plot.append(h('strong',{style:{left:Math.max(8,Math.min(92,p.x*100))+'%',top:p.y*100+'%'}},p.name));
+  /** @type {StudioDot[]} */
+  const labels=[];
+  for(const [j,group] of net.groups.entries()){
+    path(group.map(i=>'M'+xy(dot(i))+'h.01').join(''),ink(j),6);
+    const label=group.map(dot).find(p=>important.every(l=>Math.abs(l.x-p.x)>.16||Math.abs(l.y-p.y)>.12)&&p.name.length<=14&&p.x>.06&&p.x<.94&&p.y>.04&&p.y<.96&&
+      labels.every(l=>Math.abs(l.x-p.x)>.16||Math.abs(l.y-p.y)>.102));
+    if(label&&labels.length<16){
+      labels.push(label);
+      plot.append(h('span',{style:{left:label.x*100+'%',top:label.y*100+'%'}},label.name));
+    }
+  }
+  if(way.length){
+    path('M'+way.map(xy).join('L'),'var(--pin)',2.5);
+    path(way.map(p=>'M'+xy(p)+'h.01').join(''),'var(--pin)',9);
+  }
+  const halo=path('','var(--pl-face)',17),marker=path('','var(--pin)',11);
+  const pin=h('i',{}),tip=h('b',{});tip.hidden=true;plot.append(pin,tip);
+  plot.addEventListener('pointermove',e=>{
+    if(state.holding||e.pointerType==='touch')return;
+    const box=plot.getBoundingClientRect();
+    const x=e.clientX-box.left,y=e.clientY-box.top;
+    const name=Object.keys(net.blend(x/box.width,y/box.height,box.width/box.height))[0]||'';
+    const p=byName.get(name);
+    if(!p)return;
+    tip.hidden=false;
+    tip.style.left=Math.max(70,Math.min(box.width-70,p.x*box.width))+'px';
+    tip.style.top=p.y*100+'%';
+    tip.textContent=name+' · '+p.tone;
+  });
+  plot.addEventListener('pointerleave',()=>{tip.hidden=true;});
+  /** @param {Record<string,number>} mix @param {{x:number,y:number}} [at] */
+  function preview(mix,at){
+    const names=Object.keys(mix).sort((a,b)=>(mix[b]||0)-(mix[a]||0));
+    const p=byName.get(names[0]||origin);
+    const pos=at||p;
+    pin.hidden=!pos;
+    if(pos){pin.style.left=pos.x*100+'%';pin.style.top=pos.y*100+'%';}
+    const d=(names.length?names:[origin]).flatMap(name=>byName.get(name)||[]).map(q=>'M'+xy(q)+'h.01').join('');
+    halo.setAttribute('d',d);marker.setAttribute('d',d);
+    read.replaceChildren(h('b',{},names.length?names.map(n=>n+' '+Math.round(mix[n]||0)+'%').join(' · '):origin),
+      h('small',{},[p?.tone,p?.tuning,p?.meter,p?.tradition].filter(Boolean).join(' · ')),
+      p?h('b',{style:{color:ink(p.group)}},pulls[p.group]?.meta.tendency?.traits.join(' · ')):'');
+  }
+  preview(saved);
+  /** @param {PointerEvent} e */
+  function drag(e){
+    if(e.button>0||!item.enabled)return;
+    const box=plot.getBoundingClientRect();
+    if(!box.width||!box.height)return;
+    tip.hidden=true;
+    let mix=saved;
+    /** @param {PointerEvent} p */
+    function trace(p){
+      const x=Math.max(0,Math.min(1,(p.clientX-box.left)/box.width));
+      const y=Math.max(0,Math.min(1,(p.clientY-box.top)/box.height));
+      mix=net.blend(x,y,box.width/box.height);
+      preview(mix,{x,y});
+    }
+    if(W.S88Hold.start(e,{move:trace,cancel(){state.holding=false;preview(saved);},
+      end(){state.holding=false;state.goal=Object.keys(mix)[0]||'';return send(item,{mix});}})){
+      state.holding=true;trace(e);
+    }
+  }
+  /** @param {string} name */
+  const hear=name=>send(item,{mix:name===origin?{}:{[name]:100}});
+  const select=h('select',{'aria-label':msg('gs-route'),'data-k':'gs-select',
+    onchange:(/** @type {Event & {target:{value:string}}} */ e)=>{state.goal=e.target.value;return hear(state.goal);}},
+    !stop&&h('option',{value:'',selected:true,disabled:true},msg('gs-route')),
+    [...byName.keys()].sort().map(name=>h('option',{value:name,selected:name===goal},name)));
+  const via=h('div',{class:'gs-net-bar'},h('small',{},msg('gs-via')));
+  for(const lens of /** @type {const} */ (['w','sound','tone','world'])){
+    via.append(h('button',{type:'button','aria-pressed':String(state.lens===lens),'data-k':'gs-'+lens,
+      onclick:()=>{state.lens=lens;refresh();}},msg('gs-route-'+lens)));
+  }
+  const steps=h('div',{class:'gs-net-steps'});
+  const current=Object.keys(saved)[0]||origin;
+  if(way.length){
+    for(const p of way)steps.append(h('button',{type:'button','data-k':'gs-hop-'+p.name,
+      'aria-pressed':String(current===p.name),onclick:()=>hear(p.name)},p.name));
+  }else if(stop){
+    const i=points.indexOf(stop);
+    steps.append(h('small',{},msg('gs-near')));
+    for(const e of links.filter(e=>e.i===i||e.j===i).sort((a,b)=>b[state.lens]-a[state.lens]).slice(0,5)){
+      const p=dot(e.i===i?e.j:e.i);
+      steps.append(h('button',{type:'button',onclick:()=>{state.goal=p.name;return hear(p.name);}},p.name));
+    }
+  }
+  return h('div',{class:'gs-instrument gs-net'},
+    h('div',{class:'gs-net-bar'},h('h3',{},item.label),select,
+      P.action(visit.label,{disabled:!stop||!visit.enabled,onclick:()=>send(visit,{name:goal})}),
+      P.action(msg('gs-net-clear'),{disabled:!Object.keys(saved).length,onclick:()=>{state.goal='';return send(item,{mix:{}});}})),
+    h('small',{},msg('gs-net-help')),h('div',{class:'gs-net-field'},plot),read,via,steps);
+}
+
+/** Vertical faders are independent. The marks show exactly where a new
+ * sound enters. Only the song's time axis gets a continuous curve.
+ * @param {StudioRecipeItem[]} items @param {StudioSend} send @param {ExplorerState} state */
+function tendencies(items,send,state){
+  const caption=h('div',{class:'gs-evidence','aria-live':'polite'});
+  const rack=h('div',{class:'gs-pulls'});
+  for(const [j,item] of items.entries()){
+    const profile=sure(item.meta.tendency,'tendency'),at=Number(item.fields[0]?.value);
+    const value=h('output',{}),lane=h('div',{class:'gs-lane'},h('i',{}));
+    const voices=profile.sounds.flatMap((sound,j)=>{
+      if(!sound||M.band?.singsWords(sound))return [];
+      const threshold=profile.thresholds[j];
+      lane.append(h('span',{style:{bottom:threshold+'%'}}));
+      return [sound+' · '+threshold+'%'];
+    });
+    const dialNames=Object.keys(profile.dials).map(k=>W.S88App.designGenreParts.dialOf(k)?.label).join(' · ');
+    function inspect(){
+      state.picked=item.key;
+      caption.replaceChildren(h('b',{},item.label),h('span',{},dialNames),
+        h('small',{},voices.join('   /   ')),
+        h('small',{},msg('gs-examples',{count:profile.count,examples:profile.examples.join(', ')})));
+    }
+    /** @param {number} n */
+    function show(n){
+      fader.setAttribute('aria-valuenow',String(n));fader.setAttribute('aria-valuetext',n+'%');
+      fader.style.setProperty('--pull',n+'%');value.textContent=n+'%';
+    }
+    /** @param {number} n */
+    const commit=n=>n===at?undefined:send(item,{value:n});
+    /** @param {PointerEvent} e */
+    function drag(e){
+      if(e.button>0||!item.enabled)return;
+      const box=lane.getBoundingClientRect();
+      if(!box.height)return;
+      let v=at;
+      /** @param {PointerEvent} p */
+      const move=p=>{v=Math.round(100*Math.max(0,Math.min(1,(box.bottom-p.clientY)/box.height)));show(v);};
+      if(W.S88Hold.start(e,{move,cancel(){state.holding=false;show(at);},end(){state.holding=false;return commit(v);}})){
+        state.holding=true;inspect();move(e);
+      }
+    }
+    /** @param {KeyboardEvent} e */
+    function key(e){
+      const step=e.shiftKey?10:1;
+      const n=/** @type {Record<string,number>} */ ({ArrowUp:at+step,ArrowRight:at+step,ArrowDown:at-step,ArrowLeft:at-step,
+        PageUp:at+10,PageDown:at-10,Home:0,End:100,Delete:0})[e.key];
+      if(n===undefined)return;
+      e.preventDefault();e.stopPropagation();return commit(Math.min(100,Math.max(0,n)));
+    }
+    const fader=h('div',{role:'slider',tabindex:0,class:'gs-pull','data-k':item.key,'aria-label':item.label,
+      'aria-orientation':'vertical','aria-valuemin':0,'aria-valuemax':100,'aria-description':voices.join(', '),
+      onkeydown:key,onfocus:inspect,onpointerenter:()=>{if(!state.holding)inspect();}},
+      value,h('div',{class:'gs-grab',onpointerdown:drag},lane),h('b',{},item.label));
+    fader.style.setProperty('--tone',ink(j));
+    show(at);rack.append(fader);
+    if(!state.picked||state.picked===item.key)inspect();
+  }
+  return h('div',{class:'gs-instrument'},h('h3',{},msg('gs-tendencies')),h('small',{},msg('gs-tendency-help')),rack,caption);
+}
+
+/** The composition engine integrates a piecewise linear function over
+ * each section. Preview with that very integrator, including unequal bars.
+ * @param {StudioRecipeItem} item @param {StudioSend} send @param {ExplorerState} state */
+function energy(item,send,state){
+  const sections=sure(item.meta.timeline,'energy timeline'),total=sections.reduce((n,s)=>n+s.bars,0);
+  const value=item.fields[0]?.value,manual=Array.isArray(value);
+  const levels=sections.map(s=>s.level);
+  const line=manual?value.map(Number):Array.from({length:total+1},(_,j)=>{
+    let end=0;
+    return sections.find(s=>(end+=s.bars)>j)?.level??levels.at(-1)??0;
+  });
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('preserveAspectRatio','none');
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  svg.append(path);
+  const strip=h('div',{class:'gs-energy-plot'},svg),names=h('div',{class:'gs-energy-names'});
+  const bars=sections.map(s=>{
+    const style={flex:s.bars+' 0 0'};
+    names.append(h('b',{style,title:s.label},s.label));
+    const bar=h('div',{style,title:s.label},h('i',{}),h('small',{}));
+    strip.append(bar);return bar;
+  });
+  /** @param {number[]} sums @param {boolean} drawn */
+  function show(sums,drawn){
+    path.setAttribute('d',drawn?line.map((n,i)=>(i?'L':'M')+100*i/(line.length-1)+' '+(100-n)).join(' '):'');
+    bars.forEach((el,j)=>{
+      el.style.setProperty('--level',sums[j]+'%');
+      sure(el.querySelector('small'),'level').textContent=sums[j]+'%';
+    });
+  }
+  show(levels,manual);
+  strip.addEventListener('pointerdown',e=>{
+    if(e.button>0)return;
+    const box=strip.getBoundingClientRect(),original=line.slice();
+    let last=-1;
+    /** @param {PointerEvent} p */
+    function trace(p){
+      const j=Math.round((line.length-1)*Math.max(0,Math.min(1,(p.clientX-box.left)/box.width)));
+      const v=Math.round(100*Math.max(0,Math.min(1,(box.bottom-p.clientY)/box.height)));
+      const start=line[last]??0;
+      if(last!==-1&&last!==j)for(let x=last+Math.sign(j-last);x!==j;x+=Math.sign(j-last))
+        line[x]=Math.round(start+(v-start)*(x-last)/(j-last));
+      line[j]=v;last=j;
+      show(sure(M.band,'composer').sectionLevels(line.map(n=>n/100),sections),true);
+    }
+    if(W.S88Hold.start(e,{move:trace,cancel(){
+      state.holding=false;line.splice(0,line.length,...original);show(levels,manual);
+    },end(){state.holding=false;return send(item,{value:line});}})){
+      state.holding=true;trace(e);
+    }
+  });
+  return h('div',{class:'gs-instrument'},h('h3',{},item.label),h('small',{},msg('gs-energy-help')),
+    h('div',{class:'gs-shape-actions'},Object.keys(W.S88GenreSpl.WORDS.energy||{}).map(v=>
+      P.action(v,{'aria-pressed':String(v===value),onclick:()=>send(item,{value:v})}))),
+    h('div',{class:'gs-pan'},h('div',{style:{'min-width':sections.length*78+'px'}},strip,names)));
+}
+
+/** Every rule is reachable from the same instrument. The family and the
+ * choices are projected by the compiler, never selected by genre name.
+ * @param {StudioNetwork|undefined} net @param {StudioRecipeItem[]} tools @param {StudioRecipeItem[]} rules @param {StudioSend} send
+ * @param {ContourState} shape @param {ExplorerState} state @param {()=>void} refresh */
+function exploreRules(net,tools,rules,send,shape,state,refresh){
+  const batch=tools.find(i=>i.meta.kind==='contour'),axes=rules.filter(i=>i.meta.dial);
+  const pulls=tools.filter(i=>i.meta.kind==='tendency'),time=tools.find(i=>i.meta.kind==='energy');
+  /** @type {Map<string,StudioRecipeItem[]>} */
+  const banks=new Map();
+  const graph=tools.find(i=>i.meta.kind==='graph'),visit=tools.find(i=>i.meta.kind==='visit');
+  if(net&&graph&&visit)banks.set(graph.label,[]);
+  if(pulls.length)banks.set(msg('gs-tendencies'),pulls);
+  if(batch&&axes.length)banks.set(batch.label,axes);
+  if(time)banks.set(time.label,[]);
+  for(const rule of rules){
+    if(rule.meta.dial)continue;
+    const name=rule.meta.family||msg('gs-controls');
+    banks.set(name,[...banks.get(name)||[],rule]);
+  }
+  if(!banks.has(state.bank))state.bank=[...banks.keys()][0]||'';
+  const nav=h('div',{class:'gs-banks'}),views=h('article',{'data-part':'rules'});
+  for(const [name,items] of banks){
+    const selected=state.bank===name;
+    const thumb=h('span',{class:'gs-sample','aria-hidden':'true'});
+    for(const i of items.slice(0,16)){
+      const f=i.fields[0];
+      if(!f)continue;
+      const v=f.kind==='number'?(Number(f.value)-(f.min??0))/((f.max??100)-(f.min??0)||1):
+        (f.value===false?0:f.value===true?1:.45);
+      thumb.append(h('i',{style:{height:(12+88*v)+'%'}}));
+    }
+    nav.append(h('button',{type:'button','aria-pressed':String(selected),'data-k':'bank-'+name,
+      onclick:()=>{state.bank=name;refresh();}},h('b',{},name),thumb));
+    const view=h('div',{class:'gs-family'});
+    view.hidden=!selected;
+    if(net&&graph&&visit&&name===graph.label){
+      if(selected)view.append(genreMap(net,pulls,graph,visit,send,state,refresh));
+    }else if(name===msg('gs-tendencies'))view.append(tendencies(items,send,state));
+    else if(batch&&name===batch.label)view.append(contour(axes,batch,send,shape,refresh));
+    else if(time&&name===time.label)view.append(energy(time,send,state));
+    else{
+      const list=h('div',{class:'gs-options'},h('h3',{},name));
+      for(const item of items){
+        const f=item.fields[0];
+        const about=item.meta.description||item.tip;
+        const small=f?.kind==='choice'&&(f.choices?.length??0)<=8;
+        const control=small||f?.kind!=='choice'?P.mapControl(item,(_,values,group)=>send(item,values,group)):
+          h('select',{'data-key':item.key,'aria-label':item.label,disabled:!item.enabled,
+            onchange:(/** @type {Event & {target:{value:string}}} */ e)=>send(item,{[f.name]:f.choices?.[Number(e.target.value)]?.value})},
+            f.choices?.map((c,n)=>h('option',{value:n,selected:c.value===f.value},c.label)));
+        list.append(h('div',{class:'gs-rule'},f?.kind==='choice'&&h('b',{},item.label),control,
+          h('small',{},[about,item.meta.condition].filter(Boolean).join(' '))));
+      }
+      view.append(list);
+    }
+    views.append(view);
+  }
+  return h('div',{class:'gs-explorer'},nav,views);
 }
 
 // Layout is defined by the projection. The renderer has no genre names,
@@ -480,6 +763,8 @@ function bandMap(bars,players,form,impact,send,visit){
 function editor(box,map,back,studio,host){
   /** @type {ContourState} */
   const state={pin:null,current:'',holding:false};
+  /** @type {ExplorerState} */
+  const explorer={bank:'',picked:'',holding:false,goal:'',origin:'',lens:'w'};
   let page='explore';
   const body=h('div',{}), status=h('div',{role:'status'}), root=h('section',{class:'pl gs-editor'},body,status);
   box.replaceChildren(root);
@@ -516,8 +801,8 @@ function editor(box,map,back,studio,host){
     /** @type {(Element & { dataset?: DOMStringMap }) | null} */
     const active=document.activeElement;
     const focus=active?.dataset;
-    const nodes=()=>Array.from(body.querySelectorAll('.gs-grid,.gs-bank,.gs-chords,.gs-pan,.gs-pages,.gs-monitor'));
-    const scroll=nodes().map(e=>e.scrollLeft);
+    const nodes=()=>Array.from(body.querySelectorAll('.gs-grid,.gs-bank,.gs-chords,.gs-pan,.gs-pages,.gs-monitor,.gs-banks,.gs-pulls'));
+    const scroll=nodes().map(e=>[e.scrollLeft,e.scrollTop]);
     let top=root.scrollTop;
     const opened=Array.from(body.querySelectorAll('article')).filter(el=>el.querySelector('details')?.open).map(el=>el.dataset.part);
     /** @type {Map<string, StudioRecipeItem[]>} */
@@ -545,14 +830,13 @@ function editor(box,map,back,studio,host){
     }));
     const impact=studio.impact(),cue=h('output',{class:'gs-impact','aria-live':'polite'});
     const affected=new Set(impact?.changes.map(c=>c.index));
-    const batch=tools.find(i=>i.meta.kind==='contour');
-    const axes=(groups.get('rules')||[]).filter(i=>i.meta.dial);
-    if(batch&&axes.length) groups.set('rules',(groups.get('rules')||[]).filter(i=>!i.meta.dial));
+    const rules=groups.get('rules')||[];
+    groups.delete('rules');
     const jumps=tools.filter(i=>i.meta.kind==='jump');
     const pages=new Map([['explore',msg('gs-explore')]]);
     for(const [group,list] of groups){
       const seat=tools.find(i=>i.meta.kind==='monitor'&&i.bind.seat===group);
-      pages.set(group,seat?.label||(group==='form'?msg('gs-form'):group==='rules'?msg('gs-controls'):list[0]?.meta.title||group));
+      pages.set(group,seat?.label||(group==='form'?msg('gs-form'):list[0]?.meta.title||group));
     }
     const switching=!!target;
     if(target){page=target;target=null;top=0;}
@@ -565,7 +849,7 @@ function editor(box,map,back,studio,host){
         title:jump?.label||label,onclick:()=>visit(key)},label);
     }));
     const song=bandMap(studio.voices(),jumps,groups.get('form')||[],impact,send,()=>visit('form'));
-    const explore=h('div',{class:'gs-explore'},batch&&axes.length?contour(axes,batch,send,state,refresh):null,
+    const explore=h('div',{class:'gs-explore'},exploreRules(studio.network(),tools,rules,send,state,explorer,refresh),
       song.view,panel(tools.filter(i=>i.meta.kind==='jump'||i.meta.kind==='write'),send));
     explore.hidden=page!=='explore';
     const articles=[...groups.values()].map(list=>panel(list,send));
@@ -619,7 +903,7 @@ function editor(box,map,back,studio,host){
         line.style.left='calc(var(--gutter) + (100% - var(--gutter)) * '+fraction+')';
       }
     };
-    nodes().forEach((e,j)=>{e.scrollLeft=scroll[j]||0;});
+    nodes().forEach((e,j)=>{e.scrollLeft=scroll[j]?.[0]||0;e.scrollTop=scroll[j]?.[1]||0;});
     if(switching)nav.querySelector('[aria-pressed=true]')?.scrollIntoView?.({block:'nearest',inline:'nearest'});
     root.scrollTop=top;
     if(moved){
@@ -635,7 +919,7 @@ function editor(box,map,back,studio,host){
     }
   }
   function paint(){
-    if(dirty&&!busy&&!state.holding&&!P.dragging&&!P.typing&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName||'')){dirty=false;draw();}
+    if(dirty&&!busy&&!state.holding&&!explorer.holding&&!P.dragging&&!P.typing&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName||'')){dirty=false;draw();}
     update();
     frame=requestAnimationFrame(paint);
   }

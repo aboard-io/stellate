@@ -184,7 +184,7 @@ const open = g => { const d = /** @type {BandGenre} */ (clone(g)); const n = ste
   if (d.progs) delete d.changes;   // (its progressions say their own chords. Without them the changes stay as the catalog has them until a chord is edited: pinProgression)
   if (d.progs || d.tunes || d.beats) settle(d, null);
   if (draft()) remember();
-  D().g = d; D().gbase = JSON.stringify(d); D().gdirty = 0; D().gv = 0; if (!(D().gt >= 0 && D().gt < 3)) D().gt = 0; D().gsec = 0; D().gredo = []; D().gsi = -1; D().gprog = D().gtune = D().gbeat = 0; D().gdref = null; };
+  D().gpull = null; D().g = d; D().gbase = JSON.stringify(d); D().gdirty = 0; D().gv = 0; if (!(D().gt >= 0 && D().gt < 3)) D().gt = 0; D().gsec = 0; D().gredo = []; D().gsi = -1; D().gprog = D().gtune = D().gbeat = 0; D().gdref = null; };
 // ---- a genre's named parts (section 49): any number of progressions, themes a chair and drum bars, and what each of
 // its sections plays. The draft keeps them (g.progs, g.tunes, g.beats) only where it has more than its cycles, themes
 // and drums say; the first three progressions, each chair's first theme and the first drum bar are kept in those too
@@ -243,7 +243,7 @@ const settle = (g, was) => {
 const snapshot = (key = '') => {
   const { g, gsel, gdirty, gview, gt, gv, gsec, gsi, gprog, gtune, gbeat, gdref, gbase, gseed } = D();
   return { key, g: JSON.stringify({ g, gsel, gdirty, gview, gt, gv, gsec, gsi: gsi ?? -1,
-    gprog: gprog ?? 0, gtune: gtune ?? 0, gbeat: gbeat ?? 0, gdref: gdref ?? null, gbase, gseed }) };
+    gprog: gprog ?? 0, gtune: gtune ?? 0, gbeat: gbeat ?? 0, gdref: gdref ?? null, gbase, gseed, gpull:D().gpull??null }) };
 };
 const remember = (key = '') => {
   const u = D().gundo ??= [];
@@ -641,10 +641,10 @@ const scriptShown = async () => {
 };
 
 C.defs('design', [
-  { id: 'design.genre.open', args: { name: 'str' }, label: 'OPEN A GENRE', icon: 'pBand', when: (c, a) => !!factory(String(a.name)) || isOwn(String(a.name)),
-    tip: (c, a) => isOwn(String(a.name)) ? 'Open ' + a.name : 'Copy ' + (a.name || 'a genre') + ' as yours',
-    gen: (c, r) => { const l = band().genres(); return l.length ? { name: l[rnd(r, l.length)].name } : null; },
-    run: (_c, a) => { const n = String(a.name), o = own().find(g => g.name === n), f = o || factory(n); if (!f) return; open(f); const d = draft(); if (!d) return; if (!o) { d.name = mine(n); d.parent = n; d.own = 1; d.as = n; } D().gbase = JSON.stringify(d); D().gsel = n; } },
+  { id: 'design.genre.open', args: { name: 'str', listen:'bool?' }, label: 'OPEN A GENRE', icon: 'pBand', when: (_c, a) => !!factory(String(a.name)) || isOwn(String(a.name)),
+    tip: (_c, a) => isOwn(String(a.name)) ? 'Open ' + a.name : 'Copy ' + (a.name || 'a genre') + ' as yours',
+    gen: (_c, r) => { const l = band().genres(); return l.length ? { name: l[rnd(r, l.length)].name } : null; },
+    run: (_c, a) => { const n = String(a.name), o = own().find(g => g.name === n), f = o || factory(n); if (!f) return; open(f); const d = draft(); if (!d) return; if (!o) { d.name = mine(n); d.parent = n; d.own = 1; d.as = n; } D().gbase = JSON.stringify(d); D().gsel = n; return a.listen ? cue(null) : undefined; } },
   { id: 'design.genre.blank', args: {}, label: 'A NEW GENRE', icon: 'plus', tip: 'Blank genre', gen: () => ({}), run: () => { open(BLANK()); D().gsel = ''; } },
   { id: 'design.genre.search', args: { value: 'str' }, label: 'FIND A GENRE', noIcon: 'text', tip: 'Find a genre',
     gen: (c, r) => ({ value: ['HOUSE', 'DUB', 'JAZZ', ''][rnd(r, 4)] }), run: (c, a) => { D().gq = String(a.value || '').toUpperCase().slice(0, 24); } },
@@ -1044,6 +1044,21 @@ C.defs('design', [
     get: (c, a) => { const g = /** @type {any} */ (draft()), d = dialOf(a.name); return g && d ? (g.dials || {})[d.name] ?? d.rest : 0; },
     gen: (c, r) => { const l = Object.keys(/** @type {any} */ (window).S88GenreDials?.DIALS || {}); return has() && l.length ? { name: l[rnd(r, l.length)], value: rnd(r, 101) } : null; },
     run: (c, a, o) => contour({[a.name]:clamp(a.value | 0,0,100)},o?.merge || 'dial '+a.name) },
+  { id:'design.genre.pull', args:{mix:'obj'},label:'EXPLORE GENRES',noIcon:'a continuous gesture',
+    tip:'Pull the current patterns toward up to three neighbours. The strongest supplies scale and tuning.',
+    when:(_c,a)=>has()&&!!window.S88GenreStudio?.validBlend?.(a.mix),
+    gen:()=>has()&&window.S88GenreStudio?.pull?{mix:{}}:null,
+    run:(_c,a,o)=>{
+      if(!window.S88GenreStudio?.validBlend?.(a.mix))return;
+      edit(g=>window.S88GenreStudio?.pull?.(g,'',0,a.mix),o?.merge);
+      return !HEARD&&!pending?cue(null):undefined;
+    } },
+  { id:'design.genre.tendency', args:{id:'str',value:'int'}, label:'BLEND A TENDENCY', noIcon:'a continuous gesture',
+    tip:'Move the band toward a combination of sounds and playing habits found in the genre library.',
+    when:(_c,a)=>has()&&Number.isInteger(a.value)&&a.value>=0&&a.value<=100&&
+      !!window.S88GenreStudio?.tendencies?.().some(p=>p.id===a.id),
+    gen:()=>has()&&window.S88GenreStudio?.pull?{id:'cluster0',value:50}:null,
+    run:(_c,a,o)=>edit(g=>window.S88GenreStudio?.pull?.(g,a.id,a.value),o?.merge) },
   { id:'design.genre.contour', args:{shape:'obj'}, label:'SHAPE PERFORMANCE', noIcon:'a continuous gesture',
     tip:'Draw several performance dials in one stroke. Undo restores the entire stroke.',
     when:(_c,a)=>has()&&validContour(a.shape), whyNot:()=>has()?'Use named performance dials with whole values from 0 to 100':'Open a genre first',
@@ -1083,7 +1098,7 @@ C.defs('design', [
     gen: () => ({}), run: () => {
       const base = D().gbase; if (!base) return null;
       remember();
-      D().g = JSON.parse(base);
+      D().gpull = null; D().g = JSON.parse(base);
       D().gdirty = 0; D().gsi = -1; D().gbeat = D().gtune = D().gprog = D().gv = 0;
       D().gseed = D().gseed % 9999 + 1;
       return cue(null, pending?.keep);

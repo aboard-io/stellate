@@ -5,6 +5,7 @@ import {scoreView,suggestions} from './genre-score.mjs';
 
 const {open,win}=await openEditor(),app=win.S88App;
 const original=JSON.stringify(win.S88.song);
+const factoryNames=new Set(win.S88.band.genres().map(g=>g.name));
 for(const [genre,player,request] of /** @type {const} */ ([
   ['AFROBEATS','SECOND VOICE','section lyrics'],
   ['ACID HOUSE','Bass','bass filter'],
@@ -81,5 +82,81 @@ for(const [genre,player,request] of /** @type {const} */ ([
   }finally{
     assert((await map.run('studio-stop')).ok);
     assert.equal(JSON.stringify(win.S88.song),original,genre+' changed the open song');
+  }
+}
+
+// Learn the space from the map, then use ordinary placements for each
+// audition. No dependency on the layout, cluster IDs or a fixed catalogue.
+{
+  const map=await open('ACID HOUSE'),net=sure(map.network(),'genre network');
+  const {points,groups,links}=net;
+  assert.deepEqual(new Set(points.map(p=>p.name)),factoryNames);
+  assert.equal(groups.flat().length,points.length);
+  const connected=new Set([0]);
+  for(const [i,p] of points.entries()){
+    assert(groups[p.group]?.includes(i));
+    assert.equal(net.blend(p.x,p.y,2.5)[p.name],100,p.name);
+  }
+  for(const i of connected)for(const e of links){
+    if(e.i===i)connected.add(e.j);
+    if(e.j===i)connected.add(e.i);
+  }
+  assert.equal(connected.size,points.length);
+  /** @param {string} kind */
+  const find=kind=>sure(map.read().find(i=>i.meta.kind===kind),kind);
+  /** @param {string} key @param {StageJson} [values] */
+  async function play(key,values){
+    const r=await map.run(key,values);
+    assert(r.ok,key+(r.ok?'':' '+r.why));
+    await app.designGenreSettled();
+    assert(app.designGenreHearing(),key+' stopped the take');
+  }
+  const take=()=>JSON.stringify(map.voices());
+  const pull=find('graph').key;
+  assert(!(await map.run(pull,{mix:{MINUET:120}})).ok);
+  assert(!(await map.run(pull,{mix:{'not a genre':100}})).ok);
+  await play('studio-hear');
+  try{
+    const initial=take();
+    for(const lens of /** @type {const} */ (['w','tone','world','sound'])){
+      const route=net.route('ACID HOUSE','SHAABI',lens);
+      assert.equal(route[0],'ACID HOUSE');assert.equal(route.at(-1),'SHAABI');
+      if(lens==='w')for(const stop of route.slice(1)){
+        await play(pull,{mix:{[stop]:100}});
+        assert.notEqual(take(),initial,stop);
+      }
+      console.log(lens,route.join(' → '));
+    }
+    await play(pull,{mix:{}});
+    assert(take()===initial,'clear should restore original take');
+    const current=()=>sure(app.designGenreParts.current().genre,'draft');
+    await play(pull,{mix:{SHAABI:100}});
+    const first=current().sounds.slice(0,2),mode=current().mode;
+    await play(pull,{mix:{MINUET:100}});
+    const second=current().sounds.slice(2);
+    await play(pull,{mix:{SHAABI:51,MINUET:49}});
+    assert.deepEqual(current().sounds,[...first,...second]);
+    assert.equal(current().mode,mode);
+    const mix=net.blend(.4,.55,2.5);
+    assert(Math.abs(Object.values(mix).reduce((s,v)=>s+v,0)-100)<.001);
+    await play(pull,{mix});
+    const blended=take();
+    assert(blended!==initial);
+    await play(find('tendency').key,{value:95});
+    assert(take()!==blended);
+    await play('studio-undo');
+    assert(take()===blended);
+    await play(find('energy').key,{value:[5,15,95,100]});
+    assert(take()!==blended);
+    await play('studio-undo');
+    assert(take()===blended);
+    await play(find('visit').key,{name:'GAMELAN'});
+    assert.equal(app.designGenreParts.current().genre?.parent,'GAMELAN');
+    await play('studio-undo');
+    assert(take()===blended);
+    console.log(points.length,'genres,',groups.length,'communities,',links.length,'links · blend, energy, visit, undo passed');
+  }finally{
+    assert((await map.run('studio-stop')).ok);
+    assert.equal(JSON.stringify(win.S88.song),original);
   }
 }

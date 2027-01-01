@@ -97,6 +97,16 @@ Command Graph's `compileMap` binds live placements and a stable view plan. Atlas
 
 Run `node tools/compose/rehearse-genre-recipe.mjs --engine` to compare a live instrument swap with unchanged playback in the browser audio engine. Run `node tools/rehearse.mjs genre-recipe` to measure what changes in the rendered score, including save and reload. Run `node tools/compose/rehearse-genre-recipe.mjs --catalog` to check placement keys and controls across the catalog as well.
 
+### Exploring the genre graph
+
+In **Explore → Genre map**, choose a destination. Tap a stop to apply its sound and playing habits to your existing material. Drag between dots and release to mix up to three neighbours in a single undoable edit. **Clear pull** removes the map contribution. **Open & play original** takes you to a new draft of the selected genre, including its own patterns and meter. Undo returns to your previous draft.
+
+The [network](../ui/genre-studio-tendencies.js) reads the factory definitions. Similarity combines three normalized comparisons. Sound accounts for 55% through instruments, playing styles, dials and feel. Tonality accounts for 20% through pitch sets, tuning and voicing. Traditions account for 25% through declared traditions, practice, meter, rhythm cycles and instrumentation. These are design weights. A route describes shared settings in this collection and makes no claim about historical influence.
+
+Each genre links to its seven closest neighbours. Command Graph finds disconnected components, which the compiler joins at their closest pair. Its `clusterMap` groups the resulting graph. `findPaths` changes the cost of each link for the chosen comparison while the dots keep their positions. The projection approximates similarity. Drag weights come from distance on the screen. Inspect `recipe.network()` for the nodes, edges, groups, routes and blend function.
+
+**Tendencies** combines settings that distinguish each community from the whole library. Small marks show when patches can switch. **Performance** edits independent dials. **Song energy** draws a genuine curve over time. The composer integrates the curve over each section's duration. Save and Arrange receive the resulting genre settings. Blend handles belong to the current editing session.
+
 ### Measuring what a genre studio can edit
 
 The [source compiler](../ui/genre-studio-compiler.js) reads the resolved SPL fields, including inherited defaults. Validators supply numeric limits and vocabularies. The generator tables supply styles, probabilities, ranges and choices. The map supplies availability and dispatch. A player with a filter cycle gets the same automation editor regardless of its genre. Independent percussion gets a grid for its own cycle. Additional players get their own instruments and playing rules.
@@ -138,7 +148,7 @@ node tools/compose/inspect-genre.mjs MINUET 1 "mute viola"
 
 Zoom Atlas indexes the notes in musical steps across player rows. At a bar line, a held note belongs to the new bar and a released note drops out. Command Graph ranks controls from the selected section and players. A syllable on a note makes lyric controls relevant. The word “voice” in a part name alone tells us little about who sings.
 
-Run `node tools/rehearse.mjs genre-navigation` to try five edits in memory and check the affected bars, undo and restoration of the previous song. This measures the compiled score. Listening is still necessary to judge how much a filter changes the sound.
+Run `node tools/rehearse.mjs genre-navigation` to try five edits in memory, check every genre is reachable, and rehearse routes, blends, energy, undo and restoration of the previous song. This measures the compiled score. Listening is still necessary to judge how much a filter changes the sound.
 
 ### Studying a compiled score
 

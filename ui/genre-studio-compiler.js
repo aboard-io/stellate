@@ -29,7 +29,7 @@ const choice=(value,choices)=>({name:'value',kind:'choice',value:plain(value),ch
 /** @param {string} key */
 const title=key=>key.charAt(0).toUpperCase()+key.slice(1).replaceAll('_',' ');
 const reference=new Set(['from','name','group','about','year','place','dated','tags','style.like','style.mix','style.sound','console','score','blend']);
-const specialized=new Set(['meter','tuning','harmony.voicing','harmony.follow','lead.phrases','form.sections']);
+const specialized=new Set(['meter','tuning','harmony.voicing','harmony.follow','lead.phrases','form.sections','form.energy']);
 /** @type {Record<string, string>} */
 const PICKS={meter:'meter',chord:'harmony.voicing',follow:'harmony.follow',sent:'lead.phrases'};
 /** a field that a genre keeps and no song reads yet: a control for it would do nothing @param {string} path */
@@ -278,8 +278,6 @@ function sourceRules(g){
           if(!choices.some(c=>c.value===n)) choices.unshift(option(n));
           emit(choice(n,choices),j,label+' · '+msg('gs-degree-offset',{degree:j+1}));
         });
-      }else if(path==='form.energy'&&list){
-        list.forEach((n,j)=>emit(number(n,0,100),j,label+' · '+(j+1)));
       }else if(path==='turns'){
         list?.forEach((n,j)=>emit(number(n,1,8),j,msg(j?'gs-answer-bars':'gs-call-bars')));
       }else if(path==='form.wait'){

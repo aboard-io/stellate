@@ -32,6 +32,7 @@ interface StageSong {
 interface StageTune { name: string; text: string; accent?: string; slide?: string }
 interface StageSection { name?: string; with?: string[]; tunes?: number[]; tempo?: number | number[] }
 interface StageGenre {
+  sounds:string[]; mode:string;
   name: string; vary?: number; parent?: string; code?: string; bpm: number; themes: string[]; tunes: StageTune[][]; sections: StageSection[];
   words?: { text?: { chorus?: string[] } }; extras?: { name: string }[]; beat?: { style?: string; hats?: number };
   vars: { kind: string }[][]; dials?: object; flags?: string[]; bassline?: object; melody?: object;
@@ -75,6 +76,12 @@ interface StageRules {
   controls(put: StagePutRule, seat: string | undefined, sounds: object): void;
 }
 interface StageRecipe extends StageMap {
+  network(): {
+    points: {name:string; x:number; y:number; group:number}[];
+    links: {i:number; j:number}[]; groups: number[][];
+    blend(x:number,y:number,aspect:number): Record<string,number>;
+    route(from:string,goal:string,lens:'w'|'tone'|'world'|'sound'): readonly string[];
+  } | undefined;
   read(): StageItem[];
   run(key: string, values?: StageJson, how?: { group?: string; confirmed?: boolean }): Promise<StageRan>;
   now(step?: number): (StageBar & { beat: number; steps: number }) | null; voices(): StageBar[]; impact(): StageImpact | null; coverage(): StageCoverage[];

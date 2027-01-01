@@ -324,6 +324,7 @@ interface UiState {
     /** the SPL view's: the text as typed (null: the design's own) */
     text: string | null;
     /** GENRE DESIGN's: the genre being designed, changed since saved, the search, the genre it was opened from */
+    gpull?: { base:string; last:string; amounts:Record<string,number> } | null;
     g: BandGenre | null; gdirty: number; gq: string; gsel: string;
     /** its view (PARTS THEMES SONG ABOUT), the theme and variation open on THEMES (0 the theme), the grid's zoom, the seed HEAR IT uses, SONG's scroll */
     gview: number; gt: number; gv: number; gz: number; gseed: number; gsec: number; grow: number;
