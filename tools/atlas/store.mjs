@@ -108,7 +108,7 @@ import { list, named } from '../../ui/lib/command-graph/json.js';
  *   searchMessages(query: string, searchOpts?: { limit?: number | undefined }): Message[],
  *   peerOp(opId: string): PeerOpKept | null,
  *   addPeerOp(opId: string, messageId: string, sha?: string | null): void,
- *   appendEvent<K extends keyof Told>(ev: EventFacts & { type: K, data: Told[K] }): number,
+ *   appendEvent<K extends keyof Told>(ev: StoreEvent<K>): number,
  *   updateDoingEvent(seq: number, doing: Doing): void,
  *   findRecentDoing(who: string, placeId: string, verb: string, minAt: number): { seq: number, doing: Doing | null } | null,
  *   listDoing(since?: number | null, limit?: number): Doing[],
@@ -139,8 +139,6 @@ import { list, named } from '../../ui/lib/command-graph/json.js';
 /** @typedef {{ seq: number, type: string, at: number, payload_json: string }} EventRow */
 /** A question whose answers are such rows.
  * @template {object} R @typedef {{ get(...values: SqlValue[]): R | undefined, all(...values: SqlValue[]): R[] }} Query */
-/** A prepared statement that writes.
- * @typedef {{ run(...values: SqlValue[]): { changes: number | bigint, lastInsertRowid: number | bigint } }} Write */
 
 const require = createRequire(import.meta.url);
 const MAX_MISSED = 50;
@@ -156,9 +154,7 @@ function loadNodeSqlite() {
     return cachedSqlite;
   }
   try {
-    /** @type {typeof import('node:sqlite')} */
-    const mod = require('node:sqlite');
-    cachedSqlite = mod;
+    cachedSqlite = /** @type {typeof import('node:sqlite')} */ (require('node:sqlite'));
   } catch {
     cachedSqlite = null;
   }
@@ -358,16 +354,14 @@ function isDoing(v) {
   if (!named(v)) {
     return false;
   }
-  /** @type {Raw<Doing>} */
-  const d = v;
+  const d = /** @type {Raw<Doing>} */ (v);
   return isText(d.who) && isText(d.id) && isText(d.what) && VERBS.has(d.verb) && isNumber(d.at)
     && (d.kind === 'agent' || d.kind === 'person' || d.kind === 'program');
 }
 
 /** A review out of a file, or null. @param {unknown} v @returns {Review | null} */
 function toReview(v) {
-  /** @type {Raw<Review>} */
-  const r = named(v) ? v : {};
+  const r = /** @type {Raw<Review>} */ (named(v) ? v : {});
   const { id, on, change_id, by, verdict, text, created_at } = r;
   return isText(change_id) && (verdict === 'accept' || verdict === 'reject' || verdict === 'comment')
     ? { id: textOr(id), on: textOr(on), change_id, by: textOr(by), verdict, text: textOr(text), created_at: textOr(created_at) }
@@ -382,11 +376,8 @@ function reviewsOf(raw) {
   return list(v) ? v.map(toReview).filter(r => r !== null) : [];
 }
 
-/** The row that was written just now. @template R @param {R | undefined} row @returns {R} */
-const kept = row => {
-  if (row === undefined) throw new Error('expected written row');
-  return row;
-};
+/** The row that was written just now. @template R @param {R | undefined} row */
+const kept = row => /** @type {R} */ (row);
 /** @template R, T @param {R | undefined} row @param {(row: R) => T} make @returns {T | null} */
 const orNull = (row, make) => row ? make(row) : null;
 
@@ -448,9 +439,7 @@ export function createSqliteStore(opts = {}) {
         break;
       }
       const nextVer = version + 1;
-      const migrate = MIGRATIONS[nextVer - 1];
-      if (!migrate) throw new Error(`Missing migration ${nextVer}`);
-      migrate(db, nowIso);
+      /** @type {Migration} */ (MIGRATIONS[nextVer - 1])(db, nowIso);
       db.exec(`PRAGMA user_version = ${nextVer}`);
       db.exec('COMMIT');
       version = nextVer;
@@ -475,66 +464,18 @@ export function createSqliteStore(opts = {}) {
     }
   }
 
+  /** @param {string} sql @returns {Query<Record<string, import('node:sqlite').SQLOutputValue>>} */
+  const ask = sql => db.prepare(sql);
   // Prepared statements kept on the connection for low-latency writes and reads.
-  /** @type {{
-   *   getMeta: Query<{ value: string }>,
-   *   setMeta: Write,
-   *   getPerson: Query<PersonRow>,
-   *   listPeople: Query<PersonRow>,
-   *   upsertPerson: Write,
-   *   deletePerson: Write,
-   *   listTokens: Query<{ id: string, role: Role, token_hash: string }>,
-   *   setLastSeen: Write,
-   *   getPlace: Query<Place>,
-   *   upsertPlace: Write,
-   *   getRoom: Query<RoomRow>,
-   *   listRooms: Query<RoomRow>,
-   *   upsertRoom: Write,
-   *   getThread: Query<ThreadRow>,
-   *   listThreads: Query<ThreadRow>,
-   *   listThreadsByPlace: Query<ThreadRow>,
-   *   insertThread: Write,
-   *   updateThreadAnchor: Write,
-   *   getMsg: Query<MessageRow>,
-   *   insertMsg: Write,
-   *   editMsg: Write,
-   *   deleteMsg: Write,
-   *   scrubEvents: Write,
-   *   listMsgByRoom: Query<MessageRow>,
-   *   listMsgByThread: Query<MessageRow>,
-   *   listAllThreadMsgs: Query<MessageRow & AnchorColumns>,
-   *   listPlaceThreadMsgs: Query<MessageRow & AnchorColumns>,
-   *   searchLike: Query<MessageRow>,
-   *   insertEvent: Write,
-   *   updateEvent: Write,
-   *   prune: Write,
-   *   maxSeq: Query<{ s: number }>,
-   *   getPeerOp: Query<PeerOpKept> | null,
-   *   addPeerOp: Write | null,
-   *   missedAll: Query<EventRow>,
-   *   missedType: Query<EventRow>,
-   *   countAfterAll: Query<{ n: number }>,
-   *   countAfterType: Query<{ n: number }>,
-   *   countUnread: Query<{ n: number }>,
-   *   listDoing: Query<Pick<EventRow, 'payload_json'>>,
-   *   listDoingSince: Query<Pick<EventRow, 'payload_json'>>,
-   *   findRecentDoing: Query<Pick<EventRow, 'seq' | 'payload_json'>>,
-   *   insertProp: Write,
-   *   getProp: Query<ProposalRow>,
-   *   listProps: Query<ProposalRow>,
-   *   listPropsByPlace: Query<ProposalRow>,
-   *   maxPropSeq: Query<{ s: number }>,
-   *   updatePropReview: Write,
-   * }} */
   const st = {
-    getMeta: db.prepare('SELECT value FROM store_meta WHERE key = ?'),
+    getMeta: /** @type {Query<{ value: string }>} */ (ask('SELECT value FROM store_meta WHERE key = ?')),
     setMeta: db.prepare(
       'INSERT INTO store_meta (key, value) VALUES (?, ?) '
       + 'ON CONFLICT(key) DO UPDATE SET value = excluded.value'
     ),
 
-    getPerson: db.prepare('SELECT * FROM people WHERE id = ?'),
-    listPeople: db.prepare('SELECT * FROM people ORDER BY created_at, id'),
+    getPerson: /** @type {Query<PersonRow>} */ (ask('SELECT * FROM people WHERE id = ?')),
+    listPeople: /** @type {Query<PersonRow>} */ (ask('SELECT * FROM people ORDER BY created_at, id')),
     upsertPerson: db.prepare(`
       INSERT INTO people (
         id, name, kind, color, role, token_hash, explicit_name, last_seen_seq, created_at
@@ -548,14 +489,14 @@ export function createSqliteStore(opts = {}) {
         explicit_name = MAX(people.explicit_name, excluded.explicit_name)
     `),
     deletePerson: db.prepare('DELETE FROM people WHERE id = ?'),
-    listTokens: db.prepare(
+    listTokens: /** @type {Query<{ id: string, role: Role, token_hash: string }>} */ (ask(
       'SELECT id, role, token_hash FROM people WHERE token_hash IS NOT NULL'
-    ),
+    )),
     setLastSeen: db.prepare(
       'UPDATE people SET last_seen_seq = MAX(last_seen_seq, ?) WHERE id = ?'
     ),
 
-    getPlace: db.prepare('SELECT * FROM places WHERE id = ?'),
+    getPlace: /** @type {Query<Place>} */ (ask('SELECT * FROM places WHERE id = ?')),
     upsertPlace: db.prepare(`
       INSERT INTO places (id, path, name, lines, last_quote)
       VALUES (?, ?, ?, ?, ?)
@@ -566,17 +507,17 @@ export function createSqliteStore(opts = {}) {
         last_quote = COALESCE(excluded.last_quote, places.last_quote)
     `),
 
-    getRoom: db.prepare('SELECT * FROM rooms WHERE id = ?'),
-    listRooms: db.prepare('SELECT * FROM rooms ORDER BY CASE WHEN id = \'all\' THEN 0 ELSE 1 END, id'),
+    getRoom: /** @type {Query<RoomRow>} */ (ask('SELECT * FROM rooms WHERE id = ?')),
+    listRooms: /** @type {Query<RoomRow>} */ (ask('SELECT * FROM rooms ORDER BY CASE WHEN id = \'all\' THEN 0 ELSE 1 END, id')),
     upsertRoom: db.prepare(
       'INSERT OR IGNORE INTO rooms (id, name, place_id, created_at) VALUES (?, ?, ?, ?)'
     ),
 
-    getThread: db.prepare('SELECT * FROM threads WHERE id = ?'),
-    listThreads: db.prepare('SELECT * FROM threads ORDER BY created_at, id'),
-    listThreadsByPlace: db.prepare(
+    getThread: /** @type {Query<ThreadRow>} */ (ask('SELECT * FROM threads WHERE id = ?')),
+    listThreads: /** @type {Query<ThreadRow>} */ (ask('SELECT * FROM threads ORDER BY created_at, id')),
+    listThreadsByPlace: /** @type {Query<ThreadRow>} */ (ask(
       'SELECT * FROM threads WHERE place_id = ? ORDER BY created_at, id'
-    ),
+    )),
     insertThread: db.prepare(`
       INSERT INTO threads (
         id, place_id, moved_from, quote, block, offset, resolved_at, created_at
@@ -588,7 +529,7 @@ export function createSqliteStore(opts = {}) {
       WHERE id = ?
     `),
 
-    getMsg: db.prepare('SELECT * FROM messages WHERE id = ?'),
+    getMsg: /** @type {Query<MessageRow>} */ (ask('SELECT * FROM messages WHERE id = ?')),
     insertMsg: db.prepare(`
       INSERT INTO messages (
         id, room_id, thread_id, parent_id, by, text,
@@ -611,30 +552,30 @@ export function createSqliteStore(opts = {}) {
       WHERE type IN ('message', 'message.edit', 'note')
         AND payload_json LIKE ? ESCAPE '\\'
     `),
-    listMsgByRoom: db.prepare(
+    listMsgByRoom: /** @type {Query<MessageRow>} */ (ask(
       'SELECT * FROM messages WHERE room_id = ? ORDER BY created_at, id'
-    ),
-    listMsgByThread: db.prepare(
+    )),
+    listMsgByThread: /** @type {Query<MessageRow>} */ (ask(
       'SELECT * FROM messages WHERE thread_id = ? ORDER BY created_at, id'
-    ),
-    listAllThreadMsgs: db.prepare(`
+    )),
+    listAllThreadMsgs: /** @type {Query<MessageRow & AnchorColumns>} */ (ask(`
       SELECT m.*, t.place_id, t.moved_from, t.quote, t.block, t.offset, t.resolved_at
       FROM messages m
       JOIN threads t ON t.id = m.thread_id
       ORDER BY m.created_at, m.id
-    `),
-    listPlaceThreadMsgs: db.prepare(`
+    `)),
+    listPlaceThreadMsgs: /** @type {Query<MessageRow & AnchorColumns>} */ (ask(`
       SELECT m.*, t.place_id, t.moved_from, t.quote, t.block, t.offset, t.resolved_at
       FROM messages m
       JOIN threads t ON t.id = m.thread_id
       WHERE t.place_id = ?
       ORDER BY m.created_at, m.id
-    `),
-    searchLike: db.prepare(`
+    `)),
+    searchLike: /** @type {Query<MessageRow>} */ (ask(`
       SELECT * FROM messages
       WHERE deleted_at IS NULL AND text LIKE ? ESCAPE '\\'
       ORDER BY created_at DESC LIMIT ?
-    `),
+    `)),
 
     insertEvent: db.prepare(`
       INSERT INTO events (
@@ -651,52 +592,52 @@ export function createSqliteStore(opts = {}) {
     prune: db.prepare(`DELETE FROM events WHERE type IN ('live', 'doing', 'changed')
       AND (at < ? OR seq <= (SELECT MAX(seq) FROM events) - 20000)`),
     // (not the largest there is: old news is taken out, and the count must not go back when the last of it was)
-    maxSeq: db.prepare("SELECT COALESCE((SELECT seq FROM sqlite_sequence WHERE name = 'events'), 0) AS s"),
-    getPeerOp: version >= 4 ? db.prepare('SELECT message_id, sha FROM peer_ops WHERE op_id = ?') : null,
+    maxSeq: /** @type {Query<{ s: number }>} */ (ask("SELECT COALESCE((SELECT seq FROM sqlite_sequence WHERE name = 'events'), 0) AS s")),
+    getPeerOp: version >= 4 ? /** @type {Query<PeerOpKept>} */ (ask('SELECT message_id, sha FROM peer_ops WHERE op_id = ?')) : null,
     addPeerOp: version >= 4
       ? db.prepare('INSERT OR IGNORE INTO peer_ops (op_id, message_id, at, sha) VALUES (?, ?, ?, ?)')
       : null,
-    missedAll: db.prepare(
+    missedAll: /** @type {Query<EventRow>} */ (ask(
       'SELECT seq, type, at, payload_json FROM events WHERE seq > ? ORDER BY seq DESC LIMIT ?'
-    ),
-    missedType: db.prepare(
+    )),
+    missedType: /** @type {Query<EventRow>} */ (ask(
       'SELECT seq, type, at, payload_json FROM events '
       + 'WHERE seq > ? AND type = ? ORDER BY seq DESC LIMIT ?'
-    ),
-    countAfterAll: db.prepare('SELECT COUNT(*) AS n FROM events WHERE seq > ?'),
-    countAfterType: db.prepare(
+    )),
+    countAfterAll: /** @type {Query<{ n: number }>} */ (ask('SELECT COUNT(*) AS n FROM events WHERE seq > ?')),
+    countAfterType: /** @type {Query<{ n: number }>} */ (ask(
       'SELECT COUNT(*) AS n FROM events WHERE seq > ? AND type = ?'
-    ),
-    countUnread: db.prepare(
+    )),
+    countUnread: /** @type {Query<{ n: number }>} */ (ask(
       "SELECT COUNT(*) AS n FROM events WHERE seq > ? AND type IN ('message','note') "
       + 'AND (who IS NULL OR who != ?)'
-    ),
-    listDoing: db.prepare(
+    )),
+    listDoing: /** @type {Query<Pick<EventRow, 'payload_json'>>} */ (ask(
       "SELECT payload_json FROM events WHERE type = 'doing' ORDER BY at DESC, seq DESC LIMIT ?"
-    ),
-    listDoingSince: db.prepare(
+    )),
+    listDoingSince: /** @type {Query<Pick<EventRow, 'payload_json'>>} */ (ask(
       "SELECT payload_json FROM events WHERE type = 'doing' AND at >= ? "
       + 'ORDER BY at DESC, seq DESC LIMIT ?'
-    ),
-    findRecentDoing: db.prepare(
+    )),
+    findRecentDoing: /** @type {Query<Pick<EventRow, 'seq' | 'payload_json'>>} */ (ask(
       "SELECT seq, payload_json FROM events WHERE type = 'doing' "
       + 'AND who = ? AND place_id = ? AND verb = ? AND at >= ? '
       + 'ORDER BY at DESC, seq DESC LIMIT 1'
-    ),
+    )),
 
     insertProp: db.prepare(`
       INSERT INTO proposals (
         id, place_id, author, text, hash, seq, status, reviews_json, created_at
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `),
-    getProp: db.prepare('SELECT * FROM proposals WHERE id = ?'),
-    listProps: db.prepare('SELECT * FROM proposals ORDER BY created_at, id'),
-    listPropsByPlace: db.prepare(
+    getProp: /** @type {Query<ProposalRow>} */ (ask('SELECT * FROM proposals WHERE id = ?')),
+    listProps: /** @type {Query<ProposalRow>} */ (ask('SELECT * FROM proposals ORDER BY created_at, id')),
+    listPropsByPlace: /** @type {Query<ProposalRow>} */ (ask(
       'SELECT * FROM proposals WHERE place_id = ? ORDER BY seq, id'
-    ),
-    maxPropSeq: db.prepare(
+    )),
+    maxPropSeq: /** @type {Query<{ s: number }>} */ (ask(
       'SELECT COALESCE(MAX(seq), 0) AS s FROM proposals WHERE place_id = ?'
-    ),
+    )),
     updatePropReview: db.prepare(
       'UPDATE proposals SET status = ?, reviews_json = ? WHERE id = ?'
     ),
@@ -705,17 +646,16 @@ export function createSqliteStore(opts = {}) {
   st.prune.run(Date.now() - 30 * 86400000);
 
 
-  /** @type {{ insert: Write, remove: Write, search: Query<MessageRow> } | null} */
   const fts = hasFts5 ? {
     insert: db.prepare('INSERT INTO messages_fts (msg_id, body) VALUES (?, ?)'),
     remove: db.prepare('DELETE FROM messages_fts WHERE msg_id = ?'),
-    search: db.prepare(`
+    search: /** @type {Query<MessageRow>} */ (ask(`
       SELECT m.* FROM messages_fts f
       JOIN messages m ON m.id = f.msg_id
       WHERE f.body MATCH ? AND m.deleted_at IS NULL
       ORDER BY bm25(messages_fts), m.created_at DESC
       LIMIT ?
-    `),
+    `)),
   } : null;
 
   let txDepth = 0;
@@ -1367,8 +1307,7 @@ export function createSqliteStore(opts = {}) {
 function importRecordIntoStore(store, rec) {
   const id = textOr(rec.id);
   if (rec.t === 'person' && named(rec.person)) {
-    /** @type {Raw<Member>} */
-    const p = rec.person;
+    const p = /** @type {Raw<Member>} */ (rec.person);
     if (isText(p.id) && p.id) {
       store.upsertPerson({
         id: p.id,
@@ -1401,8 +1340,7 @@ function importRecordIntoStore(store, rec) {
       data: d,
     });
   } else if (rec.t === 'note' && named(rec.note)) {
-    /** @type {Raw<Note>} */
-    const n = rec.note;
+    const n = /** @type {Raw<Note>} */ (rec.note);
     const nid = textOr(n.id);
     const on = textOr(n.on);
     if (!nid || !on) {
@@ -1435,8 +1373,7 @@ function importRecordIntoStore(store, rec) {
       });
     }
   } else if (rec.t === 'note.patch' && id && named(rec.patch)) {
-    /** @type {Raw<Note>} */
-    const p = rec.patch;
+    const p = /** @type {Raw<Note>} */ (rec.patch);
     if (isText(p.deleted_at) && p.deleted_at) {
       store.deleteMessage(id, p.deleted_at);
     } else {
@@ -1464,8 +1401,7 @@ function importRecordIntoStore(store, rec) {
       }
     }
   } else if (rec.t === 'proposal' && named(rec.proposal)) {
-    /** @type {Raw<Proposal>} */
-    const p = rec.proposal;
+    const p = /** @type {Raw<Proposal>} */ (rec.proposal);
     const pid = textOr(p.id);
     const on = textOr(p.on);
     if (pid && on && !store.getProposal(pid)) {
@@ -1527,7 +1463,7 @@ export function createMemoryStore(opts = {}) {
   /** @type {Map<string, Message>} */ const messages = new Map();
   /** @type {Map<string, Proposal>} */ const proposals = new Map();
   /** @type {Map<string, PeerOpKept>} */ const peerOps = new Map();
-  /** @type {(EventFacts & { seq: number, type: keyof Told, data: unknown })[]} */ const events = [];
+  /** @type {(StoreEvent & { seq: number })[]} */ const events = [];
   let seq = 0;
   let importedFlag = false;
 
@@ -1775,9 +1711,8 @@ export function createMemoryStore(opts = {}) {
         if (e.type !== 'message' && e.type !== 'message.edit' && e.type !== 'note') {
           continue;
         }
-        const data = named(e.data) ? e.data : null;
-        const said = data && (named(data['message']) ? data['message'] : named(data['note']) ? data['note'] : null);
-        if (said && said['id'] === id) {
+        const said = 'message' in e.data ? e.data.message : 'note' in e.data ? e.data.note : null;
+        if (said && said.id === id) {
           e.data = { action: 'delete', id, deleted_at: deletedAt };
         }
       }
@@ -1862,7 +1797,7 @@ export function createMemoryStore(opts = {}) {
 
     appendEvent(ev) {
       const s = ++seq;
-      events.push({ ...ev, seq: s });
+      events.push(/** @type {StoreEvent & { seq: number }} */ ({ ...ev, seq: s }));
       if (events.length > MAX_MEM_EVENTS) {
         events.splice(0, events.length - MAX_MEM_EVENTS);
       }
@@ -1885,7 +1820,7 @@ export function createMemoryStore(opts = {}) {
     findRecentDoing(who, placeId, verb, minAt) {
       for (let i = events.length - 1; i >= 0; --i) {
         const e = events[i];
-        if (e?.type !== 'doing' || !isDoing(e.data)) {
+        if (e?.type !== 'doing') {
           continue;
         }
         if (e.who === who && e.place_id === placeId && e.verb === verb && e.at >= minAt) {
@@ -1903,7 +1838,7 @@ export function createMemoryStore(opts = {}) {
       const out = [];
       for (let i = events.length - 1; i >= 0; --i) {
         const e = events[i];
-        if (e?.type === 'doing' && e.at >= cutoff && isDoing(e.data)) {
+        if (e?.type === 'doing' && e.at >= cutoff) {
           out.push(e.data);
         }
       }

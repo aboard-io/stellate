@@ -1,43 +1,42 @@
-// The pen: marks that WebGL, a canvas, SVG and text all draw.
+// Renderer-agnostic drawing API implemented by WebGL, Canvas, SVG, and text backends.
 import type { Thing } from './data.js';
 import type { Sheet } from './sheet.js';
 import type { Paint, TextSize, Weight } from './theme.js';
 
-/** How much room a picture has, from the least */
+/** Size tier for progressive detail rendering, from smallest to largest. */
 export type Level = 'name' | 'glance' | 'face' | 'page' | 'open';
-/** The same marks for the same thing, always: no clock, no chance, nothing asked for */
+/** Pure deterministic draw callback (no clocks, randomness, or I/O). */
 export type Draw = (pen: Pen, thing: Thing) => void;
 
-/** How words are set. Without anything: `text`, `leaf` and `ink` */
+/** Text styling options. Defaults to `text`, `leaf`, and `ink`. */
 export interface TextLook {
   size?: TextSize;
   weight?: Weight;
   ink?: Paint;
-  /** px. What is longer is cut between whole characters, with an ellipsis */
+  /** Maximum width in px; overflowing text truncates with an ellipsis between characters. */
   most?: number;
-  /** where the words are in `most`, from x. Without `most`, whether x is their start, their middle or their end */
+  /** Alignment within `most`, or anchor relative to `x` when `most` is omitted. */
   align?: 'start' | 'center' | 'centre' | 'end';
 }
-/** All numbers are px at type 1, from the top left. What is outside `w` and `h` is cut off */
+/** Coordinates are CSS px at text scale 1 from the top-left corner. Drawing is clipped to `[0, w] × [0, h]`. */
 export interface Pen {
   readonly w: number;
   readonly h: number;
   rect(x: number, y: number, w: number, h: number,
     o?: { fill?: Paint; edge?: Paint; width?: number; corner?: number }): void;
-  /** through x, y, x, y… */
+  /** Polyline coordinates `[x0, y0, x1, y1, ...]`. */
   line(points: readonly number[], o?: { ink?: Paint; width?: number }): void;
-  /** one line of words, cut at `most`. y is its top. Gives its width */
+  /** Single line of text clipped at `most`. `y` is the top edge. Returns rendered width. */
   text(words: string, x: number, y: number, o?: TextLook): number;
-  /** words in lines, at most `rows` of them. Gives the height */
+  /** Wrapped text limited to `rows` lines. Returns rendered height. */
   wrap(words: string, x: number, y: number, w: number, rows: number, o?: TextLook): number;
-  /** a sign that a kind or the library has */
+  /** Draw a registered kind or built-in icon. */
   sign(name: string, x: number, y: number, size: number, ink?: Paint): void;
-  /** a picture by its address, whole, in the middle of the box. until: one that is shown there while this one is still loading, such
-   * as the same picture smaller */
+  /** Draw an image centered inside the box. Optional `until` shows a low-res placeholder while loading. */
   image(src: string, x: number, y: number, w: number, h: number, say: string, until?: string): void;
   sheet(sheet: Sheet, x: number, y: number, w: number, h: number): void;
-  /** how wide words are */
+  /** Measure text width at text scale 1. */
   measure(words: string, o?: TextLook): number;
-  /** the picture of the kind that this one replaces. It counts in this one's budget, and is cut to the same box */
+  /** Render the default kind drawing this callback overrides (counts toward the draw budget). */
   base(): void;
 }

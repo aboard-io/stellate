@@ -1,8 +1,8 @@
 // @ts-check
-// HELP, FROM WHAT THE COMMANDS SAY OF THEMSELVES. A graph tells what can be done; a person asks other things: what is it called,
-// what do I give it, why not, how do I get there, and what now? `find`, `about`, `way` and `next` answer these, and `friction` reads what
-// was asked of the graph, refused or done, and tells where the work went. Nothing here changes anything, and there is no page in it.
-// `vouch` walks the graph and proves that no hint is wrong. MIT
+// Help, Goal discovery, and Pathfinding from command metadata (`createHelp`, `vouch`).
+// Provides `find` (keyword search), `about` (schema and availability), `way` (prerequisite path),
+// `next` (valid next-step suggestions), and `friction` (session effort metrics). Pure and DOM-free.
+// `vouch` verifies help hints, prerequisites, and examples across reachable states. MIT
 import { createEngine } from './engine.js';
 import { near } from './faults.js';
 import { explore } from './graph.js';

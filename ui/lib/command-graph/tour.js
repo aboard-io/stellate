@@ -1,8 +1,7 @@
 // @ts-check
-// A CONTROL AS A FEW STATES, and the fewest gestures that prove it. A slider, a grid of notes or a menu is at rest, asked, held, turned...
-// and a press, a move or a wait takes it from one to another. `tour` walks every one of those steps once, so the work grows with the
-// steps and not with the ways through them. `pairs` does the same for the conditions a control is met in: a finger or a mouse, lying or
-// standing, in a list that scrolls. Every two of them meet, and never all of them with all. MIT
+// Control state-machine tours and pairwise testing (`tour`, `follow`, `pairs`).
+// `tour` finds minimal transition paths covering every reachable edge of a widget state machine.
+// `pairs` generates compact parameter combinations covering every pair of values. MIT
 import { told } from './faults.js';
 
 /** every way between states, walked: each way begins at the start, and ends there when it can

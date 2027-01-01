@@ -1,7 +1,7 @@
 // @ts-check
-// EVERYTHING THAT CAN BE DONE, BY NAME. Each plug-in's names are inside it: `done` in acme/review is `acme/review:done`
-// outside. A name or a key has one owner. Two of them is an error that names both, unless the later one says that it
-// takes the place of the other. MIT
+// Command, effect, kind, and setting registry.
+// Namespaces each part's entries as `part:name` and validates uniqueness and shortcut conflicts
+// unless an override explicitly declares `replaces`. MIT
 import { FaultError, fault, near, told } from './faults.js';
 import { list, named, plain, wrong } from './json.js';
 /** @typedef {import('./index.js').AnyCommand} Command */

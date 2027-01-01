@@ -52,7 +52,7 @@ function mountEarth(el, o) {
     }
     if (Number.isNaN(now.at)) { now.at = s.at; now.long = s.long; }
     if (s.plays) { now.at += now.long * ms / 1000 * 0.45; more = true; } else { const k = s.held ? 1 : part(ms, 60); now.at += (s.at - now.at) * k; if (Math.abs(s.at - now.at) < s.long * 1e-3) now.at = s.at; else more = true; }
-    now.long += (s.long - now.long) * part(ms, 60); if (Math.abs(s.long - now.long) < s.long * 1e-3) now.long = s.long; else more = true;
+    now.long += (s.long - now.long) * (s.held ? 1 : part(ms, 60)); if (Math.abs(s.long - now.long) < s.long * 1e-3) now.long = s.long; else more = true;
     return more;
   };
   const land = (/** @type {CanvasRenderingContext2D} */ g, /** @type {Eye} */ e, /** @type {Window} */ w, /** @type {ReturnType<typeof inks>} */ ink) => {
@@ -162,32 +162,41 @@ function mountEarth(el, o) {
     close() { gone = true; cancelAnimationFrame(raf); clearTimeout(quiet); seer.disconnect(); for (const [k, f] of heard) el.removeEventListener(k, f); canvas.remove(); names.remove(); cards.remove(); } };
 }
 
-/** TIME, AS A LINE to drag along: how much there is all along it, and the stretch that is seen
+/** TIME, AS A LINE to drag along: how much there is all along it, and the stretch that is seen, with a handle at each end to make it longer or shorter
  * @param {HTMLElement} el @param {import('../../../../../types/earth.js').SliderOptions} o @returns {import('../../../../../types/earth.js').SliderView} */
 function mountSlider(el, o) {
   const canvas = document.createElement('canvas'), hand = document.createElement('div'), p = o.pointer ?? NOBODY, name = o.name ?? 'slider'; canvas.setAttribute('aria-hidden', 'true'); canvas.style.cssText = 'position:absolute;inset:0;pointer-events:none';
-  hand.className = 'earth-now'; hand.tabIndex = 0; hand.setAttribute('role', 'slider'); hand.setAttribute('aria-label', o.label); hand.style.cssText = 'position:absolute;top:0;left:0'; el.append(canvas, hand); el.style.touchAction = 'none';
-  const wide = () => el.clientWidth, xOf = (/** @type {number} */ v) => { const { begin, end } = o.range(); return (v - begin) / (end - begin) * wide(); }, vOf = (/** @type {number} */ x) => { const { begin, end } = o.range(); return begin + x / Math.max(1, wide()) * (end - begin); };
+  hand.className = 'earth-now'; hand.tabIndex = 0; hand.setAttribute('role', 'slider'); hand.setAttribute('aria-label', o.label); hand.style.cssText = 'position:absolute;top:0;left:0'; 
+  /** the handles stand outside the stretch, so that one can take hold of it however short it is; there is room for them at both ends of the line */ const GRIP = 24;
+  const grips = /** @type {const} */ (['from', 'to']).map(end => { const b = document.createElement('div'); b.className = 'earth-end ' + end; b.tabIndex = 0; b.setAttribute('role', 'slider'); b.setAttribute('aria-label', `${o.label}, ${end}`); b.style.cssText = `position:absolute;top:0;left:0;width:${GRIP}px;cursor:ew-resize`; return { end, el: b, x: 0 }; });
+  el.append(canvas, hand, ...grips.map(q => q.el)); el.style.touchAction = 'none';
+  const wide = () => Math.max(1, el.clientWidth - 2 * GRIP), xOf = (/** @type {number} */ v) => { const { begin, end } = o.range(); return GRIP + (v - begin) / (end - begin) * wide(); }, vOf = (/** @type {number} */ x) => { const { begin, end } = o.range(); return begin + (x - GRIP) / wide() * (end - begin); };
   /** @param {number} at @param {number} long */
   const draw = (at, long) => {
-    const w = wide(), h = el.clientHeight; if (!w || !h) return; const g = sized(canvas, w, h), ink = inks(el), { begin, end } = o.range(), foot = h - 16, n = Math.floor(w / 3), l = o.bars(n, begin, end); let most = 1; for (let i = 0; i < l.length; ++i) most = Math.max(most, /** @type {number} */ (l[i]));
-    const a = xOf(at - long / 2), b = xOf(at + long / 2); for (let i = 0; i < l.length; ++i) { const v = l[i]; if (!v) continue; const x = i * w / n, high = Math.max(1.5, Math.sqrt(v / most) * (foot - 8)); g.globalAlpha = x + 2 >= a && x <= b ? 1 : 0.55; g.fillStyle = x + 2 >= a && x <= b ? ink.accent : ink.coast; g.fillRect(x, foot - high, 2, high); }
-    g.globalAlpha = 1; g.fillStyle = ink.coast; g.fillRect(0, foot, w, 1); g.fillStyle = ink.ink; g.font = `11px ${getComputedStyle(el).fontFamily}`; g.textBaseline = 'bottom'; let last = -Infinity;
-    for (const t of o.ticks(w)) { const x = xOf(t.v), half = g.measureText(t.name).width / 2, q = Math.max(half, Math.min(w - half, x)); if (x < 0 || x > w || q - half < last + 10) continue; last = q + half; g.globalAlpha = 0.72; g.fillText(t.name, q - half, h); g.globalAlpha = 0.4; g.fillRect(x, foot, 1, 4); }
-    g.globalAlpha = 1; const least = Math.max(10, b - a); hand.style.width = least + 'px'; hand.style.height = foot + 'px'; hand.style.transform = `translate3d(${(a + b) / 2 - least / 2}px,0,0)`;
+    const w = wide(), h = el.clientHeight; if (!el.clientWidth || !h) return; const g = sized(canvas, el.clientWidth, h), ink = inks(el), { begin, end } = o.range(), foot = h - 16, n = Math.max(1, Math.floor(w / 3)), l = o.bars(n, begin, end); let most = 1; for (let i = 0; i < l.length; ++i) most = Math.max(most, /** @type {number} */ (l[i]));
+    const a = xOf(at - long / 2), b = xOf(at + long / 2); for (let i = 0; i < l.length; ++i) { const v = l[i]; if (!v) continue; const x = GRIP + i * w / n, high = Math.max(1.5, Math.sqrt(v / most) * (foot - 8)); g.globalAlpha = x + 2 >= a && x <= b ? 1 : 0.55; g.fillStyle = x + 2 >= a && x <= b ? ink.accent : ink.coast; g.fillRect(x, foot - high, 2, high); }
+    g.globalAlpha = 1; g.fillStyle = ink.coast; g.fillRect(GRIP, foot, w, 1); g.fillStyle = ink.ink; g.font = `11px ${getComputedStyle(el).fontFamily}`; g.textBaseline = 'bottom'; let last = -Infinity;
+    for (const t of o.ticks(w)) { const x = xOf(t.v), half = g.measureText(t.name).width / 2, q = Math.max(half, Math.min(el.clientWidth - half, x)); if (x < GRIP || x > GRIP + w || q - half < last + 10) continue; last = q + half; g.globalAlpha = 0.72; g.fillText(t.name, q - half, h); g.globalAlpha = 0.4; g.fillRect(x, foot, 1, 4); }
+    g.globalAlpha = 1; const least = Math.max(10, b - a); hand.style.width = least + 'px'; hand.style.height = foot + 'px'; const mid = (a + b) / 2; hand.style.transform = `translate3d(${mid - least / 2}px,0,0)`;
+    for (const q of grips) { q.x = q.end === 'from' ? mid - least / 2 - GRIP : mid + least / 2; q.el.style.height = foot + 'px'; q.el.style.transform = `translate3d(${q.x}px,0,0)`; const v = q.end === 'from' ? at - long / 2 : at + long / 2; for (const [k, n] of Object.entries({ 'aria-valuemin': begin, 'aria-valuemax': end, 'aria-valuenow': v })) q.el.setAttribute(k, String(Math.round(n * 1000) / 1000)); q.el.setAttribute('aria-valuetext', o.say(at, long)); }
     for (const [k, v] of Object.entries({ 'aria-valuemin': begin, 'aria-valuemax': end, 'aria-valuenow': at })) hand.setAttribute(k, String(Math.round(v * 1000) / 1000)); hand.setAttribute('aria-valuetext', o.say(at, long));
   };
   // (one takes hold of the stretch where it is; beside it, it comes to the finger)
   let off = 0, id = -1, first = 0, way = 0, rolled = 0; const at = (/** @type {{ clientX: number }} */ e) => e.clientX - el.getBoundingClientRect().left, place = (/** @type {number} */ x) => ({ at: Math.round(vOf(x) * 1e4) / 1e4 });
+  /** the handle that is there */ const gripAt = (/** @type {number} */ x) => grips.find(q => x >= q.x && x < q.x + GRIP) ?? null;
+  /** the one that is held, and how far from its end of the stretch it was taken hold of @type {{ end: 'from' | 'to', off: number } | null} */ let held = null; const endOf = (/** @type {'from' | 'to'} */ end) => { const s = o.state(); return xOf(end === 'from' ? s.at - s.long / 2 : s.at + s.long / 2); };
+  const take = (/** @type {number} */ x) => { const q = gripAt(x); return held = q && { end: q.end, off: endOf(q.end) - x }; }, pull = (/** @type {number} */ x) => { if (held) o.run('time.edge', { end: held.end, to: vOf(x + held.off) }); };
   /** @satisfies {Hears} */ const hear = {
-    pointerdown(e) { if (e.button || id >= 0) return; e.preventDefault(); hand.focus({ preventScroll: true }); id = e.pointerId; el.setPointerCapture?.(id); const x = at(e), s = o.state(), mid = xOf(s.at), half = Math.max(8, (xOf(s.at + s.long) - mid) / 2); off = Math.abs(x - mid) <= half + 6 ? mid - x : 0; first = x; way = 0; const from = place(x); p.lasts('scrub', () => ({ hand: 'drag', on: name, at: from }), () => ({ to: place(xOf(o.state().at)), travel: way })); o.run('map.hold', { on: true }); if (!off) o.run('time.scrub', { to: vOf(x) }); el.classList.add('held'); },
-    pointermove(e) { if (e.pointerId !== id) return; const x = at(e); way = Math.max(way, Math.abs(x - first)); if (way) o.run('time.scrub', { to: vOf(x + off) }); },
-    pointerup(e) { if (e.pointerId !== id) return; id = -1; el.classList.remove('held'); o.run('map.hold', { on: false }); p.end('scrub'); },
+    pointerdown(e) { if (e.button || id >= 0) return; e.preventDefault(); id = e.pointerId; el.setPointerCapture?.(id); const x = at(e), end = take(x)?.end; (grips.find(q => q.end === end)?.el ?? hand).focus({ preventScroll: true }); const s = o.state(), mid = xOf(s.at), half = Math.max(8, (xOf(s.at + s.long) - mid) / 2); off = Math.abs(x - mid) <= half + 6 ? mid - x : 0; first = x; way = 0; const from = place(x); p.lasts('scrub', () => ({ hand: 'drag', on: name, at: from }), () => ({ to: place(end ? endOf(end) : xOf(o.state().at)), travel: way })); o.run('map.hold', { on: true }); if (!off && !end) o.run('time.scrub', { to: vOf(x) }); el.classList.add('held'); },
+    pointermove(e) { if (e.pointerId !== id) return; const x = at(e); way = Math.max(way, Math.abs(x - first)); if (!way) return; if (held) pull(x); else o.run('time.scrub', { to: vOf(x + off) }); },
+    pointerup(e) { if (e.pointerId !== id) return; id = -1; held = null; el.classList.remove('held'); o.run('map.hold', { on: false }); p.end('scrub'); },
+    // (with a handle in focus the arrows move that end, by a tenth of what is seen)
+    keydown(e) { const end = grips.find(q => q.el === e.target)?.end, d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (!end || !d || e.altKey || e.ctrlKey || e.metaKey) return; e.preventDefault(); e.stopPropagation(); const s = o.state(); o.run('time.edge', { end, to: (end === 'from' ? s.at - s.long / 2 : s.at + s.long / 2) + d * s.long / 10 }); },
     wheel(e) { e.preventDefault(); const d = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * (e.deltaMode === 1 ? 18 : 1); let fresh = false; p.lasts('roll', () => { fresh = true; return { hand: 'scroll', on: name }; }, () => ({ by: { x: Math.round(rolled) }, travel: Math.abs(rolled) }), REST); rolled = fresh ? d : rolled + d; o.run('time.scrub', { to: o.state().at + vOf(d / 3) - vOf(0) }); }
   };
   const heard = all(hear); for (const [k, f] of heard) el.addEventListener(k, f, { passive: false });
   /** for a hand: a place is a time */
-  const ground = { box: () => { const b = el.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; }, place: (/** @type {{ x: number }} */ q) => place(q.x), point: (/** @type {{ at: number }} */ q) => ({ x: xOf(q.at), y: el.clientHeight / 2 }), down: (/** @type {{ x: number }} */ q) => { o.run('time.scrub', { to: vOf(q.x) }); }, move: (/** @type {{ x: number }} */ q) => { o.run('time.scrub', { to: vOf(q.x) }); }, up: () => {}, scroll: (/** @type {number} */ x, /** @type {number} */ y) => { o.run('time.scrub', { to: o.state().at + vOf((x || y) / 3) - vOf(0) }); } };
-  return { draw, ground, close() { for (const [k, f] of heard) el.removeEventListener(k, f); canvas.remove(); hand.remove(); } };
+  const ground = { box: () => { const b = el.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; }, place: (/** @type {{ x: number }} */ q) => place(q.x), point: (/** @type {{ at: number }} */ q) => ({ x: xOf(q.at), y: el.clientHeight / 2 }), down: (/** @type {{ x: number }} */ q) => { if (!take(q.x)) o.run('time.scrub', { to: vOf(q.x) }); }, move: (/** @type {{ x: number }} */ q) => { if (held) pull(q.x); else o.run('time.scrub', { to: vOf(q.x) }); }, up: () => { held = null; }, scroll: (/** @type {number} */ x, /** @type {number} */ y) => { o.run('time.scrub', { to: o.state().at + vOf((x || y) / 3) - vOf(0) }); } };
+  return { draw, ground, close() { for (const [k, f] of heard) el.removeEventListener(k, f); canvas.remove(); hand.remove(); for (const q of grips) q.el.remove(); } };
 }
 export { mountEarth, mountSlider };

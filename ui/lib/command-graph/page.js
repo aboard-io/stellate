@@ -1,6 +1,6 @@
 // @ts-check
-// WHAT MUST BE SO ON ANY PAGE, whatever was done on it. Each rule looks at the document as it stands and gives what is wrong, or ''.
-// They need nothing but the page, and so can be asked in a test, in a walk (walk.js) or in the console. MIT
+// DOM invariant checks (`RULES`, `look`, `nameOf`) runnable in tests, `stroll` walks, or the console.
+// Each rule inspects the current document and returns an error string or ''. MIT
 /** @typedef {{ within?: ParentNode, least?: number, slack?: number }} Options within: what of the page. least: how large what is pressed must be, in px */
 
 /** through shadow roots @param {ParentNode} [r] @returns {Element[]} */

@@ -4,8 +4,9 @@
 // that none lies upon another, none jumps, and closer and back is the same way twice; and it says beforehand, from counts alone, how full the window
 // will be and how much will change on the way. No page, no clock: numbers in, numbers out. A port gives tests/atlas-density.json the same answers. MIT
 /** @typedef {{ id: string, v: number, worth: number, high: number[], since?: number }} Thing its place, what it is worth, and how high it is in each state, the smallest first. `since`: how close one has to be before it is asked for at all, where more is fetched on the way; without it what one sees would depend on what happens to be known already */
+/** `away`: how many pixels a place is from the focus, at so many to one of the axis, where that is not simply how far it is (empty stretches may be folded). `opens`: how close one has to be before any goes up a state, so that farther out, where all is looked at together, there is room for as many as can be */
 /** @typedef {Thing & { lane: number, from: number[] }} Laid `from`: how close one has to be for each state, in doublings (Infinity: never) */
-/** @typedef {{ lanes?: number, room: number, end: number, focus: number, upto: number, least?: number, step?: number, had?: Map<string, number>, limits?: Partial<Limits> | undefined }} Asked */
+/** @typedef {{ lanes?: number, room: number, end: number, focus: number, away?: (v: number, s: number) => number, upto: number, least?: number, opens?: number, step?: number, had?: Map<string, number>, limits?: Partial<Limits> | undefined }} Asked */
 /** @typedef {{ at: number, high: number, heavy: number }} Box */
 /** @typedef {{ mean: number, crowd: number, clump: number, dimension: number }} Level */
 /** where one stands in a frame, how high it is, and in which state @typedef {{ id: string, lane: number, y: number, high: number, own: number, there: number, state: number }} Placed */
@@ -87,13 +88,13 @@ function expect(q) {
  * important first: it goes up a state if the others can make way by little and not too much is open already. Then others come, each only where there is room
  * for it as things are: so what comes moves nothing. @param {readonly Thing[]} things @param {Asked} q @returns {Laid[]} */
 function ladder(things, q) {
-  const m = { ...LIMITS, ...q.limits }, { room, end, focus, upto } = q, lanes = q.lanes || 1, least = q.least ?? 4, step = q.step ?? 0.25, /** @type {Laid[]} */ all = [...things].sort(better).map(t => ({ ...t, lane: -1, from: t.high.map(() => Infinity) }));
+  const m = { ...LIMITS, ...q.limits }, { room, end, focus, upto } = q, away = q.away ?? ((/** @type {number} */ v, /** @type {number} */ s) => Math.abs(v - focus) * s), lanes = q.lanes || 1, least = q.least ?? 4, step = q.step ?? 0.25, /** @type {Laid[]} */ all = [...things].sort(better).map(t => ({ ...t, lane: -1, from: t.high.map(() => Infinity) }));
   for (let k = 0, steps = Math.ceil((upto - least) / step - 1e-9); k <= steps; ++k) {
-    const x = least + k * step, s = 2 ** x, here = all.filter(t => Math.abs(t.v - focus) * s < room * 2.5), stop = end * s + ABOVE, own = (/** @type {Laid} */ t) => t.v * s - ABOVE, rung = (/** @type {Laid} */ t) => { let r = -1; while (r + 1 < t.from.length && get(t.from, r + 1) <= x) ++r; return r; }, high = (/** @type {Laid} */ t) => get(t.high, Math.max(0, rung(t))) + GAP;
+    const x = least + k * step, s = 2 ** x, here = all.filter(t => away(t.v, s) < room * 2.5), stop = end * s + ABOVE, own = (/** @type {Laid} */ t) => t.v * s - ABOVE, rung = (/** @type {Laid} */ t) => { let r = -1; while (r + 1 < t.from.length && get(t.from, r + 1) <= x) ++r; return r; }, high = (/** @type {Laid} */ t) => get(t.high, Math.max(0, rung(t))) + GAP;
     const put = (/** @type {Laid[]} */ l) => stand(l.map(t => ({ at: own(t), high: high(t), heavy: weigh(t.worth) })), -4, stop), inLane = (/** @type {number} */ lane) => here.filter(t => t.lane === lane).sort(along);
     for (let lane = 0; lane < lanes; ++lane) {
       const l = inLane(lane); let y = put(l); const off = (/** @type {Float64Array} */ y, /** @type {number} */ i) => Math.abs(num(y, i) - own(get(l, i))), most = (/** @type {Float64Array} */ y) => { let n = 0; for (let i = 0; i < l.length; ++i) n = Math.max(n, off(y, i)); return n; };
-      for (const t of here) if (t.lane === lane) {
+      if (x >= (q.opens ?? -Infinity)) for (const t of here) if (t.lane === lane) {
         const r = rung(t) + 1, tall = t.high[r]; if (tall === undefined || tall > room * m.tall) continue; const i = l.indexOf(t);
         let open = tall + GAP; const at = num(y, i); l.forEach((b, j) => { if (j !== i && rung(b) > 0 && num(y, j) + high(b) > at - room * 0.35 && num(y, j) < at + tall + room * 0.35) open += high(b); });
         const crowded = open > room * m.open && open > tall + GAP; if (crowded && (m.free === undefined || tall > room * m.open || off(y, i) > room * m.free)) continue;

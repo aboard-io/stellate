@@ -1,3 +1,4 @@
+// Declarations for mounting a command-graph Map and its Views inside Zoom Atlas.
 import type { CommandMap, CommandMapOptions, CommandMapSource, MapItem, MapViewPlan, selectCommands } from './graph.js';
 import type { Atlas, AtlasOptions } from './atlas.js';
 import type { Body, BodyHost, Open } from './body.js';
@@ -5,45 +6,45 @@ import type { Json, Source, Thing } from './data.js';
 import type { Kind } from './plugin.js';
 
 export type Mappable = (CommandMap & { readonly viewPlan?: readonly MapViewPlan[] }) | CommandMapSource;
-/** One addressable way to work on the app. The key survives edits and translation. */
+/** An addressable View over a subset of the Map. Its `key` remains stable across edits and localization. */
 export interface CommandView {
   key: string;
   label: string;
   tip?: string;
   group?: string;
-  /** Placement keys or a predicate. Omit for the entire map. */
+  /** Placement keys or a filter predicate. Omit to include the entire Map. */
   select?: Parameters<typeof selectCommands>[1];
-  /** Extra observable data, e.g. notes in the selected measure. Keep this small and side-effect free. */
+  /** Optional small, pure projection of extra state exposed to the preview and View as `thing.data.state`. */
   observe?(items: readonly MapItem[]): Json;
-  /** Replace the preview, the live editor, or both. */
+  /** Custom map preview renderer, live editor mount, or both. */
   draw?: Kind['draw'];
   sign?: string;
   width?: number;
   height?: number;
   scroll?: Open['scroll'];
-  /** For an editor with local zoom, implement Body.atEdge('zoom'). */
+  /** For Views with internal zoom, implement `Body.atEdge('zoom')` to hand off gestures at the boundary. */
   zoom?: Open['zoom'];
-  /** Set false to allow zooming past this view without entering. */
+  /** Set `false` to zoom past this View without automatically entering it. */
   near?: boolean;
   mount?(box: HTMLElement, map: CommandMap, host: BodyHost, was: { kept: Json | undefined; thing: Thing }): Body | void;
 }
 export interface CommandRows extends CommandMapOptions {
-  /** Attach presentation by role. Missing roles get the standard editor. */
+  /** Custom View renderers attached by role name. Unmatched roles use the default generated form. */
   renderers?: Readonly<Record<string, Omit<CommandView, 'key' | 'label' | 'tip' | 'select'>>>;
-  /** Explicit views replace the compiled plan. Without either each command gets a place. */
+  /** Explicit Views overriding a compiled `viewPlan`. If both are omitted, each command gets its own place. */
   views?: readonly CommandView[];
-  /** Override a single-command kind when views are omitted. */
+  /** Override the item kind for single-command entries when `views` is omitted. */
   kind?(item: MapItem): string | undefined;
 }
 export interface CommandViews {
   readonly commandMap: CommandMap;
-  /** The resolved views used by both the page and the headless source. */
+  /** Resolved Views shared by both the live Atlas and headless source. */
   readonly commandViews: readonly CommandView[] | undefined;
-  /** The same live subset handed to the view's renderer. Available without a page. */
+  /** Return the live scoped `CommandMap` passed to a View's renderer. Works headlessly in Node. */
   commandView(key: string): CommandMap | undefined;
 }
 export type CommandSource = Source & Required<Pick<Source, 'get' | 'locate' | 'search' | 'watch'>> & CommandViews & {
-  /** Stop following the engine. The engine belongs to the caller. */
+  /** Detach subscriptions from the source engine (the engine remains owned by the caller). */
   close(): void;
 };
 export type CommandAtlasOptions = Omit<AtlasOptions, 'data'> & CommandRows;
