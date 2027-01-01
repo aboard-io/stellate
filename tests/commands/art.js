@@ -7,7 +7,9 @@ module.exports = (H, assert) => {
   const T = {};
   /** a PNG of 8-bit indexes as tools/make_photos.mjs writes one (a row is left alone, or told from the one before it or over it) */
   const read = (/** @type {Buffer} */ b) => {
-    const idat = /** @type {Buffer[]} */ ([]), pal = /** @type {number[]} */ ([]); let w = 0, h = 0, kind = '';
+    let w = 0, h = 0, kind = '';
+    /** @type {Buffer[]} */ const idat = [];
+    /** @type {number[]} */ const pal = [];
     for (let at = 8; at + 8 <= b.length; at += 12 + b.readUInt32BE(at)) {
       const t = b.toString('latin1', at + 4, at + 8), d = b.subarray(at + 8, at + 8 + b.readUInt32BE(at));
       if (t === 'IHDR') { w = d.readUInt32BE(0); h = d.readUInt32BE(4); kind = d[8] + ' ' + d[9]; }

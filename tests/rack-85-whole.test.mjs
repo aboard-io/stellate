@@ -44,7 +44,7 @@ test('stop lets what sounds die away, a jump is where the song is, and a rest is
 });
 
 test('a scene that rests the track rests its four parts, and the patterns can go with the track\'s', async () => {
-  await put(); const s0 = clone(M.song); s0.scenes = [s0.scenes[0], { ...clone(s0.scenes[0]), id: 'rest' }]; s0.scenes[1].pats[1] = -1; s0.scenes[0].pats[1] = 0; s0.sections = s0.scenes.map(q => ({ ...clone(s0.sections[0]), scene: q.id })); Doc.load(s0); assert.deepEqual(Hosts.expand(M.song).scenes.map(q => q.pats.slice(3)), [[0, 0, 0, 0], [-1, -1, -1, -1]]);
+  await put(); const s0 = clone(M.song); s0.scenes = [s0.scenes[0], { ...clone(s0.scenes[0]), id: 'rest' }]; s0.scenes[1].pats[1] = -1; s0.scenes[0].pats[1] = 0; s0.sections = s0.scenes.map(q => ({ ...clone(s0.sections[0]), scene: String(q.id) })); Doc.load(s0); assert.deepEqual(Hosts.expand(M.song).scenes.map(q => q.pats.slice(3)), [[0, 0, 0, 0], [-1, -1, -1, -1]]);
   await C.exec('pattern.new', {}); await C.exec('pattern.new', {}); assert(M.song.tracks[1].patterns.length >= 3); await face({ plays: 'PATTERNS' }); const x = Hosts.expand(M.song), p = state().piece.pats; assert.deepEqual(x.tracks[3].patterns.map(q => q.notes.length), M.song.tracks[1].patterns.map((_, i) => p[i % 2].notes[0].length)); assert.equal(x.tracks[3].cur, M.song.tracks[1].cur); assert.equal(x.tracks[3].patterns[0].clock || '', '');
 });
 
