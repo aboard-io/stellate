@@ -560,7 +560,6 @@ starts sounds drone	78aab19054867573
 starts sounds tanpura	b2a55f657a8d2439
 starts sounds sitar	f00705d2e3492348
 starts sounds koto	2c9484bf3bdbf582
-starts sounds chip	3e67296325dd18e8
 starts sounds breaks	10959f94a62e4d47
 starts sounds jazz	e2bd246dfa600ff1
 starts sounds brushes	745da567c8611261
@@ -911,7 +910,7 @@ film transitions takeoff	07a2737d116ffe16
 film transitions breath	53b2acf96daba169
 film transitions dropify	cf11926e8002effe
 film loss digital	f391e935ed08d2c7
-film loss disc	eff5bad1fd19ba72
+film loss disc	c3803312af313e48
 film loss film	8e74555e8c8dff8f
 film loss machines	f00044c008f980ba
 film loss motion	f3070e5bce88369a
