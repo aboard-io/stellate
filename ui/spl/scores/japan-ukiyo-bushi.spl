@@ -12,12 +12,12 @@
 let data = {
   name: "FLOATING WORLD SONG", bpm: 80, key: 11, scale: "PHRYGIAN", prog: {text: "C E C E C E Am", bars: 1},
   buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
-      50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
-      47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
-      0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
-      42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
-      100, 88.37209, 16, 75, 0, 0
-    ], mix: 100}]}],
+    50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
+    47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
+    0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
+    42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
+    100, 88.37209, 16, 75, 0, 0
+  ], mix: 100}]}],
   id: "score-japan-ukiyo-bushi", meter: {"num": 2, den: 4},
   play: {amount: 50, phrases: [0, 24, 64, 106, 128, 166, 192, 192], tune: []},
 }
@@ -58,9 +58,9 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 4}, # BARS 1-8
-  {scene: "s2", bars: 4}, # BARS 9-16
-  {scene: "s3", bars: 5}, # BARS 17-24
+  {scene: "s1", bars: 4},  # BARS 1-8
+  {scene: "s2", bars: 4},  # BARS 9-16
+  {scene: "s3", bars: 5},  # BARS 17-24
 ]
 
 # ---- 1 KOTO

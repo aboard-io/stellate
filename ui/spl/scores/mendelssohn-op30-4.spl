@@ -304,27 +304,27 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 3}, # BARS 1-8
-  {scene: "s2", bars: 3}, # BARS 9-16
-  {scene: "s3", bars: 3}, # BARS 17-24
-  {scene: "s4", bars: 3}, # BARS 25-32
-  {scene: "s5", bars: 3}, # BARS 33-7
-  {scene: "s6", bars: 3}, # BARS 8-15
-  {scene: "s7", bars: 3}, # BARS 16-23
-  {scene: "s8", bars: 3}, # BARS 24-31
-  {scene: "s9", bars: 3}, # BARS 32-41
-  {scene: "s10", bars: 3}, # BARS 42-49
-  {scene: "s11", bars: 3}, # BARS 50-57
-  {scene: "s12", bars: 3}, # BARS 58-65
-  {scene: "s13", bars: 3}, # BARS 66-73
-  {scene: "s14", bars: 3}, # BARS 74-81
-  {scene: "s15", bars: 3}, # BARS 82-89
-  {scene: "s16", bars: 3}, # BARS 90-97
-  {scene: "s17", bars: 3}, # BARS 98-105
-  {scene: "s18", bars: 3}, # BARS 106-113
-  {scene: "s19", bars: 3}, # BARS 114-121
-  {scene: "s20", bars: 3}, # BARS 122-129
-  {scene: "s21", bars: 7}, # BARS 130-147
+  {scene: "s1", bars: 3},  # BARS 1-8
+  {scene: "s2", bars: 3},  # BARS 9-16
+  {scene: "s3", bars: 3},  # BARS 17-24
+  {scene: "s4", bars: 3},  # BARS 25-32
+  {scene: "s5", bars: 3},  # BARS 33-7
+  {scene: "s6", bars: 3},  # BARS 8-15
+  {scene: "s7", bars: 3},  # BARS 16-23
+  {scene: "s8", bars: 3},  # BARS 24-31
+  {scene: "s9", bars: 3},  # BARS 32-41
+  {scene: "s10", bars: 3},  # BARS 42-49
+  {scene: "s11", bars: 3},  # BARS 50-57
+  {scene: "s12", bars: 3},  # BARS 58-65
+  {scene: "s13", bars: 3},  # BARS 66-73
+  {scene: "s14", bars: 3},  # BARS 74-81
+  {scene: "s15", bars: 3},  # BARS 82-89
+  {scene: "s16", bars: 3},  # BARS 90-97
+  {scene: "s17", bars: 3},  # BARS 98-105
+  {scene: "s18", bars: 3},  # BARS 106-113
+  {scene: "s19", bars: 3},  # BARS 114-121
+  {scene: "s20", bars: 3},  # BARS 122-129
+  {scene: "s21", bars: 7},  # BARS 130-147
 ]
 
 # ---- 1 RIGHT HAND

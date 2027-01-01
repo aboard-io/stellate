@@ -13,12 +13,12 @@
 let data = {
   name: "THE FESTIVAL OF EBISU", bpm: 80, key: 7, scale: "PHRYGIAN", prog: {text: "Dm Gm C Bb7 Fm", bars: 1},
   buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
-      50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
-      47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
-      0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
-      42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
-      100, 88.37209, 16, 75, 0, 0
-    ], mix: 100}]}],
+    50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
+    47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
+    0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
+    42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
+    100, 88.37209, 16, 75, 0, 0
+  ], mix: 100}]}],
   id: "score-japan-toka-ebisu", meter: {"num": 2, den: 4},
   play: {amount: 50, phrases: [0, 28, 96, 144, 160, 160], tune: []},
 }
@@ -52,8 +52,8 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 4}, # BARS 1-8
-  {scene: "s2", bars: 7}, # BARS 9-20
+  {scene: "s1", bars: 4},  # BARS 1-8
+  {scene: "s2", bars: 7},  # BARS 9-20
 ]
 
 # ---- 1 KOTO

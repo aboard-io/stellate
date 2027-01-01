@@ -15,27 +15,27 @@ let instrument_spec = {
   controls: [
     # Bow stroke
     {key: "pressure", min: 0, max: 127, def: 64, icon: "touch", hue: "grit",
-     label: "fitted-lab-pressure", low: "fitted-lab-pressure-low", high: "fitted-lab-pressure-high"},
+      label: "fitted-lab-pressure", low: "fitted-lab-pressure-low", high: "fitted-lab-pressure-high"},
     {key: "speed", min: 0, max: 127, def: 110, icon: "sides", hue: "move",
-     label: "fitted-lab-speed", low: "fitted-lab-speed-low", high: "fitted-lab-speed-high"},
+      label: "fitted-lab-speed", low: "fitted-lab-speed-low", high: "fitted-lab-speed-high"},
 
     # Contact
     {key: "place", min: 0, max: 127, def: 50, icon: "x", hue: "tone",
-     label: "fitted-lab-place", low: "fitted-lab-place-low", high: "fitted-lab-place-high"},
+      label: "fitted-lab-place", low: "fitted-lab-place-low", high: "fitted-lab-place-high"},
     {key: "damping", min: 0, max: 100, def: 50, icon: "damp", hue: "time",
-     label: "fitted-lab-damping", low: "fitted-lab-damping-low", high: "fitted-lab-damping-high"},
+      label: "fitted-lab-damping", low: "fitted-lab-damping-low", high: "fitted-lab-damping-high"},
 
     # Resonance
     {key: "body", min: 0, max: 100, def: 50, icon: "room", hue: "space",
-     label: "fitted-lab-body", low: "fitted-lab-body-low", high: "fitted-lab-body-high"},
+      label: "fitted-lab-body", low: "fitted-lab-body-low", high: "fitted-lab-body-high"},
     {key: "open", min: 0, max: 100, def: 0, icon: "apart", hue: "space",
-     label: "fitted-lab-open", low: "fitted-lab-open-low", high: "fitted-lab-open-high"},
+      label: "fitted-lab-open", low: "fitted-lab-open-low", high: "fitted-lab-open-high"},
 
     # Player
     {key: "expression", min: 0, max: 100, def: 100, icon: "person", hue: "voice",
-     label: "fitted-lab-expression", low: "fitted-lab-expression-low", high: "fitted-lab-expression-high"},
+      label: "fitted-lab-expression", low: "fitted-lab-expression-low", high: "fitted-lab-expression-high"},
     {key: "handling", min: 0, max: 100, def: 50, icon: "touch", hue: "grit",
-     label: "fitted-lab-handling", low: "fitted-lab-handling-low", high: "fitted-lab-handling-high"}
+      label: "fitted-lab-handling", low: "fitted-lab-handling-low", high: "fitted-lab-handling-high"}
   ]
 }
 

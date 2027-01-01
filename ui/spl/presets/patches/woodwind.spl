@@ -128,9 +128,9 @@ push(presets, entry({
   cat: "Woodwind",
   group: "Flute",
   home: 88,
-  tags: ["legato","breath"],
+  tags: ["legato", "breath"],
   about: "The flute's little sister. Play it from C6 up.",
-  flat: {"env":"the model shapes its own tone as it is blown"},
+  flat: {"env": "the model shapes its own tone as it is blown"},
   patch: model_voice("piccolo"),
 }))
 
@@ -140,9 +140,9 @@ push(presets, entry({
   cat: "Woodwind",
   group: "Flute",
   home: 77,
-  tags: ["legato","breath"],
+  tags: ["legato", "breath"],
   about: "A windway aims the breath, so the tone is plain and steady.",
-  flat: {"env":"the model shapes its own tone as it is blown"},
+  flat: {"env": "the model shapes its own tone as it is blown"},
   patch: model_voice("recorder"),
 }))
 
@@ -154,7 +154,7 @@ push(presets, entry({
   home: 74,
   tags: ["breath"],
   about: "A stopped tube for each note, with more breath than edge.",
-  flat: {"env":"the model shapes its own tone as it is blown"},
+  flat: {"env": "the model shapes its own tone as it is blown"},
   patch: model_voice("pan-pipes"),
 }))
 
@@ -164,9 +164,9 @@ push(presets, entry({
   cat: "Woodwind",
   group: "Flute",
   home: 72,
-  tags: ["legato","breath"],
+  tags: ["legato", "breath"],
   about: "A wide mouth and a lot of breath.",
-  flat: {"env":"the model shapes its own tone as it is blown"},
+  flat: {"env": "the model shapes its own tone as it is blown"},
   patch: model_voice("shakuhachi"),
 }))
 
@@ -176,9 +176,9 @@ push(presets, entry({
   cat: "Woodwind",
   group: "Flute",
   home: 77,
-  tags: ["legato","breath"],
+  tags: ["legato", "breath"],
   about: "A closed vessel, almost a pure tone.",
-  flat: {"env":"the model shapes its own tone as it is blown"},
+  flat: {"env": "the model shapes its own tone as it is blown"},
   patch: model_voice("ocarina"),
 }))
 
@@ -190,7 +190,7 @@ push(presets, entry({
   home: 57,
   tags: ["breath"],
   about: "Breath across the neck of a bottle: a hollow note and the air around it.",
-  flat: {"env":"the model shapes its own tone as it is blown"},
+  flat: {"env": "the model shapes its own tone as it is blown"},
   # Keep velocity compensation on each breath. At the default fader of 80,
   # 31 points of track level are 38.75 percent of the voice.
   patch: fill(model_voice("blown-bottle"), {mod: [{src: 5, dst: "VOICE VOLUME", amt: -38.75}]}),
@@ -202,9 +202,9 @@ push(presets, entry({
   cat: "Woodwind",
   group: "Flute",
   home: 81,
-  tags: ["legato","breath"],
+  tags: ["legato", "breath"],
   about: "Someone whistling, a little breath and a little sway.",
-  flat: {"env":"the model shapes its own tone as it is blown"},
+  flat: {"env": "the model shapes its own tone as it is blown"},
   patch: model_voice("whistle"),
 }))
 
@@ -297,9 +297,9 @@ push(presets, entry({
   cat: "Woodwind",
   group: "Oboe and bassoon",
   home: 65,
-  tags: ["legato","breath"],
+  tags: ["legato", "breath"],
   about: "A fifth under the oboe, rounder at the bell.",
-  flat: {"env":"the model shapes its own tone as it is blown"},
+  flat: {"env": "the model shapes its own tone as it is blown"},
   patch: model_voice("english-horn"),
 }))
 
@@ -309,9 +309,9 @@ push(presets, entry({
   cat: "Woodwind",
   group: "Oboe and bassoon",
   home: 72,
-  tags: ["legato","held"],
+  tags: ["legato", "held"],
   about: "A chanter that never stops for breath, over three drones on the song's key.",
-  flat: {"env":"the model shapes its own tone as it is blown"},
+  flat: {"env": "the model shapes its own tone as it is blown"},
   patch: model_voice("bagpipe"),
 }))
 
@@ -321,9 +321,9 @@ push(presets, entry({
   cat: "Woodwind",
   group: "Oboe and bassoon",
   home: 72,
-  tags: ["legato","breath"],
+  tags: ["legato", "breath"],
   about: "A short wide cone and a small reed, loud and nasal.",
-  flat: {"env":"the model shapes its own tone as it is blown"},
+  flat: {"env": "the model shapes its own tone as it is blown"},
   patch: model_voice("shehnai"),
 }))
 
@@ -448,9 +448,9 @@ push(presets, entry({
   cat: "Woodwind",
   group: "Saxophone",
   home: 67,
-  tags: ["legato","breath"],
+  tags: ["legato", "breath"],
   about: "A reed on a narrow cone, bright and close.",
-  flat: {"vel":"the model takes velocity itself: the attack's breath and the tongue's accent","env":"the model brightens itself as the breath grows and the reed beats"},
+  flat: {"vel": "the model takes velocity itself: the attack's breath and the tongue's accent", "env": "the model brightens itself as the breath grows and the reed beats"},
   patch: model_voice("soprano-sax"),
 }))
 
@@ -467,9 +467,9 @@ push(presets, entry({
   name: "Tenor sax, model",
   cat: "Woodwind",
   group: "Saxophone",
-  tags: ["legato","breath"],
+  tags: ["legato", "breath"],
   about: "Blow harder for a brighter, louder tenor sax.",
-  flat: {"vel":"the model takes velocity itself: the attack's breath and the tongue's accent","env":"the model brightens itself as the breath grows and the reed beats"},
+  flat: {"vel": "the model takes velocity itself: the attack's breath and the tongue's accent", "env": "the model brightens itself as the breath grows and the reed beats"},
   patch: model_voice("tenor-sax"),
 }))
 
@@ -478,9 +478,9 @@ push(presets, entry({
   name: "Baritone sax, model",
   cat: "Woodwind",
   group: "Saxophone",
-  tags: ["legato","breath"],
+  tags: ["legato", "breath"],
   about: "The widest cone; its lowest notes honk.",
-  flat: {"vel":"the model takes velocity itself: the attack's breath and the tongue's accent","env":"the model brightens itself as the breath grows and the reed beats"},
+  flat: {"vel": "the model takes velocity itself: the attack's breath and the tongue's accent", "env": "the model brightens itself as the breath grows and the reed beats"},
   patch: model_voice("baritone-sax"),
 }))
 

@@ -12,12 +12,12 @@
 let data = {
   name: "THE WAGTAIL", bpm: 138, scale: "MAJOR", prog: {text: "C C F# Fm C F# G G7 C", bars: 1},
   buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
-      50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
-      47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
-      0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
-      42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
-      100, 88.37209, 16, 75, 0, 0
-    ], mix: 100}]}],
+    50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
+    47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
+    0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
+    42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
+    100, 88.37209, 16, 75, 0, 0
+  ], mix: 100}]}],
   id: "score-burgmuller-op100-11", meter: {"num": 2, den: 4},
   play: {
     amount: 50, phrases: [0, 28, 48, 62, 112, 126, 176, 224, 240, 288, 304, 320, 356, 356], tune: [[0, 0]],
@@ -95,11 +95,11 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 4}, # BARS 1-8
-  {scene: "s2", bars: 4}, # BARS 9-16
-  {scene: "s3", bars: 4}, # BARS 17-24
-  {scene: "s4", bars: 4}, # BARS 25-32
-  {scene: "s5", bars: 7}, # BARS 33-45
+  {scene: "s1", bars: 4},  # BARS 1-8
+  {scene: "s2", bars: 4},  # BARS 9-16
+  {scene: "s3", bars: 4},  # BARS 17-24
+  {scene: "s4", bars: 4},  # BARS 25-32
+  {scene: "s5", bars: 7},  # BARS 33-45
 ]
 
 # ---- 1 RIGHT HAND

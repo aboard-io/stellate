@@ -14,12 +14,12 @@ let data = {
   name: "NOCTURNE OP. 15 NO. 1", bpm: 69, key: 5, scale: "MAJOR",
   prog: {text: "F Fmaj7 Bbmaj7 E/F C E/F C F A7 Dm G7 Bbm C7 Fmaj7 B E7 Am Dm E", bars: 1},
   buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
-      50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
-      47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
-      0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
-      42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
-      100, 88.37209, 16, 75, 0, 0
-    ], mix: 100}]}],
+    50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
+    47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
+    0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
+    42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
+    100, 88.37209, 16, 75, 0, 0
+  ], mix: 100}]}],
   id: "score-chopin-nocturne-op15-1", meter: {"num": 3, den: 4},
   play: {
     amount: 50,
@@ -210,16 +210,16 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 6}, # BARS 1-8
-  {scene: "s2", bars: 6}, # BARS 9-16
-  {scene: "s3", bars: 6}, # BARS 17-24
-  {scene: "s4", bars: 6}, # BARS 25-32
-  {scene: "s5", bars: 4}, # BARS 33-38
-  {scene: "s6", bars: 6}, # BARS 39-46
-  {scene: "s7", bars: 6}, # BARS 47-54
-  {scene: "s8", bars: 6}, # BARS 55-62
-  {scene: "s9", bars: 6}, # BARS 63-70
-  {scene: "s10", bars: 4}, # BARS 71-75
+  {scene: "s1", bars: 6},  # BARS 1-8
+  {scene: "s2", bars: 6},  # BARS 9-16
+  {scene: "s3", bars: 6},  # BARS 17-24
+  {scene: "s4", bars: 6},  # BARS 25-32
+  {scene: "s5", bars: 4},  # BARS 33-38
+  {scene: "s6", bars: 6},  # BARS 39-46
+  {scene: "s7", bars: 6},  # BARS 47-54
+  {scene: "s8", bars: 6},  # BARS 55-62
+  {scene: "s9", bars: 6},  # BARS 63-70
+  {scene: "s10", bars: 4},  # BARS 71-75
 ]
 
 # ---- 1 RIGHT HAND

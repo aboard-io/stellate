@@ -17,27 +17,27 @@ let instrument_spec = {
   controls: [
     # Hammers. Try a softer attack before moving the contact point.
     {key: "hardness", min: 0, max: 127, def: 64, icon: "hammer", hue: "grit",
-     label: "model-lab-hardness", low: "model-lab-hardness-low", high: "model-lab-hardness-high"},
+      label: "model-lab-hardness", low: "model-lab-hardness-low", high: "model-lab-hardness-high"},
     {key: "strike", min: 0, max: 127, def: 64, icon: "hammer", hue: "grit",
-     label: "model-lab-strike", low: "model-lab-strike-low", high: "model-lab-strike-high"},
+      label: "model-lab-strike", low: "model-lab-strike-low", high: "model-lab-strike-high"},
 
     # Strings. Spread detunes the strings that sound together on one key.
     {key: "stiffness", min: 0, max: 127, def: 64, icon: "grit", hue: "plain",
-     label: "model-lab-stiffness", low: "model-lab-stiffness-low", high: "model-lab-stiffness-high"},
+      label: "model-lab-stiffness", low: "model-lab-stiffness-low", high: "model-lab-stiffness-high"},
     {key: "spread", min: 0, max: 100, def: 12, icon: "apart", hue: "space",
-     label: "model-lab-spread", low: "model-lab-spread-low", high: "model-lab-spread-high"},
+      label: "model-lab-spread", low: "model-lab-spread-low", high: "model-lab-spread-high"},
 
     # Body. Hold the chord while changing the length and resonance of its tail.
     {key: "decay", min: 0, max: 100, def: 50, icon: "decay", hue: "time",
-     label: "model-lab-decay", low: "model-lab-decay-low", high: "model-lab-decay-high"},
+      label: "model-lab-decay", low: "model-lab-decay-low", high: "model-lab-decay-high"},
     {key: "body", min: 0, max: 100, def: 50, icon: "room", hue: "space",
-     label: "model-lab-soundboard", low: "model-lab-soundboard-low", high: "model-lab-soundboard-high"},
+      label: "model-lab-soundboard", low: "model-lab-soundboard-low", high: "model-lab-soundboard-high"},
 
     # Setup. The lid starts open. Listen across octaves to hear the tuning stretch.
     {key: "lid", min: 0, max: 100, def: 0, icon: "roof", hue: "tone",
-     label: "model-lab-lid", low: "model-lab-lid-low", high: "model-lab-lid-high"},
+      label: "model-lab-lid", low: "model-lab-lid-low", high: "model-lab-lid-high"},
     {key: "stretch", min: 0, max: 100, def: 50, icon: "fork", hue: "pitch",
-     label: "model-lab-stretch", low: "model-lab-stretch-low", high: "model-lab-stretch-high"}
+      label: "model-lab-stretch", low: "model-lab-stretch-low", high: "model-lab-stretch-high"}
   ]
 }
 

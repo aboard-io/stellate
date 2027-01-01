@@ -272,14 +272,14 @@ end
 # Put a title on a picture track. Start and length are in bars.
 def film_title(layer, start, bars, title)
   let address = f"vid.lab.{layer}.clip.{song.videoLab.next}.words"
-  video.clip action="add" track=layer source="words" at=start*4 length=bars*4
+  video.clip action="add" track=layer source="words" at=start * 4 length=bars * 4
   video.set address=f"{address}.text" value=title
 end
 
 # Follow a singer's notes for the length of a picture.
 def film_lyrics(layer, start, bars, singer)
   let address = f"vid.lab.{layer}.clip.{song.videoLab.next}.words"
-  video.clip action="add" track=layer source="words" at=start*4 length=bars*4
+  video.clip action="add" track=layer source="words" at=start * 4 length=bars * 4
   video.set address=f"{address}.lyrics" value=singer
   video.set address=f"{address}.y" value=0.82
 end

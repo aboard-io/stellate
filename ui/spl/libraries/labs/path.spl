@@ -20,9 +20,9 @@ end
 
 # Early and Diffuser run before the tank. The rest hear only its return.
 export def space(many)
-  let ops = ["input","reflections","tank"]
+  let ops = ["input", "reflections", "tank"]
   for i in 0..many
-    push(ops,f"part{i}")
+    push(ops, f"part{i}")
   end
   return ops + ["output"]
 end

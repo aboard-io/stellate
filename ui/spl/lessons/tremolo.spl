@@ -16,7 +16,7 @@ step("Tremolo")
 # One turn per beat at 90 bpm. Start at the top of the wave in both ears.
 insert.add track=2 type="MODLAB"
 insert.mix track=2 slot=0 value=100
-for kv in [[9,42],[16,0],[11,75],[0,62.502042],[1,65],[3,0]]
+for kv in [[9, 42], [16, 0], [11, 75], [0, 62.502042], [1, 65], [3, 0]]
   insert.param track=2 slot=0 setting=kv[0] value=kv[1]
 end
 say "Sing one pitch. Copy the rise and fall in volume on each beat. That's tremolo."

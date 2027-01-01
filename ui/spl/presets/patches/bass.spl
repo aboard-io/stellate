@@ -24,7 +24,7 @@ push(presets, entry({
   group: "Upright bass",
   tags: ["pizzicato"],
   about: "Long strings, a big body and the finger's wide soft pluck.",
-  flat: {"env":"the model shapes its own decay: a quick fall at the pluck, then a long ring"},
+  flat: {"env": "the model shapes its own decay: a quick fall at the pluck, then a long ring"},
   patch: model_voice("upright-bass"),
 }))
 
@@ -84,7 +84,7 @@ push(presets, entry({
   group: "Electric bass",
   tags: ["finger"],
   about: "Four strings fingered over a pickup, with no amplifier.",
-  flat: {"env":"the model shapes its own decay: each partial dies at its own rate, the highs first"},
+  flat: {"env": "the model shapes its own decay: each partial dies at its own rate, the highs first"},
   patch: model_voice("finger-bass"),
 }))
 
@@ -95,7 +95,7 @@ push(presets, entry({
   group: "Electric bass",
   tags: ["pick"],
   about: "The same bass with a pick: a nearer, harder pluck.",
-  flat: {"env":"the model shapes its own decay: each partial dies at its own rate, the highs first"},
+  flat: {"env": "the model shapes its own decay: each partial dies at its own rate, the highs first"},
   patch: model_voice("picked-bass"),
 }))
 
@@ -106,7 +106,7 @@ push(presets, entry({
   group: "Electric bass",
   tags: ["finger"],
   about: "No frets: the string sings against the bare wood.",
-  flat: {"env":"the model shapes its own decay: a finger's end, not a fret, holds the string"},
+  flat: {"env": "the model shapes its own decay: a finger's end, not a fret, holds the string"},
   patch: model_voice("fretless-bass"),
 }))
 
@@ -118,7 +118,7 @@ push(presets, entry({
   group: "Electric bass",
   tags: ["slap"],
   about: "The thumb knocks the string down on the frets.",
-  flat: {"env":"the model shapes its own decay: a clack, then it rings"},
+  flat: {"env": "the model shapes its own decay: a clack, then it rings"},
   patch: model_voice("slap-bass"),
 }))
 
@@ -128,7 +128,7 @@ push(presets, entry({
   group: "Electric bass",
   tags: ["slap"],
   about: "A finger hooks the string and lets it snap on the frets.",
-  flat: {"env":"the model shapes its own decay: a clack, then it rings"},
+  flat: {"env": "the model shapes its own decay: a clack, then it rings"},
   patch: model_voice("popped-bass"),
 }))
 

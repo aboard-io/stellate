@@ -86,7 +86,7 @@ push(presets, entry({
   group: "Piano",
   tags: ["hammer"],
   about: "Short strings under leather hammers, a pickup and no soundboard.",
-  flat: {"env":"the model shapes its own decay: each partial dies at its own rate"},
+  flat: {"env": "the model shapes its own decay: each partial dies at its own rate"},
   patch: model_voice("electric-grand"),
 }))
 
@@ -97,7 +97,7 @@ push(presets, entry({
   group: "Piano",
   tags: ["hammer"],
   about: "Hammer, strings and a board against the wall.",
-  flat: {"env":"the model shapes its own decay: each partial dies at its own rate"},
+  flat: {"env": "the model shapes its own decay: each partial dies at its own rate"},
   patch: model_voice("upright-piano"),
 }))
 
@@ -108,7 +108,7 @@ push(presets, entry({
   group: "Piano",
   tags: ["hammer"],
   about: "An old upright: strings slipped out of tune, and hammers packed hard.",
-  flat: {"env":"the model shapes its own decay: each partial dies at its own rate"},
+  flat: {"env": "the model shapes its own decay: each partial dies at its own rate"},
   patch: model_voice("honky-tonk-piano"),
 }))
 
@@ -197,7 +197,7 @@ push(presets, entry({
   group: "Electric piano",
   tags: ["hammer"],
   about: "A hammer on a steel tine beside a coil; played hard, the note barks.",
-  flat: {"env":"the model shapes its own decay: each partial dies at its own rate"},
+  flat: {"env": "the model shapes its own decay: each partial dies at its own rate"},
   patch: model_voice("tine-piano"),
 }))
 
@@ -273,7 +273,7 @@ push(presets, entry({
   group: "Harpsichord and clav",
   tags: ["hammer"],
   about: "A rubber tip pins each string to an anvil; yarn stops it at the release.",
-  flat: {"env":"the model shapes its own decay: each partial dies at its own rate"},
+  flat: {"env": "the model shapes its own decay: each partial dies at its own rate"},
   patch: model_voice("clav-keys"),
 }))
 
@@ -320,7 +320,7 @@ push(presets, entry({
   group: "Harpsichord and clav",
   tags: ["pluck"],
   about: "A quill slips off the string, one loudness for every touch.",
-  flat: {"env":"the model shapes its own decay: each partial dies at its own rate"},
+  flat: {"env": "the model shapes its own decay: each partial dies at its own rate"},
   patch: model_voice("harpsichord"),
 }))
 
@@ -459,7 +459,7 @@ push(presets, entry({
   group: "Organ",
   tags: ["held"],
   about: "Tonewheels on a full set of drawbars, the speaker turning slowly.",
-  flat: {"env":"the model shapes its own tone as it is blown","vel":"an organ key only opens a valve"},
+  flat: {"env": "the model shapes its own tone as it is blown", "vel": "an organ key only opens a valve"},
   patch: model_voice("drawbar-organ"),
 }))
 
@@ -470,7 +470,7 @@ push(presets, entry({
   group: "Organ",
   tags: ["held"],
   about: "Three low drawbars, and a third harmonic that strikes and is gone.",
-  flat: {"env":"the model shapes its own tone as it is blown","vel":"an organ key only opens a valve"},
+  flat: {"env": "the model shapes its own tone as it is blown", "vel": "an organ key only opens a valve"},
   patch: model_voice("percussion-organ"),
 }))
 
@@ -482,7 +482,7 @@ push(presets, entry({
   group: "Organ",
   tags: ["held"],
   about: "Tonewheels driven hard into one tube amplifier and one turning speaker. The wheel speeds the speaker up.",
-  flat: {"env":"the wheels run always; a key only lets them through","vel":"an organ key only opens a valve"},
+  flat: {"env": "the wheels run always; a key only lets them through", "vel": "an organ key only opens a valve"},
   patch: model_voice("rock-organ"),
 }))
 
@@ -493,7 +493,7 @@ push(presets, entry({
   group: "Organ",
   tags: ["held"],
   about: "Ranks of pipes; STOPS goes from one soft flute to the full organ.",
-  flat: {"env":"the model shapes its own tone as it is blown","vel":"an organ key only opens a valve"},
+  flat: {"env": "the model shapes its own tone as it is blown", "vel": "an organ key only opens a valve"},
   patch: model_voice("pipe-organ"),
 }))
 
@@ -561,7 +561,7 @@ push(presets, entry({
   home: 60,
   tags: ["held"],
   about: "Two banks of steel tongues, a little apart.",
-  flat: {"env":"the model shapes its own tone as it is blown"},
+  flat: {"env": "the model shapes its own tone as it is blown"},
   patch: model_voice("accordion"),
 }))
 
@@ -573,7 +573,7 @@ push(presets, entry({
   home: 60,
   tags: ["held"],
   about: "Two tongues an octave apart and no tremolo.",
-  flat: {"env":"the model shapes its own tone as it is blown"},
+  flat: {"env": "the model shapes its own tone as it is blown"},
   patch: model_voice("bandoneon"),
 }))
 
@@ -585,7 +585,7 @@ push(presets, entry({
   home: 72,
   tags: ["breath"],
   about: "Brass tongues and the player's mouth.",
-  flat: {"env":"the model shapes its own tone as it is blown"},
+  flat: {"env": "the model shapes its own tone as it is blown"},
   patch: model_voice("harmonica"),
 }))
 
@@ -597,7 +597,7 @@ push(presets, entry({
   home: 60,
   tags: ["held"],
   about: "Free reeds in a wooden box.",
-  flat: {"env":"the model shapes its own tone as it is blown"},
+  flat: {"env": "the model shapes its own tone as it is blown"},
   patch: model_voice("harmonium"),
 }))
 

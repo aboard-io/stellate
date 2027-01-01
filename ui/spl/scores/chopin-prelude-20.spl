@@ -13,12 +13,12 @@ let data = {
   name: "PRELUDE IN C MINOR", bpm: 42,
   prog: {text: "Cm Fm7 G Cm Ab Db Cm Ab G7 C7 Fm Cm D7 G Cm Ab Gm Am Ab G7 Cm Fm G7 Cm Ab Db G7 Cm", bars: 1},
   buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
-      50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
-      47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
-      0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
-      42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
-      100, 88.37209, 16, 75, 0, 0
-    ], mix: 100}]}],
+    50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
+    47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
+    0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
+    42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
+    100, 88.37209, 16, 75, 0, 0
+  ], mix: 100}]}],
   id: "score-chopin-prelude-20", meter: {"num": 4, den: 4},
   play: {
     amount: 50, phrases: [0, 56, 80, 128, 144, 192, 208, 208], tune: [[0, 0]],
@@ -72,8 +72,8 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 8}, # BARS 1-8
-  {scene: "s2", bars: 6}, # BARS 9-13
+  {scene: "s1", bars: 8},  # BARS 1-8
+  {scene: "s2", bars: 6},  # BARS 9-13
 ]
 
 # ---- 1 RIGHT HAND

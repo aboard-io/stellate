@@ -212,8 +212,8 @@ changes(8, 2)
 
 # The station card returns during the sponsor break.
 video.track action="add" name="Forecast"
-for shot in [[0,2,"city-at-night"], [2,16,"earth-from-space"], [18,4,"city-at-night"], [22,12,"earth-from-space"]]
-  video.clip action="add" track=1 source=f"photo:{shot[2]}.png" at=shot[0]*4 length=shot[1]*4
+for shot in [[0, 2, "city-at-night"], [2, 16, "earth-from-space"], [18, 4, "city-at-night"], [22, 12, "earth-from-space"]]
+  video.clip action="add" track=1 source=f"photo:{shot[2]}.png" at=shot[0] * 4 length=shot[1] * 4
 end
 video.stage action="add" track=1 kind="analog"
 video.set address="vid.lab.1.stage.6.scan" value=0.7

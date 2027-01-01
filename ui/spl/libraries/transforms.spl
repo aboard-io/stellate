@@ -2,7 +2,7 @@
 # Programs written by S88Transforms.toSpl use these functions so every saved
 # program is valid, readable, editable SPL that round-trips to the exact grid.
 
-def tile(id, params={}, flags={})
+def tile(id, params = {}, flags = {})
   let cell = {tile: id}
   if len(keys(params)) > 0
     cell.params = params
@@ -22,11 +22,11 @@ def tile(id, params={}, flags={})
   return cell
 end
 
-def wire(flags={})
+def wire(flags = {})
   return tile("", {}, flags)
 end
 
-def transform_grid(name, grid_rows, opts={})
+def transform_grid(name, grid_rows, opts = {})
   let cells = []
   let max_c = 0
   for row in grid_rows as r

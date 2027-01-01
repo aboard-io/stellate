@@ -217,24 +217,24 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 4}, # BARS 1-8
-  {scene: "s2", bars: 4}, # BARS 9-16
-  {scene: "s3", bars: 4}, # BARS 17-24
-  {scene: "s2", bars: 4}, # BARS 9-16
-  {scene: "s4", bars: 4}, # BARS 33-40
-  {scene: "s5", bars: 4}, # BARS 41-48
-  {scene: "s6", bars: 4}, # BARS 49-56
-  {scene: "s5", bars: 4}, # BARS 41-48
-  {scene: "s7", bars: 4}, # BARS 65-72
-  {scene: "s2", bars: 4}, # BARS 9-16
-  {scene: "s8", bars: 4}, # BARS 81-88
-  {scene: "s9", bars: 4}, # BARS 89-96
-  {scene: "s10", bars: 4}, # BARS 97-104
-  {scene: "s9", bars: 4}, # BARS 89-96
-  {scene: "s11", bars: 4}, # BARS 113-120
-  {scene: "s12", bars: 4}, # BARS 121-128
-  {scene: "s13", bars: 4}, # BARS 129-136
-  {scene: "s14", bars: 6}, # BARS 137-148
+  {scene: "s1", bars: 4},  # BARS 1-8
+  {scene: "s2", bars: 4},  # BARS 9-16
+  {scene: "s3", bars: 4},  # BARS 17-24
+  {scene: "s2", bars: 4},  # BARS 9-16
+  {scene: "s4", bars: 4},  # BARS 33-40
+  {scene: "s5", bars: 4},  # BARS 41-48
+  {scene: "s6", bars: 4},  # BARS 49-56
+  {scene: "s5", bars: 4},  # BARS 41-48
+  {scene: "s7", bars: 4},  # BARS 65-72
+  {scene: "s2", bars: 4},  # BARS 9-16
+  {scene: "s8", bars: 4},  # BARS 81-88
+  {scene: "s9", bars: 4},  # BARS 89-96
+  {scene: "s10", bars: 4},  # BARS 97-104
+  {scene: "s9", bars: 4},  # BARS 89-96
+  {scene: "s11", bars: 4},  # BARS 113-120
+  {scene: "s12", bars: 4},  # BARS 121-128
+  {scene: "s13", bars: 4},  # BARS 129-136
+  {scene: "s14", bars: 6},  # BARS 137-148
 ]
 
 # ---- 1 RIGHT HAND
@@ -291,7 +291,7 @@ right_hand.patterns = [
     [58, "D#5", 1, 78], [58, "A5", 1, 78], [59, "E5", 2, 78], [59, "G5", 2, 78], [61, "D#5", 1, 78],
     [61, "A5", 1, 78], [62, "E5", 1, 78], [62, "G5", 1, 78], [63, "C#5", 1, 78],
   ],
-   lanes: [{dst: "LEVEL", on: 1, play: "LOOP", vals: list(7, 94) + list(3, 84) + list(54, 94)}]},
+    lanes: [{dst: "LEVEL", on: 1, play: "LOOP", vals: list(7, 94) + list(3, 84) + list(54, 94)}]},
   {name: "33-40", "len": 64, notes: [
     [0, "A4", 1, 78], [1, "F5", 2, 78], [1, "A5", 2, 78], [3, "C5", 2, 78], [3, "F5", 2, 78], [3, "A5", 2, 78],
     [3, "C6", 2, 78], [5, "B4", 1, 83], [5, "B5", 1, 83], [6, "C5", 1, 89], [6, "C6", 1, 89], [7, "D5", 1, 94],
@@ -313,7 +313,7 @@ right_hand.patterns = [
     [56, "A4", 2, 66], [56, "C5", 2, 66], [56, "E5", 2, 66], [58, "E5", 1, 66], [59, "F5", 1, 73],
     [60, "E5", 2, 79], [60, "G5", 2, 79], [62, "E5", 2, 101], [62, "G#5", 2, 101],
   ],
-   lanes: [{dst: "LEVEL", on: 1, play: "LOOP", vals: list(30, 94) + list(3, 71) + list(31, 94)}]},
+    lanes: [{dst: "LEVEL", on: 1, play: "LOOP", vals: list(30, 94) + list(3, 71) + list(31, 94)}]},
   {name: "41-48", "len": 64, notes: [
     [0, "F5", 2, 92], [0, "A5", 2, 92], [2, "C5", 0.5, 92], [2, "D5", 0.5, 92, {o: 50}], [3, "E5", 0.5, 92],
     [3, "F5", 0.5, 92, {o: 50}], [4, "A4", 3, 92], [4, "G5", 1, 92], [5, "F5", 2, 92], [7, "G#4", 1, 92],
@@ -374,7 +374,7 @@ right_hand.patterns = [
     [58, "D#5", 1, 78], [58, "A5", 1, 78], [59, "E5", 2, 78], [59, "G5", 2, 78], [61, "D#5", 1, 78],
     [61, "A5", 1, 78], [62, "E5", 1, 78], [62, "G5", 1, 78], [63, "C#5", 1, 78],
   ],
-   lanes: [{dst: "LEVEL", on: 1, play: "LOOP", vals: list(7, 94) + list(3, 87) + list(54, 94)}]},
+    lanes: [{dst: "LEVEL", on: 1, play: "LOOP", vals: list(7, 94) + list(3, 87) + list(54, 94)}]},
   {name: "81-88", "len": 64, notes: [
     [0, "A4", 1, 78], [1, "F5", 2, 78], [1, "A5", 2, 78], [3, "C5", 2, 78], [3, "F5", 2, 78], [3, "A5", 2, 78],
     [3, "C6", 2, 78], [5, "B4", 1, 83], [5, "B5", 1, 83], [6, "C5", 1, 89], [6, "C6", 1, 89], [7, "D5", 1, 94],

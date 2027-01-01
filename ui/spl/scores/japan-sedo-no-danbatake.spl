@@ -13,12 +13,12 @@
 let data = {
   name: "THE TERRACED FIELDS", bpm: 120, key: 7, scale: "MIXOLYDIAN", prog: {text: "F C Dm G Am", bars: 2},
   buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
-      50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
-      47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
-      0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
-      42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
-      100, 88.37209, 16, 75, 0, 0
-    ], mix: 100}]}],
+    50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
+    47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
+    0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
+    42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
+    100, 88.37209, 16, 75, 0, 0
+  ], mix: 100}]}],
   id: "score-japan-sedo-no-danbatake", meter: {"num": 4, den: 4},
   play: {
     amount: 50,
@@ -81,14 +81,14 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 8}, # BARS 1-8
-  {scene: "s2", bars: 8}, # BARS 9-16
-  {scene: "s2", bars: 8}, # BARS 9-16
-  {scene: "s2", bars: 8}, # BARS 9-16
-  {scene: "s3", bars: 8}, # BARS 33-40
-  {scene: "s4", bars: 8}, # BARS 41-48
-  {scene: "s5", bars: 8}, # BARS 49-56
-  {scene: "s6", bars: 4}, # BARS 57-59
+  {scene: "s1", bars: 8},  # BARS 1-8
+  {scene: "s2", bars: 8},  # BARS 9-16
+  {scene: "s2", bars: 8},  # BARS 9-16
+  {scene: "s2", bars: 8},  # BARS 9-16
+  {scene: "s3", bars: 8},  # BARS 33-40
+  {scene: "s4", bars: 8},  # BARS 41-48
+  {scene: "s5", bars: 8},  # BARS 49-56
+  {scene: "s6", bars: 4},  # BARS 57-59
 ]
 
 # ---- 1 KOTO

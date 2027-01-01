@@ -12,12 +12,12 @@
 let data = {
   name: "TEMPEST, ALLEGRO", bpm: 40, key: 2, prog: {text: "A A7 D Dm/E A7 D Dm/E D7 Gm Dm A C C7", bars: 1},
   buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
-      50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
-      47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
-      0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
-      42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
-      100, 88.37209, 16, 75, 0, 0
-    ], mix: 100}]}],
+    50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
+    47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
+    0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
+    42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
+    100, 88.37209, 16, 75, 0, 0
+  ], mix: 100}]}],
   id: "score-beethoven-tempest-1", meter: {"num": 4, den: 4},
   play: {
     amount: 50,
@@ -543,47 +543,47 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 8}, # BARS 1-8
-  {scene: "s2", bars: 8}, # BARS 9-16
-  {scene: "s3", bars: 8}, # BARS 17-24
-  {scene: "s4", bars: 8}, # BARS 25-32
-  {scene: "s5", bars: 8}, # BARS 33-40
-  {scene: "s6", bars: 8}, # BARS 41-48
-  {scene: "s7", bars: 8}, # BARS 49-56
-  {scene: "s8", bars: 8}, # BARS 57-64
-  {scene: "s9", bars: 8}, # BARS 65-72
-  {scene: "s10", bars: 8}, # BARS 73-80
-  {scene: "s11", bars: 8}, # BARS 81-88
-  {scene: "s12", bars: 8}, # BARS 89-96
-  {scene: "s13", bars: 8}, # BARS 97-104
-  {scene: "s14", bars: 8}, # BARS 105-112
-  {scene: "s15", bars: 8}, # BARS 113-120
-  {scene: "s16", bars: 8}, # BARS 121-128
-  {scene: "s17", bars: 8}, # BARS 129-136
-  {scene: "s18", bars: 8}, # BARS 137-144
-  {scene: "s19", bars: 8}, # BARS 145-152
-  {scene: "s20", bars: 8}, # BARS 153-160
-  {scene: "s21", bars: 8}, # BARS 161-168
-  {scene: "s22", bars: 8}, # BARS 169-176
-  {scene: "s23", bars: 8}, # BARS 177-184
-  {scene: "s24", bars: 8}, # BARS 185-192
-  {scene: "s25", bars: 8}, # BARS 193-200
-  {scene: "s26", bars: 8}, # BARS 201-208
-  {scene: "s27", bars: 8}, # BARS 209-216
-  {scene: "s28", bars: 8}, # BARS 217-224
-  {scene: "s29", bars: 8}, # BARS 225-232
-  {scene: "s30", bars: 8}, # BARS 233-240
-  {scene: "s31", bars: 8}, # BARS 241-248
-  {scene: "s32", bars: 8}, # BARS 249-256
-  {scene: "s33", bars: 8}, # BARS 257-264
-  {scene: "s34", bars: 8}, # BARS 265-272
-  {scene: "s35", bars: 8}, # BARS 273-280
-  {scene: "s36", bars: 8}, # BARS 281-288
-  {scene: "s37", bars: 8}, # BARS 289-296
-  {scene: "s38", bars: 8}, # BARS 297-304
-  {scene: "s39", bars: 8}, # BARS 305-312
-  {scene: "s40", bars: 8}, # BARS 313-320
-  {scene: "s41", bars: 2}, # BARS 321-322
+  {scene: "s1", bars: 8},  # BARS 1-8
+  {scene: "s2", bars: 8},  # BARS 9-16
+  {scene: "s3", bars: 8},  # BARS 17-24
+  {scene: "s4", bars: 8},  # BARS 25-32
+  {scene: "s5", bars: 8},  # BARS 33-40
+  {scene: "s6", bars: 8},  # BARS 41-48
+  {scene: "s7", bars: 8},  # BARS 49-56
+  {scene: "s8", bars: 8},  # BARS 57-64
+  {scene: "s9", bars: 8},  # BARS 65-72
+  {scene: "s10", bars: 8},  # BARS 73-80
+  {scene: "s11", bars: 8},  # BARS 81-88
+  {scene: "s12", bars: 8},  # BARS 89-96
+  {scene: "s13", bars: 8},  # BARS 97-104
+  {scene: "s14", bars: 8},  # BARS 105-112
+  {scene: "s15", bars: 8},  # BARS 113-120
+  {scene: "s16", bars: 8},  # BARS 121-128
+  {scene: "s17", bars: 8},  # BARS 129-136
+  {scene: "s18", bars: 8},  # BARS 137-144
+  {scene: "s19", bars: 8},  # BARS 145-152
+  {scene: "s20", bars: 8},  # BARS 153-160
+  {scene: "s21", bars: 8},  # BARS 161-168
+  {scene: "s22", bars: 8},  # BARS 169-176
+  {scene: "s23", bars: 8},  # BARS 177-184
+  {scene: "s24", bars: 8},  # BARS 185-192
+  {scene: "s25", bars: 8},  # BARS 193-200
+  {scene: "s26", bars: 8},  # BARS 201-208
+  {scene: "s27", bars: 8},  # BARS 209-216
+  {scene: "s28", bars: 8},  # BARS 217-224
+  {scene: "s29", bars: 8},  # BARS 225-232
+  {scene: "s30", bars: 8},  # BARS 233-240
+  {scene: "s31", bars: 8},  # BARS 241-248
+  {scene: "s32", bars: 8},  # BARS 249-256
+  {scene: "s33", bars: 8},  # BARS 257-264
+  {scene: "s34", bars: 8},  # BARS 265-272
+  {scene: "s35", bars: 8},  # BARS 273-280
+  {scene: "s36", bars: 8},  # BARS 281-288
+  {scene: "s37", bars: 8},  # BARS 289-296
+  {scene: "s38", bars: 8},  # BARS 297-304
+  {scene: "s39", bars: 8},  # BARS 305-312
+  {scene: "s40", bars: 8},  # BARS 313-320
+  {scene: "s41", bars: 2},  # BARS 321-322
 ]
 
 # ---- 1 RIGHT HAND

@@ -3,7 +3,7 @@ use "songs"
 song.name value="LIGHT WHEEL"
 song.bpm value=112
 setup(2, 0, "Bells", 62, [24])
-pattern("Circles", 32, [n(0,60,5,82),n(3,67,2,65),n(6,70,2,79),n(10,75,4,85),n(15,79,1,61),n(16,62,3,85),n(22,69,2,76),n(25,72,3,91),n(30,67,2,58)])
+pattern("Circles", 32, [n(0, 60, 5, 82), n(3, 67, 2, 65), n(6, 70, 2, 79), n(10, 75, 4, 85), n(15, 79, 1, 61), n(16, 62, 3, 85), n(22, 69, 2, 76), n(25, 72, 3, 91), n(30, 67, 2, 58)])
 room.use preset="drums" track=1
 room.add kind="camera"
 optics.aim slot=7 at=2
@@ -16,9 +16,9 @@ video.clip action="add" track=1 source="photo:keyboard.png" at=24 length=8
 video.preset track=1 name="Light wheel"
 video.route track=1 target="vid.lab.1.stage.6.angle" by="lfo" index=6 depth=0.04
 
-let orange = {tool:"oval", width:0.015, color:"#ff9c38", points:[0.3,0.15,0.7,0.85]}
-let blue = {tool:"oval", width:0.02, color:"#60ede0", points:[0.32,0.18,0.68,0.82]}
-video.paint slot=0 sheet={period:0.5,frames:[[orange],[blue],[blue,orange],[orange]]}
+let orange = {tool: "oval", width: 0.015, color: "#ff9c38", points: [0.3, 0.15, 0.7, 0.85]}
+let blue = {tool: "oval", width: 0.02, color: "#60ede0", points: [0.32, 0.18, 0.68, 0.82]}
+video.paint slot=0 sheet={period: 0.5, frames: [[orange], [blue], [blue, orange], [orange]]}
 video.track action="add" name="Rings"
 video.clip action="add" track=9 source="paint:0" length=32
 video.stage action="add" track=9 kind="words"

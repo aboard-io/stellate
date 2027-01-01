@@ -101,14 +101,14 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 4}, # KEYS
-  {scene: "s3", bars: 1}, # FILL
-  {scene: "s4", bars: 3}, # BUILD
-  {scene: "s2", bars: 4}, # BAND
-  {scene: "s5", bars: 1}, # FILL 2
-  {scene: "s6", bars: 7}, # CHORUS
-  {scene: "s7", bars: 1}, # FILL 3
-  {scene: "s8", bars: 3}, # OUTRO
+  {scene: "s1", bars: 4},  # KEYS
+  {scene: "s3", bars: 1},  # FILL
+  {scene: "s4", bars: 3},  # BUILD
+  {scene: "s2", bars: 4},  # BAND
+  {scene: "s5", bars: 1},  # FILL 2
+  {scene: "s6", bars: 7},  # CHORUS
+  {scene: "s7", bars: 1},  # FILL 3
+  {scene: "s8", bars: 3},  # OUTRO
 ]
 
 # ---- 1 GM DRUMS

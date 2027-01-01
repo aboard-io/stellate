@@ -122,7 +122,7 @@ push(presets, entry({
   home: 72,
   tags: ["mallet"],
   about: "Short hard bars under hard rubber mallets.",
-  flat: {"env":"the model shapes its own decay: each partial dies at its own rate"},
+  flat: {"env": "the model shapes its own decay: each partial dies at its own rate"},
   patch: model_voice("xylophone"),
 }))
 
@@ -134,7 +134,7 @@ push(presets, entry({
   home: 84,
   tags: ["mallet"],
   about: "Steel bars under plastic mallets, with no tubes. Play it from C5 up.",
-  flat: {"env":"the model shapes its own decay: each partial dies at its own rate"},
+  flat: {"env": "the model shapes its own decay: each partial dies at its own rate"},
   patch: model_voice("glockenspiel"),
 }))
 
@@ -146,7 +146,7 @@ push(presets, entry({
   home: 60,
   tags: ["mallet"],
   about: "A dented note whose octave and twelfth swell in after the strike.",
-  flat: {"env":"the model shapes its own decay: each partial dies at its own rate"},
+  flat: {"env": "the model shapes its own decay: each partial dies at its own rate"},
   patch: model_voice("steel-pan"),
 }))
 
@@ -157,9 +157,9 @@ push(presets, entry({
   cat: "Mallets",
   group: "Bells",
   home: 65,
-  tags: ["strike","short"],
+  tags: ["strike", "short"],
   about: "A folded iron bell and a stick: a dry clank that rings on one note. Play it high and low, a third or a fourth apart.",
-  flat: {"env":"the model shapes its own decay: each partial dies at its own rate","vel":"a harder stroke is brighter as well as louder"},
+  flat: {"env": "the model shapes its own decay: each partial dies at its own rate", "vel": "a harder stroke is brighter as well as louder"},
   patch: model_voice("agogo"),
 }))
 push(presets, entry({
@@ -167,9 +167,9 @@ push(presets, entry({
   cat: "Mallets",
   group: "Mallets",
   home: 72,
-  tags: ["strike","short"],
+  tags: ["strike", "short"],
   about: "A hollowed block of hard wood under a stick, tuned to the key.",
-  flat: {"env":"the model shapes its own decay: each partial dies at its own rate","vel":"a harder stroke is brighter as well as louder"},
+  flat: {"env": "the model shapes its own decay: each partial dies at its own rate", "vel": "a harder stroke is brighter as well as louder"},
   patch: model_voice("woodblock"),
 }))
 push(presets, entry({
@@ -177,9 +177,9 @@ push(presets, entry({
   cat: "Drums",
   group: "Tuned drum",
   home: 36,
-  tags: ["strike","low"],
+  tags: ["strike", "low"],
   about: "A barrel of wood with a hide on each end and a thick stick. The mod wheel moves from the middle out to the wooden rim.",
-  flat: {"env":"the model shapes its own decay: each partial dies at its own rate","vel":"a harder stroke is brighter as well as louder"},
+  flat: {"env": "the model shapes its own decay: each partial dies at its own rate", "vel": "a harder stroke is brighter as well as louder"},
   patch: model_voice("taiko"),
 }))
 push(presets, entry({
@@ -316,7 +316,7 @@ push(presets, entry({
   home: 84,
   tags: ["strike"],
   about: "Small thick bronze discs that ring for many seconds.",
-  flat: {"env":"the model shapes its own decay: each partial dies at its own rate"},
+  flat: {"env": "the model shapes its own decay: each partial dies at its own rate"},
   patch: model_voice("crotales"),
 }))
 
@@ -328,7 +328,7 @@ push(presets, entry({
   home: 60,
   tags: ["strike"],
   about: "Hanging tubes; the note heard is an octave under what they sound.",
-  flat: {"env":"the model shapes its own decay: each partial dies at its own rate"},
+  flat: {"env": "the model shapes its own decay: each partial dies at its own rate"},
   patch: model_voice("tubular-bells"),
 }))
 
@@ -481,7 +481,7 @@ push(presets, entry({
   home: 72,
   tags: ["pluck"],
   about: "Pins plucking a steel comb on a thin wooden lid.",
-  flat: {"env":"the model shapes its own decay: each partial dies at its own rate"},
+  flat: {"env": "the model shapes its own decay: each partial dies at its own rate"},
   patch: model_voice("music-box"),
 }))
 
@@ -493,7 +493,7 @@ push(presets, entry({
   home: 60,
   tags: ["pluck"],
   about: "Steel tongues plucked by the thumbs over a box.",
-  flat: {"env":"the model shapes its own decay: each partial dies at its own rate"},
+  flat: {"env": "the model shapes its own decay: each partial dies at its own rate"},
   patch: model_voice("kalimba"),
 }))
 

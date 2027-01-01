@@ -87,15 +87,15 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 4}, # DOORS
-  {scene: "s2", bars: 4}, # IN
-  {scene: "s3", bars: 8}, # GROOVE
-  {scene: "s4", bars: 4}, # BUILD
-  {scene: "s5", bars: 8}, # DROP
-  {scene: "s6", bars: 8}, # BREAK
-  {scene: "s4", bars: 4}, # BUILD
-  {scene: "s5", bars: 8}, # DROP
-  {scene: "s7", bars: 8}, # OUT
+  {scene: "s1", bars: 4},  # DOORS
+  {scene: "s2", bars: 4},  # IN
+  {scene: "s3", bars: 8},  # GROOVE
+  {scene: "s4", bars: 4},  # BUILD
+  {scene: "s5", bars: 8},  # DROP
+  {scene: "s6", bars: 8},  # BREAK
+  {scene: "s4", bars: 4},  # BUILD
+  {scene: "s5", bars: 8},  # DROP
+  {scene: "s7", bars: 8},  # OUT
 ]
 
 # ---- 1 DRUMS

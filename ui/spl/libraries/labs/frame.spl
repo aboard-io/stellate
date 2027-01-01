@@ -8,10 +8,10 @@ export def make(block, front, parts, joins, recipes)
     fail "Check len(front) == 4"
   end
   let fields = front + [["JOIN", "Routing", 0, joins],
-                        ["CUT", "Split", 39, "exp", 30, 3000, "Hz"],
-                        ["BALANCE", "Balance", 50, "linear", -100, 100, "%"],
-                        ["MID", "Middle", 50, "exp", 100, 8100, "Hz"],
-                        ["TOP", "Top", 60, "exp", 300, 16000, "Hz"]]
+    ["CUT", "Split", 39, "exp", 30, 3000, "Hz"],
+    ["BALANCE", "Balance", 50, "linear", -100, 100, "%"],
+    ["MID", "Middle", 50, "exp", 100, 8100, "Hz"],
+    ["TOP", "Top", 60, "exp", 300, 16000, "Hz"]]
   return assemble(block, fields, parts, joins, recipes)
 end
 
@@ -28,66 +28,66 @@ export def assemble(block, fields, parts, joins, recipes)
   end
   if block == "space"
     paths = [P.space(len(parts))]
-    fields = fields + [["DIFFUSION","Diffusion",65,"linear",0,100,"%"],
-                       ["DRIFT","Drift",8,"linear",0,100,"%"],
-                       ["WIDTH","Width",90,"linear",0,100,"%"],
-                       ["LOWCUT","Low cut",39,"exp",20,1000,"Hz"],
-                       ["IR","Impulse",0,["Hollow","Studio","Hall","Cathedrl","JazzClub","GoldPlat","Garage","Stairwel","TileBath","DarkPlat","Spring","Subway","PianoHrp","TapeCham","Cistern","Box1x12","Forest","Silo","Atrium","Canyon","Box4x12","Bell","Reverse","Radio","GlassHrp","Sample"]]]
+    fields = fields + [["DIFFUSION", "Diffusion", 65, "linear", 0, 100, "%"],
+      ["DRIFT", "Drift", 8, "linear", 0, 100, "%"],
+      ["WIDTH", "Width", 90, "linear", 0, 100, "%"],
+      ["LOWCUT", "Low cut", 39, "exp", 20, 1000, "Hz"],
+      ["IR", "Impulse", 0, ["Hollow", "Studio", "Hall", "Cathedrl", "JazzClub", "GoldPlat", "Garage", "Stairwel", "TileBath", "DarkPlat", "Spring", "Subway", "PianoHrp", "TapeCham", "Cistern", "Box1x12", "Forest", "Silo", "Atrium", "Canyon", "Box4x12", "Bell", "Reverse", "Radio", "GlassHrp", "Sample"]]]
   end
   let sources = len(fields)
   fields = fields + M.movement()
   fields = fields + [["INPUT", "Input", 50, "linear", -24, 24, "dB"],
-                     ["OUTPUT", "Output", 50, "linear", -18, 18, "dB"],
-                     ["SAFE", "Safe clip", 100, ["Off", "On"]],
-                     ["EVEN", "Even", 100, ["Off", "On"]],
-                     ["ORDER", "Order", 0, "index"]]
+    ["OUTPUT", "Output", 50, "linear", -18, 18, "dB"],
+    ["SAFE", "Safe clip", 100, ["Off", "On"]],
+    ["EVEN", "Even", 100, ["Off", "On"]],
+    ["ORDER", "Order", 0, "index"]]
   if not (block == "drive")
     fields[len(fields) - 2][2] = 0
   end
   let matrix = len(fields)
   fields = fields + M.routes() + [["CHANNEL", "Channel", 0, ["Stereo", "Left", "Right", "Mid", "Side"]]]
   if block == "beat" or block == "pitch" or block == "modulation" or block == "space" or block == "eq" or block == "delay"
-    fields[matrix-3][2] = 0
+    fields[matrix - 3][2] = 0
   end
   if block == "beat"
     for i in 1..33
-      push(fields,[f"SEAM{i}", "Seam",50,"linear",-50,50,"%"])
+      push(fields, [f"SEAM{i}", "Seam", 50, "linear", -50, 50, "%"])
     end
     for i in 1..8
-      push(fields,[f"STEPS{i}", "Steps",100,"linear",1,16,""])
+      push(fields, [f"STEPS{i}", "Steps", 100, "linear", 1, 16, ""])
     end
   end
   if block == "pitch"
     for i in 1..13
-      push(fields,[f"ALLOW{i}", "Note",100,["Off","On"]])
+      push(fields, [f"ALLOW{i}", "Note", 100, ["Off", "On"]])
     end
-    push(fields,["SELECTED","Selected note",50,"linear",12,112,""])
-    push(fields,["EXCEPTION","Tune this note",0,["Off","On"]])
-    push(fields,["CENTS","Correction",50,"linear",-100,100,"cent"])
-    push(fields,["AMOUNT","Strength",55,"linear",0,100,"%"])
+    push(fields, ["SELECTED", "Selected note", 50, "linear", 12, 112, ""])
+    push(fields, ["EXCEPTION", "Tune this note", 0, ["Off", "On"]])
+    push(fields, ["CENTS", "Correction", 50, "linear", -100, 100, "cent"])
+    push(fields, ["AMOUNT", "Strength", 55, "linear", 0, 100, "%"])
   end
   if block == "modulation"
-    push(fields,["LOCKSTEP","Sync",0,["Free","4 bars","2 bars","1 bar","1/2","1/4","1/8","1/16","1/32"]])
+    push(fields, ["LOCKSTEP", "Sync", 0, ["Free", "4 bars", "2 bars", "1 bar", "1/2", "1/4", "1/8", "1/16", "1/32"]])
   end
   if block == "delay"
-    fields = fields + [["REPEAT", "Feedback tap", 0, ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P"]],
-                       ["GRAINSIZE", "Grain size", 50, "exp", 10, 200, "ms"],
-                       ["DENSITY", "Density", 50, "linear", 0.5, 4, "x"],
-                       ["SCATTER", "Scatter", 30, "linear", 0, 100, "%"]]
+    fields = fields + [["REPEAT", "Feedback tap", 0, ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P"]],
+      ["GRAINSIZE", "Grain size", 50, "exp", 10, 200, "ms"],
+      ["DENSITY", "Density", 50, "linear", 0.5, 4, "x"],
+      ["SCATTER", "Scatter", 30, "linear", 0, 100, "%"]]
     # Append after the existing fields so saved automation keeps its addresses.
     for n in 1..17
       push(fields, [f"TAPCOLOUR{n}", "Tap color", 0, fields[5][3]])
     end
   end
   if block == "dynamics"
-    fields[matrix-3][2] = 0
-    fields = fields + [["CEILING", "Wet ceiling", 0, ["Off","On"]],
-                       ["TOPDB", "Ceiling", 90, "linear", -12, 0, "dB"]]
+    fields[matrix - 3][2] = 0
+    fields = fields + [["CEILING", "Wet ceiling", 0, ["Off", "On"]],
+      ["TOPDB", "Ceiling", 90, "linear", -12, 0, "dB"]]
   end
   if block == "drive"
     fields = fields + [["RETURN", "Return", 0, "linear", 0, 95, "%"],
-                       ["TUNE", "Tune", 78, "exp", 1, 1000, "Hz"],
-                       ["POLARITY", "Polarity", 0, ["Normal", "Inverted"]]]
+      ["TUNE", "Tune", 78, "exp", 1, 1000, "Hz"],
+      ["POLARITY", "Polarity", 0, ["Normal", "Inverted"]]]
   end
   if not (len(fields) <= 229)
     fail "Check len(fields) <= 229"

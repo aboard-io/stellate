@@ -12,12 +12,12 @@
 let data = {
   name: "FUGUE 20 IN A MINOR", bpm: 72, key: 9, prog: {text: "Am Bm Am7 Em Em C B Bm E7 Am E7 Am", bars: 2},
   buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
-      50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
-      47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
-      0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
-      42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
-      100, 88.37209, 16, 75, 0, 0
-    ], mix: 100}]}],
+    50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
+    47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
+    0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
+    42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
+    100, 88.37209, 16, 75, 0, 0
+  ], mix: 100}]}],
   id: "score-bach-wtc1-fugue-20", meter: {"num": 4, den: 4},
   play: {
     amount: 50,
@@ -197,17 +197,17 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 8}, # BARS 1-8
-  {scene: "s2", bars: 8}, # BARS 9-16
-  {scene: "s3", bars: 8}, # BARS 17-24
-  {scene: "s4", bars: 8}, # BARS 25-32
-  {scene: "s5", bars: 8}, # BARS 33-40
-  {scene: "s6", bars: 8}, # BARS 41-48
-  {scene: "s7", bars: 8}, # BARS 49-56
-  {scene: "s8", bars: 8}, # BARS 57-64
-  {scene: "s9", bars: 8}, # BARS 65-72
-  {scene: "s10", bars: 8}, # BARS 73-80
-  {scene: "s11", bars: 8}, # BARS 81-87
+  {scene: "s1", bars: 8},  # BARS 1-8
+  {scene: "s2", bars: 8},  # BARS 9-16
+  {scene: "s3", bars: 8},  # BARS 17-24
+  {scene: "s4", bars: 8},  # BARS 25-32
+  {scene: "s5", bars: 8},  # BARS 33-40
+  {scene: "s6", bars: 8},  # BARS 41-48
+  {scene: "s7", bars: 8},  # BARS 49-56
+  {scene: "s8", bars: 8},  # BARS 57-64
+  {scene: "s9", bars: 8},  # BARS 65-72
+  {scene: "s10", bars: 8},  # BARS 73-80
+  {scene: "s11", bars: 8},  # BARS 81-87
 ]
 
 # ---- 1 RIGHT HAND

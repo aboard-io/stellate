@@ -118,12 +118,12 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 4}, # LIGHTS
-  {scene: "s2", bars: 8}, # START
-  {scene: "s3", bars: 8}, # WORK
-  {scene: "s4", bars: 8}, # THE PRESS
-  {scene: "s5", bars: 8}, # ALL OF IT
-  {scene: "s1", bars: 4}, # LIGHTS
+  {scene: "s1", bars: 4},  # LIGHTS
+  {scene: "s2", bars: 8},  # START
+  {scene: "s3", bars: 8},  # WORK
+  {scene: "s4", bars: 8},  # THE PRESS
+  {scene: "s5", bars: 8},  # ALL OF IT
+  {scene: "s1", bars: 4},  # LIGHTS
 ]
 
 # ---- 1 GEARS

@@ -15,27 +15,27 @@ let instrument_spec = {
   controls: [
     # Mallets
     {key: "mallet", min: 0, max: 127, def: 64, icon: "hammer", hue: "grit",
-     label: "fitted-lab-mallet", low: "fitted-lab-mallet-low", high: "fitted-lab-mallet-high"},
+      label: "fitted-lab-mallet", low: "fitted-lab-mallet-low", high: "fitted-lab-mallet-high"},
     {key: "strike", min: 0, max: 127, def: 64, icon: "x", hue: "tone",
-     label: "fitted-lab-strike", low: "fitted-lab-strike-low", high: "fitted-lab-strike-high"},
+      label: "fitted-lab-strike", low: "fitted-lab-strike-low", high: "fitted-lab-strike-high"},
 
     # Resonance
     {key: "tube", min: 0, max: 127, def: 64, icon: "room", hue: "space",
-     label: "fitted-lab-tube", low: "fitted-lab-tube-low", high: "fitted-lab-tube-high"},
+      label: "fitted-lab-tube", low: "fitted-lab-tube-low", high: "fitted-lab-tube-high"},
     {key: "decay", min: 0, max: 100, def: 50, icon: "decay", hue: "time",
-     label: "fitted-lab-decay", low: "fitted-lab-decay-low", high: "fitted-lab-decay-high"},
+      label: "fitted-lab-decay", low: "fitted-lab-decay-low", high: "fitted-lab-decay-high"},
 
     # Impact and level
     {key: "noise", min: 0, max: 100, def: 50, icon: "snap", hue: "grit",
-     label: "fitted-lab-noise-frame", low: "fitted-lab-noise-frame-low", high: "fitted-lab-noise-frame-high"},
+      label: "fitted-lab-noise-frame", low: "fitted-lab-noise-frame-low", high: "fitted-lab-noise-frame-high"},
     {key: "level", min: 0, max: 127, def: 90, icon: "level", hue: "level",
-     label: "fitted-lab-level", low: "fitted-lab-level-low", high: "fitted-lab-level-high"},
+      label: "fitted-lab-level", low: "fitted-lab-level-low", high: "fitted-lab-level-high"},
 
     # Touch and tuning
     {key: "expression", min: 0, max: 100, def: 50, icon: "person", hue: "voice",
-     label: "fitted-lab-expression", low: "fitted-lab-expression-low", high: "fitted-lab-expression-high"},
+      label: "fitted-lab-expression", low: "fitted-lab-expression-low", high: "fitted-lab-expression-high"},
     {key: "tuning", min: -50, max: 50, def: 0, icon: "fork", hue: "pitch",
-     label: "fitted-lab-tuning", low: "fitted-lab-tuning-low", high: "fitted-lab-tuning-high"}
+      label: "fitted-lab-tuning", low: "fitted-lab-tuning-low", high: "fitted-lab-tuning-high"}
   ]
 }
 

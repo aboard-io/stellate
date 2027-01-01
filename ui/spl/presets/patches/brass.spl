@@ -69,9 +69,9 @@ push(presets, entry({
   cat: "Brass",
   group: "Trumpet",
   home: 64,
-  tags: ["legato","breath","mute"],
+  tags: ["legato", "breath", "mute"],
   about: "A stemless mute gives the trumpet a thin buzz.",
-  flat: {"vel":"the model takes velocity itself: the breath at the attack and the tongue's accent","env":"the model brightens itself as the breath grows and the wave steepens"},
+  flat: {"vel": "the model takes velocity itself: the breath at the attack and the tongue's accent", "env": "the model brightens itself as the breath grows and the wave steepens"},
   patch: model_voice("muted-trumpet"),
 }))
 
@@ -184,9 +184,9 @@ push(presets, entry({
   name: "Brass section, model",
   cat: "Brass",
   group: "Section",
-  tags: ["legato","breath"],
+  tags: ["legato", "breath"],
   about: "Four trumpets and three trombones on one line, never quite agreeing.",
-  flat: {"vel":"the model takes velocity itself: the breath at the attack and the tongue's accent","env":"the model brightens itself as the breath grows and the wave steepens"},
+  flat: {"vel": "the model takes velocity itself: the breath at the attack and the tongue's accent", "env": "the model brightens itself as the breath grows and the wave steepens"},
   patch: model_voice("brass-section"),
 }))
 

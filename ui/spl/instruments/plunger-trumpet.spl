@@ -15,27 +15,27 @@ let instrument_spec = {
   controls: [
     # Breath and lips
     {key: "breath", min: 0, max: 127, def: 106, icon: "breath", hue: "voice",
-     label: "fitted-lab-breath", low: "fitted-lab-breath-low", high: "fitted-lab-breath-high"},
+      label: "fitted-lab-breath", low: "fitted-lab-breath-low", high: "fitted-lab-breath-high"},
     {key: "lip", min: 0, max: 127, def: 64, icon: "mouth", hue: "pitch",
-     label: "fitted-lab-lip", low: "fitted-lab-lip-low", high: "fitted-lab-lip-high"},
+      label: "fitted-lab-lip", low: "fitted-lab-lip-low", high: "fitted-lab-lip-high"},
 
     # Articulation
     {key: "tongue", min: 0, max: 100, def: 60, icon: "attack", hue: "grit",
-     label: "fitted-lab-tongue", low: "fitted-lab-tongue-low", high: "fitted-lab-tongue-high"},
+      label: "fitted-lab-tongue", low: "fitted-lab-tongue-low", high: "fitted-lab-tongue-high"},
     {key: "flutter", min: 0, max: 100, def: 0, icon: "wave", hue: "move",
-     label: "fitted-lab-flutter", low: "fitted-lab-flutter-low", high: "fitted-lab-flutter-high"},
+      label: "fitted-lab-flutter", low: "fitted-lab-flutter-low", high: "fitted-lab-flutter-high"},
 
     # Valves and mute
     {key: "valve", min: 0, max: 127, def: 0, icon: "touch", hue: "tone",
-     label: "fitted-lab-valve", low: "fitted-lab-valve-low", high: "fitted-lab-valve-high"},
+      label: "fitted-lab-valve", low: "fitted-lab-valve-low", high: "fitted-lab-valve-high"},
     {key: "mute", min: 0, max: 100, def: 100, icon: "damp", hue: "tone",
-     label: "fitted-lab-mute", low: "fitted-lab-mute-low", high: "fitted-lab-mute-high"},
+      label: "fitted-lab-mute", low: "fitted-lab-mute-low", high: "fitted-lab-mute-high"},
 
     # Tone and section
     {key: "brass", min: 0, max: 100, def: 44, icon: "bright", hue: "grit",
-     label: "fitted-lab-brass", low: "fitted-lab-brass-low", high: "fitted-lab-brass-high"},
+      label: "fitted-lab-brass", low: "fitted-lab-brass-low", high: "fitted-lab-brass-high"},
     {key: "players", min: 0, max: 100, def: 0, icon: "people", hue: "voice",
-     label: "fitted-lab-players", low: "fitted-lab-players-low", high: "fitted-lab-players-high"}
+      label: "fitted-lab-players", low: "fitted-lab-players-low", high: "fitted-lab-players-high"}
   ]
 }
 

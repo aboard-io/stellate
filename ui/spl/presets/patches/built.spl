@@ -78,7 +78,7 @@ push(presets, built("Reed flute, built", {
 push(presets, entry({
   name: "Kettle drum, built",
   cat: "Drums",
-  flat: {"vel":"the instrument takes velocity itself: how hard it is struck or blown","env":"the instrument rings and dies away as it is built to","wheel":"the instrument's controls are its knobs, a route of your own plays one"},
+  flat: {"vel": "the instrument takes velocity itself: how hard it is struck or blown", "env": "the instrument rings and dies away as it is built to", "wheel": "the instrument's controls are its knobs, a route of your own plays one"},
   note: "a mallet on a tuned drumhead",
   group: "Tuned drum",
   tags: ["mallet"],

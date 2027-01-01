@@ -15,27 +15,27 @@ let instrument_spec = {
   controls: [
     # Tone
     {key: "cutoff", min: 0, max: 127, def: 110, icon: "bright", hue: "tone",
-     label: "family-lab-cutoff", low: "family-lab-cutoff-low", high: "family-lab-cutoff-high"},
+      label: "family-lab-cutoff", low: "family-lab-cutoff-low", high: "family-lab-cutoff-high"},
     {key: "resonance", min: 0, max: 127, def: 10, icon: "edge", hue: "tone",
-     label: "family-lab-resonance", low: "family-lab-resonance-low", high: "family-lab-resonance-high"},
+      label: "family-lab-resonance", low: "family-lab-resonance-low", high: "family-lab-resonance-high"},
 
     # Playback
     {key: "start", min: 0, max: 100, def: 0, icon: "clock", hue: "time",
-     label: "family-lab-start", low: "family-lab-start-low", high: "family-lab-start-high"},
+      label: "family-lab-start", low: "family-lab-start-low", high: "family-lab-start-high"},
     {key: "age", min: 0, max: 127, def: 0, icon: "grit", hue: "grit",
-     label: "family-lab-age", low: "family-lab-age-low", high: "family-lab-age-high"},
+      label: "family-lab-age", low: "family-lab-age-low", high: "family-lab-age-high"},
 
     # Envelope
     {key: "attack", min: 0, max: 100, def: 4, icon: "attack", hue: "time",
-     label: "family-lab-attack", low: "family-lab-attack-low", high: "family-lab-attack-high"},
+      label: "family-lab-attack", low: "family-lab-attack-low", high: "family-lab-attack-high"},
     {key: "release", min: 0, max: 100, def: 38, icon: "release", hue: "time",
-     label: "family-lab-release", low: "family-lab-release-low", high: "family-lab-release-high"},
+      label: "family-lab-release", low: "family-lab-release-low", high: "family-lab-release-high"},
 
     # Output
     {key: "level", min: 0, max: 100, def: 90, icon: "level", hue: "level",
-     label: "family-lab-level", low: "family-lab-level-low", high: "family-lab-level-high"},
+      label: "family-lab-level", low: "family-lab-level-low", high: "family-lab-level-high"},
     {key: "tune", min: -50, max: 50, def: 0, icon: "fork", hue: "pitch",
-     label: "family-lab-tune", low: "family-lab-tune-low", high: "family-lab-tune-high"}
+      label: "family-lab-tune", low: "family-lab-tune-low", high: "family-lab-tune-high"}
   ]
 }
 

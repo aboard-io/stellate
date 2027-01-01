@@ -31,7 +31,7 @@ def solo(number, name, key, about)
     more = {}
   end
   return patch({
-    name: name + ", sung", cat: "Voice", group: "Solo voice", home: key, tags: ["lyrics", "legato"],
+    name: f"{name}, sung", cat: "Voice", group: "Solo voice", home: key, tags: ["lyrics", "legato"],
     about: about,
     patch: {
       filter: 0, cut: 127, width: 70, speech: {vib: 0},

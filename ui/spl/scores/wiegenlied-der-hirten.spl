@@ -14,12 +14,12 @@
 let data = {
   name: "THE SHEPHERDS' LULLABY", bpm: 87, key: 7, scale: "MAJOR", prog: {text: "G G G G G C/D G D", bars: 1},
   buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
-      50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
-      47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
-      0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
-      42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
-      100, 88.37209, 16, 75, 0, 0
-    ], mix: 100}]}],
+    50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
+    47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
+    0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
+    42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
+    100, 88.37209, 16, 75, 0, 0
+  ], mix: 100}]}],
   id: "score-wiegenlied-der-hirten", meter: {"num": 6, den: 8},
   play: {
     amount: 50, phrases: [0, 26, 48, 59, 96, 106, 144, 144], tune: [[0, 0]],
@@ -61,8 +61,8 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 6}, # BARS 1-8
-  {scene: "s2", bars: 4}, # BARS 9-12
+  {scene: "s1", bars: 6},  # BARS 1-8
+  {scene: "s2", bars: 4},  # BARS 9-12
 ]
 
 # ---- 1 SOPRANO

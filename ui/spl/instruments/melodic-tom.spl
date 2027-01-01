@@ -15,27 +15,27 @@ let instrument_spec = {
   controls: [
     # Drumhead
     {key: "strike", min: 0, max: 127, def: 72, icon: "hammer", hue: "grit",
-     label: "fitted-lab-strike-tom", low: "fitted-lab-strike-tom-low", high: "fitted-lab-strike-tom-high"},
+      label: "fitted-lab-strike-tom", low: "fitted-lab-strike-tom-low", high: "fitted-lab-strike-tom-high"},
     {key: "pressure", min: 0, max: 127, def: 0, icon: "touch", hue: "pitch",
-     label: "fitted-lab-pressure-tom", low: "fitted-lab-pressure-tom-low", high: "fitted-lab-pressure-tom-high"},
+      label: "fitted-lab-pressure-tom", low: "fitted-lab-pressure-tom-low", high: "fitted-lab-pressure-tom-high"},
 
     # Roll and touch
     {key: "roll", min: 0, max: 100, def: 0, icon: "dots", hue: "time",
-     label: "fitted-lab-roll", low: "fitted-lab-roll-low", high: "fitted-lab-roll-high"},
+      label: "fitted-lab-roll", low: "fitted-lab-roll-low", high: "fitted-lab-roll-high"},
     {key: "velocity", min: 0, max: 100, def: 0, icon: "touch", hue: "level",
-     label: "fitted-lab-velocity", low: "fitted-lab-velocity-low", high: "fitted-lab-velocity-high"},
+      label: "fitted-lab-velocity", low: "fitted-lab-velocity-low", high: "fitted-lab-velocity-high"},
 
     # Touch and tuning
     {key: "expression", min: 0, max: 100, def: 50, icon: "person", hue: "voice",
-     label: "fitted-lab-expression", low: "fitted-lab-expression-low", high: "fitted-lab-expression-high"},
+      label: "fitted-lab-expression", low: "fitted-lab-expression-low", high: "fitted-lab-expression-high"},
     {key: "tuning", min: -50, max: 50, def: 0, icon: "fork", hue: "pitch",
-     label: "fitted-lab-tuning", low: "fitted-lab-tuning-low", high: "fitted-lab-tuning-high"},
+      label: "fitted-lab-tuning", low: "fitted-lab-tuning-low", high: "fitted-lab-tuning-high"},
 
     # Output
     {key: "level", min: 0, max: 127, def: 90, icon: "level", hue: "level",
-     label: "fitted-lab-level", low: "fitted-lab-level-low", high: "fitted-lab-level-high"},
+      label: "fitted-lab-level", low: "fitted-lab-level-low", high: "fitted-lab-level-high"},
     {key: "pan", min: -64, max: 64, def: 0, icon: "sides", hue: "space",
-     label: "fitted-lab-pan", low: "fitted-lab-pan-low", high: "fitted-lab-pan-high"}
+      label: "fitted-lab-pan", low: "fitted-lab-pan-low", high: "fitted-lab-pan-high"}
   ]
 }
 

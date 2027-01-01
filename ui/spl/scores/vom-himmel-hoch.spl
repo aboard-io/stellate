@@ -15,12 +15,12 @@ let data = {
   name: "FROM HEAVEN ABOVE", bpm: 72, key: 2, scale: "MAJOR",
   prog: {text: "D A7 B C# D G C# D Gmaj7 A Dmaj7 B7 Em B Bm G C#7 A A7 Bm A D C#7 F#m", bars: 1},
   buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
-      50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
-      47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
-      0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
-      42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
-      100, 88.37209, 16, 75, 0, 0
-    ], mix: 100}]}],
+    50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
+    47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
+    0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
+    42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
+    100, 88.37209, 16, 75, 0, 0
+  ], mix: 100}]}],
   id: "score-vom-himmel-hoch", meter: {"num": 4, den: 4},
   play: {
     amount: 50, phrases: [0, 28, 64, 84, 128, 128], tune: [[0, 0]],
@@ -69,8 +69,8 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 7}, # BARS 1-7
-  {scene: "s2", bars: 2}, # BARS 8
+  {scene: "s1", bars: 7},  # BARS 1-7
+  {scene: "s2", bars: 2},  # BARS 8
 ]
 
 # ---- 1 SOPRANO

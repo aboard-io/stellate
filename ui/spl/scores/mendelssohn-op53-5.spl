@@ -12,12 +12,12 @@
 let data = {
   name: "FOLK SONG OP. 53", bpm: 128, key: 9, prog: {text: "C Am Dm Bm Am Dm B Am Dm Am Dm Am", bars: 1},
   buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
-      50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
-      47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
-      0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
-      42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
-      100, 88.37209, 16, 75, 0, 0
-    ], mix: 100}]}],
+    50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
+    47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
+    0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
+    42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
+    100, 88.37209, 16, 75, 0, 0
+  ], mix: 100}]}],
   id: "score-mendelssohn-op53-5", meter: {"num": 4, den: 4},
   play: {
     amount: 50,
@@ -196,17 +196,17 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 8}, # BARS 0-7
-  {scene: "s2", bars: 8}, # BARS 8-15
-  {scene: "s3", bars: 8}, # BARS 16-23
-  {scene: "s4", bars: 8}, # BARS 24-31
-  {scene: "s5", bars: 8}, # BARS 32-39
-  {scene: "s6", bars: 8}, # BARS 40-47
-  {scene: "s7", bars: 8}, # BARS 48-55
-  {scene: "s8", bars: 8}, # BARS 56-63
-  {scene: "s9", bars: 8}, # BARS 64-71
-  {scene: "s10", bars: 8}, # BARS 72-79
-  {scene: "s11", bars: 5}, # BARS 80-83
+  {scene: "s1", bars: 8},  # BARS 0-7
+  {scene: "s2", bars: 8},  # BARS 8-15
+  {scene: "s3", bars: 8},  # BARS 16-23
+  {scene: "s4", bars: 8},  # BARS 24-31
+  {scene: "s5", bars: 8},  # BARS 32-39
+  {scene: "s6", bars: 8},  # BARS 40-47
+  {scene: "s7", bars: 8},  # BARS 48-55
+  {scene: "s8", bars: 8},  # BARS 56-63
+  {scene: "s9", bars: 8},  # BARS 64-71
+  {scene: "s10", bars: 8},  # BARS 72-79
+  {scene: "s11", bars: 5},  # BARS 80-83
 ]
 
 # ---- 1 RIGHT HAND
