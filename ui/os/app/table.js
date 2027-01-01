@@ -184,6 +184,8 @@ function aimAt(f) {
 // ======================================================================= the commands
 const curSet = () => sets()[clamp(T.set, 0, sets().length - 1)];
 const playsSet = () => { const op = curOp(); return isTableOp(op) && op.table === curSet().name; };
+/** why the operator in front cannot play a table @param {CommandCtx} c */
+const morphNo = c => !curOp() ? 'This sound has no operators' : window.S88App.songRefuses(c, [O.set(opPath(), asTable())]);
 const canTable = (/** @type {CommandCtx} */ c) => !!curOp() && (playsSet() || !window.S88Schema || !window.S88Schema.checkOp(c.s, O.set(opPath(), asTable())).length);
 // HIG 11: a command that needs a TABLE operator on this set makes it one, in its own undo step (what PLAY ON THE
 // OPERATOR does), and does not send the person to SOUND for it. The operator as it would be, with what the command sets:
@@ -302,10 +304,10 @@ C.defs('table', [
   { id: 'cube.aim', whyNot: 'Choose a wave to aim at', args: { off: 'bool?' }, label: 'Aim', icon: 'bullseye16', on: () => !!T.aim, when: (c, a) => !a.off || T.aim, tip: () => T.aim ? 'Click frames to add them to the path. Click here when done' : 'Set the automorph path by clicking frames', gen: () => ({}),
     run: (c, a) => { const m = morphOf(); T.aim = a.off ? false : !T.aim; T.fresh = T.aim && !(m && m.on && m.stages.length); if (!T.aim) Host.say('Path set'); } },
   { id: 'cube.aimAt', whyNot: 'Choose a wave in this cube', args: { f: 'int' }, label: 'Morph to a frame', icon: 'bullseye', when: (c, a) => canTable(c) && a.f >= 0 && a.f < curSet().frames.length, tip: 'Morph to a frame', gen: fArgs, run: (c, a) => { aimAt(a.f); } },
-  { id: 'morph.on', args: {}, when: c => canTable(c), label: 'AUTOMORPH ON', icon: 'power', on: () => isAuto(morphOf()), tip: 'Automorph on or off. It restarts on each note. On, it is the operator\'s MORPH', gen: () => ({}),
+  { id: 'morph.on', whyNot: c => morphNo(c), args: {}, when: c => canTable(c), label: 'AUTOMORPH ON', icon: 'power', on: () => isAuto(morphOf()), tip: 'Automorph on or off. It restarts on each note. On, it is the operator\'s MORPH', gen: () => ({}),
     run: () => { const m = morphOf(); if (!m) return [O.set(opPath(), asTable({ morph: /** @type {any} */ (Object.assign(D.newMorph(), curOp().morph || {}, { on: 1, mode: 'AUTO' })) }))]; // (no TABLE operator: this one, on this set)
       return isAuto(m) ? [O.set(morphPath().concat('on'), 0)] : [O.set(morphPath().concat('on'), 1), O.set(morphPath().concat('mode'), 'AUTO')]; } },
-  { id: 'morph.loop', args: { value: 'int' }, label: 'AT THE END', noIcon: 'a choice', when: () => !!morphOf(), tip: 'What the automorph does at the end of the path', gen: (c, r) => ({ value: rnd(r, 3) }), run: (c, a) => [O.set(morphPath().concat('loop'), clamp(a.value | 0, 0, 2))] },
+  { id: 'morph.loop', whyNot: () => isTableOp(curOp()) ? 'This wave cube has no path' : 'Choose a TABLE operator', args: { value: 'int' }, label: 'AT THE END', noIcon: 'a choice', when: () => !!morphOf(), tip: 'What the automorph does at the end of the path', gen: (c, r) => ({ value: rnd(r, 3) }), run: (c, a) => [O.set(morphPath().concat('loop'), clamp(a.value | 0, 0, 2))] },
   { id: 'morph.time', args: { k: 'int', sync: 'int?', time: 'int?' }, label: 'A LEG\'S TIME', noIcon: 'a field', when: (c, a) => !!morphOf() && !!morphNow().stages[a.k], tip: 'Leg time', gen: (c, r) => { const x = legArgs(c, r); return x ? Object.assign(x, r() < 0.5 ? { time: 10 + rnd(r, 4000) } : { sync: 1 + rnd(r, 12) }) : null; },
     run: (c, a) => a.sync != null ? [O.set(morphPath().concat('stages', a.k, 'sync'), clamp(a.sync | 0, 1, D.SYNCS.length - 1))] : [O.set(morphPath().concat('stages', a.k, 'time'), clamp(Math.round(a.time), 10, 20000))] },
   { id: 'morph.leg', args: { k: 'int', steps: 'int' }, label: 'DRAG A LEG', noIcon: 'a drag', when: (c, a) => !!morphOf() && !!morphNow().stages[a.k], tip: 'Change the leg\'s time', gen: (c, r) => { const x = legArgs(c, r); return x ? Object.assign(x, { steps: rnd(r, 7) - 3 }) : null; },
@@ -324,7 +326,7 @@ C.defs('table', [
     run: (c, a) => { const st = morphNow().stages[a.k], q = (/** @type {number} */ v) => clamp(Math.round(v), 0, 127), nx = { x: q(a.x), y: q(a.y), z: q(a.z) };
       if (st.x != null && st.x === nx.x && (st.y || 0) === nx.y && (st.z || 0) === nx.z) return [];
       const ns = /** @type {MorphStage} */ (Object.assign({}, st, nx)); delete ns.to; return [O.set(morphPath().concat('stages', a.k), ns)]; } },
-  { id: 'morph.from', args: { axis: 'int', value: 'int' }, label: 'WHERE IT STARTS', noIcon: 'a field', when: (c, a) => canTable(c) && isCube(dimsOf(curSet())) && a.axis >= 0 && a.axis < 3,
+  { id: 'morph.from', whyNot: c => morphNo(c) || 'This set has one axis. Choose a wave cube', args: { axis: 'int', value: 'int' }, label: 'WHERE IT STARTS', noIcon: 'a field', when: (c, a) => canTable(c) && isCube(dimsOf(curSet())) && a.axis >= 0 && a.axis < 3,
     tip: (c, a) => 'Where it starts along ' + axisName(curSet(), a.axis || 0), gen: (c, r) => isCube(dimsOf(curSet())) ? { axis: rnd(r, 3), value: rnd(r, 128) } : null, needs: () => isCube(dimsOf(curSet())) ? null : ['cube.reshape', { size: 2 }],
     run: (c, a) => { const own = playsSet() ? morphOf() : null, m = own || /** @type {MorphEdit} */ (asTable().morph), d = dimsOf(curSet()), p = fromXYZ(m, d), v = clamp(Math.round(a.value), 0, 127); if (own && typeof m.from === 'object' && p[a.axis] === v) return []; p[a.axis] = v;
       const from = { x: p[0], y: p[1], z: p[2] }; return own ? [O.set(morphPath().concat('from'), from)] : [O.set(opPath(), asTable({ morph: /** @type {any} */ (Object.assign(O.clone(m), { from })) }))]; } }, // (no TABLE operator on this cube: this one, made so)
@@ -333,7 +335,7 @@ C.defs('table', [
     run: (c, a) => { const P = opPath(), op = curOp(), out = [], x = clamp(Math.round(a.x), 0, 127), y = a.y == null || !isCube(dimsOf(curSet())) ? null : clamp(Math.round(a.y), 0, 127);
       if (!playsSet()) { Host.say('Operator ' + 'ABCD'[U.op] + ' plays ' + curSet().name); return [O.set(P, asTable(y == null ? { pos: x } : { pos: x, posY: y }))]; } // (it did not play this set: now it does, from here)
       if ((op.pos | 0) !== x) out.push(O.set(P.concat('pos'), x)); if (y != null && (op.posY | 0) !== y) out.push(O.set(P.concat('posY'), y)); return out; } },
-  { id: 'morph.clear', args: {}, label: 'CLEAR THE PATH', icon: 'init', when: () => !!morphOf() && morphNow().stages.length > 0, tip: 'Remove every leg', gen: () => ({}), run: () => [O.set(morphPath().concat('stages'), []), O.set(morphPath().concat('on'), 0)] },
+  { id: 'morph.clear', whyNot: () => morphOf() ? 'The path has no points' : isTableOp(curOp()) ? 'This wave cube has no path' : 'Choose a TABLE operator', args: {}, label: 'CLEAR THE PATH', icon: 'init', when: () => !!morphOf() && morphNow().stages.length > 0, tip: 'Remove every leg', gen: () => ({}), run: () => [O.set(morphPath().concat('stages'), []), O.set(morphPath().concat('on'), 0)] },
 ]);
 // after the ops land: the page's own selection follows (the new set); an edit in place synced first is not them
 /** @type {(() => void) | null} */

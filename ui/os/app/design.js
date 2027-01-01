@@ -465,6 +465,7 @@ A.builtIssue = d => {
   if (JSON.stringify(d).length > 20000) return 'The instrument is too long to keep in the song';
   return '';
 };
+const progNo = 'No effect design is open';
 C.defs('design', [
   { id: 'design.tool', args: { value: 'int' }, label: 'TOOL', noIcon: 'a choice', tip: (c, a) => a.value != null && TOOLS[a.value] ? D_(TOOLS[a.value]) : 'Design tool',
     get: () => U.design.tool, opts: () => TOOLS.map(t => ({ label: t.name, tip: D_(t) })), gen: (c, r) => ({ value: rnd(r, TOOLS.length) }),
@@ -535,7 +536,7 @@ C.defs('design', [
       const k = clamp(i, 0, MACHINE.length - 1); return addDesign(c, machineEntry(k), MACHINE[k].name);
     } },
   // (a block's script: the SPL a design was written as, kept on it as its SPL view; any edit of the design drops it)
-  { id: 'design.source', args: { value: 'str' }, label: 'SOURCE', noIcon: 'internal', when: okProg, tip: 'Keep its SPL', gen: c => ({ value: A.designText(A.designProg(c.s)) }),
+  { id: 'design.source', whyNot: progNo, args: { value: 'str' }, label: 'SOURCE', noIcon: 'internal', when: okProg, tip: 'Keep its SPL', gen: c => ({ value: A.designText(A.designProg(c.s)) }),
     run: (c, a) => [O.set(['micro', U.design.prog, 'spl'], String(a.value).slice(0, 20000))] },
   // (spec 74) an insert effect written in SPL (an `effect` block, os/core/spl-effect.js) put in the song's designs as its
   // program: hand-written microcode, no patch, the block kept as its SPL view; checked as the engine checks it
@@ -545,9 +546,9 @@ C.defs('design', [
     run: (c, a) => {
       const e = effectEntry(a.prog, MC.verify(a.prog).cost);
       return addDesign(c, e, e.name); } },
-  { id: 'design.rename', args: { about: 'str?' }, label: 'RENAME', icon: 'rename', when: okProg, tip: 'Rename', prompt: { title: 'RENAME', text: 'Name:', value: c => (A.designProg(c.s) || { name: '' }).name || 'DESIGN', max: 24 },
+  { id: 'design.rename', whyNot: progNo, args: { about: 'str?' }, label: 'RENAME', icon: 'rename', when: okProg, tip: 'Rename', prompt: { title: 'RENAME', text: 'Name:', value: c => (A.designProg(c.s) || { name: '' }).name || 'DESIGN', max: 24 },
     gen: () => ({ value: 'FX ' + Math.floor(Math.random() * 100) }), run: (c, a) => [O.set(['micro', U.design.prog, 'name'], String(a.value).toUpperCase().slice(0, 24).trimEnd())].concat(a.about != null ? [O.set(['micro', U.design.prog, 'about'], String(a.about).toUpperCase().slice(0, 160))] : []) }, // (about: what it is, in a line; a script's, ui/spl/libraries/mangles.spl)
-  { id: 'design.remove', args: {}, label: 'DELETE', icon: 'trash', when: okProg, tip: 'Delete design', gen: () => ({}),
+  { id: 'design.remove', whyNot: progNo, args: {}, label: 'DELETE', icon: 'trash', when: okProg, tip: 'Delete design', gen: () => ({}),
     run: c => {
       const i = U.design.prog, list = progs(c.s).filter((_, k) => k !== i);
       const ops = A.removeDesignOps(c.s, i);
@@ -604,7 +605,7 @@ C.defs('design', [
     run: (c, a) => { const f = String(a.value || '').trim().slice(0, 200); if (!f) return; const ok = window.S88Micro.formula(f);
       if (ok.error && !c.voiceGraph) Host.say(ok.error.charAt(0) + ok.error.slice(1).toLowerCase());
       return editGraph(c, g => { const n = nodeOf(g, a.id); if (n) /** @type {any} */ (n).f = f; }); } },
-  { id: 'design.param', args: { id: 'str', name: 'str', value: 'num' }, label: 'SETTING', noIcon: 'a number', when: (c, a) => okNode(c, a) && !!(NT(c)[(nodeOf(patchOf(c), a.id) || { type: '' }).type] || { params: [] }).params.find(q => q[0] === a.name),
+  { id: 'design.param', whyNot: (c, a) => okNode(c, a) ? 'This part has no setting called ' + a.name : 'No part called ' + a.id + ' in this design', args: { id: 'str', name: 'str', value: 'num' }, label: 'SETTING', noIcon: 'a number', when: (c, a) => okNode(c, a) && !!(NT(c)[(nodeOf(patchOf(c), a.id) || { type: '' }).type] || { params: [] }).params.find(q => q[0] === a.name),
     tip: (c, a) => a.id + ' ' + a.name,
     get: (c, a) => { const n = nodeOf(patchOf(c), a.id), q = n && NT(c)[n.type].params.find(x => x[0] === a.name); return n && n.p && n.p[a.name] != null ? n.p[a.name] : q ? q[1] : 0; },
     gen: (c, r) => { const n = someNode(c, r, m => NT(c)[m.type].params.length > 0); if (!n) return null; const qs = NT(c)[n.type].params, q = qs[rnd(r, qs.length)]; return { id: n.id, name: q[0], value: q[2] + r() * (q[3] - q[2]) }; },
@@ -937,7 +938,7 @@ C.defs('global', [
     gen: (c, r) => { const ls = rackGraph()?.looks || []; return ls.length ? { value: ls[rnd(r, ls.length)].name } : null; },
     run: (c, a) => editGraph(c, g => { g.look = String(a.value).toUpperCase(); }) },
   // the text edited (SPL view): kept as typed until APPLY makes the design from it
-  { id: 'design.textDraft', args: { value: 'str' }, label: 'SPL', noIcon: 'typed', tip: 'The design as SPL', when: okText, gen: c => ({ value: A.designText(A.designProg(c.s)) }),
+  { id: 'design.textDraft', whyNot: 'No sound or effect design is open', args: { value: 'str' }, label: 'SPL', noIcon: 'typed', tip: 'The design as SPL', when: okText, gen: c => ({ value: A.designText(A.designProg(c.s)) }),
     run: (c, a) => { A.designBuffer(A.designProg(c.s)); U.design.text = String(a.value).slice(0, 20000); } },
   { id: 'design.text', args: { value: 'str?', only: 'bool?' }, label: 'APPLY', icon: 'check', when: okText, whyNot: c => okProg(c) ? NO_PATCH : 'No design', tip: 'Make the design from the text',
     gen: c => ({ value: A.designText(A.designProg(c.s)) }),

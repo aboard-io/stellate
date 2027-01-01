@@ -142,7 +142,7 @@ C.defs('chip', [
     run: (c, a) => { const v = /** @type {number[]} */ (valuesOf(a.v)), mode = clamp(a.mode | 0, 0, a.mac < 2 ? 1 : 0), [lo, hi] = RANGE(a.mac, mode), n = v.length;
       const pt = (/** @type {any} */ x) => Number.isInteger(x) && x >= 0 && x < n ? x : -1;
       return [O.set(CP(c, MACS[a.mac]), mac(v.map(x => clamp(x, lo, hi)), pt(a.loop), pt(a.rel), mode))]; } },
-  { id: 'chip.clear', args: { mac: 'int' }, label: 'CLEAR THE MACRO', short: 'CLEAR', icon: 'init', when: (c, a) => hasChip(c) && okMac(a) && macOf(c, a.mac).v.length > 0, needs: c => hasChip(c) ? ['chip.tick', { mac: U.chip.mac | 0, d: 1 }] : needChip(),
+  { id: 'chip.clear', whyNot: (c, a) => !hasChip(c) ? 'This sound has no chip' : okMac(a) ? 'This macro is empty' : 'The macros are 0 to ' + (MACS.length - 1), args: { mac: 'int' }, label: 'CLEAR THE MACRO', short: 'CLEAR', icon: 'init', when: (c, a) => hasChip(c) && okMac(a) && macOf(c, a.mac).v.length > 0, needs: c => hasChip(c) ? ['chip.tick', { mac: U.chip.mac | 0, d: 1 }] : needChip(),
     tip: (c, a) => a.mac >= 5 ? 'Clear the cube\'s path: CUBE, CUBE Y and CUBE Z' : 'Clear ' + MNAME[clamp(a.mac | 0, 0, MACS.length - 1)] + ': no ticks', gen: (c, r) => ({ mac: rnd(r, MACS.length) }),
     run: (c, a) => (a.mac >= 5 ? CUBE : [a.mac]).map(q => O.set(CP(c, MACS[q]), mac())) },
   // the cube registers as one path (docs/HIG.md 13): tick i is the place [CUBE, CUBE Y, CUBE Z]; a place set, added or

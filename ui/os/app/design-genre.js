@@ -967,7 +967,7 @@ C.defs('design', [
     gen: (c, r) => { const g = draft(), n = g ? secsOf(g).length : 0; return n ? { i: rnd(r, n), value: rnd(r, SEC_KEEP.length) } : null; },
     run: (c, a) => edit(g => { secsOf(g)[a.i | 0].keep = SEC_KEEP[clamp(a.value | 0, 0, SEC_KEEP.length - 1)]; }) },
   // (what a theme plays in a section: 0 ANY, 1 THE THEME, k + 1 its variation k)
-  { id: 'design.genre.mute', args: { seat: 'str' }, label: 'MUTE PLAYER', noIcon: 'a player',
+  { id: 'design.genre.mute', whyNot: () => { const g = draft(); return g ? 'The players are ' + playersOf(g).join(', ') : 'Open a genre first'; }, args: { seat: 'str' }, label: 'MUTE PLAYER', noIcon: 'a player',
     when: (_c,a) => { const g = draft(); return !!g && playersOf(g).includes(a.seat); },
     tip: 'Silence this player across the arrangement without changing any section',
     gen: () => ({seat:'bass'}), run: (_c,a) => edit(g => {
@@ -1065,7 +1065,7 @@ C.defs('design', [
         if (current === draft() && current?.code === before) edit(g => { g.code = src; });
       });
     } },
-  { id: 'design.genre.rows', args: { by: 'int' }, label: (c, a) => (a.by | 0) < 0 ? 'HIGHER' : 'LOWER', icon: (c, a) => (a.by | 0) < 0 ? 'up' : 'down', when: (c, a) => has() && (a.by === -1 ? D().grow > 0 : a.by === 1 && D().grow < ROWS.length - 7),
+  { id: 'design.genre.rows', whyNot: () => has() ? 'No more rows that way' : 'Open a genre first', args: { by: 'int' }, label: (c, a) => (a.by | 0) < 0 ? 'HIGHER' : 'LOWER', icon: (c, a) => (a.by | 0) < 0 ? 'up' : 'down', when: (c, a) => has() && (a.by === -1 ? D().grow > 0 : a.by === 1 && D().grow < ROWS.length - 7),
     tip: (c, a) => (a.by | 0) < 0 ? 'Higher degrees' : 'Lower degrees', gen: (c, r) => has() ? { by: rnd(r, 2) ? 1 : -1 } : null, run: (c, a) => { D().grow = clamp((D().grow | 0) + (a.by | 0), 0, ROWS.length - 7); } },
   // ---- one sequence heard on its own, once, on its member's track (the song's, else the selected one)
   { id: 'design.genre.listen', args: { t: 'int', v: 'int' }, label: 'HEAR', icon: 'speaker', when: (c, a) => hasSeq(a.t | 0, a.v | 0) && !!A.hearPattern, whyNot: () => 'Open a genre first',
@@ -1078,7 +1078,7 @@ C.defs('design', [
       if (tr < 0) tr = U.track; A.hearPattern(tr, { len: p.len, notes: p.notes }); } },
   { id: 'design.genre.seed', args: { value: 'int' }, label: 'SEED', noIcon: 'a number', when: has, whyNot: () => 'Open a genre first', tip: 'Same seed, same song',
     get: () => D().gseed, gen: (_c, r) => has() ? { value: 1 + rnd(r, 9999) } : null, run: (_c, a) => { D().gseed = clamp(a.value | 0, 1, 9999); refreshHear(); } },
-  { id: 'design.genre.fresh', args: {}, label: 'TRY ANOTHER TAKE', icon: 'dice', when: () => has() && !!D().gbase,
+  { id: 'design.genre.fresh', whyNot: () => has() ? 'Start from a genre of the library first' : 'Open a genre first', args: {}, label: 'TRY ANOTHER TAKE', icon: 'dice', when: () => has() && !!D().gbase,
     tip: 'Reset the genre to how it was opened or last saved, and play a fresh take. Undo brings your edits back.',
     gen: () => ({}), run: () => {
       const base = D().gbase; if (!base) return null;

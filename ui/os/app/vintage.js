@@ -68,6 +68,10 @@ const clearOf = (/** @type {any} */ e, /** @type {any} */ change) => { const nex
 /** the kinds there are to choose from, of every layer or of one @param {CommandCtx} c @param {CommandArgs} a @returns {string[]} */
 const kindsAt = (c, a) => D.envKinds(a.where === 'layers' ? soundsOf(c).map(k => A.soundOp(c, k)).find(D.envOwn) : opOf(c, a));
 const NEW = () => ({ a: 5, d: 300, s: 0, r: 300 });
+/** the marks of a drawn envelope: name, label, short label, tip @type {[string, string, string, string][]} */
+const MARKS = [['sus', 'SUSTAIN HERE', 'SUS', 'Hold here while the key is down'], ['ls', 'LOOP START', 'START', 'The loop goes back to this point'], ['le', 'LOOP END', 'END', 'The loop turns at this point']];
+/** @param {CommandCtx} _c @param {CommandArgs} a */
+const envNo = (_c, a) => where3(a) ? 'This envelope is A D S R. Turn it into points first' : 'Only an operator\'s envelope and the modulation envelope have points';
 C.defs('global', [
   // which kind it is (os/core/envelope-kinds.js), as near to what it was as that kind can be. where 'layers': the loudness of every layer that sounds
   { id: 'env.kind', args: { where: 'str', k: 'int?', kind: 'str' }, writes: ['tracks'], label: (c, a) => a.kind + ' ENVELOPE', short: 'KIND', noIcon: 'a choice',
@@ -76,7 +80,7 @@ C.defs('global', [
     gen: (c, r) => ({ ...genEnv(c, r), kind: D.ENV_KINDS[rnd(r, D.ENV_KINDS.length)] }),
     run: (c, a) => (a.where === 'layers' ? soundsOf(c).map(k => ({ where: 'op', k })) : [{ where: a.where, k: a.k | 0 }]).flatMap(q => { const e = envOf(c, q), o = opOf(c, q), ch = D.envAs(e || NEW(), a.kind === 'NATURAL' && !D.envOwn(o) ? 'ADSR' : a.kind, o); return Object.keys(ch).length ? swept(q, [O.set(envPath(c, q), clearOf(e || NEW(), ch))]) : []; }) },
   // its times in the song's beats, or in milliseconds
-  { id: 'env.beats', args: { where: 'str', k: 'int' }, writes: ['tracks'], label: 'IN BEATS', short: 'BEATS', noIcon: 'its label', when: (c, a) => where3(a) && isMseg(c, a), on: (c, a) => !!(envOf(c, a) || {}).beats,
+  { id: 'env.beats', whyNot: envNo, args: { where: 'str', k: 'int' }, writes: ['tracks'], label: 'IN BEATS', short: 'BEATS', noIcon: 'its label', when: (c, a) => where3(a) && isMseg(c, a), on: (c, a) => !!(envOf(c, a) || {}).beats,
     tip: 'Its points keep the time of the song', gen: genEnv, run: (c, a) => { const e = /** @type {any} */ (envOf(c, a)); return [O.set(envPath(c, a), clearOf(e, D.envInBeats(e, !e.beats, c.s.bpm || 120)))]; } },
   // an envelope, whole or some of it: a drag on its picture moves two at once. A field given as null goes
   { id: 'env.put', args: { where: 'str', k: 'int', env: 'obj' }, writes: ['tracks'], label: (c, a) => (a.where === 'menv' ? 'MOD' : 'ABCD'[a.k | 0]) + ' ENVELOPE', noIcon: 'drawn', when: (c, a) => where3(a) && !!a.env && (a.where === 'menv' ? !!O.get(c.s, A.soundPath(c)) : !!A.soundOp(c, a.k)),
@@ -106,16 +110,16 @@ C.defs('global', [
     whyNot: 'One point at least: MSEG off goes back to A D S R', tip: 'Remove the point picked', gen: genEnv,
     run: (c, a) => { const ps = ptsOf(envOf(c, a)), i = pickOf(a, ps.length);
       return editEnv(c, a, e => { const q = ps.map(x => x.slice()); q.splice(i, 1); const sh = (/** @type {number | undefined} */ v) => v == null || v < 0 ? v : v === i ? -1 : v > i ? v - 1 : v; return { pts: q, sus: sh(e.sus), ls: sh(e.ls), le: sh(e.le) }; }); } },
-  ...[['sus', 'SUSTAIN HERE', 'SUS', 'Hold here while the key is down'], ['ls', 'LOOP START', 'START', 'The loop goes back to this point'], ['le', 'LOOP END', 'END', 'The loop turns at this point']].map(([key, label, short, tip]) => (/** @type {CommandSpec} */ ({
-    id: 'env.' + key, args: { where: 'str', k: 'int' }, label, short, noIcon: 'its label', when: (c, a) => where3(a) && isMseg(c, a),
+  ...MARKS.map(/** @returns {CommandSpec} */ ([key, label, short, tip]) => (({
+    id: 'env.' + key, whyNot: envNo, args: { where: 'str', k: 'int' }, label, short, noIcon: 'its label', when: (c, a) => where3(a) && isMseg(c, a),
     on: (c, a) => { const e = /** @type {any} */ (envOf(c, a) || {}); return e[key] != null && e[key] >= 0 && e[key] === pickOf(a, ptsOf(envOf(c, a)).length); },
     tip, gen: genEnv,
     run: (c, a) => { const e = /** @type {any} */ (envOf(c, a)), i = pickOf(a, ptsOf(e).length); return editEnv(c, a, () => ({ [key]: e[key] === i ? -1 : i })); } }))),
-  { id: 'env.loop', args: { where: 'str', k: 'int' }, label: 'LOOP', short: 'LOOP', noIcon: 'a choice', when: (c, a) => where3(a) && isMseg(c, a),
+  { id: 'env.loop', whyNot: envNo, args: { where: 'str', k: 'int' }, label: 'LOOP', short: 'LOOP', noIcon: 'a choice', when: (c, a) => where3(a) && isMseg(c, a),
     tip: 'Repeat from START to END, go back and forth, or hold at the last point',
     value: { path: (c, a) => envPath(c, a).concat('loop'), show: v => Math.max(0, A.MSEG_LOOPS.indexOf(v || 'NONE')), unshow: i => A.MSEG_LOOPS[i] || 'NONE', choices: () => A.MSEG_LOOPS },
     gen: (c, r) => Object.assign(genEnv(c, r), { value: A.MSEG_LOOPS[rnd(r, 4)] }) },
-  { id: 'env.invert', args: { where: 'str', k: 'int' }, label: 'INVERT', short: 'INVERT', noIcon: 'its label', when: (c, a) => where3(a) && isMseg(c, a), on: (c, a) => !!(envOf(c, a) || {}).inv,
+  { id: 'env.invert', whyNot: envNo, args: { where: 'str', k: 'int' }, label: 'INVERT', short: 'INVERT', noIcon: 'its label', when: (c, a) => where3(a) && isMseg(c, a), on: (c, a) => !!(envOf(c, a) || {}).inv,
     tip: 'Upside down: it falls where it rose', gen: genEnv, run: (c, a) => editEnv(c, a, e => ({ inv: e.inv ? undefined : 1 })) },
 ]);
 

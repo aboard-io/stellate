@@ -1028,6 +1028,7 @@ command	pump	tests/commands/pump.js	commands	-
 command	rack-presets	tests/commands/rack-presets.js	commands	-
 command	racks	tests/commands/racks.js	commands	-
 command	reference	tests/commands/reference.js	commands	-
+command	refusals	tests/commands/refusals.js	commands	-
 command	rooms	tests/commands/rooms.js	commands	-
 command	score	tests/commands/score.js	commands	-
 command	seq	tests/commands/seq.js	commands	-
@@ -1042,6 +1043,7 @@ command	sticky	tests/commands/sticky.js	commands	-
 command	stoats	tests/commands/stoats.js	commands	-
 command	studios	tests/commands/studios.js	commands	-
 command	sung	tests/commands/sung.js	commands	-
+command	sweep	tests/commands/sweep.js	commands	-
 command	synth-book	tests/commands/synth-book.js	commands	-
 command	tabletop	tests/commands/tabletop.js	commands	-
 command	tape-air	tests/commands/tape-air.js	commands	-

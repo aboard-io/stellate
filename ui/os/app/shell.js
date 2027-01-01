@@ -208,7 +208,7 @@ C.defs('global', [
   // who drew the chord changes and then follows the chords too is moved twice: such tracks play what is written from here on
   { id: 'follow.written', args: {}, label: 'PLAY WHAT IS WRITTEN', icon: 'follow', when: c => window.S88ChordMove.doubled(c.s).length > 0, whyNot: 'No track is moved twice',
     tip: 'Tracks whose notes play the chords already are not moved by them again', gen: () => ({}), run: c => window.S88ChordMove.doubled(c.s).flatMap((/** @type {number} */ t) => followOps(c.s, t, 'NOTES')) },
-  { id: 'follow.adopt', args: { t: 'int?' }, label: (c, a) => a.t == null ? 'MAKE THE TRACKS FOLLOW' : 'FOLLOW THE CHORDS', icon: 'follow',
+  { id: 'follow.adopt', whyNot: (c, a) => a.t == null ? 'Every track that can follow the chords does' : !c.s.tracks[a.t] ? 'There is no such track' : c.s.tracks[a.t]?.mode === 3 ? 'Drums do not follow the chords' : 'It follows the chords already', args: { t: 'int?' }, label: (c, a) => a.t == null ? 'MAKE THE TRACKS FOLLOW' : 'FOLLOW THE CHORDS', icon: 'follow',
     when: (c, a) => (a.t == null ? A.unfollowing(c.s).length > 0 : !!M.call && !!c.s.tracks[a.t] && c.s.tracks[a.t].mode !== 3 && (c.s.tracks[a.t].follow || 'DEGREE') === 'OFF'),
     tip: (c, a) => a.t == null ? 'Every pitched track follows the chords' : (c.s.tracks[a.t] || c.tr).name + ' follows the chords',
     gen: (c, r) => { const u = A.unfollowing(c.s); return !u.length ? null : r() < 0.5 ? {} : { t: u[Math.floor(r() * u.length)] }; },
@@ -249,7 +249,7 @@ C.defs('global', [
     } },
   { id: 'track.duplicate', args: { t: 'int?' }, whyNot: 'The song has all ' + A.maxTracks() + ' tracks. Remove one first', label: 'DUPLICATE TRACK', icon: 'dup', requires: ['tracks.room'], tip: 'Duplicate the selected track, or track t', gen: () => ({}), run: (c, a) => A.dupTrack(a.t ?? c.t) },
   { id: 'track.remove', args: { t: 'int?' }, whyNot: 'A song keeps at least one track', label: 'REMOVE TRACK', icon: 'trash', requires: ['tracks.more'], tip: 'Remove the selected track, or track t', gen: () => ({}), run: (c, a) => A.removeTrack(a.t ?? c.t) },
-  { id: 'track.move', args: { from: 'int', to: 'int' }, label: 'MOVE TRACK', icon: 'hand', tip: 'Reorder the tracks', when: (c, a) => a.from !== a.to && !!c.s.tracks[a.from] && !!c.s.tracks[a.to],
+  { id: 'track.move', whyNot: (_c, a) => a.from === a.to ? 'The track is there already' : 'There is no such track', args: { from: 'int', to: 'int' }, label: 'MOVE TRACK', icon: 'hand', tip: 'Reorder the tracks', when: (c, a) => a.from !== a.to && !!c.s.tracks[a.from] && !!c.s.tracks[a.to],
     gen: (c, r) => c.s.tracks.length > 1 ? { from: Math.floor(r() * c.s.tracks.length), to: Math.floor(r() * c.s.tracks.length) } : null, run: (c, a) => A.moveTrack(a.from, a.to) },
   // any change to the song that has no command of its own: a list of changes, checked against the song's shape as every edit is
   { id: 'song.edit', args: { ops: 'list', label: 'str?' }, label: (c, a) => a.label || 'CHANGE THE SONG', noIcon: 'a change', tip: 'Make a list of changes to the song in one step',

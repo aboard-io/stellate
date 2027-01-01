@@ -273,7 +273,7 @@ C.defs('looper', [
       if (sends[a.k] && !c.s.loss?.[a.k]?.on) ops.push(route(c.s,a.k,{on:1}));
       return ops;
     }},
-  {id:'loss.grid',args:{k:'int',tracks:'int?'},label:'BEAT',noIcon:'a switch',writes:['loss'],tip:'Start on the next beat or the next bar',
+  {id:'loss.grid',whyNot:(_c,a)=>ready(a.k)?'Choose Tracks for this loop':'Finish recording first',args:{k:'int',tracks:'int?'},label:'BEAT',noIcon:'a switch',writes:['loss'],tip:'Start on the next beat or the next bar',
     when:(c,a)=>trackTiming(c,a),gen:gk,
     run:(c,a)=>[route(c.s,a.k,{on:1,grid:c.s.loss?.[a.k]?.grid===4?16:4})]},
   {id:'loop.length',args:{k:'int',value:'int'},label:'STEPS',noIcon:'a number',writes:['loss'],
@@ -290,7 +290,7 @@ C.defs('looper', [
     get:(c,a)=>c.s.loss?.[a.k]?.length??16,range:{min:1,max:64,def:16,step:1},
     gen:(c,r)=>({...gk(c,r),value:1+rnd(r,64)}),
     run:(c,a)=>[route(c.s,a.k,{on:1,length:a.value})]},
-  {id:'loss.listen',args:{k:'int',key:'str'},label:(c,a)=>String(a.key||'listen').toUpperCase(),noIcon:'a switch',writes:['loss'],
+  {id:'loss.listen',whyNot:(c,a)=>!c.s.loss?.[a.k]?.on?'Choose Tracks for this loop':a.key==='solo'?'Record into this loop first':'Choose solo, monitor or bypass',args:{k:'int',key:'str'},label:(c,a)=>String(a.key||'listen').toUpperCase(),noIcon:'a switch',writes:['loss'],
     tip:(c,a)=>a.key==='monitor'?'Hear the incoming blend in place of the loop':a.key==='solo'?'Listen to the soloed returns only':'Mute this return and keep its clock running',
     when:(c,a)=>{
       const r=c.s.loss?.[a.k];
@@ -316,19 +316,19 @@ C.defs('looper', [
     whyNot: 'CLEAR the loop first', tip: (c,a) => c.s.loss?.[K(a)]?.on ? 'Capture the track blend from the next '+(c.s.loss[K(a)].grid===4?'beat':'bar') :
       c.s.loss?.[K(a)]?.inputSteps ? 'Record '+c.s.loss[K(a)].inputSteps+' steps at song tempo' :
       (A.playing() ? 'Record from the next bar' : 'Record now. The first free loop sets the tempo'), gen: gk, run: (c, a) => withInput(K(a), 'REC') },
-  { id: 'loop.play', args: { k: 'int?' }, label: 'PLAY LOOP', short: 'PLAY', icon: 'play', when: (c, a) => L(a).state !== 'EMPTY' && L(a).state !== 'PLAY',
+  { id: 'loop.play', whyNot: (_c, a) => L(a).state === 'EMPTY' ? 'Loop ' + (K(a) + 1) + ' is empty. Record into it first' : 'It is playing already', args: { k: 'int?' }, label: 'PLAY LOOP', short: 'PLAY', icon: 'play', when: (c, a) => L(a).state !== 'EMPTY' && L(a).state !== 'PLAY',
     tip: (c, a) => (L(a).state === 'REC' ? 'Close the loop at the bar and play it' : 'Play it from the next bar'), gen: gk, run: (c, a) => act(K(a), 'PLAY') },
   { id: 'loop.dub', args: { k: 'int?' }, label: 'OVERDUB', short: 'DUB', icon: 'plus', when: (c, a) => STATES_PLAY.includes(L(a).state) && has(a),
     whyNot: 'Record a loop first', tip: 'Layer the input over the loop', gen: gk, run: (c, a) => withInput(K(a), 'DUB') },
-  { id: 'loop.stop', args: { k: 'int?' }, label: 'STOP LOOP', short: 'STOP', icon: 'stop', when: (c, a) => L(a).state !== 'EMPTY' && L(a).state !== 'STOP',
+  { id: 'loop.stop', whyNot: (_c, a) => L(a).state === 'EMPTY' ? 'Loop ' + (K(a) + 1) + ' is empty' : 'It is stopped already', args: { k: 'int?' }, label: 'STOP LOOP', short: 'STOP', icon: 'stop', when: (c, a) => L(a).state !== 'EMPTY' && L(a).state !== 'STOP',
     tip: 'Silence it at the next bar', gen: gk, run: (c, a) => act(K(a), 'STOP') },
   { id: 'loop.undo', args: { k: 'int?' }, label: 'UNDO LAYER', short: 'UNDO', icon: 'undo', when: (c, a) => !!L(a).undo, whyNot: 'No layer to take off',
     tip: (c, a) => (((L(a).layers || 0) | 0) > 0 ? 'Take the last layer off (' + ((L(a).layers || 0) | 0) + ' on)' : 'Take the recording off'), gen: gk, run: (c, a) => act(K(a), 'UNDO') },
   { id: 'loop.redo', args: { k: 'int?' }, label: 'REDO LAYER', short: 'REDO', icon: 'redo', when: (c, a) => !!L(a).redo, whyNot: 'No layer to put back', tip: 'Put the layer back', gen: gk, run: (c, a) => act(K(a), 'REDO') },
-  { id: 'loop.clear', args: { k: 'int?' }, label: 'CLEAR LOOP', short: 'CLEAR', icon: 'trash', when: (c, a) => L(a).state !== 'EMPTY', tip: 'Empty the loop', gen: gk, run: (c, a) => act(K(a), 'CLEAR') },
+  { id: 'loop.clear', whyNot: (_c, a) => 'Loop ' + (K(a) + 1) + ' is empty', args: { k: 'int?' }, label: 'CLEAR LOOP', short: 'CLEAR', icon: 'trash', when: (c, a) => L(a).state !== 'EMPTY', tip: 'Empty the loop', gen: gk, run: (c, a) => act(K(a), 'CLEAR') },
   { id: 'loop.half', args: { k: 'int?' }, label: 'HALF', icon: 'ruler', when: (c, a) => has(a) && (L(a).steps | 0) >= 8 && L(a).state !== 'REC', whyNot: 'Half a beat is too short', tip: 'Keep its first half', gen: gk, run: (c, a) => act(K(a), 'HALF') },
-  { id: 'loop.double', args: { k: 'int?' }, label: 'DOUBLE', icon: 'dup', when: (c, a) => has(a) && L(a).state !== 'REC', tip: 'Twice as long, played twice: overdub the second half', gen: gk, run: (c, a) => act(K(a), 'DOUBLE') },
-  { id: 'loop.reverse', args: { k: 'int?' }, label: 'REVERSE', icon: 'flip', on: (c, a) => !!L(a).rev, when: (c, a) => has(a), tip: (c, a) => (L(a).rev ? 'Play it forwards' : 'Play it backwards'), gen: gk, run: (c, a) => act(K(a), 'REVERSE') },
+  { id: 'loop.double', whyNot: (_c, a) => has(a) ? 'Finish recording first' : 'Loop ' + (K(a) + 1) + ' is empty. Record into it first', args: { k: 'int?' }, label: 'DOUBLE', icon: 'dup', when: (c, a) => has(a) && L(a).state !== 'REC', tip: 'Twice as long, played twice: overdub the second half', gen: gk, run: (c, a) => act(K(a), 'DOUBLE') },
+  { id: 'loop.reverse', whyNot: (_c, a) => 'Loop ' + (K(a) + 1) + ' is empty. Record into it first', args: { k: 'int?' }, label: 'REVERSE', icon: 'flip', on: (c, a) => !!L(a).rev, when: (c, a) => has(a), tip: (c, a) => (L(a).rev ? 'Play it forwards' : 'Play it backwards'), gen: gk, run: (c, a) => act(K(a), 'REVERSE') },
   { id: 'loop.level', writes: ['loops'], args: { k: 'int', value: 'num' }, label: 'LEVEL', noIcon: 'a number', tip: 'How loud it plays, in %', get: (c, a) => L(a).level, range: { min: 0, max: 200, step: 1, def: 100 },
     gen: (c, r) => ({ k: rnd(r, N), value: rnd(r, 201) }), run: (c, a) => { const v = Math.max(0, Math.min(200, Math.round(+a.value || 0))); return setLoop(a, 'level', v); } },
   { id: 'loop.fade', writes: ['loops'], args: { k: 'int', value: 'num' }, label: 'FADE', noIcon: 'a number', tip: 'What an overdub keeps of the layers under it, in %', get: (c, a) => L(a).fade, range: { min: 0, max: 100, step: 1, def: 100 },

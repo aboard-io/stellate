@@ -190,6 +190,9 @@ const beside = (o, all, sings) => {
   const has = new Set(all.map(m => m.sings)), part = sings ?? [3, 5, -8, -4, 8, -6].find(p => !has.has(p)) ?? 1, lead = o.singer ?? 0;
   return { sings: part, voice: part < 0 && (o.engine ?? 6) === 6 ? Math.min(M.SINGERS.length - 1, lead + (part === -8 ? 3 : 1)) : lead };
 };
+const voiceNo = 'This sound has no VOICE operator';
+/** @param {CommandCtx} c */
+const squareNo = c => hasV(c) ? 'The vowel square is 0 to 127 each way' : voiceNo;
 C.defs('sound', [
   { id: 'voice.singers', args: { k: 'int?' }, label: 'SINGERS', short: 'SINGERS', noIcon: 'a number', requires: ['voice.op'], needs: needsV, tip: 'One singer, or a group: up to eight of SINGER, up to four of the others', value: opV('choir', { min: 1, max: 8, also: (c, a, v) => awake(c).concat([O.set(PP(c).concat('width'), v > 1 ? 70 : 40)]) }), /* (a choir stands wide) */ gen: (c, r) => ({ value: 1 + rnd(r, 8) }) },
   { id: 'voice.member', args: { i: 'int', sings: 'int?', voice: 'int?', k: 'int?' }, writes: ['tracks.*.patch'], label: 'ONE OF THE CHOIR', short: 'MEMBER', noIcon: 'a choice', requires: ['voice.op'], tip: 'What one of the choir sings, and with whose voice: the tune, a third over it, an octave under it',
@@ -233,7 +236,7 @@ C.defs('sound', [
       if (!M.sungIsNew()) return [];
       return [O.set(['tracks', a.t, 'patch'], M.patch(M.castSinger(patch, as < 0 ? 1 : as, patch.name === 'Lead singer, sung' ? (his ? 4 : 0) : M.singerOf(patch)?.singer ?? (his ? 4 : 0)))), ...(most > 0 ? [O.set(['tracks', a.t, 'patterns'], pats)] : [])];
     } },
-  { id: 'voice.singerEngine', args: { s: 'int', value: 'int' }, label: (c, a) => 'SINGER ' + ((a.s | 0) + 1) + ' ENGINE', noIcon: 'a choice', when: (c, a) => hasV(c) && (a.s | 0) >= 0 && (a.s | 0) < 4, needs: needsV, tip: (c, a) => 'How singer ' + ((a.s | 0) + 1) + ' is made, apart from the rest',
+  { id: 'voice.singerEngine', whyNot: c => hasV(c) ? 'The singers are 0 to 3' : voiceNo, args: { s: 'int', value: 'int' }, label: (c, a) => 'SINGER ' + ((a.s | 0) + 1) + ' ENGINE', noIcon: 'a choice', when: (c, a) => hasV(c) && (a.s | 0) >= 0 && (a.s | 0) < 4, needs: needsV, tip: (c, a) => 'How singer ' + ((a.s | 0) + 1) + ' is made, apart from the rest',
     gen: (c, r) => ({ s: rnd(r, 4), value: rnd(r, CHOIR_ENGINES.length) }), get: (c, a) => { const o = vo(c) || /** @type {Partial<Operator>} */ ({}); const e = (o.seng || [])[a.s | 0]; return e != null && e >= 0 ? e : (o.engine | 0); },
     run: (c, a) => { const o = voi(c); const s = [-1, -1, -1, -1].map((x, i) => (o.seng || [])[i] != null ? o.seng[i] : -1); const v = clamp(a.value | 0, 0, CHOIR_ENGINES.length - 1); s[a.s | 0] = v === (o.engine | 0) ? -1 : v; return O.equal(s, o.seng || [-1, -1, -1, -1]) ? [] : [O.set(opPath(c).concat('seng'), s)]; } },
   { id: 'voice.style', args: { k: 'int?' }, label: 'STYLE', short: 'STYLE', noIcon: 'a choice', requires: ['voice.op'], needs: needsV, tip: 'How they sing, or FLAT and SPOKEN to speak the words', value: opV('style', { choices: () => STYLES, also: c => awake(c) }), gen: (c, r) => ({ value: rnd(r, 8) }) },
@@ -246,7 +249,7 @@ C.defs('sound', [
   { id: 'voice.rate', args: {}, label: 'SPEED', short: 'SPEED', noIcon: 'a number', requires: ['voice.op'], needs: needsV, tip: 'How fast the words go by', value: sp('rate', { min: 25, max: 300, fmt: C.fmt.pct }), gen: (c, r) => ({ value: 25 + rnd(r, 276) }) },
   { id: 'voice.vib', args: { k: 'int?' }, label: 'VIB DEPTH', short: 'V DEPTH', noIcon: 'a number', requires: ['voice.op'], needs: needsV, tip: 'How wide the vibrato swings', value: sp('vib'), gen: (c, r) => ({ value: rnd(r, 101) }) },
   ...NUMS.map(numDef).map(d => d.id === 'voice.wavePos' ? Object.assign(d, { when: (/** @type {CommandCtx} */ c) => hasV(c) && (voi(c).glottis | 0) === 1, needs: (/** @type {CommandCtx} */ c) => needsV(c) || (hasV(c) && (voi(c).glottis | 0) !== 1 ? ['voice.glottis', { value: 1 }] : null) }) : d),
-  { id: 'voice.square', args: { x: 'int', y: 'int' }, label: 'THE VOWEL SQUARE', noIcon: 'a drag', when: (c, a) => hasV(c) && a.x >= 0 && a.x <= 127 && a.y >= 0 && a.y <= 127, needs: needsV, tip: 'Click or drag to the vowel to sing toward',
+  { id: 'voice.square', whyNot: squareNo, args: { x: 'int', y: 'int' }, label: 'THE VOWEL SQUARE', noIcon: 'a drag', when: (c, a) => hasV(c) && a.x >= 0 && a.x <= 127 && a.y >= 0 && a.y <= 127, needs: needsV, tip: 'Click or drag to the vowel to sing toward',
     gen: (c, r) => ({ x: rnd(r, 128), y: rnd(r, 128) }),
     run: (c, a) => { const o = voi(c), P = opPath(c), x = Math.round(a.x), y = Math.round(a.y); const ops = []; if (o.pos !== x) ops.push(O.set(P.concat('pos'), x)); if ((o.posY || 0) !== y) ops.push(O.set(P.concat('posY'), y)); if (!o.vsq) ops.push(O.set(P.concat('vsq'), 100)); return ops; } },
   ...VFIELDS.map(ownDef),
@@ -257,16 +260,16 @@ C.defs('sound', [
   // (the third panel's three tabs; U.voiceThroat holds which: 0 the vowel square, 1 the throat, 2 the cube)
   { id: 'voice.aim', args: {}, label: 'AIM', icon: 'bullseye', on: () => SQ.aim, requires: ['voice.op'], needs: needsV, tip: () => SQ.aim ? 'Click in the square to add points, here again when done' : 'Aim a path. Each click in the square adds a point to sing through', gen: () => ({}),
     run: () => { SQ.aim = !SQ.aim; if (!SQ.aim) Host.say('The path: done aiming'); } },
-  { id: 'voice.aimPoint', args: { x: 'int', y: 'int' }, label: 'A POINT OF THE PATH', icon: 'bullseye', when: (c, a) => hasV(c) && a.x >= 0 && a.x <= 127 && a.y >= 0 && a.y <= 127, needs: needsV, tip: 'Add a point to the path the vowel moves along', gen: (c, r) => ({ x: rnd(r, 128), y: rnd(r, 128) }),
+  { id: 'voice.aimPoint', whyNot: squareNo, args: { x: 'int', y: 'int' }, label: 'A POINT OF THE PATH', icon: 'bullseye', when: (c, a) => hasV(c) && a.x >= 0 && a.x <= 127 && a.y >= 0 && a.y <= 127, needs: needsV, tip: 'Add a point to the path the vowel moves along', gen: (c, r) => ({ x: rnd(r, 128), y: rnd(r, 128) }),
     run: (c, a) => { const o = voi(c), m = /** @type {VoicePath} */ (isPath(o.morph) ? O.clone(o.morph) : { on: 1, from: { x: o.pos || 0, y: o.posY || 0, z: 0 }, stages: [], loop: 0 });
       if (!m.stages.length) m.from = { x: o.pos || 0, y: o.posY || 0, z: 0 }; if (m.stages.length >= 8) return [];
       m.stages.push({ x: Math.round(a.x), y: Math.round(a.y), z: 0, time: 400, sync: 0 }); m.on = 1;
       const ops = [O.set(morphPath(c), m)]; if (!o.vsq) ops.push(O.set(opPath(c).concat('vsq'), 100)); return ops; } },
-  { id: 'voice.pathOn', args: {}, label: 'PATH ON', icon: 'power', when: c => !!morphOf(c), needs: needsPath, on: c => !!(morphOf(c) || {}).on, tip: 'The path on or off. It starts again at each note', gen: () => ({}), run: c => [O.set(morphPath(c).concat('on'), pathOf(c).on ? 0 : 1)] },
-  { id: 'voice.pathLoop', args: { value: 'int' }, label: 'AT THE END', noIcon: 'a choice', when: c => !!morphOf(c), needs: needsPath, tip: 'At the end of the path stop, start again, or go back and forth', gen: (c, r) => ({ value: rnd(r, 3) }), get: c => { const m = morphOf(c); return m ? m.loop | 0 : 0; }, run: (c, a) => [O.set(morphPath(c).concat('loop'), clamp(a.value | 0, 0, 2))] },
+  { id: 'voice.pathOn', whyNot: c => hasV(c) ? 'Draw a path first' : voiceNo, args: {}, label: 'PATH ON', icon: 'power', when: c => !!morphOf(c), needs: needsPath, on: c => !!(morphOf(c) || {}).on, tip: 'The path on or off. It starts again at each note', gen: () => ({}), run: c => [O.set(morphPath(c).concat('on'), pathOf(c).on ? 0 : 1)] },
+  { id: 'voice.pathLoop', whyNot: c => hasV(c) ? 'Draw a path first' : voiceNo, args: { value: 'int' }, label: 'AT THE END', noIcon: 'a choice', when: c => !!morphOf(c), needs: needsPath, tip: 'At the end of the path stop, start again, or go back and forth', gen: (c, r) => ({ value: rnd(r, 3) }), get: c => { const m = morphOf(c); return m ? m.loop | 0 : 0; }, run: (c, a) => [O.set(morphPath(c).concat('loop'), clamp(a.value | 0, 0, 2))] },
   { id: 'voice.leg', args: { k: 'int', steps: 'int' }, label: 'DRAG A LEG', noIcon: 'a drag', when: (c, a) => !!morphOf(c) && !!pathOf(c).stages[a.k], needs: needsPath, tip: 'Drag across to make this leg of the path longer or shorter', gen: (c, r) => { const x = legArgs(c, r); return x ? Object.assign(x, { steps: rnd(r, 7) - 3 }) : null; },
     run: (c, a) => { const st = pathOf(c).stages[a.k]; return [O.set(morphPath(c).concat('stages', a.k, 'time'), clamp(Math.round(((st.time || 400) * Math.pow(1.06, a.steps)) / 10) * 10, 10, 20000))]; } },
-  { id: 'voice.pathClear', args: {}, label: 'CLEAR THE PATH', icon: 'init', when: c => !!morphOf(c) && pathOf(c).stages.length > 0, tip: 'Remove every point of the path', gen: () => ({}), run: c => { SQ.aim = false; return [O.set(morphPath(c).concat('stages'), []), O.set(morphPath(c).concat('on'), 0)]; } },
+  { id: 'voice.pathClear', whyNot: c => hasV(c) ? 'The path has no points' : voiceNo, args: {}, label: 'CLEAR THE PATH', icon: 'init', when: c => !!morphOf(c) && pathOf(c).stages.length > 0, tip: 'Remove every point of the path', gen: () => ({}), run: c => { SQ.aim = false; return [O.set(morphPath(c).concat('stages'), []), O.set(morphPath(c).concat('on'), 0)]; } },
 ]);
 // ======================================================================= THE THROAT (14.4): the tract as it sings
 // ======================================================================= the vowel square (Story's (q1, q2) plane)

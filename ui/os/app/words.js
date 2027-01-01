@@ -285,7 +285,7 @@ C.need('words.note', hasNote, 'the note it names (i)');
 C.defs('notes', [
   { id: 'words.open', args: {}, label: 'LYRIC', short: 'LYRIC', icon: 'pVoice', requires: ['!drum', 'notes'], tip: 'Type the words for the notes picked, or for the whole pattern',
     gen: () => ({}), run: c => { W.openLyric(c); } },
-  { id: 'words.set', args: { idxs: 'list', syl: 'list' }, label: 'WRITE THE WORDS', icon: 'pencil', when: (c, a) => !c.drum && Array.isArray(a.idxs) && a.idxs.length > 0 && a.idxs.every(i => !!c.pat.notes[i]) && Array.isArray(a.syl),
+  { id: 'words.set', whyNot: c => c.drum ? 'Drums sing no words. Choose a track with notes' : 'Choose notes of this pattern, by their numbers, and a syllable for each', args: { idxs: 'list', syl: 'list' }, label: 'WRITE THE WORDS', icon: 'pencil', when: (c, a) => !c.drum && Array.isArray(a.idxs) && a.idxs.length > 0 && a.idxs.every(i => !!c.pat.notes[i]) && Array.isArray(a.syl),
     tip: 'Put the syllables typed onto the notes, one a note', gen: (c, r) => c.pat.notes.length ? { idxs: c.pat.notes.map((_, i) => i).filter(() => r() < 0.7).concat([0]), syl: ['la', 'lu-', 'ly', '-', '_', 'oh'].slice(rnd(r, 3)).map(w => ({ w })) } : null,
     run: (c, a) => W.write(c, a.idxs, a.syl) },
   { id: 'words.section', args: { k: 'int', silent: 'bool?', syl: 'list?', text: 'str' }, writes: ['tracks'], label: 'WORDS OF A SECTION', icon: 'pVoice',
