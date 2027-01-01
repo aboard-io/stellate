@@ -472,7 +472,7 @@
  {
   "name": "studio-window",
   "title": "The window",
-  "about": "In Arrange, the bar runs across the top. The browser stands beside the tracks. The dock below them has four tabs.",
+  "about": "In Arrange, the bar runs across the top. The browser stands beside the tracks. A row of tabs under the bar has the song and everything in it.",
   "part": "studio",
   "group": "The Window",
   "number": "2.1",
@@ -817,7 +817,7 @@
  {
   "name": "notes",
   "title": "Notes and the note editor",
-  "about": "A pattern is a list of notes that a track plays. The tab Clip, in the editor under the song, is the note editor. There you draw a pattern, move its notes and set how each one is played.",
+  "about": "A pattern is a list of notes that a track plays. The tab Clip is the note editor. There you draw a pattern, move its notes and set how each one is played.",
   "part": "studio",
   "group": "Notes",
   "number": "2.8",
@@ -16999,7 +16999,7 @@
   "group": "Commands",
   "number": "7.139",
   "path": "ref/cmd-design-genre",
-  "cells": 110,
+  "cells": 118,
   "heads": [
    {
     "id": "design-genre-bars",
@@ -17090,6 +17090,10 @@
     "text": "design.genre.flag"
    },
    {
+    "id": "design-genre-fresh",
+    "text": "design.genre.fresh"
+   },
+   {
     "id": "design-genre-fromsong",
     "text": "design.genre.fromSong"
    },
@@ -17130,6 +17134,10 @@
     "text": "design.genre.listen"
    },
    {
+    "id": "design-genre-lyrics",
+    "text": "design.genre.lyrics"
+   },
+   {
     "id": "design-genre-make",
     "text": "design.genre.make"
    },
@@ -17148,6 +17156,10 @@
    {
     "id": "design-genre-must",
     "text": "design.genre.must"
+   },
+   {
+    "id": "design-genre-mute",
+    "text": "design.genre.mute"
    },
    {
     "id": "design-genre-name",
@@ -17178,12 +17190,24 @@
     "text": "design.genre.origin"
    },
    {
+    "id": "design-genre-parameter",
+    "text": "design.genre.parameter"
+   },
+   {
+    "id": "design-genre-perform",
+    "text": "design.genre.perform"
+   },
+   {
     "id": "design-genre-pick",
     "text": "design.genre.pick"
    },
    {
     "id": "design-genre-place",
     "text": "design.genre.place"
+   },
+   {
+    "id": "design-genre-playerstyle",
+    "text": "design.genre.playerStyle"
    },
    {
     "id": "design-genre-practice",
@@ -17350,6 +17374,10 @@
     "text": "design.genre.span"
    },
    {
+    "id": "design-genre-sweep",
+    "text": "design.genre.sweep"
+   },
+   {
     "id": "design-genre-tags",
     "text": "design.genre.tags"
    },
@@ -17372,6 +17400,10 @@
    {
     "id": "design-genre-tune-length",
     "text": "design.genre.tune.length"
+   },
+   {
+    "id": "design-genre-tune-mark",
+    "text": "design.genre.tune.mark"
    },
    {
     "id": "design-genre-tune-note",
@@ -23583,7 +23615,7 @@
   "group": "Commands",
   "number": "7.173",
   "path": "ref/cmd-voice",
-  "cells": 84,
+  "cells": 85,
   "heads": [
    {
     "id": "voice-aim",
@@ -23638,10 +23670,6 @@
     "text": "voice.growl"
    },
    {
-    "id": "voice-harmony",
-    "text": "voice.harmony"
-   },
-   {
     "id": "voice-inhale",
     "text": "voice.inhale"
    },
@@ -23666,8 +23694,16 @@
     "text": "voice.length"
    },
    {
-    "id": "voice-mixed",
-    "text": "voice.mixed"
+    "id": "voice-member",
+    "text": "voice.member"
+   },
+   {
+    "id": "voice-member-add",
+    "text": "voice.member.add"
+   },
+   {
+    "id": "voice-member-remove",
+    "text": "voice.member.remove"
    },
    {
     "id": "voice-nasal",
@@ -23935,7 +23971,7 @@
   "group": "Commands",
   "number": "7.174",
   "path": "ref/cmd-words",
-  "cells": 11,
+  "cells": 10,
   "heads": [
    {
     "id": "words-edit",
@@ -23976,10 +24012,6 @@
    {
     "id": "words-unpron",
     "text": "words.unpron"
-   },
-   {
-    "id": "words-voices",
-    "text": "words.voices"
    },
    {
     "id": "related-topics",
@@ -26348,11 +26380,6 @@
     "sub": 1
    },
    {
-    "id": "more-than-one-voice",
-    "text": "More than one voice",
-    "sub": 1
-   },
-   {
     "id": "audio-clip",
     "text": "Audio clip",
     "sub": 1
@@ -26447,6 +26474,11 @@
    {
     "id": "morph",
     "text": "Morph",
+    "sub": 1
+   },
+   {
+    "id": "choir",
+    "text": "Choir",
     "sub": 1
    },
    {

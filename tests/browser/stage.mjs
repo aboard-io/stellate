@@ -24,6 +24,7 @@ async function boxOf(page, at) {
 }
 /** the hand takes one and lets go of it at a place on the floor, 0 to 1 */
 async function carry(page, from, x, y, held) {
+  await page.evaluate(() => { const e = document.querySelector('.mxwrap'); if (e) e.scrollTop = 0; }); // (the box is above the strips)
   await settle(page);
   const a = await boxOf(page, from), f = await boxOf(page, '.sg-floor');
   await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down();
@@ -46,13 +47,13 @@ try {
   await page.evaluate(() => { window.S88C.exec('track.pan', { t: 2, value: -70 }); window.S88Daw.paint(); });
   await settle(page);
   assert.equal(await page.locator('[data-k="stage.t2"]').getAttribute('aria-valuenow'), '-70');
-  { const b = await strip.boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2 + 20, b.y + b.height / 2, { steps: 4 });
+  { await strip.scrollIntoViewIfNeeded(); const b = await strip.boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2 + 20, b.y + b.height / 2, { steps: 4 });
     const both = [await strip.getAttribute('aria-valuenow'), await page.locator('[data-k="stage.t2"]').getAttribute('aria-valuenow')]; await page.mouse.up(); await undo(page); await settle(page);
     assert.notEqual(both[0], '-70'); assert.equal(both[0], both[1], 'the place goes with the pan that is held'); }
   // the arrow keys, and off the stage and on again
   await page.locator('[data-k="stage.t2"]').focus(); await page.keyboard.press('ArrowRight'); await settle(page); await page.keyboard.press('ArrowUp'); await settle(page);
   assert.deepEqual(await place(page, 2), [-65, was[1] + 5]); await undo(page); await settle(page);
-  await carry(page, '[data-k="stage.t2"]', 0.5, -0.62); assert.equal((await place(page, 2))[1], null, 'off the stage');
+  { const f = await boxOf(page, '.sg-floor'), w = await boxOf(page, '.sg-wings'); await carry(page, '[data-k="stage.t2"]', 0.5, (f.y + f.height - (w.y + w.height / 2)) / f.height); } assert.equal((await place(page, 2))[1], null, 'off the stage');
   await carry(page, '[data-k="stage.wing.t2"]', 0.3, 0.5); near((await place(page, 2))[0], -40, 6, 'pan from the wings'); near((await place(page, 2))[1], 50, 6, 'depth from the wings');
 
   // an LFO on both: its reach stays and it goes

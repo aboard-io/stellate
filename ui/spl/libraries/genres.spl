@@ -334,9 +334,11 @@ def dropprog(i)
   design.genre.prog.remove progression=i
 end
 
-# theme I of a chair ("bass", "keys" or "lead"; 0 is the chair's first, what themes() says), its name and its steps
-def theme(chair, i, name, line)
-  design.genre.tune.set part=index(["bass", "keys", "lead"], lower(chair)) theme=i name=name value=line
+# theme I of a chair ("bass", "keys" or "lead"; 0 is the chair's first, what themes() says), its name and its steps.
+# accents and slides: an x at each step that is accented, or slid into, and a dot at the others. Left out or "", the
+# player chooses
+def theme(chair, i, name, line, accents="", slides="")
+  design.genre.tune.set part=index(["bass", "keys", "lead"], lower(chair)) theme=i name=name value=line accent=accents slide=slides
 end
 
 # drum bar I (0 is the first, what drums() says), its name and its lanes, as drums() takes them

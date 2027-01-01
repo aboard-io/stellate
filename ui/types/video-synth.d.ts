@@ -227,10 +227,7 @@ interface S88VideoEngineApi {
   getPhoto(file: string): HTMLImageElement | null;
 }
 
-interface S88PlainRangeEl extends HTMLElement {
-  stands(): number;
-  sees(v: number): void;
-}
+type S88PlainRangeEl = RangeControl;
 
 interface S88PlainApi {
   dragging?: boolean;
@@ -249,7 +246,8 @@ interface S88PlainApi {
 interface S88HoldApi {
   capture(el: HTMLElement, begin: (e: PointerEvent) => void, actions: { move?(e: PointerEvent): void; end?(e: PointerEvent): void; cancel?(): void }): void;
   start(e: PointerEvent, opts?: { move?(e: PointerEvent): void; end?(e?: PointerEvent): void; cancel?(): void; waits?: boolean }): unknown;
-  over(el: Element, fn: (e: PointerEvent) => void): void;
+  /** a finger that rests on EL or goes across it, and one that taps it */
+  over(el: Element, begin: (e: PointerEvent) => void, tap?: (e: PointerEvent) => void): void;
   finish(e?: PointerEvent): void;
   cancel(): void;
 }

@@ -95,14 +95,14 @@ function inserts(list, at, name) {
   const used=grid.inserts.map((x,slot)=>({x,slot})).filter(q=>busy(q.x));
   const order=M.gridOrder(grid);
   used.sort((a,b)=>order.indexOf(a.x.cell)-order.indexOf(b.x.cell));
-  return h('div', { class: 'mxr ins', 'data-scroll': 'ins.' + idOf(at), style: { height: deep + 'px' } }, used.length?miniature(grid,at):null, used.map(q => insert(q.x, q.slot, at, name)),
+  return h('div', { class: 'mxr ins', style: { height: deep + 'px' } }, used.length?miniature(grid,at):null, used.map(q => insert(q.x, q.slot, at, name)),
     h('button', { type: 'button', class: 'mxadd', 'data-k': `mx${idOf(at)}.add`, 'aria-label': msg('mixer-add-effect-to', { name }), title: msg('districts-add-effect'), 'aria-haspopup': 'menu',
       onclick: e => g.effectMenu(e.currentTarget, at) }, icon('plus', 13)));
 }
 /** how much goes to each bus that it sends to, and after the last of them the place for another */
 function sends(at, name) {
   const path = R.pathOf(at), q = R.stripOf(at);
-  return h('div', { class: 'mxr snd', 'data-scroll': 'snd.' + idOf(at), style: { height: wayDeep + 'px' } }, R.sentTo(at).map(k => {
+  return h('div', { class: 'mxr snd', style: { height: wayDeep + 'px' } }, R.sentTo(at).map(k => {
     const to = g.busName('bus' + k), id = [...path, 'sends', k].join('.');
     const e = R.itsOwn(at, k, range({ id, song: id, label: to, about: msg('mixer-send-of', { name, to }), value: q.sends?.[k] || 0, def: 0, max: 100, color: g.busColor(k),
       format: v => dbText(v), short: v => v > 0.02 ? dbText(v).replace(/\s*dB$/, '').replace(/[.,]\d+$/, '') : '', set: (v, drag) => R.send(at, k, v, drag), done: paint }));
@@ -248,16 +248,15 @@ function measure(box) {
   const insertHeight = n => 3 + (n > 1 ? 54 : 0) + n * row + (n - 1) * (small ? 2 : 1);
   // The scrollable insert row can show half of the next slot, as in draw().
   const some = Math.min(insertHeight(places), insertHeight(2) - ROW / 2), least = Math.min(all, 2.5 * SEND), show = { ins: rows.ins ?? (small || high - REST - some > LEAST), snd: rows.snd ?? (small || high - REST - some - least > LEAST + 40) };
-  return { small, high, strips, all, insertHeight, some, least, show };
+  return { small, high, strips, all, insertHeight, show };
 }
 function draw(box) {
   A.mixBegins?.();
-  const { small, high, strips, all, insertHeight, some, least, show } = measure(box);
-  const room = high - REST - LEAST - 40 - (show.ins ? some : 0);
-  wayDeep = small || all <= room ? all : Math.max(least, Math.floor(room / SEND - .5) * SEND + SEND / 2);
-  const free = high - REST - LEAST - (show.snd ? wayDeep : 0) + ROW / 2;
-  deep = small || insertHeight(places) <= free ? insertHeight(places) :
-    Math.max(insertHeight(2) - ROW / 2, free); // (half a one at its foot says there are more)
+  const { small, high, strips, all, insertHeight, show } = measure(box);
+  // (a strip is at least as high as the screen, and higher where its effects and sends need it: the whole mixer is what scrolls)
+  wayDeep = all;
+  deep = insertHeight(places);
+  const tallest = Math.max(high, REST + LEAST + 78 + (show.ins ? deep : 0) + (show.snd ? wayDeep : 0));
   seen = show;
   if (U.console) {
     const body = h('div', { class: 'body', 'data-scroll': 'console' });
@@ -271,7 +270,7 @@ function draw(box) {
   // (the channel that is chosen is one that can be seen, when it is chosen: afterwards a hand may scroll away from it)
   const id = U.bus || (list.find(q => q.on) || { id: 't' + U.t }).id;
   const see = () => { if (id !== at) requestAnimationFrame(() => box.querySelector(`[data-strip="${id}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' })); at = id; };
-  if (!views.has(box)) views.set(box, { wrap: h('div', { class: 'mxwrap' }), all: h('div', { class: 'mxall', 'data-scroll': 'mixer' }), over: h('div', { class: 'mxbuses', 'data-scroll': 'buses' }), last: h('div', { class: 'mxlast' }), strips: new Map() });
+  if (!views.has(box)) views.set(box, { wrap: h('div', { class: 'mxwrap', 'data-scroll': 'mixer' }), all: h('div', { class: 'mxall' }), over: h('div', { class: 'mxbuses' }), last: h('div', { class: 'mxlast' }), strips: new Map() });
   const view = views.get(box), sizes = [small, show.ins, show.snd, deep, wayDeep, row, high], there = new Set([...list, ...over, last].map(q => q.id));
   const pictures = (S().videoLab?.tracks || []).map(t => {
     const id = 'pic' + t.id;
@@ -294,6 +293,8 @@ function draw(box) {
   P.fill(view.over, [...each(over, o => strip(o, show)), plusBus()].filter(Boolean));
   P.fill(view.last, each([last], o => strip(o, show)));
   P.fill(view.wrap, [...(U.stage ? [stage.draw(false)] : []), view.all, view.over, view.last]);
+  view.wrap.style.setProperty('--mx-w', box.clientWidth - 12 + 'px');
+  view.wrap.style.setProperty('--mx-h', tallest + 'px');
   P.fill(box, [view.wrap]);
   see();
 }

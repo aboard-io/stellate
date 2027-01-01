@@ -30,3 +30,10 @@ for (const [genre, seat, low] of standIns) {
   assert.ok(lowest >= low, `${genre}: its stand-in goes down to ${lowest}, and reaches ${low}`);
 }
 console.log('ok   stand-ins for singers play where they can');
+
+// half of a 3/4 bar ends inside a beat: what follows the chords changes with them there, as it was written
+const hymn = B.build(null, { genre: 'HYMN', seed: 3 });
+assert.deepEqual(hymn.progs[0].chords.slice(1, 3).map((/** @type {{ beats: number }} */ c) => c.beats), [1.5, 1.5]);
+const bar = B.flatten(hymn, 1)[1].map((/** @type {{ s: number, n: number }} */ n) => [n.s, n.n]);
+assert.deepEqual(bar, [[6, 48], [6, 53], [6, 57], [8, 48], [8, 53], [8, 57]], 'the second half of the bar is F, from its first note');
+console.log('ok   a chord that changes inside a beat is played from there');

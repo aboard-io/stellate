@@ -693,7 +693,7 @@ void splitSingers() {
         if (clock) check(bounded, "no singer frame writes beyond the consumed samples");
         return wet;
     };
-    const auto choir = render(song(100, 0, R"("choir":8,"mixed":1,)"), true);
+    const auto choir = render(song(100, 0, R"("choir":8,"members":[{},{},{},{},{"voice":4},{"voice":4},{"voice":4},{"voice":4}],)"), true);
     check(std::isfinite(power(choir)) && power(choir) > 0, "the split choir reaches the room in short blocks");
     const auto full = render(song(100, 0, "")), half = render(song(50, 0, ""));
     check(power(full) > 0 && std::abs(power(half) / power(full) - .25) < .001 && power(render(song(0, 0, ""))) == 0,

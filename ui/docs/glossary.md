@@ -59,7 +59,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Dry | The sound without the effect. The opposite is wet. |
 | Ducking | Lowering one sound while another plays. [Mixing](mixing.md#lowering-one-track-when-another-plays) |
 | Duty cycle | The part of its period for which a pulse wave is high. It changes the tone. |
-| Editor | The area under the song, with a tab for each kind of work. On a phone it fills the screen. [The window](studio-window.md#the-editor) |
+| Editor | The tabs beside **Arrange**, one for each kind of work, over the whole window. On a phone it fills the screen. [The window](studio-window.md#the-editor) |
 | Envelope | The course of a level or another value during a note. [Envelopes](envelopes.md) |
 | Equalizer, EQ | A set of filters that raise or lower parts of the sound. [Mixing](mixing.md#using-the-equalizer) |
 | Euclidean rhythm | A number of hits spread as evenly as possible over a number of steps. [Rhythm](rhythm.md#making-a-euclidean-rhythm) |

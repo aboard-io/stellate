@@ -39,3 +39,5 @@
 .pl:has(.lfocard) .dockhead .mvchip.chosen { background: #e3f1fa; box-shadow: inset 0 0 0 2px var(--moves) }
 .phone .lf-tabs { flex: 1 } .phone .lf-tabs > .mvchip { flex: 1; min-height: var(--tap); height: var(--tap) }
 @media (pointer: coarse) { .lf-pic .rg-shape i::before { inset: calc(var(--mod) * -2.25) } .lf-pic .rg-shape i:is(.flag, .mid, .end, .top, .deep) { transform: scale(1.25) } }
+/* the running light is as wide as the drawing it crosses: it never makes the page wider */
+.lf-pic .lf-way { overflow: clip; overflow-clip-margin: 24px }

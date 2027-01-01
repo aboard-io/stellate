@@ -1029,7 +1029,7 @@ choir.patch = {
   name: "Soprano quartet, sung", "filter": 0, cut: 127, width: 70, gain: -4, speech: {vib: 0, glide: 0},
   ops: [
     {
-      "type": "VOICE", cons: 50, breath: 50, env: {a: 1, d: 0, s: 100, r: 50}, choir: 4, harmony: 3,
+      "type": "VOICE", cons: 50, breath: 50, env: {a: 1, d: 0, s: 100, r: 50}, choir: 4, members: [{sings: 5}, {sings: 5}, {sings: 3}, {sings: 1}],
       voiceType: 3, singRing: 100, vibDelay: 500, phrasing: 80, phraseAs: 3,
     },
     {

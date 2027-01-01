@@ -34,7 +34,7 @@ dialog.vs-desk {
 }
 .vs-desk header canvas { width: min(46vw,60vh,480px); flex: none; border: 4px solid #090d0e; touch-action: none; cursor: crosshair }
 .vs-desk header > button.pl-b { position: absolute; top: 17px; left: 24px; background: #101515c9; color: white }
-.vs-area,.vs-shelf { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain }
+.vs-area,.vs-shelf { flex: 1; min-height: 0; overflow: auto }
 .vs-flow {
   display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,278px),1fr));
   padding: 16px; gap: 18px; position: relative;

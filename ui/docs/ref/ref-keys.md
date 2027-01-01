@@ -39,8 +39,7 @@ Table: The song
 | S | Solos the chosen track, or lets the others be heard again. |
 | A | Shows the movement of the chosen track under it, or hides it. |
 | B | Shows the Browser, or hides it. |
-| X | Opens the mixer under the song, or closes it. |
-| Shift-X | Gives the mixer the whole window, or brings the song back. |
+| X | Opens the mixer, or goes back to the song. |
 | Command or Control-S | Keeps a copy of the song under Songs, Yours. |
 | Left, Right on the numbers of the bars | Go one bar back or forward. Page Up and Page Down go four bars, and Home and End go to the first and the last. |
 | Enter on the name of a track | Chooses the track. Once more opens its devices. |

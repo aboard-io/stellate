@@ -7,7 +7,7 @@
   {
    "name": "The track's name",
    "range": "ON, OFF",
-   "about": "Chooses the track, and shows it in the editor under the song.",
+   "about": "Chooses the track. Pressed twice, it opens the track's instrument.",
    "on": "/, track \\d/"
   },
   {

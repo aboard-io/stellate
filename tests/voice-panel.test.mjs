@@ -137,12 +137,6 @@ for (const [num, name] of engines.entries()) {
   words('Add tune', 'words.tune', 'text', ['lee - lee', 'shine - blue', 'loo - loo'], { k: 0 });
   words('Language', 'track.lang', 'value', ['EN', 'FR', 'IPA']);
   words('Hold / silent', 'words.section', 'silent', [false, false, true], { k: 0, text: 'shine' });
-  words('Chord', 'words.voices', 'how', ['TOGETHER', 'DOUBLE', 'TOP'], {}, true);
-  words('Second part', 'words.voices', 'how', ['ECHO', 'THIRD', 'HUM'], {}, true);
-  words('Echo beats', 'words.voices', 'beats', [.5, 2, 8], { how: 'ECHO' });
-  words('Double', 'words.voices', 'apart', ['SAME', 'SAME', 'OCTAVE'], { how: 'DOUBLE' });
-  words('Harmony side', 'words.voices', 'third', ['BELOW', 'BELOW', 'ABOVE'], { how: 'THIRD' });
-  words('Hum vowel', 'words.voices', 'hum', ['OO', 'OO', 'AH'], { how: 'HUM' }, true);
   lines.push('## ' + name + ' (' + engine + ')', '', '| Control | Command | Positions | Low | Middle | High | Δ | Result |', '|---|---|---|---|---|---|---:|---|');
   for (const q of rows) {
     if (process.env.ROWS && !new RegExp(process.env.ROWS).test(q.label)) continue;
@@ -235,8 +229,8 @@ async function edits() {
   assert.equal(patch().cut, 47);
   assert.equal(patch().mod.find(r => r.src === src && r.dst === 'CUTOFF').amt, -65);
   assert.deepEqual(await render(play()), take);
-  C.exec('words.voices', { how: 'THIRD' });
-  assert.equal(play().tracks.length, 2);
+  assert(C.exec('voice.member.add', { sings: 3 }));
+  assert.equal(play().tracks[0].patch.ops.find((/** @type {{ type?: string }} */ o) => o.type === 'VOICE').choir, 2);
   open(M.initSong(1));
   assert(play().tracks[0].patterns[0].notes.some(n => n.w), 'empty section gets a phrase');
 }

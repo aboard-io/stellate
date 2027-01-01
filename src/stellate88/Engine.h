@@ -736,6 +736,7 @@ private:
     void lanesBegin();       // from silence: a fade in begins where its line does, and not on its way there from the fader
     LaneRun lanes;           // the song's automation (Lanes.h)
     double laneBar(double p16) const; // where the song is, in its bars, for its lanes: -1 nowhere
+    long songBar(double p16) const; // (the same as a whole bar, and where nothing plays the clock's own)
     void smoothBlock(int n);
     void runMotions(int n);
 public:
@@ -890,7 +891,7 @@ private:
     double swayed(const Track& tr, double at) const;
     double place(const Track& tr, double at) const;
     double writtenAt(int t, double pos) const;
-    int writtenKey(int t, long k, int n) const; // (Live.cpp: what a track writes for a key to be heard on its step k)
+    int writtenKey(int t, long k, int off, int n) const; // (Live.cpp: what a track writes for a key to be heard on its step k)
     bool patternFor(int t, long k, int& pat, int& local) const;
     void schedule(double pos, uint8_t type, int t, int note, int vel, int flags = 0);
     void renderSpan(int i0, int i1);
@@ -1161,7 +1162,7 @@ private:
     void provisionSingers(Song& s);
     singer::Line* lineOf(int t) const;
     singer::Line* singerOn(int t) const;
-    singer::Line* menBeside(int t) const;
+    singer::Line* lineBeside(int t, int p) const;
     bool hers(const Voice& v, const Patch& P, const Op& o) const;
     double singerAhead(int t, double tempo) const;
     float singerPitch(int t, int note, const Op& o) const;
@@ -1181,7 +1182,7 @@ private:
     void singersHeed();
     bool singerFilter(const Voice& v, int i, const VoiceBlock& b);
     bool renderSinger(int t, int i0, int i1);
-    bool renderSingers(int t, bool men, int i0, int i1);
+    bool renderSingers(int t, int p, int i0, int i1);
     tabletop::VoiceCues singerCues(int t, int n) const;
     const Word* sungWord(int t);      // the syllable a note sings (Synth.cpp)
     Part<RackOuts> rackOuts[numTracks];

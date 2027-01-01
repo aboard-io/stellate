@@ -64,10 +64,13 @@ void Engine::liveCtx(int t, MangleCtx& c) const {
     c.steps = std::max(1, int(std::lround(16 / c.D)));
     c.bpm = bpm;
     const double pos = clock16();
-    c.bar = mode == 1 && playing ? long(std::floor(std::fmod(pos, double(S.loop[1] - S.loop[0]) * 16) / 16)) : long(std::floor(pos / 16 + 1e-9));
+    c.bar = songBar(pos);
     long sceneBar = 0;
     const int scene = sceneFor(c.bar, sceneBar);
     chordsForBar(S, scene, sceneBar, c);
+    // (a live note is at 0, which is now: the chord under it is the one that sounds now, not the bar's first)
+    const Chord now = c.under[std::clamp(int(std::floor(pos - std::floor(pos / 16 + 1e-9) * 16 + 1e-6)), 0, 15)];
+    std::fill(std::begin(c.under), std::end(c.under), now);
     c.mangles = &liveMangles(t);
     c.live = true;
 }
@@ -280,9 +283,10 @@ void Engine::clearLive() {
 }
 
 // ---------------------------------------------------------------------- the screen's keys and MIDI
-// The note to write on step k of a track (counted from its start) for a key to be heard there: the other way of buildBar's follow, by
-// the chord that will be under it. The key itself where nothing moves it, or where no note would sound as it (CHORD TONES off the chord)
-int Engine::writtenKey(int t, long k, int n) const {
+// The note to write on step k of a track (counted from its start), off hundredths of a step beside it, for a key to be
+// heard there: the other way of buildBar's follow, by the chord that will be under it. The key itself where nothing moves it, or where no
+// note would sound as it (CHORD TONES off the chord)
+int Engine::writtenKey(int t, long k, int off, int n) const {
     const Song& S = cur->song;
     const Track& tr = S.tracks[size_t(t)];
     if (tr.mode == MODE_DRUMS || tr.follow == FOLLOW_OFF) return n;
@@ -292,11 +296,11 @@ int Engine::writtenKey(int t, long k, int n) const {
     const long bar = long(std::floor((trk[size_t(t)].origin + double(k0) * D) / 16 + 1e-9));
     long sceneBar = 0;
     const int scene = sceneFor(bar, sceneBar);
-    const Chord home = chordOn(S, &tr, homeChord(S, scene)), ch = chordOn(S, &tr, chordAt(S, scene, double(sceneBar) * 4 + std::clamp(int(std::floor(double(in) * D / 4 + 1e-6)), 0, 3)));
+    const Chord home = chordOn(S, &tr, homeChord(S, scene)), ch = chordOn(S, &tr, chordAt(S, scene, double(sceneBar) * 4 + std::clamp(int(std::floor((double(in) + off / 100.0) * D + 1e-6)), 0, 15) / 4.0));
     if (const int w = unfollowTrack(S, &tr, n, ch, home, tr.follow); w >= 0) return w;
     // (no key is moved to just this one: a note outside the scale, or off the chord for CHORD TONES. The key that comes nearest)
     int best = n, far = 128;
-    for (int w = std::max(0, n - 24); w <= std::min(127, n + 24); ++w) if (const int off = std::abs(followTrack(S, &tr, w, ch, home, tr.follow) - n); off < far) { best = w; far = off; }
+    for (int w = std::max(0, n - 24); w <= std::min(127, n + 24); ++w) if (const int by = std::abs(followTrack(S, &tr, w, ch, home, tr.follow) - n); by < far) { best = w; far = by; }
     return best;
 }
 
@@ -313,7 +317,7 @@ int Engine::liveNoteOn(int t, int n, int vel, int src) {
     int off = int(std::lround((at - std::round(at)) * 100));
     // (just on a third it would be read as a triplet's, and played where it is written: a hundredth of a step beside it is not)
     if (!even(tr) && onThird((std::round(at) + off / 100.0) * DIV_STEPS[tr.div])) off += (at - std::round(at)) * 100 > off ? 1 : -1;
-    const int nn = tr.mode == MODE_DRUMS ? tr.padOf(n) : writtenKey(t, long(std::round(at)), n);
+    const int nn = tr.mode == MODE_DRUMS ? tr.padOf(n) : writtenKey(t, long(std::round(at)), std::clamp(off, -50, 50), n);
     RecordEvent e;
     e.on = true; e.t = t; e.pat = rt.cur; e.s = s; e.n = nn; e.v = vel; e.o = std::clamp(off, -50, 50); e.l = 1; e.src = src;
     TrackRt::Rec* r = rt.recOf(keyStroke(src, n));

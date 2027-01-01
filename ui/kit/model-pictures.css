@@ -35,6 +35,22 @@
 .mp .mp-polar { fill: color-mix(in srgb, var(--ink) 9%, transparent); stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; }
 .mp .mp-floor { stroke: var(--line); stroke-dasharray: 2 3; }
 
+/* the pair alone, over a photograph that the page draws. Only the two take a hand: under them the photograph has its own */
+.mp.mp-ears { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; background: none; border: 0; pointer-events: none; overflow: hidden; }
+.mp-ears .mp-grab { pointer-events: auto; }
+/* (down, they wait where they would stand: taken there, they are up) */
+.mp-ears.mp-down-pair .mp-grab:not(:hover, :focus-visible, .mp-held) { opacity: .6; }
+.mp-ears.mp-down-pair .mp-cap { fill: #5b666e; stroke-dasharray: 3 3; }
+
+/* (a card shows the instrument alone until they are up) */
+.mp-card .mp-ears.mp-down-pair { visibility: hidden; }
+.mp-portrait button.mp-mics { position: absolute; bottom: 0; left: 0; z-index: 3; padding: 0; border: 0; width: 44px; height: 44px; display: grid; place-items: center; background: none; cursor: pointer; }
+.mp-portrait button.mp-mics.mp-high { bottom: auto; left: auto; top: 0; right: 0; }
+.mp-mics svg { width: 28px; height: 28px; border-radius: 50%; border: 2px solid white; box-sizing: border-box; padding: 1px; opacity: .75; }
+.mp-mics path { fill: none; stroke: white; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mp-mics[aria-pressed=true] svg { background: var(--portrait-blue); border-radius: 6px; opacity: 1; }
+.mp-portrait .mp-mics:focus-visible { outline: 3px solid white; outline-offset: -4px; }
+
 /* words */
 .mp text { font: 700 13px var(--sans); fill: var(--ink); stroke: none; }
 .mp .mp-name { fill: #fff; stroke: none; font-size: 13px; pointer-events: none; }
@@ -113,10 +129,10 @@
 .mp-portrait .routed i { position: relative }
 
 /* One grid section, with the same four rows even in a tall dock. */
-.mp-card > .g-sec { min-width: 0; flex: 1 1 auto !important; container: portrait / inline-size; overflow-y: auto }
+.mp-card > .g-sec { min-width: 0; flex: 1 1 auto !important; container: portrait / inline-size }
 .mp-card .g-in { min-height: 132px }
 .mp-card .g-in > .g-body { flex: 1 1 54% !important }
-.mp-card .g-in > .g-cells { flex: 1 1 46%; overflow-y: auto }
+.mp-card .g-in > .g-cells { flex: 1 1 46% }
 .mp-card .rg-pile { height: 100%; align-content: safe center; grid-template-rows: repeat(4, minmax(var(--unit), 1fr)); max-height: 282px; align-self: center }
 .mp-card .rg-pile > .rg { height: 100% }
 .pl .mp-card .pl-b.instrument-name { min-height: var(--unit); flex: 0 1 auto }
@@ -134,8 +150,7 @@
 .phone .mp-card .mp-portrait { flex: none; height: auto; aspect-ratio: 8 / 5 }
 .phone .mp-card .mp-portrait:has(.ml-grip) { height: calc(62.5cqw + 88px) }
 @container portrait (width < 636px) {
-  .mp-card .g-in { flex-direction: column; overflow-y: auto }
-  .phone .mp-card .g-in { overflow: visible }
+  .mp-card .g-in { flex-direction: column }
   .mp-card .g-in > .g-body, .mp-card .g-in > .g-cells { flex: none !important; width: 100% }
   .mp-card .g-body { height: auto }
   .mp-card .mp-portrait { height: auto; aspect-ratio: 8 / 5; flex: none }

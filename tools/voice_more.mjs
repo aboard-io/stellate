@@ -220,7 +220,7 @@ const ROW = { lyric: 'row row row your boat gent- ly down the stream', steps: [0
 function engItems(engines = [0, 1, 2, 3], preset = 'Lead singer, sung') {
   const items = [], SCALE = [0, 2, 4, 5, 7, 9, 11, 12, 14, 12, 11, 9, 7, 5, 4, 2, 0];
   for (const e of engines) for (let t = 0; t < 4; ++t) {
-    const T = TYPES[t], [lo, mid, hi] = PITCH[T], singer = `E${e}-${T}`, set = { engine: e, voiceType: t, choir: 1, harmony: 0 };
+    const T = TYPES[t], [lo, mid, hi] = PITCH[T], singer = `E${e}-${T}`, set = { engine: e, voiceType: t, choir: 1 };
     const opt = { fmin: t < 2 ? 55 : 100, fmax: t < 2 ? 900 : 1500 }, base = { singer, type: T, engine: ENGINES[e] };
     for (const [v, w] of [['a', 'ah'], ['i', 'ee'], ['u', 'oo']]) items.push({ ...base, what: 'held', tag: 'forte', file: v, opt, sing: { preset, set, lyric: w, vel: 127, notes: [lo, mid, hi].flatMap((k, i) => [{ key: k, dur: 3 }, ...(i < 2 ? [{ key: null, dur: 0.6 }] : [])]) } });
     if (t >= 2) for (const [v, w] of [['a', 'ah'], ['e', 'eh'], ['i', 'ee'], ['o', 'oh'], ['u', 'oo']]) items.push({ ...base, what: 'scale', tag: 'straight', file: v, opt, sing: { preset, set, lyric: w, vib: 0, notes: SCALE.map(s => ({ key: lo + s, dur: 0.8 })) } });

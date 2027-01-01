@@ -104,7 +104,7 @@ The choir:
 | Field | Range | Default | What it does | Command |
 |---|---|---|---|---|
 | `choir` | 1 to 4 | 1 | the singers | `voice.singers` |
-| `harmony` | 0 to 4 | 0 | UNISON, OCTAVES, FIFTHS, TRIAD, SPREAD | `voice.harmony` |
+| `members` | up to 8 | | What each of a choir sings (`sings`: 1 the tune, 3 a third over it, -8 an octave under it) and with whose voice (`voice`) | `voice.member` |
 | `scatter` | 0 to 100 | 40 | how far apart they come in | `voice.scatter` |
 | `spread` | 0 to 100 | 20 | how far off the pitch each comes in | `voice.spread` |
 | `blend` | 0 to 100 | 50 | how alike they are | `voice.blend` |

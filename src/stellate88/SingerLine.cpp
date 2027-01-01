@@ -89,6 +89,7 @@ const Person& person(int who) {
                                         { 0.985f, -1.5f, 1.f, 0.4f, -1.2f, -0.3f }, { 1.045f, 0.5f, 0.5f, -0.6f, -1.8f, 0.8f } };
     return ALL[std::clamp(who, 0, CHORUS - 1)];
 }
+bool sungBy(int note, int notes, int line, int lines) { return notes >= lines ? note * lines / notes == line : note == line * notes / lines; }
 Under shared(const float* notes, int count, int singers) {
     Under u {};
     for (int i = 0; i < std::min(singers, CHORUS); ++i) if (count > 0) u[size_t(i)] = notes[std::min(count - 1, singers < count ? i : i * count / singers)] - notes[0];
@@ -365,6 +366,7 @@ void Line::add(const Card& c, const Studio& s, const Manners& m, float* left, fl
     rate = s.rate;
     if (others == nullptr && (others = waiting.load(std::memory_order_acquire)) != nullptr) for (int who = 1; who < CHORUS; ++who) seat(who, chance);
     group = others != nullptr ? std::clamp(m.singers, 1, CHORUS) : 1;
+    lineNow = m.line; linesNow = m.lines;
     wide = m.wide;
     vowel = m.vowel;
     const Share share = shareOf(singers);
@@ -380,7 +382,7 @@ void Line::add(const Card& c, const Studio& s, const Manners& m, float* left, fl
     if (ending) fade(c, s);
     const auto parts = [&](int i, const std::vector<float>* src, int count, int at, float gain) {
         if (const auto* sp = m.spatial; sp && sp->count > 0) for (int k = 0; k < count; ++k)
-            sp->mono[(sp->offset + k) % sp->count][i] += src[k][size_t(at)] * gain;
+            sp->mono[sp->place[size_t(std::min(k, CHORUS - 1))] % sp->count][i] += src[k][size_t(at)] * gain;
     };
     for (int j = 0; j < n && tailAt < tailEnd; ++j, ++tailAt) {
         left[j] += tail[0][size_t(tailAt)]; right[j] += tail[1][size_t(tailAt)];
@@ -583,16 +585,16 @@ void Line::byHand(double now, const Manners& m) {
         acted = true;
         if (d.what == Done::LIFT) {
             if (nKeys == 0) score.plan.released(t, true);
-            else if (group > 1) chordNow(now + HOP);
+            else if (crowd()) chordNow(now + HOP);
             else if (at == nKeys) score.plan.moved(keys[size_t(nKeys - 1)].midi, now + HOP); // (back to the key still held)
             continue;
         }
         const bool legato = nKeys > 0;
         if (nKeys == KEYS) { std::copy(keys.begin() + 1, keys.end(), keys.begin()); --nKeys; }
-        keys[size_t(nKeys++)] = { d.key, d.midi, d.s.under };
+        keys[size_t(nKeys++)] = { d.key, d.midi, d.s.under, d.s.part };
         // keys struck together are a chord: she takes the highest, and one syllable
         if (legato && score.plan.singing() && score.plan.current().start > now) {
-            if (group > 1) { chordNow(now + HOP); continue; }
+            if (crowd()) { chordNow(now + HOP); continue; }
             if (d.midi > score.plan.current().midi) score.plan.moved(d.midi, now + HOP);
             continue;
         }
@@ -601,7 +603,7 @@ void Line::byHand(double now, const Manners& m) {
         Syllable x = d.kind == WORD ? d.s : score.haveVowel ? score.vowel : resting(*ear.card);
         x.midi = d.midi; x.level = d.level;
         x.under = {};
-        if (group > 1) x.midi = chordOf(x.under);
+        if (crowd()) x.midi = chordOf(x.under);
         if (m.phrasing > 0) {
             repeats = struck > 0 && d.kind == WORD && sameSounds(x, lastSaid) ? repeats + 1 : 0;
             if (struck++ == 0) tune = d.midi;
@@ -631,14 +633,17 @@ void Line::byHand(double now, const Manners& m) {
     haveLatest = false;
 }
 
-// A group shares the keys that are down. The top one's note, and the others' from it
+// A choir shares the keys that are down, each line its own of them and each of its singers one. The first one's note, and the
+// others' from it
 float Line::chordOf(Under& chord) const {
     if (nKeys == 1) { chord = keys[0].under; return keys[0].midi; }
     std::array<float, KEYS> tones;
-    for (int i = 0; i < nKeys; ++i) tones[size_t(i)] = keys[size_t(i)].midi;
+    for (int i = 0; i < nKeys; ++i) tones[size_t(i)] = keys[size_t(i)].midi - keys[size_t(i)].part;
     std::sort(tones.begin(), tones.begin() + nKeys, std::greater<float>());
-    chord = shared(tones.data(), nKeys, group);
-    return tones[0];
+    int at = 0, mine = 0;
+    for (int i = 0; i < nKeys; ++i) if (sungBy(i, nKeys, lineNow, linesNow) && mine++ == 0) at = i;
+    chord = shared(tones.data() + at, mine, group);
+    return tones[size_t(at)];
 }
 void Line::chordNow(double when) {
     Under chord;

@@ -176,10 +176,35 @@ const ownDef = ([key, label, tip, step, fmt]) => ({ id: ownId(key), args: { valu
     prep: c => vo(c) && voi(c).voice ? [] : [O.set(voicePath(c), factoryVoice(voi(c).voiceType))] },
   gen: c => { const n = C.range(ownId(key), {}); const r0 = Number(n.min) + (Number(n.max) - Number(n.min)) * 0.5; return { value: Math.round(r0 / step) * step }; } });
 C.need('voice.op', hasV, 'a VOICE operator in the sound');
+// ---- a choir, member by member (M.choirOf). Its first is the sound's own singer
+const most = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (vo(c, a)?.engine ?? 6) === 6 ? 8 : 4;
+const sung = (/** @type {CommandArgs} */ a) => (a.sings == null || M.CHOIR_PARTS.includes(a.sings) || Math.abs(a.sings) > 8 && Math.abs(a.sings) <= 15) && (a.voice == null || !!M.SINGERS[a.voice]);
+/** @param {CommandCtx} c @param {CommandArgs} a @param {ChoirMember[]} all @returns {Op[]} */
+const seated = (c, a, all) => {
+  const path = opPath(c, a), o = vo(c, a), one = all.length < 2, lead = all[0]?.voice ?? 0;
+  if (!o) return [];
+  return [...awake(c), O.set(path.concat('members'), one ? undefined : all), O.set(path.concat('choir'), all.length),
+    ...(one && (o.engine ?? 6) === 6 && lead !== (o.singer ?? 0) ? [O.set(path.concat('singer'), lead), ...A.singerOps(path, lead)] : []),
+    ...((o.choir > 1) !== !one ? [O.set(PP(c).concat('width'), one ? 40 : 70)] : [])];
+};
+/** who comes next: a part that nobody has, over the tune in the leader's own voice, under it in a lower one @param {Operator} o @param {ChoirMember[]} all @param {number} [sings] */
+const beside = (o, all, sings) => {
+  const has = new Set(all.map(m => m.sings)), part = sings ?? [3, 5, -8, -4, 8, -6].find(p => !has.has(p)) ?? 1, lead = o.singer ?? 0;
+  return { sings: part, voice: part < 0 && (o.engine ?? 6) === 6 ? Math.min(M.SINGERS.length - 1, lead + (part === -8 ? 3 : 1)) : lead };
+};
 C.defs('sound', [
   { id: 'voice.singers', args: { k: 'int?' }, label: 'SINGERS', short: 'SINGERS', noIcon: 'a number', requires: ['voice.op'], needs: needsV, tip: 'One singer, or a group: up to eight of SINGER, up to four of the others', value: opV('choir', { min: 1, max: 8, also: (c, a, v) => awake(c).concat([O.set(PP(c).concat('width'), v > 1 ? 70 : 40)]) }), /* (a choir stands wide) */ gen: (c, r) => ({ value: 1 + rnd(r, 8) }) },
-  { id: 'voice.mixed', args: { k: 'int?' }, label: 'MEN AND WOMEN', short: 'MIXED', noIcon: 'on or off', requires: ['voice.op'], needs: needsV, tip: 'A group of SINGER has men and women in it, the men an octave under', value: opV('mixed', { min: 0, max: 1, fmt: onOff }), gen: (c, r) => ({ value: rnd(r, 2) }) },
-  { id: 'voice.harmony', args: { k: 'int?' }, label: 'SING', short: 'SING', noIcon: 'a choice', requires: ['voice.op'], needs: needsV, tip: 'What the choir sings: unison, octaves, fifths, a triad or spread', value: opV('harmony', { choices: () => D.HARMONY }), gen: (c, r) => ({ value: rnd(r, 5) }) },
+  { id: 'voice.member', args: { i: 'int', sings: 'int?', voice: 'int?', k: 'int?' }, writes: ['tracks.*.patch'], label: 'ONE OF THE CHOIR', short: 'MEMBER', noIcon: 'a choice', requires: ['voice.op'], tip: 'What one of the choir sings, and with whose voice: the tune, a third over it, an octave under it',
+    when: (c, a) => sung(a) && Number(a.i) >= 0 && Number(a.i) < (vo(c, a)?.choir ?? 1) && (vo(c, a)?.choir ?? 1) > 1, whyNot: () => 'Choose someone in the choir',
+    gen: (c, r) => (vo(c)?.choir ?? 1) > 1 ? { i: rnd(r, vo(c)?.choir ?? 1), sings: M.CHOIR_PARTS[rnd(r, M.CHOIR_PARTS.length)] } : null,
+    run: (c, a) => { const all = M.choirOf(vo(c, a)); return seated(c, a, all.map((m, i) => i === a.i ? { sings: a.sings ?? m.sings, voice: a.voice ?? m.voice } : m)); } },
+  { id: 'voice.member.add', args: { sings: 'int?', voice: 'int?', k: 'int?' }, writes: ['tracks.*.patch'], label: 'ADD ONE TO THE CHOIR', short: 'ADD MEMBER', icon: 'plus', requires: ['voice.op'], tip: 'One more sings, with a part of their own',
+    when: (c, a) => sung(a) && (vo(c, a)?.choir ?? 1) < most(c, a), whyNot: (c, a) => 'This choir can have ' + most(c, a) + ' singers', gen: () => ({}),
+    run: (c, a) => { const o = vo(c, a); if (!o) return []; const all = M.choirOf(o), next = beside(o, all, a.sings); return seated(c, a, [...all, { ...next, ...(a.voice != null ? { voice: a.voice } : {}) }]); } },
+  { id: 'voice.member.remove', args: { i: 'int', k: 'int?' }, writes: ['tracks.*.patch'], label: 'TAKE ONE OUT OF THE CHOIR', short: 'REMOVE MEMBER', icon: 'close', requires: ['voice.op'], tip: 'The others keep their parts',
+    when: (c, a) => (vo(c, a)?.choir ?? 1) > 1 && Number(a.i) >= 0 && Number(a.i) < (vo(c, a)?.choir ?? 1), whyNot: () => 'Choose someone in the choir',
+    gen: (c, r) => (vo(c)?.choir ?? 1) > 1 ? { i: rnd(r, vo(c)?.choir ?? 1) } : null,
+    run: (c, a) => seated(c, a, M.choirOf(vo(c, a)).filter((_, i) => i !== a.i)) },
   { id: 'voice.type', args: { k: 'int?' }, label: 'VOICE', short: 'VOICE', noIcon: 'a choice', requires: ['voice.op'], needs: needsV, tip: 'Who sings: bass to soprano, robot, whisper, or a character with its own range', value: opV('voiceType', { choices: () => D.VOICE_TYPES, also: (c, a, v) => {
       const o = vo(c,a), path = opPath(c,a);
       const ops = [O.set(voicePath(c,a),factoryVoice(v))];
@@ -195,8 +220,10 @@ C.defs('sound', [
   { id: 'voice.singer', args: { k: 'int?' }, label: 'SINGER', short: 'SINGER', noIcon: 'a choice', requires: ['voice.op'], needs: needsV,
     tip: 'Choose the singing voice and its natural range', value: opV('singer', { choices: () => M.SINGERS.map(s => s.name),
       also: (c, a, v) => {
+        // (whoever of a choir had the voice that is changed changes with it)
+        const o = vo(c, a), all = o?.members?.length ? M.choirOf({ ...o, choir: o.members.length }).map(m => m.voice === (o.singer ?? 0) ? { ...m, voice: v } : m) : null;
         return A.singerOps(opPath(c,a),v)
-          .concat([O.set(PP(c).concat('speech', 'vib'), 0)]);
+          .concat([O.set(PP(c).concat('speech', 'vib'), 0)], all ? [O.set(opPath(c, a).concat('members'), all)] : []);
       } }), gen: (c, r) => ({ value: rnd(r, M.SINGERS.length) }) },
   { id: 'voice.sung', args: { t: 'int', as: 'str?', most: 'int?' }, writes: ['tracks.*.patch', 'tracks.*.patterns'], label: 'SUNG', noIcon: 'for scripts', when: (c, a) => !!c.s.tracks[a.t]?.patch?.ops?.some((/** @type {any} */ o) => o && o.type === 'VOICE'), tip: 'Sing this track in the chosen style. Notes over MOST are an octave lower',
     gen: (/** @type {any} */ c) => { const t = c.s.tracks.findIndex((/** @type {any} */ x) => x.patch?.ops?.some((/** @type {any} */ o) => o && o.type === 'VOICE')); return t < 0 ? null : { t }; },

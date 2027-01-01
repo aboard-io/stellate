@@ -164,7 +164,7 @@ for (const viewport of [320,390,520,1440]) {
   /** @type {Node} */
   const cube = spaceCube.create({
     small: viewport !== 1440, voices: () => voices, wings: () => [], selected: () => voices[chosen],
-    readAspect: () => 50, readEar: () => 30, readWalls: () => 40, meter: () => 0, stageOn: () => false,
+    readAspect: () => 50, readEar: () => 30, readWalls: () => 40, meter: () => 0, stageOn: () => false, inCanon: () => ({ can: false, on: false, tip: '' }),
     choose(/** @type {{t:number}} */ strip) { chosen = strip.t; },
     place() { assert.fail('cycling a stack must not move a track'); }
   });

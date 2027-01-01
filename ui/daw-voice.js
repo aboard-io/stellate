@@ -40,7 +40,7 @@ const expand = (g, t) => {
 const items = (g, t, el) => {
   const tr = S().tracks[t];
   if (!tr) return [];
-  const host = window.S88Hosts?.at(S(), t), isStand = host?.id === 'stand', rack = host && host.kind !== 'drums' && !isStand, pic = g.Z.shapeOf(tr), pad = tr.mode === 3 && tr.kit?.[g.U.pad];
+  const host = window.S88Hosts?.at(S(), t), isStand = host?.id === 'stand', rack = host && host.kind !== 'drums' && !isStand, miked = g.Z.miked(tr), pad = tr.mode === 3 && tr.kit?.[g.U.pad];
   const name = pad ? g.padsOf(tr)[g.U.pad] : g.nice(tr.patch && tr.patch.name && tr.patch.name !== 'INIT' ? tr.patch.name : tr.name), act = (id, args) => { A.U.track = t; if (tr.mode === 3) A.U.pad = g.U.pad; return g.act(id, args || {}); };
   if (singing(t)) return [
     { label: msg('dev-replace-instrument') + '…', go: () => g.U.toSounds(t) },
@@ -50,7 +50,7 @@ const items = (g, t, el) => {
   return [{ label: msg('dev-replace-instrument') + '…', go: () => g.U.toSounds(t) },
     face(g, t),
     !rack && !tr.patch?.instrument && editSound(g, pad),
-    pic && { label: msg(tr.patch.micPair ? 'parts-take-the-microphones-down' : 'parts-put-up-two-microphones'), go: () => { g.Z.mountPictures(); window.S88ModelPictures.mics(t); } },
+    miked && { label: msg(tr.patch.micPair ? 'parts-take-the-microphones-down' : 'parts-put-up-two-microphones'), go: () => { g.Z.mountPictures(); window.S88ModelPictures.mics(t); } },
     ...(own.length ? ['-', ...own] : []),
     '-', !rack && !own.length && { label: msg('dev-save-preset') + '…', go: () => g.ask(el, msg('voice-keep-it-as'), name.slice(0, 14), v => act('sound.keep', { value: v.slice(0, 14) })) },
     tr.mode !== 3 && { label: msg('voice-tuning') + '…', go: () => g.enter('room:tuning') }].filter(Boolean);

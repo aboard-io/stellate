@@ -132,23 +132,16 @@ const SIDE = { opened: true, folds: true, drag: true, head: false };
 const DOCK = { view: 'stellate/studio:dock', head: false };
 /** what is a window of its own over the song: name at the left, Close at the right */
 const WINDOWS = ['room', 'studio', 'chapter', 'shelf', 'video'].map(kind => ({ kind, to: 'room' }));
-const TO_SIDE = { kind: 'library', to: 'side' }, TO_SONG = { id: 'song', to: 'main' };
+const TO_SIDE = { kind: 'library', to: 'side' };
+/** the song, or one editor of it, with the tabs over it: Arrange, the clip, the sound, FX and Mix. Each has all of the window but the browser */
 const classic = {
   name: 'classic',
   about: msg('surface-shell-classic'),
-  area: ['bar bar', 'side main', 'side dock', 'side work'], columns: [252, '*'], rows: [HIGH, '*', TABS, 372],
-  regions: { bar: BAR, side: SIDE, main: { shows: 'song', head: false }, dock: DOCK, work: { opened: true, drag: true, head: false } },
-  layers: { room: { over: ['main', 'dock', 'work'], size: 'all' } },
-  routes: [TO_SIDE, ...WINDOWS, TO_SONG, { to: 'work' }],
+  area: ['bar bar', 'side dock', 'side main'], columns: [252, '*'], rows: [HIGH, TABS, '*'],
+  regions: { bar: BAR, side: SIDE, dock: DOCK, main: { shows: 'song', head: false } },
+  layers: { room: { over: ['dock', 'main'], size: 'all' } },
+  routes: [TO_SIDE, ...WINDOWS, { to: 'main' }],
   narrow: [{ under: 1000, fold: ['side'] }, { under: PHONE, lower: LOW, shell: 'stellate/studio:phone' }],
-};
-/** the dock in all of the window: the mixer, most of the time */
-const tall = {
-  ...classic, name: 'tall', about: msg('surface-shell-tall'),
-  area: ['bar bar', 'side dock', 'side work'], rows: [HIGH, TABS, '*'],
-  regions: { bar: BAR, side: SIDE, dock: DOCK, work: { shows: 'mix', head: false } },
-  layers: { room: { over: ['dock', 'work'], size: 'all' } },
-  routes: [TO_SIDE, ...WINDOWS, { to: 'work' }],
 };
 const phone = {
   name: 'phone',
@@ -175,7 +168,7 @@ const map = {
  *  a language that is read from right to left, what is at the side is at the other one */
 function shells({ turned = false, type = 1, grown = 1 } = {}) {
   const turn = row => turned ? [...row].reverse() : row;
-  return Object.fromEntries(Object.entries({ classic, tall, phone, map }).map(([name, s]) => [name, { ...s,
+  return Object.fromEntries(Object.entries({ classic, phone, map }).map(([name, s]) => [name, { ...s,
     area: s.area.map(row => turn(row.split(' ')).join(' ')), columns: turn(s.columns),
     rows: s.rows.map(q => q === '*' ? q : Math.round(q * grown / type)) }]));
 }

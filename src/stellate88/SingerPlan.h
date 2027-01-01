@@ -51,6 +51,7 @@ struct Syllable {
     double start = 0, end = 0;
     float midi = 60, level = 1;
     Under under {};                         // a group's other notes
+    float part = 0;                         // and how far the first one's is from the key that was played
     int note = 0;                           // whose it is: the sound of the track that sings it
     bool slides = false;                    // the song has it slid into (only a plain singer listens to this)
     bool wordless = false;                  // an ah, for nobody wrote a word here

@@ -29,18 +29,18 @@ Use the place ID as a URL fragment. Track IDs start at zero, so `#t1.notes` open
 | | Classic | Phone | Map |
 | --- | --- | --- | --- |
 | Song menu, play, position, tempo, key, undo, library, shell | the bar at the top, one row | the same bar, one row; the rest is in the menu | the same bar |
-| Tabs Clip, Devices, Mixer | at the top of the part under the song | five tabs under the bar: Tracks, Clip, Devices, Mixer, Browser | not there |
-| The song | the main part, always | the main part | a place on the map |
-| Notes; instrument and effects | the part under the song: Clip, Devices | a screen: Clip, Devices | grown from its own place |
-| Mixer | the same part, or the whole window | a screen | grown from its own place |
-| Chords, console, video | the same part, with a cross; from the song's menu, the console from the mixer's | a screen | grown from its own place |
-| A room | over the song and the part under it; the bar stays | a screen | grown from its own place |
+| Tabs Arrange, Clip, the instrument, FX, Mix | a row under the bar | five tabs under the bar: Tracks, Clip, Devices, Mixer, Browser | not there |
+| The song | the first tab, Arrange | the main part | a place on the map |
+| Notes; instrument and effects | a tab, over the whole window | a screen: Clip, Devices | grown from its own place |
+| Mixer | a tab, over the whole window | a screen | grown from its own place |
+| Chords, console, video | over the whole window; from the song's menu, the console from the mixer's | a screen | grown from its own place |
+| A room | over the song and its tabs; the bar stays | a screen | grown from its own place |
 | Library | the side, shown and hidden with B | a screen: Browser | its shelves are on the map, under the studios |
 | Song menu, key menu, shell | a menu | a menu | a menu |
 | A question | a dialog | a dialog | a dialog |
 
-- The part under the song is there only while something is open in it.
-- One editor is open there at a time. To open another replaces it, so nothing piles up.
+- One tab is on the screen at a time, and Escape comes back to Arrange from any of them.
+- A tab has one scroll, the page's own. No part of it scrolls by itself.
 - No shell has a window that floats over another. Everything is laid in the regions of the shell.
 - A narrow window folds the side first, and then becomes Phone. When it is wide again, Classic comes back.
 - A body is mounted once. A change of shell moves its box and does not make it again, so the caret, the scroll

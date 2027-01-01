@@ -1,5 +1,5 @@
 /* The stage in the mixer (ui/daw-stage.js): its floor from above with the listener in front, who is off it underneath, and its room at the side. */
-.sg { flex: 0 0 min(66%, 840px); min-width: 0; display: flex; gap: 6px; height: 100% }
+.sg { min-width: 0; display: flex; gap: 6px }
 .sg-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px }
 .sg-box { flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: 6px; background: #f8f9f8; overflow: hidden }
 /* (the walls: as thick as they give back) */
@@ -26,7 +26,7 @@
 .sg-wings.takes { box-shadow: 0 0 0 2px var(--blue, #1d5bff) inset }
 .pl .sg-wings .pl-b { min-height: 30px; padding: 0 12px 0 3px !important; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; cursor: grab }
 .sg-wings .tile { width: 24px; height: 24px }
-.sg-side { flex: none; width: 168px; display: flex; flex-direction: column; gap: 6px; overflow: hidden auto }
+.sg-side { flex: none; width: 168px; display: flex; flex-direction: column; gap: 6px }
 .sg-side > * { flex: none !important } .sg-side .rg { height: 30px }
 .sg-top { display: flex; gap: 6px } .sg-top .sg-pick { flex: 1 } .pl .sg-side .pl-b { min-height: 30px; font-weight: 600 } .pl .sg-side .pl-b:not([aria-pressed=true]) { background: #f8f9f8 }
 .pl .sg-side [aria-pressed=true] { background: rgba(28, 30, 33, .1); color: var(--pl-ink) }
@@ -36,12 +36,15 @@
 .mxtop [data-k="mx.stage"], .mxtop [data-k="mx.cube"] { display: flex; align-items: center; gap: 6px; min-height: var(--tap); font-weight: 600 }
 .pl .sg-pick { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px } .sg-pick span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .sg-side h4 { margin: 6px 0 0; display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--c) }
-.sg.sg-cube { flex: 0 0 min(72%, 900px) }
+/* ---- at a desk it lies over the strips at its full height, as wide as the screen, and the mixer scrolls down to them */
+.mxwrap:not(.small):has(> .sg) { display: grid; grid-template: auto auto / auto auto 1fr; align-content: start }
+.mxwrap:not(.small) > .sg { grid-column: 1 / -1; position: sticky; left: 0; width: var(--mx-w); height: auto }
+.sg:not(.small, .sg-cube) .sg-box { flex: none; height: 540px }
 /* ---- a phone: the floor the width of it, and the room underneath */
 .sg.small { flex-direction: column; min-width: 0; height: auto }
 .small .sg-box { height: 420px; flex: none } .small .sg-house { padding: 24px 24px 18px }
 .small .sg-wings { min-height: var(--tap) } .pl .small .sg-wings .pl-b { min-height: var(--tap) }
-.small .sg-side { width: auto; overflow: visible } .small .sg-side .rg { height: var(--unit) } .pl .small .sg-side .pl-b { min-height: var(--tap) }
+.small .sg-side { width: auto } .small .sg-side .rg { height: var(--unit) } .pl .small .sg-side .pl-b { min-height: var(--tap) }
 /* (what moves it is drawn on the floor already) */
 .sg-m > .mv-ring { display: none }
 /* (a pan that is a place on the stage has the stage's sign) */

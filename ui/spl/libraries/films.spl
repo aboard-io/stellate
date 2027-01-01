@@ -34,6 +34,7 @@ end
 # track T an empty sound for something found: no filter, one voice, GAIN dB louder
 def found(t, name, gain)
   setup(t, 1, name, 80, [])
+  sound.init # (whatever instrument the track came with)
   patch.value key="filter" value=0
   patch.value key="gain" value=gain
 end

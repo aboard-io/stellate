@@ -666,8 +666,8 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         for (int k = 0; k < singer::SINGERS; ++k) if (pieces.cards[k]) loaded.push(k);
         for (int t = 0; last && t < last->nTracks; ++t) if (const Op* o = trackSinger(last->tracks[size_t(t)])) {
             Json group = Json::array();
-            group.push(int(upperSinger(*o)));
-            if (o->mixed) group.push(int(singer::ranges[upperSinger(*o)].partner));
+            std::array<singer::Who, singer::SINGERS> who {};
+            for (int p = 0, all = voicesOf(*o, who); p < all; ++p) group.push(int(who[size_t(p)]));
             on.push(t);
             ids.push(std::move(group));
         }

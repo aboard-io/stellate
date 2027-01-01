@@ -463,7 +463,7 @@ void Engine::buildTrackBar(int t, long k0) {
     long sceneBar = 0;
     const int scene = sceneFor(c.bar, sceneBar);
     chordsForBar(S, scene, sceneBar, c);
-    for (int b = 0; b < 4; ++b) rt.barChord[b] = c.beat[b];
+    std::copy(std::begin(c.under), std::end(c.under), rt.barChord);
     // the pads the scene drops on a drum track (looping: the scene launched; none before one is)
     rt.barPadMask = tr.mode == MODE_DRUMS && scene >= 0 && (mode == 1 || loopSceneIdx >= 0) ? S.scenes[size_t(scene)].padMute[t] : 0;
     c.mangles = &tr.patterns[size_t(std::clamp(rt.cur, 0, int(tr.patterns.size()) - 1))].mangles; // (a bar with no pattern: the current one's, for live notes)
@@ -554,7 +554,7 @@ void Engine::scheduleStep(int t, long k) {
         e.pat = int16_t(plays ? pat : -1); e.local = int16_t(local); e.pass = int32_t(std::min(pass, 1 << 30)); e.before = int32_t(plays ? playsBefore(S, t, mode, k) : 0);
         e.len = float(stepPos(t, k + 1) - at); // (a shaped lane moves through it)
         { // the chord under this step (JUST tunes a choir to its root)
-            const Chord& ch = rt.barChord[std::clamp(int(std::floor(double(j) * D / 4 + 1e-6)), 0, 3)];
+            const Chord& ch = rt.barChord[std::clamp(int(std::floor(double(j) * D + 1e-6)), 0, 15)];
             int tones = 0;
             const KeyOctave* o = tr.oct.get(); // (in half steps, whatever the keys)
             const int home = o ? o->home(ch.root) : ch.root;

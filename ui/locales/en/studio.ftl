@@ -1365,7 +1365,6 @@ harmony-far = { $by ->
     [2] a tone
    *[other] { $by } semitones
     }
-harmony-fill-the-window = Fill the window
 # Which sounds follow the chords.
 harmony-follow = Follow
 harmony-follow-as-written = As written
@@ -6739,14 +6738,11 @@ dock-close = Close
 dock-devices = Sound
 dock-fx = FX
 dock-mixer = Mix
-dock-name = The clip and its track
-dock-open = Open
-dock-smaller = Under the song
+dock-name = Views of the song
+dock-other-track = Choose another track
 # List of song tracks in the studio dock.
-dock-tracks = Tracks
 # Whose clip it is, and what it is called: Singer · Verse 1
 dock-two = { $of } · { $name }
-dock-whole = Fill the window
 mixer-add-bus = Add bus
 # The button that adds a strip after the last bus
 mixer-bus = Bus
@@ -7160,6 +7156,7 @@ stage-lfo = Motion
 stage-lfo-tip = Move a voice automatically along a 3D trajectory inside the Space Cube
 stage-canon = Canon
 stage-canon-tip = Stagger the motion of the voices so they follow each other.
+stage-canon-alone = Canon needs two or more voices
 # Place each singer or synthesizer voice separately on the stage.
 stage-split = Split voices
 stage-split-tip = Unpack this track into individual voice orbs (choir singers or poly synth voices) so each can be placed and orbited independently in 3D space
@@ -7527,7 +7524,6 @@ vocal-ee = Ee
 vocal-effort = Effort
 vocal-eh = Eh
 vocal-envelope = Envelope
-vocal-fifths = Fifths
 vocal-filter = Filter
 vocal-filter-envelope = Filter envelope
 vocal-fine-tune = Fine tune
@@ -7535,12 +7531,10 @@ vocal-flat = Flat
 vocal-glide = Glide
 vocal-grains = Grains
 vocal-group = Group
-vocal-harmony = Harmony
 vocal-intimate = Intimate
 # Amount by which vocal filter tracks the played musical key pitch.
 vocal-key-follow = Key follow
 vocal-level = Level
-vocal-mixed = Mixed
 vocal-neural = Neural
 vocal-octaves = Octaves
 vocal-oh = Oh
@@ -7567,7 +7561,6 @@ vocal-timing = Timing
 vocal-tone = Tone
 vocal-touch = Touch
 vocal-transpose = Transpose
-vocal-triad = Triad
 vocal-tube = Tube
 vocal-tuned = Tuned
 vocal-type = Type
@@ -7633,8 +7626,6 @@ vocal-help-engine = Choose between the neural singer and the physical vocal trac
 vocal-help-type = Choose the character or vocal range.
 vocal-help-singer = Choose the singer. Each has a natural range and resting tone.
 vocal-help-singers = Choose how many voices sing together.
-vocal-help-harmony = Choose the intervals between voices in the group.
-vocal-help-mixed = Combine lower and higher voices in the group.
 vocal-help-scatter = Spread the singers’ entrances slightly apart in time.
 vocal-help-blend = Bring the singers’ tone closer together so they fuse.
 vocal-help-stage = Spread the singers across the stereo field.
@@ -7710,6 +7701,22 @@ voicelab-cube-about = Open the translucent 3D Space Cube in the mixer to place v
 voicelab-split-cube = Split in 3D Cube
 voicelab-split-cube-about = Unpack these voices into individual orbs in the 3D Space Cube so each can move on its own.
 voicelab-lfo-hint = Cutoff LFOs
+choir-title = Choir
+choir-member = { $voice }, { $part }
+choir-add = Add singer
+choir-remove = Remove singer
+choir-part = Part
+choir-above = Above
+choir-below = Below
+choir-unison = Unison
+choir-octave = Octave
+choir-nth = { $size ->
+    [3] 3rd
+   *[other] { $size }th
+}
+choir-part-above = { $part } above
+choir-part-below = { $part } below
+choir-chord-help = A single note is sung in these parts. A chord is shared among the singers.
 voicelab-filter-type = Filter type
 
 doc-cells-use-song = Use as the song
@@ -8225,8 +8232,7 @@ recording-monitor-auto = Auto
 recording-monitor-in = In
 recording-at-bar = Record at bar
 surface-studio-about = The studio: the song, its editors, the rooms and the library
-surface-shell-classic = The browser at the left, the song as tracks, and under it the dock: a clip, the devices of a track, or the mixer.
-surface-shell-tall = The dock in the whole window.
+surface-shell-classic = The browser at the left, and the song by its tabs: Arrange, a clip, the sound, FX and the mixer.
 surface-shell-phone = One place at a time, by the tabs under the bar.
 surface-shell-map = Everything on one map to zoom. What is opened grows from where it is.
 surface-layout-bands = Bands

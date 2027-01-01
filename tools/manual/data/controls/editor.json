@@ -1,31 +1,20 @@
 {
  "title": "The editor",
- "about": "The editor stands under the song, and its tabs choose what of the track it shows. On a phone it fills the screen, and on the map it opens from its place.",
+ "about": "The tabs are in a row under the bar, and each has the whole window. On the map, what a tab shows opens from its place.",
  "address": "#t1.sound",
  "in": ".dockhead",
  "controls": [
   {
    "name": "Tabs",
-   "range": "Clip, Devices, Mixer",
-   "about": "**Clip** shows the notes, **Devices** the instrument and its effects, and **Mixer** the strips of all tracks.",
-   "on": "/^(Clip|Devices|Mixer)$/"
+   "range": "Arrange, Clip, the instrument, FX, Mix",
+   "about": "**Arrange** shows the song, **Clip** the notes, the instrument's tab the instrument, **FX** its effects, and **Mix** the strips of all tracks.",
+   "on": "/^(Arrange|Tracks|Clip|Sound|FX|Mix)$/"
   },
   {
-   "name": "Fill the window",
-   "range": "ON, OFF",
-   "about": "Gives the editor the whole height of the window."
-  },
-  {
-   "name": "Parts of the whole song",
-   "range": "Chords, Mix, Video",
-   "about": "Chooses what of the whole song the editor shows, when it shows the song.",
+   "name": "The track's name",
+   "range": "Menu",
+   "about": "Says whose sound and notes the tabs show, and chooses another track.",
    "sometimes": true
-  },
-  {
-   "name": "Close",
-   "range": "Button",
-   "about": "Closes the editor. The song then has the whole height of the window.",
-   "on": "/^Close/"
   }
  ]
 }

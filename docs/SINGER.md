@@ -325,8 +325,8 @@ has the time: it begins as if she had been singing already, and is what is heard
 they too are the same in blocks of any size. A key waits longer with more of them: 30 ms with up to three, 35 with four,
 55 with five or more.
 
-**Card lifetime.** A song asks for `ui/cards/singer-NAME.bin` for each number in use. A mixed group asks for
-both. The web page shares pending requests and keeps the current song's files for offline playback and exports.
+**Card lifetime.** A song asks for `ui/cards/singer-NAME.bin` for each number in use. A choir asks for
+the card of each of its voices. The web page shares pending requests and keeps the current song's files for offline playback and exports.
 The native plug-in reads the requested assets when preparing a song. A weak registry lets instances share a
 decoded card. Each song snapshot keeps its cards alive until the audio thread has finished with it. Discovery,
 validation and release happen off the audio thread. A missing file can be retried from the words view.
@@ -540,6 +540,6 @@ The WAVs are for comparison only.
 
 ### What choirs still need
 
-A mixed group can run two different cards. Separate tracks are still needed for independent lines,
+A choir can run all six cards at once. Separate tracks are still needed for independent lines,
 and their breaths and consonant releases can disagree. Just tuning between singers and a mix that
 follows the changing lead in a duet remain open. A track that switches sounds keeps its first singer.

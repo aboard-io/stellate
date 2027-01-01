@@ -585,7 +585,7 @@ const song = (/** @type {BuilderState} */ s, g = M().song) => {
     const srcTr = l.includes(t) ? g?.tracks[t] : undefined;
     if (!srcTr) return Object.assign(m.newTrack(t, { name: '-' }), { patterns: [m.newPattern('A', 16)] });
     const x = Store.clone(srcTr);
-    for (const k of ['playsInto', 'wordsFrom', 'voiceOf', 'band', 'midiPort', 'out', 'clips']) Reflect.deleteProperty(x, k);
+    for (const k of ['playsInto', 'wordsFrom', 'band', 'midiPort', 'out', 'clips']) Reflect.deleteProperty(x, k);
     return Object.assign(x, { mute: 0, solo: 0, patterns: [m.newPattern('A', 16)], cur: 0, sends: [0, 0, 0] });
   });
   const pats = tracks.map((_, t) => (t === mine ? 0 : -1)), scenes = ((g || to).scenes).map(sc => ({ ...Store.clone(sc), pats }));

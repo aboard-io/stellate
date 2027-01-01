@@ -912,7 +912,8 @@ plugin.bypass track=1 slot=0
 ```
 
 ```result
-song.tracks[1].inserts[0].on: was 1, now 0
+song.tracks[1].inserts[0].on: changed
+song.tracks[1].inserts[0].ext.uid: changed
 ```
 
 See also: [`plugin.remove`](cmd-track.md#plugin-remove).
@@ -944,8 +945,10 @@ plugin.freeze track=1 slot=0 frozen=true
 ```
 
 ```result
-song.tracks[1].inserts[0].ext.preferFreeze: was 0, now 1
-song.tracks[1].inserts[0].ext.state: was "Live", now "Frozen"
+song.tracks[1].inserts[0].ext.uid: changed
+song.tracks[1].inserts[0].ext.preferFreeze: changed
+song.tracks[1].inserts[0].ext.state: changed
+song.tracks[1].inserts[0].ext.frozenHash: changed
 ```
 
 See also: [`plugin.load`](cmd-track.md#plugin-load).
@@ -1005,7 +1008,8 @@ plugin.macro track=1 slot=0 index=0 value=0.8
 ```
 
 ```result
-song.tracks[1].inserts[0].ext.macros[0]: was 0.5, now 0.8
+song.tracks[1].inserts[0].ext.uid: changed
+song.tracks[1].inserts[0].ext.macros[0]: changed
 ```
 
 See also: [`plugin.load`](cmd-track.md#plugin-load).
@@ -1037,8 +1041,9 @@ plugin.macroMap track=1 slot=0 index=0 paramId=42
 ```
 
 ```result
-song.tracks[1].inserts[0].ext.macroNames[0]: was "Macro 1", now "Param 42"
-song.tracks[1].inserts[0].ext.macroMap: added a list of 8
+song.tracks[1].inserts[0].ext.uid: changed
+song.tracks[1].inserts[0].ext.macroNames[0]: changed
+song.tracks[1].inserts[0].ext.macroMap: changed
 ```
 
 See also: [`plugin.macro`](cmd-track.md#plugin-macro), [`plugin.param`](cmd-track.md#plugin-param).
@@ -1068,7 +1073,8 @@ plugin.param track=1 slot=0 paramId=42 value=0.6
 ```
 
 ```result
-song.tracks[1].inserts[0].ext.params: added {"42":0.6}
+song.tracks[1].inserts[0].ext.uid: changed
+song.tracks[1].inserts[0].ext.params: changed
 ```
 
 See also: [`plugin.macro`](cmd-track.md#plugin-macro), [`plugin.macroMap`](cmd-track.md#plugin-macromap).
@@ -1094,7 +1100,9 @@ plugin.load track=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
 plugin.reload track=1 slot=0
 ```
 
-The song does not change.
+```result
+song.tracks[1].inserts[0].ext.uid: changed
+```
 
 See also: [`plugin.state`](cmd-track.md#plugin-state), [`plugin.window`](cmd-track.md#plugin-window).
 
@@ -1177,7 +1185,8 @@ plugin.state track=1 slot=0 state="Missing"
 ```
 
 ```result
-song.tracks[1].inserts[0].ext.state: was "Live", now "Missing"
+song.tracks[1].inserts[0].ext.uid: changed
+song.tracks[1].inserts[0].ext.state: changed
 ```
 
 See also: [`plugin.load`](cmd-track.md#plugin-load).
@@ -1204,7 +1213,9 @@ plugin.load track=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
 plugin.window track=1 slot=0 open=true
 ```
 
-The song does not change.
+```result
+song.tracks[1].inserts[0].ext.uid: changed
+```
 
 See also: [`plugin.load`](cmd-track.md#plugin-load), [`plugin.reload`](cmd-track.md#plugin-reload).
 

@@ -1,10 +1,10 @@
-// The chord editor stands in the dock whole: node tests/browser/chord-dock.mjs. BROWSER=webkit takes Safari's engine, SHOTS=dir keeps
-// pictures. On a desk, a small one, a tablet's width and a phone nothing in it is scrolled down to, every module is a press away,
+// The chord editor has the screen: node tests/browser/chord-dock.mjs. BROWSER=webkit takes Safari's engine, SHOTS=dir keeps
+// pictures. On a phone nothing in it is scrolled down to; at a desk all of its modules stand on one page, which is the only thing that scrolls,
 // every control in it can be brought into view and pressed, and a chord is added, turned, made longer, taken out and typed.
 import assert from 'node:assert/strict';
 import { chromium, webkit, home } from './site.mjs';
 const kind = process.env.BROWSER === 'webkit' ? webkit : chromium, dir = process.env.SHOTS, browser = await kind.launch(kind === chromium ? { args: ['--autoplay-policy=no-user-gesture-required'] } : {}), errors = [];
-const MODULES = ['chord', 'kind', 'bass', 'next', 'key', 'notes'];
+const MODULES = touch => touch ? ['chord', 'kind', 'next', 'key', 'notes'] : ['chord', 'kind', 'next', 'circle', 'fits', 'lattice'];
 for (const [w, h, touch] of [[1440, 900], [1280, 720], [1024, 768], [390, 844, true]]) {
   const context = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: !!touch, isMobile: !!touch }), page = await context.newPage(), ed = page.locator('.r-harmony'), at = `${w}x${h}: `;
   page.on('pageerror', e => errors.push(at + e));
@@ -13,7 +13,7 @@ for (const [w, h, touch] of [[1440, 900], [1280, 720], [1024, 768], [390, 844, t
   const key = k => ed.locator(`[data-k="${k}"]`).first(), press = async e => { await (touch ? e.tap() : e.click()); await page.waitForTimeout(150); }, chords = () => page.evaluate(() => window.S88.song.progs[0].chords), undo = () => page.evaluate(() => window.S88C.exec('edit.undo')), first = JSON.stringify(await chords());
   /** the editor and what holds it go no further down than they are high, and nothing in a module is cut at its foot */
   const whole = async what => {
-    const bad = await page.evaluate(() => { const out = []; for (const e of [document.querySelector('.r-harmony'), ...document.querySelectorAll('.r-harmony :is(.h-mods, .h-mod, .h-in, .h-line, .h-cards, .h-kinds, .h-list)')]) if (e.clientHeight && e.scrollHeight > e.clientHeight + 1) out.push([e.className, e.clientHeight, e.scrollHeight]); const r = document.querySelector('.r-harmony').getBoundingClientRect(); if (r.bottom > innerHeight + 3) out.push(['below the window', r.bottom]); if (document.querySelector('.r-harmony').scrollWidth > r.width + 1) out.push(['wider than its place']); return out; });
+    const bad = await page.evaluate(() => { const out = []; for (const e of [...document.querySelectorAll('.r-harmony.phone'), ...document.querySelectorAll('.r-harmony :is(.h-mods, .h-mod, .h-in, .h-line, .h-cards, .h-kinds, .h-list)')]) if (e.clientHeight && e.scrollHeight > e.clientHeight + 1) out.push([e.className, e.clientHeight, e.scrollHeight]); const r = document.querySelector('.r-harmony').getBoundingClientRect(); if (r.bottom > innerHeight + 3) out.push(['below the window', r.bottom]); if (document.querySelector('.r-harmony').scrollWidth > r.width + 1) out.push(['wider than its place']); return out; });
     assert.deepEqual(bad, [], at + what);
   };
   /** every control that is there: in the window, or brought there sideways, and then nothing lies over it */
@@ -22,6 +22,7 @@ for (const [w, h, touch] of [[1440, 900], [1280, 720], [1024, 768], [390, 844, t
       for (const e of document.querySelectorAll('.r-harmony :is(button, select, input, [role=slider], [role=button])')) {
         if (!e.getClientRects().length) continue;
         const side = e.closest('.h-side, .h-line'); if (side) { const a = e.getBoundingClientRect(), b = side.getBoundingClientRect(); if (a.left < b.left || a.right > b.right) side.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2; }
+        if (!document.querySelector('.r-harmony.phone')) e.scrollIntoView({ block: 'nearest' });
         const r = e.getBoundingClientRect(), x = Math.min(r.right - 2, Math.max(r.left + 2, r.left + r.width / 2)), y = r.top + r.height / 2, on = document.elementsFromPoint(x, y);
         const hit = on.slice(0, 3).some(q => e.contains(q) || q.closest('label')?.contains(e)) || (e.closest('.h-mark') && on.some(q => e.contains(q))) || e.matches('.h-note') && on.includes(e);
         if (r.top < box.top - 1 || r.bottom > box.bottom + 1 || r.left < box.left - 1 && !e.matches('.h-ch, .h-note') || !hit) out.push([e.dataset.k || e.getAttribute('aria-label') || e.className, Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), String(on[0]?.className?.baseVal ?? on[0]?.className)]);
@@ -34,7 +35,7 @@ for (const [w, h, touch] of [[1440, 900], [1280, 720], [1024, 768], [390, 844, t
   if (dir) await page.screenshot({ path: `${dir}/chord-dock-${w}.png` });
 
   // every module is a press away, in sight by its name before that, and whole when it is open
-  for (const m of MODULES.filter(m => !touch || m !== 'bass')) {
+  for (const m of MODULES(touch)) {
     const open = key('open-' + m);
     if (await open.count()) { const r = await open.boundingBox(); assert.ok(r.x >= 0 && r.x + r.width <= w && r.y + r.height <= h, at + m + ' has its name in sight'); await press(open); }
     await ed.locator(`[data-mod=${m}]`).waitFor(); await whole(m); await reach(m);
@@ -42,8 +43,8 @@ for (const [w, h, touch] of [[1440, 900], [1280, 720], [1024, 768], [390, 844, t
     if (touch && m === 'kind') for (const f of await ed.locator('.h-families .pl-b').all()) { await press(f); await whole('a family of kinds'); await reach('a family of kinds'); }
     if (dir) await page.screenshot({ path: `${dir}/chord-dock-${w}-${m}.png` });
   }
-  // a wheel over any of it moves nothing out of sight
-  if (!touch) { for (const s of ['.h-bar', '.h-line', '.h-mods']) { const r = await ed.locator(s).boundingBox(); await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await page.mouse.wheel(0, 600); await page.waitForTimeout(80); } assert.equal(await ed.evaluate(e => e.scrollTop), 0); }
+  // a wheel over any of it moves the page, wherever the hand is
+  if (!touch) { for (const s of ['.h-bar', '.h-line', '.h-mods']) { const r = await ed.locator(s).first().boundingBox(); await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await page.mouse.wheel(0, 600); await page.waitForTimeout(80); } assert.ok(await ed.evaluate(e => e.scrollTop > 0)); await ed.evaluate(e => { e.scrollTop = 0; }); }
 
   // added, from the ones that are offered; and one Undo takes it out
   await press(key('ch0')); if (await key('open-next').count()) await press(key('open-next'));
@@ -72,11 +73,10 @@ for (const [w, h, touch] of [[1440, 900], [1280, 720], [1024, 768], [390, 844, t
   await line.fill('Am F C G Em'); await press(page.locator(touch ? '.pl-pop [data-k="chords:write"]' : '.r-harmony [data-k="chords:write"]')); assert.equal((await chords()).length, 5, at + 'typed'); await undo(); await page.waitForTimeout(150); assert.equal(JSON.stringify(await chords()), first);
   // a part that shares its chords says so by its name, and gets its own there
   const n = await page.evaluate(() => window.S88.song.progs.length); await press(key('h-shared')); await press(page.locator('.pl-pop button', { hasText: 'Make unique' })); assert.equal(await page.evaluate(() => window.S88.song.progs.length), n + 1); await undo(); await page.waitForTimeout(150);
-  // twelve bars of blues, and a dock that is lower and higher than usual
+  // twelve bars of blues
   await page.evaluate(() => window.S88C.exec('prog.write', { p: 0, text: 'C7 F7 C7 C7 F7 F#dim7 C7/G A7 Dm7 G7 C7 G7' })); await page.waitForTimeout(250); await whole('twelve chords'); await reach('twelve chords'); if (dir) await page.screenshot({ path: `${dir}/chord-dock-${w}-twelve.png` });
-  if (!touch) for (const tall of [210, 420, 600]) { await ed.evaluate((e, t) => { e.style.bottom = 'auto'; e.style.height = t + 'px'; }, tall); /* (it is drawn again a frame after it is another height, and a busy machine is long about it) */ await page.waitForFunction(() => { const e = document.querySelector('.r-harmony'); return e.scrollHeight <= e.clientHeight + 1; }, null, { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(250); const bad = await ed.evaluate(e => e.scrollHeight > e.clientHeight + 1); assert.ok(!bad, at + 'a dock of ' + tall); if (dir) await page.screenshot({ path: `${dir}/chord-dock-${w}-h${tall}.png` }); }
   await context.close();
 }
 assert.deepEqual(errors, []);
 await browser.close();
-console.log('the chord editor stands in the dock whole, on a desk and a phone');
+console.log('the chord editor has the screen, on a desk and a phone');

@@ -181,7 +181,7 @@ async function recipeOp(r) { const n = (v, hi, d = 0) => Math.max(0, Math.min(hi
   if (r.variation) inst.parts.find((/** @type {{ kind: string; set: { variation?: unknown } }} */ p) => p.kind === 'ddsp').set.variation = r.variation;
   if (r.trim) inst.gain *= 10 ** (r.trim / 20);
   return M.op({ type: 'BUILT', inst: O.clone(inst), level: 100, ratio: 3, keytrack: 1, unison: 1, detune: 0, vel: r.vel ?? 50, pos: n(r.morph, 127), posY: n(r.matter, 127, 64), posZ: n(r.drive, 127, 64), pw: n(r.matter_b ?? (r.matter ?? 64) * 100 / 127, 100), fb: n(r.drive_b ?? (r.drive ?? 64) * 100 / 127, 100), damp: n(r.uni, 100, 50), snap: n(r.strike, 100, 0), cons: n(r.bright, 100, 58), breath: n(r.space, 100, 40), env: { a: 5, d: 900, s: 80, r: 350, ...(r.env || {}) },
-    ...(r.vt != null ? { voiceType: r.vt, style: r.style || 0, choir: r.choir || 1, harmony: r.harmony || 0, effort: r.effort ?? 58, singRing: r.ring ?? 30, growl: r.growl || 0, diction: 72, legato: 50 } : {}) }); }
+    ...(r.vt != null ? { voiceType: r.vt, style: r.style || 0, choir: r.choir || 1, ...(r.members ? { members: r.members } : {}), effort: r.effort ?? 58, singRing: r.ring ?? 30, growl: r.growl || 0, diction: 72, legato: 50 } : {}) }); }
 async function partHeard(i) {
   const drums = i.kind === 'grooves' || !!(Lib.phrase(i) || {}).drums;
   if (i.kind === 'ops' || i.kind === 'recipes') { const f = await partOps(0, i, 0, true); return Au.sample(f, { notes: [[0, 60, 7, 100], [8, 64, 7, 100], [16, 67, 14, 100]] }); }

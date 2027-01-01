@@ -5,7 +5,7 @@
 
 Every control of the window, screen by screen, with its range and what it does.
 
-The lists follow the window from the top: the bar, the tracks, the editor under the song with its tabs, the Library, and then the rooms. A name such as *The track's name* stands for a button that has a name of your own on it. In the program, stay on a control with the pointer to read what it does.
+The lists follow the window from the top: the bar, the tracks, the tabs and what each shows, the Library, and then the rooms. A name such as *The track's name* stands for a button that has a name of your own on it. In the program, stay on a control with the pointer to read what it does.
 
 ## The bar
 
@@ -121,7 +121,7 @@ Table: The head of a track
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **The track's name** | ON, OFF | Chooses the track, and shows it in the editor under the song. |
+| **The track's name** | ON, OFF | Chooses the track. Pressed twice, it opens the track's instrument. |
 | **Solo** | ON, OFF | Plays this track and no other. The button is there on the chosen track, and under the pointer. |
 | **Mute** | ON, OFF | Silences the track. |
 | **Menu** | Menu | Opens the menu of the track. |
@@ -157,7 +157,7 @@ Table: The track menu
 
 ## The editor
 
-The editor stands under the song, and its tabs choose what of the track it shows. On a phone it fills the screen, and on the map it opens from its place.
+The tabs are in a row under the bar, and each has the whole window. On the map, what a tab shows opens from its place.
 
 Open it at [`#t1.sound`](#t1.sound).
 
@@ -165,10 +165,8 @@ Table: The editor
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Tabs** | Clip, Devices, Mixer | **Clip** shows the notes, **Devices** the instrument and its effects, and **Mixer** the strips of all tracks. |
-| **Fill the window** | ON, OFF | Gives the editor the whole height of the window. |
-| **Parts of the whole song** | Chords, Mix, Video | Chooses what of the whole song the editor shows, when it shows the song. |
-| **Close** | Button | Closes the editor. The song then has the whole height of the window. |
+| **Tabs** | Arrange, Clip, the instrument, FX, Mix | **Arrange** shows the song, **Clip** the notes, the instrument's tab the instrument, **FX** its effects, and **Mix** the strips of all tracks. |
+| **The track's name** | Menu | Says whose sound and notes the tabs show, and chooses another track. |
 
 ## Sound
 

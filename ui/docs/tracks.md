@@ -31,7 +31,7 @@ Table: The head of a track
 
 | Control | Function |
 | --- | --- |
-| The name | Chooses the track, and opens its editor under the song. |
+| The name | Chooses the track. Press it twice to open the track's instrument. |
 | **S** | Plays this track alone, or with the others that have **S** on. |
 | **M** | Silences the track. |
 | Three dots | Open the menu of the track. |

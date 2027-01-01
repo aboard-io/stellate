@@ -8,7 +8,7 @@
  * }} LabSlider
  * @typedef {{
  *   S88Plain: Pick<PlainKit, 'h' | 'icon' | 'choice'>,
- *   S88Controls: {HUES: PlainKit['HUES'], ICONS: PlainKit['CONTROL_ICONS'], control(o: LabSlider): HTMLElement},
+ *   S88Controls: {HUES: PlainKit['HUES'], ICONS: PlainKit['CONTROL_ICONS'], control(o: LabSlider): RangeControl},
  *   S88InstrumentKit: {
  *     readInstrumentState(source: string, spec: object, spl: S88SplApi):
  *       Promise<{controls: Record<string, number>}>
@@ -1296,6 +1296,7 @@ function face(options) {
     }
   }
   function sync(next, reset = false) {
+    mics?.sync();
     let edited = false, redraw = false;
     for (const key of Object.keys(next)) {
       if (!schema.has(key)) continue;
@@ -1366,10 +1367,54 @@ function face(options) {
       onerror() {
         pictureUrl = false;
         overlay = null;
-        figure.replaceChildren(...(zone ? [zone] : []), name);
+        figure.replaceChildren(...(zone ? [zone] : []), name, ...(mics ? [mics.ears()] : []));
       } }) : name);
+  // The microphones stand in every view: two over the photograph, and under it their switch, what they hear and how far off
+  // they are. Moving or setting any of it puts them up.
+  const drawn = (/** @type {string} */ inside) => {
+    const e = svg('svg', { viewBox: '-12 -12 24 24', 'aria-hidden': 'true', class: 'ml-mic-sign' });
+    e.innerHTML = inside;
+    return e;
+  };
+  /** @param {S88ModelPicturesApi} Pictures @param {number} track */
+  function microphones(Pictures, track) {
+    const was = Pictures.pairOf(track), song = 'tracks.' + track + '.patch.micHeight';
+    const lamp = button('lab-btn ml-mic-on', () => { Pictures.mics(track); sync(); }, drawn(Pictures.micSign(0, 0)), h('span', null, t('parts-microphones')));
+    lamp.dataset.k = 'mics';
+    const hears = h('div', { class: 'ff-seg', role: 'group', 'aria-label': t('parts-pickup') },
+      ['parts-omni', 'parts-cardioid', 'parts-figure-8'].map((key, kind) => {
+        const one = button('', () => { Pictures.pair(track, { micPattern: kind }); options.done?.(); sync(); },
+          drawn('<g transform="rotate(90)">' + Pictures.lobe(kind, kind === 1 ? 7 : 0, 0, kind === 1 ? 14 : 9) + '</g>'));
+        one.dataset.hears = String(kind);
+        one.title = t(key);
+        one.setAttribute('aria-label', t(key));
+        return one;
+      }));
+    const bar = control({
+      song, k: 'micHeight', id: song, label: t('parts-distance'), about: t('parts-distance-of-the-microphones'), min: 0, max: 100, def: 32,
+      value: was.micHeight, icon: 'dial', hue: 'space', step: 1, arrow: 1, up: false, format: Pictures.away,
+      parse: (/** @type {string} */ input) => typed({ key: 'micHeight', min: 0, max: 100 }, Pictures.away, input), done: options.done,
+      set(/** @type {number} */ value, /** @type {string} */ gesture) { Pictures.pair(track, { micHeight: Math.round(value) }, 'far' + gesture); sync(); },
+    });
+    keyboard(bar);
+    const el = h('div', { class: 'ml-mics', role: 'group', 'aria-label': t('parts-microphones') }, lamp, hears, bar);
+    function sync() {
+      const now = Pictures.pairOf(track), on = !!now.micPair;
+      el.classList.toggle('ml-mics-off', !on);
+      lamp.setAttribute('aria-pressed', String(on));
+      lamp.title = t(on ? 'parts-take-the-microphones-down' : 'parts-put-up-two-microphones');
+      mark(hears, 'hears', now.micPattern);
+      if (bar.stands() !== now.micHeight) bar.sees(now.micHeight);
+    }
+    sync();
+    return { el, sync, ears: () => Pictures.ears(track) };
+  }
+  /** @type {number | null | undefined} */
+  const track = options.track;
+  const mics = track != null && root.S88ModelPictures ? microphones(root.S88ModelPictures, track) : null;
+  if (mics) figure.append(mics.ears());
   const detail = h('div', { class: 'ml-detail' });
-  const picture = h('div', { class: 'ml-picture' }, figure);
+  const picture = h('div', { class: 'ml-picture' }, figure, mics?.el || null);
   const lesson = h('div', { class: 'ml-lesson' });
   const view = h('div', { class: 'ml-view' });
   const body = h('div', { class: 'ff-body', 'data-scroll': 'model-lab' }, view);
@@ -1381,9 +1426,9 @@ function face(options) {
         options.replace && h('button', { type: 'button', class: 'pl-b', 'data-k': 'sound', onclick: options.replace }, t('dev-replace')),
         h('div', { class: 'ml-identity' }, h('span', { class: 'ff-icon', 'aria-hidden': 'true' }, icon(grand ? 'keys' : 'audio', 23)),
           h('h2', null, text('title')), root.S88InstrumentName?.button(options.track, name, grand ? 'synth:PIANO' : 'synth:PHYS') || h('span', { class: 'ml-name' }, name)),
-        button('pl-b pl-q ml-reset', reset, icon('undo', 18), text('reset')),
-        h('a', { class: 'pl-b pl-q ml-sources', href: '#docs:sources/' + spec.id, title: t('synthbook-sources') }, t('synthbook-sources')),
-        modes),
+        modes,
+        Object.assign(button('pl-b pl-q ml-reset', reset, icon('undo', 18), h('span', null, text('reset'))), { title: text('reset') }),
+        h('a', { class: 'pl-b pl-q ml-sources', href: '#docs:sources/' + spec.id, title: t('synthbook-sources') }, t('synthbook-sources'))),
       h('footer', { class: 'ml-listen' }, h('span', null, text('touch')), touch,
         button('lab-btn ml-hear', hear, icon('play', 18), hearLabel)),
       body, message));
@@ -1402,7 +1447,7 @@ function face(options) {
     tabs.hidden = state.mode !== 'edit';
     mark(tabs, 'part', state.section);
     figure.querySelector('.ml-pointer')?.remove();
-    picture.replaceChildren(figure);
+    picture.replaceChildren(figure, ...(mics ? [mics.el] : []));
     if (zone) figure.append(zone);
     if (state.mode === 'edit') {
       if (!lesson.parentElement || view.firstElementChild !== picture) view.replaceChildren(picture, lesson, tabs, detail);
@@ -1420,9 +1465,9 @@ function face(options) {
       view.replaceChildren(picture, detail);
       detail.replaceChildren(heading(text('controls'), name), ...parts.map(group));
       if (pictureUrl && root.S88ModelPictures) {
-        const body = root.S88ModelPictures.portrait({id:spec.id, src:pictureUrl, points}, name, [...sliders.values()]);
+        const body = root.S88ModelPictures.portrait({id:spec.id, src:pictureUrl, points}, name, [...sliders.values()], mics && track != null ? { track } : {});
         for (const grip of body.querySelectorAll('.ml-grip')) keyboard(grip);
-        picture.replaceChildren(body, ...(zone ? [zone] : []));
+        picture.replaceChildren(body, ...(zone ? [zone] : []), ...(mics ? [mics.el] : []));
       }
     } else {
       view.replaceChildren(picture, detail);

@@ -304,8 +304,6 @@ interface WordsApi {
   join(toks: string[]): string; line(pat: Pattern): WordLine; sections(s: Song, t: number): (WordLine & { k: number; p: number })[];
   /** the sections that play pattern p; a lyric as verses */
   sharing(s: Song, t: number, p: number): number[]; verses(text: string): string[];
-  /** (os/app/singers.js) the choices; the one a track has; the most notes at once on it; the track of its echo or hum, or -1; the notes an echo has no room for */
-  HOWS: string[]; how(tr: Track): string; chords(tr: Track): number; second(s: Song, t: number): number; echoLoses(tr: Track): number;
   write(c: CommandCtx, idxs: number[], syl: (Partial<WordSyl> | null | undefined)[]): Op[]; retype(c: CommandCtx, i: number, value: unknown): Op[];
   target(c: CommandCtx, i: number): number; labels(c: CommandCtx): WordLabel[]; shows(tr: Track | null | undefined): boolean;
   menuItems(c: CommandCtx): MenuItem[]; pronItems(c: CommandCtx, word: string, x: Partial<WordInfo>): MenuItem[];
@@ -557,6 +555,7 @@ interface S88AppApi {
    * progression typed and said (I VI:MIN IV V:7*2); every genre's parts filled in; the section picked (-1 none); what
    * a section of the draft plays */
   designGenreParts: {
+    fieldsOf(g: BandGenre): GenreMap;
     current(): { genre: BandGenre | null, seed: number, dirty: boolean };
     /** is this the name of a genre of yours that is not the one open? */ others(name: string): boolean;
     lanes: { lane: string, name: string }[]; kindsOf(t: number): string[];

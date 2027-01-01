@@ -4,7 +4,7 @@
 #include "Regions.h"
 #include "Lanes.h"
 #include "SingerPhrase.h"
-#include "SingerList.h"
+#include "ChoirParts.h"
 #include "ScorePlayer.h"
 #include "BowedModels.h"
 #include "Tracks.h"
@@ -101,7 +101,6 @@ enum VoiceType { VT_BASS, VT_TENOR, VT_ALTO, VT_SOPRANO, VT_ROBOT, VT_WHISPER, V
                  VT_SCREAMER, VT_YELLER, VT_SCATTER, VT_CROONER, VT_HOTLADY, VT_ENCHANTRESS, VT_PERSIANCAT, VT_BELTER,
                  VT_FALSETTO, VT_SOULSHOUTER, VT_YODELER, VT_THROATSINGER, VT_DEATHGROWL, VT_PUNKSNEER, VT_CHANTEUSE,
                  VT_FLAMENCO, VT_BLUESMOAN, VT_LULLABY, VT_SNAP, VT_COUNT };
-enum Harmony { HM_UNISON, HM_OCTAVES, HM_FIFTHS, HM_TRIAD, HM_SPREAD, HM_COUNT };
 enum GlideMode { GM_ALWAYS, GM_LEGATO, GM_SLIDE };
 enum KeyPriority { KP_LAST, KP_LOW, KP_HIGH };
 enum TrackMode { MODE_POLY, MODE_MONO, MODE_DRUMS = 3, MODE_AUDIO = 4 }; // (2 is not used). AUDIO: clips on the song's bars (section 44)
@@ -360,7 +359,8 @@ struct Op {
     // PLUCK: damp is the decay (0 rings long .. 100 dead); DRUM: snap is the attack/noise amount
     float damp = 40, snap = 50;
     // VOICE
-    int choir = 1, harmony = 0, voiceType = VT_TENOR;
+    int choir = 1, voiceType = VT_TENOR;
+    ChoirMembers members {}; // (of a choir, the first `choir` of them)
     // the voice's values (roadmap, "Voices you design"): its own when the song gives them (JSON "voice"), else the factory
     // voice voiceType names (an older song's, every one before 2026-12-09: as it was). voiceType stays its starting point
     VoiceTypeInfo voice {};
@@ -388,7 +388,6 @@ struct Op {
     float phrasing = 80;
     int phraseAs = 1;
     singer::Who singerId = singer::SOPRANO;
-    bool mixed = false; // a group of them is men and women, half and half
     // STYLE (JSON "style", Speech.h SingStyle): how the singer sings, CLASSICAL, POP or one of POP's sub-styles
     // (docs/VOICE-POP.md); missing, an older song's singer sings CLASSICAL, as the first fits had it
     int vstyle = 0;
@@ -1019,13 +1018,14 @@ struct Track {
     // it from song to song, and works it out again when what it comes from has changed)
     std::shared_ptr<const std::vector<singer::Reading>> her;
     double herBpm = 120;
-    std::shared_ptr<singer::TrackLine> line, men; // who sings it, and the men beside the women (a song keeps the lines it needs)
+    // THE SINGER's lines: one for each kind of voice in the group, the highest first (a song keeps the lines it needs), whose
+    // each is, and the octaves that bring the tune to it (SingerTrack.cpp)
+    int voices = 0;
+    std::array<singer::Who, singer::SINGERS> who {};
+    std::array<std::shared_ptr<singer::TrackLine>, singer::SINGERS> lines;
+    std::array<std::shared_ptr<const singer::Card>, singer::SINGERS> cards;
+    std::array<int, singer::SINGERS> octaves {};
     uint64_t herNotes = 0;    // all that a note is given to a singer with: another, and what she has heard of is given again
-    int herOctaves = 0;       // THE SINGER: the octaves that bring its tune to her (SingerTrack.cpp)
-    int hisOctaves = 0;       // (and, in a group of men and women, to the men)
-    singer::Who singerId = singer::SOPRANO;
-    std::shared_ptr<const singer::Card> singerCard, partner;
-    bool mixed = false;       // or men and women together: the women as she is, and the men beside them
     std::vector<int16_t> lyricSung; // the lyric's words (or ah), a word a note: what live notes sing when the pattern has no words
     std::vector<Seg> allSegs; // the whole lyric, for SAY
     int word = 0;
@@ -1606,9 +1606,19 @@ std::string voiceTypesJson();
 VoiceTypeInfo voiceFromJson(const Json& j, int voiceType);
 // the tract length (cm) a voice type sings with (BASS 19 .. SOPRANO 14.6; ROBOT, WHISPER a tenor's; GIANT 26)
 float voiceTypeLen(int voiceType);
-// A mixed group takes the upper and lower lines of a pair.
+// The kinds of voice an operator sings with, the highest first. How many there are
+inline int voicesOf(const Op& o, std::array<singer::Who, singer::SINGERS>& who) {
+    uint32_t in = 0;
+    if (o.choir < 2) in = 1u << uint32_t(o.singerId);
+    else for (int i = 0; i < o.choir; ++i) in |= 1u << uint32_t(o.members[size_t(i)].voice);
+    int n = 0;
+    for (int k = 0; k < singer::SINGERS; ++k) if ((in >> k) & 1) who[size_t(n++)] = singer::Who(k);
+    return n;
+}
 inline singer::Who upperSinger(const Op& o) {
-    return o.mixed ? std::min(o.singerId, singer::ranges[o.singerId].partner) : o.singerId;
+    std::array<singer::Who, singer::SINGERS> who {};
+    voicesOf(o, who);
+    return who[0];
 }
 inline const Op* trackSinger(const Track& tr) {
     if (tr.mode == MODE_DRUMS || tr.mode == MODE_AUDIO) return nullptr;

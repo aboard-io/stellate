@@ -114,7 +114,7 @@ export async function live() {
   let replacement = -1;
   const page = {
     U: { t: 0, k: 0, pad: 0, wide: false, toSounds(/** @type {number} */ t) { replacement = t; } }, TR: { midiInto: () => -1 }, nice: String, color: String, tint: String,
-    K: () => el('div'), soundCards: () => [{ id: 'base', sections: [{ list: [] }] }], Z: { instrument: () => [] },
+    K: () => el('div'), soundCards: () => [{ id: 'base', sections: [{ list: [] }] }], Z: { instrument: () => [], mountPictures() {} },
     D: { lay(/** @type {HTMLElement} */ body, /** @type {{title?:HTMLElement}[]} */ cards) {
       for (const card of cards) body.append(card.title || el('div'));
     } },

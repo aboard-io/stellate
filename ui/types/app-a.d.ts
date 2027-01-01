@@ -564,7 +564,8 @@ interface SpaceLfo { shape: number; rate: number; sync: number; size: number; ti
 interface VoicePlace { x: number; height: number; depth: number; lfo?: SpaceLfo }
 interface StageSettings { on: number; bus: number; size: number; walls: number; ear: number; mix: number; level?: number; aspect?: number }
 interface S88AppApi { stage: { DEFAULTS: StageSettings; KEYS: string[]; PRESETS: Record<string, Partial<StageSettings>>; FRONT: number; LFO_DEF: SpaceLfo; lfoOf(q?: unknown): SpaceLfo; of(s?: Song): StageSettings; on(s?: Song): boolean; at(a: StageStrip, s?: Song): { x: number; depth: number } | null; at3d(a: StageStrip, s?: Song): { x: number; depth: number; height: number; lfo: SpaceLfo } | null;
-  stands(a: StageStrip, s?: Song): boolean; strips(s?: Song): StageStrip[]; drums(s: Song, t: number): StageStrip[]; standing(s?: Song): StageStrip[]; whyNot(s: Song, a: StageStrip): string; pathOf(a: StageStrip): (string | number)[]; nameOf(s: Song, a: StageStrip): string } }
+  stands(a: StageStrip, s?: Song): boolean; strips(s?: Song): StageStrip[]; drums(s: Song, t: number): StageStrip[]; standing(s?: Song): StageStrip[]; whyNot(s: Song, a: StageStrip): string; pathOf(a: StageStrip): (string | number)[]; nameOf(s: Song, a: StageStrip): string;
+  /** do they all make one movement, one after another? */ inCanon(a: StageStrip, s?: Song): boolean } }
 
 interface DrawingSurface {width:number;height:number;buffer:Uint8Array;rgba:Uint8ClampedArray}
 interface DrawingStore {

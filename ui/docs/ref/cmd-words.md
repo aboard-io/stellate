@@ -23,7 +23,6 @@ Table: Commands on this page
 | [`words.track`](#words-track) | Makes a second track with the same singer, for other words at the same time. |
 | [`words.tune`](#words-tune) | Words for a section without notes, and a plain tune in the key to sing them on. |
 | [`words.unpron`](#words-unpron) | Removes a pronunciation that `words.pron` set. |
-| [`words.voices`](#words-voices) | Chooses what a singing track makes of more than one note at a time, or gives it a second voice. |
 
 ## words.edit
 
@@ -244,7 +243,7 @@ say song.tracks[7].name
 VOICE 2
 ```
 
-See also: [`words.voices`](cmd-words.md#words-voices), [`track.duplicate`](cmd-track.md#track-duplicate).
+See also: [`voice.member.add`](cmd-voice.md#voice-member-add), [`track.duplicate`](cmd-track.md#track-duplicate).
 
 ## words.tune
 
@@ -273,7 +272,7 @@ song.tracks[6].patterns[0].len: was 16, now 128
 song.tracks[6].patterns[0].notes length: was 0, now 3
 ```
 
-See also: [`words.shift`](cmd-words.md#words-shift), [`words.track`](cmd-words.md#words-track), [`words.unpron`](cmd-words.md#words-unpron), [`words.voices`](cmd-words.md#words-voices).
+See also: [`words.shift`](cmd-words.md#words-shift), [`words.track`](cmd-words.md#words-track), [`words.unpron`](cmd-words.md#words-unpron).
 
 ## words.unpron
 
@@ -301,42 +300,6 @@ song.pron: removed
 ```
 
 See also: [`words.pron`](cmd-words.md#words-pron).
-
-## words.voices
-
-```text
-words.voices how=TEXT [beats=NUMBER] [apart=TEXT] [under=TEXT] [third=TEXT]
-```
-
-Chooses what a singing track makes of more than one note at a time, or gives it a second voice.
-
-Table: Arguments of words.voices
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `how` | string | Yes |  |  | `"TOGETHER"`: all the notes of a chord sing the same syllable. `"DOUBLE"`: two singers on the one line. `"ECHO"`: the same words again, later, on a track that follows this one. `"TOP"`: the top note only. `"HUM"`: the notes under the top one hum, on a track that follows this one. |
-| `beats` | number | No | 0.25 to 32 |  | How much later the echo is, in beats. Notes that would start after the end of the pattern are left out. |
-| `apart` | string | No |  |  | Where the second singer of `DOUBLE` is: `"SAME"` or `"OCTAVE"`. |
-| `under` | string | No |  |  | The vowel of `HUM`: `"OO"` or `"AH"`. |
-| `third` | string | No |  |  | Where the second voice is. |
-
-Needs: a singer on the track. Changes: the field `manyVoices` of the track, the number of its singers, the chance of its lower notes, and the track of the echo or hum.
-
-Errors: `words.voices REFUSED` on a track that follows another, and when an echo or a hum needs a track and the song is full.
-
-```spl alone
-track.select track=6
-sound.put sound={patch: {ops: [{type: "VOICE", level: 100}]}}
-note.add notes=[[0, "C4", 2], [4, "D4", 2]] words="oh ri-"
-words.voices how="ECHO" beats=2
-say song.tracks[7].name
-```
-
-```result
-VOICE ECHO
-```
-
-See also: [`words.track`](cmd-words.md#words-track), [`voice.singers`](cmd-voice.md#voice-singers).
 
 ## Related topics
 

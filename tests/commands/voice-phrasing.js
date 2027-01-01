@@ -76,12 +76,12 @@ module.exports = (H, assert) => {
   const voice = (/** @type {number | undefined} */ singer, extra = {}) => ({ type: 'VOICE', engine: 6, singer, ...extra });
 
   Object.assign(T, {
-    'phrasing: first singer and mixed partner agree with the engine, independent of card order'() {
+    'phrasing: the first singer and the highest of a choir agree with the engine, independent of card order'() {
       const s = M.initSong(1), tr = s.tracks[0];
       tr.mode = 0;
       tr.sounds = [{ patch: { ops: [voice(0)] } }];
       /** @type {Array<[ReturnType<typeof voice>, number]>} */
-      const cases = [[voice(5), 5], [voice(5, { mixed: 1, choir: 2 }), 2], [voice(5, { mixed: 1, choir: 1 }), 5], [voice(4, { seng: [1] }), 0]];
+      const cases = [[voice(5), 5], [voice(5, { members: [{ voice: 2 }, { voice: 5 }], choir: 2 }), 2], [voice(5, { members: [{ voice: 2 }], choir: 1 }), 5], [voice(4, { seng: [1] }), 0]];
       for (const [first, id] of cases) {
         tr.patch = { ops: [first] };
         assert(H.eng('setSong', [JSON.stringify(s), 1]));

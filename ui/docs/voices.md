@@ -171,7 +171,8 @@ Table: The commands of a choir
 | Command | Range | Function |
 | --- | --- | --- |
 | [`voice.singers`](ref/cmd-voice.md#voice-singers) | 1 to 8 in SINGER, 1 to 4 otherwise | Singers per note. |
-| [`voice.harmony`](ref/cmd-voice.md#voice-harmony) | | Puts the singers in unison, octaves, fifths or triads. |
+| [`voice.member`](ref/cmd-voice.md#voice-member) | | Gives one singer a part of the note and a voice. |
+| [`voice.member.add`](ref/cmd-voice.md#voice-member-add) | | Adds a singer, with a part of their own. |
 | [`voice.scatter`](ref/cmd-voice.md#voice-scatter) | 0 to 100 | Spreads the moments at which they start. |
 | [`voice.spread`](ref/cmd-voice.md#voice-spread) | 0 to 100 | Spreads their pitch. |
 | [`voice.blend`](ref/cmd-voice.md#voice-blend) | 0 to 100 | Makes the singers more alike. |
