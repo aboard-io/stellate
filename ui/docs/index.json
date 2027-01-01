@@ -16947,7 +16947,7 @@
   "group": "Commands",
   "number": "7.139",
   "path": "ref/cmd-design-genre",
-  "cells": 118,
+  "cells": 119,
   "heads": [
    {
     "id": "design-genre-bars",
@@ -16996,6 +16996,10 @@
    {
     "id": "design-genre-colour",
     "text": "design.genre.colour"
+   },
+   {
+    "id": "design-genre-contour",
+    "text": "design.genre.contour"
    },
    {
     "id": "design-genre-curve",

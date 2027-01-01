@@ -3317,10 +3317,6 @@
     "bus.eqOn": [
       "bus"
     ],
-    "bus.fbLoop": [
-      "bus",
-      "value"
-    ],
     "bus.level": [
       "bus",
       "value"
@@ -9908,11 +9904,6 @@
       "on",
       "tap"
     ],
-    "sound.blend": [
-      "x",
-      "y"
-    ],
-    "sound.blended": [],
     "sound.builtGm": [
       "value"
     ],
@@ -9944,11 +9935,6 @@
     ],
     "sound.remove": [
       "sound"
-    ],
-    "sound.round": [],
-    "sound.voice": [
-      "voice",
-      "settings"
     ],
     "stage.aspect": [
       "value"
@@ -10980,14 +10966,6 @@
     "tuning.write": [
       "text",
       "where"
-    ],
-    "vector.at": [
-      "x",
-      "y"
-    ],
-    "vector.on": [],
-    "vector.orbit": [
-      "value"
     ],
     "verse.flip": [
       "syllable",

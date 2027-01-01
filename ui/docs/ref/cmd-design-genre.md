@@ -23,6 +23,7 @@ Table: Commands on this page
 | [`design.genre.code`](#design-genre-code) | Gives the genre rules of its own as an SPL script, which the band asks while it composes. |
 | [`design.genre.codeExample`](#design-genre-codeexample) | Puts a script of example rules into the genre, in place of the one it has. |
 | [`design.genre.colour`](#design-genre-colour) | Sets the effects of a player, its slow movement and its place from left to right. |
+| [`design.genre.contour`](#design-genre-contour) | Sets several performance dials of the genre at once. |
 | [`design.genre.curve`](#design-genre-curve) | Sets how the energy goes from the start of a song to its end. |
 | [`design.genre.cycle`](#design-genre-cycle) | Sets the chord of one bar in the chords of a section. |
 | [`design.genre.density`](#design-genre-density) | Sets how many hits the drums have in a bar. |
@@ -430,6 +431,29 @@ design.genre.colour member=2 insert="CHOR" amount=40 mix=50 chorus=20 delay=10 r
 The song does not change.
 
 See also: [`design.genre.member`](cmd-design-genre.md#design-genre-member), [`design.genre.motion`](cmd-design-genre.md#design-genre-motion).
+
+## design.genre.contour
+
+```text
+design.genre.contour shape=MAP
+```
+
+Sets several performance dials of the genre at once. One Undo takes them all back.
+
+Table: Arguments of design.genre.contour
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `shape` | map | Yes |  |  | The dials by name, such as layers and dropouts, each with a whole value from 0 to 100. |
+
+```spl alone
+design.genre.blank
+design.genre.contour shape={"layers": 25, "dropouts": 10}
+```
+
+The song does not change.
+
+See also: [`design.genre.dial`](cmd-design-genre.md#design-genre-dial).
 
 ## design.genre.curve
 

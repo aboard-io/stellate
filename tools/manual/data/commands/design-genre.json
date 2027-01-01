@@ -315,6 +315,16 @@
     "design.genre.member"
    ]
   },
+  "design.genre.contour": {
+   "about": "Sets several performance dials of the genre at once. One Undo takes them all back.",
+   "args": {
+    "shape": "The dials by name, such as layers and dropouts, each with a whole value from 0 to 100."
+   },
+   "example": "design.genre.blank\ndesign.genre.contour shape={\"layers\": 25, \"dropouts\": 10}",
+   "see": [
+    "design.genre.dial"
+   ]
+  },
   "design.genre.colour": {
    "about": "Sets the effects of a player, its slow movement and its place from left to right. All of them are set together.",
    "args": {

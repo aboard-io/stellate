@@ -1488,6 +1488,7 @@
  "74df31b7b9fa": "song.tracks[2].patch.name: was \"INIT\", now \"STRUCK\"\nsong.tracks[2].patch.filter: was 1, now 0\nsong.tracks[2].patch.ops[0].wave: was 0, now 2\nsong.tracks[2].patch.ops[0].pos: was 85, now 0\nand 9 more changes",
  "74f44f49e8dc": "song.tracks[2].patch.ops[0].env.sus: was 1, now 0",
  "7507301480d8": "song.name: was \"UNTITLED\", now \"MINE 3\"\nsong.sections length: was 1, now 27\nsong.tracks length: was 8, now 4\nsong.scenes length: was 1, now 27\nand 6 more changes",
+ "750cb1adeae0": "",
  "7533c684904f": "song.tracks[1].host.state.things[0].made: added {\"BAR\":\"glass\"}",
  "754ba26661e4": "song.tracks[1].patch.chip.vol.rel: was -1, now 3",
  "75540747422c": "none",

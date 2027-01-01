@@ -715,6 +715,7 @@ This index lists every function, library function, command and block word of SPL
 - [design.genre.code](cmd-design-genre.md#design-genre-code), Genre design commands
 - [design.genre.codeExample](cmd-design-genre.md#design-genre-codeexample), Genre design commands
 - [design.genre.colour](cmd-design-genre.md#design-genre-colour), Genre design commands
+- [design.genre.contour](cmd-design-genre.md#design-genre-contour), Genre design commands
 - [design.genre.curve](cmd-design-genre.md#design-genre-curve), Genre design commands
 - [design.genre.cycle](cmd-design-genre.md#design-genre-cycle), Genre design commands
 - [design.genre.density](cmd-design-genre.md#design-genre-density), Genre design commands
