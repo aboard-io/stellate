@@ -1657,8 +1657,8 @@ Json adoptFollow(const Json& in, bool each) {
                     const NoteEv& e = P.notes[ni];
                     if (e.s != int(k % P.len)) continue;
                     const long bars = long(std::floor(double(k) * D / 16 + 1e-9));
-                    const double in = std::clamp(std::floor(std::fmod(double(k) * D, 16) + e.o / 100.0 * D + 1e-6), 0.0, 15.0); // (where it is struck, as buildBar reads it)
-                    const double beat = double(bars) * 4 + in / 4;
+                    const double struck = std::clamp(std::floor(std::fmod(double(k) * D, 16) + e.o / 100.0 * D + 1e-6), 0.0, 15.0); // (where it is struck, as buildBar reads it)
+                    const double beat = double(bars) * 4 + struck / 4;
                     const int w = unfollowTrack(s, &tr, e.n, chordOn(s, &tr, chordAt(s, scene, beat)), home, FOLLOW_DEGREE);
                     if (w < 0) { one = false; break; }
                     auto it = want.find({ p, int(ni) });
