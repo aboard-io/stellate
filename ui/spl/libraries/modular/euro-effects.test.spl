@@ -1,0 +1,16 @@
+use "euro-effects"
+
+test "an effect stands in a rack as a module, and its settings are turned and wired"
+  let r = rack("ONE")
+  let wet = effect(r, "WET", "FILTERLAB")
+  for side in ["in_l", "in_r", "key", "out_l", "out_r"]
+    expect wet has side
+  end
+  turned(wet, "cutoff", 80)
+  mode(wet, 0)
+  expect cv(wet, "cutoff") is jack(f"{wet.p}.i_cutoff", 0)
+  let design = song.micro[-1]
+  expect design.error is none
+  let knob = [n for n in design.graph.nodes if n.id == f"{wet.p}.i_cutoff"][0]
+  expect knob.p.v is 80
+end

@@ -466,6 +466,8 @@ A.builtIssue = d => {
   return '';
 };
 const progNo = 'No effect design is open';
+/** a model of the racks', or an effect as a module: the machine's or one of the song's own @param {CommandCtx} c @param {string} unit */
+const knownModel = (c, unit) => !!window.S88NetUnits.get(unit) || window.S88RackFx.isFx(unit) && window.S88RackFx.all(c.s).some(d => d.name === unit.slice(3).toUpperCase());
 C.defs('design', [
   { id: 'design.tool', args: { value: 'int' }, label: 'TOOL', noIcon: 'a choice', tip: (c, a) => a.value != null && TOOLS[a.value] ? D_(TOOLS[a.value]) : 'Design tool',
     get: () => U.design.tool, opts: () => TOOLS.map(t => ({ label: t.name, tip: D_(t) })), gen: (c, r) => ({ value: rnd(r, TOOLS.length) }),
@@ -633,7 +635,7 @@ C.defs('design', [
   { id: 'design.dial', args: { id: 'str', name: 'str', unit: 'str?', low: 'num?', high: 'num?', kind: 'str?', whole: 'bool?', curve: 'str?', size: 'str?', cap: 'str?' }, label: 'DIAL', noIcon: 'script declaration', tip: 'The unit and reach a knob of a module shows, its size and its cap', when: okNode,
     gen: () => null, run: (c, a) => editGraph(c, g => { K88().setDial(g, a); }) },
   // (A RACK AMONG THE MODELS, os/core/rack-net.js) a module that is one of the engine's models: its knobs and jacks are the unit's own
-  { id: 'design.model', args: { unit: 'str', mod: 'str', id: 'str', patch: 'int?', config: 'obj?', x: 'int?', y: 'int?', face: 'str?', row: 'int?' }, label: 'MODEL', noIcon: 'script declaration', tip: 'A module that is a model: a bow, a string, a whole patch', when: (c, a) => okPatch(c) && toolNow() === 'VOICE' && !!window.S88NetUnits.get(String(a.unit)), whyNot: c => okPatch(c) ? 'No such model, or this is no voice' : NO_PATCH, gen: () => null,
+  { id: 'design.model', args: { unit: 'str', mod: 'str', id: 'str', patch: 'int?', config: 'obj?', x: 'int?', y: 'int?', face: 'str?', row: 'int?' }, label: 'MODEL', noIcon: 'script declaration', tip: 'A module that is a model: a bow, a string, a whole patch', when: (c, a) => okPatch(c) && toolNow() === 'VOICE' && knownModel(c, String(a.unit)), whyNot: c => !okPatch(c) ? NO_PATCH : toolNow() === 'VOICE' ? 'There is no such model' : 'A model goes in a voice', gen: () => null,
     run: (c, a) => editGraph(c, g => { const why = window.S88RackNet.add(g, a); if (why) Host.say(why); }) },
   { id: 'design.ride', args: { id: 'str', name: 'str?' }, label: 'RIDE', noIcon: 'script declaration', tip: 'Put a knob on the next of the twelve that lanes, LFOs and controllers move', when: okNode, gen: () => null,
     run: (c, a) => editGraph(c, g => { const why = window.S88RackPasses.ride(g, a); if (why) Host.say(why); }) },
