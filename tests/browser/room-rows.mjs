@@ -5,8 +5,7 @@ import { room } from './room.mjs';
 
 // a room, a row in it, and what stands in that row
 const ROWS = [
-  ['lab:handwriting', '.hw-bar', '.pl-b'],
-  ['lab:handwriting', '.lock-row', '.rg, .pl-b, .pl-pick'],
+  ['lab:handwriting', '.hs-foot', '.hs-chalk, .rg-choice, .hs-tools, .pl-b'],
   ['lab:life', '.lf-tabs', '.k-seg'],
   ['lab:visuals', '.vis-flow', '.vis-card, [data-k=add]'],
   ['room:compose', '.w-from', '.pl-seg'],

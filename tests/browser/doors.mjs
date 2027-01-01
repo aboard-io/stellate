@@ -1,12 +1,12 @@
-// Studios and rack labs open in a window. Closing one returns to the same
+// Studios and rack labs open in a window, and Score over the whole screen. Closing one, or Escape, returns to the same
 // song and selection. Rack instruments load on the selected track instead.
 // Run with node tests/browser/run.mjs doors.
 import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
 import { whole } from './room.mjs';
 const ROOMS = ['video', ...['compose', 'decks', 'export', 'face', 'harmony', 'io', 'looplab', 'model', 'recording', 'reference', 'remix', 'score', 'script', 'theory', 'tuning'].map(k => 'room:' + k)];
-const STUDIOS = [...ROOMS, 'lab:stoats'];
-const RACK_LABS = ['lab:drone', 'lab:fourth-hand', 'sys:eurorack'];
+const STUDIOS = [...ROOMS, 'lab:stoats'], VIEWS = ['room:score']; // (a view of the song has no head of its own)
+const RACK_LABS = ['lab:drone', 'lab:machine-builder', 'sys:eurorack'];
 const b = await chromium.launch(), errors = [];
 /** where one is in the song, and what the hand had chosen */
 const song = p => p.evaluate(() => { const l = document.querySelector('.arr'), g = window.S88Surface.page.g; return { t: g.U.t, k: g.U.k, tab: g.U.tab, shut: g.U.shut, zoom: g.U.ppb,
@@ -56,9 +56,18 @@ for (const [of, width, height] of [['desk', 1440, 900], ['phone', 390, 844]]) {
     // (what is drawn closes a frame or two after the state says so, more on a busy machine)
     await back(id);
   };
+  const checkView = async id => {
+    await list.locator(`[data-id="${id}"]`).click();
+    await page.waitForFunction(i => window.S88Surface.app.state.front === i && document.querySelector(`.za-f[data-place="${i}"] .room`)?.checkVisibility(), id);
+    assert.equal(await page.locator(`.za-f[data-place="${id}"] > .za-h:visible`).count(), 0, `${of}: ${id} has the whole screen`);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(i => !window.S88Surface.app.state.open.some(o => o.id === i), id);
+    if (phone) await page.locator('[data-k="dock.tracks"]').click();
+    await back(id);
+  };
   for (const id of phone ? STUDIOS : [...STUDIOS, ...labs]) {
     await browser();
-    await checkWindow(id);
+    await (VIEWS.includes(id) ? checkView : checkWindow)(id);
   }
 
   await browser();
@@ -82,9 +91,10 @@ for (const [of, width, height] of [['desk', 1440, 900], ['phone', 390, 844]]) {
 
   // ---- and from the track it plays on
   if (!phone) {
-    await page.locator('.head').nth(2).locator('[data-k$=more], .more, [aria-haspopup=menu]').last().click();
-    await page.getByRole('menuitem', { name: /^(Edit sound|Open)/ }).first().click(); await page.waitForFunction(() => document.querySelector('.room'));
-    await page.keyboard.press('Escape'); await page.locator('.room').waitFor({ state: 'detached' });
+    await page.locator('[data-k="dock.devices"]').click();
+    await page.waitForFunction(() => !window.S88Surface.page.g.U.shut);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => window.S88Surface.page.g.U.shut);
     assert.equal((await song(page)).t, 2);
   }
   for (const id of ['rack:orrery', 'rack:mono3']) {
