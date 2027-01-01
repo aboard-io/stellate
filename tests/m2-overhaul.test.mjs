@@ -239,6 +239,9 @@ test('built-in scores index has normalized instruments/tags/level and room-score
   const opened = [];
   const joplinEntry = index.find(e => e.id === 'joplin-entertainer');
   assert.ok(joplinEntry);
+  const stage = await makeStageFactory({ sheetFilter: /^scores\./ })();
+  t.after(() => stage.close());
+  const Scores = Reflect.get(stage.world().A, 'scores');
   const sampleBuiltIn = [
     ...index.filter(e => [
       'stille-nacht', 'stille-nacht-first',
@@ -247,21 +250,16 @@ test('built-in scores index has normalized instruments/tags/level and room-score
     ].includes(e.id)),
     // Synthetic second arrangement to verify work deduplication after CC BY-SA easy-entertainer removal.
     { ...joplinEntry, id: 'easy-entertainer', level: 'Beginner' },
-  ];
+  ].map(e => ({ ...e, builtIn: true }));
 
   const window = {
     S88L10n,
     S88Plain: { h: (/** @type {string} */ tag, /** @type {object | null} */ attrs, /** @type {...unknown} */ ...kids) => new MiniNode(tag, attrs, ...kids), icon: () => null },
     S88Units: { number: String },
     S88App: {
-      scores: {
-        check: async () => false,
-        summary: () => null,
-        builtIn: async () => sampleBuiltIn,
-        openBuiltIn: async (/** @type {{ id: string }} */ it) => { opened.push(it.id); return { id: it.id }; },
-      },
+      scores: { ...Scores, builtIn: async () => sampleBuiltIn, all: async () => Scores.works(sampleBuiltIn) },
     },
-    S88C: { exec: async () => true },
+    S88C: { exec: async (/** @type {string} */ id, /** @type {{ id: string }} */ a) => { if (id === 'scores.open') opened.push(a.id); return true; } },
     S88Rooms: { made, need() {}, stand() {} },
   };
   const script = fs.readFileSync(new URL('../ui/room-scores.js', import.meta.url), 'utf8');
@@ -275,13 +273,13 @@ test('built-in scores index has normalized instruments/tags/level and room-score
 
   // Offline mode loads built-in composer folders directly with Traditional sorted last
   const firstColRows = (root.querySelector('section')?.lastElementChild?.children || []).filter(b => b instanceof MiniNode);
-  const folderNames = firstColRows.map(b => (b.dataset.k || '').replace(/^f1/, ''));
+  const folderNames = firstColRows.map(b => (b.dataset.k || '').replace(/^f0/, ''));
   assert.equal(folderNames.at(-1), 'Traditional');
-  assert.ok(folderNames.includes('Franz Xaver Gruber'));
-  assert.ok(folderNames.includes('Scott Joplin'));
+  assert.ok(folderNames.includes('Gruber, Franz Xaver'));
+  assert.ok(folderNames.includes('Joplin, Scott'));
 
   // Scott Joplin's two Entertainer versions are deduplicated into 1 work row with 2 versions
-  const joplinBtn = firstColRows.find(b => b.dataset.k === 'f1Scott Joplin');
+  const joplinBtn = firstColRows.find(b => b.dataset.k === 'f0Joplin, Scott');
   assert.ok(joplinBtn);
   await joplinBtn.click();
   const joplinWorks = (root.querySelectorAll('section')[1]?.lastElementChild?.children || []).filter(b => b instanceof MiniNode);
@@ -300,7 +298,7 @@ test('built-in scores index has normalized instruments/tags/level and room-score
   assert.ok(harpsichordChip);
   await harpsichordChip.click();
   const filteredComposers = (root.querySelector('section')?.lastElementChild?.children || []).filter(b => b instanceof MiniNode).map(b => b.dataset.k);
-  assert.deepEqual(filteredComposers, ['f1Johann Sebastian Bach']);
+  assert.deepEqual(filteredComposers, ['f0Bach, Johann Sebastian']);
 
   // Clear filter and verify per-character typing in sc.search preserves the exact <input> element & focus
   const clearBtn = root.querySelector('[data-k="sc.clear"]');
@@ -316,7 +314,7 @@ test('built-in scores index has normalized instruments/tags/level and room-score
     assert.equal(doc.activeElement, searchInput, 'search input retains focus after typing ' + typed);
   }
   const searchComposers = (root.querySelector('section')?.lastElementChild?.children || []).filter(b => b instanceof MiniNode).map(b => b.dataset.k);
-  assert.deepEqual(searchComposers, ['f1Johann Sebastian Bach']);
+  assert.deepEqual(searchComposers, ['f0Bach, Johann Sebastian']);
   const clearAfterType = root.querySelector('[data-k="sc.clear"]');
   assert.ok(clearAfterType);
   await clearAfterType.click();
@@ -600,13 +598,13 @@ test('Map zoom never enters an editor, a single press or Enter does', async () =
   m.close();
 });
 
-test('filtered score search counts the whole shelf and reaches work 301', async t => {
+test('the scores of a server are read whole, and a search of them reaches work 301', async t => {
   const stage = await makeStageFactory({sheetFilter:/^scores\./})();
   t.after(() => stage.close());
   const dir = fs.mkdtempSync(path.join(os.tmpdir(),'scores-pages-'));
   const file = path.join(dir,'scores.sqlite'), db = openDb(file);
   db.exec(`INSERT INTO meta(key,value) VALUES('works3','1');
-    WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<301)
+    WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<1301)
     INSERT INTO scores(id,status,title,composer,shelf,catalogue,work,work_best,work_best_pub)
     SELECT 's'||i,'ok','Piece '||i,'A','Hymns','needle','w'||i,1,1 FROM n;`);
   db.close();
@@ -617,37 +615,21 @@ test('filtered score search counts the whole shelf and reaches work 301', async 
   /** @type {number[]} */
   const offsets = [];
   globalThis.fetch = async url => {
-    const params = Object.fromEntries(new URL(String(url),'http://localhost').searchParams);
+    const at = new URL(String(url),'http://localhost');
+    if (at.pathname === '/scores') return Response.json({scores:'stellate-scores',counts:{available:1301}});
+    if (at.pathname !== '/scores/find') return Response.json([]);
+    const params = Object.fromEntries(at.searchParams);
     offsets.push(Number(params.from));
     return Response.json(store.find(params));
   };
-  const root = new MiniNode('main');
-  const made = { scores: async (/** @type {MiniNode} */ _root, /** @type {object} */ _g) => ({ close() {} }) };
-  const window = {
-    S88Rooms:{made, need(){},stand(){}}, S88L10n, S88Units:{number:String},
-    S88Plain:{h:(/** @type {string} */ tag, /** @type {object|null} */ attrs, /** @type {...unknown} */ ...kids)=>new MiniNode(tag,attrs,...kids),icon:()=>null},
-    S88App:{scores:{...scores, check:async()=>true, summary:()=>({shelves:[{name:'Hymns',count:301}]}),builtIn:async()=>[],shelf:async()=>[]}},
-    S88C:stage.world().C,
-  };
-  runInNewContext(fs.readFileSync('ui/room-scores.js','utf8'),{
-    window, HTMLElement:MiniNode, ResizeObserver:class { observe(){} disconnect(){} },
-  });
-  const session = await made.scores(root,{say:assert.fail});
-  t.after(()=>session.close());
-  await root.querySelector('[data-k="f0Hymns"]')?.click();
-  await root.querySelector('.sc-search')?.input('needle');
-  assert.equal(root.querySelector('.sc-count')?.textContent,'30 of 301 works');
-  let page;
-  stage.mount('next',{box:()=>({x:0,y:0,w:80,h:45}),down:()=>{page=root.querySelector('[data-k="sc.more"]')?.click();}});
-  for(let i=0;i<10;i++) { stage.hand.press('next'); await page; }
-  assert.deepEqual(offsets,Array.from({length:11},(_,i)=>i*30));
-  assert.equal(root.querySelector('.sc-count')?.textContent,'301 of 301 works');
-  assert.ok(root.querySelector('[data-k="ss301"]'));
-  assert.equal(root.querySelector('[data-k="sc.more"]'),null);
-  await root.querySelector('.sc-search')?.input('needle');
-  assert.equal(offsets.at(-1),0);
-  await root.querySelector('[data-k="sc.clear"]')?.click();
-  assert.equal(root.querySelector('[data-k="sc.more"]'),null);
+  scores.reset();
+  const all = await scores.all();
+  assert.equal(all.length,1301);
+  assert.deepEqual(offsets,[0,1000],'in two pages');
+  const got = await stage.world().C.exec('scores.list',{composer:'A',text:'needle',from:1300});
+  assert(got && typeof got === 'object');
+  assert.equal(Reflect.get(got,'n'),1301);
+  assert.deepEqual(Reflect.get(got,'scores').map((/** @type {{title:string}} */ x)=>x.title),['Piece 1301']);
 });
 
 test('the writing room pages 44px columns and keeps absolute step addresses', async t => {

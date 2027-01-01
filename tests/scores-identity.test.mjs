@@ -10,6 +10,11 @@ import { cleanDatabase } from '../tools/scores/clean.mjs';
 import { openScores } from '../tools/scores/store.mjs';
 import { splLines, line, similarity } from '../tools/scores/fingerprint.mjs';
 import { movement } from '../tools/scores/identity.mjs';
+import { createRequire } from 'node:module';
+
+createRequire(import.meta.url)('./headless.js').boot();
+/** how the scores are filed (ui/os/app/scores.js) @type {{ works(l: object[]): object[], tree(l: object[]): object[] }} */
+const Scores = Reflect.get(globalThis, 'S88Scores');
 
 function library(t, data) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'work-'));
@@ -219,7 +224,7 @@ test('the raw credit vetoes publication even after a matching historical version
 });
 
 test('only equal percussion, never title or catalogue against disagreeing music', t => {
-  const drum = n => ({spl:gzipSync(track([n,2,3,4],40,'DRUMS')),instruments:'Drums'});
+  const drum = (/** @type {number} */ n) => ({spl:gzipSync(track([n,2,3,4],40,'DRUMS')),instruments:'Drums'});
   const other = { tuneOpen:melody.toReversed().join(' ') };
   const data = [drum(1),drum(1),drum(2),opening,other].map((r,i)=>['d'+i,'Song Op. 76','Bach',r]);
   const {row} = library(t,[...data,['a','Hymn of Peace','Robert Lowry',{...opening,parts:4}],
@@ -272,20 +277,25 @@ test('a new lower id preserves the work and a good title on incremental rebuild'
 
 test('the score room is folders: a kind, its composers, a set of pieces',async t=>{
   const {runInNewContext}=await import('node:vm');
-  const set='Forest / Sonatas 50%', scores=[
-    {id:'b',title:set,subtitle:'No. 10',composer:'Johann Sebastian Bach',seconds:60},
-    {id:'a',title:' forest  / Sonatas 50% ',subtitle:'No. 2',composer:'Johann Sebastian Bach',seconds:60},
-    {id:'c',title:'Meadow',subtitle:'',composer:'Clara Schumann',seconds:60},
+  const set='Forest / Nocturnes 50%', by='Bach, Johann Sebastian', scores=[
+    {id:'b',title:set,subtitle:'No. 10',composer:'Johann Sebastian Bach',seconds:60,shelf:'Keyboard'},
+    {id:'a',title:' forest  / Nocturnes 50% ',subtitle:'No. 2',composer:'Johann Sebastian Bach',seconds:60,shelf:'Keyboard'},
+    ...[1,2,3,4,5].map(n=>({id:'h'+n,title:'Hymn '+n,subtitle:'',composer:'Johann Sebastian Bach',seconds:60,shelf:'Hymns'})),
+    {id:'c',title:'Meadow',subtitle:'',composer:'Clara Schumann',seconds:60,shelf:'Keyboard'},
   ];
   const names = ['Traditional', 'Josquin des Prez', 'Giovanni Pierluigi da Palestrina', 'George Handel', 'Hildegard von Bingen'];
-  for (const composer of names) scores.push({ id: 'n'+scores.length, title: 'Piece', subtitle: '', composer, seconds: 60 });
+  for (const composer of names) scores.push({ id: 'n'+scores.length, title: 'Piece', subtitle: '', composer, seconds: 60, shelf:'Early music' });
   let width = 1200;
   /** @type {{activeElement: Box | null}} */
   const document = {activeElement:null};
   /** @typedef {{'data-k'?:string, 'data-at'?:number, 'data-name'?:string, 'aria-expanded'?:string, onclick?:()=>Promise<void>}} Attrs */
   class Box {
     ownerDocument = document;
-    classList = {add(){}};
+    classList = {add(){},toggle(){},contains(){return false;}};
+    style = {};
+    clientHeight = 0;
+    textContent = '';
+    addEventListener(){}
     scrollTop = 0;
     /** @type {Box | undefined} */
     parent;
@@ -318,17 +328,16 @@ test('the score room is folders: a kind, its composers, a set of pieces',async t
   /** @type {string[]} */
   const clicked=[];
   /** @type {string[]} */
-  const asked=[];
   /** @typedef {{view():string, go(s:string):Promise<void>}} Address */
   /** @type {{room?:Address}} */
   const standing={};
   /** @type {{scores?:(root:Box, g:{say:(reason:string)=>void})=>Promise<{close():void, keys(e:{key:string,target:Box|null}):boolean}>}} */
   const made={};
-  let resize = () => {};
+  let resize = () => {}, arrive = () => {};
+  const arrived = new Promise(done=>{arrive=()=>done(null);});
   const window={
     S88L10n:{t:(/** @type {string} */ s)=>s==='scores-traditional'?'Traditional':s},S88Plain:{h,icon:()=>null},S88Units:{number:String},
-    S88App:{scores:{check(){},summary:()=>({shelves:[{name:'Keyboard',count:scores.length},{name:'Carols',count:1},{name:'Hymns',count:1},{name:'Film',count:0}]}),
-      shelf:async (/** @type {string} */ name)=>{asked.push(name);return name==='Keyboard'?scores:[{...scores[2],id:'d',title:'Snow'}];}}},
+    S88App:{scores:{...Scores,builtIn:async()=>scores.slice(0,2),all:async()=>{await arrived;return Scores.works(scores);}}},
     S88C:{exec:(/** @type {string} */ cmd, /** @type {{id:string}} */ args)=>{if(cmd==='scores.open') clicked.push(args.id);}},
     S88Rooms:{made,need(){},stand:(/** @type {Address} */ x)=>{standing.room=x;}},
   };
@@ -350,12 +359,16 @@ test('the score room is folders: a kind, its composers, a set of pieces',async t
   };
   const key=(/** @type {string} */ key)=>assert.ok(session.keys({key,target:document.activeElement}));
   const focused=()=>document.activeElement?.dataset.k;
+  assert.deepEqual(columns(),[['f0'+by]],'what came with Stellate is there at once');
+  const address=encodeURIComponent(by)+'/Nocturnes/'+encodeURIComponent(set);
+  await room.go(address);
+  arrive(); await new Promise(r=>setTimeout(r,0));
+  assert.equal(room.view(),address,'an address of a folder that came later');
   await room.go('');
-  assert.deepEqual(columns(),[['f0Keyboard','f0Carols','f0Hymns']],'an empty kind is not shown');
-  await press('f0Keyboard');
-  assert.deepEqual(columns()[1],['f1Johann Sebastian Bach','f1Hildegard von Bingen',
-    'f1George Handel','f1Giovanni Pierluigi da Palestrina','f1Josquin des Prez','f1Clara Schumann','f1Traditional'],'by last name');
-  await press('f1Johann Sebastian Bach'); await press('f2'+set);
+  assert.deepEqual(columns(),[['f0'+by,'f0Bingen, Hildegard von','f0Handel, George','f0Josquin des Prez','f0Palestrina, Giovanni Pierluigi da','f0Schumann, Clara','f0Traditional']],'by last name');
+  await press('f0'+by);
+  assert.deepEqual(columns()[1],['f1Hymns','f1Nocturnes'],'by kind');
+  await press('f1Nocturnes'); await press('f2'+set);
   assert.deepEqual(columns()[3],['sa','sb'],'in the order of their numbers');
   assert.equal(focused(),'sa');
   key('ArrowDown');
@@ -364,24 +377,16 @@ test('the score room is folders: a kind, its composers, a set of pieces',async t
   width=360; resize();
   assert.deepEqual(columns(),[['sa','sb']]);
   assert.equal(focused(),'sb');
-  const address=room.view();
-  assert.equal(address, 'Keyboard/Johann%20Sebastian%20Bach/Forest%20%2F%20Sonatas%2050%25');
   key('ArrowLeft'); assert.equal(focused(),'f2'+set);
   key('ArrowRight'); assert.equal(focused(),'sa');
   width=1200; resize();
-  await room.go(address + '/missing');
-  assert.equal(room.view(),address);
-  await room.go('Keyboard/Missing');
-  assert.equal(room.view(),'Keyboard');
-  await room.go('Carols');
-  assert.deepEqual(columns()[1],['sd'],'another folder holds only its own');
-  assert.equal(room.view(),'Carols'); assert.deepEqual(asked,['Keyboard','Carols']);
-  await room.go(address);
-  assert.deepEqual(columns()[3],['sa','sb']);
-  await room.go(''); assert.equal(room.view(),'');
-  const late=room.go('Keyboard');
-  await room.go('Hymns'); await late;
-  assert.deepEqual(columns()[1],['sd']);
+  const there=room.view();
+  await room.go(there + '/missing');
+  assert.equal(room.view(),there);
+  await room.go(encodeURIComponent(by)+'/Missing');
+  assert.equal(room.view(),encodeURIComponent(by));
+  await room.go('Schumann%2C%20Clara');
+  assert.deepEqual(columns()[1],['sc'],'a few pieces need no folders');
   await room.go('Nowhere'); assert.equal(columns().length,1);
 });
 

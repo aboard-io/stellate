@@ -1,4 +1,4 @@
-// The sets of scores in the library (Songs, Scores, a composer, a set; and Songs, Beginner): every piece is there, in the order of the catalogue, has a
+// How the scores are filed (a composer, the kind of music, the piece: ui/os/app/scores.js): every piece is there, in the order of the catalogue, has a
 // credit, and opens. And the reader of LilyPond that brings them in (tools/lily_notes.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,19 +12,16 @@ import { notesOf, scoresOf } from '../tools/lily_notes.mjs';
 
 const need = createRequire(import.meta.url), json = (/** @type {string} */ f) => JSON.parse(fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'));
 const index = json('ui/spl/scores/index.json'), credits = fs.readFileSync(new URL('../ui/CREDITS.txt', import.meta.url), 'utf8');
-const H = need('./headless.js').boot(); await H.ready;
-for (const f of ['lib/l10n', 'music-labels', 'library-families', 'kit/genre-picks', 'kit/shelf']) need('../ui/' + f);
-const l10n = need('../ui/lib/l10n'), Shelf = globalThis.S88Shelf, source = need('../ui/library-source.js');
-
-// the library with only the scores in it, as ui/browse.js hands them over
-const families = new Map();
-for (const raw of index) {
-  const it = { kind: 'repertoire', id: raw.id, uid: 'repertoire:' + raw.id, raw }, at = Shelf.place(it);
-  if (!families.has(at.head)) families.set(at.head, { id: 'songs.' + at.head, name: at.head, items: [] });
-  families.get(at.head).items.unshift({ id: it.uid, name: raw.title, says: raw.composer, icon: Shelf.icon(it), shelf: 'songs', src: it, set: at.set, no: raw.no });
-}
-const lib = source.create({ l10n, folders: globalThis.S88LibraryFamilies, browse: { shelves: [{ id: 'songs', icon: 'pSong', families: [...families.values()] }], get: () => null } });
-const inside = async (/** @type {string[]} */ ...names) => { let c = await lib.chunk('lib'); for (const n of names) { const i = c.names.indexOf(n, 1); assert(i > 0, n + ' is not in ' + c.names.slice(1).join(', ')); c = await lib.chunk(c.ids[i]); } return c.names.slice(1); };
+const H = Object(need('./headless.js')).boot(); await H.ready;
+/** @typedef {{ id: string, title: string }} Piece
+ *  @typedef {{ name?: string, title?: string, id?: string, items?: Folder[], versions?: Folder[] }} Folder */
+/** @type {{ scores: { builtIn(): Promise<Piece[]>, works(l: Piece[]): Piece[], tree(l: Piece[]): Folder[] } }} */
+const A = Reflect.get(globalThis, 'S88App');
+/** @type {{ exec(id: string, args: object): Promise<{ folders: { name: string }[], scores: Piece[], tracks: number }> }} */
+const C = Reflect.get(globalThis, 'S88C');
+const own = A.scores.works(await A.scores.builtIn()), shelf = A.scores.tree(own);
+/** what is in a folder, by name; a set of movements too */
+const inside = (/** @type {string[]} */ ...names) => names.reduce((items, n) => { const f = items.find(x => x.name === n); assert(f && f.items, n + ' is not in ' + items.map(x => x.name || x.title).join(', ')); return f.items; }, shelf).map(x => x.name || x.title);
 
 const WTC = 'The Well-Tempered Clavier, Book I';
 const sonata = (/** @type {string} */ op, /** @type {string[]} */ ...mv) => mv.map(m => `Sonata in ${op}: ${m}`);
@@ -42,7 +39,7 @@ const SETS = {
     Preludes: ['E minor, Op. 28 No. 4', 'B minor, Op. 28 No. 6', 'A major, Op. 28 No. 7', 'D flat major, Op. 28 No. 15', 'C minor, Op. 28 No. 20'].map(x => 'Prelude in ' + x).concat(['Prelude in C sharp minor, Op. 45']) },
   'Mendelssohn, Felix': { 'Songs Without Words': ['Song Without Words in E major, Op. 19 No. 1', 'Song Without Words in F sharp minor, Op. 19 No. 5', 'Venetian Gondola Song, Op. 19 No. 6', 'Song Without Words in B flat minor, Op. 30 No. 2', 'Song Without Words in E major, Op. 30 No. 3', 'Song Without Words in B minor, Op. 30 No. 4', 'Song Without Words in D major, Op. 30 No. 5', 'Venetian Gondola Song, Op. 30 No. 6', 'Folk Song, Op. 53 No. 5', 'Song Without Words in F major, Op. 85 No. 1', 'Song Without Words in C major, Op. 102 No. 3'] },
 };
-const books = (base, list) => list.map(([n, name]) => base.replace('#', n) + name), keys = (list, of) => list.map(([n, key]) => of(n, key));
+const books = (/** @type {string} */ base, /** @type {[number, string][]} */ list) => list.map(([n, name]) => base.replace('#', String(n)) + name), keys = (/** @type {[number, string][]} */ list, /** @type {(n: number, key: string) => string} */ of) => list.map(([n, key]) => of(n, key));
 const BEGIN = {
   'Folk songs': ['Songs of Japan', 'Alouette, refrain', 'Amazing Grace (New Britain)', 'Annie of Tharau (Ännchen von Tharau)', 'Auld Lang Syne', 'Clementine', 'Far Away (In der Ferne)', 'Greensleeves, easy', 'Home, Sweet Home', 'John Barleycorn', 'Oh! Susanna', 'Sally in Our Alley', 'The Moon Has Risen (Der Mond ist aufgegangen)', 'Unfaithfulness (Untreue)', 'Wild Rose (Heidenröslein)', 'Yankee Doodle'],
   'Nursery rhymes': ['Au clair de la lune', 'Frère Jacques', 'Hot Cross Buns', 'Little Hans (Hänschen klein)', 'London Bridge Is Falling Down', 'Mary Had a Little Lamb', 'Row, Row, Row Your Boat', 'Twinkle, Twinkle, Little Star (Ah! vous dirai-je, maman)'],
@@ -57,22 +54,31 @@ const EASY = {
   'Tchaikovsky: Album for the Young': ['Morning Prayer', 'March of the Wooden Soldiers', 'Russian Song', 'Old French Song'].map(x => 'Album for the Young: ' + x),
   Sonatinas: ['Allegro', 'Andante', 'Rondo'].map(x => 'Sonatina in C major, Op. 20 No. 1: ' + x),
 };
-for (const [kind, want] of Object.entries(BEGIN)) test('for beginners: ' + kind, async () => assert.deepEqual(await inside('Songs', 'Beginner', kind), want));
-for (const [book, want] of Object.entries(EASY)) test('easy pieces: ' + book, async () => assert.deepEqual(await inside('Songs', 'Beginner', 'Easy pieces', book), want));
-test('the rest of the beginner folder', async () => {
-  assert.deepEqual(await inside('Songs', 'Beginner'), Object.keys(BEGIN));
-  assert.equal((await inside('Songs', 'Beginner', 'Folk songs', 'Songs of Japan')).length, 24);
-  assert.equal((await inside('Songs', 'Beginner', 'Easy pieces', 'Handel: Aylesford pieces')).length, 9);
-});
+const SAME = { 'Piano sonatas': 'Sonatas' };
 for (const [who, sets] of Object.entries(SETS)) for (const [set, want] of Object.entries(sets))
-  test(who + ': ' + set, async () => assert.deepEqual(await inside('Songs', 'Scores', who, set), want));
-
-test('the composers are in order, and every score is in the folder of its own', async () => {
-  const names = await inside('Songs', 'Scores'), known = names.filter(n => n !== 'Traditional');
+  test(who + ': ' + set, () => { const has = inside(who, SAME[set] || set); assert.deepEqual(want.filter(x => !has.includes(x)), []); });
+test('a prelude is before its fugue, in the order of the catalogue', () => assert.deepEqual(inside('Bach, Johann Sebastian', WTC), SETS['Bach, Johann Sebastian'][WTC]));
+test('the books for beginners are with who wrote them', () => {
+  assert.equal(inside('Traditional', 'Songs of Japan').length, 24);
+  for (const [who, book] of [['Czerny, Carl', 'Czerny: Exercises, Op. 821'], ['Burgmüller, Friedrich', 'Burgmüller: 25 Studies, Op. 100'], ['Handel, George Frideric', 'Handel: Aylesford pieces'], ['Tchaikovsky, Pyotr Ilyich', 'Tchaikovsky: Album for the Young']]) {
+    const want = EASY[book] || index.filter(e => e.set === book).map(e => e.title), has = JSON.stringify(shelf.find(f => f.name === who));
+    for (const title of want) assert(has.includes(JSON.stringify(title)), who + ': ' + title);
+  }
+});
+test('the composers are in order, and every score is in one place', () => {
+  const names = shelf.map(f => f.name), known = names.slice(0, -1), all = items => items.flatMap(x => x.items ? all(x.items) : x.versions || [x]);
   assert.deepEqual(known, known.toSorted((a, b) => a.localeCompare(b, 'en'))); assert.equal(names.at(-1), 'Traditional'); assert(names.length > 40);
-  assert.equal(lib.total('lib/songs/@scores') + lib.total('lib/songs/@beginner'), index.length);
-  assert.deepEqual((await inside('Songs', 'Scores', 'Bach, Johann Sebastian')).slice(0, 3), [WTC, 'The Well-Tempered Clavier, Book II', 'Other works']);
-  for (const e of index) { assert(!e.set || Shelf.SETS.includes(e.set), e.id + ': ' + e.set); assert(!e.beginner || Shelf.BEGINNER.includes(e.beginner), e.id + ': ' + e.beginner); }
+  assert.deepEqual(all(shelf).map(x => x.id).sort(), index.filter(e => !e.hidden).map(e => e.id).sort());
+});
+test('a script lists the same folders, and finds a piece by its words', async () => {
+  const at = await C.exec('scores.list', {}); assert.deepEqual(at.folders.map(f => f.name), shelf.map(f => f.name));
+  assert.deepEqual((await C.exec('scores.list', { composer: 'Bach, J' })).folders.map(f => f.name), inside('Bach, Johann Sebastian'));
+  assert.deepEqual((await C.exec('scores.list', { composer: 'chopin', kind: 'nocturnes' })).scores.map(p => p.title), inside('Chopin, Frédéric', 'Nocturnes'));
+  assert((await C.exec('scores.list', { text: 'etude c minor' })).scores.some(p => p.id === 'chopin-revolutionary'));
+});
+test('every score that comes with Stellate opens by its id', async () => {
+  for (const e of index.filter(e => !e.hidden)) { const got = await C.exec('scores.open', { id: e.id }); assert(got, e.id); assert.equal(got.tracks, e.tracks, e.id); }
+  assert.equal(await C.exec('scores.open', { id: 'no-such-score' }), false);
 });
 test('every piece has its source, its licence and who made the edition', () => {
   for (const e of index.filter(e => !e.edition)) { assert(/^https:/.test(e.source) && e.licence && e.credit, e.id); if (/^CC BY/.test(e.licence)) assert(credits.includes('- ' + e.title + ' (' + e.composer + '). ' + e.credit), e.id + ' is not in ui/CREDITS.txt'); }

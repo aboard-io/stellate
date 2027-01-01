@@ -250,12 +250,13 @@ test('HTTP score API: summary, shelf pages, GET-only, gzip q=0, SPL and commands
   const shelf = at + '/scores/find?shelf=Unsorted&group=0&from=';
   const first = await req(shelf + '0').then(r => r.json());
   const last = await req(shelf + '30').then(r => r.json());
-  assert.equal(first.items.length, 30);
-  assert.equal(first.more, true);
+  // (a shelf read from end to end comes in large pages)
+  assert.equal(first.items.length, 35);
+  assert.equal(first.more, false);
   assert.equal(last.from, 30);
   assert.equal(last.more, false);
   assert.equal(last.items.length, 5);
-  const ids = [...first.items, ...last.items].map(it => it.id);
+  const ids = first.items.map((/** @type {{ id: string }} */ it) => it.id);
   assert.equal(new Set(ids).size, 35);
   assert.ok(!ids.includes('conflict1') && !ids.includes('bach1dup'));
   assert.equal((await req(at + '/scores/composers')).status, 404);
@@ -285,8 +286,11 @@ test('HTTP score API: summary, shelf pages, GET-only, gzip q=0, SPL and commands
   // ---- Browse and open through the app
   H.reset();
   A.scores.reset();
-  assert.equal(C.can('scores.open', { id: 'bach1' }), false);
-  assert.match(C.whyNot('scores.open'), /no score library/i);
+  // (with no server there are the scores that come with Stellate, and no others)
+  assert.equal(await C.exec('scores.open', { id: 'bach1' }), false);
+  const own = await A.scores.all();
+  assert.equal(own.length, A.scores.works(await A.scores.builtIn()).length);
+  A.scores.reset();
 
   const origFetch = globalThis.fetch;
   t.after(() => { globalThis.fetch = origFetch; A.scores.reset(); });
@@ -299,7 +303,7 @@ test('HTTP score API: summary, shelf pages, GET-only, gzip q=0, SPL and commands
 
   assert.equal(await A.scores.check(), true);
   assert.deepEqual((await A.scores.shelf('Unsorted')).map((/** @type {{id:string}} */ it) => it.id), ids);
-  assert.equal(C.can('scores.open', { id: 'bach1' }), true);
+  assert.ok((await A.scores.all()).some((/** @type {{id:string}} */ it) => it.id === 'bach1'), 'and a server has its own among them');
 
   const opened = await C.exec('scores.open', { id: 'bach1' });
   assert.equal(opened.id, 'bach1');

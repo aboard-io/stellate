@@ -1,6 +1,9 @@
 /* SCORES, as a room (ui/room-scores.js): explorer bar + composer folders side by side on the 6px grid */
 .nroom.sc { --sc: #8a5a12; display: flex; flex-direction: column; gap: 12px; overflow: hidden }
-.sc-explore { flex: none; max-height: 45%; overflow: hidden auto; display: flex; flex-direction: column; gap: 6px; padding: 12px; background: var(--pl-card, #fcfcfa); border-radius: 12px; box-shadow: inset 0 0 0 1px #d8dddd }
+.sc-explore { flex: none; display: flex; flex-direction: column; padding: 12px; background: var(--pl-card, #fcfcfa); border-radius: 12px; box-shadow: inset 0 0 0 1px #d8dddd }
+/* (as the list is scrolled down this folds away, and the list has its room: folding() in ui/room-scores.js) */
+.sc-filters { max-height: 36vh; overflow: hidden auto; display: flex; flex-direction: column; gap: 6px; margin-top: 6px }
+.sc-filters.shut { display: none }
 .sc-explore-top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px }
 .sc .sc-search { flex: 1 1 210px; min-width: 0; height: 45px }
 .sc-count { flex: none; font-size: 14px; font-weight: 600; color: var(--pl-soft); font-variant-numeric: tabular-nums }
@@ -36,3 +39,5 @@
   .sc .sc-row { gap: 6px; padding-inline: 6px }
   .sc-explore { padding: 6px }
 }
+/* (while a phone's keyboard is up, what is found stands over it, and the filters wait) */
+@media (hover: none) and (max-width: 719px) { .sc-explore:has(.sc-search:focus:not(:placeholder-shown)) .sc-filters { display: none } }

@@ -6,11 +6,13 @@
 //   GET /scores                       counts, shelves, biggest composers, genres, instruments
 //   GET /scores/find?shelf=NAME&group=1&from=N&composer=...&instrument=...&tag=...&level=...&key=...&meter=...&q=...&work=...
 //   GET /scores/ID.spl                the score's SPL text (gzipped when accepted with q > 0)
+import { promisify } from 'node:util';
 import { Worker } from 'node:worker_threads';
+import zlib from 'node:zlib';
 import { SHELVES } from './clean-rules.mjs';
 import { buildSummary, openDb } from './db.mjs';
 
-const PAGE = 30;
+const PAGE = 30, WHOLE = 1000; // (WHOLE: a page of a shelf that is read from end to end)
 const ID_SPL = /^\/scores\/([A-Za-z0-9_-]{1,80})\.spl$/;
 const QUERY_WORKER = new URL('./query-worker.mjs', import.meta.url);
 const HEAD = {
@@ -158,11 +160,12 @@ export function openScores(dbFile, o = {}) {
       ? `ORDER BY ${workCol} DESC, rating DESC, views DESC, rowid`
       : 'ORDER BY rating DESC, views DESC, rowid';
     const sql = `SELECT ${columns} FROM scores WHERE ${where.join(' AND ')} ${order} LIMIT ? OFFSET ?`;
-    const items = db.prepare(sql).all(...args, PAGE + 1, offset);
-    const more = items.length > PAGE;
+    const page = !hasFilter && String(params.group) === '0' ? WHOLE : PAGE;
+    const items = db.prepare(sql).all(...args, page + 1, offset);
+    const more = items.length > page;
     if (more) items.pop();
     // Shelf downloads (group=0) already know their size. Count a search with exactly the same visibility rules.
-    if (!hasFilter && String(params.group) === '0') return { from: offset, page: PAGE, more, items };
+    if (!hasFilter && String(params.group) === '0') return { from: offset, page, more, items };
     const total = !more && (items.length || !offset) ? offset + items.length
       : Number(db.prepare(`SELECT count(*) AS n FROM scores WHERE ${where.join(' AND ')}`).get(...args)?.n);
     return { from: offset, page: PAGE, more, items, total };
@@ -291,7 +294,7 @@ export function scoreKeeper(o = {}) {
       }
       if (url.pathname === '/scores/find') {
         const sp = url.searchParams;
-        return say(200, await pool.ask('find', {
+        const found = JSON.stringify(await pool.ask('find', {
           shelf: sp.get('shelf') || '',
           group: sp.get('group') ?? '1',
           from: sp.get('from') || '0',
@@ -304,6 +307,11 @@ export function scoreKeeper(o = {}) {
           meter: sp.get('meter') || '',
           q: sp.get('q') || '',
         }));
+        // (a whole shelf is half a megabyte of words)
+        const small = found.length > 20000 && acceptsGzip(q.headers['accept-encoding']);
+        r.writeHead(200, { ...HEAD, 'Content-Type': 'application/json; charset=utf-8', Vary: 'Accept-Encoding', ...(small ? { 'Content-Encoding': 'gzip' } : {}) });
+        r.end(small ? await promisify(zlib.gzip)(found) : found);
+        return true;
       }
       const m = ID_SPL.exec(url.pathname);
       if (m) {

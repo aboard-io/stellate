@@ -158,7 +158,9 @@ for (const c of chunks) {
 // Count the actual library, independently of how the source groups it.
 // Aging machines have a second address, of the wear presets.
 const entries = browse.shelves.flatMap(s => s.families.flatMap(f => f.items));
-const expected = entries.filter(e => e.src?.kind !== 'song').map(e => e.id);
+// (a score has no place of its own: the room of them, one door, has them all)
+const expected = entries.filter(e => !['song', 'repertoire'].includes(e.src?.kind)).map(e => e.id);
+for (const e of entries) if (e.src?.kind === 'repertoire') assert.equal(src.place(e.id), 'lib/songs/room:scores', e.id);
 const got = [];
 for (const [id, [, kind]] of catalog) {
   if (id.startsWith('lib/') && kind !== 'folder') got.push(src.entry(id)?.id || id);
@@ -312,7 +314,12 @@ space.close();
 
 assert.equal((await src.search('Grand piano, sampled', 1))[0].id, piano);
 assert((await src.search('patches', 1000)).some(h => h.id === piano));
-const ranked = browse.search('grand piano');
+// (every score leads to one door, so they are one hit there)
+/** @typedef {{ id: string, src?: { kind?: string } }} Found */
+/** @type {Found[]} */
+const found = browse.search('grand piano');
+const hits = found.map(e => e.src?.kind === 'repertoire' ? { id: 'room:scores' } : e);
+const ranked = hits.filter((e, i) => hits.findIndex(x => x.id === e.id) === i);
 assert.deepEqual((await src.search('grand piano', ranked.length)).map(h => src.entry(h.id).id),
   ranked.map(e => e.id));
 assert(browse.search('piannno').some(e => e.id === 'patches:grand-piano-sampled' || /piano/i.test(e.name)), 'a slip of the pen is forgiven');
