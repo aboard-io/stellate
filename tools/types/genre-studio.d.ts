@@ -113,6 +113,12 @@ interface GenreStage {
   };
   S88Spl: { run(src: string, host: object): Promise<{ ok: boolean; error?: string }> };
   S88Doc: { history: object[]; undo(): unknown };
+  S88Field: {create(clock:()=>number):{
+    find(query:string,lens?:string):{name:string;cluster:number}[];
+    map: {read(): (StageMapItem & {meta?:{role?:string;source?:string;tone?:string;instrument?:string;pin?:boolean}})[];
+      run(key:string,values?:StageJson,how?:{confirmed?:boolean}):StageRan|Promise<StageRan>};
+    tick():void; close():void; status():{playing:boolean;length:number;recording:boolean;queued:number};
+  }};
   S88Playground: {create(clock:()=>number):{
     map: {read(): (StageMapItem & {meta?:{group:number;source:string}})[]; run(key:string,values?:StageJson,how?:{confirmed?:boolean}):StageRan|Promise<StageRan>};
     playing():boolean; length():number; recording():boolean; dispose():void;

@@ -1378,6 +1378,16 @@ const genreOfSong = s => {
   return /** @type {BandGenre} */ (g); };
 
 C.defs('design', [
+  { id:'playground.place',args:{i:'int',genre:'str'},label:'Move a musician',noIcon:'genre field',
+    tip:'Choose a genre for this role. Linked musicians move together. Pinned musicians stay where they are.',
+    when:(_,a)=>!!A.field?.can('place',a.i,a.genre),whyNot:(_,a)=>A.field?.seats[a.i]?.pin?'Unpin this musician first':'Choose a genre on the map',
+    gen:()=>A.field?{i:0,genre:A.field.seats[0]?.genre||''}:null,
+    run:(_,a)=>{A.field?.edit('place',a.i,a.genre);} },
+  { id:'playground.field',args:{action:'str',i:'int',value:'str?'},label:(_,a)=>String(a.action),noIcon:'field action',
+    tip:'Change a role, link a group, follow a path or record the performance.',
+    when:(_,a)=>a.action!=='keep'&&a.action!=='place'&&!!A.field?.can(a.action,a.i,a.value||''),
+    gen:()=>A.field?{action:'play',i:-1}:null,
+    run:(_,a)=>{A.field?.edit(a.action,a.i,a.value||'');} },
   { id:'playground.tug', args:{i:'int',x:'num',y:'num',begin:'bool?'}, label:'Move a sound', noIcon:'position on the field',
     tip:'Pull towards the middle to bring in the instrument. Move across to play notes. Bring two together to play both.',
     when:(_,a)=>!!A.playground?.can('tug')&&!!A.playground.voices[a.i]&&[a.x,a.y].every(v=>Number.isFinite(v)&&Math.abs(v)<=1),
@@ -1388,9 +1398,9 @@ C.defs('design', [
     gen:()=>A.playground?{id:'play'}:null,
     run:(_,a)=>{ A.playground?.action(a.id); } },
   { id:'playground.keep',args:{},label:'Open recording in Arrange',icon:'pSong',tip:'Make an editable song with notes and automation on each track.',
-    when:()=>!!A.playground?.can('keep'),gen:()=>null,
+    when:()=>!!A.field?.can('keep',-1,'')||!!A.playground?.can('keep'),gen:()=>null,
     confirm:{title:'Playground',text:'Replace the open song with your recorded performance?',ok:'Open in Arrange'},
-    run:()=>{ A.playground?.action('keep'); } },
+    run:()=>{ if(A.field)A.field.edit('keep',-1,'');else A.playground?.action('keep'); } },
   { id: 'design.genre.hear', args: { i: 'int?' }, label: (c, a) => a.i == null ? 'HEAR IT' : 'HEAR THE SECTION', icon: 'play', on: (c, a) => !!HEARD && HEARD.i === (a.i == null ? null : a.i | 0),
     when: (c, a) => has() && (a.i == null || inSecs(a.i)) && !!A.bandMake, whyNot: () => 'Open a genre first',
     tip: (c, a) => HEARD && HEARD.i === (a.i == null ? null : a.i | 0) ? 'Stop, and your song comes back as it was'

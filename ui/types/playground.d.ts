@@ -30,3 +30,28 @@ interface Window {
   };
 }
 declare var S88Playground: Window['S88Playground'];
+
+type FieldRole='drums'|'bass'|'harmony'|'melody'|'voice'|'production';
+type FieldLens=FieldRole|'tone'|'world'|'all';
+type FieldSeat={role:FieldRole;genre:string;pin:boolean;mute:boolean;linked:boolean;copy?:boolean};
+type FieldFrame={bar:number;seats:FieldSeat[]};
+type FieldPoint=StudioDot & {cluster:number;tag:string;bpm:number};
+type FieldSpan={start:number;bars:number;seats:FieldSeat[]};
+type FieldPart={role:FieldRole;source:string;name:string;patch:Patch;kit?:Patch[]|null;rows:BandNote[][];steps:number;key:number;level:number;pan:number;sourceTempo:number};
+interface FieldSession {
+  find(query:string,lens?:FieldLens):FieldPoint[]; view():FieldSeat[];
+  seats:FieldSeat[]; map:PlaygroundSession['map'];
+  edit(action:string,i:number,value:string):void;
+  can(action:string,i:number,value:string):boolean;
+  tick():void; close():void;
+  status():{playing:boolean;recording:boolean;review:boolean;bar:number;length:number;queued:number;message:string};
+}
+interface S88AppApi { field?:FieldSession }
+interface Window {
+  S88Field:{
+    create(clock?:()=>number):FieldSession;
+    mount(container:HTMLElement,host?:{openArrange?():void}|null,back?:()=>void):Promise<void>;
+    stop():void;
+  };
+}
+declare var S88Field:Window['S88Field'];

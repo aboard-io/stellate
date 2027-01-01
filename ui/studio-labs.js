@@ -153,7 +153,7 @@ function stopLabs(keep = '') {
     'advance-notice': root.S88AdvanceNotice,
     'weather': root.S88Weather,
     'controls': root.S88ControlsPanel,
-    playground: root.S88Playground,
+    playground: root.S88Field,
     'genre-studio': root.S88GenreStudioLab,
     'shapes': root.S88ShapesLab,
     'life': root.S88LifeLab,
@@ -265,7 +265,7 @@ function mountStudioStage(container, appId, host) {
   else if (id === 'stellate-85') root.S88Stellate85.mount(container, host); // (ui/stellate-85.js)
   else if (id === 'synthbook') root.S88Synthbook.mount(container, host); // (ui/synthbook.js)
   else if (id === 'motion') root.S88YardRoom.mount(container, host); // (ui/yard.js)
-  else if (id === 'playground') root.S88Playground.mount(container, host);
+  else if (id === 'playground') root.S88Field.mount(container, host);
   else if (id === 'genre-studio') root.S88GenreStudioLab.mount(container, host);
   else if (id === 'shapes') root.S88ShapesLab.mount(container, host);
   else if (id === 'life') root.S88LifeLab.mount(container, host); // (ui/life-lab.js)

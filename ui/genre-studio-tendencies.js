@@ -114,7 +114,45 @@ function network(maps,rows,genres){
     const total=closest.reduce((n,r)=>n+1/r.d,0);
     return Object.fromEntries(closest.map(({p,d})=>[p.name,100/d/total]));
   }
-  return {points,links,groups,route,blend};
+  // Re-weight the existing neighbourhood for one musician. Connect peers
+  // sharing a playing rule even if their full ensembles are far apart.
+  /** @type {Map<FieldLens,FieldPoint[]>} */
+  const fields=new Map();
+  /** @param {FieldLens} lens */
+  function field(lens){
+    const cached=fields.get(lens);if(cached)return cached;
+    const paths={drums:['beat.style','drums.kit'],bass:['bassline.style','bass.sound'],
+      melody:['melody.style','lead.sound'],harmony:['comping.style','chords.sound'],
+      voice:['lead.sings','chant.kind','melody.style','lead.sound'],production:['style.mix','style.sound']};
+    const dots=points.map((p,i)=>{
+      const map=maps[i],g=genres[i];
+      const tags=lens==='all'||lens==='world'||lens==='tone'||!map?[]:paths[lens].map(k=>W.S88GenreSpl.get(map,k));
+      const label=tags.find(t=>typeof t==='string'&&t);
+      const tag=lens==='tone'?p.tone:lens==='world'?p.tradition:lens==='all'?'':String(label||g?.family||'').split(',')[0]||'';
+      return {...p,cluster:p.group,tag,bpm:g?.bpm||120};
+    });
+    if(lens!=='all'){
+      const projected=links.map(e=>{
+        const same=dots[e.i]?.tag===dots[e.j]?.tag;
+        const cost=lens==='world'||lens==='tone'?e[lens]:e.sound;
+        return {...e,w:.16*e.w+.44*cost+(same ? .4 : 0)};
+      });
+      /** @type {Map<string,number[]>} */
+      const peers=new Map();
+      dots.forEach((p,i)=>{
+        if(!p.tag)return;
+        const prev=peers.get(p.tag)||[];
+        for(const j of prev.slice(-3))projected.push({i,j,w:.85,tone:0,sound:0,world:0});
+        prev.push(i);peers.set(p.tag,prev);
+      });
+      const communities=C.clusterMap(names,projected.map(pair)).clusters.map(c=>c.vertices.map(Number));
+      communities.forEach((list,k)=>list.forEach(i=>{const p=dots[i];if(p)p.group=p.cluster=k;}));
+      place(dots,projected,communities);
+      dots.forEach((p,i)=>{p.group=points[i]?.group??0;});
+    }
+    fields.set(lens,dots);return dots;
+  }
+  return {points,links,groups,route,blend,field};
 }
 /** Short, deterministic spring layout. No work in the playback loop.
  * @param {StudioDot[]} points @param {StudioLink[]} links @param {number[][]} groups */

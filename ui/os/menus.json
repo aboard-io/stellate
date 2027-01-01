@@ -1787,6 +1787,8 @@
 "design.genre.script": "Design > Genre > As a script",
 "design.genre.save": "Design > Genre > Save the genre",
 "design.genre.remove": "Design > Genre > Delete the genre",
+"playground.place": "",
+"playground.field": "",
 "playground.tug": "",
 "playground.action": "",
 "playground.keep": "",

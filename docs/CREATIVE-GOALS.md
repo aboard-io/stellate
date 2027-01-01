@@ -152,13 +152,15 @@ Run `node tools/rehearse.mjs genre-navigation` to try five edits in memory, chec
 
 ### Playground
 
-Open **Studios → Playground** or choose **Playground** in Genre Studio. Pull a sound toward the middle to bring it forward, left or right to pan, and up or down to play pitched notes. A drum gesture selects a pad horizontally. Put two sounds close together and the second answers the first a measure later. Arrow keys move a focused sound and Space plays it. **New sounds** changes the ensemble.
+Open **Studios → Playground** or choose **Playground** in Genre Studio. Select a musician and search for a genre, tradition or scale. You can also drag the musician onto a dot. **By role**, **Tonality** and **Traditions** redraw the same catalogue around different musical relationships. Changing the view leaves the song alone.
 
-The [Playground map](../ui/playground.js) seats six different communities from the genre network. Each seat exposes its community, source genre and patch in its command metadata. The composer supplies the rhythms, accents and contours. A shared 4/4 pulse, median tempo and a five-note scale chosen for pitch overlap let unrelated parts play together. This is a blend, so it does not preserve each source's meter and tuning.
+Try **Drums** and **Bass** on “drum and bass”, **Melody** on “Arabic pop” → **Shaabi**, and **Voice** on **Beirut Tarab**. **Link** or **Lasso** moves several players together. **Pin** holds one in place even when you choose **Move everyone**. **Double** adds a second player you can move independently. **Draw path** visits one stop per bar.
 
-Choose **Record**, move the sounds and choose **Finish**. **Hear recording** previews the take. **Open in Arrange** commits it in one undoable step. The take stays in memory until you leave Playground or record again. It captures notes and level and pan lanes in sixteenth steps, up to 128 bars. Each four-bar span gets independent patterns. The last span rounds up to a whole bar.
+The [genre field](../ui/playground-field.js) takes up to eight sounding bars per part from Stellate’s composer. The drummer sets the tempo. The melody supplies the mode and tuning. Other pitched parts adapt to it. Voice uses a soprano on “ah” and borrows a melodic contour when there is no sung line. Production supplies sends and effects. All players share a 4/4 grid, so a source in another meter is stretched to fit.
 
-Run `node tools/rehearse.mjs playground` to start mid-phrase, pair voices, replay a take after changing sounds, and compare the editable song with the audition and the original after Undo.
+Choose **Record**, make changes and choose **Finish**. Moves within a bar resolve together at the next bar. **Hear recording** follows the players through the take. **Open in Arrange** turns it into editable patterns and sections in one undoable step. The take stays in memory until you leave the field or record again. The limit is 64 bars, subject to the song’s track, sound and bus limits. **Sound mixer** opens the earlier gesture instrument for playing notes, level and pan.
+
+Run `node tools/rehearse.mjs playground` for both instruments. To save the 32-bar rehearsal as `build/Across-the-Field.s88`, run `node tools/compose/rehearse-field.mjs --song`.
 
 ### Studying a compiled score
 

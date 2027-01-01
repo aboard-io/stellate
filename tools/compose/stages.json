@@ -5,8 +5,8 @@
       "play": ["tools/compose/rehearse-musical-goals.mjs"]
     },
     "playground": {
-      "jobs": "Pull sounds from the genre graph together, record their answers and open an editable song",
-      "play": ["tools/compose/rehearse-playground.mjs"]
+      "jobs": "Move musicians between genres, record a journey, then check the sound mixer",
+      "play": ["tools/compose/rehearse-field.mjs", "tools/compose/rehearse-playground.mjs"]
     },
     "genre-coverage": {
       "jobs": "Audit every genre map and compare isolated rule edits to the same playing take in four genres",
