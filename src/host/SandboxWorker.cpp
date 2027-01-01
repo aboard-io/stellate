@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <cerrno>
 #include <cmath>
 #include <csignal>
 #include <cstdio>
@@ -17,6 +18,7 @@
 #include <filesystem>
 #include <memory>
 #include <mutex>
+#include <poll.h>
 #include <string>
 #include <thread>
 #include <unistd.h>
@@ -499,16 +501,31 @@ public:
         if (!inst) return;
         const int bs = std::clamp(maxBlock, 16, int(kShmMaxFrames));
         inst->releaseResources();
+        preparedRate = sr;
+        preparedBlock = bs;
         inst->enableAllBuses();
+        sidePort = inst->getBusCount(true) > 1;
+        if (!sideOn) for (int i = 1; i < inst->getBusCount(true); ++i) inst->getBus(true, i)->enable(false);
         inst->setNonRealtime(offlineMode);
         applyAudioUnitOffline(offlineMode);
         inst->prepareToPlay(sr, bs);
+#if defined(__APPLE__)
+        // JUCE connects every input of an Audio Unit, switched on or not. One that nothing is fed to is taken off.
+        if (auto* au = sideOn ? nullptr : inst->getAudioUnitClient()) {
+            const AURenderCallbackStruct none {};
+            for (int i = 1; i < inst->getBusCount(true); ++i)
+                AudioUnitSetProperty(au->getAudioUnitHandle(), kAudioUnitProperty_SetRenderCallback, kAudioUnitScope_Input, UInt32(i), &none, sizeof none);
+        }
+#endif
         midiBuf.ensureSize(kShmMaxMidi * 16);
         const int chs = std::max(4, std::max(inst->getTotalNumInputChannels(), inst->getTotalNumOutputChannels()));
         // Never shrink below kShmMaxFrames so larger blocks never drop to silence.
         buf.setSize(chs, std::max(bs, int(kShmMaxFrames)), false, false, true);
         info.reportedLatencySamples = inst->getLatencySamples();
     }
+
+    bool sideDiffers(bool fed) const override { return sidePort && sideOn.load(std::memory_order_acquire) != fed; }
+    void useSide(bool fed) override { sideOn.store(fed, std::memory_order_release); prepare(preparedRate, preparedBlock); }
 
     void reset() override { if (inst) inst->reset(); }
 
@@ -726,6 +743,9 @@ private:
     juce::MidiBuffer midiBuf;
     std::unique_ptr<juce::DocumentWindow> window;
     bool offlineMode = false;
+    std::atomic<bool> sidePort { false }, sideOn { false };
+    double preparedRate = 48000.0;
+    int preparedBlock = 512;
 };
 
 juce::AudioPluginFormatManager& juceFormats() {
@@ -738,13 +758,45 @@ juce::AudioPluginFormatManager& juceFormats() {
     return fm;
 }
 
+// A .component may hold many Audio Units, and JUCE reads the first alone. Each is asked for by the name the system
+// knows it by. (So one that is not installed is not found: an Audio Unit is made by the system, not out of a file.)
+juce::StringArray audioUnitsIn(const std::string& bundlePath) {
+    juce::StringArray out;
+#if JUCE_MAC
+    const auto text = [](CFDictionaryRef d, CFStringRef key) {
+        CFTypeRef v = CFDictionaryGetValue(d, key);
+        return v && CFGetTypeID(v) == CFStringGetTypeID() ? juce::String::fromCFString(CFStringRef(v)) : juce::String();
+    };
+    CFURLRef url = CFURLCreateFromFileSystemRepresentation(nullptr, reinterpret_cast<const UInt8*>(bundlePath.data()), CFIndex(bundlePath.size()), true);
+    CFDictionaryRef info = url ? CFBundleCopyInfoDictionaryInDirectory(url) : nullptr;
+    CFTypeRef list = info ? CFDictionaryGetValue(info, CFSTR("AudioComponents")) : nullptr;
+    if (list && CFGetTypeID(list) == CFArrayGetTypeID()) {
+        for (CFIndex i = 0; i < CFArrayGetCount(CFArrayRef(list)); ++i) {
+            CFTypeRef d = CFArrayGetValueAtIndex(CFArrayRef(list), i);
+            if (!d || CFGetTypeID(d) != CFDictionaryGetTypeID()) continue;
+            const auto type = text(CFDictionaryRef(d), CFSTR("type")), sub = text(CFDictionaryRef(d), CFSTR("subtype")),
+                       maker = text(CFDictionaryRef(d), CFSTR("manufacturer"));
+            if (type.length() == 4 && sub.length() == 4 && maker.length() == 4) out.add("AudioUnit:" + type + "," + sub + "," + maker);
+        }
+    }
+    if (info) CFRelease(info);
+    if (url) CFRelease(url);
+#else
+    juce::ignoreUnused(bundlePath);
+#endif
+    return out;
+}
+
 std::vector<PluginSlotSpec> scanJuceBundle(const std::string& bundlePath, std::string* errOut) {
     std::vector<PluginSlotSpec> out;
     auto& fm = juceFormats();
+    juce::StringArray names;
+    if (fs::path(bundlePath).extension() == ".component") names = audioUnitsIn(bundlePath);
+    if (names.isEmpty()) names.add(juce::String(bundlePath));
     for (int i = 0; i < fm.getNumFormats(); ++i) {
         auto* fmt = fm.getFormat(i);
         juce::OwnedArray<juce::PluginDescription> descs;
-        fmt->findAllTypesForFile(descs, juce::String(bundlePath));
+        for (const auto& name : names) fmt->findAllTypesForFile(descs, name);
         for (auto* d : descs) {
             PluginSlotSpec s;
             s.pluginId = d->createIdentifierString().toStdString();
@@ -888,6 +940,17 @@ int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
                 const uint64_t seq = shm->jobSeq.load(std::memory_order_acquire);
                 // Ignore stale doorbell wakeups that do not correspond to a new job.
                 if (seq == 0 || seq <= lastProcessedSeq) continue;
+                // A bounce waits for the side input to be switched, so that it is the same every time.
+                for (int k = 0; shm->nonRealtime && cmd != 2u && k < 2000; ++k) {
+                    bool differs = true;
+                    if (audioQuiesceTryEnter(audioInBlock, audioQuiesce)) {
+                        ExternalPluginInstance* p = audioPlugin.load(std::memory_order_acquire);
+                        differs = p && p->sideDiffers(shm->hasSidechain != 0);
+                        audioQuiesceLeave(audioInBlock);
+                    }
+                    if (!differs) break;
+                    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+                }
                 if (audioQuiesceTryEnter(audioInBlock, audioQuiesce)) {
                     ExternalPluginInstance* p = audioPlugin.load(std::memory_order_acquire);
                     if (p) {
@@ -923,6 +986,17 @@ int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
     std::vector<uint8_t> pendingGetState;
     bool running = true;
 
+    // The side input follows what is fed to it. Seen twice, a few milliseconds apart, before a live sound is broken into.
+    int sideSeen = 0;
+    auto settleSide = [&]() {
+        if (!plugin || !shm || !plugin->sideDiffers(shm->hasSidechain != 0)) { sideSeen = 0; return; }
+        if (!shm->nonRealtime && ++sideSeen < 2) return;
+        sideSeen = 0;
+        AudioQuiesceGuard guard(audioQuiesce, audioInBlock);
+        plugin->useSide(shm->hasSidechain != 0);
+        shm->latencySamples.store(uint32_t(std::max(0, plugin->latencySamples())), std::memory_order_release);
+    };
+
     while (running) {
 #if defined(S88_HAS_JUCE) && S88_HAS_JUCE
         // recvMsg alone blocks the message thread between host commands,
@@ -931,8 +1005,12 @@ int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
         if (::poll(&control, 1, 0) == 0) {
             if (!juce::MessageManager::getInstance()->runDispatchLoopUntil(5)) break;
             if (plugin) plugin->tickGestures();
+            settleSide();
             continue;
         }
+#else
+        pollfd control { fd, POLLIN, 0 };
+        if (::poll(&control, 1, 5) == 0) { settleSide(); continue; }
 #endif
         if (!recvMsg(fd, hdr, payload)) break;
         const auto type = static_cast<SandboxMsgType>(hdr.type);
@@ -1095,6 +1173,7 @@ int runWorkerServer(int fd, int reqReadFd, int doneWriteFd) {
             break;
         }
         case SandboxMsgType::Process: {
+            settleSide();
             {
                 AudioQuiesceGuard guard(audioQuiesce, audioInBlock);
                 if (shm && plugin) processShmBlock(shm, plugin.get());
@@ -1345,6 +1424,10 @@ int main(int argc, char** argv) {
 #endif
 
     if (!scanPath.empty()) {
+        // What a plug-in prints while it loads goes to the error output, never into the answer.
+        std::fflush(stdout);
+        const int answer = ::dup(STDOUT_FILENO);
+        ::dup2(STDERR_FILENO, STDOUT_FILENO);
         std::string err;
         const int64_t mt = fileMtimeSec(scanPath);
         const auto list = scanAnyBundle(scanPath, &err);
@@ -1363,7 +1446,13 @@ int main(int argc, char** argv) {
             o.set("mtime", double(mt));
             out.push(o);
         }
-        std::printf("%s\n", out.dump().c_str());
+        const std::string said = out.dump() + "\n";
+        for (size_t at = 0; at < said.size();) {
+            const ssize_t n = ::write(answer, said.data() + at, said.size() - at);
+            if (n < 0 && errno == EINTR) continue;
+            if (n <= 0) return 1;
+            at += size_t(n);
+        }
         return (!list.empty() || err.empty()) ? 0 : 1;
     }
 

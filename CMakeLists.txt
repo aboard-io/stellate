@@ -1048,6 +1048,13 @@ target_compile_definitions(s88host PRIVATE
   S88_TEST_CLAP_BUNDLE="$<TARGET_FILE:s88_test_clap_bundle>")
 add_dependencies(s88host s88-plugin-worker s88_test_clap_bundle)
 add_test(NAME s88host COMMAND s88host WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+
+# Our own plug-ins tried in our own host, by folder: not a test that runs by itself, as it wants them built first
+add_executable(s88hosttrial EXCLUDE_FROM_ALL tests/s88hosttrial.cpp)
+target_link_libraries(s88hosttrial PRIVATE s88_host s88_engine Threads::Threads)
+target_include_directories(s88hosttrial PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_compile_definitions(s88hosttrial PRIVATE S88_WORKER_PATH="$<TARGET_FILE:s88-plugin-worker>")
+add_dependencies(s88hosttrial s88-plugin-worker)
 # Vendored third-party libraries verification suite
 add_executable(s88_third_party tests/s88_third_party.cpp)
 target_link_libraries(s88_third_party PRIVATE s88_engine s88_clap_headers)

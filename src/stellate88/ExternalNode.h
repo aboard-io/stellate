@@ -189,6 +189,9 @@ public:
         return popGestureEnd(id, value);
     }
     virtual void tickGestures() {}
+    // The side input is switched on only while something is fed to it: an effect that hears it, hears silence otherwise.
+    virtual bool sideDiffers(bool /*fed*/) const { return false; }
+    virtual void useSide(bool /*fed*/) {}   // prepares again, so never while a block plays
     virtual bool hasEditor() const { return false; }
     virtual bool openEditor() { return false; }
     virtual void closeEditor() {}
