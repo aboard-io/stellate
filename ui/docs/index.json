@@ -15551,7 +15551,7 @@
   "group": "Commands",
   "number": "7.129",
   "path": "ref/cmd-audio",
-  "cells": 60,
+  "cells": 59,
   "heads": [
    {
     "id": "aud-kind",

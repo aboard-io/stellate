@@ -299,6 +299,7 @@
    },
    "needs": "an AUDIO track, an audio input, and the browser's permission to use it",
    "example": "track.select track=7\ntrack.mode mode=3\naudio.recIn value=1\naudio.recOut value=5\naudio.record",
+   "why": "It needs an audio input, and the machine that makes this page has none.",
    "see": [
     "audio.recStop",
     "audio.recCount",

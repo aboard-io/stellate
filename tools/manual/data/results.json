@@ -1391,7 +1391,6 @@
  "6ba81340d598": "",
  "6be1da484851": "song.tracks[0].kit[1].strip: added a map",
  "6be227d39f42": "ii V I",
- "6bf29ac80e68": "",
  "6bf39314e214": "",
  "6bf5bba1de08": "{track: 1, label: \"BASS\", steps: 12}",
  "6c2570e8ad1d": "song.tracks length: was 8, now 9\nsong.scenes[0].pats length: was 8, now 9\nsong.micro: added a list of 1",

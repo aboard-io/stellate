@@ -558,15 +558,7 @@ Table: Arguments of audio.record
 
 Needs: an AUDIO track, an audio input, and the browser's permission to use it.
 
-```spl alone
-track.select track=7
-track.mode mode=3
-audio.recIn value=1
-audio.recOut value=5
-audio.record
-```
-
-The song does not change.
+This command has no example here. It needs an audio input, and the machine that makes this page has none.
 
 See also: [`audio.recStop`](cmd-audio.md#audio-recstop), [`audio.recCount`](cmd-audio.md#audio-reccount), [`audio.import`](cmd-audio.md#audio-import).
 
