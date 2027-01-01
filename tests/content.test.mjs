@@ -49,7 +49,7 @@ try {
   assert.match(says('styles/flow.spl', 'breath: 45', 'breath: 46'), /not what the scripts make/);
   assert.match(says('rooms/west.spl', 'spring: 0.42', 'sprung: 0.42'), /rooms\/west\.spl:\d+: sf1966 has sprung, which is not one of/);
   assert.match(says('stoats/odd.spl', 'metre: ', 'meter: '), /stoats\/odd\.spl:\d+: odd-seven has meter, which is not one of/);
-  assert.match(says('film/wipes-shapes.spl', 'tiles: ', 'tile: '), /film\/wipes-shapes\.spl:\d+: circle has tile, which is not one of/);
+  assert.match(says('film/transitions.spl', 'steps: ', 'step: '), /film\/transitions\.spl:\d+: stutter has step, which is not one of/i);
   assert.match(says('band/drummers.spl', '"DOUBLEKICK"', '"DOUBLEKICKS"'), /band\/drummers\.spl:\d+: there is no fill called DOUBLEKICKS/);
   assert.match(says('sounds/rooms.spl', 'title: "Plate"', 'name: "Plate"'), /sounds\/rooms\.spl:\d+: plate has name, which is not one of/);
   ok('a mistake in a script is named, with its line');
