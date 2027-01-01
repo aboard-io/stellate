@@ -38,7 +38,7 @@ test('each has a name, a short name and a place among the others', () => {
     const all = about.params, twice = (/** @type {string[]} */ l) => l.filter((x, i) => l.indexOf(x) !== i);
     assert.deepEqual(twice(all.map(p => p.name)), [], id + ': two of one name'); assert.deepEqual(twice(all.map(p => p.short)), [], id + ': two of one short name');
     assert.deepEqual(all.filter(p => !p.short || p.short.length > 8).map(p => p.short), [], id + ': too long for a small display');
-    const groups = all.map(p => p.group).filter((g, i, l) => g !== l[i - 1]); assert.deepEqual(twice(groups), [], id + ': a group in two pieces'); assert.equal(groups[0], 'Main', id);
+    const groups = all.map(p => p.group).filter((g, i, l) => g !== l[i - 1]); assert.deepEqual(twice(groups), [], id + ': a group in two pieces'); assert.equal(groups[0], id === 'effects-grid' ? 'Slot 1' : 'Main', id); // (the grid is its slots)
     assert(all.filter(p => p.group === 'Main').length <= 20, id + ': the first group is for what matters most');
     for (const p of all) { if (p.names && !p.between) assert.equal(p.names.length, Math.round(p.max - p.min) + 1, `${id} ${p.name}: its names`); assert(p.max > p.min, `${id} ${p.name}: its range`); }
     for (const [i, five] of has.reads.entries()) for (const t of five) assert(typeof t === 'string' && t && !/NaN|undefined|Infinity/.test(t), `${id} ${all[i]?.name} reads “${t}”`);

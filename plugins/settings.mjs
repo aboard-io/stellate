@@ -118,18 +118,9 @@ export const covers = p => (p.key ? [p.key] : p.sets.map(s => [...(s.sub ? [] : 
 // =============================================================================== what is not published, and why. First the kind or the plug-in, then which
 /** @type {[string,RegExp,string][]} */
 export const LEFT = [
-  ['west', /^leads\./, 'the cords: a patch, kept in the state'],
-  ['west', /^(preset|power|version)$/, 'which patch it began from, and whether it plays: a note and Stop say that'],
   ['drone', /^(preset|stops\.|travel|secs|weight)/, 'where the drone travels to, and how slowly it changes: a movement of its own that would fight a host\'s'],
   ['drone', /^(ties|wires|routes|arrange)\b/, 'the lines of the circle, the way through the effects and what each LFO moves: a patch, kept in the state'],
   ['drone', /^inserts\.\d+\.(type|gear|id|mode)$/, 'which effect is in a place: a patch, kept in the state'],
   ['drone', /^lfos\.\d+\.(wheel|over|under)$/, 'a wheel connection and its gear ratio replace the LFO clock together and stay with the patch'],
   ['drone', /^lfos\.\d+\.table$/, 'which drawing an LFO follows: a drawn curve, kept in the state'],
-  ['model', /^(name|algo|ops\.0\.type|ops\.0\.wave|ops\.[1-3]\.|mod\.\d+\.(src|dst|via)|paths|material|opLinks|trackIn|drv|chip|speech|rack|strip)/, 'what the instrument is and how it is joined: the preset\'s, kept in the state'],
-  ['model', /^(level|gain|ops\.0\.level)$/, 'the presets\' loudness made alike: Level is the setting'],
-  ['model', /^(note|choke|accent)$/, 'for a drum pad or a written accent: a host\'s notes have neither'],
-  ['model', /^lfo\.\d\.(steps|table|pos|posY|posZ|sync)/, 'a drawn curve, kept in the state'],
-  ['stellate-winds', /^mode$/, 'a wind blows one note at a time (plugins/catalog.json: without)'],
-  ['drums', /^TIME\./, 'the machine\'s own clock: a host plays the notes'],
-  ['hundred', /^(165random\.rangeby\.amt|112touch\.base\.v)$/, 'no cord comes from them in any preset, so they move nothing'],
 ];
