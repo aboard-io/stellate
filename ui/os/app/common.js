@@ -96,11 +96,12 @@ A.songRefuses = (c, ops) => { let s = c.s; for (const op of ops) { const why = w
  * @param {boolean} [quiet]
  * @param {string | null} [name]
  * @param {boolean} [opening]
+ * @param {() => void} [beforeLoad]
  */
-function songIn(s, label, quiet, name, opening) {
+function songIn(s, label, quiet, name, opening, beforeLoad) {
   const n = Doc.errors.length;
   A.songNo = '';
-  if (Doc.load(s, { undoable: true, opening, label, name, quiet: true, reportVideo: !quiet })) return true;
+  if (Doc.load(s, { undoable: true, opening, label, name, quiet: true, reportVideo: !quiet, beforeLoad })) return true;
   A.songNo = (Doc.errors[n] || '').replace(/^.*? refused: [^:]*: /, '') || 'it was refused';
   const title = name || (typeof s === 'object' && s?.name) || 'That song';
   if (!quiet)
@@ -109,7 +110,7 @@ function songIn(s, label, quiet, name, opening) {
 }
 // replace the whole song (new, open, build): one undo step brings the old one back (o.label: the step's name). False when it was refused
 A.setSong = (json, name, o = {}) => {
-  if (!songIn(json, o.label || 'NEW SONG', o.quiet, name, o.opening)) return false;
+  if (!songIn(json, o.label || 'NEW SONG', o.quiet, name, o.opening, o.beforeLoad)) return false;
   if (A.playing() && M.stop) M.stop();
   if (o.label === 'NEW SONG' || o.label === 'OPEN') M.acceptSong();
   U.track = Math.min(U.track, M.song.tracks.length - 1); A.selectPad(0); U.roll.sel = []; return true;

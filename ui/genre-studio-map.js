@@ -194,7 +194,7 @@ function start({plan,song},blank=false){
     const pat=sure(song.tracks[t]?.patterns[p],'pattern');
     pat.notes=[]; pat.lanes=[]; pat.mangles=[];
   }
-  if(!A.setSong(song,null,{label:plan.genre,quiet:true})) throw Error(A.songNo);
+  if(C.exec('song.load',{song},{label:plan.genre})===false) throw Error(A.songNo);
   C.exec('section.select',{k:entry(plan,M.song)});
 }
 

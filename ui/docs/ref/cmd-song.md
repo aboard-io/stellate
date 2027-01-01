@@ -1006,7 +1006,7 @@ See also: [`song.save`](cmd-song.md#song-save), [`song.export`](cmd-song.md#song
 ## song.load
 
 ```text
-song.load song=MAP [fresh=TRUE]
+song.load song=MAP [name=TEXT] [entry=TEXT] [fresh=TRUE]
 ```
 
 Puts a whole song in the place of this one. `edit.undo` brings the old one back.
@@ -1016,9 +1016,11 @@ Table: Arguments of song.load
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `song` | map | Yes |  |  | The whole song, as its file holds it. It has a track at least. |
+| `name` | string | No |  |  | What the song is called from now on. Without it, its own name. |
+| `entry` | string | No |  |  | The one of your saved songs that it is, so that `song.save` writes there. Without it, the next save makes a new one. |
 | `fresh` | true or false | No |  |  | `true` starts the undo history again, with nothing to go back to. |
 
-Changes: the whole song, as one step of undo; with `fresh`, with no step.
+Changes: the whole song, as one step of undo; with `fresh`, with no step. The music stops, unless `fresh`.
 
 Errors: `song.load REFUSED` when the song has no track.
 

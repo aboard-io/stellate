@@ -131,10 +131,17 @@ C.defs('global', [
   { id: 'song.key', args: {}, label: 'KEY', short: 'KEY', noIcon: 'a choice', tip: 'The song key', value: { path: () => ['key'], choices: () => M.NOTE_NAMES }, gen: (c, r) => ({ value: Math.floor(r() * 12) }) },
   { id: 'song.scale', args: {}, label: 'SCALE', noIcon: 'a choice', tip: 'The song scale', value: { path: () => ['scale'], choices: c => M.scaleChoices(c.s.scale), show: v => M.scaleChoices(v).indexOf(v), unshow: i => M.scaleChoices(M.song.scale)[i] }, gen: (c, r) => ({ value: M.SCALE_NAMES[Math.floor(r() * M.SCALE_NAMES.length)] }) },
   { id: 'song.name', args: {}, label: 'SONG NAME', noIcon: 'text', tip: 'Song name', value: { path: () => ['name'] }, gen: (c, r) => ({ value: 'SONG ' + Math.floor(r() * 99) }) },
-  // another song in place of this one. A song heard before it is chosen (COMPOSE's choices) is no change yet: song.audition puts it
+  // another song in place of this one: an open, whatever it came from. It is a copy with an id of its own, so that saving it writes over
+  // nothing, unless entry says which of your songs it is. fresh: the song of a page that begins, as it is. A song heard before it is chosen (COMPOSE's choices) is no change yet: song.audition puts it
   // where the song is, with the song's own kept aside, and song.auditionEnd keeps it, one undo step, or puts the song back
-  { id: 'song.load', args: { song: 'obj', fresh: 'bool?' }, label: 'PUT A SONG IN', noIcon: 'a song', tip: 'Put a whole song in the place of this one. Undo brings the last one back; fresh starts the history again', when: (c, a) => !!a.song && Array.isArray(a.song.tracks) && a.song.tracks.length > 0, whyNot: 'Give it a song, with a track at least', gen: c => ({ song: O.clone(c.s) }),
-    run: (c, a) => a.fresh ? Doc.load(a.song, { opening: true, beforeLoad: putBack }) : choose(a.song) },
+  { id: 'song.load', args: { song: 'obj', name: 'str?', entry: 'str?', fresh: 'bool?' }, label: 'PUT A SONG IN', noIcon: 'a song', tip: 'Put a whole song in the place of this one. Undo brings the last one back; fresh starts the history again', when: (c, a) => !!a.song && Array.isArray(a.song.tracks) && a.song.tracks.length > 0, whyNot: 'Give it a song, with a track at least', gen: c => ({ song: O.clone(c.s) }),
+    run: (c, a, o) => {
+      if (a.fresh) return Doc.load(a.name ? { ...a.song, name: a.name } : a.song, { opening: true, beforeLoad: putBack });
+      if (!A.setSong({ ...a.song, id: M.newId() }, a.name, { label: o?.label || 'OPEN', beforeLoad: putBack })) return false;
+      M.acceptSong();
+      if (a.entry) window.S88L.setEntry(M.song.id || '', a.entry, M.song.name);
+      return true;
+    } },
   { id: 'song.audition', args: { song: 'obj' }, label: 'HEAR A SONG', noIcon: 'a song', tip: 'Put a song in to hear it before you choose. The one you had is kept aside until you keep this or put it back', when: (c, a) => !!a.song && Array.isArray(a.song.tracks) && a.song.tracks.length > 0, whyNot: 'Give it a song, with a track at least', gen: c => ({ song: O.clone(c.s) }),
     run: (c, a) => Doc.load(a.song, { opening: false, beforeLoad() { aside ||= Doc.checkpoint(); } }) },
   { id: 'song.auditionEnd', args: { keep: 'bool', song: 'obj?' }, label: (c, a) => a.keep ? 'KEEP THIS SONG' : 'PUT THE SONG BACK', noIcon: 'a choice', tip: 'Keep the song you are hearing (or one made from it), or put the one you had back', when: () => !!aside, whyNot: 'No song is being tried', gen: () => ({ keep: false }), walk: 'after song.audition',

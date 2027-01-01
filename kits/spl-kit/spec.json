@@ -9954,6 +9954,8 @@
     "song.link": [],
     "song.load": [
       "song",
+      "name",
+      "entry",
       "fresh"
     ],
     "song.master": [

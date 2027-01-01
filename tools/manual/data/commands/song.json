@@ -429,9 +429,11 @@
    "about": "Puts a whole song in the place of this one. `edit.undo` brings the old one back.",
    "args": {
     "song": "The whole song, as its file holds it. It has a track at least.",
+    "name": "What the song is called from now on. Without it, its own name.",
+    "entry": "The one of your saved songs that it is, so that `song.save` writes there. Without it, the next save makes a new one.",
     "fresh": "`true` starts the undo history again, with nothing to go back to."
    },
-   "changes": "the whole song, as one step of undo; with `fresh`, with no step",
+   "changes": "the whole song, as one step of undo; with `fresh`, with no step. The music stops, unless `fresh`",
    "errors": "`song.load REFUSED` when the song has no track.",
    "example": "song.bpm value=90\nsong.load song=song fresh=true\nsay song.bpm",
    "see": [
