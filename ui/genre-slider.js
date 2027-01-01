@@ -285,7 +285,7 @@ function mainPattern(ref, t) {
 /** @param {GenreSliderDeps | undefined} deps @param {GenreSliderTargetSpec} spec @param {number} [seed] */
 function makeTarget(deps, spec, seed = 1) {
   if (spec && typeof spec === 'object' && 'isTarget' in spec && spec.isTarget) return spec;
-  const { M, band } = resolveDeps(deps);
+  const { M, band, S } = resolveDeps(deps);
   const sd = (seed | 0) || 1;
   const rawA = typeof spec === 'string' ? spec : (spec.genre || spec.primary || 'JAZZ');
   const rawB = typeof spec === 'string' ? '' : (spec.blendGenre || spec.secondary || '');
@@ -300,8 +300,11 @@ function makeTarget(deps, spec, seed = 1) {
   const gB = wPct > 0 ? band.genre(nameB) : null;
   if (wPct > 0 && !gB) throw new Error('Unknown blend genre: ' + nameB);
 
-  const refA = band.build(null, { genre: nameA, seed: sd });
-  const refB = gB ? band.build(null, { genre: nameB, seed: sd }) : null;
+  // (read as a file is: a band's sounds and effects are written short, and a song that is open takes only whole ones)
+  /** @param {string} genre */
+  const built = genre => S.readSong(band.build(null, { genre, seed: sd }));
+  const refA = built(nameA);
+  const refB = gB ? built(nameB) : null;
   const w = wPct / 100;
 
   const scaleA = band.scaleOfGenre(nameA) || 'MAJOR';
@@ -1433,6 +1436,8 @@ function applyFormMix(out, target, v, tune) {
     }
     if (Array.isArray(rt.inserts)) {
       tr.inserts = clone(rt.inserts);
+      // (and the wires between them, not those of the effects that were there)
+      if (rt.joins) tr.joins = clone(rt.joins); else delete tr.joins;
     }
   });
   parts.push(`sends & pan ${v}% toward ${target.name}`);

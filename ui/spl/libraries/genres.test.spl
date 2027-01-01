@@ -180,3 +180,26 @@ test "a tuning, and an ensemble, by name"
   practice("AUTO")
   expect str(keys(genre_draft())) is str(filter(keys(genre_draft()), k => k != "practice"))
 end
+
+test "a song goes toward {to}, layer by layer, and back to itself" for to in ["JAZZ", "TECHNO"]
+  band.newSong genre="LIED"
+  let was = song.tracks
+  slide_to(to, 100)
+  expect song.tracks is not was
+  slide_reset()
+  expect song.tracks is was
+end
+
+test "one layer goes by itself, and is let go"
+  band.newSong genre="LIED"
+  let was = song.tracks
+  let bpm = song.bpm
+  slide_blend("JAZZ", "DASTGAH", 50, 0)
+  expect song.tracks is was
+  slide_layer("drums", 100)
+  expect len(song.tracks) > len(was)
+  slide_hold("drums", false)
+  expect song.bpm between bpm - 2 and bpm + 2
+  slide_reset()
+  expect song.tracks is was
+end

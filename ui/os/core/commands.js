@@ -360,7 +360,15 @@ const placeOk = w => {
 // thing shown, not done), {expect} (the changes it must make, told before they are made: false and nothing is, and it says 'no').
 // True when it was done, false when it could not be (C.whyNot says why, and the song's own refusal is in S88Doc.errors)
 // why a command cannot run now, in plain words ('' if it can, or nothing is said)
-C.whyNot = (id, args) => { const c = reg.get(id); if (!c || !c.whyNot || C.when(id, args)) return ''; try { return call(c.whyNot, C.ctx(), args, '') || ''; } catch (e) { return ''; } };
+// (one that may run, and whose change the song did not take: why it did not, while the song is the same)
+/** @type {{ id: string, args: unknown, song: Song, why: string } | null} */ let refusal = null;
+/** what a command changes, written @param {string} id @param {unknown} args @param {Op[]} ops @param {DispatchOpts} how */
+const wrote = (id, args, ops, how) => {
+  const ok = Doc.dispatch(ops, how);
+  refusal = ok ? null : { id, args, song: M.song, why: String(Doc.errors.at(-1) || '').replace(/^.*? refused: /, 'The song does not take it: ') };
+  return ok;
+};
+C.whyNot = (id, args) => { const c = reg.get(id); if (!c) return ''; if (C.when(id, args)) return refusal && refusal.id === id && refusal.song === M.song && O.equal(refusal.args, O.ours(args || {})) ? refusal.why : ''; if (!c.whyNot) return ''; try { return call(c.whyNot, C.ctx(), args, '') || ''; } catch (e) { return ''; } };
 // what a command was given that its declaration does not allow ([] when all is well): a name it does not take, a
 // name it needs and lacks, a value of the wrong type. (Not a refusal: C.exec says so on the console, and the tests
 // fail on it.)
@@ -429,8 +437,8 @@ const exec = (id, args = {}, o = {}) => !o.trial && !o.played && Doc.trying() ? 
   if (o.expect) { if (!Array.isArray(r) || !o.expect(r)) return 'no'; told(); }
   let label = o.label || id; if (!o.label) try { label = (typeof c.label === 'string' ? c.label : call(c.label, ctx, args, '') || id).replace(/…$/, ''); } catch (e) { /* the id, then */ }
   const g = c.value ? Host.gesture() : null, merge = o.merge || (g ? g + ':' + id : null), how = o.history === false || o.played || o.trial ? { label, history: false, played: !!o.played, trial: !!o.trial, ...(o.trial ? { again: () => C.exec(id, args, { ...o, label }) } : {}) } : { label, merge };
-  if (Array.isArray(r)) { checkWrites(c, r, ctx, args); return r.length ? Doc.dispatch(r, how) : true; }
-  if (C.isThenable(r)) return r.then((/** @type {unknown} */ x) => { checkWrites(c, x, ctx, args); return Array.isArray(x) && x.length && !Doc.dispatch(x, 'history' in how ? how : { label }) ? false : x; });
+  if (Array.isArray(r)) { checkWrites(c, r, ctx, args); return r.length ? wrote(id, args, r, how) : true; }
+  if (C.isThenable(r)) return r.then((/** @type {unknown} */ x) => { checkWrites(c, x, ctx, args); return Array.isArray(x) && x.length && !wrote(id, args, x, 'history' in how ? how : { label }) ? false : x; });
   return r == null ? true : r;
 });
 // a value command: the value at its path, kept in its range
