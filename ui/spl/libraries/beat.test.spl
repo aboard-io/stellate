@@ -1,0 +1,12 @@
+use "beat"
+
+test "a step that is heard asks for its seconds, and one that leaves drums names them"
+  expect hearing("Listen", "Hear it go round.", 8, "Good") is {set: {}, goal: "Listen", ask: "Hear it go round.",
+    show: [], check: {listened: 8}, recap: "Good"}
+  expect leaving("Alone", "Leave the bell.", ["BELL"], "Good").check is {heard: ["BELL"]}
+end
+
+test "words under the ring, and the rest of the step as it was"
+  let step = hearing("Listen", "Hear it go round.", 8, "Good")
+  expect with_words(step) has {words: true, goal: "Listen", check: {listened: 8}}
+end

@@ -1,0 +1,6 @@
+use "line"
+
+test "a step that is heard asks for its seconds"
+  expect hearing("Listen", "Hear the line.", 12, "Good") is {set: {}, goal: "Listen", ask: "Hear the line.", show: [],
+    check: {listened: 12}, recap: "Good"}
+end

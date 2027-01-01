@@ -1,0 +1,17 @@
+use "gm-table"
+use "universal-gm"
+
+test "the table under both its names"
+  expect len(gm_table()) is 128
+  expect len(universal_gm_names()) is 128
+end
+
+test "program {n} is the same by either name" for n in [0, 24, 56, 73, 127]
+  expect gm_entry(n) is universal_gm_entry(n)
+  expect gm_entry(n) is gm_table()[n]
+end
+
+test "a program out of range is the nearest there is"
+  expect gm_entry(-5) is gm_entry(0)
+  expect gm_entry(500) is gm_entry(127)
+end

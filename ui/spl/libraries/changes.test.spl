@@ -1,0 +1,14 @@
+use "changes"
+
+def home()
+  return finding("Home", "Press home.", ["I", "V"], [1], "Good")
+end
+
+test "a step has its own tempo, and keeps its chords"
+  expect at_tempo(home(), 72).set is {chords: ["I", "V"], hide: true, bpm: 72}
+end
+
+test "the chords' names are shown or hidden, and nothing else changes"
+  expect named(home()).set is {chords: ["I", "V"], hide: false}
+  expect unnamed(named(home())) is home()
+end

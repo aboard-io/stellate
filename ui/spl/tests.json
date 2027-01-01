@@ -5,9 +5,21 @@
   "controls preserve text, numbers and state keys",
   "views and bindings keep their arguments"
  ],
+ "libraries/beat.test": [
+  "a step that is heard asks for its seconds, and one that leaves drums names them",
+  "words under the ring, and the rest of the step as it was"
+ ],
  "libraries/birdsong.test": [
   "a phrase and its answer",
-  "an answer twice as long as the call it came from"
+  "an answer twice as long as the call it came from",
+  "a syllable is a note that says how many go to its step",
+  "each sign has its own shape, and a plain one the middle",
+  "a whistle hardly sweeps, a trill does, and an arch the most",
+  "the signs go round, and a dot is silence",
+  "a trill is a note a step, each as many as its number",
+  "a run speeds up or slows down",
+  "! sweeps wider and , less",
+  "nothing is written past the pattern's end in its lanes"
  ],
  "libraries/broadcast.test": [
   "words, plain and in the headline face",
@@ -15,10 +27,15 @@
   "a strap is a slanted ribbon of the size it is given",
   "a shape that comes in, waits and leaves"
  ],
+ "libraries/changes.test": [
+  "a step has its own tempo, and keeps its chords",
+  "the chords' names are shown or hidden, and nothing else changes"
+ ],
  "libraries/controls.test": [
   "a control holds what it was left at, or where it starts",
   "a value from an older panel is kept in reach",
-  "a choice says its name, and a line of text its limit"
+  "a choice says its name, and a line of text its limit",
+  "a switch is on or off, whatever it was kept as"
  ],
  "libraries/cube-harmony.test": [
   "round a circle, whichever way",
@@ -75,6 +92,14 @@
   "its gaps are as even as they can be: two lengths, a step apart",
   "a whole turn is no turn"
  ],
+ "libraries/films.test": [
+  "three sounds are found and printed, and two are laid on a deck each",
+  "a loop of the Hundred is a track and a tape of it",
+  "a strip of shapes stands in a row about the middle, and turns",
+  "a line by hand goes down the frame, and never past its foot",
+  "two strips printed as one, with what was printed late and what went wrong, and the gate last",
+  "words come and go together, and stay where they are"
+ ],
  "libraries/fm.test": [
   "a name is ten characters, short ones filled with spaces",
   "six operators are written last first, twenty-one numbers each",
@@ -116,12 +141,23 @@
   "an even or an uneven sixteenth",
   "a progression taken away, and what a section plays",
   "rules of its own, and a genre made from the song that is open",
-  "a tuning, and an ensemble, by name"
+  "a tuning, and an ensemble, by name",
+  "a song goes toward {to}, layer by layer, and back to itself",
+  "one layer goes by itself, and is let go"
+ ],
+ "libraries/gm-table.test": [
+  "the table under both its names",
+  "program {n} is the same by either name",
+  "a program out of range is the nearest there is"
  ],
  "libraries/grooves.test": [
   "{name} is a drummer's bar",
   "{name} is a theme for the bass, the keys and the lead",
   "changes by the name players know"
+ ],
+ "libraries/hear.test": [
+  "more settings may be moved, after the step's own",
+  "a step that moves nothing may be given something to move"
  ],
  "libraries/instrument.test": [
   "a map as JSON"
@@ -129,6 +165,21 @@
  "libraries/intervals.test": [
   "a major scale's intervals from its root are major or perfect",
   "an octave wider is the same quality"
+ ],
+ "libraries/labs/labs.test": [
+  "{name}lab: each field and each sound has one name, and starts in reach",
+  "a filter of the picker is a filter the engine has, and each only once",
+  "a stage of a drive has its own fields, and any bend",
+  "what moves a lab: four waves, two followers, and 32 wires with none of them in",
+  "the parts one after another, side by side, and by band",
+  "a plan put together of a front and two stages",
+  "a better sound takes the old one's place, and a new one goes last",
+  "a sound that asks for what is not there is refused",
+  "dry and wet are mixed by how much of the wet is asked for",
+  "what a lab follows has lost the lows, and nothing breaks"
+ ],
+ "libraries/line.test": [
+  "a step that is heard asks for its seconds"
  ],
  "libraries/lists.test": [
   "each value once, in the order first met",
@@ -143,8 +194,15 @@
   "a mangle put together from its nodes",
   "where a cable goes in, by its name"
  ],
+ "libraries/model-bank.test": [
+  "every model answers to one name, and is called one thing",
+  "the banks hand a name on to the next"
+ ],
  "libraries/modular/cabinet-control.test": [
   "eight stages, three rows, and the switch that plays the rows one after another"
+ ],
+ "libraries/modular/euro-effects.test": [
+  "an effect stands in a rack as a module, and its settings are turned and wired"
  ],
  "libraries/motif-ops.test": [
   "{name} at its own setting keeps to the bar and has a label",
@@ -295,13 +353,17 @@
   "a control for a part",
   "a step says why it is asked"
  ],
+ "libraries/scoring.test": [
+  "only these parts are heard, and the rest of the start is kept"
+ ],
  "libraries/sdk.test": [
   "studio panels preserve their references and units"
  ],
  "libraries/songs.test": [
   "drum bars, and a bass that says how far from its root it plays",
   "a sequence of chords is made once, then changed by its name",
-  "a section plays the sequence it is told to"
+  "a section plays the sequence it is told to",
+  "a sequence is kept in a set for every song, and one that is not there is refused"
  ],
  "libraries/step-compose.test": [
   "six steps, each with a question",
@@ -321,7 +383,8 @@
   "chord moods have valid colours and transform chords cleanly",
   "curated progressions span classical, dance, and jazz",
   "transition families cover all 25 remix modes cleanly",
-  "effect and modulation sticky recipes are well-formed"
+  "effect and modulation sticky recipes are well-formed",
+  "every mood's chord is in one group of the editor"
  ],
  "libraries/studio.test": [
   "the variation lesson: a hit, a copy, a change, and the two side by side"
@@ -386,10 +449,17 @@
   "each list has its models in the engine's range",
   "model {n} is an instrument named after it"
  ],
+ "libraries/verse.test": [
+  "a step that is heard asks for its seconds, and the pad has its words"
+ ],
  "libraries/widgets.test": [
   "a knob and a switch",
   "two numbers from one finger, three from a cube",
   "rows of steps"
+ ],
+ "libraries/world.test": [
+  "the strokes of {name} are struck on its own drums, and its drums are pads",
+  "a drum at another pitch says by how much"
  ],
  "libraries/writing.test": [
   "a word's length and its notes",

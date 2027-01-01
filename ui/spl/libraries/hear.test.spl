@@ -1,0 +1,13 @@
+use "hear"
+
+def slower()
+  return setting("Slow them", "Bring b closer.", "b", 220, 221, 220.5, "Good")
+end
+
+test "more settings may be moved, after the step's own"
+  expect also(slower(), ["tone", "noise"]).move is ["b", "tone", "noise"]
+end
+
+test "a step that moves nothing may be given something to move"
+  expect also(switching("In and out", "Press 3.", 3, 4, "Good"), ["gap"]).move is ["gap"]
+end

@@ -72,3 +72,20 @@ test "effect and modulation sticky recipes are well-formed"
     expect len(md.bg) is 7
   end
 end
+
+test "every mood's chord is in one group of the editor"
+  let all = []
+  for group in chord_qual_groups()
+    all = all + group.list
+  end
+  for q in all as i
+    expect index(all, q) is i
+  end
+  for m in chord_moods()
+    for k in ["q", "majorQ", "minorQ", "fromMinorQ", "defaultQ"]
+      if has(m, k)
+        expect all has m[k]
+      end
+    end
+  end
+end

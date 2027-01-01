@@ -1,0 +1,6 @@
+use "scoring"
+
+test "only these parts are heard, and the rest of the start is kept"
+  let step = parts_heard(start_with({set: {}}, "bar", 3), ["ALTO", "BASS"])
+  expect step.set is {bar: 3, hear: ["ALTO", "BASS"]}
+end

@@ -1,0 +1,7 @@
+use "verse"
+
+test "a step that is heard asks for its seconds, and the pad has its words"
+  let step = listening("Listen", "Hear the verse.", 6, "Good")
+  expect step.check is {listened: 6}
+  expect padsays(step, "two lines") has {pad: "two lines", goal: "Listen"}
+end

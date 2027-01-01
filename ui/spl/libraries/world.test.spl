@@ -1,0 +1,32 @@
+# The drums of the theory shelf: every stroke a rhythm may name has its drums, and every drum is a pad of a kit.
+use "world"
+
+def kits()
+  return {tabla: [tabla(), tabla_strokes()], pakhawaj: [pakhawaj(), pakhawaj_strokes()],
+    mridangam: [mridangam(), mridangam_strokes()], goblet: [goblet_drum(), goblet_strokes()],
+    tapan: [tapan(), tapan_strokes()], timeline: [timeline_drums(), {}], clave: [clave_drums(), {}],
+    gamelan: [gamelan_drums(), {}], palmas: [palmas(), {}], kit: [drum_kit(), {}], hands: [two_hands(), {}]}
+end
+
+test "the strokes of {name} are struck on its own drums, and its drums are pads" for name in keys(kits())
+  let drums = kits()[name][0]
+  let strokes = kits()[name][1]
+  let names = map(drums, d => d.name)
+  track.select track=0
+  let pads = presets("pad")
+  for d in drums as i
+    expect index(names, d.name) is i
+    expect d.level between 1 and 127
+    expect pads has join(split(d.from, "/"), " · ")
+  end
+  for stroke in keys(strokes)
+    for struck in strokes[stroke]
+      expect names has struck
+    end
+  end
+end
+
+test "a drum at another pitch says by how much"
+  expect drum("LOW", "World kit, model/DJEMBE", 90) is {name: "LOW", from: "World kit, model/DJEMBE", level: 90}
+  expect tuned_drum("LOW", "World kit, model/DJEMBE", 90, -5).by is -5
+end

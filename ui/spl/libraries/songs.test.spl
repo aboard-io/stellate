@@ -25,3 +25,9 @@ test "a section plays the sequence it is told to"
   changes_named(0, "NEW ONE")
   expect filter(song.scenes, s => s.id == song.sections[0].scene)[0].prog is song.progs[p].id
 end
+
+test "a sequence is kept in a set for every song, and one that is not there is refused"
+  progression("TWO FIVE", [{deg: "ii", beats: 4}, {deg: "V", beats: 4}])
+  expect keep_progression("TWO FIVE", "MINE") changes nothing
+  expect keep_progression("NOBODY", "MINE") fails "prog.set.keep"
+end

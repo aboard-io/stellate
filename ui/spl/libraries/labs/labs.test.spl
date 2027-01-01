@@ -1,0 +1,134 @@
+# What holds for every lab's plan: its fields can be told apart, its sounds can be set, and what makes it up.
+use "beatlab" as Beat
+use "delaylab" as Delay
+use "filterlab" as Filter
+use "freqlab" as Freq
+use "fuzzlab" as Fuzz
+use "limitlab" as Limit
+use "modlab" as Mod
+use "pitchlab" as Pitch
+use "verblab" as Verb
+use "filters" as K
+use "lab-parts" as Parts
+use "lab-presets" as Presets
+use "movement" as Move
+use "path" as Path
+use "frame" as Frame
+
+def plan(name)
+  if name == "beat"
+    return Beat.layout()
+  end
+  if name == "delay"
+    return Delay.layout()
+  end
+  if name == "filter"
+    return Filter.layout()
+  end
+  if name == "freq"
+    return Freq.layout()
+  end
+  if name == "fuzz"
+    return Fuzz.layout()
+  end
+  if name == "limit"
+    return Limit.layout()
+  end
+  if name == "mod"
+    return Mod.layout()
+  end
+  if name == "pitch"
+    return Pitch.layout()
+  end
+  return Verb.layout()
+end
+
+test "{name}lab: each field and each sound has one name, and starts in reach" for name in ["beat", "delay", "filter",
+  "freq", "fuzz", "limit", "mod", "pitch", "verb"]
+  let lab = plan(name)
+  let fields = map(lab.fields, f => f[0])
+  for f in lab.fields as i
+    expect index(fields, f[0]) is i
+    expect f[2] between 0 and 100
+  end
+  let sounds = map(lab.bank, b => b[0])
+  for b in lab.bank as i
+    expect index(sounds, b[0]) is i
+  end
+  # (a correction keeps its place, so a song that names a sound by its number still finds it)
+  expect map(lab.nativeBank, b => b[0]) is slice(sounds, 0, len(lab.nativeBank))
+end
+
+test "a filter of the picker is a filter the engine has, and each only once"
+  expect len(K.types()) is len(K.solvers())
+  expect sort(K.solvers()) is map(0..len(K.types()), k => k)
+  expect K.choice(0) is 0
+  expect K.choice(len(K.types()) - 1) is 100
+  expect map(K.section(2, 9, 0, 50, 50), f => f[0]) is ["KIND2", "BAND2", "OFFSET2", "EDGE2", "SHAPE2", "BLEND2",
+    "LEVEL2"]
+end
+
+test "a stage of a drive has its own fields, and any bend"
+  let fields = Parts.stage(3, 20)
+  expect fields[0] is ["KIND3", "Part 3", 20, Parts.bends()]
+  expect map(fields, f => f[0]) is ["KIND3", "BAND3", "AMOUNT3", "LEAN3", "WEIGHT3", "BLEND3", "LEVEL3"]
+end
+
+test "what moves a lab: four waves, two followers, and 32 wires with none of them in"
+  let moves = map(Move.movement(), f => f[0])
+  expect [n for n in moves if has(n, "RATE")] is ["RATE1", "RATE2", "RATE3", "RATE4"]
+  expect [n for n in moves if has(n, "RISE")] is ["RISE1", "RISE2"]
+  expect len(Move.routes()) is 3 * 32
+  for f in Move.routes()
+    expect f[2] is (has(f[0], "DEPTH") ? 50 : 0)
+  end
+end
+
+test "the parts one after another, side by side, and by band"
+  expect Path.path(0, 2) is ["input", "part0", "part1", "output"]
+  expect Path.path(1, 2) is ["input", "part0", "part1", "parallel", "output"]
+  expect Path.path(2, 2) is ["input", "split", "part0", "part1", "sum", "output"]
+  expect Path.space(1) is ["input", "reflections", "tank", "part0", "output"]
+end
+
+test "a plan put together of a front and two stages"
+  let front = [["A", "A", 0, "index"], ["B", "B", 0, "index"], ["C", "C", 0, "index"], ["D", "D", 0, "index"]]
+  let parts = [Parts.stage(1, 0), Parts.stage(2, 0)]
+  let lab = Frame.make("drive", front, parts, ["Series", "Parallel"], [["Plain", {}]])
+  expect lab has {block: "drive", count: 2, stride: 7}
+  expect len(lab.paths) is 2
+  expect lab.fields[9][0] is "KIND1"
+  expect lab.fields[lab.matrix][0] is "SRC1"
+  expect Frame.make("drive", slice(front, 0, 3), parts, ["Series"], []) fails "len(front) == 4"
+  expect Frame.assemble("drive", front, [parts[0], []], ["Series"], []) fails "len(part)"
+end
+
+test "a better sound takes the old one's place, and a new one goes last"
+  let lab = {fields: [["A", "A", 0, "index"]], bank: [["One", {}, -1, "basics", ""], ["Two", {}, -1, "basics", ""]]}
+  let more = Frame.extend(lab, [["Three", {A: 3}], ["One", {A: 1}]])
+  expect map(more.bank, b => [b[0], b[1]]) is [["One", {A: 1}], ["Two", {}], ["Three", {A: 3}]]
+end
+
+test "a sound that asks for what is not there is refused" for row in [[["X", {NOPE: 1}], "Unknown field NOPE"],
+  [["X", {A: 101}], "range of A"], [["X", {}, 300], "preset mix"], [["X"], "preset row"]]
+  expect Presets.expand([["A", "A", 0, "index"]], [row[0]]) fails row[1]
+end
+
+def heard(block)
+  return effect_sound(f"use \"path\" as P\nuse \"follow-band\" as F\neffect \"T\"\n{block}\nend\n")
+end
+
+test "dry and wet are mixed by how much of the wet is asked for"
+  let dry = heard("left = left * 1\nright = right * 1")
+  let half = heard("left = P.blend(left, 0, 0.5)\nright = P.blend(right, 0, 0.5)")
+  expect half.peak near dry.peak / 2 within 0.01
+  expect heard("left = P.blend(left, 0, 1)\nright = P.blend(right, 0, 1)").silent is true
+end
+
+test "what a lab follows has lost the lows, and nothing breaks"
+  let dry = heard("left = left * 1\nright = right * 1")
+  let band = heard("left = F.hear(left)\nright = F.hear(right)")
+  expect band.silent is false
+  expect band.broken is 0
+  expect band.low <= dry.low
+end

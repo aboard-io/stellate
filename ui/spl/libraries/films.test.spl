@@ -1,0 +1,66 @@
+# Films: the sounds printed to tape, the decks they are laid on, and the frames drawn.
+use "films"
+
+test "three sounds are found and printed, and two are laid on a deck each"
+  song.bpm value=120
+  tracks(1)
+  let found = found_sounds(0)
+  expect map(found, t => t[1]) is ["METAL", "SWEEP", "PULSES"]
+  expect map(found, t => t[2]) is [16, 16, 16]
+  let decks = [deck("DECK 1"), deck("DECK 2")]
+  echo(decks, 40, 30, 50)
+  expect song.buses[-1].inserts[0].type is "DELAYLAB"
+  # (a loop, its speed, copies, level, backwards, and how late)
+  score(decks, found, 2, [[[0, 1, 1, 100, false, 0], [1, 0.5, 1, 50, true, 2]], [[2, 1, 2, 100, false, 0], [0, 1, 1, 100, false, 0]]], 1)
+  let first = song.tracks[decks[0]].clips
+  expect map(first, c => c.at) is [0, 32]
+  expect map(first, c => c.media) is [found[0][0], found[2][0]]
+  let second = song.tracks[decks[1]].clips
+  expect map(second, c => c.at) is [2, 32]
+  expect second[0].gain near -6.02 within 0.05
+end
+
+test "a loop of the Hundred is a track and a tape of it"
+  song.bpm value=96
+  tracks(1)
+  let study = {tempo: 96, random: 18, base: 33, ratio: 1.5, wave: 8, mod: 32, attack: 180, decay: 930,
+    rows: [[0, 12, 7, 14, 0, 19, 7, 12], [90, 35, 65, 55, 80, 30, 55, 20], [30, 80, 12, 67, 21, 92, 44, 10]]}
+  let tapes = loops(0, [["UPLINK", "A1", study, 9]])
+  expect tapes[0][1] is "UPLINK"
+  expect song.tracks[0].name is "UPLINK"
+end
+
+test "a strip of shapes stands in a row about the middle, and turns"
+  let n = negative(0, "#000000", {kind: "RING", style: "LINE", colour: "#ffffff", count: 3, gap: 20, wide: 10, tilt: 5, turn: 90})
+  expect map(n.objects, o => o.start.x) is [30, 50, 70]
+  expect map(n.objects, o => o.end.rot - o.start.rot) is [90, 90, 90]
+  expect strip(0, 32) has {scene: n.id, every: 8}
+end
+
+test "a line by hand goes down the frame, and never past its foot" for x in any_int(0, 384), f in any_int(1, 64)
+  let line = drawn_line(f, "INK", 2, x)
+  expect line.at near (f - 0.7) / 64
+  expect line.x[0] near x / 3.84
+  expect line.y[0] is 0
+  expect line.y[-1] is 100
+  expect mark(f, "INK", 2, line.x, line.y) is line
+end
+
+test "two strips printed as one, with what was printed late and what went wrong, and the gate last"
+  let print = contact({a: [0, 16], b: [1, 24], light: 60, across: 3, how: "Double exposure", marks: [], late: [[0.5, 20], [1, 10]],
+    fault: fault("Slide", 30, "BEAT", 7), weave: 4, rate: 16})
+  expect print has {scene: "negative1", every: 4, name: "Contact print"}
+  expect map(print.fx, x => x.type) is ["STRIPS", "SCRATCH", "STRIPS", "STRIPS", "TEAR", "GATE"]
+  expect print.fx[0].with.scene is "negative2"
+  expect fault("Hold", 30, "BEAT", 7).type is "FREEZE"
+end
+
+test "words come and go together, and stay where they are"
+  let all = words("TITLE", "line", "#ffffff", 60, 4, 8, [0.5, 1])
+  expect map(all, o => o.kind) is ["BOX", "BOX", "TEXT", "TEXT"]
+  for o in all
+    expect o has {at: 4, len: 8, fadeIn: 0.5, fadeOut: 1}
+    expect o.end is o.start
+  end
+  expect still(1, 2, 3, 4, 50) has {x: 1, y: 2, w: 3, h: 4, opacity: 50, rot: 0}
+end

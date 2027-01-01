@@ -1,0 +1,28 @@
+# The physical models as patches: each name the three banks answer to gives its own instrument.
+use "model-bank"
+use "model-strings"
+use "model-percussion"
+
+def ids()
+  let out = []
+  for bank in ["model-bank", "model-strings", "model-percussion"]
+    for piece in slice(split(script(f"libraries/{bank}"), "if id == \""), 1)
+      push(out, split(piece, "\"")[0])
+    end
+  end
+  return out
+end
+
+test "every model answers to one name, and is called one thing"
+  let names = map(ids(), id => model_voice(id).name)
+  for id in ids() as i
+    expect index(ids(), id) is i
+    expect model_voice(id).instrument.id is id
+    expect index(names, names[i]) is i
+  end
+end
+
+test "the banks hand a name on to the next"
+  expect model_strings("steel-disc", {cut: 9}, {}, {}) has {name: "Steel disc, model", cut: 9}
+  expect model_percussion("nobody", {}, {}, {}) fails "Unknown model instrument"
+end

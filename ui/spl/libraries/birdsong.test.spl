@@ -9,3 +9,45 @@ test "an answer twice as long as the call it came from" for tune in any_list(any
     any_int(60, 90)], p => [p[0], p[1], 2]))
   expect len(answered(tune, 3, 16)) is 2 * len(tune)
 end
+
+test "a syllable is a note that says how many go to its step"
+  expect syllable(3, 79, 0.8, 90, 6) is {s: 3, n: 79, l: 0.8, v: 90, r: 6}
+end
+
+test "each sign has its own shape, and a plain one the middle" for row in [["/", 32], ["^", 64], ["\\", 95], ["v", 0],
+  ["x", 100], ["-", 64]]
+  expect bird_shape(row[0]) is row[1]
+end
+
+test "a whistle hardly sweeps, a trill does, and an arch the most"
+  expect bird_sweep("-") < bird_sweep("t")
+  expect bird_sweep("t") < bird_sweep("^")
+end
+
+test "the signs go round, and a dot is silence"
+  let bird = birdsong([[0, "G5", 4], [4, "E5", 2], [6, "D5", 4]], "- .", 12)
+  expect bird.notes plays [[0, "G5"], [6, "D5"]]
+  expect bird.lanes[0].vals is [64, 64, 64, 64, -1, -1, 64, 64, 64, 64, -1, -1]
+end
+
+test "a trill is a note a step, each as many as its number" for n in any_int(1, 8)
+  let bird = birdsong([[0, "G5", 4]], f"t{n}", 4)
+  expect map(bird.notes, x => [x.s, x.r]) is [[0, n], [1, n], [2, n], [3, n]]
+end
+
+test "a run speeds up or slows down" for row in [["<", [1, 2, 4, 6]], [">", [6, 4, 2, 1]]]
+  expect map(birdsong([[0, 79, 4]], row[0], 4).notes, x => x.r) is row[1]
+end
+
+test "! sweeps wider and , less"
+  let swept = ["^", "^!", "^,"]
+  let far = map(swept, w => birdsong([[0, 79, 2]], w, 2).lanes[1].vals[0])
+  expect far is [48, 116, 16]
+end
+
+test "nothing is written past the pattern's end in its lanes" for steps in any_int(1, 24)
+  let bird = birdsong([[0, 79, 16], [8, 72, 30]], "x ~", steps)
+  for lane in bird.lanes
+    expect len(lane.vals) is steps
+  end
+end

@@ -20,3 +20,9 @@ test "a choice says its name, and a line of text its limit"
   expect field("name", "Name", 20, "Ann") has {limit: 20, value: "Ann"}
   expect steps("on", "On", [1, 0]) has {kind: "steps", value: [1, 0]}
 end
+
+test "a switch is on or off, whatever it was kept as" for row in [[true, true], [1, true], [false, false], [0, false]]
+  expect toggle("loud", "Loud", row[0]).value is row[1]
+  here_is({values: {loud: row[0]}})
+  expect toggle("loud", "Loud", not row[0]) is {kind: "toggle", key: "loud", label: "Loud", value: row[1]}
+end
