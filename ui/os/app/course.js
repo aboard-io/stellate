@@ -467,6 +467,8 @@ const mendOf = k => { invalidate(); const ms = U.course.mends || []; const index
   return index >= 0 ? ms[index] || null : ms.find(m => !!m) || null; };
 
 // ============================================================ the commands
+/** the tracks the task is written on are in the song (undone far enough, or in another song, they are not) */
+const here = () => pair('task').every(t => t !== undefined && !!M.song.tracks[t]?.patterns?.length);
 const has = () => !!CO, noCourse = 'NO COURSE UNDER WAY: OPEN ONE (COURSES, OR course AT THE CONSOLE)';
 const canNext = () => { invalidate(); const p = ph(); return !!CO && (!p || !p.check || !!CO.passed[CO.at] || !!A.courseGuide()?.ok); };
 const WHICH = (/** @type {any} */ a) => a.which === 'example' || a.which === 'task' ? a.which : (ph() || { task: '' }).task ? 'task' : 'example';
@@ -611,8 +613,8 @@ C.defs('global', [
         ops.push(set(['tracks',t,'patterns',p,'notes'],original.notes.map(n => ({...n}))));
       return ops;
     } },
-  { id: 'course.check', args: {}, label: 'CHECK', icon: 'check', tip: 'Show one place to revise and explain why', when: () => !!(ph() || { check: 0 }).check,
-    whyNot: () => CO ? 'Nothing to check in this phase: NEXT goes on' : noCourse, gen: () => ({}),
+  { id: 'course.check', args: {}, label: 'CHECK', icon: 'check', tip: 'Show one place to revise and explain why', when: () => !!(ph() || { check: 0 }).check && here(),
+    whyNot: () => !CO ? noCourse : here() ? 'Nothing to check in this phase: NEXT goes on' : 'This song has no tracks for the course: open the course again', gen: () => ({}),
     run: () => { const r = checkNow(); if (r) Host.say(r.ok ? 'IT HOLDS' : U.course.lines.join(' ').slice(0, 160)); } },
   { id: 'course.mend', args: { k: 'int?' }, label: 'MOVE NOTE', icon: 'pencil', tip: () => { const m = mendOf(); return m ? 'Move ' + m.text.toLowerCase().replace(/^(\w+)/, s => s.toUpperCase()) + ': it clears mark ' + (m.mark + 1) + ' (UNDO takes it back)' : 'Move the suggested note, then check again'; },
     when: (c, a) => !!CO && !!mendOf(a.k), needs: () => mendOf() ? null : toMend(), whyNot: () => CO ? (U.course.checked ? 'Try moving the note by hand' : 'Choose Check to see a suggestion') : noCourse, gen: () => ({}),

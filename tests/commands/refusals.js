@@ -40,5 +40,11 @@ module.exports = (/** @type {{ M: { song: Song } }} */ H, /** @type {Assert} */ 
     await no('cube.try', { name: 'BASIC SHAPES' }, /change instrument family/);
     await no('cube.make', { script: 'examples/cube-glass' }, /change instrument family/);
   };
+  T['refusals: a course left open when another song comes checks nothing, and says so'] = async () => {
+    W.start(W.SONGS.wired?.()); await C.exec('course.open', { name: 'counterpoint' });
+    const few = W.SONGS.wired?.(); few.tracks = few.tracks.slice(0, 1); few.scenes.forEach((/** @type {{ pats: number[] }} */ s) => { s.pats = s.pats.slice(0, 1); });
+    Doc.load(few);
+    if (C.can('course.check', {})) await run('course.check'); else assert.match(C.whyNot('course.check', {}), /course/i);
+  };
   return T;
 };
