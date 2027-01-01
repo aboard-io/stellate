@@ -118,6 +118,24 @@ for(const name of ['JAZZ-FUNK','FM SOUL','FUGUE','GIRL GROUP']){
 }
 await choose('ACID HOUSE');
 {
+  const net=sure(studio().network(),'network');
+  const p=sure(net.points.find(p=>p.name==='SHAABI'),'target');
+  const plot=one(container,'.gs-net-plot'),original=JSON.stringify(source());
+  measure(plot,{left:0,top:0,width:1000,height:400});
+  send(plot,'pointerdown',{clientX:50,clientY:100});
+  hand().move({clientX:p.x*1000,clientY:p.y*400});
+  hand().cancel();paint();
+  assert.equal(JSON.stringify(source()),original);
+  send(plot,'pointerdown',{clientX:p.x*1000,clientY:p.y*400});
+  await hand().end();await A.designGenreSettled();paint();
+  assert.deepEqual(studio().read().find(i=>i.meta.kind==='graph')?.fields[0]?.value,{SHAABI:100});
+  assert(one(container,'.gs-net-steps').querySelectorAll('button').length>1);
+  assert(A.designGenreHearing());
+  await click('studio-undo');await A.designGenreSettled();paint();
+  assert(JSON.stringify(source())===original);
+  await click('studio-stop');
+}
+{
   const values=()=>studio().read().filter(i=>i.meta.dial).map(i=>Number(i.fields[0]?.value));
   const original=values();
   const surface=()=>{

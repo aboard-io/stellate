@@ -42,6 +42,7 @@ const APPS = [
   { id: 'synthbook', get title() { return msg('studio-labs-synthbook'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-22-hand-drawn-synthesizers-in-an'); } },
   { id: 'visuals', get title() { return msg('studio-labs-visual-lab'); }, cat: 'VISUAL', col: 'cyan', get about() { return msg('studio-labs-a-picture-and-what-is-done-to-it'); } },
   { id: 'motion', cat: 'LABS', col: 'green', get title() { return msg('yard-title'); }, get about() { return msg('yard-about'); } },
+  { id: 'playground', get title() { return msg('pg-title'); }, cat: 'Play', col: 'green', get about() { return msg('pg-about'); } },
   { id: 'genre-studio', get title() { return msg('gs-title'); }, cat: 'Play', col: 'amber', get about() { return msg('gs-about'); } },
   { id: 'shapes', get title() { return msg('shapes-title'); }, cat: 'Play', col: 'amber', get about() { return msg('shapes-about'); } },
   { id: 'life', get title() { return msg('studio-labs-lifelab'); }, cat: 'Play', col: 'green', get about() { return msg('studio-labs-cells-that-live-by-a-rule'); } },
@@ -152,6 +153,7 @@ function stopLabs(keep = '') {
     'advance-notice': root.S88AdvanceNotice,
     'weather': root.S88Weather,
     'controls': root.S88ControlsPanel,
+    playground: root.S88Field,
     'genre-studio': root.S88GenreStudioLab,
     'shapes': root.S88ShapesLab,
     'life': root.S88LifeLab,
@@ -236,7 +238,7 @@ function stopAll() { stopLabs(); }
  * @returns {StudioHistory | null} */
 const history = () => runtime.activeApp === 'genre-studio' && window.S88GenreStudioLab?.history() || null;
 
-/** @param {HTMLElement | null} container @param {string} appId @param {ShapesHost & { getActiveRoom?: () => object }} host */
+/** @param {HTMLElement | null} container @param {string} appId @param {ShapesHost & { getActiveRoom?: () => object; openArrange?(): void }} host */
 function mountStudioStage(container, appId, host) {
   if (!container) return;
   const id = appId || 'drone';
@@ -263,6 +265,7 @@ function mountStudioStage(container, appId, host) {
   else if (id === 'stellate-85') root.S88Stellate85.mount(container, host); // (ui/stellate-85.js)
   else if (id === 'synthbook') root.S88Synthbook.mount(container, host); // (ui/synthbook.js)
   else if (id === 'motion') root.S88YardRoom.mount(container, host); // (ui/yard.js)
+  else if (id === 'playground') root.S88Field.mount(container, host);
   else if (id === 'genre-studio') root.S88GenreStudioLab.mount(container, host);
   else if (id === 'shapes') root.S88ShapesLab.mount(container, host);
   else if (id === 'life') root.S88LifeLab.mount(container, host); // (ui/life-lab.js)

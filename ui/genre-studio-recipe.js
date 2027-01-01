@@ -11,6 +11,7 @@ function sure(x,what){
 const band=()=>sure(M.band,'the composer');
 // (a page loads it before this file: ui/room-parts.js)
 if(!W.S88GenreStudio.sourceRules&&typeof require==='function') require('./genre-studio-compiler.js');
+if(!W.S88GenreStudio.tendencies&&typeof require==='function') require('./genre-studio-tendencies.js');
 /** the genre's script as controls (genre-studio-compiler.js) @param {BandGenre} g */
 const rulesOf=g=>sure(W.S88GenreStudio.sourceRules,'the script compiler')(g);
 /** @param {number} n */
@@ -355,6 +356,24 @@ function project(order,score){
     [choice('value',Math.max(0,B.meters.findIndex(p=>p.id===g.meter)),meters)]);
   for(const f of ['chord','follow','sent']) rules(f,'pick',{f},msg('gs-'+f),{kind:'setting'},null);
   rules('each','each',{},msg('gs-each'),{kind:'setting'},null);
+  const amounts=W.S88GenreStudio.tendencyAmounts?.(g)||{};
+  const graph=W.S88GenreStudio.network?.();
+  if(graph){
+    const mix=Object.fromEntries(Object.entries(amounts).flatMap(([k,v])=>k.startsWith('@')?[[k.slice(1),v]]:[]));
+    const origin=typeof g.parent==='string'?g.parent:g.name;
+    top('pull','pull',{},msg('gs-graph'),{kind:'graph',origin},[{name:'mix',kind:'json',required:true,value:mix}]);
+    top('visit','open',{listen:true},msg('gs-net-visit'),{kind:'visit'},[{name:'name',kind:'text',required:true,value:origin}]);
+  }
+  for(const tendency of W.S88GenreStudio.tendencies?.()||[]){
+    const {id,traits}=tendency;
+    const label=traits.slice(0,2).join(' · ')||tendency.examples[0]||id;
+    top('pull-'+id,'tendency',{id},label,{kind:'tendency',unit:'%',tendency},number(amounts[id]||0,0,100));
+  }
+  if(form?.secs.length){
+    const timeline=form.secs.map(s=>({bars:s.bars,level:s.level,label:sections[s.gi??-1]?.name||s.role}));
+    top('energy','parameter',{path:'form.energy'},msg('gs-song-energy'),
+      {kind:'energy',source:'form.energy',timeline},[{name:'value',kind:'json',required:true,value:g.contour?.map(v=>Math.round(v*100))??String(said('form').energy??'auto')}]);
+  }
   const base=typeof g.parent==='string'?B.stellateGenre(g.parent):null;
   // Carry the instrument's layout and reference levels in the map so a
   // gesture has the same meaning on the page and in a rehearsal.
@@ -582,7 +601,7 @@ function recipe(){
   function read(){
     const D=A.designGenreParts;
     const current=JSON.stringify([D.current(),D.selSec(),A.designGenreHearing(),A.designGenreForm(),
-      history.canUndo,history.canRedo,W.S88L10n.lang?.()]);
+      history.canUndo,history.canRedo,W.S88L10n.lang?.(),W.S88State.U.design.gpull?.amounts]);
     const take=score();
     if(current===signature&&shown===take) return items;
     shown=take;
@@ -605,7 +624,7 @@ function recipe(){
       return A.designGenreParts.current().genre?.name===name?{ok:true}:{ok:false,why:msg('gs-save-failed')};
     }
     const hearing=A.designGenreHearing();
-    const audition=place.command==='design.genre.hear'||place.command==='design.genre.fresh';
+    const audition=place.command==='design.genre.hear'||place.command==='design.genre.fresh'||place.meta.kind==='visit';
     const stopping=place.command==='design.genre.hear' && hearing?.i===(place.bind.i??null);
     if(place.meta.confirm){
       const before=M.song;
@@ -640,7 +659,7 @@ function recipe(){
     listeners.add(fn);
     return ()=>{listeners.delete(fn);off();};
   }
-  return {...map,read,run,subscribe,history,order,now:clock(score),coverage,impact:()=>impact,
+  return {...map,read,run,subscribe,history,order,network:()=>W.S88GenreStudio.network?.(),now:clock(score),coverage,impact:()=>impact,
     voices:()=>score()?.bars||[]};
 }
 /** what a press would replace, to ask before it is done: a genre of yours that is not the one open ('' nothing)

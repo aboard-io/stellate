@@ -97,6 +97,16 @@ Command Graph's `compileMap` binds live placements and a stable view plan. Atlas
 
 Run `node tools/compose/rehearse-genre-recipe.mjs --engine` to compare a live instrument swap with unchanged playback in the browser audio engine. Run `node tools/rehearse.mjs genre-recipe` to measure what changes in the rendered score, including save and reload. Run `node tools/compose/rehearse-genre-recipe.mjs --catalog` to check placement keys and controls across the catalog as well.
 
+### Exploring the genre graph
+
+In **Explore → Genre map**, choose a destination. Tap a stop to apply its sound and playing habits to your existing material. Drag between dots and release to mix up to three neighbours in a single undoable edit. **Clear pull** removes the map contribution. **Open & play original** takes you to a new draft of the selected genre, including its own patterns and meter. Undo returns to your previous draft.
+
+The [network](../ui/genre-studio-tendencies.js) reads the factory definitions. Similarity combines three normalized comparisons. Sound accounts for 55% through instruments, playing styles, dials and feel. Tonality accounts for 20% through pitch sets, tuning and voicing. Traditions account for 25% through declared traditions, practice, meter, rhythm cycles and instrumentation. These are design weights. A route describes shared settings in this collection and makes no claim about historical influence.
+
+Each genre links to its seven closest neighbours. Command Graph finds disconnected components, which the compiler joins at their closest pair. Its `clusterMap` groups the resulting graph. `findPaths` changes the cost of each link for the chosen comparison while the dots keep their positions. The projection approximates similarity. Drag weights come from distance on the screen. Inspect `recipe.network()` for the nodes, edges, groups, routes and blend function.
+
+**Tendencies** combines settings that distinguish each community from the whole library. Small marks show when patches can switch. **Performance** edits independent dials. **Song energy** draws a genuine curve over time. The composer integrates the curve over each section's duration. Save and Arrange receive the resulting genre settings. Blend handles belong to the current editing session.
+
 ### Measuring what a genre studio can edit
 
 The [source compiler](../ui/genre-studio-compiler.js) reads the resolved SPL fields, including inherited defaults. Validators supply numeric limits and vocabularies. The generator tables supply styles, probabilities, ranges and choices. The map supplies availability and dispatch. A player with a filter cycle gets the same automation editor regardless of its genre. Independent percussion gets a grid for its own cycle. Additional players get their own instruments and playing rules.
@@ -138,7 +148,23 @@ node tools/compose/inspect-genre.mjs MINUET 1 "mute viola"
 
 Zoom Atlas indexes the notes in musical steps across player rows. At a bar line, a held note belongs to the new bar and a released note drops out. Command Graph ranks controls from the selected section and players. A syllable on a note makes lyric controls relevant. The word “voice” in a part name alone tells us little about who sings.
 
-Run `node tools/rehearse.mjs genre-navigation` to try five edits in memory and check the affected bars, undo and restoration of the previous song. This measures the compiled score. Listening is still necessary to judge how much a filter changes the sound.
+Run `node tools/rehearse.mjs genre-navigation` to try five edits in memory, check every genre is reachable, and rehearse routes, blends, energy, undo and restoration of the previous song. This measures the compiled score. Listening is still necessary to judge how much a filter changes the sound.
+
+### Playground
+
+Open **Studios → Playground** or choose **Playground** in Genre Studio. Select a musician and search for a genre, tradition or scale. You can also drag the musician onto a dot. **By role**, **Tonality** and **Traditions** redraw the same catalogue around different musical relationships. Changing the view leaves the song alone.
+
+Drag a musician between dots to hear a blend of its two nearest genres. To compare any two genres, choose the first one, select **Blend with…** and pick the second. Start at **50/50**, then drag the marker along the line or adjust the percentage. Pull off the line to explore other pairs. Each sweep takes one **Undo move**. The beat continues while the next bar picks up the latest position.
+
+Shared hits interpolate timing, strength and length. Attacks unique to each side fade in or out. The player chooses whole pitches and chord voicings from each side and keeps a single instrument and tuning from the stronger side. Drums blend tempo and swing, and Production blends the effects sends. The recorded song keeps its opening swing setting.
+
+Try **Drums** and **Bass** on “drum and bass”, **Melody** on “Arabic pop” → **Shaabi**, and **Voice** on **Beirut Tarab**. **Link** or **Lasso** moves several players together. **Pin** holds one in place even when you choose **Move everyone**. **Double** adds a second player you can move independently. **Draw path** visits one stop per bar.
+
+The [genre field](../ui/playground-field.js) takes up to eight sounding bars per part from Stellate’s composer. The drummer sets the tempo. The melody supplies the mode and tuning. Other pitched parts adapt to it. Voice uses a soprano on “ah” and borrows a melodic contour when there is no sung line. Production supplies sends and effects. All players share a 4/4 grid, so a source in another meter is stretched to fit.
+
+Choose **Record**, make changes and choose **Finish**. Moves within a bar resolve together at the next bar. **Hear recording** follows the players through the take. **Open in Arrange** turns it into editable patterns and sections in one undoable step. The take stays in memory until you leave the field or record again. The limit is 64 bars, subject to the song’s track, sound and bus limits. **Sound mixer** opens the earlier gesture instrument for playing notes, level and pan.
+
+Run `node tools/rehearse.mjs playground` for both instruments. To save the 32-bar rehearsal as `build/Across-the-Field.s88`, run `node tools/compose/rehearse-field.mjs --song`.
 
 ### Studying a compiled score
 

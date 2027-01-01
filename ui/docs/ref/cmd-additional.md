@@ -621,6 +621,54 @@ optics.sway slot=WHOLE|TEXT key=TEXT lfo=WHOLE amount=NUMBER
 
 An LFO of the Table’s track moves a dial of a thing on the Table, so far each way, in the room and on film.
 
+## playground.action
+
+```text
+playground.action id=TEXT
+```
+
+Play, record or replay the sounds on the field.
+
+## playground.blend
+
+```text
+playground.blend i=WHOLE from=TEXT to=TEXT amount=WHOLE
+```
+
+Combine two genres in one part. Move from 0 to 100, or try 50 for equal weight.
+
+## playground.field
+
+```text
+playground.field action=TEXT i=WHOLE [value=TEXT]
+```
+
+Change a role, link a group, follow a path or record the performance.
+
+## playground.keep
+
+```text
+playground.keep
+```
+
+Make an editable song with notes and automation on each track.
+
+## playground.place
+
+```text
+playground.place i=WHOLE genre=TEXT
+```
+
+Choose a genre for this role. Linked musicians move together. Pinned musicians stay where they are.
+
+## playground.tug
+
+```text
+playground.tug i=WHOLE x=NUMBER y=NUMBER [begin=TRUE]
+```
+
+Pull towards the middle to bring in the instrument. Move across to play notes. Bring two together to play both.
+
 ## pointer.drag
 
 ```text

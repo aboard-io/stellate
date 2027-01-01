@@ -3,7 +3,8 @@
   "design.genre.open": {
    "about": "Opens a genre to change it. A genre that comes with STELLATE is copied first, and the original stays as it is.",
    "args": {
-    "name": "The name of the genre, such as \"HOUSE\", \"DISCO\" or \"WALTZ\"."
+    "name": "The name of the genre, such as \"HOUSE\", \"DISCO\" or \"WALTZ\".",
+    "listen": "Also play it at once."
    },
    "example": "design.genre.open name=\"DISCO\"",
    "see": [
@@ -1344,6 +1345,29 @@
    "see": [
     "design.genre.open",
     "design.genre.save"
+   ]
+  },
+  "design.genre.pull": {
+   "about": "Pulls the genre that is open toward up to three others from the library. The strongest also gives its scale and tuning. Your own notes, key and meter stay.",
+   "args": {
+    "mix": "The genres by name, each with a share from 1 to 100. The shares add up to 100 or less. An empty list takes the pull away."
+   },
+   "example": "design.genre.open name=\"HOUSE\"\ndesign.genre.pull mix={\"DISCO\": 50}",
+   "see": [
+    "design.genre.tendency",
+    "design.genre.open"
+   ]
+  },
+  "design.genre.tendency": {
+   "about": "Moves the band toward the sounds and habits that one group of genres in the library has in common.",
+   "args": {
+    "id": "The group: cluster0, cluster1 and so on, the largest first.",
+    "value": "How far, from 0 to 100. 0 takes it away."
+   },
+   "example": "design.genre.open name=\"HOUSE\"\ndesign.genre.tendency id=\"cluster0\" value=50",
+   "see": [
+    "design.genre.pull",
+    "design.genre.dial"
    ]
   },
   "design.genre.field": {

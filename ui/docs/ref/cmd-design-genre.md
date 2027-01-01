@@ -72,6 +72,7 @@ Table: Commands on this page
 | [`design.genre.prog.remove`](#design-genre-prog-remove) | Deletes a chord progression. |
 | [`design.genre.prog.rename`](#design-genre-prog-rename) | Renames a chord progression. |
 | [`design.genre.prog.set`](#design-genre-prog-set) | Writes the chords of a progression as text. |
+| [`design.genre.pull`](#design-genre-pull) | Pulls the genre that is open toward up to three others from the library. |
 | [`design.genre.range`](#design-genre-range) | Sets the slowest or the fastest tempo at which the band plays the genre. |
 | [`design.genre.record`](#design-genre-record) | Makes a set list of the genres nearest to a list of places, in the same order. |
 | [`design.genre.redo`](#design-genre-redo) | Makes again the change that `design.genre.undo` took back. |
@@ -108,6 +109,7 @@ Table: Commands on this page
 | [`design.genre.sweep`](#design-genre-sweep) | Opens the filter of a player over a section, from closed to open. |
 | [`design.genre.tags`](#design-genre-tags) | Sets words by which the genre can be found. |
 | [`design.genre.take`](#design-genre-take) | Copies a pattern of the library into the genre, as its drums or as a theme. |
+| [`design.genre.tendency`](#design-genre-tendency) | Moves the band toward the sounds and habits that one group of genres in the library has in common. |
 | [`design.genre.tradition`](#design-genre-tradition) | Groups the genre with related music in the list of genres. |
 | [`design.genre.tune.add`](#design-genre-tune-add) | Adds a theme for the bass, the keys or the lead. |
 | [`design.genre.tune.cell`](#design-genre-tune-cell) | Sets one step of a theme. |
@@ -1264,7 +1266,7 @@ See also: [`design.genre.range`](cmd-design-genre.md#design-genre-range), [`desi
 ## design.genre.open
 
 ```text
-design.genre.open name=TEXT
+design.genre.open name=TEXT [listen=TRUE]
 ```
 
 Opens a genre to change it. A genre that comes with STELLATE is copied first, and the original stays as it is.
@@ -1274,6 +1276,7 @@ Table: Arguments of design.genre.open
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `name` | string | Yes |  |  | The name of the genre, such as "HOUSE", "DISCO" or "WALTZ". |
+| `listen` | true or false | No |  |  | Also play it at once. |
 
 ```spl alone
 design.genre.open name="DISCO"
@@ -1642,6 +1645,22 @@ design.genre.prog.set progression=0 value="II:M7 V:7 I:MAJ7*8"
 The song does not change.
 
 See also: [`design.genre.prog.chord`](cmd-design-genre.md#design-genre-prog-chord), [`design.genre.prog.add`](cmd-design-genre.md#design-genre-prog-add), [`design.genre.chords`](cmd-design-genre.md#design-genre-chords).
+
+## design.genre.pull
+
+```text
+design.genre.pull mix=MAP
+```
+
+Pulls the genre that is open toward up to three others from the library. The strongest also gives its scale and tuning. Your own notes, key and meter stay.
+
+Table: Arguments of design.genre.pull
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `mix` | map | Yes |  |  | The genres by name, each with a share from 1 to 100. The shares add up to 100 or less. An empty list takes the pull away. |
+
+See also: [`design.genre.tendency`](cmd-design-genre.md#design-genre-tendency), [`design.genre.open`](cmd-design-genre.md#design-genre-open).
 
 ## design.genre.range
 
@@ -2537,6 +2556,23 @@ design.genre.take track=3 name="GYPSY JAZZ LEAD"
 The song does not change.
 
 See also: [`design.genre.type`](cmd-design-genre.md#design-genre-type), [`design.genre.drums`](cmd-design-genre.md#design-genre-drums).
+
+## design.genre.tendency
+
+```text
+design.genre.tendency id=TEXT value=WHOLE
+```
+
+Moves the band toward the sounds and habits that one group of genres in the library has in common.
+
+Table: Arguments of design.genre.tendency
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | The group: cluster0, cluster1 and so on, the largest first. |
+| `value` | whole number | Yes |  |  | How far, from 0 to 100. 0 takes it away. |
+
+See also: [`design.genre.pull`](cmd-design-genre.md#design-genre-pull), [`design.genre.dial`](cmd-design-genre.md#design-genre-dial).
 
 ## design.genre.tradition
 

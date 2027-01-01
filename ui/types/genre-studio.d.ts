@@ -26,10 +26,20 @@ type StudioCell = {
 };
 
 // ---- genre-studio-recipe.js: a genre's own source, as placements
+type StudioLens='w'|'tone'|'sound'|'world';
+type StudioDot={name:string;group:number;x:number;y:number;tradition:string;tone:string;tuning:string;meter:string};
+type StudioLink={i:number;j:number;w:number;tone:number;sound:number;world:number};
+type StudioNetwork={between(lens:FieldLens,x:number,y:number,aspect:number):FieldBlend;field(lens:FieldLens):FieldPoint[];points:StudioDot[];links:StudioLink[];groups:number[][];blend(x:number,y:number,aspect:number):Record<string,number>;route(from:string,goal:string,lens:StudioLens):readonly string[]};
+type StudioTendency = {
+  id:string; count:number; traits:string[]; thresholds:number[]; examples:string[]; sounds:string[];
+  dials:Record<string,number>; sends:number[][]; swing:number; glue:number;
+};
 type StudioRecipeMeta = StudioCell & {
   title: string; about: string | undefined; accent: string | undefined;
   icon?: string; group?: string; unit?: string | undefined; detail?: string; rule?: string;
   confirm?: string; exit?: boolean; saved?: boolean; max?: number;
+  origin?:string; tendency?: StudioTendency;
+  timeline?: {label:string;bars:number;level:number}[];
   dial?: string; dialGroup?: string; rest?: number; initial?: number;
   locked?: boolean; target?: string; motif?: StudioMotif;
   /** the field of the genre's script it changes, the sort of rule that is, and what it needs before it is heard */
@@ -43,6 +53,7 @@ interface StudioHow { group?: string; confirmed?: boolean }
 /** a player's place in the band: t 0 bass, 1 chords, 2 lead, 3 drums */
 interface StudioSeat extends StudioPriority { seat: string; t: number }
 interface StudioRecipeMap extends StudioCompiledMap {
+  network():StudioNetwork|undefined;
   read(): StudioRecipeItem[];
   run(key: string, values?: StudioJson, how?: StudioHow): Promise<StudioRan>;
   readonly history: StudioHistory;
@@ -230,6 +241,11 @@ interface Window {
     surface(plan: StudioPlan, o?: { whole?: boolean }): StudioSurface;
     trackOf(song: Song, panel: Pick<StudioMember, 'seat' | 'extra'>): number;
     recipe?(): StudioRecipeMap;
+    network?(): StudioNetwork|undefined;
+    tendencies?(): StudioTendency[];
+    tendencyAmounts?(g:BandGenre): Record<string,number>;
+    validBlend?(mix:unknown):boolean;
+    pull?(g:BandGenre,id:string,value:number,blend?:Record<string,number>):void;
     /** a genre's script as the Studio shows it */ sourceRules?(g: BandGenre): StudioRules;
     /** what running this would replace, as a question ('' nothing) */
     replaces?(item: StudioRecipeItem, values?: StudioJson): string;

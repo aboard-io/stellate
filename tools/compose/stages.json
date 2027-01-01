@@ -4,6 +4,10 @@
       "jobs": "Hear a cadence and try an upper jins, then change the score and recheck the evidence",
       "play": ["tools/compose/rehearse-musical-goals.mjs"]
     },
+    "playground": {
+      "jobs": "Move musicians between genres, record a journey, then check the sound mixer",
+      "play": ["tools/compose/rehearse-field.mjs", "tools/compose/rehearse-playground.mjs"]
+    },
     "genre-coverage": {
       "jobs": "Audit every genre map and compare isolated rule edits to the same playing take in four genres",
       "play": ["tools/compose/rehearse-genre-coverage.mjs --catalog"]

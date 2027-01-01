@@ -4540,7 +4540,8 @@
       "value"
     ],
     "design.genre.open": [
-      "name"
+      "name",
+      "listen"
     ],
     "design.genre.origin": [
       "year",
@@ -4605,6 +4606,9 @@
       "progression",
       "value",
       "name"
+    ],
+    "design.genre.pull": [
+      "mix"
     ],
     "design.genre.range": [
       "field",
@@ -4739,6 +4743,10 @@
     "design.genre.take": [
       "track",
       "name"
+    ],
+    "design.genre.tendency": [
+      "id",
+      "value"
     ],
     "design.genre.tradition": [
       "value"
@@ -8045,6 +8053,31 @@
     ],
     "play.subwayStop": [
       "stop"
+    ],
+    "playground.action": [
+      "id"
+    ],
+    "playground.blend": [
+      "i",
+      "from",
+      "to",
+      "amount"
+    ],
+    "playground.field": [
+      "action",
+      "i",
+      "value"
+    ],
+    "playground.keep": [],
+    "playground.place": [
+      "i",
+      "genre"
+    ],
+    "playground.tug": [
+      "i",
+      "x",
+      "y",
+      "begin"
     ],
     "plugin.bypass": [
       "track",

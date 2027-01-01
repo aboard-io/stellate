@@ -32,6 +32,7 @@ interface StageSong {
 interface StageTune { name: string; text: string; accent?: string; slide?: string }
 interface StageSection { name?: string; with?: string[]; tunes?: number[]; tempo?: number | number[] }
 interface StageGenre {
+  sounds:string[]; mode:string;
   name: string; vary?: number; parent?: string; code?: string; bpm: number; themes: string[]; tunes: StageTune[][]; sections: StageSection[];
   words?: { text?: { chorus?: string[] } }; extras?: { name: string }[]; beat?: { style?: string; hats?: number };
   vars: { kind: string }[][]; dials?: object; flags?: string[]; bassline?: object; melody?: object;
@@ -75,6 +76,13 @@ interface StageRules {
   controls(put: StagePutRule, seat: string | undefined, sounds: object): void;
 }
 interface StageRecipe extends StageMap {
+  network(): {
+    points: {name:string; x:number; y:number; group:number}[];
+    links: {i:number; j:number}[]; groups: number[][];
+    between(lens:string,x:number,y:number,aspect:number):{from:string;to:string;amount:number};
+    blend(x:number,y:number,aspect:number): Record<string,number>;
+    route(from:string,goal:string,lens:'w'|'tone'|'world'|'sound'): readonly string[];
+  } | undefined;
   read(): StageItem[];
   run(key: string, values?: StageJson, how?: { group?: string; confirmed?: boolean }): Promise<StageRan>;
   now(step?: number): (StageBar & { beat: number; steps: number }) | null; voices(): StageBar[]; impact(): StageImpact | null; coverage(): StageCoverage[];
@@ -105,7 +113,17 @@ interface GenreStage {
     designGenreScript(g: StageGenre): string; splHost: object;
   };
   S88Spl: { run(src: string, host: object): Promise<{ ok: boolean; error?: string }> };
-  S88Doc: { history: object[] };
+  S88Doc: { history: object[]; undo(): unknown };
+  S88Field: {create(clock:()=>number):{
+    find(query:string,lens?:string):{name:string;cluster:number;x:number;y:number}[];
+    map: {read(): (StageMapItem & {meta?:{role?:string;source?:string;tone?:string;instrument?:string;pin?:boolean;blend?:{from:string;to:string;amount:number}}})[];
+      run(key:string,values?:StageJson,how?:{confirmed?:boolean;group?:string}):StageRan|Promise<StageRan>};
+    tick():void; close():void; status():{playing:boolean;length:number;recording:boolean;queued:number};
+  }};
+  S88Playground: {create(clock:()=>number):{
+    map: {read(): (StageMapItem & {meta?:{group:number;source:string}})[]; run(key:string,values?:StageJson,how?:{confirmed?:boolean;group?:string}):StageRan|Promise<StageRan>};
+    playing():boolean; length():number; recording():boolean; dispose():void;
+  }};
   S88GenreSpl: { read(g: StageGenre): StageSaid; FIELD(path: string): object | undefined };
   S88Drawers: { ready(name: string): Promise<object> };
   S88Schema: { validate(song: object): string[] };
@@ -113,6 +131,7 @@ interface GenreStage {
   S88Lock: { tuned(song: StageSong, tr: StageTrack, n: number): number };
   S88ExportPage: { plan(song: StageSong, how: object): StageExportJob };
   S88GenreStudio: {
+    network():ReturnType<StageRecipe['network']>;
     prepare(name: string, seed?: number): Promise<StagePrep>; start(prep: StagePrep, blank?: boolean): void;
     compile(genre: object, song: StageSong, available?: (id: string) => boolean): StagePlan;
     surface(plan: StagePlan): StageSurface; recipe(): StageRecipe;

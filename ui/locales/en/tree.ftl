@@ -972,6 +972,9 @@ tree-bleed = Bleed
 # Track > Sound > Layer > How together
 tree-blend = Blend
 
+# Design > Genre
+tree-blend-a-tendency = Blend a tendency
+
 # Studios > Decks
 tree-blend-go = Blend go
 
@@ -2585,6 +2588,9 @@ tree-exp = Exp
 
 # Song
 tree-explain-one-line-song = Explain one-line song
+
+# Design > Genre
+tree-explore-genres = Explore genres
 
 # Choice for oscillator waveform
 tree-expo = Expo
