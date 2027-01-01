@@ -12,6 +12,7 @@ Object.assign(globalThis, {
   S88AtlasSheet: parts.sheet,
   S88AtlasLock: parts.lock,
   S88AtlasSpace: parts.space,
+  S88AtlasSpatial: parts.spatial,
   S88AtlasScene: parts.scene,
   S88AtlasCommands: parts.commands,
   S88AtlasModel: parts.model,

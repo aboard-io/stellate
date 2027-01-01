@@ -37,7 +37,7 @@
     "*.d.ts",
     "README.md",
     "TESTING.md",
-    "skills/rehearsal/SKILL.md",
+    "skills",
     "LICENSE"
   ],
   "scripts": {

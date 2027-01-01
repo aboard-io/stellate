@@ -6,23 +6,28 @@
 /** @typedef {import('./index.js').TraceRule} TraceRule */
 /** @typedef {import('./index.js').TraceResult} TraceResult */
 
-/** One rule followed move by move. All that it remembers is one small number, so a walk over every state can carry it along:
- * `before` and `never` remember whether it has happened, and the two deadlines how many moves ago they began (from 1), or 0.
- * @param {TraceRule} rule @param {number} mark what it remembers, 0 at first @param {TraceStep} move @returns {number} what it remembers then, or -1 when the move breaks it */
-function follow(rule, mark, move) {
-  if (rule.kind === 'before') {
-    const so = mark || (move.by === rule.by ? 1 : 0);
-    return move.to === rule.step && !so ? -1 : so;
+/** Follow one rule along a trace, as far as its first violation.
+ * @param {TraceRule} rule @param {readonly TraceStep[]} trace */
+function follow(rule, trace) {
+  let observed = false, approved = false;
+  /** @type {number | undefined} */ let pending = undefined;
+  /** @type {number | undefined} */ let broke = undefined;
+  for (const [i, move] of trace.entries()) {
+    if (rule.kind === 'before') {
+      if (move.by === rule.by) approved = true;
+      if (move.to === rule.step && !approved) broke = i;
+    } else if (rule.kind === 'never') {
+      if (observed && move.to === rule.forbidden) broke = i;
+    } else {
+      if (pending !== undefined && rule.targets.includes(move.to)) pending = undefined;
+      if (rule.kind === 'within' && pending !== undefined && i - pending >= rule.within) broke = i;
+      else if (move.to === rule.step) pending ??= i;
+    }
+    if (broke !== undefined) break;
+    if (move.to === rule.step) observed = true;
   }
-  if (rule.kind === 'never') return mark && move.to === rule.forbidden ? -1 : mark || (move.to === rule.step ? 1 : 0);
-  const open = rule.targets.includes(move.to) ? 0 : mark;
-  if (open && rule.kind === 'within' && open >= rule.within) return -1;
-  // (only `within` counts, so that `eventually` has no more than two things to remember)
-  return open ? (rule.kind === 'within' ? open + 1 : open) : move.to === rule.step ? 1 : 0;
+  return { observed, approved, pending, broke };
 }
-
-/** whether a rule that remembers this has a deadline still open @param {TraceRule} rule @param {number} mark */
-const open = (rule, mark) => mark > 0 && (rule.kind === 'within' || rule.kind === 'eventually');
 
 /** Evaluate one temporal rule over an ordered trace of visited nodes/states.
  * A partial trace (`ended = false`) leaves open deadlines as `'pending'`; a finished trace
@@ -30,21 +35,27 @@ const open = (rule, mark) => mark > 0 && (rule.kind === 'within' || rule.kind ==
  * survives loops through its origin step.
  * @param {TraceRule} rule @param {readonly TraceStep[]} trace @param {boolean} [ended] @returns {TraceResult} */
 function checkTrace(rule, trace, ended = false) {
-  let observed = false, mark = 0;
-  /** @param {'violation' | 'observed' | 'pending' | 'untested'} status @param {number} index @returns {TraceResult} */
-  const result = (status, index) => ({
+  const { observed, pending, broke } = follow(rule, trace);
+  const status = broke !== undefined || (pending !== undefined && ended) ? 'violation' : pending !== undefined ? 'pending' : observed ? 'observed' : 'untested';
+  const index = broke ?? trace.length - 1;
+  return {
     status,
     index,
     witness: status === 'violation'
       ? trace.slice(0, index + 1).map(({ to, by }) => ({ to, ...(by !== undefined ? { by } : {}) }))
       : [],
-  });
-  for (const [i, move] of trace.entries()) {
-    mark = follow(rule, mark, move);
-    if (mark < 0) return result('violation', i);
-    if (move.to === rule.step) observed = true;
-  }
-  return result(open(rule, mark) ? (ended ? 'violation' : 'pending') : observed ? 'observed' : 'untested', trace.length - 1);
+  };
+}
+
+/** What a rule still remembers of a trace. Two traces that end in the same state and stand the same
+ * have the same future, so `explore` may treat them as one; otherwise it must visit both.
+ * @param {TraceRule} rule @param {readonly TraceStep[]} trace @returns {boolean | number} */
+function standing(rule, trace) {
+  const { observed, approved, pending } = follow(rule, trace);
+  if (rule.kind === 'before') return approved;
+  if (rule.kind === 'never') return observed;
+  if (pending === undefined) return false;
+  return rule.kind === 'within' ? trace.length - pending : true;
 }
 
 /** Evaluate a list of temporal rules over a trace, attaching each rule's `id` if present.
@@ -57,4 +68,4 @@ function auditTrace(rules, trace, ended = false) {
   }));
 }
 
-export { auditTrace, checkTrace, follow, open };
+export { auditTrace, checkTrace, standing };

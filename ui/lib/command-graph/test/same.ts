@@ -2,6 +2,7 @@
 // declared. Nobody runs it. MIT
 import * as compiler from '../compiler.js';
 import * as declared from '../index.js';
+import * as checked from '../checkup.js';
 import * as clusters from '../clusters.js';
 import * as cpm from '../cpm.js';
 import * as engine from '../engine.js';
@@ -9,6 +10,7 @@ import * as faults from '../faults.js';
 import * as graph from '../graph.js';
 import * as hand from '../hand.js';
 import * as help from '../help.js';
+import * as insight from '../insight.js';
 import * as invariants from '../invariants.js';
 import * as keys from '../keys.js';
 import * as map from '../map.js';
@@ -26,7 +28,8 @@ export const same = {
   FaultError: faults.FaultError, asItems: graph.asItems, explore: graph.explore, fuzz: graph.fuzz,
   auditTrace: invariants.auditTrace, checkTrace: invariants.checkTrace,
   clusterMap: clusters.clusterMap, connectedComponents: clusters.connectedComponents,
-  schedule: cpm.schedule,
+  schedule: cpm.schedule, checkup: checked.checkup,
+  coupling: insight.coupling, detour: insight.detour, drift: insight.drift, habits: insight.habits, outline: insight.outline, regroup: insight.regroup, structure: insight.structure, traps: insight.traps,
   components: measured.components, measure: measured.measure,
   findPaths: paths.findPaths, goalPaths: paths.goalPaths, matchGoals: paths.matchGoals,
   sweep: swept.sweep,
@@ -34,7 +37,7 @@ export const same = {
   createHand: hand.createHand, createHelp: help.createHelp, vouch: help.vouch,
   clashes: keys.clashes, keyName: keys.keyName, keyOf: keys.keyOf,
   part: registry.part, compare: rehearsal.compare, rehearse: rehearsal.rehearse, sheet: rehearsal.sheet,
-  agree: testing.agree, planted: testing.planted, ratchet: testing.ratchet, residue: testing.residue, smells: testing.smells, verdict: testing.verdict,
+  agree: testing.agree, mentions: testing.mentions, planted: testing.planted, ratchet: testing.ratchet, residue: testing.residue, smells: testing.smells, verdict: testing.verdict,
   follow: tours.follow, pairs: tours.pairs, tour: tours.tour, acts: walk.acts, stroll: walk.stroll,
 } satisfies Omit<typeof declared, 'createEngine' | 'foretell' | 'replay'>;
 // (what an engine is given and gives is the same for any parts. That each part's state has its own type in `slices` is said in index.d.ts alone)

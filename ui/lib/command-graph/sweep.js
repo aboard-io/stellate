@@ -73,11 +73,11 @@ function argsFor(command, named = () => undefined) {
  * @param {readonly Part[] | HelpSource} target
  * @param {SweepOptions} [options] @returns {SweepReport} */
 function sweep(target, options = {}) {
-  const { words, only, maxStates = 500, maxDepth = 12, actor } = options;
+  const { words, only, maxStates = 500, maxDepth = 12, actor, engine } = options;
   /** @type {string[]} */ const engineFaults = [];
   const isParts = Array.isArray(target);
   const owned = isParts
-    ? createEngine({ parts: target, still: true, check: true, fault: f => engineFaults.push(`${f.at}: ${f.found}`) })
+    ? createEngine({ ...engine, parts: target, still: true, check: true, fault: f => engineFaults.push(`${f.at}: ${f.found}`) })
     : null;
   const root = owned ? owned.from(owned.slices) : /** @type {HelpSource} */ (target);
 
@@ -111,6 +111,12 @@ function sweep(target, options = {}) {
    * @param {HelpSource} src @param {Call[]} way @param {typeof entries[number]} q @param {Json} args */
   function attempt(src, way, q, args) {
     engineFaults.length = 0;
+    // (`can` tries the command quietly, so one that throws looks like one that is refused. Done out loud, it is a fault)
+    if (owned) owned.after(/** @type {import('./engine.js').Slices} */ (src.slices), q.id, args, false);
+    if (engineFaults[0]) {
+      record({ command: q.id, kind: 'crash', why: engineFaults[0], way: [...way, [q.id, args]] });
+      return null;
+    }
     /** @type {true | string} */ let ok;
     try { ok = src.can(q.id, args); } catch (err) {
       record({ command: q.id, kind: 'crash', why: String(err), way: [...way, [q.id, args]] });

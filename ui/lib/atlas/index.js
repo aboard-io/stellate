@@ -7,6 +7,7 @@ export * as reading from './reading.js';
 export * as sheet from './sheet.js';
 export * as lock from './lock.js';
 export * as space from './space.js';
+export * as spatial from './spatial.js';
 export * as scene from './scene.js';
 export * as commands from './commands.js';
 export * as model from './model.js';

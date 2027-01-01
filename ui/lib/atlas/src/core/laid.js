@@ -62,6 +62,8 @@ function laid(source, o = {}) {
   /** the width of each over its height, which what is in it is laid for @type {Map<string, number>} */
   const shapes = new Map([[source.root, o.aspect || 1.6]]);
   /** what was given, and the things in each @type {Map<string, readonly string[]>} */ const made = new Map();
+  /** where they were put, for the layout that wants them to stay. Only of what is in `made`
+   * @type {Map<string, import('../../../../../types/plugin.js').Laid & { by: Layout }>} */ const put = new Map();
   const MAX_SHAPES = 10000, MAX_MADE = 2000;
   const keepShape = (/** @type {string} */ k, /** @type {number} */ v) => {
     shapes.delete(k);
@@ -71,7 +73,11 @@ function laid(source, o = {}) {
   const keepMade = (/** @type {string} */ k, /** @type {readonly string[]} */ v) => {
     made.delete(k);
     made.set(k, v);
-    if (made.size > MAX_MADE) made.delete(/** @type {string} */ (made.keys().next().value));
+    if (made.size > MAX_MADE) {
+      const old = /** @type {string} */ (made.keys().next().value);
+      made.delete(old);
+      put.delete(old);
+    }
   };
   /** @type {Set<(ids: string[]) => void>} */ const watching = new Set();
   const data = read(source, { changed, name: o.name });
@@ -109,7 +115,9 @@ function laid(source, o = {}) {
     const keeps = layout.small === 'keep', high = keeps && id === source.root ? Math.max(1, layout.tall?.(things) || 1) : 1;
     const aspect = shape / high, whole = { x: 0, y: 0, w: 1, h: 1 / aspect };
     const box = keeps ? whole : within(whole);
-    const own = data.thing(part.id), quads = things.length ? layout.place(things, { w: box.w, h: box.h }, own) : [];
+    const own = data.thing(part.id), room = { w: box.w, h: box.h }, had = put.get(id), was = had?.by === layout ? had : null;
+    const quads = things.length ? layout.place(things, room, own, was) : [];
+    put.set(id, { things, box: room, quads, by: layout });
     const name = rangeOf(id) ? named(part) : own?.name ?? id;
     /** @type {string[]} */ const other = [];
     things.forEach((t, i) => {

@@ -338,7 +338,7 @@ export const show = async bill =>
 
 ### Show dependencies and data flow
 
-Give items `data: { to: ['id'] }` to express directed edges. Upstream items sit before downstream items—left-to-right on wide screens and top-to-bottom on phones. Cycles are handled automatically.
+Give items `data: { to: ['id'] }` to express directed edges. Upstream items sit before downstream items—left-to-right on wide screens and top-to-bottom on phones. Cycles are handled automatically. Each row is ordered so that few lines cross, and an item keeps its place in that order as others come and go.
 
 ```js
 import { createAtlas } from 'zoom-atlas'
@@ -1010,8 +1010,11 @@ type Quad = readonly [x: number, y: number, w: number, h: number];
 interface Layout {
   name: string;
   fits(things: readonly Thing[]): boolean;
-  /** Compute bounding boxes `[x, y, w, h]` for up to 200 items in input order. `of` is the parent item. */
-  place(things: readonly Thing[], box: Size, of: Thing | null): readonly Quad[];
+  /**
+   * Compute bounding boxes `[x, y, w, h]` for up to 200 items in input order. `of` is the parent item.
+   * `was` is this layout's previous result for that parent, or `null`: read it to keep things where people last saw them.
+   */
+  place(things: readonly Thing[], box: Size, of: Thing | null, was?: Laid | null): readonly Quad[];
   /** `'keep'` preserves exact coordinates without grouping small items (for tables, timelines, or plans). */
   small?: 'gather' | 'keep';
   /** For root `'keep'` layouts, height expressed in multiples of viewport height (>= 1). */

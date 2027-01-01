@@ -16,7 +16,7 @@
  * @param {{ epsilon?: number }} [opts]
  * @returns {CpmResult}
  */
-export function schedule(tasks, deps = [], opts = {}) {
+function schedule(tasks, deps = [], opts = {}) {
   const eps = opts.epsilon ?? 1e-9;
   /** @type {Map<string, CpmTask>} */ const byId = new Map();
   /** @type {Map<string, CpmDep[]>} */ const out = new Map();
@@ -184,3 +184,5 @@ function findCycle(stuck, out) {
   }
   return [...stuck];
 }
+
+export { schedule };

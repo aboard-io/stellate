@@ -40,7 +40,7 @@ function boxDistSq(b, x, y) {
  * @param {readonly SpatialEntry<T>[]} items
  * @param {{ nodeSize?: number }} [opts]
  */
-export function createSpatialIndex(items, opts = {}) {
+function createSpatialIndex(items, opts = {}) {
   const maxEntries = Math.max(2, opts.nodeSize ?? 16);
   const allItems = items.slice();
 
@@ -134,3 +134,5 @@ export function createSpatialIndex(items, opts = {}) {
     },
   };
 }
+
+export { createSpatialIndex };

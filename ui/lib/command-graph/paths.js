@@ -158,7 +158,7 @@ function findPaths(edges, options) {
 function goalPaths(source, goal, options = {}) {
   const done = typeof goal === 'function' ? goal : goal.done;
   if (!done) return [];
-  const { most = 3, maxStates = 500, maxDepth = 12, actor, weight } = options;
+  const { most = 3, maxStates = 500, maxDepth = 12, actor, weight, calls: more = [] } = options;
   const startSlices = /** @type {Readonly<Record<string, JsonObject>>} */ (source.slices ?? {});
   if (done(startSlices)) return [{ steps: [], cost: 0, slices: startSlices }];
   if (!source.aside) return [];
@@ -167,7 +167,8 @@ function goalPaths(source, goal, options = {}) {
     .filter(q => q.command.touch !== 'inner' && !['undo', 'redo'].includes(q.id) && roleAllowed(q.command.roles, actor))
     .map(q => [q.id, q])).values()];
 
-  const calls = entries.flatMap(q => argsFor(q.command).map(args => /** @type {Call} */ ([q.id, args])));
+  const shown = entries.flatMap(q => argsFor(q.command).map(args => /** @type {Call} */ ([q.id, args]))), ids = new Set(entries.map(q => q.id));
+  const calls = [...new Map([...shown, ...more.filter(c => ids.has(c[0]))].map(c => [JSON.stringify([c[0], c[1] ?? {}]), c])).values()];
   /** whether a way that was found is this one with idle steps left out @param {readonly Call[]} steps */
   const idle = steps => {
     const l = steps.map(c => JSON.stringify(c));

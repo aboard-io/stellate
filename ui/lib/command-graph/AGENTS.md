@@ -13,6 +13,8 @@ Shared terminology used across `command-graph` and `zoom-atlas`:
 ## Guidelines
 
 - For rehearsals and interaction design work, read [`skills/rehearsal/SKILL.md`](skills/rehearsal/SKILL.md) and [`TESTING.md`](TESTING.md) first.
+- To choose a test or a check, run `checkup` and read [`skills/rehearsal/CHECKS.md`](skills/rehearsal/CHECKS.md). To port an app, or to bring a Map back in step with its code, use [`skills/sync/SKILL.md`](skills/sync/SKILL.md).
+- A new check needs a row in `CHECKS.md` and a test under the same number in `test/checks.test.js`. Code in the skills is run by `test/skills.test.js`.
 - Rehearse in Node against the real command Map. Keep browsers, screenshots, and vision out of the rehearsal loop.
 - If a simulated hand cannot discover or verify an outcome, extend the Map's observations, arguments, refusal reasons, or help metadata. Do not duplicate application rules inside the hand or player.
 - Keep visual rendering checks (clipping, contrast, layout) separate from headless rehearsals. Rehearsals must run without a browser installed.
