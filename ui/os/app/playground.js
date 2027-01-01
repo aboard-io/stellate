@@ -124,7 +124,7 @@ function conductor(){
   /** @param {BandBuiltSong} s */
   const settings=s=>({
     key:s.key,scale:s.scale,tuning:s.tuning,bpm:s.bpm,swing:s.swing,swingDiv:s.swingDiv,
-    buses:s.buses,mix:s.mix,members:s.band.members.map(i=>{
+    buses:s.buses,mix:/** @type {SongMix|undefined} */(s.mix),micro:s.micro,members:s.band.members.map(i=>{
       const tr=s.tracks[i];
       return {sends:tr?.sends,inserts:(tr?.inserts||[]).filter(f=>(f.key??-1)<0&&f.on&&f.mix)};
     })
@@ -136,6 +136,37 @@ function conductor(){
     let d=desks.get(name);
     if(!d){d=settings(score(name));desks.set(name,d);}
     return d;
+  }
+  // The desk can lean modern without moving any musician, tempo or tuning.
+  // A direct drag of Production sets its own exact proportions.
+  const years=new Map(network().points.map(g=>[g.name,g.year]));
+  /** @param {FieldBlend} pair */
+  function producer(pair){
+    const {from,to,amount}=pair,a=years.get(from)||0,b=years.get(to)||0;
+    return amount===50&&a&&b&&a!==b?(a>b?from:to):dominant(pair);
+  }
+  /** @param {FieldBlend} pair */
+  function productionPair(pair){
+    const {from,to,amount}=ordered(pair);
+    const share=B.productionShare(years.get(from)||0,years.get(to)||0,amount);
+    return {...pair,amount:pair.from===from?share:100-share};
+  }
+  /** @param {FieldSeat} seat */
+  function production(seat){
+    const desk=setup(seat.genre),master={...desk.mix};
+    const pair=seat.blend&&ordered(seat.blend);
+    if(pair){
+      const left=setup(pair.from).mix,right=setup(pair.to).mix;
+      for(const key of /** @type {const} */ (['glue','tape','monoHz'])){
+        const a=left?.[key],b=right?.[key];
+        if(a!=null&&b!=null)master[key]=mix(a,b,pair.amount/100);
+      }
+    }
+    const finish=(master.inserts||[]).map(x=>x.type==='USER'?desk.micro?.[x.prog]?.name||x.type:x.type);
+    const labs=[...finish,
+      ...desk.members.flatMap(m=>m.inserts.map(x=>x.type)),
+      ...(desk.buses||[]).flatMap(b=>(b.inserts||[]).map(x=>x.type))];
+    return {year:years.get(seat.genre)||0,master,finish,labs:[...new Set(labs)]};
   }
   /** @param {FieldSeat[]} seats @param {FieldRole} role */
   const source=(seats,role)=>seats.find(s=>s.role===role)?.genre||'';
@@ -269,7 +300,10 @@ function conductor(){
     song.swing=ctx.swing;song.swingDiv=ctx.rhythm.swingDiv||16;
     song.master=79;song.tempo=[];song.scenes=[];song.sections=[];song.buses=[];
     const initial=first.seats.find(s=>s.role==='production');
-    if(!initial?.mute)Object.assign(song.mix,structuredClone(ctx.desk.mix||{}));
+    if(initial&&!initial.mute&&!budget){
+      Object.assign(song.mix,structuredClone(production(initial).master));
+      if(ctx.desk.micro)song.micro=structuredClone(ctx.desk.micro);
+    }
     const automate=!loop&&spans.some(x=>x.seats.some(s=>s.role==='production'&&
       (s.blend||s.genre!==initial?.genre||s.mute!==initial?.mute)));
     const oneTone=spans.every(x=>source(x.seats,'melody')===ctx.lead);
@@ -388,7 +422,7 @@ function conductor(){
     for(const scene of song.scenes)while(scene.pats.length<song.tracks.length)scene.pats.push(-1);
     return song;
   }
-  return {build,part,context};
+  return {build,part,context,production,productionPair,producer};
 }
 
 /** @param {()=>number} [clock] @returns {FieldSession} */
@@ -405,7 +439,7 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
     const terms=query.toLowerCase().split(/[^\p{Letter}\p{Number}]+/u).map(words).filter(Boolean);
     const rank=(/** @type {FieldPoint} */ p)=>words(p.name)===q?0:words(p.name).startsWith(q)?1:2;
     return dots.filter(p=>{
-      const fields=[p.name,p.tradition,p.tag,p.tone,p.tuning];
+      const fields=[p.name,p.tradition,p.tag,p.tone,p.tuning,...p.production,String(p.year)];
       if(fields.some(t=>words(t).includes(q)))return true;
       // Match a longer adjective against its root and allow terms to span fields.
       const tokens=fields.join(' ').split(/[^\p{Letter}\p{Number}]+/u).map(words);
@@ -486,7 +520,10 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
     for(const [j,s] of next.entries()){
       if(!s.pin&&(j===i||i===-1||(next[i]?.linked&&s.linked))){
         s.genre=name;
-        if(pair)s.blend=pair;else delete s.blend;
+        if(pair){
+          s.blend=s.role==='production'&&i===-1?band.productionPair(pair):pair;
+          if(s.role==='production')s.genre=band.producer(s.blend);
+        }else delete s.blend;
         if(j===i)s.mute=false;
       }
     }
@@ -614,9 +651,11 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
       const p=s?genres.get(s.genre):undefined;
       const what=s?label(s.role):msg('pg-all');
       const part=s&&s.role!=='production'?band.part(s):null;
+      const desk=s?.role==='production'?band.production(s):null;
       const meta={...s,source:s?.genre||'',group:p?.group??-1,tradition:p?.tradition||'',tone:p?.tone||'',
+        ...(desk?{production:{year:desk.year,labs:desk.labs,tape:desk.master.tape,glue:desk.master.glue}}:{}),
         picture:part?picture(part):s?.role==='production'?'kit/shelf/studio-mix.webp':'',
-        instrument:part?.name||ctx.desk.buses?.map(b=>b.name).join(' · ')||'',
+        instrument:part?.name||[...(desk?.finish||[]),...(ctx.desk.buses||[]).map(b=>b.name)].join(' · '),
         bpm:ctx.bpm,key:ctx.key,scale:ctx.scale,tuning:ctx.melody.tuning?.name||'',nextBar:playing()?bar()+2:1};
       const genre=s?.genre||seats[0]?.genre||initial;
       out.push({key:i<0?'everyone':'place-'+i,command:'playground.place',group:'playground',bind:{i},meta,

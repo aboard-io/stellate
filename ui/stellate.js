@@ -37,6 +37,16 @@
 const S88 = /** @type {Partial<S88Model>} */ (root.S88 = root.S88 || /** @type {S88Model} */ ({}));
 const B = S88.band = S88.band || /** @type {BandApi} */ ({});
 
+// A period instrument can be recorded centuries later. Weight only the desk
+// toward the later date. Cap the odds at 5:1 so both endpoints remain reachable.
+B.productionShare = (from, to, amount) => {
+  if (!from || !to || from === to || !amount || amount === 100) return amount;
+  const odds = 1 + Math.min(4, Math.abs(to - from) / 20);
+  const newer = to > from ? amount : 100 - amount;
+  const share = Math.round(100 * newer * odds / (100 - newer + newer * odds));
+  return to > from ? share : 100 - share;
+};
+
 // ======================================================================= music
 /** @type {BandTable<BandModeName, number[]>} */
 const MODES = {
@@ -4071,6 +4081,28 @@ const handed88 = (g, K, form, H, o) => {
     fine: K.BT === 4 && g.feel?.div === 8 && g.feel.swing > 52 ? 2 : 1, scale: (/** @type {BandSection} */ s) => s.gx.subj, drums: !o.m, kit: !o.m && B.drumSet(g), always: g.always, never: g.never, ...o };
 };
 
+// The groove is cut once, after the returns. Putting the same surface on
+// each track would multiply the noise and leave the reverbs unprocessed.
+/** @type {MicroProg | null} */
+let vinyl = null;
+B.finishProduction = (song, g, strength = 100, dials = g.dials || {}) => {
+  const disc = g.motion?.find(x => x.part === 'vinyl');
+  if (!disc || !strength || !vinyl || song.mix?.inserts?.length || song.mix?.joins?.length) return;
+  const program = vinyl, programs = song.micro || [];
+  let prog = programs.findIndex(x => x.name === program.name && JSON.stringify(x) === JSON.stringify(program));
+  if (prog < 0) {
+    if (programs.length >= 64) return;
+    prog = programs.length;
+    song.micro = [...programs, clone(vinyl)];
+  }
+  const wear = clamp(Math.round((dials.wear ?? disc.high) * strength / 100), 0, 100);
+  const shade = clamp(50 - (dials.bright ?? 50), 0, 50);
+  const filter = setting('FILTERLAB', {0: 84 - shade * .45, 1: 8, 2: 4, 3: 50, 9: 2, 16: 0}, Math.round(.72 * wear));
+  // Keep the needle wet. Parallel dry signal combs against the moving stylus.
+  const groove = {type: 'USER', prog, p: [0, wear, Math.round(.18 * wear), 0], mix: 100, on: 1, mode: 0};
+  song.mix = {...song.mix, inserts: [{...filter, mode: 0}, groove]};
+};
+
 B.build = (song, o) => {
   o = o || {};
   const found = B.genre(o.genre);
@@ -4399,6 +4431,7 @@ B.build = (song, o) => {
   const curve = turning.time(dialled(res.bars, reach(g)), dials, out.bpm, B.pulse(g.meter).transport);
   if (curve) out.tempo = curve;
   turning.sound(out, dials, { members, warm, steps });
+  B.finishProduction(out, g, 100, dials);
   pianoHands(out, g, K, units);
   B.fitBudget(out);
   buses88().buildReturns(out);
@@ -5020,7 +5053,13 @@ B.moreLike = (song0, o) => {
   const tScale = B.scaleOfGenre(tg.name) || 'MINOR', sScale = song.scale || 'MINOR', minorish = /** @param {string} s */ s => /MINOR|DORIAN|PHRYGIAN|HARMONIC|BLUES|PELOG/.test(s);
   if ((a >= 0.5 || (h01(seed, 22) < a && minorish(tScale) === minorish(sScale)))) B.modeShift(song, tScale);
   info.scale = song.scale;
-  song.mix = Object.assign({}, song.mix || {}, a >= 0.5 ? clone(T.R.mix || {}) : {});
+  if (a >= 0.5) {
+    // A USER program number is local to its song. Bind it in the destination.
+    const master = { .../** @type {SongMix} */ (T.R.mix || {}) };
+    delete master.inserts; delete master.joins;
+    Object.assign(song.mix || (song.mix = {}), master);
+    B.finishProduction(song, T.g);
+  }
   song.band = Object.assign({}, song.band || {}, { moreLike: info });
   if (!song.band.genre) song.band.genre = src.name;
   // (MORE LIKE again and again can stretch a note past what a song holds, 256 steps: the kernel refused the song)
@@ -5862,6 +5901,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = B;
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = B;
+  try { vinyl = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'micro/vinyl.json'), 'utf8')); } catch { /* composer without the microcode library */ }
   try { B.setCast(JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'cast.json'), 'utf8'))); } catch (e) { /* no overlay: Stellate's casting alone */ }
 }
 else if (typeof fetch === 'function') {
@@ -5875,5 +5915,7 @@ else if (typeof fetch === 'function') {
     Promise.all(['genres', 'studies'].map(S88Drawers.labels)).then(() => B.setGenres(B.genreBook())),
     file('cast.json').then((/** @type {any} */ v) => v && B.setCast(v)),
   ]).catch(() => 0);
+  if (S88.vinylRead) vinyl = S88.vinylRead;
+  else B.ready = Promise.all([B.ready, file('micro/vinyl.json')]).then(([, program]) => { vinyl = program; });
 }
 })(typeof window !== 'undefined' ? window : globalThis);

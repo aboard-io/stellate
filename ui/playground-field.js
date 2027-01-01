@@ -145,7 +145,8 @@ async function mount(box,host,back){
     const match=live.find(search.value,projection());
     if(!match.length)results.append(h('p',{},msg('pg-none')));
     for(const p of match)results.append(h('button',{type:'button',onclick:()=>choose(p),onfocus:()=>{hover=p;dirty=true;}},
-      h('b',{},p.name),h('small',{},[p.tradition,p.tone,p.bpm+' BPM'].join(' · '))));
+      h('b',{},p.name),h('small',{},(projection()==='production'?
+        [p.year,p.tag,...p.production]:[p.tradition,p.tone,p.bpm+' BPM']).filter(Boolean).join(' · '))));
   }
   search.addEventListener('input',searchResults);
   search.addEventListener('keydown',e=>{

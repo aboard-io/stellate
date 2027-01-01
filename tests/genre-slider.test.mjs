@@ -281,6 +281,18 @@ async function main() {
   }
   // Compare the actual notes and their controls, including tracks with no band role.
   const writtenNotes = song => song.tracks.map(t => t.patterns.map(p => p.notes));
+  // Keep a triple-time score, including its instruments, but print it like a later record.
+  const printed = GS.slide(builtMinuet, { genre: 'MINUET', blendGenre: 'LO-FI', blendAmount: 50 }, { layers: { formMix: 79 } }).song;
+  assert.deepEqual(writtenNotes(printed), writtenNotes(builtMinuet));
+  assert.deepEqual(printed.meter, builtMinuet.meter);
+  assert.deepEqual(printed.sections, builtMinuet.sections);
+  assert(printed.mix.inserts.some(x => x.type === 'FILTERLAB'));
+  assert.equal(printed.micro[printed.mix.inserts.find(x => x.type === 'USER').prog].name, 'VINYL');
+  assert.deepEqual(S.validate(printed), []);
+  for (const [genre, blendGenre] of [['MINUET', 'TECHNO'], ['TECHNO', 'MINUET'], ['YAYUE', 'TECHNO']]) {
+    const target = GS.makeTarget({ M, band, S }, { genre, blendGenre, mix: 50 });
+    assert.equal(target.producer.name, 'TECHNO');
+  }
   const routed = JSON.parse(JSON.stringify(builtHouse));
   routed.tracks[1].playsInto = 2;
   const nothingYet = { instruments: 19, bass: 30, harmony: 24, scale: 34, formMix: 64 };

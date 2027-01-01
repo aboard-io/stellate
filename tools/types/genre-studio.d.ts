@@ -18,7 +18,7 @@ interface StageTrack {
   name: string; solo?: number; sound?: string; kit?: (StagePatch | null)[]; patch: StagePatch; patterns: StagePattern[];
   role?: string; mute?: number; level: number; pan: number; sends: number[]; inserts: StageInsert[];
 }
-interface StageInsert { type: string; on?: number; mix: number; band?: string }
+interface StageInsert { prog?:number; type: string; on?: number; mix: number; band?: string }
 interface StagePatch {
   name: string; cut: number; filter?: number; lfo?: { div?: number }[]; mod?: { src: number; dst: string; amt: number }[];
 }
@@ -27,7 +27,7 @@ interface StageSong {
   tracks: StageTrack[]; scenes: { id: string; pats: number[] }[]; sections: { scene: string; pc?: number[]; vowel?: string[] }[];
   band: { members: number[]; genre?: string };
   // (compared whole, never read)
-  tempo?: object; swing?: number; swingDiv?: number; tuning?: object; fx?: object; mix?: object; master?: number; stage?: object;
+  tempo?: object; swing?: number; swingDiv?: number; tuning?: object; fx?: object; mix?: {inserts?:StageInsert[]; tape?:number}; micro?:{name:string}[]; master?: number; stage?: object;
   buses: { level: number; inserts: StageInsert[] }[];
 }
 interface StageTune { name: string; text: string; accent?: string; slide?: string }
@@ -115,7 +115,7 @@ interface GenreStage {
     field?:ReturnType<GenreStage['S88App']['playgroundField']>;
     playgroundField(clock:()=>number):{
       find(query:string,lens?:string):{name:string;cluster:number;x:number;y:number}[];
-      map: {read(): (StageMapItem & {meta?:{role?:string;source?:string;tone?:string;instrument?:string;picture?:string;pin?:boolean;blend?:{from:string;to:string;amount:number}}})[];
+      map: {read(): (StageMapItem & {meta?:{role?:string;source?:string;tone?:string;instrument?:string;picture?:string;production?:{year:number;labs:string[];tape?:number};pin?:boolean;blend?:{from:string;to:string;amount:number}}})[];
         run(key:string,values?:StageJson,how?:{confirmed?:boolean;group?:string}):StageRan|Promise<StageRan>};
       tick():void; close():void; status():{playing:boolean;length:number;recording:boolean;queued:number};
     };

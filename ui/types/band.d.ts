@@ -548,6 +548,8 @@ interface BandApi {
   isFactoryGenre(name: string): boolean;
   genres(): { name: string; family: string; tradition?: string; tags?: string[]; meter?: string; practice?: string; tuning?: Tuning; mode: string; subj: string; tag: string; bpm: number; x: number; y: number; year: number; place?: string }[];
   genre(name: string | null | undefined): BandGenre | null;
+  productionShare(fromYear: number, toYear: number, amount: number): number;
+  finishProduction(song: SongData, genre: BandGenre, strength?: number, dials?: Record<string, number>): void;
   stellateGenre(name: string): BandGenre | null;
   /** the drums a genre is written with */
   drumsOf(name: string): Record<string, string>;
