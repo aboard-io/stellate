@@ -4095,11 +4095,15 @@ B.finishProduction = (song, g, strength = 100, dials = g.dials || {}) => {
     prog = programs.length;
     song.micro = [...programs, clone(vinyl)];
   }
-  const wear = clamp(Math.round((dials.wear ?? disc.high) * strength / 100), 0, 100);
+  // The genre dial already drives tape and bit depth on the band. Keep
+  // those tonal changes separate from the stylus noise. Scratch (>50)
+  // remains available by hand on the insert.
+  const age = clamp(Math.round((dials.wear ?? disc.high) * strength / 100), 0, 100);
+  const surface = Math.round(.16 * age);
   const shade = clamp(50 - (dials.bright ?? 50), 0, 50);
-  const filter = setting('FILTERLAB', {0: 84 - shade * .45, 1: 8, 2: 4, 3: 50, 9: 2, 16: 0}, Math.round(.72 * wear));
+  const filter = setting('FILTERLAB', {0: 84 - shade * .45, 1: 8, 2: 4, 3: 50, 9: 2, 16: 0}, Math.round(.72 * age));
   // Keep the needle wet. Parallel dry signal combs against the moving stylus.
-  const groove = {type: 'USER', prog, p: [0, wear, Math.round(.18 * wear), 0], mix: 100, on: 1, mode: 0};
+  const groove = {type: 'USER', prog, p: [0, surface, Math.round(.04 * age), 0], mix: 100, on: 1, mode: 0};
   song.mix = {...song.mix, inserts: [{...filter, mode: 0}, groove]};
 };
 

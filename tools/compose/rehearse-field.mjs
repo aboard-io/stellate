@@ -248,6 +248,8 @@ step=live.length*16;await move('finish');step=0;await move('listen');
 const lanes=win.S88Automation.forEngine(M.song);
 assert(lanes.some(l=>/\.sends\.[3-9]/.test(l.at)),'routes beyond the three pattern sends');
 const vinyl=sure(live[1],'vinyl');
+const stylus=sure(vinyl.mix?.inserts?.find(i=>i.type==='USER'),'vinyl insert');
+assert(Number(stylus.p[1])<=16&&Number(stylus.p[2])<=4,'light surface and warp on an automatic mix');
 const echo=vinyl.buses.findIndex(b=>b.inserts.some(x=>x.type==='DELAYLAB'));
 assert(echo>=0&&Number(vinyl.buses[echo]?.level)>=70,'audible echo return');
 assert(Number(vinyl.tracks[3]?.sends[echo])>=30,'melody feeds echo');
