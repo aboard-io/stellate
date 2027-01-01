@@ -106,10 +106,11 @@ const remove = c => run(c, c.i == null ? 'cell.clear' : 'clip.remove', {}, null)
 const double = c => c.i == null ? run(c, 'cell.repeat', {}, c.to) : run(c, 'clip.duplicate', {}, c.to);
 const cutAt = c => { const at = g.where(); return at > c.from + 0.01 && at < c.to - 0.01 ? at : null; };
 const split = (c, at = cutAt(c)) => { if (at == null) return g.say(msg('hands-playhead-inside')); return c.i == null ? run(c, 'cell.split', { at }, at) : run(c, 'clip.split', { at: at * 16 }, at); };
-// What is kept, to be pasted, is A.clipKept, for the hand and for the commands alike: notes as cell.copy keeps them, or { clip, bars }, a recording
+// What is kept, to be pasted, is A.clipKept, for the hand and for the commands alike: notes (cell.copy), or a recording (clip.copy)
 function copy(c) {
-  if (c.i == null) C.exec('cell.copy', { t: c.t, at: c.from });
-  else A.clipKept = { clip: O.clone(S().tracks[c.t].clips[c.i]), bars: c.to - c.from };
+  if (c.i == null) return C.exec('cell.copy', { t: c.t, at: c.from });
+  A.U.track = c.t;
+  return C.exec('clip.copy', { k: c.i });
 }
 /** put down at the playhead, on the track in front; the playhead goes to its end, so that the next one comes after it */
 function paste(at = grid(g.where()), t = U.t) {
@@ -118,7 +119,7 @@ function paste(at = grid(g.where()), t = U.t) {
   if (kept.several) return pasteAll(at);
   const c = { t, from: at, to: at, name: '', ...kept.clip && { i: 0 } }, on = recorded(t);
   if (on !== !!kept.clip) { g.say(msg('hands-other-kind')); return false; }
-  const done = kept.clip ? run(c, 'clip.add', { clip: { ...kept.clip, at: at * 16 } }, at) : run(c, 'cell.paste', { at }, at);
+  const done = kept.clip ? run(c, 'clip.paste', { at }, at) : run(c, 'cell.paste', { at }, at);
   if (done && !g.playing()) g.goBar(at + (kept.clip ? kept.bars : kept.long / kept.steps));
   return done;
 }
@@ -223,18 +224,7 @@ function clipMenu(el, c, open) {
 }
 function rename(el, c) {
   if (c.i != null) return g.ask(el, msg('daw-name'), c.name, name => run(c, 'clip.set', { set: { name } }, c.from));
-  g.ask(el, msg('daw-name'), c.name, v => {
-    const name = v.slice(0, 16), done = new Set(), ops = [], { patterns } = S().tracks[c.t];
-    // (a clip that is a stretch of a part's notes has a name of its own there; its neighbours keep theirs)
-    for (const { p, span: n } of K.at(S(), c.t, c.from)?.list || []) {
-      const spans = K.spans(patterns[p]), at = ['tracks', c.t, 'patterns', p];
-      if (done.has(p + '.' + n)) continue;
-      done.add(p + '.' + n);
-      if (spans) ops.push(O.set([...at, 'spans', n, 'name'], name));
-      if (!spans || spans.length === 1) ops.push(O.set([...at, 'name'], name));
-    }
-    if (ops.length) edit(ops, 'RENAME CLIP');
-  });
+  g.ask(el, msg('daw-name'), c.name, value => run(c, 'cell.rename', { value }, c.from));
 }
 /** the notes of a clip are its own from here on, in every part it stands in. (A part has one pattern, so another clip in it goes along) */
 function different(c) {

@@ -103,10 +103,17 @@ function splitIssue(c,a) {
   if (n < 2) return 'Cut inside the clip';
   return clips(c).length+n-1 > MOST ? 'Make space for the split clips' : '';
 }
+/** @param {CommandCtx} c @param {CommandArgs} a */
+const pasteIssue = (c, a) => !A.clipKept ? 'Copy a clip first' : !A.clipKept.clip ? 'Notes were copied. Paste them on a track of notes' : c.tr.mode !== 4 ? 'Make this an AUDIO track first'
+  : a.at < 0 ? 'There is no bar before the first' : clips(c).length >= MOST ? 'A track has ' + MOST + ' clips at most' : '';
 /** @type {CommandSpec[]} */
 const edits = [
   { ...base, id: 'clip.add', args: { clip: 'obj' }, needs: c => (c.tr.mode !== 4 ? ['track.mode', { v: 3 }] : null), label: 'ADD AUDIO', icon: 'plus', when: (c, a) => c.tr.mode === 4 && !!a.clip && clips(c).length < MOST, whyNot: c => c.tr.mode !== 4 ? 'Make this an AUDIO track first' : 'A track has ' + MOST + ' clips at most', tip: 'Put a clip of a recording on the track: its take (media), and where it starts (at, in sixteenths)',
     gen: c => { const t = (M.takes || []).find(x => x.kind === 'AUDIO'); return c.tr.mode === 4 && t ? { clip: { media: t.id, at: 0, lock: 0, bpm: c.s.bpm || 120 } } : null; }, run: (c, a) => { const n = K.tidy({ at: 0, ...a.clip }); delete n.comp; return put(c, clips(c).concat([n]), n); } },
+  { id: 'clip.copy', args: one, needs, gen, label: 'COPY CLIP', icon: 'dup', whyNot: WHY, when: (c, a) => !!clipAt(c, a), tip: 'Keep this recording, to be pasted on any track of recordings',
+    run: (c, a) => { const x = clipAt(c, a), end = take(x.media) ? K.geo(x, T, clock(c.s)).end : x.at + 16; A.clipKept = { clip: O.clone(x), bars: (end - x.at) / 16, song: window.S88Doc.loads }; } },
+  { ...base, id: 'clip.paste', args: { at: 'num' }, label: 'PASTE CLIP', icon: 'dup', when: (c, a) => !pasteIssue(c, a), whyNot: pasteIssue, tip: 'The recording that was copied, put down at a bar of this track', needs: c => c.tr.mode !== 4 ? ['track.mode', { v: 3 }] : ['clip.copy', {}], gen: (_c, r) => ({ at: Math.floor(r() * 8) }),
+    run: (c, a) => { const n = K.tidy({ ...A.clipKept.clip, at: a.at * 16 }); delete n.comp; return put(c, clips(c).concat([n]), n); } },
   { ...base, id: 'clip.move', args: { ...one, at: 'num', was: 'obj?' }, label: 'MOVE CLIP', icon: 'hand', when: free, tip: 'Put a clip somewhere else on the song, in sixteenths from its start', gen: (c, r) => ({ at: Math.floor(r() * 64) }), run: (c, a) => change(c, a, K.move(from(c, a), a.at)) },
   { ...base, id: 'clip.trim', args: { ...one, start: 'num?', end: 'num?', was: 'obj?' }, label: 'TRIM CLIP', icon: 'ruler', when: known, tip: 'Move the start or the end of a clip to a place on the song. What it plays stays where it is', gen: c => { const x = clips(c)[st().clip]; return x ? { start: x.at + 1 } : {}; },
     run: (c, a) => { let n = from(c, a); if (a.start != null) n = K.trimStart(n, a.start, T, clock(c.s)); if (a.end != null) n = K.trimEnd(n, a.end, T, clock(c.s)); return change(c, a, n); } },

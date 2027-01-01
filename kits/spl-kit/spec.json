@@ -3423,6 +3423,11 @@
       "track",
       "at"
     ],
+    "cell.rename": [
+      "track",
+      "at",
+      "value"
+    ],
     "cell.repeat": [
       "track",
       "at"
@@ -3827,6 +3832,10 @@
       "end",
       "name"
     ],
+    "clip.copy": [
+      "clip",
+      "track"
+    ],
     "clip.crossfade": [
       "clip",
       "length",
@@ -3884,6 +3893,10 @@
       "mode",
       "target",
       "truePeak",
+      "track"
+    ],
+    "clip.paste": [
+      "at",
       "track"
     ],
     "clip.range": [
@@ -6175,6 +6188,10 @@
       "index",
       "name"
     ],
+    "io.hwInsert.ping": [
+      "sendBus",
+      "returnBus"
+    ],
     "io.hwInsert.set": [
       "sendBus",
       "returnBus",
@@ -6198,7 +6215,8 @@
     ],
     "io.track.arm": [
       "track",
-      "value"
+      "value",
+      "only"
     ],
     "io.track.cueSend": [
       "track",
@@ -6905,6 +6923,7 @@
       "inserts"
     ],
     "mix.smartUndo": [],
+    "mix.space": [],
     "mix.summing": [],
     "mix.summingDrive": [
       "value"
@@ -7891,6 +7910,9 @@
       "to"
     ],
     "pattern.duplicate": [],
+    "pattern.keepBar": [
+      "bar"
+    ],
     "pattern.key": [
       "pattern",
       "copy"
@@ -9629,6 +9651,11 @@
       "add",
       "notes"
     ],
+    "sel.shade": [
+      "shape",
+      "from",
+      "to"
+    ],
     "sel.slide": [
       "heardAt"
     ],
@@ -9850,6 +9877,7 @@
     "song.lineExplain": [
       "text"
     ],
+    "song.link": [],
     "song.load": [
       "song",
       "fresh"
@@ -9885,6 +9913,10 @@
     "song.ref": [
       "note",
       "frequency"
+    ],
+    "song.save": [
+      "as",
+      "name"
     ],
     "song.scale": [
       "value"
@@ -10908,6 +10940,9 @@
     "transport.metro": [],
     "transport.play": [
       "on"
+    ],
+    "transport.quant": [
+      "value"
     ],
     "transport.rec": [],
     "transport.stop": [],

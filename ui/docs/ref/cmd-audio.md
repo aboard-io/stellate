@@ -48,6 +48,7 @@ Table: Commands on this page
 | [`bounce.unbounce`](#bounce-unbounce) | Restore the source of an in-place print or freeze. |
 | [`clip.add`](#clip-add) | Puts a clip of a recording on the track. |
 | [`clip.consolidate`](#clip-consolidate) | Print a selection as one clip before effects. |
+| [`clip.copy`](#clip-copy) | Keeps a recording so that you can paste it on any audio track. |
 | [`clip.crossfade`](#clip-crossfade) | Fades a clip into the one it meets or overlaps. |
 | [`clip.detect`](#clip-detect) | Find attacks and estimate a steady tempo. |
 | [`clip.duplicate`](#clip-duplicate) | Puts the same clip again after this one. |
@@ -58,6 +59,7 @@ Table: Commands on this page
 | [`clip.move`](#clip-move) | Moves a clip to another place in the song. |
 | [`clip.mute`](#clip-mute) | Silences one clip. |
 | [`clip.normalize`](#clip-normalize) | Measure the rendered clip and set its gain to reach a target. |
+| [`clip.paste`](#clip-paste) | Puts the copied recording on this track. |
 | [`clip.range`](#clip-range) | Edit a selection in playback order. |
 | [`clip.remove`](#clip-remove) | Removes the chosen clip from the track. |
 | [`clip.reverse`](#clip-reverse) | Plays a clip backwards. |
@@ -967,6 +969,35 @@ This command has no example here. Choose an audio track with a recording first.
 
 See also: [`bounce.unbounce`](cmd-audio.md#bounce-unbounce).
 
+## clip.copy
+
+```text
+clip.copy [clip=WHOLE] [track=WHOLE]
+```
+
+Keeps a recording so that you can paste it on any audio track.
+
+Table: Arguments of clip.copy
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `clip` | whole number | No |  |  | The clip on the track, from 0. Left out, it is the selected clip. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+
+```spl alone
+track.select track=7
+track.mode mode=3
+audio.sample group="GRAND PIANO"
+clip.copy
+clip.paste at=4
+```
+
+```result
+song.tracks[7].clips length: was 1, now 2
+```
+
+See also: [`clip.paste`](cmd-audio.md#clip-paste), [`clip.duplicate`](cmd-audio.md#clip-duplicate).
+
 ## clip.crossfade
 
 ```text
@@ -1275,6 +1306,36 @@ Table: Arguments of clip.normalize
 This command has no example here. Choose a recording first.
 
 See also: [`clip.set`](cmd-audio.md#clip-set), [`clip.gainEnv`](cmd-audio.md#clip-gainenv).
+
+## clip.paste
+
+```text
+clip.paste at=NUMBER [track=WHOLE]
+```
+
+Puts the copied recording on this track.
+
+Table: Arguments of clip.paste
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `at` | number | Yes |  |  | The bar it starts on, from 0. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+
+```spl alone
+track.select track=7
+track.mode mode=3
+audio.sample group="GRAND PIANO"
+clip.copy
+clip.paste at=4
+say len(song.tracks[7].clips)
+```
+
+```result
+2
+```
+
+See also: [`clip.copy`](cmd-audio.md#clip-copy), [`cell.paste`](cmd-pattern.md#cell-paste).
 
 ## clip.range
 

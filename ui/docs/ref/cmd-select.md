@@ -38,6 +38,7 @@ Table: Commands on this page
 | [`sel.repeat`](#sel-repeat) | Plays each selected note again and again. |
 | [`sel.reverse`](#sel-reverse) | Reverses the order of the selected notes in time. |
 | [`sel.set`](#sel-set) | Selects notes by their place in the pattern's list, in place of the notes that were selected. |
+| [`sel.shade`](#sel-shade) | Changes the velocities from the first selected note to the last. |
 | [`sel.slide`](#sel-slide) | Holds each selected note until the next one starts, and glides into it. |
 | [`sel.split`](#sel-split) | Divides each selected note into two notes of half the length, and clears the selection. |
 | [`sel.stretch`](#sel-stretch) | Makes the selected notes longer or shorter by part of a step, off the grid. |
@@ -727,6 +728,37 @@ song.tracks[2].patterns[0].notes[2].v: was 100, now 120
 ```
 
 See also: [`sel.all`](cmd-select.md#sel-all), [`sel.toggle`](cmd-select.md#sel-toggle), [`sel.none`](cmd-select.md#sel-none).
+
+## sel.shade
+
+```text
+sel.shade shape=TEXT [from=WHOLE] [to=WHOLE]
+```
+
+Changes the velocities from the first selected note to the last. RISING is a crescendo and FALLING a diminuendo. SWELL gets louder and then softer. EVEN gives every note the average.
+
+Table: Arguments of sel.shade
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `shape` | string | Yes |  |  | RISING, FALLING, SWELL or EVEN. |
+| `from` | whole number | No |  |  | Velocity at the start, 1 to 127. |
+| `to` | whole number | No |  |  | Velocity at the end, or at the top of a swell, 1 to 127. |
+
+```spl alone
+track.select track=2
+note.add notes=[[0, "C4", 2], [4, "E4", 2], [8, "G4", 2]]
+sel.all
+sel.shade shape="RISING"
+```
+
+```result
+song.tracks[2].patterns[0].notes[0].v: was 100, now 40
+song.tracks[2].patterns[0].notes[1].v: was 100, now 80
+song.tracks[2].patterns[0].notes[2].v: was 100, now 120
+```
+
+See also: [`sel.louder`](cmd-select.md#sel-louder), [`sel.velocity`](cmd-select.md#sel-velocity).
 
 ## sel.slide
 

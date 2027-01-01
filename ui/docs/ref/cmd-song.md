@@ -24,6 +24,7 @@ Table: Commands on this page
 | [`io.bus.add`](#io-bus-add) | Names a mono or stereo input or output of the sound card. |
 | [`io.bus.remove`](#io-bus-remove) | Takes an input or output off the list. |
 | [`io.bus.rename`](#io-bus-rename) | Gives an input or output another name. |
+| [`io.hwInsert.ping`](#io-hwinsert-ping) | Sends a click through outside gear and measures how late it comes back. |
 | [`io.hwInsert.set`](#io-hwinsert-set) | Keeps the output, the input and the delay of an effect outside the computer. |
 | [`io.lowLatency`](#io-lowlatency) | Leaves out the effects that make an armed track late, while you play. |
 | [`io.midi.set`](#io-midi-set) | Keeps how a MIDI port is used in this song. |
@@ -46,6 +47,7 @@ Table: Commands on this page
 | [`song.key`](#song-key) | Sets the note that the scale and the chords start from. |
 | [`song.line`](#song-line) | Makes a whole song from one line of text, or adds one part to the song that is open. |
 | [`song.lineExplain`](#song-lineexplain) | Says what each piece of a song in one line does. |
+| [`song.link`](#song-link) | Returns a web address that holds the whole song. |
 | [`song.load`](#song-load) | Puts a whole song in the place of this one. |
 | [`song.master`](#song-master) | Sets the level of the whole song. |
 | [`song.meter`](#song-meter) | Sets the time signature: how many beats a bar has, and which note is one beat. |
@@ -55,6 +57,7 @@ Table: Commands on this page
 | [`song.player`](#song-player) | Sets how much the players shape a song that came from a score. |
 | [`song.put`](#song-put) | Replaces the song with one written as a map: its tempo, tracks, scenes and sounds. |
 | [`song.ref`](#song-ref) | Sets the pitch that the song is tuned from. |
+| [`song.save`](#song-save) | Saves the song with your songs and returns its name. |
 | [`song.scale`](#song-scale) | Sets the scale of the song. |
 | [`song.swell`](#song-swell) | Makes every bar breathe: above 0 its first half goes faster and its second half slower, and below 0 the other way. |
 | [`song.swing`](#song-swing) | Plays every second step late, for a rhythm that swings. |
@@ -303,6 +306,31 @@ song.io: added a map
 
 See also: [`io.bus.add`](cmd-song.md#io-bus-add).
 
+## io.hwInsert.ping
+
+```text
+io.hwInsert.ping [sendBus=WHOLE] [returnBus=WHOLE]
+```
+
+Sends a click through outside gear and measures how late it comes back. The song keeps the delay and allows for it. In a browser the delay is a guess.
+
+Table: Arguments of io.hwInsert.ping
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `sendBus` | whole number | No |  |  | The output that goes to the gear, from 0. |
+| `returnBus` | whole number | No |  |  | The input it comes back on, from 0. |
+
+```spl alone
+io.hwInsert.ping sendBus=1 returnBus=0
+```
+
+```result
+song.io: added a map
+```
+
+See also: [`io.hwInsert.set`](cmd-song.md#io-hwinsert-set).
+
 ## io.hwInsert.set
 
 ```text
@@ -391,7 +419,7 @@ See also: [`io.track.inputBus`](cmd-song.md#io-track-inputbus).
 ## io.track.arm
 
 ```text
-io.track.arm track=WHOLE [value=TRUE|WHOLE]
+io.track.arm track=WHOLE [value=TRUE|WHOLE] [only=TRUE]
 ```
 
 Arms a track, or takes the arm off. Low latency mode looks at the tracks that are armed.
@@ -402,6 +430,7 @@ Table: Arguments of io.track.arm
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `value` | true or false or whole number | No |  |  | 1 arms it and 0 does not. Left out, it changes over. |
+| `only` | true or false | No |  |  | Disarms every other track. |
 
 ```spl alone
 io.track.arm track=1 value=1
@@ -923,6 +952,24 @@ The song does not change.
 
 See also: [A song in one line](../one-line.md), [`song.line`](cmd-song.md#song-line).
 
+## song.link
+
+```text
+song.link
+```
+
+Returns a web address that holds the whole song. Opening the address opens the song. Recordings on audio tracks stay behind, and a very long song does not fit.
+
+```spl alone
+say song.link
+```
+
+```result
+none
+```
+
+See also: [`song.save`](cmd-song.md#song-save), [`song.export`](cmd-song.md#song-export).
+
 ## song.load
 
 ```text
@@ -1177,6 +1224,31 @@ song.ref: added {"n":69,"hz":415}
 ```
 
 See also: [`tuning.write`](cmd-track.md#tuning-write), [`song.tuning`](cmd-song.md#song-tuning), [Tunings and scales](../tunings.md).
+
+## song.save
+
+```text
+song.save [as=TRUE] [name=TEXT]
+```
+
+Saves the song with your songs and returns its name. Saving again replaces the same entry.
+
+Table: Arguments of song.save
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `as` | true or false | No |  |  | Makes a new entry and keeps the old one. |
+| `name` | string | No |  |  | A new name for the song. This also makes a new entry. |
+
+```spl alone
+song.save name="TAKE TWO"
+```
+
+```result
+song.name: was "UNTITLED", now "TAKE TWO"
+```
+
+See also: [`disk.open`](cmd-song.md#disk-open), [`song.link`](cmd-song.md#song-link).
 
 ## song.scale
 

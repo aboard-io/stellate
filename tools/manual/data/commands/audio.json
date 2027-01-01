@@ -1045,6 +1045,28 @@
     "sample.chop",
     "clip.detect"
    ]
+  },
+  "clip.copy": {
+   "about": "Keeps a recording so that you can paste it on any audio track.",
+   "args": {
+    "k": "The clip on the track, from 0. Left out, it is the selected clip."
+   },
+   "see": [
+    "clip.paste",
+    "clip.duplicate"
+   ],
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nclip.copy\nclip.paste at=4"
+  },
+  "clip.paste": {
+   "about": "Puts the copied recording on this track.",
+   "args": {
+    "at": "The bar it starts on, from 0."
+   },
+   "see": [
+    "clip.copy",
+    "cell.paste"
+   ],
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nclip.copy\nclip.paste at=4\nsay len(song.tracks[7].clips)"
   }
  }
 }

@@ -211,7 +211,7 @@ const buses = () => (S().buses || []).map((q, i) => {
 const master = () => {
   return through('master', {
     name: msg('daw-master'),
-    more: el => menu(el, [W.S88Bench.item({g:-1}), { label: msg('chain-add-reverb-delay-to-final-mix'), go: () => W.S88DawEffects?.ensureMasterChain?.(g) }]),
+    more: el => menu(el, [W.S88Bench.item({g:-1}), { label: msg('chain-add-reverb-delay-to-final-mix'), go: () => { g.act('mix.space'); g.paint(); } }]),
     c: INK,
     sign: 'audio',
     out: () => h('button', { type: 'button', class: 'mxr out', 'data-k': 'mxmaster.chain', title: msg('daw-master'),
@@ -310,7 +310,7 @@ const stageKey = (k, ic, lbl, tip, m) => { const on = !!U.stage && (U.stageMode 
 const toStage = () => stageKey('stage', 'stage', 'stage-title', 'stage-show', 'floor'), toCube = () => stageKey('cube', 'cube3d', 'cube-title', 'cube-show', 'cube');
 /** what is done to the whole mix */
 const more = () => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'mx.menu', 'aria-haspopup': 'menu', 'aria-label': msg('mixer-more'), title: msg('mixer-more'), onclick: ({ currentTarget: el }) => menu(el, [
-  W.S88Bench.item({g:-1}), { label: msg('chain-add-reverb-delay-to-final-mix'), go: () => W.S88DawEffects?.ensureMasterChain?.(g) }, { label: msg('daw-console'), go: () => { U.console = true; paint(); } }, { label: msg('daw-balance-it-for-me'), go: () => g.balance() }, { label: msg('mixer-compare-here'), go: () => { act('mix.abForget'); paint(); } },
+  W.S88Bench.item({g:-1}), { label: msg('chain-add-reverb-delay-to-final-mix'), go: () => { g.act('mix.space'); g.paint(); } }, { label: msg('daw-console'), go: () => { U.console = true; paint(); } }, { label: msg('daw-balance-it-for-me'), go: () => g.balance() }, { label: msg('mixer-compare-here'), go: () => { act('mix.abForget'); paint(); } },
   { label: msg('mixer-add-bus'), off: (S().buses || []).length >= M.MAX_BUSES, go: addBus }, { label: msg('mixing-new-effect-bus'), off: (S().buses || []).length >= M.MAX_BUSES, go: () => R.effectBus(el, () => { U.bus = 'bus' + (S().buses.length - 1); }) }], { label: msg('mixer-more') }) }, icon('more', 18));
 /** what the head of the dock has for the mixer: which rows the strips show, and the console */
 /** @type {{ ins: boolean; snd: boolean } | null} */

@@ -27,6 +27,7 @@ Table: Commands on this page
 | [`cell.pad`](#cell-pad) | Silences one pad of a drum track in a section, or plays it again if it was silent. |
 | [`cell.paste`](#cell-paste) | Puts down the clip that `cell.copy` kept. |
 | [`cell.pasteAll`](#cell-pasteall) | Puts down the clips that `cell.copyAll` kept, as they stood. |
+| [`cell.rename`](#cell-rename) | Names a clip of notes in the arrangement. |
 | [`cell.repeat`](#cell-repeat) | Puts the same clip again, right after itself. |
 | [`cell.set`](#cell-set) | Chooses the pattern that a track plays in a section, or makes the track rest there. |
 | [`cell.split`](#cell-split) | Cuts a clip in two. |
@@ -50,6 +51,7 @@ Table: Commands on this page
 | [`pattern.clear`](#pattern-clear) | Removes every note, automation lane and SUB from the pattern shown now. |
 | [`pattern.double`](#pattern-double) | Makes the pattern twice as long, with its notes again in the second half. |
 | [`pattern.duplicate`](#pattern-duplicate) | Copies the pattern shown now, puts the copy after it and makes the copy current. |
+| [`pattern.keepBar`](#pattern-keepbar) | Keeps one bar of the pattern and removes the rest, so that bar repeats. |
 | [`pattern.key`](#pattern-key) | Play this pattern at the next bar or open it now when stopped. |
 | [`pattern.launch`](#pattern-launch) | Chooses the pattern that the selected track plays and that the note editor shows. |
 | [`pattern.length`](#pattern-length) | Sets the length of the pattern shown now. |
@@ -430,6 +432,32 @@ song.scenes length: was 1, now 2
 ```
 
 See also: [`cell.copyAll`](cmd-pattern.md#cell-copyall), [`cell.paste`](cmd-pattern.md#cell-paste).
+
+## cell.rename
+
+```text
+cell.rename track=WHOLE at=NUMBER value=TEXT
+```
+
+Names a clip of notes in the arrangement. If the clip is one stretch of a longer pattern, the other stretches keep their names.
+
+Table: Arguments of cell.rename
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | Yes |  |  | The track, from 0. |
+| `at` | number | Yes |  |  | A bar the clip plays in, from 0. |
+| `value` | string | Yes |  |  | The new name, up to 16 characters. |
+
+```spl alone
+cell.rename track=0 at=0 value="OPENING"
+```
+
+```result
+song.tracks[0].patterns[0].name: was "A", now "OPENING"
+```
+
+See also: [`cell.copy`](cmd-pattern.md#cell-copy), [`pattern.name`](cmd-pattern.md#pattern-name).
 
 ## cell.repeat
 
@@ -1103,6 +1131,33 @@ A+
 
 See also: [`pattern.new`](cmd-pattern.md#pattern-new), [`cell.copyNotes`](cmd-pattern.md#cell-copynotes).
 
+## pattern.keepBar
+
+```text
+pattern.keepBar bar=WHOLE
+```
+
+Keeps one bar of the pattern and removes the rest, so that bar repeats. Notes that last past its end are cut there.
+
+Table: Arguments of pattern.keepBar
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `bar` | whole number | Yes |  |  | The bar to keep, counted from 0. |
+
+```spl alone
+track.select track=2
+pattern.double
+pattern.keepBar bar=0
+```
+
+```result
+song.tracks[2].patterns[0].len: was 32, now 16
+song.tracks[2].patterns[0].subs: added []
+```
+
+See also: [`pattern.double`](cmd-pattern.md#pattern-double), [`pattern.length`](cmd-pattern.md#pattern-length).
+
 ## pattern.key
 
 ```text
@@ -1127,7 +1182,7 @@ song.tracks[0].patterns length: was 1, now 2
 song.tracks[0].cur: was 0, now 1
 ```
 
-See also: [`pattern.double`](cmd-pattern.md#pattern-double), [`pattern.duplicate`](cmd-pattern.md#pattern-duplicate), [`pattern.launch`](cmd-pattern.md#pattern-launch), [`pattern.length`](cmd-pattern.md#pattern-length).
+See also: [`pattern.duplicate`](cmd-pattern.md#pattern-duplicate), [`pattern.keepBar`](cmd-pattern.md#pattern-keepbar), [`pattern.launch`](cmd-pattern.md#pattern-launch), [`pattern.length`](cmd-pattern.md#pattern-length).
 
 ## pattern.launch
 

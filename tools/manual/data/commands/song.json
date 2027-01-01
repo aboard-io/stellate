@@ -583,7 +583,8 @@
    "about": "Arms a track, or takes the arm off. Low latency mode looks at the tracks that are armed.",
    "args": {
     "t": "The track, counted from 0.",
-    "value": "1 arms it and 0 does not. Left out, it changes over."
+    "value": "1 arms it and 0 does not. Left out, it changes over.",
+    "only": "Disarms every other track."
    },
    "example": "io.track.arm track=1 value=1\nsay song.tracks[1].arm",
    "see": [
@@ -744,6 +745,37 @@
   "tempo.here": {
    "about": "The tempo at a bar, or where the song is. A tempo line keeps its shape: all of it is faster or slower by as much",
    "example": "tempo.here value=96"
+  },
+  "song.save": {
+   "about": "Saves the song with your songs and returns its name. Saving again replaces the same entry.",
+   "args": {
+    "as": "Makes a new entry and keeps the old one.",
+    "name": "A new name for the song. This also makes a new entry."
+   },
+   "example": "song.save name=\"TAKE TWO\"",
+   "see": [
+    "disk.open",
+    "song.link"
+   ]
+  },
+  "song.link": {
+   "about": "Returns a web address that holds the whole song. Opening the address opens the song. Recordings on audio tracks stay behind, and a very long song does not fit.",
+   "example": "say song.link",
+   "see": [
+    "song.save",
+    "song.export"
+   ]
+  },
+  "io.hwInsert.ping": {
+   "about": "Sends a click through outside gear and measures how late it comes back. The song keeps the delay and allows for it. In a browser the delay is a guess.",
+   "args": {
+    "sendBus": "The output that goes to the gear, from 0.",
+    "returnBus": "The input it comes back on, from 0."
+   },
+   "example": "io.hwInsert.ping sendBus=1 returnBus=0",
+   "see": [
+    "io.hwInsert.set"
+   ]
   }
  }
 }

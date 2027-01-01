@@ -3,7 +3,7 @@
 'use strict';
 /** @typedef {object} Args
  * @typedef {{ tracks: { mode: number }[], band?: { members: number[] } }} Song
- * @typedef {{ exec(id: string, args?: Args, o?: { confirmed?: boolean }): unknown, defs(family: string, list: object[]): void, can(id: string, args: Args): boolean, whyNot(id: string, args: Args): string, writeErrors: string[] }} Commands
+ * @typedef {{ exec(id: string, args?: Args, o?: { confirmed?: boolean }): unknown, get(id: string): { run: () => unknown }, can(id: string, args: Args): boolean, whyNot(id: string, args: Args): string, writeErrors: string[] }} Commands
  * @typedef {{ S88C: Commands, S88Host: { say(s: string): void }, S88Doc: { errors: string[], load(s: Song): boolean } }} Page
  * @typedef {{ (ok: unknown, why?: string): void, strictEqual(a: unknown, b: unknown, why?: string): void, deepStrictEqual(a: unknown, b: unknown, why?: string): void, match(s: string, r: RegExp, why?: string): void }} Assert */
 module.exports = (/** @type {{ M: { song: Song }, errors: string[] }} */ H, /** @type {Assert} */ assert) => {
@@ -36,11 +36,12 @@ module.exports = (/** @type {{ M: { song: Song }, errors: string[] }} */ H, /** 
   T['refusals: what the song itself refuses is said too, until the song is another'] = async () => {
     W.start(W.SONGS.wired?.());
     const args = { genre: 'NOT A GENRE' }; await no('band.sliderTarget', args, /genre/);
-    C.defs('test', [{ id: 'test.broken', args: {}, label: 'BROKEN', noIcon: 'a test', run: () => [{ op: 'set', path: ['bpm'], value: 'fast' }] }]);
+    const metro = C.get('transport.metro'), was = metro.run; metro.run = () => [{ op: 'set', path: ['bpm'], value: 'fast' }]; // (one that is broken, for as long as this takes)
     const errors = Doc.errors.length, heard = H.errors.length; // (it is meant to fail: nothing that is to be put right)
-    assert.strictEqual((await run('test.broken')).did, false); assert.match(C.whyNot('test.broken', {}), /bpm/);
+    try { assert.strictEqual((await run('transport.metro')).did, false); } finally { metro.run = was; }
+    assert.match(C.whyNot('transport.metro', {}), /bpm/);
     Doc.errors.length = errors; H.errors.length = heard;
-    assert.strictEqual((await run('song.bpm', { value: 97 })).did !== false, true); assert.strictEqual(C.whyNot('test.broken', {}), '');
+    assert.strictEqual((await run('song.bpm', { value: 97 })).did !== false, true); assert.strictEqual(C.whyNot('transport.metro', {}), '');
   };
   T['refusals: a chip voice or a cube is not offered where the sound is of another family'] = async () => {
     W.start(W.SONGS.kit?.()); C.exec('track.select', { t: M.song.tracks.findIndex(x => x.mode === 3) });

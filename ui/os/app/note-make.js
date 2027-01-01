@@ -7,6 +7,13 @@
 const M = window.S88, A = window.S88App, C = window.S88C, E = window.S88Edits, O = window.S88Ops;
 const clamp = window.S88Host.clamp, H = window.S88Chords, sel = A.notesParts.sel;
 const REACH = ['NOTE', 'BAR', 'PART'], SHAPES = ['LEVEL', 'RISING', 'FALLING'], WAYS = ['UP', 'DOWN', 'UP DOWN', 'PLAYED', 'RANDOM'];
+/** how loud a note is, F of the way from the first chosen to the last, from LO to HI; MEAN is how loud they are now
+ * @type {Record<string, { from: number, to: number, at: (f: number, lo: number, hi: number, mean: number) => number }>} */
+const SHADES = {
+  RISING: { from: 40, to: 120, at: (f, lo, hi) => lo + f * (hi - lo) }, FALLING: { from: 120, to: 40, at: (f, lo, hi) => lo + f * (hi - lo) },
+  SWELL: { from: 40, to: 120, at: (f, lo, hi) => lo + Math.sin(f * Math.PI) * (hi - lo) }, EVEN: { from: 0, to: 0, at: (_f, _lo, _hi, mean) => mean },
+};
+const SHADED = Object.keys(SHADES);
 const at = E.noteStart, NEAR = 0.25; // (notes that begin within so much of a step are a chord)
 const len = (/** @type {Note} */ n) => n.l ?? 1, bar = (/** @type {CommandCtx} */ c) => A.arrangeParts.stepsPerBar(c.tr.div);
 const rowLen = (/** @type {CommandCtx} */ c, /** @type {number} */ n) => c.drum ? E.padLength(c.pat, n) : c.pat.len;
@@ -132,6 +139,15 @@ A.noteDefs([
   { id: 'sel.louder', needs, args: { by: 'int' }, writes: ['tracks.*.patterns'], label: (c, a) => a.by < 0 ? 'SOFTER' : 'LOUDER', icon: 'noteVelocity', requires: ['notes.sel'],
     when: (c, a) => some(c) && !!a.by, whyNot: first, tip: 'Every chosen note louder or softer by as much', gen: (c, r) => ({ by: rnd(r, [10, -10]) }),
     run: (c, a) => E.setNotes(c.s, c.t, c.p, sel(c), n => ({ v: clamp(Math.round(n.v + a.by), 1, 127) })) },
+  { id: 'sel.shade', needs, args: { shape: 'str', from: 'int?', to: 'int?' }, writes: ['tracks.*.patterns'], label: 'SHADE THE NOTES', icon: 'noteVelocity', requires: ['notes.sel'], words: ['crescendo', 'diminuendo', 'even', 'loudness'],
+    when: (c, a) => some(c) && Object.hasOwn(SHADES, a.shape), whyNot: c => some(c) ? 'The shape is ' + SHADED.join(', ') : first, tip: 'The chosen notes louder or softer from the first to the last: RISING, FALLING, SWELL (up and back) or EVEN. From and to say how loud',
+    examples: [{ say: 'a crescendo', args: { shape: 'RISING' } }], gen: (_c, r) => ({ shape: rnd(r, SHADED) }),
+    run: (c, a) => {
+      const shade = SHADES[a.shape], list = sel(c).flatMap(i => c.pat.notes[i] ?? []), start = Math.min(...list.map(n => n.s)), long = Math.max(...list.map(n => n.s)) - start;
+      if (!shade) return [];
+      const mean = list.reduce((all, n) => all + (n.v ?? 100), 0) / list.length, lo = a.from ?? shade.from, hi = a.to ?? shade.to;
+      return E.setNotes(c.s, c.t, c.p, sel(c), n => ({ v: clamp(Math.round(shade.at(long ? (n.s - start) / long : 0, lo, hi, mean)), 1, 127) }));
+    } },
   { id: 'sel.slide', needs, args: {}, writes: ['tracks.*.patterns'], label: 'SLIDE TO THE NEXT', icon: 'slide', requires: ['notes.sel', '!drum'],
     when: c => !c.drum && slides(c).length > 0, whyNot: c => c.drum ? 'Drums do not slide' : 'There is no later note to slide to',
     on: c => { const l = slides(c); return l.length > 0 && l.every(([, k]) => !!c.pat.notes[k].g); }, tip: 'Hold each chosen note until the next one begins, and glide into it. Again, and it does not', gen: () => ({}),

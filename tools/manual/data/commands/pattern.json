@@ -937,6 +937,30 @@
     "line": "Pairs of step and MIDI pitch.",
     "heardAt": "Position of the repeated passage you heard."
    }
+  },
+  "pattern.keepBar": {
+   "about": "Keeps one bar of the pattern and removes the rest, so that bar repeats. Notes that last past its end are cut there.",
+   "args": {
+    "bar": "The bar to keep, counted from 0."
+   },
+   "example": "track.select track=2\npattern.double\npattern.keepBar bar=0",
+   "see": [
+    "pattern.double",
+    "pattern.length"
+   ]
+  },
+  "cell.rename": {
+   "about": "Names a clip of notes in the arrangement. If the clip is one stretch of a longer pattern, the other stretches keep their names.",
+   "args": {
+    "t": "The track, from 0.",
+    "at": "A bar the clip plays in, from 0.",
+    "value": "The new name, up to 16 characters."
+   },
+   "example": "cell.rename track=0 at=0 value=\"OPENING\"",
+   "see": [
+    "cell.copy",
+    "pattern.name"
+   ]
   }
  }
 }

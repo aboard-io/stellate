@@ -449,6 +449,14 @@
     "mix.mono",
     "mix.monoBass"
    ]
+  },
+  "mix.space": {
+   "about": "Adds Verb Lab and then Delay Lab to the end of the final mix. Effects already there stay in place. If both are there and joined, nothing changes.",
+   "example": "mix.space",
+   "see": [
+    "grid.load",
+    "grid.put"
+   ]
   }
  }
 }

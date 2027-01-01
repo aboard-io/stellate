@@ -178,18 +178,18 @@ const original = async (g, text = M.refusedSong) => {
 };
 const save = async g => { if (M.refusedSong !== undefined) return original(g); const cap = L.downloadsCapability(); try { g.say(msg('files-making-the-disk')); const name = (M.song.name || 'SONG').replace(/[^\w -]/g, '').trim() + '.png', r = await L.exportFile(name, await L.songPNG(), 'image/png', cap); g.say(r.ok ? msg('files-saved-the-picture-has-the-song', { name: (r.where || name) }) : r.cancelled ? msg('files-not-saved') : msg('files-save-error', { error: (r.error || '') })); } catch (e) { g.say(msg('files-it-couldn-t-be-saved', { error: e.message })); } };
 /** saved under Songs, Yours, in the song's own entry, or with as in a new one */
-const keepIt = async (g, as = false) => {
+const keepIt = async (g, as = false, name = '') => {
   if (M.refusedSong !== undefined) return original(g);
-  try { g.say(msg('files-is-saved-under-songs-yours', { name: g.nice(await L.saveSong({ as })) })); }
-  catch (e) { g.say(msg('files-it-couldn-t-be-saved', { error: e.message })); }
+  const kept = await window.S88C.exec('song.save', { as, ...name && { name } });
+  if (kept) g.say(msg('files-is-saved-under-songs-yours', { name: g.nice(kept) }));
 };
 /** saved under another name, which is the open song's from then on. What was saved before stays as it was */
-const saveAs = (g, el) => M.refusedSong !== undefined ? original(g) : g.ask(el, msg('files-song-name'), g.nice(M.song.name), v => {
-  if (v !== g.nice(M.song.name)) g.edit([O.set(['name'], v)], 'RENAME SONG');
-  return keepIt(g, true);
-}, 20);
+const saveAs = (g, el) => M.refusedSong !== undefined ? original(g) : g.ask(el, msg('files-song-name'), g.nice(M.song.name), v => keepIt(g, true, v === g.nice(M.song.name) ? '' : v), 20);
 const copyText = async s => { try { await navigator.clipboard.writeText(s); return true; } catch (e) { const t = document.createElement('textarea'); t.value = s; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok; } };
-const share = async g => { await need('song-pack.js'); try { const r = await window.S88SongPack.encodeSongUrl(L.linkSong(window.S88Doc.own())); if (r.url.length > 60000) return g.say(L.hasMappedSamples(M.song)?msg('files-link-no-sampler'):msg('files-this-song-is-too-long-for')); g.say(await copyText(r.url) ? msg('files-link-copied', { audio: M.song.tracks.some(t => t.mode === 4 && t.clips?.length) ? 'yes' : 'no' }) : msg('files-the-link-could-not-be-copied')); } catch (e) { g.say(msg('files-this-song-won-t-go-in', { error: e.message })); } };
+const share = async g => {
+  const url = await window.S88C.exec('song.link');
+  if (url) g.say(await copyText(url) ? msg('files-link-copied', { audio: M.song.tracks.some(t => t.mode === 4 && t.clips?.length) ? 'yes' : 'no' }) : msg('files-the-link-could-not-be-copied'));
+};
 async function link(g, hash) {
   if (!/^#[sp]=/.test(hash || '')) return false; await need('song-pack.js'); const N = window.S88SongPack;
   try {

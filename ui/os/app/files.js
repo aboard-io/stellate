@@ -1,7 +1,7 @@
 // STELLATE 88 core: FILES, the songs, the disk and the presets (docs/STELLATE88.md 12 and 23) (spec 48): the logic and commands, no drawing.
 (function () {
 'use strict';
-const Host = window.S88Host;
+const Host = window.S88Host, { t } = window.S88L10n;
 const M = window.S88;
 const D = window.S88D;
 const L = window.S88L;
@@ -85,6 +85,25 @@ C.defs('files', [
       return A.setSong(song);
     } },
   { id: 'song.init', words: ['new song', 'clear', 'start over', 'blank'], args: {}, label: 'EMPTY SONG', short: 'EMPTY SONG', icon: 'newdoc', tip: 'Start an empty song at 120 BPM', confirm: replace('an empty song'), gen: () => ({}), run: () => { A.setSong(bare(), null, { label: 'NEW SONG' }); Host.say('New song: ' + M.song.name); } },
+  { id: 'song.save', args: { as: 'bool?', name: 'str?' }, words: ['keep', 'save as'], label: (_c, a) => a.as || a.name ? 'SAVE SONG AS' : 'SAVE SONG', icon: 'save', tip: 'Keep the song with your songs, in its own entry. With as, or another name, in a new one',
+    when: () => M.refusedSong === undefined, whyNot: 'This song could not be read. Choose Save original in Songs', gen: () => ({}),
+    run: async (c, a) => {
+      const name = (a.name || '').trim();
+      if (name && name !== c.s.name) C.exec('song.name', { value: name });
+      try { return await L.saveSong({ as: !!(a.as || name) }); }
+      catch (e) { Host.say(t('files-it-couldn-t-be-saved', { error: e instanceof Error ? e.message : String(e) })); return false; }
+    } },
+  { id: 'song.link', args: {}, words: ['share', 'url', 'address'], label: 'LINK TO THE SONG', icon: 'link', tip: 'The song as a web address. Opening it opens the song',
+    when: () => !!(window.S88SongPack || window.S88Rooms), whyNot: 'Nothing here can pack a song into an address', gen: () => ({}),
+    run: async () => {
+      if (!window.S88SongPack) await window.S88Rooms?.need('song-pack.js');
+      let url = '';
+      try { ({ url } = await window.S88SongPack.encodeSongUrl(L.linkSong(Doc.own()))); }
+      catch (e) { Host.say(t('files-this-song-won-t-go-in', { error: e instanceof Error ? e.message : String(e) })); return false; }
+      if (url.length <= 60000) return url;
+      Host.say(L.hasMappedSamples(M.song) ? t('files-link-no-sampler') : t('files-this-song-is-too-long-for'));
+      return false;
+    } },
   { id: 'disk.open', args: { file: 'str?', kind: 'str', name: 'str' }, label: 'OPEN A DISK', icon: 'open', tip: (c, a) => 'Open ' + a.name, when: (c, a) => !!a.name,
     confirm: { title: (c, a) => 'OPEN ' + a.name, text: (c, a) => (a.kind === 'demo' && needsOf(a.file) ? a.name + ' needs ' + needsOf(a.file) + ': opening it puts the card in, 9 MB fetched now. ' : '') + 'Replace ' + c.s.name + ' with ' + a.name + '? Save first if you want to keep it.', ok: 'OPEN' },
     gen: (c, r) => { const it = diskItems().filter(d => d.kind !== 'new'); const x = it[rnd(r, it.length)]; return x ? { kind: x.kind, name: x.name, file: x.file } : null; },

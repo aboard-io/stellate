@@ -348,6 +348,7 @@ This index lists every function, library function, command and block word of SPL
 - [cell.pad](cmd-pattern.md#cell-pad), Pattern and note commands
 - [cell.paste](cmd-pattern.md#cell-paste), Pattern and note commands
 - [cell.pasteAll](cmd-pattern.md#cell-pasteall), Pattern and note commands
+- [cell.rename](cmd-pattern.md#cell-rename), Pattern and note commands
 - [cell.repeat](cmd-pattern.md#cell-repeat), Pattern and note commands
 - [cell.set](cmd-pattern.md#cell-set), Pattern and note commands
 - [cell.split](cmd-pattern.md#cell-split), Pattern and note commands
@@ -497,6 +498,7 @@ This index lists every function, library function, command and block word of SPL
 - [CLIP](words-dsp.md#clip), Sound program nodes
 - [clip.add](cmd-audio.md#clip-add), Audio track commands
 - [clip.consolidate](cmd-audio.md#clip-consolidate), Audio track commands
+- [clip.copy](cmd-audio.md#clip-copy), Audio track commands
 - [clip.crossfade](cmd-audio.md#clip-crossfade), Audio track commands
 - [clip.detect](cmd-audio.md#clip-detect), Audio track commands
 - [clip.duplicate](cmd-audio.md#clip-duplicate), Audio track commands
@@ -507,6 +509,7 @@ This index lists every function, library function, command and block word of SPL
 - [clip.move](cmd-audio.md#clip-move), Audio track commands
 - [clip.mute](cmd-audio.md#clip-mute), Audio track commands
 - [clip.normalize](cmd-audio.md#clip-normalize), Audio track commands
+- [clip.paste](cmd-audio.md#clip-paste), Audio track commands
 - [clip.range](cmd-audio.md#clip-range), Audio track commands
 - [clip.remove](cmd-audio.md#clip-remove), Audio track commands
 - [clip.reverse](cmd-audio.md#clip-reverse), Audio track commands
@@ -1439,6 +1442,7 @@ This index lists every function, library function, command and block word of SPL
 - [io.bus.add](cmd-song.md#io-bus-add), Song and file commands
 - [io.bus.remove](cmd-song.md#io-bus-remove), Song and file commands
 - [io.bus.rename](cmd-song.md#io-bus-rename), Song and file commands
+- [io.hwInsert.ping](cmd-song.md#io-hwinsert-ping), Song and file commands
 - [io.hwInsert.set](cmd-song.md#io-hwinsert-set), Song and file commands
 - [io.lowLatency](cmd-song.md#io-lowlatency), Song and file commands
 - [io.midi.set](cmd-song.md#io-midi-set), Song and file commands
@@ -1867,6 +1871,7 @@ This index lists every function, library function, command and block word of SPL
 - [mix.reset](cmd-mix.md#mix-reset), Mixer commands
 - [mix.smart](cmd-mix.md#mix-smart), Mixer commands
 - [mix.smartUndo](cmd-mix.md#mix-smartundo), Mixer commands
+- [mix.space](cmd-mix.md#mix-space), Mixer commands
 - [mix.summing](cmd-mix.md#mix-summing), Mixer commands
 - [mix.summingDrive](cmd-mix.md#mix-summingdrive), Mixer commands
 - [mix.tape](cmd-mix.md#mix-tape), Mixer commands
@@ -2400,6 +2405,7 @@ This index lists every function, library function, command and block word of SPL
 - [pattern.clear](cmd-pattern.md#pattern-clear), Pattern and note commands
 - [pattern.double](cmd-pattern.md#pattern-double), Pattern and note commands
 - [pattern.duplicate](cmd-pattern.md#pattern-duplicate), Pattern and note commands
+- [pattern.keepBar](cmd-pattern.md#pattern-keepbar), Pattern and note commands
 - [pattern.key](cmd-pattern.md#pattern-key), Pattern and note commands
 - [pattern.launch](cmd-pattern.md#pattern-launch), Pattern and note commands
 - [pattern.length](cmd-pattern.md#pattern-length), Pattern and note commands
@@ -3060,6 +3066,7 @@ This index lists every function, library function, command and block word of SPL
 - [sel.repeat](cmd-select.md#sel-repeat), Selection commands
 - [sel.reverse](cmd-select.md#sel-reverse), Selection commands
 - [sel.set](cmd-select.md#sel-set), Selection commands
+- [sel.shade](cmd-select.md#sel-shade), Selection commands
 - [sel.slide](cmd-select.md#sel-slide), Selection commands
 - [sel.split](cmd-select.md#sel-split), Selection commands
 - [sel.stretch](cmd-select.md#sel-stretch), Selection commands
@@ -3205,6 +3212,7 @@ This index lists every function, library function, command and block word of SPL
 - [song.key](cmd-song.md#song-key), Song and file commands
 - [song.line](cmd-song.md#song-line), Song and file commands
 - [song.lineExplain](cmd-song.md#song-lineexplain), Song and file commands
+- [song.link](cmd-song.md#song-link), Song and file commands
 - [song.load](cmd-song.md#song-load), Song and file commands
 - [song.master](cmd-song.md#song-master), Song and file commands
 - [song.meter](cmd-song.md#song-meter), Song and file commands
@@ -3214,6 +3222,7 @@ This index lists every function, library function, command and block word of SPL
 - [song.player](cmd-song.md#song-player), Song and file commands
 - [song.put](cmd-song.md#song-put), Song and file commands
 - [song.ref](cmd-song.md#song-ref), Song and file commands
+- [song.save](cmd-song.md#song-save), Song and file commands
 - [song.scale](cmd-song.md#song-scale), Song and file commands
 - [song.swell](cmd-song.md#song-swell), Song and file commands
 - [song.swing](cmd-song.md#song-swing), Song and file commands
@@ -3641,6 +3650,7 @@ This index lists every function, library function, command and block word of SPL
 - [transport.loopOff](cmd-transport.md#transport-loopoff), Transport and performance commands
 - [transport.metro](cmd-transport.md#transport-metro), Transport and performance commands
 - [transport.play](cmd-transport.md#transport-play), Transport and performance commands
+- [transport.quant](cmd-transport.md#transport-quant), Transport and performance commands
 - [transport.rec](cmd-transport.md#transport-rec), Transport and performance commands
 - [transport.stop](cmd-transport.md#transport-stop), Transport and performance commands
 - [transport.toggle](cmd-transport.md#transport-toggle), Transport and performance commands

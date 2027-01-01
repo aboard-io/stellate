@@ -125,19 +125,15 @@ window.S88Rooms.made.io = async (el, g) => {
   };
 
   const runPing = async () => {
-    const io = getIo();
-    const sendBus = io.hwInsert.sendBus >= 0 ? io.hwInsert.sendBus : Math.min(1, io.outputBuses.length - 1);
-    const returnBus = io.hwInsert.returnBus >= 0 ? io.hwInsert.returnBus : 0;
     st.pingStatus = msg('io-measuring');
     paint();
     try {
-      const res = M.io ? await M.io.pingHardware(sendBus, returnBus) : { ok: true, latencySamples: io.bufferSize * 2, latencyMs: (io.bufferSize * 2 * 1000) / io.sampleRate, simulated: true };
-      const samples = Math.max(0, Math.round(Number(res.latencySamples || 0)));
-      g.act('io.hwInsert.set', { sendBus, returnBus, latencySamples: samples, calibrated: res.simulated ? 0 : 1 });
-      const ms = Units.number(samples * 1000 / Math.max(8000, io.sampleRate), { places: 2 });
-      st.pingStatus = msg('io-delay-measured', { count: samples, ms, how: res.simulated ? 'guessed' : 'measured' });
+      const heard = await window.S88C.exec('io.hwInsert.ping');
+      if (!heard) throw new Error();
+      const { samples, measured } = heard, ms = Units.number(samples * 1000 / Math.max(8000, getIo().sampleRate), { places: 2 });
+      st.pingStatus = msg('io-delay-measured', { count: samples, ms, how: measured ? 'measured' : 'guessed' });
       g.say(msg('io-hardware-ping', { result: st.pingStatus }));
-    } catch (e) {
+    } catch {
       st.pingStatus = msg('io-loopback-unavailable');
     }
     paint();

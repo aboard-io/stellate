@@ -969,42 +969,6 @@ function ensureChainStyles() {
 `));
 }
 
-/** Add a serial pair without moving existing cells, changing sends or reusing live slots.
- * @param {DawHelpers} g */
-function ensureMasterChain(g) {
-  const s=M.song, {inserts,joins}=M.gridOf(s.mix);
-  const live=inserts.filter(x=>x && x.type!=='OFF');
-  const verb=live.find(x=>x.type==='VERBLAB'), delay=live.find(x=>x.type==='DELAYLAB');
-  const refuse=()=>{ g.say(msg('chain-connect-reverb-and-delay-by-hand')); return false; };
-  if (verb && delay && joins.some(j=>j.from===verb.cell && j.to===delay.cell && j.kind==='all')) return true;
-  // Loading a grid strips rack links. An existing input on Delay would make this a parallel mix.
-  if (live.some(x=>x.rack != null) || (s.automation || []).some(l=>l.target.module==='master' && l.target.param.startsWith('grid:'))
-      || (delay && joins.some(j=>j.to===delay.cell)) || (verb && joins.some(j=>j.from===verb.cell))) return refuse();
-  const free=Array.from({length:15},(_,i)=>i).filter(i=>!live.some(x=>x.cell===i));
-  if (free.length < Number(!verb)+Number(!delay)) { g.say(msg('chain-make-room-for-reverb-and-delay')); return false; }
-  const cells=(verb?[verb.cell]:free).flatMap(a=>(delay?[delay.cell]:free).map(b=>({a,b})));
-  const pair=cells.find(({a,b})=>a!==b && Math.abs(a%5-b%5)<=1 && Math.abs(Math.floor(a/5)-Math.floor(b/5))<=1);
-  if (!pair) return refuse();
-  const {a,b}=pair;
-  /** @param {string} type @param {number} cell @param {number} mix */
-  const add=(type,cell,mix)=>{
-    const slot=inserts.findIndex(x=>!x || x.type==='OFF');
-    inserts[slot<0?inserts.length:slot]={...M.insert({type,cell}),mix};
-  };
-  if (!verb) {
-    add('VERBLAB',a,28);
-    joins.push({from:-1,to:a,kind:'all',level:100,split:50});
-  }
-  if (!delay) add('DELAYLAB',b,22);
-  joins.push({from:a,to:b,kind:'all',level:100,split:50});
-  const args={g:-1,data:JSON.stringify({inserts,joins})};
-  if (M.gridError({inserts,joins})) return refuse();
-  if (!W.S88C.can('grid.load',args)) { g.say(W.S88C.whyNot('grid.load',args)); return false; }
-  if (!g.act('grid.load',args)) return false;
-  g.paint();
-  return true;
-}
-
 /** Visual, interactive Final Mix -> Reverb -> Delay serial finishing strip on S.mix.inserts.
  * @param {DawHelpers} g @param {{ compact?: boolean }} [opts] */
 function finishingChain(g, opts={}) {
@@ -1058,7 +1022,7 @@ function finishingChain(g, opts={}) {
       h('span',{class:'lg-stage-sub'},msg('chain-wet', {amount:Math.round(item.mix??100)})));
   };
 
-  const setupBtn=!hasSerial?button(msg('chain-add-reverb-delay-to-final-mix'),()=>ensureMasterChain(g),msg('chain-add-reverb-delay')):null;
+  const setupBtn=!hasSerial?button(msg('chain-add-reverb-delay-to-final-mix'),()=>{ g.act('mix.space'); g.paint(); },msg('chain-add-reverb-delay')):null;
   if (setupBtn) {
     setupBtn.className='lg-chain-btn';
     setupBtn.dataset.k='mx.chain.enable';
@@ -1081,6 +1045,6 @@ function finishingChain(g, opts={}) {
       fxStage('DELAYLAB',delay,delaySlot,msg('chain-delay'),'#0f8193')));
 }
 
-W.S88DawEffects = { channel, reuse, open, heardOn, make, card, finishingChain, ensureMasterChain, encode, decode, banks };
+W.S88DawEffects = { channel, reuse, open, heardOn, make, card, finishingChain, encode, decode, banks };
 
 })();

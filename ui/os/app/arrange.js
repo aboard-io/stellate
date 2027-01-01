@@ -523,6 +523,22 @@ C.defs('arrange', [
     run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const x = make(c.s, a); if (x.why) Host.say(x.why); return x.ops || []; } })),
   { id: 'cell.copy', args: { t: 'int', at: 'num' }, label: 'COPY CLIP', icon: 'dup', tip: 'Keep this clip, to be pasted on any track of its kind', when: (c, a) => !!c.s.tracks[a.t] && !!K.at(c.s, a.t, a.at), whyNot: 'Choose a clip first',
     gen: () => null, run: (c, a) => { const q = K.kept(c.s, a.t, a.at); A.clipKept = q && { ...q, song: window.S88Doc.loads }; } },
+  { id: 'cell.rename', args: { t: 'int', at: 'num' }, writes: ['tracks.*.patterns'], label: 'RENAME CLIP', icon: 'rename', tip: 'Name a clip of notes. The clips beside it in the same part keep theirs', when: (c, a) => !!c.s.tracks[a.t] && !!K.at(c.s, a.t, a.at), whyNot: 'Choose a clip first',
+    prompt: { title: 'RENAME CLIP', text: 'A name for this clip:', value: c => c.pat.name, max: 16 },
+    gen: (c, r) => { const t = rnd(r, c.s.tracks.length), tr = c.s.tracks[t], x = tr && K.of(c.s, t)[0]; return x ? { t, at: x.from / K.steps(tr), value: 'CLIP ' + rnd(r, 99) } : null; },
+    run: (c, a) => {
+      const name = String(a.value).slice(0, 16).trim(), done = new Set(), /** @type {Op[]} */ ops = [], patterns = c.s.tracks[a.t]?.patterns || [];
+      // (a clip that is a stretch of a part's notes has a name of its own there; its neighbors keep theirs)
+      for (const { p, span: n } of K.at(c.s, a.t, a.at)?.list || []) {
+        const part = patterns[p];
+        if (!part || done.has(p + '.' + n)) continue;
+        const spans = K.spans(part), path = ['tracks', a.t, 'patterns', p];
+        done.add(p + '.' + n);
+        if (spans) ops.push(O.set([...path, 'spans', n, 'name'], name));
+        if (!spans || spans.length === 1) ops.push(O.set([...path, 'name'], name));
+      }
+      return ops;
+    } },
   { id: 'cell.copyAll', args: { list: 'list' }, label: 'COPY CLIPS', icon: 'dup', tip: 'Keep several clips, to be put down together as they stand', when: (c, a) => isList(a.list) && a.list.every(q => !!c.s.tracks[q[0]] && !!K.at(c.s, q[0], q[1])), whyNot: (c, a) => missingClips(c.s, a.list) || 'Choose the clips first',
     gen: () => null, run: (c, a) => {
       const all = a.list.map((/** @type {number[]} */ q) => {

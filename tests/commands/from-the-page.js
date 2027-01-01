@@ -1,0 +1,107 @@
+// WHAT A PAGE USED TO WORK OUT, and a command does now: a script, a rehearsal and every page do the same thing, and are
+// refused in the same words.
+'use strict';
+/** @typedef {{ s: number, n: number, l: number, v: number }} Note
+ * @typedef {{ len: number, name: string, notes: Note[], spans?: { name: string }[] }} Pattern
+ * @typedef {{ mode: number, free?: unknown, arm?: number, patterns: Pattern[], clips: { name: string, at: number }[] }} Track
+ * @typedef {{ name: string, tracks: Track[], mix: object, io: { hwInsert: object } }} Song
+ * @typedef {{ inserts: { type: string, cell: number }[], joins: { from: number, to: number }[] }} Grid
+ * @typedef {{ song: Song, transport: { quant?: number | undefined }, refusedSong?: string, io: { pingHardware: (send: number, back: number) => Promise<object> },
+ *   note(n: object): Note, insert(o: object): object, gridOf(x: object): Grid }} Model
+ * @typedef {{ M: Model, errors: string[] }} Harness
+ * @typedef {{ (ok: unknown, why?: string): void, strictEqual(a: unknown, b: unknown, why?: string): void, deepStrictEqual(a: unknown, b: unknown, why?: string): void, match(s: string, r: RegExp, why?: string): void }} Assert
+ * @typedef {{ list: { p: number, span: number }[], from: number }} Cell
+ * @typedef {{ S88C: { exec(id: string, args?: object): unknown, can(id: string, args: object): boolean, whyNot(id: string, args: object): string },
+ *   S88App: { patternIndex(t: number): number }, S88Doc: { history: unknown[] }, S88L: { api(name: string): Promise<{ name: string }[]> },
+ *   S88Cells: { of(s: Song, t: number): Cell[], at(s: Song, t: number, bar: number): Cell, steps(tr?: Track): number },
+ *   S88SongPack: { decodeSongHash(hash: string): Promise<Song> } }} Page */
+module.exports = (/** @type {Harness} */ H, /** @type {Assert} */ assert) => {
+  const W = require('../command-walk')(H), { M } = H;
+  const of = (/** @type {string} */ name) => Reflect.get(globalThis, name);
+  /** @type {Page} */ const page = Object.assign({}, { S88C: of('S88C'), S88App: of('S88App'), S88Doc: of('S88Doc'), S88L: of('S88L'), S88Cells: of('S88Cells'), S88SongPack: of('S88SongPack') });
+  const { S88C: C, S88App: A, S88Doc: D, S88L: L, S88Cells: K } = page;
+  const song = () => W.start(W.SONGS.wired?.());
+  /** one step to take back, and no more @param {() => void} f */
+  const oneStep = f => { const n = D.history.length; f(); assert.strictEqual(D.history.length, n + 1, 'one step'); };
+  /** a part with these notes, in front @param {object[]} notes @param {number} [len] */
+  const part = (notes, len = 16) => {
+    song(); const t = M.song.tracks.findIndex((/** @type {Track} */ x) => x.mode < 3 && !x.free); C.exec('track.select', { t });
+    assert(C.exec('pattern.put', { pattern: { len, notes: notes.map(n => M.note(n)) } }));
+    const now = () => { const is = M.song.tracks[t]?.patterns[A.patternIndex(t)]; if (!is) throw new Error('no pattern'); return is; }; return { t, now };
+  };
+  /** an audio track with a clip @returns {number} */
+  const recording = () => {
+    song(); const t = M.song.tracks.findIndex((/** @type {Track} */ x) => x.mode < 3 && !x.free); C.exec('track.select', { t });
+    assert(C.exec('track.mode', { v: 3 })); assert(C.exec('clip.add', { clip: { media: 1, at: 16, name: 'ONE' } })); return t;
+  };
+  return {
+    'page: one track is ready to record, and the rest are not'() {
+      song(); C.exec('io.track.arm', { t: 0, value: 1 }); C.exec('io.track.arm', { t: 1, value: 1 });
+      const armed = () => M.song.tracks.flatMap((x, t) => x.arm ? [t] : []);
+      assert.deepStrictEqual(armed(), [0, 1], 'several can be');
+      oneStep(() => C.exec('io.track.arm', { t: 2, only: true })); assert.deepStrictEqual(armed(), [2]);
+      C.exec('io.track.arm', { t: 2, only: true }); assert.deepStrictEqual(armed(), [], 'again, and none is');
+    },
+    'page: how far a recorded note is put on the steps'() {
+      const was = M.transport.quant;
+      try {
+        C.exec('transport.quant', { value: 40 }); assert.strictEqual(M.transport.quant, 40);
+        C.exec('transport.quant', { value: 400 }); assert.strictEqual(M.transport.quant, 100);
+      } finally { M.transport.quant = was; }
+    },
+    'page: one bar of a part goes round'() {
+      const p = part([{ s: 0, n: 60, l: 4 }, { s: 20, n: 64, l: 30 }, { s: 31, n: 67, l: 1 }], 32);
+      oneStep(() => assert(C.exec('pattern.keepBar', { bar: 1 })));
+      assert.strictEqual(p.now().len, 16);
+      assert.deepStrictEqual(p.now().notes.map(n => [n.s, n.n, n.l]), [[4, 64, 12], [15, 67, 1]], 'none is longer than the bar');
+      assert(!C.can('pattern.keepBar', { bar: 0 })); assert.match(C.whyNot('pattern.keepBar', { bar: 0 }), /one bar/);
+      part([{ s: 0, n: 60 }], 32); assert.match(C.whyNot('pattern.keepBar', { bar: 2 }), /2 bars/);
+    },
+    'page: the chosen notes get louder, softer, both, or all the same'() {
+      const p = part([0, 4, 8].map(s => ({ s, n: 60 + s, v: 50 + s * 5 }))), v = () => p.now().notes.map(n => n.v);
+      assert(!C.can('sel.shade', { shape: 'RISING' }), 'none is chosen'); C.exec('sel.all');
+      /** @type {[{ shape: string, from?: number, to?: number }, number[]][]} */ const shades = [[{ shape: 'RISING' }, [40, 80, 120]], [{ shape: 'FALLING' }, [120, 80, 40]], [{ shape: 'SWELL' }, [40, 120, 40]], [{ shape: 'RISING', from: 10, to: 20 }, [10, 15, 20]], [{ shape: 'EVEN' }, [15, 15, 15]]];
+      for (const [args, want] of shades) {
+        oneStep(() => assert(C.exec('sel.shade', args))); assert.deepStrictEqual(v(), want, String(args.shape));
+      }
+      assert.match(C.whyNot('sel.shade', { shape: 'LOUD' }), /RISING/);
+    },
+    'page: a clip of notes has a name, and the one beside it keeps its own'() {
+      const p = part([{ s: 0, n: 60 }]), bar = (K.of(M.song, p.t)[0]?.from ?? 0) / K.steps(M.song.tracks[p.t]);
+      oneStep(() => assert(C.exec('cell.rename', { t: p.t, at: bar, value: 'A LONG NAME FOR A CLIP' })));
+      const c = K.at(M.song, p.t, bar).list[0], is = c && M.song.tracks[p.t]?.patterns[c.p]; assert.strictEqual((c && is?.spans?.[c.span] || is)?.name, 'A LONG NAME FOR');
+      assert.match(C.whyNot('cell.rename', { t: p.t, at: 9999, value: 'X' }), /clip/);
+    },
+    'page: a recording is copied, and put down at a bar'() {
+      const t = recording(), clips = () => M.song.tracks[t]?.clips.map(x => [x.name, x.at]);
+      assert(C.exec('clip.copy', { k: 0 })); oneStep(() => assert(C.exec('clip.paste', { at: 4 })));
+      assert.deepStrictEqual(clips(), [['ONE', 16], ['ONE', 64]]);
+      C.exec('track.select', { t: M.song.tracks.findIndex((/** @type {Track} */ x) => x.mode < 3) });
+      assert.match(C.whyNot('clip.paste', { at: 4 }), /AUDIO|recording/);
+    },
+    'page: reverb, then delay, on the whole mix'() {
+      song(); C.exec('grid.load', { g: -1, data: { inserts: [], joins: [] } });
+      oneStep(() => assert(C.exec('mix.space'))); const { inserts, joins } = M.gridOf(M.song.mix), cell = (/** @type {string} */ k) => inserts.find(x => x.type === k)?.cell;
+      assert(joins.some(j => j.from === cell('VERBLAB') && j.to === cell('DELAYLAB')));
+      const was = M.song; assert(C.exec('mix.space')); assert(M.song === was, 'there already');
+      C.exec('grid.load', { g: -1, data: { inserts: Array.from({ length: 15 }, (_, c) => M.insert({ type: 'LIMITLAB', cell: c, on: 0 })), joins: [] } });
+      assert(!C.can('mix.space', {})); assert.match(C.whyNot('mix.space', {}), /room/i);
+    },
+    async 'page: the delay of gear outside is measured and kept'() {
+      song(); const was = M.io.pingHardware; M.io.pingHardware = async () => ({ ok: true, latencySamples: 321.4 });
+      try { assert.deepStrictEqual(await C.exec('io.hwInsert.ping', { sendBus: 1, returnBus: 0 }), { samples: 321, measured: true }); } finally { M.io.pingHardware = was; }
+      assert.deepStrictEqual(M.song.io.hwInsert, { sendBus: 1, returnBus: 0, latencySamples: 321, calibrated: 1 });
+    },
+    async 'page: a song is saved in its own entry, or under another name'() {
+      W.start(W.SONGS.empty?.()); C.exec('song.name', { value: 'FIRST' }); const names = async () => (await L.api('listSongs')).map(x => x.name);
+      assert.strictEqual(await C.exec('song.save'), 'FIRST'); await C.exec('song.save'); assert.strictEqual((await names()).filter((/** @type {string} */ n) => n === 'FIRST').length, 1);
+      assert.strictEqual(await C.exec('song.save', { name: 'SECOND' }), 'SECOND'); assert.strictEqual(M.song.name, 'SECOND');
+      assert((await names()).includes('FIRST') && (await names()).includes('SECOND'));
+      M.refusedSong = '{}'; try { assert(!C.can('song.save', {})); assert.match(C.whyNot('song.save', {}), /original/); } finally { delete M.refusedSong; }
+    },
+    async 'page: a song is an address, and the address is the song'() {
+      song(); const url = String(await C.exec('song.link')); assert.match(url, /#s=1/);
+      assert.strictEqual((await page.S88SongPack.decodeSongHash(url.slice(url.indexOf('#')))).tracks.length, M.song.tracks.length);
+    },
+  };
+};

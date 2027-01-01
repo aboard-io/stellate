@@ -15551,7 +15551,7 @@
   "group": "Commands",
   "number": "7.129",
   "path": "ref/cmd-audio",
-  "cells": 59,
+  "cells": 61,
   "heads": [
    {
     "id": "aud-kind",
@@ -15686,6 +15686,10 @@
     "text": "clip.consolidate"
    },
    {
+    "id": "clip-copy",
+    "text": "clip.copy"
+   },
+   {
     "id": "clip-crossfade",
     "text": "clip.crossfade"
    },
@@ -15724,6 +15728,10 @@
    {
     "id": "clip-normalize",
     "text": "clip.normalize"
+   },
+   {
+    "id": "clip-paste",
+    "text": "clip.paste"
    },
    {
     "id": "clip-range",
@@ -19355,7 +19363,7 @@
   "group": "Commands",
   "number": "7.149",
   "path": "ref/cmd-mix",
-  "cells": 38,
+  "cells": 39,
   "heads": [
    {
     "id": "mix-ab",
@@ -19496,6 +19504,10 @@
    {
     "id": "mix-smartundo",
     "text": "mix.smartUndo"
+   },
+   {
+    "id": "mix-space",
+    "text": "mix.space"
    },
    {
     "id": "mix-summing",
@@ -20515,7 +20527,7 @@
   "group": "Commands",
   "number": "7.156",
   "path": "ref/cmd-pattern",
-  "cells": 69,
+  "cells": 71,
   "heads": [
    {
     "id": "cell-clear",
@@ -20564,6 +20576,10 @@
    {
     "id": "cell-pasteall",
     "text": "cell.pasteAll"
+   },
+   {
+    "id": "cell-rename",
+    "text": "cell.rename"
    },
    {
     "id": "cell-repeat",
@@ -20656,6 +20672,10 @@
    {
     "id": "pattern-duplicate",
     "text": "pattern.duplicate"
+   },
+   {
+    "id": "pattern-keepbar",
+    "text": "pattern.keepBar"
    },
    {
     "id": "pattern-key",
@@ -21463,7 +21483,7 @@
   "group": "Commands",
   "number": "7.160",
   "path": "ref/cmd-select",
-  "cells": 48,
+  "cells": 49,
   "heads": [
    {
     "id": "sel-all",
@@ -21556,6 +21576,10 @@
    {
     "id": "sel-set",
     "text": "sel.set"
+   },
+   {
+    "id": "sel-shade",
+    "text": "sel.shade"
    },
    {
     "id": "sel-slide",
@@ -21671,7 +21695,7 @@
   "group": "Commands",
   "number": "7.161",
   "path": "ref/cmd-song",
-  "cells": 48,
+  "cells": 51,
   "heads": [
    {
     "id": "disk-open",
@@ -21708,6 +21732,10 @@
    {
     "id": "io-bus-rename",
     "text": "io.bus.rename"
+   },
+   {
+    "id": "io-hwinsert-ping",
+    "text": "io.hwInsert.ping"
    },
    {
     "id": "io-hwinsert-set",
@@ -21798,6 +21826,10 @@
     "text": "song.lineExplain"
    },
    {
+    "id": "song-link",
+    "text": "song.link"
+   },
+   {
     "id": "song-load",
     "text": "song.load"
    },
@@ -21832,6 +21864,10 @@
    {
     "id": "song-ref",
     "text": "song.ref"
+   },
+   {
+    "id": "song-save",
+    "text": "song.save"
    },
    {
     "id": "song-scale",
@@ -22919,7 +22955,7 @@
   "group": "Commands",
   "number": "7.169",
   "path": "ref/cmd-transport",
-  "cells": 49,
+  "cells": 50,
   "heads": [
    {
     "id": "follow-adopt",
@@ -23120,6 +23156,10 @@
    {
     "id": "transport-play",
     "text": "transport.play"
+   },
+   {
+    "id": "transport-quant",
+    "text": "transport.quant"
    },
    {
     "id": "transport-rec",

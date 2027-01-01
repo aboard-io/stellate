@@ -1713,7 +1713,7 @@ tree-copy-audio-glitches = Copy audio glitches
 # Song > Piece
 tree-copy-bars = Copy bars
 
-# Arrange > Cell
+# Track > Clip
 tree-copy-clip = Copy clip
 
 # Arrange > Cell
@@ -6552,6 +6552,9 @@ tree-link = Link
 # Design
 tree-link-lines = Link lines
 
+# Song
+tree-link-to-the-song = Link to the song
+
 # Choice for tracks.#.patterns.#.subs.#.type
 tree-links = Links
 
@@ -6902,6 +6905,9 @@ tree-material = Material
 
 # Design
 tree-matrix = Matrix
+
+# Song > Inputs and outputs > Hardware effect
+tree-measure-outside-gear = Measure outside gear
 
 # Mix > Whole song
 tree-measure-the-whole-song = Measure the whole song
@@ -7571,6 +7577,9 @@ tree-on-off = On/off
 
 # Track > Sound > LFO > Starts
 tree-once = Once
+
+# Track > Pattern
+tree-one-bar-going-round = One bar going round
 
 # Design
 tree-one-instrument = One instrument
@@ -8787,7 +8796,7 @@ tree-parts = Parts
 # Track > Handwriting > Sketch
 tree-paste = Paste
 
-# Arrange > Cell
+# Track > Clip
 tree-paste-clip = Paste clip
 
 # Arrange > Cell
@@ -9888,6 +9897,9 @@ tree-return-bus = Return bus
 # Track > Clip
 tree-rev = Rev
 
+# Mix
+tree-reverb-and-delay-on-the-mix = Reverb and delay on the mix
+
 # Loop
 tree-reverse = Reverse
 
@@ -10086,7 +10098,7 @@ tree-sarangi = Sarangi
 # Choice for Hand model
 tree-saron = Saron
 
-# Labs > Machine Builder
+# Song
 tree-save = Save
 
 # Library > Path
@@ -10382,6 +10394,9 @@ tree-set-timebase = Set timebase
 
 # Design
 tree-setting = Setting
+
+# Track > Pattern > Chosen notes
+tree-shade-the-notes = Shade the notes
 
 # Track
 tree-shadow = Shadow
@@ -11042,6 +11057,9 @@ tree-straight-out = Straight out
 
 # Track > Clip
 tree-straighten = Straighten
+
+# Play
+tree-straighten-what-is-recorded = Straighten what is recorded
 
 # Labs > Synth book
 tree-strange-state = Strange state

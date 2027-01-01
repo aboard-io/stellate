@@ -462,7 +462,7 @@ test('Final Mix -> Reverb -> Delay serial chain works on S.mix.inserts with undo
     output.click();
     assert.equal(opened,'master');
     assert.deepEqual(M.gridOf(M.song.mix),preGrid);
-    assert.ok(W.S88DawEffects.ensureMasterChain(g), 'ensureMasterChain succeeds with pre-existing colliding cells');
+    assert.ok(C.exec('mix.space'), 'it succeeds with pre-existing colliding cells');
     /** @type {{ inserts: { type: string, cell: number }[], joins: { from: number, to: number, kind?: string }[] }} */
     const repaired = M.gridOf(M.song.mix);
     assert.equal(M.gridError(repaired), '');
@@ -473,12 +473,12 @@ test('Final Mix -> Reverb -> Delay serial chain works on S.mix.inserts with undo
     assert.deepEqual(repaired.joins.slice(0,2),preGrid.joins);
     const [verb,delay]=repaired.inserts.slice(2);
     assert.ok(verb && delay && repaired.joins.some(j=>j.from===verb.cell && j.to===delay.cell));
-    assert.equal(W.S88DawEffects.ensureMasterChain(g),true);
+    assert.equal(C.exec('mix.space'),true);
     D.undo();
     assert.deepEqual(M.gridOf(M.song.mix), preGrid);
     const full = { inserts: Array.from({length: 15}, (_, cell) => M.insert({ type: 'LIMITLAB', cell, on: 0 })), joins: [] };
     assert.ok(C.exec('grid.load', { g: -1, data: JSON.stringify(full) }));
-    assert.equal(W.S88DawEffects.ensureMasterChain(g), false);
+    assert.equal(C.exec('mix.space'), false);
     assert.deepEqual(M.gridOf(M.song.mix), full);
   });
 });

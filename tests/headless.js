@@ -264,6 +264,7 @@ function boot(opts = {}) {
   for (const f of OS) if (!window.S88Later?.waits(f)) load(f);
   const A = window.S88App, O = window.S88Ops, Doc = window.S88Doc, St = window.S88State, X = window.S88Transport;
   if (!opts.around) {
+    require(R+'song-pack.js');
     require(R+'clip-analysis.js');
     require(R+'export-core.js');
     require(R+'export-page.js');

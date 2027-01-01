@@ -505,7 +505,35 @@ const gridCommand = action => ({
   whyNot:(/** @type {CommandCtx} */ c,/** @type {CommandArgs} */ a)=>gridEdit(c,a,action).why,
   run:(/** @type {CommandCtx} */ c,/** @type {CommandArgs} */ a)=>gridEdit(c,a,action).ops
 });
+/** Reverb, then delay, at the end of the final mix, beside what is there: no cell moves and no send changes. What to load, or why not.
+ * @param {CommandCtx} c @returns {{ why?: string, there?: boolean, data?: LabGrid }} */
+function spaceOf(c) {
+  const s = c.s, { inserts, joins } = O.clone(M.gridOf(s.mix)), live = inserts.filter(x => x && x.type !== 'OFF');
+  const verb = live.find(x => x.type === 'VERBLAB'), delay = live.find(x => x.type === 'DELAYLAB');
+  if (verb && delay && joins.some(j => j.from === verb.cell && j.to === delay.cell && j.kind === 'all')) return { there: true };
+  const byHand = { why: words('chain-connect-reverb-and-delay-by-hand') };
+  // (loading a grid strips rack links; an input on the delay already would make this a parallel mix)
+  if (live.some(x => x.rack != null) || (s.automation || []).some(l => l.target.module === 'master' && l.target.param.startsWith('grid:'))
+      || (delay && joins.some(j => j.to === delay.cell)) || (verb && joins.some(j => j.from === verb.cell))) return byHand;
+  const free = Array.from({ length: 15 }, (_, i) => i).filter(i => !live.some(x => x.cell === i));
+  if (free.length < Number(!verb) + Number(!delay)) return { why: words('chain-make-room-for-reverb-and-delay') };
+  const pair = (verb ? [verb.cell] : free).flatMap(from => (delay ? [delay.cell] : free).map(to => ({ from, to })))
+    .find(({ from, to }) => from !== to && Math.abs(from % 5 - to % 5) <= 1 && Math.abs(Math.floor(from / 5) - Math.floor(to / 5)) <= 1);
+  if (!pair) return byHand;
+  /** @param {string} type @param {number} cell @param {number} mix */
+  const add = (type, cell, mix) => { const slot = inserts.findIndex(x => !x || x.type === 'OFF'); inserts[slot < 0 ? inserts.length : slot] = { ...M.insert({ type, cell }), mix }; };
+  if (!verb) { add('VERBLAB', pair.from, 28); joins.push({ from: -1, to: pair.from, kind: 'all', level: 100, split: 50 }); }
+  if (!delay) add('DELAYLAB', pair.to, 22);
+  joins.push({ ...pair, kind: 'all', level: 100, split: 50 });
+  if (M.gridError({ inserts, joins })) return byHand;
+  const { why } = gridEdit(c, { g: -1, data: { inserts, joins } }, 'load');
+  return why ? { why } : { data: { inserts, joins } };
+}
 C.defs('mix', [
+  { id:'mix.space', args:{}, writes:['mix'], label:'REVERB AND DELAY ON THE MIX', short:'SPACE', icon:'fx:VERBLAB', words:['reverb','delay','finish','master'],
+    tip:'Put Verb Lab and then Delay Lab at the end of the final mix. The effects that are there stay where they are',
+    when:c=>!spaceOf(c).why, whyNot:c=>spaceOf(c).why || '', gen:()=>({}), on:c=>!!spaceOf(c).there,
+    run:c=>{ const { data } = spaceOf(c); return data ? gridEdit(c, { g:-1, data }, 'load').ops : []; } },
   { id:'grid.put', ...gridCommand('put'), label:'PLACE AN EFFECT',
     writes:['tracks','buses','mix','micro'],
     words:['add','effect','place','insert'],
@@ -1089,9 +1117,7 @@ C.hints('mix', c => {
   }
   const mixIns = (s.mix?.inserts || []).filter(x => x && x.type !== 'OFF');
   if (!mixIns.length) {
-    const v = M.insert({ type: 'VERBLAB', cell: 0 }), d = M.insert({ type: 'DELAYLAB', cell: 1 });
-    v.mix = 28; d.mix = 22;
-    l.push({ command: 'grid.load', args: { g: -1, data: { inserts: [v, d], joins: [{ from: -1, to: 0, kind: 'all', level: 100, split: 50 }, { from: 0, to: 1, kind: 'all', level: 100, split: 50 }] } }, why: 'Finish the final mix by routing Main Mix through Reverb and then Delay.' });
+    l.push({ command: 'mix.space', args: {}, why: 'Finish the final mix by routing Main Mix through Reverb and then Delay.' });
   }
   return l;
 });

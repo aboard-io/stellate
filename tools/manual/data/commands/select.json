@@ -639,6 +639,19 @@
    "args": {
     "heardAt": "Position of the repeated passage you heard."
    }
+  },
+  "sel.shade": {
+   "about": "Changes the velocities from the first selected note to the last. RISING is a crescendo and FALLING a diminuendo. SWELL gets louder and then softer. EVEN gives every note the average.",
+   "args": {
+    "shape": "RISING, FALLING, SWELL or EVEN.",
+    "from": "Velocity at the start, 1 to 127.",
+    "to": "Velocity at the end, or at the top of a swell, 1 to 127."
+   },
+   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 2], [4, \"E4\", 2], [8, \"G4\", 2]]\nsel.all\nsel.shade shape=\"RISING\"",
+   "see": [
+    "sel.louder",
+    "sel.velocity"
+   ]
   }
  }
 }

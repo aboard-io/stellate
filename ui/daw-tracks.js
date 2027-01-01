@@ -42,11 +42,8 @@ function peak(at) {
 
 /** what can be recorded on: the notes that are played, or a microphone @param {Track} tr */
 const records = tr => !tr.free && !tr.freeze;
-/** one track is recorded on at a time @param {number} t @param {boolean} [on] @param {(id: string, args: { t: number; value: boolean }, o?: { merge?: string }) => unknown} [run] */
-function arm(t, on = !S().tracks[t]?.arm, run = C.exec) {
-  const one = { merge:'arm+'+performance.now() };
-  S().tracks.forEach((tr, i) => { if (!!tr.arm !== (i === t && on)) run('io.track.arm', { t: i, value: i === t && on }, one); });
-}
+/** one track is recorded on at a time @param {number} t */
+const arm = t => C.exec('io.track.arm', { t, only: true });
 W.S88DawTracks = g => {
 W.S88DawTracks.played = g.X.played;
 const { U, nice, color, tint, act, edit, paint } = g, hand = W.S88DawHands(g);

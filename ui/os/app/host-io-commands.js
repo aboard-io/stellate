@@ -3,7 +3,7 @@
 // Pure core module (no DOM). Registered in ui/os/packages.json under "app".
 (function () {
 'use strict';
-const C = window.S88C, O = window.S88Ops;
+const C = window.S88C, O = window.S88Ops, M = window.S88, Host = window.S88Host;
 const MAX_CH = 32, MAX_BUSES = 16, MONITORS = ['OFF', 'AUTO', 'IN'];
 
 const defaultIo = () => ({
@@ -260,17 +260,18 @@ const pluginAt = (tr, a) => plugins(tr).find(p => p.slot === a.slot &&
 C.defs('global', [
   {
     id: 'io.track.arm',
-    args: { t: 'int', value: 'bool|int?' },
+    args: { t: 'int', value: 'bool|int?', only: 'bool?' },
     label: 'ARM TRACK',
     short: 'ARM',
     noIcon: 'a toggle',
-    tip: 'Arm or disarm a track for multi-track recording',
+    tip: 'Arm or disarm a track for recording. With only, no other track stays armed',
     when: (c, a) => trackOk(c.s, a.t),
     on: (c, a) => !!c.s.tracks[a.t]?.arm,
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length) }),
     run: (c, a) => {
       const next = a.value == null ? (c.s.tracks[a.t]?.arm ? 0 : 1) : (a.value ? 1 : 0);
-      return [O.set(['tracks', a.t, 'arm'], next)];
+      const rest = a.only ? c.s.tracks.flatMap((tr, t) => t !== a.t && tr.arm ? [O.set(['tracks', t, 'arm'], 0)] : []) : [];
+      return [...rest, O.set(['tracks', a.t, 'arm'], next)];
     },
   },
   {
@@ -429,6 +430,23 @@ C.defs('global', [
         });
       });
       return ops;
+    },
+  },
+  {
+    id: 'io.hwInsert.ping',
+    args: { sendBus: 'int?', returnBus: 'int?' },
+    writes: ['io', 'tracks', 'buses', 'mix'],
+    label: 'MEASURE OUTSIDE GEAR',
+    short: 'MEASURE',
+    noIcon: 'a button',
+    tip: 'Send a click out to the gear and back, and keep how late it comes. Without the two buses, those of the song',
+    gen: () => ({}),
+    run: async (c, a) => {
+      const io = ioOf(c.s), sendBus = a.sendBus ?? (io.hwInsert.sendBus >= 0 ? io.hwInsert.sendBus : Math.min(1, io.outputBuses.length - 1));
+      const returnBus = a.returnBus ?? Math.max(0, io.hwInsert.returnBus);
+      const heard = await M.io.pingHardware?.(sendBus, returnBus) || { ok: false }, samples = Math.max(0, Math.round(Number(heard.latencySamples || 0))), measured = !heard.simulated;
+      if (heard.ok === false) { Host.say(heard.error || 'No click came back'); return false; }
+      return C.exec('io.hwInsert.set', { sendBus, returnBus, latencySamples: samples, calibrated: measured }) === false ? false : { samples, measured };
     },
   },
   {

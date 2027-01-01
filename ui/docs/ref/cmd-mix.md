@@ -46,6 +46,7 @@ Table: Commands on this page
 | [`mix.reset`](#mix-reset) | Puts every setting of the Main strip back as it came: the EQ flat and the level 85. |
 | [`mix.smart`](#mix-smart) | Sets the level, EQ and dynamics of every track from its notes and its job in the song. |
 | [`mix.smartUndo`](#mix-smartundo) | Puts back the mix from before `mix.smart`. |
+| [`mix.space`](#mix-space) | Adds Verb Lab and then Delay Lab to the end of the final mix. |
 | [`mix.summing`](#mix-summing) | Turns the console summing on or off: the tracks are added together as an old desk adds them, with a little color. |
 | [`mix.summingDrive`](#mix-summingdrive) | Sets how hard the tracks drive the desk they are added together in. |
 | [`mix.tape`](#mix-tape) | Sets how much tape saturation the Main strip adds. |
@@ -870,6 +871,25 @@ song.mix.gain: was 3.5, now 0
 ```
 
 See also: [`mix.smart`](cmd-mix.md#mix-smart).
+
+## mix.space
+
+```text
+mix.space
+```
+
+Adds Verb Lab and then Delay Lab to the end of the final mix. Effects already there stay in place. If both are there and joined, nothing changes.
+
+```spl alone
+mix.space
+```
+
+```result
+song.mix.inserts: added a list of 2
+song.mix.joins: added a list of 2
+```
+
+See also: [`grid.load`](cmd-insert.md#grid-load), [`grid.put`](cmd-insert.md#grid-put).
 
 ## mix.summing
 

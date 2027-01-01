@@ -47,6 +47,17 @@ const KS = (/** @type {Song} */ s) => /** @type {{ key: number, scale: string }}
 // a note's length (the schema fills it in)
 const NL = (/** @type {Note} */ n) => /** @type {number} */ (n.l);
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
+const barsOf = (/** @type {CommandCtx} */ c) => Math.max(1, Math.ceil(c.pat.len / A.arrangeParts.stepsPerBar(c.tr.div)));
+/** @type {CommandSpec} */ const keepBar = { id: 'pattern.keepBar', args: { bar: 'int' }, writes: ['tracks.*.patterns'], label: 'ONE BAR GOING ROUND', icon: 'noteRepeat', tip: 'Keep one bar of the pattern, counted from 0, and let it go round',
+    when: (c, a) => barsOf(c) > 1 && a.bar >= 0 && a.bar < barsOf(c), whyNot: c => barsOf(c) > 1 ? 'This pattern has ' + barsOf(c) + ' bars. The first is 0' : 'This pattern is one bar long', gen: (c, r) => barsOf(c) > 1 ? { bar: rnd(r, barsOf(c)) } : null, needs: () => ['pattern.double', {}],
+    run: (c, a) => {
+      const len = A.arrangeParts.stepsPerBar(c.tr.div), from = a.bar * len, p = O.clone(c.pat);
+      delete p.shaped;
+      const notes = p.notes.filter(n => n.s >= from && n.s < from + len).map(n => ({ ...n, s: n.s - from, l: Math.min(NL(n), from + len - n.s) }));
+      Host.say(window.S88L10n.t('writing-bar-goes-round', { value: a.bar + 1 }));
+      return A.selectAfterEdit(c, [O.set(['tracks', c.t, 'patterns', c.p], { ...p, len, notes, subs: [] })], []);
+    } };
+C.defs('notes', [keepBar]);
 // ======================================================================= the selection
 const selKey = (/** @type {CommandCtx} */ c) => c.t + ':' + c.p;
 /** @type {(c?: CommandCtx) => number[]} */

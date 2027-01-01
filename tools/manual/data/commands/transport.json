@@ -625,6 +625,17 @@
   "follow.written": {
    "about": "Tracks whose notes play the chords already are not moved by them again",
    "why": "Use a score with written harmony on tracks that also follow chords."
+  },
+  "transport.quant": {
+   "about": "Sets how far a recorded note moves onto the steps. It applies to what you record next, not to notes already written.",
+   "args": {
+    "value": "0 keeps the timing you played. 100 puts each note on a step."
+   },
+   "example": "transport.quant value=50",
+   "see": [
+    "transport.rec",
+    "sel.quantize"
+   ]
   }
  }
 }

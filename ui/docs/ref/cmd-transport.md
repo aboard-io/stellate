@@ -68,6 +68,7 @@ Table: Commands on this page
 | [`transport.loopOff`](#transport-loopoff) | Lets the song go on past the loop of bars. |
 | [`transport.metro`](#transport-metro) | Turns the metronome on or off. |
 | [`transport.play`](#transport-play) | Plays the song from the chosen section, or stops it if it is playing. |
+| [`transport.quant`](#transport-quant) | Sets how far a recorded note moves onto the steps. |
 | [`transport.rec`](#transport-rec) | Turns recording on or off. |
 | [`transport.stop`](#transport-stop) | Stops the music and ends every note. |
 | [`transport.toggle`](#transport-toggle) | Stops the music if it plays. |
@@ -1173,6 +1174,28 @@ transport.stop
 The song does not change.
 
 See also: [`transport.toggle`](cmd-transport.md#transport-toggle), [`transport.loop`](cmd-transport.md#transport-loop), [`section.launch`](cmd-arrange.md#section-launch).
+
+## transport.quant
+
+```text
+transport.quant value=NUMBER
+```
+
+Sets how far a recorded note moves onto the steps. It applies to what you record next, not to notes already written.
+
+Table: Arguments of transport.quant
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes |  |  | 0 keeps the timing you played. 100 puts each note on a step. |
+
+```spl alone
+transport.quant value=50
+```
+
+The song does not change.
+
+See also: [`transport.rec`](cmd-transport.md#transport-rec), [`sel.quantize`](cmd-select.md#sel-quantize).
 
 ## transport.rec
 
