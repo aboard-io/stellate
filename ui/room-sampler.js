@@ -174,7 +174,7 @@ if (window.S88Rooms) window.S88Rooms.made.sampler=(el,rawG)=>{
     if (!playing) return;
     if (playing.timer !== null) clearTimeout(playing.timer);
     if (playing.solo) M.call('noteOff',playing.track,playing.key);
-    else M.noteOff(playing.track,playing.key);
+    else C.exec('keys.hear',{t:playing.track,notes:[playing.key],on:false});
     playing=null;
     if (hearButton) hearButton.textContent=msg('sampler-hear');
   }
@@ -183,7 +183,7 @@ if (window.S88Rooms) window.S88Rooms.made.sampler=(el,rawG)=>{
     stop();
     M.start(); M.flush?.();
     const track=t();
-    if (i==null) M.noteOn(track,key,vel);
+    if (i==null) C.exec('keys.hear',{t:track,notes:[key],vel,on:true});
     else M.call('noteOn',track,key,vel,i);
     playing={track,key,solo:i!=null,timer:held?null:setTimeout(stop,2500)};
     if (i!=null && hearButton) hearButton.textContent=msg('sampler-stop-region');

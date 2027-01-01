@@ -226,6 +226,7 @@ C.defs('audio', [
   { id: 'audio.record', needs: c => isAudio(c) ? null : ['track.mode', { v: 3 }], args: { from: 'num?', to: 'num?', count: 'int?' }, label: 'RECORD', short: 'RECORD', icon: 'rec', when: c => isAudio(c) && !(M.audioRec && M.audioRec.state > 0), whyNot: 'Make this an AUDIO track first',
     tip: () => 'Count in ' + st().count + ' bar' + (st().count === 1 ? '' : 's') + ', then record from bar ' + st().in + (st().out ? ' to bar ' + st().out : ' until STOP'), gen: () => ({}),
     run: async (c, a) => {
+      M.transport.mode = 'SONG'; // (a recording goes along the song, not into the part that goes round)
       const record = () => M.audioRecord(c.t, a.from ?? st().in - 1, a.from != null ? a.to ?? -1 : st().out ? st().out - 1 : -1, a.count ?? st().count);
       const ok = await M.mic.start('take', record, c.t);
       if (ok === 'cancelled') return false;

@@ -329,10 +329,10 @@ See also: [`jam.sync`](cmd-transport.md#jam-sync), [`transport.toggle`](cmd-tran
 ## keys.hear
 
 ```text
-keys.hear notes=LIST [track=WHOLE] [length=NUMBER] [velocity=WHOLE]
+keys.hear notes=LIST [track=WHOLE] [length=NUMBER] [velocity=WHOLE] [on=TRUE]
 ```
 
-Plays some notes together on a track for a moment: a chord to try, or a note that was drawn a moment ago.
+Plays some notes together on a track for a moment: a chord to try, or a note that was drawn a moment ago. It can also hold them until you let them go.
 
 Table: Arguments of keys.hear
 
@@ -342,6 +342,7 @@ Table: Arguments of keys.hear
 | `track` | whole number | No |  |  | The track. Without it, the selected track. |
 | `length` | number | No | 1 or more |  | How long they sound, in milliseconds. The default is 260. |
 | `velocity` | whole number | No | 1 to 127 |  | How hard, 1 to 127. The default is 100. |
+| `on` | true or false | No |  |  | On holds the notes. Off lets them go. Left out, they sound for the length given. |
 
 Errors: `keys.hear REFUSED` when there are no notes or the track does not exist.
 

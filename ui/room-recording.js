@@ -88,7 +88,7 @@ async function room(el, g) {
     if (g.playing()) C.exec('transport.stop'); takes.quiet();
     const temporary = P.input === 'off';
     if (temporary && !await input('any')) return;
-    rec = { t: P.t, from, to, clips: clips().length, on: false, waited: 0, late: 0, prev: -1, armed: false }; M.transport.mode = 'SONG';
+    rec = { t: P.t, from, to, clips: clips().length, on: false, waited: 0, late: 0, prev: -1, armed: false };
     const taking = C.exec('audio.record', { from, count: P.count }, { at: { track: P.t } });
     // The take now owns input. Keep showing its source and meter while it runs.
     if (temporary) M.mic.leave();

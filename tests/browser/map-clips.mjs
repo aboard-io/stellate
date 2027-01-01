@@ -5,10 +5,16 @@ import { readFileSync } from 'node:fs';
 import { chromium, home } from './site.mjs';
 
 const song = readFileSync(new URL('../../ui/songs/band-river-road.json', import.meta.url), 'utf8');
-for (const [way, args] of [['canvas', ['--disable-3d-apis']], ['webgl', ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']]]) {
+for (const [way, args] of [['canvas', []], ['webgl', ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']]]) {
   const browser = await chromium.launch({ args });
   try {
-    const p = await browser.newPage({ viewport: { width: 1440, height: 900 } }), errors = [];
+    const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    /** @type {string[]} */ const errors = [];
+    // (a browser that has no WebGL to give, whatever this machine has)
+    if (way === 'canvas') await p.addInitScript(() => {
+      const get = HTMLCanvasElement.prototype.getContext;
+      Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', { value: /** @this {HTMLCanvasElement} @param {string} kind @param {...unknown} rest */ function (kind, ...rest) { return /^webgl/.test(kind) ? null : Reflect.apply(get, this, [kind, ...rest]); } });
+    });
     p.on('pageerror', e => errors.push(String(e.stack).slice(0, 300)));
     await p.goto(home('#map'));
     await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
@@ -21,7 +27,7 @@ for (const [way, args] of [['canvas', ['--disable-3d-apis']], ['webgl', ['--use-
       && window.S88.song.tracks.every((_, t) => window.map().scene.shown.some(q => q.id === `t${t}.notes`)), null, { timeout: 60000 });
     assert.equal(await p.evaluate(() => !!document.querySelector('.za-map canvas').getContext('2d')), way === 'canvas', way);
     let steps = 0;
-    for (const notches of [0, 3, 2, 3, 'cut']) {
+    for (const notches of [0, 3, 2, 2, 'cut']) {
       // (at the last distance one is cut short, one is cut in two with a hole, and one is moved inside its part)
       const holes = notches !== 'cut' ? [] : await p.evaluate(() => {
         const { hand } = window.S88Surface.page.g.TR, out = [], C = window.S88C;

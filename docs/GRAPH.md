@@ -190,6 +190,8 @@ Then run:
 
 `node tools/graph_check.mjs` lists every place that writes the song without a command. `--loose` lists those that run one but do not say which.
 
+`--acts` lists what a page does to the machine by itself: a note sounded, the transport moved, a file kept, a list of changes it worked out. `tools/graph_acts.json` says how many each file still has. When you make one a command, run it again with `--write`.
+
 `tests/graph.test.mjs` fails when a file has more of the first than `tools/graph_exceptions.json` allows. Each file there has a reason. The list may only get shorter. The check reads the source for the known ways to write a song, so it can miss a new one.
 
 ## Composing toward a goal

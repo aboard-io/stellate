@@ -819,6 +819,9 @@ interface S88MachineBuilderPageInstance {
 interface S88MusicLabelsApi {
   sentence(t: string): string;
   noteName(pc: number, withOct?: boolean, tr?: unknown): string;
+  NOTE_SYSTEMS: string[];
+  noteSystem(): string;
+  setNoteSystem(names: string): string;
 }
 
 interface S88ControlsCubeEl extends HTMLElement {

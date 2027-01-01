@@ -1132,6 +1132,8 @@
 "keys.octUp": "Play > Keys > Octave up",
 "keys.note": "Play > Keys > Play a note",
 "keys.hear": "Play > Keys > Hear notes",
+"app.language": "Page > Language > Language",
+"app.noteNames": "Page > Language > Note names",
 "audio.input": "Keyboards > Microphone",
 "keys.play": "Play > Keys > Play a key",
 "preset.load": "Track > Sound > Presets > Load",

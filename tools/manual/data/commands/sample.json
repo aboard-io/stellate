@@ -25,7 +25,8 @@
     "group": "The name of the instrument, such as `\"CELLO\"`. Without it, the chosen one.",
     "t": "The track, from 0. Without it, the selected one.",
     "pad": "The pad of a drum track, from 0. Without it, the selected one.",
-    "op": "The operator, from 0. Without it, the selected one."
+    "op": "The operator, from 0. Without it, the selected one.",
+    "alone": "Turns the other layers of the sound off."
    },
    "example": "track.select track=2\nsample.use group=\"CELLO\"",
    "see": [

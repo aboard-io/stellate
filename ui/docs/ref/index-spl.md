@@ -92,6 +92,8 @@ This index lists every function, library function, command and block word of SPL
 - [any](functions.md#any), Built-in functions
 - [app_def](lib-app.md#app-def), The app library
 - [app_meta](lib-app.md#app-meta), The app library
+- [app.language](cmd-view.md#app-language), View and page commands
+- [app.noteNames](cmd-view.md#app-notenames), View and page commands
 - [apply_lanes_pattern](lib-transform-lanes.md#apply-lanes-pattern), The transform-lanes library
 - [apply_mood](lib-sticky.md#apply-mood), The sticky library
 - [arp](lib-songs.md#arp), The songs library

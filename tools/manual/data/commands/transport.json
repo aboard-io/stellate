@@ -555,12 +555,13 @@
    ]
   },
   "keys.hear": {
-   "about": "Plays some notes together on a track for a moment: a chord to try, or a note that was drawn a moment ago.",
+   "about": "Plays some notes together on a track for a moment: a chord to try, or a note that was drawn a moment ago. It can also hold them until you let them go.",
    "args": {
     "notes": "The notes, as MIDI numbers: 60 is middle C.",
     "ms": "How long they sound, in milliseconds. The default is 260.",
     "vel": "How hard, 1 to 127. The default is 100.",
-    "t": "The track. Without it, the selected track."
+    "t": "The track. Without it, the selected track.",
+    "on": "On holds the notes. Off lets them go. Left out, they sound for the length given."
    },
    "ranges": {
     "ms": "1 or more",

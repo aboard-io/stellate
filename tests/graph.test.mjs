@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { loadList } from '../tools/os_files.mjs';
-import { writes } from '../tools/graph_check.mjs';
+import { ACTS, writes } from '../tools/graph_check.mjs';
 import { boot } from './headless.js';
 const at = (/** @type {string} */ f) => new URL('../' + f, import.meta.url), json = (/** @type {string} */ f) => JSON.parse(readFileSync(at(f), 'utf8'));
 const H = boot(); await H.ready;
@@ -21,6 +21,15 @@ const ok = (/** @type {string} */ s) => console.log('ok   ' + s);
   assert.deepEqual(old, [], 'tools/graph_exceptions.json allows more than there is: lower it');
   for (const [f, x] of Object.entries(allowed)) assert.ok(x.why && x.why.length > 20, f + ' says why');
   ok('no page writes the song without a command, but ' + Object.values(allowed).reduce((n, x) => n + x.writes, 0) + ' places in ' + Object.keys(allowed).length + ' files that say why');
+}
+{ // what the pages still do to the machine without a command: it may only get less
+  /** @type {Record<string, number>} */ const allowed = json('tools/graph_acts.json');
+  /** @type {Record<string, ReturnType<typeof writes>>} */ const found = {}; for (const w of writes(ACTS)) (found[w.file] ??= []).push(w);
+  const over = Object.entries(found).filter(([f, l]) => l.length > (allowed[f] || 0)).map(([f, l]) => f + ' (' + (allowed[f] || 0) + ' allowed): ' + l.map(w => 'line ' + w.line + ' ' + w.kind).join(', '));
+  assert.deepEqual(over, [], 'a page sounds, plays, saves or works out a change by itself: give it a command in ui/os/app');
+  const less = Object.entries(allowed).filter(([f, n]) => (found[f] || []).length < n).map(([f]) => f);
+  assert.deepEqual(less, [], 'there is less than tools/graph_acts.json allows: node tools/graph_check.mjs --acts --write');
+  ok('the pages do ' + Object.values(found).flat().length + ' things to the machine without a command, in ' + Object.keys(found).length + ' files, and no more');
 }
 { // read whole, with no screen
   const g = C.graph(), TYPES = /^(int|num|bool|str|fn|obj|list|null|any)(\|(int|num|bool|str|fn|obj|list|null|any))*$/, bad = [];

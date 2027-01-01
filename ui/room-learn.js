@@ -17,7 +17,7 @@ const tidy = s => WAS.reduce((t, [a, b]) => t.replace(a, b), String(s || '')).re
 /** what a lesson may ask of the page: notes on the song's own sounds, and its notes put in the open part */
 function hostOf(g) {
   const song = () => M.song, mel = (n = 0) => { const l = song().tracks.map((t, i) => (t.mode !== 3 && t.mode !== 4 ? i : -1)).filter(i => i >= 0); return l.length ? l[(Math.max(0, l.indexOf(g.U.t)) + n) % l.length] : 0; }, drums = () => song().tracks.findIndex(t => t.mode === 3);
-  const note = (t, n, ms = 360, v = 100) => { if (t < 0) return; M.start(); M.noteOn(t, n, clamp(Math.round(v), 16, 127)); setTimeout(() => M.noteOff(t, n), ms); };
+  const note = (t, n, ms = 360, v = 100) => { if (t >= 0) window.S88C.exec('keys.hear', { t, notes: [n], ms, vel: clamp(Math.round(v), 16, 127) }); };
   /** the sound that chords are for: the one in front if it is not a bass, or the first by its name */
   const keys = () => {
     const l = song().tracks, fits = tr => tr && tr.mode < 3 && !/bass/i.test(tr.name), named = l.findIndex(tr => fits(tr) && /key|chord|piano|organ|pad/i.test(tr.name));

@@ -2,7 +2,8 @@
 (function () {
 'use strict';
 const words = window.S88L10n.t;
-const Host = window.S88Host;
+const Host = window.S88Host, tongue = window.S88L10n, noteWords = window.S88MusicLabels;
+const LANGS = Object.keys(tongue.languages ?? {}), NAMINGS = noteWords?.NOTE_SYSTEMS ?? [];
 const M = window.S88;
 const D = window.S88D;
 const L = window.S88L;
@@ -262,7 +263,14 @@ C.defs('global', [
   // key pressed while a zone LEARNs sets its end. own: the track's own key (NOTES' keys, to hear a row), no zones
   { id: 'keys.note', args: { key: 'str?', n: 'int', on: 'bool?', tap: 'bool?' }, label: 'PLAY A NOTE', icon: 'piano', keys: QW.split(''), keyArgs: (c, key) => ({ n: 60 + U.oct * 12 + QW.indexOf(key), on: true, key }), tip: 'Play notes on the selected track', gen: (c, r) => ({ n: 48 + Math.floor(r() * 24), tap: true }),
     run: (c, a) => { if (M.start) M.start(); if (a.on || a.tap) { if (U.zones.learn) A.zoneLearn(a.n); keyDown(c.t, a.n, 100); U.sample.last = a.n; } if (a.tap || a.on === false) keyUp(c.t, a.n); if (a.key && a.on) U.keys.typed[a.key] = a.n; } },
-  { id: 'keys.hear', args: { notes: 'list', t: 'int?', ms: 'num?', vel: 'int?' }, label: 'HEAR NOTES', icon: 'speaker', tip: 'Play some notes together on a track for a moment: a chord to try, a note just drawn', when: (c, a) => Array.isArray(a.notes) && a.notes.length > 0 && !!c.s.tracks[a.t == null ? c.t : a.t], whyNot: 'Give it notes, and a track there is', gen: () => ({ notes: [60, 64, 67], ms: 200 }), run: (c, a) => { hear(a.t == null ? c.t : a.t, a.notes, a.ms || 260, a.vel || 100); } },
+  { id: 'keys.hear', args: { notes: 'list', t: 'int?', ms: 'num?', vel: 'int?', on: 'bool?' }, label: 'HEAR NOTES', icon: 'speaker', tip: 'Play some notes together on a track for a moment: a chord to try, a note just drawn. With on they are held, and with on off they are let go', when: (c, a) => Array.isArray(a.notes) && a.notes.length > 0 && !!c.s.tracks[a.t == null ? c.t : a.t], whyNot: 'Give it notes, and a track there is', gen: () => ({ notes: [60, 64, 67], ms: 200 }), run: (c, a) => {
+      const t = a.t ?? c.t;
+      if (a.on == null) return void hear(t, a.notes, a.ms || 260, a.vel || 100);
+      if (a.on) M.start?.();
+      for (const n of a.notes) if (a.on) M.noteOn?.(t, n, a.vel || 100); else M.noteOff?.(t, n);
+    } },
+  { id: 'app.language', args: { lang: 'str' }, label: 'LANGUAGE', icon: 'text', words: ['translate', 'locale'], tip: 'The language the app speaks, by its code: en, es, ar', get: () => tongue.lang?.() ?? 'en', when: (_c, a) => LANGS.includes(String(a.lang)), whyNot: () => 'The languages are ' + LANGS.join(', '), gen: () => ({ lang: tongue.lang?.() ?? 'en' }), run: (_c, a) => { tongue.setLang?.(a.lang); } },
+  { id: 'app.noteNames', args: { names: 'str' }, label: 'NOTE NAMES', icon: 'notes', words: ['solfege', 'do re mi', 'german'], tip: 'How notes are named: cde, solfege or german', get: () => noteWords?.noteSystem() ?? 'cde', when: (_c, a) => NAMINGS.includes(String(a.names)), whyNot: () => 'The names are ' + NAMINGS.join(', '), gen: () => ({ names: noteWords?.noteSystem() ?? 'cde' }), run: (_c, a) => { noteWords?.setNoteSystem(a.names); } },
   { id: 'audio.input', args: { on: 'bool' }, label: 'MICROPHONE', icon: 'mic', tip: 'Let the microphone, or what is plugged in, into the machine', gen: () => ({ on: false }), run: (c, a) => { if (a.on && M.start) M.start(); return M.mic.manual(!!a.on).then(ok => { if (a.on && !ok) Host.say('No microphone. Allow it, then try again'); return !a.on || !!ok; }); } },
   { id: 'keys.play', args: { n: 'int', on: 'bool?', tap: 'bool?', vel: 'int?', own: 'bool?' }, label: 'PLAY A KEY', icon: 'piano', tip: 'Play the note. Lower on the key is louder', gen: (c, r) => ({ n: 36 + Math.floor(r() * 48), vel: 100, tap: true }),
     run: (c, a) => { if (M.start) M.start(); if (a.on || a.tap) { if (!a.own && U.zones.learn) A.zoneLearn(a.n); if (a.own) M.liveNoteOn(c.t, a.n, a.vel || 100); else keyDown(c.t, a.n, a.vel || 100); U.sample.last = a.n; } if (a.tap || a.on === false) { if (a.own) M.liveNoteOff(c.t, a.n); else keyUp(c.t, a.n); } } },

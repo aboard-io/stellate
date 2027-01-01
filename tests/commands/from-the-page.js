@@ -3,22 +3,23 @@
 'use strict';
 /** @typedef {{ s: number, n: number, l: number, v: number }} Note
  * @typedef {{ len: number, name: string, notes: Note[], spans?: { name: string }[] }} Pattern
- * @typedef {{ mode: number, free?: unknown, arm?: number, patterns: Pattern[], clips: { name: string, at: number }[] }} Track
+ * @typedef {{ mode: number, free?: unknown, arm?: number, patterns: Pattern[], patch: { ops?: { type: string }[] }, clips: { name: string, at: number }[] }} Track
  * @typedef {{ name: string, tracks: Track[], mix: object, io: { hwInsert: object } }} Song
  * @typedef {{ inserts: { type: string, cell: number }[], joins: { from: number, to: number }[] }} Grid
- * @typedef {{ song: Song, transport: { quant?: number | undefined }, refusedSong?: string, io: { pingHardware: (send: number, back: number) => Promise<object> },
+ * @typedef {{ song: Song, transport: { quant?: number | undefined, mode: string }, mic: { start(...a: unknown[]): Promise<unknown> }, samples: ({ group?: string } | null)[], refusedSong?: string, io: { pingHardware: (send: number, back: number) => Promise<object> },
  *   note(n: object): Note, insert(o: object): object, gridOf(x: object): Grid }} Model
- * @typedef {{ M: Model, errors: string[] }} Harness
+ * @typedef {{ M: Model, errors: string[], calls: unknown[][], wait(ms: number): void }} Harness
  * @typedef {{ (ok: unknown, why?: string): void, strictEqual(a: unknown, b: unknown, why?: string): void, deepStrictEqual(a: unknown, b: unknown, why?: string): void, match(s: string, r: RegExp, why?: string): void }} Assert
  * @typedef {{ list: { p: number, span: number }[], from: number }} Cell
- * @typedef {{ S88C: { exec(id: string, args?: object): unknown, can(id: string, args: object): boolean, whyNot(id: string, args: object): string },
+ * @typedef {{ S88C: { exec(id: string, args?: object, o?: object): unknown, can(id: string, args: object): boolean, whyNot(id: string, args: object): string },
  *   S88App: { patternIndex(t: number): number }, S88Doc: { history: unknown[] }, S88L: { api(name: string): Promise<{ name: string }[]> },
  *   S88Cells: { of(s: Song, t: number): Cell[], at(s: Song, t: number, bar: number): Cell, steps(tr?: Track): number },
- *   S88SongPack: { decodeSongHash(hash: string): Promise<Song> } }} Page */
+ *   S88SongPack: { decodeSongHash(hash: string): Promise<Song> }, S88L10n: { lang(): string, setLang(code: string): void },
+ *   S88MusicLabels: { noteSystem(): string, setNoteSystem(names: string): void } }} Page */
 module.exports = (/** @type {Harness} */ H, /** @type {Assert} */ assert) => {
   const W = require('../command-walk')(H), { M } = H;
   const of = (/** @type {string} */ name) => Reflect.get(globalThis, name);
-  /** @type {Page} */ const page = Object.assign({}, { S88C: of('S88C'), S88App: of('S88App'), S88Doc: of('S88Doc'), S88L: of('S88L'), S88Cells: of('S88Cells'), S88SongPack: of('S88SongPack') });
+  /** @type {Page} */ const page = Object.assign({}, { S88C: of('S88C'), S88App: of('S88App'), S88Doc: of('S88Doc'), S88L: of('S88L'), S88Cells: of('S88Cells'), S88SongPack: of('S88SongPack'), S88L10n: of('S88L10n'), S88MusicLabels: of('S88MusicLabels') });
   const { S88C: C, S88App: A, S88Doc: D, S88L: L, S88Cells: K } = page;
   const song = () => W.start(W.SONGS.wired?.());
   /** one step to take back, and no more @param {() => void} f */
@@ -102,6 +103,31 @@ module.exports = (/** @type {Harness} */ H, /** @type {Assert} */ assert) => {
     async 'page: a song is an address, and the address is the song'() {
       song(); const url = String(await C.exec('song.link')); assert.match(url, /#s=1/);
       assert.strictEqual((await page.S88SongPack.decodeSongHash(url.slice(url.indexOf('#')))).tracks.length, M.song.tracks.length);
+    },
+    'page: notes sound for a moment, or until they are let go'() {
+      song(); const from = H.calls.length, notes = () => H.calls.slice(from).filter(c => /^note(On|Off)$/.test(String(c[0]))).map(c => c.slice(0, 3));
+      C.exec('keys.hear', { t: 1, notes: [60, 64], on: true }); assert.deepStrictEqual(notes(), [['noteOn', 1, 60], ['noteOn', 1, 64]]);
+      H.wait(5000); assert.strictEqual(notes().length, 2, 'held');
+      C.exec('keys.hear', { t: 1, notes: [60, 64], on: false }); assert.deepStrictEqual(notes().slice(2), [['noteOff', 1, 60], ['noteOff', 1, 64]]);
+    },
+    'page: a recording is made along the song, not in the part that goes round'() {
+      const t = recording(), was = M.transport.mode, mic = M.mic.start; M.transport.mode = 'PATTERN'; M.mic.start = async () => 'cancelled';
+      try { C.exec('audio.record', { from: 0 }, { at: { track: t } }); assert.strictEqual(M.transport.mode, 'SONG'); } finally { M.transport.mode = was; M.mic.start = mic; }
+    },
+    'page: a recording is the whole of a sound, or one layer of it'() {
+      song(); const t = M.song.tracks.findIndex(x => x.mode < 3 && !x.free), group = M.samples.find(x => x?.group)?.group;
+      const on = () => (M.song.tracks[t]?.patch.ops || []).filter(o => o.type !== 'OFF').length;
+      oneStep(() => assert(C.exec('sample.use', { group, t })));
+      const ops = M.song.tracks[t]?.patch.ops || [];
+      C.exec('song.edit', { ops: [{ op: 'set', path: ['tracks', t, 'patch', 'ops'], value: ops.map((o, k) => k === 1 ? { ...ops[0] } : o) }], label: 'A LAYER' }); assert(on() > 1);
+      oneStep(() => assert(C.exec('sample.use', { group, t, alone: true }))); assert.strictEqual(on(), 1);
+    },
+    'page: the language, and the names of the notes'() {
+      const { lang, setLang } = page.S88L10n, words = page.S88MusicLabels, was = lang(), names = words.noteSystem();
+      try {
+        C.exec('app.language', { lang: 'ar' }); assert.strictEqual(lang(), 'ar'); assert.match(C.whyNot('app.language', { lang: 'xx' }), /en/);
+        C.exec('app.noteNames', { names: 'solfege' }); assert.strictEqual(words.noteSystem(), 'solfege'); assert.match(C.whyNot('app.noteNames', { names: 'xx' }), /cde/);
+      } finally { setLang(was); words.setNoteSystem(names); }
     },
   };
 };

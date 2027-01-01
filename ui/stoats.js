@@ -278,7 +278,7 @@ function mount(el, host) {
     extra.add(q.pad); const had = !!q.cells[s]; mineNow = true; try { if (C.exec('stoats.put', args) === false) return false; } finally { mineNow = false; }
     const now = St.view(M.song, spot.t, spot.p).lines.find(x => x.pad === q.pad), c = now.cells[s];
     if (level()) judged({ drum: DRUM[q.who], s, had, has: !!c && c.tile !== 'burrow' }); say(nameCell(now, s) + (level() ? '. ' + words.textContent : ''));
-    if (c && c.tile !== 'burrow' && !A.playing()) { const v = M.song.tracks[spot.t].patterns[spot.p].notes[now.notes[s]]?.v || 100; M.start?.(); M.liveNoteOn(spot.t, 36 + q.pad, v); setTimeout(() => M.liveNoteOff(spot.t, 36 + q.pad), 120); }
+    if (c && c.tile !== 'burrow' && !A.playing()) { const v = M.song.tracks[spot.t].patterns[spot.p].notes[now.notes[s]]?.v || 100; C.exec('keys.hear', { t: spot.t, notes: [36 + q.pad], ms: 120, vel: v }); }
     return true;
   }
   const press = (q, s, roll) => edit(q, s, change(G, St.game(), roll ? 'roll' : tool, q.cells[s] || null));

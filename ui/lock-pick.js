@@ -71,8 +71,7 @@ function rhythm(at,o) {
     const n=tr.mode===3?A.chalk.kick(tr):60, ms=15000/(s.bpm||120);
     for(const {at,weight} of R.beats(g,0,Math.min(64,Math.max(g.period,bar)),128)) {
       timers.push(setTimeout(()=>{
-        M.noteOn(t,n,Math.min(127,Math.round(90*weight)));
-        setTimeout(()=>M.noteOff(t,n),Math.min(90,ms*.7));
+        root.S88C.exec('keys.hear',{t,notes:[n],ms:Math.min(90,ms*.7),vel:Math.min(127,Math.round(90*weight))});
       },at*ms));
     }
   }

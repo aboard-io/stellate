@@ -87,18 +87,19 @@ function mount(el, host) {
   function hush() {
     clearTimeout(voice.off);
     voice.sample = voice.bend = null;
-    for (const n of voice.on) M.noteOff(voice.t, n);
+    if (voice.on.length) C.exec('keys.hear', { t: voice.t, notes: voice.on, on: false });
     voice.on = [];
   }
   function sounds(keys, v) {
     const t = T(), old = voice.on, was = voice.t;
-    for (const n of keys) if (was !== t || !old.includes(n)) M.noteOn(t, n, clamp(Math.round(v * (A.playing() ? .6 : 1)), 1, 127));
-    for (const n of old) if (was !== t || !keys.includes(n)) M.noteOff(was, n);
+    const more = keys.filter((/** @type {number} */ n) => was !== t || !old.includes(n)), gone = old.filter(n => was !== t || !keys.includes(n));
+    if (more.length) C.exec('keys.hear', { t, notes: more, on: true, vel: clamp(Math.round(v * (A.playing() ? .6 : 1)), 1, 127) });
+    if (gone.length) C.exec('keys.hear', { t: was, notes: gone, on: false });
     voice.t = t;
     voice.on = keys;
   }
   const keyOf = (c, x) => L.write(song(), { ...track(), follow: 'OFF' }, x, c);
-  function strike(pad, v) { const t = T(); M.noteOn(t, pad, Math.round(v * (A.playing() ? .6 : 1))); setTimeout(() => M.noteOff(t, pad), 140); }
+  function strike(pad, v) { C.exec('keys.hear', { t: T(), notes: [pad], ms: 140, vel: Math.round(v * (A.playing() ? .6 : 1)) }); }
   let struck = null;
   function audition(x, y, p, begins) {
     const s = song(), Q = K.paper(s, T()), k = Q.lock;
@@ -2132,9 +2133,7 @@ function mount(el, host) {
     if (pt < 0) return;
     try {
       const notes = root.S88Chords.spell(ch, s, 60).slice(0, 6);
-      M.start?.();
-      for (const n of notes) M.noteOn(pt, n, 76);
-      setTimeout(() => { for (const n of notes) M.noteOff(pt, n); }, 420);
+      C.exec('keys.hear', { t: pt, notes, ms: 420, vel: 76 });
     } catch { /* silent fallback */ }
   }
   function progMenu(anchor, pIdx = activeProgIdx()) {

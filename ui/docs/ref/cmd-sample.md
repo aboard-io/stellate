@@ -494,7 +494,7 @@ See also: [`sample.toKeys`](cmd-sample.md#sample-tokeys), [`sample.chop`](cmd-sa
 ## sample.use
 
 ```text
-sample.use [group=TEXT] [track=WHOLE] [pad=WHOLE] [operator=WHOLE]
+sample.use [group=TEXT] [track=WHOLE] [pad=WHOLE] [operator=WHOLE] [alone=TRUE]
 ```
 
 Puts an instrument on the selected operator, which becomes a SAMPLE operator, or on the selected pad.
@@ -507,6 +507,7 @@ Table: Arguments of sample.use
 | `track` | whole number | No |  |  | The track, from 0. Without it, the selected one. |
 | `pad` | whole number | No |  |  | The pad of a drum track, from 0. Without it, the selected one. |
 | `operator` | whole number | No |  |  | The operator, from 0. Without it, the selected one. |
+| `alone` | true or false | No |  |  | Turns the other layers of the sound off. |
 
 ```spl alone
 track.select track=2

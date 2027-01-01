@@ -94,7 +94,7 @@ L.playBuffer = (chs, rate) => {
   } catch (e) { return false; }
 };
 const audition = (/** @type {SampleGroup} */ g) => { const note = U.sample.last || 60, z = zoneFor(g, note); L.preview(z, note); };
-/** @param {SampleGroup | null | undefined} g @param {CommandArgs} [a] t, pad and op, where not the ones in hand @returns {Op[] | false} */
+/** @param {SampleGroup | null | undefined} g @param {CommandArgs} [a] t, pad and op, where not the ones in hand; alone: no other layer sounds @returns {Op[] | false} */
 function use(g, a = {}) {
   if (!g) return [];
   const at = place(a), { t, tr, drum } = at;
@@ -120,6 +120,7 @@ function use(g, a = {}) {
     Object.assign(op, { interp: era.interp, codec: era.codec });
     Object.assign(next, { bits: era.bits, rate: era.rate, law: era.law });
   }
+  if (a.alone) list.forEach((/** @type {Operator} */ x, /** @type {number} */ i) => { if (i !== k && x.type !== 'OFF') list[i] = { ...x, type: 'OFF' }; });
   const ops = [(same ? O.set : O.replaceSound)(base, next)];
   if (!drum && tr.host) ops.push(O.set(['tracks', t, 'host'], null));
   return A.sayOnEdit(ops, g.group + ' is on ' + placeName(a));
@@ -144,7 +145,7 @@ const zoneValue = (/** @type {SampleGroup} */ g, /** @type {number} */ si) => g.
 C.defs('sample', [
   { id: 'sample.audition', args: { group: 'str' }, label: 'LISTEN', icon: 'speaker', when: (c, a) => !!groupNamed(a.group), tip: (c, a) => { const g = groupNamed(a.group); return g ? 'Listen to ' + g.group : ''; },
     gen: pickGroup, run: (c, a) => { U.sample.sel = a.group; audition(/** @type {SampleGroup} */ (groupNamed(a.group))); } },
-  { id: 'sample.use', whyNot: (_c, a) => !groupNamed(a.group || U.sample.sel) ? (a.group ? 'No sample called ' + a.group : 'Choose a sample first') : place(a).tr ? 'An AUDIO track plays takes, not samples' : 'There is no such track', args: { group: 'str?', t: 'int?', pad: 'int?', op: 'int?' }, label: 'USE', short: 'USE', icon: 'link', when: (c, a) => !!groupNamed(a.group || U.sample.sel) && !!place(a).tr && place(a).tr.mode !== 4, tip: (c, a) => 'Put ' + (a.group || U.sample.sel || 'it') + ' on ' + placeName(a), gen: pickGroup, run: (c, a) => use(groupNamed(a.group || U.sample.sel), a) },
+  { id: 'sample.use', whyNot: (_c, a) => !groupNamed(a.group || U.sample.sel) ? (a.group ? 'No sample called ' + a.group : 'Choose a sample first') : place(a).tr ? 'An AUDIO track plays takes, not samples' : 'There is no such track', args: { group: 'str?', t: 'int?', pad: 'int?', op: 'int?', alone: 'bool?' }, label: 'USE', short: 'USE', icon: 'link', when: (c, a) => !!groupNamed(a.group || U.sample.sel) && !!place(a).tr && place(a).tr.mode !== 4, tip: (c, a) => 'Put ' + (a.group || U.sample.sel || 'it') + ' on ' + placeName(a) + (a.alone ? ', with no other layer' : ''), gen: pickGroup, run: (c, a) => use(groupNamed(a.group || U.sample.sel), a) },
   { id: 'sample.play', whyNot: 'Choose a sample first', args: {}, label: 'PLAY ON THE TRACK', short: 'PLAY', icon: 'play', when: () => !!groupNamed(U.sample.sel), tip: () => 'Put it on ' + target() + ' and play it', gen: () => ({}),
     run: c => { const g = /** @type {SampleGroup} */ (groupNamed(U.sample.sel)), s = M.samples[g.best] || {}, n = A.drum() ? 36 + U.pad : (s.root || 60); const ops = use(g); if (!ops) return false; setTimeout(() => { M.liveNoteOn(c.t, n, 110); setTimeout(() => M.liveNoteOff(c.t, n), 600); }, 0); return ops; } },
   { id: 'sample.chopBy', args: { value: 'int' }, label: 'CHOP BY', noIcon: 'a choice', tip: (c, a) => (CHOP_BY[a.value != null ? a.value : U.sample.chopBy | 0] || CHOP_BY[0]).tip, get: () => clamp(U.sample.chopBy | 0, 0, CHOP_BY.length - 1),

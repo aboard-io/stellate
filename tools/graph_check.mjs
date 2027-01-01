@@ -5,10 +5,12 @@
 //   node tools/graph_check.mjs --count     the counts only
 //   node tools/graph_check.mjs --loose     what is given to A.editBy or song.edit as a list of changes, not to a command by its name: right for a
 //                                          control drawn from the song's shape (a value at a place); an act of its own wants a command
+//   node tools/graph_check.mjs --acts      what a page does to the machine itself (sound, transport, files) and not by a command. How many each file
+//                                          may have is in tools/graph_acts.json, which may only get shorter (--acts --write)
 //   node tools/graph_check.mjs --json      [{ file, line, kind, text }]
 // The commands themselves (ui/os/app, ui/os/core, ui/os/video) are the registry's side and are not read; nor is ui/os/doc, the song's store.
 // tests/graph.test.mjs fails on what this finds outside the exceptions (tools/graph_exceptions.json).
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -47,6 +49,18 @@ export const WRITES = [
 ];
 /** changes handed over as changes, for the graph to find the command (the Studio's are editSong and editQuiet) @type {[string, RegExp][]} */
 export const LOOSE = [['loose', /(?<!function )\b(?:editSong|editQuiet|editBy)\s*\(|(?<=\.\s*exec\s*\(\s*')song\.edit/g]];
+/** what a page does to the machine itself, which a command should do: a list of changes it worked out, a note sounded, the transport, the
+ * app around it, a file kept. Starting the audio (M.start) is the browser's own rule, and is not one @type {[string, RegExp][]} */
+export const ACTS = [
+  ['list', /(?<!function )\bg\.edit\s*\((?!\s*\[\s*(?:W\.S88Ops|root\.S88Ops|O|ops)\.set\()/g],
+  ['notes', /\b(?:M|S88)\.(?:noteOn|noteOff|liveNoteOn|liveNoteOff|preview)\s*\(/g],
+  ['transport', /\b(?:M|S88)\.transport\.\w+\s*=(?!=)|\bA\.transport\s*\(/g],
+  ['engine', /\b(?:M|S88)\.call\s*\(/g],
+  ['app', /\b(?:M|S88)\.(?:host|io|files)\??\.\w+\s*\(/g],
+  ['kept', /\b(?:L|S88L)\.(?:save\w*|api|exportFile|del\w*)\s*\(/g],
+];
+/** what the engine is only asked, not told to do */
+const ASKED = /^\w+\.call\s*\(\s*(?:'(?:audio(?:Pcm|Reserve|Next)|table\w+|lyricSplit)'|\.\.\.)/;
 /** the pages' files @returns {string[]} */
 export function files(dir = UI) {
   return readdirSync(dir).sort().flatMap(name => { if (dir === UI && SKIP.has(name)) return []; const p = join(dir, name); return statSync(p).isDirectory() ? files(p) : /\.js$/.test(name) ? [p] : []; });
@@ -58,17 +72,21 @@ export function read(file, src, kinds = WRITES) {
   const lineOf = (/** @type {number} */ i) => { let a = 0, b = at.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (at[m] <= i) a = m; else b = m - 1; } return a + 1; };
   /** @type {Write[]} */ const out = [];
   for (const [kind, re] of kinds) for (const m of code.matchAll(re)) { const line = lineOf(m.index), col = m.index - at[line - 1]; out.push({ file, line, kind, text: lines[line - 1].slice(col, col + 110).trim() }); }
-  return out.sort((a, b) => a.line - b.line);
+  return out.filter(w => w.kind !== 'engine' || !ASKED.test(w.text)).sort((a, b) => a.line - b.line);
 }
 /** every write round the commands, in every page @returns {Write[]} */
 export const writes = (/** @type {[string, RegExp][]} */ kinds = WRITES) => files().flatMap(p => read(relative(ROOT, p), readFileSync(p, 'utf8'), kinds));
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const flag = process.argv[2], loose = process.argv.includes('--loose'), all = writes(loose ? LOOSE : WRITES);
+  const flag = process.argv[2], loose = process.argv.includes('--loose'), acts = process.argv.includes('--acts'), all = writes(acts ? ACTS : loose ? LOOSE : WRITES);
+  if (acts && process.argv.includes('--write')) {
+    /** @type {Record<string, number>} */ const by = {}; for (const w of all) by[w.file] = (by[w.file] || 0) + 1;
+    writeFileSync(join(ROOT, 'tools/graph_acts.json'), JSON.stringify(by, null, 2) + '\n');
+  }
   if (flag === '--json') console.log(JSON.stringify(all, null, 1));
   else {
     if (flag !== '--count') for (const w of all) console.log(w.file + ':' + w.line + '  ' + w.kind + '  ' + w.text);
     const by = new Map(); for (const w of all) by.set(w.file, (by.get(w.file) || 0) + 1);
-    console.log((flag === '--count' ? '' : '\n') + [...by].sort((a, b) => b[1] - a[1]).map(([f, n]) => String(n).padStart(5) + '  ' + f).join('\n') + '\n' + String(all.length).padStart(5) + (loose ? '  lists of changes, not commands by name' : '  writes to the song that go round the commands'));
+    console.log((flag === '--count' ? '' : '\n') + [...by].sort((a, b) => b[1] - a[1]).map(([f, n]) => String(n).padStart(5) + '  ' + f).join('\n') + '\n' + String(all.length).padStart(5) + (acts ? '  things done to the machine without a command' : loose ? '  lists of changes, not commands by name' : '  writes to the song that go round the commands'));
   }
 }

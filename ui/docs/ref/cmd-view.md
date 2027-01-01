@@ -11,6 +11,8 @@ Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
+| [`app.language`](#app-language) | Changes the language of the app on this device. |
+| [`app.noteNames`](#app-notenames) | Changes how the app names notes on this device. |
 | [`faults.copy`](#faults-copy) | Copies up to ten recent faults of the program as text, so that you can send them. |
 | [`faults.list`](#faults-list) | Gives up to ten recent faults of the program, each as text. |
 | [`feedback.add`](#feedback-add) | Keeps a comment about the screen in front, or about one thing on it. |
@@ -44,6 +46,50 @@ Table: Commands on this page
 | [`machine.led`](#machine-led) | Turns a filter on the output on or off. |
 | [`patch.set`](#patch-set) | Sets several places of the sound of the track in one step. |
 | [`patch.value`](#patch-value) | Sets one value of the sound of the selected track, or of the selected pad on a drum track. |
+
+## app.language
+
+```text
+app.language lang=TEXT
+```
+
+Changes the language of the app on this device.
+
+Table: Arguments of app.language
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `lang` | string | Yes |  |  | The code of a language, such as en or es. |
+
+```spl alone
+app.language lang="en"
+```
+
+The song does not change.
+
+See also: [`app.noteNames`](cmd-view.md#app-notenames).
+
+## app.noteNames
+
+```text
+app.noteNames names=TEXT
+```
+
+Changes how the app names notes on this device.
+
+Table: Arguments of app.noteNames
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `names` | string | Yes |  |  | cde for letters, solfege for do re mi, or german for letters with H. |
+
+```spl alone
+app.noteNames names="cde"
+```
+
+The song does not change.
+
+See also: [`app.language`](cmd-view.md#app-language).
 
 ## faults.copy
 

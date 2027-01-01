@@ -23439,8 +23439,16 @@
   "group": "Commands",
   "number": "7.172",
   "path": "ref/cmd-view",
-  "cells": 10,
+  "cells": 12,
   "heads": [
+   {
+    "id": "app-language",
+    "text": "app.language"
+   },
+   {
+    "id": "app-notenames",
+    "text": "app.noteNames"
+   },
    {
     "id": "faults-copy",
     "text": "faults.copy"

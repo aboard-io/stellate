@@ -6,6 +6,8 @@
 'use strict';
 const msg = window.S88L10n.t;
 const M = window.S88, A = window.S88App, C = window.S88C, P = window.S88Plain, { h, choice } = P;
+/** a note held while it is moved; let go with no loudness @param {number} t @param {number} n @param {number} vel */
+const sound = (t, n, vel) => C.exec('keys.hear', { t, notes: [n], on: vel > 0, vel });
 const S = () => M.song, clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.max(a, Math.min(b, v));
 
 let K = 0; // zoom scale; 0 = default size
@@ -1156,9 +1158,9 @@ window.S88Rooms.made.score = async (el, g) => {
       if (changed || previousDs!==dragOp.curDs) {
         const pitch=heardAt(dragOp.index);
         if (pitch!=null && pitch!==dragOp.sounding) {
-          if (dragOp.sounding!=null) M.noteOff(dragOp.t,dragOp.sounding);
+          if (dragOp.sounding!=null) sound(dragOp.t,dragOp.sounding,0);
           dragOp.sounding=dragOp.curMidi=pitch;
-          M.noteOn(dragOp.t,pitch,96);
+          sound(dragOp.t,pitch,96);
         }
       }
     }
@@ -1252,7 +1254,7 @@ window.S88Rooms.made.score = async (el, g) => {
         const first = curSel?.notes?.[0];
         if (first) {
           const pitch=heardAt();
-          M.noteOn(tgt.t,pitch,100);
+          sound(tgt.t,pitch,100);
           syncSelection([{ ...first, attack:first.step, patS:first.s, k: doc.bars[tgt.barIdx]?.sectionIdx ?? 0, s: barStartSteps[tgt.barIdx] + tgt.stepInBar, bar: tgt.barIdx }], tgt.barIdx, tgt.barIdx, [tgt.t]);
           dragOp = {
             ...held,
@@ -1326,7 +1328,7 @@ window.S88Rooms.made.score = async (el, g) => {
     dragOp = null;
     resumeZoom();
     marqueeEl.hidden = true;
-    if (op.sounding != null) M.noteOff(op.t, op.sounding);
+    if (op.sounding != null) sound(op.t, op.sounding, 0);
     if (ev.type === 'pointercancel') return;
     if (op.click && !op.moved && ev.type==='pointerup') take(op.click);
     if (op.kind === 'marquee') {
@@ -2059,7 +2061,7 @@ window.S88Rooms.made.score = async (el, g) => {
     if (zoom) settle();
   }
   function cancelDrag() {
-    if (dragOp?.sounding != null) M.noteOff(dragOp.t, dragOp.sounding);
+    if (dragOp?.sounding != null) sound(dragOp.t, dragOp.sounding, 0);
     dragOp = null;
     marqueeEl.hidden = true;
   }

@@ -2928,6 +2928,12 @@
       "k",
       "value"
     ],
+    "app.language": [
+      "lang"
+    ],
+    "app.noteNames": [
+      "names"
+    ],
     "arrange.locate": [
       "bar"
     ],
@@ -6254,7 +6260,8 @@
       "notes",
       "track",
       "length",
-      "velocity"
+      "velocity",
+      "on"
     ],
     "keys.modwheel": [
       "value"
@@ -9274,7 +9281,8 @@
       "group",
       "track",
       "pad",
-      "operator"
+      "operator",
+      "alone"
     ],
     "scale.write": [
       "text"

@@ -367,6 +367,26 @@
   "library.point": {
    "about": "Whether a thing of the library is heard as the pointer or the arrow keys come to its name, on or off",
    "why": "Pointer previews need the Library open on the page."
+  },
+  "app.language": {
+   "about": "Changes the language of the app on this device.",
+   "args": {
+    "lang": "The code of a language, such as en or es."
+   },
+   "example": "app.language lang=\"en\"",
+   "see": [
+    "app.noteNames"
+   ]
+  },
+  "app.noteNames": {
+   "about": "Changes how the app names notes on this device.",
+   "args": {
+    "names": "cde for letters, solfege for do re mi, or german for letters with H."
+   },
+   "example": "app.noteNames names=\"cde\"",
+   "see": [
+    "app.language"
+   ]
   }
  }
 }

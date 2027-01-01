@@ -249,6 +249,7 @@ function boot(opts = {}) {
   };
 
   if (!opts.around) require(R + 'lib/l10n/index.js'); // (the words are there before anything else, as on the page)
+  if (!opts.around) require(R + 'music-labels.js');
   require(R + 'model.js');
   require(R + 'song-automation.js');
   require(R + 'bridge.js');

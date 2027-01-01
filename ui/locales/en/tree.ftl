@@ -6258,6 +6258,9 @@ tree-lanes = Lanes
 # Track
 tree-lang = Lang
 
+# Page
+tree-language = Language
+
 # Room > Tape > Flick
 tree-lap = Lap
 
@@ -7481,6 +7484,9 @@ tree-note-local = Note local
 
 # Track > Handwriting > Sketch
 tree-note-move = Note move
+
+# Page > Language
+tree-note-names = Note names
 
 # Track > Handwriting > Sketch
 tree-note-remove = Note remove
