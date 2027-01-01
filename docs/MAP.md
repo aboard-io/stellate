@@ -4,11 +4,11 @@ Everything Stellate can do should be a command (docs/GRAPH.md). This is the list
 stood on 1 January 2027, at `db20b97ce`, with 2323 commands. No code was changed to make it.
 A new way to change something that has no command gets a row here. A row that is done says `map`.
 
-**219 ways were looked at. 189 are `todo`.** Of those, 92 go round a command that exists already, though some of
-these commands must take a little more first. 80 need a new command, or a clearly wider one. 17 wait for an answer from
-the owner. The other 14 are done by a command (`map`) and 16 only look (`view`).
+**219 ways were looked at. 172 are `todo`.** Of those, 92 go round a command that exists already, though some of
+these commands must take a little more first. 80 need a new command, or a clearly wider one.
+Another 17 are `out`: they are to have no command. 14 are done by a command (`map`) and 16 only look (`view`).
 
-| Section | Rows | Goes round a command | Needs one | To ask | `map` | `view` |
+| Section | Rows | Goes round a command | Needs one | `out` | `map` | `view` |
 | --- | --- | --- | --- | --- | --- | --- |
 | [1. Opening and replacing the song](#1-opening-and-replacing-the-song) | 23 | 21 | 2 |  |  |  |
 | [2. Changes to the song that the page works out](#2-changes-to-the-song-that-the-page-works-out) | 30 | 17 | 13 |  |  |  |
@@ -29,7 +29,6 @@ the owner. The other 14 are done by a command (`map`) and 16 only look (`view`).
 ## How to read it
 
 - `map`: that command does it. `view`: it only looks. `todo`: not yet. `out`: the owner has said that it never will be.
-  Nothing here is `out`, because only the owner can say so.
 - Two places that do the same thing get two rows and one command. A family of like controls in one place is one row.
 - "Goes round X" means that X exists and does this, and the page does not run it.
 - A line number is the place where it happens. Lines move, so search for the words around it if it is not there.
@@ -88,8 +87,8 @@ The page makes a list of changes. `A.editBy` looks for a command that does just 
 
 | What is done | Where | State | Command, or why not |
 | --- | --- | --- | --- |
-| Stellate 85: every edit of notes, words, sounds, pattern, tempo and name | [`stellate-85.js:40`](../ui/stellate-85.js#L40) | todo | needs one: a family for the page. **It is written to the store directly, and no check counts it** |
-| Stellate 85: keep as tracks | [`stellate-85.js:403`](../ui/stellate-85.js#L403) | todo | the same family. Also direct, and not counted |
+| Stellate 85: every edit of notes, words, sounds, pattern, tempo and name | [`stellate-85.js:40`](../ui/stellate-85.js#L40) | todo | needs one: `s85.put`, which writes the whole piece (decision 3). **It is written to the store directly, and no check counts it** |
+| Stellate 85: keep as tracks | [`stellate-85.js:403`](../ui/stellate-85.js#L403) | todo | `track.add` and `notes.put` are near. Also direct, and not counted |
 | Compose: put the part, or the sound, of a genre | [`room-compose.js:214`](../ui/room-compose.js#L214) | todo | `band.pick` and `phrase.put` are near |
 | Compose: put down an idea grown into a line | [`room-compose.js:589`](../ui/room-compose.js#L589) | todo | `phrase.put` is near |
 | Lesson: put its tune in the song | [`room-learn.js:44`](../ui/room-learn.js#L44) | todo | `notes.put` is near. This one writes several tracks and the chords |
@@ -162,11 +161,11 @@ The console sends lists too. Words that set one value do run their command, and 
 
 ## 5. Hearing something beside the song
 
-These play a song that the page made, in a second engine (`S88Audition`), and leave yours alone. `library.hear` does it for a thing in the library. Two widened commands would cover most of them: hear a given song, and stop.
+These play a song that the page made, in a second engine (`S88Audition`), and leave yours alone. `library.hear` does it for a thing in the library. One new command, `song.hear`, would cover most of them, and `library.hush` stops it (decision 4).
 
 | What is done | Where | State | Command, or why not |
 | --- | --- | --- | --- |
-| Compose: hear a song, a part, a sound or an idea | [`room-compose.js:209`](../ui/room-compose.js#L209) | todo | needs one: hear a given song beside this one |
+| Compose: hear a song, a part, a sound or an idea | [`room-compose.js:209`](../ui/room-compose.js#L209) | todo | `song.hear`: a given song, beside this one (decision 4) |
 | First song: hear the draft | [`room-first.js:130`](../ui/room-first.js#L130) | todo | the same |
 | House tune: hear it, or a bar of it | [`room-house.js:141`](../ui/room-house.js#L141) | todo | the same |
 | Theory: hear an example | [`room-theory.js:55`](../ui/room-theory.js#L55) | todo | the same |
@@ -183,7 +182,7 @@ These play a song that the page made, in a second engine (`S88Audition`), and le
 | Lessons: a note, a drum or a chord | [`room-learn.js:131`](../ui/room-learn.js#L131) | todo | `keys.hear`, in the lesson's own engine |
 | Notation lesson: a written note | [`room-notation.js:102`](../ui/room-notation.js#L102) | todo | the same |
 | Sight-reading: a key | [`room-sight.js:320`](../ui/room-sight.js#L320) | todo | the same |
-| Stellate 85 alone: play, stop, go to a place | [`stellate-85.js:101`](../ui/stellate-85.js#L101) | todo | needs one: the page's own family, as in section 2 |
+| Stellate 85 alone: play, stop, go to a place | [`stellate-85.js:101`](../ui/stellate-85.js#L101) | todo | `song.hear` is near, but this page has an engine of its own |
 | Stoats: the goal, mine, slowly | [`stoats.js:152`](../ui/stoats.js#L152) | todo | needs one: in the `stoats` family |
 | The unruly labs, in place of a track | [`unruly.js:32`](../ui/unruly.js#L32) | todo | needs one: in each lab's family |
 | Handwriting: a board that is not in the song | [`handwriting.js:73`](../ui/handwriting.js#L73) | todo | needs one: in the `hand` family |
@@ -251,8 +250,8 @@ Kept in the browser, by name, and mostly lost to scripts and to the other apps.
 | A rack or studio: keep as my own, in its room | [`room-face.js:113`](../ui/room-face.js#L113) | todo | goes round `instrument.saveAs` |
 | Drone on a track: save this sound | [`drone-lab.js:743`](../ui/drone-lab.js#L743) | todo | goes round `drone.save`, `instrument.saveAs` |
 | Console: `genre new`, a field, `genre back` | [`genre-book.js:54`](../ui/genre-book.js#L54) | todo | goes round `design.genre.save`, `design.genre.remove`. They may use another store: not compared |
-| First song and house tune: the draft | [`room-first.js:65`](../ui/room-first.js#L65) | todo | to ask: see the questions |
-| Lessons: your answers and drafts | [`learn-engine.js:908`](../ui/learn-engine.js#L908) | todo | to ask |
+| First song and house tune: the draft | [`room-first.js:65`](../ui/room-first.js#L65) | out | it keeps itself (decision 2) |
+| Lessons: your answers and drafts | [`learn-engine.js:908`](../ui/learn-engine.js#L908) | out | decision 2 |
 | Script: the draft, and a file of it | [`room-script.js:499`](../ui/room-script.js#L499) | todo | needs one: a file of a script. `macro.edit` keeps one by name |
 
 ## 10. Going out: export
@@ -343,41 +342,41 @@ The last four are the check's own exceptions. They make the song before any comm
 
 ## 14. The world: nobody presses anything here
 
-A DAW, a keyboard, a clock or the browser does these. They change the song, make sound or keep something, with no command. Most could never be a command that a person runs, so what to do with them is a question for you, at the end.
+A DAW, a keyboard, a clock or the browser does these. They change the song, make sound or keep something, with no command, and they stay so: see the decisions at the end.
 
 | What is done | Where | State | Command, or why not |
 | --- | --- | --- | --- |
-| The DAW moves a parameter | [`bridge.js:1027`](../ui/bridge.js#L1027) | todo | to ask. No step of undo |
-| The engine moves on to another pattern | [`bridge.js:1105`](../ui/bridge.js#L1105) | todo | to ask |
-| Notes that the engine recorded land in the song | [`bridge.js:1133`](../ui/bridge.js#L1133) | todo | to ask. `transport.rec` began it |
-| Jam: a change made by somebody else lands here | [`os/app/jam.js:107`](../ui/os/app/jam.js#L107) | todo | to ask. `jam.join` lets it in |
-| Jam: a note played by somebody else | [`os/app/jam.js:120`](../ui/os/app/jam.js#L120) | todo | to ask. (Their play and stop do run commands) |
-| The first song, when the page opens | [`bridge.js:2034`](../ui/bridge.js#L2034) | todo | to ask |
-| A key, a pedal or a wheel on a MIDI keyboard | [`web-backend.js:411`](../ui/web-backend.js#L411) | todo | to ask. `midi.web` lets it in |
-| A MIDI keyboard over an instrument of several parts | [`midi-knobs.js:30`](../ui/midi-knobs.js#L30) | todo | to ask |
-| Another machine's clock starts, stops and moves the song | [`midi-io.js:76`](../ui/midi-io.js#L76) | todo | to ask. `midi.source` lets it in |
-| The page is hidden on a phone: silence, and sound again after | [`web-backend.js:362`](../ui/web-backend.js#L362) | todo | to ask |
-| The song goes to the DAW after each change | [`bridge.js:633`](../ui/bridge.js#L633) | todo | to ask |
-| The draft is kept after each change and on leaving | [`daw.js:986`](../ui/daw.js#L986) | todo | to ask. `song.versions` reads the copies |
-| Recordings are kept in the browser with the song | [`takes.js:236`](../ui/takes.js#L236) | todo | to ask |
-| Acid and Pulse keep their draft | [`loop-studio.js:183`](../ui/loop-studio.js#L183) | todo | to ask |
-| Loss keeps its song and its loops | [`loop-studio.js:645`](../ui/loop-studio.js#L645) | todo | to ask |
+| The DAW moves a parameter | [`bridge.js:1027`](../ui/bridge.js#L1027) | out | No step of undo (decision 1) |
+| The engine moves on to another pattern | [`bridge.js:1105`](../ui/bridge.js#L1105) | out | decision 1 |
+| Notes that the engine recorded land in the song | [`bridge.js:1133`](../ui/bridge.js#L1133) | out | `transport.rec` began it (decision 1) |
+| Jam: a change made by somebody else lands here | [`os/app/jam.js:107`](../ui/os/app/jam.js#L107) | out | `jam.join` lets it in (decision 1) |
+| Jam: a note played by somebody else | [`os/app/jam.js:120`](../ui/os/app/jam.js#L120) | out | (Their play and stop do run commands) (decision 1) |
+| The first song, when the page opens | [`bridge.js:2034`](../ui/bridge.js#L2034) | out | decision 1 |
+| A key, a pedal or a wheel on a MIDI keyboard | [`web-backend.js:411`](../ui/web-backend.js#L411) | out | `midi.web` lets it in (decision 1) |
+| A MIDI keyboard over an instrument of several parts | [`midi-knobs.js:30`](../ui/midi-knobs.js#L30) | out | decision 1 |
+| Another machine's clock starts, stops and moves the song | [`midi-io.js:76`](../ui/midi-io.js#L76) | out | `midi.source` lets it in (decision 1) |
+| The page is hidden on a phone: silence, and sound again after | [`web-backend.js:362`](../ui/web-backend.js#L362) | out | decision 1 |
+| The song goes to the DAW after each change | [`bridge.js:633`](../ui/bridge.js#L633) | out | decision 1 |
+| The draft is kept after each change and on leaving | [`daw.js:986`](../ui/daw.js#L986) | out | `song.versions` reads the copies (decision 2) |
+| Recordings are kept in the browser with the song | [`takes.js:236`](../ui/takes.js#L236) | out | decision 2 |
+| Acid and Pulse keep their draft | [`loop-studio.js:183`](../ui/loop-studio.js#L183) | out | decision 2 |
+| Loss keeps its song and its loops | [`loop-studio.js:645`](../ui/loop-studio.js#L645) | out | decision 2 |
 
-## Questions for the owner
+## Decisions
 
-1. **The world (section 14).** Should a command be run when a DAW, a MIDI keyboard, a clock or another player does something?
-   Or is the command that lets them in enough? If it is, the rows become `out`, in your words.
-2. **Drafts that keep themselves (sections 9 and 14).** Is a page that keeps a draft by itself outside the map?
-3. **Stellate 85.** Should it get a family of commands of its own, or should its editor use the song's commands for notes
-   and tracks?
-4. **Hearing something that is not in the song (section 5).** One command that takes a whole song would serve most of it.
-   Is that all right, or should each page have a command with a name of its own?
+On 1 January 2027 the owner left these to be chosen, and asked for what is simplest.
+
+1. **The world is out.** The command that lets in a DAW, a MIDI keyboard, a clock or a jam is enough. What comes in after that
+   needs none, and nor does what the page does by itself when it opens or is hidden.
+2. **A page that keeps its own draft, or the song, by itself is out.** Keeping something by name, on purpose, is not.
+3. **Stellate 85 gets one command, `s85.put`,** which writes the whole piece as the page does now. No family.
+4. **Hearing something that is not in the song is one command, `song.hear`,** which is given a song. The pages do not each get their own.
 
 ## An order that would pay
 
 1. `song.load`, with a name. Most of section 1 goes at once.
 2. A key that is played on a given track and recorded. Most of section 4.
-3. Hear a given song, and stop. About half of section 5.
+3. `song.hear`. About half of section 5.
 4. `transport.rec`, which should do the count and the loop that the page does now.
 5. The 92 rows that only go round a command: mostly small, and one file at a time.
 6. Teach the check the names it does not know, so that none of this comes back.
