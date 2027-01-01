@@ -43,9 +43,9 @@
   ],
   "strange": [
     {
-      "name": "In fifths",
-      "say": "Every note brings two more with it, a fifth away on either side. Singers did this in church a thousand years ago.",
-      "set": { "they-sing": 2 }
+      "name": "Five beginnings",
+      "say": "The five men come in as far apart as they can. It takes a while to get a whole note together.",
+      "set": { "timing-apart": 100 }
     },
     {
       "name": "All breath",
@@ -53,9 +53,9 @@
       "set": { "breath": 100 }
     },
     {
-      "name": "Women join",
-      "say": "The women take the same line an octave up, and the group grows a roof.",
-      "set": { "men-and-women": 1 }
+      "name": "Five contraltos",
+      "say": "The men give way to five contraltos. The same line, an octave higher.",
+      "set": { "singer": 2, "move-the-singers": 12 }
     }
   ],
   "relatives": [
