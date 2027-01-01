@@ -1,4 +1,4 @@
-import type { Asked, Context, HelpSource, Json } from '../../ui/lib/command-graph/index.js';
+import type { Asked, Context, Example, HelpSource, Hint, Json } from '../../ui/lib/command-graph/index.js';
 
 /** Callback invoked when a command runs through the adapted registry. */
 export type CommandHeardListener = (event: Asked) => void;
@@ -24,6 +24,9 @@ export interface S88RawCommand {
   readonly label?: S88CommandLabel;
   readonly tip?: S88CommandLabel;
   readonly words?: readonly string[];
+  readonly examples?: readonly Example[];
+  /** What goes well after it. Commands are named in full. */
+  readonly next?: (ctx: unknown, args: unknown) => readonly Hint[] | null | undefined;
   readonly keys?: readonly string[];
   readonly needs?: (ctx: unknown) => unknown;
 }

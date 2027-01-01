@@ -119,13 +119,13 @@ function toEntry(S88C, raw) {
   const family = info.family || String(raw.id).split('.')[0] || 'app';
   const label = typeof raw.label === 'function' ? info.label || raw.id : (raw.label || info.label || raw.id);
   const doc = typeof raw.tip === 'function' ? (info.tip || label) : (raw.tip || info.tip || label);
-  const needs = prerequisites(S88C, raw, info);
+  const needs = prerequisites(S88C, raw, info), { next } = raw;
 
   const command = {
     doc,
     label,
     words: [family, String(raw.id).replace(/\./g, ' '), ...(Array.isArray(raw.words) ? raw.words : [])],
-    examples: info.example ? [{ say: label, args: info.example }] : [],
+    examples: raw.examples ? [...raw.examples] : info.example ? [{ say: label, args: info.example }] : [],
     input: {
       type: /** @type {const} */ ('object'),
       properties,
@@ -133,6 +133,7 @@ function toEntry(S88C, raw) {
     },
     ...(raw.keys ? { keys: [...raw.keys] } : {}),
     ...(needs ? { needs } : {}),
+    ...(next ? { next: (/** @type {unknown} */ _c, /** @type {unknown} */ args) => next(S88C.ctx?.() ?? {}, args ?? {}) ?? [] } : {}),
     does: () => ({}),
   };
 

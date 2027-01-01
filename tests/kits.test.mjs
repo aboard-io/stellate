@@ -161,6 +161,15 @@ test('3. CommandKit native engine, explore, help, rehearse, and S88C adapter', a
   assert.match(sheetText, /transport\.play/);
   assert.match(sheetText, /transport\.stop/);
   adapted.close();
+
+  const own = CommandKit.createS88CommandAdapter({ ctx: () => ({ bar: 3 }), can: () => false, whyNot: () => 'Nothing is selected', all: () => [{ id: 'note.copy', label: 'Copy',
+    examples: [{ say: 'copy the first bar', args: { bar: 0 } }, { say: 'copy the last', args: { bar: 7 } }],
+    next: (/** @type {unknown} */ c) => [{ command: 'note.paste', args: { bar: Number(Reflect.get(Object(c), 'bar')) }, why: 'Put it where you are' }] }, { id: 'note.paste' }] });
+  const copy = own.registry.commands.get('note.copy')?.command;
+  assert.deepEqual(copy?.examples?.map(e => e.say), ['copy the first bar', 'copy the last']);
+  assert.deepEqual(copy?.next?.(own.context('note'), {}), [{ command: 'note.paste', args: { bar: 3 }, why: 'Put it where you are' }]);
+  assert.equal(own.can('note.copy'), 'Nothing is selected');
+  own.close();
 });
 
 // 4. MusicKit
