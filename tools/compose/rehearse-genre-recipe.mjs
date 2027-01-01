@@ -37,7 +37,7 @@ async function preview(){
 }
 if(process.argv.includes('--catalog')){
   const genres=M.band.genres();
-  let count=0;
+  let count=0,instruments=0;
   for(const {name} of genres){
     await open(name);
     const items=source().read();
@@ -45,9 +45,18 @@ if(process.argv.includes('--catalog')){
     assert(items.some(i=>i.command==='design.genre.hear'&&i.enabled),name);
     assert(items.some(i=>i.command==='design.genre.tune.note'),name);
     assert(items.every(i=>i.fields.length<=1||i.meta.kind==='move'),name);
+    const dials=items.filter(i=>i.command==='design.genre.dial');
+    const contour=items.find(i=>i.meta.kind==='contour');
+    if(dials.length){
+      assert(contour?.enabled,name+' cannot draw');
+      assert.deepEqual(contour.fields[0]?.value,Object.fromEntries(dials.map(i=>[String(i.meta.dial),i.fields[0]?.value])),name);
+      const groups=dials.map(i=>i.meta.dialGroup);
+      assert(groups.every(Boolean)&&new Set(groups).size===groups.filter((g,j)=>g!==groups[j-1]).length,name+' split family');
+      instruments++;
+    }else assert(!contour,name);
     count+=items.length;
   }
-  console.log(genres.length+' genre maps, '+count+' placements. Browsing left the song intact.');
+  console.log(genres.length+' genre maps, '+count+' placements, '+instruments+' contours. Browsing left the song intact.');
   assert(JSON.stringify(M.song)===input);
 }
 // Follow a choice all the way from the map to the sounding lane or note.

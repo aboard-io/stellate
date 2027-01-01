@@ -23,6 +23,24 @@ for(const [genre,player,request] of /** @type {const} */ ([
   await play('studio-hear');
   try{
     const view=scoreView(map),take=map.voices(),before=JSON.stringify(take);
+    // Discover the instrument from the same placements as Atlas. Stroke the
+    // entire contour in one edit, and check the compiled take, not the form.
+    const stroke=sure(map.read().find(i=>i.meta.kind==='contour'),genre+' contour');
+    const levels=()=>Object.fromEntries(map.read().filter(i=>i.meta.dial).map(i=>[String(i.meta.dial),i.fields[0]?.value]));
+    const home=levels(), keys=Object.keys(home);
+    assert(keys.length>1);
+    const shape=Object.fromEntries(keys.map((k,j)=>[k,j%2?32:85]));
+    assert(!(await map.run(stroke.key,{shape:{...shape,unknown:50}})).ok);
+    assert(!(await map.run(stroke.key,{shape:{...shape,[keys[0]||'']:101}})).ok);
+    assert.deepEqual(levels(),home);
+    await play(stroke.key,{shape});
+    assert.deepEqual(levels(),shape);
+    const altered=sure(map.impact(),'contour impact').changes.length;
+    assert(altered>0,genre+' contour did nothing');
+    await play('studio-undo');
+    assert.deepEqual(levels(),home);
+    assert.equal(JSON.stringify(map.voices()),before,genre+' stroke undo');
+    console.log(genre,keys.length,'axes →',altered,'bars changed → restored with one Undo');
     const lyrics=request==='section lyrics',filter=request==='bass filter';
     // Bar boundaries are shared geometrically, but each sounding note belongs
     // to one bar at the cursor, including across a 3/4 bar line.

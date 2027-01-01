@@ -356,10 +356,25 @@ function project(order,score){
   for(const f of ['chord','follow','sent']) rules(f,'pick',{f},msg('gs-'+f),{kind:'setting'},null);
   rules('each','each',{},msg('gs-each'),{kind:'setting'},null);
   const base=typeof g.parent==='string'?B.stellateGenre(g.parent):null;
-  for(const name of Object.keys({...base?.dials,...g.dials})){
+  // Carry the instrument's layout and reference levels in the map so a
+  // gesture has the same meaning on the page and in a rehearsal.
+  const levels=/** @type {Record<string,number>} */ ({});
+  // Preserve the composer's order of families and keep each one together,
+  // even if a script lists related dials in different places.
+  const names=Object.keys({...base?.dials,...g.dials});
+  const families=[...new Set(names.map(name=>D.dialOf(name)?.group))];
+  names.sort((a,b)=>families.indexOf(D.dialOf(a)?.group)-families.indexOf(D.dialOf(b)?.group));
+  for(const name of names){
     const dial=D.dialOf(name);
-    if(dial) slider(name,'dial',{name},dial.label,g.dials?.[name]??dial.rest,0,100,'%');
+    if(!dial) continue;
+    const value=g.dials?.[name]??dial.rest;
+    levels[name]=value;
+    rules(name,'dial',{name},dial.label,{kind:'setting',unit:'%',dial:name,dialGroup:dial.group,
+      family:msg('gs-axis-'+dial.group.toLowerCase()),description:dial.about,
+      initial:base?.dials?.[name]??dial.rest,rest:dial.rest},number(value,0,100));
   }
+  if(Object.keys(levels).length) top('contour','contour',{},msg('gs-contour'),{kind:'contour'},
+    [{name:'shape',kind:'json',value:levels,required:true}]);
   return placements;
 }
 

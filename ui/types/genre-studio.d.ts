@@ -30,6 +30,7 @@ type StudioRecipeMeta = StudioCell & {
   title: string; about: string | undefined; accent: string | undefined;
   icon?: string; group?: string; unit?: string | undefined; detail?: string; rule?: string;
   confirm?: string; exit?: boolean; saved?: boolean; max?: number;
+  dial?: string; dialGroup?: string; rest?: number; initial?: number;
   locked?: boolean; target?: string; motif?: StudioMotif;
   /** the field of the genre's script it changes, the sort of rule that is, and what it needs before it is heard */
   source?: string | undefined; family?: string | undefined; condition?: string | undefined; description?: string | undefined;

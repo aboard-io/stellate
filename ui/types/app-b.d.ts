@@ -559,7 +559,7 @@ interface S88AppApi {
     current(): { genre: BandGenre | null, seed: number, dirty: boolean };
     /** is this the name of a genre of yours that is not the one open? */ others(name: string): boolean;
     lanes: { lane: string, name: string }[]; kindsOf(t: number): string[];
-    ranges: Record<string, [number, number, number]>; dialOf(name: string): { label: string; rest: number } | null;
+    ranges: Record<string, [number, number, number]>; dialOf(name: string): { label: string; rest: number; group: string; about: string } | null;
     PROG_NAMES: string[]; CHAIRS: string[]; PART_MAX: number; chordsOf(text: string): BandGenreChord[] | null; chordsText(chords: BandGenreChord[], bpb: number): string;
     partsOf(g: BandGenre): BandGenreParts; selSec(): number; playsOf(i: number): BandSectionParts | null;
     /** the sections FROM THE FORM would give the genre (its FORM's, its chances kept) */
