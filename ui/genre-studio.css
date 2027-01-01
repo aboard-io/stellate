@@ -319,12 +319,18 @@
 .pf-results:not(:empty) { position:absolute; inset:100% 0 auto; min-width:245px; padding:6px; max-height:48vh; overflow:auto; background:var(--pl-face); border-radius:8px; box-shadow:0 8px 30px #13242940 }
 .pf .pf-results button { display:flex; flex-wrap:wrap; width:100%; text-align:left; align-items:center; gap:6px; justify-content:space-between; background:none; color:inherit; border:0; box-shadow:none; padding:9px; font-size:14px }
 .pf .pf-results button:is(:hover,:focus-visible) { background:#17879923 }
-.pf-body { display:grid; grid-template-columns:clamp(145px,20%,215px) minmax(0,1fr); gap:8px; min-height:0 }
-.pf-roles { display:flex; flex-direction:column; gap:5px; overflow:auto }
-.pf .pf-role { flex:1 0 50px; display:grid; align-content:center; gap:3px; font:inherit; text-align:left; touch-action:none; cursor:grab; background:#1b3039; border:2px solid transparent; border-left:5px solid var(--ink); border-radius:9px; padding:4px 10px; color:var(--ink); box-shadow:none }
-.pf .pf-role[aria-pressed=true] { border-color:var(--ink); background:#31505b }
-.pf-role b { font-size:15px }
-.pf-role span { color:#fff; overflow-wrap:anywhere; font-size:11px; letter-spacing:.045em }
+.pf-body { display:grid; grid-template-rows:auto minmax(0,1fr); grid-template-columns:minmax(0,1fr); gap:8px; min-height:0; min-width:0 }
+.pf-roles { display:flex; gap:6px; overflow-x:auto; overscroll-behavior-inline:contain; scrollbar-width:thin; padding:2px }
+.pf-roles>.pl-b { flex:0 0 auto; align-self:center }
+.pf .pf-role { flex:1 0 122px; min-width:0; display:grid; grid-template-columns:minmax(0,1fr); gap:2px; font:inherit; text-align:center; touch-action:pan-x; cursor:grab; background:#1b3039; border:2px solid transparent; border-radius:9px; padding:5px 6px 7px; color:var(--ink); box-shadow:none }
+.pf .pf-role[aria-pressed=true] { border-color:var(--ink); background:#284955 }
+.pf-role :is(b,strong,small) { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; line-height:1.25 }
+.pf-role b { font-size:13px }
+.pf-role strong { color:#fff; font-size:14px }
+.pf-role small { color:#c7d7dc; font-size:11px }
+.pf-art { display:grid; place-items:center; height:clamp(46px,8vh,90px); pointer-events:none }
+.pf-art img { width:100%; height:100%; min-height:0; object-fit:contain; border-radius:4px }
+.pf-role[data-muted=true] .pf-art { opacity:.52; filter:grayscale(1) }
 .pf-surface { position:relative; isolation:isolate; border-radius:12px; overflow:hidden; background:radial-gradient(ellipse at 45% 45%,#1b3a45,#0e1e28 80%) }
 .pf-surface canvas { position:absolute; width:100%; height:100%; touch-action:none; cursor:crosshair }
 .pf-scale { position:absolute; right:8px; top:8px }
@@ -334,12 +340,11 @@
  .pf.pl { padding:5px; gap:5px; min-height:675px }
  .pf .pl-b { padding-inline:7px; font-size:13px; min-height:34px }
  .pf :is(header,footer,.pf-picker-bar,.pf-tools,.pf-lenses) { gap:4px }
- .pf .pf-body { display:flex; flex-direction:column; gap:5px }
- .pf-roles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; max-height:150px; flex:none }
- .pf .pf-role { padding:3px 5px; min-height:46px }
- .pf-role b { font-size:13px }
- .pf-role span { font-size:10px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
- .pf-surface { flex:1 }
+ .pf .pf-body,.pf-roles { gap:4px }
+ .pf .pf-role { flex-basis:112px; padding:3px; gap:1px }
+ .pf-role :is(b,strong) { font-size:12px }
+ .pf-role small { font-size:10px }
+ .pf-art { height:42px }
  .pf-hint { font-size:12px; white-space:normal; line-height:1.2 }
  .pf .pf-tools { gap:3px }
  .pf .pf-tools button { padding-inline:3px; font-size:12px }
@@ -347,7 +352,6 @@
  .pf header strong { flex-basis:100%; font-size:13px }
  .pf header button { flex:auto }
  .pf .pf-readout { white-space:normal }
- .pf .pf-role { min-width:0; grid-template-columns:minmax(0,1fr) }
  .pf-readout,.pf-lenses { flex-basis:100%; font-size:13px }
  .pf :is(.pf-lenses,footer,.pf-tools) button { flex:auto }
 }

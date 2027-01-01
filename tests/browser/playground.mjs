@@ -11,6 +11,20 @@ try {
   const lab = p.frameLocator('iframe').first(); // (a lab is a page of its own in the page)
   await lab.locator('.pf canvas').waitFor({ timeout: 30000 });
   assert.equal(await lab.locator('.pf-roles button').count(), 7, 'six players, and all of them');
+  const portraits=lab.locator('.pf-role img');
+  await portraits.nth(5).waitFor();
+  assert.equal(await portraits.count(),6);
+  await portraits.evaluateAll((/** @type {HTMLImageElement[]} */ images)=>Promise.all(images.map(img=>img.decode())));
+  const row=lab.locator('.pf-roles');
+  assert(await row.evaluate((/** @type {HTMLElement} */ el)=>el.scrollWidth<=el.clientWidth),'the band fits in one row');
+  await p.setViewportSize({width:390,height:844});
+  await p.frames()[1]?.waitForFunction(()=>innerWidth<=390);
+  assert(await row.evaluate((/** @type {HTMLElement} */ el)=>el.scrollWidth>el.clientWidth),'the phone scrolls the same row');
+  await lab.locator('.pf-role[data-role="4"]').click();
+  assert.equal(await lab.locator('.pf-role[aria-pressed=true]').getAttribute('data-role'),'4');
+  await p.setViewportSize({width:1280,height:800});
+  await p.frames()[1]?.waitForFunction(()=>innerWidth>750);
+  await lab.locator('.pf-role[data-role="0"]').click();
   await lab.locator('[data-pg=play]').click();
   await lab.locator('[data-pg=stop]:not([hidden])').waitFor();
   await lab.locator('.pf input[type=search]').fill('JUNGLE');

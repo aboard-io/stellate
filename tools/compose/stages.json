@@ -8,6 +8,10 @@
       "jobs": "Move musicians between genres, record a journey, then check the sound mixer",
       "play": ["tools/compose/rehearse-field.mjs", "tools/compose/rehearse-playground.mjs"]
     },
+    "playground-mixes": {
+      "jobs": "Blend every genre in both directions, then replay and keep long journeys",
+      "play": ["tools/compose/rehearse-mixes.mjs --all"]
+    },
     "genre-coverage": {
       "jobs": "Audit every genre map and compare isolated rule edits to the same playing take in four genres",
       "play": ["tools/compose/rehearse-genre-coverage.mjs --catalog"]

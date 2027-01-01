@@ -4630,6 +4630,7 @@ pg-voice = Voice
 pg-production = Production
 pg-no-part = No playable part in { $name }. Try a nearby style.
 pg-cap = This take is full. Finish it before changing more sounds.
+pg-desk-held = Production pinned to keep the recording within the mixer’s limits. The musicians can still move.
 pg-move = Move { $role }
 pg-pin = Pin
 pg-unpin = Unpin

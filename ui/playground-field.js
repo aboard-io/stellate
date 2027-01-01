@@ -21,6 +21,8 @@ async function mount(box,host,back){
   await C.exec('playground.open');
   if(token!==generation||!A.field)return;
   const live=A.field,net=network(),P=W.S88Plain,h=P.h;
+  // Playback and the controls don't wait for the instrument library.
+  void W.S88Instruments?.ready().then(()=>{if(generation===token)stamp='';},()=>{});
   let active=0,zoom=1,cx=.5,cy=.5,drawing=false,frame=0,stamp='',last='',dirty=true;
   /** @type {'focus'|'all'|'world'|'tone'} */
   let lens='all';
@@ -155,6 +157,7 @@ async function mount(box,host,back){
   });
   search.addEventListener('focus',searchResults);
   root.addEventListener('pointerdown',e=>{if(!picker.contains(/** @type {Node} */(e.target)))results.replaceChildren();});
+  let visible=-2;
   function refresh(){
     const state=live.status(),items=live.map.read();
     if(active>=live.view().length)active=0;
@@ -165,15 +168,31 @@ async function mount(box,host,back){
       b.disabled=!item(id)?.enabled;
     }
     for(const el of lenses.querySelectorAll('button'))el.setAttribute('aria-pressed',String(el.dataset.lens===lens));
+    const scroll=rack.scrollLeft;
+    const focused=rack.contains(document.activeElement);
     rack.replaceChildren();
     for(const [i,s] of live.view().entries()){
-      const b=h('button',{type:'button',class:'pf-role','aria-pressed':String(i===active),onclick:()=>select(i)},
+      const data=/** @type {StudioJson} */(item('place-'+i)?.meta||{});
+      const sound=String(data?.instrument||'').replace(/(, (model|sampled|sung)| machine kit)$/i,'');
+      const genre=s.blend?describe(s.blend):s.genre;
+      const src=s.role==='production'?'kit/shelf/studio-mix.webp':String(data?.picture||'');
+      const art=h('div',{class:'pf-art','aria-hidden':'true'});
+      const fallback=()=>art.replaceChildren(P.icon(s.role==='production'?'mix':'keys',32));
+      if(src)art.append(h('img',{src,alt:'',draggable:'false',onerror:fallback}));
+      else fallback();
+      const b=h('button',{type:'button',class:'pf-role','aria-pressed':String(i===active),
+        'data-muted':String(s.mute),title:[sound,genre].join(' · '),onclick:()=>select(i)},
         h('b',{},label(s.role)+(s.copy?' 2':'')+(s.pin?' ◈':'')+(s.linked?' ↔':'')+(s.mute?' · '+msg('pg-off'):'')),
-        h('span',{title:s.blend?describe(s.blend):s.genre},s.blend?describe(s.blend):s.genre));
+        art,h('strong',{},sound),h('small',{},genre));
       b.style.setProperty('--ink',ink(i));b.dataset.role=String(i);
       b.addEventListener('pointerdown',e=>grab(e,i));rack.append(b);
     }
     rack.append(button('all-roles',()=>select(-1),active===-1));
+    rack.scrollLeft=scroll;
+    const selected=rack.querySelector('button[aria-pressed=true]');
+    if(focused&&selected instanceof HTMLElement)selected.focus({preventScroll:true});
+    if(visible!==active&&selected&&rack.scrollWidth>rack.clientWidth)selected.scrollIntoView({block:'nearest',inline:'nearest'});
+    visible=active;
     tools.replaceChildren();
     const current=seat();
     if(!state.review){

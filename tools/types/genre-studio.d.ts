@@ -14,6 +14,7 @@ interface StageItem extends StageMapItem { meta: StageMeta }
 interface StageNote { s: number; n: number; l?: number; v?: number; a?: number; g?: number; w?: string }
 interface StagePattern { len: number; notes: StageNote[]; lanes: { dst: string; vals: number[] }[] }
 interface StageTrack {
+  sounds?: { kit?: (StagePatch | null)[] | null }[];
   name: string; solo?: number; sound?: string; kit?: (StagePatch | null)[]; patch: StagePatch; patterns: StagePattern[];
   role?: string; mute?: number; level: number; pan: number; sends: number[]; inserts: StageInsert[];
 }
@@ -23,7 +24,7 @@ interface StagePatch {
 }
 interface StageSong {
   bpm: number; meter?: { num: number; den: number }; key?: number;
-  tracks: StageTrack[]; scenes: { id: string; pats: number[] }[]; sections: { scene: string }[];
+  tracks: StageTrack[]; scenes: { id: string; pats: number[] }[]; sections: { scene: string; pc?: number[]; vowel?: string[] }[];
   band: { members: number[]; genre?: string };
   // (compared whole, never read)
   tempo?: object; swing?: number; swingDiv?: number; tuning?: object; fx?: object; mix?: object; master?: number; stage?: object;

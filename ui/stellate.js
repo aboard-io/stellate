@@ -4469,7 +4469,7 @@ function barsOfTrack(song, K, t, whole = false) {
   });
   return out;
 }
-B.flatten = (song, t) => barsOfTrack(song, songCtx((song.band && song.band.meter) || '44', song.key), t);
+B.flatten = (song, t, whole = false) => barsOfTrack(song, songCtx((song.band && song.band.meter) || '44', song.key), t, whole);
 // The effects spaceSong took away for one shared space, and each track's sends to them, put back on buses of their own. In place.
 /** @param {BandBuiltSong} out */
 function restoreSpace(out) {

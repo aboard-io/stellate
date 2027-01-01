@@ -659,7 +659,7 @@ interface BandApi {
   latin(word: string): BandSyllable[];
   // build, addMember
   build(song: SongData | null, o?: BandBuildOpts | null): BandBuiltSong;
-  flatten(song: BandSong, t: number): BandNote[][];
+  flatten(song: BandSong, t: number, whole?: boolean): BandNote[][];
   addMember(song: BandSong, o?: BandAddOpts | null): BandBuiltSong;
   // reading a song back
   seedProfile(song: BandBuiltSong): BandSeedProfile;
