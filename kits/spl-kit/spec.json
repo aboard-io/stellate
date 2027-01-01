@@ -9488,6 +9488,12 @@
       "notes",
       "track"
     ],
+    "scores.list": [
+      "composer",
+      "kind",
+      "text",
+      "from"
+    ],
     "scores.open": [
       "id"
     ],
