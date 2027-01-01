@@ -19,7 +19,7 @@ Table: The bar, from left to right
 | Control | Function |
 | --- | --- |
 | The button at the left | Shows and hides [the browser](#the-browser). B does the same. |
-| The name of the song | Opens the song menu: [open, keep, rename, export](files.md), and **Settings > Chords** and **Settings > Video**. |
+| The name of the song | Opens the song menu: [new, open, save, rename, share](files.md) and settings. |
 | **Back to start** | Puts the play line at the first bar. Return does the same. |
 | **Stop**, **Play** | Stop and start the song. Space does both. |
 | **Record** | Records on the armed track or, if none is armed, the selected track. R does the same. |
@@ -27,9 +27,9 @@ Table: The bar, from left to right
 | **Metronome** | Gives a click on each beat. |
 | The dark display | Shows the bar and the beat, the time, the tempo, the time signature and the key. A click on the tempo, the time signature or the key opens [its menu](timeline.md#changing-the-tempo-and-the-swing-of-the-whole-song). |
 | **Undo**, **Redo** | Take back the last change, and make it again. |
-| **Arrange**, **Notation**, **Room**, **Canvas**, **Map** | Switch between tracks, sheet music, the 3D Room, Handwriting Canvas, and the zooming map. |
+| **Arrange**, **Notation**, **Room**, **Canvas**, **Map** | Switch between tracks, sheet music, the 3D Room, Handwriting Canvas, and the zooming map. **View**, beside them, also opens **Chords** and **Video**. |
 
-On a narrow screen, look in the song menu for **Key and scale…**, **Back to start** and **Metronome** when they do not fit in the bar.
+On a narrow screen, press the time for **Key and scale**, **Back to start** and **Metronome** when they do not fit in the bar.
 
 Rest the pointer on a button or a control to read what it is, the key that does the same, and its value. The next tooltip appears at once. Press Tab to see tooltips from the keyboard.
 
@@ -104,12 +104,12 @@ Table: The rooms
 | **Model a recording** | [An instrument](model-recording.md) made from a recording of single notes. | **Model a recording**, among **All settings** in the instrument tab |
 | **Remix**, **Decks** | [Playing live](live.md), with one song or two. | [Remix](#room:remix/in) and [Decks](#room:decks/in) under **Experiments** · **Play and record** |
 | **Video** | [Cutting the video](video.md). | **Edit** in **Video** |
-| **Export** | [Sound, notes and video](exporting.md) as files. | **Export > Export…** in the song menu |
+| **Export** | [Sound, notes and video](exporting.md) as files. | **Share > Export…** in the song menu |
 | **Notation** | [The notes on staves](score.md). | **Notation** in the bar, or open **Clip**, then **View** and **Show score** |
 | **Model Lab** | Edit [a model](instrument-panels.md). | **All settings** on a model track's instrument tab |
 | **Instrument** | [A modeled instrument](models.md), drawn as it is. | |
 | **Recording** | [A recording](recording.md), at full size. | **Record and edit** on a clip |
-| **Chords** | [Chords](chords.md) for a whole part. | Choose **Settings > Chords** in the song menu. |
+| **Chords** | [Chords](chords.md) for a whole part. | **Chords** in the **View** menu |
 | **Compose** | [A new song](genres.md) from a genre or an idea. | **New > Compose…** in the song menu |
 | **World music** | Rhythms, scales and tunings from many places, with lessons. | **More scales…** in the menu of the key |
 | **Tuning** | [Scales and tunings](tunings.md). | **Tuning…** in the menu of the instrument, in the instrument tab |

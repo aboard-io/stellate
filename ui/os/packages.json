@@ -522,6 +522,8 @@
     "design.js",
     "files.js",
     "shelves.js",
+    "page.js",
+    "menus.js",
     "feedback.js",
     "help.js",
     "note-files.js",

@@ -785,6 +785,24 @@
     "song.link"
    ]
   },
+  "song.keep": {
+   "about": "Saves the song with your songs and says where it went.",
+   "needs": "the page, open",
+   "see": [
+    "song.save",
+    "song.saveAs"
+   ],
+   "why": "It needs the page, which opens it."
+  },
+  "song.saveAs": {
+   "about": "Asks for a name, saves the song under it, and goes on with that one. The song saved before stays as it was.",
+   "needs": "the page, open",
+   "see": [
+    "song.save",
+    "song.keep"
+   ],
+   "why": "It needs the page, which opens it."
+  },
   "song.link": {
    "about": "Returns a web address that holds the whole song. Opening the address opens the song. Recordings on audio tracks stay behind, and a very long song does not fit.",
    "example": "say song.link",

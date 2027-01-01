@@ -464,6 +464,55 @@ const tools = o => {
     one('remove', 'close', msg('fxface-remove', { name: o.name }), o.remove)].filter(Boolean);
 };
 
+/** HOW LONG A LIST MAY BE (docs/HIG.md 19). A menu shows MOST rows: one with more, under headings, has each heading as a row that opens.
+ *  One of more than LONG that has none, such as the tracks of a big song, has a field to find one by */
+const MOST = 8, LONG = 12;
+/** @param {PlainMenuRow} i @returns {i is PlainMenuItem} */
+const isRow = i => !!i && i !== '-' && !(i instanceof Node) && !i.head;
+const headOf = (/** @type {PlainMenuRow} */ i) => i && i !== '-' && !(i instanceof Node) ? i.head : undefined;
+/** the rows of a menu, its headings made rows that open where it would be too long @param {PlainMenuRow[]} items @returns {PlainMenuRow[]} */
+function nested(items) {
+  const rows = items.filter(Boolean);
+  if (rows.filter(isRow).length <= MOST || rows.filter(headOf).length < 2) return rows;
+  /** @type {PlainMenuRow[]} */ const out = [];
+  /** @type {PlainMenuRow[] | null} */ let under = null;
+  for (const i of rows) {
+    const head = headOf(i);
+    if (head) { under = []; out.push({ label: head, items: under }); }
+    else if (i === '-') { under = null; out.push(i); }
+    else (under || out).push(i);
+  }
+  // (a heading over nothing is no menu, and a line stands between two things)
+  const full = out.filter(i => !isRow(i) || !Array.isArray(i.items) || i.items.length);
+  return full.filter((i, n) => i !== '-' || n > 0 && n < full.length - 1 && full[n - 1] !== '-');
+}
+/** every row that does something in LIST and under it, each with what it is under @param {PlainMenuRow[]} list @param {string} [of] @returns {{ row: PlainMenuItem, of: string }[]} */
+const leaves = (list, of = '') => list.filter(isRow).flatMap(i => Array.isArray(i.items) ? leaves(i.items, i.label) : i.go ? [{ row: i, of }] : []);
+const plainText = (/** @type {unknown} */ s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+/** what TEXT finds in LIST: the names that begin with it, and then those that have all its words @param {PlainMenuRow[]} list @param {string} text */
+function finds(list, text) {
+  const q = plainText(text).trim(), words = q.split(/\s+/);
+  const all = leaves(list).map(x => ({ row: x.row, name: plainText(x.row.label), by: plainText(x.row.label + ' ' + x.of) })).filter(x => words.every(w => x.by.includes(w)));
+  return all.sort((a, b) => Number(b.name.startsWith(q)) - Number(a.name.startsWith(q))).map(x => x.row);
+}
+/** ONE OF MANY, where a list on the page would be a screen long: a button that says what is chosen, and its menu.
+ *  @type {S88PlainApi['pick']} */
+function pick(o) {
+  const now = o.options.find(x => x[0] === o.value), name = now ? now[1] : o.empty || '';
+  const open = (/** @type {Event & { currentTarget: HTMLElement }} */ e) => {
+    /** @type {PlainMenuItem[]} */ const out = [];
+    for (const [v, label, group] of o.options) {
+      const row = { label, on: v === o.value, go: () => o.set(v) };
+      if (!group) { out.push(row); continue; }
+      const at = out.find(i => i.items && i.label === group)?.items;
+      if (Array.isArray(at)) at.push(row); else out.push({ label: group, items: [row] });
+    }
+    menu(e.currentTarget, out, { label: o.label, find: o.options.length > LONG });
+  };
+  return h('button', { type: 'button', class: 'pl-pick' + (o.class ? ' ' + o.class : ''), 'data-k': o.id || null, 'aria-haspopup': 'menu', 'aria-label': o.label + ': ' + name, title: o.label, disabled: !!o.disabled, onclick: open },
+    h('span', null, lfos(name)));
+}
+
 let shut = null;
 const dismissed = new WeakSet();
 const closeMenu = () => { if (shut) shut(); };
@@ -478,7 +527,7 @@ function menu(at, items, /** @type {Parameters<S88PlainApi["menu"]>[2]} */ o = {
   const rootLabel = o.label || msg('control-menu');
   const box = h('div', { class: 'pl-pop' + (o.cls ? ' ' + o.cls : ''), role: o.role || 'menu', 'aria-label': rootLabel });
   const narrow = () => innerWidth < 720;
-  /** @type {{ panel: HTMLElement, rows: unknown[], label: string, trigger?: HTMLButtonElement, depth: number, hoverOut?: number }[]} */
+  /** @type {{ panel: HTMLElement, rows: PlainMenuRow[], label: string, trigger?: HTMLButtonElement, depth: number, hoverOut?: number }[]} */
   const stack = [];
   let hoverTimer = 0;
   const clearHover = () => { if (hoverTimer) { clearTimeout(hoverTimer); hoverTimer = 0; } };
@@ -507,16 +556,20 @@ function menu(at, items, /** @type {Parameters<S88PlainApi["menu"]>[2]} */ o = {
     sub.style.left = clamp(left, 8, Math.max(8, innerWidth - sr.width - 8)) + 'px';
     sub.style.top = clamp(tr.top - 6, 8, Math.max(8, innerHeight - sr.height - 8)) + 'px';
   };
-  const fillPanel = (panel, list, depth, label, trigger) => {
-    const rows = list.filter(Boolean);
-    const nodes = [];
+  /** @param {HTMLElement} panel @param {PlainMenuRow[]} list @param {number} depth @param {string} label @param {HTMLElement} [trigger] @param {string} [text] what is typed to find one by */
+  const fillPanel = (panel, list, depth, label, trigger, text) => {
+    const whole = nested(list), found = text ? finds(whole, text) : null, rows = found ? found.slice(0, 40) : whole;
+    const long = text !== undefined || depth === 0 && o.find || whole.filter(isRow).length > LONG && !whole.some(i => i instanceof Node);
+    /** @type {HTMLElement[]} */ const top = [];
+    /** @type {Node[]} */ const nodes = [];
     if (depth > 0 && narrow()) {
-      nodes.push(h('button', { type: 'button', class: 'pl-sub-back', role: 'menuitem', onclick: () => popMobile() },
+      top.push(h('button', { type: 'button', class: 'pl-sub-back', role: 'menuitem', onclick: () => popMobile() },
         icon('back1', 14), h('span', null, label)));
-      nodes.push(h('hr'));
+      top.push(h('hr'));
     }
     for (const [n, i] of rows.entries()) {
-      const prev = rows[n - 1];
+      const before = rows[n - 1], prev = isRow(before) ? before : null;
+      if (!i) continue;
       if (i === '-') {
         if (!slider || prev?.label) nodes.push(h('hr'));
       } else if (i instanceof Node) nodes.push(i);
@@ -530,17 +583,17 @@ function menu(at, items, /** @type {Parameters<S88PlainApi["menu"]>[2]} */ o = {
           'aria-haspopup': hasSub || i.sub ? 'menu' : null,
           'aria-expanded': hasSub ? 'false' : null,
           'data-k': i.k || null,
-          class: [i.bad && 'bad', hasSub && 'has-sub'].filter(Boolean).join(' '),
+          class: [i.bad && 'bad', hasSub && 'has-sub', hasSub && i.on && 'holds'].filter(Boolean).join(' '),
           disabled: !!i.off, style: i.icon ? { 'min-height': '44px' } : null,
           title: typeof i.off === 'string' ? i.off : null,
           onclick: hasSub ? () => openSub(i, btn, depth + 1, true) : () => {
             closeMenu();
             if (slider) at.focus({ preventScroll: true });
-            i.go();
+            i.go?.();
           }
         }, i.icon && icon(i.icon), h('span', null, lfos(i.label)), i.keys && h('kbd', { 'aria-hidden': 'true' }, i.keys), (hasSub || i.sub) && icon('fwd', 14));
         if (hasSub) {
-          btn.addEventListener('pointerenter', ev => {
+          btn.addEventListener('pointerenter', (/** @type {PointerEvent} */ ev) => {
             if (ev.pointerType === 'touch' || narrow() || i.off) return;
             clearHover();
             if (stack[depth + 1]?.trigger === btn) return;
@@ -548,7 +601,7 @@ function menu(at, items, /** @type {Parameters<S88PlainApi["menu"]>[2]} */ o = {
             hoverTimer = setTimeout(() => openSub(i, btn, depth + 1, false), immediate ? 0 : 75);
           });
         } else {
-          btn.addEventListener('pointerenter', ev => {
+          btn.addEventListener('pointerenter', (/** @type {PointerEvent} */ ev) => {
             if (ev.pointerType === 'touch' || narrow()) return;
             clearHover();
             if (stack.length > depth + 1) hoverTimer = setTimeout(() => closeFrom(depth + 1), 110);
@@ -557,19 +610,25 @@ function menu(at, items, /** @type {Parameters<S88PlainApi["menu"]>[2]} */ o = {
         nodes.push(btn);
       }
     }
-    panel.replaceChildren(...nodes);
-    return rows;
+    if (found && !found.length) nodes.push(h('p', { class: 'pl-none', role: 'status' }, msg('app-nothing-found')));
+    const field = long && panel.querySelector(':scope > .pl-find');
+    // (the field that is typed in stays where it is: what it finds comes after it)
+    if (text !== undefined && field) { while (field.nextSibling) field.nextSibling.remove(); panel.append(...nodes); return whole; }
+    if (long) top.push(h('input', { type: 'search', class: 'pl-in pl-find', 'aria-label': msg('control-find'), placeholder: msg('control-find'), autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+      oninput: (/** @type {Event & { currentTarget: HTMLInputElement }} */ e) => { closeFrom(depth + 1); fillPanel(panel, list, depth, label, trigger, e.currentTarget.value); } }));
+    panel.replaceChildren(...top, ...nodes);
+    return whole;
   };
   const popMobile = () => {
     if (stack.length <= 1) return closeMenu();
     const popped = stack.pop(), cur = stack[stack.length - 1];
     box.setAttribute('aria-label', cur.label);
-    fillPanel(box, cur.rows, 0, cur.label);
+    fillPanel(box, cur.rows, cur.depth, cur.label);
     placeRoot();
     const trig = [...box.querySelectorAll(':scope > button')].find(b => b.querySelector('span')?.textContent === popped.label);
     (trig || box.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true });
   };
-  /** @param {{ label: string, off?: boolean, items?: unknown[] | (() => unknown[] | Promise<unknown[]>) }} item @param {HTMLButtonElement} btn @param {number} depth @param {boolean} moveFocus */
+  /** @param {PlainMenuItem} item @param {HTMLButtonElement} btn @param {number} depth @param {boolean} moveFocus */
   const openSub = async (item, btn, depth, moveFocus) => {
     clearHover();
     if (item.off) return;
@@ -624,7 +683,7 @@ function menu(at, items, /** @type {Parameters<S88PlainApi["menu"]>[2]} */ o = {
     const on = document.activeElement;
     const activePanel = narrow() ? box : (on?.closest?.('.pl-sub') || stack[stack.length - 1]?.panel || box);
     const scopeBtns = (/** @type {Element} */ p) => [...p.querySelectorAll(':scope > button:not(:disabled)')];
-    const btns = activePanel.querySelectorAll('.nem2, .tempos, .ch-line, .tu-from, .sc-keys, .rg-picker').length
+    const btns = activePanel.querySelectorAll('.nem2, .pl-two, .tempos, .ch-line, .tu-from, .sc-keys, .rg-picker').length
       ? [...activePanel.querySelectorAll('button:not(:disabled)')] : scopeBtns(activePanel);
     const step = ev.key === 'ArrowDown' ? 1 : ev.key === 'ArrowUp' ? -1 : 0, go = (/** @type {Element | null | undefined} */ e) => { ev.preventDefault(); ev.stopPropagation(); if (isHtml(e)) e.focus(); };
     if (ev.key === 'Tab') { // (round and round: the page behind is not where it leads)
@@ -662,7 +721,8 @@ function menu(at, items, /** @type {Parameters<S88PlainApi["menu"]>[2]} */ o = {
   // (the keyboard was in it: it goes back to what the menu is of, before what was chosen is done)
   shut = () => { clearHover(); const held = box.contains(document.activeElement) || document.activeElement === document.body; shut = null; document.removeEventListener('pointerdown', away, true); document.removeEventListener('keydown', lost, true); dropEl(box); if (held) back(); if ('closed' in o && typeof o.closed === 'function') o.closed(); };
   // (one that holds only a slider is for the slider)
-  const first = box.querySelector('input, [aria-checked=true], button') || box.querySelector('[role=slider]'); if (isHtml(first)) first.focus({ preventScroll: false });
+  // (on a phone the field to find by waits to be pressed, or its keyboard lies over the list)
+  const first = box.querySelector((matchMedia('(pointer: coarse)').matches ? 'input:not(.pl-find)' : 'input') + ', [aria-checked=true], button') || box.querySelector('[role=slider]'); if (isHtml(first)) first.focus({ preventScroll: false });
   return box;
 }
 /** the gradients every knob uses, once a page */
@@ -715,5 +775,5 @@ function mapControl(item,send){
     set:(/** @type {number} */ n,/** @type {string} */ group)=>send(item,{[field.name]:n},group)});
   throw Error('No compact control for '+field.kind);
 }
-root.S88Plain = { mapControl, goalKit, part, tint, h, grid, fill, icon, sign, action, lfos, number, ICONS, valued, range, pin, reachLine, strip, knob, slider, fader, choice, tools, menu, closeMenu, dismissed: e => dismissed.has(e), defs, dragging: false };
+root.S88Plain = { mapControl, goalKit, part, tint, h, grid, fill, icon, sign, action, lfos, number, ICONS, valued, range, pin, reachLine, strip, knob, slider, fader, choice, tools, menu, pick, closeMenu, dismissed: e => dismissed.has(e), defs, dragging: false };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

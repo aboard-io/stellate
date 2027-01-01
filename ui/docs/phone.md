@@ -89,10 +89,10 @@ To add the studio to the home screen:
 
 To bring a song from a computer to a phone:
 
-1. On the computer, choose **Export > Save as disk** in the song menu.
+1. On the computer, choose **Share > Save as disk** in the song menu.
 2. Send the picture to the phone, for example by a cloud folder.
 3. On the phone, tap the song menu button at the left.
-4. Choose **Open file…**.
+4. Choose **Open > File…**.
    The browser asks for a file.
 5. Choose the picture.
    The song opens in place of the one that was open.

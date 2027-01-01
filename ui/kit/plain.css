@@ -65,9 +65,14 @@
 .pl :is(.pl-pop, .pl-sub) > button:hover, .pl :is(.pl-pop, .pl-sub) > button:focus-visible, .pl :is(.pl-pop, .pl-sub) > button[aria-expanded=true] { background: #eceeee } .pl :is(.pl-pop, .pl-sub) > button:focus-visible { outline-width: 2px; outline-offset: -2px }
 .pl :is(.pl-pop, .pl-sub) > button kbd { color: var(--pl-soft); font: inherit; font-weight: 500; letter-spacing: .04em } .pl :is(.pl-pop, .pl-sub) > button svg { flex: none; margin-inline-end: -3px }
 @media (hover: none) { .pl :is(.pl-pop, .pl-sub) > button kbd { display: none } }
-.pl :is(.pl-pop, .pl-sub) > button[aria-checked=true] { font-weight: 700 }
+.pl :is(.pl-pop, .pl-sub) > button:is([aria-checked=true], .holds) { font-weight: 700 }
 .pl :is(.pl-pop, .pl-sub) > button.bad { color: #b3260a }
 .pl :is(.pl-pop, .pl-sub) > button:is(:disabled, [aria-disabled=true]) { color: #8b9297; cursor: default; background: none }
+/* (the field of a long list stays at its top while the list goes by) */
+.pl :is(.pl-pop, .pl-sub) > .pl-find { position: sticky; top: 0; z-index: 1; margin-bottom: 6px } .pl-none { margin: 6px 12px; color: var(--pl-soft) }
+/* (two that undo each other have one row between them) */
+.pl-pop .pl-two { display: flex; gap: 6px; padding: 0 0 6px } .pl .pl-pop .pl-two > button { flex: 1 1 0 }
+.pl button.pl-pick { text-align: start; max-width: 100%; cursor: pointer } button.pl-pick > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 /* THE GRID (docs/GRID.md). Sixes. The inner grid is a module, --mod. Six of them are a unit, the height of a line; six units with the gaps
    between them, a module each, are its width; a standing one is the same on its side. A unit and its gap are a cell, and anything bigger is
    whole cells, so every edge meets its neighbour's. In a line the first cell has what it is (its picture, a switch, an arrow) and its name

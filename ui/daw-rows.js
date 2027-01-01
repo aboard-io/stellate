@@ -505,7 +505,6 @@ function addOver(id, param) {
 }
 /** what can still have a line on a bus or the master: [its id in the song, its name] */
 const freeOver = id => (id === 'master' ? ofSong() : ofBus(Number(id.slice(3)))).filter(([p]) => !lanes().some(l => overOf(l) === id && l.target.param === p));
-const overMenu = (el, id) => menu(el, [{ head: msg('rows-change-over-the-song', { name: g.busName(id) }) }, ...freeOver(id).map(([p, label]) => ({ label, go: () => addOver(id, p) }))], { label: msg('rows-automation') });
 /** the line over the song for the setting at a place in it: { on: it has one, go: shows it, or draws the first }, or null */
 function laneFor(at) {
   if (at?.startsWith('vid.lab.')) {
@@ -769,8 +768,10 @@ const api = { chordsAlong, feelLine, tempoLine, scenes: () => vid === 2 ? projec
     const mine = this.own(t, pad).map(l => laneRow(l, W, 48, pad >= 0));
     return pad >= 0 ? mine : mine.concat(moves().lanes(t).filter(q => q.kind === 'wave').map(q => moves().row(t, q, W)));
   },
-  menu: (el, more = []) => menu(el, [{ head: msg('rows-show-along-the-song') }, ...ROWS.map(([id, w]) => ({ label: w(), on: isOn(id), go: () => show(id) })), { head: msg('rows-automation') }, ...[...(S().buses || []).map((_, k) => 'bus' + k), 'master'].map(id => ({ label: g.busName(id), off: !freeOver(id).length, go: () => overMenu(el, id) })), '-',
-    { label: msg('rows-all-automation'), on: A.lanesSeen.any(), go: () => window.S88C.exec('auto.show') }, ...more], { label: msg('rows-rows') }) };
+  // snaps: what clips keep to, where the bar over the tracks has no room for it: { snaps, snap }
+  menu: (el, snaps = {}) => window.S88MenuRows.open(el, 'rows', { shown: isOn, over: [...(S().buses || []).map((_, k) => 'bus' + k), 'master'].map(id => ({ id, name: g.busName(id), free: freeOver(id) })), lanes: A.lanesSeen.any(), ...snaps },
+    { label: msg('rows-rows'), do: { 'auto.add': r => addOver(r.args.module === 'master' ? 'master' : 'bus' + r.args.g, r.args.param) } })
+};
 return api;
 };
 })();

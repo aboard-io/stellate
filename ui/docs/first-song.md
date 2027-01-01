@@ -47,11 +47,11 @@ Use **Arrange** in the view selector at the right of the bar. On a phone, tap th
 
 To set up a song in A minor:
 
-1. Under **Compose** on the start page, choose **Start from scratch**. From an open song, choose **New song** in the song menu.
+1. Under **Compose** on the start page, choose **Start from scratch**. From an open song, choose **New > New song** in the song menu.
    The song has four tracks called Drums, Bass, Keys and Lead. Its first part, Verse, lasts eight bars.
-2. Press the tempo number in the top bar. On a phone, choose **Tempo…** in the song menu.
+2. Press the tempo number in the top bar. On a phone, tap the time.
 3. Drag **Tempo** to 118 and close the menu.
-4. Press the key in the bar. If it is hidden, choose **Key and scale…** in the song menu.
+4. Press the key in the bar. If it is hidden, press the time and choose **Key and scale**.
 5. Choose A.
 6. Open the same menu again and choose **Minor**.
 
@@ -136,7 +136,7 @@ To bring in the bass at bar 9:
 6. Press the bar ruler near the end of bar 8 and press **Play**.
    Listen for the bass as Verse 2 begins.
 7. Stop playback.
-8. Press **Back to start** in the bar. If it is hidden, choose it in the song menu.
+8. Press **Back to start** in the bar. If it is hidden, press the time and choose it there.
 9. Press **Play** to hear both parts.
 
 To repeat the change, drag across the strip above the bar numbers. Turn on **Loop** to repeat the marked bars.
@@ -147,7 +147,7 @@ Use the part menu to rename Verse 2 if you prefer Chorus.
 
 The browser keeps the song after each change. Choose **Save** in the song menu to add it to [your songs](files.md).
 
-For a WAV file, choose **Export > Export…** in the song menu. Leave **The song** on and turn the other outputs off. Choose **The whole song**, then **Export**. See [Exporting](exporting.md).
+For a WAV file, choose **Share > Export…** in the song menu. Leave **The song** on and turn the other outputs off. Choose **The whole song**, then **Export**. See [Exporting](exporting.md).
 
 ## Making a beat in SPL
 

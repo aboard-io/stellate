@@ -2081,13 +2081,24 @@ interface S88UnitsApi {
 
 // ======================================================================= interface merges into existing globals
 interface PlainMenuItem {
-  label?: string;
-  head?: string;
-  on?: boolean;
-  off?: boolean;
+  label?: string | undefined;
+  head?: string | undefined;
+  on?: boolean | undefined;
+  /** it cannot be done now: true, or why */
+  off?: boolean | string | undefined;
   sub?: boolean;
-  go?: () => void;
+  go?: (() => unknown) | undefined;
+  /** the menu it opens */
+  items?: PlainMenuRow[] | (() => PlainMenuRow[] | Promise<PlainMenuRow[]>);
+  check?: boolean | undefined;
+  bad?: boolean | undefined;
+  icon?: string;
+  /** the keys that do the same */
+  keys?: string | undefined;
+  /** its data-k */
+  k?: string;
 }
+type PlainMenuRow = PlainMenuItem | Node | '-' | null | undefined | false;
 
 interface PlainButtonProps {
   type?: 'button' | 'submit';
@@ -2286,7 +2297,9 @@ interface S88PlainApi {
   slider(o: Record<string, unknown>): HTMLElement;
   fader(o: Record<string, unknown>): HTMLElement;
   tools(o: Record<string, unknown>): HTMLElement;
-  menu(anchor: Element | null | undefined, items: ReadonlyArray<PlainMenuItem | Node | '-' | null | undefined | false>, opts?: { cls?: string; label?: string; role?: 'dialog'; returnFocus?: () => void; closed?: () => void }): HTMLElement | void;
+  menu(anchor: Element | null | undefined, items: ReadonlyArray<PlainMenuItem | Node | '-' | null | undefined | false>, opts?: { cls?: string; label?: string; role?: 'dialog'; find?: boolean; returnFocus?: () => void; closed?: () => void }): HTMLElement | void;
+  /** One of many: a button that says what is chosen, and its menu. options: [value, label, the group it is under] */
+  pick(o: { label: string; value: string; options: ReadonlyArray<readonly [string, string, string?]>; set: (value: string) => void; id?: string; class?: string; empty?: string; disabled?: boolean }): HTMLButtonElement;
   choice(label: string, items: ReadonlyArray<readonly [string, string]>, current: string, onChange: (value: string) => void, signs?: Record<string, string>): HTMLElement;
   closeMenu(): void;
   menuAt?: { x: number; y: number } | null;
@@ -2332,8 +2345,9 @@ interface S88AppApi {
   tabletopTrack(t?: number): number;
   tabletopTape(s: TableState | null): TableTapedMachine | null;
   standBy(slot: number): number[];
-  standOf(t: number): TableThing | null;
+  standOf(t: number): { slot: number; name: string } | null;
   standKinds(): Array<{ value: string; label: string }>;
+  /** the kind that is most like what a track plays */ standLike(t: number): string;
   maxTracks(): number;
   inserts(tr: Track): Array<Insert | null | undefined>;
   selectTrack(t: number): void;

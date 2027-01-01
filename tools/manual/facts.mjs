@@ -16,7 +16,7 @@ const lower = s => String(s).toLowerCase();
 /** the command pages: a page's name, its title and the starts of the ids on it (the longest start that fits wins) */
 export const COMMAND_PAGES = [
   ['song', 'Song and file commands', ['song', 'file', 'files', 'disk', 'init', 'memory', 'limits', 'edit', 'tempo', 'io', 'scores']],
-  ['view', 'View and page commands', ['view', 'go', 'app', 'dialog', 'list', 'machine', 'library', 'icon', 'text', 'patch', 'feedback', 'faults']],
+  ['view', 'View and page commands', ['view', 'go', 'page', 'app', 'dialog', 'list', 'machine', 'library', 'icon', 'text', 'patch', 'feedback', 'faults']],
   ['transport', 'Transport and performance commands', ['transport', 'play', 'keys', 'jam', 'follow', 'groove']],
   ['pattern', 'Pattern and note commands', ['pattern', 'note', 'notes', 'roll', 'step', 'phrase', 'rhythm', 'cell']],
   ['transform', 'Transformation commands', ['transform']],

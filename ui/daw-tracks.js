@@ -79,16 +79,7 @@ const meter = at => h('i', { class: 'lvl', 'data-m': at, 'aria-hidden': 'true' }
 /** the track whose instrument track t plays, -1 when it has one of its own @param {number} t */
 const midiInto = t => E.playsInto(S(), t);
 /** where its notes go: an instrument of its own, or the one of another track */
-function midiMenu(el, t) {
-  // (a frozen one is only a recording until it is unfrozen: it says so)
-  const into = midiInto(t), ice = k => k !== into && !!S().tracks[k].freeze, why = k => E.whyNotInto(ice(k) ? O.applyAll(S(), [O.set(['tracks', k, 'freeze'], undefined)]) : S(), t, k);
-  const can = S().tracks.map((_, k) => k).filter(k => k !== t && !why(k));
-  menu(el, [{ head: msg('midi-to') }, { label: msg('midi-own'), on: into < 0, go: () => act('track.playsInto', { t, value: 0 }) },
-    ...can.map(k => ({ label: nice(S().tracks[k].name), off: ice(k) && msg('print-frozen'), on: into === k, go: () => act('track.playsInto', { t, value: k + 1 }) })),
-    ...into >= 0 ? ['-', openInto(t)] : []], { label: msg('midi-to') });
-}
-/** the way to the instrument that it plays: its sound, its drums, its effects */
-const openInto = t => ({ label: msg('midi-open', { name: nice(S().tracks[midiInto(t)].name) }), go: () => openAt('sound', midiInto(t)) });
+const midiMenu = (el, t) => W.S88MenuRows.open(el, 'track.midi', { t }, { label: msg('midi-to'), do: { into: () => openAt('sound', midiInto(t)) } });
 /** the button that says where, in the place of the volume and the pan. In a head of a phone it is a sign */
 function midiTo(t, at, small) {
   const to = nice(S().tracks[midiInto(t)].name), said = msg('midi-to-of', { name: nice(S().tracks[t].name), to });
@@ -983,11 +974,11 @@ function arrange(box, moving = false) {
       onclick: e => g.songMenu(e.currentTarget),
     }, h('span', null, nice(s.name)), icon('down', 13)),
     small ? quick('rows', msg('track-lanes-over'), 'rows',
-      e => g.X.menu(e.currentTarget, ['-', { head: msg('notes-snap') }, ...hand.snaps()]),
+      e => g.X.menu(e.currentTarget, { snaps: hand.SNAPS, snap: hand.snap }),
       { 'aria-haspopup': 'menu' }) : [
       drop('grid:snap', msg('snap-of', { to: hand.snapName() }),
         [h('small', null, msg('notes-snap')), hand.snapName()],
-        e => menu(e.currentTarget, hand.snaps(), { label: msg('notes-snap') })),
+        e => hand.snaps(e.currentTarget)),
       drop('rows', msg('track-lanes-over'), msg('track-lanes'), e => g.X.menu(e.currentTarget)),
       quick('autos', msg('track-all-automation'), 'curve', () => C.exec('auto.show'),
         { 'aria-pressed': String(shown.size > 0) }),
@@ -1198,7 +1189,7 @@ function follow() {
 Object.assign(g, { record, recording });
 /** a line of movement under the chosen track, or away again */
 const lanes = (t = U.t) => { const el = document.querySelector(`.surface [data-k="tr${t}.lanes"]`) || document.querySelector(`.head[data-t="${t}"]`); if (el) lanesOf(el, t); };
-return { moveTrack, afresh, restOf, kept, headFrom, moved: () => carried, midiInto, midiMenu, midiTo, openInto, kits, openComps, toggleComps, isKit, hasComps, drumsOf, openKit, kitKey, padMute, padSolo, padLevel, drumLevel, chooseDrum, hand, lanes, openClip, arrange, close, rest: box => views.get(box)?.rest(), zoom, mend, headOf, frame, range, toggleLoop, choose, chooseCell, openAt, openBus, openCell, records, arm, key, mute, solo, armed, meter, volume, place, addMenu };
+return { moveTrack, snapTo: hand.snapTo, afresh, restOf, kept, headFrom, moved: () => carried, midiInto, midiMenu, midiTo, kits, openComps, toggleComps, isKit, hasComps, drumsOf, openKit, kitKey, padMute, padSolo, padLevel, drumLevel, chooseDrum, hand, lanes, openClip, arrange, close, rest: box => views.get(box)?.rest(), zoom, mend, headOf, frame, range, toggleLoop, choose, chooseCell, openAt, openBus, openCell, records, arm, key, mute, solo, armed, meter, volume, place, addMenu };
 };
 Object.assign(W.S88DawTracks, { arm, records, isLevel, toLevel, toUp, dbText, meterOf, peak, headWide, INK });
 })();

@@ -47,6 +47,7 @@ Table: Commands on this page
 | [`song.feel`](#song-feel) | Shapes how the song feels from bar to bar, by changing its notes, swing and sounds. |
 | [`song.import`](#song-import) | Opens a MIDI or MusicXML file as a new song, or adds its parts to the song that is open. |
 | [`song.init`](#song-init) | Replaces the song with an empty one: eight tracks with no notes, at 120 beats per minute in C minor. |
+| [`song.keep`](#song-keep) | Saves the song with your songs and says where it went. |
 | [`song.key`](#song-key) | Sets the note that the scale and the chords start from. |
 | [`song.line`](#song-line) | Makes a whole song from one line of text, or adds one part to the song that is open. |
 | [`song.lineExplain`](#song-lineexplain) | Says what each piece of a song in one line does. |
@@ -62,6 +63,7 @@ Table: Commands on this page
 | [`song.ref`](#song-ref) | Sets the pitch that the song is tuned from. |
 | [`song.restore`](#song-restore) | Opens the song as it was at an earlier time. |
 | [`song.save`](#song-save) | Saves the song with your songs and returns its name. |
+| [`song.saveAs`](#song-saveas) | Asks for a name, saves the song under it, and goes on with that one. |
 | [`song.scale`](#song-scale) | Sets the scale of the song. |
 | [`song.swell`](#song-swell) | Makes every bar breathe: above 0 its first half goes faster and its second half slower, and below 0 the other way. |
 | [`song.swing`](#song-swing) | Plays every second step late, for a rhythm that swings. |
@@ -966,6 +968,20 @@ say len(song.tracks)
 
 See also: [`song.put`](cmd-song.md#song-put), [`init.part`](cmd-song.md#init-part), [`edit.undo`](cmd-song.md#edit-undo).
 
+## song.keep
+
+```text
+song.keep
+```
+
+Saves the song with your songs and says where it went.
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which opens it.
+
+See also: [`song.save`](cmd-song.md#song-save), [`song.saveAs`](cmd-song.md#song-saveas).
+
 ## song.key
 
 ```text
@@ -1363,6 +1379,20 @@ song.name: was "UNTITLED", now "TAKE TWO"
 ```
 
 See also: [`disk.open`](cmd-song.md#disk-open), [`song.link`](cmd-song.md#song-link).
+
+## song.saveAs
+
+```text
+song.saveAs
+```
+
+Asks for a name, saves the song under it, and goes on with that one. The song saved before stays as it was.
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which opens it.
+
+See also: [`song.save`](cmd-song.md#song-save), [`song.keep`](cmd-song.md#song-keep).
 
 ## song.scale
 

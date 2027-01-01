@@ -87,9 +87,9 @@ Table: A song that is missing
 
 To move a song out of a browser where you found it:
 
-1. Choose **Export > Save as disk** in the song menu.
+1. Choose **Share > Save as disk** in the song menu.
 2. Go to the browser where you want the song.
-3. Choose **Open file…** in the menu of the song.
+3. Choose **Open > File…** in the menu of the song.
    The browser asks for the file.
 4. Choose the picture of the disk.
 
@@ -169,7 +169,7 @@ To play from a MIDI keyboard:
 
 1. Connect the keyboard to the computer.
 2. Click the name of the track that it is to play.
-3. Open **MIDI setup…** from the song menu.
+3. Choose **Settings > MIDI setup…** in the song menu.
 4. Turn on **Web MIDI**.
    The browser asks whether the page can use MIDI.
 5. Allow it.

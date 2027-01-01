@@ -44,8 +44,27 @@ Table: Commands on this page
 | [`machine.dac`](#machine-dac) | Sets the converter of the song, the stage that gives a sound its last color. |
 | [`machine.gm`](#machine-gm) | Adds the 128 General MIDI sounds and a drum kit to the song, or takes them out. |
 | [`machine.led`](#machine-led) | Turns a filter on the output on or off. |
+| [`page.blank`](#page-blank) | Opens an empty song. |
+| [`page.bounce`](#page-bounce) | Opens the choices for turning a track or the whole song into audio. |
+| [`page.disk`](#page-disk) | Saves the song as a picture of a disk. |
+| [`page.file`](#page-file) | Opens a file from this device: a song, a recording, a MIDI file or a score. |
+| [`page.keep`](#page-keep) | Keeps what you just played, even though nothing was recording. |
+| [`page.keys`](#page-keys) | Chooses a set of keyboard shortcuts. |
+| [`page.lanes`](#page-lanes) | Opens the list of settings on a track that can be automated. |
+| [`page.learn`](#page-learn) | Makes a control follow the next knob you turn on your controller. |
+| [`page.midi`](#page-midi) | Opens the MIDI settings. |
+| [`page.original`](#page-original) | Saves a copy of a song that could not be read, exactly as it was. |
+| [`page.pad`](#page-pad) | Makes the next pad you strike the one that taps the tempo. |
+| [`page.piece`](#page-piece) | Starts a piano piece for two hands, shown as notation. |
+| [`page.row`](#page-row) | Shows or hides a row above the tracks. |
+| [`page.snap`](#page-snap) | Sets what clips snap to when you drag them. |
+| [`page.songs`](#page-songs) | Shows the list of songs. |
+| [`page.sounds`](#page-sounds) | Opens the sounds a track can use, so you can choose another. |
+| [`page.start`](#page-start) | Shows the start page. |
+| [`page.theory`](#page-theory) | Opens the shelf of scales, rhythms and tunings from around the world. |
 | [`patch.set`](#patch-set) | Sets several places of the sound of the track in one step. |
 | [`patch.value`](#patch-value) | Sets one value of the sound of the selected track, or of the selected pad on a drum track. |
+| [`view.menu`](#view-menu) | Tells what is in one of the page’s menus: each row’s name, the command it runs, and the rows of the menus inside it. |
 
 ## app.language
 
@@ -690,6 +709,306 @@ say song.machine.led
 
 See also: [`machine.dac`](cmd-view.md#machine-dac), [Aging and loss](../aging.md), [Filters](../filters.md).
 
+## page.blank
+
+```text
+page.blank
+```
+
+Opens an empty song. Undo brings back the one that was open.
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which opens it.
+
+See also: [`song.init`](cmd-song.md#song-init).
+
+## page.bounce
+
+```text
+page.bounce [track=WHOLE]
+```
+
+Opens the choices for turning a track or the whole song into audio.
+
+Table: Arguments of page.bounce
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the whole song. |
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which opens it.
+
+See also: [`bounce.run`](cmd-audio.md#bounce-run).
+
+## page.disk
+
+```text
+page.disk
+```
+
+Saves the song as a picture of a disk. Opening the picture opens the song.
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which opens it.
+
+See also: [`song.link`](cmd-song.md#song-link), [`song.save`](cmd-song.md#song-save).
+
+## page.file
+
+```text
+page.file
+```
+
+Opens a file from this device: a song, a recording, a MIDI file or a score.
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which opens it.
+
+See also: [`page.songs`](cmd-view.md#page-songs).
+
+## page.keep
+
+```text
+page.keep
+```
+
+Keeps what you just played, even though nothing was recording.
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which opens it.
+
+See also: [`transport.metro`](cmd-transport.md#transport-metro).
+
+## page.keys
+
+```text
+page.keys [name=TEXT]
+```
+
+Chooses a set of keyboard shortcuts.
+
+Table: Arguments of page.keys
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `name` | string | No |  |  | `stellate`, `classic` or `pencil`. Without a name, the shortcuts you changed are reset. |
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which opens it.
+
+See also: [`app.language`](cmd-view.md#app-language).
+
+## page.lanes
+
+```text
+page.lanes track=WHOLE
+```
+
+Opens the list of settings on a track that can be automated.
+
+Table: Arguments of page.lanes
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which opens it.
+
+See also: [`auto.add`](cmd-automation.md#auto-add).
+
+## page.learn
+
+```text
+page.learn at=TEXT
+```
+
+Makes a control follow the next knob you turn on your controller.
+
+Table: Arguments of page.learn
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `at` | string | Yes |  |  | The control’s address in the song. |
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which opens it.
+
+See also: [`midi.learn`](cmd-track.md#midi-learn).
+
+## page.midi
+
+```text
+page.midi
+```
+
+Opens the MIDI settings.
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which opens it.
+
+See also: [`midi.learn`](cmd-track.md#midi-learn).
+
+## page.original
+
+```text
+page.original
+```
+
+Saves a copy of a song that could not be read, exactly as it was.
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which opens it.
+
+See also: [`song.versions`](cmd-song.md#song-versions).
+
+## page.pad
+
+```text
+page.pad
+```
+
+Makes the next pad you strike the one that taps the tempo. Run it again to clear that.
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which opens it.
+
+See also: [`tempo.here`](cmd-song.md#tempo-here).
+
+## page.piece
+
+```text
+page.piece
+```
+
+Starts a piano piece for two hands, shown as notation.
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which opens it.
+
+See also: [`page.blank`](cmd-view.md#page-blank).
+
+## page.row
+
+```text
+page.row id=TEXT
+```
+
+Shows or hides a row above the tracks.
+
+Table: Arguments of page.row
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | `chords`, `trans`, `feel`, `tempo` or `video`. |
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which opens it.
+
+See also: [`auto.add`](cmd-automation.md#auto-add).
+
+## page.snap
+
+```text
+page.snap value=NUMBER|TEXT
+```
+
+Sets what clips snap to when you drag them.
+
+Table: Arguments of page.snap
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number or string | Yes |  |  | A length in bars, such as 1 or 0.25. `auto` follows the zoom, and 0 turns snapping off. |
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which opens it.
+
+See also: [`clip.move`](cmd-audio.md#clip-move).
+
+## page.songs
+
+```text
+page.songs
+```
+
+Shows the list of songs.
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which opens it.
+
+See also: [`page.file`](cmd-view.md#page-file), [`disk.open`](cmd-song.md#disk-open).
+
+## page.sounds
+
+```text
+page.sounds track=WHOLE
+```
+
+Opens the sounds a track can use, so you can choose another.
+
+Table: Arguments of page.sounds
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | Yes |  |  | The track, counted from 0. |
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which opens it.
+
+See also: [`library.find`](cmd-view.md#library-find).
+
+## page.start
+
+```text
+page.start
+```
+
+Shows the start page.
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which opens it.
+
+See also: [`page.songs`](cmd-view.md#page-songs).
+
+## page.theory
+
+```text
+page.theory [kind=TEXT]
+```
+
+Opens the shelf of scales, rhythms and tunings from around the world.
+
+Table: Arguments of page.theory
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `kind` | string | No |  |  | `scale`, `rhythm` or `tuning`. |
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which opens it.
+
+See also: [`scale.write`](cmd-additional.md#scale-write).
+
 ## patch.set
 
 ```text
@@ -748,6 +1067,31 @@ song.tracks[1].patch.res: was 10, now 45
 ```
 
 See also: [`op.kind`](cmd-op.md#op-kind), [`sound`](lib-matrix.md#sound).
+
+## view.menu
+
+```text
+view.menu name=TEXT [at=MAP]
+```
+
+Tells what is in one of the page’s menus: each row’s name, the command it runs, and the rows of the menus inside it.
+
+Table: Arguments of view.menu
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `name` | string | Yes |  |  | The menu, such as `song`, `track`, `chord` or `section`. With a name no menu has, it gives the names of the menus. |
+| `at` | map | No |  |  | What the menu is for. A section is `{"k": 0}` and a track is `{"t": 0}`, counted from 0. |
+
+> **Note:** A program that runs the command gets a map with `rows`. A row that cannot run now has `off`, with the reason.
+
+```spl alone
+view.menu name="section" at={"k": 0}
+```
+
+The song does not change.
+
+See also: [`go.places`](cmd-view.md#go-places).
 
 ## Related topics
 

@@ -13,7 +13,7 @@
 //   first(id)               how far a new route takes it
 (function (W) {
 'use strict';
-const LFOS = [2, 3, 12, 13], OTHERS = [1, 9, 5, 6, 7, 15, 8, 30]; // (the envelopes, how it is played, chance, and the Fourth Hand's rod)
+const LFOS = [2, 3, 12, 13], ENVELOPES = [1, 9], PLAYED = [5, 6, 7, 15, 8, 30], OTHERS = [...ENVELOPES, ...PLAYED]; // (played: by a hand, by chance, and by the Fourth Hand's rod)
 const M = () => W.S88, A = () => W.S88App, msg = W.S88L10n.t;
 const lfo = src => LFOS.indexOf(src);
 // A source can drive the route or scale it. A silent assignment stays editable.
@@ -45,10 +45,12 @@ function route(to, src) {
   const k = (sound(to)?.mod || []).findIndex(r => r && r.src === src && r.amt && M().destId(r.dst) === to.id);
   return k < 0 ? null : { k, r: sound(to).mod[k] };
 }
+/** what mod.wire is told, to join SRC to a setting. o: as wire has it */
+const wiring = (to, src, o = {}) => ({ src: M().MOD_SRCS[src], dst: to.id, ...(to.key && { key: to.key }), amt: o.amt ?? first(to.id), ...(lfo(src) >= 0 && { lfo: o.lfo || {} }) });
 W.S88Movers = {
-  LFOS, OTHERS, ALL: [...LFOS, ...OTHERS], lfo, name, short, sound, route, first, uses,
+  LFOS, ENVELOPES, PLAYED, OTHERS, wiring, ALL: [...LFOS, ...OTHERS], lfo, name, short, sound, route, first, uses,
   at: (place, page) => A().destAt(place, page.pad, page.t),
-  wire: (to, src, o = {}) => run(to, 'mod.wire', { src: M().MOD_SRCS[src], dst: to.id, ...(to.key && { key: to.key }), amt: o.amt ?? first(to.id), ...(lfo(src) >= 0 && { lfo: o.lfo || {} }) }, o.merge),
+  wire: (to, src, o = {}) => run(to, 'mod.wire', wiring(to, src, o), o.merge),
   /** the length of the song that an LFO goes round in, by its number in the list. 0: at its own rate */
   sync: (to, k, value) => run(to, 'lfo.sync', { k, value }),
   amount: (to, k, value, merge) => run(to, 'mod.amt', { k, value }, merge),

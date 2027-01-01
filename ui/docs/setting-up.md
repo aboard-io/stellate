@@ -30,7 +30,7 @@ To open STELLATE for the first time:
    The song plays. It starts with a voice that speaks, and the instruments come in under it.
 4. Click the same button to stop.
 
-The next time you visit in this browser, the page opens where you left off. To return, choose **Start page** in the song menu. Open it with the song name or the menu button at the left on a phone.
+The next time you visit in this browser, the page opens where you left off. To return, choose **New > Start page** in the song menu. Open it with the song name or the menu button at the left on a phone.
 
 Samples and wave cubes load after the sound engine. A track may stay silent until its sounds arrive.
 
@@ -53,7 +53,7 @@ Choose **Compose**, then **Start from scratch**. In **Arrange**, select the Keys
 
 To write and change a note in the grid, select **Pencil** and click an empty square. Drag the note up or down to change its pitch, then click **Play** to hear it.
 
-For a MIDI keyboard, connect it first. Open the song menu and choose **MIDI setup…**. Turn on **Web MIDI** and allow access. Under **Keys**, leave **Keys by channel** off. Choose your track under **All inputs play**. See [MIDI setup](midi-setup.md).
+For a MIDI keyboard, connect it first. Open the song menu and choose **Settings > MIDI setup…**. Turn on **Web MIDI** and allow access. Under **Keys**, leave **Keys by channel** off. Choose your track under **All inputs play**. See [MIDI setup](midi-setup.md).
 
 Press Command-Z or Ctrl-Z to undo. Escape closes a menu or leaves a room. Press / to search the Library, including the manual. On a phone, open **Browser** to search.
 
@@ -76,7 +76,7 @@ To save the open song:
 
 1. Click the name of the song at the left of the bar.
 2. Choose **Save** to have it in the browser.
-3. Choose **Export > Save as disk** in the same menu to save it as a file.
+3. Choose **Share > Save as disk** in the same menu to save it as a file.
    The browser downloads a picture of a floppy disk. The whole song is in it.
 
 > **Warning:** Clearing the site data of the browser removes the open song and all your saved songs. A private window removes them when the window closes. Save a disk first.

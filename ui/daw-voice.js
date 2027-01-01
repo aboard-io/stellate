@@ -20,9 +20,9 @@ const face = (g, t) => {
   const plugin = tr.extPlugins?.find(p => p.isInstrument);
   if (plugin) return M.hosting ? { label: msg('plugins-open-window'), go: () => window.S88Plugins.openEditor(g, t, plugin) } : null;
   const host = window.S88Hosts?.at(S(), t);
-  if (host?.id === 'stand') return { room: true, label: msg('stand-open'), go: () => g.enter('room') };
+  if (host?.id === 'stand') return { room: 'room', label: msg('stand-open'), go: () => g.enter('room') };
   if (!host && !g.Z.shapeOf?.(tr)) return null;
-  return { room: true, label: host ? msg('voice-open-face', { kind: host.kind }) : msg('voice-open-the-instrument'), go: () => {
+  return { room: 'room:face', label: host ? msg('voice-open-face', { kind: host.kind }) : msg('voice-open-the-instrument'), go: () => {
     A.U.track = g.U.t = t;
     if (window.S88Hosts?.face(S(), t)) g.U.rackDetail = t;
     g.enter('room:face');
@@ -31,7 +31,7 @@ const face = (g, t) => {
 /** where a sound with no panel of its own is shaped @param {{ mode?: number } | null | undefined} tr */
 const shaper = tr => (tr?.mode === 4 ? 'room:recording' : 'room:model');
 /** @param {VoiceHost} g @param {unknown} pad */
-const editSound = (g, pad) => ({ room: true, label: pad ? msg('voice-shape-drum') : msg('dev-edit-sound'), go: () => g.enter(shaper(S().tracks[g.U.t])) });
+const editSound = (g, pad) => ({ room: shaper(S().tracks[g.U.t]), label: pad ? msg('voice-shape-drum') : msg('dev-edit-sound'), go: () => g.enter(shaper(S().tracks[g.U.t])) });
 /** @param {VoiceHost} g @param {number} t */
 const expand = (g, t) => {
   const tr = S().tracks[t];

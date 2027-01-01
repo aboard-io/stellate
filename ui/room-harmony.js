@@ -90,7 +90,7 @@ W.S88Rooms.made.harmony = async (el, g) => {
   const parts = () => { const n = {}; return S().sections.map((_, k) => { const t = g.secName(k); n[t] = (n[t] || 0) + 1; return [k, t + (n[t] > 1 ? ' ' + n[t] : '')]; }); };
   const partIn = () => select(msg('harmony-part'), 'h-part', parts(), g.U.k, v => { g.U.k = +v; A.U.arrange.at = +v; A.chordLoop.stop(); Object.assign(F.chosen, { p: F.of().p, sel: 0 }); g.paint(); });
   const keyIn = () => select(msg('harmony-key'), 'h-key', M.NOTE_NAMES.map((t, j) => [j, t]), S().key || 0, v => act('song.modulate', { key: +v, scale: S().scale }));
-  const scaleIn = () => button('h-scale', W.S88ScalePick.name(), e => W.S88ScalePick.open(e.currentTarget), { 'aria-label': msg('app-scale') + ': ' + W.S88ScalePick.name(), 'aria-haspopup': 'dialog' });
+  const scaleIn = () => button('h-scale', W.S88ScalePick.name(), e => g.keyMenu(e.currentTarget), { 'aria-label': msg('app-scale') + ': ' + W.S88ScalePick.name(), 'aria-haspopup': 'dialog' });
   /** a mark by the part's name: how many parts play these chords, and a way for this one to have its own */
   const shared = () => { const says = msg('harmony-shared', { count: c.shares.length, parts: listed([...new Set(c.shares.map(g.secName))]) });
     return c.shares.length > 1 && button('h-shared', [icon('link', 14), String(c.shares.length)], e => menu(e.currentTarget, [{ head: says }, { label: msg('harmony-different-chords-for'), go: () => F.own(c.k) }], { label: says }), { class: 'pl-b pl-q h-shared', 'aria-label': says, title: says, 'aria-haspopup': 'menu' }); };

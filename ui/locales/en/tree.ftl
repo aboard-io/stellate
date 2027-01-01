@@ -480,6 +480,9 @@ tree-add-an-insert = Add an insert
 # Track > Clip
 tree-add-audio = Add audio
 
+# Page > Menus
+tree-add-automation = Add automation
+
 # Chords > Chord
 tree-add-bass = Add bass
 
@@ -1034,6 +1037,9 @@ tree-bounce = Bounce
 
 # Track
 tree-bounce-in-place = Bounce in place
+
+# Page > Menus
+tree-bounce-options = Bounce options
 
 # Choice for Guitar model
 tree-bouzouki = Bouzouki
@@ -2934,7 +2940,7 @@ tree-folded-sine = Folded sine
 # The effect Filterlab
 tree-follow = Follow
 
-# Keyboards > MIDI
+# Page > Menus
 tree-follow-a-controller = Follow a controller
 
 # Design > Playground
@@ -3624,7 +3630,7 @@ tree-hear-original-or-transformed = Hear original or transformed
 # Studios > Studio
 tree-hear-the-band = Hear the band
 
-# Labs > Chord harp
+# Chords > Chord
 tree-hear-the-chord = Hear the chord
 
 # Track > Sound > From a recording
@@ -6108,6 +6114,9 @@ tree-keep-in-song = Keep in song
 # Track > Place in the room
 tree-keep-it-still = Keep it still
 
+# Page > Menus
+tree-keep-last-take = Keep last take
+
 # Loop
 tree-keep-loop = Keep loop
 
@@ -6975,6 +6984,9 @@ tree-mend = Mend
 # Room
 tree-menu = Menu
 
+# Page
+tree-menus = Menus
+
 # A layer of the kind Wild
 tree-metal = Metal
 
@@ -7031,6 +7043,9 @@ tree-midi-port = MIDI port
 
 # Song > Inputs and outputs > Midi
 tree-midi-route = Midi route
+
+# Page > Menus
+tree-midi-settings = Midi settings
 
 # Choice for progs.#.chords.#.q
 tree-min = Min
@@ -7400,6 +7415,9 @@ tree-new-path = New path
 
 # Track > Pattern
 tree-new-pattern = New pattern
+
+# Page > Menus
+tree-new-piano-piece = New piano piece
 
 # Design > Genre > Prog
 tree-new-progression = New progression
@@ -8075,6 +8093,9 @@ tree-open-a-comment-again = Open a comment again
 
 # Song > File
 tree-open-a-disk = Open a disk
+
+# Page > Menus
+tree-open-a-file = Open a file
 
 # Design > Genre
 tree-open-a-genre = Open a genre
@@ -9870,6 +9891,9 @@ tree-repeat-pointer-actions = Repeat pointer actions
 # Choice for tracks.#.clips.#.mode
 tree-repitch = Repitch
 
+# Page > Menus
+tree-replace-instrument = Replace instrument
+
 # Studios > Play
 tree-replant = Replant
 
@@ -10164,11 +10188,17 @@ tree-save-a-path = Save a path
 # Program > Kit > Builder
 tree-save-and-run = Save & run
 
-# Track > Sound > Rack
+# Song
 tree-save-as = Save as
+
+# Page > Menus
+tree-save-as-disk = Save as disk
 
 # Track > Sound > Layer > FM
 tree-save-bank = Save bank
+
+# Page > Menus
+tree-save-original = Save original
 
 # Track > Pattern > Notes
 tree-save-svg = Save svg
@@ -10521,6 +10551,9 @@ tree-shore = Shore
 # Song > Theory > Words
 tree-short-or-long = Short or long
 
+# Page > Menus
+tree-shortcuts = Shortcuts
+
 # Choice for Wild model
 tree-shot = Shot
 
@@ -10532,6 +10565,9 @@ tree-show = Show
 
 # Picture > Film
 tree-show-a-layer = Show a layer
+
+# Page > Menus
+tree-show-a-row = Show a row
 
 # Page > Feedback
 tree-show-faults = Show faults
@@ -10743,6 +10779,9 @@ tree-song-key = Song key
 # Loss
 tree-song-volume = Song volume
 
+# Page > Menus
+tree-songs = Songs
+
 # Choice for Singer
 tree-soprano = Soprano
 
@@ -10946,6 +10985,9 @@ tree-start-fresh = Start fresh
 
 # Labs > Life
 tree-start-from = Start from
+
+# Page > Menus
+tree-start-page = Start page
 
 # Track > Sound > LFO
 tree-starts = Starts
@@ -11447,6 +11489,9 @@ tree-tap-8-color = Tap 8 color
 
 # The effect Delaylab
 tree-tap-9-color = Tap 9 color
+
+# Page > Menus
+tree-tap-pad = Tap pad
 
 # Choice for Hand model
 tree-tap-shoes = Tap shoes
@@ -12237,7 +12282,7 @@ tree-vibrato-waits = Vibrato waits
 # Picture
 tree-video-synth = Video synth
 
-# Design > Genre
+# Page
 tree-view = View
 
 # Program > Kit > Builder
@@ -12435,6 +12480,9 @@ tree-what-comes-next = What comes next
 # Labs > Synth book
 tree-what-goes-in = What goes in
 
+# Page > View
+tree-what-is-in-a-menu = What is in a menu
+
 # Design > Genre > Sec
 tree-what-it-plays = What it plays
 
@@ -12563,6 +12611,9 @@ tree-words-from = Words from
 
 # Track > Pattern > Words
 tree-words-of-a-section = Words of a section
+
+# Page > Menus
+tree-world-music = World music
 
 # Room > Tape > Head > Set
 tree-worn = Worn

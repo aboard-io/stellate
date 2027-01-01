@@ -232,6 +232,188 @@
    ],
    "why": "It needs the page, which it moves."
   },
+  "view.menu": {
+   "about": "Tells what is in one of the page’s menus: each row’s name, the command it runs, and the rows of the menus inside it.",
+   "args": {
+    "name": "The menu, such as `song`, `track`, `chord` or `section`. With a name no menu has, it gives the names of the menus.",
+    "at": "What the menu is for. A section is `{\"k\": 0}` and a track is `{\"t\": 0}`, counted from 0."
+   },
+   "notes": "A program that runs the command gets a map with `rows`. A row that cannot run now has `off`, with the reason.",
+   "example": "view.menu name=\"section\" at={\"k\": 0}",
+   "see": [
+    "go.places"
+   ]
+  },
+  "page.blank": {
+   "about": "Opens an empty song. Undo brings back the one that was open.",
+   "needs": "the page, open",
+   "see": [
+    "song.init"
+   ],
+   "why": "It needs the page, which opens it."
+  },
+  "page.piece": {
+   "about": "Starts a piano piece for two hands, shown as notation.",
+   "needs": "the page, open",
+   "see": [
+    "page.blank"
+   ],
+   "why": "It needs the page, which opens it."
+  },
+  "page.start": {
+   "about": "Shows the start page.",
+   "needs": "the page, open",
+   "see": [
+    "page.songs"
+   ],
+   "why": "It needs the page, which opens it."
+  },
+  "page.songs": {
+   "about": "Shows the list of songs.",
+   "needs": "the page, open",
+   "see": [
+    "page.file",
+    "disk.open"
+   ],
+   "why": "It needs the page, which opens it."
+  },
+  "page.file": {
+   "about": "Opens a file from this device: a song, a recording, a MIDI file or a score.",
+   "needs": "the page, open",
+   "see": [
+    "page.songs"
+   ],
+   "why": "It needs the page, which opens it."
+  },
+  "page.original": {
+   "about": "Saves a copy of a song that could not be read, exactly as it was.",
+   "needs": "the page, open",
+   "see": [
+    "song.versions"
+   ],
+   "why": "It needs the page, which opens it."
+  },
+  "page.disk": {
+   "about": "Saves the song as a picture of a disk. Opening the picture opens the song.",
+   "needs": "the page, open",
+   "see": [
+    "song.link",
+    "song.save"
+   ],
+   "why": "It needs the page, which opens it."
+  },
+  "page.bounce": {
+   "about": "Opens the choices for turning a track or the whole song into audio.",
+   "args": {
+    "t": "The track, counted from 0. Without it, the whole song."
+   },
+   "needs": "the page, open",
+   "see": [
+    "bounce.run"
+   ],
+   "why": "It needs the page, which opens it."
+  },
+  "page.midi": {
+   "about": "Opens the MIDI settings.",
+   "needs": "the page, open",
+   "see": [
+    "midi.learn"
+   ],
+   "why": "It needs the page, which opens it."
+  },
+  "page.keys": {
+   "about": "Chooses a set of keyboard shortcuts.",
+   "args": {
+    "name": "`stellate`, `classic` or `pencil`. Without a name, the shortcuts you changed are reset."
+   },
+   "needs": "the page, open",
+   "see": [
+    "app.language"
+   ],
+   "why": "It needs the page, which opens it."
+  },
+  "page.pad": {
+   "about": "Makes the next pad you strike the one that taps the tempo. Run it again to clear that.",
+   "needs": "the page, open",
+   "see": [
+    "tempo.here"
+   ],
+   "why": "It needs the page, which opens it."
+  },
+  "page.keep": {
+   "about": "Keeps what you just played, even though nothing was recording.",
+   "needs": "the page, open",
+   "see": [
+    "transport.metro"
+   ],
+   "why": "It needs the page, which opens it."
+  },
+  "page.theory": {
+   "about": "Opens the shelf of scales, rhythms and tunings from around the world.",
+   "args": {
+    "kind": "`scale`, `rhythm` or `tuning`."
+   },
+   "needs": "the page, open",
+   "see": [
+    "scale.write"
+   ],
+   "why": "It needs the page, which opens it."
+  },
+  "page.sounds": {
+   "about": "Opens the sounds a track can use, so you can choose another.",
+   "args": {
+    "t": "The track, counted from 0."
+   },
+   "needs": "the page, open",
+   "see": [
+    "library.find"
+   ],
+   "why": "It needs the page, which opens it."
+  },
+  "page.lanes": {
+   "about": "Opens the list of settings on a track that can be automated.",
+   "args": {
+    "t": "The track, counted from 0."
+   },
+   "needs": "the page, open",
+   "see": [
+    "auto.add"
+   ],
+   "why": "It needs the page, which opens it."
+  },
+  "page.row": {
+   "about": "Shows or hides a row above the tracks.",
+   "args": {
+    "id": "`chords`, `trans`, `feel`, `tempo` or `video`."
+   },
+   "needs": "the page, open",
+   "see": [
+    "auto.add"
+   ],
+   "why": "It needs the page, which opens it."
+  },
+  "page.snap": {
+   "about": "Sets what clips snap to when you drag them.",
+   "args": {
+    "value": "A length in bars, such as 1 or 0.25. `auto` follows the zoom, and 0 turns snapping off."
+   },
+   "needs": "the page, open",
+   "see": [
+    "clip.move"
+   ],
+   "why": "It needs the page, which opens it."
+  },
+  "page.learn": {
+   "about": "Makes a control follow the next knob you turn on your controller.",
+   "args": {
+    "at": "The control’s address in the song."
+   },
+   "needs": "the page, open",
+   "see": [
+    "midi.learn"
+   ],
+   "why": "It needs the page, which opens it."
+  },
   "go.to": {
    "about": "Goes to a place by its address. A studio, a room or a chapter is opened.",
    "args": {

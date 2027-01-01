@@ -2,22 +2,15 @@
 // floppy disk, which has the whole song in it with its recordings (ui/os/core/png.js), or as a link, which has the song in its
 // address (ui/song-pack.js). A file dropped on the page opens too. A sound file goes where it is dropped: a recording on the bar
 // under the pointer, a pad's sample, a sound's own; while it is held over the page a mark says which. Defines window.S88DawFiles:
-//   items(g, el)       the menu's rows
+//   blank(g), choose(g), original(g, el), share(g), midi(g, el)   what rows of the song's menu do (ui/os/app/menus.js)
 //   open(g, file)      a file as the song: a disk picture, a song file or a song in SPL. A sound file is a recording at the start
 //   land(g, files, at) sound files put at a place of the page (placeAt), as one step of undo
 //   link(g, hash)      an address with a song (#s=) or a sound (#p=) in it. True when it was one
 (function () {
 'use strict';
 const msg = window.S88L10n.t;
-const musicLabels = window.S88MusicLabels;
-const keymaps = {
-  stellate: () => msg('song-menu-keymap-stellate'),
-  pencil: () => msg('song-menu-keymap-pencil'),
-  classic: () => msg('song-menu-keymap-classic'),
-};
 const language = window.S88L10n;
 const M = window.S88, L = window.S88L, O = window.S88Ops;
-const KM = () => window.S88Keymaps;
 
 /** @param {...string} f */
 const need = (...f) => window.S88Rooms.need(...f);
@@ -198,108 +191,23 @@ async function link(g, hash) {
     if (g.edit(ops, 'OPEN A SOUND')) g.say(msg('files-is-on', { name: g.nice(p.name), track: g.nice(tr?.name || '') })); return true;
   } catch (e) { g.say(e instanceof Error && e.message === M.earlySong ? M.earlySong : msg('files-that-link-has-no-song-in')); return true; }
 }
-const items = (g, el) => {
-  const labels = musicLabels, km = KM(), P = window.S88Plain;
-  const langItems = () => Object.keys(language.languages).map(code => ({
-    label: language.languages[code].name,
-    on: language.lang() === code,
-    go: () => window.S88C.exec('app.language', { lang: code }),
-  }));
-  const noteItems = () => (labels ? labels.NOTE_SYSTEMS : ['cde']).map(sys => ({
-    label: labels ? labels.NOTE_SYSTEM_LABELS[sys] : sys,
-    on: !!labels && labels.noteSystem() === sys,
-    go: () => { if (labels) { window.S88C.exec('app.noteNames', { names: sys }); if (g.paint) g.paint(); } },
-  }));
-  const keymapItems = () => [...(km ? km.PRESET_NAMES : ['stellate']).map(name => ({
-    label: keymaps[name](),
-    on: !!km && km.preset() === name,
-    go: () => { if (km) { km.setPreset(name); if (g.say) g.say(keymaps[name]()); } },
-  })), ...(km && Object.keys(km.overrides()).length ? ['-', { label: msg('song-menu-reset-shortcuts'), go: () => km.clearOverrides() }] : [])];
-  const C = window.S88C, A = window.S88App, bar = el?.closest('header.bar'), small = (bar?.clientWidth || innerWidth) < 821, metro = !!M.transport?.metro, keys = id => km?.keysOf(id);
-  // (what the bar of a phone has no room for)
-  const its = g.inHand?.();
-  // Use the bar itself so a narrower pane and a resized window agree.
-  const absent = (key, width) => bar ? !bar.querySelector('[data-k=' + key + ']') : innerWidth <= width;
-  const playing = its ? (small ? [
-    { label: msg('app-undo'), off: !its.canUndo(), go: () => g.undo() },
-    '-'] : []) : [
-    small && { label: msg('app-undo'), off: !window.S88Doc.canUndo(), go: () => C.exec('edit.undo') },
-    small && { label: msg('app-redo'), off: !window.S88Doc.canRedo(), go: () => C.exec('edit.redo') },
-    absent('start', 960) && { label: msg('app-back-to-start'), go: () => g.goBar(0) },
-    absent('metro', 960) && { label: msg('bar-metronome'), check: true, on: metro, go: () => C.exec('transport.metro') },
-    absent('capture', 1560) && A.capture.fresh() && { label: msg('keep-playing') + '…', go: () => window.S88Performance.keep(g, el) },
-    small && '-',
-    small && { label: msg('app-tempo') + '…', go: () => g.tempoMenu(el) },
-    small && { label: msg('song-menu-metre') + '…', go: () => g.meterMenu(el) },
-    absent('key-menu', 1090) && { label: msg('app-key-and-scale') + '…', go: () => g.keyMenu(el) },
-  ].filter(Boolean);
-  if (!its && playing.length) playing.push('-');
-  const store = window.S88KeptSong;
-  const originals = async () => {
-    /** @type {string[]} */
-    const texts = await store.getOriginals();
-    if (!texts.length) return g.say(msg('files-original-failed'));
-    if (texts.length === 1) return original(g, texts[0]);
-    const label = msg('files-save-original');
-    P.menu(el, texts.map((text, i) => ({
-      label: label + ' ' + (i + 1), go: () => original(g, text)
-    })), { label });
-  };
-  const versionsItems = async () => {
-    const l = await store.getSnapshots();
-    if (!l.length) return [{ label: msg('song-menu-earlier-none'), off: true, go: () => {} }];
-    // (a version is known by its time. Those of another song are under its name)
-    const names = [...new Set(l.map(x => g.nice(x.name)))];
-    return names.flatMap(name => [{ head: name }, ...l.filter(x => g.nice(x.name) === name).map(x => ({
-      label: language.date(x.ts, { weekday: 'short', hour: 'numeric', minute: '2-digit' }),
-      go: async () => { if (await C.exec('song.restore', { ts: x.ts }) !== false) g.leave?.(); }
-    }))]);
-  };
-  return [
-    ...playing,
-    { label: msg('song-menu-new-song'), go: () => { opened(g, g.blankSong()); g.U.tab = 'notes'; g.U.shut = !!g.onMap?.(); g.paint(); } },
-    { label: msg('visual-new'), items: [
-      { label: msg('song-menu-new-piece'), go: () => window.S88DawNoteBase.begin(g, el) },
-      { label: msg('song-menu-write-new-song'), go: () => g.enter('room:compose') },
-      { label: msg('pg-title'), go: () => g.enter('lab:playground') },
-      { label: msg('gs-title'), go: () => g.enter('lab:genre-studio') },
-    ] },
-    { label: msg('song-menu-open'), go: () => g.find('songs') },
-    { label: msg('song-menu-open-file'), go: () => choose(g) },
-    '-',
-    ...(M.refusedSong !== undefined ? [{ label: msg('files-save-original'), go: () => original(g) }] : [
-      { label: msg('song-menu-save'), keys: keys('song.keep'), go: () => keepIt(g) },
-      { label: msg('song-menu-save-as'), keys: keys('song.saveAs'), go: () => saveAs(g, el) },
-      ...(store?.hasOriginals ? [{ label: msg('files-save-original'), go: originals }] : []),
-    ]),
-    { label: msg('song-menu-rename'), go: () => g.ask(el, msg('files-song-name'), g.nice(M.song.name), v => g.edit([O.set(['name'], v)], 'RENAME SONG'), 20) },
-    { label: msg('song-menu-earlier'), items: versionsItems },
-    '-',
-    { label: msg('daw-export'), items: [
-      { label: msg('bounce-song-run'), go: () => window.S88Performance.quick(g, g.U.t, 'song') },
-      { label: msg('bounce-options'), go: () => window.S88Performance.bounce(g, g.U.t, 'song') },
-      { label: msg('song-menu-export'), go: () => g.enter('room:export') },
-      ...(M.refusedSong === undefined ? [{ label: msg('song-menu-save-disk'), go: () => save(g) }] : []),
-      { label: msg('song-menu-copy-link'), go: () => share(g) },
-    ] },
-    '-',
-    { label: msg('song-menu-learn-compose'), go: () => window.S88Start.show() },
-    { label: msg('msetup-menu'), async go() {
-      try {
-        await need('midi-setup.css', 'midi-setup.js');
-        window.S88MidiSetup.open(g, el);
-      } catch (e) { g.say(e.message); }
-    } },
-    { label: msg('builder-settings'), items: [
-      { label: msg('song-menu-language'), items: langItems },
-      { label: msg('song-menu-note-naming'), items: noteItems },
-      { label: msg('song-menu-shortcuts'), items: keymapItems },
-      '-',
-      ...[['chords', msg('tabs-chords')], ['video', msg('tabs-video')]].map(([tab, label]) => ({ label, go: () => A.nav.open(tab) })),
-      '-',
-      { label: msg('song-menu-open-source'), go: () => C.exec('help.credits') },
-    ] },
-  ];
+/** an empty song, open at its notes */
+const blank = g => { opened(g, g.blankSong()); g.U.tab = 'notes'; g.U.shut = !!g.onMap?.(); g.paint(); };
+/** a song that could not be read, as it came: the one that is open, or one of those that are kept */
+const originals = async (g, el) => {
+  if (M.refusedSong !== undefined) return original(g);
+  /** @type {string[]} */
+  const texts = await window.S88KeptSong.getOriginals();
+  if (!texts.length) return g.say(msg('files-original-failed'));
+  if (texts.length === 1) return original(g, texts[0]);
+  const label = msg('files-save-original');
+  window.S88Plain.menu(el, texts.map((text, i) => ({ label: label + ' ' + (i + 1), go: () => original(g, text) })), { label });
+};
+const midi = async (g, el) => {
+  try {
+    await need('midi-setup.css', 'midi-setup.js');
+    window.S88MidiSetup.open(g, el);
+  } catch (e) { g.say(e.message); }
 };
 const page = () => { const V = window.S88Surface; return V && V.ready ? V.page.g : null; };
 addEventListener('dragover', e => { const d = e.dataTransfer, g = page(); if (e.defaultPrevented) return unmark(); if (!d || ![...d.types].includes('Files')) return; e.preventDefault(); if (!g || !soundHeld(d)) return unmark(); d.dropEffect = 'copy'; show(g, e); });
@@ -308,5 +216,5 @@ addEventListener('drop', e => { const g = page(), d = e.dataTransfer, files = d 
   const entries=[...(d?.items || [])].map(i=>i.webkitGetAsEntry?.()).filter(x=>x!=null);
   if (entries.some(x=>x.isDirectory)) { g.samplerFiles=entries; g.enter('room:sampler'); return; }
   take(g, files, files.some(isSound) ? placeAt(g, e.clientX, e.clientY) : null); });
-window.S88DawFiles = { isSound, items, save, keepIt, saveAs, open, land, placeAt, link };
+window.S88DawFiles = { isSound, blank, choose, originals, share, midi, save, keepIt, saveAs, open, land, placeAt, link };
 })();

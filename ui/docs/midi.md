@@ -28,7 +28,7 @@ The buttons beside `C4` move the keys down and up by an octave. On a track of dr
 To play from a MIDI keyboard:
 
 1. Connect the keyboard to the computer.
-2. Choose **MIDI setup…** from the song menu.
+2. Choose **Settings > MIDI setup…** in the song menu.
 3. Turn on **Web MIDI**.
    Allow MIDI access when the browser asks.
 4. Under **Keys**, turn off **Keys by channel**. Choose the track under **All inputs play**.
@@ -38,7 +38,7 @@ To play from a MIDI keyboard:
 ## Keeping what you played
 
 Play the keys or pads, or use a MIDI keyboard. If you hear a phrase you want,
-press **Keep take** in the bar. It uses the last track you played. If it is hidden, choose **Keep last take…** in the song menu. Each track remembers
+press **Keep take** in the bar. It uses the last track you played. If it is hidden, press the time and choose **Keep last take**. Each track remembers
 five minutes of notes in memory. Closing the song clears them.
 
 * With the song playing, the notes go where you played them. If a part went
@@ -89,7 +89,7 @@ To teach several, open **MIDI setup…** and choose **Controllers**, then **Lear
 
 To save a MIDI file:
 
-1. Choose **Export > Export…** in the song menu.
+1. Choose **Share > Export…** in the song menu.
    The [Export room](#room:export/in) opens.
 2. Choose **The notes**.
 3. Choose **MIDI** beside **Written as**.

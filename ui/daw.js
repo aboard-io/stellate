@@ -204,12 +204,12 @@ const tempoNumber = (number, unit) => {
 /** On a phone the time is the way to the tempo, which is under it, and to what else sets the time: the bar has no room for each */
 const timeButton = (/** @type {Node} */ pos) => {
   const label = tempoLabel(tempoText());
-  return h('button', { type: 'button', class: 'lcd', 'data-k': 'time-menu', 'aria-haspopup': 'menu', title: msg('app-tempo'), 'aria-label': label, onclick: (/** @type {MouseEvent & { currentTarget: HTMLElement }} */ e) => timeMenu(e.currentTarget) },
+  return h('button', { type: 'button', class: 'lcd', 'data-k': 'time-menu', 'aria-haspopup': 'menu', title: msg('app-tempo'), 'aria-label': label, onclick: (/** @type {MouseEvent & { currentTarget: HTMLElement }} */ e) => tempoMenu(e.currentTarget) },
     pos, speed = h('b', null, tempoText()));
 };
-const timeMenu = (/** @type {HTMLElement} */ el) => tempoMenu(el, ['-', { label: msg('meter-title'), go: () => meterMenu(el) }, { label: msg('app-key-and-scale'), go: () => keyMenu(el) },
-  { label: msg('bar-metronome'), check: true, on: !!M.transport.metro, go: () => C.exec('transport.metro') }, { label: msg('app-back-to-start'), go: () => goBar(0) }]);
-const tempoMenu = (/** @type {HTMLElement} */ el, /** @type {unknown[]} */ more = []) => {
+/** the menu under the tempo. What else sets the time is in it where the bar has no room for it */
+const tempoMenu = (/** @type {HTMLElement} */ el) => {
+  const bar = el.closest('header.bar'), absent = (/** @type {string} */ k) => !!bar && !bar.querySelector('[data-k=' + k + ']');
   const line = P.range({ id: 'bpm', song: 'bpm', label: msg('app-tempo'), min: M.BPM_MIN, max: M.BPM_MAX, step: 1, arrow: 1, fine: 0.1, curve: tempoWay, value: tempoNow(), format: Units.bpm,
     parse: s => { const n = window.S88Typed.measure(s.replace(/(\d),(\d{3})(?!\d)/, '$1$2')).n; if (n == null || n < M.BPM_MIN || n > M.BPM_MAX) { say(msg('tap-range', { min: M.BPM_MIN, max: M.BPM_MAX })); return NaN; } return n; },
     grab: grabTempo, set: putTempo, done: doneTempo });
@@ -224,21 +224,45 @@ const tempoMenu = (/** @type {HTMLElement} */ el, /** @type {unknown[]} */ more 
     half.disabled = lo > 0.5; twice.disabled = hi < 2;
   };
   const swing = window.S88Plain.range({ id: 'swing', song: 'swing', label: msg('app-swing'), min: 50, max: 75, def: 50, value: S().swing || 50, format: x => Units.percent(x), set: set(['swing'], 'SWING'), done: paint });
-  menu(el, [h('div', { class: 'tempos' }, half, line, twice, swing), S().tempo?.length > 0 && h('p', { class: 'tempo-line' }, msg('tempo-line-too')), ...window.S88Performance.tempoItems(), ...more], { label: msg('app-tempo'), closed: () => { followTempo = null; if (line.classList.contains('turning')) window.S88Hold.cancel(); } });
+  const block = () => h('div', null, h('div', { class: 'tempos' }, half, line, twice, swing), S().tempo?.length > 0 && h('p', { class: 'tempo-line' }, msg('tempo-line-too')));
+  window.S88MenuRows.open(el, 'time', { meter: absent('metre-menu'), key: absent('key-menu'), metro: absent('metro'), start: absent('start'), fresh: absent('capture') && A.capture.fresh() },
+    { label: msg('app-tempo'), do: { 'transport.locate': () => goBar(0) }, parts: { tempo: block, ...keyParts(el) }, closed: () => { followTempo = null; if (line.classList.contains('turning')) window.S88Hold.cancel(); } });
   followTempo = sync; sync(tempoNow());
 };
-/** the way to the shelf of rhythms, scales and tunings (ui/room-theory.js), at the end of a menu */
-const theoryDoor = (kind, label) => (LENT && LENT.enter ? ['-', { label, go: () => { window.S88Rooms.theoryAt = kind; LENT.enter('room:theory'); } }] : []);
-const keyMenu = el => window.S88ScalePick.open(el, theoryDoor('scale', msg('theory-more-scales')));
-const exportMenu = el => menu(el, [{ label: msg('daw-the-whole-song'), go: () => exportSong({ mix: true, format: '24' }) }, { label: msg('daw-each-sound-on-its-own'), go: () => exportSong({ mix: false, stems: true, format: '24' }) }, { label: msg('daw-the-notes'), go: () => exportSong({ mix: false, midi: 'written' }) }], { label: msg('daw-export') });
+/** what the menu of the key has that is no list: a scale as it is written, and the pitch the song is tuned from */
+const keyParts = el => ({ scale: () => () => window.S88ScalePick.open(el), tuning: () => window.S88TuningUi.section(el).filter(x => !x.head) });
+const keyMenu = el => window.S88MenuRows.open(el, 'key', {}, { label: msg('app-key-and-scale'), parts: keyParts(el) });
 const exportSong = async o => { try { say(msg('daw-making-the-file')); const r = await window.S88ExportPage.ask(o, { progress: p => { const e = $('.say:not(.newer)'); if (e) { clearTimeout(sayTimer); e.textContent = msg('daw-making-the-file-progress', { done: Units.percent(p * 100) }); } } }); say(r.error ? r.line : r.name ? msg('daw-saved', { name: r.name }) : r.line); } catch (e) { say(msg('daw-it-couldn-t-be-exported', { error: e.message })); } };
 /** a song opened. False when it was refused: it has been said why, and the song that was here stays */
 /** another song in place of this one. entry: the one under Songs, Yours that it is saved in */
 const open = (song, name, entry) => { if (!A.setSong({ ...song, id: M.newId() }, name, { label: 'OPEN' })) { paint(); return false; } if (entry) L.setEntry(S().id, entry, S().name); Object.assign(U, { t: 0, k: 0, sel: [], live: null, pad: 0, bus: null, mark: null }); Object.assign(TR.loop, { from: 0, to: 0, on: false }); A.U.arrange.at = 0; home(); setTimeout(home, 200); paint(); return true; };
 /** back to bar 1, once the engine has stopped */
 const home = () => { if (playing()) return; from = 0; A.U.arrange.stopBar = null; C.exec('transport.locate', { bar: 0 }); };
-const songMenu = el => menu(el, window.S88DawFiles.items(LENT, el), { label: msg('daw-song') });
-const ask = (el, label, value, done, max = 16) => { const i = h('input', { class: 'pl-in', 'aria-label': label, value, maxlength: max }); const f = h('form', { style: { padding: '8px', display: 'flex', gap: '8px' }, onsubmit: e => { e.preventDefault(); const v = i.value.trim(); closeMenu(); if (v) done(v); } }, i, h('button', { class: 'pl-b' }, msg('app-save'))); menu(el, [f], { label }); i.select(); };
+/** the bar of a phone has no room for Undo: the song's menu has it there */
+const songMenu = el => {
+  const bar = el.closest('header.bar'), keys = window.S88Keymaps;
+  window.S88MenuRows.open(el, 'song', { small: (bar?.clientWidth || innerWidth) < 821, lent: inHand, keymap: keys?.preset(), keysChanged: !!keys && Object.keys(keys.overrides()).length > 0 }, { label: msg('daw-song'), do: {
+    'edit.undo': () => undo(), 'song.link': () => window.S88DawFiles.share(LENT), 'bounce.run': () => window.S88Performance.quick(LENT, U.t, 'song'),
+    'song.restore': async r => { if (await C.exec(r.run, r.args) !== false) LENT.leave?.(); } } });
+};
+/** the page's side of the commands page.* (ui/os/app/page.js) */
+const does = () => {
+  const F = () => window.S88DawFiles, rows = window.S88MenuRows, keys = window.S88Keymaps;
+  /** @type {NonNullable<S88AppApi['opens']>} */
+  const gives = {
+    'page.blank': () => F().blank(LENT), 'page.piece': () => window.S88DawNoteBase.begin(LENT, rows.under()), 'page.start': () => window.S88Start.show(),
+    'page.songs': () => LENT.find('songs'), 'page.file': () => F().choose(LENT), 'page.original': () => F().originals(LENT, rows.under()),
+    'song.keep': () => F().keepIt(LENT), 'song.saveAs': () => F().saveAs(LENT, rows.under()), 'page.disk': () => F().save(LENT), 'page.midi': () => F().midi(LENT, rows.under()),
+    'page.bounce': ({ t }) => t == null ? window.S88Performance.bounce(LENT, U.t, 'song') : window.S88Performance.bounce(helpers(), t),
+    'page.keys': ({ name }) => { if (!name) keys.clearOverrides(); else { keys.setPreset(name); say(msg('song-menu-keymap-' + name)); } },
+    'page.pad': () => window.S88Performance.tapPad(), 'page.keep': () => window.S88Performance.keep(LENT, rows.under()),
+    'page.theory': ({ kind }) => { window.S88Rooms.theoryAt = kind || 'scale'; LENT.enter('room:theory'); },
+    'page.sounds': ({ t }) => { if (A.standOf(t)) return TR.openAt('sound', t); U.t = t; paint(); U.toSounds(); }, 'page.lanes': ({ t }) => X.laneMenu(rows.under(), t),
+    'page.row': ({ id }) => X.show(id), 'page.snap': ({ value }) => TR.snapTo(Number.isNaN(Number(value)) ? value : Number(value)), 'page.learn': ({ at }) => window.S88MidiKnobs.ask(at),
+  };
+  rows.gives(gives);
+};
+const ask = (...a) => window.S88MenuRows.ask(...a);
 const blank = window.S88DawBlank;
 
 // ======================================================================= the picture of a pattern
@@ -276,113 +300,26 @@ function removeTrack(el, t) {
     go: () => window.S88Performance.bounce(helpers(), i)
   })), '-', { label: msg('app-remove'), bad: true, go: remove }], { label: nice(s.tracks[t].name) });
 }
-/** the sounds like what track T plays; on drums, like the drum that is chosen too */
-const alikeItems = t => {
-  const tr = S().tracks[t];
-  if (!A.shelves?.alike || tr.mode === 4 && !tr.clips?.length) return [];
-  return [{ label: tr.mode === 3 ? msg('alike-kits-like-this') : msg('alike-sounds-like-this'), go: () => C.exec('library.alike', { t, ...tr.mode === 4 ? { clip: 0 } : {} }) }];
-};
 /** the rooms a track has: its instrument as large as the page and what it is made of, or its recordings */
-const trackRooms = t => (S().tracks[t].mode === 4 ? [{ room: true, label: msg('clips-record-and-edit'), go: () => LENT.enter('room:recording') }] : window.S88DawVoice.items(LENT, t))
+const trackRooms = t => (S().tracks[t].mode === 4 ? [{ room: 'room:recording', label: msg('clips-record-and-edit'), go: () => LENT.enter('room:recording') }] : window.S88DawVoice.items(LENT, t))
   .filter(x => x.room).map(x => ({ ...x, go: () => { TR.choose(t); x.go(); } }));
-/** what a track stands at in the room (docs/ROOM.md), and the menu that puts it there, or at something else, or takes it out */
-const standName = t => A.standOf(t)?.name || msg('stand-in');
-const standMenu = (el, t) => {
-  const at = A.standOf(t), like = A.standLike(t), kinds = A.standKinds();
-  menu(el, [...C.when('stand.all', {}) ? [{ label: msg('stand-all'), go: () => act('stand.all', {}) }, '-'] : [], ...at ? [{ label: msg('stand-open'), go: () => TR.openAt('sound', t) }, { label: msg('stand-leave'), go: () => act('stand.leave', { t }) }, '-'] : [], { head: at ? msg('stand-plays', { name: at.name }) : msg('stand-put') },
-    // (what is most like its sound is first)
-    ...[...kinds.filter(k => k.value === like && !at), ...kinds.filter(k => at || k.value !== like)].map(k => ({ label: k.label, off: C.whyNot('stand.put', { t, kind: k.value }) || false, go: () => act('stand.put', { t, kind: k.value }) }))], { label: msg('stand-in') });
-};
 const trackMenu = (el, t) => {
-  const { tracks } = S(), tr = tracks[t], to = msg('daw-name'), own = TR.midiInto(t) < 0, drums = tr.mode === 3;
-  const move = by => () => TR.moveTrack(t, t + by);
-  const soundItems = [
-    ...LENT.enter && own ? trackRooms(t) : [],
-    window.S88Bench.item({ t }),
-    ...own ? alikeItems(t) : [],
-    { label: msg('midi-to') + '…', go: () => TR.midiMenu(el, t) },
-    ...own && tr.mode !== 4 && tr.host?.id !== 'tabletop' ? [{ label: tr.host?.id === 'stand' ? msg('stand-plays', { name: standName(t) }) : msg('stand-put') + '…', go: () => standMenu(el, t) }] : [],
-    ...own ? [{ label: msg('daw-microphone-item'), go: () => micMenu(el, t) }] : [],
-  ].filter(Boolean);
-  const perfItems = window.S88Performance.trackItems(helpers(), t).filter(Boolean);
-  menu(el, [
-    ...own ? [
-      { label: drums ? msg('daw-replace-kit') : msg('daw-change-the-sound-item'), go: () => { U.t = t; paint(); U.toSounds(); } },
-      { label: msg('daw-change-over-the-song'), go: () => X.laneMenu(el, t) },
-      { label: msg('tabs-sound'), items: soundItems },
-    ] : [
-      TR.openInto(t),
-      { label: msg('midi-to') + '…', go: () => TR.midiMenu(el, t) },
-    ],
-    '-',
-    { label: msg('daw-duplicate'), off: tracks.length >= A.maxTracks(), go: () => act('track.duplicate', { t }) },
-    { label: msg('daw-rename'), go: () => ask(el, to, nice(tr.name), v => edit([O.set(['tracks', t, 'name'], v)], 'RENAME')) },
-    { label: msg('studio-track'), items: [
-      { label: msg('daw-move-up'), off: !t, go: move(-1) },
-      { label: msg('daw-move-down'), off: t >= tracks.length - 1, go: move(1) },
-      ...perfItems.length ? ['-', ...perfItems] : [],
-    ] },
-    '-',
-    { label: msg('app-delete'), bad: true, off: tracks.length < 2, go: () => removeTrack(el, t) }
-  ], { label: nice(tr.name) });
-};
-/** what a part mostly is: one press names it, and a second verse that is not the first is Verse 2 */
-const partIds = ['part-intro', 'part-verse', 'part-chorus', 'part-bridge', 'part-break', 'part-drop', 'part-outro'];
-const PARTS = window.S88L10n.table ? window.S88L10n.table(() => partIds.map(id => msg(id))) : partIds.map(id => msg(id));
-const partNames = k => {
-  const s = S(), i = E.sceneIndex(s, s.sections[k].scene), now = secName(k).replace(/ \d+$/, '');
-  const name = v => { closeMenu(); act('scene.rename', { i, value: s.scenes.some((q, n) => n !== i && nice(q.name) === v) ? window.S88Names.copyName(s, v) : v }); };
-  return h('div', { class: 'chips partnames' }, PARTS.map(v => h('button', { type: 'button', class: 'pl-b pl-q', 'aria-pressed': String(now === v), onclick: () => { if (now !== v) name(v); else closeMenu(); } }, v)));
-};
-/** how long a part is. One that is several scenes (Build 1/1, Build 1/2) is made longer as a whole, its lines and pictures with it */
-const lengthOf = k => {
-  const s = S(), [a, b] = E.runOf(s, k), whole = b > a, bars = s.sections.slice(a, b + 1).reduce((n, x) => n + x.bars, 0);
-  const can = whole ? [bars / 2, bars, bars * 1.5, bars * 2].filter(n => n % 1 === 0 && n > b - a) : [1, 2, 4, 8, 16];
-  return h('div', { style: { padding: '2px 8px 8px' } }, choice(msg('daw-length'), can.map(n => [n, msg('count-bars', { count: n })]), bars, n => { closeMenu(); act('section.bars', { k, bars: n, ...(whole && { whole }) }); }));
+  const rooms = LENT.enter && TR.midiInto(t) < 0 ? trackRooms(t) : [];
+  window.S88MenuRows.open(el, 'track', { t, rooms: rooms.map(x => ({ id: x.room, name: x.label })) }, { label: nice(S().tracks[t].name), do: {
+    ...Object.fromEntries(rooms.map(x => [x.room, x.go])), into: () => TR.openAt('sound', TR.midiInto(t)), up: () => TR.moveTrack(t, t - 1), down: () => TR.moveTrack(t, t + 1),
+    'bounce.run': () => window.S88Performance.quick(helpers(), t), 'track.freeze': () => window.S88Performance.freeze(helpers(), t), 'track.remove': () => removeTrack(el, t) } });
 };
 const secMenu = (el, k) => {
-  const s = S(), x = s.sections[k], uses = s.sections.filter(y => y.scene === x.scene).length;
-  const split = C.labelOf('section.split'), start = secStart(k), end = start + secBars(x);
-  const move = by => () => { U.k = k + by; act('section.move', { k, to: k + by }); };
-  const singChoice = () => {
-    const tr = s.tracks[U.t];
-    if (!tr || !A.W?.sings(tr)) return null;
-    const trV = A.W.vowel(tr), eff = M.vowelAt(s, U.t, k), secOwn = x?.vowel?.[U.t] || '';
-    /** @type {Record<string, string>} */
-    const VOWEL_IDS = { ah: 'voice-vowel-ah', eh: 'voice-vowel-eh', ee: 'voice-vowel-ee', oh: 'voice-vowel-oh', oo: 'voice-vowel-oo' };
-    /** @type {[string, string][]} */
-    const opts = M.VOWELS.map(v => [v, msg(VOWEL_IDS[v.toLowerCase()] || 'voice-vowel-ah')]);
-    return h('div', { style: { padding: '2px 8px 8px' } }, choice(msg('voice-sing-as'), opts, eff, v => {
-      closeMenu();
-      const want = v === trV ? '' : v;
-      if (want !== secOwn) act('section.vowel', { k, t: U.t, value: want });
-    }));
+  const start = secStart(k), end = start + secBars(S().sections[k]), move = by => () => { U.k = k + by; act('section.move', { k, to: k + by }); };
+  const split = () => {
+    const bar = Math.floor(playing() ? barNow() : stopped());
+    ask(el, C.labelOf('section.split') + ' · ' + msg('notes-bar') + ' ' + (start + 2) + '\u2013' + end, String(bar > start && bar < end ? bar + 1 : Math.floor((start + end) / 2) + 1), v => {
+      const args = { k, at: Number(v) - start - 1 };
+      if (C.when('section.split', args)) act('section.split', args); else say(C.whyNot('section.split', args));
+    });
   };
-  menu(el, [
-    { head: uses > 1 ? msg('daw-part-played', { part: secName(k), count: uses }) : secName(k) },
-    lengthOf(k),
-    singChoice(),
-    partNames(k),
-    { label: msg('daw-rename'), go: () => ask(el, msg('daw-name'), secName(k), v => edit([O.set(['scenes', E.sceneIndex(s, x.scene), 'name'], v)], 'RENAME PART')) },
-    { label: msg('daw-copy-to-vary'), off: !E.sceneRoom(s), go: () => { if (act('section.copy', { k })) { U.k = k + 1; paint(); } } },
-    ...end > start + 1 ? [{ label: split, go: () => {
-      const bar = Math.floor(playing() ? barNow() : stopped());
-      ask(el, split + ' · ' + msg('notes-bar') + ' ' + (start + 2) + '\u2013' + end,
-        String(bar > start && bar < end ? bar + 1 : Math.floor((start + end) / 2) + 1), v => {
-          const args = { k, at: Number(v) - start - 1 };
-          if (C.when('section.split', args)) act('section.split', args);
-          else say(C.whyNot('section.split', args));
-        });
-    } }] : [],
-    { label: msg('daw-repeat-it'), go: () => act('section.ghost', { k }) },
-    { label: msg('daw-move-earlier'), off: !k, go: move(-1) },
-    { label: msg('daw-move-later'), off: k >= s.sections.length - 1, go: move(1) },
-    '-',
-    { label: msg('daw-chords'), go: () => { U.k = k; U.tab = 'chords'; U.shut = false; paint(); } },
-    { label: msg('daw-transition'), go: () => X.transMenu(el, k) },
-    '-',
-    { label: msg('app-delete'), bad: true, off: s.sections.length < 2, go: () => act('section.remove', { k }) }
-  ], { label: secName(k) });
+  window.S88MenuRows.open(el, 'section', { k }, { label: secName(k), do: { split, earlier: move(-1), later: move(1), 'section.copy': () => { if (act('section.copy', { k })) { U.k = k + 1; paint(); } },
+    chords: () => { U.k = k; U.tab = 'chords'; U.shut = false; paint(); }, 'section.transition': () => X.transMenu(el, k) } });
 };
 /** a section's place for a sound with nothing in it: a pattern it already has, or a new one */
 const addHere = (el, k, t) => { const tr = S().tracks[t], used = tr.patterns.map((p, i) => ({ p, i })).filter(x => x.p.notes.length);
@@ -822,7 +759,6 @@ const run = async (id, args) => { await window.S88C.exec(id, args); paint(); };
 const MIC = { ribbon: '<path d="M7 3h6l1 9H6zM10 12v5M7 17h6"/><path d="M8.5 5h3M8.4 7h3.2M8.3 9h3.4"/>', large: '<rect x="6" y="2" width="8" height="8" rx="3"/><path d="M7 10v6h6v-6M6 6h8"/>', pencil: '<rect x="8.5" y="2" width="3" height="3"/><path d="M8.5 5v12h3V5"/>', stage: '<circle cx="10" cy="6" r="4"/><path d="M8 9.6 9 18h2l1-8.4M6.2 7h7.6"/>', plug: '<path d="M10 2v5M8 7h4v7H8zM10 14v4"/>', box: '<circle cx="10" cy="8" r="6"/><path d="M10 2v12M4 8h12M10 14v4"/>' };
 const micPic = m => { const e = h('span', { 'aria-hidden': 'true', style: { display: 'inline-flex' } }); e.innerHTML = `<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">${MIC[m.shape] || MIC.large}</svg>`; return e; };
 const micText = m => m ? (m.near ? msg('daw-mic-at', { name: nice(m.m.name), distance: Units.metres(m.near) }) : nice(m.m.name)) : msg('daw-no-microphone');
-const micMenu = (el, t) => { const A = window.S88App, own = S().tracks[t].mic; menu(el, [{ label: A.consoleNow() ? msg('daw-the-console-s') : msg('daw-none'), on: !own, go: () => run('track.mic', { t, value: 'OFF' }) }, '-', ...A.mics().map(m => ({ label: nice(m.name), on: !!own && own.name === m.name, go: () => run('track.mic', { t, value: m.name }) }))], { label: msg('daw-microphone') }); };
 function deskCard() {
   const A = window.S88App, now = A.consoleNow(), says = now && A.consoleSays(), pick = h('button', { type: 'button', class: 'pl-b', 'data-k': 'desk', 'aria-haspopup': 'menu', onclick: e => menu(e.currentTarget, deskItems(now)) }, deskName(now), icon('down', 14));
   const c = { id: 'console', name: msg('daw-console'), sections: [{ fits: true, w: now ? [4, 4, 4] : [2, 2, 3], body: h('div', { class: 'g-list words' }, pick,
@@ -832,7 +768,7 @@ function deskCard() {
     A.habitSongs() > 0 && h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'deskForget', onclick: async () => { await window.S88C.exec('mix.forget', {}); say(msg('daw-forgotten')); paint(); } }, msg('daw-forget-what-it-learnt'))) }] };
   if (!now) return c;
   c.more = () => [{ name: nice(now.name), w: [5, 5, 6], body: h('div', { class: 'g-read', 'data-scroll': 'desk' }, h('p', { style: { margin: '0 0 6px' } }, now.about), h('p', { style: { margin: '0 0 8px', color: 'var(--pl-soft)' } }, msg('daw-method', { settings: window.S88L10n.list(says.whole), basis: now.basis || '' })),
-    says.rows.map(r => h('p', { style: { margin: '0 0 7px', 'border-left': '4px solid ' + color(r.t), 'padding-left': '8px' } }, h('b', null, nice(r.name)), ' ' + msg('daw-desk-row', { named: r.part.toLowerCase() === nice(r.name).toLowerCase() ? 'yes' : 'no', part: r.part, places: window.S88L10n.list(r.said) }) + ' ', h('span', { style: { color: 'var(--pl-soft)' } }, msg('daw-desk-why', { why: r.why })), h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'mic' + r.t, 'aria-haspopup': 'menu', 'aria-label': msg('daw-microphone-for', { name: nice(r.name) }), style: { display: 'flex', gap: '5px', 'margin-top': '3px', 'min-height': '28px' }, onclick: e => micMenu(e.currentTarget, r.t) }, r.mic && micPic(r.mic.m), micText(r.mic))))) }];
+    says.rows.map(r => h('p', { style: { margin: '0 0 7px', 'border-left': '4px solid ' + color(r.t), 'padding-left': '8px' } }, h('b', null, nice(r.name)), ' ' + msg('daw-desk-row', { named: r.part.toLowerCase() === nice(r.name).toLowerCase() ? 'yes' : 'no', part: r.part, places: window.S88L10n.list(r.said) }) + ' ', h('span', { style: { color: 'var(--pl-soft)' } }, msg('daw-desk-why', { why: r.why })), h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'mic' + r.t, 'aria-haspopup': 'menu', 'aria-label': msg('daw-microphone-for', { name: nice(r.name) }), style: { display: 'flex', gap: '5px', 'margin-top': '3px', 'min-height': '28px' }, onclick: e => window.S88MenuRows.open(e.currentTarget, 'track.mic', { t: r.t }, { label: msg('daw-microphone') }) }, r.mic && micPic(r.mic.m), micText(r.mic))))) }];
   return c;
 }
 /** a label over a menu of named things, one of them or none */
@@ -1045,13 +981,7 @@ function lendTo(file, name) {
   if (!later || later.ran(file)) lend(); else later.told.push(f => { if (f === file) lend(); });
 }
 /** the metre of the song, chosen from those there are names for */
-const meterMenu = el => {
-  const now = S().meter || { num: 4, den: 4 }, same = p => p.unmetered ? !!now.unmetered : !now.unmetered && now.num === p.num && now.den === p.den
-    && JSON.stringify(now.groups || []) === JSON.stringify(p.groups || []) && (now.cycleName || '') === (p.cycleName || '');
-  menu(el, [{ head: msg('meter-title') }, ...(musicLabels?.METER_PRESETS || []).map(p => ({ label: p.label(), on: same(p),
-    go: () => act('song.meter', { num: p.num, den: p.den, groups: p.groups || [], unmetered: p.unmetered ? 1 : 0, cycleName: p.cycleName || '' }) })),
-  ...theoryDoor('rhythm', msg('theory-more-rhythms'))], { label: msg('meter-title') });
-};
+const meterMenu = el => window.S88MenuRows.open(el, 'meter', {}, { label: msg('meter-title') });
 /** another page on the same song (ui/surface.js): it lends paint, and gets the songs, the keys that play and undo, and this page's helpers */
 /** what is recorded as a script (ui/os/app/console-macros.js) is named and kept, or let go @param {HTMLElement} at */
 const scriptStop = at => {
@@ -1059,7 +989,7 @@ const scriptStop = at => {
   menu(at, [{ label: msg('macro-stop'), go: () => ask(at, msg('script-name'), '', keep) },
     { label: msg('macro-cancel'), go: () => { C.exec('macro.cancel'); paint(); } }], { label: msg('macro-stop') });
 };
-const helpers = () => ({ get TR() { return TR; }, scriptStop, balance, seat, zoomFor, wideOf, holdName, headWide, laneRoom, barWide, notesView: () => N.view(), songMenu, tempoMenu, timeButton, tempoNumber, tempoText, tempoNow, meterMenu, exportMenu, play, playing, lendBar, inHand: () => inHand, undo, barNow, where: () => playing() ? barNow() : stopped(), seen: () => { seen(); }, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange: box => TR.arrange(box), starts, fitted, laneLeast, work, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, openLooplab, fxName, onFace, putEffect, effectMenu, fxCard, busColor, busHue, busName, ways: Ways, soundCards: brief => withPlugs(sound(brief), 'sound'), mixCards: () => withPlugs(mix(false), 'mix'), padEffects, addEffect, panText, waveCube, padsOf, secMenu, trackMenu, addTrack, openSong: open, keyMenu, remix, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, X, Z, N, D, G, U });
-async function lend(host) { U.host = host; await openPage(); return LENT; }
+const helpers = () => ({ get TR() { return TR; }, scriptStop, balance, seat, zoomFor, wideOf, holdName, headWide, laneRoom, barWide, notesView: () => N.view(), songMenu, tempoMenu, timeButton, tempoNumber, tempoText, tempoNow, meterMenu, play, playing, lendBar, inHand: () => inHand, undo, barNow, where: () => playing() ? barNow() : stopped(), seen: () => { seen(); }, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange: box => TR.arrange(box), starts, fitted, laneLeast, work, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, openLooplab, fxName, onFace, putEffect, effectMenu, fxCard, busColor, busHue, busName, ways: Ways, soundCards: brief => withPlugs(sound(brief), 'sound'), mixCards: () => withPlugs(mix(false), 'mix'), padEffects, addEffect, panText, waveCube, padsOf, secMenu, trackMenu, addTrack, openSong: open, keyMenu, remix, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, X, Z, N, D, G, U });
+async function lend(host) { U.host = host; await openPage(); does(); return LENT; }
 window.S88Daw = { lend, plug, ui: U, paint, ready: false, /** into a room, where the page has rooms */ enter: room => LENT && LENT.enter && LENT.enter(room) };
 })();

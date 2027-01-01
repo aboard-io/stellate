@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-Play the selected instrument from a keyboard, split a performance across tracks or turn a real knob to move a fader. Open MIDI setup from the song menu.
+Play the selected instrument from a keyboard, split a performance across tracks or turn a real knob to move a fader. Open MIDI setup from **Settings** in the song menu.
 
 ## Purpose
 

@@ -25,35 +25,18 @@ function keep(g, el) {
     { label:msg('app-cancel'), go:() => {} }
   ],{ label:msg('keep-playing') });
 }
-function tempoItems() {
-  return [{
-    label:A.capture.pad() == null ? msg('tap-learn') : msg('tap-forget'),
-    go:async () => {
-      if (A.capture.pad() != null) return A.capture.learn(false);
-      if (!A.U.zones.midi && C.when('midi.web')) await C.exec('midi.web');
-      if (!A.U.zones.midi) return;
-      A.capture.learn(true);
-      window.S88Host.say(msg('tap-next'));
-    }
-  }];
+/** the next pad that is struck is the one that taps the tempo, or there is none from now on */
+async function tapPad() {
+  if (A.capture.pad() != null) return A.capture.learn(false);
+  if (!A.U.zones.midi && C.when('midi.web')) await C.exec('midi.web');
+  if (!A.U.zones.midi) return;
+  A.capture.learn(true);
+  window.S88Host.say(msg('tap-next'));
 }
 /** @typedef {{ t: number; what: string; to: string; tap: string; tail: string; sends: boolean; from: number; end: number; bus: number; seconds: number; format: string; k: number; back?: { tab: string; bus: number | null; shut: boolean; t: number } }} BounceDraft */
 /** @typedef {{ U: { k: number; t: number; tab: string; bus: number | null; shut: boolean; bouncing?: BounceDraft }; TR: { midiInto(t: number): number }; secStart(k: number): number; secBars(sec: Section): number; say(msg: string): void; paint(): void; act(id: string, args: CommandArgs): unknown }} DawPerfG */
 /** @param {Track} tr */
 const frozen = tr => tr.freeze ? msg(tr.freeze.stale ? 'print-stale' : 'print-frozen') : tr.bounce ? msg('bounce-bounced') : '';
-/** @param {DawPerfG} g @param {number} t */
-function trackItems(g,t) {
-  const tr = M.song.tracks[t];
-  if (!tr || g.TR.midiInto(t) >= 0) return [];
-  return [
-    tr.freeze && { label:msg('print-thaw'), go:() => g.act('track.unfreeze',{ t }) },
-    (!tr.freeze || tr.freeze.stale) && { label:msg(tr.freeze ? 'print-refreeze' : 'print-freeze'),
-      go:() => start(g,{t},'track.freeze') },
-    { label:msg('bounce-run'), go:() => start(g,defaults(g,t)) },
-    { label:msg('bounce-options'), go:() => bounce(g,t) },
-    tr.bounce && C.when('bounce.unbounce',{t}) && { label:msg('bounce-unbounce'), go:() => g.act('bounce.unbounce',{t}) }
-  ];
-}
 // The render belongs to the song window. Closing the drawer or moving
 // to another track must leave progress and Cancel within reach.
 /** @type {Map<number, PrintTakeIo>} */
@@ -193,6 +176,6 @@ function drawBounce(g,box) {
   };
   box.replaceChildren(form);
 }
-window.S88Performance={keep,tempoItems,trackItems,frozen,bounce,drawBounce,
+window.S88Performance={keep,tapPad,freeze:(/** @type {DawPerfG} */ g,/** @type {number} */ t)=>start(g,{t},'track.freeze'),frozen,bounce,drawBounce,
   quick:(/** @type {DawPerfG} */ g,/** @type {number} */ t,/** @type {string} */ what,/** @type {number} */ k,/** @type {Partial<BounceDraft>} */ range)=>start(g,defaults(g,t,what,k,range))};
 })();
