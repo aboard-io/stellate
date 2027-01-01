@@ -125,6 +125,6 @@ try {
   assert.deepEqual(wrong, []);
   console.log('The app puts a newer release in its own place, and nothing else');
 } finally {
-  for (const s of suites) spawnSync('defaults', ['delete', s]);
+  for (const s of suites) { spawnSync('defaults', ['delete', s]); fs.rmSync(path.join(process.env.HOME || '', 'Library/Preferences', s + '.plist'), { force: true }); }
   if (!process.env.KEEP) fs.rmSync(dir, { recursive: true, force: true });
 }

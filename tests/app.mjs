@@ -57,4 +57,4 @@ try {
   const two = open('two', `out.bpm = await wait('the song', () => S88.song.bpm === 101 && 101);`);
   assert.equal(two.bpm, 101, 'the work is there the next time');
   console.log('The app opens, plays, keeps files and has its work again' + (process.env.KEEP ? ': ' + dir : ''));
-} finally { spawnSync('defaults', ['delete', suite], {}); if (!process.env.KEEP) fs.rmSync(dir, { recursive: true, force: true }); }
+} finally { spawnSync('defaults', ['delete', suite]); fs.rmSync(path.join(process.env.HOME || '', 'Library/Preferences', suite + '.plist'), { force: true }); if (!process.env.KEEP) fs.rmSync(dir, { recursive: true, force: true }); }
