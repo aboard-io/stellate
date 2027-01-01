@@ -1,7 +1,6 @@
 // @ts-check
-// A WALK OVER THE REAL THING, by chance: a page, a program, anything that takes its time. `explore` and `fuzz` try the commands on the
-// side, where a state is all there is. Here a step is done, and then the thing itself is looked at, by rules that are any functions.
-// The same seed takes the same steps. Of the way to what is broken, only the steps that are needed are left. MIT
+// Seeded random walk runner (`stroll`, `acts`) for live pages, servers, and async programs.
+// Checks user-supplied invariants after every step and shrinks failing traces to a minimal reproducer. MIT
 import { told } from './faults.js';
 import { chance, made } from './json.js';
 /** @typedef {import('./index.js').Act} Act */

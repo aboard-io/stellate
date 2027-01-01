@@ -1,5 +1,21 @@
 # Working on command-graph
 
-For rehearsals and product interaction work, read [the rehearsal skill](skills/rehearsal/SKILL.md) and [testing guide](TESTING.md) first. Rehearse in Node against the real command map. Keep browsers, screenshots and vision out of the loop. If a hand cannot find or verify something, improve the map, its observations or its help. Never duplicate application rules in the hand.
+Shared terminology used across `command-graph` and `zoom-atlas`:
 
-Keep rendering checks separate for questions about actual presentation, such as clipping or contrast. A rehearsal must still run when there is no browser installed. Report the goal, path taken, command refusals, observed outcome and anything still requiring human judgment.
+- **Map** — everything the application understands and can do.
+- **Goal** — what the user wants to accomplish.
+- **Plan** — an authored example of accomplishing it.
+- **Path** — a possible route from the current state.
+- **View** — a representation of some part of the map and its current state.
+- **Studio** — a working collection of views assembled around a goal.
+- **Atlas** — the system that instantiates, arranges, and navigates them.
+
+## Guidelines
+
+- For rehearsals and interaction design work, read [`skills/rehearsal/SKILL.md`](skills/rehearsal/SKILL.md) and [`TESTING.md`](TESTING.md) first.
+- Rehearse in Node against the real command Map. Keep browsers, screenshots, and vision out of the rehearsal loop.
+- If a simulated hand cannot discover or verify an outcome, extend the Map's observations, arguments, refusal reasons, or help metadata. Do not duplicate application rules inside the hand or player.
+- Keep visual rendering checks (clipping, contrast, layout) separate from headless rehearsals. Rehearsals must run without a browser installed.
+- Keep all `import` and `export` statements in `.js` files single-line so `zoom-atlas/tools/atlas/plain.mjs` can bundle them without a build step.
+- Verify changes with `npm test` and `npm run types`.
+- When reporting a rehearsal, state the Goal, the Path taken, any command refusals, the observed outcome, and anything still requiring human judgment.

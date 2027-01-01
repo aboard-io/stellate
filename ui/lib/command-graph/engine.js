@@ -1,7 +1,6 @@
 // @ts-check
-// ALL CHANGES GO THROUGH HERE. A command is asked and answers at once with what
-// is to change. All of it is done, or nothing. What waits is an effect, whose answer is a command of its own. Everything
-// is in a log, and the log played again gives the same state without asking anybody. MIT
+// Core command engine: validates and executes commands atomically, records undo/redo
+// and replay logs, dispatches async effects, and reproduces state deterministically. MIT
 import { fault, near, told } from './faults.js';
 import { filled, frozen, list, named, plain, same, wrong } from './json.js';
 import { full, register } from './registry.js';

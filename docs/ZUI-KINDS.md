@@ -1,9 +1,8 @@
-# Kinds: what a file says
+# File kinds: structured previews
 
-A file of a known kind is shown as what it says and not as its text. A package manifest is its scripts and dependencies; a workflow is its triggers and jobs. On the map, in the
-filmstrip and in the browser's preview it is set in the room there is; opened, it is a page. **Source** has the text as it is written.
+Known file types render as structured **Sheets** rather than raw source text. For example, `package.json` displays its scripts and dependencies, and a workflow YAML displays its triggers and jobs. Previews scale cleanly on the map, in filmstrips, and in column browsers, while opening a file renders a full page. **Source** always shows the raw file text.
 
-A kind is a plugin. There may be thousands, so each is in a namespace, and none is loaded before a file of its kind is looked at. A program that uses the library keeps kinds of its own in a folder of its own, made in the same way, and names that folder in the `kinds` of its adapter (`tools/atlas/adapters`).
+Each kind reader is a lazy-loaded plugin grouped under a namespace so readers load only when a matching file is inspected. Host applications can place custom readers in their own folder and point their adapter's `kinds` option at it (`tools/atlas/adapters`).
 
     ui/lib/atlas/kinds/NAMESPACE/kinds.json     which files its kinds are for
     ui/lib/atlas/kinds/NAMESPACE/KIND.mjs       reads one kind

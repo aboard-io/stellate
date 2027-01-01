@@ -1,6 +1,6 @@
-# Other spaces on the map
+# Built-in spaces
 
-The map (docs/ZUI.md) works on any tree of things. These are three spaces that are served by one program, on this machine only, and nothing that is downloaded for them is in the repository.
+Zoom Atlas renders any tree of items through a `Source`. Three built-in space servers run locally on loopback without committing downloaded datasets to the repository:
 
     node tools/atlas/spaces/serve.mjs repo --root <a clone>
     node tools/atlas/spaces/serve.mjs religions --zim <file.zim> --from <folder>

@@ -1,5 +1,5 @@
 // @ts-check
-// WHAT WENT WRONG: a code, a place, what was found, what was wanted, and what to write in its place. MIT
+// Structured diagnostic faults: code, location, actual value, expected shape, and suggested fix. MIT
 /** @typedef {import('./index.js').Fault} Fault */
 
 /** @param {string} code @param {string} at @param {string} found @param {string} wanted @param {string} repair

@@ -1,4 +1,4 @@
-// The public names of Zoom Atlas. What is not here is not public. docs/LIBRARY.md says why it is as it is.
+// Public API declarations for Zoom Atlas. See docs/LIBRARY.md for guides and examples.
 import type { Atlas, AtlasOptions } from './atlas.js';
 import type { CommandAtlas, CommandAtlasOptions, CommandRows, CommandSource, Mappable } from './command-map.js';
 import type { EditableSource, Item, RowMap, Source, TreeMap } from './data.js';
@@ -6,31 +6,31 @@ import type { Plugin, PluginName, Written } from './plugin.js';
 import type { Shell } from './shell.js';
 import type { Theme } from './theme.js';
 
-/** Open the public commands of an engine or map in a live Atlas. Zooming alone never runs a command. */
+/** Mount a live Atlas displaying the public commands of a `command-graph` engine or Map. Inspecting a command never executes it. */
 export function createCommandAtlas(el: string | HTMLElement, source: Mappable, options?: CommandAtlasOptions): CommandAtlas;
-/** Project the same commands into grouped rows for headless layout or a custom renderer. Call close() to detach. */
+/** Project a command engine or Map into grouped rows for headless layout or custom Views. Call `close()` to detach. */
 export function fromCommands(source: Mappable, options?: CommandRows): CommandSource;
-/** Mount a zoomable atlas in the specified element or selector. */
+/** Mount a zoomable Atlas inside the given element or CSS selector. */
 export function createAtlas(el: string | HTMLElement, o: AtlasOptions): Atlas;
-/** Each of these three checks what it is given, freezes it and gives it back */
+/** Validate, freeze, and return a plugin definition. */
 export function definePlugin<S extends object = object, const N extends PluginName = PluginName, const C extends Record<string, unknown> = Record<string, unknown>,
   const E extends Record<string, unknown> = Record<string, unknown>>(plugin: Written<S, N, C, E>): Plugin<S, N>;
-/** Validate and freeze a visual theme for an atlas. */
+/** Validate, freeze, and return a visual theme definition. */
 export function defineTheme(theme: Theme): Theme;
-/** Validate and freeze the controls and layout for an atlas. */
+/** Validate, freeze, and return a shell layout definition. */
 export function defineShell(shell: Shell): Shell;
-/** (these can be asked for all that a source may be asked for but contents and links) */
+/** In-memory source supporting `get`, `locate`, `search`, and `watch` (all capabilities except `content` and `links`). */
 type Full<T> = EditableSource<T> & Required<Pick<Source, 'get' | 'locate' | 'search' | 'watch'>>;
-/** Map a list of records into an atlas data source. */
+/** Create an editable Atlas data source from a flat list of records. */
 export function fromRows<T>(rows: readonly T[], how?: RowMap<T>): Full<readonly T[]>;
-/** Create an atlas source from a root item and its descendants. */
+/** Create an editable Atlas data source from a root node and its descendants. */
 export function fromTree(root: Item): Full<Item>;
 export function fromTree<T>(root: T, how: TreeMap<T>): Full<T>;
-/** Create a source that loads child items on demand. */
+/** Create a source that loads child pages lazily on demand. */
 export function fromPages(children: Source['children'], more?: Partial<Source>): Source;
-/** Connect to a remote atlas source with optional authentication and a custom fetch function. */
+/** Connect to a remote Atlas chunk server with optional bearer token and custom fetch implementation. */
 export function fromServer(url: string, o?: { token?: string; fetch?: typeof fetch }): Source;
-/** what is used when nothing is said */
+/** Default plugins loaded when `AtlasOptions.defaults` is omitted. */
 export const defaults: readonly Plugin[];
 
 export { AtlasError } from './fault.js';

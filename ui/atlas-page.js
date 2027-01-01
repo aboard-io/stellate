@@ -206,7 +206,7 @@ let keyNow = '';
   /* (what has parts is gone into. It is text when that is asked for: docs/ZUI.md, 16) */ traits: (n, text) => n.more & 2 && (text || !n.parts) ? { width: 960, height: 680, scroll: 'both', zoom: 'none' } : null, mount: viewer, use: [SOURCE], moved: () => { paintBar(); paintKey(); }, told: t => reads && reads.announce({ message: t }) });
 /** who is here, what is said of a thing, and what is being done (docs/ZUI.md, 9) @type {ReturnType<Parts['peopleView']['mount']> | null} */ let people = null;
 try { people = W.S88AtlasPeople.mount(map, source, () => whereNow()?.id ?? ''); } catch (e) { console.warn('no people:', e); }
-map.model.engine.on(() => { const s = map.model.engine.slice('page'); const now = typeof s === 'object' && s !== null && 'plain' in s && Boolean(s.plain); if (now !== plain) { plain = now; if (again) again(); paintBar(); } });
+map.model.engine.on(() => { const s = map.model.engine.slice('page'); const now = typeof s === 'object' && s !== null && 'plain' in s && Boolean(s['plain']); if (now !== plain) { plain = now; if (again) again(); paintBar(); } });
 map.el.addEventListener('atlas-ready', () => { const w = () => { paintBar(); if (map.moving) requestAnimationFrame(w); }; requestAnimationFrame(w); });
 reads = W.S88AtlasAccess.mount(map.el, map, {
   running: rows => people?.runningText(rows),

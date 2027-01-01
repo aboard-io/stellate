@@ -1,16 +1,21 @@
-// command-graph/page: what must be so on any page, whatever was done on it.
+// command-graph/page: DOM invariant checks applicable to any web page.
 export interface LookOptions {
-  /** what of the page. All of it, when nothing is said */
+  /** Root node to inspect. Defaults to the entire document. */
   within?: ParentNode;
-  /** how large what is pressed must be, in px. Without it, size is not looked at */
+  /** Minimum interactive target size in CSS px. Skipped when omitted. */
   least?: number;
-  /** by how many px the page may be wider than the window. 1 when nothing is said */
+  /** Allowed horizontal overflow beyond the viewport width in px. Defaults to 1. */
   slack?: number;
 }
 export type PageRule = (o: LookOptions) => string;
-/** focus: where a person sees it, and in the dialog that is open. modal: one at a time. wide: no wider than the window. named: what is
- * pressed has a name. small: and is large enough */
+/** Built-in DOM rules:
+ * - focus: active focus is visible and inside any open modal dialog
+ * - modal: at most one modal dialog is open at a time
+ * - wide: page does not overflow horizontally past viewport width
+ * - named: every interactive control has an accessible name
+ * - small: interactive controls meet the minimum target size */
 export const RULES: Record<'focus' | 'modal' | 'wide' | 'named' | 'small', PageRule>;
-/** All that is wrong now. `more` adds rules, or takes one out with null */
+/** Run all active rules and return any violations. Pass `more` to add custom rules or disable built-in ones with `null`. */
 export function look(o?: LookOptions, more?: Record<string, PageRule | null>): { rule: string; why: string }[];
+/** Compute the accessible name of an element. */
 export function nameOf(e: Element): string;

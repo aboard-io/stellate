@@ -1,4 +1,4 @@
-// zoom-atlas/app: the same without the map. The shell has to be said.
+// zoom-atlas/app: mount an Atlas shell without the zoomable map canvas. `shell` is required.
 import type { Atlas, AtlasOptions } from './atlas.js';
 import type { Shell } from './shell.js';
 

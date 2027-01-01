@@ -23,6 +23,7 @@ export * as sheetView from './sheet-view.js';
 export * as links from './links.js';
 export * as ties from './ties.js';
 export * as find from './find.js';
+export * as abreast from './abreast.js';
 export * as scope from './scope.js';
 export * as sourceHttp from './source-http.js';
 export * as textView from './text-view.js';

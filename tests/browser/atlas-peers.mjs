@@ -47,7 +47,7 @@ if (!q.has('wait')) go();
 async function serveAtlas() {
   const inst = createAtlas({ index: buildIndex(dir), watch: false, watchWorktrees: false, persist: false });
   /** @type {Set<string>} */ const out = new Set();
-  /** @type {Map<import('node:stream').Duplex, string>} */ const sockets = new Map();
+  /** @type {Map<import('node:net').Socket, string>} */ const sockets = new Map();
   const server = createServer((q, r) => {
     const { pathname } = new URL(q.url || '/', 'http://x');
     if (pathname.startsWith('/atlas/')) {
@@ -71,16 +71,14 @@ async function serveAtlas() {
       socket.destroy();
       return;
     }
-    sockets.set(socket, token);
-    socket.on('close', () => sockets.delete(socket));
+    sockets.set(/** @type {import('node:net').Socket} */ (socket), token);
+    socket.on('close', () => sockets.delete(/** @type {import('node:net').Socket} */ (socket)));
     inst.live.handleUpgrade(q, socket, head);
   });
   await new Promise(ok => server.listen(0, '127.0.0.1', () => ok(null)));
-  const addr = server.address();
-  assert(addr && typeof addr === 'object');
   return {
     live: inst.live,
-    url: `http://127.0.0.1:${addr.port}/peer.html`,
+    url: `http://127.0.0.1:${/** @type {import('node:net').AddressInfo} */ (server.address()).port}/peer.html`,
     invite(/** @type {string} */ id) {
       const made = inst.live.createInvite('owner', { id, name: id, role: 'editor' });
       assert('token' in made);
@@ -99,25 +97,23 @@ async function serveAtlas() {
   };
 }
 
-/** @typedef {Awaited<ReturnType<typeof chromium.launch>>} Browser */
-/** @typedef {Awaited<ReturnType<Browser['newPage']>>} Page */
+/** @typedef {import('./site.mjs').Page} Page */
 /** @typedef {Awaited<ReturnType<typeof serveAtlas>>} Served */
 /** a person's own browser @typedef {{ page(url: string): Promise<Page> }} Person */
-/** @typedef {{ kind: string, place?: string, target?: string, text?: string }} Change */
-/** @typedef {{ id?: string, text?: string, deleted?: boolean, kept?: boolean }} PeerItem */
+/** @typedef {Parameters<typeof window.link.write>[0]} Change */
 const open = (/** @type {Page} */ p, /** @type {number} */ n) => p.waitForFunction(
-  (/** @type {number} */ k) => window.link.status().open.length === k, n);
+  k => window.link.status().open.length === k, n);
 const write = (/** @type {Page} */ p, /** @type {Change} */ c) => p.evaluate(
-  (/** @type {Change} */ x) => window.link.write(x), c);
+  x => window.link.write(x), c);
 const sees = (/** @type {Page} */ p, /** @type {string} */ text) => p.waitForFunction(
-  (/** @type {string} */ t) => window.link.items().some((/** @type {PeerItem} */ i) => i.text === t), text);
+  t => window.link.items().some(i => i.text === t), text);
 const texts = (/** @type {Page} */ p) => p.evaluate(() => window.link.items()
-  .filter((/** @type {PeerItem} */ i) => !i.deleted).map((/** @type {PeerItem} */ i) => i.text).sort());
+  .filter(i => !i.deleted).map(i => i.text).sort());
 const has = (/** @type {Page} */ p, /** @type {string[]} */ want) => p.waitForFunction(
-  (/** @type {string} */ w) => JSON.stringify(window.link.items().filter((/** @type {PeerItem} */ i) => !i.deleted)
-    .map((/** @type {PeerItem} */ i) => i.text).sort()) === w, JSON.stringify(want.slice().sort()));
+  w => JSON.stringify(window.link.items().filter(i => !i.deleted)
+    .map(i => i.text).sort()) === w, JSON.stringify(want.slice().sort()));
 const allKept = (/** @type {Page} */ p) => p.waitForFunction(() => window.link.status().owed === 0
-  && window.link.items().every((/** @type {PeerItem} */ i) => i.kept));
+  && window.link.items().every(i => i.kept));
 
 /**
  * Two who can never have a line: what they write reaches the other through the server, signed all the same,
@@ -152,7 +148,7 @@ async function behindWalls(/** @type {string} */ name, /** @type {Served} */ s, 
   console.log(name + ': two with no line between them, through the server');
 }
 
-/** @param {string} name @param {Browser} browser @param {boolean} [walled] nothing gets through between them */
+/** @param {string} name @param {import('./site.mjs').Browser} browser @param {boolean} [walled] nothing gets through between them */
 async function tests(name, browser, walled = false) {
   /** @type {string[]} */ const errors = [];
   /** A person's own browser: what one keeps is not the other's. */
@@ -163,8 +159,8 @@ async function tests(name, browser, walled = false) {
       context,
       page: async (/** @type {string} */ url) => {
         const p = await context.newPage();
-        p.on('pageerror', (/** @type {Error} */ e) => errors.push(String(e.stack).slice(0, 400)));
-        p.on('console', (/** @type {{ text(): string }} */ m) => {
+        p.on('pageerror', e => errors.push(String(e.stack).slice(0, 400)));
+        p.on('console', m => {
           if (/peer-link|TypeError/.test(m.text())) errors.push(m.text().slice(0, 300));
           if (process.env['LOUD']) console.log(name, m.text());
         });
@@ -205,7 +201,7 @@ async function tests(name, browser, walled = false) {
     // ---- where the other is, by the line that may lose things
     await a.evaluate(() => window.link.here({ point: { id: 'f:src/a.js', x: 0.25, y: 0.5 } }));
     await b.waitForFunction(() => window.link.others()
-      .some((/** @type {{ who: string, point?: { x?: number } }} */ o) => o.who === 'ann' && o.point?.x === 0.25));
+      .some(o => o.who === 'ann' && /** @type {{ x: number }} */ (o.point).x === 0.25));
 
     // ---- more than the machine sends or holds at a time, all at once
     await b.evaluate(() => {

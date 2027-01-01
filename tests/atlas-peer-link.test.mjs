@@ -5,18 +5,20 @@
 // Run: node tests/atlas-peer-link.test.mjs [part of a name]
 // MIT
 import assert from 'node:assert/strict';
-import * as P from '../ui/lib/atlas/peers.js';
-import * as L from '../ui/lib/atlas/peer-link.js';
+import { createRequire } from 'node:module';
 
 /** @typedef {import('../ui/lib/atlas/peers.js').PeerOp} PeerOp @typedef {import('../ui/lib/atlas/peers.js').Raw<PeerOp>} RawOp */
 /** @typedef {import('../ui/lib/atlas/peer-link.js').LinkOpts} LinkOpts @typedef {import('../ui/lib/atlas/peer-link.js').LinkWord} LinkWord */
 /** @typedef {import('../ui/lib/atlas/peer-link.js').Kept} Kept @typedef {import('../ui/lib/atlas/peer-link.js').Told} Told */
 /** @template {LinkWord['type']} T @typedef {LinkWord & { type: T }} Word */
 /** a channel, and what the page said on it. The page puts `onopen` and `onmessage` there
- * @typedef {{ readyState: string, bufferedAmount: number, got: unknown[], send(d: string): void, onopen?: () => void,
- *   onmessage?: (e: { data: unknown }) => void }} Channel */
+ * @typedef {{ readyState: string, bufferedAmount: number, got: unknown[], send(d: string): void, onopen(): void,
+ *   onmessage(e: { data: unknown }): void }} Channel */
 /** @typedef {Awaited<ReturnType<typeof someone>>} Someone */
 
+const need = createRequire(import.meta.url);
+const P = /** @type {typeof import('../ui/lib/atlas/peers.js')} */ (need('../ui/lib/atlas/peers.js'));
+const L = /** @type {typeof import('../ui/lib/atlas/peer-link.js')} */ (need('../ui/lib/atlas/peer-link.js'));
 const only = process.argv[2] || '';
 const { subtle } = globalThis.crypto;
 const utf8 = new TextEncoder();
@@ -26,15 +28,15 @@ const wait = (/** @type {number} */ ms) => new Promise(ok => setTimeout(ok, ms))
 /**
  * @template T
  * @param {string} what
- * @param {() => T | false | 0 | '' | null | undefined} fn
- * @returns {Promise<T>}
+ * @param {() => T} fn
+ * @returns {Promise<Exclude<T, false | 0 | '' | null | undefined>>}
  */
 async function until(what, fn, ms = 4000) {
   const end = Date.now() + ms;
   for (;;) {
     const v = fn();
     if (v) {
-      return v;
+      return /** @type {Exclude<T, false | 0 | '' | null | undefined>} */ (v);
     }
     assert.ok(Date.now() < end, 'never came: ' + what);
     await wait(5);
@@ -75,7 +77,7 @@ function page(opts = {}) {
   /** @type {Parameters<NonNullable<LinkOpts['refused']>>[0][]} */ const refused = [];
   /** @type {Parameters<NonNullable<LinkOpts['missed']>>[0][]} */ const missed = [];
   /** @type {string[]} */ const states = [];
-  /** @type {Map<string, Kept | { me: string, gone: true }>} */ const records = new Map();
+  /** @type {Map<string, Kept>} */ const records = new Map();
   class Rtc {
     connectionState = 'new';
     remote = false;
@@ -92,7 +94,7 @@ function page(opts = {}) {
 
     createDataChannel(/** @type {'ops' | 'here' | 'media'} */ name) {
       /** @type {unknown[]} */ const got = [];
-      /** @type {Channel} */ const ch = { readyState: 'connecting', bufferedAmount: 0, got, send: d => { got.push(JSON.parse(d)); } };
+      const ch = /** @type {Channel} */ ({ readyState: 'connecting', bufferedAmount: 0, got, send: d => { got.push(JSON.parse(d)); } });
       this[name] = ch;
       return ch;
     }
@@ -117,18 +119,18 @@ function page(opts = {}) {
   }
   const link = L.create({
     peers: P,
-    RTCPeerConnection: Rtc,
+    RTCPeerConnection: /** @type {typeof RTCPeerConnection} */ (/** @type {unknown} */ (Rtc)),
     send: m => { p.sent.push(JSON.parse(JSON.stringify(m))); },
     refused: r => p.refused.push(r),
     missed: m => p.missed.push(m),
     state: s => p.states.push(s.what),
     store: {
-      load: async () => [...p.records.values()].filter(/** @returns {r is Kept} */ r => !r.gone),
+      load: async () => [...p.records.values()],
       save: async (_, r) => {
         if (p.noStore) {
           throw new Error('full');
         }
-        p.records.set(r.me, structuredClone(r));
+        p.records.set(r.me, /** @type {Kept} */ (structuredClone(r)));
       },
     },
     ...opts,
@@ -159,13 +161,13 @@ function page(opts = {}) {
     assert(ops && here);
     ops.readyState = 'open';
     here.readyState = 'open';
-    ops.onopen?.();
-    const raw = (/** @type {unknown} */ d) => (pc.closed ? null : ops.onmessage?.({ data: d }));
+    ops.onopen();
+    const raw = (/** @type {unknown} */ d) => (pc.closed ? null : ops.onmessage({ data: d }));
     const say = (/** @type {unknown} */ m) => raw(JSON.stringify(m));
     return { pc, got: ops.got, raw, say, op: (/** @type {unknown} */ op) => say({ kind: 'op', op }) };
   };
-  /** @type {Told} */ const me = { peer: '', who: '', role: '', key: '' };
-  const p = { sent, lines, refused, missed, states, records, noStore: false, link, hear, of, texts, enter, line, me };
+  const p = { sent, lines, refused, missed, states, records, noStore: false, link, hear, of, texts, enter, line,
+    me: /** @type {Told} */ ({ peer: '', who: '', role: '', key: '' }) };
   return p;
 }
 
@@ -203,7 +205,7 @@ const tests = {
     assert.deepEqual(p.texts(), ['ann wrote this', 'good']);
     assert.ok(!p.link.items().some(i => i.deleted));
     await until('it is written down', () => p.link.status().saved);
-    const kept = JSON.stringify([...p.records.values()].map(r => ('snapshot' in r ? r.snapshot : undefined)));
+    const kept = JSON.stringify([...p.records.values()].map(r => r.snapshot));
     assert.ok(!/bad|junk|script/.test(kept), kept.slice(0, 500));
     assert.ok(!/bad|junk|script/.test(JSON.stringify(l.got)));
     assert.ok(!l.pc.closed, 'one bad change ends the line');
@@ -212,7 +214,7 @@ const tests = {
     assert.ok(why.includes('unvouched') && why.includes('clock-skew'), why.join());
     // (and what ann writes next is not of the year 3000)
     const [record] = p.records.values();
-    assert.ok(record && 'snapshot' in record && record.snapshot && record.snapshot.hlc.ts < Date.now() + 300000);
+    assert.ok(record?.snapshot && record.snapshot.hlc.ts < Date.now() + 300000);
   },
 
   async 'nonsense on a line is nothing'() {
@@ -299,9 +301,7 @@ const tests = {
     // (the same of ann's own: her browser was put back to an earlier day, and began to count again)
     p.link.write({ kind: 'create', place: 'f:a.js', text: 'today' });
     await until('written down', () => p.link.status().saved);
-    const rec = p.records.get(p.me.peer);
-    assert(rec && !rec.gone);
-    const twin = await someone('ann', rec);
+    const twin = await someone('ann', p.records.get(p.me.peer));
     l.op(await twin.op(1, { text: 'that day' }));
     const { reason, text } = await until('that one is lost', () => p.refused[0]);
     assert.equal(reason, 'conflict');
@@ -315,9 +315,7 @@ const tests = {
     await p.enter([mal]);
     const l = await p.line(mal);
     await until('written down', () => p.records.size);
-    const rec = p.records.get(p.me.peer);
-    assert(rec && !rec.gone);
-    const twin = await someone('ann', rec);
+    const twin = await someone('ann', p.records.get(p.me.peer));
     l.op(await twin.op(1, { text: 'that day' }));
     await until('it is here', () => p.texts().includes('that day'));
     const id = p.link.write({ kind: 'create', place: 'f:a.js', text: 'today' });
@@ -376,8 +374,7 @@ const tests = {
       p.link.write({ kind: 'create', text: 'and this' });
       await until('it is kept', () => p.link.status().saved);
       assert.ok(p.states.includes('saved'));
-      const firstRec = [...p.records.values()][0];
-      assert.equal(firstRec && 'snapshot' in firstRec ? firstRec.snapshot?.ops.length : undefined, 2);
+      assert.equal([...p.records.values()][0]?.snapshot?.ops.length, 2);
     } finally {
       console.warn = warn;
     }
@@ -386,8 +383,7 @@ const tests = {
   async 'voice and screens: what is said of them is a few words, and too much ends the line'() {
     const mal = await someone('mal');
     /** @type {unknown[]} */ const told = [];
-    /** @type {Parameters<NonNullable<LinkOpts['media']>['open']>[1] | null} */
-    let line = null;
+    let line = /** @type {Parameters<NonNullable<LinkOpts['media']>['open']>[1] | null} */ (null);
     const p = page({ most: 6, media: {
       open: (peer, l) => { line = l; told.push('open ' + peer); },
       heard: (_, msg) => { told.push(msg); },
@@ -398,21 +394,21 @@ const tests = {
     const { pc } = await p.line(mal), { media } = pc;
     assert(media);
     // (heard before its channel is open, it is nothing)
-    media.onmessage?.({ data: '{"mic":"on"}' });
+    media.onmessage({ data: '{"mic":"on"}' });
     media.readyState = 'open';
-    media.onopen?.();
+    media.onopen();
     assert(line);
     assert.deepEqual(pc.places.map(t => [t.receiver.track.kind, t.direction]),
       [['audio', 'sendrecv'], ['video', 'sendrecv']]);
     assert.ok(line.audio === pc.places[0] && line.video === pc.places[1]);
     for (const d of ['', 'x', 'null', '7', JSON.stringify({ mic: 'on', junk: 'j'.repeat(300) })]) {
-      media.onmessage?.({ data: d });
+      media.onmessage({ data: d });
     }
-    media.onmessage?.({ data: '{"mic":"on"}' });
+    media.onmessage({ data: '{"mic":"on"}' });
     assert.deepEqual(told, ['open ' + mal.id, { mic: 'on' }]);
-    line.say({ mic: 'muted' });
+    line.say(/** @type {Parameters<typeof line.say>[0]} */ ({ mic: 'muted' }));
     assert.deepEqual(media.got, [{ mic: 'muted' }]);
-    media.onmessage?.({ data: new ArrayBuffer(8) });
+    media.onmessage({ data: new ArrayBuffer(8) });
     assert.ok(pc.closed);
     assert.equal(told.at(-1), 'gone ' + mal.id);
     p.link.close();
