@@ -16955,7 +16955,7 @@
   "group": "Commands",
   "number": "7.139",
   "path": "ref/cmd-design-genre",
-  "cells": 119,
+  "cells": 121,
   "heads": [
    {
     "id": "design-genre-bars",
@@ -17202,6 +17202,10 @@
     "text": "design.genre.prog.set"
    },
    {
+    "id": "design-genre-pull",
+    "text": "design.genre.pull"
+   },
+   {
     "id": "design-genre-range",
     "text": "design.genre.range"
    },
@@ -17344,6 +17348,10 @@
    {
     "id": "design-genre-take",
     "text": "design.genre.take"
+   },
+   {
+    "id": "design-genre-tendency",
+    "text": "design.genre.tendency"
    },
    {
     "id": "design-genre-tradition",
@@ -20820,12 +20828,108 @@
   ]
  },
  {
+  "name": "cmd-playground",
+  "title": "Playground commands",
+  "about": "The playground commands play a band whose members each stand somewhere on a map of all the genres, and record it as they move.",
+  "part": "library",
+  "group": "Commands",
+  "number": "7.157",
+  "path": "ref/cmd-playground",
+  "cells": 20,
+  "heads": [
+   {
+    "id": "playground-again",
+    "text": "playground.again"
+   },
+   {
+    "id": "playground-blend",
+    "text": "playground.blend"
+   },
+   {
+    "id": "playground-clone",
+    "text": "playground.clone"
+   },
+   {
+    "id": "playground-close",
+    "text": "playground.close"
+   },
+   {
+    "id": "playground-finish",
+    "text": "playground.finish"
+   },
+   {
+    "id": "playground-group",
+    "text": "playground.group"
+   },
+   {
+    "id": "playground-join",
+    "text": "playground.join"
+   },
+   {
+    "id": "playground-keep",
+    "text": "playground.keep"
+   },
+   {
+    "id": "playground-listen",
+    "text": "playground.listen"
+   },
+   {
+    "id": "playground-mute",
+    "text": "playground.mute"
+   },
+   {
+    "id": "playground-open",
+    "text": "playground.open"
+   },
+   {
+    "id": "playground-pin",
+    "text": "playground.pin"
+   },
+   {
+    "id": "playground-place",
+    "text": "playground.place"
+   },
+   {
+    "id": "playground-play",
+    "text": "playground.play"
+   },
+   {
+    "id": "playground-record",
+    "text": "playground.record"
+   },
+   {
+    "id": "playground-remove",
+    "text": "playground.remove"
+   },
+   {
+    "id": "playground-route",
+    "text": "playground.route"
+   },
+   {
+    "id": "playground-stop",
+    "text": "playground.stop"
+   },
+   {
+    "id": "playground-tug",
+    "text": "playground.tug"
+   },
+   {
+    "id": "playground-undo",
+    "text": "playground.undo"
+   },
+   {
+    "id": "related-topics",
+    "text": "Related topics"
+   }
+  ]
+ },
+ {
   "name": "cmd-room",
   "title": "Room commands",
   "about": "The Room is a floor for things that act on each other: by strings, belts, wind and knocks. These commands put them there, tie them and play them.",
   "part": "library",
   "group": "Commands",
-  "number": "7.157",
+  "number": "7.158",
   "path": "ref/cmd-room",
   "cells": 59,
   "heads": [
@@ -21077,7 +21181,7 @@
   "about": "A loop of tape stands in the Room. It runs over bark, stone and rust, past four heads, and wears a little every lap. These commands string it, record on it and move what stands along it.",
   "part": "library",
   "group": "Commands",
-  "number": "7.158",
+  "number": "7.159",
   "path": "ref/cmd-room-tape",
   "cells": 66,
   "heads": [
@@ -21389,7 +21493,7 @@
   "about": "A sample is a recorded sound. These commands look through the library of recorded instruments, put one on a sound, cut it into slices, find its loop, and set how it is played back.",
   "part": "library",
   "group": "Commands",
-  "number": "7.159",
+  "number": "7.160",
   "path": "ref/cmd-sample",
   "cells": 18,
   "heads": [
@@ -21481,7 +21585,7 @@
   "about": "These commands choose notes in the pattern shown now and change the chosen notes together. The commands that start with sub divide part of a pattern into versions that take turns.",
   "part": "library",
   "group": "Commands",
-  "number": "7.160",
+  "number": "7.161",
   "path": "ref/cmd-select",
   "cells": 49,
   "heads": [
@@ -21693,7 +21797,7 @@
   "about": "These commands set what every track shares: the tempo, the key, the scale and the tuning. They also start, save, open and export songs, and take back changes.",
   "part": "library",
   "group": "Commands",
-  "number": "7.161",
+  "number": "7.162",
   "path": "ref/cmd-song",
   "cells": 51,
   "heads": [
@@ -21929,7 +22033,7 @@
   "about": "Name, copy and save sounds. Load presets or move through a wave cube.",
   "part": "library",
   "group": "Commands",
-  "number": "7.162",
+  "number": "7.163",
   "path": "ref/cmd-sound",
   "cells": 26,
   "heads": [
@@ -22053,7 +22157,7 @@
   "about": "A studio is a small place to play, learn or build one thing, with its own controls and its own song. These commands open studios, work inside them, and bring what you made back to your song. They also set how the program looks and starts.",
   "part": "library",
   "group": "Commands",
-  "number": "7.163",
+  "number": "7.164",
   "path": "ref/cmd-studio",
   "cells": 15,
   "heads": [
@@ -22137,7 +22241,7 @@
   "about": "These commands find the notes in a recording of one voice, and move them, put them in tune and shape them. The recording itself never changes: a clip keeps the notes and what was done to them.",
   "part": "library",
   "group": "Commands",
-  "number": "7.164",
+  "number": "7.165",
   "path": "ref/cmd-sung",
   "cells": 0,
   "heads": [
@@ -22213,7 +22317,7 @@
   "about": "A wave cube holds a row, a plane or a full cube of waves. Each wave is a frame. These commands make, draw, copy and order the frames of a set, and put the set on an operator.",
   "part": "library",
   "group": "Commands",
-  "number": "7.165",
+  "number": "7.166",
   "path": "ref/cmd-table",
   "cells": 31,
   "heads": [
@@ -22353,7 +22457,7 @@
   "about": "The program has a shelf of rhythms, scales, tunings and short examples from many countries. These commands put one in the song, take it out, and name what the song is made of.",
   "part": "library",
   "group": "Commands",
-  "number": "7.166",
+  "number": "7.167",
   "path": "ref/cmd-theory",
   "cells": 5,
   "heads": [
@@ -22389,7 +22493,7 @@
   "about": "Add, reorder, tune and mix tracks. Route them to buses or connect a keyboard.",
   "part": "library",
   "group": "Commands",
-  "number": "7.167",
+  "number": "7.168",
   "path": "ref/cmd-track",
   "cells": 105,
   "heads": [
@@ -22881,7 +22985,7 @@
   "about": "Build a grid of tiles and apply it to notes in a pattern.",
   "part": "library",
   "group": "Commands",
-  "number": "7.168",
+  "number": "7.169",
   "path": "ref/cmd-transform",
   "cells": 14,
   "heads": [
@@ -22953,7 +23057,7 @@
   "about": "These commands start and stop the music, play notes and record. They also hold the small studios that you play by hand, and the jam room for several players.",
   "part": "library",
   "group": "Commands",
-  "number": "7.169",
+  "number": "7.170",
   "path": "ref/cmd-transport",
   "cells": 50,
   "heads": [
@@ -23185,7 +23289,7 @@
   "about": "The pitch lessons. A step has notes to play, a note to slide, a string to touch or two sounds to tell apart.",
   "part": "library",
   "group": "Commands",
-  "number": "7.170",
+  "number": "7.171",
   "path": "ref/cmd-tune",
   "cells": 0,
   "heads": [
@@ -23261,7 +23365,7 @@
   "about": "Picture tracks play timed clips through VideoLab. The film commands edit a sequence of scenes that a clip can show.",
   "part": "library",
   "group": "Commands",
-  "number": "7.171",
+  "number": "7.172",
   "path": "ref/cmd-video",
   "cells": 40,
   "heads": [
@@ -23437,7 +23541,7 @@
   "about": "These commands set the options of the song's machine as a whole.",
   "part": "library",
   "group": "Commands",
-  "number": "7.172",
+  "number": "7.173",
   "path": "ref/cmd-view",
   "cells": 12,
   "heads": [
@@ -23593,7 +23697,7 @@
   "about": "A VOICE operator sings the words of a pattern. Choose the engine, style, vowels, vibrato and pitch movement.",
   "part": "library",
   "group": "Commands",
-  "number": "7.173",
+  "number": "7.174",
   "path": "ref/cmd-voice",
   "cells": 85,
   "heads": [
@@ -23949,7 +24053,7 @@
   "about": "Words are syllables on the notes of a pattern, and a VOICE operator sings them. These commands write the words, open the editors for them, and set how a word is pronounced.",
   "part": "library",
   "group": "Commands",
-  "number": "7.174",
+  "number": "7.175",
   "path": "ref/cmd-words",
   "cells": 10,
   "heads": [
@@ -24005,7 +24109,7 @@
   "about": "Lists the nodes of a sound design, the boxes you wire together to make an effect or a voice.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "7.175",
+  "number": "7.176",
   "path": "ref/words-dsp",
   "cells": 0,
   "heads": [
@@ -24441,7 +24545,7 @@
   "about": "Lists the functions of an effect, the program that runs for every sample of the sound of a track.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "7.176",
+  "number": "7.177",
   "path": "ref/words-effect",
   "cells": 1,
   "heads": [
@@ -24457,7 +24561,7 @@
   "about": "Lists what a mangle written in SPL can read, set and calculate for each note.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "7.177",
+  "number": "7.178",
   "path": "ref/words-mangle",
   "cells": 1,
   "heads": [
@@ -24485,7 +24589,7 @@
   "about": "Lists the nodes of a mangle design, the boxes you wire together to rewrite or make notes.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "7.178",
+  "number": "7.179",
   "path": "ref/words-note",
   "cells": 0,
   "heads": [

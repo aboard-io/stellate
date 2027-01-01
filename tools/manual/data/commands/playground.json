@@ -1,0 +1,213 @@
+{
+ "commands": {
+  "playground.open": {
+   "about": "Opens Playground. Six players, one for each role, stand on a map of all the genres, and each plays as the genre where it stands. Your song comes back when you leave.",
+   "args": {
+    "mixer": "Open the mixer instead: six sounds that you pull toward the middle."
+   },
+   "example": "playground.open",
+   "see": [
+    "playground.place",
+    "playground.play",
+    "playground.close"
+   ]
+  },
+  "playground.close": {
+   "about": "Leaves Playground. What you did not keep is gone, and your song comes back.",
+   "example": "playground.open\nplayground.close",
+   "see": [
+    "playground.open",
+    "playground.keep"
+   ]
+  },
+  "playground.place": {
+   "about": "Moves a player to a genre. Players that are linked go with it. Pinned players stay.",
+   "args": {
+    "i": "The player, counted from 0. -1 is everyone who is not pinned.",
+    "genre": "The name of the genre, such as \"HOUSE\"."
+   },
+   "example": "playground.open\nplayground.place player=0 genre=\"JUNGLE\"",
+   "see": [
+    "playground.blend",
+    "playground.route",
+    "playground.pin"
+   ]
+  },
+  "playground.blend": {
+   "about": "Puts a player between two genres. Its notes, sound, tempo and swing come from both.",
+   "args": {
+    "i": "The player, counted from 0. -1 is everyone who is not pinned.",
+    "from": "The first genre.",
+    "to": "The second genre.",
+    "amount": "How far toward the second, from 0 to 100."
+   },
+   "example": "playground.open\nplayground.blend player=0 from=\"ACID HOUSE\" to=\"DRUM+BASS\" amount=50",
+   "see": [
+    "playground.place",
+    "playground.route"
+   ]
+  },
+  "playground.route": {
+   "about": "Takes a player through several genres, one a bar. One undo takes the whole path back.",
+   "args": {
+    "i": "The player, counted from 0.",
+    "path": "The genres in order, up to 32, with | between."
+   },
+   "example": "playground.open\nplayground.route player=1 path=\"JUNGLE|MINUET|HOUSE\"",
+   "see": [
+    "playground.place",
+    "playground.record"
+   ]
+  },
+  "playground.group": {
+   "about": "Links some players so that they move together. Everyone else is unlinked.",
+   "args": {
+    "who": "The players' numbers, counted from 0, with commas between."
+   },
+   "example": "playground.open\nplayground.group who=\"0,1\"",
+   "see": [
+    "playground.join",
+    "playground.place"
+   ]
+  },
+  "playground.pin": {
+   "about": "Keeps a player where it is while others move.",
+   "args": {
+    "i": "The player, counted from 0.",
+    "on": "On or off. Left out, it changes to the other."
+   },
+   "example": "playground.open\nplayground.pin player=3 on=true",
+   "see": [
+    "playground.place",
+    "playground.join"
+   ]
+  },
+  "playground.join": {
+   "about": "Links a player, so that it moves with the others that are linked.",
+   "args": {
+    "i": "The player, counted from 0.",
+    "on": "On or off. Left out, it changes to the other."
+   },
+   "example": "playground.open\nplayground.join player=0 on=true",
+   "see": [
+    "playground.group",
+    "playground.pin"
+   ]
+  },
+  "playground.mute": {
+   "about": "Leaves a player out of the music.",
+   "args": {
+    "i": "The player, counted from 0.",
+    "on": "On or off. Left out, it changes to the other."
+   },
+   "example": "playground.open\nplayground.mute player=2 on=true",
+   "see": [
+    "playground.play",
+    "playground.clone"
+   ]
+  },
+  "playground.clone": {
+   "about": "Adds a second player of the same role. It can stand at another genre.",
+   "args": {
+    "i": "The player, counted from 0."
+   },
+   "example": "playground.open\nplayground.clone player=0",
+   "see": [
+    "playground.remove",
+    "playground.place"
+   ]
+  },
+  "playground.remove": {
+   "about": "Takes away a second player.",
+   "args": {
+    "i": "The player, counted from 0."
+   },
+   "example": "playground.open\nplayground.clone player=0\nplayground.remove player=6",
+   "see": [
+    "playground.clone"
+   ]
+  },
+  "playground.tug": {
+   "about": "Moves a sound of the mixer and plays it. Nearer the middle is louder. Two sounds close together answer each other.",
+   "args": {
+    "i": "The sound, counted from 0.",
+    "x": "Left to right, from -1 to 1.",
+    "y": "Top to bottom, from -1 to 1.",
+    "begin": "On for the first move of a drag, which undo comes back to."
+   },
+   "example": "playground.open mixer=true\nplayground.tug sound=1 x=0.1 y=0",
+   "see": [
+    "playground.open",
+    "playground.again"
+   ]
+  },
+  "playground.play": {
+   "about": "Plays the band as it stands.",
+   "example": "playground.open\nplayground.play",
+   "see": [
+    "playground.stop",
+    "playground.record"
+   ]
+  },
+  "playground.stop": {
+   "about": "Stops, and your song comes back.",
+   "example": "playground.open\nplayground.play\nplayground.stop",
+   "see": [
+    "playground.play"
+   ]
+  },
+  "playground.undo": {
+   "about": "Takes back the last move made in Playground.",
+   "example": "playground.open\nplayground.place player=0 genre=\"JUNGLE\"\nplayground.undo",
+   "see": [
+    "playground.place"
+   ]
+  },
+  "playground.record": {
+   "about": "Records every move, up to 64 bars on the map. It starts to play if nothing plays.",
+   "example": "playground.open\nplayground.record",
+   "see": [
+    "playground.finish",
+    "playground.keep"
+   ]
+  },
+  "playground.finish": {
+   "about": "Ends the recording.",
+   "example": "playground.open\nplayground.record\nplayground.finish",
+   "see": [
+    "playground.listen",
+    "playground.keep"
+   ]
+  },
+  "playground.listen": {
+   "about": "Plays the recording.",
+   "example": "playground.open\nplayground.record\nplayground.finish\nplayground.listen",
+   "see": [
+    "playground.keep",
+    "playground.record"
+   ]
+  },
+  "playground.again": {
+   "about": "Deals six other sounds for the mixer.",
+   "example": "playground.open mixer=true\nplayground.again",
+   "see": [
+    "playground.tug",
+    "playground.open"
+   ]
+  },
+  "playground.keep": {
+   "about": "Makes an editable song of the recording and puts it in Arrange, in place of the song that is open. It asks first. Undo brings your song back.",
+   "example": "playground.open\nplayground.record\nplayground.finish\nplayground.keep",
+   "see": [
+    "playground.record",
+    "playground.listen"
+   ]
+  }
+ },
+ "about": "The `playground` commands play a band whose members each stand somewhere on a map of all the genres, and record it as they move.",
+ "intro": "An example starts with `playground.open`. The music you hear is made beside your song, which comes back when you stop or leave. `playground.keep` is the only command here that changes your song. The players are counted from 0: drums, bass, harmony, melody, voice and production, then any doubles. The mixer, `playground.open mixer=true`, has six sounds in place of the map, and the same transport.",
+ "guide": [
+  "genres",
+  "generative"
+ ]
+}

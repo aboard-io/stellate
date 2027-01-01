@@ -241,11 +241,6 @@ interface Window {
     surface(plan: StudioPlan, o?: { whole?: boolean }): StudioSurface;
     trackOf(song: Song, panel: Pick<StudioMember, 'seat' | 'extra'>): number;
     recipe?(): StudioRecipeMap;
-    network?(): StudioNetwork|undefined;
-    tendencies?(): StudioTendency[];
-    tendencyAmounts?(g:BandGenre): Record<string,number>;
-    validBlend?(mix:unknown):boolean;
-    pull?(g:BandGenre,id:string,value:number,blend?:Record<string,number>):void;
     /** a genre's script as the Studio shows it */ sourceRules?(g: BandGenre): StudioRules;
     /** what running this would replace, as a question ('' nothing) */
     replaces?(item: StudioRecipeItem, values?: StudioJson): string;
@@ -259,3 +254,13 @@ interface Window {
     history(): StudioHistory | null;
   };
 }
+
+interface StudioNetworkApi {
+  network():StudioNetwork|undefined;
+  tendencies():StudioTendency[];
+  amounts(g:BandGenre):Record<string,number>;
+  validBlend(mix:unknown):boolean;
+  pull(g:BandGenre,id:string,value:number,blend?:Record<string,number>):void;
+}
+interface Window { S88GenreNetwork:StudioNetworkApi }
+declare var S88GenreNetwork:StudioNetworkApi;

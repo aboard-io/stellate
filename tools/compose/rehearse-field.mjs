@@ -1,16 +1,13 @@
 // node tools/compose/rehearse-field.mjs --song also saves the rehearsed
 // performance in build/. Every musical decision goes through a placement.
 import assert from 'node:assert/strict';
-import {createRequire} from 'node:module';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {openEditor,sure} from './genre-stage.mjs';
 const {win}=await openEditor(),M=win.S88;
 await Promise.all(['kits','patches'].map(k=>win.S88Drawers.ready(k)));
-const loadUI=createRequire(import.meta.url);
-loadUI('../../ui/playground.js');loadUI('../../ui/playground-field.js');
 const original=JSON.stringify(M.song);
 let step=0;
-const s=win.S88Field.create(()=>step),map=s.map;
+const s=win.S88App.playgroundField(()=>step),map=s.map;
 /** @param {string} key */
 const item=key=>sure(map.read().find(x=>x.key===key),key);
 /** @param {string} key @param {StageJson} [args] */
@@ -42,7 +39,7 @@ await run('play');
 const music=()=>JSON.stringify(M.song.tracks.map(t=>t.patterns[0]?.notes));
 const baseline=music();
 // Scrub a real pair, compare the resulting attacks, then undo the whole drag.
-const net=sure(win.S88GenreStudio.network(),'genre field');
+const net=sure(win.S88GenreNetwork.network(),'genre field');
 const a=sure(net.points[0],'first point');
 const b=sure(net.points.filter(p=>p!==a).sort((p,q)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(q.x-a.x,q.y-a.y))[0],'neighbour');
 assert.equal(net.between('all',a.x,a.y,1).from,a.name);
@@ -74,8 +71,8 @@ assert.equal(JSON.stringify(hits()),JSON.stringify(mid));
 await run('undo');assert.equal(music(),baseline);
 console.log('Halfway · attacks from both beats, 149 BPM, symmetric, one undo per drag');
 // A beginner looks up a tradition, links two parts, then changes their mind.
-assert(!(await map.run('lasso',{value:'0,98'})).ok);
-await run('lasso',{value:'0,1'});
+assert(!(await map.run('lasso',{who:'0,98'})).ok);
+await run('lasso',{who:'0,1'});
 await choose('drums','DRUM+BASS');
 assert.equal(item(roleKey('bass')).meta?.source,'DRUM+BASS');
 assert.equal(M.song.bpm,174);assert.notEqual(music(),baseline);
@@ -94,7 +91,7 @@ await run('undo');assert.equal(music(),lines);
 await run('pin-3');
 console.log(choices.length+' genres · search by tradition and scale, link, pin, group move and undo');
 // Move one player through three regions. Other players keep playing.
-await run('route-1',{value:'JUNGLE|MINUET|DRUM+BASS'});
+await run('route-1',{path:'JUNGLE|MINUET|DRUM+BASS'});
 for(const [i,genre] of ['JUNGLE','MINUET','DRUM+BASS'].entries()){
   step=i*16;s.tick();assert.equal(item('place-1').meta?.source,genre);assert(s.status().playing);
 }
@@ -153,7 +150,7 @@ assert.equal(JSON.stringify(M.song),original);
 console.log('32 bars · 174 BPM · two breaks, Reese bass, pop chords, ney, oud and one vowel · replay, Arrange and undo agree');
 // Held back: the opposite direction and a different metre.
 step=0;
-const last=win.S88Field.create(()=>step);
+const last=win.S88App.playgroundField(()=>step);
 for(const genre of ['MINUET','ACID HOUSE']){
   const ok=await last.map.run('everyone',{genre});assert(ok.ok,genre);
 }

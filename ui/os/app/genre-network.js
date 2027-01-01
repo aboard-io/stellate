@@ -1,8 +1,8 @@
+// STELLATE 88 core: how the genres are near one another, and a genre pulled toward its neighbours. It draws nothing.
 // Learn from the factory options once, independently of the user's songs.
 // No genre names, genre families, dates, places or tags enter the clustering.
 (function(/** @type {Window & typeof globalThis} */ W){
 'use strict';
-const G=W.S88GenreStudio;
 /** @typedef {Record<string,number>} Vector */
 /** @param {Vector} v */
 function unit(v){
@@ -270,8 +270,7 @@ function learn(){
 }
 /** @type {StudioTendency[]|undefined} */
 let cache;
-G.tendencies=()=>cache??=learn();
-G.network=()=>{cache??=learn();return net;};
+const tendencies=()=>cache??=learn();
 // A mix is a reversible editing gesture, not a second song format. Only
 // ordinary genre fields go to Save and Arrange. Undo carries the starting
 // values too. A manual change to those fields starts a new blend.
@@ -287,11 +286,12 @@ function mixOf(g){
   const saved=design().gpull, current=capture(g);
   return saved?.last===current?saved:{base:current,last:current,amounts:/** @type {Vector} */ ({})};
 }
-G.tendencyAmounts=g=>mixOf(g).amounts;
-G.validBlend=mix=>!!mix&&typeof mix==='object'&&!Array.isArray(mix)&&Object.keys(mix).length<=3&&
+/** @type {StudioNetworkApi['validBlend']} */
+const validBlend=mix=>{tendencies();return !!mix&&typeof mix==='object'&&!Array.isArray(mix)&&Object.keys(mix).length<=3&&
   Object.entries(mix).every(([k,v])=>byName.has(k)&&Number.isFinite(v)&&v>0&&v<=100)&&
-  Object.values(mix).reduce((s,v)=>s+v,0)<=100.001;
-G.pull=(g,id,value,blend)=>{
+  Object.values(mix).reduce((s,v)=>s+v,0)<=100.001;};
+/** @type {StudioNetworkApi['pull']} */
+const pull=(g,id,value,blend)=>{
   const {base,amounts}=mixOf(g),next={...amounts};
   if(blend){
     for(const k of Object.keys(next))if(k.startsWith('@'))delete next[k];
@@ -307,7 +307,7 @@ G.pull=(g,id,value,blend)=>{
     if(original.options)g.choose.sounds=original.options;else delete g.choose.sounds;
     if(original.swing)g.choose.swing=original.swing;else delete g.choose.swing;
   }
-  const pulls=(G.tendencies?.()||[]).filter(p=>next[p.id]);
+  const pulls=tendencies().filter(p=>next[p.id]);
   const nodes=Object.keys(next).filter(k=>k.startsWith('@')).flatMap(k=>byName.get(k.slice(1))||[])
     .sort((a,b)=>(next[b.id]||0)-(next[a.id]||0));
   pulls.push(...nodes);
@@ -362,5 +362,5 @@ G.pull=(g,id,value,blend)=>{
   }
   design().gpull={base,last:capture(g),amounts:next};
 };
-if(typeof module!=='undefined'&&module.exports) module.exports=network;
+W.S88GenreNetwork={tendencies,network:()=>{tendencies();return net;},amounts:g=>mixOf(g).amounts,validBlend,pull};
 })(window);

@@ -769,6 +769,7 @@ This index lists every function, library function, command and block word of SPL
 - [design.genre.prog.remove](cmd-design-genre.md#design-genre-prog-remove), Genre design commands
 - [design.genre.prog.rename](cmd-design-genre.md#design-genre-prog-rename), Genre design commands
 - [design.genre.prog.set](cmd-design-genre.md#design-genre-prog-set), Genre design commands
+- [design.genre.pull](cmd-design-genre.md#design-genre-pull), Genre design commands
 - [design.genre.range](cmd-design-genre.md#design-genre-range), Genre design commands
 - [design.genre.record](cmd-design-genre.md#design-genre-record), Genre design commands
 - [design.genre.redo](cmd-design-genre.md#design-genre-redo), Genre design commands
@@ -805,6 +806,7 @@ This index lists every function, library function, command and block word of SPL
 - [design.genre.sweep](cmd-design-genre.md#design-genre-sweep), Genre design commands
 - [design.genre.tags](cmd-design-genre.md#design-genre-tags), Genre design commands
 - [design.genre.take](cmd-design-genre.md#design-genre-take), Genre design commands
+- [design.genre.tendency](cmd-design-genre.md#design-genre-tendency), Genre design commands
 - [design.genre.tradition](cmd-design-genre.md#design-genre-tradition), Genre design commands
 - [design.genre.tune.add](cmd-design-genre.md#design-genre-tune-add), Genre design commands
 - [design.genre.tune.cell](cmd-design-genre.md#design-genre-tune-cell), Genre design commands
@@ -2496,6 +2498,26 @@ This index lists every function, library function, command and block word of SPL
 - [players](lib-line.md#players), The line library
 - [players](lib-river-form.md#players), The river-form library
 - [players_of](lib-parts.md#players-of), The parts library
+- [playground.again](cmd-playground.md#playground-again), Playground commands
+- [playground.blend](cmd-playground.md#playground-blend), Playground commands
+- [playground.clone](cmd-playground.md#playground-clone), Playground commands
+- [playground.close](cmd-playground.md#playground-close), Playground commands
+- [playground.finish](cmd-playground.md#playground-finish), Playground commands
+- [playground.group](cmd-playground.md#playground-group), Playground commands
+- [playground.join](cmd-playground.md#playground-join), Playground commands
+- [playground.keep](cmd-playground.md#playground-keep), Playground commands
+- [playground.listen](cmd-playground.md#playground-listen), Playground commands
+- [playground.mute](cmd-playground.md#playground-mute), Playground commands
+- [playground.open](cmd-playground.md#playground-open), Playground commands
+- [playground.pin](cmd-playground.md#playground-pin), Playground commands
+- [playground.place](cmd-playground.md#playground-place), Playground commands
+- [playground.play](cmd-playground.md#playground-play), Playground commands
+- [playground.record](cmd-playground.md#playground-record), Playground commands
+- [playground.remove](cmd-playground.md#playground-remove), Playground commands
+- [playground.route](cmd-playground.md#playground-route), Playground commands
+- [playground.stop](cmd-playground.md#playground-stop), Playground commands
+- [playground.tug](cmd-playground.md#playground-tug), Playground commands
+- [playground.undo](cmd-playground.md#playground-undo), Playground commands
 - [playing](lib-changes.md#playing), The changes library
 - [pluck](lib-parts.md#pluck), The parts library
 - [plugin.bypass](cmd-track.md#plugin-bypass), Track, bus and zone commands

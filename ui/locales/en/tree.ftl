@@ -975,6 +975,9 @@ tree-blend = Blend
 # Design > Genre
 tree-blend-a-tendency = Blend a tendency
 
+# Design > Playground
+tree-blend-genres = Blend genres
+
 # Studios > Decks
 tree-blend-go = Blend go
 
@@ -2790,6 +2793,9 @@ tree-finger-bass = finger-bass
 # Choice for tracks.#.patch.instrument.id
 tree-finger-snaps = finger-snaps
 
+# Design > Playground
+tree-finish = Finish
+
 # Mix > Whole song
 tree-finish-the-mix = Finish the mix
 
@@ -2927,6 +2933,9 @@ tree-follow = Follow
 
 # Keyboards > MIDI
 tree-follow-a-controller = Follow a controller
+
+# Design > Playground
+tree-follow-a-path = Follow a path
 
 # Track > Sound > Filter
 tree-follow-keys = Follow keys
@@ -6354,6 +6363,9 @@ tree-leave-a-knob = Leave a knob
 # Play > Jam
 tree-leave-jam = Leave jam
 
+# Design > Playground
+tree-leave-playground = Leave playground
+
 # Song > Machine
 tree-led = Led
 
@@ -6555,8 +6567,11 @@ tree-linear = Linear
 # Choice for layer Codec
 tree-linear-8 = Linear 8
 
-# Track > Sound > Rack
+# Design > Playground
 tree-link = Link
+
+# Design > Playground
+tree-link-a-group = Link a group
 
 # Design
 tree-link-lines = Link lines
@@ -7140,6 +7155,9 @@ tree-move-a-knob = Move a knob
 # Track > Sound > Layer > Morph
 tree-move-a-leg-s-end = Move a leg's end
 
+# Design > Playground
+tree-move-a-musician = Move a musician
+
 # Track > Pattern > Note
 tree-move-a-note = Move a note
 
@@ -7154,6 +7172,9 @@ tree-move-a-point-of-the-lfo = Move a point of the LFO
 
 # Song > Theory > Writing
 tree-move-a-shape = Move a shape
+
+# Design > Playground
+tree-move-a-sound = Move a sound
 
 # Labs > Visual lab
 tree-move-a-step = Move a step
@@ -8070,6 +8091,9 @@ tree-open-in-the-visual-lab = Open in the visual lab
 # Program > Script
 tree-open-panel = Open panel
 
+# Design > Playground
+tree-open-recording-in-arrange = Open recording in Arrange
+
 # Page > Help
 tree-open-source = Open source
 
@@ -8123,6 +8147,9 @@ tree-ota-24 = Ota 24
 
 # Choice for tracks.#.role
 tree-other = Other
+
+# Design > Playground
+tree-other-sounds = Other sounds
 
 # Choice for Guitar model
 tree-oud = Oud
@@ -9180,6 +9207,9 @@ tree-player-rule = Player rule
 # A layer of the kind Phys
 tree-players = Players
 
+# Design
+tree-playground = Playground
+
 # Design > Genre
 tree-playing-style = Playing style
 
@@ -9743,6 +9773,9 @@ tree-remove-the-chip = Remove the chip
 
 # Picture > Paint
 tree-remove-the-cycle = Remove the cycle
+
+# Design > Playground
+tree-remove-the-double = Remove the double
 
 # Track > Sound > Driver
 tree-remove-the-driver = Remove the driver

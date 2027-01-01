@@ -1660,6 +1660,19 @@ Table: Arguments of design.genre.pull
 | --- | --- | --- | --- | --- | --- |
 | `mix` | map | Yes |  |  | The genres by name, each with a share from 1 to 100. The shares add up to 100 or less. An empty list takes the pull away. |
 
+```spl alone
+design.genre.open name="HOUSE"
+design.genre.pull mix={"DISCO": 50}
+```
+
+```result
+song.name: was "UNTITLED", now "HOUSE MINE 1"
+song.bpm: was 120, now 125
+song.swing: was 50, now 53
+song.key: was 0, now 9
+and 16 more changes
+```
+
 See also: [`design.genre.tendency`](cmd-design-genre.md#design-genre-tendency), [`design.genre.open`](cmd-design-genre.md#design-genre-open).
 
 ## design.genre.range
@@ -2571,6 +2584,13 @@ Table: Arguments of design.genre.tendency
 | --- | --- | --- | --- | --- | --- |
 | `id` | string | Yes |  |  | The group: cluster0, cluster1 and so on, the largest first. |
 | `value` | whole number | Yes |  |  | How far, from 0 to 100. 0 takes it away. |
+
+```spl alone
+design.genre.open name="HOUSE"
+design.genre.tendency id="cluster0" value=50
+```
+
+The song does not change.
 
 See also: [`design.genre.pull`](cmd-design-genre.md#design-genre-pull), [`design.genre.dial`](cmd-design-genre.md#design-genre-dial).
 

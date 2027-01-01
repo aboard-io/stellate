@@ -8054,31 +8054,59 @@
     "play.subwayStop": [
       "stop"
     ],
-    "playground.action": [
-      "id"
-    ],
+    "playground.again": [],
     "playground.blend": [
-      "i",
+      "player",
       "from",
       "to",
       "amount"
     ],
-    "playground.field": [
-      "action",
-      "i",
-      "value"
+    "playground.clone": [
+      "player"
+    ],
+    "playground.close": [],
+    "playground.finish": [],
+    "playground.group": [
+      "who"
+    ],
+    "playground.join": [
+      "player",
+      "on"
     ],
     "playground.keep": [],
+    "playground.listen": [],
+    "playground.mute": [
+      "player",
+      "on"
+    ],
+    "playground.open": [
+      "mixer"
+    ],
+    "playground.pin": [
+      "player",
+      "on"
+    ],
     "playground.place": [
-      "i",
+      "player",
       "genre"
     ],
+    "playground.play": [],
+    "playground.record": [],
+    "playground.remove": [
+      "player"
+    ],
+    "playground.route": [
+      "player",
+      "path"
+    ],
+    "playground.stop": [],
     "playground.tug": [
-      "i",
+      "sound",
       "x",
       "y",
       "begin"
     ],
+    "playground.undo": [],
     "plugin.bypass": [
       "track",
       "slot",

@@ -50,6 +50,7 @@ export const COMMAND_PAGES = [
   ['band', 'Band and composer commands', ['band']],
   ['design', 'Design commands', ['design']],
   ['design-genre', 'Genre design commands', ['design.genre']],
+  ['playground', 'Playground commands', ['playground']],
   ['video', 'Video commands', ['film', 'video']],
   ['motion', 'Motion commands', ['motion']],
   ['paint', 'Paint commands', ['paint']],

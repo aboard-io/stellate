@@ -76,7 +76,7 @@ const OWN = {
   'hear.set.k': 'setting', 'hear.part.n': 'part', 'hear.pick.i': 'choice', 'tune.k': 'note', 'tune.hear.k': 'choice', 'tune.tell.k': 'choice',
   'verse.k': 'syllable', 'verse.pitch.j': 'part', 'signs.k': 'sign', 'signs.shift.k': 'shape', 'signs.write.k': 'place', 'signs.split.k': 'place', 'tape.i': 'piece',
   'play.storySelect.k': 'scene', 'play.storyMood.k': 'scene', 'play.storyCaption.k': 'scene', 'play.subwayStop.i': 'stop',
-  'course.mend.k': 'mistake', 'model.n': 'note', 'keys.hear.ms': 'length',
+  'playground.i': 'player', 'playground.tug.i': 'sound', 'course.mend.k': 'mistake', 'model.n': 'note', 'keys.hear.ms': 'length',
   'room.tape.k': 'thing', 'room.tape.flick.vx': 'speedX', 'room.tape.flick.vy': 'speedY', 'room.tape.pull.cm': 'length',
   'room.air.speaker.k': 'speaker', 'room.air.mic.k': 'mic', 'room.mic.k': 'mic', 'drone.v': 'voice', 'drone.k': 'effect', 'newSchool.k': 'cable', 'newSchool.i': 'slot',
   'stoats.p': 'pattern', 'hand.p': 'pattern', 'builder.plays.track': 'plays', 'room.learn.track': 'from',

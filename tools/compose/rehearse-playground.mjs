@@ -1,13 +1,11 @@
 // Only the transport clock is supplied here. Use the same commands, compiler,
 // temporary song and Undo as a player in the room.
 import assert from 'node:assert/strict';
-import {createRequire} from 'node:module';
 import {openEditor,sure} from './genre-stage.mjs';
 const {win}=await openEditor(),M=win.S88;
 await Promise.all(['kits','patches'].map(k=>win.S88Drawers.ready(k)));
-createRequire(import.meta.url)('../../ui/playground.js');
 let step=0;
-const original=JSON.stringify(M.song),session=win.S88Playground.create(()=>step),map=session.map;
+const original=JSON.stringify(M.song),session=win.S88App.playgroundMixer(()=>step),map=session.map;
 /** @param {string} key @param {StageJson} [values] */
 async function run(key,values){
   const r=await map.run(key,values,{confirmed:key==='keep'});

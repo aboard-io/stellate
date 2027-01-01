@@ -21,10 +21,12 @@ interface PlaygroundSession {
 interface S88AppApi {
   playground?:PlaygroundSession;
   playgroundHear(song:Song,keep:boolean):void;
+  playgroundMixer(clock?:()=>number):PlaygroundSession;
+  playgroundField(clock?:()=>number):FieldSession;
+  playgroundWords:{label(r:FieldRole):string;describe(pair:FieldBlend):string;words(text:string):string};
 }
 interface Window {
   S88Playground:{
-    create(clock?:()=>number):PlaygroundSession;
     mount(container:HTMLElement,host?:{openArrange?():void}|null,back?:()=>void):Promise<void>;
     stop():void;
   };
@@ -45,13 +47,12 @@ interface FieldSession {
   blend(i:number,pair:FieldBlend):void;
   edit(action:string,i:number,value:string):void;
   can(action:string,i:number,value:string):boolean;
-  tick():void; close():void;
+  tick():void; close():void; failed(why:string):void;
   status():{playing:boolean;recording:boolean;review:boolean;bar:number;length:number;queued:number;message:string};
 }
 interface S88AppApi { field?:FieldSession }
 interface Window {
   S88Field:{
-    create(clock?:()=>number):FieldSession;
     mount(container:HTMLElement,host?:{openArrange?():void}|null,back?:()=>void):Promise<void>;
     stop():void;
   };
