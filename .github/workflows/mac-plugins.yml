@@ -9,7 +9,7 @@
 #   APPLE_API_KEY_P8             an App Store Connect API key: the text of its .p8 file
 #   APPLE_API_KEY_ID             the key's id
 #   APPLE_API_ISSUER_ID          the issuer id above the keys
-# docs/TARGETS.md says how to put them there.
+# tools/mac-secrets.sh puts them there.
 name: Mac plug-ins
 
 on:

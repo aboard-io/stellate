@@ -66,7 +66,7 @@ To make a release:
 2. Commit it, and push it to `main`.
 3. Tag that commit and push the tag: `git tag mac-v0.2.0`, then `git push origin mac-v0.2.0`.
 
-`.github/workflows/mac-app.yml` then builds, signs and publishes it. It stops before it builds if the tag and the version differ, if the commit is not on `main`, or if one of the five signing secrets is missing.
+`.github/workflows/mac-app.yml` then builds, signs and publishes it. It stops before it builds if the tag and the version differ, if the commit is not on `main`, or if one of the five signing secrets is missing (`tools/mac-secrets.sh` puts them there).
 
 `node tools/build.mjs mac` makes `Stellate.app`, `Stellate.dmg` and `Stellate.zip` in `dist/mac`, for both kinds of Mac. It signs them as the plug-ins are signed, so without the certificates other Macs refuse them. The checks are `s88app` (ctest, no window), `tests/app.mjs`, which opens the app twice, and `tests/app-update.mjs`, which updates it from releases of its own:
 
@@ -191,7 +191,7 @@ the SDK and other third-party notices. The source archive includes the vendored 
 `NAME` is a keychain profile, made once with `xcrun notarytool store-credentials NAME`: the key stays in the keychain. On a machine with no profile, an App Store Connect key does: `APPLE_API_KEY_PATH`, `APPLE_API_KEY_ID` and `APPLE_API_ISSUER_ID`. Prefer the profile: Apple's tool takes the path and the ids only as arguments, which others on the same machine can see while it runs. None of these is ever printed. It then signs each plug-in from the inside out with the hardened runtime and a timestamp, sends them to Apple, fastens Apple's answer to each, and does the same for the packages and the disk image. Only Stellate.app requests audio input.
 
 - An installer needs both certificates. A signed release stops before packaging if the Developer ID Installer certificate is missing.
-- **On GitHub:** Actions > "Mac plug-ins" > Run workflow builds the same thing on GitHub's Mac (`.github/workflows/mac-plugins.yml`). It runs only by hand, and keeps what it made with the run. With "sign" ticked it needs both certificates, exported together from Keychain Access as one `.p12`. Put them there yourself, and give no password on a command line: `base64 -i stellate.p12 | gh secret set MACOS_CERTIFICATE_P12`, then `gh secret set MACOS_CERTIFICATE_PASSWORD`, which asks. The first lines of the workflow name the three for Apple's check. Delete the `.p12` afterwards.
+- **On GitHub:** Actions > "Mac plug-ins" > Run workflow builds the same thing on GitHub's Mac (`.github/workflows/mac-plugins.yml`). It runs only by hand, and keeps what it made with the run. With "sign" ticked it needs both certificates, exported together from Keychain Access as one `.p12`. Put all five there yourself with `bash tools/mac-secrets.sh stellate.p12 AuthKey_XXXXXXXXXX.p8`. It asks for the password and the issuer ID, looks at the files and asks Apple about the key before it sends anything. Delete the `.p12` afterwards.
 - `--rehearse` signs ad hoc and prints the proposed notarization commands. It creates an unmounted image with the same files and skips the custom Finder window.
 
 - **Other formats.** AUv3 comes with iOS.
