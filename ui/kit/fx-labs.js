@@ -1606,8 +1606,8 @@ function board({ctx,sheet,control,shown,status}) {
         v[k]=clamp((j===3?swung:Math.round(t/step)*step)/factor);
       }
     })));
-    input.append(sub(msg('pattern-tools')),actions,sub(msg('snap-grid')),snap);
-    return [bank,loop,block('whole',add(3))];
+    const patterns=block('patterns',actions,sub(msg('snap-grid')),snap);
+    return [bank,loop,block('whole',add(3)),patterns];
   }
   function repeatNow() {
     const press=button(msg('beat-now-label'),'now',()=>{},[icon('now'),msg('beat-now-label')]);
@@ -1993,7 +1993,7 @@ function board({ctx,sheet,control,shown,status}) {
         pitch:['voice-shape','voice-group'],beat:['beat-shape','step-lane'],
       }[sheet.lab.kind] || ['main-controls','global-controls'];
       const label=msg(({input:'input-label',bank:taps?'tap-bank':'stage-bank',loop:'feedback-label',
-        reference:main,whole:taps?'duck-label':global,output:'output-label'})[kind]);
+        patterns:'pattern-tools',reference:main,whole:taps?'duck-label':global,output:'output-label'})[kind]);
       el.dataset.section=label;
       el.setAttribute('role','group');
       el.setAttribute('aria-label',label);
@@ -2183,17 +2183,18 @@ function board({ctx,sheet,control,shown,status}) {
       appendSpec(output,spec?.output(),add);
       if(taps) appendSpec(input,spec?.input?.(p),add);
       const seq=order(taps?4:count,Math.round(p[matrix-1]*last/100));
-      const [first,middle,whole]=taps?delay(p,seq,add,input):stages(p,seq,add,input);
+      const [first,middle,whole,patterns]=taps?delay(p,seq,add,input):stages(p,seq,add,input);
       if(group) {
         const side=keyInput(list);
         controls.push(side);
         ({whole,reference:first,bank:middle})[group].append(side);
       }
       const wires=routes(p,add);
-      const before=taps?[column(input),column(first,...wires),column(middle)]:
-        [column(input,first),column(middle,...wires)];
+      const columns=taps
+        ? [column(output,patterns),column(input),column(first,...wires),column(middle),column(whole)]
+        : [column(input,first),column(middle,...wires),column(whole),output];
       const scroll=[...flow.children].map(c=>c.scrollTop);
-      flow.replaceChildren(...before,column(whole),output);
+      flow.replaceChildren(...columns);
       [...flow.children].forEach((c,i)=>{c.scrollTop=scroll[i]||0;});
     }
     if (canSend) {

@@ -32,6 +32,24 @@ async function shoot(type, width, height) {
     await p.locator('.lab .rg').first().waitFor();
     await shot('preset');
     const lab=p.locator('.ff-lab');
+    if(type==='DELAYLAB' && width===1440) {
+      // Exercise the short, wide insert as well as the normal desktop board.
+      for(const size of [{width:1693,height:475},{width:1440,height:768},{width,height}]){
+        await p.setViewportSize(size);
+        await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+        const board=await lab.evaluate(root=>{
+          const body=root.querySelector('.ff-body');
+          const columns=[...root.querySelectorAll('.lab-path-delay > .lab-column')];
+          const boxes=columns.map(c=>c.firstElementChild.getBoundingClientRect());
+          return {
+            modules:columns.map(c=>c.firstElementChild.dataset.section),
+            aligned:boxes.every(b=>Math.abs(b.top-boxes[0].top)<1 && Math.abs(b.width-boxes[0].width)<1),
+            fits:[body,...columns].every(e=>e.scrollHeight<=e.clientHeight+1 && e.scrollWidth<=e.clientWidth+1)
+          };
+        });
+        assert.deepEqual(board,{modules:['Output','Input','Taps','Feedback','Duck'],aligned:true,fits:true},JSON.stringify(size));
+      }
+    }
     if(width===1440 || width===1350) {
       // Everything is inside the lab from side to side, and only its page scrolls.
       const outside=await lab.evaluate(root=>{
