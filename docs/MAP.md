@@ -257,16 +257,16 @@ Kept in the browser, by name, and mostly lost to scripts and to the other apps.
 
 | What is done | Where | State | Command, or why not |
 | --- | --- | --- | --- |
-| Export room, in the app | [`room-export.js:108`](../ui/room-export.js#L108) | todo | goes round `song.export` |
-| Export room, in the app: stop | [`room-export.js:126`](../ui/room-export.js#L126) | todo | goes round `song.exportStop`. It runs too, and does not know of the app's own export |
-| Export dialog: closing it stops the export | [`export-page.js:451`](../ui/export-page.js#L451) | todo | goes round `song.exportStop` |
-| Export the video | [`room-export.js:158`](../ui/room-export.js#L158) | todo | `song.export` has no video |
-| The song as a picture (a disk) | [`daw-files.js:178`](../ui/daw-files.js#L178) | todo | goes round `song.export` with `disk` |
-| A song that could not be read, saved as it was | [`daw-files.js:175`](../ui/daw-files.js#L175) | todo | needs one: a small one |
-| Score as a picture | [`room-score.js:1793`](../ui/room-score.js#L1793) | todo | goes round `song.export` with `score` |
-| Tape deck: Print WAV | [`sound-workshops.js:125`](../ui/sound-workshops.js#L125) | todo | goes round `radiophonic.wav` |
-| Sextant: save the voice as .syx | [`kit/classics/sextant.js:58`](../ui/kit/classics/sextant.js#L58) | todo | goes round `fm.export`, widened to one in a rack |
-| App builder: .spl, app.json, the bundle | [`kit/spl-builder.js:604`](../ui/kit/spl-builder.js#L604) | todo | `sdk.exportFloppy` is near |
+| Export room, in the app | [`room-export.js:93`](../ui/room-export.js#L93) | map | `song.export` |
+| Export room, in the app: stop | [`room-export.js:98`](../ui/room-export.js#L98) | map | `song.exportStop`, the app's own export too |
+| Export dialog: closing it stops the export | [`export-page.js:470`](../ui/export-page.js#L470) | map | `song.exportStop` |
+| Export the video | [`room-export.js:93`](../ui/room-export.js#L93) | map | `song.export` with `video` |
+| The song as a picture (a disk) | [`daw-files.js:128`](../ui/daw-files.js#L128) | map | `song.export` with `disk` |
+| A song that could not be read, saved as it was | [`daw-files.js:127`](../ui/daw-files.js#L127) | map | `song.original` |
+| Score as a picture | [`room-score.js:1764`](../ui/room-score.js#L1764) | map | `song.export` with `score` |
+| Tape deck: Print WAV | [`sound-workshops.js:120`](../ui/sound-workshops.js#L120) | map | `radiophonic.wav` |
+| Sextant: save the voice as .syx | [`kit/classics/sextant.js:58`](../ui/kit/classics/sextant.js#L58) | map | `fm.export` with the `name` of the one in the rack |
+| App builder: .spl, app.json, the bundle | [`room-script.js:368`](../ui/room-script.js#L368) | map | `sdk.exportApp` |
 
 ## 11. Transport, undo, plug-ins and devices
 

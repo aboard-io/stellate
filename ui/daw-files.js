@@ -122,12 +122,10 @@ function show(g, e) {
 }
 /** whether what is held is a sound: a page is told a file's kind before it is let go, but not its name */
 const soundHeld = d => [...d.items || []].some(i => i.kind === 'file' && /^(audio\/(?!.*midi?$)|video\/webm$|application\/ogg$)/.test(i.type));
-/** @param {{say:(words:string)=>void}} g */
-const original = async (g, text = M.refusedSong) => {
-  const result = await L.exportFile(msg('files-original-name'), new TextEncoder().encode(text), 'application/json', L.downloadsCapability());
-  g.say(result.ok ? msg('files-original-saved') : msg('files-original-failed'));
-};
-const save = async g => { if (M.refusedSong !== undefined) return original(g); const cap = L.downloadsCapability(); try { g.say(msg('files-making-the-disk')); const name = (M.song.name || 'SONG').replace(/[^\w -]/g, '').trim() + '.png', r = await L.exportFile(name, await L.songPNG(), 'image/png', cap); g.say(r.ok ? msg('files-saved-the-picture-has-the-song', { name: (r.where || name) }) : r.cancelled ? msg('files-not-saved') : msg('files-save-error', { error: (r.error || '') })); } catch (e) { g.say(msg('files-it-couldn-t-be-saved', { error: e.message })); } };
+/** a command whose work is words: what stopped it is said @param {{say:(words:string)=>void}} g @param {string} id @param {object} [args] */
+const told = async (g, id, args = {}) => { try { await C.exec(id, args); } catch (e) { g.say(e.message); } };
+const original = (g, index) => told(g, 'song.original', index == null ? {} : { index });
+const save = g => told(g, 'song.export', { disk: true });
 /** saved under Songs, Yours, in the song's own entry, or with as in a new one */
 const keepIt = async (g, as = false, name = '') => {
   if (M.refusedSong !== undefined) return original(g);
@@ -150,9 +148,9 @@ const originals = async (g, el) => {
   /** @type {string[]} */
   const texts = await window.S88KeptSong.getOriginals();
   if (!texts.length) return g.say(msg('files-original-failed'));
-  if (texts.length === 1) return original(g, texts[0]);
+  if (texts.length === 1) return original(g);
   const label = msg('files-save-original');
-  window.S88Plain.menu(el, texts.map((text, i) => ({ label: label + ' ' + (i + 1), go: () => original(g, text) })), { label });
+  window.S88Plain.menu(el, texts.map((_, i) => ({ label: label + ' ' + (i + 1), go: () => original(g, i) })), { label });
 };
 const midi = async (g, el) => {
   try {

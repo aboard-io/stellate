@@ -42,6 +42,8 @@ export interface S88SplBuilderOptions {
     bp: AppBlueprint,
     state: Readonly<Record<string, Json>>
   ) => void;
+  /** a file of the app, written by the page the builder is in. Without it the builder hands the file over itself. False: it was not saved */
+  readonly saveFile?: (kind: "spl" | "json" | "bundle", bp: AppBlueprint) => unknown;
   readonly onExport?: (kind: string, bundle: AppBundle, bp: AppBlueprint, state: AppBlueprint["state"]) => void;
 }
 

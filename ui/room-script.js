@@ -365,6 +365,7 @@ root.S88Rooms.made.script = async (el, g, id) => {
         t: abMsg,
         onSplChange: fromBuilder,
         onDraft: fromBuilder,
+        saveFile: (format, blueprint) => C.run('sdk.exportApp', { format, blueprint }).then(r => r.ok),
         onPlay() { if (!call('playing')) { startedHere = true; call('play'); } },
         onStop() { if (startedHere && call('playing')) call('play'); startedHere = false; },
         onPlayNote(_vid, midi, vel) { const state = g.U;

@@ -375,49 +375,68 @@ function save(blob, name) {
 }
 
 /** the options whole: the mix when no file is named @param {any} o */
-const fill = o => ({ ...DEFAULTS, ...o, mix: o.mix == null ? !o.stems && !o.midi && !o.musicxml && !o.mxl && !projects(o).length : o.mix });
+const fill = o => ({ ...DEFAULTS, ...o, mix: o.mix == null ? !o.stems && !o.midi && !o.musicxml && !o.mxl && !o.video && !projects(o).length : o.mix });
 /** the projects for other programs that are asked for @param {any} o */
-const projects = o => [o.als && exportAls, o.dawproject && exportDawProject, o.abl && exportAbl].filter(Boolean), sounds = x => !!(x.mix || x.stems || x.midi || x.musicxml || x.mxl);
-/** all that was asked for: the sound and the notes, then the projects. The last file made is given back, and all of them in `made` */
-async function make(o, how) { await root.S88App?.yardStand?.sure(); const made = []; if (sounds(o)) { const r = await run(o, how); if (!r) return null; made.push(r); } for (const f of projects(o)) made.push(await f(o, how)); return { ...made[made.length - 1], made }; }
+const projects = o => [o.als && { f: exportAls, at: 0.85, say: 'export-stage-building-als-set' }, o.dawproject && { f: exportDawProject, at: 0.92, say: 'export-stage-building-dawproject' }, o.abl && { f: exportAbl, at: 0.96, say: 'export-stage-building-abl-set' }].filter(Boolean), sounds = x => !!(x.mix || x.stems || x.midi || x.musicxml || x.mxl);
+/** all that was asked for: the sound and the notes, the video, then the projects. The last file made is given back, and all of them in
+ * `made`; null when it was stopped before the first. how.progress is told how far it is, and what it is doing */
+const make = (o, how = {}) => held(async handle => {
+  const made = [], signal = handle.signal, say = (p, words) => how.progress?.(p, words), notes = !!(o.midi || o.musicxml || o.mxl), part = (o.mix || o.stems || notes) && o.video ? 0.4 : 1;
+  const done = () => made.length ? { ...made[made.length - 1], made } : null, add = x => { if (x) made.push(x); return !!x && !signal.aborted; };
+  await root.S88App?.yardStand?.sure(); if (signal.aborted) return null;
+  const tell = p => say(p * part, msg('export-stage-making-the-sound')), app = root.S88App?.appSound, host = !root.S88Web?.exportRoms && !root.S88App?.renderOffline && app?.can() && (o.mix || o.stems); // (the app makes the sound itself, where the page has no engine to)
+  if (host && !add(await app.make(o, tell, signal))) return done();
+  if ((host ? notes : sounds(o)) && !add(await render(host ? { ...o, mix: false, stems: false } : o, { ...how, progress: tell }, handle))) return done();
+  if (o.video) {
+    await loadExportFiles('video-export.js'); if (signal.aborted) return done();
+    const bars = o.range === 'song' ? { from: 0, to: songBars(M.song) } : rangeBars(o), sound = (x, progress) => render(x, { keep: true, progress }, handle);
+    if (!add(await root.S88VideoExport.make(o, bars, sound, (p, words) => say(part === 1 ? p : part + p * (1 - part), words), signal))) return done();
+  }
+  for (const x of projects(o)) { say(x.at, msg(x.say)); if (!add(await x.f(o, how))) break; }
+  return done();
+});
 /** what is exported: the song without a room that is only looked at (ui/os/doc/store.js) */
 const songOut = () => { const s = root.S88App?.audition?.exportSong() ?? root.S88Doc.own(); return root.S88App?.yardStand?.out(s) ?? s; }; // (and with the yard where it stands on a track)
 /** why it could not be made, before any work */
-const check = o => { const x = fill(o), r = rangeOf(songOut(), x); return r.error ? r : !sounds(x) && !projects(x).length ? { error: NONE } : !root.S88Export.FORMATS[x.format] ? { error: 'The formats are 16, 24 and 32f.' } : ![44100, 48000, 96000].includes(x.rate) ? { error: 'The rates are 44.1, 48 and 96 kHz.' } : (x.midi && !WAYS.includes(x.midi)) || (x.musicxml && !XML_WAYS.includes(x.musicxml)) ? { error: 'The notes are played or written.' } : {}; };
+const check = o => { const x = fill(o), r = rangeOf(songOut(), x); return r.error ? r : !sounds(x) && !x.video && !projects(x).length ? { error: NONE } : x.video && !root.S88Surface?.page?.g?.X?.videoMods ? { error: msg('export-the-video-did-not-load') } : !root.S88Export.FORMATS[x.format] ? { error: 'The formats are 16, 24 and 32f.' } : ![44100, 48000, 96000].includes(x.rate) ? { error: 'The rates are 44.1, 48 and 96 kHz.' } : (x.midi && !WAYS.includes(x.midi)) || (x.musicxml && !XML_WAYS.includes(x.musicxml)) ? { error: 'The notes are played or written.' } : {}; };
 let io = {};
 /** the command song.export, with what the page wants told as it goes: { line, name?, error? } @param {any} o @param {any} [how] { progress } */
-const ask = async (o, how) => { const no = busy ? 'An export is already running.' : check(o).error; if (no) return { error: no, line: 'Not exported. ' + no }; io = how || {}; try { return await root.S88C.exec('song.export', o); } finally { io = {}; } };
-let busy = null; // { worker, stop }
-const stop = () => { if (busy) busy.stop(); };
-/** Renders and hands the file over. Resolves to what was made, or null when stopped; throws with the reason
- * @param {any} o @param {{progress?:(p:number)=>void, keep?:boolean}} [io] keep: the file is returned, not saved */
-async function run(o, io = {}) {
+const ask = async (o, how) => { const no = busy ? 'An export is already running.' : check(o).error; if (no) return { error: no, line: 'Not exported. ' + no }; io = how || {}; try { return await root.S88C.exec('song.export', o); } catch (e) { return { error: String(e?.message || e), line: 'Not exported. ' + (e?.message || e) }; } finally { io = {}; } };
+let busy = null; // { stop }
+/** one export at a time, which stop() gives up @template T @param {(handle: AbortController) => Promise<T>} work @returns {Promise<T>} */
+async function held(work) {
   if (busy) throw new Error('An export is already running.');
   const handle = new AbortController();
   busy = { stop: () => handle.abort() };
-  try {
-    const job = await plan(songOut(),o);
-    if (handle.signal.aborted) return null;
-    if (job.error) throw new Error(job.error);
-    const sound = job.mix || job.stems || job.midi === 'played' || job.musicxml === 'played';
-    if (sound && !root.S88App?.renderOffline && !(root.S88Web && root.S88Web.exportRoms)) throw new Error('Only the notes as written can be exported here. In a plugin, the host records the sound.');
-    let done;
-    if (!job.midi && !job.musicxml && !job.mxl) await root.S88Later?.sure();
-    if (!sound) {
-      const scoreScripts = [['gm-table', 'S88GmTable'], ['note-score', 'S88Score'], ['midi-file', 'S88MidiFile'], ['zip', 'S88Zip'], ['score-marks', 'S88ScoreMarks'], ['musicxml', 'S88MusicXml']];
-      for (const [f, key] of scoreScripts) if (!(key in root)) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'os/doc/' + f + '.js'; s.onload = ok; s.onerror = () => no(new Error('The page could not load what writes notes')); document.head.append(s); });
-      const X = root.S88Export, name = X.safe(job.name), notes = X.noteFiles(job);
-      done = X.packed({ name, files: [], stems: null, notes: notes.files, left: notes.left, seconds: job.times[job.to] - job.times[job.from], took: 0, rate: job.rate, format: job.format }, job);
-    } else {
-      done = await renderJob(job, io, handle);
-    }
-    if(handle.signal.aborted) return null;
-    if (done && !io.keep) await deliver(done);
-    return done;
-  } finally { busy = null; }
+  try { return await work(handle); } finally { busy = null; }
+}
+const stop = () => { if (busy) busy.stop(); };
+/** Renders and hands the file over. Resolves to what was made, or null when stopped; throws with the reason
+ * @param {any} o @param {{progress?:(p:number)=>void, keep?:boolean}} [io] keep: the file is returned, not saved */
+const run = (o, io = {}) => held(handle => render(o, io, handle));
+/** @param {any} o @param {{progress?:(p:number)=>void, keep?:boolean}} io @param {AbortController} handle @returns {Promise<any>} */
+async function render(o, io, handle) {
+  const job = await plan(songOut(),o);
+  if (handle.signal.aborted) return null;
+  if (job.error) throw new Error(job.error);
+  const sound = job.mix || job.stems || job.midi === 'played' || job.musicxml === 'played';
+  if (sound && !root.S88App?.renderOffline && !(root.S88Web && root.S88Web.exportRoms)) throw new Error('Only the notes as written can be exported here. In a plugin, the host records the sound.');
+  let done;
+  if (!job.midi && !job.musicxml && !job.mxl) await root.S88Later?.sure();
+  if (!sound) {
+    const scoreScripts = [['gm-table', 'S88GmTable'], ['note-score', 'S88Score'], ['midi-file', 'S88MidiFile'], ['zip', 'S88Zip'], ['score-marks', 'S88ScoreMarks'], ['musicxml', 'S88MusicXml']];
+    for (const [f, key] of scoreScripts) if (!(key in root)) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'os/doc/' + f + '.js'; s.onload = ok; s.onerror = () => no(new Error('The page could not load what writes notes')); document.head.append(s); });
+    const X = root.S88Export, name = X.safe(job.name), notes = X.noteFiles(job);
+    done = X.packed({ name, files: [], stems: null, notes: notes.files, left: notes.left, seconds: job.times[job.to] - job.times[job.from], took: 0, rate: job.rate, format: job.format }, job);
+  } else {
+    done = await renderJob(job, io, handle);
+  }
+  if(handle.signal.aborted) return null;
+  if (done && !io.keep) await deliver(done);
+  return done;
 }
 const size = b => b < 1e5 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
-const says = r => r ? r.name + ', ' + size(r.blob.size) + (r.took ? ', made in ' + r.took.toFixed(1) + ' s' : '') + (r.over ? '. ' + r.over + ' samples were past full scale: lower the master, or use 32-bit' : '') + (r.left?.length ? '. '+r.left.join('. ') : '') : 'Export stopped.';
+const says = r => r ? r.name + ', ' + size(r.blob.size) + (r.took ? ', made in ' + r.took.toFixed(1) + ' s' : '') + (r.over ? '. ' + r.over + ' samples were past full scale: lower the master, or use 32-bit' : '') + (r.left?.length ? '. '+r.left.join('. ') : '') + (r.missing ? '. ' + msg('export-some-of-its-pictures-did-not') : '') : 'Export stopped.';
 
 // ======================================================================= the words
 const USAGE = 'export [mix] [stems] [midi | midi written] [musicxml | musicxml written] [split] [all] [16|24|32f] [44.1|48|96] [section <n> | loop | bars <a>-<b>] [tail <seconds>] | export stop';
@@ -448,7 +467,7 @@ function command(words) {
 // ======================================================================= the dialog
 let dlg = null;
 const isOpen = () => !!dlg;
-function close() { if (dlg) { const d = dlg; dlg = null; stop(); d.close(); d.remove(); if (root.S88SplHome) root.S88SplHome.render(); } }
+function close() { if (dlg) { const d = dlg; dlg = null; if (busy) root.S88C.exec('song.exportStop'); d.close(); d.remove(); if (root.S88SplHome) root.S88SplHome.render(); } }
 function open() {
   if (dlg) return;
   const s = songOut(), all = songBars(M.txPlayed?.(s) || s), l = loopNow(), web = !!(root.S88Web && root.S88Web.exportRoms);
@@ -559,8 +578,8 @@ async function exportAbl(o = {}, io = {}) {
 }
 
 /** @type {any} */ (M).smartListen = listen; // (SMART MIX's ears, for the engine's calls: web-backend.js)
-// song.export's hands: what it is asked for checked before it starts, and how it ended said when it has. { progress, keep } are run's
+// song.export's hands: what it is asked for checked before it starts, and how it ended said when it has (it throws what stopped it). { progress, keep } are run's
 if (root.S88App) root.S88App.exporter = { stop, busy: () => !!busy, plan: o => { const p = busy ? { error: 'An export is already running.' } : check(o); return { error: p.error }; },
-  run: o => make(fill(o), io).then(r => ({ ...r, line: r ? r.made.map(says).join('. ') : says(r) }), e => ({ error: e && e.message || String(e), line: 'Not exported. ' + (e && e.message || e) })).then(r => { root.S88Host.say(r.line); return r; }) };
+  run: o => make(fill(o), io).then(r => ({ ...r, line: r ? r.made.map(says).join('. ') : says(r) })).then(r => { root.S88Host.say(r.line); return r; }) };
 root.S88ExportPage = { listenWorker, listen, open, close, isOpen, plan, length, tooLong, ask, run, stop, says, command, USAGE };
 })(window);

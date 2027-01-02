@@ -860,30 +860,7 @@ window.S88Rooms.made.score = async (el, g) => {
 
   let said = null;
   function named(a, b) {
-    if (!said) {
-      said = [];
-      let at = 0, was = '';
-      const s = S(), spans = new Map();
-      doc.bars.forEach((b, i) => {
-        const start = spans.get(b.sectionIdx)?.start ?? barStartSteps[i];
-        spans.set(b.sectionIdx, { start, end: barStartSteps[i] + barLenSteps[i] });
-      });
-      s.sections.forEach((q, k) => {
-        const span = spans.get(k);
-        if (!span && doc.playOrder?.length) return;
-        const secStart = span?.start ?? at, secEnd = span?.end ?? at + g.secBars(q) * 16;
-        const id = window.S88Edits.sceneOf(s, k)?.prog;
-        const l = (s.progs || []).find(p => p.id === id)?.chords || [];
-        let x = secStart;
-        for (let i = 0; l.length && x < secEnd; ++i) {
-          const c = l[i % l.length], name = window.S88ChordWhy.name(c, s);
-          if (name !== was) said.push({ s: x, name, index: said.length });
-          was = name;
-          x += Math.max(0.25, c.beats * 4);
-        }
-        at = secEnd;
-      });
-    }
+    said ||= A.scoreChords(S(), doc, barStartSteps.map((start, k) => ({ start, len: barLenSteps[k] })));
     if (!said.length) return [];
     const first = atOrBefore(said, a, 's');
     const out = [];
@@ -1784,15 +1761,7 @@ window.S88Rooms.made.score = async (el, g) => {
 
   function saveSvg() {
     if (!doc || !doc.parts?.length) return;
-    const parts = doc.parts.filter(p => staves.some(sf => sf.t === p.trackIdx));
-    const svg = Engrave.svgFile({ ...doc, parts }, {
-      font, width: 960, chords: sees.chords, fingers: sees.fingers,
-      chordNames: sees.chords ? named(0, total) : [],
-    });
-    if (!svg) return;
-    const a = h('a', { href: URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })), download: nice(S().name || 'Score') + ' score.svg' });
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 9000);
+    C.exec('song.export', { score: true, tracks: [...new Set(staves.map(q => q.t))], chords: sees.chords, fingers: sees.fingers, font });
   }
   function exportXml(mode) {
     const opts = mode === 'mxl' ? { mix: false, musicxml: 'mxl', mxl: true } : { mix: false, musicxml: 'written' };

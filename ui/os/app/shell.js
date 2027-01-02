@@ -179,9 +179,9 @@ C.defs('global', [
   { id: 'transport.fill', args: { on: 'bool' }, label: 'FILL', icon: 'fill', on: () => !!M.fill, tip: 'Hold to play the fill steps', gen: (c, r) => ({ on: r() < 0.5 }), run: (c, a) => { M.fill = !!a.on; } },
   { id: 'file.rename', args: {}, label: 'RENAME…', icon: 'rename', tip: 'Rename the song', prompt: { title: 'RENAME SONG', text: "The song's name:", value: c => c.s.name || 'SONG', max: 20 }, gen: (c, r) => ({ value: 'NAME ' + Math.floor(r() * 9) }), run: (c, a) => [O.set(['name'], a.value)] },
   // files made from the song: one command, whatever asks (a dialog, the REPL's words, a script). The page that can render lends its hands (A.exporter)
-  { id: 'song.export', outside: 'it hands over a file', args: { mix: 'bool?', stems: 'bool?', stemsThroughMaster: 'bool?', bext: 'bool?', als: 'bool?', abl: 'bool?', dawproject: 'bool?', devices: 'str?', pluginFormat: 'str?', midi: 'str?', musicxml: 'str?', mxl: 'bool?', split: 'bool?', disk: 'bool?', project: 'bool?', score: 'bool?', format: 'str?', rate: 'int?', range: 'str?', from: 'int?', to: 'int?', tail: 'num?' }, label: 'EXPORT', icon: 'export', tip: 'Make files of the song: the mix, a stem for each track, the notes as MIDI or MusicXML (played or written; split: a MIDI file for each track too), a floppy (disk: a picture with the song in it), the open score (score: a drawing), or the song itself (project)',
-    screen: 'The sound is rendered beside a page and saved by it; the MIDI and the floppy too', when: (c, a) => a.score ? !!A.songFile : a.disk || a.project ? true : !A.exporter && A.noteFile && A.noteFile.can(a) ? true : !!A.exporter && !A.exporter.plan(a).error, whyNot: (c, a) => A.exporter ? String(A.exporter.plan(a).error || '') : 'Nothing here can render a song', gen: () => ({ disk: true }),
-    run: (c, a) => { if (a.disk || a.project || a.score) return A.songFile ? A.songFile(a.disk ? 'disk' : a.score ? 'score' : 'project').then(f => { if (f) Host.download(f.name, f.bytes, f.mime); return !!f; }) : A.exportSong(); return A.exporter ? A.exporter.run(a) : A.noteFile && A.noteFile.can(a) ? A.noteFile.save(a) : false; } },
+  { id: 'song.export', outside: 'it hands over a file', args: { mix: 'bool?', stems: 'bool?', stemsThroughMaster: 'bool?', bext: 'bool?', als: 'bool?', abl: 'bool?', dawproject: 'bool?', devices: 'str?', pluginFormat: 'str?', midi: 'str?', musicxml: 'str?', mxl: 'bool?', split: 'bool?', disk: 'bool?', project: 'bool?', score: 'bool?', tracks: 'list?', chords: 'bool?', fingers: 'bool?', font: 'str?', video: 'bool?', videoFormat: 'str?', format: 'str?', rate: 'int?', range: 'str?', from: 'int?', to: 'int?', tail: 'num?' }, label: 'EXPORT', icon: 'export', tip: 'Make files of the song: the mix, a stem for each track, the notes as MIDI or MusicXML (played or written; split: a MIDI file for each track too), its video with its sound (videoFormat: auto, mp4 or webm), a floppy (disk: a picture with the song in it), the score (score: a drawing of tracks, or of all that have notes, with its chords and fingers), or the song itself (project)',
+    screen: 'The sound is rendered beside a page and saved by it; the MIDI and the floppy too', when: (c, a) => a.score ? !!window.S88ScoreEngrave : a.disk || a.project ? true : !A.exporter && A.noteFile && A.noteFile.can(a) ? true : !!A.exporter && !A.exporter.plan(a).error, whyNot: (c, a) => a.score ? 'Nothing here can draw a score' : A.exporter ? String(A.exporter.plan(a).error || '') : 'Nothing here can render a song', gen: () => ({ disk: true }),
+    run: (c, a) => { if (a.score) { const f = A.scorePicture(a); if (!f) { Host.say('There are no notes to draw'); return false; } return Host.download(f.name, f.bytes, f.mime) ? { name: f.name } : false; } if (a.disk || a.project) return A.exportSong(); return A.exporter ? A.exporter.run(a) : A.noteFile && A.noteFile.can(a) ? A.noteFile.save(a) : false; } },
   { id: 'song.exportStop', args: {}, label: 'STOP THE EXPORT', icon: 'stop', tip: 'Give up the export under way', when: () => !!(A.exporter && A.exporter.busy()), whyNot: 'Nothing is being exported', gen: () => null, walk: 'an export under way, on a page', run: () => { if (A.exporter) A.exporter.stop(); } },
   { id: 'track.select', args: { t: 'int' }, label: 'SELECT TRACK', icon: 'hand', tip: (c, a) => 'Edit ' + (c.s.tracks[a.t] || c.tr).name, gen: (c, r) => ({ t: Math.floor(r() * c.s.tracks.length) }), requires: ['track.at'], run: (c, a) => { A.selectTrack(a.t); U.mix.sel = null; } },
   { id: 'track.step', args: { by: 'int' }, label: (_c, a) => a.by < 0 ? 'TRACK BEFORE' : 'NEXT TRACK', icon: 'hand', words: ['previous'], tip: 'Select the next track, or with -1 the one before. After the last comes the first', when: (c, a) => c.s.tracks.length > 1 && !!a.by, whyNot: c => c.s.tracks.length > 1 ? 'Say how many tracks to go by' : 'There is one track', gen: () => ({ by: 1 }), run: (c, a) => { const n = c.s.tracks.length; C.exec('track.select', { t: ((c.t + a.by) % n + n) % n }); } },
@@ -409,16 +409,28 @@ C.defs('global', [
 // download a page starts), else the backend's exportFile (the plugin's save dialog; a browser's download). The
 // capability is asked for at once, inside the click, before anything is awaited.
 A.exportSong = () => {
-  const cap = L.downloadsCapability();
+  if (M.refusedSong !== undefined) return C.exec('song.original');
+  const cap = L.downloadsCapability(); Host.say(tongue.t('files-making-the-disk'));
   return (async () => {
-    try {
-      const png = await L.songPNG(), name = (M.song.name || 'SONG').replace(/[^\w -]/g, '').trim() + '.png';
-      const r = await L.exportFile(name, png, 'image/png', cap);
-      if (r.ok) Host.say('Exported ' + (r.where || name));
-      else Host.say(r.cancelled ? 'Export cancelled' : "Couldn't export: " + (r.error || 'the file was not written'));
-      return r.ok ? png : null;
-    } catch (e) { Host.say("Couldn't export: " + /** @type {Error} */ (e).message); return null; }
+    let r; const name = (M.song.name || 'SONG').replace(/[^\w -]/g, '').trim() + '.png';
+    try { r = await L.exportFile(name, await L.songPNG(), 'image/png', cap); } catch (e) { throw new Error(tongue.t('files-it-couldn-t-be-saved', { error: /** @type {Error} */ (e).message })); }
+    Host.say(r.ok ? tongue.t('files-saved-the-picture-has-the-song', { name: r.where || name }) : r.cancelled ? tongue.t('files-not-saved') : tongue.t('files-save-error', { error: r.error || '' }));
+    return r.ok ? { name: r.where || name } : false;
   })();
+};
+/** the song made into sound by the app that the page is in, where there is one that can. It asks where the file goes */
+A.appSound = {
+  can: () => !!M.host?.canExportAudio,
+  make: async (o, tell, signal) => {
+    const off = M.host.onEvent?.(e => { if (e?.type === 'exportProgress' && typeof e.progress === 'number') tell(e.progress); }), stop = () => { void M.host.cancelExport?.(); };
+    signal.addEventListener('abort', stop, { once: true }); tell(0.02);
+    try {
+      const { range, from, to, format, rate, tail, bext, stemsThroughMaster, mix, stems } = o, r = /** @type {any} */ (await M.host.exportAudio({ range, from, to, format, rate, tail, bext, stemsThroughMaster, mix, stems }));
+      if (r?.cancelled || signal.aborted) return null;
+      if (!r?.ok) throw new Error(r?.error || tongue.t('export-the-export-stopped', { error: 'native export failed' }));
+      return { name: r.name || r.files?.[0] || 'export.wav', blob: { size: (r.frames || 0) * 2 * (format === '16' ? 2 : format === '32f' ? 4 : 3) } };
+    } finally { signal.removeEventListener('abort', stop); off?.(); }
+  },
 };
 A.errors = [];
 // the engine's edits come in as ops: host automation, the pattern playing, recorded notes, slices to a kit

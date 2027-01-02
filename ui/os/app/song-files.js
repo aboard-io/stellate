@@ -96,5 +96,14 @@ C.defs('files', [
       if (C.exec('song.load', { song }) === false) return false;
       Host.say(t('files-is-open-undo-brings-the-last', { name: M.song.name })); return { name: M.song.name };
     } },
+  { id: 'song.original', outside: 'it hands over a file', args: { index: 'int?' }, writes: [], words: ['refused', 'rescue', 'unread', 'broken'], label: t('files-save-original'), icon: 'down',
+    tip: 'A song that could not be read, as a file, just as it came: the one that is open, or one of those that were kept aside (index, from 0)', examples: [{ say: 'save the song that would not open', args: {} }], gen: () => null, walk: 'a song that could not be read',
+    run: async (c, a) => {
+      const cap = L.downloadsCapability(), /** @type {string[]} */ kept = M.refusedSong !== undefined ? [M.refusedSong] : await W.S88KeptSong?.getOriginals() || [];
+      if (kept.length > 1 && a.index == null) throw new Error('There are ' + kept.length + ': say which, index=0 to ' + (kept.length - 1));
+      const text = kept[a.index ?? 0]; if (text == null) throw new Error(kept.length ? 'There is no such song kept: index=0 to ' + (kept.length - 1) : 'Every song here could be read');
+      const r = await L.exportFile(t('files-original-name'), new TextEncoder().encode(text), 'application/json', cap); if (!r.ok) throw new Error(t('files-original-failed'));
+      Host.say(t('files-original-saved')); return { name: r.where || t('files-original-name') };
+    } },
 ]);
 })();

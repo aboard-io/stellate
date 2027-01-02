@@ -349,7 +349,7 @@ interface S88AppApi {
 }
 
 interface S88NotationApi {
-  timeline(s: Song): { count: number; hits(t: number, bar: number): { t: number; p: number; i: number }[] };
+  timeline(s: Song): { count: number; bar(i: number): { start: number; len: number }; hits(t: number, bar: number): { t: number; p: number; i: number }[] };
   restore?(sel: unknown): void;
 }
 

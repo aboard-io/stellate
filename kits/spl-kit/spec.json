@@ -5632,7 +5632,8 @@
     ],
     "fm.bankSave": [],
     "fm.export": [
-      "operator"
+      "operator",
+      "name"
     ],
     "fm.exportBank": [
       "operator"
@@ -9651,6 +9652,11 @@
     ],
     "sdk.builder.undo": [],
     "sdk.copySpec": [],
+    "sdk.exportApp": [
+      "text",
+      "blueprint",
+      "format"
+    ],
     "sdk.exportFloppy": [],
     "sdk.list": [],
     "sdk.shareUrl": [],
@@ -10032,6 +10038,12 @@
       "disk",
       "project",
       "score",
+      "tracks",
+      "chords",
+      "fingers",
+      "font",
+      "video",
+      "videoFormat",
       "format",
       "rate",
       "range",
@@ -10096,6 +10108,9 @@
     ],
     "song.openLink": [
       "url"
+    ],
+    "song.original": [
+      "index"
     ],
     "song.player": [
       "value"

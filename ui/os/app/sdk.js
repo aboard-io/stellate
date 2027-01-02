@@ -1447,6 +1447,15 @@ async function currentSdkSource() {
 
 const hasActiveSdk = () => !!(AA.sdkBuilder && AA.sdkBuilder.state.active) || !!(A.room && A.room() && /** @type {any} */ (A.room()).surface === 'sdk');
 
+/** what an app is saved as: the file's name, what is in it, and its kind */
+const APP_FILES = {
+  spl: (/** @type {Record<string, string>} */ files, /** @type {string} */ id) => [id + '.spl', files['app.spl'], 'text/plain;charset=utf-8'],
+  json: (/** @type {Record<string, string>} */ files) => ['app.json', files['app.json'], 'application/json;charset=utf-8'],
+  bundle: (/** @type {Record<string, string>} */ files, /** @type {string} */ id) => [id + '-bundle.json', JSON.stringify(files, null, 2), 'application/json;charset=utf-8'],
+};
+/** the kit that the App Builder works with. It is a module (with no page, from beside this file) @returns {Promise<any>} */
+const appKit = () => import(window.location?.href ? new URL('kits/spl-kit/builder.mjs', window.location.href).href : '../../../kits/spl-kit/builder.mjs');
+
 C.defs('studios', [
   { id: 'sdk.list', args: {}, label: 'SDK COMPONENTS', icon: 'studyCode',
     tip: 'List all composable Stellate Studio SDK layout and musical UI components',
@@ -1503,6 +1512,17 @@ C.defs('studios', [
       if (L && L.exportFile) await L.exportFile(slug + '.studio.s88.png', bytes, 'image/png');
       Host.say('EXPORTED STUDIO FLOPPY PNG: ' + slug + '.studio.s88.png');
       return null;
+    } },
+  { id: 'sdk.exportApp', args: { text: 'str?', blueprint: 'obj?', format: 'str?' }, label: 'EXPORT APP', icon: 'save',
+    tip: 'Save an app of the App Builder as a file: its script (spl), its description (json), or every file of it (bundle)', outside: 'it hands over a file', words: ['app builder', 'download', 'bundle'],
+    examples: [{ say: 'this app as its script', args: { text: 'use "app"\n', format: 'spl' } }, { say: 'every file of this app', args: { text: 'use "app"\n', format: 'bundle' } }],
+    when: (c, a) => !!(a.text || a.blueprint) && (a.format == null || Object.hasOwn(APP_FILES, a.format)),
+    whyNot: (c, a) => a.text || a.blueprint ? 'An app is saved as ' + Object.keys(APP_FILES).join(', ') : 'Say which app: the text of its script, or its blueprint', gen: () => ({ text: 'use "app"\n', format: 'spl' }),
+    run: async (c, a) => {
+      const kit = await appKit(), got = a.blueprint ? { blueprint: a.blueprint, errors: [] } : kit.parseSplApp(a.text);
+      if (!got.blueprint) throw new Error(got.errors.join(' ') || 'That is no app');
+      const { files, manifest } = kit.blueprintToAppBundle(got.blueprint), [name, text, mime] = /** @type {any} */ (APP_FILES)[a.format || 'bundle'](files, manifest.id);
+      return Host.download(name, new TextEncoder().encode(text), mime) ? { name } : false;
     } },
 ]);
 })();

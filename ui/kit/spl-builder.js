@@ -600,16 +600,12 @@
         if (!opts.onExport) logAction(t('spl-builder-no-audio-export'));
         return;
       }
-      if (kind === 'spl') {
-        downloadFile(`${bp.meta.id}.spl`, bundle.files['app.spl'], 'text/plain;charset=utf-8');
-        logAction(t('spl-builder-exported', { file: bp.meta.id + '.spl' }));
-      } else if (kind === 'json') {
-        downloadFile('app.json', bundle.files['app.json'], 'application/json;charset=utf-8');
-        logAction(t('spl-builder-exported', { file: 'app.json' }));
-      } else {
-        downloadFile(`${bp.meta.id}-bundle.json`, JSON.stringify(bundle.files, null, 2), 'application/json;charset=utf-8');
-        logAction(t('spl-builder-bundle', { name: bp.meta.id }));
-      }
+      const as = kind === 'spl' || kind === 'json' ? kind : 'bundle', id = bp.meta.id, done = () => logAction(as === 'bundle' ? t('spl-builder-bundle', { name: id }) : t('spl-builder-exported', { file: as === 'spl' ? id + '.spl' : 'app.json' }));
+      if (opts.saveFile) { void Promise.resolve(opts.saveFile(as, cloneBlueprint(bp))).then(ok => { if (ok !== false && !disposed) done(); }); return; }
+      if (as === 'spl') downloadFile(`${id}.spl`, bundle.files['app.spl'], 'text/plain;charset=utf-8');
+      else if (as === 'json') downloadFile('app.json', bundle.files['app.json'], 'application/json;charset=utf-8');
+      else downloadFile(`${id}-bundle.json`, JSON.stringify(bundle.files, null, 2), 'application/json;charset=utf-8');
+      done();
     }
 
     /** @param {NodePath} targetPath @param {AppLayoutNode} newNode */

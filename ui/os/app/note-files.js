@@ -9,7 +9,7 @@ const bytesOf = (/** @type {any} */ a) => a.data ? Uint8Array.from(atob(a.data),
 /** a file as a score @param {Uint8Array} b @param {string} [name] @returns {Promise<any>} */
 const read = async (b, name = '') => { if (MF.is(b)) return MF.read(b, name); if (MX.is(b)) return MX.open(b, name); throw new Error(name && !NAMES.test(name) ? t('files-stellate-can-t-open', { name }) : (name || 'That file') + ' has no notes that can be read: it is not MIDI or MusicXML'); };
 const library = async () => { await Promise.all(['patches', 'kits'].map(k => L.presetsReady(k))); const patches = L.loadPresets('patches') || [], kits = L.loadPresets('kits') || []; if (!patches.length || !kits.length) throw new Error('The library’s sounds are not here yet'); return { patches, kits }; };
-const plain = (/** @type {any} */ a) => (a.midi || a.musicxml || a.mxl) && !a.mix && !a.stems && a.midi !== 'played' && a.musicxml !== 'played' && a.range !== 'loop' && !a.als && !a.abl && !a.dawproject && !a.disk && !a.project && !a.score;
+const plain = (/** @type {any} */ a) => (a.midi || a.musicxml || a.mxl) && !a.mix && !a.stems && a.midi !== 'played' && a.musicxml !== 'played' && a.range !== 'loop' && !a.als && !a.abl && !a.dawproject && !a.disk && !a.project && !a.score && !a.video;
 A.noteFile = {
   names: NAMES, read,
   can: (/** @type {any} */ a) => !!plain(a),
@@ -26,6 +26,30 @@ A.noteFile = {
     if (a.musicxml && a.musicxml !== 'mxl') put(name + '.musicxml', new TextEncoder().encode(MX.write(sc).text), 'application/vnd.recordare.musicxml+xml');
     return { files: out };
   },
+};
+/** the chords a song's sections say, by their names where they change, along BARS of its score: [{ s, name, index }], s in steps
+ * @param {any} s @param {any} doc @param {{ start: number, len: number }[]} bars */
+A.scoreChords = (s, doc, bars) => {
+  const said = /** @type {{ s: number, name: string, index: number }[]} */ ([]), spans = new Map(); let at = 0, was = '';
+  doc.bars.forEach((/** @type {any} */ b, /** @type {number} */ i) => { const q = bars[i]; if (q) spans.set(b.sectionIdx, { start: spans.get(b.sectionIdx)?.start ?? q.start, end: q.start + q.len }); });
+  s.sections.forEach((/** @type {any} */ q, /** @type {number} */ k) => {
+    const span = spans.get(k); if (!span && doc.playOrder?.length) return;
+    const end = span?.end ?? at + (q.bars || 4) * (q.repeat || 1) * 16, id = window.S88Edits.sceneOf(s, k)?.prog, l = (s.progs || []).find((/** @type {any} */ p) => p.id === id)?.chords || [];
+    let x = span?.start ?? at;
+    for (let i = 0; l.length && x < end; ++i) {
+      const c = l[i % l.length], name = window.S88ChordWhy.name(c, s); if (name !== was) said.push({ s: x, name, index: said.length });
+      was = name; x += Math.max(0.25, c.beats * 4);
+    }
+    at = end;
+  });
+  return said;
+};
+/** the song's score as a drawing, an SVG file: of TRACKS, or of all that have notes. Null when there is nothing to draw @param {any} a song.export's */
+A.scorePicture = a => {
+  const s = window.S88Doc.own(), doc = S.fromSong(s, { preserveRepeats: true, includeMuted: true }), parts = doc.parts.filter((/** @type {any} */ p) => a.tracks ? a.tracks.includes(p.trackIdx) : p.notes?.length); if (!parts.length) return null;
+  const map = window.S88Notation.timeline(s), bars = doc.bars.map((/** @type {any} */ _, /** @type {number} */ i) => map.bar(i)), chords = a.chords !== false;
+  const svg = window.S88ScoreEngrave.svgFile({ ...doc, parts }, { ...a.font ? { font: a.font } : {}, width: 960, chords, fingers: a.fingers !== false, chordNames: chords ? A.scoreChords(s, doc, bars) : [] });
+  return svg ? { name: window.S88Settings.nice(s.name || 'Score') + ' score.svg', bytes: new TextEncoder().encode(svg), mime: 'image/svg+xml' } : null;
 };
 C.defs('files', [
   { id: 'song.import', outside: 'it reads a file', args: { data: 'str?', text: 'str?', name: 'str?', add: 'bool?' }, words: ['open', 'file', 'midi', 'musicxml', 'disk', 'dawproject'], label: 'OPEN A FILE', short: 'IMPORT', icon: 'open', tip: 'A file as a new song: a disk picture, a song file, a song in SPL, a .dawproject, MIDI or MusicXML. With add, the parts of a MIDI or MusicXML file go in this one. With no file given it asks for one',

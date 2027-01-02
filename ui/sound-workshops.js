@@ -16,11 +16,6 @@ function hold(id,show) {
   o.stop=()=>page.stop();
   return o;
 }
-function wav(name,data) {
-  const format={rate,frames:data.length,bits:16,float:false}, X=root.S88Export;
-  const url=URL.createObjectURL(new Blob([X.wavHeader(format),X.encoder(format).write(data,data)],{type:'audio/wav'}));
-  h('a',{download:name+'.wav',href:url}).click();setTimeout(()=>URL.revokeObjectURL(url),30000);
-}
 const note=(s,n,v=95,l=2)=>({s,n,l,v,p:100,c:0,r:1,o:0,g:0,a:0});
 function pattern(host,name,notes,len) {
   if (!notes.length) {host.toast(msg('sound-workshops-play-some-notes-first'));return;}
@@ -122,7 +117,7 @@ builders.radiophonic=(el,host)=>{
       row(rev,button(msg('sound-workshops-solo'),()=>play(k))));
   };
   const three=h('div',{class:'ws-three'}), build=()=>{three.replaceChildren(...[0,1,2].map(deck));render();};
-  el.append(row(button(msg('sound-workshops-play-mix'),()=>play(),'hot'),button(msg('app-stop'),()=>B.player.stop()),button(msg('sound-workshops-print-wav'),()=>{const data=render();if(data)wav('Radiophonic cue',data);}),info),
+  el.append(row(button(msg('sound-workshops-play-mix'),()=>play(),'hot'),button(msg('app-stop'),()=>B.player.stop()),button(msg('sound-workshops-print-wav'),()=>{if(render())root.S88C.exec('radiophonic.wav');}),info),
     row(cueName,button(msg('sound-workshops-keep-mix'),()=>{
       const data=render(); if(!data)return;
       const C=command('radiophonic.keep'); if(C)C.exec('radiophonic.keep',{name:cueName.value.trim()}); else Takes.keep((cueName.value.trim()||'Workshop')+' · '+(data.length/rate).toFixed(2)+' s',data);
@@ -165,5 +160,4 @@ builders['chord-harp']=(el,host)=>{
     button(msg('sound-workshops-clear-take'),()=>{if(lab.st.take.length)lab.act('erase');say();}),gridPick),h('span',{},msg('sound-workshops-choose-a-chord-then-sweep-the')));
   return ()=>lab.stop();
 };
-Store.screen('wav',wav);
 })(window);
