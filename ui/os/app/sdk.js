@@ -268,7 +268,8 @@ function paramApply(target, norm, how = PLAYED) {
   /** @param {Path} path @param {number} v */
   const put = (path, v) => {
     if (O.get(M.song, path) === v) return;
-    Doc.dispatch([O.set(path, v)], how);
+    if (how.played) Doc.dispatch([O.set(path, v)], how);
+    else A.editBy([O.set(path, v)], how.label || 'EDIT', how.merge || undefined);
   };
   if (p === 'bpm') {
     const lo = Number(target.lo ?? 60), hi = Number(target.hi ?? 180), v = Math.round(lo + u * (hi - lo));
@@ -678,10 +679,9 @@ function evolveGrid(key, rows, cols) {
 /** Undo-safe commit of a stateful step_grid into a track's active pattern
  * @param {string} key @param {number} track @param {number[]} notes @param {number} [rows] @param {number} [cols] */
 function commitGrid(key, track, notes, rows, cols) {
-  const Doc = window.S88Doc, Ops = window.S88Ops;
   const ti = clamp(track | 0, 0, Math.max(0, (M.song.tracks || []).length - 1));
   const tr = M.song.tracks && M.song.tracks[ti];
-  if (!tr || !Doc || !Ops) return 0;
+  if (!tr) return 0;
   const pi = A.patternIndex ? A.patternIndex(ti) : (tr.cur | 0);
   const pat = tr.patterns && tr.patterns[pi];
   if (!pat) return 0;
@@ -700,7 +700,7 @@ function commitGrid(key, track, notes, rows, cols) {
       out.push({ s: (c * stepSpan) % patLen, n: midi, l: Math.max(1, Math.min(2, stepSpan)), v: 104 });
     }
   }
-  Doc.dispatch([Ops.set(['tracks', ti, 'patterns', pi, 'notes'], out)], { label: 'COMMIT GRID' });
+  C.exec('notes.put', { notes: out }, { at: { track: ti, pattern: pi }, label: 'COMMIT GRID' });
   if (U.room && U.room.id && !U.room.busy) U.room.touches = (U.room.touches | 0) + 1;
   Host.say('COMMITTED ' + out.length + ' NOTES TO ' + (tr.name || ('TRACK ' + (ti + 1))));
   return out.length;
@@ -804,7 +804,6 @@ function runAction(action, flashId) {
   if (typeof action !== 'object') return;
   if (flashId) state.canvasFlashes[flashId] = Host.now();
   const kind = String(action.do || '');
-  const Doc = window.S88Doc, Ops = window.S88Ops;
   if (kind === 'all' && Array.isArray(action.actions)) {
     for (const sub of action.actions) runAction(sub, flashId);
   } else if (kind === 'set') {
@@ -849,7 +848,7 @@ function runAction(action, flashId) {
     paramSet(action.target, Number(action.value));
   } else if (kind === 'cmd' && action.cmd && C.get(String(action.cmd))) {
     C.exec(String(action.cmd), action.args || {});
-  } else if (kind === 'write_note' && Doc && Ops) {
+  } else if (kind === 'write_note') {
     const ti = clamp(action.track | 0, 0, Math.max(0, (M.song.tracks || []).length - 1));
     const tr = M.song.tracks && M.song.tracks[ti];
     if (!tr) return;
@@ -864,7 +863,7 @@ function runAction(action, flashId) {
     const exists = cur.findIndex((/** @type {Note} */ q) => q.s === step && q.n === midi);
     if (exists >= 0) cur.splice(exists, 1);
     else { cur.push({ s: step, n: midi, l: dur, v: vel }); playNote(ti, midi, vel, 220); }
-    Doc.dispatch([Ops.set(['tracks', ti, 'patterns', pi, 'notes'], cur)], { label: 'WRITE NOTE' });
+    C.exec('notes.put', { notes: cur }, { at: { track: ti, pattern: pi }, label: 'WRITE NOTE' });
     if (U.room && U.room.id && !U.room.busy) U.room.touches = (U.room.touches | 0) + 1;
   } else if (kind === 'write_chord') {
     const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
@@ -880,12 +879,12 @@ function runAction(action, flashId) {
   } else if (kind === 'write_auto' && AA.auto && action.target) {
     C.exec('auto.point', { target: action.target, bar: Number(action.bar) || 0, val: clamp(Number(action.value) || 0.5, 0, 1), curve: String(action.curve || 'linear') });
     if (U.room && U.room.id && !U.room.busy) U.room.touches = (U.room.touches | 0) + 1;
-  } else if (kind === 'clear_pat' && Doc && Ops) {
+  } else if (kind === 'clear_pat') {
     const ti = clamp(action.track | 0, 0, Math.max(0, (M.song.tracks || []).length - 1));
     const tr = M.song.tracks && M.song.tracks[ti];
     if (!tr) return;
     const pi = A.patternIndex ? A.patternIndex(ti) : (tr.cur | 0);
-    Doc.dispatch([Ops.set(['tracks', ti, 'patterns', pi, 'notes'], [])], { label: 'CLEAR PATTERN' });
+    C.exec('notes.put', { notes: [] }, { at: { track: ti, pattern: pi }, label: 'CLEAR PATTERN' });
     if (U.room && U.room.id && !U.room.busy) U.room.touches = (U.room.touches | 0) + 1;
   } else if (kind === 'commit_grid') {
     commitGrid(String(action.key || 'grid'), action.track | 0, Array.isArray(action.notes) ? action.notes : [], action.rows | 0, action.cols | 0);

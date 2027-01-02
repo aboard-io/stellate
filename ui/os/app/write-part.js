@@ -15,6 +15,8 @@ const perBar = (/** @type {any} */ tr) => 16 / (/** @type {any} */ (M)._internal
 const along = (/** @type {number} */ n, /** @type {number} */ d, /** @type {number} */ key, /** @type {number[]} */ sc) => { const rel = n - key, o = Math.floor(rel / 12), pc = rel - o * 12; let k = 0; sc.forEach((x, i) => { if (x <= pc) k = i; }); const g = o * sc.length + k + d, o2 = Math.floor(g / sc.length); return key + o2 * 12 + (sc[g - o2 * sc.length] ?? 0) + pc - (sc[k] ?? 0); };
 /** the step of the scale a sequence of chords starts from: a sound that follows the chords is written against it */
 const homeOf = (/** @type {any} */ song, /** @type {any} */ scene) => { const p = song.progs.find(x => x.id === (scene || {}).prog), c = p && (p.home || p.chords[0]); if (!c) return 0; const sc = M.scaleSteps(song.scale) || M.SCALES.MAJOR, i = sc.indexOf(mod(H.rootPc(c, song) - (song.key || 0), 12)); return i < 0 ? 0 : i > sc.length / 2 ? i - sc.length : i; };
+/** a note begins on a step; on a grid that is less fine, what is over goes in its offset (hundredths of a step) */
+const onStep = (/** @type {number} */ at, o = 0) => { const s = Math.floor(at + 1e-6); return { s, o: clamp(Math.round(o + (at - s) * 100), -100, 100) }; };
 const ROLE = (/** @type {string} */ n) => (/intro|verse|chorus|drop|build|bridge|break|solo|head|tag|outro/i.exec(n || '') || [''])[0].toUpperCase().replace('DROP', 'CHORUS');
 /** the open song with SOUNDS (a set of tracks) written again from MADE, a song of a genre: everywhere, or in section K alone */
 function rewrite(song, made, { k = null, t = null }) {
@@ -25,7 +27,7 @@ function rewrite(song, made, { k = null, t = null }) {
   /** the genre's section most like this one: of the same kind, near the same place, where this member plays */
   const like = (i, f) => { const name = ROLE((out.scenes.find(q => q.id === out.sections[i].scene) || {}).name); let best = -1, score = 1e9; from.sections.forEach((q, j) => { const sc = fs[q.scene]; if (!sc || !(sc.pats[f] >= 0) || !from.tracks[f].patterns[sc.pats[f]].notes.length) return; const v = Math.abs(at1[j] - at0[i]) + (name && ROLE(sc.name) === name ? 0 : 1); if (v < score) { score = v; best = j; } }); return best; };
   const write = (tr, i, f, old) => { const j = like(i, f); if (j < 0) return null; const sc = fs[from.sections[j].scene], src = from.tracks[f], p = src.patterns[sc.pats[f]], r = perBar(tr) / perBar(src), sc2 = out.scenes.find(q => q.id === out.sections[i].scene), scale = M.scaleSteps(out.scale) || M.SCALES.MAJOR, d = tr.mode === 3 ? 0 : homeOf(out, sc2) - homeOf(from, sc);
-    return { ...(old || {}), name: old ? old.name : (sc2.name || 'PART').slice(0, 16), len: Math.max(1, Math.round(p.len * r)), mangles: old ? old.mangles || [] : [], lanes: old && old.len === Math.round(p.len * r) ? old.lanes || [] : [], subs: undefined, padSteps: undefined, spans: undefined, srcs: undefined, made: undefined, notes: p.notes.map(n => M.note({ ...n, s: n.s * r, l: Math.max(1, n.l * r), n: d ? clamp(along(n.n, d, out.key || 0, scale), 0, 127) : n.n })) }; };
+    return { ...(old || {}), name: old ? old.name : (sc2.name || 'PART').slice(0, 16), len: Math.max(1, Math.round(p.len * r)), mangles: old ? old.mangles || [] : [], lanes: old && old.len === Math.round(p.len * r) ? old.lanes || [] : [], subs: undefined, padSteps: undefined, spans: undefined, srcs: undefined, made: undefined, notes: p.notes.map(n => M.note({ ...n, ...onStep(n.s * r, n.o || 0), l: Math.max(1, n.l * r), n: d ? clamp(along(n.n, d, out.key || 0, scale), 0, 127) : n.n })) }; };
   const rows = out.tracks.map((tr, i) => { if ((t != null && i !== t) || tr.mode === 4 || mine[i] < 0) return -1; const same = theirs.map((m, f) => (m === mine[i] && (from.tracks[f].mode === 3) === (tr.mode === 3) ? f : -1)).filter(f => f >= 0); if (!same.length) return -1; const n = used.get(mine[i]) || 0; used.set(mine[i], n + 1); return t != null ? same[0] : n < same.length ? same[n] : -1; });
   const touch = new Set();
   if (k != null) { // the part gets a scene of its own where others play the same one
@@ -56,7 +58,7 @@ function grown(song, { notes, len, how, oct = 1, t, k }) {
   const out = clone(song), tr = out.tracks[t], sec = out.sections[k], r = perBar(tr) / 16; let sc = out.scenes.find((/** @type {any} */ q) => q.id === sec.scene);
   if (out.sections.filter((/** @type {any} */ q) => q.scene === sec.scene).length > 1) { let n = out.scenes.length + 1; while (out.scenes.some((/** @type {any} */ q) => q.id === 's' + n)) n++; sc = { ...clone(sc), id: 's' + n }; out.scenes.push(sc); sec.scene = sc.id; }
   const p = sc.pats[t], old = tr.patterns[p], shared = !old || out.scenes.some((/** @type {any} */ q) => q !== sc && q.pats[t] === p), d = (tr.follow || 'DEGREE') === 'OFF' ? 0 : homeOf(out, sc);
-  const next = { name: 'IDEA', len: Math.max(1, Math.round(len * how.length * r)), notes: grow(notes, len, how, scaleOf(song).length).map(n => M.note({ s: n.s * r, l: Math.max(1, n.l * r), n: pitchOf(song, n.d + d, oct), v: n.s % 16 ? 96 : 108 })), lanes: [], mangles: [] };
+  const next = { name: 'IDEA', len: Math.max(1, Math.round(len * how.length * r)), notes: grow(notes, len, how, scaleOf(song).length).map(n => M.note({ ...onStep(n.s * r), l: Math.max(1, n.l * r), n: pitchOf(song, n.d + d, oct), v: n.s % 16 ? 96 : 108 })), lanes: [], mangles: [] };
   if (shared && tr.patterns.length < 64) { sc.pats[t] = tr.patterns.length; tr.patterns.push(next); } else tr.patterns[p] = { ...next, name: old ? old.name : next.name };
   return JSON.parse(JSON.stringify(out));
 }
@@ -70,8 +72,10 @@ const again = (c, a, song) => rewrite(c.s, song, a.t != null ? { t: a.t } : { k:
 /** @param {CommandCtx} c @param {CommandArgs} a */
 const no = (c, a) => place(c, a) || ((a.t != null) === (a.k != null) ? 'Say which part of the song, k, or which track, t' : !a.genre && !a.song ? 'Name a genre, or give a song of one' : a.genre && !genreOf(a.genre) ? 'There is no genre called ' + a.genre
   : a.song && !(Array.isArray(a.song.tracks) && Array.isArray(a.song.sections) && a.song.band) ? 'Give a whole song that a genre has written' : a.song && !again(c, a, a.song).touched.length ? 'This genre has nothing to put there' : '');
+/** the part it goes in: k, or the one in front @param {CommandArgs} a */
+const partIn = a => a.k ?? (window.S88State.U.arrange.at | 0);
 /** @param {CommandCtx} c @param {CommandArgs} a */
-const noIdea = (c, a) => place(c, a) || (!Array.isArray(a.notes) || !a.notes.length || !a.notes.every((/** @type {any} */ n) => n && Number.isInteger(n.d) && n.s >= 0 && n.l > 0) ? 'Give some notes as { s, l, d }: a step, a length, and a degree above home' : !(a.len >= 1 && a.len <= 64) ? 'The idea is 1 to 64 steps long' : a.how && (!a.how.length || a.how.length > 16 || a.how.some((/** @type {any} */ w) => !WAYS.includes(w))) ? 'Each copy goes one of these ways: ' + WAYS.join(', ')
+const noIdea = (c, a) => place(c, { ...a, k: partIn(a) }) || (!Array.isArray(a.notes) || !a.notes.length || !a.notes.every((/** @type {any} */ n) => n && Number.isInteger(n.d) && n.s >= 0 && n.l > 0) ? 'Give some notes as { s, l, d }: a step, a length, and a degree above home' : !(a.len >= 1 && a.len <= 64) ? 'The idea is 1 to 64 steps long' : a.how && (!a.how.length || a.how.length > 16 || a.how.some((/** @type {any} */ w) => !WAYS.includes(w))) ? 'Each copy goes one of these ways: ' + WAYS.join(', ')
   : c.s.tracks[a.t ?? c.t].mode > 2 ? 'Choose a track that plays keys' : '');
 C.defs('generate', [
   { id: 'band.rewrite', outside: 'a genre writes its song first', args: { genre: 'str?', seed: 'int?', song: 'obj?', k: 'int?', t: 'int?' }, writes: ['tracks', 'scenes', 'sections'], label: (c, a) => (a.t != null ? 'THIS SOUND' : 'THIS PART') + ' FROM ' + String(a.genre || 'A GENRE').toUpperCase(), icon: 'pencil',
@@ -84,6 +88,6 @@ C.defs('generate', [
   { id: 'phrase.grow', args: { notes: 'list', len: 'int', how: 'list?', oct: 'int?', t: 'int?', k: 'int?' }, writes: ['tracks', 'scenes', 'sections'], label: 'GROW AN IDEA', icon: 'pencil', when: (c, a) => !noIdea(c, a), whyNot: noIdea,
     tip: 'A few notes grown into a line of copies, in one part of the song. how has a way for each copy: ' + WAYS.join(', ') + '. oct: 0 low, 1 in the middle, 2 high', words: ['idea', 'motif', 'develop', 'answer', 'vary', 'line'],
     gen: (c, r) => c.s.tracks[c.t].mode > 2 ? null : ({ notes: [0, 4, 8].map(s => ({ s, l: 2, d: Math.floor(r() * 7) })), len: 16, how: ['same', WAYS[Math.floor(r() * WAYS.length)]] }), examples: [{ say: 'Three notes, and their answer, on track 2', args: { notes: [{ s: 0, l: 2, d: 0 }, { s: 4, l: 2, d: 2 }, { s: 8, l: 4, d: 4 }], len: 16, how: ['same', 'answer'], t: 1, k: 0 } }],
-    run: (c, a) => O.diff(c.s, grown(c.s, { notes: a.notes, len: a.len, how: a.how || ['same'], oct: a.oct ?? 1, t: a.t ?? c.t, k: a.k ?? (window.S88State.U.arrange.at | 0) })) }
+    run: (c, a) => O.diff(c.s, grown(c.s, { notes: a.notes, len: a.len, how: a.how || ['same'], oct: a.oct ?? 1, t: a.t ?? c.t, k: partIn(a) })) }
 ]);
 })();

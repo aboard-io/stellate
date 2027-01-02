@@ -30,6 +30,8 @@ module.exports = (/** @type {any} */ H, /** @type {any} */ assert) => {
   T['phrase.grow: an idea and its copies are a line in one part of the song'] = async () => {
     const t = keys(), idea = [{ s: 0, l: 2, d: 0 }, { s: 8, l: 2, d: 3 }];
     await once(() => C.exec('phrase.grow', { notes: idea, len: 16, how: ['same', 'turn'], t, k: 0 }), () => { const p = plays(0, t); assert.strictEqual(p.notes.length, 4); });
+    // (on a grid of eighths a note between two steps is the step before it, and half a step late)
+    { const coarse = Object.entries(M._internal.DIV_STEPS).find(([, n]) => n === 2); assert(coarse); C.exec('track.div', { value: Number(coarse[0]) }, { at: { track: t } }); await once(() => C.exec('phrase.grow', { notes: [{ s: 3, l: 1, d: 0 }], len: 16, t, k: 0 }), () => { const [n] = plays(0, t).notes; assert.deepStrictEqual([n.s, n.o], [1, 50]); }); C.exec('edit.undo'); }
     assert.match((C.when('phrase.grow', { notes: idea, len: 16, how: ['sideways'], t }), C.whyNot('phrase.grow', { notes: idea, len: 16, how: ['sideways'], t })), /same, vary/); assert.match(C.whyNot('phrase.grow', { notes: idea, len: 16, t: drums() }), /keys/); assert.match(C.whyNot('phrase.grow', { notes: [], len: 16, t }), /some notes/);
   };
   const no = (/** @type {string} */ id, /** @type {any} */ a, /** @type {RegExp} */ why, /** @type {any} */ o = {}) => C.withFront(o.at, () => { assert.strictEqual(C.when(id, a), false, id + ' ' + JSON.stringify(a)); assert.match(C.whyNot(id, a), why); });

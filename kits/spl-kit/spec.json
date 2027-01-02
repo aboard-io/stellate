@@ -3044,6 +3044,7 @@
     ],
     "auto.point": [
       "id",
+      "target",
       "bar",
       "value",
       "curve",
@@ -3106,6 +3107,13 @@
     ],
     "band.play": [
       "name"
+    ],
+    "band.rewrite": [
+      "genre",
+      "seed",
+      "song",
+      "k",
+      "track"
     ],
     "band.seed": [
       "value"
@@ -3816,7 +3824,8 @@
     "chordHarp.clear": [],
     "chordHarp.erase": [],
     "chordHarp.keep": [
-      "track"
+      "track",
+      "k"
     ],
     "chordHarp.pluck": [
       "value"
@@ -5357,6 +5366,7 @@
       "key",
       "value"
     ],
+    "edit.keep": [],
     "edit.redo": [],
     "edit.undo": [],
     "env.add": [
@@ -6088,6 +6098,14 @@
       "pattern",
       "length",
       "sendSteps"
+    ],
+    "insert.settings": [
+      "slot",
+      "track",
+      "pad",
+      "bus",
+      "loss",
+      "set"
     ],
     "insert.type": [
       "slot",
@@ -6915,7 +6933,8 @@
       "value"
     ],
     "mix.consoleAmount": [
-      "value"
+      "value",
+      "drag"
     ],
     "mix.consoleOff": [],
     "mix.dither": [],
@@ -7380,7 +7399,10 @@
       "notes"
     ],
     "notes.put": [
-      "notes"
+      "notes",
+      "parts",
+      "k",
+      "chords"
     ],
     "notes.set": [
       "to",
@@ -7973,6 +7995,10 @@
       "to"
     ],
     "pattern.duplicate": [],
+    "pattern.hand": [
+      "track",
+      "value"
+    ],
     "pattern.keepBar": [
       "bar"
     ],
@@ -8010,6 +8036,14 @@
       "bars",
       "from",
       "steps"
+    ],
+    "phrase.grow": [
+      "notes",
+      "length",
+      "how",
+      "oct",
+      "track",
+      "k"
     ],
     "phrase.move": [
       "how",
@@ -8535,6 +8569,22 @@
     ],
     "rack.keys": [
       "name"
+    ],
+    "rack.knobs": [
+      "knobs",
+      "quick",
+      "corner"
+    ],
+    "rack.lab": [
+      "name",
+      "progression",
+      "k",
+      "value",
+      "mix",
+      "rows",
+      "labClock",
+      "quick",
+      "corner"
     ],
     "rack.link": [
       "row",
@@ -10555,6 +10605,11 @@
       "value",
       "up"
     ],
+    "synthbook.mono": [
+      "set",
+      "track",
+      "off"
+    ],
     "synthbook.note": [
       "value",
       "velocity"
@@ -10650,7 +10705,8 @@
     "tempo.clear": [],
     "tempo.here": [
       "value",
-      "bar"
+      "bar",
+      "from"
     ],
     "tempo.point": [
       "bar",
@@ -11061,6 +11117,21 @@
       "mute",
       "down",
       "up"
+    ],
+    "transform.try": [
+      "id",
+      "preset",
+      "program",
+      "spl",
+      "track",
+      "pattern",
+      "fromBar",
+      "toBar",
+      "notes",
+      "live",
+      "separateVoices",
+      "seed",
+      "off"
     ],
     "transform.writeOut": [
       "track",
