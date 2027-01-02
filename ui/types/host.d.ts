@@ -27,6 +27,8 @@ interface S88HostHandlers {
   go(page: string): void;
   pickFile(exts: string[]): Promise<{ name: string; bytes: Uint8Array } | null>;
   download(name: string, bytes: Uint8Array | Blob, mime?: string): boolean;
+  kept(name: string): string | null;
+  keep(name: string, text: string | null): boolean;
   encoder(o: S88FilmEncoderOptions): Promise<S88FilmEncoder | { why: string }>;
 }
 

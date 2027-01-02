@@ -119,7 +119,7 @@ async function recorded(w) {
 
 // ---- a document's cells (ui/doc-cells-plane.js): one script at a time in the same hidden machine, from a song and the names the
 // cells before it made. What comes back is a copy: { ok, song, at, vars: Map, defs, out, cmds, error, line }
-/** @param {string} src @param {{ song?: any, media?: any[], at?: any, vars?: Map<string, any>, defs?: any, uses?: string[], values?: any }} [from] */
+/** @param {string} src @param {{ song?: any, media?: any[], at?: any, vars?: Map<string, any>, defs?: any, uses?: string[], values?: any, lang?: string }} [from] (lang 'repl': src is lines for the console) */
 const cell = (src, from = {}) => queue(async () => {
   let w; try { w = await ready(); } catch (e) { return { ok: false, error: /** @type {Error} */ (e).message, line: 0, out: [] }; }
   return apart(w, () => runCell(w, src, from));
@@ -139,6 +139,7 @@ async function runCell(w, src, from) {
   }
   if (from.media?.length) await w.S88.refreshTakes();
   if (from.at?.notes) w.S88C.front({ notes: from.at.notes });
+  if (from.lang === 'repl') return typed(w, src, async () => ({ song: copy(w.S88.song), media: await recorded(w), at: { track: U.track, section: U.arrange.at | 0 } }));
   const sess = { vars: new Map([...(from.vars || new Map())].map(([k, v]) => [k, copy(v)])), defs: Object.create(null), loaded: new Set(), rng: 88 };
   const host = { ...base, steps: 50000000, here: () => Object.defineProperty(base.here(), 'values', { value: from.values || {}, enumerable: true }),
     exec: (/** @type {string} */ id, /** @type {any} */ a) => { cmds.push(id); return base.exec(id, a); } };
@@ -154,6 +155,20 @@ async function runCell(w, src, from) {
   // (a recording the script made is in that page alone: it comes back with the song)
   const media = await recorded(w);
   return { ok: true, song: copy(w.S88.song), media, at: { track: U.track, section: U.arrange.at | 0 }, vars: new Map([...sess.vars].map(([k, v]) => [k, copy(v)])), defs: sess.defs, out: [...(r.out || [])], cmds };
+}
+
+/** the console's lines (ui/repl-engine.js), one after another: what was typed and what it answered are in log
+ * @param {any} w @param {string} src @param {() => Promise<any>} now the song as it is then */
+async function typed(w, src, now) {
+  if (!w.S88Repl) await w.S88Host.script('repl-engine.js');
+  await Promise.all(['patches', 'kits'].map(k => w.S88L.presetsReady(k)));
+  const line = w.S88Repl.create(), log = /** @type {[string, string][]} */ ([]), rows = src.split('\n');
+  for (let i = 0; i < rows.length; ++i) {
+    const row = (rows[i] || '').trim(); let bad = ''; if (!row || row[0] === '#') continue;
+    await line.run(row, (/** @type {string} */ kind, /** @type {any} */ x) => { const text = String(x?.text ?? x); if (kind === 'err') bad ||= text; else log.push([kind === 'in' ? 'in' : 'out', text]); });
+    if (bad) return { ok: false, error: bad, line: i + 1, log };
+  }
+  return { ok: true, ...(await now()), vars: new Map(), defs: {}, out: [], log, cmds: ['repl'] };
 }
 
 // Script previews and clips read the same drawing at the song cursor.

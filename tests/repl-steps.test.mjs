@@ -3,12 +3,9 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-global.window = global;
-global.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
-for (const f of ['model', 'os/core/defs', 'os/host/host', 'os/music/theory', 'os/music/chord-kinds', 'os/music/chord-line', 'os/music/phrase', 'os/doc/ops', 'os/doc/names', 'os/doc/fold', 'os/doc/schema', 'os/doc/edits', 'os/doc/store', 'os/core/spl']) require('../ui/' + f + '.js');
-require('../ui/stellate.js');
-require('../ui/repl-engine.js');
-const { S88: M, S88Doc: Doc, S88Ops: O, S88Edits: E, S88Repl } = window;
+const H = require('./headless').boot(); await H.ready;
+for (const f of ['repl-line', 'repl-engine']) require('../ui/' + f + '.js');
+const { S88: M, S88Doc: Doc, S88Ops: O, S88Edits: E, S88Repl, S88State: { U } } = window;
 
 let track = 0, sec = 0, eng;
 const pats = ti => M.song.tracks[ti].patterns;
@@ -23,17 +20,12 @@ function start(mode = 1) {
   sec = 0;
   while (sec < M.song.sections.length && E.sceneOf(M.song, sec).pats[track] < 0) ++sec;
   assert.ok(sec < M.song.sections.length);
-  eng = S88Repl.create({
-    song: () => M.song, activeTrack: () => track, setActiveTrack: t => { track = t; }, selectedSec: () => sec, setSelectedSec: k => { sec = k; },
-    activePat: () => { const sc = E.sceneOf(M.song, sec); return sc && sc.pats[track] === -1 ? -1 : M.song.tracks[track].cur || 0; }, // (as the Studio: -1 where the track rests)
-    setActivePat: (/** @type {number} */ p) => { if ((M.song.tracks[track].cur || 0) !== p) Doc.dispatch([O.set(['tracks', track, 'cur'], p)], 'CUR'); },
-    isPlaying: () => false, togglePlay() {}, setTab() {}, clearLog() {}, presets: () => [], undo: () => Doc.undo(), redo: () => Doc.redo(),
-    dispatch: (ops, label) => Doc.dispatch(ops, { label }), lastDocError: () => (Doc.errors || []).slice(-1)[0] || '',
-  });
+  eng = S88Repl.create();
 }
 async function ok(line) { const r = await exec(line); assert.deepEqual(r.err, [], line); return r.out.join('\n'); }
 async function no(line, re) { const before = JSON.stringify(M.song), r = await exec(line); assert.match(r.err.join('\n'), re, line); assert.equal(JSON.stringify(M.song), before, line + ' changed the song'); }
-async function exec(line) { const out = [], err = []; await eng.run(line, (k, t) => (k === 'err' ? err : k === 'out' ? out : []).push(String(t))); return { out, err }; }
+// (what is in front is the app's, and a line may put another part there)
+async function exec(line) { const out = [], err = []; U.track = track; U.arrange.at = sec; await eng.run(line, (k, t) => (k === 'err' ? err : k === 'out' ? out : []).push(String(t))); track = U.track; sec = U.arrange.at; return { out, err }; }
 const on = f => pat().notes.filter(x => x[f]).map(x => x.s);
 async function test(name, fn) { start(); await fn(); console.log('ok  ', name); }
 

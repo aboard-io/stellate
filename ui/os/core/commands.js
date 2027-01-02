@@ -281,7 +281,7 @@ C.hints = (family, f) => { hints.set(family, f); };
 const say = Host.say;
 Host.say = text => { engine.said(String(text)); if (!engine.trying) say(text); };
 /** the host's calls that only tell something, and those that give a promise. Each of the others does something in the world */
-const TELLS = ['said', 'say', 'now', 'frame', 'hidden', 'gesture', 'micRead', 'pictures', 'use', 'headless', 'nextFrame', 'clamp'], LATER = ['pickFile', 'script', 'mic', 'encoder'];
+const TELLS = ['said', 'say', 'now', 'frame', 'hidden', 'gesture', 'micRead', 'kept', 'pictures', 'use', 'headless', 'nextFrame', 'clamp'], LATER = ['pickFile', 'script', 'mic', 'encoder'];
 for (const k of Object.keys(Host)) if (!TELLS.includes(k)) { const door = /** @type {(...a: unknown[]) => unknown} */ (Reflect.get(Host, k)); Reflect.set(Host, k, (/** @type {unknown[]} */ ...a) => !engine.reaches(k) ? door(...a) : LATER.includes(k) ? Promise.resolve(null) : false); }
 M.onlyTried = what => engine.reaches(what);
 /** give it a command, its file's own in place of the words that stood for it @param {CommandSpec} c @param {boolean} [again] */

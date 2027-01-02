@@ -48,6 +48,7 @@ const drumTracks = (/** @type {Song} */ s) => s.tracks.map((t, i) => t.mode === 
 const startLfos = () => [{}, { shape: 7 }, {}].map(o => M.lfo(Object.assign({ div: M.LFO_DIVS.indexOf('1/4') }, o)));
 /** @type {Record<string, { tip: string, make: (s: Song) => any }>} */
 const KINDS = {
+  PLAIN: { tip: 'one plain wave, to make a sound from', make: () => ({ name: 'Synth', mode: 0, patch: D.initPatch() }) },
   KEYS: { tip: 'a grand piano', make: s => ({ name: 'Grand piano', mode: 0, level: 80, patch: M.patch({ name: 'GRAND PIANO', algo: 0, lfo: startLfos() }) }) },
   DRUMS: { tip: 'the drum kit the song has, or eight pads', make: s => { const has = s.tracks.find(t => t.mode === 3 && t.kit); return Object.assign({ name: 'Drums', mode: 3, level: 90 }, has ? { kit: A.clone(has.kit) } : {}); } },
   VOICE: { tip: 'a singer, and words to sing', make: s => ({ name: 'Singer', mode: 0, level: 84, patch: M.patch({ name: 'Singer', algo: 11, filter: 0, cut: 127, width: 40, lfo: startLfos(),
@@ -241,6 +242,7 @@ C.defs('global', [
         ...(mode === 4 ? { clips: [] } : {})
       };
       if (a.name) track.name = String(a.name).slice(0,24);
+      if (a.kind && a.mode != null && track.mode < 3 && a.mode < 3) track.mode = a.mode; // (a plain wave, one note at a time)
       A.addTrack(track, { label:C.labelOf('track.add',a), apart:a.apart });
     } },
   { id: 'track.addPreset', args: { kind: 'str', name: 'str', as: 'str?' }, when: (_c, a) => !!trackPreset(a),

@@ -194,7 +194,7 @@ export async function plan() {
 }
 
 // what a command says of itself that is only words: the rest of it is a function, or has one in it, and is read by running its file
-const WORDS = ['label', 'words', 'danger', 'prompt', 'tip', 'short', 'icon', 'keys', 'args', 'requires', 'place', 'placeArg', 'toggles', 'shadows', 'screen'];
+const WORDS = ['label', 'words', 'danger', 'prompt', 'tip', 'short', 'icon', 'keys', 'args', 'requires', 'place', 'placeArg', 'toggles', 'shadows', 'screen', 'line'];
 const plain = (/** @type {Any} */ v) => { let ok = v !== undefined; const see = (/** @type {Any} */ x) => { if (typeof x === 'function') ok = false; else if (x && typeof x === 'object') Object.values(x).forEach(see); }; see(v); return ok; };
 
 /** the text of ui/later-index.js, one line for each file that waits, so branches join @param {Awaited<ReturnType<typeof plan>>} p */

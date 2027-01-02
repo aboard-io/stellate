@@ -18,37 +18,10 @@ const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const KEY_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
-export function createCompositionEnv() {
-  global.window = global.window || {};
-  global.localStorage = global.localStorage || {
-    _m: new Map(),
-    getItem(k) { return this._m.has(k) ? this._m.get(k) : null; },
-    setItem(k, v) { this._m.set(k, String(v)); },
-    removeItem(k) { this._m.delete(k); },
-  };
-  require(path.join(ROOT, 'ui/model.js'));
-  require(path.join(ROOT, 'ui/os/music/tuning-line.js'));
-  require(path.join(ROOT, 'ui/os/music/world.js'));
-  require(path.join(ROOT, 'ui/generators/shelf.js'));
-  require(path.join(ROOT, 'ui/os/core/defs.js'));
-  require(path.join(ROOT, 'ui/os/host/host.js'));
-  require(path.join(ROOT, 'ui/os/music/theory.js'));
-  require(path.join(ROOT, 'ui/os/music/chord-kinds.js'));
-  require(path.join(ROOT, 'ui/os/music/chord-line.js'));
-  require(path.join(ROOT, 'ui/os/music/abc.js'));
-  global.window.S88Abc = globalThis.S88Abc;
-  require(path.join(ROOT, 'ui/os/music/phrase.js'));
-  require(path.join(ROOT, 'ui/os/music/counterpoint.js'));
-  require(path.join(ROOT, 'ui/os/music/harmony.js'));
-  require(path.join(ROOT, 'ui/os/music/bassline.js'));
-  require(path.join(ROOT, 'ui/os/music/drums.js'));
-  require(path.join(ROOT, 'ui/os/doc/ops.js'));
-  require(path.join(ROOT, 'ui/os/doc/names.js'));
-  require(path.join(ROOT, 'ui/os/doc/fold.js'));
-  require(path.join(ROOT, 'ui/os/doc/schema.js'));
-  require(path.join(ROOT, 'ui/os/doc/edits.js'));
-  require(path.join(ROOT, 'ui/os/doc/store.js'));
-  require(path.join(ROOT, 'ui/os/core/spl.js'));
+export async function createCompositionEnv() {
+  // (the app without a screen: the console's words are its commands)
+  const H = require(path.join(ROOT, 'tests/headless.js')).boot();
+  await H.ready;
   const B = require(path.join(ROOT, 'ui/stellate.js'));
   B.setGenres(JSON.parse(fs.readFileSync(path.join(ROOT, 'ui/genres.json'), 'utf8')));
   const patches = JSON.parse(fs.readFileSync(path.join(ROOT, 'ui/presets/patches.json'), 'utf8'));
@@ -202,47 +175,9 @@ function scoreSong(entry) {
   };
 }
 
-function makeReplHost(env, initSong) {
-  let activeTrack = 0, activeSec = 0, playing = false, activeTab = 'score', masterVol = 80;
-  const logs = [];
-  if (!env.Doc.load(clone(initSong))) throw Error(env.Doc.errors.at(-1));
-  return {
-    logs,
-    song: () => env.M.song,
-    activeTrack: () => Math.min(activeTrack, Math.max(0, env.M.song.tracks.length - 1)),
-    setActiveTrack: t => { activeTrack = Math.max(0, Math.min(t, env.M.song.tracks.length - 1)); },
-    activeSection: () => Math.min(activeSec, Math.max(0, env.M.song.sections.length - 1)),
-    selectedSec: () => Math.min(activeSec, Math.max(0, env.M.song.sections.length - 1)),
-    setActiveSection: i => { activeSec = Math.max(0, Math.min(i, env.M.song.sections.length - 1)); },
-    activePat: ti => {
-      const tr = env.M.song.tracks[ti];
-      return tr ? Math.max(0, Math.min(tr.cur || 0, Math.max(0, tr.patterns.length - 1))) : 0;
-    },
-    setActivePat: (ti, pi) => {
-      const tr = env.M.song.tracks[ti];
-      if (tr && tr.patterns[pi]) env.Doc.dispatch([env.O.set(['tracks', ti, 'cur'], pi)], 'CUR');
-    },
-    activeTab: () => activeTab,
-    setTab: t => { activeTab = t; },
-    isPlaying: () => playing,
-    togglePlay: () => { playing = !playing; },
-    masterLevel: () => masterVol,
-    setMasterLevel: v => { masterVol = Math.max(0, Math.min(100, v)); },
-    dispatch: (ops, label) => env.Doc.dispatch(ops, label || 'REPL'),
-    undo: () => { if (env.Doc.canUndo()) env.Doc.undo(); },
-    redo: () => { if (env.Doc.canRedo()) env.Doc.redo(); },
-    clearLog: () => { logs.length = 0; },
-    auditionPat: () => {},
-    presets: () => ({ patches: env.patches.slice(0, 12) }),
-    applyPreset: async (ti, p) => {
-      if (env.M.song.tracks[ti] && p) env.Doc.dispatch([env.O.set(['tracks', ti, 'sound'], p.name || 'SYNTH')], 'PRESET');
-    },
-    getStats: () => ({ libs: 1, tracks: env.M.song.tracks.length }),
-  };
-}
-
-export async function composeAllSongs(env = createCompositionEnv()) {
-  const { M, O, S, Doc, Ch, Ph, Spl, Repl, B, inspect, loadLib } = env;
+export async function composeAllSongs(given) {
+  const env = given || await createCompositionEnv();
+  const { M, O, S, Doc, Ch, Ph, Spl, Repl, B, inspect, loadLib } = env, { U } = global.window.S88State;
   const entries = [];
 
   const pushEntry = (title, workflow, song, notes = '') => {
@@ -436,8 +371,9 @@ export async function composeAllSongs(env = createCompositionEnv()) {
     seed.sections.push({ id: 'sec2', name: 'CHORUS', scene: 'sc2', bars: 8 });
     seed.sections.push({ id: 'sec3', name: 'OUTRO', scene: 'sc1', bars: 8 });
 
-    const host = makeReplHost(env, seed);
-    const repl = Repl.create(host);
+    if (!Doc.load(clone(seed))) throw Error(Doc.errors.at(-1));
+    U.track = 0; U.arrange.at = 0;
+    const repl = Repl.create();
     const errs = [];
     for (const line of spec.cmds) {
       await repl.run(line, (k, msg) => { if (k === 'err') { errs.push(`${line}: ${msg}`); console.error(`  [REPL ${spec.title}] ${line} -> ${msg}`); } });

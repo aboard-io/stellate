@@ -1,7 +1,7 @@
 // Comprehensive Command Graph & Engine Fuzz Test (2,000+ deterministic steps)
 // Seeds: 42, 1988, 2026
 // Exercises:
-//   1. Every REPL command in S88Repl (CMD_SPECS) with valid & edge-case inputs
+//   1. Every word of the console (S88Repl.specs) with valid & edge-case inputs
 //   2. S88Ops / S88Doc song edits (tracks, patterns, notes, chords, sections, undo/redo)
 //   3. pro-compose.spl (S88Spl runtime) across all 4 roles x 4 arcs x all recipes
 //   5. B.build across 100 random genres and seeds with finite-note & schema validation
@@ -13,42 +13,16 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 
-// Boot minimal Node host with real engine/music/doc/SPL/REPL modules
-global.window = global.window || {};
-global.localStorage = {
-  _m: new Map(),
-  getItem(k) { return this._m.has(k) ? this._m.get(k) : null; },
-  setItem(k, v) { this._m.set(k, String(v)); },
-  removeItem(k) { this._m.delete(k); },
-};
-
-require(path.join(ROOT, 'ui/model.js'));
-require(path.join(ROOT, 'ui/os/music/tuning-line.js'));
-require(path.join(ROOT, 'ui/os/music/world.js'));
-require(path.join(ROOT, 'ui/generators/shelf.js'));
-require(path.join(ROOT, 'ui/os/core/defs.js'));
-require(path.join(ROOT, 'ui/os/host/host.js'));
-require(path.join(ROOT, 'ui/os/music/theory.js'));
-require(path.join(ROOT, 'ui/os/music/abc.js'));
-require(path.join(ROOT, 'ui/os/music/phrase.js'));
-require(path.join(ROOT, 'ui/os/music/counterpoint.js'));
-require(path.join(ROOT, 'ui/os/music/harmony.js'));
-require(path.join(ROOT, 'ui/os/music/bassline.js'));
-require(path.join(ROOT, 'ui/os/music/drums.js'));
-require(path.join(ROOT, 'ui/os/doc/ops.js'));
-require(path.join(ROOT, 'ui/os/doc/names.js'));
-require(path.join(ROOT, 'ui/os/doc/fold.js'));
-require(path.join(ROOT, 'ui/os/doc/schema.js'));
-require(path.join(ROOT, 'ui/os/doc/edits.js'));
-require(path.join(ROOT, 'ui/os/doc/store.js'));
-require(path.join(ROOT, 'ui/os/core/spl.js'));
+// The app without a screen: the console's words are its commands
+const H = require(path.join(ROOT, 'tests/headless.js')).boot();
+await H.ready;
 const B = require(path.join(ROOT, 'ui/stellate.js'));
 B.setGenres(JSON.parse(fs.readFileSync(path.join(ROOT, 'ui/genres.json'), 'utf8')));
 B.usePresets({
   patches: JSON.parse(fs.readFileSync(path.join(ROOT, 'ui/presets/patches.json'), 'utf8')),
   kits: JSON.parse(fs.readFileSync(path.join(ROOT, 'ui/presets/kits.json'), 'utf8')),
 });
-require(path.join(ROOT, 'ui/repl-engine.js'));
+for (const f of ['repl-line', 'repl-engine']) require(path.join(ROOT, 'ui', f + '.js'));
 
 const M = global.window.S88;
 const O = global.window.S88Ops;
@@ -81,54 +55,6 @@ const loadSplLib = name => {
   return src;
 };
 global.window.S88SplBridge = { getLibrarySource: loadSplLib };
-
-// Build a fake S88Repl host wired straight to live Doc.dispatch
-function makeReplHost(initSong) {
-  let playing = false;
-  let activeTrack = 0;
-  let activeSec = 0;
-  let activeTab = 'score';
-  let masterVol = 80;
-  const logs = [];
-  Doc.load(clone(initSong));
-  return {
-    logs,
-    song: () => M.song,
-    activeTrack: () => Math.min(activeTrack, Math.max(0, (M.song.tracks || []).length - 1)),
-    setActiveTrack: t => { activeTrack = Math.max(0, Math.min(t, (M.song.tracks || []).length - 1)); },
-    activeSection: () => Math.min(activeSec, Math.max(0, (M.song.sections || []).length - 1)),
-    selectedSec: () => Math.min(activeSec, Math.max(0, (M.song.sections || []).length - 1)),
-    setActiveSection: i => { activeSec = Math.max(0, Math.min(i, (M.song.sections || []).length - 1)); },
-    activePat: ti => {
-      const tr = M.song.tracks[ti];
-      return tr ? Math.max(0, Math.min(tr.cur || 0, Math.max(0, tr.patterns.length - 1))) : 0;
-    },
-    setActivePat: (ti, pi) => {
-      const tr = M.song.tracks[ti];
-      if (tr && tr.patterns[pi]) Doc.dispatch([O.set(['tracks', ti, 'cur'], pi)], 'CUR');
-    },
-    activeTab: () => activeTab,
-    setTab: tab => { activeTab = tab; },
-    isPlaying: () => playing,
-    togglePlay: () => { playing = !playing; },
-    masterLevel: () => masterVol,
-    setMasterLevel: v => { masterVol = Math.max(0, Math.min(100, v)); },
-    dispatch: (ops, label) => {
-      const ok = Doc.dispatch(ops, label || 'REPL');
-      return ok;
-    },
-    undo: () => { if (Doc.canUndo()) Doc.undo(); },
-    redo: () => { if (Doc.canRedo()) Doc.redo(); },
-    clearLog: () => { logs.length = 0; },
-    auditionPat: () => {},
-    presets: () => ({ patches: JSON.parse(fs.readFileSync(path.join(ROOT, 'ui/presets/patches.json'), 'utf8')).slice(0, 12) }),
-    applyPreset: async (ti, p) => {
-      const tr = M.song.tracks[ti];
-      if (tr && p) Doc.dispatch([O.set(['tracks', ti, 'sound'], p.name || tr.sound)], 'PRESET');
-    },
-    getStats: () => ({ libs: libCache.size, tracks: (M.song.tracks || []).length }),
-  };
-}
 
 const SEEDS = [42, 1988, 2026];
 let totalSteps = 0;
@@ -227,15 +153,14 @@ const REPL_SAMPLES = {
 
 let curRng = makeRng(42);
 const baseSong = B.build(null, { genre: 'HOUSE', seed: 7 });
-const replSpecs = Repl.CMD_SPECS.map(s => s.cmd);
+const replSpecs = Repl.specs().map(s => s.cmd).filter(c => !c.includes('.')); // (the graph's own are walked by tests/commands)
 const replCovered = new Set();
 
 for (const seed of SEEDS) {
   curRng = makeRng(seed);
-  const host = makeReplHost(baseSong);
-  const repl = Repl.create(host);
-  const push = (kind, msg) => host.logs.push([kind, msg]);
-  // Guarantee every single CMD_SPEC runs at least once per seed
+  Doc.load(clone(baseSong));
+  const repl = Repl.create(), logs = [], push = (kind, msg) => logs.push([kind, msg]);
+  // Guarantee every single word runs at least once per seed
   for (const cmd of replSpecs) {
     assert.ok(REPL_SAMPLES[cmd], `Missing REPL fuzz generator for ${cmd}`);
     const line = REPL_SAMPLES[cmd]();
@@ -254,7 +179,7 @@ for (const seed of SEEDS) {
   const errs = S.validate(M.song);
   assert.deepEqual(errs, [], `REPL fuzz seed ${seed} produced invalid song: ${errs.slice(0, 5).join('; ')}`);
 }
-assert.equal(replCovered.size, replSpecs.length, 'Every REPL CMD_SPEC must be fuzzed');
+assert.equal(replCovered.size, replSpecs.length, 'Every word must be fuzzed');
 console.log(`ok   REPL fuzz: ${replCovered.size}/${replSpecs.length} specs across ${SEEDS.length} seeds (${SEEDS.length * (replSpecs.length + 360)} steps, 0 refused ops)`);
 
 // 2. Fuzz S88Ops / S88Doc edits + undo/redo invariants (~600 steps)
@@ -393,3 +318,4 @@ for (let i = 0; i < 100; i++) {
 }
 console.log(`ok   B.build fuzz: ${genreBuilds} random genre x seed songs validated`);
 console.log(`\nALL COMMAND GRAPH FUZZ TESTS PASSED: ${totalSteps} total steps in ${((Date.now() - startMs) / 1000).toFixed(1)}s`);
+process.exit(0);

@@ -11724,6 +11724,123 @@
     "west.use": [
       "value"
     ],
+    "word.abc": [
+      "text"
+    ],
+    "word.accent": [
+      "text"
+    ],
+    "word.add": [
+      "text"
+    ],
+    "word.alias": [
+      "text"
+    ],
+    "word.append": [
+      "text"
+    ],
+    "word.cascade": [
+      "text"
+    ],
+    "word.clear": [],
+    "word.cloud": [
+      "text"
+    ],
+    "word.copy": [],
+    "word.cutoff": [
+      "text"
+    ],
+    "word.del": [],
+    "word.down": [
+      "text"
+    ],
+    "word.drums": [
+      "text"
+    ],
+    "word.euclid": [
+      "text"
+    ],
+    "word.gate": [
+      "text"
+    ],
+    "word.genre": [
+      "text"
+    ],
+    "word.harm": [
+      "text"
+    ],
+    "word.hear": [],
+    "word.help": [
+      "text"
+    ],
+    "word.history": [],
+    "word.hold": [
+      "text"
+    ],
+    "word.in": [
+      "text"
+    ],
+    "word.inv": [],
+    "word.key": [
+      "text"
+    ],
+    "word.labs": [
+      "text"
+    ],
+    "word.len": [
+      "text"
+    ],
+    "word.lines": [
+      "text"
+    ],
+    "word.ls": [
+      "text"
+    ],
+    "word.mangle": [
+      "text"
+    ],
+    "word.oct": [
+      "text"
+    ],
+    "word.out": [
+      "text"
+    ],
+    "word.paste": [],
+    "word.pitch": [
+      "text"
+    ],
+    "word.rev": [],
+    "word.rows": [],
+    "word.scale": [
+      "text"
+    ],
+    "word.show": [],
+    "word.slide": [
+      "text"
+    ],
+    "word.stats": [],
+    "word.step": [
+      "text"
+    ],
+    "word.style": [
+      "text"
+    ],
+    "word.sub": [
+      "text"
+    ],
+    "word.unit": [
+      "text"
+    ],
+    "word.up": [
+      "text"
+    ],
+    "word.vel": [
+      "text"
+    ],
+    "word.where": [],
+    "word.write": [
+      "text"
+    ],
     "words.edit": [
       "note"
     ],

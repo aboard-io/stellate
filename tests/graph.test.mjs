@@ -70,9 +70,9 @@ const ok = (/** @type {string} */ s) => console.log('ok   ' + s);
   ok('clips added, cut, moved, trimmed and set by command');
 }
 { // the REPL reads the graph
-  createRequire(import.meta.url)('../ui/repl-engine.js'); const S = globalThis.window.S88Repl; let track = 0; const out = [];
-  const repl = S.create({ song: () => M.song, activeTrack: () => track, setActiveTrack: t => { track = t; }, selectedSec: () => 0, activePat: () => 0, setActivePat() {}, dispatch: (o, label) => Doc.dispatch(o, { label }), isPlaying: () => false, togglePlay() {} }), push = (k, s) => out.push([k, s]);
-  await repl.run('song.bpm value=97', push); assert.equal(M.song.bpm, 97); await repl.run('track.select track=1', push); assert.equal(track, 1, 'the REPL follows the track in front');
+  createRequire(import.meta.url)('../ui/repl-engine.js'); const S = globalThis.window.S88Repl, U = globalThis.window.S88State.U, out = [];
+  const repl = S.create(), push = (k, s) => out.push([k, s]);
+  await repl.run('song.bpm value=97', push); assert.equal(M.song.bpm, 97); await repl.run('track.select track=1', push); assert.equal(U.track, 1, 'the REPL follows the track in front');
   assert.ok(repl.suggest('track.lev').items.some(i => i.label === 'track.level')); assert.ok(repl.suggest('song.scale value=dor').items.some(i => /DORIAN/i.test(i.label))); assert.ok(repl.suggest('track.level ').items.some(i => i.label === 'value='));
   out.length = 0; await repl.run('help track.level', push); assert.ok(out.some(([, s]) => /value: 0 to 100/.test(s)), JSON.stringify(out));
   ok('the REPL runs, completes and explains the graph\'s commands');
@@ -120,7 +120,7 @@ const ok = (/** @type {string} */ s) => console.log('ok   ' + s);
   ok('the menu tree: ' + C.all().length + ' commands and ' + n + ' settings, each at one of ' + paths.size + ' places; knobs and pads by number');
 }
 { // the REPL shows the same tree
-  const S = globalThis.window.S88Repl, out = [], repl = S.create({ song: () => M.song, activeTrack: () => 0, setActiveTrack() {}, selectedSec: () => 0, activePat: () => 0, setActivePat() {}, dispatch: (o, label) => Doc.dispatch(o, { label }), isPlaying: () => false });
+  const S = globalThis.window.S88Repl, out = [], repl = S.create();
   const push = (k, s) => out.push(String(s)); await repl.run('help menu', push); assert.ok(out.some(l => /^MENU: Song · Arrange · Track · Mix/.test(l)), out.join('\n')); out.length = 0;
   await repl.run('help Track > Sound > Filter', push); assert.ok(out.some(l => /Bright · \d+ · patch\.value/.test(l)), out.join('\n')); assert.ok(repl.suggest('help Track > Sound > Fil').items.some(i => i.label === 'Filter'));
   ok('help Track > Sound > Filter');

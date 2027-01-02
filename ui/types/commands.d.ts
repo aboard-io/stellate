@@ -321,6 +321,8 @@ interface S88HostApi {
   /** the surface shows a page; headless, the page is kept in shown */
   go(page: string): void; shown?: string;
   pickFile(exts: string[]): Promise<{ name: string; bytes: Uint8Array } | null>; download(name: string, bytes: Uint8Array | Blob, mime?: string): boolean;
+  /** a small text kept here under a name, and keeping one (null throws it away) */
+  kept(name: string): string | null; keep(name: string, text: string | null): boolean;
   exportFile?(name: string, base64: string, mime?: string): Promise<string> | string | void;
   use(impl: Partial<S88HostHandlers>): Partial<S88HostHandlers>; headless(): void; nextFrame(): void; said: string[];
   clamp(v: number, a: number, b: number): number;

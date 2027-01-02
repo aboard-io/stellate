@@ -137,19 +137,17 @@ function editor({ src, changed, run }) {
 }
 
 // ---- the console: one line at a time, on the open song
-function consoleHost(g) {
-  const L = root.S88L, drum = t => (M.song.tracks[t] || {}).mode === 3, list = () => { const k = drum(g.U.t) ? 'kits' : 'patches'; return L.presets[k] || (L.loadPresets(k), []); };
-  return { song: () => M.song, activeTrack: () => g.U.t, kinds: () => root.S88SoundKinds, setActiveTrack: t => { g.U.t = Math.max(0, Math.min(M.song.tracks.length - 1, t)); A.U.track = g.U.t; }, selectedSec: () => g.U.k, setSelectedSec: k => g.goBar(g.secStart(k)), activePat: t => g.patAt(g.U.k, t), setActivePat: () => {}, isPlaying: () => g.playing(), togglePlay: () => g.play(),
-    undo: () => { if (!D.canUndo()) return null; const l = D.history[D.history.length - 1].label; C.exec('edit.undo', {}); return plain(l) || msg('script-the-last-change'); }, redo: () => { if (!D.canRedo()) return null; const l = D.future[D.future.length - 1].label; C.exec('edit.redo', {}); return plain(l) || msg('script-the-change'); },
-    setTab: v => { const tab = { sound: 'sound', mix: 'mix', ops: 'sound', lanes: 'notes', arrange: 'chords' }[v]; if (v === 'score') g.enter('room:score'); else if (tab) { g.U.tab = tab; g.U.shut = false; g.leave(); } }, dispatch: (ops, label) => g.edit(ops, label || 'CONSOLE'), historyLen: () => D.history.length, collapseHistory: (from, label) => D.collapse(from, label), lastDocError: () => D.errors[D.errors.length - 1] || '',
-    clearLog: () => {}, previewNote: (t, n, ms) => g.heard(t, n, 95, ms), hearNotes: (t, ns) => { const step = 15000 / M.song.bpm; for (const x of (ns || []).slice(0, 16)) setTimeout(() => g.heard(t, x.n, x.v || 95, Math.max(110, (x.l || 2) * step * 0.9)), (x.s || 0) * step); }, tunings: () => (root.S88D && root.S88D.TUNINGS) || [], presets: list, presetNamed: n => root.S88Library.named(list(), n),
-    applyPreset: (t, p) => g.edit(p.kit ? [root.S88Ops.replaceSound(['tracks', t, 'kit'], p.kit.map((x, k) => M.patch({ note: 36 + k, ...clone(x) })))] : [root.S88Ops.replaceSound(['tracks', t, 'patch'], M.patch(clone(p.patch)))], 'SOUND'), go: id => g.enter(id),
-    // (genre house, genre tempo [120, 126], genre hear: ui/genre-book.js, fetched the first time it is asked for)
-    get exportPage() { return root.S88ExportPage; },
-    get genreBook() { return root.S88GenreBook; },
-    genres: async (text, push, links) => { if (!root.S88GenreBook) { await root.S88Rooms.need('genre-book.js'); await root.S88Drawers.ready('genres'); root.S88GenreBook.load(M.band.genreBook()); }
-      await root.S88GenreBook.repl(text, push, links, { ready: async () => {}, composeGenre: (n, seed) => A.bandMake(n, seed || 1), openComposed: (s, n, hear) => { if (g.openSong(clone(s), n) && hear) g.play(); }, openGenre: k => g.enter('room:compose?genre=' + root.S88GenreBook.record(k).name) }); } };
-}
+/** what the page does for it: after a command, what is in front there is in front here, and a view of the song asked for is seen
+ * @param {any} g @returns {ReplHost} */
+const consoleHost = g => ({
+  plain,
+  moved(ran = '') {
+    const { track, section } = C.front();
+    if (track != null) g.U.t = track;
+    if (section != null && section !== g.U.k) g.goBar(g.secStart(section));
+    if (/^go\.(?:notes|chords|sound|mix)$/.test(ran)) g.leave();
+  },
+});
 let repl = null; const lines = [];
 /** What is typed is kept at once, and once more before the page goes. The store is slow for a long script, so it is written a
  * moment after the last key; `now` is for everything that may end the room: a change of view, closing, a reload.
@@ -223,18 +221,16 @@ function consoleBox(g) {
   const go = async () => {
     const v = getVal().trim(); if (!v || busy) return;
     busy = true; setVal(''); clearDiag(); wrong = ''; live.textContent = '';
-    if (/^clear$/i.test(v)) { lines.length = 0; log.replaceChildren(); live.textContent = msg('script-console-cleared'); }
-    else {
-      let back = '';
-      try {
-        A.U.track = g.U.t; A.U.arrange.at = g.U.k;
-        back = (await repl.run(v, push))?.prefill || '';
-      } catch (e) { push('err', e.message); back = v; }
-      if (gone && back && !read(TYPED).line) write(TYPED, { line: back });
-      if (gone) return;
-      // (a line written while this one ran stays)
-      if (back && !getVal()) { setVal(back); if (prompt && wrong) prompt.setDiagnostics([{ line: 1, message: wrong, severity: 'error' }]); }
-    }
+    let back = '';
+    try {
+      A.U.track = g.U.t; A.U.arrange.at = g.U.k;
+      const r = await repl.run(v, push); back = r?.prefill || '';
+      if (r?.clear) { lines.length = 0; log.replaceChildren(); live.textContent = msg('script-console-cleared'); }
+    } catch (e) { push('err', e.message); back = v; }
+    if (gone && back && !read(TYPED).line) write(TYPED, { line: back });
+    if (gone) return;
+    // (a line written while this one ran stays)
+    if (back && !getVal()) { setVal(back); if (prompt && wrong) prompt.setDiagnostics([{ line: 1, message: wrong, severity: 'error' }]); }
     busy = false; look(); where();
     if (!document.activeElement || document.activeElement === document.body || box.contains(document.activeElement)) focusVal();
   };

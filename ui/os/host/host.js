@@ -15,6 +15,8 @@
 //   go: page                                   the surface shows a page (MODULATE opens MOD); headless, it is kept (shown)
 //   pickFile: exts -> Promise<{name, bytes}|null>   a file the person picks (a browser's file picker, a phone's)
 //   download: name, bytes, mime -> bool        a file handed to the person (a browser's download, a share sheet)
+//   kept: name -> text|null                   a small text kept here under a name, as keep left it (the browser's own store)
+//   keep: name, text|null -> bool              one kept, or (null) thrown away; false when there is no room
 //   script: src -> Promise<bool>               a vendored script brought in when it is first wanted (once); headless: none
 //   mic: on -> Promise<bool>                   the microphone opened (true once it is listening) or closed; headless: none
 //   micRead: -> {buf, rate}|null               the newest window of what it hears (a Float32Array at rate), or null
@@ -32,6 +34,8 @@ const clock = () => (typeof performance !== 'undefined' ? performance.now() : Da
 let frameNo = 0;
 /** @type {string[]} */
 const said = [];
+/** @type {Map<string, string>} what a headless run keeps */
+const kept = new Map();
 /** @type {S88HostHandlers} */
 const headless = {
   say: s => { said.push(String(s)); if (said.length > 100) said.shift(); },
@@ -44,6 +48,8 @@ const headless = {
   go: page => { Host.shown = page; },
   pickFile: () => Promise.resolve(null),
   download: () => false,
+  kept: name => kept.get(name) ?? null,
+  keep: (name, text) => { if (text == null) kept.delete(name); else kept.set(name, String(text)); return true; },
   script: () => Promise.resolve(false),
   mic: () => Promise.resolve(false),
   micRead: () => null,
@@ -54,7 +60,7 @@ const headless = {
 /** @type {readonly (keyof S88HostHandlers)[]} */
 const KEYS = [
   'say', 'now', 'confirm', 'prompt', 'frame', 'hidden', 'gesture', 'go',
-  'pickFile', 'download', 'script', 'mic', 'micRead', 'pictures', 'picturePanel', 'encoder',
+  'pickFile', 'download', 'kept', 'keep', 'script', 'mic', 'micRead', 'pictures', 'picturePanel', 'encoder',
 ];
 /** @type {S88HostHandlers} */
 let impl = { ...headless };
@@ -79,6 +85,8 @@ const Host = {
   go: page => impl.go(page),
   pickFile: exts => impl.pickFile(exts),
   download: (name, bytes, mime) => impl.download(name, bytes, mime),
+  kept: name => impl.kept(name),
+  keep: (name, text) => impl.keep(name, text),
   script: src => impl.script(src),
   mic: on => impl.mic(on),
   micRead: () => impl.micRead(),
