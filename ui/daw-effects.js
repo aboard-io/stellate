@@ -406,7 +406,13 @@ function card(g,at,label) {
   const asInput = x => !!x && typeof x === 'object' && 'files' in x;
   /** @param {unknown} x @returns {x is SVGElement} */
   const asSvgEl = x => !!x && typeof x === 'object' && 'dataset' in x && 'style' in x;
-  const field=h('div',{class:'lg-field'});
+  // A row is as high as what is in it: an effect, with its picture square, or an empty slot to press.
+  const full=down?206:196, bare=down?57:60;
+  const rows=Array.from({length:height},(_,y)=>inserts.some(x=>x && x.type!=='OFF' && point(x.cell)[1]===y)?full:bare);
+  const tops=rows.reduce((/** @type {number[]} */ l,n)=>[...l,(l.at(-1)??0)+n],[0]), deep=tops[height]??0;
+  /** how far down a place in rows is, in pixels @param {number} v */
+  const drop=v=>{ const y=Math.min(height-1,Math.floor(v)); return (tops[y]??0)+(v-y)*(rows[y]??0); };
+  const field=h('div',{class:'lg-field',style:{'grid-template-rows':rows.map(n=>n+'px').join(' ')}});
   /** @param {Element | null} anchor */
   function presets(anchor) {
     const id='s88.labgrids';
@@ -440,6 +446,24 @@ function card(g,at,label) {
   const chainStrip=at.g===-1?finishingChain(g,{compact:true}):null;
   const root=h('div',{class:'lg-board','data-grid':boardId,style:{'--lg':color}},
     h('div',{class:'lg-head'},h('b',null,label||title('name')),straight,shelf),chainStrip,field);
+  /** The preset of an effect, on its card: its name, and a list of the others. @param {FxHostHandle} host @param {string} of */
+  function sound(host,of) {
+    const bank=W.S88Labs.sounds(host);
+    if (!bank?.list.length) return null;
+    const now=bank.now?.label||msg('fxface-preset');
+    const b=button([of,msg('fxface-preset'),now].join(' · '),()=>{
+      // (what was saved since the page was drawn is in the list too)
+      const {list=[],now:on}=W.S88Labs.sounds(host)||{};
+      P.menu(b,list.map(item=>({label:item.label,on:item===on,go:()=>{
+        if (item.go?.()===false) g.say(msg('labs-full'));
+        else g.paint();
+      }})),{label:[of,msg('fxface-preset'),now].join(' · '),cls:'lg-sounds'});
+    },h('span',null,now),icon('down',12));
+    b.className='lg-sound';
+    b.dataset.k=host.id+'.sound';
+    b.setAttribute('aria-haspopup','menu');
+    return b;
+  }
   /** @param {number} c */
   const slot=c=>inserts.findIndex(x=>x && x.type!=='OFF' && x.cell===c);
   /** @param {number} c */
@@ -687,9 +711,9 @@ function card(g,at,label) {
   const line=(a,b,source,level=100,input=false)=>{
     const [x,y]=a,[u,v]=b;
     const route=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    route.setAttribute('viewBox','0 0 '+width+' '+height);
+    route.setAttribute('viewBox','0 0 '+width+' '+deep);
     route.setAttribute('preserveAspectRatio','none');
-    route.innerHTML='<line vector-effect="non-scaling-stroke" x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'"/>';
+    route.innerHTML='<line vector-effect="non-scaling-stroke" x1="'+x+'" y1="'+drop(y)+'" x2="'+u+'" y2="'+drop(v)+'"/>';
     route.dataset.source=String(source);
     route.dataset.gain=String(level/100);
     if (input) route.dataset.input='1';
@@ -697,7 +721,7 @@ function card(g,at,label) {
     if (input) {
       const end=h('span',{class:'lg-end',title:title('out')},down?'↓':'→');
       end.style.left=u/width*100+'%';
-      end.style.top=v/height*100+'%';
+      end.style.top=drop(v)+'px';
       field.append(end);
     }
     return route;
@@ -738,7 +762,7 @@ function card(g,at,label) {
       tile.append(start);
     }
     if (!joins.some(j=>j.from===cell && j.kind!=='listens'))
-      line([u,v],down?[u+.25,y+.94]:[x+.96,v+.24],cell,100,true);
+      line([u,v],down?[u+.25,y+.98]:[x+.96,v+.24],cell,100,true);
     for (const other of active) {
       const [p,q]=point(other);
       if (Math.abs(x-p)>1 || Math.abs(y-q)>1) continue;
@@ -849,7 +873,10 @@ function card(g,at,label) {
     const mixVal=Math.round(item.mix??100);
     const mixTag=h('span',{class:'lg-mix','aria-hidden':'true',...(mixVal===0?{'data-dry':''}:{})},W.S88Units.percent(mixVal));
     tile.classList.toggle('off',item.on===0);
-    tile.append(open,mixTag,power);
+    const bin=button(msg('fxface-remove',{name:name(cell)}),()=>run('insert.remove',{slot:k}),icon('close',15));
+    bin.className='lg-bin';
+    bin.dataset.k=host.id+'.bin';
+    tile.append(open,power,bin,h('div',{class:'lg-foot'},sound(host,name(cell)),mixTag));
   }
   for (const j of joins) if (j.from>=0) {
     const route=line(mid(j.from),mid(j.to),j.from,j.level);
@@ -885,11 +912,11 @@ function card(g,at,label) {
       if (!meters.has(j.from)) meters.set(j.from,list);
       list.push({ring:b,gain:j.level/100});
     }
-    b.style.left=sx/width*100+'%'; b.style.top=sy/height*100+'%';
+    b.style.left=sx/width*100+'%'; b.style.top=drop(sy)+'px';
     field.append(b);
   }
   if (activeSeam?.boardId===boardId) queueMicrotask(()=>activeSeam?.position());
-  return {id:'lab-grid'+(at.pad??''),w:[5,6,9],tall:true,el:root};
+  return {id:'lab-grid'+(at.pad??''),w:[5,6,9],el:root};
 }
 
 /** Channel controls for the track or bus beside its effects grid.

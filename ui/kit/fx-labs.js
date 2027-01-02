@@ -1160,7 +1160,7 @@ function loopControls(ctx,el,flow,block,column,control,mixHead,mixSlider) {
       machine.dataset.section=loopText('machine');
       output.dataset.section=msg('output-label');
       for(const b of [bank,machine]) tint(b,selected);
-      flow.replaceChildren(column(bank),column(machine),output);
+      flow.replaceChildren(column(bank),column(output,machine));
     }
     update();
     return fields;
@@ -1328,9 +1328,7 @@ function board({ctx,sheet,control,shown,status}) {
     status(msg('full'));
     return false;
   };
-  // Existing presets can carry a track clock. Keep it intact on its original host.
-  const hasOwner = () => !host.rack && host.at?.t != null && host.at.g == null && host.at.pad == null && host.at.loss == null;
-  const clocksOf = x => Array.from(x.labClock || [0,0,0,0], code => hasOwner() ? code : code & ~(7<<3));
+  const clocksOf = x => clocksFor(host,x);
   ctx.recall = (p, extra = {}) => {
     const type = ctx.x().type;
     if (!ctx.admit(p)) return;
@@ -1344,13 +1342,7 @@ function board({ctx,sheet,control,shown,status}) {
       if (extra.on != null) draft.on = extra.on;
       ctx.drafts.audio.changed();
     } else {
-      const args = { type, p, recall:extra.recall??1 };
-      if(beat && (extra.rows || args.recall)) args.rows=extra.rows||[];
-      if (extra.labClock || args.recall) args.labClock=clocksOf(extra);
-      if (extra.ir != null) args.ir=extra.ir;
-      if (extra.mix != null) args.mix = extra.mix;
-      if (extra.on != null) args.on = extra.on;
-      if (host.run('insert.lab', args) === false) return status(msg('full'));
+      if (host.run('insert.lab', recallArgs(host,type,p,extra)) === false) return status(msg('full'));
     }
     if(extra.recall!==0 && !taps && count>4 && !p[9+selected*stride]) {
       const active=sequence(count).filter(i=>p[9+i*stride]);
@@ -2134,7 +2126,7 @@ function board({ctx,sheet,control,shown,status}) {
   el.append(view,flow);
   // Keep the normal effect parameter (including its address and live modulation) on the board.
   const mixReadout=h('span',{class:'lab-mix-io'});
-  const mixHead=h('div',{class:'lab-mix-head'},h('span',{class:'lab-mix-title'},'Main Mix'),mixReadout);
+  const mixHead=h('div',{class:'lab-mix-head'},mixReadout);
   const mixSlider=control('mix');
   const showLoops=loop && loopControls(ctx,el,flow,block,column,control,mixHead,mixSlider);
   let editorKey='',editorControls=[],sendKey='';
@@ -2190,9 +2182,10 @@ function board({ctx,sheet,control,shown,status}) {
         ({whole,reference:first,bank:middle})[group].append(side);
       }
       const wires=routes(p,add);
+      // The way the sound goes: in and its shape, the stages, and out. What is left of the whole stands under the output.
       const columns=taps
-        ? [column(output,patterns),column(input),column(first,...wires),column(middle),column(whole)]
-        : [column(input,first),column(middle,...wires),column(whole),output];
+        ? [column(input,patterns),column(first,whole,...wires),column(output,middle)]
+        : [column(input,first),column(middle,...wires),column(output,whole)];
       const scroll=[...flow.children].map(c=>c.scrollTop);
       flow.replaceChildren(...columns);
       [...flow.children].forEach((c,i)=>{c.scrollTop=scroll[i]||0;});
@@ -2264,10 +2257,7 @@ function board({ctx,sheet,control,shown,status}) {
   };
   function showPreset() {
     const x=ctx.x();
-    const matches=item=>item.matches?item.matches(x.p):W.S88FxFace.same(sheet,x,{values:item.p,mix:item.mix}) &&
-      item.p.slice(matrix,matrix+96).every((v,i)=>x.p[matrix+i]===v) &&
-      (!beat || W.S88.rowsOf(x).every((v,i)=>v===(item.rows?.[i]||''))) &&
-      clocks().every((v,i)=>v===(item.labClock?.[i]||0)) && (!space || (x.ir||'')===(item.ir||''));
+    const matches=item=>isSound(sheet,x,item,clocks());
     const previous=bank.find(item=>item.label===current);
     const match=previous && matches(previous)?previous:bank.find(matches);
     if(match) current=match.label;
@@ -2289,9 +2279,7 @@ function board({ctx,sheet,control,shown,status}) {
   const visible=()=>bank.filter(item=>folder==='all'||item.folder===folder);
   function presets() {
     const items=library(ctx,status,presets);
-    const initial=W.S88.insert({type:ctx.x().type});
-    if(!loop && !items.some(i=>i.p && W.S88FxFace.same(sheet,initial,{values:i.p,mix:i.mix,rows:i.rows})))
-      items.unshift({...initial,label:W.S88L10n.t('fxface-as-it-starts'),go:()=>ctx.recall(initial.p.slice(),initial)});
+    if(!loop) startSound(ctx,items);
     bank=[]; actions=[];
     for(const item of items) {
       if(item.action) { actions.push(item); continue; }
@@ -2309,6 +2297,55 @@ function board({ctx,sheet,control,shown,status}) {
   }
   shown.push({show,position:r=>[...controls,...editorControls].forEach(c=>c.position?.(r))});
   return el;
+}
+
+// Existing presets can carry a track clock. Keep it intact on its original host.
+/** @param {{rack?:unknown,at?:{t?:number,g?:number,pad?:number,loss?:number}}} host @param {{labClock?:ArrayLike<number>}} x */
+const clocksFor=(host,x)=>{
+  const owned=!host.rack && host.at?.t!=null && host.at.g==null && host.at.pad==null && host.at.loss==null;
+  return Array.from(x.labClock || [0,0,0,0],code=>owned?code:code & ~(7<<3));
+};
+/** What insert.lab is given to recall a sound: everything that is in the sound, and nothing of the one before it.
+ * @param {Parameters<typeof clocksFor>[0]} host @param {string} type @param {number[]} p
+ * @param {{recall?:number,rows?:string[],labClock?:number[],ir?:string,mix?:number,on?:number}} [extra] */
+function recallArgs(host,type,p,extra={}) {
+  /** @type {typeof extra & {type:string,p:number[]}} */
+  const args={type,p,recall:extra.recall??1};
+  if(type==='BEATLAB' && (extra.rows || args.recall)) args.rows=extra.rows||[];
+  if(extra.labClock || args.recall) args.labClock=clocksFor(host,extra);
+  return Object.assign(args,Object.fromEntries(Object.entries({ir:extra.ir,mix:extra.mix,on:extra.on}).filter(([,v])=>v!=null)));
+}
+/** whether an effect is set to a sound of its bank, to the last setting
+ * @param {{lab:{matrix:number,kind:string}}} sheet @param {Insert} x @param {LabShelfItem & {matches?:(p:number[])=>boolean}} item @param {ArrayLike<number>} [clocks] */
+function isSound(sheet,x,item,clocks=x.labClock||[0,0,0,0]) {
+  if(item.matches) return item.matches(x.p);
+  const {matrix,kind}=sheet.lab;
+  return W.S88FxFace.same(sheet,x,{values:item.p,mix:item.mix}) &&
+    item.p.slice(matrix,matrix+96).every((v,i)=>x.p[matrix+i]===v) &&
+    (kind!=='beat' || W.S88.rowsOf(x).every((v,i)=>v===(item.rows?.[i]||''))) &&
+    Array.from(clocks).every((v,i)=>v===(item.labClock?.[i]||0)) && (kind!=='space' || (x.ir||'')===(item.ir||''));
+}
+/** the sound that an effect has when it is put in goes first, where no sound of the bank is the same
+ * @param {{x():Insert,sheet:object,recall(p:number[],extra?:object):unknown}} ctx @param {LabShelfItem[]} items */
+function startSound(ctx,items) {
+  const initial=W.S88.insert({type:ctx.x().type});
+  if(!items.some(i=>i.p && W.S88FxFace.same(ctx.sheet,initial,{values:i.p,mix:i.mix,rows:i.rows})))
+    items.unshift({...initial,label:W.S88L10n.t('fxface-as-it-starts'),go:()=>ctx.recall(initial.p.slice(),initial)});
+}
+/** The sounds of an effect for a card, which has no board: their names in the order of its shelf, and which of them it is set to.
+ * go() is the same one command as on the board, so one Undo takes it back. Null for an effect that has none
+ * @param {Parameters<typeof clocksFor>[0] & {run(id:string,args:object):unknown}} host
+ * @returns {{list:LabShelfItem[],now?:LabShelfItem}|null} */
+function sounds(host) {
+  const ctx=W.S88FxFace.context(host), {sheet}=ctx, x=ctx.x();
+  if(!sheet?.lab) return null;
+  ctx.recall=(p,extra={})=>{
+    if(W.S88.labCost(x.type,p)>1536) return false;
+    return host.run('insert.lab',recallArgs(host,x.type,p,extra));
+  };
+  const list=presetBank(x.type,sheet,ctx.recall,undefined,ctx);
+  if(sheet.lab.kind!=='loop') startSound(ctx,list);
+  return {list,now:list.find(item=>isSound(sheet,x,item))};
 }
 
 // One shelf for the effect board and the Room console. Cards are built only
@@ -2971,6 +3008,8 @@ function shape(face) {
       let Y0=small?2:24;
       const w=Math.max(1,width-X0-(small?2:kind==='filter'?46:28));
       let h=Math.max(1,height-Y0-(small?2:36));
+      // (the height under a head of two lines, known before the head is drawn: what is square is measured by it)
+      const clear=small?h:h-14;
       let stacked=false;
       const X=(/** @type {number} */ u)=>round(X0+w*u),Y=(/** @type {number} */ v)=>round(Y0+h*(1-v));
       const point=(/** @type {number} */ u,/** @type {number} */ v)=>X(u)+' '+Y(v);
@@ -3576,43 +3615,45 @@ function shape(face) {
       function drive() {
         const bands=lanes(),cuts=boundaries(bands.length);
         const tilt=val(1),bite=norm(2)*2-1;
+        // The transfer curve is a square, in against out on one scale. The waveform takes the width that it leaves.
+        const S=clamp(.72*clear/w,.36,.74), mid=S/2, V=S+.06, L=1-V;
         const signal=t=>Math.sin(t*tau*2)*.56+Math.sin(t*tau*6)*.19*gain(tilt);
-        const trace=fn=>curve(t=>.4+.36*fn(2*t/.61-1),140,0,.61);
-        const wave=fn=>curve(t=>.4+.33*fn(signal((t-.67)/.33)),112,.67,1);
+        const trace=fn=>curve(t=>.4+.36*fn(2*t/S-1),140,0,S);
+        const wave=fn=>curve(t=>.4+.33*fn(signal((t-V)/L)),112,V,1);
         grid(()=>{
           if(!small) {
             const transferTitle=msg('disp-transfer'), waveTitle=msg('disp-waveform'), gainText=fmtDb(val(0));
-            const leftAvail=.61*w, rightAvail=.33*w-(badgeShift?badgeShift+6:0);
+            const leftAvail=S*w, rightAvail=L*w-(badgeShift?badgeShift+6:0);
             const needStack=measureText(transferTitle,9.5,.08)+6+measureText(gainText,9.5,.01)>leftAvail ||
               measureText(waveTitle,9.5,.08)>rightAvail;
             if(needStack) {
               stackHeader();
               label(X0,12,transferTitle,'start','lab-hdr');
-              label(X(.61),26,gainText,'end','lab-read');
-              label(X(.67),26,waveTitle,'start','lab-hdr');
+              label(X(S),26,gainText,'end','lab-read');
+              label(X(V),26,waveTitle,'start','lab-hdr');
             } else {
               label(X0,14,transferTitle,'start','lab-hdr');
-              label(X(.61),14,gainText,'end','lab-read');
-              label(X(.67),14,waveTitle,'start','lab-hdr');
+              label(X(S),14,gainText,'end','lab-read');
+              label(X(V),14,waveTitle,'start','lab-hdr');
             }
             // Three framed sub-regions: transfer plot, waveform scope, top stage strip.
-            fieldFrame(0,.04,.61,.76);
-            fieldFrame(.67,.07,1,.76);
+            fieldFrame(0,.04,S,.76);
+            fieldFrame(V,.07,1,.76);
             rect(X(0),Y(.99),w,.19*h,'fs-grid lab-pane',.65);
             path('M'+point(0,.80)+'L'+point(1,.80),'fs-floor lab-frame');
             if(mode>=2) for(const c of cuts.slice(1,-1)) line(c,.80,c,.99,'fs-limit',.45);
             for(const f of [-.5,.5]) {
-              minorX(.305+f*.305,.04,.76);
-              minorY(.4+f*.36,0,.61);
-              minorY(.4+f*.33,.67,1);
+              minorX(mid+f*mid,.04,.76);
+              minorY(.4+f*.36,0,S);
+              minorY(.4+f*.33,V,1);
             }
-            line(0,.4,.61,.4,'fs-floor lab-zero');
-            line(.305,.04,.305,.76,'fs-floor lab-zero');
-            line(.67,.4,1,.4,'fs-floor lab-zero');
-            label(X(0),Y(0)+14,'−1');label(X(.305),Y(0)+14,'0');label(X(.61),Y(0)+14,'+1');
+            line(0,.4,S,.4,'fs-floor lab-zero');
+            line(mid,.04,mid,.76,'fs-floor lab-zero');
+            line(V,.4,1,.4,'fs-floor lab-zero');
+            label(X(0),Y(0)+14,'−1');label(X(mid),Y(0)+14,'0');label(X(S),Y(0)+14,'+1');
             label(X0-6,Y(.76)+3.5,'+1','end');label(X0-6,Y(.4)+3.5,'0','end');label(X0-6,Y(.04)+3.5,'−1','end');
           } else {
-            line(0,.4,1,.4,'fs-grid');line(.305,.04,.305,.76,'fs-grid');
+            line(0,.4,1,.4,'fs-grid');line(mid,.04,mid,.76,'fs-grid');
           }
         });
         path(trace(x=>x));path(wave(x=>x));
@@ -3647,26 +3688,26 @@ function shape(face) {
         };
         group([0,1,2,3,4,5,6,7,8],()=>{
           const comp=trace(sum), outWave=wave(sum);
-          fill(comp+sequence(21).reverse().map(i=>{const t=.61*i/20;return 'L'+point(t,.4+.36*(2*t/.61-1));}).join(''),.09);
-          fill(outWave+'L'+point(1,.4)+'L'+point(.67,.4),.08);
+          fill(comp+sequence(21).reverse().map(i=>{const t=S*i/20;return 'L'+point(t,.4+.36*(2*t/S-1));}).join(''),.09);
+          fill(outWave+'L'+point(1,.4)+'L'+point(V,.4),.08);
           path(comp,'fs-out');path(outWave,'fs-out');
           if(mode>=2) crossover(cuts);
-          const u=.34+.24*(1-norm(0)),y=unit(.4+.36*sum(2*u/.61-1));
-          const far=unit(u-.12*(norm(3)-.5));
+          const u=S*(.95-.393*norm(0)),y=unit(.4+.36*sum(2*u/S-1));
+          const far=unit(u-.2*S*(norm(3)-.5));
           line(u,.04,u,y,'fs-rule',.35);
           line(0,y,u,y,'fs-rule',.35);
-          path(curve(t=>.4+.36*sum(2*t/.61-1),24,u,far),'fs-out fat',.45);
-          grip(0,'drive',u,y,'x',x=>[100*(.58-x)/.24],'diamond');
-          const bias=.305+.08*bite;
-          line(.305,.4,bias,.4,'fs-out fat');
-          line(.305,.38,.305,.42,'fs-floor lab-tick');
-          grip(2,'bite',bias,.4,'x',x=>[50+625*(x-.305)],'edge');
+          path(curve(t=>.4+.36*sum(2*t/S-1),24,u,far),'fs-out fat',.45);
+          grip(0,'drive',u,y,'x',x=>[100*(.95-x/S)/.393],'diamond');
+          const bias=mid+.13*S*bite;
+          line(mid,.4,bias,.4,'fs-out fat');
+          line(mid,.38,mid,.42,'fs-floor lab-tick');
+          grip(2,'bite',bias,.4,'x',x=>[50+(x-mid)/(.0026*S)],'edge');
 
         });
         group([157,158,159],()=>{
           const time=1-norm(158),sign=p[159]?-1:1;
-          if(!small) label(X(.67),Y(.028)+3,msg('disp-fb'),'start','lab-micro');
-          const fx0=small?.67:.74, spanF=1-fx0;
+          if(!small) label(X(V),Y(.028)+3,msg('disp-fb'),'start','lab-micro');
+          const fx0=small?V:V+.07, spanF=1-fx0;
           line(fx0,.028,fx0+spanF*time,.028,'fs-rule');
           line(fx0+spanF*time,.028,fx0+spanF*time,.028+sign*.022,'fs-out thin');
           if(p[157]) path(curve(t=>.028+sign*.022*norm(157)*Math.sin(t*tau*(1+9*norm(158)))*Math.exp(-2*t),96,fx0,1),'fs-out thin');
@@ -4129,5 +4170,5 @@ function shape(face) {
     },
     reset(){active=false;levels=last=spectrum=null;singing=[];staticCache=null;smooth.clear();}};
 }
-W.S88Labs = { presetBank, presetItems, presetShelf, stepPreset, partAt, oscillator, parameter, help, icon, glyphs, fieldKey, field, groups, board, shape, position, library, encode, decode, measureText };
+W.S88Labs = { sounds, presetBank, presetItems, presetShelf, stepPreset, partAt, oscillator, parameter, help, icon, glyphs, fieldKey, field, groups, board, shape, position, library, encode, decode, measureText };
 })(window);

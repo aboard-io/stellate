@@ -1001,9 +1001,11 @@ interface LabShelfItem {
   rows?:string[];
   labClock?:number[];
   card?:HTMLElement;
+  go?():unknown;
 }
 interface Window {
   S88Labs:{
+    sounds(host:object):{list:LabShelfItem[];now?:LabShelfItem}|null;
     icon(k:string):HTMLElement;
     presetBank(type:string,sheet:object):LabShelfItem[];
     presetItems(sheet:object, recall?:(p:number[],item:LabShelfItem)=>void):LabShelfItem[];

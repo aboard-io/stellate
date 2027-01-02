@@ -4,15 +4,16 @@
   max-width: min(288px, calc(100vw - 12px)); overflow: visible; pointer-events: none; padding: 6px 12px; gap: 3px;
   border: 1px solid rgba(255,255,255,.24); border-radius: 6px; background: var(--pl-dark); color: #fff;
   box-shadow: 0 6px 18px rgba(24,30,34,.3); font: 500 14px/18px "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif }
-.hint.on { display: grid }
+.hint.on { display: grid; grid-template-columns: minmax(0, 1fr) }
 .hint.light { background: var(--pl-face); color: var(--pl-ink); border-color: rgba(24,30,34,.24) }
-.hint-top { display: flex; align-items: center; gap: 12px }
-.hint :is(b, span, p) { min-width: 0; overflow-wrap: anywhere; white-space: pre-line }
+/* (a value too long to stand beside the name goes under it. Neither ever squeezes the other: a word breaks only where it is wider than the whole box) */
+.hint-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px }
+.hint :is(b, span, p, output) { max-width: 100%; overflow-wrap: break-word; white-space: pre-line }
 .hint b { font-weight: 700 }
 .hint p { margin: 0; font-weight: 400; color: #e6eaea }
 .hint.light p { color: var(--pl-ink) }
 .hint b ~ :is(output, kbd) { margin-inline-start: auto }
-.hint output { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap }
+.hint output { font-weight: 700; font-variant-numeric: tabular-nums }
 .hint kbd { flex: none; min-width: 18px; box-sizing: border-box; padding: 0 6px; border-radius: 3px; text-align: center;
   font: 600 12px/18px "Avenir Next", system-ui, sans-serif; background: rgba(255,255,255,.2) }
 .hint.light kbd { background: rgba(24,30,34,.12) }
