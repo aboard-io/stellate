@@ -4,7 +4,7 @@
 
 Open **Racks** in the browser and choose **Modular**. Each cabinet has panels on rails and jacks you can connect with cables. The track plays the patch, the song saves it and each edit creates one undo step.
 
-For a custom case see [Eurorack](EURORACK.md). For switch routing see [the Matrix Cabinet](MATRIX-CABINET.md). To trace a signal see [rack lamps](RACK-LAMPS.md).
+For a custom case see [Eurorack](EURORACK.md). For switch routing see [the Matrix Cabinet](MATRIX-CABINET.md). To trace a signal see [rack lamps](RACK-LAMPS.md). For the machines being built now see [the design note](RACK-MACHINES.md).
 
 ## Using one
 
