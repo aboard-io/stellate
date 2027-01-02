@@ -37,10 +37,10 @@ For a custom case see [Eurorack](EURORACK.md). For switch routing see [the Matri
 An instrument with its own panel occupies one module in the rack. It runs in a separate engine slot and uses no rack instructions. The sample comparison in `tests/rack-whole.test.mjs` checks that adding a neighboring module leaves its output unchanged. The four categories share the `S88Wholes` registry in `ui/os/core/rack-whole.js`.
 
 - a **model**: a MODEL whose unit is the machine (`walnut`, `quintet`, `orrery`, `silverfish`, `fieldcase`, `wavecube`,
-  and the six [monosynths](CLONES.md): `snapper`, `basement`, `cricket`, `tandem`, `taproot`, `triphammer`, and the [four complex voices](COMPLEX-VOICES.md));
+  and the seven [monosynths](CLONES.md): `snapper`, `basement`, `cricket`, `tandem`, `taproot`, `triphammer`, `telltale`, the poly synth `fever` ([rack machines](RACK-MACHINES.md)), and the [four complex voices](COMPLEX-VOICES.md));
 - a **patch**: a MODEL with `unit: 'rack'`, `whole: 'fm6'` and the patch in `inner`. A knob inside is named by its path,
   `fm6>op2.ph`. The drawn page's settings are in `sheet`.
-- a **track**: a MODEL whose unit is `track` (`boom`, `club`, `mayfly`, `sideboard`, `jacquard`, `glass`, `cascade`). It is a whole drum track of the engine, with its kit and its own beat,
+- a **track**: a MODEL whose unit is `track` (`boom`, `club`, `mayfly`, `sideboard`, `jacquard`, `glass`, `cascade`, `crate`). It is a whole drum track of the engine, with its kit and its own beat,
   lent to the rack (below).
 - a **lab**: a MODEL whose unit is an instrument that has a page of its own (`dronelab`, `fourthhand`, `eightyfive`), with the page's own state (below).
 
@@ -49,7 +49,7 @@ To register an instrument, add its rack file and an entry to `S88Wholes.ALL`. Su
 | Instrument | Jacks in, after PITCH and GATE | Out |
 | --- | --- | --- |
 | Field Case | the patch points of its own panel | its own |
-| Boom Machine, Club Machine, Mayfly, Sideboard, Jacquard, Looking Glass, Cascade | STRIKE, one for each drum. They have no PITCH and no GATE | OUT L, OUT R, and one for each drum |
+| Boom Machine, Club Machine, Mayfly, Sideboard, Jacquard, Looking Glass, Cascade, Milk Crate | STRIKE, one for each drum. They have no PITCH and no GATE | OUT L, OUT R, and one for each drum |
 | Walnut | CUTOFF, EMPHASIS, LEVEL, EXT IN | OUT, OSC 3 |
 | Quintet | CUTOFF, RESO, WHEEL, LEVEL | OUT L, OUT R, OSC B |
 | Chandelier | CUTOFF, EMPHASIS, WHEEL, LEVEL | OUT L, OUT R, OSC 3 |

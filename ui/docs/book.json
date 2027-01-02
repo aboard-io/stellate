@@ -12,7 +12,7 @@
    {"title": "Finishing", "chapters": ["reference", "exporting"]}
   ]},
   {"id": "modeler", "title": "Modeler", "about": "Build an instrument and play it.", "chapters": ["choosing-an-instrument", "instrument-panels", "sound", "filters", "envelopes", "modulation", "models", "model-recording", "synth-book", "cubes", "samples", "drum-kits", "chips"]},
-  {"id": "rack", "title": "Rack", "about": "Join modules with cables.", "chapters": ["racks", "walnut"]},
+  {"id": "rack", "title": "Rack", "about": "Join modules with cables.", "chapters": ["racks", "walnut", "semi-modulars", "fever", "switchback", "milk-crate"]},
   {"id": "voice", "title": "Voice", "about": "Type words, and get a singer or a speaker.", "chapters": ["singers", "voices"]},
   {"id": "spl", "title": "SPL", "about": "Music as code: the language, the command line, documents, tutorials and lessons.", "groups": [
    {"title": "Learning SPL", "chapters": ["spl", "repl", "one-line", "commands", "documents", "spl-cookbook"]},

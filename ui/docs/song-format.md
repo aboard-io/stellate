@@ -637,7 +637,7 @@ A patch is a sound: a declared `instrument`, a `sampler` map, or up to four oper
 | `panMode` | whole number, 0 to 3 | 0 | How the voices spread: 0 CENTER, 1 ALTERNATE, 2 RANDOM, 3 BY KEY |
 | `width` | number, 0 to 200 | 30 | How far the voices spread |
 | `bits` | whole number, 8 to 16 | 16 | The word length of the voice |
-| `rate` | whole number, 0 to 3 | 0 | The sample rate of the voice: 0 FULL, 1 32K, 2 22K, 3 11K |
+| `rate` | whole number, 0 to 4 | 0 | The sample rate of the voice: 0 FULL, 1 32K, 2 22K, 3 11K |
 | `law` | whole number, 0 to 1 | 0 | How the word is coded: 0 LINEAR, 1 COMPAND |
 | `crush` | number, 0 to 100 | 0 | Lowers the sample rate further |
 | `age` | number, 0 to 127 | 0 | The wear of the machine |

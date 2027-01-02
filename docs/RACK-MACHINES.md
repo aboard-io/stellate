@@ -2,7 +2,7 @@
 
 [Stellate](README.md) · [Racks](RACKS.md) · [The one-voice machines](CLONES.md) · [Displays](DISPLAYS.md)
 
-A design note, written before the building. Real names are here so that the study can be checked. They are in no name, panel or
+A design note, written before the building and mended after it. Real names are here so that the study can be checked. They are in no name, panel or
 text that people see. What each machine turned out to be goes in the manual and in the tables of `RACKS.md` and `CLONES.md`.
 
 ## The six
@@ -47,7 +47,7 @@ of pitch, gate, tie, accent and ratchet. Two things are its own:
 - *SPREAD* puts the recording in hand on the other row, a step of the song's scale a pad: four down, itself, three up. It takes its
   room once.
 
-**TRIVET.** TELLTALE leads. Its CLOCK runs the other two, its ECHO PITCH plays TAPROOT, and a ring of TAPROOT resets TRIPHAMMER.
+**TRIVET.** TELLTALE leads. Its CLOCK runs the other two, its ECHO PITCH plays TAPROOT, and its ROUND, once a telling, sends TRIPHAMMER back to its first blow.
 A second rack has TAPROOT lead, so that nothing is in four.
 
 ## MILK CRATE
@@ -202,16 +202,41 @@ sequencer whose timing comes from the notes themselves, which no other module he
 
 ## What it costs
 
-Estimates, from the nearest thing there is. To be replaced by measurements.
+Measured on 2 January 2027: a song of one track in the web engine, under node, on an M-series Mac with other work on it. Each figure has
+the engine's own idling in it, so a second one costs less than the first.
 
-| | Processor | Memory |
-| --- | --- | --- |
-| TELLTALE | as TAPROOT: about 1 % of a core | a few KB |
-| The anvil | eight two-pole rings: a tenth of the rest of TRIPHAMMER | none |
-| TAPROOT with RAIN up | four small filters more: half as much again | none |
-| MILK CRATE | eight sample voices, less than a modelled kit | 0.5 MB a crate |
-| FEVER | 12 voices, 9 saws, two oscillators: the dear one. To be under 12 % of a core with everything on | tables, 1 MB |
-| SWITCHBACK | measured: a voice may have 512 instructions, and the ten patches have 94 to 294. What is not cabled costs nothing | none |
+| Preset | Share of one core |
+| --- | --- |
+| TELLTALE | 4.9 % |
+| TRIPHAMMER | 3.6 % |
+| TAPROOT WILLOW, with RAIN up | 3.8 % |
+| TRIVET, all three | 7.1 % |
+| SWITCHBACK | 5.1 % |
+| PENNY ARCADE, the patch with the most panels at work | 5.4 % |
+| FEVER LONG ROAD, an arpeggio | 13.6 % |
+| FEVER SLOW THAW, held chords | 18.8 % |
+
+FEVER was to stay under 12 %, and a held chord does not. Its swarms are the cost: nine saws in two oscillators of every voice.
+A patch of SWITCHBACK has 94 to 294 of the 512 instructions that a voice may have; what is not cabled costs nothing. A crate is
+0.5 MB and FEVER's tables are 1 MB.
+
+## What the ears said
+
+One listener, a model, blind, in both orders of the files. Presets that it marked under 6 of 10 were made again, up to four times.
+
+- The first TRIPHAMMER ANVIL and GONG were marked 1. The blow was in the iron at ten times what it should have been, and clipped.
+  It is now scaled by how long the iron rings (`Struck`, `Monos.h`).
+- Presets that played one bar over and over were marked down for it, whatever their sound. Each now has a phrase of four bars.
+- Still under 6 in one order or both: TRIPHAMMER SPARK and COAL, FEVER BROWNOUT and FATHOM, TELLTALE PSALM, SWITCHBACK UNDERTOW and
+  GHOST TRAIN. They are drones, or rough on purpose, or wait for a person's ear.
+
+LAST RIDE (`ui/spl/songs/last-ride.spl`) is a song for all of them in one rack: 92 beats a minute, in A minor, seven tracks. Music 7.5 to 8 of 10 and the
+mix 6.5 to 7, by the same listener.
+
+## In the Room
+
+All of them stand there with their own faces. TRIVET is drawn as its three faces in one case, with its cords. SWITCHBACK's painted shapes
+are not drawn there yet: its panels are plain cream.
 
 ## The order
 

@@ -2,7 +2,7 @@
 
 [Stellate](README.md) · [the classics](CLASSICS.md) · [the cabinets](RACKS.md) · [the Synth Book](SYNTH-BOOK.md)
 
-Six monosynths and five drum machines, each with one idea of its circuit at the front, and a survey of the kinds of polyphonic synth that we have. The first round is
+Seven monosynths and six drum machines, each with one idea of its circuit at the front, and a survey of the kinds of polyphonic synth that we have. The first round is
 in [the classics](CLASSICS.md). No maker or model is named: an instrument is called what it is. The surveys that this rests on, with their sources, are in
 this file's history before 27 December 2026.
 
@@ -15,7 +15,8 @@ this file's history before 27 December 2026.
 | **CRICKET** | two counted oscillators | digital counters, a filter made of logic chips, a battery | rasp |
 | **TANDEM** | two oscillators, two keys at once | sync, and a filter in three makes | sync, and the two notes |
 | **TAPROOT** | two oscillators and four divided from them | dividers by 1 to 16 under each tone, and four more for the rhythm | chords that grow downward |
-| **TRIPHAMMER** | two oscillators, FM, noise, eight steps | one voice struck by a row of steps, each with a pitch and a force | struck metal |
+| **TRIPHAMMER** | two oscillators, FM, noise, eight steps, an anvil | one voice struck by a row of steps, each with a pitch and a force; eight tones of iron that ring on | struck metal |
+| **TELLTALE** | one oscillator, its sub and 32 steps | a tune that is told again a little differently each time, in the song's scale | riffs that wander |
 
 Kinds that were looked at and are not here: a small one-oscillator synth with cords (WALNUT and the cabinets are near), a bass on pedals (the same),
 and two oscillators that slide from shape to shape.

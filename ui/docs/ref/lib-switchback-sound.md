@@ -26,8 +26,8 @@ Table: Functions of switchback-sound
 | [`slopefilter`](#slopefilter) | One filter with two edges. |
 | [`tenbands`](#tenbands) | Ten narrow bands that stay where they are whatever is played, a little under an octave apart so that no key is favored. |
 | [`bands`](#bands) | Sets the ten sliders of TEN BANDS from a list. |
-| [`phase`](#phase) | A slow wave and the same wave a quarter of a turn behind it, SINE and QUARTER, at RATE; and what they are so good at moving, six turns of phase that carve notches in whatever is at IN. |
-| [`buckets`](#buckets) | A short line of buckets, each handing on what the last one gave it: TIME, up to 85 thousandths of a second, moved in octaves by TIME CV, and BACK, how much goes round again. |
+| [`phase`](#phase) | A slow wave and the same wave a quarter of a turn behind it, SINE and QUARTER, at RATE. |
+| [`buckets`](#buckets) | A short line of buckets, each handing on what the last one gave it. |
 | [`fourgates`](#fourgates) | Four gates, each with two ways to open it. |
 | [`pan`](#pan) | One sound put somewhere among four corners: ACROSS from left to right, DEEP from front to back, by knob or by voltage, as loud all the way. |
 | [`mixing`](#mixing) | Four sounds, a slider each, and out. |
@@ -141,7 +141,7 @@ say keys(m)
 shapers(r, name)
 ```
 
-Adds the module SWITCHBACK THREE. Three ways of rounding a wave off and then folding it in. SHAPE at nought lets it through nearly as it came, a little further on a saw or a triangle is a sine, and from there it turns over itself, once, twice, three times. Each has a voltage of its own. Patch one into the next. Jacks, 1 to 3: IN, CV. Out: OUT. Knobs: SHAPE.
+Adds the module SWITCHBACK THREE. Three ways of rounding a wave off and then folding it in. SHAPE at nought lets it through nearly as it came. A little further on a saw or a triangle is a sine, and from there it turns over itself, once, twice, three times. Each has a voltage of its own. Patch one into the next. Jacks, 1 to 3: IN, CV. Out: OUT. Knobs: SHAPE.
 
 Table: Parameters of shapers
 
@@ -241,7 +241,7 @@ say keys(m)
 balance(r, name)
 ```
 
-Adds the module SWITCHBACK BALAN. A ring modulator that begins with no ring. With BALANCE down IN comes through as it is; half way up it is there and so is its product with CARRIER; all the way up only the product is left. By voltage too, so one note can begin as a string and end as a bell. Jacks: IN, CARRIER, CV. Out: OUT. Knobs: BALANCE.
+Adds the module SWITCHBACK BALAN. A ring modulator that begins with no ring. With BALANCE down IN comes through as it is. Half way up it is there and so is its product with CARRIER, and all the way up only the product is left. By voltage too, so one note can begin as a string and end as a bell. Jacks: IN, CARRIER, CV. Out: OUT. Knobs: BALANCE.
 
 Table: Parameters of balance
 
@@ -285,7 +285,7 @@ say keys(m)
 qfilter(r, name)
 ```
 
-Adds the module SWITCHBACK Q FIL. The filter that can be struck. FREQ in Hz, moved in octaves by FREQ CV (the KEYS' NOTE makes it follow them, in tune when FREQ is middle C), and Q, by voltage too, from open to ringing. A pulse into PING is a knock on it: with Q high and nothing in IN it is a drum. Four ways out at once. Jacks: IN, FREQ CV, Q CV, PING. Out: LOW, BAND, HIGH, NOTCH. Knobs: FREQ, Q.
+Adds the module SWITCHBACK Q FIL. The filter that can be struck. FREQ is in Hz, moved in octaves by FREQ CV: the KEYS' NOTE makes it follow them, in tune when FREQ is middle C. Q goes from open to ringing, by voltage too. A pulse into PING is a knock on it: with Q high and nothing in IN it is a drum. Four ways out at once. Jacks: IN, FREQ CV, Q CV, PING. Out: LOW, BAND, HIGH, NOTCH. Knobs: FREQ, Q.
 
 Table: Parameters of qfilter
 
@@ -464,7 +464,7 @@ See also: [`tenbands`](lib-switchback-sound.md#tenbands).
 phase(r, name)
 ```
 
-Adds the module SWITCHBACK PHASE. A slow wave and the same wave a quarter of a turn behind it, SINE and QUARTER, at RATE; and what they are so good at moving, six turns of phase that carve notches in whatever is at IN. SWEEP is how far the wave moves them, CENTER where they stand, BACK how much goes round again. Patch QUARTER into a second one and the two sides chase each other. Jacks: IN, RATE CV, SWEEP CV. Out: OUT, SINE, QUARTER. Knobs: RATE, CENTER, SWEEP, BACK.
+Adds the module SWITCHBACK PHASE. A slow wave and the same wave a quarter of a turn behind it, SINE and QUARTER, at RATE. They move six turns of phase, which carve notches in whatever is at IN. SWEEP is how far the wave moves them, CENTER where they stand, BACK how much goes round again. Patch QUARTER into a second one and the two sides chase each other. Jacks: IN, RATE CV, SWEEP CV. Out: OUT, SINE, QUARTER. Knobs: RATE, CENTER, SWEEP, BACK.
 
 Table: Parameters of phase
 
@@ -513,7 +513,7 @@ say keys(m)
 buckets(r, name)
 ```
 
-Adds the module SWITCHBACK BUCKE. A short line of buckets, each handing on what the last one gave it: TIME, up to 85 thousandths of a second, moved in octaves by TIME CV, and BACK, how much goes round again. Short and it is a comb or a plucked string, long and it is a slap. LATE is the line alone, MIXED it and the sound that went in. One to a rack (a second halves them both). Jacks: IN, TIME CV, BACK CV. Out: LATE, MIXED. Knobs: TIME, BACK, TONE.
+Adds the module SWITCHBACK BUCKE. A short line of buckets, each handing on what the last one gave it. TIME is up to 85 thousandths of a second, moved in octaves by TIME CV. BACK is how much goes round again. Short and it is a comb or a plucked string, long and it is a slap. LATE is the line alone, MIXED it and the sound that went in. One to a rack (a second halves them both). Jacks: IN, TIME CV, BACK CV. Out: LATE, MIXED. Knobs: TIME, BACK, TONE.
 
 Table: Parameters of buckets
 

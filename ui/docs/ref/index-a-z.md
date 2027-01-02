@@ -26,6 +26,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A control is a map](../panels.md#a-control-is-a-map), Panels and controls
 - [A control that does nothing](../troubleshooting.md#a-control-that-does-nothing), Troubleshooting
 - [A cube of patches](../models.md#a-cube-of-patches), Models of instruments
+- [A divider](../switchback.md#a-divider), Switchback
 - [A drum beat from rows](../spl-cookbook.md#a-drum-beat-from-rows), Recipes
 - [A drum that plays a melody](../drum-kits.md#a-drum-that-plays-a-melody), Drum kits
 - [A Euclidean rhythm](../spl-cookbook.md#a-euclidean-rhythm), Recipes
@@ -35,6 +36,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A first song](../spl.md#a-first-song), SPL, a tour
 - [A fugue from two bars](../counterpoint.md#a-fugue-from-two-bars), Counterpoint
 - [A function that calls itself](../spl.md#a-function-that-calls-itself), SPL, a tour
+- [A lag](../switchback.md#a-lag), Switchback
 - [A larger function](../libraries.md#a-larger-function), Writing a library
 - [A list of what a song holds](../spl-cookbook.md#a-list-of-what-a-song-holds), Recipes
 - [A loop that copies itself](../aging.md#a-loop-that-copies-itself), Aging and loss
@@ -64,6 +66,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A setting or a knob](ref-keys.md#a-setting-or-a-knob), Keyboard shortcuts
 - [A shape on the beat](../spl-cookbook.md#a-shape-on-the-beat), Recipes
 - [A singer](../grand-tour.md#a-singer), The grand tour
+- [A slow oscillator](../switchback.md#a-slow-oscillator), Switchback
 - [A song in one line](../one-line.md)
 - [A song that is missing](../troubleshooting.md#a-song-that-is-missing), Troubleshooting
 - [A song to listen with](../effects.md#a-song-to-listen-with), The effect block
@@ -120,8 +123,10 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Aim a moving camera](../room.md#aim-a-moving-camera), Machines in the Room
 - [AMP](ref-destinations.md#amp), Modulation destinations
 - [An acid line](../acid.md)
+- [An audio oscillator](../switchback.md#an-audio-oscillator), Switchback
 - [An echo made of notes](../spl-cookbook.md#an-echo-made-of-notes), Recipes
 - [An effect of your own](../grand-tour.md#an-effect-of-your-own), The grand tour
+- [An envelope](../switchback.md#an-envelope), Switchback
 - [An envelope on the filter](../modulation.md#an-envelope-on-the-filter), Modulation
 - [An expression as a statement](../spl-statements.md#an-expression-as-a-statement), Statements
 - [An expression with a control](../spl-expressions.md#an-expression-with-a-control), Expressions
@@ -418,6 +423,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Fail](../spl-statements.md#fail), Statements
 - [Feedback](../studios.md#feedback), Studios and rooms
 - [Feedback around a faster block](../effects.md#feedback-around-a-faster-block), The effect block
+- [Fever](../fever.md)
 - [Fewer bits and samples](../aging.md#fewer-bits-and-samples), Aging and loss
 - [Fields](../making-changes.md#fields), Making changes
 - [Film and tape](../video.md#film-and-tape), Video
@@ -698,9 +704,14 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Making a genre of your own](../genres.md#making-a-genre-of-your-own), Genres and the composer
 - [Making a picture follow a track](../video.md#making-a-picture-follow-a-track), Video
 - [Making a remix](../live.md#making-a-remix), Playing live
+- [Making a route](../fever.md#making-a-route), Fever
 - [Making a song from a genre](../library.md#making-a-song-from-a-genre), The Library
 - [Making a song smaller](../memory.md#making-a-song-smaller), Memory and the budget
 - [Making a song with no page](../access.md#making-a-song-with-no-page), Using STELLATE by keyboard
+- [Making a sound](../fever.md#making-a-sound), Fever
+- [Making a sound](../milk-crate.md#making-a-sound), Milk Crate
+- [Making a sound](../semi-modulars.md#making-a-sound), Telltale, Taproot and Triphammer
+- [Making a sound](../switchback.md#making-a-sound), Switchback
 - [Making a sound](../walnut.md#making-a-sound), Walnut
 - [Making a SUB](../notes.md#making-a-sub), Notes and the note editor
 - [Making a tuning of your own](../tunings.md#making-a-tuning-of-your-own), Tunings and scales
@@ -737,6 +748,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [MIDI](../midi.md)
 - [MIDI setup](../midi-setup.md)
 - [MIDI that is not seen](../troubleshooting.md#midi-that-is-not-seen), Troubleshooting
+- [Milk Crate](../milk-crate.md)
 - [Mistakes](../spl.md#mistakes), SPL, a tour
 - [Mix](ref-repl.md#mix), REPL commands
 - [Mixer](ref-controls.md#mixer), Controls
@@ -879,6 +891,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Parameters](../spl-functions.md#parameters), Functions
 - [Pass the crossing](../night-train.md#pass-the-crossing), Night train
 - [Patch](../song-format.md#patch), The song format
+- [Patching a slope](../switchback.md#patching-a-slope), Switchback
 - [Path](../song-format.md#path), The song format
 - [Path commands](cmd-paths.md)
 - [Paths](../spl-games.md#paths), The game block
@@ -919,6 +932,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Playing a chord with one voice](../chips.md#playing-a-chord-with-one-voice), Chip sounds and the music driver
 - [Playing a studio from a track](../studios.md#playing-a-studio-from-a-track), Studios and rooms
 - [Playing a synth or a rack on a track](../racks.md#playing-a-synth-or-a-rack-on-a-track), Modular racks
+- [Playing an arpeggio](../fever.md#playing-an-arpeggio), Fever
 - [Playing and stopping notes](../song-format.md#playing-and-stopping-notes), The song format
 - [Playing four chords](../chords.md#playing-four-chords), Chords and voices
 - [Playing four operators as layers](../sound.md#playing-four-operators-as-layers), The sound of a track
@@ -926,6 +940,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Playing from the keys](ref-keys.md#playing-from-the-keys), Keyboard shortcuts
 - [Playing live](../live.md)
 - [Playing one instrument from several tracks](../mixing.md#playing-one-instrument-from-several-tracks), Mixing
+- [Playing one recording on eight pads](../milk-crate.md#playing-one-recording-on-eight-pads), Milk Crate
 - [Playing the examples](../about-manual.md#playing-the-examples), About this manual
 - [Playing tracks through a bus](../mixing.md#playing-tracks-through-a-bus), Mixing
 - [Playing tracks through a bus](../tracks.md#playing-tracks-through-a-bus), Tracks
@@ -942,7 +957,11 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Preset folders](../modlab.md#preset-folders), Modlab
 - [Preset folders](../pitchlab.md#preset-folders), Pitchlab
 - [Preset folders](../verblab.md#preset-folders), Verblab
+- [Presets](../fever.md#presets), Fever
+- [Presets](../milk-crate.md#presets), Milk Crate
 - [Presets](../racks.md#presets), Modular racks
+- [Presets](../semi-modulars.md#presets), Telltale, Taproot and Triphammer
+- [Presets](../switchback.md#presets), Switchback
 - [Processing for effects](../memory.md#processing-for-effects), Memory and the budget
 - [Programs as SPL](../transforms.md#programs-as-spl), Transformation toolkit
 - [Programs inside a song](../spl.md#programs-inside-a-song), SPL, a tour
@@ -1070,7 +1089,11 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Setting limits on a song](../memory.md#setting-limits-on-a-song), Memory and the budget
 - [Setting the meter and swing](../rhythm.md#setting-the-meter-and-swing), Rhythm from numbers
 - [Setting up](../setting-up.md)
+- [Settings](../fever.md#settings), Fever
+- [Settings](../milk-crate.md#settings), Milk Crate
 - [Settings](../one-line.md#settings), A song in one line
+- [Settings](../semi-modulars.md#settings), Telltale, Taproot and Triphammer
+- [Settings](../switchback.md#settings), Switchback
 - [Settings](../walnut.md#settings), Walnut
 - [Shape the attack of a grand piano](../instrument-panels.md#shape-the-attack-of-a-grand-piano), Instrument panels
 - [SHAPER](ref-operators.md#shaper), Operators
@@ -1166,6 +1189,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Sub](../song-format.md#sub), The song format
 - [Sung note commands](cmd-sung.md)
 - [Swing](../spl-cookbook.md#swing), Recipes
+- [Switchback](../switchback.md)
 - [Syntax](../spl-tests.md#syntax), Tests
 - [Synth Book](../synth-book.md)
 
@@ -1180,7 +1204,11 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Taking scores apart](../scores.md)
 - [Tape](../aging.md#tape), Aging and loss
 - [Tape Table](../studios.md#tape-table), Studios and rooms
+- [Taproot and the four rings](../semi-modulars.md#taproot-and-the-four-rings), Telltale, Taproot and Triphammer
 - [Teach a knob](../midi-setup.md#teach-a-knob), MIDI setup
+- [Telltale and the written tune](../semi-modulars.md#telltale-and-the-written-tune), Telltale, Taproot and Triphammer
+- [Telltale, Taproot and Triphammer](../semi-modulars.md)
+- [Temperature](../fever.md#temperature), Fever
 - [Tempo and seconds](../spl-time.md#tempo-and-seconds), Time in a script
 - [Tempo point](../song-format.md#tempo-point), The song format
 - [Testing a library](../libraries.md#testing-a-library), Writing a library
@@ -1208,6 +1236,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The changes library](lib-changes.md)
 - [The chord editor](ref-controls.md#the-chord-editor), Controls
 - [The classics library](lib-classics.md)
+- [The clock jacks](../semi-modulars.md#the-clock-jacks), Telltale, Taproot and Triphammer
 - [The clock shop](../clocks.md)
 - [The command line](../repl.md)
 - [The complex library](lib-complex.md)
@@ -1341,6 +1370,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The notebook](../synth-book.md#the-notebook), Synth Book
 - [The notes library](lib-notes.md)
 - [The operators and the algorithms](../sound.md#the-operators-and-the-algorithms), The sound of a track
+- [The oscillators](../fever.md#the-oscillators), Fever
 - [The other labs in a script](../studios.md#the-other-labs-in-a-script), Studios and rooms
 - [The palettes library](lib-palettes.md)
 - [The panels library](lib-panels.md)
@@ -1368,6 +1398,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The Remix room](ref-controls.md#the-remix-room), Controls
 - [The rest of a page](../synth-book.md#the-rest-of-a-page), Synth Book
 - [The rhythm library](lib-rhythm.md)
+- [The ride](../switchback.md#the-ride), Switchback
 - [The river-form library](lib-river-form.md)
 - [The Room](../studios.md#the-room), Studios and rooms
 - [The room library](lib-room.md)
@@ -1403,6 +1434,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The songs library](lib-songs.md)
 - [The sound of a track](../sound.md)
 - [The sound of one pad in a script](../drum-kits.md#the-sound-of-one-pad-in-a-script), Drum kits
+- [The sound of the outputs](../milk-crate.md#the-sound-of-the-outputs), Milk Crate
 - [The specification](../engineering.md#the-specification), Engineering notes
 - [The stages of a run](../spl-evaluation.md#the-stages-of-a-run), How a script runs
 - [The start, the direction and the pitch](../samples.md#the-start-the-direction-and-the-pitch), Samples
@@ -1411,9 +1443,13 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The sticky library](lib-sticky.md)
 - [The studio library](lib-studio.md)
 - [The studios library](lib-studios.md)
+- [The switchback library](lib-switchback.md)
+- [The switchback-control library](lib-switchback-control.md)
+- [The switchback-sound library](lib-switchback-sound.md)
 - [The tab Sound](../sound.md#the-tab-sound), The sound of a track
 - [The tab Sound of a drum track](../drum-kits.md#the-tab-sound-of-a-drum-track), Drum kits
 - [The tempo menu](ref-controls.md#the-tempo-menu), Controls
+- [The ten seconds](../milk-crate.md#the-ten-seconds), Milk Crate
 - [The theory library](lib-theory.md)
 - [The theory-tables library](lib-theory-tables.md)
 - [The tools](../notes.md#the-tools), Notes and the note editor
@@ -1423,6 +1459,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The tune library](lib-tune.md)
 - [The Tuning room](../tunings.md#the-tuning-room), Tunings and scales
 - [The Tuning room](ref-controls.md#the-tuning-room), Controls
+- [The two filters](../fever.md#the-two-filters), Fever
 - [The types](../spl-types.md#the-types), Types and values
 - [The units](../models.md#the-units), Models of instruments
 - [The universal-gm library](lib-universal-gm.md)
@@ -1452,6 +1489,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Time in a script](../spl-time.md)
 - [Titles](../spl-pictures.md#titles), Picture programs
 - [Tools](../spl-tools.md)
+- [Touch](../switchback.md#touch), Switchback
 - [Track](../song-format.md#track), The song format
 - [Track sound](../song-format.md#track-sound), The song format
 - [Track, bus and zone commands](cmd-track.md)
@@ -1466,6 +1504,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Transformation toolkit](../transforms.md)
 - [Transition](../song-format.md#transition), The song format
 - [Transport and performance commands](cmd-transport.md)
+- [Triphammer and the two wheels](../semi-modulars.md#triphammer-and-the-two-wheels), Telltale, Taproot and Triphammer
 - [trombone](ref-articulations.md#trombone), Articulations
 - [Troubleshooting](../troubleshooting.md)
 - [Truth](../spl-types.md#truth), Types and values

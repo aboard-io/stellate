@@ -7,6 +7,21 @@
   "modulation"
  ],
  "functions": {
+  "stood": {
+   "about": "Puts one of the instruments in a rack without playing it yet. A case of several instruments adds each of them, then puts the rack on the track once.",
+   "params": {
+    "kind": "(string) The model: \"silverfish\", \"walnut\", \"quintet\" or \"fieldcase\"",
+    "title": "(string) The name on the faceplate",
+    "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`",
+    "rides": "(list of strings) Up to 12 settings that lanes, LFOs and MIDI knobs can move, in order"
+   },
+   "example": "use \"classics\"\ntrack.select track=2\nlet r = rack(\"PLAIN\")\nlet c = stood(r, \"silverfish\", \"SILVERFISH\", {cutoff: 700}, [\"cutoff\"])\nplay(r, 1500)\nsay c.m.name",
+   "returns": "(map) `r`, the rack, and `m`, the module",
+   "see": [
+    "classics:classic",
+    "racks:play"
+   ]
+  },
   "classic": {
    "about": "Makes one of the instruments alone in a rack. The four functions here with its name are made with it.",
    "params": {

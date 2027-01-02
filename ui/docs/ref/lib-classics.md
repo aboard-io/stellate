@@ -17,6 +17,7 @@ Table: Functions of classics
 
 | Function | What it does |
 | --- | --- |
+| [`stood`](#stood) | Puts one of the instruments in a rack without playing it yet. |
 | [`classic`](#classic) | Makes one of the instruments alone in a rack. |
 | [`keys_play`](#keys-play) | Sets how the keys of the selected track play. |
 | [`silverfish`](#silverfish) | Makes SILVERFISH, a bass machine of one oscillator and one filter. |
@@ -42,6 +43,41 @@ Table: Functions of classics
 | [`machine_builder`](#machine-builder) | Makes the whole Machine Builder in a rack. |
 | [`sextant`](#sextant) | Adds six operators per key, each able to bend another. |
 | [`eighty_five`](#eighty-five) | Makes the whole STELLATE 85 in a rack. |
+
+## stood
+
+```text
+stood(r, kind, title, at, rides)
+```
+
+Puts one of the instruments in a rack without playing it yet. A case of several instruments adds each of them, then puts the rack on the track once.
+
+Table: Parameters of stood
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `kind` | string | The model: "silverfish", "walnut", "quintet" or "fieldcase". |
+| `title` | string | The name on the faceplate. |
+| `at` | map | The settings to start from, by name, such as `{cutoff: 400}`. |
+| `rides` | list of strings | Up to 12 settings that lanes, LFOs and MIDI knobs can move, in order. |
+
+Returns: (map) `r`, the rack, and `m`, the module.
+
+```spl alone
+use "classics"
+track.select track=2
+let r = rack("PLAIN")
+let c = stood(r, "silverfish", "SILVERFISH", {cutoff: 700}, ["cutoff"])
+play(r, 1500)
+say c.m.name
+```
+
+```result
+SILVERFISH
+```
+
+See also: [`classic`](lib-classics.md#classic), [`play`](lib-racks.md#play).
 
 ## classic
 

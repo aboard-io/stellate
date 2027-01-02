@@ -129,7 +129,7 @@
    "params": {
     "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`. The names are in the table, without `i_`. `story` makes this map from a line of steps"
    },
-   "example": "use \"monos\"\ntrack.select track=2\ntelltale(rack(\"LINE\"), story(\"0! . 0 12 0~ 0 . 7\", {retell: 0.28}))\nnote.add pitch=48 step=0 length=16",
+   "example": "use \"monos\"\ntrack.select track=2\ntelltale(rack(\"LINE\"), story(\"0! . 0 12 0~ 0 . 7\", {retell: 0.28}))\nnote.add notes=[{s: 0, n: 48, l: 16, v: 100}]",
    "returns": "(map) `r`, the rack, and `m`, the module",
    "see": [
     "monos:story",
@@ -159,7 +159,7 @@
     "grown": "(map) The settings of TAPROOT",
     "struck": "(map) The settings of TRIPHAMMER"
    },
-   "example": "use \"monos\"\ntrack.select track=2\nlet c = trivet(rack(\"TRIVET\"), story(\"0 3 7 10\", {}), {}, {})\npatch(c.h, \"struck\", c.t, \"clock_in\")\nnote.add pitch=48 step=0 length=16",
+   "example": "use \"monos\"\ntrack.select track=2\nlet c = trivet(rack(\"TRIVET\"), story(\"0 3 7 10\", {}), {}, {})\npatch(c.h, \"struck\", c.t, \"clock_in\")\nnote.add notes=[{s: 0, n: 48, l: 16, v: 100}]",
    "returns": "(map) The three instruments: `t`, TELLTALE, `r`, TAPROOT, and `h`, TRIPHAMMER",
    "see": [
     "monos:patch"
