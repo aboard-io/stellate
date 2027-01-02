@@ -2226,6 +2226,9 @@ tree-draw-a-frame = Draw a frame
 # Track > Clip > Lane
 tree-draw-a-lane = Draw a lane
 
+# Studios > Playground > Players
+tree-draw-a-mix-loop = Draw a mix loop
+
 # Track > Clip > Notes
 tree-draw-a-new-line = Draw a new line
 
@@ -8259,9 +8262,6 @@ tree-ota-24 = Ota 24
 # Choice for tracks.#.role
 tree-other = Other
 
-# Studios > Playground > Record
-tree-other-sounds = Other sounds
-
 # Choice for Guitar model
 tree-oud = Oud
 
@@ -9708,6 +9708,9 @@ tree-ramps-and-stutter = Ramps and stutter
 # Choice for From
 tree-random = Random
 
+# Studios > Playground > Record
+tree-random-instruments = Random instruments
+
 # Track > Clip > Lane > Shape
 tree-randomize = Randomize
 
@@ -10472,6 +10475,9 @@ tree-select-notes = Select notes
 
 # Track > Audio clip > Recording > Choose
 tree-select-nothing = Select nothing
+
+# Studios > Playground > Players
+tree-select-players = Select players
 
 # Track
 tree-select-track = Select track

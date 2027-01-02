@@ -152,7 +152,7 @@ Run `node tools/rehearse.mjs genre-navigation` to try five edits in memory, chec
 
 ### Playground
 
-Open **Studios → Playground** or choose **Playground** in Genre Studio. Select a musician and search for a genre, tradition or scale. You can also drag the musician onto a dot. **By role**, **Tonality** and **Traditions** redraw the same catalogue around different musical relationships. Changing the view leaves the song alone.
+Open **Studios → Playground** or choose **Playground** in Genre Studio. Search for a genre, tradition or scale. Your first pick changes the whole band, including Production. Click one player to change just that part. Shift-click to add or remove players, or use **Select several** on a touchscreen. **Everyone** clears the selection. **Random instruments** changes the selected sounds while keeping their notes and the current mix. You can also drag the musician onto a dot. **By role**, **Tonality** and **Traditions** redraw the same catalogue around different musical relationships. Changing the view leaves the song alone.
 
 Drag a musician between dots to hear a blend of its two nearest genres. To compare any two genres, choose the first one, select **Blend with…** and pick the second. Start at **50/50**, then drag the marker along the line or adjust the percentage. Pull off the line to explore other pairs. Each sweep takes one **Undo move**. The beat continues while the next bar picks up the latest position.
 
@@ -162,11 +162,17 @@ Playground uses the producer’s Smart Mix role targets to balance the players a
 
 For a whole-band blend the later genre has more say over production. Its relative weight grows by one per twenty years, up to five times the older genre’s weight. A 50/50 blend of Minuet and Lo-Fi puts 83% of the desk on Lo-Fi in either direction. The player percentages stay at 50%. To override that choice, move Production directly, then pin it. In the Production view, search for `vinyl` to find genres that call for a record surface. These use one stylus on the complete mix, including reverb and delay. The map exposes the year, processors, tape and glue on the Production placement.
 
-Try **Drums** and **Bass** on “drum and bass”, **Melody** on “Arabic pop” → **Shaabi**, and **Voice** on **Beirut Tarab**. **Link** or **Lasso** moves several players together. **Pin** holds one in place even when you choose **Move everyone**. **Double** adds a second player you can move independently. **Draw path** visits one stop per bar.
+Try **Drums** and **Bass** on “drum and bass”, **Melody** on “Arabic pop” → **Shaabi**, and **Voice** on **Beirut Tarab**. **Lasso** selects the players inside the loop. **Pin** holds a player in place even when you choose **Everyone**. **Double** adds a second player you can move independently. **Draw path** visits one stop per bar.
 
 The [genre field](../ui/os/app/playground.js) takes complete phrases from Stellate’s composer. The drummer sets the tempo. The melody supplies the mode and tuning. Other pitched parts adapt to it. Voice uses a soprano on “ah” and borrows a melodic contour when there is no sung line. Production supplies sends and effects. Players share a tempo and retain their own bar lengths.
 
-Choose **Record**, make changes and choose **Finish**. Moves within a bar resolve together at the next bar. **Hear recording** follows the players through the take. **Open in Arrange** turns it into editable patterns and sections in one undoable step. The take stays in memory until you leave the field or record again. The ordinary loop recording limit is 64 bars, subject to the song’s track, sound and bus limits. **Sound mixer** opens the earlier gesture instrument for playing notes, level and pan.
+Choose **Record**, make changes and choose **Finish**. Moves within a bar resolve together at the next bar. **Hear recording** follows the players through the take. **Open in Arrange** turns it into editable patterns and sections in one undoable step. The take stays in memory until you leave the field or record again. The ordinary loop recording limit is 64 bars, subject to the song’s track, sound and bus limits.
+
+**Sound mixer** sits beside the genre map. Draw from an instrument to set its path. Left and right pan the sound, up makes it louder. Each dot marks one transport measure, including the last leg back to the start. Release to cue the loop. Each instrument can have its own length. The arrow keys draw a short out-and-back loop. **Clear loop** restores the producer’s balance. Recording keeps the phase of each loop as editable pan and level automation.
+
+Choose **Connect**, then the leader and the player who should listen. You can also drop one player on another. The answering player can make room, follow the melody or fill rhythmic gaps. The mixer names the relationship. Open **Ensemble** to change it or adjust its strength. **Disconnect** restores their independent parts.
+
+The map exposes the selection as `selection` and applies it through `pick`, `blend-picked` and `again`. Send `motion-1` a `points` array of 2–16 normalized positions, for example `[{"x":-0.5,"y":0},{"x":0.5,"y":-0.3}]`, or `[]` to clear. The `ensemble` placement accepts the leader and partner indices with `mode` set to `auto` or a particular musical relationship. The earlier six-sound instrument remains available to scripts through `playground.open mixer=true`.
 
 Run `node tools/rehearse.mjs playground` for both instruments. To save the 32-bar rehearsal as `build/Across-the-Field.s88`, run `node tools/compose/rehearse-field.mjs --song`.
 

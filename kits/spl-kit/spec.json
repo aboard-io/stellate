@@ -8145,6 +8145,10 @@
     ],
     "playground.keep": [],
     "playground.listen": [],
+    "playground.motion": [
+      "player",
+      "points"
+    ],
     "playground.mute": [
       "player",
       "on"
@@ -8173,6 +8177,9 @@
       "from",
       "to",
       "amount"
+    ],
+    "playground.select": [
+      "who"
     ],
     "playground.stop": [],
     "playground.translate": [

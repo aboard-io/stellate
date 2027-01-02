@@ -1,5 +1,5 @@
-// STELLATE 88 core: Playground's mixer: six communities of genres, pulled toward the middle and played by hand. It draws nothing
-// (ui/playground.js does), and its commands are in ui/os/app/playground.js. The song clock owns all timing.
+// STELLATE 88 core: Legacy six-community instrument for playground.open mixer=true scripts.
+// The visible Sound Mixer now reads the genre field directly in ui/playground.js.
 (function(/** @type {Window & typeof globalThis} */ W){
 'use strict';
 const {S88:M,S88App:A,S88C:C}=W,msg=W.S88L10n.t;
