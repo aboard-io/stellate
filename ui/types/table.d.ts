@@ -2347,7 +2347,7 @@ interface S88AppApi {
   standKinds(): Array<{ value: string; label: string }>;
   /** the kind that is most like what a track plays */ standLike(t: number): string;
   maxTracks(): number;
-  inserts(tr: Track): Array<Insert | null | undefined>;
+  inserts(tr: Track): Insert[];
   selectTrack(t: number): void;
   playing(): boolean;
   roomUi?: {
