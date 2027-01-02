@@ -29,6 +29,10 @@ plugin-pad-accent = For an accent, press near the top or hold Shift
 plugin-presets = Presets
 plugin-preset-before = The preset before
 plugin-preset-next = The next preset
+# A machine in the Clockwork plug-in that there is no 3D picture of. Its sound and controls are there.
+plugin-not-drawn = This machine has no 3D picture yet.
+# The program that the plug-in is open in gives its window no 3D drawing (WebGL).
+plugin-no-3d = This window cannot draw in 3D. The sound and the controls work.
 plugin-loud = How loud it is
 # The keys of a piano keyboard.
 plugin-keys = Keys

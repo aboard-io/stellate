@@ -37,6 +37,25 @@ const rack = (/** @type {PageEntry} */ e) => ({ css: [...PARTS.css, 'rack-studio
     ...PARTS.js, 'kit/picker.js', 'kit/rack-signals.js', 'kit/rack-looks.js', 'kit/lamp-places.js', 'kit/rack-faces.js', 'kit/rack-dress.js', 'kit/hundred-panel.js', 'kit/rack-adapters.js', 'kit/keep.js', 'kit/classic-drums.js', ...(e.id === 'hundred' ? [] : ['kit/classics/' + e.id.replace('-', '') + '.js']), 'kit/rack-lamps.js', 'kit/rack.js', 'kit/zoom.js', 'kit/rack-panel.js', 'rack-whole.js', 'rack-matrix.js', 'rack-case.js', 'rack-cube.js', 'rack-studio.js', '@rack.js'],
   data: () => { const d = JSON.parse(read('spl/racks.json')); return { 'spl/racks.json': JSON.stringify({ ...d, racks: d.racks.filter((/** @type {{id:string}} */ r) => e.racks.includes(r.id) || r.id.startsWith(e.rackPrefix)), modules: [], libs: {} }) }; }, files: parts(e.id) });
 /** @typedef {PluginEntry & {racks:string[],rackPrefix:string}} PageEntry */
+// The machine on its table, in the Room's own 3D (ui/room-parts.js has the whole list): what draws a room with no tape in it, and the
+// things that the presets stand there. A preset with another thing stops the build and says which.
+const STOOD = ['cam', 'comb', 'flywheel', 'foot', 'geneva', 'gong', 'kick', 'mainspring', 'mallets', 'marbles', 'marimba', 'mirror', 'pegwheel', 'pendulum', 'quills', 'snare', 'sticks', 'vibraphone'];
+const BANKS = ['samples.json', 'samples.wav', 'tables.json', 'tables.wav', ...['soprano', 'mezzo-soprano', 'contralto', 'tenor', 'baritone', 'bass'].map(name => 'cards/singer-' + name + '.bin')];
+const clockwork = () => ({ files: BANKS, css: ['@clockwork.css'], js: ['os/core/tape-path.js', 'os/core/tape-heads.js', 'table/solid.js', 'table/things.js', 'os/core/tabletop.js',
+  'room/camera-safe.js', 'tape-studio.js', 'tape-stuffs.js', 'tape-materials.js', 'tape-batch.js', 'tape-room.js', 'kit/lettering.js', 'table/throw.js', 'table/play-map.js', 'table/stand.js', 'table/throw-hand.js',
+  'room/optics-kit.js', 'room/optics.js', 'table/works.js', ...STOOD.map(id => 'table/things/' + id + '/look.js'), '@clockwork.js'] });
+/** @param {string} id @param {string} bank */
+function stood(id, bank) {
+  for (const line of bank.trim().split('\n')) for (const x of JSON.parse(line).song.tracks.flatMap((/** @type {{inserts:{tabletop?:string}[]}} */ t) => t.inserts || []))
+    for (const {kind} of x?.tabletop ? JSON.parse(x.tabletop).things : []) if (!STOOD.includes(kind)) throw Error(id + ': its page has no picture of ' + kind);
+}
+/** the catalogue of things with these alone, and no tables to start from @param {string} text */
+function thingsOf(text) {
+  const lines = text.split('\n'), from = lines.findIndex(l => l.startsWith('root.S88TableThings')), end = lines.findIndex((l, i) => i > from && l.startsWith(']')), start = lines.findIndex(l => l.startsWith('root.S88TableStarts')), last = lines.findIndex((l, i) => i > start && l.startsWith(']'));
+  const kept = lines.slice(from + 1, end).filter(l => STOOD.includes(/^ *\{"id":"([^"]+)"/.exec(l)?.[1] || ''));
+  if (from < 0 || start < end || last < 0 || kept.length !== STOOD.length) throw Error('ui/table/things.js is written another way');
+  return [...lines.slice(0, from + 1), ...kept, ...lines.slice(end, start + 1), ...lines.slice(last)].join('\n');
+}
 /** @type {Record<PluginEntry['kind'],(entry:PageEntry)=>{css:string[],js:string[],after?:string[],files?:string[],data?:()=>object}>} */
 const PAGES = {
   effect: e => {
@@ -59,7 +78,7 @@ const PAGES = {
       'drone-tubes.js', 'drone-desk.js', 'drone-machine.js', 'drone-lab.js', '@drone.js'],
     // (its voices read the wave cubes: without them each plays one plain wave, and none once its cube is turned)
     files: ['tables.json','tables.wav', ...parts('drone-lab')] }),
-  track: e => ({ files:['samples.json','samples.wav','tables.json','tables.wav',
+  track: e => e.id === 'clockwork' ? clockwork() : ({ files:['samples.json','samples.wav','tables.json','tables.wav',
     ...['soprano','mezzo-soprano','contralto','tenor','baritone','bass'].map(name=>'cards/singer-'+name+'.bin')], css: ['kit/model-pictures.css'], js: [...SONG, 'os/core/defs.js', 'kit/instrument-specs.js', 'kit/cube.js', ...(e.id==='model'?['kit/hold.js','instrument-photos.js']:[]), 'kit/model-shapes.js', 'kit/model-pictures.js', '@track.js'], after:['surface-pictures.js'] }),
   model: () => ({ css: ['kit/model-pictures.css'], js: [...SONG, 'instrument-photos.js', 'kit/model-shapes.js', 'kit/model-pictures.js', '@model.js'] }),
   rack, drums: (/** @type {PageEntry} */ e) => ({ ...rack({ ...e, racks: [], rackPrefix: '-' }), js: rack(e).js.filter((/** @type {string} */ f) => !/classics\//.test(f)).flatMap((/** @type {string} */ f) => (f === 'kit/classic-drums.js' ? [f, 'kit/classics/' + e.id.replace('-machine', '') + '.js'] : [f])) }),
@@ -72,7 +91,8 @@ const PAGES = {
 /** @type {Record<string,string[]>} */
 const SPARE = { 'os/core/hosts.js': ['S88Chalk', 'S88.editsBetween', 'S88.songForEngine', 'S88SongSpl', 'S88Spl'], 'rack-whole.js': ['S88WestLab', 'S88Sheet', 'S88SynthbookLab', 'S88WestDistributor'],
   'os/core/rack-whole.js': ['S88Library.waveGroup'], 'kit/classic-drums.js': ['S88DrumBench.steps'],
-  'kit/controls.js': ['S88Library.waveGroup', 'S88ShapeBox.headed', 'S88Cube'], 'rack-studio.js': ['S88SynthbookLab', 'S88FxFace.open', 'S88RackLabFace'], 'os/core/rack-tracks.js': ['S88Lab85'], 'kit/fx-face.js': ['S88App.destFor', 'S88App.routesTo', 'S88App.reachOf', 'S88App.keyChoices', 'S88App.keyIndex', 'S88App.insOps', 'S88App.editBy', 'S88Icons.getAttribute', 'S88.call', 'S88.insertUses'], 'kit/fx-compare.js': ['S88.mediaPuts', 'S88.songForEngine'] };
+  'kit/controls.js': ['S88Library.waveGroup', 'S88ShapeBox.headed', 'S88Cube'], 'rack-studio.js': ['S88SynthbookLab', 'S88FxFace.open', 'S88RackLabFace'], 'os/core/rack-tracks.js': ['S88Lab85'], 'kit/fx-face.js': ['S88App.destFor', 'S88App.routesTo', 'S88App.reachOf', 'S88App.keyChoices', 'S88App.keyIndex', 'S88App.insOps', 'S88App.editBy', 'S88Icons.getAttribute', 'S88.call', 'S88.insertUses'], 'kit/fx-compare.js': ['S88.mediaPuts', 'S88.songForEngine'],
+  'table/stand.js': ['S88TableThrow.flying'] /* (ui/table/throw-hand.js gives it to what ui/table/throw.js made) */ };
 const bare = (/** @type {string} */ t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '');
 /** @param {string} id @param {string[]} js */
 function wants(id, js) {
@@ -144,6 +164,7 @@ const flat = (/** @type {string} */ f) => f.replace('@', 'plug__').replaceAll('/
 for (const {e, p, css, js} of pages) {
   const dir = path.join(out, e.id, 'page'), files = new Map();
   const about = fs.readFileSync(path.join(out, e.id, 'plugin.json'), 'utf8');
+  if (js.includes('@clockwork.js')) stood(e.id, fs.readFileSync(path.join(out, e.id, 'bank.txt'), 'utf8'));
   /** @type {Set<string>} */
   const photos=new Set();
   for (const {picture,body} of JSON.parse(about).info) {
@@ -159,7 +180,7 @@ for (const {e, p, css, js} of pages) {
       JSON.stringify(Object.fromEntries(ids.map(id=>[id,points[id]])))+';';
   }
   // Inline the icon module at build time. The page never evaluates fetched text.
-  const script = (/** @type {string} */ f) => f === 'instrument-photos.js' ? photoIndex() : f === 'kit/icons.js' ? read(f).replace("fetch('kit/iconsvg.js').then(r => (r.ok ? r.text() : ''))","Promise.resolve()").replace("if (t) new Function('window', t)(box);",
+  const script = (/** @type {string} */ f) => f === 'instrument-photos.js' ? photoIndex() : f === 'table/things.js' ? thingsOf(read(f)) : f === 'kit/icons.js' ? read(f).replace("fetch('kit/iconsvg.js').then(r => (r.ok ? r.text() : ''))","Promise.resolve()").replace("if (t) new Function('window', t)(box);",
     () => '(function(window){\n' + read('kit/iconsvg.js') + '\n})(box);') : (f === 'faults.js' || f === 'kit/fx-pictures.js')
       ? read(f).replaceAll('root.__S88_APP__','root.S88Plugin') : read(f);
   const scripts = js.map((/** @type {string} */ f) => '// ' + f + '\n' + script(f)).join('\n;\n'), talk = LANG.map(read);

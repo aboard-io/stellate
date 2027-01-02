@@ -8,6 +8,7 @@ import {existsSync, mkdtempSync, readFileSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {launch} from '../../plugins/browser.mjs';
+import {engine} from '../song-engine.mjs';
 const root = join(import.meta.dirname,'../..');
 
 /** @type {PluginEntry[]} */
@@ -75,7 +76,10 @@ const under = bank => {
     }
     if (cmd === 'wdGetState') return JSON.stringify(S.song); if (cmd === 'wdSetState') { if (b !== S.changes) return false; S.song = JSON.parse(String(a)); return true; }
     if (cmd === 'wdPower') S.west = !!a; if (cmd === 'wdNote' || cmd === 'wdStrike') S.west = true; if (cmd === 'wdTelemetry') return JSON.stringify({power: S.west, vu: 0, leadVolt: [], outLevel: [], lpg: [], pulseFlash: [], compass: []});
-    return cmd === 'status' ? 'null' : ''; };
+    return cmd === 'status' ? window.engineStatus : ''; };
+  window.engineStatus = 'null'; window.drawn = 0;
+  const clear = WebGL2RenderingContext.prototype.clear;
+  WebGL2RenderingContext.prototype.clear = function (mask) { ++window.drawn; clear.call(this, mask); };
   window.webkit = {messageHandlers: {s88: {postMessage: async params => {
     if (!['focus', 'look', 'heard', 'status', 'wdTelemetry'].includes(params[0])) window.told.push(params);
     return answer(params);
@@ -93,11 +97,96 @@ async function drag(p,at,by=60) {
   await p.mouse.move(x+(horizontal?by:0),y-(horizontal?0:by),{steps:6});
   await p.mouse.up();
 }
+/** what the real engine says of a song's table: as it starts, and half a second and a second on @param {object} song */
+async function movement(song) {
+  const e=await engine();
+  e.call('setSong',JSON.stringify(song));
+  e.call('transport',{mode:'SONG'});
+  e.call('play');
+  return [1,188,188].map(n=>{
+    while(n--) e.block();
+    return String(e.call('status'));
+  });
+}
+/** Clockwork: its machine is drawn in 3D, moves as the engine says, rests when nothing moves or it is out of sight, turns under a hand,
+ * and is another machine for another preset @param {PlugBrowserPage} p @param {PlugBank[]} bank */
+async function machine(p,bank) {
+  const view=p.locator('.cw-room'), box=await view.boundingBox(), size=p.viewportSize();
+  assert(box && size && box.width>=size.width-1 && box.height>size.height*.9,'the machine does not fill the window');
+  const shot=async()=>(await view.screenshot()).toString('base64');
+  /** how many of the picture's pixels are another color @param {string} a @param {string} b */
+  const changed=(a,b)=>p.evaluate(async pair=>{
+    const [x,y]=await Promise.all(pair.map(async t=>{
+      const m=await createImageBitmap(new Blob([Uint8Array.from(atob(t),c=>c.charCodeAt(0))],{type:'image/png'}));
+      const g=new OffscreenCanvas(m.width,m.height).getContext('2d');
+      if(!g) throw Error('No 2D context');
+      g.drawImage(m,0,0);
+      return g.getImageData(0,0,m.width,m.height).data;
+    }));
+    let n=0;
+    if(x && y) for(let i=0;i<x.length;i+=4)
+      if(Math.abs((x[i]??0)-(y[i]??0))+Math.abs((x[i+1]??0)-(y[i+1]??0))+Math.abs((x[i+2]??0)-(y[i+2]??0))>40) ++n;
+    return n;
+  },[a,b]);
+  const draws=async(ms=600)=>{
+    const n=await p.evaluate(()=>window.drawn);
+    await p.waitForTimeout(ms);
+    return await p.evaluate(()=>window.drawn)-n;
+  };
+  const rest=async()=>{
+    for(let i=0;i<20;++i) if(!await draws()) return;
+    throw Error('it draws on while nothing moves');
+  };
+  const say=(/** @type {string|undefined} */ text)=>p.evaluate(t=>{window.engineStatus=t;},text||'null');
+  const first=bank[0];
+  assert(first);
+  const said=await movement(first.song);
+  assert(new Set(said.map(t=>JSON.stringify(JSON.parse(t).tabletop.things))).size===3,'the engine moves nothing');
+  await say(said[0]);
+  await p.waitForTimeout(600);
+  await rest();
+  const still=await shot();
+  assert.equal(await changed(still,await shot()),0,'a picture at rest changes');
+  await say(said[1]);
+  await p.waitForTimeout(600);
+  await rest();
+  const moved=await shot();
+  const parts=await changed(still,moved);
+  assert(parts>150,'the machine does not move with the engine: '+parts);
+  // out of sight it does not draw, whatever moves
+  await p.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});});
+  await p.waitForTimeout(200);
+  await say(said[2]);
+  assert.equal(await draws(),0,'it draws while hidden');
+  await p.evaluate(()=>{Reflect.deleteProperty(document,'hidden');});
+  await rest();
+  // a hand goes round it, and that is nothing to the host
+  const from=await shot();
+  await p.evaluate(()=>{window.told.length=0;});
+  await p.mouse.move(box.x+box.width/2,box.y+box.height/3);
+  await p.mouse.down();
+  await p.mouse.move(box.x+box.width/2+160,box.y+box.height/3,{steps:8});
+  await p.mouse.up();
+  await p.waitForTimeout(300);
+  const round=await changed(from,await shot());
+  assert(round>box.width*box.height*.1,'a drag does not go round it: '+round);
+  assert.deepEqual(await p.evaluate(()=>window.told),[]);
+  await p.locator('.cw-whole').click();
+  await rest();
+  const home=await shot();
+  await say('null');
+  await p.locator('#head button[aria-label="The next preset"]').click();
+  await p.waitForFunction(()=>window.S88Page.program===1);
+  await rest();
+  const next=await changed(home,await shot());
+  assert(next>box.width*box.height*.1,'another preset is not another machine: '+next);
+  return `moved ${parts}, turned ${round}, next ${next} pixels`;
+}
 const drone='.dl-master [data-ctl="drive"] .rg';
 for (const plug of list) {
   const loop=plug.id==='loop-lab', grid=plug.id==='effects-grid';
   const control=loop?'.ff-lab .rg[role=slider]:visible':plug.kind==='drone'?drone:
-    grid?'.pg-open .rg[role=slider][data-k$=".mix"]:visible':plug.id==='clockwork'?'.strip > .fader input[type=range]':'.strip .rg[role=slider]';
+    grid?'.pg-open .rg[role=slider][data-k$=".mix"]:visible':'.strip .rg[role=slider]';
   const bank = readFileSync(join(dir, plug.id, 'bank.txt'), 'utf8').trim().split('\n').map(l => JSON.parse(l)), [w, h] = plug.size, p = await browser.newPage({viewport: {width: w, height: h}});
   /** @type {string[]} */
   const errors = [], told = (/** @type {string[]} */ ...cmds) => p.evaluate(c => window.told.filter(x => c.includes(x[0])), cmds), clear = () => p.evaluate(() => { window.told.length = 0; });
@@ -112,11 +201,12 @@ for (const plug of list) {
     }
     assert.equal(await p.locator('#head h1').textContent(),plug.name);
     if(plug.id==='clockwork') {
-      const inputs=await p.locator('.strip .fader input').evaluateAll(nodes=>
-        nodes.map(e=>e.getAttribute('aria-label') && e.getAttribute('type')));
-      assert.deepEqual(inputs,['range','number','range','number']);
-      assert.equal(await p.locator('.sound-art strong').textContent(),plug.name);
-      assert.equal(await p.locator('.strip .fader b').count(),2);
+      assert.equal(await p.locator(control).count(),2);
+      console.log('     '+await machine(p,bank));
+      // (and the page afresh for what follows)
+      await p.goto(`${address}/${plug.id}/plugin.html`);
+      await p.waitForFunction(()=>window.S88Ready,null,{timeout:20000});
+      await p.waitForTimeout(600);
     } else {
       const drawn=await p.locator('#face svg *, #face canvas, #face img, #face [role=slider], #face button').count();
       assert(drawn>5,'its face is empty');
