@@ -17,10 +17,10 @@ jobs:
     name: Code Quality & Registry Audits
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -36,7 +36,7 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install Ninja
         run: |
           if [ "$RUNNER_OS" = "Linux" ]; then
@@ -62,7 +62,7 @@ jobs:
     name: ASan + UBSan Fuzz Smoke
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install clang & ninja
         run: sudo apt-get update && sudo apt-get install -y clang ninja-build python3
       - name: Configure sanitized fuzz build
@@ -78,8 +78,8 @@ jobs:
     name: JS, SPL & Live DAW Tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -95,6 +95,6 @@ jobs:
     if: github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Run pluginval helper
         run: bash tools/validate_plugin.sh build
