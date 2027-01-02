@@ -280,3 +280,18 @@ as the ink. Color is never the only sign.
 
 **Nothing there, or something wrong.** An empty place has an icon, what is missing and the button that adds it. An
 error says what went wrong and what to try.
+
+## 19. Menus and lists
+
+What is in a menu is data: `ui/os/app/menus.js` names the commands of each, and `ui/menu-rows.js` draws them. A script reads the same
+rows with `view.menu`. `tests/menu-rows.test.mjs` checks the first two rules.
+
+1. **Eight rows at most** at each level. What is left goes under a name that says what it is for.
+2. **One order everywhere:** open or edit, add, change, move, share, delete. Delete is last and alone.
+3. **Actions, choices and places stay apart.** A choice shows what is chosen. Going somewhere else is in View.
+4. **Each thing has one home.** The tempo, the meter, the key and the metronome are under the time, and nowhere else.
+5. **A list of more than twelve has a field to find in.** A dropdown that long opens as a menu, with its groups as smaller menus (`ui/kit/plain.js`).
+
+The tree of commands that hardware, the text interface and the search show (`ui/os/core/menu.js`) has nine tops: Song, Arrange, Track, Mix,
+Room, Video, Studios, Browser and Settings. A family of commands too big for one place is split by what its commands are for (`SPLIT`
+there). No place may hold more than 24 things: `tests/graph.test.mjs`.

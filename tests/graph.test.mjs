@@ -110,11 +110,18 @@ const ok = (/** @type {string} */ s) => console.log('ok   ' + s);
   N.set(N.at('Song > Key > Scale') || N.at('Song > Scale'), 'DORIAN'); assert.equal(M.song.scale, 'DORIAN');
   assert.equal(N.of('track.level'), 'Track > Level > Level'); assert.equal(N.ofSetting(['tracks', 3, 'kit', 2, 'cut']), 'Track > Sound > Filter > Bright'); assert.equal(C.info('track.level').menu, 'Track > Level > Level');
   assert.equal(JSON.stringify(N.controls('Track > Effect', { knobs: 9, pads: 32 })), JSON.stringify(N.controls('Track > Effect', { knobs: 9, pads: 32 })), 'to look changes nothing');
+  { // nine tops, and no place so full that it is a list to read through
+    /** @type {Map<string, Set<string>>} */ const held = new Map();
+    for (const { id } of C.all()) { const way = String(N.of(id) || '').split(' > ').filter(Boolean); way.forEach((name, i) => { const at = way.slice(0, i).join(' > '), kids = held.get(at) || new Set(); held.set(at, kids.add(name)); }); }
+    assert.ok((held.get('')?.size || 99) <= 9, [...held.get('') || []].join(' '));
+    assert.deepEqual([...held].filter(([, kids]) => kids.size > 24).map(([at, kids]) => at + ': ' + kids.size), [], 'too much in one place: split it by what it is for (SPLIT in ui/os/core/menu.js)');
+    assert.deepEqual(N.lost, [], 'a command that SPLIT names is not there');
+  }
   ok('the menu tree: ' + C.all().length + ' commands and ' + n + ' settings, each at one of ' + paths.size + ' places; knobs and pads by number');
 }
 { // the REPL shows the same tree
   const S = globalThis.window.S88Repl, out = [], repl = S.create({ song: () => M.song, activeTrack: () => 0, setActiveTrack() {}, selectedSec: () => 0, activePat: () => 0, setActivePat() {}, dispatch: (o, label) => Doc.dispatch(o, { label }), isPlaying: () => false });
-  const push = (k, s) => out.push(String(s)); await repl.run('help menu', push); assert.ok(out.some(l => /^MENU: Play · Track · Mix/.test(l)), out.join('\n')); out.length = 0;
+  const push = (k, s) => out.push(String(s)); await repl.run('help menu', push); assert.ok(out.some(l => /^MENU: Song · Arrange · Track · Mix/.test(l)), out.join('\n')); out.length = 0;
   await repl.run('help Track > Sound > Filter', push); assert.ok(out.some(l => /Bright · \d+ · patch\.value/.test(l)), out.join('\n')); assert.ok(repl.suggest('help Track > Sound > Fil').items.some(i => i.label === 'Filter'));
   ok('help Track > Sound > Filter');
 }

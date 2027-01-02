@@ -89,3 +89,18 @@ export const home = (at='') => {
   url.searchParams.set('demo','river');
   return url.href;
 };
+/** A row of the menu that is open, by its name, wherever in the menu it is: what has more than eight rows has them in smaller menus (docs/HIG.md 19)
+ * @param {import('playwright').Page | import('playwright').Frame} p @param {string | RegExp} name */
+export async function row(p, name) {
+  const pop = p.locator('.pl-pop'), hit = pop.locator('button:not(.has-sub)').filter({ hasText: name }), groups = pop.locator(':scope > button.has-sub');
+  await pop.waitFor();
+  if (await hit.count()) return hit.first();
+  for (let i = 0, n = await groups.count(); i < n; ++i) {
+    await groups.nth(i).click();
+    await p.waitForTimeout(60);
+    if (await hit.count()) return hit.first();
+    const back = pop.locator('.pl-sub-back');
+    if (await back.count()) await back.click();
+  }
+  throw new Error('no row of the menu is called ' + name + ': ' + (await pop.locator('button').allTextContents()).join(', '));
+}

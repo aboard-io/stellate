@@ -259,7 +259,8 @@ interface S88MenuApi {
   /** a path as the tree writes it, however it was typed */ find(path: string): string | null;
   /** where a command is */ of(id: string): string | undefined;
   /** where a setting is */ ofSetting(path: (string | number)[]): string | undefined;
-  /** a package's own families: { lab: 'Labs' } */ home(table: Record<string, string>): void;
+  /** a package's own families: { lab: 'Studios > Labs' } */ home(table: Record<string, string>): void;
+  /** commands that a split family names and the graph does not have: none, or the list in ui/os/core/menu.js is old */ readonly lost: string[];
   brief(s: string, n?: number): string;
   /** a name of the tree in the language of the page */ say(name: string): string;
   /** the message a name has (ui/locales/en/tree.ftl) */ slug(name: string): string;
