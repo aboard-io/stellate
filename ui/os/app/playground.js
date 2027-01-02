@@ -8,7 +8,7 @@ const roles=['drums','bass','harmony','melody','voice','production'];
 /** @param {FieldRole} role */
 const panOf=role=>role==='melody'?-14:role==='harmony'?19:0;
 const excerpt=8,patternLimit=16,previewBars=256,limit=64;
-const relationships=['off','auto','interlock','heterophony','shadow','counterpoint','pedal','trade','converge','diverge','space'];
+const relationships=()=>['off','auto',...W.S88FieldRelations.modes];
 const defaults={mode:'off',amount:68,leader:-1,partner:-1,form:false,shared:false,meet:false};
 // Normalized stage coordinates. One linear segment per measure, including
 // the return to the first dot. The renderer and automation share this clock.
@@ -760,12 +760,24 @@ function conductor(){
         dest[player.i]?.[Math.floor(at/16)]?.push({...n,s:at%16});
       }
     }
-    const turns=Array.from({length:count},(_,i)=>{
-      const frame=arrange(seats,ctx,i,trade,width);
+    // Rank a chosen duet over its whole cycle. Use one response through
+    // the rests and phrase boundaries, including on replay and export.
+    const frames=Array.from({length:count},(_,i)=>arrange(seats,ctx,i,trade,width));
+    const scales=seats.map(s=>s.role==='harmony'||s.role==='bass'?
+      ctx.anchors.get(s.genre)?.map(d=>pc(ctx.key+d)):undefined);
+    const silent=[config.leader,config.partner].some(i=>{
+      const seat=seats[i];
+      return seat&&seat.role!=='production'&&(seat.motion?
+        seat.motion.points.every(p=>p.y===1):nominal(seat,seats).y===1);
+    });
+    const options={silent,mode:config.mode,amount:config.amount,from:config.leader,to:config.partner,
+      bar:0,width,practices,scale,scales,register};
+    const ranking=W.S88FieldRelations.rank(frames,options);
+    const best=ranking[0];
+    const mode=config.mode==='auto'&&best?(best.changed?best.mode:'off'):config.mode;
+    const turns=frames.map((frame,i)=>{
       if(original!==lines)pack(original,frame,i);
-      const link=config.mode==='off'?null:W.S88FieldRelations.apply(frame,{
-        mode:config.mode,amount:config.amount,from:config.leader,to:config.partner,
-        bar:i,width,practices,scale});
+      const link=mode==='off'?null:W.S88FieldRelations.apply(frame,{...options,mode,bar:i});
       const memory=shape?.(frame,i);
       // An ornament, imitation or recalled motif must obey the player's
       // register and common-tone policy too.
@@ -786,7 +798,7 @@ function conductor(){
       return {...frame.turn,...link&&{link},...memory&&{memory}};
     });
     const quality=W.S88FieldQuality.assess({lines,original,roles:seats.map(s=>s.role),width,phrase,practices});
-    return {bars,width,turns,lines,quality};
+    return {bars,width,turns,lines,quality,ranking};
   }
   // Live playback and map inspection share the same score.
   // Cache only the current band. A take can revisit a bar at any phase.
@@ -1229,7 +1241,7 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
   /** @param {Partial<FieldEnsemble>} change */
   function accepts(change){
     const v={...ensemble,...change};
-    return !review&&relationships.includes(v.mode)&&Number.isInteger(v.amount)&&v.amount>=0&&v.amount<=100&&
+    return !review&&relationships().includes(v.mode)&&Number.isInteger(v.amount)&&v.amount>=0&&v.amount<=100&&
       [v.leader,v.partner].every(i=>i===-1||Number.isInteger(i)&&seats[i]&&seats[i]?.role!=='production')&&
       (v.leader<0||v.leader!==v.partner);
   }
@@ -1477,16 +1489,31 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
     /** @type {StudioMapPlacement[]} */
     const out=[];
     const {seats,dialogue,ensemble:settings}=viewing(),ctx=band.context(seats,settings);
-    const {turns,width,bars,quality}=band.ensemble(seats,ctx,dialogue);
+    const {turns,width,bars,quality,ranking}=band.ensemble(seats,ctx,dialogue);
+    const suggestions=ranking.map(r=>{
+      const effect=Object.entries(r.edits).sort((a,b)=>b[1]-a[1])[0]?.[0];
+      const reason=r.reason==='rest'?[settings.leader,settings.partner].some(i=>seats[i]?.mute)?'muted':
+        [settings.leader,settings.partner].some(i=>seats[i]?.transfer?.audio)?'sample':'rest':r.reason;
+      const why=reason?msg('pg-fit-'+reason):msg('pg-fit-'+effect,{bar:1+Math.floor(r.start/16)});
+      return {...r,edits:{...r.edits},reason,why,label:msg('pg-rel-'+r.mode)};
+    });
+    const best=suggestions.find(s=>s.changed);
+    const requested=suggestions.find(s=>s.mode===settings.mode);
+    const advice=requested?.reason?requested.why:!best?suggestions[0]?.why:'';
+    const modes=suggestions.length?['off','auto',...suggestions.map(s=>s.mode)]:relationships();
     const at=measure()%bars*16+stepInBar();
     const musicians=[{value:-1,label:msg('pg-choose')},...seats.flatMap((s,i)=>s.role==='production'?[]:
       [{value:i,label:label(s.role)+(s.copy?' 2':'')}])];
     const every=rendezvous();
     out.push({key:'ensemble',command:'playground.ensemble',group:'playground',label:msg('pg-ensemble'),
-      meta:{...settings,quality:structuredClone(quality),bars,every,next:every?Math.ceil((measure()+1)/every)*every:null},
+      meta:{...settings,suggestions,best:best?.mode||'',advice:advice||'',quality:structuredClone(quality),bars,every,next:every?Math.ceil((measure()+1)/every)*every:null},
       fields:[
         {name:'mode',kind:'choice',label:msg('pg-relation'),value:settings.mode,
-          choices:relationships.map(value=>({value,label:msg('pg-rel-'+value)}))},
+          choices:modes.map(value=>{
+            const fit=suggestions.find(s=>s.mode===value);
+            const name=msg('pg-rel-'+value);
+            return {value,label:fit?.reason?msg('pg-fit-weak',{name}):name};
+          })},
         ...['leader','partner'].map(name=>({kind:/** @type {const} */('choice'),name,label:msg('pg-'+name),
           value:name==='leader'?settings.leader:settings.partner,choices:musicians})),
         {name:'amount',kind:'number',label:msg('pg-strength'),value:settings.amount,min:0,max:100,step:1},

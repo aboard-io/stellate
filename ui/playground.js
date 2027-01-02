@@ -30,6 +30,7 @@ function stage(live,run,select,ink){
   let stroke;
   /** @param {number} i */
   const name=i=>nodes.get(i)?.name||'';
+  let recommendation='';
   function describe(){
     const {ensemble:e,review}=live.status();
     if(review)linking=false;
@@ -40,7 +41,7 @@ function stage(live,run,select,ink){
     clear.hidden=review||!live.view()[focus]?.motion;
     clear.title=name(focus);
     const seats=live.view(),a=seats[e.leader],b=seats[e.partner];
-    const style=a?.mute||b?.mute?msg('pg-waiting'):a?.transfer?.audio||b?.transfer?.audio?msg('pg-clip-link'):msg('pg-rel-'+(reply||e.mode));
+    const style=a?.mute||b?.mute?msg('pg-waiting'):a?.transfer?.audio||b?.transfer?.audio?msg('pg-clip-link'):recommendation||msg('pg-rel-'+(reply||e.mode));
     const partner=linked?msg('pg-answers',{lead:name(e.leader),answer:name(e.partner)})+' · '+style:'';
     const count=live.view()[focus]?.motion?.points.length;
     hint.textContent=linking?(leader<0?msg('pg-link-help'):msg('pg-pick-answer',{name:name(leader)})):
@@ -117,8 +118,9 @@ function stage(live,run,select,ink){
     else if(dest&&area.contains(dest)&&Number(dest.getAttribute('data-player'))!==i)pair(i,Number(dest.getAttribute('data-player')));
     else {drawn=i;void run('motion-'+i,{points});}
   });
-  /** @param {{i:number;name:string;src:string}[]} players @param {number} active */
-  function sync(players,active){
+  /** @param {{i:number;name:string;src:string}[]} players @param {number} active @param {string} guidance */
+  function sync(players,active,guidance){
+    recommendation=guidance;
     if(drawn>=0)focus=drawn;
     else if(active!==previous||!live.view()[focus]?.motion)focus=active;
     previous=active;

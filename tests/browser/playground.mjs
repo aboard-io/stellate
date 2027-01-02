@@ -58,6 +58,12 @@ try {
   await link.click();
   await lab.locator('.pg-node[data-player="0"]').click();
   await lab.locator('.pg-node[data-player="2"]').click();
+  await toggle.click();
+  const fits=panel.locator('button.pl-b[data-key^="fit-"]');
+  await fits.first().waitFor({timeout:3000});
+  assert(await panel.evaluate((/** @type {HTMLElement} */ el)=>el.scrollWidth<=el.clientWidth),'pair suggestions fit');
+  assert.equal(await fits.locator('..').first().locator('small').count(),1);
+  await toggle.click();
   await lab.getByRole('button',{name:'Disconnect',exact:true}).click();
   await lab.locator('.pg-actions button',{hasText:'Clear loop'}).click();
   await lab.locator('.pg-actions button',{hasText:'Clear loop'}).waitFor({state:'hidden'});

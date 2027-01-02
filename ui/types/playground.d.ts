@@ -29,7 +29,7 @@ interface Window {
   S88Playground:{
     stage(live:FieldSession,run:(key:string,args?:StudioJson)=>Promise<void>,select:(i:number,multi:boolean)=>void,ink:(i:number)=>string):{
       box:HTMLElement;
-      sync(players:{i:number;name:string;src:string}[],active:number):void;
+      sync(players:{i:number;name:string;src:string}[],active:number,guidance:string):void;
       draw(state:ReturnType<FieldSession['status']>,mode:string):void;
     };
   };

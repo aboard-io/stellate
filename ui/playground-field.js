@@ -215,6 +215,18 @@ async function mount(box,host,back){
     }
     const focus=inspector.contains(document.activeElement)?document.activeElement?.getAttribute('data-key'):null;
     inspector.replaceChildren(h('p',{},msg('pg-ensemble-help')));
+    if(data.advice)inspector.append(h('p',{},String(data.advice)));
+    const fits=Array.isArray(data.suggestions)?data.suggestions.map(dataOf).filter(s=>s.changed):[];
+    if(fits.length){
+      inspector.append(h('strong',{},msg('pg-fit')));
+      for(const fit of fits.slice(0,2)){
+        const mode=String(fit.mode);
+        inspector.append(h('div',{},P.action(String(fit.label),{'data-key':'fit-'+mode,
+          'aria-pressed':String(mode===data.mode||data.mode==='auto'&&mode===data.best),
+          disabled:!item.enabled,onclick:()=>run('ensemble',{mode})},{compact:true,variant:'toggle'}),
+          h('div',{},h('small',{},String(fit.why)))));
+      }
+    }
     for(const f of item.fields){
       /** @param {number|string|boolean} value @param {string} [group] */
       const set=(value,group)=>run('ensemble',{[f.name]:value},group);
@@ -303,7 +315,9 @@ async function mount(box,host,back){
       b.style.setProperty('--ink',ink(i));b.dataset.role=String(i);
       b.addEventListener('pointerdown',e=>grab(e,i));rack.append(b);
     }
-    mixer.sync(players,active);
+    const duet=dataOf(settings?.meta);
+    mixer.sync(players,active,String(duet.advice||'')||
+      (duet.mode==='auto'&&duet.best?msg('pg-rel-'+duet.best):''));
     rack.scrollLeft=scroll;
     const selected=rack.querySelector('[data-role="'+active+'"]');
     if(focused&&selected instanceof HTMLElement)selected.focus({preventScroll:true});

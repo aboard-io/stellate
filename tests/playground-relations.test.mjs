@@ -133,3 +133,40 @@ test('stable across sparse and dense takes in several meters',()=>{
     }
   }
 });
+
+test('a continuous kit leaves openings between accents, and a full reply can accent them',()=>{
+  const f=duet();
+  const steps=Array.from({length:12},(_,i)=>i);
+  f.players[0]=player(0,'drums',steps,steps.map(i=>i%3?[3]:[0,3]));
+  f.players[1]=player(1,'harmony',[0,3,6,9],[60,65,67,64]);
+  const original=structuredClone(f.players[0]);
+  assert(play(f,'interlock',{width:12,from:0,to:1,amount:68}).changed);
+  assert.deepEqual(f.players[0],original);
+  assert.deepEqual(starts(f.players[1]),[1,4,7,10]);
+  const pads=pitches(f.players[0]);
+  assert(play(f,'shadow',{width:12,from:1,to:0,amount:68}).changed);
+  assert.deepEqual(pitches(f.players[0]),pads);
+  assert.deepEqual(starts(f.players[0]),steps);
+  assert(f.players[0].line.some(n=>n.v<70));
+});
+
+test('doubled parts can converge and vary inside the shared degrees',()=>{
+  const f=duet();
+  f.turn.position=0;
+  assert(play(f,'converge',{from:0,to:1}).changed);
+  const close=duet();
+  assert(!play(close,'converge',{from:0,to:1}).changed);
+  close.players[1]=player(1,'voice',[0,4,8],[72,74,76]);
+  assert(play(close,'heterophony',{from:0,to:1,scales:[undefined,[0,2,4,10]]}).changed);
+  assert.deepEqual(pitches(close.players[1]),[72,70,72,74,76]);
+});
+
+test('a held reply can respond to a turn after its onset',()=>{
+  const f=duet();
+  f.players[1]=player(1,'bass',[0],[48]);
+  const n=f.players[1].line[0];assert(n);n.l=12;
+  assert(play(f,'heterophony',{from:0,to:1}).changed);
+  assert.deepEqual(starts(f.players[1]),[0,4]);
+  assert.deepEqual(pitches(f.players[1]),[48,50]);
+  assert.equal(f.players[1].line.reduce((s,v)=>s+v.l,0),12);
+});
