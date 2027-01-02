@@ -8,6 +8,10 @@
       "jobs": "Move musicians between genres, record a journey, then check the sound mixer",
       "play": ["tools/compose/rehearse-field.mjs", "tools/compose/rehearse-playground.mjs"]
     },
+    "duets": {
+      "jobs": "Compare a blended lead with the original on the same groove, then record five arrangements and undo",
+      "play": ["tools/compose/rehearse-duets.mjs"]
+    },
     "playground-mixes": {
       "jobs": "Blend every genre in both directions, then replay and keep long journeys",
       "play": ["tools/compose/rehearse-mixes.mjs --all"]

@@ -170,6 +170,14 @@ Choose **Record**, make changes and choose **Finish**. Moves within a bar resolv
 
 Run `node tools/rehearse.mjs playground` for both instruments. To save the 32-bar rehearsal as `build/Across-the-Field.s88`, run `node tools/compose/rehearse-field.mjs --song`.
 
+### Rehearsing a genre duet
+
+Start with a groove, then put the other genre on Melody and Harmony. Listen to the lead on its own for a bar. Bring in the bass, then the drums. When the tune returns, try blending the melody 49% toward the rhythm genre for two bars, then undo it. This keeps the same lead instrument and tonic while changing its attacks. If the line loses its shape, use the denser version as a fill.
+
+Run `node tools/rehearse.mjs duets` to try five arrangements, or `node tools/compose/rehearse-duets.mjs --songs` to write the editable takes under `build/duets/`. The rehearsal checks the blend readout, the fixed backing, who plays in each section, replay, Keep and Undo. The number of attacks describes the change in a line. Listen to decide which version carries the tune.
+
+Playground usually takes the first eight active bars of a part. If most of a drummer’s opening bars have fewer than a third of that player’s typical hits, it looks for the first established eight-bar groove on a four-bar boundary. It keeps the opening if none qualifies. This only affects which excerpt Playground borrows. The genre’s own arrangement keeps its intro.
+
 ### Studying a compiled score
 
 The [score map](../ui/genre-studio-map.js) and its [musical goals](../ui/genre-studio-music.js) remain available for headless rehearsals on a realized song. These operate on notes and clips after compilation.

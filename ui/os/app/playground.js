@@ -42,6 +42,27 @@ function register(role,n){
 /** @param {FieldBlend} pair */
 const describe=({from,to,amount})=>from+' '+(100-amount)+'% · '+to+' '+amount+'%';
 
+// A sparse count-in can make a busy drummer sound like a metronome for
+// the whole journey. Compare only with this player's own active bars.
+// Keep the opening unless a majority of it has under a third of the
+// usual hits. Prefer the first established phrase over the busiest fill.
+/** @param {BandNote[][]} bars @param {boolean} drum */
+function opening(bars,drum){
+  const active=bars.filter(b=>b?.some(n=>n.v>0));
+  const first=active.slice(0,cycle);
+  if(!drum||active.length<=cycle)return first;
+  const hits=(/** @type {BandNote[]} */ b)=>b.filter(n=>n.v>0).length;
+  const counts=active.map(hits).sort((a,b)=>a-b);
+  const typical=counts[Math.floor((counts.length-1)/2)]??0;
+  if(first.filter(b=>hits(b)*3<typical).length<=cycle/2)return first;
+  // Stay on four-bar boundaries in the original score, including rests.
+  for(let i=0;i+cycle<=bars.length;i+=4){
+    const phrase=bars.slice(i,i+cycle);
+    if(phrase.filter(b=>b&&hits(b)*2>=typical).length>=cycle-1)return phrase;
+  }
+  return first;
+}
+
 function conductor(){
   const B=bank(),presets=B.presets();
   // Limit resident scores. Extracted bars and patches cost far less than
@@ -79,9 +100,9 @@ function conductor(){
     /** @type {BandNote[][]} */
     let rows=[];
     for(const candidate of ranked){
-      const bars=B.flatten(song,candidate.i,true).filter(b=>b?.some(n=>n.v>0));
+      const bars=opening(B.flatten(song,candidate.i,true),drum);
       if(!bars.length)continue;
-      pick=candidate;rows=bars.slice(0,cycle);break;
+      pick=candidate;rows=bars;break;
     }
     const steps=B.pulse(song.band.meter||'44').steps;
     let tr=pick?.tr,patch=tr?.patch,kit=tr?.kit;
@@ -905,11 +926,14 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
         picture:part?picture(part):s?.role==='production'?'kit/shelf/studio-mix.webp':'',
         instrument:part?.name||[...(desk?.finish||[]),...(ctx.desk.buses||[]).map(b=>b.name)].join(' · '),
         bpm:ctx.bpm,key:ctx.key,scale:ctx.scale,tuning:ctx.melody.tuning?.name||'',nextBar:playing()?bar()+2:1};
-      const genre=s?.genre||seats[0]?.genre||initial;
+      // The band slider follows the first movable player, just as in the
+      // field. A map reader changing only the amount must keep both ends.
+      const target=s??seats.find(player=>!player.pin);
+      const genre=target?.genre||seats[0]?.genre||initial;
       out.push({key:i<0?'everyone':'place-'+i,command:'playground.place',group:'playground',bind:{i},meta,
         label:s?msg('pg-move',{role:what}):msg('pg-all-roles'),
         fields:[{kind:'choice',name:'genre',label:msg('pg-genre'),required:true,value:genre,choices}]});
-      const pair=s?.blend;
+      const pair=target?.blend;
       out.push({key:i<0?'blend':'blend-'+i,command:'playground.blend',group:'playground',bind:{i},meta,
         label:msg('pg-blend')+' · '+what,fields:[
           {kind:'choice',name:'from',label:msg('pg-from'),required:true,value:pair?.from||genre,choices},
