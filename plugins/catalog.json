@@ -132,8 +132,8 @@
       "category": "Instruments",
       "accent": "#84512C",
       "size": [
-        1347,
-        376
+        1200,
+        760
       ],
       "tagline": "Clockwork sounds",
       "keys": false
@@ -165,7 +165,7 @@
       "accent": "#197467",
       "size": [
         1347,
-        600
+        720
       ],
       "tail": 60,
       "tagline": "Route effects in series or parallel"

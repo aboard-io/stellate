@@ -48,7 +48,7 @@
   ["^(daw|kept-song|audition)", "the song"],
   ["^(finder|library|browse|surface-(atlas|map|near|pictures|plan)|audition)|^atlas", "the Library and the Map"],
   ["^(chapter|doc-)", "the manual"],
-  ["^feedback|^surface-feedback|/feedback", "Feedback"],
+  ["^right-click", "Right button"],
   ["^(glitches|web-backend|worklet|s88engine|compute|rehearsal|sound-(buffer|carry)|scope-engine)|/transport", "the sound engine"],
   ["^lib/l10n|^locales/", "the words of the page"],
   ["^lib/atlas/(peer|talk|people)|/jam", "Working together"],

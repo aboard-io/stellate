@@ -39,6 +39,8 @@ C.about({
   'clip.slice.points':say('Cut frames in the recording'), 'clip.gainEnv.points':say('Pairs of frame and gain in dB'),
   'clip.sensitivity':num('Sensitivity',0,100,'%'),
   'clip.detect.what':word('Find',()=>['transients','beats','all']),
+  'playground.select.who':say('Comma-separated player numbers, starting at zero. Empty means everyone.'),
+  'playground.motion.points':say('Two to sixteen {x,y} points, one per measure. Left to right and loud to quiet run from -1 to 1. An empty list clears the path.'),
   'playground.ensemble.mode':say('Relationship name, off or auto'),
   'playground.ensemble.amount':num('How strongly the musicians interact',0,100,'%'),
   'playground.ensemble.leader':num('First musician, or -1 for automatic',-1),

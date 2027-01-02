@@ -8,11 +8,9 @@ Try the guided lesson, write a song by hand or run the examples on this page. Ea
 
 **Write my first song** is a lesson in which you write a short piece from the first note. It offers four styles: House, Minuet, Soul and Acoustic folk. Each style keeps a draft of its own in this browser, so you can stop and come back.
 
-On the start page, choose **Learn**. Under **Start here**, choose **Write my first song**. Choose **House** on the style screen.
+To find the lesson:
 
-To find the lesson from an open song:
-
-1. Press B or use the browser button at the left of the bar. On a phone, tap **Browser**.
+1. Press B or click the Stellate button at the left of the bar. On a phone, tap **Browser**.
 2. Open **Learn**.
 3. Choose **Composition**.
 4. Under **First steps**, choose **Write my first song**.
@@ -43,11 +41,11 @@ In step 9 you say which layers play in each group of eight bars. On the last ste
 
 A pattern holds the notes for one track. A part tells each track which pattern to play and for how long.
 
-Use **Arrange** in the view selector at the right of the bar. On a phone, tap the current view to change it. The song menu is the song name on a computer and the menu button at the left on a phone.
+Use **Arrange** in the view selector at the right of the bar. On a phone, tap the current view to change it. The Stellate button at the left of the bar opens the song menu.
 
 To set up a song in A minor:
 
-1. Under **Compose** on the start page, choose **Start from scratch**. From an open song, choose **New > New song** in the song menu.
+1. Choose **New > New song** in the song menu.
    The song has four tracks called Drums, Bass, Keys and Lead. Its first part, Verse, lasts eight bars.
 2. Press the tempo number in the top bar. On a phone, tap the time.
 3. Drag **Tempo** to 118 and close the menu.

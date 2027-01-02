@@ -98,10 +98,10 @@ let put = -1e9; // (when a track was let go of: the click that comes of it is no
 function headOf({ at, id, cls = '', c, sign, title, number, name, badge, said, on, off, choose, open, more, keys, vol, pan, moves, small, kit, moved, midi, from, takes }) {
   const own = e => !e.target.closest('.hb, .rg, .midito');
   const el = h('div', { ...at, class: 'head' + cls + (midi ? ' midi' : '') + (on ? ' on' : '') + (off ? ' off' : ''), style: { '--c': c, '--tint': tint(c) },
-    // (at the keyboard, what is chosen already is opened, as a clip is)
+    // (one press, and its sound is there. A clip takes two: one chooses it)
     onpointerdown: takes && (e => { if (own(e)) takes(e, el); }),
     onkeydown: takes && (e => { const by = e.altKey && { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (by && own(e) && takes(e, el, by) !== false) { e.preventDefault(); e.stopPropagation(); } }),
-    onclick: e => { if (own(e) && performance.now() - put > 300) if (on && !e.detail && e.target.closest('.name')) open(); else choose(); }, ondblclick: e => { if (own(e)) open(); },
+    onclick: e => { if (own(e) && performance.now() - put > 300) open(); },
   },
   h('span', { class: 'tile', title }, icon(sign, 18)),
   h('button', { type: 'button', class: 'name', 'data-k': id, 'aria-label': said || name, 'aria-pressed': String(!!on) }, number && h('small', null, number), h('span', { class: moved ? 'moved' : null }, name), badge),
@@ -968,11 +968,6 @@ function arrange(box, moving = false) {
   const toolbar = [rest, small, hand.snapName(), shown.size > 0, headHeight];
   heads.push(kept(rows, 'top', toolbar, () => h('div',
     { class: 'rowtop', style: { height: headHeight + 'px' } },
-    small && h('button', {
-      type: 'button', class: 'song', 'data-k': 'song-name', 'aria-haspopup': 'menu',
-      'aria-label': msg('bar-song-menu', { name: nice(s.name) }),
-      onclick: e => g.songMenu(e.currentTarget),
-    }, h('span', null, nice(s.name)), icon('down', 13)),
     small ? quick('rows', msg('track-lanes-over'), 'rows',
       e => g.X.menu(e.currentTarget, { snaps: hand.SNAPS, snap: hand.snap }),
       { 'aria-haspopup': 'menu' }) : [

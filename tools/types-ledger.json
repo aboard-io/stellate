@@ -369,10 +369,6 @@
       "errors": 68,
       "any": 0
     },
-    "tests/browser/feedback.mjs": {
-      "errors": 50,
-      "any": 0
-    },
     "tests/browser/film-frames.mjs": {
       "errors": 34,
       "any": 0
@@ -1461,10 +1457,6 @@
       "errors": 18,
       "any": 0
     },
-    "tests/commands/feedback.js": {
-      "errors": 20,
-      "any": 0
-    },
     "tests/commands/film-cut.js": {
       "errors": 108,
       "any": 2
@@ -1908,10 +1900,6 @@
     "tests/faults.test.mjs": {
       "errors": 14,
       "any": 1
-    },
-    "tests/feedback-store.test.mjs": {
-      "errors": 28,
-      "any": 2
     },
     "tests/filter-types.test.mjs": {
       "errors": 33,
@@ -4021,22 +4009,6 @@
       "errors": 25,
       "any": 0
     },
-    "tools/feedback/gather.mjs": {
-      "errors": 19,
-      "any": 0
-    },
-    "tools/feedback/glitches.mjs": {
-      "errors": 8,
-      "any": 0
-    },
-    "tools/feedback/serve.mjs": {
-      "errors": 28,
-      "any": 0
-    },
-    "tools/feedback/store.mjs": {
-      "errors": 31,
-      "any": 1
-    },
     "tools/ffmpeg-encoder.mjs": {
       "errors": 30,
       "any": 0
@@ -5466,22 +5438,6 @@
       "errors": 77,
       "any": 14
     },
-    "ui/feedback-keep.js": {
-      "errors": 41,
-      "any": 0
-    },
-    "ui/feedback-names.js": {
-      "errors": 48,
-      "any": 0
-    },
-    "ui/feedback-notes.js": {
-      "errors": 11,
-      "any": 3
-    },
-    "ui/feedback.js": {
-      "errors": 148,
-      "any": 0
-    },
     "ui/find-words.js": {
       "errors": 19,
       "any": 0
@@ -6355,10 +6311,6 @@
     "ui/os/app/dve.js": {
       "errors": 36,
       "any": 0
-    },
-    "ui/os/app/feedback.js": {
-      "errors": 6,
-      "any": 23
     },
     "ui/os/app/files.js": {
       "errors": 37,
@@ -7391,10 +7343,6 @@
     "ui/surface-bars.js": {
       "errors": 11,
       "any": 1
-    },
-    "ui/surface-feedback.js": {
-      "errors": 24,
-      "any": 0
     },
     "ui/surface-map.js": {
       "errors": 320,

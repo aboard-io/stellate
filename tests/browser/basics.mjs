@@ -15,13 +15,13 @@ try {
     g.U.t = 2;
     g.paint();
   });
-  // (what the one row of a phone has no room for is in the song's menu)
-  const menuOf = async name => { await p.locator('.bar [data-k=song]').tap(); if (name) await p.getByRole('menuitem',{ name }).tap(); };
+  // (what the one row of a phone has no room for is under the time)
+  const menuOf = async name => { await p.locator('.bar [data-k=time-menu]').tap(); if (name) await p.getByRole('menuitem',{ name }).tap(); };
   await menuOf();
   assert.equal(await p.getByRole('menuitem',{ name:/^Keep last take/ }).count(),0,'nothing was played, so there is nothing to keep');
   await p.keyboard.press('Escape');
   const button = k => p.locator('.bar [data-k="' + k + '"]');
-  for (const k of ['play','record','loop','song','feedback']) {
+  for (const k of ['play','record','loop','side']) {
     const box = await button(k).first().boundingBox();
     assert.ok(box.height >= 44 && box.width >= 40 && box.x + box.width <= 390, k + ' under a finger');
   }

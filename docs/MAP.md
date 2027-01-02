@@ -58,8 +58,6 @@ Nearly all of these run `song.load` since 1 January 2027, most of them through `
 | --- | --- | --- | --- |
 | What every "open" below ends in | [`daw.js:229`](../ui/daw.js#L229) | map | `song.load`, which takes a name and the entry it is saved in |
 | New song, in the song menu | [`daw-files.js:260`](../ui/daw-files.js#L260) | map | `song.load`. The page's blank song has sounds and chords; the one of `song.init` is another |
-| "Blank" on the start page | [`home.js:164`](../ui/home.js#L164) | map | `song.load`, the same |
-| The example song on the start page | [`home.js:145`](../ui/home.js#L145) | map | `song.load` |
 | Open or drop a song file: PNG, JSON, S88, SPL | [`daw-files.js:26`](../ui/daw-files.js#L26) | todo | needs one: the song goes in by `song.load`. Reading the file needs a command that takes its bytes, as `song.import` does |
 | Open or drop a .dawproject | [`daw-files.js:67`](../ui/daw-files.js#L67) | todo | needs one: the song goes in by `song.load`. Reading it needs `song.import`, widened to this kind of file |
 | Open a link to a song | [`daw-files.js:195`](../ui/daw-files.js#L195) | todo | needs one: the song goes in by `song.load`. `song.link` makes the address, and nothing reads one |
@@ -72,7 +70,8 @@ Nearly all of these run `song.load` since 1 January 2027, most of them through `
 | Open a song composed in a studio | [`room-host.js:85`](../ui/room-host.js#L85) | map | `song.load` |
 | Console: `genre NAME`, `genre hear` | [`room-script.js:151`](../ui/room-script.js#L151) | map | `song.load` |
 | Make an example in the manual the song | [`doc-cells-plane.js:95`](../ui/doc-cells-plane.js#L95) | map | `song.load` |
-| Open the song that came with a comment | [`surface-feedback.js:57`](../ui/surface-feedback.js#L57) | map | `song.load` |
+| Playground, change the whole band or selected players | [Genre field](../ui/playground-field.js) | `playground.select`, `playground.place`, `playground.blend`, `playground.again` | Choose Everyone to include production |
+| Playground, loop a mix or connect two players | [Sound mixer](../ui/playground.js) | `playground.motion`, `playground.ensemble` | Record the result and open it in Arrange |
 | Genre Studio, write a note on a single pass | [Played bars](../ui/genre-studio-recipe.js) | `design.genre.event` | Restore a bar to hear the generator again |
 | Canvas, sketch a phrase or drum intensity | [Rhythm menu](../ui/lock-pick.js) | `chalk.rhythm`, `chalk.line`, `chalk.draw` | The genre brush pins a generated rhythm to each line |
 | Genre Studio: begin a genre's song | [`genre-studio-map.js:197`](../ui/genre-studio-map.js#L197) | map | `song.load` |

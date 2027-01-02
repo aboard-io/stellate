@@ -1,4 +1,4 @@
-// SONGS IN AND OUT, for the plane's song menu (ui/daw.js songMenu): new, open, keep, and give away. A song goes as a picture of a
+// SONGS IN AND OUT, for the plane's song menu (ui/daw.js songRows): new, open, keep, and give away. A song goes as a picture of a
 // floppy disk, which has the whole song in it with its recordings (ui/os/core/png.js), or as a link, which has the song in its
 // address (ui/song-pack.js). A file dropped on the page opens too. A sound file goes where it is dropped: a recording on the bar
 // under the pointer, a pad's sample, a sound's own; while it is held over the page a mark says which. Defines window.S88DawFiles:
@@ -14,14 +14,8 @@ const M = window.S88, L = window.S88L, O = window.S88Ops;
 
 /** @param {...string} f */
 const need = (...f) => window.S88Rooms.need(...f);
-/** another song, which is then seen: a room that was open over the last one is closed */
-const opened = (g, ...song) => {
-  if (!g.openSong(...song)) return false;
-  g.leave?.();
-  return true;
-};
 const put = (g, song, name) => {
-  if (!opened(g, song, name)) return false;
+  if (!g.openSong(song, name)) return false;
   g.say(msg('files-is-open-undo-brings-the-last', { name: g.nice(M.song.name) }));
   return true;
 };
@@ -57,7 +51,7 @@ async function open(g, file) {
           (tr.clips ||= []).push({media,at:ref.time*4,lock:0,bpm:r.song.bpm,name:ref.name});
         }
       }
-      if (!opened(g,r.song,r.song.name)) return false;
+      if (!g.openSong(r.song,r.song.name)) return false;
       g.say(msg('files-opened-tracks-notes-undo-brings-the',{name:g.nice(M.song.name),count:r.report.parts.length,count2:r.report.notes}));
       return;
     }
@@ -192,7 +186,7 @@ async function link(g, hash) {
   } catch (e) { g.say(e instanceof Error && e.message === M.earlySong ? M.earlySong : msg('files-that-link-has-no-song-in')); return true; }
 }
 /** an empty song, open at its notes */
-const blank = g => { opened(g, g.blankSong()); g.U.tab = 'notes'; g.U.shut = !!g.onMap?.(); g.paint(); };
+const blank = g => g.openSong(g.blankSong());
 /** a song that could not be read, as it came: the one that is open, or one of those that are kept */
 const originals = async (g, el) => {
   if (M.refusedSong !== undefined) return original(g);

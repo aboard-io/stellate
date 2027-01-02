@@ -195,7 +195,7 @@ To free storage and keep your work:
 3. Free some space on the disk of the computer.
 4. Load the page again.
 5. If changes still do not stay, clear the site data of STELLATE in the settings of the browser.
-   STELLATE opens on the **Start page**.
+   STELLATE opens on an empty song.
 6. Open your songs from their disks.
 
 > **Warning:** Clearing the site data removes the open song, your copies, your own sounds and genres, and your changes to the examples of this manual. Do steps 1 and 2 first.
@@ -224,9 +224,7 @@ Table: Limits that stop a control
 
 A fault is a mistake of the program's own. The text of a fault says which part of the program broke, which commands you last used and which browser you use.
 
-To send it with a comment, click **Feedback** and write what you did. The comment takes up to ten recent faults with it.
-
-To send it yourself:
+To send it:
 
 1. Open the [Script room](spl-tools.md#the-script-room).
 2. Type `faults.copy` in the line for commands and press Enter.

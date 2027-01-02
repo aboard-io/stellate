@@ -5559,26 +5559,6 @@
     ],
     "faults.copy": [],
     "faults.list": [],
-    "feedback.add": [
-      "text",
-      "on"
-    ],
-    "feedback.choose": [],
-    "feedback.close": [
-      "id"
-    ],
-    "feedback.edit": [
-      "id",
-      "text"
-    ],
-    "feedback.list": [],
-    "feedback.notes": [],
-    "feedback.remove": [
-      "id"
-    ],
-    "feedback.reopen": [
-      "id"
-    ],
     "file.rename": [
       "value"
     ],
@@ -7758,7 +7738,6 @@
     "page.sounds": [
       "track"
     ],
-    "page.start": [],
     "page.theory": [
       "kind"
     ],
@@ -8249,6 +8228,10 @@
     ],
     "playground.keep": [],
     "playground.listen": [],
+    "playground.motion": [
+      "player",
+      "points"
+    ],
     "playground.mute": [
       "player",
       "on"
@@ -8277,6 +8260,9 @@
       "from",
       "to",
       "amount"
+    ],
+    "playground.select": [
+      "who"
     ],
     "playground.stop": [],
     "playground.translate": [

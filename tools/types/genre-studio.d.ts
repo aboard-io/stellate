@@ -26,7 +26,7 @@ interface StagePatch {
 interface StageSong {
   bpm: number; meter?: { num: number; den: number }; key?: number;
   tracks: StageTrack[]; scenes: { id: string; pats: number[] }[]; sections: { bars:number; transition?:{mode:string;mix:number}; scene: string; pc?: number[]; vowel?: string[] }[];
-  automation?: {points:{val:number}[]}[];
+  automation?: {target:{track?:number;param:string};points:{val:number;curve?:string}[]}[];
   band: { members: number[]; form?:object[]; genre?: string; performed?:{command:string}[]; transformApplied?:boolean };
   // (compared whole, never read)
   tempo?: object; swing?: number; swingDiv?: number; tuning?: object; fx?: object; mix?: {inserts?:StageInsert[]; tape?:number; glue?:number; monoHz?:number}; micro?:{name:string}[]; master?: number; stage?: object;
@@ -139,7 +139,9 @@ interface GenreStage {
     field?:ReturnType<GenreStage['S88App']['playgroundField']>;
     playgroundField(clock:()=>number):{
       find(query:string,lens?:string):{name:string;cluster:number;x:number;y:number}[];
-      map: {read(): (StageMapItem & {meta?:{on?:boolean;form?:boolean;mode?:string;amount?:number;every?:number;quality?:Record<string,number>;timing?:{anchors?:number[];meter:string;barSteps:number;barStep:number;cycleSteps:number;cycleStep:number;loopSteps:number;basis:string;bars:number;turns:number[]|null;rhythm:string;rhythmSteps:number;rhythmBars:number;groups:number[];starts:number[];drumBars:number;stretch:number};
+      map: {read(): (StageMapItem & {meta?:{on?:boolean;form?:boolean;mode?:string;amount?:number;every?:number;quality?:Record<string,number>;
+        best?:string;advice?:string;suggestions?:{mode:string;changed:number;windows:number;score:number;start:number;reason:string;why:string}[];
+        timing?:{anchors?:number[];meter:string;barSteps:number;barStep:number;cycleSteps:number;cycleStep:number;loopSteps:number;basis:string;bars:number;turns:number[]|null;rhythm:string;rhythmSteps:number;rhythmBars:number;groups:number[];starts:number[];drumBars:number;stretch:number};
         width?:number;bars?:number;step?:number;turns?:{link?:{mode:string;from:number;to:number;step:number;changed:boolean};memory?:{section:string;stage:string;recall:number;from:number;to:number};basis:string;bars:number;position:number;pulse:number;lead:number;answer:number;step:number;echo:number[]}[];current?:number;role?:string;source?:string;tone?:string;instrument?:string;picture?:string;production?:{year:number;labs:string[];tape?:number};pin?:boolean;blend?:{from:string;to:string;amount:number}}})[];
         run(key:string,values?:StageJson,how?:{confirmed?:boolean;group?:string}):StageRan|Promise<StageRan>};
       tick():void; close():void; status():{playing:boolean;length:number;recording:boolean;queued:number};

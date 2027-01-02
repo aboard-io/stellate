@@ -148,7 +148,7 @@ function consoleHost(g) {
     get exportPage() { return root.S88ExportPage; },
     get genreBook() { return root.S88GenreBook; },
     genres: async (text, push, links) => { if (!root.S88GenreBook) { await root.S88Rooms.need('genre-book.js'); await root.S88Drawers.ready('genres'); root.S88GenreBook.load(M.band.genreBook()); }
-      await root.S88GenreBook.repl(text, push, links, { ready: async () => {}, composeGenre: (n, seed) => A.bandMake(n, seed || 1), openComposed: (s, n, hear) => { if (g.openSong(clone(s), n) && hear) g.play(); }, openGenre: k => g.enter('room:compose?genre=' + root.S88GenreBook.record(k).name) }); } };
+      await root.S88GenreBook.repl(text, push, links, { ready: async () => {}, composeGenre: (n, seed) => A.bandMake(n, seed || 1), openComposed: (s, n, hear) => { if (g.openSong(clone(s), n, undefined, { stay: hear }) && hear) g.play(); }, openGenre: k => g.enter('room:compose?genre=' + root.S88GenreBook.record(k).name) }); } };
 }
 let repl = null; const lines = [];
 /** What is typed is kept at once, and once more before the page goes. The store is slow for a long script, so it is written a

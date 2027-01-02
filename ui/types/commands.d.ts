@@ -13,7 +13,7 @@ type CommandArgs = Record<string, any>;
 /** a field of a command that is a constant or a function of the context */
 type Lazy<T> = T | ((ctx: CommandCtx, args: CommandArgs) => T);
 /** what running a command gives back: ops (one undo step), a promise of them, or an effect's result */
-type CommandResult = { tracks: number[] } | { right?: string; left?: string } | { bpm:number; first:number } | TransformProgram | { program: TransformProgram; spl: string } | { notes: Note[] } | { ok: boolean; issues: unknown[] } | { original: boolean } | Op[] | Promise<unknown> | { files: string[] } | boolean | string | null | undefined | void;
+type CommandResult = { tracks: number[] } | { right?: string; left?: string } | { bpm:number; first:number } | TransformProgram | { program: TransformProgram; spl: string } | { notes: Note[] } | { ok: boolean; issues: unknown[] } | { original: boolean } | Op[] | Promise<unknown> | { files: string[] } | { n: number; items: unknown[] } | boolean | string | null | undefined | void;
 
 /** a command (C.def): every action a person can take */
 interface CommandSpec {
@@ -297,6 +297,7 @@ declare var S88Menus: {
 interface S88MenuRowsOptions { label?: string; do?: { [k: string]: ((row: S88MenuRow, value?: unknown) => unknown) | undefined }; keys?: { [k: string]: string }; /** what the page draws of a menu itself: rows, one of them, or what a row does */ parts?: { [part: string]: () => PlainMenuRow[] | PlainMenuItem | Node | (() => unknown) }; closed?: () => void }
 interface S88MenuRowsApi {
   open(el: HTMLElement, name: string, at: S88MenuAt, o?: S88MenuRowsOptions): unknown; items(name: string, at: S88MenuAt, o?: S88MenuRowsOptions): (PlainMenuItem | '-' | Node)[];
+  buttons(name: string, at: () => S88MenuAt, o?: S88MenuRowsOptions): HTMLElement[];
   ask(el: Element, label: string, value: string, done: (value: string) => void, max?: number): void; under(): HTMLElement; gives(does: NonNullable<S88AppApi['opens']>): void;
 }
 declare var S88MenuRows: S88MenuRowsApi;
@@ -359,8 +360,6 @@ interface S88AppApi {
   /** (a page's, for shelves.js) what moves the page */
   nav?: any;
   /** what does each command page.* (ui/os/app/page.js) */ opens?: { [command: string]: (args: CommandArgs) => unknown };
-  /** the comments on the page (ui/feedback.js), where there is one */
-  feedback?: any;
   /** a deep copy, by JSON */
   clone<T>(o: T): T;
   /** the track in front */

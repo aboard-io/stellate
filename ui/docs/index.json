@@ -784,43 +784,12 @@
   ]
  },
  {
-  "name": "feedback",
-  "title": "Commenting on the page",
-  "about": "A comment is a note to the makers of STELLATE about something on the page. Every screen has a Feedback button at the top right, and a comment knows which setting, button or picture it is about.",
-  "part": "studio",
-  "group": "The Window",
-  "number": "2.7",
-  "cells": 0,
-  "heads": [
-   {
-    "id": "purpose",
-    "text": "Purpose"
-   },
-   {
-    "id": "writing-a-comment",
-    "text": "Writing a comment"
-   },
-   {
-    "id": "reading-the-answers",
-    "text": "Reading the answers"
-   },
-   {
-    "id": "where-comments-are-kept",
-    "text": "Where comments are kept"
-   },
-   {
-    "id": "related-topics",
-    "text": "Related topics"
-   }
-  ]
- },
- {
   "name": "notes",
   "title": "Notes and the note editor",
   "about": "A pattern is a list of notes that a track plays. The tab Clip is the note editor. There you draw a pattern, move its notes and set how each one is played.",
   "part": "studio",
   "group": "Notes",
-  "number": "2.8",
+  "number": "2.7",
   "cells": 9,
   "heads": [
    {
@@ -937,7 +906,7 @@
   "about": "A meter says how many beats a bar has. A Euclidean rhythm spreads a number of hits over a number of steps as evenly as it can. This page draws a beat, sets the meter and the swing of a song, and makes rhythms from numbers.",
   "part": "studio",
   "group": "Notes",
-  "number": "2.9",
+  "number": "2.8",
   "cells": 8,
   "heads": [
    {
@@ -996,7 +965,7 @@
   "about": "Notation shows the song on staves. A note you change here changes in Arrange, Canvas, and the Room. Undo works across views.",
   "part": "studio",
   "group": "Notes",
-  "number": "2.10",
+  "number": "2.9",
   "cells": 2,
   "heads": [
    {
@@ -1040,7 +1009,7 @@
   "about": "A score in the Library is a song made from a printed piece. A script can read its notes, change them and play the result. This page takes tunes by Bach, Chopin and Grieg and shows what holds them together.",
   "part": "studio",
   "group": "Notes",
-  "number": "2.11",
+  "number": "2.10",
   "cells": 15,
   "heads": [
    {
@@ -1106,7 +1075,7 @@
   "about": "The transformation toolkit turns musical edits into small visual programs on a grid. Each tile performs one pure transformation on notes. Arrange tiles left to right for a sequence, branch down to send the same notes along a second voice or path, and join branches back together.",
   "part": "studio",
   "group": "Notes",
-  "number": "2.12",
+  "number": "2.11",
   "cells": 1,
   "heads": [
    {
@@ -1145,7 +1114,7 @@
   "about": "A mangle changes the notes of a pattern while it plays, leaving the written notes as they are. On the screen, mangles live under Rules in Clip. For visual note-transform grids under Transforms, see Transformation toolkit.",
   "part": "studio",
   "group": "Notes",
-  "number": "2.13",
+  "number": "2.12",
   "cells": 14,
   "heads": [
    {
@@ -1218,7 +1187,7 @@
   "about": "A tuning sets the exact pitch of each key. A scale chooses which keys belong to the song. The two are separate settings, and you can change either one while a song plays.",
   "part": "studio",
   "group": "Notes",
-  "number": "2.14",
+  "number": "2.13",
   "cells": 6,
   "heads": [
    {
@@ -1292,7 +1261,7 @@
   "about": "Music of the world is a room with rhythms, scales and tunings from many countries, and with lessons on how they work. You can hear each one, read how musicians use it, and put it in your song.",
   "part": "studio",
   "group": "Notes",
-  "number": "2.15",
+  "number": "2.14",
   "cells": 1,
   "heads": [
    {
@@ -1396,7 +1365,7 @@
   "about": "A track of recordings plays recorded sound in place of notes. A take is one recording, and a clip is a place on the bars where the track plays a take, or a part of it. The Recording room records takes and edits clips.",
   "part": "studio",
   "group": "Recording and Playing",
-  "number": "2.16",
+  "number": "2.15",
   "cells": 1,
   "heads": [
    {
@@ -1451,7 +1420,7 @@
   "about": "Use Looplab to repeat a track. For a microphone or a loop saved with the song, use the Looper in the Room.",
   "part": "studio",
   "group": "Recording and Playing",
-  "number": "2.17",
+  "number": "2.16",
   "cells": 0,
   "heads": [
    {
@@ -1482,7 +1451,7 @@
   "about": "The program can find the notes in a recording of one voice, and show them on the grid of the note editor. You can then move each note, put it in tune, or change when it starts. The recording itself never changes.",
   "part": "studio",
   "group": "Recording and Playing",
-  "number": "2.18",
+  "number": "2.17",
   "cells": 1,
   "heads": [
    {
@@ -1525,7 +1494,7 @@
   "about": "Play the selected instrument from a keyboard, split a performance across tracks or turn a real knob to move a fader. Open MIDI setup from Settings in the song menu.",
   "part": "studio",
   "group": "Recording and Playing",
-  "number": "2.19",
+  "number": "2.18",
   "cells": 0,
   "heads": [
    {
@@ -1556,7 +1525,7 @@
   "about": "MIDI is a standard way to send and to write down notes, controls and tempo, so that musical programs and instruments can exchange them. STELLATE plays from a MIDI keyboard, follows the knobs of a controller, and reads and writes MIDI files.",
   "part": "studio",
   "group": "Recording and Playing",
-  "number": "2.20",
+  "number": "2.19",
   "cells": 2,
   "heads": [
    {
@@ -1615,7 +1584,7 @@
   "about": "Playing live means changing the music by hand while it plays: holding a part, bending the sound, recording loops and mixing two songs. Open Studios and look under Experiments · Play and record for Remix and Decks.",
   "part": "studio",
   "group": "Recording and Playing",
-  "number": "2.21",
+  "number": "2.20",
   "cells": 4,
   "heads": [
    {
@@ -1668,7 +1637,7 @@
   "about": "Automation is a control that moves by itself while the song plays. A line moves a control along the whole song. A pattern lane belongs to one pattern and repeats with it.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.22",
+  "number": "2.21",
   "cells": 8,
   "heads": [
    {
@@ -1717,7 +1686,7 @@
   "about": "Mixing sets how loud each track is, where it sits between the left and right speakers, and which effects it goes through. The tab Mix has a strip for each track, for each bus and for the whole song. The Console in its menu holds the desk and the last stage.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.23",
+  "number": "2.22",
   "cells": 12,
   "heads": [
    {
@@ -1793,7 +1762,7 @@
   "about": "A grid holds the effects on one track, drum pad, bus or the Main strip. Sound travels to the right. On a phone it travels down.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.24",
+  "number": "2.23",
   "cells": 1,
   "heads": [
    {
@@ -1844,7 +1813,7 @@
   "about": "Filterlab is an effect with two filters, A and B. You can move them together or set each one separately.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.25",
+  "number": "2.24",
   "cells": 1,
   "heads": [
    {
@@ -1883,7 +1852,7 @@
   "about": "Freqlab cuts or lifts parts of a sound. Use up to eight sections in a row. Each section can listen to the sound it gets or to a second track.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.26",
+  "number": "2.25",
   "cells": 1,
   "heads": [
    {
@@ -1922,7 +1891,7 @@
   "about": "Fuzzlab is an effect that bends a sound in up to four parts. Each part can work on the whole sound or on one band of frequencies.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.27",
+  "number": "2.26",
   "cells": 1,
   "heads": [
    {
@@ -1961,7 +1930,7 @@
   "about": "Delaylab plays up to sixteen copies of a sound at times you choose. One of them can feed the next round of repeats.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.28",
+  "number": "2.27",
   "cells": 1,
   "heads": [
    {
@@ -2012,7 +1981,7 @@
   "about": "Verblab puts a sound in a room. The first reflections tell you how near the walls are. The tail tells you how long the room rings.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.29",
+  "number": "2.28",
   "cells": 1,
   "heads": [
    {
@@ -2055,7 +2024,7 @@
   "about": "Move the edges of a chord while its center stands still. Start with Side chorus and try the same chord in mono. The moving copies disappear and the center stays put.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.30",
+  "number": "2.29",
   "cells": 1,
   "heads": [
    {
@@ -2094,7 +2063,7 @@
   "about": "Use Compress to hold loud notes still. Lower Threshold until you see the peaks bend. Raise Ratio for a firmer grip.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.31",
+  "number": "2.30",
   "cells": 0,
   "heads": [
    {
@@ -2125,7 +2094,7 @@
   "about": "Pitchlab can steady a sung note or add a harmony.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.32",
+  "number": "2.31",
   "cells": 0,
   "heads": [
    {
@@ -2168,7 +2137,7 @@
   "about": "Beatlab cuts incoming sound into slices. Repeat a slice or write a new rhythm.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.33",
+  "number": "2.32",
   "cells": 0,
   "heads": [
    {
@@ -2199,7 +2168,7 @@
   "about": "Record a phrase on a track and let each pass change it. Looplab has four decks, A through D. They all hear the signal at the same point in the effects rack.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.34",
+  "number": "2.33",
   "cells": 0,
   "heads": [
    {
@@ -2242,7 +2211,7 @@
   "about": "A little drive softens the attacks of a clean sound. A loop can lose a little more on each trip round the recorder.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.35",
+  "number": "2.34",
   "cells": 8,
   "heads": [
    {
@@ -2302,7 +2271,7 @@
   "about": "Draw in VideoLab or animate shapes in SPL.",
   "part": "studio",
   "group": "Pictures",
-  "number": "2.36",
+  "number": "2.35",
   "cells": 4,
   "heads": [
    {
@@ -2347,7 +2316,7 @@
   "about": "A video can combine scenes, recordings and live views of the Room.",
   "part": "studio",
   "group": "Pictures",
-  "number": "2.37",
+  "number": "2.36",
   "cells": 2,
   "heads": [
    {
@@ -2434,7 +2403,7 @@
   "about": "In Room, play a moving picture with notes from the song.",
   "part": "studio",
   "group": "Pictures",
-  "number": "2.38",
+  "number": "2.37",
   "cells": 0,
   "heads": [
    {
@@ -2465,7 +2434,7 @@
   "about": "See a sound, measure a note and use the moving trace in a film.",
   "part": "studio",
   "group": "Pictures",
-  "number": "2.39",
+  "number": "2.38",
   "cells": 0,
   "heads": [
    {
@@ -2504,7 +2473,7 @@
   "about": "Open the Console of the mixer, and choose Finish in the box Main. The page measures the sound after the Main strip. Its address is #room:reference/in.",
   "part": "studio",
   "group": "Finishing",
-  "number": "2.40",
+  "number": "2.39",
   "cells": 0,
   "heads": [
    {
@@ -2535,7 +2504,7 @@
   "about": "Exporting is saving a song, or a part of it, as files for other programs. The Export room makes a sound file of the song, a file of each sound, the notes as MIDI or MusicXML, and a video.",
   "part": "studio",
   "group": "Finishing",
-  "number": "2.41",
+  "number": "2.40",
   "cells": 1,
   "heads": [
    {
@@ -21371,6 +21340,10 @@
     "text": "playground.listen"
    },
    {
+    "id": "playground-motion",
+    "text": "playground.motion"
+   },
+   {
     "id": "playground-mute",
     "text": "playground.mute"
    },
@@ -21405,6 +21378,10 @@
    {
     "id": "playground-sample",
     "text": "playground.sample"
+   },
+   {
+    "id": "playground-select",
+    "text": "playground.select"
    },
    {
     "id": "playground-stop",
@@ -24107,38 +24084,6 @@
     "text": "faults.list"
    },
    {
-    "id": "feedback-add",
-    "text": "feedback.add"
-   },
-   {
-    "id": "feedback-choose",
-    "text": "feedback.choose"
-   },
-   {
-    "id": "feedback-close",
-    "text": "feedback.close"
-   },
-   {
-    "id": "feedback-edit",
-    "text": "feedback.edit"
-   },
-   {
-    "id": "feedback-list",
-    "text": "feedback.list"
-   },
-   {
-    "id": "feedback-notes",
-    "text": "feedback.notes"
-   },
-   {
-    "id": "feedback-remove",
-    "text": "feedback.remove"
-   },
-   {
-    "id": "feedback-reopen",
-    "text": "feedback.reopen"
-   },
-   {
     "id": "go-all",
     "text": "go.all"
    },
@@ -24285,10 +24230,6 @@
    {
     "id": "page-sounds",
     "text": "page.sounds"
-   },
-   {
-    "id": "page-start",
-    "text": "page.start"
    },
    {
     "id": "page-theory",

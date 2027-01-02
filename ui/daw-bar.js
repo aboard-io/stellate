@@ -1,4 +1,4 @@
-// THE BAR OVER EVERYTHING: the song at the left, what plays it in the middle, and at the right undo, the level, and the choice of
+// THE BAR OVER EVERYTHING: the mark at the left, which opens the menu beside the song, what plays it in the middle, and at the right undo, the level, and the choice of
 // the song or the map. It is one row, and the same whatever is open. Defines window.S88DawBar: a function of the page's helpers (g) and
 // of what the page does.
 (function () {
@@ -65,8 +65,9 @@ function draw() {
   const scripting = script && button('script-stop', msg('macro-stop'), e => g.scriptStop(e.currentTarget), [h('i', { class: 'dot' }), msg('macro-sign')], { class: 'pl-b scripting', 'aria-haspopup': 'menu' });
   const MARK = '<svg class="s88-mark" width="32" height="14" viewBox="0 0 40 17" aria-hidden="true"><defs><path id="s88mk" d="M.65 0H2.8Q3.45 0 3.45 .65V12.5H0V.65Q0 0 .65 0ZM0 14H3.45V16.35Q3.45 17 2.8 17H.65Q0 17 0 16.35Z"/></defs><g transform="matrix(1 0 -.45 1 7.65 0)"><use href="#s88mk" fill="#f63"/><use href="#s88mk" x="4.125" fill="#fb2"/><use href="#s88mk" x="8.25" fill="#9d4"/><use href="#s88mk" x="12.375" fill="#3cb"/><use href="#s88mk" x="16.5" fill="#5af"/><use href="#s88mk" x="20.625" fill="#87f"/><use href="#s88mk" x="24.75" fill="#c6e"/><use href="#s88mk" x="28.875" fill="#f7b"/></g></svg>';
   const left = h('div', null,
-    !small && button('side', side ? msg('bar-hide-browser') : msg('bar-show-browser'), page.side.turn, icon('side', 20), { 'aria-pressed': String(side) }),
-    !small && h('span', { class: 'song-name', title: g.nice(s.name) }, g.nice(s.name)),
+    // (the one menu: it opens what stands at the left, the song and the library under it, and while that is open it is what closes it)
+    h('button', { type: 'button', class: 'song brand-menu', 'data-k': 'side', 'aria-expanded': String(side), title: msg(side ? 'bar-hide-browser' : 'bar-show-browser'), 'aria-label': msg(side ? 'bar-hide-browser' : 'bar-show-browser'), onclick: page.side.turn },
+      h('span', { class: 'mark', html: MARK }), side && icon('close', 16)),
     // (narrower, it is in the song's menu)
     wide > 1560 && !its && fresh && button('capture', msg('keep-playing'), keep, msg('keep-short'), { class: 'pl-b' }));
   const metre = its?.metre || s.meter || { num: 4, den: 4 };
@@ -100,13 +101,10 @@ function draw() {
     // (what is under the bar)
     // (the song three ways. A phone has room for the name of the one it is in, and the others under it)
     compactViews ? button('view', msg('app-view'), viewMenu, wide <= 425 ? P.sign(VIEW_SIGNS[view] || VIEW_SIGNS.classic) : VIEWS().find(v => v[0] === view)?.[1] || msg('app-arrange'), { class: 'pl-b', 'aria-haspopup': 'menu' })
-      : [P.choice(msg('app-view'), VIEWS(), view, page.go, VIEW_SIGNS), button('view', msg('app-view'), viewMenu, icon('more'), { 'aria-haspopup': 'menu' })],
-    W.S88Feedback.buttons(),
-    h('button', { type: 'button', class: 'song brand-menu', 'data-k': 'song', 'aria-haspopup': 'menu', title: msg('bar-song-menu', { name: g.nice(s.name) }), 'aria-label': msg('bar-song-menu', { name: g.nice(s.name) }), onclick: e => g.songMenu(e.currentTarget), html: MARK }));
+      : [P.choice(msg('app-view'), VIEWS(), view, page.go, VIEW_SIGNS), button('view', msg('app-view'), viewMenu, icon('more'), { 'aria-haspopup': 'menu' })]);
   el.classList.toggle('small', small);
   el.classList.toggle('mid', !small && wide < 1560);
   g.keep(() => el.replaceChildren(left, middle, right));
-  W.S88Feedback.told(el);
 }
 return {
   draw,

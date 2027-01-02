@@ -1101,14 +1101,6 @@ This index lists every function, library function, command and block word of SPL
 - [faults.list](cmd-view.md#faults-list), View and page commands
 - [featured_section_index](lib-step-compose.md#featured-section-index), The step-compose library
 - [FEEDBACK](words-dsp.md#feedback), Sound program nodes
-- [feedback.add](cmd-view.md#feedback-add), View and page commands
-- [feedback.choose](cmd-view.md#feedback-choose), View and page commands
-- [feedback.close](cmd-view.md#feedback-close), View and page commands
-- [feedback.edit](cmd-view.md#feedback-edit), View and page commands
-- [feedback.list](cmd-view.md#feedback-list), View and page commands
-- [feedback.notes](cmd-view.md#feedback-notes), View and page commands
-- [feedback.remove](cmd-view.md#feedback-remove), View and page commands
-- [feedback.reopen](cmd-view.md#feedback-reopen), View and page commands
 - [feedingback](lib-room.md#feedingback), The room library
 - [feel](lib-genres.md#feel), The genres library
 - [feel_mix](lib-cube-rhythm.md#feel-mix), The cube-rhythm library
@@ -2323,7 +2315,6 @@ This index lists every function, library function, command and block word of SPL
 - [page.snap](cmd-view.md#page-snap), View and page commands
 - [page.songs](cmd-view.md#page-songs), View and page commands
 - [page.sounds](cmd-view.md#page-sounds), View and page commands
-- [page.start](cmd-view.md#page-start), View and page commands
 - [page.theory](cmd-view.md#page-theory), View and page commands
 - [paint.addFrame](cmd-paint.md#paint-addframe), Paint commands
 - [paint.beats](cmd-paint.md#paint-beats), Paint commands
@@ -2565,6 +2556,7 @@ This index lists every function, library function, command and block word of SPL
 - [playground.join](cmd-playground.md#playground-join), Playground commands
 - [playground.keep](cmd-playground.md#playground-keep), Playground commands
 - [playground.listen](cmd-playground.md#playground-listen), Playground commands
+- [playground.motion](cmd-playground.md#playground-motion), Playground commands
 - [playground.mute](cmd-playground.md#playground-mute), Playground commands
 - [playground.open](cmd-playground.md#playground-open), Playground commands
 - [playground.pin](cmd-playground.md#playground-pin), Playground commands
@@ -2574,6 +2566,7 @@ This index lists every function, library function, command and block word of SPL
 - [playground.remove](cmd-playground.md#playground-remove), Playground commands
 - [playground.route](cmd-playground.md#playground-route), Playground commands
 - [playground.sample](cmd-playground.md#playground-sample), Playground commands
+- [playground.select](cmd-playground.md#playground-select), Playground commands
 - [playground.stop](cmd-playground.md#playground-stop), Playground commands
 - [playground.translate](cmd-playground.md#playground-translate), Playground commands
 - [playground.tug](cmd-playground.md#playground-tug), Playground commands

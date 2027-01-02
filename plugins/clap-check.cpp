@@ -206,16 +206,35 @@ int main(int argc, char **argv) {
         };
     }
     double energy = 0;
-    for (int j = 0; j < 96; ++j) {
-        block.steady_time = j * 512;
-        position.song_pos_beats = clap_beattime(double(j * 512) / 24000 * CLAP_BEATTIME_FACTOR);
-        for (int i = 0; i < 512; ++i)
-            feed[i] = float(.1 * std::sin(.013 * (i + j * 512)));
-        REQUIRE(p->process(p, &block) != CLAP_PROCESS_ERROR);
-        for (int i = 0; i < 512; ++i)
-            energy += l[i] * l[i] + r[i] * r[i];
-        events.size = [](auto *) { return 0u; };
+    const auto ring = [&] {
+        energy = 0;
+        events.ctx = &note;
+        events.size = [](auto *) { return 1u; };
+        for (int j = 0; j < 96; ++j) {
+            block.steady_time = j * 512;
+            position.song_pos_beats = clap_beattime(double(j * 512) / 24000 * CLAP_BEATTIME_FACTOR);
+            for (int i = 0; i < 512; ++i)
+                feed[i] = float(.1 * std::sin(.013 * (i + j * 512)));
+            if (p->process(p, &block) == CLAP_PROCESS_ERROR) return false;
+            for (int i = 0; i < 512; ++i)
+                energy += l[i] * l[i] + r[i] * r[i];
+            events.size = [](auto *) { return 0u; };
+        }
+        return true;
+    };
+    // A host may give every parameter back as it was told it. The sound is still the one that was there.
+    REQUIRE(ring());
+    const double before = energy;
+    for (const auto id : ids) {
+        REQUIRE(knobs->get_value(p, id, &e.value));
+        e.param_id = id;
+        events.ctx = &e;
+        events.size = [](auto *) { return 1u; };
+        knobs->flush(p, &events, &capture);
     }
+    REQUIRE(ring());
+    std::cout << d->name << " energy " << before << ", with its own values given back " << energy << std::endl;
+    REQUIRE(energy > before / 4 && energy < before * 4);
     REQUIRE(!clock || strikes > 0);
     REQUIRE(std::isfinite(energy) && energy > 1e-4);
     std::cout << d->name << " " << ids.size() << " parameters including bypass, " << bytes.size()

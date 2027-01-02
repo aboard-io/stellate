@@ -25,7 +25,7 @@ function answers(path) {
   });
   return taken;
 }
-for (const path of ['/scores', '/scores/find?shelf=Carols', '/scores/abc.spl', '/feedback', '/feedback?x=1',
+for (const path of ['/scores', '/scores/find?shelf=Carols', '/scores/abc.spl', '/audio-log', '/audio-log?x=1',
   '/atlas', '/atlas/manifest.json', '/atlas/search?q=a', '/atlas/search?q=b', '/atlas/events',
   '/time', '/time/about', '/time/find?q=a', '/time/loose?unit=year&at=1'])
   assert.equal(answers(path), false, path + ' is the server\'s');

@@ -1,16 +1,16 @@
 {
  "title": "The song menu",
- "about": "Press the name of the song in the bar to open this menu.",
+ "about": "Press the Stellate button at the left of the bar. This menu is at the top of the panel.",
  "address": "#song",
  "do": [
   "click:css=.bar .song"
  ],
- "in": ".pl-pop",
+ "in": ".finder .of-song",
  "controls": [
   {
    "name": "New",
    "range": "Button",
-   "about": "Opens a menu: an empty song, a piece for two hands, the Compose room, Playground, Genre studio and the start page."
+   "about": "Opens a menu: an empty song, a piece for two hands, the Compose room, Playground, and Genre studio."
   },
   {
    "name": "Open",
@@ -28,7 +28,7 @@
    "about": "Saves the song under another name. What was saved before stays as it was."
   },
   {
-   "name": "Rename…",
+   "name": "The song's name",
    "range": "Button",
    "about": "Changes the name of the song."
   },

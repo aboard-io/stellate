@@ -5,6 +5,7 @@
 //     o.do      what the page does in place of the bare command, by the row's k: it chooses the thing first, or says what was done
 //     o.keys    the keys that do the same, by k, where they are not in the set of shortcuts
 //     o.parts   what the page draws itself, by the part's name: () => elements and rows
+//   buttons(name, at, o)    the same as buttons that lie open. Here AT is a function
 //   ask(el, label, value, done, max)   a name, typed
 // It also gives the page's side of the commands page.* (ui/os/app/page.js), in A.opens.
 (function (W) {
@@ -48,5 +49,15 @@ const half = (r, go) => h('button', { type: 'button', class: 'pl-b', role: 'menu
 const items = (name, at, o = {}) => draw(Menus.of(name, at), o);
 /** @type {S88MenuRowsApi['open']} */
 const open = (el, name, at, o = {}) => { from = el; return P.menu(el, items(name, at, o), { label: o.label || msg('control-menu'), ...o.closed && { closed: o.closed } }); };
-W.S88MenuRows = { open, items, ask, under, gives: does => { A.opens = { ...A.opens, ...does }; } };
+/** a menu that lies open: a button for each of its rows, and a smaller menu hangs from its own. AT is asked again at each press
+ *  @type {S88MenuRowsApi['buttons']} */
+const buttons = (name, at, o = {}) => Menus.of(name, at()).flatMap(r => r === '-' ? [] : [h('button', {
+  type: 'button', class: 'pl-b pl-q', 'data-k': r.k, disabled: !!r.off, ...r.rows && { 'aria-haspopup': 'menu' },
+  onclick: async (/** @type {PointerEvent & { currentTarget: HTMLElement }} */ e) => {
+    const el = from = e.currentTarget, now = Menus.of(name, at()).find(x => x !== '-' && x.k === r.k);
+    if (!now || now === '-') return;
+    if (now.rows) return void P.menu(el, draw(await now.rows(), o), { label: now.name });
+    return now.ask ? ask(el, msg(now.ask), now.value || '', v => Menus.run(now, v), now.max) : o.do?.[now.k] ? o.do[now.k]?.(now, undefined) : Menus.run(now);
+  } }, r.name)]);
+W.S88MenuRows = { open, items, buttons, ask, under, gives: does => { A.opens = { ...A.opens, ...does }; } };
 })(window);

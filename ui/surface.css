@@ -124,6 +124,11 @@ body.library-over:is(.room-inside, .canvas-inside, .notation-inside) #daw .za-f[
   background: #fff; touch-action: auto; overflow: hidden;
   --sheet: #fff; --paper: #f3f5f5; --soft: #dfe3e3; --ink: var(--pl-ink); --facts: var(--pl-soft); --edge: #9aa1a5; --focus: #1d5bff }
 .finder [hidden] { display: none !important }
+/* (the song that is open: its name, and what is done with a song) */
+.finder .of-song { flex: none; order: -2; padding: 6px 6px 9px; background: var(--paper); border-bottom: 1px solid var(--soft) }
+.pl .finder .of-song .pl-b { height: auto; min-height: 30px; padding: 3px 6px !important; white-space: normal; text-align: start; font-size: .875rem }
+.pl .finder .of-song > .pl-b { width: 100%; justify-content: flex-start; min-height: 36px; font-size: 1.125rem; font-weight: 700; overflow-wrap: anywhere }
+.finder .of-song .does { display: flex; flex-wrap: wrap }
 .finder .top { flex: none; display: flex; gap: 6px; padding-block: 12px 6px; padding-inline: 12px }
 .finder .top .pl-in { flex: 1; min-width: 0; font-size: .875rem; min-height: 36px; height: auto }
 .finder .where-in { flex: none; order: -1; display: flex; align-items: flex-start; padding: 6px 6px 0; max-height: 25%; overflow: auto }
@@ -219,77 +224,6 @@ body.library-over:is(.room-inside, .canvas-inside, .notation-inside) #daw .za-f[
 [dir="rtl"] .lcd { direction: ltr; unicode-bidi: isolate }
 /* Free-form timebase badges & ruler markers (ui/daw-freeform.js) */
 .ff-badge { display: inline-block; margin-inline-start: 6px; padding: 1px 6px; border-radius: 6px; font-size: 12px; font-weight: 700; letter-spacing: .04em; background: rgba(28,30,33,.14); color: inherit; vertical-align: middle }
-/* Learn and Compose share the same first page on phones and desks. */
-.pl .s88-start {
-  position:fixed; inset:0; margin:0; width:100%; height:100%; max-width:none; max-height:none;
-  border:none; padding:0; background:#f4f3ed; color:#202120; overflow:auto; overscroll-behavior:none;
-  font: inherit; touch-action:pan-y;
-}
-.s88-start::backdrop { background:#f4f3ed }
-.start-inner { max-width:1160px; margin:auto; padding:calc(var(--safe-t) + 24px) 4% calc(var(--safe-b) + 18px) }
-.s88-start header { display:flex; align-items:center; justify-content:space-between; gap:12px }
-.s88-start header button { padding:12px 3px; font-size:14px; font-weight:650; min-height:var(--tap); text-align:end }
-.s88-start header button:hover { text-decoration:underline }
-.s88-start .start-head { padding-bottom:18px; border-bottom:2px solid currentColor }
-.s88-start .start-head b { font:900 18px/1 system-ui; letter-spacing:-.8px; white-space:nowrap }
-.s88-start .start-head em { background:#ff7447; padding:1px 6px; border-radius:6px; font-style:normal }
-.s88-start .start-head div { display:flex; align-items:center; justify-content:flex-end; gap:18px; min-width:0 }
-.s88-start .start-head div > button:last-of-type { color:white; background:#202120; border-radius:12px; padding:12px 18px; max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-.s88-start main { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4% }
-.s88-start h2 { margin:24px 0 18px; font:750 clamp(30px,4vw,3.5rem)/1 system-ui; letter-spacing:-.055em }
-.s88-start section header button { margin-top:12px }
-.s88-start .start-list { display:grid; gap:6px }
-.s88-start h3 { margin:18px 0 3px; font-size:14px; font-weight:700 }
-.s88-start h3:first-child { margin-top:0 }
-.s88-start h3:first-child + .start-choice { min-height:114px; grid-template-columns:minmax(110px,30%) 1fr 12px }
-.s88-start h3:first-child + .start-choice strong { font-size:24px }
-.s88-start .start-choice {
-  display:grid; grid-template-columns:76px 1fr 12px; align-items:center; gap:18px; padding:12px; padding-inline-end:18px;
-  min-height:72px; text-align:start; background:#fff; border-radius:12px; box-shadow:0 1px 2px #20212020;
-}
-.s88-start .start-choice:first-child { min-height:114px; grid-template-columns:minmax(110px,30%) 1fr 12px }
-.start-art { align-self:stretch; display:grid; align-items:center; border-radius:6px }
-.start-art svg { width:100% }
-.start-choice strong,.start-choice small { display:block }
-.start-choice strong { font-size:18px; line-height:1.15; font-weight:700; letter-spacing:-.02em }
-.start-choice:first-child strong { font-size:24px }
-.start-choice small { margin-top:3px; line-height:1.28; font-size:14px; color:#525455 }
-.start-choice i { font:24px/1 system-ui; color:#686960 }
-.s88-start .start-choice:hover { box-shadow:0 0 0 2px #202120 }
-.s88-start footer { margin-top:24px; font-size:14px; color:#525455 }
-@media(max-width:850px) {
-  .s88-start main {grid-template-columns:1fr; gap:3px}
-  .s88-start .start-choice,.s88-start .start-choice:first-child,.s88-start h3:first-child + .start-choice {grid-template-columns:64px 1fr 9px;gap:12px;min-height:72px}
-  .s88-start .start-choice:first-child strong,.s88-start h3:first-child + .start-choice strong {font-size:18px}
-  .s88-start h2 {margin:18px 0 12px}
-  .s88-start .start-head {padding-bottom:12px}
-  .start-inner {padding-top:calc(var(--safe-t) + 12px)}
-}
-.start-switch { display:none }
-@media(max-width:850px) {
-  .s88-start .start-head div {gap:12px}
-  .start-switch button small {display:block;font-size:12px;font-weight:550}
-  .start-switch button {line-height:1.1}
-  .s88-start .start-head div > button {font-size:14px}
-  .s88-start .start-head div > button:last-of-type {max-width:126px;padding:6px 12px}
-  .start-switch { display:flex; margin-top:18px; background:#dfdfd9; padding:3px; border-radius:12px }
-  .start-switch button { flex:1; border-radius:6px; min-height:var(--tap); font-size:18px; font-weight:700 }
-  .start-switch [aria-pressed=true] { background:#fff; box-shadow:var(--pl-lift) }
-  .s88-start[data-side=Learn] section[aria-label=Compose],.s88-start[data-side=Compose] section[aria-label=Learn] { display:none }
-  .s88-start h2 {font-size:30px}
-  .s88-start section header button {margin-top:3px}
-}
-
-.s88-start .start-head b:focus {outline:none}
-@media(max-width:530px) {
-  .s88-start .start-head {display:grid; grid-template-columns:1fr auto; gap:6px 0; padding-bottom:6px}
-  .s88-start .start-head div {display:contents}
-  .s88-start .start-head div > button:last-of-type {grid-column:2;grid-row:2;max-width:42vw}
-  .s88-start .start-head .fb {grid-column:2;grid-row:1;justify-self:end}
-  .s88-start .start-head div > button:first-of-type {grid-column:1;grid-row:2;justify-self:start;padding:0;text-align:start}
-  .start-switch {margin-top:12px}
-}
-
 /* Keep Stop available beside the one-press return to the song. */
 #daw .scripting { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px }
 #daw .scripting .dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--pl-hot) }
@@ -338,11 +272,10 @@ body.library-over:is(.room-inside, .canvas-inside, .notation-inside) #daw .za-f[
 /* WHAT IS STILL COMING after the start (ui/kit/loading.js): the string of ui/index.html, small, under the name of the song, or of the room that
    is open. --coming is how much is here */
 .coming { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
-.bar .song, .rowtop .song, .za-h h2 { --in: 6px }
-.rowtop .song { --in: 12px } .za-h h2 { --in: 0px }
-:is([data-coming=bar] .bar .song, [data-coming=name] .rowtop .song, [data-coming=room] .za-f:has(.room) > .za-h h2) { position: relative; overflow: visible }
-:is([data-coming=bar] .bar .song, [data-coming=name] .rowtop .song, [data-coming=room] .za-f:has(.room) > .za-h h2)::before,
-:is([data-coming=bar] .bar .song, [data-coming=name] .rowtop .song, [data-coming=room] .za-f:has(.room) > .za-h h2)::after {
+.bar .song { --in: 6px } .za-h h2 { --in: 0px }
+:is([data-coming=bar] .bar .song, [data-coming=room] .za-f:has(.room) > .za-h h2) { position: relative; overflow: visible }
+:is([data-coming=bar] .bar .song, [data-coming=room] .za-f:has(.room) > .za-h h2)::before,
+:is([data-coming=bar] .bar .song, [data-coming=room] .za-f:has(.room) > .za-h h2)::after {
   content: ""; position: absolute; inset-inline-start: var(--in); bottom: 0; width: calc(100% - var(--in) - 6px); min-width: 96px; height: 6px; pointer-events: none; transition: transform .25s ease-out, clip-path .25s ease-out, opacity .2s; animation: coming .3s }
 [data-coming=room] .za-f:has(.room) > .za-h h2::before, [data-coming=room] .za-f:has(.room) > .za-h h2::after { bottom: -1px }
 .bar.small .song::before, .bar.small .song::after { min-width: 0 !important }

@@ -18,7 +18,7 @@ try {
     await x('go.' + key);
     const at = await p.evaluate(() => [window.S88Daw.ui.tab]);
     if (tabs[key]) assert.equal(at[0], tabs[key], key); else if (key !== 'arrange') {
-      await p.waitForFunction(() => document.querySelector('[data-k=side]').getAttribute('aria-pressed') === 'true');
+      await p.waitForFunction(() => document.querySelector('[data-k=side]').getAttribute('aria-expanded') === 'true');
       const shelf = await p.evaluate(() => document.querySelector('.way')?.textContent || ''); assert.match(shelf, key === 'studios' ? /Studios/ : /Songs/, key);
     }
   }

@@ -23,6 +23,7 @@ Table: Commands on this page
 | [`playground.join`](#playground-join) | Links a player, so that it moves with the others that are linked. |
 | [`playground.keep`](#playground-keep) | Makes an editable song of the recording and puts it in Arrange, in place of the song that is open. |
 | [`playground.listen`](#playground-listen) | Plays the recording. |
+| [`playground.motion`](#playground-motion) | Draw from an instrument. Each dot lasts one bar. Move up for louder, left or right to pan. (PAN, VOLUME). |
 | [`playground.mute`](#playground-mute) | Leaves a player out of the music. |
 | [`playground.open`](#playground-open) | Opens Playground. |
 | [`playground.pin`](#playground-pin) | Keeps a player where it is while others move. |
@@ -32,6 +33,7 @@ Table: Commands on this page
 | [`playground.remove`](#playground-remove) | Takes away a second player. |
 | [`playground.route`](#playground-route) | Takes a player through several genres, one a bar. |
 | [`playground.sample`](#playground-sample) | Print the tune and harmony together. Pick a new groove to cut the recording against its drums. |
+| [`playground.select`](#playground-select) | Choose players by number, separated by commas. Clear the selection to change the whole band and mix. (SHIFT, GROUP). |
 | [`playground.stop`](#playground-stop) | Stops, and your song comes back. |
 | [`playground.translate`](#playground-translate) | Keep the tune. Pick a different band to play it with their own accents and phrasing. |
 | [`playground.tug`](#playground-tug) | Moves a sound of the mixer and plays it. |
@@ -309,6 +311,23 @@ and 18 more changes
 
 See also: [`playground.keep`](cmd-playground.md#playground-keep), [`playground.record`](cmd-playground.md#playground-record).
 
+## playground.motion
+
+```text
+playground.motion player=WHOLE points=LIST
+```
+
+Draw from an instrument. Each dot lasts one bar. Move up for louder, left or right to pan. (PAN, VOLUME).
+
+Table: Arguments of playground.motion
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `player` | whole number | Yes |  |  |  |
+| `points` | list | Yes |  |  | Two to sixteen {x,y} points, one per measure. Left to right and loud to quiet run from -1 to 1. An empty list clears the path. |
+
+See also: [`playground.keep`](cmd-playground.md#playground-keep), [`playground.listen`](cmd-playground.md#playground-listen), [`playground.mute`](cmd-playground.md#playground-mute), [`playground.open`](cmd-playground.md#playground-open).
+
 ## playground.mute
 
 ```text
@@ -537,7 +556,23 @@ Table: Arguments of playground.sample
 | `to` | string | Yes |  |  |  |
 | `amount` | whole number | Yes |  |  |  |
 
-See also: [`playground.remove`](cmd-playground.md#playground-remove), [`playground.route`](cmd-playground.md#playground-route), [`playground.stop`](cmd-playground.md#playground-stop), [`playground.translate`](cmd-playground.md#playground-translate).
+See also: [`playground.remove`](cmd-playground.md#playground-remove), [`playground.route`](cmd-playground.md#playground-route), [`playground.select`](cmd-playground.md#playground-select), [`playground.stop`](cmd-playground.md#playground-stop).
+
+## playground.select
+
+```text
+playground.select who=TEXT
+```
+
+Choose players by number, separated by commas. Clear the selection to change the whole band and mix. (SHIFT, GROUP).
+
+Table: Arguments of playground.select
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `who` | string | Yes |  |  | Comma-separated player numbers, starting at zero. Empty means everyone. |
+
+See also: [`playground.route`](cmd-playground.md#playground-route), [`playground.sample`](cmd-playground.md#playground-sample), [`playground.stop`](cmd-playground.md#playground-stop), [`playground.translate`](cmd-playground.md#playground-translate).
 
 ## playground.stop
 
@@ -579,7 +614,7 @@ Table: Arguments of playground.translate
 | `to` | string | Yes |  |  |  |
 | `amount` | whole number | Yes |  |  |  |
 
-See also: [`playground.sample`](cmd-playground.md#playground-sample), [`playground.stop`](cmd-playground.md#playground-stop), [`playground.tug`](cmd-playground.md#playground-tug), [`playground.undo`](cmd-playground.md#playground-undo).
+See also: [`playground.select`](cmd-playground.md#playground-select), [`playground.stop`](cmd-playground.md#playground-stop), [`playground.tug`](cmd-playground.md#playground-tug), [`playground.undo`](cmd-playground.md#playground-undo).
 
 ## playground.tug
 

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
 
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/\/feedback$/.test(m.location().url)) errors.push(m.text()); }); // (the box of notes is not on the tests' server)
+const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 const song = (f, a) => page.evaluate(`(${f})(window.S88.song, ${JSON.stringify(a)})`), undo = () => page.evaluate(() => window.S88C.exec('edit.undo')), card = id => page.locator(`[data-card="${id}"]`);
 const tab = async (t, tr) => { await page.evaluate(([t, tr]) => { const U = window.S88Daw.ui; U.tab = t; U.t = tr; U.shut = false; window.S88Daw.paint(); }, [t, tr]); await page.waitForTimeout(300); };
 const drag = async (a, b) => { const p = page.locator(a), q = page.locator(b); await p.scrollIntoViewIfNeeded(); const x = await p.boundingBox(), y = await q.boundingBox(); await page.mouse.move(x.x + x.width / 2, x.y + x.height / 2); await page.mouse.down(); await page.mouse.move(x.x + x.width / 2 + 12, x.y + x.height / 2, { steps: 2 }); await page.mouse.move(y.x + y.width / 2, y.y + y.height / 2, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(250); };

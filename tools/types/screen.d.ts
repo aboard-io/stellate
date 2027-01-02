@@ -15,7 +15,7 @@ interface ScreenEl {
   parentElement: ScreenEl | null;
   readonly classList: { remove(...names: string[]): void; contains(name: string): boolean };
   style: { said?: unknown };
-  className: string; html?: string; placeholder?: string; src?: string;
+  className: string; html?: string; textContent?: string | null; placeholder?: string; src?: string;
   hidden?: boolean; disabled?: boolean; open?: boolean;
   onload?: (() => void) | null;
   setAttribute(k: string, v: unknown): void;
@@ -83,6 +83,36 @@ interface ScreenPage extends HousePage {
 }
 interface HouseChapter { n: string; head: string; title: string }
 interface HouseLibrary { ready(): Promise<unknown>; search(words: string): unknown }
+/** one row of the library, and a shelf of it with its families */
+interface ScreenEntry { id: string; name: string; says?: string; family: string; open?: unknown; use?: unknown }
+interface ScreenShelf { id: string; name?: string; families?: { name: string; items: ScreenEntry[] }[] }
+/** the library as the rehearsals use it: looked through by words, and a row of it used on a track */
+interface ScreenLibrary extends HouseLibrary {
+  few: number; shelves: ScreenShelf[];
+  found(words: string): { id?: string; name?: string; items: ScreenEntry[] }[];
+  use(e: ScreenEntry, target: unknown): unknown;
+  get(id: string): unknown;
+}
+/** the song, with what the rehearsals read of it besides what the desks do */
+interface ScreenNote extends DeskNote { a?: number; g?: number }
+interface ScreenPattern extends DeskPattern { notes: ScreenNote[] }
+interface ScreenTrack extends DeskTrack { mute?: number | boolean; patterns: ScreenPattern[] }
+interface ScreenSong extends DeskSong {
+  tracks: ScreenTrack[];
+  sections: { scene: string; bars: number; repeat?: number; transition?: object }[];
+  progs: { chords: { deg?: string | number; root?: string | number }[] }[];
+}
+/** what the page's help offers next */
+interface ScreenOffer { command: string; args: object; ask?: string[]; why: string }
+/** the graph, with its help and the names of its commands */
+interface ScreenCommands extends Omit<DeskSession['C'], 'help'> {
+  act(id: string, args?: object, value?: unknown): unknown;
+  labelOf(id: string, args?: object): string;
+  help: { next(o?: { most?: number }): ScreenOffer[] };
+}
+/** a followed lesson: its steps, and what each is checked by */
+interface ScreenCheck { bpm: number; sound: string; track: number; listen: number | unknown[]; part: number; transition: string; meter: string }
+interface ScreenLesson { steps: { goal: string; check: ScreenCheck | ScreenCheck[] }[] }
 interface HousePlayer { on: boolean; status: null; play(): Promise<boolean>; change(): void; stop(): void; end(): void }
 /** the parts of the page's own scripts that are used here, where they leave them */
 interface HouseHost {
@@ -94,13 +124,17 @@ interface HouseHost {
   S88Browse(g: HousePage): HouseLibrary;
   S88DocSearch: { make(index: object, search: object): { find(q: string, o: { limit: number }): { list: HouseChapter[] } } };
   S88Audition: { player(): HousePlayer; page: object };
+  S88Host: { use(o: { prompt(q: { title: string; text?: string }, then: (answer: string) => void): void }): void };
+  S88LibraryPreview: { target(e: ScreenEntry, tracks: DeskTrack[], t: number): unknown };
+  S88Ops: { set(path: (string | number)[], value: unknown): object };
   S88Rooms: { opened(id: string): void; mount(id: string, box: ScreenEl, g: object): Promise<ScreenRoom | undefined> };
   S88Start: { prepare(g: object): { ready(): void } };
-  S88TutorialCard?: { close?(): void };
-  S88Surface?: object; S88Keymaps?: object; S88Feedback?: object; S88Daw?: object; S88Plain?: object;
+  S88TutorialCard?: { close?(): void; now?: { at: number; done: Record<number, boolean> } | null; read(text: string): Promise<ScreenLesson> };
+  S88Surface?: object; S88Keymaps?: object; S88Daw?: object; S88Plain?: { closeMenu(): void };
 }
 interface HouseApp {
   nav?: object;
+  U: { track: number };
   editBy(ops: ScreenOps, label?: string): unknown;
   setSong(song: DeskSong, name: string, o: { label: string }): unknown;
 }

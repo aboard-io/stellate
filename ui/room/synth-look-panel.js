@@ -198,7 +198,7 @@ function modular(p, g, rack, put, knob, dial) {
   const { S88RackCase: K, S88RackFaces: F, S88RackDress: D, S88HundredPanel: H, S88RackPanel: M, S88Racks: R } = root;
   const places = g.case && new Map(K.places(g).list.map(q => [q.name, q]));
   const rows = [], stride = (g.matrix ? M.PANEL + 60 : K.H + 4) + 12;
-  p.modular = true; p.scale = g.case ? .508 / K.HP : .052;
+  p.modular = true; p.modules = []; p.scale = g.case ? .508 / K.HP : .052;
   for (const m of rack.modules) {
     if (!m.knobs.length && !m.jacks.length) continue;
     const at = places?.get(m.name), row = at?.row ?? (m.name === 'OUT' ? Math.max(0, rows.length - 1) : m.row || 0);
@@ -212,6 +212,8 @@ function modular(p, g, rack, put, knob, dial) {
     rows[row] = x + w;
     p.w = Math.max(p.w, x + w, (g.case?.hp || 0) * K.HP); p.h = Math.max(p.h, y + h);
     p.plates.push([x + 1, y, w - 2, h, at?.plate || look.plate, look.metal]);
+    const first = p.controls.length;
+    p.modules.push({ name: m.name, x, y, w, h });
     p.words.push([label(m.name), x + w / 2, y + 16, 9, 'middle', w - 8, D.letters(m)]);
     p.lines.push([x + 5, y + 25, x + w - 5, y + 25]);
     const draw = (a, px, py, cw, ch) => {
@@ -230,6 +232,7 @@ function modular(p, g, rack, put, knob, dial) {
     for (const [i, a] of (layout.items?.plates || []).entries()) put('key', x + a[0] + a[2] / 2, y + a[1] + a[3] / 2, a[2] * .45, 48 + i, { pad: true, height: a[3] });
     const lamps = F.lamps(m, g);
     lamps.slice(0, Math.floor(w / 10)).forEach((l, i) => put('lamp', x + w - 6 - i * 10, y + 31, 3, m.name + ':' + l.of, { cap: l.col, active: l.set }));
+    for (const q of p.controls.slice(first)) q.mod = m.name;
     if (/\bKEYBOARD\b/.test(m.name)) p.keys = { low: 36, high: 96 };
   }
 }

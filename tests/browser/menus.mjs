@@ -68,7 +68,7 @@ async function through(p, sel, name, ...into) {
     const it = p.locator('.pl-pop button').filter({ hasText: x }).first();
     if (!await it.count()) {
       // Previous songs depend on history. Every step of the Settings paths is required.
-      if (into.length > 1) errors.push('no item ' + x + ' in ' + name);
+      if (/Settings/.test(name)) errors.push('no item ' + x + ' in ' + name);
       break;
     }
     await it.click();
@@ -85,11 +85,15 @@ for (const [size, viewport] of [['desk', { width: 1440, height: 900 }], ['phone'
   await p.evaluate(() => window.S88Surface.page.g.browse.ready());
   const go = async at => { await p.evaluate(a => window.S88App.nav.open(a), at).catch(() => {}); await p.waitForTimeout(700); };
   await buttons(p, size + ' song');
-  const song = small ? '[data-k=song-name]' : '[data-k=song]';
-  await through(p, song, size + ' song menu', /^Settings$/, /^Language/);
-  await through(p, song, size + ' song menu', /^Settings$/, /^Note nam/);
-  await through(p, song, size + ' song menu', /^Settings$/, /^Shortcuts/);
-  await through(p, song, size + ' song menu', /^Previous/);
+  // (the song's menu lies open at the top of what the mark opens)
+  await p.evaluate(`S88App.nav.side(true)`);
+  const song = (/** @type {string} */ name) => `.finder .of-song button:text-is("${name}")`;
+  await through(p, song('Settings'), size + ' song, Settings', /^Language/);
+  await through(p, song('Settings'), size + ' song, Settings', /^Note nam/);
+  await through(p, song('Settings'), size + ' song, Settings', /^Shortcuts/);
+  await through(p, song('Open'), size + ' song, Open', /^Previous/);
+  for (const name of ['New', 'Share']) await through(p, song(name), size + ' song, ' + name);
+  await p.evaluate(`S88App.nav.side(false)`);
   await right(p, '.surface .track[data-t="1"] .rh, .surface .track[data-t="1"]', size + ' track');
   await right(p, '.surface .cell, .surface [data-k^=cell]', size + ' cell');
   await right(p, '.parts [data-k^=sec]', size + ' section');

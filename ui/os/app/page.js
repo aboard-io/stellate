@@ -11,7 +11,6 @@ const kept = { when: () => !!A.opens && M.refusedSong === undefined, whyNot: () 
 C.defs('ui', [
   on('page.blank', 'NEW SONG', 'newdoc', 'An empty song, in place of the one that is open. Undo brings that one back'),
   on('page.piece', 'NEW PIANO PIECE', 'newdoc', 'A song for two hands, with its pages of notation'),
-  on('page.start', 'START PAGE', 'star', 'The page with the songs to begin from'),
   on('page.songs', 'SONGS', 'open', 'The list of songs: yours, and those that come with the program'),
   on('page.file', 'OPEN A FILE', 'open', 'Choose a song, a recording or a MIDI file on this machine'),
   on('page.original', 'SAVE ORIGINAL', 'save', 'A song that could not be read, saved as it came'),

@@ -64,7 +64,7 @@ const HOMES = {
   'Studios > Labs > Weather': 'weather', 'Studios > Labs > Copier': 'copier', 'Studios > Labs > Shadow': 'notice',
   'Browser > Kept': 'library', 'Browser > Wave cubes': 'cube', 'Browser > Path': 'paths', 'Browser > Scripts': 'spl', 'Browser > Scripts > Recorded': 'macro', 'Browser > Scripts > Kit': 'sdk',
   'Settings > Keyboards > Zone': 'zone', 'Settings > Keyboards > MIDI': 'midi', 'Settings > Inputs and outputs': 'io', 'Settings > Machine': 'machine memory', 'Settings > Limits': 'limits', 'Settings > Language': 'app',
-  'Settings > Controls': 'controls', 'Settings > Pointer': 'pointer', 'Settings > Page': 'page', 'Settings > Page > Go': 'go', 'Settings > Page > Menus': 'menu list dialog view.menu', 'Settings > Page > View': 'view text icon', 'Settings > Help': 'help', 'Settings > Help > Feedback': 'feedback faults glitches',
+  'Settings > Controls': 'controls', 'Settings > Pointer': 'pointer', 'Settings > Page': 'page', 'Settings > Page > Go': 'go', 'Settings > Page > Menus': 'menu list dialog view.menu', 'Settings > Page > View': 'view text icon', 'Settings > Help': 'help', 'Settings > Help > Faults': 'faults glitches',
 };
 /** a command that is elsewhere than its family @type {Record<string, string>} */
 const APART = { 'pad.whole': 'Track > Sound', 'patch.value': 'Track > Sound', 'scene.newProg': 'Arrange > Chords', 'scene.prog': 'Arrange > Chords', 'audio.input': 'Settings > Keyboards', 'machine.dac': 'Settings > Machine' };
@@ -101,7 +101,7 @@ const SPLIT = {
   'paint.move': { Turn: 'turnX turnY turnZ', Way: 'ease cyclic trails hold still ramp eye way' },
   'design.genre': { Start: 'blank search pick fromSong seed fresh reseed', Score: 'event lab action transition tile make', About: 'name tradition origin year place tags practice idiom kin notes map', Players: 'sound tuning member playerStyle perform motion lane', Hear: 'hear hearStop listen mute sweep', Rhythm: 'drum drums hit cell seq length cycle bars density feel', Notes: 'note chords code codeExample rows range lyrics contour lift norep', Rules: 'vary wander take each span must curve tendency pull dial rule flag parameter field num type', Look: 'view zoom colour record' },
   design: { Blocks: 'add select move removeNode formula param wire unwire matrix side slider link source program', Look: 'look juice case place own rackLook', Controls: 'control knob dial setting ride model whole cube', Text: 'textDraft text textRevert script', Kinds: 'tool prog instrument net dsp module studio studioPiece signal', Hear: 'hear hearOn preview' },
-  playground: { Genres: 'place blend sample translate route group pin join mute clone remove tug', Players: 'ensemble dialogue', Record: 'record finish capture listen again keep' },
+  playground: { Genres: 'place blend sample translate route group pin join mute clone remove tug', Players: 'select motion ensemble dialogue', Record: 'record finish capture listen again keep' },
   band: { 'Genre slider': 'sliderTarget slider sliderCross sliderCompare sliderLayer sliderHold sliderTune sliderPick sliderSeed sliderReset sliderCommit', Write: 'newSong another mixIn undo play' },
   play: { Solar: 'solarChord solarOrbit solarCommit', Garden: 'gardenTool gardenWeather gardenClear gardenCapture', Story: 'storySelect storyMood storyCaption storyKeep', Pocket: 'pocketMode pocketVoice pocketOct', Subway: 'subwayStop subwayLine subwayClear subwayCommit', Duet: 'duetNote duetStyle duetAnswer duetClear duetKeep' },
   lesson: { Steps: 'next stay nextLesson prevLesson reset back step backtrack', Help: 'coach hearFix try' },
@@ -110,7 +110,7 @@ const SPLIT = {
   builder: { Parts: 'add place take chain put choose', Play: 'play stop notes step plays', Keep: 'save open use keep print toRoom' },
   paths: { Places: 'tool place addPlace removePlace point lay', Make: 'record fromMorph derive free' },
   studio: { Piece: 'another compare apply example genre fresh copy', Play: 'play keys roll pick part' },
-  page: { Songs: 'blank piece start songs file original disk bounce keep', 'On a track': 'sounds lanes row snap', Keys: 'midi keys pad learn' },
+  page: { Songs: 'blank piece songs file original disk bounce keep', 'On a track': 'sounds lanes row snap', Keys: 'midi keys pad learn' },
   sound: { Keep: 'name init put add edit remove', GM: 'gm builtGm builtHybrid' },
   'design.genre.sec': { Plays: 'role player use prog tune beat parts', Size: 'bars reps size fill' },
   synthbook: { Pages: 'open page turn feed past', Play: 'play stop note key hear hush hold', Keep: 'keep record use sketch' },

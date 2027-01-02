@@ -15,14 +15,6 @@ Table: Commands on this page
 | [`app.noteNames`](#app-notenames) | Changes how the app names notes on this device. |
 | [`faults.copy`](#faults-copy) | Copies up to ten recent faults of the program as text, so that you can send them. |
 | [`faults.list`](#faults-list) | Gives up to ten recent faults of the program, each as text. |
-| [`feedback.add`](#feedback-add) | Keeps a comment about the screen in front, or about one thing on it. |
-| [`feedback.choose`](#feedback-choose) | Lets you choose a thing on the page to write a comment about, as **Feedback** in the bar does. |
-| [`feedback.close`](#feedback-close) | Closes a comment that is done with. |
-| [`feedback.edit`](#feedback-edit) | Changes the words of a comment. |
-| [`feedback.list`](#feedback-list) | Opens the list of comments, with their answers. |
-| [`feedback.notes`](#feedback-notes) | Gives every comment that is not deleted: its id, its words, the thing it is about, its state and its answers. |
-| [`feedback.remove`](#feedback-remove) | Takes a comment out of the list. |
-| [`feedback.reopen`](#feedback-reopen) | Opens a closed or a deleted comment again. |
 | [`go.all`](#go-all) | Goes out until all of it is in the window. |
 | [`go.back`](#go-back) | Closes the notes, the room or the studio that is open. |
 | [`go.looplab`](#go-looplab) | Opens [Looplab](../looplab.md) for the selected track. |
@@ -60,7 +52,6 @@ Table: Commands on this page
 | [`page.snap`](#page-snap) | Sets what clips snap to when you drag them. |
 | [`page.songs`](#page-songs) | Shows the list of songs. |
 | [`page.sounds`](#page-sounds) | Opens the sounds a track can use, so you can choose another. |
-| [`page.start`](#page-start) | Shows the start page. |
 | [`page.theory`](#page-theory) | Opens the shelf of scales, rhythms and tunings from around the world. |
 | [`patch.set`](#patch-set) | Sets several places of the sound of the track in one step. |
 | [`patch.value`](#patch-value) | Sets one value of the sound of the selected track, or of the selected pad on a drum track. |
@@ -122,7 +113,7 @@ Needs: the page, open.
 
 This command has no example here. It needs the page, which keeps the faults.
 
-See also: [`faults.list`](cmd-view.md#faults-list), [`feedback.add`](cmd-view.md#feedback-add).
+See also: [`faults.list`](cmd-view.md#faults-list).
 
 ## faults.list
 
@@ -137,150 +128,6 @@ Needs: the page, open.
 This command has no example here. It needs the page, which keeps the faults.
 
 See also: [`faults.copy`](cmd-view.md#faults-copy).
-
-## feedback.add
-
-```text
-feedback.add text=TEXT [on=TEXT]
-```
-
-Keeps a comment about the screen in front, or about one thing on it. It gives the id of the comment.
-
-Table: Arguments of feedback.add
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `text` | string | Yes |  |  | What you want to say. |
-| `on` | string | No |  |  | The name of the thing, as a screen reader says it. Without it, the comment is about the whole screen. |
-
-Needs: the page, open.
-
-This command has no example here. It needs the page, which has the comments.
-
-See also: [`feedback.choose`](cmd-view.md#feedback-choose), [`feedback.edit`](cmd-view.md#feedback-edit).
-
-## feedback.choose
-
-```text
-feedback.choose
-```
-
-Lets you choose a thing on the page to write a comment about, as **Feedback** in the bar does. No control works until you have chosen.
-
-Needs: the page, open.
-
-This command has no example here. It needs the page, which has the comments.
-
-See also: [`feedback.add`](cmd-view.md#feedback-add), [`feedback.list`](cmd-view.md#feedback-list).
-
-## feedback.close
-
-```text
-feedback.close id=TEXT
-```
-
-Closes a comment that is done with. It stays in the list, under **Closed**.
-
-Table: Arguments of feedback.close
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `id` | string | Yes |  |  | Its id, as `feedback.notes` gives it. |
-
-Needs: the page, open.
-
-This command has no example here. It needs the page, which has the comments.
-
-See also: [`feedback.reopen`](cmd-view.md#feedback-reopen).
-
-## feedback.edit
-
-```text
-feedback.edit id=TEXT text=TEXT
-```
-
-Changes the words of a comment. An answered or a closed comment is open again.
-
-Table: Arguments of feedback.edit
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `id` | string | Yes |  |  | Its id, as `feedback.notes` gives it. |
-| `text` | string | Yes |  |  | The new words. |
-
-Needs: the page, open.
-
-This command has no example here. It needs the page, which has the comments.
-
-See also: [`feedback.notes`](cmd-view.md#feedback-notes).
-
-## feedback.list
-
-```text
-feedback.list
-```
-
-Opens the list of comments, with their answers.
-
-Needs: the page, open.
-
-This command has no example here. It needs the page, which has the comments.
-
-See also: [`feedback.notes`](cmd-view.md#feedback-notes).
-
-## feedback.notes
-
-```text
-feedback.notes
-```
-
-Gives every comment that is not deleted: its id, its words, the thing it is about, its state and its answers.
-
-Needs: the page, open.
-
-This command has no example here. It needs the page, which has the comments.
-
-See also: [`feedback.list`](cmd-view.md#feedback-list).
-
-## feedback.remove
-
-```text
-feedback.remove id=TEXT
-```
-
-Takes a comment out of the list.
-
-Table: Arguments of feedback.remove
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `id` | string | Yes |  |  | Its id, as `feedback.notes` gives it. |
-
-Needs: the page, open.
-
-This command has no example here. It needs the page, which has the comments.
-
-See also: [`feedback.reopen`](cmd-view.md#feedback-reopen).
-
-## feedback.reopen
-
-```text
-feedback.reopen id=TEXT
-```
-
-Opens a closed or a deleted comment again.
-
-Table: Arguments of feedback.reopen
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `id` | string | Yes |  |  | Its id, as `feedback.notes` gives it. |
-
-Needs: the page, open.
-
-This command has no example here. It needs the page, which has the comments.
-
-See also: [`feedback.close`](cmd-view.md#feedback-close), [`feedback.remove`](cmd-view.md#feedback-remove).
 
 ## go.all
 
@@ -974,20 +821,6 @@ Needs: the page, open.
 This command has no example here. It needs the page, which opens it.
 
 See also: [`library.find`](cmd-view.md#library-find).
-
-## page.start
-
-```text
-page.start
-```
-
-Shows the start page.
-
-Needs: the page, open.
-
-This command has no example here. It needs the page, which opens it.
-
-See also: [`page.songs`](cmd-view.md#page-songs).
 
 ## page.theory
 

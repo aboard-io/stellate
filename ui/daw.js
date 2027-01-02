@@ -235,22 +235,27 @@ const keyMenu = el => window.S88MenuRows.open(el, 'key', {}, { label: msg('app-k
 const exportSong = async o => { try { say(msg('daw-making-the-file')); const r = await window.S88ExportPage.ask(o, { progress: p => { const e = $('.say:not(.newer)'); if (e) { clearTimeout(sayTimer); e.textContent = msg('daw-making-the-file-progress', { done: Units.percent(p * 100) }); } } }); say(r.error ? r.line : r.name ? msg('daw-saved', { name: r.name }) : r.line); } catch (e) { say(msg('daw-it-couldn-t-be-exported', { error: e.message })); } };
 /** a song opened. False when it was refused: it has been said why, and the song that was here stays */
 /** another song in place of this one. entry: the one under Songs, Yours that it is saved in */
-const open = (song, name, entry) => { if (C.exec('song.load', { song, name: name || undefined, entry: entry || undefined }) === false) { paint(); return false; } Object.assign(U, { t: 0, k: 0, sel: [], live: null, pad: 0, bus: null, mark: null }); Object.assign(TR.loop, { from: 0, to: 0, on: false }); A.U.arrange.at = 0; home(); setTimeout(home, 200); paint(); return true; };
+const open = (song, name, entry) => { if (C.exec('song.load', { song, name: name || undefined, entry: entry || undefined }) === false) { paint(); return false; } Object.assign(U, { t: 0, k: 0, sel: [], live: null, pad: 0, bus: null, mark: null }); A.barLoop.set(null); A.U.arrange.at = 0; home(); setTimeout(home, 200); paint(); return true; };
 /** back to bar 1, once the engine has stopped */
 const home = () => { if (playing()) return; from = 0; A.U.arrange.stopBar = null; C.exec('transport.locate', { bar: 0 }); };
-/** the bar of a phone has no room for Undo: the song's menu has it there */
-const songMenu = el => {
-  const bar = el.closest('header.bar'), keys = window.S88Keymaps;
-  window.S88MenuRows.open(el, 'song', { small: (bar?.clientWidth || innerWidth) < 821, lent: inHand, keymap: keys?.preset(), keysChanged: !!keys && Object.keys(keys.overrides()).length > 0 }, { label: msg('daw-song'), do: {
+/** the song's menu, which lies open over the library: its name, which is typed anew at a press, and what is done with a song. (the bar of a
+ *  phone has no room for Undo: it is here) */
+const songRows = () => {
+  const keys = window.S88Keymaps, at = () => ({ small: innerWidth < 821, lent: inHand, keymap: keys?.preset(), keysChanged: !!keys && Object.keys(keys.overrides()).length > 0 });
+  const all = window.S88MenuRows.buttons('song', at, { do: {
     'edit.undo': () => undo(), 'song.link': () => window.S88DawFiles.share(LENT), 'bounce.run': () => window.S88Performance.quick(LENT, U.t, 'song'),
-    'song.restore': async r => { if (await C.exec(r.run, r.args) !== false) LENT.leave?.(); } } });
+    'song.restore': async r => { if (await C.exec(r.run, r.args) !== false) LENT.songChosen?.(); } } });
+  const name = all.find(e => e.dataset.k === 'song.name');
+  name?.replaceChildren(nice(S().name));
+  Object.assign(name || {}, { title: msg('song-menu-rename') });
+  return [name, h('div', { class: 'does' }, all.filter(e => e !== name))];
 };
 /** the page's side of the commands page.* (ui/os/app/page.js) */
 const does = () => {
   const F = () => window.S88DawFiles, rows = window.S88MenuRows, keys = window.S88Keymaps;
   /** @type {NonNullable<S88AppApi['opens']>} */
   const gives = {
-    'page.blank': () => F().blank(LENT), 'page.piece': () => window.S88DawNoteBase.begin(LENT, rows.under()), 'page.start': () => window.S88Start.show(),
+    'page.blank': () => F().blank(LENT), 'page.piece': () => window.S88DawNoteBase.begin(LENT, rows.under()),
     'page.songs': () => LENT.find('songs'), 'page.file': () => F().choose(LENT), 'page.original': () => F().originals(LENT, rows.under()),
     'song.keep': () => F().keepIt(LENT), 'song.saveAs': () => F().saveAs(LENT, rows.under()), 'page.disk': () => F().save(LENT), 'page.midi': () => F().midi(LENT, rows.under()),
     'page.bounce': ({ t }) => t == null ? window.S88Performance.bounce(LENT, U.t, 'song') : window.S88Performance.bounce(helpers(), t),
@@ -989,7 +994,7 @@ const scriptStop = at => {
   menu(at, [{ label: msg('macro-stop'), go: () => ask(at, msg('script-name'), '', keep) },
     { label: msg('macro-cancel'), go: () => { C.exec('macro.cancel'); paint(); } }], { label: msg('macro-stop') });
 };
-const helpers = () => ({ get TR() { return TR; }, scriptStop, balance, seat, zoomFor, wideOf, holdName, headWide, laneRoom, barWide, notesView: () => N.view(), songMenu, tempoMenu, timeButton, tempoNumber, tempoText, tempoNow, meterMenu, play, playing, lendBar, inHand: () => inHand, undo, barNow, where: () => playing() ? barNow() : stopped(), seen: () => { seen(); }, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange: box => TR.arrange(box), starts, fitted, laneLeast, work, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, openLooplab, fxName, onFace, putEffect, effectMenu, fxCard, busColor, busHue, busName, ways: Ways, soundCards: brief => withPlugs(sound(brief), 'sound'), mixCards: () => withPlugs(mix(false), 'mix'), padEffects, addEffect, panText, waveCube, padsOf, secMenu, trackMenu, addTrack, openSong: open, keyMenu, remix, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, X, Z, N, D, G, U });
+const helpers = () => ({ get TR() { return TR; }, scriptStop, balance, seat, zoomFor, wideOf, holdName, headWide, laneRoom, barWide, notesView: () => N.view(), songRows, tempoMenu, timeButton, tempoNumber, tempoText, tempoNow, meterMenu, play, playing, lendBar, inHand: () => inHand, undo, barNow, where: () => playing() ? barNow() : stopped(), seen: () => { seen(); }, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange: box => TR.arrange(box), starts, fitted, laneLeast, work, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, openLooplab, fxName, onFace, putEffect, effectMenu, fxCard, busColor, busHue, busName, ways: Ways, soundCards: brief => withPlugs(sound(brief), 'sound'), mixCards: () => withPlugs(mix(false), 'mix'), padEffects, addEffect, panText, waveCube, padsOf, secMenu, trackMenu, addTrack, openSong: open, keyMenu, remix, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, X, Z, N, D, G, U });
 async function lend(host) { U.host = host; await openPage(); does(); return LENT; }
 window.S88Daw = { lend, plug, ui: U, paint, ready: false, /** into a room, where the page has rooms */ enter: room => LENT && LENT.enter && LENT.enter(room) };
 })();

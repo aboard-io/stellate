@@ -2,7 +2,7 @@
 // One file that asks for nothing but the pictures and the disk image beside it, so it can be put on any server or opened from a folder.
 const esc = (/** @type {string} */ s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), mb = (/** @type {number} */ n) => (n < 1e7 ? (n / 1e6).toFixed(1) : Math.round(n / 1e6)) + ' MB', url = (/** @type {string} */ f) => f.split('/').map(encodeURIComponent).join('/');
 import {minimum} from './catalog.mjs';
-/** @param {{version:string,disk:{file:string,bytes:number},source?:{file:string,bytes:number}|null,plugins:PluginEntry[]}} options */
+/** @param {{version:string,disk:{file:string,bytes:number},source:string,plugins:PluginEntry[]}} options */
 export function downloadPage({ version, disk, source, plugins }) {
   const card = (/** @type {PluginEntry} */ p) => `<li style="--own:${esc(p.accent)}"><img src="icons/${esc(p.id)}.webp" loading="lazy" width="88" height="88" alt=""><div><h3>${esc(p.name)}</h3><p>${esc(p.tagline)}</p></div></li>`;
   return `<!DOCTYPE html>
@@ -19,7 +19,7 @@ ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-colum
 <section class="top"><img src="top.png" width="680" height="196" alt=""><div><span><h1>Stellate plug-ins</h1><p>${plugins.length} plug-ins for your music program. One download includes one installer and one remover. Each CLAP, VST3 or Audio Unit bundle contains the whole collection. Each plug-in appears separately with its own presets. Stellate.app opens the collection without a music program.</p><p>For macOS ${minimum} or later. Version ${esc(version)}.</p></span><a href="${url(disk.file)}" download>Download Stellate<small>${mb(disk.bytes)}</small></a></div></section>
 <ul>${plugins.map(card).join('\n')}</ul>
 <p class="end">Our code, CLAP, clap-wrapper and the VST3 SDK use the MIT license. AudioUnitSDK uses the Apache License 2.0.
-${source ? 'Source code is included on the disk image.' : ''}</p>
+<a class="source" href="${esc(source)}">Source code</a></p>
 </main></body></html>
 `;
 }

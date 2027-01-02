@@ -78,7 +78,7 @@ add('song', at => {
     at.small && !at.lent && { run: 'edit.redo', label: 'app-redo', pair: 2 },
     { label: 'visual-new', rows: [
       { run: 'page.blank', label: 'song-menu-new-song' }, { run: 'page.piece', label: 'song-menu-new-piece' }, ROOM('room:compose', 'song-menu-write-new-song'), '-',
-      ROOM('lab:playground', 'pg-title'), ROOM('lab:genre-studio', 'gs-title'), '-', { run: 'page.start', label: 'song-menu-learn-compose' }] },
+      ROOM('lab:playground', 'pg-title'), ROOM('lab:genre-studio', 'gs-title')] },
     { label: 'app-open', rows: [
       { run: 'page.songs', label: 'song-menu-open' }, { run: 'page.file', label: 'song-menu-open-file' }, window.S88KeptSong?.hasOriginals && { run: 'page.original', label: 'files-save-original' },
       window.S88KeptSong && { label: 'song-menu-earlier', choice: true, rows: versions }] },

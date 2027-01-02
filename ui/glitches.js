@@ -2,7 +2,7 @@
 // what was done after a click doesn't get the blame for it.
 (function (root) {
 'use strict';
-const F = root.S88Faults, keep = root.S88FeedbackKeep;
+const F = root.S88Faults;
 const list = [], waiting = [];
 const round = x => Math.round(x * 1000) / 1000;
 const now = () => root.performance.now();
@@ -78,7 +78,7 @@ function status(at, d, bar) {
       heap: root.performance.memory?.usedJSHeapSize ?? null,
     };
     list.push(row);
-    if (keep && keep.keeper !== false) waiting.push(row);
+    if (kept !== false) waiting.push(row);
   }
   list.sort((a, b) => a.ms - b.ms);
   if (list.length > 200) list.splice(0, list.length - 200);
@@ -90,21 +90,30 @@ function status(at, d, bar) {
   schedule();
 }
 
-// The comments check both the server's header and its answer.
+/** does the server that gave the page keep the log (tools/audio-log/store.mjs)? It says so with whatever it gives. null: not asked yet.
+ * Nothing is sent anywhere else
+ * @type {boolean | null} */
+let kept = null;
 let timer = 0;
+const local = () => /^https?:$/.test(root.location.protocol || '') && !root.__S88_APP__;
+async function ask() {
+  kept = false;
+  if (local()) try { kept = !!(await root.fetch(root.location.pathname, { method: 'HEAD', cache: 'no-store' })).headers.get('x-stellate-log'); } catch { /* (the server has gone away) */ }
+  if (!kept) waiting.length = 0;
+}
 function schedule() {
-  if (!keep?.keeper || timer || !waiting.length) return;
-  timer = root.setTimeout(() => {
+  if (kept === false || timer || !waiting.length) return;
+  timer = root.setTimeout(async () => {
+    if (kept === null) await ask();
     timer = 0;
-    if (!keep.keeper) return;
-    root.fetch('/feedback?glitches', {
+    if (!kept || !waiting.length) return;
+    root.fetch('/audio-log', {
       method: 'POST', mode: 'same-origin', redirect: 'error',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(waiting.splice(0)),
     }).catch(() => {});
   }, 10000);
 }
-keep?.onChange(schedule);
 
 function line(r) {
   const age = s => s ?? '-';
@@ -134,7 +143,7 @@ function stood(state) {
   const row = { ms, time: new Date().toISOString(), release, browser, kind: 'stood', count: 1, amount: 0, view: view.before(ms).value, size: size.before(ms).value,
     press: press.before(ms).ago, scroll: scroll.before(ms).ago, command: cmd.value, commandAgo: cmd.ago, call: state };
   list.push(row);
-  if (keep && keep.keeper !== false) waiting.push(row);
+  if (kept !== false) waiting.push(row);
   schedule();
 }
 root.S88Glitches = { list, text, reset, stood, status, command: id => commands.mark(id) };

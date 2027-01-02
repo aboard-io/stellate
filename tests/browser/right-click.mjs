@@ -1,6 +1,6 @@
 // The right button and a long press: node tests/browser/right-click.mjs
 // Both are the program's own on every screen. On a control they offer what can move it, and one of those is put to work. Over the
-// comment icon the browser keeps its menu.
+// mark in the bar the browser keeps its menu.
 import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
 
@@ -76,11 +76,11 @@ for (const phone of [false, true]) {
   await p.evaluate(() => window.S88Surface.visit('song', 0));
   await p.waitForTimeout(500);
   await p.evaluate(() => { window.kept = null; document.addEventListener('contextmenu', () => { window.kept = 'heard'; }); });
-  const kept = await p.evaluate(() => [...document.querySelectorAll('.fb button')].filter(b => b.offsetWidth).map(b => b.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2 }))));
-  assert.ok(kept.length && kept.every(Boolean), 'the browser may show its own over the comment icon');
+  const kept = await p.evaluate(() => [...document.querySelectorAll('.bar .brand-menu')].filter(b => b.offsetWidth).map(b => b.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2 }))));
+  assert.ok(kept.length && kept.every(Boolean), 'the browser may show its own over the mark');
   assert.equal(await p.evaluate(() => window.kept), null, 'and nobody else hears of it');
   assert.deepEqual(errors, []);
   await p.close();
 }
 await browser.close();
-console.log('ok   the right button and a long press are ours, but over the comment icon; what moves a control is chosen from its menu');
+console.log('ok   the right button and a long press are ours, but over the mark; what moves a control is chosen from its menu');
