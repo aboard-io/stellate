@@ -1522,7 +1522,7 @@ C.defs('studios', [
       const kit = await appKit(), got = a.blueprint ? { blueprint: a.blueprint, errors: [] } : kit.parseSplApp(a.text);
       if (!got.blueprint) throw new Error(got.errors.join(' ') || 'That is no app');
       const { files, manifest } = kit.blueprintToAppBundle(got.blueprint), [name, text, mime] = /** @type {any} */ (APP_FILES)[a.format || 'bundle'](files, manifest.id);
-      return Host.download(name, new TextEncoder().encode(text), mime) ? { name } : false;
+      if (!Host.download(name, new TextEncoder().encode(text), mime)) return false; Host.say('Saved ' + name); return { name };
     } },
 ]);
 })();
