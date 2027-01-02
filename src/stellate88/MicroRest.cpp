@@ -141,6 +141,7 @@ struct Walk {
             K(in.b + 1) = K(in.b + 2) = x; put(in.d, x); break;
         }
         case BFUNC: { const uint8_t x = all(a | K(in.b) | K(in.b + 1) | K(in.b + 2) | (q == 1 ? W_CLOCK : 0)); K(in.b) = K(in.b + 1) = K(in.b + 2) = x; put(in.d, x); break; }
+        case BSLOPE: { uint8_t x = a | B(q & 15) | K(in.b) | K(in.b + 1) | K(in.b + 2) | K(in.b + 3); if (q & 4096) x |= B((q >> 4) & 15); if (q & 8192) x |= B((q >> 8) & 15); x = all(x); K(in.b) = K(in.b + 1) = K(in.b + 2) = K(in.b + 3) = x; put(in.d, x); break; }
         case BSH: K(in.b + 1) = B(q & 15); K(in.b) = all(K(in.b) | a); put(in.d, K(in.b)); break;
         case BSLEW: K(in.b) = all(K(in.b) | a); put(in.d, K(in.b)); break;
         case BENV: K(in.b) = all(K(in.b) | a); put(in.d, K(in.b)); break;
@@ -165,7 +166,7 @@ struct Walk {
         case CONV: put(in.d, t.own[i] |= a); break;
         // ---- what goes by itself, and whatever this does not know: never zero, and all it might write with it
         default: {
-            const uint8_t w = told | (in.op == BVCO || in.op == BCHASE || in.op == BSTEP || in.op == BCLOCK ? W_CLOCK : in.op == BDRIFT ? W_NOISE : W_CONST);
+            const uint8_t w = told | (in.op == BVCO || in.op == BCHASE || in.op == BSTEP || in.op == BRIDE || in.op == BCLOCK ? W_CLOCK : in.op == BDRIFT ? W_NOISE : W_CONST);
             int rd[48], wr[24], nr = 0, nw = 0;
             scalarAccess(in, rd, nr, wr, nw);
             for (int j = 0; j < nw; ++j) if (wr[j] < NK) K(wr[j]) |= w;

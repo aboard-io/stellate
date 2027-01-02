@@ -1,0 +1,546 @@
+# SWITCHBACK, what moves things: the slopes, the smooth and the stepped, noise, the long envelope, the keys, the two
+# sequencers (the one that is touched and the one that rolls), and the logic. A library (use "switchback" brings it with the
+# sounds). A panel here does little by itself: it is made to be patched into itself. docs/RACK-MACHINES.md has the list.
+#
+# What the cords carry: a sound is -1 to 1, a voltage 0 to 1 or octaves into a PITCH, a TIME or a FREQ, a pulse 0 or 1.
+# Every voltage is a signal, sample by sample, so that anything may go anywhere: a slope is fast enough to be heard.
+use "racks"
+use "cabinet-sequence"
+
+# ---- what the modules share
+
+# the unit and the reach of a knob: PARAM of ID from START
+def reach(id, param, start, unit, low, high)
+  set(id, param, start)
+  design.dial id=id name=param unit=unit low=low high=high
+end
+
+# a knob LABEL standing for a number, to wire from
+def knob(m, part, label, start, unit, low, high)
+  let id = node(m, part, "NUMBER", {}, {}, {v: label})
+  reach(id, "v", start, unit, low, high)
+  return id
+end
+
+# a way in: a jack NAME that other parts of the module listen to
+def way(m, part, name)
+  return node(m, part, "GAIN", {in: name}, {}, {})
+end
+
+# a formula over two, A and B, its jacks named: INS {a: "CV"}, OUTS {out: "OUT"}
+def calc(m, part, f, ins, outs)
+  let id = node(m, part, "EXPR", ins, outs, {})
+  design.formula id=id value=f
+  return id
+end
+
+# OCTAVES (a signal) as how many times: 1 for 0, 2 for 1. The steering of a filter, read every few samples
+def times(m, part, octaves)
+  let c = node(m, f"{part}c", "CONTROL", {}, {}, {})
+  let k = node(m, part, "KNOB", {}, {}, {})
+  set(k, "lo", 1)
+  set(k, "hi", 2)
+  set(k, "curve", 1)
+  wire(octaves, c, 0)
+  wire(c, k, 0)
+  return k
+end
+
+# ---- the keys
+
+# @module SWITCHBACK KEYS
+# The keys of the track. NOTE is the key's pitch in octaves from middle C: into a slope's TIME it is an oscillator the
+# keyboard plays, and into a filter's FREQ a filter that follows. (The two oscillators follow the keys without it.) GATE is
+# 1 while the key is held, STRIKE a few thousandths of a second as it goes down, HARD how hard it was struck, PRESS how hard
+# it is held.
+def keyboard(r, name)
+  role(r, "mod")
+  let m = module(r, name)
+  let n = node(m, "note", "NOTE", {}, {v: "NOTE"}, {})
+  let g = node(m, "gate", "GATE", {}, {v: "GATE"}, {})
+  let f = node(m, "f", "SLOPE", {}, {}, {})
+  let lo = node(m, "lo", "NUMBER", {}, {}, {})
+  let s = node(m, "strike", "GREATER", {}, {out: "STRIKE"}, {})
+  let v = node(m, "hard", "VELOCITY", {}, {v: "HARD"}, {})
+  let p = node(m, "press", "KNOB", {}, {v: "PRESS"}, {})
+  set(f, "rise", 0.0001)
+  set(f, "fall", 0.006)
+  set(lo, "v", 0.001)
+  set(p, "knob", 19)
+  wire(g, f, 1)
+  wire(f, s, 0)
+  wire(lo, s, 1)
+  return {note: jack(n, 0), gate: jack(g, 0), strike: jack(s, 0), hard: jack(v, 0), press: jack(p, 0)}
+end
+
+# ---- the slopes
+
+# @module SWITCHBACK TWO SLOPES
+# Two slopes, and the whole idea of the cabinet. OUT goes toward IN no faster than RISE and FALL let it: a voltage into IN
+# comes out with its corners rounded, notes glide, a sound is followed. A pulse into TRIG sends it up to the top and back,
+# and until it is back it hears no other: that is an envelope, and a divider when the pulses come faster. END is 1 while it
+# rests. A cord from END to TRIG and it never does: an LFO, or with the KEYS' NOTE in TIME an oscillator in tune. WAVE is OUT
+# as a sound, both sides of nought. RISE CV and FALL CV hurry one side, an octave a unit, and TIME both.
+# Jacks, A and B: IN, TRIG, RISE CV, FALL CV, TIME. Out: OUT, WAVE, END. Knobs: RISE, FALL.
+def slopes(r, name)
+  role(r, "env")
+  let m = module(r, name)
+  let j = {}
+  for l in ["A", "B"]
+    let p = lower(l)
+    let time = way(m, f"time{p}", f"TIME {l}")
+    let up = node(m, f"up{p}", "ADD", {b: f"RISE CV {l}"}, {}, {})
+    let down = node(m, f"down{p}", "ADD", {b: f"FALL CV {l}"}, {}, {})
+    let trig = way(m, f"trig{p}", f"TRIG {l}")
+    let s = node(m, p, "SLOPE", {in: f"IN {l}"}, {out: f"OUT {l}", end: f"END {l}"}, {rise: f"RISE {l}", fall: f"FALL {l}"})
+    let w = calc(m, f"wave{p}", "A * 2 - 1", {}, {out: f"WAVE {l}"})
+    wire(time, up, 0)
+    wire(time, down, 0)
+    wire(up, s, 2)
+    wire(down, s, 3)
+    wire(trig, s, 1)
+    wire(s, w, 0)
+    j[f"in{p}"] = jack(s, 0)
+    j[f"trig{p}"] = jack(trig, 0)
+    j[f"time{p}"] = jack(time, 0)
+    j[f"rise{p}"] = jack(up, 1)
+    j[f"fall{p}"] = jack(down, 1)
+    j[f"out{p}"] = jack(s, 0)
+    j[f"wave{p}"] = jack(w, 0)
+    j[f"end{p}"] = jack(s, 1)
+  end
+  return j
+end
+
+# a slope's two times, in seconds: ID its node, "twoslopes.a"
+def timed(id, rise, fall)
+  set(id, "rise", rise)
+  set(id, "fall", fall)
+end
+
+# ---- the smooth and the stepped
+
+# a comparator that remembers: 1 until X reaches the top, then 0 until it reaches the bottom. Into a slope's IN, a cycle
+def cycling(m, part, x, name)
+  let edge = formula(m, f"{part}edge", "0.02 + 0.96 * A", {})
+  let over = node(m, part, "GREATER", {}, {out: name}, {})
+  wire(over, edge, 0)
+  wire(edge, over, 0)
+  wire(x, over, 1)
+  return jack(over, 0)
+end
+
+# @module SWITCHBACK SMOOTH STEPPED
+# Two halves that are each other's raw material. SMOOTH goes toward IN at RATE, and stops dead while HOLD is high. STEPPED
+# goes toward what its IN 2 was at the last STEP, at a RATE of its own: turned up it jumps, turned down it glides. CYCLE
+# turns over each time its half reaches the top or the bottom: a cord from CYCLE back into IN and the half swings for ever.
+# COUPLER is 1 while SMOOTH is above STEPPED. Noise into both is a random voltage; STEPPED and a little more, back into its
+# own IN 2, a staircase.
+# Jacks: IN, RATE CV, HOLD, IN 2, RATE CV 2, STEP. Out: SMOOTH, CYCLE, STEPPED, CYCLE 2, COUPLER. Knobs: RATE, RATE 2.
+def smoothstepped(r, name)
+  role(r, "noise")
+  let m = module(r, name)
+  let rate = knob(m, "rate", "RATE", 0, "oct", -8, 8)
+  let rcv = node(m, "ratecv", "ADD", {b: "RATE CV"}, {}, {})
+  let hold = calc(m, "hold", "A - 60 * B", {b: "HOLD"}, {})
+  let s = node(m, "smooth", "SLOPE", {in: "IN"}, {out: "SMOOTH"}, {})
+  let sh = node(m, "sh", "SH", {in: "IN 2", trig: "STEP"}, {}, {})
+  let rate2 = knob(m, "rate2", "RATE 2", 8, "oct", -8, 8)
+  let rcv2 = node(m, "ratecv2", "ADD", {b: "RATE CV 2"}, {}, {})
+  let t = node(m, "stepped", "SLOPE", {}, {out: "STEPPED"}, {})
+  let over = node(m, "coupler", "GREATER", {}, {out: "COUPLER"}, {})
+  for x in [s, t]
+    timed(x, 0.25, 0.25)
+  end
+  wire(rate, rcv, 0)
+  wire(rcv, hold, 0)
+  wire(hold, s, 2)
+  wire(hold, s, 3)
+  wire(rate2, rcv2, 0)
+  wire(rcv2, t, 2)
+  wire(rcv2, t, 3)
+  wire(sh, t, 0)
+  wire(s, over, 0)
+  wire(t, over, 1)
+  let c1 = cycling(m, "cycle", s, "CYCLE")
+  let c2 = cycling(m, "cycle2", t, "CYCLE 2")
+  return {input: jack(s, 0), rate: jack(rcv, 1), hold: jack(hold, 1), smooth: jack(s, 0), cycle: c1,
+    input2: jack(sh, 0), step: jack(sh, 1), rate2: jack(rcv2, 1), stepped: jack(t, 0), cycle2: c2, coupler: jack(over, 0)}
+end
+
+# @module SWITCHBACK NOISE
+# Noise in three colors: WHITE, PINK (as the ear hears it even) and RED, which is more a rumble than a hiss. WANDER is a
+# voltage, 0 to 1, that drifts to a new place RATE times a second, and CAUGHT is the white noise as it was at the last STEP,
+# 0 to 1. Jacks: STEP. Out: WHITE, PINK, RED, WANDER, CAUGHT. Knobs: RATE.
+def noises(r, name)
+  role(r, "noise")
+  let m = module(r, name)
+  let n = node(m, "white", "NOISE", {}, {out: "WHITE"}, {})
+  let s1 = node(m, "s1", "SMOOTH", {}, {}, {})
+  let s2 = node(m, "s2", "SMOOTH", {}, {}, {})
+  let p = calc(m, "pink", "A * 6 + B * 1.2", {}, {out: "PINK"})
+  let d = node(m, "red", "GAIN", {}, {out: "RED"}, {})
+  let w = node(m, "drift", "DRIFT", {}, {}, {rate: "RATE"})
+  let wo = calc(m, "wander", "A * 0.5 + 0.5", {}, {out: "WANDER"})
+  let h = node(m, "sh", "SH", {trig: "STEP"}, {}, {})
+  let c = calc(m, "caught", "A * 0.5 + 0.5", {}, {out: "CAUGHT"})
+  set(s1, "ms", 5)
+  set(s2, "ms", 0.25)
+  set(d, "amt", 12)
+  set(w, "depth", 1)
+  set(w, "rate", 2)
+  wire(n, s1, 0)
+  wire(n, s2, 0)
+  wire(s1, p, 0)
+  wire(s2, p, 1)
+  wire(s1, d, 0)
+  wire(w, wo, 0)
+  wire(n, h, 0)
+  wire(h, c, 0)
+  return {white: jack(n, 0), pink: jack(p, 0), red: jack(d, 0), wander: jack(wo, 0), step: jack(h, 1), caught: jack(c, 0)}
+end
+
+# ---- the long envelope
+
+# @module SWITCHBACK LONG ENVELOPE 0.0001 0.02 0.4 0.5 0.8
+# An envelope with a wait before it. While GATE is high it waits DELAY, rises over ATTACK, falls over DECAY to SUSTAIN and
+# stays; when GATE goes it lets go over RELEASE. TIMES moves the four of them together, an octave a unit: one knob turns a
+# click into a tide. TOP is 1 from when it has reached the top until the gate goes.
+# Jacks: GATE, TIMES. Out: OUT, TOP. Knobs: DELAY, ATTACK, DECAY, SUSTAIN, RELEASE, TIMES.
+def longenvelope(r, name, delay, attack, decay, sustain, release)
+  role(r, "env")
+  let m = module(r, name)
+  let g = way(m, "gate", "GATE")
+  let all = knob(m, "all", "TIMES", 0, "oct", -6, 6)
+  let fast = calc(m, "times", "0 - A - B", {b: "TIMES CV"}, {})
+  let shut = calc(m, "shut", "A * 60 - 30", {}, {})
+  let d = node(m, "delay", "SLOPE", {}, {}, {rise: "DELAY"})
+  let on = node(m, "on", "GREATER", {}, {}, {})
+  let a = node(m, "attack", "SLOPE", {}, {}, {rise: "ATTACK", fall: "RELEASE"})
+  let top = node(m, "top", "GREATER", {}, {out: "TOP"}, {})
+  let most = node(m, "most", "NUMBER", {}, {}, {})
+  let still = calc(m, "still", "A - 60 * pick(1, 0, B * 1000)", {}, {})
+  let dn = node(m, "decay", "SLOPE", {}, {}, {rise: "DECAY"})
+  let sus = node(m, "sustain", "NUMBER", {}, {}, {v: "SUSTAIN"})
+  let down = calc(m, "down", "B + (1 - B) * (1 - A) * (1 - A)", {}, {})
+  let out = calc(m, "out", "A * A * B", {}, {out: "OUT"})
+  reach(sus, "v", sustain, "%", 0, 100)
+  set(most, "v", 0.999)
+  timed(d, delay, 0.00001)
+  timed(a, attack, release)
+  timed(dn, decay, 0.00001)
+  wire(all, fast, 0)
+  wire(g, d, 0)
+  wire(fast, d, 2)
+  wire(d, on, 0)
+  wire(most, on, 1)
+  wire(on, a, 0)
+  wire(fast, a, 2)
+  wire(fast, a, 3)
+  wire(a, top, 0)
+  wire(most, top, 1)
+  # (the fall to SUSTAIN stands still while the release goes on, and is taken back once there is nothing to hear)
+  wire(top, dn, 0)
+  wire(fast, dn, 2)
+  wire(a, still, 1)
+  wire(still, dn, 3)
+  wire(dn, down, 0)
+  wire(sus, down, 1)
+  wire(a, out, 0)
+  wire(down, out, 1)
+  return {gate: jack(g, 0), times: jack(fast, 1), out: jack(out, 0), top: jack(top, 0)}
+end
+
+# ---- the sequencers
+
+# @module SWITCHBACK TOUCH
+# The sequencer that is touched: sixteen stages of four rows, A to D, a knob each. With KEYS at 0 a CLOCK moves it along, COUNT
+# stages round, RESET sends it back to the first and HOLD keeps it where it is. With KEYS at 1 the keys of the track are its
+# sixteen pads: the key held picks the stage, so a tune is played by hand from rows of voltages. Each row leaves by its
+# jack; ALL is the four added; PULSE is high for the first half of every stage and STAGE 1 to STAGE 16 while theirs is on.
+# Jacks: CLOCK, RESET, HOLD. Knobs: KEYS, COUNT, RATE (its own clock, until one is cabled: 0 stands still), A1 to D16.
+def touch(r, name)
+  role(r, "mod")
+  let m = module(r, name)
+  let play = knob(m, "keys", "KEYS", 0, "switch", 0, 1)
+  let hz = node(m, "rate", "HERTZ", {}, {}, {hz: "RATE"})
+  let hold = node(m, "hold", "CONTROL", {in: "HOLD"}, {}, {})
+  let free = node(m, "free", "KNOB", {}, {}, {})
+  let pace = node(m, "pace", "Cx", {}, {}, {})
+  let seq = node(m, "seq", "STEPS", {pulse: "CLOCK", reset: "RESET"}, {}, {stages: "COUNT"})
+  let note = node(m, "note", "NOTE", {}, {}, {})
+  let pad = formula(m, "pad", "round(A * 12) - 16 * floor(round(A * 12) / 16) + 0.25", {})
+  let at = node(m, "at", "PICK", {}, {}, {})
+  design.dial id=seq name="stages" unit="" low=1 high=16 whole=true
+  set(seq, "stages", 16)
+  reach(hz, "hz", 0, "Hz", 0, 30)
+  set(free, "lo", 1)
+  set(free, "hi", 0)
+  wire(hold, free, 0)
+  wire(hz, pace, 0)
+  wire(free, pace, 1)
+  wire(pace, seq, 0)
+  wire(note, pad, 0)
+  wire(pad, at, 0)
+  wire(seq, at, 1)
+  wire(play, at, 2)
+  let j = {clock: jack(seq, 1), reset: jack(seq, 2), hold: jack(hold, 0)}
+  let rows = []
+  for l in ["A", "B", "C", "D"]
+    let w = node(m, f"row{lower(l)}", "ROW", {}, {v: f"ROW {l}"}, rowknobs(l, 16))
+    for k in 0..16
+      design.dial id=w name=f"v{k + 1}" unit="st" low=-24 high=24 kind="slider"
+    end
+    set(w, "stages", 16)
+    wire(at, w, 0)
+    rows = rows + [w]
+    j[f"row{lower(l)}"] = jack(w, 0)
+  end
+  let ab = node(m, "ab", "ADD", {}, {}, {})
+  let cd = node(m, "cd", "ADD", {}, {}, {})
+  let all = node(m, "all", "ADD", {}, {out: "ALL"}, {})
+  wire(rows[0], ab, 0)
+  wire(rows[1], ab, 1)
+  wire(rows[2], cd, 0)
+  wire(rows[3], cd, 1)
+  wire(ab, all, 0)
+  wire(cd, all, 1)
+  let p = node(m, "pulse", "STAGE", {}, {out: "PULSE"}, {})
+  wire(at, p, 0)
+  j.all = jack(all, 0)
+  j.pulse = jack(p, 0)
+  j.stages = stagegates(m, at, 16)
+  return j
+end
+
+# a row of TOUCH from a list, in semitones: P the module's nodes ("touch"), ROW "a" to "d"
+def tune(p, row, semitones)
+  for s in semitones as k
+    set(f"{p}.row{row}", f"v{k + 1}", s / 12)
+  end
+end
+
+# @module SWITCHBACK THE RIDE
+# A car on a track, let go. Eight posts, each as high as its slider, hold up a track that joins the last to the first, and a
+# car runs on it under GRAVITY. A pulse into START puts it on the first post and shoves it off. What it does after that it does by
+# falling: it is quick in the dips and slow over the tops, and with not enough behind it, it rocks in a dip, less and less,
+# until DRAG stops it. CHAIN hauls it from the last post back to the first, as the real ones have; at 0 there is none. PUSH
+# blows on it, either way, and BRAKE holds it. HEIGHT is where it is, SPEED how fast, FALLS is 1 while it is going down, POST a pulse at every
+# post it passes and POST 1 to POST 8 while it is there. Its time comes from its notes: low posts are soon over and high ones
+# are slow. Jacks: START, PUSH, BRAKE. Knobs: GRAVITY, DRAG, CHAIN, H1 to H8.
+def theride(r, name)
+  role(r, "mod")
+  let m = module(r, name)
+  let heights = {gravity: "GRAVITY", drag: "DRAG", chain: "CHAIN"}
+  for k in 1..9
+    heights[f"h{k}"] = f"H{k}"
+  end
+  let c = node(m, "car", "RIDE", {push: "PUSH", brake: "BRAKE", start: "START"}, {height: "HEIGHT", down: "FALLS"}, heights)
+  design.dial id=c name="gravity" unit="g" low=0.05 high=16 curve="log"
+  design.dial id=c name="drag" unit="" low=0 high=4
+  design.dial id=c name="chain" unit="" low=0 high=12
+  for k in 1..9
+    design.dial id=c name=f"h{k}" unit="%" low=0 high=100 kind="slider"
+  end
+  let sp = node(m, "speed", "Cx", {}, {v: "SPEED"}, {})
+  let p = node(m, "post", "STAGE", {}, {out: "POST"}, {})
+  let gates = []
+  set(sp, "b", 0.1)
+  design.wire from=c out=2 to=sp in=0
+  design.wire from=c out=3 to=p in=0
+  for k in 0..8
+    let g = node(m, f"post{k + 1}", "STAGE", {}, {out: f"POST {k + 1}"}, {})
+    set(g, "stage", k + 1)
+    design.wire from=c out=3 to=g in=0
+    gates = gates + [jack(g, 0)]
+  end
+  return {start: jack(c, 2), push: jack(c, 0), brake: jack(c, 1), height: jack(c, 0), falls: jack(c, 1), speed: jack(sp, 0), post: jack(p, 0), posts: gates}
+end
+
+# the posts of THE RIDE from a list, 0 to 1
+def track(p, heights)
+  for h in heights as k
+    set(f"{p}.car", f"h{k + 1}", h)
+  end
+end
+
+# ---- the logic
+
+# @module SWITCHBACK COMPARE
+# Two questions and a stair. OVER is 1 while IN is above LEVEL (and what is in LEVEL CV), UNDER while it is not. Every time
+# COUNT IN goes high the stair climbs one, N of them round: STAIR goes from 0 to 1 as it climbs, and FIRST is 1 on the lowest
+# step, so it is a pulse for every N. Jacks: IN, LEVEL CV, COUNT IN, BACK. Out: OVER, UNDER, STAIR, FIRST. Knobs: LEVEL, N.
+def compare(r, name)
+  role(r, "util")
+  let m = module(r, name)
+  let i = way(m, "in", "IN")
+  let l = knob(m, "level", "LEVEL", 0.5, "%", -100, 100)
+  let lc = node(m, "levelcv", "ADD", {b: "LEVEL CV"}, {}, {})
+  let over = node(m, "over", "GREATER", {}, {out: "OVER"}, {})
+  let under = formula(m, "under", "1 - A", {out: "UNDER"})
+  let n = node(m, "n", "STEPS", {pulse: "COUNT IN", reset: "BACK"}, {}, {stages: "N"})
+  let most = node(m, "most", "NUMBER", {}, {}, {})
+  let st = formula(m, "stair", "floor(A) / 8", {out: "STAIR"})
+  let first = node(m, "first", "STAGE", {}, {out: "FIRST"}, {})
+  design.dial id=n name="stages" unit="" low=2 high=16 whole=true
+  set(n, "hz", 0)
+  set(n, "stages", 4)
+  set(most, "v", 4)
+  set(first, "stage", 1)
+  wire(l, lc, 0)
+  wire(i, over, 0)
+  wire(lc, over, 1)
+  wire(over, under, 0)
+  wire(n, st, 0)
+  wire(n, first, 0)
+  return {input: jack(i, 0), level: jack(lc, 1), count: jack(n, 1), back: jack(n, 2), over: jack(over, 0), under: jack(under, 0), stair: jack(st, 0), first: jack(first, 0)}
+end
+
+# @module SWITCHBACK DIVIDE
+# One clock in, five out: a pulse for every 2, 3, 4, 5 and 8 that arrive at IN, all counted from the same BACK. Two of them in
+# one place is a rhythm. Jacks: IN, BACK. Out: BY 2, BY 3, BY 4, BY 5, BY 8.
+def divide(r, name)
+  role(r, "util")
+  let m = module(r, name)
+  let i = way(m, "in", "IN")
+  let b = way(m, "back", "BACK")
+  let j = {input: jack(i, 0), back: jack(b, 0)}
+  for n in [2, 3, 4, 5, 8]
+    let c = node(m, f"count{n}", "STEPS", {}, {}, {})
+    let on = node(m, f"on{n}", "STAGE", {}, {}, {})
+    let p = node(m, f"by{n}", "AND", {}, {out: f"BY {n}"}, {})
+    set(c, "hz", 0)
+    set(c, "stages", n)
+    set(on, "stage", 1)
+    wire(i, c, 1)
+    wire(b, c, 2)
+    wire(c, on, 0)
+    wire(on, p, 0)
+    wire(i, p, 1)
+    j[f"by{n}"] = jack(p, 0)
+  end
+  return j
+end
+
+# @module SWITCHBACK LOGIC
+# What two pulses are to each other: BOTH, EITHER, ONE (one of them and not the other) and NEITHER. FLIP turns over at every
+# pulse into TURN. Jacks: A, B, TURN. Out: BOTH, EITHER, ONE, NEITHER, FLIP.
+def logic(r, name)
+  role(r, "util")
+  let m = module(r, name)
+  let a = way(m, "a", "A")
+  let b = way(m, "b", "B")
+  let both = node(m, "both", "AND", {}, {out: "BOTH"}, {})
+  let either = node(m, "either", "OR", {}, {out: "EITHER"}, {})
+  let one = formula(m, "one", "B - A", {out: "ONE"})
+  let no = formula(m, "neither", "1 - A", {out: "NEITHER"})
+  let t = node(m, "turn", "STEPS", {pulse: "TURN"}, {}, {})
+  let f = node(m, "flip", "STAGE", {}, {out: "FLIP"}, {})
+  set(t, "hz", 0)
+  set(t, "stages", 2)
+  set(f, "stage", 2)
+  for g in [both, either]
+    wire(a, g, 0)
+    wire(b, g, 1)
+  end
+  wire(both, one, 0)
+  wire(either, one, 1)
+  wire(either, no, 0)
+  wire(t, f, 0)
+  return {a: jack(a, 0), b: jack(b, 0), turn: jack(t, 1), both: jack(both, 0), either: jack(either, 0), one: jack(one, 0), neither: jack(no, 0), flip: jack(f, 0)}
+end
+
+# @module SWITCHBACK PEAK TROUGH
+# Three voltages in. PEAK is the highest of them at every moment, TROUGH the lowest and MIDDLE the other one, so two slow
+# waves and a fast one make a line that none of them is. With sounds in it is a kind of distortion, and a mixer that never
+# adds. Jacks: IN 1, IN 2, IN 3. Out: PEAK, MIDDLE, TROUGH.
+def peaktrough(r, name)
+  role(r, "util")
+  let m = module(r, name)
+  let a = way(m, "one", "IN 1")
+  let b = way(m, "two", "IN 2")
+  let c = way(m, "three", "IN 3")
+  let j = {in1: jack(a, 0), in2: jack(b, 0), in3: jack(c, 0)}
+  let hi = node(m, "hi", "MAX", {}, {}, {})
+  let lo = node(m, "lo", "MIN", {}, {}, {})
+  let peak = node(m, "peak", "MAX", {}, {out: "PEAK"}, {})
+  let trough = node(m, "trough", "MIN", {}, {out: "TROUGH"}, {})
+  # (the middle: the lower of the two highs, unless the third is between)
+  let low3 = node(m, "low3", "MIN", {}, {}, {})
+  let mid = node(m, "middle", "MAX", {}, {out: "MIDDLE"}, {})
+  for x in [hi, lo]
+    wire(a, x, 0)
+    wire(b, x, 1)
+  end
+  wire(hi, peak, 0)
+  wire(c, peak, 1)
+  wire(lo, trough, 0)
+  wire(c, trough, 1)
+  wire(hi, low3, 0)
+  wire(c, low3, 1)
+  wire(lo, mid, 0)
+  wire(low3, mid, 1)
+  j.peak = jack(peak, 0)
+  j.middle = jack(mid, 0)
+  j.trough = jack(trough, 0)
+  return j
+end
+
+# @module SWITCHBACK HAND DOWN
+# A voltage passed along a line of three. At each STEP, FIRST takes what is at IN, SECOND what FIRST had and THIRD what
+# SECOND had: one tune into three oscillators is a canon. Jacks: IN, STEP. Out: FIRST, SECOND, THIRD.
+def handdown(r, name)
+  role(r, "util")
+  let m = module(r, name)
+  let i = way(m, "in", "IN")
+  let t = way(m, "step", "STEP")
+  let j = {input: jack(i, 0), step: jack(t, 0)}
+  let from = i
+  for l in ["FIRST", "SECOND", "THIRD"] as k
+    let s = node(m, lower(l), "SH", {}, {out: l}, {})
+    wire(from, s, 0)
+    wire(t, s, 1)
+    j[lower(l)] = jack(s, 0)
+    # (what it held until now: one sample late)
+    if k < 2
+      let z = node(m, f"was{k + 1}", "Z1", {}, {}, {})
+      wire(s, z, 0)
+      from = z
+    end
+  end
+  return j
+end
+
+# @module SWITCHBACK SWITCHES
+# Two switches thrown by a pulse. The upper one lets IN 1 through to OUT, or IN 2 while THROW is high. The lower one sends
+# its IN to LEFT, or to RIGHT while THROW 2 is high.
+# Jacks: IN 1, IN 2, THROW, IN, THROW 2. Out: OUT, LEFT, RIGHT.
+def switches(r, name)
+  role(r, "util")
+  let m = module(r, name)
+  let p = node(m, "out", "PICK", {a: "IN 2", b: "IN 1", on: "THROW"}, {out: "OUT"}, {})
+  let i = way(m, "in", "IN")
+  let t = node(m, "throw2", "GAIN", {in: "THROW 2"}, {}, {})
+  let quiet = node(m, "none", "NUMBER", {}, {}, {})
+  let l = node(m, "left", "PICK", {}, {out: "LEFT"}, {})
+  let q = node(m, "right", "PICK", {}, {out: "RIGHT"}, {})
+  set(quiet, "v", 0)
+  wire(quiet, l, 0)
+  wire(i, l, 1)
+  wire(i, q, 0)
+  wire(quiet, q, 1)
+  wire(t, l, 2)
+  wire(t, q, 2)
+  return {in1: jack(p, 1), in2: jack(p, 0), throw: jack(p, 2), out: jack(p, 0), input: jack(i, 0), throw2: jack(t, 0), left: jack(l, 0), right: jack(q, 0)}
+end
+
+# @module SWITCHBACK NEAREST NOTE
+# A voltage moved to the nearest note: GRID says of which, the song's own key and scale to begin with. With a cord in STEP it only
+# looks when told. Jacks: IN. Out: OUT. Knobs: GRID.
+def nearest(r, name)
+  role(r, "util")
+  let m = module(r, name)
+  let q = node(m, "q", "QUANT", {in: "IN"}, {out: "OUT"}, {grid: "GRID"})
+  design.dial id=q name="grid" unit="SONG/OCTAVES/FIFTHS/MAJ CH/MIN CH/MAJOR/MINOR/ALL 12"
+  return {input: jack(q, 0), out: jack(q, 0)}
+end

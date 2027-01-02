@@ -156,6 +156,8 @@ enum Op : uint8_t {
     BRING,      // a short line of the machine's own, fed back: a flanger, a chorus, a plucked string, in a voice too
     BCHASE,     // an oscillator that chases the pitch of what goes in: a phase-locked loop
     BCLEAN,     // a rack's DRIVE, SATURATE, CLIP and FOLD: the curve run four times a sample, averaged, back down
+    BSLOPE,     // a slope: a lag that a trigger sends up to 1 and back, deaf while it goes, its times signals; what ends within a sample begins again within it
+    BRIDE,      // a car let go on a track of eight posts: gravity, drag, a push, a brake, and a chain from the last post to the first
     OP_COUNT
 };
 

@@ -143,7 +143,7 @@ it. *Out*: not made.
 | --- | --- | --- |
 | Dual Universal Slope Generator; Dual Transient Generator; positive and negative slews; Quad Slope | new | TWO SLOPES. The older three are what it does with fewer jacks |
 | VC Timegen, dual VC clock | new | the same panel, patched: END into TRIG |
-| Smooth & Stepped Generator; Random Voltage Generator; rate-controlled S&H | new | SMOOTH & STEPPED, with its comparator between them. The other two are patches of it |
+| Smooth & Stepped Generator; Random Voltage Generator; rate-controlled S&H | new | SMOOTH STEPPED, with its comparator between them. The other two are patches of it |
 | Noise source, S&H | new | NOISE, in three colors, with a held value |
 | Extended ADSR | new | LONG ENVELOPE: a delay and four times, all moved by one voltage |
 | NTO, and the first oscillator with its waveshaper | new | TIMBRE OSCILLATOR: a wave that bends by voltage, a glide, two kinds of FM |
@@ -166,7 +166,7 @@ it. *Out*: not made.
 | Programmer, 4 to 8 step sequencers, Sequencer pulse | part | TOUCH with its COUNT turned down |
 | Divide by N Comparator, Dual Comparator, Schmitt Trigger | new | COMPARE, with a stair out |
 | Pulse Divider; Boolean Logic | new | DIVIDE; LOGIC |
-| Peak & Trough | new | PEAK & TROUGH |
+| Peak & Trough | new | PEAK TROUGH |
 | Analog Shift Register | new | HAND DOWN: a voltage passed along three places |
 | Triple Bidirectional Router | part | SWITCHES, two, and one way only: a cord here has a direction |
 | Quantizer | shared | the Eurorack's |

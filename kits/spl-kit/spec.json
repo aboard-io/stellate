@@ -1893,6 +1893,67 @@
         "sideband"
       ]
     },
+    "modular/switchback": {
+      "uses": [
+        "switchback-sound"
+      ],
+      "exports": [
+        "switchback"
+      ]
+    },
+    "modular/switchback-control": {
+      "uses": [
+        "racks",
+        "cabinet-sequence"
+      ],
+      "exports": [
+        "calc",
+        "compare",
+        "cycling",
+        "divide",
+        "handdown",
+        "keyboard",
+        "knob",
+        "logic",
+        "longenvelope",
+        "nearest",
+        "noises",
+        "peaktrough",
+        "reach",
+        "slopes",
+        "smoothstepped",
+        "switches",
+        "theride",
+        "timed",
+        "times",
+        "touch",
+        "track",
+        "tune",
+        "way"
+      ]
+    },
+    "modular/switchback-sound": {
+      "uses": [
+        "switchback-control"
+      ],
+      "exports": [
+        "balance",
+        "bands",
+        "buckets",
+        "fourgates",
+        "mixing",
+        "multipliers",
+        "pan",
+        "phase",
+        "pitchosc",
+        "processor",
+        "qfilter",
+        "shapers",
+        "slopefilter",
+        "tenbands",
+        "timbreosc"
+      ]
+    },
     "modular/west": {
       "uses": [
         "racks"
