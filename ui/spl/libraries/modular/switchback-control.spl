@@ -49,10 +49,9 @@ end
 # ---- the keys
 
 # @module SWITCHBACK KEYS
-# The keys of the track. NOTE is the key's pitch in octaves from middle C: into a slope's TIME it is an oscillator the
-# keyboard plays, and into a filter's FREQ a filter that follows. (The two oscillators follow the keys without it.) GATE is
-# 1 while the key is held, STRIKE a few thousandths of a second as it goes down, HARD how hard it was struck, PRESS how hard
-# it is held.
+# The keys of the track. NOTE is the key's pitch in octaves from middle C. Into a slope's TIME it makes an oscillator that the keyboard plays. Into
+# a filter's FREQ it makes a filter that follows. The two oscillators follow the keys without it. GATE is 1 while the key is held, and STRIKE is a
+# short pulse as it goes down. HARD is how hard it was struck, and PRESS how hard it is held.
 def keyboard(r, name)
   role(r, "mod")
   let m = module(r, name)
@@ -77,11 +76,10 @@ end
 
 # @module SWITCHBACK TWO SLOPES
 # Two slopes, and the whole idea of the cabinet. OUT goes toward IN no faster than RISE and FALL let it: a voltage into IN
-# comes out with its corners rounded, notes glide, a sound is followed. A pulse into TRIG sends it up to the top and back,
-# and until it is back it hears no other: that is an envelope, and a divider when the pulses come faster. END is 1 while it
-# rests. A cord from END to TRIG and it never does: an LFO, or with the KEYS' NOTE in TIME an oscillator in tune. WAVE is OUT
-# as a sound, both sides of nought. RISE CV and FALL CV hurry one side, an octave a unit, and TIME both.
-# Jacks, A and B: IN, TRIG, RISE CV, FALL CV, TIME. Out: OUT, WAVE, END. Knobs: RISE, FALL.
+# comes out with its corners rounded, notes glide, a sound is followed. A pulse into TRIG sends it up to the top and back, and until it is back it
+# hears no other. That is an envelope, and a divider when the pulses come faster. END is 1 while it rests. A cord from END to TRIG and it never
+# does: an LFO, or with the KEYS' NOTE in TIME an oscillator in tune. WAVE is OUT as a sound, both sides of nought. RISE CV and FALL CV hurry one
+# side, an octave a unit, and TIME both. Jacks, A and B: IN, TRIG, RISE CV, FALL CV, TIME. Out: OUT, WAVE, END. Knobs: RISE, FALL.
 def slopes(r, name)
   role(r, "env")
   let m = module(r, name)
@@ -169,9 +167,9 @@ def smoothstepped(r, name)
 end
 
 # @module SWITCHBACK NOISE
-# Noise in three colors: WHITE, PINK (as the ear hears it even) and RED, which is more a rumble than a hiss. WANDER is a
-# voltage, 0 to 1, that drifts to a new place RATE times a second, and CAUGHT is the white noise as it was at the last STEP,
-# 0 to 1. Jacks: STEP. Out: WHITE, PINK, RED, WANDER, CAUGHT. Knobs: RATE.
+# Noise in three colors: WHITE, PINK (as the ear hears it even) and RED, which is more a rumble than a hiss. WANDER is a voltage, 0 to 1, that
+# drifts to a new place RATE times a second. CAUGHT is the white noise as it was at the last STEP, 0 to 1. Jacks: STEP. Out: WHITE, PINK, RED,
+# WANDER, CAUGHT. Knobs: RATE.
 def noises(r, name)
   role(r, "noise")
   let m = module(r, name)
@@ -256,9 +254,9 @@ end
 # @module SWITCHBACK TOUCH
 # The sequencer that is touched: sixteen stages of four rows, A to D, a knob each. With KEYS at 0 a CLOCK moves it along, COUNT
 # stages round, RESET sends it back to the first and HOLD keeps it where it is. With KEYS at 1 the keys of the track are its
-# sixteen pads: the key held picks the stage, so a tune is played by hand from rows of voltages. Each row leaves by its
-# jack; ALL is the four added; PULSE is high for the first half of every stage and STAGE 1 to STAGE 16 while theirs is on.
-# Jacks: CLOCK, RESET, HOLD. Knobs: KEYS, COUNT, RATE (its own clock, until one is cabled: 0 stands still), A1 to D16.
+# sixteen pads: the key held picks the stage, so a tune is played by hand from rows of voltages. Each row leaves by its jack, and ALL is the four
+# added. PULSE is high for the first half of every stage, and STAGE 1 to STAGE 16 while theirs is on. Jacks: CLOCK, RESET, HOLD. Knobs: KEYS, COUNT,
+# RATE (its own clock, until one is cabled: 0 stands still), A1 to D16.
 def touch(r, name)
   role(r, "mod")
   let m = module(r, name)
@@ -322,12 +320,11 @@ end
 
 # @module SWITCHBACK THE RIDE
 # A car on a track, let go. Eight posts, each as high as its slider, hold up a track that joins the last to the first, and a
-# car runs on it under GRAVITY. A pulse into START puts it on the first post and shoves it off. What it does after that it does by
-# falling: it is quick in the dips and slow over the tops, and with not enough behind it, it rocks in a dip, less and less,
-# until DRAG stops it. CHAIN hauls it from the last post back to the first, as the real ones have; at 0 there is none. PUSH
-# blows on it, either way, and BRAKE holds it. HEIGHT is where it is, SPEED how fast, FALLS is 1 while it is going down, POST a pulse at every
-# post it passes and POST 1 to POST 8 while it is there. Its time comes from its notes: low posts are soon over and high ones
-# are slow. Jacks: START, PUSH, BRAKE. Knobs: GRAVITY, DRAG, CHAIN, H1 to H8.
+# car runs on it under GRAVITY. A pulse into START puts it on the first post and shoves it off. What it does after that it does by falling: it is
+# quick in the dips and slow over the tops. With not enough behind it, it rocks in a dip, less and less, until DRAG stops it. CHAIN hauls it from
+# the last post back to the first, as the real ones have; at 0 there is none. PUSH blows on it, either way, and BRAKE holds it. HEIGHT is where it
+# is, SPEED how fast, and FALLS is 1 while it is going down. POST is a pulse at every post it passes, and POST 1 to POST 8 are on while it is there.
+# Its time comes from its notes: low posts are soon over and high ones are slow. Jacks: START, PUSH, BRAKE. Knobs: GRAVITY, DRAG, CHAIN, H1 to H8.
 def theride(r, name)
   role(r, "mod")
   let m = module(r, name)
@@ -367,9 +364,9 @@ end
 # ---- the logic
 
 # @module SWITCHBACK COMPARE
-# Two questions and a stair. OVER is 1 while IN is above LEVEL (and what is in LEVEL CV), UNDER while it is not. Every time
-# COUNT IN goes high the stair climbs one, N of them round: STAIR goes from 0 to 1 as it climbs, and FIRST is 1 on the lowest
-# step, so it is a pulse for every N. Jacks: IN, LEVEL CV, COUNT IN, BACK. Out: OVER, UNDER, STAIR, FIRST. Knobs: LEVEL, N.
+# Two questions and a stair. OVER is 1 while IN is above LEVEL (and what is in LEVEL CV), UNDER while it is not. Every time COUNT IN goes high the
+# stair climbs one, N of them round. STAIR goes from 0 to 1 as it climbs, and FIRST is 1 on the lowest step, so it is a pulse for every N. Jacks:
+# IN, LEVEL CV, COUNT IN, BACK. Out: OVER, UNDER, STAIR, FIRST. Knobs: LEVEL, N.
 def compare(r, name)
   role(r, "util")
   let m = module(r, name)
@@ -451,9 +448,9 @@ def logic(r, name)
 end
 
 # @module SWITCHBACK PEAK TROUGH
-# Three voltages in. PEAK is the highest of them at every moment, TROUGH the lowest and MIDDLE the other one, so two slow
-# waves and a fast one make a line that none of them is. With sounds in it is a kind of distortion, and a mixer that never
-# adds. Jacks: IN 1, IN 2, IN 3. Out: PEAK, MIDDLE, TROUGH.
+# Three voltages in. PEAK is the highest of them at every moment, TROUGH the lowest and MIDDLE the other one. So two slow waves and a fast one make
+# a line that none of them is. With sounds in it is a kind of distortion, and a mixer that never adds. Jacks: IN 1, IN 2, IN 3. Out: PEAK, MIDDLE,
+# TROUGH.
 def peaktrough(r, name)
   role(r, "util")
   let m = module(r, name)

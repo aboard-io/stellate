@@ -170,6 +170,16 @@
   "tracks": 4
  },
  {
+  "file": "last-ride.json",
+  "name": "LAST RIDE",
+  "kind": "showcase",
+  "about": "A fairground after the lights, in A minor: a crate of recordings keeps the beat, three small semi-modulars have the bass, the chords under it and a tune that is never told twice alike, a hot poly is the carousel, and a car on a track rings a bell at every post.",
+  "bpm": 92,
+  "bars": 44,
+  "length": "1:55",
+  "tracks": 7
+ },
+ {
   "file": "six-in-a-room.json",
   "name": "SIX IN A ROOM",
   "kind": "showcase",

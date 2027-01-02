@@ -3,8 +3,8 @@
 # wins, what is kept from note to note, comes with it. Its first twelve knobs are the ones lanes and controllers move.
 use "racks"
 
-# instrument KIND alone in rack R, its knobs at SET ({cutoff: 400}), RIDES the knobs on the twelve, in order
-def classic(r, kind, title, at, rides, hold)
+# one of them put in a rack and not played yet: a case with several is played once, when all of them stand in it
+def stood(r, kind, title, at, rides)
   let m = module(r, title)
   design.model unit=kind module=m.name id=m.p x=m.x y=m.y face=m.face row=m.row
   for k in keys(at)
@@ -17,8 +17,14 @@ def classic(r, kind, title, at, rides, hold)
     design.wire from=f"{m.p}.o_out" out=0 to="out" in=0
   end
   design.juice amount=0
-  play(r, hold)
   return {r: r, m: m}
+end
+
+# instrument KIND alone in rack R, its knobs at SET ({cutoff: 400}), RIDES the knobs on the twelve, in order
+def classic(r, kind, title, at, rides, hold)
+  let c = stood(r, kind, title, at, rides)
+  play(r, hold)
+  return c
 end
 
 # how its keys are played, on the shown track

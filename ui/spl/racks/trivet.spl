@@ -11,6 +11,6 @@ patch(c.t, "clock_out", c.r, "clock_in")
 patch(c.t, "clock_out", c.h, "clock_in")
 patch(c.t, "round", c.h, "reset_in")
 patch(c.t, "echo_pitch", c.r, "pitch")
-patch.value key="gain" value=-2.70
+patch.value key="gain" value=0.30
 pattern.length value=16
 note.add notes=acid(36, "0 - - - - - - - - - - - - - - -")

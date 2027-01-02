@@ -30,11 +30,11 @@ set("processor.plus", "v", -0.25)
 set("pitchosc.osc", "hz", 2)
 # through one filter that opens late and shuts slowly
 patch(c.mix.out, c.q1.input)
-set("qfilter1.freq", "hz", 300)
+set("qfilter1.freq", "hz", 760)
 set("qfilter1.q", "v", 0.55)
 patch(c.long.out, c.q1.freq)
 set("longenvelope.attack", "rise", 0.35)
-set("longenvelope.attack", "fall", 1.2)
+set("longenvelope.attack", "fall", 2.6)
 set("longenvelope.sustain", "v", 0.6)
 patch(c.keys.gate, c.long.gate)
 patch(c.q1.low, c.gates.in1)
@@ -43,4 +43,6 @@ patch(c.gates.out1, c.phase.input)
 set("phase.rate", "hz", 0.13)
 patch(c.phase.out, r.out)
 play(r, 1500)
-patch.value key="gain" value=-10.90
+patch.value key="gain" value=-11.10
+pattern.length value=64
+note.add notes=[{s: 0, n: 60, l: 64, v: 106}]

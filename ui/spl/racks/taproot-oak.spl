@@ -9,4 +9,4 @@ track.select track=1
 taproot(rack("TAPROOT OAK"), {run: 0, root1: 1, root2: 3, root3: 1, root4: 5, root1_vol: 0.8, root2_vol: 0.7, freq2: 0.08, cutoff: 420, resonance: 0.2, env: 0.4, loud_decay: 1.6, filter_decay: 0.7, spread: 0.8})
 patch.value key="gain" value=-2.70
 pattern.length value=16
-note.add notes=acid(48, "0 - - . 3 - - . -2 - - . -5 - - .")
+note.add notes=acid(48, "0! - . 3 - . 7 - -2! - . 5 . 3 -5 -")

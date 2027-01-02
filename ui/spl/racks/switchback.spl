@@ -47,4 +47,6 @@ patch(c.gates.out1, c.phase.input)
 set("phase.sweep", "amt", 1.2)
 patch(c.phase.out, r.out)
 play(r, 900)
-patch.value key="gain" value=-12.50
+patch.value key="gain" value=-14.00
+pattern.length value=64
+note.add notes=[{s: 0, n: 45, l: 7, v: 100}, {s: 8, n: 52, l: 5, v: 84}, {s: 14, n: 55, l: 2, v: 72}, {s: 16, n: 48, l: 13, v: 104}, {s: 32, n: 45, l: 7, v: 92}, {s: 40, n: 57, l: 3, v: 110}, {s: 44, n: 55, l: 4, v: 80}, {s: 48, n: 41, l: 15, v: 102}]

@@ -467,7 +467,7 @@ module.exports = (H, assert) => {
   };
   T['rack instrument: the same eight on Sound and a device'] = async () => {
     const B = window.S88Hosts, menu = window.S88Menu;
-    for (const id of ['silverfish', 'walnut', 'quintet', 'orrery', 'snapper', 'basement', 'cricket', 'tandem', 'taproot', 'triphammer', 'chandelier', 'promenade', 'turnstile', 'vespers']) {
+    for (const id of ['silverfish', 'walnut', 'quintet', 'orrery', 'snapper', 'basement', 'cricket', 'tandem', 'taproot', 'triphammer', 'telltale', 'fever', 'chandelier', 'promenade', 'turnstile', 'vespers']) {
       await rackTrack(id);
       const names = B.main(M.song, 1).map(p => p.name);
       assert.equal(new Set(names).size, 8, id);
@@ -481,6 +481,12 @@ module.exports = (H, assert) => {
       assert.deepStrictEqual(M.editsBetween(held, B.expand(M.song)),
         [[['tracks', 1, 'patch', 'rack', 0], 21]]);
     }
+  };
+  T['rack: TRIVET, three in one case, plays each knob as its preset has it'] = async () => {
+    await rackTrack('trivet');
+    const at = M.song.tracks[1].patch.rack;
+    assert(Math.abs(at[6] - 90) < 0.01, 'RAIN, the seventh of the twelve, is ' + at[6]);
+    assert(Math.abs(at[0] - 46) < 0.1, 'CUTOFF, the first, is ' + at[0]);
   };
   T['rack: TANDEM is two notes on two keys, whichever came first'] = async () => {
     await rackTrack('tandem');

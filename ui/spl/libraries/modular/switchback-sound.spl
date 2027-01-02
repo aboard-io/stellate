@@ -81,9 +81,9 @@ end
 # ---- what bends a sound
 
 # @module SWITCHBACK THREE SHAPERS
-# Three ways of rounding a wave off and then folding it in. SHAPE at nought lets it through nearly as it came, a little further on a
-# saw or a triangle is a sine, and from there it turns over itself, once, twice, three times. Each has a voltage of its
-# own. Patch one into the next. Jacks, 1 to 3: IN, CV. Out: OUT. Knobs: SHAPE.
+# Three ways of rounding a wave off and then folding it in. SHAPE at nought lets it through nearly as it came. A little further on a saw or a
+# triangle is a sine, and from there it turns over itself, once, twice, three times. Each has a voltage of its own. Patch one into the next. Jacks,
+# 1 to 3: IN, CV. Out: OUT. Knobs: SHAPE.
 def shapers(r, name)
   role(r, "filter")
   let m = module(r, name)
@@ -165,9 +165,9 @@ def multipliers(r, name)
 end
 
 # @module SWITCHBACK BALANCE
-# A ring modulator that begins with no ring. With BALANCE down IN comes through as it is; half way up it is there and so is its
-# product with CARRIER; all the way up only the product is left. By voltage too, so one note can begin as a string and
-# end as a bell. Jacks: IN, CARRIER, CV. Out: OUT. Knobs: BALANCE.
+# A ring modulator that begins with no ring. With BALANCE down IN comes through as it is. Half way up it is there and so is its product with
+# CARRIER, and all the way up only the product is left. By voltage too, so one note can begin as a string and end as a bell. Jacks: IN, CARRIER, CV.
+# Out: OUT. Knobs: BALANCE.
 def balance(r, name)
   role(r, "mod")
   let m = module(r, name)
@@ -188,9 +188,9 @@ end
 # ---- the filters
 
 # @module SWITCHBACK Q FILTER
-# The filter that can be struck. FREQ in Hz, moved in octaves by FREQ CV (the KEYS' NOTE makes it follow them, in tune when
-# FREQ is middle C), and Q, by voltage too, from open to ringing. A pulse into PING is a knock on it: with Q high and nothing in
-# IN it is a drum. Four ways out at once. Jacks: IN, FREQ CV, Q CV, PING. Out: LOW, BAND, HIGH, NOTCH. Knobs: FREQ, Q.
+# The filter that can be struck. FREQ is in Hz, moved in octaves by FREQ CV: the KEYS' NOTE makes it follow them, in tune when FREQ is middle C. Q
+# goes from open to ringing, by voltage too. A pulse into PING is a knock on it: with Q high and nothing in IN it is a drum. Four ways out at once.
+# Jacks: IN, FREQ CV, Q CV, PING. Out: LOW, BAND, HIGH, NOTCH. Knobs: FREQ, Q.
 def qfilter(r, name)
   role(r, "filter")
   let m = module(r, name)
@@ -325,10 +325,9 @@ def bands(p, levels)
 end
 
 # @module SWITCHBACK PHASE
-# A slow wave and the same wave a quarter of a turn behind it, SINE and QUARTER, at RATE; and what they are so good at moving,
-# six turns of phase that carve notches in whatever is at IN. SWEEP is how far the wave moves them, CENTER where they
-# stand, BACK how much goes round again. Patch QUARTER into a second one and the two sides chase each other.
-# Jacks: IN, RATE CV, SWEEP CV. Out: OUT, SINE, QUARTER. Knobs: RATE, CENTER, SWEEP, BACK.
+# A slow wave and the same wave a quarter of a turn behind it, SINE and QUARTER, at RATE. They move six turns of phase, which carve notches in
+# whatever is at IN. SWEEP is how far the wave moves them, CENTER where they stand, BACK how much goes round again. Patch QUARTER into a second one
+# and the two sides chase each other. Jacks: IN, RATE CV, SWEEP CV. Out: OUT, SINE, QUARTER. Knobs: RATE, CENTER, SWEEP, BACK.
 def phase(r, name)
   role(r, "filter")
   let m = module(r, name)
@@ -370,10 +369,9 @@ def phase(r, name)
 end
 
 # @module SWITCHBACK BUCKETS
-# A short line of buckets, each handing on what the last one gave it: TIME, up to 85 thousandths of a second, moved in octaves by
-# TIME CV, and BACK, how much goes round again. Short and it is a comb or a plucked string, long and it is a slap. LATE is
-# the line alone, MIXED it and the sound that went in. One to a rack (a second halves them both).
-# Jacks: IN, TIME CV, BACK CV. Out: LATE, MIXED. Knobs: TIME, BACK, TONE.
+# A short line of buckets, each handing on what the last one gave it. TIME is up to 85 thousandths of a second, moved in octaves by TIME CV. BACK is
+# how much goes round again. Short and it is a comb or a plucked string, long and it is a slap. LATE is the line alone, MIXED it and the sound that
+# went in. One to a rack (a second halves them both). Jacks: IN, TIME CV, BACK CV. Out: LATE, MIXED. Knobs: TIME, BACK, TONE.
 def buckets(r, name)
   role(r, "filter")
   let m = module(r, name)

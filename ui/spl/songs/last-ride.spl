@@ -1,0 +1,169 @@
+# LAST RIDE: A minor at 92, a fairground after the lights. Every machine of one rack plays at once: a crate of sixteen
+# recordings keeps the beat, the hammer has the bass, the taproot divides the chord's root into the notes under it, the
+# telltale has a tune it never tells twice the same way, the hot poly plays the organ of the carousel, and the big cabinet
+# has its car on a track: each post it passes strikes a bell. Under it all four slopes divide one saw.
+# Run from an empty machine: node tools/spl.js ui/spl/songs/last-ride.spl ui/songs/last-ride.json
+use "songs"
+use "monos"
+use "classics"
+use "switchback"
+
+def stand(t, mode, name, level, sends, pan)
+  setup(t, mode, name, level, sends)
+  track.follow track=t value=0
+  track.pan track=t value=pan
+end
+
+song.name value="LAST RIDE"
+song.bpm value=92
+song.swing value=57
+song.key value=9
+song.scale value="MINOR"
+buses(["Dotted-eighth echo", "DRUM ROOM"])
+usual()
+tracks(7)
+
+# ---- the crate: its break, then hits over it that fall differently in every bar
+drums(0, "CRATE", "Dust crate kit", 78, [0, 10])
+def beatbar(b, full)
+  let first = ["x.....x...x.....", "x.....xx..x.....", "x.....x...x..x..", "x..x..x...x...x."]
+  let taps = ["..............x.", ".......x.....x..", "..............x.", ".......x.x....xx"]
+  let hats = ["x.x.x.x.x.x.x.x.", "x.x.x.xxx.x.x.x.", "x.x.x.x.x.x.x.xx", "x.x.xx..x.x.x..."]
+  let hit = kit(b, {K: first[b], H: hats[b]})
+  push(hit, {s: b * 16 + 4, n: 1, l: 1, v: 80})
+  push(hit, {s: b * 16 + 12, n: 1, l: 1, v: 86 + b * 2})
+  for c in 0..15
+    if taps[b][c] == "x"
+      push(hit, {s: b * 16 + c, n: 9, l: 1, v: 40 + (c * 7 + b * 11) % 26})
+    end
+    if full and c % 4 == 2
+      push(hit, {s: b * 16 + c, n: 12, l: 1, v: 46 + (c * 5 + b * 13) % 22})
+    end
+  end
+  if full and b % 2 == 1
+    hit = hit + [{s: b * 16 + 10, n: 13, l: 1, v: 74}, {s: b * 16 + 13, n: 13, l: 1, v: 58}]
+  end
+  return hit
+end
+pattern("PLAIN", 64, beatbar(0, false) + beatbar(1, false) + beatbar(2, false) + beatbar(3, false))
+pattern.new
+pattern("FULL", 64, beatbar(0, true) + beatbar(1, true) + beatbar(2, true) + beatbar(3, true) + [{s: 0, n: 15, l: 1, v: 70}])
+
+# ---- the hammer: a held key a bar, eight steps of its own
+stand(1, 1, "HAMMER", 86, [0, 6], 0)
+triphammer(rack("HAMMER"), {wave1: 1, wave2: 1, freq1: 0, freq2: -12, vol1: 0.6, vol2: 0.7, noise: 0, env1: 0, env2: 0, cutoff: 300, resonance: 0.5, filter_env: 0.45, filter_decay: 0.12, decay: 0.25, force1: 1, force2: 0, force3: 0.5, force4: 0.8, force5: 0, force6: 0.7, force7: 0.4, force8: 0.6, pitch2: 0, pitch3: 0, pitch4: 0, pitch5: 0, pitch6: 12, pitch7: 7, pitch8: 10, anvil: 0.35, size: -5, metal: 0, ring: 1.1, forces: 2})
+patch.value key="gain" value=-3.00
+pattern("STRIKES", 64, [{s: 0, n: 45, l: 15, v: 108}, {s: 16, n: 41, l: 15, v: 100}, {s: 32, n: 38, l: 15, v: 106}, {s: 48, n: 40, l: 15, v: 102}])
+
+# ---- the taproot: the bar's root, and what grows under it
+stand(2, 1, "ROOTS", 62, [0, 0, 14, 26], -18)
+taproot(rack("ROOTS"), {clock: 1, ring1: 2, ring2: 4, filter_attack: 0.3, loud_attack: 0.25, loud_decay: 2.6, filter_decay: 2, cutoff: 560, env: 0.3, resonance: 0.15, wave2: 0, spread: 0.9})
+patch.value key="gain" value=-5.80
+pattern("GROWN", 64, [{s: 0, n: 57, l: 15, v: 92}, {s: 16, n: 53, l: 15, v: 86}, {s: 32, n: 50, l: 15, v: 92}, {s: 48, n: 52, l: 15, v: 88}])
+
+# ---- the telltale: thirty-two steps of a story, retold
+stand(3, 1, "TALE", 60, [26, 0, 0, 16], 30)
+telltale(rack("TALE"), story("0! . 7 . 3 . 12 10 . 7 . 5 3~ 5 . 0 0! . 7 . 8 . 15 12 . 10 . 7 5~ 3 . -2", {retell: 0.3, seed: 44, wave: 0.4, sub: 0.25, cutoff: 900, resonance: 0.35, env: 0.35, decay: 0.28, sustain: 0.15, swing: 0.2}))
+patch.value key="gain" value=1.30
+pattern("TOLD", 64, [{s: 0, n: 57, l: 31, v: 100}, {s: 32, n: 57, l: 31, v: 92}])
+pattern.new
+pattern("TURNED", 64, [{s: 0, n: 64, l: 14, v: 104}, {s: 16, n: 60, l: 14, v: 92}, {s: 32, n: 62, l: 22, v: 108}, {s: 56, n: 52, l: 7, v: 96}])
+
+# ---- the hot poly: a carousel's organ, pushed before the beat
+stand(4, 0, "CAROUSEL", 41, [12, 0, 16, 18], -24)
+fever(rack("CAROUSEL"), {kind1: 2, wave1: 0.55, vol1: 0.8, kind2: 2, wave2: 0.8, semi2: 12, fine2: 0.03, vol2: 0.18, cutoff1: 1350, steep1: 0, peak1: 0.05, opens1: 0.1, drive: 0.12, shape: 0, attack1: 0.004, decay1: 0.3, sustain1: 0.95, release1: 0.07, attack3: 0.001, decay3: 0.1, sustain3: 0, release3: 0.05, lfo1_rate: 6.4, lfo2_rate: 0.2, chorus: 0.6, chorus_rate: 5.4, phaser: 0.12, phaser_rate: 0.5, room: 0.3, room_size: 0.45, heat: 0.2, apart: 0.2, touch: 0.3}, ["organ", "octaves"], [["env3", "mix", 0.25], ["lfo1", "loudness", 0.1], ["lfo2", "wave1", 0.2], ["wheel", "wave1", 0.5]], [])
+patch.value key="gain" value=-4.00
+let chords4 = [[57, 60, 64, 67], [57, 60, 64, 65], [57, 60, 62, 65], [56, 59, 62, 64]]
+pattern("TURNS", 64, comp([chords4[0], chords4[1]], [[0, 3, 92], [6, 1, 76], [10, 4, 88]], 0) + [{s: 30, n: 72, l: 2, v: 74}] + comp([[], [], chords4[2], chords4[3]], [[0, 3, 92], [7, 1, 72], [10, 3, 86], [14, 1, 70]], 0))
+pattern.new
+pattern("HELD", 64, comp(chords4, [[0, 15, 78]], 0))
+
+# ---- the ride: each post strikes a bell, each fall a low one, in the scale
+stand(5, 1, "RIDE", 66, [18, 0, 0, 30], 12)
+let r = rack("RIDE")
+style(r, "switchback")
+let c = switchback(r)
+track("theride", [1, 0.15, 0.8, 0.3, 0.65, 0, 0.5, 0.25])
+set("theride.car", "gravity", 0.16)
+set("theride.car", "drag", 0.02)
+set("theride.car", "chain", 0.9)
+patch(c.keys.strike, c.ride.start)
+set("processor.by1", "amt", 1.6)
+patch(c.ride.height, c.proc.in1)
+patch(c.keys.note, c.proc.in2)
+patch(c.ride.post, c.down.step)
+patch(c.proc.out, c.near.input)
+patch(c.near.out, c.down.input)
+set("qfilter1.freq", "hz", 523.25)
+set("qfilter1.q", "v", 0.95)
+patch(c.down.first, c.q1.freq)
+patch(c.ride.post, c.q1.ping)
+set("qfilter2.freq", "hz", 130.8)
+set("qfilter2.q", "v", 0.9)
+patch(c.down.third, c.q2.freq)
+patch(c.ride.falls, c.q2.ping)
+patch(c.q1.band, c.mix.in1)
+patch(c.q2.low, c.mix.in2)
+set("mixer.level2", "amt", 1.3)
+patch(c.mix.out, c.late.input)
+set("buckets.time", "v", 78)
+set("buckets.back", "v", 0.35)
+set("buckets.line", "tone", 1700)
+patch(c.keys.gate, c.one.ina)
+timed("twoslopes1.a", 0.004, 1.2)
+patch(c.late.mixed, c.gates.in1)
+patch(c.one.outa, c.gates.lin1)
+patch(c.gates.out1, r.out)
+play(r, 1400)
+patch.value key="gain" value=-1.30
+pattern("ROUND", 64, [{s: 0, n: 60, l: 62, v: 96}])
+
+# ---- the undertow: one saw divided by four slopes, leaning slowly
+stand(6, 1, "UNDERTOW", 58, [0, 0, 0, 34], 0)
+r = rack("UNDERTOW")
+style(r, "switchback")
+c = switchback(r)
+let cycle = 1 / 261.6255653
+let j = [[c.one, "a", "twoslopes1.a", 1.5], [c.one, "b", "twoslopes1.b", 2.5], [c.two, "a", "twoslopes2.a", 3.5], [c.two, "b", "twoslopes2.b", 4.5]]
+for s in j as k
+  let m = s[0]
+  timed(s[2], cycle * 0.15 * s[3], cycle * 0.85 * s[3])
+  patch(c.pitch.saw, m[f"trig{s[1]}"])
+  patch(m[f"wave{s[1]}"], c.mix[f"in{k + 1}"])
+  patch(c.proc.out, m[f"time{s[1]}"])
+  set(f"mixer.level{k + 1}", "amt", 0.75 - k * 0.1)
+end
+patch(c.keys.note, c.proc.in1)
+set("noise.drift", "rate", 0.25)
+patch(c.noise.wander, c.proc.in2)
+set("processor.by2", "amt", 0.5)
+set("processor.plus", "v", -0.25)
+set("pitchosc.osc", "hz", 2)
+patch(c.mix.out, c.q1.input)
+set("qfilter1.freq", "hz", 300)
+set("qfilter1.q", "v", 0.55)
+patch(c.long.out, c.q1.freq)
+set("longenvelope.attack", "rise", 0.35)
+set("longenvelope.attack", "fall", 1.2)
+set("longenvelope.sustain", "v", 0.6)
+patch(c.keys.gate, c.long.gate)
+patch(c.q1.low, c.gates.in1)
+patch(c.long.out, c.gates.lin1)
+patch(c.gates.out1, c.phase.input)
+set("phase.rate", "hz", 0.13)
+patch(c.phase.out, r.out)
+play(r, 1500)
+patch.value key="gain" value=-10.90
+pattern("UNDER", 64, [{s: 0, n: 57, l: 30, v: 92}, {s: 32, n: 50, l: 15, v: 88}, {s: 48, n: 52, l: 15, v: 90}])
+
+#                       CRATE HAMMER ROOTS TALE CAROUSEL RIDE UNDERTOW
+part(0, "GATES", 4, [-1, -1, -1, -1, -1, 0, 0])
+part(1, "QUEUE", 8, [0, 0, -1, -1, -1, 0, -1])
+part(2, "CLIMB", 8, [0, 0, 0, -1, 0, -1, -1])
+part(3, "DROP", 8, [1, 0, 0, 0, 0, 0, -1])
+part(4, "THE TOP", 4, [-1, -1, 0, -1, 1, 0, 0])
+part(5, "AGAIN", 8, [1, 0, 0, 1, 0, 0, 0])
+part(6, "LIGHTS OUT", 4, [-1, -1, -1, 0, 1, 0, 0])
+prog.write text="Am F Dm E"
+section.select section=0
+say f"LAST RIDE: {len(song.sections)} SECTIONS"

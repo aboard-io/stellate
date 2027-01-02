@@ -6,11 +6,11 @@
 use "monos"
 
 track.select track=1
-let c = trivet(rack("TRIVET, SMITHY"), story("0~ 3 7! 10 12~ 15 14 7", {retell: 0.2, seed: 4, wave: 0.9, width: 0.3, sub: 0.3, cutoff: 380, resonance: 0.6, env: 0.55, decay: 0.3, sustain: 0.1, gate: 0.8, volume: 0.45}), {rain: 0.7, drop: 0.9, spread: 0.8, cutoff: 700, resonance: 0.2, env: 0.3, loud_decay: 1.2, vol1: 0.25, vol2: 0.2, root1_vol: 0.6, root2_vol: 0.6, root3_vol: 0.5, root4_vol: 0.5, ring1: 3, ring2: 6, ring3: 7, ring4: 11, volume: 0.45}, {clock: 3, freq1: -12, freq2: 0, vol1: 0.8, noise: 0.05, env1: 0.45, pitch_decay: 0.05, decay: 0.2, cutoff: 600, filter_env: 0.4, force1: 1, force2: 0, force3: 0.5, force4: 0.3, force5: 0, force6: 0.8, force7: 0, force8: 0.4, anvil: 0.7, size: 19, metal: 0.05, ring: 0.9, bounce: 0.6, forces: 5, volume: 0.55})
+let c = trivet(rack("TRIVET, SMITHY"), story("0! . 7 . 3 . 0 10~ 12 . 5 . 7: . -2 .", {retell: 0.2, seed: 4, wave: 0.5, width: 0.4, sub: 0.5, cutoff: 520, resonance: 0.3, env: 0.3, decay: 0.35, sustain: 0.15, gate: 0.6, echo: 0.3, volume: 0.5}), {rain: 0.6, drop: 0.5, spread: 0.8, cutoff: 480, resonance: 0.2, env: 0.3, loud_decay: 0.8, vol1: 0.25, vol2: 0.2, root1_vol: 0.6, root2_vol: 0.6, root3_vol: 0.5, root4_vol: 0.5, ring1: 3, ring2: 5, ring3: 7, ring4: 9, volume: 0.3}, {clock: 3, freq1: 0, freq2: 7, vol1: 0.6, noise: 0.05, env1: 0.25, pitch_decay: 0.05, decay: 0.2, cutoff: 600, filter_env: 0.25, force1: 1, force2: 0, force3: 0.5, force4: 0.3, force5: 0, force6: 0.8, force7: 0, force8: 0.4, anvil: 0.2, size: 9, metal: 0.05, ring: 0.7, bounce: 0.6, forces: 5, volume: 0.55})
 patch(c.h, "struck", c.t, "clock_in")
 patch(c.h, "clock_out", c.r, "clock_in")
 patch(c.t, "step_pitch", c.h, "pitch")
 patch(c.t, "echo_pitch", c.r, "pitch")
-patch.value key="gain" value=-11.40
-pattern.length value=16
-note.add notes=acid(36, "0 - - - - - - - - - - - - - - -")
+patch.value key="gain" value=-2.90
+pattern.length value=64
+note.add notes=[{s: 0, n: 48, l: 32, v: 92}, {s: 32, n: 44, l: 16, v: 84}, {s: 48, n: 46, l: 16, v: 90}]

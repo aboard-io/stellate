@@ -12,9 +12,9 @@ style(r, "switchback")
 let c = switchback(r)
 
 track("theride", [1, 0.15, 0.8, 0.3, 0.65, 0, 0.5, 0.25])
-set("theride.car", "gravity", 0.16)
+set("theride.car", "gravity", 0.11)
 set("theride.car", "drag", 0.02)
-set("theride.car", "chain", 0.9)
+set("theride.car", "chain", 0.7)
 patch(c.keys.strike, c.ride.start)
 # how high, on the song's own notes, held at every post
 set("processor.by1", "amt", 1.6)
@@ -25,7 +25,7 @@ patch(c.proc.out, c.near.input)
 patch(c.near.out, c.down.input)
 # knocked, it rings
 set("qfilter1.freq", "hz", 523.25)
-set("qfilter1.q", "v", 0.95)
+set("qfilter1.q", "v", 0.9)
 patch(c.down.first, c.q1.freq)
 patch(c.ride.post, c.q1.ping)
 set("qfilter2.freq", "hz", 130.8)
@@ -45,4 +45,6 @@ patch(c.late.mixed, c.gates.in1)
 patch(c.one.outa, c.gates.lin1)
 patch(c.gates.out1, r.out)
 play(r, 1400)
-patch.value key="gain" value=-1.30
+patch.value key="gain" value=-0.90
+pattern.length value=64
+note.add notes=[{s: 0, n: 60, l: 15, v: 84}, {s: 16, n: 57, l: 15, v: 101}, {s: 32, n: 53, l: 15, v: 80}, {s: 48, n: 62, l: 15, v: 96}]

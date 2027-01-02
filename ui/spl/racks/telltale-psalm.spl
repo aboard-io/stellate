@@ -6,7 +6,7 @@
 use "monos"
 
 track.select track=1
-telltale(rack("TELLTALE PSALM"), story("0~ 7~ 12 . 10~ 7 5~ 3~ 0~ -2 3~ 5", {retell: 0.12, seed: 3, clock: 1, glide: 0.35, wave: 0, sub: 0.5, cutoff: 420, resonance: 0.25, env: 0.3, attack: 0.12, decay: 1.8, sustain: 0.6, release: 0.6, gate: 0.95, lfo_rate: 4.6, lfo_pitch: 0.07}))
-patch.value key="gain" value=-7.80
-pattern.length value=16
-note.add notes=acid(48, "0 - - - - - - - - - - - - - - -")
+telltale(rack("TELLTALE PSALM"), story("0~ 7 12~ 10 7 . 3~ 5 0 . 7~ 15 14 10~ 12 .", {retell: 0.12, seed: 3, clock: 1, glide: 0.06, wave: 0.15, sub: 0.3, cutoff: 900, resonance: 0.1, env: 0.12, echo: 0.35, attack: 0.07, decay: 1.8, sustain: 0.6, release: 0.6, gate: 0.95, lfo_rate: 4.6, lfo_pitch: 0.07}))
+patch.value key="gain" value=-7.60
+pattern.length value=64
+note.add notes=[{s: 0, n: 60, l: 32, v: 80}, {s: 32, n: 56, l: 16, v: 74}, {s: 48, n: 58, l: 16, v: 86}]

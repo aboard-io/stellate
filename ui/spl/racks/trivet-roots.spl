@@ -10,6 +10,6 @@ let c = trivet(rack("TRIVET, ROOTS FIRST"), story("0! 7 12 10 3~ 5 7", {retell: 
 patch(c.r, "beat1", c.t, "clock_in")
 patch(c.r, "beat2", c.h, "clock_in")
 patch(c.r, "beat4", c.t, "reset_in")
-patch.value key="gain" value=-6.40
+patch.value key="gain" value=-1.10
 pattern.length value=16
 note.add notes=acid(48, "0 - - - - - - - - - - - - - - -")

@@ -60,3 +60,5 @@ patch(c.two.outb, c.gates.lin4)
 patch(c.gates.out4, r.out)
 play(r, 800)
 patch.value key="gain" value=-5.20
+pattern.length value=32
+note.add notes=[{s: 0, n: 48, l: 31, v: 84}]

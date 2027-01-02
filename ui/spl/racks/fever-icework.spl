@@ -6,7 +6,7 @@
 use "classics"
 
 track.select track=1
-fever(rack("FEVER ICEWORK"), {kind1: 2, wave1: 0.7, vol1: 0.55, kind2: 2, wave2: 0.35, semi2: 12, fine2: 0.03, vol2: 0.35, ring: 0.35, fm: 0.12, cutoff1: 9000, peak1: 0, steep1: 0, opens1: 0.25, drive: 0, attack1: 0.001, decay1: 2.6, sustain1: 0, release1: 2.2, decay2: 0.6, sustain2: 0, decay3: 0.5, sustain3: 0, attack3: 0.001, release3: 0.4, chorus: 0.3, chorus_rate: 0.3, delay: 0.3, delay_time: 6, delay_back: 0.45, delay_tone: 7000, room: 0.45, room_size: 0.75, apart: 0.8, heat: 0.1}, ["glass", "bell"], [["env3", "fm", 0.3], ["touch", "wave1", 0.2], ["dice", "place", 0.3], ["env3", "wave2", 0.3], ["dice", "pitch2", 0.04]], [])
-patch.value key="gain" value=4.30
+fever(rack("FEVER ICEWORK"), {kind1: 2, wave1: 0.7, vol1: 0.55, kind2: 2, wave2: 0.35, semi2: 12, fine2: 0.03, vol2: 0.2, ring: 0.1, fm: 0.04, cutoff1: 4200, peak1: 0, steep1: 0, opens1: 0.25, drive: 0, attack1: 0.001, decay1: 2.6, sustain1: 0, release1: 2.2, decay2: 0.6, sustain2: 0, decay3: 0.5, sustain3: 0, attack3: 0.001, release3: 0.4, chorus: 0.3, chorus_rate: 0.3, delay: 0.3, delay_time: 6, delay_back: 0.36, delay_tone: 3800, room: 0.45, room_size: 0.75, apart: 0.8, heat: 0.1}, ["glass", "bell"], [["env3", "fm", 0.1], ["touch", "wave1", 0.2], ["dice", "place", 0.3], ["env3", "wave2", 0.3], ["dice", "pitch2", 0.04]], [])
+patch.value key="gain" value=7.30
 pattern.length value=64
-note.add notes=chords(72, [[0, 4, [0]], [3, 4, [7]], [6, 4, [14]], [10, 6, [11]], [14, 8, [-8, 4]], [20, 4, [9]], [23, 4, [12]], [26, 6, [16]], [32, 4, [-3]], [35, 4, [4]], [38, 4, [11]], [42, 6, [7]], [46, 8, [-10, 2]], [52, 4, [5]], [55, 4, [12]], [58, 6, [19]]])
+note.add notes=chords(64, [[0, 4, [0]], [3, 4, [7]], [6, 4, [14]], [10, 6, [11]], [14, 8, [-8, 4]], [20, 4, [9]], [23, 4, [12]], [26, 6, [16]], [32, 4, [-3]], [35, 4, [4]], [38, 4, [11]], [42, 6, [7]], [46, 8, [-10, 2]], [52, 4, [5]], [55, 4, [12]], [58, 6, [19]]])

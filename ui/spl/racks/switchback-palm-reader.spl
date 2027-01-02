@@ -13,9 +13,9 @@ let c = switchback(r)
 
 set("touch.keys", "v", 1)
 tune("touch", "a", [0, 2, 5, 9, 1, 7, 3, 11, 0, 4, 12, 6, 2, 10, 8, 1])
-tune("touch", "b", [0, 12, 24, 7, -12, 19, 3, 15, 5, 22, -7, 10, 0, 17, 12, 24])
+tune("touch", "b", [0, 12, 16, 7, -5, 14, 3, 15, 5, 12, -7, 10, 0, 14, 9, 17])
 tune("touch", "c", [0, -12, 12, 24, 0, 6, -18, 18, 12, -6, 24, 0, 6, -12, 18, 3])
-tune("touch", "d", [0, 6, 0, 10, 0, 3, 12, 0, 8, 0, 12, 4, 0, 9, 0, 6])
+tune("touch", "d", [0, 4, 0, 6, 0, 3, 7, 0, 5, 0, 7, 3, 0, 6, 0, 4])
 # a fixed note: the filter's, and the two oscillators pulled back to it by taking the keys away
 set("processor.by1", "amt", -1)
 patch(c.keys.note, c.proc.in1)
@@ -31,7 +31,7 @@ set("balance.balance", "v", 0)
 patch(c.touch.rowd, c.ring.cv)
 patch(c.ring.out, c.q1.input)
 set("qfilter1.freq", "hz", 500)
-set("qfilter1.q", "v", 0.78)
+set("qfilter1.q", "v", 0.6)
 patch(c.touch.rowb, c.q1.freq)
 patch(c.keys.strike, c.q1.ping)
 timed("twoslopes1.a", 0.0015, 0.45)
@@ -41,4 +41,6 @@ patch(c.q1.band, c.gates.in1)
 patch(c.one.outa, c.gates.exp1)
 patch(c.gates.out1, r.out)
 play(r, 900)
-patch.value key="gain" value=5.30
+patch.value key="gain" value=9.30
+pattern.length value=32
+note.add notes=[{s: 0, n: 48, l: 1, v: 84}, {s: 1, n: 60, l: 1, v: 101}, {s: 2, n: 54, l: 1, v: 84}, {s: 3, n: 63, l: 1, v: 101}, {s: 4, n: 51, l: 1, v: 84}, {s: 5, n: 62, l: 1, v: 101}, {s: 6, n: 61, l: 1, v: 84}, {s: 7, n: 57, l: 1, v: 101}, {s: 8, n: 62, l: 1, v: 84}, {s: 9, n: 61, l: 1, v: 101}, {s: 10, n: 57, l: 1, v: 84}, {s: 11, n: 48, l: 1, v: 101}, {s: 12, n: 56, l: 1, v: 84}, {s: 13, n: 49, l: 1, v: 101}, {s: 14, n: 50, l: 1, v: 84}, {s: 15, n: 52, l: 1, v: 101}, {s: 16, n: 49, l: 1, v: 84}, {s: 17, n: 50, l: 1, v: 101}, {s: 18, n: 52, l: 1, v: 84}, {s: 19, n: 53, l: 1, v: 101}, {s: 20, n: 55, l: 1, v: 84}, {s: 21, n: 59, l: 1, v: 101}, {s: 22, n: 48, l: 1, v: 84}, {s: 23, n: 60, l: 1, v: 101}, {s: 24, n: 59, l: 1, v: 84}, {s: 25, n: 48, l: 1, v: 101}, {s: 26, n: 60, l: 1, v: 84}, {s: 27, n: 54, l: 1, v: 101}, {s: 28, n: 63, l: 1, v: 84}, {s: 29, n: 51, l: 1, v: 101}, {s: 30, n: 62, l: 1, v: 84}, {s: 31, n: 61, l: 1, v: 101}]

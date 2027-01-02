@@ -94,16 +94,17 @@ end
 # TRIVET: the three of them in one case, one key held for all. TOLD, GROWN and STRUCK are their settings. No cord is between them yet:
 # it gives {t, r, h}, TELLTALE, TAPROOT and TRIPHAMMER, for patch()
 def trivet(r, told, grown, struck)
-  let t = classic(r, "telltale", "TELLTALE", told, ["cutoff", "env", "retell", "volume", "bend"], 6000)
+  let t = stood(r, "telltale", "TELLTALE", told, ["cutoff", "env", "retell", "volume", "bend"])
   row(r)
-  let g = classic(r, "taproot", "TAPROOT", grown, ["cutoff", "rain", "root1", "volume"], 6000)
+  let g = stood(r, "taproot", "TAPROOT", grown, ["cutoff", "rain", "root1", "volume"])
   row(r)
-  let h = classic(r, "triphammer", "TRIPHAMMER", struck, ["decay", "anvil", "volume"], 6000)
+  let h = stood(r, "triphammer", "TRIPHAMMER", struck, ["decay", "anvil", "volume"])
   heard(t, "out")
   heard(h, "out")
   design.wire from=f"{g.m.p}.o_out" out=0 to="out" in=0 add=1
   design.wire from=f"{g.m.p}.o_out_r" out=0 to="out" in=1 add=1
   design.case rows=6 width=104 depth=100 plus=5000 minus=5000 five=5000
+  play(r, 6000)
   track.mode mode=1
   keys_play({glide: 0, glideMode: 0, keep: 1, priority: 0, again: 1})
   return {t: t, r: g, h: h}

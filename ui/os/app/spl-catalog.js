@@ -22,6 +22,7 @@ window.S88App.splFiles = {
     "hymn",
     "init",
     "karaoke-mall",
+    "last-ride",
     "light-wheel",
     "low-water",
     "matrix-motor",
@@ -2665,14 +2666,14 @@ window.S88App.splModules = [
     "fn": "keyboard",
     "title": "SWITCHBACK KEYS",
     "args": [],
-    "about": "The keys of the track. NOTE is the key's pitch in octaves from middle C: into a slope's TIME it is an oscillator the keyboard plays, and into a filter's FREQ a filter that follows. (The two oscillators follow the keys without it.) GATE is 1 while the key is held, STRIKE a few thousandths of a second as it goes down, HARD how hard it was struck, PRESS how hard it is held."
+    "about": "The keys of the track. NOTE is the key's pitch in octaves from middle C. Into a slope's TIME it makes an oscillator that the keyboard plays. Into a filter's FREQ it makes a filter that follows. The two oscillators follow the keys without it. GATE is 1 while the key is held, and STRIKE is a short pulse as it goes down. HARD is how hard it was struck, and PRESS how hard it is held."
   },
   {
     "lib": "switchback-control",
     "fn": "slopes",
     "title": "SWITCHBACK TWO SLOPES",
     "args": [],
-    "about": "Two slopes, and the whole idea of the cabinet. OUT goes toward IN no faster than RISE and FALL let it: a voltage into IN comes out with its corners rounded, notes glide, a sound is followed. A pulse into TRIG sends it up to the top and back, and until it is back it hears no other: that is an envelope, and a divider when the pulses come faster. END is 1 while it rests. A cord from END to TRIG and it never does: an LFO, or with the KEYS' NOTE in TIME an oscillator in tune. WAVE is OUT as a sound, both sides of nought. RISE CV and FALL CV hurry one side, an octave a unit, and TIME both. Jacks, A and B: IN, TRIG, RISE CV, FALL CV, TIME. Out: OUT, WAVE, END. Knobs: RISE, FALL."
+    "about": "Two slopes, and the whole idea of the cabinet. OUT goes toward IN no faster than RISE and FALL let it: a voltage into IN comes out with its corners rounded, notes glide, a sound is followed. A pulse into TRIG sends it up to the top and back, and until it is back it hears no other. That is an envelope, and a divider when the pulses come faster. END is 1 while it rests. A cord from END to TRIG and it never does: an LFO, or with the KEYS' NOTE in TIME an oscillator in tune. WAVE is OUT as a sound, both sides of nought. RISE CV and FALL CV hurry one side, an octave a unit, and TIME both. Jacks, A and B: IN, TRIG, RISE CV, FALL CV, TIME. Out: OUT, WAVE, END. Knobs: RISE, FALL."
   },
   {
     "lib": "switchback-control",
@@ -2686,7 +2687,7 @@ window.S88App.splModules = [
     "fn": "noises",
     "title": "SWITCHBACK NOISE",
     "args": [],
-    "about": "Noise in three colors: WHITE, PINK (as the ear hears it even) and RED, which is more a rumble than a hiss. WANDER is a voltage, 0 to 1, that drifts to a new place RATE times a second, and CAUGHT is the white noise as it was at the last STEP, 0 to 1. Jacks: STEP. Out: WHITE, PINK, RED, WANDER, CAUGHT. Knobs: RATE."
+    "about": "Noise in three colors: WHITE, PINK (as the ear hears it even) and RED, which is more a rumble than a hiss. WANDER is a voltage, 0 to 1, that drifts to a new place RATE times a second. CAUGHT is the white noise as it was at the last STEP, 0 to 1. Jacks: STEP. Out: WHITE, PINK, RED, WANDER, CAUGHT. Knobs: RATE."
   },
   {
     "lib": "switchback-control",
@@ -2706,21 +2707,21 @@ window.S88App.splModules = [
     "fn": "touch",
     "title": "SWITCHBACK TOUCH",
     "args": [],
-    "about": "The sequencer that is touched: sixteen stages of four rows, A to D, a knob each. With KEYS at 0 a CLOCK moves it along, COUNT stages round, RESET sends it back to the first and HOLD keeps it where it is. With KEYS at 1 the keys of the track are its sixteen pads: the key held picks the stage, so a tune is played by hand from rows of voltages. Each row leaves by its jack; ALL is the four added; PULSE is high for the first half of every stage and STAGE 1 to STAGE 16 while theirs is on. Jacks: CLOCK, RESET, HOLD. Knobs: KEYS, COUNT, RATE (its own clock, until one is cabled: 0 stands still), A1 to D16."
+    "about": "The sequencer that is touched: sixteen stages of four rows, A to D, a knob each. With KEYS at 0 a CLOCK moves it along, COUNT stages round, RESET sends it back to the first and HOLD keeps it where it is. With KEYS at 1 the keys of the track are its sixteen pads: the key held picks the stage, so a tune is played by hand from rows of voltages. Each row leaves by its jack, and ALL is the four added. PULSE is high for the first half of every stage, and STAGE 1 to STAGE 16 while theirs is on. Jacks: CLOCK, RESET, HOLD. Knobs: KEYS, COUNT, RATE (its own clock, until one is cabled: 0 stands still), A1 to D16."
   },
   {
     "lib": "switchback-control",
     "fn": "theride",
     "title": "SWITCHBACK THE RIDE",
     "args": [],
-    "about": "A car on a track, let go. Eight posts, each as high as its slider, hold up a track that joins the last to the first, and a car runs on it under GRAVITY. A pulse into START puts it on the first post and shoves it off. What it does after that it does by falling: it is quick in the dips and slow over the tops, and with not enough behind it, it rocks in a dip, less and less, until DRAG stops it. CHAIN hauls it from the last post back to the first, as the real ones have; at 0 there is none. PUSH blows on it, either way, and BRAKE holds it. HEIGHT is where it is, SPEED how fast, FALLS is 1 while it is going down, POST a pulse at every post it passes and POST 1 to POST 8 while it is there. Its time comes from its notes: low posts are soon over and high ones are slow. Jacks: START, PUSH, BRAKE. Knobs: GRAVITY, DRAG, CHAIN, H1 to H8."
+    "about": "A car on a track, let go. Eight posts, each as high as its slider, hold up a track that joins the last to the first, and a car runs on it under GRAVITY. A pulse into START puts it on the first post and shoves it off. What it does after that it does by falling: it is quick in the dips and slow over the tops. With not enough behind it, it rocks in a dip, less and less, until DRAG stops it. CHAIN hauls it from the last post back to the first, as the real ones have; at 0 there is none. PUSH blows on it, either way, and BRAKE holds it. HEIGHT is where it is, SPEED how fast, and FALLS is 1 while it is going down. POST is a pulse at every post it passes, and POST 1 to POST 8 are on while it is there. Its time comes from its notes: low posts are soon over and high ones are slow. Jacks: START, PUSH, BRAKE. Knobs: GRAVITY, DRAG, CHAIN, H1 to H8."
   },
   {
     "lib": "switchback-control",
     "fn": "compare",
     "title": "SWITCHBACK COMPARE",
     "args": [],
-    "about": "Two questions and a stair. OVER is 1 while IN is above LEVEL (and what is in LEVEL CV), UNDER while it is not. Every time COUNT IN goes high the stair climbs one, N of them round: STAIR goes from 0 to 1 as it climbs, and FIRST is 1 on the lowest step, so it is a pulse for every N. Jacks: IN, LEVEL CV, COUNT IN, BACK. Out: OVER, UNDER, STAIR, FIRST. Knobs: LEVEL, N."
+    "about": "Two questions and a stair. OVER is 1 while IN is above LEVEL (and what is in LEVEL CV), UNDER while it is not. Every time COUNT IN goes high the stair climbs one, N of them round. STAIR goes from 0 to 1 as it climbs, and FIRST is 1 on the lowest step, so it is a pulse for every N. Jacks: IN, LEVEL CV, COUNT IN, BACK. Out: OVER, UNDER, STAIR, FIRST. Knobs: LEVEL, N."
   },
   {
     "lib": "switchback-control",
@@ -2741,7 +2742,7 @@ window.S88App.splModules = [
     "fn": "peaktrough",
     "title": "SWITCHBACK PEAK TROUGH",
     "args": [],
-    "about": "Three voltages in. PEAK is the highest of them at every moment, TROUGH the lowest and MIDDLE the other one, so two slow waves and a fast one make a line that none of them is. With sounds in it is a kind of distortion, and a mixer that never adds. Jacks: IN 1, IN 2, IN 3. Out: PEAK, MIDDLE, TROUGH."
+    "about": "Three voltages in. PEAK is the highest of them at every moment, TROUGH the lowest and MIDDLE the other one. So two slow waves and a fast one make a line that none of them is. With sounds in it is a kind of distortion, and a mixer that never adds. Jacks: IN 1, IN 2, IN 3. Out: PEAK, MIDDLE, TROUGH."
   },
   {
     "lib": "switchback-control",
@@ -2783,7 +2784,7 @@ window.S88App.splModules = [
     "fn": "shapers",
     "title": "SWITCHBACK THREE SHAPERS",
     "args": [],
-    "about": "Three ways of rounding a wave off and then folding it in. SHAPE at nought lets it through nearly as it came, a little further on a saw or a triangle is a sine, and from there it turns over itself, once, twice, three times. Each has a voltage of its own. Patch one into the next. Jacks, 1 to 3: IN, CV. Out: OUT. Knobs: SHAPE."
+    "about": "Three ways of rounding a wave off and then folding it in. SHAPE at nought lets it through nearly as it came. A little further on a saw or a triangle is a sine, and from there it turns over itself, once, twice, three times. Each has a voltage of its own. Patch one into the next. Jacks, 1 to 3: IN, CV. Out: OUT. Knobs: SHAPE."
   },
   {
     "lib": "switchback-sound",
@@ -2797,14 +2798,14 @@ window.S88App.splModules = [
     "fn": "balance",
     "title": "SWITCHBACK BALANCE",
     "args": [],
-    "about": "A ring modulator that begins with no ring. With BALANCE down IN comes through as it is; half way up it is there and so is its product with CARRIER; all the way up only the product is left. By voltage too, so one note can begin as a string and end as a bell. Jacks: IN, CARRIER, CV. Out: OUT. Knobs: BALANCE."
+    "about": "A ring modulator that begins with no ring. With BALANCE down IN comes through as it is. Half way up it is there and so is its product with CARRIER, and all the way up only the product is left. By voltage too, so one note can begin as a string and end as a bell. Jacks: IN, CARRIER, CV. Out: OUT. Knobs: BALANCE."
   },
   {
     "lib": "switchback-sound",
     "fn": "qfilter",
     "title": "SWITCHBACK Q FILTER",
     "args": [],
-    "about": "The filter that can be struck. FREQ in Hz, moved in octaves by FREQ CV (the KEYS' NOTE makes it follow them, in tune when FREQ is middle C), and Q, by voltage too, from open to ringing. A pulse into PING is a knock on it: with Q high and nothing in IN it is a drum. Four ways out at once. Jacks: IN, FREQ CV, Q CV, PING. Out: LOW, BAND, HIGH, NOTCH. Knobs: FREQ, Q."
+    "about": "The filter that can be struck. FREQ is in Hz, moved in octaves by FREQ CV: the KEYS' NOTE makes it follow them, in tune when FREQ is middle C. Q goes from open to ringing, by voltage too. A pulse into PING is a knock on it: with Q high and nothing in IN it is a drum. Four ways out at once. Jacks: IN, FREQ CV, Q CV, PING. Out: LOW, BAND, HIGH, NOTCH. Knobs: FREQ, Q."
   },
   {
     "lib": "switchback-sound",
@@ -2825,14 +2826,14 @@ window.S88App.splModules = [
     "fn": "phase",
     "title": "SWITCHBACK PHASE",
     "args": [],
-    "about": "A slow wave and the same wave a quarter of a turn behind it, SINE and QUARTER, at RATE; and what they are so good at moving, six turns of phase that carve notches in whatever is at IN. SWEEP is how far the wave moves them, CENTER where they stand, BACK how much goes round again. Patch QUARTER into a second one and the two sides chase each other. Jacks: IN, RATE CV, SWEEP CV. Out: OUT, SINE, QUARTER. Knobs: RATE, CENTER, SWEEP, BACK."
+    "about": "A slow wave and the same wave a quarter of a turn behind it, SINE and QUARTER, at RATE. They move six turns of phase, which carve notches in whatever is at IN. SWEEP is how far the wave moves them, CENTER where they stand, BACK how much goes round again. Patch QUARTER into a second one and the two sides chase each other. Jacks: IN, RATE CV, SWEEP CV. Out: OUT, SINE, QUARTER. Knobs: RATE, CENTER, SWEEP, BACK."
   },
   {
     "lib": "switchback-sound",
     "fn": "buckets",
     "title": "SWITCHBACK BUCKETS",
     "args": [],
-    "about": "A short line of buckets, each handing on what the last one gave it: TIME, up to 85 thousandths of a second, moved in octaves by TIME CV, and BACK, how much goes round again. Short and it is a comb or a plucked string, long and it is a slap. LATE is the line alone, MIXED it and the sound that went in. One to a rack (a second halves them both). Jacks: IN, TIME CV, BACK CV. Out: LATE, MIXED. Knobs: TIME, BACK, TONE."
+    "about": "A short line of buckets, each handing on what the last one gave it. TIME is up to 85 thousandths of a second, moved in octaves by TIME CV. BACK is how much goes round again. Short and it is a comb or a plucked string, long and it is a slap. LATE is the line alone, MIXED it and the sound that went in. One to a rack (a second halves them both). Jacks: IN, TIME CV, BACK CV. Out: LATE, MIXED. Knobs: TIME, BACK, TONE."
   },
   {
     "lib": "switchback-sound",
@@ -3432,7 +3433,7 @@ window.S88App.splLibraries = {
   "cabinet-sequence": {"funcs":{"rowknobs":["letter","stages"],"stagegates":["m","seq","stages"],"paced":["m","rate"],"sequencer960":["r","name","rate"],"shift962":["r","name"],"chained":["sw","seq"],"triggers993":["r","name"],"multiples994":["r","name"]},"fields":{},"uses":["racks"]},
   "cabinet-systems": {"funcs":{"unpatch":["b"],"cabnode":["name","p"],"cabdrift":["c","cents","vcos"],"cabinet15":["r"],"cabinet35":["r"],"cabinet55":["r","rate"],"seqrow":["row","tune"],"seqtune":["name","row","tune"],"ladderalone":["c","cut","regen"]},"fields":{},"uses":["cabinet"]},
   "cabinet": {"funcs":{"drift921":["m","cents"],"vco921":["r","name","tune"],"driver921a":["r","name"],"osc921b":["r","name","tune"],"bank921b":["r","name","d","tune"],"lfo901":["r","name","rate"],"noise903a":["r","name"],"keyboard951":["r","name"],"ribbon956":["r","name","k"],"envelope911":["r","name","t1","t2","esus","t3"],"trigdelay911a":["r","name","d1","d2"],"follower912":["r","name","response","threshold"]},"fields":{},"uses":["east","cabinet-filters","cabinet-control","cabinet-sequence"]},
-  "classics": {"funcs":{"classic":["r","kind","title","at","rides","hold"],"keys_play":["values"],"silverfish":["r","at"],"walnut":["r","at"],"quintet":["r","at"],"sided":["r","word","title","at","rides","hold","voices"],"chandelier":["r","at"],"promenade":["r","at"],"turnstile":["r","at"],"vespers":["r","at"],"fieldcase":["r","at","cords"],"wave_cube":["r","waves","at"],"fever_waves":[],"fever_movers":[],"fever_moved":[],"fever":["r","at","waves","routes","steps"],"orrery_movers":[],"orrery_moved":[],"orrery":["r","at","routes"],"chords":["root","rows"],"acid":["root","text"],"drone_lab":["r","program","at"],"machine_builder":["r","start","at"],"sextant":["r","sound","at"],"eighty_five":["r","piece","part","at"]},"fields":{},"uses":["racks"]},
+  "classics": {"funcs":{"stood":["r","kind","title","at","rides"],"classic":["r","kind","title","at","rides","hold"],"keys_play":["values"],"silverfish":["r","at"],"walnut":["r","at"],"quintet":["r","at"],"sided":["r","word","title","at","rides","hold","voices"],"chandelier":["r","at"],"promenade":["r","at"],"turnstile":["r","at"],"vespers":["r","at"],"fieldcase":["r","at","cords"],"wave_cube":["r","waves","at"],"fever_waves":[],"fever_movers":[],"fever_moved":[],"fever":["r","at","waves","routes","steps"],"orrery_movers":[],"orrery_moved":[],"orrery":["r","at","routes"],"chords":["root","rows"],"acid":["root","text"],"drone_lab":["r","program","at"],"machine_builder":["r","start","at"],"sextant":["r","sound","at"],"eighty_five":["r","piece","part","at"]},"fields":{},"uses":["racks"]},
   "complex": {"funcs":{"complex_voice":["r","kind","title","set","rides","outs","hold"],"bellwether":["r","set"],"roundelay":["r","set"],"roundelays":["r","set"],"brigade":["r","set"],"spindrift":["r","set"]},"fields":{},"uses":["racks","classics"]},
   "east": {"funcs":{"oscillator":["r","name","tune"],"ladder":["r","name"],"highpass":["r","name"],"filterbank":["r","name"],"diode":["r","name"],"velocity":["r","name"],"adsr":["r","name","attack","decay","sustain"],"amp":["r","name"],"mixer4":["r","name"],"noisesource":["r","name"],"lfo2":["r","name","rate","depth"],"ringmod":["r","name"],"samplehold":["r","name","slew","depth"],"lag":["r","name"],"attenuator":["r","name"]},"fields":{},"uses":["racks"]},
   "euro-control": {"funcs":{"envelope":["r","name"],"shape_env":["name","a","d","s","r"],"slopes":["r","name"],"lfo4":["r","name"],"randoms":["r","name"],"samplehold":["r","name"],"quantiser":["r","name"],"offsets":["r","name"],"glide":["r","name"],"logic":["r","name"],"follower":["r","name"]},"fields":{},"uses":["euro"]},

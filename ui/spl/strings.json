@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 11360,
+ "count": 11357,
  "strings": [
   {
    "id": "001698d357",
@@ -816,6 +816,13 @@
    ]
   },
   {
+   "id": "024507a07c",
+   "text": "goes from open to ringing, by voltage too. A pulse into PING is a knock on it: with Q high and nothing in IN it is a drum. Four ways out at once.",
+   "at": [
+    "libraries/switchback-sound:192 @module about"
+   ]
+  },
+  {
    "id": "0246868753",
    "text": "A leap stands out, because the rest are steps. Most tunes in the world are mainly steps.",
    "at": [
@@ -1411,7 +1418,7 @@
    "id": "04243fd753",
    "text": "Four gates, each with two ways to open it. What goes into LIN opens it evenly, for moving voltages about; what goes into EXP",
    "at": [
-    "libraries/switchback-sound:412 @module about"
+    "libraries/switchback-sound:410 @module about"
    ]
   },
   {
@@ -1636,7 +1643,7 @@
    "id": "04c1fa6f2b",
    "text": "Jacks: IN, RATE CV, HOLD, IN 2, RATE CV 2, STEP. Out: SMOOTH, CYCLE, STEPPED, CYCLE 2, COUPLER. Knobs: RATE, RATE 2.",
    "at": [
-    "libraries/switchback-control:139 @module about"
+    "libraries/switchback-control:137 @module about"
    ]
   },
   {
@@ -1694,7 +1701,7 @@
    "id": "05051f741c",
    "text": "SWITCHBACK HAND DOWN",
    "at": [
-    "libraries/switchback-control:489 @module"
+    "libraries/switchback-control:486 @module"
    ]
   },
   {
@@ -3113,7 +3120,7 @@
    "text": "TIMES",
    "at": [
     "libraries/euro-tools:300 count(label)",
-    "libraries/switchback-control:214 knob(label)"
+    "libraries/switchback-control:212 knob(label)"
    ]
   },
   {
@@ -4272,13 +4279,6 @@
    ]
   },
   {
-   "id": "0d236eef82",
-   "text": "stand, BACK how much goes round again. Patch QUARTER into a second one and the two sides chase each other.",
-   "at": [
-    "libraries/switchback-sound:330 @module about"
-   ]
-  },
-  {
    "id": "0d26bdb496",
    "text": "String body size",
    "at": [
@@ -4364,13 +4364,6 @@
    "text": "Jacks in: PULSE IN. Out: OUT. Knobs: ATTACK, SUSTAIN, DECAY.",
    "at": [
     "libraries/west200-control:93 @module about"
-   ]
-  },
-  {
-   "id": "0d7078ab79",
-   "text": "voltage, 0 to 1, that drifts to a new place RATE times a second, and CAUGHT is the white noise as it was at the last STEP,",
-   "at": [
-    "libraries/switchback-control:173 @module about"
    ]
   },
   {
@@ -4516,6 +4509,13 @@
    "text": "Two versions of one tune at once are called heterophony. Much music of the Middle East and East Asia is made this way.",
    "at": [
     "studios/voices-octaves:16 composing(recap)"
+   ]
+  },
+  {
+   "id": "0ddbbdc591",
+   "text": "Its time comes from its notes: low posts are soon over and high ones are slow. Jacks: START, PUSH, BRAKE. Knobs: GRAVITY, DRAG, CHAIN, H1 to H8.",
+   "at": [
+    "libraries/switchback-control:327 @module about"
    ]
   },
   {
@@ -4915,6 +4915,13 @@
    ]
   },
   {
+   "id": "0ed095de83",
+   "text": "The filter that can be struck. FREQ is in Hz, moved in octaves by FREQ CV: the KEYS' NOTE makes it follow them, in tune when FREQ is middle C. Q",
+   "at": [
+    "libraries/switchback-sound:191 @module about"
+   ]
+  },
+  {
    "id": "0ed1050e8b",
    "text": "CABINET 960 SEQUENCER",
    "at": [
@@ -5012,6 +5019,13 @@
     "sounds/struck:50 map:dials",
     "studios/acid:17 stepbutton(label)",
     "studios/pulse:16 stepbutton(label)"
+   ]
+  },
+  {
+   "id": "0f09c72e02",
+   "text": "comes out with its corners rounded, notes glide, a sound is followed. A pulse into TRIG sends it up to the top and back, and until it is back it",
+   "at": [
+    "libraries/switchback-control:79 @module about"
    ]
   },
   {
@@ -5154,6 +5168,16 @@
    ]
   },
   {
+   "id": "0f6a0fca0d",
+   "text": "LAST RIDE: {len(song.sections)} SECTIONS",
+   "at": [
+    "songs/last-ride:169 say"
+   ],
+   "vars": [
+    "len(song.sections)"
+   ]
+  },
+  {
    "id": "0f7457ba03",
    "text": "Shape your own guitar",
    "at": [
@@ -5242,13 +5266,6 @@
    "text": "One chord to get ready, one to push, one to rest: ii, V, I.",
    "at": [
     "studios/chords-two-five:11 arriving(recap)"
-   ]
-  },
-  {
-   "id": "0fb22a25d5",
-   "text": "1 while the key is held, STRIKE a few thousandths of a second as it goes down, HARD how hard it was struck, PRESS how hard",
-   "at": [
-    "libraries/switchback-control:54 @module about"
    ]
   },
   {
@@ -6085,6 +6102,13 @@
    "max": 180
   },
   {
+   "id": "12589f8ced",
+   "text": "CARRIER, and all the way up only the product is left. By voltage too, so one note can begin as a string and end as a bell. Jacks: IN, CARRIER, CV.",
+   "at": [
+    "libraries/switchback-sound:169 @module about"
+   ]
+  },
+  {
    "id": "1259c2e60c",
    "text": "Cutoff modulation",
    "at": [
@@ -6525,13 +6549,6 @@
    ]
   },
   {
-   "id": "136a1feb4b",
-   "text": "Jacks: CLOCK, RESET, HOLD. Knobs: KEYS, COUNT, RATE (its own clock, until one is cabled: 0 stands still), A1 to D16.",
-   "at": [
-    "libraries/switchback-control:261 @module about"
-   ]
-  },
-  {
    "id": "136a7d810a",
    "text": "Hear the cycle",
    "at": [
@@ -6662,7 +6679,7 @@
    "id": "13f90308c4",
    "text": "WALNUT",
    "at": [
-    "libraries/classics:43 classic(title)"
+    "libraries/classics:49 classic(title)"
    ]
   },
   {
@@ -7239,7 +7256,7 @@
    "id": "15885ff5fe",
    "text": "SWITCHBACK PEAK TROUGH",
    "at": [
-    "libraries/switchback-control:453 @module"
+    "libraries/switchback-control:450 @module"
    ]
   },
   {
@@ -7714,6 +7731,13 @@
    "text": "Two more",
    "at": [
     "studios/pitch-twelve:12 stacking(goal)"
+   ]
+  },
+  {
+   "id": "173f592cf9",
+   "text": "The keys of the track. NOTE is the key's pitch in octaves from middle C. Into a slope's TIME it makes an oscillator that the keyboard plays. Into",
+   "at": [
+    "libraries/switchback-control:52 @module about"
    ]
   },
   {
@@ -8346,13 +8370,6 @@
    "text": "Recorded orchestral chimes.",
    "at": [
     "presets/mallets:227 map:about"
-   ]
-  },
-  {
-   "id": "194d2e0587",
-   "text": "end as a bell. Jacks: IN, CARRIER, CV. Out: OUT. Knobs: BALANCE.",
-   "at": [
-    "libraries/switchback-sound:170 @module about"
    ]
   },
   {
@@ -11061,7 +11078,7 @@
    "id": "20f1e9e372",
    "text": "SWITCHBACK DIVIDE",
    "at": [
-    "libraries/switchback-control:399 @module"
+    "libraries/switchback-control:396 @module"
    ]
   },
   {
@@ -11846,7 +11863,7 @@
    "id": "23681fe39f",
    "text": "SWITCHBACK LONG ENVELOPE",
    "at": [
-    "libraries/switchback-control:205 @module"
+    "libraries/switchback-control:203 @module"
    ]
   },
   {
@@ -13199,7 +13216,7 @@
    "id": "272e2087cd",
    "text": "Two switches thrown by a pulse. The upper one lets IN 1 through to OUT, or IN 2 while THROW is high. The lower one sends",
    "at": [
-    "libraries/switchback-control:517 @module about"
+    "libraries/switchback-control:514 @module about"
    ]
   },
   {
@@ -13709,6 +13726,13 @@
    ]
   },
   {
+   "id": "28e026fbc1",
+   "text": "Three ways of rounding a wave off and then folding it in. SHAPE at nought lets it through nearly as it came. A little further on a saw or a",
+   "at": [
+    "libraries/switchback-sound:84 @module about"
+   ]
+  },
+  {
    "id": "28e071a72e",
    "text": "A TRANSPORT NEVER QUITE STEADY: A SLOW WOW AND A QUICK FLUTTER MOVE THE HEAD, SO THE PITCH",
    "at": [
@@ -14119,7 +14143,7 @@
    "id": "29fca9f877",
    "text": "SWITCHBACK COMPARE",
    "at": [
-    "libraries/switchback-control:369 @module"
+    "libraries/switchback-control:366 @module"
    ]
   },
   {
@@ -16864,7 +16888,7 @@
    "id": "30bb0c05f6",
    "text": "Jacks: A, B, FADE CV, IN 1, IN 2. Out: FADED, SUM. Knobs: FADE, BY 1, BY 2, PLUS.",
    "at": [
-    "libraries/switchback-sound:500 @module about"
+    "libraries/switchback-sound:498 @module about"
    ]
   },
   {
@@ -17065,13 +17089,6 @@
     "len(song.micro[-1].graph.nodes)",
     "song.micro[-1].cost",
     "song.tracks[1].name"
-   ]
-  },
-  {
-   "id": "315e8ce1fc",
-   "text": "keyboard plays, and into a filter's FREQ a filter that follows. (The two oscillators follow the keys without it.) GATE is",
-   "at": [
-    "libraries/switchback-control:53 @module about"
    ]
   },
   {
@@ -17439,6 +17456,13 @@
    ]
   },
   {
+   "id": "32622c28d2",
+   "text": "A short line of buckets, each handing on what the last one gave it. TIME is up to 85 thousandths of a second, moved in octaves by TIME CV. BACK is",
+   "at": [
+    "libraries/switchback-sound:372 @module about"
+   ]
+  },
+  {
    "id": "326b535086",
    "text": "The low register is dark and full, the middle is paler, and the high one is clear. Klezmer and jazz players use all three.",
    "at": [
@@ -17724,7 +17748,7 @@
    "id": "335689bc56",
    "text": "Jacks: IN 1, IN 2, THROW, IN, THROW 2. Out: OUT, LEFT, RIGHT.",
    "at": [
-    "libraries/switchback-control:519 @module about"
+    "libraries/switchback-control:516 @module about"
    ]
   },
   {
@@ -17852,13 +17876,6 @@
    ]
   },
   {
-   "id": "33c68bc522",
-   "text": "Jacks, A and B: IN, TRIG, RISE CV, FALL CV, TIME. Out: OUT, WAVE, END. Knobs: RISE, FALL.",
-   "at": [
-    "libraries/switchback-control:84 @module about"
-   ]
-  },
-  {
    "id": "33c9c2722d",
    "text": "Maple Leaf Rag",
    "at": [
@@ -17946,7 +17963,7 @@
    "id": "340a6a3252",
    "text": "stays; when GATE goes it lets go over RELEASE. TIMES moves the four of them together, an octave a unit: one knob turns a",
    "at": [
-    "libraries/switchback-control:207 @module about"
+    "libraries/switchback-control:205 @module about"
    ]
   },
   {
@@ -18414,14 +18431,7 @@
    "id": "3564ba4849",
    "text": "Jacks, 1 to 4: IN, LIN, EXP. Out: OUT 1 to OUT 4, ALL. Knobs: HOLD.",
    "at": [
-    "libraries/switchback-sound:414 @module about"
-   ]
-  },
-  {
-   "id": "356910d9f4",
-   "text": "Two questions and a stair. OVER is 1 while IN is above LEVEL (and what is in LEVEL CV), UNDER while it is not. Every time",
-   "at": [
-    "libraries/switchback-control:370 @module about"
+    "libraries/switchback-sound:412 @module about"
    ]
   },
   {
@@ -18768,7 +18778,7 @@
    "id": "36586b3fd7",
    "text": "A voltage moved to the nearest note: GRID says of which, the song's own key and scale to begin with. With a cord in STEP it only",
    "at": [
-    "libraries/switchback-control:540 @module about"
+    "libraries/switchback-control:537 @module about"
    ]
   },
   {
@@ -19581,6 +19591,13 @@
    "max": 40
   },
   {
+   "id": "38a6292286",
+   "text": "RATE (its own clock, until one is cabled: 0 stands still), A1 to D16.",
+   "at": [
+    "libraries/switchback-control:259 @module about"
+   ]
+  },
+  {
    "id": "38a7702d1c",
    "text": "Scale step",
    "at": [
@@ -19927,6 +19944,13 @@
    "text": "No such tone is in the sound, so if you heard it, your ear made it. The violinist Giuseppe Tartini tuned his double stops by such tones, and wrote about them in 1754.",
    "at": [
     "studios/sound-difference:18 sweeping(recap)"
+   ]
+  },
+  {
+   "id": "39734e6fdb",
+   "text": "a line that none of them is. With sounds in it is a kind of distortion, and a mixer that never adds. Jacks: IN 1, IN 2, IN 3. Out: PEAK, MIDDLE,",
+   "at": [
+    "libraries/switchback-control:452 @module about"
    ]
   },
   {
@@ -20637,7 +20661,7 @@
    "id": "3b1703969e",
    "text": "goes toward what its IN 2 was at the last STEP, at a RATE of its own: turned up it jumps, turned down it glides. CYCLE",
    "at": [
-    "libraries/switchback-control:135 @module about"
+    "libraries/switchback-control:133 @module about"
    ]
   },
   {
@@ -20946,7 +20970,7 @@
    "id": "3bca634841",
    "text": "Two halves that are each other's raw material. SMOOTH goes toward IN at RATE, and stops dead while HOLD is high. STEPPED",
    "at": [
-    "libraries/switchback-control:134 @module about"
+    "libraries/switchback-control:132 @module about"
    ]
   },
   {
@@ -22515,7 +22539,7 @@
    "id": "40da10daaa",
    "text": "SILVERFISH",
    "at": [
-    "libraries/classics:34 classic(title)"
+    "libraries/classics:40 classic(title)"
    ]
   },
   {
@@ -22853,13 +22877,6 @@
     "racks/orrery-thunderhead:5 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "41c78fcc35",
-   "text": "0 to 1. Jacks: STEP. Out: WHITE, PINK, RED, WANDER, CAUGHT. Knobs: RATE.",
-   "at": [
-    "libraries/switchback-control:174 @module about"
-   ]
   },
   {
    "id": "41d0246daa",
@@ -23252,7 +23269,7 @@
    "text": "TELLTALE",
    "at": [
     "libraries/monos:54 mono(title)",
-    "libraries/monos:97 classic(title)"
+    "libraries/monos:97 stood(title)"
    ]
   },
   {
@@ -23894,6 +23911,13 @@
    ]
   },
   {
+   "id": "44c0f13ebd",
+   "text": "drifts to a new place RATE times a second. CAUGHT is the white noise as it was at the last STEP, 0 to 1. Jacks: STEP. Out: WHITE, PINK, RED,",
+   "at": [
+    "libraries/switchback-control:171 @module about"
+   ]
+  },
+  {
    "id": "44c3ef041e",
    "text": "Bending to a note",
    "at": [
@@ -24531,7 +24555,7 @@
     "libraries/euro-sound:9 pace(label)",
     "libraries/euro-sound:192 pace(label)",
     "libraries/euro-tools:549 pace(label)",
-    "libraries/switchback-control:143 knob(label)"
+    "libraries/switchback-control:141 knob(label)"
    ]
   },
   {
@@ -24725,7 +24749,7 @@
    "id": "46f1b24a3d",
    "text": "QUINTET",
    "at": [
-    "libraries/classics:51 classic(title)"
+    "libraries/classics:57 classic(title)"
    ]
   },
   {
@@ -25921,13 +25945,6 @@
    "text": "A brass section plays in pairs of notes. Reduce the players on each part and compare the starts.",
    "at": [
     "sounds/blown:42 map:say"
-   ]
-  },
-  {
-   "id": "4b707db917",
-   "text": "IN it is a drum. Four ways out at once. Jacks: IN, FREQ CV, Q CV, PING. Out: LOW, BAND, HIGH, NOTCH. Knobs: FREQ, Q.",
-   "at": [
-    "libraries/switchback-sound:193 @module about"
    ]
   },
   {
@@ -27483,7 +27500,7 @@
    "id": "504472d0bc",
    "text": "pulse into TURN. Jacks: A, B, TURN. Out: BOTH, EITHER, ONE, NEITHER, FLIP.",
    "at": [
-    "libraries/switchback-control:427 @module about"
+    "libraries/switchback-control:424 @module about"
    ]
   },
   {
@@ -29310,7 +29327,7 @@
    "id": "55c5d7774e",
    "text": "FEVER",
    "at": [
-    "libraries/classics:200 classic(title)"
+    "libraries/classics:206 classic(title)"
    ]
   },
   {
@@ -29331,7 +29348,7 @@
    "id": "55d04b7242",
    "text": "Two slopes, and the whole idea of the cabinet. OUT goes toward IN no faster than RISE and FALL let it: a voltage into IN",
    "at": [
-    "libraries/switchback-control:79 @module about"
+    "libraries/switchback-control:78 @module about"
    ]
   },
   {
@@ -30222,17 +30239,10 @@
    ]
   },
   {
-   "id": "5876415be6",
-   "text": "TIME CV, and BACK, how much goes round again. Short and it is a comb or a plucked string, long and it is a slap. LATE is",
-   "at": [
-    "libraries/switchback-sound:374 @module about"
-   ]
-  },
-  {
    "id": "587eac1112",
    "text": "BACK",
    "at": [
-    "libraries/switchback-sound:388 knob(label)"
+    "libraries/switchback-sound:386 knob(label)"
    ]
   },
   {
@@ -30856,7 +30866,7 @@
    "id": "5a828d1e8f",
    "text": "SECOND had: one tune into three oscillators is a canon. Jacks: IN, STEP. Out: FIRST, SECOND, THIRD.",
    "at": [
-    "libraries/switchback-control:491 @module about"
+    "libraries/switchback-control:488 @module about"
    ]
   },
   {
@@ -30892,6 +30902,13 @@
    "text": "A recorded choir on aah and ooh.",
    "at": [
     "presets/voice:310 map:about"
+   ]
+  },
+  {
+   "id": "5acd3a336a",
+   "text": "and the two sides chase each other. Jacks: IN, RATE CV, SWEEP CV. Out: OUT, SINE, QUARTER. Knobs: RATE, CENTER, SWEEP, BACK.",
+   "at": [
+    "libraries/switchback-sound:330 @module about"
    ]
   },
   {
@@ -32322,7 +32339,7 @@
    "id": "5edb26a18a",
    "text": "SWITCHBACK LOGIC",
    "at": [
-    "libraries/switchback-control:425 @module"
+    "libraries/switchback-control:422 @module"
    ]
   },
   {
@@ -32353,13 +32370,6 @@
    "text": "Tap when the music starts to move in a new way.",
    "at": [
     "studios/form-alap:11 tapping_starts(ask)"
-   ]
-  },
-  {
-   "id": "5eed813967",
-   "text": "own. Patch one into the next. Jacks, 1 to 3: IN, CV. Out: OUT. Knobs: SHAPE.",
-   "at": [
-    "libraries/switchback-sound:86 @module about"
    ]
   },
   {
@@ -32791,13 +32801,6 @@
    ]
   },
   {
-   "id": "600f4a1436",
-   "text": "car runs on it under GRAVITY. A pulse into START puts it on the first post and shoves it off. What it does after that it does by",
-   "at": [
-    "libraries/switchback-control:325 @module about"
-   ]
-  },
-  {
    "id": "6014ee9360",
    "text": "Choirs and string quartets drift to the still one when they hold a long chord.",
    "at": [
@@ -32922,13 +32925,6 @@
    "max": 180
   },
   {
-   "id": "605f94defb",
-   "text": "it is held.",
-   "at": [
-    "libraries/switchback-control:55 @module about"
-   ]
-  },
-  {
    "id": "606997b4e1",
    "text": "fitted-lab-name-upright-piano",
    "at": [
@@ -32975,7 +32971,7 @@
    "id": "6076fdf8b7",
    "text": "Arithmetic for voltages, and for sounds. FADED goes from A to B as FADE goes up, by knob or by voltage. SUM is IN 1 and",
    "at": [
-    "libraries/switchback-sound:498 @module about"
+    "libraries/switchback-sound:496 @module about"
    ]
   },
   {
@@ -33592,7 +33588,7 @@
    "id": "620625e79c",
    "text": "Jacks: GATE, TIMES. Out: OUT, TOP. Knobs: DELAY, ATTACK, DECAY, SUSTAIN, RELEASE, TIMES.",
    "at": [
-    "libraries/switchback-control:209 @module about"
+    "libraries/switchback-control:207 @module about"
    ]
   },
   {
@@ -34760,6 +34756,13 @@
    ]
   },
   {
+   "id": "655a394e39",
+   "text": "short pulse as it goes down. HARD is how hard it was struck, and PRESS how hard it is held.",
+   "at": [
+    "libraries/switchback-control:54 @module about"
+   ]
+  },
+  {
    "id": "655a808288",
    "text": "Intro, verse, chorus, verse, chorus, bridge, chorus, outro: the shape of most songs you know.",
    "at": [
@@ -35159,13 +35162,6 @@
    "text": "Settled or tense?",
    "at": [
     "courses/counterpoint:45 @focus"
-   ]
-  },
-  {
-   "id": "666eee89b4",
-   "text": "Noise in three colors: WHITE, PINK (as the ear hears it even) and RED, which is more a rumble than a hiss. WANDER is a",
-   "at": [
-    "libraries/switchback-control:172 @module about"
    ]
   },
   {
@@ -35736,6 +35732,13 @@
    ]
   },
   {
+   "id": "689d6a1904",
+   "text": "quick in the dips and slow over the tops. With not enough behind it, it rocks in a dip, less and less, until DRAG stops it. CHAIN hauls it from",
+   "at": [
+    "libraries/switchback-control:324 @module about"
+   ]
+  },
+  {
    "id": "68a6eac0c2",
    "text": "Basement Attic",
    "at": [
@@ -35956,7 +35959,7 @@
    "text": "TRIPHAMMER",
    "at": [
     "libraries/monos:49 mono(title)",
-    "libraries/monos:101 classic(title)"
+    "libraries/monos:101 stood(title)"
    ]
   },
   {
@@ -36541,7 +36544,7 @@
    "id": "6abb633b7c",
    "text": "SWITCHBACK THE RIDE",
    "at": [
-    "libraries/switchback-control:323 @module"
+    "libraries/switchback-control:321 @module"
    ]
   },
   {
@@ -36952,7 +36955,7 @@
    "id": "6bea378bed",
    "text": "own IN 2, a staircase.",
    "at": [
-    "libraries/switchback-control:138 @module about"
+    "libraries/switchback-control:136 @module about"
    ]
   },
   {
@@ -37353,7 +37356,7 @@
    "id": "6d50f30f8e",
    "text": "ORRERY",
    "at": [
-    "libraries/classics:243 classic(title)"
+    "libraries/classics:249 classic(title)"
    ]
   },
   {
@@ -39262,6 +39265,13 @@
    ]
   },
   {
+   "id": "720c44b83c",
+   "text": "how much goes round again. Short and it is a comb or a plucked string, long and it is a slap. LATE is the line alone, MIXED it and the sound that",
+   "at": [
+    "libraries/switchback-sound:373 @module about"
+   ]
+  },
+  {
    "id": "721232049f",
    "text": "Clap on two and four. Is the offbeat kick easier to place now?",
    "at": [
@@ -39392,7 +39402,7 @@
    "id": "7296016174",
    "text": "SWITCHBACK PROCESSOR",
    "at": [
-    "libraries/switchback-sound:497 @module"
+    "libraries/switchback-sound:495 @module"
    ]
   },
   {
@@ -39544,7 +39554,7 @@
    "id": "73327e1005",
    "text": "What two pulses are to each other: BOTH, EITHER, ONE (one of them and not the other) and NEITHER. FLIP turns over at every",
    "at": [
-    "libraries/switchback-control:426 @module about"
+    "libraries/switchback-control:423 @module about"
    ]
   },
   {
@@ -40116,6 +40126,13 @@
    "vars": [
     "what",
     "len(names) - 1"
+   ]
+  },
+  {
+   "id": "751e94b034",
+   "text": "does: an LFO, or with the KEYS' NOTE in TIME an oscillator in tune. WAVE is OUT as a sound, both sides of nought. RISE CV and FALL CV hurry one",
+   "at": [
+    "libraries/switchback-control:81 @module about"
    ]
   },
   {
@@ -41410,13 +41427,6 @@
    "max": 40
   },
   {
-   "id": "79221f5adf",
-   "text": "are slow. Jacks: START, PUSH, BRAKE. Knobs: GRAVITY, DRAG, CHAIN, H1 to H8.",
-   "at": [
-    "libraries/switchback-control:330 @module about"
-   ]
-  },
-  {
    "id": "792778330e",
    "text": "Overbias dulls the top end. Either extreme adds compression.",
    "at": [
@@ -41726,6 +41736,13 @@
    ],
    "vars": [
     "track"
+   ]
+  },
+  {
+   "id": "7a21ff75b7",
+   "text": "Am F Dm E",
+   "at": [
+    "songs/last-ride:167 prog.write text="
    ]
   },
   {
@@ -44138,13 +44155,6 @@
    ]
   },
   {
-   "id": "818e696384",
-   "text": "the line alone, MIXED it and the sound that went in. One to a rack (a second halves them both).",
-   "at": [
-    "libraries/switchback-sound:375 @module about"
-   ]
-  },
-  {
    "id": "81941d4995",
    "text": "A wheel slowing with a squeal. Follow the groan underneath.",
    "at": [
@@ -44288,7 +44298,7 @@
    "id": "81f05874a2",
    "text": "An envelope with a wait before it. While GATE is high it waits DELAY, rises over ATTACK, falls over DECAY to SUSTAIN and",
    "at": [
-    "libraries/switchback-control:206 @module about"
+    "libraries/switchback-control:204 @module about"
    ]
   },
   {
@@ -44700,7 +44710,7 @@
    "id": "834ae22ef3",
    "text": "Jacks: IN 1 to IN 4. Out: OUT, TILTED. Knobs: LEVEL 1 to LEVEL 4.",
    "at": [
-    "libraries/switchback-sound:469 @module about"
+    "libraries/switchback-sound:467 @module about"
    ]
   },
   {
@@ -44836,7 +44846,7 @@
    "id": "83b79a5e2b",
    "text": "turns over each time its half reaches the top or the bottom: a cord from CYCLE back into IN and the half swings for ever.",
    "at": [
-    "libraries/switchback-control:136 @module about"
+    "libraries/switchback-control:134 @module about"
    ]
   },
   {
@@ -44880,7 +44890,7 @@
    "id": "83ccde9eda",
    "text": "The sequencer that is touched: sixteen stages of four rows, A to D, a knob each. With KEYS at 0 a CLOCK moves it along, COUNT",
    "at": [
-    "libraries/switchback-control:257 @module about"
+    "libraries/switchback-control:255 @module about"
    ]
   },
   {
@@ -46127,7 +46137,7 @@
    "id": "87dc05eebe",
    "text": "A car on a track, let go. Eight posts, each as high as its slider, hold up a track that joins the last to the first, and a",
    "at": [
-    "libraries/switchback-control:324 @module about"
+    "libraries/switchback-control:322 @module about"
    ]
   },
   {
@@ -46262,6 +46272,13 @@
     "theory/hazaj:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "8838277005",
+   "text": "the last post back to the first, as the real ones have; at 0 there is none. PUSH blows on it, either way, and BRAKE holds it. HEIGHT is where it",
+   "at": [
+    "libraries/switchback-control:325 @module about"
+   ]
   },
   {
    "id": "883cb7247a",
@@ -46910,7 +46927,7 @@
    "id": "8a4fd49119",
    "text": "IN 2, each by its BY, which below nought turns it over, and PLUS, which is there whether anything is patched or not.",
    "at": [
-    "libraries/switchback-sound:499 @module about"
+    "libraries/switchback-sound:497 @module about"
    ]
   },
   {
@@ -46989,13 +47006,6 @@
    ]
   },
   {
-   "id": "8a83103c17",
-   "text": "rests. A cord from END to TRIG and it never does: an LFO, or with the KEYS' NOTE in TIME an oscillator in tune. WAVE is OUT",
-   "at": [
-    "libraries/switchback-control:82 @module about"
-   ]
-  },
-  {
    "id": "8a96381cc2",
    "text": "Air across an edge, or through a player's lips, into a tube.",
    "at": [
@@ -47065,7 +47075,7 @@
    "id": "8ad3aaf1a9",
    "text": "A voltage passed along a line of three. At each STEP, FIRST takes what is at IN, SECOND what FIRST had and THIRD what",
    "at": [
-    "libraries/switchback-control:490 @module about"
+    "libraries/switchback-control:487 @module about"
    ]
   },
   {
@@ -47839,7 +47849,7 @@
    "id": "8d19627324",
    "text": "SWITCHBACK SWITCHES",
    "at": [
-    "libraries/switchback-control:516 @module"
+    "libraries/switchback-control:513 @module"
    ]
   },
   {
@@ -49305,13 +49315,6 @@
    "max": 180
   },
   {
-   "id": "913cb4c2b0",
-   "text": "Three ways of rounding a wave off and then folding it in. SHAPE at nought lets it through nearly as it came, a little further on a",
-   "at": [
-    "libraries/switchback-sound:84 @module about"
-   ]
-  },
-  {
    "id": "91413b6a61",
    "text": "The bass can cover the low end of the kick. Try starting them together on step 1, then give the other kicks a clear start.",
    "at": [
@@ -49626,7 +49629,7 @@
    "id": "92352cb80e",
    "text": "Jacks: IN, ACROSS CV, DEEP CV. Out: LEFT, RIGHT, LEFT BACK, RIGHT BACK. Knobs: ACROSS, DEEP.",
    "at": [
-    "libraries/switchback-sound:450 @module about"
+    "libraries/switchback-sound:448 @module about"
    ]
   },
   {
@@ -51639,7 +51642,7 @@
    "id": "97d3d1c18a",
    "text": "opens it as the ear hears, slowly and then all at once, for sounds. HOLD keeps one open. ALL is the four together.",
    "at": [
-    "libraries/switchback-sound:413 @module about"
+    "libraries/switchback-sound:411 @module about"
    ]
   },
   {
@@ -51915,7 +51918,7 @@
    "id": "987c318945",
    "text": "PROMENADE",
    "at": [
-    "libraries/classics:86 sided(title)"
+    "libraries/classics:92 sided(title)"
    ]
   },
   {
@@ -52407,13 +52410,6 @@
     "racks/sb-theremin-glass-air:5 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "9a0930d265",
-   "text": "Jacks: IN, RATE CV, SWEEP CV. Out: OUT, SINE, QUARTER. Knobs: RATE, CENTER, SWEEP, BACK.",
-   "at": [
-    "libraries/switchback-sound:331 @module about"
-   ]
   },
   {
    "id": "9a124e01f1",
@@ -53852,7 +53848,7 @@
    "id": "9e4985e961",
    "text": "FEVER has no route from {q[0]} to {q[1]}",
    "at": [
-    "libraries/classics:180 fail"
+    "libraries/classics:186 fail"
    ],
    "vars": [
     "q[0]",
@@ -53921,7 +53917,7 @@
    "id": "9e916cbcea",
    "text": "One sound put somewhere among four corners: ACROSS from left to right, DEEP from front to back, by knob or by voltage, as loud",
    "at": [
-    "libraries/switchback-sound:448 @module about"
+    "libraries/switchback-sound:446 @module about"
    ]
   },
   {
@@ -53965,6 +53961,13 @@
    "text": "In Kartli and Kakheti two singers turn and decorate over a long bass. In Guria, in the west, three free lines may go at once, one of them yodelled.",
    "at": [
     "studios/voices-georgia:19 choosing(recap)"
+   ]
+  },
+  {
+   "id": "9ec31d04ee",
+   "text": "Jacks: IN, FREQ CV, Q CV, PING. Out: LOW, BAND, HIGH, NOTCH. Knobs: FREQ, Q.",
+   "at": [
+    "libraries/switchback-sound:193 @module about"
    ]
   },
   {
@@ -54372,13 +54375,6 @@
    ]
   },
   {
-   "id": "9fdb12ff9c",
-   "text": "as a sound, both sides of nought. RISE CV and FALL CV hurry one side, an octave a unit, and TIME both.",
-   "at": [
-    "libraries/switchback-control:83 @module about"
-   ]
-  },
-  {
    "id": "9fe716f8e0",
    "text": "fitted-lab-pair-panel-upper-about",
    "at": [
@@ -54710,7 +54706,7 @@
    "id": "a0c0d046a3",
    "text": "CHANDELIER",
    "at": [
-    "libraries/classics:81 sided(title)"
+    "libraries/classics:87 sided(title)"
    ]
   },
   {
@@ -55268,13 +55264,6 @@
    ]
   },
   {
-   "id": "a2552a9993",
-   "text": "A slow wave and the same wave a quarter of a turn behind it, SINE and QUARTER, at RATE; and what they are so good at moving,",
-   "at": [
-    "libraries/switchback-sound:328 @module about"
-   ]
-  },
-  {
    "id": "a25bf64548",
    "text": "Listen for five notes with two narrow gaps in them, which no blues or pop scale has, played by a New York sort of band",
    "at": [
@@ -55482,10 +55471,10 @@
    ]
   },
   {
-   "id": "a2f72376cf",
-   "text": "six turns of phase that carve notches in whatever is at IN. SWEEP is how far the wave moves them, CENTER where they",
+   "id": "a304219e2a",
+   "text": "Out: OUT. Knobs: BALANCE.",
    "at": [
-    "libraries/switchback-sound:329 @module about"
+    "libraries/switchback-sound:170 @module about"
    ]
   },
   {
@@ -55656,6 +55645,13 @@
     "voices/pulse:9 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "a3959c5aa2",
+   "text": "car runs on it under GRAVITY. A pulse into START puts it on the first post and shoves it off. What it does after that it does by falling: it is",
+   "at": [
+    "libraries/switchback-control:323 @module about"
+   ]
   },
   {
    "id": "a3961518bb",
@@ -56148,7 +56144,7 @@
    "id": "a547ec62c7",
    "text": "VESPERS",
    "at": [
-    "libraries/classics:100 classic(title)"
+    "libraries/classics:106 classic(title)"
    ]
   },
   {
@@ -57317,6 +57313,13 @@
    ]
   },
   {
+   "id": "a8528625d1",
+   "text": "added. PULSE is high for the first half of every stage, and STAGE 1 to STAGE 16 while theirs is on. Jacks: CLOCK, RESET, HOLD. Knobs: KEYS, COUNT,",
+   "at": [
+    "libraries/switchback-control:258 @module about"
+   ]
+  },
+  {
    "id": "a856eb0ae0",
    "text": "Synth ensemble cutoff",
    "at": [
@@ -57871,13 +57874,6 @@
    "text": "ATTENUATOR",
    "at": [
     "libraries/east:266 @module"
-   ]
-  },
-  {
-   "id": "a9ecd895db",
-   "text": "comes out with its corners rounded, notes glide, a sound is followed. A pulse into TRIG sends it up to the top and back,",
-   "at": [
-    "libraries/switchback-control:80 @module about"
    ]
   },
   {
@@ -58524,13 +58520,6 @@
    ]
   },
   {
-   "id": "ac1bc85920",
-   "text": "Jacks: IN, TIME CV, BACK CV. Out: LATE, MIXED. Knobs: TIME, BACK, TONE.",
-   "at": [
-    "libraries/switchback-sound:376 @module about"
-   ]
-  },
-  {
    "id": "ac22cf7401",
    "text": "fitted-lab-panel-coils",
    "at": [
@@ -58654,7 +58643,7 @@
    "text": "KEYS",
    "at": [
     "libraries/euro-sound:316 pot(label)",
-    "libraries/switchback-control:265 knob(label)"
+    "libraries/switchback-control:263 knob(label)"
    ]
   },
   {
@@ -59884,6 +59873,13 @@
    ]
   },
   {
+   "id": "b00684cc77",
+   "text": "IN, LEVEL CV, COUNT IN, BACK. Out: OVER, UNDER, STAIR, FIRST. Knobs: LEVEL, N.",
+   "at": [
+    "libraries/switchback-control:369 @module about"
+   ]
+  },
+  {
    "id": "b00ad6ce21",
    "text": "From the south",
    "at": [
@@ -61050,7 +61046,7 @@
    "id": "b3e2a8bc96",
    "text": "looks when told. Jacks: IN. Out: OUT. Knobs: GRID.",
    "at": [
-    "libraries/switchback-control:541 @module about"
+    "libraries/switchback-control:538 @module about"
    ]
   },
   {
@@ -61072,6 +61068,13 @@
    "text": "fitted-lab-name-applause",
    "at": [
     "instruments/applause:7 map:title"
+   ]
+  },
+  {
+   "id": "b3fe652878",
+   "text": "WANDER, CAUGHT. Knobs: RATE.",
+   "at": [
+    "libraries/switchback-control:172 @module about"
    ]
   },
   {
@@ -61273,7 +61276,7 @@
    "id": "b496865c93",
    "text": "ORRERY has no route from {q[0]} to {q[1]}",
    "at": [
-    "libraries/classics:236 fail"
+    "libraries/classics:242 fail"
    ],
    "vars": [
     "q[0]",
@@ -61872,7 +61875,7 @@
    "id": "b651447567",
    "text": "SWITCHBACK MIXER",
    "at": [
-    "libraries/switchback-sound:467 @module"
+    "libraries/switchback-sound:465 @module"
    ]
   },
   {
@@ -62553,7 +62556,7 @@
    "id": "b83f0fb7a8",
    "text": "SWITCHBACK TWO SLOPES",
    "at": [
-    "libraries/switchback-control:78 @module"
+    "libraries/switchback-control:77 @module"
    ]
   },
   {
@@ -62984,6 +62987,13 @@
    ]
   },
   {
+   "id": "b984b3566d",
+   "text": "1 to 3: IN, CV. Out: OUT. Knobs: SHAPE.",
+   "at": [
+    "libraries/switchback-sound:86 @module about"
+   ]
+  },
+  {
    "id": "b986d70e91",
    "text": "Walnut Stomp",
    "at": [
@@ -63096,13 +63106,6 @@
    "text": "A flute stops near middle C, and a violin at the G below it. A synthesizer plays the note anyway, and it sounds wrong for a reason.",
    "at": [
     "studios/colour-range:15 giving_sound(recap)"
-   ]
-  },
-  {
-   "id": "b9d6449d41",
-   "text": "sixteen pads: the key held picks the stage, so a tune is played by hand from rows of voltages. Each row leaves by its",
-   "at": [
-    "libraries/switchback-control:259 @module about"
    ]
   },
   {
@@ -63568,6 +63571,13 @@
     "racks/cricket-bottle:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "bb45d2e21d",
+   "text": "triangle is a sine, and from there it turns over itself, once, twice, three times. Each has a voltage of its own. Patch one into the next. Jacks,",
+   "at": [
+    "libraries/switchback-sound:85 @module about"
+   ]
   },
   {
    "id": "bb45f39cf6",
@@ -64156,6 +64166,13 @@
    "max": 180
   },
   {
+   "id": "bc7b40f0c4",
+   "text": "is, SPEED how fast, and FALLS is 1 while it is going down. POST is a pulse at every post it passes, and POST 1 to POST 8 are on while it is there.",
+   "at": [
+    "libraries/switchback-control:326 @module about"
+   ]
+  },
+  {
    "id": "bc7f8883a5",
    "text": "Ten nylon strings in five pairs on a tiny round-backed box, for strumming at full speed.",
    "at": [
@@ -64207,6 +64224,13 @@
     "theory/plain-bob-minimus:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "bc9ecdf4c1",
+   "text": "TROUGH.",
+   "at": [
+    "libraries/switchback-control:453 @module about"
+   ]
   },
   {
    "id": "bc9f08d657",
@@ -64440,13 +64464,6 @@
    "text": "The same five can start anywhere. Turn them until the gaps read 2, 1, 2, 1, 2.",
    "at": [
     "studios/chance-even:13 reaching(ask)"
-   ]
-  },
-  {
-   "id": "bd26b97097",
-   "text": "until DRAG stops it. CHAIN hauls it from the last post back to the first, as the real ones have; at 0 there is none. PUSH",
-   "at": [
-    "libraries/switchback-control:327 @module about"
    ]
   },
   {
@@ -64816,7 +64833,7 @@
    "id": "be43e82a65",
    "text": "SWITCHBACK NEAREST NOTE",
    "at": [
-    "libraries/switchback-control:539 @module"
+    "libraries/switchback-control:536 @module"
    ]
   },
   {
@@ -64877,13 +64894,6 @@
    "text": "Send it down",
    "at": [
     "studios/sound-difference:16 measuring(goal)"
-   ]
-  },
-  {
-   "id": "be837b8f2e",
-   "text": "jack; ALL is the four added; PULSE is high for the first half of every stage and STAGE 1 to STAGE 16 while theirs is on.",
-   "at": [
-    "libraries/switchback-control:260 @module about"
    ]
   },
   {
@@ -65366,7 +65376,7 @@
    "id": "bfef5669fb",
    "text": "its IN to LEFT, or to RIGHT while THROW 2 is high.",
    "at": [
-    "libraries/switchback-control:518 @module about"
+    "libraries/switchback-control:515 @module about"
    ]
   },
   {
@@ -65744,6 +65754,13 @@
    ]
   },
   {
+   "id": "c0e567f300",
+   "text": "A ring modulator that begins with no ring. With BALANCE down IN comes through as it is. Half way up it is there and so is its product with",
+   "at": [
+    "libraries/switchback-sound:168 @module about"
+   ]
+  },
+  {
    "id": "c0ea6d8dfb",
    "text": "Mbira and its buzz",
    "at": [
@@ -66017,7 +66034,7 @@
    "id": "c1ff976fc2",
    "text": "PLUS",
    "at": [
-    "libraries/switchback-sound:513 knob(label)"
+    "libraries/switchback-sound:511 knob(label)"
    ]
   },
   {
@@ -66045,7 +66062,7 @@
    "id": "c2090e6191",
    "text": "HOLD {n}",
    "at": [
-    "libraries/switchback-sound:421 knob(label)"
+    "libraries/switchback-sound:419 knob(label)"
    ],
    "vars": [
     "n"
@@ -66166,13 +66183,6 @@
    "text": "The recorded nylon guitar darkened over a synthesised string, played as an oud.",
    "at": [
     "presets/guitar:407 map:about"
-   ]
-  },
-  {
-   "id": "c286823ca5",
-   "text": "The keys of the track. NOTE is the key's pitch in octaves from middle C: into a slope's TIME it is an oscillator the",
-   "at": [
-    "libraries/switchback-control:52 @module about"
    ]
   },
   {
@@ -66672,7 +66682,7 @@
    "id": "c3c047d270",
    "text": "TURNSTILE",
    "at": [
-    "libraries/classics:91 classic(title)"
+    "libraries/classics:97 classic(title)"
    ]
   },
   {
@@ -70529,7 +70539,7 @@
    "id": "cea5f59fd3",
    "text": "SWITCHBACK BUCKETS",
    "at": [
-    "libraries/switchback-sound:372 @module"
+    "libraries/switchback-sound:371 @module"
    ]
   },
   {
@@ -70995,13 +71005,6 @@
    "at": [
     "libraries/pro-compose:15 map:title",
     "libraries/step-compose:13 map:title"
-   ]
-  },
-  {
-   "id": "cfe45453a7",
-   "text": "step, so it is a pulse for every N. Jacks: IN, LEVEL CV, COUNT IN, BACK. Out: OVER, UNDER, STAIR, FIRST. Knobs: LEVEL, N.",
-   "at": [
-    "libraries/switchback-control:372 @module about"
    ]
   },
   {
@@ -72001,13 +72004,6 @@
    ]
   },
   {
-   "id": "d2ff5bd9d2",
-   "text": "Three voltages in. PEAK is the highest of them at every moment, TROUGH the lowest and MIDDLE the other one, so two slow",
-   "at": [
-    "libraries/switchback-control:454 @module about"
-   ]
-  },
-  {
    "id": "d2ff8a38b5",
    "text": "fitted-lab-name-gyil",
    "at": [
@@ -72089,7 +72085,7 @@
    "id": "d330530edd",
    "text": "one place is a rhythm. Jacks: IN, BACK. Out: BY 2, BY 3, BY 4, BY 5, BY 8.",
    "at": [
-    "libraries/switchback-control:401 @module about"
+    "libraries/switchback-control:398 @module about"
    ]
   },
   {
@@ -72097,13 +72093,6 @@
    "text": "A short delay feeds back on itself. Move the pitch of the resulting hum until it fits the chord.",
    "at": [
     "sounds/filters:57 map:say"
-   ]
-  },
-  {
-   "id": "d333b3521e",
-   "text": "A short line of buckets, each handing on what the last one gave it: TIME, up to 85 thousandths of a second, moved in octaves by",
-   "at": [
-    "libraries/switchback-sound:373 @module about"
    ]
   },
   {
@@ -72235,13 +72224,6 @@
    ]
   },
   {
-   "id": "d39cc174b2",
-   "text": "waves and a fast one make a line that none of them is. With sounds in it is a kind of distortion, and a mixer that never",
-   "at": [
-    "libraries/switchback-control:455 @module about"
-   ]
-  },
-  {
    "id": "d39ff0d649",
    "text": "Single reed",
    "at": [
@@ -72308,7 +72290,7 @@
    "id": "d3bf8ec9e4",
    "text": "One clock in, five out: a pulse for every 2, 3, 4, 5 and 8 that arrive at IN, all counted from the same BACK. Two of them in",
    "at": [
-    "libraries/switchback-control:400 @module about"
+    "libraries/switchback-control:397 @module about"
    ]
   },
   {
@@ -73025,7 +73007,7 @@
    "id": "d5b0241771",
    "text": "all the way. For two speakers use LEFT and RIGHT, and put a filter on the back pair.",
    "at": [
-    "libraries/switchback-sound:449 @module about"
+    "libraries/switchback-sound:447 @module about"
    ]
   },
   {
@@ -73420,13 +73402,6 @@
    ]
   },
   {
-   "id": "d70fdd753e",
-   "text": "saw or a triangle is a sine, and from there it turns over itself, once, twice, three times. Each has a voltage of its",
-   "at": [
-    "libraries/switchback-sound:85 @module about"
-   ]
-  },
-  {
    "id": "d715be8f4c",
    "text": "EURO PHASER",
    "at": [
@@ -73444,7 +73419,7 @@
    "id": "d7210afc9d",
    "text": "SWITCHBACK TOUCH",
    "at": [
-    "libraries/switchback-control:256 @module"
+    "libraries/switchback-control:254 @module"
    ]
   },
   {
@@ -73762,13 +73737,6 @@
    "max": 40
   },
   {
-   "id": "d845fbd0fd",
-   "text": "A ring modulator that begins with no ring. With BALANCE down IN comes through as it is; half way up it is there and so is its",
-   "at": [
-    "libraries/switchback-sound:168 @module about"
-   ]
-  },
-  {
    "id": "d847a76765",
    "text": "A soft electric piano for late at night.",
    "at": [
@@ -74030,13 +73998,6 @@
    ]
   },
   {
-   "id": "d8db323505",
-   "text": "The filter that can be struck. FREQ in Hz, moved in octaves by FREQ CV (the KEYS' NOTE makes it follow them, in tune when",
-   "at": [
-    "libraries/switchback-sound:191 @module about"
-   ]
-  },
-  {
    "id": "d8dc6e508c",
    "text": "Listen for the round of four chords. It has no beginning, and nobody ever finishes it: they only leave",
    "at": [
@@ -74157,14 +74118,7 @@
    "id": "d92419a9e6",
    "text": "Four sounds, a slider each, and out. TILTED is the same with the third and fourth turned upside down.",
    "at": [
-    "libraries/switchback-sound:468 @module about"
-   ]
-  },
-  {
-   "id": "d925632753",
-   "text": "post it passes and POST 1 to POST 8 while it is there. Its time comes from its notes: low posts are soon over and high ones",
-   "at": [
-    "libraries/switchback-control:329 @module about"
+    "libraries/switchback-sound:466 @module about"
    ]
   },
   {
@@ -74406,6 +74360,13 @@
    ]
   },
   {
+   "id": "da0337dc53",
+   "text": "hears no other. That is an envelope, and a divider when the pulses come faster. END is 1 while it rests. A cord from END to TRIG and it never",
+   "at": [
+    "libraries/switchback-control:80 @module about"
+   ]
+  },
+  {
    "id": "da07f6cb56",
    "text": "fitted-lab-pair-panel-speaker",
    "at": [
@@ -74594,6 +74555,13 @@
     "theory/partials:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "daa414d099",
+   "text": "sixteen pads: the key held picks the stage, so a tune is played by hand from rows of voltages. Each row leaves by its jack, and ALL is the four",
+   "at": [
+    "libraries/switchback-control:257 @module about"
+   ]
   },
   {
    "id": "daa932d2a2",
@@ -74842,7 +74810,7 @@
    "id": "db54ac1ac2",
    "text": "SWITCHBACK NOISE",
    "at": [
-    "libraries/switchback-control:171 @module"
+    "libraries/switchback-control:169 @module"
    ]
   },
   {
@@ -75028,7 +74996,7 @@
    "id": "dbeb8e01bb",
    "text": "SWITCHBACK FOUR GATES",
    "at": [
-    "libraries/switchback-sound:411 @module"
+    "libraries/switchback-sound:409 @module"
    ]
   },
   {
@@ -75073,7 +75041,7 @@
    "id": "dbfec412e5",
    "text": "COUPLER is 1 while SMOOTH is above STEPPED. Noise into both is a random voltage; STEPPED and a little more, back into its",
    "at": [
-    "libraries/switchback-control:137 @module about"
+    "libraries/switchback-control:135 @module about"
    ]
   },
   {
@@ -75273,7 +75241,7 @@
    "id": "dc9312af72",
    "text": "RATE 2",
    "at": [
-    "libraries/switchback-control:148 knob(label)"
+    "libraries/switchback-control:146 knob(label)"
    ]
   },
   {
@@ -76645,7 +76613,7 @@
    "id": "e0f93edb34",
    "text": "SWITCHBACK PAN",
    "at": [
-    "libraries/switchback-sound:447 @module"
+    "libraries/switchback-sound:445 @module"
    ]
   },
   {
@@ -78046,13 +78014,6 @@
    ]
   },
   {
-   "id": "e4eef42289",
-   "text": "COUNT IN goes high the stair climbs one, N of them round: STAIR goes from 0 to 1 as it climbs, and FIRST is 1 on the lowest",
-   "at": [
-    "libraries/switchback-control:371 @module about"
-   ]
-  },
-  {
    "id": "e4f5c19a98",
    "text": "Phase Distortion Bass",
    "at": [
@@ -78256,7 +78217,7 @@
    "id": "e5a3b44aa4",
    "text": "stages round, RESET sends it back to the first and HOLD keeps it where it is. With KEYS at 1 the keys of the track are its",
    "at": [
-    "libraries/switchback-control:258 @module about"
+    "libraries/switchback-control:256 @module about"
    ]
   },
   {
@@ -78398,6 +78359,13 @@
    ]
   },
   {
+   "id": "e5eb28be92",
+   "text": "Three voltages in. PEAK is the highest of them at every moment, TROUGH the lowest and MIDDLE the other one. So two slow waves and a fast one make",
+   "at": [
+    "libraries/switchback-control:451 @module about"
+   ]
+  },
+  {
    "id": "e5f5c1b645",
    "text": "It has a fourth note. Counted from the root of the chord it is the seventh, so the chord is V7.",
    "at": [
@@ -78430,13 +78398,6 @@
    "text": "A band of a saw driven hard, then closed down again, so it growls low in the throat.",
    "at": [
     "presets/bass:340 map:about"
-   ]
-  },
-  {
-   "id": "e608e9a419",
-   "text": "product with CARRIER; all the way up only the product is left. By voltage too, so one note can begin as a string and",
-   "at": [
-    "libraries/switchback-sound:169 @module about"
    ]
   },
   {
@@ -78734,7 +78695,7 @@
    "text": "FADE",
    "at": [
     "libraries/euro-tools:553 pot(label)",
-    "libraries/switchback-sound:506 knob(label)"
+    "libraries/switchback-sound:504 knob(label)"
    ]
   },
   {
@@ -79222,7 +79183,7 @@
    "id": "e7fbc1d2db",
    "text": "FIELD CASE",
    "at": [
-    "libraries/classics:111 classic(title)"
+    "libraries/classics:117 classic(title)"
    ]
   },
   {
@@ -79371,6 +79332,13 @@
    ]
   },
   {
+   "id": "e8538e8d1a",
+   "text": "a filter's FREQ it makes a filter that follows. The two oscillators follow the keys without it. GATE is 1 while the key is held, and STRIKE is a",
+   "at": [
+    "libraries/switchback-control:53 @module about"
+   ]
+  },
+  {
    "id": "e85cd2cb68",
    "text": "Five against four: 386 cents, a pure major third. The one you began with was a comma wider.",
    "at": [
@@ -79392,6 +79360,13 @@
    "text": "The chart names the chord, and each player finds the notes. The Jordanaires, a vocal group, worked this out in the late 1950s, and Charlie McCoy took it further.",
    "at": [
     "studios/writing-chart:17 compared(recap)"
+   ]
+  },
+  {
+   "id": "e87743be4b",
+   "text": "Two questions and a stair. OVER is 1 while IN is above LEVEL (and what is in LEVEL CV), UNDER while it is not. Every time COUNT IN goes high the",
+   "at": [
+    "libraries/switchback-control:367 @module about"
    ]
   },
   {
@@ -79427,6 +79402,13 @@
     "instruments/rack:13 map:about",
     "instruments/sampler:13 map:about",
     "instruments/voice:13 map:about"
+   ]
+  },
+  {
+   "id": "e884580aaf",
+   "text": "side, an octave a unit, and TIME both. Jacks, A and B: IN, TRIG, RISE CV, FALL CV, TIME. Out: OUT, WAVE, END. Knobs: RISE, FALL.",
+   "at": [
+    "libraries/switchback-control:82 @module about"
    ]
   },
   {
@@ -79582,13 +79564,6 @@
     "theory/low-and-high-thirds:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "e90649f2f5",
-   "text": "FREQ is middle C), and Q, by voltage too, from open to ringing. A pulse into PING is a knock on it: with Q high and nothing in",
-   "at": [
-    "libraries/switchback-sound:192 @module about"
-   ]
   },
   {
    "id": "e90a8b3ddb",
@@ -80110,6 +80085,13 @@
    "text": "People shouting into a bell, and only the bell is heard.",
    "at": [
     "presets/wild:247 sound(about)"
+   ]
+  },
+  {
+   "id": "e9f834fcb7",
+   "text": "A slow wave and the same wave a quarter of a turn behind it, SINE and QUARTER, at RATE. They move six turns of phase, which carve notches in",
+   "at": [
+    "libraries/switchback-sound:328 @module about"
    ]
   },
   {
@@ -80759,13 +80741,6 @@
    "at": [
     "sounds/blown:66 map:pins",
     "sounds/blown:77 map:pins"
-   ]
-  },
-  {
-   "id": "eba62ebd3d",
-   "text": "and until it is back it hears no other: that is an envelope, and a divider when the pulses come faster. END is 1 while it",
-   "at": [
-    "libraries/switchback-control:81 @module about"
    ]
   },
   {
@@ -81612,7 +81587,7 @@
    "id": "ee2512cb99",
    "text": "click into a tide. TOP is 1 from when it has reached the top until the gate goes.",
    "at": [
-    "libraries/switchback-control:208 @module about"
+    "libraries/switchback-control:206 @module about"
    ]
   },
   {
@@ -82204,6 +82179,13 @@
    "text": "G MAJ",
    "at": [
     "studios/tonnetz-lattice:20 pad_tri(label)"
+   ]
+  },
+  {
+   "id": "f045565881",
+   "text": "whatever is at IN. SWEEP is how far the wave moves them, CENTER where they stand, BACK how much goes round again. Patch QUARTER into a second one",
+   "at": [
+    "libraries/switchback-sound:329 @module about"
    ]
   },
   {
@@ -82936,13 +82918,6 @@
    ]
   },
   {
-   "id": "f23868aaf8",
-   "text": "blows on it, either way, and BRAKE holds it. HEIGHT is where it is, SPEED how fast, FALLS is 1 while it is going down, POST a pulse at every",
-   "at": [
-    "libraries/switchback-control:328 @module about"
-   ]
-  },
-  {
    "id": "f23a067b3f",
    "text": "Bigger hall",
    "at": [
@@ -83553,13 +83528,6 @@
    ]
   },
   {
-   "id": "f3c36edb9b",
-   "text": "adds. Jacks: IN 1, IN 2, IN 3. Out: PEAK, MIDDLE, TROUGH.",
-   "at": [
-    "libraries/switchback-control:456 @module about"
-   ]
-  },
-  {
    "id": "f3ca543e66",
    "text": "Listen for how little there is besides drums and a voice, and for how full it is",
    "at": [
@@ -83678,6 +83646,13 @@
    ]
   },
   {
+   "id": "f43a585edc",
+   "text": "stair climbs one, N of them round. STAIR goes from 0 to 1 as it climbs, and FIRST is 1 on the lowest step, so it is a pulse for every N. Jacks:",
+   "at": [
+    "libraries/switchback-control:368 @module about"
+   ]
+  },
+  {
    "id": "f43b3a211e",
    "text": "Too little chance and it copies. Too much and it forgets you. The music is in between.",
    "at": [
@@ -83723,7 +83698,7 @@
     "libraries/euro-control:204 pot(label)",
     "libraries/euro-control:223 pot(label)",
     "libraries/euro-tools:412 pot(label)",
-    "libraries/switchback-control:377 knob(label)"
+    "libraries/switchback-control:374 knob(label)"
    ]
   },
   {
@@ -83741,13 +83716,6 @@
     "theory/quarter-tones:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "f4a79ca471",
-   "text": "falling: it is quick in the dips and slow over the tops, and with not enough behind it, it rocks in a dip, less and less,",
-   "at": [
-    "libraries/switchback-control:326 @module about"
-   ]
   },
   {
    "id": "f4ab418ad7",
@@ -84481,6 +84449,13 @@
    ]
   },
   {
+   "id": "f69e5973c5",
+   "text": "went in. One to a rack (a second halves them both). Jacks: IN, TIME CV, BACK CV. Out: LATE, MIXED. Knobs: TIME, BACK, TONE.",
+   "at": [
+    "libraries/switchback-sound:374 @module about"
+   ]
+  },
+  {
    "id": "f6b64e05d6",
    "text": "A cube of analog waves five voices wide over a low octave.",
    "at": [
@@ -84525,7 +84500,7 @@
    "text": "TAPROOT",
    "at": [
     "libraries/monos:42 mono(title)",
-    "libraries/monos:99 classic(title)"
+    "libraries/monos:99 stood(title)"
    ]
   },
   {
@@ -85569,6 +85544,13 @@
     "racks/sb-tapekeys-flute-strings:7 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "fa17b16b6d",
+   "text": "Noise in three colors: WHITE, PINK (as the ear hears it even) and RED, which is more a rumble than a hiss. WANDER is a voltage, 0 to 1, that",
+   "at": [
+    "libraries/switchback-control:170 @module about"
+   ]
   },
   {
    "id": "fa1be06fc0",
@@ -87239,7 +87221,7 @@
    "id": "ff4a2e9054",
    "text": "SWITCHBACK SMOOTH STEPPED",
    "at": [
-    "libraries/switchback-control:133 @module"
+    "libraries/switchback-control:131 @module"
    ]
   },
   {
