@@ -61,7 +61,7 @@ async function mount(box,host,back){
     if(key==='listen')pairing=drawing=lasso=false;
     if(!group)clearTimeout(timer);
     if(key==='keep'&&!W.confirm(msg('pg-replace')))return;
-    if(key==='record'&&live.status().length&&!W.confirm(msg('pg-erase')))return;
+    if((key==='record'||key==='capture')&&live.status().length&&!W.confirm(msg('pg-erase')))return;
     const result=await live.map.run(key,args,{confirmed:key==='keep',...group&&{group}});
     if(token!==generation)return;
     if(!result.ok){strip.hidden=true;hint.hidden=false;hint.textContent=result.why;return;}
@@ -167,7 +167,74 @@ async function mount(box,host,back){
   const dialogue=button('dialogue',()=>run('dialogue'));
   dialogue.title=msg('pg-dialogue-help');
   footer.insertBefore(dialogue,readout.nextSibling);
-  /** @type {{lead:number;answer:number;step:number;bars:number;position:number;basis:string}[]} */
+  // Bind the inspector directly to the projected fields, including
+  // doubles and the automatic player choice. It leaves the map playable.
+  const inspector=h('section',{class:'pf-inspector','aria-label':msg('pg-ensemble')});
+  inspector.hidden=true;
+  const expand=button('ensemble',()=>{
+    inspector.hidden=!inspector.hidden;
+    expand.setAttribute('aria-pressed',String(!inspector.hidden));
+    if(!inspector.hidden)refresh();
+  });
+  inspector.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){inspector.hidden=true;expand.setAttribute('aria-pressed','false');expand.focus();}
+    e.stopPropagation();
+  });
+  footer.insertBefore(expand,dialogue);
+  surface.append(inspector);
+  /** @param {ReturnType<typeof live.map.read>[number]} item */
+  function panel(item){
+    if(inspector.hidden)return;
+    const data=/** @type {StudioJson} */ (item.meta||{});
+    const quality=/** @type {StudioJson} */ (data.quality||{});
+    const evidence=h('details',{},h('summary',{},msg('pg-evidence')),h('p',{},msg('pg-evidence-help')));
+    evidence.toggleAttribute('open',!!inspector.querySelector('details[open]'));
+    for(const k of ['coherence','variety','clarity','identity','tension','development','balance','breathing']){
+      const value=Number(quality[k]);
+      const missing=k==='development'?Number(quality.phrases)<2:
+        ['clarity','tension'].includes(k)?!quality.pitchedSteps:!quality.attackSteps;
+      evidence.append(h('div',{},msg('pg-q-'+k),h('b',{},missing?'—':value+'%')));
+    }
+    const focus=inspector.contains(document.activeElement)?document.activeElement?.getAttribute('data-key'):null;
+    inspector.replaceChildren(h('p',{},msg('pg-ensemble-help')));
+    for(const f of item.fields){
+      const input=f.kind==='choice'?document.createElement('select'):document.createElement('input');
+      if(input instanceof HTMLSelectElement){
+        for(const choice of f.choices||[])input.add(new Option(choice.label,String(choice.value)));
+        input.value=String(f.value);
+      }else if(f.kind==='boolean'){
+        input.type='checkbox';input.checked=!!f.value;
+      }else{
+        input.type='range';input.min=String(f.min);input.max=String(f.max);input.value=String(f.value);
+      }
+      input.dataset.key=f.name;
+      input.disabled=!item.enabled;
+      const text=h('span',{},f.label);
+      const caption=()=>{text.textContent=f.label+' · '+input.value+'%';};
+      if(f.kind==='number'){caption();input.addEventListener('input',caption);}
+      input.addEventListener('change',()=>{
+        const value=input instanceof HTMLInputElement&&input.type==='checkbox'?input.checked:
+          typeof f.value==='number'?Number(input.value):input.value;
+        void run('ensemble',{[f.name]:value});
+      });
+      inspector.append(h('label',{},text,input));
+    }
+    if(data.meet)inspector.append(h('small',{},data.every?msg('pg-unison',{n:Number(data.every)}):msg('pg-far')));
+    if(data.form){
+      const take=button('capture',()=>run('capture'));
+      take.disabled=!live.can('capture',-1,'');
+      take.title=msg('pg-capture-help');
+      inspector.append(take);
+    }
+    inspector.append(evidence);
+    const control=focus&&inspector.querySelector('[data-key="'+focus+'"]');
+    if(control instanceof HTMLElement)control.focus({preventScroll:true});
+  }
+  const wires=document.createElement('canvas');
+  wires.className='pf-wires';wires.setAttribute('aria-hidden','true');surface.append(wires);
+  /** @type {{barSteps:number;cycleSteps:number}[]} */
+  let clocks=[];
+  /** @type {{lead:number;answer:number;step:number;bars:number;position:number;basis:string;link?:FieldRelationResult;memory?:FieldFormEvent}[]} */
   let turns=[];
   let width=16,bars=8,visible=-2,detail='',speaker=-1,lastTurn=-1;
   /** @param {StudioJson} meta */
@@ -179,6 +246,8 @@ async function mount(box,host,back){
     const state=live.status(),items=live.map.read();
     if(active>=live.view().length)active=0;
     const item=(/** @type {string} */ id)=>items.find(p=>p.key===id);
+    const settings=item('ensemble');if(settings)panel(settings);
+    clocks=[];
     for(const [id,b] of buttons){
       b.hidden=(id==='play'&&state.playing)||(id==='stop'&&(!state.playing||state.recording))||
         (id==='record'&&state.recording)||(id==='finish'&&!state.recording)||(id==='listen'&&state.review);
@@ -190,6 +259,7 @@ async function mount(box,host,back){
     rack.replaceChildren();
     for(const [i,s] of live.view().entries()){
       const data=/** @type {StudioJson} */(item('place-'+i)?.meta||{});
+      clocks.push(/** @type {{barSteps:number;cycleSteps:number}} */ (data.timing||{}));
       const sound=String(data?.instrument||'').replace(/(, (model|sampled|sung)| machine kit)$/i,'');
       const genre=s.transfer?s.genre+' → '+s.transfer.to:s.blend?describe(s.blend):s.genre;
       const src=String(data?.picture||'');
@@ -201,6 +271,7 @@ async function mount(box,host,back){
         'data-muted':String(s.mute),title:[sound,genre,meter(data)].filter(Boolean).join(' · '),onclick:()=>select(i)},
         h('b',{},label(s.role)+(s.copy?' 2':'')+(s.pin?' ◈':'')+(s.linked?' ↔':'')+(s.mute?' · '+msg('pg-off'):'')),
         art,h('strong',{},sound),h('small',{},genre));
+      if(data.timing&&!s.mute)b.append(h('span',{class:'pf-clock','aria-hidden':'true'}));
       b.style.setProperty('--ink',ink(i));b.dataset.role=String(i);
       b.addEventListener('pointerdown',e=>grab(e,i));rack.append(b);
     }
@@ -369,6 +440,16 @@ async function mount(box,host,back){
         }else hint.textContent=msg('pg-empty');
         return;
       }
+      // Drag a card onto another card to give it a listening partner.
+      if(from!=null&&!moving&&live.seats[from]?.role!=='production'){
+        const target=document.elementFromPoint(q.clientX,q.clientY)?.closest('[data-role]');
+        const to=Number(target?.getAttribute('data-role'));
+        if(target&&to!==from&&live.seats[to]?.role!=='production'){
+          const mode=live.status().ensemble.mode;
+          void run('ensemble',{leader:from,partner:to,mode:mode==='off'?'auto':mode});
+          return;
+        }
+      }
       slide(q);
       if(moving){
         if(lens==='focus'&&projection()!==lensAtStart)refocus();
@@ -481,24 +562,64 @@ async function mount(box,host,back){
       if(zoom>=2)for(const pt of list)tag(pt,pt.p.name,ink(pt.p.cluster));
     }
   }
+  // Paint only the moving connection, leaving the genre field cached.
+  let wireStamp='';
+  /** @param {number} at @param {number} from @param {number} to @param {boolean} playing */
+  function connect(at,from,to,playing){
+    const key=[at,from,to,playing,zoom,cx,cy,canvas.width,canvas.height].join('/');
+    if(key===wireStamp&&!dirty)return;
+    wireStamp=key;
+    for(const clock of rack.querySelectorAll('.pf-clock')){
+      const el=/** @type {HTMLElement} */ (clock);
+      const t=clocks[Number(el.parentElement?.dataset.role)];
+      if(!t?.barSteps)continue;
+      el.style.setProperty('--turn',(playing?at%t.cycleSteps/t.cycleSteps:0)+'turn');
+      el.toggleAttribute('data-down',playing&&at%t.barSteps===0);
+    }
+    const ctx=wires.getContext('2d');if(!ctx)return;
+    if(wires.width!==canvas.width||wires.height!==canvas.height){
+      wires.width=canvas.width;wires.height=canvas.height;
+    }
+    ctx.clearRect(0,0,wires.width,wires.height);
+    const a=live.view()[from],b=live.view()[to];
+    if(!playing||!a||!b||from===to)return;
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    if(!w||!h)return;
+    const spots=new Map(positions(w,h).map(p=>[p.p.name,p]));
+    const left=marker(a,spots),right=marker(b,spots);
+    if(!left||!right)return;
+    ctx.save();ctx.scale(wires.width/w,wires.height/h);
+    const x=(left.x+right.x)/2,y=(left.y+right.y)/2-32;
+    ctx.strokeStyle=ink(from);ctx.lineWidth=2;ctx.globalAlpha=.75;
+    ctx.beginPath();ctx.moveTo(left.x,left.y);ctx.quadraticCurveTo(x,y,right.x,right.y);ctx.stroke();
+    const t=at%width/width,u=1-t;
+    ctx.fillStyle='#fff';ctx.globalAlpha=1;ctx.beginPath();
+    ctx.arc(u*u*left.x+2*u*t*x+t*t*right.x,u*u*left.y+2*u*t*y+t*t*right.y,3,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  }
   function draw(){
     frame=requestAnimationFrame(draw);
     live.tick();
     const s=live.status();
-    const key=[s.review,s.dialogue,s.playing,s.recording,s.recording?0:s.length,s.queued,s.message,live.view().map(v=>(v.transfer?JSON.stringify([v.transfer.mode,v.transfer.amount,v.transfer.from,v.transfer.to]):v.blend?describe(v.blend):v.genre)+v.mute+v.pin+v.linked)].join('/');
+    const key=[s.review,JSON.stringify(s.ensemble),s.dialogue,s.playing,s.recording,s.recording?0:s.length,s.queued,s.message,live.view().map(v=>(v.transfer?JSON.stringify([v.transfer.mode,v.transfer.amount,v.transfer.from,v.transfer.to]):v.blend?describe(v.blend):v.genre)+v.mute+v.pin+v.linked)].join('/');
     if(stamp!==key){stamp=key;refresh();}
     const at=s.measure%bars*16+s.step,turnIndex=Math.floor(at/width);
     const turn=turns[turnIndex];
     const reply=s.playing&&turn&&turn.answer>=0?turn:null;
+    const link=turn?.link?.changed?turn.link:null,memory=turn?.memory;
+    const recall=memory&&memory.recall>=0?memory:null;
+    connect(at,recall?.from??link?.from??reply?.lead??-1,recall?.to??link?.to??reply?.answer??-1,s.playing);
     if(lastTurn!==turnIndex){
       lastTurn=turnIndex;
       const lead=reply&&live.view()[reply.lead],answer=reply&&live.view()[reply.answer];
       const phrase=turn?.bars?msg('pg-phrase-position',{n:turn.position+1,total:turn.bars}):
         turn?.basis==='free'?msg('pg-free-time'):'';
       const exchange=lead&&answer?msg('pg-answers',{lead:label(lead.role),answer:label(answer.role)}):'';
-      readout.textContent=[exchange,phrase,detail].filter(Boolean).join('  ·  ');
+      const stage=memory?msg('pg-stage-'+memory.stage):'';
+      const callback=recall?msg('pg-recall',{n:recall.recall+1}):'';
+      readout.textContent=[stage,callback||exchange|| (link?msg('pg-rel-'+link.mode):''),phrase,detail].filter(Boolean).join('  ·  ');
     }
-    const next=reply?(at%width<reply.step?reply.lead:reply.answer):-1;
+    const next=reply?(at%width<reply.step?reply.lead:reply.answer):s.playing&&link?(at%width<link.step?link.from:link.to):-1;
     if(speaker!==next){
       speaker=next;
       for(const el of rack.querySelectorAll('[data-role]'))el.toggleAttribute('data-speaking',el.getAttribute('data-role')===String(next));

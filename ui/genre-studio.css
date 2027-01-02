@@ -381,3 +381,21 @@
 .gs-editor .gs-score-command { display:flex; align-items:center; gap:var(--mod); justify-content:space-between; padding:var(--mod) }
 .gs-editor .gs-score-command input,.gs-editor .gs-event-fields input { min-width:0; flex:1 }
 .gs-editor .gs-event-fields form { display:flex; gap:var(--mod) }
+
+/* Ensemble controls stay close to the musicians while the field plays. */
+.pf .pf-role { position:relative }
+.pf-clock { position:absolute; top:6px; right:5px; width:13px; height:13px; border-radius:50%; pointer-events:none;
+ background:conic-gradient(var(--ink) var(--turn,0turn),#ffffff35 0); box-shadow:0 0 0 2px #1b3039 }
+.pf-clock::after { content:""; position:absolute; inset:3px; background:#1b3039; border-radius:50% }
+.pf-clock[data-down]::after { background:white }
+.pf-surface .pf-wires { top:0; left:0; pointer-events:none }
+.pf-inspector { position:absolute; z-index:2; left:8px; top:8px; bottom:48px; width:min(320px, calc(100% - 16px));
+ overflow:auto; overscroll-behavior:contain; background:var(--pl-paper); color:var(--pl-ink); border:1px solid #81979f;
+ padding:12px; box-sizing:border-box; border-radius:10px; box-shadow:0 4px 18px #07111a44; font-size:14px; line-height:1.35 }
+.pf-inspector :is(p,summary) { margin:0 0 8px }
+.pf-inspector :is(label,details div) { display:flex; align-items:center; justify-content:space-between; gap:6px; min-height:32px }
+.pf-inspector select { min-height:32px; max-width:65%; min-width:0; border-radius:6px; font:inherit; background:var(--pl-face); color:inherit }
+.pf-inspector input { width:48%; accent-color:#145d68 }
+.pf-inspector input[type=checkbox] { width:18px; height:18px; flex:none }
+.pf-inspector summary { cursor:pointer; font-weight:700 }
+.pf-inspector details,.pf-inspector .pl-b { margin-top:10px }

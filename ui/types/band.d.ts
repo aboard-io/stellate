@@ -375,7 +375,7 @@ interface BandTrack extends Track {
 /** what the band keeps with a song it built (keepBand), so a member can be added later */
 interface BandKept {
   meter: BandMeter; key: number; bars: number;
-  form: { role: BandSectionRole; start: number; bars: number; nth: number; solo?: number; level: number; stop: BandStop | null; fill: boolean; bend: BandBend | null; own?: BandOwnMusic; inner?: number; genre: string; cyc: number; vars?: number[]; pt?: number[] }[];
+  form: { role: BandSectionRole; label?:string; with?:string[]; start: number; bars: number; nth: number; solo?: number; level: number; stop: BandStop | null; fill: boolean; bend: BandBend | null; own?: BandOwnMusic; inner?: number; genre: string; cyc: number; vars?: number[]; pt?: number[] }[];
   /** per bar: root, second root, leaning; how far each root lies outside the scale. free: no beat */
   harm: ([number, number, number] | [number, number, number, number, number])[]; free?: number;
   /** per bar: the pitch classes ('0.4.7', a second half after '|') */

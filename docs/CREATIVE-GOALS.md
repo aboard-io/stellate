@@ -164,9 +164,9 @@ For a whole-band blend the later genre has more say over production. Its relativ
 
 Try **Drums** and **Bass** on “drum and bass”, **Melody** on “Arabic pop” → **Shaabi**, and **Voice** on **Beirut Tarab**. **Link** or **Lasso** moves several players together. **Pin** holds one in place even when you choose **Move everyone**. **Double** adds a second player you can move independently. **Draw path** visits one stop per bar.
 
-The [genre field](../ui/os/app/playground.js) takes up to eight sounding bars per part from Stellate’s composer. The drummer sets the tempo. The melody supplies the mode and tuning. Other pitched parts adapt to it. Voice uses a soprano on “ah” and borrows a melodic contour when there is no sung line. Production supplies sends and effects. All players share a 4/4 grid, so a source in another meter is stretched to fit.
+The [genre field](../ui/os/app/playground.js) takes complete phrases from Stellate’s composer. The drummer sets the tempo. The melody supplies the mode and tuning. Other pitched parts adapt to it. Voice uses a soprano on “ah” and borrows a melodic contour when there is no sung line. Production supplies sends and effects. Players share a tempo and retain their own bar lengths.
 
-Choose **Record**, make changes and choose **Finish**. Moves within a bar resolve together at the next bar. **Hear recording** follows the players through the take. **Open in Arrange** turns it into editable patterns and sections in one undoable step. The take stays in memory until you leave the field or record again. The limit is 64 bars, subject to the song’s track, sound and bus limits. **Sound mixer** opens the earlier gesture instrument for playing notes, level and pan.
+Choose **Record**, make changes and choose **Finish**. Moves within a bar resolve together at the next bar. **Hear recording** follows the players through the take. **Open in Arrange** turns it into editable patterns and sections in one undoable step. The take stays in memory until you leave the field or record again. The ordinary loop recording limit is 64 bars, subject to the song’s track, sound and bus limits. **Sound mixer** opens the earlier gesture instrument for playing notes, level and pan.
 
 Run `node tools/rehearse.mjs playground` for both instruments. To save the 32-bar rehearsal as `build/Across-the-Field.s88`, run `node tools/compose/rehearse-field.mjs --song`.
 
@@ -189,6 +189,38 @@ On the map, `playground.dialogue` toggles the switch or accepts `on`. Read `dial
 Playground looks for a common return of phrase and groove. With different meters or independent loops it also includes each source excerpt. The live score spans at least eight transport bars. If the return would fall beyond the 256-bar preview, Playground plays the first 256 bars without forcing an earlier restart. It packs the score into editable patterns of up to 256 steps each. Recording and changes still use transport bar boundaries, and a recording can start partway through any of the players' cycles. A sparse drum intro gives way to an established groove on the drummer's own pattern boundary. Sample mode retains its separate four-bar audio print.
 
 Run `node tools/rehearse.mjs duets` to try five arrangements, or `node tools/compose/rehearse-duets.mjs --songs` to write the editable takes under `build/duets/`. Check the original backing with the switch off, the handoffs, uneven meters, free phrasing, a switch between different cycles during recording, playback, Keep and Undo.
+
+### Playing an ensemble
+
+Open **Ensemble** in Playground. Try **Listen and adapt** with the lead and respondent on Auto. The conductor considers the players' written practices, how often their attacks coincide and how busy each line is. It leaves existing call-and-response handoffs alone. The relationship switch starts on **Original parts**. **Call and response** remains a separate switch.
+
+Drag one musician's card onto another to choose a pair, or use **Lead** and **Respond**. Listen to the same passage with **Fill the gaps**, **Follow behind**, then **Move in contrary motion**. Strength controls how far the respondent moves. Rhythm modes can involve the kit. Pitch modes need two sounding pitched players. A muted part, a rest, a line already doing what you asked or zero strength can leave a turn unchanged.
+
+| Control | What to listen for |
+| --- | --- |
+| Vary the same tune | One melodic contour in two registers with different attacks |
+| Hold a pedal note | The respondent sustains its lowest opening note while the other player moves |
+| Trade the foreground | The players alternate emphasis without cutting out the groove |
+| Come together or Drift apart | Attacks move toward or away from each other across the inferred phrase |
+| Make space | The respondent yields during the lead's notes |
+| Find shared pitches | Bass and harmony use degrees shared with the melody, comparing each tuning relative to its tonic within 22 cents. The melody keeps its own tuning. |
+| Change paths on shared downbeats | After the first move, a drawn path waits for bar starts shared by the sounding meters and the song transport. Direct changes still play on the next transport bar. |
+
+The rings on the cards show source cycles and illuminate at native downbeats. The moving line on the map connects players in an exchange. The readout identifies the section stage and the source bar of a recalled motif.
+
+**Develop over three minutes** uses the written performances, including rests, and fits the lead genre's section proportions to approximately three minutes at the groove's tempo. It keeps whole phrases where possible. The conductor remembers up to six opening attacks for each section name. A return can transfer the original contour and accents to another musician. A contrasting section can invert it. A new lineup recompiles this history deterministically. It cannot remember an improvisation from a previous session.
+
+Use **Make a take** to hear the developed score from the beginning immediately. It replaces the current Playground take. **Open in Arrange** prints that take as editable patterns. Or turn on development before **Record** for a longer live capture. Its capacity is the greater of 64 transport bars and the current developed score length. Live edits, including changes of relationship, are stored at the next downbeat. The song format allows 64 scenes, with up to 16 transport bars in each pattern. An edit can be refused if too many separate cues, instruments or effects would be needed.
+
+#### Reading the evidence
+
+**Inside the score** compares note events for the current lineup. An original attack is a matching player, position and written pitch or pad before relationship and form edits, after call and response. The percentage is the intersection divided by the union. Shared attacks, simultaneous register separation, neighbouring pitch classes, repeated patterns, phrase differences and rests are separate observations. The balance estimate uses velocity squared times duration. None of these measurements hears effects, tuning deviations or perceived loudness. There is no universal target.
+
+Use the `ensemble` placement for `playground.ensemble`. Its fields expose the relationship IDs, strength, both players (−1 chooses automatically), and `form`, `shared` and `meet` switches. Its metadata includes the scheduled length, common downbeat period and `quality`, including practice-specific comparisons. On `dialogue.meta.turns`, read `link` for the selected relationship and `memory` for the stage, recalled source window and recipient. A recall of −1 means no callback. The `capture` placement runs `playground.capture`.
+
+- `node tools/rehearse.mjs ensemble` checks five long journeys, undo, replay, shared pitches, overlapping meters and the editable relationships.
+- `node tools/compose/rehearse-ensemble.mjs --songs` saves the five editable scores under `build/ensemble/`.
+- `node tools/compose/rehearse-ensemble-sweep.mjs` writes `build/ensemble/score-evidence.json` for one deterministic 50/50 pairing per genre. Use the extremes to choose combinations to audition.
 
 ### Studying a compiled score
 

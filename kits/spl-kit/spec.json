@@ -8101,11 +8101,23 @@
       "to",
       "amount"
     ],
+    "playground.capture": [],
     "playground.clone": [
       "player"
     ],
     "playground.close": [],
-    "playground.dialogue": [],
+    "playground.dialogue": [
+      "on"
+    ],
+    "playground.ensemble": [
+      "mode",
+      "leader",
+      "partner",
+      "amount",
+      "form",
+      "shared",
+      "meet"
+    ],
     "playground.finish": [],
     "playground.group": [
       "who"

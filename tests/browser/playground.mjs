@@ -9,7 +9,7 @@ try {
   p.on('pageerror', (/** @type {Error} */ e) => errors.push(String(e.stack).slice(0, 300)));
   await p.goto(home('#lab:playground/in'));
   const lab = p.frameLocator('iframe').first(); // (a lab is a page of its own in the page)
-  await lab.locator('.pf canvas').waitFor({ timeout: 30000 });
+  await lab.locator('.pf canvas[aria-label]').waitFor({ timeout: 30000 });
   assert.equal(await lab.locator('.pf-roles button').count(), 7, 'six players, and all of them');
   const portraits=lab.locator('.pf-role img');
   await portraits.nth(5).waitFor();
@@ -17,9 +17,16 @@ try {
   await portraits.evaluateAll((/** @type {HTMLImageElement[]} */ images)=>Promise.all(images.map(img=>img.decode())));
   const row=lab.locator('.pf-roles');
   assert(await row.evaluate((/** @type {HTMLElement} */ el)=>el.scrollWidth<=el.clientWidth),'the band fits in one row');
+  const toggle=lab.locator('.pf footer button',{hasText:'Ensemble'});
+  const panel=lab.locator('.pf-inspector');
+  await toggle.click();
+  await panel.locator('select[data-key=mode]').waitFor();
+  assert(await panel.evaluate((/** @type {HTMLElement} */ el)=>el.scrollWidth<=el.clientWidth),'desktop inspector fits');
   await p.setViewportSize({width:390,height:844});
   await p.frames()[1]?.waitForFunction(()=>innerWidth<=390);
   assert(await row.evaluate((/** @type {HTMLElement} */ el)=>el.scrollWidth>el.clientWidth),'the phone scrolls the same row');
+  assert(await panel.evaluate((/** @type {HTMLElement} */ el)=>el.clientHeight>80&&el.scrollWidth<=el.clientWidth),'phone inspector fits');
+  await toggle.click();
   await lab.locator('.pf-role[data-role="4"]').click();
   assert.equal(await lab.locator('.pf-role[aria-pressed=true]').getAttribute('data-role'),'4');
   await p.setViewportSize({width:1280,height:800});

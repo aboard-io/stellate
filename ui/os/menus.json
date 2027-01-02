@@ -1837,6 +1837,8 @@
 "playground.open": "Design > Playground > Playground",
 "playground.close": "Design > Playground > Leave playground",
 "playground.place": "Design > Playground > Move a musician",
+"playground.ensemble": "Design > Playground > Ensemble",
+"playground.capture": "Design > Playground > Make a take",
 "playground.dialogue": "Design > Playground > Call and response",
 "playground.blend": "Design > Playground > Blend genres",
 "playground.sample": "Design > Playground > Sample into",
