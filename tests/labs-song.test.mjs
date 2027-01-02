@@ -160,28 +160,28 @@ for (const type of Object.keys(M.LABS)) {
   assert.equal(C.exec('insert.lab',{...at,type,p:test,labClock:[7,0,0,0]}),false);
   assert.notEqual(C.exec('insert.lab',{...at,type,p:test,labClock,recall:0}),false);
   assert.equal(get().labRecall,1);
-  assert.deepEqual(B.decode(type,B.encode(get())).labClock,labClock);
+  assert.deepEqual(window.S88App.labSounds.read(type,window.S88App.labSounds.write(get())).labClock,labClock);
   assert.deepEqual(defs.snapshot(get()).labClock,labClock);
   if(type==='DELAYLAB') {
     const grain=get().p.slice();
     grain[9]=33;
     grain.splice(row+98,3,21,52,91);
     const old=grain.slice(0,row+101);
-    const legacy=B.decode(type,B.encode({...get(),p:old}));
+    const legacy=window.S88App.labSounds.read(type,window.S88App.labSounds.write({...get(),p:old}));
     assert.deepEqual(legacy.labClock,labClock);
     assert.deepEqual(legacy.p,grain);
     assert.deepEqual(M.insert({type,p:old}).p,grain);
     grain[row+101]=33;
     grain[row+116]=83;
-    const file=B.encode({...get(),p:grain});
-    assert.deepEqual(B.decode(type,file).labClock,labClock);
-    assert.deepEqual(B.decode(type,file).p,grain);
-    assert.throws(()=>B.decode(type,file.replace('# DELAYLAB 2','# DELAYLAB 1')));
+    const file=window.S88App.labSounds.write({...get(),p:grain});
+    assert.deepEqual(window.S88App.labSounds.read(type,file).labClock,labClock);
+    assert.deepEqual(window.S88App.labSounds.read(type,file).p,grain);
+    assert.throws(()=>window.S88App.labSounds.read(type,file.replace('# DELAYLAB 2','# DELAYLAB 1')));
   }
   D.undo();
-  const saved=B.encode(get()), doc=JSON.stringify(M.song);
-  assert.deepEqual(B.decode(type,saved).p,test);
-  assert.throws(()=>B.decode(type,saved+'\nsong.new'));
+  const saved=window.S88App.labSounds.write(get()), doc=JSON.stringify(M.song);
+  assert.deepEqual(window.S88App.labSounds.read(type,saved).p,test);
+  assert.throws(()=>window.S88App.labSounds.read(type,saved+'\nsong.new'));
   D.undo();
   assert.deepEqual(get().p,x.p);
   assert.equal(get().mix,x.mix);
@@ -191,7 +191,7 @@ for (const type of Object.keys(M.LABS)) {
   if(type==='BEATLAB') {
     const rows=['100_ . 20/ 80?60','','','7 . -12','','','','2 1 4 3'];
     assert.notEqual(C.exec('insert.lab',{...at,type,p:x.p,rows}),false);
-    assert.deepEqual(B.decode(type,B.encode(get())).rows,rows);
+    assert.deepEqual(window.S88App.labSounds.read(type,window.S88App.labSounds.write(get())).rows,rows);
     assert.ok(D.load(JSON.parse(JSON.stringify(M.song))));
     assert.deepEqual(get().rows,rows);
   }
@@ -199,7 +199,7 @@ for (const type of Object.keys(M.LABS)) {
     const p=x.p.slice();
     p[4]=91; p[53]=100;
     assert.notEqual(C.exec('insert.lab',{...at,type,p,ir:'Hallway'}),false);
-    assert.equal(B.decode(type,B.encode(get())).ir,'Hallway');
+    assert.equal(window.S88App.labSounds.read(type,window.S88App.labSounds.write(get())).ir,'Hallway');
     assert.equal(defs.snapshot(get()).ir,'Hallway');
     D.undo();
     assert.deepEqual(get().p,x.p);
@@ -549,8 +549,6 @@ for (const type of Object.keys(M.LABS)) {
       assert.ok(Math.abs(1000**(defs.typed(q,s)/100)-hz)<1e-6,s);
     assert.equal(defs.typed(q,'0.2 ms'),null);
   }
-  const storage=new Map();
-  global.localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)};
   global.confirm=()=>true;
   let name='Mine';
   global.prompt=()=>name;
@@ -744,9 +742,9 @@ assert.notEqual(M.song.tracks[0].inserts[0].prog,original.prog);
     assert.equal(get().p[k],0);
     pan.put(value,'key');
   }
-  const safe=B.encode(get());
-  const decoded=B.decode('LOOPLAB',safe);
-  const old=B.decode('LOOPLAB',safe.replace(',-100,-40,40,100]',']'));
+  const safe=window.S88App.labSounds.write(get());
+  const decoded=window.S88App.labSounds.read('LOOPLAB',safe);
+  const old=window.S88App.labSounds.read('LOOPLAB',safe.replace(',-100,-40,40,100]',']'));
   assert.equal(old.values[48],0);
   assert.equal(old.values[51],0);
   assert.equal(Object.keys(decoded.values).length,36);
@@ -767,7 +765,7 @@ assert.notEqual(M.song.tracks[0].inserts[0].prog,original.prog);
   D.undo();
   assert.deepEqual(get().p,beforeCut);
   for(const i of [0,1,8,11]) assert.equal(decoded.values[i],undefined);
-  assert.throws(()=>B.decode('LOOPLAB',safe.replace('[2,','[6,')));
+  assert.throws(()=>window.S88App.labSounds.read('LOOPLAB',safe.replace('[2,','[6,')));
   click('.preset');
   assert.equal(face.querySelectorAll('.lab-pick-btn').length,18);
   face.querySelector('.lab-folders').children.find(b=>b.dataset.folder==='interplay').onclick();

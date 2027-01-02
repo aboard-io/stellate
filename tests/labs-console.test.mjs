@@ -28,18 +28,18 @@ for(const file of ['kit/plain','music-labels','daw-tracks','mod-bar','kit/fx-sha
  * @returns {asserts host is {
  * S88:{labBank:object|undefined,insert:(data:object)=>object,song:{tracks:{inserts:{ir:string}[]}[]}},
  * S88Doc:{load:(data:object)=>void,undo:()=>void},S88C:{exec:(id:string,args:object)=>unknown},
- * S88L:{presetsReady:()=>Promise<unknown>},S88Labs:{encode:(unit:object)=>string},
+ * S88L:{presetsReady:()=>Promise<unknown>},S88App:{shelve:(name:string,list:object[])=>boolean,labSounds:{write:(unit:object)=>string}},
  * S88RoomDesk:{panel:(song:object,bank?:number,page?:number)=>{wing:{pages:object[],dirty?:boolean,
  * pageName:string,controls:{key:string,perform:(run:(id:string,args:object)=>void)=>void}[]}}},
  * S88RoomMachine:{presetRevision:number}
  * }} */
 function check(host) {
-  assert(host && typeof host==='object' && 'S88RoomDesk' in host && 'S88Labs' in host);
+  assert(host && typeof host==='object' && 'S88RoomDesk' in host && 'S88App' in host);
 }
 /** @type {unknown} */
 const host=globalThis;
 check(host);
-const {S88:M,S88Doc:D,S88C:C,S88L:L,S88RoomDesk:desk,S88Labs:labs,S88RoomMachine:machine}=host;
+const {S88:M,S88Doc:D,S88C:C,S88L:L,S88RoomDesk:desk,S88App:A,S88RoomMachine:machine}=host;
 const type='VERBLAB', full=M.labBank;
 const x=M.insert({type,cell:0});
 D.load(song({inserts:[x]}));
@@ -49,9 +49,9 @@ const unit=()=>{
   assert(x);
   return x;
 };
-const saved=labs.encode({...unit(),ir:'My stairs'});
-Object.assign(globalThis,{localStorage:{getItem:()=>JSON.stringify([{name:'Damaged',value:'?'},{name:'My room',value:saved}])}});
-const page=desk.panel(M.song).wing.pages.length-1;
+const saved=A.labSounds.write({...unit(),ir:'My stairs'});
+A.shelve('s88.labs.'+type,[{name:'Damaged',value:'?'},{name:'My room',value:saved}]);
+Object.assign(globalThis,{getComputedStyle:()=>({}),matchMedia:()=>({matches:false})}); const page=desk.panel(M.song).wing.pages.length-1;
 const panel=()=>desk.panel(M.song,0,page).wing;
 const run=(/** @type {string} */ id,/** @type {object} */ args)=>assert.notEqual(C.exec(id,args),false);
 const controls=panel().controls;

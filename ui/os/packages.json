@@ -502,6 +502,7 @@
     "mod-view.js",
     "mod.js",
     "desk.js",
+    "kept.js",
     "mix.js",
     "stage.js",
     "consoles.js",

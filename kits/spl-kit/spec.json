@@ -5822,6 +5822,14 @@
     "go.zoom": [
       "by"
     ],
+    "grid.export": [
+      "track",
+      "bus",
+      "pad"
+    ],
+    "grid.forget": [
+      "name"
+    ],
     "grid.join": [
       "track",
       "bus",
@@ -5841,7 +5849,9 @@
       "track",
       "bus",
       "pad",
-      "data"
+      "data",
+      "name",
+      "text"
     ],
     "grid.move": [
       "track",
@@ -5857,6 +5867,12 @@
       "cell",
       "type",
       "program"
+    ],
+    "grid.save": [
+      "track",
+      "bus",
+      "pad",
+      "name"
     ],
     "groove.save": [
       "value"
@@ -6293,13 +6309,48 @@
       "velocity",
       "own"
     ],
+    "lab.export": [
+      "slot",
+      "track",
+      "pad",
+      "g",
+      "loss",
+      "text"
+    ],
+    "lab.forget": [
+      "type",
+      "name"
+    ],
     "lab.list": [],
+    "lab.load": [
+      "slot",
+      "track",
+      "pad",
+      "g",
+      "loss",
+      "name",
+      "text"
+    ],
     "lab.put": [
       "type",
       "track",
       "ir",
       "mix",
       "main"
+    ],
+    "lab.rename": [
+      "type",
+      "name",
+      "to"
+    ],
+    "lab.save": [
+      "slot",
+      "track",
+      "pad",
+      "g",
+      "loss",
+      "name",
+      "text"
     ],
     "lane.add": [
       "target"
@@ -11074,7 +11125,9 @@
       "bar",
       "chord"
     ],
-    "transport.loopOff": [],
+    "transport.loopOff": [
+      "forget"
+    ],
     "transport.loopTurn": [],
     "transport.metro": [],
     "transport.play": [

@@ -311,7 +311,7 @@ const LABGRID = {
   listens: 'labgrid-listens', released: 'labgrid-released', move: 'labgrid-move', keys: 'labgrid-keys',
   steps: 'labgrid-steps', lfo: 'labgrid-lfo', motion: 'labgrid-motion', hz: 'labgrid-hz', threshold: 'labgrid-threshold',
   design: 'labgrid-design', hardware: 'labgrid-hardware', plugin: 'labgrid-plugin', outside: 'labgrid-outside',
-  presets: 'labgrid-presets', save: 'labgrid-save', read: 'labgrid-read', share: 'labgrid-share', invalid: 'labgrid-invalid',
+  presets: 'labgrid-presets', save: 'labgrid-save', read: 'labgrid-read', share: 'labgrid-share',
   shared: 'labgrid-shared', difference: 'labgrid-difference', crush: 'labgrid-crush', wide: 'labgrid-wide', hall: 'labgrid-hall',
   send: 'labgrid-send', always: 'labgrid-always', notes: 'labgrid-notes', trigger: 'labgrid-trigger', hold: 'labgrid-hold',
   input: 'labgrid-input', hears: 'labgrid-hears', pattern: 'labgrid-pattern', length: 'labgrid-length',
@@ -326,25 +326,6 @@ const button=(label,go,...kids)=>h('button',{type:'button',title:label,'aria-lab
 /** @param {Song} s @param {GridAt} a */
 const owner=(s,a)=>a.g===-1?s.mix:a.g!=null?s.buses?.[a.g]:
   a.pad!=null?s.tracks[a.t??0]?.kit?.[a.pad]?.strip:s.tracks[a.t??0];
-// A portable, executable SPL statement. Read only its data literal
-// when importing a grid, never execute other commands from a file.
-/** @param {LabGrid} grid */
-function encode(grid) {
-  /** @param {readonly unknown[]} xs */
-  const rows=xs=>xs.map(x=>JSON.stringify(x)).join(',\n  ');
-  return '# Lab grid\ngrid.load track=0 data={"inserts":[\n  '+rows(grid.inserts)+
-    '\n], "joins":[\n  '+rows(grid.joins)+'\n]}\n';
-}
-/** @param {string} text @returns {LabGrid} */
-function decode(text) {
-  const match=text.replace(/^\s*#.*$/gm,'').trim()
-    .match(/^grid\.load\s+(?:track|bus)=-?\d+\s+data=([\s\S]+)$/);
-  if (!match || !match[1] || text.length>262144) throw Error(title('invalid'));
-  const grid=JSON.parse(match[1]);
-  const error=M.gridError(grid);
-  if (error) throw Error(error);
-  return grid;
-}
 /** @returns {GridBank[]} */
 function banks() {
   /** @param {string} type @param {number} cell @param {number | null} [mix] @param {string} [preset] */
@@ -409,24 +390,19 @@ function card(g,at,label) {
   const field=h('div',{class:'lg-field'});
   /** @param {Element | null} anchor */
   function presets(anchor) {
-    const id='s88.labgrids';
-    /** @type {GridBank[]} */
-    const saved=JSON.parse(localStorage.getItem(id)||'[]');
+    const {shelf:list,gridSpl}=W.S88App, mine=()=>list(gridSpl.KEEP).map(p=>p.name);
     /** @param {LabGrid} grid */
     const load=grid=>run('grid.load',{data:JSON.stringify(grid)});
     const file=h('input',{type:'file',accept:'.spl',onchange:async()=>{
-      try { const f=asInput(file)?file.files?.[0]:null; if (f) load(decode(await f.text())); } catch {g.say(title('invalid'));}
+      const f=asInput(file)?file.files?.[0]:null; if (f) run('grid.load',{text:await f.text()});
     }});
-    P.menu(anchor,[...banks().concat(saved).map(p=>({label:p.name,go:()=>load(p.grid)})),'-',
+    P.menu(anchor,[...banks().map(p=>({label:p.name,go:()=>load(p.grid)})),...mine().map(name=>({label:name,go:()=>run('grid.load',{name})})),'-',
       {label:title('save'),go:()=>{
         const name=prompt(title('save'))?.trim();
-        if (name) localStorage.setItem(id,JSON.stringify([...saved.filter(p=>p.name!==name),{name,grid}]));
+        if (name) run('grid.save',{name});
       }},
-      {label:title('share'),go:()=>{
-        const url=URL.createObjectURL(new Blob([encode(grid)],{type:'text/plain'}));
-        h('a',{download:'grid.spl',href:url}).click();
-        setTimeout(()=>URL.revokeObjectURL(url),3000);
-      }},
+      mine().length>0 && {label:msg('app-delete'),items:mine().map(name=>({label:name,go:()=>{W.S88C.exec('grid.forget',{name});}}))},
+      {label:title('share'),go:()=>run('grid.export')},
       {label:title('read'),go:()=>file.click()}],{label:title('presets')});
   }
   const shelf=button(title('presets'),e=>presets(asEl(e.currentTarget)?e.currentTarget:null),
@@ -1045,6 +1021,6 @@ function finishingChain(g, opts={}) {
       fxStage('DELAYLAB',delay,delaySlot,msg('chain-delay'),'#0f8193')));
 }
 
-W.S88DawEffects = { channel, reuse, open, heardOn, make, card, finishingChain, encode, decode, banks };
+W.S88DawEffects = { channel, reuse, open, heardOn, make, card, finishingChain, banks };
 
 })();

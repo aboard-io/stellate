@@ -93,6 +93,7 @@ const SPLIT = {
   rack: { Modules: 'module remove apart move read why', Wires: 'wire unwire link stage aux', Look: 'face look case inside open slider', 'As a cube': 'cube flat copy vary', Play: 'keys tune program patch' },
   instrument: { Keep: 'save saveAs load rename export import' },
   insert: { Lab: 'lab program prog row path lay wander duration' },
+  lab: { Keep: 'save load rename forget export' },
   mix: { Compare: 'ab abForget flat reset', Smart: 'smart smartUndo listen learn forget', 'Old sound': 'era aging space voiceRoom consoleAmount consoleOff' },
   room: { Move: 'place turn move carry lift slide shift tie untie string throw roll unroll', 'Set up': 'set preset size adjust transform style lock bring pins pegs pin unpin lay make cloth pour', Play: 'play pluck finger hit gesture pattern learn inTime bars', Hear: 'mic listen level', Wear: 'wear tear mend scars', Print: 'print printAll clip read forget', Light: 'light look' },
   'room.tape': { Record: 'record dub again erase clear back keep seed', Length: 'lock bars secs more speed later cut hold always grid even section every chord', Tone: 'level hiss feed from send', Machine: 'tilt lean rock rocks dish arm pull flick height light', Things: 'add take move size material drone', Head: 'headState clean' },

@@ -239,12 +239,12 @@ Kept in the browser, by name, and mostly lost to scripts and to the other apps.
 
 | What is done | Where | State | Command, or why not |
 | --- | --- | --- | --- |
-| Save the song from the map | [`surface-atlas.js:111`](../ui/surface-atlas.js#L111) | todo | goes round `song.save` |
-| Effect grid: save by name | [`daw-effects.js:423`](../ui/daw-effects.js#L423) | todo | `grid.save` |
-| Effect grid: save as a file | [`daw-effects.js:427`](../ui/daw-effects.js#L427) | todo | with `grid.save` |
-| Effect grid: throw one away | [`daw-effects.js:412`](../ui/daw-effects.js#L412) | todo | `grid.forget`. **The page has no way to do it either** |
-| Lab effect: save, rename, delete a sound | [`kit/fx-labs.js:2482`](../ui/kit/fx-labs.js#L2482) | todo | `sound.keep` and `preset.remove`, widened to this kind |
-| Lab effect: save as a file | [`kit/fx-labs.js:2504`](../ui/kit/fx-labs.js#L2504) | todo | `instrument.export` is the like |
+| Save the song from the map | [`surface-atlas.js:111`](../ui/surface-atlas.js#L111) | map | `song.save` |
+| Effect grid: save by name | [`daw-effects.js:402`](../ui/daw-effects.js#L402) | map | `grid.save`; `grid.load` puts one back by its `name` |
+| Effect grid: save as a file | [`daw-effects.js:405`](../ui/daw-effects.js#L405) | map | `grid.export`; `grid.load` reads its `text` |
+| Effect grid: throw one away | [`daw-effects.js:404`](../ui/daw-effects.js#L404) | map | `grid.forget`, in the grid's menu |
+| Lab effect: save, rename, delete a sound | [`kit/fx-labs.js:2437`](../ui/kit/fx-labs.js#L2437) | map | `lab.save`, `lab.rename`, `lab.forget`, `lab.load` |
+| Lab effect: save as a file | [`kit/fx-labs.js:2450`](../ui/kit/fx-labs.js#L2450) | map | `lab.export` |
 | Video synth: keep a picture | [`video-synth/panel.js:403`](../ui/video-synth/panel.js#L403) | todo | needs one: in the `film` family |
 | A rack or studio: keep as my own, in its room | [`room-face.js:113`](../ui/room-face.js#L113) | todo | goes round `instrument.saveAs` |
 | Drone on a track: save this sound | [`drone-lab.js:743`](../ui/drone-lab.js#L743) | todo | goes round `drone.save`, `instrument.saveAs` |

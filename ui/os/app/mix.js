@@ -470,8 +470,10 @@ function gridEdit(c,a,action) {
     for (const field of ['send','hears','threshold','length','pattern','sendSteps'])
       if (a[field]!=null) x[field]=O.clone(a[field]);
   } else {
-    try { grid=typeof a.data==='string'?JSON.parse(a.data):O.clone(a.data); }
-    catch { return fail('Choose a saved grid.'); }
+    const named=a.name!=null && A.shelf(A.gridSpl.KEEP).find(x=>x.name===a.name);
+    if (a.name!=null && !named) return fail('You have saved no grid called '+a.name+'.');
+    try { grid=named?O.clone(named.grid):a.text!=null?A.gridSpl.read(a.text):typeof a.data==='string'?JSON.parse(a.data):O.clone(a.data); }
+    catch { return fail(a.text!=null?words('labgrid-invalid'):'Choose a saved grid.'); }
   }
   const reason=M.gridError(grid);
   if (reason) return fail(reason);
@@ -557,9 +559,9 @@ C.defs('mix', [
     gen:(c,r)=>{ const x=withSlot(c,r); if (!x) return null; const cell=M.gridOf(c.s.tracks[x.t]).inserts[x.slot]?.cell??x.slot; return {t:x.t,from:-1,to:cell,kind:'all',level:rnd(r,101)}; },
     tip:'Join touching cells. From -1 feeds a cell from the strip, or to -1 adds the dry path. Choose none, all, lows, highs, loud, quiet, removed or listens. Use nothing to close an input. Reverse a join by swapping its ends. Level and split run from 0 to 100. Use levels or splits for up to 16 steps, rate in Hz and signed depths for a wave.' },
   { id:'grid.load', ...gridCommand('load'), label:'LOAD A GRID',
-    args:{...ownerArgs,data:'str|obj'}, gen:(c,r)=>({
+    args:{...ownerArgs,data:'str|obj?',name:'str?',text:'str?'}, examples:[{say:'load my grid Wide hall',args:{name:'Wide hall'}}], gen:(c,r)=>({
       t:tg(c,r), data:M.gridOf(null,[newInsert(c.s,'FILTERLAB')])
-    }), tip:'Replace the effects and joins on one strip with a saved grid.' },
+    }), tip:'Replace the effects and joins on one strip with a grid: one you saved (name), one from a file (text), or the grid itself (data).' },
   { id:'insert.send', ...gridCommand('send'), label:'LAB SEND',
     words:['pattern','steps','trigger','hold','freeze','send'],
     args:{...ownerArgs,slot:'int',send:'int?',threshold:'num?',hears:'int?',
