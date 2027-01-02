@@ -72,7 +72,7 @@
     ["KNOTE","W","-","-",1,1,1,0,2,2],
     ["DLOOP","B","B","W",12,0,1,3,511,2],
     ["BCOMB","B","B","W",18,0,1,3,767,2],
-    ["BSVF","B","B","W",20,0,1,3,3327,2],
+    ["BSVF","B","B","W",20,0,1,3,7423,2],
     ["BDIODE","B","B","W",64,0,1,7,255,2],
     ["BUP","B","B","W",12,0,1,12,4,2],
     ["BDOWN","B","B","W",12,0,1,13,4,2],
@@ -531,8 +531,8 @@
     LADDER: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'a'], ['res', 'a']], outs: [['out', 'a']], params: [['hz', 1000, 0.1, 20000], ['res', 0.5, 0, 1.2], ['drive', 1, 0.1, 16]],
       about: 'THE LADDER FILTER: FOUR POLES, 24 dB AN OCTAVE, THE FEEDBACK SOFTLY CLIPPED. AT RES 1 IT SINGS ON ITS OWN AT HZ. HZ AND RES TAKE SIGNALS: AN ENVELOPE SWEEPS IT' },
     // the second batch (49.5): the filter library's filters, each one instruction
-    SVF: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'a'], ['res', 'a']], outs: [['out', 'a']], params: [['hz', 1000, 0.1, 20000], ['res', 0.3, 0, 1], ['mode', 0, 0, 4], ['morph', 0.5, 0, 1]],
-      about: 'THE STATE-VARIABLE FILTER, 12 dB AN OCTAVE, ITS BAND SOFTLY CLIPPED. MODE 0 LOW-PASS, 1 BAND, 2 HIGH, 3 NOTCH, 4 LOW TO HIGH BY MORPH. HZ AND RES TAKE SIGNALS' },
+    SVF: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'a'], ['res', 'a']], outs: [['out', 'a']], params: [['hz', 1000, 0.1, 20000], ['res', 0.3, 0, 1], ['mode', 0, 0, 4], ['morph', 0.5, 0, 1], ['ring', 0, 0, 1]],
+      about: 'THE STATE-VARIABLE FILTER, 12 dB AN OCTAVE, ITS BAND SOFTLY CLIPPED. MODE 0 LOW-PASS, 1 BAND, 2 HIGH, 3 NOTCH, 4 LOW TO HIGH BY MORPH. HZ AND RES TAKE SIGNALS. RING 1: RES GOES ON UNTIL A KNOCK IS A BELL' },
     DIODE: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'a'], ['res', 'a']], outs: [['out', 'a']], params: [['hz', 1000, 0.1, 20000], ['res', 0.5, 0, 1], ['drive', 1, 0.1, 16], ['thin', 0, 0, 1]],
       about: 'THE DIODE LADDER: FOUR POLES SOLVED TOGETHER, RUBBERY AND SQUELCHY, THE INPUT DRIVEN INTO ITS DIODES. THIN TAKES THE BASS OUT OF ITS FEEDBACK. HZ AND RES TAKE SIGNALS' },
     POLES: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'a'], ['res', 'a'], ['morph', 'a']], outs: [['out', 'a']], params: [['hz', 1000, 0.1, 20000], ['res', 0.5, 0, 1.2], ['morph', 0, 0, 1], ['drive', 1, 0.1, 16], ['one', 0, 0, 7], ['two', 0, 0, 7]],
@@ -1666,7 +1666,7 @@
         else if (T === 'MIN' || T === 'MAX') { const y = inputA(n, 1); more.push(y); emit(T === 'MIN' ? 'BMIN' : 'BMAX', b, x.a, y.a); }
         else if (T === 'ROUND') emit('BROUND', b, x.a);
         else if (T === 'PICK') { const y = inputA(n, 1), on = inputA(n, 2); more.push(y, on); emit('BSEL', b, x.a, y.a, on.a); }
-        else if (T === 'SVF') { const hz = inputA(n, 1), rs = inputA(n, 2); more.push(hz, rs); emit('BSVF', b, x.a, kRun([0, 0, P(n, 'morph')]), hz.a + 16 * rs.a + 256 * Math.round(P(n, 'mode'))); }
+        else if (T === 'SVF') { const hz = inputA(n, 1), rs = inputA(n, 2); more.push(hz, rs); emit('BSVF', b, x.a, kRun([0, 0, P(n, 'morph')]), hz.a + 16 * rs.a + 256 * Math.round(P(n, 'mode')) + (P(n, 'ring') > 0.5 ? 4096 : 0)); }
         else if (T === 'DIODE') { const hz = inputA(n, 1), rs = inputA(n, 2); more.push(hz, rs); emit('BDIODE', b, x.a, kRun([0, 0, 0, 0, 0, P(n, 'thin'), P(n, 'drive')]), hz.a + 16 * rs.a); }
         else if (T === 'COMB') { // (a line of its own, long enough for 20 Hz)
           const line = lines.length;
@@ -1711,7 +1711,7 @@
           if (f >= 0) { // (from the post, how far to the next one's height: a straight line less the post's own, and then bent to the track's curve)
             const lin = bTake(); emit('BPICK', lin, at, k0 + 6, 7 + 16); emit('BPICK', b, at, k0 + 6, 7); emit('BSUB', lin, lin, b);
             if (wants[1]) { const dn = bTake(), v = kNew(), no = bTake(); emit('KMOV', v, k0 + 1); emit('BMULK', dn, lin, v); emit('BSET', no, 0, 0, 0); emit('BGT', dn, no, dn); give(no); out(1, { a: dn }); }
-            emit('BFLOOR', f, at); emit('BSUB', f, at, f); emit('BMUL', lin, lin, f); emit('BMULI', f, f, 0, -2); emit('BADDI', f, f, 0, 3); emit('BMUL', lin, lin, f); emit('BADD', b, b, lin); give(lin, f);
+            emit('BFLOOR', f, at); emit('BSUB', f, at, f); emit('BMUL', lin, lin, f); emit('BMULI', f, f, 0, -2); emit('BADDI', f, f, 0, 3); emit('BMUL', lin, lin, f); emit('BADD', b, b, lin); give(lin); give(f);
           }
           if (wants[2]) { const k = kNew(); emit('KMULI', k, k0 + 1, 0, 4800); out(2, { c: k }); }
           if (wants[3]) out(3, { a: at }); else give(at);
@@ -2602,7 +2602,7 @@
             break;
           }
           case 'BSVF': {
-            const hz = buf(im & 15), rs = buf((im >> 4) & 15), mode = (im >> 8) & 7, cleanS = (im >> 11) & 1;
+            const hz = buf(im & 15), rs = buf((im >> 4) & 15), mode = (im >> 8) & 7, cleanS = (im >> 11) & 1, ring = (im >> 12) & 1;
             let s0 = Number(K[bi]), s1 = Number(K[bi + 1]);
             const sh = unit(Number(K[bi + 2])), mg = 1 / (sh > 0.5 ? sh : 1 - sh), w = RPI / sr, top = 0.45 * sr, low = 0.0001 * sr;
             for (let i = 0; i < m; ++i) {
@@ -2610,11 +2610,12 @@
               if (!(f === cc[0] && r === cc[1] && sr === cc[2])) {
                 cc[0] = f; cc[1] = r; cc[2] = sr;
                 f = !(f >= low) ? low : f > top ? top : f;
-                const g = tanP(f * w), kk = 2 - 1.9 * unit(r), a1 = 1 / (1 + g * (g + kk));
+                const g = tanP(f * w), kk = ring ? 0.002 + 1.998 * ((1 - unit(r)) * (1 - unit(r))) : 2 - 1.9 * unit(r), a1 = 1 / (1 + g * (g + kk));
                 cc[3] = a1; cc[4] = g * a1; cc[5] = g * cc[4]; cc[6] = kk;
               }
               const x = Number(a[i]), v3 = x - s1, v1 = Number(cc[3]) * s0 + Number(cc[4]) * v3, v2 = s1 + Number(cc[4]) * s0 + Number(cc[5]) * v3;
-              s0 = cleanS ? 2 * v1 - s0 : 2.5 * csatD((2 * v1 - s0) * 0.4); // (clean: the band state not clipped)
+              const y = 2 * v1 - s0, far = Math.abs(y) - 1;
+              s0 = cleanS ? y : ring ? far > 0 ? (y < 0 ? -1 : 1) * (1 + 1.5 * csatD(far / 1.5)) : y : 2.5 * csatD(y * 0.4); // (clean: the band state not clipped; ring: only past 1, or it would eat the ring)
               s1 = 2 * v2 - s1;
               const lp = v2, bp = v1, hp = x - Number(cc[6]) * bp - lp;
               d[i] = mode === 0 ? lp : mode === 1 ? bp : mode === 2 ? hp : mode === 3 ? lp + hp : ((1 - sh) * lp + sh * hp) * mg;

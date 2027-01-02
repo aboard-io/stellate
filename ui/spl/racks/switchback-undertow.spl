@@ -1,0 +1,46 @@
+# UNDERTOW: one oscillator, and a chord hanging under it. Four slopes are fired by its wave, each too slow to hear every cycle: one answers every second,
+# one every third, one every fourth, one every fifth. That is a series the wrong way up, a minor chord falling away from the note. A
+# slow voltage leans on their times, and one by one they slip and lock to another number.
+# @icon studioWest
+# @title Undertow
+# @about A chord that hangs below the note, made by slopes that miss most of what they are told.
+use "switchback"
+
+track.select track=1
+let r = rack("UNDERTOW")
+style(r, "switchback")
+let c = switchback(r)
+let cycle = 1 / 261.6255653
+
+let j = [[c.one, "a", "twoslopes1.a", 1.5], [c.one, "b", "twoslopes1.b", 2.5], [c.two, "a", "twoslopes2.a", 3.5], [c.two, "b", "twoslopes2.b", 4.5]]
+for s in j as k
+  let m = s[0]
+  timed(s[2], cycle * 0.15 * s[3], cycle * 0.85 * s[3])
+  patch(c.pitch.saw, m[f"trig{s[1]}"])
+  patch(m[f"wave{s[1]}"], c.mix[f"in{k + 1}"])
+  # the keys' pitch and the slow lean, together
+  patch(c.proc.out, m[f"time{s[1]}"])
+  set(f"mixer.level{k + 1}", "amt", 0.75 - k * 0.1)
+end
+patch(c.keys.note, c.proc.in1)
+set("noise.drift", "rate", 0.25)
+patch(c.noise.wander, c.proc.in2)
+set("processor.by2", "amt", 0.5)
+set("processor.plus", "v", -0.25)
+set("pitchosc.osc", "hz", 2)
+# through one filter that opens late and shuts slowly
+patch(c.mix.out, c.q1.input)
+set("qfilter1.freq", "hz", 300)
+set("qfilter1.q", "v", 0.55)
+patch(c.long.out, c.q1.freq)
+set("longenvelope.attack", "rise", 0.35)
+set("longenvelope.attack", "fall", 1.2)
+set("longenvelope.sustain", "v", 0.6)
+patch(c.keys.gate, c.long.gate)
+patch(c.q1.low, c.gates.in1)
+patch(c.long.out, c.gates.lin1)
+patch(c.gates.out1, c.phase.input)
+set("phase.rate", "hz", 0.13)
+patch(c.phase.out, r.out)
+play(r, 1500)
+patch.value key="gain" value=-10.90

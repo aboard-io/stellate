@@ -5095,6 +5095,76 @@
    "icon": "T_OSC"
   },
   {
+   "id": "switchback-barker",
+   "name": "BARKER",
+   "path": "spl/racks/switchback-barker.spl",
+   "about": "A folding bass in a chest of ten bands. Strike it harder and it opens its mouth.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "switchback-big-dipper",
+   "name": "BIG DIPPER",
+   "path": "spl/racks/switchback-big-dipper.spl",
+   "about": "A car rolling on a track plays ringing filters: quick in the dips, slow over the tops.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "switchback-crooked-stairs",
+   "name": "CROOKED STAIRS",
+   "path": "spl/racks/switchback-crooked-stairs.spl",
+   "about": "A staircase that climbs by feeding on itself, and a swing that crosses it.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "switchback-ghost-train",
+   "name": "GHOST TRAIN",
+   "path": "spl/racks/switchback-ghost-train.spl",
+   "about": "A drone in the dark, pulled by three slow swings. Hold one low key and wait.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "switchback-one-slope",
+   "name": "ONE SLOPE",
+   "path": "spl/racks/switchback-one-slope.spl",
+   "about": "No oscillator at all: slopes that run so fast they sing, shaped by slopes that do not.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "switchback-palm-reader",
+   "name": "PALM READER",
+   "path": "spl/racks/switchback-palm-reader.spl",
+   "about": "Each key is a stage of four voltages, not a note: sixteen sounds under the hand.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "switchback-penny-arcade",
+   "name": "PENNY ARCADE",
+   "path": "spl/racks/switchback-penny-arcade.spl",
+   "about": "Drums made by knocking on filters, to a rhythm made by dividing one clock three ways.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "switchback-three-blind-mice",
+   "name": "THREE BLIND MICE",
+   "path": "spl/racks/switchback-three-blind-mice.spl",
+   "about": "One line of sixteen notes handed down a row of three voices, each a step behind the last.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "switchback-undertow",
+   "name": "UNDERTOW",
+   "path": "spl/racks/switchback-undertow.spl",
+   "about": "A chord that hangs below the note, made by slopes that miss most of what they are told.",
+   "icon": "studioWest"
+  },
+  {
+   "id": "switchback",
+   "name": "SWITCHBACK",
+   "path": "spl/racks/switchback.spl",
+   "about": "A big cabinet of panels made to be patched into each other, with a car on a track for a sequencer.",
+   "icon": "studioWest"
+  },
+  {
    "id": "tandem-bells",
    "name": "TANDEM BELLS",
    "path": "spl/racks/tandem-bells.spl",

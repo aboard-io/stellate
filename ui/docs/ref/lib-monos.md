@@ -24,6 +24,11 @@ Table: Functions of monos
 | [`tandem`](#tandem) | Makes TANDEM, a synthesizer of two oscillators for two keys. |
 | [`taproot`](#taproot) | Makes TAPROOT, a synthesizer of two oscillators, each with two more under it at its pitch divided by a whole number. |
 | [`triphammer`](#triphammer) | Makes TRIPHAMMER, a synthesizer that is struck. |
+| [`telltale`](#telltale) | One oscillator and a story of up to 32 steps: a held key has it told, a little wrong each time round. |
+| [`story`](#story) | What it tells, as its settings: a word a step, half tones over the key, as acid() has them. |
+| [`patch`](#patch) | A cord between two of them: ONE of them by the name of its output, the OTHER by that of its input. |
+| [`heard`](#heard) | What one of them is heard by, in the middle. |
+| [`trivet`](#trivet) | TRIVET: the three of them in one case, one key held for all. |
 
 ## mono
 
@@ -38,7 +43,7 @@ Table: Parameters of mono
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `r` | map | The rack that `rack` or `eurorack` returned. |
-| `kind` | string | The model: "snapper", "basement", "cricket", "tandem", "taproot" or "triphammer". |
+| `kind` | string | The model: "snapper", "basement", "cricket", "tandem", "taproot", "triphammer" or "telltale". |
 | `title` | string | What it is called in the rack. |
 | `at` | map | The settings to start from, by name, such as `{cutoff: 400}`. The names are in the table, without `i_`. An empty map leaves every knob as it is. |
 | `rides` | list | The knobs that lanes, LFOs and MIDI knobs move, by name, twelve at most. |
@@ -405,6 +410,9 @@ Table: Knobs of taproot
 | ROW2_INTO | `i_row2_into` `v` | 0 to 2 | 0 | 0 to 2 |
 | SCALE | `i_scale` `v` | 0 to 4 | 1 | 0 to 4 |
 | VOLUME | `i_volume` `v` | 0 to 1 | 0.7 | 0 to 100 % |
+| RAIN | `i_rain` `v` | 0 to 1 | 0 | 0 to 100 % |
+| DROP | `i_drop` `v` | 0.03 to 6 | 0.45 | 0.03 to 6 s |
+| SPREAD | `i_spread` `v` | 0 to 1 | 0 | 0 to 100 % |
 
 > **Note:** The first step of every count is 0: `root1: 0` is the oscillator's own pitch and `ring1: 2` is once in three.
 
@@ -486,6 +494,12 @@ Table: Knobs of triphammer
 | DECAY | `i_decay` `v` | 0.01 to 10 | 0.5 | 0.01 to 10 s |
 | VOLUME | `i_volume` `v` | 0 to 1 | 0.7 | 0 to 100 % |
 | KEYS | `i_keys` `v` | 0 to 1 | 0.3 | 0 to 100 % |
+| FORCES | `i_forces` `v` | 0 to 7 | 7 | 0 to 7 |
+| BOUNCE | `i_bounce` `v` | 0 to 1 | 0 | 0 to 100 % |
+| ANVIL | `i_anvil` `v` | 0 to 1 | 0 | 0 to 100 % |
+| SIZE | `i_size` `v` | -36 to 36 | 0 | -36 to 36 st |
+| METAL | `i_metal` `v` | 0 to 1 | 0.2 | 0 to 100 % |
+| RING | `i_ring` `v` | 0.03 to 12 | 0.9 | 0.03 to 12 s |
 
 > **Note:** With `run: 0` the wheel stands, and every key trips the next cam.
 
@@ -501,6 +515,85 @@ song.tracks[2].patterns[0].notes length: was 0, now 1
 ```
 
 See also: [`taproot`](lib-monos.md#taproot), [`acid`](lib-classics.md#acid).
+
+## telltale
+
+```text
+telltale(r, at)
+```
+
+One oscillator and a story of up to 32 steps: a held key has it told, a little wrong each time round.
+
+Table: Parameters of telltale
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `at` |  |  |
+
+## story
+
+```text
+story(text, more)
+```
+
+What it tells, as its settings: a word a step, half tones over the key, as acid() has them. "." is a rest, "0!" a hard one, "0~" one that is held into the next, "0:" one said twice and "0;" three times. MORE is the rest of its settings.
+
+Table: Parameters of story
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `text` |  |  |
+| `more` |  |  |
+
+## patch
+
+```text
+patch(one, out, other, into)
+```
+
+A cord between two of them: ONE of them by the name of its output, the OTHER by that of its input.
+
+Table: Parameters of patch
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `one` |  |  |
+| `out` |  |  |
+| `other` |  |  |
+| `into` |  |  |
+
+## heard
+
+```text
+heard(c, out)
+```
+
+What one of them is heard by, in the middle.
+
+Table: Parameters of heard
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `c` |  |  |
+| `out` |  |  |
+
+## trivet
+
+```text
+trivet(r, told, grown, struck)
+```
+
+TRIVET: the three of them in one case, one key held for all. TOLD, GROWN and STRUCK are their settings. No cord is between them yet: it gives {t, r, h}, TELLTALE, TAPROOT and TRIPHAMMER, for patch().
+
+Table: Parameters of trivet
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `told` |  |  |
+| `grown` |  |  |
+| `struck` |  |  |
 
 ## Related topics
 

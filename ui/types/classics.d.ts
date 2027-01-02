@@ -902,6 +902,11 @@ declare var S88DrumBeats: S88DrumBeatsApi;
 declare var S88ClassicDrums: S88ClassicDrumsApi;
 declare var S88RackLabFace: S88RackLabFaceApi;
 declare var S88RackStudio: S88RackStudioApi | undefined;
+/** the painted shapes of SWITCHBACK's panels (ui/kit/switchback-art.js) */
+interface S88SwitchbackArtApi {
+  html(m: { name?: string }, L: { w: number, h: number, tables: { x: number, gutter: number, cw: number, rows: { y: number, h: number, cells: ({ name?: string, jack?: unknown, knob?: { value: number } } | null | undefined)[] }[] }[], cells: { x: number, y: number, w: number, h: number, part: { name?: string, jack?: unknown, knob?: { value: number } } }[] }, look: Record<string, string>): string;
+}
+declare var S88SwitchbackArt: S88SwitchbackArtApi;
 declare var S88HwControls: S88HwControlsApi;
 declare var S88Cube: S88CubeApi | undefined;
 declare var S88Sextant: S88SextantApi;

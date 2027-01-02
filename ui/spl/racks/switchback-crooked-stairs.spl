@@ -1,0 +1,62 @@
+# CROOKED STAIRS: the stepped half of one panel, fed its own voltage and a bit more, climbs until it can't and falls back to the bottom: a staircase. The
+# smooth half swings on its own beside it, and where the two cross (COUPLER) a second voice is struck, so the off beats come from the
+# shape of the thing and move as RATE is turned.
+# @icon studioWest
+# @title Crooked Stairs
+# @about A staircase that climbs by feeding on itself, and a swing that crosses it.
+use "switchback"
+
+track.select track=1
+let r = rack("CROOKED STAIRS")
+style(r, "switchback")
+let c = switchback(r)
+
+# a clock, and the stair: where it was and a fourth of an octave more, until it is over the top
+timed("twoslopes1.a", 0.06, 0.085)
+patch(c.one.enda, c.one.triga)
+patch(c.one.enda, c.smooth.step)
+patch(c.smooth.stepped, c.proc.in1)
+set("processor.plus", "v", 0.25)
+patch(c.proc.out, c.throw.in1)
+patch(c.smooth.stepped, c.compare.input)
+set("compare.level", "v", 1.3)
+patch(c.compare.over, c.throw.throw)
+patch(c.throw.out, c.smooth.input2)
+# the swing beside it
+patch(c.smooth.cycle, c.smooth.input)
+set("smoothstepped.rate", "v", -1.4)
+patch(c.smooth.stepped, c.near.input)
+# a voice a step
+patch(c.near.out, c.osc1.pitch)
+set("timbreosc1.timbre", "v", 0.08)
+patch(c.smooth.smooth, c.osc1.timbre)
+patch(c.osc1.out, c.gates.in1)
+timed("twoslopes1.b", 0.002, 0.16)
+patch(c.one.enda, c.one.trigb)
+patch(c.one.outb, c.gates.exp1)
+# and one where they cross, an octave down, folded
+patch(c.near.out, c.pitch.pitch)
+set("pitchosc.osc", "hz", 0.5)
+patch(c.pitch.tri, c.mult.turnsin)
+set("multipliers.turnsby", "v", 0.22)
+patch(c.mult.turns, c.gates.in2)
+timed("twoslopes2.a", 0.003, 0.5)
+patch(c.smooth.coupler, c.two.triga)
+patch(c.two.outa, c.gates.exp2)
+# the whole of it while the key is held, through a filter of two edges and a short line
+patch(c.gates.out1, c.mix.in1)
+patch(c.gates.out2, c.mix.in2)
+set("mixer.level2", "amt", 1.5)
+timed("twoslopes2.b", 0.004, 0.5)
+patch(c.keys.gate, c.two.inb)
+patch(c.mix.out, c.edges.input)
+set("slopefilter.freq", "hz", 900)
+set("slopefilter.width", "v", 4.6)
+patch(c.edges.band, c.late.input)
+set("buckets.time", "v", 60)
+set("buckets.back", "v", 0.35)
+patch(c.late.mixed, c.gates.in4)
+patch(c.two.outb, c.gates.lin4)
+patch(c.gates.out4, r.out)
+play(r, 800)
+patch.value key="gain" value=-5.20

@@ -1135,7 +1135,7 @@ song.master value=70
 song.master: was 85, now 70
 ```
 
-See also: [`track.level`](cmd-track.md#track-level), [Mixing](../mixing.md).
+See also: [`track.level`](cmd-track.md#track-level), [`mixing`](lib-switchback-sound.md#mixing).
 
 ## song.meter
 

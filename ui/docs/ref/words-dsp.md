@@ -669,6 +669,7 @@ Table: Parameters of SVF
 | `res` | 0 to 1 | 0.3 | Sets the resonance. |
 | `mode` | 0 to 4 | 0 | Sets the type: 0 low-pass, 1 band-pass, 2 high-pass, 3 notch, and 4 a move from low to high. |
 | `morph` | 0 to 1 | 0.5 | Sets the place between low-pass and high-pass in mode 4. |
+| `ring` | 0 to 1 | 0 |  |
 
 See also: [`LADDER`](words-dsp.md#ladder), [`LOWPASS`](words-dsp.md#lowpass).
 
@@ -831,6 +832,41 @@ Table: Parameters of FUNC
 | `shape` | -1 to 1 | 0 | Bends the curve, from slow at first at -1 to quick at first at 1. |
 
 See also: [`GATE`](words-dsp.md#gate), [`LFO`](words-dsp.md#lfo), [`LPG`](words-dsp.md#lpg).
+
+## SLOPE
+
+A slope. it follows in, no faster than 1 in rise seconds up and fall seconds down: a lag. each time trig rises over a half it goes to 1 and back, and hears no other trig until it is back: an envelope, and a divider. end is 1 while it rests where in is: into its own trig, an lfo or an oscillator in tune. up and down: octaves faster.
+
+Inputs: `in`, `trig`, `up`, `down`. Outputs: `out`, `end`.
+
+Table: Parameters of SLOPE
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| `rise` | 0.00001 to 60 | 0.05 |  |
+| `fall` | 0.00001 to 60 | 0.3 |  |
+
+## RIDE
+
+A car let go on a track of eight posts. gravity does the rest: fast in the valleys, slow over the tops. a chain pulls it from the last post back to the first, posts a second. too slow for a hill, it rocks in the valley. push drives it, brake (0 to 1) slows it, start puts it on the first post. height: how high it is. down: 1 while it goes downhill, so it rises at every top. speed: posts a second over 10. at: the post it is past, into row, gates or stage.
+
+Inputs: `push`, `brake`, `start`. Outputs: `height`, `down`, `speed`, `at`.
+
+Table: Parameters of RIDE
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| `gravity` | 0 to 16 | 1 |  |
+| `drag` | 0 to 10 | 0.1 |  |
+| `chain` | 0 to 50 | 1 |  |
+| `h1` | 0 to 1 | 1 |  |
+| `h2` | 0 to 1 | 0.8571428571428571 |  |
+| `h3` | 0 to 1 | 0.7142857142857143 |  |
+| `h4` | 0 to 1 | 0.5714285714285714 |  |
+| `h5` | 0 to 1 | 0.42857142857142855 |  |
+| `h6` | 0 to 1 | 0.2857142857142857 |  |
+| `h7` | 0 to 1 | 0.14285714285714285 |  |
+| `h8` | 0 to 1 | 0 |  |
 
 ## SH
 
@@ -1053,6 +1089,12 @@ Gives how hard the key was struck, from 0 to 1.
 Outputs: `v`.
 
 See also: [`GATE`](words-dsp.md#gate), [`GAIN`](words-dsp.md#gain).
+
+## NOTE
+
+The key's pitch, in octaves above middle c: into a slope's up and down, an oscillator the keyboard plays.
+
+Outputs: `v`.
 
 ## HERTZ
 

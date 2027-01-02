@@ -11,6 +11,7 @@ Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
+| [`design.genre.action`](#design-genre-action) | Run a voice or insert command on this take and remember it by player for the next take. |
 | [`design.genre.bars`](#design-genre-bars) | Sets how many bars the chords of a section take before they repeat. |
 | [`design.genre.beat.add`](#design-genre-beat-add) | Adds a bar of drums to the genre. |
 | [`design.genre.beat.hit`](#design-genre-beat-hit) | Sets one step of a bar of drums. |
@@ -31,6 +32,7 @@ Table: Commands on this page
 | [`design.genre.drum`](#design-genre-drum) | Changes one step of the drums in turn: a rest becomes a hit, a hit an accent, and an accent a rest. |
 | [`design.genre.drums`](#design-genre-drums) | Sets the whole bar of drums as text. |
 | [`design.genre.each`](#design-genre-each) | Sets how often the band makes a new choice between a theme and its variations. |
+| [`design.genre.event`](#design-genre-event) | Edit, add or remove a note in one played bar. Clear the bar or reset it to the generator. Positions start at zero. |
 | [`design.genre.feel`](#design-genre-feel) | Sets the swing that the whole band plays. |
 | [`design.genre.field`](#design-genre-field) | Sets any field that a genre's script can have, by its path. |
 | [`design.genre.flag`](#design-genre-flag) | Switches a habit of the band on or off. |
@@ -41,6 +43,7 @@ Table: Commands on this page
 | [`design.genre.hit`](#design-genre-hit) | Sets one step of the drums or of one of their variations. |
 | [`design.genre.idiom`](#design-genre-idiom) | Takes the habits of the drummer, the singer, the form and the mix from a genre that comes with STELLATE. |
 | [`design.genre.kin`](#design-genre-kin) | Names the genres that are closest to this one. |
+| [`design.genre.lab`](#design-genre-lab) | Select a player and a lab. The first edit installs it on that player in every take. |
 | [`design.genre.lane`](#design-genre-lane) | Sets the bar of one drum as text and leaves the other drums alone. |
 | [`design.genre.length`](#design-genre-length) | Changes a theme from one bar to two, or back to one. |
 | [`design.genre.lift`](#design-genre-lift) | Sets whether the song moves to a higher key at its peak. |
@@ -110,7 +113,9 @@ Table: Commands on this page
 | [`design.genre.tags`](#design-genre-tags) | Sets words by which the genre can be found. |
 | [`design.genre.take`](#design-genre-take) | Copies a pattern of the library into the genre, as its drums or as a theme. |
 | [`design.genre.tendency`](#design-genre-tendency) | Moves the band toward the sounds and habits that one group of genres in the library has in common. |
+| [`design.genre.tile`](#design-genre-tile) | Edit the ordered transformation tiles that play the lead patterns of every new take. |
 | [`design.genre.tradition`](#design-genre-tradition) | Groups the genre with related music in the list of genres. |
+| [`design.genre.transition`](#design-genre-transition) | The final bar of this section, even when it was split into several patterns. |
 | [`design.genre.tune.add`](#design-genre-tune-add) | Adds a theme for the bass, the keys or the lead. |
 | [`design.genre.tune.cell`](#design-genre-tune-cell) | Sets one step of a theme. |
 | [`design.genre.tune.length`](#design-genre-tune-length) | Changes a theme from one bar to two, or back to one. |
@@ -132,6 +137,28 @@ Table: Commands on this page
 | [`design.genre.wander`](#design-genre-wander) | Makes a set list of six genres that starts near this one. |
 | [`design.genre.year`](#design-genre-year) | Writes down the year in which the genre began. |
 | [`design.genre.zoom`](#design-genre-zoom) | Draws the steps of the open theme one size larger or smaller. |
+
+## design.genre.action
+
+```text
+design.genre.action seat=TEXT command=TEXT [lab=TEXT] [k=WHOLE] [value=ANY] [args=MAP] [axis=TEXT]
+```
+
+Run a voice or insert command on this take and remember it by player for the next take.
+
+Table: Arguments of design.genre.action
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `seat` | string | Yes |  |  |  |
+| `command` | string | Yes |  |  |  |
+| `lab` | string | No |  |  |  |
+| `k` | whole number | No |  |  |  |
+| `value` | any value | No |  |  | The value to set. |
+| `args` | map | No |  |  |  |
+| `axis` | string | No |  |  |  |
+
+See also: [`design.genre.bars`](cmd-design-genre.md#design-genre-bars), [`design.genre.beat.add`](cmd-design-genre.md#design-genre-beat-add).
 
 ## design.genre.bars
 
@@ -622,6 +649,35 @@ The song does not change.
 
 See also: [`design.genre.vary`](cmd-design-genre.md#design-genre-vary), [`design.genre.var.w`](cmd-design-genre.md#design-genre-var-w).
 
+## design.genre.event
+
+```text
+design.genre.event source=WHOLE [section=WHOLE] repeat=WHOLE seat=TEXT bar=WHOLE operator=TEXT [pitch=WHOLE] [step=WHOLE] [length=NUMBER] [variation=WHOLE] [progression=WHOLE] [a=WHOLE] [g=WHOLE] [width=TEXT]
+```
+
+Edit, add or remove a note in one played bar. Clear the bar or reset it to the generator. Positions start at zero.
+
+Table: Arguments of design.genre.event
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `source` | whole number | Yes |  |  |  |
+| `section` | whole number | No |  |  | The section of the form, counted from 0. |
+| `repeat` | whole number | Yes |  |  |  |
+| `seat` | string | Yes |  |  |  |
+| `bar` | whole number | Yes |  |  | The bar, from 0. |
+| `operator` | string | Yes |  |  |  |
+| `pitch` | whole number | No |  |  |  |
+| `step` | whole number | No |  |  | The step, counted from 0 at the start of the bar. |
+| `length` | number | No |  |  |  |
+| `variation` | whole number | No |  |  | 0 for the theme itself, 1 for its first variation, 2 for its second, and so on. |
+| `progression` | whole number | No |  |  | The chord progression, counted from 0. The first three are for the verse, the chorus and the bridge. |
+| `a` | whole number | No |  |  |  |
+| `g` | whole number | No |  |  |  |
+| `width` | string | No |  |  |  |
+
+See also: [`design.genre.drums`](cmd-design-genre.md#design-genre-drums), [`design.genre.each`](cmd-design-genre.md#design-genre-each), [`design.genre.feel`](cmd-design-genre.md#design-genre-feel), [`design.genre.field`](cmd-design-genre.md#design-genre-field).
+
 ## design.genre.feel
 
 ```text
@@ -870,6 +926,23 @@ design.genre.kin value="HOUSE, DISCO"
 The song does not change.
 
 See also: [`design.genre.map`](cmd-design-genre.md#design-genre-map), [`design.genre.tradition`](cmd-design-genre.md#design-genre-tradition).
+
+## design.genre.lab
+
+```text
+design.genre.lab seat=TEXT lab=TEXT
+```
+
+Select a player and a lab. The first edit installs it on that player in every take.
+
+Table: Arguments of design.genre.lab
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `seat` | string | Yes |  |  |  |
+| `lab` | string | Yes |  |  |  |
+
+See also: [`design.genre.idiom`](cmd-design-genre.md#design-genre-idiom), [`design.genre.kin`](cmd-design-genre.md#design-genre-kin), [`design.genre.lane`](cmd-design-genre.md#design-genre-lane), [`design.genre.length`](cmd-design-genre.md#design-genre-length).
 
 ## design.genre.lane
 
@@ -2595,6 +2668,24 @@ The song does not change.
 
 See also: [`design.genre.pull`](cmd-design-genre.md#design-genre-pull), [`design.genre.dial`](cmd-design-genre.md#design-genre-dial).
 
+## design.genre.tile
+
+```text
+design.genre.tile section=WHOLE field=TEXT value=ANY
+```
+
+Edit the ordered transformation tiles that play the lead patterns of every new take.
+
+Table: Arguments of design.genre.tile
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `section` | whole number | Yes |  |  | The section of the form, counted from 0. |
+| `field` | string | Yes |  |  |  |
+| `value` | any value | Yes |  |  | The value to set. |
+
+See also: [`design.genre.take`](cmd-design-genre.md#design-genre-take), [`design.genre.tendency`](cmd-design-genre.md#design-genre-tendency), [`design.genre.tradition`](cmd-design-genre.md#design-genre-tradition), [`design.genre.transition`](cmd-design-genre.md#design-genre-transition).
+
 ## design.genre.tradition
 
 ```text
@@ -2617,6 +2708,24 @@ design.genre.tradition value="JAZZ"
 The song does not change.
 
 See also: [`design.genre.name`](cmd-design-genre.md#design-genre-name), [`design.genre.kin`](cmd-design-genre.md#design-genre-kin), [`design.genre.tags`](cmd-design-genre.md#design-genre-tags).
+
+## design.genre.transition
+
+```text
+design.genre.transition section=WHOLE field=TEXT value=ANY
+```
+
+The final bar of this section, even when it was split into several patterns.
+
+Table: Arguments of design.genre.transition
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `section` | whole number | Yes |  |  | The section of the form, counted from 0. |
+| `field` | string | Yes |  |  |  |
+| `value` | any value | Yes |  |  | The value to set. |
+
+See also: [`design.genre.tile`](cmd-design-genre.md#design-genre-tile), [`design.genre.tradition`](cmd-design-genre.md#design-genre-tradition), [`design.genre.tune.add`](cmd-design-genre.md#design-genre-tune-add), [`design.genre.tune.cell`](cmd-design-genre.md#design-genre-tune-cell).
 
 ## design.genre.tune.add
 

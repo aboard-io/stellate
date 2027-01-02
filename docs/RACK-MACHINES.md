@@ -127,12 +127,20 @@ test of it is this list, each a patch in the book:
 ### What the engine needs
 
 The function generator of today (`FUNC`) cannot do this. It starts again while it is still falling, so it divides nothing; it follows no
-signal; its times are read once a chunk, so it cannot be an oscillator in tune; and it does not say when it is over. So there is one new
-instruction, **SLOPE**: a value that goes toward its input no faster than RISE and FALL, times that are signals, a trigger that is
+signal; its times are read once a chunk, so it cannot be an oscillator in tune; and it does not say when it is over. So there is a new
+instruction, **SLOPE** (`BSLOPE`): a value that goes toward its input no faster than RISE and FALL, times that are signals, a trigger that is
 deaf while it rises or falls, and an END. All the patches above are then one block and cords. A cord back to where it came from is
 one sample late already (`RACKS.md`, Feedback), and at 1 kHz that is a fiftieth of the cycle, so the block takes it off its own time.
 
-It is a block of the library, so every other cabinet and every voice design may use it.
+Three smaller things came with it:
+
+- **RIDE** (`BRIDE`), the car on its track.
+- **NOTE**, the key's pitch as a voltage, in octaves above middle C.
+- A ring for the state-variable filter (`SVF`, RING 1). Its resonance stopped at a Q of 10, so a knock on it was a pop of a few
+  milliseconds. It now goes to 500, and its soft clip leaves what is under 1 alone, or it would eat the ring.
+
+All are blocks of the library, so every other cabinet and every voice design may use them. The core and the engine agree to the bit
+(`tests/rack-modules.test.mjs`).
 
 ### The modules
 
@@ -160,7 +168,7 @@ it. *Out*: not made.
 | Frequency Shifter | shared | the west-coast cabinet's |
 | Reverb | shared | the SPRING insert, as the other cabinets |
 | Quad VCA, Dual VCA, Gate | new | FOUR GATES, each with a linear and an exponential way in |
-| Equal Power Panner | new | PAN: one in, four corners, or a crossfade backwards |
+| Equal Power Panner | new | PAN: one in, four corners |
 | Audio mixers, Dual Processor, Active Processor | new | MIX and PROCESSOR: sums, scales, turns over and fades between |
 | Touch Keyboard Sequencer | new | TOUCH: 16 stages and 4 rows; the keys of the track pick the stage when its clock is still |
 | Programmer, 4 to 8 step sequencers, Sequencer pulse | part | TOUCH with its COUNT turned down |
@@ -169,7 +177,7 @@ it. *Out*: not made.
 | Peak & Trough | new | PEAK TROUGH |
 | Analog Shift Register | new | HAND DOWN: a voltage passed along three places |
 | Triple Bidirectional Router | part | SWITCHES, two, and one way only: a cord here has a direction |
-| Quantizer | shared | the Eurorack's |
+| Quantizer | new | NEAREST NOTE: the song's own scale, or one of its chords |
 | Pitch & Envelope Follower; preamp | shared | the west-coast detector, and CHASE for pitch |
 | Send & Return, Balanced Output, MIDI CV, N-voice controller, Multiple | out | a track's inputs, outputs and keys do these, and a jack takes many cords |
 | (none) | new | **THE RIDE**, below |
@@ -178,8 +186,18 @@ it. *Out*: not made.
 gives jacks or the equalizer's frequencies. Those, and how the patches go, are from general knowledge and were not checked against
 a manual.
 
+**The look.** Each panel has one large flat shape on it, and the shape is a picture of what the panel does: a slope is a hill, the gates
+are arches, the divider is squares in squares. Its color says what the panel moves: pitch yellow, tone coral, time green, level blue, and
+pink for what moves nothing but other voltages. THE RIDE's shape is its own track and goes up and down with its sliders
+(`ui/kit/switchback-art.js`). A square round a jack is a pulse and a circle a voltage or a sound, and an output is printed solid.
+
+**The patches.** SWITCHBACK, ONE SLOPE (no oscillator in it), UNDERTOW (slopes as dividers, a chord under the note), BIG DIPPER (the
+ride plays ringing filters), CROOKED STAIRS (the staircase and the coupler), THREE BLIND MICE (a canon), PENNY ARCADE (drums from knocked
+filters, a rhythm from division), BARKER (a folded bass in ten bands), PALM READER (a key is a stage, not a note), GHOST TRAIN (a drone).
+
 **THE RIDE** has no original. Eight posts of a height each are a track, and a car runs on it under gravity. It gives its HEIGHT, its SPEED and
-a pulse at each CREST. A cord can lift it, brake it or shake it. Too little push and it rocks in a valley until it rests. It is a
+a pulse at each POST, and FALLS is up while it goes down. A cord can push it, brake it or send it back to the start. The last stretch
+has a chain that pulls it up to the top. Too little push and it rocks in a valley until it rests. It is a
 sequencer whose timing comes from the notes themselves, which no other module here is.
 
 ## What it costs
@@ -193,7 +211,7 @@ Estimates, from the nearest thing there is. To be replaced by measurements.
 | TAPROOT with RAIN up | four small filters more: half as much again | none |
 | MILK CRATE | eight sample voices, less than a modelled kit | 0.5 MB a crate |
 | FEVER | 12 voices, 9 saws, two oscillators: the dear one. To be under 12 % of a core with everything on | tables, 1 MB |
-| SWITCHBACK | a voice may have 48 oscillators, 32 filters and 512 instructions. A patch of ten panels must keep under half | none |
+| SWITCHBACK | measured: a voice may have 512 instructions, and the ten patches have 94 to 294. What is not cabled costs nothing | none |
 
 ## The order
 

@@ -453,7 +453,7 @@ Table: Controls of TRACK/MIX
 | **SEND P** | 0 to 100 |  | Moves **SEND P**. |
 | **DEPTH** | 0 to 100 | **STAGE** operator | Moves **DEPTH**. |
 
-See also: [`mod.wire`](cmd-modulation.md#mod-wire), [`lane.add`](cmd-automation.md#lane-add), [Mixing](../mixing.md).
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [`lane.add`](cmd-automation.md#lane-add), [`mixing`](lib-switchback-sound.md#mixing).
 
 ## INSERTS
 
@@ -1472,7 +1472,7 @@ Table: Controls of EFFECTS
 | **BUS P DEPTH** | 0 to 100 | **STAGE** operator | Moves **BUS P DEPTH**. |
 | **STAGE LEVEL** | 0 to 100 | **STAGE** operator | Moves **STAGE LEVEL**. |
 
-See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Insert effects](ref-inserts.md), [Mixing](../mixing.md).
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Insert effects](ref-inserts.md), [`mixing`](lib-switchback-sound.md#mixing).
 
 ## RACK
 

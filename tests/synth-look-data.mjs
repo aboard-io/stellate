@@ -9,7 +9,7 @@ export async function patches(id) {
   if (!b.ok) throw Error('SPL ' + b.line + ' ' + b.error);
   return b.built;
 }
-for (const name of ['lettering', 'parts', 'keybed', 'rack-faces', 'rack-dress', 'hundred-panel', 'rack-panel',
+for (const name of ['lettering', 'parts', 'keybed', 'rack-faces', 'switchback-art', 'rack-dress', 'hundred-panel', 'rack-panel',
   'classic-line', 'classic-panel', 'classic-drums', 'drum-beats', 'drum-bench', 'reach', 'display', 'scene', 'classic-hands', 'classic-lay', 'classics/pictured'])
   need('../ui/kit/' + name + '.js');
 for (const name of readdirSync(new URL('../ui/kit/classics/', import.meta.url))) need('../ui/kit/classics/' + name);

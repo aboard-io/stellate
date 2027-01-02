@@ -34,7 +34,7 @@ const GROUPS = {
   mono3: ['mono3-dsp.js', 'mono3.js'],
   synthbook: ['kit/sketch-scene.js', 'synthbook/leaf.js', 'synthbook/page.js', 'synthbook.js'],
   light: ['kit/display.js', 'kit/display-boards.js'], // (light on displays: docs/DISPLAYS.md)
-  rack: ['kit/rack-signals.js', 'kit/rack-looks.js', 'kit/lamp-places.js', 'kit/rack-faces.js', 'kit/rack-dress.js', 'kit/hundred-panel.js', 'kit/rack-adapters.js', 'kit/keep.js', 'kit/classic-line.js', 'kit/classic-pegs.js',
+  rack: ['kit/rack-signals.js', 'kit/rack-looks.js', 'kit/lamp-places.js', 'kit/rack-faces.js', 'kit/switchback-art.js', 'kit/rack-dress.js', 'kit/hundred-panel.js', 'kit/rack-adapters.js', 'kit/keep.js', 'kit/classic-line.js', 'kit/classic-pegs.js',
     'kit/classic-panel.js', 'kit/rack-lab-face.js', 'kit/classic-drums.js', 'kit/drum-bench.js', 'kit/reach.js', 'kit/scene.js', 'kit/classic-hands.js', 'kit/classic-lay.js', 'kit/classics/pictured.js',
     ...['silverfish', 'snapper', 'basement', 'cricket', 'tandem', 'taproot', 'triphammer', 'telltale', 'boom', 'club', 'mayfly', 'sideboard', 'jacquard', 'glass', 'cascade', 'crate', 'walnut', 'quintet', 'fieldcase', 'chandelier', 'promenade', 'turnstile',
       'vespers', 'fever', 'orrery', 'wavecube', 'bellwether', 'roundelay', 'brigade', 'spindrift'].map(n => `kit/classics/${n}.js`),

@@ -90,7 +90,7 @@ const lookParse = spec => {
   /** @type {Record<string, string>} */ const o = {};
   for (const [k, v] of namedPairs(spec)) {
     if (!LOOK_KEYS.includes(k) || !v) continue;
-    if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(v) || /^[a-z]{1,8}$/.test(v)) o[k] = v.toLowerCase();
+    if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(v) || /^[a-z]{1,12}$/.test(v)) o[k] = v.toLowerCase();
   }
   return o;
 };
@@ -99,6 +99,7 @@ const lookParse = spec => {
 const LOOK_BASE = {
   cabinet: { name: 'BLACK', style: 'cabinet', metal: 'satin', plate: '#17181b', ink: '#f1f1ea', rail: '#0c0c0d', case: '#5e3b24', skirt: '#17181b', cap: '#f1f1ee' },
   east: { name: 'BLACK', style: 'east', metal: 'wrinkle', plate: '#24272b', ink: '#f0e8d2', rail: '#0c0c0d', case: '#2a2c31', skirt: '#17181b', cap: '#e8dcc0' },
+  switchback: { name: 'CREAM', style: 'switchback', metal: 'paint', plate: '#f4ebd3', ink: '#1c2347', rail: '#15110f', case: '#b8342a', skirt: '#1c2347', cap: '#c8382c', pitch: '#f3bd45', timbre: '#f08d70', time: '#86cbb6', level: '#93c4e6', cv: '#f2b5c2' },
   west: { name: 'ALUMINIUM', style: 'west', metal: 'brushed', plate: '#dcdee1', ink: '#17489c', rail: '#0c0c0d', case: '#9a673c', skirt: '#17181b', cap: '#f1f1ee' },
 };
 /** the look a rack wears for a module's STYLE: the one picked (g.look) if it is of that style, else the style's first
@@ -149,6 +150,7 @@ const dial = (k, type, moduleName = '') => {
   if (/AMT$|^ENV MOD$|^ACCENT$|^(ENV|MOD)$/.test(n) && type !== 'VCO') return as({ max: 48, step: 0.1 });
   if (n === 'WIDTH') return pct({ min: 2, max: 98 });
   if (n === 'DRIFT') return as({ max: 20, step: 0.1, unit: 'ct' });
+  if (type === 'SLOPE' && (k.param === 'rise' || k.param === 'fall')) return as({ kind: 'slider', min: 0.1, max: 60000, step: 0.01, scale: 1000, curve: 'log', unit: 'ms' });
   if (type === 'FUNC' && (k.param === 'rise' || k.param === 'fall') || type === 'SLEW') return secs(1000);
   if (/^(ATTACK|DECAY|RELEASE|RISE|FALL( \w+)?|SLEW|LAG|RESPONSE)$/.test(n) && type !== 'MIX') return secs(1);
   if (/^E SUS$|^SUSTAIN$/.test(n)) return pct({ kind: 'slider' });
@@ -179,7 +181,7 @@ const add = (g, NTs, a) => {
   const n = Object.assign({ id, type: a.type, x: a.x != null ? a.x : 200 + (g.nodes.length % 5) * 20, y: a.y != null ? a.y : 60 + (g.nodes.length % 7) * 30, p: {} }, a.type === 'EXPR' ? { f: 'A' } : {});
   const amod = a.mod, aface = a.face, arow = Number(a.row) | 0;
   if (amod) n.mod = String(amod).toUpperCase().slice(0, 16);
-  if (aface && /^[a-z]{0,8}(:[a-z]{1,8})?$/.test(String(aface))) n.face = String(aface);
+  if (aface && /^[a-z]{0,12}(:[a-z]{1,8})?$/.test(String(aface))) n.face = String(aface);
   if (arow > 0) n.row = Math.min(32, arow); // (the cabinet's row its module is on, after the first: racks.spl's row)
   if (!T) throw new TypeError('Unknown node');
   {
@@ -575,9 +577,9 @@ const run = async (src, o) => {
 const addModule = async (g, def, row, lib) => {
   const fxApi = FX();
   if (def.heavy && fxApi && fxApi.heavy(g) >= fxApi.MOST) return { ok: false, error: fxApi.FULL + '.' }; // (os/core/rack-fx.js)
-  const have = new Set(g.nodes.map(n => n.mod)), base = def.title.replace(/^(CABINET|MATRIX|EURO|WEST(?= \d{3} ))\s+/, '').slice(0, 16); let name = base;
+  const have = new Set(g.nodes.map(n => n.mod)), base = def.title.replace(/^(CABINET|MATRIX|EURO|SWITCHBACK|WEST(?= \d{3} ))\s+/, '').slice(0, 16); let name = base;
   for (let k = 2; have.has(name); ++k) name = base.slice(0, 16 - String(k).length - 1) + ' ' + k;
-  const g2 = clone(g), style = (/^(west|cabinet)/.exec(def.lib) || ['east'])[0], want = '[' + (def.args || []).join(', ') + ']';
+  const g2 = clone(g), style = (/^(west|cabinet|switchback)/.exec(def.lib) || ['east'])[0], want = '[' + (def.args || []).join(', ') + ']';
   const r = await run('use ' + JSON.stringify(def.lib) + '\nlet r = {name: "", x: 200, row: ' + (row | 0) + ', style: ' + JSON.stringify(style) + ', role: "", keys: "in", out: "out"}\nlet a = ' + want + '\n' +
     def.fn + '(r, ' + JSON.stringify(name) + (def.args || []).map((_, i) => ', a[' + i + ']').join('') + ')\n', { lib: q => (def.src && q === def.lib ? def.src : lib(q)), graph: g2 });
   const first = r.built[0];

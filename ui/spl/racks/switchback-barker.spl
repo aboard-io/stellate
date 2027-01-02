@@ -1,0 +1,34 @@
+# BARKER: a bass that shouts. A wave is turned over on itself by an envelope, then put in a body of ten bands with four of them lifted, a big wooden chest and
+# a tin mouth. Struck harder it folds further. Play it low.
+# @icon studioWest
+# @title Barker
+# @about A folding bass in a chest of ten bands. Strike it harder and it opens its mouth.
+use "switchback"
+
+track.select track=1
+let r = rack("BARKER")
+style(r, "switchback")
+let c = switchback(r)
+
+set("pitchosc.osc", "hz", 1)
+patch(c.pitch.tri, c.mult.turnsin)
+set("multipliers.turnsby", "v", 0.05)
+timed("twoslopes1.a", 0.008, 0.34)
+patch(c.keys.strike, c.one.triga)
+patch(c.one.outa, c.gates.in4)
+patch(c.keys.hard, c.gates.lin4)
+patch(c.gates.out4, c.mult.turnscv)
+patch(c.pitch.sine, c.mult.squeezein)
+set("multipliers.squeezeby", "v", 0.25)
+patch(c.mult.turns, c.proc.a)
+patch(c.mult.squeeze, c.proc.b)
+set("processor.fade", "v", 0.35)
+patch(c.proc.faded, c.bands.input)
+bands("tenbands", [0.8, 1.6, 1.7, 0.9, 0.5, 1.7, 1.2, 0.5, 0.25, 0.1])
+timed("twoslopes1.b", 0.004, 0.22)
+patch(c.keys.gate, c.one.inb)
+patch(c.bands.out, c.gates.in1)
+patch(c.one.outb, c.gates.exp1)
+patch(c.gates.out1, r.out)
+play(r, 300)
+patch.value key="gain" value=4.80

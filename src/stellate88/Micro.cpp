@@ -536,6 +536,10 @@ inline double rideStep(double push, double brake, double go, const double* h, do
 // ---- the second batch's maths (doubles, + - x / floor and sqrt: the core's the same bits)
 double csatD(double x) { x = x > 1.5 ? 1.5 : x < -1.5 ? -1.5 : x; return x * (1 - x * x * (4.0 / 27)); } // (the filter library's csat)
 double unit(double x) { return !(x >= 0) ? 0 : x > 1 ? 1 : x; }
+/** BSVF's damping at a resonance of 0..1: down to a Q of 10; RING, to 500, where a knock on it is a bell */
+double svfDamp(double r, bool ring) { const double u = unit(r), o = 1 - u; return ring ? 0.002 + 1.998 * (o * o) : 2 - 1.9 * u; }
+/** and its band state, ringing: as it is up to 1, held softly past it (clipped all the way down, the ring would be eaten) */
+double svfHold(double y) { const double far = std::fabs(y) - 1; return far > 0 ? (y < 0 ? -1.0 : 1.0) * (1 + 1.5 * csatD(far / 1.5)) : y; }
 // 2x oversampling's half-band: two paths of three first-order all-passes (in z^2), 95 dB down past 0.29 of the high
 // rate, flat to 0.21 (at 48 kHz: flat to 20 kHz, the images above 28 kHz gone). Path 0 the even coefficients
 constexpr double HB[6] = { 0.04536216434896102, 0.16808748123450207, 0.33714968797907374, 0.5223778543083537, 0.7080641363635384, 0.8974455911727738 };
@@ -2409,7 +2413,7 @@ void Machine::execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, dou
             const double* hz = xi.x[0];
             const double* rs = xi.x[1];
             const int mode = (int(im) >> 8) & 7;
-            const bool clean_ = (int(im) >> 11) & 1;
+            const bool clean_ = (int(im) >> 11) & 1, ring = (int(im) >> 12) & 1;
             double* k = xi.k;
             double s0 = k[0], s1 = k[1];
             const double sh = unit(k[2]), mg = 1 / (sh > 0.5 ? sh : 1 - sh), w = RPI / sr, top = 0.45 * sr, low = 0.0001 * sr;
@@ -2419,11 +2423,11 @@ void Machine::execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, dou
                 if (!(f == c[0] && r == c[1] && sr == c[2])) {
                     c[0] = f; c[1] = r; c[2] = sr;
                     f = !(f >= low) ? low : f > top ? top : f;
-                    const double g = tanP(f * w), kk = 2 - 1.9 * unit(r), a1 = 1 / (1 + g * (g + kk));
+                    const double g = tanP(f * w), kk = svfDamp(r, ring), a1 = 1 / (1 + g * (g + kk));
                     c[3] = a1; c[4] = g * a1; c[5] = g * c[4]; c[6] = kk;
                 }
                 const double x = a[i], v3 = x - s1, v1 = c[3] * s0 + c[4] * v3, v2 = s1 + c[4] * s0 + c[5] * v3;
-                s0 = clean_ ? 2 * v1 - s0 : 2.5 * csatD((2 * v1 - s0) * 0.4); // (the band integrator's soft clip; clean: none)
+                s0 = clean_ ? 2 * v1 - s0 : ring ? svfHold(2 * v1 - s0) : 2.5 * csatD((2 * v1 - s0) * 0.4); // (the band integrator's soft clip; clean: none)
                 s1 = 2 * v2 - s1;
                 const double lp = v2, bp = v1, hp = x - c[6] * bp - lp;
                 d[i] = mode == 0 ? lp : mode == 1 ? bp : mode == 2 ? hp : mode == 3 ? lp + hp : ((1 - sh) * lp + sh * hp) * mg;
@@ -4166,18 +4170,18 @@ void MachineQuad::runLaneOp(const DecQ& xi, const Ins& in, int m, int v, double 
     }
     case BSVF: {
         const int q = int(im), mode = (q >> 8) & 7;
-        const bool cl = (q >> 11) & 1;
+        const bool cl = (q >> 11) & 1, ring = (q >> 12) & 1;
         double s0 = K[in.b][v], s1 = K[in.b + 1][v];
         const double sh = unit(K[in.b + 2][v]), mg = 1 / (sh > 0.5 ? sh : 1 - sh), w = RPI / sr, top = 0.45 * sr, low = 0.0001 * sr;
         double f = B[q & 15][0][v], r = B[(q >> 4) & 15][0][v];
         if (!(f == c[0] && r == c[1] && sr == c[2])) {
             c[0] = f; c[1] = r; c[2] = sr;
             f = !(f >= low) ? low : f > top ? top : f;
-            const double g = tanP(f * w), kk = 2 - 1.9 * unit(r), a1 = 1 / (1 + g * (g + kk));
+            const double g = tanP(f * w), kk = svfDamp(r, ring), a1 = 1 / (1 + g * (g + kk));
             c[3] = a1; c[4] = g * a1; c[5] = g * c[4]; c[6] = kk;
         }
         const double x = B[in.a][0][v], v3 = x - s1, v1 = c[3] * s0 + c[4] * v3, v2 = s1 + c[4] * s0 + c[5] * v3;
-        s0 = cl ? 2 * v1 - s0 : 2.5 * csatD((2 * v1 - s0) * 0.4);
+        s0 = cl ? 2 * v1 - s0 : ring ? svfHold(2 * v1 - s0) : 2.5 * csatD((2 * v1 - s0) * 0.4);
         s1 = 2 * v2 - s1;
         const double lp = v2, bp = v1, hp = x - c[6] * bp - lp;
         B[in.d][0][v] = mode == 0 ? lp : mode == 1 ? bp : mode == 2 ? hp : mode == 3 ? lp + hp : ((1 - sh) * lp + sh * hp) * mg;

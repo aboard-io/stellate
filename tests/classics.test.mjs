@@ -10,11 +10,11 @@ const kits = JSON.parse(readFileSync(new URL('../ui/presets/kits.json', import.m
 const put = k => assert.ok(Doc.dispatch([window.S88Ops.replaceSound(['tracks', T, 'kit'], k.kit.map(p => M.patch(p)))], { label: 'KIT' })), tr = () => M.song.tracks[T];
 
 for (const id of Object.keys(D.defs)) test(id, () => {
-  const def = D.defs[id]; put({ kit: def.voices.map(([name, , wave]) => { const p = JSON.parse(JSON.stringify(M.patch({ name }))); p.ops[0].type = 'DRUM'; p.ops[0].wave = wave; return p; }) }); assert.equal(D.of(tr()).id, id);
+  const def = D.defs[id]; put(def.sampler ? kits.find((/** @type {{ kit: unknown }} */ k) => D.of({ mode: 3, kit: k.kit })?.id === id) : { kit: def.voices.map(([name, , wave]) => { const p = JSON.parse(JSON.stringify(M.patch({ name }))); p.ops[0].type = 'DRUM'; p.ops[0].wave = wave; return p; }) }); assert.equal(D.of(tr()).id, id);
   const all = D.params(tr()); assert.equal(new Set(all.map(p => p.key)).size, all.length);
   for (const p of all) {
     if (p.dst) assert.ok(M.destOf(p.dst), p.key + ': ' + p.dst);
-    for (const v of [p.min, (p.min + p.max) / 2, p.max]) { const r = Hosts.setOps(M.song, T, p.key, v); assert.equal(r.ops.length, p.key === 'TIME.FLAM' ? 0 : p.module === 'ACCENT' ? tr().kit.length : 1); assert.ok(!r.ops.length || Doc.dispatch(r.ops, { label: p.key })); // (no flam in the pattern yet: only what the next will have)
+    for (const v of [p.min, (p.min + p.max) / 2, p.max]) { const r = Hosts.setOps(M.song, T, p.key, v); assert.equal(r.ops.length, p.key === 'TIME.FLAM' ? 0 : p.module === 'ACCENT' ? tr().kit.length : def.outs?.find((/** @type {{ key: string }} */ o) => o.key === p.key)?.pads.length ?? 1); assert.ok(!r.ops.length || Doc.dispatch(r.ops, { label: p.key })); // (no flam in the pattern yet: only what the next will have)
        assert.ok(Math.abs(D.params(tr()).find(q => q.key === p.key).value - v) < 0.06, p.key + ' at ' + v); }
   }
   assert.deepEqual([...window.S88Schema.validate(M.song)], []);

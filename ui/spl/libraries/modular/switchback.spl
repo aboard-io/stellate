@@ -4,13 +4,14 @@
 # "switchback-sound"; the word returns them by short names, patch(c.one.outa, c.gates.exp1).
 use "switchback-sound"
 
-# THE CABINET, five rows: the two sequencers and the keys; the slopes and the random; the logic; the sounds; the filters and
-# the gates
+# THE CABINET, four rows: the keys, the two sequencers and a divider; the slopes, the random and what compares them; the logic and the
+# oscillators with what bends them; the filters, the lines and the gates
 def switchback(r)
   let c = {}
   c.keys = keyboard(r, "KEYS")
   c.touch = touch(r, "TOUCH")
   c.ride = theride(r, "THE RIDE")
+  c.divide = divide(r, "DIVIDE")
   row(r)
   c.one = slopes(r, "TWO SLOPES 1")
   c.two = slopes(r, "TWO SLOPES 2")
@@ -18,16 +19,14 @@ def switchback(r)
   c.smooth = smoothstepped(r, "SMOOTH STEPPED")
   c.noise = noises(r, "NOISE")
   c.long = longenvelope(r, "LONG ENVELOPE", 0.0001, 0.02, 0.4, 0.5, 0.8)
-  row(r)
   c.compare = compare(r, "COMPARE")
-  c.divide = divide(r, "DIVIDE")
-  c.logic = logic(r, "LOGIC")
   c.peak = peaktrough(r, "PEAK TROUGH")
+  row(r)
+  c.logic = logic(r, "LOGIC")
   c.down = handdown(r, "HAND DOWN")
   c.throw = switches(r, "SWITCHES")
   c.near = nearest(r, "NEAREST NOTE")
   c.proc = processor(r, "PROCESSOR")
-  row(r)
   c.osc1 = timbreosc(r, "TIMBRE OSC 1")
   c.osc2 = timbreosc(r, "TIMBRE OSC 2")
   c.pitch = pitchosc(r, "PITCH OSC")

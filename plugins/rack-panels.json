@@ -6,5 +6,15 @@
   "matrix-cabinet-ping": ["1047filter.freq.v", "1047filter.res.v", "1047filter.knock.amt", "1047filter.fa1.b", "1003envelopes.e1a.v", "1003envelopes.e1s.v", "output.i.amt1", "1027sequencer.hz.hz"],
   "matrix-cabinet-wind": ["1047filter.freq.v", "1047filter.res.v", "1047filter.ra.b", "1047filter.fa1.b", "1003envelopes.e1a.v", "1003envelopes.e1s.v", "output.i.amt1", "1016noise.bw.amt"],
   "west-cabinet-arcs": ["261complex.low.b", "261complex.high.b", "261complex.fm.b", "259complex2.timbre.b", "292gates1.off1.v", "292gates1.off2.v", "207mixer.g1.amt", "261complex.warp.b"],
-  "west-suitcase-tides": ["208oscillator.timbre.b", "208oscillator.fm.b", "208oscillator.sym.b", "208oscillator.order.x", "208envelope.f1.rise", "208envelope.f1.fall", "207mixer.g1.amt", "207mixer.g2.amt"]
+  "west-suitcase-tides": ["208oscillator.timbre.b", "208oscillator.fm.b", "208oscillator.sym.b", "208oscillator.order.x", "208envelope.f1.rise", "208envelope.f1.fall", "207mixer.g1.amt", "207mixer.g2.amt"],
+  "switchback": ["qfilter1.freq.hz", "qfilter1.q.v", "timbreosc1.timbre.v", "processor.by1.amt", "theride.car.gravity", "theride.car.chain", "twoslopes1.a.fall", "phase.sweep.amt"],
+  "switchback-barker": ["multipliers.turnsby.v", "multipliers.squeezeby.v", "processor.fade.v", "tenbands.b3.amt", "twoslopes1.a.fall", "twoslopes1.b.fall", "twoslopes1.b.rise", "pitchosc.osc.hz"],
+  "switchback-big-dipper": ["theride.car.gravity", "theride.car.chain", "theride.car.drag", "processor.by1.amt", "qfilter1.q.v", "qfilter2.q.v", "buckets.time.v", "buckets.back.v"],
+  "switchback-crooked-stairs": ["processor.plus.v", "compare.level.v", "smoothstepped.rate.v", "timbreosc1.timbre.v", "multipliers.turnsby.v", "twoslopes1.a.fall", "twoslopes1.b.fall", "buckets.back.v"],
+  "switchback-ghost-train": ["qfilter1.freq.hz", "qfilter1.q.v", "processor.by1.amt", "timbreosc2.timbre.v", "twoslopes1.a.rise", "qfilter2.freq.hz", "phase.sweep.amt", "buckets.back.v"],
+  "switchback-one-slope": ["twoslopes1.a.rise", "twoslopes1.a.fall", "twoslopes1.b.rise", "threeshapers.shape1.v", "mixer.level2.amt", "mixer.level3.amt", "twoslopes2.b.rise", "twoslopes2.b.fall"],
+  "switchback-palm-reader": ["timbreosc1.timbre.v", "balance.balance.v", "qfilter1.freq.hz", "qfilter1.q.v", "twoslopes1.a.fall", "pitchosc.osc.hz", "processor.plus.v", "twoslopes1.a.rise"],
+  "switchback-penny-arcade": ["qfilter1.freq.hz", "qfilter1.q.v", "twoslopes1.a.fall", "qfilter2.freq.hz", "qfilter2.q.v", "twoslopes1.b.fall", "mixer.level3.amt", "threeshapers.shape1.v"],
+  "switchback-three-blind-mice": ["timbreosc1.timbre.v", "multipliers.mirrorsby.v", "timbreosc2.timbre.v", "twoslopes1.a.fall", "twoslopes1.b.fall", "twoslopes2.a.fall", "qfilter1.freq.hz", "qfilter1.q.v"],
+  "switchback-undertow": ["processor.plus.v", "processor.by2.amt", "qfilter1.freq.hz", "qfilter1.q.v", "longenvelope.attack.rise", "longenvelope.attack.fall", "mixer.level4.amt", "phase.rate.hz"]
 }

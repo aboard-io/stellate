@@ -766,6 +766,16 @@ window.S88App.splFiles = {
     "spindrift-two-winds",
     "spindrift-wet-glass",
     "stellate-85",
+    "switchback",
+    "switchback-barker",
+    "switchback-big-dipper",
+    "switchback-crooked-stairs",
+    "switchback-ghost-train",
+    "switchback-one-slope",
+    "switchback-palm-reader",
+    "switchback-penny-arcade",
+    "switchback-three-blind-mice",
+    "switchback-undertow",
     "tandem",
     "tandem-bells",
     "tandem-cobbles",
@@ -2703,7 +2713,7 @@ window.S88App.splModules = [
     "fn": "theride",
     "title": "SWITCHBACK THE RIDE",
     "args": [],
-    "about": "A car on a track, let go. Eight posts, each as high as its slider, hold up a track that joins the last to the first, and a car runs on it under GRAVITY. A pulse into START puts it at the first post, at rest. What it does after that it does by falling: it is quick in the dips and slow over the tops, and with not enough behind it, it rocks in a dip, less and less, until DRAG stops it. CHAIN pulls it along at a walk wherever the track climbs, as the real ones have; at 0 there is none. PUSH blows on it, either way, and BRAKE holds it. HEIGHT is where it is, SPEED how fast, FALLS a pulse each time it tips over a top, POST a pulse at every post it passes and POST 1 to POST 8 while it is there. Its time comes from its notes: low posts are soon over and high ones are slow. Jacks: START, PUSH, BRAKE. Knobs: GRAVITY, DRAG, CHAIN, H1 to H8."
+    "about": "A car on a track, let go. Eight posts, each as high as its slider, hold up a track that joins the last to the first, and a car runs on it under GRAVITY. A pulse into START puts it on the first post and shoves it off. What it does after that it does by falling: it is quick in the dips and slow over the tops, and with not enough behind it, it rocks in a dip, less and less, until DRAG stops it. CHAIN hauls it from the last post back to the first, as the real ones have; at 0 there is none. PUSH blows on it, either way, and BRAKE holds it. HEIGHT is where it is, SPEED how fast, FALLS is 1 while it is going down, POST a pulse at every post it passes and POST 1 to POST 8 while it is there. Its time comes from its notes: low posts are soon over and high ones are slow. Jacks: START, PUSH, BRAKE. Knobs: GRAVITY, DRAG, CHAIN, H1 to H8."
   },
   {
     "lib": "switchback-control",
@@ -2780,7 +2790,7 @@ window.S88App.splModules = [
     "fn": "multipliers",
     "title": "SWITCHBACK MULTIPLIERS",
     "args": [],
-    "about": "Three unlike ways to make more of a wave than went in, each by a voltage. TURNS folds it back on itself as far as nine times: odd harmonics, a sweep like a mouth opening. MIRRORS lifts its lower half over its upper and does it again, and again, so its pitch climbs by octaves. SQUEEZE folds it round and then drives it flat, hollow and reedy, a clarinet to a saw-mill. Jacks: TURNS IN, MIRROR IN, SQUEEZE IN and the CV of each. Out: TURNS, MIRRORS, SQUEEZE. Knobs: TURNS, MIRRORS, SQUEEZE."
+    "about": "Three unlike ways to make more of a wave than went in, each by a voltage. TURNS folds it back on itself as far as nine times: odd harmonics, a sweep like a mouth opening. MIRRORS lifts its lower half over its upper and does it again, and again, so a triangle climbs by octaves and a sine goes to pieces as it does. SQUEEZE folds it round and then drives it flat, hollow and reedy, a clarinet to a saw-mill. Jacks: TURNS IN, MIRRORS IN, SQUEEZE IN and the CV of each. Out: TURNS, MIRRORS, SQUEEZE. Knobs: TURNS BY, MIRRORS BY, SQUEEZE BY."
   },
   {
     "lib": "switchback-sound",
@@ -6767,6 +6777,56 @@ window.S88App.splMetadata = {
     "icon": "T_OSC",
     "title": "STELLATE 85",
     "about": "The 8-bit studio, whole: a chip, FM, a voice that says what you type, and drums, with a piece of its own that plays along."
+  },
+  "racks/switchback-barker": {
+    "icon": "studioWest",
+    "title": "Barker",
+    "about": "A folding bass in a chest of ten bands. Strike it harder and it opens its mouth."
+  },
+  "racks/switchback-big-dipper": {
+    "icon": "studioWest",
+    "title": "Big Dipper",
+    "about": "A car rolling on a track plays ringing filters: quick in the dips, slow over the tops."
+  },
+  "racks/switchback-crooked-stairs": {
+    "icon": "studioWest",
+    "title": "Crooked Stairs",
+    "about": "A staircase that climbs by feeding on itself, and a swing that crosses it."
+  },
+  "racks/switchback-ghost-train": {
+    "icon": "studioWest",
+    "title": "Ghost Train",
+    "about": "A drone in the dark, pulled by three slow swings. Hold one low key and wait."
+  },
+  "racks/switchback-one-slope": {
+    "icon": "studioWest",
+    "title": "One Slope",
+    "about": "No oscillator at all: slopes that run so fast they sing, shaped by slopes that do not."
+  },
+  "racks/switchback-palm-reader": {
+    "icon": "studioWest",
+    "title": "Palm Reader",
+    "about": "Each key is a stage of four voltages, not a note: sixteen sounds under the hand."
+  },
+  "racks/switchback-penny-arcade": {
+    "icon": "studioWest",
+    "title": "Penny Arcade",
+    "about": "Drums made by knocking on filters, to a rhythm made by dividing one clock three ways."
+  },
+  "racks/switchback-three-blind-mice": {
+    "icon": "studioWest",
+    "title": "Three Blind Mice",
+    "about": "One line of sixteen notes handed down a row of three voices, each a step behind the last."
+  },
+  "racks/switchback-undertow": {
+    "icon": "studioWest",
+    "title": "Undertow",
+    "about": "A chord that hangs below the note, made by slopes that miss most of what they are told."
+  },
+  "racks/switchback": {
+    "icon": "studioWest",
+    "title": "Switchback",
+    "about": "A big cabinet of panels made to be patched into each other, with a car on a track for a sequencer."
   },
   "racks/tandem-bells": {
     "icon": "T_OSC",

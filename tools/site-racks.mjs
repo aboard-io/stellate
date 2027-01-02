@@ -45,7 +45,7 @@ for (const { id, kit, name } of library) {
   if (existing) existing[1].push(row);
   else groups.set(key, [group, [row]]);
 }
-const featured = ['orrery','eurorack','drone-lab','hundred','boom','sb-tapekeys','west-suitcase','matrix-cabinet','mono3','field-case','quintet'];
+const featured = ['orrery','eurorack','drone-lab','hundred','switchback','boom','sb-tapekeys','west-suitcase','matrix-cabinet','mono3','field-case','quintet'];
 /** @param {string} id */
 const rank = id => featured.includes(id) ? featured.indexOf(id) : featured.length;
 /** @param {string} a @param {string} b */

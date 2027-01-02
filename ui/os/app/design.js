@@ -570,7 +570,7 @@ C.defs('design', [
   // it belongs to (east, west) and VALUE {plate: "#111", ink: "#fff", knob: "silver"}: its colours and its knob and jack kinds.
   // Kept with the rack (g.looks); the first is worn until design.rackLook picks another
   { id: 'design.look', args: { name: 'str', style: 'str', value: 'obj|str', wear: 'bool?' }, label: 'COLOURWAY', noIcon: 'script declaration', tip: 'Declare a colourway the rack can wear',
-    when: (c, a) => okPatch(c) && /^[A-Z0-9 ]{1,12}$/.test(String(a.name || '').toUpperCase()) && /^[a-z]{1,8}$/.test(String(a.style || '')), whyNot: c => okPatch(c) ? 'A name of 12 letters and a style' : NO_PATCH,
+    when: (c, a) => okPatch(c) && /^[A-Z0-9 ]{1,12}$/.test(String(a.name || '').toUpperCase()) && /^[a-z]{1,12}$/.test(String(a.style || '')), whyNot: c => okPatch(c) ? 'A name of 12 letters and a style' : NO_PATCH,
     gen: () => ({ name: 'GREY', style: 'east', value: { plate: '#333', ink: '#fff' } }),
     run: (c, a) => editGraph(c, g => R88.addLook(g, a)) },
   // how much of a real rack's parts is in the sound (src/stellate88/Juice.h): 0 none .. 100

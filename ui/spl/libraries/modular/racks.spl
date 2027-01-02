@@ -59,6 +59,12 @@ def colourways(name)
       ["RED", {metal: "satin", plate: "#a8261f", ink: "#f6ead2", rail: "#0c0c0d", case: "#4a2c1c", skirt: "#17181b", cap: "#f1f1ee"}],
       ["DARK", {metal: "satin", plate: "#202328", ink: "#e9dfc3", rail: "#0c0c0d", case: "#8a5730", skirt: "#17181b", cap: "#f1f1ee"}]]
   end
+  if name == "switchback"
+    return [["CREAM", {metal: "paint", plate: "#f4ebd3", ink: "#1c2347", rail: "#15110f", case: "#b8342a", skirt: "#1c2347", cap: "#c8382c", pitch: "#f3bd45", timbre: "#f08d70", time: "#86cbb6", level: "#93c4e6", cv: "#f2b5c2"}],
+      ["NIGHT", {metal: "paint", plate: "#1d2140", ink: "#fdeec6", rail: "#0c0c0d", case: "#3a2a55", skirt: "#f1e2b8", cap: "#e05a3c", pitch: "#8a5c12", timbre: "#96342b", time: "#1e6a5b", level: "#2a5a8c", cv: "#743a61"}],
+      ["MINT", {metal: "paint", plate: "#c6e6d8", ink: "#14304a", rail: "#15110f", case: "#2f7f6d", skirt: "#14304a", cap: "#c8382c", pitch: "#f4cf63", timbre: "#f2a58c", time: "#9ed0ea", level: "#f7f0dd", cv: "#edbccb"}],
+      ["POSTER", {metal: "paint", plate: "#d24a33", ink: "#fff3d6", rail: "#15110f", case: "#1c2347", skirt: "#1c2347", cap: "#f4ebd3", pitch: "#9a5a10", timbre: "#8e1f23", time: "#1e6a5f", level: "#22477e", cv: "#8b2f52"}]]
+  end
   if name == "hundred"
     return [["ALUMINIUM", {metal: "satin", plate: "#d3d2cb", ink: "#2a5f94", rail: "#0c0c0d", case: "#4a3022", skirt: "#17181b", cap: "#17181b"}],
       ["BLUE", {metal: "satin", plate: "#2c4a6b", ink: "#dbe8f2", rail: "#0c0c0d", case: "#6e4930", skirt: "#17181b", cap: "#17181b"}],

@@ -63,7 +63,7 @@
     // the second batch (49.5), priced as the rest (s88microbench: each one's ns a sample at the ladder's ns a cycle, native and wasm)
     { "DLOOP", K_B, K_B, K_KW, 12, false, true, 3, 511, 2 },   // d = a + feedback x (the line's tap, damped), written back; K b.. the damped tap, feedback, damping; imm: line + 16 delay (a block, samples) + 256 (d the tap instead)
     { "BCOMB", K_B, K_B, K_KW, 18, false, true, 3, 767, 2 },   // d = a through a comb on line imm & 3 at Hz (a block, imm digit 2); K b.. damped tap, resonance, shape (damping; FLANGE's mix); imm + 256 mode (0 +, 1 -, 2 FLANGE)
-    { "BSVF", K_B, K_B, K_KW, 20, false, true, 3, 3327, 2 },   // d = a through the state-variable filter; K b.. band and low states, morph; imm: Hz + 16 resonance (blocks) + 256 mode (0 low, 1 band, 2 high, 3 notch, 4 morph) + 2048 clean (the band state not clipped: the inserts' filter)
+    { "BSVF", K_B, K_B, K_KW, 20, false, true, 3, 7423, 2 },   // d = a through the state-variable filter; K b.. band and low states, morph; imm: Hz + 16 resonance (blocks) + 256 mode (0 low, 1 band, 2 high, 3 notch, 4 morph) + 2048 clean (the band state not clipped: the inserts' filter) + 4096 ring (resonance to a Q of 500)
     { "BDIODE", K_B, K_B, K_KW, 64, false, true, 7, 255, 2 },  // d = a through the diode ladder; K b.. four states, the loop's high-pass, thin, drive; imm: Hz + 16 resonance (blocks)
     { "BUP", K_B, K_B, K_KW, 12, false, true, 12, 4, 2 },      // d = a at the rate imm names (x2: 2m samples); K b.. the x2 half-band's twelve states (the other rates' in the machine)
     { "BDOWN", K_B, K_B, K_KW, 12, false, true, 13, 4, 2 },    // d = a back at the song's rate; K b.. the x2 half-band's twelve states and the last odd sample

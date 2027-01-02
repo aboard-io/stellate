@@ -1,0 +1,62 @@
+{
+ "about": "The panels of Switchback that are heard: two kinds of oscillator, the shapers and multipliers, the filters, the lines and the gates.",
+ "intro": "Each function adds one panel to a rack and returns its jacks. `switchback` adds all of them, with the panels that move them.",
+ "guide": [
+  "racks"
+ ],
+ "functions": {
+  "timbreosc": {
+   "example": "use \"switchback-sound\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet m = timbreosc(r, \"TIMBRE OSC\")\nsay keys(m)"
+  },
+  "pitchosc": {
+   "example": "use \"switchback-sound\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet m = pitchosc(r, \"PITCH OSC\")\nsay keys(m)"
+  },
+  "shapers": {
+   "example": "use \"switchback-sound\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet m = shapers(r, \"THREE SHAPERS\")\nsay keys(m)"
+  },
+  "multipliers": {
+   "example": "use \"switchback-sound\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet m = multipliers(r, \"MULTIPLIERS\")\nsay keys(m)"
+  },
+  "balance": {
+   "example": "use \"switchback-sound\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet m = balance(r, \"BALANCE\")\nsay keys(m)"
+  },
+  "qfilter": {
+   "example": "use \"switchback-sound\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet m = qfilter(r, \"Q FILTER\")\nsay keys(m)"
+  },
+  "slopefilter": {
+   "example": "use \"switchback-sound\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet m = slopefilter(r, \"SLOPE FILTER\")\nsay keys(m)"
+  },
+  "tenbands": {
+   "example": "use \"switchback-sound\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet m = tenbands(r, \"TEN BANDS\")\nsay keys(m)"
+  },
+  "bands": {
+   "about": "Sets the ten sliders of TEN BANDS from a list.",
+   "params": {
+    "p": "(string) The start of the module's node names, such as `\"tenbands\"`",
+    "levels": "(list) Ten numbers from 0 to 3, where 1 leaves a band as it is"
+   },
+   "example": "use \"switchback-sound\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet b = tenbands(r, \"TEN BANDS\")\nbands(\"tenbands\", [1, 2, 2, 1, 0.5, 1, 2, 1, 0.5, 0])\nsay keys(b)",
+   "see": [
+    "switchback-sound:tenbands"
+   ]
+  },
+  "phase": {
+   "example": "use \"switchback-sound\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet m = phase(r, \"PHASE\")\nsay keys(m)"
+  },
+  "buckets": {
+   "example": "use \"switchback-sound\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet m = buckets(r, \"BUCKETS\")\nsay keys(m)"
+  },
+  "fourgates": {
+   "example": "use \"switchback-sound\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet m = fourgates(r, \"FOUR GATES\")\nsay keys(m)"
+  },
+  "pan": {
+   "example": "use \"switchback-sound\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet m = pan(r, \"PAN\")\nsay keys(m)"
+  },
+  "mixing": {
+   "example": "use \"switchback-sound\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet m = mixing(r, \"MIXER\")\nsay keys(m)"
+  },
+  "processor": {
+   "example": "use \"switchback-sound\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet m = processor(r, \"PROCESSOR\")\nsay keys(m)"
+  }
+ }
+}

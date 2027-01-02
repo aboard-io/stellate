@@ -346,7 +346,8 @@
    "about": "Filters at 12 dB an octave as a low-pass, a band-pass, a high-pass or a notch.",
    "params": {
     "mode": "Sets the type: 0 low-pass, 1 band-pass, 2 high-pass, 3 notch, and 4 a move from low to high.",
-    "morph": "Sets the place between low-pass and high-pass in mode 4."
+    "morph": "Sets the place between low-pass and high-pass in mode 4.",
+    "ring": "Lets the resonance go on until a knock on the filter rings like a bell, at 1."
    },
    "see": [
     "dsp:LADDER",
@@ -1116,6 +1117,44 @@
    "see": [
     "dsp:STEPS",
     "dsp:ROW"
+   ]
+  },
+  "SLOPE": {
+   "about": "Gives a voltage that rises and falls in two times of its own. While it runs, it does not hear its trigger, so it also divides a clock, and a signal at its input is followed at the same two speeds.",
+   "params": {
+    "rise": "Sets the time to rise, in seconds.",
+    "fall": "Sets the time to fall, in seconds."
+   },
+   "see": [
+    "dsp:FUNC",
+    "dsp:GATE"
+   ]
+  },
+  "RIDE": {
+   "about": "Rolls a car around a closed track of eight posts by its weight alone. It is quick in the dips and slow over the tops, and its height, its speed and the post that it passes are signals.",
+   "params": {
+    "gravity": "Sets how hard the slopes pull the car.",
+    "drag": "Sets how soon the car loses its speed.",
+    "chain": "Sets the speed of the chain that pulls the car up the last stretch.",
+    "h1": "Sets the height of post 1.",
+    "h2": "Sets the height of post 2.",
+    "h3": "Sets the height of post 3.",
+    "h4": "Sets the height of post 4.",
+    "h5": "Sets the height of post 5.",
+    "h6": "Sets the height of post 6.",
+    "h7": "Sets the height of post 7.",
+    "h8": "Sets the height of post 8."
+   },
+   "see": [
+    "dsp:SLOPE",
+    "dsp:STAGE"
+   ]
+  },
+  "NOTE": {
+   "about": "Gives the pitch of the key that is held, in octaves above middle C.",
+   "see": [
+    "dsp:HERTZ",
+    "dsp:KEY"
    ]
   }
  },

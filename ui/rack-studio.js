@@ -100,7 +100,7 @@ const familyOf = rack => { const m = rack.modules.find(q => q.face); return m ? 
 const railsHtml = (rows, look, group = list => list.map(q => q[1]).join('')) => rows.map((list, r) => `<div class="rk-rail" data-rk-row="${r}">${
   group((list || []).map((m, i) => [m.name, panelHtml(m, look(m), { at: r * 7 + i })]))}${blankHtml(look({ face: rows.flat()[0] && F().styleOf(rows.flat()[0]) }), r)}</div>`).join('');
 const blankHtml = (look, r) => `<div class="rk-blank ${PT().metal(look.metal || 'satin')}${D().dark(look.plate) ? ' is-dark' : ''}" style="${PT().plate(look.plate, 60 + r, look.metal || 'satin')}"></div>`;
-const ORDER = ['eurorack', 'cabinet-55', 'cabinet-35', 'cabinet-15', 'matrix-cabinet', 'west-cabinet', 'west-suitcase', 'hundred'];
+const ORDER = ['eurorack', 'cabinet-55', 'cabinet-35', 'cabinet-15', 'matrix-cabinet', 'west-cabinet', 'west-suitcase', 'hundred', 'switchback'];
 const cabinetsOf = () => {
   const d = state.data; if (!d) return [];
   const named = [...new Set(d.racks.map(r => r.cabinet).filter(Boolean))].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));

@@ -45,6 +45,30 @@ acoustics.set k=TEXT value=NUMBER
 
 Move the control this step is about.
 
+## crate.empty
+
+```text
+crate.empty pad=WHOLE
+```
+
+Take the recording off this pad. If no other pad plays it, its seconds are free again.
+
+## crate.spread
+
+```text
+crate.spread pad=WHOLE
+```
+
+Play this recording from the other bank, one step of the song’s scale a pad.
+
+## crate.take
+
+```text
+crate.take pad=WHOLE [from=TEXT] [bars=WHOLE] [slow=TRUE]
+```
+
+Put a recording on a pad through the 12-bit converter: one by its name, or the last bars the song played. At 45 it takes less room and sounds rougher.
+
 ## eq.flat
 
 ```text

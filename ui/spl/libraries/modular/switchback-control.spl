@@ -495,17 +495,19 @@ def handdown(r, name)
   let i = way(m, "in", "IN")
   let t = way(m, "step", "STEP")
   let j = {input: jack(i, 0), step: jack(t, 0)}
+  let no = calc(m, "no", "1 - A", {}, {})
+  wire(t, no, 0)
   let from = i
   for l in ["FIRST", "SECOND", "THIRD"] as k
     let s = node(m, lower(l), "SH", {}, {out: l}, {})
     wire(from, s, 0)
     wire(t, s, 1)
     j[lower(l)] = jack(s, 0)
-    # (what it held until now: one sample late)
+    # (what it holds is copied as STEP falls, for the next to take)
     if k < 2
-      let z = node(m, f"was{k + 1}", "Z1", {}, {}, {})
-      wire(s, z, 0)
-      from = z
+      from = node(m, f"was{k + 1}", "SH", {}, {}, {})
+      wire(s, from, 0)
+      wire(no, from, 1)
     end
   end
   return j

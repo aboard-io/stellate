@@ -214,6 +214,7 @@ def qfilter(r, name)
   for o in [["low", 0], ["band", 1], ["high", 2], ["notch", 3]]
     let s = node(m, o[0], "SVF", {}, {out: upper(o[0])}, {})
     set(s, "mode", o[1])
+    set(s, "ring", 1)
     wire(a, s, 0)
     wire(f, s, 1)
     wire(qc, s, 2)

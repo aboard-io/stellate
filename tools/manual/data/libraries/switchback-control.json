@@ -1,0 +1,180 @@
+{
+ "about": "The panels of Switchback that move things: the slopes, the two sequencers, the random and the logic.",
+ "intro": "Each function adds one panel to a rack and returns its jacks. What a panel does depends on how it is patched: a slope is an envelope, an oscillator, a divider or a lag.",
+ "guide": [
+  "racks"
+ ],
+ "functions": {
+  "reach": {
+   "about": "Gives a knob its unit and how far it turns.",
+   "params": {
+    "id": "(string) The node, such as `\"b.osc\"`",
+    "param": "(string) The setting of the node",
+    "start": "(number) Where the knob stands at first",
+    "unit": "(string) The unit that the panel shows, such as `\"Hz\"`",
+    "low": "(number) The lowest value",
+    "high": "(number) The highest value"
+   },
+   "example": "use \"switchback-control\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet b = module(r, \"B\")\nlet n = node(b, \"level\", \"NUMBER\", {}, {out: \"OUT\"}, {v: \"LEVEL\"})\nreach(n, \"v\", 0.5, \"%\", 0, 100)\nsay n",
+   "see": [
+    "switchback-control:knob"
+   ]
+  },
+  "knob": {
+   "about": "Adds a knob that stands for a number, to wire from.",
+   "params": {
+    "m": "(string) The module, as `module` returned it",
+    "part": "(string) A short name for the node",
+    "label": "(string) The name on the panel",
+    "start": "(number) Where the knob stands at first",
+    "unit": "(string) The unit that the panel shows",
+    "low": "(number) The lowest value",
+    "high": "(number) The highest value"
+   },
+   "returns": "(string) The node",
+   "example": "use \"switchback-control\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet b = module(r, \"B\")\nlet n = knob(b, \"level\", \"LEVEL\", 0.5, \"%\", 0, 100)\nsay n",
+   "see": [
+    "switchback-control:reach"
+   ]
+  },
+  "way": {
+   "about": "Adds a jack for a signal coming in, which any part of the module can listen to.",
+   "params": {
+    "m": "(string) The module, as `module` returned it",
+    "part": "(string) A short name for the node",
+    "name": "(string) The jack's name on the panel"
+   },
+   "returns": "(string) The node",
+   "example": "use \"switchback-control\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet b = module(r, \"B\")\nlet n = way(b, \"in\", \"IN\")\nsay n",
+   "see": [
+    "switchback-control:calc"
+   ]
+  },
+  "calc": {
+   "about": "Adds a formula of two signals, A and B, with a jack for either or for the result.",
+   "params": {
+    "m": "(string) The module, as `module` returned it",
+    "part": "(string) A short name for the node",
+    "f": "(string) The formula, such as `\"A * B\"`",
+    "ins": "(map) The names of its input jacks, by `a` and `b`",
+    "outs": "(map) The name of its output jack, by `out`"
+   },
+   "returns": "(string) The node",
+   "example": "use \"switchback-control\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet b = module(r, \"B\")\nlet n = calc(b, \"half\", \"A / 2\", {a: \"IN\"}, {out: \"HALF\"})\nsay n",
+   "see": [
+    "switchback-control:way"
+   ]
+  },
+  "times": {
+   "about": "Turns octaves into a multiplier: 0 gives 1, and 1 gives 2. It steers a filter.",
+   "params": {
+    "m": "(string) The module, as `module` returned it",
+    "part": "(string) A short name for the nodes",
+    "octaves": "(string) The node whose signal is in octaves"
+   },
+   "returns": "(string) The node",
+   "example": "use \"switchback-control\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet b = module(r, \"B\")\nlet n = way(b, \"cv\", \"FREQ CV\")\nsay times(b, \"oct\", n)",
+   "see": [
+    "switchback-control:calc"
+   ]
+  },
+  "keyboard": {
+   "example": "use \"switchback-control\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet m = keyboard(r, \"KEYS\")\nsay keys(m)"
+  },
+  "slopes": {
+   "example": "use \"switchback-control\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet m = slopes(r, \"TWO SLOPES\")\nsay keys(m)"
+  },
+  "timed": {
+   "about": "Sets the two times of a slope.",
+   "params": {
+    "id": "(string) The slope's node, such as `\"b.a\"`",
+    "rise": "(number) How long it goes up, in seconds",
+    "fall": "(number) How long it comes down, in seconds"
+   },
+   "example": "use \"switchback-control\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet b = slopes(r, \"B\")\ntimed(\"b.a\", 0.01, 0.4)\nsay keys(b)",
+   "see": [
+    "switchback-control:slopes"
+   ]
+  },
+  "cycling": {
+   "about": "Adds a comparator that remembers: it stays high until a signal reaches the top, and then low until it reaches the bottom. Cabled into a slope's IN, it makes the slope cycle.",
+   "params": {
+    "m": "(string) The module, as `module` returned it",
+    "part": "(string) A short name for the node",
+    "x": "(string) The node that it watches",
+    "name": "(string) The jack's name on the panel"
+   },
+   "returns": "(string) The node",
+   "example": "use \"switchback-control\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet b = module(r, \"B\")\nlet n = way(b, \"in\", \"IN\")\nsay cycling(b, \"cycle\", n, \"CYCLE\")",
+   "see": [
+    "switchback-control:slopes"
+   ]
+  },
+  "smoothstepped": {
+   "example": "use \"switchback-control\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet m = smoothstepped(r, \"SMOOTH STEPPED\")\nsay keys(m)"
+  },
+  "noises": {
+   "example": "use \"switchback-control\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet m = noises(r, \"NOISE\")\nsay keys(m)"
+  },
+  "longenvelope": {
+   "params": {
+    "delay": "(number) Seconds before it starts",
+    "attack": "(number) Seconds to the top",
+    "decay": "(number) Seconds down to the level it holds",
+    "sustain": "(number) The level it holds, 0 to 1",
+    "release": "(number) Seconds down to nothing"
+   },
+   "example": "use \"switchback-control\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet m = longenvelope(r, \"LONG ENVELOPE\", 0.0001, 0.02, 0.4, 0.5, 0.8)\nsay keys(m)"
+  },
+  "touch": {
+   "example": "use \"switchback-control\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet m = touch(r, \"TOUCH\")\nsay keys(m)"
+  },
+  "tune": {
+   "about": "Sets a row of TOUCH from a list of semitones.",
+   "params": {
+    "p": "(string) The start of the module's node names, such as `\"touch\"`",
+    "row": "(string) The row, `\"a\"` to `\"d\"`",
+    "semitones": "(list) Up to sixteen numbers, in semitones"
+   },
+   "example": "use \"switchback-control\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet b = touch(r, \"TOUCH\")\ntune(\"touch\", \"a\", [0, 7, 3, 10])\nsay keys(b)",
+   "see": [
+    "switchback-control:touch"
+   ]
+  },
+  "theride": {
+   "example": "use \"switchback-control\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet m = theride(r, \"THE RIDE\")\nsay keys(m)"
+  },
+  "track": {
+   "about": "Sets the posts of THE RIDE from a list of heights.",
+   "params": {
+    "p": "(string) The start of the module's node names, such as `\"theride\"`",
+    "heights": "(list) Eight numbers from 0 to 1"
+   },
+   "example": "use \"switchback-control\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet b = theride(r, \"THE RIDE\")\ntrack(\"theride\", [1, 0, 0.6, 0.2, 0.5, 0, 0.3, 0.1])\nsay keys(b)",
+   "see": [
+    "switchback-control:theride"
+   ]
+  },
+  "compare": {
+   "example": "use \"switchback-control\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet m = compare(r, \"COMPARE\")\nsay keys(m)"
+  },
+  "divide": {
+   "example": "use \"switchback-control\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet m = divide(r, \"DIVIDE\")\nsay keys(m)"
+  },
+  "logic": {
+   "example": "use \"switchback-control\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet m = logic(r, \"LOGIC\")\nsay keys(m)"
+  },
+  "peaktrough": {
+   "example": "use \"switchback-control\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet m = peaktrough(r, \"PEAK TROUGH\")\nsay keys(m)"
+  },
+  "handdown": {
+   "example": "use \"switchback-control\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet m = handdown(r, \"HAND DOWN\")\nsay keys(m)"
+  },
+  "switches": {
+   "example": "use \"switchback-control\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet m = switches(r, \"SWITCHES\")\nsay keys(m)"
+  },
+  "nearest": {
+   "example": "use \"switchback-control\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet m = nearest(r, \"NEAREST NOTE\")\nsay keys(m)"
+  }
+ }
+}

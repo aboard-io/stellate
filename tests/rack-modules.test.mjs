@@ -112,10 +112,10 @@ const asGate = jack => 'let o = vco921(r, "921 VCO", 1)\nlet a = vca902(r, "902 
 // ---- BSLOPE and BRIDE: the core and the engine, to the bit
 {
   const m = await S88Engine({ wasmBinary: wasm, print() {}, printErr() {} }); m._s88_init(SR, 128);
-  const str = x => { const n = m.lengthBytesUTF8(x) + 1, q = m._malloc(n); m.stringToUTF8(x, q, n); return q; };
-  const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)), p = m._s88_call(a, b), y = p ? m.UTF8ToString(p) : ''; m._free(a); m._free(b); return y ? JSON.parse(y) : null; };
-  const X = {}; MC.OPS.forEach((o, i) => X[o[0]] = i);
-  let seed = 41; const rnd = k => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) % k; };
+  const str = (/** @type {string} */ x) => { const n = m.lengthBytesUTF8(x) + 1, q = m._malloc(n); m.stringToUTF8(x, q, n); return q; };
+  const call = (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => { const a = str(cmd), b = str(JSON.stringify(args)), p = m._s88_call(a, b), y = p ? m.UTF8ToString(p) : ''; m._free(a); m._free(b); return y ? JSON.parse(y) : null; };
+  /** @type {Record<string, number>} */ const X = {}; MC.OPS.forEach((/** @type {[string]} */ o, /** @type {number} */ i) => { X[o[0]] = i; });
+  let seed = 41; const rnd = (/** @type {number} */ k) => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) % k; };
   let bad = '';
   for (let t = 0; t < 120 && !bad; ++t) {
     const init = new Array(60).fill(0), flags = rnd(4), loop = rnd(2);
@@ -130,15 +130,22 @@ const asGate = jack => 'let o = vco921(r, "921 VCO", 1)\nlet a = vca902(r, "902 
     if (!v.ok) { bad = 'refused: ' + v.error; break; }
     const n = 900, L = Array.from({ length: n }, () => rnd(40) ? 0 : 1), R = Array.from({ length: n }, () => rnd(300) ? 0 : rnd(100) / 50), kn = [0, 50, 50, 50];
     const a = MC.machine(p, SR).run(L, R, kn), b = call('microRun', p, L, R, kn, SR);
-    const at = a.L.findIndex((x, i) => x !== Math.fround(b[0][i]) || a.R[i] !== Math.fround(b[1][i]));
+    const at = a.L.findIndex((/** @type {number} */ x, /** @type {number} */ i) => x !== Math.fround(b[0][i]) || a.R[i] !== Math.fround(b[1][i]));
     if (at >= 0) bad = JSON.stringify({ t, at, core: [a.L[at], a.R[at]], engine: [b[0][at], b[1][at]], list: MC.listing(p) }).slice(0, 700);
   }
   ok(!bad, 'BSLOPE and BRIDE: 120 random ones of each the same to the bit in the core and the engine ' + bad);
+  for (let t = 0; t < 80 && !bad; ++t) { // (BSVF with its ring bit: knocked, pushed past the knee, its resonance moving)
+    const init = new Array(40).fill(0); init[8] = [60, 440, 1046.5, 9000][rnd(4)]; init[9] = rnd(101) / 100; init[22] = rnd(5) / 4;
+    const p = { mc: MC.VERSION, name: 'S', lines: [], init, tables: [], code: [[X.BK, 5, 8, 0, 0, 0], [X.BK, 6, 9, 0, 0, 0], [X.BADD, 6, 6, 1, 0, 0], [X.BSVF, 0, 0, 20, 5 + 16 * 6 + 256 * rnd(5) + 2048 * rnd(2) + 4096, 0], [X.BMOV, 1, 0, 0, 0, 0]] };
+    const n = 2000, L = Array.from({ length: n }, () => rnd(40) ? 0 : rnd(900) / 100), R = Array.from({ length: n }, () => rnd(200) ? 0 : 0.2), kn = [0, 50, 50, 50], a = MC.machine(p, SR).run(L, R, kn), b = call('microRun', p, L, R, kn, SR);
+    const at = a.L.findIndex((/** @type {number} */ x, /** @type {number} */ i) => x !== Math.fround(b[0][i])); if (at >= 0) bad = JSON.stringify({ t, at, core: a.L[at], engine: b[0][at], list: MC.listing(p) }).slice(0, 700);
+  }
+  ok(!bad, 'BSVF with its ring: 80 random ones the same to the bit ' + bad);
 }
 
 // ---- 960: its tune, RUN, SHIFT, RESET, TIMING
 {
-  const seq = extra => 'let s = sequencer960(r, "960 SEQUENCER", 4)\nseqrow("a", [0, 1, 0, 1, 0.5, 0, 0, 0])\n' + pitched('s.rowa') + extra;
+  const seq = (/** @type {string} */ extra) => 'let s = sequencer960(r, "960 SEQUENCER", 4)\nseqrow("a", [0, 1, 0, 1, 0.5, 0, 0, 0])\n' + pitched('s.rowa') + extra;
   const x = await heard(seq(''), { secs: 2.3 }), want = [110, 220, 110, 220, 155.6, 110, 110, 110, 110];
   ok(want.every((f, k) => near(step(x, k * 0.25, 0.25), f, 5)), '960 at 4 Hz: row A stage by stage, round again (' + list(want.map((f, k) => step(x, k * 0.25, 0.25))) + ')');
   const skip = await heard(seq('for k in [2, 6, 7, 8]\nset("960sequencer.seq", "play" + str(k), 0)\nend\n'), { secs: 1.3 });

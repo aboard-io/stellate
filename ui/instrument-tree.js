@@ -861,6 +861,7 @@ const RACK_HOME = {
   'field-case': ['rack-field-case', 'synths', 'modular-cabinets', 'Field Case', 'portable modular,semi modular,spring reverb,three oscillators'],
   'hundred': ['rack-hundred', 'synths', 'modular-cabinets', 'Hundred', 'west coast modular,touch plates,eight stages,chance,wavefolder'],
   'matrix-cabinet': ['rack-matrix-cabinet', 'synths', 'modular-cabinets', 'Matrix Cabinet', 'patch matrix,ladder filter,random cutoff,modular'],
+  'switchback': ['rack-switchback', 'synths', 'modular-cabinets', 'Switchback', 'west coast modular,patch programmable,slope generator,function generator,wave multiplier,smooth and stepped,touch sequencer,banana cords'],
   'west': ['rack-west', 'synths', 'modular-cabinets', 'West Coast voice', 'west coast modular,complex oscillator,low pass gate,wavefolder'],
   'west-200': ['rack-west-200', 'synths', 'modular-cabinets', 'West 200', 'west coast modular,complex oscillator,function generator,low pass gate'],
   'west-208': ['rack-west-208', 'synths', 'modular-cabinets', 'West 208', 'portable west coast,easel,touch keyboard,pulser,low pass gate'],

@@ -199,7 +199,7 @@ KFN and BFN share these functions: 0 log2, 1 2^a, 2 log10, 3 10^a, 4 sin 2πa, 5
 |---|---|---|
 | BQ | 10 | runs a biquad on one channel |
 | BQGATE | 11 | the same, only where a gate is open |
-| BSVF | 20 | a state-variable filter: low, band, high, notch or between |
+| BSVF | 20 | a state-variable filter: low, band, high, notch or between; with its ring bit (4096) the resonance goes from a Q of 10 to one of 500 |
 | BLADDER | 96 | a transistor ladder, 0.55 of a sample late |
 | BDIODE | 64 | a diode ladder |
 | BCOMB | 18 | a comb filter on lines 0 to 3 |

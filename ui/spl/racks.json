@@ -3158,6 +3158,76 @@
    "cabinet": "stellate-85"
   },
   {
+   "id": "switchback",
+   "title": "Switchback",
+   "design": "SWITCHBACK",
+   "about": "A big cabinet of panels made to be patched into each other, with a car on a track for a sequencer.",
+   "cabinet": "switchback"
+  },
+  {
+   "id": "switchback-barker",
+   "title": "Barker",
+   "design": "BARKER",
+   "about": "A folding bass in a chest of ten bands. Strike it harder and it opens its mouth.",
+   "cabinet": "switchback"
+  },
+  {
+   "id": "switchback-big-dipper",
+   "title": "Big Dipper",
+   "design": "BIG DIPPER",
+   "about": "A car rolling on a track plays ringing filters: quick in the dips, slow over the tops.",
+   "cabinet": "switchback"
+  },
+  {
+   "id": "switchback-crooked-stairs",
+   "title": "Crooked Stairs",
+   "design": "CROOKED STAIRS",
+   "about": "A staircase that climbs by feeding on itself, and a swing that crosses it.",
+   "cabinet": "switchback"
+  },
+  {
+   "id": "switchback-ghost-train",
+   "title": "Ghost Train",
+   "design": "GHOST TRAIN",
+   "about": "A drone in the dark, pulled by three slow swings. Hold one low key and wait.",
+   "cabinet": "switchback"
+  },
+  {
+   "id": "switchback-one-slope",
+   "title": "One Slope",
+   "design": "ONE SLOPE",
+   "about": "No oscillator at all: slopes that run so fast they sing, shaped by slopes that do not.",
+   "cabinet": "switchback"
+  },
+  {
+   "id": "switchback-palm-reader",
+   "title": "Palm Reader",
+   "design": "PALM READER",
+   "about": "Each key is a stage of four voltages, not a note: sixteen sounds under the hand.",
+   "cabinet": "switchback"
+  },
+  {
+   "id": "switchback-penny-arcade",
+   "title": "Penny Arcade",
+   "design": "PENNY ARCADE",
+   "about": "Drums made by knocking on filters, to a rhythm made by dividing one clock three ways.",
+   "cabinet": "switchback"
+  },
+  {
+   "id": "switchback-three-blind-mice",
+   "title": "Three Blind Mice",
+   "design": "THREE BLIND MICE",
+   "about": "One line of sixteen notes handed down a row of three voices, each a step behind the last.",
+   "cabinet": "switchback"
+  },
+  {
+   "id": "switchback-undertow",
+   "title": "Undertow",
+   "design": "UNDERTOW",
+   "about": "A chord that hangs below the note, made by slopes that miss most of what they are told.",
+   "cabinet": "switchback"
+  },
+  {
    "id": "tandem",
    "title": "Tandem",
    "design": "TANDEM",
@@ -5546,7 +5616,7 @@
    "fn": "theride",
    "title": "SWITCHBACK THE RIDE",
    "args": [],
-   "about": "A car on a track, let go. Eight posts, each as high as its slider, hold up a track that joins the last to the first, and a car runs on it under GRAVITY. A pulse into START puts it at the first post, at rest. What it does after that it does by falling: it is quick in the dips and slow over the tops, and with not enough behind it, it rocks in a dip, less and less, until DRAG stops it. CHAIN pulls it along at a walk wherever the track climbs, as the real ones have; at 0 there is none. PUSH blows on it, either way, and BRAKE holds it. HEIGHT is where it is, SPEED how fast, FALLS a pulse each time it tips over a top, POST a pulse at every post it passes and POST 1 to POST 8 while it is there. Its time comes from its notes: low posts are soon over and high ones are slow. Jacks: START, PUSH, BRAKE. Knobs: GRAVITY, DRAG, CHAIN, H1 to H8."
+   "about": "A car on a track, let go. Eight posts, each as high as its slider, hold up a track that joins the last to the first, and a car runs on it under GRAVITY. A pulse into START puts it on the first post and shoves it off. What it does after that it does by falling: it is quick in the dips and slow over the tops, and with not enough behind it, it rocks in a dip, less and less, until DRAG stops it. CHAIN hauls it from the last post back to the first, as the real ones have; at 0 there is none. PUSH blows on it, either way, and BRAKE holds it. HEIGHT is where it is, SPEED how fast, FALLS is 1 while it is going down, POST a pulse at every post it passes and POST 1 to POST 8 while it is there. Its time comes from its notes: low posts are soon over and high ones are slow. Jacks: START, PUSH, BRAKE. Knobs: GRAVITY, DRAG, CHAIN, H1 to H8."
   },
   {
    "lib": "switchback-control",
@@ -5623,7 +5693,7 @@
    "fn": "multipliers",
    "title": "SWITCHBACK MULTIPLIERS",
    "args": [],
-   "about": "Three unlike ways to make more of a wave than went in, each by a voltage. TURNS folds it back on itself as far as nine times: odd harmonics, a sweep like a mouth opening. MIRRORS lifts its lower half over its upper and does it again, and again, so its pitch climbs by octaves. SQUEEZE folds it round and then drives it flat, hollow and reedy, a clarinet to a saw-mill. Jacks: TURNS IN, MIRROR IN, SQUEEZE IN and the CV of each. Out: TURNS, MIRRORS, SQUEEZE. Knobs: TURNS, MIRRORS, SQUEEZE."
+   "about": "Three unlike ways to make more of a wave than went in, each by a voltage. TURNS folds it back on itself as far as nine times: odd harmonics, a sweep like a mouth opening. MIRRORS lifts its lower half over its upper and does it again, and again, so a triangle climbs by octaves and a sine goes to pieces as it does. SQUEEZE folds it round and then drives it flat, hollow and reedy, a clarinet to a saw-mill. Jacks: TURNS IN, MIRRORS IN, SQUEEZE IN and the CV of each. Out: TURNS, MIRRORS, SQUEEZE. Knobs: TURNS BY, MIRRORS BY, SQUEEZE BY."
   },
   {
    "lib": "switchback-sound",

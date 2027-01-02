@@ -348,7 +348,7 @@ say song.tracks[1].inserts[0].key
 0
 ```
 
-See also: [`insert.keyHp`](cmd-insert.md#insert-keyhp), [`insert.param`](cmd-insert.md#insert-param), [Mixing](../mixing.md).
+See also: [`insert.keyHp`](cmd-insert.md#insert-keyhp), [`insert.param`](cmd-insert.md#insert-param), [`mixing`](lib-switchback-sound.md#mixing).
 
 ## insert.keyHp
 

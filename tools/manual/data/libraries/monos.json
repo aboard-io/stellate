@@ -1,5 +1,5 @@
 {
- "about": "The monosynths library holds six whole instruments for one key or two at a time, each a single module in a rack.",
+ "about": "The monosynths library holds seven whole instruments for one key or two at a time, each a single module in a rack.",
  "intro": "Each function makes the module and puts the rack on the selected track. It also sets how the keys play. The first knobs of each are the ones that lanes, LFOs and MIDI knobs move, as **RACK 1** and on. The short ways to write their notes, `acid` and `chords`, are in the classics library, which this one brings with it.",
  "guide": [
   "racks",
@@ -123,6 +123,71 @@
     "name": "TRIPHAMMER"
    },
    "notes": "With `run: 0` the wheel stands, and every key trips the next cam"
+  },
+  "telltale": {
+   "about": "Makes TELLTALE, a synthesizer with one oscillator and a story of up to 32 steps. It tells the story while a key is held, a little differently each time around.",
+   "params": {
+    "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`. The names are in the table, without `i_`. `story` makes this map from a line of steps"
+   },
+   "example": "use \"monos\"\ntrack.select track=2\ntelltale(rack(\"LINE\"), story(\"0! . 0 12 0~ 0 . 7\", {retell: 0.28}))\nnote.add pitch=48 step=0 length=16",
+   "returns": "(map) `r`, the rack, and `m`, the module",
+   "see": [
+    "monos:story",
+    "monos:trivet"
+   ],
+   "panel": {
+    "call": "telltale(r, {})",
+    "name": "TELLTALE"
+   }
+  },
+  "story": {
+   "about": "Turns a line of steps into settings for TELLTALE.",
+   "params": {
+    "text": "(string) A word for each step, in semitones above the key. `.` is a rest, `0!` is hard, `0~` is held into the next, `0:` is played twice and `0;` three times",
+    "more": "(map) Any other settings of TELLTALE, by name"
+   },
+   "example": "use \"monos\"\ntrack.select track=2\nlet at = story(\"0! . 7 12:\", {retell: 0.2})\nsay at.steps",
+   "returns": "(map) The settings, for `telltale` or `trivet`",
+   "see": [
+    "monos:telltale"
+   ]
+  },
+  "trivet": {
+   "about": "Puts TELLTALE, TAPROOT and TRIPHAMMER in one case, where one key plays all three. No cable joins them yet.",
+   "params": {
+    "told": "(map) The settings of TELLTALE",
+    "grown": "(map) The settings of TAPROOT",
+    "struck": "(map) The settings of TRIPHAMMER"
+   },
+   "example": "use \"monos\"\ntrack.select track=2\nlet c = trivet(rack(\"TRIVET\"), story(\"0 3 7 10\", {}), {}, {})\npatch(c.h, \"struck\", c.t, \"clock_in\")\nnote.add pitch=48 step=0 length=16",
+   "returns": "(map) The three instruments: `t`, TELLTALE, `r`, TAPROOT, and `h`, TRIPHAMMER",
+   "see": [
+    "monos:patch"
+   ]
+  },
+  "patch": {
+   "about": "Joins two instruments of a TRIVET with a cable.",
+   "params": {
+    "one": "(map) The instrument that the signal comes from",
+    "out": "(string) The name of its output",
+    "other": "(map) The instrument that the signal goes to",
+    "into": "(string) The name of its input"
+   },
+   "example": "use \"monos\"\ntrack.select track=2\nlet c = trivet(rack(\"TRIVET\"), story(\"0 3 7 10\", {}), {}, {})\npatch(c.h, \"struck\", c.t, \"clock_in\")\nsay keys(c)",
+   "see": [
+    "monos:trivet"
+   ]
+  },
+  "heard": {
+   "about": "Sends an output of an instrument to both sides of the rack's own output.",
+   "params": {
+    "c": "(map) The instrument",
+    "out": "(string) The name of its output"
+   },
+   "example": "use \"monos\"\ntrack.select track=2\nlet c = trivet(rack(\"TRIVET\"), story(\"0 3 7 10\", {}), {}, {})\nheard(c.t, \"out\")\nsay keys(c)",
+   "see": [
+    "monos:trivet"
+   ]
   }
  }
 }
