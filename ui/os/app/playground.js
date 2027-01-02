@@ -401,6 +401,106 @@ function conductor(){
     }
     return line;
   }
+  // Arrange one bar vertically, after blending and tuning. Only borrow time:
+  // every pitch, drum pad, voicing and syllable belongs to its own player.
+  /** @param {FieldSeat[]} seats @param {ReturnType<typeof context>} ctx @param {number} bar @param {boolean} dialogue */
+  function arrange(seats,ctx,bar,dialogue){
+    const players=seats.map((seat,i)=>{
+      const line=seat.mute||seat.role==='production'||seat.transfer?.audio?[]:phrase(seat,ctx,bar);
+      const starts=[...new Set(line.map(n=>n.s))];
+      return {i,role:seat.role,line,starts};
+    });
+    const active=players.filter(p=>p.line.length);
+    const pulse=active.find(p=>p.role==='drums')||active.find(p=>p.role==='bass');
+    // Prefer the singer or tune. Within a role, let the part with more
+    // independent attacks ask the question, rather than counting chord tones.
+    const order=['voice','melody','harmony','bass'];
+    const pitched=active.filter(p=>p.role!=='drums').sort((a,b)=>
+      order.indexOf(a.role)-order.indexOf(b.role)||b.starts.length-a.starts.length);
+    // Let a second pitched player open the cadence and give the tune
+    // the last word. Only switch if both halves have material to play.
+    const [first,second]=pitched;
+    if(dialogue&&bar%4===3&&first&&second&&second.role!=='bass'&&
+       second.starts.some(s=>s<6)&&first.starts.some(s=>s>=8&&s<=13)){
+      pitched[0]=second;pitched[1]=first;
+    }
+    const lead=pitched[0];
+    const turn={pulse:pulse?.i??-1,lead:first?.i??-1,answer:-1,step:-1,echo:/** @type {number[]} */ ([])};
+    if(!dialogue||!lead||lead.role==='bass')return {players,turn};
+
+    // Look for a real entrance near a breath or accent. Prefer an upper
+    // voice. The bass can answer too, without losing the groove underneath.
+    const partners=pitched.slice(1).flatMap(p=>{
+      if(bar%4===0)return [];
+      const doubles=p.starts.filter(s=>p.line.some(a=>a.s===s&&lead.line.some(b=>b.s===s&&!pc(a.n-b.n)))).length;
+      const parallel=doubles>=2&&doubles*3>=2*Math.max(p.starts.length,lead.starts.length);
+      // Leave the opening statement intact. Trade on phrase endings;
+      // separate parallel lines earlier if they shadow one another.
+      if(!(bar%2)&&(!parallel||p.role==='bass'))return [];
+      return p.starts.filter(s=>s>=6&&s<=13).map(step=>{
+        const before=lead.line.filter(n=>n.s<step);
+        if(!before.length||!lead.line.some(n=>n.s+(n.l||1)>step))return null;
+        const attacks=p.starts.filter(s=>s>=step).length;
+        if(p.role==='bass'&&attacks<2)return null;
+        const end=Math.max(...before.map(n=>n.s+(n.l||1)));
+        const gap=step-end;
+        // Prefer a landing on the other genre's strongest local beat.
+        const accent=Math.max(0,...(pulse?.line||[]).filter(n=>n.s===step).map(n=>n.v??90));
+        const strength=Math.max(...p.line.filter(n=>n.s===step).map(n=>n.v??90));
+        const score=(p.role==='bass'?-8:0)+Math.min(3,attacks)+(strength+accent)/64+
+          (gap>=0?2:0)-Math.abs(gap)*.4-Math.abs(step-8)*.45;
+        return {p,step,score};
+      });
+    });
+    const choice=partners.filter(x=>x!==null).sort((a,b)=>b.score-a.score)[0];
+    if(!choice)return {players,turn};
+    const {p,step}=choice;
+    turn.lead=lead.i;turn.answer=p.i;turn.step=step;
+    // Keep the call, then clear the floor. Don't cut through a chord
+    // note by note. Preserve a bass player's opening and the whole kit.
+    lead.line=lead.line.filter(n=>n.s<step);
+    for(const n of lead.line)n.l=Math.min(n.l||1,step-n.s);
+    if(p.role!=='bass')p.line=p.line.filter(n=>n.s>=step);
+    // When the reply has room, repeat the call's opening rhythm on
+    // its own pitches. Move whole attacks together, including chord
+    // tones. Leave cadences, bass patterns and later ornaments intact.
+    if(p.role!=='bass'&&bar%4===1){
+      const call=lead.starts.filter(s=>s<step);
+      const reply=p.starts.filter(s=>s>=step);
+      const count=Math.min(3,call.length,reply.length);
+      const echo=call.slice(0,count).map(s=>step+s-(call[0]??0));
+      if(count>=2&&(echo.at(-1)??16)<(reply[count]??16)&&echo.some((s,i)=>s!==reply[i])){
+        turn.echo=echo;
+        for(const n of p.line){
+          const i=reply.indexOf(n.s),at=echo[i];
+          if(at==null)continue;
+          n.s=at;
+          n.l=Math.min(n.l||1,(echo[i+1]??reply[i+1]??16)-at);
+        }
+      }
+    }
+    for(const n of p.line)if(n.s>=step)n.v=clamp(Math.round((n.v??90)*(n.s===step?1.32:1.17)),1,127);
+    return {players,turn};
+  }
+  // Live playback and map inspection share the same eight-bar score.
+  // Cache only the current band. A take can revisit a bar at any phase.
+  let last='';
+  /** @type {ReturnType<typeof arrange>[]} */
+  let chart=[];
+  /** @param {FieldSeat[]} seats @param {ReturnType<typeof context>} ctx @param {boolean} dialogue */
+  function ensemble(seats,ctx,dialogue){
+    const key=JSON.stringify([seats,dialogue]);
+    if(key!==last){
+      // A muted player still belongs to the arrangement. Dropping the
+      // drums for a break mustn't reset how the upper voices interact.
+      const sources=new Set(seats.filter(s=>s.role!=='production').flatMap(({genre,blend})=>
+        blend&&blend.amount>0&&blend.amount<100?[blend.from,blend.to]:[genre]));
+      const trade=dialogue&&sources.size>1&&!seats.some(s=>s.transfer);
+      chart=Array.from({length:cycle},(_,bar)=>arrange(seats,ctx,bar,trade));
+      last=key;
+    }
+    return chart;
+  }
   // Write only changes, held until the next downbeat. These are normal
   // song lanes, so seeking, export and reopening use the same values.
   /** @param {Song} song @param {string} param @param {{bar:number,value:number}[]} steps
@@ -513,6 +613,7 @@ function conductor(){
     let elapsed=0,bpm=ctx.bpm;
     for(const [k,span] of spans.entries()){
       const {seats,start,bars}=span,c=context(seats),id='s'+(k+1);
+      const chart=budget?[]:ensemble(seats,c,span.dialogue);
       if(c.bpm!==bpm){if(!song.tempo.length)song.tempo.push({bar:0,bpm});bpm=c.bpm;song.tempo.push({bar:elapsed,bpm});}
       const production=seats.find(s=>s.role==='production');
       const desk=production?.mute?null:c.desk;
@@ -613,7 +714,8 @@ function conductor(){
         const backing=seat.role==='bass'&&!seat.copy&&!seat.pin?seats.find(s=>s.transfer&&!s.mute)?.transfer?.audio:null;
         const pattern=M.newPattern((seat.blend?describe(seat.blend):seat.genre).slice(0,24),bars*16);
         if(!seat.mute)for(let j=0;j<bars;j++){
-          for(const note of phrase(seat,c,(start+j)%cycle)){
+          for(const source of chart[(start+j)%cycle]?.players[i]?.line||[]){
+            const note={...source};
             const root=backing?.cues[(start+j)%4]?.root;
             if(root!=null)note.n+=pc(root-note.n+6)-6;
             note.s+=j*16;
@@ -653,7 +755,7 @@ function conductor(){
     for(const scene of song.scenes)while(scene.pats.length<song.tracks.length)scene.pats.push(-1);
     return song;
   }
-  return {build,print,part:player,context,production,productionPair,producer};
+  return {build,ensemble,print,part:player,context,production,productionPair,producer};
 }
 
 /** @param {()=>number} [clock] @returns {FieldSession} */
@@ -686,7 +788,8 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
   }
   /** @type {FieldSeat[]} */
   const seats=roles.map((role,i)=>({role,genre:starts[i]||initial,pin:false,mute:role==='voice',linked:false}));
-  /** @type {FieldSeat[][]} */
+  let dialogue=true;
+  /** @type {FieldBand[]} */
   const undo=[];
   /** @type {FieldFrame[]} */
   let frames=[];
@@ -696,20 +799,23 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
   let owned='',writing=false,review=false,start=0,length=0,message='',phase=0;
   const playing=()=>!!owned&&M.song.id===owned&&!!A.designGenreHearing();
   const bar=()=>Math.max(0,Math.floor(clock()/16));
-  function view(){
+  function viewing(){
     if(review){
       const at=bar();
-      for(let i=frames.length-1;i>=0;i--){const f=frames[i];if(f&&f.bar<=at)return f.seats;}
+      for(let i=frames.length-1;i>=0;i--){const f=frames[i];if(f&&f.bar<=at)return f;}
     }
-    return seats;
+    return {seats,dialogue};
   }
-  /** @param {FieldSeat[]} next @param {FieldFrame[]} [take] */
-  function play(next,take=frames){
+  const view=()=>review?viewing().seats:seats;
+  const stepInBar=()=>playing()?Math.max(0,Math.floor(clock()))%16:0;
+  const measure=()=>((playing()?bar():0)+(review?phase:0))%cycle;
+  /** @param {FieldSeat[]} next @param {FieldFrame[]} [take] @param {boolean} [trade] */
+  function play(next,take=frames,trade=dialogue){
     // Tonic and swing subdivision are song-wide. Hold both while
     // recording so the live groove matches the saved song.
     const opening=writing&&take[0]?band.context(take[0].seats):null;
     windowBar=playing()?Math.floor(bar()/cycle)*cycle:0;
-    const song=band.build([{start:0,bars:cycle,seats:next,offset:windowBar}],true,opening?.key);
+    const song=band.build([{start:0,bars:cycle,seats:next,dialogue:trade,offset:windowBar}],true,opening?.key);
     if(opening)song.swingDiv=opening.rhythm.swingDiv||16;
     A.playgroundHear(song,false);owned=String(M.song.id);review=false;
   }
@@ -722,21 +828,21 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
   function recorded(total,take,budget=0){
     const spans=take.flatMap((f,k)=>{
       const bars=Math.min(total,take[k+1]?.bar??total)-f.bar;
-      return bars>0?[{start:phase+f.bar,bars,seats:f.seats}]:[];
+      return bars>0?[{start:phase+f.bar,bars,seats:f.seats,dialogue:f.dialogue}]:[];
     });
     if(budget)return band.build(spans,false,undefined,budget);
     // Work in short, independently editable patterns even if no one moved.
     return band.build(spans.flatMap(s=>Array.from({length:Math.ceil(s.bars/4)},(_,i)=>({
-      start:s.start+i*4,bars:Math.min(4,s.bars-i*4),seats:s.seats
+      start:s.start+i*4,bars:Math.min(4,s.bars-i*4),seats:s.seats,dialogue:s.dialogue
     }))));
   }
-  /** @param {FieldSeat[]} next @param {boolean} [remember] @param {boolean} [sound] @param {boolean} [everyone] */
-  function commit(next,remember=true,sound=true,everyone=false){
+  /** @param {FieldSeat[]} next @param {boolean} [remember] @param {boolean} [sound] @param {boolean} [everyone] @param {boolean} [trade] */
+  function commit(next,remember=true,sound=true,everyone=false,trade=dialogue){
     const due=Math.max(0,bar()+1-start);
     let take=frames;
     if(writing&&sound&&due<limit){
       take=frames.filter(f=>f.bar<due);
-      take.push({bar:due,seats:structuredClone(next)});
+      take.push({bar:due,dialogue:trade,seats:structuredClone(next)});
       // Reject a move that cannot be saved before affecting playback.
       // A new desk can take a channel per musician. Leave enough room
       // for the rest of a full-band sweep, even with a new sound each bar.
@@ -746,10 +852,10 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
         ?moving*Math.ceil((limit-due-1)/(M.MAX_SOUNDS+1)):0;
       recorded(due+1,take,Math.max(next.length,M.MAX_TRACKS-reserve));
     }
-    if(sound)play(next,take);
-    if(remember){undo.push(structuredClone(seats));if(undo.length>96)undo.shift();}
+    if(sound)play(next,take,trade);
+    if(remember){undo.push({seats:structuredClone(seats),dialogue});if(undo.length>96)undo.shift();}
     revision++;
-    seats.splice(0,seats.length,...next);frames=take;
+    seats.splice(0,seats.length,...next);frames=take;dialogue=trade;
   }
   let gesture='',lastGesture='';
   /** @param {number} i @param {string} name @param {boolean} [remember] @param {FieldBlend} [pair] */
@@ -834,6 +940,7 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
   function can(action,i,value){
     const s=seats[i];
     switch(action){
+      case 'dialogue':return !review;
       case 'play':return !playing();
       case 'stop':return playing();
       case 'record':return !writing&&!review;
@@ -870,10 +977,12 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
       const running=playing();
       if(!running)play(seats);
       start=running?Math.ceil(clock()/16):0;phase=start%cycle;
-      frames=[{bar:0,seats:structuredClone(seats)}];length=0;writing=true;return;
+      frames=[{bar:0,dialogue,seats:structuredClone(seats)}];length=0;writing=true;return;
     }
     path=null;
-    if(action==='lasso'){
+    if(action==='dialogue'){
+      commit(seats,true,true,false,!dialogue);
+    }else if(action==='lasso'){
       const indices=new Set(value.split(',').map(Number));
       commit(seats.map((s,j)=>({...s,linked:indices.has(j)})),true,false);
     }else if(action==='route'){
@@ -882,7 +991,7 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
       if(names.length)path={i,names,at:bar()+1};
     }else if(action==='place')place(i,value);
     else if(action==='undo'){
-      const prior=undo.at(-1);if(prior){commit(prior,false);undo.pop();}
+      const prior=undo.at(-1);if(prior){commit(prior.seats,false,true,false,prior.dialogue);undo.pop();}
     }else{
       const next=structuredClone(seats),seat=next[i];if(!seat)return;
       if(action==='pin')seat.pin=!seat.pin;
@@ -912,7 +1021,10 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
   /** @returns {StudioMapPlacement[]} */
   function project(){
     const out=/** @type {StudioMapPlacement[]} */ ([]);
-    const seats=view(),ctx=band.context(seats);
+    const {seats,dialogue}=viewing(),ctx=band.context(seats);
+    const turns=band.ensemble(seats,ctx,dialogue).map(b=>({...b.turn}));
+    out.push({key:'dialogue',command:'playground.dialogue',group:'playground',label:msg('pg-dialogue'),
+      meta:{on:dialogue,turns,current:measure(),step:stepInBar()}});
     /** @param {string} id @param {number} i @param {string} text */
     const command=(id,i,text)=>out.push({key:i<0?id:id+'-'+i,command:'playground.'+id,bind:i<0?{}:{i},group:'playground',label:text});
     for(let j=0;j<=seats.length;j++){
@@ -976,7 +1088,7 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
       return {ok:false,why:message};
     }
   }};
-  const session={map,seats,failed:(/** @type {string} */ why)=>{message=why;},find,view,transfer,blend,edit,can,tick,status:()=>({playing:playing(),recording:writing,review,bar:bar(),length,queued:path?.names.length||0,message}),
+  const session={map,seats,failed:(/** @type {string} */ why)=>{message=why;},find,view,transfer,blend,edit,can,tick,status:()=>({playing:playing(),recording:writing,review,bar:bar(),step:stepInBar(),measure:measure(),dialogue:review?viewing().dialogue:dialogue,length,queued:path?.names.length||0,message}),
     close(){stop();if(A.field===session)delete A.field;}};
   A.field=session;
   return session;
@@ -1025,6 +1137,9 @@ C.defs('design',[
     when:(_,a)=>!!A.field?.can('place',a.i,a.genre),whyNot:(_,a)=>noPlayer(a.i,true)||(seatOf(a.i)?.pin?'Unpin this musician first':'Choose a genre on the map'),
     gen:()=>A.field?{i:0,genre:A.field.seats[0]?.genre||''}:{i:0,genre:'HOUSE'},
     run:(_,a)=>attempt(()=>A.field?.edit('place',a.i,a.genre))},
+  {id:'playground.dialogue',args:{on:'bool?'},label:msg('pg-dialogue'),noIcon:'whole band switch',tip:msg('pg-dialogue-help'),
+    when:()=>!!A.field?.can('dialogue',-1,''),whyNot:()=>noPlayer(0,false)||msg('pg-unavailable'),gen:()=>({}),
+    run:(_,a)=>a.on==null||a.on!==A.field?.status().dialogue?act('dialogue'):undefined},
   {id:'playground.blend',args:{i:'int',from:'str',to:'str',amount:'int'},label:'Blend genres',noIcon:'genre field',
     tip:'Combine two genres in one part. Move from 0 to 100, or try 50 for equal weight.',
     when:(_,a)=>!!A.field?.can('place',a.i,a.from)&&A.field.can('place',a.i,a.to)&&a.amount>=0&&a.amount<=100,

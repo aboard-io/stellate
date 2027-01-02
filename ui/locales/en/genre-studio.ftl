@@ -492,3 +492,6 @@ gs-play-section = Join this section
 gs-written = Written
 gs-score-help = Change a section to shape all its repeats. Editing a note writes just this player's bar on this pass. Restore it to follow the generator again.
 gs-open-playing = Open playing section
+pg-dialogue = Call and response
+pg-dialogue-help = In a genre mix, let players take turns at phrase endings. Switch off to hear the original parts together.
+pg-answers = { $lead } → { $answer }

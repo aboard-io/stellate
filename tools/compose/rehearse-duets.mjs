@@ -54,6 +54,7 @@ for(const [name,from,to,bars,cues,levels] of plans){
     assert(r.ok,r.ok?'':key+' '+r.why);
     calls++;
   }
+  const turns=()=>sure(item('dialogue').meta?.turns,name);
   const fields=()=>Object.fromEntries(item('blend').fields.map(f=>[f.name,f.value]));
   // A map reader should be able to adjust only the percentage and undo it,
   // without remembering either name or guessing the production weighting.
@@ -82,6 +83,7 @@ for(const [name,from,to,bars,cues,levels] of plans){
     if(save)writeFileSync(stem+'.s88',data);
   }
   await run('everyone',{genre:to});
+  assert(turns().every(t=>t.answer===-1),'single genre keeps its written parts');
   await run(player('harmony').key,{genre:from});
   await run(player('melody').key,{genre:from});
   // Footwork opens with six single claps. The borrowed groove should
@@ -91,6 +93,28 @@ for(const [name,from,to,bars,cues,levels] of plans){
     assert(kicks.size>=7,'borrow an established groove');
   }
   if(from==='GAMELAN')assert(M.song.tuning,'keep the lead tuning');
+  const ensemble=JSON.stringify(M.song.tracks);
+  const chart=turns();
+  assert.equal(chart.length,8);
+  assert(chart.some(t=>t.answer===2),name+' has a reply');
+  for(const [b,t] of chart.entries()){
+    assert.equal(t.pulse,0);
+    assert([2,3].includes(t.lead));
+    if(t.answer<0)continue;
+    const at=b*16+t.step;
+    assert(notes(t.answer).some(n=>n.s===at));
+    for(const offset of t.echo)assert(notes(t.answer).some(n=>n.s===b*16+offset));
+    assert(notes(t.lead).filter(n=>n.s>=b*16&&n.s<b*16+16).every(n=>n.s+(n.l??1)<=at));
+  }
+  const trading=M.song.tracks.map((_,i)=>notes(i));
+  const kit=notes(0);
+  await run('dialogue',{on:false});
+  await run('dialogue',{on:false}); // explicit state is idempotent
+  assert.equal(item('dialogue').meta?.on,false);
+  assert(turns().every(t=>t.answer===-1));
+  assert.notEqual(JSON.stringify(M.song.tracks),ensemble);
+  assert.deepEqual(notes(0),kit);
+  const straight=M.song.tracks.map((_,i)=>notes(i));
   const reference=backing(),lead=notes(3);
   const melody=sure(map.read().find(x=>x.command==='playground.blend'&&x.meta?.role==='melody'),name);
   await run(melody.key,{from,to,amount:49});
@@ -101,10 +125,39 @@ for(const [name,from,to,bars,cues,levels] of plans){
   assert.deepEqual(notes(3),lead);
   assert.equal(backing(),reference);
 
+  await run('undo');
+  assert.equal(item('dialogue').meta?.on,true);
+  assert.equal(JSON.stringify(M.song.tracks),ensemble);
+  assert.deepEqual(turns(),chart);
+  // Start partway through the loop, switch the relationship off and
+  // back on, then verify both the readout and the notes at each boundary.
+  step=16;await run('record');
+  step=24;await run('dialogue');
+  step=40;await run('dialogue');
+  step=64;await run('finish');
+  step=0;await run('listen');
+  assert(!item('dialogue').enabled);
+  for(const [i,on] of [true,false,true].entries()){
+    step=i*16;session.tick();
+    assert.equal(item('dialogue').meta?.on,on);
+    assert.equal(item('dialogue').meta?.current,i+1);
+    if(on)assert.deepEqual(turns(),chart);
+    else assert(turns().every(t=>t.answer===-1));
+    const start=(i+1)*16;
+    for(const [t,line] of (on?trading:straight).entries()){
+      const expected=line.filter(n=>n.s>=start&&n.s<start+16).map(n=>({...n,s:n.s-start}));
+      assert.deepEqual(M.song.tracks[t]?.patterns[i]?.notes,expected,name+' offset replay');
+    }
+  }
+  await run('stop');
+  step=0;await run('play');
   const muted=new Set([4]); // The singer starts silent.
   /** @type {Set<number>[]} */
   const expected=[];
-  for(const [bar,...moves] of cues){
+  /** @type {StageNote[][][]} */
+  const live=[];
+  let exchanges=0;
+  for(const [index,[bar,...moves]] of cues.entries()){
     step=Math.max(0,bar*16-4);session.tick();
     for(const move of moves){
       if(typeof move==='number')await run(melody.key,{from,to,amount:move});
@@ -116,11 +169,26 @@ for(const [name,from,to,bars,cues,levels] of plans){
       assert(session.status().playing);
     }
     expected.push(new Set(muted));
+    const end=cues[index+1]?.[0]??bars;
+    const parts=M.song.tracks.map((_,i)=>notes(i));
+    const plan=turns();
+    for(let b=bar;b<end;b++){
+      const turn=sure(plan[b%8],name);
+      if(turn.answer>=0){
+        exchanges++;
+        for(const role of [turn.lead,turn.answer])assert(!muted.has(role));
+      }
+    }
+    live.push(parts.map(line=>Array.from({length:end-bar},(_,j)=>{
+      const start=(bar+j)%8*16;
+      return line.filter(n=>n.s>=start&&n.s<start+16).map(n=>({...n,s:n.s-start+j*16}));
+    }).flat()));
     if(!bar)await run('record');
     assert(session.status().recording);
   }
   step=bars*16;await run('finish');
   assert.equal(session.status().length,bars);
+  assert(exchanges>0);
   step=0;await run('listen');
   // Each cue starts a new section. A muted part must print rests and
   // each returning part must actually play, including after a one-bar gap.
@@ -130,6 +198,7 @@ for(const [name,from,to,bars,cues,levels] of plans){
     const silent=sure(expected[i],name);
     for(const [t,slot] of scene.pats.entries()){
       const p=sure(M.song.tracks[t]?.patterns[slot],name);
+      assert.deepEqual(p.notes,live[i]?.[t],name+' section '+i+' player '+t+' differs from live');
       assert.equal(p.notes.some(n=>(n.v??90)>0),!silent.has(t),name+' section '+i+' player '+t);
     }
   }
@@ -142,7 +211,7 @@ for(const [name,from,to,bars,cues,levels] of plans){
   for(const [t,value] of levels.entries())assert.notEqual(win.S88C.exec('track.level',{t,value}),false);
   assert.deepEqual(M.song.tracks.slice(0,4).map(t=>t.level),levels);
   check();
-  console.log(name,from,'×',to,'·',bars,'bars · lead attacks in eight bars',busy.length,'→',lead.length,'·',calls,'map calls');
+  console.log(name,from,'×',to,'·',bars,'bars · lead attacks in eight bars',busy.length,'→',lead.length,'·',exchanges,'replies ·',calls,'map calls');
   const edits=win.S88Doc.history.length-history;
   for(let i=0;i<=edits;i++)win.S88Doc.undo();
   assert.equal(JSON.stringify(M.song),original);

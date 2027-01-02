@@ -164,7 +164,12 @@ async function mount(box,host,back){
   });
   search.addEventListener('focus',searchResults);
   root.addEventListener('pointerdown',e=>{if(!picker.contains(/** @type {Node} */(e.target)))results.replaceChildren();});
-  let visible=-2;
+  const dialogue=button('dialogue',()=>run('dialogue'));
+  dialogue.title=msg('pg-dialogue-help');
+  footer.insertBefore(dialogue,readout.nextSibling);
+  /** @type {{lead:number;answer:number;step:number}[]} */
+  let turns=[];
+  let visible=-2,detail='',speaker=-1,lastBar=-1;
   function refresh(){
     const state=live.status(),items=live.map.read();
     if(active>=live.view().length)active=0;
@@ -220,7 +225,13 @@ async function mount(box,host,back){
     }
     if(!state.review)tools.append(button('lasso',()=>{lasso=!lasso;pairing=drawing=false;refresh();},lasso));
     const meta=/** @type {StudioJson} */ (item(active<0?'everyone':'place-'+active)?.meta||{});
-    readout.textContent=[meta.instrument,meta.tuning||meta.scale,msg('pg-pulse',{bpm:Number(meta.bpm)})].filter(Boolean).join('  ·  ');
+    const exchange=item('dialogue');
+    dialogue.disabled=!exchange?.enabled;
+    dialogue.setAttribute('aria-pressed',String(state.dialogue));
+    const chart=/** @type {StudioJson} */ (exchange?.meta||{});
+    turns=/** @type {typeof turns} */ (chart.turns||[]);
+    speaker=lastBar=-1;
+    detail=[meta.instrument,meta.tuning||meta.scale,msg('pg-pulse',{bpm:Number(meta.bpm)})].filter(Boolean).join('  ·  ');
     const p=pairFor();
     strip.hidden=!p||!!state.message||!!current?.pin||pairing||drawing||lasso;
     hint.hidden=!strip.hidden;
@@ -468,8 +479,20 @@ async function mount(box,host,back){
     frame=requestAnimationFrame(draw);
     live.tick();
     const s=live.status();
-    const key=[s.review,s.playing,s.recording,s.recording?0:s.length,s.queued,s.message,live.view().map(v=>(v.transfer?JSON.stringify([v.transfer.mode,v.transfer.amount,v.transfer.from,v.transfer.to]):v.blend?describe(v.blend):v.genre)+v.mute+v.pin+v.linked)].join('/');
+    const key=[s.review,s.dialogue,s.playing,s.recording,s.recording?0:s.length,s.queued,s.message,live.view().map(v=>(v.transfer?JSON.stringify([v.transfer.mode,v.transfer.amount,v.transfer.from,v.transfer.to]):v.blend?describe(v.blend):v.genre)+v.mute+v.pin+v.linked)].join('/');
     if(stamp!==key){stamp=key;refresh();}
+    const turn=turns[s.measure];
+    const reply=s.playing&&turn&&turn.answer>=0?turn:null;
+    if(lastBar!==s.measure){
+      lastBar=s.measure;
+      const lead=reply&&live.view()[reply.lead],answer=reply&&live.view()[reply.answer];
+      readout.textContent=lead&&answer?msg('pg-answers',{lead:label(lead.role),answer:label(answer.role)})+'  ·  '+detail:detail;
+    }
+    const next=reply?(s.step<reply.step?reply.lead:reply.answer):-1;
+    if(speaker!==next){
+      speaker=next;
+      for(const el of rack.querySelectorAll('[data-role]'))el.toggleAttribute('data-speaking',el.getAttribute('data-role')===String(next));
+    }
     const titleText=s.playing?(s.recording?msg('pg-recording')+' · ':'')+msg('pg-bar',{n:s.bar+1})+(s.queued?' → '+s.queued:''):
       s.length?msg('pg-take',{n:s.length}):msg('pg-map');
     if(title.textContent!==titleText)title.textContent=titleText;

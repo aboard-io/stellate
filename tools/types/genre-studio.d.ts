@@ -125,7 +125,7 @@ interface GenreStage {
     field?:ReturnType<GenreStage['S88App']['playgroundField']>;
     playgroundField(clock:()=>number):{
       find(query:string,lens?:string):{name:string;cluster:number;x:number;y:number}[];
-      map: {read(): (StageMapItem & {meta?:{role?:string;source?:string;tone?:string;instrument?:string;picture?:string;production?:{year:number;labs:string[];tape?:number};pin?:boolean;blend?:{from:string;to:string;amount:number}}})[];
+      map: {read(): (StageMapItem & {meta?:{on?:boolean;turns?:{pulse:number;lead:number;answer:number;step:number;echo:number[]}[];current?:number;role?:string;source?:string;tone?:string;instrument?:string;picture?:string;production?:{year:number;labs:string[];tape?:number};pin?:boolean;blend?:{from:string;to:string;amount:number}}})[];
         run(key:string,values?:StageJson,how?:{confirmed?:boolean;group?:string}):StageRan|Promise<StageRan>};
       tick():void; close():void; status():{playing:boolean;length:number;recording:boolean;queued:number};
     };
