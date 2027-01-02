@@ -1,0 +1,13 @@
+/* The board of effects in a plug-in (grid.js): it fills the window, and the face of an effect lies over the whole of it. */
+.pg { position: absolute; inset: 0; overflow: hidden }
+.pg-board, .pg-open { position: absolute; inset: 0 }
+.pg-open:empty { display: none }
+.pg-open { z-index: 5; background: #eef0f2; overflow: auto }
+.pg-board > .lg-board { height: 100%; border-radius: 0 }
+.pg-say { position: absolute; z-index: 6; left: 50%; bottom: 12px; margin: 0; padding: 6px 12px; transform: translateX(-50%); border-radius: 6px; background: #1c1e21; color: #fff; font-size: 14px }
+.pg-say:empty { display: none }
+/* What is outside a plug-in: programs of the song, hardware and other plug-ins, a second engine to compare or to listen on, and the shelf of whole
+   grids, which the shell's own presets are. */
+.lg-choose > button:not([data-lab]), .pg .lab-compare, .pg .ff-listen, .pg .lg-head > button:last-child { display: none !important }
+/* (the window has its name over it already) */
+.pg .lg-head > b { visibility: hidden }

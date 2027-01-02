@@ -384,86 +384,38 @@ function gridEdit(c,a,action) {
   };
   const cell = a.cell;
   const occupied = (/** @type {number} */ k) => inserts.some(x=>x.type!=='OFF' && x.cell===k);
-  if (action==='put' || action==='move') {
-    if (action==='put' && A.insertFree(inserts)>=MAX_GRID) return fail(GRID_FULL);
-    if (!Number.isInteger(cell) || (action==='put' && occupied(cell))) return fail('Choose an empty place.');
-    if (action==='put') {
-      if (!D.INSERTS.includes(a.type) || a.type==='OFF') return fail('Choose an effect.');
-      if (a.type==='LOOPLAB' && !trackOnly(a)) return fail('Looplab needs a track.');
-      let x = newInsert(c.s,a.type);
-      if (a.type==='USER' && a.prog!=null) {
-        const {at,prog,isNew}=bringProg(c.s,a.prog);
-        if (!isEffect(prog) || prog.error) return fail('Choose a working music effect.');
-        if (at<0) return fail('This song has 64 programs of its own already.');
-        if (isNew) {
-          const checked=window.S88Micro.verify(prog);
-          if (!checked.ok) return fail(checked.error || 'Choose a working music effect.');
-          const micro=[...(c.s.micro||[]),{...O.clone(prog),cost:checked.cost}];
-          proposed={...c.s,micro};
-          extra.push(O.set(['micro'],micro));
-        }
-        const p=(prog.defaults||[]).slice();
-        while (p.length<4) p.push(50);
-        x=A.userInsert(c.s,at,p);
+  if (action==='put') {
+    if (A.insertFree(inserts)>=MAX_GRID) return fail(GRID_FULL);
+    if (!Number.isInteger(cell) || occupied(cell)) return fail('Choose an empty place.');
+    if (!D.INSERTS.includes(a.type) || a.type==='OFF') return fail('Choose an effect.');
+    if (a.type==='LOOPLAB' && !trackOnly(a)) return fail('Looplab needs a track.');
+    let x = newInsert(c.s,a.type);
+    if (a.type==='USER' && a.prog!=null) {
+      const {at,prog,isNew}=bringProg(c.s,a.prog);
+      if (!isEffect(prog) || prog.error) return fail('Choose a working music effect.');
+      if (at<0) return fail('This song has 64 programs of its own already.');
+      if (isNew) {
+        const checked=window.S88Micro.verify(prog);
+        if (!checked.ok) return fail(checked.error || 'Choose a working music effect.');
+        const micro=[...(c.s.micro||[]),{...O.clone(prog),cost:checked.cost}];
+        proposed={...c.s,micro};
+        extra.push(O.set(['micro'],micro));
       }
-      x.cell=cell;
-      if (x.type==='EXT HW') {
-        const hw=c.s.io?.hwInsert;
-        x.extHwSend=hw?.sendBus??-1;
-        x.extHwRet=hw?.returnBus??-1;
-        x.extHwLat=hw?.latencySamples??0;
-      }
-      inserts[A.insertFree(inserts)]=x;
-      if (cell%5 && occupied(cell-1))
-        grid.joins.push({from:cell-1,to:cell,kind:'all',level:100,split:50});
-    } else {
-      const x = inserts[a.slot];
-      if (!x || x.type==='OFF') return fail('Choose an effect to move.');
-      const old=x.cell;
-      const other=inserts.find(y=>y.type!=='OFF' && y.cell===cell);
-      if (cell===old) return fail('Choose another place.');
-      // Map both ends from the original grid, including a join between
-      // the swapped Labs. follow() also reads the original lane targets.
-      const moved=(/** @type {number} */ k)=>k===old?cell:other && k===cell?old:k;
-      follow('grid:send:'+old,'grid:send:'+cell);
-      if (other) {
-        follow('grid:send:'+cell,'grid:send:'+old);
-        other.cell=old;
-      }
-      grid.joins=grid.joins.flatMap(j=>{
-        const from=moved(j.from), to=moved(j.to);
-        if (from===j.from && to===j.to) return [j];
-        if (from>=0 && (Math.abs(from%5-to%5)>1 || Math.abs(Math.floor(from/5)-Math.floor(to/5))>1)) return [];
-        for (const field of ['level','split'])
-          follow('grid:'+field+':'+j.from+':'+j.to,'grid:'+field+':'+from+':'+to);
-        return [{...j,from,to}];
-      });
-      x.cell=cell;
+      const p=(prog.defaults||[]).slice();
+      while (p.length<4) p.push(50);
+      x=A.userInsert(c.s,at,p);
     }
-  } else if (action==='join') {
-    const {from,to,kind}=a;
-    const k=grid.joins.findIndex(j=>j.from===from && j.to===to || j.from===to && j.to===from);
-    if (from===-1 && kind==='nothing' && to>=0) {
-      grid.joins[k<0?grid.joins.length:k]={from,to,kind:'all',level:0,split:50};
-    } else if (kind==='none') {
-      if (k<0) return fail('These effects are already apart.');
-      grid.joins.splice(k,1);
-    } else {
-      if (k>=0 && grid.joins[k]?.from!==from)
-        for (const field of ['level','split'])
-          follow('grid:'+field+':'+to+':'+from,'grid:'+field+':'+from+':'+to);
-      const prev = k < 0 ? undefined : grid.joins[k];
-      /** @type {LabJoin} */
-      const edge = { ...(prev ?? { level: 100, split: 50 }), from, to, kind };
-      if (a.level != null) edge.level = O.clone(a.level);
-      if (a.split != null) edge.split = O.clone(a.split);
-      if (a.rate != null) edge.rate = O.clone(a.rate);
-      if (a.levels != null) edge.levels = O.clone(a.levels);
-      if (a.splits != null) edge.splits = O.clone(a.splits);
-      if (a.levelDepth != null) edge.levelDepth = O.clone(a.levelDepth);
-      if (a.splitDepth != null) edge.splitDepth = O.clone(a.splitDepth);
-      grid.joins[k<0?grid.joins.length:k]=edge;
+    if (x.type==='EXT HW') {
+      const hw=c.s.io?.hwInsert;
+      x.extHwSend=hw?.sendBus??-1;
+      x.extHwRet=hw?.returnBus??-1;
+      x.extHwLat=hw?.latencySamples??0;
     }
+    const why=M.gridEdit(grid,'put',{cell,insert:x});
+    if (why) return fail(why);
+  } else if (action==='move' || action==='join') {
+    const why=M.gridEdit(grid,action,{...a,follow});
+    if (why) return fail(why);
   } else if (action==='send') {
     const x=inserts[a.slot];
     if (!x || !['DELAYLAB','VERBLAB'].includes(x.type)) return fail('Choose Delaylab or Verblab.');

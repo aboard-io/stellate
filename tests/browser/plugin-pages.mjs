@@ -49,6 +49,8 @@ const under = bank => {
   window.told = [];
   window.shell = {...preset(0),changes:1,west:false};
   const S = window.shell;
+  /** @returns {{inserts:PlugInsert[],joins?:object[]}} */
+  const testSong = () => JSON.parse(JSON.stringify(S.song)).tracks[0];
   const answer = (/** @type {PlugMessage} */ [cmd,a,b,c,d,e]) => {
     if (cmd === 'look') return {p: S.p, program: S.program, changes: S.changes, loud: 0, hold: false};
     if (cmd === 'open') return {song: JSON.stringify(S.song), doc: S.doc ? JSON.stringify(S.doc) : '', map: S.map ? JSON.stringify(S.map) : '', p: S.p, program: S.program, changes: S.changes};
@@ -59,6 +61,16 @@ const under = bank => {
       if (c) S.song = JSON.parse(String(c));
       if (d) S.doc = JSON.parse(String(d));
       for (const [i,x] of JSON.parse(String(e || '[]'))) S.p[i]=x;
+      // (a grid is taken whole: the parameters stand where its song has them, and it is another song from now on: Core.h, change)
+      if (c && window.S88Plugin.insert === 'GRID') {
+        const V = window.S88PluginMoves, {params,sheet} = window.S88Plugin, {inserts} = testSong();
+        S.p = params.map(q => {
+          const x = inserts.find(x => x.slotId === Number(q.sets[0]?.path[3])), k = q.slot ?? -1, key = String(q.key).split('.').pop();
+          const as = (k >= 0 && sheet.effects?.[x?.type || '']?.find(e => e.slot === k)) || q, move = as.sets[0];
+          return x && move ? Math.max(0, V.where(as, move, k >= 0 ? x.p[k] ?? 0 : key === 'on' ? x.on : x.mix)) : 0;
+        });
+        ++S.changes;
+      }
       return true;
     }
     if (cmd === 'wdGetState') return JSON.stringify(S.song); if (cmd === 'wdSetState') { if (b !== S.changes) return false; S.song = JSON.parse(String(a)); return true; }
@@ -85,7 +97,7 @@ const drone='.dl-master [data-ctl="drive"] .rg';
 for (const plug of list) {
   const loop=plug.id==='loop-lab', grid=plug.id==='effects-grid';
   const control=loop?'.ff-lab .rg[role=slider]:visible':plug.kind==='drone'?drone:
-    grid||plug.id==='clockwork'?'.strip > .fader input[type=range]':'.strip .rg[role=slider]';
+    grid?'.pg-open .rg[role=slider][data-k$=".mix"]:visible':plug.id==='clockwork'?'.strip > .fader input[type=range]':'.strip .rg[role=slider]';
   const bank = readFileSync(join(dir, plug.id, 'bank.txt'), 'utf8').trim().split('\n').map(l => JSON.parse(l)), [w, h] = plug.size, p = await browser.newPage({viewport: {width: w, height: h}});
   /** @type {string[]} */
   const errors = [], told = (/** @type {string[]} */ ...cmds) => p.evaluate(c => window.told.filter(x => c.includes(x[0])), cmds), clear = () => p.evaluate(() => { window.told.length = 0; });
@@ -161,7 +173,51 @@ for (const plug of list) {
       await p.locator('#head button[data-k$=":panel"]').click();
       await p.waitForFunction(()=>!!document.querySelector('.dl-master .rg'));
     }
-    if(grid) assert.equal(await p.locator('.route select option').count(),bank.length);
+    if(grid) {
+      // the board: an effect is put down, joined, moved and taken away, and the shell is told the whole grid each time
+      const now=()=>p.evaluate(()=>{
+        const {inserts,joins=[]}=JSON.parse(JSON.stringify(window.shell.song)).tracks[0];
+        return {cells:inserts.map((/** @type {PlugInsert} */ x)=>x.type==='OFF'?'off':x.type+' '+x.cell),
+          ids:inserts.map((/** @type {PlugInsert} */ x)=>x.slotId),
+          joins:joins.map((/** @type {{from:number,to:number,kind:string}} */ j)=>j.from+' '+j.kind+' '+j.to)};
+      });
+      const settled=()=>p.waitForFunction(()=>window.S88Page.changes===window.shell.changes);
+      const first=await p.evaluate(()=>JSON.parse(JSON.stringify(window.shell.song)).tracks[0].inserts[0].type);
+      assert.equal(await p.locator('.lg-open').count(),1);
+      assert(await p.locator('.lg-open .fs svg').count(),'an effect has no picture');
+      await p.locator('[data-cell="1"] .lg-empty').click();
+      await p.locator('.lg-choose [data-lab=VERBLAB]').click();
+      await settled();
+      assert.deepEqual(await now(),{cells:[first+' 0','VERBLAB 1'],ids:[0,1],joins:['0 all 1']});
+      await p.locator('.lg-seam').first().click();
+      await p.locator('.lg-choices [data-kind=highs]').click();
+      await settled();
+      assert.deepEqual((await now()).joins,['0 highs 1']);
+      await p.keyboard.press('Escape');
+      await p.locator('[data-cell="1"] .lg-open').focus();
+      await p.keyboard.press('Alt+ArrowDown');
+      await settled();
+      assert.deepEqual(await now(),{cells:[first+' 0','VERBLAB 6'],ids:[0,1],joins:['0 highs 6']});
+      await p.locator('[data-cell="0"] .lg-open').focus();
+      await p.keyboard.press('Delete');
+      await settled();
+      assert.deepEqual(await now(),{cells:['VERBLAB 6'],ids:[1],joins:[]});
+      // (the last of them leaves the sound as it came in, and the board can be filled again)
+      await p.locator('[data-cell="6"] .lg-open').focus();
+      await p.keyboard.press('Delete');
+      await settled();
+      assert.deepEqual((await now()).cells,['off']);
+      await p.locator('[data-cell="0"] .lg-empty').click();
+      await p.locator('.lg-choose [data-lab=FILTERLAB]').click();
+      await settled();
+      assert.deepEqual((await now()).cells,['FILTERLAB 0']);
+      // its own panel, over the board: a control with no address of its own is kept too
+      await p.locator('[data-cell="0"] .lg-open').click();
+      await p.locator('.pg-open .lab').waitFor();
+      await p.evaluate(()=>window.testPage().S88C.exec('insert.param',{slot:0,k:20,value:71}));
+      await p.waitForFunction(()=>JSON.parse(JSON.stringify(window.shell.song)).tracks[0].inserts[0].p[20]===71);
+      await settled();
+    }
     if(plug.kind==='track' && plug.id!=='clockwork') assert.equal(await p.locator(control).count(),8);
     await clear();
     const before=await p.evaluate(()=>window.shell.p.slice());
@@ -176,7 +232,7 @@ for (const plug of list) {
     const moved=await told('turn','change');
     assert(moved.some(m=>m[0]==='turn' || (m[0]==='change' &&
       JSON.parse(String(m[5]||'[]')).length)),'no turn');
-    for(const m of moved) assert.equal(m[0]==='turn'?m[3]:m[1],2,'wrong preset generation');
+    for(const m of moved) if(!grid) assert.equal(m[0]==='turn'?m[3]:m[1],2,'wrong preset generation');
     if(plug.kind==='drone') assert(moved.some(m=>m[0]==='change' && m[4]),'missing drone document');
     const grips = await told('grip');
     assert(grips.length, 'a drag has no gesture');
@@ -212,7 +268,17 @@ for (const plug of list) {
     // the host moves every parameter there is while the window is open: the page's own song has each where it stands, and the page tells the host nothing back
     await clear(); await p.evaluate(() => { const S = window.shell, V = window.S88PluginMoves; S.p = window.S88Plugin.params.map((q, i) => V.snap(q, (i * 0.37 + 0.13) % 1)); }); await p.waitForFunction(() => window.S88Page.p.every((x, i) => Math.abs(x - Number(window.shell.p[i])) < 1e-6)); await p.waitForTimeout(150);
     assert.deepEqual(await told('turn', 'change', 'wdSetState'), [], 'what the host moves is sent back to it');
-    if(loop || plug.kind==='drone') {
+    if(grid) {
+      const off=await p.evaluate(()=>{
+        const P=window.S88Page, V=window.S88PluginMoves, [x]=P.song.tracks[0].inserts;
+        return window.S88Plugin.params.flatMap((q,i)=>{
+          const k=q.slot ?? -1, as=window.S88Plugin.sheet.effects?.[x.type]?.find(e=>e.slot===k), move=as?.sets[0];
+          if(q.sets[0]?.path[3]!==x.slotId || k<0 || k>8 || !as || !move) return [];
+          return [Math.abs(V.where(as,move,x.p[k])-Number(window.shell.p[i]))];
+        });
+      });
+      assert(off.length===7 && off.every(d=>d<1e-5),'the page has not followed the host');
+    } else if(loop || plug.kind==='drone') {
       const off=await p.evaluate(isDrone=>{
         const P=window.S88Page;
         const song=isDrone?window.S88PluginMoves.put(P.song,...window.testPage().S88DroneVoices.told(P.doc)[0]):P.song;

@@ -39,12 +39,17 @@ const rack = (/** @type {PageEntry} */ e) => ({ css: [...PARTS.css, 'rack-studio
 /** @typedef {PluginEntry & {racks:string[],rackPrefix:string}} PageEntry */
 /** @type {Record<PluginEntry['kind'],(entry:PageEntry)=>{css:string[],js:string[],after?:string[],files?:string[],data?:()=>object}>} */
 const PAGES = {
-  effect: e => e.id==='effects-grid'?{css:[],js:['@track.js']}:({
-    css: ['kit/hint.css','kit/fx-face.css','kit/fx-pictures.css',...(e.id === 'loop-lab' ? [] : ['kit/lfo-shape.css','mod-bar.css'])],
-    js: [...SONG,'os/core/defs.js','os/core/micro-note.js','kit/icons.js','kit/hold.js','kit/hint.js',
-      'kit/fx-shapes.js','kit/fx-pictures.js','kit/widgets.js','kit/fx-labs.js','kit/fx-face.js','kit/fx-compare.js','@lab.js'],
-    after: e.id === 'loop-lab' ? ['mod-drag.js'] : ['kit/lfo-shape.js','mod-bar.js','mod-drag.js']
-  }),
+  effect: e => {
+    const grid=e.id==='effects-grid';
+    return {
+      css: ['kit/hint.css','kit/fx-face.css','kit/fx-pictures.css',...(grid ? ['kit/lfo-shape.css','mod-bar.css','daw-effects.css','@grid.css'] : [])],
+      js: [...SONG,'os/core/defs.js','os/core/micro-note.js','kit/icons.js','kit/hold.js','kit/hint.js',
+        'kit/fx-shapes.js','kit/fx-pictures.js','kit/widgets.js','kit/fx-labs.js','kit/fx-face.js','kit/fx-compare.js','@insert.js',
+        ...(grid ? ['@grid.js'] : ['@lab.js'])],
+      // (the board draws a join's own movement as a wave, and takes hold of the pieces above as it starts)
+      after: grid ? ['kit/lfo-shape.js','mod-bar.js','mod-drag.js','daw-effects.js'] : ['mod-drag.js']
+    };
+  },
   west: () => ({ css: ['room.css', 'west-distributor.css'], js: ['model.js', 'kit/true-lamps.js', 'kit/sketch-paper.js', 'west-distributor-dsp.js', 'os/core/lab-store.js', 'os/core/lab-west.js', 'west-distributor.js', '@west.js'] }),
   drone: () => ({
     css: ['room.css', 'kit/kit.css', 'kit/parts.css', 'hw-controls.css', 'kit/labs.css', 'drone-machine.css'],
@@ -105,7 +110,8 @@ function compactLab(out, id, about) {
     delete q.sets[0].t;
   });
   const {sheet, ...native} = data;
-  if (sheet.effects) native.effects=Object.fromEntries(Object.entries(sheet.effects).map(([type,qs])=>
+  // (only the controls that the host has an address for: the board sends the others with the song)
+  if (sheet.effects) native.effects=sheet.effects=Object.fromEntries(Object.entries(sheet.effects).map(([type,qs])=>
     [type,qs.filter((/** @type {PlugParam} */ q)=>gridAddress(type,q.slot))]));
   const dir=path.join(out,id,'host'), file=path.join(dir,'plugin.json'), text=JSON.stringify(native);
   fs.mkdirSync(dir,{recursive:true});
@@ -153,7 +159,7 @@ for (const {e, p, css, js} of pages) {
       JSON.stringify(Object.fromEntries(ids.map(id=>[id,points[id]])))+';';
   }
   // Inline the icon module at build time. The page never evaluates fetched text.
-  const script = (/** @type {string} */ f) => f === 'instrument-photos.js' ? photoIndex() : f === 'kit/icons.js' ? read(f).replace("if (t) new Function('window', t)(box);",
+  const script = (/** @type {string} */ f) => f === 'instrument-photos.js' ? photoIndex() : f === 'kit/icons.js' ? read(f).replace("fetch('kit/iconsvg.js').then(r => (r.ok ? r.text() : ''))","Promise.resolve()").replace("if (t) new Function('window', t)(box);",
     () => '(function(window){\n' + read('kit/iconsvg.js') + '\n})(box);') : (f === 'faults.js' || f === 'kit/fx-pictures.js')
       ? read(f).replaceAll('root.__S88_APP__','root.S88Plugin') : read(f);
   const scripts = js.map((/** @type {string} */ f) => '// ' + f + '\n' + script(f)).join('\n;\n'), talk = LANG.map(read);

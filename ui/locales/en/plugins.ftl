@@ -38,26 +38,9 @@ plugin-recordings-session = Recordings last only for this session.
 
 ## Sound browser and effect routing
 
-plugin-add-effect = Add effect
-plugin-add = Add
-plugin-cycle = Choose adjacent slots without a cycle.
 plugin-cube = Cube
 plugin-filter = Filter
-plugin-join = Join
 plugin-more = More
-plugin-parallel = Parallel
-plugin-series = Series
-plugin-from = From
-plugin-to = To
 plugin-control-value = { $label } value
 plugin-search = Search sounds
 plugin-close = Close
-plugin-delete = Delete
-plugin-join-kind = Join type
-plugin-all = All
-plugin-lows = Lows
-plugin-highs = Highs
-plugin-louder = Loud
-plugin-quiet = Quiet
-plugin-removed = Removed
-plugin-listens = Listen

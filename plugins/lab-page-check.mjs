@@ -203,7 +203,23 @@ for (const {id,name,kind,size} of catalog.plugins) {
     assert.deepEqual([...page.p],host,id);
     await w.S88Face.tick?.(time);
     const strip=face.querySelector('.strip');
-    if(kind==='track'||grid) {
+    if(grid) {
+      // the board has each effect of the preset in its place, with its picture, and follows the host's parameters
+      const list=page.song.tracks[0].inserts, tiles=()=>face.querySelectorAll('.lg-open').length;
+      assert.equal(tiles(),list.length,id+' '+i);
+      assert.equal(face.querySelectorAll('.lg-open').filter(e=>e.querySelector('.fs')).length,list.length,id+' picture '+i);
+      const on=list.map(x=>x.on);
+      messages.length=0;
+      host=page.p.map(v=>v>.5?0:1);
+      time+=500;
+      for(const poll of polls) await poll();
+      await w.S88Face.tick?.(time);
+      assert.deepEqual([...page.p],host);
+      assert.deepEqual(list.map(x=>x.on),on.map(x=>x?0:1),id+' follows the host '+i);
+      assert(list.every(x=>x.mix===100*Number(host[(x.slotId??0)*9])),id+' mix '+i);
+      assert.equal(tiles(),list.length,id+' '+i);
+      assert(!messages.some(([cmd])=>cmd==='turn'||cmd==='change'),id);
+    } else if(kind==='track') {
       assert(strip && face.querySelector('.sound-art'),id);
       if(id==='model') {
         // The whole instrument stands in the panel: a picture that is in this bundle.
@@ -214,11 +230,7 @@ for (const {id,name,kind,size} of catalog.plugins) {
       }
       const compact=strip.querySelectorAll('.rg');
       const ranges=face.querySelectorAll('input').filter(e=>Reflect.get(e,'type')==='range');
-      if(grid) {
-        assert.equal(face.querySelector('.route')?.querySelectorAll('option').length,bank.length);
-        assert.equal(strip.querySelectorAll('.slot-title').length,page.song.tracks[0].inserts.length);
-        assert(ranges.length>=9*page.song.tracks[0].inserts.length,id);
-      } else if(id==='clockwork') assert.equal(ranges.length,2,id);
+      if(id==='clockwork') assert.equal(ranges.length,2,id);
       else assert.equal(compact.length,8,id);
       const sliders=[...compact,...ranges];
       assert(sliders.length,id);
