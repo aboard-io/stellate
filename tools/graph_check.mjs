@@ -43,7 +43,7 @@ export function bare(src) {
 /** what counts as a write round the commands: [kind, what it looks like] @type {[string, RegExp][]} */
 export const WRITES = [
   ['ops', /(?:\b(?:Doc|S88Doc)|\bDoc\(\))\s*\.\s*(?:dispatch|fromEngine|engineSong)\b|(?<!function )\bdispatchQuiet\b/g], // the store given changes (also handed on as a function)
-  ['song', /(?:\b(?:Doc|S88Doc)|\bDoc\(\))\s*\.\s*load\b/g], // another song put in
+  ['song', /(?:\b(?:Doc|S88Doc)|\bDoc\(\))\s*\.\s*load\b|\b(?:A|S88App)\s*\.\s*(?:setSong|replaceSong)\b/g], // another song put in
   ['undo', /(?:\b(?:Doc|S88Doc)|\bDoc\(\))\s*\.\s*(?:undo|redo)\b/g], // edit.undo, edit.redo
   ['in place', /\b(?:M|S88|root\.S88|window\.S88)\.song(?:\.\w+|\[[^\]\n]*\])*\s*(?:=(?![=>])|\+=|-=|\+\+|--|\.(?:push|splice|unshift|pop|shift|sort|reverse)\()/g], // the song changed where it stands
 ];

@@ -47,8 +47,15 @@ engine.run('cart:put', { n: 2 });               // { ok: false, why: 'There are 
 engine.run('undo');                             // restores { tea: 0 }
 replay({ parts: [cart] }, engine.log).slices;   // reproduces the exact state without side effects
 
-const graph = explore([cart]);                  // { whole: true, states: 10, broken: null, ... }
+const graph = explore([cart]);                  // { whole: true, states: [10 of them], broken: null, ... }
 ```
+
+## Two skills for agents
+
+- [`skills/sync`](skills/sync/SKILL.md) moves everything an app does into command-graph, or brings a Map back in step with the code, and installs a test that fails when they drift apart.
+- [`skills/rehearsal`](skills/rehearsal/SKILL.md) finds out how easy the app is to use, and makes it easier. Its [`CHECKS.md`](skills/rehearsal/CHECKS.md) lists every check by the question it answers.
+
+Copy both folders into your agent's skills directory, side by side.
 
 ## API overview
 
@@ -58,16 +65,20 @@ const graph = explore([cart]);                  // { whole: true, states: 10, br
 | `explore`, `fuzz`, `sweep`, `asItems` | Exhaustively visit reachable states (`explore`), run seeded random fuzzing with minimal counterexample shrinking (`fuzz`), or sweep every reachable command via BFS and `needs()` chaining (`sweep`). `asItems` converts a state graph into items for `zoom-atlas`. |
 | `findPaths`, `goalPaths`, `matchGoals` | Compute shortest or k-shortest weighted simple paths over static directed Maps (`findPaths`), search a live engine for shortest command sequences reaching a Goal (`goalPaths`), and rank declared Goals by natural-language query (`matchGoals`). |
 | `components`, `measure` | Measure structural Map health: iterative Tarjan strongly connected components, cyclomatic complexity, unreachable/unfinishable vertices, dead ends, cycles, bridges, DAG depth, and actor handoffs. |
-| `checkTrace`, `auditTrace` | Evaluate temporal trace invariants (`before`, `never`, `within`, `eventually`) over ordered histories or directly inside `explore()` and `fuzz()` via the `trace` option. `explore` asks them of every way through the states it finds. |
+| `checkTrace`, `auditTrace` | Evaluate temporal trace invariants (`before`, `never`, `within`, `eventually`) over ordered histories or directly inside `explore()` and `fuzz()` via the `trace` option. `explore` visits a state again when a rule remembers a different history. |
+| `checkup` | One call that runs every check needing only the parts. Returns `findings` (each a `bug` or a `look`, with the way there) and `next`: the checks this app still lacks, and why. |
+| `structure`, `traps`, `coupling`, `regroup` | Mark Goals and roles on an explored graph, find states where every Goal is lost, and find commands that sit in the wrong module. |
+| `habits`, `detour` | From real logs: which commands follow which, and how much longer people's Paths are than the shortest one. |
+| `outline`, `drift` | Save the shape of an app as JSON, and say what a change did to it. |
+| `clusterMap`, `connectedComponents`, `schedule` | Cluster any weighted graph into modules, and compute a critical-path schedule. Both work on data you pass in, not on the Map. |
 | `createHelp`, `vouch` | Search commands (`find`), inspect arguments and prerequisites (`about`), compute prerequisite paths (`way`), suggest valid next actions (`next`), and summarize session friction (`friction`). `vouch` verifies help metadata across reachable states. |
-| `command-graph/cpm`, `command-graph/clusters` | `schedule` finds the critical path through tasks that depend on each other. `connectedComponents` and `clusterMap` group the vertices of a Map. |
 | `createHand` | Model pointer actions (hover, press, double-press, drag, context-press, scroll, pinch) on named surfaces using domain coordinates rather than raw pixels. Works identically in Node and in the browser. |
 | `rehearse`, `compare`, `sheet` | Run tasks against a fresh application stage with simulated or LLM players, compare effort and pass/fail regressions across changes, and generate a public command reference sheet. |
 | `createCommandMap`, `roleAllowed`, `selectCommands`, `compileMap`, `createPreview` | Project public commands into frozen JSON controls with optional `actor` role scoping, scope them into Views, compile stable View plans, and manage cancellable latest-wins async previews. |
 | `tour`, `follow`, `pairs` | Generate minimal gesture tours covering every state transition of a control (`tour`), execute them (`follow`), and compute pairwise condition coverage (`pairs`). |
 | `stroll`, `acts` | Run seeded random walks against a live application (Playwright, server, or async program), checking invariants after each step and shrinking failures. |
 | `clashes`, `keyOf`, `keyName` | Normalize keyboard events, format human-readable shortcut names, and detect conflicting shortcuts minus documented exceptions. |
-| `agree`, `planted`, `ratchet`, `residue`, `smells`, `verdict` | Focused test helpers from `command-graph/testing` for model/command agreement, mutation checks, shrinking budgets, round-trip diffs, rendered-text checks, and blind A/B judgments. |
+| `agree`, `mentions`, `planted`, `ratchet`, `residue`, `smells`, `verdict` | Focused test helpers from `command-graph/testing` for model/command agreement, stale command names in docs and code, mutation checks, shrinking budgets, round-trip diffs, rendered-text checks, and blind A/B judgments. |
 | `command-graph/page` | DOM invariant checks (`look()`): visible focus, single modal dialog, no horizontal overflow, accessible control names, and minimum target sizes. |
 
 External packages can contribute parts that plug straight into the same engine, log, and proofs. For example, [`zoom-atlas/earth`](https://github.com/ftrain/zoom-atlas/blob/main/docs/ZUI-EARTH.md) exports `earthPart`, a map-and-timeline part whose commands, shortcuts, and undo history share your engine.
@@ -238,7 +249,7 @@ Wrap keyboard shortcuts, scripts, or agent calls in `hand.apart(() => ...)` so c
 
 ## Rehearsals
 
-Copy the [`skills/rehearsal`](skills/rehearsal/) folder into your agent's skills directory to run rehearsals as a reusable workflow. See [`skills/rehearsal/SKILL.md`](skills/rehearsal/SKILL.md) for the full procedure and [`TESTING.md`](TESTING.md) for the full testing ladder.
+See [`skills/rehearsal/SKILL.md`](skills/rehearsal/SKILL.md) for the full procedure and [`TESTING.md`](TESTING.md) for the full testing ladder.
 
 A **tour** verifies that every transition of a control works. A **rehearsal** tests how well a player can accomplish a **Goal** using an authored **Plan** (or exploring on their own) across the **Map**, measuring the effort of the **Path** they take before and after a change.
 

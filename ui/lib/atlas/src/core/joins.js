@@ -7,6 +7,8 @@
 /** @typedef {import('../../index.js').Rect} Rect */
 /** where a curve is at t, from 0 to 1 @typedef {(t: number) => readonly [x: number, y: number]} Curve */
 const STEPS = 14, FAINT = 0.13;
+/** what a loop inside a list reads of it, which is there @param {readonly number[]} l @param {number} i */
+const num = (l, i) => /** @type {number} */ (l[i]);
 /** with more lines than this, none looks for a way round */ const ROUND = 80;
 
 /** @param {readonly Join[]} joins @param {{ shown: readonly Shown[], win: { w: number, h: number }, unit: number,
@@ -55,25 +57,39 @@ function arrow(a, b, others, u) {
   const ax = a.x + a.w / 2, ay = a.y + a.h / 2, bx = b.x + b.w / 2, by = b.y + b.h / 2, tall = foot - top > right - left, below = b.y > a.y + a.h, beside = b.x > a.x + a.w;
   const back = !below && !beside, down = below && (tall || !beside), upright = back ? Math.abs(by - ay) >= Math.abs(bx - ax) : down;
   const unit = Math.max(8 * u, (upright ? Math.min(a.w, b.w) : Math.min(a.h, b.h)) / 5);
-  const inside = (/** @type {ReturnType<Curve>} */ [x, y]) => {
-    for (let i = 0; i < all.length; ++i) { const o = /** @type {Rect} */ (all[i]), m = i < 2 ? -0.01 : near; if (x > o.x - m && x < o.x + o.w + m && y > o.y - m && y < o.y + o.h + m) return true; }
+  // (along the way that it goes, no line leaves the stretch between the two, so only the boxes there can be in its way. They are four
+  // numbers each, one after another, from and to along and across: this is asked some thousand times for a line)
+  const start = back ? upright ? ay : ax : down ? a.y + a.h : a.x + a.w, end = back ? upright ? by : bx : down ? b.y : b.x;
+  const low = Math.min(start, end) - 1, high = Math.max(start, end) + 1, stretch = /** @type {number[]} */ ([]);
+  for (let i = 0; i < all.length; ++i) {
+    const o = /** @type {Rect} */ (all[i]), m = i < 2 ? -0.01 : near, l0 = (upright ? o.y : o.x) - m, l1 = upright ? o.y + o.h + m : o.x + o.w + m;
+    if (l1 > low && l0 < high) stretch.push(l0, l1, (upright ? o.x : o.y) - m, upright ? o.x + o.w + m : o.y + o.h + m);
+  }
+  const inside = (/** @type {ReturnType<Curve>} */ q, some = stretch) => {
+    const along = upright ? q[1] : q[0], across = upright ? q[0] : q[1];
+    for (let i = 0; i < some.length; i += 4) if (along > num(some, i) && along < num(some, i + 1) && across > num(some, i + 2) && across < num(some, i + 3)) return true;
     return false;
   };
-  /** @param {number} off how far its middle is from where it would be @param {number} side of those that go back @returns {Curve} */
-  const bent = (off, side) => t => {
+  /** @typedef {{ at: Curve, off: number, side: number }} Way */
+  /** @param {number} off how far its middle is from where it would be @param {number} side of those that go back @returns {Way} */
+  const bent = (off, side) => ({ off, side, at: t => {
     const s = t * t * (3 - 2 * t), o = off * 4 * t * (1 - t), mix = (/** @type {number} */ p, /** @type {number} */ q, k = t) => p + (q - p) * k;
     if (!back) return down ? [mix(ax, bx, s) + o, mix(a.y + a.h, b.y)] : [mix(a.x + a.w, b.x), mix(ay, by, s) + o];
     return upright ? [Math.max(left, Math.min(right, mix(ax + side * a.w / 2, bx + side * b.w / 2) + side * o)), mix(ay, by)]
       : [mix(ax, bx), Math.max(top, Math.min(foot, mix(ay + side * a.h / 2, by + side * b.h / 2) + side * o))];
-  };
+  } });
   const out = upright ? ax + bx < left + right - 1 ? -1 : 1 : ay + by > top + foot + 1 ? 1 : -1;
   const ways = Array.from({ length: others.length ? 24 : 1 }, (/** @type {undefined} */ _, k) => back ? bent((1 + (k >> 1)) * unit, k % 2 ? -out : out) : bent((k % 2 ? 1 : -1) * Math.ceil(k / 2) * unit / 2, 0));
   // (from the middle out: there it bends most, and is most often in the way of something)
-  const free = (/** @type {Curve} */ f) => {
-    for (let i = 0; i <= MANY; ++i) { const q = f((MANY + (i % 2 ? i + 1 : -i)) / 2 / MANY); if (q[0] < left || q[0] > right || q[1] < top || q[1] > foot || inside(q)) return false; }
+  const free = (/** @type {Way} */ { at: f, off, side }) => {
+    // (and across it, none goes further than it is bent)
+    const p = (upright ? ax : ay) + side * (upright ? a.w : a.h) / 2, q = (upright ? bx : by) + side * (upright ? b.w : b.h) / 2, far = Math.abs(off) + 1;
+    const from = Math.min(p, q) - far, to = Math.max(p, q) + far, some = /** @type {number[]} */ ([]);
+    for (let i = 0; i < stretch.length; i += 4) if (num(stretch, i + 3) > from && num(stretch, i + 2) < to) some.push(num(stretch, i), num(stretch, i + 1), num(stretch, i + 2), num(stretch, i + 3));
+    for (let i = 0; i <= MANY; ++i) { const q = f((MANY + (i % 2 ? i + 1 : -i)) / 2 / MANY); if (q[0] < left || q[0] > right || q[1] < top || q[1] > foot || inside(q, some)) return false; }
     return true;
   };
-  const way = ways.find(free) || /** @type {Curve} */ (ways[0]);
+  const way = (ways.find(free) || /** @type {Way} */ (ways[0])).at;
   /** a dot that lies on the way from the one before it to the next is not needed @param {number[]} l @param {ReturnType<Curve>} q */
   const add = (l, [x, y]) => {
     const [px, py, qx, qy] = /** @type {[number, number, number, number]} */ (l.slice(-4));

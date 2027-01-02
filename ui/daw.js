@@ -235,7 +235,7 @@ const keyMenu = el => window.S88MenuRows.open(el, 'key', {}, { label: msg('app-k
 const exportSong = async o => { try { say(msg('daw-making-the-file')); const r = await window.S88ExportPage.ask(o, { progress: p => { const e = $('.say:not(.newer)'); if (e) { clearTimeout(sayTimer); e.textContent = msg('daw-making-the-file-progress', { done: Units.percent(p * 100) }); } } }); say(r.error ? r.line : r.name ? msg('daw-saved', { name: r.name }) : r.line); } catch (e) { say(msg('daw-it-couldn-t-be-exported', { error: e.message })); } };
 /** a song opened. False when it was refused: it has been said why, and the song that was here stays */
 /** another song in place of this one. entry: the one under Songs, Yours that it is saved in */
-const open = (song, name, entry) => { if (!A.setSong({ ...song, id: M.newId() }, name, { label: 'OPEN' })) { paint(); return false; } if (entry) L.setEntry(S().id, entry, S().name); Object.assign(U, { t: 0, k: 0, sel: [], live: null, pad: 0, bus: null, mark: null }); Object.assign(TR.loop, { from: 0, to: 0, on: false }); A.U.arrange.at = 0; home(); setTimeout(home, 200); paint(); return true; };
+const open = (song, name, entry) => { if (C.exec('song.load', { song, name: name || undefined, entry: entry || undefined }) === false) { paint(); return false; } Object.assign(U, { t: 0, k: 0, sel: [], live: null, pad: 0, bus: null, mark: null }); Object.assign(TR.loop, { from: 0, to: 0, on: false }); A.U.arrange.at = 0; home(); setTimeout(home, 200); paint(); return true; };
 /** back to bar 1, once the engine has stopped */
 const home = () => { if (playing()) return; from = 0; A.U.arrange.stopBar = null; C.exec('transport.locate', { bar: 0 }); };
 /** the bar of a phone has no room for Undo: the song's menu has it there */

@@ -132,7 +132,7 @@ async function buildLoop(n, what, host, w) {
   const bars0 = () => Math.max(1, barsFor(0, Math.max(...padSteps)), ...tracks.map((/** @type {number} */ t) => barsFor(t, steps0(t))));
   const blank = (/** @type {string} */ name, /** @type {number} */ t) => { const p = E.newPattern(name, steps0(t)); if (!t && padSteps.some(Boolean)) p.padSteps = padSteps.slice(); return p; };
   async function install(/** @type {any} */ song) {
-    if (song) A.setSong(song, title);
+    if (song) ex('song.load', { song, name: title });
     else {
       await ex('song.init', {}, { confirmed: true }); ex('file.rename', { value: title }); A.selectTrack(0);
       await ex('preset.load', { for: 'kit', name: spec.kit });
@@ -647,7 +647,7 @@ async function buildLoss(n, what, host, w) {
   const soon = () => { clearTimeout(timer); timer = root.setTimeout(keepNow, 1200); };
   n.persist = () => { if (timer) keepNow(); };
   const install = async (/** @type {RawSong} */ song, /** @type {string} */ label) => {
-    if (!A.setSong(song, 'LOSS')) throw Error(A.songNo);
+    if (ex('song.load', { song, name: 'LOSS' }) === false) throw Error(A.songNo);
     Doc.clearHistory(); waves.length = 0; from = label; dk = 0; sources = false; d.rev++;
   };
   async function openDraft(/** @type {string} */ id) {

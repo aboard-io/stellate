@@ -614,6 +614,11 @@ export function residue(before: Json | undefined, after: Json | undefined): stri
 /** Replace exactly one literal occurrence in `source`. Throws if absent, ambiguous, or unchanged. */
 export function planted(source: string, from: string, to: string): string;
 
+/** Result of `mentions`. `like` is the nearest command that exists. */
+export interface Mentions { unknown: { id: string; file: string; line: number; like?: string }[]; absent: string[] }
+/** Find command names in docs or UI code that no longer exist, and public commands that no text names. Full names only (`part:command`). */
+export function mentions(graph: CommandList, texts: Readonly<Record<string, string>>, o?: { ignore?: readonly string[] }): Mentions;
+
 /** Domain predicate paired with an optional command check. */
 export interface Relation<T> {
   says(thing: T): boolean;
@@ -736,6 +741,8 @@ export interface GoalPathsOptions {
   readonly maxDepth?: number;
   readonly actor?: string | readonly string[];
   weight?(call: Call): number;
+  /** Calls to try besides the commands' own examples, such as those in a real log. */
+  readonly calls?: readonly Call[];
 }
 /** One command sequence reaching a Goal from the current engine state. */
 export interface GoalPath {
@@ -816,9 +823,14 @@ export interface SweepOptions {
   readonly maxStates?: number;
   readonly maxDepth?: number;
   readonly actor?: string | readonly string[];
+  /** Further engine options, such as `world` or `derive`, when `target` is a list of parts. */
+  readonly engine?: Partial<Omit<EngineOptions, 'parts' | 'check' | 'fault'>>;
 }
 export interface SweepDefect {
   readonly command: string;
+  /** `crash`: it throws, or breaks what the engine proves of each command (found only when `target` is a list of parts, since a live
+   * engine reports a throw as a refusal). `offered-refused`: a host adapter's `can` says yes to what it then refuses (an `Engine` never does).
+   * `silent`: it succeeds and changes, says and starts nothing. */
   readonly kind: 'crash' | 'offered-refused' | 'silent';
   readonly why: string;
   readonly way: readonly Call[];
@@ -832,6 +844,95 @@ export interface SweepReport {
 }
 /** Sweep a command Map or live engine using bounded BFS and `needs()` chaining to reach every reachable public command. */
 export function sweep(target: readonly Part[] | HelpSource, options?: SweepOptions): SweepReport;
+
+// ---- Insight: questions asked of an explored graph and of real logs
+/** One line of work: from `engine.log`, or as `engine.heard` tells it (which has the refusals too). */
+export type Logged = LogLine | (Pick<Asked, 'command' | 'args' | 'ok'> & Partial<Asked>);
+/** A weighted tie between two commands. */
+export interface Link { readonly from: string; readonly to: string; readonly weight: number }
+/** Turn an explored graph into the form `measure`, `components` and `findPaths` read, with Goals and roles marked.
+ * `node` folds states that mean the same into one named vertex. Omit it when looking for traps: a folded vertex can hide one. */
+export function structure(graph: Graph, o?: {
+  node?: (state: Readonly<Record<string, JsonObject>>) => string;
+  goals?: readonly Goal[];
+  roles?: (command: string) => readonly string[] | undefined;
+}): MeasureGraph;
+/** IDs of states from which no Goal can be reached any more without undo. */
+export function traps(graph: Graph, goals: readonly Goal[]): number[];
+/** Which commands open or close which others. `weight` is the share (0 to 1) of the first one's moves that change whether the second can be done. */
+export function coupling(graph: Graph): Link[];
+/** How often each command was used across sessions, and which was done right after which. `skip` leaves out commands such as navigation. */
+export function habits(logs: readonly (readonly Logged[])[], o?: { skip?: (command: string) => boolean }): { used: Record<string, number>; links: Link[] };
+/** Result of `regroup`. */
+export interface Regrouped {
+  /** Commands that belong together by their links. */
+  groups: string[][];
+  modularity: number;
+  /** Commands tied more to another group than to their own, strongest first. */
+  strays: { command: string; group: string; toward: string; pull: number; own: number }[];
+}
+/** Compare the present grouping of commands (their part, by default) with the one their links suggest. */
+export function regroup(links: readonly Link[], o?: { group?: (command: string) => string }): Regrouped;
+/** Result of `detour`. `extra` is `null` when the Goal was not reached or no way to it was found. */
+export interface Detour {
+  reached: boolean;
+  /** Public requests up to the Goal, including refused ones and undo. */
+  taken: number; refused: number; undone: number;
+  shortest: number | null; extra: number | null; way: readonly Call[] | null;
+}
+/** Measure how much longer a real log's Path to a Goal was than the shortest one. Replays without running effects. */
+export function detour(options: EngineOptions, log: readonly Logged[], goal: Goal | ((slices: Readonly<Record<string, JsonObject>>) => boolean), o?: GoalPathsOptions): Detour;
+/** The shape of an app as plain JSON, to commit and compare with `drift`. */
+export interface Outline {
+  whole: boolean;
+  commands: string[];
+  never: string[];
+  /** Fewest commands to each Goal, or `null` when it was not reached. */
+  goals: Record<string, number | null>;
+  /** Named states and the moves between them. Present when `node` was given. */
+  nodes?: string[]; moves?: string[];
+  /** Totals suited to `ratchet`. `stuck` leaves out states where a Goal is met. */
+  counts: { states: number; never: number; stuck: number; trapped: number };
+}
+export function outline(graph: Graph, o?: { goals?: readonly Goal[]; node?: (state: Readonly<Record<string, JsonObject>>) => string }): Outline;
+interface DriftSide { commands: string[]; nodes: string[]; moves: string[] }
+export interface Drift {
+  same: boolean;
+  added: DriftSide; removed: DriftSide;
+  goals: { id: string; before: number | null; after: number | null }[];
+  /** What a user loses, in words. Empty when nothing is lost. */
+  worse: string[];
+}
+/** Compare two outlines, such as the committed one and the one a pull request makes. */
+export function drift(before: Outline, after: Outline): Drift;
+
+// ---- Checkup: every check that the parts alone can answer, and what to check next
+export interface CheckupOptions<P extends readonly Part[] = readonly Part[]> extends WalkOptions<P> {
+  /** What people come to do. Each needs `done` to be checked. */
+  goals?: readonly Goal[];
+  /** Real sessions, as `engine.heard` tells them. */
+  logs?: readonly (readonly Logged[])[];
+  /** The committed `outline` to compare with. */
+  saved?: Outline;
+  /** Seed and length of the random walk made when the graph is too big to explore whole. */
+  seed?: number; steps?: number;
+}
+/** `bug`: wrong whatever the app is for. `look`: a person must judge. `way` is the shortest known way there. */
+export interface Finding { level: 'bug' | 'look'; check: string; what: string; way?: string[] }
+export interface Checkup {
+  /** `true` when no finding is a `bug`. */
+  ok: boolean;
+  /** `false` when only part of the graph was seen, so that nothing found does not mean nothing there. */
+  whole: boolean;
+  findings: Finding[];
+  /** Checks to add, each with the reason this app needs it. */
+  next: { check: string; why: string }[];
+  outline: Outline;
+  /** Structural metrics over the named states. Present when `node` was given. */
+  shape?: MapMetrics;
+}
+/** Run every check that needs only the parts, and say what to check next. Start a test strategy here. */
+export function checkup<const P extends readonly Part[]>(parts: P, o?: CheckupOptions<P>): Checkup;
 
 // ---- Compiler hooks for declarative Studio View plans (data only; renderers attach externally)
 /** Declarative View specification pairing a stable key and label with command groups and an optional renderer role. */

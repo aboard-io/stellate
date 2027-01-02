@@ -21,9 +21,30 @@ declare module 'node:assert/strict' {
   export default assert;
 }
 declare module 'node:fs' {
-  const fs: { readFileSync(path: URL, encoding: 'utf8'): string };
+  const fs: {
+    readFileSync(path: URL | string, encoding: 'utf8'): string;
+    writeFileSync(path: string, text: string): void;
+    existsSync(path: string): boolean;
+    mkdirSync(path: string, o?: { recursive: true }): void;
+    mkdtempSync(start: string): string;
+    symlinkSync(to: string, at: string, kind: 'dir'): void;
+    rmSync(path: string, o: { recursive: true, force: true }): void;
+  };
   export default fs;
 }
+declare module 'node:path' {
+  const path: Record<'join' | 'resolve' | 'relative' | 'dirname' | 'basename', (...parts: string[]) => string>;
+  export default path;
+}
+declare module 'node:os' {
+  const os: { tmpdir(): string };
+  export default os;
+}
+declare module 'node:child_process' {
+  export function spawnSync(file: string, args: readonly string[], o: { cwd: string, encoding: 'utf8', env: Record<string, string | undefined> }): { status: number | null, stdout: string, stderr: string };
+}
+declare const process: { readonly execPath: string, readonly env: Record<string, string | undefined> };
+interface ImportMeta { readonly dirname: string }
 declare module 'node:module' {
   export function createRequire(from: string): (name: string) => unknown;
 }

@@ -20,6 +20,17 @@ Re-read observations after every edit or undo. Multiple Paths can satisfy the sa
 
 If no specific feature is named, list the application's parts and recommend which would benefit most from a rehearsal.
 
+## Check before you rehearse
+
+A rehearsal asks how **hard** the work is. Other checks ask whether it is **right**, and they are cheaper. Do not spend players on a fault that a check finds by itself.
+
+1. Run `checkup(parts, { goals, node, trace, always, logs })`. Fix each `bug` first. If there is no `bug` and `whole` is `true`, go on.
+2. Use its `look` findings to choose what to rehearse: Goals with a large `detour`, commands that are refused or repeated (`friction`), states with no way on, commands used with another group than their own (`habits`).
+3. Take the fewest possible steps to each Goal from `report.outline.goals`. That is the floor: a player near it has no more steps to save, and a player far from it shows where the Map does not explain itself.
+4. For any other question, pick from [`CHECKS.md`](CHECKS.md). It lists every check by the question it answers, when to pick it, and what it cannot see.
+
+If the Map itself is missing or out of step with the app, use the [`sync`](../sync/SKILL.md) skill first.
+
 ## Setup
 
 1. **Build a headless stage.** Wire the application's real commands, geometry, and pointer handlers into a Node stage driven by `createHand`. Never copy application rules into the test.
@@ -29,9 +40,9 @@ If no specific feature is named, list the application's parts and recommend whic
 ## Each round
 
 1. **Play** each Goal with scripted players: one that knows the Map well, and one that relies on `help.find()` / `help.next()` and occasionally makes mistakes.
-2. **Inspect the log** for pointer travel, scrolling, view switches, refused commands, and steps where `help.next()` returned nothing (`silent`). Identify the single largest source of friction.
+2. **Inspect the log** (checks 19–21 and 23 in [`CHECKS.md`](CHECKS.md)) for pointer travel, scrolling, view switches, refused commands, and steps where `help.next()` returned nothing (`silent`). Identify the single largest source of friction.
 3. **Improve the Map** with the smallest change that eliminates that friction (an argument that saves steps, a better default, a clearer refusal reason, a hint, or a direct control). Prefer removing steps over adding features.
-4. **Re-run the same Goals** and compare against the baseline. Any previously passing Goal that now fails counts as a regression (`worse: true`), regardless of step savings.
+4. **Run `checkup` again**, as the change may have opened a way past a rule. Then **re-run the same Goals** and compare against the baseline. Any previously passing Goal that now fails counts as a regression (`worse: true`), regardless of step savings.
 5. **Optional guest runs.** Give separate low-effort model instances only the Goal prompt and the public `sheet()` output (never the source code). Ask each to complete the Goal and return up to three wishes tied to specific log steps. Optionally share logs and wish lists across guests to rank wishes and spot defects.
 6. **Verify every reported defect in code** before fixing it. Prioritize wishes backed by evidence in the rehearsal log.
 
@@ -39,6 +50,7 @@ If no specific feature is named, list the application's parts and recommend whic
 
 - Keep Goals identical before and after each change. Avoid wall-clock timing and unseeded randomness.
 - Stop when another round no longer meaningfully reduces effort, then verify the held-back Goal.
+- Turn every fault that a rehearsal finds into a rule (`always`, `trace`, `goals`) that `checkup` will keep, so that the next round need not find it again.
 - After the headless loop finishes, inspect the real UI once at desktop and phone sizes.
 - Metrics measure effort, not aesthetic quality. The application owner judges visual and musical quality directly.
 
@@ -70,4 +82,4 @@ For LLM guest players, pass `task.ask` and `sheet(stage.graph)` to the model, sh
 
 ## Report format
 
-Summarize: the Goals rehearsed; a before/after metrics table (motions, switches, refusals, Goals completed); what changed in the Map; guest wishes intentionally skipped and why; and remaining open doubts.
+Summarize: what `checkup` found before and after; the Goals rehearsed, with steps taken against the fewest possible; a before/after metrics table (motions, switches, refusals, Goals completed); what changed in the Map; guest wishes intentionally skipped and why; and remaining open doubts.

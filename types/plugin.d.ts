@@ -100,12 +100,21 @@ export interface Kind<S extends object = object> {
 }
 
 export type Quad = readonly [x: number, y: number, w: number, h: number];
+/** What a layout gave the last time for the same parent, and for what. */
+export interface Laid {
+  readonly things: readonly Thing[];
+  readonly box: Size;
+  readonly quads: readonly Quad[];
+}
 /** Pure deterministic spatial layout algorithm. */
 export interface Layout {
   name: string;
   fits(things: readonly Thing[]): boolean;
-  /** Compute bounding boxes `[x, y, w, h]` for up to 200 items in input order. `of` is the parent item. */
-  place(things: readonly Thing[], box: Size, of: Thing | null): readonly Quad[];
+  /**
+   * Compute bounding boxes `[x, y, w, h]` for up to 200 items in input order. `of` is the parent item.
+   * `was` is this layout's previous result for that parent, or `null`: read it to keep things where people last saw them.
+   */
+  place(things: readonly Thing[], box: Size, of: Thing | null, was?: Laid | null): readonly Quad[];
   /** `'keep'` preserves exact coordinates without grouping small items (for tables, timelines, or plans). */
   small?: 'gather' | 'keep';
   /** For root `'keep'` layouts, height expressed in multiples of viewport height (>= 1). */

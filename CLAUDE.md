@@ -44,3 +44,15 @@ or busy machine is the machine, not the change.
 
     npm run dev                # serve ui/ with Vite (with COOP/COEP headers)
     npm run test:daw           # tests/daw/audio-engine.test.mjs: the command graph, a genre's score, 24 songs, the WASM engine
+
+## Commands: keep the map in step
+
+Everything Stellate can do is a command in `ui/os/app`. Read docs/GRAPH.md before adding or changing one.
+
+- Change the command first, then the page. A page changes the song with `C.exec`, never by writing to it.
+- Look for a command that does nearly the same, and widen it, before adding one.
+- After adding, renaming or changing a command: `npm run -s spl:index`, then search docs, ui and tests for the old name.
+- Before saying that such work is done: `node tests/graph.test.mjs` (about 10 seconds).
+- Never raise a count in tools/graph_exceptions.json to get green. That list only gets shorter.
+- A new way to change something that has no command yet gets a row in docs/MAP.md.
+- Never edit ui/lib/command-graph, ui/lib/atlas or ui/os/core/command-graph.js. Mend the library in its own repository, then run tools/atlas-vendor.mjs.

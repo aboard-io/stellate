@@ -174,5 +174,18 @@ module.exports = (/** @type {Harness} */ H, /** @type {Assert} */ assert) => {
       } finally { Reflect.set(globalThis, 'S88KeptSong', had); }
       if (!had) assert.match(C.whyNot('song.versions', {}), /kept/i);
     },
+    'page: an open is song.load: one step, an id of its own, its name, and the entry it is saved in'() {
+      song(); const O = of('S88Ops'), was = O.clone(M.song), label = () => /** @type {{ label: string }} */ (D.history.at(-1)).label;
+      const other = { ...O.clone(was), id: 'from-a-file', name: 'FROM A FILE' };
+      oneStep(() => assert.strictEqual(C.exec('song.load', { song: other, name: 'MINE', entry: 'KEPT AS' }), true));
+      assert.strictEqual(M.song.name, 'MINE'); assert.strictEqual(label(), 'OPEN');
+      assert(M.song.id && M.song.id !== 'from-a-file' && M.song.id !== was.id, 'a copy, with an id of its own');
+      assert.strictEqual(of('S88L').entryOf(M.song.id)?.name, 'KEPT AS'); assert.strictEqual(other.name, 'FROM A FILE', 'what was given is as it was');
+      C.exec('edit.undo'); assert.strictEqual(M.song.id, was.id); assert.strictEqual(M.song.name, was.name);
+      assert.strictEqual(C.exec('song.load', { song: other }, { label: 'HOUSE' }), true); assert.strictEqual(M.song.name, 'FROM A FILE'); assert.strictEqual(label(), 'HOUSE');
+      assert.strictEqual(of('S88L').entryOf(M.song.id), null, 'no entry unless it is told');
+      const now = M.song; assert.strictEqual(C.exec('song.load', { song: { ...other, swing: 500 } }), false); assert.strictEqual(M.song, now, 'a song that is refused changes nothing');
+      C.exec('song.load', { song: other, name: 'BEGUN', fresh: true }); assert.strictEqual(M.song.id, 'from-a-file'); assert.strictEqual(M.song.name, 'BEGUN'); assert.strictEqual(D.history.length, 0);
+    },
   };
 };

@@ -476,346 +476,6 @@ window.S88CommandGraph = (function(exports) {
 			settled: () => tail
 		};
 	}
-	// ui/lib/command-graph/clusters.js
-	/** @typedef {{ id: string }} ClusterVertex */
-	/** @typedef {{ from: string, to: string, weight?: number }} ClusterEdge */
-	/** @typedef {{ id: number, vertices: string[], internalEdges: number, externalEdges: number }} Cluster */
-	/** @typedef {{ clusters: Cluster[], membership: Record<string, number>, cutEdges: number, totalEdges: number, modularity: number }} ClusterResult */
-	/**
-	* Find weakly connected components of an undirected/directed graph.
-	* @param {readonly (string | ClusterVertex)[]} vertices
-	* @param {readonly ClusterEdge[]} edges
-	* @returns {string[][]}
-	*/
-	function connectedComponents(vertices, edges) {
-		const ids = vertices.map((v) => typeof v === "string" ? v : v.id);
-		/** @type {Map<string, string[]>} */ const adj = new Map(ids.map((id) => [id, []]));
-		for (const e of edges) {
-			if (!adj.has(e.from) || !adj.has(e.to)) continue;
-			adj.get(e.from)?.push(e.to);
-			adj.get(e.to)?.push(e.from);
-		}
-		/** @type {Set<string>} */ const seen = /* @__PURE__ */ new Set();
-		/** @type {string[][]} */ const groups = [];
-		for (const id of ids) {
-			if (seen.has(id)) continue;
-			/** @type {string[]} */ const comp = [];
-			const stack = [id];
-			seen.add(id);
-			while (stack.length > 0) {
-				const cur = stack.pop();
-				comp.push(cur);
-				for (const next of adj.get(cur) ?? []) if (!seen.has(next)) {
-					seen.add(next);
-					stack.push(next);
-				}
-			}
-			comp.sort();
-			groups.push(comp);
-		}
-		groups.sort((a, b) => (a[0] ?? "").localeCompare(b[0] ?? ""));
-		return groups;
-	}
-	/**
-	* Cluster a Map deterministically using weighted label propagation (zero random seed, reproducible output).
-	* @param {readonly (string | ClusterVertex)[]} vertices
-	* @param {readonly ClusterEdge[]} edges
-	* @param {{ maxIterations?: number }} [opts]
-	* @returns {ClusterResult}
-	*/
-	function clusterMap(vertices, edges, opts = {}) {
-		const maxIterations = opts.maxIterations ?? 20;
-		const ids = [...new Set(vertices.map((v) => typeof v === "string" ? v : v.id))].sort();
-		/** @type {Map<string, Map<string, number>>} */ const adj = new Map(ids.map((id) => [id, /* @__PURE__ */ new Map()]));
-		let totalWeight = 0;
-		let totalEdges = 0;
-		for (const e of edges) {
-			if (e.from === e.to || !adj.has(e.from) || !adj.has(e.to)) continue;
-			const w = e.weight ?? 1;
-			const a = adj.get(e.from);
-			const b = adj.get(e.to);
-			a.set(e.to, (a.get(e.to) ?? 0) + w);
-			b.set(e.from, (b.get(e.from) ?? 0) + w);
-			totalWeight += w;
-			totalEdges++;
-		}
-		/** @type {Map<string, string>} */ const label = new Map(ids.map((id) => [id, id]));
-		for (let iter = 0; iter < maxIterations; iter++) {
-			let changed = false;
-			for (const id of ids) {
-				const nbrs = adj.get(id);
-				if (!nbrs || nbrs.size === 0) continue;
-				/** @type {Map<string, number>} */ const score = /* @__PURE__ */ new Map();
-				for (const [n, w] of nbrs) {
-					const l = label.get(n);
-					score.set(l, (score.get(l) ?? 0) + w);
-				}
-				let bestLabel = label.get(id);
-				let bestScore = -1;
-				for (const [l, s] of score) if (s > bestScore || s === bestScore && l.localeCompare(bestLabel) < 0) {
-					bestScore = s;
-					bestLabel = l;
-				}
-				if (bestLabel !== label.get(id)) {
-					label.set(id, bestLabel);
-					changed = true;
-				}
-			}
-			if (!changed) break;
-		}
-		/** @type {Map<string, string[]>} */ const byRaw = /* @__PURE__ */ new Map();
-		for (const id of ids) {
-			const l = label.get(id);
-			const list = byRaw.get(l);
-			if (list) list.push(id);
-			else byRaw.set(l, [id]);
-		}
-		const ordered = [...byRaw.values()].sort((a, b) => (a[0] ?? "").localeCompare(b[0] ?? ""));
-		/** @type {Record<string, number>} */ const membership = {};
-		/** @type {Cluster[]} */ const clusters = ordered.map((verts, idx) => {
-			for (const v of verts) membership[v] = idx;
-			return {
-				id: idx,
-				vertices: verts,
-				internalEdges: 0,
-				externalEdges: 0
-			};
-		});
-		let cutEdges = 0;
-		/** @type {Map<number, number>} */ const degreeSum = /* @__PURE__ */ new Map();
-		/** @type {Map<number, number>} */ const innerWeight = /* @__PURE__ */ new Map();
-		for (const e of edges) {
-			if (e.from === e.to || !adj.has(e.from) || !adj.has(e.to)) continue;
-			const ca = membership[e.from];
-			const cb = membership[e.to];
-			const w = e.weight ?? 1;
-			degreeSum.set(ca, (degreeSum.get(ca) ?? 0) + w);
-			degreeSum.set(cb, (degreeSum.get(cb) ?? 0) + w);
-			if (ca === cb) {
-				/** @type {Cluster} */ clusters[ca].internalEdges++;
-				innerWeight.set(ca, (innerWeight.get(ca) ?? 0) + w);
-			} else {
-				cutEdges++;
-				/** @type {Cluster} */ clusters[ca].externalEdges++;
-				/** @type {Cluster} */ clusters[cb].externalEdges++;
-			}
-		}
-		let modularity = 0;
-		if (totalWeight > 0) {
-			const twoM = 2 * totalWeight;
-			for (const c of clusters) {
-				const inC = innerWeight.get(c.id) ?? 0;
-				const degC = degreeSum.get(c.id) ?? 0;
-				modularity += inC / totalWeight - (degC / twoM) ** 2;
-			}
-		}
-		return {
-			clusters,
-			membership,
-			cutEdges,
-			totalEdges,
-			modularity: Math.round(modularity * 1e4) / 1e4
-		};
-	}
-	// ui/lib/command-graph/cpm.js
-	/** @typedef {'FS' | 'SS' | 'FF' | 'SF'} DepKind */
-	/** @typedef {{ id: string, duration: number }} CpmTask */
-	/** @typedef {{ from: string, to: string, kind?: DepKind, lag?: number }} CpmDep */
-	/** @typedef {{ id: string, duration: number, es: number, ef: number, ls: number, lf: number, totalFloat: number, freeFloat: number, critical: boolean }} ScheduledTask */
-	/** @typedef {{ ok: true, duration: number, tasks: Record<string, ScheduledTask>, order: string[], criticalPath: string[] } | { ok: false, cycle: string[], error: string }} CpmResult */
-	/**
-	* Compute forward and backward CPM passes over tasks and dependencies.
-	* @param {readonly CpmTask[]} tasks
-	* @param {readonly CpmDep[]} [deps]
-	* @param {{ epsilon?: number }} [opts]
-	* @returns {CpmResult}
-	*/
-	function schedule(tasks, deps = [], opts = {}) {
-		const eps = opts.epsilon ?? 1e-9;
-		/** @type {Map<string, CpmTask>} */ const byId = /* @__PURE__ */ new Map();
-		/** @type {Map<string, CpmDep[]>} */ const out = /* @__PURE__ */ new Map();
-		/** @type {Map<string, CpmDep[]>} */ const into = /* @__PURE__ */ new Map();
-		/** @type {Map<string, number>} */ const indeg = /* @__PURE__ */ new Map();
-		for (const t of tasks) {
-			if (!Number.isFinite(t.duration) || t.duration < 0) return {
-				ok: false,
-				cycle: [t.id],
-				error: `Task "${t.id}" has invalid duration ${t.duration}.`
-			};
-			if (byId.has(t.id)) return {
-				ok: false,
-				cycle: [t.id],
-				error: `Duplicate task "${t.id}".`
-			};
-			byId.set(t.id, t);
-			out.set(t.id, []);
-			into.set(t.id, []);
-			indeg.set(t.id, 0);
-		}
-		for (const d of deps) {
-			if (!byId.has(d.from) || !byId.has(d.to)) continue;
-			if (d.from === d.to) return {
-				ok: false,
-				cycle: [d.from, d.to],
-				error: `Task "${d.from}" depends on itself.`
-			};
-			out.get(d.from)?.push(d);
-			into.get(d.to)?.push(d);
-			indeg.set(d.to, (indeg.get(d.to) ?? 0) + 1);
-		}
-		/** @type {string[]} */ const queue = [];
-		for (const [id, deg] of indeg) if (deg === 0) queue.push(id);
-		/** @type {string[]} */ const order = [];
-		for (let head = 0; head < queue.length; head++) {
-			const id = queue[head];
-			if (id === void 0) continue;
-			order.push(id);
-			for (const d of out.get(id) ?? []) {
-				const next = (indeg.get(d.to) ?? 0) - 1;
-				indeg.set(d.to, next);
-				if (next === 0) queue.push(d.to);
-			}
-		}
-		if (order.length < byId.size) {
-			const stuck = [...indeg.entries()].filter(([, deg]) => deg > 0).map(([id]) => id);
-			return {
-				ok: false,
-				cycle: findCycle(stuck, out),
-				error: `Dependency cycle detected involving: ${stuck.slice(0, 6).join(", ")}.`
-			};
-		}
-		/** @type {Map<string, number>} */ const es = /* @__PURE__ */ new Map();
-		/** @type {Map<string, number>} */ const ef = /* @__PURE__ */ new Map();
-		let duration = 0;
-		for (const id of order) {
-			const task = byId.get(id);
-			let start = 0;
-			for (const d of into.get(id) ?? []) {
-				const kind = d.kind ?? "FS";
-				const lag = d.lag ?? 0;
-				const pEs = es.get(d.from) ?? 0;
-				const pEf = ef.get(d.from) ?? 0;
-				if (kind === "FS") start = Math.max(start, pEf + lag);
-				else if (kind === "SS") start = Math.max(start, pEs + lag);
-				else if (kind === "FF") start = Math.max(start, pEf + lag - task.duration);
-				else start = Math.max(start, pEs + lag - task.duration);
-			}
-			es.set(id, start);
-			ef.set(id, start + task.duration);
-			duration = Math.max(duration, start + task.duration);
-		}
-		/** @type {Map<string, number>} */ const ls = /* @__PURE__ */ new Map();
-		/** @type {Map<string, number>} */ const lf = /* @__PURE__ */ new Map();
-		for (let i = order.length - 1; i >= 0; i--) {
-			const id = order[i];
-			const task = byId.get(id);
-			let finish = duration;
-			for (const d of out.get(id) ?? []) {
-				const kind = d.kind ?? "FS";
-				const lag = d.lag ?? 0;
-				const sLs = ls.get(d.to) ?? duration;
-				const sLf = lf.get(d.to) ?? duration;
-				if (kind === "FS") finish = Math.min(finish, sLs - lag);
-				else if (kind === "SS") finish = Math.min(finish, sLs - lag + task.duration);
-				else if (kind === "FF") finish = Math.min(finish, sLf - lag);
-				else finish = Math.min(finish, sLf - lag + task.duration);
-			}
-			lf.set(id, finish);
-			ls.set(id, finish - task.duration);
-		}
-		/** @type {Record<string, ScheduledTask>} */ const scheduled = {};
-		/** @type {string[]} */ const criticalPath = [];
-		for (const id of order) {
-			const task = byId.get(id);
-			const tEs = es.get(id) ?? 0;
-			const tEf = ef.get(id) ?? 0;
-			const tLs = ls.get(id) ?? 0;
-			const tLf = lf.get(id) ?? 0;
-			const totalFloat = Math.abs(tLs - tEs) <= eps ? 0 : tLs - tEs;
-			let freeFloat = Math.max(0, duration - tEf);
-			const succs = out.get(id) ?? [];
-			if (succs.length > 0) {
-				freeFloat = 1e400;
-				for (const d of succs) {
-					const kind = d.kind ?? "FS";
-					const lag = d.lag ?? 0;
-					const sEs = es.get(d.to) ?? 0;
-					const sEf = ef.get(d.to) ?? 0;
-					let gap = 0;
-					if (kind === "FS") gap = sEs - lag - tEf;
-					else if (kind === "SS") gap = sEs - lag - tEs;
-					else if (kind === "FF") gap = sEf - lag - tEf;
-					else gap = sEf - lag - tEs;
-					freeFloat = Math.min(freeFloat, gap);
-				}
-				freeFloat = Math.abs(freeFloat) <= eps ? 0 : Math.max(0, freeFloat);
-			}
-			const critical = Math.abs(totalFloat) <= eps;
-			scheduled[id] = {
-				id,
-				duration: task.duration,
-				es: tEs,
-				ef: tEf,
-				ls: tLs,
-				lf: tLf,
-				totalFloat,
-				freeFloat,
-				critical
-			};
-			if (critical) criticalPath.push(id);
-		}
-		return {
-			ok: true,
-			duration,
-			tasks: scheduled,
-			order,
-			criticalPath
-		};
-	}
-	/**
-	* Extract one representative cycle from the stuck node set.
-	* @param {readonly string[]} stuck
-	* @param {Map<string, CpmDep[]>} out
-	* @returns {string[]}
-	*/
-	function findCycle(stuck, out) {
-		const allowed = new Set(stuck);
-		/** @type {Set<string>} */ const visited = /* @__PURE__ */ new Set();
-		/** @type {Map<string, number>} */ const onStack = /* @__PURE__ */ new Map();
-		/** @type {string[]} */ const stack = [];
-		for (const root of stuck) {
-			if (visited.has(root)) continue;
-			/** @type {{ id: string, i: number }[]} */ const work = [{
-				id: root,
-				i: 0
-			}];
-			onStack.set(root, 0);
-			stack.push(root);
-			visited.add(root);
-			while (work.length > 0) {
-				const top = work.at(-1);
-				const next = (out.get(top.id) ?? []).filter((d) => allowed.has(d.to))[top.i++];
-				if (!next) {
-					work.pop();
-					stack.pop();
-					onStack.delete(top.id);
-					continue;
-				}
-				const at = onStack.get(next.to);
-				if (at !== void 0) return [...stack.slice(at), next.to];
-				if (!visited.has(next.to)) {
-					visited.add(next.to);
-					onStack.set(next.to, stack.length);
-					stack.push(next.to);
-					work.push({
-						id: next.to,
-						i: 0
-					});
-				}
-			}
-		}
-		return [...stuck];
-	}
 	// ui/lib/command-graph/registry.js
 	/** @typedef {import('./index.js').AnyCommand} Command */
 	/** @typedef {import('./index.js').AnyEffect} Effect */
@@ -1105,7 +765,7 @@ window.S88CommandGraph = (function(exports) {
 		"failed"
 	];
 	const NONE = Object.freeze({});
-	const MOST$1 = 1e3;
+	const MOST$2 = 1e3;
 	const LINES$1 = 2e3;
 	/** (no Error: a proof is refused a million times, and nobody reads where) */ var Refused = class {
 		/** @type {string} */ message;
@@ -1249,7 +909,7 @@ window.S88CommandGraph = (function(exports) {
 		/** does one command on the side. Gives how to take it back
 		* @param {string} name @param {unknown} given @param {string} from @param {boolean} inner @param {Work} w @param {number} now @returns {Call[]} */
 		function step(name, given, from, inner, w, now) {
-			if (++w.n > MOST$1) return refuse(t`${name} runs other commands without end. Let it stop`);
+			if (++w.n > MOST$2) return refuse(t`${name} runs other commands without end. Let it stop`);
 			const { e, args } = read(name, given, from, inner), { command, owner } = e;
 			const ctx = context(owner, w, now), n = w.n, was1 = w.call.did?.[n];
 			w.looked = false;
@@ -2020,43 +1680,60 @@ window.S88CommandGraph = (function(exports) {
 	/** @typedef {import('./index.js').TraceStep} TraceStep */
 	/** @typedef {import('./index.js').TraceRule} TraceRule */
 	/** @typedef {import('./index.js').TraceResult} TraceResult */
-	/** One rule followed move by move. All that it remembers is one small number, so a walk over every state can carry it along:
-	* `before` and `never` remember whether it has happened, and the two deadlines how many moves ago they began (from 1), or 0.
-	* @param {TraceRule} rule @param {number} mark what it remembers, 0 at first @param {TraceStep} move @returns {number} what it remembers then, or -1 when the move breaks it */
-	function follow$1(rule, mark, move) {
-		if (rule.kind === "before") {
-			const so = mark || (move.by === rule.by ? 1 : 0);
-			return move.to === rule.step && !so ? -1 : so;
+	/** Follow one rule along a trace, as far as its first violation.
+	* @param {TraceRule} rule @param {readonly TraceStep[]} trace */
+	function follow$1(rule, trace) {
+		let observed = false, approved = false;
+		/** @type {number | undefined} */ let pending = void 0;
+		/** @type {number | undefined} */ let broke = void 0;
+		for (const [i, move] of trace.entries()) {
+			if (rule.kind === "before") {
+				if (move.by === rule.by) approved = true;
+				if (move.to === rule.step && !approved) broke = i;
+			} else if (rule.kind === "never") {
+				if (observed && move.to === rule.forbidden) broke = i;
+			} else {
+				if (pending !== void 0 && rule.targets.includes(move.to)) pending = void 0;
+				if (rule.kind === "within" && pending !== void 0 && i - pending >= rule.within) broke = i;
+				else if (move.to === rule.step) pending ??= i;
+			}
+			if (broke !== void 0) break;
+			if (move.to === rule.step) observed = true;
 		}
-		if (rule.kind === "never") return mark && move.to === rule.forbidden ? -1 : mark || (move.to === rule.step ? 1 : 0);
-		const open = rule.targets.includes(move.to) ? 0 : mark;
-		if (open && rule.kind === "within" && open >= rule.within) return -1;
-		return open ? rule.kind === "within" ? open + 1 : open : move.to === rule.step ? 1 : 0;
+		return {
+			observed,
+			approved,
+			pending,
+			broke
+		};
 	}
-	/** whether a rule that remembers this has a deadline still open @param {TraceRule} rule @param {number} mark */
-	const open = (rule, mark) => mark > 0 && (rule.kind === "within" || rule.kind === "eventually");
 	/** Evaluate one temporal rule over an ordered trace of visited nodes/states.
 	* A partial trace (`ended = false`) leaves open deadlines as `'pending'`; a finished trace
 	* (`ended = true`) marks still-open deadlines as `'violation'`. The oldest pending deadline
 	* survives loops through its origin step.
 	* @param {TraceRule} rule @param {readonly TraceStep[]} trace @param {boolean} [ended] @returns {TraceResult} */
 	function checkTrace(rule, trace, ended = false) {
-		let observed = false, mark = 0;
-		/** @param {'violation' | 'observed' | 'pending' | 'untested'} status @param {number} index @returns {TraceResult} */
-		const result = (status, index) => ({
+		const { observed, pending, broke } = follow$1(rule, trace);
+		const status = broke !== void 0 || pending !== void 0 && ended ? "violation" : pending !== void 0 ? "pending" : observed ? "observed" : "untested";
+		const index = broke ?? trace.length - 1;
+		return {
 			status,
 			index,
 			witness: status === "violation" ? trace.slice(0, index + 1).map(({ to, by }) => ({
 				to,
 				...by !== void 0 ? { by } : {}
 			})) : []
-		});
-		for (const [i, move] of trace.entries()) {
-			mark = follow$1(rule, mark, move);
-			if (mark < 0) return result("violation", i);
-			if (move.to === rule.step) observed = true;
-		}
-		return result(open(rule, mark) ? ended ? "violation" : "pending" : observed ? "observed" : "untested", trace.length - 1);
+		};
+	}
+	/** What a rule still remembers of a trace. Two traces that end in the same state and stand the same
+	* have the same future, so `explore` may treat them as one; otherwise it must visit both.
+	* @param {TraceRule} rule @param {readonly TraceStep[]} trace @returns {boolean | number} */
+	function standing(rule, trace) {
+		const { observed, approved, pending } = follow$1(rule, trace);
+		if (rule.kind === "before") return approved;
+		if (rule.kind === "never") return observed;
+		if (pending === void 0) return false;
+		return rule.kind === "within" ? trace.length - pending : true;
 	}
 	/** Evaluate a list of temporal rules over a trace, attaching each rule's `id` if present.
 	* @param {readonly TraceRule[]} rules @param {readonly TraceStep[]} trace @param {boolean} [ended]
@@ -2079,6 +1756,7 @@ window.S88CommandGraph = (function(exports) {
 	/** @typedef {{ to?: State, why?: string, broken?: string }} Went */
 	const TRIES = 200;
 	const NEAR = 24;
+	const STUCK = 50;
 	/** Inputs that a schema has: each choice, each number of a short range, and where there are too many the least and the most, with and without
 	* what may be left out @param {Schema | undefined} s @param {(name: string) => readonly (string | number)[] | undefined} named what somebody said to try for a name
 	* @param {(name: string) => void} some told of what has more than is tried here @param {string} [name] @returns {Generator<Json>} */
@@ -2147,14 +1825,10 @@ window.S88CommandGraph = (function(exports) {
 			}
 		};
 		const nodeOf = o.node ?? ((s) => JSON.stringify(s));
-		const rules = o.trace ?? [];
-		/** where a step has come to, as the rules about order see it @param {Slices} at @param {Step | null} by @returns {import('./index.js').TraceStep} */
-		const move = (at, by) => {
-			const name = by?.command ?? by?.effect ?? by?.outside;
-			return {
-				to: nodeOf(at),
-				...name === void 0 ? {} : { by: name }
-			};
+		/** @param {readonly import('./index.js').TraceStep[]} trace @param {boolean} ended */
+		const traceWrong = (trace, ended) => {
+			for (const rule of o.trace || []) if (checkTrace(rule, trace, ended).status === "violation") return `trace invariant violated (${rule.id || rule.kind})`;
+			return "";
 		};
 		/** @param {State} s @param {Step} c @returns {Went} */
 		function go(s, c) {
@@ -2212,12 +1886,10 @@ window.S88CommandGraph = (function(exports) {
 			go,
 			answers,
 			wrongIn,
-			rules,
-			move
+			nodeOf,
+			traceWrong
 		};
 	}
-	/** @param {import('./index.js').TraceRule} rule */
-	const against = (rule) => `trace invariant violated (${rule.id || rule.kind})`;
 	/** Every state, from the first one out, so that what is found is found by the shortest way
 	* @param {Parts} parts @param {Options} [o] @returns {import('./index.js').Graph} */
 	function explore(parts, o = {}) {
@@ -2228,11 +1900,12 @@ window.S88CommandGraph = (function(exports) {
 			up: -1
 		}];
 		/** @type {(Step & { from: number, to: number })[]} */ const steps = [], able = /* @__PURE__ */ new Set();
-		const key = (s) => JSON.stringify([
+		const key = (s, trace) => JSON.stringify([
 			o.see ? o.see(s.slices) : s.slices,
 			s.waits,
-			...o.see && m.rules.length ? [m.move(s.slices, null).to] : []
-		]), seen = /* @__PURE__ */ new Map([[key(m.start), 0]]);
+			...(o.trace ?? []).map((q) => standing(q, trace))
+		]);
+		const seen = /* @__PURE__ */ new Map([[key(m.start, [{ to: m.nodeOf(m.start.slices) }]), 0]]);
 		/** inputs of which only some were tried @type {Set<string>} */ const some = /* @__PURE__ */ new Set();
 		let whole = true, refused = 0;
 		const calls = m.commands.flatMap((q) => {
@@ -2249,6 +1922,18 @@ window.S88CommandGraph = (function(exports) {
 		const way = (i) => {
 			const l = [];
 			for (let at = states[i]; at?.by; at = states[at.up]) l.unshift(at.by);
+			return l;
+		};
+		/** @param {number} i @returns {import('./index.js').TraceStep[]} */
+		const traceOf = (i) => {
+			/** @type {import('./index.js').TraceStep[]} */ const l = [];
+			for (let at = states[i]; at; at = at.up >= 0 ? states[at.up] : void 0) {
+				const by = at.by ? at.by.command ?? at.by.effect ?? at.by.outside : void 0;
+				l.unshift({
+					to: m.nodeOf(at.state.slices),
+					...by !== void 0 ? { by } : {}
+				});
+			}
 			return l;
 		};
 		const graph = (broken) => {
@@ -2269,11 +1954,11 @@ window.S88CommandGraph = (function(exports) {
 				stuck: broken || !whole ? [] : states.flatMap((_, i) => leads.has(i) ? [] : [i])
 			};
 		};
-		if (first) return graph({
-			why: first,
+		const startBroken = first || (o.trace?.length ? m.traceWrong([{ to: m.nodeOf(m.start.slices) }], false) : "");
+		if (startBroken) return graph({
+			why: startBroken,
 			way: []
 		});
-		/** the steps from each state, for the rules. A step to more states than there is room for leads to -1 @type {{ c: Step, to: number, move: import('./index.js').TraceStep }[][]} */ const from = [];
 		for (const [i, { state }] of states.entries()) for (const c of [...calls, ...m.answers(state)]) {
 			const r = m.go(state, c);
 			if (r.broken) return graph({
@@ -2284,20 +1969,28 @@ window.S88CommandGraph = (function(exports) {
 				++refused;
 				continue;
 			}
-			if (c.command) able.add(c.command);
-			const k = key(r.to);
-			let to = seen.get(k);
-			const room = to !== void 0 || states.length < most;
-			if (m.rules.length) (from[i] ??= []).push({
-				c,
-				to: to ?? (room ? states.length : -1),
-				move: m.move(r.to.slices, c)
-			});
-			if (!room) {
-				whole = false;
-				continue;
+			/** @type {import('./index.js').TraceStep[]} */ let trace = [];
+			if (o.trace?.length) {
+				const s1 = c;
+				const by = s1.command ?? s1.effect ?? s1.outside;
+				trace = [...traceOf(i), {
+					to: m.nodeOf(r.to.slices),
+					...by !== void 0 ? { by } : {}
+				}];
+				const tb = m.traceWrong(trace, false);
+				if (tb) return graph({
+					why: tb,
+					way: [...way(i), c]
+				});
 			}
+			if (c.command) able.add(c.command);
+			const k = key(r.to, trace);
+			let to = seen.get(k);
 			if (to === void 0) {
+				if (states.length >= most) {
+					whole = false;
+					continue;
+				}
 				seen.set(k, to = states.length);
 				states.push({
 					state: r.to,
@@ -2311,55 +2004,18 @@ window.S88CommandGraph = (function(exports) {
 				...c
 			});
 		}
-		/** The shortest way that goes against a rule. What a rule says hangs on the way and not only on the state, so each state is gone to again
-		* with each thing that the rule can remember there @returns {import('./index.js').Broken | null} */
-		function disorder() {
-			/** @type {import('./index.js').Broken | null} */ let least = null;
-			for (const rule of m.rules) {
-				const begin = follow$1(rule, 0, m.move(m.start.slices, null));
-				if (begin < 0) return {
-					why: against(rule),
-					way: []
-				};
-				const at = [{
-					state: 0,
-					mark: begin,
-					up: -1,
-					by: null
-				}], been = /* @__PURE__ */ new Set([`0 ${begin}`]);
-				const ways = (i, ...end) => {
-					const l = end;
-					for (let q = at[i]; q?.by; q = at[q.up]) l.unshift(q.by);
-					return l;
-				};
-				/** @type {Step[] | null} */ let bad = null;
-				for (let i = 0; i < at.length && !bad; ++i) {
-					const here = at[i], leads = from[here.state] ?? [];
-					for (const { c, to, move } of leads) {
-						const mark = follow$1(rule, here.mark, move);
-						if (mark < 0) {
-							bad = ways(i, c);
-							break;
-						}
-						if (to < 0 || been.has(`${to} ${mark}`)) continue;
-						been.add(`${to} ${mark}`);
-						at.push({
-							state: to,
-							mark,
-							up: i,
-							by: c
-						});
-					}
-					if (!bad && whole && open(rule, here.mark) && leads.every((q) => q.to === here.state)) bad = ways(i);
-				}
-				if (bad && (!least || bad.length < least.way.length)) least = {
-					why: against(rule),
-					way: bad
-				};
+		if (o.trace?.length && whole) {
+			const leads = new Set(steps.flatMap((q) => q.from === q.to ? [] : [q.from]));
+			for (let i = 0; i < states.length; ++i) {
+				if (leads.has(i)) continue;
+				const tb = m.traceWrong(traceOf(i), true);
+				if (tb) return graph({
+					why: tb,
+					way: way(i)
+				});
 			}
-			return least;
 		}
-		return graph(disorder());
+		return graph(null);
 	}
 	/** Ways with one step less, with the answer to an earlier effect, or without two steps that need each other
 	* @param {readonly Step[]} l @returns {Generator<Step[]>} */
@@ -2378,31 +2034,36 @@ window.S88CommandGraph = (function(exports) {
 			} : c);
 		}
 	}
-	/** Far, by chance, where there are too many states to try all. The same seed goes the same way
+	/** Far, by chance, where there are too many states to try all. The same seed goes the same way, and each of the `walks` has the next seed
 	* @param {Parts} parts @param {Options & { seed?: number, steps?: number, walks?: number }} [o] @returns {import('./index.js').Fuzzed} */
 	function fuzz(parts, o = {}) {
 		const m = model(parts, o), { seed = 1, steps = 1e3, walks = 1 } = o;
-		/** the rules about order, followed from the start: a function that says what a step goes against */
-		const order = () => {
-			const marks = m.rules.map(() => 0);
-			return (s, by) => {
-				if (!m.rules.length) return "";
-				const move = m.move(s.slices, by);
-				for (const [i, rule] of m.rules.entries()) if ((marks[i] = follow$1(rule, marks[i] ?? 0, move)) < 0) return against(rule);
-				return "";
-			};
-		};
+		let refused = 0;
 		/** what breaks when these are done one after another, and those that are refused are left out @param {readonly Step[]} l */
 		const breaks = (l) => {
-			const rules = order();
-			let q = m.start, why = rules(q, null);
+			let q = m.start;
+			/** @type {import('./index.js').TraceStep[]} */ const tr = o.trace?.length ? [{ to: m.nodeOf(q.slices) }] : [];
+			if (o.trace?.length) {
+				const tb = m.traceWrong(tr, false);
+				if (tb) return tb;
+			}
 			for (const c of l) {
-				if (why) return why;
 				const r = m.go(q, c);
 				if (r.broken) return r.broken;
-				if (r.to) why = rules(q = r.to, c);
+				if (r.to) {
+					q = r.to;
+					if (o.trace?.length) {
+						const by = c.command ?? c.effect ?? c.outside;
+						tr.push({
+							to: m.nodeOf(q.slices),
+							...by !== void 0 ? { by } : {}
+						});
+						const tb = m.traceWrong(tr, false);
+						if (tb) return tb;
+					}
+				}
 			}
-			return why;
+			return "";
 		};
 		const first = breaks([]);
 		if (first) return {
@@ -2413,53 +2074,66 @@ window.S88CommandGraph = (function(exports) {
 				way: []
 			}
 		};
-		let tried = 0, refused = 0;
-		/** one walk from the start, and the way that broke something @param {number} seed1 @returns {Step[] | null} */
-		const walk = (seed1) => {
-			const rnd = chance(seed1), rules = order();
+		for (let w = 0; w < walks; ++w) {
+			const rnd = chance(seed + w);
 			/** @template T @param {readonly T[]} l */
 			const one = (l) => l[Math.floor(rnd() * l.length)];
-			/** @type {Step[]} */ const way = [];
-			let s = m.start;
-			rules(s, null);
+			let s = m.start, row = 0;
+			/** @type {Step[]} */ let way = [];
+			/** @type {import('./index.js').TraceStep[]} */ let trace = [{ to: m.nodeOf(s.slices) }];
 			for (let n = 0; n < steps; ++n) {
 				const waits = m.answers(s);
+				if (!m.commands.length && !waits.length) break;
 				const q = !m.commands.length || waits.length && rnd() < .4 ? null : one(m.commands);
 				const c = q ? {
 					command: q.id,
 					args: made(q.command.input, rnd, (name) => one(m.word(name)) ?? "x")
 				} : one(waits);
-				++tried;
-				if (!c) continue;
+				if (!c) break;
 				const r = m.go(s, c);
-				if (r.broken || r.to && rules(r.to, c)) return [...way, c];
-				if (r.to) {
-					s = r.to;
-					way.push(c);
-				} else ++refused;
-			}
-			return null;
-		};
-		for (let n = 0; n < walks; ++n) {
-			const found = walk(seed + n);
-			if (!found) continue;
-			let way = found;
-			for (let i = way.length - 2; i >= 0; --i) {
-				const less = way.toSpliced(i, 1);
-				if (breaks(less)) way = less;
-			}
-			for (let less = way; less; less = smaller(way).find(breaks)) way = less;
-			return {
-				tried,
-				refused,
-				broken: {
-					why: breaks(way),
-					way
+				let broken = r.broken || "";
+				if (!broken && r.to && o.trace?.length) {
+					const by = c.command ?? c.effect ?? c.outside;
+					trace.push({
+						to: m.nodeOf(r.to.slices),
+						...by !== void 0 ? { by } : {}
+					});
+					broken = m.traceWrong(trace, false);
 				}
-			};
+				if (!broken) {
+					if (r.to) {
+						s = r.to;
+						way.push(c);
+						row = 0;
+						continue;
+					}
+					++refused;
+					if (++row >= STUCK) {
+						s = m.start;
+						way = [];
+						row = 0;
+						trace = trace.slice(0, 1);
+					}
+					continue;
+				}
+				way.push(c);
+				for (let i = way.length - 2; i >= 0; --i) {
+					const less = way.toSpliced(i, 1);
+					if (breaks(less)) way = less;
+				}
+				for (let less = smaller(way).find(breaks); less; less = smaller(way).find(breaks)) way = less;
+				return {
+					tried: w * steps + n + 1,
+					refused,
+					broken: {
+						why: breaks(way),
+						way
+					}
+				};
+			}
 		}
 		return {
-			tried,
+			tried: walks * steps,
 			refused,
 			broken: null
 		};
@@ -2475,6 +2149,2048 @@ window.S88CommandGraph = (function(exports) {
 			to: [...new Set(g.steps.filter((q) => q.from === s.id && q.to !== s.id).map((q) => String(q.to)))]
 		}
 	}));
+	// ui/lib/command-graph/help.js
+	/** @typedef {import('./index.js').Asked} Asked */
+	/** @typedef {import('./index.js').Hint} Hint */
+	/** @typedef {import('./index.js').HelpSource} Source */
+	/** @typedef {import('./index.js').Json} Json */
+	/** @typedef {import('./index.js').AnyCommand} Command */
+	/** @typedef {import('./index.js').AnyExample} Example */
+	/** @typedef {{ id: string, owner: string, name: string, command: Command, keys?: readonly string[] }} Entry */
+	/** @typedef {import('./index.js').Call} Call */
+	const MOST$1 = 500;
+	const ROW = 3;
+	const FAR = 300;
+	const PATIENCE = 3;
+	/** words that say nothing of what is wanted */
+	const EMPTY = new Set("a an the to of in on at it is i me my this that and or for with how do can want would like please some".split(" "));
+	/** @param {string} s */
+	const words = (s) => (s.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().match(/[\p{L}\p{N}#]+/gu) || []).map((w) => w.length > 4 ? w.replace(/(?:ing|ed|es|s)$/, "") : w.length > 3 ? w.replace(/s$/, "") : w);
+	/** how near two words are: 1 the same, 0 not at all @param {string} a wanted @param {string} b @param {boolean} [slip] a slip of the pen is forgiven */
+	const like = (a, b, slip) => a === b ? 1 : a.length > 2 && b.startsWith(a) ? .7 : b.length > 3 && a.startsWith(b) ? .6 : slip && a.length > 3 && b.length > 3 && near(a, [b]) ? .4 : 0;
+	/** how many texts and numbers are in it @param {readonly unknown[]} l @returns {number} */
+	const given = (l) => l.reduce((n, v) => n + (v && typeof v === "object" ? given(Object.values(v)) : v === void 0 ? 0 : 1), 0);
+	/** an example is checked against the schema of its command when that is registered, and so is plain @param {Example | undefined} x @returns {Json} */
+	const argsOf = (x) => x?.args ?? {};
+	/** @param {Source} e an engine, or anything else that has commands of this shape
+	* @param {{ start?: (ctx: import('./index.js').AnyContext) => readonly Hint[], t?: import('./tongue.js').Tongue }} [o] start: what to offer when nothing was done yet */
+	function createHelp(e, o = {}) {
+		const t = o.t || tongue();
+		/** the words of each command, read once @type {WeakMap<Command, { id: string[], say: [string[], number][], examples: { x: Example, says: string[] }[] }>} */ const read = /* @__PURE__ */ new WeakMap();
+		/** @type {Asked[]} */ const asked = [];
+		/** hints that somebody does not want to see again @type {Hint[]} */ const quiet = [];
+		/** what had been made when each hint that stands was first given, and how much is made by now @type {Map<string, number>} */ let given0 = /* @__PURE__ */ new Map();
+		let made0 = 0;
+		const stop = e.heard?.((q) => {
+			asked.push(q);
+			if (q.ok && q.changed && !q.back && !entry(q.command)?.command.goes) ++made0;
+			if (asked.length > MOST$1) asked.shift();
+		});
+		/** @returns {Entry[]} */
+		const all = () => [...new Map([...e.registry.commands.values()].filter((q) => q.command.touch !== "inner").map((q) => [q.id, q])).values()];
+		const entry = (id, from = "") => e.registry.commands.get(full(from, id)) || e.registry.commands.get(id);
+		/** hints of one command, by whole names, and only those that can be done now
+		* @param {readonly Hint[] | undefined} l @param {string} from @param {Source} at @returns {Hint[]} */
+		const sound = (l, from, at) => (l || []).flatMap((h) => {
+			const q = entry(h.command, from);
+			if (!q) return [];
+			const args = h.args ?? {};
+			return (h.ask?.length ? true : at.can(q.id, args)) === true ? [{
+				...h,
+				command: q.id,
+				args,
+				label: q.command.label || q.command.doc
+			}] : [];
+		});
+		/** the calls that a command says would make it possible @param {Entry} q @param {Json} args @param {Source} at @returns {Call[]} */
+		const needs = (q, args, at) => (q.command.needs?.(at.context(q.owner), args) || []).map(([c, a]) => [entry(c, q.owner)?.id ?? c, a ?? {}]);
+		/** What to do first so that this can be done: [] when it can be done now, null when no way was found. What the command says itself is
+		* tried first, and then what the engine can try on the side, the shortest way
+		* @param {string} id @param {Json} [args] @param {Source} [at] @returns {Call[] | null} */
+		function way(id, args = {}, at = e) {
+			const q = entry(id);
+			if (!q) return null;
+			if (at.can(q.id, args) === true) return [];
+			/** @param {Source} s @param {Entry} c @param {Json} a @param {number} deep @returns {Call[] | null} */
+			const said = (s, c, a, deep) => {
+				if (s.can(c.id, a) === true) return [];
+				if (!deep) return null;
+				/** @type {Call[]} */ const l = [];
+				for (const [n, b = {}] of needs(c, a, s)) {
+					const need = entry(n), before = need && said(s, need, b, deep - 1);
+					if (!before) return null;
+					l.push(...before, [n, b]);
+					for (const [x, y] of [...before, [n, b]]) if (s.aside) {
+						const to = s.aside(x, y);
+						if (!to) return null;
+						s = to;
+					}
+				}
+				return l.length && (!s.aside || s.can(c.id, a) === true) ? l : null;
+			};
+			const told = said(at, q, args, 4);
+			if (told || !at.aside) return told;
+			/** @type {{ s: Source, way: Call[] }[]} */ const l = [{
+				s: at,
+				way: []
+			}], seen = /* @__PURE__ */ new Set([JSON.stringify(at.slices)]);
+			const calls = all().filter((c) => c.id !== q.id && !["undo", "redo"].includes(c.id)).flatMap((c) => c.command.input?.required?.length ? (c.command.examples || []).map((x) => [c.id, argsOf(x)]) : [[c.id, {}]]);
+			for (const { s, way } of l) for (const c of calls) {
+				if (seen.size > FAR) return null;
+				const to = s.aside?.(c[0], c[1]), k = to && JSON.stringify(to.slices);
+				if (!to || seen.has(k)) continue;
+				if (to.can(q.id, args) === true) return [...way, c];
+				seen.add(k);
+				l.push({
+					s: to,
+					way: [...way, c]
+				});
+			}
+			return null;
+		}
+		/** Commands by what a person calls it, best first @param {string} text @param {{ most?: number }} [q] */
+		function find(text, { most = 8 } = {}) {
+			const want = words(text).filter((w, _, l) => !EMPTY.has(w) || l.length === 1);
+			if (!want.length) return [];
+			const l = all().map((q) => {
+				const had = read.get(q.command);
+				if (had) return {
+					q,
+					...had
+				};
+				const c = q.command, id = words(q.id), examples = (c.examples || []).map((x) => ({
+					x,
+					says: words(x.say)
+				}));
+				const say = [
+					[id, 10],
+					[words(c.label || ""), 10],
+					[(c.words || []).flatMap(words), 9],
+					[words(c.doc), 4],
+					[examples.flatMap((x) => x.says), 6],
+					[Object.entries(c.input?.properties || {}).flatMap(([k, s]) => [
+						...words(k),
+						...words(s.description || ""),
+						...(s.enum || []).flatMap((v) => words(String(v)))
+					]), 3]
+				];
+				read.set(c, {
+					id,
+					say,
+					examples
+				});
+				return {
+					q,
+					id,
+					say,
+					examples
+				};
+			});
+			const best = (w, say, slip = false) => Math.max(0, ...say.map(([l, n]) => n * Math.max(0, ...l.map((v) => like(w, v, slip)))));
+			const slips = new Set(want.filter((w) => !l.some((x) => best(w, x.say) > 0)));
+			return l.map((x) => {
+				const got = want.map((w) => best(w, x.say, slips.has(w))), hits = got.filter(Boolean).length;
+				const example = x.examples.map((y) => ({
+					x: y.x,
+					n: want.filter((w) => y.says.some((v) => like(w, v, slips.has(w)))).length
+				})).sort((a, b) => b.n - a.n)[0]?.x;
+				return {
+					q: x.q,
+					hits,
+					example,
+					score: got.reduce((a, b) => a + b, 0) * hits / want.length + (x.id.join() === want.join() ? 20 : 0) - x.id.length / 10
+				};
+			}).filter((x) => x.hits && x.score > 1).sort((a, b) => b.score - a.score).slice(0, most).map(({ q, example }) => ({
+				id: q.id,
+				label: q.command.label || q.command.doc,
+				doc: q.command.doc,
+				...example && { example }
+			}));
+		}
+		/** All that there is to say of one: what it takes, with an example, and whether it can be done now, and if not, why and what to do first
+		* @param {string} id @param {Json} [args] @returns {import('./index.js').About | null} */
+		function about(id, args) {
+			const q = entry(id);
+			if (!q) return null;
+			const c = q.command, s = c.input, example = c.examples?.[0], a = args ?? argsOf(example), can = e.can(q.id, a);
+			const takes = Object.entries(s?.properties || {}).map(([name, p]) => ({
+				name,
+				needed: !!s?.required?.includes(name),
+				says: p.description || "",
+				takes: p.enum ? p.enum.map(String).join(", ") : [
+					p.type || "any",
+					p.minimum === void 0 ? "" : t`from ${p.minimum}`,
+					p.maximum === void 0 ? "" : t`to ${p.maximum}`
+				].filter(Boolean).join(" "),
+				...p.default !== void 0 && { otherwise: p.default }
+			}));
+			return {
+				id: q.id,
+				label: c.label || c.doc,
+				doc: c.doc,
+				keys: q.keys || [],
+				takes,
+				examples: c.examples || [],
+				can: can === true,
+				...can !== true && {
+					why: can,
+					way: way(q.id, a)
+				}
+			};
+		}
+		/** What to do now, best first, each with why: how to get to what was refused just now, what goes with what was done, then what the parts
+		* see in how it all stands. Only what can be done, and what was done just now only where its own `next` says it again. peek: nobody reads it, so it is not passed over either
+		* @param {{ most?: number, peek?: boolean }} [q] @returns {Hint[]} */
+		function next({ most = 3, peek = false } = {}) {
+			const last = asked.at(-1), done = asked.findLast((q) => q.ok && !q.back), l = [];
+			if (last && !last.ok) {
+				const first = way(last.command, last.args)?.[0], q = entry(last.command);
+				if (first) l.push(...sound([{
+					command: first[0],
+					args: first[1] ?? {},
+					why: t`Then ${q?.command.label || last.command} can be done`
+				}], "", e));
+				if (!q) for (const x of find(last.command.replace(/[.:]/g, " "), { most: 2 })) l.push({
+					command: x.id,
+					args: argsOf(x.example),
+					ask: entry(x.id)?.command.input?.required || [],
+					label: x.label,
+					why: t`There is no command ${last.command}`
+				});
+			}
+			const row = repeats(asked).at(-1);
+			if (row && row.end === asked.length) for (const c of row.instead) {
+				const q = entry(c);
+				if (q) l.push({
+					command: q.id,
+					args: {},
+					ask: q.command.input?.required || [],
+					label: q.command.label || q.command.doc,
+					why: t`It does ${row.times} of those at once`
+				});
+			}
+			const q = done && entry(done.command);
+			const own = q ? sound(q.command.next?.(e.context(q.owner), done.args ?? {}), q.owner, e) : [];
+			if (q) l.push(...own);
+			else l.push(...sound(o.start?.(e.context("")), "", e));
+			for (const p of [...e.parts || []].sort((a, b) => Number(b.name === q?.owner) - Number(a.name === q?.owner))) l.push(...sound(p.hints?.(e.context(p.name)), p.name, e));
+			const is = (a, b) => a.command === b.command && same(JSON.parse(JSON.stringify(a.args ?? {})), JSON.parse(JSON.stringify(b.args ?? {})));
+			const good = l.filter((h, i) => (own.includes(h) || !(done && is(h, done))) && !quiet.some((x) => is(h, x)) && l.findIndex((x) => is(h, x)) === i);
+			const key = (h) => h.command + JSON.stringify(h.args ?? {}), standing = new Map(good.map((h) => [key(h), given0.get(key(h))]));
+			given0 = new Map([...standing].flatMap(([k, v]) => v === void 0 ? [] : [[k, v]]));
+			const out = good.filter((h) => made0 - (standing.get(key(h)) ?? made0) < PATIENCE).slice(0, most);
+			if (!peek) {
+				for (const h of out) if (!given0.has(key(h))) given0.set(key(h), made0);
+			}
+			return out;
+		}
+		/** the same again and again, with nothing between but going about @param {readonly Asked[]} l */
+		function repeats(l) {
+			const out = [];
+			let command = "", times = 0, end = 0;
+			const close = () => {
+				if (times >= ROW) out.push({
+					command,
+					times,
+					end,
+					instead: all().filter((q) => q.command.spares?.some((s) => (entry(s, q.owner)?.id ?? s) === command)).map((q) => q.id)
+				});
+			};
+			for (const [i, q] of l.entries()) {
+				if (!q.ok || entry(q.command)?.command.goes) continue;
+				if (q.command !== command) {
+					close();
+					command = q.command;
+					times = 0;
+				}
+				++times;
+				end = i + 1;
+			}
+			close();
+			return out;
+		}
+		/** Where the work went: of all that was asked, what made something, what only went somewhere, what was refused, did nothing or was taken
+		* back, how much had to be given, and what would have spared it @param {readonly Asked[]} [l] @returns {import('./index.js').Friction} */
+		function friction(l = asked) {
+			const goes = (q) => !!entry(q.command)?.command.goes, back = l.filter((q) => q.ok && q.back).length;
+			const made = l.filter((q) => q.ok && !q.back && !goes(q) && q.changed).length, went = l.filter((q) => q.ok && goes(q)).length, refused = l.filter((q) => !q.ok);
+			const why = {};
+			for (const q of refused) {
+				const k = `${q.command}: ${q.why || t`no reason was given`}`;
+				why[k] = (why[k] || 0) + 1;
+			}
+			return {
+				asked: l.length,
+				made,
+				went,
+				refused: refused.length,
+				nothing: l.length - made - went - refused.length - back,
+				back,
+				given: given(l.map((q) => q.args)),
+				why,
+				again: repeats(l).map(({ end: _, ...q }) => q).sort((a, b) => b.times - a.times)
+			};
+		}
+		return {
+			find,
+			about,
+			way,
+			next,
+			friction,
+			asked,
+			/** not this one again */ hush: (h) => {
+				quiet.push(h);
+			},
+			/** the next one begins at nothing */ clear: () => {
+				asked.length = 0;
+				given0.clear();
+			},
+			close: () => {
+				stop?.();
+			}
+		};
+	}
+	/** Is the help right? In every state that the commands bring about: each hint has a why and can be done somewhere where it is given, what a command needs does make it
+	* possible, and each example can be done somewhere @param {readonly import('./index.js').AnyPart[]} parts @param {import('./index.js').WalkOptions} [o] @returns {{ whole: boolean, wrong: string[] }} */
+	function vouch(parts, o = {}) {
+		const g = explore(parts, o), e = createEngine({
+			...o.engine,
+			parts,
+			still: true
+		}), wrong = /* @__PURE__ */ new Set(), shown = /* @__PURE__ */ new Set(), hints = /* @__PURE__ */ new Map();
+		if (g.broken) return {
+			whole: false,
+			wrong: [g.broken.why]
+		};
+		const all = [...new Map([...e.registry.commands.values()].map((q) => [q.id, q])).values()].filter((q) => q.command.touch !== "inner");
+		const check = (at, from, owner, l) => {
+			for (const h of l || []) {
+				const q = e.registry.find(h.command, owner);
+				if (!q) {
+					wrong.add(`${from} has a hint to ${h.command}, which is no command`);
+					continue;
+				}
+				if (!h.why) wrong.add(`${from} does not say why ${q.id}`);
+				const can = h.ask?.length ? true : at.can(q.id, h.args ?? {}), k = `${from} has a hint to ${q.id} ${JSON.stringify(h.args ?? {})}`;
+				if (hints.get(k) !== true) hints.set(k, can);
+			}
+		};
+		for (const s of g.states) {
+			const at = e.from(s.state);
+			for (const p of parts) check(at, p.name, p.name, p.hints?.(at.context(p.name)));
+			for (const q of all) for (const x of q.command.examples || []) {
+				if (at.can(q.id, argsOf(x)) === true) {
+					shown.add(q.id + x.say);
+					continue;
+				}
+				/** @type {Source | null} */ let to = at;
+				const l = q.command.needs?.(at.context(q.owner), x.args) || [];
+				for (const [c, a] of l) to = to?.aside?.(e.registry.find(c, q.owner)?.id ?? c, a) ?? null;
+				if (l.length && to?.can(q.id, argsOf(x)) !== true) wrong.add(`${q.id} needs ${l.map((c) => c[0]).join(", ")}, and then it cannot be done`);
+			}
+		}
+		for (const c of g.steps) {
+			const q = c.command && e.registry.find(c.command, "");
+			if (q) {
+				const s = g.states[c.to];
+				if (!s) continue;
+				const at = e.from(s.state);
+				check(at, q.id, q.owner, q.command.next?.(at.context(q.owner), c.args ?? {}));
+			}
+		}
+		for (const q of all) for (const x of q.command.examples || []) if (!shown.has(q.id + x.say)) wrong.add(`${q.id} has an example that can be done in no state: ${x.say}`);
+		for (const [k, can] of hints) if (can !== true) wrong.add(`${k} that can never be done: ${can}`);
+		return {
+			whole: g.whole,
+			wrong: [...wrong]
+		};
+	}
+	// ui/lib/command-graph/clusters.js
+	/** @typedef {{ id: string }} ClusterVertex */
+	/** @typedef {{ from: string, to: string, weight?: number }} ClusterEdge */
+	/** @typedef {{ id: number, vertices: string[], internalEdges: number, externalEdges: number }} Cluster */
+	/** @typedef {{ clusters: Cluster[], membership: Record<string, number>, cutEdges: number, totalEdges: number, modularity: number }} ClusterResult */
+	/**
+	* Find weakly connected components of an undirected/directed graph.
+	* @param {readonly (string | ClusterVertex)[]} vertices
+	* @param {readonly ClusterEdge[]} edges
+	* @returns {string[][]}
+	*/
+	function connectedComponents(vertices, edges) {
+		const ids = vertices.map((v) => typeof v === "string" ? v : v.id);
+		/** @type {Map<string, string[]>} */ const adj = new Map(ids.map((id) => [id, []]));
+		for (const e of edges) {
+			if (!adj.has(e.from) || !adj.has(e.to)) continue;
+			adj.get(e.from)?.push(e.to);
+			adj.get(e.to)?.push(e.from);
+		}
+		/** @type {Set<string>} */ const seen = /* @__PURE__ */ new Set();
+		/** @type {string[][]} */ const groups = [];
+		for (const id of ids) {
+			if (seen.has(id)) continue;
+			/** @type {string[]} */ const comp = [];
+			const stack = [id];
+			seen.add(id);
+			while (stack.length > 0) {
+				const cur = stack.pop();
+				comp.push(cur);
+				for (const next of adj.get(cur) ?? []) if (!seen.has(next)) {
+					seen.add(next);
+					stack.push(next);
+				}
+			}
+			comp.sort();
+			groups.push(comp);
+		}
+		groups.sort((a, b) => (a[0] ?? "").localeCompare(b[0] ?? ""));
+		return groups;
+	}
+	/** A smaller difference than this is rounding, and moves nothing. */
+	const EPSILON = 1e-9;
+	/** @param {ArrayLike<number>} list @param {number} i */
+	const num = (list, i) => list[i];
+	/**
+	* Louvain community detection: each vertex joins the neighboring group that raises modularity most, then every
+	* group becomes one vertex and the same is done again. When no group moves, single vertices are tried once more from
+	* where they are now, until none of those moves either. Vertices are visited in index order and ties go to the lowest
+	* group, so the same graph always gives the same groups.
+	* @param {readonly Map<number, number>[]} links weight to each neighbor, in both directions, without self-links
+	* @param {number} maxIterations passes over the vertices at each level
+	* @returns {number[]} the group of each vertex
+	*/
+	function louvain(links, maxIterations) {
+		const degrees = links.map((nbrs) => [...nbrs.values()].reduce((a, b) => a + b, 0));
+		const twoM = degrees.reduce((a, b) => a + b, 0);
+		const alone = links.map((_, i) => i);
+		if (twoM <= 0) return alone;
+		let adj = links;
+		let degree = degrees;
+		/** where each vertex of this level begins */ let group = alone;
+		/** the vertex of this level that each vertex of the graph is in */ let member = alone;
+		for (;;) {
+			group = [...group];
+			/** @type {number[]} */ const total = adj.map(() => 0);
+			group.forEach((c, i) => {
+				total[c] = num(total, c) + num(degree, i);
+			});
+			const at = group;
+			let moved = false;
+			for (let iter = 0; iter < maxIterations; iter++) {
+				let changed = false;
+				adj.forEach((nbrs, i) => {
+					const own = num(at, i);
+					const k = num(degree, i);
+					/** @type {Map<number, number>} */ const pull = /* @__PURE__ */ new Map([[own, 0]]);
+					for (const [j, w] of nbrs) pull.set(num(at, j), (pull.get(num(at, j)) ?? 0) + w);
+					total[own] = num(total, own) - k;
+					const gain = (c) => (pull.get(c) ?? 0) - k * num(total, c) / twoM;
+					let best = own;
+					let most = gain(own);
+					for (const c of [...pull.keys()].sort((a, b) => a - b)) {
+						const g = gain(c);
+						if (g > most + EPSILON) {
+							most = g;
+							best = c;
+						}
+					}
+					total[best] = num(total, best) + k;
+					if (best !== own) {
+						at[i] = best;
+						changed = true;
+					}
+				});
+				if (!changed) break;
+				moved = true;
+			}
+			if (!moved) {
+				if (adj === links) return group;
+				adj = links;
+				degree = degrees;
+				group = member;
+				member = alone;
+				continue;
+			}
+			/** @type {Map<number, number>} */ const index = /* @__PURE__ */ new Map();
+			for (const c of group) if (!index.has(c)) index.set(c, index.size);
+			const next = group.map((c) => index.get(c));
+			/** @type {Map<number, number>[]} */ const joined = Array.from(index, () => /* @__PURE__ */ new Map());
+			/** @type {number[]} */ const sums = Array.from(index, () => 0);
+			adj.forEach((nbrs, i) => {
+				const a = num(next, i);
+				const row = joined[a];
+				sums[a] = num(sums, a) + num(degree, i);
+				for (const [j, w] of nbrs) {
+					const b = num(next, j);
+					if (a !== b) row.set(b, (row.get(b) ?? 0) + w);
+				}
+			});
+			member = member.map((c) => num(next, c));
+			adj = joined;
+			degree = sums;
+			group = joined.map((_, i) => i);
+		}
+	}
+	/**
+	* Cluster a Map deterministically by modularity (Louvain; zero random seed, reproducible output whatever the order
+	* of vertices and edges). Every cluster is connected. Edges without a positive weight are counted but pull nothing together.
+	* @param {readonly (string | ClusterVertex)[]} vertices
+	* @param {readonly ClusterEdge[]} edges
+	* @param {{ maxIterations?: number }} [opts] passes over the vertices at each level (20)
+	* @returns {ClusterResult}
+	*/
+	function clusterMap(vertices, edges, opts = {}) {
+		const maxIterations = opts.maxIterations ?? 20;
+		const ids = [...new Set(vertices.map((v) => typeof v === "string" ? v : v.id))].sort();
+		const at = new Map(ids.map((id, i) => [id, i]));
+		/** @type {Map<number, number>[]} */ const links = ids.map(() => /* @__PURE__ */ new Map());
+		/** @type {ClusterEdge[]} */ const pulling = [];
+		let totalWeight = 0;
+		let totalEdges = 0;
+		for (const e of edges) {
+			const a = at.get(e.from);
+			const b = at.get(e.to);
+			if (a === b || a === void 0 || b === void 0) continue;
+			const w = e.weight ?? 1;
+			totalWeight += w;
+			totalEdges++;
+			if (!(w > 0)) continue;
+			links[a]?.set(b, (links[a]?.get(b) ?? 0) + w);
+			links[b]?.set(a, (links[b]?.get(a) ?? 0) + w);
+			pulling.push(e);
+		}
+		const group = louvain(links, maxIterations);
+		const groupOf = (id) => group[at.get(id)];
+		const ordered = connectedComponents(ids, pulling.filter((e) => groupOf(e.from) === groupOf(e.to)));
+		/** @type {Record<string, number>} */ const membership = {};
+		/** @type {Cluster[]} */ const clusters = ordered.map((verts, idx) => {
+			for (const v of verts) membership[v] = idx;
+			return {
+				id: idx,
+				vertices: verts,
+				internalEdges: 0,
+				externalEdges: 0
+			};
+		});
+		let cutEdges = 0;
+		/** @type {Map<number, number>} */ const degreeSum = /* @__PURE__ */ new Map();
+		/** @type {Map<number, number>} */ const innerWeight = /* @__PURE__ */ new Map();
+		for (const e of edges) {
+			if (e.from === e.to || !at.has(e.from) || !at.has(e.to)) continue;
+			const ca = membership[e.from];
+			const cb = membership[e.to];
+			const w = e.weight ?? 1;
+			degreeSum.set(ca, (degreeSum.get(ca) ?? 0) + w);
+			degreeSum.set(cb, (degreeSum.get(cb) ?? 0) + w);
+			if (ca === cb) {
+				/** @type {Cluster} */ clusters[ca].internalEdges++;
+				innerWeight.set(ca, (innerWeight.get(ca) ?? 0) + w);
+			} else {
+				cutEdges++;
+				/** @type {Cluster} */ clusters[ca].externalEdges++;
+				/** @type {Cluster} */ clusters[cb].externalEdges++;
+			}
+		}
+		let modularity = 0;
+		if (totalWeight > 0) {
+			const twoM = 2 * totalWeight;
+			for (const c of clusters) {
+				const inC = innerWeight.get(c.id) ?? 0;
+				const degC = degreeSum.get(c.id) ?? 0;
+				modularity += inC / totalWeight - (degC / twoM) ** 2;
+			}
+		}
+		return {
+			clusters,
+			membership,
+			cutEdges,
+			totalEdges,
+			modularity: Math.round(modularity * 1e4) / 1e4
+		};
+	}
+	// ui/lib/command-graph/sweep.js
+	/** @typedef {import('./index.js').AnyPart} Part */
+	/** @typedef {import('./index.js').Call} Call */
+	/** @typedef {import('./index.js').Json} Json */
+	/** @typedef {import('./index.js').Schema} Schema */
+	/** @typedef {import('./index.js').HelpSource} HelpSource */
+	/** @typedef {import('./index.js').SweepOptions} SweepOptions */
+	/** @typedef {import('./index.js').SweepDefect} SweepDefect */
+	/** @typedef {import('./index.js').SweepReport} SweepReport */
+	const SAMPLES = 4;
+	const SAMPLE_WORDS = ["a", "b"];
+	/** Generate a small bounded list of valid candidate arguments for a schema.
+	* @param {Schema | undefined} s @param {(name: string) => readonly (string | number)[] | undefined} named @param {string} [name] @returns {Json[]} */
+	function sampleArgs(s, named, name = "") {
+		if (!s) return [{}];
+		if (s.enum?.length) return [...s.enum.slice(0, SAMPLES)];
+		if (s.type === "boolean") return [true, false];
+		if (s.type === "string") {
+			const l = named(name)?.filter((v) => typeof v === "string");
+			return l?.length ? l.slice(0, SAMPLES) : [...SAMPLE_WORDS];
+		}
+		if (s.type === "number" || s.type === "integer") {
+			const l = named(name)?.filter((v) => typeof v === "number");
+			if (l?.length) return l.slice(0, SAMPLES);
+			const [least, most] = range(s);
+			const over = s.exclusiveMinimum;
+			let lo = least ?? Math.min(0, (most ?? 1) - 1);
+			const hi = most ?? Math.max(1, lo + 1);
+			if (s.type === "number" && over !== void 0 && lo <= over) lo = over + (hi - over) / 2;
+			return lo === hi ? [lo] : [lo, hi];
+		}
+		if (s.type === "array") {
+			const inner = sampleArgs(s.items, named, name)[0];
+			return inner === void 0 ? [[]] : [[inner], []];
+		}
+		if (s.type === "object") {
+			const props = Object.entries(s.properties || {});
+			const req = new Set(s.required || []);
+			if (!req.size) return [{}];
+			/** @type {Record<string, Json>} */ const base = {};
+			for (const [k, prop] of props) {
+				if (!req.has(k)) continue;
+				base[k] = prop.default !== void 0 ? prop.default : sampleArgs(prop, named, k)[0] ?? null;
+			}
+			return [base];
+		}
+		return [null];
+	}
+	/** What a command is tried with: its examples, nothing where nothing is required, and where neither is there some inputs that its schema has
+	* @param {import('./index.js').Command} command @param {(name: string) => readonly (string | number)[] | undefined} [named] @returns {Json[]} */
+	function argsFor(command, named = () => void 0) {
+		/** @type {Json[]} */ const out = [];
+		for (const ex of command.examples || []) out.push(ex.args ?? {});
+		if ((!command.input || command.input.type === "object" && !command.input.required?.length) && !out.some((a) => same(a, {}))) out.unshift({});
+		if (!out.length) out.push(...sampleArgs(command.input, named));
+		return out;
+	}
+	/** Reach every reachable public command using bounded BFS and `needs()` prerequisite chaining.
+	* Accepts either a list of `Part`s (runs a clean checked engine) or a live `Engine` / `HelpSource`
+	* (non-mutating, explored strictly through `aside()`).
+	* @param {readonly Part[] | HelpSource} target
+	* @param {SweepOptions} [options] @returns {SweepReport} */
+	function sweep(target, options = {}) {
+		const { words, only, maxStates = 500, maxDepth = 12, actor, engine } = options;
+		/** @type {string[]} */ const engineFaults = [];
+		const owned = Array.isArray(target) ? createEngine({
+			...engine,
+			parts: target,
+			still: true,
+			check: true,
+			fault: (f) => engineFaults.push(`${f.at}: ${f.found}`)
+		}) : null;
+		const root = owned ? owned.from(owned.slices) : target;
+		const named = (n) => words?.[n];
+		const entries = [...new Map([...root.registry.commands.values()].filter((q) => q.command.touch !== "inner" && !["undo", "redo"].includes(q.id) && roleAllowed(q.command.roles, actor) && (!only || only(q.id))).map((q) => [q.id, q])).values()];
+		const byId = new Map(entries.map((q) => [q.id, q]));
+		const candidates = new Map(entries.map((q) => [q.id, argsFor(q.command, named)]));
+		/** @type {Set<string>} */ const reached = /* @__PURE__ */ new Set();
+		/** @type {Set<string>} */ const hadEffect = /* @__PURE__ */ new Set();
+		/** @type {Map<string, Call[]>} */ const silentWay = /* @__PURE__ */ new Map();
+		/** @type {SweepDefect[]} */ const defects = [];
+		/** @type {Set<string>} */ const defectKeys = /* @__PURE__ */ new Set();
+		/** @param {SweepDefect} d */
+		const record = (d) => {
+			const key = `${d.command}\0${d.kind}\0${d.why}`;
+			if (!defectKeys.has(key)) {
+				defectKeys.add(key);
+				defects.push(d);
+			}
+		};
+		/** @type {{ src: HelpSource, way: Call[] }[]} */
+		const queue = [{
+			src: root,
+			way: []
+		}];
+		/** @type {Set<string>} */ const seen = /* @__PURE__ */ new Set([JSON.stringify(root.slices ?? {})]);
+		/** Try running one call from a state, recording defects and returning the next state if it succeeded.
+		* @param {HelpSource} src @param {Call[]} way @param {typeof entries[number]} q @param {Json} args */
+		function attempt(src, way, q, args) {
+			engineFaults.length = 0;
+			if (owned) owned.after(src.slices, q.id, args, false);
+			if (engineFaults[0]) {
+				record({
+					command: q.id,
+					kind: "crash",
+					why: engineFaults[0],
+					way: [...way, [q.id, args]]
+				});
+				return null;
+			}
+			/** @type {true | string} */ let ok;
+			try {
+				ok = src.can(q.id, args);
+			} catch (err) {
+				record({
+					command: q.id,
+					kind: "crash",
+					why: String(err),
+					way: [...way, [q.id, args]]
+				});
+				return null;
+			}
+			if (engineFaults[0]) {
+				record({
+					command: q.id,
+					kind: "crash",
+					why: engineFaults[0],
+					way: [...way, [q.id, args]]
+				});
+				return null;
+			}
+			if (ok !== true) return null;
+			engineFaults.length = 0;
+			/** @type {HelpSource | null} */ let next = null;
+			try {
+				next = src.aside?.(q.id, args) ?? null;
+			} catch (err) {
+				record({
+					command: q.id,
+					kind: "crash",
+					why: String(err),
+					way: [...way, [q.id, args]]
+				});
+				return null;
+			}
+			if (engineFaults[0]) {
+				record({
+					command: q.id,
+					kind: "crash",
+					why: engineFaults[0],
+					way: [...way, [q.id, args]]
+				});
+				return null;
+			}
+			if (!next) {
+				record({
+					command: q.id,
+					kind: "offered-refused",
+					why: `${q.id} reported can() === true but refused to run`,
+					way: [...way, [q.id, args]]
+				});
+				return null;
+			}
+			reached.add(q.id);
+			if (q.command.goes || !same(src.slices, next.slices)) hadEffect.add(q.id);
+			else if (!hadEffect.has(q.id)) {
+				const p = src.preview?.(q.id, args);
+				if (!!(p?.ok && (p.said || p.later.length || p.changes.length))) hadEffect.add(q.id);
+				else if (!silentWay.has(q.id)) silentWay.set(q.id, [...way, [q.id, args]]);
+			}
+			return next;
+		}
+		/** Follow declared `needs()` prerequisites recursively up to `depth` to unlock an unreached command.
+		* @param {HelpSource} src @param {Call[]} way @param {typeof entries[number]} q @param {Json} args @param {number} depth @returns {{ src: HelpSource, way: Call[] } | null} */
+		function unlock(src, way, q, args, depth) {
+			if (depth <= 0) return null;
+			/** @type {readonly Call[]} */ let needed = [];
+			try {
+				needed = q.command.needs?.(src.context(q.owner), args) || [];
+			} catch (err) {
+				record({
+					command: q.id,
+					kind: "crash",
+					why: `needs() threw: ${String(err)}`,
+					way
+				});
+				return null;
+			}
+			if (!needed.length) return null;
+			let cur = src;
+			let curWay = way;
+			for (const [rawId, rawArgs = {}] of needed) {
+				const id = cur.registry.commands.get(full(q.owner, rawId))?.id ?? rawId;
+				const entry = byId.get(id) ?? cur.registry.commands.get(id);
+				if (!entry) return null;
+				if (cur.can(entry.id, rawArgs) !== true) {
+					const pre = unlock(cur, curWay, entry, rawArgs, depth - 1);
+					if (!pre) return null;
+					cur = pre.src;
+					curWay = pre.way;
+				}
+				const next = cur.aside?.(entry.id, rawArgs) ?? null;
+				if (!next) return null;
+				cur = next;
+				curWay = [...curWay, [entry.id, rawArgs]];
+				if (byId.has(entry.id)) reached.add(entry.id);
+			}
+			return {
+				src: cur,
+				way: curWay
+			};
+		}
+		for (let i = 0; i < queue.length; ++i) {
+			const item = queue[i];
+			if (item.way.length >= maxDepth) continue;
+			for (const q of entries) {
+				const list = candidates.get(q.id) ?? [{}];
+				for (const args of list) {
+					let next = attempt(item.src, item.way, q, args);
+					let nextWay = [...item.way, [q.id, args]];
+					if (!next && !reached.has(q.id) && q.command.needs) {
+						const unlocked = unlock(item.src, item.way, q, args, 4);
+						if (unlocked) {
+							next = attempt(unlocked.src, unlocked.way, q, args);
+							nextWay = [...unlocked.way, [q.id, args]];
+						}
+					}
+					if (!next) continue;
+					const key = JSON.stringify(next.slices ?? {});
+					if (!seen.has(key) && seen.size < maxStates) {
+						seen.add(key);
+						queue.push({
+							src: next,
+							way: nextWay
+						});
+					}
+				}
+			}
+		}
+		for (const [id, way] of silentWay) if (!hadEffect.has(id)) record({
+			command: id,
+			kind: "silent",
+			why: `${id} succeeded without changing state, saying anything, or starting an effect`,
+			way
+		});
+		const allIds = entries.map((q) => q.id);
+		return {
+			total: allIds.length,
+			reached: allIds.filter((id) => reached.has(id)),
+			unreached: allIds.filter((id) => !reached.has(id)),
+			defects,
+			statesVisited: seen.size
+		};
+	}
+	// ui/lib/command-graph/paths.js
+	/** @import { Call, FindPathsOptions, Goal, GoalPath, GoalPathsOptions, HelpSource, JsonObject, PathEdge, Route } from './index.js' */
+	const ANY$1 = "*";
+	const STOP = new Set("a an and any are as at be been being but by can could did do does doing done for from get gets getting go going got had has have having here how i if in into is it its just let like make makes me more most my need needs no not now of on one or our out over please should show so some still than that the their them then there these they thing things this those to too up us want was we were what when where which who whom whose why will with would you your".split(" "));
+	/** @type {Record<string, string>} */
+	const DEFAULT_SYNONYMS = {
+		sign: "approv",
+		accept: "approv",
+		signoff: "approv",
+		ok: "approv",
+		okay: "approv",
+		finish: "complet",
+		close: "complet",
+		ship: "releas",
+		launch: "releas",
+		live: "releas",
+		bin: "cancel",
+		drop: "cancel",
+		reject: "declin",
+		refus: "declin"
+	};
+	/** @param {string} w @returns {string} */
+	function stem(w) {
+		let s = w.toLowerCase().replace(/['’]s$/, "");
+		if (s.length > 4) s = s.replace(/ies$/, "y").replace(/(ations?|ments?|ings?|edly|ed|als?|ers?|es|s|e)$/, (end, _g, at) => at >= 3 ? "" : end);
+		if (s.length > 3) s = s.replace(/([^aeiouls])\1$/, "$1").replace(/([a-z]{3})ll$/, "$1l").replace(/e$/, "");
+		return s;
+	}
+	/** @param {string} text @param {Record<string, string>} synonyms */
+	function tokens(text, synonyms) {
+		const raw = text.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+		return [...new Set(raw.filter((w) => !STOP.has(w) && (w.length > 1 || /\d/.test(w))).map((w) => {
+			const st = stem(w);
+			return synonyms[st] ?? st;
+		}))];
+	}
+	/** Count role handoffs and blocked edges along a candidate route.
+	* @template {PathEdge} E
+	* @param {readonly E[]} edges @param {string | readonly string[] | undefined} actor */
+	function summarizeRoute(edges, actor) {
+		let handoffs = 0;
+		/** @type {string[] | null} */ let prevRoles = null;
+		/** @type {string[]} */ const blocked = [];
+		for (const e of edges) {
+			const allowed = roleAllowed(e.roles, actor);
+			if (e.can === false || !e.auto && !e.anyone && !allowed) blocked.push(e.id);
+			if (e.auto) continue;
+			const cur = e.anyone ? [ANY$1] : e.roles ? [...e.roles] : [];
+			if (cur.length) {
+				if (prevRoles && prevRoles.length && !cur.some((r) => prevRoles?.includes(r))) handoffs++;
+				prevRoles = cur;
+			}
+		}
+		return {
+			handoffs,
+			blocked
+		};
+	}
+	/** Find up to `most` shortest simple paths through a directed graph of command/transition edges.
+	* Supports vertex goals, vertex sets, or custom edge/destination predicates, custom weights,
+	* and optional actor role filtering (`allowHandoffs: false`).
+	* @template {PathEdge} [E=PathEdge]
+	* @param {readonly E[]} edges @param {FindPathsOptions<E>} options @returns {Route<E>[]} */
+	function findPaths(edges, options) {
+		const { from, goal, most = 1, maxSteps = 32, actor, allowHandoffs = true, nonEmpty = false, weight } = options;
+		if (most <= 0) return [];
+		const isGoalFn = typeof goal === "function";
+		const goalSet = isGoalFn ? null : new Set(typeof goal === "string" ? [goal] : goal);
+		if (!isGoalFn && !nonEmpty && goalSet?.has(from)) return [{
+			vertices: [from],
+			edges: [],
+			cost: 0,
+			handoffs: 0,
+			blocked: []
+		}];
+		/** @type {Map<string, { edge: E, index: number }[]>} */ const out = /* @__PURE__ */ new Map();
+		for (const edge of edges) {
+			if (!allowHandoffs && !edge.auto && !edge.anyone && !roleAllowed(edge.roles, actor)) continue;
+			const list = out.get(edge.from);
+			if (list) list.push({
+				edge,
+				index: list.length
+			});
+			else out.set(edge.from, [{
+				edge,
+				index: 0
+			}]);
+		}
+		/** @param {E} edge @param {number} index */
+		const edgeCost = (edge, index) => {
+			const c = weight ? weight(edge, index) : edge.weight ?? 1;
+			return Number.isFinite(c) && c >= 0 ? c : 1;
+		};
+		/** @param {E} edge */
+		const matches = (edge) => isGoalFn ? goal(edge, edge.to) : Boolean(goalSet?.has(edge.to));
+		if (most === 1) {
+			/** @type {Map<string, { d: number, vertices: string[], edges: E[] }>} */
+			const best = /* @__PURE__ */ new Map([[from, {
+				d: 0,
+				vertices: [from],
+				edges: []
+			}]]);
+			const open = [from];
+			/** @type {{ d: number, vertices: string[], edges: E[] } | null} */ let found = null;
+			while (open.length) {
+				open.sort((a, b) => (best.get(a)?.d ?? 1e400) - (best.get(b)?.d ?? 1e400));
+				const at = open.shift();
+				const here = best.get(at);
+				if (found && here.d >= found.d) break;
+				if (here.edges.length >= maxSteps) continue;
+				for (const { edge, index } of out.get(at) ?? []) {
+					const d = here.d + edgeCost(edge, index);
+					const nextEdges = [...here.edges, edge];
+					const nextVertices = [...here.vertices, edge.to];
+					if (matches(edge)) {
+						if (!found || d < found.d) found = {
+							d,
+							vertices: nextVertices,
+							edges: nextEdges
+						};
+						continue;
+					}
+					const had = best.get(edge.to);
+					if (had && had.d <= d) continue;
+					best.set(edge.to, {
+						d,
+						vertices: nextVertices,
+						edges: nextEdges
+					});
+					if (!open.includes(edge.to)) open.push(edge.to);
+				}
+			}
+			if (!found) return [];
+			const { handoffs, blocked } = summarizeRoute(found.edges, actor);
+			return [{
+				vertices: found.vertices,
+				edges: found.edges,
+				cost: found.d,
+				handoffs,
+				blocked
+			}];
+		}
+		/** @type {{ d: number, at: string, vertices: string[], edges: E[], seen: Set<string> }[]} */
+		const queue = [{
+			d: 0,
+			at: from,
+			vertices: [from],
+			edges: [],
+			seen: /* @__PURE__ */ new Set([from])
+		}];
+		/** @type {Route<E>[]} */ const routes = [];
+		/** @type {Set<string>} */ const emitted = /* @__PURE__ */ new Set();
+		const MAX_POP = Math.max(4e3, most * 400);
+		let popped = 0;
+		while (queue.length && routes.length < most && ++popped <= MAX_POP) {
+			queue.sort((a, b) => a.d - b.d || a.edges.length - b.edges.length);
+			const cur = queue.shift();
+			if (cur.edges.length >= maxSteps) continue;
+			for (const { edge, index } of out.get(cur.at) ?? []) {
+				const d = cur.d + edgeCost(edge, index);
+				const nextEdges = [...cur.edges, edge];
+				const nextVertices = [...cur.vertices, edge.to];
+				if (matches(edge)) {
+					const sig = nextEdges.map((e) => e.id).join("\0");
+					if (!emitted.has(sig)) {
+						emitted.add(sig);
+						const { handoffs, blocked } = summarizeRoute(nextEdges, actor);
+						routes.push({
+							vertices: nextVertices,
+							edges: nextEdges,
+							cost: d,
+							handoffs,
+							blocked
+						});
+					}
+					continue;
+				}
+				if (cur.seen.has(edge.to)) continue;
+				const seen = new Set(cur.seen);
+				seen.add(edge.to);
+				queue.push({
+					d,
+					at: edge.to,
+					vertices: nextVertices,
+					edges: nextEdges,
+					seen
+				});
+			}
+		}
+		return routes.sort((a, b) => a.cost - b.cost || a.edges.length - b.edges.length).slice(0, most);
+	}
+	/** Search a live Engine / HelpSource for up to `most` shortest valid command paths reaching a Goal predicate.
+	* Uses `aside()` so the source engine is never mutated.
+	* @param {HelpSource} source @param {Goal | ((slices: Readonly<Record<string, JsonObject>>) => boolean)} goal
+	* @param {GoalPathsOptions} [options] @returns {GoalPath[]} */
+	function goalPaths(source, goal, options = {}) {
+		const done = typeof goal === "function" ? goal : goal.done;
+		if (!done) return [];
+		const { most = 3, maxStates = 500, maxDepth = 12, actor, weight, calls: more = [] } = options;
+		const startSlices = source.slices ?? {};
+		if (done(startSlices)) return [{
+			steps: [],
+			cost: 0,
+			slices: startSlices
+		}];
+		if (!source.aside) return [];
+		const entries = [...new Map([...source.registry.commands.values()].filter((q) => q.command.touch !== "inner" && !["undo", "redo"].includes(q.id) && roleAllowed(q.command.roles, actor)).map((q) => [q.id, q])).values()];
+		const shown = entries.flatMap((q) => argsFor(q.command).map((args) => [q.id, args])), ids = new Set(entries.map((q) => q.id));
+		const calls = [...new Map([...shown, ...more.filter((c) => ids.has(c[0]))].map((c) => [JSON.stringify([c[0], c[1] ?? {}]), c])).values()];
+		/** whether a way that was found is this one with idle steps left out @param {readonly Call[]} steps */
+		const idle = (steps) => {
+			const l = steps.map((c) => JSON.stringify(c));
+			return found.some((f) => {
+				let n = 0;
+				for (const c of l) if (c === JSON.stringify(f.steps[n])) ++n;
+				return n === f.steps.length;
+			});
+		};
+		/** @typedef {{ cost: number, src: HelpSource, steps: Call[], been: readonly string[], done: boolean }} Way */
+		const start = JSON.stringify(startSlices);
+		/** @type {Way[]} */ const queue = [{
+			cost: 0,
+			src: source,
+			steps: [],
+			been: [start],
+			done: false
+		}];
+		/** how often each state was gone on from: as often as there are ways to find, because two ways can meet and part again */
+		/** @type {Map<string, number>} */ const seen = /* @__PURE__ */ new Map();
+		/** @type {GoalPath[]} */ const found = [];
+		const take = (w) => {
+			if (!idle(w.steps)) found.push({
+				steps: w.steps,
+				cost: w.cost,
+				slices: w.src.slices ?? {}
+			});
+		};
+		while (queue.length && found.length < most) {
+			queue.sort((a, b) => a.cost - b.cost || Number(b.done) - Number(a.done) || a.steps.length - b.steps.length);
+			const cur = queue.shift();
+			if (cur.done) {
+				take(cur);
+				continue;
+			}
+			const at = cur.been.at(-1) ?? start, times = seen.get(at) ?? 0;
+			if (times >= most || !times && seen.size >= maxStates) continue;
+			seen.set(at, times + 1);
+			if (cur.steps.length >= maxDepth) continue;
+			for (const c of calls) {
+				const to = cur.src.aside?.(c[0], c[1]);
+				if (!to) continue;
+				const nextSlices = to.slices ?? {};
+				const stepCost = weight ? weight(c) : 1;
+				const cost = cur.cost + (Number.isFinite(stepCost) && stepCost >= 0 ? stepCost : 1), steps = [...cur.steps, c];
+				if (done(nextSlices)) {
+					if (weight) queue.push({
+						cost,
+						src: to,
+						steps,
+						been: cur.been,
+						done: true
+					});
+					else {
+						take({
+							cost,
+							src: to,
+							steps,
+							been: cur.been,
+							done: true
+						});
+						if (found.length >= most) break;
+					}
+					continue;
+				}
+				const key = JSON.stringify(nextSlices);
+				if (cur.been.includes(key) || (seen.get(key) ?? 0) >= most) continue;
+				queue.push({
+					cost,
+					src: to,
+					steps,
+					been: [...cur.been, key],
+					done: false
+				});
+			}
+		}
+		return found.sort((a, b) => a.cost - b.cost || a.steps.length - b.steps.length);
+	}
+	/** Rank declared Goals against a natural-language query using stemming and synonyms.
+	* @template {Goal} [G=Goal]
+	* @param {readonly G[]} goals @param {string} query @param {{ most?: number, synonyms?: Record<string, string> }} [options]
+	* @returns {{ goal: G, score: number }[]} */
+	function matchGoals(goals, query, options = {}) {
+		const { most = 8, synonyms = DEFAULT_SYNONYMS } = options;
+		const merged = synonyms === DEFAULT_SYNONYMS ? DEFAULT_SYNONYMS : {
+			...DEFAULT_SYNONYMS,
+			...synonyms
+		};
+		const asked = tokens(query, merged);
+		if (!asked.length) return [];
+		/** @type {{ goal: G, score: number }[]} */ const scored = [];
+		for (const [i, goal] of goals.entries()) {
+			const nameTokens = tokens(goal.name, merged);
+			const idTokens = tokens(goal.id, merged);
+			const wordTokens = (goal.words ?? []).flatMap((w) => tokens(w, merged));
+			const hitsOf = (bag) => bag.filter((t) => asked.includes(t)).length;
+			const nameHit = hitsOf(nameTokens), idHit = hitsOf(idTokens), wordHit = hitsOf(wordTokens);
+			const nameScore = nameTokens.length ? nameHit ? nameHit + nameHit / nameTokens.length + .3 : 0 : 0;
+			const idScore = idTokens.length ? idHit ? idHit + idHit / idTokens.length : 0 : 0;
+			const wordScore = wordTokens.length ? wordHit ? wordHit + wordHit / wordTokens.length + .1 : 0 : 0;
+			const score = Math.max(nameScore, idScore, wordScore) - i * .001;
+			if (score > 0) scored.push({
+				goal,
+				score
+			});
+		}
+		return scored.sort((a, b) => b.score - a.score).slice(0, most);
+	}
+	// ui/lib/command-graph/insight.js
+	/** @import { Call, Detour, Drift, EngineOptions, Goal, Graph, JsonObject, Link, Logged, MeasureGraph, Outline, Regrouped, Step } from './index.js' */
+	/** @typedef {Readonly<Record<string, JsonObject>>} Slices */
+	const TURNS = /* @__PURE__ */ new Set(["undo", "redo"]);
+	const nameOf = (s) => s.command ?? s.effect ?? s.outside ?? "";
+	const groupOf = (id) => id.split(":")[0] ?? id;
+	const isDone = (goals, state) => goals.some((g) => g.done?.(state));
+	const byWeight = (a, b) => b.weight - a.weight || a.from.localeCompare(b.from) || a.to.localeCompare(b.to);
+	/** An explored graph in the form that `measure`, `components` and `findPaths` read, with Goals and roles marked on it.
+	* `node` folds states that mean the same into one vertex. Leave it out to find traps exactly: a folded vertex can hide one.
+	* @param {Graph} graph
+	* @param {{ node?: (state: Slices) => string, goals?: readonly Goal[], roles?: (command: string) => readonly string[] | undefined }} [o]
+	* @returns {MeasureGraph} */
+	function structure(graph, { node, goals = [], roles } = {}) {
+		const label = graph.states.map((s) => node ? node(s.state) : String(s.id));
+		/** @type {Map<string, { id: string, entry: boolean, goal: boolean }>} */ const vertices = /* @__PURE__ */ new Map();
+		for (const [i, s] of graph.states.entries()) {
+			const id = label[i] ?? "", had = vertices.get(id);
+			vertices.set(id, {
+				id,
+				entry: i === 0 || !!had?.entry,
+				goal: isDone(goals, s.state) || !!had?.goal
+			});
+		}
+		/** @type {Map<string, import('./index.js').MeasureEdge>} */ const edges = /* @__PURE__ */ new Map();
+		for (const s of graph.steps) {
+			const from = label[s.from] ?? "", to = label[s.to] ?? "", id = `${from} -> ${to}: ${nameOf(s)}`;
+			const may = s.command === void 0 ? void 0 : roles?.(s.command);
+			if (from !== to && !edges.has(id)) edges.set(id, {
+				id,
+				from,
+				to,
+				auto: s.command === void 0,
+				actor: s.command !== void 0,
+				...may?.length && { roles: may }
+			});
+		}
+		return {
+			vertices: [...vertices.values()],
+			edges: [...edges.values()]
+		};
+	}
+	/** States from which no Goal can be reached any more, by any Path that does not undo. @param {Graph} graph @param {readonly Goal[]} goals @returns {number[]} */
+	function traps(graph, goals) {
+		/** @type {number[][]} */ const into = graph.states.map(() => []);
+		for (const s of graph.steps) into[s.to]?.push(s.from);
+		const able = new Set(graph.states.flatMap((s) => isDone(goals, s.state) ? [s.id] : []));
+		for (const id of able) for (const from of into[id] ?? []) able.add(from);
+		return graph.states.flatMap((s) => able.has(s.id) ? [] : [s.id]);
+	}
+	/** The Path with the fewest commands from the start to a state that passes. What the world answers costs nothing.
+	* @param {Graph} graph @param {(state: Slices) => boolean | undefined} done @returns {Step[] | null} */
+	function wayTo(graph, done) {
+		/** @type {(Step & { from: number, to: number })[][]} */ const out = graph.states.map(() => []);
+		for (const s of graph.steps) out[s.from]?.push(s);
+		/** @type {Map<number, { cost: number, step: (Step & { from: number, to: number }) | null }>} */ const best = /* @__PURE__ */ new Map([[0, {
+			cost: 0,
+			step: null
+		}]]);
+		/** the states at this cost. `on` has those that are one command further */ let here = [0];
+		while (here.length) {
+			/** @type {number[]} */ const on = [];
+			for (const id of here) {
+				const at = best.get(id);
+				if (!at) continue;
+				if (done(graph.states[id]?.state)) {
+					/** @type {Step[]} */ const way = [];
+					for (let b = at; b.step; b = best.get(b.step.from)) {
+						const { from: _, to: __, ...step } = b.step;
+						way.unshift(step);
+					}
+					return way;
+				}
+				for (const step of out[id] ?? []) {
+					const cost = at.cost + (step.command === void 0 ? 0 : 1), had = best.get(step.to);
+					if (had && had.cost <= cost) continue;
+					best.set(step.to, {
+						cost,
+						step
+					});
+					(cost === at.cost ? here : on).push(step.to);
+				}
+			}
+			here = on;
+		}
+		return null;
+	}
+	/** Which commands open or close which others, read from an explored graph. `weight` is the share of the first one's moves (0 to 1) that
+	* change whether the second can be done. Commands that touch the same data without changing each other's `can` are not seen here, and a
+	* graph cut short by `most` has too few links.
+	* @param {Graph} graph @returns {Link[]} */
+	function coupling(graph) {
+		/** @type {Set<string>[]} */ const able = graph.states.map(() => /* @__PURE__ */ new Set());
+		for (const s of graph.steps) if (s.command) able[s.from]?.add(s.command);
+		/** @type {Map<string, { moves: number, turns: Map<string, number> }>} */ const seen = /* @__PURE__ */ new Map();
+		for (const s of graph.steps) {
+			if (!s.command || s.from === s.to) continue;
+			const was = able[s.from] ?? /* @__PURE__ */ new Set(), now = able[s.to] ?? /* @__PURE__ */ new Set();
+			const q = seen.get(s.command) ?? {
+				moves: 0,
+				turns: /* @__PURE__ */ new Map()
+			};
+			seen.set(s.command, q);
+			++q.moves;
+			for (const id of was.symmetricDifference(now)) if (id !== s.command) q.turns.set(id, (q.turns.get(id) ?? 0) + 1);
+		}
+		return [...seen].flatMap(([from, q]) => [...q.turns].map(([to, n]) => ({
+			from,
+			to,
+			weight: n / q.moves
+		}))).sort(byWeight);
+	}
+	/** What real logs say about use: how often each command was done, and which one was done right after which. Refusals, undo, answers from
+	* the world and what `skip` names (say, moving about) are left out, and do not break a pair. Repeats are for `help.friction()`.
+	* @param {readonly (readonly Logged[])[]} logs one log per session @param {{ skip?: (command: string) => boolean }} [o]
+	* @returns {{ used: Record<string, number>, links: Link[] }} */
+	function habits(logs, { skip } = {}) {
+		/** @type {Map<string, number>} */ const used = /* @__PURE__ */ new Map();
+		/** @type {Map<string, Link>} */ const links = /* @__PURE__ */ new Map();
+		for (const log of logs) {
+			let last = "";
+			for (const q of log) {
+				if (!("command" in q) || "ok" in q && !q.ok || "inner" in q && q.inner || TURNS.has(q.command) || skip?.(q.command)) continue;
+				used.set(q.command, (used.get(q.command) ?? 0) + 1);
+				if (last && last !== q.command) {
+					const key = JSON.stringify([last, q.command]), had = links.get(key);
+					links.set(key, {
+						from: last,
+						to: q.command,
+						weight: (had?.weight ?? 0) + 1
+					});
+				}
+				last = q.command;
+			}
+		}
+		return {
+			used: Object.fromEntries([...used].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))),
+			links: [...links.values()].sort(byWeight)
+		};
+	}
+	/** Compare how commands are grouped now with how they pull on each other. `strays` are tied more to another group than to their own.
+	* The links may come from `coupling` (for modules) or from `habits` (for menus).
+	* @param {readonly Link[]} links @param {{ group?: (command: string) => string }} [o] group: where a command is now. Its part, when nothing is said
+	* @returns {Regrouped} */
+	function regroup(links, { group = groupOf } = {}) {
+		const ids = [...new Set(links.flatMap((l) => [l.from, l.to]))].sort();
+		const { clusters, modularity } = clusterMap(ids, links);
+		const strays = ids.flatMap((command) => {
+			const own = group(command);
+			/** @type {Map<string, number>} */ const pull = /* @__PURE__ */ new Map();
+			for (const l of links) if (l.from === command || l.to === command) {
+				const g = group(l.from === command ? l.to : l.from);
+				pull.set(g, (pull.get(g) ?? 0) + l.weight);
+			}
+			const [most] = [...pull].sort((a, b) => b[1] - a[1] || Number(b[0] === own) - Number(a[0] === own) || a[0].localeCompare(b[0]));
+			return most && most[0] !== own ? [{
+				command,
+				group: own,
+				toward: most[0],
+				pull: most[1],
+				own: pull.get(own) ?? 0
+			}] : [];
+		});
+		return {
+			groups: clusters.map((c) => c.vertices),
+			modularity,
+			strays: strays.sort((a, b) => b.pull - b.own - (a.pull - a.own) || a.command.localeCompare(b.command))
+		};
+	}
+	/** How much longer a real way to a Goal was than the shortest one. The log is done again on an engine of its own, with no effects, until
+	* the Goal is met. Give `engine.log`, or what `heard` told, which has the refusals too.
+	* @param {EngineOptions} options what the app gives to `createEngine` @param {readonly Logged[]} log @param {Goal | ((state: Slices) => boolean)} goal
+	* @param {import('./index.js').GoalPathsOptions} [o] @returns {Detour} */
+	function detour(options, log, goal, o = {}) {
+		const start = () => createEngine({
+			...options,
+			still: true
+		}), done = typeof goal === "function" ? goal : goal.done;
+		if (!done) throw Error("A detour needs a Goal that has `done`");
+		const e = start(), met = () => done(e.slices);
+		let taken = 0, refused = 0, undone = 0, reached = met();
+		for (const q of log) {
+			if (reached) break;
+			if ("effect" in q) {
+				e.answer(q);
+				reached = met();
+				continue;
+			}
+			const r = "at" in q ? e.again(q) : e.run(q.command, q.args);
+			if (!("inner" in q && q.inner)) {
+				++taken;
+				if (!r.ok) ++refused;
+				if (r.ok && q.command === "undo") ++undone;
+			}
+			reached = met();
+		}
+		/** @type {Map<string, Call>} */ const calls = /* @__PURE__ */ new Map();
+		for (const q of log) if ("command" in q && !TURNS.has(q.command) && !("inner" in q && q.inner)) calls.set(JSON.stringify([q.command, q.args ?? {}]), [q.command, q.args ?? {}]);
+		const way = goalPaths(start(), done, {
+			...o,
+			most: 1,
+			calls: [...o.calls ?? [], ...calls.values()]
+		})[0]?.steps ?? null;
+		return {
+			reached,
+			taken,
+			refused,
+			undone,
+			shortest: way ? way.length : null,
+			extra: reached && way ? taken - way.length : null,
+			way
+		};
+	}
+	/** The shape of an app as a small piece of JSON, to keep beside the tests and compare with `drift`.
+	* @param {Graph} graph @param {{ goals?: readonly Goal[], node?: (state: Slices) => string }} [o] @returns {Outline} */
+	function outline(graph, { goals = [], node } = {}) {
+		const shape = node && structure(graph, { node });
+		const ended = graph.stuck.filter((id) => !isDone(goals, graph.states[id]?.state));
+		return {
+			whole: graph.whole,
+			commands: [.../* @__PURE__ */ new Set([...graph.never, ...graph.steps.flatMap((s) => s.command ?? [])])].sort(),
+			never: [...graph.never].sort(),
+			goals: Object.fromEntries(goals.flatMap((g) => {
+				const { done } = g;
+				return done ? [[g.id, wayTo(graph, (s) => done(s))?.filter((s) => s.command).length ?? null]] : [];
+			})),
+			...shape && {
+				nodes: shape.vertices.map((v) => typeof v === "string" ? v : v.id).sort(),
+				moves: shape.edges.map((e) => e.id).sort()
+			},
+			counts: {
+				states: graph.states.length,
+				never: graph.never.length,
+				stuck: ended.length,
+				trapped: goals.some((g) => g.done) ? traps(graph, goals).length : 0
+			}
+		};
+	}
+	/** What changed between two outlines. `worse` says in words what a user loses, and is empty when nothing is lost.
+	* @param {Outline} before @param {Outline} after @returns {Drift} */
+	function drift(before, after) {
+		const only = (a, b) => a.filter((x) => !b.includes(x));
+		const sides = (a, b) => ({
+			commands: only(a.commands, b.commands),
+			nodes: only(a.nodes ?? [], b.nodes ?? []),
+			moves: only(a.moves ?? [], b.moves ?? [])
+		});
+		const named = !!before.nodes === !!after.nodes, added = sides(after, before), removed = sides(before, after);
+		if (!named) for (const l of [added, removed]) {
+			l.nodes = [];
+			l.moves = [];
+		}
+		const goals = [.../* @__PURE__ */ new Set([...Object.keys(before.goals), ...Object.keys(after.goals)])].sort().flatMap((id) => {
+			const was = before.goals[id], now = after.goals[id];
+			return was === now ? [] : [{
+				id,
+				before: was ?? null,
+				after: now ?? null
+			}];
+		});
+		const worse = [
+			...removed.commands.map((id) => `${id} is gone`),
+			...only(after.never, before.never).map((id) => `${id} can never be done`),
+			...goals.flatMap((g) => !(g.id in after.goals) ? [`the Goal ${g.id} is gone`] : g.before === null ? [] : g.after === null ? [`${g.id} can no longer be reached`] : g.after > g.before ? [`${g.id} takes ${g.after} steps, and took ${g.before}`] : []),
+			...after.counts.stuck > before.counts.stuck ? [`states with no way on: ${after.counts.stuck}, was ${before.counts.stuck}`] : [],
+			...after.counts.trapped > before.counts.trapped ? [`states from which no Goal can be reached: ${after.counts.trapped}, was ${before.counts.trapped}`] : []
+		];
+		return {
+			same: !goals.length && !worse.length && [added, removed].every((l) => !l.commands.length && !l.nodes.length && !l.moves.length),
+			added,
+			removed,
+			goals,
+			worse
+		};
+	}
+	// ui/lib/command-graph/keys.js
+	/** A key pressed, as it is written in a list. Shift is said with Mod and with keys of no letter. What Option or another alphabet makes
+	* of a letter is still that letter's key: Mod+Z is where Z is
+	* @param {{ key: string, code?: string, ctrlKey?: boolean, metaKey?: boolean, altKey?: boolean, shiftKey?: boolean, getModifierState?(name: string): boolean }} e */
+	const keyOf = (e) => {
+		const mod = e.ctrlKey || e.metaKey, key = ((mod || e.altKey) && !/^[ -~]+$/.test(e.key) && !e.getModifierState?.("AltGraph") ? /^(?:Key|Digit)(.)$/.exec(e.code || "")?.[1] : "") || e.key;
+		return (mod ? "Mod+" : "") + (e.altKey ? "Alt+" : "") + (e.shiftKey && (key.length > 1 || mod) ? "Shift+" : "") + (key.length === 1 ? key.toUpperCase() : key);
+	};
+	/** The same for a person @param {string} key @param {boolean} [mac] */
+	const keyName = (key, mac = false) => key.replace("Mod+", mac ? "Command " : "Ctrl ").replace("Shift+", "Shift ").replace("Alt+", mac ? "Option " : "Alt ").replace("Arrow", "").replace(/ $/, "Space");
+	/** Keys that mean two things at once. meets: whether one press can reach both, and it can when nothing is said. known: pairs that are
+	* meant so, 'a ~ b' with the names in order, each with why. stale: the known ones that do not meet any more
+	* @template {{ id: string, keys?: string | readonly string[] }} C @param {Iterable<C, unknown, unknown>} commands
+	* @param {{ meets?: (a: C, b: C) => boolean, known?: Record<string, string> }} [o] */
+	function clashes(commands, { meets = () => true, known = {} } = {}) {
+		/** @type {Map<string, C[]>} */ const by = /* @__PURE__ */ new Map(), met = /* @__PURE__ */ new Set(), twice = [];
+		for (const c of commands) for (const key of new Set([c.keys ?? []].flat())) {
+			const l = by.get(key) || [];
+			for (const b of l) if (b.id !== c.id && meets(b, c)) {
+				const pair = [b.id, c.id].sort().join(" ~ ");
+				if (!Object.hasOwn(known, pair) && !met.has(pair)) twice.push({
+					key,
+					pair
+				});
+				met.add(pair);
+			}
+			by.set(key, [...l, c]);
+		}
+		return {
+			twice,
+			stale: Object.keys(known).filter((p) => !met.has(p))
+		};
+	}
+	// ui/lib/command-graph/measure.js
+	/** @typedef {import('./index.js').MeasureGraph} MeasureGraph */
+	/** @typedef {import('./index.js').MeasureVertex} MeasureVertex */
+	/** @typedef {import('./index.js').MeasureEdge} MeasureEdge */
+	/** @typedef {import('./index.js').MapMetrics} MapMetrics */
+	/** @typedef {import('./index.js').Graph} ExploredGraph */
+	const ANY = "*";
+	/** Normalize either an explicit MeasureGraph or an explore() Graph into canonical vertices, edges, entries, and goals.
+	* @param {MeasureGraph | ExploredGraph} g */
+	function normalize(g) {
+		if ("states" in g && "steps" in g) {
+			const vertices = g.states.map((s) => ({
+				id: String(s.id),
+				entry: s.id === 0,
+				goal: false
+			}));
+			return {
+				vertices,
+				edges: g.steps.map((s, i) => ({
+					id: `${s.from}->${s.to}:${s.command ?? s.effect ?? s.outside ?? i}`,
+					from: String(s.from),
+					to: String(s.to),
+					auto: !s.command,
+					actor: !!s.command
+				})),
+				entries: vertices.length ? ["0"] : [],
+				goals: []
+			};
+		}
+		const entrySet = new Set(g.entries ?? []);
+		const goalSet = new Set(g.goals ?? []);
+		const vertices = g.vertices.map((v) => typeof v === "string" ? {
+			id: v,
+			entry: entrySet.has(v),
+			goal: goalSet.has(v)
+		} : {
+			id: v.id,
+			entry: Boolean(v.entry || entrySet.has(v.id)),
+			goal: Boolean(v.goal || goalSet.has(v.id))
+		});
+		const entries = vertices.filter((v) => v.entry).map((v) => v.id);
+		const goals = vertices.filter((v) => v.goal).map((v) => v.id);
+		return {
+			vertices,
+			edges: g.edges,
+			entries,
+			goals
+		};
+	}
+	/** @param {readonly { id: string }[]} vertices @param {readonly MeasureEdge[]} edges @param {string} [skip] */
+	function adjacency(vertices, edges, skip) {
+		/** @type {Map<string, MeasureEdge[]>} */ const out = new Map(vertices.map((v) => [v.id, []]));
+		/** @type {Map<string, MeasureEdge[]>} */ const into = new Map(vertices.map((v) => [v.id, []]));
+		for (const e of edges) {
+			if (e.id === skip) continue;
+			out.get(e.from)?.push(e);
+			into.get(e.to)?.push(e);
+		}
+		return {
+			out,
+			into
+		};
+	}
+	/** @param {readonly string[]} from @param {Map<string, MeasureEdge[]>} adj @param {(e: MeasureEdge) => string} end @param {string} [skip] */
+	function bfs(from, adj, end, skip) {
+		const seen = new Set(from);
+		const queue = [...from];
+		for (let head = 0; head < queue.length; head++) {
+			const v = queue[head];
+			if (v === void 0) continue;
+			for (const e of adj.get(v) ?? []) {
+				if (e.id === skip) continue;
+				const w = end(e);
+				if (!seen.has(w)) {
+					seen.add(w);
+					queue.push(w);
+				}
+			}
+		}
+		return seen;
+	}
+	/** Iterative Tarjan strongly connected components in reverse topological order.
+	* @param {MeasureGraph | ExploredGraph} g @returns {string[][]} */
+	function components(g) {
+		const norm = normalize(g);
+		const { out } = adjacency(norm.vertices, norm.edges);
+		/** @type {Map<string, number>} */ const index = /* @__PURE__ */ new Map();
+		/** @type {Map<string, number>} */ const low = /* @__PURE__ */ new Map();
+		/** @type {Set<string>} */ const on = /* @__PURE__ */ new Set();
+		/** @type {string[]} */ const stack = [];
+		/** @type {string[][]} */ const found = [];
+		let n = 0;
+		for (const { id: root } of norm.vertices) {
+			if (index.has(root)) continue;
+			/** @type {{ v: string, i: number }[]} */ const work = [{
+				v: root,
+				i: 0
+			}];
+			index.set(root, n);
+			low.set(root, n++);
+			stack.push(root);
+			on.add(root);
+			for (let top = work.at(-1); top; top = work.at(-1)) {
+				const next = out.get(top.v)?.[top.i++];
+				if (next) {
+					const w = next.to;
+					if (!index.has(w)) {
+						index.set(w, n);
+						low.set(w, n++);
+						stack.push(w);
+						on.add(w);
+						work.push({
+							v: w,
+							i: 0
+						});
+					} else if (on.has(w)) low.set(top.v, Math.min(low.get(top.v) ?? 0, index.get(w) ?? 0));
+					continue;
+				}
+				work.pop();
+				const parent = work[work.length - 1];
+				if (parent) low.set(parent.v, Math.min(low.get(parent.v) ?? 0, low.get(top.v) ?? 0));
+				if (low.get(top.v) === index.get(top.v)) {
+					/** @type {string[]} */ const comp = [];
+					for (let w = stack.pop(); w !== void 0; w = stack.pop()) {
+						on.delete(w);
+						comp.push(w);
+						if (w === top.v) break;
+					}
+					found.push(comp);
+				}
+			}
+		}
+		return found;
+	}
+	/** Measure structural health of a directed Map or an explored state graph.
+	* @param {MeasureGraph | ExploredGraph} g @returns {MapMetrics} */
+	function measure(g) {
+		const { vertices, edges, entries, goals } = normalize(g);
+		const steps = vertices.filter((v) => !v.entry);
+		const hasGoals = goals.length > 0;
+		const { out, into } = adjacency(vertices, edges);
+		/** @param {string} [skip] */
+		const reach = (skip) => ({
+			reached: bfs(entries, out, (e) => e.to, skip),
+			finishing: hasGoals ? bfs(goals, into, (e) => e.from, skip) : /* @__PURE__ */ new Set()
+		});
+		const { reached, finishing } = reach();
+		const comps = components(g);
+		const cycles = comps.filter((c) => c.length > 1 || (out.get(c[0] ?? "") ?? []).some((e) => e.to === c[0])).map((c) => [...c].sort());
+		/** @type {Map<string, number>} */ const weakOf = /* @__PURE__ */ new Map();
+		/** @type {string[][]} */ const weakVerts = [];
+		/** @type {string[][]} */ const weakEntries = [];
+		/** @type {string[][]} */ const weakGoals = [];
+		const entrySet = new Set(entries);
+		const goalSet = new Set(goals);
+		for (const v of vertices) {
+			if (weakOf.has(v.id)) continue;
+			const cid = weakVerts.length;
+			const verts = [];
+			const ents = [];
+			const gls = [];
+			const stack = [v.id];
+			weakOf.set(v.id, cid);
+			while (stack.length > 0) {
+				const cur = stack.pop();
+				if (cur === void 0) break;
+				verts.push(cur);
+				if (entrySet.has(cur)) ents.push(cur);
+				if (goalSet.has(cur)) gls.push(cur);
+				for (const e of out.get(cur) ?? []) if (!weakOf.has(e.to)) {
+					weakOf.set(e.to, cid);
+					stack.push(e.to);
+				}
+				for (const e of into.get(cur) ?? []) if (!weakOf.has(e.from)) {
+					weakOf.set(e.from, cid);
+					stack.push(e.from);
+				}
+			}
+			weakVerts.push(verts);
+			weakEntries.push(ents);
+			weakGoals.push(gls);
+		}
+		const bridges = edges.filter((e) => e.from !== e.to).filter((e) => {
+			const cid = weakOf.get(e.from);
+			if (cid === void 0) return false;
+			const wEntries = weakEntries[cid] ?? [];
+			const wGoals = weakGoals[cid] ?? [];
+			const withoutReached = bfs(wEntries, out, (x) => x.to, e.id);
+			const withoutFinishing = wGoals.length > 0 ? bfs(wGoals, into, (x) => x.from, e.id) : /* @__PURE__ */ new Set();
+			return (weakVerts[cid] ?? []).some((vid) => !entrySet.has(vid) && !goalSet.has(vid) && reached.has(vid) && (!withoutReached.has(vid) || hasGoals && finishing.has(vid) && !withoutFinishing.has(vid)));
+		}).map((e) => e.id);
+		/** @type {Map<string, number>} */ const compOf = /* @__PURE__ */ new Map();
+		comps.forEach((c, i) => {
+			for (const v of c) compOf.set(v, i);
+		});
+		const best = new Array(comps.length).fill(-1);
+		comps.forEach((c, i) => {
+			let b = hasGoals ? c.some((v) => goalSet.has(v)) ? 0 : -1 : 0;
+			for (const v of c) for (const e of out.get(v) ?? []) {
+				const j = compOf.get(e.to);
+				const there = j === void 0 || j === i ? -1 : best[j] ?? -1;
+				if (there < 0) continue;
+				b = Math.max(b, there + 1);
+			}
+			best[i] = b;
+		});
+		const depth = Math.max(0, ...entries.map((d) => best[compOf.get(d) ?? -1] ?? 0));
+		const isActor = (e) => e.actor ?? !e.auto;
+		/** @type {Map<string, Set<string>>} */ const brought = /* @__PURE__ */ new Map();
+		/** @param {string} v @param {Set<string>} [seen] @returns {Set<string>} */
+		const cameBy = (v, seen = /* @__PURE__ */ new Set()) => {
+			const had = brought.get(v);
+			if (had) return had;
+			if (seen.has(v)) return /* @__PURE__ */ new Set();
+			seen.add(v);
+			/** @type {Set<string>} */ const acc = /* @__PURE__ */ new Set();
+			for (const e of into.get(v) ?? []) {
+				const roles = isActor(e) ? e.anyone ? [ANY] : e.roles ?? [] : e.auto ? cameBy(e.from, seen) : [];
+				for (const r of roles) acc.add(r);
+			}
+			brought.set(v, acc);
+			return acc;
+		};
+		let handoffs = 0;
+		for (const v of steps) {
+			const came = cameBy(v.id);
+			if (!came.size) continue;
+			for (const e of (out.get(v.id) ?? []).filter(isActor)) if (e.roles?.length && !e.roles.some((r) => came.has(r))) handoffs++;
+		}
+		/** @type {Record<string, { edges: number, vertices: number }>} */ const byActor = {};
+		/** @type {Map<string, Set<string>>} */ const actorVertices = /* @__PURE__ */ new Map();
+		for (const e of edges) for (const r of e.roles ?? []) {
+			if (!byActor[r]) {
+				byActor[r] = {
+					edges: 0,
+					vertices: 0
+				};
+				actorVertices.set(r, /* @__PURE__ */ new Set());
+			}
+			byActor[r].edges++;
+			actorVertices.get(r)?.add(e.from);
+		}
+		for (const [r, set] of actorVertices) {
+			const row = byActor[r];
+			if (row) row.vertices = set.size;
+		}
+		return {
+			vertices: vertices.length,
+			edges: edges.length,
+			entries: entries.length,
+			cyclomatic: edges.length - vertices.length + 2 * entries.length,
+			unreachable: steps.filter((v) => !reached.has(v.id)).map((v) => v.id),
+			unfinishable: hasGoals ? steps.filter((v) => reached.has(v.id) && !finishing.has(v.id)).map((v) => v.id) : [],
+			deadEnds: steps.filter((v) => !v.goal && !(out.get(v.id) ?? []).length).map((v) => v.id),
+			cycles,
+			bridges,
+			depth,
+			handoffs,
+			byActor
+		};
+	}
+	// ui/lib/command-graph/checkup.js
+	/** @import { AnyPart, Checkup, CheckupOptions, Finding, Goal, MapMetrics, Step } from './index.js' */
+	const MOST = 5;
+	const call = (s) => s.command ?? (s.effect ? `${s.effect} answers${s.why === void 0 ? "" : " with a failure"}` : s.outside ?? "");
+	const way = (l) => l.map((s) => call(s) + (s.command && s.args && Object.keys(s.args).length ? " " + JSON.stringify(s.args) : ""));
+	/** @param {readonly AnyPart[]} parts @param {CheckupOptions} [o] @returns {Checkup} */
+	function checkup(parts, o = {}) {
+		const { goals = [], logs = [], saved, seed = 1, steps = 2e3, ...walk } = o;
+		/** @type {Finding[]} */ const findings = [];
+		/** @type {{ check: string, why: string }[]} */ const next = [];
+		const tell = (level, check, what, l = []) => {
+			findings.push({
+				level,
+				check,
+				what,
+				...l.length && { way: way(l) }
+			});
+		};
+		const add = (check, why) => {
+			next.push({
+				check,
+				why
+			});
+		};
+		const options = {
+			...o.engine,
+			parts
+		}, engine = createEngine({
+			...options,
+			still: true
+		});
+		for (const f of engine.faults) tell("bug", "createEngine", `${f.at}: ${f.found}`);
+		const commands = [...new Map([...engine.registry.commands.values()].map((q) => [q.id, q])).values()].filter((q) => q.command.touch !== "inner" && q.owner !== "" && (o.only?.(q.id) ?? true));
+		const graph = explore(parts, walk), { broken } = graph;
+		const absent = graph.whole ? "bug" : "look";
+		if (broken) tell("bug", "explore", broken.why, broken.way);
+		else if (!graph.whole) {
+			const far = fuzz(parts, {
+				...walk,
+				seed,
+				steps
+			});
+			if (far.broken) tell("bug", "fuzz", far.broken.why, far.broken.way);
+		}
+		const swept = sweep(parts, {
+			...o.engine && { engine: o.engine },
+			...o.words && { words: o.words },
+			...o.only && { only: o.only }
+		});
+		for (const d of swept.defects) tell(d.kind === "silent" ? "look" : "bug", "sweep", d.why, d.way.map(([command, args = {}]) => ({
+			command,
+			args
+		})));
+		/** @type {MapMetrics | undefined} */ let shape;
+		const ends = goals.filter((g) => g.done);
+		const passes = (g) => (s) => g.done?.(s);
+		if (!broken) {
+			for (const id of graph.never) if (swept.unreached.includes(id)) tell(absent, "explore", `${id} can never be done${graph.whole ? "" : " in any state that was tried"}`);
+			for (const g of ends) {
+				const l = wayTo(graph, passes(g));
+				if (!l) tell(absent, "goalPaths", `the Goal ${g.id} cannot be reached${graph.whole ? "" : " in any state that was tried"}`);
+				else if (!l.length) tell("look", "goalPaths", `the Goal ${g.id} is met before anything is done, so its check proves nothing`);
+			}
+			const first = (id) => wayTo(graph, (s) => s === graph.states[id]?.state) ?? [];
+			const stuck = graph.stuck.filter((id) => !ends.some((g) => passes(g)(graph.states[id]?.state)));
+			if (stuck[0] !== void 0) tell("look", "explore", `${stuck.length} ${stuck.length === 1 ? "state has" : "states have"} no way on but undo${ends.length ? ", and no Goal is met there" : ". Say with a Goal which of them are finished work"}`, first(stuck[0]));
+			const lost = ends.length && graph.whole ? traps(graph, ends).filter((id) => !stuck.includes(id)) : [];
+			if (lost[0] !== void 0) tell("look", "traps", `no Goal can be reached any more from ${lost.length} ${lost.length === 1 ? "state" : "states"}, though there is still something to do there`, first(lost[0]));
+			if (o.node) shape = measure(structure(graph, {
+				node: o.node,
+				goals: ends,
+				roles: (id) => engine.registry.commands.get(id)?.command.roles
+			}));
+			if (new Set(commands.map((q) => q.owner)).size > 1) for (const s of regroup(coupling(graph)).strays.slice(0, MOST)) tell("look", "regroup", `${s.command} is tied more to ${s.toward} than to ${s.group}`);
+			const fixed = commands.filter((q) => {
+				const at = graph.steps.find((s) => s.command === q.id && s.from !== s.to), from = at && graph.states[at.from];
+				if (!from || q.command.goes) return false;
+				const told = createEngine({
+					...options,
+					still: true,
+					from: { hand: () => ({
+						slices: from.state,
+						past: [],
+						future: [],
+						begun: 0,
+						at: 0,
+						waiting: []
+					}) }
+				}).preview(q.id, at.args);
+				return told.ok && !told.canUndo && told.changes.some((c) => !parts.find((p) => p.name === c.part)?.passing);
+			}).map((q) => q.id);
+			if (fixed.length) tell("look", "preview", `undo passes over ${fixed.join(", ")}: give \`back\`, or \`goes\` if it only moves about`);
+			for (const wrong of vouch(parts, walk).wrong) tell(absent, "vouch", wrong);
+		}
+		for (const q of clashes(commands).twice) tell("look", "clashes", `${q.key} means both ${q.pair.replace(" ~ ", " and ")}`);
+		if (logs.length) {
+			const goes = (id) => !!engine.registry.commands.get(id)?.command.goes, help = createHelp(engine);
+			const all = logs.map((l) => l.flatMap((q) => "ok" in q ? [{
+				changed: q.ok,
+				...q
+			}] : [])).map((l) => help.friction(l));
+			help.close();
+			/** @type {Map<string, number>} */ const why = /* @__PURE__ */ new Map(), again = /* @__PURE__ */ new Map();
+			for (const f of all) {
+				for (const [k, n] of Object.entries(f.why)) why.set(k, (why.get(k) ?? 0) + n);
+				for (const r of f.again) again.set(r.command, {
+					times: Math.max(again.get(r.command)?.times ?? 0, r.times),
+					instead: r.instead
+				});
+			}
+			for (const [k, n] of [...why].sort((a, b) => b[1] - a[1]).slice(0, MOST)) tell("look", "friction", `refused ${n} times: ${k}`);
+			for (const [id, r] of again) tell("look", "friction", `${id} was done ${r.times} times in a row${r.instead.length ? `, and ${r.instead.join(" or ")} does that at once` : ", and nothing does that at once"}`);
+			for (const g of ends) {
+				const l = logs.map((log) => detour(options, log, g)).filter((d) => d.reached && d.extra !== null), extra = l.reduce((n, d) => n + (d.extra ?? 0), 0);
+				if (extra > 0) tell("look", "detour", `the Goal ${g.id} took ${(extra / l.length).toFixed(1)} steps more than the shortest way, over ${l.length} ${l.length === 1 ? "log" : "logs"}`);
+			}
+			for (const s of regroup(habits(logs, { skip: goes }).links).strays.slice(0, MOST)) tell("look", "habits", `${s.command} is used with ${s.toward} more than with ${s.group}`);
+		}
+		const shown = outline(graph, {
+			goals,
+			...o.node && { node: o.node }
+		});
+		if (saved && !broken) for (const w of drift(saved, shown).worse) tell("look", "drift", w);
+		if (graph.some.length) add("explore", `only some inputs were tried (${graph.some.slice(0, MOST).join(", ")}): give \`words\`, or a \`minimum\` and \`maximum\``);
+		else if (!graph.whole && !broken) add("fuzz", "there are more states than `most`: leave out of `see` what no command reads, or fuzz with several seeds");
+		if (!o.always) add("explore", "nothing says what must always be true: give `always`");
+		if (!o.trace?.length) add("checkTrace", "nothing says what must come before what: give `trace`, with a `node` that names the states");
+		if (!ends.length) add("goalPaths", "nothing says what people come to do: give `goals`, each with `done`");
+		const waits = parts.flatMap((p) => Object.keys(p.effects ?? {}).map((k) => `${p.name}:${k}`)).filter((k) => !o.answers?.[k]);
+		if (waits.length) add("explore", `effects answer only null or a failure here (${waits.slice(0, MOST).join(", ")}): give \`answers\` like the real ones`);
+		if (commands.some((q) => q.command.roles?.length)) add("roleAllowed", "`roles` hides commands and does not stop them: test that the server refuses them too");
+		const bare = commands.filter((q) => q.command.input?.required?.length && !q.command.examples?.length).map((q) => q.id);
+		if (bare.length) add("vouch", `a command that must be given something has no example (${bare.slice(0, MOST).join(", ")}), so help cannot show it`);
+		if (!logs.length) add("habits", "no real work was looked at: give `logs`, as `engine.heard` tells them");
+		if (!saved) add("drift", "keep `outline` beside the tests and give it as `saved`, so that a change to the shape of the app is seen");
+		if (!broken) add("rehearse", "all of this is about what can be done, and not how hard it is: rehearse the Goals");
+		return {
+			ok: !findings.some((f) => f.level === "bug"),
+			whole: graph.whole,
+			findings: findings.sort((a, b) => Number(a.level === "look") - Number(b.level === "look")),
+			next,
+			outline: shown,
+			...shape && { shape }
+		};
+	}
+	// ui/lib/command-graph/cpm.js
+	/** @typedef {'FS' | 'SS' | 'FF' | 'SF'} DepKind */
+	/** @typedef {{ id: string, duration: number }} CpmTask */
+	/** @typedef {{ from: string, to: string, kind?: DepKind, lag?: number }} CpmDep */
+	/** @typedef {{ id: string, duration: number, es: number, ef: number, ls: number, lf: number, totalFloat: number, freeFloat: number, critical: boolean }} ScheduledTask */
+	/** @typedef {{ ok: true, duration: number, tasks: Record<string, ScheduledTask>, order: string[], criticalPath: string[] } | { ok: false, cycle: string[], error: string }} CpmResult */
+	/**
+	* Compute forward and backward CPM passes over tasks and dependencies.
+	* @param {readonly CpmTask[]} tasks
+	* @param {readonly CpmDep[]} [deps]
+	* @param {{ epsilon?: number }} [opts]
+	* @returns {CpmResult}
+	*/
+	function schedule(tasks, deps = [], opts = {}) {
+		const eps = opts.epsilon ?? 1e-9;
+		/** @type {Map<string, CpmTask>} */ const byId = /* @__PURE__ */ new Map();
+		/** @type {Map<string, CpmDep[]>} */ const out = /* @__PURE__ */ new Map();
+		/** @type {Map<string, CpmDep[]>} */ const into = /* @__PURE__ */ new Map();
+		/** @type {Map<string, number>} */ const indeg = /* @__PURE__ */ new Map();
+		for (const t of tasks) {
+			if (!Number.isFinite(t.duration) || t.duration < 0) return {
+				ok: false,
+				cycle: [t.id],
+				error: `Task "${t.id}" has invalid duration ${t.duration}.`
+			};
+			if (byId.has(t.id)) return {
+				ok: false,
+				cycle: [t.id],
+				error: `Duplicate task "${t.id}".`
+			};
+			byId.set(t.id, t);
+			out.set(t.id, []);
+			into.set(t.id, []);
+			indeg.set(t.id, 0);
+		}
+		for (const d of deps) {
+			if (!byId.has(d.from) || !byId.has(d.to)) continue;
+			if (d.from === d.to) return {
+				ok: false,
+				cycle: [d.from, d.to],
+				error: `Task "${d.from}" depends on itself.`
+			};
+			out.get(d.from)?.push(d);
+			into.get(d.to)?.push(d);
+			indeg.set(d.to, (indeg.get(d.to) ?? 0) + 1);
+		}
+		/** @type {string[]} */ const queue = [];
+		for (const [id, deg] of indeg) if (deg === 0) queue.push(id);
+		/** @type {string[]} */ const order = [];
+		for (let head = 0; head < queue.length; head++) {
+			const id = queue[head];
+			if (id === void 0) continue;
+			order.push(id);
+			for (const d of out.get(id) ?? []) {
+				const next = (indeg.get(d.to) ?? 0) - 1;
+				indeg.set(d.to, next);
+				if (next === 0) queue.push(d.to);
+			}
+		}
+		if (order.length < byId.size) {
+			const stuck = [...indeg.entries()].filter(([, deg]) => deg > 0).map(([id]) => id);
+			return {
+				ok: false,
+				cycle: findCycle(stuck, out),
+				error: `Dependency cycle detected involving: ${stuck.slice(0, 6).join(", ")}.`
+			};
+		}
+		/** @type {Map<string, number>} */ const es = /* @__PURE__ */ new Map();
+		/** @type {Map<string, number>} */ const ef = /* @__PURE__ */ new Map();
+		let duration = 0;
+		for (const id of order) {
+			const task = byId.get(id);
+			let start = 0;
+			for (const d of into.get(id) ?? []) {
+				const kind = d.kind ?? "FS";
+				const lag = d.lag ?? 0;
+				const pEs = es.get(d.from) ?? 0;
+				const pEf = ef.get(d.from) ?? 0;
+				if (kind === "FS") start = Math.max(start, pEf + lag);
+				else if (kind === "SS") start = Math.max(start, pEs + lag);
+				else if (kind === "FF") start = Math.max(start, pEf + lag - task.duration);
+				else start = Math.max(start, pEs + lag - task.duration);
+			}
+			es.set(id, start);
+			ef.set(id, start + task.duration);
+			duration = Math.max(duration, start + task.duration);
+		}
+		/** @type {Map<string, number>} */ const ls = /* @__PURE__ */ new Map();
+		/** @type {Map<string, number>} */ const lf = /* @__PURE__ */ new Map();
+		for (let i = order.length - 1; i >= 0; i--) {
+			const id = order[i];
+			const task = byId.get(id);
+			let finish = duration;
+			for (const d of out.get(id) ?? []) {
+				const kind = d.kind ?? "FS";
+				const lag = d.lag ?? 0;
+				const sLs = ls.get(d.to) ?? duration;
+				const sLf = lf.get(d.to) ?? duration;
+				if (kind === "FS") finish = Math.min(finish, sLs - lag);
+				else if (kind === "SS") finish = Math.min(finish, sLs - lag + task.duration);
+				else if (kind === "FF") finish = Math.min(finish, sLf - lag);
+				else finish = Math.min(finish, sLf - lag + task.duration);
+			}
+			lf.set(id, finish);
+			ls.set(id, finish - task.duration);
+		}
+		/** @type {Record<string, ScheduledTask>} */ const scheduled = {};
+		/** @type {string[]} */ const criticalPath = [];
+		for (const id of order) {
+			const task = byId.get(id);
+			const tEs = es.get(id) ?? 0;
+			const tEf = ef.get(id) ?? 0;
+			const tLs = ls.get(id) ?? 0;
+			const tLf = lf.get(id) ?? 0;
+			const totalFloat = Math.abs(tLs - tEs) <= eps ? 0 : tLs - tEs;
+			let freeFloat = Math.max(0, duration - tEf);
+			const succs = out.get(id) ?? [];
+			if (succs.length > 0) {
+				freeFloat = 1e400;
+				for (const d of succs) {
+					const kind = d.kind ?? "FS";
+					const lag = d.lag ?? 0;
+					const sEs = es.get(d.to) ?? 0;
+					const sEf = ef.get(d.to) ?? 0;
+					let gap = 0;
+					if (kind === "FS") gap = sEs - lag - tEf;
+					else if (kind === "SS") gap = sEs - lag - tEs;
+					else if (kind === "FF") gap = sEf - lag - tEf;
+					else gap = sEf - lag - tEs;
+					freeFloat = Math.min(freeFloat, gap);
+				}
+				freeFloat = Math.abs(freeFloat) <= eps ? 0 : Math.max(0, freeFloat);
+			}
+			const critical = Math.abs(totalFloat) <= eps;
+			scheduled[id] = {
+				id,
+				duration: task.duration,
+				es: tEs,
+				ef: tEf,
+				ls: tLs,
+				lf: tLf,
+				totalFloat,
+				freeFloat,
+				critical
+			};
+			if (critical) criticalPath.push(id);
+		}
+		return {
+			ok: true,
+			duration,
+			tasks: scheduled,
+			order,
+			criticalPath
+		};
+	}
+	/**
+	* Extract one representative cycle from the stuck node set.
+	* @param {readonly string[]} stuck
+	* @param {Map<string, CpmDep[]>} out
+	* @returns {string[]}
+	*/
+	function findCycle(stuck, out) {
+		const allowed = new Set(stuck);
+		/** @type {Set<string>} */ const visited = /* @__PURE__ */ new Set();
+		/** @type {Map<string, number>} */ const onStack = /* @__PURE__ */ new Map();
+		/** @type {string[]} */ const stack = [];
+		for (const root of stuck) {
+			if (visited.has(root)) continue;
+			/** @type {{ id: string, i: number }[]} */ const work = [{
+				id: root,
+				i: 0
+			}];
+			onStack.set(root, 0);
+			stack.push(root);
+			visited.add(root);
+			while (work.length > 0) {
+				const top = work.at(-1);
+				const next = (out.get(top.id) ?? []).filter((d) => allowed.has(d.to))[top.i++];
+				if (!next) {
+					work.pop();
+					stack.pop();
+					onStack.delete(top.id);
+					continue;
+				}
+				const at = onStack.get(next.to);
+				if (at !== void 0) return [...stack.slice(at), next.to];
+				if (!visited.has(next.to)) {
+					visited.add(next.to);
+					onStack.set(next.to, stack.length);
+					stack.push(next.to);
+					work.push({
+						id: next.to,
+						i: 0
+					});
+				}
+			}
+		}
+		return [...stuck];
+	}
 	// ui/lib/command-graph/hand.js
 	/** @typedef {{ x: number, y: number }} Point */
 	/** @typedef {{ shift?: boolean, alt?: boolean, own?: boolean, touch?: boolean }} Keys own: Cmd on a Mac, Ctrl elsewhere */
@@ -2815,1214 +4531,6 @@ window.S88CommandGraph = (function(exports) {
 		};
 		return hand;
 	}
-	// ui/lib/command-graph/help.js
-	/** @typedef {import('./index.js').Asked} Asked */
-	/** @typedef {import('./index.js').Hint} Hint */
-	/** @typedef {import('./index.js').HelpSource} Source */
-	/** @typedef {import('./index.js').Json} Json */
-	/** @typedef {import('./index.js').AnyCommand} Command */
-	/** @typedef {import('./index.js').AnyExample} Example */
-	/** @typedef {{ id: string, owner: string, name: string, command: Command, keys?: readonly string[] }} Entry */
-	/** @typedef {import('./index.js').Call} Call */
-	const MOST = 500;
-	const ROW = 3;
-	const FAR = 300;
-	const PATIENCE = 3;
-	/** words that say nothing of what is wanted */
-	const EMPTY = new Set("a an the to of in on at it is i me my this that and or for with how do can want would like please some".split(" "));
-	/** @param {string} s */
-	const words = (s) => (s.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().match(/[\p{L}\p{N}#]+/gu) || []).map((w) => w.length > 4 ? w.replace(/(?:ing|ed|es|s)$/, "") : w.length > 3 ? w.replace(/s$/, "") : w);
-	/** how near two words are: 1 the same, 0 not at all @param {string} a wanted @param {string} b @param {boolean} [slip] a slip of the pen is forgiven */
-	const like = (a, b, slip) => a === b ? 1 : a.length > 2 && b.startsWith(a) ? .7 : b.length > 3 && a.startsWith(b) ? .6 : slip && a.length > 3 && b.length > 3 && near(a, [b]) ? .4 : 0;
-	/** how many texts and numbers are in it @param {readonly unknown[]} l @returns {number} */
-	const given = (l) => l.reduce((n, v) => n + (v && typeof v === "object" ? given(Object.values(v)) : v === void 0 ? 0 : 1), 0);
-	/** an example is checked against the schema of its command when that is registered, and so is plain @param {Example | undefined} x @returns {Json} */
-	const argsOf = (x) => x?.args ?? {};
-	/** @param {Source} e an engine, or anything else that has commands of this shape
-	* @param {{ start?: (ctx: import('./index.js').AnyContext) => readonly Hint[], t?: import('./tongue.js').Tongue }} [o] start: what to offer when nothing was done yet */
-	function createHelp(e, o = {}) {
-		const t = o.t || tongue();
-		/** the words of each command, read once @type {WeakMap<Command, { id: string[], say: [string[], number][], examples: { x: Example, says: string[] }[] }>} */ const read = /* @__PURE__ */ new WeakMap();
-		/** @type {Asked[]} */ const asked = [];
-		/** hints that somebody does not want to see again @type {Hint[]} */ const quiet = [];
-		/** what had been made when each hint that stands was first given, and how much is made by now @type {Map<string, number>} */ let given0 = /* @__PURE__ */ new Map();
-		let made0 = 0;
-		const stop = e.heard?.((q) => {
-			asked.push(q);
-			if (q.ok && q.changed && !q.back && !entry(q.command)?.command.goes) ++made0;
-			if (asked.length > MOST) asked.shift();
-		});
-		/** @returns {Entry[]} */
-		const all = () => [...new Map([...e.registry.commands.values()].filter((q) => q.command.touch !== "inner").map((q) => [q.id, q])).values()];
-		const entry = (id, from = "") => e.registry.commands.get(full(from, id)) || e.registry.commands.get(id);
-		/** hints of one command, by whole names, and only those that can be done now
-		* @param {readonly Hint[] | undefined} l @param {string} from @param {Source} at @returns {Hint[]} */
-		const sound = (l, from, at) => (l || []).flatMap((h) => {
-			const q = entry(h.command, from);
-			if (!q) return [];
-			const args = h.args ?? {};
-			return (h.ask?.length ? true : at.can(q.id, args)) === true ? [{
-				...h,
-				command: q.id,
-				args,
-				label: q.command.label || q.command.doc
-			}] : [];
-		});
-		/** the calls that a command says would make it possible @param {Entry} q @param {Json} args @param {Source} at @returns {Call[]} */
-		const needs = (q, args, at) => (q.command.needs?.(at.context(q.owner), args) || []).map(([c, a]) => [entry(c, q.owner)?.id ?? c, a ?? {}]);
-		/** What to do first so that this can be done: [] when it can be done now, null when no way was found. What the command says itself is
-		* tried first, and then what the engine can try on the side, the shortest way
-		* @param {string} id @param {Json} [args] @param {Source} [at] @returns {Call[] | null} */
-		function way(id, args = {}, at = e) {
-			const q = entry(id);
-			if (!q) return null;
-			if (at.can(q.id, args) === true) return [];
-			/** @param {Source} s @param {Entry} c @param {Json} a @param {number} deep @returns {Call[] | null} */
-			const said = (s, c, a, deep) => {
-				if (s.can(c.id, a) === true) return [];
-				if (!deep) return null;
-				/** @type {Call[]} */ const l = [];
-				for (const [n, b = {}] of needs(c, a, s)) {
-					const need = entry(n), before = need && said(s, need, b, deep - 1);
-					if (!before) return null;
-					l.push(...before, [n, b]);
-					for (const [x, y] of [...before, [n, b]]) if (s.aside) {
-						const to = s.aside(x, y);
-						if (!to) return null;
-						s = to;
-					}
-				}
-				return l.length && (!s.aside || s.can(c.id, a) === true) ? l : null;
-			};
-			const told = said(at, q, args, 4);
-			if (told || !at.aside) return told;
-			/** @type {{ s: Source, way: Call[] }[]} */ const l = [{
-				s: at,
-				way: []
-			}], seen = /* @__PURE__ */ new Set([JSON.stringify(at.slices)]);
-			const calls = all().filter((c) => c.id !== q.id && !["undo", "redo"].includes(c.id)).flatMap((c) => c.command.input?.required?.length ? (c.command.examples || []).map((x) => [c.id, argsOf(x)]) : [[c.id, {}]]);
-			for (const { s, way } of l) for (const c of calls) {
-				if (seen.size > FAR) return null;
-				const to = s.aside?.(c[0], c[1]), k = to && JSON.stringify(to.slices);
-				if (!to || seen.has(k)) continue;
-				if (to.can(q.id, args) === true) return [...way, c];
-				seen.add(k);
-				l.push({
-					s: to,
-					way: [...way, c]
-				});
-			}
-			return null;
-		}
-		/** Commands by what a person calls it, best first @param {string} text @param {{ most?: number }} [q] */
-		function find(text, { most = 8 } = {}) {
-			const want = words(text).filter((w, _, l) => !EMPTY.has(w) || l.length === 1);
-			if (!want.length) return [];
-			const l = all().map((q) => {
-				const had = read.get(q.command);
-				if (had) return {
-					q,
-					...had
-				};
-				const c = q.command, id = words(q.id), examples = (c.examples || []).map((x) => ({
-					x,
-					says: words(x.say)
-				}));
-				const say = [
-					[id, 10],
-					[words(c.label || ""), 10],
-					[(c.words || []).flatMap(words), 9],
-					[words(c.doc), 4],
-					[examples.flatMap((x) => x.says), 6],
-					[Object.entries(c.input?.properties || {}).flatMap(([k, s]) => [
-						...words(k),
-						...words(s.description || ""),
-						...(s.enum || []).flatMap((v) => words(String(v)))
-					]), 3]
-				];
-				read.set(c, {
-					id,
-					say,
-					examples
-				});
-				return {
-					q,
-					id,
-					say,
-					examples
-				};
-			});
-			const best = (w, say, slip = false) => Math.max(0, ...say.map(([l, n]) => n * Math.max(0, ...l.map((v) => like(w, v, slip)))));
-			const slips = new Set(want.filter((w) => !l.some((x) => best(w, x.say) > 0)));
-			return l.map((x) => {
-				const got = want.map((w) => best(w, x.say, slips.has(w))), hits = got.filter(Boolean).length;
-				const example = x.examples.map((y) => ({
-					x: y.x,
-					n: want.filter((w) => y.says.some((v) => like(w, v, slips.has(w)))).length
-				})).sort((a, b) => b.n - a.n)[0]?.x;
-				return {
-					q: x.q,
-					hits,
-					example,
-					score: got.reduce((a, b) => a + b, 0) * hits / want.length + (x.id.join() === want.join() ? 20 : 0) - x.id.length / 10
-				};
-			}).filter((x) => x.hits && x.score > 1).sort((a, b) => b.score - a.score).slice(0, most).map(({ q, example }) => ({
-				id: q.id,
-				label: q.command.label || q.command.doc,
-				doc: q.command.doc,
-				...example && { example }
-			}));
-		}
-		/** All that there is to say of one: what it takes, with an example, and whether it can be done now, and if not, why and what to do first
-		* @param {string} id @param {Json} [args] @returns {import('./index.js').About | null} */
-		function about(id, args) {
-			const q = entry(id);
-			if (!q) return null;
-			const c = q.command, s = c.input, example = c.examples?.[0], a = args ?? argsOf(example), can = e.can(q.id, a);
-			const takes = Object.entries(s?.properties || {}).map(([name, p]) => ({
-				name,
-				needed: !!s?.required?.includes(name),
-				says: p.description || "",
-				takes: p.enum ? p.enum.map(String).join(", ") : [
-					p.type || "any",
-					p.minimum === void 0 ? "" : t`from ${p.minimum}`,
-					p.maximum === void 0 ? "" : t`to ${p.maximum}`
-				].filter(Boolean).join(" "),
-				...p.default !== void 0 && { otherwise: p.default }
-			}));
-			return {
-				id: q.id,
-				label: c.label || c.doc,
-				doc: c.doc,
-				keys: q.keys || [],
-				takes,
-				examples: c.examples || [],
-				can: can === true,
-				...can !== true && {
-					why: can,
-					way: way(q.id, a)
-				}
-			};
-		}
-		/** What to do now, best first, each with why: how to get to what was refused just now, what goes with what was done, then what the parts
-		* see in how it all stands. Only what can be done, and what was done just now only where its own `next` says it again. peek: nobody reads it, so it is not passed over either
-		* @param {{ most?: number, peek?: boolean }} [q] @returns {Hint[]} */
-		function next({ most = 3, peek = false } = {}) {
-			const last = asked.at(-1), done = asked.findLast((q) => q.ok && !q.back), l = [];
-			if (last && !last.ok) {
-				const first = way(last.command, last.args)?.[0], q = entry(last.command);
-				if (first) l.push(...sound([{
-					command: first[0],
-					args: first[1] ?? {},
-					why: t`Then ${q?.command.label || last.command} can be done`
-				}], "", e));
-				if (!q) for (const x of find(last.command.replace(/[.:]/g, " "), { most: 2 })) l.push({
-					command: x.id,
-					args: argsOf(x.example),
-					ask: entry(x.id)?.command.input?.required || [],
-					label: x.label,
-					why: t`There is no command ${last.command}`
-				});
-			}
-			const row = repeats(asked).at(-1);
-			if (row && row.end === asked.length) for (const c of row.instead) {
-				const q = entry(c);
-				if (q) l.push({
-					command: q.id,
-					args: {},
-					ask: q.command.input?.required || [],
-					label: q.command.label || q.command.doc,
-					why: t`It does ${row.times} of those at once`
-				});
-			}
-			const q = done && entry(done.command);
-			const own = q ? sound(q.command.next?.(e.context(q.owner), done.args ?? {}), q.owner, e) : [];
-			if (q) l.push(...own);
-			else l.push(...sound(o.start?.(e.context("")), "", e));
-			for (const p of [...e.parts || []].sort((a, b) => Number(b.name === q?.owner) - Number(a.name === q?.owner))) l.push(...sound(p.hints?.(e.context(p.name)), p.name, e));
-			const is = (a, b) => a.command === b.command && same(JSON.parse(JSON.stringify(a.args ?? {})), JSON.parse(JSON.stringify(b.args ?? {})));
-			const good = l.filter((h, i) => (own.includes(h) || !(done && is(h, done))) && !quiet.some((x) => is(h, x)) && l.findIndex((x) => is(h, x)) === i);
-			const key = (h) => h.command + JSON.stringify(h.args ?? {}), standing = new Map(good.map((h) => [key(h), given0.get(key(h))]));
-			given0 = new Map([...standing].flatMap(([k, v]) => v === void 0 ? [] : [[k, v]]));
-			const out = good.filter((h) => made0 - (standing.get(key(h)) ?? made0) < PATIENCE).slice(0, most);
-			if (!peek) {
-				for (const h of out) if (!given0.has(key(h))) given0.set(key(h), made0);
-			}
-			return out;
-		}
-		/** the same again and again, with nothing between but going about @param {readonly Asked[]} l */
-		function repeats(l) {
-			const out = [];
-			let command = "", times = 0, end = 0;
-			const close = () => {
-				if (times >= ROW) out.push({
-					command,
-					times,
-					end,
-					instead: all().filter((q) => q.command.spares?.some((s) => (entry(s, q.owner)?.id ?? s) === command)).map((q) => q.id)
-				});
-			};
-			for (const [i, q] of l.entries()) {
-				if (!q.ok || entry(q.command)?.command.goes) continue;
-				if (q.command !== command) {
-					close();
-					command = q.command;
-					times = 0;
-				}
-				++times;
-				end = i + 1;
-			}
-			close();
-			return out;
-		}
-		/** Where the work went: of all that was asked, what made something, what only went somewhere, what was refused, did nothing or was taken
-		* back, how much had to be given, and what would have spared it @param {readonly Asked[]} [l] @returns {import('./index.js').Friction} */
-		function friction(l = asked) {
-			const goes = (q) => !!entry(q.command)?.command.goes, back = l.filter((q) => q.ok && q.back).length;
-			const made = l.filter((q) => q.ok && !q.back && !goes(q) && q.changed).length, went = l.filter((q) => q.ok && goes(q)).length, refused = l.filter((q) => !q.ok);
-			const why = {};
-			for (const q of refused) {
-				const k = `${q.command}: ${q.why || t`no reason was given`}`;
-				why[k] = (why[k] || 0) + 1;
-			}
-			return {
-				asked: l.length,
-				made,
-				went,
-				refused: refused.length,
-				nothing: l.length - made - went - refused.length - back,
-				back,
-				given: given(l.map((q) => q.args)),
-				why,
-				again: repeats(l).map(({ end: _, ...q }) => q).sort((a, b) => b.times - a.times)
-			};
-		}
-		return {
-			find,
-			about,
-			way,
-			next,
-			friction,
-			asked,
-			/** not this one again */ hush: (h) => {
-				quiet.push(h);
-			},
-			/** the next one begins at nothing */ clear: () => {
-				asked.length = 0;
-				given0.clear();
-			},
-			close: () => {
-				stop?.();
-			}
-		};
-	}
-	/** Is the help right? In every state that the commands bring about: each hint has a why and can be done somewhere where it is given, what a command needs does make it
-	* possible, and each example can be done somewhere @param {readonly import('./index.js').AnyPart[]} parts @param {import('./index.js').WalkOptions} [o] @returns {{ whole: boolean, wrong: string[] }} */
-	function vouch(parts, o = {}) {
-		const g = explore(parts, o), e = createEngine({
-			...o.engine,
-			parts,
-			still: true
-		}), wrong = /* @__PURE__ */ new Set(), shown = /* @__PURE__ */ new Set(), hints = /* @__PURE__ */ new Map();
-		if (g.broken) return {
-			whole: false,
-			wrong: [g.broken.why]
-		};
-		const all = [...new Map([...e.registry.commands.values()].map((q) => [q.id, q])).values()].filter((q) => q.command.touch !== "inner");
-		const check = (at, from, owner, l) => {
-			for (const h of l || []) {
-				const q = e.registry.find(h.command, owner);
-				if (!q) {
-					wrong.add(`${from} has a hint to ${h.command}, which is no command`);
-					continue;
-				}
-				if (!h.why) wrong.add(`${from} does not say why ${q.id}`);
-				const can = h.ask?.length ? true : at.can(q.id, h.args ?? {}), k = `${from} has a hint to ${q.id} ${JSON.stringify(h.args ?? {})}`;
-				if (hints.get(k) !== true) hints.set(k, can);
-			}
-		};
-		for (const s of g.states) {
-			const at = e.from(s.state);
-			for (const p of parts) check(at, p.name, p.name, p.hints?.(at.context(p.name)));
-			for (const q of all) for (const x of q.command.examples || []) {
-				if (at.can(q.id, argsOf(x)) === true) {
-					shown.add(q.id + x.say);
-					continue;
-				}
-				/** @type {Source | null} */ let to = at;
-				const l = q.command.needs?.(at.context(q.owner), x.args) || [];
-				for (const [c, a] of l) to = to?.aside?.(e.registry.find(c, q.owner)?.id ?? c, a) ?? null;
-				if (l.length && to?.can(q.id, argsOf(x)) !== true) wrong.add(`${q.id} needs ${l.map((c) => c[0]).join(", ")}, and then it cannot be done`);
-			}
-		}
-		for (const c of g.steps) {
-			const q = c.command && e.registry.find(c.command, "");
-			if (q) {
-				const s = g.states[c.to];
-				if (!s) continue;
-				const at = e.from(s.state);
-				check(at, q.id, q.owner, q.command.next?.(at.context(q.owner), c.args ?? {}));
-			}
-		}
-		for (const q of all) for (const x of q.command.examples || []) if (!shown.has(q.id + x.say)) wrong.add(`${q.id} has an example that can be done in no state: ${x.say}`);
-		for (const [k, can] of hints) if (can !== true) wrong.add(`${k} that can never be done: ${can}`);
-		return {
-			whole: g.whole,
-			wrong: [...wrong]
-		};
-	}
-	// ui/lib/command-graph/keys.js
-	/** A key pressed, as it is written in a list. Shift is said with Mod and with keys of no letter. What Option or another alphabet makes
-	* of a letter is still that letter's key: Mod+Z is where Z is
-	* @param {{ key: string, code?: string, ctrlKey?: boolean, metaKey?: boolean, altKey?: boolean, shiftKey?: boolean, getModifierState?(name: string): boolean }} e */
-	const keyOf = (e) => {
-		const mod = e.ctrlKey || e.metaKey, key = ((mod || e.altKey) && !/^[ -~]+$/.test(e.key) && !e.getModifierState?.("AltGraph") ? /^(?:Key|Digit)(.)$/.exec(e.code || "")?.[1] : "") || e.key;
-		return (mod ? "Mod+" : "") + (e.altKey ? "Alt+" : "") + (e.shiftKey && (key.length > 1 || mod) ? "Shift+" : "") + (key.length === 1 ? key.toUpperCase() : key);
-	};
-	/** The same for a person @param {string} key @param {boolean} [mac] */
-	const keyName = (key, mac = false) => key.replace("Mod+", mac ? "Command " : "Ctrl ").replace("Shift+", "Shift ").replace("Alt+", mac ? "Option " : "Alt ").replace("Arrow", "").replace(/ $/, "Space");
-	/** Keys that mean two things at once. meets: whether one press can reach both, and it can when nothing is said. known: pairs that are
-	* meant so, 'a ~ b' with the names in order, each with why. stale: the known ones that do not meet any more
-	* @template {{ id: string, keys?: string | readonly string[] }} C @param {Iterable<C, unknown, unknown>} commands
-	* @param {{ meets?: (a: C, b: C) => boolean, known?: Record<string, string> }} [o] */
-	function clashes(commands, { meets = () => true, known = {} } = {}) {
-		/** @type {Map<string, C[]>} */ const by = /* @__PURE__ */ new Map(), met = /* @__PURE__ */ new Set(), twice = [];
-		for (const c of commands) for (const key of new Set([c.keys ?? []].flat())) {
-			const l = by.get(key) || [];
-			for (const b of l) if (b.id !== c.id && meets(b, c)) {
-				const pair = [b.id, c.id].sort().join(" ~ ");
-				if (!Object.hasOwn(known, pair) && !met.has(pair)) twice.push({
-					key,
-					pair
-				});
-				met.add(pair);
-			}
-			by.set(key, [...l, c]);
-		}
-		return {
-			twice,
-			stale: Object.keys(known).filter((p) => !met.has(p))
-		};
-	}
-	// ui/lib/command-graph/measure.js
-	/** @typedef {import('./index.js').MeasureGraph} MeasureGraph */
-	/** @typedef {import('./index.js').MeasureVertex} MeasureVertex */
-	/** @typedef {import('./index.js').MeasureEdge} MeasureEdge */
-	/** @typedef {import('./index.js').MapMetrics} MapMetrics */
-	/** @typedef {import('./index.js').Graph} ExploredGraph */
-	const ANY$1 = "*";
-	/** Normalize either an explicit MeasureGraph or an explore() Graph into canonical vertices, edges, entries, and goals.
-	* @param {MeasureGraph | ExploredGraph} g */
-	function normalize(g) {
-		if ("states" in g && "steps" in g) {
-			const vertices = g.states.map((s) => ({
-				id: String(s.id),
-				entry: s.id === 0,
-				goal: false
-			}));
-			return {
-				vertices,
-				edges: g.steps.map((s, i) => ({
-					id: `${s.from}->${s.to}:${s.command ?? s.effect ?? s.outside ?? i}`,
-					from: String(s.from),
-					to: String(s.to),
-					auto: !s.command,
-					actor: !!s.command
-				})),
-				entries: vertices.length ? ["0"] : [],
-				goals: []
-			};
-		}
-		const entrySet = new Set(g.entries ?? []);
-		const goalSet = new Set(g.goals ?? []);
-		const vertices = g.vertices.map((v) => typeof v === "string" ? {
-			id: v,
-			entry: entrySet.has(v),
-			goal: goalSet.has(v)
-		} : {
-			id: v.id,
-			entry: Boolean(v.entry || entrySet.has(v.id)),
-			goal: Boolean(v.goal || goalSet.has(v.id))
-		});
-		const entries = vertices.filter((v) => v.entry).map((v) => v.id);
-		const goals = vertices.filter((v) => v.goal).map((v) => v.id);
-		return {
-			vertices,
-			edges: g.edges,
-			entries,
-			goals
-		};
-	}
-	/** @param {readonly { id: string }[]} vertices @param {readonly MeasureEdge[]} edges @param {string} [skip] */
-	function adjacency(vertices, edges, skip) {
-		/** @type {Map<string, MeasureEdge[]>} */ const out = new Map(vertices.map((v) => [v.id, []]));
-		/** @type {Map<string, MeasureEdge[]>} */ const into = new Map(vertices.map((v) => [v.id, []]));
-		for (const e of edges) {
-			if (e.id === skip) continue;
-			out.get(e.from)?.push(e);
-			into.get(e.to)?.push(e);
-		}
-		return {
-			out,
-			into
-		};
-	}
-	/** @param {readonly string[]} from @param {Map<string, MeasureEdge[]>} adj @param {(e: MeasureEdge) => string} end @param {string} [skip] */
-	function bfs(from, adj, end, skip) {
-		const seen = new Set(from);
-		const queue = [...from];
-		for (let head = 0; head < queue.length; head++) {
-			const v = queue[head];
-			if (v === void 0) continue;
-			for (const e of adj.get(v) ?? []) {
-				if (e.id === skip) continue;
-				const w = end(e);
-				if (!seen.has(w)) {
-					seen.add(w);
-					queue.push(w);
-				}
-			}
-		}
-		return seen;
-	}
-	/** Iterative Tarjan strongly connected components in reverse topological order.
-	* @param {MeasureGraph | ExploredGraph} g @returns {string[][]} */
-	function components(g) {
-		const norm = normalize(g);
-		const { out } = adjacency(norm.vertices, norm.edges);
-		/** @type {Map<string, number>} */ const index = /* @__PURE__ */ new Map();
-		/** @type {Map<string, number>} */ const low = /* @__PURE__ */ new Map();
-		/** @type {Set<string>} */ const on = /* @__PURE__ */ new Set();
-		/** @type {string[]} */ const stack = [];
-		/** @type {string[][]} */ const found = [];
-		let n = 0;
-		for (const { id: root } of norm.vertices) {
-			if (index.has(root)) continue;
-			/** @type {{ v: string, i: number }[]} */ const work = [{
-				v: root,
-				i: 0
-			}];
-			index.set(root, n);
-			low.set(root, n++);
-			stack.push(root);
-			on.add(root);
-			for (let top = work.at(-1); top; top = work.at(-1)) {
-				const next = out.get(top.v)?.[top.i++];
-				if (next) {
-					const w = next.to;
-					if (!index.has(w)) {
-						index.set(w, n);
-						low.set(w, n++);
-						stack.push(w);
-						on.add(w);
-						work.push({
-							v: w,
-							i: 0
-						});
-					} else if (on.has(w)) low.set(top.v, Math.min(low.get(top.v) ?? 0, index.get(w) ?? 0));
-					continue;
-				}
-				work.pop();
-				const parent = work[work.length - 1];
-				if (parent) low.set(parent.v, Math.min(low.get(parent.v) ?? 0, low.get(top.v) ?? 0));
-				if (low.get(top.v) === index.get(top.v)) {
-					/** @type {string[]} */ const comp = [];
-					for (let w = stack.pop(); w !== void 0; w = stack.pop()) {
-						on.delete(w);
-						comp.push(w);
-						if (w === top.v) break;
-					}
-					found.push(comp);
-				}
-			}
-		}
-		return found;
-	}
-	/** Measure structural health of a directed Map or an explored state graph.
-	* @param {MeasureGraph | ExploredGraph} g @returns {MapMetrics} */
-	function measure(g) {
-		const { vertices, edges, entries, goals } = normalize(g);
-		const steps = vertices.filter((v) => !v.entry);
-		const hasGoals = goals.length > 0;
-		const { out, into } = adjacency(vertices, edges);
-		/** @param {string} [skip] */
-		const reach = (skip) => ({
-			reached: bfs(entries, out, (e) => e.to, skip),
-			finishing: hasGoals ? bfs(goals, into, (e) => e.from, skip) : /* @__PURE__ */ new Set()
-		});
-		const { reached, finishing } = reach();
-		const comps = components(g);
-		const cycles = comps.filter((c) => c.length > 1 || (out.get(c[0] ?? "") ?? []).some((e) => e.to === c[0])).map((c) => [...c].sort());
-		/** @type {Map<string, number>} */ const weakOf = /* @__PURE__ */ new Map();
-		/** @type {string[][]} */ const weakVerts = [];
-		/** @type {string[][]} */ const weakEntries = [];
-		/** @type {string[][]} */ const weakGoals = [];
-		const entrySet = new Set(entries);
-		const goalSet = new Set(goals);
-		for (const v of vertices) {
-			if (weakOf.has(v.id)) continue;
-			const cid = weakVerts.length;
-			const verts = [];
-			const ents = [];
-			const gls = [];
-			const stack = [v.id];
-			weakOf.set(v.id, cid);
-			while (stack.length > 0) {
-				const cur = stack.pop();
-				if (cur === void 0) break;
-				verts.push(cur);
-				if (entrySet.has(cur)) ents.push(cur);
-				if (goalSet.has(cur)) gls.push(cur);
-				for (const e of out.get(cur) ?? []) if (!weakOf.has(e.to)) {
-					weakOf.set(e.to, cid);
-					stack.push(e.to);
-				}
-				for (const e of into.get(cur) ?? []) if (!weakOf.has(e.from)) {
-					weakOf.set(e.from, cid);
-					stack.push(e.from);
-				}
-			}
-			weakVerts.push(verts);
-			weakEntries.push(ents);
-			weakGoals.push(gls);
-		}
-		const bridges = edges.filter((e) => e.from !== e.to).filter((e) => {
-			const cid = weakOf.get(e.from);
-			if (cid === void 0) return false;
-			const wEntries = weakEntries[cid] ?? [];
-			const wGoals = weakGoals[cid] ?? [];
-			const withoutReached = bfs(wEntries, out, (x) => x.to, e.id);
-			const withoutFinishing = wGoals.length > 0 ? bfs(wGoals, into, (x) => x.from, e.id) : /* @__PURE__ */ new Set();
-			return (weakVerts[cid] ?? []).some((vid) => !entrySet.has(vid) && !goalSet.has(vid) && reached.has(vid) && (!withoutReached.has(vid) || hasGoals && finishing.has(vid) && !withoutFinishing.has(vid)));
-		}).map((e) => e.id);
-		/** @type {Map<string, number>} */ const compOf = /* @__PURE__ */ new Map();
-		comps.forEach((c, i) => {
-			for (const v of c) compOf.set(v, i);
-		});
-		const best = new Array(comps.length).fill(-1);
-		comps.forEach((c, i) => {
-			let b = hasGoals ? c.some((v) => goalSet.has(v)) ? 0 : -1 : 0;
-			for (const v of c) for (const e of out.get(v) ?? []) {
-				const j = compOf.get(e.to);
-				const there = j === void 0 || j === i ? -1 : best[j] ?? -1;
-				if (there < 0) continue;
-				b = Math.max(b, there + 1);
-			}
-			best[i] = b;
-		});
-		const depth = Math.max(0, ...entries.map((d) => best[compOf.get(d) ?? -1] ?? 0));
-		const isActor = (e) => e.actor ?? !e.auto;
-		/** @type {Map<string, Set<string>>} */ const brought = /* @__PURE__ */ new Map();
-		/** @param {string} v @param {Set<string>} [seen] @returns {Set<string>} */
-		const cameBy = (v, seen = /* @__PURE__ */ new Set()) => {
-			const had = brought.get(v);
-			if (had) return had;
-			if (seen.has(v)) return /* @__PURE__ */ new Set();
-			seen.add(v);
-			/** @type {Set<string>} */ const acc = /* @__PURE__ */ new Set();
-			for (const e of into.get(v) ?? []) {
-				const roles = isActor(e) ? e.anyone ? [ANY$1] : e.roles ?? [] : e.auto ? cameBy(e.from, seen) : [];
-				for (const r of roles) acc.add(r);
-			}
-			brought.set(v, acc);
-			return acc;
-		};
-		let handoffs = 0;
-		for (const v of steps) {
-			const came = cameBy(v.id);
-			if (!came.size) continue;
-			for (const e of (out.get(v.id) ?? []).filter(isActor)) if (e.roles?.length && !e.roles.some((r) => came.has(r))) handoffs++;
-		}
-		/** @type {Record<string, { edges: number, vertices: number }>} */ const byActor = {};
-		/** @type {Map<string, Set<string>>} */ const actorVertices = /* @__PURE__ */ new Map();
-		for (const e of edges) for (const r of e.roles ?? []) {
-			if (!byActor[r]) {
-				byActor[r] = {
-					edges: 0,
-					vertices: 0
-				};
-				actorVertices.set(r, /* @__PURE__ */ new Set());
-			}
-			byActor[r].edges++;
-			actorVertices.get(r)?.add(e.from);
-		}
-		for (const [r, set] of actorVertices) {
-			const row = byActor[r];
-			if (row) row.vertices = set.size;
-		}
-		return {
-			vertices: vertices.length,
-			edges: edges.length,
-			entries: entries.length,
-			cyclomatic: edges.length - vertices.length + 2 * entries.length,
-			unreachable: steps.filter((v) => !reached.has(v.id)).map((v) => v.id),
-			unfinishable: hasGoals ? steps.filter((v) => reached.has(v.id) && !finishing.has(v.id)).map((v) => v.id) : [],
-			deadEnds: steps.filter((v) => !v.goal && !(out.get(v.id) ?? []).length).map((v) => v.id),
-			cycles,
-			bridges,
-			depth,
-			handoffs,
-			byActor
-		};
-	}
-	// ui/lib/command-graph/sweep.js
-	/** @typedef {import('./index.js').AnyPart} Part */
-	/** @typedef {import('./index.js').Call} Call */
-	/** @typedef {import('./index.js').Json} Json */
-	/** @typedef {import('./index.js').Schema} Schema */
-	/** @typedef {import('./index.js').HelpSource} HelpSource */
-	/** @typedef {import('./index.js').SweepOptions} SweepOptions */
-	/** @typedef {import('./index.js').SweepDefect} SweepDefect */
-	/** @typedef {import('./index.js').SweepReport} SweepReport */
-	const SAMPLES = 4;
-	const SAMPLE_WORDS = ["a", "b"];
-	/** Generate a small bounded list of valid candidate arguments for a schema.
-	* @param {Schema | undefined} s @param {(name: string) => readonly (string | number)[] | undefined} named @param {string} [name] @returns {Json[]} */
-	function sampleArgs(s, named, name = "") {
-		if (!s) return [{}];
-		if (s.enum?.length) return [...s.enum.slice(0, SAMPLES)];
-		if (s.type === "boolean") return [true, false];
-		if (s.type === "string") {
-			const l = named(name)?.filter((v) => typeof v === "string");
-			return l?.length ? l.slice(0, SAMPLES) : [...SAMPLE_WORDS];
-		}
-		if (s.type === "number" || s.type === "integer") {
-			const l = named(name)?.filter((v) => typeof v === "number");
-			if (l?.length) return l.slice(0, SAMPLES);
-			const [least, most] = range(s);
-			const over = s.exclusiveMinimum;
-			let lo = least ?? Math.min(0, (most ?? 1) - 1);
-			const hi = most ?? Math.max(1, lo + 1);
-			if (s.type === "number" && over !== void 0 && lo <= over) lo = over + (hi - over) / 2;
-			return lo === hi ? [lo] : [lo, hi];
-		}
-		if (s.type === "array") {
-			const inner = sampleArgs(s.items, named, name)[0];
-			return inner === void 0 ? [[]] : [[inner], []];
-		}
-		if (s.type === "object") {
-			const props = Object.entries(s.properties || {});
-			const req = new Set(s.required || []);
-			if (!req.size) return [{}];
-			/** @type {Record<string, Json>} */ const base = {};
-			for (const [k, prop] of props) {
-				if (!req.has(k)) continue;
-				base[k] = prop.default !== void 0 ? prop.default : sampleArgs(prop, named, k)[0] ?? null;
-			}
-			return [base];
-		}
-		return [null];
-	}
-	/** What a command is tried with: its examples, nothing where nothing is required, and where neither is there some inputs that its schema has
-	* @param {import('./index.js').Command} command @param {(name: string) => readonly (string | number)[] | undefined} [named] @returns {Json[]} */
-	function argsFor(command, named = () => void 0) {
-		/** @type {Json[]} */ const out = [];
-		for (const ex of command.examples || []) out.push(ex.args ?? {});
-		if ((!command.input || command.input.type === "object" && !command.input.required?.length) && !out.some((a) => same(a, {}))) out.unshift({});
-		if (!out.length) out.push(...sampleArgs(command.input, named));
-		return out;
-	}
-	/** Reach every reachable public command using bounded BFS and `needs()` prerequisite chaining.
-	* Accepts either a list of `Part`s (runs a clean checked engine) or a live `Engine` / `HelpSource`
-	* (non-mutating, explored strictly through `aside()`).
-	* @param {readonly Part[] | HelpSource} target
-	* @param {SweepOptions} [options] @returns {SweepReport} */
-	function sweep(target, options = {}) {
-		const { words, only, maxStates = 500, maxDepth = 12, actor } = options;
-		/** @type {string[]} */ const engineFaults = [];
-		const owned = Array.isArray(target) ? createEngine({
-			parts: target,
-			still: true,
-			check: true,
-			fault: (f) => engineFaults.push(`${f.at}: ${f.found}`)
-		}) : null;
-		const root = owned ? owned.from(owned.slices) : target;
-		const named = (n) => words?.[n];
-		const entries = [...new Map([...root.registry.commands.values()].filter((q) => q.command.touch !== "inner" && !["undo", "redo"].includes(q.id) && roleAllowed(q.command.roles, actor) && (!only || only(q.id))).map((q) => [q.id, q])).values()];
-		const byId = new Map(entries.map((q) => [q.id, q]));
-		const candidates = new Map(entries.map((q) => [q.id, argsFor(q.command, named)]));
-		/** @type {Set<string>} */ const reached = /* @__PURE__ */ new Set();
-		/** @type {Set<string>} */ const hadEffect = /* @__PURE__ */ new Set();
-		/** @type {Map<string, Call[]>} */ const silentWay = /* @__PURE__ */ new Map();
-		/** @type {SweepDefect[]} */ const defects = [];
-		/** @type {Set<string>} */ const defectKeys = /* @__PURE__ */ new Set();
-		/** @param {SweepDefect} d */
-		const record = (d) => {
-			const key = `${d.command}\0${d.kind}\0${d.why}`;
-			if (!defectKeys.has(key)) {
-				defectKeys.add(key);
-				defects.push(d);
-			}
-		};
-		/** @type {{ src: HelpSource, way: Call[] }[]} */
-		const queue = [{
-			src: root,
-			way: []
-		}];
-		/** @type {Set<string>} */ const seen = /* @__PURE__ */ new Set([JSON.stringify(root.slices ?? {})]);
-		/** Try running one call from a state, recording defects and returning the next state if it succeeded.
-		* @param {HelpSource} src @param {Call[]} way @param {typeof entries[number]} q @param {Json} args */
-		function attempt(src, way, q, args) {
-			engineFaults.length = 0;
-			/** @type {true | string} */ let ok;
-			try {
-				ok = src.can(q.id, args);
-			} catch (err) {
-				record({
-					command: q.id,
-					kind: "crash",
-					why: String(err),
-					way: [...way, [q.id, args]]
-				});
-				return null;
-			}
-			if (engineFaults[0]) {
-				record({
-					command: q.id,
-					kind: "crash",
-					why: engineFaults[0],
-					way: [...way, [q.id, args]]
-				});
-				return null;
-			}
-			if (ok !== true) return null;
-			engineFaults.length = 0;
-			/** @type {HelpSource | null} */ let next = null;
-			try {
-				next = src.aside?.(q.id, args) ?? null;
-			} catch (err) {
-				record({
-					command: q.id,
-					kind: "crash",
-					why: String(err),
-					way: [...way, [q.id, args]]
-				});
-				return null;
-			}
-			if (engineFaults[0]) {
-				record({
-					command: q.id,
-					kind: "crash",
-					why: engineFaults[0],
-					way: [...way, [q.id, args]]
-				});
-				return null;
-			}
-			if (!next) {
-				record({
-					command: q.id,
-					kind: "offered-refused",
-					why: `${q.id} reported can() === true but refused to run`,
-					way: [...way, [q.id, args]]
-				});
-				return null;
-			}
-			reached.add(q.id);
-			if (q.command.goes || !same(src.slices, next.slices)) hadEffect.add(q.id);
-			else if (!hadEffect.has(q.id)) {
-				const p = src.preview?.(q.id, args);
-				if (!!(p?.ok && (p.said || p.later.length || p.changes.length))) hadEffect.add(q.id);
-				else if (!silentWay.has(q.id)) silentWay.set(q.id, [...way, [q.id, args]]);
-			}
-			return next;
-		}
-		/** Follow declared `needs()` prerequisites recursively up to `depth` to unlock an unreached command.
-		* @param {HelpSource} src @param {Call[]} way @param {typeof entries[number]} q @param {Json} args @param {number} depth @returns {{ src: HelpSource, way: Call[] } | null} */
-		function unlock(src, way, q, args, depth) {
-			if (depth <= 0) return null;
-			/** @type {readonly Call[]} */ let needed = [];
-			try {
-				needed = q.command.needs?.(src.context(q.owner), args) || [];
-			} catch (err) {
-				record({
-					command: q.id,
-					kind: "crash",
-					why: `needs() threw: ${String(err)}`,
-					way
-				});
-				return null;
-			}
-			if (!needed.length) return null;
-			let cur = src;
-			let curWay = way;
-			for (const [rawId, rawArgs = {}] of needed) {
-				const id = cur.registry.commands.get(full(q.owner, rawId))?.id ?? rawId;
-				const entry = byId.get(id) ?? cur.registry.commands.get(id);
-				if (!entry) return null;
-				if (cur.can(entry.id, rawArgs) !== true) {
-					const pre = unlock(cur, curWay, entry, rawArgs, depth - 1);
-					if (!pre) return null;
-					cur = pre.src;
-					curWay = pre.way;
-				}
-				const next = cur.aside?.(entry.id, rawArgs) ?? null;
-				if (!next) return null;
-				cur = next;
-				curWay = [...curWay, [entry.id, rawArgs]];
-				if (byId.has(entry.id)) reached.add(entry.id);
-			}
-			return {
-				src: cur,
-				way: curWay
-			};
-		}
-		for (let i = 0; i < queue.length; ++i) {
-			const item = queue[i];
-			if (item.way.length >= maxDepth) continue;
-			for (const q of entries) {
-				const list = candidates.get(q.id) ?? [{}];
-				for (const args of list) {
-					let next = attempt(item.src, item.way, q, args);
-					let nextWay = [...item.way, [q.id, args]];
-					if (!next && !reached.has(q.id) && q.command.needs) {
-						const unlocked = unlock(item.src, item.way, q, args, 4);
-						if (unlocked) {
-							next = attempt(unlocked.src, unlocked.way, q, args);
-							nextWay = [...unlocked.way, [q.id, args]];
-						}
-					}
-					if (!next) continue;
-					const key = JSON.stringify(next.slices ?? {});
-					if (!seen.has(key) && seen.size < maxStates) {
-						seen.add(key);
-						queue.push({
-							src: next,
-							way: nextWay
-						});
-					}
-				}
-			}
-		}
-		for (const [id, way] of silentWay) if (!hadEffect.has(id)) record({
-			command: id,
-			kind: "silent",
-			why: `${id} succeeded without changing state, saying anything, or starting an effect`,
-			way
-		});
-		const allIds = entries.map((q) => q.id);
-		return {
-			total: allIds.length,
-			reached: allIds.filter((id) => reached.has(id)),
-			unreached: allIds.filter((id) => !reached.has(id)),
-			defects,
-			statesVisited: seen.size
-		};
-	}
-	// ui/lib/command-graph/paths.js
-	/** @import { Call, FindPathsOptions, Goal, GoalPath, GoalPathsOptions, HelpSource, JsonObject, PathEdge, Route } from './index.js' */
-	const ANY = "*";
-	const STOP = new Set("a an and any are as at be been being but by can could did do does doing done for from get gets getting go going got had has have having here how i if in into is it its just let like make makes me more most my need needs no not now of on one or our out over please should show so some still than that the their them then there these they thing things this those to too up us want was we were what when where which who whom whose why will with would you your".split(" "));
-	/** @type {Record<string, string>} */
-	const DEFAULT_SYNONYMS = {
-		sign: "approv",
-		accept: "approv",
-		signoff: "approv",
-		ok: "approv",
-		okay: "approv",
-		finish: "complet",
-		close: "complet",
-		ship: "releas",
-		launch: "releas",
-		live: "releas",
-		bin: "cancel",
-		drop: "cancel",
-		reject: "declin",
-		refus: "declin"
-	};
-	/** @param {string} w @returns {string} */
-	function stem(w) {
-		let s = w.toLowerCase().replace(/['’]s$/, "");
-		if (s.length > 4) s = s.replace(/ies$/, "y").replace(/(ations?|ments?|ings?|edly|ed|als?|ers?|es|s|e)$/, (end, _g, at) => at >= 3 ? "" : end);
-		if (s.length > 3) s = s.replace(/([^aeiouls])\1$/, "$1").replace(/([a-z]{3})ll$/, "$1l").replace(/e$/, "");
-		return s;
-	}
-	/** @param {string} text @param {Record<string, string>} synonyms */
-	function tokens(text, synonyms) {
-		const raw = text.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
-		return [...new Set(raw.filter((w) => !STOP.has(w) && (w.length > 1 || /\d/.test(w))).map((w) => {
-			const st = stem(w);
-			return synonyms[st] ?? st;
-		}))];
-	}
-	/** Count role handoffs and blocked edges along a candidate route.
-	* @template {PathEdge} E
-	* @param {readonly E[]} edges @param {string | readonly string[] | undefined} actor */
-	function summarizeRoute(edges, actor) {
-		let handoffs = 0;
-		/** @type {string[] | null} */ let prevRoles = null;
-		/** @type {string[]} */ const blocked = [];
-		for (const e of edges) {
-			const allowed = roleAllowed(e.roles, actor);
-			if (e.can === false || !e.auto && !e.anyone && !allowed) blocked.push(e.id);
-			if (e.auto) continue;
-			const cur = e.anyone ? [ANY] : e.roles ? [...e.roles] : [];
-			if (cur.length) {
-				if (prevRoles && prevRoles.length && !cur.some((r) => prevRoles?.includes(r))) handoffs++;
-				prevRoles = cur;
-			}
-		}
-		return {
-			handoffs,
-			blocked
-		};
-	}
-	/** Find up to `most` shortest simple paths through a directed graph of command/transition edges.
-	* Supports vertex goals, vertex sets, or custom edge/destination predicates, custom weights,
-	* and optional actor role filtering (`allowHandoffs: false`).
-	* @template {PathEdge} [E=PathEdge]
-	* @param {readonly E[]} edges @param {FindPathsOptions<E>} options @returns {Route<E>[]} */
-	function findPaths(edges, options) {
-		const { from, goal, most = 1, maxSteps = 32, actor, allowHandoffs = true, nonEmpty = false, weight } = options;
-		if (most <= 0) return [];
-		const isGoalFn = typeof goal === "function";
-		const goalSet = isGoalFn ? null : new Set(typeof goal === "string" ? [goal] : goal);
-		if (!isGoalFn && !nonEmpty && goalSet?.has(from)) return [{
-			vertices: [from],
-			edges: [],
-			cost: 0,
-			handoffs: 0,
-			blocked: []
-		}];
-		/** @type {Map<string, { edge: E, index: number }[]>} */ const out = /* @__PURE__ */ new Map();
-		for (const edge of edges) {
-			if (!allowHandoffs && !edge.auto && !edge.anyone && !roleAllowed(edge.roles, actor)) continue;
-			const list = out.get(edge.from);
-			if (list) list.push({
-				edge,
-				index: list.length
-			});
-			else out.set(edge.from, [{
-				edge,
-				index: 0
-			}]);
-		}
-		/** @param {E} edge @param {number} index */
-		const edgeCost = (edge, index) => {
-			const c = weight ? weight(edge, index) : edge.weight ?? 1;
-			return Number.isFinite(c) && c >= 0 ? c : 1;
-		};
-		/** @param {E} edge */
-		const matches = (edge) => isGoalFn ? goal(edge, edge.to) : Boolean(goalSet?.has(edge.to));
-		if (most === 1) {
-			/** @type {Map<string, { d: number, vertices: string[], edges: E[] }>} */
-			const best = /* @__PURE__ */ new Map([[from, {
-				d: 0,
-				vertices: [from],
-				edges: []
-			}]]);
-			const open = [from];
-			/** @type {{ d: number, vertices: string[], edges: E[] } | null} */ let found = null;
-			while (open.length) {
-				open.sort((a, b) => (best.get(a)?.d ?? 1e400) - (best.get(b)?.d ?? 1e400));
-				const at = open.shift();
-				const here = best.get(at);
-				if (found && here.d >= found.d) break;
-				if (here.edges.length >= maxSteps) continue;
-				for (const { edge, index } of out.get(at) ?? []) {
-					const d = here.d + edgeCost(edge, index);
-					const nextEdges = [...here.edges, edge];
-					const nextVertices = [...here.vertices, edge.to];
-					if (matches(edge)) {
-						if (!found || d < found.d) found = {
-							d,
-							vertices: nextVertices,
-							edges: nextEdges
-						};
-						continue;
-					}
-					const had = best.get(edge.to);
-					if (had && had.d <= d) continue;
-					best.set(edge.to, {
-						d,
-						vertices: nextVertices,
-						edges: nextEdges
-					});
-					if (!open.includes(edge.to)) open.push(edge.to);
-				}
-			}
-			if (!found) return [];
-			const { handoffs, blocked } = summarizeRoute(found.edges, actor);
-			return [{
-				vertices: found.vertices,
-				edges: found.edges,
-				cost: found.d,
-				handoffs,
-				blocked
-			}];
-		}
-		/** @type {{ d: number, at: string, vertices: string[], edges: E[], seen: Set<string> }[]} */
-		const queue = [{
-			d: 0,
-			at: from,
-			vertices: [from],
-			edges: [],
-			seen: /* @__PURE__ */ new Set([from])
-		}];
-		/** @type {Route<E>[]} */ const routes = [];
-		/** @type {Set<string>} */ const emitted = /* @__PURE__ */ new Set();
-		const MAX_POP = Math.max(4e3, most * 400);
-		let popped = 0;
-		while (queue.length && routes.length < most && ++popped <= MAX_POP) {
-			queue.sort((a, b) => a.d - b.d || a.edges.length - b.edges.length);
-			const cur = queue.shift();
-			if (cur.edges.length >= maxSteps) continue;
-			for (const { edge, index } of out.get(cur.at) ?? []) {
-				const d = cur.d + edgeCost(edge, index);
-				const nextEdges = [...cur.edges, edge];
-				const nextVertices = [...cur.vertices, edge.to];
-				if (matches(edge)) {
-					const sig = nextEdges.map((e) => e.id).join("\0");
-					if (!emitted.has(sig)) {
-						emitted.add(sig);
-						const { handoffs, blocked } = summarizeRoute(nextEdges, actor);
-						routes.push({
-							vertices: nextVertices,
-							edges: nextEdges,
-							cost: d,
-							handoffs,
-							blocked
-						});
-					}
-					continue;
-				}
-				if (cur.seen.has(edge.to)) continue;
-				const seen = new Set(cur.seen);
-				seen.add(edge.to);
-				queue.push({
-					d,
-					at: edge.to,
-					vertices: nextVertices,
-					edges: nextEdges,
-					seen
-				});
-			}
-		}
-		return routes.sort((a, b) => a.cost - b.cost || a.edges.length - b.edges.length).slice(0, most);
-	}
-	/** Search a live Engine / HelpSource for up to `most` shortest valid command paths reaching a Goal predicate.
-	* Uses `aside()` so the source engine is never mutated.
-	* @param {HelpSource} source @param {Goal | ((slices: Readonly<Record<string, JsonObject>>) => boolean)} goal
-	* @param {GoalPathsOptions} [options] @returns {GoalPath[]} */
-	function goalPaths(source, goal, options = {}) {
-		const done = typeof goal === "function" ? goal : goal.done;
-		if (!done) return [];
-		const { most = 3, maxStates = 500, maxDepth = 12, actor, weight } = options;
-		const startSlices = source.slices ?? {};
-		if (done(startSlices)) return [{
-			steps: [],
-			cost: 0,
-			slices: startSlices
-		}];
-		if (!source.aside) return [];
-		const calls = [...new Map([...source.registry.commands.values()].filter((q) => q.command.touch !== "inner" && !["undo", "redo"].includes(q.id) && roleAllowed(q.command.roles, actor)).map((q) => [q.id, q])).values()].flatMap((q) => argsFor(q.command).map((args) => [q.id, args]));
-		/** whether a way that was found is this one with idle steps left out @param {readonly Call[]} steps */
-		const idle = (steps) => {
-			const l = steps.map((c) => JSON.stringify(c));
-			return found.some((f) => {
-				let n = 0;
-				for (const c of l) if (c === JSON.stringify(f.steps[n])) ++n;
-				return n === f.steps.length;
-			});
-		};
-		/** @typedef {{ cost: number, src: HelpSource, steps: Call[], been: readonly string[], done: boolean }} Way */
-		const start = JSON.stringify(startSlices);
-		/** @type {Way[]} */ const queue = [{
-			cost: 0,
-			src: source,
-			steps: [],
-			been: [start],
-			done: false
-		}];
-		/** how often each state was gone on from: as often as there are ways to find, because two ways can meet and part again */
-		/** @type {Map<string, number>} */ const seen = /* @__PURE__ */ new Map();
-		/** @type {GoalPath[]} */ const found = [];
-		const take = (w) => {
-			if (!idle(w.steps)) found.push({
-				steps: w.steps,
-				cost: w.cost,
-				slices: w.src.slices ?? {}
-			});
-		};
-		while (queue.length && found.length < most) {
-			queue.sort((a, b) => a.cost - b.cost || Number(b.done) - Number(a.done) || a.steps.length - b.steps.length);
-			const cur = queue.shift();
-			if (cur.done) {
-				take(cur);
-				continue;
-			}
-			const at = cur.been.at(-1) ?? start, times = seen.get(at) ?? 0;
-			if (times >= most || !times && seen.size >= maxStates) continue;
-			seen.set(at, times + 1);
-			if (cur.steps.length >= maxDepth) continue;
-			for (const c of calls) {
-				const to = cur.src.aside?.(c[0], c[1]);
-				if (!to) continue;
-				const nextSlices = to.slices ?? {};
-				const stepCost = weight ? weight(c) : 1;
-				const cost = cur.cost + (Number.isFinite(stepCost) && stepCost >= 0 ? stepCost : 1), steps = [...cur.steps, c];
-				if (done(nextSlices)) {
-					if (weight) queue.push({
-						cost,
-						src: to,
-						steps,
-						been: cur.been,
-						done: true
-					});
-					else {
-						take({
-							cost,
-							src: to,
-							steps,
-							been: cur.been,
-							done: true
-						});
-						if (found.length >= most) break;
-					}
-					continue;
-				}
-				const key = JSON.stringify(nextSlices);
-				if (cur.been.includes(key) || (seen.get(key) ?? 0) >= most) continue;
-				queue.push({
-					cost,
-					src: to,
-					steps,
-					been: [...cur.been, key],
-					done: false
-				});
-			}
-		}
-		return found.sort((a, b) => a.cost - b.cost || a.steps.length - b.steps.length);
-	}
-	/** Rank declared Goals against a natural-language query using stemming and synonyms.
-	* @template {Goal} [G=Goal]
-	* @param {readonly G[]} goals @param {string} query @param {{ most?: number, synonyms?: Record<string, string> }} [options]
-	* @returns {{ goal: G, score: number }[]} */
-	function matchGoals(goals, query, options = {}) {
-		const { most = 8, synonyms = DEFAULT_SYNONYMS } = options;
-		const merged = synonyms === DEFAULT_SYNONYMS ? DEFAULT_SYNONYMS : {
-			...DEFAULT_SYNONYMS,
-			...synonyms
-		};
-		const asked = tokens(query, merged);
-		if (!asked.length) return [];
-		/** @type {{ goal: G, score: number }[]} */ const scored = [];
-		for (const [i, goal] of goals.entries()) {
-			const nameTokens = tokens(goal.name, merged);
-			const idTokens = tokens(goal.id, merged);
-			const wordTokens = (goal.words ?? []).flatMap((w) => tokens(w, merged));
-			const hitsOf = (bag) => bag.filter((t) => asked.includes(t)).length;
-			const nameHit = hitsOf(nameTokens), idHit = hitsOf(idTokens), wordHit = hitsOf(wordTokens);
-			const nameScore = nameTokens.length ? nameHit ? nameHit + nameHit / nameTokens.length + .3 : 0 : 0;
-			const idScore = idTokens.length ? idHit ? idHit + idHit / idTokens.length : 0 : 0;
-			const wordScore = wordTokens.length ? wordHit ? wordHit + wordHit / wordTokens.length + .1 : 0 : 0;
-			const score = Math.max(nameScore, idScore, wordScore) - i * .001;
-			if (score > 0) scored.push({
-				goal,
-				score
-			});
-		}
-		return scored.sort((a, b) => b.score - a.score).slice(0, most);
-	}
 	// ui/lib/command-graph/rehearse.js
 	/** What a guest can ask for, from the public words and inputs alone.
 	* @param {import('./index.js').CommandList} graph */
@@ -4295,6 +4803,33 @@ window.S88CommandGraph = (function(exports) {
 		const a = before, b = after;
 		return [.../* @__PURE__ */ new Set([...Object.keys(a), ...Object.keys(b)])].flatMap((k) => residue(a[k], b[k], `${at}/${k.replaceAll("~", "~0").replaceAll("/", "~1")}`));
 	}
+	/** Hold texts (a manual, the code of a page) against the commands that there are. `unknown`: a full name such as `cart:put` whose part is
+	* there and whose command is not. `absent`: public commands that no text names. A short name, as a part uses for its own, is not seen.
+	* @param {import('./index.js').CommandList} graph @param {Readonly<Record<string, string>>} texts by the name of each file
+	* @param {{ ignore?: readonly string[] }} [o] ignore: names that look like a command and are none
+	* @returns {import('./index.js').Mentions} */
+	function mentions(graph, texts, { ignore = [] } = {}) {
+		const registry = "registry" in graph ? graph.registry : graph, all = [...new Map([...registry.commands.values()].map((q) => [q.id, q])).values()].filter((q) => q.owner !== "");
+		const ids = new Set(all.map((q) => q.id)), parts = [...new Set(all.map((q) => q.owner))].sort((a, b) => b.length - a.length).map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+		/** @type {import('./index.js').Mentions['unknown']} */ const unknown = [];
+		/** @type {Set<string>} */ const met = /* @__PURE__ */ new Set();
+		if (parts.length) {
+			for (const [file, text] of Object.entries(texts)) for (const [i, line] of text.split(/\r\n?|\n/).entries()) for (const [id] of line.matchAll(new RegExp(`(?<![\\w:/.@-])(?:${parts.join("|")}):[A-Za-z_][\\w-]*`, "g"))) if (ids.has(id)) met.add(id);
+			else if (!ignore.includes(id)) {
+				const like = near(id, [...ids]);
+				unknown.push({
+					id,
+					file,
+					line: i + 1,
+					...like && { like }
+				});
+			}
+		}
+		return {
+			unknown,
+			absent: all.filter((q) => q.command.touch !== "inner" && !met.has(q.id) && !ignore.includes(q.id)).map((q) => q.id)
+		};
+	}
 	/** @param {1 | 2 | null} ab @param {1 | 2 | null} ba */
 	function verdict(ab, ba) {
 		if (ab === 1 && ba === 2) return "A";
@@ -4553,31 +5088,39 @@ window.S88CommandGraph = (function(exports) {
 	exports.asItems = asItems;
 	exports.auditTrace = auditTrace;
 	exports.checkTrace = checkTrace;
+	exports.checkup = checkup;
 	exports.clashes = clashes;
 	exports.clusterMap = clusterMap;
 	exports.compare = compare;
 	exports.compileMap = compileMap;
 	exports.components = components;
 	exports.connectedComponents = connectedComponents;
+	exports.coupling = coupling;
 	exports.createCommandMap = createCommandMap;
 	exports.createEngine = createEngine;
 	exports.createHand = createHand;
 	exports.createHelp = createHelp;
 	exports.createPreview = createPreview;
+	exports.detour = detour;
+	exports.drift = drift;
 	exports.explore = explore;
 	exports.findPaths = findPaths;
 	exports.follow = follow;
 	exports.foretell = foretell;
 	exports.fuzz = fuzz;
 	exports.goalPaths = goalPaths;
+	exports.habits = habits;
 	exports.keyName = keyName;
 	exports.keyOf = keyOf;
 	exports.matchGoals = matchGoals;
 	exports.measure = measure;
+	exports.mentions = mentions;
+	exports.outline = outline;
 	exports.pairs = pairs;
 	exports.part = part;
 	exports.planted = planted;
 	exports.ratchet = ratchet;
+	exports.regroup = regroup;
 	exports.rehearse = rehearse;
 	exports.replay = replay;
 	exports.residue = residue;
@@ -4587,8 +5130,10 @@ window.S88CommandGraph = (function(exports) {
 	exports.sheet = sheet;
 	exports.smells = smells;
 	exports.stroll = stroll;
+	exports.structure = structure;
 	exports.sweep = sweep;
 	exports.tour = tour;
+	exports.traps = traps;
 	exports.verdict = verdict;
 	exports.vouch = vouch;
 	return exports;
