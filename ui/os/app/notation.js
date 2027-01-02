@@ -587,7 +587,7 @@ C.defs('notation', [
       { command: 'notation.vary', args: { t: a.t ?? c.t, kind: 'sequence', fromBar: a.bar ?? 0, toBar: a.bar ?? 0, mode: 'after' }, why: 'Repeat and vary the phrase into the next bars' },
       { command: 'notation.attr.set', args: { t: a.t ?? c.t }, why: 'Adjust clef, key signature, or tempo' },
     ],
-    gen: (c, r) => ({ t: c.drum ? 1 : c.t, bar: 0, step: rnd(r, 4) * 4, n: 60 + rnd(r, 12), l: 4 }),
+    gen: (c, r) => ({ t: c.t, bar: 0, step: rnd(r, 4) * 4, n: c.drum ? rnd(r, M.padsOf(c.tr)) : 60 + rnd(r, 12), l: 4 }),
     run: (c, a) => {
       const t = a.t ?? c.t, bar0 = Math.max(0, a.bar ?? 0);
       const bs = barStepsAt(c.s, bar0), bb = bs / 4;
@@ -607,7 +607,7 @@ C.defs('notation', [
         return recordSelection(d.ops, { track: t, tracks: [t], fromBar: bar0, toBar: bar0, fromStep: stepInSong, toStep: stepInSong + durBeats * 4, notes: [] }, d.s);
       }
 
-      const rawList = Array.isArray(a.notes) && a.notes.length ? a.notes : [{ n: a.n ?? 60, l: a.l ?? 4, v: a.v ?? 100, vc: a.vc, sp: a.sp, tup: a.tup, fi: a.fi, s: 0 }];
+      const rawList = Array.isArray(a.notes) && a.notes.length ? a.notes : [{ n: a.n ?? (c.s.tracks[t].mode === 3 ? Math.min(c.U.pad | 0, M.padsOf(c.s.tracks[t]) - 1) : 60), l: a.l ?? 4, v: a.v ?? 100, vc: a.vc, sp: a.sp, tup: a.tup, fi: a.fi, s: 0 }];
       const f = rateOf(d.s.tracks[t]);
       const maxEnd = stepInSong + Math.max(...rawList.map((/** @type {any} */ x) => ((x.s ?? 0) + (x.l ?? a.l ?? 4)) / Math.max(0.25, f)));
       const createdKeys = [];

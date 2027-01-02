@@ -421,12 +421,12 @@ C.defs('arrange', [
   { id: 'form.go', whyNot: c => 'The song has parts 1 to ' + c.s.scenes.length, args: { i: 'int' }, label: 'GO TO THE SCENE', icon: 'scene', when: (c, a) => !!c.s.scenes[a.i], tip: (c, a) => 'Go to ' + ((c.s.scenes[a.i] || {}).name || 'the scene') + (TAKE.on ? ', the next place of the take' : ''),
     gen: (c, r) => c.s.scenes.length ? { i: rnd(r, c.s.scenes.length) } : null,
     run: (c, a) => { if (TAKE.on) TAKE.list.push({ i: a.i, bar: A.playing() ? Math.ceil(M.heardSteps() / 16) : null }); A.transport({ type: 'LAUNCH_SCENE', i: a.i }); Host.say('Scene ' + c.s.scenes[a.i].name); } },
-  { id: 'form.take', args: {}, writes: ['sections'], label: 'TAKE', short: 'TAKE', icon: 'rec', on: () => TAKE.on, tip: () => TAKE.on ? 'Stop: the scenes gone to, in order, become the song\'s sections' : 'Record a take: the scenes you go to on the map, in order, become the song\'s form',
+  { id: 'form.take', args: {}, writes: ['sections', 'automation'], label: 'TAKE', short: 'TAKE', icon: 'rec', on: () => TAKE.on, tip: () => TAKE.on ? 'Stop: the scenes gone to, in order, become the song\'s sections' : 'Record a take: the scenes you go to on the map, in order, become the song\'s form',
     gen: () => ({}), run: c => { if (!TAKE.on) { TAKE.on = true; TAKE.list = []; return; } TAKE.on = false; return A.formTake(c.s, TAKE.list); } },
-  { id: 'form.wander', args: { seed: 'int?' }, writes: ['sections'], label: 'WANDER', short: 'WANDER', icon: 'random', when: c => c.s.scenes.length > 1, whyNot: () => 'Two scenes or more: a walk goes between them',
+  { id: 'form.wander', args: { seed: 'int?' }, writes: ['sections', 'automation'], label: 'WANDER', short: 'WANDER', icon: 'random', when: c => c.s.scenes.length > 1, whyNot: () => 'Two scenes or more: a walk goes between them',
     tip: 'A new form of eight sections, each a scene near the last, none twice running',
     gen: (c, r) => ({ seed: rnd(r, 9999) }),
-    run: (c, a) => { let n = (a.seed != null ? a.seed | 0 : ++formWanders * 7919) % 2147483646 + 1; const r = () => { n = (n * 16807) % 2147483647; return (n & 0xffff) / 65536; };
+    run: (c, a) => { let n = (a.seed != null ? a.seed | 0 : Math.floor(C.dice() * 2147483646)) % 2147483646 + 1; const r = () => { n = (n * 16807) % 2147483647; return (n & 0xffff) / 65536; };
       const at = A.formOf(c.s).at, first = Math.max(0, E.sceneIndex(c.s, (c.s.sections[0] || {}).scene)), go = [first];
       while (go.length < 8) { const from = at[go[go.length - 1]], near = at.map((q, i) => ({ i, d: Math.hypot(q[0] - from[0], q[1] - from[1], q[2] - from[2]) })).filter(q => q.i !== go[go.length - 1]).sort((p, q) => p.d - q.d);
         go.push(near[Math.min(near.length - 1, Math.floor(r() * Math.min(3, near.length)))].i); }
@@ -484,7 +484,7 @@ C.defs('arrange', [
       /** @type {Op[]} */ const ops = []; ownTracks(c, a).forEach((/** @type {number} */ t, /** @type {number} */ i) => { const l = s.tracks[t].patterns, p = a.patterns ? O.clone(a.patterns[i]) : E.ownPattern(O.applyAll(s, ops), O.clone(E.boundPattern(s, t, sc.pats[t]))); p.name = sc.name; ops.push(O.insert(['tracks', t, 'patterns'], l.length, p)); sc.pats[t] = l.length; });
       ops.push(O.insert(['scenes'], s.scenes.length, sc)); U.arrange.at = at;
       return ops.concat(a.here ? [O.set(['sections', a.k, 'scene'], sc.id)] : E.addSection(s, at, sc.id, clamp(Math.round(a.bars || s.sections[a.k].bars), 1, 256))); } },
-  { id: 'section.remove', args: { k: 'int', own: 'bool?' }, writes: ['sections', 'scenes', 'curScene', 'tracks.*.patterns', 'tracks.*.cur'], label: 'REMOVE THE PART', icon: 'trash', requires: ['arrange.section'], tip: (c, a) => a.own ? 'Remove the part and the patterns nothing else plays' : 'Remove the part from the song. Its scene stays', gen: secArgs,
+  { id: 'section.remove', args: { k: 'int', own: 'bool?' }, writes: ['sections', 'scenes', 'automation', 'curScene', 'tracks.*.patterns', 'tracks.*.cur'], label: 'REMOVE THE PART', icon: 'trash', requires: ['arrange.section'], tip: (c, a) => a.own ? 'Remove the part and the patterns nothing else plays' : 'Remove the part from the song. Its scene stays', gen: secArgs,
     run: (c, a) => { const s = c.s, sc = E.sceneOf(s, a.k); if (!a.own || !sc || E.sceneSections(s, a.k).length > 1 || s.scenes.length < 2) return E.removeSection(s, a.k);
       return s.tracks.flatMap((_, t) => { const p = sc.pats[t]; return p == null || p < 0 || s.scenes.some(x => x !== sc && x.pats[t] === p) ? [] : E.deletePattern(s, t, p); }).concat(E.deleteScene(s, E.sceneIndex(s, sc.id))); } },
   // (with copy, the part that stays and the one that is put down are the same scene, as REPEAT has it)
@@ -667,7 +667,6 @@ A.formOf = s => {
 /** @type {{ on: boolean, list: { i: number, bar: number | null }[] }} */
 const TAKE = { on: false, list: [] };
 C.engine.hold('take', { get: () => ({ ...TAKE, list: TAKE.list.slice() }), put: (/** @type {any} */ v) => { Object.assign(TAKE, v); }, passing: true });
-let formWanders = 0; // (form.wander with no seed: another walk each time)
 /** a take as the song's sections: each scene for the bars until the next one went (stopped: as long as it is elsewhere in the song, else four) @param {Song} s @param {{ i: number, bar: number | null }[]} list @returns {Op[]} */
 A.formTake = (s, list) => {
   const go = list.filter(q => s.scenes[q.i]); if (!go.length) return [];

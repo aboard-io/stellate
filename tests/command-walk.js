@@ -38,7 +38,7 @@ module.exports = H => {
       if (x.key >= 0) { track(`${at}.${k}.key`, x.key); const kit = s.tracks[x.key]?.kit; /* (a kit is kept while its track is of another kind, and so is what listens to its drums) */ if (x.keyPad >= 0 && s.tracks[x.key]) say(`${at}.${k}.keyPad`, 'pad', kit && kit[x.keyPad]); }
       if (x.type === 'USER') design(`${at}.${k}.prog`, x.prog);
     });
-    const place = (/** @type {string} */ at, /** @type {any} */ of, /** @type {string} */ p) => { if (typeof p !== 'string' || p.startsWith('host:')) return; const ks = p.split('.'), up = ks.slice(0, ks[0] === 'inserts' || ks[0] === 'buses' || ks[0] === 'kit' || ks[0] === 'sounds' ? 2 : 1); if (up.length > 1) say(at, 'place', O.get(of, up)); };
+    const place = (/** @type {string} */ at, /** @type {any} */ of, /** @type {string} */ p) => { if (typeof p !== 'string' || p.startsWith('host:')) return; const ks = p.split('.').map(k => (/^\d+$/.test(k) ? +k : k)), up = ks.slice(0, ks[0] === 'inserts' || ks[0] === 'buses' || ks[0] === 'kit' || ks[0] === 'sounds' ? 2 : 1); if (up.length > 1) say(at, 'place', O.get(of, up)); };
     const sound = (/** @type {string} */ at, /** @type {any} */ p, /** @type {any} */ tr) => { if (!p) return;
       (p.mod || []).forEach((/** @type {any} */ r, /** @type {number} */ k) => { const m = INS.exec(String(r?.dst)); if (m) { const x = inserts(tr)[+m[1] - 1]; say(`${at}.mod.${k}`, 'insert', x && x.type !== 'OFF' ? x : null); } });
       (p.ops || []).forEach((/** @type {any} */ o, /** @type {number} */ k) => { if (o?.type === 'TABLE' && o.table) say(`${at}.ops.${k}.table`, 'table', G.S88D.tables?.some?.((/** @type {any} */ t) => t.name === o.table) ? o.table : (s.tables || []).find((/** @type {any} */ t) => t.name === o.table) || o.table); });

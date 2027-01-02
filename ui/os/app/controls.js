@@ -200,7 +200,7 @@ C.defs('controls', /** @type {CommandSpec[]} */ (/** @type {Any[]} */ ([
     } },
   { id: 'controls.track', args: { t: 'int' }, icon: 'hand', label: () => msg('controls-track'), tip: () => msg('controls-track-tip'),
     when: (c, a) => !!c.s.tracks[a.t], whyNot: () => msg('controls-no-track'), gen: (c, r) => ({ t: pick(r, c.s.tracks.length) }),
-    run(c, a) { letGo(); C.front({ track: a.t }); U.controls.bar = 0; if (!U.controls.path.startsWith('Track')) go(S.HOME); else { U.controls.page = 0; U.controls.row = 0; } } },
+    run(c, a) { if (a.t === c.t && !U.controls.bar && !U.controls.page && !U.controls.row && U.controls.path.startsWith('Track')) return C.SAME; letGo(); C.front({ track: a.t }); U.controls.bar = 0; if (!U.controls.path.startsWith('Track')) go(S.HOME); else { U.controls.page = 0; U.controls.row = 0; } } },
   { id: 'controls.pads', args: { mode: 'str' }, noIcon: 'a choice in words', label: () => msg('controls-pads'), tip: () => msg('controls-pads-tip'),
     when: (c, a) => MODES.includes(a.mode), whyNot: () => msg('controls-bad-mode'), gen: (c, r) => ({ mode: MODES[pick(r, 3)] }),
     run(c, a) { if (a.mode === U.controls.mode) return C.SAME; letGo(); if ((a.mode === 'clips') !== (U.controls.mode === 'clips')) U.controls.bar = a.mode === 'clips' ? S.pageOf(/** @type {Any} */ (window).S88App.live.now()?.part ?? -1) : 0; U.controls.mode = a.mode; } },

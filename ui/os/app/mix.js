@@ -172,7 +172,7 @@ function carryRefs(s, from, t, n, gone) {
       if (p == null) return;
       const list = byPattern.get(p) || (tr.patterns[p].lanes || []).slice(), dst = 'INSERT ' + n + ' ' + part;
       if (list.length >= 32 || list.some((/** @type {Lane} */ l) => l.dst === dst)) return;
-      list.push(Object.assign({}, O.clone(lane), { dst })); byPattern.set(p, list); put = true;
+      list.push(Object.assign({}, O.clone(E.laneIn(lane, tr.patterns[p].len)), { dst })); byPattern.set(p, list); put = true;
     });
     if (put) lanes++;
   }

@@ -60,8 +60,14 @@ module.exports = ({ S, O, M, aims, loose, small }) => {
       breaks: [makes(s => { s.scenes.push(s.scenes[0]); }), makes(s => { s.markers = [{ id: 'a', at: 0 }, { id: 'a', at: 4 }]; })], fits: fine },
 
     // ---- notes
-    { id: 'notes-inside-their-pattern', says: 'A note begins inside its pattern',
-      each: noMore(s => s.tracks.flatMap((/** @type {any} */ t, /** @type {number} */ k) => t.patterns.flatMap((/** @type {any} */ p, /** @type {number} */ j) => p.notes.some((/** @type {any} */ n) => n.s < 0 || n.s >= ((t.mode === 3 && p.padSteps?.[n.n]) || p.len)) ? [`track ${k + 1}, pattern ${j + 1} has a note past its end`] : []))),
+    { id: 'notes-inside-their-pattern', says: 'A note is written inside its pattern. (One that was there, and that a shorter pattern hides, comes back with the length)',
+      each: s => {
+        if (!moved(s)) return; const at = (/** @type {any} */ n) => n.s + ':' + n.n;
+        for (const [k, t] of s.after.song.tracks.entries()) {
+          const past = t.patterns.flatMap((/** @type {any} */ p, /** @type {number} */ j) => p.notes.filter((/** @type {any} */ n) => n.s < 0 || n.s >= ((t.mode === 3 && p.padSteps?.[n.n]) || p.len)).map((/** @type {any} */ n) => [j, n])); if (!past.length) continue;
+          const was = new Set((s.before.song.tracks.find((/** @type {any} */ x) => x.name === t.name) || s.before.song.tracks[k])?.patterns.flatMap((/** @type {any} */ p) => p.notes.map(at))), odd = past.find((/** @type {any} */ [, n]) => !was.has(at(n)));
+          if (odd) return `track ${k + 1}, pattern ${odd[0] + 1} has a note past its end`;
+        } },
       breaks: [makes(s => { const p = s.tracks[0].patterns[0]; p.notes = [note({ s: p.len })]; })], fits: fine },
     { id: 'notes-can-be-heard', says: 'A note has a length and a strength', always: ofNotes((n, at) => (n.l ?? 1) > 0 && (n.v ?? 100) > 0 ? '' : `${at} cannot be heard`), breaks: [makes(s => { s.tracks[0].patterns[0].notes = [note({ l: 0 })]; }), makes(s => { s.tracks[0].patterns[0].notes = [note({ v: 0 })]; })], fits: fine },
     { id: 'notes-are-keys', says: 'A note is one of the 128 keys', always: ofNotes((n, at) => Number.isInteger(n.n) && n.n >= 0 && n.n < 128 ? '' : `${at} is key ${n.n}`), breaks: [makes(s => { s.tracks[0].patterns[0].notes = [note({ n: 128 })]; }), makes(s => { s.tracks[0].patterns[0].notes = [note({ n: 60.5 })]; })], fits: fine },

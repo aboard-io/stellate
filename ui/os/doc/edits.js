@@ -554,6 +554,8 @@ function stretchSketch(lane,len) {
   return {...E.sketchLane(lane,points),on:lane.on??1};
 }
 E.setPatternLength = (s,t,p,len) => E.resizePattern(s.tracks[t],t,p,len);
+/** a lane for a pattern of LEN steps @param {Lane} l @param {number} len @returns {Lane} */
+E.laneIn = (l, len) => l.steps || l.vals.length === len ? l : stretchSketch(l, len) || { ...l, vals: fit(l.vals, len) };
 E.resizePattern = (tr,t,p,len) => {
   const q = tr.patterns[p];
   const grid=tr.mode===3 && q.padSteps?Math.max(len,...q.padSteps):len;

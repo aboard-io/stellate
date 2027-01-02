@@ -13,8 +13,9 @@ module.exports = ({ O, M, where, shape, pages, small }) => {
   const moved = (/** @type {any} */ s) => s.before.song !== s.after.song && !O.equal(s.before.song, s.after.song);
   /** what is another one each time, and must be: whose song it is, and which process a plug-in runs in */ const NEW = /^id$|(^|\.)uid$/;
   /** where a path of the song is, with a star for each number @param {string} p */ const starred = p => p.replace(/\.\d+(?=\.|$)/g, '.*');
+  /** notes that follow the chords, by hand or in chalk, are written again when those move: nobody has to say so */ const FOLLOWS = /^tracks\.\*\.patterns\.\*\.(drawn|notes)\b/;
   /** whether a place that changed is one that it said @param {string} p @param {string[]} said */
-  const among = (p, said) => said.some(w => { const a = p.split('.'), b = w.split('.'); return b.every((x, i) => i >= a.length || x === '*' || x === a[i] || /^\d+$/.test(x) && a[i] === '*'); });
+  const among = (p, said) => FOLLOWS.test(p) && said.some(w => /^progs?$/.test(w)) || said.some(w => { const a = p.split('.'), b = w.split('.'); return b.every((x, i) => i >= a.length || x === '*' || x === a[i] || /^\d+$/.test(x) && a[i] === '*'); });
   const own = (/** @type {any} */ o) => ({ writes: [], id: 'x.y', ...o });
   const value = (/** @type {any} */ s) => s.args?.value;
   const ui2 = (/** @type {(u: any) => void} */ g) => makes(() => {}, g);
@@ -40,7 +41,7 @@ module.exports = ({ O, M, where, shape, pages, small }) => {
       each: s => s.way === undefined || s.way === 'ok' || `after what it needs: ${s.way}`, breaks: [/** @type {any} */ ({ ok: false, why: 'No', way: 'Still no' })], fits: [/** @type {any} */ ({ ok: false, why: 'No', way: 'ok' })] },
 
     // ---- what is said
-    { id: 'said-in-a-breath', says: 'What is said can be read at a glance: two hundred letters at most, and not a list of data', each: s => !/^\s*[[{]/.test(s.said ?? '') && (s.said ?? '').length <= 200 && (s.why ?? '').length <= 200 || `${(s.said || s.why || '').length} letters`, breaks: [{ ok: true, said: 'x'.repeat(300) }, { ok: false, why: '{"a":1}'.repeat(40) }, { ok: true, said: '{"a":1}' }], fits: [{ ok: true, said: 'Saved' }] },
+    { id: 'said-in-a-breath', says: 'What is said can be read at a glance: two hundred letters at most, and not a list of data. (A command that only tells something may take longer over it)', each: s => !/^\s*[[{]/.test(s.said ?? '') && (s.said ?? '').length <= (s.changed === false ? 2000 : 200) && (s.why ?? '').length <= 200 || `${(s.said || s.why || '').length} letters`, breaks: [{ ok: true, changed: true, said: 'x'.repeat(300) }, { ok: false, why: '{"a":1}'.repeat(40) }, { ok: true, said: '{"a":1}' }], fits: [{ ok: true, said: 'Saved' }] },
     { id: 'no-is-for-a-person', says: 'A refusal speaks of the music, not of the machine: no name of a command, a file or a field',
       each: s => s.ok || !/\b[a-z]+\.[a-z]+[A-Z]?\w*\b(?!\s*(com|org))|\b(null|undefined|true|false|index|args?|argument|boolean|integer)\b/.test(s.why ?? '') || `it says "${s.why}"`, breaks: [{ ok: false, why: 'run track.add first' }, { ok: false, why: 'index out of range' }], fits: [{ ok: false, why: 'Choose a note first' }] },
     { id: 'no-is-not-a-shrug', says: 'A refusal says what is missing or what to choose, in more than two words', each: s => s.ok || (s.why ?? '').trim().split(/\s+/).length >= 3 || `it says only "${s.why}"`, breaks: [{ ok: false, why: 'Cannot' }], fits: [{ ok: false, why: 'The pattern is empty' }] },
