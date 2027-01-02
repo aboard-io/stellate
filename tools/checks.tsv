@@ -1042,6 +1042,7 @@ command	racks	tests/commands/racks.js	commands	6.7
 command	reference	tests/commands/reference.js	commands	0.7
 command	refusals	tests/commands/refusals.js	commands	1.7
 command	rooms	tests/commands/rooms.js	commands	29.9
+command	rules	tests/commands/rules.js	commands	420
 command	score	tests/commands/score.js	commands	1.1
 command	seq	tests/commands/seq.js	commands	6.1
 command	shelves	tests/commands/shelves.js	commands	0.8

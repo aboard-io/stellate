@@ -45,6 +45,7 @@ export const WRITES = [
   ['ops', /(?:\b(?:Doc|S88Doc)|\bDoc\(\))\s*\.\s*(?:dispatch|fromEngine|engineSong)\b|(?<!function )\bdispatchQuiet\b/g], // the store given changes (also handed on as a function)
   ['song', /(?:\b(?:Doc|S88Doc)|\bDoc\(\))\s*\.\s*load\b|\b(?:A|S88App)\s*\.\s*(?:setSong|replaceSong)\b/g], // another song put in
   ['undo', /(?:\b(?:Doc|S88Doc)|\bDoc\(\))\s*\.\s*(?:undo|redo)\b/g], // edit.undo, edit.redo
+  ['front', /\b(?:A|S88App|State|S88State)\s*\.\s*U(?:\.\w+|\[[^\]\n]*\])+\s*(?:=(?![=>])|\+=|-=|\|\|=|\?\?=|\+\+|--|\.(?:push|splice|unshift|pop|shift|sort|reverse)\()|\bdelete\s+(?:A|S88App|State|S88State)\.U\./g], // what is in front, set by hand: C.front says it, or a command
   ['in place', /\b(?:M|S88|root\.S88|window\.S88)\.song(?:\.\w+|\[[^\]\n]*\])*\s*(?:=(?![=>])|\+=|-=|\+\+|--|\.(?:push|splice|unshift|pop|shift|sort|reverse)\()/g], // the song changed where it stands
 ];
 /** changes handed over as changes, for the graph to find the command (the Studio's are editSong and editQuiet) @type {[string, RegExp][]} */
@@ -66,12 +67,25 @@ export function files(dir = UI) {
   return readdirSync(dir).sort().flatMap(name => { if (dir === UI && SKIP.has(name)) return []; const p = join(dir, name); return statSync(p).isDirectory() ? files(p) : /\.js$/.test(name) ? [p] : []; });
 }
 /** @typedef {{ file: string, line: number, kind: string, text: string }} Write */
+/** the other names that a file has for one of the system's: `const d = window.S88Doc`, `doc = () => root.S88Doc`, `{ S88Doc: D }`
+ * @param {string} code @param {string} name @returns {string[]} each as it is written where it is used: d, doc() */
+const aliases = (code, name) => [...code.matchAll(new RegExp('\\b(\\w+)\\s*=\\s*(\\(\\s*\\)\\s*=>\\s*)?\\(?\\s*(?:\\w+\\.)*' + name + '\\b(?!\\s*[.(\\[?])|\\b' + name + '\\s*:\\s*(\\w+)\\b', 'g'))].map(m => m[3] || m[1] + (m[2] ? '()' : ''));
+/** the code with each such name written as the system's own, and where each place of it was @param {string} code @returns {{ code: string, back: (i: number) => number }} */
+const plain = code => {
+  /** @type {Map<string, string>} */ const own = new Map();
+  for (const [name, as] of [['S88Doc', 'Doc'], ['S88App', 'A'], ['S88', 'M'], ['S88State', 'State']]) for (const a of aliases(code, name)) if (a !== as) own.set(a, as);
+  if (!own.size) return { code, back: i => i };
+  const re = new RegExp('(?<![\\w.$])(' + [...own.keys()].sort((a, b) => b.length - a.length).map(k => k.replace('()', '\\(\\)')).join('|') + ')(?=\\s*\\??\\.)', 'g');
+  /** @type {[number, number][]} how far the text has moved, from where on */ const moved = []; let shift = 0;
+  const out = code.replace(re, (m, _n, at) => { const as = /** @type {string} */ (own.get(m)); shift += as.length - m.length; moved.push([at + m.length + shift, shift]); return as; });
+  return { code: out, back: i => { let by = 0; for (const [from, n] of moved) { if (from > i) break; by = n; } return i - by; } };
+};
 /** the writes of one file's code @param {string} file @param {string} src @param {[string, RegExp][]} [kinds] @returns {Write[]} */
 export function read(file, src, kinds = WRITES) {
-  const code = bare(src), lines = src.split('\n'), at = [0]; for (let i = 0; i < code.length; ++i) if (code[i] === '\n') at.push(i + 1);
+  const said = bare(src), { code, back } = plain(said), lines = src.split('\n'), at = [0]; for (let i = 0; i < said.length; ++i) if (said[i] === '\n') at.push(i + 1);
   const lineOf = (/** @type {number} */ i) => { let a = 0, b = at.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (at[m] <= i) a = m; else b = m - 1; } return a + 1; };
   /** @type {Write[]} */ const out = [];
-  for (const [kind, re] of kinds) for (const m of code.matchAll(re)) { const line = lineOf(m.index), col = m.index - at[line - 1]; out.push({ file, line, kind, text: lines[line - 1].slice(col, col + 110).trim() }); }
+  for (const [kind, re] of kinds) for (const m of code.matchAll(re)) { const i = back(m.index), line = lineOf(i), col = i - at[line - 1]; out.push({ file, line, kind, text: lines[line - 1].slice(col, col + 110).trim() }); }
   return out.filter(w => w.kind !== 'engine' || !ASKED.test(w.text)).sort((a, b) => a.line - b.line);
 }
 /** every write round the commands, in every page @returns {Write[]} */
