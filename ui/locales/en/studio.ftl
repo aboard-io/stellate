@@ -850,9 +850,8 @@ export-whole-song = The whole song
 export-thirty-seconds = 30 seconds
 export-written-as = Written as
 
-## Comments that the user writes about the page itself, and the answers to them. A thing is a part of the page: a button, a knob, a drawing.
+## What the program says when a part of it breaks
 
-# The icon on every screen, and the name of all of this.
 # A command of the program broke, by the program's own mistake. name is the command, such as Quantize.
 fault-command = A fault stopped { $name }. Your song is unchanged.
 fault-command-half = A fault stopped { $name }. Your song may have changed. Use Undo to restore it.
@@ -869,55 +868,6 @@ fault-listed = { $count ->
 fault-none = No faults recorded.
 glitch-none = No audio glitches recorded.
 glitch-copied = Audio glitch log copied.
-feedback-glitches = Your comment will include the recent audio glitch log.
-feedback = Feedback
-# A musical note in the note editor. name is its pitch, such as C4, or a drum.
-feedback-a-note = Note { $name }
-feedback-about = Comment on { $name }
-# act is what the button does, such as Edit. name is the thing the comment is about.
-feedback-act = { $act }: { $name }
-feedback-answered = Answered
-feedback-choose = Press what it is about
-feedback-choosing = Choose what to comment on
-feedback-closed = Closed: { $count }
-feedback-copied = Copied
-feedback-copy-all = Copy all
-feedback-delete = Delete
-feedback-deleted = Deleted
-# Comments that were typed but not sent.
-feedback-drafts = Not sent yet
-feedback-edit = Edit
-# Above the Send button. A fault is a mistake of the program's own, which it keeps a note of.
-feedback-faults = { $count ->
-    [one] Your comment will include the last fault.
-   *[other] Your comment will include the last { $count } faults.
-    }
-# The first page a new user sees.
-feedback-front = Front page
-feedback-here = On this screen
-feedback-in-browser = These comments are kept in this browser.
-feedback-kept = Kept in this browser
-# name is the name of a control, such as Cutoff.
-feedback-knob = { $name }
-feedback-list = Comments
-feedback-list-said = { $answered ->
-    [0] Comments: { $open } open
-   *[other] Comments: { $open } open, { $answered } answered
-    }
-# The bar of buttons goes from the top of the page to the bottom, or back, to uncover what is under it.
-feedback-move = Move this bar
-feedback-new = New
-feedback-open-song = Open its song
-# A drawing or a 3D scene that has no name of its own.
-feedback-picture = Picture
-feedback-placeholder = What should change?
-feedback-put-back = Put back
-feedback-reopen = Open again
-feedback-save-file = Save as a file
-feedback-send = Send
-feedback-sent = Sent
-feedback-slider = { $name } slider
-feedback-whole = This whole screen
 
 ## Files
 
@@ -2580,7 +2530,6 @@ song-menu-keymap-classic = Classic
 song-menu-keymap-pencil = Pencil
 song-menu-keymap-stellate = { -short-brand }
 song-menu-language = Language
-song-menu-learn-compose = Start page
 song-menu-open-source = Open source
 song-menu-new-song = New song
 # How notes are called: C D E or do re mi.
@@ -2603,70 +2552,9 @@ song-menu-write-new-song = Compose…
 ## Start
 
 # The first page: what a beginner can choose, and a line about each.
-start-acid = Make an acid house groove
-start-acid-about = Add a sliding bass line to a drum beat.
-start-all-lessons = All lessons
 # Points forward in reading order. $name is a song.
-start-back-to = Back to { $name } →
-start-bigger = Make the drop much bigger
-start-bigger-about = Part 2 · Add Dropify, a beat of silence and a chord that hits with the bass.
-start-blank = Start from scratch
-start-blank-about = Open an empty song in the note editor.
-start-choose-a-path = Choose a path
-start-chords = How chords work
-start-chords-about = Hear what makes a chord feel like home.
-start-come-back-here = Come back here from the song menu. Your next visit opens where you left off.
-start-compose = Compose
-start-compose-genre-house = Start a house track
-start-compose-genre-house-about = Shape the groove and hear the whole band.
-start-compose-genre-minuet = Explore a minuet
-start-compose-genre-minuet-about = Hear a version and change it before you keep it.
-start-compose-idea-1 = Start with a few notes
-start-compose-idea-1-about = Draw a short idea and try different answers.
-start-compose-in = { $count ->
-    [one] Compose in { $count } genre
-   *[other] Compose in { $count } genres
-    }
-start-compose-in-about = From house to a string quartet. Pick a style, shape the sound and hear your song.
-start-count-genres = { $count ->
-    [one] { $count } genre
-   *[other] { $count } genres
-    }
-start-counterpoint = Learn counterpoint
-start-counterpoint-about = Give a second melody a voice of its own.
-start-drop = Make a big drop
-start-drop-about = Build a club beat, take away the bass and bring it back.
-start-ear = Train your ear
-start-ear-about = Listen and see what you can recognize.
 # River is the name of the song.
-start-example-did-not-open = River could not be opened. Try again from the song menu.
-start-first = Write my first song
-start-first-about = Choose a genre. Start with one note and write your own melody, chords and bass.
-start-hanon = Hanon exercises
-start-hanon-about = Exercises 1 to 60. Practice one hand at a time, then put them together.
-start-learn = Learn
-start-learn-or-compose = Learn or compose
-start-minuet = Write a minuet
-start-minuet-about = Count in three with harpsichord, strings and cello.
-start-mirror = Make a music video
-start-mirror-about = Give a song its first moving picture.
-start-notation = Read music
-start-notation-about = Learn the staff one note at a time. Take short quizzes on pitch, rhythm and chords.
-start-notebook = Anna Magdalena Bach
-start-notebook-about = Choose a dance, a chorale or a partita from the 1725 notebook.
 # The arrow points forward in reading order: turn it round where the language is written from right to left.
-start-onward = { $what } →
-start-open-a-song = Open a song
-start-open-the-editor = Open editor →
-start-open-the-example = Open a default song
-start-return = Shape a song
-start-return-about = Turn two notes into three parts.
-start-sight = Piano sight-reading
-start-sight-about = Play a moving score on your MIDI keyboard, one hand at a time or together.
-start-tape-table = Play with tape loops
-start-tape-table-about = Move the tape and listen to the sound change.
-start-theory = Build a chord
-start-theory-about = Start with two notes. Try thirds, triads, inversions and sevenths.
 
 ## Surface
 
@@ -6749,7 +6637,7 @@ builder-rod-track = Add Machine Builder to the song as an instrument first. The 
 bar-bpm = BPM
 tempo-line-too = This sets the tempo at the playhead and keeps the shape of the tempo lane.
 bar-browser = Browser
-bar-hide-browser = Hide the browser
+bar-hide-browser = Close the menu
 # What the hover says of the button that shows every line of automation.
 bar-automation-about = Shows what moves by itself in every track
 bar-loop = Loop
@@ -6761,8 +6649,7 @@ bar-metronome-about = Clicks on every beat
 # What the hover says of the Record button, under its name.
 bar-record-about = Records what you play or sing on the chosen track
 bar-playing = Playing and recording
-bar-show-browser = Show the browser
-bar-song-menu = { $name }, song menu
+bar-show-browser = Open the menu
 bar-stop-recording = Stop recording
 bar-time = Time
 dock-close = Close
@@ -6919,7 +6806,6 @@ right-paste = Paste
 right-all = Select all
 right-open = Open in new tab
 right-link = Copy link
-right-comment = Comment here
 
 ### The note editor: its bar, what can be made of a note, and writing by playing
 # A group of buttons: Record, Step and Keys.
@@ -7796,10 +7682,16 @@ lock-rhythm = Rhythm
 sheet-straight = Line
 sheet-straight-tip = Drag a straight line. Drag its end to change it. Hold Shift while drawing freehand for a line.
 chalk-line-tip = Draw from one time to another in sixteenths. Set y and end in cents or 100 units per drum row. Use index to move a line.
-chalk-rhythm-tip = Pick a rhythm by id, use a source track and optional clip number, or supply hits and period in sixteenths. Keep saves a name. List changes selected marks.
+chalk-rhythm-tip = Use genre for a generated sketch (turn 0–63), hold for free drawing, use a source track and optional clip number, or supply hits and period in sixteenths. Keep saves a name. List changes selected marks.
 chalk-bad-rhythm = Choose a rhythm with at least one hit.
 rh-own = Custom
 rh-hold = Hold one note
+rh-genre = Sketch rhythm
+rh-count = Notes · { $n }
+rh-variation = Try another rhythm
+rh-pads = Draw individual pads
+rh-drum-tip = Draw higher for louder, busier drums. Use dots for single hits.
+rh-genre-tip = Draw a melody. The rhythm follows the part and the notes follow the harmony.
 rh-straight = Straight
 rh-swung = Swung
 rh-world = World

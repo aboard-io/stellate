@@ -8,6 +8,18 @@
       "jobs": "Move musicians between genres, record a journey, then check the sound mixer",
       "play": ["tools/compose/rehearse-field.mjs", "tools/compose/rehearse-playground.mjs"]
     },
+    "ensemble": {
+      "jobs": "Choose relationships, check shared pitches and downbeats, develop five full songs, replay and undo",
+      "play": ["tools/compose/rehearse-ensemble.mjs"]
+    },
+    "duets": {
+      "jobs": "Compare a blended lead with the original on the same groove, then record five arrangements and undo",
+      "play": ["tools/compose/rehearse-duets.mjs"]
+    },
+    "playground-mixes": {
+      "jobs": "Blend every genre in both directions, then replay and keep long journeys",
+      "play": ["tools/compose/rehearse-mixes.mjs --all"]
+    },
     "genre-coverage": {
       "jobs": "Audit every genre map and compare isolated rule edits to the same playing take in four genres",
       "play": ["tools/compose/rehearse-genre-coverage.mjs --catalog"]
@@ -15,6 +27,14 @@
     "genre-navigation": {
       "jobs": "Find a sounding part, change its lyrics, filter or mute state and verify the result at the same bar",
       "play": ["tools/compose/rehearse-genre-navigation.mjs"]
+    },
+    "genre-score": {
+      "jobs": "Write a bar in one pass, move its section, then edit a kit and a singer while playing",
+      "play": ["tools/compose/rehearse-genre-score.mjs"]
+    },
+    "genre-performance": {
+      "jobs": "Open the genre outline and check a performed voice, delay automation, transform and transition",
+      "play": ["tools/compose/rehearse-genre-performance.mjs"]
     },
     "genre-recipe": {
       "jobs": "Edit a source motif, transform it, hear alternative takes and compile a saved genre to Arrange",

@@ -6,12 +6,12 @@ Use a window at least 1280 pixels wide, with the sound on. Serve the page first:
 python3 -m http.server 8088 --bind 127.0.0.1 --directory ui
 ```
 
-Open <http://127.0.0.1:8088/>. Choose **Open a default song** on the start page to hear River.
+Open <http://127.0.0.1:8088/>. Press B, choose **Songs > Demo songs** and open *River*.
 
 ## 1. A song (two minutes)
 
 1. Press **Play**. Watch the play line cross the tracks. Open **Lanes** to show the chords.
-2. Choose **Video** from the song menu to watch the film.
+2. Press B and choose **Video** to watch the film.
 3. Press B and choose **Scripts**. Open a script or go to `#room:script/in`. Type `song.bpm value=118` in the command line and press Return.
 4. Press Undo to put the tempo back.
 
@@ -40,4 +40,4 @@ Open `/?studio=acid` on a phone, or in a window 390 pixels wide. Tap steps, then
 ## If something goes wrong
 
 - If the page is silent, click it and press **Play**.
-- To start over, choose **Start page** in the song menu and **Open a default song**.
+- To start over, open *River* from **Demo songs** again.

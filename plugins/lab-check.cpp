@@ -84,6 +84,38 @@ int main(int argc,char **argv) {
         dst->taps()->packAll(buffer);
         CHECK(buffer.size()>16);
         dst->taps()->stopAll();
+        // The board can be emptied, and then the sound goes straight through.
+        // Every effect on it says how it stands, for its own picture.
+        if (dst->lab->grid()) {
+            auto text=dst->songText();
+            auto full=Json::parse(text), none=Json::parse(text);
+            none.find("tracks")->at(0).set("inserts",Json::parse(R"([{"type":"OFF","slotId":0,"cell":0,"mix":100,"on":1,"p":[]}])"));
+            auto &cells=*full.find("tracks")->at(0).find("inserts");
+            auto second=Json::parse(cells.at(0).dump());
+            cells.at(0).set("cell",0);
+            second.set("slotId",4); second.set("cell",1);
+            cells.push(std::move(second));
+            for (auto [board,count] : {std::pair{&none,0},std::pair{&full,2}}) {
+                CHECK(dst->change(dst->changes,Json(),board->dump(),""));
+                for(int j=0;j<20;++j)
+                    CHECK(render([&]{
+                        dst->play({257,l,r,in,in},Notes::Stream{midi,nullptr,nullptr,false},false);
+                        return true;
+                    }));
+                if (!count) CHECK(std::equal(in,in+257,l) && std::equal(in,in+257,r));
+                auto o=Json::object();
+                dst->lab->look(o);
+                const auto &rows=o["rows"];
+                CHECK(int(rows.size())==count);
+                for(int i=0;i<count;++i) {
+                    const auto &row=rows[size_t(i)];
+                    CHECK(row[1].integer(-1)==i && row.size()>40);
+                    double most=0;
+                    for(size_t k=row.size()-16;k<row.size();++k) most=std::max(most,std::abs(row[k].num()));
+                    CHECK(most>0);
+                }
+            }
+        }
     }
     auto lib=dlopen(argv[1],RTLD_LOCAL|RTLD_NOW);
     CHECK(lib);

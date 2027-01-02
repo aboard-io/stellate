@@ -18,18 +18,18 @@ test('Wave 1 black-box R1 & R2 acceptance criteria in headless Chromium', { time
       await page.waitForFunction(() => Reflect.get(window, 'S88Surface')?.whole);
       await page.waitForTimeout(300);
 
-      // Mouse: open songMenu -> hover/click Settings -> submenu opens with Language / Note names / Shortcuts
-      await page.locator('[data-k="song"]').click();
-      await page.locator('.pl-pop').waitFor();
-      const settingsBtn = page.locator('.pl-pop button', { hasText: 'Settings' }).first();
-      assert.equal(await settingsBtn.getAttribute('aria-haspopup'), 'menu', 'Settings item exposes submenu role');
+      // Mouse: the song's menu lies open beside the song. Settings opens a menu with Language / Note names / Shortcuts
+      const settingsBtn = page.locator('.finder .of-song button', { hasText: 'Settings' });
+      assert.equal(await settingsBtn.getAttribute('aria-haspopup'), 'menu', 'Settings says that it opens a menu');
       await settingsBtn.click();
-      await page.locator('.pl-sub').waitFor();
-      const subText = await page.locator('.pl-sub').innerText();
+      await page.locator('.pl-pop').waitFor();
+      const subText = await page.locator('.pl-pop').innerText();
       assert(/Language/.test(subText) && /Note names/.test(subText) && /Shortcuts/.test(subText),
         'Settings submenu has Language, Note names, and Shortcuts: ' + subText);
 
       // Keyboard: ArrowLeft closes submenu back to main menu; ArrowRight re-opens submenu
+      await page.locator('.pl-pop button', { hasText: 'Language' }).click();
+      await page.locator('.pl-sub').waitFor();
       await page.keyboard.press('ArrowLeft');
       await page.locator('.pl-sub').waitFor({ state: 'detached' });
       assert.equal(await page.locator('.pl-pop').count(), 1, 'ArrowLeft closes submenu while keeping songMenu open');
@@ -107,7 +107,7 @@ test('Wave 1 black-box R1 & R2 acceptance criteria in headless Chromium', { time
       await page.waitForFunction(() => Reflect.get(window, 'S88Surface')?.whole);
       await page.waitForTimeout(300);
 
-      // Open FX on track 1, add VERBLAB, click its cell to open the Lab face -> verify .lab-main-mix is front-and-center
+      // Open FX on track 1, add VERBLAB, click its cell to open the Lab face -> verify that the picture is square, with the Output beside it
       await page.locator('[data-k="tr1"]').click();
       await page.locator('[data-k="dock.fx"]').click();
       await page.locator('.body.dv .lg-empty').first().waitFor();
@@ -119,19 +119,19 @@ test('Wave 1 black-box R1 & R2 acceptance criteria in headless Chromium', { time
       await page.locator('.ff .lab-main-mix').waitFor({ timeout: 10000 });
       const mixCheck = await page.evaluate(() => {
         const mix = document.querySelector('.ff .lab-main-mix');
-        const flow = document.querySelector('.ff .lab-flow');
+        const view = document.querySelector('.ff .lab-view')?.getBoundingClientRect();
         const io = mix?.querySelector('.lab-mix-io')?.textContent?.trim() || '';
         const slider = mix?.querySelector('[role="slider"]');
         const rMix = mix?.getBoundingClientRect();
         return {
-          inFlowDirect: mix?.parentElement === flow,
-          notInLastColumn: !mix?.closest('.lab-column'),
+          square: !!view && Math.abs(view.width - view.height) < 2,
+          beside: !!view && !!rMix && rMix.left >= view.right && rMix.top < view.bottom,
           io,
           hasSlider: !!slider,
           visible: !!rMix && rMix.width > 40 && rMix.height > 40,
         };
       });
-      assert.ok(mixCheck.inFlowDirect && mixCheck.notInLastColumn, 'Main Mix is a direct front-and-center flow panel, not buried in .lab-column');
+      assert.ok(mixCheck.square && mixCheck.beside, 'the picture is square and the Output stands beside it');
       assert.ok(mixCheck.hasSlider && mixCheck.visible, 'Main Mix slider is visible');
       assert.match(mixCheck.io, /Wet \d+% · Dry \d+%/, 'Main Mix displays Wet/Dry readout');
 

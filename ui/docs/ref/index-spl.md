@@ -711,6 +711,7 @@ This index lists every function, library function, command and block word of SPL
 - [design.dsp](cmd-design.md#design-dsp), Design commands
 - [design.edit](cmd-design.md#design-edit), Design commands
 - [design.formula](cmd-design.md#design-formula), Design commands
+- [design.genre.action](cmd-design-genre.md#design-genre-action), Genre design commands
 - [design.genre.bars](cmd-design-genre.md#design-genre-bars), Genre design commands
 - [design.genre.beat.add](cmd-design-genre.md#design-genre-beat-add), Genre design commands
 - [design.genre.beat.hit](cmd-design-genre.md#design-genre-beat-hit), Genre design commands
@@ -731,6 +732,7 @@ This index lists every function, library function, command and block word of SPL
 - [design.genre.drum](cmd-design-genre.md#design-genre-drum), Genre design commands
 - [design.genre.drums](cmd-design-genre.md#design-genre-drums), Genre design commands
 - [design.genre.each](cmd-design-genre.md#design-genre-each), Genre design commands
+- [design.genre.event](cmd-design-genre.md#design-genre-event), Genre design commands
 - [design.genre.feel](cmd-design-genre.md#design-genre-feel), Genre design commands
 - [design.genre.field](cmd-design-genre.md#design-genre-field), Genre design commands
 - [design.genre.flag](cmd-design-genre.md#design-genre-flag), Genre design commands
@@ -741,6 +743,7 @@ This index lists every function, library function, command and block word of SPL
 - [design.genre.hit](cmd-design-genre.md#design-genre-hit), Genre design commands
 - [design.genre.idiom](cmd-design-genre.md#design-genre-idiom), Genre design commands
 - [design.genre.kin](cmd-design-genre.md#design-genre-kin), Genre design commands
+- [design.genre.lab](cmd-design-genre.md#design-genre-lab), Genre design commands
 - [design.genre.lane](cmd-design-genre.md#design-genre-lane), Genre design commands
 - [design.genre.length](cmd-design-genre.md#design-genre-length), Genre design commands
 - [design.genre.lift](cmd-design-genre.md#design-genre-lift), Genre design commands
@@ -810,7 +813,9 @@ This index lists every function, library function, command and block word of SPL
 - [design.genre.tags](cmd-design-genre.md#design-genre-tags), Genre design commands
 - [design.genre.take](cmd-design-genre.md#design-genre-take), Genre design commands
 - [design.genre.tendency](cmd-design-genre.md#design-genre-tendency), Genre design commands
+- [design.genre.tile](cmd-design-genre.md#design-genre-tile), Genre design commands
 - [design.genre.tradition](cmd-design-genre.md#design-genre-tradition), Genre design commands
+- [design.genre.transition](cmd-design-genre.md#design-genre-transition), Genre design commands
 - [design.genre.tune.add](cmd-design-genre.md#design-genre-tune-add), Genre design commands
 - [design.genre.tune.cell](cmd-design-genre.md#design-genre-tune-cell), Genre design commands
 - [design.genre.tune.length](cmd-design-genre.md#design-genre-tune-length), Genre design commands
@@ -1088,14 +1093,6 @@ This index lists every function, library function, command and block word of SPL
 - [faults.list](cmd-view.md#faults-list), View and page commands
 - [featured_section_index](lib-step-compose.md#featured-section-index), The step-compose library
 - [FEEDBACK](words-dsp.md#feedback), Sound program nodes
-- [feedback.add](cmd-view.md#feedback-add), View and page commands
-- [feedback.choose](cmd-view.md#feedback-choose), View and page commands
-- [feedback.close](cmd-view.md#feedback-close), View and page commands
-- [feedback.edit](cmd-view.md#feedback-edit), View and page commands
-- [feedback.list](cmd-view.md#feedback-list), View and page commands
-- [feedback.notes](cmd-view.md#feedback-notes), View and page commands
-- [feedback.remove](cmd-view.md#feedback-remove), View and page commands
-- [feedback.reopen](cmd-view.md#feedback-reopen), View and page commands
 - [feedingback](lib-room.md#feedingback), The room library
 - [feel](lib-genres.md#feel), The genres library
 - [feel_mix](lib-cube-rhythm.md#feel-mix), The cube-rhythm library
@@ -2301,7 +2298,6 @@ This index lists every function, library function, command and block word of SPL
 - [page.snap](cmd-view.md#page-snap), View and page commands
 - [page.songs](cmd-view.md#page-songs), View and page commands
 - [page.sounds](cmd-view.md#page-sounds), View and page commands
-- [page.start](cmd-view.md#page-start), View and page commands
 - [page.theory](cmd-view.md#page-theory), View and page commands
 - [paint.addFrame](cmd-paint.md#paint-addframe), Paint commands
 - [paint.beats](cmd-paint.md#paint-beats), Paint commands
@@ -2528,8 +2524,11 @@ This index lists every function, library function, command and block word of SPL
 - [players_of](lib-parts.md#players-of), The parts library
 - [playground.again](cmd-playground.md#playground-again), Playground commands
 - [playground.blend](cmd-playground.md#playground-blend), Playground commands
+- [playground.capture](cmd-playground.md#playground-capture), Playground commands
 - [playground.clone](cmd-playground.md#playground-clone), Playground commands
 - [playground.close](cmd-playground.md#playground-close), Playground commands
+- [playground.dialogue](cmd-playground.md#playground-dialogue), Playground commands
+- [playground.ensemble](cmd-playground.md#playground-ensemble), Playground commands
 - [playground.finish](cmd-playground.md#playground-finish), Playground commands
 - [playground.group](cmd-playground.md#playground-group), Playground commands
 - [playground.join](cmd-playground.md#playground-join), Playground commands
@@ -2543,7 +2542,9 @@ This index lists every function, library function, command and block word of SPL
 - [playground.record](cmd-playground.md#playground-record), Playground commands
 - [playground.remove](cmd-playground.md#playground-remove), Playground commands
 - [playground.route](cmd-playground.md#playground-route), Playground commands
+- [playground.sample](cmd-playground.md#playground-sample), Playground commands
 - [playground.stop](cmd-playground.md#playground-stop), Playground commands
+- [playground.translate](cmd-playground.md#playground-translate), Playground commands
 - [playground.tug](cmd-playground.md#playground-tug), Playground commands
 - [playground.undo](cmd-playground.md#playground-undo), Playground commands
 - [playing](lib-changes.md#playing), The changes library

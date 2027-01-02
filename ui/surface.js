@@ -467,8 +467,8 @@ function first(box, thing) {
  *  stands beside it, as the browser does, takes nothing of its place */
 function notSeen(box, id) {
   setTimeout(() => {
-    // (the library only lies over a view that fills the window: the view stays)
-    if (VIEW_OF[id] && document.body.classList.contains('library-over')) return;
+    // (the library only lies over a view that fills the window, and over whatever a phone shows: it stays)
+    if ((VIEW_OF[id] || small() && !mapped()) && document.body.classList.contains('library-over')) return;
     if (box.closest('.za-f.rest')) close(id);
   });
 }
@@ -1267,13 +1267,13 @@ const FOCUS_STOP = [
   '[contenteditable]', '[role=slider]', '[role=tab]', '[role=menuitem]', '[role=option]',
   '[role=treeitem]', '[role=switch]', '[role=checkbox]', '[role=radio]', '.dktabs',
   '.dkbody', '.draw', '.finder', '.near-card', '.pl-pop',
-  'dialog', '[role=dialog]', '.s88-start'
+  'dialog', '[role=dialog]'
 ].join(', ');
 const bareRoom = () => !room || !!VIEW_OF[room.id];
 /** @param {KeyboardEvent} e */
 function canCycleView(e, doc = document) {
   if (e.shiftKey || e.altKey || e.metaKey || e.ctrlKey) return false;
-  if (doc.querySelector('dialog[open], .pl-pop, .s88-start[open], .raw-modal, .raw-deep-menu, .popover-backdrop')) return false;
+  if (doc.querySelector('dialog[open], .pl-pop, .raw-modal, .raw-deep-menu, .popover-backdrop')) return false;
   if (!bareRoom() || (mapped() && mapFront())) return false;
   const t = e.target;
   if (!t || !('closest' in t) || typeof t.closest !== 'function') return true;
@@ -1355,7 +1355,7 @@ document.addEventListener('keydown', e => {
   else if (act === 'view.focus') stop(() => mapped() ? app.go('t' + g.U.t) : g.TR.openAt(g.U.shut ? 'sound' : g.U.tab, g.U.t));
   else if (act === 'view.browser') stop(browser);
   else if (act === 'song.keep') stop(() => W.S88DawFiles.keepIt(g));
-  else if (act === 'song.saveAs') stop(() => W.S88DawFiles.saveAs(g, $('.bar [data-k=song]')));
+  else if (act === 'song.saveAs') stop(() => W.S88DawFiles.saveAs(g, $('.bar [data-k=side]')));
   else if (act === 'view.mixer') { if (!mapped()) stop(mixer); else stop(() => open('mix')); }
   else if (act === 'track.lanes') { if (!mapped() && !g.U.bus) stop(() => { if (!g.U.shut) dockPage.song(); g.TR.lanes(); }); }
   else if (act === 'clip.split') { const c = !mapped() && g.TR.hand.chosen(); if (c) stop(() => g.TR.hand.split(c)); }
@@ -1607,10 +1607,15 @@ async function start() {
     openClip: id => visit(id),
     /** the map is what one is on: a song that comes is shown whole on it, with nothing open */
     onMap: () => mapped(),
-    songCame() {
+    /** Another song has come. It is seen: what lies over it goes away, whichever that is. (stay: it is heard from where one is) */
+    songCame({ stay = false } = {}) {
       songCame();
+      if (!stay) {
+        g.U.shut = true;
+        dockPage.toGrid();
+        if (mapped()) { finder.close(); A.nav.all(); } else songChosen();
+      }
       g.paint();
-      if (mapped()) A.nav.all();
     },
     shelvesChanged() { finder.renew(); data.renew(); g.paint(); },
     heardNow() { finder?.paint(); },
@@ -1648,7 +1653,6 @@ async function start() {
     offMap();
     return finder.like(what, at && (() => toWorld('#' + ofLibrary('in', at))));
   };
-  W.S88SurfaceFeedback(g);
   top = W.S88DawBar(g, { side: { on: sideOpen, turn: () => exec('go.side') }, view: viewNow, go: name => exec('go.shell', { name }) });
   g.movers = W.S88ModBar(g);
   dock = W.S88DawDock(g, dockPage);

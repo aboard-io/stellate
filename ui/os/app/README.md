@@ -6,6 +6,10 @@ and loops describe them (`S88C.describe`) and work them (`S88C.act`). A script n
 
 ## What is here
 
+- Playground calls `S88FieldRelations` to coordinate attacks and pitches, `S88FieldForm` to recall
+  motifs and shape the source sections, and `S88FieldQuality` for descriptive score comparisons.
+  These run on notes before audio processing, in the same order for live playback and saved takes.
+
 - `jam-wire.js` shares `S88JamWire` with the relay. Messages are limited to 1 MiB of UTF-8 JSON and 1,024 ops.
   Edits and Sync use increasing positive sequence numbers per peer session.
 

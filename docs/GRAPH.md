@@ -6,6 +6,19 @@ This page is for a person who makes one. The code is `ui/os`. How its files are 
 
 Use `C.map()` to read the map. Existing callers can still use `C.graph()`. See [goals, plans and paths](CREATIVE-GOALS.md#goal-plan-map-and-path) for guidance and rehearsals.
 
+## Read it as an outline
+
+Run `node tools/command-outline.mjs` to write a searchable, offline `build/Stellate-map.html` and a nested `build/Stellate-map.md`. The command branches follow the menu paths in `ui/spl/commands.json`. Regenerate that index with `npm run -s spl:index` after changing commands. A link such as `Stellate-map.html#section.transition` opens its ancestors. The extra branches enumerate the runtime's insert parameters, transition modes and transformation tiles. Each is a possible argument to a command. The active song determines which commands can run.
+
+In Genre Studio, **Command map** projects the current recipe. Each editable entry keeps its placement key, so two notes or players using the same command remain distinct. Audition a take to add branches for the changes performed on each player and section. Search for `insert.param` or `voice.effort` to see the relevant controls and calls together.
+
+- Run `node tools/rehearse.mjs genre-score` to edit a played bar, move a section and check the compiled song. The outline indexes sections, players and bars from the audition. Call `studio.expand(key)` for the commands on a branch, then `studio.run(placement.key, values)`. Re-read after edits.
+- `design.genre.event` addresses a player by source section, played section, repeat, seat and bar. Positions start at zero. An edit writes that bar into `writtenBars` after the performance variations. A section edit applies across its repeats. Resetting the written bar restores generation. The production trace remains a record of the commands that ran.
+- A recipe keeps `actions` by player and lab. At compile time, `genreRun` resolves the player to a track and the lab to an insert slot, then applies allowed command reducers to the new song. It leaves out absent players. The console preserves addressed slots.
+- The outgoing transition belongs to the last arrangement section made from a form section. Wet curves use the mix value after preset and parameter edits.
+- `song.band.performed` records the applied calls. The outline also reports the melody transform steps from the tile evaluator. The trace covers this layer of production. The band still generates the underlying notes, cast and arrangement.
+- Run `node tools/rehearse.mjs genre-performance` to check the outline against the live placements and the automation against the engine. For a worked example, `node tools/compose/rehearse-genre-performance.mjs --outline` writes `build/Afrobeats-map.md`.
+
 ## Start it
 
 An interface loads the packages in `ui/os/packages.json`, in order, then puts in a host. `ui/script.html` does it in a browser, and `tests/headless.js` in node with no screen:

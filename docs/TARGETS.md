@@ -135,7 +135,7 @@ Use comma-separated catalog IDs in `S88_PRODUCTS`. Leaving it empty
 selects all 17 instruments and 10 effects. The four self-contained bundles
 are `Stellate.clap`, `Stellate.vst3`, `Stellate.component` and `Stellate.app` under
 `Stellate_artefacts/Release`. Each links the engine privately. Each carries one
-`Contents/Resources/Stellate.data` archive with a per-product index and one
+`Contents/Resources/en.lproj/Stellate.data` archive with a per-product index and one
 compressed copy of each distinct file. In Stellate.app, choose a product from the list to open a window.
 You can open the same product twice. Windows share one audio and MIDI setup.
 Instruments receive the same MIDI input and effects receive the same audio input.
@@ -164,7 +164,7 @@ It replaces `dist/plugins/` only if it made what is there. If the folder holds a
 
 **The other checks.** `plugins/settings-check.cpp` (ctest `plugin_settings`) takes every setting of every plug-in. It puts each at its ends and its middle and reads it back, from the host's side and from the song's. It reads the value as text and types that text in. It moves each one while a note sounds, and fails if the sound jumps by more than 0.01 of full scale at each block. It saves, opens again and compares the sound, opens a state from before the settings were there, and sees that a knob turned on the page is one gesture and that the host is never told what it said itself. `--cost` says how long each takes to open and what it costs while nothing plays. `plugins/shell-check.cpp` runs the shared core with no plug-in format round it. It is given blocks longer than it was told to expect. It also checks which change wins when a preset and automation meet, and that an edit made in one preset never lands in another. `node tests/browser/plugin-pages.mjs` opens the catalog pages in a browser and uses a control, a preset and a key on each.
 
-**The installer** (`tools/package_mac_vsts.mjs`, `plugins/installer/`) comes on one disk image with the remover. Each selected format installs the whole collection. The four choices are CLAP, VST3, Audio Unit and App. App starts off. The download page offers just the disk image. The disk also contains the source archive and licenses. It can install for everyone, or for one person, in their home folder. Its pages are web pages. `node plugins/installer/look.mjs dist/plugins/pages OUT` draws them in a window like the installer's, in light and dark.
+**The installer** (`tools/package_mac_vsts.mjs`, `plugins/installer/`) comes on one disk image with the remover. Each selected format installs the whole collection. The four choices are CLAP, VST3, Audio Unit and App. App starts off. The download page offers just the disk image. The disk also has the licenses and a link to the source, at the commit it was built from. It can install for everyone, or for one person, in their home folder. Its pages are web pages. `node plugins/installer/look.mjs dist/plugins/pages OUT` draws them in a window like the installer's, in light and dark.
 
 | What | Where it goes |
 | --- | --- |
@@ -174,14 +174,14 @@ It replaces `dist/plugins/` only if it made what is there. If the folder holds a
 | App | `/Applications/Stellate` |
 | Shared sounds | `/Library/Application Support/Stellate/<SHA-256>/Stellate.data` |
 
-A hidden component carries the shared sounds once. Each selected format hard-links that file into its resources and verifies the bundle signature before cleaning up old formats. The bank digest is part of its receipt ID so a later build can leave unselected formats using their original bank.
+A hidden component carries the shared sounds once. Each selected format hard-links that file into its resources and verifies the bundle signature before cleaning up old formats. In the package a bundle has no sounds yet. They belong in `en.lproj` because a signature allows a file in a language's folder to be missing, and Apple refuses a package with a broken signature in it. The bank digest is part of its receipt ID so a later build can leave unselected formats using their original bank.
 
 **Installing over what is there.** Each selected format replaces older versions of the suite. The install log lists the old individual bundles, runtime libraries and receipts it removes for that format. The installer and remover use the same list of exact filenames and receipt IDs in `plugins/installer/remove.command`. Unknown revisions, altered files and another maker's products stay in place.
 
 **Taking them off.** `Remove Stellate plug-ins.command`, on the disk image, goes by the installer's own records. It removes a plug-in only if a record names it at that place, and it is still ours, unchanged, not a link, and of the owner that place has. It lists them and asks first. For those that need a password, it asks for the password, then looks at each again and deletes it in the same step, so nothing can be put in its place in between. Those in your home folder go to the Trash. Those for everyone are deleted, which needs a password. Folders stay, and it says what it left and why.
 
 **Native licenses.** Our plug-in code is MIT. The installer includes
-the SDK and other third-party notices. The source archive includes the vendored headers and sources. Developer ID builds require a clean checkout. This packaging path rejects legacy builds.
+the SDK and other third-party notices. The source is not in the download: the disk, the download page and `manifest.json` link to the exact commit on GitHub, which has the vendored headers and sources too. Developer ID builds require a clean checkout. This packaging path rejects legacy builds.
 
 **Signing** is ad hoc, which is enough for this Mac only, and nothing is sent anywhere. For other people's Macs, name the certificates and how to reach Apple (`tools/mac-sign.mjs`), and pack:
 

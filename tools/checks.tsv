@@ -362,7 +362,6 @@ node	tests/faces-measured.test.mjs	tests/faces-measured.test.mjs	test.mjs	6.3
 node	tests/factory.test.mjs	tests/factory.test.mjs	test.mjs	4.2
 node	tests/family-proof.mjs	tests/family-proof.mjs	none	-
 node	tests/faults.test.mjs	tests/faults.test.mjs	test.mjs	5.1
-node	tests/feedback-store.test.mjs	tests/feedback-store.test.mjs	test.mjs	0.5
 node	tests/filter-types.test.mjs	tests/filter-types.test.mjs	test.mjs	10.8
 node	tests/find-chords.test.mjs	tests/find-chords.test.mjs	test.mjs	1.1
 node	tests/find-words.test.mjs	tests/find-words.test.mjs	test.mjs	0.0
@@ -701,6 +700,7 @@ node	tests/scores-solid.test.mjs	tests/scores-solid.test.mjs	test.mjs	0.1
 node	tests/scores-store.test.mjs	tests/scores-store.test.mjs	test.mjs	2.8
 node	tests/scores.test.mjs	tests/scores.test.mjs	test.mjs	14.0
 native	section-state	tests/section-state.cpp	none	-
+node	tests/serve-folder.test.mjs	tests/serve-folder.test.mjs	test.mjs	0.3
 node	tests/sextant.test.mjs	tests/sextant.test.mjs	test.mjs	6.5
 node	tests/sfz-commands.test.mjs	tests/sfz-commands.test.mjs	test.mjs	1.5
 node	tests/sfz-editor.test.mjs	tests/sfz-editor.test.mjs	test.mjs	0.1
@@ -1003,7 +1003,7 @@ command	course	tests/commands/course.js	commands	11.8
 command	design	tests/commands/design.js	commands	0.8
 command	disk	tests/commands/disk.js	commands	0.8
 command	drum-steps	tests/commands/drum-steps.js	commands	0.8
-command	feedback	tests/commands/feedback.js	commands	0.8
+command	faults	tests/commands/faults.js	commands	0.8
 command	film	tests/commands/film.js	commands	1.9
 command	film-cut	tests/commands/film-cut.js	commands	1.2
 command	gm	tests/commands/gm.js	commands	0.6

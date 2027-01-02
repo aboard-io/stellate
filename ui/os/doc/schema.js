@@ -347,7 +347,8 @@ function build(M) {
     first: int(0, 127, 0), last: int(0, 127, 127), root: int(0, 127, 60), keyed: bit(0), ref: int(-1, 127, -1), hz: num(0, 20000, 0) });
   // the lock (lock.js) that a pitch is drawn to, on the sheet and in the note editor; and what is drawn on the track's own sheet
   // (chalk.js). The engine is sent neither
-  const beatGrid = obj({ id:str(40,''), name:str(80,''), n:int(1,64,8), turn:int(0,63,0), period:num(.01,2**27,16),
+  const beatGrid = obj({ parts:arr(obj({ voices:int(1,6,1),
+      kit:arr(obj({pad:int(0,127,0),at:num(0,1,0)},{req:['pad','at']}),0,6) },{req:['voices']}),1,1024), id:str(40,''), name:str(80,''), n:int(1,64,8), turn:int(0,63,0), period:num(.01,2**27,16),
     hits:arr(num(0,2**27,0),1,65536), weights:arr(num(0,2,1),1,65536) },{ req:['id','period','hits','weights'] });
   S.lock = obj({ rhythm:nul(beatGrid), to: str(80, 'key'), pull: num(0, 100, 100), grid: num(0.25, 16, 1), time: num(0, 100, 0), name: str(60, ''), steps: arr(num(0, 12800, 0), 0, 128), period: num(1, 12800, 1200), names: arr(str(16, ''), 0, 128),
     up: arr(int(-64, 128, 1), 0, 64), down: arr(int(-64, 128, 1), 0, 64) });

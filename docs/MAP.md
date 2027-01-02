@@ -50,8 +50,6 @@ These all end in `song.load`, most of them through `open` in `ui/daw.js`.
 | --- | --- | --- | --- |
 | What every "open" below ends in | [`daw.js:229`](../ui/daw.js#L229) | map | `song.load`, which takes a name and the entry it is saved in |
 | New song, in the song menu | [`daw-files.js:260`](../ui/daw-files.js#L260) | map | `song.load`. The page's blank song has sounds and chords; the one of `song.init` is another |
-| "Blank" on the start page | [`home.js:164`](../ui/home.js#L164) | map | `song.load`, the same |
-| The example song on the start page | [`home.js:145`](../ui/home.js#L145) | map | `song.load` |
 | Open or drop a song file: PNG, JSON, S88, SPL | [`daw-files.js:38`](../ui/daw-files.js#L38) | map | `song.import`: it reads the file and runs `song.load` |
 | Open or drop a .dawproject | [`daw-files.js:38`](../ui/daw-files.js#L38) | map | `song.import` |
 | Open a link to a song | [`daw-files.js:144`](../ui/daw-files.js#L144) | map | `song.openLink`, which reads what `song.link` makes |
@@ -64,7 +62,10 @@ These all end in `song.load`, most of them through `open` in `ui/daw.js`.
 | Open a song composed in a studio | [`room-host.js:85`](../ui/room-host.js#L85) | map | `song.load` |
 | Console: `genre NAME`, `genre hear` | [`repl-looks.js:380`](../ui/os/app/repl-looks.js#L380) | map | `word.genre`, which runs `song.load` |
 | Make an example in the manual the song | [`doc-cells-plane.js:95`](../ui/doc-cells-plane.js#L95) | map | `song.load` |
-| Open the song that came with a comment | [`surface-feedback.js:57`](../ui/surface-feedback.js#L57) | map | `song.load` |
+| Playground, change the whole band or selected players | [Genre field](../ui/playground-field.js) | `playground.select`, `playground.place`, `playground.blend`, `playground.again` | Choose Everyone to include production |
+| Playground, loop a mix or connect two players | [Sound mixer](../ui/playground.js) | `playground.motion`, `playground.ensemble` | Record the result and open it in Arrange |
+| Genre Studio, write a note on a single pass | [Played bars](../ui/genre-studio-recipe.js) | `design.genre.event` | Restore a bar to hear the generator again |
+| Canvas, sketch a phrase or drum intensity | [Rhythm menu](../ui/lock-pick.js) | `chalk.rhythm`, `chalk.line`, `chalk.draw` | The genre brush pins a generated rhythm to each line |
 | Genre Studio: begin a genre's song | [`genre-studio-map.js:197`](../ui/genre-studio-map.js#L197) | map | `song.load` |
 | Acid and Pulse: the last draft comes back | [`loop-studio.js:135`](../ui/loop-studio.js#L135) | map | `song.load` |
 | Loss: a kept song or a copy of yours comes in | [`loop-studio.js:650`](../ui/loop-studio.js#L650) | map | `song.load` |

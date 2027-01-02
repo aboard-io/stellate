@@ -1,4 +1,4 @@
-// First run and coming back through the bare URL.
+// First run and coming back through the bare URL. The page opens on a song, with nothing before it or over it.
 import assert from 'node:assert/strict';
 import {chromium,site} from './site.mjs';
 const browser=await chromium.launch();
@@ -9,29 +9,22 @@ async function visit(p,url=site) {
   await p.goto(url);
   await p.waitForFunction(()=>window.S88Surface?.whole);
 }
-const start='.s88-start';
 async function returnTo(p) {
   await p.goto('about:blank');
   await visit(p);
-  assert.equal(await p.locator(start).count(),0);
 }
 try {
   const p=await browser.newPage();
   p.on('pageerror', (/** @type {Error} */ e)=>errors.push(e.message));
-  /** @param {string} text */
-  const pick=text=>p.locator(start).getByText(text,{exact:true}).click();
-  const menu=async()=>{
-    await p.locator('.bar .song').click();
-    await p.getByText('Start page',{exact:true}).click();
-    await p.locator(start).waitFor();
-  };
-  const demos=[];
-  p.on('request',r=>{if(r.url().endsWith('/songs/river.json')) demos.push(r.url());});
+  const enter=(/** @type {string} */ id)=>p.evaluate(`S88Surface.page.g.enter(${JSON.stringify(id)})`);
   await visit(p);
-  assert.equal(demos.length,0);
-  assert.equal(await p.locator('.start-choice').count(),25);
-  assert.equal(await p.evaluate(()=>S88.song.name),'NEW SONG');
-  await pick('Make the drop much bigger');
+  assert.equal(await p.evaluate('S88.song.name'),'NEW SONG');
+  assert.equal(await p.locator('dialog[open]').count(),0);
+  assert.ok(await p.locator('.surface .head').count()>3);
+  await p.evaluate(`S88Surface.page.g.browse.ready()`);
+  await enter('tut:drop');
+  await p.locator('.tcard').waitFor();
+  await enter('tut:bigger');
   const tour=k=>p.locator('.tcard [data-k='+k+']').click();
   await tour('tskip');
   await tour('tfirst');
@@ -48,20 +41,18 @@ try {
   await p.getByText('Show me',{exact:true}).click();
   await p.locator('.draw [data-k=rowmenu0]').click();
   await p.getByRole('menuitem',{name:'Fill every beat',exact:true}).click();
+  await p.locator('.tcard [data-k=tgo]').click({timeout:30000});
   await p.getByText('Hold a low A',{exact:true}).waitFor();
   await returnTo(p);
   await p.getByText('Hold a low A',{exact:true}).waitFor();
-  await menu();
-  await pick('Write a minuet');
+  await enter('tut:minuet');
   await tour('tskip');
   await p.locator('.tcard [data-k=tstart]').waitFor();
-  await menu();
-  await pick('Make an acid house groove');
+  await enter('tut:acid');
   await tour('tdismiss');
   await p.locator('.tcard [data-k=tstart]').waitFor();
   await returnTo(p);
-  await menu();
-  await pick('Write a minuet');
+  await enter('tut:minuet');
   await p.locator('.tcard [data-k=tstart]').click();
   // A lesson action must target its own instrument even without opening Notes first.
   const card=p.locator('.tcard');
@@ -87,49 +78,27 @@ try {
   await variant('String quartet, model');
   await card.getByText('Hold a common note',{exact:true}).waitFor();
   await p.locator('.bar [data-k=side]').click();
-  await menu();
-  await pick('Start with a few notes');
+  await enter('room:compose?idea=1');
   await p.locator('.w-idea').waitFor();
   await returnTo(p);
   await p.locator('.w-idea').waitFor();
-  await menu();
-  await pick('Explore a minuet');
-  await p.locator('.r-compose .w-list .on').waitFor();
-  assert.match(await p.locator('.r-compose .w-list .on').first().innerText(),/minuet/i);
+  await p.evaluate(`S88C.exec('page.blank')`);
+  await p.locator('.r-compose').waitFor({state:'detached'});
   await returnTo(p);
-  await p.locator('.r-compose').waitFor();
-  await menu();
-  await pick('Start from scratch');
-  await returnTo(p);
-  assert.equal(await p.evaluate(()=>S88Surface.page.g.U.tab),'notes');
-  await menu();
-  await p.locator(start).getByText(/^Compose in 5\d\d genres$/).click();
-  await p.locator('.r-compose .w-list').waitFor();
-  await menu();
-  await pick('Open a default song');
-  await p.waitForFunction(()=>S88.song.name==='RIVER');
-  assert.ok(demos.length);
-  await returnTo(p);
-  assert.equal(await p.evaluate(()=>S88.song.name),'RIVER');
+  assert.equal(await p.evaluate(`S88Surface.page.g.U.shut`),true,'a new song is seen in Arrange');
   const phone=await browser.newPage({viewport:{width:390,height:844}});
   await visit(phone);
-  assert.equal(await phone.locator(start).evaluate(el=>el.scrollWidth<=el.clientWidth),true);
-  await phone.getByText('Write a minuet',{exact:true}).click();
+  assert.equal(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await phone.evaluate(`S88Surface.page.g.browse.ready().then(()=>S88Surface.page.g.enter('tut:minuet'))`);
   await phone.locator('.tcard [data-k=ttour]').click();
   assert.ok(await phone.locator('.tcard').evaluate(el=>el.scrollWidth<=el.clientWidth && el.getBoundingClientRect().bottom<=innerHeight));
   await phone.locator('.tcard [data-k=tprev]').click();
   await phone.locator('.tcard [data-k=tskip]').click();
   await phone.locator('.tcard [data-k=tshow]').waitFor();
-  await phone.locator('.bar .song').click();
-  await phone.getByText('Start page',{exact:true}).click();
-  await phone.locator('.start-switch').getByText('Compose').click();
-  await phone.getByText('Start a house track',{exact:true}).click();
-  await phone.locator('.r-compose').waitFor();
   const shared=await browser.newPage();
   await visit(shared,site+'#map/at/lib');
-  assert.equal(await shared.locator(start).count(),0);
   await returnTo(shared);
   assert.ok(await shared.evaluate(()=>/:map$/.test(S88Surface.app.shell.effective)));
   assert.deepEqual(errors,[]);
-  console.log('Learn, Compose, lesson resume, editor, phone and map OK');
+  console.log('First visit, lessons, compose, a new song, phone and map OK');
 } finally {await browser.close();}

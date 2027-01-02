@@ -10,7 +10,7 @@ To compare an effect with the original, open **FX** and press an empty place. Ch
 
 ## Adding an effect
 
-Put a second Lab to the right of the first to hear them in order. Put it below the first to hear both at once. Drag an effect to an empty place, or focus its picture and press Alt with an arrow key. Joins stay connected as long as the effects still touch. Undo restores any that came loose. Select the effect and press Delete to remove it.
+Put a second Lab to the right of the first to hear them in order. Put it below the first to hear both at once. Drag an effect to an empty place, or focus its picture and press Alt with an arrow key. Joins stay connected as long as the effects still touch. Undo restores any that came loose. Press the cross on an effect to remove it, or select the effect and press Delete. Press the name at the foot of an effect to choose another preset. Undo brings back what you removed or replaced.
 
 Choose **Other effects** to find a design in SPL, outside hardware or a hosted plug-in. Looplab and hosted plug-ins need a track. A hosted effect needs a connected host to process sound. Outside hardware stores the send, return and measured delay. The browser passes audio through that place unchanged.
 

@@ -401,6 +401,10 @@ void ProcessAdapter::process(Steinberg::Vst::ProcessData &data)
           _vstdata->outputs[i].numChannels == (Steinberg::int32)_output_ports[i].channel_count)
       {
         _output_ports[i].data32 = _vstdata->outputs[i].channelBuffers32;
+        // VST3 leaves the silence flags to the plug-in, both ways. A host may keep
+        // its bus record between blocks, so a flag raised by an earlier block
+        // (silenceOutputBuffers) would mute this output from then on.
+        _vstdata->outputs[i].silenceFlags = 0;
       }
       else
       {

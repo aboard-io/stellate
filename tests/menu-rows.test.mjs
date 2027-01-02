@@ -31,6 +31,8 @@ const SEEN = [
   ['clip', { t: 0, k: 0, from: 0, to: 4, cut: 2, drawn: true, name: 'A' }], ['clip', { t: 0, i: 0, from: 0, to: 4, cut: 2, name: 'A' }], ['clips', { list: [[0, 0], [1, 0]], from: 0, to: 4 }],
   ['rows', { over: [{ id: 'bus0', name: 'A', free: [['bus_level', 'Level'], ['bus_pan', 'Pan']] }, { id: 'master', name: 'Mix', free: [['master', 'Level'], ['x', 'X']] }], snaps: [[1, 'snap-bar'], [0, 'snap-off']], snap: 1 }], ['snap', { snaps: [[1, 'snap-bar'], [0, 'snap-off']], snap: 1 }],
   ['control', { place: 'tracks.0.patch.cut', route: mod, typed: true, back: true, lay: true, line: { on: false }, cc: 3 }], ['control', { place: 'x', cc: -1, typed: true, back: true }],
+  ['ensemble', { id: 'mode', picks: [{ value: 'off', label: 'Off' }, { value: 'auto', label: 'Auto' }], now: 'auto' }],
+  ['effect.sounds', { where: { t: 0, slot: 0 }, type: 'DELAYLAB', sounds: [{ name: 'Echo', p: [], on: true }, { name: 'Hall', p: [], on: false }] }],
 ];
 M.song.tracks.forEach((_, t) => SEEN.push(['track', { t, rooms: [page('room:face'), page('room:model')] }]));
 assert.deepEqual(N.names().filter(n => !SEEN.some(([name]) => name === n)), [], 'a menu that is not looked at here');

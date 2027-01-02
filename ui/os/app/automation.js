@@ -92,9 +92,10 @@ function cleanPoints(pts) {
 }
 
 /** Get all song automation lanes safely @returns {AutoLane[]} */
-function lanes() {
-  const s = /** @type {any} */ (M.song);
-  return s && Array.isArray(s.automation) ? s.automation : [];
+function lanes(song=M.song) {
+  /** @type {unknown} */
+  const list=song?.automation;
+  return Array.isArray(list) ? list : [];
 }
 
 // Resolve typed names once, including lanes created by the recorder or a room.
@@ -318,8 +319,8 @@ C.defs('arrange', [
       return Object.assign(l, { points: cleanPoints(pts) });
     }, list); } },
   { id: 'auto.points', args: { id: 'str', points: 'list' }, label: 'DRAW THE CURVE', icon: 'pencil', tip: 'Every point of this automation curve at once, each a bar and a value from 0 to 1',
-    when: (c, a) => lanes().some(l => l.id === a.id) && a.points.length > 0 && a.points.length <= 256, whyNot: (c, a) => lanes().some(l => l.id === a.id) ? 'A curve has 1 to 256 points' : 'No such automation lane', gen: () => null,
-    run: (c, a) => editLane(String(a.id), l => Object.assign(l, { points: cleanPoints(a.points) })) },
+    when: (c, a) => lanes(c.s).some(l => l.id === a.id) && a.points.length > 0 && a.points.length <= 256, whyNot: (c, a) => lanes(c.s).some(l => l.id === a.id) ? 'A curve has 1 to 256 points' : 'No such automation lane', gen: () => null,
+    run: (c, a) => editLane(String(a.id), l => Object.assign(l, { points: cleanPoints(a.points) }), lanes(c.s)) },
   { id: 'auto.pointRemove', args: { id: 'str', index: 'int' }, label: 'DELETE POINT', icon: 'trash', tip: 'Delete a breakpoint from this automation curve',
     when: (c, a) => { const l = lanes().find(q => q.id === a.id); return !!l && l.points.length > 1; }, whyNot: () => 'Cannot delete last point', gen: () => null,
     run: (c, a) => editLane(String(a.id), l => {

@@ -152,19 +152,81 @@ Run `node tools/rehearse.mjs genre-navigation` to try five edits in memory, chec
 
 ### Playground
 
-Open **Studios → Playground** or choose **Playground** in Genre Studio. Select a musician and search for a genre, tradition or scale. You can also drag the musician onto a dot. **By role**, **Tonality** and **Traditions** redraw the same catalogue around different musical relationships. Changing the view leaves the song alone.
+Open **Studios → Playground** or choose **Playground** in Genre Studio. Search for a genre, tradition or scale. Your first pick changes the whole band, including Production. Click one player to change just that part. Shift-click to add or remove players, or use **Select several** on a touchscreen. **Everyone** clears the selection. **Random instruments** changes the selected sounds while keeping their notes and the current mix. You can also drag the musician onto a dot. **By role**, **Tonality** and **Traditions** redraw the same catalogue around different musical relationships. Changing the view leaves the song alone.
 
 Drag a musician between dots to hear a blend of its two nearest genres. To compare any two genres, choose the first one, select **Blend with…** and pick the second. Start at **50/50**, then drag the marker along the line or adjust the percentage. Pull off the line to explore other pairs. Each sweep takes one **Undo move**. The beat continues while the next bar picks up the latest position.
 
-Shared hits interpolate timing, strength and length. Attacks unique to each side fade in or out. The player chooses whole pitches and chord voicings from each side and keeps a single instrument and tuning from the stronger side. Drums blend tempo and swing, and Production blends the effects sends. The recorded song keeps its opening swing setting.
+Shared hits interpolate timing, strength and length. Attacks unique to each side fade in or out. The player chooses whole pitches and chord voicings from each side and keeps a single instrument and tuning from the stronger side. Drums blend tempo and swing. Production blends sends, tape, glue and the mono bass cutoff. While recording, the opening tonic and swing subdivision stay fixed. Swing amount, channel effects, levels, sends and master processing follow each move on the next bar.
 
-Try **Drums** and **Bass** on “drum and bass”, **Melody** on “Arabic pop” → **Shaabi**, and **Voice** on **Beirut Tarab**. **Link** or **Lasso** moves several players together. **Pin** holds one in place even when you choose **Move everyone**. **Double** adds a second player you can move independently. **Draw path** visits one stop per bar.
+Playground uses the producer’s Smart Mix role targets to balance the players as you move. A blend interpolates those targets in decibels. Vinyl styles bring out delay and reverb behind the melodic parts while leaving the rhythm section’s sends alone. Record stores the actual fader and send values, so playback never runs a fresh mix. The master filter and stylus share slots across the take. Song automation switches their wet levels and settings, including wear, at the recorded downbeats. These lanes remain editable in Arrange. The recording is an editable performance. Free-running effects and instrument noise can vary on replay.
 
-The [genre field](../ui/os/app/playground.js) takes up to eight sounding bars per part from Stellate’s composer. The drummer sets the tempo. The melody supplies the mode and tuning. Other pitched parts adapt to it. Voice uses a soprano on “ah” and borrows a melodic contour when there is no sung line. Production supplies sends and effects. All players share a 4/4 grid, so a source in another meter is stretched to fit.
+For a whole-band blend the later genre has more say over production. Its relative weight grows by one per twenty years, up to five times the older genre’s weight. A 50/50 blend of Minuet and Lo-Fi puts 83% of the desk on Lo-Fi in either direction. The player percentages stay at 50%. To override that choice, move Production directly, then pin it. In the Production view, search for `vinyl` to find genres that call for a record surface. These use one stylus on the complete mix, including reverb and delay. The map exposes the year, processors, tape and glue on the Production placement.
 
-Choose **Record**, make changes and choose **Finish**. Moves within a bar resolve together at the next bar. **Hear recording** follows the players through the take. **Open in Arrange** turns it into editable patterns and sections in one undoable step. The take stays in memory until you leave the field or record again. The limit is 64 bars, subject to the song’s track, sound and bus limits. **Sound mixer** opens the earlier gesture instrument for playing notes, level and pan.
+Try **Drums** and **Bass** on “drum and bass”, **Melody** on “Arabic pop” → **Shaabi**, and **Voice** on **Beirut Tarab**. **Lasso** selects the players inside the loop. **Pin** holds a player in place even when you choose **Everyone**. **Double** adds a second player you can move independently. **Draw path** visits one stop per bar.
+
+The [genre field](../ui/os/app/playground.js) takes complete phrases from Stellate’s composer. The drummer sets the tempo. The melody supplies the mode and tuning. Other pitched parts adapt to it. Voice uses a soprano on “ah” and borrows a melodic contour when there is no sung line. Production supplies sends and effects. Players share a tempo and retain their own bar lengths.
+
+Choose **Record**, make changes and choose **Finish**. Moves within a bar resolve together at the next bar. **Hear recording** follows the players through the take. **Open in Arrange** turns it into editable patterns and sections in one undoable step. The take stays in memory until you leave the field or record again. The ordinary loop recording limit is 64 bars, subject to the song’s track, sound and bus limits.
+
+**Sound mixer** sits beside the genre map. Draw from an instrument to set its path. Left and right pan the sound, up makes it louder. Each dot marks one transport measure, including the last leg back to the start. Release to cue the loop. Each instrument can have its own length. The arrow keys draw a short out-and-back loop. **Clear loop** restores the producer’s balance. Recording keeps the phase of each loop as editable pan and level automation.
+
+Choose **Connect**, then the leader and the player who should listen. You can also drop one player on another. The answering player can make room, follow the melody or fill rhythmic gaps. The mixer names the relationship. Open **Ensemble** to change it or adjust its strength. **Disconnect** restores their independent parts.
+
+The map exposes the selection as `selection` and applies it through `pick`, `blend-picked` and `again`. Send `motion-1` a `points` array of 2–16 normalized positions, for example `[{"x":-0.5,"y":0},{"x":0.5,"y":-0.3}]`, or `[]` to clear. The `ensemble` placement accepts the leader and partner indices with `mode` set to `auto` or a particular musical relationship. The earlier six-sound instrument remains available to scripts through `playground.open mixer=true`.
 
 Run `node tools/rehearse.mjs playground` for both instruments. To save the 32-bar rehearsal as `build/Across-the-Field.s88`, run `node tools/compose/rehearse-field.mjs --song`.
+
+### Rehearsing a genre duet
+
+Start with a groove, then put the other genre on Melody and Harmony. Listen to the lead on its own for a bar. Bring in the bass, then the drums. When the tune returns, try blending the melody 49% toward the rhythm genre for two bars, then undo it. This keeps the same lead instrument and tonic while changing its attacks. If the line loses its shape, use the denser version as a fill.
+
+**Call and response** is on by default for genre mixes. Follow the highlight between musicians, or switch it off to compare the layered parts. A single genre and the Sample and Translate modes keep their own phrasing. Record captures switches on bar boundaries. Keep writes the actual notes to editable patterns.
+
+The conductor reads the same seeded genre recipe as the band. It keeps three kinds of time separate.
+
+- The **meter** gives each source bar its subdivisions and beat groups. A 7/8 bar grouped 2+2+3 has different places to land from a bar grouped 3+2+2. Each player keeps that bar length against a common tempo. Put Bulgarian on Drums and Minuet on Melody. A bar of drums takes 14 transport steps, the violin takes 12. Their downbeats coincide every 84 steps, after six drum bars and seven violin bars. With eight native bars of material each, both parts return to the beginning after 672 steps (42 transport bars). Select a player to see their meter.
+- The **rhythm** can be a named cycle from the theory shelf, a player's independent loop or a succession of written drum bars. The shelf length and the number of drum bars can disagree. Keep both. For example, the Lancaran in the library takes 32 source steps across two generated bars, while the drummer has four bars of variations.
+- The **phrase** can be an explicit call and answer, as in Highlife's four bars plus two. A written answer gets whole bars when another upper voice is available. Otherwise the conductor considers a player's loop, a multi-bar metered cycle, paired phrases, recurring attacks or a repeating ending and finally a changing chord sequence. Rhythm and harmony are evidence for a possible phrase, not proof. For free time or no reliable period it only looks for a breath in the notes.
+
+Read `place-i.meta.timing` for a player's source meter, native group starts, shelf identifier, cycle length in source steps, bars to realign, written drum bars, phrase basis and length, optional call and answer lengths, and tempo stretch. `bars: 0` means no regular phrase was inferred. Both sides of a blend run on their own clocks. The dominant source supplies the displayed meter and the lead sets the windows for call and response. The kit plays through the exchanges. In transport steps, `barSteps` and `cycleSteps` give the played lengths of the bar and source excerpt or loop, and `barStep` and `cycleStep` give their zero-based playheads. A player can have a repeating loop without having a regular phrase.
+
+On the map, `playground.dialogue` toggles the switch or accepts `on`. Read `dialogue.meta.turns` for the live score. Its `meta.width` is the duration of each turn in transport steps, and `meta.bars` is the preview length in 16-step transport bars. Each entry has a phrase `basis`, `bars` and zero-based `position`. The `pulse`, `lead` and `answer` fields are musician indices, including copies, or -1 if absent. `step` is the first reply attack and `echo` lists the attacks that took the call's rhythm. A whole-bar answer can start on step zero. `meta.current` and `meta.step` locate the playhead, including the starting phase of a recording.
+
+Playground looks for a common return of phrase and groove. With different meters or independent loops it also includes each source excerpt. The live score spans at least eight transport bars. If the return would fall beyond the 256-bar preview, Playground plays the first 256 bars without forcing an earlier restart. It packs the score into editable patterns of up to 256 steps each. Recording and changes still use transport bar boundaries, and a recording can start partway through any of the players' cycles. A sparse drum intro gives way to an established groove on the drummer's own pattern boundary. Sample mode retains its separate four-bar audio print.
+
+Run `node tools/rehearse.mjs duets` to try five arrangements, or `node tools/compose/rehearse-duets.mjs --songs` to write the editable takes under `build/duets/`. Check the original backing with the switch off, the handoffs, uneven meters, free phrasing, a switch between different cycles during recording, playback, Keep and Undo.
+
+### Playing an ensemble
+
+Open **Ensemble** in Playground. Try **Listen and adapt** with the lead and respondent on Auto. The conductor considers the players' written practices, how often their attacks coincide and how busy each line is. It leaves existing call-and-response handoffs alone. The relationship switch starts on **Original parts**. **Call and response** remains a separate switch.
+
+Drag one musician's card onto another to choose a pair, or use **Lead** and **Respond**. Listen to the same passage with **Fill the gaps**, **Follow behind**, then **Move in contrary motion**. Strength controls how far the respondent moves. Rhythm modes can involve the kit. Pitch modes need two sounding pitched players. A muted part, a rest, a line already doing what you asked or zero strength can leave a turn unchanged.
+
+| Control | What to listen for |
+| --- | --- |
+| Vary the same tune | One melodic contour in two registers with different attacks |
+| Hold a pedal note | The respondent sustains its lowest opening note while the other player moves |
+| Trade the foreground | The players alternate emphasis without cutting out the groove |
+| Come together or Drift apart | Attacks move toward or away from each other across the inferred phrase |
+| Make space | The respondent yields during the lead's notes |
+| Find shared pitches | Bass and harmony use degrees shared with the melody, comparing each tuning relative to its tonic within 22 cents. The melody keeps its own tuning. |
+| Change paths on shared downbeats | After the first move, a drawn path waits for bar starts shared by the sounding meters and the song transport. Direct changes still play on the next transport bar. |
+
+The rings on the cards show source cycles and illuminate at native downbeats. The moving line on the map connects players in an exchange. The readout identifies the section stage and the source bar of a recalled motif.
+
+**Develop over three minutes** uses the written performances, including rests, and fits the lead genre's section proportions to approximately three minutes at the groove's tempo. It keeps whole phrases where possible. The conductor remembers up to six opening attacks for each section name. A return can transfer the original contour and accents to another musician. A contrasting section can invert it. A new lineup recompiles this history deterministically. It cannot remember an improvisation from a previous session.
+
+Use **Make a take** to hear the developed score from the beginning immediately. It replaces the current Playground take. **Open in Arrange** prints that take as editable patterns. Or turn on development before **Record** for a longer live capture. Its capacity is the greater of 64 transport bars and the current developed score length. Live edits, including changes of relationship, are stored at the next downbeat. The song format allows 64 scenes, with up to 16 transport bars in each pattern. An edit can be refused if too many separate cues, instruments or effects would be needed.
+
+#### Reading the evidence
+
+**Inside the score** compares note events for the current lineup. An original attack is a matching player, position and written pitch or pad before relationship and form edits, after call and response. The percentage is the intersection divided by the union. Shared attacks, simultaneous register separation, neighbouring pitch classes, repeated patterns, phrase differences and rests are separate observations. The balance estimate uses velocity squared times duration. None of these measurements hears effects, tuning deviations or perceived loudness. There is no universal target.
+
+Use the `ensemble` placement for `playground.ensemble`. Its fields expose the relationship IDs, strength, both players (−1 chooses automatically), and `form`, `shared` and `meet` switches. Its metadata includes the scheduled length, common downbeat period and `quality`, including practice-specific comparisons. On `dialogue.meta.turns`, read `link` for the selected relationship and `memory` for the stage, recalled source window and recipient. A recall of −1 means no callback. The `capture` placement runs `playground.capture`.
+
+- `node tools/rehearse.mjs ensemble` checks five long journeys, undo, replay, shared pitches, overlapping meters and the editable relationships.
+- `node tools/compose/rehearse-ensemble.mjs --songs` saves the five editable scores under `build/ensemble/`.
+- `node tools/compose/rehearse-ensemble-sweep.mjs` writes `build/ensemble/score-evidence.json` for one deterministic 50/50 pairing per genre. Use the extremes to choose combinations to audition.
 
 ### Studying a compiled score
 

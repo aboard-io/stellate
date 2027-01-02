@@ -199,7 +199,7 @@ window.S88Rooms.made.compose = async (el, g, id) => {
         g.U.k = g.U.t = 0;
         g.U.tab = 'notes';
         g.U.shut = false;
-        g.leave();
+        g.paint();
       }
     } catch (error) {
       if (!gone && request === opening) say(msg('compose-world-error'));

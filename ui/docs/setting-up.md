@@ -24,13 +24,13 @@ You do not need an account. Nothing has to be installed before you start.
 To open STELLATE for the first time:
 
 1. Open [stellate.app/daw](https://stellate.app/daw/) in the browser.
-   Choose **Learn** for step-by-step lessons or **Compose** to start from an idea, a genre or an empty song.
-2. To hear the finished example River, choose **Open a default song**.
+   It opens on an empty song. The Stellate button at the left of the bar opens the menu and the Library.
+2. To hear the finished example River, open the Library, choose **Songs**, then **Demo songs**, and open *River*.
 3. Click **Play** in the bar at the top.
    The song plays. It starts with a voice that speaks, and the instruments come in under it.
 4. Click the same button to stop.
 
-The next time you visit in this browser, the page opens where you left off. To return, choose **New > Start page** in the song menu. Open it with the song name or the menu button at the left on a phone.
+The next time you visit in this browser, the page opens where you left off. For an empty song, click the Stellate button at the left of the bar and choose **New > New song**.
 
 Samples and wave cubes load after the sound engine. A track may stay silent until its sounds arrive.
 
@@ -74,7 +74,7 @@ One song is open at a time. When you open another, it takes the place of the fir
 
 To save the open song:
 
-1. Click the name of the song at the left of the bar.
+1. Click the Stellate button at the left of the bar.
 2. Choose **Save** to have it in the browser.
 3. Choose **Share > Save as disk** in the same menu to save it as a file.
    The browser downloads a picture of a floppy disk. The whole song is in it.

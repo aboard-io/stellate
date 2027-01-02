@@ -78,7 +78,7 @@ add('song', at => {
     at.small && !at.lent && { run: 'edit.redo', label: 'app-redo', pair: 2 },
     { label: 'visual-new', rows: [
       { run: 'page.blank', label: 'song-menu-new-song' }, { run: 'page.piece', label: 'song-menu-new-piece' }, ROOM('room:compose', 'song-menu-write-new-song'), '-',
-      ROOM('lab:playground', 'pg-title'), ROOM('lab:genre-studio', 'gs-title'), '-', { run: 'page.start', label: 'song-menu-learn-compose' }] },
+      ROOM('lab:playground', 'pg-title'), ROOM('lab:genre-studio', 'gs-title')] },
     { label: 'app-open', rows: [
       { run: 'page.songs', label: 'song-menu-open' }, { run: 'page.file', label: 'song-menu-open-file' }, window.S88KeptSong?.hasOriginals && { run: 'page.original', label: 'files-save-original' },
       window.S88KeptSong && { label: 'song-menu-earlier', choice: true, rows: versions }] },
@@ -149,6 +149,11 @@ add('key', () => {
     { part: 'tuning', label: 'tuning-from' },
   ];
 });
+
+// ======================================================================= one value of several. ensemble, a setting of the Playground's: at: id its name, picks and now.
+// effect.sounds, what an effect can be set to: at: where the effect is, type, and sounds: each its name, its settings p and whether it is the one now
+add('ensemble', at => (at.picks || []).map(x => ({ run: 'playground.ensemble', args: { [at.id || 'mode']: x.value }, name: x.label, k: 'ensemble.' + x.value, on: x.value === at.now })));
+add('effect.sounds', at => (at.sounds || []).map((x, i) => ({ run: 'insert.lab', args: { ...at.where, type: at.type, p: x.p }, name: x.name, k: 'sound.' + i, on: x.on })));
 
 // ======================================================================= a chord. at: p its sequence, i its place, k the part; editor, whether it can be opened; beat, where it was pressed
 const LEAST = window.S88Chords.LEAST;

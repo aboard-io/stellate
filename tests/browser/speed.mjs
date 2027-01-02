@@ -219,7 +219,7 @@ async function shape(name) {
   await watch('open the notes', () => visit('t4.notes'), { before: shut, rest: 600 });
   await watch('press another track', () => press('.arr .head[data-t="3"] .name'), { before: async () => { if (phone) return shut(); await visit('t2.sound'); await wait(300); }, rest: 500 });
   await watch('press mute', () => press('.arr .head[data-t="1"] .m'), { before: shut, rest: 500, changes: true });
-  await watch('open a menu', () => press('header.bar [data-k=song], header.bar [data-k="bar-master"], header.bar [data-k=master]'), { before: shut, rest: 500, after: () => page.evaluate(() => { S88Plain.closeMenu(); }) });
+  await watch('open a menu', () => press('header.bar [data-k="bar-master"], header.bar [data-k=master]'), { before: shut, rest: 500, after: () => page.evaluate(() => { S88Plain.closeMenu(); }) });
   await watch('one Undo', () => page.evaluate(() => { S88C.exec('edit.undo'); }), { before: () => page.evaluate(() => { S88C.exec('track.mute', { t: 3 }); }), rest: 500 });
   await watch('open a room', () => page.evaluate(() => S88Surface.page.enter('room:harmony')), { before: shut, rest: 900, after: () => page.evaluate(() => S88Surface.page.leave()) });
   await watch('to the map', () => shell('map'), { rest: 1200, before: shut });

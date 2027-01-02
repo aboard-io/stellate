@@ -184,7 +184,7 @@ const desk = async () => {
   }
 
   // ---- the head of a track opens its instrument, and the mixer is a tab
-  await p.locator('.head[data-t="3"] .tile').dblclick();
+  await p.locator('.head[data-t="3"] .tile').click();
   await tabIs(p, 'devices');
   assert.equal(await U(p, 't'), 3);
   await k(p, 'dock.mixer').click();
@@ -290,12 +290,12 @@ const desk = async () => {
     await tabIs(p, place === 'mix' ? '' : 'mixer');
     if (place !== 'mix') { await p.keyboard.press('x'); await tabIs(p, ''); }
   }
-  const sideOn = () => p.evaluate(() => document.querySelector('[data-k=side]')?.getAttribute('aria-pressed'));
+  const sideOn = () => p.evaluate(() => document.querySelector('[data-k=side]')?.getAttribute('aria-expanded'));
   const side = await sideOn();
   await p.keyboard.press('b');
-  await p.waitForFunction(was => document.querySelector('[data-k=side]')?.getAttribute('aria-pressed') !== was, side);
+  await p.waitForFunction(was => document.querySelector('[data-k=side]')?.getAttribute('aria-expanded') !== was, side);
   await p.keyboard.press('b');
-  await p.waitForFunction(was => document.querySelector('[data-k=side]')?.getAttribute('aria-pressed') === was, side);
+  await p.waitForFunction(was => document.querySelector('[data-k=side]')?.getAttribute('aria-expanded') === was, side);
   await p.evaluate(() => S88Surface.page.g.goBar(3));
   await p.keyboard.press('Enter');
   await p.waitForFunction(() => S88Surface.page.g.where() < 0.1);
@@ -451,7 +451,7 @@ const second = async () => {
 
   // the devices of the singer, in the order that the sound goes
   await arrange(q);
-  await k(q, 'tr3').dblclick();
+  await k(q, 'tr3').click();
   await tabIs(q, 'devices');
   await q.locator('.dv [data-card]').first().waitFor();
   const cards = await q.evaluate(() => [...document.querySelectorAll('.dv [data-card]')].map(e => e.dataset.card.replace(/\d.*$/, '')));
@@ -709,8 +709,10 @@ const phone = async () => {
   // a long name of a song is whole, and a chord is as high as a finger
   const own = await f.evaluate(() => S88.song.name);
   await f.evaluate(() => { S88C.exec('song.name', { value: 'QUARTERLY RESULTS' }); });
-  await f.waitForFunction(() => /Quarterly results/.test(document.querySelector('.rowtop .song')?.textContent));
-  assert.equal(await f.evaluate(() => { const e = document.querySelector('.rowtop .song span'); return e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1; }), false);
+  await k(f, 'side').click();
+  await f.waitForFunction(() => /Quarterly results/.test(document.querySelector('.finder .of-song')?.textContent));
+  assert.equal(await f.evaluate(() => { const e = document.querySelector('.finder .of-song > button'); return e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1; }), false);
+  await k(f, 'side').click();
   assert.ok((await f.evaluate(() => document.querySelector('.chd').closest('.xrow').offsetHeight)) >= 44);
   await f.evaluate(() => S88C.exec('edit.undo'));
   assert.equal(await f.evaluate(() => S88.song.name), own);

@@ -37,6 +37,16 @@
 const S88 = /** @type {Partial<S88Model>} */ (root.S88 = root.S88 || /** @type {S88Model} */ ({}));
 const B = S88.band = S88.band || /** @type {BandApi} */ ({});
 
+// A period instrument can be recorded centuries later. Weight only the desk
+// toward the later date. Cap the odds at 5:1 so both endpoints remain reachable.
+B.productionShare = (from, to, amount) => {
+  if (!from || !to || from === to || !amount || amount === 100) return amount;
+  const odds = 1 + Math.min(4, Math.abs(to - from) / 20);
+  const newer = to > from ? amount : 100 - amount;
+  const share = Math.round(100 * newer * odds / (100 - newer + newer * odds));
+  return to > from ? share : 100 - share;
+};
+
 // ======================================================================= music
 /** @type {BandTable<BandModeName, number[]>} */
 const MODES = {
@@ -4071,6 +4081,32 @@ const handed88 = (g, K, form, H, o) => {
     fine: K.BT === 4 && g.feel?.div === 8 && g.feel.swing > 52 ? 2 : 1, scale: (/** @type {BandSection} */ s) => s.gx.subj, drums: !o.m, kit: !o.m && B.drumSet(g), always: g.always, never: g.never, ...o };
 };
 
+// The groove is cut once, after the returns. Putting the same surface on
+// each track would multiply the noise and leave the reverbs unprocessed.
+/** @type {MicroProg | null} */
+let vinyl = null;
+B.finishProduction = (song, g, strength = 100, dials = g.dials || {}) => {
+  const disc = g.motion?.find(x => x.part === 'vinyl');
+  if (!disc || !strength || !vinyl || song.mix?.inserts?.length || song.mix?.joins?.length) return;
+  const program = vinyl, programs = song.micro || [];
+  let prog = programs.findIndex(x => x.name === program.name && JSON.stringify(x) === JSON.stringify(program));
+  if (prog < 0) {
+    if (programs.length >= 64) return;
+    prog = programs.length;
+    song.micro = [...programs, clone(vinyl)];
+  }
+  // The genre dial already drives tape and bit depth on the band. Keep
+  // those tonal changes separate from the stylus noise. Scratch (>50)
+  // remains available by hand on the insert.
+  const age = clamp(Math.round((dials.wear ?? disc.high) * strength / 100), 0, 100);
+  const surface = Math.round(.16 * age);
+  const shade = clamp(50 - (dials.bright ?? 50), 0, 50);
+  const filter = setting('FILTERLAB', {0: 84 - shade * .45, 1: 8, 2: 4, 3: 50, 9: 2, 16: 0}, Math.round(.72 * age));
+  // Keep the needle wet. Parallel dry signal combs against the moving stylus.
+  const groove = {type: 'USER', prog, p: [0, surface, Math.round(.04 * age), 0], mix: 100, on: 1, mode: 0};
+  song.mix = {...song.mix, inserts: [{...filter, mode: 0}, groove]};
+};
+
 B.build = (song, o) => {
   o = o || {};
   const found = B.genre(o.genre);
@@ -4347,7 +4383,7 @@ B.build = (song, o) => {
   keepBand(out, K, form, H, Object.assign({ genre: g.name, themes: gx.texts, members, seed, ...(o.takes && Object.keys(o.takes).length ? { takes: clone(o.takes) } : {}), words: res.words, lift }, ch ? { text: ch.text } : {}));
   if (K.free) out.band.free = 1;
   { const c = B.castOf(g); if (c && c.voice) out.band.cast = { voice: c.voice.style, sing: c.voice.sing }; } // (the singer's style and its targets: section 27)
-  out.band.units = units.secs.map(u => ({ start: u.start, bars: u.bars, si: u.si }));
+  out.band.units = units.secs.map(u => ({ start: u.start, bars: u.bars, si: u.si, ...u.gi!=null&&{gi:u.gi} }));
   out.band.style = gx.style;
   out.band.palette = palette;
   if (added.length) out.band.added = added;
@@ -4399,9 +4435,34 @@ B.build = (song, o) => {
   const curve = turning.time(dialled(res.bars, reach(g)), dials, out.bpm, B.pulse(g.meter).transport);
   if (curve) out.tempo = curve;
   turning.sound(out, dials, { members, warm, steps });
+  B.finishProduction(out, g, 100, dials);
   pianoHands(out, g, K, units);
   B.fitBudget(out);
   buses88().buildReturns(out);
+  // A worn record needs audible repeats behind the harmonic parts.
+  // Work on the actual returns after the style has reordered the buses.
+  if (!g.own && g.motion?.some(x => x.part === 'vinyl')) {
+    const Q = buses88();
+    (out.buses || []).forEach((bus, k) => {
+      const kind = Q.kindOf(bus);
+      if (kind !== 'echo' && kind !== 'space') return;
+      if (kind === 'echo') bus.level = Math.max(bus.level ?? 0, 70);
+      members.forEach((t, m) => {
+        const sends = out.tracks[t]?.sends;
+        if (!sends || m < 2) return;
+        const floor = kind === 'echo' ? (m === 2 ? 28 : 39) : 23;
+        sends[k] = Math.max(sends[k] || 0, floor);
+      });
+    });
+  }
+  if (g.transform?.steps?.length) {
+    const intel=root.S88GenreIntel||(typeof require==='function'&&require('./genre-intel.js'));
+    const tiles=root.S88Transforms||(typeof require==='function'&&require('./os/music/transforms.js'));
+    intel?.transform(out,g,tiles);
+  }
+  writeScore(out,g);
+  if (S88.performGenre && (g.actions?.length || units.secs.some(u=>u.own?.transition||u.role==='DROP'||u.role==='BUILD')))
+    Object.assign(out,S88.performGenre({...out,name:out.name??g.name,buses:out.buses??[],mix:out.mix??{},progs:out.progs??[]},g,units.secs));
   if (typeof B.smartMix === 'function') B.smartMix(out); // (SMART MIX, when the engine has it: the levels refined by measure)
   return out;
 };
@@ -4469,7 +4530,7 @@ function barsOfTrack(song, K, t, whole = false) {
   });
   return out;
 }
-B.flatten = (song, t) => barsOfTrack(song, songCtx((song.band && song.band.meter) || '44', song.key), t);
+B.flatten = (song, t, whole = false) => barsOfTrack(song, songCtx((song.band && song.band.meter) || '44', song.key), t, whole);
 // The effects spaceSong took away for one shared space, and each track's sends to them, put back on buses of their own. In place.
 /** @param {BandBuiltSong} out */
 function restoreSpace(out) {
@@ -5020,7 +5081,14 @@ B.moreLike = (song0, o) => {
   const tScale = B.scaleOfGenre(tg.name) || 'MINOR', sScale = song.scale || 'MINOR', minorish = /** @param {string} s */ s => /MINOR|DORIAN|PHRYGIAN|HARMONIC|BLUES|PELOG/.test(s);
   if ((a >= 0.5 || (h01(seed, 22) < a && minorish(tScale) === minorish(sScale)))) B.modeShift(song, tScale);
   info.scale = song.scale;
-  song.mix = Object.assign({}, song.mix || {}, a >= 0.5 ? clone(T.R.mix || {}) : {});
+  if (a >= 0.5) {
+    // A USER program number is local to its song. Bind it in the destination.
+    /** @type {SongMix} */
+    const master = { ...T.R.mix };
+    delete master.inserts; delete master.joins;
+    Object.assign(song.mix || (song.mix = {}), master);
+    B.finishProduction(song, T.g);
+  }
   song.band = Object.assign({}, song.band || {}, { moreLike: info });
   if (!song.band.genre) song.band.genre = src.name;
   // (MORE LIKE again and again can stretch a note past what a song holds, 256 steps: the kernel refused the song)
@@ -5661,6 +5729,106 @@ function wordsOfBuild(out, g, gx, units, o) {
   out.band.sung = { track: t, bank: o && o.lyric ? 'COMPOSE' : bank.key, lang: bank.lang, notes: n, rap: !!gx.rap };
 }
 
+// Read the actual scene assignments, including rests and SUB variations.
+// An address is a source section, repeat, player and musical bar. Scene,
+// pattern and track numbers can all change when the band is recast.
+B.scoreBars = (song, meter) => {
+  /** @type {BandRecord | null | undefined} */
+  const band=song.band;
+  const steps=B.pulse(meter).steps;
+  /** @type {GenreBar[]} */
+  const cells=[];
+  if (!band?.units || !band.form) return cells;
+  const scenes=new Map(song.scenes.map(s=>[s.id,s]));
+  /** @type {Map<Pattern,number>} */
+  const passes=new Map();
+  const seats=song.tracks.map((_,t)=>{
+    const member=band.members?.indexOf(t)??-1;
+    return ['drums','bass','chords','lead'][member] || band.added?.find(q=>q.track===t)?.seat || '@'+t;
+  });
+  band.units.forEach((u,k)=>{
+    const form=band.form?.[u.si], scene=scenes.get(song.sections[k]?.scene??'');
+    if(!form||!scene)return;
+    const source=u.gi??-1;
+    const repeat=source<0?0:new Set(band.units?.slice(0,k).filter(v=>v.gi===source&&v.si!==u.si).map(v=>v.si)).size;
+    song.tracks.forEach((tr,t)=>{
+      const pi=scene.pats[t]??-1,pat=tr.patterns[pi],seat=seats[t]??'@'+t;
+      const rows=Array.from({length:u.bars},(_,local)=>{
+        /** @type {GenreBar} */
+        const cell={source,section:u.si,repeat,seat,bar:u.start-form.start+local,absolute:u.start+local,
+          k,t,pi,steps,notes:[]};
+        cells.push(cell);
+        return cell;
+      });
+      if(!pat?.len)return;
+      const before=passes.get(pat)||0,loops=Math.ceil(u.bars*steps/pat.len);
+      // Imported patterns may omit duration and velocity. The performer
+      // expects the same defaults as generated notes.
+      /** @param {Note} n */
+      const fill=n=>({...n,l:n.l??1,v:n.v??90});
+      /** @type {BandPattern} */
+      const played={...pat,notes:pat.notes.map(fill),subs:(pat.subs||[]).map(({life,vars,...sub})=>({
+        ...sub,...life&&{life},vars:vars.map(v=>({...v,notes:v.notes.map(fill)}))
+      }))};
+      for(let pass=0;pass<loops;pass++){
+        const notes=B.notesAtPass(played,pass,{song,tr,drum:tr.mode===3,before});
+        for(const note of notes){
+          const s=pass*pat.len+note.s;
+          rows[Math.floor(s/steps)]?.notes.push({...note,s:s%steps});
+        }
+      }
+      passes.set(pat,before+loops);
+    });
+  });
+  return cells;
+};
+
+// Keep the compact generated patterns unless a command writes a bar.
+// Realize only that unit, forking a shared scene or pattern on first write.
+/** @param {BandBuiltSong} song @param {BandGenre} genre */
+function writeScore(song,genre){
+  if(!genre.writtenBars?.length&&!genre.sections?.some(q=>q.writtenBars?.length))return;
+  /** @type {Map<string,GenreBar[]>} */
+  const groups=new Map();
+  for(const cell of B.scoreBars(song,genre.meter)){
+    const id=cell.k+'/'+cell.t;
+    const rows=groups.get(id)||[];
+    rows.push(cell);groups.set(id,rows);
+  }
+  for(const rows of groups.values()){
+    const first=rows[0];if(!first)continue;
+    const {k,t,pi,source,section,seat,repeat,steps}=first,tr=song.tracks[t];
+    const owner=genre.sections?.[source];
+    if(owner?.with && !owner.with.includes(seat))continue;
+    const edits=source<0?genre.writtenBars?.filter(q=>q.section===section):owner?.writtenBars;
+    if(!edits?.length)continue;
+    let changed=false;
+    for(const row of rows){
+      const edit=edits.find(q=>q.seat===seat&&q.repeat===repeat&&q.bar===row.bar);
+      if(!edit)continue;
+      changed=true;
+      row.notes=edit.notes;
+    }
+    if(!changed)continue;
+    const unit=song.sections[k];if(!unit||!tr)continue;
+    let scene=song.scenes.find(s=>s.id===unit.scene);
+    if(!scene)continue;
+    if(song.sections.some((u,j)=>j!==k&&u.scene===unit.scene)){
+      scene={...scene,id:'s'+(song.scenes.length+1),pats:scene.pats.slice()};
+      song.scenes.push(scene);unit.scene=scene.id;
+    }
+    const pat=tr.patterns[pi],len=steps*rows.length;
+    const notes=rows.flatMap((row,i)=>row.notes.filter(n=>n.s>=0&&n.s<steps).map(n=>({...n,s:n.s+i*steps,l:n.l??1,v:n.v??90})));
+    const lanes=(pat?.lanes||[]).map(l=>!l.vals.length||l.vals.length>=len?l:
+      {...l,vals:Array.from({length:len},(_,i)=>l.vals[i%l.vals.length]??0)});
+    const next={...pat,name:pat?.name??(scene.name||'BAR'),mangles:pat?.mangles??[],len,notes,lanes};
+    delete next.subs;
+    if(!pat||song.scenes.some(s=>s!==scene&&s.pats[t]===pi)){
+      scene.pats[t]=tr.patterns.push(next)-1;
+    }else tr.patterns[pi]=next;
+  }
+}
+
 // a pattern's notes on a pass of it: each SUB's variant for the pass in place of the notes in its box (the engine's buildBar)
 // at: {song, tr, drum, before (its passes in the sections before)}, for a SUB that makes its own notes
 B.notesAtPass = (pat, pass, at) => {
@@ -5862,6 +6030,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = B;
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = B;
+  try { vinyl = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'micro/vinyl.json'), 'utf8')); } catch { /* composer without the microcode library */ }
   try { B.setCast(JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'cast.json'), 'utf8'))); } catch (e) { /* no overlay: Stellate's casting alone */ }
 }
 else if (typeof fetch === 'function') {
@@ -5875,5 +6044,7 @@ else if (typeof fetch === 'function') {
     Promise.all(['genres', 'studies'].map(S88Drawers.labels)).then(() => B.setGenres(B.genreBook())),
     file('cast.json').then((/** @type {any} */ v) => v && B.setCast(v)),
   ]).catch(() => 0);
+  if (S88.vinylRead) vinyl = S88.vinylRead;
+  else B.ready = Promise.all([B.ready, file('micro/vinyl.json')]).then(([, program]) => { vinyl = program; });
 }
 })(typeof window !== 'undefined' ? window : globalThis);

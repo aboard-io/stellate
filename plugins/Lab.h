@@ -82,6 +82,24 @@ struct Lab {
     std::atomic<float> hot{0};
     std::atomic<int> listen{0};
     std::atomic<float> readings[s88::insertCapacity + 17]{};
+    // The grid's editor shows every effect at once: each slot's settings as they
+    // are moved now, then its sixteen meters. The size is 0 where there is none.
+    struct Reading {
+        std::atomic<int> size{0};
+        std::atomic<float> mix{0}, v[s88::insertCapacity + 16]{};
+    } cells[Grid::capacity];
+    void readCell(int i, const s88::InsertSlot &s, const s88::InsertProc *p) {
+        auto &cell=cells[i];
+        const int n=p && s.type!=s88::INS_OFF ? s88::insertKnobs(s.type) : 0;
+        if (n) {
+            float data[s88::insertCapacity+16]{};
+            std::copy_n(s.p,n,data);
+            p->bandMeters(data+n,n);
+            for(int k=0;k<n+16;++k) cell.v[k].store(data[k],std::memory_order_relaxed);
+            cell.mix.store(s.mix,std::memory_order_relaxed);
+        }
+        cell.size.store(n,std::memory_order_release);
+    }
     std::atomic<double> tempo{120}, position{0}, bar{16};
     std::atomic<unsigned> blocks{0};
     std::atomic<bool> playing{false}, infinite{false}, hears{false};
@@ -328,11 +346,17 @@ struct Lab {
         if(single()) {
             for(auto &p:pool[s.type].pool) if(p->madeFor(s,*context)) {
                 p->routed(scratch.data(),delay,s,l,r,n,clock,1,nullptr,key);
+                readCell(0,s,p.get());
                 break;
             }
         } else if(grid()) {
             auto &g=graph();
-            g.process(selected>=0?g.procs:active,scratch.data(),l,r,key,n,clock);
+            auto &procs=selected>=0?g.procs:active;
+            g.process(procs,scratch.data(),l,r,key,n,clock);
+            for(int i=0;i<Grid::capacity;++i) {
+                if(i<g.row().size()) readCell(i,g.row()[i],procs[g.ids[i]].get());
+                else cells[i].size.store(0,std::memory_order_relaxed);
+            }
         } else {
         proc->listen(listen.load());
         proc->routed(scratch.data(),delay,s,l,r,n,clock,1,nullptr,key,watch?&sink:nullptr);
@@ -389,10 +413,25 @@ struct Lab {
             }
             if(changes.size()) out.set("rings",std::move(changes));
         }
-        Json row=Json::array();
-        row.push(0); row.push(0);
-        for (int i=0;i<count+17;++i) row.push(double(readings[i].load()));
-        out.set("row",std::move(row));
+        if(grid()) {
+            // (three places are enough for a picture, and a third of the text)
+            auto brief=[](float v){return std::round(double(v)*1000)/1000;};
+            Json rows=Json::array();
+            for(int i=0;i<Grid::capacity;++i) {
+                const int n=cells[i].size.load(std::memory_order_acquire);
+                if(!n) continue;
+                Json row=Json::array();
+                row.push(0); row.push(i); row.push(brief(cells[i].mix.load()));
+                for(int k=0;k<n+16;++k) row.push(brief(cells[i].v[k].load()));
+                rows.push(std::move(row));
+            }
+            out.set("rows",std::move(rows));
+        } else {
+            Json row=Json::array();
+            row.push(0); row.push(0);
+            for (int i=0;i<count+17;++i) row.push(double(readings[i].load()));
+            out.set("row",std::move(row));
+        }
         out.set("bpm",tempo.load());
         out.set("bar",bar.load());
         out.set("hears",hears.load());

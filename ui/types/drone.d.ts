@@ -736,6 +736,7 @@ interface DroneLabHosted {
 interface DroneLabHost {
   hosted?: DroneLabHosted;
   scheduleRender?(): void;
+  setApp?(name: string): void;
 }
 
 interface DroneLabPageHandle {

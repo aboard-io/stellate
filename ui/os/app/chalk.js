@@ -207,28 +207,47 @@ function edit(s,t,strokes,lines=undefined,b=K.board(s,t)) {
   if (r.why) { window.S88Host.say(whyNot=r.why==='full'?msg('chalk-too-many'):r.why); return false; }
   return ops.concat(r.ops);
 }
+// On a band's main layer a sketch plays the part. Generated simultaneous
+// voices have inferred layers, even though they belong to the same part.
 /** @param {Song} s @param {number} t @param {number} i */
-function mono(s,t,i) {
+function sketchPart(s,t,i) {
+  return i===0 && !!s.band?.genre && (s.band.members?.includes(t) ||
+    s.band.added?.some((/** @type {{track:number}} */ q)=>q.track===t)) && K.brush(s,t)?.id==='genre';
+}
+/** @param {Song} s @param {number} t @param {number} i */
+function mono(s,t,i,sketch=true) {
   const b=K.board(s,t);
-  return s.tracks[t]?.mode!==3 && (b.layers[i]?.mono ?? (inkOf(s.tracks[t]).how==='slide' && !b.bands.has(i)));
+  return s.tracks[t]?.mode!==3 && (b.layers[i]?.mono ?? (sketch && sketchPart(s,t,i) || inkOf(s.tracks[t]).how==='slide' && !b.bands.has(i)));
 }
 /** @param {Song} s @param {number} t @param {ChalkMark[]} made @param {number} [index] */
 function addMarks(s,t,made,index) {
   const ink=inkOf(s.tracks[t]), b=K.board(s,t), previous=index != null ? b.strokes[index] : undefined;
   const layer=previous ? previous.layer||0 : ink.active||0;
   const P={...K.paper(s,t),how:ink.how}, replace=mono(s,t,layer);
+  const brush=K.brush(s,t), part=sketchPart(s,t,layer);
+  const literal=mono(s,t,layer,false);
   let left=b.strokes.slice();
   const originals=new Set(left);
   for (const mark of made) {
     const q={...mark,layer};
-    if (replace && left.length) {
+    const g=previous?previous.lock?.rhythm:brush;
+    const sketch=g?.id==='genre' && !mark.len && (mark.straight || mark.k===0 && mark.m &&
+      Math.abs((mark.m.at(-3)??0)-(mark.m[0]??0))>=.7*K.FINE);
+    // Keep the rhythm on the mark so a handle edit, undo or reopening
+    // the song cannot reroll it. Taps and the pad pen stay literal.
+    if(sketch && !previous)q.lock={...P.lock,rhythm:g};
+    if ((sketch ? replace||P.drum : literal) && left.length) {
       const hits=K.read(P,q).notes;
       if (hits.length) {
-        const a=Math.min(...hits.map((/** @type {{ at: number }} */ z)=>z.at)), end=Math.max(...hits.map((/** @type {{ at: number; len: number }} */ z)=>z.at+z.len));
+        const span=sketch && (P.drum||part)?K.points(q).map((/** @type {number[]} */ p)=>p[0]):null;
+        const a=span?Math.min(...span):Math.min(...hits.map((/** @type {{ at: number }} */ z)=>z.at));
+        const end=span?Math.max(...span):Math.max(...hits.map((/** @type {{ at: number; len: number }} */ z)=>z.at+z.len));
         const affected=new Map([...K.visible(s,t,a,end)].map((/** @type {{ q: unknown }} */ r)=>[r.q,r]));
-        left=left.flatMap((/** @type {{ layer?: number }} */ old)=>{
-          if (old===previous || (old.layer||0)!==layer || originals.has(old) && !affected.has(old)) return [old];
-          return K.clearRange([old],a,end,false,[affected.get(old)]);
+        left=left.flatMap((/** @type {{ layer?: number; source?: {note:Note} }} */ old)=>{
+          if (old===previous || originals.has(old) && !affected.has(old)) return [old];
+          const generated=sketch && part && old.source && old.source.note.layer==null && !old.source.note.ink;
+          if ((old.layer||0)!==layer && !generated) return [old];
+          return K.clearRange([old],a,end,P.drum,[affected.get(old)]);
         });
       }
     }
@@ -351,7 +370,8 @@ function capture(s,t,clip) {
 }
 /** @param {Song} s @param {CommandArgs} a @param {number} [t] @returns {BeatGrid | null | undefined} */
 function rhythm(s,a,t=a.t) {
-  if(a.id==='current') return s.tracks[t]?.lock?.rhythm;
+  if(a.id==='genre')return K.sketch(s,t,a.turn??0);
+  if(a.id==='current') return K.brush(s,t);
   if(a.source!=null) return capture(s,a.source,a.clip);
   if(a.saved!=null) return s.rhythms?.[a.saved];
   if(a.hits) {
@@ -367,6 +387,7 @@ function rhythm(s,a,t=a.t) {
 function rhythmError(c,a) {
   const fail=onTrack(c,a) || (a.list && picked(c,a));
   if(fail) return fail;
+  if(a.id==='genre' && a.turn!=null && (a.turn<0||a.turn>63))return msg('chalk-bad-rhythm');
   if(a.keep!=null && (!a.keep.trim() || a.keep.length>80 || (c.s.rhythms?.length||0)>=64)) return msg('chalk-bad');
   if([a.id,a.hits,a.source,a.saved].filter(v=>v!=null).length!==1 ||
       a.clip!=null && a.source==null) return msg('chalk-bad-rhythm');
@@ -392,7 +413,7 @@ function setRhythm(c,a) {
       return {...K.stroke(0,[[x,y,p],[x+q.len,y,p]]),straight:1,lock,layer:q.layer||0};
     }
     if(q.len || q.source) return {...q,q:lock.time,lock};
-    return {...q,lock,...(g && !q.straight && (q.m?.length ?? 0)>3 && q.k===0?{k:1}:{})};
+    return {...q,lock,...(g && g.id!=='genre' && !q.straight && (q.m?.length ?? 0)>3 && q.k===0?{k:1}:{})};
   });
   const changed=edit(O.applyAll(s,ops),t,next,undefined,b);
   return changed && ops.concat(changed);
@@ -408,8 +429,9 @@ function drawLine(c,a) {
   const t=tOf(c,a),tr=c.s.tracks[t],b=K.board(c.s,t),old=b.strokes[a.index];
   if (!tr) return false;
   const v=a.v??old?.m[2]??92, drum=tr.mode===3;
-  const y=drum?Math.min(M.padsOf(tr)-1,Math.floor(a.y/100))*100+50:a.y;
-  const end=drum||Math.abs((a.end??y)-y)<45?y:a.end;
+  const contour=drum && (old?old.lock?.rhythm:K.brush(c.s,t))?.id==='genre';
+  const y=drum&&!contour?Math.min(M.padsOf(tr)-1,Math.floor(a.y/100))*100+50:a.y;
+  const end=drum&&!contour||Math.abs((a.end??y)-y)<45?y:a.end;
   const pts=[[a.from,y,v],[a.to,end,v]].sort((/** @type {number[]} */ p, /** @type {number[]} */ q)=>(p[0] ?? 0)-(q[0] ?? 0));
   const mark={...K.stroke(0,pts),straight:1,lock:old?.lock||window.S88Lock.of(tr)};
   return addMarks(c.s,t,[mark],a.index);
@@ -474,6 +496,9 @@ C.defs('chalk', [
     label: () => msg('chalk-draw'), tip: () => msg('chalk-draw-tip'), when: (c, a) => !drawError(c, a), whyNot: drawError,
     next: (c, a) => {
       const t = tOf(c, a), drum = c.s.tracks[t]?.mode === 3;
+      const grid=K.brush(c.s,t);
+      if(grid?.id==='genre')return [{command:'chalk.rhythm',args:{t,id:'genre',turn:((grid.turn||0)+1)%64},
+        why:'Vary the generated rhythm for your next line, or pass the selected marks in list'}];
       return drum
         ? [{ command: 'chalk.rhythm', args: { t, id: '1/8' }, why: 'Snap the drum dots to an eighth-note or Euclidean grid' }]
         : [{ command: 'chalk.straighten', args: { t, value: 75 }, why: 'Quantize pitch drift toward scale lines' }, { command: 'chalk.slice', args: { t, grid: 4 }, why: 'Slice the stroke into beat-aligned notes' }];

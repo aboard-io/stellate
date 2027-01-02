@@ -13,7 +13,7 @@ type CommandArgs = Record<string, any>;
 /** a field of a command that is a constant or a function of the context */
 type Lazy<T> = T | ((ctx: CommandCtx, args: CommandArgs) => T);
 /** what running a command gives back: ops (one undo step), a promise of them, or an effect's result */
-type CommandResult = { tracks: number[] } | { done: string[] } | { stopped: boolean } | { caption: string } | { radius: number; steps: number } | { right?: string; left?: string } | { bpm:number; first:number } | TransformProgram | { program: TransformProgram; spl: string } | { notes: Note[] } | { ok: boolean; issues: unknown[] } | { original: boolean } | Op[] | Promise<unknown> | { files: string[] } | { name: string } | boolean | string | null | undefined | void;
+type CommandResult = { tracks: number[] } | { done: string[] } | { stopped: boolean } | { caption: string } | { radius: number; steps: number } | { right?: string; left?: string } | { bpm:number; first:number } | TransformProgram | { program: TransformProgram; spl: string } | { notes: Note[] } | { ok: boolean; issues: unknown[] } | { original: boolean } | Op[] | Promise<unknown> | { files: string[] } | { name: string } | boolean | string | null | undefined | void | { n: number; items: unknown[] };
 
 /** a command (C.def): every action a person can take */
 interface CommandSpec {
@@ -188,7 +188,7 @@ interface S88CApi {
   /** the commands that put a value at a place, best first: [id, args, what must be in front] */
   /** where a command that holds a value puts it in the song now, or null */ markedPath(id: string): Path | null;
   settersOf(path: Path, value: unknown): [string, CommandArgs, FrontPlace][];
-  range(id: string, args?: CommandArgs): CommandRange;
+  range(id: string, args?: CommandArgs, context?:CommandCtx): CommandRange;
   getValue(id: string, args?: CommandArgs): any;
   setValue(c: CommandSpec, ctx: CommandCtx, args: CommandArgs): Op[] | false;
   bind<X extends object = {}>(id: string, args?: CommandArgs, extra?: X): CommandBinding & X;
@@ -300,6 +300,7 @@ interface S88MenuRow {
 }
 /** what a menu is for: each takes what its heading in ui/os/app/menus.js names */
 interface S88MenuAt {
+  id?: string; picks?: { value: string | number | boolean; label: string }[]; now?: unknown; where?: CommandArgs; type?: string; sounds?: { name: string; p: number[]; on: boolean }[];
   t?: number | undefined; k?: number | undefined; i?: number | undefined; p?: number; from?: number; to?: number; name?: string; small?: boolean; lent?: { canUndo(): boolean } | null; keymap?: string | undefined; keysChanged?: boolean; view?: string;
   meter?: boolean; key?: boolean; metro?: boolean; start?: boolean; fresh?: boolean; turns?: boolean; editor?: boolean; beat?: number | undefined; rooms?: { id: string; name: string }[]; cut?: number | null; drawn?: boolean; list?: number[][];
   shown?: (id: string) => boolean; over?: { id: string; name: string; free: [string, string][] }[]; lanes?: boolean; snaps?: [number | string, string][]; snap?: number | string;
@@ -310,9 +311,10 @@ declare var S88Menus: {
   add(name: string, rows: (at: S88MenuAt) => S88MenuGiven[]): void; of(name: string, at?: S88MenuAt): (S88MenuRow | '-')[]; run(row: S88MenuRow, value?: unknown): unknown;
   names(): string[]; scales(world: boolean): { name: string; list: { name: string; text: string }[] }[];
 };
-interface S88MenuRowsOptions { label?: string; do?: { [k: string]: ((row: S88MenuRow, value?: unknown) => unknown) | undefined }; keys?: { [k: string]: string }; /** what the page draws of a menu itself: rows, one of them, or what a row does */ parts?: { [part: string]: () => PlainMenuRow[] | PlainMenuItem | Node | (() => unknown) }; closed?: () => void }
+interface S88MenuRowsOptions { label?: string; cls?: string; do?: { [k: string]: ((row: S88MenuRow, value?: unknown) => unknown) | undefined }; keys?: { [k: string]: string }; /** what the page draws of a menu itself: rows, one of them, or what a row does */ parts?: { [part: string]: () => PlainMenuRow[] | PlainMenuItem | Node | (() => unknown) }; closed?: () => void }
 interface S88MenuRowsApi {
   open(el: HTMLElement, name: string, at: S88MenuAt, o?: S88MenuRowsOptions): unknown; items(name: string, at: S88MenuAt, o?: S88MenuRowsOptions): (PlainMenuItem | '-' | Node)[];
+  buttons(name: string, at: () => S88MenuAt, o?: S88MenuRowsOptions): HTMLElement[];
   ask(el: Element, label: string, value: string, done: (value: string) => void, max?: number): void; under(): HTMLElement; gives(does: NonNullable<S88AppApi['opens']>): void;
 }
 declare var S88MenuRows: S88MenuRowsApi;
@@ -384,8 +386,6 @@ interface S88AppApi {
   /** (a page's, for shelves.js) what moves the page */
   nav?: any;
   /** what does each command page.* (ui/os/app/page.js) */ opens?: { [command: string]: (args: CommandArgs) => unknown };
-  /** the comments on the page (ui/feedback.js), where there is one */
-  feedback?: any;
   /** a deep copy, by JSON */
   clone<T>(o: T): T;
   /** the track in front */

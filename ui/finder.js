@@ -54,7 +54,20 @@ function toggleRecording() {
   C.front({ track: g.U.t, section: g.U.k });
   if (C.exec('macro.start')) { showRecording(); close(); g.paint(); }
 }
-const el = h('aside', { class: 'finder' },
+/** the song that is open, over the shelves: this is the one menu of the page */
+const song = h('div', { class: 'of-song', role: 'group' });
+let songSays = '';
+function ofSong() {
+  const s = W.S88.song, says = [W.S88L10n.lang?.(), s.name, W.S88.refusedSong !== undefined, W.S88Doc.canUndo(), W.S88Doc.canRedo(), innerWidth < 821, !!g.inHand?.()].join('|');
+  if (says === songSays || song.querySelector('[aria-expanded=true]')) return;
+  songSays = says;
+  song.setAttribute('aria-label', msg('daw-song'));
+  const at = document.activeElement, k = at instanceof HTMLElement && song.contains(at) && at.dataset.k;
+  song.replaceChildren(...(g.songRows?.() || []).filter(Boolean));
+  const again = k && song.querySelector(`[data-k="${CSS.escape(k)}"]`);
+  if (again instanceof HTMLElement) again.focus({ preventScroll: true });
+}
+const el = h('aside', { class: 'finder' }, song,
   h('div', { class: 'top' }, field, likes, ear), top, body, status);
 
 /** the names that are said of its parts, in the language of the page */
@@ -68,6 +81,7 @@ function name() {
   ear.setAttribute('aria-label', msg('finder-point'));
   hears();
   asks();
+  songSays = '';
 }
 const hears = () => {
   ear.setAttribute('aria-pressed', String(B.auto));
@@ -756,6 +770,7 @@ function open(id, q, track = null) {
     // (the way to the first list may be under way: it must not end after this press, and take its place)
     else { node = id || ROOT; reaching++; }
   }
+  ofSong();
   draw(true);
   field.focus({ preventScroll: true });
   field.select();
@@ -801,6 +816,7 @@ function finish() {
 function appear() {
   shut = false;
   document.body.classList.add('finding');
+  ofSong();
   view?.update(node);
   draw(true);
   if (!view) wanted().then(ready).then(page.room).catch(() => {});
@@ -916,11 +932,11 @@ return {
   /** the chosen track is to have another sound: id is the shelf to choose it from */
   replace,
   /** drawn again: something is heard, or more of the lists is here */
-  paint() { if (!shut) { showRecording(); sayWhose(); hears(); if (!list.hidden) draw(); mark(); } },
+  paint() { if (!shut) { ofSong(); showRecording(); sayWhose(); hears(); if (!list.hidden) draw(); mark(); } },
   /** the things of the lists are others, or their language is */
   renew: anew,
   /** another track may be the chosen one */
-  refresh() { if (!shut) { sayWhose(); near?.refresh(); } },
+  refresh() { if (!shut) { ofSong(); sayWhose(); near?.refresh(); } },
   /** it comes back from the Map to where that was */
   follow(id) {
     endReplace();

@@ -16,15 +16,15 @@ const { ONLY = '', BROWSER = '', SAY = '', PICTURES = '', S88_ENGINE_DIR: ENGINE
 const MADE = [
   ['stoats-stage.js', 'function draw(now) {', ' if (root.breaks) { let data; data.len; }'],
   ['stoats.js', "'use strict';", ' root.S88Broken = { async promise() { let data; await 0; data.len; } };'],
-  ['feedback.js', "'use strict';", ` root.S88Broken = {
-    async promise() { let data; await 0; data.len; }, warn() { root.S88Faults.warn('a picture was left out', new Error('it is too large')); }, helper() { root.S88Faults.error('no picture'); },
+  ['right-click.js', "'use strict';", ` W.S88Broken = {
+    async promise() { let data; await 0; data.len; }, warn() { W.S88Faults.warn('a picture was left out', new Error('it is too large')); }, helper() { W.S88Faults.error('no picture'); },
     file() { document.head.append(Object.assign(document.createElement('script'), { src: 'gone.js' })); },
-    worker() { new root.Worker('reference-meter-worker.js').postMessage({ breaks: true }); }, noWorker() { new root.Worker('gone-worker.js'); } };`.replace(/\n */g, ' ')],
+    worker() { new W.Worker('reference-meter-worker.js').postMessage({ breaks: true }); }, noWorker() { new W.Worker('gone-worker.js'); } };`.replace(/\n */g, ' ')],
   ['reference-meter-worker.js', 'self.onmessage = ({ data: { rate, port', ', breaks'],
   ['reference-meter-worker.js', 'port, breaks } }) => {', ' if (breaks) { let data; data.len; }'],
   ['worklet.js', 'process(inputs, outputs) {', ' if (globalThis.breaks) { globalThis.breaks = false; let data; data.len; }'],
   ['worklet.js', "if (d.type === 'call') {", " if (d.cmd === 'refuses') return void this.port.postMessage({ type: 'result', id: d.id, json: '{\"error\":\"no memory for 12 MB\"}' }); if (d.cmd === 'breaks') globalThis.breaks = true; if (d.cmd === 'full') this.m._s88_call = () => { throw new RangeError('Out of memory'); };"],
-  ['os/app/feedback.js', "C.defs('ui', [", " one('test.breaks', 'BREAK', 'Break', (c, a) => { let data; data.len; }, { secret: 'str' }),"
+  ['os/app/faults.js', "C.defs('ui', [", " one('test.breaks', 'BREAK', 'Break', (c, a) => { let data; data.len; }, { secret: 'str' }),"
     + " one('test.breaksLater', 'BREAK LATER', 'Break', async (c, a) => { let data; await 0; data.len; }), one('test.refuses', 'REFUSE', 'Refuse', () => { throw new Error('Not today'); }),"],
 ];
 const source = f => fs.readFileSync(path.join(root, 'ui', f), 'utf8');
@@ -108,20 +108,20 @@ async function run(kind, name, site, built) {
     await p.out(); await wait(5500);
 
     // ---- the page
-    const fb = line('feedback.js', "'use strict';"), call = f => () => page.evaluate(k => { void S88Broken[k](); }, f);
-    await from('a promise', ['fault in Feedback', reading, '(in a promise)', `at promise, ui/feedback.js:${fb}:`, foot], call('promise'));
-    await from('our own warning', ['STELLATE  warning in Feedback', 'a picture was left out: it is too large', `at warn, ui/feedback.js:${fb}:`], call('warn'));
-    await from('our own words', ['STELLATE  fault in Feedback', '\nno picture\n', `at helper, ui/feedback.js:${fb}:`], call('helper'));
+    const fb = line('right-click.js', "'use strict';"), call = f => () => page.evaluate(k => { void S88Broken[k](); }, f);
+    await from('a promise', ['fault in Right button', reading, '(in a promise)', `at promise, ui/right-click.js:${fb}:`, foot], call('promise'));
+    await from('our own warning', ['STELLATE  warning in Right button', 'a picture was left out: it is too large', `at warn, ui/right-click.js:${fb}:`], call('warn'));
+    await from('our own words', ['STELLATE  fault in Right button', '\nno picture\n', `at helper, ui/right-click.js:${fb}:`], call('helper'));
     await from('a file', ['ui/gone.js did not load (404)', foot], call('file'));
     await from('a worker that is not there', ['(worker gone-worker.js)', 'did not load'], call('noWorker'));
     await from('a worker', ['(worker reference-meter-worker.js)', reading, `ui/reference-meter-worker.js:${line('reference-meter-worker.js', 'self.onmessage = ')}:`], call('worker'));
 
     // ---- commands: a slip of the program, one that is late, and a refusal in words
-    const secret = 'My private title', cmd = line('os/app/feedback.js', "C.defs('ui', [");
+    const secret = 'My private title', cmd = line('os/app/faults.js', "C.defs('ui', [");
     await page.evaluate(s => { S88C.exec('song.name', { value: s }); }, secret).catch(() => {});
     // (the page runs this file when it is first used: ui/later.js. The commands made for this test are in no index, so it is asked for by its name)
-    await page.evaluate(() => { S88Later.need('os/app/feedback.js'); });
-    const block = await from('a command', [reading, 'in the command test.breaks, given secret', `ui/os/app/feedback.js:${cmd}:`, 'while: '], () => page.evaluate(s => { try { S88C.exec('test.breaks', { secret: s }); } catch { /* as a button would */ } }, secret));
+    await page.evaluate(() => { S88Later.need('os/app/faults.js'); });
+    const block = await from('a command', [reading, 'in the command test.breaks, given secret', `ui/os/app/faults.js:${cmd}:`, 'while: '], () => page.evaluate(s => { try { S88C.exec('test.breaks', { secret: s }); } catch { /* as a button would */ } }, secret));
     assert(!block.includes(secret), 'nothing that it was given is told');
     await page.getByText('A fault stopped Break. Your song is unchanged.').first().waitFor({ timeout: 3000 });
     await from('a command that is late', [reading, 'in the command test.breaksLater'], () => page.evaluate(() => { void S88C.exec('test.breaksLater'); }));
@@ -134,7 +134,7 @@ async function run(kind, name, site, built) {
     await wait(4000);
     await from('the engine has no memory', ['fault in the sound engine (audio worklet)', 'Out of memory', 'the engine\'s full: ', `ui/worklet.js:${line('worklet.js', "if (d.type === 'call') {")}:`], () => page.evaluate(() => { void S88Web.call('full'); }));
 
-    // ---- what is sent, by command and with a comment
+    // ---- what is sent, by command
     const text = await page.evaluate(async () => (await S88C.exec('faults.copy')).text);
     assert(text.split('STELLATE  ').length > 5 && !text.includes(secret) && !/https?:|127\.0\.0\.1|\/Users\//.test(text), text);
     assert.equal((await page.evaluate(() => S88C.exec('faults.list'))).n, 10);
@@ -142,8 +142,6 @@ async function run(kind, name, site, built) {
     assert.deepEqual(raw.filter(s => !/gone-worker|^TypeError: Load failed$/.test(s)), [], 'the browser says none of them a second time');
     await page.reload(); await page.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 90000 });
     assert.equal(await page.evaluate(() => S88Faults.list.length), 10, 'they are there after the page is loaded again');
-    await page.evaluate(() => { S88C.exec('feedback.add', { text: 'it stopped' }); }); await wait(500);
-    assert.match(await page.evaluate(() => S88App.feedback.notes().find(n => n.text === 'it stopped').faults), /STELLATE  fault in/);
   } finally { await browser.close(); }
   console.log(`ok ${name}, ${built ? 'built' : 'source'}`);
 }

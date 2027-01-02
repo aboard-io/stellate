@@ -30,13 +30,13 @@ test('the release uses verified files, the manifest date and an explicit notariz
   const dir = fs.mkdtempSync(path.join(os.tmpdir(),'s88-website-'));
   const out = path.join(dir,'site');
   try {
-    const paths = ['Stellate plug-ins.dmg','Stellate plug-ins source.zip','installer/Licenses.txt'];
+    const paths = ['Stellate plug-ins.dmg','installer/Licenses.txt'];
     fs.mkdirSync(path.join(dir,'installer'));
     const files = Object.fromEntries(paths.map(file=>{
       fs.writeFileSync(path.join(dir,file),file);
       return [file,{bytes:file.length,sha256:createHash('sha256').update(file).digest('hex')}];
     }));
-    const manifest = {...catalog,minimum,notarized:false,date:'2025-04-12',files,
+    const manifest = {...catalog,minimum,notarized:false,date:'2025-04-12',files,source:{url:'https://github.com/aboard-io/stellate/tree/abc123'},
       plugins:plugins.map(({id,name,count})=>({id,name,presetCount:count,
         formats:{au:{bytes:1},clap:{bytes:1},vst3:{bytes:1}}}))};
     const build = ()=>{
@@ -49,7 +49,8 @@ test('the release uses verified files, the manifest date and an explicit notariz
     assert.doesNotMatch(html,/Coming soon/);
     assert.equal(html.match(/\.dmg" download/g)?.length,1);
     const downloads = fs.readdirSync(path.join(out,'downloads'));
-    assert.equal(downloads.length,4);
+    assert.equal(downloads.length,3);
+    assert.match(html,/href="https:\/\/github.com\/aboard-io\/stellate\/tree\/abc123"/);
     for (const name of downloads) assert(name.includes(catalog.version) && html.includes('downloads/'+name+'"'));
     manifest.notarized=true;
     assert.doesNotMatch(build(),/Open Anyway/);

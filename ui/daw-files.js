@@ -1,4 +1,4 @@
-// SONGS IN AND OUT, for the plane's song menu (ui/daw.js songMenu): new, open, keep, and give away. A song goes as a picture of a
+// SONGS IN AND OUT, for the plane's song menu (ui/daw.js songRows): new, open, keep, and give away. A song goes as a picture of a
 // floppy disk, which has the whole song in it with its recordings (ui/os/core/png.js), or as a link, which has the song in its
 // address (ui/song-pack.js). A file dropped on the page opens too. A sound file goes where it is dropped: a recording on the bar
 // under the pointer, a pad's sample, a sound's own; while it is held over the page a mark says which. Defines window.S88DawFiles:
@@ -13,10 +13,10 @@ const M = window.S88, L = window.S88L, C = window.S88C;
 
 /** @param {...string} f */
 const need = (...f) => window.S88Rooms.need(...f);
-/** what came of a file or an address, seen: a room that was open over the last song is closed. A command that threw has said nothing yet */
+/** what came of a file or an address, seen. A command that threw has said nothing yet */
 const came = (g, r, song = true) => {
   if (!r.ok) { if (r.why) g.say(r.why); return false; }
-  if (song) { g.songCame(); g.leave?.(); }
+  if (song) g.songCame();
   return true;
 };
 /** a film. (A .webm is as often a recording of sound: it is a film only when it is dropped on the video editor) */
@@ -122,7 +122,7 @@ const share = async g => {
 };
 const link = async (g, hash) => /^#[sp]=/.test(hash || '') && (came(g, await C.run('song.openLink', { url: hash }, { at: { track: g.U.t } }), hash[1] === 's'), true);
 /** an empty song, open at its notes */
-const blank = g => { if (g.openSong(g.blankSong())) g.leave?.(); g.U.tab = 'notes'; g.U.shut = !!g.onMap?.(); g.paint(); };
+const blank = g => g.openSong(g.blankSong());
 /** a song that could not be read, as it came: the one that is open, or one of those that are kept */
 const originals = async (g, el) => {
   if (M.refusedSong !== undefined) return original(g);

@@ -1108,6 +1108,64 @@ M.gridError = grid => {
     return 'That would send sound back into itself. Break a join first.';
   return '';
 };
+/** An edit of a grid's places and joins, on GRID itself. It answers why not, or ''. put: cell, insert. move: slot, cell. join: from, to, kind and
+ *  what else a join has. follow(was, is) hears of each place and join whose address changed, for the lanes that name it.
+ * @param {LabGrid} grid @param {'put'|'move'|'join'} action @param {GridEditArgs} a */
+M.gridEdit = (grid, action, a) => {
+  const { inserts } = grid, { cell } = a, follow = a.follow || (() => {});
+  /** @param {number} k */
+  const at = k => inserts.find(x => x && x.type !== 'OFF' && x.cell === k);
+  /** @param {number} f @param {number} t */
+  const touch = (f, t) => Math.abs(f % 5 - t % 5) <= 1 && Math.abs(Math.floor(f / 5) - Math.floor(t / 5)) <= 1;
+  if (action === 'join') {
+    const { from, to, kind } = a;
+    if (from == null || to == null || !kind) return 'Choose a routing.';
+    const k = grid.joins.findIndex(j => j.from === from && j.to === to || j.from === to && j.to === from), put = k < 0 ? grid.joins.length : k;
+    if (from === -1 && kind === 'nothing' && to >= 0) grid.joins[put] = { from, to, kind: 'all', level: 0, split: 50 };
+    else if (kind === 'none') {
+      if (k < 0) return 'These effects are already apart.';
+      grid.joins.splice(k, 1);
+    } else {
+      const was = grid.joins[k];
+      if (was && was.from !== from) for (const field of ['level', 'split']) follow('grid:' + field + ':' + to + ':' + from, 'grid:' + field + ':' + from + ':' + to);
+      /** @type {LabJoin} */
+      const edge = { ...(was ?? { level: 100, split: 50 }), from, to, kind };
+      for (const field of /** @type {const} */ (['level', 'split', 'rate', 'levelDepth', 'splitDepth'])) { const v = a[field]; if (v != null) edge[field] = v; }
+      for (const field of /** @type {const} */ (['levels', 'splits'])) { const v = a[field]; if (v != null) edge[field] = v.slice(); }
+      grid.joins[put] = edge;
+    }
+    return '';
+  }
+  if (cell == null || !Number.isInteger(cell)) return 'Choose an empty place.';
+  if (action === 'put') {
+    if (!a.insert) return 'Choose an effect.';
+    if (at(cell)) return 'Choose an empty place.';
+    const free = inserts.findIndex(x => !x || x.type === 'OFF');
+    inserts[free < 0 ? inserts.length : free] = Object.assign(a.insert, { cell });
+    if (cell % 5 && at(cell - 1)) grid.joins.push({ from: cell - 1, to: cell, kind: 'all', level: 100, split: 50 });
+    return '';
+  }
+  const x = a.slot == null ? undefined : inserts[a.slot];
+  if (!x || x.type === 'OFF') return 'Choose an effect to move.';
+  const old = x.cell, other = at(cell);
+  if (cell === old) return 'Choose another place.';
+  // Map both ends from the original grid, including a join between the swapped Labs. follow() also reads the original lane targets.
+  const moved = (/** @type {number} */ k) => k === old ? cell : other && k === cell ? old : k;
+  follow('grid:send:' + old, 'grid:send:' + cell);
+  if (other) {
+    follow('grid:send:' + cell, 'grid:send:' + old);
+    other.cell = old;
+  }
+  grid.joins = grid.joins.flatMap(j => {
+    const from = moved(j.from), to = moved(j.to);
+    if (from === j.from && to === j.to) return [j];
+    if (from >= 0 && !touch(from, to)) return [];
+    for (const field of ['level', 'split']) follow('grid:' + field + ':' + j.from + ':' + j.to, 'grid:' + field + ':' + from + ':' + to);
+    return [{ ...j, from, to }];
+  });
+  x.cell = cell;
+  return '';
+};
 // Mangles (MIDI generators and rewriters per track, in list order; docs/STELLATE88.md section 4). The engine's own
 // table (src/stellate88/Mangles.cpp); tests/wasm.test.mjs checks they agree. kind 'gen' | 'rew'; modes: the track
 // modes it works on; text: the mangle has a text field p.text (def, drums: its default on a drum track); params:

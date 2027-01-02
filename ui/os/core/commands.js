@@ -621,8 +621,8 @@ const cmd = id => { const c = spec(id); if (!c) throw new Error('no command ' + 
 const valueOf = c => { if (!c.value) throw new Error(c.id + ' is not a value command'); return c.value; };
 /** @param {CommandSpec} c @param {CommandCtx} ctx @param {CommandArgs} args */
 const nodeOf = (c, ctx, args) => S.at(valueOf(c).path(ctx, args));
-C.range = (id, args) => {
-  const c = cmd(id), v = valueOf(c), ctx = C.ctx();
+C.range = (id, args, ctx = C.ctx()) => {
+  const c = cmd(id), v = valueOf(c);
   /** @type {SchemaBase & {min?: number, max?: number, list?: readonly unknown[]}} */ const n = nodeOf(c, ctx, args || {}) || {};
   return { min: call(v.min, ctx, args, n.min), max: call(v.max, ctx, args, n.max), def: call(v.def, ctx, args, n.def), step: v.step || 1, opts: call(v.opts, ctx, args, n.list) };
 };

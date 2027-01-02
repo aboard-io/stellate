@@ -1,15 +1,86 @@
 // Check the actual class list, including the class IDs used in existing sessions.
 #include <CoreFoundation/CoreFoundation.h>
 #include <dlfcn.h>
+#include <algorithm>
 #include <iostream>
 #include <filesystem>
 #include <cmath>
 #define INIT_CLASS_IID
 #include "pluginterfaces/base/ipluginbase.h"
 #include "pluginterfaces/vst/ivstaudioprocessor.h"
+#include "pluginterfaces/vst/ivstevents.h"
+#include "pluginterfaces/vst/ivstprocesscontext.h"
 #include "pluginterfaces/vst/ivstunits.h"
 
 #define CHECK(x) do { if (!(x)) { std::cerr << __LINE__ << ": " #x "\n"; return 1; } } while (0)
+
+// One note, to be played at the head of a block.
+struct OneNote : Steinberg::Vst::IEventList {
+    bool on = false;
+    Steinberg::tresult PLUGIN_API queryInterface(const Steinberg::TUID, void **o) override { *o = nullptr; return Steinberg::kNoInterface; }
+    Steinberg::uint32 PLUGIN_API addRef() override { return 1; }
+    Steinberg::uint32 PLUGIN_API release() override { return 1; }
+    Steinberg::int32 PLUGIN_API getEventCount() override { return on; }
+    Steinberg::tresult PLUGIN_API getEvent(Steinberg::int32, Steinberg::Vst::Event &e) override {
+        e = {};
+        e.type = Steinberg::Vst::Event::kNoteOnEvent;
+        e.noteOn = {0, 60, 0, .8f, 0, 7};
+        return Steinberg::kResultOk;
+    }
+    Steinberg::tresult PLUGIN_API addEvent(Steinberg::Vst::Event &) override { return Steinberg::kResultFalse; }
+};
+
+// What a host plays of a plug-in, and not only what stands in the buffer. Live keeps its record of a bus
+// from block to block, and may ask for a block before it says setProcessing(true). That block is marked
+// silent. A mark that nobody takes away mutes the plug-in for good, while its own meter still moves.
+static double heard(Steinberg::Vst::IComponent *c, bool &early) {
+    using namespace Steinberg;
+    using namespace Steinberg::Vst;
+    IAudioProcessor *proc = nullptr;
+    if (c->queryInterface(IAudioProcessor::iid, (void **)&proc) != kResultOk) return -1;
+    ProcessSetup setup{kRealtime, kSample32, 512, 48000};
+    const bool takes = c->getBusCount(kAudio, kInput) > 0;
+    proc->setupProcessing(setup);
+    if (takes) c->activateBus(kAudio, kInput, 0, true);
+    c->activateBus(kAudio, kOutput, 0, true);
+    c->setActive(true);
+    float signal[512]{}, left[512], right[512];
+    float *in[] = {signal, signal}, *stereo[] = {left, right};
+    AudioBusBuffers input, out;
+    input.numChannels = out.numChannels = 2;
+    input.channelBuffers32 = in;
+    out.channelBuffers32 = stereo;
+    OneNote note;
+    ProcessContext clock{};
+    clock.state = ProcessContext::kPlaying | ProcessContext::kTempoValid | ProcessContext::kProjectTimeMusicValid;
+    clock.sampleRate = 48000;
+    clock.tempo = 120;
+    ProcessData block{};
+    block.numSamples = 512;
+    block.numInputs = takes;
+    block.inputs = takes ? &input : nullptr;
+    block.numOutputs = 1;
+    block.outputs = &out;
+    block.inputEvents = &note;
+    block.processContext = &clock;
+    std::fill_n(left, 512, 1.f);
+    proc->process(block);
+    early = out.silenceFlags == 3 && !left[0] && !left[511];
+    proc->setProcessing(true);
+    double energy = 0;
+    for (int j = 0; j < 96; ++j) {
+        note.on = j == 1;
+        clock.projectTimeMusic = j * 512 / 24000.;
+        for (int k = 0; k < 512; ++k) signal[k] = .1f * std::sin(.05f * (512 * j + k));
+        if (proc->process(block) != kResultOk) return -1;
+        for (int k = 0; k < 512; ++k)
+            energy += (out.silenceFlags & 1 ? 0 : left[k] * left[k]) + (out.silenceFlags & 2 ? 0 : right[k] * right[k]);
+    }
+    proc->setProcessing(false);
+    c->setActive(false);
+    proc->release();
+    return energy;
+}
 
 int main(int argc, char **argv) {
     CHECK(argc >= 5 && (argc-2)%3==0);
@@ -53,6 +124,10 @@ int main(int argc, char **argv) {
             CHECK(c->getBusInfo(kAudio,kInput,1,aux)==kResultOk);
             CHECK(aux.busType==kAux && !(aux.flags & BusInfo::kDefaultActive));
         }
+        bool early=false;
+        const double energy=heard(c,early);
+        std::cout<<info.name<<" as a host hears it: energy "<<energy<<std::endl;
+        CHECK(early && std::isfinite(energy) && energy>1e-4);
         if (std::string(info.name)=="Effects Grid") {
             IAudioProcessor *proc=nullptr;
             CHECK(c->queryInterface(IAudioProcessor::iid,(void**)&proc)==kResultOk);

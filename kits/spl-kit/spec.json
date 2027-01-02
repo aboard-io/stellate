@@ -4415,6 +4415,15 @@
       "id",
       "value"
     ],
+    "design.genre.action": [
+      "seat",
+      "command",
+      "lab",
+      "k",
+      "value",
+      "args",
+      "axis"
+    ],
     "design.genre.bars": [
       "section",
       "value"
@@ -4504,6 +4513,23 @@
     "design.genre.each": [
       "value"
     ],
+    "design.genre.event": [
+      "source",
+      "section",
+      "repeat",
+      "seat",
+      "bar",
+      "act",
+      "section",
+      "pitch",
+      "step",
+      "length",
+      "variation",
+      "progression",
+      "a",
+      "g",
+      "width"
+    ],
     "design.genre.feel": [
       "swing",
       "grid"
@@ -4535,6 +4561,10 @@
     ],
     "design.genre.kin": [
       "value"
+    ],
+    "design.genre.lab": [
+      "seat",
+      "lab"
     ],
     "design.genre.lane": [
       "lane",
@@ -4815,7 +4845,17 @@
       "id",
       "value"
     ],
+    "design.genre.tile": [
+      "section",
+      "field",
+      "value"
+    ],
     "design.genre.tradition": [
+      "value"
+    ],
+    "design.genre.transition": [
+      "section",
+      "field",
       "value"
     ],
     "design.genre.tune.add": [
@@ -5501,26 +5541,6 @@
     ],
     "faults.copy": [],
     "faults.list": [],
-    "feedback.add": [
-      "text",
-      "about"
-    ],
-    "feedback.choose": [],
-    "feedback.close": [
-      "id"
-    ],
-    "feedback.edit": [
-      "id",
-      "text"
-    ],
-    "feedback.list": [],
-    "feedback.notes": [],
-    "feedback.remove": [
-      "id"
-    ],
-    "feedback.reopen": [
-      "id"
-    ],
     "file.rename": [
       "value"
     ],
@@ -7891,7 +7911,6 @@
     "page.sounds": [
       "track"
     ],
-    "page.start": [],
     "page.theory": [
       "kind"
     ],
@@ -8367,10 +8386,23 @@
       "to",
       "amount"
     ],
+    "playground.capture": [],
     "playground.clone": [
       "player"
     ],
     "playground.close": [],
+    "playground.dialogue": [
+      "on"
+    ],
+    "playground.ensemble": [
+      "mode",
+      "leader",
+      "partner",
+      "amount",
+      "form",
+      "shared",
+      "meet"
+    ],
     "playground.finish": [],
     "playground.group": [
       "who"
@@ -8381,6 +8413,10 @@
     ],
     "playground.keep": [],
     "playground.listen": [],
+    "playground.motion": [
+      "player",
+      "points"
+    ],
     "playground.mute": [
       "player",
       "on"
@@ -8405,7 +8441,20 @@
       "player",
       "path"
     ],
+    "playground.sample": [
+      "from",
+      "to",
+      "amount"
+    ],
+    "playground.select": [
+      "who"
+    ],
     "playground.stop": [],
+    "playground.translate": [
+      "from",
+      "to",
+      "amount"
+    ],
     "playground.tug": [
       "sound",
       "x",

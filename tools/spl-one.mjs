@@ -33,7 +33,6 @@ export const NAMES = {
   'pattern.len': 'pattern.length', 'sel.delete': 'sel.remove', 'sel.dup': 'sel.duplicate', 'sub.dupVar': 'sub.duplicateVar',
   'sub.delVar': 'sub.removeVar', 'section.txLen': 'section.txLength', 'remix.len': 'remix.length', 'scene.delete': 'scene.remove',
   'clip.dup': 'clip.duplicate', 'preset.delete': 'preset.remove', 'disk.delete': 'disk.remove',
-  'feedback.delete': 'feedback.remove',
   'film.dup': 'film.duplicate', 'film.thingDup': 'film.thingDuplicate',
   'paint.delFrame': 'paint.removeFrame', 'paint.cycleDel': 'paint.cycleRemove', 'motion.del': 'motion.removeShape',
   'motion.keyDel': 'motion.keyRemove',

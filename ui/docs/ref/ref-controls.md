@@ -31,7 +31,6 @@ Table: The bar
 | **Undo** | Button | Takes back the last change. |
 | **Redo** | Button | Makes the change again that you took back. |
 | **View** | Song, Map | Changes between the song, with its editor under it, and the map of the studio. |
-| **Feedback** | ON, OFF | Lets you point at a part of the page and [write what you think of it](../feedback.md). |
 
 ## The song menu
 

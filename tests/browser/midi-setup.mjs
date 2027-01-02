@@ -34,7 +34,8 @@ try {
     }),[]);
   }
   assert.equal(await sheet.count(),0);
-  await page.locator('[data-k=song-name]').first().click();
+  await page.locator('.bar [data-k=side]').click();
+  await page.locator('.finder .of-song').getByText('Settings',{exact:true}).click();
   await page.getByText('MIDI setup…',{exact:true}).click();
   await sheet.waitFor();
   assert.equal(await page.evaluate(()=>window.requests),0);

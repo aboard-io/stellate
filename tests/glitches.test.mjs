@@ -6,8 +6,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { Readable } from 'node:stream';
 import { execFileSync } from 'node:child_process';
-import { createRequire } from 'node:module';
-import { keeper, open } from '../tools/feedback/store.mjs';
+import { keeper, open } from '../tools/audio-log/store.mjs';
 import { worklet } from './worklet-scope.mjs';
 
 const read = file => fs.readFileSync(new URL('../ui/' + file, import.meta.url), 'utf8');
@@ -143,11 +142,14 @@ function page(keeper = false) {
   const events = {}, timers = [], sent = [], lines = [];
   const w = {
     document: { documentElement: { dataset: { made: '109 abc' } } },
-    location: { hash: '#s=private-song' }, innerWidth: 3000, innerHeight: 1500, devicePixelRatio: 2,
+    location: { hash: '#s=private-song', protocol: 'http:', pathname: '/' }, innerWidth: 3000, innerHeight: 1500, devicePixelRatio: 2,
     performance: { now: () => t, memory: { usedJSHeapSize: 456 } },
-    S88Doc: { listeners: [] }, S88FeedbackKeep: { keeper, onChange() {} },
+    S88Doc: { listeners: [] },
     setTimeout(fn, ms) { timers.push({ fn, ms }); return timers.length; },
-    fetch: async (url, o) => sent.push({ url, rows: JSON.parse(o.body) }),
+    fetch: async (url, o) => {
+      if (o.method === 'HEAD') return { headers: new Headers(keeper ? { 'X-Stellate-Log': 'kept' } : {}) };
+      sent.push({ url, rows: JSON.parse(o.body) });
+    },
     addEventListener(name, fn) { events[name] = fn; },
     console: { info: s => lines.push(s) },
   };
@@ -181,18 +183,24 @@ test('a delayed report takes the earlier bar, view, activity, stall and size', (
   assert.equal(r.avg, 1); assert.equal(r.peak, 4);
   assert.ok(!JSON.stringify(r).includes('private-song'));
   assert.match(G.text(), /gap=2/);
-  assert.equal(timers.length, 0);
 });
-test('last 200, by minute, console and keeper limits, no resends', () => {
+test('a server that keeps no log is asked once and sent nothing', async () => {
+  const { status, timers, sent } = page();
+  assert.equal(timers.length, 1);
+  await timers[0].fn();
+  status(20000, 20000, 5, 20000);
+  assert.equal(timers.length, 1); assert.equal(sent.length, 0);
+});
+test('last 200, by minute, console and keeper limits, no resends', async () => {
   const { G, status, timers, sent, lines } = page(true);
   for (let i = 1; i <= 8; i++) status(i * 1000, i * 1000, 5, i * 1000);
   assert.equal(timers.length, 1); assert.equal(lines.length, 1);
   assert.equal(timers[0].ms, 10000);
-  timers[0].fn();
-  assert.equal(sent[0].url, '/feedback?glitches');
+  await timers[0].fn();
+  assert.equal(sent[0].url, '/audio-log');
   assert.equal(sent[0].rows.length, 9);
   for (let i = 11; i <= 211; i++) status(i * 1000, i * 1000, 5, i * 1000);
-  timers[1].fn();
+  await timers[1].fn();
   assert.equal(sent[1].rows[0].ms, 12000);
   assert.equal(G.list.length, 200);
   assert.match(G.text(), /gap=400/);
@@ -200,20 +208,17 @@ test('last 200, by minute, console and keeper limits, no resends', () => {
   assert.equal(G.list.at(-1).ms, 211000);
   assert.ok(lines.length <= 22);
 });
-test('copy command and comment keep the table', async () => {
+test('the copy command keeps the table', async () => {
   const { w, G } = page();
   let copied;
   const defs = [];
   w.window = w; w.S88App = {}; w.S88C = { defs: (_, d) => defs.push(...d) };
   w.S88Host = { say() {}, copy: s => { copied = s; return true; } };
-  vm.runInContext(read('os/app/feedback.js'), w);
+  vm.runInContext(read('os/app/faults.js'), w);
   const cmd = defs.find(d => d.id === 'glitches.copy');
   assert.ok(cmd.when() && cmd.tip && cmd.icon && cmd.whyNot);
   await cmd.run();
   assert.equal(copied, G.text());
-  const N = createRequire(import.meta.url)('../ui/feedback-notes.js');
-  const e = N.event('add', { id: N.id(), text: 'Click', glitches: copied });
-  assert.equal(N.add([N.clean(e)])[0].glitches, copied);
 });
 test('keeper checks origin and rows, rotates, and groups both files offline', async t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 's88-clicks-'));
@@ -221,7 +226,7 @@ test('keeper checks origin and rows, rotates, and groups both files offline', as
   const handler = keeper({ dir }), store = open(dir);
   async function post(rows, origin = 'http://here') {
     const q = Readable.from([Buffer.from(JSON.stringify(rows))]);
-    Object.assign(q, { method: 'POST', url: '/feedback?glitches',
+    Object.assign(q, { method: 'POST', url: '/audio-log',
       headers: { 'content-type': 'application/json', host: 'here', origin } });
     let status;
     await handler(q, { writeHead(code) { status = code; }, end() {} });
@@ -237,9 +242,8 @@ test('keeper checks origin and rows, rotates, and groups both files offline', as
   assert.equal(await post([r]), 201);
   assert.equal(fs.statSync(store.last).size, 5000000);
   assert.equal(fs.readFileSync(store.log, 'utf8'), line);
-  assert.deepEqual(store.notes(), []);
-  const out = execFileSync(process.execPath, ['tools/feedback/glitches.mjs'],
-    { env: { ...process.env, STELLATE_FEEDBACK: dir }, encoding: 'utf8' });
+  const out = execFileSync(process.execPath, ['tools/audio-log/glitches.mjs'],
+    { env: { ...process.env, STELLATE_LOG: dir }, encoding: 'utf8' });
   for (const name of ['4 gap', '4 build 109 abc', '4 scrolling', '4 under 1 min'])
     assert.ok(out.includes(name), out);
 });

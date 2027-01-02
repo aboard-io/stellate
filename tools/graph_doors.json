@@ -7,7 +7,6 @@
  "ui/daw-rows.js": { "opens": 1, "why": "Which rows over the tracks are shown. page.row sets it" },
  "ui/doc-cells-plane.js": { "opens": 2, "why": "What is typed in the example of a document, for the next visit to that page" },
  "ui/drone-lab.js": { "opens": 1, "why": "Which of its two pictures is shown" },
- "ui/feedback-keep.js": { "opens": 1, "why": "Comments on the program, which wait here for the server: they are about the page, not in the song, so no command of the song makes one" },
  "ui/home.js": { "opens": 2, "why": "The place that was open last, for the next visit; and the host's own download, which every command that hands over a file works" },
  "ui/keymaps.js": { "opens": 1, "why": "The set of shortcuts that was chosen. page.keys sets it" },
  "ui/kit/fx-compare.js": { "opens": 1, "why": "The hands of insert.compare: before and after, one loop beside the other" },

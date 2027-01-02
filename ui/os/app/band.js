@@ -14,6 +14,131 @@ const clamp = Host.clamp;
 const bandApi = () => /** @type {BandOrStub} */ (L.band());
 const ROLES = ['DRUMS', 'BASS', 'KEYS', 'LEAD'];
 const FAM_COL = ['t0', 't1', 't2', 't3', 't4', 't5', 't6', 't7', 'sel', 'link', 'glide', 'ok', 'warn', 'wellHi', 'lcdText', 'accent'];
+// The same reducers that operate the desk, isolated from transport, selection,
+// document history and host commands. Never dispatch arbitrary ids from a genre.
+// Resolve the player and insert anew for every take, after casting and routing.
+const audioLab = (/** @type {string} */ type) => type==='LOOPLAB'||Object.hasOwn(M.LABS,type);
+const chairs=['drums','bass','chords','lead'];
+A.genreTrack=(s,seat)=>chairs.includes(seat)?s.band?.members?.[chairs.indexOf(seat)]??-1:
+  s.band?.added?.find((/** @type {{seat:string}} */ p)=>p.seat===seat)?.track??-1;
+A.genreContext=(s,t)=>{
+  const tr=s.tracks[t];
+  if(!tr||!tr.patterns[0])throw Error('Missing genre player');
+  return {s,t,tr,p:0,pat:tr.patterns[0],M,U,Host,O:window.S88Ops,E:window.S88Edits,drum:tr.mode===3,mono:tr.mode===1||tr.mode===2};
+};
+A.genreRun=(song,g,units)=>{
+  let s=song;
+  /** @type {GenreCall[]} */
+  const calls=[];
+  /** @param {string} command @param {CommandArgs} args @param {number} [t] */
+  function run(command,args,t=0){
+    const spec=C.get(command),ctx=A.genreContext(s,t);
+    if(!spec||C.checkArgs(command,args).length||spec.when&&!spec.when(ctx,args))
+      throw Error(command+' · '+(typeof spec?.whyNot==='function'?spec.whyNot(ctx,args):spec?.whyNot||'Unavailable'));
+    const ops=spec.value?C.setValue(spec,ctx,args):spec.run?.(ctx,args,{});
+    if(!Array.isArray(ops))throw Error(command+' did not return edits');
+    s=window.S88Ops.applyAll(s,ops);
+    const lab=command.startsWith('insert.')?s.tracks[t]?.inserts?.[args.slot]?.type:undefined;
+    calls.push({command,args,t,...lab&&{lab}});
+  }
+  // A form section can compile to several arrangement sections. Only the
+  // outgoing edge gets a transition. The next section may have been skipped.
+  units.forEach((u,k)=>{
+    const next=units[k+1];
+    if(next&&next.si===u.si)return;
+    const rule=u.own?.transition;
+    const drop=next?.role==='DROP',rise=u.role==='BUILD'&&next&&['PEAK','CHORUS','HOOK'].includes(next.role);
+    const automatic=!rule&&(drop||rise)&&g.meter==='44'&&s.band?.members?.[0]>=0;
+    const mode=rule?.mode??(drop?'DROPIFY':'BUILD');
+    if((!rule&&!automatic)||!mode||mode==='OFF'||!s.sections[k])return;
+    const clear=automatic?A.clearOfWords(s,k,mode,'1 BAR'):null;
+    if(automatic&&!clear)return;
+    run('section.transition',{k,mode:clear?.mode||mode});
+    const length=M.REMIX_LENGTHS.indexOf(clear?.length||rule?.length||'1 BAR');
+    if(length>=0)run('section.txLength',{k,value:length});
+    run('section.txMix',{k,value:rule?.mix??(drop?78:48)});
+    if(rule?.amount!=null)run('section.txAmount',{k,value:rule.amount});
+  });
+  // Resolve automation depth after the final preset and wet level.
+  const actions=g.actions||[];
+  for(const move of [...actions.filter(a=>a.command!=='auto.points'),...actions.filter(a=>a.command==='auto.points')]){
+    const {seat,command,lab}=move,t=A.genreTrack(s,seat),tr=s.tracks[t];
+    // A probabilistic cast can leave out an instrument for this take.
+    if(!tr)continue;
+    if(lab&&audioLab(lab)){
+      let slot=(tr.inserts||[]).findIndex(x=>x.type===lab);
+      if(slot<0){
+        slot=A.insertFree(tr.inserts||[]);
+        run('insert.type',{t,slot,value:lab},t);
+      }
+      if(command==='insert.type')continue;
+      if(command==='insert.param'){
+        const k=move.k??-1,q=window.S88D.insertParams(M.insert({type:lab}),s)[k];
+        if(!q||!Number.isFinite(move.value))throw Error('Unknown '+lab+' parameter');
+        run(command,{t,slot,k,value:move.value},t);
+      }else if(command==='insert.mix'&&Number.isInteger(move.value))run(command,{t,slot,value:move.value},t);
+      else if(command==='auto.points'){
+        const target={track:t,param:'insert:'+slot+':mix',lo:0,hi:100,label:lab+' mix'};
+        const id='genre-'+t+'-'+slot,lanes=[...(s.automation||[])];
+        const at=lanes.findIndex(l=>l.target.track===t&&l.target.param===target.param);
+        const fx=s.tracks[t]?.inserts?.[slot],wet=(fx?.mix??100)/100;
+        if(at<0&&lanes.length>=64)throw Error('No automation lane left');
+        // Follow true form boundaries, ignoring any split into smaller scenes.
+        const points=[];
+        let bar=0,first=0;
+        for(const [i,section] of s.sections.entries()){
+          bar+=section.bars*(section.repeat||1);
+          const u=s.band?.units?.[i];
+          if(u&&s.band?.units?.[i+1]?.si===u.si)continue;
+          const end=Math.max(first,bar-.125);
+          const rise=move.value===1;
+          if(move.value===3){
+            points.push({bar:first,val:0,curve:'step'},{bar:Math.max(first,bar-.5),val:wet,curve:'step'});
+          }else points.push({bar:first,val:rise?0:wet,curve:'linear'},{bar:end,val:rise?wet:0,curve:'step'});
+          first=bar;
+        }
+        /** @type {NonNullable<Song['automation']>[number]} */
+        const lane={target,id,name:lab+' mix',mode:'override',on:1,points:[]};
+        if(at<0)lanes.push(lane);else lanes[at]=lane;
+        s={...s,automation:lanes};
+        run(command,{id,points},t);
+        Object.assign(calls.at(-1)||{},{lab,follow:move.value});
+      }else if(command==='insert.row'&&lab==='BEATLAB'&&typeof move.args?.value==='string'){
+        run(command,{t,slot,k:move.k,value:move.args.value},t);
+      }
+      else if(command==='insert.lab'){
+        const preset=M.labBank?.[lab]?.find(p=>p.name===move.preset);
+        if(!preset)throw Error('Unknown '+lab+' preset');
+        run(command,{t,slot,type:lab,p:Object.assign(M.insert({type:lab}).p,preset.values),...preset.labClock&&{labClock:preset.labClock},recall:0},t);
+        Object.assign(calls.at(-1)||{},{preset:preset.name});
+      }else throw Error('Unknown lab edit');
+     }else if(['voice.square','voice.aimPoint','voice.pathOn','voice.pathLoop','voice.pathClear','voice.leg','voice.member'].includes(command)){
+      if(!tr.patch?.ops?.some((/** @type {Operator} */ op)=>op.type==='VOICE')||tr.mode===3)continue;
+      run(command,move.args||{},t);
+    }else if(command.startsWith('voice.')&&C.get(command)?.value&&Number.isFinite(move.value)){
+      const k=tr.patch?.ops?.findIndex((/** @type {Operator} */ o)=>o.type==='VOICE')??-1;
+      if(k<0||tr.mode===3)continue;
+      const args={value:move.value,...C.get(command)?.args?.k&&{k}};
+      const spec=C.get(command),ctx=A.genreContext(s,t);
+      if(spec?.when&&!spec.when(ctx,args)){
+        // A contour may depend on a particular exciter. Follow the map's
+        // own prerequisite, never an arbitrary navigation or host command.
+        const link=spec.needs?.(ctx,args);
+        if(Array.isArray(link)&&link[0]==='voice.glottis'&&typeof link[1]==='object')run('voice.glottis',link[1],t);
+      }
+      const r=C.range(command,args,A.genreContext(s,t));
+      if(move.value==null||move.value<(r.min??-Infinity)||move.value>(r.max??Infinity))throw Error(command+' outside range');
+      run(command,args,t);
+    }else throw Error('Not a genre action: '+command);
+  }
+  if(calls.length&&s.band)s={...s,band:{...s.band,performed:calls}};
+  return s;
+};
+
+// Register the command runner on the model so the standalone composer
+// still works without loading the command core.
+M.performGenre=A.genreRun;
+
 const AMOUNTS = [25, 50, 75, 100];
 /** @type {Map<string, GenreRow>} */
 const recCache = new Map();

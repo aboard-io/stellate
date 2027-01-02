@@ -350,6 +350,9 @@ const KINDS = {
       const songs=[];
       /** @type {Record<string,PlugParam[]>} */
       const effects={};
+      // what each effect says of itself, for its picture on the board and its own panel
+      /** @type {Record<string,object>} */
+      const faces={};
       /** @param {object} song @returns {PlugInsert[]} */
       function slots(song) {
         if(!('tracks' in song) || !Array.isArray(song.tracks) || !Array.isArray(song.tracks[0]?.inserts))
@@ -399,6 +402,7 @@ const KINDS = {
         const detail=part.params.filter(q=>q.slot!=null && q.slot>=0);
         shorts(detail);
         effects[type+'LAB']=detail;
+        if(part.sheet) faces[type+'LAB']=part.sheet;
         for(const {name,line} of part.presets)
           add(nice(type)+' · '+name,nice(type)+' Lab',slots(line.song));
       }
@@ -422,7 +426,7 @@ const KINDS = {
         if(!slot || !gridAddress(slot.type,q.slot)) return q;
         return effects[slot.type]?.find(d=>d.slot===q.slot) || q;
       });
-      return {params,display,groups,labels,keyed:true,sheet:{effects},
+      return {params,display,groups,labels,keyed:true,sheet:{effects,faces},
         all:params.map(p=>p.key),presets:bank(params,songs)};
     }
 

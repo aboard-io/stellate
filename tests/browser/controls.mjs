@@ -40,7 +40,7 @@ try {
     await p.page.mouse.move(x, y); await p.page.mouse.down(); await p.page.mouse.move(x, y - 20, { steps: 4 }); await p.page.mouse.move(x, y - 60, { steps: 4 });
     assert.match(await p.locator('.cp-screen').getAttribute('aria-label'), /Cutoff [\d.]+ k?Hz/); await shot('turning', 100);
     await p.page.mouse.up(); await wait(50); assert.notEqual(await song(), before);
-    if (phone) { await p.page.locator('.bar [data-k=song]').click(); await p.page.getByRole('menuitem', { name: 'Undo' }).click(); } else await at('undo').click();
+    if (phone) { await p.page.locator('.bar [data-k=side]').click(); await p.page.locator('.of-song [data-k="edit.undo"]').click(); await p.page.locator('.bar [data-k=side]').click(); } else await at('undo').click();
     assert.equal(await song(), before, 'one undo');
 
     // by the keyboard: turn, ends, pages, the menu, and back

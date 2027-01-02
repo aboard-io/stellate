@@ -1,12 +1,12 @@
 // THE RIGHT BUTTON IS THE PROGRAM'S OWN, everywhere: on a control it asks for everything that can move it (ui/midi-knobs.js), on a
-// thing for that thing's own menu, in a field for cut and paste, and on the bare page for Undo, Play and a comment. The browser's
-// own menu, with Inspect in it, stays in one place: over the comment icon, which is on every screen (ui/feedback.js).
+// thing for that thing's own menu, in a field for cut and paste, and on the bare page for Undo and Play. The browser's own
+// menu, with Inspect in it, stays in one place: over the program's mark, at the left of the bar.
 // A finger that rests asks for the same, unless what it rests on is played or drawn with, or is text to be chosen.
 // Defines window.S88RightClick. Its menus open where the pointer is (S88Plain.menu asks `at`).
 (function (W) {
 'use strict';
 const P = W.S88Plain, C = W.S88C, msg = W.S88L10n.t;
-const FREE = '.fb', FIELD = 'input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=button]), textarea, [contenteditable=true]';
+const FREE = '.brand-menu', FIELD = 'input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=button]), textarea, [contenteditable=true]';
 /** where the button went down, for the menu that comes of it: { x, y }, until something else is pressed */
 let at = null, hand = 'mouse';
 
@@ -17,8 +17,6 @@ const page = () => [
   { label: msg('app-undo'), off: !C.when('edit.undo', {}), go: run('edit.undo') },
   { label: msg('app-redo'), off: !C.when('edit.redo', {}), go: run('edit.redo') },
   { label: msg(W.S88.status?.transport?.playing ? 'app-stop' : 'app-play'), go: run('transport.toggle') },
-  '-',
-  { label: msg('right-comment'), go: () => W.S88Feedback.choose() },
 ];
 /** a field: what the browser's menu had that is used in one */
 function field(el) {
@@ -57,14 +55,14 @@ function open(e) {
   if (hand === 'touch' && e.target.closest?.(FIELD)) return;
   e.preventDefault();
   const el = e.target;
-  if (!el?.closest || el.closest('.pl-pop, .fb-layer')) return;
+  if (!el?.closest || el.closest('.pl-pop')) return;
   const f = el.closest(FIELD), a = el.closest('a[href]'), own = !f && !a && more(el);
   if (f) P.menu(f, field(f));
   else if (a) P.menu(a, link(a));
   else if (own) own.click();
   else P.menu(el.closest('button, [tabindex]') || el, page());
 }
-/** before anybody: the comment icon is the browser's, whatever listens under it */
+/** before anybody: the mark in the bar is the browser's, whatever listens under it */
 function first(e) {
   if (e.target.closest?.(FREE)) { e.stopImmediatePropagation(); return; }
   if (e.isTrusted && hand !== 'mouse') {
@@ -83,7 +81,7 @@ const forget = () => { if (rest) W.clearTimeout(rest.timer); rest = null; };
 function taken(e) {
   const el = e.target, control = el.closest('[role=slider]');
   if (control) return false;
-  if (e.defaultPrevented || el.closest('[data-held], .fb, .fb-layer, .pl-pop') || el.closest(FIELD)) return true;
+  if (e.defaultPrevented || el.closest('[data-held], .brand-menu, .pl-pop') || el.closest(FIELD)) return true;
   return !el.closest('button, a, [role], [tabindex]') && getComputedStyle(el).userSelect !== 'none' && !!el.textContent.trim();
 }
 function rested() {

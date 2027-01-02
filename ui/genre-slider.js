@@ -334,7 +334,9 @@ function makeTarget(deps, spec, seed = 1) {
   const pulse = band.pulse(meterId);
 
   // Role tracks from refA and refB, sending to the buses of the one whose mix it is
-  const mixRef = w >= 0.6 && refB ? refB : refA;
+  const share = gB ? band.productionShare(gA.year, gB.year, wPct) : 0;
+  const later = gA.year && gB?.year && gA.year !== gB.year ? gB.year > gA.year : nameB < nameA;
+  const mixRef = refB && (share > 50 || (share === 50 && later)) ? refB : refA;
   /** @param {any} ref @param {number} t */
   const taken = (ref, t) => { const tr = clone(ref.tracks[t]); if (ref !== mixRef) tr.sends = sendsOf().sent(tr.sends, sendsOf().like(ref, mixRef), mixRef.buses.length); return tr; };
   /** @param {any} ref */
@@ -391,6 +393,11 @@ function makeTarget(deps, spec, seed = 1) {
   const plan = (w >= 0.6 && gB?.plan) || gA.plan || 'SONG';
   const buses = clone(mixRef.buses || []);
   const mix = clone(mixRef.mix || {});
+  // Programs are local to the reference. Bind them only on the destination.
+  delete mix.inserts;
+  delete mix.joins;
+  const producer = mixRef === refB ? gB : gA;
+  const strips = (mixRef === refB ? rB : rA).map((/** @type {number} */ i) => i < 0 ? null : mixRef.tracks[i]);
 
   const name = gB ? `${nameA} + ${nameB} (${wPct}%)` : nameA;
   return {
@@ -415,6 +422,7 @@ function makeTarget(deps, spec, seed = 1) {
     drumTrack,
     drumPattern,
     roleTracks,
+    strips, producer,
     buses,
     mix,
     genreA: gA,
@@ -1422,7 +1430,7 @@ function applyFormMix(out, target, v, tune) {
   out.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ ti) => {
     if (tr.mode === 4) return;
     const role = tr.mode === 3 ? 0 : (tune.roles[ti] >= 0 ? tune.roles[ti] : 2);
-    const rt = target.roleTracks[role];
+    const rt = target.strips?.[role] || target.roleTracks[role];
     if (!rt) return;
     if (Array.isArray(rt.sends)) {
       const goal = Q.sent(rt.sends, into, many);
@@ -1448,6 +1456,7 @@ function applyFormMix(out, target, v, tune) {
       tape: clamp(Math.round(lerp(out.mix?.tape || 0, target.mix?.tape || 0, f)), 0, 100),
       monoHz: clamp(Math.round(lerp(out.mix?.monoHz || 120, target.mix?.monoHz || 100, f)), 40, 300),
     });
+    if (target.producer) target.band.finishProduction(out, target.producer, v);
     parts.push('send effects & master bus matched');
   }
 

@@ -33,8 +33,8 @@ Table: The tracks of RIVER
 
 To hear the wait in the song itself:
 
-1. Open the song menu at the left of the bar and choose **New > Start page**.
-2. Click **Open a default song** (or open *River* from **Demo songs** in the Library).
+1. Open the song menu at the left of the bar and choose **Open > Songs…**.
+2. Open *River* from **Demo songs**.
    RIVER replaces the open song.
 3. Click the first **Chorus** in the line of parts over the tracks.
 4. Press Space.

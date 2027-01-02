@@ -32,6 +32,7 @@
    "film.plug": "The video engine lends its list of effects, once, when it has loaded"
   },
   "engine": {
+   "performGenre": "It plays the written score of a genre on a song that it is handed, and gives that song back: the open one is not touched",
    "flush": "What was changed a moment ago is sent now and not in a few milliseconds",
    "start": "A browser lets sound begin only in a person's own press: this asks for it",
    "watch": "It listens to the engine, so as to draw it",
@@ -81,7 +82,7 @@
    "tapeSecs", "tapeSections", "tapeSnap", "tapeSteps", "tapeTables.map", "tempoCell", "there.then", "titleCase", "top", "trackListen",
    "transforms.activeLinkFor", "transforms.allPrograms", "transforms.ctxOf", "transforms.isOriginal", "transforms.previewInput",
    "transforms.scoreSelection", "transitionControls", "transitionWindow", "tuningAt", "tuningOpts", "unfollowing", "untuned", "worldNow",
-   "worldReady", "worldSong", "worldSound", "yard.target", "zones"
+   "worldReady", "worldSong", "worldSound", "yard.target", "zones", "genreTrack", "genreContext", "genreBarEdit", "genreBars"
   ],
   "engine": [
    "BUS_DEFAULTS", "CHORDS.filter", "CHORDS.map", "COLORS.map", "EQ_DEFAULTS", "EQ_MORE", "FILTERS.includes", "FILTERS.indexOf", "FILTERS.map",
@@ -97,7 +98,7 @@
    "paramGet", "params", "patch", "pause", "pendingStateApproval.has", "perOctave", "pluginAddress", "previewPattern", "readRow", "recorded",
    "render", "rowsOf", "sampleData", "sampleRate", "samples.find", "scaleChoices", "scaleSteps", "see", "singerOf", "singerOn", "singerRest",
    "song.tracks.find", "songForEngine", "songNow.tracks.indexOf", "spec", "spell", "spellChord", "stickyPlan", "stop", "sungIsNew", "takes.find",
-   "takes.map", "tempoAt", "tempoMap", "trackSingers", "txPlayed", "unheard", "uses", "vowelAt", "whos", "writeRow"
+   "takes.map", "tempoAt", "tempoMap", "trackSingers", "txPlayed", "unheard", "uses", "vowelAt", "whos", "writeRow", "REMIX_MODES.includes", "REMIX_LENGTHS.map", "CHOIR_PARTS.map"
   ]
  }
 }

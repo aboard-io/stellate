@@ -220,7 +220,8 @@ function alive(box, track, face) {
     sun?.setAttribute('r', '0');
     if (caption) caption.textContent = 'Settings · Live —';
   }
-  const glassBox = /** @type {(HTMLElement & { feedbackAt?: (x: number, y: number) => string }) | null} */ (box.querySelector('.or-glass')), tag = /** @type {HTMLElement | null} */ (part('tag'));
+  /** @type {HTMLElement | null} */ const glassBox = box.querySelector('.or-glass');
+  const tag = /** @type {HTMLElement | null} */ (part('tag'));
   /** @type {Map<number, OrreryBody>} */ const bodies = new Map();
   /** @type {Map<string, OrreryThread>} */ const threads = new Map();
   /** @type {Map<number, number>} */ const homes = new Map();
@@ -413,10 +414,6 @@ function alive(box, track, face) {
     });
     glassBox.addEventListener('dblclick', ev => { const o = find(root.document.activeElement); if (o && glassBox.contains(o.g)) { ev.stopPropagation(); reset(o); tell(o, 1200); } });
     // (a mouse over the glass is told what it would take hold of)
-    glassBox.feedbackAt = (x, y) => { // (what a comment is about: ui/feedback-names.js)
-      const r = glassBox.getBoundingClientRect(), o = nearest(where()({ clientX: r.left + x, clientY: r.top + y }));
-      return o ? says(o) : '';
-    };
     /** @type {OrreryGripObj | null} */ let over = null;
     /** @param {OrreryGripObj | null | undefined} o */
     const point = o => { const next = o ?? null; if (over === next) return; if (over) over.g.classList.remove('is-near'); over = next; if (next) { next.g.classList.add('is-near'); tell(next); } else hush(); };

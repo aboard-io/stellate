@@ -120,6 +120,7 @@ interface LabJoin {
   levels?: number[]; splits?: number[]; rate?: number; levelDepth?: number; splitDepth?: number;
 }
 interface LabGrid { inserts: Insert[]; joins: LabJoin[] }
+interface GridEditArgs extends Partial<LabJoin> { cell?: number; slot?: number; insert?: Insert; follow?: (was: string, is: string) => void }
 interface Insert { type: string; p: number[]; rows?: string[]; mix: number; mode: number; on: number; [k: string]: any }
 /** a step of one of Beatlab's lanes */
 interface BeatStep { much: number; likely: number; tied: boolean; glides: boolean }
@@ -296,6 +297,8 @@ interface S88Model {
   sampleHost?: Pick<S88WebApi, 'native' | 'memoryMiB' | 'offline'>;
   /** the cast, which the page reads before its composer (ui/stellate.js) is used */
   castRead?: any;
+  performGenre?: S88AppApi['genreRun'];
+  vinylRead?: MicroProg | null;
   hosts?: typeof S88Hosts;
   SUNG: number;
   sungIsNew(): boolean;
@@ -436,6 +439,7 @@ interface S88Model {
   gridOf(strip: { inserts?: Insert[]; joins?: LabJoin[] } | null | undefined, list?: Insert[]): LabGrid;
   gridOrder(grid: LabGrid): number[];
   gridError(grid: LabGrid): string;
+  gridEdit(grid: LabGrid, action: 'put' | 'move' | 'join', a: GridEditArgs): string;
   insert(o?: Init): Insert;
 
   // mangles (section 4)

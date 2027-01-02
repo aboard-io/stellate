@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Read-only score server (tools/scores/store.mjs + query-worker.mjs + tools/feedback/serve.mjs) and commands (ui/os/app/scores.js) tests.
+// Read-only score server (tools/scores/store.mjs + query-worker.mjs + tools/serve-folder.mjs) and commands (ui/os/app/scores.js) tests.
 // Uses a tiny collection generated with our own MusicXML writer (ui/os/doc/musicxml.js).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import zlib from 'node:zlib';
-import { server } from '../tools/feedback/serve.mjs';
+import { server } from '../tools/serve-folder.mjs';
 import { convert } from '../tools/scores/convert.mjs';
 import { acceptsGzip } from '../tools/scores/store.mjs';
 

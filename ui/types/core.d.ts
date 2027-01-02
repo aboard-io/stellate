@@ -829,7 +829,7 @@ declare var S88Drums: S88DrumsApi;
 // ======================================================================= rhythm.js: window.S88Rhythm, the rhythm cube
 /** a rhythm cube over n steps: corner A at SYNCOPATION 0, B at 127 (METRIC, SYNC, 'EUCLID k [turn]', or a bar's steps) */
 interface RhythmCube { n: number; a?: string | number[] | null; b?: string | number[] | null }
-interface BeatGrid { id:string; period:number; hits:number[]; weights:number[]; name?:string; n?:number; turn?:number }
+interface BeatGrid { parts?: { voices:number; kit?: { pad:number; at:number }[] }[]; id:string; period:number; hits:number[]; weights:number[]; name?:string; n?:number; turn?:number }
 interface S88RhythmApi {
   grids: Record<string,string[]>;
   regular(each:number, bar:number): BeatGrid | null;

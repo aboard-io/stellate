@@ -29,7 +29,7 @@ try {
     await face.waitFor();
     await page.waitForFunction(()=>document.querySelector('.bench88 .reading')?.textContent.includes('ms/div'));
     assert.deepEqual(await face.evaluate(el=>[el.scrollWidth<=el.clientWidth+1,
-      [...el.querySelectorAll('button,select,input')].filter(q=>!q.closest('.fb')).every(q=>{
+      [...el.querySelectorAll('button,select,input')].every(q=>{
         const r=q.getBoundingClientRect();return r.height>=44 && r.width>=44;
       })]),[true,true]);
     const knob=face.locator('[data-knob=TIME]');

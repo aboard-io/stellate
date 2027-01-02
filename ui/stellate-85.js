@@ -406,7 +406,7 @@ function keep() {
 }
 function asSong() {
   play(false); const next = D.newSong(S.p, root.S88Edits); next.s85 = copy(S.p); S.seen = JSON.stringify(S.p);
-  if (root.S88C.exec('song.load', { song: next }, { label: 'S85 NEW SONG' }) !== false) { say(msg('stellate-85-is-your-song', { name: S.p.name })); if (S.host && S.host.changed) S.host.changed(0); } else say(msg('stellate-85-the-song-did-not-open'));
+  if (root.S88C.exec('song.load', { song: next }, { label: 'S85 NEW SONG' }) !== false) { say(msg('stellate-85-is-your-song', { name: S.p.name })); S.host?.setApp?.('gallery'); } else say(msg('stellate-85-the-song-did-not-open'));
   buttons();
 }
 function draw() {

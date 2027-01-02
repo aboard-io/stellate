@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import zlib from 'node:zlib';
-import { server } from '../tools/feedback/serve.mjs';
+import { server } from '../tools/serve-folder.mjs';
 import { classifyShelf, cleanDatabase, extractCatalogue, extractTuneCodes, formatTitle, isBrokenText, repairText } from '../tools/scores/clean.mjs';
 import { makeWriter, openDb, resolveDuplicates } from '../tools/scores/db.mjs';
 import { openScores } from '../tools/scores/store.mjs';
