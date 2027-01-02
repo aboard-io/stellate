@@ -1452,7 +1452,7 @@ C.defs('studios', [
     tip: 'List all composable Stellate Studio SDK layout and musical UI components', gen: () => ({}),
     run: () => {
       const names = COMPONENTS.map(c => c.kind).join(', ');
-      Host.say('SDK (' + COMPONENTS.length + '): ' + names);
+      if (!A.consoleList?.(names)) Host.say(COMPONENTS.length + ' parts to build pages of. The console lists them');
     } },
   { id: 'sdk.copySpec', args: {}, label: 'LLM SPEC', icon: 'studyCode',
     tip: 'Copy the live single-page Stellate SDK prompt contract to clipboard for any LLM', gen: () => ({}),

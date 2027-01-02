@@ -609,7 +609,7 @@ C.defs('design',[
   turn('join','linked','Link','Link this player, so that it moves with the others that are linked'),
   turn('mute','mute','Mute','Leave this player out'),
   {id:'playground.clone',args:{i:'int'},label:'Double',noIcon:'on the player',tip:'A second player of the same role, which can stand somewhere else',
-    when:(_,a)=>!!A.field?.can('clone',a.i,''),whyNot:(_,a)=>noPlayer(a.i)||(seatOf(a.i)?.pin?'Unpin this musician first':'This role has two players already, or cannot have a second'),
+    when:(_,a)=>!!A.field?.can('clone',a.i,''),whyNot:(_,a)=>noPlayer(a.i)||(seatOf(a.i)?.pin?'Unpin this musician first':'This role has two players already, or cannot have a second'),needs:()=>A.field?null:['playground.open',{}],
     gen:()=>({i:0}),run:(_,a)=>attempt(()=>A.field?.edit('clone',a.i,''))},
   {id:'playground.remove',args:{i:'int'},label:'Remove the double',noIcon:'on the player',tip:'Take away a second player',
     when:(_,a)=>!!A.field?.can('remove',a.i,''),whyNot:(_,a)=>noPlayer(a.i)||(seatOf(a.i)?.pin?'Unpin this musician first':'Only a second player can be taken away'),

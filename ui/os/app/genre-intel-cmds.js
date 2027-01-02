@@ -201,7 +201,7 @@ const badLab = (c, a) => !EFFECT_LAB_IDS.has(labType(a)) ? 'Choose one of: ' + [
   || (a.ir != null && labType(a) !== 'VERBLAB' ? 'Only VERBLAB has an IR' : a.ir != null && !okIr(findIrKey(a.ir)) ? 'Unknown IR. Type "labs ir" to list all 25.' : '');
 C.defs('lab', [
   { id: 'lab.list', args: {}, label: 'LIST ALL LABS', noIcon: 'words', tip: 'List all 10 Effect Labs, Voice Lab, and Handwriting Canvas with controls and help links', gen: () => ({}),
-    run: () => { LABS.forEach(l => Host.say(`${l.id}: ${l.about} Controls: ${l.controls}. Help: ${l.help}`)); } },
+    run: () => { if (!A.consoleList?.(LABS.map(l => `${l.id}: ${l.about} Controls: ${l.controls}. Help: ${l.help}`).join('\n'))) Host.say(LABS.map(l => l.id).join(', ')); } },
   { id: 'lab.put', args: { type: 'str', t: 'int?', ir: 'str?', mix: 'num?', main: 'bool?' }, label: 'ADD LAB EFFECT', noIcon: 'a choice', tip: 'Put an Effect Lab on the track in front, on track t, or on the main mix (main=true). An IR goes in the VERBLAB that is there, or in a new one',
     when: (c, a) => !badLab(c, a), whyNot: badLab, gen: () => ({ type: 'VERBLAB', ir: 'jazz-club', mix: 30 }),
     run: (c, a, o) => {

@@ -7,6 +7,7 @@ const { S88: M, S88App: A, S88C: C, S88Ops: O, S88Edits: E } = /** @type {any} *
 const msg = /** @type {any} */ (window).S88L10n.t;
 const icon = 'pSong';
 
+C.engine.hold('session sheet', { get: () => !!A.roomUi?.session, put: (/** @type {any} */ v) => { if (A.roomUi) A.roomUi.session = v; }, passing: true });
 // The transport owns the queue. Ignore its previous snapshot after
 // remapping, undo or load until a fresh status arrives.
 let obsolete, previous = M.song;
@@ -93,9 +94,9 @@ C.defs('session', [
   { id: 'session.open', args: { open: 'bool?' }, writes: [], icon,
     label: () => msg('session-open'), tip: () => msg('session-open-tip'), gen: () => ({ open: true }),
     run(_c, a) {
-      A.roomUi ||= {};
-      A.roomUi.session = a.open == null ? !A.roomUi.session : !!a.open;
-      return null;
+      const ui = A.roomUi ||= {}, open = a.open == null ? !ui.session : !!a.open;
+      if (open === !!ui.session) return C.SAME;
+      ui.session = open; return null;
     } },
 
   { id: 'session.name', args: { k: 'int', value: 'str' }, writes: ['scenes'], icon: 'rename',

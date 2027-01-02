@@ -408,6 +408,7 @@ C.defs('global', [
     icon: 'rec', args: { name: 'str?' }, noGen,
     when: () => !start && !running, whyNot: () => msg(running ? 'macro-running' : 'macro-busy'),
     run(_c, a) {
+      if (C.engine.reaches('the recorder of macros')) return null;
       D.seal();
       const front = C.front();
       const who = D.whos()[front.track];
@@ -423,7 +424,7 @@ C.defs('global', [
     when: (c, a) => !stopReason(a), whyNot: (c, a) => stopReason(a),
     run: (c, a) => finish(a.name || name) },
   { id: 'macro.cancel', label: msg('macro-cancel'), tip: msg('macro-cancel-tip'),
-    icon: 'del', args: {}, noGen, when: () => !!start, whyNot: msg('macro-idle'), run: clear },
+    icon: 'del', args: {}, noGen, when: () => !!start, whyNot: msg('macro-idle'), run: () => { if (!C.engine.reaches('the recorder of macros')) clear(); } },
   { id: 'macro.run', label: msg('macro-run'), tip: msg('macro-run-tip'),
     icon: 'play', args: { name: 'str', values: 'obj?' }, noGen,
     when: (c, a) => !running && !!own.get(a.name),

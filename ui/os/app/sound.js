@@ -164,7 +164,7 @@ const morphMode = (/** @type {Partial<Operator> | null | undefined} */ op) => !o
 const morphEnvOf = (/** @type {Partial<Operator>} */ op) => { const m = op.morph || /** @type {Partial<Morph>} */ ({}); return { env: Object.assign({ a: 0, d: 2000, s: 40, r: 300 }, m.env || {}), depth: m.depth != null ? m.depth : 100, axis: Math.max(0, AXES.indexOf(m.axis || 'Z')) }; };
 // needs (the walk's way in): an operator whose MORPH is ENV, else a TABLE operator's MORPH set to ENV, else a TABLE operator
 /** @type {(c: CommandCtx, a?: CommandArgs) => [string, CommandArgs] | null} */
-const morphEnvNeeds = (c, a) => { const ops = /** @type {Operator[]} */ ((c.tr && c.tr.patch && c.tr.patch.ops) || []);
+const morphEnvNeeds = (c, a) => { const ops = /** @type {Operator[]} */ (patchOf(c)?.ops || []);
   const k = a?.k ?? ops.findIndex(o => o && o.type === 'TABLE'); if (morphMode(ops[k]) === 1) return null;
   return ops[k]?.type === 'TABLE' ? ['op.morph', { k, env: true }] : A.ofKind(c, Math.max(0, k), 'TABLE'); };
 /** a sound that goes on the pad in front, not on the track @param {CommandCtx} c @param {any} w */
@@ -277,7 +277,7 @@ C.defs('sound', [
     prompt: { title: 'KEEP THIS SHAPE', text: 'A name for this operator sound:', value: (c, a) => ((opOf(c, a.k) || {}).type || 'SHAPE') + ' MINE', max: 14 }, gen: (c, r) => ({ k: rnd(r, 4), value: 'MINE ' + rnd(r, 99) }),
     run: (c, a) => { const o = O.clone(opOf(c, a.k)), name = String(a.value || '').toUpperCase().slice(0, 14); delete o.mangles; if (!name) return [];
       return L.saveUser('ops', name, { name, cat: 'USER', op: o }).then(() => { A.opFromSet(a.k, name); Host.say('Kept ' + name + ' as an operator sound'); return null; }); } },
-  { id: 'op.copy', whyNot: NO_OP, args: { k: 'int' }, label: 'COPY TO THE NEXT', icon: 'dup', when: (c, a) => !!opOf(c, a.k), tip: 'Copy this operator to the next one', gen: kArgs, run: (c, a) => { Host.say('Copied ' + OPN[a.k] + ' to ' + OPN[(a.k + 1) % 4]); return [O.set(PP(c).concat('ops', (a.k + 1) % 4), O.clone(opOf(c, a.k)))]; } },
+  { id: 'op.copy', whyNot: (c, a) => opOf(c, a.k) ? 'The next operator is of another family of instruments, and a sound is of one' : NO_OP, args: { k: 'int' }, label: 'COPY TO THE NEXT', icon: 'dup', when: (c, a) => !!opOf(c, a.k) && sameKind(c, (a.k + 1) % 4, opOf(c, a.k).type, opOf(c, a.k).table, opOf(c, a.k).live), tip: 'Copy this operator to the next one', gen: kArgs, run: (c, a) => { Host.say('Copied ' + OPN[a.k] + ' to ' + OPN[(a.k + 1) % 4]); return [O.set(PP(c).concat('ops', (a.k + 1) % 4), O.clone(opOf(c, a.k)))]; } },
   // CHORUS (spec 57.1): the unison tuned by a frequency ratio, not DETUNE's cents; on, it doubles a single voice
   { id: 'op.chorus', args: { k: 'int' }, label: 'CHORUS', short: 'CHORUS', noIcon: 'a field', when: (c, a) => unisonOk(opOf(c, a.k)), whyNot: 'Only an operator with a unison has a chorus',
     tip: 'Unison by a ratio: 1.005 thickens, 2.010 rings like a bell. OFF, SPRD tunes it',

@@ -136,7 +136,7 @@ C.defs('driver', [
     value: { path: (c, a) => PP(c).concat('ops', a.k, a.key), min: 0, max: 4, def: 0 }, gen: (c, r) => ({ k: rnd(r, 4), key: r() < 0.5 ? 'sync' : 'ring', value: rnd(r, 5) }) },
   { id: 'sound.audition', args: { on: 'bool?', tap: 'bool?' }, label: 'AUDITION', short: 'AUDITION', icon: 'speaker', tip: 'Hold to hear a note as it plays now. Let go to hear its release',
     gen: () => ({ tap: true }),
-    run: (c, a) => { const n = auditionNote(c); if (M.start) M.start(); if (a.on || a.tap) { U.drv.held = { t: c.t, n }; if (M.noteOn) M.noteOn(c.t, n, 100); }
+    run: (c, a) => { a = a.on == null ? { ...a, tap: true } : a; const n = auditionNote(c); if (M.start) M.start(); if (a.on || a.tap) { U.drv.held = { t: c.t, n }; if (M.noteOn) M.noteOn(c.t, n, 100); }
       if (a.tap || a.on === false) { const h = U.drv.held || { t: c.t, n }; U.drv.held = null; if (M.noteOff) M.noteOff(h.t, h.n); } } },
 ]);
 // ======================================================================= the driver, run on the screen

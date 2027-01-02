@@ -171,11 +171,13 @@ const wornOut = (/** @type {any} */ c, /** @type {any} */ a) => wheelOf(c, a.t, 
 const cutting = (/** @type {any} */ c, /** @type {any} */ a) => {
   const t = trackOf(c.s, a.t); if (t < 0) return { why: NONE() }; const s = read(c.s, t), x = wheelOf(c, a.t, (/** @type {any} */ q) => plays_(q) && (a.slot == null || q.slot === T.slotFor(s, a.slot))); if (!x) return { why: msg('tabletop-why-no-roll') };
   let roll = /** @type {any} */ (null);
-  if (a.track != null) {
-    const of = c.s.tracks[a.track]; if (!of || a.track === t) return { why: msg('tabletop-why-no-track') };
+  // (with neither a track nor notes said, the first other track that has some)
+  const from = a.track ?? (a.notes ? null : c.s.tracks.findIndex((/** @type {any} */ q, /** @type {number} */ k) => k !== t && q.mode !== 4 && q.patterns.some((/** @type {any} */ p) => p.notes.length)));
+  if (from != null) {
+    const of = c.s.tracks[from]; if (!of || from === t) return { why: msg('tabletop-why-no-track') };
     // (a track that is muted has its roll too: it is muted so that only the piano plays it)
-    const sc = /** @type {any} */ (window).S88Score.fromSong({ ...c.s, tracks: c.s.tracks.map((/** @type {any} */ q, /** @type {number} */ k) => (k === a.track ? { ...q, mute: 0 } : q)) });
-    roll = T.punched(sc.parts.filter((/** @type {any} */ p) => p.t === a.track), { name: of.name || '', pedal: a.pedal ?? true });
+    const sc = /** @type {any} */ (window).S88Score.fromSong({ ...c.s, tracks: c.s.tracks.map((/** @type {any} */ q, /** @type {number} */ k) => (k === from ? { ...q, mute: 0 } : q)) });
+    roll = T.punched(sc.parts.filter((/** @type {any} */ p) => p.t === from), { name: of.name || '', pedal: a.pedal ?? true });
   } else roll = { name: a.name || '', notes: a.notes || [], length: a.length };
   const next = T.acts.roll(s, { slot: x.slot, roll: { ...roll, again: a.again ? 1 : 0, ...(a.length ? { length: a.length } : {}) } }, loop(c.s)); return typeof next === 'string' ? { why: next } : { t, next };
 };
@@ -419,7 +421,7 @@ C.defs('tabletop', [
     opts: () => beats().map((/** @type {any} */ g) => ({ label: g.name, value: g.name })),
     when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && (a.name == null || !beating(c, a).why), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => beating(c, a).why || '',
     gen: (/** @type {any} */ c, /** @type {any} */ r) => { const l = beats(); return slotOf(c, hammers) != null && l.length ? { name: l[Math.floor(r() * l.length)].name } : null; },
-    run: (/** @type {any} */ c, /** @type {any} */ a) => { const d = beating(c, a); return d.next ? [O.set(['tracks', d.t, 'host', 'state'], d.next)] : null; } },
+    run: (/** @type {any} */ c, /** @type {any} */ a) => { const d = beating(c, a); if (!d.next) Host.say(d.why); return d.next ? [O.set(['tracks', d.t, 'host', 'state'], d.next)] : false; } },
   { id: 'room.learn', args: { track: 'int', bar: 'int?', t: 'int?' }, writes: ['tracks'], icon, needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
     label: () => msg('tabletop-learn'), tip: () => msg('tabletop-learn-tip'),
     when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && (a.track == null || !learning(c, a).why), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => learning(c, a).why || '',
@@ -458,9 +460,9 @@ C.defs('tabletop', [
   // ---- the paper in a player piano, and what has become of the piano (docs/TABLE.md)
   { id: 'room.roll', args: { slot: 'int|str?', track: 'int?', notes: 'list?', name: 'str?', length: 'num?', again: 'bool?', pedal: 'bool?', t: 'int?' }, writes: ['tracks'], icon, ...players,
     label: () => msg('tabletop-roll'), tip: () => msg('tabletop-roll-tip'),
-    when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && (a.track == null && a.notes == null || !cutting(c, a).why), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => cutting(c, a).why || '',
+    when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && !cutting(c, a).why, whyNot: (/** @type {any} */ c, /** @type {any} */ a) => cutting(c, a).why || '',
     gen: (/** @type {any} */ c, /** @type {any} */ r) => { const slot = slotOf(c, plays_); return slot == null ? null : { slot, again: true, length: 16, notes: Array.from({ length: 8 }, (_, i) => [i * 2, 48 + Math.floor(r() * 24), 1.5, 90]).flat() }; },
-    run: (/** @type {any} */ c, /** @type {any} */ a) => { const d = cutting(c, a); return d.next ? [O.set(['tracks', d.t, 'host', 'state'], d.next)] : null; } },
+    run: (/** @type {any} */ c, /** @type {any} */ a) => { const d = cutting(c, a); if (!d.next) { Host.say(d.why); return false; } return [O.set(['tracks', d.t, 'host', 'state'], d.next)]; } },
   // ---- thrown (the engine says where it goes and what is heard of it: ui/table/throw.js. Once it lies still the song keeps where)
   act('throw', { what: 'str', slot: 'int|str?', to: 'list?', from: 'list?', way: 'list?', spin: 'list?', when: 'num?', one: 'int?', lies: 'list?' }, () => null, { noGen: true, opts: () => T.THROWS.map((/** @type {string} */ w) => ({ label: msg('tabletop-throws-' + w), value: w })),
     run: (/** @type {any} */ c, /** @type {any} */ a) => {

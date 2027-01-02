@@ -23,6 +23,8 @@ module.exports = ({ S, O, M, aims, loose, small }) => {
   /** the same of everything in front of and behind a step: only what the step made wrong is its own fault
    * @param {(s: any) => string[]} wrong @returns {Rule['each']} */
   const noMore = wrong => s => { if (!moved(s)) return; const was = new Set(wrong(s.before.song)); return wrong(s.after.song).find(x => !was.has(x)) || true; };
+  /** the same of a track, which takes its faults along when it is moved or copied @param {(t: any) => string} wrong @returns {Rule['each']} */
+  const noMoreOf = wrong => s => { if (!moved(s)) return; const was = s.before.song.tracks.filter(wrong), k = s.after.song.tracks.findIndex((/** @type {any} */ t) => wrong(t) && !was.some((/** @type {any} */ w) => O.equal(w.patterns, t.patterns) || w.name === t.name)); return k < 0 || `track ${k + 1} ${wrong(s.after.song.tracks[k])}`; };
   const twice = (/** @type {any[]} */ l) => l.find((x, i) => l.indexOf(x) !== i);
   const note = (/** @type {object} */ o) => M.note({ s: 0, n: 60, ...o });
   /** every number and word in the song that no file can hold @param {any} x @param {string} at @returns {string} */
@@ -40,7 +42,8 @@ module.exports = ({ S, O, M, aims, loose, small }) => {
       breaks: [makes(s => { s.bpm = 9999; })], fits: fine },
     { id: 'song-is-data', says: 'A song holds only what a file can hold: no NaN, no endless number, no function', each: s => !moved(s) || !unsaid(s.after.song, 'song') || unsaid(s.after.song, 'song'), breaks: [makes(s => { s.tracks[0].level = NaN; }), makes(s => { s.bpm = Infinity; }), makes(s => { s.band = { f() {} }; })], fits: fine },
     { id: 'song-is-not-written-in', says: 'A command gives a new song and leaves the one before as it was', each: s => s.was === undefined || JSON.stringify(s.before.song) === s.was, breaks: [/** @type {any} */ ({ ...makes(() => {}), was: '{}' })] },
-    { id: 'nothing-points-at-nothing', says: 'Whatever names a track, a pattern, a part, a sound, a pad or an effect names one that is there', each: noMore(s => loose(s)), breaks: [makes(s => { s.tracks[0].wordsFrom = 40; }), makes(s => { s.zones = [{ t: 9, lo: 0, hi: 127 }]; })], fits: fine },
+    { id: 'nothing-points-at-nothing', says: 'Whatever names a track, a pattern, a part, a sound, a pad or an effect names one that is there', // (INSERT 1 to 3 are places of every strip, empty or not: a route there waits for an effect, as a cable in a socket does)
+      each: noMore(s => loose(s).filter(x => !x.endsWith(' names no insert'))), breaks: [makes(s => { s.tracks[0].wordsFrom = 40; }), makes(s => { s.zones = [{ t: 9, lo: 0, hi: 127 }]; })], fits: fine },
     { id: 'one-act-does-not-blow-it-up', says: 'One act does not make a song four times as large, and a megabyte larger', each: s => !moved(s) || sizes(s.after.song) < 1e6 || sizes(s.after.song) < 4 * sizes(s.before.song) + 1e6, breaks: [makes(s => { s.note = 'x'.repeat(3e6); })], fits: fine },
 
     // ---- there is always something to play, and to stand on
@@ -58,14 +61,14 @@ module.exports = ({ S, O, M, aims, loose, small }) => {
 
     // ---- notes
     { id: 'notes-inside-their-pattern', says: 'A note begins inside its pattern',
-      each: noMore(s => s.tracks.flatMap((/** @type {any} */ t, /** @type {number} */ k) => t.patterns.flatMap((/** @type {any} */ p, /** @type {number} */ j) => p.notes.some((/** @type {any} */ n) => n.s < 0 || n.s >= p.len) ? [`track ${k + 1}, pattern ${j + 1} has a note past its end`] : []))),
+      each: noMore(s => s.tracks.flatMap((/** @type {any} */ t, /** @type {number} */ k) => t.patterns.flatMap((/** @type {any} */ p, /** @type {number} */ j) => p.notes.some((/** @type {any} */ n) => n.s < 0 || n.s >= ((t.mode === 3 && p.padSteps?.[n.n]) || p.len)) ? [`track ${k + 1}, pattern ${j + 1} has a note past its end`] : []))),
       breaks: [makes(s => { const p = s.tracks[0].patterns[0]; p.notes = [note({ s: p.len })]; })], fits: fine },
     { id: 'notes-can-be-heard', says: 'A note has a length and a strength', always: ofNotes((n, at) => (n.l ?? 1) > 0 && (n.v ?? 100) > 0 ? '' : `${at} cannot be heard`), breaks: [makes(s => { s.tracks[0].patterns[0].notes = [note({ l: 0 })]; }), makes(s => { s.tracks[0].patterns[0].notes = [note({ v: 0 })]; })], fits: fine },
     { id: 'notes-are-keys', says: 'A note is one of the 128 keys', always: ofNotes((n, at) => Number.isInteger(n.n) && n.n >= 0 && n.n < 128 ? '' : `${at} is key ${n.n}`), breaks: [makes(s => { s.tracks[0].patterns[0].notes = [note({ n: 128 })]; }), makes(s => { s.tracks[0].patterns[0].notes = [note({ n: 60.5 })]; })], fits: fine },
     { id: 'no-note-twice', says: 'No note is written twice in one place: it would only be louder, and stay when one is deleted',
       each: noMore(s => s.tracks.flatMap((/** @type {any} */ t, /** @type {number} */ k) => t.patterns.flatMap((/** @type {any} */ p, /** @type {number} */ j) => twice(p.notes.map((/** @type {any} */ n) => JSON.stringify({ ...n, id: 0 }))) ? [`track ${k + 1}, pattern ${j + 1} has a note twice`] : []))),
       breaks: [makes(s => { s.tracks[0].patterns[0].notes = [note({}), note({})]; })], fits: fine },
-    { id: 'drum-notes-hit-drums', says: 'A note of a drum track is one of the pads it has', each: noMore(s => s.tracks.flatMap((/** @type {any} */ t, /** @type {number} */ k) => t.mode === 3 && t.patterns.some((/** @type {any} */ p) => p.notes.some((/** @type {any} */ n) => n.n >= M.padsOf(t))) ? [`track ${k + 1} has notes on pads that are not there`] : [])),
+    { id: 'drum-notes-hit-drums', says: 'A note of a drum track is one of the pads it has', each: noMoreOf(t => t.mode === 3 && t.patterns.some((/** @type {any} */ p) => p.notes.some((/** @type {any} */ n) => n.n >= M.padsOf(t))) ? 'has notes on pads that are not there' : ''),
       breaks: [makes(s => { const t = s.tracks[0]; t.mode = 3; t.kit = [M.patch({})]; t.patterns[0].notes = [note({ n: 99 })]; })], fits: fine },
 
     // ---- time

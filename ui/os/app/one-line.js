@@ -203,7 +203,7 @@ C.defs('files', [
     run: (/** @type {CommandCtx} */ _c, /** @type {CommandArgs} */ a) => {
       const ex = explain(String(a.text || '')), text = OL.explained(ex);
       // (the whole of it where there is a console to read it in, and else its first lines)
-      if (!A.consoleList?.(text)) window.S88Host.say(text);
+      if (!A.consoleList?.(text)) window.S88Host.say(text.split('\n')[0].slice(0, 190));
       return ex;
     },
     gen: () => ({ text: 'Am 126; bass: a c d x8; drums: k8 h2' }) },

@@ -1216,7 +1216,7 @@ C.defs('notes', [
     args: { id: 'str?', preset: 'str?', program: 'obj?', spl: 'str?', t: 'int?', p: 'int?', fromBar: 'int?', toBar: 'int?', notes: 'list?', live: 'bool?', separateVoices: 'bool?', seed: 'int?' },
     writes: ['tracks', 'scenes.*.pats', 'sections.*.bars', 'score', 'transformLinks'],
     example: { preset: 'fugue-4', live: true },
-    when: (c, a) => !!(c.s.tracks && c.s.tracks[a.t != null ? a.t : c.t]),
+    when: (c, a) => { const t = a.t ?? c.t, tr = c.s.tracks?.[t]; return !!tr?.patterns[a.p ?? (t === c.t ? c.p : tr.cur || 0)]?.notes.length; },
     whyNot: () => 'Choose a track with notes first',
     needs: c => c.pat?.notes.length ? null : ['note.add', { notes: [{ s: 0, n: 60, l: 1 }] }],
     gen: c => {

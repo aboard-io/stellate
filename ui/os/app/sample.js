@@ -142,6 +142,8 @@ const shownZone = () => { const g = selGroup(); return g ? zoneFor(g, U.sample.l
 const slicesNow = () => { const s = M.samples[shownZone()]; return s && Array.isArray(s.slices) && s.slices.length > 1 ? s.slices : null; };
 // what an operator stores for the chopped zone: an instrument's one recording by its name, a zone of several by its number
 const zoneValue = (/** @type {SampleGroup} */ g, /** @type {number} */ si) => g.idx.length > 1 ? si : D.sampleValue(g);
+/** what puts a sample on the waveform: one of the song's, or one brought in @returns {[string, CommandArgs] | null} */
+const aSample = () => { if (selGroup()) return null; const g = D.sampleGroups()[0]; return g ? ['sample.audition', { group: g.group }] : ['audio.import', {}]; };
 C.defs('sample', [
   { id: 'sample.audition', whyNot: (_c, a) => 'No sample called ' + a.group, args: { group: 'str' }, label: 'LISTEN', icon: 'speaker', when: (c, a) => !!groupNamed(a.group), tip: (c, a) => { const g = groupNamed(a.group); return g ? 'Listen to ' + g.group : 'Hear a sample before you take it'; },
     gen: pickGroup, run: (c, a) => { U.sample.sel = a.group; audition(/** @type {SampleGroup} */ (groupNamed(a.group))); } },
@@ -150,7 +152,7 @@ C.defs('sample', [
     run: c => { const g = /** @type {SampleGroup} */ (groupNamed(U.sample.sel)), s = M.samples[g.best] || {}, n = A.drum() ? 36 + U.pad : (s.root || 60); const ops = use(g); if (!ops) return false; setTimeout(() => { M.liveNoteOn(c.t, n, 110); setTimeout(() => M.liveNoteOff(c.t, n), 600); }, 0); return ops; } },
   { id: 'sample.chopBy', args: { value: 'int' }, label: 'CHOP BY', noIcon: 'a choice', tip: (c, a) => (CHOP_BY[a.value != null ? a.value : U.sample.chopBy | 0] || CHOP_BY[0]).tip, get: () => clamp(U.sample.chopBy | 0, 0, CHOP_BY.length - 1),
     gen: (c, r) => ({ value: rnd(r, CHOP_BY.length) }), run: (c, a) => { U.sample.chopBy = clamp(a.value | 0, 0, CHOP_BY.length - 1); } },
-  { id: 'sample.chop', whyNot: () => selGroup() ? 'Chop by ' + CHOP_BY.map(x => x.id).join(', ') : 'Choose a sample first', args: { how: 'str?' }, label: 'CHOP', short: 'CHOP', icon: 'fx:BEATLAB', when: (c, a) => !!selGroup() && !!chopOf(a.how != null ? a.how : CHOP_BY[U.sample.chopBy | 0].id),
+  { id: 'sample.chop', whyNot: () => selGroup() ? 'Chop by ' + CHOP_BY.map(x => x.id).join(', ') : 'Choose a sample first', args: { how: 'str?' }, label: 'CHOP', short: 'CHOP', icon: 'fx:BEATLAB', when: (c, a) => !!selGroup() && !!chopOf(a.how != null ? a.how : CHOP_BY[U.sample.chopBy | 0].id), needs: aSample,
     tip: (c, a) => (chopOf(a.how != null ? a.how : CHOP_BY[U.sample.chopBy | 0].id) || CHOP_BY[0]).tip, gen: (c, r) => ({ how: CHOP_BY[rnd(r, CHOP_BY.length)].id }),
     run: (c, a) => {
       const by = /** @type {ChopBy} */ (chopOf(a.how != null ? a.how : CHOP_BY[U.sample.chopBy | 0].id)), si = shownZone();
@@ -271,7 +273,7 @@ C.defs('sample', [
     opts: () => [{ label: 'NONE', tip: 'Imports go on as they are' }].concat(ERAS.map(x => ({ label: x.id, tip: 'Imports go on as ' + x.id }))),
     gen: (c, r) => ({ value: rnd(r, ERAS.length + 1) }), run: (c, a) => { const v = clamp(a.value | 0, 0, ERAS.length); Host.say(v ? 'Imports: ' + ERAS[v - 1].id : 'Imports: as they are'); return [O.set(['importEra'], v)]; } },
   { id: 'sample.loopFind', args: {}, label: 'FIND LOOP', short: 'FIND LOOP', icon: 'loop', when: () => { const s = M.samples[shownZone()]; return !!s && (s.len ?? s.data?.length ?? 0) >= 256; },
-    whyNot: () => 'A sample on the waveform', tip: 'Loop points at zero crossings where the wave matches', gen: () => ({}),
+    whyNot: () => 'A sample on the waveform', needs: aSample, tip: 'Loop points at zero crossings where the wave matches', gen: () => ({}),
     run: async () => { const si = shownZone(), s = M.samples[si], data = s && (s.data || await M.sampleData(s)); if (!data) return null;
       const lp = A.sampleLoopOf(s); U.sample.loops = A.loopFind(data, lp.loop >= 0 ? lp.loop : undefined, lp.loopEnd > 0 ? lp.loopEnd : undefined); U.sample.loopsOf = si;
       if (!U.sample.loops.length) { Host.say('No loop points found here'); return null; }

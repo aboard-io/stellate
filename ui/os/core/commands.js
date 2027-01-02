@@ -226,7 +226,9 @@ C.rules = []; C.strict = false;
 C.session = typeof document === 'undefined' ? 1 : 1 + Math.floor(Math.random() * 2147483645);
 let acts = 0;
 /** @type {number | null} */ let thrown = null;
-C.dice = M.dice = () => { thrown = ((thrown ?? (C.session + acts * 7919) % 2147483646 + 1) * 48271) % 2147483647; return thrown / 2147483647; };
+/** where chance begins for this command: near numbers begin far apart */
+const first = () => { let h = Math.imul(C.session ^ Math.imul(acts + 1, 0x9E3779B1), 0x85EBCA6B); h ^= h >>> 15; h = Math.imul(h, 0xC2B2AE35); return ((h ^ h >>> 13) >>> 0) % 2147483646 + 1; };
+C.dice = M.dice = () => { thrown = ((thrown ?? first()) * 48271) % 2147483647; return thrown / 2147483647; };
 /** what a run gives back where all is so already: nothing is written, and whoever asked is told */
 C.SAME = /** @type {Op[]} */ (/** @type {unknown} */ (Object.freeze([])));
 const same = (/** @type {any} */ r) => { if (r !== C.SAME) return r; engine.said('It is so already'); return null; };

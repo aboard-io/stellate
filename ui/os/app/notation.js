@@ -713,7 +713,7 @@ C.defs('notation', [
       return useRoll.length > 0 && useRoll.every((/** @type {number} */ idx) => idx >= 0 && idx < pat.notes.length);
     },
     whyNot: () => 'Select or specify at least one valid note to edit',
-    needs: c => c.pat.notes.length ? null : ['notation.note.put', { t: c.t, bar: 0, step: 0, n: 60, l: 4 }],
+    needs: c => !c.pat || c.pat.notes.length ? null : ['notation.note.put', { t: c.t, bar: 0, step: 0, n: c.drum ? 0 : 60, l: 4 }],
     gen: (c, r) => c.pat.notes.length ? { t: c.t, p: c.p, i: rnd(r, c.pat.notes.length), dn: r() < 0.5 ? 1 : -1 } : null,
     run: (c, a) => {
       const t = a.t ?? (selection.notes[0]?.t ?? c.t);

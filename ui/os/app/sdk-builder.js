@@ -441,6 +441,8 @@ const state = {
   /** Inspector tab in DESIGN mode: 'widget' | 'cartridge' */
   insTab: 'widget',
 };
+/** (put away, there is nothing of it to see. Open, all of it is data) */
+C.engine.hold('studio builder', { get: () => state.active ? structuredClone({ ...state, drag: null }) : { active: false }, put: v => { Object.assign(state, structuredClone(v)); }, passing: true });
 
 function pushUndo() {
   state.undoStack.push(clone(state.tree));
@@ -1733,7 +1735,7 @@ C.defs('studios', [
       Host.say('ADDED ' + pal.label);
     } },
   { id: 'sdk.builder.remove', args: { path: 'str?' }, label: 'REMOVE', icon: 'trash', tip: 'Remove the selected widget from the studio',
-    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
+    when: (c, a) => state.active && String(a.path || state.sel || 'r') !== 'r' && !!getNode(state.tree, String(a.path || state.sel)), whyNot: () => state.active ? 'Choose a widget of the studio first' : 'Studio Builder is not open', gen: () => ({}),
     run: (c, a) => { deleteNode(String(a.path || state.sel || 'r')); syncCodeFromTree(); } },
   { id: 'sdk.builder.undo', args: {}, label: 'UNDO', icon: 'left', tip: 'Undo last layout change',
     when: () => !!state.active && state.undoStack.length > 0, whyNot: () => 'Nothing to undo', gen: () => ({}),

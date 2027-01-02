@@ -24,7 +24,7 @@ const now = () => /** @type {Live | null} */ (/** @type {any} */ (U).live);
 let clock = 0;
 const put = (/** @type {Live | null} */ l) => {
   /** @type {any} */ (U).live = l;
-  if (l && !clock) clock = setInterval(() => { tick(); }, 40);
+  if (l && !clock && !C.engine.trying) clock = setInterval(() => { tick(); }, 40);
   if (!l && clock) { clearInterval(clock); clock = 0; }
 };
 const barNow = () => (M.heardSteps ? M.heardSteps() : 0) / BAR;

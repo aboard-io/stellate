@@ -538,6 +538,7 @@ A.noteDefs([
       }
       const label = /** @type {any} */ (window).S88L10n.t(a.copy == null ? 'drum-key-pattern' : 'drum-key-copy');
       if (ops.length && !doc.dispatch(ops, { label })) return false;
+      if (!ops.length && c.p === a.i && !A.playing()) return C.SAME;
       A.transport({ type: 'LAUNCH_PATTERN', t: c.t, p: a.i });
       if (ops.length) doc.gather(mark, label);
     } },
