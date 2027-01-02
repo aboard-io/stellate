@@ -549,6 +549,7 @@ function lifted(work) {
   };
   /** @type {T | undefined} */ let got;
   let hasGot = false;
+  const before = resting; resting = l; // (what the work itself does with it: a command that takes it off: Doc.tried)
   try {
     const res = work();
     got = res;
@@ -557,7 +558,7 @@ function lifted(work) {
   } finally {
     const thenFn = hasGot && got !== null && typeof got === 'object' ? Reflect.get(got, 'then') : null;
     if (typeof thenFn === 'function') { resting = l; thenFn.call(got, again, again); }
-    else again();
+    else { resting = before; again(); }
   }
 }
 Doc.trying = () => !!trial;

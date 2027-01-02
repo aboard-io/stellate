@@ -88,34 +88,34 @@ The page makes a list of changes. `A.editBy` looks for a command that does just 
 | --- | --- | --- | --- |
 | Stellate 85: every edit of notes, words, sounds, pattern, tempo and name | [`stellate-85.js:40`](../ui/stellate-85.js#L40) | map | `s85.put` |
 | Stellate 85: keep as tracks | [`stellate-85.js:403`](../ui/stellate-85.js#L403) | map | `s85.put`, with `tracks` |
-| Compose: put the part, or the sound, of a genre | [`room-compose.js:214`](../ui/room-compose.js#L214) | todo | `band.pick` and `phrase.put` are near |
-| Compose: put down an idea grown into a line | [`room-compose.js:589`](../ui/room-compose.js#L589) | todo | `phrase.put` is near |
-| Lesson: put its tune in the song | [`room-learn.js:44`](../ui/room-learn.js#L44) | todo | `notes.put` is near. This one writes several tracks and the chords |
-| A lab or a studio keeps its notes in the song | [`room-host.js:59`](../ui/room-host.js#L59) | todo | `notes.put`, widened to a new pattern and several tracks |
-| Chord harp: Keep notes | [`sound-workshops.js:164`](../ui/sound-workshops.js#L164) | todo | goes round `chordHarp.keep` |
-| A studio installs the effect that a script makes | [`room-host.js:90`](../ui/room-host.js#L90) | todo | goes round `insert.program` |
-| Tempo in the bar, in a song with a tempo line | [`daw.js:194`](../ui/daw.js#L194) | todo | goes round `tempo.here`. (With no tempo line it is `song.bpm` already) |
-| Console amount | [`daw.js:822`](../ui/daw.js#L822) | todo | goes round `mix.consoleAmount` |
-| A sound's envelope, over all its layers | [`daw.js:633`](../ui/daw.js#L633) | todo | goes round `env.put`, widened to several layers |
-| The length of a drum | [`daw.js:675`](../ui/daw.js#L675) | todo | goes round `env.put`, widened in the same way |
+| Compose: put the part, or the sound, of a genre | [`room-compose.js:214`](../ui/room-compose.js#L214) | map | `band.rewrite` |
+| Compose: put down an idea grown into a line | [`room-compose.js:589`](../ui/room-compose.js#L589) | map | `phrase.grow` |
+| Lesson: put its tune in the song | [`room-learn.js:44`](../ui/room-learn.js#L44) | map | `notes.put`, with `parts` and `chords` |
+| A lab or a studio keeps its notes in the song | [`room-host.js:59`](../ui/room-host.js#L59) | map | `notes.put`, with `parts` |
+| Chord harp: Keep notes | [`sound-workshops.js:164`](../ui/sound-workshops.js#L164) | map | `chordHarp.keep`, with the part `k` |
+| A studio installs the effect that a script makes | [`room-host.js:90`](../ui/room-host.js#L90) | map | `insert.program` |
+| Tempo in the bar, in a song with a tempo line | [`daw.js:194`](../ui/daw.js#L194) | map | `tempo.here`, with `from` for a drag |
+| Console amount | [`daw.js:822`](../ui/daw.js#L822) | map | `mix.consoleAmount`, with `drag` |
+| A sound's envelope, over all its layers | [`daw.js:633`](../ui/daw.js#L633) | map | `env.put`, with `layers` |
+| The length of a drum | [`daw.js:675`](../ui/daw.js#L675) | map | `env.put`, with `layers` |
 | A knob of a modelled instrument | [`daw-devices.js:245`](../ui/daw-devices.js#L245) | map | `patch.set` |
 | All knobs of a modelled instrument back as they came | [`daw-devices.js:250`](../ui/daw-devices.js#L250) | map | `instrument.reset` |
 | A knob on the small device panel, one that is part of a rack | [`daw-devices.js:84`](../ui/daw-devices.js#L84) | map | `track.knob` |
 | A knob on the small device panel, any other | [`daw-devices.js:88`](../ui/daw-devices.js#L88) | map | `patch.set` |
 | The instrument's own text, applied | [`kit/model-lab.js:1268`](../ui/kit/model-lab.js#L1268) | map | `patch.set` |
-| 3 Oscillator Mono: its knobs | [`mono3.js:754`](../ui/mono3.js#L754) | todo | goes round `track.knobs` for the rack. Its copy in the labs needs one |
-| 3 Oscillator Mono: a preset | [`mono3.js:939`](../ui/mono3.js#L939) | todo | `instrument.load` is near |
-| A drawn synth puts its rack on the track, and turns its knobs | [`kit/sketch-paper.js:416`](../ui/kit/sketch-paper.js#L416) | todo | goes round `instrument.load`, `track.knobs` |
-| Cube in a rack: the level of a slot | [`rack-cube.js:95`](../ui/rack-cube.js#L95) | todo | goes round `op.value` |
-| An effect module in a rack: its big panel | [`rack-studio.js:1164`](../ui/rack-studio.js#L1164) | todo | goes round `rack.param`, widened to a whole effect |
-| Compare two versions of an effect: keep one | [`kit/fx-face.js:549`](../ui/kit/fx-face.js#L549) | todo | `insert.lab` is near: the same act for a lab effect |
-| Transform in the score: each trial goes into the song | [`room-score.js:1497`](../ui/room-score.js#L1497), [`room-score.js:1512`](../ui/room-score.js#L1512) | todo | `transform.audition` is for one already attached |
-| Score: the trial is taken off | [`room-score.js:1446`](../ui/room-score.js#L1446) | todo | needs one: the other half of the same command |
-| Use what was only looked at | [`surface.js:753`](../ui/surface.js#L753) | todo | needs one: a look at a room is kept by this press alone |
-| Video: a glitch or synth slider while automation records | [`video-synth/bay.js:124`](../ui/video-synth/bay.js#L124) | todo | goes round `auto.point` |
-| Video: the same, on the synth's own panel | [`video-synth/panel.js:186`](../ui/video-synth/panel.js#L186) | todo | goes round `auto.point` |
-| Video: the same, in the video panel | [`video-panel.js:30`](../ui/video-panel.js#L30) | todo | goes round `auto.point` |
-| Room: the same, for a glitch knob | [`room/synth-hand.js:72`](../ui/room/synth-hand.js#L72) | todo | goes round `auto.point` |
+| 3 Oscillator Mono: its knobs | [`mono3.js:754`](../ui/mono3.js#L754) | map | `synthbook.mono` |
+| 3 Oscillator Mono: a preset | [`mono3.js:939`](../ui/mono3.js#L939) | map | `synthbook.mono`, and `rack.knobs` for the rack |
+| A drawn synth puts its rack on the track, and turns its knobs | [`kit/sketch-paper.js:416`](../ui/kit/sketch-paper.js#L416) | map | `instrument.load`, `rack.knobs` |
+| Cube in a rack: the level of a slot | [`rack-cube.js:95`](../ui/rack-cube.js#L95) | map | `op.value` |
+| An effect module in a rack: its big panel | [`rack-studio.js:1164`](../ui/rack-studio.js#L1164) | map | `rack.lab` |
+| Compare two versions of an effect: keep one | [`kit/fx-face.js:549`](../ui/kit/fx-face.js#L549) | map | `insert.settings`, `insert.lab`, and `track.knobs` for a whole instrument |
+| Transform in the score: each trial goes into the song | [`room-score.js:1497`](../ui/room-score.js#L1497), [`room-score.js:1512`](../ui/room-score.js#L1512) | map | `transform.try` |
+| Score: the trial is taken off | [`room-score.js:1446`](../ui/room-score.js#L1446) | map | `transform.try`, with `off` |
+| Use what was only looked at | [`surface.js:753`](../ui/surface.js#L753) | map | `edit.keep` |
+| Video: a glitch or synth slider while automation records | [`video-synth/bay.js:124`](../ui/video-synth/bay.js#L124) | map | `auto.point`, with `target` |
+| Video: the same, on the synth's own panel | [`video-synth/panel.js:186`](../ui/video-synth/panel.js#L186) | map | `auto.point`, with `target` |
+| Video: the same, in the video panel | [`video-panel.js:30`](../ui/video-panel.js#L30) | map | `auto.point`, with `target` |
+| Room: the same, for a glitch knob | [`room/synth-hand.js:72`](../ui/room/synth-hand.js#L72) | map | `auto.point`, with `target` |
 
 ## 3. The console's words
 
@@ -306,7 +306,7 @@ Nothing to add. The check's count can go down if the code moves into the command
 | Add an insert from the library | [`browse.js:403`](../ui/browse.js#L403) | map | `library.use`, the same. `as` gives it as it was turned while it was heard |
 | Add a send effect from the library | [`browse.js:412`](../ui/browse.js#L412) | map | `library.use`, the same |
 | Throw away a sound, a kit or a song of yours | [`browse.js:51`](../ui/browse.js#L51), [`browse.js:52`](../ui/browse.js#L52), [`browse.js:68`](../ui/browse.js#L68) | map | `library.forget`, the same |
-| Cut, copy and paste several clips | [`daw-hands.js:176`](../ui/daw-hands.js#L176) | map | `cell.copyAll`, `cell.pasteAll`, `clip.copy`, `clip.add`. With recordings in it, the page puts the steps together: one command would be better |
+| Cut, copy and paste several clips | [`daw-hands.js:176`](../ui/daw-hands.js#L176) | map | `cell.copyAll`, `cell.pasteAll`, `cell.clearAll`, `cell.moveAll`, which take notes and recordings together |
 | Record sound with a count | [`daw-tracks.js:413`](../ui/daw-tracks.js#L413) | map | `audio.record` |
 | Load an effect grid, or a file of one | [`daw-effects.js:416`](../ui/daw-effects.js#L416) | map | `grid.load` |
 | Console: `bpm`, `swing`, `main`, `bars` | [`repl-engine.js:2222`](../ui/repl-engine.js#L2222) | map | `song.bpm`, `song.swing`, `song.master`, `section.bars`, found by `A.editBy` |

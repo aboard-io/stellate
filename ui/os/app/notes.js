@@ -37,6 +37,34 @@ const writtenNote = (/** @type {Note} */ n) => {
   const step = Math.floor(n.s);
   return newNote(step, n.n, noteFields({ ...n, o: Math.round((n.s - step) * 100) + (n.o || 0) }));
 };
+const NOTES = (/** @type {any} */ l) => Array.isArray(l) && l.every((/** @type {any} */ n) => !!n && n.s >= 0 && n.s < 256 && n.n >= 0 && n.n <= 127);
+/** why lists of notes cannot each be a new pattern of a track, or '' @param {Song} s @param {any} parts @param {number} t */
+const partsIssue = (s, parts, t) => {
+  if (!Array.isArray(parts) || !parts.length) return 'Give a list of parts, each with its notes as {s, n}';
+  for (const q of parts) {
+    const tr = s.tracks[q?.t ?? t];
+    if (!tr || tr.mode === 4) return 'No such track, or it takes no notes';
+    if (!NOTES(q.notes)) return 'Give each note as {s, n}';
+    if (tr.patterns.length + parts.filter(x => (x?.t ?? t) === (q.t ?? t)).length > 64) return 'A track holds 64 patterns at most';
+  }
+  return '';
+};
+/** Lists of notes, each a new pattern of its track { t, name, notes, len, subs }, played by part K of the song. as: the notes are to sound as
+ *  they are, so a track with nothing written does not follow the chords. chords: what the part's own chords are from here on
+ *  @param {Song} s @param {number} k @param {any[]} parts @param {number} t @param {any[]} [chords] @returns {Op[]} */
+A.partNotes = (s, k, parts, t, chords) => {
+  const scenes = O.clone(s.scenes), at = Math.max(0, scenes.findIndex(x => x.id === (s.sections[k] || s.sections[0]).scene)), ops = /** @type {Op[]} */ ([]), lists = /** @type {Map<number, any[]>} */ (new Map());
+  for (const q of parts) {
+    const on = q.t ?? t, tr = s.tracks[on], l = lists.get(on) || tr.patterns.slice();
+    if (q.as && tr.mode < 3 && !tr.patterns.some(p => p.notes.length)) ops.push(O.set(['tracks', on, 'follow'], 'OFF'));
+    l.push({ ...E.newPattern(String(q.name || 'PART').slice(0, 12), Math.max(16, Math.ceil((q.len || 64) / 16) * 16)), ...(q.subs ? { subs: O.clone(q.subs) } : {}), notes: q.notes.map(writtenNote) });
+    lists.set(on, l); scenes[at].pats[on] = l.length - 1;
+  }
+  for (const [on, l] of lists) ops.push(O.set(['tracks', on, 'patterns'], l));
+  const p = chords ? s.progs.findIndex(x => x.id === scenes[at].prog) : -1;
+  if (chords && p >= 0) ops.push(O.set(['progs', p, 'chords'], O.clone(chords)), O.set(['progs', p, 'home'], { ...chords[0] }));
+  return ops.concat(O.set(['scenes'], scenes));
+};
 // (note.add's WORDS: "wea- ther is" a syllable a word, or a list of them, each a string or { w, ph })
 /** @param {any} w @returns {{ w?: string, ph?: string }[]} */
 const sylsOf = w => (typeof w === 'string' ? w.split(/\s+/).filter(Boolean) : Array.isArray(w) ? w : []).map(x => x && typeof x === 'object' ? x : { w: String(x) });
@@ -544,6 +572,9 @@ A.noteDefs([
   { id: 'pattern.launch', args: { i: 'int' }, label: 'PATTERN', noIcon: 'its label is the pattern', short: (c, a) => (c.tr.patterns[a.i] || {}).name, on: (c, a) => c.p === a.i, when: (c, a) => !!c.tr.patterns[a.i],
     tip: (c, a) => { const q = c.tr.patterns[a.i]; return q ? `Pattern ${q.name}, ${q.len} steps. ` + (A.playing() ? 'Plays from the next bar' : 'Click to edit it') : ''; }, gen: (c, r) => ({ i: rnd(r, c.tr.patterns.length) }),
     run: (c, a) => { A.transport({ type: 'LAUNCH_PATTERN', t: c.t, p: a.i }); } },
+  // (the pattern that the engine has, and that playing is written into: the page sets it before it records. Nothing that a person undoes)
+  { id: 'pattern.hand', place: 'tracks.$t.cur', args: { t: 'int', value: 'int' }, writes: ['tracks.*.cur'], label: 'PATTERN IN HAND', noIcon: 'for scripts', tip: 'Take a pattern of a track in hand: it is the one that is open, and that recording writes into', when: (c, a) => !!c.s.tracks[a.t]?.patterns[a.value], whyNot: (c, a) => c.s.tracks[a.t] ? 'The track has no such pattern' : 'There is no such track',
+    gen: (c, r) => ({ t: c.t, value: rnd(r, c.tr.patterns.length) }), examples: [{ say: 'The second pattern of track 1', args: { t: 0, value: 1 } }], run: (c, a) => c.s.tracks[a.t].cur === a.value ? [] : [O.set(['tracks', a.t, 'cur'], a.value)] },
   { id: 'pattern.new', args: {}, whyNot: 'A track holds 64 patterns at most', label: 'NEW PATTERN', icon: 'plus', requires: ['patterns.room'], tip: 'A new empty pattern', gen: () => ({}), run: c => E.addPattern(c.s, c.t, E.nextPatternName(c.tr), c.pat.len) },
   { id: 'pattern.duplicate', args: {}, whyNot: 'A track holds 64 patterns at most', label: 'DUPLICATE PATTERN', icon: 'dup', requires: ['patterns.room'], tip: 'Duplicate this pattern', gen: () => ({}), run: c => E.duplicatePattern(c.s, c.t, c.p) },
   { id: 'pattern.remove', args: {}, whyNot: 'A track keeps at least one pattern', label: 'DELETE PATTERN', icon: 'trash', requires: ['patterns.more'], tip: 'Delete this pattern and its clips', gen: () => ({}), run: c => E.deletePattern(c.s, c.t, c.p) },
@@ -659,8 +690,9 @@ A.noteDefs([
   { id: 'notes.shape', args: { line: 'list', idxs: 'list?' }, writes: ['tracks.*.patterns'], label: 'DRAW A NEW LINE', icon: 'pencil', tip: 'Notes keep their rhythm and take the pitches of a line, given as [step, pitch] points. Between two points it goes straight', whyNot: 'Give the line as [step, pitch] points, over notes that are there', words: ['contour', 'reshape', 'curve', 'melody shape', 'rhythm first'],
     when: (c, a) => !c.drum && Array.isArray(a.line) && a.line.length > 0 && a.line.every((/** @type {any} */ q) => Array.isArray(q) && q[0] >= 0 && q[1] >= 0 && q[1] <= 127) && shaped(c.pat.notes, a.line, (_, n) => ({ n }), a.idxs).length > 0, gen: (c, r) => c.pat.notes.length && !c.drum ? { line: [[0, 48 + rnd(r, 12)], [c.pat.len / 2, 60 + rnd(r, 12)], [c.pat.len, 48 + rnd(r, 12)]] } : null,
     run: (c, a) => { const from = c.s.sections.slice(0, U.arrange?.at || 0).reduce((v, q) => v + q.bars * 16, 0); return shaped(c.pat.notes, a.line, (s, n) => (c.view ? A.lock.row(c.s, c.t, c.view.step(Math.round(s)), n) : A.lock.put(c.s, c.t, from + s, n)), a.idxs).flatMap(([i, x]) => E.setNote(c.s, c.t, c.p, i, x)); } },
-  { id: 'notes.put', args: { notes: 'list' }, writes: ['tracks.*.patterns'], label: 'WRITE THE NOTES', icon: 'pencil', tip: 'These notes in place of all the pattern has', whyNot: 'Give each note as {s, n}', when: (c, a) => Array.isArray(a.notes) && a.notes.every((/** @type {any} */ n) => !!n && n.s >= 0 && n.s < 256 && n.n >= 0 && n.n <= 127), gen: (c, r) => ({ notes: c.pat.notes.filter(() => r() < 0.8).map(n => Object.assign({}, n)) }),
-    run: (c, a) => { const ns = a.notes.map(writtenNote); return O.equal(ns, c.pat.notes) ? [] : A.selectAfterEdit(c, [O.set(['tracks', c.t, 'patterns', c.p, 'notes'], ns)], []); } },
+  { id: 'notes.put', args: { notes: 'list?', parts: 'list?', k: 'int?', chords: 'list?' }, writes: ['tracks.*.patterns', 'tracks.*.follow', 'scenes', 'progs'], label: 'WRITE THE NOTES', icon: 'pencil', tip: 'These notes in place of all the pattern has. Or parts, each { t, name, notes, len }: a new pattern of its track, which part k of the song plays from here on, with chords of its own if they are given', whyNot: (c, a) => a.parts ? partsIssue(c.s, a.parts, c.t) : 'Give each note as {s, n}', when: (c, a) => a.parts ? !partsIssue(c.s, a.parts, c.t) : NOTES(a.notes), gen: (c, r) => ({ notes: c.pat.notes.filter(() => r() < 0.8).map(n => Object.assign({}, n)) }),
+    examples: [{ say: 'Three notes, and no others', args: { notes: [{ s: 0, n: 60, l: 4 }, { s: 4, n: 64, l: 4 }, { s: 8, n: 67, l: 8 }] } }, { say: 'A new pattern of track 2, in the first part', args: { k: 0, parts: [{ t: 1, name: 'BASS', len: 16, notes: [{ s: 0, n: 36, l: 8 }] }] } }],
+    run: (c, a) => { if (a.parts) return A.partNotes(c.s, a.k ?? (U.arrange?.at || 0), a.parts, c.t, a.chords); const ns = a.notes.map(writtenNote); return O.equal(ns, c.pat.notes) ? [] : A.selectAfterEdit(c, [O.set(['tracks', c.t, 'patterns', c.p, 'notes'], ns)], []); } },
   { id: 'note.split', args: { i: 'int', at: 'num' }, writes: ['tracks.*.patterns'], label: 'CUT A NOTE', icon: 'noteSplit', tip: 'Cut the note in two at a step', whyNot: 'Cut inside a note, on a step', when: (c, a) => { const n = c.pat.notes[a.i], at = Math.round(a.at); return !c.drum && !!n && at > n.s && at < n.s + NL(n); }, gen: (c, r) => { const i = c.drum ? -1 : c.pat.notes.findIndex(n => NL(n) > 1); return i < 0 ? null : { i, at: c.pat.notes[i].s + 1 }; },
     run: (c, a) => { const n = c.pat.notes[a.i], at = Math.round(a.at); return E.setNote(c.s, c.t, c.p, a.i, { l: at - n.s }).concat(E.addNotes(c.s, c.t, c.p, [E.unsaid(/** @type {Note} */ (Object.assign({}, n, { s: at, l: n.s + NL(n) - at, id: 0, lines: [] })))])); } },
   { id: 'note.join', args: { i: 'int' }, writes: ['tracks.*.patterns'], label: 'JOIN TO THE NEXT', icon: 'noteJoin', tip: 'Join the note to the next one at its pitch', whyNot: 'No later note at this pitch to join', when: (c, a) => !c.drum && nextSame(c, a.i) >= 0, gen: c => { const i = c.drum ? -1 : c.pat.notes.findIndex((_, k) => nextSame(c, k) >= 0); return i < 0 ? null : { i }; },

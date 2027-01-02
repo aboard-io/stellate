@@ -109,6 +109,27 @@ const knobOf = (c, a) => {
   if (!k) return { why: !m ? `There is no module in ${a.name}. There is ${mods(c).filter(x => x.knobs.length).map(x => x.name).join(', ')}` : `${m.name} has no knob ${rest}. It has ${m.knobs.map((/** @type {any} */ x) => x.name).join(', ')}` };
   return { node: k.node, param: k.param, scale: RK().dial(k, WH().nodeOf(g, k.node).type, m.name).scale };
 };
+/** node KEY of the rack: its id, or the end of it @param {CommandCtx} c @param {unknown} key @returns {any} */
+const nodeLike = (c, key) => { const g = /** @type {RackHere} */ (rackHere(c)).g, low = String(key).toLowerCase(); return WH().nodeOf(g, String(key)) || g.nodes.find((/** @type {any} */ n) => n.id.toLowerCase().endsWith(low)) || null; };
+/** @param {CommandCtx} c @param {any} knobs */
+const knobsNo = (c, knobs) => {
+  if (!Array.isArray(knobs) || !knobs.length || !knobs.every(k => k && Number.isFinite(k.value))) return 'Give a list of { node, name, value }';
+  const bad = knobs.find(k => { const n = nodeLike(c, k.node); return !n || !NT()[n.type].params.some((/** @type {any[]} */ q) => q[0] === k.name); }); return bad ? `The rack has no knob ${bad.name} on ${bad.node}` : '';
+};
+/** several knobs of the rack on the track of C, as ops (false: they could not be turned) @param {CommandCtx} c @param {{ node: string, name: string, value: number }[]} knobs @param {CommandArgs} [a] @returns {any} */
+A.rackKnobs = (c, knobs, a = {}) => {
+  const HS = window.S88Hosts, moves = /** @type {any[]} */ (/** @type {RackHere} */ (rackHere(c)).g.moves || []), rest = /** @type {any[]} */ ([]), ops = /** @type {any[]} */ ([]); let s = c.s;
+  for (const k of knobs) { const id = nodeLike(c, k.node).id, ridden = moves.some(m => m.node === id && m.param === k.name), p = ridden ? HS.params(s, c.t).find((/** @type {any} */ x) => x.key === id + '.' + k.name) : null; if (!p) { rest.push({ id, name: k.name, value: k.value }); continue; } const x = HS.setOps(s, c.t, p.key, k.value * p.scale).ops || []; ops.push(...x); s = O.applyAll(s, x); }
+  if (!rest.length) return ops; const r = rackEdit({ ...c, s, tr: s.tracks[c.t] }, a, g => { for (const k of rest) RK().param(g, NT(), k); }, { gain: true }); return r === false ? false : ops.concat(r);
+};
+/** the lab that a module of the rack is, as an insert has it, or none @param {CommandCtx} c @param {CommandArgs} a */
+const labIn = (c, a) => FX().labSlot(cornerOf(/** @type {RackHere} */ (rackHere(c)).g, a), a.name);
+/** @param {CommandCtx} c @param {CommandArgs} a */
+const labNo = (c, a) => {
+  const x = labIn(c, a), of = (/** @type {unknown} */ v) => Number.isFinite(v) && Number(v) >= 0 && Number(v) <= 100; if (!x) return `There is no lab called ${a.name} in the rack`;
+  if (a.p == null && a.k == null && a.mix == null && !a.rows && !a.labClock) return 'Say which setting: p, k and value, mix, rows or labClock';
+  return (a.p && !(a.p.length === x.p.length && a.p.every(of))) || (a.k != null && !(a.k >= 0 && a.k < x.p.length && of(a.value))) || (a.mix != null && !of(a.mix)) ? `${a.name} has ${x.p.length} settings, each from 0 to 100` : '';
+};
 /** the two ends that are meant @param {CommandCtx} c @param {CommandArgs} a @returns {any} */
 const cordIn = (c, a) => {
   const T = NT(), g = /** @type {RackHere} */ (rackHere(c)).g;
@@ -188,6 +209,13 @@ C.defs('modular', [
     when: (c, a) => !!rackHere(c) && !knobOf(c, a).why, whyNot: (c, a) => rackHere(c) ? knobOf(c, a).why || '' : 'The track plays no rack',
     gen: (c, r) => { const k = pick(r, mods(c).flatMap(m => m.knobs)); return k ? { node: k.node, name: k.param, value: k.min + (k.max - k.min) * r(), even: true } : null; },
     run: (c, a) => { const k = knobOf(c, a); return rackEdit(c, a, g => { RK().param(g, NT(), { id: k.node, name: k.param, value: a.value / (k.scale || 1) }); }, { gain: a.even }); } },
+  // (a knob a macro of the track rides is set there; the rest are in the patch, and go in together)
+  { id: 'rack.knobs', ...RACK, args: { knobs: 'list', quick: 'bool?', ...CORNER }, label: 'KNOBS OF THE RACK', noIcon: 'a script', tip: 'Turn several knobs of the rack in one step. Each is { node, name, value }: the node is its id or the end of it, and the value what the patch keeps',
+    examples: [{ say: 'the filter low and sharp', args: { knobs: [{ node: 'cutoff', name: 'v', value: 400 }, { node: 'emphasis', name: 'v', value: 0.8 }] } }], when: (c, a) => !!rackHere(c) && !knobsNo(c, a.knobs), whyNot: (c, a) => (rackHere(c) ? knobsNo(c, a.knobs) : 'The track plays no rack'),
+    gen: (c, r) => { const k = pick(r, mods(c).flatMap(m => m.knobs)); return k ? { knobs: [{ node: k.node, name: k.param, value: k.min + (k.max - k.min) * r() }] } : null; }, run: (c, a) => A.rackKnobs(c, a.knobs, a) },
+  { id: 'rack.lab', ...RACK, args: { name: 'str', p: 'list?', k: 'int?', value: 'num?', mix: 'num?', rows: 'list?', labClock: 'list?', quick: 'bool?', ...CORNER }, label: 'A LAB IN THE RACK', noIcon: 'drawn', tip: 'Set an effect of the labs that is a module of the rack: all its settings (p), or setting k, its mix, its rows of steps or its clocks',
+    examples: [{ say: 'The lab half wet', args: { name: 'FILTERLAB', mix: 50 } }], when: (c, a) => !!rackHere(c) && !labNo(c, a), whyNot: (c, a) => (rackHere(c) ? labNo(c, a) : 'The track plays no rack'), needs: () => null, gen: (c, r) => { const m = pick(r, mods(c).filter(x => labIn(c, { name: x.name }))); return m ? { name: m.name, mix: Math.floor(r() * 101) } : null; },
+    run: (c, a) => rackEdit(c, a, g => (FX().labSlot(g, a.name, a) ? undefined : refuse(msg('labs-full'), !!a.quick))) },
   { id: 'rack.juice', ...RACK, args: { value: 'num', quick: 'bool?', ...CORNER }, label: 'JUICE', noIcon: 'a slider', tip: 'What a real rack does to a sound: drive, fuller bass, oscillators that drift. 0 is none', gen: (c, r) => rackHere(c) ? { value: Math.floor(r() * 101) } : null,
     run: (c, a) => rackEdit(c, a, g => { g.juice = Math.max(0, Math.min(100, a.value)); }, { gain: true }) },
   // LIFTED: the cord as it was, when an end of it is moved. ADD: beside the cords in the jack. CORD: drawn, though both ends are one module's

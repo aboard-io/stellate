@@ -47,6 +47,26 @@ const put = (c, list, pick, more = []) => {
 const change = (c, a, n) => { const l = clips(c).slice(), k = kOf(c, a); if (!n || O.equal(l[k], n)) return []; l[k] = n; return put(c, l, n); };
 const from = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => a.was || clipAt(c, a);
 const free = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const x = clipAt(c, a); return !!x && !x.comp; }, known = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => free(c, a) && !!take(clipAt(c, a).media);
+/** Several recordings together, for the commands that take several clips (cell.*All: arrange.js). Each is [track, bar it starts at, its
+ * place on the track], the last left out where no two start together. They are told by the song as it was before any of them went */
+const placeOf = (/** @type {Song} */ s, /** @type {number[]} */ [t, bar, k]) => { const l = /** @type {any} */ (s.tracks[/** @type {number} */ (t)]).clips || [], here = (/** @type {any} */ x) => !!x && Math.abs(x.at / 16 - Number(bar)) < 0.001; return k != null && here(l[k]) ? k : l.findIndex(here); };
+A.recordings = {
+  /** is a track one of recordings */
+  on: s => s?.mode === 4,
+  why: (s, q, copy = false) => { const x = /** @type {any} */ (s.tracks[q[0]]).clips?.[placeOf(s, q)]; return !x ? `No clip at [${q[0]}, ${q[1]}]` : x.comp && !copy ? 'This part belongs to a comp. Choose its parts in the lanes, or flatten the comp' : ''; },
+  kept: (s, q) => { const x = /** @type {any} */ (s.tracks[q[0]]).clips[placeOf(s, q)], end = take(x.media) ? K.geo(x, T, clock(s)).end : x.at + 16; return { clip: O.clone(x), bars: (end - x.at) / 16, song: window.S88Doc.loads }; },
+  /** their tracks with LIST off them, and MORE, { t, clip, at: a bar }, on them */
+  put: (s, list, more = []) => {
+    const ops = /** @type {Op[]} */ ([]);
+    for (const t of new Set([...list.map(q => q[0]), ...more.map(x => x.t)])) {
+      const off = new Set(list.filter(q => q[0] === t).map(q => placeOf(s, q))), l = (/** @type {any} */ (s.tracks[t]).clips || []).filter((/** @type {any} */ _, /** @type {number} */ i) => !off.has(i));
+      for (const x of more) if (x.t === t) { const n = K.tidy({ ...x.clip, at: Math.max(0, x.at * 16) }); delete n.comp; l.push(n); }
+      if (l.length > MOST) return { why: 'A track has ' + MOST + ' clips at most' };
+      ops.push(O.set(['tracks', t, 'clips'], l.sort(by)));
+    }
+    return { ops: ops.length ? window.S88Cells.fitted(s, ops, Host.say) : [] };
+  }
+};
 const WHY = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const x = clipAt(c, a); return c.tr.mode !== 4 ? 'Make this an AUDIO track first' : !x ? 'Select a clip first' : x.comp ? 'This part belongs to a comp. Choose its parts in the lanes, or flatten the comp' : 'This recording is not here'; };
 const one = { k: 'int?' }, gen = () => ({}), needs = (/** @type {CommandCtx} */ c) => (c.tr.mode !== 4 ? /** @type {[string, CommandArgs]} */ (['track.mode', { v: 3 }]) : clips(c).length ? null : /** @type {[string, CommandArgs]} */ (['audio.import', {}]));
 const base = { writes: ['tracks.*.clips', 'scenes', 'sections'], needs, whyNot: WHY, gen };

@@ -1442,8 +1442,8 @@ window.S88Rooms.made.score = async (el, g) => {
     txOpen = false;
     txHost.hidden = true;
     txHost.replaceChildren();
-    if (restoreTrial && window.S88Doc?.tried) {
-      window.S88Doc.tried();
+    if (restoreTrial) {
+      run('transform.try', { off: true });
       engrave();
       if (typeof g.paint === 'function') g.paint();
     }
@@ -1465,7 +1465,6 @@ window.S88Rooms.made.score = async (el, g) => {
     txHost.hidden = false;
     if (!txHost.parentNode) mid.prepend(txHost);
     const Grid = window.S88TransformGrid;
-    const Doc = window.S88Doc;
     if (!Grid) return;
     const link = A.transforms.activeLinkFor(S(), t, p);
     const attached = link || S().tracks[t]?.patterns[p]?.transform;
@@ -1474,6 +1473,12 @@ window.S88Rooms.made.score = async (el, g) => {
     const isAttached = !!attached?.live;
     /** @type {TransformGridHandle | null} */
     let gridHandle = null;
+    const tryOut = (/** @type {any} */ program) => {
+      const built = run('transform.try', { program, t, p, ...range, live: true, separateVoices: true });
+      if (built === false) return;
+      if (built.multiVoice) keepAllStaves();
+      engrave();
+    };
     gridHandle = Grid.mount(txHost, {
       program: attached?.program || A.transforms.current,
       attached: isAttached,
@@ -1491,38 +1496,20 @@ window.S88Rooms.made.score = async (el, g) => {
           engrave();
         } else if (baseSnapshot.length) {
           if (original) {
-            if (Doc?.tried) Doc.tried();
+            run('transform.try', { off: true });
             engrave();
           } else {
-            const built = A.transforms.preview({
-              program: gridHandle?.getProgram?.() || A.transforms.current,
-              t, p, ...range,
-              live: true,
-              separateVoices: true,
-            });
-            if (built.ops.length) {
-              if (built.multiVoice) keepAllStaves();
-              engrave();
-            }
+            tryOut(gridHandle?.getProgram?.() || A.transforms.current);
           }
         }
       },
       onPreview(_result, prog) {
         if (!baseSnapshot.length) return;
-        const built = A.transforms.preview({
-          program: prog,
-          t, p, ...range,
-          live: true,
-          separateVoices: true,
-        });
-        if (built.ops.length) {
-          if (built.multiVoice) keepAllStaves();
-          engrave();
-        }
+        tryOut(prog);
       },
       onApply(prog) {
         if (!baseSnapshot.length) return;
-        if (Doc?.tried) Doc.tried();
+        run('transform.try', { off: true });
         const res = run('transform.apply', {
           program: prog,
           t, p, ...range,
@@ -1537,7 +1524,7 @@ window.S88Rooms.made.score = async (el, g) => {
         }
       },
       onWriteOut() {
-        if (Doc?.tried) Doc.tried();
+        run('transform.try', { off: true });
         if (run('transform.writeOut', { t, p, id: link?.id }) !== false && typeof g.say === 'function') {
           g.say(msg('tx-wrote-notes'));
         }
@@ -1545,7 +1532,7 @@ window.S88Rooms.made.score = async (el, g) => {
         if (typeof g.paint === 'function') g.paint();
       },
       onRemove() {
-        if (Doc?.tried) Doc.tried();
+        run('transform.try', { off: true });
         const res = run('transform.remove', { t, p, id: link?.id });
         if (res === true) {
           closeTransform(false);

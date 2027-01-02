@@ -301,6 +301,7 @@ interface S88AppApi {
   kitsSeen?: { open(t: number): boolean; set(t: number, on: boolean): void };
   /** the clip that was copied (S88Cells.kept) */
   clipKept?: any;
+  recordings: { on(tr: Track | undefined): boolean; why(s: Song, q: number[], copy?: boolean): string; kept(s: Song, q: number[]): any; put(s: Song, list: number[][], more?: { t: number; clip: any; at: number }[]): { ops?: Op[]; why?: string } };
   /** what a room tries on a pattern before it is kept, and the notes by departure (os/app/audition.js) */
   audition: any;
   /** the note editor: how many pixels a step and a row are when nothing is set, and the least a step can be */
@@ -493,6 +494,8 @@ interface S88AppApi {
   playingScene(): number;
   presetOps(cx: PresetContext, rec: PickRec): Op[];
   sayOnEdit(ops: Op[], message: string | (() => void)): Op[];
+  /** lists of notes, each a new pattern of its track, that part K of the song plays (os/app/notes.js) */
+  partNotes(s: Song, k: number, parts: any[], t: number, chords?: any[]): Op[];
   /** what a thing of the library does to the song (os/app/library-use.js) */
   libraryUse: { turn(): () => boolean; cancel(): void; can(e: any): boolean; put(e: any, t: number, k: number, current: () => boolean): Promise<{ ops: Op[]; said: string; hear?: number } | null>; made(e: any, as: any, t: number, add?: boolean): Op[] | boolean; part(t: number, i: any, p: number, whole?: ((item: any) => Promise<(s: any) => Op[]>) | null): Promise<(s: any) => Op[]>; whole: Record<string, (i: any) => any>; insert(i: any): Promise<any>; fx(i: any): Promise<any>; adds(s: any, t: number, list: any[]): Op[]; circuit(m: any, t: number, p?: any[]): (s: any) => Op[]; chainOf(i: any): Promise<any>; mine(id: string): boolean; forget(id: string): Promise<boolean> };
   /** THE LIBRARY: the factory's drum patterns and its genres' themes, the themes in the song's key and scale */

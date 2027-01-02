@@ -53,6 +53,8 @@ await C.exec('mix.consoleOff'); assert.deepEqual(plain(M.song), start, 'off is a
 // the amount goes there steadily, and to 100 is all of it
 await C.exec('mix.console', { value: Ks[0].name }); const full = plain(M.song), width = M.song.mix.width;
 await C.exec('mix.consoleAmount', { value: 50 }); const half = M.song.mix.width; assert(half > 100 && half < width); await C.exec('mix.consoleAmount', { value: 100 }); assert.deepEqual(plain(M.song), full);
+// a drag follows the hand at once, and is one step; let go where it began, it is the song that it was
+{ const n = Doc.history.length; await C.exec('mix.consoleAmount', { value: 90, drag: 1 }, { merge: 'desk' }); await A.consoleReady(); for (const value of [70, 50]) C.exec('mix.consoleAmount', { value, drag: 1 }, { merge: 'desk' }); assert.equal(M.song.mix.width, half); C.exec('mix.consoleAmount', { value: 100, drag: 1 }, { merge: 'desk' }); assert.deepEqual(plain(M.song), full); assert(Doc.history.length <= n + 1); }
 // what you change is yours: another console and none at all leave it alone
 Doc.dispatch([{ op: 'set', path: ['tracks', 0, 'pan'], value: 33 }], { label: 'PLACE' }); await C.exec('mix.consoleOff'); assert.equal(M.song.tracks[0].pan, 33);
 const back = clone(M.song); back.tracks[0].pan = start.tracks[0].pan; assert.deepEqual(plain(back), start);

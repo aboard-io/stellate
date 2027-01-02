@@ -47,6 +47,10 @@ const PF = /** @type {Record<string, [string, number, number, number, string]>} 
 });
 /** the layers of a sound that sound @param {CommandCtx} c @returns {number[]} */
 const soundsOf = c => ((O.get(c.s, A.soundPath(c)) || {}).ops || []).flatMap((/** @type {any} */ o, /** @type {number} */ k) => (o.type !== 'OFF' && o.level > 0 && o.env ? [k] : []));
+/** @param {CommandCtx} c @param {any} env */
+const layersNo = (c, env) => !soundsOf(c).length ? 'No layer of this sound has an envelope to set' : Object.keys(env).length && Object.entries(env).every(([k, v]) => 'adsr'.includes(k) && (Array.isArray(v) ? v.length === soundsOf(c).length && v.every(Number.isFinite) : Number.isFinite(v))) ? '' : 'Give a, d, s or r: a number, or a list with one for each layer that sounds';
+/** @param {CommandCtx} c @param {any} env @returns {{ q: CommandArgs, env: any }[]} */
+const layersTo = (c, env) => { const was = soundsOf(c).map(k => { const o = /** @type {any} */ (A.soundOp(c, k)); return { k, e: D.envShown(o.env, o) }; }); return was.map(({ k, e }, i) => ({ q: { where: 'op', k }, env: Object.fromEntries(Object.entries(env).map(([f, v]) => [f, Array.isArray(v) ? v[i] : D.envAlong(f, e[f], was[0].e[f], v)])) })); };
 const where3 = (/** @type {CommandArgs} */ a) => a.where === 'op' || a.where === 'menv'; // (a TABLE's MORPH envelope stays A D S R)
 // the shapes an envelope can be drawn as
 // <spl envelopes> made by tools/content.mjs from ui/spl/starts/envelopes.spl: change it there
@@ -82,10 +86,12 @@ C.defs('global', [
   // its times in the song's beats, or in milliseconds
   { id: 'env.beats', whyNot: envNo, args: { where: 'str', k: 'int' }, writes: ['tracks'], label: 'IN BEATS', short: 'BEATS', noIcon: 'its label', when: (c, a) => where3(a) && isMseg(c, a), on: (c, a) => !!(envOf(c, a) || {}).beats,
     tip: 'Its points keep the time of the song', gen: genEnv, run: (c, a) => { const e = /** @type {any} */ (envOf(c, a)); return [O.set(envPath(c, a), clearOf(e, D.envInBeats(e, !e.beats, c.s.bpm || 120)))]; } },
-  // an envelope, whole or some of it: a drag on its picture moves two at once. A field given as null goes
-  { id: 'env.put', args: { where: 'str', k: 'int', env: 'obj' }, writes: ['tracks'], label: (c, a) => (a.where === 'menv' ? 'MOD' : 'ABCD'[a.k | 0]) + ' ENVELOPE', noIcon: 'drawn', when: (c, a) => where3(a) && !!a.env && (a.where === 'menv' ? !!O.get(c.s, A.soundPath(c)) : !!A.soundOp(c, a.k)),
-    whyNot: 'There is no envelope there', tip: 'Set an envelope whole: its times, or its points', gen: (c, r) => ({ where: 'menv', k: 0, env: { a: rnd(r, 400), d: 100 + rnd(r, 900) } }),
-    run: (c, a) => { const e = /** @type {any} */ (envOf(c, a)), next = Object.assign({}, e || {}, O.clone(touched(c, a, a.env))); for (const k of Object.keys(next)) if (next[k] == null) delete next[k]; return O.equal(e, next) ? [] : swept(a, [O.set(envPath(c, a), next)]); } },
+  // an envelope, whole or some of it: a drag on its picture moves two at once. A field given as null goes. where 'layers': its stages on every
+  // layer that sounds, each moved by as much as the first is, or a list with a value for each (a drag goes from what they were as it began)
+  { id: 'env.put', args: { where: 'str', k: 'int?', env: 'obj' }, writes: ['tracks'], label: (c, a) => (a.where === 'layers' ? 'THE' : a.where === 'menv' ? 'MOD' : 'ABCD'[a.k | 0]) + ' ENVELOPE', noIcon: 'drawn', when: (c, a) => !!a.env && (a.where === 'layers' ? !layersNo(c, a.env) : where3(a) && (a.where === 'menv' ? !!O.get(c.s, A.soundPath(c)) : !!A.soundOp(c, a.k | 0))),
+    whyNot: (c, a) => a.where === 'layers' && a.env ? layersNo(c, a.env) : 'There is no envelope there', tip: 'Set an envelope whole: its times, or its points. With layers, every layer that sounds goes along', gen: (c, r) => ({ where: 'menv', k: 0, env: { a: rnd(r, 400), d: 100 + rnd(r, 900) } }),
+    examples: [{ say: 'The first layer fades in over a second', args: { where: 'op', k: 0, env: { a: 1000 } } }, { say: 'The whole sound rings for two seconds', args: { where: 'layers', env: { d: 2000 } } }],
+    run: (c, a) => (a.where === 'layers' ? layersTo(c, a.env) : [{ q: { where: a.where, k: a.k | 0 }, env: a.env }]).flatMap(({ q, env }) => { const e = /** @type {any} */ (envOf(c, q)), next = Object.assign({}, e || {}, O.clone(touched(c, q, env))); for (const k of Object.keys(next)) if (next[k] == null) delete next[k]; return O.equal(e, next) ? [] : swept(q, [O.set(envPath(c, q), next)]); }) },
   // drawn as points to a shape there is (none: A D S R again)
   { id: 'env.shape', args: { where: 'str', k: 'int', shape: 'str?' }, writes: ['tracks'], label: (c, a) => a.shape ? 'MSEG ' + String(a.shape).toUpperCase() : 'ADSR MODE', noIcon: 'its label', when: (c, a) => where3(a) && (!a.shape || !!A.MSEG_SHAPES[a.shape]) && (a.where === 'menv' || !!A.soundOp(c, a.k)),
     whyNot: (c, a) => 'A shape is one of ' + Object.keys(A.MSEG_SHAPES).join(', '), tip: 'Draw the envelope as one of the ready shapes', gen: (c, r) => ({ where: 'menv', k: 0, shape: Object.keys(A.MSEG_SHAPES)[rnd(r, Object.keys(A.MSEG_SHAPES).length)] }),

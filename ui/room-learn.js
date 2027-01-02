@@ -27,21 +27,11 @@ function hostOf(g) {
     /** each list a new pattern of its sound, played by the part that is open: one step of undo. `harmony`: the chords of the lesson,
      *  which the part has from here on, so that its bass goes with them */
     put(lists, name, harmony) {
-      const s = song(), O = root.S88Ops, scenes = copy(s.scenes), ops = [];
-      const at = Math.max(0, s.scenes.findIndex(x => x.id === s.sections[g.U.k].scene));
       let n = 0;
-      for (const q of lists) {
-        const t = q.isDrum ? drums() : q.chords ? keys() : mel(n++), tr = s.tracks[t];
-        if (!tr) return g.say(msg('learn-no-drums-to-play'));
-        // (what is put is what was heard: a sound that follows the chords would move the notes)
-        if (!q.isDrum && !tr.patterns.some(p => p.notes.length)) ops.push(O.set(['tracks', t, 'follow'], 'OFF'));
-        ops.push(O.set(['tracks', t, 'patterns'], tr.patterns.concat({ name: String(q.name || name).slice(0, 12), len: Math.max(16, Math.ceil((q.len || 64) / 16) * 16), notes: copy(q.notes), mangles: [], lanes: [] })));
-        scenes[at].pats[t] = tr.patterns.length;
-      }
-      const p = s.progs.findIndex(x => x.id === scenes[at].prog);
-      if (harmony && p >= 0) ops.push(O.set(['progs', p, 'chords'], harmony), O.set(['progs', p, 'home'], { ...harmony[0] }));
-      ops.push(O.set(['scenes'], scenes));
-      if (g.edit(ops, 'LESSON ' + name)) g.say(msg('learn-it-is-in-undo-takes-it', { part: g.secName(g.U.k) }));
+      // (what is put is what was heard: a sound that follows the chords would move the notes)
+      const parts = lists.map(q => ({ t: q.isDrum ? drums() : q.chords ? keys() : mel(n++), name: String(q.name || name), len: q.len, notes: q.notes, as: true }));
+      if (parts.some(q => !song().tracks[q.t])) return g.say(msg('learn-no-drums-to-play'));
+      if (root.S88C.exec('notes.put', { parts, k: g.U.k, ...(harmony ? { chords: harmony } : {}) }, { label: 'LESSON ' + name }) !== false) g.say(msg('learn-it-is-in-undo-takes-it', { part: g.secName(g.U.k) }));
     } };
 }
 

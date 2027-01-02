@@ -27,8 +27,8 @@ function set(address,value,merge='') {
   if(typeof value==='number' && auto && (auto.state.rec||M.transport?.rec) && W.S88App.playing()) {
     const t=tracks().find(q=>address.startsWith('vid.lab.'+q.id+'.'));
     const d=t && W.S88VideoLab.control(t,address);
-    if(d && d.key!=='cross') return auto.recordPoint({module:'master',param:address,track:0},
-      (value-Number(d.spec[0]))/(Number(d.spec[1])-Number(d.spec[0])));
+    if(d && d.key!=='cross') return C.exec('auto.point',{target:{module:'master',param:address,track:0},
+      val:(value-Number(d.spec[0]))/(Number(d.spec[1])-Number(d.spec[0]))},{label:'RECORD AUTOMATION',merge:'auto.rec:'+address});
   }
   return run('set',{address,value},merge);
 }

@@ -326,10 +326,6 @@ function woodCheek(x, y, w, h, seed) {
 }
 
 // ================================================================ SPL-to-s88_engine Live Bridge
-function clone(x) {
-  return JSON.parse(JSON.stringify(x));
-}
-
 function resolveNode(graph, key) {
   if (!graph || !Array.isArray(graph.nodes)) return null;
   const k = String(key || '');
@@ -357,7 +353,7 @@ function createSplHost(opts) {
   const R = () => root.S88Racks;
   const Doc = () => root.S88Doc;
   const RS = () => o.rack || host?.rackSource;
-  const H = () => root.S88Hosts;
+  const C = () => root.S88C;
 
   function available() {
     return !!(S88() && S88().song && Doc() && root.S88Spl && RS());
@@ -376,29 +372,18 @@ function createSplHost(opts) {
     try {
       if (RS().ready) await RS().ready();
       if (!R()) return { ok: false, error: 'S88Racks unavailable after ready()' };
-      const src = await RS().fetchText(rackPath);
-      if (!src) return { ok: false, error: `Missing ${rackPath}` };
-      const res = await R().run(src, { lib: RS().lib });
-      if (!res.ok || !res.built || !res.built.length) {
-        return { ok: false, error: res.error || 'SPL rack produced no voice' };
-      }
-      const built = res.built[0];
       const tracks = S88().song.tracks || [];
-      let t = built.t != null && tracks[built.t] && tracks[built.t].mode !== 3 && tracks[built.t].mode !== 4
-        ? built.t
-        : track;
+      let t = track;
       if (!tracks[t] || tracks[t].mode === 3 || tracks[t].mode === 4) {
         const idx = tracks.findIndex((tr) => tr && tr.mode !== 3 && tr.mode !== 4);
         t = idx >= 0 ? idx : 0;
       }
       track = t;
-      const ops = R().mountOps(S88().song, track, built, { notes: false });
-      if (!ops.length) return { ok: false, error: 'Could not mount rack onto track' };
-      change(ops, 'Load ' + title);
+      if (await C().exec('instrument.load', { id: 'rack:' + rackPath.replace(/^.*\/|\.spl$/g, ''), t: track }, { label: 'Load ' + title }) === false || !currentAt()) return { ok: false, error: root.S88App.rackError || 'Could not mount rack onto track' };
       if (S88().start) { try { await S88().start(); } catch {} }
       const info = currentAt();
-      const nodes = info ? info.entry.graph.nodes.length : (built.graph ? built.graph.nodes.length : 0);
-      const cost = info ? (info.entry.cost || 0) : (built.entry ? (built.entry.cost || 0) : 0);
+      const nodes = info ? info.entry.graph.nodes.length : 0;
+      const cost = info ? (info.entry.cost || 0) : 0;
       mounted = {
         track,
         design: info ? info.at.design : -1,
@@ -412,35 +397,14 @@ function createSplHost(opts) {
     }
   }
 
-  /** the song changed through its commands (docs/GRAPH.md) */
-  const change = (ops, label, merge) => root.S88App.editBy(ops, label, merge);
+  /** knobs of the rack turned, by its command: one turn is one step of undo, and the next knob's another */
+  const turn = (knobs, label, merge) => C().exec('rack.knobs', { knobs, quick: true }, { label, merge, at: { track } }) !== false;
 
   function flushEdits() {
     flushTimer = 0;
-    if (!pendingEdits.size) return;
-    const cur = currentAt();
-    if (!cur) { pendingEdits.clear(); return; }
-    const g = clone(cur.entry.graph);
-    let changed = false;
-    for (const { nodeKey, param, value } of pendingEdits.values()) {
-      const n = resolveNode(g, nodeKey);
-      if (!n) continue;
-      R().param(g, root.S88Micro.NODES, { id: n.id, name: param, value });
-      changed = true;
-    }
-    const names = [...pendingEdits.keys()].join(); // (a knob's turn is one step of undo, and the next knob's another)
+    const names = [...pendingEdits.keys()].join(), knobs = [...pendingEdits.values()];
     pendingEdits.clear();
-    if (!changed) return;
-    const res = R().editOps(S88().song, cur.at, g, { quick: true, gain: true });
-    if (!res.error && res.ops && res.ops.length) {
-      change(res.ops, title + ' param', 'sketch ' + track + ' ' + names + press);
-    }
-  }
-
-  /** a knob on a macro set: the hosts take its value as they show it, a percentage for 0 to 1 */
-  function macroOps(song, key, value) {
-    const p = H().params(song, track).find((x) => x.key === key);
-    return (p && H().setOps(song, track, key, value * p.scale).ops) || [];
+    if (knobs.length && currentAt()) turn(knobs, title + ' param', 'sketch ' + track + ' ' + names + press);
   }
 
   function setParam(nodeKey, param, value) {
@@ -448,15 +412,10 @@ function createSplHost(opts) {
     if (!cur) return false;
     const node = resolveNode(cur.entry.graph, nodeKey);
     if (!node) return false;
-    const fullKey = node.id + '.' + param;
-    const isRidden = (cur.entry.graph.moves || []).some((m) => m.node === node.id && m.param === param);
-    if (isRidden && H()) {
-      const ops = macroOps(S88().song, fullKey, value);
-      if (ops.length) change(ops, title + ' ' + param, 'sketch-fast ' + track + ' ' + fullKey + pressNow());
-      return true;
-    }
+    const fullKey = node.id + '.' + param, knob = { node: node.id, name: param, value };
     pressNow();
-    pendingEdits.set(fullKey, { nodeKey: node.id, param, value });
+    if ((cur.entry.graph.moves || []).some((m) => m.node === node.id && m.param === param)) return turn([knob], title + ' ' + param, 'sketch-fast ' + track + ' ' + fullKey + press);
+    pendingEdits.set(fullKey, knob);
     if (!flushTimer) flushTimer = root.setTimeout(flushEdits, 60);
     return true;
   }
@@ -466,33 +425,8 @@ function createSplHost(opts) {
     if (!cur || !Array.isArray(entries) || !entries.length) return false;
     if (flushTimer) { root.clearTimeout(flushTimer); flushTimer = 0; }
     pendingEdits.clear();
-    const g = clone(cur.entry.graph);
-    // (the macros are one list on the track: each is set over the last, or only the last of them would be)
-    const fastOps = new Map(), song = { ...S88().song, tracks: S88().song.tracks.slice() };
-    song.tracks[track] = clone(song.tracks[track]);
-    let dirtyGraph = false;
-    for (const [nodeKey, param, value] of entries) {
-      const node = resolveNode(g, nodeKey);
-      if (!node) continue;
-      const isRidden = (cur.entry.graph.moves || []).some((m) => m.node === node.id && m.param === param);
-      if (isRidden && H()) {
-        for (const op of macroOps(song, node.id + '.' + param, value)) {
-          fastOps.set(op.path.join('/'), op);
-          op.path.slice(2, -1).reduce((x, k) => x[k], song.tracks[track])[op.path[op.path.length - 1]] = clone(op.value);
-        }
-      } else {
-        R().param(g, root.S88Micro.NODES, { id: node.id, name: param, value });
-        dirtyGraph = true;
-      }
-    }
-    const ops = [];
-    if (dirtyGraph) {
-      const res = R().editOps(S88().song, cur.at, g, { quick: true, gain: true });
-      if (!res.error && res.ops && res.ops.length) ops.push(...res.ops);
-    }
-    ops.push(...fastOps.values());
-    if (ops.length) change(ops, title + ' preset');
-    return ops.length > 0;
+    const knobs = entries.flatMap(([nodeKey, name, value]) => { const node = resolveNode(cur.entry.graph, nodeKey); return node ? [{ node: node.id, name, value }] : []; });
+    return !!knobs.length && turn(knobs, title + ' preset');
   }
 
   function noteOn(midi, vel) {

@@ -92,7 +92,7 @@ const slotOp = (p, i, v, own) => { while (p.ops.length < 4) p.ops.push(M().op({}
 /** a setting turned: one hand on it is one step of undo, whichever name it is given here */
 const HANDS = {
   cuAxis(i, v) { const at = [null, null, null]; at[i] = v / 100; point(at); show(); },
-  cuLevel(i, v) { root.S88App.editBy([O().set(['tracks', P.state.track, 'patch', 'ops', i, 'level'], v)], 'SLOT LEVEL', 'slot level' + i); },
+  cuLevel(i, v) { run('op.value', { k: i, key: 'level', value: v }, 'SLOT LEVEL', 'slot level' + i); },
   cuInto(i, v) { const { patch, k } = patchNow(), mat = (patch.opLinks || []).filter(r => !(r[0] === i && r[1] === k)); if (v > 0) mat.push([i, k, 1, v / 100 * KEEP]); write('INTO THE RACK', ['opLinks', mat], 'slot into' + i); },
   cuAmt(i, v) { const { patch, k } = patchNow(), r = link(patch, k, i); if (!r) return; const mat = (patch.opLinks || []).filter(q => !(q[0] === k && q[1] === i)); if (v > 0) mat.push([k, i, r[2], v]); write('RACK DOES', ['opLinks', mat], 'slot amt' + i); },
 };

@@ -21,11 +21,6 @@ function wav(name,data) {
   const url=URL.createObjectURL(new Blob([X.wavHeader(format),X.encoder(format).write(data,data)],{type:'audio/wav'}));
   h('a',{download:name+'.wav',href:url}).click();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-const note=(s,n,v=95,l=2)=>({s,n,l,v,p:100,c:0,r:1,o:0,g:0,a:0});
-function pattern(host,name,notes,len) {
-  if (!notes.length) {host.toast(msg('sound-workshops-play-some-notes-first'));return;}
-  host.commitNotes(name,notes,len,{track:host.melodicTrack()});
-}
 function scope(c,data,lo=0,hi=1) {
   const g=c.getContext('2d'), w=c.width, height=c.height;
   g.fillStyle='#fff';g.fillRect(0,0,w,height);
@@ -161,7 +156,7 @@ builders['chord-harp']=(el,host)=>{
   strings.onpointermove=e=>{if(held)sweep(e);};strings.onlostpointercapture=()=>held=false;
   const gridPick=pick('Grid',[['1','Sixteenths'],['2','Eighths']],String(lab.st.grid),v=>{lab.act('choose',{control:'grid',value:v==='2'?'EIGHTHS':'SIXTEENTHS'});say();});
   say();
-  el.append(row(keys,status),strings,row(button(msg('sound-workshops-keep-notes'),()=>{const {take,grid}=lab.st;pattern(host,'CHORD HARP',take.map((n,i)=>note(i*grid,n,95,grid)),take.length*grid);},'hot'),
+  el.append(row(keys,status),strings,row(button(msg('sound-workshops-keep-notes'),()=>host.keep('chordHarp.keep',{t:host.melodicTrack()}),'hot'),
     button(msg('sound-workshops-clear-take'),()=>{if(lab.st.take.length)lab.act('erase');say();}),gridPick),h('span',{},msg('sound-workshops-choose-a-chord-then-sweep-the')));
   return ()=>lab.stop();
 };

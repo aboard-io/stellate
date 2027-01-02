@@ -774,7 +774,7 @@ function bar() {
   // (a rack is in the song only while it is open, until something in it is changed, or it is used)
   if (looked) {
     return void room.tools.replaceChildren(h('button', { type: 'button', class: 'pl-b', 'data-k': 'uselook',
-      title: msg('surface-it-stays-in-the-song'), onclick: () => Doc.keep() }, msg('browse-use')));
+      title: msg('surface-it-stays-in-the-song'), onclick: () => W.S88C.exec('edit.keep') }, msg('browse-use')));
   }
   room.tools.replaceChildren(...(now ? [h('button', { type: 'button', class: 'pl-b', 'data-k': 'putstudio',
     title: msg('surface-it-becomes-the-instrument-of-this'), onclick: useRoom }, msg('app-use-on', { name: g.nice(track.name) }))] : []));

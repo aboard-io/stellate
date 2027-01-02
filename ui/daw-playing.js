@@ -8,7 +8,7 @@
 'use strict';
 const msg = window.S88L10n.t;
 const Units = window.S88Units;
-const M = window.S88, A = window.S88App, C = window.S88C, O = window.S88Ops, P = window.S88Plain, { h, icon } = P, knob = window.S88Controls.control, S = () => M.song;
+const M = window.S88, A = window.S88App, C = window.S88C, P = window.S88Plain, { h, icon } = P, knob = window.S88Controls.control, S = () => M.song;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), LETTERS = 'awsedftgyhujkolp', DRUMS = 'qwertyuiasdfghjk';
 const K = { type: false, touch: 100, oct: {}, count: 1 }, held = new Map(); // (held: what holds it, a letter or a finger: { t, n })
 let G = null; // (the page's helpers, as last given)
@@ -83,7 +83,7 @@ function emptyFor(k, t, cur) {
     if (recording() || beginning || M.unheard?.() || performance.now() - start < 1500) return;
     done();
     if (notes() !== 0) return;
-    if (S().tracks[t].cur === p) A.editBy([O.set(['tracks', t, 'cur'], cur)], 'PATTERN IN HAND', null, { played: true });
+    if (S().tracks[t].cur === p) C.exec('pattern.hand', { t, value: cur }, { played: true });
     made.back();
     G.paint();
   }, 100);
@@ -106,7 +106,7 @@ async function begin() {
   // (the engine writes into the pattern in hand, so this part's is put there: no change to the song a person would undo)
   // An older word from the engine can put the last one back, so it waits until the engine says it has it
   const x = U.t, inHand = () => S().tracks[x].cur === p && (!M.status || !Array.isArray(M.status.cur) || M.status.cur[x] === p);
-  for (let i = 0; i < 40 && !inHand(); ++i) { if (S().tracks[x].cur !== p) A.editBy([O.set(['tracks', x, 'cur'], p)], 'PATTERN IN HAND', null, { played: true }); await new Promise(r => setTimeout(r, 25)); }
+  for (let i = 0; i < 40 && !inHand(); ++i) { if (S().tracks[x].cur !== p) C.exec('pattern.hand', { t: x, value: p }, { played: true }); await new Promise(r => setTimeout(r, 25)); }
   // (it stops first, and is heard to have: Play pressed before that is another Stop)
   if (playing()) play();
   for (let i = 0; i < 80 && playing(); ++i) await new Promise(r => setTimeout(r, 25));

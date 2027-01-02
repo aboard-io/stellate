@@ -9,6 +9,7 @@
 //   D.envKind(env, op)      its kind            D.envAs(env, kind, op)   the fields that make it that kind, as env.put takes them: as near
 //   D.envKinds(op)          those it can be     D.envTouch(op, env, change)   CHANGE, with what makes it heard on OP
 //   D.envShown(env, op)     the envelope as it is drawn: a NATURAL one's numbers do nothing, so it is drawn open
+//   D.envAlong(f, was, first, to)   a stage of one layer when the first layer's is moved
 //   D.envPoints(env)        [[time, level, bend], ...] to where it waits and on     to what it was as the kind can be
 //   D.envGate(env)          the point after which it waits for the key to go up, or -1
 //   D.envBend(x, bend)      how far a leg is, x of the way through it, as the engine bends it (Mseg.h)
@@ -39,6 +40,8 @@ const drawn = e => (e && Array.isArray(e.pts) ? e.pts.map(q => [q[0] ?? 0, q[1] 
 const natural = (e, o) => D.envOwn(o) && !e?.over && !drawn(e).length;
 /** @param {EnvLike | null | undefined} e @param {OpLike | null | undefined} [o] */
 D.envShown = (e, o) => (natural(e, o) ? { ...e, a: 0, s: 100 } : e);
+/** a stage (a, d, s or r) of one layer when the first layer's goes from FIRST to TO: a level by as much, a time by as many times @param {string} f @param {number} was @param {number} first @param {number} to */
+D.envAlong = (f, was, first, to) => Math.max(0, Math.min(f === 's' ? 100 : 10000, Math.round(f === 's' ? was + to - first : first > 0 ? was * to / first : to)));
 /** @param {EnvLike | null | undefined} e */
 const turns = e => e?.loop === 'REPEAT' || e?.loop === 'ALTERNATE';
 

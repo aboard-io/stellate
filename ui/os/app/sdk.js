@@ -306,7 +306,7 @@ function paramSet(target, norm, merge) {
   if (!control && /^vid[ .]/i.test(target.param)) return;
   if (U.room && U.room.id && !U.room.busy) U.room.touches = (U.room.touches | 0) + 1;
   const u = clamp(Number(norm) || 0, 0, 1);
-  if (AA.auto && AA.auto.state.rec && A.playing && A.playing()) AA.auto.recordPoint(target, u);
+  if (AA.auto && AA.auto.state.rec && A.playing && A.playing()) C.exec('auto.point', { target, val: u }, { label: 'RECORD AUTOMATION', merge: 'auto.rec:' + targetKey(target) });
   if (control) {
     return C.exec('video.set',{address:target.param,value:control.read(u)},{merge:merge||null});
   }
@@ -878,10 +878,7 @@ function runAction(action, flashId) {
     }
     if (U.room && U.room.id && !U.room.busy) U.room.touches = (U.room.touches | 0) + 1;
   } else if (kind === 'write_auto' && AA.auto && action.target) {
-    const lane = AA.auto.ensureLane(action.target);
-    if (lane && C.get('auto.point')) {
-      C.exec('auto.point', { id: lane.id, bar: Number(action.bar) || 0, val: clamp(Number(action.value) || 0.5, 0, 1), curve: String(action.curve || 'linear') });
-    }
+    C.exec('auto.point', { target: action.target, bar: Number(action.bar) || 0, val: clamp(Number(action.value) || 0.5, 0, 1), curve: String(action.curve || 'linear') });
     if (U.room && U.room.id && !U.room.busy) U.room.touches = (U.room.touches | 0) + 1;
   } else if (kind === 'clear_pat' && Doc && Ops) {
     const ti = clamp(action.track | 0, 0, Math.max(0, (M.song.tracks || []).length - 1));

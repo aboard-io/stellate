@@ -121,7 +121,7 @@ function open(slot,focus){
       input.setAttribute('aria-label',key);
       input.oninput=()=>{
         const auto=W.S88App.auto;
-        if(auto&&(auto.state.rec||M.transport?.rec)&&W.S88App.playing()) auto.recordPoint(target(key),+input.value/100);
+        if(auto&&(auto.state.rec||M.transport?.rec)&&W.S88App.playing()) W.S88C.exec('auto.point',{target:target(key),val:+input.value/100},{label:'RECORD AUTOMATION',merge:'auto.rec:'+key});
         else run('set',{key,value:+input.value},merge ||= 'raster'+(++count));
       };
       input.onchange=()=>{merge=null;};

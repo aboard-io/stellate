@@ -22,6 +22,12 @@ const tg = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => rnd(r
 // every insert that has a KEY (a VOCODER), as {t, slot}
 const withSlot = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const t = tg(c, r), n = A.inserts(c.s.tracks[t]).length; return n ? { t, slot: rnd(r, n) } : null; };
 const editSlot = (/** @type {CommandArgs} */ a, /** @type {(x: Insert) => Insert} */ fn) => A.insOps(M.song, a, list => { list[a.slot] = fn(Object.assign({}, list[a.slot])); return list; });
+const INS_SET = ['p', 'mix', 'on', 'key', 'keyPad', 'keyHp', 'rows', 'labClock', 'send', 'threshold', 'hears', 'pattern', 'length', 'sendSteps', 'ir'];
+/** why an insert cannot be set so @param {CommandCtx} c @param {CommandArgs} a */
+const insSetNo = (c, a) => {
+  const x = ins(c, a), keys = Object.keys(a.set || {}), bad = keys.find(k => !INS_SET.includes(k)); if (!x) return 'No insert in that slot'; if (!keys.length || bad) return (bad ? `An insert has no ${bad}. ` : '') + 'It has ' + INS_SET.join(', ');
+  if (a.set.p && !(Array.isArray(a.set.p) && a.set.p.length <= 64 && a.set.p.every(Number.isFinite))) return 'p is a list of numbers, one for each setting'; return M.LABS[x.type] && !labFits(c.s, x, a.set.p || x.p, a.set.on ?? x.on) ? labWhy() : '';
+};
 const S = window.S88Schema;
 const ROLES = () => M.ROLES || ['AUTO', 'DRUMS', 'BASS', 'LEAD', 'VOICE', 'PAD', 'KEYS', 'OTHER'];
 /** @type {(s: Song) => MixSettings} */
@@ -718,6 +724,10 @@ C.defs('mix', [
       ...(a.labClock ? {labClock:a.labClock.slice()} : {}),
       ...(a.recall!==0 ? {labRecall:((x.labRecall||0)+1)&0x7fffffff} : {}),
       mix: clamp(a.mix ?? x.mix, 0, 100), on: a.on == null ? x.on : +!!a.on })) },
+  // (what a comparison of two versions keeps: all that differs, in one step)
+  { id: 'insert.settings', args: { slot: 'int?', t: 'int?', pad: 'int?', g: 'int?', loss: 'int?', set: 'obj' }, label: 'SETTINGS OF THE INSERT', noIcon: 'a script', writes: ['tracks', 'buses', 'mix', 'loss'], tip: 'Several things of an insert in one step: ' + INS_SET.join(', '),
+    examples: [{ say: 'The first insert of track 2 half wet, its first setting low', args: { t: 1, slot: 0, set: { p: [10], mix: 50 } } }], when: (c, a) => !insSetNo(c, a), whyNot: insSetNo, gen: (c, r) => { const x = withSlot(c, r); return x ? Object.assign(x, { set: { mix: rnd(r, 101) } }) : null; },
+    run: (c, a) => editSlot(a, x => ({ ...x, ...O.clone(a.set), ...(a.set.p && { p: /** @type {number[]} */ (x.p).map((v, k) => a.set.p[k] ?? v).concat(a.set.p.slice(x.p.length)) }) })) },
   { id: 'insert.param',
     whyNot: (c, a) => M.LABS[ins(c, a)?.type || ''] ? labWhy() : /** @type {any} */ (window).S88L10n.t(ins(c, a) ? 'macro-setting' : 'macro-insert'),
     place: ['tracks.$t.inserts.$slot.p.$k', 'buses.$g.inserts.$slot.p.$k', 'tracks.$t.kit.$pad.strip.inserts.$slot.p.$k', 'loss.$loss.inserts.$slot.p.$k'], args: { k: 'int', slot: 'int?', t: 'int?', value: 'num', pad: 'int?', g: 'int?', loss: 'int?' }, label: 'INSERT SETTING', noIcon: 'a slider', when: (c, a) => {
@@ -800,7 +810,7 @@ C.defs('mix', [
     gen: (c, r) => ({ t: tg(c, r), key: 'level', value: rnd(r, 101) }), run: (c, a) => HS().setOps(c.s, a.t, a.key, +a.value).ops },
   { id: 'track.knobs', args: { t: 'int', set: 'obj' }, label: 'KNOBS OF THE INSTRUMENT', noIcon: 'a script', writes: ['tracks', 'micro', 'tables'], when: (c, a) => !!T(c, a) && !!a.set && Object.keys(a.set).every(key => !noKnob(c.s, { t: a.t, key })), tip: 'Set several knobs of the instrument on the track in one step',
     whyNot: (c, a) => T(c, a) ? Object.keys(a.set || {}).map(key => noKnob(c.s, { t: a.t, key })).find(Boolean) || 'No knobs were given' : 'No track',
-    gen: (c, r) => ({ t: tg(c, r), set: { level: rnd(r, 101) } }), run: (c, a) => { let s = c.s; const ops = /** @type {Op[]} */ ([]); for (const [key, v] of Object.entries(a.set)) { const x = HS().setOps(s, a.t, key, +v).ops; if (x.length) { ops.push(...x); s = O.applyAll(s, x); } } return ops; } },
+    gen: (c, r) => ({ t: tg(c, r), set: { level: rnd(r, 101) } }), run: (c, a) => HS().setMany(c.s, a.t, a.set) },
 ]);
 
 // ======================================================================= SMART MIX
