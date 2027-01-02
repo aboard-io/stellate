@@ -174,10 +174,10 @@ function cards(tab) {
   }
   if (id === 'master') {
     const { more, sections, ...card } = g.mixCards().find(q => q.id === 'song');
-    return [grid({ g: -1 }), ...Z.songSet().map((q, i) => ({ id: 'master' + i, name: q.name, off: q.off, actsW: 60, acts: Z.songSwitch(i, q.off ? msg('mixer-off') : msg('mixer-on')), sections: [{ ...q, off: false }] })), { ...card, name: msg('surface-channel'), sections }];
+    return [grid({ g: -1 }), ...Z.songSet().map((q, i) => ({ id: 'master' + i, ...!i && { cls: 'g-square' }, name: q.name, off: q.off, actsW: 60, acts: Z.songSwitch(i, q.off ? msg('mixer-off') : msg('mixer-on')), sections: [{ ...q, off: false }] })), { ...card, name: msg('surface-channel'), sections }];
   }
   const n = Number(id.slice(3)), q = s.buses[n], eq = R.busEq(n);
-  return [grid({ g: n }), { id: 'eq' + id, name: eq.name, off: eq.off, actsW: 60, acts: eq.acts, sections: [eq] }, W.S88DawEffects.channel({ g, R, button, tracks: T }, id, g.busName(id), { g: n }, ['buses', n], q, g.busColor(n))];
+  return [grid({ g: n }), { id: 'eq' + id, cls: 'g-square', name: eq.name, off: eq.off, actsW: 60, acts: eq.acts, sections: [eq] }, W.S88DawEffects.channel({ g, R, button, tracks: T }, id, g.busName(id), { g: n }, ['buses', n], q, g.busColor(n))];
 }
 /** whose devices they are: those of a track of notes only are those of the track that it plays, and that is said before them */
 function shownOf(tab) {

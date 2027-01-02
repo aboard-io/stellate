@@ -284,12 +284,22 @@ for (const plug of list) {
       await settled();
       assert.deepEqual((await now()).joins,['0 highs 1']);
       await p.keyboard.press('Escape');
+      // a preset of this one effect, chosen on its card, which then has its name; a control that moves away from it takes the name off
+      const sound=p.locator('[data-cell="1"] .lg-sound span').first(), named=async (/** @type {string} */ name)=>{
+        await p.waitForTimeout(500);
+        assert.equal(await p.evaluate(()=>document.querySelector('[data-cell="1"] .lg-sound span')?.textContent),name);
+      };
+      await sound.click();
+      await p.locator('.lg-sounds :text-is("Ducked hall")').click();
+      await named('Ducked hall');
+      await p.evaluate(()=>window.testPage().S88C.exec('insert.param',{slot:1,k:0,value:3}));
+      await named('Preset');
+      await settled();
       await p.locator('[data-cell="1"] .lg-open').focus();
       await p.keyboard.press('Alt+ArrowDown');
       await settled();
       assert.deepEqual(await now(),{cells:[first+' 0','VERBLAB 6'],ids:[0,1],joins:['0 highs 6']});
-      await p.locator('[data-cell="0"] .lg-open').focus();
-      await p.keyboard.press('Delete');
+      await p.locator('[data-cell="0"] .lg-bin').click();
       await settled();
       assert.deepEqual(await now(),{cells:['VERBLAB 6'],ids:[1],joins:[]});
       // (the last of them leaves the sound as it came in, and the board can be filled again)

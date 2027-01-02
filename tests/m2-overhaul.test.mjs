@@ -322,15 +322,15 @@ test('built-in scores index has normalized instruments/tags/level and room-score
   assert.equal(searchInput.value, '');
 });
 
-test('Labs Main Mix strip is front-and-center in fx-labs.js and fx-face.css', () => {
+test('a Lab is laid out around a square picture, and its Output is one of the columns beside it', () => {
   const css = fs.readFileSync(new URL('../ui/kit/fx-face.css', import.meta.url), 'utf8');
-  assert.match(css, /\.lab-flow\s*>\s*\.lab-main-mix\s*\{[^}]*grid-column:\s*1\s*\/\s*-1;\s*grid-row:\s*1/);
-  assert.match(css, /\.lab-flow\s*>\s*\.lab-column\s*\{\s*grid-row:\s*2/);
+  assert.match(css, /\.lab-view\s*\{[^}]*aspect-ratio:\s*1/);
+  assert.doesNotMatch(css, /\.lab-main-mix\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/, 'no strip across the head pushes the rest down');
   const js = fs.readFileSync(new URL('../ui/kit/fx-labs.js', import.meta.url), 'utf8');
   assert.match(js, /output\.classList\.add\('lab-main-mix'\)/);
-  assert.match(js, /\[column\(output,patterns\),column\(input\)/); // (Delay Lab's output is a regular column, the first)
-  assert.match(js, /\[column\(input,first\),column\(middle,\.\.\.wires\),column\(whole\),output\]/);
-  assert.match(js, /flow\.replaceChildren\(column\(bank\),column\(machine\),output\)/);
+  assert.match(js, /\[column\(input,patterns\),column\(first,whole,\.\.\.wires\),column\(output,middle\)\]/);
+  assert.match(js, /\[column\(input,first\),column\(middle,\.\.\.wires\),column\(output,whole\)\]/);
+  assert.match(js, /flow\.replaceChildren\(column\(bank\),column\(output,machine\)\)/);
 });
 
 test('Final Mix -> Reverb -> Delay serial chain works on S.mix.inserts with undoable commands', () => {

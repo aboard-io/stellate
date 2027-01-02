@@ -121,10 +121,16 @@ assert.ok(find(tract,'.vl-reach').attrs.d);
 
 /** @param {Node} el */
 const centre = el => ({ x: css(el,'left')*width/100, y: css(el,'top')*height/100 });
+// Nothing is stretched: both drawings are square, with one scale across and down.
+for (const svg of box.querySelectorAll('.vl-svg')) {
+  const [,, across, down] = svg.attrs.viewBox?.split(' ').map(Number) ?? [];
+  assert.ok(across && across === down && !svg.attrs.preserveAspectRatio);
+}
 for (const viewport of [320,390,520,1440]) {
   // Two 12px card insets and the tract's 6px inset on each side.
-  width = viewport === 1440 ? 360 : viewport-60;
-  height = Math.max(204, Math.min(246, width*204/280));
+  // (a square, 240 units each way)
+  width = height = viewport === 1440 ? 360 : Math.min(360, viewport-60);
+  const unit = width/240;
   // The two view choices share a full row with a 6px gutter.
   const tabs = find(box, '.vl-view-tabs').querySelectorAll('button');
   assert.equal(tabs.length,2);
@@ -136,21 +142,22 @@ for (const viewport of [320,390,520,1440]) {
     const rects = tract.querySelectorAll('.vl-anat').map(el => ({name: el.textContent,...centre(el),w:48,h:18}));
     for (const el of grips) {
       const {x,y} = centre(el);
-      rects.push({name: el.className,x,y,w:44,h:44}, {name: el.textContent,x,y:y+32,w:48,h:18});
+      const [dx,dy] = el === throat ? [0,-32] : el === nose ? [0,32] : [47,0];
+      rects.push({name: el.className,x,y,w:44,h:44}, {name: el.textContent,x:x+dx,y:y+dy,w:48,h:18});
     }
     const lip = find(tract,'.vl-lip');
-    rects.push({ name:'upper lip', x:(Number(lip.attrs.x)+4)*width/280, y:(Number(lip.attrs.y)+2)*height/204,
-      w:8*width/280, h:4*height/204 });
+    rects.push({ name:'upper lip', x:(Number(lip.attrs.x)+4)*unit, y:(Number(lip.attrs.y)+2)*unit,
+      w:8*unit, h:4*unit });
     const wave = find(tract,'.vl-glot-wave').attrs.d?.match(/[\d.]+/g)?.map(Number) ?? [];
     const xs = wave.filter((_,i)=>!(i%2)), ys = wave.filter((_,i)=>i%2);
-    rects.push({ name: 'wave', x:(Math.min(...xs)+Math.max(...xs))*width/560,
-      y:(Math.min(...ys)+Math.max(...ys))*height/408, w:(Math.max(...xs)-Math.min(...xs))*width/280+2,
-      h:(Math.max(...ys)-Math.min(...ys))*height/204+2 });
+    rects.push({ name: 'wave', x:(Math.min(...xs)+Math.max(...xs))*unit/2,
+      y:(Math.min(...ys)+Math.max(...ys))*unit/2, w:(Math.max(...xs)-Math.min(...xs))*unit+2,
+      h:(Math.max(...ys)-Math.min(...ys))*unit+2 });
     clear(width,height,rects);
     const sq = find(square,'.vl-handle');
     clear(width,height,[{name:'square',...centre(sq),w:44,h:44},
       ...square.querySelectorAll('.vl-sq-lbl').filter(el => el.attrs.visibility !== 'hidden').map(el => ({
-        name:el.textContent, x:Number(el.attrs.x)*width/280,y:Number(el.attrs.y)*height/180,w:18*width/280,h:13*height/180
+        name:el.textContent, x:Number(el.attrs.x)*unit,y:Number(el.attrs.y)*unit,w:18*unit,h:13*unit
       }))]);
   }
 

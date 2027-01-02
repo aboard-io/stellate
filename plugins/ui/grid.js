@@ -121,7 +121,7 @@ W.S88PluginInsert.commands({ exec, can: (id, a) => !whyNot(id, a), whyNot });
 
 // ---- the page: the board, and over it the face of the effect that is open
 const board = h('div', { class: 'pg-board' }), open = h('div', { class: 'pg-open' }), told = h('p', { class: 'pg-say', role: 'status' });
-let dirty = false, drew = false, drawn = '', held = 0, quiet = 0;
+let dirty = false, drew = false, drawn = '', held = 0, quiet = 0, settles = 0;
 /** @param {string} text */
 function say(text) { told.textContent = text; quiet = performance.now() + 4000; }
 const nice = (/** @type {string} */ s) => s.charAt(0) + s.slice(1).toLowerCase();
@@ -148,8 +148,19 @@ function draw() {
     const tile = board.querySelector(`[data-cell="${x.cell}"]`), pic = tile?.querySelector('.fs'), mix = tile?.querySelector('.lg-mix');
     if (pic && 'show' in pic && typeof pic.show === 'function') pic.show();
     if (mix) { mix.textContent = W.S88Units.percent(Math.round(x.mix)); mix.toggleAttribute('data-dry', Math.round(x.mix) === 0); }
+    settles = performance.now() + 200;
   });
   W.S88FxFace.follow();
+}
+/** the preset that each effect is at, on its card. To know it is to compare the whole bank, so it waits until the controls are still */
+function named() {
+  track().inserts.forEach((x, slot) => {
+    const b = board.querySelector(`[data-cell="${x.cell}"] .lg-sound`), word = b?.firstElementChild;
+    const now = word && (W.S88Labs.sounds(fxHost({ slot }, page.about.accent))?.now?.label || W.S88L10n.t('fxface-preset'));
+    if (!b || !word || !now || word.textContent === now) return;
+    b.setAttribute('aria-label', [...(b.getAttribute('aria-label') || '').split(' · ').slice(0, 2), now].join(' · '));
+    word.textContent = now;
+  });
 }
 win.addEventListener('pointerdown', () => { ++held; }, true);
 for (const name of ['pointerup', 'pointercancel']) win.addEventListener(name, () => { held = Math.max(0, held - 1); }, true);
@@ -169,6 +180,7 @@ api.tick = now => {
   if (quiet && now > quiet) { quiet = 0; told.textContent = ''; }
   board.inert = !!open.firstChild;
   if (dirty) { drew = false; draw(); dirty = !drew; }
+  if (settles && now > settles && !held) { settles = 0; named(); }
 };
 api.mount = async (el, p) => {
   page = p;

@@ -204,6 +204,7 @@ interface PlugWindow {
     portrait(picture:object,name:string,bars:HTMLElement[]):HTMLElement
     host(o:{song():PlugSong;command(id:string,args:{fields:[string|(string|number)[],number][]}):void;render():void}):void;tick():void;mics(t:number):void}
   S88FxFace:{face(host:object,opts:object):HTMLElement & {show():void};follow():void;inside:(()=>HTMLElement)|null}
+  S88Labs:{sounds(host:object):{list:{label:string}[];now?:{label:string}}|null}
   S88DawEffects:{card(g:object,at:{t:number},label?:string):{el:HTMLElement}}
   S88Units:{percent(v:number):string};S88Icons:{ready():Promise<void>};S88D:{lfoPoints:object}
   S88PluginInsert:{

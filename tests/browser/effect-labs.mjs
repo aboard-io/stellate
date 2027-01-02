@@ -33,7 +33,7 @@ async function shoot(type, width, height) {
     await shot('preset');
     const lab=p.locator('.ff-lab');
     if(type==='DELAYLAB' && width===1440) {
-      // Exercise the short, wide insert as well as the normal desktop board.
+      // The picture is a square and the modules stand beside it in three columns, in a short, wide window too.
       for(const size of [{width:1693,height:475},{width:1440,height:768},{width,height}]){
         await p.setViewportSize(size);
         await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
@@ -41,13 +41,15 @@ async function shoot(type, width, height) {
           const body=root.querySelector('.ff-body');
           const columns=[...root.querySelectorAll('.lab-path-delay > .lab-column')];
           const boxes=columns.map(c=>c.firstElementChild.getBoundingClientRect());
+          const view=root.querySelector('.lab-view').getBoundingClientRect();
           return {
-            modules:columns.map(c=>c.firstElementChild.dataset.section),
-            aligned:boxes.every(b=>Math.abs(b.top-boxes[0].top)<1 && Math.abs(b.width-boxes[0].width)<1),
-            fits:[body,...columns].every(e=>e.scrollHeight<=e.clientHeight+1 && e.scrollWidth<=e.clientWidth+1)
+            modules:columns.map(c=>[...c.children].map(e=>e.dataset.section)),
+            aligned:boxes.every(b=>Math.abs(b.top-boxes[0].top)<1) && view.right<=boxes[0].left,
+            square:Math.abs(view.width-view.height)<2,
+            fits:body.scrollWidth<=body.clientWidth+1 && columns.every(e=>e.scrollHeight<=e.clientHeight+1 && e.scrollWidth<=e.clientWidth+1)
           };
         });
-        assert.deepEqual(board,{modules:['Output','Input','Taps','Feedback','Duck'],aligned:true,fits:true},JSON.stringify(size));
+        assert.deepEqual(board,{modules:[['Input','Pattern'],['Taps','Duck'],['Output','Feedback']],aligned:true,square:true,fits:true},JSON.stringify(size));
       }
     }
     if(width===1440 || width===1350) {
@@ -95,6 +97,12 @@ async function shoot(type, width, height) {
     const picture=lab.locator('.ff-pic'), slot=await picture.boundingBox();
     const locations=()=>lab.locator('.lab-flow [data-lab-setting]').evaluateAll(list=>list.map(e=>e.getBoundingClientRect().toJSON()));
     const start=await locations();
+    // What opens in the picture's place covers it. It may be longer, never smaller, and it does not scroll by itself.
+    const covers=async (/** @type {string} */ what)=>{
+      const at=await lab.locator(what).boundingBox();
+      assert.ok(at.x<=slot.x+1 && Math.abs(at.y-slot.y)<1 && at.width>=slot.width-1 && at.height>=slot.height-1,what+' '+JSON.stringify([at,slot]));
+      assert.ok(await lab.locator(what).evaluate((/** @type {Element} */ e)=>e.scrollHeight<=e.clientHeight+1),what+' scrolls by itself');
+    };
     assert.equal(await lab.locator('.lab-motion,.lab-shelf').count(),0);
     if(type==='LOOPLAB') {
       // The insert has four recorders and no local source bank.
@@ -119,7 +127,7 @@ async function shoot(type, width, height) {
         assert.equal(await chips.nth(i).getAttribute('aria-pressed'),'true');
         assert.equal(await picture.isVisible(),false);
         assert.equal(await lab.locator('.lab-motion').count(),1);
-        assert.deepEqual(await lab.locator('.lab-motion').boundingBox(),slot);
+        await covers('.lab-motion');
         assert.deepEqual(await locations(),start);
         await audit();
       }
@@ -128,8 +136,9 @@ async function shoot(type, width, height) {
     }
     const browse=lab.locator('.lab-presets [aria-expanded]');
     await browse.click();
-    assert.deepEqual(await lab.locator('.lab-shelf').boundingBox(),slot);
-    assert.deepEqual(await locations(),start);
+    await covers('.lab-shelf');
+    // (on a phone a long list stands over the controls, and the one page scrolls)
+    if(width!==390) assert.deepEqual(await locations(),start);
     await audit();
     await p.keyboard.press('Escape');
     assert.ok(await picture.isVisible());
@@ -226,6 +235,8 @@ async function shoot(type, width, height) {
       for(const grip of await picture.locator('.fs-grip').all()) {
         const n=Number(await grip.getAttribute('aria-valuenow'));
         await grip.press(await grip.getAttribute('aria-valuemax')==='64'?'Shift+ArrowRight':'ArrowRight');
+        // (the picture is drawn in the next frame, which can come after the key is answered)
+        for(let i=0;i<20 && Number(await grip.getAttribute('aria-valuenow'))===n;i++) await p.waitForTimeout(50);
         assert.equal(Number(await grip.getAttribute('aria-valuenow')),n+1);
         assert(await grip.evaluate(e=>e===document.activeElement));
       }
