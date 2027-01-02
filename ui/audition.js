@@ -76,7 +76,7 @@ async function takes(e, song, sent, /** @type {TakeFile[]} */ media = [], wanted
   return wanted();
 }
 function player(/** @type {{memory?:number}} */ of = {}) {
-  const p = { sent: new Set(), engine: null, status: null, on: null, level: null, an: null, song: null, turn: 0 };
+  const p = { sent: new Set(), engine: null, status: null, on: null, level: null, an: null, song: null, begun: '', turn: 0 }; // (begun: what has been started, and not only asked for)
   let coming = null, visit = 0, asleep, silent = 0; // (silent: when what was heard last has faded)
   const make = async owner => {
     if (!root.S88Web) throw new Error(root.S88L10n.t('audition-one-engine')); // (the browser can start a second)
@@ -105,7 +105,7 @@ function player(/** @type {{memory?:number}} */ of = {}) {
   p.play = async (id, song, /** @type {TakeFile[]} */ media = [], at = 0, gain = 1, when = null) => {
     const mine = ++p.turn, e = await start(); if (mine !== p.turn) return false;
     asleep?.(); asleep = wake(e.context);
-    const go = p.on === id; if (!go) { if (p.on) { fade(0); silent = performance.now() + 60; } p.on = id; }
+    const go = p.on === id && p.begun === id; if (!go) { if (p.on) { fade(0); silent = performance.now() + 60; } p.on = id; p.begun = ''; }
     if (!await furnish(e, song, p.sent, () => mine === p.turn)) return false;
     if (!go) {
       const rest = silent - performance.now();
@@ -123,29 +123,31 @@ function player(/** @type {{memory?:number}} */ of = {}) {
       p.on = null;
       throw error;
     }
+    // (the same object again has been changed where it is, and cannot be compared with what it was)
+    if (go && song !== p.song) { if (!await p.change(song) || mine !== p.turn) return false; fade(0.9 * gain); return true; }
     const text = root.S88.songForEngine ? root.S88.songForEngine(song) : JSON.stringify(song);
     const ok = await e.call('setSong', text, +!go); if (mine !== p.turn) return false;
     if (ok !== true) { p.on = null; return false; } p.song = song;
     await e.settled();
     if (mine !== p.turn) return false;
+    if (go) { fade(0.9 * gain); return true; }
     const loc = typeof at === 'number' && at > 0 ? { bar: at } : at || 0;
-    if (!go) {
-      await e.call('transport', { mode: 'SONG', rec: false, metro: false });
+    await e.call('transport', { mode: 'SONG', rec: false, metro: false });
+    if (mine !== p.turn) return false;
+    await e.call('locate', loc);
+    if (mine !== p.turn) return false;
+    if (when) {
+      // (what it plays is there first, so that nothing is waited for after the beat)
+      const { ms, bar } = await when(), then = performance.now() + ms;
       if (mine !== p.turn) return false;
-      await e.call('locate', loc);
-      if (mine !== p.turn) return false;
-      if (when) {
-        // (what it plays is there first, so that nothing is waited for after the beat)
-        const { ms, bar } = await when(), then = performance.now() + ms;
-        if (mine !== p.turn) return false;
-        if (bar != null) await e.call('locate', { bar });
-        await pause(Math.max(0, then - performance.now()));
-        if (mine !== p.turn) return false;
-      }
-      await e.call('play');
-      if (e.context.state === 'suspended') await e.context.resume();
+      if (bar != null) await e.call('locate', { bar });
+      await pause(Math.max(0, then - performance.now()));
       if (mine !== p.turn) return false;
     }
+    await e.call('play');
+    if (e.context.state === 'suspended') await e.context.resume();
+    if (mine !== p.turn) return false;
+    p.begun = id;
     fade(0.9 * gain);
     return true;
   };
@@ -161,11 +163,12 @@ function player(/** @type {{memory?:number}} */ of = {}) {
     return true;
   };
   p.ready = async () => !!await start();
-  p.stop = async () => { ++p.turn; if (p.on) silent = performance.now() + 80; p.on = null; if (!p.engine) return; fade(0); const e = p.engine, t = p.turn; await pause(80); if (t === p.turn && e === p.engine) await e.call('stop'); };
+  p.stop = async () => { ++p.turn; if (p.on) silent = performance.now() + 80; p.on = null; p.begun = ''; if (!p.engine) return; fade(0); const e = p.engine, t = p.turn; await pause(80); if (t === p.turn && e === p.engine) await e.call('stop'); };
   p.end = () => {
     ++visit; ++p.turn; coming = null;
     asleep?.(); asleep = null;
     p.engine?.dispose();
+    p.begun = '';
     p.on = p.song = p.status = p.engine = p.level = p.an = null;
     p.sent.clear();
   };
@@ -174,45 +177,8 @@ function player(/** @type {{memory?:number}} */ of = {}) {
   return p;
 }
 
-/** a phrase of drums names its pads by letter: the first pad of KIT whose name fits, as a function of the letter */
-function padAt(kit) {
-  const pads = kit.map(p => String(p.name || '').toUpperCase());
-  const PAD = { K: /KICK|BASS DR|^BD|BOOM/, S: /SNARE|CLAP|^SD|RIM/, H: /HAT|HH|SHAK/, O: /OPEN|CRASH|RIDE|CYM/ }, at = k => { const i = pads.findIndex(n => PAD[k] && PAD[k].test(n) && !(k === 'H' && /OPEN/.test(n))); return i < 0 ? Math.min({ K: 0, S: 1, H: 2, O: 3 }[k] || 0, Math.max(0, pads.length - 1)) : i; };
-  return at;
-}
-/** a song of one track that plays PHRASE (S88Library.phrase): two bars, and room for what rings after them */
-function sample(ops, phrase, { drums = false, bpm = 110 } = {}) {
-  const M = root.S88, O = root.S88Ops; let s = root.S88Schema.readSong(M.initSong(1)); s.bpm = bpm; s.master = 85;
-  if (drums) s = O.apply(s, O.set(['tracks', 0, 'mode'], 3));
-  s = O.applyAll(s, ops(s)); const tr = s.tracks[0], at = padAt(tr.kit || []);
-  const notes = tr.mode === 4 ? [] : phrase.notes && tr.mode !== 3 ? phrase.notes : Object.entries(phrase.drums || { K: 'x.....x.x.......', S: '....x.......x...', H: 'x.x.x.x.x.x.x.x.' }).flatMap(([k, line]) => [0, 16].flatMap(o => [...line].flatMap((c, i) => (c === 'x' ? [[i + o, at(k), 1, 104]] : []))));
-  const p = tr.patterns[0]; p.len = 32; p.notes = notes.map(([t, n, d, v]) => ({ s: t, n, l: d, v, p: 100, c: 0, r: 1, o: 0 }));
-  return s;
-}
-// A single line for hearing a pitch change. Leave a breath between
-// notes so the release of one vowel never covers the next attack.
-function sung(insert) {
-  const M = root.S88;
-  const s = sample(() => [], { notes: [
-    [0, 57, 6, 91], [7, 60, 5, 86], [13, 64, 7, 92], [21, 62, 4, 85], [26, 60, 5, 84]
-  ] }, { bpm: 120 });
-  const t = s.tracks[0];
-  t.mode = 1;
-  const words = ['Warm', 'sun', 'on', 'my', 'face'];
-  t.patterns[0].notes.forEach((note, i) => { note.w = words[i]; });
-  t.patch = M.patch({ filter: 0, cut: 127, speech: { rate: 100, size: 100, vib: 6, glide: 0 },
-    ops: [{ type: 'VOICE', ...M.singerRest(), phrasing: 20, cons: 65, singRing: 36,
-      scoop: 0, overshoot: 0, scatter: 0, legato: 0, breath: 14, singFine: -22,
-      env: { a: 8, d: 0, s: 100, r: 45 } }] });
-  if (insert) t.inserts = [insert];
-  return s;
-}
-function plain(song) {
-  song.mix = { ...song.mix, monoBass: 0, comp: 0, tape: 0, limiter: 0, dither: 0 };
-  song.machine = { ...song.machine, dac: 'CLEAN' };
-  song.id = 'alike'; // (else a new one each time, and a sound that has not changed would look as if it had)
-  return song;
-}
+// (the short songs themselves are made with no page: ui/os/app/audition.js)
+const { sample, sung, plain, padAt } = new Proxy({}, { get: (_, k) => (...a) => root.S88App.audition[k](...a) });
 const HELD = 10; // (steps at 120: the 1.25 seconds of ui/alike-worker.js)
 function held(song, { note = 60, pad = -1 } = {}) {
   const p = song.tracks[0].patterns[0];

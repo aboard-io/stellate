@@ -69,6 +69,46 @@ window.S88Doc.listeners.push((why,ops) => {
       || !current(preview) || recording()) abandon();
 });
 
+// ------------------------------------------------------- short songs, made only to be heard (ui/audition.js plays them)
+/** a phrase of drums names its pads by letter: the first pad of KIT whose name fits, as a function of the letter */
+function padAt(/** @type {any[]} */ kit) {
+  const pads = kit.map(p => String(p.name || '').toUpperCase());
+  const PAD = { K: /KICK|BASS DR|^BD|BOOM/, S: /SNARE|CLAP|^SD|RIM/, H: /HAT|HH|SHAK/, O: /OPEN|CRASH|RIDE|CYM/ }, at = (/** @type {'K' | 'S' | 'H' | 'O'} */ k) => { const i = pads.findIndex(n => PAD[k] && PAD[k].test(n) && !(k === 'H' && /OPEN/.test(n))); return i < 0 ? Math.min({ K: 0, S: 1, H: 2, O: 3 }[k] || 0, Math.max(0, pads.length - 1)) : i; };
+  return at;
+}
+/** a song of one track that plays PHRASE (S88Library.phrase): two bars, and room for what rings after them */
+function sample(/** @type {(s: Song) => any[]} */ ops, /** @type {any} */ phrase, { drums = false, bpm = 110 } = {}) {
+  const O = window.S88Ops; let s = /** @type {any} */ (window.S88Schema.readSong(M.initSong(1))); s.bpm = bpm; s.master = 85;
+  if (drums) s = O.apply(s, O.set(['tracks', 0, 'mode'], 3));
+  s = O.applyAll(s, ops(s)); const tr = s.tracks[0], at = padAt(tr.kit || []);
+  const notes = tr.mode === 4 ? [] : phrase.notes && tr.mode !== 3 ? phrase.notes : Object.entries(phrase.drums || { K: 'x.....x.x.......', S: '....x.......x...', H: 'x.x.x.x.x.x.x.x.' }).flatMap(([k, line]) => [0, 16].flatMap(o => [...line].flatMap((c, i) => (c === 'x' ? [[i + o, at(/** @type {'K' | 'S' | 'H' | 'O'} */ (k)), 1, 104]] : []))));
+  const p = tr.patterns[0]; p.len = 32; p.notes = notes.map((/** @type {any[]} */ [t, n, d, v]) => ({ s: t, n, l: d, v, p: 100, c: 0, r: 1, o: 0 }));
+  return s;
+}
+// A single line for hearing a pitch change. Leave a breath between
+// notes so the release of one vowel never covers the next attack.
+function sung(/** @type {any} */ insert) {
+  const s = sample(() => [], { notes: [
+    [0, 57, 6, 91], [7, 60, 5, 86], [13, 64, 7, 92], [21, 62, 4, 85], [26, 60, 5, 84]
+  ] }, { bpm: 120 });
+  const t = s.tracks[0];
+  t.mode = 1;
+  const words = ['Warm', 'sun', 'on', 'my', 'face'];
+  t.patterns[0].notes.forEach((note, i) => { note.w = words[i]; });
+  t.patch = M.patch({ filter: 0, cut: 127, speech: { rate: 100, size: 100, vib: 6, glide: 0 },
+    ops: [{ type: 'VOICE', ...M.singerRest(), phrasing: 20, cons: 65, singRing: 36,
+      scoop: 0, overshoot: 0, scatter: 0, legato: 0, breath: 14, singFine: -22,
+      env: { a: 8, d: 0, s: 100, r: 45 } }] });
+  if (insert) t.inserts = [insert];
+  return s;
+}
+function plain(/** @type {any} */ song) {
+  song.mix = { ...song.mix, monoBass: 0, comp: 0, tape: 0, limiter: 0, dither: 0 };
+  song.machine = { ...song.machine, dac: 'CLEAN' };
+  song.id = 'alike'; // (else a new one each time, and a sound that has not changed would look as if it had)
+  return song;
+}
+
 // The room's own cleanup may never run after an uncaught exception.
 function abandon() {
   if (!preview) return;
@@ -78,7 +118,7 @@ function abandon() {
 for (const event of ['pagehide','error','unhandledrejection'])
   window.addEventListener?.(event,abandon);
 
-A.audition = { nearest,scaleOf,grid,hold,
+A.audition = { nearest,scaleOf,grid,hold, sample,sung,plain,padAt,
   exportSong() {
     const own = window.S88Doc.own();
     return preview?.owner === 'chalk' ? (preview.exportSong || preview.play)(own) : own;

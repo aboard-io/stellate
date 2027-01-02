@@ -360,6 +360,11 @@ interface S88AppApi {
   sdk?: { tickReactions(): void; [more: string]: any };
   /** (a page's, for shelves.js) the library: all there is, found, heard, used */
   shelves?: { ready(): Promise<any>; again?(): Promise<void>; get(id: string): any; search(words: string, shelf?: string): any[]; hear(e: any): any; point(e: any): any; auto: boolean; stop(): void; use(e: any, t: number, at?: { pad?: number; clip?: number; add?: boolean }): any; alike?(what: any): Promise<any>; remove(e: any): any; readonly on: string };
+  /** (shelves.js) what is heard beside the song by song.hear, by the id it was given ('': nothing), and who is told when that changes.
+   *  lend: it is the song's own engine that plays it, and END gives that back */
+  beside: { on: string; watch(f: (on: string) => void): () => void; lend(id: string, end: () => void): void };
+  /** (voice.js) two bars of what the singer of a track sings in a section, or a short example */
+  singerPhrase(t: number, k: number): any;
   /** (a page's, for shelves.js) what moves the page */
   nav?: any;
   /** what does each command page.* (ui/os/app/page.js) */ opens?: { [command: string]: (args: CommandArgs) => unknown };

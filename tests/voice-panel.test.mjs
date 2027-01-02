@@ -205,7 +205,7 @@ async function edits() {
   assert.equal(M.song.tracks[0].patch.ops[2].effort, 83);
   open(s);
   const words = () => M.song.tracks[0].patterns[0].notes.map(n => n.w);
-  const play = () => window.S88DawSinger.phrase({ patAt: () => 0, U: { k: 0 } }, 0);
+  const play = () => window.S88App.singerPhrase(0, 0);
   C.exec('words.section', { k: 0, text: 'lee - loo', syl: ['lee', '-', 'loo'].map(w => ({ w })) });
   assert.deepEqual(words(), ['lee', '-', 'loo']);
   Doc.undo();

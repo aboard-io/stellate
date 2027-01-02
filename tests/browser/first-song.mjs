@@ -13,7 +13,7 @@ try {
   const tap=async(...keys)=>{for(const k of keys) await key(k).click()};
   // House has a lesson of its own: a loop that goes round while layers are added to it, and never starts again.
   {
-    await page.evaluate(()=>{const f=S88Audition.player; S88Audition.player=(...a)=>window.lessonPlayer=f(...a)});
+    await page.evaluate(()=>{window.lessonPlayer=S88Audition.page});
     const at=()=>page.evaluate(()=>window.lessonPlayer.status?.transport);
     await tap('genre-house');
     assert.ok(await key('next').isDisabled());

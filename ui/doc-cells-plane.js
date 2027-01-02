@@ -10,7 +10,7 @@
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const KEEP = 's88.docs.', FILES = ['doc-cells-plane.css', 'doc-cells.js', 'doc-views.js', 'doc-run.js', 'wb-ide.js'], RUNS = ['spl-bridge.js', 'spl-next.js', 'repl-engine.js', 'kernel.js', 'song-runner.js'];
 const PLAY = '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4l14 8-14 8z"></path></svg>', STOP = '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 5h14v14H5z"></path></svg>', copy = v => JSON.parse(JSON.stringify(v));
-let current = null, P = null, on = '', watch = 0, libs = null, sounds = null; // the engine the cells are heard through, and the cell that sounds: 'chapter:number'
+let current = null, on = '', unwatch = null, watch = 0, libs = null, sounds = null; // the cell that sounds: 'chapter:number'
 const library = () => libs || (libs = fetch('docs/libraries.json').then(r => r.json()).then(d => Object.fromEntries(Object.entries(d).map(([n, m]) => [n, new Map(Object.entries(m))]))));
 /** the examples that can be heard, by chapter and key (tools/manual/heard.mjs writes them): what a button says before its cell has run */
 const sounding = () => sounds || (sounds = fetch('docs/heard.json').then(r => r.json()).then(d => new Map(Object.entries(d).map(([n, l]) => [n, new Set(l)]))).catch(() => new Map()));
@@ -29,7 +29,11 @@ function bookOf(name, md) {
 async function planned(B) { const S = await sounding(); B.heard = S.get(B.name) || new Set(); if (!B.book) { const l = await library(); B.book = B.book || root.S88DocRun.book({ cells: () => B.cells, libs: l, run: (...a) => current === B ? root.S88Songs.cell(...a) : { ok: false }, live: () => current === B, show: () => {}, shelf: async () => ({ patches: root.S88L.loadPresets('patches') || [], kits: root.S88L.loadPresets('kits') || [] }) }); } B.book.replan(); B.plan = B.book.plan(); }
 async function ready(B) { await root.S88Rooms.need(...RUNS); await root.S88SplBridge.ensureReady().catch(() => {}); await planned(B); }
 const drawAll = () => { for (const c of current?.cells || []) c.draw(); };
-async function quiet() { on = ''; clearInterval(watch); drawAll(); if (P) await P.stop(); }
+const NAME = 'manual:'; // (what the cells are called when they are heard: song.hear)
+function quiet() {
+  on = ''; clearInterval(watch); drawAll();
+  if (root.S88App.beside.on.startsWith(NAME)) root.S88C.exec('library.hush', {});
+}
 /** run a cell, and what it needs first; heard when it makes music */
 async function run(B, c, g, hear) {
   if (current !== B) return null;
@@ -43,13 +47,14 @@ async function run(B, c, g, hear) {
   c.parts = shown(B, c, r, v); if ((c.knobs.length || c.parts.length) && c.out === 'Done.') c.out = '';
   if (hear && c.hear) {
     if (g.playing()) g.play();
-    P ||= root.S88Audition.player();
+    // (something else is heard in its place, or it has been stopped)
+    unwatch ||= root.S88App.beside.watch(now => { if (on && now !== NAME + on) quiet(); });
     on = id;
     drawAll();
-    const played = await P.play(id, c.hear, r.media);
+    const played = await root.S88C.exec('song.hear', { song: c.hear, id: NAME + id, ...(r.media ? { media: r.media } : {}) });
     if (current !== B || on !== id) return null;
     clearInterval(watch);
-    if (!played && P.on == null) {
+    if (!played) {
       on = '';
       c.bad = { line: 0, text: msg('doc-cells-plane-it-could-not-be-played') };
     } else {
@@ -71,7 +76,7 @@ function shown(B, c, r, v) {
 }
 const paintOn = (cv, f) => { const ht = f.px.length / 4 / f.w; if (cv.width !== f.w || cv.height !== ht) { cv.width = f.w; cv.height = ht; } cv.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(f.px), f.w, ht), 0, 0); };
 /** while cell C of B sounds: the line along its notes, and its picture moving */
-function follows(B, c) { let drawing = false; const id = B.name + ':' + c.cell.i, tick = () => { const at = on === id && P && P.status && P.status.transport; if (current !== B || on !== id) { if (c.head) c.head(null); return; }
+function follows(B, c) { let drawing = false; const P = root.S88Audition.page, id = B.name + ':' + c.cell.i, tick = () => { const at = on === id && P.status && P.status.transport; if (current !== B || on !== id) { if (c.head) c.head(null); return; }
   if (at && at.playing) { if (c.head) c.head(at.posSteps); if (c.picture && !drawing) { drawing = true; const cv = c.picture; root.S88Songs.picture(c.hear, at.posSteps, P.status).then(x => { if (x && c.picture === cv) paintOn(cv, x); }).catch(() => {}).finally(() => { drawing = false; }); } } requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
 /** a control of a cell was moved: the cell is made again, and what sounds and hangs on it goes on with the change */
 async function again(B, c, g) { if (c.busy) { c.more = true; return; } do { c.more = false; const sounds = on.startsWith(B.name + ':') ? B.cells[+on.split(':').pop()] : null; await run(B, c, g, sounds === c); if (sounds && sounds !== c && B.plan[sounds.cell.i].needs.includes(c.cell.i)) await run(B, sounds, g, true); for (const q of B.cells) if (q.ran && q !== c && q !== sounds && B.plan[q.cell.i].needs.includes(c.cell.i)) await run(B, q, g); } while (c.more); }
@@ -119,8 +124,8 @@ function dress(el, chapter, g) {
   }).catch(e => root.S88Faults.error('a cell of the manual', e));
   return () => {
     closed = true;
-    current = null; on = ''; clearInterval(watch);
-    P?.end(); P = null;
+    current = null; quiet();
+    unwatch?.(); unwatch = null;
     root.S88Songs?.release();
   };
 }

@@ -128,21 +128,24 @@ const remarkText = (r, when) => {
 /** @param {string} l */
 const layerName = l => { const lk = Object.hasOwn(LAYER_KEY, l) ? LAYER_KEY[l] : ''; return lk ? msg(lk) : l; };
 root.S88HousePage = function (el, g, { draft, keep, leave }) {
-  const lib = root.S88L, player = root.S88Audition.player(), off = {}, history = [];
+  const lib = root.S88L, player = root.S88Audition.page, C = root.S88C, beside = root.S88App.beside, off = {}, history = [];
   const make = { blank: () => g.blankSong(), patch: n => lib.patchFrom(lib.presetNamed('patches', n)), kit: n => lib.presetNamed('kits', n).kit };
-  let d = draft && draft.v === 2 ? draft : H.blank(), on = '', half = 0, turn = 0, closed = false, trouble = '', clock = 0, lit = -1, lent = null;
+  let d = draft && draft.v === 2 ? draft : H.blank(), on = '', half = 0, turn = 0, heard = '', closed = false, trouble = '', clock = 0, lit = -1, lent = null;
   const step = () => STEPS[d.at], whole = () => d.at >= 8, names = () => H.LAYERS.map(layerName);
   const build = () => H.song(d, make, { step: whole() ? undefined : d.at, names: names(), off });
 
   // ------------------------------------------------------------------- the loop: it goes round until it is stopped
   async function play(bar = 0) {
-    const mine = ++turn, id = whole() ? 'song' : 'loop'; if (g.playing()) g.play();
+    const mine = ++turn, id = whole() ? 'song' : 'loop'; heard = 'house:' + id + (bar ? ':' + bar : ''); if (g.playing()) g.play();
     on = id; trouble = ''; draw();
-    try { if (!await player.play(id + (bar ? ':' + bar : ''), build(), [], bar) && mine === turn) throw Error(); } catch { if (mine === turn) { on = ''; trouble = msg('first-no-preview'); draw(); } }
+    try { if (!await C.exec('song.hear', { song: build(), id: heard, at: bar }) && mine === turn && beside.on !== heard) throw Error(); } catch { if (mine === turn) { on = ''; trouble = msg('first-no-preview'); draw(); } }
   }
-  const stop = () => { ++turn; on = ''; player.stop(); draw(); };
+  const hush = () => { ++turn; on = ''; if (heard && beside.on === heard) C.exec('library.hush', {}); };
+  const stop = () => { hush(); draw(); };
+  // (something else is heard in its place, or it has been stopped)
+  const unwatch = beside.watch(id => { if (on && id !== heard) stop(); });
   /** what is playing goes on with the draft as it is now */
-  const refresh = () => { if (on) { if ((on === 'song') !== whole()) play(); else player.change(build()); } };
+  const refresh = () => { if (on) { if ((on === 'song') !== whole()) play(); else C.exec('song.hear', { song: build(), id: heard }); } };
   const set = (next, start = true) => { lent?.wrote(); history.push(copy(d)); if (history.length > 60) history.shift(); d = next; keep(d); draw(); if (on) refresh(); else if (start) play(); };
   const takeBack = () => { d = history.pop(); keep(d); draw(); refresh(); };
   const go = n => { d = { ...d, at: n }; history.length = 0; half = 0; keep(d); draw(); el.scrollTop = 0; page.scrollTop = 0; refresh(); };
@@ -213,18 +216,18 @@ root.S88HousePage = function (el, g, { draft, keep, leave }) {
   /** the column that sounds, and in the whole song the eight bars that do */
   function follow() {
     if (closed) return; clock = requestAnimationFrame(follow);
-    const at = on && player.on && player.status?.transport?.playing ? player.status.transport.posSteps : null, now = at == null ? -1 : whole() ? Math.floor(at / 128) % H.BLOCKS : Math.floor(at) % 16;
+    const at = on && player.on === heard && player.status?.transport?.playing ? player.status.transport.posSteps : null, now = at == null ? -1 : whole() ? Math.floor(at / 128) % H.BLOCKS : Math.floor(at) % 16;
     if (now === lit) return; lit = now;
     page.querySelectorAll('.sounding').forEach(x => x.classList.remove('sounding')); if (now < 0) return;
     if (step() === 'plan') page.querySelectorAll('[data-k^="plan-"][data-k$="-' + now + '"],[data-k="from-' + now + '"]').forEach(x => x.classList.add('sounding'));
     else page.querySelectorAll('[data-s="' + now + '"],.hs-cell[data-k$="-' + now + '"]').forEach(x => x.classList.add('sounding'));
   }
-  function close() { if (closed) return; closed = true; cancelAnimationFrame(clock); lent?.end(); wide.removeEventListener('change', draw); player.stop(); player.end(); page.remove(); }
+  function close() { if (closed) return; closed = true; cancelAnimationFrame(clock); lent?.end(); wide.removeEventListener('change', draw); unwatch(); hush(); page.remove(); }
   const wide = matchMedia('(max-width: 820px)'); wide.addEventListener('change', draw);
   lent = g.lendBar?.({
     bpm: 124, metre: { num: 4, den: 4 },
     playing: () => !!on, play: () => (on ? stop() : play()),
-    steps: () => (on && player.on && player.status?.transport?.playing ? player.status.transport.posSteps : 0),
+    steps: () => (on && player.on === heard && player.status?.transport?.playing ? player.status.transport.posSteps : 0),
     canUndo: () => history.length > 0, undo: takeBack
   });
   draw(); follow();

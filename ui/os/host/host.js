@@ -18,6 +18,10 @@
 //   script: src -> Promise<bool>               a vendored script brought in when it is first wanted (once); headless: none
 //   mic: on -> Promise<bool>                   the microphone opened (true once it is listening) or closed; headless: none
 //   micRead: -> {buf, rate}|null               the newest window of what it hears (a Float32Array at rate), or null
+//   hear: {id, song, media, at, gain}|null -> Promise<bool>   a song heard on an engine beside the open one's, from bar at: true when it
+//                                              has begun. The same id while it is heard: it goes on, changed. null: no more
+//   sound: {tones}|{left, right, rate, gain, fade, secs}|null, over -> Promise<bool>   a sound by itself, in place of the last one: tones
+//                                              ({hz, at, len, level}, in seconds) or samples. over() when it has ended; null: no more
 //   encoder: {w, h, fps, rate, scale} -> Promise<{why} | encoder>   a film's encoder (os/host/encoder.js is a
 //                                              browser's, WebCodecs), or why there is none here. An encoder:
 //     kind ('WEBM VP9 + OPUS')   frame(rgba, k)   audio(left, right)   ready() -> Promise (room for more: wait on it)
@@ -26,12 +30,21 @@
 //   use: impl -> impl                          a surface's: any of the calls above, over what is in (the rest stay);
 //                                              returns the ones it took the place of (a test puts them back)
 //   said                                       (the headless host's) every message said, last at the end
+// A file a surface has (dropped on it, or chosen) is too big to be an argument, and is not data. It is kept here, and its key is given
+//   keep: file -> key                          it is held until a command has taken it
+//   file: key -> File|null                     it is taken: once
+//   ear                                        (the headless host's) what is heard now beside the song: {song, sound}, as hear and sound were given it
 (function () {
 'use strict';
 const clock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 let frameNo = 0;
 /** @type {string[]} */
 const said = [];
+/** @type {Map<string, File>} */
+const files = new Map();
+let fileNo = 0;
+/** @type {S88HostApi['ear']} */
+const ear = { song: null, sound: null };
 /** @type {S88HostHandlers} */
 const headless = {
   say: s => { said.push(String(s)); if (said.length > 100) said.shift(); },
@@ -49,12 +62,14 @@ const headless = {
   micRead: () => null,
   pictures: () => null,
   picturePanel: () => {},
+  hear: o => { ear.song = o; return Promise.resolve(!!o); },
+  sound: o => { ear.sound = o; return Promise.resolve(!!o); },
   encoder: () => Promise.resolve({ why: 'No film encoder on this machine' }),
 };
 /** @type {readonly (keyof S88HostHandlers)[]} */
 const KEYS = [
   'say', 'now', 'confirm', 'prompt', 'frame', 'hidden', 'gesture', 'go',
-  'pickFile', 'download', 'script', 'mic', 'micRead', 'pictures', 'picturePanel', 'encoder',
+  'pickFile', 'download', 'script', 'mic', 'micRead', 'pictures', 'picturePanel', 'hear', 'sound', 'encoder',
 ];
 /** @type {S88HostHandlers} */
 let impl = { ...headless };
@@ -68,7 +83,9 @@ const swap = (o, was, k) => {
 };
 /** @type {S88HostApi} */
 const Host = {
-  said,
+  said, ear,
+  keep: f => { const key = 'file:' + ++fileNo; files.set(key, f); return key; },
+  file: key => { const f = files.get(key) || null; files.delete(key); return f; },
   say: s => impl.say(s),
   now: () => impl.now(),
   confirm: (q, yes) => impl.confirm(q, yes),
@@ -84,6 +101,8 @@ const Host = {
   micRead: () => impl.micRead(),
   pictures: () => impl.pictures(),
   picturePanel: (slot, focus) => impl.picturePanel(slot, focus),
+  hear: o => impl.hear(o),
+  sound: (o, over) => impl.sound(o, over),
   encoder: o => impl.encoder(o),
   use: o => {
     /** @type {Partial<S88HostHandlers>} */

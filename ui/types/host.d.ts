@@ -28,9 +28,20 @@ interface S88HostHandlers {
   pickFile(exts: string[]): Promise<{ name: string; bytes: Uint8Array } | null>;
   download(name: string, bytes: Uint8Array | Blob, mime?: string): boolean;
   encoder(o: S88FilmEncoderOptions): Promise<S88FilmEncoder | { why: string }>;
+  hear(o: S88HeardSong | null): Promise<boolean>;
+  sound(o: S88Sound | null, over?: () => void): Promise<boolean>;
 }
+/** a song heard beside the open one: its id (the same one goes on, changed), the recordings that came with it, its bar and its gain */
+interface S88HeardSong { id: string; song: any; media?: TakeFile[]; at?: number; gain?: number }
+/** a sound by itself: tones, each at its moment for so long (seconds), or samples */
+interface S88Sound { tones?: S88Tone[]; left?: Float32Array; right?: Float32Array; rate?: number; gain?: number; fade?: number; secs?: number }
+interface S88Tone { hz: number; at?: number; len?: number; level?: number }
 
 interface S88HostApi {
+  hear(o: S88HeardSong | null): Promise<boolean>;
+  sound(o: S88Sound | null, over?: () => void): Promise<boolean>;
+  ear: { song: S88HeardSong | null; sound: S88Sound | null };
+  keep(f: File): string; file(key: string): File | null;
   textMask?(pt:PaintApi,name:string,size:number,s:string):ReturnType<PaintApi['typeset']>;
   fontReady?(font:string): boolean;
   _trimMp4?(file: Uint8Array, lead: number, ms: number, moovFilePos?: number): Uint8Array;

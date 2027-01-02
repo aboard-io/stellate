@@ -301,10 +301,13 @@ function notesPicture(view) {
 
 root.S88Rooms.made.script = async (el, g, id) => {
   await root.S88Rooms.need(CSS, 'vendor/codemirror.js', 'kit/spl-cm.js', 'spl-bridge.js', 'spl-next.js', 'wb-ide.js', 'repl-line.js', 'repl-engine.js', 'kernel.js', 'song-runner.js', 'doc-cells.js'); await root.S88SplBridge.ensureReady().catch(() => {});
-  const player = root.S88Audition.player();
   const rawMine = /^(?:spl:mine|macros)\//.test(id) ? id.replace(/^(?:spl:mine|macros)\//, '') : null;
   const mine = rawMine ? (own.find ? own.find(rawMine) || rawMine : rawMine) : null;
   const e = g.browse.get(id), path = e && e.src && e.src.path; let name = mine || (e ? e.name : msg('script-new-script')), first = mine ? own.get(mine) || EMPTY : EMPTY, busy = '', hearing = false, last = null, made = null, values = {}, result = null, timer = 0, gone = false;
+  const hush = () => { if (A.beside.on === 'script') C.exec('library.hush', {}); };
+  // (something else is heard in its place, or it has been stopped)
+  const unwatch = A.beside.watch(id => { if (hearing && !busy && id !== 'script') { hearing = false; result = null; draw(); } });
+  const heard = r => C.exec('song.hear', { song: r.song, id: 'script', ...(r.media ? { media: r.media } : {}) });
   // (an address of a script that is not in the library is told, never opened as an empty one)
   if (!e && !mine && /^spl:/.test(id) && read(DRAFT)[id] == null) throw new Error(msg('script-its-file-is-not-here'));
   if (path) { const r = await fetch(path); if (!r.ok) throw new Error(msg('script-its-file-is-not-here')); first = (await r.text()).replace(/\r/g, ''); }
@@ -424,8 +427,8 @@ root.S88Rooms.made.script = async (el, g, id) => {
     g.paint();
   }
   async function listen() {
-    if (hearing) { hearing = false; result = null; player.stop(); draw(); return; } if (busy) return; busy = 'hear'; draw(); if (g.playing()) g.play();
-    let r; try { r = await runApart(g, ed.value, values, () => gone); } catch (x) { r = { ok: false, error: x.message }; } if (gone) return; if (r.ok) { hearing = r.song.tracks.some(t => notesOf(t) || (t.clips || []).length); if (hearing) await player.play('script', r.song, r.media); } settle('hear', r);
+    if (hearing) { hearing = false; result = null; hush(); draw(); return; } if (busy) return; busy = 'hear'; draw(); if (g.playing()) g.play();
+    let r; try { r = await runApart(g, ed.value, values, () => gone); } catch (x) { r = { ok: false, error: x.message }; } if (gone) return; if (r.ok) { hearing = r.song.tracks.some(t => notesOf(t) || (t.clips || []).length); if (hearing) await heard(r); } settle('hear', r);
   }
   const tested = () => /^\s*test\s+"/m.test(ed.value);
   async function test() {
@@ -435,7 +438,7 @@ root.S88Rooms.made.script = async (el, g, id) => {
     try { r = await root.S88Songs.test(ed.value); } catch (x) { r = { ok: false, bad: 0, error: x.message, out: [] }; }
     settle('test', r.count ? { ...r, ok: true } : r);
   }
-  const turn = (key, v) => { values = { ...values, [key]: v }; clearTimeout(timer); timer = setTimeout(async () => { while (busy && !gone) await new Promise(r => setTimeout(r, 40)); if (gone) return; if (hearing) { busy = 'hear'; const r = await runApart(g, ed.value, values, () => gone); if (gone) return; if (hearing && r.ok) await player.play('script', r.song, r.media); settle('hear', r); } else if (last) run(true); }, 140); };
+  const turn = (key, v) => { values = { ...values, [key]: v }; clearTimeout(timer); timer = setTimeout(async () => { while (busy && !gone) await new Promise(r => setTimeout(r, 40)); if (gone) return; if (hearing) { busy = 'hear'; const r = await runApart(g, ed.value, values, () => gone); if (gone) return; if (hearing && r.ok) await heard(r); settle('hear', r); } else if (last) run(true); }, 140); };
   const panel = async (cmd, a) => { const was = A.scriptPanel(); C.exec(cmd, a); for (let i = 0; i < 60 && A.scriptPanel() === was && cmd !== 'spl.action'; ++i) await new Promise(r => setTimeout(r, 25)); if (cmd === 'spl.action' && ['apply', 'loop'].includes(a.action)) { result = { what: 'kept', ok: true, out: [], said: [{ text: msg('script-the-notes-are-kept-in-this'), t: g.U.t, tab: 'notes' }] }; } draw(); };
   /** one control a script declares */
   const control = (c, set) => { const v = values[c.key] ?? c.value ?? c.low ?? 0, lab = c.label || c.key;
@@ -520,6 +523,6 @@ root.S88Rooms.made.script = async (el, g, id) => {
   desk.hidden = abMode; abHost.hidden = !abMode;
   el.append(bar, desk, abHost); draw();
   if (abMode) { foreign = !isAppSrc(); ensureBuilder(); }
-  return { paint: () => { con.where(); if (!root.S88Plain.dragging && !busy) draw(); }, close: () => { gone = true; kept.close(); ed.close(); con.close(); abInst?.dispose(); abInst = null; clearTimeout(timer); player.end(); root.S88Songs?.release(); if (own.onChange === onOwnChange) { if (prevChange) own.onChange = prevChange; else delete own.onChange; } if (A.scriptPanel()) A.closePanel(); }, keys: ev => { if (!abMode && (ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { run(); return true; } return false; } };
+  return { paint: () => { con.where(); if (!root.S88Plain.dragging && !busy) draw(); }, close: () => { gone = true; kept.close(); ed.close(); con.close(); abInst?.dispose(); abInst = null; clearTimeout(timer); unwatch(); hush(); root.S88Songs?.release(); if (own.onChange === onOwnChange) { if (prevChange) own.onChange = prevChange; else delete own.onChange; } if (A.scriptPanel()) A.closePanel(); }, keys: ev => { if (!abMode && (ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { run(); return true; } return false; } };
 };
 })(window);

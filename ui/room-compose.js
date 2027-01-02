@@ -165,7 +165,7 @@ const kept = { cell: [0, 0], tab: 'genre', edTab: 'beat', chordSec: 0, themeIdx:
 window.S88Rooms.made.compose = async (el, g, id) => {
   await window.S88Rooms.need('room-compose.css', 'genre-dials.js');
   await Promise.all([g.browse.ready(), M.band.ready, L.refreshUser('genres').catch(() => {})]);
-  const st = kept, Au = window.S88Audition.page, U = window.S88State.U, D = () => U.design || {}, draft = () => D().g || null, run = (/** @type {string} */ c, /** @type {CommandArgs} */ a, /** @type {{ confirmed?: boolean; history?: boolean }} */ o) => { const r = C.exec(c, a, o); return r; };
+  const st = kept, U = window.S88State.U, D = () => U.design || {}, draft = () => D().g || null, run = (/** @type {string} */ c, /** @type {CommandArgs} */ a, /** @type {{ confirmed?: boolean; history?: boolean }} */ o) => { const r = C.exec(c, a, o); return r; };
   let on = '', busy = '', made = null, madeKey = '', timer = 0, gone = false, more = false, sure = ''; const T = () => { const t = clamp(g.U.t | 0, 0, S().tracks.length - 1), l = S().tracks; return l[t] && l[t].mode === 4 ? Math.max(0, l.findIndex(x => x.mode !== 4)) : t; }, K = () => clamp(g.U.k | 0, 0, S().sections.length - 1);
   const gPaint = () => { if (typeof g.paint === 'function') g.paint(); };
   const gNice = (/** @type {unknown} */ v) => typeof g.nice === 'function' ? String(g.nice(v)) : String(v ?? '');
@@ -183,7 +183,9 @@ window.S88Rooms.made.compose = async (el, g, id) => {
   let shape = null; const soon = () => { clearTimeout(timer); timer = setTimeout(async () => { try { const x = await write(); if (gone) return; shape = x; const e = el.querySelector('.w-shape'); if (e) e.replaceWith(shapeEl()); if (on && !on.startsWith('world/')) hear(on, true); } catch (e) { shape = null; } }, 350); };
 
   // ---- heard, on the other engine
-  const hush = () => { if (on) { if (busy === on) busy = ''; on = ''; Au.stop(); } };
+  const hush = () => { if (on) { if (busy === on) busy = ''; on = ''; if (A.beside.on === hear.id) C.exec('library.hush', {}); } };
+  // (something else may be heard in its place, or it has been stopped)
+  const unwatch = A.beside.watch(id => { if (on && busy !== on && id !== hear.id) { on = ''; g.paint(); } });
   const only = (song, k) => ({ ...song, sections: [song.sections[k]] });
   const studySong = async (/** @type {string} */ key) => {
     const response = await fetch('songs/tunings/' + key + '.json');
@@ -201,13 +203,13 @@ window.S88Rooms.made.compose = async (el, g, id) => {
   const hear = async (/** @type {string} */ what, again = false) => {
     opening++;
     if (on === what && !again) { hush(); return g.paint(); }
-    if (g.playing()) g.play(); g.browse.stop(); on = busy = what; if (!again) g.paint();
+    if (g.playing()) g.play(); C.exec('library.hush', {}); on = busy = what; if (!again) g.paint();
     let x = null; try { x = await songFor(what); } catch (e) { /* said below */ }
     if (gone || on !== what) return;
     if (!x) { on = busy = ''; say(msg(what.startsWith('world/') ? 'compose-world-error' : 'compose-it-has-nothing-to-put-there')); return g.paint(); }
     const id2 = 'compose:' + what + (again ? '' : performance.now()); if (!again) hear.id = id2;
-    const ok = await Au.play(hear.id, x, [], 0);
-    if (gone || on !== what) return; busy = ''; if (!ok) on = ''; g.paint();
+    const ok = await C.exec('song.hear', { song: x, id: hear.id });
+    if (gone || on !== what) return; busy = ''; if (!ok && A.beside.on !== hear.id) on = ''; g.paint();
   };
   const put = async what => { if (busy) return; busy = 'put'; g.paint(); try { const x = await write(); if (!x || gone) return; hush(); const n = nameOf(base());
       if (what === 'song') { if (g.openSong(clone(x), n)) { g.U.k = 0; say(msg('compose-is-open-undo-brings-the-last', { value: n })); } }
@@ -812,7 +814,7 @@ window.S88Rooms.made.compose = async (el, g, id) => {
   }
   if (st.tab !== 'slider' && st.tab !== 'world') soon();
   return { paint, close: () => {
-    Au.end();
+    unwatch();
     if (st.tab === 'slider') leaveSlider();
     gone = true;
     resizeGrid.disconnect();

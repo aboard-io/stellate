@@ -3,7 +3,6 @@
 // movable vibrato & ensemble stage curves, shared filter & envelope strips, and a one-click jump into the 3D Space Cube.
 //   S88DawSinger.panel(g, t)       the Voice Lab cards: tract & voice, words, expression & ensemble, filter & envelopes, output
 //   S88DawSinger.settings(tr, k)   what is on them: a command, its range and its help for each control
-//   S88DawSinger.phrase(g, t)      what Hear plays: this section, or a short example
 (function () {
 'use strict';
 const W = window, msg = W.S88L10n.t, Units = W.S88Units;
@@ -165,75 +164,10 @@ const settings = (tr, k) => {
 };
 const argsFor = (row, /** @type {number} */ v) => ({ ...row.args, [row.field || 'value']: v });
 
-let audition = 0;
-function phrase(g, /** @type {number} */ t) {
-  const tr = (M.txPlayed?.(S()) || S()).tracks[t], sample = W.S88Audition.sung(), solo = sample.tracks[0];
-  if (!tr) throw new RangeError(msg('singer-track-missing'));
-  const section = W.S88DawLyrics.section(t) ?? g.U.k;
-  const selected = tr.patterns[g.patAt(section, t)], pattern = selected?.notes.length ? selected : tr.patterns.find(p => p.notes.length);
-  Object.assign(solo, { patch: tr.patch, lang: tr.lang, vowel: M.vowelAt(S(), t, section), mode: tr.mode });
-  sample.pron = S().pron;
-  sample.tuning = S().tuning;
-  if (pattern) {
-    sample.bpm = S().bpm;
-    sample.key = S().key;
-    sample.scale = S().scale;
-    const first = Math.min(...pattern.notes.map(n => n.s));
-    const step = M._internal.DIV_STEPS[tr.div ?? 1] || 1;
-    const take = (part, source) => {
-      part.div = tr.div;
-      part.patterns[0].len = Math.ceil(32 / step);
-      part.patterns[0].notes = source.notes.filter(n => n.s < source.len && n.s >= first && (n.s - first) * step < 32)
-        .map(n => ({ ...n, s: n.s - first }));
-    };
-    take(solo, pattern);
-  } else {
-    // the example lies in this singer's own range
-    const who = M.SINGERS[M.singerOf(tr.patch)?.singer];
-    if (who) for (const n of solo.patterns[0].notes) n.n += who.low - M.SINGERS[0].low;
-  }
-  return sample;
-}
+/** (the words on their way into the song are part of what it sings) */
 async function listen(g, /** @type {number} */ t) {
-  const turn = ++audition, id = 'vocal.' + turn;
-  try {
-    await W.S88DawLyrics.flush();
-    if (turn !== audition) return;
-    const s = phrase(g, t);
-    if (!W.S88Web) {
-      // The host's preview keys sing the current pattern. Lend it the
-      // same phrase as the web player, without touching the document.
-      if (g.playing()) return;
-      const tr = S().tracks[t];
-      if (!tr) return;
-      const p = tr.cur || 0;
-      const phraseTrack = M.vowelPlayed(s).tracks[0];
-      A.audition.hold(id, { t, p, pat: tr.patterns[p], play(/** @type {Song} */ song) {
-        const tracks = song.tracks.slice(), patterns = tr.patterns.slice();
-        if (phraseTrack?.patterns[0]) patterns[p] = phraseTrack.patterns[0];
-        tracks[t] = { ...tr, patterns, vowel: 'WORDS', wordsFrom: -1, lyric: '', word: 0 };
-        const sections = song.sections.map(sec => {
-          if (!sec.vowel?.[t]) return sec;
-          const vowel = sec.vowel.slice();
-          vowel[t] = 'WORDS';
-          return { ...sec, vowel };
-        });
-        return { ...song, tracks, sections };
-      } });
-      if (!A.audition.holds(id)) return;
-      M.flush?.();
-      const solo = s.tracks[0], step = 15000 / s.bpm * (M._internal.DIV_STEPS[solo.div ?? 1] || 1);
-      for (const n of solo.patterns[0].notes) setTimeout(() => {
-        if (turn === audition && A.audition.holds(id) && !g.playing()) g.heard(t, n.n, n.v, Math.round(Math.min(n.l * step, 4000)));
-      }, n.s * step);
-      const end = Math.max(0, ...solo.patterns[0].notes.map((/** @type {Note} */ n) => (n.s + (n.l ?? 1)) * step));
-      setTimeout(() => A.audition.hold(id), end + 300);
-      return;
-    }
-    const player = W.S88Audition.page;
-    if (!await player.play(id, s)) return;
-    setTimeout(() => { if (player.on === id) player.stop(); }, 32 * 15000 / s.bpm + 300);
-  } catch (e) { g.say(e.message); }
+  await W.S88DawLyrics.flush();
+  return W.S88C.exec('voice.hear', { t, k: W.S88DawLyrics.section(t) ?? g.U.k });
 }
 
 /** @param {string} body @param {number} [w] @param {number} [h0] @param {string} [vb] */
@@ -551,5 +485,5 @@ const panel = (g, /** @type {number} */ t, besidePrimary = false) => {
   return [firstCard, choirCard, ...W.S88DawLyrics(g, t, act), exprCard, filterCard, outputCard].filter(Boolean);
 };
 
-W.S88DawSinger = { panel, settings, argsFor, phrase, listen };
+W.S88DawSinger = { panel, settings, argsFor, listen };
 })();

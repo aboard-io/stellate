@@ -15,8 +15,7 @@ const require = createRequire(import.meta.url);
  *   S88Score:{fromSong(s:object):Score}, S88MidiFile:{read(data:Uint8Array):Score}, S88MusicXml:{read(data:string):Score},
  *   S88ExportPage:{plan(s:object,opts:object):Promise<Job>},
  *   S88Export:{noteFiles(job:Job,events:object[]):{files:{bytes:Uint8Array}[]}},
- *   S88Schema:{op:{fields:Record<string,unknown>}}, S88D:{filterIconPoints(i:number,n:number):[number,number][]},
- *   S88Plain:object, S88DawLyrics:object, S88DawSinger:{listen(g:object,t:number):Promise<void>}
+ *   S88Schema:{op:{fields:Record<string,unknown>}}, S88D:{filterIconPoints(i:number,n:number):[number,number][]}
  * }} Readers */
 /** @param {unknown} value @returns {value is Readers} */
 function hasReaders(value) {
@@ -160,27 +159,30 @@ test('OTA 24 and Clip 12 have distinct silhouettes at 22 by 16',()=>{
   assert.ok(points('OTA 24').reduce((d,p,i)=>d+Math.abs(p[1]-(b[i]?.[1]??0)),0)*12.4/29>1.5);
 });
 test('plug-in Hear sends the section phrase to the host before pressing keys and releases it', async()=>{
-  w.S88Plain ||= {};
-  w.S88DawLyrics = {section:()=>0,flush:async()=>{}};
-  require('../ui/daw-singer.js');
   for (const v of M.VOWELS) {
     fresh();
+    const sings=structuredClone(M.song);
+    sings.tracks[1].patch=M.patch({ops:[{type:'VOICE'}]});
+    assert.ok(Doc.load(sings));
     C.exec('section.vowel',{t:1,k:0,value:v});
     const before=M.songJSON();
     H.calls.length=0;
     /** @type {string[]} */ const found=[];
-    const g={U:{k:0},patAt:()=>0,playing:()=>false,say:assert.fail,heard:()=>{
+    const noteOn=M.noteOn;
+    M.noteOn=(...a)=>{
       assert.ok(M.previewing());
       const host=JSON.parse(M.songForEngine(M.previewPattern(M.song))).tracks[1];
       const n=host.patterns[host.cur].notes[0];
       found.push(n.ph||n.w);
-    }};
-    await w.S88DawSinger.listen(g,1);
+      return noteOn(...a);
+    };
+    assert.equal(await C.exec('voice.hear',{t:1,k:0}),true);
     const sent=H.calls.findLast((/** @type {unknown[]} */ call)=>call[0]==='setSong');
     assert.ok(sent,v);
     const track=JSON.parse(sent[1]).tracks[1], first=track.patterns[track.cur].notes[0];
     assert.equal(first.ph||first.w,M.VOWEL_PH[v]||'sky');
     H.wait(6000);
+    M.noteOn=noteOn;
     assert.equal(found[0],M.VOWEL_PH[v]||'sky');
     assert.equal(M.songJSON(),before);
     assert.equal(M.previewing(),false);

@@ -164,18 +164,18 @@ These play a song that the page made, in a second engine (`S88Audition`), and le
 
 | What is done | Where | State | Command, or why not |
 | --- | --- | --- | --- |
-| Compose: hear a song, a part, a sound or an idea | [`room-compose.js:209`](../ui/room-compose.js#L209) | todo | `song.hear`: a given song, beside this one (decision 4) |
-| First song: hear the draft | [`room-first.js:130`](../ui/room-first.js#L130) | todo | the same |
-| House tune: hear it, or a bar of it | [`room-house.js:141`](../ui/room-house.js#L141) | todo | the same |
-| Theory: hear an example | [`room-theory.js:55`](../ui/room-theory.js#L55) | todo | the same |
-| Theory: one note of a scale | [`room-theory.js:71`](../ui/room-theory.js#L71) | todo | the same |
-| Script: Listen | [`room-script.js:428`](../ui/room-script.js#L428) | todo | goes round `spl.listen` |
-| An example in the manual | [`doc-cells-plane.js:49`](../ui/doc-cells-plane.js#L49) | todo | needs one: hear a given song |
+| Compose: hear a song, a part, a sound or an idea | [`room-compose.js:209`](../ui/room-compose.js#L209) | map | `song.hear` |
+| First song: hear the draft | [`room-first.js:130`](../ui/room-first.js#L130) | map | `song.hear` |
+| House tune: hear it, or a bar of it | [`room-house.js:141`](../ui/room-house.js#L141) | map | `song.hear` |
+| Theory: hear an example | [`room-theory.js:55`](../ui/room-theory.js#L55) | map | `song.hear` |
+| Theory: one note of a scale | [`room-theory.js:71`](../ui/room-theory.js#L71) | map | `song.hear` |
+| Script: Listen | [`room-script.js:428`](../ui/room-script.js#L428) | map | `song.hear`, with the script's own recordings |
+| An example in the manual | [`doc-cells-plane.js:49`](../ui/doc-cells-plane.js#L49) | map | `song.hear` |
 | An effect, before it is added | [`daw-effects.js:102`](../ui/daw-effects.js#L102) | todo | `library.hear`, widened with the track it is for |
 | An instrument in the picker | [`instrument-picker.js:193`](../ui/instrument-picker.js#L193) | todo | `library.hear`, widened with a track and a phrase |
 | A library sound with changed settings | [`library-preview.js:332`](../ui/library-preview.js#L332) | todo | `library.hear`, widened with the settings |
 | Sounds like this: a row, by the list's own phrase | [`alike-page.js:254`](../ui/alike-page.js#L254) | todo | `library.hear`, widened with a phrase |
-| Singer: hear the phrase | [`daw-singer.js:234`](../ui/daw-singer.js#L234) | todo | needs one: hear a given song |
+| Singer: hear the phrase | [`daw-singer.js:234`](../ui/daw-singer.js#L234) | map | `voice.hear` |
 | A related operator in the Synth Book | [`synthbook/page.js:337`](../ui/synthbook/page.js#L337) | todo | goes round `synthbook.hear`, widened |
 | Lessons: an example, or your own answer | [`room-learn.js:240`](../ui/room-learn.js#L240) | todo | needs one: in the `lesson` family |
 | Lessons: a note, a drum or a chord | [`room-learn.js:131`](../ui/room-learn.js#L131) | todo | `keys.hear`, in the lesson's own engine |
