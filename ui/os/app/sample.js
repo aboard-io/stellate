@@ -253,15 +253,15 @@ const loopTo = (/** @type {number} */ k) => {
 C.defs('sample', [
   { id: 'sample.interp', args: { value: 'int' }, label: 'INTERPOLATION', short: 'INTERP', noIcon: 'a choice', when: () => !!sampleOp(), whyNot: () => 'A SAMPLE operator',
     tip: (c, a) => (INTERPS[a.value != null ? clamp(a.value | 0, 0, 4) : interpOf((sampleOp() || {}).op)] || INTERPS[2]).tip, get: () => interpOf((sampleOp() || {}).op),
-    opts: () => INTERPS.map(x => ({ label: x.id, tip: x.tip })), needs: () => ['op.kind', { k: U.op | 0, type: 'SAMPLE' }],
+    opts: () => INTERPS.map(x => ({ label: x.id, tip: x.tip })), needs: c => A.ofKind(c, U.op | 0, 'SAMPLE'),
     gen: (c, r) => ({ value: rnd(r, INTERPS.length) }), run: (c, a) => opSet('interp', clamp(a.value | 0, 0, 4)) },
   { id: 'sample.codec', args: { value: 'int' }, label: 'CODEC', short: 'CODEC', noIcon: 'a choice', when: () => !!sampleOp(), whyNot: () => 'A SAMPLE operator',
     tip: (c, a) => (CODECS[a.value != null ? clamp(a.value | 0, 0, 4) : ((sampleOp() || { op: {} }).op.codec || 0) | 0] || CODECS[0]).tip, get: () => clamp(((sampleOp() || { op: {} }).op.codec || 0) | 0, 0, 4),
-    opts: () => CODECS.map(x => ({ label: x.id, tip: x.tip })), needs: () => ['op.kind', { k: U.op | 0, type: 'SAMPLE' }],
+    opts: () => CODECS.map(x => ({ label: x.id, tip: x.tip })), needs: c => A.ofKind(c, U.op | 0, 'SAMPLE'),
     gen: (c, r) => ({ value: rnd(r, CODECS.length) }), run: (c, a) => opSet('codec', clamp(a.value | 0, 0, 4)) },
   { id: 'sample.era', args: { value: 'int' }, label: 'ERA', short: 'ERA', noIcon: 'a choice', when: () => !!sampleOp(), whyNot: () => 'A SAMPLE operator',
     tip: (c, a) => a.value != null ? (ERAS[clamp(a.value | 0, 0, ERAS.length - 1)] || ERAS[0]).tip : 'An era\'s interpolation, codec, bits and rate at once', get: () => Math.max(0, eraOf(sampleOp())),
-    opts: () => ERAS.map(x => ({ label: x.id, tip: x.tip })), needs: () => ['op.kind', { k: U.op | 0, type: 'SAMPLE' }],
+    opts: () => ERAS.map(x => ({ label: x.id, tip: x.tip })), needs: c => A.ofKind(c, U.op | 0, 'SAMPLE'),
     gen: (c, r) => ({ value: rnd(r, ERAS.length) }),
     run: (c, a) => { const x = sampleOp(), e = ERAS[clamp(a.value | 0, 0, ERAS.length - 1)]; if (!x) return [];
       Host.say(e.id + ' on ' + target());

@@ -508,6 +508,8 @@ interface S88AppApi {
   auditioning(): boolean;
   auditionWatch(): void;
   presetPicker(cx?: PresetContext): PresetPick;
+  /** what makes operator K one of this kind: its kind changed, or a plain sound of it where the sound is of another family */
+  ofKind(c: CommandCtx, k: number, type: string): [string, CommandArgs];
   /** the factory patches' operators of a kind, as OPERATOR SOUNDS */
   opPresets(ty: string): PickRec[];
   /** the VID channel shown */

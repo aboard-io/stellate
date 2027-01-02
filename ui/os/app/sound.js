@@ -26,7 +26,7 @@ const liveDesign = (/** @type {CommandCtx} */ c, /** @type {number} */ k) => { c
   return d && d.tool === 'VOICE' && !d.error && d.wave && !(d.wave.lines || []).length && (d.wave.code || []).length <= window.S88Micro.MAXLIVE ? d : null; }; // (longer: the engine plays its print)
 // (the walk's step toward a TABLE operator's commands: the operator shown made a TABLE)
 /** @type {(c: CommandCtx) => [string, CommandArgs] | null} */
-const needTable = c => { const k = U.op | 0; return opOf(c,k) && !['TABLE','VECTOR'].includes(opOf(c,k)?.type??'') ? ['op.kind', { k, type: 'TABLE' }] : null; };
+const needTable = c => { const k = U.op | 0; return opOf(c,k) && !['TABLE','VECTOR'].includes(opOf(c,k)?.type??'') ? A.ofKind(c, k, 'TABLE') : null; };
 A.soundPath = PP;
 /** the type of a sound's filter, or of its second, as its number in the library @param {CommandCtx} c @param {number} [which] */
 const typeNow = (c, which) => { const v = /** @type {any} */ (patchOf(c) || {})[which === 2 ? 'filter2' : 'filter'], n = M.FILTERS.indexOf(v); return n >= 0 ? n : (v ?? (which === 2 ? 0 : 1)) | 0; };
@@ -128,6 +128,9 @@ const withKind = (/** @type {Operator} */ op, /** @type {string} */ ty) => {
 };
 const kArgs = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => ({ k: rnd(r, 4) });
 const different = 'Replace the sound to change instrument family.';
+/** what makes operator K one of this kind: its kind changed, or where the sound is of another family of instruments, a plain sound of it
+ * @param {CommandCtx} c @param {number} k @param {string} type @returns {[string, CommandArgs]} */
+A.ofKind = (c, k, type) => C.when('op.kind', { k, type }, c) ? ['op.kind', { k, type }] : ['sound.init', { kind: type, k }];
 /** @param {CommandCtx} c @param {number} k @param {string} type @param {string} [table] @param {number} [live] */
 const sameKind = (c,k,type,table,live) => {
   const op=opOf(c,k);
@@ -160,10 +163,10 @@ const AXES = ['X', 'Y', 'Z'];
 const morphMode = (/** @type {Partial<Operator> | null | undefined} */ op) => !op || !op.morph || !op.morph.on ? 0 : op.morph.mode === 'ENV' ? 1 : 2;
 const morphEnvOf = (/** @type {Partial<Operator>} */ op) => { const m = op.morph || /** @type {Partial<Morph>} */ ({}); return { env: Object.assign({ a: 0, d: 2000, s: 40, r: 300 }, m.env || {}), depth: m.depth != null ? m.depth : 100, axis: Math.max(0, AXES.indexOf(m.axis || 'Z')) }; };
 // needs (the walk's way in): an operator whose MORPH is ENV, else a TABLE operator's MORPH set to ENV, else a TABLE operator
-/** @type {(c: CommandCtx) => [string, CommandArgs] | null} */
-const morphEnvNeeds = c => { const ops = /** @type {Operator[]} */ ((c.tr && c.tr.patch && c.tr.patch.ops) || []);
-  if (ops.some(o => morphMode(o) === 1)) return null; const k = ops.findIndex(o => o && o.type === 'TABLE');
-  return k >= 0 ? ['op.morphMode', { k, value: 1 }] : ['op.kind', { k: 0, type: 'TABLE' }]; };
+/** @type {(c: CommandCtx, a?: CommandArgs) => [string, CommandArgs] | null} */
+const morphEnvNeeds = (c, a) => { const ops = /** @type {Operator[]} */ ((c.tr && c.tr.patch && c.tr.patch.ops) || []);
+  const k = a?.k ?? ops.findIndex(o => o && o.type === 'TABLE'); if (morphMode(ops[k]) === 1) return null;
+  return ops[k]?.type === 'TABLE' ? ['op.morph', { k, env: true }] : A.ofKind(c, Math.max(0, k), 'TABLE'); };
 /** a sound that goes on the pad in front, not on the track @param {CommandCtx} c @param {any} w */
 const onPad = (c, w) => c.drum && w.mode == null && !!w.patch && !w.patch.instrument && !w.host && !w.rack;
 /** why a sound cannot be put on the track, or '' @param {CommandCtx} c @param {CommandArgs} a */
@@ -186,8 +189,9 @@ const NO_OP = 'This sound has no such operator';
 const envMorphNo = (c, a) => morphMode(opOf(c, a.k)) === 1 ? '' : opOf(c, a.k)?.type === 'TABLE' ? 'Set its MORPH to ENV first' : 'Choose a TABLE operator';
 C.defs('sound', [
   { id: 'sound.name', args: {}, label: 'SOUND NAME', noIcon: 'text', tip: 'Sound name', value: { path: c => PP(c).concat('name') }, gen: (c, r) => ({ value: 'SOUND ' + rnd(r, 99) }) },
-  { id: 'sound.init', args: {}, label: 'INIT', short: 'INIT', icon: 'init', tip: c => c.drum ? 'Reset this pad to a plain saw' : 'Reset to a plain saw', gen: () => ({}),
-    run: c => { const p = A.INIT.patch(); if (c.drum) p.note = (patchOf(c) || /** @type {Partial<Patch>} */ ({})).note || 36 + U.pad; Host.say('Init ' + (c.drum ? 'pad ' + (U.pad + 1) : c.tr.name)); return [O.replaceSound(PP(c), p)]; } },
+  { id: 'sound.init', args: { kind: 'str?', k: 'int?' }, label: 'INIT', short: 'INIT', icon: 'init', tip: (c, a) => (c.drum ? 'Reset this pad' : 'Reset') + (a.kind ? ' to a plain ' + a.kind : ' to a plain saw') + '. Name a kind to start from another instrument',
+    words: ['new sound', 'start again', 'other instrument', 'kind'], examples: [{ say: 'a plain saw', args: {} }, { say: 'a plain singer', args: { kind: 'VOICE' } }], when: (c, a) => !a.kind || AUTHORABLE_OPTYPES().includes(a.kind) && a.kind !== 'OFF', whyNot: (c, a) => 'There is no kind ' + a.kind + '. Choose one of ' + AUTHORABLE_OPTYPES().slice(0, 8).join(', '),
+    gen: () => ({}), run: (c, a) => { const p = A.INIT.patch(); if (a.kind) { const first = p.ops[0], k = clamp(a.k ?? 0, 0, 3); for (const i of new Set([0, k])) p.ops[i] = Object.assign(withKind(D.initOp(), a.kind), { level: first.level }); } if (c.drum) p.note = (patchOf(c) || /** @type {Partial<Patch>} */ ({})).note || 36 + U.pad; Host.say('Init ' + (c.drum ? 'pad ' + (U.pad + 1) : c.tr.name)); return [O.replaceSound(PP(c), p)]; } },
   // a whole sound, whatever it is: a patch, a kit, clips, a studio, a rack built from its script. What the track had of the others goes,
   // and it is made the kind of track the sound wants. A patch on a DRUMS track goes on the pad in front, which keeps its note
   { id: 'sound.put', args: { sound: 'obj', name: 'str?', lyric: 'str?', kept: 'obj?', card: 'bool?' }, writes: ['tracks', 'micro', 'tables', 'machine'], label: (c, a) => a.name ? 'LOAD ' + String(a.name).toUpperCase() : 'PUT A SOUND ON THE TRACK', noIcon: 'a script',
@@ -268,7 +272,7 @@ C.defs('sound', [
   // (57.9) a modelled kind's shape kept: the whole operator, as an operator sound of your own (OPERATOR SOUNDS lists it,
   // under USER, for operators of its kind); its radar's dotted outline is it from now
   { id: 'op.keep', args: { k: 'int' }, label: 'KEEP THIS SHAPE…', short: 'KEEP', icon: 'save', when: (c, a) => { const o = opOf(c, a.k); return !!o && !!M.KINDS[o.type || '']; }, whyNot: 'Choose a modelled kind first',
-    needs: c => { const k = U.op | 0, o = opOf(c, k); return o && M.KINDS[o.type || ''] ? null : ['op.kind', { k, type: 'PIANO' }]; },
+    needs: (c, a) => { const k = (a?.k ?? U.op) | 0, o = opOf(c, k); return o && M.KINDS[o.type || ''] ? null : A.ofKind(c, k, 'PIANO'); },
     tip: 'Keep this operator as a sound of your own, its shape the outline after',
     prompt: { title: 'KEEP THIS SHAPE', text: 'A name for this operator sound:', value: (c, a) => ((opOf(c, a.k) || {}).type || 'SHAPE') + ' MINE', max: 14 }, gen: (c, r) => ({ k: rnd(r, 4), value: 'MINE ' + rnd(r, 99) }),
     run: (c, a) => { const o = O.clone(opOf(c, a.k)), name = String(a.value || '').toUpperCase().slice(0, 14); delete o.mangles; if (!name) return [];
@@ -349,8 +353,8 @@ C.defs('sound', [
       if (a.cut != null || lost) ops.push(O.set(P.concat('cut' + two), clamp(a.cut ?? start.cut, 0, 127)));
       if (a.res != null || (now['res' + two] ?? 0) < start.res / 3) ops.push(O.set(P.concat('res' + two), clamp(a.res ?? start.res, 0, 127)));
       return ops; } },
-  { id: 'op.morph', whyNot: (c, a) => opOf(c, a.k) ? 'Choose a TABLE operator' : NO_OP, args: { k: 'int' }, label: 'AUTOMORPH ON', icon: 'bullseye', when: (c, a) => !!opOf(c, a.k) && opOf(c, a.k).type === 'TABLE', on: (c, a) => morphMode(opOf(c, a.k)) === 2, tip: 'Move through the frames automatically. Set the path on the Wave cube page', gen: kArgs,
-    run: (c, a) => { const op = opOf(c, a.k), m = Object.assign(D.newMorph(), op.morph || {}), was = morphMode(op) === 2; m.on = was ? 0 : 1; if (!was) m.mode = 'AUTO'; return [O.set(PP(c).concat('ops', a.k, 'morph'), m)]; } },
+  { id: 'op.morph', whyNot: (c, a) => opOf(c, a.k) ? 'Choose a TABLE operator' : NO_OP, args: { k: 'int', env: 'bool?' }, label: (c, a) => a.env ? 'MORPH BY ENVELOPE' : 'AUTOMORPH ON', icon: 'bullseye', examples: [{ say: 'along its path, or off', args: { k: 0 } }, { say: 'an envelope moves it, or off', args: { k: 0, env: true } }], when: (c, a) => !!opOf(c, a.k) && opOf(c, a.k).type === 'TABLE', on: (c, a) => morphMode(opOf(c, a.k)) === (a.env ? 1 : 2), tip: 'Move through the frames automatically. Set the path on the Wave cube page, or have an envelope do it', gen: kArgs,
+    run: (c, a) => { const op = opOf(c, a.k), m = Object.assign(D.newMorph(), op.morph || {}), was = morphMode(op) === (a.env ? 1 : 2); m.on = was ? 0 : 1; if (!was) m.mode = a.env ? 'ENV' : 'AUTO'; return [O.set(PP(c).concat('ops', a.k, 'morph'), m)]; } },
   { id: 'op.table', args: { k: 'int', value: 'int' }, label: 'Wave cube', noIcon: 'a choice', when: (c, a) => !!opOf(c, a.k) && (opOf(c, a.k).type === 'TABLE' || opOf(c, a.k).type === 'VECTOR') && !!D.tableSets(c.s)[a.value], needs: needTable, whyNot: 'Choose a wave cube or vector voice and a valid cube number', tip: 'Choose the wave cube this voice reads', gen: (c, r) => { const s = D.tableSets(M.song); return { k: rnd(r, 4), value: rnd(r, s.length) }; },
     run: (c, a) => { const s = D.tableSets(M.song)[a.value]; return s && opOf(c, a.k).table !== s.name ? [O.set(PP(c).concat('ops', a.k, 'table'), s.name)] : []; } },
   // a rack (or any voice design) played LIVE is an instrument like any other (Paul, 2026-12-12: "The rack synths should
@@ -378,7 +382,7 @@ C.defs('sound', [
     on: (c,a)=>!!opOf(c,a.k)?.live, tip: 'Load the design as a rack', gen:()=>null, run:()=>[] },
   { id: 'op.partial', whyNot: (c, a) => !opOf(c, a.k) ? NO_OP : a.h < 0 || a.h > 15 ? 'The partials are 0 to 15' : 'Choose an operator with partials to draw: ADDITIVE, or a kind that has them', args: { h: 'int', k: 'int', value: 'int' }, label: 'A PARTIAL', noIcon: 'drawn', when: (c, a) => { const o = opOf(c, a.k); return !!o && ((o.type === 'OSC' && o.wave === M.W.ADDITIVE) || M.kindFields(o).some(q => q[0] === 'partials')) && a.h >= 0 && a.h < 16; },
     tip: 'Draw the partials: the first is the note, the next an octave up, and so on',
-    gen: (c, r) => ({ k: U.op, h: rnd(r, 16), value: rnd(r, 101) }), needs: c => { const k = U.op | 0, o = opOf(c, k); return o && o.type !== 'OSC' ? ['op.kind', { k, type: 'OSC' }] : ['op.value', { k, key: 'wave', value: M.W.ADDITIVE }]; },
+    gen: (c, r) => ({ k: U.op, h: rnd(r, 16), value: rnd(r, 101) }), needs: (c, a) => { const k = (a?.k ?? U.op) | 0, o = opOf(c, k); return o && o.type !== 'OSC' ? A.ofKind(c, k, 'OSC') : ['op.value', { k, key: 'wave', value: M.W.ADDITIVE }]; },
     run: (c, a) => { const o = opOf(c, a.k), ps = (Array.isArray(o.partials) ? o.partials.slice(0, 16) : [100]); while (ps.length < 16) ps.push(0);
       const v = clamp(Math.round(a.value), 0, 100); if (ps[a.h] === v) return []; ps[a.h] = v; return [O.set(PP(c).concat('ops', a.k, 'partials'), ps)]; } },
   { id: 'op.slice', whyNot: (c, a) => { const op = opOf(c, a.k); return !op || op.type !== 'SAMPLE' ? 'Choose a SAMPLE operator' : (op.slices || []).length ? 'It has ' + A.sliceOpts(op).length + ' choices, from 0' : 'This sample is not chopped. Chop it first'; }, args: { k: 'int', value: 'int' }, label: 'SLICE', noIcon: 'a choice', when: (c, a) => { const op = opOf(c, a.k); return !!op && op.type === 'SAMPLE' && (op.slices || []).length > 0 && (a.value == null || (a.value >= 0 && a.value < A.sliceOpts(op).length)); },
@@ -394,8 +398,8 @@ C.defs('sound', [
   { id: 'op.resynth', args: { k: 'int' }, label: 'ANALYSE', icon: 'T_ADD', when: (c, a) => A.isResynth(opOf(c, a.k)) && hasSample(opOf(c, a.k)),
     whyNot: (c, a) => A.isResynth(opOf(c, a.k)) ? 'Choose its sample first' : 'An ADD operator on RESYNTH',
     tip: (c, a) => ((opOf(c, a.k) || {}).rs ? 'Analyse the sample again: the partials as it has them, edits gone' : 'Keep the sample\'s partials with the song, to edit. Until then, found as it plays'),
-    gen: (c, r) => ({ k: rnd(r, 4) }), needs: c => { const k = U.op | 0, o = opOf(c, k), gs = D.sampleGroups();
-      return !o || o.type !== 'ADD' ? ['op.kind', { k, type: 'ADD' }] : (o.wave | 0) !== 1 ? ['op.value', { k, key: 'wave', value: 1 }] : !hasSample(o) && gs.length ? ['op.sample', { k, group: gs[0].group }] : null; },
+    gen: (c, r) => ({ k: rnd(r, 4) }), needs: (c, a) => { const k = (a?.k ?? U.op) | 0, o = opOf(c, k), gs = D.sampleGroups();
+      return !o || o.type !== 'ADD' ? A.ofKind(c, k, 'ADD') : (o.wave | 0) !== 1 ? ['op.value', { k, key: 'wave', value: 1 }] : !hasSample(o) && gs.length ? ['op.sample', { k, group: gs[0].group }] : null; },
     run: (c, a) => rsOps(c, a.k, D.sampleLabel(opOf(c, a.k))) },
   { id: 'op.rsPartial', args: { h: 'int', k: 'int', value: 'int' }, label: 'A PARTIAL FOUND', noIcon: 'drawn', when: (c, a) => A.isResynth(opOf(c, a.k)) && !!opOf(c, a.k).rs && a.h >= 0 && a.h <= 16,
     whyNot: 'ANALYSE its sample first',

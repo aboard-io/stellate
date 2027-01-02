@@ -33,7 +33,7 @@ const awake = c => c.tr && c.tr.mode === 4 && !(c.tr.clips || []).length ? [O.se
 // a command that needs a singer: an operator made a VOICE first (the first empty one), as SOUND does it
 // (then, on the big screen, its card expanded: the controls are there)
 /** @type {(c: CommandCtx) => [string, CommandArgs] | null} */
-const needsV = c => { const p = pt(c); if (!p?.ops) return null; if (hasV(c)) return null; const k = p.ops.findIndex(o => (o.type || 'OFF') === 'OFF'); return ['op.kind', { k: k >= 0 ? k : 0, type: 'VOICE' }]; };
+const needsV = c => { const p = pt(c); if (!p?.ops) return null; if (hasV(c)) return null; const k = p.ops.findIndex(o => (o.type || 'OFF') === 'OFF'); return A.ofKind(c, k >= 0 ? k : 0, 'VOICE'); };
 const SHOWS = ['THE VOWEL SQUARE', 'THE THROAT', 'THE CUBE'], SHOW_SHORT = ['SQUARE', 'THROAT', 'CUBE'];
 const ENGINES = ['RESON', 'TUBE', 'FOF', 'CUBE', 'VOX-ML', 'SUNG', 'SINGER'], CHOIR_ENGINES = ENGINES.slice(0, 6), GLOTTIS = ['PULSE', 'WAVE'];
 // STYLE (docs/VOICE-POP.md): how the singer sings. Speech.cpp's STYLES, in its order

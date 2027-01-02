@@ -58,7 +58,9 @@ module.exports = (H, W, g) => {
       const r = reach(other, a || {}, deep - 1); if (r !== 'ok') return `${other} cannot be done either${r ? ': ' + r : ''}`;
       C.exec(other, O.clone(a || {}), { confirmed: true });
     }
-    return C.when(id, args) ? 'ok' : C.whyNot(id, args) || 'it cannot';
+    // (what it needs is the next step: there may be another after it)
+    const now = C.when(id, args) ? null : c.needs?.(C.ctx(), args);
+    return now && now.length && !O.equal(now, n) ? reach(id, args, deep - 1) : C.when(id, args) ? 'ok' : C.whyNot(id, args) || 'it cannot';
   };
   /** what a command is tried with: its examples, its own gen twice, and nothing where it needs nothing @param {any} c @param {number[]} [seeds] */
   const cases = (c, seeds = [977, 1954]) => {

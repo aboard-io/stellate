@@ -207,7 +207,7 @@ M.onMidiSysex = b => { if (!U.fmListen || !F.looks(b)) return; A.fmImport('MIDI 
 
 // ======================================================================= commands
 /** @type {(c: CommandCtx) => [string, CommandArgs] | null} */
-const needFm = c => fmK(c) >= 0 ? null : ['op.kind', { k: U.op | 0, type: 'FM6' }];
+const needFm = c => fmK(c) >= 0 ? null : A.ofKind(c, U.op | 0, 'FM6');
 const kOk = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => isFm(opOf(c, a.k | 0));
 const genK = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const k = fmK(c); return { k: k >= 0 ? k : rnd(r, 4) }; };
 C.defs('fm', [

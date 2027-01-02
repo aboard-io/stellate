@@ -160,7 +160,7 @@ A.drumFace=(tr,k)=>{
 A.padShort = (/** @type {Track} */ tr, /** @type {number} */ k) => A.padName(tr, k).replace(/^(\d{3}|PAD) (?=\S)/, '') || A.padName(tr, k);
 // ======================================================================= the engine, and a command as it has it
 const TYPE = /** @type {Record<string, string>} */ ({ int: 'integer', num: 'number', bool: 'boolean', str: 'string', list: 'array', obj: 'object' });
-const GOES = /^(go|sel|view|nav|edit\.find|roll|track\.select|section\.select|pattern\.launch|transport|library\.find|score\.read)(\.|$)/;
+const GOES = /^(go|sel|view|nav|edit\.find|roll|pattern\.launch|transport|library\.find|score\.read)(\.|$)|\.select$/;
 /** read once, when it is asked for @template T @param {() => T} read */
 const once = read => { /** @type {{ value: T } | undefined} */ let saved; return () => (saved ||= { value: read() }).value; };
 /** words that are about something in the song are about an example of it, so that they never say "undefined" @param {string} id @param {Lazy<string>} f @returns {string} */

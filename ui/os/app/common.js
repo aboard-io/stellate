@@ -52,7 +52,7 @@ A.PAGE_NEEDS = { table: () => ((A.patch() || {}).ops || []).some(o => o && o.typ
 A.pageWhy = key => A.PAGE_NEEDS[key] ? A.PAGE_NEEDS[key]() : '';
 // a go.<page> command for each page a surface has registered (A.pages), asked again as pages are added
 A.pageCmds = () => A.pages.forEach(p => { if (!C.get('go.' + p.key)) C.def({ id: 'go.' + p.key, args: {}, scope: 'global', label: p.name, icon: p.icon, tip: () => A.pageWhy(p.key) || p.tip, gen: () => ({}),
-  when: () => !A.pageWhy(p.key), whyNot: () => A.pageWhy(p.key), needs: p.key === 'table' ? () => ['op.kind', { k: A.U.op, type: 'TABLE' }] : undefined,
+  when: () => !A.pageWhy(p.key), whyNot: () => A.pageWhy(p.key), needs: p.key === 'table' ? () => A.ofKind(C.ctx(), A.U.op, 'TABLE') : undefined,
   run: () => { if (p.key === 'table') { const ops = A.patch().ops || []; if (!ops[A.U.op] || ops[A.U.op].type !== 'TABLE') A.U.op = Math.max(0, ops.findIndex(o => o && o.type === 'TABLE')); } Host.go(p.key); } }); });
 A.pattern = () => { const t = A.tr(); return t.patterns[A.patternIndex(U.track)] || t.patterns[0]; };
 // As the engine does it (Process.cpp, soloPlan): a bus's mute and solo are on the bus, so what plays into it still sends elsewhere,
