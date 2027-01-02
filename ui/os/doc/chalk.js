@@ -374,12 +374,8 @@ const isSketch=q=>(/** @type {ChalkLock|undefined} */ (q.lock))?.rhythm?.id==='g
 function phrase(P,k,l,g){
   if(!l.length || !g.parts)return {notes:[],dots:[],path:l};
   const from=l[0]?.[0]??0, to=l.at(-1)?.[0]??0;
-  // The sheet displays the kick at the bottom even in reordered kits.
-  const kick=P.drum?Math.max(0,P.tr.kit?.findIndex(p=>/kick|bass drum|^bd/i.test(p?.name||''))??0):0;
-  const f=sampler(kick?l.map(([x,y,p])=>{
-    const pad=Math.floor(y/100);
-    return [x,y+100*(pad===0?kick:pad===kick?-kick:0),p];
-  }):l);
+  // The height of a kit sketch is intensity, independent of pad order.
+  const f=sampler(l);
   const beats=root.S88Rhythm.beats(g,from-.016,to-.016), notes=[];
   const first=g.hits.findIndex(x=>Math.abs(x-mod(beats[0]?.at??0,g.period))<1e-5);
   const scale=P.drum?null:ruled(P,{...k,to:k.to==='free'?'key':k.to},from,to);
@@ -1101,7 +1097,8 @@ function write(s,t,before=s,grid={removed:[],added:[]}) {
     return parts.get(k);
   };
   const retired=new Set(), points=[], incoming=[];
-  const attack=(n,x)=>[x,n.o||0,n.n,n.layer||0].join('/');
+  /** @param {Note} n @param {number} x */
+  const attack=(n,x,layer=n.layer)=>[x,n.o||0,n.n,layer||0].join('/');
   project(before,t,(_k,id,by,i,list,start)=>{
     if (present.has(old.strokes[i])) return;
     for (const n of list) if (n.ink===id) {
@@ -1132,9 +1129,13 @@ function write(s,t,before=s,grid={removed:[],added:[]}) {
   });
   let endAt=0;
   const ends=d.s.sections.map(sec=>endAt+=sec.bars*(sec.repeat||1)*16/div);
+  // A sketch edits a whole generated part. Keep inferred voice numbers
+  // transient on untouched notes so the next sketch can still distinguish
+  // them from layers a musician explicitly wrote.
+  const sketch=!!s.band?.genre && incoming.some(({q})=>isSketch(q)&&!q.layer);
   for (const {source:{step,note},layer} of grid.removed) {
     const k=ends.findIndex(end=>step<end);
-    if (k>=0) part(k).removed.add(attack({...note,layer},step));
+    if (k>=0) part(k).removed.add(attack(note,step,sketch?undefined:layer));
   }
   for (const {q,hits} of incoming) {
     const groups=new Map();
@@ -1154,7 +1155,7 @@ function write(s,t,before=s,grid={removed:[],added:[]}) {
     const len=size;
     const skip=(id,by)=>gone.has(id+'/'+by);
     const pads=tr.mode===3 && src?.padSteps?.some(x=>x && x!==len);
-    const base=src && layered(src,tr.mode===3);
+    const base=sketch?src:src && layered(src,tr.mode===3);
     const pat=base && src.len===size && !pads ? {...base,notes:base.notes.filter(n=>
       !n.ink || !skip(n.ink,mod(n.s-at,len)-n.s))} :
       material(tr,len,[{pat:base,at,size,dst:0,song:d.s,t,k}],at,skip);
@@ -1203,10 +1204,10 @@ function write(s,t,before=s,grid={removed:[],added:[]}) {
         occupied.add(key(n));
         if (q.source) {
           const {ink:oldId,...source}=q.source.note;
-          const moved={...source,s:step,o:n.o,l:n.l,v:n.v,layer,n:n.n};
+          const moved={...source,s:step,o:n.o,l:n.l,v:n.v,...!sketch&&{layer},n:n.n};
           if (z.pad!=null && q.source.pitch===q.m[1]) moved.n=source.n;
           if (n.x?.b) moved.x={...source.x,b:n.x.b};
-          if (!source.vc && layer<4) moved.vc=layer+1;
+          if (!sketch && !source.vc && layer<4) moved.vc=layer+1;
           pat.notes.push(moved);
           continue;
         }

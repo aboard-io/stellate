@@ -1220,7 +1220,7 @@ function mount(el, host) {
       g.globalAlpha=(r.bands ? .62 : 1)*(b.layers[i]?.mute ? .48 : 1);
       if(r.q.straight) {
         const l=K.points(r.q);
-        g.save(); g.globalAlpha*=drum?.48:.8; traceLine(g,[l[0],l.at(-1)]); g.restore();
+        g.save(); g.globalAlpha*=drum?.48:.8; traceLine(g,[l[0],l.at(-1)],drumGesture(r.q)); g.restore();
         mark(pen,{...now,path:null},Y,view.dh,drum);
       } else mark(pen,was && f<1?between(was,now,f):now,Y,view.dh,drum);
     }
@@ -1403,17 +1403,22 @@ function mount(el, host) {
     return null;
   }
 
-  // Use only the two handles during contact. The command samples the
-  // rhythm once on release, even if no intermediate move was delivered.
+  // The full intensity range must be reachable without scrolling to
+  // the last pad. Keep pad coordinates for taps and the Dots tool.
+  const strength=(/** @type {number} */ y)=>50+100*Math.max(1,rows()-1)*clamp((height-y)/paperHigh(),0,1);
+  const strengthY=(/** @type {number} */ v)=>height-paperHigh()*clamp((v-50)/(100*Math.max(1,rows()-1)),0,1);
+  const drumGesture=(/** @type {{lock?:{rhythm?: BeatGrid | null}}} */ q)=>drums() && q.lock?.rhythm?.id==='genre';
+  /** @param {{l:number[][], px:number[][]}} q */
+  const sketchPoints=q=>q.l.map(([x,,p],i)=>[x,strength(q.px[i]?.[1]??height),p]);
   function beginLine(x,y,e,handleOnly=false) {
-    const [a,b]=musicAt(x,y);
-    let start=[a,drums()?Math.floor(b/100)*100+50:b,pressOf(e,0)], index;
+    const [a,b=0]=musicAt(x,y);
+    let start=[a,contour()?strength(y):drums()?Math.floor(b/100)*100+50:b,pressOf(e,0)], index;
     let radius=22;
     for (const r of K.visible(song(),T(),atX(x-radius),atX(x+radius))) {
       if(handleOnly && !sel.includes(r.i)) continue;
       if(!r.q.straight || (r.q.layer||0)!==(track().chalk?.active||0)) continue;
       const l=K.points(r.q);
-      const distance=Math.hypot(X(l.at(-1)[0])-x,Y(l.at(-1)[1])-y);
+      const distance=Math.hypot(X(l.at(-1)[0])-x,(drumGesture(r.q)?strengthY:Y)(l.at(-1)[1])-y);
       if(distance<=radius) {
         start=l[0]; index=r.i; radius=distance;
       }
@@ -1431,9 +1436,11 @@ function mount(el, host) {
     return Math.abs(x-to)*view.px<=4 && Math.abs(x-to)<.5*k.grid ? clamp(to,0,long()) : x;
   }
   function lineTo(x,y) {
-    const [a,b]=musicAt(x,y),[x0,y0,v]=live.start;
-    const level=drums() && !contour() || Math.abs(y-Y(y0))<=Math.max(6,Math.min(14,Math.abs(x-X(x0))*.045));
-    live.l[1]=[handleTime(a,live.lock),level?y0:b,v];
+    const [a,b]=musicAt(x,y),{start:[x0,y0,v],lock,l}=live;
+    const kit=drums() && lock?.rhythm?.id==='genre';
+    const level=drums() && !kit || Math.abs(y-(kit?strengthY:Y)(y0))<=Math.max(6,Math.min(14,Math.abs(x-X(x0))*.045));
+    const target=kit?strength(y):b;
+    l[1]=[handleTime(a,lock),level?y0:target,v];
     live.far=Math.max(live.far,Math.hypot(x-live.x,y-live.y));
     stale=true;
   }
@@ -1442,11 +1449,13 @@ function mount(el, host) {
     if(Math.abs(to-from)<1/K.FINE) return;
     run('chalk.line',{from,to,y,end,v,...(index==null?{}:{index})});
   }
-  function traceLine(g,l) {
-    const [a,b]=l;
+  /** @param {CanvasRenderingContext2D} g @param {[number,number,number][]} l */
+  function traceLine(g,l,kit=false) {
+    const [a,b]=l, py=kit?strengthY:Y;
+    if(!a||!b)return;
     g.strokeStyle=colorOf(T()); g.lineWidth=3; g.lineCap='round';
-    g.beginPath(); g.moveTo(X(a[0]),Y(a[1])); g.lineTo(X(b[0]),Y(b[1])); g.stroke();
-    g.beginPath(); g.arc(X(b[0]),Y(b[1]),6,0,2*Math.PI); g.stroke();
+    g.beginPath(); g.moveTo(X(a[0]),py(a[1])); g.lineTo(X(b[0]),py(b[1])); g.stroke();
+    g.beginPath(); g.arc(X(b[0]),py(b[1]),6,0,2*Math.PI); g.stroke();
   }
   function begin(x, y, e) {
     if(tool===T_LINE || tool===0 && e.shiftKey) return beginLine(x,y,e);
@@ -1564,7 +1573,7 @@ function mount(el, host) {
         const p = e0 === 'pen' ? pen : high < 6 ? 92 : clamp(Math.round(24 + 118 * high / view.dh), 24, 127);
         const mid = [l[0][0], (Math.max(...l.map(z => z[1])) + Math.min(...l.map(z => z[1]))) / 2, p];
         l = [mid];
-      }
+      } else if (tool===0 && contour()) l=sketchPoints(q);
     } else if (q.far < 6) l = [[l[0][0], l[0][1], Math.max(...l.map(z => z[2]))]];
     const s = K.stroke(tool, l), raw = new Map([[s.m, { path: l.length > 1 ? l : null, dots: l.length > 1 ? [] : l }]]);
     fresh = raw;
@@ -2488,9 +2497,9 @@ function mount(el, host) {
       const grid=live.straight?live.lock?.rhythm:tool===0?brush():null;
       if(grid?.id==='genre' && live.l.length>1) {
         // Preview the same projection that chalk.draw and chalk.line commit.
-        if(live.straight)traceLine(g,live.l);
+        if(live.straight)traceLine(g,live.l,drums());
         else pen.line(live.px);
-        const l=live.straight && live.l[0][0]>live.l[1][0]?[...live.l].reverse():live.l;
+        const l=live.straight?(live.l[0][0]>live.l[1][0]?[...live.l].reverse():live.l):drums()?sketchPoints(live):live.l;
         const q={...K.stroke(0,l),straight:live.straight,lock:{...k,rhythm:grid}};
         const hits=K.read(K.paper(song(),t),q).notes;
         g.save(); g.fillStyle=colorOf(t);
@@ -2500,7 +2509,7 @@ function mount(el, host) {
         }
         g.restore();
         const [at,y]=live.l.at(-1);
-        drawPill(X(at),Y(y),msg('rh-count',{n:hits.length}));
+        drawPill(X(at),drums()?(live.straight?strengthY(y):live.y):Y(y),msg('rh-count',{n:hits.length}));
       } else if (live.straight) {
         traceLine(g,live.l);
         // Preview quantized rhythmic attacks along the line before release

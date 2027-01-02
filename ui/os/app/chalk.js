@@ -204,35 +204,46 @@ function edit(s,t,strokes,lines=undefined,b=K.board(s,t)) {
   if (r.why) { window.S88Host.say(whyNot=r.why==='full'?msg('chalk-too-many'):r.why); return false; }
   return ops.concat(r.ops);
 }
+// On a band's main layer a sketch plays the part. Generated simultaneous
+// voices have inferred layers, even though they belong to the same part.
 /** @param {Song} s @param {number} t @param {number} i */
-function mono(s,t,i) {
+function sketchPart(s,t,i) {
+  return i===0 && !!s.band?.genre && (s.band.members?.includes(t) ||
+    s.band.added?.some((/** @type {{track:number}} */ q)=>q.track===t)) && K.brush(s,t)?.id==='genre';
+}
+/** @param {Song} s @param {number} t @param {number} i */
+function mono(s,t,i,sketch=true) {
   const b=K.board(s,t);
-  return s.tracks[t]?.mode!==3 && (b.layers[i]?.mono ?? (inkOf(s.tracks[t]).how==='slide' && !b.bands.has(i)));
+  return s.tracks[t]?.mode!==3 && (b.layers[i]?.mono ?? (sketch && sketchPart(s,t,i) || inkOf(s.tracks[t]).how==='slide' && !b.bands.has(i)));
 }
 /** @param {Song} s @param {number} t @param {ChalkMark[]} made @param {number} [index] */
 function addMarks(s,t,made,index) {
   const ink=inkOf(s.tracks[t]), b=K.board(s,t), previous=index != null ? b.strokes[index] : undefined;
   const layer=previous ? previous.layer||0 : ink.active||0;
   const P={...K.paper(s,t),how:ink.how}, replace=mono(s,t,layer);
+  const brush=K.brush(s,t), part=sketchPart(s,t,layer);
+  const literal=mono(s,t,layer,false);
   let left=b.strokes.slice();
   const originals=new Set(left);
   for (const mark of made) {
     const q={...mark,layer};
-    const g=K.brush(s,t);
+    const g=previous?previous.lock?.rhythm:brush;
     const sketch=g?.id==='genre' && !mark.len && (mark.straight || mark.k===0 && mark.m &&
       Math.abs((mark.m.at(-3)??0)-(mark.m[0]??0))>=.7*K.FINE);
     // Keep the rhythm on the mark so a handle edit, undo or reopening
     // the song cannot reroll it. Taps and the pad pen stay literal.
     if(sketch && !previous)q.lock={...P.lock,rhythm:g};
-    if ((replace || sketch && P.drum) && left.length) {
+    if ((sketch ? replace||P.drum : literal) && left.length) {
       const hits=K.read(P,q).notes;
       if (hits.length) {
-        const span=sketch && P.drum?K.points(q).map((/** @type {number[]} */ p)=>p[0]):null;
+        const span=sketch && (P.drum||part)?K.points(q).map((/** @type {number[]} */ p)=>p[0]):null;
         const a=span?Math.min(...span):Math.min(...hits.map((/** @type {{ at: number }} */ z)=>z.at));
         const end=span?Math.max(...span):Math.max(...hits.map((/** @type {{ at: number; len: number }} */ z)=>z.at+z.len));
         const affected=new Map([...K.visible(s,t,a,end)].map((/** @type {{ q: unknown }} */ r)=>[r.q,r]));
-        left=left.flatMap((/** @type {{ layer?: number }} */ old)=>{
-          if (old===previous || (old.layer||0)!==layer || originals.has(old) && !affected.has(old)) return [old];
+        left=left.flatMap((/** @type {{ layer?: number; source?: {note:Note} }} */ old)=>{
+          if (old===previous || originals.has(old) && !affected.has(old)) return [old];
+          const generated=sketch && part && old.source && old.source.note.layer==null && !old.source.note.ink;
+          if ((old.layer||0)!==layer && !generated) return [old];
           return K.clearRange([old],a,end,P.drum,[affected.get(old)]);
         });
       }

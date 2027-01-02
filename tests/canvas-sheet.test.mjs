@@ -743,3 +743,33 @@ test('Room visits preserve the exact Gong hits, including the last rest',()=>{
   doc.undo();
   assert.deepEqual(gong(),before);
 });
+
+test('genre drums · a touch arch reaches the full dynamic range without scrolling to the last pad',async()=>{
+  Sheet.stop();
+  C.get('band.newSong');
+  await M.band.ready;
+  await window.S88Drawers.ready('genres');
+  const doc=window.S88Doc;
+  doc.load(await A.bandMake('ACID HOUSE',88,true));
+  const before=M.song,t=before.band.members[0];
+  Sheet.mount(el,{selectedTrack:()=>t});
+  await new Promise(resolve=>setImmediate(resolve));resize();
+  const surface=byClass('hs-sheet');
+  const off=C.hand.put('canvas-arch',{
+    box:()=>({x:0,y:0,w:390,h:480}),point:p=>p,
+    down:e=>fire(surface,'pointerdown',e),move:e=>{fire(win,'pointermove',e);frame(190);},
+    up:e=>fire(win,'pointerup',e)
+  });
+  try {
+    const gesture=C.hand.drag('canvas-arch',{x:55,y:466},{x:380,y:466},{touch:true},[{x:185,y:65},{x:240,y:65}]);
+    assert.deepEqual(gesture.did,['chalk.draw']);
+    const mark=K.board(M.song,t).list.find(r=>r.q.lock?.rhythm?.id==='genre');
+    const strengths=K.points(mark.q).map(p=>p[1]);
+    const top=(M.padsOf(before.tracks[t])-1)*100+50;
+    assert(Math.max(...strengths)>top*.93);
+    assert(strengths[0]<top*.1 && strengths.at(-1)<top*.1);
+    assert(new Set(mark.notes.map(n=>n.pad)).size>=3);
+    doc.undo();
+    assert.deepEqual(M.song,before);
+  } finally {off();Sheet.stop();}
+});

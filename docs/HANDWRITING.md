@@ -35,7 +35,9 @@ Drawing writes notes directly into clips alongside ordinary notes. Playback and 
 
 In a song made from a genre, start with **Draw** or **Line**. The shaded time grid shows where a phrase can strike. A four-bar rhythm comes from the part’s patterns and the song’s meter. Draw the contour of the tune. Strong beats follow the chords and passing notes follow the scale. A chordal part can play several pitches at once.
 
-On drums, start low, climb to the top and come down again. The line replaces hits in its span on the active layer. Height brings in more pads and subdivisions and plays them harder. Use **Dots** for individual hits.
+On a generated part’s first layer, **One line at a time** is on by default. A sketch replaces the generated voices within its span. Add a layer to draw a second line over the original, or turn off **One line at a time** to stack phrases.
+
+On drums, start low, climb to the top and come down again. The full intensity range fits the visible sheet even when the pad list scrolls. The line replaces hits in its span on the active layer. Height brings in more pads and subdivisions and plays them harder. Use **Dots** for individual hits.
 
 Under **Straight**, pick **Try another rhythm** to vary the next line. Select an existing line first to keep its shape and vary its rhythm. Pick **Hold one note** or **Draw individual pads** to leave sketch mode. **Sketch rhythm** also works outside a genre, using the current track and meter.
 

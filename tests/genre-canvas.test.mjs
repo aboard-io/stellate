@@ -78,3 +78,23 @@ test('Acid House · rising and falling gestures reshape the actual beat, keeping
   await draw(t,[[19,250,96]]);
   assert(board(t).list.some(r=>r.notes.some(n=>n.at===19&&n.pad===2)));
 });
+
+test('Minuet · writing successive bars replaces generated voicings without touching another layer',async()=>{
+  const [,,chords,lead]=await load('MINUET');
+  for(const t of [lead,chords]){
+    const before=board(t).list.flatMap(r=>r.notes).filter(n=>n.at>=48);
+    for(let bar=0;bar<3;bar++){
+      await run('chalk.line',{t,y:6500,from:12*bar,to:12*(bar+1)});
+      assert(!board(t).list.some(r=>r.q.source && r.notes[0].at<12*(bar+1)));
+    }
+    assert.deepEqual(board(t).list.flatMap(r=>r.notes).filter(n=>n.at>=48),before);
+    await run('chalk.layer',{t,add:true});
+    await run('chalk.line',{t,y:5500,from:0,to:12});
+    const extra=board(t).list.find(r=>r.q.layer>0 && !r.q.source).notes;
+    await run('chalk.layer',{t,layer:0});
+    await run('chalk.line',{t,y:7100,from:0,to:12});
+    assert.deepEqual(board(t).list.find(r=>r.q.layer>0 && !r.q.source).notes,extra);
+    const opening=board(t).list.find(r=>!r.q.layer && !r.q.source && r.notes[0]?.at===0);
+    assert(opening.notes[0].c>6700);
+  }
+});
