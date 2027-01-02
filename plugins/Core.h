@@ -1246,7 +1246,8 @@ class Core {
                 // number exactly, including on the way back from a move.
                 const auto *written=find(song,m.path);
                 const bool main=q.key.starts_with("main.");
-                const float home=main?where(reader,k):-1;
+                const bool hasSub=m.sub.isArray() && m.sub.size()>0;
+                const float home=(main || (!hasSub && written && written->isNumber()))?where(reader,k):-1;
                 const float original=float((written?*written:m.rest).num());
                 auto table=m.t;
                 const size_t words=m.words.size();

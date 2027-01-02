@@ -44,6 +44,7 @@ plugin-recordings-session = Recordings last only for this session.
 
 plugin-cube = Cube
 plugin-filter = Filter
+plugin-main = Main
 plugin-more = More
 plugin-control-value = { $label } value
 plugin-search = Search sounds

@@ -178,7 +178,16 @@ Vst3Parameter *Vst3Parameter::create(uint8_t bus, uint8_t channel, uint8_t cc, V
 
   if (cc == Vst::ControllerNumbers::kPitchBend)
   {
+    v.defaultNormalizedValue = 0.5;
     v.stepCount = 16383;
+  }
+  else if (cc == Vst::ControllerNumbers::kCtrlVolume || cc == Vst::ControllerNumbers::kCtrlExpression)
+  {
+    v.defaultNormalizedValue = 1.0;
+  }
+  else if (cc == Vst::ControllerNumbers::kCtrlPan || cc == 74 /* MPE Slide / Brightness */)
+  {
+    v.defaultNormalizedValue = 64.0 / 127.0;
   }
 
   return new Vst3Parameter(v, bus, channel, cc);

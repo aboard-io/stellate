@@ -7,6 +7,7 @@ struct Notes {
     struct Voice {
         clap_event_note_t note{};
         bool held = false;
+        bool movedSlide = false;
         template<class E> bool matches(const E &e) const {
             return held && (e.port_index < 0 || e.port_index == note.port_index) &&
                    (e.channel < 0 || e.channel == note.channel) &&
@@ -50,8 +51,13 @@ struct Notes {
                     batch.add(0xe0 | channel, bend & 127, bend >> 7);
                 } else if (e.expression_id == CLAP_NOTE_EXPRESSION_PRESSURE)
                     batch.add(0xd0 | channel, seven(e.value));
-                else if (e.expression_id == CLAP_NOTE_EXPRESSION_BRIGHTNESS)
+                else if (e.expression_id == CLAP_NOTE_EXPRESSION_BRIGHTNESS) {
+                    // Ableton Live emits MPE Slide resting at 0.0 on note-on; the engine rests at 64.
+                    if (e.header.time == voices[i].note.header.time && e.value <= 0.0 && !voices[i].movedSlide)
+                        continue;
+                    voices[i].movedSlide = true;
                     batch.add(0xb0 | channel, 74, seven(e.value));
+                }
             }
             return;
         }
@@ -84,7 +90,7 @@ struct Notes {
         for (unsigned j = 0; j < voices.size() && voices[i].held; ++j) i = (i + 1) % voices.size();
         if (voices[i].held) release(i);
         next = (i + 1) % voices.size();
-        voices[i] = {n, true};
+        voices[i] = {n, true, false};
         // An old bend or pressure must not follow a reused channel.
         batch.add(0xe1 + i, 0, 64);
         batch.add(0xd1 + i, 0);

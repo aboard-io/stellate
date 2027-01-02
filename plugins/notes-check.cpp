@@ -33,9 +33,18 @@ int main() {
     if (bend.size != 1 || bend.messages[0].samplePosition != 29 ||
         bend.messages[0].data != Bytes{0xe2, 0, 96}) return 2;
     e.expression_id = CLAP_NOTE_EXPRESSION_BRIGHTNESS;
+    // Ableton Live's resting-at-0 MPE Slide at the note-on timestamp must not slam CC 74 down from 64.
+    e.header.time = 17;
+    e.value = 0.0;
+    if (convert(e).size != 0) return 3;
+    // Subsequent brightness updates (including returning to 0.0 later) must still forward.
+    e.header.time = 29;
     e.value = .5;
     if (convert(e).messages[0].data != Bytes{0xb2, 74, 64}) return 3;
+    e.value = 0.0;
+    if (convert(e).messages[0].data != Bytes{0xb2, 74, 0}) return 3;
     e.expression_id = CLAP_NOTE_EXPRESSION_PRESSURE;
+    e.value = .5;
     if (convert(e).messages[0].data != Bytes{0xd2, 64, 0}) return 4;
     n.header.type = CLAP_EVENT_NOTE_OFF;
     if (convert(n).messages[0].data[0] != 0x82 || convert(e).size || ends != 1) return 5;

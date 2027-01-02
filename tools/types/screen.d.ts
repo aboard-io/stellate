@@ -128,7 +128,6 @@ interface HouseHost {
   S88LibraryPreview: { target(e: ScreenEntry, tracks: DeskTrack[], t: number): unknown };
   S88Ops: { set(path: (string | number)[], value: unknown): object };
   S88Rooms: { opened(id: string): void; mount(id: string, box: ScreenEl, g: object): Promise<ScreenRoom | undefined> };
-  S88Start: { prepare(g: object): { ready(): void } };
   S88TutorialCard?: { close?(): void; now?: { at: number; done: Record<number, boolean> } | null; read(text: string): Promise<ScreenLesson> };
   S88Surface?: object; S88Keymaps?: object; S88Daw?: object; S88Plain?: { closeMenu(): void };
 }

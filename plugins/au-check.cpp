@@ -133,6 +133,40 @@ int main(int argc, char **argv) {
         CHECK(!get(unit,kAudioUnitProperty_ClassInfo,scope,0,&saved,&size) && saved);
         CHECK(!restore(saved));
         CFRelease(saved);
+        if (code == "StMo") {
+            // Render real audio for Model (preset 0) through the AUv2 dispatch table.
+            using Init = OSStatus (*)(void *);
+            using Uninit = OSStatus (*)(void *);
+            using Render = OSStatus (*)(void *, AudioUnitRenderActionFlags *, const AudioTimeStamp *, UInt32, UInt32, AudioBufferList *);
+            using Midi = OSStatus (*)(void *, UInt32, UInt32, UInt32, UInt32);
+            auto init = reinterpret_cast<Init>(unit->Lookup(kAudioUnitInitializeSelect));
+            auto uninit = reinterpret_cast<Uninit>(unit->Lookup(kAudioUnitUninitializeSelect));
+            auto render = reinterpret_cast<Render>(unit->Lookup(kAudioUnitRenderSelect));
+            auto midiEvt = reinterpret_cast<Midi>(unit->Lookup(kMusicDeviceMIDIEventSelect));
+            CHECK(init && uninit && render && midiEvt);
+            CHECK(!init(unit));
+            CHECK(!midiEvt(unit, 0x90, 60, 100, 0));
+            constexpr UInt32 frames = 512;
+            std::vector<float> left(frames, 0.f), right(frames, 0.f);
+            double energy = 0;
+            AudioTimeStamp ts{};
+            ts.mFlags = kAudioTimeStampSampleTimeValid;
+            for (int blk = 0; blk < 16; ++blk) {
+                ts.mSampleTime = blk * frames;
+                AudioUnitRenderActionFlags flags = 0;
+                // Allocate room for 2 non-interleaved buffers.
+                alignas(AudioBufferList) unsigned char raw[sizeof(AudioBufferList) + sizeof(AudioBuffer)]{};
+                auto *abl = reinterpret_cast<AudioBufferList *>(raw);
+                abl->mNumberBuffers = 2;
+                abl->mBuffers[0] = {1, frames * sizeof(float), left.data()};
+                abl->mBuffers[1] = {1, frames * sizeof(float), right.data()};
+                CHECK(!render(unit, &flags, &ts, 0, frames, abl));
+                for (UInt32 k = 0; k < frames; ++k) energy += left[k] * left[k] + right[k] * right[k];
+            }
+            CHECK(!uninit(unit));
+            std::cout << "StMo AU render energy: " << energy << "\n";
+            CHECK(energy > 1e-4);
+        }
         CHECK(!unit->Close(unit));
         std::cout << code << " passed\n";
     }

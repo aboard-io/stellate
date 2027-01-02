@@ -344,11 +344,15 @@ struct Lab {
                        taps.placeNeedsHits(place),taps.placeNeedsPitch(place));
         }
         if(single()) {
+            bool hit=false;
             for(auto &p:pool[s.type].pool) if(p->madeFor(s,*context)) {
                 p->routed(scratch.data(),delay,s,l,r,n,clock,1,nullptr,key);
                 readCell(0,s,p.get());
+                hit=true;
                 break;
             }
+            for(int i=hit?1:0;i<Grid::capacity;++i)
+                cells[i].size.store(0,std::memory_order_relaxed);
         } else if(grid()) {
             auto &g=graph();
             auto &procs=selected>=0?g.procs:active;

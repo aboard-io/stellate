@@ -55,6 +55,38 @@ for(const id of INSTRUMENT_FAMILIES) {
   if(id==='drums') assert(face.querySelector('.pads')?.querySelector('button'));
   const button=head.querySelector('.which');
   assert(button);
+  assert(!face.querySelector('details'),id+': floating details overlay should not exist');
+  const tabs=head.querySelector('.pl-tabs');
+  if(meta.params.length>8) {
+    assert(tabs,id+': missing tablist for extra controls');
+    assert.equal(tabs.getAttribute('role'),'tablist',id);
+    const tabBtns=tabs.querySelectorAll('button');
+    assert.equal(tabBtns.length,2,id+': expected Main and More tabs');
+    const [tabMain,tabMore]=tabBtns;
+    assert(tabMain && tabMore);
+    assert.equal(tabMain.getAttribute('role'),'tab',id);
+    assert.equal(tabMore.getAttribute('role'),'tab',id);
+    assert.equal(tabMain.getAttribute('aria-selected'),'true',id);
+    Reflect.get(tabMore,'onclick')();
+    assert.equal(tabMore.getAttribute('aria-selected'),'true',id);
+    const morePane=face.querySelector('.more-panel');
+    assert(morePane && !Reflect.get(morePane,'hidden'),id+': more panel should be visible');
+    assert(!morePane.querySelector('.fader'),id+': more panel must use native S88Controls, not raw .fader');
+    const usedPaths=new Set();
+    for(let k=0;k<Math.min(8,meta.params.length);++k) {
+      const sets=runInContext('S88Page.sets('+k+')',scope);
+      if(Array.isArray(sets)) for(const m of sets) if(m?.path?.length) usedPaths.add(m.path.join('.'));
+    }
+    for(const ctrl of morePane.querySelectorAll('.rg')) {
+      const key=ctrl.dataset['key']||'', pathKey=ctrl.dataset['path']||'';
+      if((key.startsWith('model:')||key.startsWith('patch:')) && pathKey)
+        assert(!usedPaths.has(pathKey),id+': duplicate control '+key+' for '+pathKey);
+      const reading=ctrl.getAttribute('aria-valuetext')||'';
+      assert(!/NaN|undefined/.test(reading),id+': bad reading for '+key);
+    }
+    Reflect.get(tabMain,'onclick')();
+    assert.equal(tabMain.getAttribute('aria-selected'),'true',id);
+  }
   Reflect.get(button,'onclick')();
   const dialog=body.querySelector('dialog'), search=dialog?.querySelector('input');
   assert(dialog && dialog.hasAttribute('open') && search);

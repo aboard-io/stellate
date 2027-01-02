@@ -49,13 +49,14 @@ typecheck() { # TypeScript's checker over the JS that tsconfig.json lists (npm i
   step "types (tsc, strict)"
   # the checker as node finds it (this checkout's node_modules or one above it); none fails (a worktree without
   # node_modules once skipped the types and passed, 2026-12-09)
-  local TSC; TSC=$(node -p "require.resolve('typescript/bin/tsc')" 2>/dev/null) || { fail "types: no TypeScript checker (npm install)"; return; }
-  node "$TSC" -p tsconfig.json 2>&1 | head -20
+  local TSC; TSC="./node_modules/.bin/tsc"
+  [ -x "$TSC" ] || { fail "types: no TypeScript checker (npm install)"; return; }
+  "$TSC" -p tsconfig.json 2>&1 | head -20
   [ ${pipestatus[1]} = 0 ] || fail "types (tsc -p tsconfig.json)"
-  node "$TSC" -p tsconfig.worklet.json 2>&1 | head -20
+  "$TSC" -p tsconfig.worklet.json 2>&1 | head -20
   [ ${pipestatus[1]} = 0 ] || fail "types (tsc -p tsconfig.worklet.json: the AudioWorklet's scope)"
   node tools/cache_tags.mjs || fail "a file loaded as name.js?N changed and its tag did not (tools/cache_tags.mjs)"
-  node tools/tsc_ui.mjs || fail "a new type error in the Studio (tsconfig.ui.json, tools/tsc-ui-baseline.txt)"
+  node tools/typecheck.mjs || fail "a new type error in the Studio (tools/types-ledger.json)"
   node tools/names.mjs || fail "a name that nothing defines (node tools/names.mjs)"
   node tools/make_icon_svgs.mjs --check || fail "ui/kit/iconsvg.js is not what tools/icons/svg makes"
 }

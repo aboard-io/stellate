@@ -268,8 +268,6 @@ void close(void *p) {
 }
 void show(void *p, bool on) {
     WKWebView *view = (__bridge WKWebView *)p;
-    // Recreate the page subscriptions and pointer state on re-show.
-    if (on && view.hidden) [view reload];
     view.hidden = !on;
 }
 } // namespace native

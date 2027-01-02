@@ -10,6 +10,8 @@
 #include "pluginterfaces/vst/ivstaudioprocessor.h"
 #include "pluginterfaces/vst/ivstevents.h"
 #include "pluginterfaces/vst/ivstprocesscontext.h"
+#include "pluginterfaces/vst/ivsteditcontroller.h"
+#include "pluginterfaces/vst/ivstmidicontrollers.h"
 #include "pluginterfaces/vst/ivstunits.h"
 
 #define CHECK(x) do { if (!(x)) { std::cerr << __LINE__ << ": " #x "\n"; return 1; } } while (0)
@@ -123,6 +125,30 @@ int main(int argc, char **argv) {
             BusInfo aux{};
             CHECK(c->getBusInfo(kAudio,kInput,1,aux)==kResultOk);
             CHECK(aux.busType==kAux && !(aux.flags & BusInfo::kDefaultActive));
+        }
+        if (std::string(info.name)=="Model") {
+            IEditController *ec=nullptr;
+            CHECK(c->queryInterface(IEditController::iid,(void**)&ec)==kResultOk && ec);
+            IMidiMapping *mm=nullptr;
+            CHECK(ec->queryInterface(IMidiMapping::iid,(void**)&mm)==kResultOk && mm);
+            auto checkDefault = [&](CtrlNumber cc, double want) -> int {
+                ParamID pid=0;
+                if (mm->getMidiControllerAssignment(0,0,cc,pid)!=kResultOk) return 1;
+                const int32 count=ec->getParameterCount();
+                for (int32 k=0;k<count;++k) {
+                    ParameterInfo pi{};
+                    if (ec->getParameterInfo(k,pi)!=kResultOk) return 1;
+                    if (pi.id==pid) return std::abs(pi.defaultNormalizedValue-want)<1e-4 ? 0 : 1;
+                }
+                return 1;
+            };
+            CHECK(checkDefault(kPitchBend,0.5)==0);
+            CHECK(checkDefault(kCtrlVolume,1.0)==0);
+            CHECK(checkDefault(kCtrlExpression,1.0)==0);
+            CHECK(checkDefault(kCtrlPan,64.0/127.0)==0);
+            CHECK(checkDefault(74,64.0/127.0)==0);
+            mm->release();
+            ec->release();
         }
         bool early=false;
         const double energy=heard(c,early);

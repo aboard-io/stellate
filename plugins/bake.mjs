@@ -120,6 +120,21 @@ const KINDS = {
         params.push({key:'model:'+key,name:'Model '+label,group:'Model',min:0,max:100,unit:'%',
           sets:[{path:['tracks',0,'patch','instrument','controls',key],t:[0,100]}]});
       }
+      const MODEL_PATCH=new Set(['player','handling','board','sympathy','hammerNoise','micPair','micPattern','micHeight','micLX','micLY','micRX','micRY','filter','keytrack','fshape','width','panMode']);
+      const S=W.S88Settings, node=(/** @type {string} */ p)=>p.split('.').reduce((x,k)=>{
+        const child=/^\d+$/.test(k)?x.item:x.fields[k];
+        if (!child) throw Error(p);
+        return child;
+      },SCHEMA.patch);
+      for (const [p,group,name,o={}] of PATCH) {
+        if (!MODEL_PATCH.has(p)) continue;
+        const s=node(p), d=S.how(s,p.split('.').pop()||''), path=['tracks',0,'patch',...p.split('.').map(k=>(/^\d+$/.test(k)?+k:k))];
+        const names=o.names||(d.choices&&d.choices.map(x=>x))||(d.control==='switched'?ON:null), lo=o.min??s.min, hi=o.max??s.max;
+        const long=d.curve==='cube';
+        params.push({key:'patch:'+p,name,group,unit:names?'':o.unit||d.unit||'',min:names?0:o.show?o.show[0]:lo,max:names?names.length-1:o.show?o.show[1]:hi,
+          ...(long?{curve:'cube'}:{}),...(names?{names}:s.t==='int'&&hi-lo<=32&&!o.show?{steps:hi-lo+1}:{}),...(o.none?{none:o.none}:{}),
+          sets:[{path,t:names?[0,names.length-1]:[lo,hi],...(long?{as:1}:{}),or:s.def}]});
+      }
     }
     /** @type {{name:string,song:BakeSong,doc?:object,map:PlugMapping}[]} */
     const songs=[];
@@ -315,6 +330,14 @@ const KINDS = {
       }
     }
     if(!songs.length) throw Error(e.id);
+    // Keep unfiltered physical-model presets open at Track cutoff = 127 (100%) / resonance = 0,
+    // so resetting Track cutoff in a DAW never closes a 12 dB low-pass filter to 7.18 kHz.
+    if(e.id==='model') for (const {name,song} of songs) {
+      const p=song.tracks[0]?.patch;
+      if (!p) continue;
+      if (p.filter===1 && p.cut===110 && name!=='Talking acid') p.filter=0;
+      if (p.filter===0) { p.cut=127; p.res=0; }
+    }
     return {params,groups,labels,refs,all:params.map(p=>p.key),presets:bank(params,songs)};
   },
   effect(e) {
@@ -573,7 +596,7 @@ const KINDS = {
       const patch = clone(models[q.from] || patches.get(q.from) || (() => { throw new Error('No sound called ' + q.from); })());
       // Variations address operator fields. Expand a control-only model just as the Synth Book does.
       const full = M.patch(patch.instrument ? W.S88FitJob.resonator(patch) : patch), { env, ...op } = q.op; Object.assign(full.ops[0], op); Object.assign(full.ops[0].env, env || {});
-      full.name = q.name; full.filter = 1; full.cut = 127; full.res = 0; Object.assign(full, q.patch); return { name: q.name, song: single({ name: q.name.toUpperCase().slice(0, 14), mode: e.mono && !q.poly ? 1 : 0, patch: full }) };
+      full.name = q.name; full.filter = 0; full.cut = 127; full.res = 0; Object.assign(full, q.patch); return { name: q.name, song: single({ name: q.name.toUpperCase().slice(0, 14), mode: e.mono && !q.poly ? 1 : 0, patch: full }) };
     });
     // each number of the instrument has a name for what is played: one parameter for them all, called by each
     const wordsOf = new Map(); for (const { song } of songs) { const o = song.tracks[0].patch.ops[0]; for (const [k, label, , mask] of M.KINDS[o.type]?.fields || []) { if (mask && !(Math.floor(mask / 2 ** o.wave) % 2)) continue; if (!wordsOf.has(k)) wordsOf.set(k, new Set()); wordsOf.get(k).add(nice(label)); } }

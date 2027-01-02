@@ -448,9 +448,10 @@ const clap_plugin_params_t params{
             const auto &k = s.core.is.knobs[i];
             if (k.steps > 1)
                 q->flags |= CLAP_PARAM_IS_STEPPED;
-            q->default_value = k.snap(s.core.is.stands[0][i]) * q->max_value;
-            const auto &labels=s.core.is.labels;
             const size_t row=s.core.getCurrentProgram();
+            const size_t stand=row<s.core.is.stands.size()?row:0;
+            q->default_value = k.snap(s.core.is.stands[stand][i]) * q->max_value;
+            const auto &labels=s.core.is.labels;
             const auto &name=s.core.lab?s.core.params[i]->is().name:row<labels.size() && i<labels[row].size()?labels[row][i]:k.name;
             snprintf(q->name, sizeof q->name, "%s", name.c_str());
             snprintf(q->module, sizeof q->module, "%s", k.group.c_str());
@@ -593,7 +594,7 @@ bool supports(P, const char *api, bool floating) {
 }
 bool adjust(P p, uint32_t *w, uint32_t *h) {
     auto &d = self(p).core.is;
-    *w = std::clamp(*w, uint32_t(d.width * (d.effect() || d.kind == "model" ? 3 : 4) / 5),
+    *w = std::clamp(*w, uint32_t(d.width * (d.effect() || d.id == "model" ? 3 : 4) / 5),
                     uint32_t(d.width * 2));
     *h = uint32_t(std::round(double(*w) * d.height / d.width));
     return true;

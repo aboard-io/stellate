@@ -9,8 +9,32 @@ const root=win;
 const pg=root.S88Page, {h}=root.S88Plain, about=pg.about;
 const msg=root.S88L10n.t;
 const panel=h('div',{class:'family pl'});
-/** @type {Map<number,()=>void>} */
+/** @type {Map<number,Set<()=>void>>} */
 const redraw=new Map();
+/** @type {Map<string,Set<()=>void>>} */
+const byPath=new Map();
+/** @type {'main'|'more'} */
+let activeTab='main';
+/** @type {HTMLElement|null} */
+let tabsEl=null;
+/** @type {HTMLElement[]} */
+let tabButtons=[];
+/** @param {number} i @param {()=>void} fn @param {string} [pathKey] */
+function watch(i,fn,pathKey) {
+  let s=redraw.get(i);
+  if(!s) { s=new Set(); redraw.set(i,s); }
+  s.add(fn);
+  if(pathKey) {
+    let ps=byPath.get(pathKey);
+    if(!ps) { ps=new Set(); byPath.set(pathKey,ps); }
+    ps.add(fn);
+  }
+}
+/** @param {number} i @param {number} x @param {string} [pathKey] */
+function turnAndSync(i,x,pathKey) {
+  pg.turn(i,x);
+  if(pathKey) for(const fn of byPath.get(pathKey)||[]) fn();
+}
 /** @param {number} i */
 function slider(i) {
   const paper=pg.sets(i)[0]?.path[0]==='distributor';
@@ -28,11 +52,58 @@ function slider(i) {
     input.setAttribute('aria-valuetext',root.S88PluginMoves.text(q,x));
     value.value=String(Math.round(root.S88PluginMoves.real(q,x)*100)/100);
   };
-  redraw.set(i,draw); draw();
+  watch(i,draw); draw();
   input.oninput=()=>pg.turn(i,root.S88PluginMoves.snap(q,Number(input.value)/1000));
   value.onchange=()=>pg.turn(i,root.S88PluginMoves.norm(q,Number(value.value)));
   const el=h('div',{class:'fader'},h('b',null,label),input,value);
   el.param=i;
+  return el;
+}
+/** A native S88Controls slider using the preset's real range, curve, choices and unit.
+ * @param {number} i */
+function extraControl(i) {
+  const q=pg.param(i), move=pg.sets(i)[0];
+  const pathKey=move?move.path.join('.'):'';
+  const label=(q.key?.startsWith('model:')?q.name.replace(/^Model /,''):about.labels?.[pg.program]?.[i] || q.name);
+  const V=root.S88PluginMoves;
+  const choices=move?.choices || q.names;
+  const timed=move?.path.at(-2)==='env' && move.path.at(-1)!=='s';
+  const hasNative=!!move && move.t.length>=2;
+  const curved=!!move && !choices && (move.t.length>2 || timed || !!q.curve);
+  const min=choices?0:hasNative && q.key?.startsWith('model:')?Number(move.t[0]):q.min;
+  const max=choices?choices.length-1:hasNative && q.key?.startsWith('model:')?Number(move.t.at(-1)):q.max;
+  /** @param {number} x */
+  const to=x=>{
+    if(choices) return Math.round(x*max);
+    if(q.key?.startsWith('model:') && hasNative) return Number(V.value(q,move,x));
+    return curved?Number(V.real(q,x)):min+x*(max-min);
+  };
+  /** @param {number} v */
+  const from=v=>{
+    if(choices) return max>0?v/max:0;
+    if(q.key?.startsWith('model:') && hasNative) return V.where(q,move,v);
+    return curved?V.norm(q,v):(max===min?0:(v-min)/(max-min));
+  };
+  const value=()=>to(Number(pg.p[i]));
+  const el=root.S88Controls.control({id:'p'+i,k:(q.key||q.name).toLowerCase(),label,about:q.name,
+    min,max,step:choices?1:q.steps&&q.steps>1?Math.max(1,(max-min)/(q.steps-1)):max-min<=10?0.05:1,
+    marks:choices?.map((s,n)=>[n,s])??[],
+    ...(curved || (q.key?.startsWith('model:') && hasNative)?{curve:{from,to}}:{}),
+    def:to(Number(pg.first?.[i]??pg.p[i])),value:value(),shape:'slider',
+    format:v=>{
+      if(choices) return choices[Math.round(v)]||label;
+      if(q.key?.startsWith('model:') && hasNative) {
+        const key=q.key.slice(6);
+        const unit=key==='tune'||key==='detune'?' ct':key==='decay'||key==='release'||key==='attack'?' ms':'';
+        return (Math.abs(v-Math.round(v))<0.05?String(Math.round(v)):v.toFixed(1))+unit;
+      }
+      return V.text(q,from(v));
+    },
+    set:v=>turnAndSync(i,from(v),pathKey)});
+  el.param=i;
+  if(q.key) el.dataset.key=q.key;
+  if(pathKey) el.dataset.path=pathKey;
+  watch(i,()=>el.sees?.(value()),pathKey);
   return el;
 }
 // The compact device uses the native binding's range for typing, keyboard
@@ -43,6 +114,7 @@ function compact() {
   const controls=kit.instrumentPanel(patch);
   const list=about.params.slice(0,8).map((q,i)=>{
     const move=pg.sets(i)[0];
+    const pathKey=move?move.path.join('.'):'';
     const label=move?.label || about.labels?.[pg.program]?.[i] || q.name;
     const spec=controls[i], b=spec?.binding;
     const native=b && label===spec?.name && !spec?.reason && move?.path[0]==='tracks' && move.path[2]!=='pan'?b:null;
@@ -70,10 +142,10 @@ function compact() {
         physical?v.toFixed(1)+(cents?' ct':field==='gain'?' dB':''):
         native && min===native.min && max===native.max?kit.formatControlValue(native,Math.round(v)):
         min<0?String(Math.round(v)):pg.text(i,(v-min)/(max-min)),
-      set:v=>pg.turn(i,from(v))});
+      set:v=>turnAndSync(i,from(v),pathKey)});
     el.param=i;
     if (field!=null) el.dataset.param=String(field);
-    redraw.set(i,()=>el.sees?.(value()));
+    watch(i,()=>el.sees?.(value()),pathKey);
     return el;
   });
   return list;
@@ -100,8 +172,7 @@ function surface(art,list) {
     const cube=root.S88Controls.cube({id:'wave',label:msg('plugin-cube'),color:about.accent,point:point(),
       set3:(/** @type {number[]} */ v)=>axes.forEach((k,j)=>{if(k>=0) pg.move(k,Number(v[j])/127);})});
     for(const i of axes) if(i>=0) {
-      const draw=redraw.get(i);
-      redraw.set(i,()=>{draw?.();cube.to(point());});
+      watch(i,()=>cube.to(point()));
     }
     art.replaceChildren(cube);
     return;
@@ -119,9 +190,24 @@ function surface(art,list) {
     art.replaceChildren(icon,pictures.wavePic(tr,about.accent));
   }
 }
+/** @param {'main'|'more'} next @param {HTMLElement} mainPane @param {HTMLElement|null} morePane @param {boolean} focusTab */
+function showTab(next,mainPane,morePane,focusTab) {
+  activeTab=morePane?next:'main';
+  mainPane.hidden=activeTab!=='main';
+  if(morePane) morePane.hidden=activeTab!=='more';
+  panel.classList.toggle('is-more',activeTab==='more');
+  if(!tabsEl) return;
+  for(const btn of tabButtons) {
+    const isSel=btn.getAttribute('data-tab')===activeTab;
+    btn.setAttribute('aria-selected',isSel?'true':'false');
+    btn.setAttribute('tabindex',isSel?'0':'-1');
+    if(isSel && focusTab) btn.focus();
+  }
+}
 function opened() {
   const tr=pg.song.tracks[0], info=about.info[pg.program];
   redraw.clear();
+  byPath.clear();
   const picture=h('div',{class:'sound-art'},info?.picture?h('img',{src:info.picture,alt:'',loading:'lazy'}):null,
     h('strong',null,info?.group));
   const size=Math.min(8,about.params.length);
@@ -130,7 +216,7 @@ function opened() {
   // The filter's picture borrows its two sliders. The row takes them back, so all eight show.
   if(main) surface(picture,list);
   const strip=h('div',{class:'strip',role:'group','aria-label':about.name},list);
-  panel.replaceChildren(picture,strip);
+  const mainPane=h('div',{class:'main-panel',role:'tabpanel','aria-labelledby':'tab-main'},picture,strip);
   if(tr.mode===3) picture.replaceChildren(...(tr.kit || []).map((pad,i)=>{
     const b=h('button',{type:'button'},pad.name || String(i+1));
     b.onpointerdown=e=>{
@@ -145,17 +231,61 @@ function opened() {
     return b;
   }));
   if(tr.mode===3) picture.classList.add('pads');
+
+  // Collect paths already bound on the main 8 controls so we never duplicate them in More.
+  const usedPaths=new Set();
+  for(let i=0;i<size;++i) for(const m of pg.sets(i)) if(m.path.length) usedPaths.add(m.path.join('.'));
+  /** @type {Map<string,HTMLElement[]>} */
+  const groups=new Map();
+  let extraCount=0;
   if(about.params.length>size) {
-    const more=h('details',null,h('summary',null,msg('plugin-more')));
     about.params.forEach((q,i)=>{
+      if(i<size) return;
       if(q.key?.startsWith('pad') && !tr.kit?.[Number(q.key.match(/\d+/)?.[0])-1]) return;
-      if(i>=size && (!q.key?.startsWith('model:') || pg.map?.[q.key])) more.append(slider(i));
+      if(q.key?.startsWith('model:') && !pg.map?.[q.key]) return;
+      if(q.key?.startsWith('model:') || q.key?.startsWith('patch:')) {
+        const path=pg.sets(i)[0]?.path.join('.');
+        if(path && usedPaths.has(path)) return;
+      }
+      const g=q.group||'Controls';
+      let bucket=groups.get(g);
+      if(!bucket) { bucket=[]; groups.set(g,bucket); }
+      bucket.push(extraControl(i));
+      ++extraCount;
     });
-    panel.append(more);
   }
+  /** @type {HTMLElement|null} */
+  let morePane=null;
+  if(extraCount>0) {
+    const sections=[...groups.entries()].map(([name,items])=>
+      h('section',{class:'more-group'},h('h3',null,name),h('div',{class:'more-grid'},items)));
+    morePane=h('div',{class:'more-panel',role:'tabpanel','aria-labelledby':'tab-more'},sections);
+  }
+  if(tabsEl) { tabsEl.remove(); tabsEl=null; tabButtons=[]; }
+  const head=document.getElementById('head');
+  if(morePane && head) {
+    const mainTab=h('button',{type:'button',id:'tab-main',role:'tab','data-tab':'main','aria-selected':'true'},msg('plugin-main'));
+    const moreTab=h('button',{type:'button',id:'tab-more',role:'tab','data-tab':'more','aria-selected':'false'},msg('plugin-more'));
+    tabButtons=[mainTab,moreTab];
+    tabsEl=h('div',{class:'pl-tabs',role:'tablist','aria-label':about.name},tabButtons);
+    const select=(/** @type {'main'|'more'} */ t,focus=false)=>showTab(t,mainPane,morePane,focus);
+    mainTab.onclick=()=>select('main');
+    moreTab.onclick=()=>select('more');
+    tabsEl.onkeydown=e=>{
+      const idx=activeTab==='main'?0:1;
+      if(e.key==='ArrowRight'||e.key==='ArrowLeft') { e.preventDefault(); select(idx===0?'more':'main',true); }
+      else if(e.key==='Home') { e.preventDefault(); select('main',true); }
+      else if(e.key==='End') { e.preventDefault(); select('more',true); }
+    };
+    const gap=head.querySelector('.gap');
+    if(gap) head.insertBefore(tabsEl,gap);
+    else head.append(tabsEl);
+  }
+  panel.replaceChildren(mainPane,...(morePane?[morePane]:[]));
+  showTab(activeTab,mainPane,morePane,false);
 }
 Object.assign(root.S88Face,{
   mount(/** @type {HTMLElement} */ el) { el.append(panel); opened(); },
-  opened,moved(/** @type {number} */ i) { redraw.get(i)?.(); }
+  opened,moved(/** @type {number} */ i) { for(const fn of redraw.get(i)||[]) fn(); }
 });
 })(window);

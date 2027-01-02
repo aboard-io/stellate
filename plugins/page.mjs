@@ -91,7 +91,7 @@ const PAGES = {
 /** @type {Record<string,string[]>} */
 const SPARE = { 'os/core/hosts.js': ['S88Chalk', 'S88.editsBetween', 'S88.songForEngine', 'S88SongSpl', 'S88Spl'], 'rack-whole.js': ['S88WestLab', 'S88Sheet', 'S88SynthbookLab', 'S88WestDistributor'],
   'os/core/rack-whole.js': ['S88Library.waveGroup'], 'kit/classic-drums.js': ['S88DrumBench.steps'],
-  'kit/controls.js': ['S88Library.waveGroup', 'S88ShapeBox.headed', 'S88Cube'], 'rack-studio.js': ['S88SynthbookLab', 'S88FxFace.open', 'S88RackLabFace'], 'os/core/rack-tracks.js': ['S88Lab85'], 'kit/fx-face.js': ['S88App.destFor', 'S88App.routesTo', 'S88App.reachOf', 'S88App.keyChoices', 'S88App.keyIndex', 'S88App.insOps', 'S88App.editBy', 'S88Icons.getAttribute', 'S88.call', 'S88.insertUses'], 'kit/fx-compare.js': ['S88.mediaPuts', 'S88.songForEngine'],
+  'kit/controls.js': ['S88Library.waveGroup', 'S88ShapeBox.headed', 'S88Cube'], 'rack-studio.js': ['S88SynthbookLab', 'S88FxFace.open', 'S88RackLabFace'], 'os/core/rack-tracks.js': ['S88Lab85'], 'kit/fx-face.js': ['S88App.destFor', 'S88App.routesTo', 'S88App.reachOf', 'S88App.keyChoices', 'S88App.keyIndex', 'S88App.insOps', 'S88App.editBy', 'S88App.versionOps', 'S88Icons.getAttribute', 'S88.call', 'S88.insertUses'], 'kit/fx-compare.js': ['S88.mediaPuts', 'S88.songForEngine'],
   'table/stand.js': ['S88TableThrow.flying'] /* (ui/table/throw-hand.js gives it to what ui/table/throw.js made) */ };
 const bare = (/** @type {string} */ t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '');
 /** @param {string} id @param {string[]} js */

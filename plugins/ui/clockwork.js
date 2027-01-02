@@ -46,7 +46,7 @@ async function listen(sounding) {
     // (less than a two hundredth is no movement to see, as the Room has it)
     const now=heard?JSON.stringify([Object.values(heard.things||{}).map(l=>l.map(q=>Math.round(q*200))),heard.loose,heard.bodies]):'';
     if(now!==told) { told=now; stir(); }
-  } finally { asking=false; }
+  } catch { /* ignore malformed transient status payloads */ } finally { asking=false; }
 }
 
 // ---- the table

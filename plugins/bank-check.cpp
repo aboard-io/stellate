@@ -102,7 +102,7 @@ int main(int argc,char **argv) {
     };
     auto ref=std::make_unique<Studio>();
     auto context=std::make_unique<Song>();
-    if(meta["kind"].str()=="track") resources(*ref);
+    if(meta["kind"].str()=="track" || meta["kind"].str()=="drone") resources(*ref);
     Json first;
     auto original=create(),copy=create();
     if(!fx) {

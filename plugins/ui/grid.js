@@ -73,7 +73,12 @@ function edit(id, a) {
     : !M.LABS[a.type ?? ''] && a.type !== 'LOOPLAB' ? 'Choose an effect.' : M.gridEdit(g, 'put', { cell: a.cell, insert: M.insert({ type: a.type }) });
   else if (id === 'grid.move') why = M.gridEdit(g, 'move', a);
   else if (id === 'grid.join') why = M.gridEdit(g, 'join', a);
-  else if (id === 'grid.load') Object.assign(g, JSON.parse(String(a.data)));
+  else if (id === 'grid.load') {
+    let parsed;
+    try { parsed = JSON.parse(String(a.data)); } catch { return { why: 'Invalid grid data.', grid: g }; }
+    if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.inserts)) return { why: 'Invalid grid data.', grid: g };
+    Object.assign(g, parsed);
+  }
   else if (!x) why = 'No insert in that slot';
   else if (id === 'insert.remove') { g.inserts.splice(g.inserts.indexOf(x), 1); Object.assign(g, M.gridOf(g)); }
   else if (id === 'insert.reset') g.inserts[Number(a.slot)] = { ...M.insert({ type: x.type }), on: x.on, cell: x.cell, slotId: x.slotId };
@@ -121,7 +126,7 @@ W.S88PluginInsert.commands({ exec, can: (id, a) => !whyNot(id, a), whyNot });
 
 // ---- the page: the board, and over it the face of the effect that is open
 const board = h('div', { class: 'pg-board' }), open = h('div', { class: 'pg-open' }), told = h('p', { class: 'pg-say', role: 'status' });
-let dirty = false, drew = false, drawn = '', held = 0, quiet = 0, settles = 0;
+let dirty = false, drew = false, drawn = '', quiet = 0, settles = 0;
 /** @param {string} text */
 function say(text) { told.textContent = text; quiet = performance.now() + 4000; }
 const nice = (/** @type {string} */ s) => s.charAt(0) + s.slice(1).toLowerCase();
@@ -135,10 +140,11 @@ function fxHost(at, color) {
 }
 const g = { color: () => page.about.accent, busColor: () => page.about.accent, nice, say, fxHost, fxName: (/** @type {PlugInsert | undefined} */ x) => nice(x?.type || ''),
   act: exec, paint: () => { dirty = true; }, enter() { /* (one page: there is nowhere else to go) */ } };
+const held = new Set();
 /** drawn anew when an effect or a join has changed; a control that moved is only shown */
 function draw() {
   // (under a hand the board stays as it is: it holds what is being dragged)
-  if (held) { W.S88FxFace.follow(); return; }
+  if (held.size) { W.S88FxFace.follow(); return; }
   drew = true;
   const tr = track(), now = JSON.stringify([tr.inserts.map(x => [x.slotId, x.type, x.cell, x.on]), tr.joins]);
   if (now !== drawn) {
@@ -162,8 +168,9 @@ function named() {
     word.textContent = now;
   });
 }
-win.addEventListener('pointerdown', () => { ++held; }, true);
-for (const name of ['pointerup', 'pointercancel']) win.addEventListener(name, () => { held = Math.max(0, held - 1); }, true);
+win.addEventListener('pointerdown', e => { if ('pointerId' in e && typeof e.pointerId === 'number') held.add(e.pointerId); }, true);
+for (const name of ['pointerup', 'pointercancel']) win.addEventListener(name, e => { if ('pointerId' in e && typeof e.pointerId === 'number') held.delete(e.pointerId); }, true);
+win.addEventListener('blur', () => { held.clear(); });
 
 api.moved = i => { follow(i); dirty = true; };
 api.opened = () => {
@@ -180,7 +187,7 @@ api.tick = now => {
   if (quiet && now > quiet) { quiet = 0; told.textContent = ''; }
   board.inert = !!open.firstChild;
   if (dirty) { drew = false; draw(); dirty = !drew; }
-  if (settles && now > settles && !held) { settles = 0; named(); }
+  if (settles && now > settles && !held.size) { settles = 0; named(); }
 };
 api.mount = async (el, p) => {
   page = p;
