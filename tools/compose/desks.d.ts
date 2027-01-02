@@ -20,7 +20,7 @@ interface DeskTarget<T> {
 }
 interface DeskHand {
   things: string[];
-  log: {on: string}[];
+  log: {on: string; hand?: string}[];
   clear(): void;
   put<T>(name: string, target: DeskTarget<T>): () => void;
   reach(name: string, point?: object): void;

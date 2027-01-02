@@ -29,13 +29,13 @@ import { yardstick } from './atlas/yardstick.mjs';
 /** @typedef {{ method?: string | undefined, headers?: http.OutgoingHttpHeaders | undefined, body?: string | undefined }} Asking */
 
 const need = createRequire(import.meta.url);
-const A = /** @type {typeof import('../ui/lib/atlas/math.js')} */ (need('../ui/lib/atlas/math.js'));
-const LinksLib = /** @type {typeof import('../ui/lib/atlas/links.js')} */ (need('../ui/lib/atlas/links.js'));
-const ScopeLib = /** @type {typeof import('../ui/lib/atlas/scope.js')} */ (need('../ui/lib/atlas/scope.js'));
-const SourceHttp = /** @type {typeof import('../ui/lib/atlas/source-http.js')} */ (need('../ui/lib/atlas/source-http.js'));
-const Space = /** @type {typeof import('../ui/lib/atlas/space.js')} */ (need('../ui/lib/atlas/space.js'));
-const Scene = /** @type {typeof import('../ui/lib/atlas/scene.js')} */ (need('../ui/lib/atlas/scene.js'));
-const Term = /** @type {typeof import('../ui/lib/atlas/term.js')} */ (need('../ui/lib/atlas/term.js'));
+/** @type {typeof import('../ui/lib/atlas/math.js')} */ const A = need('../ui/lib/atlas/math.js');
+/** @type {typeof import('../ui/lib/atlas/links.js')} */ const LinksLib = need('../ui/lib/atlas/links.js');
+/** @type {typeof import('../ui/lib/atlas/scope.js')} */ const ScopeLib = need('../ui/lib/atlas/scope.js');
+/** @type {typeof import('../ui/lib/atlas/source-http.js')} */ const SourceHttp = need('../ui/lib/atlas/source-http.js');
+/** @type {typeof import('../ui/lib/atlas/space.js')} */ const Space = need('../ui/lib/atlas/space.js');
+/** @type {typeof import('../ui/lib/atlas/scene.js')} */ const Scene = need('../ui/lib/atlas/scene.js');
+/** @type {typeof import('../ui/lib/atlas/term.js')} */ const Term = need('../ui/lib/atlas/term.js');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FIXTURE_ROOT = path.join(ROOT, 'tests/fixtures/atlas');
@@ -54,7 +54,7 @@ function ok(cond, msg) {
 }
 
 /** what a loop inside a list reads of it, which is there @template T @param {ArrayLike<T>} l @param {number} i */
-const nth = (l, i) => /** @type {T} */ (l[i]);
+const nth = (l, i) => { const v = l[i]; if (v === undefined) throw new Error('nothing at ' + i); return v; };
 
 /** @param {string} name @param {number} t0 */
 function logPart(name, t0, extra = '') {
@@ -83,16 +83,17 @@ function percentile(arr, p) {
 // =========================================================================
 // HTTP / DUPLEX TRANSPORT HELPERS (never hangs if sandbox blocks sockets)
 // =========================================================================
-const portOf = (/** @type {http.Server} */ s) => /** @type {import('node:net').AddressInfo} */ (s.address()).port;
-const codeOf = (/** @type {unknown} */ e) => /** @type {NodeJS.ErrnoException | null} */ (e)?.code;
+const portOf = (/** @type {http.Server} */ s) => { const a = s.address(); assert(a && typeof a === 'object'); return a.port; };
+const codeOf = (/** @type {unknown} */ e) => e instanceof Error && 'code' in e && typeof e.code === 'string' ? e.code : '';
 
 async function probeTcpLoopback() {
   const s = http.createServer((_q, r) => r.end('ok'));
   try {
-    await /** @type {Promise<void>} */ (new Promise((resolve, reject) => {
+    /** @type {Promise<void>} */ const up = new Promise((resolve, reject) => {
       s.once('error', reject);
       s.listen(0, '127.0.0.1', () => { s.off('error', reject); resolve(); });
-    }));
+    });
+    await up;
   } catch (e) {
     return { canBind: false, canTcp: false, reason: codeOf(e) || String(e) };
   }
@@ -108,7 +109,8 @@ async function probeTcpLoopback() {
     if (code === 'EPERM' || code === 'EACCES') return { canBind: true, canTcp: false, reason: code };
     return { canBind: true, canTcp: false, reason: String(e) };
   } finally {
-    await /** @type {Promise<void>} */ (new Promise(r => { s.close(() => r()); if (s.closeAllConnections) s.closeAllConnections(); }));
+    /** @type {Promise<void>} */ const down = new Promise(r => { s.close(() => r()); if (s.closeAllConnections) s.closeAllConnections(); });
+    await down;
   }
 }
 
@@ -174,22 +176,17 @@ function rawRequest(srv, reqPath, opts = {}) {
   });
 }
 
-/** fetch, as far as source-http.js reads what it gives @param {Srv} srv */
+/** fetch, as far as source-http.js asks it @param {Srv} srv @returns {typeof fetch} */
 function makeFetchFor(srv) {
-  return /** @type {typeof fetch} */ (/** @type {unknown} */ (async (/** @type {string} */ urlStr, /** @type {Asking} */ init = {}) => {
-    const u = new URL(urlStr);
+  return async (url, init = {}) => {
+    const u = new URL(url instanceof Request ? url.url : url);
     const res = await rawRequest(srv, u.pathname + u.search, {
       method: init.method || 'GET',
-      headers: init.headers || {},
-      body: init.body,
+      headers: Object.fromEntries(new Headers(init.headers)),
+      body: typeof init.body === 'string' ? init.body : undefined,
     });
-    return {
-      ok: Number(res.status) >= 200 && Number(res.status) < 300,
-      status: res.status,
-      async json() { return /** @type {unknown} */ (JSON.parse(res.body.toString('utf8'))); },
-      async text() { return res.body.toString('utf8'); },
-    };
-  }));
+    return new Response(new Uint8Array(res.body), { status: Number(res.status) });
+  };
 }
 
 /** @param {string} dir @returns {Promise<Srv & { url: string, close(): Promise<void> }>} */
@@ -516,8 +513,8 @@ const p2T0 = performance.now();
   ok(hr3a[0]?.morphing === true && hr3b[0]?.morphing === false, 'route switches via smooth morph across frames and settles');
 
   // Direct morph() interpolation test
-  const mA = [...Array(25).keys()].map(i => /** @type {Point} */ ([i * 10, 100]));
-  const mB = [...Array(25).keys()].map(i => /** @type {Point} */ ([i * 10, 200]));
+  /** @type {Point[]} */ const mA = [...Array(25).keys()].map(i => [i * 10, 100]);
+  /** @type {Point[]} */ const mB = [...Array(25).keys()].map(i => [i * 10, 200]);
   const mMid = LinksLib.morph(mA, mB, 0.5);
   ok(mMid.length === 25 && Math.abs(nth(mMid, 12)[1] - 150) < 1e-9, 'morph() interpolates same-length curves smoothly at t=0.5');
 }
@@ -597,13 +594,15 @@ const p3T0 = performance.now();
   // End-to-end headless render check in Node: Space + Scene + Links.over + Term (no DOM!)
   const realRootChunk = repoIdx.chunk('system');
   assert(realRootChunk);
-  const memSource = /** @type {import('../ui/lib/atlas/index.js').Source} */ ({
+  /** what the index has of it @template T @param {T} x */
+  const had = x => { if (!x) throw new Error('not in the index'); return x; };
+  /** @type {import('../ui/lib/atlas/index.js').Source} */ const memSource = {
     root: 'system',
-    chunk: async (/** @type {string} */ id) => repoIdx.chunk(id),
-    content: async (/** @type {string} */ id) => repoIdx.readContent(id, 0),
+    chunk: async (/** @type {string} */ id) => had(repoIdx.chunk(id)),
+    content: async (/** @type {string} */ id) => { const c = had(await repoIdx.readContent(id, 0)); if (c.type === 'none') throw new Error('no picture'); return c; },
     search: async (/** @type {string} */ q) => repoIdx.search(q),
-    path: async (/** @type {string} */ id) => repoIdx.path(id),
-  });
+    path: async (/** @type {string} */ id) => had(repoIdx.path(id)),
+  };
   const space = Space.create(memSource);
   try {
     const term = Term.create(100, 30);
@@ -840,9 +839,8 @@ const p5T0 = performance.now();
   const notesScope = matchScope(repoIdx, { notes: true }, { notes: [{ on: 'f:docs/GUIDE.md' }] });
   ok(notesScope.total === 1 && notesScope.ids[0] === 'f:docs/GUIDE.md', 'notes:true scope filters by noted ids');
 
-  const parsedQ = /** @type {Required<import('../ui/lib/atlas/index.js').Scope>} */ (
-    parseScopeQuery(new URLSearchParams('within=p:lib&kinds=code,doc&words=clamp&layer=churn:0.4&doing=1&since=1700000000')));
-  ok(parsedQ.within[0] === 'p:lib' && parsedQ.kinds.length === 2 && parsedQ.layer.name === 'churn' && parsedQ.layer.min === 0.4 && parsedQ.doing === true && parsedQ.since === 1700000000, 'parseScopeQuery parses all query params');
+  const { within, kinds, layer, doing, since } = parseScopeQuery(new URLSearchParams('within=p:lib&kinds=code,doc&words=clamp&layer=churn:0.4&doing=1&since=1700000000'));
+  ok(Array.isArray(within) && within[0] === 'p:lib' && Array.isArray(kinds) && kinds.length === 2 && layer && typeof layer === 'object' && 'name' in layer && layer.name === 'churn' && 'min' in layer && layer.min === 0.4 && doing === true && since === 1700000000, 'parseScopeQuery parses all query params');
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-links-fx-'));
   try {
@@ -1051,13 +1049,15 @@ for (let i = 4420; i < SCALE_N; ++i) {
   scaleIds[i] = id;
   const file = nth(scaleIds, fi);
   scaleParent.set(id, file);
-  scaleModOf.set(id, /** @type {string} */ (scaleModOf.get(file)));
+  const mod = scaleModOf.get(file);
+  assert(mod);
+  scaleModOf.set(id, mod);
 }
 
-const scaleFrom = new Int32Array(SCALE_E);
-const scaleTo = new Int32Array(SCALE_E);
-const scaleN = new Int32Array(SCALE_E);
-const scaleKind = new Int32Array(SCALE_E);
+/** @type {number[]} */ const scaleFrom = Array(SCALE_E).fill(0);
+/** @type {number[]} */ const scaleTo = Array(SCALE_E).fill(0);
+/** @type {number[]} */ const scaleN = Array(SCALE_E).fill(0);
+/** @type {number[]} */ const scaleKind = Array(SCALE_E).fill(0);
 for (let e = 0; e < SCALE_E; ++e) {
   const u = 420 + Math.floor(scaleRng() * (SCALE_N - 420));
   let v = 420 + Math.floor(scaleRng() * (SCALE_N - 420));
@@ -1067,8 +1067,7 @@ for (let e = 0; e < SCALE_E; ++e) {
   scaleN[e] = 1 + Math.floor(scaleRng() * 5);
   scaleKind[e] = e & 3;
 }
-// (its columns are typed arrays, which are read as lists are)
-const scaleGraph = /** @type {Links} */ (/** @type {unknown} */ ({
+/** @type {Links} */ const scaleGraph = {
   v: 1,
   rev: 'scale40k',
   ids: scaleIds,
@@ -1077,7 +1076,7 @@ const scaleGraph = /** @type {Links} */ (/** @type {unknown} */ ({
   n: scaleN,
   kind: scaleKind,
   kinds: ['import', 'global', 'command', 'test'],
-}));
+};
 const scaleBuildMs = performance.now() - scaleBuildT0;
 
 /** @type {Set<string>} */ const scaleDrawn = new Set();

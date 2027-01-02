@@ -154,7 +154,8 @@ function loadNodeSqlite() {
     return cachedSqlite;
   }
   try {
-    cachedSqlite = /** @type {typeof import('node:sqlite')} */ (require('node:sqlite'));
+    /** @type {typeof import('node:sqlite')} */ const sqlite = require('node:sqlite');
+    cachedSqlite = sqlite;
   } catch {
     cachedSqlite = null;
   }
@@ -354,14 +355,14 @@ function isDoing(v) {
   if (!named(v)) {
     return false;
   }
-  const d = /** @type {Raw<Doing>} */ (v);
+  /** @type {Raw<Doing>} */ const d = v;
   return isText(d.who) && isText(d.id) && isText(d.what) && VERBS.has(d.verb) && isNumber(d.at)
     && (d.kind === 'agent' || d.kind === 'person' || d.kind === 'program');
 }
 
 /** A review out of a file, or null. @param {unknown} v @returns {Review | null} */
 function toReview(v) {
-  const r = /** @type {Raw<Review>} */ (named(v) ? v : {});
+  /** @type {Raw<Review>} */ const r = named(v) ? v : {};
   const { id, on, change_id, by, verdict, text, created_at } = r;
   return isText(change_id) && (verdict === 'accept' || verdict === 'reject' || verdict === 'comment')
     ? { id: textOr(id), on: textOr(on), change_id, by: textOr(by), verdict, text: textOr(text), created_at: textOr(created_at) }
@@ -376,10 +377,92 @@ function reviewsOf(raw) {
   return list(v) ? v.map(toReview).filter(r => r !== null) : [];
 }
 
-/** The row that was written just now. @template R @param {R | undefined} row */
-const kept = row => /** @type {R} */ (row);
+/** The row that was written just now. @template R @param {R | undefined} row @returns {R} */
+function kept(row) {
+  if (row === undefined) {
+    throw new Error('The store has lost the row that it wrote just now');
+  }
+  return row;
+}
 /** @template R, T @param {R | undefined} row @param {(row: R) => T} make @returns {T | null} */
 const orNull = (row, make) => row ? make(row) : null;
+
+// What the tables' rows are read by. A column that is not what the schema says is an error here, and not further on.
+/** @typedef {Record<string, null | number | bigint | string | Uint8Array>} Columns */
+/** @param {Columns} r @param {string} name @returns {string} */
+function textIn(r, name) {
+  const v = r[name];
+  if (typeof v !== 'string') {
+    throw new TypeError(`The store has no text in "${name}"`);
+  }
+  return v;
+}
+/** @param {Columns} r @param {string} name @returns {string | null} */
+const textOrNull = (r, name) => r[name] == null ? null : textIn(r, name);
+/** @param {Columns} r @param {string} name @returns {number} */
+function numberIn(r, name) {
+  const v = Number(r[name] ?? NaN);
+  if (!Number.isFinite(v)) {
+    throw new TypeError(`The store has no number in "${name}"`);
+  }
+  return v;
+}
+/** @param {Columns} r @param {string} name @returns {number | null} */
+const numberOrNull = (r, name) => r[name] == null ? null : numberIn(r, name);
+/** (the table takes no other) @param {Columns} r @returns {Role} */
+function roleIn(r) {
+  const v = r['role'];
+  if (v !== 'owner' && v !== 'editor' && v !== 'guest') {
+    throw new TypeError('The store has no role in "role"');
+  }
+  return v;
+}
+
+const asValue = (/** @type {Columns} */ r) => ({ value: textIn(r, 'value') });
+const asCount = (/** @type {Columns} */ r) => ({ n: numberIn(r, 'n') });
+const asSeq = (/** @type {Columns} */ r) => ({ s: numberIn(r, 's') });
+/** @param {Columns} r @returns {PersonRow} */
+const asPerson = r => ({
+  id: textIn(r, 'id'), name: textIn(r, 'name'), kind: r['kind'] === 'agent' ? 'agent' : 'person', color: textOrNull(r, 'color'),
+  role: roleIn(r), token_hash: textOrNull(r, 'token_hash'), explicit_name: numberIn(r, 'explicit_name'),
+  last_seen_seq: numberIn(r, 'last_seen_seq'), created_at: textIn(r, 'created_at'),
+});
+const asToken = (/** @type {Columns} */ r) => ({ id: textIn(r, 'id'), role: roleIn(r), token_hash: textIn(r, 'token_hash') });
+/** @param {Columns} r @returns {Place} */
+const asPlace = r => ({
+  id: textIn(r, 'id'), path: textIn(r, 'path'), name: textIn(r, 'name'), lines: numberIn(r, 'lines'), last_quote: textOrNull(r, 'last_quote'),
+});
+/** (a table of the first version has no topic) @param {Columns} r @returns {RoomRow} */
+const asRoom = r => ({
+  id: textIn(r, 'id'), name: textIn(r, 'name'), place_id: textOrNull(r, 'place_id'), topic: textOrNull(r, 'topic') ?? '', created_at: textIn(r, 'created_at'),
+});
+/** @param {Columns} r @returns {AnchorColumns} */
+const asAnchor = r => ({
+  place_id: textIn(r, 'place_id'), moved_from: textOrNull(r, 'moved_from'), quote: textOrNull(r, 'quote'), block: numberOrNull(r, 'block'),
+  offset: numberOrNull(r, 'offset'), resolved_at: textOrNull(r, 'resolved_at'),
+});
+/** @param {Columns} r @returns {ThreadRow} */
+const asThread = r => ({ id: textIn(r, 'id'), ...asAnchor(r), created_at: textIn(r, 'created_at') });
+/** @param {Columns} r @returns {MessageRow} */
+const asMessage = r => ({
+  id: textIn(r, 'id'), room_id: textOrNull(r, 'room_id'), thread_id: textOrNull(r, 'thread_id'), parent_id: textOrNull(r, 'parent_id'),
+  by: textIn(r, 'by'), text: textIn(r, 'text'), refs_json: textOrNull(r, 'refs_json'), mentions_json: textOrNull(r, 'mentions_json'),
+  change_ids_json: textOrNull(r, 'change_ids_json'), created_at: textIn(r, 'created_at'), edited_at: textOrNull(r, 'edited_at'),
+  deleted_at: textOrNull(r, 'deleted_at'),
+});
+/** @param {Columns} r @returns {MessageRow & AnchorColumns} */
+const asPlaced = r => ({ ...asMessage(r), ...asAnchor(r) });
+/** @param {Columns} r @returns {PeerOpKept} */
+const asPeerOp = r => ({ message_id: textIn(r, 'message_id'), sha: textOrNull(r, 'sha') });
+const asPayload = (/** @type {Columns} */ r) => ({ payload_json: textIn(r, 'payload_json') });
+const asSeqPayload = (/** @type {Columns} */ r) => ({ seq: numberIn(r, 'seq'), payload_json: textIn(r, 'payload_json') });
+/** @param {Columns} r @returns {EventRow} */
+const asEvent = r => ({ seq: numberIn(r, 'seq'), type: textIn(r, 'type'), at: numberIn(r, 'at'), payload_json: textIn(r, 'payload_json') });
+/** @param {Columns} r @returns {ProposalRow} */
+const asProposal = r => ({
+  id: textIn(r, 'id'), place_id: textIn(r, 'place_id'), author: textIn(r, 'author'), text: textIn(r, 'text'), hash: textIn(r, 'hash'),
+  seq: numberIn(r, 'seq'), status: textIn(r, 'status'), reviews_json: textIn(r, 'reviews_json'), created_at: textIn(r, 'created_at'),
+});
 
 // ------------------------------------------------------------------ SQLite store
 
@@ -439,7 +522,11 @@ export function createSqliteStore(opts = {}) {
         break;
       }
       const nextVer = version + 1;
-      /** @type {Migration} */ (MIGRATIONS[nextVer - 1])(db, nowIso);
+      const migrate = MIGRATIONS[nextVer - 1];
+      if (!migrate) {
+        throw new Error(`The store has no version ${nextVer}`);
+      }
+      migrate(db, nowIso);
       db.exec(`PRAGMA user_version = ${nextVer}`);
       db.exec('COMMIT');
       version = nextVer;
@@ -464,18 +551,27 @@ export function createSqliteStore(opts = {}) {
     }
   }
 
-  /** @param {string} sql @returns {Query<Record<string, import('node:sqlite').SQLOutputValue>>} */
-  const ask = sql => db.prepare(sql);
+  /** A question, and how a row of its answer is read. @template {object} R @param {string} sql @param {(row: Columns) => R} read @returns {Query<R>} */
+  const ask = (sql, read) => {
+    const q = db.prepare(sql);
+    return {
+      get(...values) {
+        const row = q.get(...values);
+        return row && read(row);
+      },
+      all: (...values) => q.all(...values).map(row => read(row)),
+    };
+  };
   // Prepared statements kept on the connection for low-latency writes and reads.
   const st = {
-    getMeta: /** @type {Query<{ value: string }>} */ (ask('SELECT value FROM store_meta WHERE key = ?')),
+    getMeta: ask('SELECT value FROM store_meta WHERE key = ?', asValue),
     setMeta: db.prepare(
       'INSERT INTO store_meta (key, value) VALUES (?, ?) '
       + 'ON CONFLICT(key) DO UPDATE SET value = excluded.value'
     ),
 
-    getPerson: /** @type {Query<PersonRow>} */ (ask('SELECT * FROM people WHERE id = ?')),
-    listPeople: /** @type {Query<PersonRow>} */ (ask('SELECT * FROM people ORDER BY created_at, id')),
+    getPerson: ask('SELECT * FROM people WHERE id = ?', asPerson),
+    listPeople: ask('SELECT * FROM people ORDER BY created_at, id', asPerson),
     upsertPerson: db.prepare(`
       INSERT INTO people (
         id, name, kind, color, role, token_hash, explicit_name, last_seen_seq, created_at
@@ -489,14 +585,14 @@ export function createSqliteStore(opts = {}) {
         explicit_name = MAX(people.explicit_name, excluded.explicit_name)
     `),
     deletePerson: db.prepare('DELETE FROM people WHERE id = ?'),
-    listTokens: /** @type {Query<{ id: string, role: Role, token_hash: string }>} */ (ask(
-      'SELECT id, role, token_hash FROM people WHERE token_hash IS NOT NULL'
-    )),
+    listTokens: ask(
+      'SELECT id, role, token_hash FROM people WHERE token_hash IS NOT NULL', asToken
+    ),
     setLastSeen: db.prepare(
       'UPDATE people SET last_seen_seq = MAX(last_seen_seq, ?) WHERE id = ?'
     ),
 
-    getPlace: /** @type {Query<Place>} */ (ask('SELECT * FROM places WHERE id = ?')),
+    getPlace: ask('SELECT * FROM places WHERE id = ?', asPlace),
     upsertPlace: db.prepare(`
       INSERT INTO places (id, path, name, lines, last_quote)
       VALUES (?, ?, ?, ?, ?)
@@ -507,17 +603,17 @@ export function createSqliteStore(opts = {}) {
         last_quote = COALESCE(excluded.last_quote, places.last_quote)
     `),
 
-    getRoom: /** @type {Query<RoomRow>} */ (ask('SELECT * FROM rooms WHERE id = ?')),
-    listRooms: /** @type {Query<RoomRow>} */ (ask('SELECT * FROM rooms ORDER BY CASE WHEN id = \'all\' THEN 0 ELSE 1 END, id')),
+    getRoom: ask('SELECT * FROM rooms WHERE id = ?', asRoom),
+    listRooms: ask('SELECT * FROM rooms ORDER BY CASE WHEN id = \'all\' THEN 0 ELSE 1 END, id', asRoom),
     upsertRoom: db.prepare(
       'INSERT OR IGNORE INTO rooms (id, name, place_id, created_at) VALUES (?, ?, ?, ?)'
     ),
 
-    getThread: /** @type {Query<ThreadRow>} */ (ask('SELECT * FROM threads WHERE id = ?')),
-    listThreads: /** @type {Query<ThreadRow>} */ (ask('SELECT * FROM threads ORDER BY created_at, id')),
-    listThreadsByPlace: /** @type {Query<ThreadRow>} */ (ask(
-      'SELECT * FROM threads WHERE place_id = ? ORDER BY created_at, id'
-    )),
+    getThread: ask('SELECT * FROM threads WHERE id = ?', asThread),
+    listThreads: ask('SELECT * FROM threads ORDER BY created_at, id', asThread),
+    listThreadsByPlace: ask(
+      'SELECT * FROM threads WHERE place_id = ? ORDER BY created_at, id', asThread
+    ),
     insertThread: db.prepare(`
       INSERT INTO threads (
         id, place_id, moved_from, quote, block, offset, resolved_at, created_at
@@ -529,7 +625,7 @@ export function createSqliteStore(opts = {}) {
       WHERE id = ?
     `),
 
-    getMsg: /** @type {Query<MessageRow>} */ (ask('SELECT * FROM messages WHERE id = ?')),
+    getMsg: ask('SELECT * FROM messages WHERE id = ?', asMessage),
     insertMsg: db.prepare(`
       INSERT INTO messages (
         id, room_id, thread_id, parent_id, by, text,
@@ -552,30 +648,30 @@ export function createSqliteStore(opts = {}) {
       WHERE type IN ('message', 'message.edit', 'note')
         AND payload_json LIKE ? ESCAPE '\\'
     `),
-    listMsgByRoom: /** @type {Query<MessageRow>} */ (ask(
-      'SELECT * FROM messages WHERE room_id = ? ORDER BY created_at, id'
-    )),
-    listMsgByThread: /** @type {Query<MessageRow>} */ (ask(
-      'SELECT * FROM messages WHERE thread_id = ? ORDER BY created_at, id'
-    )),
-    listAllThreadMsgs: /** @type {Query<MessageRow & AnchorColumns>} */ (ask(`
+    listMsgByRoom: ask(
+      'SELECT * FROM messages WHERE room_id = ? ORDER BY created_at, id', asMessage
+    ),
+    listMsgByThread: ask(
+      'SELECT * FROM messages WHERE thread_id = ? ORDER BY created_at, id', asMessage
+    ),
+    listAllThreadMsgs: ask(`
       SELECT m.*, t.place_id, t.moved_from, t.quote, t.block, t.offset, t.resolved_at
       FROM messages m
       JOIN threads t ON t.id = m.thread_id
       ORDER BY m.created_at, m.id
-    `)),
-    listPlaceThreadMsgs: /** @type {Query<MessageRow & AnchorColumns>} */ (ask(`
+    `, asPlaced),
+    listPlaceThreadMsgs: ask(`
       SELECT m.*, t.place_id, t.moved_from, t.quote, t.block, t.offset, t.resolved_at
       FROM messages m
       JOIN threads t ON t.id = m.thread_id
       WHERE t.place_id = ?
       ORDER BY m.created_at, m.id
-    `)),
-    searchLike: /** @type {Query<MessageRow>} */ (ask(`
+    `, asPlaced),
+    searchLike: ask(`
       SELECT * FROM messages
       WHERE deleted_at IS NULL AND text LIKE ? ESCAPE '\\'
       ORDER BY created_at DESC LIMIT ?
-    `)),
+    `, asMessage),
 
     insertEvent: db.prepare(`
       INSERT INTO events (
@@ -592,52 +688,52 @@ export function createSqliteStore(opts = {}) {
     prune: db.prepare(`DELETE FROM events WHERE type IN ('live', 'doing', 'changed')
       AND (at < ? OR seq <= (SELECT MAX(seq) FROM events) - 20000)`),
     // (not the largest there is: old news is taken out, and the count must not go back when the last of it was)
-    maxSeq: /** @type {Query<{ s: number }>} */ (ask("SELECT COALESCE((SELECT seq FROM sqlite_sequence WHERE name = 'events'), 0) AS s")),
-    getPeerOp: version >= 4 ? /** @type {Query<PeerOpKept>} */ (ask('SELECT message_id, sha FROM peer_ops WHERE op_id = ?')) : null,
+    maxSeq: ask("SELECT COALESCE((SELECT seq FROM sqlite_sequence WHERE name = 'events'), 0) AS s", asSeq),
+    getPeerOp: version >= 4 ? ask('SELECT message_id, sha FROM peer_ops WHERE op_id = ?', asPeerOp) : null,
     addPeerOp: version >= 4
       ? db.prepare('INSERT OR IGNORE INTO peer_ops (op_id, message_id, at, sha) VALUES (?, ?, ?, ?)')
       : null,
-    missedAll: /** @type {Query<EventRow>} */ (ask(
-      'SELECT seq, type, at, payload_json FROM events WHERE seq > ? ORDER BY seq DESC LIMIT ?'
-    )),
-    missedType: /** @type {Query<EventRow>} */ (ask(
+    missedAll: ask(
+      'SELECT seq, type, at, payload_json FROM events WHERE seq > ? ORDER BY seq DESC LIMIT ?', asEvent
+    ),
+    missedType: ask(
       'SELECT seq, type, at, payload_json FROM events '
-      + 'WHERE seq > ? AND type = ? ORDER BY seq DESC LIMIT ?'
-    )),
-    countAfterAll: /** @type {Query<{ n: number }>} */ (ask('SELECT COUNT(*) AS n FROM events WHERE seq > ?')),
-    countAfterType: /** @type {Query<{ n: number }>} */ (ask(
-      'SELECT COUNT(*) AS n FROM events WHERE seq > ? AND type = ?'
-    )),
-    countUnread: /** @type {Query<{ n: number }>} */ (ask(
+      + 'WHERE seq > ? AND type = ? ORDER BY seq DESC LIMIT ?', asEvent
+    ),
+    countAfterAll: ask('SELECT COUNT(*) AS n FROM events WHERE seq > ?', asCount),
+    countAfterType: ask(
+      'SELECT COUNT(*) AS n FROM events WHERE seq > ? AND type = ?', asCount
+    ),
+    countUnread: ask(
       "SELECT COUNT(*) AS n FROM events WHERE seq > ? AND type IN ('message','note') "
-      + 'AND (who IS NULL OR who != ?)'
-    )),
-    listDoing: /** @type {Query<Pick<EventRow, 'payload_json'>>} */ (ask(
-      "SELECT payload_json FROM events WHERE type = 'doing' ORDER BY at DESC, seq DESC LIMIT ?"
-    )),
-    listDoingSince: /** @type {Query<Pick<EventRow, 'payload_json'>>} */ (ask(
+      + 'AND (who IS NULL OR who != ?)', asCount
+    ),
+    listDoing: ask(
+      "SELECT payload_json FROM events WHERE type = 'doing' ORDER BY at DESC, seq DESC LIMIT ?", asPayload
+    ),
+    listDoingSince: ask(
       "SELECT payload_json FROM events WHERE type = 'doing' AND at >= ? "
-      + 'ORDER BY at DESC, seq DESC LIMIT ?'
-    )),
-    findRecentDoing: /** @type {Query<Pick<EventRow, 'seq' | 'payload_json'>>} */ (ask(
+      + 'ORDER BY at DESC, seq DESC LIMIT ?', asPayload
+    ),
+    findRecentDoing: ask(
       "SELECT seq, payload_json FROM events WHERE type = 'doing' "
       + 'AND who = ? AND place_id = ? AND verb = ? AND at >= ? '
-      + 'ORDER BY at DESC, seq DESC LIMIT 1'
-    )),
+      + 'ORDER BY at DESC, seq DESC LIMIT 1', asSeqPayload
+    ),
 
     insertProp: db.prepare(`
       INSERT INTO proposals (
         id, place_id, author, text, hash, seq, status, reviews_json, created_at
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `),
-    getProp: /** @type {Query<ProposalRow>} */ (ask('SELECT * FROM proposals WHERE id = ?')),
-    listProps: /** @type {Query<ProposalRow>} */ (ask('SELECT * FROM proposals ORDER BY created_at, id')),
-    listPropsByPlace: /** @type {Query<ProposalRow>} */ (ask(
-      'SELECT * FROM proposals WHERE place_id = ? ORDER BY seq, id'
-    )),
-    maxPropSeq: /** @type {Query<{ s: number }>} */ (ask(
-      'SELECT COALESCE(MAX(seq), 0) AS s FROM proposals WHERE place_id = ?'
-    )),
+    getProp: ask('SELECT * FROM proposals WHERE id = ?', asProposal),
+    listProps: ask('SELECT * FROM proposals ORDER BY created_at, id', asProposal),
+    listPropsByPlace: ask(
+      'SELECT * FROM proposals WHERE place_id = ? ORDER BY seq, id', asProposal
+    ),
+    maxPropSeq: ask(
+      'SELECT COALESCE(MAX(seq), 0) AS s FROM proposals WHERE place_id = ?', asSeq
+    ),
     updatePropReview: db.prepare(
       'UPDATE proposals SET status = ?, reviews_json = ? WHERE id = ?'
     ),
@@ -649,13 +745,13 @@ export function createSqliteStore(opts = {}) {
   const fts = hasFts5 ? {
     insert: db.prepare('INSERT INTO messages_fts (msg_id, body) VALUES (?, ?)'),
     remove: db.prepare('DELETE FROM messages_fts WHERE msg_id = ?'),
-    search: /** @type {Query<MessageRow>} */ (ask(`
+    search: ask(`
       SELECT m.* FROM messages_fts f
       JOIN messages m ON m.id = f.msg_id
       WHERE f.body MATCH ? AND m.deleted_at IS NULL
       ORDER BY bm25(messages_fts), m.created_at DESC
       LIMIT ?
-    `)),
+    `, asMessage),
   } : null;
 
   let txDepth = 0;
@@ -1307,7 +1403,7 @@ export function createSqliteStore(opts = {}) {
 function importRecordIntoStore(store, rec) {
   const id = textOr(rec.id);
   if (rec.t === 'person' && named(rec.person)) {
-    const p = /** @type {Raw<Member>} */ (rec.person);
+    /** @type {Raw<Member>} */ const p = rec.person;
     if (isText(p.id) && p.id) {
       store.upsertPerson({
         id: p.id,
@@ -1340,7 +1436,7 @@ function importRecordIntoStore(store, rec) {
       data: d,
     });
   } else if (rec.t === 'note' && named(rec.note)) {
-    const n = /** @type {Raw<Note>} */ (rec.note);
+    /** @type {Raw<Note>} */ const n = rec.note;
     const nid = textOr(n.id);
     const on = textOr(n.on);
     if (!nid || !on) {
@@ -1373,7 +1469,7 @@ function importRecordIntoStore(store, rec) {
       });
     }
   } else if (rec.t === 'note.patch' && id && named(rec.patch)) {
-    const p = /** @type {Raw<Note>} */ (rec.patch);
+    /** @type {Raw<Note>} */ const p = rec.patch;
     if (isText(p.deleted_at) && p.deleted_at) {
       store.deleteMessage(id, p.deleted_at);
     } else {
@@ -1401,7 +1497,7 @@ function importRecordIntoStore(store, rec) {
       }
     }
   } else if (rec.t === 'proposal' && named(rec.proposal)) {
-    const p = /** @type {Raw<Proposal>} */ (rec.proposal);
+    /** @type {Raw<Proposal>} */ const p = rec.proposal;
     const pid = textOr(p.id);
     const on = textOr(p.on);
     if (pid && on && !store.getProposal(pid)) {
@@ -1463,7 +1559,7 @@ export function createMemoryStore(opts = {}) {
   /** @type {Map<string, Message>} */ const messages = new Map();
   /** @type {Map<string, Proposal>} */ const proposals = new Map();
   /** @type {Map<string, PeerOpKept>} */ const peerOps = new Map();
-  /** @type {(StoreEvent & { seq: number })[]} */ const events = [];
+  /** (their data is looked at when it is read, as it is in a file) @type {(EventFacts & { seq: number, type: string, data: unknown })[]} */ const events = [];
   let seq = 0;
   let importedFlag = false;
 
@@ -1711,8 +1807,8 @@ export function createMemoryStore(opts = {}) {
         if (e.type !== 'message' && e.type !== 'message.edit' && e.type !== 'note') {
           continue;
         }
-        const said = 'message' in e.data ? e.data.message : 'note' in e.data ? e.data.note : null;
-        if (said && said.id === id) {
+        const said = !named(e.data) ? null : 'message' in e.data ? e.data['message'] : e.data['note'];
+        if (named(said) && said['id'] === id) {
           e.data = { action: 'delete', id, deleted_at: deletedAt };
         }
       }
@@ -1797,7 +1893,7 @@ export function createMemoryStore(opts = {}) {
 
     appendEvent(ev) {
       const s = ++seq;
-      events.push(/** @type {StoreEvent & { seq: number }} */ ({ ...ev, seq: s }));
+      events.push({ ...ev, seq: s });
       if (events.length > MAX_MEM_EVENTS) {
         events.splice(0, events.length - MAX_MEM_EVENTS);
       }
@@ -1824,7 +1920,7 @@ export function createMemoryStore(opts = {}) {
           continue;
         }
         if (e.who === who && e.place_id === placeId && e.verb === verb && e.at >= minAt) {
-          return { seq: e.seq, doing: { ...e.data } };
+          return { seq: e.seq, doing: isDoing(e.data) ? { ...e.data } : null };
         }
       }
       return null;
@@ -1838,7 +1934,7 @@ export function createMemoryStore(opts = {}) {
       const out = [];
       for (let i = events.length - 1; i >= 0; --i) {
         const e = events[i];
-        if (e?.type === 'doing' && e.at >= cutoff) {
+        if (e?.type === 'doing' && e.at >= cutoff && isDoing(e.data)) {
           out.push(e.data);
         }
       }

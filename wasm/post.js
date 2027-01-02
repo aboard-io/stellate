@@ -17,15 +17,20 @@ S88Engine.of = (program, o) => program instanceof WebAssembly.Module
 //                                    hand): its read. Each file: { json, buf or blob, at?, bytes? }, a card's name too
 S88Engine.pieces = m => {
   const NETS = /^(singer-[a-z-]+|vox-ml)$/;
+  /** the bytes of a file, whole in hand or in a blob @param {EngineFile} r @returns {{ size: number, bytes(at: number, n: number): Uint8Array }} */
+  const open = r => {
+    if (r.buf) { const all = new Uint8Array(r.buf); return { size: all.length, bytes: (at, n) => all.subarray(at, at + n) }; }
+    const { blob } = r; return { size: blob.size, bytes: (at, n) => new Uint8Array(new FileReaderSync().readAsArrayBuffer(blob.slice(at, at + n))) };
+  };
+  /** @param {EngineFile} r @param {boolean} [wav] @returns {EngineSource} */
   const source = (r, wav) => {
-    const all = r.buf && new Uint8Array(r.buf), size = all ? all.length : r.blob.size;
-    const bytes = (at, n) => all ? all.subarray(at, at + n) : new Uint8Array(new FileReaderSync().readAsArrayBuffer(r.blob.slice(at, at + n)));
-    const d = r.at != null ? r : wav ? S88Engine.wavData(bytes(0, 4096)) || { at: size, bytes: 0 } : { at: 0, bytes: size };
+    const { size, bytes } = open(r);
+    const d = r.at != null ? { at: r.at, bytes: r.bytes } : wav ? S88Engine.wavData(bytes(0, 4096)) || { at: size, bytes: 0 } : { at: 0, bytes: size };
     return { bytes: Math.min(d.bytes, size - d.at), read: (at, n) => bytes(d.at + at, n) };
   };
   // Node's render calls are synchronous. Resolve a cold card beside the
   // engine, or in the project asset tree for a private build.
-  const local = file => {
+  const local = (/** @type {string} */ file) => {
     if (typeof require !== 'function' || !/^cards\/[a-z0-9-]+\.bin$/.test(file)) return null;
     const fs = require('node:fs'), path = require('node:path');
     for (const dir of [__dirname, path.resolve('ui')]) {
@@ -35,20 +40,20 @@ S88Engine.pieces = m => {
     return null;
   };
   // A worker can also be used outside the page's export flow.
-  const fetched = file => {
+  const fetched = (/** @type {string} */ file) => {
     if (typeof XMLHttpRequest === 'undefined' || typeof document !== 'undefined' || !file.startsWith('cards/')) return null;
     try { const x = new XMLHttpRequest(); x.open('GET', file, false); x.responseType = 'arraybuffer'; x.send(); return x.status === 200 ? source({ buf: x.response }) : null; } catch (e) { return null; }
   };
-  const text = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n) || (m._s88_heap_ask(n) && m._malloc(n)); if (!p) throw new Error('no memory'); m.stringToUTF8(s, p, n); return p; };
-  const P = {
+  const text = (/** @type {string} */ s) => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n) || (m._s88_heap_ask?.(n) && m._malloc(n)); if (!p) throw new Error('no memory'); m.stringToUTF8(s, p, n); return p; };
+  /** @type {EnginePieces} */ const P = {
     list(kind, json, bytes, name) {
-      const j = text(json), n = kind === 'card' ? text(name) : 0;
+      const j = text(json), n = kind === 'card' ? text(String(name)) : 0;
       const ok = n ? m._s88_load_card(n, j, 0, bytes) : (kind === 'library' ? m._s88_load_library : m._s88_load_tables)(j, 0, bytes);
       m._free(j); if (n) m._free(n);
       return !!ok;
     },
     need(includePending = false) { const s = m.UTF8ToString(m._s88_need(+includePending)); return s ? JSON.parse(s) : []; },
-    put(id, bytes) { const p = m._s88_piece(id, bytes ? bytes.length : 0); if (p) m.HEAPU8.set(bytes, p); return !!p; },
+    put(id, bytes) { const p = m._s88_piece(id, bytes ? bytes.length : 0); if (p && bytes) m.HEAPU8.set(bytes, p); return !!p; },
     done: () => !!m._s88_pieces_done(),
     lacked: () => !!m._s88_lacked(),
     feed(read) {
@@ -60,10 +65,11 @@ S88Engine.pieces = m => {
     },
     run(read, give) { const r = give(), again = P.lacked(); P.feed(read); return again ? give() : r; },
     open({ lib, tables, cards = [] }) {
-      const files = {}, listed = !!(lib || tables);
+      /** @type {Record<string, EngineSource | null>} */ const files = {};
+      const listed = !!(lib || tables);
       if (!listed) P.list('tables', '{}', 0);
-      if (lib) { files.samples = source(lib, true); P.list('library', lib.json, files.samples.bytes); }
-      if (tables) { files.tables = source(tables, true); P.list('tables', tables.json, files.tables.bytes); }
+      if (lib) { const f = files['samples'] = source(lib, true); P.list('library', lib.json, f.bytes); }
+      if (tables) { const f = files['tables'] = source(tables, true); P.list('tables', tables.json, f.bytes); }
       for (const c of cards) {
         const f = source(c, false);
         if (listed && NETS.test(c.name)) files['cards/' + c.name + '.bin'] = f; // (megabytes, and most songs have no use for them)
@@ -81,7 +87,7 @@ S88Engine.pieces = m => {
           files[file] = (!selected && local(file)) || fetched(file);
           if (!files[file] && /^cards\/vox-ml\.bin$/.test(file)) throw Error('Missing sound card ' + file);
         }
-        return files[file] && files[file].read(at, n || files[file].bytes);
+        const f = files[file]; return f ? f.read(at, n || f.bytes) : null;
       };
     },
   };
