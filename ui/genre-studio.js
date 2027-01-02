@@ -339,7 +339,10 @@ const ink=group=>'hsl('+Math.round(166+group*137.5)%360+' 56% 36%)';
 function genreMap(net,pulls,item,visit,send,state,refresh){
   const {points,links}=net,byName=new Map(points.map(p=>[p.name,p]));
   const origin=item.meta.origin||'';
-  const saved=/** @type {Record<string,number>} */ (item.fields[0]?.value||{});
+  const given=item.fields[0]?.value;
+  /** @type {Record<string,number>} */
+  const saved={};
+  if(given&&typeof given==='object')for(const [name,n] of Object.entries(given))if(typeof n==='number')saved[name]=n;
   if(state.origin!==origin){state.origin=origin;state.goal='';}
   const goal=state.goal||Object.keys(saved)[0]||origin;
   const route=goal!==origin&&byName.has(origin)?net.route(origin,goal,state.lens):[];
@@ -504,8 +507,10 @@ function tendencies(items,send,state){
     /** @param {KeyboardEvent} e */
     function key(e){
       const step=e.shiftKey?10:1;
-      const n=/** @type {Record<string,number>} */ ({ArrowUp:at+step,ArrowRight:at+step,ArrowDown:at-step,ArrowLeft:at-step,
-        PageUp:at+10,PageDown:at-10,Home:0,End:100,Delete:0})[e.key];
+      /** @type {Record<string,number>} */
+      const moves={ArrowUp:at+step,ArrowRight:at+step,ArrowDown:at-step,ArrowLeft:at-step,
+        PageUp:at+10,PageDown:at-10,Home:0,End:100,Delete:0};
+      const n=moves[e.key];
       if(n===undefined)return;
       e.preventDefault();e.stopPropagation();return commit(Math.min(100,Math.max(0,n)));
     }

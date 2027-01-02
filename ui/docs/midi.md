@@ -16,7 +16,7 @@ To play a track by hand, open **Clip** and press **Keys**. Click a key, or use t
 
 To play the chosen track:
 
-1. Select a melody track. On a phone, open **Tracks** first.
+1. Select a melody track. On a phone, open **Arrange** first.
 2. Open **Clip**.
 3. Press **Keys**.
    The keys show letters. A is C, S is D, and W is the black key between them.

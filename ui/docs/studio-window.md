@@ -4,7 +4,7 @@
 
 In **Arrange**, the bar runs across the top. The browser stands beside the tracks. A row of tabs under the bar has the song and everything in it.
 
-The instrument tab shows the instrument name, or the track name for drums and audio. On a phone it says **Sound**. The first tab goes back to the song. On a phone it says **Tracks**, and **Browser** opens the Library.
+The instrument tab shows the instrument name, or the track name for drums and audio. On a phone it says **Sound**. The first tab, **Arrange**, goes back to the song. On a phone, **Browser** opens the Library.
 
 The view selector at the right of the bar switches among **Arrange**, **Notation**, **Room**, **Canvas**, and **Map**. Choose **Arrange** to return to the tracks.
 
@@ -83,7 +83,7 @@ To work in the editor:
 2. Open the instrument tab, or double-click the name. On a phone, tap the name.
 3. To go to another track, click the track's name beside the tabs and choose one.
    The editor shows the same tab for that track.
-4. Press Escape, or choose **Arrange**. On a phone, tap **Tracks**.
+4. Press Escape, or choose **Arrange**.
    The song is back as you left it.
 
 When a tab holds more than fits, the page scrolls down.

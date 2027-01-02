@@ -20,7 +20,8 @@ async function mount(container,host,back){
   await C.exec('playground.open',{mixer:true});
   if(generation!==token||!A.playground)return;
   const live=A.playground,map=live.map;
-  const canvas=h('canvas',{'aria-hidden':'true'}),trace=h('canvas',{'aria-hidden':'true'});
+  const canvas=document.createElement('canvas'),trace=document.createElement('canvas');
+  for(const c of [canvas,trace])c.setAttribute('aria-hidden','true');
   const field=h('div',{class:'pg-field'},canvas);
   const status=h('output',{class:'pg-status',role:'status'});
   const info=h('div',{class:'pg-info'},msg('pg-how'));
@@ -141,7 +142,7 @@ async function mount(container,host,back){
     const idleKey=[now,w,h,trace.clientWidth,trace.clientHeight,W.devicePixelRatio].join('/');
     if(!playing&&idle===idleKey)return;
     idle=playing?'':idleKey;
-    const ctx=paint(/** @type {HTMLCanvasElement} */ (canvas));
+    const ctx=paint(canvas);
     ctx.translate(w/2,h/2);
     for(const r of [.25,.5,.75,1]){
       ctx.beginPath();ctx.ellipse(0,0,rx*r,ry*r,0,0,2*Math.PI);
@@ -200,7 +201,7 @@ async function mount(container,host,back){
     }
     const key=[frames.length,length,trace.clientWidth,trace.clientHeight,recording?time:0,listening?time:0].join('/');
     if(oldTrace===key)return;oldTrace=key;
-    const pen=paint(/** @type {HTMLCanvasElement} */ (trace)),tw=trace.clientWidth,th=trace.clientHeight;
+    const pen=paint(trace),tw=trace.clientWidth,th=trace.clientHeight;
     const end=Math.max(64,Math.ceil(length/64)*64);
     frames.forEach((f,k)=>{
       const x=f.step*tw/end,width=((frames[k+1]?.step??length)-f.step)*tw/end;

@@ -60,7 +60,8 @@ function conductor(){
         (role==='melody'&&tr.role==='LEAD'?12:0)+(!singer&&vocal?-15:0);
       return {tr,i,rank,vocal};
     }).filter(({tr})=>(tr.mode===3)===drum).sort((a,b)=>b.rank-a.rank);
-    if(copy&&ranked.length>1)ranked.push(/** @type {typeof ranked[number]} */ (ranked.shift()));
+    const first=copy&&ranked.length>1?ranked.shift():undefined;
+    if(first)ranked.push(first);
     let pick=ranked[0];
     /** @type {BandNote[][]} */
     let rows=[];
@@ -489,7 +490,8 @@ function create(clock=()=>M.heardSteps?.()??M.transport?.posSteps??0){
   }
   /** @returns {StudioMapPlacement[]} */
   function project(){
-    const out=/** @type {StudioMapPlacement[]} */ ([]);
+    /** @type {StudioMapPlacement[]} */
+    const out=[];
     const seats=view(),ctx=band.context(seats);
     /** @param {string} id @param {number} i @param {string} text */
     const command=(id,i,text)=>out.push({key:i<0?id:id+'-'+i,command:'playground.'+id,bind:i<0?{}:{i},group:'playground',label:text});

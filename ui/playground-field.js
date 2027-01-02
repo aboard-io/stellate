@@ -37,15 +37,18 @@ async function mount(box,host,back){
   const buttons=new Map();
   const title=h('strong',{},msg('pg-map'));
   const transport=h('header',{},back&&P.action(msg('pg-back'),{onclick:()=>{stop();back();}},{symbol:'left'}),title);
-  const search=/** @type {HTMLInputElement} */(h('input',{type:'search',placeholder:msg('pg-search'),'aria-label':msg('pg-search')}));
+  const search=document.createElement('input');
+  search.type='search';search.placeholder=msg('pg-search');search.setAttribute('aria-label',msg('pg-search'));
   const results=h('div',{class:'pf-results'}),lenses=h('div',{class:'pf-lenses'});
   const picker=h('div',{class:'pf-picker'},search,results);
-  const canvas=/** @type {HTMLCanvasElement} */(h('canvas',{'aria-label':msg('pg-intro')}));
+  const canvas=document.createElement('canvas');
+  canvas.setAttribute('aria-label',msg('pg-intro'));
   const hint=h('output',{class:'pf-hint',role:'status'},msg('pg-intro'));
   const rack=h('div',{class:'pf-roles'}),tools=h('div',{class:'pf-tools'});
   const readout=h('div',{class:'pf-readout'}),scale=h('div',{class:'pf-scale'});
   const fromName=h('span'),toName=h('span');
-  const slider=/** @type {HTMLInputElement} */(h('input',{type:'range',min:'0',max:'100',step:'1','aria-label':msg('pg-share')}));
+  const slider=document.createElement('input');
+  Object.assign(slider,{type:'range',min:'0',max:'100',step:'1'}).setAttribute('aria-label',msg('pg-share'));
   const half=P.action('50/50',{onclick:()=>{const p=pairFor();if(p)void send(active,{...p,amount:50});},'aria-label':msg('pg-even')},{compact:true});
   const strip=h('div',{class:'pf-blend'},fromName,slider,toName,half);
   const surface=h('div',{class:'pf-surface'},canvas,scale,hint,strip);
@@ -137,7 +140,9 @@ async function mount(box,host,back){
     cx=clamp(cx+x*(1/zoom-1/next),0,1);cy=clamp(cy+y*(1/zoom-1/next),0,1);
     zoom=next;if(zoom===1)home();dirty=true;
   }
-  for(const [sym,fn] of /** @type {[string,()=>void][]} */ ([['−',()=>magnify(.67)],['1×',home],['+',()=>magnify(1.5)]])){
+  /** @type {[string,()=>void][]} */
+  const sizes=[['−',()=>magnify(.67)],['1×',home],['+',()=>magnify(1.5)]];
+  for(const [sym,fn] of sizes){
     scale.append(P.action(sym,{onclick:fn},{compact:true}));
   }
   function searchResults(){
@@ -154,7 +159,7 @@ async function mount(box,host,back){
     if(e.key==='Enter'){e.preventDefault();results.querySelector('button')?.click();}
   });
   search.addEventListener('focus',searchResults);
-  root.addEventListener('pointerdown',e=>{if(!picker.contains(/** @type {Node} */(e.target)))results.replaceChildren();});
+  root.addEventListener('pointerdown',e=>{if(!(e.target instanceof Node&&picker.contains(e.target)))results.replaceChildren();});
   function refresh(){
     const state=live.status(),items=live.map.read();
     if(active>=live.view().length)active=0;
@@ -181,15 +186,19 @@ async function mount(box,host,back){
       blend.disabled=!item(active<0?'blend':'blend-'+active)?.enabled;tools.append(blend);
     }
     if(current&&!state.review){
-      for(const [id,on] of /** @type {[string,boolean][]} */ ([['pin',current.pin],['join',current.linked],['mute',current.mute],[current.copy?'remove':'clone',false]])){
+      /** @type {[string,boolean][]} */
+      const ways=[['pin',current.pin],['join',current.linked],['mute',current.mute],[current.copy?'remove':'clone',false]];
+      for(const [id,on] of ways){
         const key=id+'-'+active,b=button((on?'un':'')+id,()=>run(key),on);
         b.disabled=!item(key)?.enabled;tools.append(b);
       }
       tools.append(button(drawing?'last':'path',()=>{drawing=!drawing;pairing=lasso=false;refresh();},drawing));
     }
     if(!state.review)tools.append(button('lasso',()=>{lasso=!lasso;pairing=drawing=false;refresh();},lasso));
-    const meta=/** @type {StudioJson} */ (item(active<0?'everyone':'place-'+active)?.meta||{});
-    readout.textContent=[meta.instrument,meta.tuning||meta.scale,msg('pg-pulse',{bpm:Number(meta.bpm)})].filter(Boolean).join('  ·  ');
+    const told=item(active<0?'everyone':'place-'+active)?.meta;
+    /** @param {string} name @returns {string} */
+    const of=name=>{const x=told&&typeof told==='object'?Reflect.get(told,name):'';return typeof x==='string'||typeof x==='number'?String(x):'';};
+    readout.textContent=[of('instrument'),of('tuning')||of('scale'),msg('pg-pulse',{bpm:Number(of('bpm'))})].filter(Boolean).join('  ·  ');
     const p=pairFor();
     strip.hidden=!p||!!state.message||!!current?.pin||pairing||drawing||lasso;
     hint.hidden=!strip.hidden;
@@ -257,7 +266,8 @@ async function mount(box,host,back){
     const a=pair&&points.get(pair.from),z=pair&&points.get(pair.to);
     let along=!!pair;
     const route=drawing&&from==null&&active>=0;
-    const trace=/** @type {FieldPoint[]} */ ([]);
+    /** @type {FieldPoint[]} */
+    const trace=[];
     b.setPointerCapture(e.pointerId);
     /** @param {PointerEvent} q */
     function slide(q){

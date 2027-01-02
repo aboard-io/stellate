@@ -14,7 +14,7 @@ For what a browser needs, see [Setting up](setting-up.md). Connect before you in
 
 ![STELLATE on a phone: 1 the menu of the song, 2 plays the song, 3 the position, 4 the song or the map, 5 the tabs, 6 the lanes, 7 the parts of the song, 8 a track](img/phone-window.png)
 
-The bar takes one line and stays at the top. Under it are six tabs. They are **Tracks**, **Clip**, **Sound**, **FX**, **Mix** and **Browser**. Each fills the screen. A studio or a room opens over them, with a cross at its top right.
+The bar takes one line and stays at the top. Under it are six tabs. They are **Arrange**, **Clip**, **Sound**, **FX**, **Mix** and **Browser**. Each fills the screen. A studio or a room opens over them, with a cross at its top right.
 
 ![The devices of a track on a phone: 1 the tab, 2 the instrument, 3 adds an effect](img/phone-editor.png)
 
@@ -43,7 +43,7 @@ To work on a track:
 
 1. Tap the track name to open **Sound**. Hold the name instead to open the track menu.
 2. Swipe up to see more of the instrument. Tap **FX** for effects.
-3. Tap **Tracks**.
+3. Tap **Arrange**.
    The song is back.
 
 To write notes:

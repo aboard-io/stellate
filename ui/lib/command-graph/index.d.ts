@@ -735,6 +735,7 @@ export interface Goal {
   readonly words?: readonly string[];
   done?(slices: Readonly<Record<string, JsonObject>>): boolean;
 }
+/** How far `goalPaths` looks, as whom, and what a call costs. */
 export interface GoalPathsOptions {
   readonly most?: number;
   readonly maxStates?: number;
@@ -757,11 +758,13 @@ export function goalPaths(source: HelpSource, goal: Goal | ((slices: Readonly<Re
 export function matchGoals<G extends Goal = Goal>(goals: readonly G[], query: string, options?: { most?: number; synonyms?: Record<string, string> }): { goal: G; score: number }[];
 
 // ---- Structural Map health metrics
+/** A place that is measured. */
 export interface MeasureVertex {
   readonly id: string;
   readonly entry?: boolean;
   readonly goal?: boolean;
 }
+/** A way from one place to another, and who may take it. */
 export interface MeasureEdge {
   readonly id: string;
   readonly from: string;
@@ -771,12 +774,14 @@ export interface MeasureEdge {
   readonly auto?: boolean;
   readonly actor?: boolean;
 }
+/** The places and ways that are measured. */
 export interface MeasureGraph {
   readonly vertices: readonly (string | MeasureVertex)[];
   readonly edges: readonly MeasureEdge[];
   readonly entries?: readonly string[];
   readonly goals?: readonly string[];
 }
+/** The size and shape of a Map, and the places in it that cannot be reached or finished. */
 export interface MapMetrics {
   readonly vertices: number;
   readonly edges: number;
@@ -797,15 +802,18 @@ export function components(graph: MeasureGraph | Graph): string[][];
 export function measure(graph: MeasureGraph | Graph): MapMetrics;
 
 // ---- Temporal / trace invariants
+/** One step of a trace: where it went, and by what. */
 export interface TraceStep {
   readonly to: string;
   readonly by?: string;
 }
+/** A rule about the order of steps. */
 export type TraceRule =
   | { readonly id?: string; readonly kind: 'before'; readonly step: string; readonly by: string }
   | { readonly id?: string; readonly kind: 'never'; readonly step: string; readonly forbidden: string }
   | { readonly id?: string; readonly kind: 'within'; readonly step: string; readonly targets: readonly string[]; readonly within: number }
   | { readonly id?: string; readonly kind: 'eventually'; readonly step: string; readonly targets: readonly string[] };
+/** Whether a rule held, and the steps that show it. */
 export interface TraceResult {
   readonly status: 'violation' | 'observed' | 'pending' | 'untested';
   readonly index: number;
@@ -817,6 +825,7 @@ export function checkTrace(rule: TraceRule, trace: readonly TraceStep[], ended?:
 export function auditTrace(rules: readonly TraceRule[], trace: readonly TraceStep[], ended?: boolean): (TraceResult & { id?: string })[];
 
 // ---- Prerequisite-chaining coverage sweep
+/** What a sweep tries, how far it goes, and as whom. */
 export interface SweepOptions {
   readonly words?: Record<string, readonly (string | number)[]>;
   only?(command: string): boolean;
@@ -826,6 +835,7 @@ export interface SweepOptions {
   /** Further engine options, such as `world` or `derive`, when `target` is a list of parts. */
   readonly engine?: Partial<Omit<EngineOptions, 'parts' | 'check' | 'fault'>>;
 }
+/** A command that fails when it is tried, and the calls that lead to it. */
 export interface SweepDefect {
   readonly command: string;
   /** `crash`: it throws, or breaks what the engine proves of each command (found only when `target` is a list of parts, since a live
@@ -835,6 +845,7 @@ export interface SweepDefect {
   readonly why: string;
   readonly way: readonly Call[];
 }
+/** What a sweep reached, what it did not, and what was wrong. */
 export interface SweepReport {
   readonly total: number;
   readonly reached: readonly string[];
@@ -896,6 +907,7 @@ export interface Outline {
 }
 export function outline(graph: Graph, o?: { goals?: readonly Goal[]; node?: (state: Readonly<Record<string, JsonObject>>) => string }): Outline;
 interface DriftSide { commands: string[]; nodes: string[]; moves: string[] }
+/** What differs between two outlines: what came, what went, and how far each goal is now. */
 export interface Drift {
   same: boolean;
   added: DriftSide; removed: DriftSide;
@@ -907,6 +919,7 @@ export interface Drift {
 export function drift(before: Outline, after: Outline): Drift;
 
 // ---- Checkup: every check that the parts alone can answer, and what to check next
+/** What `checkup` is told of the app besides its parts. */
 export interface CheckupOptions<P extends readonly Part[] = readonly Part[]> extends WalkOptions<P> {
   /** What people come to do. Each needs `done` to be checked. */
   goals?: readonly Goal[];
@@ -919,6 +932,7 @@ export interface CheckupOptions<P extends readonly Part[] = readonly Part[]> ext
 }
 /** `bug`: wrong whatever the app is for. `look`: a person must judge. `way` is the shortest known way there. */
 export interface Finding { level: 'bug' | 'look'; check: string; what: string; way?: string[] }
+/** What `checkup` found, and what to check next. */
 export interface Checkup {
   /** `true` when no finding is a `bug`. */
   ok: boolean;

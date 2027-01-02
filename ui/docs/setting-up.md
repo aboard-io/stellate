@@ -49,7 +49,7 @@ Check the system output. For more help, see [Troubleshooting](troubleshooting.md
 
 ## Play and change a note
 
-Choose **Compose**, then **Start from scratch**. In **Arrange**, select the Keys track. On a phone, tap **Tracks** first. Open **Clip** and turn on **Keys**. Tap the piano or press A, S and D on a computer. A through L play white keys. Z and X move down and up an octave. Turn **Keys** off to use letter shortcuts again.
+Choose **Compose**, then **Start from scratch**. In **Arrange**, select the Keys track. On a phone, tap **Arrange** first. Open **Clip** and turn on **Keys**. Tap the piano or press A, S and D on a computer. A through L play white keys. Z and X move down and up an octave. Turn **Keys** off to use letter shortcuts again.
 
 To write and change a note in the grid, select **Pencil** and click an empty square. Drag the note up or down to change its pitch, then click **Play** to hear it.
 

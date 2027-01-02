@@ -62,7 +62,6 @@ Table: Keys that open a place
 | --- | --- |
 | B | Shows and hides the browser. |
 | X | Opens and closes the mixer. |
-| Shift-X | Gives the mixer the whole height. |
 | A | Shows what moves the chosen track along the song. |
 
 To open the devices of a track by keyboard:
