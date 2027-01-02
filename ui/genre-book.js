@@ -9,13 +9,13 @@ const slug = name => String(name).trim().toLowerCase().replace(/[^a-z0-9 ]/g, '_
 const book = { factory: new Map(), written: {}, places: new Map(), at: '' };
 const band = () => root.S88 && root.S88.band, wholes = new Map();
 const say = () => { const B = band(); wholes.clear(); if (B && B.setWrittenGenres) B.setWrittenGenres(Object.values(book.written).map(w => w.genre)); };
-const store = () => { try { root.localStorage.setItem(KEEP, JSON.stringify(book.written)); return true; } catch (e) { return false; } };
+const store = () => !!root.S88Host.keep(KEEP, JSON.stringify(book.written));
 
 /** the factory's genres (genres.json, or the band's genreBook()), then what was written here before */
 function load(doc) {
   book.factory = new Map((doc.genres || []).map(g => [slug(g.name), g]));
   book.places = new Map((doc.genres || []).map(g => [g.name, [g.x, g.y]]));
-  try { book.written = JSON.parse(root.localStorage.getItem(KEEP) || '{}') || {}; } catch (e) { book.written = {}; }
+  try { book.written = JSON.parse(root.S88Host.kept(KEEP) || '{}') || {}; } catch (e) { book.written = {}; }
   for (const id of Object.keys(book.written)) if (!book.written[id].genre || typeof book.written[id].src !== 'string') delete book.written[id];
   say();
 }
@@ -149,14 +149,14 @@ async function repl(text, push, links, host) {
   if (first === 'hear') { host.openComposed(await host.composeGenre(name, 1 + Math.floor(Math.random() * 99999)), name, true); push('out', 'A song of ' + name + '. UNDO brings yours back'); return; }
   if (first === 'edit') { host.openGenre(id); return; }
   if (first === 'differs') { const r = await run(await source(id)), P = r.map && parentOf(r.map); if (!P) { push('out', name + ' has no parent'); return; } for (const [p, a, b] of differences(P, r.whole)) push('out', spoken(p) + ': ' + (b === undefined ? 'none' : G.say(b)) + (a === undefined ? '' : '   (' + r.map.from + ': ' + G.say(a) + ')')); return; }
-  if (first === 'new') { const n = (rest || fresh('MY ' + name)).replace(/"/g, '').toUpperCase(); const k = await save('', start(n, name)); if (k.error) push('err', k.error); else show(k.id); return; }
-  if (first === 'back') { if (!written(id)) { push('out', name + ' is as it came'); return; } drop(id); if (!record(id)) { book.at = ''; push('out', name + ' is gone'); } else show(id); return; }
+  if (first === 'new') { const n = (rest || fresh('MY ' + name)).replace(/"/g, '').toUpperCase(); const k = await root.S88C.run('genre.keep', { text: start(n, name) }); if (!k.ok) push('err', k.why); else show(k.gave.id); return; }
+  if (first === 'back') { const k = await root.S88C.run('genre.back', { name: id }); if (!k.ok) { push('out', k.why); return; } if (!record(id)) { book.at = ''; push('out', name + ' is gone'); } else show(id); return; }
   const field = G.FIELD(first), group = G.GROUPS.includes(first);
   if (!field && !group) { const k = idOf(said.replace(/"/g, '')); if (k) return show(k); push('err', 'No genre or field called ' + said + G.near(first, [...Object.keys(VERBS), ...G.FIELDS.map(f => f.path)])); return; }
   if (!rest) { const v = G.get(of(name), first); push('out', spoken(first) + ': ' + (v === undefined ? 'none' : G.say(v)) + (field ? '   ' + field.about : '')); return; }
   const session = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 }, v = await root.S88Spl.run('let v = ' + rest, { song: () => ({}), has: () => false, check: () => [], exec: () => false, whyNot: () => '', lib: () => null }, session);
   if (!v.ok) { push('err', v.error); return; }
-  const k = await save(id, G.put(await source(id), first, session.vars.get('v'))); if (k.error) push('err', k.error); else { push('out', k.name + ' ' + spoken(first) + ': ' + G.say(session.vars.get('v'))); links([['HEAR', 'genre hear'], ['EDIT', 'genre edit']], push); }
+  const k = await root.S88C.run('genre.keep', { was: id, text: G.put(await source(id), first, session.vars.get('v')) }); if (!k.ok) push('err', k.why); else { push('out', k.gave.name + ' ' + spoken(first) + ': ' + G.say(session.vars.get('v'))); links([['HEAR', 'genre hear'], ['EDIT', 'genre edit']], push); }
 }
 /** what may follow `genre ` in the REPL: [{label, insert, desc}] */
 function offerLine(typed) {

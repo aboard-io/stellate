@@ -398,9 +398,8 @@ function open(slot,run) {
     const save=button(word('save'),async()=>{
       const k=name.value.trim();
       if (!act('keep',{name:k})) return;
+      await run('videosynth.save',{slot,name:k});
       refresh();
-      const item=thing()?.video?.bank?.find(q=>q.name===k)?.item;
-      if(item) await root.S88L.saveUser('videosynth',k,item);
     });
     shelf.replaceChildren(h('h3',{},word('mine')),h('div',{class:'vs-save'},name,save),own);
     name.addEventListener('keydown',e=>{if(e.key==='Enter') save.click();});

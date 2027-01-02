@@ -452,6 +452,23 @@ C.defs('global', [
     when: (c, a) => a.name?.trim() && a.text?.trim(),
     whyNot: (c, a) => msg(a.name?.trim() ? 'macro-bad-text' : 'macro-name'),
     run: (c, a) => own.keep(a.name, a.text) || fail(msg('script-this-browser-would-not-keep-it')) },
+  { id: 'macro.open', label: msg('script-open-a-file'), tip: 'Read a script from a file you pick, or from its text: its name and its text are given back, and nothing runs',
+    icon: 'open', args: { name: 'str?', text: 'str?' }, noGen, outside: 'it asks for a file',
+    words: ['script', 'read', 'load'], examples: [{ say: 'open a script from a file', args: {} }],
+    async run(c, a) {
+      const f = a.text ? null : await Host.pickFile(['spl', 'txt']);
+      const text = f ? new TextDecoder().decode(f.bytes) : a.text;
+      return text ? { name: (f?.name || a.name || '').replace(/\.\w+$/, ''), text } : false;
+    } },
+  { id: 'macro.export', label: msg('script-save-to-a-file'), tip: 'A script as an .spl file: the text given, or one you kept, by its name',
+    icon: 'down', args: { name: 'str', text: 'str?' }, noGen, outside: 'it hands over a file',
+    words: ['script', 'download', 'share'], examples: [{ say: 'save my script turn as a file', args: { name: 'turn' } }],
+    when: (c, a) => !!a.name?.trim() && !!(a.text || own.get(a.name)),
+    whyNot: (c, a) => msg(a.name?.trim() ? 'macro-missing' : 'macro-name'),
+    run(c, a) {
+      const file = a.name.toLowerCase().replace(/[^\w]+/g, '-') + '.spl';
+      return Host.download(file, new TextEncoder().encode(String(a.text || own.get(a.name))), 'text/plain') ? file : fail(msg('macro-failed'));
+    } },
   { id: 'macro.key', label: msg('macro-key'), tip: msg('macro-key-tip'),
     icon: 'piano', args: { name: 'str', key: 'str' }, noGen,
     when: (c, a) => !keyReason(a), whyNot: (c, a) => keyReason(a),
@@ -488,9 +505,8 @@ K.WORDS.macro = async words => {
     const src = own.get(key);
     if (!src) return K.err(msg('macro-missing'));
     if (action === 'show') return K.out(src);
-    const file = key + '.spl';
-    if (!Host.download(file, new TextEncoder().encode(src), 'text/plain')) return K.err(msg('macro-failed'));
-    return K.out(file);
+    const r = await C.run('macro.export', { name: key });
+    return r.ok ? K.out(String(r.gave)) : K.err(r.why);
   }
   if (action === 'cancel') return C.exec('macro.cancel') ?
     K.out(msg('macro-cancelled')) : K.err(msg('macro-idle'));

@@ -1,4 +1,4 @@
-// STELLATE 88 core: ONE'S OWN THINGS BY NAME that no song holds: a grid of effects, the sound of a lab effect. Each is kept on this
+// STELLATE 88 core: ONE'S OWN THINGS BY NAME that no song holds: a grid of effects, the sound of a lab effect, a genre. Each is kept on this
 // computer as one list (S88Host.keep), and goes out as a script of its own. No drawing.
 //   A.shelf(name)      a list that is kept: { name, … }[]           A.shelve(name, list)   keep it; false when there is no room
 //   A.gridSpl          { KEEP, write(grid), read(text) }           a grid as a script, and back (it throws for what is not one)
@@ -120,6 +120,19 @@ C.defs('lab', [
     when: (c, a) => !notMine(a), whyNot: (c, a) => notMine(a), gen: () => null, walk: 'a sound kept with lab.save', run: (c, a) => putLab(kindOf(a.type), A.labSounds.list(kindOf(a.type)).filter(x => x.name !== a.name), 'Deleted ' + a.name) },
   { id: 'lab.export', outside: 'it hands over a file', args: { ...PLACE, text: 'str?' }, writes: [], words: ['share', 'download', 'file'], label: 'LAB SOUND AS A FILE', icon: 'down', tip: 'The sound of a lab effect as an .spl file, which lab.load reads', examples: [{ say: 'save this lab sound as a file', args: {} }], when: (c, a) => !noSound(c, a), whyNot: noSound, needs: () => ['lab.put', { type: 'FILTERLAB' }], gen: firstLab,
     run: (c, a) => { const s = soundOf(c, a); return !!s && Host.download(s.type.toLowerCase() + '.spl', new TextEncoder().encode(s.text), 'text/plain'); } },
+]);
+// ======================================================================= a genre written as a script (ui/genre-book.js has the book)
+const book = async () => { const B = await A.genreBook(); if (!B) throw Error('The genres are not here'); return B; };
+C.defs('genre', [
+  { id: 'genre.keep', outside: KEPT, args: { text: 'str', was: 'str?' }, writes: [], words: ['genre', 'save', 'write', 'script'], label: 'KEEP THE GENRE', icon: 'save', tip: 'Keep a genre written as a script: a new one, or a changed one in place of was. The band plays it from then on',
+    examples: [{ say: 'a house of my own, slower', args: { text: 'let genre = {name: "MY HOUSE", from: "HOUSE", tempo: [110, 114]}' } }], noGen: 'the genres are not loaded before they are wanted (tested in commands/kept.js)',
+    when: (c, a) => !!tidy(a.text), whyNot: 'Give the genre\'s script', next: () => [{ command: 'word.genre', args: { text: 'hear' }, why: 'Hear a song of it' }],
+    run: async (c, a) => {
+      const B = await book(), r = await B.save(a.was ? B.idOf(a.was) : '', a.text); if (r.error) throw Error(r.error);
+      if (!r.kept) Host.say(B.told(r)); return r; } },
+  { id: 'genre.back', outside: KEPT, args: { name: 'str' }, writes: [], words: ['genre', 'forget', 'delete', 'original'], label: 'THE GENRE AS IT CAME', icon: 'undo', tip: 'Forget what you wrote in a genre: one of ours is as it came, one of yours is gone', examples: [{ say: 'put House back as it was', args: { name: 'House' } }],
+    noGen: 'the genres are not loaded before they are wanted (tested in commands/kept.js)', when: (c, a) => !!tidy(a.name), whyNot: 'Say which genre',
+    run: async (c, a) => { const B = await book(); if (!B.drop(B.idOf(a.name))) throw Error(a.name + ' is as it came'); return true; } },
 ]);
 /** why a sound cannot go on the effect there @param {CommandCtx} c @param {CommandArgs} a */
 function loadNo(c, a) {

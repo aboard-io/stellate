@@ -5191,7 +5191,8 @@
       "track"
     ],
     "drone.save": [
-      "value"
+      "value",
+      "track"
     ],
     "drone.set": [
       "control",
@@ -5785,6 +5786,13 @@
     ],
     "game.make": [
       "text"
+    ],
+    "genre.back": [
+      "name"
+    ],
+    "genre.keep": [
+      "text",
+      "was"
     ],
     "glitches.copy": [],
     "go.all": [],
@@ -6825,9 +6833,17 @@
       "name",
       "text"
     ],
+    "macro.export": [
+      "name",
+      "text"
+    ],
     "macro.key": [
       "name",
       "key"
+    ],
+    "macro.open": [
+      "name",
+      "text"
     ],
     "macro.remove": [
       "name"
@@ -11325,6 +11341,10 @@
       "slot",
       "name",
       "item"
+    ],
+    "videosynth.save": [
+      "slot",
+      "name"
     ],
     "videosynth.set": [
       "slot",

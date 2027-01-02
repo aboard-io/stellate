@@ -54,7 +54,7 @@ const HOMES = {
   Mix: 'mix', 'Mix > Stage': 'stage', 'Mix > Whole song': 'reference', 'Mix > Bus': 'bus', 'Mix > Console': 'console',
   Room: 'room', 'Room > Players': 'stand', 'Room > Scope': 'scope', 'Room > Lights': 'optics', 'Room > Sequencer': 'seq', 'Room > Tape': 'room.tape', 'Room > Air': 'room.air',
   Video: 'video', 'Video > Film': 'film', 'Video > Motion': 'motion', 'Video > Paint': 'paint', 'Video > Synth': 'videosynth', 'Video > Glitch': 'optics.cable optics.power optics.flashes optics.set optics.preset optics.move',
-  'Studios > Genre': 'design.genre', 'Studios > Genre > Band': 'band', 'Studios > Genre > Ideas': 'intel', 'Studios > Playground': 'playground', 'Studios > Design': 'design',
+  'Studios > Genre': 'design.genre', 'Studios > Genre > Band > Written': 'genre', 'Studios > Genre > Band': 'band', 'Studios > Genre > Ideas': 'intel', 'Studios > Playground': 'playground', 'Studios > Design': 'design',
   'Studios > Loss': 'loss', 'Studios > Tape loop': 'tape', 'Studios > Studio': 'studio', 'Studios > Acoustics': 'acoustics', 'Studios > Production': 'prod', 'Studios > Play': 'play', 'Studios > Decks': 'dj',
   'Studios > Learn > Lesson': 'lesson', 'Studios > Learn > Course': 'course', 'Studios > Learn > Rhythm': 'beat', 'Studios > Learn > World music': 'theory scale',
   'Studios > Learn > Hearing': 'hear', 'Studios > Learn > Pitch': 'tune', 'Studios > Learn > Melody': 'line', 'Studios > Learn > Harmony': 'changes', 'Studios > Learn > Voices': 'voices', 'Studios > Learn > Sound color': 'colour',

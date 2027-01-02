@@ -245,13 +245,13 @@ Kept in the browser, by name, and mostly lost to scripts and to the other apps.
 | Effect grid: throw one away | [`daw-effects.js:404`](../ui/daw-effects.js#L404) | map | `grid.forget`, in the grid's menu |
 | Lab effect: save, rename, delete a sound | [`kit/fx-labs.js:2437`](../ui/kit/fx-labs.js#L2437) | map | `lab.save`, `lab.rename`, `lab.forget`, `lab.load` |
 | Lab effect: save as a file | [`kit/fx-labs.js:2450`](../ui/kit/fx-labs.js#L2450) | map | `lab.export` |
-| Video synth: keep a picture | [`video-synth/panel.js:403`](../ui/video-synth/panel.js#L403) | todo | needs one: in the `film` family |
-| A rack or studio: keep as my own, in its room | [`room-face.js:113`](../ui/room-face.js#L113) | todo | goes round `instrument.saveAs` |
-| Drone on a track: save this sound | [`drone-lab.js:743`](../ui/drone-lab.js#L743) | todo | goes round `drone.save`, `instrument.saveAs` |
-| Console: `genre new`, a field, `genre back` | [`genre-book.js:54`](../ui/genre-book.js#L54) | todo | goes round `design.genre.save`, `design.genre.remove`. They may use another store: not compared |
+| Video synth: keep a picture | [`video-synth/panel.js:401`](../ui/video-synth/panel.js#L401) | map | `videosynth.keep` in the song, and `videosynth.save` for every song |
+| A rack or studio: keep as my own, in its room | [`room-face.js:113`](../ui/room-face.js#L113) | map | `instrument.saveAs` |
+| Drone on a track: save this sound | [`drone-lab.js:743`](../ui/drone-lab.js#L743) | map | `drone.save`, with the track |
+| Console: `genre new`, a field, `genre back` | [`genre-book.js:152`](../ui/genre-book.js#L152) | map | `genre.keep`, `genre.back`. A store of its own, of scripts; that of `design.genre.save` has genres as data |
 | First song and house tune: the draft | [`room-first.js:65`](../ui/room-first.js#L65) | out | it keeps itself (decision 2) |
 | Lessons: your answers and drafts | [`learn-engine.js:908`](../ui/learn-engine.js#L908) | out | decision 2 |
-| Script: the draft, and a file of it | [`room-script.js:499`](../ui/room-script.js#L499) | todo | needs one: a file of a script. `macro.edit` keeps one by name |
+| Script: the draft, and a file of it | [`room-script.js:494`](../ui/room-script.js#L494) | map | `macro.export`, `macro.open`. The draft keeps itself (decision 2) |
 
 ## 10. Going out: export
 

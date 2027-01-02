@@ -473,7 +473,7 @@ root.S88Rooms.made.script = async (el, g, id) => {
     chord:'index.html#manual.chords',tune:'index.html#manual.notes'};
   const about = () => (result || (made && made.length) || !e ? null : h('section', { class: 'rcard' }, h('h3', null, name), h('p', null, e.about || msg('script-a-script-of-the-library-s'))));
   const start = text => { if (abMode) setBuilderMode(false); ed.set(text); save(); values = {}; made = null; result = null; draw(); };
-  const file = () => { const i = h('input', { type: 'file', accept: '.spl,.txt,text/plain', onchange: async () => { const f = i.files[0]; if (f) { start(await f.text()); name = f.name.replace(/\.\w+$/, ''); draw(); } } }); i.click(); };
+  const file = async () => { const f = (await C.run('macro.open')).gave; if (f && !gone) { start(f.text); name = f.name; draw(); } };
   const saveAs = at => g.ask(at, msg('script-name'), mine || name.slice(0, 16), n => {
     if (!C.exec('macro.edit', { name: n, text: ed.value })) return;
     if (mine !== n) ed.set(first);
@@ -491,8 +491,7 @@ root.S88Rooms.made.script = async (el, g, id) => {
     { label: msg('script-this-song-as-a-script'), go: () => start(root.S88SongSpl.write(M.song)) },
     { label: msg('script-tidy'), keys: '⇧⌥F', off: !ed.value.trim(), go: () => ed.tidy() },
     '-', { label: msg('script-open-a-file'), go: file },
-    { label: msg('script-save-to-a-file'), go: () => root.S88L.download(
-      name.toLowerCase().replace(/[^\w]+/g, '-') + '.spl', new TextEncoder().encode(ed.value), 'text/plain') },
+    { label: msg('script-save-to-a-file'), go: () => C.exec('macro.export', { name, text: ed.value }) },
     '-', read(DRAFT)[BEFORE] && { label: msg('script-before-the-builder'), go: () => { start(read(DRAFT)[BEFORE]); const d = read(DRAFT); delete d[BEFORE]; write(DRAFT, d); } },
     !mine && ed.value !== first && { label: msg('script-put-it-back-as-it-came'), go: () => start(first) },
     ...own.all().length ? [{ head: msg('decks-yours') }, ...own.all().map(n => ({
