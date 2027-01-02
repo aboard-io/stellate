@@ -25,7 +25,8 @@ Table: Commands on this page
 | [`audio.effect`](#audio-effect) | Writes the chosen effect into the selected part of the take, or into the whole take. |
 | [`audio.fx`](#audio-fx) | Chooses the effect that `audio.effect` writes into a take. |
 | [`audio.gain`](#audio-gain) | Sets how much the edit GAIN changes the level. |
-| [`audio.import`](#audio-import) | Opens the computer's file window to choose a WAV, AIFF or FLAC file, and puts it on the next free bar as a clip. |
+| [`audio.hear`](#audio-hear) | Plays a recording of the song by itself, or a part of it, or a sound file. |
+| [`audio.import`](#audio-import) | Puts a WAV, AIFF or FLAC file on an AUDIO track as a clip, or several of them one after another. |
 | [`audio.input`](#audio-input) | Turns the audio input on or off: the microphone, or what is plugged in. |
 | [`audio.join`](#audio-join) | Moves the next clip against the chosen one, with a short crossfade between them. |
 | [`audio.place`](#audio-place) | Puts a take that the song has already on the track again, as a new clip. |
@@ -354,17 +355,57 @@ song.tracks[7].clips[0].media: changed
 
 See also: [`audio.edit`](cmd-audio.md#audio-edit), [`audio.value`](cmd-audio.md#audio-value).
 
+## audio.hear
+
+```text
+audio.hear [media=WHOLE] [from=NUMBER] [length=NUMBER] [reverse=TRUE] [file=TEXT] [data=TEXT] [name=TEXT] [gain=NUMBER] [secs=NUMBER]
+```
+
+Plays a recording of the song by itself, or a part of it, or a sound file. It plays 30 seconds at most.
+
+Table: Arguments of audio.hear
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `media` | whole number | No |  |  | The number of the recording. |
+| `from` | number | No |  |  | The first frame of the part. |
+| `length` | number | No |  |  | How many frames. Without it, to the end. |
+| `reverse` | true or false | No |  |  | Plays it backwards. |
+| `file` | string | No |  |  | The key that the page holds the file by, in place of `data`. |
+| `data` | string | No |  |  | The bytes of the file in base 64. Without it, the computer's file window opens. |
+| `name` | string | No |  |  | The name of the file. |
+| `gain` | number | No |  |  | How loud, where 1 is as it is. |
+| `secs` | number | No |  |  | The most seconds to play. |
+
+This command has no example here. It plays a sound, and nothing plays here.
+
+See also: [`audio.import`](cmd-audio.md#audio-import), [`audio.place`](cmd-audio.md#audio-place), [`library.hush`](cmd-view.md#library-hush).
+
 ## audio.import
 
 ```text
-audio.import
+audio.import [file=TEXT] [data=TEXT] [name=TEXT] [files=LIST] [track=WHOLE] [add=TRUE] [at=NUMBER] [grid=WHOLE] [free=TRUE]
 ```
 
-Opens the computer's file window to choose a WAV, AIFF or FLAC file, and puts it on the next free bar as a clip.
+Puts a WAV, AIFF or FLAC file on an AUDIO track as a clip, or several of them one after another. Without a file, it opens the computer's file window.
 
-Needs: an AUDIO track, and a person to choose the file. A script cannot name it.
+Table: Arguments of audio.import
 
-This command has no example here. It opens the computer's file window, and a script cannot choose the file.
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `file` | string | No |  |  | The key that the page holds the file by, in place of `data`. |
+| `data` | string | No |  |  | The bytes of the file in base 64. Without it, the computer's file window opens. |
+| `name` | string | No |  |  | The name of the file, which names the clip. |
+| `files` | list | No |  |  | Several files: a list of maps, each with `data` and `name`, or with `file`. Each starts on the next bar after the last. |
+| `track` | whole number | No |  |  | The track, from 0. Without it, the selected one. |
+| `add` | true or false | No |  |  | Puts them on a new track. |
+| `at` | number | No |  |  | Where the first one starts, in sixteenths. Without it, the next free bar. |
+| `grid` | whole number | No |  |  | Each of the next files starts on a multiple of this many sixteenths. The default is 16, a bar. |
+| `free` | true or false | No |  |  | The clip keeps its own speed, whatever the tempo. |
+
+Needs: an AUDIO track, or `add`. Changes: the clips of the track, as one step of undo.
+
+This command has no example here. It needs a file, and a script here cannot choose one.
 
 See also: [`audio.sample`](cmd-audio.md#audio-sample), [`audio.record`](cmd-audio.md#audio-record), [Songs and files](../files.md).
 

@@ -492,7 +492,11 @@ interface S88AppApi {
   tempoCell(): number | null;
   playingScene(): number;
   presetOps(cx: PresetContext, rec: PickRec): Op[];
-  sayOnEdit(ops: Op[], message: string): Op[];
+  sayOnEdit(ops: Op[], message: string | (() => void)): Op[];
+  /** the instrument last loaded from files, or what there is to choose from: its lines, the paths of the instruments in the folder, the one it was, and the layers it can be loaded in */
+  instrument?: { lines: string[]; instruments: string[]; entry: string; layers: { label: string; summary: string; ok: boolean }[] };
+  /** a sound file kept as a recording of the song: its number. It throws what is wrong with the file, in words */
+  keepSound(f: File): Promise<number>;
   /** THE LIBRARY: the factory's drum patterns and its genres' themes, the themes in the song's key and scale */
   patternLibrary(): PickRec[];
   /** a pattern played once on a track's sound at the song's tempo (preset.hear), the one before stopped */

@@ -46,9 +46,11 @@ async function room(el, g) {
   function addRow() { const n = song().tracks.length; g.act('track.add', { mode: 4 }); if (song().tracks.length === n) return false; go(song().tracks.length - 1); g.paint(); return true; }
   async function files(list, at) {
     const good = [...list].filter(f => /^audio\//.test(f.type) || /\.(wav|aif|aiff|mp3|m4a|aac|ogg|oga|flac|opus|webm)$/i.test(f.name)); if (!good.length) return say(msg('recording-that-is-not-a-sound-file')); if (!isRow() && !addRow()) return say(msg('recording-the-song-is-full'));
-    const t = P.t; let s = Math.max(0, at), got = 0, bad = '';
-    for (const f of good) { say(msg('recording-loading', { name: f.name })); try { const id = await TK.fromFile(f); if (gone || P.t !== t) return; if (!run('clip.add', { clip: { media: id, at: s, lock: 0, bpm: song().bpm, name: String(f.name).replace(/\.[^.]*$/, '').slice(0, 40) } })) break; got++; const e = geo(chosen()).end; s = Math.ceil(e / 4 - 1e-6) * 4; } catch (e) { bad = String(e && e.message || e); } }
-    say(bad || (got ? msg('recording-files-added', { count: got }) : '')); TK.sync(); g.paint();
+    const t = P.t, had = clips().length, Host = window.S88Host, held = good.map(f => Host.keep(f)); say(msg('recording-loading', { name: window.S88L10n.list(good.map(f => f.name)) }));
+    // (one after another, each from a beat. What is refused is said there)
+    try { await C.exec('audio.import', { t, files: held.map(file => ({ file })), at: Math.max(0, at), grid: 4, free: true }); } finally { held.forEach(k => Host.letGo(k)); }
+    if (gone || P.t !== t) return;
+    const got = clips().length - had; say(got > 0 ? msg('recording-files-added', { count: got }) : ''); TK.sync(); g.paint();
   }
   /** what can be recorded from. Their names are only given once one has been allowed */
   async function look() { try { inputs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.deviceId && d.deviceId !== 'default' && d.label); } catch { inputs = []; } }

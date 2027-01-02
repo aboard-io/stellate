@@ -198,6 +198,21 @@
    "args": {
     "by": "How far, in steps of the scale. 2 is a third above, and less than 0 is below"
    }
+  },
+  "sung.hear": {
+   "about": "Plays the pitch of a note that was found in a recording on a plain tone, or the pitch of a key.",
+   "args": {
+    "t": "The track. Without it, the selected one.",
+    "k": "The clip, from 0. Without it, the chosen one.",
+    "note": "The note, from 0.",
+    "key": "A key, as a MIDI number: 60 is middle C.",
+    "pitch": "Any pitch, in semitones, where 60 is middle C.",
+    "voice": "Plays the start of the note as it was tuned, when that is ready."
+   },
+   "why": "It plays a sound, and nothing plays here.",
+   "see": [
+    "library.hush"
+   ]
   }
  }
 }

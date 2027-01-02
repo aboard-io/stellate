@@ -29,6 +29,27 @@
     "effects-rack"
    ]
   },
+  "insert.compare": {
+   "about": "Plays two versions of an effect in turn while the song plays, each as loud as the other. The song does not change.",
+   "args": {
+    "a": "The settings of the first version: a map with `p`, `mix` and `on`.",
+    "b": "The settings of the second version.",
+    "on": "Which one is heard, `\"a\"` or `\"b\"`. `\"none\"` ends it. Without `a` and `b`, it turns the two that are there over.",
+    "slot": "The place of the effect, from 0.",
+    "t": "The track. Without it, the selected one.",
+    "pad": "The drum that the effect is on.",
+    "g": "The bus that the effect is on.",
+    "loss": "The place of the effect among those of the whole song.",
+    "whole": "The settings are those of the instrument, and not of an effect."
+   },
+   "ranges": {
+    "on": "a, b, none"
+   },
+   "why": "It plays a sound, and nothing plays here.",
+   "see": [
+    "insert.add"
+   ]
+  },
   "insert.reset": {
    "about": "Restores the effect’s starting settings. It keeps its place, routing and bypass state.",
    "example": "insert.add track=2 type=\"DELAYLAB\"\ninsert.mix track=2 slot=0 value=45\ninsert.reset track=2 slot=0",

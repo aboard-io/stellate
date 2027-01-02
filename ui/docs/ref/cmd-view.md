@@ -512,7 +512,7 @@ See also: [`sound.keep`](cmd-sound.md#sound-keep).
 ## library.hear
 
 ```text
-library.hear id=TEXT [point=TRUE]
+library.hear id=TEXT [point=TRUE] [track=WHOLE] [k=WHOLE] [pad=WHOLE] [g=WHOLE] [bus=TRUE] [part=WHOLE] [sound=WHOLE] [phrase=TEXT] [notes=LIST] [bpm=NUMBER] [settings=LIST] [gain=NUMBER]
 ```
 
 Plays something from the library and leaves the song as it is. The same one again stops it.
@@ -523,6 +523,18 @@ Table: Arguments of library.hear
 | --- | --- | --- | --- | --- | --- |
 | `id` | string | Yes |  |  | Its id or its name. |
 | `point` | true or false | No |  |  | Preview while pointing at an item. |
+| `track` | whole number | No |  |  | The track that an instrument or an effect is heard on. Without it, the selected track. |
+| `k` | whole number | No |  |  | The place of the effect on its track, counted from 0. |
+| `pad` | whole number | No |  |  | The drum that an effect is heard on. |
+| `g` | whole number | No |  |  | The bus that an effect is heard on. -1 is the whole song. |
+| `bus` | true or false | No |  |  | An effect is heard on a new bus. |
+| `part` | whole number | No |  |  | Which part of an item to hear, counted from 0. |
+| `sound` | whole number | No |  |  | Which sound of an item to hear, counted from 0. |
+| `phrase` | string | No |  |  | The name of the notes that it plays. |
+| `notes` | list | No |  |  | The notes that it plays, in place of its own. |
+| `bpm` | number | No |  |  | The tempo it is heard at. |
+| `settings` | list | No |  |  | Changes to the sound before it is heard, as edits of its one track. |
+| `gain` | number | No |  |  | How loud, where 1 is as it is. |
 
 Needs: the page, open.
 

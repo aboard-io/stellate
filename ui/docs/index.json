@@ -14318,6 +14318,10 @@
     "text": "frogs.clear"
    },
    {
+    "id": "frogs-hear",
+    "text": "frogs.hear"
+   },
+   {
     "id": "frogs-heron",
     "text": "frogs.heron"
    },
@@ -14666,6 +14670,10 @@
     "text": "proof.clear"
    },
    {
+    "id": "proof-hear",
+    "text": "proof.hear"
+   },
+   {
     "id": "proof-keep",
     "text": "proof.keep"
    },
@@ -14716,6 +14724,10 @@
    {
     "id": "purl-drop",
     "text": "purl.drop"
+   },
+   {
+    "id": "purl-hear",
+    "text": "purl.hear"
    },
    {
     "id": "purl-keep",
@@ -15190,6 +15202,10 @@
     "text": "tide.clear"
    },
    {
+    "id": "tide-hear",
+    "text": "tide.hear"
+   },
+   {
     "id": "tide-keep",
     "text": "tide.keep"
    },
@@ -15588,6 +15604,10 @@
    {
     "id": "audio-gain",
     "text": "audio.gain"
+   },
+   {
+    "id": "audio-hear",
+    "text": "audio.hear"
    },
    {
     "id": "audio-import",
@@ -17670,6 +17690,10 @@
     "text": "insert.bypass"
    },
    {
+    "id": "insert-compare",
+    "text": "insert.compare"
+   },
+   {
     "id": "insert-copy",
     "text": "insert.copy"
    },
@@ -17808,6 +17832,10 @@
    {
     "id": "chalk-draw",
     "text": "chalk.draw"
+   },
+   {
+    "id": "chalk-hear",
+    "text": "chalk.hear"
    },
    {
     "id": "chalk-layer",
@@ -18138,6 +18166,10 @@
     "text": "hand.duplicate"
    },
    {
+    "id": "hand-hear",
+    "text": "hand.hear"
+   },
+   {
     "id": "hand-lane",
     "text": "hand.lane"
    },
@@ -18242,6 +18274,10 @@
     "text": "radiophonic.keep"
    },
    {
+    "id": "radiophonic-load",
+    "text": "radiophonic.load"
+   },
+   {
     "id": "radiophonic-play",
     "text": "radiophonic.play"
    },
@@ -18260,6 +18296,10 @@
    {
     "id": "radiophonic-wav",
     "text": "radiophonic.wav"
+   },
+   {
+    "id": "stoats-hear",
+    "text": "stoats.hear"
    },
    {
     "id": "stoats-keep",
@@ -18652,6 +18692,10 @@
    {
     "id": "lesson-form-play",
     "text": "lesson.form.play"
+   },
+   {
+    "id": "lesson-hear",
+    "text": "lesson.hear"
    },
    {
     "id": "lesson-hearfix",
@@ -21518,12 +21562,20 @@
     "text": "sample.era"
    },
    {
+    "id": "sample-import",
+    "text": "sample.import"
+   },
+   {
     "id": "sample-importera",
     "text": "sample.importEra"
    },
    {
     "id": "sample-interp",
     "text": "sample.interp"
+   },
+   {
+    "id": "sample-load",
+    "text": "sample.load"
    },
    {
     "id": "sample-loopfind",
@@ -21922,6 +21974,10 @@
     "text": "song.feel"
    },
    {
+    "id": "song-hear",
+    "text": "song.hear"
+   },
+   {
     "id": "song-import",
     "text": "song.import"
    },
@@ -22280,6 +22336,10 @@
    {
     "id": "sung-harmony",
     "text": "sung.harmony"
+   },
+   {
+    "id": "sung-hear",
+    "text": "sung.hear"
    },
    {
     "id": "sung-join",
@@ -22942,6 +23002,10 @@
     "text": "tuning.export"
    },
    {
+    "id": "tuning-hear",
+    "text": "tuning.hear"
+   },
+   {
     "id": "tuning-import",
     "text": "tuning.import"
    },
@@ -23414,12 +23478,20 @@
     "text": "film.add"
    },
    {
+    "id": "film-bring",
+    "text": "film.bring"
+   },
+   {
     "id": "film-change",
     "text": "film.change"
    },
    {
     "id": "film-duplicate",
     "text": "film.duplicate"
+   },
+   {
+    "id": "film-forget",
+    "text": "film.forget"
    },
    {
     "id": "film-fx",
@@ -23488,6 +23560,10 @@
    {
     "id": "film-shape",
     "text": "film.shape"
+   },
+   {
+    "id": "film-sound",
+    "text": "film.sound"
    },
    {
     "id": "film-source",
@@ -23868,6 +23944,10 @@
    {
     "id": "voice-growl",
     "text": "voice.growl"
+   },
+   {
+    "id": "voice-hear",
+    "text": "voice.hear"
    },
    {
     "id": "voice-inhale",

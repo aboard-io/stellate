@@ -107,13 +107,6 @@ window.S88Rooms.modelAudio = changed => {
       changed();
       return true;
     },
-    /** a file's sound, one channel at the fitter's rate */
-    async read(file) {
-      const buffer = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(await file.arrayBuffer());
-      const n = Math.min(buffer.length, MOST * buffer.sampleRate + 1), x = new Float32Array(n);
-      for (let c = 0; c < buffer.numberOfChannels; ++c) { const d = buffer.getChannelData(c); for (let i = 0; i < n; ++i) x[i] += d[i] / buffer.numberOfChannels; }
-      return resample(x, buffer.sampleRate);
-    },
     /** the microphone, until finish(). level(peak, seconds) as it goes */
     async record(level) {
       if (mic || starting || !alive) return;

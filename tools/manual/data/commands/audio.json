@@ -13,15 +13,27 @@
  },
  "commands": {
   "audio.import": {
-   "about": "Opens the computer's file window to choose a WAV, AIFF or FLAC file, and puts it on the next free bar as a clip.",
-   "needs": "an AUDIO track, and a person to choose the file. A script cannot name it",
+   "about": "Puts a WAV, AIFF or FLAC file on an AUDIO track as a clip, or several of them one after another. Without a file, it opens the computer's file window.",
+   "needs": "an AUDIO track, or `add`",
    "example": "track.select track=7\ntrack.mode mode=3\naudio.import",
-   "why": "It opens the computer's file window, and a script cannot choose the file.",
+   "why": "It needs a file, and a script here cannot choose one.",
    "see": [
     "audio.sample",
     "audio.record",
     "files"
-   ]
+   ],
+   "args": {
+    "file": "The key that the page holds the file by, in place of `data`.",
+    "data": "The bytes of the file in base 64. Without it, the computer's file window opens.",
+    "name": "The name of the file, which names the clip.",
+    "files": "Several files: a list of maps, each with `data` and `name`, or with `file`. Each starts on the next bar after the last.",
+    "t": "The track, from 0. Without it, the selected one.",
+    "add": "Puts them on a new track.",
+    "at": "Where the first one starts, in sixteenths. Without it, the next free bar.",
+    "grid": "Each of the next files starts on a multiple of this many sixteenths. The default is 16, a bar.",
+    "free": "The clip keeps its own speed, whatever the tempo."
+   },
+   "changes": "the clips of the track, as one step of undo"
   },
   "audio.sample": {
    "about": "Puts a recording from the library on the track as a take, with a clip on the next free bar.",
@@ -1067,6 +1079,26 @@
     "cell.paste"
    ],
    "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nclip.copy\nclip.paste at=4\nsay len(song.tracks[7].clips)"
+  },
+  "audio.hear": {
+   "about": "Plays a recording of the song by itself, or a part of it, or a sound file. It plays 30 seconds at most.",
+   "args": {
+    "media": "The number of the recording.",
+    "from": "The first frame of the part.",
+    "len": "How many frames. Without it, to the end.",
+    "rev": "Plays it backwards.",
+    "file": "The key that the page holds the file by, in place of `data`.",
+    "data": "The bytes of the file in base 64. Without it, the computer's file window opens.",
+    "name": "The name of the file.",
+    "gain": "How loud, where 1 is as it is.",
+    "secs": "The most seconds to play."
+   },
+   "why": "It plays a sound, and nothing plays here.",
+   "see": [
+    "audio.import",
+    "audio.place",
+    "library.hush"
+   ]
   }
  }
 }

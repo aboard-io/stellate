@@ -119,6 +119,7 @@ Table: Commands on this page
 | [`track.wordsFrom`](#track-wordsfrom) | Makes the selected track sing the words of another track. |
 | [`tuning.carry`](#tuning-carry) | Moves notes written on twelve keys to the keys of the tuning that sound nearest, so the tune stays the same. |
 | [`tuning.export`](#tuning-export) | Saves the tuning as a Scala file, which other synthesizers read. |
+| [`tuning.hear`](#tuning-hear) | Plays the steps of the tuning on a plain tone, one after another. |
 | [`tuning.import`](#tuning-import) | Opens a window to choose a Scala file, and uses it as a tuning. |
 | [`tuning.kbm`](#tuning-kbm) | Saves which note each key plays, and the pitch it is tuned from, as a Scala keyboard map. |
 | [`tuning.set`](#tuning-set) | Sets a tuning from a list of cents, for the song or for the selected track. |
@@ -2864,6 +2865,28 @@ Table: Arguments of tuning.export
 This command has no example here. The file is handed to the browser to save, and a script has no page to save it.
 
 See also: [`tuning.set`](cmd-track.md#tuning-set), [`tuning.import`](cmd-track.md#tuning-import).
+
+## tuning.hear
+
+```text
+tuning.hear [step=WHOLE] [over=WHOLE] [where=TEXT]
+```
+
+Plays the steps of the tuning on a plain tone, one after another.
+
+Table: Arguments of tuning.hear
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `step` | whole number | No |  |  | One step alone, counted from 0. |
+| `over` | whole number | No |  |  | The step to hear first. Then the two sound together, and beat when they are not in tune. |
+| `where` | string | No | song, track |  | `"track"` for the tuning of the selected sound. Without it, the tuning of the song. |
+
+Errors: `tuning.hear REFUSED` for a step that the tuning does not have.
+
+This command has no example here. It plays a sound, and nothing plays here.
+
+See also: [`tuning.set`](cmd-track.md#tuning-set), [`library.hush`](cmd-view.md#library-hush).
 
 ## tuning.import
 

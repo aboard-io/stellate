@@ -52,7 +52,7 @@ interface S88HostApi {
   compare(o: S88Compare | null, tell?: (id: string, args?: Record<string, string>) => void): boolean;
   band(song: any): Promise<boolean>; press(t: number, n: number, vel: number, heard?: boolean): void;
   ear: { song: S88HeardSong | null; sound: S88Sound | null; band: any; keys: { t: number, n: number, vel: number }[]; parts: S88SungPart | null; compare: S88Compare | null };
-  keep(f: File): string; file(key: string): File | null; letGo(key: string): void;
+  keep(f: File | object[]): string; file(key: string): File | null; letGo(key: string): void;
   textMask?(pt:PaintApi,name:string,size:number,s:string):ReturnType<PaintApi['typeset']>;
   fontReady?(font:string): boolean;
   _trimMp4?(file: Uint8Array, lead: number, ms: number, moovFilePos?: number): Uint8Array;

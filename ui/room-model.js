@@ -71,7 +71,7 @@ window.S88Rooms.made.model = async (el, g) => {
   await window.S88Rooms.need('fit-notes.js?3', 'fit-search.js?6');
   const J = window.S88FitJob, still = matchMedia('(prefers-reduced-motion: reduce)');
   state.tools ||= { job: J, notes: window.S88FitNotes, search: () => window.S88FitSearch(), shapes: window.S88ModelShapes };
-  let gone = false, models = [], sample = 0, frame = 0, wake = [], takeId = 0;
+  let gone = false, models = [], sample = 0, frame = 0, wake = [];
   const waves = new WeakMap();
   const audio = window.S88Rooms.modelAudio(() => paint());
   state.catalog().then(l => { models = l; paint(); });
@@ -114,23 +114,19 @@ window.S88Rooms.made.model = async (el, g) => {
   // ================================================================ what the person gives it
   async function take(file) {
     if (!file) return;
-    const id = ++takeId;
-    audio.play({ on: false });
-    if (audio.recording) await audio.finish(true);
-    let x = null;
-    try { x = await audio.read(file); } catch { /* not a sound file */ }
-    if (gone || id !== takeId) return;
-    if (!x) { state.error = 'unreadable'; paint(); return; }
-    await state.load(x);
+    const H = window.S88Host, key = H.keep(file);
+    try { await run('choose', { file: key }); } finally { H.letGo(key); }
   }
   el.ondragover = e => e.preventDefault();
   el.ondrop = e => { e.preventDefault(); take(e.dataTransfer.files[0]); };
   state.room = {
     choose() { picker.click(); return true; },
+    /** nothing of this room sounds or is recorded while a file is read */
+    async quiet() { audio.play({ on: false }); if (audio.recording) await audio.finish(true); },
     async record() {
       if (audio.starting) return true;
       if (audio.recording) { const x = await audio.finish(); if (gone) return true; paint(); if (x) state.load(x); return true; }
-      ++takeId;
+      ++state.takes;
       audio.play({ on: false });
       state.discard?.();
       state.error = '';
@@ -313,6 +309,7 @@ window.S88Rooms.made.model = async (el, g) => {
     if (k === 'n') { if (!e.repeat) run('play'); return true; }
   }, close() {
     gone = true;
+    ++state.takes; // (a file still being read is let go)
     cancelAnimationFrame(frame);
     document.removeEventListener('visibilitychange', look);
     size.disconnect();

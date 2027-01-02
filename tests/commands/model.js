@@ -24,6 +24,15 @@ module.exports = (H, assert) => {
       for (const id of ['open', 'choose', 'record', 'note', 'use', 'guess', 'begin', 'make', 'stop', 'play', 'compare', 'keep', 'clear']) assert.match(window.S88Menu.of('model.' + id), /^Track > Sound > From a recording >/);
       for (const id of ['make', 'keep', 'play', 'choose']) assert.equal(run(id), false);
     },
+    'model: a file is the recording, in one channel and no longer than three minutes, and one that is no sound says so': () => room(better, async () => {
+      const wav = (rate, secs) => { const n = rate * secs, b = Buffer.alloc(44 + n * 2, 1); b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40); return b; };
+      const Host = window.S88Host, song = JSON.stringify(M.song), key = Host.keep(new File([wav(8000, 200)], 'secret.wav')); let quiet = 0; state.room = { quiet: () => { ++quiet; } };
+      try { assert.equal(await run('choose', { file: key }), true); } finally { state.room = null; Host.letGo(key); }
+      assert.equal(quiet, 1); assert.equal(state.samples.length, 180 * 48000); assert.equal(state.cut, true); assert.equal(state.notes.length, 4);
+      assert.equal(await run('choose', { data: wav(44100, 1).toString('base64'), name: 'x.wav' }), true); assert.equal(state.samples.length, 48000); assert.equal(state.cut, false);
+      assert.equal(await run('choose', { data: Buffer.from('no').toString('base64'), name: 'no.wav' }), false); assert.equal(state.error, 'unreadable'); assert.equal(state.samples.length, 48000);
+      assert.equal(run('choose', { file: key }), false); assert.equal(JSON.stringify(M.song), song); assert.ok(!JSON.stringify(C.log || []).includes('secret'));
+    }),
     'model: a recording is no edit, and what is kept is one undo with where it came from': () => room(better, async seen => {
       const t = M.song.tracks.findIndex(x => x.mode === 0);
       A.U.track = t;

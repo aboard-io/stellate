@@ -561,7 +561,9 @@
     "ms": "How long they sound, in milliseconds. The default is 260.",
     "vel": "How hard, 1 to 127. The default is 100.",
     "t": "The track. Without it, the selected track.",
-    "on": "On holds the notes. Off lets them go. Left out, they sound for the length given."
+    "on": "On holds the notes. Off lets them go. Left out, they sound for the length given.",
+    "sound": "A sound of the library to play the notes on, beside the song.",
+    "beside": "The notes are played on a track of the song that `song.hear` was given."
    },
    "ranges": {
     "ms": "1 or more",

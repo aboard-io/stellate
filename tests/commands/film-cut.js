@@ -277,6 +277,7 @@ module.exports = (H, assert) => {
     });
     veBox.window = veBox;
     vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../ui/video-engine.js'), 'utf8'), veBox);
+    veBox.S88Footage = window.S88Footage; // (it has the sum now)
     const clipTime = veBox.S88VideoEngine.clipTime;
     const [fid] = await fresh({ ...clip, fit: 8 });
     one('film.source', { i: 0, id: fid, slip: 0.5 }, ([o]) => {

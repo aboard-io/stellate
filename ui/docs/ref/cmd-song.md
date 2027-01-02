@@ -45,6 +45,7 @@ Table: Commands on this page
 | [`song.export`](#song-export) | Makes files of the song: the mix, a file for each track, the notes as MIDI or MusicXML, a floppy picture, a drawn score or a project file. |
 | [`song.exportStop`](#song-exportstop) | Gives up the export that is under way. |
 | [`song.feel`](#song-feel) | Shapes how the song feels from bar to bar, by changing its notes, swing and sounds. |
+| [`song.hear`](#song-hear) | Plays a song that you give it, and leaves the open one as it is. |
 | [`song.import`](#song-import) | Opens a MIDI or MusicXML file as a new song, or adds its parts to the song that is open. |
 | [`song.init`](#song-init) | Replaces the song with an empty one: eight tracks with no notes, at 120 beats per minute in C minor. |
 | [`song.keep`](#song-keep) | Saves the song with your songs and says where it went. |
@@ -907,6 +908,34 @@ and 21 more changes
 ```
 
 See also: [`song.swing`](cmd-song.md#song-swing).
+
+## song.hear
+
+```text
+song.hear song=MAP [id=TEXT] [at=NUMBER] [section=WHOLE] [still=TRUE] [length=NUMBER] [gain=NUMBER] [media=LIST] [over=TRUE]
+```
+
+Plays a song that you give it, and leaves the open one as it is. The open song stops. It goes on until `library.hush`, or for the time you give.
+
+Table: Arguments of song.hear
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `song` | map | Yes |  |  | The song, as a map. |
+| `id` | string | No |  |  | The name of what is heard. With the same name again, the sound goes on and only what is new in it changes. |
+| `at` | number | No |  |  | The bar to start from, counted from 0. |
+| `section` | whole number | No |  |  | The section to play, counted from 0. It can change while the song goes on. |
+| `still` | true or false | No |  |  | The song is there and does not play, so that `keys.hear` can play on its tracks. |
+| `length` | number | No |  |  | How long it sounds, in milliseconds. Without it, until it is stopped. |
+| `gain` | number | No |  |  | How loud, where 1 is as it is. |
+| `media` | list | No |  |  | The recordings that go with the song. |
+| `over` | true or false | No |  |  | The open song plays on under it. |
+
+Needs: the page, open.
+
+This command has no example here. It plays a sound, and nothing plays here.
+
+See also: [`library.hush`](cmd-view.md#library-hush), [`library.hear`](cmd-view.md#library-hear), [`keys.hear`](cmd-transport.md#keys-hear).
 
 ## song.import
 

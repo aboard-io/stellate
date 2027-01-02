@@ -15,6 +15,7 @@ Table: Commands on this page
 | --- | --- |
 | [`sung.find`](#sung-find) | Finds the notes in a recording. |
 | [`sung.harmony`](#sung-harmony) | Copies the clip to a new track and moves its notes by steps of the scale. |
+| [`sung.hear`](#sung-hear) | Plays the pitch of a note that was found in a recording on a plain tone, or the pitch of a key. |
 | [`sung.join`](#sung-join) | Joins notes that are beside each other into one. |
 | [`sung.match`](#sung-match) | Moves each sung note to the note that another track plays at that time. |
 | [`sung.move`](#sung-move) | Moves notes up or down, or to a pitch. |
@@ -74,6 +75,29 @@ Needs: a clip whose notes were found. Changes: the list of tracks.
 This command has no example here. It needs a recording of a voice, and a script in the manual has none.
 
 See also: [`sung.match`](cmd-sung.md#sung-match).
+
+## sung.hear
+
+```text
+sung.hear [track=WHOLE] [clip=WHOLE] [note=WHOLE] [key=WHOLE] [pitch=NUMBER] [voice=TRUE]
+```
+
+Plays the pitch of a note that was found in a recording on a plain tone, or the pitch of a key.
+
+Table: Arguments of sung.hear
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | No |  |  | The track. Without it, the selected one. |
+| `clip` | whole number | No |  |  | The clip, from 0. Without it, the chosen one. |
+| `note` | whole number | No |  |  | The note, from 0. |
+| `key` | whole number | No |  |  | A key, as a MIDI number: 60 is middle C. |
+| `pitch` | number | No |  |  | Any pitch, in semitones, where 60 is middle C. |
+| `voice` | true or false | No |  |  | Plays the start of the note as it was tuned, when that is ready. |
+
+This command has no example here. It plays a sound, and nothing plays here.
+
+See also: [`library.hush`](cmd-view.md#library-hush).
 
 ## sung.join
 

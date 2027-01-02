@@ -85,6 +85,14 @@ frogs.clear
 
 Take Frogs out of the song. It starts afresh next time.
 
+## frogs.hear
+
+```text
+frogs.hear [track=WHOLE] [to=TEXT] [goes=TRUE] [on=TRUE]
+```
+
+Unruly-do-hear-tip.
+
 ## frogs.heron
 
 ```text
@@ -456,10 +464,10 @@ Choose the modeled instrument that is nearest to yours.
 ## model.choose
 
 ```text
-model.choose
+model.choose [file=TEXT] [data=TEXT] [name=TEXT]
 ```
 
-Open a sound file of single notes.
+Open a sound file of single notes: the key it is held by (file), or its bytes in base 64 (data) and its name. Neither: it asks for one.
 
 ## model.clear
 
@@ -781,6 +789,14 @@ proof.clear
 
 Take Proof out of the song. It starts afresh next time.
 
+## proof.hear
+
+```text
+proof.hear [track=WHOLE] [to=TEXT] [goes=TRUE] [on=TRUE]
+```
+
+Unruly-do-hear-tip.
+
 ## proof.keep
 
 ```text
@@ -884,6 +900,14 @@ purl.drop stitch=WHOLE row=WHOLE
 ```
 
 It runs down as a ladder until you pick it up.
+
+## purl.hear
+
+```text
+purl.hear [track=WHOLE] [to=TEXT] [goes=TRUE] [on=TRUE]
+```
+
+Unruly-do-hear-tip.
 
 ## purl.keep
 
@@ -1828,6 +1852,14 @@ tide.clear
 ```
 
 Take Tide out of the song. It starts afresh next time.
+
+## tide.hear
+
+```text
+tide.hear [track=WHOLE] [to=TEXT] [goes=TRUE] [on=TRUE]
+```
+
+Unruly-do-hear-tip.
 
 ## tide.keep
 

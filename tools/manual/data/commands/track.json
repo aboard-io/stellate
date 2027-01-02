@@ -1555,6 +1555,23 @@
    "see": [
     "track.remove"
    ]
+  },
+  "tuning.hear": {
+   "about": "Plays the steps of the tuning on a plain tone, one after another.",
+   "args": {
+    "step": "One step alone, counted from 0.",
+    "over": "The step to hear first. Then the two sound together, and beat when they are not in tune.",
+    "where": "`\"track\"` for the tuning of the selected sound. Without it, the tuning of the song."
+   },
+   "ranges": {
+    "where": "song, track"
+   },
+   "errors": "`tuning.hear REFUSED` for a step that the tuning does not have.",
+   "why": "It plays a sound, and nothing plays here.",
+   "see": [
+    "tuning.set",
+    "library.hush"
+   ]
   }
  }
 }

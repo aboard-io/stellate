@@ -854,6 +854,27 @@
    ],
    "needs": "the page, which keeps them",
    "why": "It needs versions that the page kept earlier."
+  },
+  "song.hear": {
+   "about": "Plays a song that you give it, and leaves the open one as it is. The open song stops. It goes on until `library.hush`, or for the time you give.",
+   "args": {
+    "song": "The song, as a map.",
+    "id": "The name of what is heard. With the same name again, the sound goes on and only what is new in it changes.",
+    "at": "The bar to start from, counted from 0.",
+    "section": "The section to play, counted from 0. It can change while the song goes on.",
+    "still": "The song is there and does not play, so that `keys.hear` can play on its tracks.",
+    "ms": "How long it sounds, in milliseconds. Without it, until it is stopped.",
+    "gain": "How loud, where 1 is as it is.",
+    "media": "The recordings that go with the song.",
+    "over": "The open song plays on under it."
+   },
+   "needs": "the page, open",
+   "why": "It plays a sound, and nothing plays here.",
+   "see": [
+    "library.hush",
+    "library.hear",
+    "keys.hear"
+   ]
   }
  }
 }

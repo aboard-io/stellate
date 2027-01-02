@@ -198,7 +198,7 @@ Web Audio in the page. The song's engine does not know of them, so a script cann
 | Sung notes: a tone while one is moved | [`daw-sung.js:24`](../ui/daw-sung.js#L24) | map | `sung.hear` |
 | Sung notes: the tuned voice, when it is let go | [`daw-sung.js:72`](../ui/daw-sung.js#L72) | map | `sung.hear` with `voice` |
 | Clip editor: a slice or what is chosen | [`daw-clips.js:141`](../ui/daw-clips.js#L141) | map | `audio.hear` |
-| Sounds like this: a dropped recording | [`alike-page.js:99`](../ui/alike-page.js#L99) | todo | needs one: in the `library` family |
+| Sounds like this: a dropped recording | [`alike-page.js:99`](../ui/alike-page.js#L99) | map | `audio.hear`, with its `file` |
 | Effect: versions A and B, while the song plays | [`kit/fx-compare.js:116`](../ui/kit/fx-compare.js#L116) | map | `insert.compare` |
 | 3 Oscillator Mono with no rack | [`mono3.js:682`](../ui/mono3.js#L682) | map | `keys.hear`, on its rack, which is always there |
 
@@ -223,15 +223,15 @@ The command after it is right. What has none is the first half: the sound that i
 
 | What is done | Where | State | Command, or why not |
 | --- | --- | --- | --- |
-| Sound files dropped on a row | [`daw-files.js:137`](../ui/daw-files.js#L137) | todo | goes round `audio.import`, which asks for a file. It should also take one |
-| Sound files dropped on a pad or a sound | [`daw-files.js:138`](../ui/daw-files.js#L138) | todo | needs one: a sample from bytes |
-| Sound files dropped in the recording room | [`room-recording.js:50`](../ui/room-recording.js#L50) | todo | goes round `audio.import`, the same |
-| The sound of a film, as a clip | [`room-video.js:373`](../ui/room-video.js#L373) | todo | goes round `audio.import`, the same |
-| An SFZ or SF2 instrument's recordings | [`room-sampler.js:221`](../ui/room-sampler.js#L221) | todo | `sample.map` sets the regions, and not the recordings |
-| A recording into a tape deck | [`sound-workshops.js:110`](../ui/sound-workshops.js#L110) | todo | needs one: in the `radiophonic` family |
-| A recording dropped on the model room | [`room-model.js:127`](../ui/room-model.js#L127) | todo | goes round `model.choose`, which asks for a file |
-| A film of your own is added | [`room-video.js:452`](../ui/room-video.js#L452) | todo | needs one: in the `film` family |
-| A film of your own is thrown away for good | [`room-video.js:554`](../ui/room-video.js#L554) | todo | the same. No undo |
+| Sound files dropped on a row | [`daw-files.js:129`](../ui/daw-files.js#L129) | map | `audio.import`, with its `files` |
+| Sound files dropped on a pad or a sound | [`daw-files.js:129`](../ui/daw-files.js#L129) | map | `sample.import` |
+| Sound files dropped in the recording room | [`room-recording.js:51`](../ui/room-recording.js#L51) | map | `audio.import`, with its `files` |
+| The sound of a film, as a clip | [`room-video.js:355`](../ui/room-video.js#L355) | map | `film.sound` |
+| An SFZ or SF2 instrument's recordings | [`room-sampler.js:203`](../ui/room-sampler.js#L203) | map | `sample.load` |
+| A recording into a tape deck | [`sound-workshops.js:106`](../ui/sound-workshops.js#L106) | map | `radiophonic.load` |
+| A recording dropped on the model room | [`room-model.js:118`](../ui/room-model.js#L118) | map | `model.choose`, with its `file` |
+| A film of your own is added | [`room-video.js:369`](../ui/room-video.js#L369) | map | `film.bring` |
+| A film of your own is thrown away for good | [`room-video.js:465`](../ui/room-video.js#L465) | map | `film.forget`, which asks first. No undo |
 
 ## 9. Things that are kept
 

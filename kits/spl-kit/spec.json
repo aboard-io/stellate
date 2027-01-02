@@ -2965,6 +2965,17 @@
     "audio.gain": [
       "value"
     ],
+    "audio.hear": [
+      "media",
+      "from",
+      "length",
+      "reverse",
+      "file",
+      "data",
+      "name",
+      "gain",
+      "secs"
+    ],
     "audio.import": [],
     "audio.input": [
       "on"
@@ -5965,6 +5976,17 @@
       "pad",
       "bus",
       "loss"
+    ],
+    "insert.compare": [
+      "a",
+      "b",
+      "on",
+      "slot",
+      "track",
+      "pad",
+      "bus",
+      "loss",
+      "whole"
     ],
     "insert.copy": [
       "slot",
@@ -10498,6 +10520,14 @@
       "by",
       "name"
     ],
+    "sung.hear": [
+      "track",
+      "clip",
+      "note",
+      "key",
+      "pitch",
+      "voice"
+    ],
     "sung.join": [
       "track",
       "clip",
@@ -11199,6 +11229,11 @@
       "track"
     ],
     "tuning.export": [
+      "where"
+    ],
+    "tuning.hear": [
+      "step",
+      "over",
       "where"
     ],
     "tuning.import": [

@@ -720,6 +720,19 @@
   "lesson.reset": {
    "about": "The whole lesson again from its first step, with everything as it began",
    "example": "studio.open name=\"acid-line\"\nlesson.reset"
+  },
+  "lesson.hear": {
+   "about": "Plays a lesson of a course: its example, or what you wrote in it.",
+   "args": {
+    "course": "The course, such as `\"harmony\"` or `\"drums\"`.",
+    "n": "The lesson, counted from 1.",
+    "which": "`\"example\"`, or `\"mine\"` for what you wrote. In counterpoint also `\"given\"`, the tune alone, and `\"line\"`, what you wrote alone.",
+    "t": "Plays it on that track of the song and on those after it, and not on the sounds of the lesson."
+   },
+   "why": "It plays a sound, and nothing plays here.",
+   "see": [
+    "library.hush"
+   ]
   }
  }
 }

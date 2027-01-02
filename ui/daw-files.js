@@ -9,7 +9,6 @@
 (function () {
 'use strict';
 const msg = window.S88L10n.t;
-const language = window.S88L10n;
 const M = window.S88, L = window.S88L, O = window.S88Ops;
 
 /** @param {...string} f */
@@ -90,7 +89,7 @@ const take = async (g, files, at) => {
       await need('os/doc/zip.js','os/core/sfz.js');
       const entries=await window.S88SFZ.files(l,true);
       bank=entries.some(e=>/\.(sfz|sf2)$/i.test(e.name));
-      if (bank) { Reflect.set(g,'samplerFiles',entries); const enter = Reflect.get(g,'enter'); if (typeof enter === 'function') enter.call(g,'room:sampler'); return false; }
+      if (bank) { Reflect.set(g,'samplerFiles',l); const enter = Reflect.get(g,'enter'); if (typeof enter === 'function') enter.call(g,'room:sampler'); return false; }
     } catch(e) { const say = Reflect.get(g,'say'); if (typeof say === 'function') say.call(g,e instanceof Error ? e.message : String(e)); return false; }
   }
   if (bank) { Reflect.set(g,'samplerFiles',l); const enter = Reflect.get(g,'enter'); if (typeof enter === 'function') enter.call(g,'room:sampler'); return false; } return films.length ? toFilm(g, films) : s.length ? land(g, s, at) : firstFile ? open(g, firstFile) : false; };
@@ -120,38 +119,21 @@ function placeAt(g, px, py) {
 const cardName = (g, at) => at.kind === 'pad' ? g.padsOf(S().tracks[at.t])[at.pad] : g.nice(S().tracks[at.t].name);
 const says = (g, at) => at.kind === 'pad' ? msg('files-drop-on-pad', { name: cardName(g, at) }) : at.kind === 'sound' ? msg('files-drop-on-sound', { name: cardName(g, at) })
   : at.t >= 0 ? msg('files-drop-in-row', { bar: at.bar + 1, name: g.nice(S().tracks[at.t].name) }) : msg('files-drop-new-row', { bar: at.bar + 1 });
-const list = language.list;
-/** SOUNDS put at a place, and what was done said. True when one went on a row */
+/** SOUNDS put at a place. True when one went on a row */
 async function land(g, files, at) {
-  at = at || { kind: 'row', t: -1, bar: 0 }; const TK = window.S88Takes, C = window.S88C, Doc = window.S88Doc, bad = [], got = [], song = S().id; g.say(msg('files-reading', { name: list(files.map(f => f.name)) }));
-  const plain = f => String(f.name || msg('clips-recording')).replace(/\.[^.]*$/, '').slice(0, 40) || msg('clips-recording'), card = at.kind !== 'row';
-  // (all of it read first, so that what follows is one step)
-  for (const f of at.kind === 'sound' ? files.slice(0, 1) : files) try {
-    if (!card) got.push([f, await TK.fromFile(f)]);
-    else { const i = await M.importSample(await f.arrayBuffer(), plain(f).slice(0, 24)); if (!(i >= 0) || !M.samples[i]) throw new Error(); got.push([f, M.samples[i].name]); }
-  } catch (e) { bad.push(f.name); }
-  const no = bad.length ? msg('files-cannot-read', { files: list(bad) }) : ''; if (!got.length) { g.say(no); return false; } if (S().id !== song) return false;
-  const from = Doc.history.length; let done = 0, t = at.t, said = ''; Doc.seal(); Doc.begin();
+  at = at || { kind: 'row', t: -1, bar: 0 }; const C = window.S88C, row = at.kind === 'row', t = at.t < 0 ? S().tracks.length : at.t;
+  // (what is refused is said there)
+  const Host = window.S88Host, held = files.map(f => Host.keep(f)), list = held.map(file => ({ file }));
+  let done;
   try {
-    if (card) got.forEach(([, group], i) => {
-      const pads = (S().tracks[t].kit || []).length, pad = at.pad + i; if (at.kind === 'pad' && pad >= pads) return;
-      if (C.exec('sample.use', { group, t, ...(at.op >= 0 ? { op: at.op } : { alone: true }), ...(at.kind === 'pad' ? { pad } : {}) }) === false) return; done++;
-    });
-    else {
-      if (t < 0) { const n = S().tracks.length; if (C.exec('track.add', { mode: 4 }) === false || S().tracks.length === n) { g.say(msg('files-the-song-has-all-the-rows')); return false; } t = n; C.exec('track.rename', { t, value: plain(got[0][0]).slice(0, 24) }); }
-      let s = at.bar * 16; const K = window.S88Clips, T = { rate: id => (TK.info(id) || {}).rate || 48000, len: id => (TK.info(id) || {}).frames || 0 };
-      for (const [f, id] of got) { const clip = { media: id, at: s, lock: 0, bpm: S().bpm, name: plain(f) }; if (C.exec('clip.add', { clip }, { at: { track: t } }) === false) break; done++; s = Math.ceil(K.geo(clip, T, K.clock(S(), M.tempoMap(S()))).end / 16 - 1e-6) * 16; } // (several follow one another, each from a bar)
-      g.U.t = t;
-    }
-  } finally { Doc.end(); Doc.collapse(from, card ? 'USE SAMPLE' : 'ADD AUDIO'); }
-  const names = list(got.slice(0, done).map(([f]) => plain(f))); if (done) said = at.kind === 'row' ? msg('files-dropped-in-row', { files: names, count: done, bar: at.bar + 1 })
-    : at.kind === 'pad' ? msg('files-dropped-on-pads', { files: names, count: done, pads: list(got.slice(0, done).map((_, i) => g.padsOf(S().tracks[t])[at.pad + i])) })
-      : msg('files-dropped-on-sound', { files: names, name: cardName(g, at) });
+    done = await C.exec(row ? 'audio.import' : 'sample.import', row ? { files: list, at: at.bar * 16, free: true, ...(at.t < 0 ? { add: true } : { t }) }
+      : { files: list, t, ...(at.op >= 0 ? { op: at.op } : { alone: true }), ...(at.kind === 'pad' ? { pad: at.pad } : {}) });
+  } finally { held.forEach(k => Host.letGo(k)); }
+  done = Array.isArray(done) && done.length > 0;
+  if (done && row) g.U.t = t;
   g.paint();
-  // Leave a command's refusal on the display if nothing landed.
-  if (said || no) g.say(said && no ? msg('app-two-sentences', { first: said, second: no }) : said || no);
-  if (done && card) g.hearSoon(t, at.kind === 'pad' ? at.pad : undefined);
-  return !!done && !card;
+  if (done && !row) g.hearSoon(t, at.kind === 'pad' ? at.pad : undefined);
+  return done && row;
 }
 // ---- the mark, while a file is held over the page
 let mark = null;

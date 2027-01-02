@@ -28,6 +28,7 @@ Table: Commands on this page
 | [`grid.put`](#grid-put) | Places an effect in an empty cell. |
 | [`insert.add`](#insert-add) | Adds an insert after the ones that are already there. |
 | [`insert.bypass`](#insert-bypass) | Turns an insert off, or on again. |
+| [`insert.compare`](#insert-compare) | Plays two versions of an effect in turn while the song plays, each as loud as the other. |
 | [`insert.copy`](#insert-copy) | Copies an insert to another place or another track. |
 | [`insert.duration`](#insert-duration) | Sets the length of the loop in a TAPE LOOP insert to a note length. |
 | [`insert.key`](#insert-key) | Chooses the sound that controls an insert, such as the kick drum that makes a compressor turn the bass down. |
@@ -250,6 +251,32 @@ song.tracks[2].inserts[0].on: was 1, now 0
 ```
 
 See also: [`insert.mix`](cmd-insert.md#insert-mix), [`insert.remove`](cmd-insert.md#insert-remove).
+
+## insert.compare
+
+```text
+insert.compare [a=MAP] [b=MAP] [on=TEXT] [slot=WHOLE] [track=WHOLE] [pad=WHOLE] [bus=WHOLE] [loss=WHOLE] [whole=TRUE]
+```
+
+Plays two versions of an effect in turn while the song plays, each as loud as the other. The song does not change.
+
+Table: Arguments of insert.compare
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `a` | map | No |  |  | The settings of the first version: a map with `p`, `mix` and `on`. |
+| `b` | map | No |  |  | The settings of the second version. |
+| `on` | string | No | a, b, none |  | Which one is heard, `"a"` or `"b"`. `"none"` ends it. Without `a` and `b`, it turns the two that are there over. |
+| `slot` | whole number | No |  |  | The place of the effect, from 0. |
+| `track` | whole number | No |  |  | The track. Without it, the selected one. |
+| `pad` | whole number | No |  |  | The drum that the effect is on. |
+| `bus` | whole number | No |  |  | The bus that the effect is on. |
+| `loss` | whole number | No |  |  | The place of the effect among those of the whole song. |
+| `whole` | true or false | No |  |  | The settings are those of the instrument, and not of an effect. |
+
+This command has no example here. It plays a sound, and nothing plays here.
+
+See also: [`insert.add`](cmd-insert.md#insert-add).
 
 ## insert.copy
 
