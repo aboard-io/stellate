@@ -14,6 +14,9 @@
   },
   "files": [
     "ui/types/units.d.ts",
+    "ui/types/repl.d.ts",
+    "ui/types/kept.d.ts",
+    "ui/types/song-files.d.ts",
     "ui/types/generators.d.ts",
     "ui/types/globals.d.ts",
     "ui/types/render.d.ts",

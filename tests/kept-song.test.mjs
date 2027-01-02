@@ -445,22 +445,21 @@ function visit(d) {
 }
 const daw = readFileSync(new URL('../ui/daw.js', import.meta.url), 'utf8');
 const startup = daw.slice(daw.indexOf('  const store = window.S88KeptSong'), daw.indexOf('  G = window.S88DawSettings'));
-const files = readFileSync(new URL('../ui/daw-files.js', import.meta.url), 'utf8');
-/** @param {Page} page @param {string} raw */
+const files = ['os/app/song-files.js', 'daw-files.js'].map(f => readFileSync(new URL('../ui/' + f, import.meta.url), 'utf8')).join(';\n');
+/** the song's menu hands it over, by the command song.original @param {Page} page @param {string} raw */
 async function exportOriginal(page, raw) {
   let saved;
+  /** @type {Map<string, { run(c: object, a: object): Promise<unknown> }>} */
+  const commands = new Map();
   const win = {
-    S88: {}, S88KeptSong: page, S88L10n: { t: String }, S88App: { capture: { fresh: () => false } },
+    S88: {}, S88KeptSong: page, S88L10n: { t: String }, S88App: { capture: { fresh: () => false } }, S88Host: { say() {} },
+    S88C: { defs(_scope = '', list = []) { for (const c of list) commands.set(c.id, c); }, exec: (id = '', a = {}) => commands.get(id)?.run({}, a) },
     S88L: { downloadsCapability() {}, exportFile(_name = '', bytes = new Uint8Array()) { saved = bytes; return { ok: true }; } },
   };
-  const items = runInNewContext(files + ';window.S88DawFiles.items', {
+  const originals = runInNewContext(files + ';window.S88DawFiles.originals', {
     window: win, innerWidth: 1600, TextEncoder, addEventListener() {}
   });
-  assert.ok(typeof items === 'function');
-  const rows = items({ say() {} }, { closest: () => ({ clientWidth: 1600, querySelector: () => true }) });
-  const save = rows.find((/** @type {{label?:string}} */ row) => row.label === 'files-save-original');
-  assert.ok(save);
-  await save.go();
+  await originals({ say() {} }, {});
   assert.deepEqual(saved, new TextEncoder().encode(raw));
 }
 for (const local of both) for (const full of both) for (const reason of ['schema','tempo','version','broken','false','throw']) {
@@ -481,8 +480,8 @@ for (const local of both) for (const full of both) for (const reason of ['schema
   await runInNewContext('(async () => {' + startup + '})()', {
     window: { S88KeptSong: page, S88Daw: {}, S88Drawers: { ready() {} } },
     M:model, URLSearchParams, location:{search:''}, blank:()=>blank,
-    C: { exec(_id = '', {song: s} = {song:blank}) {
-      if (s === blank) { current = s; return true; }
+    C: { exec(_id = '', {song: s, giveUp} = {song:blank, giveUp:false}) {
+      if (s === blank) { current = s; if (giveUp) model.acceptSong(); return true; }
       installs++;
       if (reason === 'throw') throw Error('installation failed');
       return false;

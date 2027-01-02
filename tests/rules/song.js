@@ -84,7 +84,7 @@ module.exports = ({ S, O, M, aims, loose, small }) => {
       breaks: [makes(s => { s.automation = [{ id: 'a1', points: [{ bar: 4, val: 0 }, { bar: 1, val: 1 }] }]; })], fits: fine },
     { id: 'points-in-range', says: 'A point of a line is between its bottom and its top', each: noMore(s => (s.automation || []).flatMap((/** @type {any} */ l) => l.points.some((/** @type {any} */ p) => !(p.val >= 0 && p.val <= 1)) ? [`the line ${l.id} leaves its range`] : [])), breaks: [makes(s => { s.automation = [{ id: 'a1', points: [{ bar: 0, val: 3 }] }]; })], fits: fine },
     { id: 'clips-take-time', says: 'A clip of sound has a length (0: all of its recording), and begins inside its recording and after the start of the song', each: noMore(s => s.tracks.flatMap((/** @type {any} */ t, /** @type {number} */ k) => (t.clips || []).some((/** @type {any} */ c) => c.at < 0 || (c.len ?? 0) < 0 || (c.from ?? 0) < 0) ? [`track ${k + 1} has a clip of less than no length, or before the start`] : [])),
-      breaks: [makes(s => { s.tracks[0].clips = [{ media: 1, at: -1, from: 0, len: 10 }]; }), makes(s => { s.tracks[0].clips = [{ media: 1, at: 0, from: 0, len: 0 }]; })], fits: fine },
+      breaks: [makes(s => { s.tracks[0].clips = [{ media: 1, at: -1, from: 0, len: 10 }]; }), makes(s => { s.tracks[0].clips = [{ media: 1, at: 0, from: 0, len: -4 }]; })], fits: fine },
 
     // ---- where sound goes
     { id: 'no-sound-goes-in-a-ring', says: 'A group never sends its sound into itself, however far round', always: ({ song }) => { const b = song.buses || [], k = b.findIndex((/** @type {any} */ g, /** @type {number} */ i) => (g.out | 0) > 0 && round(i, j => (b[j]?.out | 0) - 1)); return k < 0 || `group ${k + 1} goes round to itself`; },

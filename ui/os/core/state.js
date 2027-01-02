@@ -30,6 +30,10 @@ const SHAPE = {
   more: {}, // the folds that are open (docs/HIG.md 6), by id; kept between visits
   spl: { src: '', out: [], err: '', ran: 0, name: '' }, // SPL (53): the script being written, its last run's output, any error, the commands it ran, the shipped script opened (spl.open)
   console: { open: 0, log: [], hist: [], at: [], more: [], draft: '', hi: -1, focus: 0, n: 0, cur: null, links: null, clip: null, tab: null }, // THE CONSOLE (54): open, what it showed, the lines typed, the part worked in, a block being gathered
+  // THE CONSOLE'S WORDS (ui/os/app/repl-desk.js): the part they work on, as a path over what is in front (a track, a section, a
+  // pattern, measures); how notes are written and shown, the steps one takes (0: a bar is shared) and how much of them it sounds, in
+  // percent; the notes copied; the last cloud; the lines typed; the last answer
+  words: { path: [], style: 'notes', unit: 0, gate: 100, clip: null, cloud: null, typed: [], answer: null },
   // a control surface (ui/os/core/control-surface.js): what it has, the place and page in front, the menu's row; held: the knobs
   // touched; down: the pads held, each with the note it plays; grip: counts the touches, so each is one step of undo
   controls: { knobs: 8, pads: 32, steps: 16, path: 'Track > Sound', page: 0, shows: 'knobs', row: 0, bar: 0, mode: 'play',

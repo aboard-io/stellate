@@ -128,7 +128,7 @@ export async function live() {
     plays++;
     return true;
   }, stop() { stops++; }, end() { ends++; } } };
-  win.S88InstrumentName.connect({ ...page, pickerSong: { ops: O, doc: Doc }, browse: { get on() { return ear.on; },
+  win.S88InstrumentName.connect({ ...page, pickerSong: { ops: O }, browse: { get on() { return ear.on; },
     stop: ear.stop, end: ear.end, audition: ear.hear, watchHearing: ear.watch } });
   page.paint();
   const name = get('.instrument-name');

@@ -1,18 +1,13 @@
 {
   "ui/bridge.js": 1,
   "ui/browse.js": 2,
-  "ui/daw-files.js": 2,
   "ui/daw-plugins.js": 2,
   "ui/daw-sung.js": 1,
   "ui/export-page.js": 2,
   "ui/room-decks.js": 1,
-  "ui/room-export.js": 3,
   "ui/room-io.js": 1,
-  "ui/room-script.js": 2,
   "ui/room-tuning.js": 1,
   "ui/song-runner.js": 1,
   "ui/sound-kinds.js": 1,
-  "ui/surface-atlas.js": 1,
-  "ui/takes.js": 1,
-  "ui/video-synth/panel.js": 1
+  "ui/takes.js": 1
 }

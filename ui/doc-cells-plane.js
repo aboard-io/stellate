@@ -26,7 +26,7 @@ function bookOf(name, md) {
   return B;
 }
 /** what each cell makes and what it runs after, worked out from its words alone */
-async function planned(B) { const S = await sounding(); B.heard = S.get(B.name) || new Set(); if (!B.book) { const l = await library(); B.book = B.book || root.S88DocRun.book({ cells: () => B.cells, libs: l, run: (...a) => current === B ? root.S88Songs.cell(...a) : { ok: false }, live: () => current === B, show: () => {}, shelf: async () => ({ patches: root.S88L.loadPresets('patches') || [], kits: root.S88L.loadPresets('kits') || [] }) }); } B.book.replan(); B.plan = B.book.plan(); }
+async function planned(B) { const S = await sounding(); B.heard = S.get(B.name) || new Set(); if (!B.book) { const l = await library(); B.book = B.book || root.S88DocRun.book({ cells: () => B.cells, libs: l, run: (...a) => current === B ? root.S88Songs.cell(...a) : { ok: false }, live: () => current === B, show: () => {} }); } B.book.replan(); B.plan = B.book.plan(); }
 async function ready(B) { await root.S88Rooms.need(...RUNS); await root.S88SplBridge.ensureReady().catch(() => {}); await planned(B); }
 const drawAll = () => { for (const c of current?.cells || []) c.draw(); };
 async function quiet() { on = ''; clearInterval(watch); drawAll(); if (P) await P.stop(); }

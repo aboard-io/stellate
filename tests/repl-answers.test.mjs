@@ -8,16 +8,12 @@ const load = createRequire(import.meta.url), H = Object(load('./headless')).boot
 await H.ready;
 for (const f of ['repl-line', 'repl-engine', 'spl-next']) load('../ui/' + f + '.js');
 const W = Object.fromEntries(['S88', 'S88Doc', 'S88Ops', 'S88App', 'S88C', 'S88Repl', 'S88ReplLine', 'S88SoundKinds'].map(k => [k, Reflect.get(globalThis, k)])), M = W.S88, Doc = W.S88Doc, O = W.S88Ops, A = W.S88App, C = W.S88C;
-/** @type {string[]} */
+const U = Reflect.get(globalThis, 'S88State').U, Host = Reflect.get(globalThis, 'S88Host');
+/** where the page was asked to go, and that it was asked to play @type {string[]} */
 const went = [];
-let track = 0, section = 0;
-const host = {
-  song: () => M.song, activeTrack: () => track, setActiveTrack: (/** @type {number} */ t) => { track = t; }, selectedSec: () => section, setSelectedSec: (/** @type {number} */ k) => { section = k; },
-  activePat: (/** @type {number} */ t) => M.song.tracks[t].cur || 0, setActivePat() {}, isPlaying: () => false, togglePlay: () => { went.push('play'); }, setTab: (/** @type {string} */ id) => { went.push('tab ' + id); }, clearLog() {}, presets: () => [],
-  undo: () => Doc.undo(), redo: () => Doc.redo(), dispatch: (/** @type {object[]} */ ops, /** @type {string} */ label) => Doc.dispatch(ops, { label }), lastDocError: () => Doc.errors.at(-1) || '',
-  historyLen: () => Doc.history.length, collapseHistory: (/** @type {number} */ from, /** @type {string} */ label) => Doc.collapse(from, label), go: (/** @type {string} */ id) => { went.push(id); }, kinds: () => W.S88SoundKinds,
-};
-let repl = W.S88Repl.create(host);
+Host.use({ go: (/** @type {string} */ to) => { went.push(to); } });
+A.transport = (/** @type {string} */ what) => { went.push(what); };
+let repl = W.S88Repl.create();
 /** @param {string} line */
 const run = async line => {
   /** @type {string[]} */
@@ -29,7 +25,7 @@ const run = async line => {
 };
 const first = JSON.stringify(M.song);
 /** the song it began with, with these changes @param {(s: { band?: object, buses: object[], tracks: { name: string, inserts: object[] }[], mix: { inserts: object[] } }) => void} [edit] */
-const fresh = edit => { const s = JSON.parse(first); edit?.(s); assert.notEqual(Doc.load(s), false); track = 0; went.length = 0; repl = W.S88Repl.create(host); };
+const fresh = edit => { const s = JSON.parse(first); edit?.(s); assert.notEqual(Doc.load(s), false); U.track = 0; U.arrange.at = 0; went.length = 0; repl = W.S88Repl.create(); };
 let count = 0;
 /** @param {string} name @param {() => Promise<void>} fn */
 const check = async (name, fn) => { fresh(); await fn(); ++count; console.log('ok   ' + name); };
@@ -62,9 +58,9 @@ await check('what lab cannot do is an error, and changes nothing', async () => {
   assert.match(r.err, /holds 15 effects/); assert.equal(r.out, '');
   // (and a song that says no, whatever its reason)
   fresh();
-  const dispatch = host.dispatch;
-  host.dispatch = () => false;
-  try { r = await run('lab limitlab'); } finally { host.dispatch = dispatch; }
+  const { dispatch } = Doc;
+  Doc.dispatch = () => false;
+  try { r = await run('lab limitlab'); } finally { Doc.dispatch = dispatch; }
   assert(r.err); assert.equal(r.out, '');
 });
 await check('lab voice opens the panel of a track that sings, and says so when none does; lab canvas opens Canvas', async () => {
@@ -72,18 +68,18 @@ await check('lab voice opens the panel of a track that sings, and says so when n
   try {
     A.W.sings = (/** @type {unknown} */ t) => t === M.song.tracks[1];
     let r = await run('lab voice');
-    assert.equal(r.err, ''); assert.equal(track, 1); assert.deepEqual(went, ['tab sound']); assert(r.out.includes(M.song.tracks[1].name));
+    assert.equal(r.err, ''); assert.equal(U.track, 1); assert.deepEqual(went, ['sound']); assert(r.out.includes(M.song.tracks[1].name));
     A.W.sings = () => false; went.length = 0;
     r = await run('lab voice');
     assert.match(r.err, /No track sings/); assert.deepEqual(went, []);
   } finally { A.W.sings = sings; }
-  await run('lab canvas'); assert.deepEqual(went, ['lab:handwriting']);
+  await run('lab canvas'); assert.deepEqual(went, ['#lab:handwriting']);
 });
 
 await check('each line of several is run or refused aloud', async () => {
   const other = M.song.bpm === 91 ? 92 : 91;
   let r = await run('bpm ' + other + '\nmute 1\nplay');
-  assert.equal(r.err, ''); assert.equal(M.song.bpm, other); assert(M.song.tracks[0].mute); assert.deepEqual(went, ['play']);
+  assert.equal(r.err, ''); assert.equal(M.song.bpm, other); assert(M.song.tracks[0].mute); assert.deepEqual(went, ['PLAY']);
   r = await run('bpm 100\r\nwobble 3\r\n\r\nbpm 101');
   assert.match(r.err, /wobble/); assert.equal(M.song.bpm, 101);
   r = await run('bpm 102\nbpm fast'); assert.match(r.err, /^bpm fast: /);
@@ -122,7 +118,7 @@ await check('the history gives back the line that was being written', async () =
   await run('bpm 90'); await run('bpm 91');
   assert.equal(repl.histUp('= c4 e'), 'bpm 91'); assert.equal(repl.histUp('bpm 91'), 'bpm 90'); assert.equal(repl.histUp('bpm 90 5'), 'bpm 90 5');
   assert.equal(repl.histDown('bpm 90 5'), 'bpm 91'); assert.equal(repl.histDown('bpm 91'), '= c4 e'); assert.equal(repl.histDown('= c4 e'), '= c4 e');
-  repl = W.S88Repl.create(host); assert.equal(repl.histUp('x'), 'x');
+  repl = W.S88Repl.create(); assert.equal(repl.histUp('x'), 'x');
 });
 
 await check('a line is explained as it is read, in the console and in a script', async () => {

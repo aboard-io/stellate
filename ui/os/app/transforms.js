@@ -1217,7 +1217,7 @@ C.defs('notes', [
     args: { id: 'str?', preset: 'str?', program: 'obj?', spl: 'str?', t: 'int?', p: 'int?', fromBar: 'int?', toBar: 'int?', notes: 'list?', live: 'bool?', separateVoices: 'bool?', seed: 'int?', off: 'bool?' },
     writes: [],
     examples: [{ say: 'Try a fugue of four voices', args: { preset: 'fugue-4', live: true } }, { say: 'Take it off', args: { off: true } }],
-    when: (c, a) => !!a.off || !!(c.s.tracks && c.s.tracks[a.t != null ? a.t : c.t]),
+    when: (c, a) => !!a.off || a.notes ? !!a.off || a.notes.length > 0 : !!c.s.tracks[a.t ?? c.t]?.patterns[a.p ?? c.s.tracks[a.t ?? c.t].cur]?.notes.length,
     whyNot: () => 'Choose a track with notes first',
     gen: () => ({ off: true }),
     run: (c, a) => {

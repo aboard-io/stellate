@@ -134,9 +134,14 @@ C.defs('global', [
   // another song in place of this one: an open, whatever it came from. It is a copy with an id of its own, so that saving it writes over
   // nothing, unless entry says which of your songs it is. fresh: the song of a page that begins, as it is. A song heard before it is chosen (COMPOSE's choices) is no change yet: song.audition puts it
   // where the song is, with the song's own kept aside, and song.auditionEnd keeps it, one undo step, or puts the song back
-  { id: 'song.load', args: { song: 'obj', name: 'str?', entry: 'str?', fresh: 'bool?' }, label: 'PUT A SONG IN', noIcon: 'a song', tip: 'Put a whole song in the place of this one. Undo brings the last one back; fresh starts the history again', when: (c, a) => !!a.song && Array.isArray(a.song.tracks) && a.song.tracks.length > 0, whyNot: 'Give it a song, with a track at least', gen: c => ({ song: O.clone(c.s) }),
+  { id: 'song.load', args: { song: 'obj', name: 'str?', entry: 'str?', fresh: 'bool?', giveUp: 'bool?', back: 'bool?' }, label: 'PUT A SONG IN', noIcon: 'a song', tip: 'Put a whole song in the place of this one. Undo brings the last one back; fresh starts the history again. back: it is this song as it was, which plays on. giveUp: with fresh, the last one could not be read, and is not waited for any more', when: (c, a) => !!a.song && Array.isArray(a.song.tracks) && a.song.tracks.length > 0, whyNot: 'Give it a song, with a track at least', gen: c => ({ song: O.clone(c.s) }),
     run: (c, a, o) => {
-      if (a.fresh) return Doc.load(a.name ? { ...a.song, name: a.name } : a.song, { opening: true, beforeLoad: putBack });
+      if (a.back) return Doc.load(a.song, { undoable: true, label: o?.label || 'PUT BACK' });
+      if (a.fresh) {
+        const opened = Doc.load(a.name ? { ...a.song, name: a.name } : a.song, { opening: true, beforeLoad: putBack });
+        if (opened && a.giveUp) M.acceptSong();
+        return opened;
+      }
       if (!A.setSong({ ...a.song, id: M.newId() }, a.name, { label: o?.label || 'OPEN', beforeLoad: putBack })) return false;
       M.acceptSong();
       if (a.entry) window.S88L.setEntry(M.song.id || '', a.entry, M.song.name);

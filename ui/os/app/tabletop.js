@@ -496,7 +496,7 @@ C.defs('tabletop', [
       .map((/** @type {string} */ w) => ({ label: msg('tabletop-worn-' + w), value: w }))
   }),
   act('mend', { slot: 'int|str?' }, c => { const t = wornOut(c, {}); return t ? { slot: t.slot } : null; }, repairs),
-  act('scars', { slot: 'int|str?', list: 'list?', broken: 'list?' }, () => null, { ...repairs, noGen: true,
+  act('scars', { slot: 'int|str?', list: 'list?', broken: 'list?' }, () => null, { ...repairs, outside: 'what is broken is heard of from the sound engine', noGen: true,
     when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && !!wornOut(c, a) && (!!a.list || !!M.call), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => (trackOf(c.s, a.t) < 0 ? NONE() : !wornOut(c, a) ? msg('tabletop-why-no-wear') : msg('tabletop-why-no-engine')),
     run: (/** @type {any} */ c, /** @type {any} */ a) => {
       const song = M.song, t = trackOf(c.s, a.t), slot = wornOut(c, a).slot; if (a.list) return [O.set(['tracks', t, 'host', 'state'], T.acts.scars(read(c.s, t), { slot, list: a.list, broken: a.broken }))];

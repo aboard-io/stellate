@@ -310,7 +310,7 @@ interface S88AppApi {
   sung: any; // (sung.js)
   CLIP_SETTINGS: Record<string, [number, number] | 'text' | 'word' | 'list'>;
   /** a page's loop of bars, for transport.loopBars: null ends it */
-  barLoop: { on(): boolean; range(): { from: number, to: number }; set(loop: { from: number, to: number } | null, on?: boolean): void; part(): { from: number, to: number }; told(): void };
+  barLoop: { on(): boolean; range(): { from: number, to: number }; set(loop: { from: number, to: number } | null, on?: boolean, forget?: boolean): void; part(): { from: number, to: number }; told(): void };
   /** notes recorded into a part that goes round (os/app/record-notes.js). round: the part, or -1 */
   /** whether the track whose input is asked for is still in front: a page puts it in before audio.input */ inputSeen?: (() => boolean) | null;
   /** the plug-ins that are being frozen, by where the host has them */ freezing: Set<string>;

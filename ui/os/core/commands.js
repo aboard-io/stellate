@@ -218,8 +218,8 @@ const question = (c, ctx, args, how) => {
   if (q && !how.confirmed) return { kind: 'confirm', title: call(q.title, ctx, args), text: call(q.text, ctx, args), ok: q.ok || 'OK' };
   return p && args.value === undefined ? { kind: 'prompt', title: call(p.title, ctx, args), text: call(p.text, ctx, args), value: call(p.value, ctx, args, ''), max: p.max || 20, upper: p.upper } : null;
 };
-/** the engine's calls that only make a sound, move the playhead or follow what is chosen */
-const LIGHT = new Set(['noteOn', 'noteOff', 'liveNoteOn', 'liveNoteOff', 'keyIn', 'allOff', 'say', 'modWheel', 'select', 'loopSelect', 'go', 'setSong', 'editSong', 'setValues', 'launchScene', 'locate', 'transport', 'play', 'stop', 'fill']);
+/** the engine's calls that only make a sound, move the playhead, follow what is chosen or read a list */
+const LIGHT = new Set(['noteOn', 'noteOff', 'liveNoteOn', 'liveNoteOff', 'keyIn', 'allOff', 'say', 'modWheel', 'select', 'loopSelect', 'go', 'setSong', 'replaceSong', 'editSong', 'setValues', 'launchScene', 'locate', 'transport', 'play', 'stop', 'fill', 'listPresets', 'listSongs']);
 C.rules = []; C.strict = false;
 // Chance is this session's number and how many commands were run: what is tried falls as it will when it is done, and the same session run
 // again from the same number falls the same way
@@ -295,7 +295,7 @@ C.hints = (family, f) => { hints.set(family, f); };
 const say = Host.say;
 Host.say = text => { engine.said(String(text)); if (!engine.trying) say(text); };
 /** the host's calls that only tell something, and those that give a promise. Each of the others does something in the world */
-const TELLS = ['said', 'say', 'now', 'frame', 'hidden', 'gesture', 'micRead', 'pictures', 'use', 'headless', 'nextFrame', 'clamp'], LATER = ['pickFile', 'script', 'mic', 'encoder', 'soundDevices', 'soundOutput', 'midiInputs'];
+const TELLS = ['said', 'say', 'now', 'frame', 'hidden', 'gesture', 'micRead', 'kept', 'pictures', 'use', 'headless', 'nextFrame', 'clamp'], LATER = ['pickFile', 'script', 'mic', 'encoder', 'soundDevices', 'soundOutput', 'midiInputs'];
 for (const k of Object.keys(Host)) if (!TELLS.includes(k)) { const door = /** @type {(...a: unknown[]) => unknown} */ (Reflect.get(Host, k)); Reflect.set(Host, k, (/** @type {unknown[]} */ ...a) => !engine.reaches(k) ? door(...a) : LATER.includes(k) ? Promise.resolve(null) : false); }
 M.onlyTried = what => engine.reaches(what);
 /** give it a command, its file's own in place of the words that stood for it @param {CommandSpec} c @param {boolean} [again] */
@@ -322,9 +322,12 @@ Object.defineProperty(C, 'ran', { enumerable: true, get: () => engine.log.map(l 
 C.watchers = []; // fn(id, args) told of each command as it runs (a lesson's steps)
 C.all = () => { list ||= engine.ordered().map(e => e.command.own); return list.slice(); };
 C.get = spec;
+const Waits = (async () => {}).constructor;
 C.def = c => {
   if (!c.id) throw new Error('a command without an id');
   c.scope = c.scope || 'global';
+  // (one that is written to wait cannot be only tried: what it does comes later)
+  if (!c.outside && c.run instanceof Waits) c.outside = 'it waits for something';
   if (c.requires) { const req = c.requires, own = c.when; c.whenOwn = own; c.when = (ctx, args) => req.every(n => C.holds(n, ctx, args)) && (!own || own(ctx, args)); }
   give(c, later?.waits(c.id)); return c;
 };

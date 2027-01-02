@@ -4655,6 +4655,7 @@
       "places"
     ],
     "design.genre.redo": [],
+    "design.genre.refresh": [],
     "design.genre.remove": [
       "name"
     ],
@@ -5224,7 +5225,8 @@
       "track"
     ],
     "drone.save": [
-      "value"
+      "value",
+      "track"
     ],
     "drone.set": [
       "control",
@@ -5665,7 +5667,8 @@
     ],
     "fm.bankSave": [],
     "fm.export": [
-      "operator"
+      "operator",
+      "name"
     ],
     "fm.exportBank": [
       "operator"
@@ -5820,6 +5823,13 @@
     "game.make": [
       "text"
     ],
+    "genre.back": [
+      "name"
+    ],
+    "genre.keep": [
+      "text",
+      "was"
+    ],
     "glitches.copy": [],
     "go.all": [],
     "go.arrange": [],
@@ -5856,6 +5866,14 @@
     "go.zoom": [
       "by"
     ],
+    "grid.export": [
+      "track",
+      "bus",
+      "pad"
+    ],
+    "grid.forget": [
+      "name"
+    ],
     "grid.join": [
       "track",
       "bus",
@@ -5875,7 +5893,9 @@
       "track",
       "bus",
       "pad",
-      "data"
+      "data",
+      "name",
+      "text"
     ],
     "grid.move": [
       "track",
@@ -5891,6 +5911,12 @@
       "cell",
       "type",
       "program"
+    ],
+    "grid.save": [
+      "track",
+      "bus",
+      "pad",
+      "name"
     ],
     "groove.save": [
       "value"
@@ -6358,13 +6384,48 @@
       "velocity",
       "own"
     ],
+    "lab.export": [
+      "slot",
+      "track",
+      "pad",
+      "g",
+      "loss",
+      "text"
+    ],
+    "lab.forget": [
+      "type",
+      "name"
+    ],
     "lab.list": [],
+    "lab.load": [
+      "slot",
+      "track",
+      "pad",
+      "g",
+      "loss",
+      "name",
+      "text"
+    ],
     "lab.put": [
       "type",
       "track",
       "ir",
       "mix",
       "main"
+    ],
+    "lab.rename": [
+      "type",
+      "name",
+      "to"
+    ],
+    "lab.save": [
+      "slot",
+      "track",
+      "pad",
+      "g",
+      "loss",
+      "name",
+      "text"
     ],
     "lane.add": [
       "target"
@@ -6843,9 +6904,17 @@
       "name",
       "text"
     ],
+    "macro.export": [
+      "name",
+      "text"
+    ],
     "macro.key": [
       "name",
       "key"
+    ],
+    "macro.open": [
+      "name",
+      "text"
     ],
     "macro.remove": [
       "name"
@@ -6907,6 +6976,12 @@
     "midi.clockIn": [
       "value"
     ],
+    "midi.in": [
+      "status",
+      "a",
+      "b",
+      "track"
+    ],
     "midi.learn": [
       "at",
       "controller"
@@ -6938,6 +7013,9 @@
     ],
     "midi.tapPad": [
       "on"
+    ],
+    "midi.teach": [
+      "at"
     ],
     "midi.web": [],
     "mix.ab": [
@@ -9709,6 +9787,11 @@
     ],
     "sdk.builder.undo": [],
     "sdk.copySpec": [],
+    "sdk.exportApp": [
+      "text",
+      "blueprint",
+      "format"
+    ],
     "sdk.exportFloppy": [],
     "sdk.list": [],
     "sdk.shareUrl": [],
@@ -10097,6 +10180,12 @@
       "disk",
       "project",
       "score",
+      "tracks",
+      "chords",
+      "fingers",
+      "font",
+      "video",
+      "videoFormat",
       "format",
       "rate",
       "range",
@@ -10133,7 +10222,9 @@
       "song",
       "name",
       "entry",
-      "fresh"
+      "fresh",
+      "giveUp",
+      "back"
     ],
     "song.master": [
       "value"
@@ -10156,6 +10247,12 @@
     ],
     "song.name": [
       "value"
+    ],
+    "song.openLink": [
+      "url"
+    ],
+    "song.original": [
+      "index"
     ],
     "song.player": [
       "value"
@@ -11228,7 +11325,9 @@
       "bar",
       "chord"
     ],
-    "transport.loopOff": [],
+    "transport.loopOff": [
+      "forget"
+    ],
     "transport.loopTurn": [],
     "transport.metro": [],
     "transport.play": [
@@ -11430,6 +11529,10 @@
       "slot",
       "name",
       "item"
+    ],
+    "videosynth.save": [
+      "slot",
+      "name"
     ],
     "videosynth.set": [
       "slot",
@@ -11886,6 +11989,123 @@
     "west.strike": [],
     "west.use": [
       "value"
+    ],
+    "word.abc": [
+      "text"
+    ],
+    "word.accent": [
+      "text"
+    ],
+    "word.add": [
+      "text"
+    ],
+    "word.alias": [
+      "text"
+    ],
+    "word.append": [
+      "text"
+    ],
+    "word.cascade": [
+      "text"
+    ],
+    "word.clear": [],
+    "word.cloud": [
+      "text"
+    ],
+    "word.copy": [],
+    "word.cutoff": [
+      "text"
+    ],
+    "word.del": [],
+    "word.down": [
+      "text"
+    ],
+    "word.drums": [
+      "text"
+    ],
+    "word.euclid": [
+      "text"
+    ],
+    "word.gate": [
+      "text"
+    ],
+    "word.genre": [
+      "text"
+    ],
+    "word.harm": [
+      "text"
+    ],
+    "word.hear": [],
+    "word.help": [
+      "text"
+    ],
+    "word.history": [],
+    "word.hold": [
+      "text"
+    ],
+    "word.in": [
+      "text"
+    ],
+    "word.inv": [],
+    "word.key": [
+      "text"
+    ],
+    "word.labs": [
+      "text"
+    ],
+    "word.len": [
+      "text"
+    ],
+    "word.lines": [
+      "text"
+    ],
+    "word.ls": [
+      "text"
+    ],
+    "word.mangle": [
+      "text"
+    ],
+    "word.oct": [
+      "text"
+    ],
+    "word.out": [
+      "text"
+    ],
+    "word.paste": [],
+    "word.pitch": [
+      "text"
+    ],
+    "word.rev": [],
+    "word.rows": [],
+    "word.scale": [
+      "text"
+    ],
+    "word.show": [],
+    "word.slide": [
+      "text"
+    ],
+    "word.stats": [],
+    "word.step": [
+      "text"
+    ],
+    "word.style": [
+      "text"
+    ],
+    "word.sub": [
+      "text"
+    ],
+    "word.unit": [
+      "text"
+    ],
+    "word.up": [
+      "text"
+    ],
+    "word.vel": [
+      "text"
+    ],
+    "word.where": [],
+    "word.write": [
+      "text"
     ],
     "words.edit": [
       "note"

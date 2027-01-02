@@ -386,7 +386,7 @@ const cutAt = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a = {}) =
 const pairOf = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const k = clipK(c, a), j = a.j != null ? a.j | 0 : nextOf(c, k); return clips(c)[k] && clips(c)[j] && j !== k ? [k, j] : null; };
 
 C.defs('audio', [
-  { id: 'audio.sample', needs: c => isAudio(c) ? null : ['track.mode', { v: 3 }], args: { group: 'str?' }, label: 'A SAMPLE TO TAPE', short: 'SAMPLE', icon: 'oSAMPLE', requires: ['audio.track'],
+  { id: 'audio.sample', outside: 'it waits for the sound of a sample', needs: c => isAudio(c) ? null : ['track.mode', { v: 3 }], args: { group: 'str?' }, label: 'A SAMPLE TO TAPE', short: 'SAMPLE', icon: 'oSAMPLE', requires: ['audio.track'],
     when: (c, a) => isAudio(c) && !!sampleGroup(a.group) && clips(c).length < 256, whyNot: c => isAudio(c) ? 'Choose an instrument on SAMPLE first' : 'Make this an AUDIO track first',
     tip: (c, a) => { const g = sampleGroup(a.group); return g ? 'Put ' + g.group + ' from the library on the track as a take' : 'A recording from the library, as a take on the track'; },
     gen: (c, r) => { const gs = D.sampleGroups(); return gs.length ? { group: gs[rnd(r, gs.length)].group } : null; },

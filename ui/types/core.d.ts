@@ -1351,7 +1351,7 @@ interface S88ScoreApi {
   resolveRepeats(writtenBars: number, repeats?: SongScoreMeta['repeats'], jumps?: SongScoreMeta['jumps']): { playOrder: number[]; writtenBars: number; barToPlayed: number[][]; playedToBar: number[] };
   syncRepeats(song: Song, o?: { writtenBars?: number; repeats?: SongScoreMeta['repeats']; jumps?: SongScoreMeta['jumps']; sources?: number[]; nextScore?: SongScoreMeta }): { ok: boolean; why?: string; ops?: Op[]; playMap?: SongScoreMeta['playMap'] };
   toSong(score: ScoreDoc, o: { patches: BandPatchPreset[]; kits: BandKitPreset[]; into?: Song | null }): { song: Song; report: Record<string, unknown> };
-  fromSong(song: Song, o?: { from?: number; to?: number; grown?: Record<string, unknown>; preserveRepeats?: boolean }): ScoreDoc;
+  fromSong(song: Song, o?: { from?: number; to?: number; grown?: Record<string, unknown>; preserveRepeats?: boolean; includeMuted?: boolean }): ScoreDoc;
   [k: string]: any;
 }
 declare var S88Score: S88ScoreApi;

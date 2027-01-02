@@ -1,21 +1,23 @@
 // THE PROMPT'S SONGS IN ONE LINE (docs/ONE-LINE.md): what a line typed there does, the pictures of what it made, what may come next
 // as it is typed, and the library's own lines to begin with (ui/spl/lines). The language: ui/os/music/one-line.js. The song is
 // changed by the command song.line. window.S88ReplLine:
-//   is(raw)               for here?                       run(raw, push)    done, with { prefill } when it was refused
+//   is(raw)               a song?                         for(raw)          a song, or a word about them (lines, explain)?
+//   run(raw, push)        done, with { prefill } when it was refused
 //   suggest(raw)          { help, items }                 starts()          what an empty prompt offers
 //   place(said)           where an address that an answer prints goes: { id, text }, or null when there is no such place
 //   picture(made, take)   the parts as small drawings; take(text) is given a part's own line when its name is pressed
 (function (root) {
 'use strict';
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t, A = () => root.S88App, C = () => root.S88C;
-let songs = /** @type {{ id: string, name: string, about: string, line: string }[] | null} */ (null), wait = /** @type {Promise<any> | null} */ (null), last = '';
+let songs = /** @type {ReplLibraryLine[] | null} */ (null), last = '';
 const nice = (/** @type {string} */ s) => s[0].toUpperCase() + s.slice(1).toLowerCase();
-/** the library's lines, asked for once */
-const library = () => wait ||= (root.S88L ? root.S88L.fetchJSON('spl/scripts.json') : Promise.resolve(null)).then((/** @type {any} */ d) => { songs = (d && d.lines || []).filter((/** @type {any} */ x) => x.line).map((/** @type {any} */ x) => ({ ...x, name: nice(x.name) })); if (!songs || !songs.length) wait = null; return songs || []; }, () => { wait = null; return []; });
+/** the library's lines (S88App.oneLines), and here once they have come */
+const library = () => A().oneLines().then((/** @type {NonNullable<typeof songs>} */ l) => songs = l);
 const one = () => A() && A().oneLine;
 /** (a command of the graph given a line, song.line text="Am 126; ...", is SPL's) */
 const COMMAND = /^\s*[a-z]\w*\.\w+(?:\s|$)/i;
-const is = (/** @type {string} */ raw) => /^lines?(\s+\w+)?$/i.test(raw.trim()) || /^explain\s+.+/i.test(raw.trim()) || (/[:\s<]/.test(raw) && !COMMAND.test(raw) && !!one() && one().is(raw));
+const WORD = /^\s*(?:lines?\s*(?:\s\w+\s*)?$|explain\s+.)/i;
+const is = (/** @type {string} */ raw) => !WORD.test(raw) && /[:\s<]/.test(raw) && !COMMAND.test(raw) && !!one() && one().is(raw);
 
 /** Older names of chapters, which some answers still print, and the chapters that say it now. @type {Readonly<Record<string, string>>} */
 const MOVED = { labs: 'effects-rack', tuning: 'tunings', notation: 'score', voice: 'voices', canvas: 'studios', world: 'tunings', shortcuts: 'access' };
@@ -35,25 +37,6 @@ let refused = ''; // the line that the log has just said is wrong: it is not sai
 /** @param {string} raw @param {(kind: string, text: any) => void} push */
 const run = async (raw, push) => {
   refused = '';
-  const exp = /^explain\s+(.+)$/i.exec(raw.trim());
-  if (exp && exp[1]) {
-    await one().ready();
-    const q = exp[1].trim(), all = await library();
-    const found = all.find((/** @type {{ id: string, name: string, line: string }} */ x) => x.id === q.toLowerCase() || x.name.toLowerCase() === q.toLowerCase());
-    const target = found ? found.line : q;
-    const ex = one().explain(target);
-    if (!ex.ok) { push('err', ex.error); return { prefill: raw, adjust: null }; }
-    push('out', (found ? found.name + ': ' + target + '\n\n' : '') + one().explained(ex));
-    return { prefill: null, adjust: null };
-  }
-  const list = /^lines?(?:\s+(\w+))?$/i.exec(raw.trim());
-  if (list) {
-    const pick = list[1];
-    const all = await library(), it = pick && all.find((/** @type {any} */ x) => x.id === pick.toLowerCase() || x.name.toLowerCase().startsWith(pick.toLowerCase()));
-    if (it) { push('out', it.about); return { prefill: it.line, adjust: null }; }
-    if (pick) { push('err', msg('line-no-such', { name: pick, some: all.map((/** @type {any} */ x) => x.id).join(', ') })); return { prefill: null, adjust: null }; }
-    for (const x of all) push('out', { text: x.name + ': ' + x.line, line: x.line }); return { prefill: null, adjust: null };
-  }
   try {
     await one().ready(); const playing = A().playing(), r = one().read(raw); if (!r.ok) throw new Error(r.error);
     const known = (await library()).find((/** @type {any} */ x) => x.line === raw), made = await C().exec('song.line', known ? { text: raw, name: known.name } : { text: raw }); last = raw;
@@ -117,5 +100,5 @@ const suggest = raw => {
 };
 /** for an empty prompt: play what the last line made, the last line to change, the library's */
 const starts = () => { library(); return [...(last ? [{ label: 'play', insert: 'play', desc: msg('repl-cmd-play') }, { label: msg('line-last'), insert: last, desc: last }] : []), ...['acid', 'minuet', 'dub', 'fugue', 'maths'].map(id => (songs || []).find(x => x.id === id)).filter(Boolean).map((/** @type {any} */ x) => ({ label: x.name, insert: x.line, desc: x.about })), { label: 'lines', insert: 'lines', desc: msg('repl-cmd-lines') }]; };
-root.S88ReplLine = { is, run, suggest, starts, picture, library, place, ADDRESS };
+root.S88ReplLine = { is, for: (/** @type {string} */ raw) => WORD.test(raw) || is(raw), run, suggest, starts, picture, library, place, ADDRESS };
 })(typeof window !== 'undefined' ? window : globalThis);

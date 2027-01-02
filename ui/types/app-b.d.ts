@@ -81,7 +81,7 @@ interface S88AppApi {
   /** what went wrong drawing, for the tests */
   errors: string[]; // (shell.js)
   /** the song out as a floppy PNG: its bytes, null when it failed */
-  exportSong(): Promise<Uint8Array | null>; // (shell.js)
+  exportSong(): Promise<{ name: string } | false> | boolean; // (shell.js)
   /** a pad of a DRUMS track muted (padMute) or soloed (padSolo) live */
   padBit(tr: Track | null | undefined, key: 'padMute' | 'padSolo', k: number): boolean; // (shell.js)
   /** a pad silent now (muted, or another soloed) */

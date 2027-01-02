@@ -49,13 +49,13 @@ const live = small => (box, track, face, hand) => {
 };
 const GROUPS = () => [...[1, 2, 3, 4, 5, 6].map(n => ({ id: 'op' + n, title: msg('sextant-group-op', { op: n }), keys: X().OP.map(q => 'op' + n + '.' + q[0]) })),
   { id: 'voice', title: msg('sextant-group-voice'), keys: ['algorithm', 'feedback', 'sync', 'transpose', 'smooth'] }, { id: 'lfo', title: msg('sextant-group-lfo'), keys: X().ALLV.filter(q => q[0].startsWith('lfo.')).map(q => q[0]) }, { id: 'pitch', title: msg('sextant-group-pitch'), keys: X().ALLV.filter(q => q[0].startsWith('pitch.')).map(q => q[0]) }];
-/** a voice file read, and one written @param {ClassicFace} _face @param {RackLabHoldHandle} rack */
-function files(_face, rack) {
+/** a voice file read, and one written @param {ClassicFace} face @param {RackLabHoldHandle} rack */
+function files(face, rack) {
   const { h } = root.S88Plain, Fm = root.S88Fm, line = h('p', { class: 'rk-set-say', role: 'status' }, msg('sextant-file-about')), list = h('div', { class: 'sx-voices' }), input = /** @type {HTMLInputElement} */ (h('input', { type: 'file', accept: '.syx,application/octet-stream', hidden: true }));
   /** @param {{ fm?: Uint8Array | number[]; name?: string }} v */
   const take = v => rack.run('voice', { value: v.fm }, msg('sextant-do-voice'));
   input.addEventListener('change', async () => { const f = input.files && input.files[0]; input.value = ''; if (!f) return; const got = Fm.parse(new Uint8Array(await f.arrayBuffer())).voices.filter(v => v.kind === 'FM6'); list.replaceChildren(); if (!got.length) { line.textContent = msg('sextant-file-none'); return; } line.textContent = msg('sextant-file-choose'); list.append(...got.map(v => h('button', { type: 'button', class: 'pl-b', onclick: () => take(v) }, v.name || msg('sextant-title')))); if (got.length === 1 && got[0]) take(got[0]); });
-  const save = () => { const s = /** @type {Record<string, unknown> & { fm: number[]; alg?: unknown }} */ (rack.st()); root.S88Host.download((X().nameOf(s) || 'sextant').replace(/[^\w-]+/g, '-').toLowerCase() + '.syx', Fm.single6(s.fm), 'application/octet-stream'); line.textContent = s.alg ? msg('sextant-file-own', { n: (s.fm[134] ?? 0) + 1 }) : msg('sextant-file-about'); };
+  const save = () => { const s = /** @type {Record<string, unknown> & { fm: number[]; alg?: unknown }} */ (rack.st()); if (!root.S88C.exec('fm.export', { name: face.name })) return; line.textContent = s.alg ? msg('sextant-file-own', { n: (s.fm[134] ?? 0) + 1 }) : msg('sextant-file-about'); };
   return h('section', { class: 'sx-files' }, h('h3', null, msg('sextant-file')), h('div', { class: 'rk-set-row' }, h('button', { type: 'button', class: 'pl-b', 'data-k': 'read', onclick: () => input.click() }, msg('sextant-file-read')), h('button', { type: 'button', class: 'pl-b', 'data-k': 'write', onclick: save }, msg('sextant-file-write')), input), line, list);
 }
 /** @param {HTMLElement} el @param {number} track @param {ClassicFace} face @param {ClassicHand} hand */

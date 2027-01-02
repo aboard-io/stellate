@@ -163,5 +163,17 @@ C.defs('videosynth',Object.entries(actions).map(([id,args])=>({
   gen:genFor(id),
   run:(c,a)=>change(c.s,id,a)
 })));
+// What is kept in the thing goes with the song. This keeps it for every song.
+C.defs('videosynth',[{
+  id:'videosynth.save', args:{slot:'int',name:'str'}, writes:[], icon:'save',
+  label:()=>score().words.save,tip:'Keep the picture as it is now on this computer, by name',
+  words:['keep','preset','picture'], outside:'it is kept on this computer', noGen:'it writes to the computer',
+  when:(c,a)=>!!change(c.s,'keep',a),
+  whyNot:(c,a)=>score().words[find(c.s,a.slot)?'invalid':'missing'],
+  run:(c,a)=>{
+    const {bank:_,...item}=patch(find(c.s,a.slot));
+    return root.S88L.saveUser('videosynth',a.name.trim(),item).then(()=>true);
+  }
+}]);
 root.S88VideoPatch = {find,table,patch,accepts};
 })(window);

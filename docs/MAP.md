@@ -60,25 +60,25 @@ Nearly all of these run `song.load` since 1 January 2027, most of them through `
 | New song, in the song menu | [`daw-files.js:260`](../ui/daw-files.js#L260) | map | `song.load`. The page's blank song has sounds and chords; the one of `song.init` is another |
 | "Blank" on the start page | [`home.js:164`](../ui/home.js#L164) | map | `song.load`, the same |
 | The example song on the start page | [`home.js:145`](../ui/home.js#L145) | map | `song.load` |
-| Open or drop a song file: PNG, JSON, S88, SPL | [`daw-files.js:26`](../ui/daw-files.js#L26) | todo | needs one: the song goes in by `song.load`. Reading the file needs a command that takes its bytes, as `song.import` does |
-| Open or drop a .dawproject | [`daw-files.js:67`](../ui/daw-files.js#L67) | todo | needs one: the song goes in by `song.load`. Reading it needs `song.import`, widened to this kind of file |
-| Open a link to a song | [`daw-files.js:195`](../ui/daw-files.js#L195) | todo | needs one: the song goes in by `song.load`. `song.link` makes the address, and nothing reads one |
-| Open a link to a sound | [`daw-files.js:198`](../ui/daw-files.js#L198) | todo | goes round `sound.put`. It is `song.edit` now |
+| Open or drop a song file: PNG, JSON, S88, SPL | [`daw-files.js:38`](../ui/daw-files.js#L38) | map | `song.import`: it reads the file and runs `song.load` |
+| Open or drop a .dawproject | [`daw-files.js:38`](../ui/daw-files.js#L38) | map | `song.import` |
+| Open a link to a song | [`daw-files.js:144`](../ui/daw-files.js#L144) | map | `song.openLink`, which reads what `song.link` makes |
+| Open a link to a sound | [`daw-files.js:144`](../ui/daw-files.js#L144) | map | `song.openLink`, which runs `sound.put` |
 | Compose: open what was composed | [`room-compose.js:213`](../ui/room-compose.js#L213) | map | `song.load` (`band.newSong` makes one of its own) |
 | Compose: open a world study | [`room-compose.js:233`](../ui/room-compose.js#L233) | map | `song.load` |
 | First song: Open in Notes | [`room-first.js:231`](../ui/room-first.js#L231) | map | `song.load` |
 | House tune: Open in Notes | [`room-house.js:207`](../ui/room-house.js#L207) | map | `song.load` |
 | Keep as my song, from a studio, a lab or a lesson | [`room-host.js:61`](../ui/room-host.js#L61) | map | `song.load` |
 | Open a song composed in a studio | [`room-host.js:85`](../ui/room-host.js#L85) | map | `song.load` |
-| Console: `genre NAME`, `genre hear` | [`room-script.js:151`](../ui/room-script.js#L151) | map | `song.load` |
+| Console: `genre NAME`, `genre hear` | [`repl-looks.js:380`](../ui/os/app/repl-looks.js#L380) | map | `word.genre`, which runs `song.load` |
 | Make an example in the manual the song | [`doc-cells-plane.js:95`](../ui/doc-cells-plane.js#L95) | map | `song.load` |
 | Open the song that came with a comment | [`surface-feedback.js:57`](../ui/surface-feedback.js#L57) | map | `song.load` |
 | Genre Studio: begin a genre's song | [`genre-studio-map.js:197`](../ui/genre-studio-map.js#L197) | map | `song.load` |
 | Acid and Pulse: the last draft comes back | [`loop-studio.js:135`](../ui/loop-studio.js#L135) | map | `song.load` |
 | Loss: a kept song or a copy of yours comes in | [`loop-studio.js:650`](../ui/loop-studio.js#L650) | map | `song.load` |
 | Stellate 85: open as a new song | [`stellate-85.js:408`](../ui/stellate-85.js#L408) | map | `song.load` |
-| Instrument picker: back to the first instrument | [`instrument-picker.js:219`](../ui/instrument-picker.js#L219) | todo | goes round `edit.undo`, or `track.instrument`. It puts the whole song back |
-| The first page with a draft that cannot be read | [`daw.js:1016`](../ui/daw.js#L1016) | todo | needs one: the blank song is `song.load`. That the draft is given up is not said by any command |
+| Instrument picker: back to the first instrument | [`instrument-picker.js:219`](../ui/instrument-picker.js#L219) | map | `song.load` with `back`: this song as it was, one step to undo |
+| The first page with a draft that cannot be read | [`daw.js:962`](../ui/daw.js#L962) | map | `song.load` with `fresh` and `giveUp` |
 
 ## 2. Changes to the song that the page works out
 
@@ -119,19 +119,19 @@ The page makes a list of changes. `A.editBy` looks for a command that does just 
 
 ## 3. The console's words
 
-The console sends lists too. Words that set one value do run their command, and are in section 12.
+The console only reads a line: a word is a command of its own (`word.up`) or another name of one. Words that set one value are in section 12.
 
 | What is done | Where | State | Command, or why not |
 | --- | --- | --- | --- |
-| `write`, `append`, `up`, `inv`, `euclid`, `abc`, `del` and others that rewrite notes | [`repl-engine.js:635`](../ui/repl-engine.js#L635), [`room-script.js:144`](../ui/room-script.js#L144) | todo | goes round `notes.put`, `notes.set`, `notes.erase`, `notes.transpose`, `notes.abc`, `drum.euclid`. All of the console's lists leave through the second place |
-| `slide`, `accent`, `vel`, `mangle` and others over some bars | [`repl-engine.js:1039`](../ui/repl-engine.js#L1039) | todo | goes round `notes.set`, `notes.shape`, `lane.set`, `mangle.add` |
-| `track add`, `track remove`, `section copy`, `section move` and others | [`repl-engine.js:1519`](../ui/repl-engine.js#L1519) | todo | goes round `track.add`, `track.remove`, `section.copy`, `section.move` |
-| `lab EFFECT` | [`repl-engine.js:1559`](../ui/repl-engine.js#L1559) | todo | goes round `lab.put` |
-| `meter` | [`repl-engine.js:2298`](../ui/repl-engine.js#L2298) | todo | goes round `song.meter` |
-| `tempo off`, `tempo` at a bar | [`repl-engine.js:2229`](../ui/repl-engine.js#L2229) | todo | goes round `tempo.clear`, `tempo.point` |
-| `tuning` | [`repl-engine.js:2406`](../ui/repl-engine.js#L2406) | todo | goes round `tuning.set` |
-| `chord C Am F G` | [`repl-engine.js:2592`](../ui/repl-engine.js#L2592) | todo | goes round `prog.write` |
-| `preset NAME` | [`room-script.js:146`](../ui/room-script.js#L146) | todo | goes round `preset.load` |
+| `write`, `append`, `up`, `inv`, `euclid`, `abc`, `del` and others that rewrite notes | [`repl-engine.js:347`](../ui/repl-engine.js#L347) | map | `word.write`, `word.append`, `word.up`, `word.inv`, `word.euclid`, `word.abc`, `word.del`: one command for each word |
+| `slide`, `accent`, `vel`, `mangle` and others over some bars | [`repl-engine.js:347`](../ui/repl-engine.js#L347) | map | `word.slide`, `word.accent`, `word.vel`, `word.mangle` and the rest of the family |
+| `track add`, `track remove`, `section copy`, `section move` and others | [`repl-engine.js:274`](../ui/repl-engine.js#L274) | map | `track.add`, `track.remove`, `track.rename`, `section.add`, `section.copy`, `section.ghost`, `section.remove`, `section.move` |
+| `lab EFFECT` | [`repl-engine.js:261`](../ui/repl-engine.js#L261) | map | `lab.put` |
+| `meter` | [`repl-engine.js:258`](../ui/repl-engine.js#L258) | map | `song.meter` |
+| `tempo off`, `tempo` at a bar | [`repl-engine.js:254`](../ui/repl-engine.js#L254) | map | `tempo.clear`, `tempo.point`, `song.swell` |
+| `tuning` | [`repl-engine.js:266`](../ui/repl-engine.js#L266) | map | `tuning.write` |
+| `chord C Am F G` | [`repl-engine.js:250`](../ui/repl-engine.js#L250) | map | `prog.write` |
+| `preset NAME` | [`repl-engine.js:252`](../ui/repl-engine.js#L252) | map | `preset.load` |
 
 ## 4. Keys and notes played by hand
 
@@ -239,34 +239,34 @@ Kept in the browser, by name, and mostly lost to scripts and to the other apps.
 
 | What is done | Where | State | Command, or why not |
 | --- | --- | --- | --- |
-| Save the song from the map | [`surface-atlas.js:111`](../ui/surface-atlas.js#L111) | todo | goes round `song.save` |
-| Effect grid: save by name | [`daw-effects.js:423`](../ui/daw-effects.js#L423) | todo | `grid.save` |
-| Effect grid: save as a file | [`daw-effects.js:427`](../ui/daw-effects.js#L427) | todo | with `grid.save` |
-| Effect grid: throw one away | [`daw-effects.js:412`](../ui/daw-effects.js#L412) | todo | `grid.forget`. **The page has no way to do it either** |
-| Lab effect: save, rename, delete a sound | [`kit/fx-labs.js:2482`](../ui/kit/fx-labs.js#L2482) | todo | `sound.keep` and `preset.remove`, widened to this kind |
-| Lab effect: save as a file | [`kit/fx-labs.js:2504`](../ui/kit/fx-labs.js#L2504) | todo | `instrument.export` is the like |
-| Video synth: keep a picture | [`video-synth/panel.js:403`](../ui/video-synth/panel.js#L403) | todo | needs one: in the `film` family |
-| A rack or studio: keep as my own, in its room | [`room-face.js:113`](../ui/room-face.js#L113) | todo | goes round `instrument.saveAs` |
-| Drone on a track: save this sound | [`drone-lab.js:743`](../ui/drone-lab.js#L743) | todo | goes round `drone.save`, `instrument.saveAs` |
-| Console: `genre new`, a field, `genre back` | [`genre-book.js:54`](../ui/genre-book.js#L54) | todo | goes round `design.genre.save`, `design.genre.remove`. They may use another store: not compared |
+| Save the song from the map | [`surface-atlas.js:111`](../ui/surface-atlas.js#L111) | map | `song.save` |
+| Effect grid: save by name | [`daw-effects.js:402`](../ui/daw-effects.js#L402) | map | `grid.save`; `grid.load` puts one back by its `name` |
+| Effect grid: save as a file | [`daw-effects.js:405`](../ui/daw-effects.js#L405) | map | `grid.export`; `grid.load` reads its `text` |
+| Effect grid: throw one away | [`daw-effects.js:404`](../ui/daw-effects.js#L404) | map | `grid.forget`, in the grid's menu |
+| Lab effect: save, rename, delete a sound | [`kit/fx-labs.js:2437`](../ui/kit/fx-labs.js#L2437) | map | `lab.save`, `lab.rename`, `lab.forget`, `lab.load` |
+| Lab effect: save as a file | [`kit/fx-labs.js:2450`](../ui/kit/fx-labs.js#L2450) | map | `lab.export` |
+| Video synth: keep a picture | [`video-synth/panel.js:401`](../ui/video-synth/panel.js#L401) | map | `videosynth.keep` in the song, and `videosynth.save` for every song |
+| A rack or studio: keep as my own, in its room | [`room-face.js:113`](../ui/room-face.js#L113) | map | `instrument.saveAs` |
+| Drone on a track: save this sound | [`drone-lab.js:743`](../ui/drone-lab.js#L743) | map | `drone.save`, with the track |
+| Console: `genre new`, a field, `genre back` | [`genre-book.js:152`](../ui/genre-book.js#L152) | map | `genre.keep`, `genre.back`. A store of its own, of scripts; that of `design.genre.save` has genres as data |
 | First song and house tune: the draft | [`room-first.js:65`](../ui/room-first.js#L65) | out | it keeps itself (decision 2) |
 | Lessons: your answers and drafts | [`learn-engine.js:908`](../ui/learn-engine.js#L908) | out | decision 2 |
-| Script: the draft, and a file of it | [`room-script.js:499`](../ui/room-script.js#L499) | todo | needs one: a file of a script. `macro.edit` keeps one by name |
+| Script: the draft, and a file of it | [`room-script.js:494`](../ui/room-script.js#L494) | map | `macro.export`, `macro.open`. The draft keeps itself (decision 2) |
 
 ## 10. Going out: export
 
 | What is done | Where | State | Command, or why not |
 | --- | --- | --- | --- |
-| Export room, in the app | [`room-export.js:108`](../ui/room-export.js#L108) | todo | goes round `song.export` |
-| Export room, in the app: stop | [`room-export.js:126`](../ui/room-export.js#L126) | todo | goes round `song.exportStop`. It runs too, and does not know of the app's own export |
-| Export dialog: closing it stops the export | [`export-page.js:451`](../ui/export-page.js#L451) | todo | goes round `song.exportStop` |
-| Export the video | [`room-export.js:158`](../ui/room-export.js#L158) | todo | `song.export` has no video |
-| The song as a picture (a disk) | [`daw-files.js:178`](../ui/daw-files.js#L178) | todo | goes round `song.export` with `disk` |
-| A song that could not be read, saved as it was | [`daw-files.js:175`](../ui/daw-files.js#L175) | todo | needs one: a small one |
-| Score as a picture | [`room-score.js:1793`](../ui/room-score.js#L1793) | todo | goes round `song.export` with `score` |
-| Tape deck: Print WAV | [`sound-workshops.js:125`](../ui/sound-workshops.js#L125) | todo | goes round `radiophonic.wav` |
-| Sextant: save the voice as .syx | [`kit/classics/sextant.js:58`](../ui/kit/classics/sextant.js#L58) | todo | goes round `fm.export`, widened to one in a rack |
-| App builder: .spl, app.json, the bundle | [`kit/spl-builder.js:604`](../ui/kit/spl-builder.js#L604) | todo | `sdk.exportFloppy` is near |
+| Export room, in the app | [`room-export.js:93`](../ui/room-export.js#L93) | map | `song.export` |
+| Export room, in the app: stop | [`room-export.js:98`](../ui/room-export.js#L98) | map | `song.exportStop`, the app's own export too |
+| Export dialog: closing it stops the export | [`export-page.js:470`](../ui/export-page.js#L470) | map | `song.exportStop` |
+| Export the video | [`room-export.js:93`](../ui/room-export.js#L93) | map | `song.export` with `video` |
+| The song as a picture (a disk) | [`daw-files.js:128`](../ui/daw-files.js#L128) | map | `song.export` with `disk` |
+| A song that could not be read, saved as it was | [`daw-files.js:127`](../ui/daw-files.js#L127) | map | `song.original` |
+| Score as a picture | [`room-score.js:1764`](../ui/room-score.js#L1764) | map | `song.export` with `score` |
+| Tape deck: Print WAV | [`sound-workshops.js:120`](../ui/sound-workshops.js#L120) | map | `radiophonic.wav` |
+| Sextant: save the voice as .syx | [`kit/classics/sextant.js:58`](../ui/kit/classics/sextant.js#L58) | map | `fm.export` with the `name` of the one in the rack |
+| App builder: .spl, app.json, the bundle | [`room-script.js:368`](../ui/room-script.js#L368) | map | `sdk.exportApp` |
 
 ## 11. Transport, undo, plug-ins and devices
 
@@ -309,8 +309,8 @@ Nothing to add. The check's count can go down if the code moves into the command
 | Cut, copy and paste several clips | [`daw-hands.js:176`](../ui/daw-hands.js#L176) | map | `cell.copyAll`, `cell.pasteAll`, `cell.clearAll`, `cell.moveAll`, which take notes and recordings together |
 | Record sound with a count | [`daw-tracks.js:413`](../ui/daw-tracks.js#L413) | map | `audio.record` |
 | Load an effect grid, or a file of one | [`daw-effects.js:416`](../ui/daw-effects.js#L416) | map | `grid.load` |
-| Console: `bpm`, `swing`, `main`, `bars` | [`repl-engine.js:2222`](../ui/repl-engine.js#L2222) | map | `song.bpm`, `song.swing`, `song.master`, `section.bars`, found by `A.editBy` |
-| Console: `mute`, `solo`, `vol`, `pan` | [`repl-engine.js:2439`](../ui/repl-engine.js#L2439) | map | `track.mute`, `track.solo`, `track.level`, `track.pan`, found in the same way |
+| Console: `bpm`, `swing`, `main`, `bars` | [`repl-engine.js:253`](../ui/repl-engine.js#L253) | map | `song.bpm`, `song.swing`, `song.master`, `section.bars` |
+| Console: `mute`, `solo`, `vol`, `pan` | [`repl-engine.js:275`](../ui/repl-engine.js#L275) | map | `track.mute`, `track.solo`, `track.level`, `track.pan` |
 | A list of changes from anything drawn on the DAW page | [`daw.js:96`](../ui/daw.js#L96) | map | `song.edit`, or the command that `A.editBy` finds |
 | The DAW opens a session | [`bridge.js:649`](../ui/bridge.js#L649) | map | `song.load` |
 | Export room, and the Export dialog | [`room-export.js:118`](../ui/room-export.js#L118) | map | `song.export`, by `S88ExportPage.ask` |

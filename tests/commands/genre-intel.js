@@ -121,10 +121,9 @@ module.exports = (H, assert) => {
   T['genre room: the quick line\'s lab goes to the main mix when told, and says only what was taken'] = async () => {
     await open('HOUSE');
     if (!win.S88Repl) require('../../ui/repl-engine.js');
-    let takes = true;
     /** @type {TestLine} */
-    const eng = win.S88Repl.create({ song: () => M.song, activeTrack: () => 1, selectedSec: () => 0, activePat: () => 0, presets: () => [], clearLog() {}, lastDocError: () => '',
-      dispatch: (/** @type {object[]} */ ops, /** @type {string} */ label) => takes ? Doc.dispatch(ops, { label }) : false });
+    const eng = win.S88Repl.create(), { dispatch } = Doc;
+    win.S88State.U.track = 1;
     const run = async (/** @type {string} */ line) => {
       /** @type {string[]} */
       const l = [];
@@ -135,8 +134,9 @@ module.exports = (H, assert) => {
     assert(/main mix/.test(await run('lab verblab ir=jazz-club mix=30 main')));
     assert((M.song.mix.inserts || []).some((/** @type {Slot} */ x) => x.irId === 'jazz-club' && x.mix === 30));
     assert.strictEqual(dials(M.song.buses), room, 'the song\'s own room is not touched');
-    takes = false;
-    const said = await run('lab verblab ir=concert-hall main') + await run('lab delaylab');
+    Doc.dispatch = () => false;
+    let said = '';
+    try { said = await run('lab verblab ir=concert-hall main') + await run('lab delaylab'); } finally { Doc.dispatch = dispatch; }
     assert(/err/.test(said) && !/Added|Set/.test(said), said);
   };
   T['genre room: a change that is not taken is not said, and one that changes nothing is no step'] = async () => {

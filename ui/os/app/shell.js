@@ -48,6 +48,7 @@ const drumTracks = (/** @type {Song} */ s) => s.tracks.map((t, i) => t.mode === 
 const startLfos = () => [{}, { shape: 7 }, {}].map(o => M.lfo(Object.assign({ div: M.LFO_DIVS.indexOf('1/4') }, o)));
 /** @type {Record<string, { tip: string, make: (s: Song) => any }>} */
 const KINDS = {
+  PLAIN: { tip: 'one plain wave, to make a sound from', make: () => ({ name: 'Synth', mode: 0, patch: D.initPatch() }) },
   KEYS: { tip: 'a grand piano', make: s => ({ name: 'Grand piano', mode: 0, level: 80, patch: M.patch({ name: 'GRAND PIANO', algo: 0, lfo: startLfos() }) }) },
   DRUMS: { tip: 'the drum kit the song has, or eight pads', make: s => { const has = s.tracks.find(t => t.mode === 3 && t.kit); return Object.assign({ name: 'Drums', mode: 3, level: 90 }, has ? { kit: A.clone(has.kit) } : {}); } },
   VOICE: { tip: 'a singer, and words to sing', make: s => ({ name: 'Singer', mode: 0, level: 84, patch: M.patch({ name: 'Singer', algo: 11, filter: 0, cut: 127, width: 40, lfo: startLfos(),
@@ -244,16 +245,16 @@ C.defs('global', [
   { id: 'transport.from', args: { bar: 'num?' }, label: 'PLAY THE SONG FROM', icon: 'play', tip: (c, a) => a.bar == null ? 'Play the song from where it stands' : 'Play the song from bar ' + (Math.floor(a.bar) + 1), gen: (c, r) => ({ bar: Math.floor(r() * 4) }), run: (c, a) => { goBar(a.bar); if (!(M.transport && M.transport.playing)) M.play(); A.followEngine(); } },
   { id: 'transport.locate', args: { bar: 'num' }, label: 'GO TO A BAR', icon: 'jump', tip: 'Put the playhead at a bar. A song that plays goes on from there', gen: (c, r) => ({ bar: Math.floor(r() * 4) }), run: (c, a) => { goBar(a.bar); } },
   { id: 'transport.loopBars', args: { from: 'num', to: 'num', on: 'bool?', label: 'str?', kind: 'str?', sec: 'int?', bar: 'int?', chord: 'int?' }, label: 'LOOP SOME BARS', icon: 'loop', on: () => A.barLoop.on(), when: (_c, a) => a.to > a.from, whyNot: 'The loop ends after it starts', tip: 'Play from one bar to another over and over', gen: () => ({ from: 0, to: 2 }), run: (_c, a) => { A.barLoop.set({ from: a.from, to: a.to }, a.on !== false); } },
-  { id: 'transport.loopOff', args: {}, label: 'LOOP OFF', icon: 'right', when: () => A.barLoop.on(), whyNot: 'No bars are looping', needs: () => ['transport.loopBars', { from: 0, to: 2 }], tip: 'Let the song go on past the loop', gen: () => ({}), run: () => { A.barLoop.set(null); } },
+  { id: 'transport.loopOff', args: { forget: 'bool?' }, label: 'LOOP OFF', icon: 'right', when: (_c, a) => !!a.forget || A.barLoop.on(), whyNot: 'No bars are looping', needs: () => ['transport.loopBars', { from: 0, to: 2 }], tip: 'Let the song go on past the loop. With forget, its bars are not kept either', examples: [{ say: 'stop looping', args: {} }], gen: () => ({}), run: (_c, a) => { A.barLoop.set(null, false, !!a.forget); } },
   { id: 'transport.loopTurn', args: {}, label: 'LOOP ON OR OFF', icon: 'loop', on: () => A.barLoop.on(), tip: 'Loop the bars that were looping last, or this section, or let the song go on', gen: () => ({}), run: () => { A.barLoop.set(A.barLoop.on() ? null : A.barLoop.range()); } },
   { id: 'transport.metro', args: {}, label: 'METRONOME', icon: 'metro', on: () => !!(M.transport && M.transport.metro), tip: 'Metronome on or off', gen: () => ({}), run: () => { M.transport.metro = !M.transport.metro; } },
   { id: 'transport.quant', args: { value: 'num' }, label: 'STRAIGHTEN WHAT IS RECORDED', short: 'STRAIGHTEN', icon: 'noteQuantise', get: () => M.transport.quant ?? 100, tip: 'How far a recorded note is moved onto the steps, from 0, as it was played, to 100', gen: (_c, r) => ({ value: Math.floor(r() * 101) }), run: (_c, a) => { M.transport.quant = Host.clamp(Math.round(a.value), 0, 100); } },
   { id: 'transport.fill', args: { on: 'bool' }, label: 'FILL', icon: 'fill', on: () => !!M.fill, tip: 'Hold to play the fill steps', gen: (c, r) => ({ on: r() < 0.5 }), run: (c, a) => { M.fill = !!a.on; } },
   { id: 'file.rename', args: {}, label: 'RENAME…', icon: 'rename', tip: 'Rename the song', prompt: { title: 'RENAME SONG', text: "The song's name:", value: c => c.s.name || 'SONG', max: 20 }, gen: (c, r) => ({ value: 'NAME ' + Math.floor(r() * 9) }), run: (c, a) => [O.set(['name'], a.value)] },
   // files made from the song: one command, whatever asks (a dialog, the REPL's words, a script). The page that can render lends its hands (A.exporter)
-  { id: 'song.export', outside: 'it hands over a file', args: { mix: 'bool?', stems: 'bool?', stemsThroughMaster: 'bool?', bext: 'bool?', als: 'bool?', abl: 'bool?', dawproject: 'bool?', devices: 'str?', pluginFormat: 'str?', midi: 'str?', musicxml: 'str?', mxl: 'bool?', split: 'bool?', disk: 'bool?', project: 'bool?', score: 'bool?', format: 'str?', rate: 'int?', range: 'str?', from: 'int?', to: 'int?', tail: 'num?' }, label: 'EXPORT', icon: 'export', tip: 'Make files of the song: the mix, a stem for each track, MIDI or MusicXML, a floppy with the song in it, the open score, or the project',
-    screen: 'The sound is rendered beside a page and saved by it; the MIDI and the floppy too', when: (c, a) => a.score ? !!A.songFile : a.disk || a.project ? true : !A.exporter && A.noteFile && A.noteFile.can(a) ? true : !!A.exporter && !A.exporter.plan(a).error, whyNot: (c, a) => A.exporter ? String(A.exporter.plan(a).error || '') : 'Nothing here can render a song', gen: () => ({ disk: true }),
-    run: (c, a) => { if (a.disk || a.project || a.score) return A.songFile ? A.songFile(a.disk ? 'disk' : a.score ? 'score' : 'project').then(f => { if (f) Host.download(f.name, f.bytes, f.mime); return !!f; }) : A.exportSong(); return A.exporter ? A.exporter.run(a) : A.noteFile && A.noteFile.can(a) ? A.noteFile.save(a) : false; } },
+  { id: 'song.export', outside: 'it hands over a file', args: { mix: 'bool?', stems: 'bool?', stemsThroughMaster: 'bool?', bext: 'bool?', als: 'bool?', abl: 'bool?', dawproject: 'bool?', devices: 'str?', pluginFormat: 'str?', midi: 'str?', musicxml: 'str?', mxl: 'bool?', split: 'bool?', disk: 'bool?', project: 'bool?', score: 'bool?', tracks: 'list?', chords: 'bool?', fingers: 'bool?', font: 'str?', video: 'bool?', videoFormat: 'str?', format: 'str?', rate: 'int?', range: 'str?', from: 'int?', to: 'int?', tail: 'num?' }, label: 'EXPORT', icon: 'export', tip: 'Make files of the song: the mix, a stem for each track, MIDI or MusicXML, its video, a floppy with the song in it, its score, or the project',
+    screen: 'The sound is rendered beside a page and saved by it; the MIDI and the floppy too', when: (c, a) => a.score ? !!window.S88ScoreEngrave : a.disk || a.project ? true : !A.exporter && A.noteFile && A.noteFile.can(a) ? true : !!A.exporter && !A.exporter.plan(a).error, whyNot: (c, a) => a.score ? 'Nothing here can draw a score' : A.exporter ? String(A.exporter.plan(a).error || '') : 'Nothing here can render a song', gen: () => ({ disk: true }),
+    run: (c, a) => { if (a.score) { const f = A.scorePicture(a); if (!f) { Host.say('There are no notes to draw'); return false; } if (!Host.download(f.name, f.bytes, f.mime)) return false; Host.say('Saved ' + f.name); return { name: f.name }; } if (a.disk || a.project) return A.exportSong(); return A.exporter ? A.exporter.run(a) : A.noteFile && A.noteFile.can(a) ? A.noteFile.save(a) : false; } },
   { id: 'song.exportStop', args: {}, label: 'STOP THE EXPORT', icon: 'stop', tip: 'Give up the export under way', when: () => !!(A.exporter && A.exporter.busy()), whyNot: 'Nothing is being exported', gen: () => null, walk: 'an export under way, on a page', run: () => { if (A.exporter) A.exporter.stop(); } },
   { id: 'track.select', args: { t: 'int' }, label: 'SELECT TRACK', icon: 'hand', tip: (c, a) => 'Edit ' + (c.s.tracks[a.t] || c.tr).name, gen: (c, r) => ({ t: Math.floor(r() * c.s.tracks.length) }), requires: ['track.at'], run: (c, a) => { A.selectTrack(a.t); U.mix.sel = null; } },
   { id: 'track.step', args: { by: 'int' }, label: (_c, a) => a.by < 0 ? 'TRACK BEFORE' : 'NEXT TRACK', icon: 'hand', words: ['previous'], tip: 'Select the next track, or with -1 the one before. After the last comes the first', when: (c, a) => c.s.tracks.length > 1 && !!a.by, whyNot: c => c.s.tracks.length > 1 ? 'Say how many tracks to go by' : 'There is one track', gen: () => ({ by: 1 }), run: (c, a) => { const n = c.s.tracks.length; C.exec('track.select', { t: ((c.t + a.by) % n + n) % n }); } },
@@ -314,6 +315,7 @@ C.defs('global', [
         ...(mode === 4 ? { clips: [] } : {})
       };
       if (a.name) track.name = String(a.name).slice(0,24);
+      if (a.kind && a.mode != null && track.mode < 3 && a.mode < 3) track.mode = a.mode; // (a plain wave, one note at a time)
       A.addTrack(track, { label:C.labelOf('track.add',a), apart:a.apart });
     } },
   { id: 'track.addPreset', args: { kind: 'str', name: 'str', as: 'str?' }, when: (_c, a) => !!trackPreset(a),
@@ -497,16 +499,28 @@ C.defs('global', [
 // download a page starts), else the backend's exportFile (the plugin's save dialog; a browser's download). The
 // capability is asked for at once, inside the click, before anything is awaited.
 A.exportSong = () => {
-  const cap = L.downloadsCapability();
+  if (M.refusedSong !== undefined) return C.exec('song.original');
+  const cap = L.downloadsCapability(); Host.say(tongue.t('files-making-the-disk'));
   return (async () => {
-    try {
-      const png = await L.songPNG(), name = (M.song.name || 'SONG').replace(/[^\w -]/g, '').trim() + '.png';
-      const r = await L.exportFile(name, png, 'image/png', cap);
-      if (r.ok) Host.say('Exported ' + (r.where || name));
-      else Host.say(r.cancelled ? 'Export cancelled' : "Couldn't export: " + (r.error || 'the file was not written'));
-      return r.ok ? png : null;
-    } catch (e) { Host.say("Couldn't export: " + /** @type {Error} */ (e).message); return null; }
+    let r; const name = (M.song.name || 'SONG').replace(/[^\w -]/g, '').trim() + '.png';
+    try { r = await L.exportFile(name, await L.songPNG(), 'image/png', cap); } catch (e) { throw new Error(tongue.t('files-it-couldn-t-be-saved', { error: /** @type {Error} */ (e).message })); }
+    Host.say(r.ok ? tongue.t('files-saved-the-picture-has-the-song', { name: r.where || name }) : r.cancelled ? tongue.t('files-not-saved') : tongue.t('files-save-error', { error: r.error || '' }));
+    return r.ok ? { name: r.where || name } : false;
   })();
+};
+/** the song made into sound by the app that the page is in, where there is one that can. It asks where the file goes */
+A.appSound = {
+  can: () => !!M.host?.canExportAudio,
+  make: async (o, tell, signal) => {
+    const off = M.host.onEvent?.(e => { if (e?.type === 'exportProgress' && typeof e.progress === 'number') tell(e.progress); }), stop = () => { void M.host.cancelExport?.(); };
+    signal.addEventListener('abort', stop, { once: true }); tell(0.02);
+    try {
+      const { range, from, to, format, rate, tail, bext, stemsThroughMaster, mix, stems } = o, r = /** @type {any} */ (await M.host.exportAudio({ range, from, to, format, rate, tail, bext, stemsThroughMaster, mix, stems }));
+      if (r?.cancelled || signal.aborted) return null;
+      if (!r?.ok) throw new Error(r?.error || tongue.t('export-the-export-stopped', { error: 'native export failed' }));
+      return { name: r.name || r.files?.[0] || 'export.wav', blob: { size: (r.frames || 0) * 2 * (format === '16' ? 2 : format === '32f' ? 4 : 3) } };
+    } finally { signal.removeEventListener('abort', stop); off?.(); }
+  },
 };
 A.errors = [];
 // the engine's edits come in as ops: host automation, the pattern playing, recorded notes, slices to a kit

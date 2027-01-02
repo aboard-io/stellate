@@ -75,7 +75,7 @@ import { createRequire } from 'node:module';
  * @typedef {{ sampleGroups(): SampleGroupRec[] }} DataApi
  * @typedef {{ encodePresetUrl(track: object, base: string): { url: string } }} SongPackApi
  * @typedef {{ link(g: object, hash: string): Promise<boolean> }} DawFilesApi
- * @typedef {{ repl(src: string, song: SongRec, at: { track: number; section: number }, shelf: object): Promise<{ ok: boolean; error?: string; song: SongRec }> }} DocRunApi
+ * @typedef {{ cell(src: string, from: { lang: string; song: SongRec; at: { track: number; section: number } }): Promise<{ ok: boolean; error?: string; song: SongRec }> }} SongsApi
  * @typedef {{ mount(s: SongRec, t: number, built: object, page: object, sheet: object): object[]; sheetOf(page: object): object }} SynthbookLabApi
  * @typedef {{ PAGES?: { id: string; kit?: string }[] }} SynthbookPagesApi
  * @typedef {{ whole?: (name: string, ref: number) => () => object[] }} SoundKindsApi
@@ -126,7 +126,7 @@ if (!Reflect.get(globalThis, 'document')) {
     },
   });
 }
-for (const file of ['sound-kinds.js', 'song-pack.js', 'daw-files.js', 'doc-run.js', 'repl-engine.js', 'os/core/lab-synthbook.js', 'audition.js', 'daw-effects.js', 'browse.js']) {
+for (const file of ['sound-kinds.js', 'song-pack.js', 'daw-files.js', 'song-runner.js', 'repl-engine.js', 'os/core/lab-synthbook.js', 'audition.js', 'daw-effects.js', 'browse.js']) {
   loadScript(file);
 }
 
@@ -165,8 +165,8 @@ const isData = v => typeof prop(v, 'sampleGroups') === 'function';
 const isSongPack = v => typeof prop(v, 'encodePresetUrl') === 'function';
 /** @param {unknown} v @returns {v is DawFilesApi} */
 const isDawFiles = v => typeof prop(v, 'link') === 'function';
-/** @param {unknown} v @returns {v is DocRunApi} */
-const isDocRun = v => typeof prop(v, 'repl') === 'function';
+/** @param {unknown} v @returns {v is SongsApi} */
+const isSongs = v => typeof prop(v, 'cell') === 'function';
 /** @param {unknown} v @returns {v is SynthbookLabApi} */
 const isSynthbookLab = v => typeof prop(v, 'mount') === 'function';
 /** @param {unknown} v @returns {v is SoundKindsApi} */
@@ -200,7 +200,9 @@ const rawLib = needGlobal('S88Library'); assert.ok(isLibrary(rawLib)); const Lib
 const rawD = needGlobal('S88D'); assert.ok(isData(rawD)); const D = rawD;
 const rawPack = needGlobal('S88SongPack'); assert.ok(isSongPack(rawPack)); const SongPack = rawPack;
 const rawDF = needGlobal('S88DawFiles'); assert.ok(isDawFiles(rawDF)); const DawFiles = rawDF;
-const rawDR = needGlobal('S88DocRun'); assert.ok(isDocRun(rawDR)); const DocRun = rawDR;
+const rawSongs = needGlobal('S88Songs'); assert.ok(isSongs(rawSongs)); const Songs = rawSongs;
+// (the runner opens the commands in a hidden page of its own: here they are this one)
+Reflect.set(globalThis, 'S88Kernel', { open: () => ({ ready: Promise.resolve(globalThis), close() {} }) });
 const rawSB = needGlobal('S88SynthbookLab'); assert.ok(isSynthbookLab(rawSB)); const SynthbookLab = rawSB;
 const rawSK = needGlobal('S88SoundKinds'); assert.ok(isSoundKinds(rawSK)); const SoundKinds = rawSK;
 const rawBrowse = needGlobal('S88Browse'); assert.ok(isBrowseFn(rawBrowse)); const makeBrowse = rawBrowse;
@@ -581,7 +583,7 @@ test('Racks, Hosts, Synth Book, REPL (doc-run) cross-family + 1 Undo', async () 
   seedTrack(1, 'analog');
   const fmPreset = (L.presets.patches || []).find(p => p.patch?.ops?.[0]?.type === 'FM6');
   assert.ok(fmPreset);
-  const replRes = await DocRun.repl('preset ' + fmPreset.name, M.song, { track: 1, section: 0 }, { patches: L.presets.patches, kits: L.presets.kits });
+  const replRes = await Songs.cell('preset ' + fmPreset.name, { lang: 'repl', song: M.song, at: { track: 1, section: 0 } });
   assert.equal(replRes.ok, true, 'REPL preset load cross-family failed: ' + (replRes.error || ''));
   assert.equal(replRes.song.tracks[1]?.patch?.ops?.[0]?.type, 'FM6');
 });

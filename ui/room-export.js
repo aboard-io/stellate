@@ -1,8 +1,8 @@
 // EXPORT, as a room: the song made into files. What: the whole song, each sound on its own, the notes (MIDI, MusicXML), the video. Which bars: the song
 // drawn as its parts, pressed or dragged across. Sound: how it is written, how it ends, and the master it is finished with. Under
-// them, how long and how big it will be, and one button. The sound and the notes are made by ui/export-page.js, off the page, with
-// an engine of their own, so the song can be heard and changed meanwhile. The video is made here: that same sound, and the
-// pictures (ui/video-engine.js) a frame at a time, through the browser's encoder (ui/os/host/encoder.js). Fills S88Rooms.made.export.
+// them, how long and how big it will be, and one button. It is one command, song.export: the files are made by
+// ui/export-page.js, off the page, with an engine of their own, so the song can be heard and changed meanwhile, and the video by
+// ui/video-export.js. Fills S88Rooms.made.export.
 (function () {
 'use strict';
 const msg = window.S88L10n.t;
@@ -11,8 +11,6 @@ const Units = window.S88Units;
 const M = window.S88, A = window.S88App, C = window.S88C, P = window.S88Plain, { h, choice } = P, KEEP = 's88.export.v1';
 /** @param {number} v @param {number} lo @param {number} hi */
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-/** @param {number} ms */
-const wait = ms => new Promise(ok => setTimeout(ok, ms));
 /** @type {Record<string, number>} */
 const BYTES = { 16: 2, 24: 3, '32f': 4 };
 /** @param {number} s */
@@ -23,8 +21,6 @@ const PIC = { mix: '<path d="M4 30H12L17 12L25 48L33 6L41 52L48 20L53 36L58 30H6
   als: '<path d="M10 10V48M22 10V48M34 10V48M46 14H64M46 26H64M46 38H64M46 48H64" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>',
   dawproject: '<rect x="8" y="10" width="56" height="38" rx="6" fill="none" stroke="currentColor" stroke-width="4"/><path d="M18 22H42M18 30H54M18 38H34" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
   abl: '<rect x="10" y="12" width="52" height="34" rx="6" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="24" cy="24" r="3.5" fill="currentColor"/><circle cx="36" cy="24" r="3.5" fill="currentColor"/><circle cx="48" cy="24" r="3.5" fill="currentColor"/><circle cx="24" cy="35" r="3.5" fill="currentColor"/><circle cx="36" cy="35" r="3.5" fill="currentColor"/><circle cx="48" cy="35" r="3.5" fill="currentColor"/>' };
-/** how loud each of 24 bands is, a third of an octave each from 50 Hz up: 0 to 255, for the things that draw the sound @param {ArrayLike<number>} x */
-function bands(x) { const n = Math.min(1024, x.length), out = new Uint8Array(24); for (let b = 0; b < 24; b++) { const w = 2 * Math.PI * 50 * Math.pow(2, b / 3) / 48000, c = 2 * Math.cos(w); let p = 0, q = 0; for (let i = 0; i < n; i++) { const v = (x[i] ?? 0) * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / n)) + c * p - q; q = p; p = v; } const m = Math.sqrt(Math.max(0, p * p + q * q - c * p * q)) * 4 / n; out[b] = clamp(255 * (1 + Math.log10(Math.max(m, 1e-4)) / 3), 0, 255); } return out; }
 let job = null; // (what is being made: kept past the room, so leaving it does not lose a long one)
 
 if (window.S88Rooms) window.S88Rooms.made.export = async (el, g) => {
@@ -93,73 +89,13 @@ if (window.S88Rooms) window.S88Rooms.made.export = async (el, g) => {
 
   // ======================================================================= making it
   async function start() {
-    if (job && job.busy) return stop(); const f = files(); if (!f.length) return; const mine = job = { busy: true, p: 0, words: msg('export-getting-ready'), out: [], stop: false, tell: null, off: new AbortController() }; paint();
-    const tell = (p, w) => { mine.p = p; if (w) mine.words = w; if (mine.tell) mine.tell(); }, r0 = { ...range(), format: o.format, rate: o.rate, tail: o.tail, bext: o.bext, stemsThroughMaster: o.stemsThroughMaster }, hasAudio = o.mix || o.stems || o.midi, other = async what => { const r = await X.ask({ ...r0, ...what, devices:o.devices, pluginFormat:o.pluginFormat }); if (r.error) throw new Error(r.error); mine.out.push(r); }, both = hasAudio && o.video ? 0.4 : 1;
-    try {
-      if (hasAudio && !web && nativeAudio && (o.mix || o.stems)) {
-        tell(0.02, msg('export-stage-making-the-sound'));
-        const offProg = M.host?.onEvent ? M.host.onEvent(ev => {
-          if (ev && ev.type === 'exportProgress' && typeof ev.progress === 'number') {
-            tell(ev.progress * both, msg('export-stage-making-the-sound'));
-          }
-        }) : null;
-        let nr;
-        try {
-          nr = await M.host.exportAudio({ ...r0, mix: o.mix, stems: o.stems });
-        } finally {
-          if (offProg) offProg();
-        }
-        if (nr && nr.cancelled) { mine.stop = true; }
-        else {
-          if (!nr || !nr.ok) throw new Error((nr && nr.error) || msg('export-the-export-stopped', { error: 'native export failed' }));
-          mine.out.push({ name: nr.name || (nr.files && nr.files[0]) || 'export.wav', blob: { size: (nr.frames || 0) * 2 * (BYTES[o.format] || 3) } });
-          if (o.midi && !mine.stop) { const mr = await X.ask({ ...r0, mix: false, stems: false, midi: o.as === 'xml' ? '' : o.midi, musicxml: o.as === 'midi' ? '' : o.midi, split: o.as !== 'xml' && o.split }); if (mr.error) throw new Error(mr.error); if (mr.name) mine.out.push(mr); }
-        }
-      } else if (hasAudio) { const r = await X.ask({ ...r0, mix: o.mix, stems: o.stems, midi: o.as === 'xml' ? '' : o.midi, musicxml: o.as === 'midi' ? '' : o.midi, split: o.as !== 'xml' && o.split }, { progress: p => tell(p * both, msg('export-stage-making-the-sound')) }); if (r.error) throw new Error(r.error); if (r.name) mine.out.push(r); else mine.stop = true; }
-      if (o.video && !mine.stop) { const r = await film(mine, r0, (p, w) => tell(both === 1 ? p : 0.4 + p * 0.6, w)); if (r) mine.out.push(r); else mine.stop = true; }
-      if (o.als && !mine.stop) { tell(0.85, msg('export-stage-building-als-set')); await other({ als: true }); }
-      if (o.dawproject && !mine.stop) { tell(0.92, msg('export-stage-building-dawproject')); await other({ dawproject: true }); }
-      if (o.abl && !mine.stop) { tell(0.96, msg('export-stage-building-abl-set')); await other({ abl: true }); }
-    } catch (e) { mine.error = String(e && e.message || e); }
+    if (job && job.busy) return stop(); if (!files().length) return; const mine = job = { busy: true, p: 0, words: msg('export-getting-ready'), out: [], tell: null }; paint();
+    const r = await X.ask({ ...range(), mix: o.mix, stems: o.stems, midi: o.as === 'xml' ? '' : o.midi, musicxml: o.as === 'midi' ? '' : o.midi, split: o.as !== 'xml' && o.split, video: o.video, videoFormat: o.videoFormat, als: o.als, dawproject: o.dawproject, abl: o.abl, devices: o.devices, pluginFormat: o.pluginFormat,
+      format: o.format, rate: o.rate, tail: o.tail, bext: o.bext, stemsThroughMaster: o.stemsThroughMaster }, { progress: (p, w) => { mine.p = p; if (w) mine.words = w; if (mine.tell) mine.tell(); } });
+    if (r.error) mine.error = r.error; else mine.out = r.made || [];
     mine.busy = false; if (mine.tell) mine.tell(true); else g.say(mine.error ? msg('export-the-export-stopped', { error: mine.error }) : mine.out.length ? msg('export-saved', { name: window.S88L10n.list(mine.out.map(x => x.name)) }) : msg('export-the-export-was-stopped'));
   }
-  const stop = () => { if (!job) return; job.stop = true; job.off.abort(); if (M.host?.cancelExport) void M.host.cancelExport(); if (C.when('song.exportStop')) C.exec('song.exportStop'); };
-  /** the song's video with its sound: every frame drawn at the bar the sound is at, as fast as it can be */
-  async function film(mine, r0, tell) {
-    tell(0, msg('export-stage-loading-the-video')); const rooms=window.S88Rooms; if(!rooms) throw Error(msg('export-the-video-did-not-load')); await rooms.need('os/host/mkv.js'); await rooms.need('os/host/encoder.js'); g.X.videoMods(); for (let i = 0; i < 200 && !ready(); ++i) { if (mine.stop) return null; await wait(100); } if (mine.stop) return null; if (!ready()) throw new Error(msg('export-the-video-did-not-load'));
-    const song = JSON.parse(JSON.stringify(S())), a = r0.range === 'song' ? 0 : o.from - 1, b = r0.range === 'song' ? all() : o.to, proj = A.film.cut(song, JSON.parse(JSON.stringify(window.S88Video.project())), a, b), t0 = secs(a), at = Float64Array.from({ length: Math.round((b - a) * 16) + 1 }, (_, i) => barSecs(song, a + i / 16) - t0); // (as they are now, like the sound: the song can be changed meanwhile)
-    let { blob, error, name: wav } = await X.ask({ ...r0, mix: true, stems: false, midi: '', format: '24', rate: 48000 }, { keep: true, progress: p => tell(p * 0.3, msg('export-stage-making-the-sound')) }); if (error) throw new Error(error); if (!blob || mine.stop) return null;
-    // Release the raw WAV blob and buffer immediately after decoding so they do not coexist with video encoding.
-    let wavBuf = await blob.arrayBuffer(); blob = null;
-    let au = await new OfflineAudioContext(2, 1, 48000).decodeAudioData(wavBuf); wavBuf = null;
-    let L = au.getChannelData(0), R = au.numberOfChannels > 1 ? au.getChannelData(1) : L;
-    // SCENE references another entry in this same list, including scenes
-    // beyond the last bar that only appear inside other scenes.
-    const FPS = song.videoLab?.tracks.length || song.optics?.raster?.on || proj.scenes.some(sc => sc.objects?.some(o =>
-      /^(?:camera|scope|synth):/.test(o.clip) || o.fx?.some(f => /^(?:scope|synth):/.test(f.with?.clip)))) ? 25 : 30;
-    const plan = window.S88Mkv.plan({bpm:song.bpm,bars:b-a,fps:FPS});
-    const block = plan.at(1), n = Math.ceil(au.length / block), over = A.film.held(proj, b, Math.max(0, n / FPS - at.at(-1)) * (song.bpm || 120) / 240); if (mine.stop) { au = L = R = null; return null; }
-    const [W, H] = song.videoLab?.tracks.length ? window.S88Pictures.size(song.videoLab.shape) : window.S88VideoEngine.sizeOf(proj.shape), enc = await window.S88Host.encoder({ w: W, h: H, fps: FPS, rate: 48000, scale: 1, format: o.videoFormat || 'auto', asBlob: true }); if (enc.why) throw new Error(enc.why); if (mine.stop) { au = L = R = null; enc.close(); return null; }
-    const VE = window.S88VideoEngine, cv = document.createElement('canvas'), c = cv.getContext('2d', { willReadFrequently: true }); cv.width = W; cv.height = H;
-    const v = g.X.film, clock = x => barSecs(song, Math.min(x, b)) + Math.max(0, x - b) * 240 / (song.bpm || 120); let q = 0, missing = false;
-    const draw = async (k, bar, l, r) => { let e = 0; for (let i = 0; i < l.length; i += 4) e = Math.max(e, Math.abs(l[i]), Math.abs(r[i])); await VE.exactFrame(proj, { song, making: true, signal: mine.off.signal, reset: k === 0, secs: clock, selScene: 0, selObjId: '', scrubFrac: 0, syncPlayhead: true, playing: true, songBar: bar, previewTrans: null, lyrics: window.S88Video.lyrics(song, Math.min(bar, b - 0.001)), audio: { cv: window.S88NewSchool.clock(song, Math.min(bar, b - 0.001)), level: clamp(e, 0, 1), scope: l, bins: bands(l), bpm: song.bpm } }, cv); };
-    const stopListening = FPS === 25 && window.S88VideoListen.print(song, L, R, t0, r0.tail);
-    v.on = true; // (the pictures have one clock. It is the film's until the film is done, so the drawer's stage waits)
-    try {
-      for (let i = 0; (!song.videoLab?.tracks.length || window.S88Pictures.needsFilm(song.videoLab)) && (missing = !proj.scenes.map(x => VE.sceneReady(x)).every(Boolean)) && i < 200; ++i) { if (mine.stop) return null; tell(0.3, msg('export-stage-loading-the-pictures')); await wait(100); }
-      if (mine.stop) return null;
-      for (let k = 0; k < n; ++k) { if (mine.stop) return null; const t = k / FPS; while (q < at.length - 2 && at[q + 1] <= t) q++; const rest = t - at.at(-1), bar = rest < 0 ? Math.min(b - 0.001, a + (q + clamp((t - at[q]) / (at[q + 1] - at[q] || 1), 0, 1)) / 16) : Math.min(b + over - 0.001, b + rest * (song.bpm || 120) / 240); // (after its last bar the music rings, and the last picture goes on under it)
-        const l = new Float32Array(block), r = new Float32Array(block); l.set(L.subarray(plan.at(k), plan.at(k+1))); r.set(R.subarray(plan.at(k), plan.at(k+1)));
-        await draw(k, bar, l, r); if (mine.stop) return null; enc.frame(new Uint8Array(c.getImageData(0, 0, W, H).data.buffer), k); enc.audio(l, r); await enc.ready(); if (k % 10 === 0) tell(0.3 + 0.7 * k / n, msg('export-stage-drawing-the-video')); }
-      if (stopListening) stopListening();
-      // Release decoded stereo PCM before container finalization.
-      au = L = R = null;
-      if (mine.stop) return null;
-      const out = await enc.end(n * 1000 / FPS), name = wav.replace(/\.\w+$/, '') + '.' + out.ext; if (mine.stop) return null; const file = out.blob || new Blob([out.bytes], { type: out.mime }); window.S88Host.download(name, file, out.mime); return { name, blob: file, frames: n, missing };
-    } catch (e) { if (mine.stop) return null; throw e; // (stopped in the middle of a picture)
-    } finally { if (stopListening) stopListening(); au = L = R = null; v.on = false; if(song.videoLab) window.S88Pictures.close(cv); enc.close(); }
-  }
-  const ready = () => !!(window.S88Video && window.S88VideoEngine && window.S88NewSchool && (() => { try { return window.S88Video.project().scenes.length; } catch (e) { return 0; } })()), barSecs = (s, bar) => { const m = M.tempoMap(s); return m ? bar >= all() ? m.secs : m.at(bar * 16) : bar * 240 / (s.bpm || 120); };
+  const stop = () => C.exec('song.exportStop');
 
   // ======================================================================= the page
   const tile = (id, title, says, on, flip, off) => h('button', { type: 'button', class: 'ex-tile', 'data-k': 'ex-' + id, 'aria-pressed': String(!!on), disabled: off, onclick: flip }, h('span', { style: { display: 'contents' }, html: `<svg viewBox="0 0 72 58" aria-hidden="true">${PIC[id]}</svg>` }), h('b', null, title), h('span', null, says));

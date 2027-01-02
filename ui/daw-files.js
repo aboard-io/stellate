@@ -10,19 +10,14 @@
 'use strict';
 const msg = window.S88L10n.t;
 const language = window.S88L10n;
-const M = window.S88, L = window.S88L;
+const M = window.S88, L = window.S88L, C = window.S88C;
 
 /** @param {...string} f */
 const need = (...f) => window.S88Rooms.need(...f);
-/** another song, which is then seen: a room that was open over the last one is closed */
-const opened = (g, ...song) => {
-  if (!g.openSong(...song)) return false;
-  g.leave?.();
-  return true;
-};
-const put = (g, song, name) => {
-  if (!opened(g, song, name)) return false;
-  g.say(msg('files-is-open-undo-brings-the-last', { name: g.nice(M.song.name) }));
+/** what came of a file or an address, seen: a room that was open over the last song is closed. A command that threw has said nothing yet */
+const came = (g, r, song = true) => {
+  if (!r.ok) { if (r.why) g.say(r.why); return false; }
+  if (song) { g.songCame(); g.leave?.(); }
   return true;
 };
 /** a film. (A .webm is as often a recording of sound: it is a film only when it is dropped on the video editor) */
@@ -37,46 +32,10 @@ async function open(g, file) {
   try {
     if (isFilm(file)) return toFilm(g, [file]);
     if (isSound(file)) return await land(g, [file], null);
-    if (/\.dawproject$/i.test(file.name)) {
-      await need('os/doc/zip.js','os/export/parts.js','os/export/plugins.js','os/export/dawproject.js');
-      const r=await Reflect.get(window,'S88DawProject').importProject(new Uint8Array(await file.arrayBuffer()));
-      if (!r?.song) throw new Error(msg('files-that-dawproject-could-not-be-read'));
-      if (r.audioFiles.length) {
-        await need('takes.js');
-        const takes=Reflect.get(window,'S88Takes'), attached=new Set();
-        for (const ref of r.audioFiles) {
-          /** @type {Track} */
-          const tr=r.song.tracks[ref.track];
-          if (!tr || tr.mode!==4) continue;
-          if (!attached.has(tr)) {
-            if (tr.clips?.length && tr.clips.every(c=>takes.info(c.media))) continue;
-            tr.clips=[];
-            attached.add(tr);
-          }
-          const media=await takes.fromFile(new File([ref.bytes],ref.name,{type:'audio/wav'}));
-          (tr.clips ||= []).push({media,at:ref.time*4,lock:0,bpm:r.song.bpm,name:ref.name});
-        }
-      }
-      if (!opened(g,r.song,r.song.name)) return false;
-      g.say(msg('files-opened-tracks-notes-undo-brings-the',{name:g.nice(M.song.name),count:r.report.parts.length,count2:r.report.notes}));
-      return;
-    }
     await need('note-files.js').catch(() => {}); const NF = window.S88NoteFiles; if (NF && NF.is(file)) return await NF.open(g, file); // (MIDI and MusicXML)
     if (/\.(scl|kbm)$/i.test(file.name)) { g.scala = { name: file.name, text: await file.text() }; return g.enter('room:tuning'); }
-    if (/^image\/png$/.test(file.type) || /\.png$/i.test(file.name)) { const s = await L.songFromPNG(new Uint8Array(await file.arrayBuffer())); if (!s) throw new Error(msg('files-that-picture-has-no-song-in')); return put(g, typeof s === 'string' ? JSON.parse(s) : s); }
-    if (/\.(json|s88)$/i.test(file.name)) {
-      const song = window.S88Schema.readSong(await file.text());
-      await need('takes.js').catch(() => {});
-      return put(g, await window.S88Takes?.open(song) || song);
-    }
-    if (/\.(spl|txt)$/i.test(file.name)) {
-      await need('kernel.js', 'song-runner.js');
-      const r = await window.S88Songs.run(await file.text());
-      if (!r.ok) throw new Error(r.error);
-      if (!r.media?.length) return put(g, r.song);
-      return await window.S88App.openRecorded(r, () => true, s => put(g, s));
-    }
-    throw new Error(msg('files-stellate-can-t-open', { name: file.name }));
+    const text = /\.(json|s88|spl|txt)$/i.test(file.name), name = file.type === 'image/png' && !/\.png$/i.test(file.name) ? file.name + '.png' : file.name;
+    return came(g, await C.run('song.import', { name, ...text ? { text: await file.text() } : { data: window.S88PNG.toB64(new Uint8Array(await file.arrayBuffer())) } }));
   } catch (e) { g.say(String(e.message || e)); }
 }
 /** files handed over, by a drop or the picker: the sounds among them where they were let go, or else the first as the song
@@ -163,12 +122,10 @@ function show(g, e) {
 }
 /** whether what is held is a sound: a page is told a file's kind before it is let go, but not its name */
 const soundHeld = d => [...d.items || []].some(i => i.kind === 'file' && /^(audio\/(?!.*midi?$)|video\/webm$|application\/ogg$)/.test(i.type));
-/** @param {{say:(words:string)=>void}} g */
-const original = async (g, text = M.refusedSong) => {
-  const result = await L.exportFile(msg('files-original-name'), new TextEncoder().encode(text), 'application/json', L.downloadsCapability());
-  g.say(result.ok ? msg('files-original-saved') : msg('files-original-failed'));
-};
-const save = async g => { if (M.refusedSong !== undefined) return original(g); const cap = L.downloadsCapability(); try { g.say(msg('files-making-the-disk')); const name = (M.song.name || 'SONG').replace(/[^\w -]/g, '').trim() + '.png', r = await L.exportFile(name, await L.songPNG(), 'image/png', cap); g.say(r.ok ? msg('files-saved-the-picture-has-the-song', { name: (r.where || name) }) : r.cancelled ? msg('files-not-saved') : msg('files-save-error', { error: (r.error || '') })); } catch (e) { g.say(msg('files-it-couldn-t-be-saved', { error: e.message })); } };
+/** a command whose work is words: what stopped it is said @param {{say:(words:string)=>void}} g @param {string} id @param {object} [args] */
+const told = async (g, id, args = {}) => { try { await C.exec(id, args); } catch (e) { g.say(e.message); } };
+const original = (g, index) => told(g, 'song.original', index == null ? {} : { index });
+const save = g => told(g, 'song.export', { disk: true });
 /** saved under Songs, Yours, in the song's own entry, or with as in a new one */
 const keepIt = async (g, as = false, name = '') => {
   if (M.refusedSong !== undefined) return original(g);
@@ -182,26 +139,18 @@ const share = async g => {
   const url = await window.S88C.exec('song.link');
   if (url) g.say(await copyText(url) ? msg('files-link-copied', { audio: M.song.tracks.some(t => t.mode === 4 && t.clips?.length) ? 'yes' : 'no' }) : msg('files-the-link-could-not-be-copied'));
 };
-async function link(g, hash) {
-  if (!/^#[sp]=/.test(hash || '')) return false; await need('song-pack.js'); const N = window.S88SongPack;
-  try {
-    if (hash.startsWith('#s=')) { const s = await N.decodeSongHash(hash); if (!s || !Array.isArray(s.tracks)) throw new Error(); put(g, await L.songFromLink(s)); return true; }
-    const p = N.decodePresetHash(hash); if (!p || !p.patch) throw new Error(); const t = Math.max(0, M.song.tracks[g.U.t].mode < 3 ? g.U.t : M.song.tracks.findIndex(x => x.mode < 3));
-    const track = g.nice(M.song.tracks[t]?.name || '');
-    if (window.S88C.exec('sound.put', { sound: { patch: p.patch } }, { at: { track: t }, label: 'OPEN A SOUND' })) g.say(msg('files-is-on', { name: g.nice(p.name), track })); return true;
-  } catch (e) { g.say(e instanceof Error && e.message === M.earlySong ? M.earlySong : msg('files-that-link-has-no-song-in')); return true; }
-}
+const link = async (g, hash) => /^#[sp]=/.test(hash || '') && (came(g, await C.run('song.openLink', { url: hash }, { at: { track: g.U.t } }), hash[1] === 's'), true);
 /** an empty song, open at its notes */
-const blank = g => { opened(g, g.blankSong()); g.U.tab = 'notes'; g.U.shut = !!g.onMap?.(); g.paint(); };
+const blank = g => { if (g.openSong(g.blankSong())) g.leave?.(); g.U.tab = 'notes'; g.U.shut = !!g.onMap?.(); g.paint(); };
 /** a song that could not be read, as it came: the one that is open, or one of those that are kept */
 const originals = async (g, el) => {
   if (M.refusedSong !== undefined) return original(g);
   /** @type {string[]} */
   const texts = await window.S88KeptSong.getOriginals();
   if (!texts.length) return g.say(msg('files-original-failed'));
-  if (texts.length === 1) return original(g, texts[0]);
+  if (texts.length === 1) return original(g);
   const label = msg('files-save-original');
-  window.S88Plain.menu(el, texts.map((text, i) => ({ label: label + ' ' + (i + 1), go: () => original(g, text) })), { label });
+  window.S88Plain.menu(el, texts.map((_, i) => ({ label: label + ' ' + (i + 1), go: () => original(g, i) })), { label });
 };
 const midi = async (g, el) => {
   try {

@@ -17,16 +17,16 @@ const ready = () => set || (set = (async () => {
   w.S88V = w.S88V || { ready: Promise.resolve() }; w.S88Kernel = { open: () => ({ ready: Promise.resolve(w) }) };
   for (const f of ['doc-cells.js', 'repl-engine.js', 'song-runner.js', 'doc-run.js']) if (!(f === 'doc-cells.js' && w.S88DocCells)) require(join(root, 'ui', f));
   await w.S88Songs.machine();
-  const json = f => JSON.parse(readFileSync(join(root, 'ui', f), 'utf8')), list = (d, k) => (Array.isArray(d) ? d : d[k] || []);
+  const json = f => JSON.parse(readFileSync(join(root, 'ui', f), 'utf8'));
   const libs = Object.fromEntries(Object.entries(json('docs/libraries.json')).map(([n, m]) => [n, new Map(Object.entries(m))]));
-  return { w, quiet, H, libs, shelf: { patches: list(json('presets/patches.json'), 'patches'), kits: list(json('presets/kits.json'), 'kits') } };
+  return { w, quiet, H, libs };
 })());
 void splNames; void splRead;
 export const pathOf = name => { const a = join(docs, name + '.md'); return existsSync(a) ? a : join(docs, 'ref', name + '.md'); };
 /** run a chapter's cells: [{ n, line, ok, error, out, alone, result (the fence under it), src }] */
 export async function runChapter(name, text = readFileSync(pathOf(name), 'utf8')) {
-  const { w, quiet, libs, shelf } = await ready(), d = w.S88DocCells.read(text, name), cells = d.cells.map(cell => ({ cell, src: cell.src, values: {} })), out = [];
-  const b = w.S88DocRun.book({ cells: () => cells, libs, run: w.S88Songs.cell, live: () => true, show() {}, shelf: async () => shelf }); b.replan();
+  const { w, quiet, libs } = await ready(), d = w.S88DocCells.read(text, name), cells = d.cells.map(cell => ({ cell, src: cell.src, values: {} })), out = [];
+  const b = w.S88DocRun.book({ cells: () => cells, libs, run: w.S88Songs.cell, live: () => true, show() {} }); b.replan();
   for (const c of cells) { const r = await quiet(() => b.made(c.cell.i)); out.push({ n: c.cell.i + 1, line: c.cell.line, ok: r.ok, error: r.ok ? '' : (r.line ? 'line ' + r.line + ': ' : '') + r.error, out: r.out || [], log: r.log || null, alone: c.cell.alone, odd: c.cell.odd, src: c.src }); }
   return out;
 }

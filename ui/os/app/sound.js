@@ -277,7 +277,7 @@ C.defs('sound', [
   { id: 'op.init', whyNot: NO_OP, args: { k: 'int' }, label: 'INIT THE OPERATOR', icon: 'init', when: (c, a) => !!opOf(c, a.k), tip: 'Reset this operator, keeping its kind', gen: kArgs, run: (c, a) => { A.opFromSet(a.k, ''); const o = withKind(D.initOp(), opOf(c, a.k).type || 'OFF'), mg = opOf(c, a.k).mangles; if (Array.isArray(mg) && o.type !== 'OFF') o.mangles = O.clone(mg); /* (its MANGLE tab is not its sound) */ return [O.set(PP(c).concat('ops', a.k), o)]; } },
   // (57.9) a modelled kind's shape kept: the whole operator, as an operator sound of your own (OPERATOR SOUNDS lists it,
   // under USER, for operators of its kind); its radar's dotted outline is it from now
-  { id: 'op.keep', args: { k: 'int' }, label: 'KEEP THIS SHAPE…', short: 'KEEP', icon: 'save', when: (c, a) => { const o = opOf(c, a.k); return !!o && !!M.KINDS[o.type || '']; }, whyNot: 'Choose a modelled kind first',
+  { id: 'op.keep', outside: 'it keeps a file', args: { k: 'int' }, label: 'KEEP THIS SHAPE…', short: 'KEEP', icon: 'save', when: (c, a) => { const o = opOf(c, a.k); return !!o && !!M.KINDS[o.type || '']; }, whyNot: 'Choose a modelled kind first',
     needs: (c, a) => { const k = (a?.k ?? U.op) | 0, o = opOf(c, k); return o && M.KINDS[o.type || ''] ? null : A.ofKind(c, k, 'PIANO'); },
     tip: 'Keep this operator as a sound of your own, its shape the outline after',
     prompt: { title: 'KEEP THIS SHAPE', text: 'A name for this operator sound:', value: (c, a) => ((opOf(c, a.k) || {}).type || 'SHAPE') + ' MINE', max: 14 }, gen: (c, r) => ({ k: rnd(r, 4), value: 'MINE ' + rnd(r, 99) }),
@@ -401,7 +401,7 @@ C.defs('sound', [
       const ops = o.sample === v ? [] : [O.set(PP(c).concat('ops', a.k, 'sample'), v)];
       return A.isResynth(opOf(c, a.k)) ? rsOps(c, a.k, a.group).then(more => ops.concat(more)) : ops; } }, // (57.8: ADD on RESYNTH analyses the sample it is given, and keeps it)
   // ADD RESYNTH kept (spec 57.8): the sample analysed once by the engine and kept in the operator (`rs`), played from there
-  { id: 'op.resynth', args: { k: 'int' }, label: 'ANALYSE', icon: 'T_ADD', when: (c, a) => A.isResynth(opOf(c, a.k)) && hasSample(opOf(c, a.k)),
+  { id: 'op.resynth', outside: 'it listens to a recording', args: { k: 'int' }, label: 'ANALYSE', icon: 'T_ADD', when: (c, a) => A.isResynth(opOf(c, a.k)) && hasSample(opOf(c, a.k)),
     whyNot: (c, a) => A.isResynth(opOf(c, a.k)) ? 'Choose its sample first' : 'An ADD operator on RESYNTH',
     tip: (c, a) => ((opOf(c, a.k) || {}).rs ? 'Analyse the sample again: the partials as it has them, edits gone' : 'Keep the sample\'s partials with the song, to edit. Until then, found as it plays'),
     gen: (c, r) => ({ k: rnd(r, 4) }), needs: (c, a) => { const k = (a?.k ?? U.op) | 0, o = opOf(c, k), gs = D.sampleGroups();

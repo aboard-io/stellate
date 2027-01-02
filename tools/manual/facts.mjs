@@ -5,6 +5,7 @@ import library from '../../ui/library.js';
 import S88L10n from '../../ui/lib/l10n/index.js';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { machine } from './machine.mjs';
 import { splFile, splNames, splRead } from '../spl_files.mjs';
@@ -119,7 +120,7 @@ async function collect() {
   table('wavetables', 'Wave cubes', 'sound', byKey(M.TABLE_ROM, t => library.waveGroup(t.name, t.cat)).map(([g, l]) => ({ name: g, tip: '', names: l.map(t => [t.name, (t.dims || []).filter(x => x > 1).join(' x ') || '1']) })));
   let bank = []; try { const s = json('ui/samples/index.json'); bank = Array.isArray(s) ? s : s.samples || s.list || Object.values(s)[0]; } catch (e) { bank = []; } F.bank = bank;
   // ---- the REPL's words and the keys
-  const R = w.S88Repl || replOf(); F.repl = (R && R.CMD_SPECS) || [];
+  if (!w.S88Repl) createRequire(import.meta.url)('../../ui/repl-engine.js'); F.repl = w.S88Repl.specs().filter(x => !x.cmd.includes('.'));
   F.genres = genresOf(w);
   F.schema = w.S88Schema;
   return F;
@@ -130,5 +131,4 @@ const groupsOf = l => byKey(l, x => x.group).map(([g, xs]) => ({ name: g, tip: '
 const modelsOf = (bits, models, all) => { const l = models.filter((_, i) => Math.floor(bits / 2 ** i) % 2); return all ? l : '(' + (l.length > 3 ? l.slice(0, 3).join(', ') + ' ...' : l.join(', ')) + ')'; };
 const dedupe = f => f;
 const chordTones = (M, q) => { try { return (M.CHORD_TONES || M.QUALITY || {})[q] || null; } catch (e) { return null; } };
-const replOf = () => { try { globalThis.window.eval ? 0 : 0; const src = readFileSync(join(root, 'ui/repl-engine.js'), 'utf8'), i = src.indexOf('const CMD_SPECS = ['), j = src.indexOf('\n];', i); return { CMD_SPECS: new Function('msg', 'return ' + src.slice(i + 18, j + 2))(S88L10n.t) }; } catch (e) { return null; } };
 const genresOf = w => { const G = w.S88Genres || w.S88Band || null; return G ? Object.keys(G) : []; };

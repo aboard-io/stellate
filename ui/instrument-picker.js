@@ -77,7 +77,7 @@ W.S88InstrumentPicker = (g, catalog, t, origin, address, closed) => {
   const first = catalog.of(track);
   // Only restore across our own choices. A recording or another edit made
   // while the dialog is open must never be rolled back with the sound.
-  const { ops: O, doc } = g.pickerSong, opening = first && O.clone(M.song);
+  const { ops: O } = g.pickerSong, opening = first && O.clone(M.song);
   let expected = opening, changed = false;
   let current = first;
   const held = catalog.get(params.get('id') || '');
@@ -216,7 +216,7 @@ W.S88InstrumentPicker = (g, catalog, t, origin, address, closed) => {
       try {
         if (expected && !O.equal(expected,M.song)) expected = null;
         if (restore) {
-          if (!expected || !opening || !doc.load(opening, { undoable:true, label: back?.textContent || command })) {
+          if (!expected || !opening || C.exec('song.load', { song: opening, back: true }, { label: back?.textContent || command }) === false) {
             status.textContent = msg('instruments-changed');
             return;
           }

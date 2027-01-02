@@ -922,7 +922,6 @@ function loopReadings(place) {
 }
 // A loop sound never carries transport, record length, reset or undo. A recall
 // always applies to the live decks, even if playback began with the shelf open.
-const loopFields=decks.flatMap(i=>[2,3,4,5,6,7,9,10].map(j=>i*12+j)).concat([48,49,50,51]);
 function loopItem(ctx,values) {
   return {
     p:Object.assign(ctx.full(),values),
@@ -2388,58 +2387,8 @@ function presetItems(sheet,recall) {
   });
 }
 
-// A bounded SPL data literal, with an optional recording name for Impulse.
-function encode(x) {
-  const sound=x.type==='LOOPLAB'?loopFields.map(k=>x.p[k]??0):
-    [x.mix,x.on,...x.p,...(x.labClock || []),...(x.ir?[x.ir]:[]),...(x.type==='BEATLAB'?[x.rows||[]]:[])];
-  // A distinct header prevents clock values being mistaken for grain controls.
-  return '# ' + x.type + (x.type==='DELAYLAB'?' 2':' 1') + '\nlet sound = ' + JSON.stringify(sound) + '\n';
-}
-function decode(type, text) {
-  const prefix = '# ' + type + (type==='DELAYLAB'?' 2':' 1') + '\nlet sound = ';
-  if (text.length > 8192 || !text.startsWith(prefix)) throw Error(type);
-  const a = JSON.parse(text.slice(prefix.length));
-  if(!Array.isArray(a)) throw Error(type);
-  if(type==='LOOPLAB') {
-    const {params}=W.S88.INSERT_TYPES.find(d=>d.name===type);
-    if(a.length===32) a.push(0,0,0,0);
-    if(a.length!==loopFields.length) throw Error(type);
-    const values={};
-    loopFields.forEach((k,i)=>{
-      const {min,max}=params[k];
-      if(!Number.isFinite(a[i]) || a[i]<min || a[i]>max || (params[k].list && !Number.isInteger(a[i]))) throw Error(type);
-      values[k]=a[i];
-    });
-    return {type,values};
-  }
-  const spec=W.S88.LABS[type];
-  const rows=type==='BEATLAB' && Array.isArray(a?.at(-1))?a.pop():[];
-  // Version 2 before per-tap color ended at Scatter, optionally followed by four clocks.
-  if(type==='DELAYLAB') {
-    const end=2+tapColourStart(spec.matrix);
-    if(a.length===end || a.length===end+4) a.splice(end,0,...Array(spec.count).fill(0));
-  }
-  if(rows.length>8 || !rows.every(s=>typeof s==='string' && s.length<=480)) throw Error(type);
-  const ir=type==='VERBLAB' && Array.isArray(a) && typeof a.at(-1)==='string' ? a.pop() : '';
-  if(ir.length>64) throw Error(type);
-  if (type!=='DELAYLAB' && a.length===spec.matrix+98)
-    a.push(...spec.fields.slice(spec.matrix+96).map(q=>q[2]));
-  const labClock=Array.isArray(a) && a.length===spec.fields.length+6 ? a.splice(-4) : [0,0,0,0];
-  if (!labClock.every(v=>Number.isInteger(v) && v>=0 && v<16384 && (v&7)<=4 && ((v>>3)&7)<=4)) throw Error(type);
-  if (!Array.isArray(a) || a.length !== W.S88.LABS[type].fields.length + 2 ||
-      !a.every(v => Number.isFinite(v) && v >= 0 && v <= 100) || ![0, 1].includes(a[1])) throw Error(type);
-  return { type, mix: a[0], on: a[1], p: a.slice(2), labClock, ...(type==='BEATLAB'?{rows}:{}), ...(type==='VERBLAB'?{ir}:{}) };
-}
-/**
- * @typedef {{name:string,value:string}} SavedSound
- * @param {string} type
- * @returns {SavedSound[]}
- */
-function savedSounds(type) {
-  let entries;
-  try { entries=JSON.parse(localStorage.getItem('s88.labs.'+type) || '[]'); } catch { return []; }
-  return Array.isArray(entries)?entries.filter(e=>typeof e?.name==='string' && typeof e.value==='string'):[];
-}
+/** @typedef {{name:string,value:string}} SavedSound */
+const {labSounds}=W.S88App;
 
 // Reading the shelf never changes storage or the insert. Only the board adds
 // management commands. The console steps through the same sounds in order.
@@ -2450,7 +2399,7 @@ function savedSounds(type) {
  * @param {SavedSound[]} [entries]
  * @param {object} [ctx]
  */
-function presetBank(type,sheet,recall,entries=savedSounds(type),ctx) {
+function presetBank(type,sheet,recall,entries=labSounds.list(type),ctx) {
   const bank=type==='LOOPLAB'?loopPresets(ctx):presetItems(sheet,recall);
   if(type!=='LOOPLAB') for(const {name,about,insert} of W.S88L?.presets?.inserts || []) {
     if(insert?.type!==type || !Array.isArray(insert.p)) continue;
@@ -2461,7 +2410,7 @@ function presetBank(type,sheet,recall,entries=savedSounds(type),ctx) {
   }
   for(const entry of entries) {
     let value;
-    try { value=decode(type,entry.value); } catch { continue; }
+    try { value=labSounds.read(type,entry.value); } catch { continue; }
     const item='p' in value?{...value,go:()=>recall?.(value.p.slice(),value)}:loopItem(ctx,value.values);
     bank.push({...item,owner:entry,folder:'saved',label:entry.name});
   }
@@ -2475,35 +2424,30 @@ function presetBank(type,sheet,recall,entries=savedSounds(type),ctx) {
   return bank;
 }
 function library(ctx, status, refresh=()=>{}) {
-  const type = ctx.x().type, id = 's88.labs.' + type;
-  const entries=savedSounds(type);
-  /** @param {SavedSound[]} next */
-  const save = next => {
-    try { localStorage.setItem(id, JSON.stringify(next)); status(''); refresh(); ctx.refresh(); }
-    catch { status(msg('failed')); }
+  const type = ctx.x().type;
+  const entries=labSounds.list(type);
+  /** what is kept is the command's @param {string} id @param {object} args */
+  const run = (id, args) => {
+    if (W.S88C.can(id,args) && W.S88C.exec(id, args) !== false) { status(''); refresh(); ctx.refresh(); } else status(W.S88C.whyNot(id,args) || msg('failed'));
   };
-  /** @param {string} value @param {SavedSound} [replacing] */
-  const naming = (value, replacing) => {
+  /** @param {SavedSound} [replacing] */
+  const naming = replacing => {
     const name = W.prompt(msg(replacing ? 'rename' : 'save'), replacing?.name || '')?.trim().slice(0, 28);
     if (!name || entries.some(e => e.name === name)) return;
-    save([...entries.filter(e => e !== replacing), { name, value }]);
+    if (replacing) run('lab.rename', { type, name: replacing.name, to: name }); else run('lab.save', { name, text: current() });
   };
   /** @param {string} text */
   const load = text => {
     try {
-      const value=decode(type,text);
+      const value=labSounds.read(type,text);
       if(!('p' in value)) loopItem(ctx,value.values).go();
       else ctx.recall(value.p,value);
     }
     catch { status(msg('failed')); }
   };
-  const current = () => encode({ type, rows:ctx.x().rows, ir:ctx.x().ir, labClock:ctx.x().labClock, p: ctx.full(), mix: ctx.x().mix ?? 100, on: ctx.x().on ?? 1 });
-  return [{ action:'save',label: msg('save'), go: () => naming(current()) },
-    { action:'export',label: msg('export'), go() {
-      const a = document.createElement('a');
-      a.download = type.toLowerCase() + '.spl'; a.href = URL.createObjectURL(new Blob([current()], { type: 'text/plain' }));
-      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    } },
+  const current = () => labSounds.write({ type, rows:ctx.x().rows, ir:ctx.x().ir, labClock:ctx.x().labClock, p: ctx.full(), mix: ctx.x().mix ?? 100, on: ctx.x().on ?? 1 });
+  return [{ action:'save',label: msg('save'), go: () => naming() },
+    { action:'export',label: msg('export'), go: () => run('lab.export', { text: current() }) },
     { action:'import',label: msg('import'), go() {
       const file = document.createElement('input'); file.type = 'file'; file.accept = '.spl';
       file.onchange = async () => { const f = file.files[0]; if (f) load(f.size <= 8192 ? await f.text() : ''); };
@@ -2512,8 +2456,8 @@ function library(ctx, status, refresh=()=>{}) {
       const e=item.owner;
       if(!e) return [item];
       return [item,
-      { owner:e,action:'rename',label: msg('rename') + ' · ' + e.name, go: () => naming(e.value, e) },
-      { owner:e,action:'delete',label: msg('delete') + ' · ' + e.name, go: () => { if (W.confirm(msg('delete-ask'))) save(entries.filter(q => q !== e)); } }];
+      { owner:e,action:'rename',label: msg('rename') + ' · ' + e.name, go: () => naming(e) },
+      { owner:e,action:'delete',label: msg('delete') + ' · ' + e.name, go: () => { if (W.confirm(msg('delete-ask'))) run('lab.forget', { type, name: e.name }); } }];
     })];
 }
 
@@ -4129,5 +4073,5 @@ function shape(face) {
     },
     reset(){active=false;levels=last=spectrum=null;singing=[];staticCache=null;smooth.clear();}};
 }
-W.S88Labs = { presetBank, presetItems, presetShelf, stepPreset, partAt, oscillator, parameter, help, icon, glyphs, fieldKey, field, groups, board, shape, position, library, encode, decode, measureText };
+W.S88Labs = { presetBank, presetItems, presetShelf, stepPreset, partAt, oscillator, parameter, help, icon, glyphs, fieldKey, field, groups, board, shape, position, library, measureText };
 })(window);

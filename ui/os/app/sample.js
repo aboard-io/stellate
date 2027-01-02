@@ -152,7 +152,7 @@ C.defs('sample', [
     run: c => { const g = /** @type {SampleGroup} */ (groupNamed(U.sample.sel)), s = M.samples[g.best] || {}, n = A.drum() ? 36 + U.pad : (s.root || 60); const ops = use(g); if (!ops) return false; setTimeout(() => { M.liveNoteOn(c.t, n, 110); setTimeout(() => M.liveNoteOff(c.t, n), 600); }, 0); return ops; } },
   { id: 'sample.chopBy', args: { value: 'int' }, label: 'CHOP BY', noIcon: 'a choice', tip: (c, a) => (CHOP_BY[a.value != null ? a.value : U.sample.chopBy | 0] || CHOP_BY[0]).tip, get: () => clamp(U.sample.chopBy | 0, 0, CHOP_BY.length - 1),
     gen: (c, r) => ({ value: rnd(r, CHOP_BY.length) }), run: (c, a) => { U.sample.chopBy = clamp(a.value | 0, 0, CHOP_BY.length - 1); } },
-  { id: 'sample.chop', whyNot: () => selGroup() ? 'Chop by ' + CHOP_BY.map(x => x.id).join(', ') : 'Choose a sample first', args: { how: 'str?' }, label: 'CHOP', short: 'CHOP', icon: 'fx:BEATLAB', when: (c, a) => !!selGroup() && !!chopOf(a.how != null ? a.how : CHOP_BY[U.sample.chopBy | 0].id), needs: aSample,
+  { id: 'sample.chop', outside: 'it listens to a recording', whyNot: () => selGroup() ? 'Chop by ' + CHOP_BY.map(x => x.id).join(', ') : 'Choose a sample first', args: { how: 'str?' }, label: 'CHOP', short: 'CHOP', icon: 'fx:BEATLAB', when: (c, a) => !!selGroup() && !!chopOf(a.how != null ? a.how : CHOP_BY[U.sample.chopBy | 0].id), needs: aSample,
     tip: (c, a) => (chopOf(a.how != null ? a.how : CHOP_BY[U.sample.chopBy | 0].id) || CHOP_BY[0]).tip, gen: (c, r) => ({ how: CHOP_BY[rnd(r, CHOP_BY.length)].id }),
     run: (c, a) => {
       const by = /** @type {ChopBy} */ (chopOf(a.how != null ? a.how : CHOP_BY[U.sample.chopBy | 0].id)), si = shownZone();
@@ -272,7 +272,7 @@ C.defs('sample', [
     tip: (c, a) => { const v = a.value != null ? clamp(a.value | 0, 0, ERAS.length) : clamp((M.song.importEra || 0) | 0, 0, ERAS.length); return v ? 'Imports go on as ' + ERAS[v - 1].id : 'Imports go on as they are'; },
     opts: () => [{ label: 'NONE', tip: 'Imports go on as they are' }].concat(ERAS.map(x => ({ label: x.id, tip: 'Imports go on as ' + x.id }))),
     gen: (c, r) => ({ value: rnd(r, ERAS.length + 1) }), run: (c, a) => { const v = clamp(a.value | 0, 0, ERAS.length); Host.say(v ? 'Imports: ' + ERAS[v - 1].id : 'Imports: as they are'); return [O.set(['importEra'], v)]; } },
-  { id: 'sample.loopFind', args: {}, label: 'FIND LOOP', short: 'FIND LOOP', icon: 'loop', when: () => { const s = M.samples[shownZone()]; return !!s && (s.len ?? s.data?.length ?? 0) >= 256; },
+  { id: 'sample.loopFind', outside: 'it waits for the sound engine', args: {}, label: 'FIND LOOP', short: 'FIND LOOP', icon: 'loop', when: () => { const s = M.samples[shownZone()]; return !!s && (s.len ?? s.data?.length ?? 0) >= 256; },
     whyNot: () => 'A sample on the waveform', needs: aSample, tip: 'Loop points at zero crossings where the wave matches', gen: () => ({}),
     run: async () => { const si = shownZone(), s = M.samples[si], data = s && (s.data || await M.sampleData(s)); if (!data) return null;
       const lp = A.sampleLoopOf(s); U.sample.loops = A.loopFind(data, lp.loop >= 0 ? lp.loop : undefined, lp.loopEnd > 0 ? lp.loopEnd : undefined); U.sample.loopsOf = si;

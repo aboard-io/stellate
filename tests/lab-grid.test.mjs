@@ -40,11 +40,10 @@ import offline from '../tools/spl-engine.js';
  *     can(id: string, args: object): boolean;
  *   };
  *   S88DawEffects: {
- *     encode(g: GridState): string;
- *     decode(s: string): GridState;
  *     banks(): { name: string; grid: GridState }[];
  *   };
  *   S88App: {
+ *     gridSpl: { write(g: GridState): string; read(s: string): GridState };
  *     splHost: object;
  *     insList(s: GridSong, at: object): GridInsert[];
  *     splRun(code: string): Promise<SplResult>;
@@ -158,9 +157,9 @@ assert.equal(track().joins.length,1);
 D.undo();
 assert.deepEqual(M.gridOf(track()),saved);
 command('insert.send',{t:0,slot:2,send:2,length:4,pattern:5,sendSteps:[0,3,2,1]});
-const grid=M.gridOf(track()), spl=F.encode(grid);
-assert.deepEqual(F.decode(spl+'# note'),grid);
-assert.throws(()=>F.decode(spl+'song.new'));
+const grid=M.gridOf(track()), spl=A.gridSpl.write(grid);
+assert.deepEqual(A.gridSpl.read(spl+'# note'),grid);
+assert.throws(()=>A.gridSpl.read(spl+'song.new'));
 const result=await Spl.run(spl.replace('track=0','bus=-1'),A.splHost);
 assert.ok(result.ok,result.error);
 assert.deepEqual(M.gridOf(M.song.mix),grid);
@@ -220,7 +219,7 @@ const target=()=>Automation.forEngine(M.song)[0]?.to[0]?.p;
 assert.deepEqual(target(),['tracks',0,'joins',1,'split']);
 command('grid.join',{t:0,from:0,to:1,kind:'none'});
 assert.deepEqual(target(),['tracks',0,'joins',0,'split']);
-assert.deepEqual(F.decode(F.encode(M.gridOf(track()))),M.gridOf(track()));
+assert.deepEqual(A.gridSpl.read(A.gridSpl.write(M.gridOf(track()))),M.gridOf(track()));
 assert.equal(C.can('grid.join',{t:0,from:-1,to:-1,kind:'removed'}),false);
 // Master, bus, pad and track compile the same controls, including the
 // first source and the Direct path. No cell can write a neighbor's Send.

@@ -6,7 +6,7 @@ interface S88PlainApi {
   };
 }
 interface PickerPage {
-  pickerSong: { ops: Pick<S88OpsApi, 'clone' | 'equal'>; doc: Pick<S88DocApi, 'load'> };
+  pickerSong: { ops: Pick<S88OpsApi, 'clone' | 'equal'>; };
   U: { t: number };
   pickerBase?(): string;
   playing(): boolean;

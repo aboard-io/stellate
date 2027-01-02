@@ -6,7 +6,7 @@
 (function () {
 'use strict';
 const msg = window.S88L10n.t;
-const M = window.S88, A = window.S88App, P = window.S88Plain, CT = window.S88Controls, RP = window.S88RackPanels, { h, icon } = P, S = () => M.song, at = t => window.S88Hosts ? window.S88Hosts.at(S(), t) : null;
+const M = window.S88, A = window.S88App, C = window.S88C, P = window.S88Plain, CT = window.S88Controls, RP = window.S88RackPanels, { h, icon } = P, S = () => M.song, at = t => window.S88Hosts ? window.S88Hosts.at(S(), t) : null;
 /** which face a sound has: 'model', 'rack', 'drums', 'studio', or '' */
 const faceOf = (g, t) => { const tr = S().tracks[t], a = tr && at(t); return !tr ? '' : a ? a.kind : g.Z.shapeOf(tr) ? 'model' : ''; };
 
@@ -55,7 +55,7 @@ window.S88Rooms.made.face = async (el, g) => {
   const native = window.S88Hosts?.nativeFace, faceHost = T => ({ id: 'tracks.' + T + '.rack', at: { t: T }, whole: true, fine: true, color: g.color(T), song: S, nice: g.nice, paint: g.paint,
     get: () => native(S(), T), remove() {}, sound: () => { Object.assign(g.U, { t: T, tab: 'sound' }); g.paint(); },
     dest: k => { const p = native(S(), T)?.knobs[k]; return p && p.slot >= 0 ? { id: 'RACK ' + (p.slot + 1), t: T } : null; },
-    run: (cmd, { k, value }, merge, label) => { const p = native(S(), T)?.knobs[k]; if (!p) return; window.S88C.front({ track: T }); window.S88C.exec('track.knob', { t: T, key: p.key, value: window.S88Hosts.fromNorm(p, value / 100) }, { ...(merge && { merge }), label }); hear(); } });
+    run: (cmd, { k, value }, merge, label) => { const p = native(S(), T)?.knobs[k]; if (!p) return; C.front({ track: T }); C.exec('track.knob', { t: T, key: p.key, value: window.S88Hosts.fromNorm(p, value / 100) }, { ...(merge && { merge }), label }); hear(); } });
   let stand = null; // (the face that is up: { key, el })
   const away = () => { stand?.el.end(); stand = null; };
   function standing(T) {
@@ -103,14 +103,14 @@ window.S88Rooms.made.face = async (el, g) => {
     top.append(area);
   }
   function paint() {
-    if (gone) return; const T = t(), tr = S().tracks[T], kind = faceOf(g, T), a = at(T), x = low.scrollLeft; window.S88C.front({ track: T }); const b = (words, key, go) => h('button', { type: 'button', class: 'pl-b', 'data-k': key, onclick: go }, words);
+    if (gone) return; const T = t(), tr = S().tracks[T], kind = faceOf(g, T), a = at(T), x = low.scrollLeft; C.front({ track: T }); const b = (words, key, go) => h('button', { type: 'button', class: 'pl-b', 'data-k': key, onclick: go }, words);
     const made = kind === 'rack' && window.S88Hosts.face(S(), T);
     if (detail !== T || !made) detail = -1;
     if (made && detail < 0) { instrument(T, a, b); return; }
     away();
     const label = g.nice(a?.name || tr.patch?.name || tr.name);
     const plug = named(T); const cased = plug && plugs.shut(T) && b(msg('rack-open'), 'opencase', () => plugs.openCase(T)); bar.replaceChildren(...[...(plug || [window.S88InstrumentName?.button(T, label, window.S88SynthIcons?.of(tr).id) || h('h2', null, label)]), S().tracks.some((q, i) => faceOf(g, i) && i !== T) && h('select', { class: 'pl-pick', 'aria-label': msg('face-which-sound'), 'data-k': 'which', onchange: e => { g.U.t = +e.target.value; g.paint(); } }, S().tracks.map((q, i) => (faceOf(g, i) || i === T) && h('option', { value: i, selected: i === T }, g.nice(q.name))).filter(Boolean)), h('span', { class: 'sp' }), cased,
-      ...(kind === 'studio' ? studio(T, a) : []), (kind === 'rack' || kind === 'drums' || kind === 'studio' && window.S88Hosts.params(S(), T).length) && h('button', { type: 'button', class: 'pl-b lamp', 'data-k': 'knobs', style: { '--l': '#ffd023' }, 'aria-pressed': String(!wide), title: msg('face-every-knob-of-it-by-the'), onclick: () => { wide = !wide; g.paint(); } }, msg('face-all-its-knobs')), kind && b(msg('face-hear-it'), 'hearit', () => g.heard(T, tr.mode === 3 ? g.U.pad : g.homeNote(tr), 100, 1200)), !plug && (kind === 'rack' || kind === 'studio') && b(msg('face-keep-as-my-own'), 'keephost', e => g.ask(e.currentTarget, msg('face-keep-it-as'), g.nice(a.name), v => { const no = window.S88Hosts.save(S(), T, v.slice(0, 24)); g.say(no || msg('face-is-kept-under-sounds-yours', { value: v })); if (!no) g.browse.again(); })), kind === 'model' && b(msg('face-shape-its-sound'), 'shape', () => g.enter('room:model')), kind === 'model' && b(msg('face-keep-as-my-own'), 'keep', e => g.ask(e.currentTarget, msg('face-keep-it-as'), g.nice(tr.patch.name || tr.name).slice(0, 14), v => { window.S88C.front({ track: T }); g.act('sound.keep', { value: v.slice(0, 14) }); }))].filter(Boolean));
+      ...(kind === 'studio' ? studio(T, a) : []), (kind === 'rack' || kind === 'drums' || kind === 'studio' && window.S88Hosts.params(S(), T).length) && h('button', { type: 'button', class: 'pl-b lamp', 'data-k': 'knobs', style: { '--l': '#ffd023' }, 'aria-pressed': String(!wide), title: msg('face-every-knob-of-it-by-the'), onclick: () => { wide = !wide; g.paint(); } }, msg('face-all-its-knobs')), kind && b(msg('face-hear-it'), 'hearit', () => g.heard(T, tr.mode === 3 ? g.U.pad : g.homeNote(tr), 100, 1200)), !plug && (kind === 'rack' || kind === 'studio') && b(msg('face-keep-as-my-own'), 'keephost', e => g.ask(e.currentTarget, msg('face-keep-it-as'), g.nice(a.name), v => { if (g.act('instrument.saveAs', { t: T, name: v, replace: true })) g.browse.again(); })), kind === 'model' && b(msg('face-shape-its-sound'), 'shape', () => g.enter('room:model')), kind === 'model' && b(msg('face-keep-as-my-own'), 'keep', e => g.ask(e.currentTarget, msg('face-keep-it-as'), g.nice(tr.patch.name || tr.name).slice(0, 14), v => { C.front({ track: T }); g.act('sound.keep', { value: v.slice(0, 14) }); }))].filter(Boolean));
     if (made) {
       wide = true;
       bar.querySelector('[data-k=knobs]')?.remove();

@@ -2,7 +2,7 @@
 // Exhaustive Command Graph Completeness Audit for Stellate 88
 // Checks both command surfaces:
 //   1. DMAOS Command Registry (window.S88C.all()) — scope, handler, args, gen, walk reachability
-//   2. REPL CMD_SPECS (ui/repl-engine.js) vs runSingle handlers + SPL keywords + S88C
+//   2. The console's words (S88Repl.specs): each is a command of the registry, another name of one, or SPL's own
 //
 // Usage:
 //   node tools/command_graph_audit.mjs
@@ -64,55 +64,14 @@ for (const c of allCmds) {
   }
 }
 
-// 2. REPL CMD_SPECS Audit
-const replSrc = fs.readFileSync(path.join(ROOT, 'ui/repl-engine.js'), 'utf8');
-const specStart = replSrc.indexOf('const CMD_SPECS = [');
-const specEnd = replSrc.indexOf('];', specStart);
-const specBlock = replSrc.slice(specStart, specEnd);
-const replSpecs = [];
-for (const m of specBlock.matchAll(/\{\s*cmd:\s*'([^']+)'/g)) replSpecs.push(m[1]);
-
-const runStart = replSrc.indexOf('async function runSingle');
-const lineSrc = fs.readFileSync(path.join(ROOT, 'ui/repl-line.js'), 'utf8');
-const runBody = replSrc.slice(runStart, replSrc.indexOf('async function run(', runStart));
-const cmdsStart = replSrc.indexOf('const CMDS = {');
-const cmdsEnd = replSrc.indexOf('const splHost = {', cmdsStart);
-const cmdsBody = cmdsStart >= 0 && cmdsEnd > cmdsStart ? replSrc.slice(cmdsStart, cmdsEnd) : '';
-const SPL_KEYWORDS = new Set(['let', 'repeat', 'for', 'def', 'say', 'if', 'while', 'use']);
-const missingReplHandlers = [];
-const replHostAliases = [];
-const replBreakdown = { native: 0, splKeyword: 0, dmaosCmd: 0, missing: [] };
-
-for (const cmd of replSpecs) {
-  if (cmd === '=' || cmd === 'write') {
-    replBreakdown.native++;
-    continue;
-  }
-  if (SPL_KEYWORDS.has(cmd)) {
-    replBreakdown.splKeyword++;
-    continue;
-  }
-  if (cmd.includes('.')) {
-    const inReplCmds = cmdsBody.includes(`'${cmd}':`);
-    if (inReplCmds) {
-      replBreakdown.dmaosCmd++;
-      if (!cmdIds.has(cmd)) replHostAliases.push(cmd);
-    } else if (cmdIds.has(cmd)) {
-      replBreakdown.dmaosCmd++;
-    } else {
-      replBreakdown.missing.push(cmd);
-      missingReplHandlers.push(`${cmd} (not in CMDS or S88C)`);
-    }
-    continue;
-  }
-  const re = new RegExp(`\\[[^\\]\\n]*'${cmd}'[^\\]\\n]*\\]\\.includes\\(cmd\\)|cmd === '${cmd}'|'${cmd}'\\s*\\|\\||\\|\\|\\s*cmd === '${cmd}'|case '${cmd}'`);
-  // (`lines` and `explain` are about the one-line songs: ui/repl-line.js takes them first)
-  const list = cmd === 'lines' && /\/\^lines\?/.test(lineSrc) || cmd === 'explain' && /\^\(?explain/.test(lineSrc);
-  if (list || re.test(runBody)) {
-    replBreakdown.native++;
-  } else {
-    replBreakdown.missing.push(cmd);
-  }
+// 2. The console's words
+require(path.join(ROOT, 'ui/repl-engine.js'));
+const words = { command: 0, name: 0, language: 0, missing: /** @type {string[]} */ ([]) };
+for (const x of global.window.S88Repl.specs().filter(x => !x.cmd.includes('.'))) {
+  if (x.cat === 'SPL') words.language++;
+  else if (cmdIds.has('word.' + x.cmd)) words.command++;
+  else if (x.runs?.length && x.runs.every(id => cmdIds.has(id))) words.name++;
+  else words.missing.push(x.cmd);
 }
 
 // Check which S88C commands appear in any UI/walk scope coverage
@@ -134,22 +93,18 @@ if (dmaosStats.noGen.length) console.log('   NO GEN (first 20):', dmaosStats.noG
 if (dmaosStats.argSchemaErrors.length) console.log('   ARG ERRORS (first 20):', dmaosStats.argSchemaErrors.slice(0, 20));
 console.log(`   Top scopes:         ${scopeList.slice(0, 12).map(([k, v]) => `${k}:${v}`).join(', ')}`);
 
-console.log(`\n2. REPL CMD_SPECS (ui/repl-engine.js)`);
-console.log(`   Total specs:        ${replSpecs.length}`);
-console.log(`   Native handlers:    ${replBreakdown.native}`);
-console.log(`   SPL keywords:       ${replBreakdown.splKeyword}`);
-console.log(`   Dotted DMAOS cmds:  ${replBreakdown.dmaosCmd}`);
-console.log(`   Missing handlers:   ${replBreakdown.missing.length} ${replBreakdown.missing.length ? JSON.stringify(replBreakdown.missing) : ''}`);
-if (replHostAliases.length) console.log(`   REPL-host aliases:  ${replHostAliases.join(', ')} (implemented in repl-engine.js CMDS)`);
-if (missingReplHandlers.length) console.log(`   Dotted missing:     ${missingReplHandlers.join(', ')}`);
+console.log(`\n2. The console's words (ui/repl-engine.js)`);
+console.log(`   Commands (word.*):  ${words.command}`);
+console.log(`   Names of others:    ${words.name}`);
+console.log(`   SPL's own:          ${words.language}`);
+console.log(`   Without a command:  ${words.missing.length} ${words.missing.join(', ')}`);
 
 const hardErrors =
   dmaosStats.dupIds.length +
   dmaosStats.missingHandler.length +
   dmaosStats.unknownScope.length +
   dmaosStats.argSchemaErrors.length +
-  replBreakdown.missing.length +
-  missingReplHandlers.length;
+  words.missing.length;
 
 console.log(`\nAUDIT RESULT: ${hardErrors === 0 ? 'PASS (100% mapped, 0 gaps)' : `ISSUES FOUND (${hardErrors})`}`);
 process.exitCode = hardErrors === 0 ? 0 : 1;

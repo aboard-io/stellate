@@ -10,7 +10,7 @@
 //      own       true: the box makes its own notes (no variants): then notes(s, drum, u, plays, tr) gives them
 //      dock      the kit component that edits it in the note editor (ui/kit/), and over, the one drawn over the box
 //   2. the engine: SubType in src/stellate88/Model.h, read in Model.cpp patternFrom, played in Mangles.cpp buildBar
-//   3. its command in ui/os/app/notes.js and its words in ui/repl-engine.js subCmd
+//   3. its command in ui/os/app/notes.js and its words in ui/os/app/repl-words.js subCmd
 //   4. a native test that the engine plays what notes() says, and section 19.x of docs/machine/song.md
 // Defines window.S88SubTypes.
 (function (/** @type {typeof globalThis} */ root) {

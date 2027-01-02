@@ -29,7 +29,8 @@ A.barLoop = {
   on: () => loop.on, range,
   // (a page says which part is open on it, and what shows the loop)
   part: here, told: () => {},
-  set(r, on = true) {
+  set(r, on = true, forget = false) {
+    if (forget) Object.assign(loop, { from: 0, to: 0 });
     if (r) Object.assign(loop, { from: Math.max(0, Math.round(r.from * 16) / 16), to: Math.max(1, Math.round(r.to * 16)) / 16, on }); else loop.on = false;
     turned = false; was = -1;
     M.statusTo[loop.on ? 'add' : 'delete'](turn);

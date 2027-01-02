@@ -133,7 +133,7 @@ Keep LED and drawing logic in the device adapter. The session handles paging, to
 | **the portable controller** | 8 rel knobs (`knobTouch`), 32 pads, 16 steps, 4 track + jog/nav/transport, 128-colour LEDs (≤ 60/frame), 128×64 1-bit | Breadcrumb, 8 knobs + touch focus, 32 pad colours, 16 step LEDs, toast | `knobTouch`, `knobDelta`, velocity `padNote`, `stepToggle`, jog/nav, track, transport, `undo` |
 | **8-knob MIDI box** | 8 abs knobs, 0–8 pads, no lights, no screen | Optional CC feedback; pickup state | `knobAbs` (CC via `ui/midi-io.js`), page prev/next |
 | **Phone screen** | 4–8 virtual knobs, 16 pads, colour screen | Frame as sliders, pads, menu | `knobAbs` + `gesture`, `padNote`, taps |
-| **Text only** | 0 knobs, 0 pads, terminal | Plain lines (`S88Menu.list`/`controls`, `Host.say`) | Paths, commands, values (`ui/repl-engine.js`) |
+| **Text only** | 0 knobs, 0 pads, terminal | Plain lines (`S88Menu.list`/`controls`, `Host.say`) | Paths, commands, values (`ui/repl-engine.js`, `ui/os/app/repl-words.js`) |
 | **Screen reader** | Keyboard nav, semantic DOM, `speech: true` | ARIA tree, live cues, `where` | Arrows, Enter/Esc, step, `Space`, `W`, `/` ([ACCESSIBLE.md](ACCESSIBLE.md)) |
 
 ## 3. What runs on the controller first

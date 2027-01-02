@@ -6,7 +6,7 @@ const H=require('./headless.js').boot();
 await H.ready;
 require('../ui/video-synth/signal.js');
 const { S88C:C,S88:M,S88Doc:Doc,S88PNG:PNG,S88VideoPatch:P,S88Signal:S,
-  S88VideoScore:score,S88Tabletop:T,S88App:A }=window;
+  S88VideoScore:score,S88Tabletop:T,S88App:A,S88L:L }=window;
 const desk=()=>P.find(M.song,2);
 const act=(name,args)=>assert.ok(C.exec('videosynth.'+name,{slot:2,...args}),name);
 const starts=T.START.filter(p=>p.things.some(t=>t.kind==='videosynth'));
@@ -31,6 +31,13 @@ act('move',{key:'OFFSET',by:'SLOW',deep:40});
 act('source',{key:'text',value:'Night'});
 act('source',{slot:3,key:'clip',value:'film'});
 act('keep',{name:'Thread'});
+{
+  const was=snap();
+  assert.ok(await C.exec('videosynth.save',{slot:2,name:'Thread'}));
+  assert.equal(snap(),was);
+  assert.equal(JSON.parse(L.user.videosynth.find(q=>q.name==='Thread').json).set.TEAR,79);
+  assert.equal(C.exec('videosynth.save',{slot:2,name:'Iris'}),false);
+}
 act('preset',{name:'Iris'});
 act('preset',{name:'Thread'});
 assert.equal(P.patch(desk()).set.TEAR,79);
@@ -90,6 +97,13 @@ assert.notDeepEqual(played[14],played[15]);
 require('../ui/video-synth/listen.js');
 require('../ui/video-synth/play.js');
 const play=window.S88VideoPlay;
+{
+  const was=snap();
+  assert.ok(await C.exec('videosynth.save',{slot:2,name:'Thread'}));
+  assert.equal(snap(),was);
+  assert.equal(JSON.parse(L.user.videosynth.find(q=>q.name==='Thread').json).set.TEAR,79);
+  assert.equal(C.exec('videosynth.save',{slot:2,name:'Iris'}),false);
+}
 act('preset',{name:'Iris'});
 act('move',{key:'TURN',by:'SLOW',deep:8});
 act('source',{slot:3,key:'clip',value:'synth:2'});

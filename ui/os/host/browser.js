@@ -61,6 +61,8 @@ window.S88Host.use({
   /** films, by the browser's own codecs (os/host/encoder.js) */
   encoder: o => window.S88Encoder ? window.S88Encoder.open(o) : Promise.resolve({ why: 'No film encoder on this machine' }),
   hidden: () => !!document.hidden,
+  kept: name => { try { return localStorage.getItem(name); } catch { return null; } },
+  keep: (name, text) => { try { if (text == null) localStorage.removeItem(name); else localStorage.setItem(name, text); return true; } catch { return false; } },
   script: src => { let p = scripts.get(src); if (!p) scripts.set(src, p = script(src)); return p; },
   mic: async on => {
     micOff(); if (!on) return false;
