@@ -110,7 +110,7 @@ late: [
 ["room/seq.js","zhoya3vksv"],
 ["room/synth-look-console.js","1xo9ggq18l3"],
 ["room/synth-look-parts.js","yvf0y7y647"],
-["room/synth-look.js","2d0qvmoww8j"],
+["room/synth-look.js","17kklft6jkv"],
 ["sextant.js","1j7k61y78jc"],
 ["sheets-worker.js","jtof0od51k"],
 ["song-pack.js","236wg2l715j"],

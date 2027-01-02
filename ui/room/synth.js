@@ -71,19 +71,39 @@ const rodded = (t, v, look) => {
 };
 
 // ---------------------------------------------------------------- the page behind it: where a px of it is on the body
-/** a straight line through pairs [x on the body's panel, x on the page], or only how far they are apart if they are all in one place */
+/** @typedef {[number, number]} Line a place on the page is the body's times the first, and the second more
+ *  @typedef {{ x: Line, y: Line, mods?: Map<string, { x: Line, y: Line }> }} Fit
+ *  @typedef {{ name: string, x: number, y: number, w: number, h: number }} Module
+ *  @typedef {{ kind: string, param: string, id: string, x: number, z: number, r: number, travel: number, flat?: boolean, across?: boolean, mod?: string, node?: string, field?: string }} Control
+ *  @typedef {{ lies: { wide: number, scale: number, margin: number, end: number, modules?: Module[], controls: Control[] } }} Look
+ *  @typedef {{ is: string, x: number, y: number, w: number, h: number, mod?: string, node?: string, param?: string, of?: string, colour?: string, from: number[], to: number[] }} Part */
+/** a straight line through pairs [x on the body's panel, x on the page], or only how far they are apart if they are all in one place
+ * @param {[number, number][]} l @returns {Line} */
 const line = l => { if (!l.length) return [1, 0]; const n = l.length, a = l.reduce((s, q) => s + q[0], 0) / n, b = l.reduce((s, q) => s + q[1], 0) / n, w = l.reduce((s, q) => s + (q[0] - a) ** 2, 0), k = w / n > 2500 ? l.reduce((s, q) => s + (q[0] - a) * (q[1] - b), 0) / w : 1; return [k, b - a * k]; };
-/** both have the same knobs, so these say it: { x: [by, to], y: [by, to] } */
+/** both have the same knobs, so these say it: { x: [by, to], y: [by, to], mods }. The page has its modules in rows with more between them than the body has,
+ *  so each module has a line of its own: MODS, by its name. One with no knob to go by is as far across as its plate, and as far down as its row
+ * @param {{ of: Map<string, object> }} v @param {Look} look @param {Part[]} parts @returns {Fit} */
 const fitted = (v, look, parts) => {
   const on = new Map(); for (const e of parts) if ((e.is === 'knob' || e.is === 'fader') && e.node != null) { const p = v.of.get(e.node + '|' + e.param); if (p) on.set(p, e); }
-  const X = [], Y = []; for (const q of look.lies.controls) { const e = !q.flat && q.x != null && on.get(paramOf(v, q)); if (!e) continue; const [x, y] = e.is === 'knob' ? [e.x, e.y] : [(e.from[0] + e.to[0]) / 2, (e.from[1] + e.to[1]) / 2], at = pagePx(look, q); X.push([at[0], x]); Y.push([at[1], y]); }
-  return { x: line(X), y: line(Y) };
+  /** @type {[number, number][]} */ const X = [];
+  /** @type {[number, number][]} */ const Y = [];
+  /** @type {Map<string, [[number, number][], [number, number][]]>} */ const of = new Map();
+  /** @type {Map<string, { x: Line, y: Line }>} */ const mods = new Map();
+  /** @type {Map<number, Line>} */ const rows = new Map();
+  for (const q of look.lies.controls) { const e = !q.flat && q.x != null && on.get(paramOf(v, q)); if (!e) continue; const [x, y] = e.is === 'knob' ? [e.x, e.y] : [(e.from[0] + e.to[0]) / 2, (e.from[1] + e.to[1]) / 2], at = pagePx(look, q); X.push([at[0], x]); Y.push([at[1], y]); if (q.mod) { /** @type {[[number, number][], [number, number][]]} */ const l = of.get(q.mod) || [[], []]; l[0].push([at[0], x]); l[1].push([at[1], y]); of.set(q.mod, l); } }
+  const own = look.lies.modules || [];
+  for (const o of own) { const l = of.get(o.name); if (!l) continue; const m = { x: line(l[0]), y: line(l[1]) }; mods.set(o.name, m); if (!rows.has(o.y)) rows.set(o.y, m.y); }
+  for (const o of own) { const e = !mods.has(o.name) && parts.find(e => e.is === 'module' && e.mod === o.name); if (e) mods.set(o.name, { x: [1, e.x - o.x - o.w / 2], y: rows.get(o.y) || [1, e.y - o.y - o.h / 2] }); }
+  return { x: line(X), y: line(Y), mods };
 };
-/** a place on the deck, in cm, as px of the panel's data */
+/** a place on the deck, in cm, as px of the panel's data
+ * @param {Look} look @param {{ x: number, z: number }} q @returns {[number, number]} */
 const pagePx = ({ lies: l }, q) => [(q.x + l.wide / 2) / l.scale, (q.z + l.margin) / l.scale + l.end];
-const toPage = (look, m, x, z) => { const p = pagePx(look, { x, z }); return [p[0] * m.x[0] + m.x[1], p[1] * m.y[0] + m.y[1]]; };
-/** a rectangle of the page as one on the deck: its middle and its size, cm */
-const onDeck = ({ lies: l }, m, e) => ({ x: ((e.x - m.x[1]) / m.x[0]) * l.scale - l.wide / 2, z: ((e.y - m.y[1]) / m.y[0] - l.end) * l.scale - l.margin, w: e.w / m.x[0] * l.scale, h: e.h / m.y[0] * l.scale });
+/** @param {Look} look @param {Fit} all @param {number} x @param {number} z */
+const toPage = (look, all, x, z) => { const p = pagePx(look, { x, z }), o = all.mods?.size && look.lies.modules?.find(o => p[0] >= o.x && p[0] < o.x + o.w && p[1] >= o.y && p[1] < o.y + o.h), m = o && all.mods?.get(o.name) || all; return [p[0] * m.x[0] + m.x[1], p[1] * m.y[0] + m.y[1]]; };
+/** a rectangle of the page as one on the deck: its middle and its size, cm
+ * @param {Look} look @param {Fit} all @param {{ x: number, y: number, w: number, h: number, mod?: string }} e */
+const onDeck = ({ lies: l }, all, e) => { const m = all.mods?.get(e.mod || '') || all; return { x: ((e.x - m.x[1]) / m.x[0]) * l.scale - l.wide / 2, z: ((e.y - m.y[1]) / m.y[0] - l.end) * l.scale - l.margin, w: e.w / m.x[0] * l.scale, h: e.h / m.y[0] * l.scale }; };
 
 // ---------------------------------------------------------------- drawn
 const lined = new Map(), laid = new Map(), fingers = new Map(); // laid: slot -> { look, fit, down, map, glass }: what was last drawn of each, for a hand
@@ -151,11 +171,20 @@ function machine(P, t, song, who, box, up) {
   });
   P.M = was;
 }
-/** the page's lamps on the body: those it has by their names, and the rest where they are */
-const lampsOf = (look, m, parts) => parts.flatMap((e, i) => {
-  if (e.is !== 'lamp') return []; const at = onDeck(look, m, e), q = look.lies.controls.find(c => c.kind === 'lamp' && c.param !== 'level' && Math.hypot(c.x - at.x, c.z - at.z) < 0.45), c = /^#(..)(..)(..)/.exec(e.colour);
-  return [{ i, id: q ? q.id : '', x: at.x, z: at.z, r: Math.max(0.16, at.w / 2), colour: c ? c.slice(1, 4).map(h => 0.8 * (parseInt(h, 16) / 255) ** 2.2) : [0.8, 0.1, 0.05] }];
-});
+/** the page's lamps on the body: those it has by their names, and the rest where they are. The lamps of a module stand in the body's own row, not where
+ *  the page has them, and a jack may have another name there: so those go by their names, then in their order, and none is there twice
+ * @param {Look} look @param {Fit} m @param {Part[]} parts */
+const lampsOf = (look, m, parts) => {
+  const all = look.lies.controls.filter(c => c.kind === 'lamp' && c.param !== 'level'), lit = parts.flatMap((e, i) => (e.is === 'lamp' ? [{ e, i, name: (e.of || '').replace('|', ':') }] : []));
+  const named = new Set(lit.map(l => l.name));
+  /** @type {Map<string, Control[]>} */ const rest = new Map();
+  const next = (/** @type {string} */ mod) => { const l = rest.get(mod) || all.filter(c => c.mod === mod && !named.has(c.param)); rest.set(mod, l); return l.shift(); };
+  return lit.flatMap(({ e, i, name }) => {
+    const at = onDeck(look, m, e), mod = e.mod || '', row = m.mods?.has(mod), q = name && all.find(c => c.param === name) || (row ? next(mod) : all.find(c => Math.hypot(c.x - at.x, c.z - at.z) < 0.45)), c = /^#(..)(..)(..)/.exec(e.colour || '');
+    if (row && !q) return [];
+    return [{ i, id: q ? q.id : '', x: at.x, z: at.z, r: Math.max(0.16, at.w / 2), colour: c ? c.slice(1, 4).map(h => 0.8 * (parseInt(h, 16) / 255) ** 2.2) : [0.8, 0.1, 0.05] }];
+  });
+};
 /** the buttons of its page that the song has no knob for, each with its name on the body: the steps of the voice that is chosen, the programs */
 const pressedOf = (look, box) => {
   if (look.lies.drums) return [...box.querySelectorAll('[data-drum]')].map(el => [el.dataset.drum, el]);
@@ -166,7 +195,10 @@ const isOn = el => el.getAttribute('aria-pressed') === 'true' || /\bis-(on|in|li
 const shownAs = (l, params) => { if (!l || !l.length) return params; const out = new Map(params); for (const [k, el] of l) out.set(k, +isOn(el)); return out; };
 /** what its page has and the panel's data has not: the caps and buttons that a drawing puts on the panel. Each is a small body where it is */
 const moreOf = (look, m, parts) => parts.flatMap(e => {
-  if (!['fader', 'knob', 'button', 'grip'].includes(e.is) || e.matrix || e.program) return []; const way = e.is === 'fader', c = way ? { ...e, x: (e.from[0] + e.to[0]) / 2, y: (e.from[1] + e.to[1]) / 2, w: Math.abs(e.to[0] - e.from[0]), h: Math.abs(e.from[1] - e.to[1]) } : e, at = onDeck(look, m, c), r = Math.min(at.w, at.h) / 2;
+  if (!['fader', 'knob', 'button', 'grip'].includes(e.is) || e.matrix || e.program) return [];
+  // (one that the body has is never there twice, wherever it stands. In one piece, several buttons may be for one setting)
+  if (e.node != null && (e.is !== 'button' || m.mods?.has(e.mod)) && look.lies.controls.some(q => q.node === e.node && q.field === e.param)) return [];
+  const way = e.is === 'fader', c = way ? { ...e, x: (e.from[0] + e.to[0]) / 2, y: (e.from[1] + e.to[1]) / 2, w: Math.abs(e.to[0] - e.from[0]), h: Math.abs(e.from[1] - e.to[1]) } : e, at = onDeck(look, m, c), r = Math.min(at.w, at.h) / 2;
   if (at.z > -0.2 || at.w > 8 || e.is === 'grip' && parts.some(g => g.is === 'glass' && g.window && Math.abs(e.x - g.x) < g.w / 2 && Math.abs(e.y - g.y) < g.h / 2) || look.lies.controls.some(q => !q.flat && Math.abs(q.x - at.x) < q.r + 0.3 + (q.across ? q.travel / 2 : 0) && Math.abs(q.z - at.z) < q.r + 0.3 + (q.across ? 0 : q.travel / 2))) return [];
   // (a cap in a drawing runs in a slot: what is long and narrow under it there)
   let rail = null; if (e.is === 'grip') { const c = e.el.getBoundingClientRect(), mid = [c.left + c.width / 2, c.top + c.height / 2]; for (const q of e.el.closest('svg').querySelectorAll('rect, path, line')) { const b = q.getBoundingClientRect(); if (b.width < 16 && b.height > 40 && b.height < 260 && Math.abs(b.left + b.width / 2 - mid[0]) < 3 && b.top <= mid[1] + 4 && b.bottom >= mid[1] - 4) { rail = onDeck(look, m, { x: e.x, y: e.y + b.top + b.height / 2 - mid[1], w: b.width, h: b.height }); break; } } }
@@ -284,5 +316,5 @@ function under(slot, line_, touch, unit, width = Infinity) {
   return { part, p, at: page, far: at[2], px, zoom: directControl ? false : zoom, scale: px*deck.scale/(l.map?.x[0] || 1) };
 
 }
-root.S88RoomSynth = { finger(slot, n, on) { const s = fingers.get(slot) || new Set(); if (on) s.add(n); else s.delete(n); fingers.set(slot, s); wake(); }, place, under, values: t => (t == null ? null : valuesOf(root.S88.song, t)), shapes, more: (k, name) => root.S88SynthLook.more(k, name), draw, view, laid, sets, fitted, moreOf, valuesOf, paramOf };
+root.S88RoomSynth = { finger(slot, n, on) { const s = fingers.get(slot) || new Set(); if (on) s.add(n); else s.delete(n); fingers.set(slot, s); wake(); }, place, under, values: t => (t == null ? null : valuesOf(root.S88.song, t)), shapes, more: (k, name) => root.S88SynthLook.more(k, name), draw, view, laid, sets, fitted, moreOf, lampsOf, toPage, valuesOf, paramOf };
 })(window);

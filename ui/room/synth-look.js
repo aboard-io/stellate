@@ -476,7 +476,7 @@ function make(rackId, patch) {
     } finally { current = prev; }
   }
   // For a hand and for the real displays: where the deck lies, how a pixel of the panel goes to it, and what stands there.
-  const lies = { y:lip,z:footZ,roll:angle,length,scale,wide,end,margin,plates:p.plates,drums:p.drums,screens,controls,keys:active,modular:!!p.modular };
+  const lies = { y:lip,z:footZ,roll:angle,length,scale,wide,end,margin,plates:p.plates,modules:p.modules || [],drums:p.drums,screens,controls,keys:active,modular:!!p.modular };
   return { lies,size:[width,depth,high+Math.max(1,...controls.map(q=>q.r*1.5))], spots,parts,draw,far:(P,state)=>draw(P,state,true),speaker:point(sx,.2,sz) };
 }
 root.S88SynthLook = { paint, make, more };
