@@ -1,11 +1,9 @@
 // The offline A/B monitor. Loaded on first comparison.
 (function (root) {
 'use strict';
-/** @typedef {{song:()=>Song}} Host */
 /** @typedef {{meter:(rate:number,live:boolean)=>{push:(l:Float32Array,r:Float32Array)=>void,finish:()=>{lufsI:number}},match:(a:number,b:number)=>number[]}} Meter */
 /** @typedef {{mine:GainNode,reference:GainNode,release:()=>void}} Bus */
 const doc=root.document;
-const msg=(/** @type {string} */ id, /** @type {Record<string,string>} */ args={})=>root.S88L10n.t(id,args);
 const M=()=>root.S88, A=()=>root.S88App;
 /** @param {Meter} math @param {AudioBuffer[]} buffers */
 function matchPair(math, buffers) {
@@ -59,15 +57,11 @@ async function passage(web, ac, song, media, bar, frames, valid) {
     return buffer;
   } finally { e.free(); }
 }
-/** @param {Host} host @param {{a:unknown,b:unknown,on:string}} drafts @param {(text:string)=>void} status
- * @param {(host:Host, version:unknown)=>Op[]} versionOps @param {Meter} math */
-function monitor(host, drafts, status, versionOps, math) {
+/** the host's door (ui/os/host/browser.js): the song twice, as the engine is given it, from a bar for so long. on: which is heard
+ * @param {{songs:string[],bar:number,secs:number,on:number}} o @param {(id:string, args?:Record<string,string>)=>void} status @param {Meter} math */
+function monitor({ songs, bar, secs, on }, status, math) {
   const web = root.S88Web;
-  const s = host.song();
   let ac = web?.context?.();
-  const bar = Math.max(0, Math.floor((M().heardSteps?.() || 0) / 16));
-  const map = M().tempoMap?.(s);
-  const seconds = map ? map.at(16 * (bar + 2)) - map.at(16 * bar) : 480 / s.bpm;
   /** @type {Bus|null} */ let bus=null;
   /** @type {AudioBuffer[]|null} */ let pair=null;
   /** @type {number[]|null} */ let trim=null;
@@ -96,13 +90,12 @@ function monitor(host, drafts, status, versionOps, math) {
   function flip() {
     if (!trim || !pair || !ac) return;
     const context=ac, gains=trim;
-    const chosen = drafts.on === 'a' ? 0 : 1;
-    status(msg('fxface-matched', { a: Number(trim[0]).toFixed(1), b: Number(trim[1]).toFixed(1) }));
+    status('fxface-matched', { a: Number(trim[0]).toFixed(1), b: Number(trim[1]).toFixed(1) });
     if (!A().playing() || doc.hidden) return stop();
     if (!voices.length) {
       clearTimeout(release);
       bus ||= web?.compare?.(stop)??null;
-      if (!bus) { status(msg('fxface-busy')); return; }
+      if (!bus) { status('fxface-busy'); return; }
       const reference=bus.reference;
       reference.gain.value = 1;
       const when = ac.currentTime + 0.005;
@@ -118,15 +111,14 @@ function monitor(host, drafts, status, versionOps, math) {
       });
       fade(bus.mine.gain, 0);
     }
-    voices.forEach(({ gain }, i) => fade(gain.gain, chosen === i ? 10 ** (Number(gains[i]) / 20) : 0));
+    voices.forEach(({ gain }, i) => fade(gain.gain, on === i ? 10 ** (Number(gains[i]) / 20) : 0));
   }
   async function measure(/** @type {number} */ id) {
     const valid = () => !closed && id === ticket;
     try {
-      if (M().plugin || !web?.offline || !web.compare || web.native) { status(msg('fxface-web-only')); return; }
-      if (!ac) { status(msg('fxface-busy')); return; }
-      const frames = Math.round(ac.sampleRate * Math.max(.5,Math.min(8,seconds||4)));
-      const songs = [drafts.a, drafts.b].map(v => M().songForEngine(root.S88Ops.applyAll(host.song(), versionOps(host, v))));
+      if (M().plugin || !web?.offline || !web.compare || web.native) { status('fxface-web-only'); return; }
+      if (!ac) { status('fxface-busy'); return; }
+      const frames = Math.round(ac.sampleRate * Math.max(.5,Math.min(8,secs||4)));
       if (!songs[0] || !songs[1]) throw new Error('versions');
       const { song, media } = await root.S88L.songWithMedia(songs[0]);
       if (!valid()) return;
@@ -142,16 +134,16 @@ function monitor(host, drafts, status, versionOps, math) {
       }
       pair = buffers;
       trim = matchPair(math, buffers);
-      if (!trim) { status(msg('fxface-unmatched')); return; }
+      if (!trim) { status('fxface-unmatched'); return; }
       flip();
-    } catch { if (valid()) { stop(); status(msg('fxface-busy')); } }
+    } catch { if (valid()) { stop(); status('fxface-busy'); } }
   }
   function changed() {
     stop();
     trim = pair = null;
     clearTimeout(timer);
     const id = ++ticket;
-    status(msg('fxface-working'));
+    status('fxface-working');
     timer = root.setTimeout(() => measure(id), 220);
   }
   changed();
@@ -160,7 +152,7 @@ function monitor(host, drafts, status, versionOps, math) {
     if (!A().playing() || doc.hidden) stop();
     else if (trim && !voices.length) flip();
   }, 100);
-  return { changed, flip, close() { closed = true; clearInterval(poll); clearTimeout(timer); stop(); } };
+  return { changed(/** @type {string[]} */ next, /** @type {number} */ which) { songs = next; on = which; changed(); }, flip(/** @type {number} */ which) { on = which; flip(); }, close() { closed = true; clearInterval(poll); clearTimeout(timer); stop(); } };
 }
 
 const api={monitor,matchPair,passage};

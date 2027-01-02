@@ -3468,6 +3468,11 @@
       "strokes",
       "track"
     ],
+    "chalk.hear": [
+      "on",
+      "kind",
+      "paper"
+    ],
     "chalk.layer": [
       "track",
       "layer",
@@ -5750,6 +5755,12 @@
     ],
     "frogs.calm": [],
     "frogs.clear": [],
+    "frogs.hear": [
+      "track",
+      "to",
+      "goes",
+      "on"
+    ],
     "frogs.heron": [
       "bar",
       "x",
@@ -5866,6 +5877,14 @@
       "at",
       "y",
       "name"
+    ],
+    "hand.hear": [
+      "on",
+      "preset",
+      "track",
+      "fresh",
+      "name",
+      "knobs"
     ],
     "hand.lane": [
       "target",
@@ -6273,7 +6292,9 @@
       "track",
       "length",
       "velocity",
-      "on"
+      "on",
+      "sound",
+      "beside"
     ],
     "keys.modwheel": [
       "value"
@@ -6395,6 +6416,12 @@
     ],
     "lesson.ear.play": [],
     "lesson.form.play": [],
+    "lesson.hear": [
+      "course",
+      "pitch",
+      "which",
+      "track"
+    ],
     "lesson.hearFix": [],
     "lesson.melody.bars": [
       "bars"
@@ -8418,6 +8445,12 @@
     ],
     "proof.clean": [],
     "proof.clear": [],
+    "proof.hear": [
+      "track",
+      "to",
+      "goes",
+      "on"
+    ],
     "proof.keep": [
       "track",
       "from",
@@ -8460,6 +8493,12 @@
     "purl.drop": [
       "stitch",
       "row"
+    ],
+    "purl.hear": [
+      "track",
+      "to",
+      "goes",
+      "on"
     ],
     "purl.keep": [
       "track",
@@ -9994,6 +10033,8 @@
       "song",
       "id",
       "at",
+      "section",
+      "still",
       "length",
       "gain",
       "media",
@@ -10282,6 +10323,12 @@
       "track",
       "i",
       "beats"
+    ],
+    "stoats.hear": [
+      "goal",
+      "only",
+      "slow",
+      "on"
     ],
     "stoats.keep": [
       "scene"
@@ -10701,6 +10748,12 @@
     ],
     "tide.calm": [],
     "tide.clear": [],
+    "tide.hear": [
+      "track",
+      "to",
+      "goes",
+      "on"
+    ],
     "tide.keep": [
       "track",
       "from",

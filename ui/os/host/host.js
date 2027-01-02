@@ -23,6 +23,13 @@
 //                                              from the section). still: it is there for its keys, and does not play. null: no more
 //   sound: {tones}|{left, right, rate, gain, fade, secs}|null, over -> Promise<bool>   a sound by itself, in place of the last one: tones
 //                                              ({hz, at, len, level}, in seconds) or samples. over() when it has ended; null: no more
+//   decode: bytes, rate -> Promise<{left, right, rate}|null>   a sound file's samples (at rate, where the machine has to choose), or null: it
+//                                              cannot be read here
+//   sungParts: f|null                          f(job, from, data) is told each part of a retuned recording as it is made: whose ({media, sung}),
+//                                              from which frame, and its samples, left and right in turn
+//   compare: {songs, bar, secs, on}|null, tell -> bool   two versions of the song, as the engine is given them, in place of what it plays and as
+//                                              loud as each other: the same bars round and round while the song plays. on: which (0 or 1).
+//                                              Without songs the other is heard. tell(id, args): how it goes, a message. null: no more
 //   band: song|null -> Promise<bool>           an engine beside the song's for keys: what each track of this song sounds like. The same one is
 //                                              given again when a track is added. null: it is let go
 //   press: t, n, vel, heard                    a key of it goes down (vel 1 to 127) or up (0). heard: of the song that hear was given
@@ -38,7 +45,7 @@
 //   keep: file -> key                          it is held
 //   file: key -> File|null                     the one held by that key
 //   letGo: key                                 it is held no more: whoever kept it says so
-//   ear                                        (the headless host's) what is heard now beside the song: {song, sound, band, keys}, as hear, sound and band were given it, and the keys down
+//   ear                                        (the headless host's) what is heard now beside the song: {song, sound, band, keys, parts, compare}, as hear, sound, band, sungParts and compare were given it, and the keys down
 (function () {
 'use strict';
 const clock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
@@ -49,7 +56,7 @@ const said = [];
 const files = new Map();
 let fileNo = 0;
 /** @type {S88HostApi['ear']} */
-const ear = { song: null, sound: null, band: null, keys: [] };
+const ear = { song: null, sound: null, band: null, keys: [], parts: null, compare: null };
 /** @type {S88HostHandlers} */
 const headless = {
   say: s => { said.push(String(s)); if (said.length > 100) said.shift(); },
@@ -69,6 +76,12 @@ const headless = {
   picturePanel: () => {},
   hear: o => { ear.song = o; return Promise.resolve(!!o); },
   sound: o => { ear.sound = o; return Promise.resolve(!!o); },
+  decode: async bytes => {
+    const w = window.S88Clips?.readWav(bytes);
+    return w ? { left: w.data.filter((_, i) => !(i & 1)), right: w.data.filter((_, i) => i & 1), rate: w.rate } : null;
+  },
+  sungParts: f => { ear.parts = f; },
+  compare: o => { ear.compare = o && { ...ear.compare, ...o }; return !!o; },
   band: s => { ear.band = s; ear.keys = []; return Promise.resolve(!!s); },
   press: (t, n, vel, _heard) => { ear.keys = ear.keys.filter(k => k.t !== t || k.n !== n); if (vel) ear.keys.push({ t, n, vel }); },
   encoder: () => Promise.resolve({ why: 'No film encoder on this machine' }),
@@ -76,7 +89,7 @@ const headless = {
 /** @type {readonly (keyof S88HostHandlers)[]} */
 const KEYS = [
   'say', 'now', 'confirm', 'prompt', 'frame', 'hidden', 'gesture', 'go',
-  'pickFile', 'download', 'script', 'mic', 'micRead', 'pictures', 'picturePanel', 'hear', 'sound', 'band', 'press', 'encoder',
+  'pickFile', 'download', 'script', 'mic', 'micRead', 'pictures', 'picturePanel', 'hear', 'sound', 'decode', 'sungParts', 'compare', 'band', 'press', 'encoder',
 ];
 /** @type {S88HostHandlers} */
 let impl = { ...headless };
@@ -111,6 +124,9 @@ const Host = {
   picturePanel: (slot, focus) => impl.picturePanel(slot, focus),
   hear: o => impl.hear(o),
   sound: (o, over) => impl.sound(o, over),
+  decode: (bytes, rate) => impl.decode(bytes, rate),
+  sungParts: f => impl.sungParts(f),
+  compare: (o, tell) => impl.compare(o, tell),
   band: s => impl.band(s),
   press: (t, n, vel, heard) => impl.press(t, n, vel, heard),
   encoder: o => impl.encoder(o),

@@ -32,6 +32,13 @@ const wrong = (c, a) => {
 const ownRef = (t, ref, key) => ({ ...(t || { name: 'EQUAL', scale: T.equal(12, 1200), keyed: 1 }), ref: T.keyNear({ ...t, ref: -1, hz: 0 }, key, ref.n), hz: ref.hz }); // (as it is without the reference it may have)
 /** a reference worth keeping: none where the keys would be as they are without it @param {any} tuning @param {{ n: number, hz: number }} r */
 const keptRef = (tuning, r) => (tuning || Math.abs(r.hz - T.hzOf(r.n)) > 0.001 ? r : null);
+/** the steps of the tuning that is there (none: twelve equal ones), from the first, in cents, and the pitch of the first @param {CommandCtx} c @param {Args} a */
+const scaleOf = (c, a) => {
+  const t = there(c, a), on = a.where === 'track' ? c.tr : null, home = t && !t.keyed ? (((t.root ?? 60) % 12) + 12) % 12 : c.s.key || 0;
+  return { cents: [0, ...(t?.scale?.length ? t.scale : T.equal(12, 1200))], hz: 440 * 2 ** ((home - 9 + T.shift(c.s, on)) / 12) };
+};
+/** @param {CommandCtx} c @param {Args} a */
+const noStep = (c, a) => a.where === 'track' && !c.tr ? 'Choose a track first.' : [a.step, a.over].every(i => i == null || i >= 0 && i < scaleOf(c, a).cents.length) ? '' : 'This tuning has steps 0 to ' + (scaleOf(c, a).cents.length - 1) + '.';
 const saidRef = (/** @type {{ n: number, hz: number }} */ r) => M.noteName(r.n).replace(/-?\d+$/, '') + ' = ' + Math.round(r.hz * 100) / 100 + ' Hz';
 
 /** the pitches people tune to: [note, hertz, why] */
@@ -66,6 +73,17 @@ C.defs('global', [
       if (where === 'track') { const own = r.ref ? ownRef(t, r.ref, c.s.key || 0) : t || (c.s.tuning ? { name: 'EQUAL', scale: T.equal(12, 1200), keyed: 1 } : null); return O.equal(c.tr.tuning || null, own) ? [] : [O.set(['tracks', c.t, 'tuning'], own)]; }
       const ref = r.ref ? keptRef(t, r.ref) : undefined;
       return [...O.equal(c.s.tuning || null, t) ? [] : [O.set(['tuning'], t)], ...ref === undefined || O.equal(c.s.ref || null, ref) ? [] : [O.set(['ref'], ref)]]; } },
+  { id: 'tuning.hear', outside: 'it is heard', args: { step: 'int?', over: 'int?', where: 'str?' }, writes: [], goes: true, label: 'HEAR THE TUNING', icon: 'speaker',
+    tip: 'Hear the steps of the tuning on a plain tone, one after another. step: that one alone, or after another (over) and then with it, so that they beat when they are not in tune. where: track is the tuning of the sound in front',
+    examples: [{ say: 'play me the scale', args: {} }, { say: 'hear the fifth over the first note', args: { step: 7, over: 0 } }],
+    when: (c, a) => !noStep(c, a), whyNot: noStep, gen: () => ({ step: 7, over: 0 }),
+    run: async (c, a) => {
+      const { cents, hz } = scaleOf(c, a), tone = (/** @type {number} */ i, /** @type {number} */ at, /** @type {number} */ len) => ({ hz: hz * 2 ** ((cents[i] ?? 0) / 1200), at, len });
+      const each = cents.length > 21 ? 0.15 : 0.26, over = a.over ?? a.step;
+      const tones = a.step == null ? cents.map((_, i) => tone(i, i * each, 0.5)) : over === a.step ? [tone(a.step, 0, 1.3)]
+        : [tone(over, 0, 0.7), tone(a.step, 0.42, 0.7), tone(over, 0.84, 1.8), tone(a.step, 0.84, 1.8)];
+      return await A.beside.sound('tuning', { tones }) && { steps: cents.length, each };
+    } },
   { id: 'tuning.carry', args: { back: 'bool?', t: 'int?' }, writes: ['tracks.*.patterns'], label: (c, a) => a.back ? 'TO TWELVE KEYS' : 'MATCH NEAREST PITCHES', icon: 'noteQuantise',
     tip: (c, a) => a.back ? 'Move each note to the nearest pitch on a keyboard with twelve keys per octave' : 'To keep the melody you wrote on twelve keys, move each note to the nearest pitch in this tuning',
     words: ['retune the notes', 'convert', 'keep the tune', 'transpose to the tuning', 'edo'], examples: [{ say: 'adapt a melody written for twelve keys to 31 equal steps', args: {} }],

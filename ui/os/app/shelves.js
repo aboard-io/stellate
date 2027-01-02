@@ -104,10 +104,20 @@ let hearing = 0, begun = 0, /** @type {ReturnType<typeof setTimeout> | undefined
 /** what ends it, where the song's own engine plays it @type {(() => void) | null} */ let ending = null;
 const beside = A.beside = { on: '', /** what is there of it: its song, and whether it plays */ song: null, still: /** @type {boolean} */ (false), watch: f => { watching.add(f); return () => { watching.delete(f); }; },
   // (a plug-in has one engine, and what is heard beside the song is played by that one: END is what gives it back)
-  lend: (id, end) => { hush(); shelves().stop(); ending = end; now(id); },
-  done: id => { if (beside.on === id) hush(); } };
+  lend: (id, end) => { off()(); shelves().stop(); ending = end; now(id); },
+  done: id => { if (beside.on === id) hush(); },
+  // a sound that the host plays by itself (Host.sound), under that name until it has ended. o may still be on its way
+  sound: async (id, o) => {
+    const end = () => { void Host.sound(null); }, over = () => { if (ending === end) beside.done(id); };
+    if (beside.on === id && ending) ending = end; else beside.lend(id, end);
+    const it = await Promise.resolve(o).catch(e => { if (ending === end) Host.say(String(e instanceof Error && e.message || e)); return null; }); if (ending !== end) return false;
+    const ok = !!it && await Host.sound(it, over); if (!ok) over();
+    return ok;
+  } };
 const now = (/** @type {string} */ id) => { clearTimeout(over); if (beside.on === id) return; beside.on = id; if (!id) { beside.song = null; beside.still = false; } for (const f of watching) f(id); };
-const hush = () => { ++hearing; A.audition.letUp(); const end = ending; ending = null; if (!beside.on) return; now(''); if (end) end(); else void Host.hear(null); };
+/** what is heard is let go of, and the call that comes back stops it */
+const off = () => { ++hearing; A.audition.letUp(); const end = ending, on = beside.on; ending = null; return () => { if (!on) return; if (end) end(); else void Host.hear(null); }; };
+const hush = () => { const stop = off(); if (beside.on) now(''); stop(); };
 const hearSong = async (/** @type {any} */ a) => {
   const mine = ++hearing, id = a.id || 'song:' + ++begun;
   // (two songs at once are neither of them heard)

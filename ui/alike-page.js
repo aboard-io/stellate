@@ -86,25 +86,11 @@ async function measured(one, sort, key) {
 }
 const pointOf = (r, sort, key) => r && { ...Alike.point(r.print, sort, key), loud: r.loud };
 
-// ---- a recording or a file is heard as it is
-let speaker, sounding;
-const context = () => (speaker ??= new AudioContext());
-async function playPcm({ left, right, rate }, gain) {
-  const c = context(), b = c.createBuffer(2, left.length, rate), n = c.createBufferSource(), v = c.createGain();
-  await c.resume();
-  if (c !== speaker) return n;
-  b.copyToChannel(left, 0); b.copyToChannel(right, 1);
-  n.buffer = b; v.gain.value = gain;
-  n.connect(v).connect(c.destination);
-  n.start(0, 0, 5);
-  sounding = n;
-  return n;
-}
-function hushPcm() { try { sounding?.stop(); } catch { /* it had ended */ } sounding = null; }
+// ---- a file is looked at
 async function decode(file) {
-  const b = await new OfflineAudioContext(2, 1, 48000).decodeAudioData(await file.arrayBuffer());
-  const n = Math.min(b.length, LONGEST * b.sampleRate), of = k => b.getChannelData(Math.min(k, b.numberOfChannels - 1)).slice(0, n);
-  return { left: of(0), right: of(1), rate: b.sampleRate };
+  const b = await W.S88Host.decode(await file.arrayBuffer()); if (!b) throw new Error();
+  const n = LONGEST * b.rate;
+  return { left: b.left.slice(0, n), right: b.right.slice(0, n), rate: b.rate };
 }
 
 W.S88AlikePage = (g, page) => {
@@ -174,10 +160,13 @@ function middleOf(notes) {
   const l = notes.map(n => n.n).sort((a, b) => a - b);
   return l.length ? l[l.length >> 1] : 60;
 }
+/** the file dropped here is held until another is, or the page is left */
+let key0 = '';
+const held = file => { if (key0) W.S88Host.letGo(key0); return key0 = file ? W.S88Host.keep(file) : ''; };
 async function source({ id, t = g.U.t, pad, clip, file }) {
   if (file) {
     const pcm = await decode(file).catch(() => { throw new Error(msg('alike-cannot-read', { name: file.name })); });
-    return { name: file.name.replace(/\.[^.]*$/, ''), icon: 'synth:AUDIO', says: msg('alike-a-file'), pcm, point: await ofPcm(pcm) };
+    return { name: file.name.replace(/\.[^.]*$/, ''), icon: 'synth:AUDIO', says: msg('alike-a-file'), recording: { file: held(file) }, point: await ofPcm(pcm) };
   }
   if (id) {
     const e = entry(id);
@@ -194,7 +183,7 @@ async function source({ id, t = g.U.t, pad, clip, file }) {
     const n = Math.min(take.frames - a, c.len || take.frames, LONGEST * take.rate);
     const side = k => Float32Array.from({ length: n }, (_, i) => all[(a + i) * 2 + k]);
     const pcm = { left: side(0), right: side(1), rate: take.rate };
-    return { name: c.name || take.name || msg('clips-recording'), icon: 'synth:AUDIO', says: g.nice(tr.name), pcm, point: await ofPcm(pcm), place: { t, clip: clip ?? 0 } };
+    return { name: c.name || take.name || msg('clips-recording'), icon: 'synth:AUDIO', says: g.nice(tr.name), recording: { media: c.media, from: a, len: n }, point: await ofPcm(pcm), place: { t, clip: clip ?? 0 } };
   }
   if (tr.mode === 3 && pad != null) {
     if (!tr.kit[pad]) throw new Error(msg('alike-no-track'));
@@ -234,7 +223,6 @@ let playing = '', hearing = 0, soft = false; // (soft: by the pointer that came 
 const FIRST = 'alike:from', keyOf = r => r.id || FIRST;
 function hush() {
   hearing++;
-  hushPcm();
   if (playing) C.exec('library.hush', {});
   playing = '';
   paintPlaying();
@@ -242,22 +230,17 @@ function hush() {
 async function hear(r, byPointer = false) {
   const mine = ++hearing, gain = gainFor(r.point);
   soft = byPointer;
-  hushPcm();
-  if (r.pcm) B.stop();
+  if (r.recording) B.stop();
   playing = keyOf(r);
   paintPlaying();
   try {
-    if (r.pcm) {
-      const n = await playPcm(r.pcm, gain);
-      n.onended = () => { if (mine === hearing) hush(); };
-      if (mine !== hearing) hushPcm();
-      return;
-    }
-    await (r.entry ? C.exec('library.hear', { id: r.entry.id, gain, ...phraseOf(r) })
-      : C.exec('song.hear', { song: first(r), id: FIRST, ms: 5200, gain, over: true }));
+    const went = await (r.recording ? C.exec('audio.hear', { ...r.recording, gain, secs: 5 })
+      : r.entry ? C.exec('library.hear', { id: r.entry.id, gain, ...phraseOf(r) })
+        : C.exec('song.hear', { song: first(r), id: FIRST, ms: 5200, gain, over: true }));
+    if (went === false && r.recording && mine === hearing) hush();
   } catch (e) { if (mine === hearing) { hush(); g.say(String(e.message || e)); } }
 }
-const over = () => { if (playing && !sounding) { playing = ''; paintPlaying(); } };
+const over = () => { if (playing) { playing = ''; paintPlaying(); } };
 // (the first row is heard by song.hear, and the rest by library.hear)
 B.watchHearing(id => { if (!id && playing !== FIRST) over(); });
 W.S88App.beside.watch(id => { if (!id && playing === FIRST) over(); });
@@ -392,7 +375,7 @@ function close() {
   toward = [];
   active = false;
   release(msg('alike-not-measured'));
-  speaker?.close(); speaker = null;
+  held(null);
   el.hidden = true;
 }
 function key(ev) {

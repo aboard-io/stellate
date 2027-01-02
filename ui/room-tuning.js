@@ -22,7 +22,7 @@ const readStep = x => { const m = /^(\d+)\s*[/:]\s*(\d+)$/.exec(x), v = m ? (+m[
 window.S88Rooms.made.tuning = async (el, g) => {
   const Tu = { ...window.S88TuningUi, T: window.S88TuningLine };
   await window.S88Rooms.need('room-tuning.css');
-  const st = { alone: false, from: 0, step: 7, wrong: '' }, act = g.act; let ac = null, voices = [], timer = 0;
+  const st = { alone: false, from: 0, step: 7, wrong: '' }, act = g.act;
   const T = () => clamp(g.U.t | 0, 0, S().tracks.length - 1), tr = () => S().tracks[T()], can = () => tr() && tr().mode !== 3 && tr().mode !== 4, alone = () => st.alone && can(), now = () => (alone() && tr().tuning) || S().tuning || null;
 const pcName = pc => musicLabels ? musicLabels.noteName(pc) : M.NOTE_NAMES[mod(pc, 12)];
   const steps = t => (t && t.scale && t.scale.length ? t.scale : TWELVE), home = t => t && !t.keyed ? mod(t.root ?? 60, 12) : (S().key || 0), nameOf = t => !t ? msg('tuning-twelve-equal') : g.nice(t.name || msg('tuning-its-own')).replace(/-p/, '-P');
@@ -42,13 +42,14 @@ const pcName = pc => musicLabels ? musicLabels.noteName(pc) : M.NOTE_NAMES[mod(p
   const put = (t, merge) => { if (alone()) A.U.track = T(); st.wrong = ''; return act('tuning.set', { where: alone() ? 'track' : 'song', t: t || undefined }, merge); };
   const own = (t, i, c, merge) => { const n = copy(t || { name: 'OWN', scale: TWELVE, keyed: 1 }); n.scale[i - 1] = Math.round(c * 1000) / 1000; if (!t || D.tuningIndex(t) >= 0) n.name = t ? n.name.slice(0, 18) + ' OWN' : 'OWN'; return put(n, merge); };
 
-  // ---- heard on a plain tone with a few partials, so that two steps beat when they are not in tune. The song is left alone
-  const hush = () => { clearTimeout(timer); for (const v of voices) { try { v.g.gain.setTargetAtTime(0, ac.currentTime, 0.03); v.o.stop(ac.currentTime + 0.2); } catch (e) { /* ended */ } } voices = []; };
-  const tone = (c, len = 1.3) => { if (!ac) ac = new AudioContext(); ac.resume(); const o = ac.createOscillator(), v = ac.createGain(), t0 = ac.currentTime; o.setPeriodicWave(ac.createPeriodicWave(new Float32Array(7), new Float32Array([0, 1, 0.5, 0.33, 0.2, 0.12, 0.08]))); o.frequency.value = 261.6256 * 2 ** (Tu.T.shift(S(), alone() ? tr() : null) / 12) * 2 ** ((home(now()) + c / 100) / 12); v.gain.setValueAtTime(0, t0); v.gain.linearRampToValueAtTime(0.16, t0 + 0.012); v.gain.setTargetAtTime(0, t0 + len * 0.5, len * 0.22); o.connect(v).connect(ac.destination); o.start(); o.stop(t0 + len * 1.8); voices.push({ o, g: v }); };
+  // ---- heard on a plain tone (tuning.hear). The song is left alone
+  const C = window.S88C; let timer = 0;
+  const hush = () => { clearTimeout(timer); if (A.beside.on === 'tuning') C.exec('library.hush', {}); };
+  const sound = more => { clearTimeout(timer); lit(-1); if (alone()) A.U.track = T(); return C.exec('tuning.hear', { ...(alone() ? { where: 'track' } : {}), ...more }); };
   const at = (t, i) => i ? steps(t)[i - 1] : 0, lit = i => el.querySelectorAll('.t-dot').forEach(e => e.classList.toggle('now', +e.dataset.i === i));
   /** one step, then the other, then the two together */
-  const hearStep = i => { hush(); const t = now(), a = at(t, st.from), b = at(t, i); if (st.from === i) return tone(b); tone(a, 0.7); timer = setTimeout(() => { tone(b, 0.7); timer = setTimeout(() => { tone(a, 1.8); tone(b, 1.8); }, 420); }, 420); };
-  const run = () => { hush(); const t = now(), n = steps(t).length; let i = 0; const go = () => { if (i > n) return lit(-1); tone(at(t, i), 0.5); lit(i); i++; timer = setTimeout(go, n > 20 ? 150 : 260); }; go(); };
+  const hearStep = i => sound({ step: i, over: st.from });
+  const run = async () => { const r = await sound({}); if (!r || A.beside.on !== 'tuning') return; let i = 0; const go = () => { lit(i < r.steps ? i : -1); if (i++ < r.steps) timer = setTimeout(go, r.each * 1000); }; go(); };
   const choose = i => { st.step = i; hearStep(i); g.paint(); };
 
   // ---- the ring
@@ -115,6 +116,6 @@ const pcName = pc => musicLabels ? musicLabels.noteName(pc) : M.NOTE_NAMES[mod(p
   // (a Scala file dropped on the page: whoever took it leaves {name, text} in g.scala, and opens this room)
   if (g.scala) { const f = g.scala; delete g.scala; setTimeout(() => scala(/\.kbm$/i.test(f.name) ? 'kbm' : 'scl', f.text, f.name), 0); }
   if (!window.S88World.all('tuning').length && A.worldReady) A.worldReady().then(() => { if (el.isConnected) g.paint(); }); // (what each is for)
-  return { paint, close: () => { hush(); if (ac) setTimeout(() => ac.close(), 300); } };
+  return { paint, close: hush };
 };
 })();

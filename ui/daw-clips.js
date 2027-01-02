@@ -108,41 +108,11 @@ function trimPreview(c) {
 /** @typedef {{ U: { t: number; k: number; tuneClip?: number }; color(t: number): string; say(msg: string): void; paint(): void }} DawClipsG */
 /** @type {WaveHand | undefined} */
 let hand;
-/** @type {AudioContext | undefined} */
-let pool;
-/** @type {AudioBufferSourceNode | undefined} */
-let voice;
-let audition=0;
 /** @type {WeakMap<Element, (track: number, index: number, clips: AudioClip[]) => boolean>} */
 const updaters=new WeakMap();
 const padKeys='asdfghjkl;zxcvbnm,./qwertyuiop[]';
 /** @param {AudioClip} c @param {ClipGeo} G @param {number} a @param {number} b */
-async function playSlice(c,G,a,b) {
-  const id=++audition;
-  voice?.stop();
-  pool ||= new AudioContext();
-  await pool.resume();
-  const length=Math.min(b-a,30*G.rate);
-  if(length<1) return;
-  const buf=pool.createBuffer(2,length,G.rate);
-  const start=G.from+(c.rev?G.len-a-length:a);
-  for(let i=0;i<length;) {
-    const part=await TK.part(c.media,Math.floor((start+i)/65536));
-    if(id!==audition) return;
-    if(!part) throw Error(msg('clip-editor-missing'));
-    const off=(start+i)%65536, n=Math.min(length-i,part.length/2-off);
-    if(n<=0) throw Error(msg('clip-editor-missing'));
-    for(let ch=0;ch<2;ch++) {
-      const out=buf.getChannelData(ch);
-      for(let j=0;j<n;j++) out[c.rev?length-1-i-j:i+j]=part[2*(off+j)+ch]??0;
-    }
-    i+=n;
-  }
-  voice=pool.createBufferSource();
-  voice.buffer=buf;
-  voice.connect(pool.destination);
-  voice.start();
-}
+const playSlice = (c,G,a,b) => { if(b-a>=1) C.exec('audio.hear',{media:c.media,from:Math.round(G.from+(c.rev?Math.max(G.len-b,G.len-a-30*G.rate):a)),len:Math.round(b-a),...(c.rev?{rev:true}:{})}); };
 const emptyBins = new Int8Array();
 /** @param {Float32Array | Int8Array | null} data @returns {data is Int8Array} */
 const compact = data => data?.BYTES_PER_ELEMENT === 1;
@@ -654,7 +624,7 @@ async function editor(body,g,t,room=false) {
   function hear(i) {
     const ends=cuts();
     if(i!=null&&i+1>=ends.length) return;
-    playSlice(c,G,i==null?a():(ends[i]??0),i==null?(b()>a()?b():G.len):(ends[i+1]??G.len)).catch(fail);
+    playSlice(c,G,i==null?a():(ends[i]??0),i==null?(b()>a()?b():G.len):(ends[i+1]??G.len));
   }
   /** @param {number} s */
   function position(s) {
@@ -1105,7 +1075,7 @@ async function editor(body,g,t,room=false) {
       if(px(u.b)<0||px(u.b)>W) zoom(u.span);
       else draw();
     } else if(key==='+'||key==='='||key==='-') zoom(u.span*(key==='-'?4:.25));
-    else if(key==='escape') {++audition;voice?.stop();u.a=u.b;draw();}
+    else if(key==='escape') {if(window.S88App.beside.on==='audio') C.exec('library.hush',{});u.a=u.b;draw();}
     else return;
     e.preventDefault();e.stopPropagation();
   };

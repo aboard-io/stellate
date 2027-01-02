@@ -82,6 +82,41 @@ module.exports = (H, assert) => {
     await C.exec('song.hear', { song, id: 'its', section: 1 }); assert.deepStrictEqual([ear.song.section, ear.song.still, A.beside.still], [1, undefined, false]);
     C.exec('library.hush'); assert.strictEqual(ear.song, null); assert.strictEqual(A.beside.song, null);
   };
+  T['a sound by itself: the steps of a tuning, and a part of a recording or a file, one at a time, until it ends or is hushed'] = async () => {
+    const { ear, said } = window.S88Host, A = window.S88App, near = (a, b) => assert(Math.abs(a - b) < .01, a + ' is not ' + b);
+    const was = JSON.stringify(M.song), cents = [0, ...(M.song.tuning?.scale || [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(x => x * 100))];
+    const went = await C.exec('tuning.hear', {}); assert.strictEqual(went.steps, cents.length); assert.strictEqual(ear.sound.tones.length, cents.length); assert.strictEqual(A.beside.on, 'tuning');
+    near(ear.sound.tones.at(-1).hz / ear.sound.tones[0].hz, 2 ** (cents.at(-1) / 1200));
+    await C.exec('tuning.hear', { step: 7, over: 0 }); assert.deepStrictEqual(ear.sound.tones.map(x => x.at), [0, .42, .84, .84]);
+    assert.strictEqual(C.exec('tuning.hear', { step: 900 }), false); assert(/steps 0 to/.test(said.at(-1)));
+    C.exec('library.hush'); assert.strictEqual(ear.sound, null); assert.strictEqual(A.beside.on, '');
+    // a file: a WAV of four frames
+    const wav = Buffer.alloc(44 + 16); wav.write('RIFF', 0); wav.writeUInt32LE(52, 4); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(2, 22); wav.writeUInt32LE(8000, 24); wav.writeUInt32LE(32000, 28); wav.writeUInt16LE(4, 32); wav.writeUInt16LE(16, 34); wav.write('data', 36); wav.writeUInt32LE(16, 40);
+    for (let i = 0; i < 8; ++i) wav.writeInt16LE(i * 4096, 44 + i * 2);
+    assert.strictEqual(await C.exec('audio.hear', { data: wav.toString('base64'), name: 'four.wav', gain: .5, secs: 5 }), true);
+    assert.deepStrictEqual([[...ear.sound.left], [...ear.sound.right], ear.sound.rate, ear.sound.gain], [[0, .25, .5, .75], [.125, .375, .625, .875], 8000, .5]); assert.strictEqual(A.beside.on, 'audio');
+    const key = window.S88Host.keep(new File([wav], 'four.wav')); await C.exec('audio.hear', { file: key }); assert.strictEqual(ear.sound.gain, 1); window.S88Host.letGo(key); assert.strictEqual(C.exec('audio.hear', { file: key }), false);
+    assert.strictEqual(await C.exec('audio.hear', { data: Buffer.from('no').toString('base64'), name: 'no.wav' }), false); assert(said.at(-1).length > 0);
+    // hushed while it is read, it is not heard after
+    C.exec('library.hush'); const late = C.exec('audio.hear', { data: wav.toString('base64'), name: 'four.wav' }); await C.exec('tuning.hear', { step: 0 }); await late; assert.strictEqual(A.beside.on, 'tuning');
+    // a part of a recording of the song, and backwards
+    const media = await M.audioImport(wav.toString('base64'), 'FOUR'); await M.refreshTakes(); assert(media > 0);
+    assert.strictEqual(await C.exec('audio.hear', { media, from: 1, len: 2 }), true); assert.deepStrictEqual([...ear.sound.left], [.25, .5]);
+    await C.exec('audio.hear', { media, from: 1, len: 2, rev: true }); assert.deepStrictEqual([...ear.sound.left], [.5, .25]);
+    assert.strictEqual(C.exec('audio.hear', { media: 9e8 }), false); assert(/no such take/.test(said.at(-1)));
+    C.exec('library.hush'); assert.strictEqual(JSON.stringify(M.song), was);
+  };
+  T['insert.compare: two versions of an effect are given to the host, one of them heard, and the song stays'] = async () => {
+    const { ear, said } = window.S88Host, A = window.S88App, t = 1;
+    assert.notStrictEqual(C.exec('insert.add', { t, type: 'FUZZLAB' }), false, C.whyNot('insert.add', { t, type: 'FUZZLAB' })); const slot = M.song.tracks[t].inserts.findIndex(x => x.type === 'FUZZLAB'), x = M.song.tracks[t].inserts[slot], was = JSON.stringify(M.song);
+    assert(slot >= 0); assert.strictEqual(C.exec('insert.compare', { on: 'b' }), false); assert(/two versions/.test(said.at(-1)));
+    const a = { p: x.p.slice(), mix: 100 }, b = { p: x.p.slice(), mix: 20 };
+    assert.strictEqual(C.exec('insert.compare', { t, slot: 90, a, b }), false);
+    assert.notStrictEqual(C.exec('insert.compare', { t, slot, a, b, on: 'a' }), false);
+    assert.deepStrictEqual(ear.compare.songs.map(s => JSON.parse(s).tracks[t].inserts[slot].mix), [100, 20]); assert.strictEqual(ear.compare.on, 0); assert(ear.compare.secs > 0);
+    C.exec('insert.compare', { on: 'b' }); assert.strictEqual(ear.compare.on, 1); assert.strictEqual(ear.compare.songs.length, 2); assert.strictEqual(JSON.stringify(M.song), was);
+    C.exec('insert.compare', { on: 'none' }); assert.strictEqual(ear.compare, null); assert.strictEqual(A.compared.at, null);
+  };
   T['lesson: an example, and what is written, are heard on its own sounds or on the song'] = async () => {
     const ear = window.S88Host.ear, A = window.S88App, said = window.S88Host.said, heard = [], back = window.S88Host.use({ press: (t, n, vel) => { if (vel) heard.push([t, n]); } });
     try {

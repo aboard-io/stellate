@@ -194,13 +194,13 @@ Web Audio in the page. The song's engine does not know of them, so a script cann
 | What is done | Where | State | Command, or why not |
 | --- | --- | --- | --- |
 | The count before recording notes | [`daw-playing.js:129`](../ui/daw-playing.js#L129) | todo | see section 7 |
-| Tuning: a step, or the scale | [`room-tuning.js:47`](../ui/room-tuning.js#L47) | todo | `tuning.*` has nothing to hear with |
-| Sung notes: a tone while one is moved | [`daw-sung.js:24`](../ui/daw-sung.js#L24) | todo | needs one: in the `sung` family |
-| Sung notes: the tuned voice, when it is let go | [`daw-sung.js:72`](../ui/daw-sung.js#L72) | todo | the same |
-| Clip editor: a slice or what is chosen | [`daw-clips.js:141`](../ui/daw-clips.js#L141) | todo | `comp.audition` and `sample.audition` are near |
+| Tuning: a step, or the scale | [`room-tuning.js:47`](../ui/room-tuning.js#L47) | map | `tuning.hear` |
+| Sung notes: a tone while one is moved | [`daw-sung.js:24`](../ui/daw-sung.js#L24) | map | `sung.hear` |
+| Sung notes: the tuned voice, when it is let go | [`daw-sung.js:72`](../ui/daw-sung.js#L72) | map | `sung.hear` with `voice` |
+| Clip editor: a slice or what is chosen | [`daw-clips.js:141`](../ui/daw-clips.js#L141) | map | `audio.hear` |
 | Sounds like this: a dropped recording | [`alike-page.js:99`](../ui/alike-page.js#L99) | todo | needs one: in the `library` family |
-| Effect: versions A and B, while the song plays | [`kit/fx-compare.js:116`](../ui/kit/fx-compare.js#L116) | todo | needs one: in the `insert` family |
-| 3 Oscillator Mono with no rack | [`mono3.js:682`](../ui/mono3.js#L682) | todo | needs one: it goes away if the rack is always there |
+| Effect: versions A and B, while the song plays | [`kit/fx-compare.js:116`](../ui/kit/fx-compare.js#L116) | map | `insert.compare` |
+| 3 Oscillator Mono with no rack | [`mono3.js:682`](../ui/mono3.js#L682) | map | `keys.hear`, on its rack, which is always there |
 
 ## 7. Recording, the microphone and MIDI
 

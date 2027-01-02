@@ -86,6 +86,8 @@ const samplesOn = (ac, out, { left, right = left, rate = 48000, gain = 1, fade =
   n.connect(v).connect(out); n.start(now, 0, long);
   return [n];
 };
+/** @type {{ changed(songs: string[], on: number): void, flip(on: number): void, close(): void } | null} */
+let comparing = null;
 window.S88Host.use({
   // the library's own way of hearing a song beside this one (ui/audition.js)
   hear: o => {
@@ -94,6 +96,18 @@ window.S88Host.use({
     if (o?.still) return Au.page.still(o.id, o.song, o.media || [], o.gain ?? 1);
     if (o) return Au.page.play(o.id, o.song, o.media || [], o.section != null ? { section: o.section } : o.at || 0, o.gain ?? 1);
     return Promise.resolve(Au.page.stop()).then(() => false);
+  },
+  decode: async (bytes, rate = 48000) => {
+    const b = await new OfflineAudioContext(2, 1, rate).decodeAudioData(bytes).catch(() => null);
+    return b && { left: b.getChannelData(0), right: b.getChannelData(Math.min(1, b.numberOfChannels - 1)), rate: b.sampleRate };
+  },
+  sungParts: f => { const web = Reflect.get(window, 'S88Web'); if (web) web.onSungPart = f || undefined; },
+  compare: (o, tell = () => {}) => {
+    if (!o) { comparing?.close(); comparing = null; return false; }
+    if (!o.songs) { comparing?.flip(o.on); return !!comparing; }
+    if (comparing) comparing.changed(o.songs, o.on);
+    else comparing = Reflect.get(window, 'S88FxCompare').monitor(o, tell, window.S88App.referenceMath);
+    return true;
   },
   band: song => { const Au = Reflect.get(window, 'S88Audition'); return Au ? Au.band(song) : Promise.resolve(false); },
   press: (t, n, vel, heard) => { Reflect.get(window, 'S88Audition')?.press(t, n, vel, heard); },

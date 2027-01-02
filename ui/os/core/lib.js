@@ -38,6 +38,15 @@ const local = {
   ramp: () => null, stutter: () => null, bake: () => null,
 };
 L.local = local;
+/** the file that a command is given: held by the host (file: its key), or its bytes in base 64 (data) and its name. Neither: the person picks one. null: none was
+ * @param {{ file?: string, data?: string, name?: string }} a @param {string[]} exts @returns {Promise<File | null>} */
+L.handed = async (a, exts) => {
+  if (a.file) return Host.file(a.file);
+  const f = a.data ? { name: a.name, base64: a.data } : await L.api('importFile', exts);
+  return f && f.base64 ? new File([P.fromB64(f.base64)], String(f.name || a.name || '')) : null;
+};
+/** what the audio commands read */
+L.SOUNDS = ['wav', 'aif', 'aiff', 'flac', 'mp3', 'ogg', 'm4a'];
 L.api = async (cmd, ...args) => {
   L.logCall([cmd, ...args]);
   if (M.call) {

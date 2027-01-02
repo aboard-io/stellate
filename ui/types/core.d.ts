@@ -191,6 +191,8 @@ interface S88LibApi {
   local: LocalStandIns;
   /** an engine call (the engine's answer, any: its JSON as the caller reads it), else the local version's, else null */
   api(cmd: string, ...args: any[]): Promise<any>;
+  handed(a: { file?: string, data?: string, name?: string }, exts: string[]): Promise<File | null>;
+  SOUNDS: string[];
   download(name: string, bytes: Uint8Array | Blob, mime?: string): boolean;
   /** the host's downloads capability, asked for inside the click; null with no such host */
   downloadsCapability(): Promise<DownloadsCap | null> | null;

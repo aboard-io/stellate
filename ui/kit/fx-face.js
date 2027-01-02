@@ -341,30 +341,18 @@ function hears(ctx) {
 // ================================================================== the face
 // Both the preview and Keep use exactly these song operations. The preview applies them to a
 // private song. Only Keep dispatches, once, with no monitoring trim or audition state.
-function versionOps(host, version) {
-  const { t, slot = 0 } = host.at;
-  let s = host.song();
-  if (!host.whole) return A().insOps(s, host.at, list => {
-    list[slot] = { ...list[slot], ...version, p: version.p.slice() };
-    return list;
-  });
-  const H = root.S88Hosts, ops = [];
-  version.p.forEach((value, k) => {
-    const x = H.nativeFace(s, t), q = x.knobs[k];
-    if (value === x.p[k]) return;
-    const change = H.setOps(s, t, q.key, H.fromNorm(q, value / 100));
-    if (change.error) throw new Error(change.error);
-    ops.push(...change.ops);
-    s = root.S88Ops.applyAll(s, change.ops);
-  });
-  return ops;
-}
+const versionOps = (host, version) => A().versionOps(host.song(), { ...host.at, whole: host.whole }, version);
 function snapshot(x) {
   const { p, mix, key, keyPad, keyHp, on, rows } = x;
   return { p: p.slice(), ...Object.fromEntries(Object.entries({ mix, key, keyPad, keyHp, on, send:x.send, threshold:x.threshold, hears:x.hears, pattern:x.pattern, length:x.length, sendSteps:x.sendSteps, ir:x.ir, labClock: x.labClock?.slice(), rows: rows && rows.slice() }).filter(([, v]) => v != null)) };
 }
-// Offline rendering is needed only on entering A/B comparison.
-const monitor = (host, drafts, status) => root.S88FxCompare.monitor(host, drafts, status, versionOps, A().referenceMath);
+/** the two versions are heard by command, each as it is now */
+function monitor(host, drafts, status) {
+  const run = a => root.S88C.exec('insert.compare', a), unwatch = A().compared.watch(status), { clone } = root.S88Ops;
+  const changed = () => run({ ...host.at, ...(host.whole ? { whole: true } : {}), a: clone(drafts.a), b: clone(drafts.b), on: drafts.on });
+  changed();
+  return { changed, flip: () => run({ on: drafts.on }), close() { unwatch(); run({ on: 'none' }); } };
+}
 
 function face(host, o = {}) {
   const { h, icon, menu } = P(), ctx = context(host), { sheet } = ctx, shown = []; let pic = null, more = false;
