@@ -86,8 +86,8 @@ The page makes a list of changes. `A.editBy` looks for a command that does just 
 
 | What is done | Where | State | Command, or why not |
 | --- | --- | --- | --- |
-| Stellate 85: every edit of notes, words, sounds, pattern, tempo and name | [`stellate-85.js:40`](../ui/stellate-85.js#L40) | todo | needs one: `s85.put`, which writes the whole piece (decision 3). **It is written to the store directly, and no check counts it** |
-| Stellate 85: keep as tracks | [`stellate-85.js:403`](../ui/stellate-85.js#L403) | todo | `track.add` and `notes.put` are near. Also direct, and not counted |
+| Stellate 85: every edit of notes, words, sounds, pattern, tempo and name | [`stellate-85.js:40`](../ui/stellate-85.js#L40) | map | `s85.put` |
+| Stellate 85: keep as tracks | [`stellate-85.js:403`](../ui/stellate-85.js#L403) | map | `s85.put`, with `tracks` |
 | Compose: put the part, or the sound, of a genre | [`room-compose.js:214`](../ui/room-compose.js#L214) | todo | `band.pick` and `phrase.put` are near |
 | Compose: put down an idea grown into a line | [`room-compose.js:589`](../ui/room-compose.js#L589) | todo | `phrase.put` is near |
 | Lesson: put its tune in the song | [`room-learn.js:44`](../ui/room-learn.js#L44) | todo | `notes.put` is near. This one writes several tracks and the chords |
