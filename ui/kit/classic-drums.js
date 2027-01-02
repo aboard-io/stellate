@@ -13,7 +13,9 @@ const M = () => root.S88, DM = () => root.S88DrumMachines;
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const PER = 16, ACCENT = -1, LENGTHS = [8, 12, 16, 24, 32, 48, 64], padOf = (n, voices) => ((n % voices) + voices) % voices, KEY = 36; // (in a pattern a note is its pad's number; a key counts from 36)
 
+/** @param {Pattern} pat @param {number} voices @returns {(DrumStepHit | null)[][]} */
 function read(pat, voices) {
+  /** @type {(DrumStepHit | null)[][]} */
   const out = Array.from({ length: voices }, () => Array(pat.len).fill(null));
   for (const q of pat.notes) if (q.s < pat.len) out[padOf(q.n, voices)][q.s] = { a: q.a ? 1 : 0, r: q.r || 1, was: q };
   return out;
@@ -34,6 +36,7 @@ const pattern = o => { const tr = trackOf(o), p = clamp(tr.cur || 0, 0, tr.patte
 const still = (a, b) => a === b || !!a && !!b && a.notes === b.notes && a.lanes === b.lanes && a.len === b.len && a.name === b.name;
 /** a command on the machine, and on the pattern shown here. Which pattern plays, and how long it is, is everybody's in the rack */
 const run = (o, id, args, how) => { const at = { at: { track: o.track, pattern: pattern(o).p } }; return inner(o) && !/^pattern\./.test(id) ? root.S88C.exec('rack.inside', { name: o.name, run: id, args }, { ...how, ...at }) : root.S88C.exec(id, args, { ...how, ...at }); };
+/** @param {string} t @param {number} x @param {number} y */
 const word = (t, x, y, o = {}) => root.S88ClassicLine.word(t, x, y, o);
 // ---- what a press does to a step: the hit itself, its accent, how likely it is, how often it is struck, its own tune (ui/os/app/drum-steps.js)
 const MODES = ['hit', 'accent', 'chance', 'roll', 'tune'], msg = (k, a) => root.S88L10n.t(k, a), modeWord = m => msg('drum-mode-' + m), tuneOf = (pat, k, s) => (k < 0 ? 0 : root.S88App.drumSteps.tuneOf(pat, k, s)), signed = v => (v > 0 ? '+' : '') + v;
@@ -41,11 +44,13 @@ const MODES = ['hit', 'accent', 'chance', 'roll', 'tune'], msg = (k, a) => root.
 const extras = (pat, k, i, q) => { if (!q) return []; const t = tuneOf(pat, k, i), n = q.was; return [n.f ? 'FLAM' : '', q.r > 1 ? '×' + q.r : '', n.p < 100 ? n.p + '%' : '', t ? signed(t) : ''].filter(Boolean); };
 // One layout in panel pixels for the rack, the solid caps and the hand.
 // Two permanent rows keep pattern changes independent of the step editor.
+/** @param {string} k @returns {string} */
 const keyWord = k => msg('drum-key-' + k).toUpperCase();
+/** @param {DrumMachineSpec} m @param {number} k @param {Partial<Track> | null} [tr] @returns {string} */
 const voiceName = (m, k, tr) => {
   if (k < 0) return keyWord('accent');
-  if (m.sampler) return m.voices[k][0] + ' ' + DM().called(m, tr, k); // (a sampler's pad is called what is on it)
-  const name = m.voices[k][0];
+  const name = m.voices[k]?.[0] ?? '';
+  if (m.sampler) return name + ' ' + DM().called(m, tr, k); // (a sampler's pad is called what is on it)
   return root.S88L10n.fromSource('panel-' + name.toLowerCase().replace(/\W+/g, '-'), name).toUpperCase();
 };
 const mapBox = { x: 410, y: 71, w: 770, h: 264, left: 118, top: 38, col: 40 };

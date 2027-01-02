@@ -123,7 +123,8 @@ function classic(p, face, put, knob, id) {
       key('before', D.keyWord('beat-prev'), beat.x+25, beat.y+23, 50, 46, cap, msg('drum-beats-before'));
       key('nextBeat', D.keyWord('beat-next'), beat.x+beat.w-25, beat.y+23, 50, 46, cap, msg('drum-beats-next'));
       p.words.push([msg('drum-beats').toUpperCase(), beat.x+beat.w/2, beat.y+30, 15]);
-      (q.bench.acts || []).forEach(([id, t, tip], i) => key(id, t(), q.at.acts.x + (i + .5) * q.at.acts.w, q.at.acts.y + 24, q.at.acts.w - 8, 48, cap, tip()));
+      /** @type {DrumBenchAct[]} */ const acts = q.bench.acts || [];
+      acts.forEach(([id, t, tip], i) => key(id, t(), q.at.acts.x + (i + .5) * q.at.acts.w, q.at.acts.y + 24, q.at.acts.w - 8, 48, cap, tip()));
       (q.bench.card || []).forEach(([id, t, tip], i) =>
         key(id, t, 71+i*146, beat.y+23, 94, 46, cap, tip));
     }

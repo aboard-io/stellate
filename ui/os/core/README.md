@@ -54,6 +54,7 @@ headless (`tests/core.test.mjs`).
 - **`S88YardPlayer`**: the Yard's own clock and voice, apart from the song's.
 - **`S88DrumBeats`** reads the drum machine beat books for the Room and the rack.
 - **`S88DrumMachines`**: the drum machines' voices as kits: which modelled drum each pad plays, and its name.
+- **`S88Crate`**: the sampling drum machine's memory: its converter, and how much of its ten seconds a kit takes.
 - **`S88RackPasses`**: what a rack's knobs, matrix and corners become before it is compiled (`prepare`).
 - **`S88NetUnits`**: the engine's units as the page draws them, made by tools/net_units.mjs: each one's inputs, outputs and joints, and the shipped patches.
 - **`S88RackFx`**: an effect as a module of a rack (docs/RACKS.md, Effects as modules): every insert and microcode effect

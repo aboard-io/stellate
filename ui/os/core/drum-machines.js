@@ -9,12 +9,7 @@ const root = typeof window !== 'undefined' ? window : globalThis;
 const O = () => root.S88Ops, clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
 // a machine's voices, in the order a band's drum part names its pads (kick, snare, clap, hat, open hat, tom, rim, bell), the
 // machine's others after them: [its name, its short name, its DRUM model, its knobs besides LEVEL]
-/** @typedef {[string, string, number, string]} DrumVoiceSpec
- * @typedef {{ key: string, module: string, label: string, pads: number[], path: string, from: number, to: number, def: number }} OutSpec
- * @typedef {{ name: string, voices: DrumVoiceSpec[], sampler?: boolean, outs?: OutSpec[] }} MachineSpec
- * @typedef {MachineSpec & { id: string }} MachineFound
- * @typedef {{ key: string, name: string, module: string, label: string, pad: number, dst: string, value: number, unit: string, min: number, max: number, def: number, rate: string, slot: number }} MachineParam */
-/** @type {Record<string, MachineSpec>} */
+/** @type {Record<string, DrumMachineSpec>} */
 const defs = {
   boom: { name: 'BOOM MACHINE', voices: [
     ['KICK', 'BD', 0, 'TONE DECAY TUNE SNAP'], ['SNARE', 'SD', 2, 'TONE SNAP DECAY TUNE'], ['CLAP', 'CP', 7, 'DECAY TONE'], ['CLOSED HAT', 'CH', 8, 'DECAY TONE'], ['OPEN HAT', 'OH', 9, 'DECAY TONE'],
@@ -45,11 +40,12 @@ const defs = {
 };
 // MILK CRATE plays recordings (os/core/crate.js): two banks of eight pads, and what a knob does is what it does to a recording. Its
 // pads leave by four pairs of outputs, and a filter belongs to an output and not to a pad: the first follows the hit, the last has none
-/** @param {string} module @param {string} label @param {number} p @param {string} path @param {number} from @param {number} to @param {number} def @returns {OutSpec} */
+/** @param {string} module @param {string} label @param {number} p @param {string} path @param {number} from @param {number} to @param {number} def @returns {DrumMachineOut} */
 const out = (module, label, p, path, from, to, def) => ({ key: module + '.' + label, module, label, pads: [p, p + 1, p + 8, p + 9], path, from, to, def });
-defs.crate = { name: 'MILK CRATE', sampler: true, voices: ['A', 'B'].flatMap(b => Array.from({ length: 8 }, (_, i) => /** @type {DrumVoiceSpec} */ ([b + (i + 1), b + (i + 1), -1, 'TUNE DECAY START']))),
+/** @param {string} b @param {number} i @returns {[string, string, number, string]} */
+const padded = (b, i) => [b + (i + 1), b + (i + 1), -1, 'TUNE DECAY START'];
+defs.crate = { name: 'MILK CRATE', sampler: true, voices: ['A', 'B'].flatMap(b => Array.from({ length: 8 }, (_, i) => padded(b, i))),
   outs: [out('OUT 1 2', 'CUT', 0, 'cut', 40, 127, 7), out('OUT 1 2', 'FOLLOW', 0, 'fenv', 0, 100, 3), out('OUT 3 4', 'CUT', 2, 'cut', 40, 127, 8), out('OUT 5 6', 'CUT', 4, 'cut', 40, 127, 8)] };
-/** @typedef {OperatorPatch & { strip?: PadStrip }} DrumPad */
 /** @typedef {{ get: (p: DrumPad) => number, path: () => (string | number)[], put: (p: DrumPad, v: number) => unknown, dst: string }} DrumKnob */
 // how far each knob goes: a pad's number at 0, at 5 and at 10. TUNE is an octave either way; DECAY from a sixth of the
 // circuit's to two and two thirds of it
@@ -73,11 +69,11 @@ const TAPED = {
   DECAY: { get: p => { const e = p.ops[0]?.env; return !e || e.s > 0 ? 10 : Math.min(9.8, Math.log2(Math.max(30, e.d) / 30) * 1.25); }, path: () => ['ops', 0, 'env'], put: (_, v) => ({ a: 0, d: v >= 9.9 ? 2000 : Math.round(30 * 2 ** (v * .8)), s: v >= 9.9 ? 100 : 0, r: 60 }), dst: 'DECAY' },
   START: { get: p => (p.ops[0]?.start || 0) / 10, path: () => ['ops', 0, 'start'], put: (_, v) => Math.round(v * 100) / 10, dst: '' },
 };
-/** @param {MachineSpec | null} m @param {string} label */
+/** @param {DrumMachineSpec | null} m @param {string} label */
 const knob = (m, label) => (m?.sampler && TAPED[label]) || KNOBS[label];
-/** @param {any} p a pad of the crate: its clock, its word, and a recording or nothing at all */
-const taped = p => !!p && p.rate === 4 && p.bits === 12 && ['SAMPLE', 'OFF'].includes(p.ops?.[0]?.type);
-/** @param {Partial<Track> | null | undefined} tr @returns {MachineFound | null} */
+/** @param {DrumPad | null | undefined} p a pad of the crate: its clock, its word, and a recording or nothing at all */
+const taped = p => !!p && p.rate === 4 && p.bits === 12 && ['SAMPLE', 'OFF'].includes(p.ops?.[0]?.type ?? '');
+/** @param {Partial<Track> | null | undefined} tr @returns {DrumMachineFound | null} */
 const of = tr => {
   if (!tr || tr.mode !== 3 || !Array.isArray(tr.kit)) return null;
   const kit = tr.kit;
@@ -98,7 +94,7 @@ const whose = tr => { const u = Reflect.get(tr, UNIT); return typeof u === 'stri
 const patternOf = tr => tr.patterns ? tr.patterns[tr.cur || 0] || tr.patterns[0] : undefined;
 /** @param {Partial<Track>} tr */
 const flamOf = tr => { const pat = patternOf(tr); if (!pat) throw new TypeError('Missing pattern'); const q = pat.notes.find(x => x.f); return clamp(q ? Number(q.f) : flams.get(whose(tr)) || 18, 10, 38); };
-/** @param {Partial<Track> | null | undefined} tr @returns {MachineParam[]} */
+/** @param {Partial<Track> | null | undefined} tr @returns {DrumMachineParam[]} */
 const params = tr => {
   const m = of(tr); if (!m || !tr || !Array.isArray(tr.kit)) return [];
   const kit = tr.kit;
@@ -133,9 +129,11 @@ const ops = (song, t, key, value) => {
   const q = knob(m, p.label), pad = tr.kit[p.pad]; if (!q || !pad) return { ops: [], error: 'No knob ' + key };
   return { ops: [O().set(['tracks', t, 'kit', p.pad, ...q.path()], q.put(pad, v))], error: '' };
 };
-/** what a pad is called on the machine: the recording on it, or its circuit @param {MachineSpec} m @param {any} tr @param {number} k */
+/** what a pad is called on the machine: the recording on it, or its circuit @param {DrumMachineSpec} m @param {Partial<Track> | null | undefined} tr @param {number} k @returns {string} */
 const called = (m, tr, k) => (m.sampler && tr?.kit?.[k]?.name) || m.voices[k]?.[0] || '';
 /** what a recording's knob says: half tones, seconds or all of it, and how much of it is left out at the front. Null for another's @param {string} label @param {number} v */
 const said = (label, v) => { const n = Math.round((v - 5) * 2.4), ms = 30 * 2 ** (v * .8); return label === 'TUNE' ? (n > 0 ? '+' : '') + n : label === 'DECAY' ? (v >= 9.9 ? '∞' : ms < 1000 ? Math.round(ms) + ' ms' : (ms / 1000).toFixed(1) + ' s') : label === 'START' ? Math.round(v * 10) + '%' : null; };
-root.S88DrumMachines = { called, said, defs, of, params, ops, flamOf };
+/** @type {S88DrumMachinesApi} */
+const api = { called, said, defs, of, params, ops, flamOf };
+root.S88DrumMachines = api;
 })();

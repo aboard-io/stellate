@@ -507,6 +507,9 @@ interface DrumBeatData {
 }
 
 interface DrumBenchState {
+  /** the knob that the sliders are, and a recording taken at 45 */
+  hold?: string;
+  slow?: boolean;
   voice: number;
   page: number;
   half?: number;
@@ -534,6 +537,7 @@ interface DrumBenchContext {
   step: number;
   playing: boolean;
   pat: Pattern | null;
+  kit?: CratePad[] | null;
   dirty: boolean;
   still: boolean;
   beats: DrumBeatInfo[];
@@ -559,7 +563,7 @@ interface DrumBenchContext {
 }
 
 interface DrumBenchPictureLightPen {
-  kind: 'bars' | 'wires';
+  kind: 'bars' | 'wires' | 'plasma';
   house: string;
   o(w: number, h: number, phone: boolean): Record<string, unknown>;
   put(c: DrumBenchContext, pen: DisplayPen): void;
@@ -595,7 +599,18 @@ interface DrumBenchPictureSpec {
   tap?(c: DrumBenchContext, x: number, y: number): void;
 }
 
+/** large pads in rows over the steps */
+interface DrumBenchPads { above: number; x: number; y: number; w: number; h: number; dx: number; dy: number; per: number; cap: string }
+/** a row of a list that an act opens: its word, what it does or the list in it, is it now */
+type DrumBenchRow = [word: string, to: DrumBenchRow[] | (() => unknown), now?: boolean];
+/** a key done to the drum in hand; what RUN gives back, if it is a list, is opened */
+type DrumBenchAct = [id: string, word: () => string, tip: () => string, run: (c: DrumBenchContext) => DrumBenchRow[] | void,
+  is?: ((c: DrumBenchContext) => unknown) | null, can?: (c: DrumBenchContext) => unknown];
+
 interface DrumBenchSpec {
+  pads?: DrumBenchPads;
+  holds?: string[];
+  acts?: DrumBenchAct[];
   face: string;
   wide?: number;
   case: string;
@@ -629,7 +644,30 @@ interface S88DrumBeatsApi {
   of(id: string): DrumBeatInfo[];
 }
 
+/** a step that is struck (S88ClassicDrums.read): its accent, how often it is struck, and its note */
+interface DrumStepHit { a: number; r: number; was: Note }
+/** what is set on a machine's panel and is no part of the song (S88ClassicDrums.stateOf) */
+interface DrumPanelState extends DrumBenchState {
+  mode: string;
+  wait: Set<number>;
+  struck: { k: number; at: number } | null;
+  bank: number;
+  copy?: number | null;
+  side?: number;
+  redraw?(): void;
+}
+
 interface S88ClassicDrumsApi {
+  MODES: string[];
+  keyWord(k: string): string;
+  modeWord(mode: string): string;
+  bankName(n: number): string | undefined;
+  voiceName(m: DrumMachineSpec, k: number, tr?: Partial<Track> | null): string;
+  keyStatus(place: object, tr: Track, p: number, n: number): 'queued' | 'current' | 'full' | 'empty';
+  stateOf(place: object): DrumPanelState;
+  read(pat: Pattern, voices: number): (DrumStepHit | null)[][];
+  accented(pat: Pattern, step: number): boolean;
+  extras(pat: Pattern, k: number, step: number, hit: DrumStepHit | null | undefined): string[];
   pattern(place: Record<string, unknown>): { tr: Track; p: number; pat: Pattern };
   turnTo(state: DrumBenchState, step: number): void;
   [key: string]: unknown;
