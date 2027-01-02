@@ -9978,6 +9978,14 @@
       "curve",
       "points"
     ],
+    "song.hear": [
+      "song",
+      "id",
+      "at",
+      "length",
+      "gain",
+      "media"
+    ],
     "song.import": [
       "data",
       "text",
@@ -11398,6 +11406,10 @@
     "voice.growl": [
       "operator",
       "value"
+    ],
+    "voice.hear": [
+      "track",
+      "operator"
     ],
     "voice.inhale": [
       "operator",

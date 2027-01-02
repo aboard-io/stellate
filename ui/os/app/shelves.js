@@ -33,7 +33,15 @@ const plain = {
     return mine.concat(Lib.search(words, {}).map(of))
       .filter((/** @type {any} */ e) => !shelf || e.shelf === shelf);
   },
-  hear: () => false, point: () => {}, auto: true, stop: () => {}, remove: () => false, on: '',
+  hear: async (/** @type {any} */ e, /** @type {(() => Promise<any>) | null} */ own = null, gain = 1) => {
+    const mine = hearing;
+    try {
+      const song = own ? await own() : e.make ? (await e.make()).song : null;
+      return !!song && mine === hearing && await hearSong({ song, id: e.id, gain, ms: 5200, over: true });
+    } catch (x) { Host.say(String(x instanceof Error && x.message || x)); return false; }
+  },
+  sample: async (/** @type {any} */ e) => { throw new Error(e.name + ' is made by the page'); },
+  point: () => {}, auto: true, stop: () => {}, remove: () => false, get on() { return A.beside.on; },
   use: async (/** @type {any} */ e, /** @type {number} */ t, /** @type {{pad?: number, clip?: number}} */ at = {}) => {
     if (e.script) {
       C.front({ track: t });
@@ -102,7 +110,7 @@ const hush = () => { ++hearing; const end = ending; ending = null; if (!beside.o
 const hearSong = async (/** @type {any} */ a) => {
   const mine = ++hearing, id = a.id || 'song:' + ++begun;
   // (two songs at once are neither of them heard)
-  if (A.playing()) A.transport('STOP');
+  if (!a.over && A.playing()) A.transport('STOP');
   shelves().stop();
   if (ending) { ending(); ending = null; }
   now(id);
@@ -114,21 +122,71 @@ const hearSong = async (/** @type {any} */ a) => {
   else if (a.ms > 0) over = setTimeout(() => { if (mine === hearing) hush(); }, a.ms);
   return ok;
 };
+// ---- what library.hear is given by the kind of thing, and not by what the library calls it: effect:REVERB, instrument:grand-piano
+const byKind = (/** @type {any} */ a) => /^(effect|instrument):(.+)$/.exec(String(a.id || ''))?.slice(1) || null;
+const effects = () => [...new Set([...M.offeredInserts(true), ...M.offeredInserts(false)].map(x => x.name)), ...Object.keys(/** @type {any} */ (window).S88Micro?.OWN || {})];
+/** why it cannot be heard, or '' @param {CommandCtx} c @param {any} a */
+const notHeard = (c, a) => {
+  const [kind, name] = byKind(a) || [], t = a.t ?? c.t, tr = c.s.tracks[t];
+  if (!kind) return A.shelves ? '' : noPage;
+  if (!tr) return 'There is no such track';
+  if (kind === 'instrument') { const all = window.S88Instruments; return !all?.all().length || all.get(String(name)) ? '' : 'There is no instrument called ' + name; } // (the list comes when one is first asked for)
+  if (!effects().includes(String(name))) return 'There is no effect called ' + name;
+  return a.g != null && a.g !== -1 && !c.s.buses?.[a.g] ? 'There is no such bus' : a.pad != null && !tr.kit?.[a.pad] ? 'There is no such drum' : '';
+};
+/** an instrument as the track would have it, and what it is asked to play: what the track plays, or a phrase where that is nothing @param {CommandCtx} c @param {any} a @param {string} name */
+const instrument = (c, a, name) => {
+  const t = a.t ?? c.t, k = a.k ?? A.U.arrange.at;
+  return { id: `instrument:${t}:${name}:${a.sound ?? 0}`, name, shelf: 'sounds', hear: true, make: async () => {
+    // The same ops as when it is chosen, with the song of one track as what there is. Only track.instrument writes in the document.
+    const ops = async (/** @type {any} */ s) => {
+      const tr = s.tracks[0], ctx = { ...C.ctx(), s, t: 0, tr, p: 0, pat: tr.patterns[0], drum: tr.mode === 3, mono: tr.mode === 1 || tr.mode === 2 }, want = { t: 0, id: name, ...(a.sound != null ? { sound: a.sound } : {}) };
+      const r = await C.get('track.instrument')?.run?.(/** @type {any} */ (ctx), want);
+      if (!Array.isArray(r)) throw new Error(C.whyNot('track.instrument', { ...want, t }) || 'That instrument could not be made');
+      return r;
+    };
+    const own = A.audition.alone(t, k);
+    if (own) return { song: O.applyAll(own, await ops(own)), loop: own.tracks[0].patterns[0].len };
+    const put = await ops(A.audition.sample(() => [], { notes: [] }));
+    await Lib.ready().catch(() => {});
+    const home = a.phrase === 'bass' ? 36 : 60, phrase = Lib.phrase({ phrase: a.phrase || 'line', home }) || { notes: [[0, home, 6, 96], [8, home + 7, 3, 84], [12, home, 9, 90]] };
+    return { song: A.audition.inKey(A.audition.sample(() => put, phrase)) };
+  } };
+};
+/** the song that a thing is heard in, with other settings, notes or tempo than the library's own @param {any} e @param {any} a */
+const asAsked = async (e, a) => {
+  const s = O.applyAll(await shelves().sample(e), a.settings || []), tr = s.tracks[0], p = tr.patterns[0];
+  if (a.notes) {
+    const of = tr.mode === 3 ? (/** @type {number} */ n) => (n < tr.kit.length ? n : 0) : (/** @type {number} */ n) => n;
+    p.notes = (a.notes.length ? a.notes : [[0, 60, 12, 100]]).map((/** @type {any} */ x) => M.note(Array.isArray(x) ? { s: x[0], n: of(x[1]), l: x[2], v: x[3] } : { ...O.clone(x), n: of(x.n) }));
+    p.len = 32;
+  }
+  if (a.bpm) s.bpm = a.bpm;
+  return a.gain != null ? A.audition.plain(s) : s;
+};
 const noPage = 'This needs the page', page = 'It moves the page', seen = () => !!A.nav;
 const go = (/** @type {string} */ id, /** @type {string} */ label, /** @type {string} */ icon, /** @type {string} */ tip, /** @type {any} */ run, /** @type {any} */ args = {}, /** @type {any} */ gen = () => ({})) => ({ id, args, label, icon, tip, screen: page, when: seen, whyNot: noPage, writes: [], gen, run });
 
 C.defs('files', [
   { id: 'library.find', outside: 'it waits for the library', args: { text: 'str', shelf: 'str?', max: 'int?' }, label: 'FIND', icon: 'magnifier', writes: [], tip: 'Everything called that, best first: sounds, effects, songs, genres, studios, lessons and scripts', gen: () => ({ text: 'bass' }),
     run: async (c, a) => { const s = shelves(); await s.ready(); const l = s.search(a.text, a.shelf || undefined); return list(l.map(told), Math.max(1, a.max || 20)); } },
-  { id: 'library.hear', args: { id: 'str', point: 'bool?' }, label: 'HEAR IT', icon: 'speaker', screen: 'It is played by an engine of the page', writes: [], when: () => !!A.shelves, whyNot: noPage, tip: 'Hear a sound, an effect, a song or a genre, and leave the song as it is. The one that is playing stops. point: as when the pointer rests on it, which stops nothing', gen: () => ({ id: 'patches:poly-synth' }),
-    run: async (c, a) => { const e = await known(a.id); if (!e) return false; if (!e.hear) { if (!a.point) Host.say(e.name + ' has nothing to hear'); return false; }
+  { id: 'library.hear', outside: 'it is heard, on an engine of its own', args: { id: 'str', point: 'bool?', t: 'int?', k: 'int?', pad: 'int?', g: 'int?', bus: 'bool?', part: 'int?', sound: 'int?', phrase: 'str?', notes: 'list?', bpm: 'num?', settings: 'list?', gain: 'num?' }, label: 'HEAR IT', icon: 'speaker', writes: [], when: (c, a) => !notHeard(c, a), whyNot: notHeard,
+    tip: 'Hear a sound, an effect, a song or a genre, and leave the song as it is. The one that is playing stops. point: as when the pointer rests on it, which stops nothing. instrument:ID and effect:NAME are heard as the track t would have them: an effect also on one drum (pad), a bus (g, -1 the whole song) or a new bus (bus). notes, bpm and settings (edits of its one track) are what it plays and how, and with a gain nothing on its way out depends on how loud it is',
+    examples: [{ say: 'hear a sound of the library', args: { id: 'patches:poly-synth' } }, { say: 'hear a reverb on the track', args: { id: 'effect:VERBLAB' } }], next: () => [{ command: 'library.hush', args: {}, why: 'Stop hearing it' }], gen: () => ({ id: 'patches:poly-synth' }),
+    run: async (c, a) => {
+      const [kind, name] = byKind(a) || [];
+      if (kind === 'effect') return hearSong({ ...A.audition.withEffect(String(name), { ...a, t: a.t ?? c.t }), id: a.id, ms: 8000 });
+      const e = kind ? instrument(c, a, String(name)) : await known(a.id);
+      if (!e) return false;
+      if (!e.hear) { if (!a.point) Host.say(e.name + ' has nothing to hear'); return false; }
       hush();
-      if (a.point) await shelves().point(e); else await shelves().hear(e);
-      return shelves().on === e.id; } },
+      const s = shelves(), other = a.settings || a.notes || a.bpm || a.gain != null;
+      if (a.point) await s.point(e); else await s.hear(e, other ? () => asAsked(e, a) : null, a.gain ?? 1);
+      return s.on === e.id; } },
   { id: 'library.point', args: { on: 'bool?' }, label: 'AUTO-PREVIEW', icon: 'speaker', screen: 'It is how the page behaves', writes: [], when: () => !!A.shelves, whyNot: noPage, tip: 'Whether a thing of the library is heard as the pointer or the arrow keys come to its name, on or off', gen: () => ({}),
     run: (c, a) => { const s = shelves(); s.auto = a.on ?? !s.auto; Host.say(s.auto ? 'Auto-preview is on' : 'Auto-preview is off'); } },
-  { id: 'song.hear', outside: 'it is heard, on an engine of its own', args: { song: 'obj', id: 'str?', at: 'num?', ms: 'num?', gain: 'num?', media: 'list?' }, label: 'HEAR A SONG', icon: 'speaker', writes: [], goes: true, words: ['audition', 'preview', 'listen'],
-    tip: 'Hear a given song, and leave the open one as it is, which stops. It goes on until library.hush, or for ms. With the id of what is heard it goes on, changed', when: (c, a) => Array.isArray(a.song?.tracks) && a.song.tracks.length > 0, whyNot: 'Give it a song, with a track at least', gen: c => ({ song: O.clone(c.s), ms: 400 }),
+  { id: 'song.hear', outside: 'it is heard, on an engine of its own', args: { song: 'obj', id: 'str?', at: 'num?', ms: 'num?', gain: 'num?', media: 'list?', over: 'bool?' }, label: 'HEAR A SONG', icon: 'speaker', writes: [], goes: true, words: ['audition', 'preview', 'listen'],
+    tip: 'Hear a given song, and leave the open one as it is, which stops. It goes on until library.hush, or for ms. With the id of what is heard it goes on, changed. over: the open song plays on under it', when: (c, a) => Array.isArray(a.song?.tracks) && a.song.tracks.length > 0, whyNot: 'Give it a song, with a track at least', gen: c => ({ song: O.clone(c.s), ms: 400 }),
     run: (c, a) => hearSong(a) },
   { id: 'library.hush', args: {}, label: 'STOP HEARING', icon: 'stop', writes: [], tip: 'Stop what is heard beside the song: a thing of the library, or a given song', gen: () => ({}), run: () => { hush(); shelves().stop(); } },
   { id: 'library.use', outside: 'it waits for the library', args: { id: 'str', t: 'int?', pad: 'int?', clip: 'int?', add: 'bool?' }, label: (c, a) => { const e = a.id && A.shelves?.get(a.id); return e ? 'Use ' + e.name : 'USE IT'; }, icon: 'star', writes: ['tracks', 'scenes', 'buses', 'micro', 'tables', 'machine', 'swing', 'bpm'], tip: 'Put a sound, a kit or an effect on a track, a drum on a pad of it, or a recording in the place of a clip. A song or a genre is opened as the song. add: a sound on a track of its own', when: (c, a) => a.t == null || !!c.s.tracks[a.t], whyNot: 'There is no such track', gen: () => ({ id: 'patches:poly-synth', t: 1 }),

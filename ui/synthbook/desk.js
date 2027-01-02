@@ -197,7 +197,7 @@ async function songOf(held) {
 }
 /** one thing is heard at a time: a relative that the library plays stops */
 function hushLibrary() {
-  if (root.S88App?.shelves?.on) root.S88C.exec('library.hush');
+  if (root.S88App?.shelves?.on || root.S88App?.beside?.on) root.S88C.exec('library.hush');
 }
 
 /** the engine is brought to what is played and held now, however often that changed while it was busy */
@@ -252,19 +252,20 @@ D.stop = () => {
 /** @param {string} sound */
 D.preview = async sound => {
   D.stop();
-  if (!D.can()) { silent(); return; }
+  if (!D.can()) { silent(); return false; }
   hushLibrary();
   const mine = plays;
   try {
     const song = await Play().song({ sound }, { notes: [{ s: 0, n: 60, l: 12, v: 96 }] });
-    if (mine !== plays) return;
+    if (mine !== plays) return false;
     player = player || root.S88Audition.player();
     const went = await player.play('book:' + sound, song);
-    if (mine !== plays) return;
-    if (!went) { silent(); return; }
+    if (mine !== plays) return false;
+    if (!went) { silent(); return false; }
     // Stop before the two-bar phrase repeats at 120 bpm.
     setTimeout(() => { if (mine === plays) D.stop(); }, 3500);
-  } catch (e) { if (mine === plays) silent(e); }
+    return true;
+  } catch (e) { if (mine === plays) silent(e); return false; }
 };
 D.hold = (/** @type {string} */ kind, /** @type {number} */ i) => {
   const list = D.record && D.record[kind];

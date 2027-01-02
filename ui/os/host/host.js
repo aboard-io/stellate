@@ -30,9 +30,10 @@
 //   use: impl -> impl                          a surface's: any of the calls above, over what is in (the rest stay);
 //                                              returns the ones it took the place of (a test puts them back)
 //   said                                       (the headless host's) every message said, last at the end
-// A file a surface has (dropped on it, or chosen) is too big to be an argument, and is not data. It is kept here, and its key is given
-//   keep: file -> key                          it is held until a command has taken it
-//   file: key -> File|null                     it is taken: once
+// A file a surface has (dropped on it, or chosen) is too big to be an argument, and is not data. It is kept here, and a command is given its key
+//   keep: file -> key                          it is held
+//   file: key -> File|null                     the one held by that key
+//   letGo: key                                 it is held no more: whoever kept it says so
 //   ear                                        (the headless host's) what is heard now beside the song: {song, sound}, as hear and sound were given it
 (function () {
 'use strict';
@@ -85,7 +86,8 @@ const swap = (o, was, k) => {
 const Host = {
   said, ear,
   keep: f => { const key = 'file:' + ++fileNo; files.set(key, f); return key; },
-  file: key => { const f = files.get(key) || null; files.delete(key); return f; },
+  file: key => files.get(key) || null,
+  letGo: key => { files.delete(key); },
   say: s => impl.say(s),
   now: () => impl.now(),
   confirm: (q, yes) => impl.confirm(q, yes),

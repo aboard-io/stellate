@@ -100,7 +100,7 @@ class Thing extends Ears {
   dispatchEvent(e) { this.doc.send(this, e); return !e.defaultPrevented; }
 }
 class Said { constructor(type, more) { Object.assign(this, { type, defaultPrevented: false, cancelable: true, stopped: false, stoppedNow: false }, more); }
-  preventDefault() { this.defaultPrevented = true; } stopPropagation() { this.stopped = true; } stopImmediatePropagation() { this.stopped = this.stoppedNow = true; } }
+  composedPath() { return [this.target]; } preventDefault() { this.defaultPrevented = true; } stopPropagation() { this.stopped = true; } stopImmediatePropagation() { this.stopped = this.stoppedNow = true; } }
 
 export function glass(files, more = {}) {
   const win = new Ears(), doc = new Ears(); let now = 1000, count = 0, timers = [];

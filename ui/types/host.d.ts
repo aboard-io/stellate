@@ -41,7 +41,7 @@ interface S88HostApi {
   hear(o: S88HeardSong | null): Promise<boolean>;
   sound(o: S88Sound | null, over?: () => void): Promise<boolean>;
   ear: { song: S88HeardSong | null; sound: S88Sound | null };
-  keep(f: File): string; file(key: string): File | null;
+  keep(f: File): string; file(key: string): File | null; letGo(key: string): void;
   textMask?(pt:PaintApi,name:string,size:number,s:string):ReturnType<PaintApi['typeset']>;
   fontReady?(font:string): boolean;
   _trimMp4?(file: Uint8Array, lead: number, ms: number, moovFilePos?: number): Uint8Array;

@@ -428,7 +428,7 @@ interface S88Model {
   labPart(type: string, index: number): number[];
   labCost(type: string, p?: number[]): number;
   labMessage(kind: string, id: string): string;
-  INSERT_TYPES: InsertType[]; offeredInserts: () => InsertType[]; DOOMED: Record<string, PackProgram>;
+  INSERT_TYPES: InsertType[]; offeredInserts: (track?: boolean) => InsertType[]; DOOMED: Record<string, PackProgram>;
   PAD_STRIP_DEFAULTS(): { level: number; pan: number; sends: number[]; sendPre: number[]; inserts: Insert[]; eq: null };
   padStripPass(s: PadStrip | null | undefined): boolean;
   eqFlat(e: EqSettings | null | undefined): boolean;

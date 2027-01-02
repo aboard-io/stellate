@@ -32,5 +32,31 @@ module.exports = (H, assert) => {
     const heard = ear.song.song; assert.strictEqual(heard.tracks.length, 1); assert(heard.tracks[0].patterns[0].notes.length); assert(heard.tracks[0].patch.ops.some(o => o.type === 'VOICE'));
     H.wait(32 * 15000 / heard.bpm + 400); assert.strictEqual(ear.song, null, 'it ends by itself');
   };
+  T['shelves: an effect and an instrument are heard as the track would have them, and a sound with other notes and settings'] = async () => {
+    const { ear, said } = window.S88Host, A = window.S88App, was = JSON.stringify(M.song), n = Doc.history.length, t = M.song.tracks.findIndex((x, i) => x.mode < 3 && A.audition.alone(i, 0));
+    assert(t >= 0, 'a track that plays something');
+    // (an effect: this song, with it at the end of the track's chain, and the track alone)
+    assert.strictEqual(await C.exec('library.hear', { id: 'effect:VERBLAB', t }), true);
+    const on = (s, i = t) => s.tracks[i].inserts.filter(x => x && x.type !== 'OFF').map(x => x.type);
+    assert.deepStrictEqual(on(ear.song.song), [...on(M.song), 'VERBLAB']); assert.strictEqual(ear.song.song.tracks[t].solo, 1); assert.strictEqual(A.beside.on, 'effect:VERBLAB');
+    await C.exec('library.hear', { id: 'effect:VERBLAB', t, bus: true }); assert.strictEqual(ear.song.song.buses.length, M.song.buses.length + 1); assert.strictEqual(ear.song.song.tracks[t].sends.at(-1), 80);
+    await C.exec('library.hear', { id: 'effect:VERBLAB', g: -1 }); assert.strictEqual(ear.song.song.mix.inserts.filter(x => x?.type === 'VERBLAB').length, 1);
+    H.wait(8100); assert.strictEqual(ear.song, null, 'for eight seconds');
+    await window.S88Instruments.ready();
+    for (const [a, why] of [[{ id: 'effect:NOSUCH' }, /no effect called NOSUCH/], [{ id: 'effect:VERBLAB', t: 99 }, /no such track/], [{ id: 'instrument:nosuch' }, /no instrument called nosuch/]]) { assert.strictEqual(C.exec('library.hear', a), false); assert(why.test(said.at(-1)), said.at(-1)); }
+    // (an instrument: what the track plays, on it)
+    const id = window.S88Instruments.all().find(x => x.family === 'piano' || /piano/i.test(x.name)).id;
+    assert.strictEqual(await C.exec('library.hear', { id: 'instrument:' + id, t, k: 0 }), true, said.at(-1));
+    const one = ear.song.song; assert.strictEqual(one.tracks.length, 1); assert.deepStrictEqual(one.tracks[0].patterns[0].notes, A.audition.alone(t, 0).tracks[0].patterns[0].notes); assert.notDeepStrictEqual(one.tracks[0].patch, M.song.tracks[t].patch);
+    // (the library's own is the page's to make: here it is stood in for)
+    const heard = []; A.shelves = { ready: async () => {}, get: i => ({ id: i, name: i, hear: true }), search: () => [], sample: async () => A.audition.sample(() => [], { notes: [[0, 60, 4, 100]] }), stop() { this.on = ''; }, on: '', async hear(e, own, gain) { this.on = e.id; heard.push([own && await own(), gain]); }, point() {} };
+    try {
+      assert.strictEqual(await C.exec('library.hear', { id: 'x', notes: [[4, 67, 2, 90]], bpm: 99, gain: 2, settings: [window.S88Ops.set(['tracks', 0, 'level'], 33)] }), true);
+      const [[s, gain]] = heard; assert.deepStrictEqual([s.tracks[0].patterns[0].notes.length, s.tracks[0].patterns[0].notes[0].n, s.bpm, s.tracks[0].level, gain, s.mix.comp], [1, 67, 99, 33, 2, 0]);
+      await C.exec('library.hear', { id: 'x' }); assert.strictEqual(heard[1][0], null);
+      C.exec('library.hush'); assert.strictEqual(A.shelves.on, '');
+    } finally { delete A.shelves; }
+    assert.strictEqual(JSON.stringify(M.song), was); assert.strictEqual(Doc.history.length, n);
+  };
   return T;
 };

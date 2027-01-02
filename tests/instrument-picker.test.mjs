@@ -87,10 +87,15 @@ function setup(innerWidth, loaded = true) {
     S88Rooms: { need: async (/** @type {string[]} */ ...names) => { files.push(...names); } },
     S88L10n: { t: (/** @type {string} */ id, /** @type {{n?:number}} */ o) => o?.n ? o.n + ' results' : id },
     S88C: { when: (/** @type {string} */ _, /** @type {Choice} */ a) => a.id !== 'group3-0-3', whyNot: () => 'Unavailable',
-      ctx: () => ({}), get: () => ({ run: (/** @type {{s:Song}} */ ctx, /** @type {Choice} */ a) => {
-        assert.notEqual(ctx.s, song); return [a];
-      } }),
       exec(/** @type {string} */ id, /** @type {Choice} */ a, /** @type {{instrumentNotice?(text:string):void}} */ options) {
+        if (id === 'library.hush') { ear.stop(); return true; }
+        // (what library.hear makes of it is tests/commands/shelves.js's. Here it is the track's own part, or a phrase where there is none)
+        if (id === 'library.hear') {
+          const entry = a.id.replace('instrument:', ''), [pattern] = track.patterns, notes = pattern?.notes.length ? pattern.notes : [{ n: 60 }, { n: 64 }];
+          assert.equal(Reflect.get(a, 'phrase'), 'line');
+          return ear.hear({ id: 'instrument:' + a.t + ':' + entry + ':' + (a.sound ?? 0), name: entry,
+            make: async () => ({ song: { tracks: [{ ...track, id: entry, sound: a.sound ?? 0, patterns: [{ len: 32, notes }] }] } }) });
+        }
         options?.instrumentNotice?.('2 automation lanes and 1 MIDI knob had no match');
         assert.equal(id, 'track.instrument'); edits.push(a); Object.assign(track, { id: a.id, sound: a.sound }); return true;
       } },
@@ -106,14 +111,8 @@ function setup(innerWidth, loaded = true) {
       applyAll(/** @type {Song} */ s, /** @type {Choice[]} */ ops) {
       return { tracks: [{ ...s.tracks[0], ...ops[0] }] };
     } },
-    S88Library: { ready: async () => {}, phrase: (/** @type {{phrase:string, home:number}} */ item) => {
-      assert.equal(item.phrase, 'line');
-      return { notes: [[0, item.home, 6, 96], [8, item.home + 4, 4, 80]] };
-    } },
-    S88Audition: { sample(/** @type {()=>Choice[]} */ ops, /** @type {{notes:number[][]}} */ phrase) {
-      const notes = phrase.notes.map(([, n]) => ({ n }));
-      return { tracks: [{ ...track, ...ops()[0], patterns: [{ len: 32, notes }] }] };
-    }, library: {
+    S88App: { audition: {} },
+    S88Audition: { library: {
       play(/** @type {string} */ _, /** @type {Song} */ s) { heard.push(s); return true; },
       stop() { quiet++; }, end() {}
     } }
@@ -122,7 +121,7 @@ function setup(innerWidth, loaded = true) {
   const api = win.S88InstrumentName, doc = win.document;
   const page = { pickerBase: () => '#room/in@cello', U: { t: 0, k: 0 }, patAt: () => 0, playing: () => playing, paint() {}, heardNow() {}, say: assert.fail };
   const ear = win.S88BrowseHear(page, {});
-  api.connect({ ...page, pickerSong: { ops: Reflect.get(win,'S88Ops'), doc: Reflect.get(win,'S88Doc') }, browse: { get on() { return ear.on; }, stop: ear.stop, end: ear.end, audition: ear.hear, watchHearing: ear.watch } });
+  api.connect({ ...page, pickerSong: { ops: Reflect.get(win,'S88Ops'), doc: Reflect.get(win,'S88Doc') }, browse: { get on() { return ear.on; }, stop: ear.stop, end: ear.end, watchHearing: ear.watch } });
   const button = api.button(0, 'Cello');
   if (button) doc.body.append(button);
   /** @param {string} selector */

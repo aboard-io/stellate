@@ -171,12 +171,12 @@ These play a song that the page made, in a second engine (`S88Audition`), and le
 | Theory: one note of a scale | [`room-theory.js:71`](../ui/room-theory.js#L71) | map | `song.hear` |
 | Script: Listen | [`room-script.js:428`](../ui/room-script.js#L428) | map | `song.hear`, with the script's own recordings |
 | An example in the manual | [`doc-cells-plane.js:49`](../ui/doc-cells-plane.js#L49) | map | `song.hear` |
-| An effect, before it is added | [`daw-effects.js:102`](../ui/daw-effects.js#L102) | todo | `library.hear`, widened with the track it is for |
-| An instrument in the picker | [`instrument-picker.js:193`](../ui/instrument-picker.js#L193) | todo | `library.hear`, widened with a track and a phrase |
-| A library sound with changed settings | [`library-preview.js:332`](../ui/library-preview.js#L332) | todo | `library.hear`, widened with the settings |
-| Sounds like this: a row, by the list's own phrase | [`alike-page.js:254`](../ui/alike-page.js#L254) | todo | `library.hear`, widened with a phrase |
+| An effect, before it is added | [`daw-effects.js:102`](../ui/daw-effects.js#L102) | map | `library.hear`, of `effect:NAME`, on a track, a drum, a bus or a new bus |
+| An instrument in the picker | [`instrument-picker.js:193`](../ui/instrument-picker.js#L193) | map | `library.hear`, of `instrument:ID`, with a track and a phrase |
+| A library sound with changed settings | [`library-preview.js:332`](../ui/library-preview.js#L332) | map | `library.hear`, with the settings as edits |
+| Sounds like this: a row, by the list's own phrase | [`alike-page.js:254`](../ui/alike-page.js#L254) | map | `library.hear`, with notes, a tempo and a gain. The sound it began with: `song.hear` |
 | Singer: hear the phrase | [`daw-singer.js:234`](../ui/daw-singer.js#L234) | map | `voice.hear` |
-| A related operator in the Synth Book | [`synthbook/page.js:337`](../ui/synthbook/page.js#L337) | todo | goes round `synthbook.hear`, widened |
+| A related operator in the Synth Book | [`synthbook/page.js:337`](../ui/synthbook/page.js#L337) | map | `synthbook.hear`, with the operator |
 | Lessons: an example, or your own answer | [`room-learn.js:240`](../ui/room-learn.js#L240) | todo | needs one: in the `lesson` family |
 | Lessons: a note, a drum or a chord | [`room-learn.js:131`](../ui/room-learn.js#L131) | todo | `keys.hear`, in the lesson's own engine |
 | Notation lesson: a written note | [`room-notation.js:102`](../ui/room-notation.js#L102) | todo | the same |

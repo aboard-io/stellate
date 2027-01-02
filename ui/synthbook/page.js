@@ -334,7 +334,7 @@ async function press(e) {
   if ('bkContents' in d) { Desk().close(); changed(); return; }
   if ('bkDrawing' in d) { Desk().stop(); page.host.drawing(d.bkDrawing); return; }
   if ('bkHear' in d) {
-    if (d.bkHear.startsWith('op:')) return Desk().preview(d.bkHear);
+    if (d.bkHear.startsWith('op:')) return void run('hear', { id: d.bkHear });
     Desk().stop();
     root.S88C.exec('library.hear', { id: d.bkHear });
   }

@@ -87,7 +87,7 @@ function sample(/** @type {(s: Song) => any[]} */ ops, /** @type {any} */ phrase
 }
 // A single line for hearing a pitch change. Leave a breath between
 // notes so the release of one vowel never covers the next attack.
-function sung(/** @type {any} */ insert) {
+function sung(/** @type {any} */ insert = null) {
   const s = sample(() => [], { notes: [
     [0, 57, 6, 91], [7, 60, 5, 86], [13, 64, 7, 92], [21, 62, 4, 85], [26, 60, 5, 84]
   ] }, { bpm: 120 });
@@ -109,6 +109,90 @@ function plain(/** @type {any} */ song) {
   return song;
 }
 
+// what of a song a track of it needs to sound as it does there
+const PARTS = ['micro', 'tables', 'cubes', 'paths', 'tuning', 'ref', 'machine', 'fx', 'key', 'scale', 'bpm', 'swing', 'swingDiv', 'meter'];
+const Ops = window.S88Ops, E = window.S88Edits;
+/** the pattern that track T plays in section K, or the first of its that has notes @param {number} t @param {number} k */
+const played = (t, k) => {
+  const tr = M.song.tracks[t], at = tr?.patterns[E.sceneOf(M.song, k)?.pats[t] ?? -1];
+  return at?.notes.length ? at : tr?.patterns.find(p => p.notes.length);
+};
+/** what track T plays in section K, alone, on its own sound and through its own effects. null: it plays nothing that can be @param {number} t @param {number} k */
+function alone(t, k) {
+  const now = /** @type {any} */ (M.song), tr = now.tracks[t], pat = tr && tr.mode !== 4 && played(t, k);
+  if (!pat) return null;
+  const s = sample(() => [], { notes: [] });
+  for (const q of PARTS) if (now[q] !== undefined) s[q] = Ops.clone(now[q]);
+  s.tracks[0] = { ...Ops.clone({ ...tr, patterns: [pat], clips: [] }), cur: 0, out: 0, mute: 0, solo: 0, free: 0, freeze: null };
+  return s;
+}
+/** a song that plays one sound, in the key, the tuning and the tempo of the open one, where that has something in it @param {any} s */
+function inKey(s) {
+  const now = /** @type {any} */ (M.song), tr = s.tracks[0];
+  if (!now.tracks.some((/** @type {Track} */ x) => x.clips?.length || x.patterns.some(p => p.notes.length))) return s;
+  for (const k of ['bpm', 'swing', 'swingDiv', 'key', 'scale', 'tuning']) if (now[k] !== undefined) s[k] = Ops.clone(now[k]);
+  if (tr.mode > 2) return s;
+  const scale = scaleOf(now), by = now.key > 6 ? now.key - 12 : now.key || 0;
+  for (const n of tr.patterns[0].notes) {
+    const to = n.n + by;
+    n.n = scale.length && scale.length < 128 ? nearest(scale, to) : to;
+  }
+  return s;
+}
+/** the bar from which track T (or one drum of it) is heard: in the section one is in, else the first that has it, or null */
+function barWith(/** @type {number} */ t, /** @type {number | undefined} */ pad) {
+  const s = M.song, tr = s.tracks[t], at = Math.floor(A.playing() ? M.heardSteps() / 16 : A.U.arrange.stopBar ?? 0);
+  if (!tr) return null;
+  const spans = s.sections.flatMap((x, k) => {
+    const pat = tr.patterns[E.sceneOf(s, k)?.pats[t] ?? -1], from = E.sectionStart(s, k);
+    return pat?.notes.some(n => pad == null || n.n === pad) ? [/** @type {[number, number]} */ ([from, from + x.bars * (x.repeat || 1)])] : [];
+  });
+  if (!spans.length && tr.clips?.length) return Math.floor(Math.min(...tr.clips.map(c => c.at)) / 16);
+  return (spans.find(([a, b]) => a <= at && at < b) || spans[0])?.[0] ?? null;
+}
+/** a phrase, on the sound of a track that has nothing to play yet, or on a plain one where it has no sound either */
+function phraseOn(/** @type {any} */ tr, /** @type {string} */ type) {
+  const sounds = tr && tr.mode !== 4 && (tr.mode === 3 || tr.patch?.name !== 'INIT'), L = window.S88L;
+  if (!sounds && type === 'PITCHLAB') return sung();
+  const ops = sounds ? ['mode', 'patch', 'kit'].filter(k => tr[k] !== undefined).map(k => (k === 'mode' ? Ops.set : Ops.replaceSound)(['tracks', 0, k], Ops.clone(tr[k])))
+    : [Ops.replaceSound(['tracks', 0, 'patch'], /** @type {any} */ (L.patchFrom(L.presetNamed('patches', 'POLY SYNTH'))))];
+  return sample(() => ops, { notes: [[0, 60, 6, 100], [8, 64, 6, 100], [16, 67, 12, 100]] }, { drums: tr?.mode === 3 });
+}
+/** the song to hear an effect in: this one, with the effect in it, where only what it is for plays, from a bar that has notes. What
+ *  has none of its own yet plays a phrase. at: { t }, { t, pad }, { g: a bus, -1 the whole song }, or { t, bus } for one on a new bus
+ *  that the track sends to. part: which of a lab's effects @param {string} type @param {{ t: number, pad?: number, g?: number, bus?: boolean, part?: number }} at */
+function withEffect(type, at) {
+  const now = M.song, t = at.g != null ? now.tracks.findIndex(x => x.out === /** @type {number} */ (at.g) + 1) : at.t, bar = barWith(t, at.pad);
+  const s = /** @type {any} */ (bar == null ? phraseOn(now.tracks[t], type) : Ops.clone(now)), one = s.tracks[bar == null ? 0 : t];
+  if (bar != null) {
+    for (const x of [...s.tracks, ...(s.buses || [])]) x.solo = 0;
+    if (at.g !== -1) (at.g != null ? s.buses[at.g] : one).solo = 1; // (the master's: the whole song)
+    one.mute = 0;
+    if (at.pad != null) for (const p of one.patterns) p.notes = p.notes.filter((/** @type {Note} */ n) => n.n === at.pad);
+  }
+  let x = /** @type {any} */ (M.insert({ type }));
+  if (at.part != null && at.part >= 0) x.p = /** @type {any} */ (M).labPart(type, at.part);
+  // The audition song is private. Let the preview capture and age a short phrase.
+  if (type === 'LOOPLAB') x.p.splice(0, 4, 1, 4, 2, 60);
+  const program = /** @type {any} */ (window).S88Micro?.OWN?.[type];
+  if (program) {
+    s.micro = [...(s.micro || []), Ops.clone(program)];
+    x = A.userInsert(s, s.micro.length - 1);
+  }
+  const grid = /** @type {any} */ (M).gridOf;
+  if (at.bus) {
+    const k = s.buses.push(/** @type {any} */ (M).newBus(s.buses.length, grid(null, [{ ...x, mix: 100 }]))) - 1;
+    one.sends = s.buses.map((/** @type {unknown} */ _, /** @type {number} */ j) => (j === k ? 80 : one.sends?.[j] || 0));
+  } else if (at.pad != null && one.kit?.[at.pad]) {
+    const st = one.kit[at.pad].strip || /** @type {any} */ (M).PAD_STRIP_DEFAULTS();
+    one.kit[at.pad].strip = { ...st, ...grid(st, [...(st.inserts || []), x]) };
+  } else {
+    const into = at.g === -1 ? (s.mix ||= {}) : at.g != null && bar != null ? s.buses[at.g] : one, has = (into.inserts || []).filter((/** @type {Insert} */ q) => q && q.type !== 'OFF');
+    Object.assign(into, grid(into, [...has, x]));
+  }
+  return { song: s, at: bar || 0 };
+}
+
 // The room's own cleanup may never run after an uncaught exception.
 function abandon() {
   if (!preview) return;
@@ -118,7 +202,7 @@ function abandon() {
 for (const event of ['pagehide','error','unhandledrejection'])
   window.addEventListener?.(event,abandon);
 
-A.audition = { nearest,scaleOf,grid,hold, sample,sung,plain,padAt,
+A.audition = { nearest,scaleOf,grid,hold, sample,sung,plain,padAt, alone,inKey,withEffect,
   exportSong() {
     const own = window.S88Doc.own();
     return preview?.owner === 'chalk' ? (preview.exportSong || preview.play)(own) : own;
