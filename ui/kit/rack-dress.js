@@ -22,15 +22,16 @@ const KNOBS = {
   east: { all: ['lobes', 'cap'], bar: ['selector', BLACK] },
   west: { all: ['dial', ''], mini: ['ring', '#1f62c4'], black: ['dial', BLACK], bar: ['selector', BLACK], red: ['knurl', ''], pale: ['knurl', ''], navy: ['knurl', ''], skirt: ['tall', BLACK] },
   hundred: { all: ['dome', BLACK], navy: ['dome', '#2d567f'], red: ['dome', '#8c2a22'], yellow: ['dome', '#b8862f'], bar: ['selector', BLACK] },
+  switchback: { all: ['lobes', 'skirt'], bar: ['selector', BLACK] },
   euro: { all: ['knurl', ''], skirt: ['tall', BLACK], dial: ['dial', ''], mini: ['ring', '#1f62c4'], black: ['lobes', BLACK], pale: ['ribs', ''], bar: ['selector', BLACK] },
 };
 const KIN = {
   cabinet: { jack: 'quarter', sw: '', line: '' }, east: { jack: 'quarter', sw: '', line: '' },
-  west: { jack: 'banana', sw: 'bat', line: '' }, hundred: { jack: 'banana', sw: 'bat', line: '' }, euro: { jack: 'small', sw: 'bat', line: '' },
+  west: { jack: 'banana', sw: 'bat', line: '' }, hundred: { jack: 'banana', sw: 'bat', line: '' }, switchback: { jack: 'banana', sw: 'bat', line: '' }, euro: { jack: 'small', sw: 'bat', line: '' },
 };
-const kin = m => (m.euro != null ? 'euro' : F().styleOf(m)), CASES = { cabinet: 'wood', west: 'wood', hundred: 'wood', east: 'cloth', euro: 'wood' };
+const kin = m => (m.euro != null ? 'euro' : F().styleOf(m)), CASES = { cabinet: 'wood', west: 'wood', hundred: 'wood', switchback: 'wood', east: 'cloth', euro: 'wood' };
 // each family's lettering (ui/kit/lettering.js); a case's modules come from many makers, so theirs goes by the drawer's group they are in
-const LETTERS = { cabinet: 'geo', west: 'low', hundred: 'lean', east: 'square', euro: 'din' }, MAKERS = { FILTER: 'square', SEQUENCE: 'square', RANDOM: 'low', MODEL: 'slab', YOURS: 'slab', SHAPE: 'geo' };
+const LETTERS = { cabinet: 'geo', west: 'low', hundred: 'lean', switchback: 'slab', east: 'square', euro: 'din' }, MAKERS = { FILTER: 'square', SEQUENCE: 'square', RANDOM: 'low', MODEL: 'slab', YOURS: 'slab', SHAPE: 'geo' };
 const letters = m => (m.euro != null && MAKERS[m.euro]) || LETTERS[kin(m)];
 const dark = c => PT().light(c) < 0.2;
 /** a knob's model and its colour */
@@ -39,7 +40,7 @@ function knobOf(m, name, look) {
   return [model, colour === 'skirt' || colour === 'cap' ? look[colour] || BLACK : colour || (cap.top && cap.top !== F().COLOURS.silver ? cap.top : cap.body)];
 }
 /** the colour of a slider's cap, or a switch's */
-const capOf = (m, name, look) => { const own = kin(m), c = own === 'east' ? look.cap : F().tint(m, name), night = dark(look.plate); return own !== 'cabinet' ? c : night && c === F().COLOURS.black ? '#8f949b' : !night && c === F().COLOURS.white ? BLACK : c; };
+const capOf = (m, name, look) => { const own = kin(m), c = own === 'east' || own === 'switchback' ? look.cap : F().tint(m, name), night = dark(look.plate); return own !== 'cabinet' ? c : night && c === F().COLOURS.black ? '#8f949b' : !night && c === F().COLOURS.white ? BLACK : c; };
 
 // ======================================================================= the lettering
 const SETS = [[NAME, 0.26, 1], [NAME, 0.2, 0.96], [4.7, 0.18, 0.94], [4.3, 0.16, 0.92], [4, 0.14, 0.88], [3.7, 0.1, 0.82], [3.4, 0.1, 0.76]];
@@ -103,8 +104,9 @@ function panel(m, L, o) {
   /** what is printed round a jack: its name, an output's on a patch of ink, and in a case a ring in the colour of what it carries */
   const jackInk = (j, x, y, w, name) => {
     P.near(j, x, y, 11); P.disc(x, y, 11.5); if (name) { const l = wide(name, fit(name, w - 5)) / 2 + 3; P.rect(x - l, y + 11, x + l, y + 21); }
+    if (own === 'switchback') { const r = 10.2, k = j.dir === 'out' ? ' is-out' : ''; back.push(face.carries(m, j) === 'pulse' ? `<path class="rkp-hole${k}" d="M${f(x - r)},${f(y - r)}h${2 * r}v${2 * r}h${-2 * r}Z"/>` : `<path class="rkp-hole${k}" d="M${f(x - r - 0.6)},${f(y)}a${r + 0.6},${r + 0.6} 0 1 0 ${2 * r + 1.2},0a${r + 0.6},${r + 0.6} 0 1 0 ${-2 * r - 1.2},0Z"/>`); }
     const c = face.jack(m, j); if (own === 'euro' && c !== face.COLOURS.nickel && j.kind !== 'j') ring(x, y, 8.8, c);
-    if (name == null) { if (j.dir === 'out') ring(x, y, own === 'euro' ? 10.4 : 11.2, 'var(--ink)'); return; }
+    if (name == null) { if (j.dir === 'out' && own !== 'switchback') ring(x, y, own === 'euro' ? 10.4 : 11.2, 'var(--ink)'); return; }
     const set = fit(name, w - 5), len = wide(name, set), p = word(name, x, y + 18.6, w - 5); if (j.dir === 'in') { ink.push(p); return; }
     back.push(`<rect x="${f(x - len / 2 - 2.6)}" y="${f(y + 11.2)}" width="${f(len + 5.2)}" height="9.4"/>`); out.push(p);
   };
@@ -146,7 +148,7 @@ function panel(m, L, o) {
   const put = P.put(all.filter(l => !held.has(l)), l => l.by || (l.kind === 'stage' ? l.of : 'k:' + l.of), [[W - 11, 20.5], [11, 20.5]]), lit = root.S88LampPlaces.html(put);
   const finish = look.metal || 'satin';
   return `<section class="rk-mod is-${own} ${PT().metal(finish)}${dark(look.plate) ? ' is-dark' : ''}${o.sel ? ' is-sel' : ''}" data-rk-module="${esc(m.name)}" data-face="${letters(m)}" style="width:${W}px;${PT().plate(look.plate, at, finish)}--ink:${look.ink};--pt-pen:${T().pen(letters(m))}px;--paper:${look.plate};${o.stripe ? `--stripe:${o.stripe};` : ''}">${o.stripe ? '<b class="rkp-stripe"></b>' : ''}${screws}`
-    + `<svg class="pt-ink rkp-ink" aria-hidden="true"><g class="rkp-back">${back.join('')}</g>${ink.join('')}<path class="rkp-fine" d="${fine.join('')}"/><g class="rkp-out">${out.join('')}</g></svg>`
+    + `<svg class="pt-ink rkp-ink" aria-hidden="true">${own === 'switchback' ? root.S88SwitchbackArt.html(m, L, look) : ''}<g class="rkp-back">${back.join('')}</g>${ink.join('')}<path class="rkp-fine" d="${fine.join('')}"/><g class="rkp-out">${out.join('')}</g></svg>`
     + `<button type="button" class="rk-title" data-rk-title="${esc(m.name)}" title="${esc(m.name)}. Click to pick it; drag it to another place.">${esc(m.name)}</button>${o.lab ? `<button type="button" class="rk-lab" data-rk-lab="${esc(m.name)}">${esc(o.lab)}</button>` : ''}<div class="rk-body">${tables}${cells}</div>${lit}</section>`;
 }
 const near = (a, b) => { const c = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), [x, y] = [c(a), c(b)]; return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) < 80; };

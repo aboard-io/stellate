@@ -57,7 +57,7 @@ D.TMODES = M.TMODES.slice();
 D.MODE_ICON = { 0: 'mPOLY', 1: 'mMONO', 2: 'mMONO', 3: 'mDRUMS', 4: 'mAUDIO' };
 D.MODE_NAME = m => m === 3 ? 'DRUMS' : m === 4 ? 'AUDIO' : m === 0 ? 'POLY' : 'MONO';
 D.GLIDE_MODES = ['ALWAYS', 'LEGATO', 'SLIDE'];
-D.DAC_RATES = ['FULL', '32K', '22K', '11K'];
+D.DAC_RATES = ['FULL', '32K', '22K', '11K', '26K'];
 D.DAC_LAWS = ['LINEAR', 'COMPAND'];
 D.DAC_MODES = ['LADDER', 'CLEAN', '8-BIT'];
 D.DAC_TIP = { LADDER: 'A 16-bit converter at 39 kHz: a little warm and grainy', CLEAN: 'Nothing added: the mix as it is', '8-BIT': 'An 8-bit converter at 32 kHz: steps on the quiet notes, dark on top' };

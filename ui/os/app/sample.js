@@ -200,12 +200,12 @@ const INTERPS = [{ id: 'NONE', tip: 'The nearest frame, held: hard aliasing' }, 
 /** @type {{ id: string, tip: string }[]} */
 const CODECS = [{ id: 'NONE', tip: 'As recorded' }, { id: 'BLOCK 4', tip: 'Four-bit codes in 9-byte blocks, a shift and a predictor each' },
   { id: 'ADPCM 4', tip: 'Four-bit codes on an adaptive step' }, { id: 'MU-LAW 8', tip: 'A byte a frame, fine steps near silence' }, { id: 'LINEAR 8', tip: 'A byte a frame, even steps' }];
-// an era: the operator's INTERP and CODEC with the voice's BITS, RATE (0 FULL, 1 32K, 2 22K, 3 11K) and LAW
+// an era: the operator's INTERP and CODEC with the voice's BITS, RATE (0 FULL, 1 32K, 2 22K, 3 11K, 4 26K) and LAW
 /** @type {{ id: string, tip: string, interp: number, codec: number, bits: number, rate: number, law: number }[]} */
 const ERAS = [{ id: 'CLEAN', tip: 'Cubic, as recorded, 16 bits at full rate', interp: 2, codec: 0, bits: 16, rate: 0, law: 0 },
   { id: '8-BIT COMPUTER', tip: 'A late-80s home computer: 8 bits at 22K, no smoothing', interp: 0, codec: 4, bits: 8, rate: 2, law: 0 },
   { id: '16-BIT CONSOLE', tip: 'An early-90s console: block-coded at 32K, the soft bell', interp: 3, codec: 1, bits: 16, rate: 1, law: 0 },
-  { id: '12-BIT SAMPLER', tip: 'An early drum sampler: 12 bits at 22K, no smoothing', interp: 0, codec: 0, bits: 12, rate: 2, law: 0 }];
+  { id: '12-BIT SAMPLER', tip: 'An early drum sampler: 12 bits at 26K, no smoothing', interp: 0, codec: 0, bits: 12, rate: 4, law: 0 }];
 // the operator the page works on (the selected one, or the pad's) when it is a SAMPLE, with its path and patch
 const sampleOp = () => {
   const t = U.track, tr = A.tr(), drum = tr.mode === 3, pad = Math.min(U.pad, (tr.kit || []).length - 1);

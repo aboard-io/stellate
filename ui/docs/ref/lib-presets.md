@@ -138,7 +138,7 @@ say len(v.ops)
 4
 ```
 
-See also: [`patch`](lib-presets.md#patch), [`pad`](lib-presets.md#pad), [`operator`](lib-presets.md#operator).
+See also: [`patch`](lib-monos.md#patch), [`pad`](lib-presets.md#pad), [`operator`](lib-presets.md#operator).
 
 ## patch
 
@@ -200,7 +200,7 @@ say saw.op.detune
 12
 ```
 
-See also: [`operator`](lib-presets.md#operator), [`patch`](lib-presets.md#patch).
+See also: [`operator`](lib-presets.md#operator), [`patch`](lib-monos.md#patch).
 
 ## entry
 
@@ -227,7 +227,7 @@ say entry({name: "Glass choir", cat: "Voice", ref: 12})
 {name: "Glass choir", cat: "Voice", group: "", about: "", ref: 12}
 ```
 
-See also: [`patch`](lib-presets.md#patch), [`kit`](lib-instrument.md#kit).
+See also: [`patch`](lib-monos.md#patch), [`kit`](lib-instrument.md#kit).
 
 ## pad
 
@@ -313,7 +313,7 @@ say k.kit[0].cut
 70
 ```
 
-See also: [`pad`](lib-presets.md#pad), [`patch`](lib-presets.md#patch), [Drum kits](../drum-kits.md).
+See also: [`pad`](lib-presets.md#pad), [`patch`](lib-monos.md#patch), [Drum kits](../drum-kits.md).
 
 ## fx
 
@@ -425,7 +425,7 @@ say chain({name: "WIDE KEYS", role: "KEYS", width: 140, sends: [0, 20, 30]})
 {name: "WIDE KEYS", role: "KEYS", about: "", sound: {}, inserts: [], width: 140, sends: [0, 20, 30], fx: [none, none, none], fxOrder: [0, 1, 2], feeds: [0, 0, 0], bpm: 120, len: 64, notes: []}
 ```
 
-See also: [`insert`](lib-presets.md#insert), [`fx`](lib-presets.md#fx), [`patch`](lib-presets.md#patch).
+See also: [`insert`](lib-presets.md#insert), [`fx`](lib-presets.md#fx), [`patch`](lib-monos.md#patch).
 
 ## mangles
 

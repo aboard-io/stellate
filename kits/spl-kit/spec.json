@@ -1447,6 +1447,10 @@
         "classic",
         "drone_lab",
         "eighty_five",
+        "fever",
+        "fever_moved",
+        "fever_movers",
+        "fever_waves",
         "fieldcase",
         "keys_play",
         "machine_builder",
@@ -1458,6 +1462,7 @@
         "sextant",
         "sided",
         "silverfish",
+        "stood",
         "turnstile",
         "vespers",
         "walnut",
@@ -1837,11 +1842,16 @@
       "exports": [
         "basement",
         "cricket",
+        "heard",
         "mono",
+        "patch",
         "snapper",
+        "story",
         "tandem",
         "taproot",
-        "triphammer"
+        "telltale",
+        "triphammer",
+        "trivet"
       ]
     },
     "modular/racks": {
@@ -1882,6 +1892,67 @@
       ],
       "exports": [
         "sideband"
+      ]
+    },
+    "modular/switchback": {
+      "uses": [
+        "switchback-sound"
+      ],
+      "exports": [
+        "switchback"
+      ]
+    },
+    "modular/switchback-control": {
+      "uses": [
+        "racks",
+        "cabinet-sequence"
+      ],
+      "exports": [
+        "calc",
+        "compare",
+        "cycling",
+        "divide",
+        "handdown",
+        "keyboard",
+        "knob",
+        "logic",
+        "longenvelope",
+        "nearest",
+        "noises",
+        "peaktrough",
+        "reach",
+        "slopes",
+        "smoothstepped",
+        "switches",
+        "theride",
+        "timed",
+        "times",
+        "touch",
+        "track",
+        "tune",
+        "way"
+      ]
+    },
+    "modular/switchback-sound": {
+      "uses": [
+        "switchback-control"
+      ],
+      "exports": [
+        "balance",
+        "bands",
+        "buckets",
+        "fourgates",
+        "mixing",
+        "multipliers",
+        "pan",
+        "phase",
+        "pitchosc",
+        "processor",
+        "qfilter",
+        "shapers",
+        "slopefilter",
+        "tenbands",
+        "timbreosc"
       ]
     },
     "modular/west": {
@@ -4196,6 +4267,18 @@
     "course.visit": [
       "phase",
       "cantus"
+    ],
+    "crate.empty": [
+      "pad"
+    ],
+    "crate.spread": [
+      "pad"
+    ],
+    "crate.take": [
+      "pad",
+      "from",
+      "bars",
+      "slow"
     ],
     "cube.addFrame": [],
     "cube.addRow": [

@@ -76,10 +76,11 @@ root.S88ClassicLay.define('taproot', { name: 'TAPROOT', face: 'geo', ink: PALE, 
     loud: ['LOUDNESS', [['loud_attack', 'ATTACK'], ['loud_decay', 'DECAY']]], filter: ['FILTER', [['filter_attack', 'ATTACK'], ['filter_decay', 'DECAY']]],
     play: ['PLAY', [['run', 'RUN', { as: 'paddle', cap: PALE, lamp: true }], ['tune', 'TUNE'], ['glide', 'GLIDE'], ['volume', 'VOLUME', { r: 18 }]]],
     trees: ['OSCILLATORS', [['wave1', 'WAVE 1', WAVE], ['wave2', 'WAVE 2', WAVE], ['freq2', 'TUNE 2']]],
+    rain: ['RAIN', [['rain', 'RAIN', { r: 20 }], ['drop', 'RING'], ['spread', 'SPREAD']]],
     steps: ['STEPS', [['range', 'OCTAVES', { names: ['0', '1', '2', '3', '4', '5'] }], ['scale', 'SCALE', { names: ['FREE', '12', '7', 'JUST 12', 'JUST 7'] }], ['row1_into', 'ROW 1', INTO], ['row2_into', 'ROW 2', INTO], ['clock', 'BEAT', { names: ['1/4', '1/8', '1/12', '1/16', '1/32'] }]]],
     wheel: ['', [['bend', 'PITCH', { as: 'wheel', back: true, name: 'pitch wheel' }]]],
   },
-  desk: { w: 1180, h: 724, draw: [20, 52, 840, 390], areas: [[880, 60, 274, 376, ['ladder', 'loud filter', 'play']], [20, 456, 1140, 122, ['wheel trees steps']]], keys: { x: 51, y: 596, low: 24, high: 107, white: '#efe5cf', black: '#3a241a' } },
-  phone: { h: phone.H, order: ['ladder loud filter trees steps play wheel'] },
+  desk: { w: 1180, h: 724, draw: [20, 52, 840, 390], areas: [[880, 60, 274, 376, ['ladder', 'loud filter', 'play']], [20, 456, 1140, 122, ['wheel trees rain steps']]], keys: { x: 51, y: 596, low: 24, high: 107, white: '#efe5cf', black: '#3a241a' } },
+  phone: { h: phone.H, order: ['ladder loud filter trees rain steps play wheel'] },
   body: (P, _face, G) => P.plate(0, 0, G.w, G.h, WALNUT, 'walnut', 6, 'cl-body') + (G.phone ? P.plate(4, 4, G.w - 8, G.h - 8, BRONZE, 'satin', 3, 'cl-raised') : P.plate(14, 48, 1152, 534, BRONZE, 'satin', 3, 'cl-raised') + P.plate(42, 590, 1096, 126, '#100a07', 'satin', 8, 'cl-inset')) });
 })(typeof window !== 'undefined' ? window : globalThis);

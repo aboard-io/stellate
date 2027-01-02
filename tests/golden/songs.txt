@@ -21,6 +21,7 @@ glass-house.json	301688dd9f881383
 hymn.json	bde176cb0914bbd4
 init.json	25b412286cb3b383
 karaoke-mall.json	7a600bb9ddcc1d22
+last-ride.json	33cb892ddcaf753b
 light-wheel.json	6beeaa59cc7e21cb
 low-water.json	7e1b233d0efbe1e5
 matrix-motor.json	5555cd13a7111204

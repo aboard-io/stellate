@@ -1,0 +1,12 @@
+# FEVER PARLEY
+# Run from an empty machine: node tools/spl.js ui/spl/racks/fever-parley.spl
+# @icon T_OSC
+# @title Fever Parley
+# @about A drawn wave that talks: vowels, moved in time with the song.
+use "classics"
+
+track.select track=1
+fever(rack("FEVER PARLEY"), {play: 2, glide: 0.35, kind1: 2, wave1: 0.1, vol1: 0.9, kind2: 2, wave2: 0.5, semi2: -12, fine2: 0.04, vol2: 0.45, cutoff1: 5200, peak1: 0.1, opens1: 0.2, drive: 0.35, shape: 1, attack1: 0.008, decay1: 1, sustain1: 0.9, release1: 0.12, lfo1_rate: 1, lfo1_beat: 1, lfo1_shape: 5, lfo2_rate: 5.5, chorus: 0.2, delay: 0.25, delay_time: 2, delay_back: 0.35, room: 0.15, heat: 0.3, hot_reach: 0.6, apart: 0}, ["vowels", "talk"], [["lfo1", "wave1", 0.5], ["env3", "wave1", 0.35], ["lfo2", "pitch", 0.07], ["lfo1", "wave2", 0.4], ["step", "wave1", 0.1], ["wheel", "fm", 0.6]], [])
+patch.value key="gain" value=-8.50
+pattern.length value=32
+note.add notes=acid(50, "0 - - 3/ 5 - . 0! 0 - 7/ - 5 - 3 . 0 - - 10/ 12! - . 7 5/ - 3 - 0 - . -")

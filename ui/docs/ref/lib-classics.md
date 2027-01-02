@@ -17,6 +17,7 @@ Table: Functions of classics
 
 | Function | What it does |
 | --- | --- |
+| [`stood`](#stood) | Puts one of the instruments in a rack without playing it yet. |
 | [`classic`](#classic) | Makes one of the instruments alone in a rack. |
 | [`keys_play`](#keys-play) | Sets how the keys of the selected track play. |
 | [`silverfish`](#silverfish) | Makes SILVERFISH, a bass machine of one oscillator and one filter. |
@@ -29,6 +30,10 @@ Table: Functions of classics
 | [`vespers`](#vespers) | Runs every key from one clock with ten shutters. |
 | [`fieldcase`](#fieldcase) | Makes FIELD CASE, a synthesizer in two cases that is wired as it stands and can be wired again with cords. |
 | [`wave_cube`](#wave-cube) | Makes WAVE CUBE, an instrument that plays one point in a set of waves. |
+| [`fever_waves`](#fever-waves) | Lists the names of FEVER's sixteen drawn waves. |
+| [`fever_movers`](#fever-movers) | Lists what can move something in FEVER. |
+| [`fever_moved`](#fever-moved) | Lists what can be moved in FEVER. |
+| [`fever`](#fever) | Makes FEVER, a digital synthesizer of twelve voices with a temperature for all of it. |
 | [`orrery_movers`](#orrery-movers) | Gives the names of what can move a setting in ORRERY, such as an LFO, an envelope or the wheel. |
 | [`orrery_moved`](#orrery-moved) | Gives the names of the settings that can be moved in ORRERY, such as the cutoff. |
 | [`orrery`](#orrery) | Makes ORRERY, a synthesizer of twelve voices whose settings can move one another. |
@@ -38,6 +43,41 @@ Table: Functions of classics
 | [`machine_builder`](#machine-builder) | Makes the whole Machine Builder in a rack. |
 | [`sextant`](#sextant) | Adds six operators per key, each able to bend another. |
 | [`eighty_five`](#eighty-five) | Makes the whole STELLATE 85 in a rack. |
+
+## stood
+
+```text
+stood(r, kind, title, at, rides)
+```
+
+Puts one of the instruments in a rack without playing it yet. A case of several instruments adds each of them, then puts the rack on the track once.
+
+Table: Parameters of stood
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `kind` | string | The model: "silverfish", "walnut", "quintet" or "fieldcase". |
+| `title` | string | The name on the faceplate. |
+| `at` | map | The settings to start from, by name, such as `{cutoff: 400}`. |
+| `rides` | list of strings | Up to 12 settings that lanes, LFOs and MIDI knobs can move, in order. |
+
+Returns: (map) `r`, the rack, and `m`, the module.
+
+```spl alone
+use "classics"
+track.select track=2
+let r = rack("PLAIN")
+let c = stood(r, "silverfish", "SILVERFISH", {cutoff: 700}, ["cutoff"])
+play(r, 1500)
+say c.m.name
+```
+
+```result
+SILVERFISH
+```
+
+See also: [`classic`](lib-classics.md#classic), [`play`](lib-racks.md#play).
 
 ## classic
 
@@ -620,6 +660,105 @@ song.tracks[2].patterns[0].notes length: was 0, now 3
 ```
 
 See also: [`quintet`](lib-classics.md#quintet), [`cube.wander`](cmd-table.md#cube-wander).
+
+## fever_waves
+
+```text
+fever_waves()
+```
+
+Lists the names of FEVER's sixteen drawn waves.
+
+Returns: (list) The names, in the engine's order.
+
+```spl alone
+use "classics"
+say fever_waves()
+```
+
+```result
+["organ", "vowels", "glass", "bell", "comb", "hollow", "sweep", "teeth", "bits", "pinch", "metal", "talk", "octaves", "rust", "reed", "choir"]
+```
+
+See also: [`fever`](lib-classics.md#fever).
+
+## fever_movers
+
+```text
+fever_movers()
+```
+
+Lists what can move something in FEVER.
+
+Returns: (list) The names, in the engine's order.
+
+```spl alone
+use "classics"
+say fever_movers()
+```
+
+```result
+["", "env1", "env2", "env3", "lfo1", "lfo2", "lfo3", "key", "touch", "press", "wheel", "dice", "step"]
+```
+
+See also: [`fever`](lib-classics.md#fever).
+
+## fever_moved
+
+```text
+fever_moved()
+```
+
+Lists what can be moved in FEVER.
+
+Returns: (list) The names, in the engine's order.
+
+```spl alone
+use "classics"
+say fever_moved()
+```
+
+```result
+["", "pitch", "pitch2", "wave1", "wave2", "width", "mix", "fm", "ring", "noise", "cutoff1", "cutoff2", "peak", "drive", "loudness", "place", "speed"]
+```
+
+See also: [`fever`](lib-classics.md#fever).
+
+## fever
+
+```text
+fever(r, at, waves, routes, steps)
+```
+
+Makes FEVER, a digital synthesizer of twelve voices with a temperature for all of it.
+
+Table: Parameters of fever
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `at` | map | The settings to start from, by name, such as `{cutoff: 400}`. |
+| `waves` | list | The drawn waves of the two oscillators, by name, such as `["vowels", "glass"]`. |
+| `routes` | list | What moves what, up to 16 of them. Each is a mover, a setting and an amount, such as `["lfo1", "cutoff1", 0.3]`. |
+| `steps` | list | The steps of the arpeggio, up to 16. Each is how long and how hard, both from 0 to 1. |
+
+Returns: (map) `r`, the rack, and `m`, the module.
+
+```spl alone
+use "classics"
+track.select track=2
+fever(rack("FEVER"), {heat: 0.3}, [], [["lfo1", "cutoff1", 0.3]], [])
+```
+
+```result
+song.tracks[2].patch.name: was "INIT", now "FEVER"
+song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.keep: was 0, now 1
+song.tracks[2].patch.priority: was 0, now 1
+and 13 more changes
+```
+
+See also: [`fever_waves`](lib-classics.md#fever-waves), [`fever_movers`](lib-classics.md#fever-movers), [`fever_moved`](lib-classics.md#fever-moved).
 
 ## orrery_movers
 

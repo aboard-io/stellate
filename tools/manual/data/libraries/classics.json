@@ -7,6 +7,21 @@
   "modulation"
  ],
  "functions": {
+  "stood": {
+   "about": "Puts one of the instruments in a rack without playing it yet. A case of several instruments adds each of them, then puts the rack on the track once.",
+   "params": {
+    "kind": "(string) The model: \"silverfish\", \"walnut\", \"quintet\" or \"fieldcase\"",
+    "title": "(string) The name on the faceplate",
+    "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`",
+    "rides": "(list of strings) Up to 12 settings that lanes, LFOs and MIDI knobs can move, in order"
+   },
+   "example": "use \"classics\"\ntrack.select track=2\nlet r = rack(\"PLAIN\")\nlet c = stood(r, \"silverfish\", \"SILVERFISH\", {cutoff: 700}, [\"cutoff\"])\nplay(r, 1500)\nsay c.m.name",
+   "returns": "(map) `r`, the rack, and `m`, the module",
+   "see": [
+    "classics:classic",
+    "racks:play"
+   ]
+  },
   "classic": {
    "about": "Makes one of the instruments alone in a rack. The four functions here with its name are made with it.",
    "params": {
@@ -146,6 +161,46 @@
     "note.add"
    ],
    "notes": "A plain note lasts 58% of its step. A note that is slid from lasts until the next one"
+  },
+  "fever": {
+   "about": "Makes FEVER, a digital synthesizer of twelve voices with a temperature for all of it.",
+   "params": {
+    "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`",
+    "waves": "(list) The drawn waves of the two oscillators, by name, such as `[\"vowels\", \"glass\"]`",
+    "routes": "(list) What moves what, up to 16 of them. Each is a mover, a setting and an amount, such as `[\"lfo1\", \"cutoff1\", 0.3]`",
+    "steps": "(list) The steps of the arpeggio, up to 16. Each is how long and how hard, both from 0 to 1"
+   },
+   "example": "use \"classics\"\ntrack.select track=2\nfever(rack(\"FEVER\"), {heat: 0.3}, [], [[\"lfo1\", \"cutoff1\", 0.3]], [])",
+   "returns": "(map) `r`, the rack, and `m`, the module",
+   "see": [
+    "classics:fever_waves",
+    "classics:fever_movers",
+    "classics:fever_moved"
+   ]
+  },
+  "fever_waves": {
+   "about": "Lists the names of FEVER's sixteen drawn waves.",
+   "example": "use \"classics\"\nsay fever_waves()",
+   "returns": "(list) The names, in the engine's order",
+   "see": [
+    "classics:fever"
+   ]
+  },
+  "fever_movers": {
+   "about": "Lists what can move something in FEVER.",
+   "example": "use \"classics\"\nsay fever_movers()",
+   "returns": "(list) The names, in the engine's order",
+   "see": [
+    "classics:fever"
+   ]
+  },
+  "fever_moved": {
+   "about": "Lists what can be moved in FEVER.",
+   "example": "use \"classics\"\nsay fever_moved()",
+   "returns": "(list) The names, in the engine's order",
+   "see": [
+    "classics:fever"
+   ]
   },
   "orrery_movers": {
    "about": "Gives the names of what can move a setting in ORRERY, such as an LFO, an envelope or the wheel.",

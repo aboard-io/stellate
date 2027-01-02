@@ -6,7 +6,7 @@
 use "monos"
 
 track.select track=1
-triphammer(rack("TRIPHAMMER NAILS"), {vol1: 0, vol2: 0, noise: 0.95, high: 1, cutoff: 5500, resonance: 0.5, filter_env: 0.2, filter_decay: 0.03, decay: 0.05, clock: 3, force1: 0.9, force2: 0.3, force3: 0.6, force4: 0.3, force5: 0.8, force6: 0.3, force7: 0.6, force8: 0.5})
-patch.value key="gain" value=8.40
-pattern.length value=16
-note.add notes=acid(60, "0 - - - - - - - - - - - - - - -")
+triphammer(rack("TRIPHAMMER NAILS"), {freq1: 12, freq2: 24, vol1: 0.3, vol2: 0.12, noise: 0.08, env1: 0.1, env2: 0.1, pitch_decay: 0.015, cutoff: 1400, resonance: 0.2, filter_env: 0.3, filter_decay: 0.03, decay: 0.06, force1: 1, force2: 0.3, force3: 0.6, force4: 0.35, force5: 0.8, force6: 0.25, force7: 0.55, force8: 0.4, pitch1: 0, pitch2: 7, pitch3: 7, pitch4: 3, pitch5: 0, pitch6: 5, pitch7: 7, pitch8: 10, anvil: 0.55, size: 0, metal: 0.06, ring: 0.22, bounce: 0.35, forces: 6})
+patch.value key="gain" value=11.70
+pattern.length value=64
+note.add notes=[{s: 0, n: 60, l: 15, v: 104}, {s: 16, n: 56, l: 15, v: 92}, {s: 32, n: 63, l: 15, v: 108}, {s: 48, n: 58, l: 15, v: 96}]

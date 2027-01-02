@@ -89,7 +89,7 @@
    ],
    "evidence": [
     "tools/make_gm_card.py:1",
-    "ui/CREDITS.txt:41"
+    "ui/CREDITS.txt:48"
    ],
    "verdict": "clean"
   },
@@ -126,7 +126,7 @@
    ],
    "evidence": [
     "tools/make_archive_card.py:1",
-    "ui/CREDITS.txt:425"
+    "ui/CREDITS.txt:432"
    ],
    "verdict": "clean"
   },
@@ -148,8 +148,27 @@
    ],
    "evidence": [
     "ui/CREDITS.txt:22",
-    "ui/CREDITS.txt:82",
-    "ui/CREDITS.txt:103"
+    "ui/CREDITS.txt:89",
+    "ui/CREDITS.txt:110"
+   ],
+   "verdict": "clean"
+  },
+  {
+   "id": "crates-fluid",
+   "group": "ROM",
+   "name": "Sampler crates STREET, SUNDAY, TWICE and BENT",
+   "learned": "64 one-shots and phrases played by FluidSynth, layered, cut and recorded at 26.04 kHz in 12 bits. PCM, no weights.",
+   "tool": "tools/make_crates.mjs",
+   "output": [
+    "ui/samples.json",
+    "ui/samples.wav"
+   ],
+   "sources": [
+    "fluid"
+   ],
+   "evidence": [
+    "tools/make_crates.mjs:3",
+    "ui/CREDITS.txt:36"
    ],
    "verdict": "clean"
   },
@@ -172,8 +191,8 @@
    ],
    "evidence": [
     "tools/make_tables.py:8",
-    "ui/CREDITS.txt:110",
-    "ui/CREDITS.txt:243"
+    "ui/CREDITS.txt:117",
+    "ui/CREDITS.txt:250"
    ],
    "verdict": "clean"
   },
@@ -3052,7 +3071,7 @@
    ],
    "evidence": [
     "tools/pluck/fitted/tabla_ge.json:1",
-    "ui/CREDITS.txt:610"
+    "ui/CREDITS.txt:617"
    ],
    "verdict": "clean"
   },
@@ -3071,7 +3090,7 @@
    ],
    "evidence": [
     "tools/pluck/fitted/tabla_ke.json:1",
-    "ui/CREDITS.txt:610"
+    "ui/CREDITS.txt:617"
    ],
    "verdict": "clean"
   },
@@ -3090,7 +3109,7 @@
    ],
    "evidence": [
     "tools/pluck/fitted/tabla_na.json:1",
-    "ui/CREDITS.txt:610"
+    "ui/CREDITS.txt:617"
    ],
    "verdict": "clean"
   },
@@ -3109,7 +3128,7 @@
    ],
    "evidence": [
     "tools/pluck/fitted/tabla_re.json:1",
-    "ui/CREDITS.txt:610"
+    "ui/CREDITS.txt:617"
    ],
    "verdict": "clean"
   },
@@ -3128,7 +3147,7 @@
    ],
    "evidence": [
     "tools/pluck/fitted/tabla_ta.json:1",
-    "ui/CREDITS.txt:610"
+    "ui/CREDITS.txt:617"
    ],
    "verdict": "clean"
   },
@@ -3147,7 +3166,7 @@
    ],
    "evidence": [
     "tools/pluck/fitted/tabla_te.json:1",
-    "ui/CREDITS.txt:610"
+    "ui/CREDITS.txt:617"
    ],
    "verdict": "clean"
   },
@@ -3166,7 +3185,7 @@
    ],
    "evidence": [
     "tools/pluck/fitted/tabla_tin.json:1",
-    "ui/CREDITS.txt:610"
+    "ui/CREDITS.txt:617"
    ],
    "verdict": "clean"
   },
@@ -3185,7 +3204,7 @@
    ],
    "evidence": [
     "tools/pluck/fitted/tabla_tun.json:1",
-    "ui/CREDITS.txt:610"
+    "ui/CREDITS.txt:617"
    ],
    "verdict": "clean"
   },

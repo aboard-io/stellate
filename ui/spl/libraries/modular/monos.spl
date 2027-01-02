@@ -1,4 +1,4 @@
-# THE MONOSYNTHS: six whole instruments, each one module (docs/CLONES.md). A library: functions only (use "monos").
+# THE MONOSYNTHS: seven whole instruments, each one module (docs/CLONES.md). A library: functions only (use "monos").
 # AT is what its knobs are set to ({cutoff: 400}); the names are its unit's own. Each glides by a knob of its own, plays one note at a
 # time, and keeps one circuit from first note to last
 use "racks"
@@ -39,10 +39,73 @@ end
 
 # two trees and four roots: a held key is what they stand on
 def taproot(r, at)
-  return mono(r, "taproot", "TAPROOT", at, ["cutoff", "resonance", "env", "loud_decay", "root1", "root2", "root3", "root4", "freq2", "vol1", "vol2", "bend"], 3000, {})
+  let c = mono(r, "taproot", "TAPROOT", at, ["cutoff", "resonance", "env", "loud_decay", "root1", "root2", "rain", "spread", "freq2", "drop", "vol1", "bend"], 3000, {})
+  design.wire from=f"{c.m.p}.o_out_r" out=0 to="out" in=1
+  return c
 end
 
 # a wheel of eight cams: a held key is what turns it
 def triphammer(r, at)
-  return mono(r, "triphammer", "TRIPHAMMER", at, ["cutoff", "resonance", "filter_env", "decay", "freq1", "freq2", "fm", "noise", "env1", "env2", "pitch_decay", "bend"], 3000, {again: 1})
+  return mono(r, "triphammer", "TRIPHAMMER", at, ["cutoff", "resonance", "filter_env", "decay", "freq2", "fm", "anvil", "bounce", "size", "metal", "pitch_decay", "bend"], 6000, {again: 1})
+end
+
+# one oscillator and a story of up to 32 steps: a held key has it told, a little wrong each time round
+def telltale(r, at)
+  return mono(r, "telltale", "TELLTALE", at, ["cutoff", "resonance", "env", "decay", "wave", "sub", "drive", "retell", "width", "gate", "swing", "bend"], 3000, {again: 1})
+end
+
+# what it tells, as its settings: a word a step, half tones over the key, as acid() has them. "." is a rest, "0!" a hard one, "0~" one that is
+# held into the next, "0:" one said twice and "0;" three times. MORE is the rest of its settings
+def story(text, more)
+  let at = more
+  let n = 0
+  for w in split(text, " ")
+    n = n + 1
+    let how = 1
+    let bare = w
+    for q in [["!", 2], ["~", 3], [":", 4], [";", 5]]
+      if has(w, q[0])
+        how = q[1]
+        bare = join(split(w, q[0]), "")
+      end
+    end
+    if w == "."
+      at[f"how{n}"] = 0
+    else
+      at[f"how{n}"] = how
+      at[f"pitch{n}"] = num(bare)
+    end
+  end
+  at["steps"] = n - 1
+  return at
+end
+
+# a cord between two of them: ONE of them by the name of its output, the OTHER by that of its input
+def patch(one, out, other, into)
+  design.wire from=f"{one.m.p}.o_{out}" out=0 to=f"{other.m.p}.i_{into}" in=0 add=1
+end
+
+# what one of them is heard by, in the middle
+def heard(c, out)
+  design.wire from=f"{c.m.p}.o_{out}" out=0 to="out" in=0 add=1
+  design.wire from=f"{c.m.p}.o_{out}" out=0 to="out" in=1 add=1
+end
+
+# TRIVET: the three of them in one case, one key held for all. TOLD, GROWN and STRUCK are their settings. No cord is between them yet:
+# it gives {t, r, h}, TELLTALE, TAPROOT and TRIPHAMMER, for patch()
+def trivet(r, told, grown, struck)
+  let t = stood(r, "telltale", "TELLTALE", told, ["cutoff", "env", "retell", "volume", "bend"])
+  row(r)
+  let g = stood(r, "taproot", "TAPROOT", grown, ["cutoff", "rain", "root1", "volume"])
+  row(r)
+  let h = stood(r, "triphammer", "TRIPHAMMER", struck, ["decay", "anvil", "volume"])
+  heard(t, "out")
+  heard(h, "out")
+  design.wire from=f"{g.m.p}.o_out" out=0 to="out" in=0 add=1
+  design.wire from=f"{g.m.p}.o_out_r" out=0 to="out" in=1 add=1
+  design.case rows=6 width=104 depth=100 plus=5000 minus=5000 five=5000
+  play(r, 6000)
+  track.mode mode=1
+  keys_play({glide: 0, glideMode: 0, keep: 1, priority: 0, again: 1})
+  return {t: t, r: g, h: h}
 end

@@ -48,6 +48,11 @@ export function destinations(patch,kit) {
 
 // Select a real destination for each panel position. The engine's field
 // dictionary already filters model controls by the selected mechanism.
+/** what a knob is called after where the same word is on many panels, the big cabinet's and the three of one case @type {Record<string,string|undefined>} */
+const PANELS={qfilter1:'Filter 1',qfilter2:'Filter 2',timbreosc1:'Osc 1',timbreosc2:'Osc 2',pitchosc:'Pitch osc',processor:'Mix',phase:'Phase',
+  multipliers:'Fold',tenbands:'Bands',mixer:'Level',buckets:'Delay',compare:'Compare',smoothstepped:'Steps',slopefilter:'Slopes',threeshapers:'Shaper',
+  balance:'Ring',touch:'Touch',longenvelope:'Envelope',
+  telltale:'Telltale',taproot:'Taproot',triphammer:'Triphammer'};
 /** @param {string} family @param {BakeTrack} track @param {PlugMapping} map
  * @param {string[]} labels @param {BakeWindow['S88']} engine @param {BakePanel[]} rack @param {string} ref */
 export function specialize(family,track,map,labels,engine,rack,ref) {
@@ -216,6 +221,9 @@ export function specialize(family,track,map,labels,engine,rack,ref) {
       if(p.key.startsWith('spreadbeats2.')) label='Second rhythm '+name.toLowerCase();
       if(p.key.startsWith('handdown.')) label='Echo '+name.toLowerCase();
       if(p.key.startsWith('bloom.')) label='Second '+name.toLowerCase();
+      // (a knob is called after its panel, where many have the same word)
+      const panel=/^racks:(switchback|trivet)/.test(ref) && PANELS[p.key.split('.')[0]||''];
+      if(panel) label=panel+' '+name.toLowerCase();
       if(used.has(label)) throw Error(ref+' duplicate '+label+' '+p.key);
       if(track.inserts[0]?.type==='USER' && Reflect.get(track.inserts[0],'net') && op.type!=='NET') {
         const role=MAIN_CONTROL_SLOTS[taken.size]?.role;

@@ -11,7 +11,7 @@ const used = V => 1 + Math.round(V.raw('cams'));
 const lift = v => (v > 0 ? '+' : '') + Math.round(v);
 const NOTE = Array.from({ length: 49 }, (_, i) => lift(i - 24) + ' semitones');
 /** SEEN the glass, in whole columns of COLS dies by ROWS; a mark is at MID with its pitch not moved, SEMI for each semitone, and its handle UNDER it. LAMPS the line of the lamps, STEP the middle of the faders and TALL how far they go, PRINT the numbers */
-const desk = { SEEN: /** @type {[number, number, number, number]} */ ([13, 13, 784, 232]), COLS: 96, ROWS: 28, MID: 106, SEMI: 3.1, UNDER: 27, TAB: 44, LAMPS: 272, STEP: 328, TALL: 32, PRINT: 387 };
+const desk = { SEEN: /** @type {const} */ ([13, 13, 720, 232]), COLS: 96, ROWS: 28, MID: 106, SEMI: 3.1, UNDER: 27, TAB: 44, LAMPS: 272, STEP: 328, TALL: 32, PRINT: 387 };
 const phone = { SEEN: /** @type {[number, number, number, number]} */ ([10, 11, 360, 214]), COLS: 48, ROWS: 28, MID: 94, SEMI: 2.6, UNDER: 26, TAB: 38, LAMPS: 248, STEP: 306, TALL: 34, PRINT: 367 };
 /** @param {ClassicLayoutG} G */
 function scene(G) {
@@ -64,10 +64,11 @@ root.S88ClassicLay.define('triphammer', { name: 'TRIPHAMMER', face: 'geo', ink: 
     one: ['OSCILLATOR 1', [['freq1', 'TUNE'], ['vol1', 'LEVEL'], ['env1', 'PITCH ENV'], ['wave1', 'SQUARE', KEY]]],
     two: ['OSCILLATOR 2', [['freq2', 'TUNE'], ['vol2', 'LEVEL'], ['env2', 'PITCH ENV'], ['fm', 'FM'], ['wave2', 'SQUARE', KEY], ['lock', 'SYNC', KEY]]],
     both: ['PITCH ENV', [['pitch_decay', 'DECAY']]], noise: ['NOISE', [['noise', 'LEVEL']]],
-    turn: ['STEPS', [['run', 'RUN', { as: 'key', lit: '#a9c77a' }], ['clock', 'BEAT', { names: ['1/4', '1/8', '1/12', '1/16', '1/32'] }], ['cams', 'HOW MANY', { names: ['1', '2', '3', '4', '5', '6', '7', '8'] }], ['tune', 'TUNE']]],
+    anvil: ['ANVIL', [['anvil', 'LEVEL'], ['size', 'TUNE'], ['metal', 'METAL'], ['ring', 'RING'], ['bounce', 'BOUNCE']]],
+    turn: ['STEPS', [['run', 'RUN', { as: 'key', lit: '#a9c77a' }], ['clock', 'BEAT', { names: ['1/4', '1/8', '1/12', '1/16', '1/32'] }], ['cams', 'HOW MANY', { names: ['1', '2', '3', '4', '5', '6', '7', '8'] }], ['forces', 'FORCES', { names: ['1', '2', '3', '4', '5', '6', '7', '8'] }], ['tune', 'TUNE']]],
     wheel: ['', [['bend', 'PITCH', { as: 'wheel', back: true, name: 'pitch wheel' }]]],
   },
-  desk: { w: 1180, h: 724, draw: [20, 52, 810, 390], areas: [[850, 52, 310, 390, ['turn', 'ladder', 'blow', 'loud']], [20, 456, 1140, 122, ['wheel one two noise both']]], keys: { x: 51, y: 596, low: 24, high: 107, white: '#efe9dc', black: '#c2532a' } },
-  phone: { h: 380, order: ['turn', 'ladder', 'blow', 'loud', 'one', 'two', 'noise both wheel'] },
+  desk: { w: 1180, h: 724, draw: [20, 52, 746, 390], areas: [[784, 52, 376, 390, ['turn', 'ladder noise', 'blow both', 'loud']], [20, 456, 1140, 122, ['wheel one two anvil']]], keys: { x: 51, y: 596, low: 24, high: 107, white: '#efe9dc', black: '#c2532a' } },
+  phone: { h: 380, order: ['turn', 'ladder', 'blow', 'loud', 'one', 'two', 'anvil', 'noise both wheel'] },
   body: (P, _face, G) => P.plate(0, 0, G.w, G.h, IRON, 'hammered', 6, 'cl-body') + (G.phone ? '' : P.plate(20, 588, 1140, 126, DARK, 'satin', 8, 'cl-inset')) });
 })(typeof window !== 'undefined' ? window : globalThis);

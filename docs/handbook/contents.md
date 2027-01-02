@@ -104,6 +104,7 @@ Listen to the dry signal first. Add one module or one insert, match the output l
 - [Build a cabinet](../RACKS.md)
 - [Explore the classic instruments](../CLASSICS.md)
 - [Compare synth and drum circuits](../CLONES.md)
+- [See how the newest rack instruments were made](../RACK-MACHINES.md)
 - [Wire a modular instrument](../EURORACK.md)
 - [Read signals on a rack](../RACK-LAMPS.md)
 - [Use a rack as a sound source](../RACK-CUBE.md)

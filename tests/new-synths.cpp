@@ -63,7 +63,7 @@ double click(const Wave& x, double sr, double at) {
     for (int i = t - 60; i < t - 1; ++i) near = std::max(near, p[size_t(i)]); for (int i = t + 30; i < t + 130 && i < int(p.size()); ++i) near = std::max(near, p[size_t(i)]);
     const double loud = std::max(rms(x, sr, at - .06, at), rms(x, sr, at + .03, at + .13)); return here < loud * .00316 ? 0 : here / std::max(near, loud * .00316);
 }
-const char* const UNITS[] = { "snapper", "basement", "cricket", "tandem", "taproot", "triphammer", "chandelier", "promenade", "turnstile", "vespers", "bellwether", "roundelay", "brigade", "spindrift", "sextant" };
+const char* const UNITS[] = { "snapper", "basement", "cricket", "tandem", "taproot", "triphammer", "telltale", "chandelier", "promenade", "turnstile", "vespers", "bellwether", "roundelay", "brigade", "spindrift", "sextant", "fever" };
 struct Machine { const char* name; int first, last; }; const Machine MACHINES[] = { { "mayfly", DR_FLY_KICK, DR_FLY_CYMBAL }, { "sideboard", DR_SB_KICK, DR_SB_METAL }, { "jacquard", DR_JQ_KICK, DR_JQ_BELL }, { "glass", DR_LG_KICK, DR_LG_RIDE }, { "cascade", DR_CS_KICK, DR_CS_CYMBAL } };
 Wave hit(DrumState& s, int model, double sr, float tune = 1, float bend = 0) { DrumParams p; p.model = model; p.sr = sr; p.tune = tune; p.bend = bend; Wave x; while (!s.done && x.size() < size_t(6 * sr)) x.push_back(drumSample(s, p, 0)); return x; }
 

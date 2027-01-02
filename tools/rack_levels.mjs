@@ -20,7 +20,7 @@ const at = join(mkdtempSync(join(tmpdir(), 'classics-')), 'sounds.json'); writeF
 for (const row of execFileSync(process.env.S88LEVEL || root + 'build/engine/s88level', ['sounds', at], { encoding: 'utf8' }).trim().split('\n')) {
   const [id, trim, loud, peak] = row.split('\t'); console.log(id.padEnd(26), loud + ' LUFS', 'peak ' + peak, 'trim ' + trim);
   if (+loud < -60) { console.log('  (silent by itself: an effect)'); continue; }
-  if (!write) continue; const f = dir + id + '.spl', src = readFileSync(f, 'utf8').replace(line, ''); const put = src.replace(/\n( *)(pattern\.len|play\(.*)/, (m, pad, a) => { const g = pad + 'patch.value key="gain" value=' + trim; return a === 'pattern.length' ? '\n' + g + m : m + '\n' + g; }); // (inside a script's own function, as far in as it is)
+  if (!write) continue; const f = dir + id + '.spl', src = readFileSync(f, 'utf8').replace(line, ''); const put = src.replace(/\n( *)(pattern\.length|play\(.*)/, (m, pad, a) => { const g = pad + 'patch.value key="gain" value=' + trim; return a === 'pattern.length' ? '\n' + g + m : m + '\n' + g; }); // (inside a script's own function, as far in as it is)
   if (put === src) throw new Error(id + ': nowhere to put its trim'); writeFileSync(f, put);
 }
 process.exit(0);

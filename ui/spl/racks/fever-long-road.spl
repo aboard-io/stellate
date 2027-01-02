@@ -1,0 +1,12 @@
+# FEVER LONG ROAD
+# Run from an empty machine: node tools/spl.js ui/spl/racks/fever-long-road.spl
+# @icon T_OSC
+# @title Fever Long Road
+# @about An arpeggio over four octaves, each step with its own weight, and its echo between.
+use "classics"
+
+track.select track=1
+fever(rack("FEVER LONG ROAD"), {arp: 1, arp_rate: 4, arp_octaves: 3, arp_gate: 0.42, kind1: 0, wave1: 0.3, vol1: 0.7, kind2: 1, saws2: 5, wave2: 0.6, width2: 0.4, vol2: 0.45, cutoff1: 900, peak1: 0.35, opens1: 0.6, keys1: 0.6, drive: 0.2, attack1: 0.001, decay1: 0.3, sustain1: 0.3, release1: 0.16, decay2: 0.16, sustain2: 0.1, release2: 0.12, lfo2_rate: 0.07, delay: 0.42, delay_time: 4, delay_back: 0.5, room: 0.2, heat: 0.2, apart: 0.6}, [], [["step", "cutoff1", 0.28], ["lfo2", "cutoff1", 0.28], ["lfo2", "peak", 0.15], ["key", "place", 0.2]], [[0.5, 1], [0.35, 0.45], [0.35, 0.6], [0.6, 0.85], [0.35, 0.4], [0.5, 0.9], [0.3, 0.5], [0.8, 0.7]])
+patch.value key="gain" value=1.00
+pattern.length value=64
+note.add notes=chords(45, [[0, 16, [0, 7, 12]], [16, 16, [-4, 3, 8]], [32, 16, [-7, 5, 8]], [48, 8, [-5, 2, 11]], [56, 8, [-5, 7, 10]]])

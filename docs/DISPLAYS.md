@@ -2,7 +2,7 @@
 
 Choose a display that shows a property the player can hear. The table below lists the drawing primitives each display accepts and the signals it suits. The display API is `S88Display` in `ui/kit/display.js`, styled by `display.css`. Four additional kinds live in `display-boards.js`. `tools/blender/display.py` renders the housings, glass and panel surfaces.
 
-Examples in `docs/synths/displays/` cover CHANDELIER, SNAPPER, TAPROOT, MAYFLY, BASEMENT, CRICKET, TANDEM, TRIPHAMMER, TURNSTILE, PROMENADE, VESPERS, BELLWETHER, ROUNDELAY, BRIGADE, SPINDRIFT, SEXTANT, SIDEBOARD, JACQUARD, LOOKING GLASS and CASCADE, plus the FROGS, TIDE, PURL and PROOF sequencers.
+Examples in `docs/synths/displays/` cover CHANDELIER, SNAPPER, TAPROOT, MAYFLY, BASEMENT, CRICKET, TANDEM, TRIPHAMMER, TURNSTILE, PROMENADE, VESPERS, BELLWETHER, ROUNDELAY, BRIGADE, SPINDRIFT, SEXTANT, SIDEBOARD, JACQUARD, LOOKING GLASS, CASCADE, TELLTALE, FEVER and MILK CRATE, plus the FROGS, TIDE, PURL and PROOF sequencers.
 
 ## The seventeen kinds
 
@@ -73,6 +73,12 @@ lit.tick(key, moving, (pen, secs) => { pen.line([x, y, x, y], level); });  // ea
 - **TAPROOT, LEDs and bulbs.** Each oscillator is a source of rings, red for the first and green for the second, amber where they cross, and closer
   the higher it is, by its tuning and its row of steps, not by the key: the dies are too few to show that. A tone divided by N makes every Nth ring brighter, by its level. The small field shows which beats each divider lets through, and a bulb burns
   over the step that is heard.
+- **TELLTALE, flips.** The blue tabs are the tune as it is written, and the discs are what is heard: a stroke at each note's height, thicker for an
+  accent, whole as far as the next where it is tied, in parts where it is said again. The red line over them is how far this telling has come. Along the foot a disc turns
+  for every telling.
+- **FEVER, wires.** One wire a voice, from low sound at the left to high at the right. Where the voice has more sound the wire is hotter and stands further out: it is what the
+  engine measured, 24 bands a voice. The tabs are the two cutoffs, and a thread from each goes to where it is now. The coil is TEMPERATURE.
+- **MILK CRATE, plasma.** At the top the recording in hand, in dots where it is left out. Under it the ten seconds, each recording as long as it is, and dark where there is room.
 - **MAYFLY, phosphor grid.** A drum is rings, as wide as it is long and as close as it is high, and a front runs out when it is struck. Over them run the
   six square waves of the metal voice that is heard, a hat or the cymbal, each with its own period.
 - **BASEMENT, raster, white.** A line each for the noise, the saw, the pulse and the sub, over the same four turns, as high as its level: the sub turns twice in them, or
@@ -108,6 +114,7 @@ lit.tick(key, moving, (pen, secs) => { pen.line([x, y, x, y], level); });  // ea
 - **LOOKING GLASS, columns on a black floor.** The white ones are what the recording has, the blue-green ones its reflections past half the clock. Dim behind them is the loudest of all its drums there, so that a low drum is seen to be low. The sheet of glass stands at half the clock. Under the dashed line there is only the noise of the
   steps. It flares when the drum in hand is struck.
 - **CASCADE, hot wire.** From left to right is time and up is pitch: the upper bead is where a drum starts, the lower one where it comes to rest, and the length is DECAY. The coil round it is SNAP, wound closer as TONE goes up. The heat runs
+- **FEVER, hot wire.** Twelve wires, one to a voice, and nothing about time: from left to right is pitch, 20 Hz to 20 kHz. Where the voice has sound its wire is hotter and stands further out, by what the engine measured in 24 bands. TEMPERATURE warms them all at rest. The two blue tabs are the filters; the coil at the side is TEMPERATURE; the sixteen short wires at the foot are the steps of the arpeggio, as high as they are hard and as long as they last.
   down the wire as the drum does, and the wire cools behind it. The beads' two handles are those of the drum in hand.
 - **FROGS, a field of LEDs.** The ring round each fills from one call to its next, in amber, and is full when it is about to call. A call goes out over the field in green, as far and as bright as the others hear it.
   The faint lines are who hears whom. Red is where it has been quietened, and its edge draws in as they begin again.

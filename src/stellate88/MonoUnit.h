@@ -35,7 +35,20 @@ struct MonoUnit : Unit {
 // (OUT is worked out at the doubled rate too: an amplifier that bends a bright saw at the plain one folds it back)
 // a level that goes where it is told in some ten milliseconds, so that nothing clicks
 struct Slew { double v = 0, to = 0; void set(double x, bool now) { to = x; if (now) v = x; } double run(double k = .004) { return v += (to - v) * k; } };
+inline In jack(const char* name, const char* tip) { return { name, "", -10, 10, 0, Rate::Audio, Curve::Lin, tip }; }
 template <class U> std::unique_ptr<Unit> made(const Decl& D, const Json&, double sr, std::string*) { auto u = std::make_unique<U>(); u->decl = &D; u->sr = sr; u->reset(); return u; }
+// CLOCK and RESET, two jacks that hear an edge (docs/RACK-MACHINES.md). With a cord in CLOCK a step is a rise through a half, and the
+// song's beat is not looked at; with none, PER steps go to a beat. An edge is heard where it is, and acted on in the next control block
+struct ClockJacks {
+    double was[2] = { 0, 0 }; int due = 0; bool back = false; long long seen = -1; double since = 0, apart = 6000; // (apart: samples from one step to the next, as it last was)
+    void rest() { *this = ClockJacks(); }
+    void hear(double clock, double reset) { since += 1; if (clock > .5 && was[0] <= .5) { ++due; if (since > 8) apart = since; since = 0; } if (reset > .5 && was[1] <= .5) back = true; was[0] = clock; was[1] = reset; }
+    // how many steps have gone by since this was last asked. STEP of the song: the number it is at, with none in CLOCK
+    int steps(bool corded, long long step, double long_) { if (corded) { seen = -1; const int n = due; due = 0; return n; } due = 0; apart = long_; const int n = seen >= 0 && step != seen; seen = step; return n; }
+    bool reset() { const bool b = back; back = false; return b; }
+};
+// a pulse, five thousandths of a second long: what a jack gives for "now"
+struct Tick { int left = 0; void go(double sr) { left = std::max(1, int(.005 * sr)); } float run() { if (left <= 0) return 0; --left; return 1; } };
 // an input of the panel's
 inline In dial(const char* name, const char* unit, float lo, float hi, float def, const char* tip = "", Curve c = Curve::Lin) { return { name, unit, lo, hi, def, Rate::Control, c, tip }; }
 inline In span(const char* name, const char* unit, float lo, float hi, float def, const char* tip = "") { return dial(name, unit, lo, hi, def, tip, Curve::Log); }

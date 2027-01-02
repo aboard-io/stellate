@@ -669,6 +669,7 @@ Table: Parameters of SVF
 | `res` | 0 to 1 | 0.3 | Sets the resonance. |
 | `mode` | 0 to 4 | 0 | Sets the type: 0 low-pass, 1 band-pass, 2 high-pass, 3 notch, and 4 a move from low to high. |
 | `morph` | 0 to 1 | 0.5 | Sets the place between low-pass and high-pass in mode 4. |
+| `ring` | 0 to 1 | 0 | Lets the resonance go on until a knock on the filter rings like a bell, at 1. |
 
 See also: [`LADDER`](words-dsp.md#ladder), [`LOWPASS`](words-dsp.md#lowpass).
 
@@ -831,6 +832,45 @@ Table: Parameters of FUNC
 | `shape` | -1 to 1 | 0 | Bends the curve, from slow at first at -1 to quick at first at 1. |
 
 See also: [`GATE`](words-dsp.md#gate), [`LFO`](words-dsp.md#lfo), [`LPG`](words-dsp.md#lpg).
+
+## SLOPE
+
+Gives a voltage that rises and falls in two times of its own. While it runs, it does not hear its trigger, so it also divides a clock, and a signal at its input is followed at the same two speeds.
+
+Inputs: `in`, `trig`, `up`, `down`. Outputs: `out`, `end`.
+
+Table: Parameters of SLOPE
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| `rise` | 0.00001 to 60 | 0.05 | Sets the time to rise, in seconds. |
+| `fall` | 0.00001 to 60 | 0.3 | Sets the time to fall, in seconds. |
+
+See also: [`FUNC`](words-dsp.md#func), [`GATE`](words-dsp.md#gate).
+
+## RIDE
+
+Rolls a car around a closed track of eight posts by its weight alone. It is quick in the dips and slow over the tops, and its height, its speed and the post that it passes are signals.
+
+Inputs: `push`, `brake`, `start`. Outputs: `height`, `down`, `speed`, `at`.
+
+Table: Parameters of RIDE
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| `gravity` | 0 to 16 | 1 | Sets how hard the slopes pull the car. |
+| `drag` | 0 to 10 | 0.1 | Sets how soon the car loses its speed. |
+| `chain` | 0 to 50 | 1 | Sets the speed of the chain that pulls the car up the last stretch. |
+| `h1` | 0 to 1 | 1 | Sets the height of post 1. |
+| `h2` | 0 to 1 | 0.8571428571428571 | Sets the height of post 2. |
+| `h3` | 0 to 1 | 0.7142857142857143 | Sets the height of post 3. |
+| `h4` | 0 to 1 | 0.5714285714285714 | Sets the height of post 4. |
+| `h5` | 0 to 1 | 0.42857142857142855 | Sets the height of post 5. |
+| `h6` | 0 to 1 | 0.2857142857142857 | Sets the height of post 6. |
+| `h7` | 0 to 1 | 0.14285714285714285 | Sets the height of post 7. |
+| `h8` | 0 to 1 | 0 | Sets the height of post 8. |
+
+See also: [`SLOPE`](words-dsp.md#slope), [`STAGE`](words-dsp.md#stage).
 
 ## SH
 
@@ -1053,6 +1093,14 @@ Gives how hard the key was struck, from 0 to 1.
 Outputs: `v`.
 
 See also: [`GATE`](words-dsp.md#gate), [`GAIN`](words-dsp.md#gain).
+
+## NOTE
+
+Gives the pitch of the key that is held, in octaves above middle C.
+
+Outputs: `v`.
+
+See also: [`HERTZ`](words-dsp.md#hertz), [`KEY`](words-dsp.md#key).
 
 ## HERTZ
 

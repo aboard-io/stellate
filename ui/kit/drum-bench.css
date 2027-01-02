@@ -48,7 +48,10 @@
 .has-light .db-hole:hover:not(.is-on)::before { box-shadow: 0 0 0 9px rgba(255, 220, 170, 0.12); }
 .has-light .db-hole i.is-lit, .has-light .db-hole.is-on i.is-lit { background: none; box-shadow: none; }
 .db-book { position: absolute; z-index: 6; display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(10, 1fr); gap: 2px; padding: 6px; box-sizing: border-box; border-radius: 6px; background: #16181c; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6); }
+.db-key[data-db-act] { z-index: 3; }
+.db-heads { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .db-book[hidden] { display: none; }
+.db-book.is-many { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); grid-template-rows: none; grid-auto-rows: minmax(44px, auto); align-content: start; overflow: auto; }
 .db-page { min-width: 0; margin: 0; padding: 0 12px; border: 0; border-radius: 3px; background: #262a30; color: #f0eadb; font: 500 14px/1.1 var(--sans, sans-serif); text-align: left; cursor: pointer; }
 .db-page.is-on { background: var(--on, #ff8a3c); color: #16181c; }
 

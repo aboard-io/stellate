@@ -1,0 +1,12 @@
+# FEVER SLOW THAW
+# Run from an empty machine: node tools/spl.js ui/spl/racks/fever-slow-thaw.spl
+# @icon T_OSC
+# @title Fever Slow Thaw
+# @about A pad that warms as it is held, through two filters, one for each ear.
+use "classics"
+
+track.select track=1
+fever(rack("FEVER SLOW THAW"), {kind1: 1, saws1: 8, wave1: 0.7, width1: 0.4, vol1: 0.7, kind2: 2, wave2: 0.15, semi2: 0, vol2: 0.5, noise: 0.05, color: 0.7, route: 3, cutoff1: 480, cutoff2: 620, type2: 0, steep2: 1, peak1: 0.35, peak2: 0.35, opens1: 0.35, opens2: 0.42, keys1: 0.5, keys2: 0.5, drive: 0.12, attack1: 1.1, decay1: 2, sustain1: 0.85, release1: 2.4, attack2: 2.4, decay2: 3, sustain2: 0.7, release2: 2, lfo1_rate: 0.11, lfo2_rate: 0.073, lfo3_rate: 0.5, lfo3_shape: 5, phaser: 0.5, phaser_rate: 0.07, phaser_back: 0.55, chorus: 0.35, chorus_rate: 0.25, room: 0.5, room_size: 0.8, sweat: 0.9, hot_open: 0.5, hot_spread: 0.3, hot_short: 0, heat: 0, apart: 0.7}, ["", "choir"], [["lfo1", "cutoff1", 0.22], ["lfo2", "cutoff2", 0.22], ["lfo2", "wave2", 0.35], ["lfo3", "pitch", 0.03], ["dice", "cutoff1", 0.05]], [])
+patch.value key="gain" value=-0.90
+pattern.length value=64
+note.add notes=chords(48, [[0, 30, [0, 7, 16, 23, 26]], [32, 15, [-4, 8, 15, 19, 24]], [48, 15, [-7, 5, 12, 21, 28]]])

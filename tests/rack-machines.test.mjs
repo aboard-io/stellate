@@ -21,7 +21,7 @@ const mix = async (a, b) => { await add({ lib: 'euro-shapers', fn: 'stereomixer'
 const inside = (name, run, args) => { const l = [], was = window.S88Host.say, on = Doc.onRefused; window.S88Host.say = x => l.push(x); Doc.onRefused = x => l.push(x); const r = C.exec('rack.inside', { name, run, args }); window.S88Host.say = was; Doc.onRefused = on; if (r === false) A.rackError = A.rackError || JSON.stringify(l); return r; };
 
 test('a drum machine with a module beside it is the same to the sample, and one Undo takes the module out', async () => {
-  for (const id of ['boom', 'club', 'mayfly', 'sideboard', 'jacquard', 'glass', 'cascade']) {
+  for (const id of ['boom', 'club', 'mayfly', 'sideboard', 'jacquard', 'glass', 'cascade', 'crate']) {
     await start(id); const alone = await heard(), was = JSON.stringify(M.song), plain = clone(tr()); assert(rms(alone.l) > .003 && peak(alone.l) < 1.5);
     await add(OSC); assert.equal(T.holder(M.song, 1).whole, id); assert(same(alone, await heard())); const { patch: _a, ...now } = tr(), { patch: _b, ...then } = plain; assert.deepEqual(clone(now), then); assert.deepEqual(names(), [W.get(id).title.toUpperCase()]);
     await C.exec('edit.undo', {}); assert.equal(JSON.stringify(M.song), was);

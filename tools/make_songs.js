@@ -12,7 +12,7 @@ const CHECK = process.argv.includes('--check');
 // in the order the lists show them. (general-midi: an extra, not a demo. It needs 9 MB the page fetches when the card is put in)
 const KINDS = {
   demo: ['river', 'new-river', 'light-wheel'],
-  showcase: ['acid-jam', 'trance-gate', 'choir', 'hymn', 'spem-in-alium', 'euclid', 'fifty-hertz', 'channel-88', 'karaoke-mall', 'necklaces', 'fugue', 'acid-line', 'matrix-room', 'matrix-motor',
+  showcase: ['acid-jam', 'trance-gate', 'choir', 'hymn', 'spem-in-alium', 'euclid', 'fifty-hertz', 'channel-88', 'karaoke-mall', 'necklaces', 'fugue', 'acid-line', 'matrix-room', 'matrix-motor', 'last-ride',
     'six-in-a-room', 'quarterly-results', 'fugue-stellate', 'turnstile', 'first-light', 'night-shift', 'canon-at-the-well', 'glass-house', 'low-water', 'to-be-shown'],
   band: ['band-bossa', 'band-afrobeat', 'band-jazz', 'band-acid-house', 'chant-beat', 'band-river-road'],
   extra: ['general-midi'],
@@ -43,6 +43,7 @@ const ABOUT = {
   'acid-line': 'An acid track a part at a time: a line written by hand with slides and accents, its filter on a lane; a second line the ACID mangle writes from a seed; DEVELOP and HUMANIZE on the rest.',
   'matrix-room': 'Four matrix cabinets and nothing else, slow, in D minor: strings of two wandering pulses, a filter knocked like wood, a bell of two sines multiplied, a bass. Every sound is patched in its SPL.',
   'matrix-motor': 'A night road in A minor: a ten-step sequencer\'s line, chords cut up by the mix-sequencer, a brass tune, all from matrix cabinets, and a drum machine.',
+  'last-ride': 'A fairground after the lights, in A minor: a crate of recordings keeps the beat, three small semi-modulars have the bass, the chords under it and a tune that is never told twice alike, a hot poly is the carousel, and a car on a track rings a bell at every post.',
   'six-in-a-room': 'Two minutes in A minor on the six classics: two drum machines, an acid line that opens, a bass, a five-voice synthesizer\'s chords, and a semi-modular one twice, as a robot and with the tune.',
   'quarterly-results': 'A sales conference with a folding bass, a resynthesized choir and a launch for each rise.',
   'fugue-stellate': 'A fugue in D minor for harpsichord, violin, organ and cello: the subject written by hand, the rest by the machine from it (the answer, the countersubject, an episode, a stretto). Its film names each part as it comes in.',

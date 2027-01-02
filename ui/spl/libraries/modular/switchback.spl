@@ -1,0 +1,47 @@
+# SWITCHBACK: the whole cabinet by one word, unpatched. Cream enamel and large painted shapes, and a car on a track. What
+# moves things is at the top, what is heard below, and every panel is made to be patched into itself as much as into the
+# next. A panel with no cord costs nothing. A library (use "switchback"): the modules are in "switchback-control" and
+# "switchback-sound"; the word returns them by short names, patch(c.one.outa, c.gates.exp1).
+use "switchback-sound"
+
+# THE CABINET, four rows: the keys, the two sequencers and a divider; the slopes, the random and what compares them; the logic and the
+# oscillators with what bends them; the filters, the lines and the gates
+def switchback(r)
+  let c = {}
+  c.keys = keyboard(r, "KEYS")
+  c.touch = touch(r, "TOUCH")
+  c.ride = theride(r, "THE RIDE")
+  c.divide = divide(r, "DIVIDE")
+  row(r)
+  c.one = slopes(r, "TWO SLOPES 1")
+  c.two = slopes(r, "TWO SLOPES 2")
+  c.three = slopes(r, "TWO SLOPES 3")
+  c.smooth = smoothstepped(r, "SMOOTH STEPPED")
+  c.noise = noises(r, "NOISE")
+  c.long = longenvelope(r, "LONG ENVELOPE", 0.0001, 0.02, 0.4, 0.5, 0.8)
+  c.compare = compare(r, "COMPARE")
+  c.peak = peaktrough(r, "PEAK TROUGH")
+  row(r)
+  c.logic = logic(r, "LOGIC")
+  c.down = handdown(r, "HAND DOWN")
+  c.throw = switches(r, "SWITCHES")
+  c.near = nearest(r, "NEAREST NOTE")
+  c.proc = processor(r, "PROCESSOR")
+  c.osc1 = timbreosc(r, "TIMBRE OSC 1")
+  c.osc2 = timbreosc(r, "TIMBRE OSC 2")
+  c.pitch = pitchosc(r, "PITCH OSC")
+  c.shape = shapers(r, "THREE SHAPERS")
+  c.mult = multipliers(r, "MULTIPLIERS")
+  c.ring = balance(r, "BALANCE")
+  row(r)
+  c.q1 = qfilter(r, "Q FILTER 1")
+  c.q2 = qfilter(r, "Q FILTER 2")
+  c.edges = slopefilter(r, "SLOPE FILTER")
+  c.bands = tenbands(r, "TEN BANDS")
+  c.phase = phase(r, "PHASE")
+  c.late = buckets(r, "BUCKETS")
+  c.gates = fourgates(r, "FOUR GATES")
+  c.pan = pan(r, "PAN")
+  c.mix = mixing(r, "MIXER")
+  return c
+end

@@ -1,0 +1,52 @@
+# SWITCHBACK: the cabinet with one patch in it that uses a little of each thing it does. The bending oscillator is struck by a slope, the
+# ride goes round on its track once every few seconds, and where the car is bends the wave and opens the filter; a second slope, left cycling,
+# is the shake in the long notes. Hold a key and listen to it go over the top.
+# @icon studioWest
+# @title Switchback
+# @about A big cabinet of panels made to be patched into each other, with a car on a track for a sequencer.
+use "switchback"
+
+track.select track=1
+let r = rack("SWITCHBACK")
+style(r, "switchback")
+let c = switchback(r)
+
+# the voice: two bending oscillators a breath apart, a slope for each end of the note
+patch(c.osc1.out, c.mix.in1)
+patch(c.osc2.out, c.mix.in2)
+set("timbreosc2.osc", "hz", 1.003)
+set("timbreosc2.timbre", "v", 0.1)
+set("timbreosc1.timbre", "v", 0.15)
+patch(c.mix.out, c.q1.input)
+set("qfilter1.freq", "hz", 420)
+set("qfilter1.q", "v", 0.35)
+patch(c.q1.low, c.gates.in1)
+timed("twoslopes1.a", 0.012, 0.7)
+patch(c.keys.gate, c.one.ina)
+patch(c.one.outa, c.gates.exp1)
+# the ride bends the wave and opens the filter
+track("theride", [1, 0.1, 0.75, 0.2, 0.6, 0, 0.45, 0.15])
+set("theride.car", "gravity", 0.6)
+set("theride.car", "drag", 0.04)
+set("theride.car", "chain", 1.6)
+patch(c.keys.strike, c.ride.start)
+set("processor.by1", "amt", 0.55)
+patch(c.ride.height, c.proc.in1)
+patch(c.proc.out, c.osc1.timbre)
+patch(c.ride.speed, c.osc2.timbre)
+set("processor.by2", "amt", 0)
+# a slope round and round: the shake, and it is faster when the car is high
+timed("twoslopes2.a", 0.09, 0.09)
+patch(c.two.enda, c.two.triga)
+set("timbreosc1.fm", "amt", 0.012)
+patch(c.two.wavea, c.osc1.fm)
+# the filter follows the key, and the strike
+patch(c.keys.note, c.peak.in1)
+patch(c.ride.height, c.q1.freq)
+patch(c.gates.out1, c.phase.input)
+set("phase.sweep", "amt", 1.2)
+patch(c.phase.out, r.out)
+play(r, 900)
+patch.value key="gain" value=-14.00
+pattern.length value=64
+note.add notes=[{s: 0, n: 45, l: 7, v: 100}, {s: 8, n: 52, l: 5, v: 84}, {s: 14, n: 55, l: 2, v: 72}, {s: 16, n: 48, l: 13, v: 104}, {s: 32, n: 45, l: 7, v: 92}, {s: 40, n: 57, l: 3, v: 110}, {s: 44, n: 55, l: 4, v: 80}, {s: 48, n: 41, l: 15, v: 102}]

@@ -1,0 +1,59 @@
+# THREE BLIND MICE: a tune written once and played three times. TOUCH walks along a row, and at each step HAND DOWN gives the first voice the new note,
+# the second the one before and the third the one before that. They are in three places: a bending wave, a triangle with mirrors on it, and a
+# ringing filter. A canon, in three oscillators and one cord each.
+# @icon studioWest
+# @title Three Blind Mice
+# @about One line of sixteen notes handed down a row of three voices, each a step behind the last.
+use "switchback"
+
+track.select track=1
+let r = rack("THREE BLIND MICE")
+style(r, "switchback")
+let c = switchback(r)
+
+tune("touch", "a", [0, 7, 3, 10, 12, 7, 15, 10, 0, 5, 8, 12, 14, 7, 10, -2])
+tune("touch", "b", [0, 12, 0, 24, 0, 0, 12, 0, 0, 12, 0, 24, 0, 12, 0, 0])
+set("touch.rate", "hz", 5.2)
+patch(c.keys.strike, c.touch.reset)
+patch(c.touch.rowa, c.down.input)
+patch(c.touch.pulse, c.down.step)
+# the first
+patch(c.down.first, c.osc1.pitch)
+set("timbreosc1.timbre", "v", 0.12)
+patch(c.touch.rowb, c.osc1.timbre)
+patch(c.osc1.out, c.gates.in1)
+timed("twoslopes1.a", 0.002, 0.26)
+patch(c.touch.pulse, c.one.triga)
+patch(c.one.outa, c.gates.exp1)
+# the second, an octave up
+patch(c.down.second, c.pitch.pitch)
+set("pitchosc.osc", "hz", 2)
+patch(c.pitch.tri, c.mult.mirrorsin)
+set("multipliers.mirrorsby", "v", 0.12)
+patch(c.mult.mirrors, c.gates.in2)
+timed("twoslopes1.b", 0.001, 0.17)
+patch(c.touch.pulse, c.one.trigb)
+patch(c.one.outb, c.gates.exp2)
+# the third, an octave down and only on every second step
+patch(c.down.third, c.osc2.pitch)
+set("timbreosc2.osc", "hz", 0.5)
+set("timbreosc2.timbre", "v", 0.28)
+patch(c.osc2.out, c.gates.in3)
+patch(c.touch.pulse, c.divide.input)
+timed("twoslopes2.a", 0.004, 0.55)
+patch(c.divide.by2, c.two.triga)
+patch(c.two.outa, c.gates.exp3)
+timed("twoslopes2.b", 0.003, 0.6)
+patch(c.keys.gate, c.two.inb)
+patch(c.gates.all, c.ring.input)
+set("balance.balance", "v", 0)
+patch(c.ring.out, c.proc.a)
+set("processor.fade", "v", 0)
+patch(c.proc.faded, c.q1.input)
+set("qfilter1.freq", "hz", 3800)
+set("qfilter1.q", "v", 0.1)
+patch(c.q1.low, r.out)
+play(r, 700)
+patch.value key="gain" value=2.30
+pattern.length value=32
+note.add notes=[{s: 0, n: 48, l: 31, v: 84}]

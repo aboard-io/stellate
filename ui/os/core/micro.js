@@ -72,7 +72,7 @@
     ["KNOTE","W","-","-",1,1,1,0,2,2],
     ["DLOOP","B","B","W",12,0,1,3,511,2],
     ["BCOMB","B","B","W",18,0,1,3,767,2],
-    ["BSVF","B","B","W",20,0,1,3,3327,2],
+    ["BSVF","B","B","W",20,0,1,3,7423,2],
     ["BDIODE","B","B","W",64,0,1,7,255,2],
     ["BUP","B","B","W",12,0,1,12,4,2],
     ["BDOWN","B","B","W",12,0,1,13,4,2],
@@ -122,7 +122,9 @@
     ["BPHASER","B","B","W",60,0,1,14,1023,4],
     ["BRING","B","B","W",40,0,1,12,255,4],
     ["BCHASE","B","B","W",24,0,1,9,63,4],
-    ["BCLEAN","B","B","K",24,0,1,0,3,4]
+    ["BCLEAN","B","B","K",24,0,1,0,3,4],
+    ["BSLOPE","B","B","W",14,0,1,6,16383,4],
+    ["BRIDE","B","B","W",14,0,1,14,255,4]
   ]/*END*/;
   // the native blocks a program may call (NATIVE): the machine's own inserts, each at its price, in the engine's order
   // (USER and MULTIMODE left out; Model.cpp INSERT_NAMES and INS_COST, held to them by tests/s88micro.cpp). A name may end in ":m", the slot's mode.
@@ -192,6 +194,8 @@
       case 'BSTEP': case 'BLADDER': case 'BSVF': case 'BDIODE': case 'BPHASER': case 'BRING': rd.push(q & 15, (q >> 4) & 15); break;
       case 'BPOLES': rd.push(q & 15, (q >> 4) & 15, (q >> 8) & 15); break;
       case 'BCHASE': rd.push(q & 15); break;
+      case 'BSLOPE': rd.push(q & 15, (q >> 4) & 15, (q >> 8) & 15); break;
+      case 'BRIDE': rd.push(q & 15, (q >> 4) & 15); break;
       case 'BFOLD': case 'BSH': case 'BLPG': case 'BSEL': case 'BQGATE': rd.push(q & 15); break;
       case 'DLOOP': case 'BCOMB': rd.push((q >> 4) & 15); break;
     }
@@ -527,8 +531,8 @@
     LADDER: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'a'], ['res', 'a']], outs: [['out', 'a']], params: [['hz', 1000, 0.1, 20000], ['res', 0.5, 0, 1.2], ['drive', 1, 0.1, 16]],
       about: 'THE LADDER FILTER: FOUR POLES, 24 dB AN OCTAVE, THE FEEDBACK SOFTLY CLIPPED. AT RES 1 IT SINGS ON ITS OWN AT HZ. HZ AND RES TAKE SIGNALS: AN ENVELOPE SWEEPS IT' },
     // the second batch (49.5): the filter library's filters, each one instruction
-    SVF: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'a'], ['res', 'a']], outs: [['out', 'a']], params: [['hz', 1000, 0.1, 20000], ['res', 0.3, 0, 1], ['mode', 0, 0, 4], ['morph', 0.5, 0, 1]],
-      about: 'THE STATE-VARIABLE FILTER, 12 dB AN OCTAVE, ITS BAND SOFTLY CLIPPED. MODE 0 LOW-PASS, 1 BAND, 2 HIGH, 3 NOTCH, 4 LOW TO HIGH BY MORPH. HZ AND RES TAKE SIGNALS' },
+    SVF: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'a'], ['res', 'a']], outs: [['out', 'a']], params: [['hz', 1000, 0.1, 20000], ['res', 0.3, 0, 1], ['mode', 0, 0, 4], ['morph', 0.5, 0, 1], ['ring', 0, 0, 1]],
+      about: 'THE STATE-VARIABLE FILTER, 12 dB AN OCTAVE, ITS BAND SOFTLY CLIPPED. MODE 0 LOW-PASS, 1 BAND, 2 HIGH, 3 NOTCH, 4 LOW TO HIGH BY MORPH. HZ AND RES TAKE SIGNALS. RING 1: RES GOES ON UNTIL A KNOCK IS A BELL' },
     DIODE: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'a'], ['res', 'a']], outs: [['out', 'a']], params: [['hz', 1000, 0.1, 20000], ['res', 0.5, 0, 1], ['drive', 1, 0.1, 16], ['thin', 0, 0, 1]],
       about: 'THE DIODE LADDER: FOUR POLES SOLVED TOGETHER, RUBBERY AND SQUELCHY, THE INPUT DRIVEN INTO ITS DIODES. THIN TAKES THE BASS OUT OF ITS FEEDBACK. HZ AND RES TAKE SIGNALS' },
     POLES: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'a'], ['res', 'a'], ['morph', 'a']], outs: [['out', 'a']], params: [['hz', 1000, 0.1, 20000], ['res', 0.5, 0, 1.2], ['morph', 0, 0, 1], ['drive', 1, 0.1, 16], ['one', 0, 0, 7], ['two', 0, 0, 7]],
@@ -547,6 +551,11 @@
       about: 'THE LOW-PASS GATE: CTL (0 TO 1) OPENS A FILTER AND THE LEVEL TOGETHER, AT ONCE (ATTACK MS), AND LETS GO SLOWLY (FALL MS), QUICK FROM THE TOP AND LONG AT THE BOTTOM: A PLUCK FROM A PULSE. HZ: FULLY OPEN, RANGE OCTAVES DOWN WHEN SHUT. MODE 0 BOTH, 1 THE LEVEL ALONE, 2 THE FILTER ALONE' },
     FUNC: { group: 'SOURCE', ins: [['trig', 'a'], ['rise', 'c'], ['fall', 'c']], outs: [['out', 'a']], params: [['mode', 0, 0, 2], ['rise', 0.01, 0.0002, 60], ['fall', 0.3, 0.0002, 60], ['shape', 0, -1, 1]],
       about: 'A FUNCTION GENERATOR, 0 TO 1: IT RISES (SECONDS) AND FALLS. MODE 0: FIRED EACH TIME TRIG RISES OVER A HALF. MODE 1: IT CYCLES, AN LFO. MODE 2: HELD AT THE TOP WHILE TRIG IS HIGH, A GATE\'S ENVELOPE. SHAPE BENDS IT: -1 SLOW AT FIRST, 1 QUICK AT FIRST' },
+    SLOPE: { group: 'SOURCE', ins: [['in', 'a'], ['trig', 'a'], ['up', 'a'], ['down', 'a']], outs: [['out', 'a'], ['end', 'a']], params: [['rise', 0.05, 0.00001, 60], ['fall', 0.3, 0.00001, 60]],
+      about: 'A SLOPE. IT FOLLOWS IN, NO FASTER THAN 1 IN RISE SECONDS UP AND FALL SECONDS DOWN: A LAG. EACH TIME TRIG RISES OVER A HALF IT GOES TO 1 AND BACK, AND HEARS NO OTHER TRIG UNTIL IT IS BACK: AN ENVELOPE, AND A DIVIDER. END IS 1 WHILE IT RESTS WHERE IN IS: INTO ITS OWN TRIG, AN LFO OR AN OSCILLATOR IN TUNE. UP AND DOWN: OCTAVES FASTER' },
+    RIDE: { group: 'SOURCE', ins: [['push', 'a'], ['brake', 'a'], ['start', 'a']], outs: [['height', 'a'], ['down', 'a'], ['speed', 'c'], ['at', 'a']],
+      params: [['gravity', 1, 0, 16], ['drag', 0.1, 0, 10], ['chain', 1, 0, 50], ...STAGES.slice(0, 8).map(k => prm('h' + k, (8 - k) / 7, 0, 1))],
+      about: 'A CAR LET GO ON A TRACK OF EIGHT POSTS. GRAVITY DOES THE REST: FAST IN THE VALLEYS, SLOW OVER THE TOPS. A CHAIN PULLS IT FROM THE LAST POST BACK TO THE FIRST, POSTS A SECOND. TOO SLOW FOR A HILL, IT ROCKS IN THE VALLEY. PUSH DRIVES IT, BRAKE (0 TO 1) SLOWS IT, START PUTS IT ON THE FIRST POST. HEIGHT: HOW HIGH IT IS. DOWN: 1 WHILE IT GOES DOWNHILL, SO IT RISES AT EVERY TOP. SPEED: POSTS A SECOND OVER 10. AT: THE POST IT IS PAST, INTO ROW, GATES OR STAGE' },
     SH: { group: 'SHAPE', ins: [['in', 'a'], ['trig', 'a']], outs: [['out', 'a']], params: [], about: 'SAMPLE AND HOLD: THE SIGNAL AS IT WAS WHEN TRIG LAST ROSE OVER A HALF. NOISE IN: A NEW RANDOM VALUE EACH TIME' },
     SLEW: { group: 'SHAPE', ins: [['in', 'a'], ['up', 'c'], ['down', 'c']], outs: [['out', 'a']], params: [['up', 0.05, 0, 60], ['down', 0.05, 0, 60]], about: 'A SLEW: THE SIGNAL FOLLOWED NO FASTER THAN 1 IN UP SECONDS RISING, DOWN SECONDS FALLING. A GLIDE BETWEEN NOTES; A GATE MADE AN ENVELOPE. A KNOB IN STARTS WHERE THE KNOB IS' },
     STEPS: { group: 'SOURCE', ins: [['hz', 'c'], ['pulse', 'a'], ['reset', 'a'], ['count', 'c']], outs: [['at', 'a'], ['v', 'c']],
@@ -570,6 +579,7 @@
     // (a voice's Hz are harmonics of its note: K4 is its samples a cycle) a frequency in real Hz made the harmonic that
     // sounds at it, so an LFO, a clock or a fixed filter in a rack is the same at every pitch (real time at 48 kHz, as
     // FUNC's seconds are); in an effect, Hz as they are at 48 kHz
+    NOTE: { group: 'CONTROL', ins: [], outs: [['v', 'c']], params: [], about: 'THE KEY\'S PITCH, IN OCTAVES ABOVE MIDDLE C: INTO A SLOPE\'S UP AND DOWN, AN OSCILLATOR THE KEYBOARD PLAYS' },
     HERTZ: { group: 'CONTROL', ins: [['hz', 'c']], outs: [['v', 'c']], params: [['hz', 1, 0, 20000]], about: 'A FREQUENCY IN REAL HZ. IN A VOICE, THE HARMONIC THAT SOUNDS AT IT: INTO A VCO, AN LFO THE SAME AT EVERY PITCH' },
     // one of the machine's own inserts, run in its C++ (fx: which, NATIVES' place; mode: FILTER's; p1..p4 its settings as
     // its slot keeps them, 0..100 or a list's place), at its own price. Four at most in a design
@@ -1364,6 +1374,7 @@
         }
         if (T === 'NUMBER') { out(0, { c: paramK(n, 'v') }); continue; }
         if (T === 'GATE' || T === 'VELOCITY') { const k = kNew(); emit('KNOTE', k, 0, 0, T === 'GATE' ? 0 : 1); out(0, { c: k }); continue; }
+        if (T === 'NOTE') { const k = kNew(); emit('KMULI', k, 4, 0, 261.6255653 / 48000); emit('KFN', k, k, 0, 0); emit('KMULI', k, k, 0, -1); out(0, { c: k }); continue; } // (K4: a voice's samples a cycle)
         if (T === 'HERTZ') { // (its Hz times the samples a cycle over 48000: K4 is the rate, a voice's samples a cycle)
           const k = kNew();
           if (feeds.get(n.id + ':0')) { const hz = inputC(n, 0); emit('KMUL', k, hz.c, 4); emit('KMULI', k, k, 0, 1 / 48000); }
@@ -1655,7 +1666,7 @@
         else if (T === 'MIN' || T === 'MAX') { const y = inputA(n, 1); more.push(y); emit(T === 'MIN' ? 'BMIN' : 'BMAX', b, x.a, y.a); }
         else if (T === 'ROUND') emit('BROUND', b, x.a);
         else if (T === 'PICK') { const y = inputA(n, 1), on = inputA(n, 2); more.push(y, on); emit('BSEL', b, x.a, y.a, on.a); }
-        else if (T === 'SVF') { const hz = inputA(n, 1), rs = inputA(n, 2); more.push(hz, rs); emit('BSVF', b, x.a, kRun([0, 0, P(n, 'morph')]), hz.a + 16 * rs.a + 256 * Math.round(P(n, 'mode'))); }
+        else if (T === 'SVF') { const hz = inputA(n, 1), rs = inputA(n, 2); more.push(hz, rs); emit('BSVF', b, x.a, kRun([0, 0, P(n, 'morph')]), hz.a + 16 * rs.a + 256 * Math.round(P(n, 'mode')) + (P(n, 'ring') > 0.5 ? 4096 : 0)); }
         else if (T === 'DIODE') { const hz = inputA(n, 1), rs = inputA(n, 2); more.push(hz, rs); emit('BDIODE', b, x.a, kRun([0, 0, 0, 0, 0, P(n, 'thin'), P(n, 'drive')]), hz.a + 16 * rs.a); }
         else if (T === 'COMB') { // (a line of its own, long enough for 20 Hz)
           const line = lines.length;
@@ -1688,6 +1699,22 @@
           const sh = P(n, 'shape'), k0 = kRun([0, 0, 0, rf[0] ? 0 : 1 / (P(n, 'rise') * 48000), rf[1] ? 0 : 1 / (P(n, 'fall') * 48000), sh === 0 ? 0 : Math.pow(2, 4 * sh) - 1]);
           rf.forEach((c, i) => { if (c) { emit('KMULI', k0 + 3 + i, c.c, 0, 48000); emit('KMAX', k0 + 3 + i, k0 + 3 + i, least); emit('KDIV', k0 + 3 + i, one, k0 + 3 + i); } });
           emit('BFUNC', b, x.a, k0, Math.round(P(n, 'mode')));
+        } else if (T === 'SLOPE') {
+          const t = inputA(n, 1), o = [2, 3].map(i => (feeds.get(n.id + ':' + i) ? inputA(n, i) : null)), st = (/** @type {string} */ k) => 1 / (P(n, k) * 48000); more.push(t); for (const c of o) if (c) more.push(c);
+          emit('BSLOPE', b, x.a, kRun([0, 0, 0, 0, st('rise'), st('fall')]), t.a + 16 * (o[0] ? o[0].a : t.a) + 256 * (o[1] ? o[1].a : t.a) + (o[0] ? 4096 : 0) + (o[1] ? 8192 : 0));
+          if (rcount(n.id + ':1') > 0) { const e = bTake(); emit('BCMP', e, b, x.a, 2); out(1, { a: e }); } // (it rests where its input is, to the bit)
+        } else if (T === 'RIDE') {
+          const br = inputA(n, 1), go = inputA(n, 2), sec = 1 / 48000; more.push(br, go);
+          const k0 = kRun([0, Math.max(P(n, 'chain'), 2 * Math.sqrt(P(n, 'gravity'))) * sec, 1, 16 * P(n, 'gravity') * sec * sec, P(n, 'drag') * sec, P(n, 'chain') * sec, ...STAGES.slice(0, 8).map(k => P(n, 'h' + k))]), at = bTake();
+          emit('BRIDE', at, x.a, k0, br.a + 16 * go.a);
+          const wants = [0, 1, 2, 3].map(i => rcount(n.id + ':' + i) > 0), f = wants[0] || wants[1] ? bTake() : -1;
+          if (f >= 0) { // (from the post, how far to the next one's height: a straight line less the post's own, and then bent to the track's curve)
+            const lin = bTake(); emit('BPICK', lin, at, k0 + 6, 7 + 16); emit('BPICK', b, at, k0 + 6, 7); emit('BSUB', lin, lin, b);
+            if (wants[1]) { const dn = bTake(), v = kNew(), no = bTake(); emit('KMOV', v, k0 + 1); emit('BMULK', dn, lin, v); emit('BSET', no, 0, 0, 0); emit('BGT', dn, no, dn); give(no); out(1, { a: dn }); }
+            emit('BFLOOR', f, at); emit('BSUB', f, at, f); emit('BMUL', lin, lin, f); emit('BMUL', lin, lin, f); emit('BMULI', f, f, 0, -2); emit('BADDI', f, f, 0, 3); emit('BMUL', lin, lin, f); emit('BADD', b, b, lin); give(lin); give(f);
+          }
+          if (wants[2]) { const k = kNew(); emit('KMULI', k, k0 + 1, 0, 4800); out(2, { c: k }); }
+          if (wants[3]) out(3, { a: at }); else give(at);
         } else if (T === 'SH') { const t = inputA(n, 1); more.push(t); emit('BSH', b, x.a, kRun([0, 0]), t.a); }
         else if (T === 'SLEW') {
           const st = (/** @type {number} */ secs) => secs > 0 ? 1 / (secs * 48000) : 1e9, f0 = feeds.get(n.id + ':0'), v0 = f0 ? val.get(f0.node.id + ':' + f0.out) : null;
@@ -2400,6 +2427,50 @@
             K[bi] = h; K[bi + 1] = tp;
             break;
           }
+          case 'BSLOPE': { // (the engine's slopeStep, line for line)
+            const tr = buf(im & 15), uo = buf((im >> 4) & 15), fo = buf((im >> 8) & 15), hasUp = (im & 4096) !== 0, hasDn = (im & 8192) !== 0, ri = Number(K[bi + 4]), fi = Number(K[bi + 5]);
+            let y = Number(K[bi]), st = Number(K[bi + 1]), tp = Number(K[bi + 2]), left = Number(K[bi + 3]), up = ri, dn = fi, ou = 0, od = 0;
+            for (let i = 0; i < m; ++i) {
+              if (hasUp && Number(uo[i]) !== ou) { ou = Number(uo[i]); up = ri * pow2(ou); }
+              if (hasDn && Number(fo[i]) !== od) { od = Number(fo[i]); dn = fi * pow2(od); }
+              const x = Number(a[i]), t = Number(tr[i]), hit = t > 0.5 && !(tp > 0.5), was = y;
+              tp = t;
+              if (st === 0 && !hit) { const dv = x - y; y = dv > up ? y + up : dv < -dn ? y - dn : x; left = 0; }
+              else {
+                if (st === 0) { st = 1; y += up * (1 + left); left = 0; } else if (st === 1) y += up; else y -= dn;
+                if (st === 1 && !(y < 1)) {
+                  const over = Math.min(1, (y - 1) / up);
+                  y = 1 - over * dn; st = 2;
+                  if (!(y > x)) { if (!(x < 1)) y = 1; else { left = (x - y) / dn; y = x; } st = 0; }
+                } else if (st === 2 && !(y > x)) { if (was >= x) { left = (x - y) / dn; y = x; } else y = was; st = 0; }
+              }
+              d[i] = y;
+            }
+            K[bi] = y; K[bi + 1] = st; K[bi + 2] = tp; K[bi + 3] = left;
+            break;
+          }
+          case 'BRIDE': { // (the engine's rideStep)
+            const br = buf(im & 15), go = buf((im >> 4) & 15), h = [0, 1, 2, 3, 4, 5, 6, 7].map(j => Number(K[bi + 6 + j])), grav = Number(K[bi + 3]), drag = Number(K[bi + 4]), chain = Number(K[bi + 5]);
+            let at = Number(K[bi]), v = Number(K[bi + 1]), last = Number(K[bi + 2]);
+            for (let i = 0; i < m; ++i) {
+              const g = Number(go[i]), k = Number(br[i]);
+              if (g > 0.5 && !(last > 0.5)) { const off = 0.5 * Math.sqrt(grav > 0 ? grav : 0); at = 0; v = chain > off ? chain : off; } // (shoved off: a post is flat on top)
+              last = g;
+              let s = Math.trunc(at); if (s < 0 || s > 7) { s = 0; at = 0; }
+              const f = at - s, slope = (Number(h[s + 1 < 8 ? s + 1 : 0]) - Number(h[s])) * 6 * f * (1 - f), b = !(k > 0) ? 0 : k > 1 ? 1 : k;
+              v += grav * (Number(a[i]) - slope);
+              v -= v * (drag + b * b * 0.01);
+              if (s === 7 && v < chain) v = chain;
+              v = !(v > -0.25) ? -0.25 : v > 0.25 ? 0.25 : v;
+              d[i] = at;
+              at += v;
+              if (at >= 8) at -= 8;
+              if (at < 0) at += 8;
+              if (!(at >= 0 && at < 8)) at = 0;
+            }
+            K[bi] = at; K[bi + 1] = v; K[bi + 2] = last;
+            break;
+          }
           case 'BSTEP': {
             const pu = buf(im & 15), rs = buf((im >> 4) & 15), n = ((im >> 8) & 15) + 1, once = (im & 4096) !== 0, play = Number(K[bi + 6]) | 0, timing = Number(K[bi + 7]);
             let ph = Number(K[bi]), lp = Number(K[bi + 2]), lr = Number(K[bi + 3]), at = Number(K[bi + 4]), pace = Number(K[bi + 5]), st = cl(Number(K[bi + 1]) | 0, 0, n - 1), first = 0;
@@ -2531,7 +2602,7 @@
             break;
           }
           case 'BSVF': {
-            const hz = buf(im & 15), rs = buf((im >> 4) & 15), mode = (im >> 8) & 7, cleanS = (im >> 11) & 1;
+            const hz = buf(im & 15), rs = buf((im >> 4) & 15), mode = (im >> 8) & 7, cleanS = (im >> 11) & 1, ring = (im >> 12) & 1;
             let s0 = Number(K[bi]), s1 = Number(K[bi + 1]);
             const sh = unit(Number(K[bi + 2])), mg = 1 / (sh > 0.5 ? sh : 1 - sh), w = RPI / sr, top = 0.45 * sr, low = 0.0001 * sr;
             for (let i = 0; i < m; ++i) {
@@ -2539,11 +2610,12 @@
               if (!(f === cc[0] && r === cc[1] && sr === cc[2])) {
                 cc[0] = f; cc[1] = r; cc[2] = sr;
                 f = !(f >= low) ? low : f > top ? top : f;
-                const g = tanP(f * w), kk = 2 - 1.9 * unit(r), a1 = 1 / (1 + g * (g + kk));
+                const g = tanP(f * w), kk = ring ? 0.002 + 1.998 * ((1 - unit(r)) * (1 - unit(r))) : 2 - 1.9 * unit(r), a1 = 1 / (1 + g * (g + kk));
                 cc[3] = a1; cc[4] = g * a1; cc[5] = g * cc[4]; cc[6] = kk;
               }
               const x = Number(a[i]), v3 = x - s1, v1 = Number(cc[3]) * s0 + Number(cc[4]) * v3, v2 = s1 + Number(cc[4]) * s0 + Number(cc[5]) * v3;
-              s0 = cleanS ? 2 * v1 - s0 : 2.5 * csatD((2 * v1 - s0) * 0.4); // (clean: the band state not clipped)
+              const y = 2 * v1 - s0, far = Math.abs(y) - 1;
+              s0 = cleanS ? y : ring ? far > 0 ? (y < 0 ? -1 : 1) * (1 + 1.5 * csatD(far / 1.5)) : y : 2.5 * csatD(y * 0.4); // (clean: the band state not clipped; ring: only past 1, or it would eat the ring)
               s1 = 2 * v2 - s1;
               const lp = v2, bp = v1, hp = x - Number(cc[6]) * bp - lp;
               d[i] = mode === 0 ? lp : mode === 1 ? bp : mode === 2 ? hp : mode === 3 ? lp + hp : ((1 - sh) * lp + sh * hp) * mg;

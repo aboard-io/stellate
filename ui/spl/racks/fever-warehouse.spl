@@ -1,0 +1,12 @@
+# FEVER WAREHOUSE
+# Run from an empty machine: node tools/spl.js ui/spl/racks/fever-warehouse.spl
+# @icon T_OSC
+# @title Fever Warehouse
+# @about A stab from a large room: everything a fifth and an octave apart, falling as it lands.
+use "classics"
+
+track.select track=1
+fever(rack("FEVER WAREHOUSE"), {kind1: 1, saws1: 9, wave1: 0.9, width1: 0.62, vol1: 0.8, kind2: 0, wave2: 1, width2: 0.5, semi2: -12, vol2: 0.5, vol3: 0.4, kind3: 0, semi3: 7, sub: 0.4, cutoff1: 3800, peak1: 0.15, opens1: 0.35, drive: 0.45, shape: 1, attack1: 0.001, decay1: 0.5, sustain1: 0.55, release1: 0.14, attack3: 0.001, decay3: 0.13, sustain3: 0, lfo1_rate: 3.4, chorus: 0.55, chorus_rate: 0.8, room: 0.38, room_size: 0.35, heat: 0.45, hot_spread: 0.7}, [], [["env3", "pitch", 0.42], ["lfo1", "width", 0.5]], [])
+patch.value key="gain" value=-3.70
+pattern.length value=32
+note.add notes=chords(57, [[0, 1.5, [0, 3, 7]], [3, 1, [0, 3, 7]], [6, 2, [0, 3, 7]], [10, 1, [-2, 1, 5]], [12, 2.5, [-2, 1, 5]], [16, 1.5, [3, 6, 10]], [19, 1, [3, 6, 10]], [22, 2, [1, 4, 8]], [26, 1, [0, 3, 7]], [28, 3, [0, 3, 7]]])

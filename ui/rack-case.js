@@ -20,7 +20,7 @@ const PLATES = { VOICE: '#25211d', SOURCE: '#d9dce2', FILTER: '#22304a', SHAPE: 
 const MACHINE_ABOUT = {
   boom: 'rack-tracks-about-boom', club: 'rack-tracks-about-club', mayfly: 'rack-tracks-about-mayfly',
   sideboard: 'rack-tracks-about-sideboard', jacquard: 'rack-tracks-about-jacquard',
-  glass: 'rack-tracks-about-glass', cascade: 'rack-tracks-about-cascade',
+  glass: 'rack-tracks-about-glass', cascade: 'rack-tracks-about-cascade', crate: 'rack-tracks-about-crate',
 };
 /** the whole instruments there are, for a rack that takes one: a case, or a rack that is one (a cabinet has its own modules) */
 const wholes = g => (!g || !g.case && !WH().list(g).length ? [] : WH().ALL.map(w => { const ak = Object.hasOwn(MACHINE_ABOUT, w.id) ? MACHINE_ABOUT[w.id] : ''; return { lib: 'whole', fn: w.id, whole: w.id, title: w.title, group: 'WHOLE', about: w.machine ? (ak ? msg(ak) : '') : (P.state.data.racks.find(r => r.id === w.rack) || {}).about || '' }; }));

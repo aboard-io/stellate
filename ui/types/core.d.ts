@@ -1191,6 +1191,43 @@ declare var S88RackPresets: {
   entry(id: string): { id: string; title: string; design: string; about?: string; cabinet?: string } | undefined;
   MINE: string;
 };
+/** a knob of an output of a drum machine: one number of several pads at once (os/core/drum-machines.js) */
+interface DrumMachineOut { key: string; module: string; label: string; pads: number[]; path: string; from: number; to: number; def: number }
+/** a drum machine: each voice is [its name, its short name, its DRUM model, its knobs besides LEVEL]. A sampler's pads are recordings */
+interface DrumMachineSpec { name: string; voices: [string, string, number, string][]; sampler?: boolean; outs?: DrumMachineOut[] }
+interface DrumMachineFound extends DrumMachineSpec { id: string }
+interface DrumMachineParam {
+  key: string; name: string; module: string; label: string; pad: number; dst: string; value: number;
+  unit: string; min: number; max: number; def: number; rate: string; slot: number;
+}
+/** a pad of a kit, with its strip of the desk */
+type DrumPad = OperatorPatch & { strip?: PadStrip };
+/** as much of a pad as the crate reads (os/core/crate.js) */
+interface CrateOp { type: string; sample?: string | number; fine?: number }
+interface CratePad { name?: string; ops?: CrateOp[]; strip?: PadStrip }
+/** what the sampling drum machine does to a recording, and how much it holds (os/core/crate.js) */
+interface S88CrateApi {
+  CLOCK: number; HOLDS: number; MOST: number; FAST: number; PADS: number; BANK: number;
+  convert(data: ArrayLike<number>, rate: number, o?: { secs?: number; whole?: boolean; slow?: boolean }): Int16Array;
+  secs(s: { len?: number; rate?: number } | null | undefined): number;
+  sampleOf(op: CrateOp | null | undefined, samples: readonly Sample[]): Sample | null;
+  /** each recording once, with its first pad */
+  held(kit: readonly CratePad[], samples: readonly Sample[]): [Sample, number][];
+  used(kit: readonly CratePad[], samples: readonly Sample[]): number;
+  pad(was: CratePad | undefined, what: string | number, name: string): CratePad;
+}
+declare var S88Crate: S88CrateApi;
+interface S88DrumMachinesApi {
+  defs: Record<string, DrumMachineSpec>;
+  of(track: Partial<Track> | null | undefined): DrumMachineFound | null;
+  params(track: Partial<Track> | null | undefined): DrumMachineParam[];
+  ops(song: Song, t: number, key: string, value: number): { ops: Op[]; error: string };
+  flamOf(track: Partial<Track>): number;
+  /** what a pad is called: the recording on it, or its circuit */
+  called(m: DrumMachineSpec, track: Partial<Track> | null | undefined, pad: number): string;
+  /** what a recording's knob says, null for another's */
+  said(label: string, value: number): string | number | null;
+}
 declare var S88DrumMachines: any;
 declare var S88SynthbookLab: any;
 /** an effect as a rack's module reads it (os/core/rack-fx.js): its settings, its modes, its own MIX (null: a setting of its own), its price */

@@ -251,7 +251,7 @@ for (const d of W.S88DroneVoices.PRESETS) {
   checkRef('drones-core', libMatch ? libMatch.id : 'drones:' + d.id);
 }
 
-assert.equal(allEntries.length, 282);
+assert.equal(allEntries.length, 286);
 const declared = fs.readdirSync(path.join(UI, 'spl/instruments/families')).filter(f => f.endsWith('.spl')).map(f => f.slice(0, -4)).sort();
 assert.deepEqual(declared, ['analog', 'cubic', 'drums', 'fm', 'rack', 'sampler', 'voice']);
 for (const id of declared) checkRef('families', 'family:' + id);

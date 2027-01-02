@@ -1,0 +1,12 @@
+# FEVER BROWNOUT
+# Run from an empty machine: node tools/spl.js ui/spl/racks/fever-brownout.spl
+# @icon T_OSC
+# @title Fever Brownout
+# @about The broken one: too few bits, a mind of its own, and a supply that sags.
+use "classics"
+
+track.select track=1
+fever(rack("FEVER BROWNOUT"), {volume: 1, arp: 5, arp_rate: 3, arp_octaves: 1, arp_gate: 0.7, arp_swing: 0.35, hold: 0, kind1: 2, wave1: 0.3, vol1: 0.7, kind2: 0, wave2: 1, width2: 0.2, semi2: -12, vol2: 0.45, ring: 0.08, cutoff1: 1900, peak1: 0.25, opens1: 0.25, drive: 0.34, shape: 5, attack1: 0.004, decay1: 0.5, sustain1: 0.5, release1: 0.25, attack3: 0.02, decay3: 1.6, sustain3: 0, lfo1_rate: 0.35, lfo1_shape: 5, lfo2_rate: 8, lfo2_beat: 1, lfo2_shape: 4, lfo3_rate: 0.9, lfo3_shape: 5, delay: 0.3, delay_time: 3, delay_back: 0.55, delay_tone: 1800, room: 0.2, heat: 0.55, hot_drive: 0.12, hot_short: 0.5, apart: 0.9}, ["rust", ""], [["lfo1", "pitch", -0.05], ["lfo2", "drive", 0.12], ["lfo2", "wave1", 0.4], ["dice", "pitch2", 0.04], ["lfo3", "cutoff1", 0.35], ["dice", "loudness", -0.2], ["lfo3", "pitch2", 0.03]], [[0.5, 1], [0.3, 0.5], [0, 0], [0.8, 0.8], [0.25, 0.6], [0.25, 0.5], [0.6, 1], [0, 0], [0.4, 0.7], [0.2, 0.4], [1, 0.9], [0.3, 0.5]])
+patch.value key="gain" value=4.30
+pattern.length value=64
+note.add notes=chords(48, [[0, 15, [0, 3, 10]], [16, 15, [-2, 5, 8]], [32, 15, [-4, 3, 7]], [48, 14, [-5, 2, 11]]])

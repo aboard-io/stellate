@@ -1,0 +1,16 @@
+# TRIVET: Three on one clock. One tells the tune, one grows a chord under it, one keeps the beat.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/trivet.spl
+# @icon T_OSC
+# @title Trivet
+# @about Three on one clock. One tells the tune, one grows a chord under it, one keeps the beat.
+use "monos"
+
+track.select track=1
+let c = trivet(rack("TRIVET"), story("0! . 0 12 0~ 0 . 7 0 . 10 12: . 7 5 3", {retell: 0.3, wave: 0.2, sub: 0.4, cutoff: 480, resonance: 0.42, env: 0.42, decay: 0.22, sustain: 0.1, drive: 0.3, clock: 3, volume: 0.5}), {rain: 0.9, drop: 0.5, spread: 0.9, cutoff: 900, resonance: 0.3, env: 0.35, loud_decay: 0.5, vol1: 0.2, vol2: 0.15, root1_vol: 0.7, root2_vol: 0.6, root3_vol: 0.6, root4_vol: 0.5, tune: 1, ring1: 2, ring2: 5, ring3: 3, ring4: 7, volume: 0.45}, {freq1: -12, freq2: -5, vol1: 0.9, vol2: 0.15, noise: 0.05, env1: 0.4, env2: 0.2, pitch_decay: 0.05, decay: 0.28, cutoff: 900, filter_env: 0.3, force1: 1, force2: 0, force3: 0.25, force4: 0, force5: 0.8, force6: 0.2, force7: 0, force8: 0.5, pitch3: 0, pitch6: 0, pitch7: 0, pitch8: 0, forces: 4, anvil: 0.35, size: 24, metal: 0.1, ring: 0.3, bounce: 0.3, volume: 0.6})
+patch(c.t, "clock_out", c.r, "clock_in")
+patch(c.t, "clock_out", c.h, "clock_in")
+patch(c.t, "round", c.h, "reset_in")
+patch(c.t, "echo_pitch", c.r, "pitch")
+patch.value key="gain" value=0.30
+pattern.length value=16
+note.add notes=acid(36, "0 - - - - - - - - - - - - - - -")

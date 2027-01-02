@@ -1,0 +1,12 @@
+# FEVER GRISTLE
+# Run from an empty machine: node tools/spl.js ui/spl/racks/fever-gristle.spl
+# @icon T_OSC
+# @title Fever Gristle
+# @about A bass folded over on itself, with a notch that walks in time.
+use "classics"
+
+track.select track=1
+fever(rack("FEVER GRISTLE"), {play: 1, kind1: 2, wave1: 0.45, vol1: 0.8, kind2: 0, wave2: 1, semi2: 0, fine2: 0.1, vol2: 0.45, sub: 0.3, fm: 0.06, type1: 0, cutoff1: 700, peak1: 0.35, opens1: 0.3, keys1: 0.3, type2: 3, steep2: 0, cutoff2: 900, peak2: 0.1, drive: 0.22, shape: 0, attack1: 0.004, decay1: 0.6, sustain1: 0.8, release1: 0.05, decay2: 0.2, sustain2: 0.3, lfo1_rate: 4, lfo1_beat: 1, lfo1_shape: 0, lfo2_rate: 1.5, lfo2_beat: 1, lfo2_shape: 0, heat: 0.1, hot_drive: 0.3, hot_reach: 0.5, apart: 0}, ["pinch", ""], [["lfo1", "cutoff1", 0.3], ["lfo1", "cutoff2", 0.3], ["lfo2", "wave1", 0.3], ["lfo2", "fm", 0.08], ["lfo1", "drive", 0.15]], [])
+patch.value key="gain" value=-2.60
+pattern.length value=32
+note.add notes=acid(45, "0! - - . 12 . 10 - 0 - 3 . 5! - 3 . 0! - - . 15 . 12 - 7 - 5 . 3! - -2 .")

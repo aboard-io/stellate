@@ -1,0 +1,529 @@
+# SWITCHBACK, what is heard: two oscillators that are nothing alike, shapers, multipliers, the ring, the filters, the ten
+# bands, a short line, and the gates and mixers. A library (use "switchback" brings it with what moves them).
+use "switchback-control"
+
+# ---- the oscillators
+
+# @module SWITCHBACK TIMBRE OSC
+# The oscillator with a wave that bends. TIMBRE takes it from a sine through something like a voice to a hard bright buzz and
+# out the other side, by knob or by voltage. GLIDE is how long it takes over an octave. It follows the keys; PITCH moves it
+# in octaves. FM bends its pitch by octaves, LIN through zero and back, each with an amount.
+# Jacks: PITCH, FM, LIN, TIMBRE CV, SYNC. Out: TIMBRE, SINE, SAW. Knobs: FREQ, GLIDE, TIMBRE, FM AMT, LIN AMT.
+def timbreosc(r, name)
+  role(r, "osc")
+  let m = module(r, name)
+  let p = way(m, "pitch", "PITCH")
+  let gs = knob(m, "glide", "GLIDE", 0, "%", 0, 100)
+  let slow = calc(m, "slow", "10 - 12 * pick(A, 0 - 1, A * 1000)", {}, {})
+  let gl = node(m, "gliding", "SLOPE", {}, {}, {})
+  let fm = node(m, "fm", "GAIN", {in: "FM"}, {}, {amt: "FM AMT"})
+  let pitch = node(m, "pitched", "ADD", {}, {}, {})
+  let lin = node(m, "lin", "GAIN", {in: "LIN"}, {}, {amt: "LIN AMT"})
+  let o = node(m, "osc", "VCO", {sync: "SYNC"}, {saw: "SAW"}, {hz: "FREQ"})
+  let t = knob(m, "timbre", "TIMBRE", 0.2, "%", 0, 100)
+  let tc = calc(m, "bend", "max(0, min(2, A + B))", {b: "TIMBRE CV"}, {})
+  let lean = formula(m, "lean", "A * B", {})
+  let turn = formula(m, "turn", "A * 0.25 + B * 0.5", {})
+  let wave = node(m, "out", "SINE", {}, {out: "TIMBRE"}, {})
+  let quarter = node(m, "quarter", "GAIN", {}, {}, {})
+  let sine = node(m, "sine", "SINE", {}, {out: "SINE"}, {})
+  reach(fm, "amt", 0, "%", -200, 200)
+  reach(lin, "amt", 0, "%", 0, 400)
+  set(o, "hz", 1)
+  set(quarter, "amt", 0.25)
+  timed(gl, 1, 1)
+  wire(p, gl, 0)
+  wire(gs, slow, 0)
+  wire(slow, gl, 2)
+  wire(slow, gl, 3)
+  wire(gl, pitch, 0)
+  wire(fm, pitch, 1)
+  wire(pitch, o, 1)
+  wire(lin, o, 2)
+  wire(t, tc, 0)
+  wire(o, lean, 0)
+  wire(tc, lean, 1)
+  design.wire from=o out=2 to=turn in=0
+  wire(lean, turn, 1)
+  wire(turn, wave, 0)
+  design.wire from=o out=2 to=quarter in=0
+  wire(quarter, sine, 0)
+  return {pitch: jack(p, 0), fm: jack(fm, 0), lin: jack(lin, 0), timbre: jack(tc, 1), sync: jack(o, 3), out: jack(wave, 0), sine: jack(sine, 0), saw: jack(o, 0)}
+end
+
+# @module SWITCHBACK PITCH OSC
+# The plain oscillator, all of its waves at once: SINE, TRI, SAW and PULSE, whose WIDTH a voltage moves. It follows the keys,
+# PITCH moves it in octaves, FM by octaves with an amount, and SYNC starts its wave again.
+# Jacks: PITCH, FM, WIDTH CV, SYNC. Out: SINE, TRI, SAW, PULSE. Knobs: FREQ, WIDTH, FM AMT.
+def pitchosc(r, name)
+  role(r, "osc")
+  let m = module(r, name)
+  let fm = node(m, "fm", "GAIN", {in: "FM"}, {}, {amt: "FM AMT"})
+  let p = node(m, "pitch", "ADD", {a: "PITCH"}, {}, {})
+  let w = node(m, "width", "NUMBER", {}, {}, {v: "WIDTH"})
+  let wc = node(m, "widthcv", "ADD", {b: "WIDTH CV"}, {}, {})
+  let o = node(m, "osc", "VCO", {sync: "SYNC"}, {tri: "TRI", saw: "SAW", pulse: "PULSE"}, {hz: "FREQ"})
+  let quarter = node(m, "quarter", "GAIN", {}, {}, {})
+  let sine = node(m, "sine", "SINE", {}, {out: "SINE"}, {})
+  reach(fm, "amt", 0, "%", -200, 200)
+  set(w, "v", 0.5)
+  set(o, "hz", 1)
+  set(quarter, "amt", 0.25)
+  wire(fm, p, 1)
+  wire(p, o, 1)
+  wire(w, wc, 0)
+  wire(wc, o, 4)
+  design.wire from=o out=2 to=quarter in=0
+  wire(quarter, sine, 0)
+  return {pitch: jack(p, 0), fm: jack(fm, 0), width: jack(wc, 1), sync: jack(o, 3), sine: jack(sine, 0), tri: jack(o, 2), saw: jack(o, 0), pulse: jack(o, 1)}
+end
+
+# ---- what bends a sound
+
+# @module SWITCHBACK THREE SHAPERS
+# Three ways of rounding a wave off and then folding it in. SHAPE at nought lets it through nearly as it came. A little further on a saw or a
+# triangle is a sine, and from there it turns over itself, once, twice, three times. Each has a voltage of its own. Patch one into the next. Jacks,
+# 1 to 3: IN, CV. Out: OUT. Knobs: SHAPE.
+def shapers(r, name)
+  role(r, "filter")
+  let m = module(r, name)
+  let j = {}
+  for n in ["1", "2", "3"]
+    let k = knob(m, f"shape{n}", f"SHAPE {n}", 0.2, "%", 0, 100)
+    let c = calc(m, f"cv{n}", "0.08 + 0.85 * max(0, A + B)", {b: f"CV {n}"}, {})
+    let g = node(m, f"in{n}", "MULT", {a: f"IN {n}"}, {}, {})
+    let s = node(m, f"out{n}", "SINE", {}, {out: f"OUT {n}"}, {})
+    wire(k, c, 0)
+    wire(c, g, 1)
+    wire(g, s, 0)
+    j[f"in{n}"] = jack(g, 0)
+    j[f"cv{n}"] = jack(c, 1)
+    j[f"out{n}"] = jack(s, 0)
+  end
+  return j
+end
+
+# @module SWITCHBACK MULTIPLIERS
+# Three unlike ways to make more of a wave than went in, each by a voltage. TURNS folds it back on itself as far as nine times:
+# odd harmonics, a sweep like a mouth opening. MIRRORS lifts its lower half over its upper and does it again, and again,
+# so a triangle climbs by octaves and a sine goes to pieces as it does. SQUEEZE folds it round and then drives it flat, hollow and reedy, a clarinet to a saw-mill.
+# Jacks: TURNS IN, MIRRORS IN, SQUEEZE IN and the CV of each. Out: TURNS, MIRRORS, SQUEEZE. Knobs: TURNS BY, MIRRORS BY, SQUEEZE BY.
+def multipliers(r, name)
+  role(r, "filter")
+  let m = module(r, name)
+  let j = {}
+  let amt = {}
+  for l in ["TURNS", "MIRRORS", "SQUEEZE"]
+    let k = knob(m, f"{lower(l)}by", f"{l} BY", 0.2, "%", 0, 100)
+    let c = calc(m, f"{lower(l)}cv", "max(0, min(1, A + B))", {b: f"{l} CV"}, {})
+    wire(k, c, 0)
+    amt[lower(l)] = c
+    j[f"{lower(l)}cv"] = jack(c, 1)
+  end
+  # TURNS
+  let f = formula(m, "much", "1 + 8 * A", {})
+  let t = node(m, "turns", "FOLD", {in: "TURNS IN"}, {out: "TURNS"}, {})
+  wire(amt.turns, f, 0)
+  wire(f, t, 1)
+  # MIRRORS: three, the second begun when the first is done. Each is the wave and its size, less what would push it off the middle
+  let from = way(m, "mirrorsin", "MIRRORS IN")
+  j.mirrorsin = jack(from, 0)
+  for n in 0..3
+    let by = formula(m, f"by{n + 1}", f"max(0, min(1, A * 3 - {n}))", {})
+    let up = formula(m, f"up{n + 1}", "abs(A) * 2 - 1", {})
+    let way1 = formula(m, f"keep{n + 1}", "A - B", {})
+    let part = node(m, f"lift{n + 1}", "MULT", {}, {}, {})
+    let names = {}
+    if n == 2
+      names = {out: "MIRRORS"}
+    end
+    let o = node(m, f"mirror{n + 1}", "ADD", {}, names, {})
+    wire(amt.mirrors, by, 0)
+    wire(from, up, 0)
+    wire(up, way1, 0)
+    wire(from, way1, 1)
+    wire(way1, part, 0)
+    wire(by, part, 1)
+    wire(from, o, 0)
+    wire(part, o, 1)
+    from = o
+  end
+  # SQUEEZE
+  let g = formula(m, "round", "A * (0.25 + 0.9 * B)", {})
+  let sq = way(m, "squeezein", "SQUEEZE IN")
+  let s = node(m, "bent", "SINE", {}, {}, {})
+  let h = formula(m, "hard", "A * (1 + 9 * B)", {})
+  let sat = node(m, "flat", "DRIVE", {}, {out: "SQUEEZE"}, {})
+  set(sat, "drive", 1)
+  wire(sq, g, 0)
+  wire(amt.squeeze, g, 1)
+  wire(g, s, 0)
+  wire(s, h, 0)
+  wire(amt.squeeze, h, 1)
+  wire(h, sat, 0)
+  return fill(j, {turnsin: jack(t, 0), turns: jack(t, 0), mirrors: jack(from, 0), squeezein: jack(sq, 0), squeeze: jack(sat, 0)})
+end
+
+# @module SWITCHBACK BALANCE
+# A ring modulator that begins with no ring. With BALANCE down IN comes through as it is. Half way up it is there and so is its product with
+# CARRIER, and all the way up only the product is left. By voltage too, so one note can begin as a string and end as a bell. Jacks: IN, CARRIER, CV.
+# Out: OUT. Knobs: BALANCE.
+def balance(r, name)
+  role(r, "mod")
+  let m = module(r, name)
+  let i = way(m, "in", "IN")
+  let c = way(m, "carrier", "CARRIER")
+  let k = knob(m, "balance", "BALANCE", 0.5, "%", 0, 100)
+  let b = calc(m, "cv", "max(0, min(1, A + B)) * 2", {b: "CV"}, {})
+  let mult = calc(m, "by", "min(1, 2 - B) + A * min(1, B)", {}, {})
+  let out = node(m, "out", "MULT", {}, {out: "OUT"}, {})
+  wire(k, b, 0)
+  wire(c, mult, 0)
+  wire(b, mult, 1)
+  wire(i, out, 0)
+  wire(mult, out, 1)
+  return {input: jack(i, 0), carrier: jack(c, 0), cv: jack(b, 1), out: jack(out, 0)}
+end
+
+# ---- the filters
+
+# @module SWITCHBACK Q FILTER
+# The filter that can be struck. FREQ is in Hz, moved in octaves by FREQ CV: the KEYS' NOTE makes it follow them, in tune when FREQ is middle C. Q
+# goes from open to ringing, by voltage too. A pulse into PING is a knock on it: with Q high and nothing in IN it is a drum. Four ways out at once.
+# Jacks: IN, FREQ CV, Q CV, PING. Out: LOW, BAND, HIGH, NOTCH. Knobs: FREQ, Q.
+def qfilter(r, name)
+  role(r, "filter")
+  let m = module(r, name)
+  let i = way(m, "in", "IN")
+  let hit = node(m, "hit", "SLOPE", {trig: "PING"}, {}, {})
+  let a = formula(m, "struck", "A + B", {})
+  let hz = node(m, "freq", "HERTZ", {}, {}, {hz: "FREQ"})
+  let cv = way(m, "freqcv", "FREQ CV")
+  let oct = times(m, "octaves", cv)
+  let f = node(m, "at", "Cx", {}, {}, {})
+  let q = knob(m, "q", "Q", 0.4, "%", 0, 100)
+  let qc = calc(m, "qcv", "max(0, min(1, A + B))", {b: "Q CV"}, {})
+  reach(hz, "hz", 800, "Hz", 20, 16000)
+  timed(hit, 0.0001, 0.0012)
+  wire(i, a, 0)
+  wire(hit, a, 1)
+  wire(hz, f, 0)
+  wire(oct, f, 1)
+  wire(q, qc, 0)
+  let j = {input: jack(i, 0), freq: jack(cv, 0), q: jack(qc, 1), ping: jack(hit, 1)}
+  for o in [["low", 0], ["band", 1], ["high", 2], ["notch", 3]]
+    let s = node(m, o[0], "SVF", {}, {out: upper(o[0])}, {})
+    set(s, "mode", o[1])
+    set(s, "ring", 1)
+    wire(a, s, 0)
+    wire(f, s, 1)
+    wire(qc, s, 2)
+    j[o[0]] = jack(s, 0)
+  end
+  return j
+end
+
+# @module SWITCHBACK SLOPE FILTER
+# One filter with two edges. Together they make a narrow band at FREQ, and WIDTH slides them apart, an octave a unit each way,
+# until everything is through. BAND is what is between them and NOTCH all the rest, so the two together are the sound that
+# went in, pulled in half. Jacks: IN, FREQ CV, WIDTH CV. Out: BAND, NOTCH. Knobs: FREQ, WIDTH, EDGE.
+def slopefilter(r, name)
+  role(r, "filter")
+  let m = module(r, name)
+  let i = way(m, "in", "IN")
+  let hz = node(m, "freq", "HERTZ", {}, {}, {hz: "FREQ"})
+  let cv = way(m, "freqcv", "FREQ CV")
+  let w = knob(m, "width", "WIDTH", 1, "oct", 0, 5)
+  let wc = calc(m, "widthcv", "max(0, A + B)", {b: "WIDTH CV"}, {})
+  let e = knob(m, "edge", "EDGE", 0.15, "%", 0, 90)
+  let hi = formula(m, "over", "A + B", {})
+  let lo = formula(m, "under", "A - B", {})
+  let hk = times(m, "overby", hi)
+  let lk = times(m, "underby", lo)
+  let hf = node(m, "overhz", "Cx", {}, {}, {})
+  let lf = node(m, "underhz", "Cx", {}, {}, {})
+  let lp = node(m, "top", "SVF", {}, {}, {})
+  let hp = node(m, "band", "SVF", {}, {out: "BAND"}, {})
+  let low = node(m, "left", "SVF", {}, {}, {})
+  let high = node(m, "right", "SVF", {}, {}, {})
+  let n = node(m, "notch", "ADD", {}, {out: "NOTCH"}, {})
+  reach(hz, "hz", 800, "Hz", 20, 16000)
+  set(lp, "mode", 0)
+  set(hp, "mode", 2)
+  set(low, "mode", 0)
+  set(high, "mode", 2)
+  wire(w, wc, 0)
+  for x in [hi, lo]
+    wire(cv, x, 0)
+    wire(wc, x, 1)
+  end
+  wire(hz, hf, 0)
+  wire(hk, hf, 1)
+  wire(hz, lf, 0)
+  wire(lk, lf, 1)
+  wire(i, lp, 0)
+  wire(hf, lp, 1)
+  wire(lp, hp, 0)
+  wire(lf, hp, 1)
+  wire(i, low, 0)
+  wire(lf, low, 1)
+  wire(i, high, 0)
+  wire(hf, high, 1)
+  for x in [lp, hp, low, high]
+    wire(e, x, 2)
+  end
+  wire(low, n, 0)
+  wire(high, n, 1)
+  return {input: jack(i, 0), freq: jack(cv, 0), width: jack(wc, 1), band: jack(hp, 0), notch: jack(n, 0)}
+end
+
+# @module SWITCHBACK TEN BANDS
+# Ten narrow bands that stay where they are whatever is played, a little under an octave apart so that no key is favored. Each
+# slider lifts its band till it rings or takes it away. It is a body to put a sound in: a room, a throat, a tin. ODD and EVEN are every other
+# band, for the two sides. Jacks: IN. Out: OUT, ODD, EVEN. Knobs: 29 to 11K.
+def tenbands(r, name)
+  role(r, "filter")
+  let m = module(r, name)
+  let i = way(m, "in", "IN")
+  let sides = ["", ""]
+  for b in [[29, "29"], [61, "61"], [115, "115"], [218, "218"], [411, "411"], [777, "777"], [1500, "1.5K"], [2800, "2.8K"], [5200, "5.2K"], [11000, "11K"]] as k
+    let hz = node(m, f"hz{k + 1}", "HERTZ", {}, {}, {})
+    let f = node(m, f"ring{k + 1}", "BANDPASS", {}, {}, {})
+    let g = node(m, f"b{k + 1}", "GAIN", {}, {}, {amt: b[1]})
+    set(hz, "hz", b[0])
+    set(f, "q", 4)
+    set(g, "amt", 1)
+    design.dial id=g name="amt" unit="%" low=0 high=300 kind="slider"
+    wire(i, f, 0)
+    wire(hz, f, 1)
+    wire(f, g, 0)
+    let side = k % 2
+    if k < 2
+      sides[side] = g
+    else
+      let names = {}
+      if k > 7
+        names = {out: ["ODD", "EVEN"][side]}
+      end
+      let a = node(m, f"with{k + 1}", "ADD", {}, names, {})
+      wire(sides[side], a, 0)
+      wire(g, a, 1)
+      sides[side] = a
+    end
+  end
+  let out = node(m, "out", "ADD", {}, {out: "OUT"}, {})
+  wire(sides[0], out, 0)
+  wire(sides[1], out, 1)
+  return {input: jack(i, 0), out: jack(out, 0), odd: jack(sides[0], 0), even: jack(sides[1], 0)}
+end
+
+# ten numbers for the ten bands, 0 to 3, 1 as it is: P the module's nodes
+def bands(p, levels)
+  for v in levels as k
+    set(f"{p}.b{k + 1}", "amt", v)
+  end
+end
+
+# @module SWITCHBACK PHASE
+# A slow wave and the same wave a quarter of a turn behind it, SINE and QUARTER, at RATE. They move six turns of phase, which carve notches in
+# whatever is at IN. SWEEP is how far the wave moves them, CENTER where they stand, BACK how much goes round again. Patch QUARTER into a second one
+# and the two sides chase each other. Jacks: IN, RATE CV, SWEEP CV. Out: OUT, SINE, QUARTER. Knobs: RATE, CENTER, SWEEP, BACK.
+def phase(r, name)
+  role(r, "filter")
+  let m = module(r, name)
+  let i = way(m, "in", "IN")
+  let hz = node(m, "rate", "HERTZ", {}, {}, {hz: "RATE"})
+  let rcv = way(m, "ratecv", "RATE CV")
+  let by = times(m, "faster", rcv)
+  let pace = node(m, "pace", "Cx", {}, {}, {})
+  let ramp = node(m, "ramp", "RAMP", {}, {}, {})
+  let s = node(m, "sine", "SINE", {}, {out: "SINE"}, {})
+  let late = formula(m, "late", "A - 0.25", {})
+  let q = node(m, "quarter", "SINE", {}, {out: "QUARTER"}, {})
+  let sweep = node(m, "sweep", "GAIN", {}, {}, {amt: "SWEEP"})
+  let moved = node(m, "moved", "ADD", {b: "SWEEP CV"}, {}, {})
+  let c = node(m, "center", "HERTZ", {}, {}, {hz: "CENTER"})
+  let at = times(m, "where", moved)
+  let f = node(m, "at", "Cx", {}, {}, {})
+  let ph = node(m, "turns", "PHASER", {}, {}, {fb: "BACK"})
+  let out = formula(m, "out", "0.6 * (A + B)", {out: "OUT"})
+  reach(hz, "hz", 0.3, "Hz", 0.01, 100)
+  reach(c, "hz", 700, "Hz", 60, 8000)
+  reach(sweep, "amt", 1, "oct", 0, 4)
+  reach(ph, "fb", 0.4, "%", -95, 95)
+  wire(hz, pace, 0)
+  wire(by, pace, 1)
+  wire(pace, ramp, 0)
+  wire(ramp, s, 0)
+  wire(ramp, late, 0)
+  wire(late, q, 0)
+  wire(s, sweep, 0)
+  wire(sweep, moved, 0)
+  wire(c, f, 0)
+  wire(at, f, 1)
+  wire(i, ph, 0)
+  wire(f, ph, 1)
+  wire(i, out, 0)
+  wire(ph, out, 1)
+  return {input: jack(i, 0), rate: jack(rcv, 0), sweep: jack(moved, 1), out: jack(out, 0), sine: jack(s, 0), quarter: jack(q, 0)}
+end
+
+# @module SWITCHBACK BUCKETS
+# A short line of buckets, each handing on what the last one gave it. TIME is up to 85 thousandths of a second, moved in octaves by TIME CV. BACK is
+# how much goes round again. Short and it is a comb or a plucked string, long and it is a slap. LATE is the line alone, MIXED it and the sound that
+# went in. One to a rack (a second halves them both). Jacks: IN, TIME CV, BACK CV. Out: LATE, MIXED. Knobs: TIME, BACK, TONE.
+def buckets(r, name)
+  role(r, "filter")
+  let m = module(r, name)
+  let i = way(m, "in", "IN")
+  let t = node(m, "time", "NUMBER", {}, {}, {v: "TIME"})
+  let a = node(m, "a", "NUMBER", {}, {}, {})
+  let b = node(m, "b", "C/", {}, {}, {})
+  let hz = node(m, "hz", "HERTZ", {}, {}, {})
+  let cv = way(m, "timecv", "TIME CV")
+  let by = times(m, "faster", cv)
+  let f = node(m, "at", "Cx", {}, {}, {})
+  let k = knob(m, "back", "BACK", 0.4, "%", -98, 98)
+  let kc = calc(m, "backcv", "max(-1, min(1, A + B))", {b: "BACK CV"}, {})
+  let l = node(m, "line", "RING", {}, {out: "LATE"}, {tone: "TONE"})
+  let o = formula(m, "mixed", "0.6 * (A + B)", {out: "MIXED"})
+  set(a, "v", 1000)
+  reach(t, "v", 12, "ms", 0.1, 85)
+  design.dial id=l name="tone" unit="Hz" low=200 high=16000
+  wire(a, b, 0)
+  wire(t, b, 1)
+  wire(b, hz, 0)
+  wire(hz, f, 0)
+  wire(by, f, 1)
+  wire(k, kc, 0)
+  wire(i, l, 0)
+  wire(f, l, 1)
+  wire(kc, l, 2)
+  wire(i, o, 0)
+  wire(l, o, 1)
+  return {input: jack(i, 0), time: jack(cv, 0), back: jack(kc, 1), late: jack(l, 0), mixed: jack(o, 0)}
+end
+
+# ---- the gates and the mixers
+
+# @module SWITCHBACK FOUR GATES
+# Four gates, each with two ways to open it. What goes into LIN opens it evenly, for moving voltages about; what goes into EXP
+# opens it as the ear hears, slowly and then all at once, for sounds. HOLD keeps one open. ALL is the four together.
+# Jacks, 1 to 4: IN, LIN, EXP. Out: OUT 1 to OUT 4, ALL. Knobs: HOLD.
+def fourgates(r, name)
+  role(r, "vca")
+  let m = module(r, name)
+  let j = {}
+  let outs = []
+  for n in ["1", "2", "3", "4"]
+    let h = knob(m, f"hold{n}", f"HOLD {n}", 0, "%", 0, 100)
+    let l = calc(m, f"lin{n}", "max(0, A + B)", {b: f"LIN {n}"}, {})
+    let e = calc(m, f"exp{n}", "A + B * B * B * abs(B)", {b: f"EXP {n}"}, {})
+    let o = node(m, f"gate{n}", "MULT", {a: f"IN {n}"}, {out: f"OUT {n}"}, {})
+    wire(h, l, 0)
+    wire(l, e, 0)
+    wire(e, o, 1)
+    outs = outs + [o]
+    j[f"in{n}"] = jack(o, 0)
+    j[f"lin{n}"] = jack(l, 1)
+    j[f"exp{n}"] = jack(e, 1)
+    j[f"out{n}"] = jack(o, 0)
+  end
+  let a = node(m, "ab", "ADD", {}, {}, {})
+  let b = node(m, "cd", "ADD", {}, {}, {})
+  let all = node(m, "all", "ADD", {}, {out: "ALL"}, {})
+  wire(outs[0], a, 0)
+  wire(outs[1], a, 1)
+  wire(outs[2], b, 0)
+  wire(outs[3], b, 1)
+  wire(a, all, 0)
+  wire(b, all, 1)
+  j.all = jack(all, 0)
+  return j
+end
+
+# @module SWITCHBACK PAN
+# One sound put somewhere among four corners: ACROSS from left to right, DEEP from front to back, by knob or by voltage, as loud
+# all the way. For two speakers use LEFT and RIGHT, and put a filter on the back pair.
+# Jacks: IN, ACROSS CV, DEEP CV. Out: LEFT, RIGHT, LEFT BACK, RIGHT BACK. Knobs: ACROSS, DEEP.
+def pan(r, name)
+  role(r, "mix")
+  let m = module(r, name)
+  let d = node(m, "deep", "PAN", {in: "IN", cv: "DEEP CV"}, {}, {pan: "DEEP"})
+  let a = node(m, "across", "PAN", {}, {L: "LEFT", R: "RIGHT"}, {pan: "ACROSS"})
+  let b = node(m, "behind", "PAN", {}, {L: "LEFT BACK", R: "RIGHT BACK"}, {})
+  let cv = way(m, "acrosscv", "ACROSS CV")
+  reach(d, "pan", -1, "%", -100, 100)
+  reach(a, "pan", 0, "%", -100, 100)
+  design.wire from=d out=0 to=a in=0
+  design.wire from=d out=1 to=b in=0
+  wire(cv, a, 2)
+  wire(cv, b, 2)
+  return {input: jack(d, 0), across: jack(cv, 0), deep: jack(d, 2), left: jack(a, 0), right: jack(a, 1), leftback: jack(b, 0), rightback: jack(b, 1)}
+end
+
+# @module SWITCHBACK MIXER
+# Four sounds, a slider each, and out. TILTED is the same with the third and fourth turned upside down.
+# Jacks: IN 1 to IN 4. Out: OUT, TILTED. Knobs: LEVEL 1 to LEVEL 4.
+def mixing(r, name)
+  role(r, "mix")
+  let m = module(r, name)
+  let g = []
+  let j = {}
+  for n in ["1", "2", "3", "4"]
+    let a = node(m, f"level{n}", "GAIN", {in: f"IN {n}"}, {}, {amt: f"LEVEL {n}"})
+    set(a, "amt", 0.7)
+    design.dial id=a name="amt" unit="%" low=0 high=200 kind="slider"
+    g = g + [a]
+    j[f"in{n}"] = jack(a, 0)
+  end
+  let a = node(m, "a", "ADD", {}, {}, {})
+  let b = node(m, "b", "ADD", {}, {}, {})
+  let o = node(m, "out", "ADD", {}, {out: "OUT"}, {})
+  let t = formula(m, "tilted", "A - B", {out: "TILTED"})
+  wire(g[0], a, 0)
+  wire(g[1], a, 1)
+  wire(g[2], b, 0)
+  wire(g[3], b, 1)
+  for x in [o, t]
+    wire(a, x, 0)
+    wire(b, x, 1)
+  end
+  return fill(j, {out: jack(o, 0), tilted: jack(t, 0)})
+end
+
+# @module SWITCHBACK PROCESSOR
+# Arithmetic for voltages, and for sounds. FADED goes from A to B as FADE goes up, by knob or by voltage. SUM is IN 1 and
+# IN 2, each by its BY, which below nought turns it over, and PLUS, which is there whether anything is patched or not.
+# Jacks: A, B, FADE CV, IN 1, IN 2. Out: FADED, SUM. Knobs: FADE, BY 1, BY 2, PLUS.
+def processor(r, name)
+  role(r, "util")
+  let m = module(r, name)
+  let a = way(m, "a", "A")
+  let b = way(m, "b", "B")
+  let k = knob(m, "fade", "FADE", 0.5, "%", 0, 100)
+  let c = calc(m, "fadecv", "max(0, min(1, A + B))", {b: "FADE CV"}, {})
+  let mb = formula(m, "less", "A - B", {})
+  let p = node(m, "part", "MULT", {}, {}, {})
+  let f = node(m, "faded", "ADD", {}, {out: "FADED"}, {})
+  let i1 = node(m, "by1", "GAIN", {in: "IN 1"}, {}, {amt: "BY 1"})
+  let i2 = node(m, "by2", "GAIN", {in: "IN 2"}, {}, {amt: "BY 2"})
+  let plus = knob(m, "plus", "PLUS", 0, "%", -200, 200)
+  let two = node(m, "two", "ADD", {}, {}, {})
+  let s = node(m, "sum", "ADD", {}, {out: "SUM"}, {})
+  for x in [i1, i2]
+    reach(x, "amt", 1, "%", -200, 200)
+  end
+  wire(k, c, 0)
+  wire(b, mb, 0)
+  wire(a, mb, 1)
+  wire(mb, p, 0)
+  wire(c, p, 1)
+  wire(a, f, 0)
+  wire(p, f, 1)
+  wire(i1, two, 0)
+  wire(i2, two, 1)
+  wire(two, s, 0)
+  wire(plus, s, 1)
+  return {a: jack(a, 0), b: jack(b, 0), fade: jack(c, 1), faded: jack(f, 0), in1: jack(i1, 0), in2: jack(i2, 0), out: jack(s, 0)}
+end

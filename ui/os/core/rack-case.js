@@ -486,12 +486,12 @@ const script = g => {
 // ======================================================================= the drawer of modules
 // What a rack can take, on its shelves, and what some words find: for the page's drawer (ui/rack-case.js), a command that adds a
 // module by its name, a rehearsal. D: a module of the catalogue (racks.json), or an effect (os/core/rack-fx.js)
-const GROUPS = ['WHOLE', 'VOICE', 'SOURCE', 'FILTER', 'SHAPE', 'EFFECT', 'CONTROL', 'SEQUENCE', 'RANDOM', 'MODEL', 'UTILITY', 'YOURS', 'CABINET', 'HUNDRED', 'MATRIX', 'WEST', 'SMALL'];
+const GROUPS = ['WHOLE', 'VOICE', 'SOURCE', 'FILTER', 'SHAPE', 'EFFECT', 'CONTROL', 'SEQUENCE', 'RANDOM', 'MODEL', 'UTILITY', 'YOURS', 'CABINET', 'HUNDRED', 'MATRIX', 'WEST', 'SWITCHBACK', 'SMALL'];
 /** the maker's shelf of a module that says no other: [what its library's name begins with, the shelf] @type {[string, string][]} */
-const FAMILIES = [['own', 'YOURS'], ['cabinet', 'CABINET'], ['hundred', 'HUNDRED'], ['matrix', 'MATRIX'], ['west', 'WEST'], ['east', 'SMALL']];
+const FAMILIES = [['own', 'YOURS'], ['cabinet', 'CABINET'], ['hundred', 'HUNDRED'], ['matrix', 'MATRIX'], ['west', 'WEST'], ['switchback', 'SWITCHBACK'], ['east', 'SMALL']];
 const familyOf = (/** @type {unknown} */ name) => (FAMILIES.find(([k]) => String(name).startsWith(k)) || ['', ''])[1];
 const groupOf = (/** @type {RackCatalogDef} */ d) => (d.group && GROUPS.includes(d.group) ? d.group : familyOf(d.lib) || 'UTILITY');
-const titleOf = (/** @type {RackCatalogDef} */ d) => d.title.replace(/^(EURO|CABINET|MATRIX|WEST(?= \d{3} )) /, '');
+const titleOf = (/** @type {RackCatalogDef} */ d) => d.title.replace(/^(EURO|CABINET|MATRIX|SWITCHBACK|WEST(?= \d{3} )) /, '');
 /** in a case, or about to be: what is put beside a whole instrument stands in one with it @param {MicroGraph | null | undefined} g */
 const encased = g => !!(g && (g.case || (W()?.list(g).length || 0) > 0 && !g.matrix));
 /** every module for a rack: the catalogue's (ALL) and, for a case, the WHOLES, its own and every effect @param {MicroGraph | null | undefined} g @param {{ all: RackCatalogDef[], wholes?: RackCatalogDef[], song?: Song }} o */

@@ -113,6 +113,7 @@ const Machine ALL[] = {
     { "tandem", { { "vol2", 0 }, { "cutoff", 16000 }, { "resonance", 0 }, { "env", 0 }, { "sustain", 1 }, { "version", 0 } } },
     { "taproot", { { "vol2", 0 }, { "root1_vol", 0 }, { "root2_vol", 0 }, { "root3_vol", 0 }, { "root4_vol", 0 }, { "cutoff", 20000 }, { "env", 0 }, { "resonance", 0 }, { "run", 0 }, { "loud_decay", 10 } } },
     { "triphammer", { { "vol2", 0 }, { "noise", 0 }, { "wave1", 1 }, { "freq1", 24 }, { "env1", 0 }, { "cutoff", 20000 }, { "filter_env", 0 }, { "resonance", 0 }, { "run", 0 }, { "decay", 10 } } },
+    { "telltale", { { "wave", 0 }, { "sub", 0 }, { "drive", 0 }, { "cutoff", 20000 }, { "env", 0 }, { "resonance", 0 }, { "keys", 0 }, { "sustain", 1 }, { "run", 0 } } },
 };
 void machine(const Machine& m) {
     const std::string n = m.name; const Wave x = play(m.name, m.bare, { { 0, 1.2, 220 } }, 1.2);

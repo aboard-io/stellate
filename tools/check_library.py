@@ -36,7 +36,7 @@ for kit in 'STD ROOM POWER ELEC BOOM JAZZ BRUSH ORCH'.split():
     for part in ['KICK', 'SNARE', 'HAT', 'OPEN HAT', 'TOM MID', 'RIM', 'CLAP', 'RIDE']:  # what a kit plays (tools/trim_library.py)
         if f'{kit} {part}' not in groups:
             print('note: no', kit, part)
-CATS = set('DRUM PERC KEYS PIANO GUITAR BASS STRINGS BRASS WIND VOX SYNTH FOUND'.split())
+CATS = set('DRUM PERC KEYS PIANO GUITAR BASS STRINGS BRASS WIND VOX SYNTH FOUND CRATE'.split())
 detune = []
 for g, zs in groups.items():
     for vr in sorted(set((z['vel'], z['rr']) for z in zs)):
@@ -45,7 +45,7 @@ for g, zs in groups.items():
             err('key gaps', g, [(z['lo'], z['hi']) for z in layer])
     for z in zs:
         if z['cat'] not in CATS: err('cat', g, z['cat'])
-        if z['rate'] not in (32000, 44100): err('rate', g)
+        if z['rate'] != (26040 if z['cat'] == 'CRATE' else z['rate']) or z['rate'] not in (26040, 32000, 44100): err('rate', g)
         if z['offset'] < 0 or z['offset'] + z['len'] > N or z['len'] < 16: err('range', g, z)
         if not (z['lo'] <= z['root'] <= z['hi']) and len(zs) > 1 and z['cat'] != 'DRUM': print('note: root outside range', g, z['root'], z['lo'], z['hi'])
         d = x[z['offset']:z['offset'] + z['len']]

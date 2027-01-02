@@ -1,0 +1,12 @@
+# TELLTALE STAMMER: It gets stuck, and then says it all at once.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/telltale-stammer.spl
+# @icon T_OSC
+# @title Telltale Stammer
+# @about It gets stuck, and then says it all at once.
+use "monos"
+
+track.select track=1
+telltale(rack("TELLTALE STAMMER"), story("0! . 0: . 3; . 0 7: 0! . 10; 7 . 5: 3 0;", {retell: 0.35, seed: 12, wave: 1, width: 0.4, sub: 0, cutoff: 700, resonance: 0.62, env: 0.5, decay: 0.09, sustain: 0, gate: 0.3, drive: 0.4}))
+patch.value key="gain" value=-5.60
+pattern.length value=16
+note.add notes=acid(48, "0 - - - - - - - - - - - - - - -")

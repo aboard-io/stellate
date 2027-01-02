@@ -165,7 +165,7 @@ say song.buses[0].name
 Verblab
 ```
 
-See also: [`track.out`](cmd-track.md#track-out), [`track.send`](cmd-track.md#track-send), [`insert.add`](cmd-insert.md#insert-add), [Mixing](../mixing.md).
+See also: [`track.out`](cmd-track.md#track-out), [`track.send`](cmd-track.md#track-send), [`insert.add`](cmd-insert.md#insert-add), [`mixing`](lib-switchback-sound.md#mixing).
 
 ## bus.color
 
@@ -240,7 +240,7 @@ bus.eq bus=0 band="low" value=80
 song.buses[0].eq: added a map
 ```
 
-See also: [`bus.eqOn`](cmd-track.md#bus-eqon), [`track.eq`](cmd-track.md#track-eq), [Mixing](../mixing.md).
+See also: [`bus.eqOn`](cmd-track.md#bus-eqon), [`track.eq`](cmd-track.md#track-eq), [`mixing`](lib-switchback-sound.md#mixing).
 
 ## bus.eqOn
 
@@ -1567,7 +1567,7 @@ track.eq track=2 band="high" value=76
 song.tracks[2].eq.high: was 64, now 76
 ```
 
-See also: [`track.eqCut`](cmd-track.md#track-eqcut), [`track.eqOn`](cmd-track.md#track-eqon), [`bus.eq`](cmd-track.md#bus-eq), [Mixing](../mixing.md).
+See also: [`track.eqCut`](cmd-track.md#track-eqcut), [`track.eqOn`](cmd-track.md#track-eqon), [`bus.eq`](cmd-track.md#bus-eq), [`mixing`](lib-switchback-sound.md#mixing).
 
 ## track.eqCut
 
@@ -1897,7 +1897,7 @@ track.level track=2 value=65
 song.tracks[2].level: was 80, now 65
 ```
 
-See also: [`track.pan`](cmd-track.md#track-pan), [`track.mute`](cmd-track.md#track-mute), [`bus.level`](cmd-track.md#bus-level), [Mixing](../mixing.md).
+See also: [`track.pan`](cmd-track.md#track-pan), [`track.mute`](cmd-track.md#track-mute), [`bus.level`](cmd-track.md#bus-level), [`mixing`](lib-switchback-sound.md#mixing).
 
 ## track.lock
 
@@ -2192,7 +2192,7 @@ track.out track=4 value=1
 song.tracks[4].out: added 1
 ```
 
-See also: [`bus.add`](cmd-track.md#bus-add), [`bus.remove`](cmd-track.md#bus-remove), [Mixing](../mixing.md).
+See also: [`bus.add`](cmd-track.md#bus-add), [`bus.remove`](cmd-track.md#bus-remove), [`mixing`](lib-switchback-sound.md#mixing).
 
 ## track.pan
 
@@ -2402,7 +2402,7 @@ track.role track=5 value="LEAD"
 song.tracks[5].role: was "AUTO", now "LEAD"
 ```
 
-See also: [`track.level`](cmd-track.md#track-level), [Mixing](../mixing.md).
+See also: [`track.level`](cmd-track.md#track-level), [`mixing`](lib-switchback-sound.md#mixing).
 
 ## track.select
 
@@ -2456,7 +2456,7 @@ track.send track=2 send=0 value=40
 song.tracks[2].sends[0]: was 0, now 40
 ```
 
-See also: [`track.sendPre`](cmd-track.md#track-sendpre), [`bus.add`](cmd-track.md#bus-add), [Mixing](../mixing.md).
+See also: [`track.sendPre`](cmd-track.md#track-sendpre), [`bus.add`](cmd-track.md#bus-add), [`mixing`](lib-switchback-sound.md#mixing).
 
 ## track.sendPre
 

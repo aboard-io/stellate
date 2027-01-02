@@ -1,0 +1,50 @@
+# BIG DIPPER: the ride plays it. Each post the car goes by knocks on a filter that is ringing at the nearest note to how high the car is, so the tune is
+# the shape of the track and its time is the weight of the car: it hurries through the dips and hangs at the tops. When it tips over one, a
+# second filter answers an octave down. Move a post and the tune and the time both change. Nothing here counts.
+# @icon studioWest
+# @title Big Dipper
+# @about A car rolling on a track plays ringing filters: quick in the dips, slow over the tops.
+use "switchback"
+
+track.select track=1
+let r = rack("BIG DIPPER")
+style(r, "switchback")
+let c = switchback(r)
+
+track("theride", [1, 0.15, 0.8, 0.3, 0.65, 0, 0.5, 0.25])
+set("theride.car", "gravity", 0.11)
+set("theride.car", "drag", 0.02)
+set("theride.car", "chain", 0.7)
+patch(c.keys.strike, c.ride.start)
+# how high, on the song's own notes, held at every post
+set("processor.by1", "amt", 1.6)
+patch(c.ride.height, c.proc.in1)
+patch(c.keys.note, c.proc.in2)
+patch(c.ride.post, c.down.step)
+patch(c.proc.out, c.near.input)
+patch(c.near.out, c.down.input)
+# knocked, it rings
+set("qfilter1.freq", "hz", 523.25)
+set("qfilter1.q", "v", 0.9)
+patch(c.down.first, c.q1.freq)
+patch(c.ride.post, c.q1.ping)
+set("qfilter2.freq", "hz", 130.8)
+set("qfilter2.q", "v", 0.9)
+patch(c.down.third, c.q2.freq)
+patch(c.ride.falls, c.q2.ping)
+patch(c.q1.band, c.mix.in1)
+patch(c.q2.low, c.mix.in2)
+set("mixer.level2", "amt", 1.3)
+patch(c.mix.out, c.late.input)
+set("buckets.time", "v", 78)
+set("buckets.back", "v", 0.35)
+set("buckets.line", "tone", 2600)
+patch(c.keys.gate, c.one.ina)
+timed("twoslopes1.a", 0.004, 1.2)
+patch(c.late.mixed, c.gates.in1)
+patch(c.one.outa, c.gates.lin1)
+patch(c.gates.out1, r.out)
+play(r, 1400)
+patch.value key="gain" value=-0.90
+pattern.length value=64
+note.add notes=[{s: 0, n: 60, l: 15, v: 84}, {s: 16, n: 57, l: 15, v: 101}, {s: 32, n: 53, l: 15, v: 80}, {s: 48, n: 62, l: 15, v: 96}]

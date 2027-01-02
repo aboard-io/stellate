@@ -3,8 +3,8 @@
 # wins, what is kept from note to note, comes with it. Its first twelve knobs are the ones lanes and controllers move.
 use "racks"
 
-# instrument KIND alone in rack R, its knobs at SET ({cutoff: 400}), RIDES the knobs on the twelve, in order
-def classic(r, kind, title, at, rides, hold)
+# one of them put in a rack and not played yet: a case with several is played once, when all of them stand in it
+def stood(r, kind, title, at, rides)
   let m = module(r, title)
   design.model unit=kind module=m.name id=m.p x=m.x y=m.y face=m.face row=m.row
   for k in keys(at)
@@ -17,8 +17,14 @@ def classic(r, kind, title, at, rides, hold)
     design.wire from=f"{m.p}.o_out" out=0 to="out" in=0
   end
   design.juice amount=0
-  play(r, hold)
   return {r: r, m: m}
+end
+
+# instrument KIND alone in rack R, its knobs at SET ({cutoff: 400}), RIDES the knobs on the twelve, in order
+def classic(r, kind, title, at, rides, hold)
+  let c = stood(r, kind, title, at, rides)
+  play(r, hold)
+  return c
 end
 
 # how its keys are played, on the shown track
@@ -139,6 +145,70 @@ def wave_cube(r, waves, at)
   play(r, 8000)
   track.mode mode=0
   return {r: r, m: m}
+end
+
+# FEVER's own words, in the engine's order (src/stellate88/UnitFever.cpp): its drawn waves, what can move something, and what can be moved
+def fever_waves()
+  return ["organ", "vowels", "glass", "bell", "comb", "hollow", "sweep", "teeth", "bits", "pinch", "metal", "talk", "octaves", "rust", "reed", "choir"]
+end
+def fever_movers()
+  return ["", "env1", "env2", "env3", "lfo1", "lfo2", "lfo3", "key", "touch", "press", "wheel", "dice", "step"]
+end
+def fever_moved()
+  return ["", "pitch", "pitch2", "wave1", "wave2", "width", "mix", "fm", "ring", "noise", "cutoff1", "cutoff2", "peak", "drive", "loudness", "place", "speed"]
+end
+
+# twelve voices that run hot. WAVES names the two drawn waves ("vowels"; "" where there is none), ROUTES says what moves what, up to sixteen:
+# [["lfo1", "cutoff1", 0.3]]; STEPS is the arpeggio's, each [how long, how hard], both 0 to 1
+def fever(r, at, waves, routes, steps)
+  for w in waves as i
+    for x in fever_waves() as k
+      if x == w
+        at[f"table{i + 1}"] = k
+      end
+    end
+  end
+  let i = 1
+  for q in routes
+    let a = -1
+    let b = -1
+    for x in fever_movers() as k
+      if x == q[0]
+        a = k
+      end
+    end
+    for x in fever_moved() as k
+      if x == q[1]
+        b = k
+      end
+    end
+    if a < 1 or b < 1 or i > 16
+      fail (f"FEVER has no route from {q[0]} to {q[1]}")
+    end
+    at[f"from{i}"] = a
+    at[f"to{i}"] = b
+    at[f"by{i}"] = q[2]
+    i = i + 1
+  end
+  # (the three it comes with, where nothing took their place)
+  for k in [3, 4, 5]
+    if k >= i
+      at[f"by{k}"] = 0
+    end
+  end
+  for s in steps as k
+    at[f"long{k + 1}"] = s[0]
+    at[f"force{k + 1}"] = s[1]
+  end
+  if len(steps) > 0
+    at.arp_steps = len(steps)
+  end
+  let c = classic(r, "fever", "FEVER", at, ["heat", "cutoff1", "peak1", "wave1", "width1", "wave2", "drive", "fm", "decay2", "delay", "wheel", "bend"], 9000)
+  design.wire from=f"{c.m.p}.o_left" out=0 to="out" in=0
+  design.wire from=f"{c.m.p}.o_right" out=0 to="out" in=1
+  track.mode mode=0
+  keys_play({glide: 0, glideMode: 0, keep: 1, priority: 1, again: 0})
+  return c
 end
 
 # what can move something in ORRERY, and what can be moved, in the engine's own order (src/stellate88/UnitOrrery.cpp)

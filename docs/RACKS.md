@@ -4,7 +4,7 @@
 
 Open **Racks** in the browser and choose **Modular**. Each cabinet has panels on rails and jacks you can connect with cables. The track plays the patch, the song saves it and each edit creates one undo step.
 
-For a custom case see [Eurorack](EURORACK.md). For switch routing see [the Matrix Cabinet](MATRIX-CABINET.md). To trace a signal see [rack lamps](RACK-LAMPS.md).
+For a custom case see [Eurorack](EURORACK.md). For switch routing see [the Matrix Cabinet](MATRIX-CABINET.md). To trace a signal see [rack lamps](RACK-LAMPS.md). For the machines being built now see [the design note](RACK-MACHINES.md).
 
 ## Using one
 
@@ -37,10 +37,10 @@ For a custom case see [Eurorack](EURORACK.md). For switch routing see [the Matri
 An instrument with its own panel occupies one module in the rack. It runs in a separate engine slot and uses no rack instructions. The sample comparison in `tests/rack-whole.test.mjs` checks that adding a neighboring module leaves its output unchanged. The four categories share the `S88Wholes` registry in `ui/os/core/rack-whole.js`.
 
 - a **model**: a MODEL whose unit is the machine (`walnut`, `quintet`, `orrery`, `silverfish`, `fieldcase`, `wavecube`,
-  and the six [monosynths](CLONES.md): `snapper`, `basement`, `cricket`, `tandem`, `taproot`, `triphammer`, and the [four complex voices](COMPLEX-VOICES.md));
+  and the seven [monosynths](CLONES.md): `snapper`, `basement`, `cricket`, `tandem`, `taproot`, `triphammer`, `telltale`, the poly synth `fever` ([rack machines](RACK-MACHINES.md)), and the [four complex voices](COMPLEX-VOICES.md));
 - a **patch**: a MODEL with `unit: 'rack'`, `whole: 'fm6'` and the patch in `inner`. A knob inside is named by its path,
   `fm6>op2.ph`. The drawn page's settings are in `sheet`.
-- a **track**: a MODEL whose unit is `track` (`boom`, `club`, `mayfly`, `sideboard`, `jacquard`, `glass`, `cascade`). It is a whole drum track of the engine, with its kit and its own beat,
+- a **track**: a MODEL whose unit is `track` (`boom`, `club`, `mayfly`, `sideboard`, `jacquard`, `glass`, `cascade`, `crate`). It is a whole drum track of the engine, with its kit and its own beat,
   lent to the rack (below).
 - a **lab**: a MODEL whose unit is an instrument that has a page of its own (`dronelab`, `fourthhand`, `eightyfive`), with the page's own state (below).
 
@@ -49,7 +49,7 @@ To register an instrument, add its rack file and an entry to `S88Wholes.ALL`. Su
 | Instrument | Jacks in, after PITCH and GATE | Out |
 | --- | --- | --- |
 | Field Case | the patch points of its own panel | its own |
-| Boom Machine, Club Machine, Mayfly, Sideboard, Jacquard, Looking Glass, Cascade | STRIKE, one for each drum. They have no PITCH and no GATE | OUT L, OUT R, and one for each drum |
+| Boom Machine, Club Machine, Mayfly, Sideboard, Jacquard, Looking Glass, Cascade, Milk Crate | STRIKE, one for each drum. They have no PITCH and no GATE | OUT L, OUT R, and one for each drum |
 | Walnut | CUTOFF, EMPHASIS, LEVEL, EXT IN | OUT, OSC 3 |
 | Quintet | CUTOFF, RESO, WHEEL, LEVEL | OUT L, OUT R, OSC B |
 | Chandelier | CUTOFF, EMPHASIS, WHEEL, LEVEL | OUT L, OUT R, OSC 3 |
@@ -297,6 +297,7 @@ A song has four groups, so four is also the most that can go anywhere. Code: `sr
 | West Cabinet | 27, in four rows: the whole 200 system | West Cabinet, Arcs, Bell, Bongos, Drift, Vocoder |
 | West Suitcase | 9, in two rows: the 208's panel in parts, with touch keys | West Suitcase, Bongos, Tides |
 | Hundred | 9, in two rows: the first West Coast modular, with twelve plates to touch | Hundred, Points, Signal, Siding, Crossing, Last car, Uplink, Beacon, Orbit, Eclipse, Return |
+| [Switchback](RACK-MACHINES.md#switchback) | 32, in four rows: slopes that are whatever they are patched to be, a touch sequencer, and a car on a track | Switchback, Barker, Big Dipper, Crooked Stairs, Ghost Train, One Slope, Palm Reader, Penny Arcade, Three Blind Mice, Undertow |
 
 The other racks (acid boxes, the small east and west systems, the drum and bass pair) are under **Small racks**.
 
@@ -315,6 +316,7 @@ it is as a knob turns.
 | Cabinets 55, 35, 15 | satin black, white lettering | tall black with a spun top, a pointer for ranges, slides | quarter-inch nickel | walnut | black, silver, bronze, ivory |
 | West | brushed metal, blue lettering | blue skirts with a spun or silver top, bat levers | bananas, coloured by what they carry; small nickel for sound | teak; the 208 in a grained suitcase | aluminium, cream, grey, red, dark |
 | Hundred | pale aluminium, thin leaning blue lettering | fluted skirts under polished domes, plungers that light, copper touch plates | bananas for voltages, small in a six-sided nut for sound | walnut | aluminium, blue, cream, black |
+| Switchback | cream enamel with one large painted shape a panel, slab lettering | dark, eight-lobed; red sliders | bananas, white for sound, blue for a voltage, red for a pulse in a printed square | wood, painted red | cream, night, mint, poster |
 | Eurorack | each module its own plate | mixed | small, with a printed ring for an output | ash, slotted rails | mixed, aluminium, black |
 | Small racks | black wrinkle paint | cream, eight-lobed | quarter-inch | grained cloth | black, walnut, silver, yellow |
 | Matrix Cabinet | brushed metal | coloured caps, matrix sliders | none | see [its page](MATRIX-CABINET.md) | five metals |

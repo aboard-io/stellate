@@ -1,0 +1,15 @@
+# TRIVET, VIGIL: Slow. The gong is waiting for a tune that is hardly told at all.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/trivet-vigil.spl
+# @icon T_OSC
+# @title Trivet, Vigil
+# @about Slow. The gong is waiting for a tune that is hardly told at all.
+use "monos"
+
+track.select track=1
+let c = trivet(rack("TRIVET, VIGIL"), story("0~ 7~ . 12~ 10 . 3~ 5", {retell: 0.15, seed: 19, clock: 1, glide: 0.3, wave: 0, sub: 0.3, cutoff: 500, resonance: 0.35, env: 0.25, attack: 0.15, decay: 1.5, sustain: 0.6, release: 0.9, gate: 0.95, lfo_rate: 4.8, lfo_pitch: 0.06, volume: 0.5}), {rain: 1, drop: 1.6, spread: 1, cutoff: 800, resonance: 0.25, env: 0.25, loud_attack: 0.05, loud_decay: 2.4, vol1: 0.1, vol2: 0.1, root1_vol: 0.7, root2_vol: 0.65, root3_vol: 0.6, root4_vol: 0.55, ring1: 2, ring2: 3, ring3: 5, ring4: 7, volume: 0.5}, {freq1: -12, freq2: -12, vol1: 0.2, vol2: 0.1, noise: 0.01, decay: 2.5, cutoff: 500, anvil: 0.9, size: -7, metal: 0.72, ring: 8, bounce: 0, force1: 1, force2: 0, force3: 0, force4: 0, force5: 0.5, force6: 0, force7: 0, force8: 0, volume: 0.5})
+patch(c.t, "clock_out", c.r, "clock_in")
+patch(c.t, "clock_out", c.h, "clock_in")
+patch(c.t, "echo_pitch", c.r, "pitch")
+patch.value key="gain" value=-8.00
+pattern.length value=16
+note.add notes=acid(48, "0 - - - - - - - - - - - - - - -")

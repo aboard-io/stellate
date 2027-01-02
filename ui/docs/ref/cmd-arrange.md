@@ -355,7 +355,7 @@ place.render value="PHONES"
 song.tracks[0].place: added {"render":"PHONES"}
 ```
 
-See also: [`place.value`](cmd-arrange.md#place-value), [`place.orbit`](cmd-arrange.md#place-orbit), [Mixing](../mixing.md).
+See also: [`place.value`](cmd-arrange.md#place-value), [`place.orbit`](cmd-arrange.md#place-orbit), [`mixing`](lib-switchback-sound.md#mixing).
 
 ## place.reset
 

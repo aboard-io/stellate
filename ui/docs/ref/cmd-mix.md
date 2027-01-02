@@ -658,7 +658,7 @@ mix.glue value=45
 song.mix.glue: was 0, now 45
 ```
 
-See also: [`mix.comp`](cmd-mix.md#mix-comp), [`mix.limiter`](cmd-mix.md#mix-limiter), [Mixing](../mixing.md).
+See also: [`mix.comp`](cmd-mix.md#mix-comp), [`mix.limiter`](cmd-mix.md#mix-limiter), [`mixing`](lib-switchback-sound.md#mixing).
 
 ## mix.learn
 
@@ -847,7 +847,7 @@ song.tracks[1].level: was 80, now 57
 song.mix.gain: was 0, now 3.5
 ```
 
-See also: [`mix.smartUndo`](cmd-mix.md#mix-smartundo), [`mix.ab`](cmd-mix.md#mix-ab), [Mixing](../mixing.md).
+See also: [`mix.smartUndo`](cmd-mix.md#mix-smartundo), [`mix.ab`](cmd-mix.md#mix-ab), [`mixing`](lib-switchback-sound.md#mixing).
 
 ## mix.smartUndo
 
@@ -990,7 +990,7 @@ song.tracks[3].joins: added []
 and 6 more changes
 ```
 
-See also: [`mix.smart`](cmd-mix.md#mix-smart), [`voice.phrasing`](cmd-voice.md#voice-phrasing), [Mixing](../mixing.md).
+See also: [`mix.smart`](cmd-mix.md#mix-smart), [`voice.phrasing`](cmd-voice.md#voice-phrasing), [`mixing`](lib-switchback-sound.md#mixing).
 
 ## mix.width
 

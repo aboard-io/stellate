@@ -1,0 +1,12 @@
+# FEVER HIGH NOON
+# Run from an empty machine: node tools/spl.js ui/spl/racks/fever-high-noon.spl
+# @icon T_OSC
+# @title Fever High Noon
+# @about A lead for the last eight bars. Hold it and it catches fire.
+use "classics"
+
+track.select track=1
+fever(rack("FEVER HIGH NOON"), {play: 2, glide: 0.3, kind1: 1, saws1: 7, wave1: 0.8, width1: 0.42, vol1: 0.8, kind2: 1, saws2: 5, wave2: 0.7, width2: 0.5, semi2: 12, vol2: 0.4, cutoff1: 5200, peak1: 0.15, opens1: 0.35, drive: 0.3, shape: 0, attack1: 0.008, decay1: 1, sustain1: 0.95, release1: 0.35, lfo1_rate: 5.3, lfo1_again: 1, attack3: 0.9, decay3: 2, sustain3: 1, release3: 0.3, chorus: 0.3, delay: 0.4, delay_time: 5, delay_back: 0.45, room: 0.4, room_size: 0.65, sweat: 1, hot_drive: 0.6, hot_spread: 0.5, hot_open: 0.4, hot_short: 0, heat: 0.1, apart: 0}, [], [["lfo1", "pitch", 0.07], ["env3", "ring", 0.15], ["touch", "cutoff1", 0.12]], [])
+patch.value key="gain" value=-8.50
+pattern.length value=64
+note.add notes=chords(69, [[0, 6, [0]], [6, 2, [3]], [8, 6, [7]], [14, 2, [5]], [16, 10, [3]], [26, 3, [2]], [29, 3, [0]], [32, 6, [-4]], [38, 2, [0]], [40, 6, [3]], [46, 2, [7]], [48, 15, [10]]])

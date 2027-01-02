@@ -1,0 +1,66 @@
+# PENNY ARCADE: a drum machine with no drums in it. Filters are knocked until they ring: one low and swooping, one like a wood block; a handful of noise is
+# let through a third for the hat. The knocks are one clock divided by 3, by 4 and by 5, and a panel of logic that only
+# lets some of them by, so it is sixty steps long and nobody wrote it.
+# @icon studioWest
+# @title Penny Arcade
+# @about Drums made by knocking on filters, to a rhythm made by dividing one clock three ways.
+use "switchback"
+
+track.select track=1
+let r = rack("PENNY ARCADE")
+style(r, "switchback")
+let c = switchback(r)
+
+set("touch.rate", "hz", 7.6)
+patch(c.keys.strike, c.touch.reset)
+patch(c.touch.pulse, c.divide.input)
+patch(c.keys.strike, c.divide.back)
+# the big one: a knock, and its pitch falls
+patch(c.divide.by4, c.q1.ping)
+set("qfilter1.freq", "hz", 48)
+set("qfilter1.q", "v", 0.78)
+timed("twoslopes1.a", 0.0002, 0.09)
+patch(c.divide.by4, c.one.triga)
+set("processor.by1", "amt", 2)
+patch(c.one.outa, c.proc.in1)
+patch(c.proc.out, c.q1.freq)
+patch(c.q1.low, c.mix.in1)
+set("mixer.level1", "amt", 2)
+# the block, where the threes and the fives are not together
+patch(c.divide.by3, c.logic.a)
+patch(c.divide.by5, c.logic.b)
+patch(c.logic.one, c.q2.ping)
+set("qfilter2.freq", "hz", 620)
+set("qfilter2.q", "v", 0.86)
+patch(c.noise.caught, c.q2.freq)
+patch(c.logic.one, c.noise.step)
+patch(c.q2.band, c.mix.in2)
+set("mixer.level2", "amt", 1.4)
+# the hat: noise and a ring of two waves, a short slope
+set("pitchosc.osc", "hz", 31.7)
+set("timbreosc1.osc", "hz", 43.3)
+set("timbreosc1.timbre", "v", 0.5)
+patch(c.pitch.pulse, c.ring.input)
+patch(c.osc1.out, c.ring.carrier)
+set("balance.balance", "v", 0.9)
+patch(c.ring.out, c.edges.input)
+set("slopefilter.freq", "hz", 7600)
+set("slopefilter.width", "v", 0.7)
+patch(c.edges.band, c.gates.in1)
+timed("twoslopes1.b", 0.0005, 0.045)
+patch(c.touch.pulse, c.one.trigb)
+patch(c.one.outb, c.gates.exp1)
+patch(c.gates.out1, c.mix.in3)
+set("mixer.level3", "amt", 0.5)
+# the key lets it all through
+timed("twoslopes2.a", 0.002, 0.2)
+patch(c.keys.gate, c.two.ina)
+patch(c.mix.out, c.shape.in1)
+set("threeshapers.shape1", "v", 0.12)
+patch(c.shape.out1, c.gates.in4)
+patch(c.two.outa, c.gates.lin4)
+patch(c.gates.out4, r.out)
+play(r, 400)
+patch.value key="gain" value=2.30
+pattern.length value=32
+note.add notes=[{s: 0, n: 48, l: 31, v: 84}]

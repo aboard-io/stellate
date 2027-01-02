@@ -495,9 +495,51 @@ double pow2(double x) { // 2^x, -24..24: a power of two (exact) times a polynomi
 double foldTri(double x) { double t = (x + 1) / 4; t -= std::floor(t); return t < 0.5 ? 4 * t - 1 : 3 - 4 * t; } // (OscLib's fold)
 double foldInt(double x) { double t = (x + 1) / 4; t -= std::floor(t); return t < 0.5 ? 4 * (2 * t * t - t) : 4 * (3 * t - 2 * t * t - 1); } // its integral
 constexpr double RPI = 3.141592653589793;
+// (BSLOPE) a sample of it, the same in a block and in four voices. ST 0 follows X, 1 on its way up to 1, 2 on its way down to X. LEFT is how much
+// of the sample it ended in was over, for a trigger that its own end gave: that arrives a sample late, and the time is given back, so a slope
+// that sets itself off is in tune
+inline double slopeStep(double x, double t, double up, double dn, double& y, double& st, double& tp, double& left) {
+    const bool hit = t > 0.5 && !(tp > 0.5);
+    tp = t;
+    const double was = y;
+    if (st == 0) {
+        if (!hit) {
+            const double dv = x - y;
+            y = dv > up ? y + up : dv < -dn ? y - dn : x;
+            left = 0;
+            return y;
+        }
+        st = 1; y += up * (1 + left); left = 0;
+    } else if (st == 1) y += up;
+    else y -= dn;
+    if (st == 1 && !(y < 1)) { double over = (y - 1) / up; if (over > 1) over = 1; y = 1 - over * dn; st = 2; if (y > x) return y; if (!(x < 1)) { y = 1; st = 0; return y; } left = (x - y) / dn; y = x; st = 0; return y; }
+    if (st == 2 && !(y > x)) { if (was >= x) { left = (x - y) / dn; y = x; } else y = was; st = 0; }
+    return y;
+}
+// (BRIDE) a sample of it: H the eight heights. The slope between two posts is a cosine's near enough, so a post is a round top and not a corner
+inline double rideStep(double push, double brake, double go, const double* h, double grav, double drag, double chain, double& at, double& v, double& last) {
+    if (go > 0.5 && !(last > 0.5)) { const double off = 0.5 * std::sqrt(grav > 0 ? grav : 0); at = 0; v = chain > off ? chain : off; } // (shoved off: a post is flat on top)
+    last = go;
+    int s = int(at); if (s < 0 || s > 7) { s = 0; at = 0; }
+    const double f = at - s, slope = (h[s + 1 < 8 ? s + 1 : 0] - h[s]) * 6 * f * (1 - f), b = !(brake > 0) ? 0 : brake > 1 ? 1 : brake;
+    v += grav * (push - slope);
+    v -= v * (drag + b * b * 0.01);
+    if (s == 7 && v < chain) v = chain;
+    v = !(v > -0.25) ? -0.25 : v > 0.25 ? 0.25 : v;
+    const double was = at;
+    at += v;
+    if (at >= 8) at -= 8;
+    if (at < 0) at += 8;
+    if (!(at >= 0 && at < 8)) at = 0;
+    return was;
+}
 // ---- the second batch's maths (doubles, + - x / floor and sqrt: the core's the same bits)
 double csatD(double x) { x = x > 1.5 ? 1.5 : x < -1.5 ? -1.5 : x; return x * (1 - x * x * (4.0 / 27)); } // (the filter library's csat)
 double unit(double x) { return !(x >= 0) ? 0 : x > 1 ? 1 : x; }
+/** BSVF's damping at a resonance of 0..1: down to a Q of 10; RING, to 500, where a knock on it is a bell */
+double svfDamp(double r, bool ring) { const double u = unit(r), o = 1 - u; return ring ? 0.002 + 1.998 * (o * o) : 2 - 1.9 * u; }
+/** and its band state, ringing: as it is up to 1, held softly past it (clipped all the way down, the ring would be eaten) */
+double svfHold(double y) { const double far = std::fabs(y) - 1; return far > 0 ? (y < 0 ? -1.0 : 1.0) * (1 + 1.5 * csatD(far / 1.5)) : y; }
 // 2x oversampling's half-band: two paths of three first-order all-passes (in z^2), 95 dB down past 0.29 of the high
 // rate, flat to 0.21 (at 48 kHz: flat to 20 kHz, the images above 28 kHz gone). Path 0 the even coefficients
 constexpr double HB[6] = { 0.04536216434896102, 0.16808748123450207, 0.33714968797907374, 0.5223778543083537, 0.7080641363635384, 0.8974455911727738 };
@@ -578,6 +620,8 @@ void blockAccess(const Ins& in, int* rd, int& nr, int* wr, int& nw) {
     case BVCO: rd[nr++] = (q >> 4) & 15; rd[nr++] = (q >> 8) & 15; rd[nr++] = (q >> 12) & 15; break;
     case BLADDER: case BSVF: case BDIODE: case BPHASER: case BRING: rd[nr++] = q & 15; rd[nr++] = (q >> 4) & 15; break;
     case BPOLES: rd[nr++] = q & 15; rd[nr++] = (q >> 4) & 15; rd[nr++] = (q >> 8) & 15; break;
+    case BSLOPE: rd[nr++] = q & 15; rd[nr++] = (q >> 4) & 15; rd[nr++] = (q >> 8) & 15; break;
+    case BRIDE: rd[nr++] = q & 15; rd[nr++] = (q >> 4) & 15; break;
     case BCHASE: rd[nr++] = q & 15; break;
     case BFOLD: case BSH: case BLPG: case BSEL: case BQGATE: rd[nr++] = q & 15; break;
     case DLOOP: case BCOMB: rd[nr++] = (q >> 4) & 15; break;
@@ -1149,6 +1193,8 @@ int kept(int op) {
     case BFOLD: case BSLEW: return 1;
     case BSH: return 2;
     case BSTEP: return 6;
+    case BSLOPE: return 4;
+    case BRIDE: return 3;
     case BPICK: return 0;
     case BDRIFT: return 4;
     case DLOOP: case BCOMB: return 1;
@@ -1321,7 +1367,8 @@ void Machine::decode() {
         case NATIVE: x.p = N[int(in.imm)].get(); x.x[0] = R[in.a + 1]; x.x[1] = R[in.d + 1]; x.k = &K[in.b]; break;
         case BVCO: for (const Ins* p = whole; p < whole + idx; ++p) if (p->op == BVCO) ++x.n; x.p = &edges[x.n]; x.x[0] = R[(q >> 4) & 15]; x.x[1] = R[(q >> 8) & 15]; x.x[2] = R[(q >> 12) & 15]; break;
         case BCLEAN: for (const Ins* p = whole; p < whole + idx; ++p) if (p->op == BCLEAN) ++x.n; x.p = &clean[x.n]; break;
-        case BSTEP: x.x[0] = R[q & 15]; x.x[1] = R[(q >> 4) & 15]; break;
+        case BSLOPE: x.x[2] = R[(q >> 8) & 15]; [[fallthrough]];
+        case BRIDE: case BSTEP: x.x[0] = R[q & 15]; x.x[1] = R[(q >> 4) & 15]; break;
         case BFOLD: case BSH: case BLPG: x.x[0] = R[q & 15]; break;
         case DLOOP: case BCOMB: x.p = &L[q & 3]; x.x[0] = R[(q >> 4) & 15]; break;
         case BPOLES: x.x[2] = R[(q >> 8) & 15]; [[fallthrough]];
@@ -1536,7 +1583,7 @@ void Machine::decode() {
             int c = 0;
             if (x.a) out[c++] = &x.a;
             if (x.b) out[c++] = &x.b;
-            const int nx = x.op == BVCO || x.op == BPOLES ? 3 : x.op == BPHASER || x.op == BRING || x.op == BLADDER || x.op == BSTEP || x.op == BSVF || x.op == BDIODE ? 2 : x.op == BFOLD || x.op == BSH || x.op == BLPG || x.op == NATIVE || x.op == DLOOP || x.op == BCOMB || x.op == BSEL || x.op == BCHASE || x.op == BQGATE ? 1 : 0;
+            const int nx = x.op == BVCO || x.op == BPOLES || x.op == BSLOPE ? 3 : x.op == BRIDE || x.op == BPHASER || x.op == BRING || x.op == BLADDER || x.op == BSTEP || x.op == BSVF || x.op == BDIODE ? 2 : x.op == BFOLD || x.op == BSH || x.op == BLPG || x.op == NATIVE || x.op == DLOOP || x.op == BCOMB || x.op == BSEL || x.op == BCHASE || x.op == BQGATE ? 1 : 0;
             for (int q = 0; q < nx; ++q) out[c++] = const_cast<const double**>(&x.x[q]);
             return c;
         };
@@ -2215,6 +2262,27 @@ void Machine::execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, dou
             k[0] = ph; k[1] = st; k[2] = lp; k[3] = lr; k[4] = at; k[5] = pace;
             break;
         }
+        case BSLOPE: {
+            const double *tr = xi.x[0], *uo = xi.x[1], *fo = xi.x[2];
+            double* k = &K[in.b];
+            const bool hasUp = (int(im) & 4096) != 0, hasDn = (int(im) & 8192) != 0;
+            double y = k[0], st = k[1], tp = k[2], left = k[3], up = k[4], dn = k[5], ou = 0, od = 0;
+            for (int i = 0; i < m; ++i) {
+                if (hasUp && uo[i] != ou) { ou = uo[i]; up = k[4] * pow2(ou); }
+                if (hasDn && fo[i] != od) { od = fo[i]; dn = k[5] * pow2(od); }
+                d[i] = slopeStep(a[i], tr[i], up, dn, y, st, tp, left);
+            }
+            k[0] = y; k[1] = st; k[2] = tp; k[3] = left;
+            break;
+        }
+        case BRIDE: {
+            const double *br = xi.x[0], *go = xi.x[1];
+            double* k = &K[in.b];
+            double at = k[0], v = k[1], last = k[2];
+            for (int i = 0; i < m; ++i) d[i] = rideStep(a[i], br[i], go[i], k + 6, k[3], k[4], k[5], at, v, last);
+            k[0] = at; k[1] = v; k[2] = last;
+            break;
+        }
         case BPICK: {
             const double* k = &K[in.b];
             const int q = int(im), n = (q & 15) + 1;
@@ -2345,7 +2413,7 @@ void Machine::execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, dou
             const double* hz = xi.x[0];
             const double* rs = xi.x[1];
             const int mode = (int(im) >> 8) & 7;
-            const bool clean_ = (int(im) >> 11) & 1;
+            const bool clean_ = (int(im) >> 11) & 1, ring = (int(im) >> 12) & 1;
             double* k = xi.k;
             double s0 = k[0], s1 = k[1];
             const double sh = unit(k[2]), mg = 1 / (sh > 0.5 ? sh : 1 - sh), w = RPI / sr, top = 0.45 * sr, low = 0.0001 * sr;
@@ -2355,11 +2423,11 @@ void Machine::execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, dou
                 if (!(f == c[0] && r == c[1] && sr == c[2])) {
                     c[0] = f; c[1] = r; c[2] = sr;
                     f = !(f >= low) ? low : f > top ? top : f;
-                    const double g = tanP(f * w), kk = 2 - 1.9 * unit(r), a1 = 1 / (1 + g * (g + kk));
+                    const double g = tanP(f * w), kk = svfDamp(r, ring), a1 = 1 / (1 + g * (g + kk));
                     c[3] = a1; c[4] = g * a1; c[5] = g * c[4]; c[6] = kk;
                 }
                 const double x = a[i], v3 = x - s1, v1 = c[3] * s0 + c[4] * v3, v2 = s1 + c[4] * s0 + c[5] * v3;
-                s0 = clean_ ? 2 * v1 - s0 : 2.5 * csatD((2 * v1 - s0) * 0.4); // (the band integrator's soft clip; clean: none)
+                s0 = clean_ ? 2 * v1 - s0 : ring ? svfHold(2 * v1 - s0) : 2.5 * csatD((2 * v1 - s0) * 0.4); // (the band integrator's soft clip; clean: none)
                 s1 = 2 * v2 - s1;
                 const double lp = v2, bp = v1, hp = x - c[6] * bp - lp;
                 d[i] = mode == 0 ? lp : mode == 1 ? bp : mode == 2 ? hp : mode == 3 ? lp + hp : ((1 - sh) * lp + sh * hp) * mg;
@@ -2966,7 +3034,7 @@ template <>
 void Machine::exec<1>(Dec* it, Dec* const end, int mm, double bpm, double pos16, double inc16, int i0) {
 #if defined(__clang__) || defined(__GNUC__)
     if (it == end) return;
-    static_assert(OP_COUNT == 111, "Update computed-goto table when OP_COUNT changes");
+    static_assert(OP_COUNT == 113, "Update computed-goto table when OP_COUNT changes");
     static const void* const kDispatch[DISPATCH_COUNT] = {
         &&lbl_NOP, &&lbl_KSET, &&lbl_KMOV, &&lbl_KADD, &&lbl_KSUB, &&lbl_KMUL, &&lbl_KDIV, &&lbl_KMIN, &&lbl_KMAX, &&lbl_KADDI,
         &&lbl_KMULI, &&lbl_KPOW, &&lbl_KSIN, &&lbl_KFLOOR, &&lbl_KIFNEG, &&lbl_KLEN, &&lbl_KLAST, &&lbl_QLP, &&lbl_QHP, &&lbl_QAP,
@@ -2979,7 +3047,7 @@ void Machine::exec<1>(Dec* it, Dec* const end, int mm, double bpm, double pos16,
         &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY,
         &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_SAMPLE, &&lbl_NOP, &&lbl_QVAR, &&lbl_BSLIDE, &&lbl_KCMP, &&lbl_BCMP, &&lbl_KSEL,
         &&lbl_DCUBIC, &&lbl_BQGATE, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY,
-        &&lbl_HEAVY,
+        &&lbl_HEAVY, &&lbl_HEAVY, &&lbl_HEAVY,
         &&lbl_SUB_MUL_ADD, &&lbl_MUL_ADD, &&lbl_TAP_LAST, &&lbl_FILL_WRITE, &&lbl_MUL_SUB_SUB_MUL, &&lbl_MUL_ADD_ADD,
         &&lbl_SATURATE, &&lbl_COMPARE, &&lbl_POLY_STEP, &&lbl_BMAD, &&lbl_BSCALE_ADD, &&lbl_BLERP
     };
@@ -4033,6 +4101,22 @@ void MachineQuad::runLaneOp(const DecQ& xi, const Ins& in, int m, int v, double 
         K[in.b][v] = ph; K[in.b + 1][v] = st; K[in.b + 2][v] = lp; K[in.b + 3][v] = lr; K[in.b + 4][v] = at; K[in.b + 5][v] = pace;
         break;
     }
+    case BSLOPE: {
+        const int q = int(im);
+        const double up = K[in.b + 4][v] * (q & 4096 ? pow2(B[(q >> 4) & 15][0][v]) : 1), dn = K[in.b + 5][v] * (q & 8192 ? pow2(B[(q >> 8) & 15][0][v]) : 1);
+        double y = K[in.b][v], st = K[in.b + 1][v], tp = K[in.b + 2][v], left = K[in.b + 3][v];
+        B[in.d][0][v] = slopeStep(B[in.a][0][v], B[q & 15][0][v], up, dn, y, st, tp, left);
+        K[in.b][v] = y; K[in.b + 1][v] = st; K[in.b + 2][v] = tp; K[in.b + 3][v] = left;
+        break;
+    }
+    case BRIDE: {
+        const int q = int(im);
+        double h[8]; for (int j = 0; j < 8; ++j) h[j] = K[in.b + 6 + j][v];
+        double at = K[in.b][v], sp = K[in.b + 1][v], last = K[in.b + 2][v];
+        B[in.d][0][v] = rideStep(B[in.a][0][v], B[q & 15][0][v], B[(q >> 4) & 15][0][v], h, K[in.b + 3][v], K[in.b + 4][v], K[in.b + 5][v], at, sp, last);
+        K[in.b][v] = at; K[in.b + 1][v] = sp; K[in.b + 2][v] = last;
+        break;
+    }
     case BPICK: {
         const int q = int(im), ns = (q & 15) + 1;
         const double x = B[in.a][0][v], fl = std::floor(x);
@@ -4086,18 +4170,18 @@ void MachineQuad::runLaneOp(const DecQ& xi, const Ins& in, int m, int v, double 
     }
     case BSVF: {
         const int q = int(im), mode = (q >> 8) & 7;
-        const bool cl = (q >> 11) & 1;
+        const bool cl = (q >> 11) & 1, ring = (q >> 12) & 1;
         double s0 = K[in.b][v], s1 = K[in.b + 1][v];
         const double sh = unit(K[in.b + 2][v]), mg = 1 / (sh > 0.5 ? sh : 1 - sh), w = RPI / sr, top = 0.45 * sr, low = 0.0001 * sr;
         double f = B[q & 15][0][v], r = B[(q >> 4) & 15][0][v];
         if (!(f == c[0] && r == c[1] && sr == c[2])) {
             c[0] = f; c[1] = r; c[2] = sr;
             f = !(f >= low) ? low : f > top ? top : f;
-            const double g = tanP(f * w), kk = 2 - 1.9 * unit(r), a1 = 1 / (1 + g * (g + kk));
+            const double g = tanP(f * w), kk = svfDamp(r, ring), a1 = 1 / (1 + g * (g + kk));
             c[3] = a1; c[4] = g * a1; c[5] = g * c[4]; c[6] = kk;
         }
         const double x = B[in.a][0][v], v3 = x - s1, v1 = c[3] * s0 + c[4] * v3, v2 = s1 + c[4] * s0 + c[5] * v3;
-        s0 = cl ? 2 * v1 - s0 : 2.5 * csatD((2 * v1 - s0) * 0.4);
+        s0 = cl ? 2 * v1 - s0 : ring ? svfHold(2 * v1 - s0) : 2.5 * csatD((2 * v1 - s0) * 0.4);
         s1 = 2 * v2 - s1;
         const double lp = v2, bp = v1, hp = x - c[6] * bp - lp;
         B[in.d][0][v] = mode == 0 ? lp : mode == 1 ? bp : mode == 2 ? hp : mode == 3 ? lp + hp : ((1 - sh) * lp + sh * hp) * mg;

@@ -1,0 +1,69 @@
+# GHOST TRAIN: a long way in the dark. Two bending waves a fifth apart are pulled about by a voltage that is never in the same place twice, and by the highest of three
+# slow swings that are all out of step. They go through a slow phase and a short line, and every so often, when the swing crosses the
+# wander, something a long way off is struck. Hold one low key and leave it.
+# @icon studioWest
+# @title Ghost Train
+# @about A drone in the dark, pulled by three slow swings. Hold one low key and wait.
+use "switchback"
+
+track.select track=1
+let r = rack("GHOST TRAIN")
+style(r, "switchback")
+let c = switchback(r)
+
+set("timbreosc1.timbre", "v", 0.06)
+set("timbreosc2.osc", "hz", 1.4985)
+set("timbreosc2.timbre", "v", 0.03)
+# three swings, out of step, and the highest of them
+timed("twoslopes1.a", 3.1, 4.3)
+timed("twoslopes1.b", 1.7, 5.9)
+timed("twoslopes2.a", 2.3, 2.9)
+patch(c.one.enda, c.one.triga)
+patch(c.one.endb, c.one.trigb)
+patch(c.two.enda, c.two.triga)
+patch(c.one.outa, c.peak.in1)
+patch(c.one.outb, c.peak.in2)
+patch(c.two.outa, c.peak.in3)
+set("processor.by1", "amt", 0.45)
+patch(c.peak.middle, c.proc.in1)
+patch(c.proc.out, c.osc1.timbre)
+set("noise.drift", "rate", 0.3)
+patch(c.noise.wander, c.osc2.timbre)
+patch(c.osc1.out, c.mix.in1)
+patch(c.osc2.out, c.mix.in2)
+set("mixer.level2", "amt", 0.35)
+# far off: a bell of a filter, struck where the swing crosses the wander
+patch(c.one.outa, c.compare.input)
+set("compare.level", "v", 0)
+patch(c.noise.wander, c.compare.level)
+patch(c.compare.over, c.q2.ping)
+set("qfilter2.freq", "hz", 392)
+set("qfilter2.q", "v", 0.94)
+set("mixer.level1", "amt", 0.6)
+patch(c.mix.out, c.q1.input)
+set("qfilter1.freq", "hz", 1100)
+set("qfilter1.q", "v", 0.45)
+patch(c.peak.peak, c.q1.freq)
+# (the bell is not in the dark with the rest: it comes in after the filter)
+patch(c.q1.low, c.proc.a)
+patch(c.q2.band, c.proc.b)
+set("processor.fade", "v", 0.3)
+patch(c.proc.faded, c.phase.input)
+set("phase.rate", "hz", 0.07)
+set("phase.sweep", "amt", 1.6)
+set("phase.turns", "fb", 0.3)
+patch(c.phase.out, c.late.input)
+set("buckets.time", "v", 82)
+set("buckets.back", "v", 0.6)
+set("buckets.line", "tone", 1800)
+patch(c.late.mixed, c.gates.in1)
+set("longenvelope.attack", "rise", 1.4)
+set("longenvelope.attack", "fall", 2.5)
+set("longenvelope.sustain", "v", 1)
+patch(c.keys.gate, c.long.gate)
+patch(c.long.out, c.gates.lin1)
+patch(c.gates.out1, r.out)
+play(r, 2800)
+patch.value key="gain" value=0.30
+pattern.length value=64
+note.add notes=[{s: 0, n: 33, l: 64, v: 96}]

@@ -617,6 +617,10 @@ const META_ROWS = [
     'Hexagonal electronic synth-drum brain with dramatic pitch-bending toms, snappy clicks, and disco punch.',
     'drum machine,electronic drum pads,hex drums,synth toms,disco drums,pitch bend drums',
     'kit/shelf/rack-cascade.webp', null],
+  ['crate-machine', 'drums', 'drum-machines', 'Milk Crate',
+    'Twelve-bit sampling drum machine: two banks of eight big pads, ten seconds of memory, and a filter for each pair of outputs.',
+    'sampler,sampling drum machine,twelve bit,gritty drums,break,stab,beat maker,pads',
+    'kit/shelf/rack-crate.webp', null],
   ['standard-drum-kit', 'drums', 'acoustic-kits', 'Standard and studio drum kits',
     'Full acoustic drum kits for rock, pop, and studio production, including General MIDI drums and blank init kit.',
     'drum kit,acoustic drums,rock kit,power kit,studio kit,gm drums,standard kit,kit',
@@ -857,6 +861,7 @@ const RACK_HOME = {
   'field-case': ['rack-field-case', 'synths', 'modular-cabinets', 'Field Case', 'portable modular,semi modular,spring reverb,three oscillators'],
   'hundred': ['rack-hundred', 'synths', 'modular-cabinets', 'Hundred', 'west coast modular,touch plates,eight stages,chance,wavefolder'],
   'matrix-cabinet': ['rack-matrix-cabinet', 'synths', 'modular-cabinets', 'Matrix Cabinet', 'patch matrix,ladder filter,random cutoff,modular'],
+  'switchback': ['rack-switchback', 'synths', 'modular-cabinets', 'Switchback', 'west coast modular,patch programmable,slope generator,function generator,wave multiplier,smooth and stepped,touch sequencer,banana cords'],
   'west': ['rack-west', 'synths', 'modular-cabinets', 'West Coast voice', 'west coast modular,complex oscillator,low pass gate,wavefolder'],
   'west-200': ['rack-west-200', 'synths', 'modular-cabinets', 'West 200', 'west coast modular,complex oscillator,function generator,low pass gate'],
   'west-208': ['rack-west-208', 'synths', 'modular-cabinets', 'West 208', 'portable west coast,easel,touch keyboard,pulser,low pass gate'],
@@ -1187,6 +1192,7 @@ function kitTarget(it) {
     if (slug.includes('sideboard') || slug === 'organ-loft-kit') return 'sideboard-machine';
     if (slug.includes('jacquard') || slug === 'wooden-loom-kit') return 'jacquard-machine';
     if (slug.includes('glass')) return 'glass-machine';
+    if (slug.includes('crate')) return 'crate-machine';
     if (slug.includes('cascade') || slug === 'dry-falls-kit') return 'cascade-machine';
     return 'boom-machine';
   }
@@ -1287,6 +1293,7 @@ const SAMPLE_ENTRIES = [
   ['sample-vocals', 'sample-voices-synths', 'Vocal samples', 'Sampled choir aah and voice ooh vocal recordings.', 'vocal sample,choir recording,voice aah,voice ooh'],
   ['sample-synths', 'sample-voices-synths', 'Synth samples', 'Sampled saw and square leads, warm and halo pads, fantasia, bowed glass, space voice, and synth strings.', 'synth sample,pad recording,lead sample,fantasia,bowed glass'],
   ['sample-field-nature', 'sample-found', 'Nature and acoustic field samples', 'Field and acoustic recordings of seashore, birds, ocean drum, wind chimes, and bowed metal.', 'field recording,seashore,birds,wind chimes,bowed metal,nature sample,found sound'],
+  ['sample-crates', 'sample-found', 'Crate recordings', 'Short twelve-bit recordings for Milk Crate: drums, basses, stabs, phrases and a bar to cut up.', 'crate,sampler,stab,break,phrase,twelve bit,one shot'],
   ['sample-fx-objects', 'sample-found', 'Mechanical and object samples', 'Found-sound recordings of fret noise, breath, telephone, helicopter, applause, siren, anvil, gong, and brake drum.', 'found sound,foley,anvil,brake drum,slapstick,flexatone,ratchet,siren,fx sample'],
 ];
 
@@ -1297,6 +1304,7 @@ function sampleTarget(cat, name) {
   if (/^(harp|dulcimer)$/.test(n)) return 'sample-harps';
   if (n === 'harmonica') return 'sample-free-reeds';
   if (/didg/.test(n)) return 'sample-didgeridoo';
+  if (cat === 'CRATE') return 'sample-crates';
   if (n === 'wine glass') return 'sample-fx-objects';
   if (n === 'timpani') return 'sample-timpani';
   if (n === 'orch hit') return 'sample-orchestra-hits';

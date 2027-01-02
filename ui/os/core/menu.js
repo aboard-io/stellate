@@ -44,7 +44,7 @@ const HOMES = {
   Arrange: 'arrange form', 'Arrange > Scene': 'scene live session', 'Arrange > Section': 'section', 'Arrange > Cell': 'cell', 'Arrange > Marker': 'marker', 'Arrange > Automation': 'auto', 'Arrange > Remix': 'remix',
   'Arrange > Chords': 'prog', 'Arrange > Chords > Chord': 'chord chords', 'Arrange > Loops': 'loop',
   Track: 'track', 'Track > Sound': 'sound patch', 'Track > Sound > Presets': 'preset presets pop', 'Track > Sound > From a recording': 'model', 'Track > Sound > Layer': 'op', 'Track > Sound > Layer > Envelope': 'env', 'Track > Sound > Layer > Voice': 'voice', 'Track > Sound > Layer > FM': 'fm',
-  'Track > Sound > Layer > Sample': 'sample', 'Track > Sound > Layer > Morph': 'morph',
+  'Track > Sound > Layer > Sample': 'sample', 'Track > Sound > Crate': 'crate', 'Track > Sound > Layer > Morph': 'morph',
   'Track > Sound > Filter': 'filter', 'Track > Sound > LFO': 'lfo', 'Track > Sound > Route': 'mod', 'Track > Sound > Driver': 'drv', 'Track > Sound > Chip': 'chip', 'Track > Sound > Path': 'path', 'Track > Sound > Pad strip': 'pad',
   'Track > Sound > Rack': 'rack', 'Track > Sound > Instrument': 'instrument', 'Track > Effect': 'insert', 'Track > Effect > Grid': 'grid', 'Track > Tone': 'eq', 'Track > Place in the room': 'place', 'Track > Plug-in': 'plugin',
   'Track > Clip': 'pattern', 'Track > Clip > Note': 'note', 'Track > Clip > Step': 'step', 'Track > Clip > Drums': 'drum', 'Track > Clip > Drums > Rhythm': 'rhythm groove', 'Track > Clip > Drums > Breaks': 'dnb', 'Track > Clip > Chosen notes': 'sel', 'Track > Clip > Notes': 'notes phrase', 'Track > Clip > Tools': 'roll',

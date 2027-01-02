@@ -1221,7 +1221,7 @@ lesson.mix.set value=50
 song.tracks[0].level: was 0, now 50
 ```
 
-See also: [`lesson.show`](cmd-lesson.md#lesson-show), [Mixing](../mixing.md).
+See also: [`lesson.show`](cmd-lesson.md#lesson-show), [`mixing`](lib-switchback-sound.md#mixing).
 
 ## lesson.next
 

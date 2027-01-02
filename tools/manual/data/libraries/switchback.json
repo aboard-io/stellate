@@ -1,0 +1,17 @@
+{
+ "about": "A large modular cabinet for patch programming, as thirty-two painted panels, with a car on a track as one of its two sequencers.",
+ "intro": "`switchback` adds the whole cabinet with no cables. A panel that is not patched costs nothing.",
+ "guide": [
+  "racks"
+ ],
+ "functions": {
+  "switchback": {
+   "about": "Adds the thirty-two panels to a rack.",
+   "returns": "(map) The jacks of each panel, by a short name: `keys`, `touch`, `ride`, `one`, `two`, `three`, `smooth`, `noise`, `long`, `osc1`, `q1`, `gates`, `mix` and the rest",
+   "example": "use \"switchback\"\ntrack.select track=2\nlet r = rack(\"SWITCHBACK\")\nlet c = switchback(r)\npatch(c.osc1.out, c.gates.in1)\npatch(c.keys.gate, c.one.ina)\npatch(c.one.outa, c.gates.exp1)\npatch(c.gates.out1, r.out)\nplay(r, 300)",
+   "see": [
+    "racks:style"
+   ]
+  }
+ }
+}

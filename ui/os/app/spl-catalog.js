@@ -22,6 +22,7 @@ window.S88App.splFiles = {
     "hymn",
     "init",
     "karaoke-mall",
+    "last-ride",
     "light-wheel",
     "low-water",
     "matrix-motor",
@@ -429,6 +430,22 @@ window.S88App.splFiles = {
     "eurorack-two-throats",
     "eurorack-undertones",
     "eurorack-wide",
+    "fever",
+    "fever-brownout",
+    "fever-fathom",
+    "fever-gatehouse",
+    "fever-gristle",
+    "fever-high-noon",
+    "fever-icework",
+    "fever-long-road",
+    "fever-night-service",
+    "fever-papercut",
+    "fever-parley",
+    "fever-sawmill",
+    "fever-slow-thaw",
+    "fever-tinsmith",
+    "fever-underpass",
+    "fever-warehouse",
     "field-case",
     "field-case-bells",
     "field-case-clang",
@@ -750,6 +767,16 @@ window.S88App.splFiles = {
     "spindrift-two-winds",
     "spindrift-wet-glass",
     "stellate-85",
+    "switchback",
+    "switchback-barker",
+    "switchback-big-dipper",
+    "switchback-crooked-stairs",
+    "switchback-ghost-train",
+    "switchback-one-slope",
+    "switchback-palm-reader",
+    "switchback-penny-arcade",
+    "switchback-three-blind-mice",
+    "switchback-undertow",
     "tandem",
     "tandem-bells",
     "tandem-cobbles",
@@ -774,6 +801,18 @@ window.S88App.splFiles = {
     "taproot-seedling",
     "taproot-well",
     "taproot-willow",
+    "telltale",
+    "telltale-elbow",
+    "telltale-gossip",
+    "telltale-hand",
+    "telltale-lighthouse",
+    "telltale-needle",
+    "telltale-porch",
+    "telltale-psalm",
+    "telltale-rumour",
+    "telltale-stammer",
+    "telltale-tar",
+    "telltale-whistle",
     "triphammer",
     "triphammer-anvil",
     "triphammer-boiler",
@@ -786,6 +825,10 @@ window.S88App.splFiles = {
     "triphammer-nails",
     "triphammer-rail",
     "triphammer-spark",
+    "trivet",
+    "trivet-roots",
+    "trivet-smithy",
+    "trivet-vigil",
     "turnstile",
     "turnstile-conductor",
     "turnstile-crush",
@@ -1083,6 +1126,9 @@ window.S88App.splFiles = {
     "sticky",
     "studio",
     "studios",
+    "switchback",
+    "switchback-control",
+    "switchback-sound",
     "theory",
     "theory-tables",
     "transform-lanes",
@@ -1318,7 +1364,9 @@ window.S88App.splFiles = {
   "cricket": [],
   "tandem": [],
   "taproot": [],
-  "triphammer": []
+  "triphammer": [],
+  "telltale": [],
+  "trivet": []
 };
 window.S88App.splRooms = ["acid-line","breaks-resample","chord-compass","chords","dj","drum-and-bass","dub-cartridge","ear","form","fux","genre-ears","genres","harmony-lab","horns","melody","mix","perform-desk","piano-pedals","sing-a-line","synth-drop-lab","tape","acoustics-bowed","acoustics-formants","acoustics-strings","acoustics-struck","acoustics-winds","chance-bells","chance-cards","chance-dice","chance-even","chance-lengths","chance-listener","chance-phase","chance-round","chance-row","chance-walk","colour-blend","colour-buzz","colour-doubling","colour-klang","colour-layers","colour-ombak","colour-range","colour-voice","form-again","form-alap","form-drop","form-montuno","form-rondo","form-sonata","form-verse","form-wasla","chords-borrowed","chords-bossa","chords-home","chords-leading","chords-minor","chords-one","chords-sevenths","chords-sliding","chords-spectrum","chords-three","chords-twelve","chords-two-five","voices-against","voices-answer","voices-bulgaria","voices-central-africa","voices-close","voices-drone","voices-georgia","voices-kotekan","voices-octaves","voices-organum","voices-round","voices-sardinia","melody-bend","melody-bhupali","melody-contour","melody-desh","melody-gusheh","melody-jins","melody-ornaments","melody-phrase","melody-rast","melody-rest","melody-two-ways","melody-up-and-down","pitch-comma","pitch-equal","pitch-fifth","pitch-five","pitch-gamelan","pitch-no-octave","pitch-seven","pitch-sevens","pitch-string","pitch-third","pitch-twelve","pitch-wolf","prod-dynamics","prod-eq","prod-gain","prod-master","prod-space","rhythm-aksak","rhythm-bell","rhythm-clave","rhythm-colotomy","rhythm-iqa","rhythm-late","rhythm-polymetre","rhythm-pulse","rhythm-swing","rhythm-three-two","rhythm-tintal","rhythm-usul","sound-beating","sound-difference","sound-glide","sound-masking","sound-missing","sound-near","sound-partials","sound-rough","sound-scope","sound-sides","sound-streams","words-aruz","words-break","words-flow","words-lining","words-melisma","words-overtone","words-stress","words-tone","writing-beats","writing-chart","writing-fingers","writing-names","writing-numbers","writing-picture","writing-shape","writing-skeleton","tonnetz-lattice"];
 window.S88App.splModules = [
@@ -2614,6 +2662,208 @@ window.S88App.splModules = [
     "about": "The 1005: a balanced modulator and an amplifier. A times B, with neither of them left over, is RING. The amplifier passes A or the ring, as MODULATE stands from 0 to 100, opened by GAIN and CV 1 times CV 2 (2 full until used). Out: RING, AMP."
   },
   {
+    "lib": "switchback-control",
+    "fn": "keyboard",
+    "title": "SWITCHBACK KEYS",
+    "args": [],
+    "about": "The keys of the track. NOTE is the key's pitch in octaves from middle C. Into a slope's TIME it makes an oscillator that the keyboard plays. Into a filter's FREQ it makes a filter that follows. The two oscillators follow the keys without it. GATE is 1 while the key is held, and STRIKE is a short pulse as it goes down. HARD is how hard it was struck, and PRESS how hard it is held."
+  },
+  {
+    "lib": "switchback-control",
+    "fn": "slopes",
+    "title": "SWITCHBACK TWO SLOPES",
+    "args": [],
+    "about": "Two slopes, and the whole idea of the cabinet. OUT goes toward IN no faster than RISE and FALL let it: a voltage into IN comes out with its corners rounded, notes glide, a sound is followed. A pulse into TRIG sends it up to the top and back, and until it is back it hears no other. That is an envelope, and a divider when the pulses come faster. END is 1 while it rests. A cord from END to TRIG and it never does: an LFO, or with the KEYS' NOTE in TIME an oscillator in tune. WAVE is OUT as a sound, both sides of nought. RISE CV and FALL CV hurry one side, an octave a unit, and TIME both. Jacks, A and B: IN, TRIG, RISE CV, FALL CV, TIME. Out: OUT, WAVE, END. Knobs: RISE, FALL."
+  },
+  {
+    "lib": "switchback-control",
+    "fn": "smoothstepped",
+    "title": "SWITCHBACK SMOOTH STEPPED",
+    "args": [],
+    "about": "Two halves that are each other's raw material. SMOOTH goes toward IN at RATE, and stops dead while HOLD is high. STEPPED goes toward what its IN 2 was at the last STEP, at a RATE of its own: turned up it jumps, turned down it glides. CYCLE turns over each time its half reaches the top or the bottom: a cord from CYCLE back into IN and the half swings for ever. COUPLER is 1 while SMOOTH is above STEPPED. Noise into both is a random voltage; STEPPED and a little more, back into its own IN 2, a staircase. Jacks: IN, RATE CV, HOLD, IN 2, RATE CV 2, STEP. Out: SMOOTH, CYCLE, STEPPED, CYCLE 2, COUPLER. Knobs: RATE, RATE 2."
+  },
+  {
+    "lib": "switchback-control",
+    "fn": "noises",
+    "title": "SWITCHBACK NOISE",
+    "args": [],
+    "about": "Noise in three colors: WHITE, PINK (as the ear hears it even) and RED, which is more a rumble than a hiss. WANDER is a voltage, 0 to 1, that drifts to a new place RATE times a second. CAUGHT is the white noise as it was at the last STEP, 0 to 1. Jacks: STEP. Out: WHITE, PINK, RED, WANDER, CAUGHT. Knobs: RATE."
+  },
+  {
+    "lib": "switchback-control",
+    "fn": "longenvelope",
+    "title": "SWITCHBACK LONG ENVELOPE",
+    "args": [
+      0.0001,
+      0.02,
+      0.4,
+      0.5,
+      0.8
+    ],
+    "about": "An envelope with a wait before it. While GATE is high it waits DELAY, rises over ATTACK, falls over DECAY to SUSTAIN and stays; when GATE goes it lets go over RELEASE. TIMES moves the four of them together, an octave a unit: one knob turns a click into a tide. TOP is 1 from when it has reached the top until the gate goes. Jacks: GATE, TIMES. Out: OUT, TOP. Knobs: DELAY, ATTACK, DECAY, SUSTAIN, RELEASE, TIMES."
+  },
+  {
+    "lib": "switchback-control",
+    "fn": "touch",
+    "title": "SWITCHBACK TOUCH",
+    "args": [],
+    "about": "The sequencer that is touched: sixteen stages of four rows, A to D, a knob each. With KEYS at 0 a CLOCK moves it along, COUNT stages round, RESET sends it back to the first and HOLD keeps it where it is. With KEYS at 1 the keys of the track are its sixteen pads: the key held picks the stage, so a tune is played by hand from rows of voltages. Each row leaves by its jack, and ALL is the four added. PULSE is high for the first half of every stage, and STAGE 1 to STAGE 16 while theirs is on. Jacks: CLOCK, RESET, HOLD. Knobs: KEYS, COUNT, RATE (its own clock, until one is cabled: 0 stands still), A1 to D16."
+  },
+  {
+    "lib": "switchback-control",
+    "fn": "theride",
+    "title": "SWITCHBACK THE RIDE",
+    "args": [],
+    "about": "A car on a track, let go. Eight posts, each as high as its slider, hold up a track that joins the last to the first, and a car runs on it under GRAVITY. A pulse into START puts it on the first post and shoves it off. What it does after that it does by falling: it is quick in the dips and slow over the tops. With not enough behind it, it rocks in a dip, less and less, until DRAG stops it. CHAIN hauls it from the last post back to the first, as the real ones have; at 0 there is none. PUSH blows on it, either way, and BRAKE holds it. HEIGHT is where it is, SPEED how fast, and FALLS is 1 while it is going down. POST is a pulse at every post it passes, and POST 1 to POST 8 are on while it is there. Its time comes from its notes: low posts are soon over and high ones are slow. Jacks: START, PUSH, BRAKE. Knobs: GRAVITY, DRAG, CHAIN, H1 to H8."
+  },
+  {
+    "lib": "switchback-control",
+    "fn": "compare",
+    "title": "SWITCHBACK COMPARE",
+    "args": [],
+    "about": "Two questions and a stair. OVER is 1 while IN is above LEVEL (and what is in LEVEL CV), UNDER while it is not. Every time COUNT IN goes high the stair climbs one, N of them round. STAIR goes from 0 to 1 as it climbs, and FIRST is 1 on the lowest step, so it is a pulse for every N. Jacks: IN, LEVEL CV, COUNT IN, BACK. Out: OVER, UNDER, STAIR, FIRST. Knobs: LEVEL, N."
+  },
+  {
+    "lib": "switchback-control",
+    "fn": "divide",
+    "title": "SWITCHBACK DIVIDE",
+    "args": [],
+    "about": "One clock in, five out: a pulse for every 2, 3, 4, 5 and 8 that arrive at IN, all counted from the same BACK. Two of them in one place is a rhythm. Jacks: IN, BACK. Out: BY 2, BY 3, BY 4, BY 5, BY 8."
+  },
+  {
+    "lib": "switchback-control",
+    "fn": "logic",
+    "title": "SWITCHBACK LOGIC",
+    "args": [],
+    "about": "What two pulses are to each other: BOTH, EITHER, ONE (one of them and not the other) and NEITHER. FLIP turns over at every pulse into TURN. Jacks: A, B, TURN. Out: BOTH, EITHER, ONE, NEITHER, FLIP."
+  },
+  {
+    "lib": "switchback-control",
+    "fn": "peaktrough",
+    "title": "SWITCHBACK PEAK TROUGH",
+    "args": [],
+    "about": "Three voltages in. PEAK is the highest of them at every moment, TROUGH the lowest and MIDDLE the other one. So two slow waves and a fast one make a line that none of them is. With sounds in it is a kind of distortion, and a mixer that never adds. Jacks: IN 1, IN 2, IN 3. Out: PEAK, MIDDLE, TROUGH."
+  },
+  {
+    "lib": "switchback-control",
+    "fn": "handdown",
+    "title": "SWITCHBACK HAND DOWN",
+    "args": [],
+    "about": "A voltage passed along a line of three. At each STEP, FIRST takes what is at IN, SECOND what FIRST had and THIRD what SECOND had: one tune into three oscillators is a canon. Jacks: IN, STEP. Out: FIRST, SECOND, THIRD."
+  },
+  {
+    "lib": "switchback-control",
+    "fn": "switches",
+    "title": "SWITCHBACK SWITCHES",
+    "args": [],
+    "about": "Two switches thrown by a pulse. The upper one lets IN 1 through to OUT, or IN 2 while THROW is high. The lower one sends its IN to LEFT, or to RIGHT while THROW 2 is high. Jacks: IN 1, IN 2, THROW, IN, THROW 2. Out: OUT, LEFT, RIGHT."
+  },
+  {
+    "lib": "switchback-control",
+    "fn": "nearest",
+    "title": "SWITCHBACK NEAREST NOTE",
+    "args": [],
+    "about": "A voltage moved to the nearest note: GRID says of which, the song's own key and scale to begin with. With a cord in STEP it only looks when told. Jacks: IN. Out: OUT. Knobs: GRID."
+  },
+  {
+    "lib": "switchback-sound",
+    "fn": "timbreosc",
+    "title": "SWITCHBACK TIMBRE OSC",
+    "args": [],
+    "about": "The oscillator with a wave that bends. TIMBRE takes it from a sine through something like a voice to a hard bright buzz and out the other side, by knob or by voltage. GLIDE is how long it takes over an octave. It follows the keys; PITCH moves it in octaves. FM bends its pitch by octaves, LIN through zero and back, each with an amount. Jacks: PITCH, FM, LIN, TIMBRE CV, SYNC. Out: TIMBRE, SINE, SAW. Knobs: FREQ, GLIDE, TIMBRE, FM AMT, LIN AMT."
+  },
+  {
+    "lib": "switchback-sound",
+    "fn": "pitchosc",
+    "title": "SWITCHBACK PITCH OSC",
+    "args": [],
+    "about": "The plain oscillator, all of its waves at once: SINE, TRI, SAW and PULSE, whose WIDTH a voltage moves. It follows the keys, PITCH moves it in octaves, FM by octaves with an amount, and SYNC starts its wave again. Jacks: PITCH, FM, WIDTH CV, SYNC. Out: SINE, TRI, SAW, PULSE. Knobs: FREQ, WIDTH, FM AMT."
+  },
+  {
+    "lib": "switchback-sound",
+    "fn": "shapers",
+    "title": "SWITCHBACK THREE SHAPERS",
+    "args": [],
+    "about": "Three ways of rounding a wave off and then folding it in. SHAPE at nought lets it through nearly as it came. A little further on a saw or a triangle is a sine, and from there it turns over itself, once, twice, three times. Each has a voltage of its own. Patch one into the next. Jacks, 1 to 3: IN, CV. Out: OUT. Knobs: SHAPE."
+  },
+  {
+    "lib": "switchback-sound",
+    "fn": "multipliers",
+    "title": "SWITCHBACK MULTIPLIERS",
+    "args": [],
+    "about": "Three unlike ways to make more of a wave than went in, each by a voltage. TURNS folds it back on itself as far as nine times: odd harmonics, a sweep like a mouth opening. MIRRORS lifts its lower half over its upper and does it again, and again, so a triangle climbs by octaves and a sine goes to pieces as it does. SQUEEZE folds it round and then drives it flat, hollow and reedy, a clarinet to a saw-mill. Jacks: TURNS IN, MIRRORS IN, SQUEEZE IN and the CV of each. Out: TURNS, MIRRORS, SQUEEZE. Knobs: TURNS BY, MIRRORS BY, SQUEEZE BY."
+  },
+  {
+    "lib": "switchback-sound",
+    "fn": "balance",
+    "title": "SWITCHBACK BALANCE",
+    "args": [],
+    "about": "A ring modulator that begins with no ring. With BALANCE down IN comes through as it is. Half way up it is there and so is its product with CARRIER, and all the way up only the product is left. By voltage too, so one note can begin as a string and end as a bell. Jacks: IN, CARRIER, CV. Out: OUT. Knobs: BALANCE."
+  },
+  {
+    "lib": "switchback-sound",
+    "fn": "qfilter",
+    "title": "SWITCHBACK Q FILTER",
+    "args": [],
+    "about": "The filter that can be struck. FREQ is in Hz, moved in octaves by FREQ CV: the KEYS' NOTE makes it follow them, in tune when FREQ is middle C. Q goes from open to ringing, by voltage too. A pulse into PING is a knock on it: with Q high and nothing in IN it is a drum. Four ways out at once. Jacks: IN, FREQ CV, Q CV, PING. Out: LOW, BAND, HIGH, NOTCH. Knobs: FREQ, Q."
+  },
+  {
+    "lib": "switchback-sound",
+    "fn": "slopefilter",
+    "title": "SWITCHBACK SLOPE FILTER",
+    "args": [],
+    "about": "One filter with two edges. Together they make a narrow band at FREQ, and WIDTH slides them apart, an octave a unit each way, until everything is through. BAND is what is between them and NOTCH all the rest, so the two together are the sound that went in, pulled in half. Jacks: IN, FREQ CV, WIDTH CV. Out: BAND, NOTCH. Knobs: FREQ, WIDTH, EDGE."
+  },
+  {
+    "lib": "switchback-sound",
+    "fn": "tenbands",
+    "title": "SWITCHBACK TEN BANDS",
+    "args": [],
+    "about": "Ten narrow bands that stay where they are whatever is played, a little under an octave apart so that no key is favored. Each slider lifts its band till it rings or takes it away. It is a body to put a sound in: a room, a throat, a tin. ODD and EVEN are every other band, for the two sides. Jacks: IN. Out: OUT, ODD, EVEN. Knobs: 29 to 11K."
+  },
+  {
+    "lib": "switchback-sound",
+    "fn": "phase",
+    "title": "SWITCHBACK PHASE",
+    "args": [],
+    "about": "A slow wave and the same wave a quarter of a turn behind it, SINE and QUARTER, at RATE. They move six turns of phase, which carve notches in whatever is at IN. SWEEP is how far the wave moves them, CENTER where they stand, BACK how much goes round again. Patch QUARTER into a second one and the two sides chase each other. Jacks: IN, RATE CV, SWEEP CV. Out: OUT, SINE, QUARTER. Knobs: RATE, CENTER, SWEEP, BACK."
+  },
+  {
+    "lib": "switchback-sound",
+    "fn": "buckets",
+    "title": "SWITCHBACK BUCKETS",
+    "args": [],
+    "about": "A short line of buckets, each handing on what the last one gave it. TIME is up to 85 thousandths of a second, moved in octaves by TIME CV. BACK is how much goes round again. Short and it is a comb or a plucked string, long and it is a slap. LATE is the line alone, MIXED it and the sound that went in. One to a rack (a second halves them both). Jacks: IN, TIME CV, BACK CV. Out: LATE, MIXED. Knobs: TIME, BACK, TONE."
+  },
+  {
+    "lib": "switchback-sound",
+    "fn": "fourgates",
+    "title": "SWITCHBACK FOUR GATES",
+    "args": [],
+    "about": "Four gates, each with two ways to open it. What goes into LIN opens it evenly, for moving voltages about; what goes into EXP opens it as the ear hears, slowly and then all at once, for sounds. HOLD keeps one open. ALL is the four together. Jacks, 1 to 4: IN, LIN, EXP. Out: OUT 1 to OUT 4, ALL. Knobs: HOLD."
+  },
+  {
+    "lib": "switchback-sound",
+    "fn": "pan",
+    "title": "SWITCHBACK PAN",
+    "args": [],
+    "about": "One sound put somewhere among four corners: ACROSS from left to right, DEEP from front to back, by knob or by voltage, as loud all the way. For two speakers use LEFT and RIGHT, and put a filter on the back pair. Jacks: IN, ACROSS CV, DEEP CV. Out: LEFT, RIGHT, LEFT BACK, RIGHT BACK. Knobs: ACROSS, DEEP."
+  },
+  {
+    "lib": "switchback-sound",
+    "fn": "mixing",
+    "title": "SWITCHBACK MIXER",
+    "args": [],
+    "about": "Four sounds, a slider each, and out. TILTED is the same with the third and fourth turned upside down. Jacks: IN 1 to IN 4. Out: OUT, TILTED. Knobs: LEVEL 1 to LEVEL 4."
+  },
+  {
+    "lib": "switchback-sound",
+    "fn": "processor",
+    "title": "SWITCHBACK PROCESSOR",
+    "args": [],
+    "about": "Arithmetic for voltages, and for sounds. FADED goes from A to B as FADE goes up, by knob or by voltage. SUM is IN 1 and IN 2, each by its BY, which below nought turns it over, and PLUS, which is there whether anything is patched or not. Jacks: A, B, FADE CV, IN 1, IN 2. Out: FADED, SUM. Knobs: FADE, BY 1, BY 2, PLUS."
+  },
+  {
     "lib": "west",
     "fn": "complexosc",
     "title": "COMPLEX OSC",
@@ -2955,6 +3205,9 @@ window.S88App.splPaths = {
   "libraries/monos": "libraries/modular/monos",
   "libraries/racks": "libraries/modular/racks",
   "libraries/sideband": "libraries/modular/sideband",
+  "libraries/switchback-control": "libraries/modular/switchback-control",
+  "libraries/switchback-sound": "libraries/modular/switchback-sound",
+  "libraries/switchback": "libraries/modular/switchback",
   "libraries/west": "libraries/modular/west",
   "libraries/west200-cabinet": "libraries/modular/west200-cabinet",
   "libraries/west200-control": "libraries/modular/west200-control",
@@ -3180,7 +3433,7 @@ window.S88App.splLibraries = {
   "cabinet-sequence": {"funcs":{"rowknobs":["letter","stages"],"stagegates":["m","seq","stages"],"paced":["m","rate"],"sequencer960":["r","name","rate"],"shift962":["r","name"],"chained":["sw","seq"],"triggers993":["r","name"],"multiples994":["r","name"]},"fields":{},"uses":["racks"]},
   "cabinet-systems": {"funcs":{"unpatch":["b"],"cabnode":["name","p"],"cabdrift":["c","cents","vcos"],"cabinet15":["r"],"cabinet35":["r"],"cabinet55":["r","rate"],"seqrow":["row","tune"],"seqtune":["name","row","tune"],"ladderalone":["c","cut","regen"]},"fields":{},"uses":["cabinet"]},
   "cabinet": {"funcs":{"drift921":["m","cents"],"vco921":["r","name","tune"],"driver921a":["r","name"],"osc921b":["r","name","tune"],"bank921b":["r","name","d","tune"],"lfo901":["r","name","rate"],"noise903a":["r","name"],"keyboard951":["r","name"],"ribbon956":["r","name","k"],"envelope911":["r","name","t1","t2","esus","t3"],"trigdelay911a":["r","name","d1","d2"],"follower912":["r","name","response","threshold"]},"fields":{},"uses":["east","cabinet-filters","cabinet-control","cabinet-sequence"]},
-  "classics": {"funcs":{"classic":["r","kind","title","at","rides","hold"],"keys_play":["values"],"silverfish":["r","at"],"walnut":["r","at"],"quintet":["r","at"],"sided":["r","word","title","at","rides","hold","voices"],"chandelier":["r","at"],"promenade":["r","at"],"turnstile":["r","at"],"vespers":["r","at"],"fieldcase":["r","at","cords"],"wave_cube":["r","waves","at"],"orrery_movers":[],"orrery_moved":[],"orrery":["r","at","routes"],"chords":["root","rows"],"acid":["root","text"],"drone_lab":["r","program","at"],"machine_builder":["r","start","at"],"sextant":["r","sound","at"],"eighty_five":["r","piece","part","at"]},"fields":{},"uses":["racks"]},
+  "classics": {"funcs":{"stood":["r","kind","title","at","rides"],"classic":["r","kind","title","at","rides","hold"],"keys_play":["values"],"silverfish":["r","at"],"walnut":["r","at"],"quintet":["r","at"],"sided":["r","word","title","at","rides","hold","voices"],"chandelier":["r","at"],"promenade":["r","at"],"turnstile":["r","at"],"vespers":["r","at"],"fieldcase":["r","at","cords"],"wave_cube":["r","waves","at"],"fever_waves":[],"fever_movers":[],"fever_moved":[],"fever":["r","at","waves","routes","steps"],"orrery_movers":[],"orrery_moved":[],"orrery":["r","at","routes"],"chords":["root","rows"],"acid":["root","text"],"drone_lab":["r","program","at"],"machine_builder":["r","start","at"],"sextant":["r","sound","at"],"eighty_five":["r","piece","part","at"]},"fields":{},"uses":["racks"]},
   "complex": {"funcs":{"complex_voice":["r","kind","title","set","rides","outs","hold"],"bellwether":["r","set"],"roundelay":["r","set"],"roundelays":["r","set"],"brigade":["r","set"],"spindrift":["r","set"]},"fields":{},"uses":["racks","classics"]},
   "east": {"funcs":{"oscillator":["r","name","tune"],"ladder":["r","name"],"highpass":["r","name"],"filterbank":["r","name"],"diode":["r","name"],"velocity":["r","name"],"adsr":["r","name","attack","decay","sustain"],"amp":["r","name"],"mixer4":["r","name"],"noisesource":["r","name"],"lfo2":["r","name","rate","depth"],"ringmod":["r","name"],"samplehold":["r","name","slew","depth"],"lag":["r","name"],"attenuator":["r","name"]},"fields":{},"uses":["racks"]},
   "euro-control": {"funcs":{"envelope":["r","name"],"shape_env":["name","a","d","s","r"],"slopes":["r","name"],"lfo4":["r","name"],"randoms":["r","name"],"samplehold":["r","name"],"quantiser":["r","name"],"offsets":["r","name"],"glide":["r","name"],"logic":["r","name"],"follower":["r","name"]},"fields":{},"uses":["euro"]},
@@ -3201,9 +3454,12 @@ window.S88App.splLibraries = {
   "matrix-sound": {"funcs":{"osc1004":["r","name","tune"],"osc1023":["r","name","tune1","tune2"],"noise1016":["r","name"],"filtamp1006":["r","name"],"filter1047":["r","name"],"modamp1005":["r","name"]},"fields":{},"uses":["matrix"]},
   "matrix-systems": {"funcs":{"at":["name","p"],"turn":["name","p","param","value"],"maincabinet":["r"],"sequencewing":["r","c"],"voicewing":["r","c"],"plainvoice":["c","sources"]},"fields":{},"uses":["matrix-sound","matrix-control"]},
   "matrix": {"funcs":{"matrixrack":["r"],"out":["id","port","side"],"into":["id","port","side"],"sound":["line","jacks"],"control":["line","jacks"],"linked":["row","side","line"],"octaves":["m","part","from"],"twocv":["m","part","names","amts","start"],"tuned":["m","p","n","tune","rate"],"adsr":["m","p","gate","names","at","label"],"gatein":["m","part","name"],"wireout":["from","out","to","port"],"panned":["m","part","label","cv","start"],"fourpans":["m"],"twoways":["m","start"]},"fields":{},"uses":["racks"]},
-  "monos": {"funcs":{"mono":["r","kind","title","at","rides","hold","how"],"snapper":["r","at"],"basement":["r","at"],"cricket":["r","at"],"tandem":["r","at"],"taproot":["r","at"],"triphammer":["r","at"]},"fields":{},"uses":["racks","classics"]},
+  "monos": {"funcs":{"mono":["r","kind","title","at","rides","hold","how"],"snapper":["r","at"],"basement":["r","at"],"cricket":["r","at"],"tandem":["r","at"],"taproot":["r","at"],"triphammer":["r","at"],"telltale":["r","at"],"story":["text","more"],"patch":["one","out","other","into"],"heard":["c","out"],"trivet":["r","told","grown","struck"]},"fields":{},"uses":["racks","classics"]},
   "racks": {"funcs":{"rack":["name"],"row":["r"],"style":["r","name"],"colourways":["name"],"patch":["a","b"],"play":["r","hold"],"module":["r","name"],"role":["r","name"],"node":["m","part","kind","ins","outs","knobs"],"formula":["m","part","f","outs"],"set":["id","name","value"],"wire":["from","to","port"],"jack":["id","port"],"panel":["r","names","start"],"vco":["r","name"],"vco_free":["r","name","tune"],"vcf":["r","name"],"env":["r","name","attack","decay","sustain"],"vca":["r","name"],"mixer":["r","name"],"noise":["r","name"],"lfo":["r","name","rate","depth"],"random":["r","name","slew","depth"],"complex":["r","name"],"folder":["r","name"],"lpg":["r","name"],"func":["r","name","rise","fall"]},"fields":{"jack":["id","port"]},"uses":[]},
   "sideband": {"funcs":{"sideband":["m","i","hz","upname","downname"]},"fields":{},"uses":["racks"]},
+  "switchback-control": {"funcs":{"reach":["id","param","start","unit","low","high"],"knob":["m","part","label","start","unit","low","high"],"way":["m","part","name"],"calc":["m","part","f","ins","outs"],"times":["m","part","octaves"],"keyboard":["r","name"],"slopes":["r","name"],"timed":["id","rise","fall"],"cycling":["m","part","x","name"],"smoothstepped":["r","name"],"noises":["r","name"],"longenvelope":["r","name","delay","attack","decay","sustain","release"],"touch":["r","name"],"tune":["p","row","semitones"],"theride":["r","name"],"track":["p","heights"],"compare":["r","name"],"divide":["r","name"],"logic":["r","name"],"peaktrough":["r","name"],"handdown":["r","name"],"switches":["r","name"],"nearest":["r","name"]},"fields":{},"uses":["racks","cabinet-sequence"]},
+  "switchback-sound": {"funcs":{"timbreosc":["r","name"],"pitchosc":["r","name"],"shapers":["r","name"],"multipliers":["r","name"],"balance":["r","name"],"qfilter":["r","name"],"slopefilter":["r","name"],"tenbands":["r","name"],"bands":["p","levels"],"phase":["r","name"],"buckets":["r","name"],"fourgates":["r","name"],"pan":["r","name"],"mixing":["r","name"],"processor":["r","name"]},"fields":{},"uses":["switchback-control"]},
+  "switchback": {"funcs":{"switchback":["r"]},"fields":{},"uses":["switchback-sound"]},
   "west": {"funcs":{"complexosc":["r","name"],"gate":["r","name"],"function":["r","name","rise","fall"],"uncertainty":["r","name","rate"],"wavefolder":["r","name"],"balanced":["r","name"],"mix3":["r","name"]},"fields":{},"uses":["racks"]},
   "west200-cabinet": {"funcs":{"cabinet200":["r"],"suitcase208":["r","period"],"norepeats":[]},"fields":{},"uses":["west200"]},
   "west200-control": {"funcs":{"cvleave":["m","part","src","name"],"channel":["m","c","key","mode","attack","decay","lead"],"functions281":["r","name"],"envelope208":["r","name","attack","decay"],"envelope280":["r","name","attack","sustain","decay"],"pulser208":["r","name","period"],"stepper":["m","stages","rows"],"seq245":["r","name"],"seq246":["r","name"],"seq208":["r","name"],"processor257":["r","name"],"cvmixer256":["r","name"]},"fields":{},"uses":["racks"]},
@@ -4838,6 +5094,86 @@ window.S88App.splMetadata = {
     "title": "Eurorack",
     "about": "A case of your own: one voice from single modules, and room for more."
   },
+  "racks/fever-brownout": {
+    "icon": "T_OSC",
+    "title": "Fever Brownout",
+    "about": "The broken one: too few bits, a mind of its own, and a supply that sags."
+  },
+  "racks/fever-fathom": {
+    "icon": "T_OSC",
+    "title": "Fever Fathom",
+    "about": "One voice, a square an octave under it, and a filter that bites."
+  },
+  "racks/fever-gatehouse": {
+    "icon": "T_OSC",
+    "title": "Fever Gatehouse",
+    "about": "One long chord, cut into a rhythm by sixteen steps of its own."
+  },
+  "racks/fever-gristle": {
+    "icon": "T_OSC",
+    "title": "Fever Gristle",
+    "about": "A bass folded over on itself, with a notch that walks in time."
+  },
+  "racks/fever-high-noon": {
+    "icon": "T_OSC",
+    "title": "Fever High Noon",
+    "about": "A lead for the last eight bars. Hold it and it catches fire."
+  },
+  "racks/fever-icework": {
+    "icon": "T_OSC",
+    "title": "Fever Icework",
+    "about": "Struck glass: primes of a drawn wave, rung against a bell."
+  },
+  "racks/fever-long-road": {
+    "icon": "T_OSC",
+    "title": "Fever Long Road",
+    "about": "An arpeggio over four octaves, each step with its own weight, and its echo between."
+  },
+  "racks/fever-night-service": {
+    "icon": "T_OSC",
+    "title": "Fever Night Service",
+    "about": "Bars drawn one after another, through a shape and a slow phaser: an organ that is no organ."
+  },
+  "racks/fever-papercut": {
+    "icon": "T_OSC",
+    "title": "Fever Papercut",
+    "about": "A dry key: bits of a sine with a click for a hammer."
+  },
+  "racks/fever-parley": {
+    "icon": "T_OSC",
+    "title": "Fever Parley",
+    "about": "A drawn wave that talks: vowels, moved in time with the song."
+  },
+  "racks/fever-sawmill": {
+    "icon": "T_OSC",
+    "title": "Fever Sawmill",
+    "about": "The second held to the first and dragged up by an envelope: a lead that tears."
+  },
+  "racks/fever-slow-thaw": {
+    "icon": "T_OSC",
+    "title": "Fever Slow Thaw",
+    "about": "A pad that warms as it is held, through two filters, one for each ear."
+  },
+  "racks/fever-tinsmith": {
+    "icon": "T_OSC",
+    "title": "Fever Tinsmith",
+    "about": "Small struck metal, rung, never twice from the same place."
+  },
+  "racks/fever-underpass": {
+    "icon": "T_OSC",
+    "title": "Fever Underpass",
+    "about": "Two swarms a semitone apart in a dark place. It gets closer."
+  },
+  "racks/fever-warehouse": {
+    "icon": "T_OSC",
+    "title": "Fever Warehouse",
+    "about": "A stab from a large room: everything a fifth and an octave apart, falling as it lands."
+  },
+  "racks/fever": {
+    "icon": "T_OSC",
+    "title": "Fever",
+    "about": "A swarm of saws over its own octave, opening as you play harder."
+  },
   "racks/field-case-bells": {
     "icon": "T_OSC",
     "title": "Field Case Bells",
@@ -6443,6 +6779,56 @@ window.S88App.splMetadata = {
     "title": "STELLATE 85",
     "about": "The 8-bit studio, whole: a chip, FM, a voice that says what you type, and drums, with a piece of its own that plays along."
   },
+  "racks/switchback-barker": {
+    "icon": "studioWest",
+    "title": "Barker",
+    "about": "A folding bass in a chest of ten bands. Strike it harder and it opens its mouth."
+  },
+  "racks/switchback-big-dipper": {
+    "icon": "studioWest",
+    "title": "Big Dipper",
+    "about": "A car rolling on a track plays ringing filters: quick in the dips, slow over the tops."
+  },
+  "racks/switchback-crooked-stairs": {
+    "icon": "studioWest",
+    "title": "Crooked Stairs",
+    "about": "A staircase that climbs by feeding on itself, and a swing that crosses it."
+  },
+  "racks/switchback-ghost-train": {
+    "icon": "studioWest",
+    "title": "Ghost Train",
+    "about": "A drone in the dark, pulled by three slow swings. Hold one low key and wait."
+  },
+  "racks/switchback-one-slope": {
+    "icon": "studioWest",
+    "title": "One Slope",
+    "about": "No oscillator at all: slopes that run so fast they sing, shaped by slopes that do not."
+  },
+  "racks/switchback-palm-reader": {
+    "icon": "studioWest",
+    "title": "Palm Reader",
+    "about": "Each key is a stage of four voltages, not a note: sixteen sounds under the hand."
+  },
+  "racks/switchback-penny-arcade": {
+    "icon": "studioWest",
+    "title": "Penny Arcade",
+    "about": "Drums made by knocking on filters, to a rhythm made by dividing one clock three ways."
+  },
+  "racks/switchback-three-blind-mice": {
+    "icon": "studioWest",
+    "title": "Three Blind Mice",
+    "about": "One line of sixteen notes handed down a row of three voices, each a step behind the last."
+  },
+  "racks/switchback-undertow": {
+    "icon": "studioWest",
+    "title": "Undertow",
+    "about": "A chord that hangs below the note, made by slopes that miss most of what they are told."
+  },
+  "racks/switchback": {
+    "icon": "studioWest",
+    "title": "Switchback",
+    "about": "A big cabinet of panels made to be patched into each other, with a car on a track for a sequencer."
+  },
   "racks/tandem-bells": {
     "icon": "T_OSC",
     "title": "Tandem Bells",
@@ -6561,7 +6947,67 @@ window.S88App.splMetadata = {
   "racks/taproot": {
     "icon": "T_OSC",
     "title": "Taproot",
-    "about": "Hold a key, and it goes on working things out."
+    "about": "Hold a key. Four roots grow under it, each at a pace of its own."
+  },
+  "racks/telltale-elbow": {
+    "icon": "T_OSC",
+    "title": "Telltale Elbow",
+    "about": "Seven steps, so it is never where you think."
+  },
+  "racks/telltale-gossip": {
+    "icon": "T_OSC",
+    "title": "Telltale Gossip",
+    "about": "It was one note when it started."
+  },
+  "racks/telltale-hand": {
+    "icon": "T_OSC",
+    "title": "Telltale by Hand",
+    "about": "It does not run by itself. Play it."
+  },
+  "racks/telltale-lighthouse": {
+    "icon": "T_OSC",
+    "title": "Telltale Lighthouse",
+    "about": "The same few notes, and a slow light going round over them."
+  },
+  "racks/telltale-needle": {
+    "icon": "T_OSC",
+    "title": "Telltale Needle",
+    "about": "A pulse so thin that it whistles."
+  },
+  "racks/telltale-porch": {
+    "icon": "T_OSC",
+    "title": "Telltale Porch",
+    "about": "A bass line told by somebody who has all evening."
+  },
+  "racks/telltale-psalm": {
+    "icon": "T_OSC",
+    "title": "Telltale Psalm",
+    "about": "Slow, tied, and nearly the same every time."
+  },
+  "racks/telltale-rumour": {
+    "icon": "T_OSC",
+    "title": "Telltale Rumor",
+    "about": "Thirty-two steps. By the end nobody agrees what they were."
+  },
+  "racks/telltale-stammer": {
+    "icon": "T_OSC",
+    "title": "Telltale Stammer",
+    "about": "It gets stuck, and then says it all at once."
+  },
+  "racks/telltale-tar": {
+    "icon": "T_OSC",
+    "title": "Telltale Tar",
+    "about": "The ladder pushed until it sticks."
+  },
+  "racks/telltale-whistle": {
+    "icon": "T_OSC",
+    "title": "Telltale Whistle",
+    "about": "A kettle with a tune."
+  },
+  "racks/telltale": {
+    "icon": "T_OSC",
+    "title": "Telltale",
+    "about": "Hold a key and it tells sixteen steps, a little differently each time."
   },
   "racks/triphammer-anvil": {
     "icon": "T_OSC",
@@ -6621,7 +7067,27 @@ window.S88App.splMetadata = {
   "racks/triphammer": {
     "icon": "T_OSC",
     "title": "Triphammer",
-    "about": "Hold a key: eight cams, one of them flat."
+    "about": "Hold a key: eight pitches, five forces, and an anvil under the hammer."
+  },
+  "racks/trivet-roots": {
+    "icon": "T_OSC",
+    "title": "Trivet, Roots First",
+    "about": "The chord has the clock here. Each of its four roots falls due, and something else has to answer."
+  },
+  "racks/trivet-smithy": {
+    "icon": "T_OSC",
+    "title": "Trivet, Smithy",
+    "about": "The hammer leads and the tune is only told when it lands."
+  },
+  "racks/trivet-vigil": {
+    "icon": "T_OSC",
+    "title": "Trivet, Vigil",
+    "about": "Slow. The gong is waiting for a tune that is hardly told at all."
+  },
+  "racks/trivet": {
+    "icon": "T_OSC",
+    "title": "Trivet",
+    "about": "Three on one clock. One tells the tune, one grows a chord under it, one keeps the beat."
   },
   "racks/turnstile-conductor": {
     "icon": "T_OSC",

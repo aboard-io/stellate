@@ -101,6 +101,24 @@ const FACES = [
   [/^208 GATES/, { tint: '#26282d', sort: [[/OFFSET/, 'slider']], lamps: [[/^CV/, 'open']], cols: [[['GATE 1', /1$/]], [['GATE 2', ALL]]] }],
   [/^208 DET/, { cap: 'navy', sort: [[/DECAY/, 'knob']] }],
 ];
+// ---- SWITCHBACK's (its panels' names are other cabinets' as well, so they are a list of their own). A jack is round for a voltage or a sound and
+// square for a pulse, and its color what it carries: here CARRIES says it of every one
+const PULSES = /^(GATE|STRIKE|TRIG|END|CYCLE|COUPLER|STEP|HOLD$|TOP$|CLOCK|RESET|PULSE|STAGE|START|FALLS|POST|COUNT IN|BACK$|OVER|UNDER|FIRST$|BY \d|BOTH|EITHER|ONE$|NEITHER|FLIP|TURN$|THROW|PING|SYNC)/, HEARD = /^(WAVE|WHITE|PINK|RED|SINE|SAW|TRI|TIMBRE|LOW|BAND|HIGH|NOTCH|MIXED|LATE|ODD|EVEN|ALL|OUT|IN|LIN|LEFT|RIGHT|TILTED|CARRIER|TURNS|MIRRORS|SQUEEZE)/;
+/** @typedef {[RegExp, string]} Carry */
+const moves = (/** @type {Carry[]} */ ...own) => ({ carries: [...own, [/CV|^SYNC/, 'cv'], [PULSES, 'pulse'], [ALL, 'cv']] }), sounds = (/** @type {Carry[]} */ ...own) => ({ carries: [...own, [/CV|^EXP|^LIN \d/, 'cv'], [PULSES, 'pulse'], [HEARD, 'audio'], [ALL, 'cv']] });
+const SWITCHBACK = [
+  [/^KEYS/, { ...moves(), lamps: [[/^GATE/, 'pulse'], [/^(HARD|PRESS)/, 'volt']] }],
+  [/^TOUCH/, { ...moves([/^ALL$/, 'cv']), sort: [[/RATE|COUNT/, 'knob']], lamps: [[/^STAGE \d/, 'stage']] }],
+  [/^THE RIDE/, { ...moves(), big: /GRAVITY/, sort: [[/GRAVITY|DRAG|CHAIN/, 'knob']], lamps: [[/^POST \d/, 'pulse']] }],
+  [/^TWO SLOPES/, { ...moves([/^WAVE/, 'audio']), signs: [[/^WAVE/, 'tri'], [/^OUT/, 'env']], lamps: [[/^OUT/, 'volt'], [/^END/, 'pulse']], cols: [[['', /A$/]], [['', ALL]]] }],
+  [/^SMOOTH/, { ...moves(), lamps: [[/^(SMOOTH|STEPPED)/, 'volt']], cols: [[['', /^(RATE|IN|RATE CV|HOLD|SMOOTH|CYCLE)$/]], [['', ALL]]] }],
+  [/^NOISE/, { ...moves([/^(WHITE|PINK|RED)$/, 'audio']), lamps: [[/WANDER|CAUGHT/, 'volt']] }],
+  [/^LONG/, { ...moves(), sort: [[/TIMES|SUSTAIN/, 'knob']], signs: [[/^OUT/, 'env']], lamps: [[/^OUT/, 'volt'], [/^TOP/, 'pulse']] }],
+  [/^COMPARE/, { ...moves(), lamps: [[/^OVER/, 'pulse'], [/^STAIR/, 'volt']] }], [/^DIVIDE/, { ...moves([/^IN$/, 'pulse']), lamps: [[/^BY/, 'pulse']] }], [/^LOGIC/, { ...moves([ALL, 'pulse']), lamps: [[/BOTH|EITHER|ONE|NEITHER|FLIP/, 'pulse']] }],
+  [/^PEAK|^HAND/, { ...moves([/^(FIRST|SECOND|THIRD)$/, 'cv']), lamps: [[/PEAK|MIDDLE|TROUGH|FIRST|SECOND|THIRD/, 'volt']] }], [/^SWITCHES|^NEAREST|^PROCESSOR/, { ...moves() }],
+  [/OSC/, { ...sounds(), big: /^(FREQ|TIMBRE)$/, signs: osc }], [/^Q FILTER/, { ...sounds(), big: /^FREQ$/, signs: [[/LOW/, 'low'], [/BAND/, 'band'], [/HIGH/, 'high']] }], [/^SLOPE F/, { ...sounds(), big: /^FREQ$/ }],
+  [/^TEN/, { ...sounds() }], [/^BALANCE/, { ...sounds(), big: ALL }], [/^FOUR/, { ...sounds(), sort: [[ALL, 'knob']], lamps: [[/^(LIN|EXP)/, 'open']], cols: [1, 2, 3, 4].map(n => [['', n === 4 ? ALL : new RegExp(n + '$')]]) }], [ALL, sounds()],
+];
 // a brushed panel wears a colour for what it does: along its top, and on its knobs and sliders
 const JOBS = /** @type {[RegExp, string][]} */ ([[/^(1004|1023|1045)/, '#1f5fcc'], [/^(1006|1047)/, '#d3322a'], [/^1005/, '#c2660a'], [/^(1003|1033|1046)/, '#1d8a4e'], [/^(1027|1050)/, '#e08a00'], [/^(1016|1036)/, '#7a3fc4']]);
 const job = m => (JOBS.find(x => x[0].test(names(m))) || [0, '#30343b'])[1];
@@ -108,10 +126,10 @@ const job = m => (JOBS.find(x => x[0].test(names(m))) || [0, '#30343b'])[1];
 const HUES = /** @type {[RegExp, string][]} */ ([[/^FINE|^LEVEL|^GAIN/, 'white'], [/^(TUNE|RATE|FREQ|CUTOFF|TRANSPOSE)/, 'blue'], [/^WIDTH|^PAN|^SAW PULSE/, 'yellow'], [/^PWM|^RES|^DRIVE/, 'orange'], [/^FM|AMT|^MODULATE/, 'violet'],
   [/^SINE|^LAG|^SPEED|^RELEASE/, 'sky'], [/^TRI|^SUSTAIN/, 'green'], [/^SQUARE|^IN \d/, 'silver'], [/^SAW|^ATTACK/, 'red'], [/^PULSE|^DECAY/, 'yellow'], [/^A\d/, 'red'], [/^B\d/, 'yellow'], [/^[CD]\d/, 'sky']]);
 const hue = (m, name) => { const x = HUES.find(q => q[0].test(name)); return x ? C[x[1]] : job(m); };
-const EMPTY = {}, base = { cabinet: { cap: 'skirt' }, east: { cap: 'skirt' }, west: { cap: 'dial' }, hundred: { cap: 'black' } };
+const EMPTY = {}, base = { cabinet: { cap: 'skirt' }, east: { cap: 'skirt' }, west: { cap: 'dial' }, hundred: { cap: 'black' }, switchback: { cap: 'pale' } };
 const names = m => (typeof m === 'string' ? m : (m && m.name) || '');
-const styleOf = m => ((/^(west|cabinet|hundred)/.exec((m && (m.face || m.like)) || '') || ['east'])[0]);
-const of = m => { const f = FACES.find(x => x[0].test(names(m))); return f ? f[1] : EMPTY; };
+const styleOf = m => ((/^(west|cabinet|hundred|switchback)/.exec((m && (m.face || m.like)) || '') || ['east'])[0]);
+const of = m => { const f = (styleOf(m) === 'switchback' ? SWITCHBACK : FACES).find(x => x[0].test(names(m))); return f ? f[1] : EMPTY; };
 const pick = (list, name) => { const x = list && list.find(q => q[0].test(name)); return x ? x[1] : null; };
 const euro = m => !!m && m.euro != null, said = (m, name) => ((m.knobs || []).find(k => k.name === name) || {}).dial || {};
 const capOf = (m, name) => { if (euro(m)) return CAPS[said(m, name).cap || GROUP[m.euro] || (m.face ? base[styleOf(m)].cap : 'skirt')]; const f = of(m); return CAPS[pick(f.caps, name) || f.cap || base[styleOf(m)].cap]; };
@@ -131,6 +149,7 @@ const said_ = (m, j) => pick(of(m).carries, j.name);
 const carries = (m, j) => said_(m, j) || (m.fx ? (/\.i_/.test(j.node) ? 'cv' : 'audio') : '') || (/^(NOISE|WHITE|PINK|COLOR)$/.test(j.name) ? 'audio' : PULSE.test(j.name) && !/^(1630|285)/.test(m.name) ? 'pulse' : VOLT.test(j.name) || CVS.test(m.name) ? 'cv' : 'audio');
 function jack(m, j) {
   const mine = pick(of(m).jacks, j.name); if (mine) return mine;
+  if (styleOf(m) === 'switchback') { const c = carries(m, j); return c === 'audio' ? '#ece7da' : c === 'pulse' ? '#d8372a' : '#2b62c9'; }
   if (styleOf(m) === 'hundred') return { audio: C.nickel, pulse: C.red, cv: '#26282c' }[carries(m, j)];
   if (styleOf(m) !== 'west' && !euro(m)) return C.nickel;
   const kind = carries(m, j); if (kind === 'audio') return C.nickel;

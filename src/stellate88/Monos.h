@@ -130,6 +130,38 @@ struct RingFilter {
     bool sane() { if (!(std::fabs(lo) < 1e4 && std::fabs(md) < 1e4)) { reset(); return false; } if (std::fabs(lo) < 1e-18) lo = 0; if (std::fabs(md) < 1e-18) md = 0; return true; }
 };
 
+// ---- STRUCK METAL (docs/RACK-MACHINES.md, TRIPHAMMER's anvil): eight ways a thing of iron rings, each a pair of numbers turned by its angle
+// every sample and a little smaller each time. KIND goes from a bar free at both ends, by a bell, to a flat plate. The blow is a push as
+// long as the face is soft: a hard one reaches the high ones, a soft one only leans on the low.
+// It weighs the same however long it is, so that a full blow rings at about 1 and is not flattened by what holds the sum down
+struct Struck {
+    static constexpr int N = 8;
+    double c[N] = {}, s[N] = {}, x[N] = {}, y[N] = {}, much[N] = {}; double push = 0, left = 0, long_ = 1, warm = 0, warmK = 1, was[3] = { -1, -1, -1 }; Dice dice;
+    void reset() { for (int i = 0; i < N; ++i) x[i] = y[i] = 0; push = left = warm = 0; }
+    void set(double hz, double kind, double secs, double sr) {
+        if (hz == was[0] && kind == was[1] && secs == was[2]) return;
+        was[0] = hz; was[1] = kind; was[2] = secs;
+        static const double BAR[N] = { 1, 2.756, 5.404, 8.933, 13.344, 18.638, 24.812, 31.87 }, BELL[N] = { .5, 1, 1.183, 1.506, 2, 2.514, 2.662, 3.011 }, PLATE[N] = { 1, 1.594, 2.136, 2.296, 2.917, 3.5, 4.06, 4.831 };
+        static const double LB[N] = { 1, .7, .5, .38, .28, .2, .15, .1 }, LL[N] = { .55, 1, .8, .6, .7, .35, .4, .3 }, LP[N] = { 1, .9, .8, .7, .62, .55, .5, .42 };
+        const double q = std::clamp(kind, 0., 1.) * 2, t = q < 1 ? q : q - 1; const double *A = q < 1 ? BAR : BELL, *B = q < 1 ? BELL : PLATE, *LA = q < 1 ? LB : LL, *L2 = q < 1 ? LL : LP;
+        for (int i = 0; i < N; ++i) {
+            const double f = hz * s88m::pow(A[i], 1 - t) * s88m::pow(B[i], t), w = analog::TAU * f / sr, up = f / hz;
+            if (w > 2.9) { c[i] = s[i] = much[i] = 0; continue; }
+            const double r = s88m::exp(-6.9 / (std::max(.01, secs) * sr) * (.55 + .45 * up)); // (the high ones die first)
+            c[i] = r * s88m::cos(w); s[i] = r * s88m::sin(w); much[i] = (LA[i] * (1 - t) + L2[i] * t);
+        }
+    }
+    void hit(double how, double hard, double sr) { long_ = std::max(4., sr * .0042 * s88m::exp2(-4.2 * std::clamp(hard, 0., 1.))); left = long_; push = how; warmK = 1 - s88m::exp(-2.2 / long_); }
+    double run() {
+        double in = 0; if (left > 0) { const double t = left / long_; in = push * (4 * t * (1 - t) + .22 * dice.draw() * t) * (.75 / (long_ + 1)); left -= 1; }
+        warm += (in - warm) * warmK; double out = 0;
+        for (int i = 0; i < N; ++i) { const double a = x[i] + in, b = y[i]; x[i] = a * c[i] - b * s[i]; y[i] = a * s[i] + b * c[i]; out += much[i] * y[i]; }
+        return out + .6 * warm * long_;
+    }
+    double loud() const { double e = 0; for (int i = 0; i < N; ++i) e += std::fabs(x[i]) + std::fabs(y[i]); return e; }
+    void calm() { for (int i = 0; i < N; ++i) { if (!(std::fabs(x[i]) < 1e5 && std::fabs(y[i]) < 1e5)) { reset(); return; } if (std::fabs(x[i]) + std::fabs(y[i]) < 1e-15) x[i] = y[i] = 0; } }
+};
+
 // ---- a wheel that goes round once a turn: what the machines call an LFO. Its shapes, -1 to 1
 struct Slow {
     double ph = 0, last = 0, held = 0; Dice d;

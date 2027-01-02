@@ -17,8 +17,7 @@ Table: The bar
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **The browser** | ON, OFF | Shows the Library at the left of the song, or folds it away. The key is B. |
-| **The song's name** | Menu | Opens the menu of the song: a new one, open, export and the rest. |
+| **Stellate** | ON, OFF | Opens the panel at the left, with the menu of the song over the Library, or closes it. The key is B. |
 | **Back to start** | Button | Moves the play line to the first bar. |
 | **Stop** | Button | Stops the song. |
 | **Play** | ON, OFF | Plays the song, and stops it. The key is Space. |
@@ -34,7 +33,7 @@ Table: The bar
 
 ## The song menu
 
-Press the name of the song in the bar to open this menu.
+Press the Stellate button at the left of the bar. This menu is at the top of the panel.
 
 Open it at `#song`.
 
@@ -42,11 +41,11 @@ Table: The song menu
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **New** | Button | Opens a menu: an empty song, a piece for two hands, the Compose room, Playground, Genre studio and the start page. |
+| **New** | Button | Opens a menu: an empty song, a piece for two hands, the Compose room, Playground, and Genre studio. |
 | **Open** | Button | Opens a menu: the songs in the Library, a file from your computer, and the copies that STELLATE kept as you worked. [Files](../files.md) lists the kinds of file. |
 | **Save** | Button | Saves the song in this browser, under Songs, Yours, in place of what was saved before. |
 | **Save as…** | Button | Saves the song under another name. What was saved before stays as it was. |
-| **Rename…** | Button | Changes the name of the song. |
+| **The song's name** | Button | Changes the name of the song. |
 | **Share** | Button | Opens a menu: bounce the song, export sound, notes and video, save the song as a disk, and copy a link that holds it. |
 | **Settings** | Button | Opens a menu: MIDI setup, the language, how notes are named, the shortcuts, and the open source list. |
 

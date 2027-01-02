@@ -100,7 +100,7 @@ const familyOf = rack => { const m = rack.modules.find(q => q.face); return m ? 
 const railsHtml = (rows, look, group = list => list.map(q => q[1]).join('')) => rows.map((list, r) => `<div class="rk-rail" data-rk-row="${r}">${
   group((list || []).map((m, i) => [m.name, panelHtml(m, look(m), { at: r * 7 + i })]))}${blankHtml(look({ face: rows.flat()[0] && F().styleOf(rows.flat()[0]) }), r)}</div>`).join('');
 const blankHtml = (look, r) => `<div class="rk-blank ${PT().metal(look.metal || 'satin')}${D().dark(look.plate) ? ' is-dark' : ''}" style="${PT().plate(look.plate, 60 + r, look.metal || 'satin')}"></div>`;
-const ORDER = ['eurorack', 'cabinet-55', 'cabinet-35', 'cabinet-15', 'matrix-cabinet', 'west-cabinet', 'west-suitcase', 'hundred'];
+const ORDER = ['eurorack', 'cabinet-55', 'cabinet-35', 'cabinet-15', 'matrix-cabinet', 'west-cabinet', 'west-suitcase', 'hundred', 'switchback'];
 const cabinetsOf = () => {
   const d = state.data; if (!d) return [];
   const named = [...new Set(d.racks.map(r => r.cabinet).filter(Boolean))].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
@@ -827,7 +827,7 @@ const ready = () => loading = loading || (async () => {
   const MACHINE_ABOUT = {
     boom: 'rack-tracks-about-boom', club: 'rack-tracks-about-club', mayfly: 'rack-tracks-about-mayfly',
     sideboard: 'rack-tracks-about-sideboard', jacquard: 'rack-tracks-about-jacquard',
-    glass: 'rack-tracks-about-glass', cascade: 'rack-tracks-about-cascade',
+    glass: 'rack-tracks-about-glass', cascade: 'rack-tracks-about-cascade', crate: 'rack-tracks-about-crate',
   };
   // (the drum machines have no script: each is its kit, on a track of its own)
   if (WH() && !state.data.racks.some(r => r.kit)) state.data.racks.push(...WH().ALL.filter(w => w.machine).map(w => { const ak = Object.hasOwn(MACHINE_ABOUT, w.id) ? MACHINE_ABOUT[w.id] : ''; return { id: w.id, title: w.title[0] + w.title.slice(1).toLowerCase(), design: root.S88DrumMachines.defs[w.machine].name, about: ak ? msg(ak) : '', cabinet: '', kit: w.kit }; }));

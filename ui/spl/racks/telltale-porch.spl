@@ -1,0 +1,12 @@
+# TELLTALE PORCH: A bass line told by somebody who has all evening.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/telltale-porch.spl
+# @icon T_OSC
+# @title Telltale Porch
+# @about A bass line told by somebody who has all evening.
+use "monos"
+
+track.select track=1
+telltale(rack("TELLTALE PORCH"), story("0! . . 0 . . 3 . 5 . . 7~ 5 . 3 .", {retell: 0.2, seed: 21, swing: 0.55, wave: 0.1, sub: 0.7, cutoff: 260, resonance: 0.2, env: 0.38, decay: 0.45, sustain: 0.25, gate: 0.7, drive: 0.35}))
+patch.value key="gain" value=-2.30
+pattern.length value=16
+note.add notes=acid(33, "0 - - - - - - - - - - - - - - -")
