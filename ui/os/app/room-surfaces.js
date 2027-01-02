@@ -229,7 +229,7 @@ C.defs('studios', [
     run: (c, a) => { const k = A.roomMixControl(); if (k) { if (U.room.phase === 'goal') C.exec('lesson.try'); k.set(+a.value); } } },
   { id: 'lesson.chord', args: { d: 'int' }, label: 'A CHORD', icon: 'chord', tip: (c, a) => 'Put ' + (NUMS[a.d] || '') + ' in the next place', when: (c, a) => a.d >= 0 && a.d < 7 && !!step() && !!step().check && !!step().check.chords && U.room.phase !== 'show', whyNot: () => 'No chords to choose here', gen: () => ({ d: 0 }),
     run: async (c, a) => { await putChord(a.d | 0); } },
-  { id: 'lesson.chord.clear', args: { i: 'int' }, label: 'TAKE IT OUT', icon: 'eraser', tip: 'Take this chord out', when: (c, a) => a.i >= 0 && a.i < 4 && ch.slots[a.i] >= 0, whyNot: () => 'Nothing there', gen: () => ({ i: 0 }),
+  { id: 'lesson.chord.clear', args: { i: 'int' }, label: 'TAKE IT OUT', icon: 'eraser', tip: 'Take this chord out', when: (c, a) => a.i >= 0 && a.i < 4 && ch.slots[a.i] >= 0, whyNot: () => 'There is nothing in that place', gen: () => ({ i: 0 }),
     run: (c, a) => { ch.slots[a.i] = -1; U.room.touches++; } },
   { id: 'lesson.chords.play', args: {}, label: () => ch.busy ? 'STOP' : 'PLAY THE CHORDS', icon: 'play', tip: 'Play your four chords round and round, or stop them', when: () => !!step() && !!step().check && !!step().check.chords, whyNot: () => 'No chords here', gen: () => ({}),
     run: async () => {
@@ -241,7 +241,7 @@ C.defs('studios', [
     } },
   { id: 'lesson.block', args: { name: 'str' }, label: 'A SECTION', icon: 'pSong', tip: (c, a) => 'Put ' + a.name + ' at the end of the song', when: (c, a) => blocks().includes(a.name) && U.room.phase !== 'show', whyNot: () => 'No such section', gen: () => ({ name: 'VERSE' }),
     run: (c, a) => { putBlock(String(a.name)); } },
-  { id: 'lesson.block.take', args: { i: 'int' }, label: 'TAKE IT OUT', icon: 'eraser', tip: 'Take this section out of the song', when: (c, a) => a.i >= 0 && a.i < order.length, whyNot: () => 'Nothing there', gen: () => ({ i: 0 }),
+  { id: 'lesson.block.take', args: { i: 'int' }, label: 'TAKE IT OUT', icon: 'eraser', tip: 'Take this section out of the song', when: (c, a) => a.i >= 0 && a.i < order.length, whyNot: () => 'There is nothing in that place', gen: () => ({ i: 0 }),
     run: (c, a) => { takeBlock(a.i | 0); } },
   { id: 'lesson.form.play', args: {}, label: () => A.playing() ? 'STOP' : 'PLAY', icon: 'play', tip: 'Play the song in your order round and round, or stop it', when: () => order.length > 0, whyNot: () => 'Put a section in first', gen: () => ({}),
     run: () => {

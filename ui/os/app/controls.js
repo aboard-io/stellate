@@ -15,6 +15,7 @@ const whole = (/** @type {Any} */ v, /** @type {number} */ most) => Number.isInt
 const heldPath = new Map();
 /** for surfaces without knobTouch (a MIDI or 4-knob box): turns of one knob within TURN_MS merge into one undo step */
 const turn = { path: '', grip: 0, at: 0 };
+C.engine.hold('controls hand', { get: () => ({ turn: { ...turn }, held: [...heldPath] }), put: (/** @type {any} */ v) => { Object.assign(turn, v.turn); heldPath.clear(); for (const [k, p] of v.held) heldPath.set(k, p); }, passing: true });
 const sealTurn = () => { turn.path = ''; Doc.seal(); };
 
 /** the control under knob K now, keeping the one grabbed while it is held @param {number} k */
@@ -119,13 +120,14 @@ C.defs('controls', /** @type {CommandSpec[]} */ (/** @type {Any[]} */ ([
     label: () => msg('controls-use'), tip: () => msg('controls-use-tip'),
     when: (c, a) => whole(a.knobs, S.MOST.knobs) && whole(a.pads ?? 0, S.MOST.pads) && whole(a.steps ?? 0, S.MOST.steps), whyNot: () => msg('controls-too-many'),
     gen: (c, r) => Object.values(S.LAYOUTS)[pick(r, 3)],
-    run(c, a) { letGo(); Object.assign(U.controls, { knobs: a.knobs, pads: a.pads ?? 0, steps: a.steps ?? 0, page: 0, bar: 0 }); } },
+    run(c, a) { const q = U.controls; if (q.knobs === a.knobs && q.pads === (a.pads ?? 0) && q.steps === (a.steps ?? 0) && !q.page && !q.bar) return C.SAME; letGo(); Object.assign(U.controls, { knobs: a.knobs, pads: a.pads ?? 0, steps: a.steps ?? 0, page: 0, bar: 0 }); } },
   { id: 'controls.touch', args: { k: 'int', on: 'bool' }, noIcon: 'a finger',
     label: () => msg('controls-touch'), tip: () => msg('controls-touch-tip'),
     when: (c, a) => !a.on || !!S.knobAt(a.k), whyNot: () => msg('controls-no-knob'),
     gen: (c, r) => ({ k: pick(r, S.page().knobs.length), on: r() < 0.5 }),
     run(c, a) {
       const q = U.controls, had = q.held.length;
+      if (!a.on && !q.held.includes(a.k)) return C.SAME;
       if (a.on && !had) { q.grip = (q.grip + 1) % 1e6; sealTurn(); }
       if (a.on) { const kb = S.knobAt(a.k); if (kb) heldPath.set(a.k, kb.path); } else heldPath.delete(a.k);
       q.held = q.held.filter((/** @type {number} */ k) => k !== a.k).concat(a.on ? [a.k] : []);
@@ -161,9 +163,9 @@ C.defs('controls', /** @type {CommandSpec[]} */ (/** @type {Any[]} */ ([
     gen: (c, r) => ({ s: pick(r, U.controls.steps || 1) }),
     run(c, a) { sealTurn(); const x = S.stepAt(a.s, c); C.exec(x.id, x.args); } },
   { id: 'controls.page', args: { by: 'int' }, icon: 'right', label: () => msg('controls-turn-page'), tip: () => msg('controls-turn-page-tip'), gen: (c, r) => ({ by: r() < 0.5 ? -1 : 1 }),
-    run(c, a) { const p = S.page(); letGo(); U.controls.page = clamp(p.page + a.by, 0, p.pages - 1); U.controls.shows = 'knobs'; } },
+    run(c, a) { const p = S.page(), to = clamp(p.page + a.by, 0, p.pages - 1); if (to === p.page && U.controls.shows === 'knobs') return C.SAME; letGo(); U.controls.page = to; U.controls.shows = 'knobs'; } },
   { id: 'controls.bar', args: { by: 'int' }, icon: 'right', label: () => msg('controls-turn-bar'), tip: () => msg('controls-turn-bar-tip'), gen: (c, r) => ({ by: r() < 0.5 ? -1 : 1 }),
-    run(c, a) { U.controls.bar = clamp(Math.min(U.controls.bar, S.barsOf(c) - 1) + a.by, 0, S.barsOf(c) - 1); } },
+    run(c, a) { const to = clamp(Math.min(U.controls.bar, S.barsOf(c) - 1) + a.by, 0, S.barsOf(c) - 1); if (to === U.controls.bar) return C.SAME; U.controls.bar = to; } },
   { id: 'controls.open', args: { path: 'str' }, noIcon: 'a place, by its name',
     label: () => msg('controls-open'), tip: () => msg('controls-open-tip'),
     when: (c, a) => !a.path || Menu.find(a.path) != null, whyNot: () => msg('controls-no-place'),
@@ -201,7 +203,7 @@ C.defs('controls', /** @type {CommandSpec[]} */ (/** @type {Any[]} */ ([
     run(c, a) { letGo(); C.front({ track: a.t }); U.controls.bar = 0; if (!U.controls.path.startsWith('Track')) go(S.HOME); else { U.controls.page = 0; U.controls.row = 0; } } },
   { id: 'controls.pads', args: { mode: 'str' }, noIcon: 'a choice in words', label: () => msg('controls-pads'), tip: () => msg('controls-pads-tip'),
     when: (c, a) => MODES.includes(a.mode), whyNot: () => msg('controls-bad-mode'), gen: (c, r) => ({ mode: MODES[pick(r, 3)] }),
-    run(c, a) { letGo(); if ((a.mode === 'clips') !== (U.controls.mode === 'clips')) U.controls.bar = a.mode === 'clips' ? S.pageOf(/** @type {Any} */ (window).S88App.live.now()?.part ?? -1) : 0; U.controls.mode = a.mode; } },
+    run(c, a) { if (a.mode === U.controls.mode) return C.SAME; letGo(); if ((a.mode === 'clips') !== (U.controls.mode === 'clips')) U.controls.bar = a.mode === 'clips' ? S.pageOf(/** @type {Any} */ (window).S88App.live.now()?.part ?? -1) : 0; U.controls.mode = a.mode; } },
   { id: 'controls.octave', args: { by: 'int' }, icon: 'up', label: () => msg('controls-octave'), tip: () => msg('controls-octave-tip'), gen: (c, r) => ({ by: r() < 0.5 ? -1 : 1 }),
     run(c, a) { letGo(); C.exec(a.by > 0 ? 'keys.octUp' : 'keys.octDown'); } },
   { id: 'controls.where', args: {}, noIcon: 'a sentence', label: () => msg('controls-where-am-i'), tip: () => msg('controls-where-am-i-tip'), gen: () => ({}),

@@ -133,7 +133,7 @@ function monitor(id, label, tip, args) {
 C.defs('mix', [
   { id: 'reference.open', label: 'Finish the mix', icon: 'reference',
     args: {}, writes: [], tip: 'Check loudness and tone against a recording.',
-    screen: 'Opens the Mix page.', run: () => state.open ? state.open() : false },
+    screen: 'Opens the Mix page.', when: () => !!state.open, whyNot: 'The Mix page has to be there to show it', run: () => state.open() },
   { id: 'reference.target', label: 'Loudness target', icon: 'reference',
     tip: 'Choose streaming, club, speech, album or a custom value in LUFS.',
     args: { purpose: 'str?', value: 'num?' }, writes: [], when: (c, a) => !targetNo(c, a), whyNot: targetNo, run: target },

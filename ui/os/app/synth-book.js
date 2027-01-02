@@ -5,7 +5,7 @@
 'use strict';
 const W = /** @type {any} */ (window), C = W.S88C, Host = W.S88Host;
 const Desk = W.S88SynthbookDesk; if (!Desk) return;
-const NONE = 'No record is open: synthbook.record opens one', OF = { defines: 'three things', strange: 'strange states' };
+const NONE = 'No record is open. Put one on first', OF = { defines: 'three things', strange: 'strange states' };
 /** @typedef {'defines' | 'strange'} Kind */
 const has = (/** @type {Kind} */ kind, /** @type {any} */ a) => !!Desk.record && !!Desk.record[kind][a.value - 1];
 const why = (/** @type {Kind} */ kind) => () => (Desk.record ? `It has ${Desk.record[kind].length} ${OF[kind]}, counted from 1` : NONE);
@@ -24,12 +24,13 @@ async function pageOf(/** @type {string} */ word) {
     || is(p => p.names.some((/** @type {string} */ n) => n.toLowerCase() === w))
     || is(p => p.names.some((/** @type {string} */ n) => Desk.foldName(n) === Desk.foldName(w))) || null;
 }
-const NOPAGE = 'No page is open: synthbook.page opens one', dial = (/** @type {any} */ a) => Desk.page && Desk.dials.find((/** @type {any} */ q) => q.name === a.name);
+const NOPAGE = 'No page is open. Open one of the book first', dial = (/** @type {any} */ a) => Desk.page && Desk.dials.find((/** @type {any} */ q) => q.name === a.name);
 const FEEDS = ['voice', 'drums', 'chord', 'noise', 'track'], KEPT = 's88.sketch.off';
 /** whether drawings are clean lines, and that they are so in every frame that draws them */
 const plain = { get on() { try { return localStorage.getItem(KEPT) === '1'; } catch { return !!plain.was; } }, was: false,
   set on(/** @type {boolean} */ v) { plain.was = v; try { localStorage.setItem(KEPT, v ? '1' : '0'); } catch { /* kept till reload */ } } };
 Desk.sketchOff = () => plain.on;
+C.engine.hold('drawings', { get: () => (plain.on), put: (/** @type {any} */ v) => { plain.on = v; }, passing: true });
 C.defs('synthbook', [
   { id: 'synthbook.page', outside: 'it waits for a book to come', args: { value: 'str', stay: 'bool?' }, label: 'OPEN A PAGE', icon: 'jump', writes: [],
     tip: 'Open a page of the Synth Book: rooms/plate, its name, or the sound or effect it is of. stay: open it here and turn no page', gen: () => ({ value: 'rooms/plate', stay: true }),

@@ -102,6 +102,7 @@ const isPath = m => !!(m && m.stages && m.stages.every(st => st.x != null || st.
 const pathOf = (/** @type {CommandCtx} */ c) => /** @type {VoicePath} */ (morphOf(c));
 const morphOf = (/** @type {CommandCtx} */ c) => { const o = vo(c); return o && isPath(o.morph) && o.morph.stages.length ? o.morph : null; };
 const SQ = { aim: false };
+C.engine.hold('voice aim', { get: () => (SQ.aim), put: (/** @type {any} */ v) => { SQ.aim = v; }, passing: true });
 // a path's commands need a path: a point of it first (a voice first)
 const needsPath = (/** @type {CommandCtx} */ c) => needsV(c) || (hasV(c) && !morphOf(c) ? ['voice.aimPoint', { x: 30, y: 100 }] : null);
 const legArgs = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const m = morphOf(c); return m && m.stages.length ? { k: rnd(r, m.stages.length) } : null; };

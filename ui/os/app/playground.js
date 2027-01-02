@@ -560,7 +560,7 @@ const Host=W.S88Host;
 /** the player, where the map is open and there is one @param {number} i */
 const seatOf=i=>A.field?.seats[i];
 /** why nothing can be done with the map's players at all */
-const shut=()=>A.field?'':A.playground?'The mixer has no map. Open the map: playground.open':'Open Playground first: playground.open';
+const shut=()=>A.field?'':A.playground?'The mixer has no map. Open the map first':'Open the Playground first';
 /** @param {number} i @param {boolean} [all] everyone at once will do */
 const noPlayer=(i,all)=>shut()||(A.field?.status().review?'Stop listening to the recording first':all&&i===-1?'':!seatOf(i)?'There is no player '+i:'');
 /** an act of the session that is open; what it cannot do (a song has so many tracks) is said, and nothing changes @param {() => void} act */
@@ -585,7 +585,7 @@ C.defs('design',[
       await bank().ready;await Promise.all(['genres','kits','patches'].map(k=>W.S88Drawers.ready(k)));
       if(a.mixer)A.playgroundMixer();else create();
     }},
-  {id:'playground.close',args:{},label:'LEAVE PLAYGROUND',icon:'left',tip:'Stop, and your song comes back as it was',gen:()=>({}),run:()=>{A.field?.close();A.playground?.dispose();}},
+  {id:'playground.close',when:()=>!!(A.field||A.playground),whyNot:'The Playground is not open',args:{},label:'LEAVE PLAYGROUND',icon:'left',tip:'Stop, and your song comes back as it was',gen:()=>({}),run:()=>{A.field?.close();A.playground?.dispose();}},
   {id:'playground.place',args:{i:'int',genre:'str'},label:'Move a musician',noIcon:'genre field',
     tip:'Choose a genre for this role. Linked musicians move together. Pinned musicians stay where they are.',
     when:(_,a)=>!!A.field?.can('place',a.i,a.genre),whyNot:(_,a)=>noPlayer(a.i,true)||(seatOf(a.i)?.pin?'Unpin this musician first':'Choose a genre on the map'),
@@ -617,7 +617,7 @@ C.defs('design',[
   {id:'playground.tug',args:{i:'int',x:'num',y:'num',begin:'bool?'},label:'Move a sound',noIcon:'position on the field',
     tip:'Pull towards the middle to bring in the instrument. Move across to play notes. Bring two together to play both.',
     when:(_,a)=>!!A.playground?.can('tug')&&!!A.playground.voices[a.i]&&[a.x,a.y].every(v=>Number.isFinite(v)&&Math.abs(v)<=1),
-    whyNot:()=>A.playground?'Name one of the sounds, and a place from -1 to 1 each way':'Open the mixer first: playground.open mixer=true',
+    whyNot:()=>A.playground?'Name one of the sounds, and a place from -1 to 1 each way':'Open its mixer first',
     gen:()=>({i:0,x:0,y:0}),run:(_,a)=>{A.playground?.tug(a.i,a.x,a.y,!!a.begin);}},
   transport('play','PLAY','play','Play the band as it stands','It is playing already'),
   transport('stop','STOP','stop','Stop, and your song comes back as it was','Nothing is playing'),
@@ -626,7 +626,7 @@ C.defs('design',[
   transport('finish','FINISH','stop','End the recording','Nothing is being recorded'),
   transport('listen','LISTEN','speaker','Hear the recording','Record something first'),
   {id:'playground.again',args:{},label:'OTHER SOUNDS',icon:'dice',tip:'Six other sounds for the mixer',when:()=>!!A.playground?.can('again'),
-    whyNot:()=>A.playground?'Finish the recording first':'Open the mixer first: playground.open mixer=true',gen:()=>({}),run:()=>attempt(()=>A.playground?.action('again'))},
+    whyNot:()=>A.playground?'Finish the recording first':'Open its mixer first',gen:()=>({}),run:()=>attempt(()=>A.playground?.action('again'))},
   {id:'playground.keep',args:{},label:'Open recording in Arrange',icon:'pSong',tip:'Make an editable song with notes and automation on each track.',
     when:()=>can('keep'),whyNot:()=>A.field||A.playground?'Record something first':shut(),gen:()=>null,
     confirm:{title:'Playground',text:'Replace the open song with your recorded performance?',ok:'Open in Arrange'},

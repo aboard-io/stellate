@@ -24,6 +24,7 @@ const state = {
   /** @type {Record<string, number>} */
   lastRecAt: {},
 };
+C.engine.hold('automation hand', { get: () => ({ rec: state.rec, showArrange: state.showArrange, selId: state.selId }), put: (/** @type {any} */ v) => { Object.assign(state, v); }, passing: true });
 
 /** the track whose instrument the track of a new lane plays: a lane there would move nothing. -1: the lane works @param {any} a */
 const playedOn = a => binding(a).module ? -1 : window.S88Edits.playsInto(M.song, a.track ?? (U.track | 0));
@@ -278,7 +279,7 @@ C.defs('arrange', [
     run: (c, a) => {
       const now = A.lanesSeen ? A.lanesSeen.any() : state.showArrange;
       state.showArrange = a.on != null ? !!a.on : !now;
-      A.lanesSeen?.all(state.showArrange); // (the page that shows them: ui/daw-tracks.js)
+      if (!C.engine.reaches('the page of tracks')) A.lanesSeen?.all(state.showArrange); // (the page that shows them: ui/daw-tracks.js)
     } },
   { id: 'auto.add', args: { track: 'int?', g: 'int?', pad: 'int?', param: 'str?', module: 'str?', label: 'str?', lo: 'num?', hi: 'num?', name: 'str?', points: 'list?' }, label: '+ AUTO LANE', icon: 'plus',
     tip: 'Add a new arrangement-spanning automation lane',

@@ -20,7 +20,9 @@ module.exports = (H, W, g) => {
   const bare = (/** @type {any} */ s) => { let x = s && bared.get(s.song); if (s && !x) bared.set(s.song, x = { ...s.song, curScene: 0, tracks: s.song.tracks.map((/** @type {any} */ t) => ({ ...t, cur: 0 })) }); return s && { ...s, song: x }; };
   /** the rules that a step breaks @param {any} step */
   const judged = step => [
-    ...g.judge([...g.manners, ...g.undoing], { ...step, before: bare(step.before), after: bare(step.after), undone: bare(step.undone), redone: bare(step.redone) })
+    // (a step of undo that only says which pattern plays is a step: this one is asked of the song as it is)
+    ...g.judge(g.undoing.filter((/** @type {any} */ r) => r.id === 'no-empty-step'), step),
+    ...g.judge([...g.manners, ...g.undoing.filter((/** @type {any} */ r) => r.id !== 'no-empty-step')], { ...step, before: bare(step.before), after: bare(step.after), undone: bare(step.undone), redone: bare(step.redone) })
       // (a value that is so already needs no words: whoever set it sees it)
       .filter((/** @type {any} */ b) => b.id !== 'never-silent' || step.args?.value === undefined),
     ...g.judge([...song, ...acts], step)];

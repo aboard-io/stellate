@@ -193,7 +193,7 @@ const made = c => {
     needs: (/** @type {CommandCtx} */ ctx, /** @type {CommandArgs} */ args) => { const n = c.needs?.(ctx, args); return /** @type {[string, CommandArgs][]} */ (!n ? [] : Array.isArray(n[0]) ? n : [n]); },
     can: (/** @type {CommandCtx} */ ctx, /** @type {CommandArgs} */ args) => able(c, ctx, args) || refusedFor(c, ctx, args),
     asks: (/** @type {CommandCtx} */ ctx, /** @type {CommandArgs} */ args, /** @type {ExecOpts} */ how) => question(c, ctx, args, how),
-    acts: (/** @type {CommandCtx} */ ctx, /** @type {CommandArgs} */ args, /** @type {ExecOpts} */ how) => c.value ? C.setValue(c, ctx, args) : c.run ? c.run(ctx, args, how) : null,
+    acts: (/** @type {CommandCtx} */ ctx, /** @type {CommandArgs} */ args, /** @type {ExecOpts} */ how) => c.value ? C.setValue(c, ctx, args) : c.run ? same(c.run(ctx, args, how)) : null,
   };
 };
 /** @param {CommandSpec} c @param {CommandCtx} ctx @param {CommandArgs} args */
@@ -227,6 +227,9 @@ C.session = typeof document === 'undefined' ? 1 : 1 + Math.floor(Math.random() *
 let acts = 0;
 /** @type {number | null} */ let thrown = null;
 C.dice = M.dice = () => { thrown = ((thrown ?? (C.session + acts * 7919) % 2147483646 + 1) * 48271) % 2147483647; return thrown / 2147483647; };
+/** what a run gives back where all is so already: nothing is written, and whoever asked is told */
+C.SAME = /** @type {Op[]} */ (/** @type {unknown} */ (Object.freeze([])));
+const same = (/** @type {any} */ r) => { if (r !== C.SAME) return r; engine.said('It is so already'); return null; };
 const engine = C.engine = G.createLive({
   join: '.', undo: 'edit.undo',
   holds: {

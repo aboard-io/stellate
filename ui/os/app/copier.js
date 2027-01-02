@@ -196,7 +196,7 @@ C.defs('copier', [
   { id: 'copier.hear', args: { sheet: 'int?' }, ...say('hear'), needs,
     when: (c, a) => !sheetError(c, a), whyNot: sheetError, gen: () => null,
     run(c, a) { hear(find(a.sheet)); } },
-  { id: 'copier.stop', args: {}, gen: () => null, ...say('stop'), run() { if (heard()) Desk.stop(); } },
+  { id: 'copier.stop', args: {}, gen: () => null, ...say('stop'), when: () => !!heard(), whyNot: 'Nothing is playing here', run() { Desk.stop(); } },
   { id: 'copier.keep', args: { sheet: 'int?', t: 'int?', bar: 'int?' }, ...say('keep'), needs,
     when: (c, a) => !keepError(c, a), whyNot: keepError, gen: () => null, run: keep },
   { id: 'copier.bin', args: { sheet: 'int?' }, ...say('bin'), needs,

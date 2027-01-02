@@ -197,9 +197,9 @@ C.defs('global', [
       return (tr.solo?'Stop soloing ':'Solo ')+tr.name+(state.reason?' · '+state.reason:'');
     }, requires: ['track.at'], gen: (c, r) => ({ t: Math.floor(r() * c.s.tracks.length) }), run: (c, a) => [O.set(['tracks', a.t, 'solo'], c.s.tracks[a.t].solo ? 0 : 1)] },
   // a view, no change to the song: the page that shows the tracks opens the kit there and in its mixer (A.kitsSeen, ui/daw-tracks.js)
-  { id: 'track.drums', args: { t: 'int', on: 'bool?' }, label: 'EACH DRUM', icon: 'padmute', on: (c, a) => !!A.kitsSeen?.open(a.t), when: (c, a) => (c.s.tracks[a.t] || {}).mode === 3 && E.playsInto(c.s, a.t) < 0,
+  { id: 'track.drums', args: { t: 'int', on: 'bool?' }, label: 'EACH DRUM', icon: 'padmute', on: (c, a) => !!A.kitsSeen?.open(a.t), when: (c, a) => !!A.kitsSeen && (c.s.tracks[a.t] || {}).mode === 3 && E.playsInto(c.s, a.t) < 0,
     whyNot: (c, a) => { const to = E.playsInto(c.s, a.t); return to < 0 ? 'Only a drum track has drums to show' : c.s.tracks[a.t].name + ' plays the drums of ' + c.s.tracks[to].name; },
-    tip: 'Show or hide each drum of the kit, under its track and in the mixer', gen: (c, r) => { const x = padGen(c, r); return x ? { t: x.t } : null; }, run: (c, a) => { A.kitsSeen?.set(a.t, a.on ?? !A.kitsSeen.open(a.t)); } },
+    tip: 'Show or hide each drum of the kit, under its track and in the mixer', gen: (c, r) => { const x = padGen(c, r); return x ? { t: x.t } : null; }, run: (c, a) => { const seen = A.kitsSeen, was = !!seen?.open(a.t), on = a.on ?? !was; if (on === was) return C.SAME; if (!C.engine.reaches('the page of tracks')) seen?.set(a.t, on); } },
   { id: 'pad.mute', args: { pad: 'int', t: 'int' }, label: 'MUTE A PAD', icon: 'padmute', on: (c, a) => A.padBit(c.s.tracks[a.t], 'padMute', a.pad), requires: ['pad'], writes: ['tracks.*.padMute'], needs: padNeeds, gen: padGen, run: (c, a) => padFlip(c, a, 'padMute'),
     tip: (c, a) => (A.padBit(c.s.tracks[a.t], 'padMute', a.pad) ? 'Unmute ' : 'Mute ') + A.padName(c.s.tracks[a.t], a.pad) + ' of ' + (c.s.tracks[a.t] || c.tr).name + ' in every section' },
   { id: 'pad.solo', args: { pad: 'int', t: 'int' }, label: 'SOLO A PAD', icon: 'solo', on: (c, a) => A.padBit(c.s.tracks[a.t], 'padSolo', a.pad), requires: ['pad'], writes: ['tracks.*.padSolo', 'tracks.*.solo'], needs: padNeeds, gen: padGen, run: padAlone,
@@ -272,8 +272,8 @@ C.defs('global', [
       if (a.on) M.start?.();
       for (const n of a.notes) if (a.on) M.noteOn?.(t, n, a.vel || 100); else M.noteOff?.(t, n);
     } },
-  { id: 'app.language', args: { lang: 'str' }, label: 'LANGUAGE', icon: 'chat', words: ['translate', 'locale'], tip: 'The language the app speaks, by its code: en, es, ar', get: () => tongue.lang?.() ?? 'en', when: (_c, a) => LANGS.includes(String(a.lang)), whyNot: () => 'The languages are ' + LANGS.join(', '), gen: () => ({ lang: tongue.lang?.() ?? 'en' }), run: (_c, a) => { tongue.setLang?.(a.lang); } },
-  { id: 'app.noteNames', args: { names: 'str' }, label: 'NOTE NAMES', icon: 'studyNotes', words: ['solfege', 'do re mi', 'german'], tip: 'How notes are named: cde, solfege or german', get: () => noteWords?.noteSystem() ?? 'cde', when: (_c, a) => NAMINGS.includes(String(a.names)), whyNot: () => 'The names are ' + NAMINGS.join(', '), gen: () => ({ names: noteWords?.noteSystem() ?? 'cde' }), run: (_c, a) => { noteWords?.setNoteSystem(a.names); } },
+  { id: 'app.language', args: { lang: 'str' }, label: 'LANGUAGE', icon: 'chat', words: ['translate', 'locale'], tip: 'The language the app speaks, by its code: en, es, ar', get: () => tongue.lang?.() ?? 'en', when: (_c, a) => LANGS.includes(String(a.lang)), whyNot: () => 'The languages are ' + LANGS.join(', '), gen: () => ({ lang: tongue.lang?.() ?? 'en' }), run: (_c, a) => { if (a.lang === (tongue.lang?.() ?? 'en')) return C.SAME; if (!C.engine.reaches('the language of the app')) tongue.setLang?.(a.lang); } },
+  { id: 'app.noteNames', args: { names: 'str' }, label: 'NOTE NAMES', icon: 'studyNotes', words: ['solfege', 'do re mi', 'german'], tip: 'How notes are named: cde, solfege or german', get: () => noteWords?.noteSystem() ?? 'cde', when: (_c, a) => NAMINGS.includes(String(a.names)), whyNot: () => 'The names are ' + NAMINGS.join(', '), gen: () => ({ names: noteWords?.noteSystem() ?? 'cde' }), run: (_c, a) => { if (a.names === (noteWords?.noteSystem() ?? 'cde')) return C.SAME; if (!C.engine.reaches('the names of notes')) noteWords?.setNoteSystem(a.names); } },
   { id: 'audio.input', outside: 'it opens the microphone', args: { on: 'bool' }, label: 'MICROPHONE', icon: 'mic', tip: 'Let the microphone, or what is plugged in, into the machine', gen: () => ({ on: false }), run: (c, a) => { if (a.on && M.start) M.start(); return M.mic.manual(!!a.on).then(ok => { if (a.on && !ok) Host.say('No microphone. Allow it, then try again'); return !a.on || !!ok; }); } },
   { id: 'keys.play', args: { n: 'int', on: 'bool?', tap: 'bool?', vel: 'int?', own: 'bool?' }, label: 'PLAY A KEY', icon: 'piano', tip: 'Play the note. Lower on the key is louder', gen: (c, r) => ({ n: 36 + Math.floor(r() * 48), vel: 100, tap: true }),
     run: (c, a) => { if (M.start) M.start(); if (a.on || a.tap) { if (!a.own && U.zones.learn) A.zoneLearn(a.n); if (a.own) M.liveNoteOn(c.t, a.n, a.vel || 100); else keyDown(c.t, a.n, a.vel || 100); U.sample.last = a.n; } if (a.tap || a.on === false) { if (a.own) M.liveNoteOff(c.t, a.n); else keyUp(c.t, a.n); } } },
@@ -300,7 +300,7 @@ const sounding = new Set();
 // accent loud)
 A.hearPattern = (t, p) => {
   A.hearStop();
-  const tr = M.song.tracks[t]; if (!tr) return;
+  const tr = M.song.tracks[t]; if (!tr || C.engine.reaches('a sound')) return;
   const step = 15000 / (M.song.bpm || 120), drum = tr.mode === 3;
   if (M.start) M.start();
   for (const x of p.notes) {
@@ -333,6 +333,7 @@ A.hearStop = () => {
 const AUD_KINDS = ['NOTE', 'ARP', 'PATTERN'];
 A.AUD_KINDS = AUD_KINDS;
 const AUD = { on: false, kind: 0, where: '', gen: 0, timers: /** @type {ReturnType<typeof setTimeout>[]} */ ([]), held: /** @type {[number, number, number][]} */ ([]) };
+C.engine.hold('aud', { get: () => ({ on: AUD.on, kind: AUD.kind }), put: (/** @type {any} */ v) => { AUD.kind = v.kind; }, passing: true });
 A.aud = AUD;
 /** the phrase a pass plays on track t: notes in steps (a drum track's n its pad), its length */
 A.audPhrase = (t, kind = AUD.kind) => {

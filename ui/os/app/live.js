@@ -142,7 +142,7 @@ C.defs('global', [
     when: (c, a) => !!c.s.tracks[a.t]?.patterns[own(a.i, a.t)], whyNot: (c, a) => (!c.s.tracks[a.t] ? `The song has ${c.s.tracks.length} tracks` : !c.s.scenes[a.i] ? `The song has ${c.s.scenes.length} parts` : 'The track rests in this part'),
     gen: (c, r) => { const t = Math.floor(r() * c.s.tracks.length), l = c.s.scenes.flatMap((_, i) => (own(i, t) >= 0 ? [i] : [])); return l.length ? { t, i: l[Math.floor(r() * l.length)] } : null; }, run: (c, a) => { clip(a.t, a.i); const l = /** @type {Live} */ (now()), how = state(a.t, a.i), who = nice(c.s.tracks[a.t].name); return reply(l.was && !how ? who + ' stays out' : l.was && how === 'on' ? who + ' stays in' : told(who + (how === 'off' ? ' out' : ' in'))); } },
   { id: 'live.end', args: {}, label: 'END', icon: 'stop', words: ['finish', 'stop at the bar', 'last bar'], tip: 'Everything stops at the next bar, and the echoes ring out. Again: it goes on. A clip pressed before the bar stays, and the rest goes',
-    when: () => A.playing(), whyNot: 'Nothing plays', on: () => !!now()?.end, gen: () => ({}), run: () => { const was = !!now()?.end; end(); return reply(was ? (now() ? 'It goes on' : 'Stopped') : told('The end')); } },
+    when: () => A.playing(), whyNot: 'Start the song first', on: () => !!now()?.end, gen: () => ({}), run: () => { const was = !!now()?.end; end(); return reply(was ? (now() ? 'It goes on' : 'Stopped') : told('The end')); } },
 ]);
 
 // ======================================================================= what the set could do now

@@ -666,6 +666,7 @@ A.formOf = s => {
 // the take (the scene map): the scenes gone to and the bar each began, while TAKE records
 /** @type {{ on: boolean, list: { i: number, bar: number | null }[] }} */
 const TAKE = { on: false, list: [] };
+C.engine.hold('take', { get: () => ({ ...TAKE, list: TAKE.list.slice() }), put: (/** @type {any} */ v) => { Object.assign(TAKE, v); }, passing: true });
 let formWanders = 0; // (form.wander with no seed: another walk each time)
 /** a take as the song's sections: each scene for the bars until the next one went (stopped: as long as it is elsewhere in the song, else four) @param {Song} s @param {{ i: number, bar: number | null }[]} list @returns {Op[]} */
 A.formTake = (s, list) => {

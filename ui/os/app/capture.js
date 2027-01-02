@@ -7,6 +7,7 @@ let memory = [];
 const held = new Set(), pedal = new Set(), expression = new Map();
 const limit = 300000;
 let taps = [], run = 0, pad = null;
+C.engine.hold('taps', { get: () => ({ taps, run, tapBase, tapCell, lastTempo }), put: (/** @type {any} */ v) => { ({ taps, run, tapBase, tapCell, lastTempo } = v); }, passing: true });
 // The first tap fixes the place on a ramp. Keep only the tempo data between beats.
 const lineOf = (/** @type {Song} */ { bpm, tempo, sections }) => ({ bpm, tempo, sections });
 let tapBase, tapCell, lastTempo;
@@ -22,8 +23,7 @@ function tap() {
     tapBase = lastTempo = lineOf(s); tapCell = A.tempoCell();
     taps = [now]; ++run; return;
   }
-  taps.push(now);
-  if (taps.length > 9) taps.shift();
+  taps = [...taps, now].slice(-9);
   const bpm = tempo((now - taps[0]) / (taps.length - 1));
   const ops = E.tempoTo(tapBase, bpm, tapCell, s);
   if (!ops.length) return;

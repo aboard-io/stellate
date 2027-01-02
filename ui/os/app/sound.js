@@ -267,7 +267,7 @@ C.defs('sound', [
       ops.forEach((/** @type {any} */ o, k) => { if (!o || !o.type || o.type === 'OFF') return; const at = PP(c).concat('ops', k);
         if (a.what === 'decay') { if (o.env) out.push(O.set(at.concat('env', 'd'), k ? clamp(Math.round(o.env.d * by * 10) / 10, 1, 60000) : a.value)); return; }
         out.push(O.set(at.concat('coarse'), clamp((o.coarse || 0) + by, -48, 48))); if (o.fixed) out.push(O.set(at.concat('hz'), clamp((o.hz || 440) * Math.pow(2, by / 12), 1, 20000))); }); return out; } },
-  { id: 'op.select', args: { k: 'int' }, label: 'AN OPERATOR', icon: 'pSound', tip: (c, a) => 'Select operator ' + OPN[a.k], gen: kArgs, run: (c, a) => { U.op = a.k; } },
+  { id: 'op.select', args: { k: 'int' }, label: 'AN OPERATOR', icon: 'pSound', tip: (c, a) => 'Select operator ' + OPN[a.k], gen: kArgs, run: (c, a) => { if (U.op === a.k) return C.SAME; U.op = a.k; } },
   { id: 'op.init', whyNot: NO_OP, args: { k: 'int' }, label: 'INIT THE OPERATOR', icon: 'init', when: (c, a) => !!opOf(c, a.k), tip: 'Reset this operator, keeping its kind', gen: kArgs, run: (c, a) => { A.opFromSet(a.k, ''); const o = withKind(D.initOp(), opOf(c, a.k).type || 'OFF'), mg = opOf(c, a.k).mangles; if (Array.isArray(mg) && o.type !== 'OFF') o.mangles = O.clone(mg); /* (its MANGLE tab is not its sound) */ return [O.set(PP(c).concat('ops', a.k), o)]; } },
   // (57.9) a modelled kind's shape kept: the whole operator, as an operator sound of your own (OPERATOR SOUNDS lists it,
   // under USER, for operators of its kind); its radar's dotted outline is it from now

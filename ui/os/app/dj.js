@@ -143,6 +143,7 @@ const peaksOf = (L, R, n) => {
 // to B), made by a gesture (REC on the cube, dj.blendPath) or WANDER (dj.blendWander: a DJ's blend over to the other
 // side, the bass swapped on the way), walked once through when made and again by PLAY MOVE. The decks', not the song's
 const BL = { path: /** @type {CubePath | null} */ (null), walk: /** @type {any} */ (null), last: 0 };
+C.engine.hold('dj blend', { get: () => ({ ...BL }), put: (/** @type {any} */ v) => { Object.assign(BL, v); }, passing: true });
 /** a band handed from A to B, 0 (A's alone) .. 100 (B's alone), both at 50 @param {'hi' | 'low'} band @param {number} v */
 const handTo = (band, v) => { const f = Math.max(0, Math.min(100, v)) / 100;
   D.decks[0].eq[band] = f <= 0.5 ? 0 : Math.round(EQ_MIN * (f - 0.5) * 2); D.decks[1].eq[band] = f >= 0.5 ? 0 : Math.round(EQ_MIN * (0.5 - f) * 2); levels(0); levels(1); };
@@ -217,15 +218,15 @@ A.dj = {
 const isDeck = (/** @type {any} */ a) => a.deck === 0 || a.deck === 1, isReady = (/** @type {any} */ a) => isDeck(a) && D.decks[a.deck].state === 'READY';
 const deckOk = (/** @type {unknown} */ c, /** @type {any} */ a) => isDeck(a);
 const ready = (/** @type {unknown} */ c, /** @type {any} */ a) => isReady(a);
-const why = (/** @type {unknown} */ c, /** @type {any} */ a) => !isDeck(a) ? 'Deck A or B' : D.decks[a.deck].state === 'LOADING' ? 'Still loading' : 'Load a song on this deck first';
+const why = (/** @type {unknown} */ c, /** @type {any} */ a) => !isDeck(a) ? 'There are two decks, A and B' : D.decks[a.deck].state === 'LOADING' ? 'The song of this deck is still loading' : 'Load a song on this deck first';
 const AB = (/** @type {any} */ a) => 'AB'[a.deck] || '';
 C.defs('global', [ // (global: the DJ page runs them, and so does the DJ training, on STUDIOS)
-  { id: 'dj.load', args: { deck: 'int', genre: 'str' }, label: 'LOAD', icon: 'open', tip: (c, a) => 'Load ' + (a.genre || 'this song') + ' on deck ' + AB(a), when: deckOk, whyNot: why, gen: (c, r) => ({ deck: Math.floor(r() * 2), genre: 'HOUSE' }),
+  { id: 'dj.load', outside: 'it renders a record, which takes a while', args: { deck: 'int', genre: 'str' }, label: 'LOAD', icon: 'open', tip: (c, a) => 'Load ' + (a.genre || 'this song') + ' on deck ' + AB(a), when: deckOk, whyNot: why, gen: (c, r) => ({ deck: Math.floor(r() * 2), genre: 'HOUSE' }),
     run: (c, a) => { load(a.deck, String(a.genre || '')); } },
-  { id: 'dj.song', args: { deck: 'int', file: 'str', name: 'str?' }, label: 'LOAD A SONG', short: 'SONG', icon: 'open', tip: (c, a) => 'Load the song ' + String(a.name || a.file || '').replace(/\.json$/, '') + ' on deck ' + AB(a),
-    when: (c, a) => isDeck(a) && /^[\w-]+\.json$/.test(String(a.file || '')), whyNot: (c, a) => isDeck(a) ? 'Name a song of the library: river.json' : 'Deck A or B', gen: (c, r) => ({ deck: Math.floor(r() * 2), file: 'river.json' }),
+  { id: 'dj.song', outside: 'it renders a record, which takes a while', args: { deck: 'int', file: 'str', name: 'str?' }, label: 'LOAD A SONG', short: 'SONG', icon: 'open', tip: (c, a) => 'Load the song ' + String(a.name || a.file || '').replace(/\.json$/, '') + ' on deck ' + AB(a),
+    when: (c, a) => isDeck(a) && /^[\w-]+\.json$/.test(String(a.file || '')), whyNot: (c, a) => isDeck(a) ? 'Name a song of the library: river.json' : 'There are two decks, A and B', gen: (c, r) => ({ deck: Math.floor(r() * 2), file: 'river.json' }),
     run: (c, a) => { load(a.deck, '', 1, String(a.file), String(a.name || '')); } },
-  { id: 'dj.kept', outside: 'it reads a file', args: { deck: 'int', name: 'str' }, label: 'LOAD YOUR SONG', short: 'YOURS', icon: 'open', tip: (c, a) => 'Load ' + a.name + ', a song you kept, on deck ' + AB(a), when: (c, a) => isDeck(a) && !!a.name, whyNot: (c, a) => isDeck(a) ? 'Name a song you kept' : 'Deck A or B', gen: (c, r) => ({ deck: Math.floor(r() * 2), name: 'NONE' }),
+  { id: 'dj.kept', outside: 'it reads a file', args: { deck: 'int', name: 'str' }, label: 'LOAD YOUR SONG', short: 'YOURS', icon: 'open', tip: (c, a) => 'Load ' + a.name + ', a song you kept, on deck ' + AB(a), when: (c, a) => isDeck(a) && !!a.name, whyNot: (c, a) => isDeck(a) ? 'Name a song you kept' : 'There are two decks, A and B', gen: (c, r) => ({ deck: Math.floor(r() * 2), name: 'NONE' }),
     run: (c, a) => { load(a.deck, '', 1, 'kept:' + a.name, String(a.name)); } },
   { id: 'dj.play', args: { deck: 'int' }, label: (c, a) => D.decks[a.deck] && D.decks[a.deck].playing ? 'STOP' : 'PLAY', icon: 'play', on: (c, a) => !!D.decks[a.deck] && D.decks[a.deck].playing,
     tip: (c, a) => 'Play or stop deck ' + AB(a), when: ready, whyNot: why, gen: (c, r) => ({ deck: Math.floor(r() * 2) }),

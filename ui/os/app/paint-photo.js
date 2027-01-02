@@ -223,6 +223,7 @@ PP.hold = (name, img) => {
   touchedWas={k:'',from:null,v:null};
   madeWas={k:'',from:null,pal:null,v:null};
   PP.src = img; PP.name = String(name || 'PHOTO').replace(/\.[^.]*$/, '').toUpperCase().slice(0, 24) || 'PHOTO'; };
+C.engine.hold('photo', { get: () => ({ src: PP.src, name: PP.name }), put: (/** @type {any} */ v) => { PP.src = v.src; PP.name = v.name; }, passing: true });
 // made in three steps, each kept while what it is made from is the same: the window scaled, the retouches, the colours
 /** @type {{ k: string, src: PhotoImage | null, v: Uint8ClampedArray | null }} */ let scaledWas = { k: '', src: null, v: null };
 /** @type {{ k: string, from: Uint8ClampedArray | null, v: Uint8ClampedArray | null }} */ let touchedWas = { k: '', from: null, v: null };

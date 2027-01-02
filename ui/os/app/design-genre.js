@@ -942,7 +942,7 @@ C.defs('design', [
         use: [a.bass, a.keys, a.lead, a.drums].map(u => clamp(u == null ? -1 : u | 0, -1, VAR_MAX)) }]); }) },
   { id: 'design.genre.sec.fill', args: {}, label: 'FROM THE FORM', icon: 'scene', when: has, whyNot: () => 'Open a genre first', tip: () => 'The ' + ((draft() || { plan: 'SONG' }).plan) + ' form, to change',
     gen: () => ({}), run: () => edit(g => { g.sections = formSecs(g); D().gsec = 0; }) },
-  { id: 'design.genre.sec.clear', args: {}, label: 'CLEAR THE FORM', icon: 'trash', when: () => { const g = draft(); return !!g && secsOf(g).length > 0; }, whyNot: () => 'No sections', tip: () => 'Back to the ' + ((draft() || { plan: 'SONG' }).plan) + ' form',
+  { id: 'design.genre.sec.clear', args: {}, label: 'CLEAR THE FORM', icon: 'trash', when: () => { const g = draft(); return !!g && secsOf(g).length > 0; }, whyNot: () => 'The genre has no sections to clear', tip: () => 'Back to the ' + ((draft() || { plan: 'SONG' }).plan) + ' form',
     gen: () => ({}), run: () => edit(g => { delete g.sections; D().gsec = 0; }) },
   { id: 'design.genre.sec.remove', whyNot: () => has() ? 'The genre has no such part' : 'Open a genre first', needs: needSecs(1), args: { i: 'int' }, label: 'DELETE THE SECTION', icon: 'trash', when: (c, a) => { const g = draft(); return !!g && a.i >= 0 && a.i < secsOf(g).length; }, tip: 'Delete this section',
     gen: (c, r) => { const g = draft(), n = g ? secsOf(g).length : 0; return n ? { i: rnd(r, n) } : null; },

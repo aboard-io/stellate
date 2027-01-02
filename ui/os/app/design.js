@@ -563,7 +563,7 @@ C.defs('design', [
   // the faceplate, {hz: "FM", depth: "LEVEL"} (a socket and its name); knobs: its settings that are knobs there, the same way)
   { id: 'design.add', args: { type: 'str', x: 'int?', y: 'int?', id: 'str?', mod: 'str?', ins: 'obj|str?', outs: 'obj|str?', knobs: 'obj|str?', face: 'str?', row: 'int?', unit: 'str?', port: 'str?', config: 'obj?' }, label: 'ADD NODE', icon: 'plus',
     when: (c, a) => okPatch(c) && Object.hasOwn(NT(c),a.type) && a.type !== 'IN' && a.type !== 'OUT' && a.type !== 'MAKE' && (a.id == null || (NODE_ID.test(String(a.id)) && !nodeOf(patchOf(c), String(a.id)))),
-    whyNot: (c, a) => !okProg(c) ? 'No design' : !okPatch(c) ? NO_PATCH : a.id != null && !NODE_ID.test(String(a.id)) ? 'Letters, digits, a dot' : a.id != null && NT(c)[a.type] ? a.id + ' exists' : 'No such node', tip: (c, a) => NT(c)[a.type] ? 'Add ' + a.type : 'Add node',
+    whyNot: (c, a) => !okProg(c) ? 'Make a design first' : !okPatch(c) ? NO_PATCH : a.id != null && !NODE_ID.test(String(a.id)) ? 'Letters, digits, a dot' : a.id != null && NT(c)[a.type] ? a.id + ' exists' : 'No such node', tip: (c, a) => NT(c)[a.type] ? 'Add ' + a.type : 'Add node',
     gen: (c, r) => ({ type: nodeTypesOf()[rnd(r, nodeTypesOf().length)], x: 20 + rnd(r, 500), y: 20 + rnd(r, 300) }),
     run: (c, a) => editGraph(c, g => { c.U.design.sel = R88.add(g, NT(c), a).id; }) },
   // (THE RACKS' colourways, 49.12) a look the rack may wear, declared by its SPL (racks.spl's style): NAME, the STYLE
@@ -661,14 +661,14 @@ C.defs('design', [
       if (c.voiceGraph) { c.voiceGraph.controls=next; return []; }
       return [O.set(['micro', U.design.prog, 'graph', 'controls'], next)];
     } },
-  { id: 'design.knob', args: { k: 'int', start: 'int?' }, label: 'NAME KNOB', icon: 'rename', when: (c, a) => okPatch(c) && a.k >= 0 && a.k < knobsHere(c), whyNot: c => okProg(c) ? NO_PATCH : 'No design', tip: (c, a) => 'Name knob ' + ((a.k | 0) + 1),
+  { id: 'design.knob', args: { k: 'int', start: 'int?' }, label: 'NAME KNOB', icon: 'rename', when: (c, a) => okPatch(c) && a.k >= 0 && a.k < knobsHere(c), whyNot: c => okProg(c) ? NO_PATCH : 'Make a design first', tip: (c, a) => 'Name knob ' + ((a.k | 0) + 1),
     prompt: { title: 'KNOB NAME', text: 'Name:', value: (c, a) => ((A.designProg(c.s) || {}).knobs || [])[a.k] || 'P' + (a.k + 1), max: 10 },
     gen: (c, r) => ({ k: rnd(r, knobsHere(c)), value: 'K' + rnd(r, 100) }),
     run: (c, a) => editGraph(c, g => { const n = knobsHere(c), d = !c.voiceGraph && toolNow() === 'MUSIC EFFECT' ? 'P' : 'K', k = (g.knobs || []).slice(0, n); while (k.length < n) k.push(d + (k.length + 1)); k[a.k] = String(a.value).toUpperCase().slice(0, 10) || d + (a.k + 1); g.knobs = k;
       if (!c.voiceGraph && a.start != null && toolNow() === 'MANGLER') { const s = (g.defaults || []).slice(0, 4); while (s.length < 4) s.push(64); s[a.k] = clamp(a.start | 0, 0, 127); g.defaults = s; } }) }, // (start: where a USER mangle playing it sets this knob)
   // (VOICE DESIGN) 0 selects the initial shape. 1 to 3 are printed into the table.
   { id: 'design.setting', needs: c => toolNow() === 'VOICE' && A.designProg(c.s) ? null : ['design.open', { tool: 5, value: 0 }], args: { k: 'int', value: 'int' }, label: (c, a) => ((A.designProg(c.s) || {}).knobs || VOICE_KNOBS)[clamp(a.k | 0, 0, 3)] || 'SETTING', noIcon: 'a number',
-    when: (c, a) => okPatch(c) && (c.voiceGraph || toolNow() === 'VOICE') && a.k >= 0 && a.k <= 3, whyNot: c => okProg(c) ? 'Knobs 1 to 4' : 'No design',
+    when: (c, a) => okPatch(c) && (c.voiceGraph || toolNow() === 'VOICE') && a.k >= 0 && a.k <= 3, whyNot: c => okProg(c) ? 'Knobs 1 to 4' : 'Make a design first',
     tip: (c, a) => 'Where knob ' + ((a.k | 0) + 1) + ' of the design starts', range: { min: 0, max: 100 },
     get: (c, a) => ((A.designProg(c.s) || {}).defaults || [0, 50, 50, 50])[clamp(a.k | 0, 0, 3)] | 0,
     gen: (c, r) => ({ k: 1 + rnd(r, 3), value: rnd(r, 101) }),
@@ -942,7 +942,7 @@ C.defs('global', [
   // the text edited (SPL view): kept as typed until APPLY makes the design from it
   { id: 'design.textDraft', whyNot: 'No sound or effect design is open', args: { value: 'str' }, label: 'SPL', noIcon: 'typed', tip: 'The design as SPL', when: okText, gen: c => ({ value: A.designText(A.designProg(c.s)) }),
     run: (c, a) => { A.designBuffer(A.designProg(c.s)); U.design.text = String(a.value).slice(0, 20000); } },
-  { id: 'design.text', args: { value: 'str?', only: 'bool?' }, label: 'APPLY', icon: 'check', when: okText, whyNot: c => okProg(c) ? NO_PATCH : 'No design', tip: 'Make the design from the text',
+  { id: 'design.text', args: { value: 'str?', only: 'bool?' }, label: 'APPLY', icon: 'check', when: okText, whyNot: c => okProg(c) ? NO_PATCH : 'Make a design first', tip: 'Make the design from the text',
     gen: c => ({ value: A.designText(A.designProg(c.s)) }),
     run: async (c, a) => {
       const program = A.designProg(c.s), d = A.designBuffer(program);
@@ -954,10 +954,10 @@ C.defs('global', [
       Host.say(r.ok ? 'Applied' : (r.line ? 'LINE ' + r.line + ': ' : '') + r.error);
       return null;
     } },
-  { id: 'design.textRevert', args: {}, label: 'REVERT', icon: 'undo', when: hasDraft, needs: c => hasDraft(c) || !okText(c) ? null : ['design.textDraft', { value: A.designText(A.designProg(c.s)) }], whyNot: () => 'Nothing changed', tip: 'Back to the design', gen: () => ({}),
+  { id: 'design.textRevert', args: {}, label: 'REVERT', icon: 'undo', when: hasDraft, needs: c => hasDraft(c) || !okText(c) ? null : ['design.textDraft', { value: A.designText(A.designProg(c.s)) }], whyNot: () => 'The text is as the design has it', tip: 'Back to the design', gen: () => ({}),
     run: c => { const d = A.designBuffer(A.designProg(c.s)); d.text = null; } },
   // the patch as the SPL that makes it, put in SCRIPT to read, keep or change
-  { id: 'design.script', args: {}, label: 'TO SCRIPT', icon: 'shText', when: okText, whyNot: c => okProg(c) ? NO_PATCH : 'No design', tip: 'Open in SCRIPT',
+  { id: 'design.script', args: {}, label: 'TO SCRIPT', icon: 'shText', when: okText, whyNot: c => okProg(c) ? NO_PATCH : 'Make a design first', tip: 'Open in SCRIPT',
     gen: () => ({}), run: c => { const p = A.designProg(c.s); U.spl.src = A.designText(p).slice(0, 20000); U.spl.err = ''; U.spl.out = []; U.spl.name = ''; U.design.tool = TOOLS.findIndex(t => t.name === 'SCRIPT'); Host.say((p ? p.name : 'The patch') + ' in SCRIPT'); } },
 ]);
 function D_(/** @type {{ about: string }} */ t) { const s = t.about.toLowerCase(); return s.charAt(0).toUpperCase() + s.slice(1); }

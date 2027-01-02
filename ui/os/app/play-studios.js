@@ -164,6 +164,7 @@ const SUBWAY_LINES = [
 
 const DUET_STYLES = ['ECHO', 'ANSWER', 'HARMONY', 'JAZZ'];
 
+/** what the studios of PLAY have on: the engine sees it, and puts it back after what was only tried */
 const PS = {
   // a studio that makes its own notes (the orbits, the garden) playing alone: the song's patterns stay silent
   run: false,
@@ -234,6 +235,7 @@ const PS = {
     answeringAt: 0,
   },
 };
+C.engine.hold('play studios', { get: () => structuredClone(PS), put: v => { Object.assign(PS, v); }, passing: true });
 
 function syncSolarPlanets() {
   const n = Math.min(6, Math.max(1, M.song.tracks.length));

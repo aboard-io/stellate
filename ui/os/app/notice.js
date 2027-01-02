@@ -176,7 +176,7 @@ C.defs('notice', [
       if (sounding()) Desk.change(layers());
       else Desk.play('notice', layers());
     } },
-  { id: 'notice.stop', args: {}, gen: () => null, ...say('stop'), run() { if (sounding()) Desk.stop(); } },
+  { id: 'notice.stop', args: {}, gen: () => null, ...say('stop'), when: () => !!sounding(), whyNot: 'Nothing is playing here', run() { Desk.stop(); } },
   { id: 'notice.print', args: { t: 'int?', from: 'int?', to: 'int?' }, ...say('print'),
     when: (c, a) => !printError(c, a), whyNot: printError, gen: () => null, run: print },
   { id: 'notice.live', args: { t: 'int?' }, writes: ['tracks.*.inserts', 'tracks.*.joins', 'tracks.*.insert'], ...say('live'),
