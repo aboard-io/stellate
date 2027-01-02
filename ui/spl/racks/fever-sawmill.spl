@@ -1,0 +1,12 @@
+# FEVER SAWMILL
+# Run from an empty machine: node tools/spl.js ui/spl/racks/fever-sawmill.spl
+# @icon T_OSC
+# @title Fever Sawmill
+# @about The second held to the first and dragged up by an envelope: a lead that tears.
+use "classics"
+
+track.select track=1
+fever(rack("FEVER SAWMILL"), {play: 2, glide: 0.28, kind1: 0, wave1: 0, vol1: 0.25, kind2: 0, wave2: 0.15, semi2: 7, vol2: 0.9, synced: 1, cutoff1: 7000, peak1: 0.12, steep1: 0, opens1: 0.3, drive: 0.3, shape: 1, attack1: 0.003, decay1: 1, sustain1: 0.9, release1: 0.18, attack3: 0.004, decay3: 0.55, sustain3: 0.25, release3: 0.3, lfo1_rate: 5.6, delay: 0.3, delay_time: 4, delay_back: 0.35, room: 0.2, phaser: 0.2, phaser_rate: 0.12, heat: 0.2, hot_reach: 0.5, sweat: 0.25, apart: 0}, [], [["env3", "pitch2", 0.75], ["lfo1", "pitch", 0.06], ["touch", "pitch2", 0.25], ["wheel", "pitch2", 0.5]], [])
+patch.value key="gain" value=-9.20
+pattern.length value=32
+note.add notes=acid(57, "0! - - 0 3/ - 5! - - 7/ - 3 - 0 . . 10! - - 12/ - 10 - 7 - 5/ 3 - 0 - . .")

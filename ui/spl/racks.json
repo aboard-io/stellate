@@ -799,6 +799,118 @@
    "cabinet": "eurorack"
   },
   {
+   "id": "fever",
+   "title": "Fever",
+   "design": "FEVER",
+   "about": "A swarm of saws over its own octave, opening as you play harder.",
+   "cabinet": "fever"
+  },
+  {
+   "id": "fever-brownout",
+   "title": "Fever Brownout",
+   "design": "FEVER BROWNOUT",
+   "about": "The broken one: too few bits, a mind of its own, and a supply that sags.",
+   "cabinet": "fever"
+  },
+  {
+   "id": "fever-fathom",
+   "title": "Fever Fathom",
+   "design": "FEVER FATHOM",
+   "about": "One voice, a square an octave under it, and a filter that bites.",
+   "cabinet": "fever"
+  },
+  {
+   "id": "fever-gatehouse",
+   "title": "Fever Gatehouse",
+   "design": "FEVER GATEHOUSE",
+   "about": "One long chord, cut into a rhythm by sixteen steps of its own.",
+   "cabinet": "fever"
+  },
+  {
+   "id": "fever-gristle",
+   "title": "Fever Gristle",
+   "design": "FEVER GRISTLE",
+   "about": "A bass folded over on itself, with a notch that walks in time.",
+   "cabinet": "fever"
+  },
+  {
+   "id": "fever-high-noon",
+   "title": "Fever High Noon",
+   "design": "FEVER HIGH NOON",
+   "about": "A lead for the last eight bars. Hold it and it catches fire.",
+   "cabinet": "fever"
+  },
+  {
+   "id": "fever-icework",
+   "title": "Fever Icework",
+   "design": "FEVER ICEWORK",
+   "about": "Struck glass: primes of a drawn wave, rung against a bell.",
+   "cabinet": "fever"
+  },
+  {
+   "id": "fever-long-road",
+   "title": "Fever Long Road",
+   "design": "FEVER LONG ROAD",
+   "about": "An arpeggio over four octaves, each step with its own weight, and its echo between.",
+   "cabinet": "fever"
+  },
+  {
+   "id": "fever-night-service",
+   "title": "Fever Night Service",
+   "design": "FEVER NIGHT SERVICE",
+   "about": "Bars drawn one after another, through a shape and a slow phaser: an organ that is no organ.",
+   "cabinet": "fever"
+  },
+  {
+   "id": "fever-papercut",
+   "title": "Fever Papercut",
+   "design": "FEVER PAPERCUT",
+   "about": "A dry key: bits of a sine with a click for a hammer.",
+   "cabinet": "fever"
+  },
+  {
+   "id": "fever-parley",
+   "title": "Fever Parley",
+   "design": "FEVER PARLEY",
+   "about": "A drawn wave that talks: vowels, moved in time with the song.",
+   "cabinet": "fever"
+  },
+  {
+   "id": "fever-sawmill",
+   "title": "Fever Sawmill",
+   "design": "FEVER SAWMILL",
+   "about": "The second held to the first and dragged up by an envelope: a lead that tears.",
+   "cabinet": "fever"
+  },
+  {
+   "id": "fever-slow-thaw",
+   "title": "Fever Slow Thaw",
+   "design": "FEVER SLOW THAW",
+   "about": "A pad that warms as it is held, through two filters, one for each ear.",
+   "cabinet": "fever"
+  },
+  {
+   "id": "fever-tinsmith",
+   "title": "Fever Tinsmith",
+   "design": "FEVER TINSMITH",
+   "about": "Small struck metal, rung, never twice from the same place.",
+   "cabinet": "fever"
+  },
+  {
+   "id": "fever-underpass",
+   "title": "Fever Underpass",
+   "design": "FEVER UNDERPASS",
+   "about": "Two swarms a semitone apart in a dark place. It gets closer.",
+   "cabinet": "fever"
+  },
+  {
+   "id": "fever-warehouse",
+   "title": "Fever Warehouse",
+   "design": "FEVER WAREHOUSE",
+   "about": "A stab from a large room: everything a fifth and an octave apart, falling as it lands.",
+   "cabinet": "fever"
+  },
+  {
    "id": "field-case",
    "title": "Field Case",
    "design": "FIELD CASE",

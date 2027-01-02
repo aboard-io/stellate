@@ -1,0 +1,12 @@
+# FEVER UNDERPASS
+# Run from an empty machine: node tools/spl.js ui/spl/racks/fever-underpass.spl
+# @icon T_OSC
+# @title Fever Underpass
+# @about Two swarms a semitone apart in a dark place. It gets closer.
+use "classics"
+
+track.select track=1
+fever(rack("FEVER UNDERPASS"), {kind1: 1, saws1: 9, wave1: 1, width1: 0.3, semi1: -12, vol1: 0.8, kind2: 1, saws2: 9, wave2: 1, width2: 0.85, semi2: -11, vol2: 0.35, noise: 0.12, color: 0.12, route: 2, cutoff1: 180, peak1: 0.3, opens1: 0.3, cutoff2: 700, type2: 2, steep2: 1, peak2: 0.45, opens2: 0.3, drive: 0.45, shape: 0, attack1: 2.2, decay1: 3, sustain1: 1, release1: 3, attack2: 5, decay2: 5, sustain2: 0.9, release2: 3, lfo1_rate: 0.06, lfo2_rate: 0.13, lfo2_shape: 5, lfo3_rate: 0.045, phaser: 0.3, phaser_rate: 0.03, phaser_back: 0.7, room: 0.65, room_size: 0.95, sweat: 0.8, hot_drive: 0.5, hot_open: 0.3, hot_short: 0, apart: 0.6}, [], [["lfo1", "cutoff1", 0.25], ["lfo2", "cutoff2", 0.35], ["lfo3", "mix", 0.4], ["lfo2", "width", 0.3], ["env3", "peak", 0.2]], [])
+patch.value key="gain" value=-11.10
+pattern.length value=64
+note.add notes=chords(45, [[0, 46, [-12, 0, 7]], [20, 26, [13]], [48, 15, [-14, 0, 5]]])

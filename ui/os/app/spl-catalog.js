@@ -429,6 +429,22 @@ window.S88App.splFiles = {
     "eurorack-two-throats",
     "eurorack-undertones",
     "eurorack-wide",
+    "fever",
+    "fever-brownout",
+    "fever-fathom",
+    "fever-gatehouse",
+    "fever-gristle",
+    "fever-high-noon",
+    "fever-icework",
+    "fever-long-road",
+    "fever-night-service",
+    "fever-papercut",
+    "fever-parley",
+    "fever-sawmill",
+    "fever-slow-thaw",
+    "fever-tinsmith",
+    "fever-underpass",
+    "fever-warehouse",
     "field-case",
     "field-case-bells",
     "field-case-clang",
@@ -3198,7 +3214,7 @@ window.S88App.splLibraries = {
   "cabinet-sequence": {"funcs":{"rowknobs":["letter","stages"],"stagegates":["m","seq","stages"],"paced":["m","rate"],"sequencer960":["r","name","rate"],"shift962":["r","name"],"chained":["sw","seq"],"triggers993":["r","name"],"multiples994":["r","name"]},"fields":{},"uses":["racks"]},
   "cabinet-systems": {"funcs":{"unpatch":["b"],"cabnode":["name","p"],"cabdrift":["c","cents","vcos"],"cabinet15":["r"],"cabinet35":["r"],"cabinet55":["r","rate"],"seqrow":["row","tune"],"seqtune":["name","row","tune"],"ladderalone":["c","cut","regen"]},"fields":{},"uses":["cabinet"]},
   "cabinet": {"funcs":{"drift921":["m","cents"],"vco921":["r","name","tune"],"driver921a":["r","name"],"osc921b":["r","name","tune"],"bank921b":["r","name","d","tune"],"lfo901":["r","name","rate"],"noise903a":["r","name"],"keyboard951":["r","name"],"ribbon956":["r","name","k"],"envelope911":["r","name","t1","t2","esus","t3"],"trigdelay911a":["r","name","d1","d2"],"follower912":["r","name","response","threshold"]},"fields":{},"uses":["east","cabinet-filters","cabinet-control","cabinet-sequence"]},
-  "classics": {"funcs":{"classic":["r","kind","title","at","rides","hold"],"keys_play":["values"],"silverfish":["r","at"],"walnut":["r","at"],"quintet":["r","at"],"sided":["r","word","title","at","rides","hold","voices"],"chandelier":["r","at"],"promenade":["r","at"],"turnstile":["r","at"],"vespers":["r","at"],"fieldcase":["r","at","cords"],"wave_cube":["r","waves","at"],"orrery_movers":[],"orrery_moved":[],"orrery":["r","at","routes"],"chords":["root","rows"],"acid":["root","text"],"drone_lab":["r","program","at"],"machine_builder":["r","start","at"],"sextant":["r","sound","at"],"eighty_five":["r","piece","part","at"]},"fields":{},"uses":["racks"]},
+  "classics": {"funcs":{"classic":["r","kind","title","at","rides","hold"],"keys_play":["values"],"silverfish":["r","at"],"walnut":["r","at"],"quintet":["r","at"],"sided":["r","word","title","at","rides","hold","voices"],"chandelier":["r","at"],"promenade":["r","at"],"turnstile":["r","at"],"vespers":["r","at"],"fieldcase":["r","at","cords"],"wave_cube":["r","waves","at"],"fever_waves":[],"fever_movers":[],"fever_moved":[],"fever":["r","at","waves","routes","steps"],"orrery_movers":[],"orrery_moved":[],"orrery":["r","at","routes"],"chords":["root","rows"],"acid":["root","text"],"drone_lab":["r","program","at"],"machine_builder":["r","start","at"],"sextant":["r","sound","at"],"eighty_five":["r","piece","part","at"]},"fields":{},"uses":["racks"]},
   "complex": {"funcs":{"complex_voice":["r","kind","title","set","rides","outs","hold"],"bellwether":["r","set"],"roundelay":["r","set"],"roundelays":["r","set"],"brigade":["r","set"],"spindrift":["r","set"]},"fields":{},"uses":["racks","classics"]},
   "east": {"funcs":{"oscillator":["r","name","tune"],"ladder":["r","name"],"highpass":["r","name"],"filterbank":["r","name"],"diode":["r","name"],"velocity":["r","name"],"adsr":["r","name","attack","decay","sustain"],"amp":["r","name"],"mixer4":["r","name"],"noisesource":["r","name"],"lfo2":["r","name","rate","depth"],"ringmod":["r","name"],"samplehold":["r","name","slew","depth"],"lag":["r","name"],"attenuator":["r","name"]},"fields":{},"uses":["racks"]},
   "euro-control": {"funcs":{"envelope":["r","name"],"shape_env":["name","a","d","s","r"],"slopes":["r","name"],"lfo4":["r","name"],"randoms":["r","name"],"samplehold":["r","name"],"quantiser":["r","name"],"offsets":["r","name"],"glide":["r","name"],"logic":["r","name"],"follower":["r","name"]},"fields":{},"uses":["euro"]},
@@ -4855,6 +4871,86 @@ window.S88App.splMetadata = {
     "icon": "T_OSC",
     "title": "Eurorack",
     "about": "A case of your own: one voice from single modules, and room for more."
+  },
+  "racks/fever-brownout": {
+    "icon": "T_OSC",
+    "title": "Fever Brownout",
+    "about": "The broken one: too few bits, a mind of its own, and a supply that sags."
+  },
+  "racks/fever-fathom": {
+    "icon": "T_OSC",
+    "title": "Fever Fathom",
+    "about": "One voice, a square an octave under it, and a filter that bites."
+  },
+  "racks/fever-gatehouse": {
+    "icon": "T_OSC",
+    "title": "Fever Gatehouse",
+    "about": "One long chord, cut into a rhythm by sixteen steps of its own."
+  },
+  "racks/fever-gristle": {
+    "icon": "T_OSC",
+    "title": "Fever Gristle",
+    "about": "A bass folded over on itself, with a notch that walks in time."
+  },
+  "racks/fever-high-noon": {
+    "icon": "T_OSC",
+    "title": "Fever High Noon",
+    "about": "A lead for the last eight bars. Hold it and it catches fire."
+  },
+  "racks/fever-icework": {
+    "icon": "T_OSC",
+    "title": "Fever Icework",
+    "about": "Struck glass: primes of a drawn wave, rung against a bell."
+  },
+  "racks/fever-long-road": {
+    "icon": "T_OSC",
+    "title": "Fever Long Road",
+    "about": "An arpeggio over four octaves, each step with its own weight, and its echo between."
+  },
+  "racks/fever-night-service": {
+    "icon": "T_OSC",
+    "title": "Fever Night Service",
+    "about": "Bars drawn one after another, through a shape and a slow phaser: an organ that is no organ."
+  },
+  "racks/fever-papercut": {
+    "icon": "T_OSC",
+    "title": "Fever Papercut",
+    "about": "A dry key: bits of a sine with a click for a hammer."
+  },
+  "racks/fever-parley": {
+    "icon": "T_OSC",
+    "title": "Fever Parley",
+    "about": "A drawn wave that talks: vowels, moved in time with the song."
+  },
+  "racks/fever-sawmill": {
+    "icon": "T_OSC",
+    "title": "Fever Sawmill",
+    "about": "The second held to the first and dragged up by an envelope: a lead that tears."
+  },
+  "racks/fever-slow-thaw": {
+    "icon": "T_OSC",
+    "title": "Fever Slow Thaw",
+    "about": "A pad that warms as it is held, through two filters, one for each ear."
+  },
+  "racks/fever-tinsmith": {
+    "icon": "T_OSC",
+    "title": "Fever Tinsmith",
+    "about": "Small struck metal, rung, never twice from the same place."
+  },
+  "racks/fever-underpass": {
+    "icon": "T_OSC",
+    "title": "Fever Underpass",
+    "about": "Two swarms a semitone apart in a dark place. It gets closer."
+  },
+  "racks/fever-warehouse": {
+    "icon": "T_OSC",
+    "title": "Fever Warehouse",
+    "about": "A stab from a large room: everything a fifth and an octave apart, falling as it lands."
+  },
+  "racks/fever": {
+    "icon": "T_OSC",
+    "title": "Fever",
+    "about": "A swarm of saws over its own octave, opening as you play harder."
   },
   "racks/field-case-bells": {
     "icon": "T_OSC",

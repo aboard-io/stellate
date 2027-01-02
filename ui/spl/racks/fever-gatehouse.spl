@@ -1,0 +1,12 @@
+# FEVER GATEHOUSE
+# Run from an empty machine: node tools/spl.js ui/spl/racks/fever-gatehouse.spl
+# @icon T_OSC
+# @title Fever Gatehouse
+# @about One long chord, cut into a rhythm by sixteen steps of its own.
+use "classics"
+
+track.select track=1
+fever(rack("FEVER GATEHOUSE"), {arp: 6, arp_rate: 4, arp_gate: 0.6, kind1: 1, saws1: 7, wave1: 0.8, width1: 0.48, vol1: 0.75, kind2: 2, wave2: 0.3, semi2: 12, vol2: 0.35, cutoff1: 2600, peak1: 0.25, opens1: 0.45, drive: 0.22, attack1: 0.002, decay1: 0.4, sustain1: 0.8, release1: 0.07, decay2: 0.2, sustain2: 0.4, release2: 0.1, lfo2_rate: 0.1, chorus: 0.2, delay: 0.24, delay_time: 2, delay_back: 0.3, room: 0.25, phaser: 0.35, phaser_rate: 0.08, heat: 0.25}, ["", "choir"], [["step", "cutoff1", 0.3], ["lfo2", "cutoff1", 0.22], ["lfo2", "wave2", 0.3]], [[0.5, 1], [0, 0], [0.5, 0.6], [0.35, 0.45], [0, 0], [0.5, 0.95], [0.35, 0.4], [0.5, 0.7], [0, 0], [0.5, 0.8], [1, 0.9], [0.5, 0.5], [0.35, 0.5], [0, 0], [0.6, 1], [0.35, 0.55]])
+patch.value key="gain" value=-0.10
+pattern.length value=64
+note.add notes=chords(57, [[0, 16, [-12, 0, 7, 10, 15]], [16, 16, [-16, 0, 3, 8, 12]], [32, 16, [-9, -2, 3, 7, 14]], [48, 16, [-14, -2, 2, 5, 10]]])
