@@ -148,11 +148,14 @@ if (parentPort) {
     const graph=C.graph({now:false});
     const writers=graph.filter(c=>c.writes?.length);
     assert.deepEqual(writers.filter(c=>c.screen).map(c=>c.id).sort(),['audio.import','reference.reach']);
+    // These need a file, and say so: tests/commands/files-in.js gives them one.
+    const needFile=writers.filter(c=>!c.screen && !C.get(c.id).gen).map(c=>c.id).sort();
+    assert.deepEqual(needFile,['film.sound','sample.import','sample.load']);
     // Score edits use the initial grid. Remove the tape after using it.
     const order=(/** @type {string} */ id)=>/^(score|notation)\./.test(id)?-1:id==='room.tape.remove'?1:0;
     writers.sort((a,b)=>order(a.id)-order(b.id));
     for (const cmd of writers) {
-      if (cmd.screen) continue;
+      if (cmd.screen || needFile.includes(cmd.id)) continue;
       if (cmd.id==='voice.singers') table.push(['sound.put',{sound:{patch:M.patch({name:'Voice',ops:[M.op({type:'VOICE'})]})}}]);
       if (cmd.id==='builder.print') table.push(['builder.use',{value:'lullaby'}]);
       if (cmd.id==='rack.param') table.push(['track.instrument',{...picks.get('racks'),t:1}]);

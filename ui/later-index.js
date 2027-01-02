@@ -101,7 +101,7 @@ late: [
 ["room-script.js","22eagk9ci4n"],
 ["room-theory.js","axdfxojoi8"],
 ["room-tuning.js","1hf3zqg8icf"],
-["room-video.js","1v74bihmklh"],
+["room-video.js","wscz1umdhv"],
 ["room/camera-gl.js","15kmnbcoall"],
 ["room/desk.js","nx9si9hrc0"],
 ["room/machine.js","227wp3v6c90"],

@@ -351,9 +351,12 @@
     };
     /** Copy the first pass into the song at its original speed. */
     const itsSound = async () => {
-      const n = now();
-      await C.exec('film.sound', { i: n.i, id: DV.ref(n.i, n.o.id) });
-      if (!gone) paint();
+      const n = now(), args = { i: n.i, id: DV.ref(n.i, n.o.id) };
+      const got = await C.exec('film.sound', args);
+      if (gone) return;
+      // It could be done, and the song did not take it
+      if (got === false && C.when('film.sound', args)) g.say(msg('video-room-sound-not-added'));
+      paint();
     };
     /** films handed over: kept in this browser, and the first put in at the line */
     const bring = async files => {

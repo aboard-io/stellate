@@ -54,6 +54,10 @@ module.exports = (H, assert) => {
       C.exec('film.put', { i, thing: { kind: 'CLIP', clip: ref, name: 'Sea', at: 2, len: 2, loop: 'ONCE', from: 1 } }); const id = window.S88App.film.shotAt(M.song, i).objects.at(-1).id, n = M.song.tracks.length;
       assert.strictEqual(C.exec('film.sound', { i, id: 'nobody' }), false); await C.exec('film.sound', { i, id });
       const tr = M.song.tracks[n], c = tr.clips[0], secs = Math.min(3, 2 * 60 / M.song.bpm); assert.deepStrictEqual([tr.mode, tr.name, c.at, c.from], [4, 'Sea', (beats + 2) * 4, 8000]); assert(Math.abs(c.len - secs * 8000) < 2, c.len + ' frames'); assert.strictEqual(Doc.history.length, steps + 2);
+      // (a song that does not take it: said, and nothing of it stays, nor is what was undone forgotten)
+      C.exec('film.change', { i, set: { name: 'SEA' } }); Doc.undo(); const Clips = window.S88Clips, { tidy } = Clips, had = [song(), Doc.history.length, Doc.future.length], errors = Doc.errors.length, logged = H.errors.length; assert(had[2] > 0);
+      Clips.tidy = x => ({ ...tidy(x), len: 'long' }); try { assert.strictEqual(await C.exec('film.sound', { i, id }), false); } finally { Clips.tidy = tidy; }
+      assert.strictEqual(said.at(-1), window.S88L10n.t('daw-that-can-t-be-done-here')); assert.strictEqual(Doc.errors.splice(errors).length, 1); H.errors.length = logged; assert.deepStrictEqual([song(), Doc.history.length, Doc.future.length], had);
       assert.strictEqual(C.exec('film.forget', { ref }), false); assert.strictEqual(said.at(-1), C.whyNot('film.forget', { ref })); assert.strictEqual(C.exec('film.forget', { ref: 'sea' }), false);
       Doc.undo(); Doc.undo(); assert.strictEqual(song(), was);
       const asks = host.confirm; let asked = ''; host.confirm = o => { asked = o.text; }; try { assert.strictEqual(C.exec('film.forget', { ref }), 'asked'); } finally { host.confirm = asks; } assert(asked && kept.size === 1);

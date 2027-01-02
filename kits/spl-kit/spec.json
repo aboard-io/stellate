@@ -2976,7 +2976,17 @@
       "gain",
       "secs"
     ],
-    "audio.import": [],
+    "audio.import": [
+      "file",
+      "data",
+      "name",
+      "files",
+      "track",
+      "add",
+      "at",
+      "grid",
+      "free"
+    ],
     "audio.input": [
       "on"
     ],
@@ -5479,12 +5489,21 @@
       "at",
       "scene"
     ],
+    "film.bring": [
+      "file",
+      "data",
+      "name",
+      "files"
+    ],
     "film.change": [
       "scene",
       "set"
     ],
     "film.duplicate": [
       "scene"
+    ],
+    "film.forget": [
+      "ref"
     ],
     "film.fx": [
       "scene",
@@ -5569,6 +5588,10 @@
     ],
     "film.shape": [
       "shape"
+    ],
+    "film.sound": [
+      "scene",
+      "id"
     ],
     "film.source": [
       "scene",
@@ -7063,7 +7086,11 @@
     "model.begin": [
       "name"
     ],
-    "model.choose": [],
+    "model.choose": [
+      "file",
+      "data",
+      "name"
+    ],
     "model.clear": [],
     "model.compare": [
       "model"
@@ -8697,6 +8724,12 @@
     "radiophonic.keep": [
       "name"
     ],
+    "radiophonic.load": [
+      "deck",
+      "file",
+      "data",
+      "name"
+    ],
     "radiophonic.play": [
       "deck"
     ],
@@ -9406,11 +9439,30 @@
     "sample.era": [
       "value"
     ],
+    "sample.import": [
+      "file",
+      "data",
+      "name",
+      "files",
+      "track",
+      "pad",
+      "operator",
+      "alone"
+    ],
     "sample.importEra": [
       "value"
     ],
     "sample.interp": [
       "value"
+    ],
+    "sample.load": [
+      "track",
+      "file",
+      "data",
+      "name",
+      "files",
+      "entry",
+      "layer"
     ],
     "sample.loopFind": [],
     "sample.loopNext": [],

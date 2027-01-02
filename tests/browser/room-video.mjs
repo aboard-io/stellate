@@ -517,11 +517,12 @@ try {
     'a sound that will not go in leaves Redo': async () => {
       await show([{ things: [reel()] }]);
       await r.evaluate(() => {
-        const C = window.S88C, exec = C.exec;
-        exec('film.set', { i: 0, set: { bars: 8 } });
-        exec('edit.undo');
-        window.wasExec = exec;
-        C.exec = (id, ...a) => (id === 'clip.add' ? false : exec(id, ...a));
+        const C = window.S88C, L = window.S88Clips, tidy = L.tidy;
+        C.exec('film.set', { i: 0, set: { bars: 8 } });
+        C.exec('edit.undo');
+        window.wasTidy = tidy;
+        // a clip that the song does not take
+        L.tidy = clip => ({ ...tidy(clip), len: 'long' });
       });
       const now = () => r.evaluate(() => [window.S88.song.tracks.length, window.S88Doc.history.length,
         window.S88Doc.future.map(x => x.label)]);
@@ -531,7 +532,7 @@ try {
         await ed('sound').click();
         await r.page.locator('.say', { hasText: 'Could not add' }).waitFor({ timeout: 20000 });
       } finally {
-        await r.evaluate(() => { window.S88C.exec = window.wasExec; });
+        await r.evaluate(() => { window.S88Clips.tidy = window.wasTidy; });
       }
       assert.deepEqual(await now(), had);
     },
