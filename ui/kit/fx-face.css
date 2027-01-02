@@ -756,8 +756,18 @@
 }
 @container board (width < 960px) {
   /* (it stays at the head of a phone's page, a little smaller than its width, so the controls have room under it) */
-  .ff-lab:not(.model-lab) .lab-view { align-self:center; width:min(100%,max(50cqh,222px)); aspect-ratio:1; height:auto }
+  .ff-lab:not(.model-lab) .lab-view { align-self:center; width:min(100%,max(50cqh,222px)); aspect-ratio:1; height:auto;
+    box-shadow:inset 0 0 0 1px #ccd5da, -140px 0 0 var(--pl-face), 140px 0 0 var(--pl-face) } /* (what passes under it does not show at its sides) */
   .ff-lab .lab-view:has(.fs-loop) { width:100% }
   .ff-lab:not(.model-lab) .lab-view:has(> :is(.lab-shelf,.lab-motion)) { display:grid; overflow:visible; width:100%; aspect-ratio:auto; min-height:max(50cqh,222px); position:static }
   .ff-lab:not(.model-lab) .lab-view > :is(.lab-shelf,.lab-motion) { position:static }
+}
+/* On a phone two settings stand on a line, and a choice of five is one line, so that the page is short. */
+@container board (width < 960px) {
+  .ff-lab .lab-flow:not(.lab-path-loop) > .lab-column > .lab-block[data-section] { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .ff-lab .lab-flow:not(.lab-path-loop) > .lab-column > .lab-block[data-section] > .rg { grid-column:auto }
+  .ff-lab .lab-flow:not(.lab-path-loop) > .lab-column > .lab-block[data-section] > .rg:not(:has(~ .rg),.rg ~ .rg) { grid-column:1/-1 }
+  .ff-lab .lab-path-delay :is(.lab-pair,.lab-slots) { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .ff-lab .lab-flow:not(.lab-path-loop) .lab-block > .lab-row[data-n="5"] { grid-template-columns:repeat(5,minmax(0,1fr)) }
+  .ff-lab .lab-flow:not(.lab-path-loop) .lab-block > .lab-row[data-n="5"] .lab-sign { display:none }
 }

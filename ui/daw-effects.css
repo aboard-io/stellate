@@ -49,8 +49,12 @@
   flex:none; isolation:isolate; direction:ltr }
 .lg-cell { container:slot / inline-size; margin:6px; position:relative; min-width:0; border-radius:12px;
   background:linear-gradient(#dae0e5,#e7ebee 22%); box-shadow:inset 0 0 0 1px #687985,0 1px white }
-.lg-cell:has(.lg-empty:hover),.lg-cell.drop,.lg-cell:has(.lg-empty:active) { background:#fff }
+/* (an empty slot is drawn short beside an effect too. All of its place can still be pressed, and takes what is dragged there) */
+.lg-cell:not(.occupied) { background:none; box-shadow:none }
 .lg-cell .lg-empty { position:absolute; inset:0; width:100%; height:100% }
+.lg-empty::before { content:""; position:absolute; inset:calc(50% - 24px) 0; border-radius:12px;
+  background:linear-gradient(#dae0e5,#e7ebee 22%); box-shadow:inset 0 0 0 1px #687985,0 1px white }
+.lg-empty:is(:hover,:active)::before,.lg-cell.drop .lg-empty::before { background:#fff }
 .lg-cell .lg-open { position:absolute; inset:0; width:100%; height:100%; background:white;
   box-shadow:0 1px #adb9c3; display:grid; grid-template:26px 120px/20px minmax(0,1fr); align-content:start;
   gap:1px 3px; font-size:12px; font-weight:600; padding:3px 6px; text-align:start;
