@@ -13,7 +13,7 @@ const ROUTES=`(()=>{ const by=new Map(S88Hosts.params(S88.song,S88RackStudio.sta
 const MISSING=`(()=>{ const box=document.querySelector('.cl-face'); return S88RackStudio.state.classic.spec.controls.filter(c=>!box.querySelector('[data-rk-node$=".i_'+c.k+'"], [data-cl-pick*=".i_'+c.k+'."]')).map(c=>c.k); })()`;
 const FRAMES=`[...document.querySelectorAll('[data-dp-frames]')].map(e=>e.dataset.dpFrames).join()`, OVER='S88RackStudio.state.classic.spec.lay?.over||[]', SOUNDS='S88True.sounds(S88RackStudio.state.track)';
 
-/** a page with the instrument in it, and hands on it @param {import('playwright').BrowserContextOptions} size @param {boolean} phone */
+/** a page with the instrument in it, and hands on it @param {{ viewport: { width: number, height: number }, isMobile?: boolean, hasTouch?: boolean, deviceScaleFactor?: number }} size @param {boolean} phone */
 async function open(size, phone) {
   const c=await browser.newContext({serviceWorkers:'block',...size}), p=await room(c,'rack:fever',{errors});
   await p.waitForSelector('.sc-scene'); await p.waitForFunction('!S88RackStudio.state.busy'); await p.waitForTimeout(400);

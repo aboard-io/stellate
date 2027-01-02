@@ -103,7 +103,7 @@ export const screens = {
     'app-(undo|play|notation)', 'notes-pencil', 'tabs-(chords|video)', 'song-menu-(save-disk|open-file)', 'builder-settings',
   ),
   'first-song.md': screen(
-    '(first|house|start|notes|export)-.*', 'folder-(start-here|composition|first-steps)', 'bar-(browser|loop)',
+    '(first|house|start|notes|export)-.*', 'folder-(start-here|composition|first-steps)', 'shelves-learn', 'bar-(browser|loop)',
     'app-(arrange|tempo|key-and-scale|play|delete|back-to-start|hear)', 'song-menu-(new-song|save|export)',
     'dock-(tracks|devices|mixer)', 'track-clip', 'playing-keys', 'daw-(change-the-sound-item|duplicate)',
     'writing-chords-triad', 'part-verse', 'tree-run', 'doc-cells-use-song',
@@ -192,7 +192,7 @@ export const screens = {
   "scope.md": screen("app-room", "scope-.*", "tablething-.*", "app-play", "recording-monitor-in"),
   "score.md": screen("score-.*", "app-more", "app-notation", "labs-space-wait-100", "notes-all"),
   "scores.md": screen('rooms-scores', 'scores-(beginner|easy)', "bar-.*", "folder-.*", "app-notation", "app-undo", "shelves-songs"),
-  "setting-up.md": screen("bar-.*", "msetup-.*", "song-menu-.*", "start-.*", "app-arrange", "app-play", "app-reload", "dock-tracks", "notes-pencil", "track-clip"),
+  "setting-up.md": screen("bar-.*", "shelves-songs", "folder-demo-songs", "msetup-.*", "song-menu-.*", "start-.*", "app-arrange", "app-play", "app-reload", "dock-tracks", "notes-pencil", "track-clip"),
   "singers.md": screen("vocal-.*"),
   "song-format.md": screen("labgrid-send"),
   "sound.md": screen("dev-.*", "doc-.*", "dock-.*", "envelope-.*", "script-.*", "tree-.*", "voice-.*", "daw-section-playing", "mixer-eq", "moving-envelope", "moving-what-moves-what", "shelves-yours"),
