@@ -25,8 +25,10 @@ const { nice, edit, K } = g, pad = (at, a, b, label) => { const F = OPF.fields, 
 const pick = (label, list, now, put, id) => h('label', { class: 'fld' }, h('select', { class: 'pl-pick', 'aria-label': label, 'data-k': id, onchange: e => put(e.target.selectedIndex) }, list.map((x, i) => h('option', { selected: i === now }, nice(x) || msg('settings-none')))), h('b', null, label));
 /** one setting: a knob, a list, a switch or words. Nothing for what is not a setting (a drawing, a table of numbers) */
 const one = (path, s, c, o = {}) => CT.tag(one1(path, s, c, o), path[path.length - 1], o.label || word(path[path.length - 1]));
+/** what a track follows, by its command: OFF here leaves it moving when a chord changes, as it did */
+const follows = (t, v) => window.S88C.exec('track.follow', { t, value: A.FOLLOWS.indexOf(v === 'OFF' && !S().tracks[t].still ? 'NOTES' : v) });
 function one1(path, s, c, o = {}) {
-  const k = path[path.length - 1], now = deep(S(), path), label = o.label || word(k), d = T.how(s, k, o), at = now ?? d.def, put = v => edit([O.set(path, v)], label.toUpperCase());
+  const k = path[path.length - 1], now = deep(S(), path), label = o.label || word(k), d = T.how(s, k, o), at = now ?? d.def, put = v => k === 'follow' ? follows(path[1], v) : edit([O.set(path, v)], label.toUpperCase());
   if (now === undefined && s.nullable) return null;
   if (k === 'singer') return pick(label,d.choices,at,value => {
     A.U.track = path[1];

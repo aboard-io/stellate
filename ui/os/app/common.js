@@ -238,8 +238,8 @@ A.moveTrack = (from, to) => {
   A.selectTrack(to);
   return true;
 };
-// Report a command's result only once the store has accepted its ops.
-/** @type {WeakMap<Op, string>} */
+// Report a command's result only once the store has accepted its ops: the words to say, or what to do then.
+/** @type {WeakMap<Op, string | (() => void)>} */
 const messages = new WeakMap();
 A.sayOnEdit = (ops, message) => {
   if (ops[0]) messages.set(ops[0], message);
@@ -248,7 +248,7 @@ A.sayOnEdit = (ops, message) => {
 Doc.listeners.push((_why, ops) => {
   for (const op of ops) {
     const message = messages.get(op);
-    if (message) { messages.delete(op); Host.say(message); }
+    if (message) { messages.delete(op); if (typeof message === 'string') Host.say(message); else message(); }
   }
 });
 

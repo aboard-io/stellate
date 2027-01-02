@@ -492,7 +492,9 @@ interface S88AppApi {
   tempoCell(): number | null;
   playingScene(): number;
   presetOps(cx: PresetContext, rec: PickRec): Op[];
-  sayOnEdit(ops: Op[], message: string): Op[];
+  sayOnEdit(ops: Op[], message: string | (() => void)): Op[];
+  /** what a thing of the library does to the song (os/app/library-use.js) */
+  libraryUse: { turn(): () => boolean; cancel(): void; can(e: any): boolean; put(e: any, t: number, k: number, current: () => boolean): Promise<{ ops: Op[]; said: string; hear?: number } | null>; made(e: any, as: any, t: number, add?: boolean): Op[] | boolean; part(t: number, i: any, p: number, whole?: ((item: any) => Promise<(s: any) => Op[]>) | null): Promise<(s: any) => Op[]>; whole: Record<string, (i: any) => any>; insert(i: any): Promise<any>; fx(i: any): Promise<any>; adds(s: any, t: number, list: any[]): Op[]; circuit(m: any, t: number, p?: any[]): (s: any) => Op[]; chainOf(i: any): Promise<any>; mine(id: string): boolean; forget(id: string): Promise<boolean> };
   /** THE LIBRARY: the factory's drum patterns and its genres' themes, the themes in the song's key and scale */
   patternLibrary(): PickRec[];
   /** a pattern played once on a track's sound at the song's tempo (preset.hear), the one before stopped */

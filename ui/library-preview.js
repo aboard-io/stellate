@@ -148,38 +148,14 @@ function adjust(current) {
   };
 }
 
-// Keep the sample's notes, mix and other tracks out of the song.
-function put(e, sample, t, add) {
-  const { S88: M, S88Ops: O, S88C: C } = root;
-  const s = M.song, tr = sample.tracks[0], kind = e.item?.kind;
-  const name = e.name.toUpperCase().slice(0, 24);
-  const edit = ops => C.exec('song.edit', { ops, label: name });
-  if (kind === 'inserts') {
-    // The preview's grid position belongs to the sample, not the destination.
-    const unit = O.clone(tr.inserts[0]);
-    delete unit.cell;
-    return edit(root.S88App.insertOps(t, list => list.filter(x => x && x.type !== 'OFF').concat(unit)));
-  }
-  if (kind === 'fx') {
-    const bus = sample.buses[0], ops = root.S88App.sentTo(s, t, { type: bus.inserts[0].type, name: bus.name }, 40), at = ops.find(o => o.path[0] === 'buses');
-    // (as it was turned in the sample, on a bus of its own or in the place of the same effect)
-    const k = at ? s.buses.length : s.buses.findIndex(b => b.inserts?.[0]?.type === bus.inserts[0].type);
-    if (k >= 0) {
-      const cell = s.buses[k]?.inserts?.[0]?.cell ?? 0;
-      ops.push(O.set(['buses', k, 'inserts', 0], { ...O.clone(bus.inserts[0]), cell }));
-    }
-    return edit(ops);
-  }
-  const kit = tr.mode === 3, card = kind === 'gm';
-  const sound = O.clone(kit ? { kit: tr.kit } : { patch: tr.patch });
-  if (tr.host) sound.host = O.clone(tr.host);
-  if (!add) return C.exec('sound.put', { sound, name, card }, { at: { track: t } });
-  if (s.tracks.length >= root.S88App.maxTracks()) return false;
-  const mono = /^(Bass|Woodwind)$/i.test(e.family) || e.item?.group === 'Lead';
-  const ops = root.S88Edits.addTrack(s, { ...sound, name, mode: kit ? 3 : mono ? 1 : 0 });
-  if (card && !s.machine?.gm) ops.push(O.set(['machine'], { ...s.machine, gm: 1 }));
-  return edit(ops);
+/** what the sample has of it. Its notes, mix and other tracks are left out of the song */
+function madeOf(e, sample) {
+  const tr = sample.tracks[0], kind = e.item?.kind;
+  if (kind === 'inserts') return { insert: tr.inserts[0] };
+  if (kind === 'fx') return { send: sample.buses[0].inserts[0], name: sample.buses[0].name };
+  return { ...(tr.mode === 3 ? { kit: tr.kit } : { patch: tr.patch }), ...(tr.host ? { host: tr.host } : {}) };
 }
+const put = (e, sample, t, add) => root.S88C.exec('library.use', { id: e.id, as: root.S88Ops.clone(madeOf(e, sample)), ...(add ? { add: true } : { t }) });
 
 // A model assembled from parts carries a graph instead of a wave number.
 // Draw its family with the same shapes as a native layer.
@@ -358,7 +334,7 @@ function target(entry, tracks, selected) {
   // (patterns that write notes of a scale, and those that write a beat)
   const written = kind === 'mangles' && /^(Drums|Chords|Acid|Harmony)$/.test(group);
   if (entry?.shelf !== 'sounds' && !parts.has(kind) && !written && !drum) return selected;
-  const kit = kind === 'kits' || entry.kept?.kit || drum || written && group === 'Drums';
+  const kit = kind === 'kits' || entry.kept?.sound?.kit || drum || written && group === 'Drums';
   const fits = tr => tr && (kit ? tr.mode === 3 : tr.mode < 3);
   if (fits(tracks[selected])) return selected;
   const empty = tracks.findIndex(tr => fits(tr) && !tr.patterns?.some(p => p.notes.length || p.mangles?.length));

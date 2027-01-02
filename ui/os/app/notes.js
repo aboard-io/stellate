@@ -579,6 +579,8 @@ A.noteDefs([
   // velocity a little, the same on every play; GROOVE plays the whole track late (+) or early (-), half a step at most
   { id: 'track.human', args: {}, label: 'HUMAN', short: 'HUMAN', noIcon: 'a number', tip: 'How loosely the track plays: each note a little off in time and level',
     value: { path: c => ['tracks', c.t, 'human'], min: 0, max: 100, def: 0 }, gen: (c, r) => ({ value: rnd(r, 101) }) },
+  { id: 'track.decay', args: {}, label: 'LENGTH', short: 'LENGTH', noIcon: 'a number', tip: 'How long the sounds of the track ring: 50 as they are made, less for shorter, more for longer',
+    value: { path: c => ['tracks', c.t, 'decay'], min: 0, max: 100, def: 50 }, gen: (c, r) => ({ value: rnd(r, 101) }) },
   { id: 'track.dynamics', args: {}, label: 'DYNAMICS', short: 'DYNAMICS', noIcon: 'a number', tip: 'How far apart its loud and soft notes are: 100 as written, 0 all alike, 200 twice as far',
     value: { path: c => ['tracks', c.t, 'dynamics'], min: 0, max: 200, def: 100 }, gen: (c, r) => ({ value: rnd(r, 201) }) },
   { id: 'track.groove', args: {}, label: 'LATE', short: 'LATE', noIcon: 'a number', tip: 'The track played late, up to half a step, or early below 0',

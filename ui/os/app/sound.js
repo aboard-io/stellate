@@ -151,6 +151,8 @@ function fieldsIssue(c,a) {
   }
   return '';
 }
+/** what the modelled instrument of a track is made from, or nothing @param {CommandCtx} c @param {CommandArgs} a @returns {any} */
+const modelled = (c, a) => { const id = c.s.tracks[a.t ?? c.t]?.patch?.instrument?.id, W = /** @type {any} */ (window); return id && (W.S88InstrumentKit?.instrumentRegistry?.[id]?.spec || W.S88InstrumentSpecs?.[id]); };
 const AUTHORABLE_OPTYPES = () => D.OPTYPES.filter(t => t !== 'FM4');
 // an operator with a unison (UNISON, SPRD and CHORUS): FM, TABLE, PD, an OSC's pitched waves, a kind's model that takes it (spec 57.2)
 const unisonOk = (/** @type {Partial<Operator> | null | undefined} */ op) => !!op && (['FM', 'TABLE', 'PD'].includes(op.type || '') || (op.type === 'OSC' && !M.isNoiseWave((op.wave || 0) | 0)) || M.kindUnison(op));
@@ -244,6 +246,10 @@ C.defs('sound', [
   // several settings of the sound in one step, or a whole list of it (its routes, its paths): FIELDS is [path in the sound, value] each
   { id: 'patch.set', args: { fields: 'list' }, writes: ['tracks'], label: 'THE SOUND', noIcon: 'a script', when: (c,a)=>!fieldsIssue(c,a), whyNot:fieldsIssue, tip: 'Set several places of the sound at once', gen: (c, r) => ({ fields: [['cut', rnd(r, 128)], ['res', rnd(r, 100)]] }),
     run: (c, a) => /** @type {[string | Path, any][]} */ (a.fields).map(([k, v]) => /** @type {[Path, any]} */ ([PP(c).concat(k), v])).filter(([path, v]) => !O.equal(O.get(c.s, path), v)).map(([path, v]) => O.set(path, v)) },
+  // a modelled instrument's every knob as the instrument comes. T: the track, or the one in front
+  { id: 'instrument.reset', args: { t: 'int?' }, writes: ['tracks'], label: 'RESET THE INSTRUMENT', short: 'RESET', icon: 'init', when: (c, a) => !!modelled(c, a), whyNot: (c, a) => c.s.tracks[a.t ?? c.t] ? 'Only a modelled instrument has knobs of its own to put back. Choose one in Sounds' : 'No track',
+    tip: 'Every knob of a modelled instrument back where it came', examples: [{ say: 'Every knob of the piano on track 2 as it came', args: { t: 1 } }], needs: () => null, gen: c => { const t = c.s.tracks.findIndex((_, i) => !!modelled(c, { t: i })); return t >= 0 ? { t } : null; },
+    run: (c, a) => { const at = ['tracks', a.t ?? c.t, 'patch', 'instrument', 'controls'], to = /** @type {any} */ (window).S88InstrumentKit.createInstrument(modelled(c, a)).controls; return O.equal(O.get(c.s, at), to) ? [] : [O.set(at, to)]; } },
   // one operator's sound, whole: a model, a cube, a recording. FRESH leaves nothing of the one before; without it, what the new one does not
   // say stays. OFF: the operators it silences. SET: settings of the voice around it that it wants (its name, ALGORITHM, FILTER)
   { id: 'op.put', args: { k: 'int', op: 'obj', fresh: 'bool?', off: 'list?', set: 'obj?' }, writes: ['tracks'], label: (c, a) => 'OPERATOR ' + (OPN[a.k] || 'A'), noIcon: 'a script', when: (c, a) => !!c.tr && c.tr.mode !== 4 && !patchOf(c)?.instrument && a.k >= 0 && a.k < 4 && !!a.op && a.op.type !== 'FM4' && sameKind(c,a.k,a.op.type,a.op.table,a.op.live) && !a.set?.ops && !a.set?.instrument && !(a.k && a.off?.includes(0)),

@@ -98,11 +98,11 @@ The page makes a list of changes. `A.editBy` looks for a command that does just 
 | Console amount | [`daw.js:822`](../ui/daw.js#L822) | todo | goes round `mix.consoleAmount` |
 | A sound's envelope, over all its layers | [`daw.js:633`](../ui/daw.js#L633) | todo | goes round `env.put`, widened to several layers |
 | The length of a drum | [`daw.js:675`](../ui/daw.js#L675) | todo | goes round `env.put`, widened in the same way |
-| A knob of a modelled instrument | [`daw-devices.js:245`](../ui/daw-devices.js#L245) | todo | goes round `patch.set`, if it takes this place |
-| All knobs of a modelled instrument back as they came | [`daw-devices.js:250`](../ui/daw-devices.js#L250) | todo | needs one: a reset for the instrument |
-| A knob on the small device panel, one that is part of a rack | [`daw-devices.js:84`](../ui/daw-devices.js#L84) | todo | goes round `track.knob` |
-| A knob on the small device panel, any other | [`daw-devices.js:88`](../ui/daw-devices.js#L88) | todo | goes round `patch.set` |
-| The instrument's own text, applied | [`kit/model-lab.js:1268`](../ui/kit/model-lab.js#L1268) | todo | `patch.set` sets several places of a sound. Whether it can take a whole model is not checked |
+| A knob of a modelled instrument | [`daw-devices.js:245`](../ui/daw-devices.js#L245) | map | `patch.set` |
+| All knobs of a modelled instrument back as they came | [`daw-devices.js:250`](../ui/daw-devices.js#L250) | map | `instrument.reset` |
+| A knob on the small device panel, one that is part of a rack | [`daw-devices.js:84`](../ui/daw-devices.js#L84) | map | `track.knob` |
+| A knob on the small device panel, any other | [`daw-devices.js:88`](../ui/daw-devices.js#L88) | map | `patch.set` |
+| The instrument's own text, applied | [`kit/model-lab.js:1268`](../ui/kit/model-lab.js#L1268) | map | `patch.set` |
 | 3 Oscillator Mono: its knobs | [`mono3.js:754`](../ui/mono3.js#L754) | todo | goes round `track.knobs` for the rack. Its copy in the labs needs one |
 | 3 Oscillator Mono: a preset | [`mono3.js:939`](../ui/mono3.js#L939) | todo | `instrument.load` is near |
 | A drawn synth puts its rack on the track, and turns its knobs | [`kit/sketch-paper.js:416`](../ui/kit/sketch-paper.js#L416) | todo | goes round `instrument.load`, `track.knobs` |
@@ -301,9 +301,9 @@ Nothing to add. The check's count can go down if the code moves into the command
 
 | What is done | Where | State | Command, or why not |
 | --- | --- | --- | --- |
-| Use a drum sound or kit of your own from the library | [`browse.js:367`](../ui/browse.js#L367) | map | `library.use`. But its work is in the page, so it does nothing in a script with no page |
+| Use a drum sound or kit of your own from the library | [`browse.js:367`](../ui/browse.js#L367) | map | `library.use`. Its work is the command's (`ui/os/app/library-use.js`), with a page or with none |
 | Use a groove, a mangle or an effect chain | [`browse.js:379`](../ui/browse.js#L379) | map | `library.use`, the same |
-| Add an insert from the library | [`browse.js:403`](../ui/browse.js#L403) | map | `library.use`, the same |
+| Add an insert from the library | [`browse.js:403`](../ui/browse.js#L403) | map | `library.use`, the same. `as` gives it as it was turned while it was heard |
 | Add a send effect from the library | [`browse.js:412`](../ui/browse.js#L412) | map | `library.use`, the same |
 | Throw away a sound, a kit or a song of yours | [`browse.js:51`](../ui/browse.js#L51), [`browse.js:52`](../ui/browse.js#L52), [`browse.js:68`](../ui/browse.js#L68) | map | `library.forget`, the same |
 | Cut, copy and paste several clips | [`daw-hands.js:176`](../ui/daw-hands.js#L176) | map | `cell.copyAll`, `cell.pasteAll`, `clip.copy`, `clip.add`. With recordings in it, the page puts the steps together: one command would be better |

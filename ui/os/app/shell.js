@@ -444,7 +444,7 @@ M.onSongChanged = () => {};
 
 // ======================================================================= a change to the song, as the command that makes it
 // A page that draws a setting knows where in the song it is. This says which command sets it, so that every control goes through the
-// commands whatever drew it: scripts, the record of what ran and the tests all see the same thing. Nothing with a command of its own: song.edit.
+// commands whatever drew it: scripts, the record of what ran and the tests all see the same thing. A change that no command makes is refused.
 /** the smallest changes that do what some changes do: a list or a record put back with one thing in it different is that one thing @param {Op[]} ops @returns {Op[]} */
 const least = ops => {
   /** @type {Op[]} */ const out = []; let d = M.song;
@@ -483,29 +483,38 @@ A.sweepHeard = ops => {
   if (amount > 0 && cut > 100) more.push(O.set(at.concat('cut'), 64));
   return ops.concat(more);
 };
-/** changes to the song through its commands: those with a name that do just this (a few values put together are a few commands and
- * one undo step), else song.edit. False when nothing could be done
+/** a change in one sound, a track's or a pad's: where that sound stands, and the place in it (a drum track plays its pads, and no other track has any) @param {any[]} path */
+const inSound = path => { const n = path[0] === 'tracks' && typeof path[1] === 'number' ? path[2] === 'patch' ? 3 : path[2] === 'kit' && typeof path[3] === 'number' ? 4 : 0 : 0; return n && path.length > n && (M.song.tracks[path[1]]?.mode === 3) === (n === 4) ? { at: path.slice(0, n), own: path.slice(n) } : null; };
+/** patch.set for changes that are all in sounds, one for each of them. A list that grew or shrank is set whole @param {Op[]} ops @returns {[string, CommandArgs, FrontPlace][]} */
+const soundSets = ops => {
+  const now = ops.some(o => o.op !== 'set') ? O.applyAll(M.song, O.clone(ops)) : null, lists = ops.filter(o => o.op !== 'set').map(o => o.path), under = (/** @type {any[]} */ p) => lists.some(l => l.length < p.length && l.every((k, i) => k === p[i]));
+  /** @type {Map<string, { at: any[], fields: [any[], any][] }>} */ const by = new Map();
+  for (const o of ops) { if (under(o.path)) continue; const { at, own } = /** @type {any} */ (inSound(o.path)), key = at.join('.'), one = by.get(key) || { at, fields: [] }; by.set(key, one); if (!one.fields.some(f => O.equal(f[0], own))) one.fields.push([own, o.op === 'set' ? /** @type {any} */ (o).value : O.get(now, o.path)]); }
+  return [...by.values()].map(({ at, fields }) => ['patch.set', { fields }, { track: at[1], ...(at[2] === 'kit' && { pad: at[3] }) }]);
+};
+/** changes to the song through its commands: each by the one that sets its place, and what is left in a sound by patch.set. A few commands
+ * are one undo step. Nothing else makes them: where no command does, it is said and nothing is done. False when nothing could be done
  * @param {any[]} ops @param {string} label @param {string | null} [merge] @param {{ history?: boolean, played?: boolean, at?: FrontPlace }} [more] */
 A.editBy = (ops, label, merge, more) => {
   if (!ops || !ops.length) return false;
-  ops = A.sweepHeard(A.envHeard(A.lfoMoved(ops))); let small = ops; try { small = least(ops); } catch (e) { /* (a change the song refuses: song.edit says so) */ }
+  ops = A.sweepHeard(A.envHeard(A.lfoMoved(ops))); let small = ops; try { small = least(ops); } catch (e) { /* (a change the song refuses: its command says so) */ }
   if (!small.length) return true;
-  const few = small.length > 1 && small.length <= 4 && small.every(o => o.op === 'set');
-  /** @type {ExecOpts} */ const o = { label, merge: merge || (few ? 'together:' + ++together : null), ...(more || {}) };
-  // (each found before any is run: a change is made by its commands whole, or by song.edit whole)
-  if (!small.some(O.isSoundLoad) && ((small.length === 1 && small[0].op === 'set') || (few && small.every(p => C.settersOf(p.path, /** @type {any} */ (p).value).length)))) {
-    let left = small;
-    for (const p of small) {
-      const { path, value } = /** @type {any} */ (p), same = (/** @type {Op[]} */ done) => { const all = least(done); return all.length === 1 && all[0].op === 'set' && O.equal(all[0].path, path) && O.equal(/** @type {any} */ (all[0]).value, value); };
-      /** @type {any} */ let r = 'no';
-      for (const [id, args, at] of C.settersOf(path, value)) { r = C.exec(id, args, { ...o, at, expect: same }); if (r !== 'no') break; }
-      if (r === 'no') break;
-      if (r === false) return false;
-      left = left.slice(1);
-    }
-    if (!left.length) return true;
-    small = left; ops = left;
+  const does = (/** @type {Op} */ p) => (/** @type {Op[]} */ done) => { const all = least(done), v = /** @type {any} */ (p).value, fresh = O.get(M.song, p.path) === undefined, next = fresh ? /** @type {any} */ (O.get(O.applyAll(M.song, O.clone(done)), p.path)) : null;
+    // (where nothing was there yet, a mix or an EQ, its command makes what holds it too, and what is not said of it is as it comes)
+    if (fresh && (O.equal(next, v) ? O.get(M.song, p.path.slice(0, -1)) === undefined : v && next && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).every(k => O.equal(next[k], v[k])))) return true;
+    return all.length === 1 && all[0].op === 'set' && O.equal(all[0].path, p.path) && O.equal(/** @type {any} */ (all[0]).value, v); };
+  const named = (/** @type {Op} */ p) => p.op === 'set' && !O.isSoundLoad(p) ? C.settersOf(p.path, /** @type {any} */ (p).value) : [], no = (/** @type {Op} */ p) => { Host.say('No command changes ' + p.path.join('.')); return false; };
+  const out = small.filter(p => O.isSoundLoad(p) || !inSound(p.path)), lost = out.find(p => !named(p).length || out.length > 1 && !named(p).some(([id, args, at]) => { const r = C.engine.preview(id, args, { at }); return r.ok && does(p)(O.diff(M.song, r.slices.song)); }));
+  if (lost) return no(lost);
+  /** @type {ExecOpts} */ const o = { label, merge: merge || (small.length > 1 ? 'together:' + ++together : null), ...(more || {}) };
+  /** @type {Op[]} */ const left = [];
+  for (const p of out.concat(small.filter(q => !out.includes(q)))) {
+    /** @type {any} */ let r = 'no';
+    // (a sound with many places changed at once is one command of its own)
+    if (small.length - out.length <= 4 || out.includes(p)) for (const [id, args, at] of named(p)) { r = C.exec(id, args, { ...o, at, expect: does(p) }); if (r !== 'no') break; }
+    if (r === false) return false;
+    if (r === 'no') { if (out.includes(p)) return no(p); left.push(p); }
   }
-  return C.exec('song.edit', { ops, label }, o) !== false;
+  return !left.length || soundSets(left).every(([id, args, at]) => C.exec(id, args, { ...o, at }) !== false);
 };
 })();

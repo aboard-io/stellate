@@ -373,7 +373,7 @@ async function hear(note) {
 
 function device() {
   const {win,root} = glass(['ui/kit/plain.js','ui/sound-kinds.js','ui/daw-devices.js'], {
-    innerWidth:1360, S88:M, S88App:A, S88Ops:O, S88Hosts:Hosts, S88InstrumentKit:InstrumentKit,
+    innerWidth:1360, S88:M, S88App:A, S88C:C, S88Ops:O, S88Hosts:Hosts, S88InstrumentKit:InstrumentKit,
     S88DawTracks:{}, S88DawMixing:()=>({}), S88L10n:{t:String,fromKey:String}
   });
   const h = Reflect.get(win,'S88Plain').h;

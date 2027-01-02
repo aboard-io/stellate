@@ -31,7 +31,7 @@ function open(screen, height, id, pad=false, live=false) {
   const observers=new Set(), removals=new Set();
   const page = glass(['ui/kit/hold.js','ui/kit/plain.js','ui/kit/controls.js','ui/instrument-photos.js',
     'ui/kit/model-pictures.js','ui/kit/model-lab.js','ui/mod-table.js','ui/mod-live.js','ui/daw-grid.js','ui/instrument-name.js','ui/daw-devices.js'], {
-    innerWidth:screen, innerHeight:height, S88:M, S88Doc:Doc, S88App:A, S88Ops:O,S88Schema:Reflect.get(window,'S88Schema'),
+    innerWidth:screen, innerHeight:height, S88:M, S88Doc:Doc, S88App:A, S88C:Reflect.get(window,'S88C'), S88Ops:O,S88Schema:Reflect.get(window,'S88Schema'),
     S88InstrumentKit:kit, S88Instruments:{of:()=>null}, S88Hosts:{at:()=>null}, S88D:{filterCurve:()=>()=>.5}, S88L10n:{t:String,fromKey:String,number:String},
     S88SynthIcons:{of:()=>({id:'keys',name:'Keys'})}, S88DawRacks:()=>({card:()=>null}),
     S88DawMixing:()=>({}), S88DawTracks:{isLevel:()=>false},

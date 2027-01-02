@@ -270,7 +270,7 @@ async function checkOneUndo(name, startFam, run, verify, t = 1, prep) {
   assert.equal(JSON.stringify(M.song), before, `${name}: single Undo must restore exact song before`);
 }
 
-test('helper preservation: O.ours cross-realm and A.editBy keep isSoundLoad', async () => {
+test('helper preservation: O.ours cross-realm keeps isSoundLoad', async () => {
   const foreign = vm.runInNewContext('({ name: "X", ops: [{ type: "SAMPLE", sample: 0 }] })');
   assert.ok(isObj(foreign));
   const op = O.replaceSound(['tracks', 1, 'patch'], M.patch(foreign));
@@ -278,9 +278,10 @@ test('helper preservation: O.ours cross-realm and A.editBy keep isSoundLoad', as
   assert.ok(copied[0]);
   assert.equal(O.isSoundLoad(copied[0]), true);
 
-  await checkOneUndo('A.editBy replaceSound', 'analog', t => {
+  await checkOneUndo('sound.put', 'analog', t => {
     const p = M.patch({ name: 'EDITED SAMPLE', ops: [M.op({ type: 'SAMPLE', sample: 0 }), M.op({}), M.op({}), M.op({})] });
-    return A.editBy([O.replaceSound(['tracks', t, 'patch'], p)], 'SWAP SAMPLE');
+    assert.equal(A.editBy([O.replaceSound(['tracks', t, 'patch'], p)], 'SWAP SAMPLE'), false, 'a whole sound is put by its own command');
+    return C.exec('sound.put', { sound: { patch: p } }, { at: { track: t }, label: 'SWAP SAMPLE' });
   }, s => assert.equal(s.tracks[1]?.patch?.ops?.[0]?.type, 'SAMPLE'));
 });
 
@@ -385,7 +386,7 @@ test('sound links #p= (daw-files.js) replace cross-family in 1 Undo', async () =
     const fmPatch = A.fmPatch('FM6', F.INIT.FM6 || [], 'LINK FM6');
     const { url } = SongPack.encodePresetUrl({ name: 'LINK FM6', patch: fmPatch }, '');
     const hash = url.slice(url.indexOf('#p='));
-    const g = { U: { t }, edit: (/** @type {object[]} */ ops, /** @type {string} */ label) => A.editBy(ops, label), nice: String, say() {} };
+    const g = { U: { t }, nice: String, say() {} };
     return DawFiles.link(g, hash);
   }, s => assert.equal(s.tracks[1]?.patch?.ops?.[0]?.type, 'FM6'));
 });

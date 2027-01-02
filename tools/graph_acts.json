@@ -1,8 +1,7 @@
 {
   "ui/bridge.js": 1,
-  "ui/browse.js": 9,
-  "ui/daw-devices.js": 2,
-  "ui/daw-files.js": 3,
+  "ui/browse.js": 2,
+  "ui/daw-files.js": 2,
   "ui/daw-playing.js": 2,
   "ui/daw-plugins.js": 4,
   "ui/daw-rows.js": 1,

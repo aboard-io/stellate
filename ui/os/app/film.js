@@ -74,7 +74,7 @@ const base = { args: { i: 'int' }, writes: ['film', 'sections.*.picture'], when:
 const thing = { ...base, args: { i: 'int', id: 'any' }, when: hasThing, whyNot: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
   if (!has(c, a)) return WHY;
   const l = things(shotAt(c.s, a)); return a.id == null || !l.length ? 'Choose a thing in the scene first' + (l.length ? ': ' + l.map((/** @type {any} */ o) => o.id).join(', ') : '') : `This scene has no ${a.id}. It has ${l.map((/** @type {any} */ o) => o.id).join(', ')}`;
-}, needs: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => has(c, a) && !things(shotAt(c.s, a)).length ? /** @type {[string, CommandArgs]} */ (['film.put', { i: a.i, thing: { kind: 'TEXT', name: 'Words', text: 'HELLO', layer: 0 } }]) : undefined,
+}, needs: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => a && has(c, a) && !things(shotAt(c.s, a)).length ? /** @type {[string, CommandArgs]} */ (['film.put', { i: a.i, thing: { kind: 'TEXT', name: 'Words', text: 'HELLO', layer: 0 } }]) : undefined,
   gen: (/** @type {CommandCtx} */ c) => (things(shotAt(c.s, {}, 0)).length ? { i: 0, id: 0 } : null) };
 /** a change by a name that nothing has: a glitch has small letters, and its library knows it */
 const noMode = (/** @type {any} */ m) => m != null && !A.filmStock.MODES.includes(m) && !/^[a-z]/.test(String(m));

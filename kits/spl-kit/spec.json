@@ -3888,6 +3888,12 @@
       "was",
       "track"
     ],
+    "clip.media": [
+      "clip",
+      "media",
+      "name",
+      "track"
+    ],
     "clip.move": [
       "clip",
       "at",
@@ -6136,6 +6142,9 @@
       "name",
       "to"
     ],
+    "instrument.reset": [
+      "track"
+    ],
     "instrument.save": [
       "track"
     ],
@@ -6568,7 +6577,8 @@
       "track",
       "pad",
       "clip",
-      "add"
+      "add",
+      "as"
     ],
     "life.cell": [
       "step",
@@ -9318,6 +9328,11 @@
       "how",
       "track"
     ],
+    "s85.put": [
+      "piece",
+      "tracks",
+      "pattern"
+    ],
     "sample.audition": [
       "group"
     ],
@@ -10750,6 +10765,9 @@
       "value"
     ],
     "track.dac": [
+      "value"
+    ],
+    "track.decay": [
       "value"
     ],
     "track.div": [

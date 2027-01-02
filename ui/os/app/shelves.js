@@ -1,18 +1,23 @@
 // STELLATE 88 core: the library by command (library.find, hear, use, forget), and the way around the page (go.*): the commands, no drawing.
 // Everything there is has one id (S88Library's; a genre's, a song's, a studio's are the page's: ui/browse.js). A page gives A.shelves,
-// what finds, plays and uses it all, and A.nav, what moves it. With no page the sounds' own index is searched (ui/library.js), and
-// a preset is loaded by preset.load; what needs the page's files to be made says so. (go.to, by an address, is in shell.js)
+// what finds and plays it all, and A.nav, what moves it. With no page the sounds' own index is searched (ui/library.js), and
+// a preset is loaded by preset.load; what needs the page's files to be made says so. What becomes of the song when an effect, a groove or
+// a sound of your own is used is library-use.js, page or no page. (go.to, by an address, is in shell.js)
 (function () {
 'use strict';
 const Host = window.S88Host, C = window.S88C, A = window.S88App, Lib = window.S88Library, M = window.S88, O = window.S88Ops, Alike = window.S88Alike;
 const fold = (/** @type {any} */ s) => String(s == null ? '' : s).trim().toLowerCase();
 const LIB = /** @type {Record<string, string>} */ ({ Instruments: 'sounds', Kits: 'sounds', Effects: 'effects', Phrases: 'parts', Parts: 'parts' });
-const FOR = /** @type {Record<string, string>} */ ({ patches: 'patch', kits: 'kit', inserts: 'insert', fx: 'fx', mangles: 'mangles', grooves: 'grooves' });
+const FOR = /** @type {Record<string, string>} */ ({ patches: 'patch', kits: 'kit' });
 /** Instruments kept as SPL also work without the browser's catalog. */
 const personal = () => [
   ...window.S88Scripts.all().map(name => ({
     id: 'spl:mine/' + name, name, shelf: 'scripts', family: 'Yours',
     about: '', hear: false, use: true, open: false, script: name
+  })),
+  ...['patches', 'kits'].flatMap(kind => (window.S88L.user[kind] || []).flatMap((/** @type {any} */ u) => {
+    let w; try { w = typeof u.json === 'string' ? JSON.parse(u.json) : u.json; } catch { return []; }
+    return w?.patch || w?.kit ? [{ id: 'mine:' + kind + '/' + u.name, name: u.name, shelf: 'sounds', family: 'Yours', about: '', hear: false, use: true, open: false, kept: { sound: w.kit ? { kit: w.kit } : { patch: w.patch } } }] : [];
   })),
   ...window.S88Hosts.saved().map((/** @type {any} */ saved) => ({
   id: 'mine:instruments/' + saved.name, name: saved.name, shelf: 'sounds',
@@ -20,9 +25,9 @@ const personal = () => [
 }))];
 /** the index alone, where there is no page @type {NonNullable<S88AppApi['shelves']>} */
 const plain = {
-  ready: () => Lib.ready(),
+  ready: () => Promise.all([Lib.ready(), ...['patches', 'kits'].map(k => window.S88L.refreshUser(k).catch(() => {}))]),
   get: (/** @type {string} */ id) => {
-    const i = Lib.items().find((/** @type {any} */ x) => x.id === id);
+    const i = Lib.items().find((/** @type {any} */ x) => x.id === id || x.kind === 'wear' && 'aging:' + x.ref === id);
     const p = /^pad:/.test(id) && Lib.pad(id, window.S88L.loadPresets('kits') || []);
     if (p) return { id, name: p.name, shelf: 'sounds', family: 'Drum kits', about: '', hear: false, use: true, open: false, hit: p.patch };
     return i ? of(i) : personal().find((/** @type {any} */ x) => x.id === id) || null;
@@ -33,7 +38,7 @@ const plain = {
     return mine.concat(Lib.search(words, {}).map(of))
       .filter((/** @type {any} */ e) => !shelf || e.shelf === shelf);
   },
-  hear: () => false, point: () => {}, auto: true, stop: () => {}, remove: () => false, on: '',
+  hear: () => false, point: () => {}, auto: true, stop: () => {}, on: '',
   use: async (/** @type {any} */ e, /** @type {number} */ t, /** @type {{pad?: number, clip?: number}} */ at = {}) => {
     if (e.script) {
       C.front({ track: t });
@@ -47,13 +52,14 @@ const plain = {
       if (error) { Host.say(error); return false; }
       return C.exec('instrument.put', { t, data }) !== false;
     }
-    const i = e.item, to = FOR[i.kind]; if (!to) { Host.say(i.name + ' is made by the page'); return false; }
-    const tr = M.song.tracks[t]; if ((i.kind === 'kits' && tr.mode !== 3) || (i.kind === 'patches' && tr.mode === 3)) { Host.say(i.kind === 'kits' ? 'A kit goes on the drums. Choose them first' : 'Choose a sound other than the drums first'); return false; }
-    const free = (/** @type {any[]} */ l) => l.findIndex(x => !x || x.type === 'OFF'), n = i.kind === 'inserts' ? free(tr.inserts) : -1, slot = n >= 0 ? n : tr.inserts.length;
-    if (i.kind === 'fx' && (M.song.buses || []).length >= M.MAX_BUSES) { Host.say('A song has ' + M.MAX_BUSES + ' buses at most'); return false; }
-    return C.exec('preset.load', { for: to, name: i.name, t, ...(i.kind === 'inserts' ? { slot } : {}) }) !== false; },
+    const i = e.item, to = FOR[i.kind], tr = M.song.tracks[t];
+    if (i.kind === 'racks') return await C.exec('instrument.load', { id: 'rack:' + i.ref, t }) !== false;
+    if (A.libraryUse.whole[i.kind]) { if (tr.mode > 2) { Host.say(window.S88L10n.t('browse-not-the-drums')); return false; } return C.exec('sound.put', { sound: A.libraryUse.whole[i.kind](i), name: i.name.toUpperCase(), card: i.kind === 'gm' }, { at: { track: t } }) !== false; }
+    if (!to) { Host.say(i.name + ' is made by the page'); return false; }
+    if ((i.kind === 'kits' && tr.mode !== 3) || (i.kind === 'patches' && tr.mode === 3)) { Host.say(i.kind === 'kits' ? 'A kit goes on the drums. Choose them first' : 'Choose a sound other than the drums first'); return false; }
+    return C.exec('preset.load', { for: to, name: i.name, t }) !== false; },
 };
-const of = (/** @type {any} */ i) => ({ id: i.id, name: i.name, shelf: LIB[i.shelf] || 'parts', family: i.family, about: i.about || '', hear: false, use: !!FOR[i.kind], open: false, item: i });
+const of = (/** @type {any} */ i) => ({ id: i.id, name: i.name, shelf: LIB[i.shelf] || 'parts', family: i.family, about: i.about || '', hear: false, use: !!FOR[i.kind] || i.kind === 'racks' || !!A.libraryUse.whole[i.kind] || A.libraryUse.can({ item: i }), open: false, item: i });
 const shelves = () => A.shelves || plain;
 /** which of several of one name is meant for a track: what plays notes and not a recording, and the app's own first. Undefined: that is not clear */
 const forTrack = (/** @type {any[]} */ l) => {
@@ -90,6 +96,7 @@ const alike = (/** @type {string} */ name, /** @type {any[]} */ items) => {
   Host.say(items.length ? items.length + ' like ' + name + ': ' + items.slice(0, 5).map(x => x.name + (x.words ? ' (' + x.words + ')' : '')).join('; ') : 'Nothing is like ' + name + ' in that way');
   return { of: name, n: items.length, items };
 };
+const asOk = (/** @type {any} */ a) => !a.as || ['patch', 'kit', 'insert', 'send'].filter(k => a.as[k] && typeof a.as[k] === 'object').length === 1;
 const noPage = 'This needs the page', page = 'It moves the page', seen = () => !!A.nav;
 const go = (/** @type {string} */ id, /** @type {string} */ label, /** @type {string} */ icon, /** @type {string} */ tip, /** @type {any} */ run, /** @type {any} */ args = {}, /** @type {any} */ gen = () => ({})) => ({ id, args, label, icon, tip, screen: page, when: seen, whyNot: noPage, writes: [], gen, run });
 
@@ -103,17 +110,28 @@ C.defs('files', [
   { id: 'library.point', args: { on: 'bool?' }, label: 'AUTO-PREVIEW', icon: 'speaker', screen: 'It is how the page behaves', writes: [], when: () => !!A.shelves, whyNot: noPage, tip: 'Whether a thing of the library is heard as the pointer or the arrow keys come to its name, on or off', gen: () => ({}),
     run: (c, a) => { const s = shelves(); s.auto = a.on ?? !s.auto; Host.say(s.auto ? 'Auto-preview is on' : 'Auto-preview is off'); } },
   { id: 'library.hush', args: {}, label: 'STOP HEARING', icon: 'stop', screen: 'It is played by an engine of the page', writes: [], when: () => !!A.shelves, whyNot: noPage, tip: 'Stop what is heard from the library', gen: () => ({}), run: () => { shelves().stop(); } },
-  { id: 'library.use', outside: 'it waits for the library', args: { id: 'str', t: 'int?', pad: 'int?', clip: 'int?', add: 'bool?' }, label: (c, a) => { const e = a.id && A.shelves?.get(a.id); return e ? 'Use ' + e.name : 'USE IT'; }, icon: 'star', writes: ['tracks', 'scenes', 'buses', 'micro', 'tables', 'machine', 'swing', 'bpm'], tip: 'Put a sound, a kit or an effect on a track, a drum on a pad of it, or a recording in the place of a clip. A song or a genre is opened as the song. add: a sound on a track of its own', when: (c, a) => a.t == null || !!c.s.tracks[a.t], whyNot: 'There is no such track', gen: () => ({ id: 'patches:poly-synth', t: 1 }),
+  { id: 'library.use', outside: 'it waits for the library', args: { id: 'str', t: 'int?', pad: 'int?', clip: 'int?', add: 'bool?', as: 'obj?' }, label: (c, a) => { const e = a.id && A.shelves?.get(a.id); return e ? 'Use ' + e.name : 'USE IT'; }, icon: 'star', writes: ['tracks', 'scenes', 'buses', 'micro', 'tables', 'machine', 'swing', 'bpm'], tip: 'Put a sound, a kit or an effect on a track, a drum on a pad of it, or a recording in the place of a clip. A song or a genre is opened as the song. add: a sound on a track of its own. as: how it was turned while it was heard, { patch }, { kit }, { insert } or { send }', when: (c, a) => (a.t == null || !!c.s.tracks[a.t]) && asOk(a), whyNot: (c, a) => asOk(a) ? 'There is no such track' : 'as has one of patch, kit, insert or send', gen: () => ({ id: 'patches:poly-synth', t: 1 }),
+    examples: [{ say: 'Put a kit on the drums', args: { id: 'kits:boom-kit', t: 0 } }, { say: 'A groove for the part in front', args: { id: 'grooves:drum-and-bass' } }],
     run: async (c, a) => {
       // Register a click on an already listed entry before the library can close.
-      const t = a.t == null ? c.t : a.t, e = A.shelves?.get(a.id) || await known(a.id, a.clip == null && a.pad == null);
+      const t = a.t == null ? c.t : a.t, part = window.S88State.U.arrange.at | 0, e = A.shelves?.get(a.id) || await known(a.id, a.clip == null && a.pad == null);
       if (!e) return false;
       if (!e.use) {
         Host.say(e.open ? e.name + ' is a place. Go to #' + e.id + '/in'
           : e.name + ' cannot be put on a track');
         return false;
       }
-      return await shelves().use(e, t, { pad: a.pad, clip: a.clip, add: a.add }) !== false;
+      if (a.as) {
+        try { const r = A.libraryUse.made(e, a.as, t, a.add); return Array.isArray(r) ? A.sayOnEdit(r, () => { if (a.add) A.selectTrack(M.song.tracks.length - 1); }) : r; }
+        catch (x) { Host.say(x instanceof Error ? x.message : String(x)); return false; }
+      }
+      if (a.pad != null || a.clip != null || a.add || !A.libraryUse.can(e)) return await shelves().use(e, t, { pad: a.pad, clip: a.clip, add: a.add }) !== false;
+      shelves().stop();
+      const current = A.libraryUse.turn();
+      try {
+        const w = await A.libraryUse.put(e, t, part, current); if (!w || !current()) return false;
+        return A.sayOnEdit(w.ops, () => { Host.say(w.said); if (w.hear) A.shelves?.heard?.(t, w.hear > 1); });
+      } catch (x) { if (current()) Host.say(x instanceof Error ? x.message : String(x)); return false; }
     } },
   { id: 'library.alike', outside: 'it waits for the library', args: { id: 'str?', t: 'int?', pad: 'int?', clip: 'int?', toward: 'str?', kind: 'str?', max: 'int?' }, label: 'SOUNDS LIKE THIS', icon: 'alike', writes: [],
     tip: 'The sounds of the library that are most like one: like id, or like what a track, a pad or a clip plays. toward: brighter, darker, shorter, longer, rougher, smoother, lower or higher',
@@ -132,8 +150,8 @@ C.defs('files', [
       return alike(e.name, Alike.nearest(from, { toward, kind: a.kind, most, not: e.id })
         .map((/** @type {any} */ r) => ({ id: r.id, name: plain.get(r.id)?.name || r.id, far: r.far, words: r.words.map((/** @type {any} */ w) => w[0]).join(', ') })));
     } },
-  { id: 'library.forget', args: { id: 'str' }, label: 'THROW IT AWAY', icon: 'trash', danger: true, screen: 'It is the page that keeps them', writes: [], when: (c, a) => !!(A.shelves && A.shelves.get(a.id) && A.shelves.get(a.id).del), whyNot: 'Only what you have kept can be thrown away', tip: 'Throw away a sound, a kit, a song or a script that you have kept',
-    confirm: { title: 'THROW IT AWAY', text: (c, a) => 'Throw ' + ((A.shelves && A.shelves.get(a.id)) || { name: a.id }).name + ' away for good?', ok: 'THROW AWAY' }, gen: () => null, run: (c, a) => shelves().remove(shelves().get(a.id)) },
+  { id: 'library.forget', outside: 'it is kept on this computer, not in the song', args: { id: 'str' }, label: 'THROW IT AWAY', icon: 'trash', danger: true, writes: [], when: (c, a) => A.libraryUse.mine(a.id), whyNot: 'Only what you have kept can be thrown away', tip: 'Throw away a sound, a kit, an instrument, a song or a script that you have kept. Its id is as library.find gives it, like mine:kits/SNAP',
+    confirm: { title: 'THROW IT AWAY', text: (c, a) => 'Throw ' + (A.shelves?.get(a.id) || { name: a.id }).name + ' away for good?', ok: 'THROW AWAY' }, noGen: 'what is kept is a person\'s own', run: async (c, a) => { shelves().stop(); if (!await A.libraryUse.forget(a.id)) return false; await A.shelves?.again?.(); } },
 ]);
 // An empty song has nothing to go on from. A beat with its bass line is the shortest way to something that plays
 C.hints('library', c => {

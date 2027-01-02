@@ -10,7 +10,7 @@
 'use strict';
 const msg = window.S88L10n.t;
 const language = window.S88L10n;
-const M = window.S88, L = window.S88L, O = window.S88Ops;
+const M = window.S88, L = window.S88L;
 
 /** @param {...string} f */
 const need = (...f) => window.S88Rooms.need(...f);
@@ -187,8 +187,8 @@ async function link(g, hash) {
   try {
     if (hash.startsWith('#s=')) { const s = await N.decodeSongHash(hash); if (!s || !Array.isArray(s.tracks)) throw new Error(); put(g, await L.songFromLink(s)); return true; }
     const p = N.decodePresetHash(hash); if (!p || !p.patch) throw new Error(); const t = Math.max(0, M.song.tracks[g.U.t].mode < 3 ? g.U.t : M.song.tracks.findIndex(x => x.mode < 3));
-    const tr = M.song.tracks[t], ops = [O.replaceSound(['tracks', t, 'patch'], p.patch), ...(tr?.host ? [O.set(['tracks', t, 'host'], null)] : [])];
-    if (g.edit(ops, 'OPEN A SOUND')) g.say(msg('files-is-on', { name: g.nice(p.name), track: g.nice(tr?.name || '') })); return true;
+    const track = g.nice(M.song.tracks[t]?.name || '');
+    if (window.S88C.exec('sound.put', { sound: { patch: p.patch } }, { at: { track: t }, label: 'OPEN A SOUND' })) g.say(msg('files-is-on', { name: g.nice(p.name), track })); return true;
   } catch (e) { g.say(e instanceof Error && e.message === M.earlySong ? M.earlySong : msg('files-that-link-has-no-song-in')); return true; }
 }
 /** an empty song, open at its notes */
