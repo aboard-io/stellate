@@ -1,0 +1,12 @@
+# FEVER PAPERCUT
+# Run from an empty machine: node tools/spl.js ui/spl/racks/fever-papercut.spl
+# @icon T_OSC
+# @title Fever Papercut
+# @about A dry key: bits of a sine with a click for a hammer.
+use "classics"
+
+track.select track=1
+fever(rack("FEVER PAPERCUT"), {volume: 1, kind1: 2, wave1: 0.3, vol1: 1, kind2: 2, wave2: 0.55, semi2: 12, vol2: 0.3, noise: 0.08, color: 0.9, cutoff1: 3200, peak1: 0.1, steep1: 0, opens1: 0.45, keys1: 0.6, drive: 0.3, shape: 4, attack1: 0.001, decay1: 0.9, sustain1: 0, release1: 0.14, decay2: 0.28, sustain2: 0, attack3: 0.001, decay3: 0.03, sustain3: 0, release3: 0.02, chorus: 0.25, chorus_rate: 0.7, delay: 0.14, delay_time: 2, room: 0.14, room_size: 0.3, heat: 0.15, hot_short: 0.5, apart: 0.5, touch: 0.8}, ["bits", "hollow"], [["env3", "noise", 0.5], ["env3", "fm", 0.3], ["touch", "wave1", 0.3], ["env2", "wave2", -0.3], ["touch", "cutoff1", 0.25]], [])
+patch.value key="gain" value=5.30
+pattern.length value=32
+note.add notes=chords(60, [[0, 2, [-9, 3]], [2, 1, [7]], [3, 2, [10, 14]], [6, 1, [-9]], [7, 2, [3, 7]], [10, 1, [12]], [11, 2, [10]], [14, 1, [5]], [16, 2, [-12, 0]], [18, 1, [7]], [19, 2, [8, 15]], [22, 1, [-12]], [23, 2, [3, 7]], [26, 1, [14]], [27, 2, [12]], [30, 1, [10]], [31, 1, [7]]])

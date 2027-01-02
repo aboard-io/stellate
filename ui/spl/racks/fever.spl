@@ -1,0 +1,12 @@
+# FEVER
+# Run from an empty machine: node tools/spl.js ui/spl/racks/fever.spl
+# @icon T_OSC
+# @title Fever
+# @about A swarm of saws over its own octave, opening as you play harder.
+use "classics"
+
+track.select track=1
+fever(rack("FEVER"), {kind1: 1, saws1: 7, wave1: 0.75, width1: 0.5, vol1: 0.8, kind2: 1, saws2: 5, semi2: -12, wave2: 0.5, width2: 0.35, vol2: 0.45, cutoff1: 1900, peak1: 0.18, opens1: 0.55, keys1: 0.4, drive: 0.18, attack1: 0.006, decay1: 1.4, sustain1: 0.65, release1: 0.5, decay2: 0.7, sustain2: 0.35, release2: 0.5, chorus: 0.25, delay: 0.22, delay_time: 4, delay_back: 0.4, room: 0.28, room_size: 0.5, heat: 0.25, sweat: 0.15, apart: 0.35}, [], [["touch", "cutoff1", 0.18], ["wheel", "cutoff1", 0.5], ["press", "cutoff1", 0.3], ["dice", "cutoff1", 0.04]], [])
+patch.value key="gain" value=-1.30
+pattern.length value=64
+note.add notes=chords(60, [[0, 6, [-15, 0, 4, 7]], [6, 3, [-15, 0, 4, 9]], [9, 7, [-8, -1, 4, 7]], [16, 6, [-10, 2, 5, 9]], [22, 3, [-10, 0, 5, 9]], [25, 7, [-5, -1, 2, 7]], [32, 6, [-15, 0, 4, 11]], [38, 3, [-15, 2, 4, 9]], [41, 7, [-12, 0, 3, 7]], [48, 8, [-7, 0, 5, 9, 12]], [56, 8, [-5, 2, 7, 11, 14]]])

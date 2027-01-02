@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 11171,
+ "count": 11205,
  "strings": [
   {
    "id": "001698d357",
@@ -648,6 +648,14 @@
     "instruments/baritone-sax:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "01f04f0894",
+   "text": "A drawn wave that talks: vowels, moved in time with the song.",
+   "at": [
+    "racks/fever-parley:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "01f3048b0b",
@@ -4637,6 +4645,14 @@
    ]
   },
   {
+   "id": "0e54387831",
+   "text": "Fever Gristle",
+   "at": [
+    "racks/fever-gristle:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "0e54fd6793",
    "text": "a filter), and a gate while it is louder than THRESHOLD. Jacks: IN; ENVELOPE, TRIGGER. Knobs: RESPONSE, GAIN,",
    "at": [
@@ -7837,6 +7853,14 @@
    ]
   },
   {
+   "id": "18009961b3",
+   "text": "Fever Tinsmith",
+   "at": [
+    "racks/fever-tinsmith:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "1805974844",
    "text": "short trigger at CV is enough. FALL is how long the lamp takes.",
    "at": [
@@ -9230,6 +9254,14 @@
    ]
   },
   {
+   "id": "1c55fa9f07",
+   "text": "Fever Warehouse",
+   "at": [
+    "racks/fever-warehouse:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "1c5802e966",
    "text": "Light-Pen Sampler Lo-Fi",
    "at": [
@@ -9956,6 +9988,14 @@
    "at": [
     "studios/rhythm-polymetre:16 making(recap)"
    ]
+  },
+  {
+   "id": "1e164f17d5",
+   "text": "One voice, a square an octave under it, and a filter that bites.",
+   "at": [
+    "racks/fever-fathom:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "1e171f7138",
@@ -13796,6 +13836,14 @@
    ]
   },
   {
+   "id": "29ab85dfb5",
+   "text": "Fever Parley",
+   "at": [
+    "racks/fever-parley:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "29b1470eea",
    "text": "Give it its place",
    "at": [
@@ -14944,6 +14992,14 @@
    "at": [
     "libraries/matrix-control:314 @module about"
    ]
+  },
+  {
+   "id": "2ce19c8c64",
+   "text": "A bass folded over on itself, with a notch that walks in time.",
+   "at": [
+    "racks/fever-gristle:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "2ce4c14c89",
@@ -17441,6 +17497,14 @@
    ]
   },
   {
+   "id": "33488b9ac4",
+   "text": "Bars drawn one after another, through a shape and a slow phaser: an organ that is no organ.",
+   "at": [
+    "racks/fever-night-service:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "334bdec4c9",
    "text": "FIRST SPECIES",
    "at": [
@@ -18677,6 +18741,14 @@
    "at": [
     "instruments/gm-kit:42 map:label"
    ]
+  },
+  {
+   "id": "372a02ec37",
+   "text": "Fever Fathom",
+   "at": [
+    "racks/fever-fathom:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "372eb004dc",
@@ -20461,6 +20533,14 @@
     "racks/roundelay-tangle:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "3b81bf2d89",
+   "text": "Two swarms a semitone apart in a dark place. It gets closer.",
+   "at": [
+    "racks/fever-underpass:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "3b84406d73",
@@ -23805,6 +23885,14 @@
    ]
   },
   {
+   "id": "4539b03974",
+   "text": "Fever Gatehouse",
+   "at": [
+    "racks/fever-gatehouse:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "45434b8553",
    "text": "MATRIX CABINET: {song.micro[-1].cost} cycles",
    "at": [
@@ -26630,6 +26718,14 @@
    ]
   },
   {
+   "id": "4eca94240b",
+   "text": "Fever Slow Thaw",
+   "at": [
+    "racks/fever-slow-thaw:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "4ecef99889",
    "text": "fitted-lab-pair-panel-fret-about",
    "at": [
@@ -27600,6 +27696,14 @@
    "at": [
     "libraries/west:57 @module about"
    ]
+  },
+  {
+   "id": "51a83e36ed",
+   "text": "Fever",
+   "at": [
+    "racks/fever:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "51b774ac37",
@@ -28809,6 +28913,14 @@
    ]
   },
   {
+   "id": "557bde350e",
+   "text": "The broken one: too few bits, a mind of its own, and a supply that sags.",
+   "at": [
+    "racks/fever-brownout:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "557c23a8d6",
    "text": "One tune two ways",
    "at": [
@@ -28896,6 +29008,13 @@
    "text": "ACID LINE",
    "at": [
     "studios/acid-line:7 map:title"
+   ]
+  },
+  {
+   "id": "55c5d7774e",
+   "text": "FEVER",
+   "at": [
+    "libraries/classics:200 classic(title)"
    ]
   },
   {
@@ -30363,6 +30482,14 @@
     "len(song.sections)",
     "len(song.tracks)"
    ]
+  },
+  {
+   "id": "5a4da5e2a3",
+   "text": "Fever Icework",
+   "at": [
+    "racks/fever-icework:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "5a512fed6b",
@@ -34182,6 +34309,14 @@
    ]
   },
   {
+   "id": "65298490d8",
+   "text": "A pad that warms as it is held, through two filters, one for each ear.",
+   "at": [
+    "racks/fever-slow-thaw:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "6537bdebae",
    "text": "P PAR",
    "at": [
@@ -36800,7 +36935,7 @@
    "id": "6d50f30f8e",
    "text": "ORRERY",
    "at": [
-    "libraries/classics:179 classic(title)"
+    "libraries/classics:243 classic(title)"
    ]
   },
   {
@@ -41353,6 +41488,14 @@
    ]
   },
   {
+   "id": "7b2b68ef77",
+   "text": "Fever Long Road",
+   "at": [
+    "racks/fever-long-road:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "7b322e66f6",
    "text": "Make two video scenes with a circle on opposite sides",
    "at": [
@@ -41775,6 +41918,14 @@
    "at": [
     "studios/rhythm-three-two:18 keeping(recap)"
    ]
+  },
+  {
+   "id": "7c70172609",
+   "text": "A stab from a large room: everything a fifth and an octave apart, falling as it lands.",
+   "at": [
+    "racks/fever-warehouse:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "7c703a5672",
@@ -45780,6 +45931,14 @@
    "at": [
     "instruments/muted-trumpet:14 map:label"
    ]
+  },
+  {
+   "id": "8920878e3c",
+   "text": "One long chord, cut into a rhythm by sixteen steps of its own.",
+   "at": [
+    "racks/fever-gatehouse:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "89261c54af",
@@ -53088,6 +53247,17 @@
    ]
   },
   {
+   "id": "9e4985e961",
+   "text": "FEVER has no route from {q[0]} to {q[1]}",
+   "at": [
+    "libraries/classics:180 fail"
+   ],
+   "vars": [
+    "q[0]",
+    "q[1]"
+   ]
+  },
+  {
    "id": "9e53b40505",
    "text": "Slow stereo movement across the mix.",
    "at": [
@@ -56587,6 +56757,14 @@
    "at": [
     "instruments/electric-guitar:7 map:title"
    ]
+  },
+  {
+   "id": "a884681aa4",
+   "text": "An arpeggio over four octaves, each step with its own weight, and its echo between.",
+   "at": [
+    "racks/fever-long-road:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "a88a3e54d0",
@@ -60396,7 +60574,7 @@
    "id": "b496865c93",
    "text": "ORRERY has no route from {q[0]} to {q[1]}",
    "at": [
-    "libraries/classics:172 fail"
+    "libraries/classics:236 fail"
    ],
    "vars": [
     "q[0]",
@@ -61874,6 +62052,14 @@
    "max": 40
   },
   {
+   "id": "b8dda1c1f7",
+   "text": "Fever Underpass",
+   "at": [
+    "racks/fever-underpass:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "b8ea06c4b2",
    "text": "Three oscillators into a filter that sings, opened by each note.",
    "at": [
@@ -62437,6 +62623,14 @@
    "vars": [
     "song.micro[-1].cost"
    ]
+  },
+  {
+   "id": "ba6319a77b",
+   "text": "A dry key: bits of a sine with a click for a hammer.",
+   "at": [
+    "racks/fever-papercut:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "ba656168f9",
@@ -64443,6 +64637,14 @@
    "max": 40
   },
   {
+   "id": "c000ca877d",
+   "text": "Fever High Noon",
+   "at": [
+    "racks/fever-high-noon:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "c002485a20",
    "text": "Hide it",
    "at": [
@@ -65555,6 +65757,14 @@
    "at": [
     "presets/brass:126 map:about"
    ]
+  },
+  {
+   "id": "c36e65db41",
+   "text": "Fever Papercut",
+   "at": [
+    "racks/fever-papercut:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "c378a96ca4",
@@ -68638,6 +68848,14 @@
    ]
   },
   {
+   "id": "cbf06b5a11",
+   "text": "The second held to the first and dragged up by an envelope: a lead that tears.",
+   "at": [
+    "racks/fever-sawmill:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "cbf151972a",
    "text": "Telltale by Hand",
    "at": [
@@ -70251,6 +70469,14 @@
    ]
   },
   {
+   "id": "d0b6aaf493",
+   "text": "Small struck metal, rung, never twice from the same place.",
+   "at": [
+    "racks/fever-tinsmith:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "d0b94c2c6f",
    "text": "Your own hand",
    "at": [
@@ -70461,6 +70687,14 @@
    "at": [
     "studios/melody-contour:14 shaping(goal)"
    ]
+  },
+  {
+   "id": "d1765a6583",
+   "text": "Fever Sawmill",
+   "at": [
+    "racks/fever-sawmill:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "d17add03e8",
@@ -72513,6 +72747,14 @@
    "at": [
     "studios/chance-bells:16 reaching(recap)"
    ]
+  },
+  {
+   "id": "d7eac68ef9",
+   "text": "Fever Night Service",
+   "at": [
+    "racks/fever-night-service:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "d7f227e63e",
@@ -77573,6 +77815,14 @@
    "max": 40
   },
   {
+   "id": "e71f84d81f",
+   "text": "A lead for the last eight bars. Hold it and it catches fire.",
+   "at": [
+    "racks/fever-high-noon:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "e7281f37d0",
    "text": "Without contra",
    "at": [
@@ -77744,6 +77994,14 @@
    "at": [
     "studios/horns:33 because(why)"
    ]
+  },
+  {
+   "id": "e78587c72d",
+   "text": "Fever Brownout",
+   "at": [
+    "racks/fever-brownout:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "e787fc366f",
@@ -83453,6 +83711,14 @@
    ]
   },
   {
+   "id": "f7f9a6c476",
+   "text": "Struck glass: primes of a drawn wave, rung against a bell.",
+   "at": [
+    "racks/fever-icework:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "f7fa739bb7",
    "text": "A double reed fed from a pressurized bag so the air never pauses. The bright open cone cuts straight across a room. Move Reed and Throat to shift its nasal ring.",
    "at": [
@@ -84742,6 +85008,14 @@
    "at": [
     "studios/chance-row:11 counting(ask)"
    ]
+  },
+  {
+   "id": "fbb7b514d2",
+   "text": "A swarm of saws over its own octave, opening as you play harder.",
+   "at": [
+    "racks/fever:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "fbb88cece4",

@@ -332,6 +332,8 @@ const fronts = {
     late: 'Late', stride: 'Stride', pace: 'Pace', company: 'Company' }],
   turnstile: ['Keys', { cutoff: 'Cutoff', emphasis: 'Peak', contour: 'Contour', drive: 'Drive',
     unwell: 'Unwell', mix4: 'Fourth', glide: 'Glide', wheel: 'Wheel' }],
+  fever: ['Digital', { heat: 'Heat', cutoff1: 'Cutoff', peak1: 'Peak', width1: 'Spread',
+    wave1: 'Wave', drive: 'Drive', decay2: 'Decay', delay: 'Delay' }],
   vespers: ['Strings', { tone: 'Tone', strings8: 'Strings', men: 'Men', women: 'Women',
     through: 'Shutters', ensemble: 'Ensemble', chant: 'Chant', attack: 'Attack' }],
   bellwether: ['Bell', { cross: 'Cross', timbre: 'Fold', west: 'Free', index: 'Locked',

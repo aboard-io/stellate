@@ -2736,6 +2736,118 @@
    "icon": "T_OSC"
   },
   {
+   "id": "fever-brownout",
+   "name": "FEVER BROWNOUT",
+   "path": "spl/racks/fever-brownout.spl",
+   "about": "The broken one: too few bits, a mind of its own, and a supply that sags.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "fever-fathom",
+   "name": "FEVER FATHOM",
+   "path": "spl/racks/fever-fathom.spl",
+   "about": "One voice, a square an octave under it, and a filter that bites.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "fever-gatehouse",
+   "name": "FEVER GATEHOUSE",
+   "path": "spl/racks/fever-gatehouse.spl",
+   "about": "One long chord, cut into a rhythm by sixteen steps of its own.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "fever-gristle",
+   "name": "FEVER GRISTLE",
+   "path": "spl/racks/fever-gristle.spl",
+   "about": "A bass folded over on itself, with a notch that walks in time.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "fever-high-noon",
+   "name": "FEVER HIGH NOON",
+   "path": "spl/racks/fever-high-noon.spl",
+   "about": "A lead for the last eight bars. Hold it and it catches fire.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "fever-icework",
+   "name": "FEVER ICEWORK",
+   "path": "spl/racks/fever-icework.spl",
+   "about": "Struck glass: primes of a drawn wave, rung against a bell.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "fever-long-road",
+   "name": "FEVER LONG ROAD",
+   "path": "spl/racks/fever-long-road.spl",
+   "about": "An arpeggio over four octaves, each step with its own weight, and its echo between.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "fever-night-service",
+   "name": "FEVER NIGHT SERVICE",
+   "path": "spl/racks/fever-night-service.spl",
+   "about": "Bars drawn one after another, through a shape and a slow phaser: an organ that is no organ.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "fever-papercut",
+   "name": "FEVER PAPERCUT",
+   "path": "spl/racks/fever-papercut.spl",
+   "about": "A dry key: bits of a sine with a click for a hammer.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "fever-parley",
+   "name": "FEVER PARLEY",
+   "path": "spl/racks/fever-parley.spl",
+   "about": "A drawn wave that talks: vowels, moved in time with the song.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "fever-sawmill",
+   "name": "FEVER SAWMILL",
+   "path": "spl/racks/fever-sawmill.spl",
+   "about": "The second held to the first and dragged up by an envelope: a lead that tears.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "fever-slow-thaw",
+   "name": "FEVER SLOW THAW",
+   "path": "spl/racks/fever-slow-thaw.spl",
+   "about": "A pad that warms as it is held, through two filters, one for each ear.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "fever-tinsmith",
+   "name": "FEVER TINSMITH",
+   "path": "spl/racks/fever-tinsmith.spl",
+   "about": "Small struck metal, rung, never twice from the same place.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "fever-underpass",
+   "name": "FEVER UNDERPASS",
+   "path": "spl/racks/fever-underpass.spl",
+   "about": "Two swarms a semitone apart in a dark place. It gets closer.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "fever-warehouse",
+   "name": "FEVER WAREHOUSE",
+   "path": "spl/racks/fever-warehouse.spl",
+   "about": "A stab from a large room: everything a fifth and an octave apart, falling as it lands.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "fever",
+   "name": "FEVER",
+   "path": "spl/racks/fever.spl",
+   "about": "A swarm of saws over its own octave, opening as you play harder.",
+   "icon": "T_OSC"
+  },
+  {
    "id": "field-case-bells",
    "name": "FIELD CASE BELLS",
    "path": "spl/racks/field-case-bells.spl",

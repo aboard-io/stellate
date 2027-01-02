@@ -1,0 +1,12 @@
+# FEVER FATHOM
+# Run from an empty machine: node tools/spl.js ui/spl/racks/fever-fathom.spl
+# @icon T_OSC
+# @title Fever Fathom
+# @about One voice, a square an octave under it, and a filter that bites.
+use "classics"
+
+track.select track=1
+fever(rack("FEVER FATHOM"), {play: 2, glide: 0.25, kind1: 0, wave1: 0, vol1: 0.7, kind2: 0, wave2: 1, width2: 0.32, semi2: 0, fine2: 0.07, vol2: 0.4, sub: 0.75, cutoff1: 170, peak1: 0.42, opens1: 0.7, keys1: 0.5, drive: 0.5, shape: 0, attack1: 0.001, decay1: 0.5, sustain1: 0.8, release1: 0.06, attack2: 0.001, decay2: 0.24, sustain2: 0.08, release2: 0.08, heat: 0.15, hot_short: 0.5, hot_open: 0.5, apart: 0, touch: 0.5}, [], [["touch", "cutoff1", 0.25], ["lfo2", "width", 0.15]], [])
+patch.value key="gain" value=-2.50
+pattern.length value=32
+note.add notes=acid(33, "0! . 0 12 . 0 . 10 0! . 15 . 12/ 10 . 7 0! . 0 12 . 0 . 3 5! . 5 17 . 15/ 12 10")
