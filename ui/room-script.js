@@ -223,7 +223,7 @@ function consoleBox(g) {
     busy = true; setVal(''); clearDiag(); wrong = ''; live.textContent = '';
     let back = '';
     try {
-      A.U.track = g.U.t; A.U.arrange.at = g.U.k;
+      C.front({ track: g.U.t, section: g.U.k });
       const r = await repl.run(v, push); back = r?.prefill || '';
       if (r?.clear) { lines.length = 0; log.replaceChildren(); live.textContent = msg('script-console-cleared'); }
     } catch (e) { push('err', e.message); back = v; }

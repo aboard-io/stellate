@@ -242,50 +242,53 @@ async function clipWords(w) {
   return 'Clip ' + a + ': ' + v + (to ? ' ' + to : '') + '.';
 }
 
-/** (runs: the commands it may be another name of, when there is not one: id) @type {(ReplSpec & { about?: ReplAbout | string, read: ReplRead })[]} */
+const DOCS = 'docs'; // (what docs alone asks help for)
+/** (dials: what its answer is about; runs: the commands it may be another name of, when there is not one: id) @type {(ReplSpec & { dials?: string, read: ReplRead })[]} */
 const ALIASES = [
-  { cmd: '=', cat: 'COMPOSE', syntax: '= <notes | [chord] | ~ | |>', example: '= c4 e g c5 | b4 g f d', id: 'word.write', read: ({ rest }) => ({ args: { text: rest } }) },
-  { cmd: 'explain', cat: 'COMPOSE', syntax: 'explain <line-or-id>', example: 'explain acid', runs: ['song.lineExplain'], read: explain },
-  { cmd: 'chord', cat: 'COMPOSE', syntax: 'chord <C Am | F G@3 | vi | %>', example: 'chord C Am F G', id: 'prog.write', about: 'harmony', read: ({ rest }) => rest ? { args: { text: rest }, said: () => chordsNow(rest) } : { ls: 'chords' } },
-  { cmd: 'kind', cat: 'SOUND', syntax: 'kind [model|cube|sample|audio|studio|voice]', example: 'kind cube', runs: ['sound.put'], about: 'track', read: kind },
-  { cmd: 'preset', cat: 'SOUND', syntax: 'preset <name>', example: 'preset SPEECH NARRATOR', id: 'preset.load', about: 'track', read: preset },
-  { cmd: 'bpm', cat: 'SESSION', syntax: 'bpm <1..1000>', example: 'bpm 122', id: 'song.bpm', about: 'tempo', read: ({ args }) => { const n = Number(args[0]), value = Number.isFinite(n) ? M().bpmIn(n) : NaN; return Number.isFinite(value) ? { args: { value }, said: () => 'Tempo set to ' + value + ' BPM.' } : { no: usage('bpm') }; } },
-  { cmd: 'tempo', cat: 'SESSION', syntax: 'tempo <bar> <bpm> [line|hold|late|early] | tempo swell <-50..50> | tempo off', example: 'tempo 5 90', runs: ['tempo.point', 'tempo.clear', 'song.swell'], about: 'tempo', read: tempo },
-  { cmd: 'swing', cat: 'SESSION', syntax: 'swing <50..75>', example: 'swing 58', id: 'song.swing', about: 'tempo', read: ({ args }) => { const value = round(args[0], 50, 75); return Number.isFinite(value) ? { args: { value }, said: () => 'Swing set to ' + value + '%.' } : { no: usage('swing') }; } },
-  { cmd: 'master', cat: 'MIX', syntax: 'master <0..100>', example: 'master 85', id: 'song.master', about: 'master', read: ({ args }) => { const value = round(args[0], 0, 100); return Number.isFinite(value) ? { args: { value }, said: () => 'Main output set to ' + value + '%.' } : { no: 'Usage: main <0..100>' }; } },
-  { cmd: 'bars', cat: 'SESSION', syntax: 'bars <1..32>', example: 'bars 8', id: 'section.bars', about: 'tempo', read: ({ args, k }) => { const bars = round(args[0], 1, 32); return Number.isFinite(bars) ? { args: { k, bars }, said: () => 'Section ' + (k + 1) + ' length set to ' + bars + ' bars.' } : { no: usage('bars') }; } },
-  { cmd: 'meter', cat: 'SESSION', syntax: 'meter [num/den]', example: 'meter 7/8', id: 'song.meter', about: 'tempo', read: meter },
-  { cmd: 'genres', cat: 'COMPOSE', syntax: 'genres [query]', example: 'genres maqam', id: 'word.genre', read: ({ rest }) => ({ args: { text: 'list ' + rest } }) },
-  { cmd: 'intel', cat: 'MIX', syntax: 'intel', example: 'intel', id: 'intel.show', read: () => ({ args: {}, said: heard => [...heard, 'Tip: type "labs", "genres", "tuning list", or "help docs".'], links: [['LABS', 'labs'], ['IRS', 'labs ir'], ['GENRES', 'genres']] }) },
-  { cmd: 'lab', cat: 'MIX', syntax: 'lab <LAB|voice|canvas> [ir=<slug>] [mix=<0..100>] [main]', example: 'lab verblab ir=jazz-club mix=35', id: 'lab.put', runs: ['lab.put', 'track.select', 'go.sound', 'go.to'], read: lab },
-  { cmd: 'docs', cat: 'SESSION', syntax: 'docs [topic]', example: 'docs labs', id: 'word.help', read: ({ rest }) => ({ args: { text: rest || 'docs' } }) },
-  { cmd: 'mono', cat: 'SOUND', syntax: 'mono', example: 'mono', id: 'track.mode', about: 'track', read: voices('mono') },
-  { cmd: 'poly', cat: 'SOUND', syntax: 'poly', example: 'poly', id: 'track.mode', about: 'track', read: voices('poly') },
-  { cmd: 'section', cat: 'SESSION', syntax: 'section [add [bars]|copy|repeat|remove|move <n>]', example: 'section copy', runs: ['section.add', 'section.copy', 'section.ghost', 'section.remove', 'section.move'], about: 'tempo', read: section },
-  { cmd: 'tuning', cat: 'SESSION', syntax: 'tuning <19 equal | 9/8 5/4 3/2 | fifths 696.6 x12 | a name | A=415 | list>', example: 'tuning 19 equal', id: 'tuning.write', about: 'harmony', read: tuning },
-  { cmd: 'play', cat: 'SESSION', syntax: 'play', example: 'play', id: 'transport.play', about: 'tempo', read: () => ({ args: { on: true }, said: () => 'Playing.' }) },
-  { cmd: 'stop', cat: 'SESSION', syntax: 'stop', example: 'stop', id: 'transport.stop', about: 'tempo', read: () => ({ args: {}, said: () => 'Stopped.' }) },
-  { cmd: 'clips', cat: 'SESSION', syntax: 'clips [open <track> | list]', example: 'clips list', runs: ['track.select', 'go.to'], read: ({ args }) => clips(args) },
-  { cmd: 'clip', cat: 'SESSION', syntax: 'clip <n> gain <dB> | pitch <semitones> | rev | mute | mode <beats|tones|texture|full|repitch> | move <bar> | split <bar> | loops <n> | tempo <bpm|find> | straighten | delete', example: 'clip 1 pitch -5', runs: ['clip.set', 'clip.reverse', 'clip.mute', 'clip.remove', 'clip.move', 'clip.split', 'clip.fit', 'clip.straighten'], read: ({ args }) => clips(args) },
-  { cmd: 'export', cat: 'SESSION', syntax: 'export [mix] [stems] [midi | midi written] [all] [16|24|32f] [44.1|48|96] [section <n> | loop | bars <a>-<b>] [tail <seconds>] | export stop', example: 'export stems midi 24 48', runs: ['song.export', 'song.exportStop'], read: exported },
-  { cmd: 'undo', cat: 'SESSION', syntax: 'undo', example: 'undo', id: 'edit.undo', read: ({ host }) => { const l = step('history', host); return l ? { args: {}, said: () => 'Undid: ' + l } : { does: async push => push('out', 'Nothing to undo.') }; } },
-  { cmd: 'redo', cat: 'SESSION', syntax: 'redo', example: 'redo', id: 'edit.redo', read: ({ host }) => { const l = step('future', host); return l ? { args: {}, said: () => 'Redid: ' + l } : { does: async push => push('out', 'Nothing to redo.') }; } },
-  { cmd: 'track', cat: 'MIX', syntax: 'track <n|name> | track add <poly|mono|drums> [name] | track rename <name> | track remove', example: 'track bass', runs: ['track.select', 'track.add', 'track.rename', 'track.remove'], about: 'track', read: track },
-  { cmd: 'mute', cat: 'MIX', syntax: 'mute [track]', example: 'mute 1', id: 'track.mute', read: turned('mute') },
-  { cmd: 'solo', cat: 'MIX', syntax: 'solo [track]', example: 'solo lead', id: 'track.solo', read: turned('solo') },
-  { cmd: 'vol', cat: 'MIX', syntax: 'vol [track] <0..100>', example: 'vol 80', id: 'track.level', read: amount('vol', 0, 100) },
-  { cmd: 'pan', cat: 'MIX', syntax: 'pan [track] <-50..50>', example: 'pan -15', id: 'track.pan', read: amount('pan', -50, 50) },
-  { cmd: 'view', cat: 'VIEW', syntax: 'view <room>', example: 'view sound', runs: ['go.to', 'go.chords', 'go.notes', 'go.sound', 'go.mix'], read: view },
-].map(c => ({ runs: c.id ? [c.id] : [], ...c, takesArgs: /[<[]/.test(c.syntax), get desc() { return msg('repl-cmd-' + (c.cmd === '=' ? 'notes' : c.cmd)); } }));
+  { cmd: '=', cat: 'COMPOSE', syntax: '= <notes | [chord] | ~ | |>', get desc() { return msg('repl-cmd-notes'); }, example: '= c4 e g c5 | b4 g f d', id: 'word.write', read: ({ rest }) => ({ args: { text: rest } }) },
+  { cmd: 'explain', cat: 'COMPOSE', syntax: 'explain <line-or-id>', get desc() { return msg('repl-cmd-explain'); }, example: 'explain acid', runs: ['song.lineExplain'], read: explain },
+  { cmd: 'chord', cat: 'COMPOSE', syntax: 'chord <C Am | F G@3 | vi | %>', get desc() { return msg('repl-cmd-chord'); }, example: 'chord C Am F G', id: 'prog.write', dials: 'harmony', read: ({ rest }) => rest ? { args: { text: rest }, said: () => chordsNow(rest) } : { ls: 'chords' } },
+  { cmd: 'kind', cat: 'SOUND', syntax: 'kind [model|cube|sample|audio|studio|voice]', get desc() { return msg('repl-cmd-kind'); }, example: 'kind cube', runs: ['sound.put'], dials: 'track', read: kind },
+  { cmd: 'preset', cat: 'SOUND', syntax: 'preset <name>', get desc() { return msg('repl-cmd-preset'); }, example: 'preset SPEECH NARRATOR', id: 'preset.load', dials: 'track', read: preset },
+  { cmd: 'bpm', cat: 'SESSION', syntax: 'bpm <1..1000>', get desc() { return msg('repl-cmd-bpm'); }, example: 'bpm 122', id: 'song.bpm', dials: 'tempo', read: ({ args }) => { const n = Number(args[0]), value = Number.isFinite(n) ? M().bpmIn(n) : NaN; return Number.isFinite(value) ? { args: { value }, said: () => 'Tempo set to ' + value + ' BPM.' } : { no: usage('bpm') }; } },
+  { cmd: 'tempo', cat: 'SESSION', syntax: 'tempo <bar> <bpm> [line|hold|late|early] | tempo swell <-50..50> | tempo off', get desc() { return msg('repl-cmd-tempo'); }, example: 'tempo 5 90', runs: ['tempo.point', 'tempo.clear', 'song.swell'], dials: 'tempo', read: tempo },
+  { cmd: 'swing', cat: 'SESSION', syntax: 'swing <50..75>', get desc() { return msg('repl-cmd-swing'); }, example: 'swing 58', id: 'song.swing', dials: 'tempo', read: ({ args }) => { const value = round(args[0], 50, 75); return Number.isFinite(value) ? { args: { value }, said: () => 'Swing set to ' + value + '%.' } : { no: usage('swing') }; } },
+  { cmd: 'master', cat: 'MIX', syntax: 'master <0..100>', get desc() { return msg('repl-cmd-master'); }, example: 'master 85', id: 'song.master', dials: 'master', read: ({ args }) => { const value = round(args[0], 0, 100); return Number.isFinite(value) ? { args: { value }, said: () => 'Main output set to ' + value + '%.' } : { no: 'Usage: main <0..100>' }; } },
+  { cmd: 'bars', cat: 'SESSION', syntax: 'bars <1..32>', get desc() { return msg('repl-cmd-bars'); }, example: 'bars 8', id: 'section.bars', dials: 'tempo', read: ({ args, k }) => { const bars = round(args[0], 1, 32); return Number.isFinite(bars) ? { args: { k, bars }, said: () => 'Section ' + (k + 1) + ' length set to ' + bars + ' bars.' } : { no: usage('bars') }; } },
+  { cmd: 'meter', cat: 'SESSION', syntax: 'meter [num/den]', get desc() { return msg('repl-cmd-meter'); }, example: 'meter 7/8', id: 'song.meter', dials: 'tempo', read: meter },
+  { cmd: 'genres', cat: 'COMPOSE', syntax: 'genres [query]', get desc() { return msg('repl-cmd-genres'); }, example: 'genres maqam', id: 'word.genre', read: ({ rest }) => ({ args: { text: ['list', rest].join(' ') } }) },
+  { cmd: 'intel', cat: 'MIX', syntax: 'intel', get desc() { return msg('repl-cmd-intel'); }, example: 'intel', id: 'intel.show', read: () => ({ args: {}, said: heard => [...heard, 'Tip: type "labs", "genres", "tuning list", or "help docs".'], links: [['LABS', 'labs'], ['IRS', 'labs ir'], ['GENRES', 'genres']] }) },
+  { cmd: 'lab', cat: 'MIX', syntax: 'lab <LAB|voice|canvas> [ir=<slug>] [mix=<0..100>] [main]', get desc() { return msg('repl-cmd-lab'); }, example: 'lab verblab ir=jazz-club mix=35', id: 'lab.put', runs: ['lab.put', 'track.select', 'go.sound', 'go.to'], read: lab },
+  { cmd: 'docs', cat: 'SESSION', syntax: 'docs [topic]', get desc() { return msg('repl-cmd-docs'); }, example: 'docs labs', id: 'word.help', read: ({ rest }) => ({ args: { text: rest || DOCS } }) },
+  { cmd: 'mono', cat: 'SOUND', syntax: 'mono', get desc() { return msg('repl-cmd-mono'); }, example: 'mono', id: 'track.mode', dials: 'track', read: voices('mono') },
+  { cmd: 'poly', cat: 'SOUND', syntax: 'poly', get desc() { return msg('repl-cmd-poly'); }, example: 'poly', id: 'track.mode', dials: 'track', read: voices('poly') },
+  { cmd: 'section', cat: 'SESSION', syntax: 'section [add [bars]|copy|repeat|remove|move <n>]', get desc() { return msg('repl-cmd-section'); }, example: 'section copy', runs: ['section.add', 'section.copy', 'section.ghost', 'section.remove', 'section.move'], dials: 'tempo', read: section },
+  { cmd: 'tuning', cat: 'SESSION', syntax: 'tuning <19 equal | 9/8 5/4 3/2 | fifths 696.6 x12 | a name | A=415 | list>', get desc() { return msg('repl-cmd-tuning'); }, example: 'tuning 19 equal', id: 'tuning.write', dials: 'harmony', read: tuning },
+  { cmd: 'play', cat: 'SESSION', syntax: 'play', get desc() { return msg('repl-cmd-play'); }, example: 'play', id: 'transport.play', dials: 'tempo', read: () => ({ args: { on: true }, said: () => 'Playing.' }) },
+  { cmd: 'stop', cat: 'SESSION', syntax: 'stop', get desc() { return msg('repl-cmd-stop'); }, example: 'stop', id: 'transport.stop', dials: 'tempo', read: () => ({ args: {}, said: () => 'Stopped.' }) },
+  { cmd: 'clips', cat: 'SESSION', syntax: 'clips [open <track> | list]', get desc() { return msg('repl-cmd-clips'); }, example: 'clips list', runs: ['track.select', 'go.to'], read: ({ args }) => clips(args) },
+  { cmd: 'clip', cat: 'SESSION', syntax: 'clip <n> gain <dB> | pitch <semitones> | rev | mute | mode <beats|tones|texture|full|repitch> | move <bar> | split <bar> | loops <n> | tempo <bpm|find> | straighten | delete', get desc() { return msg('repl-cmd-clip'); }, example: 'clip 1 pitch -5', runs: ['clip.set', 'clip.reverse', 'clip.mute', 'clip.remove', 'clip.move', 'clip.split', 'clip.fit', 'clip.straighten'], read: ({ args }) => clips(args) },
+  { cmd: 'export', cat: 'SESSION', syntax: 'export [mix] [stems] [midi | midi written] [all] [16|24|32f] [44.1|48|96] [section <n> | loop | bars <a>-<b>] [tail <seconds>] | export stop', get desc() { return msg('repl-cmd-export'); }, example: 'export stems midi 24 48', runs: ['song.export', 'song.exportStop'], read: exported },
+  { cmd: 'undo', cat: 'SESSION', syntax: 'undo', get desc() { return msg('repl-cmd-undo'); }, example: 'undo', id: 'edit.undo', read: ({ host }) => { const l = step('history', host); return l ? { args: {}, said: () => 'Undid: ' + l } : { does: async push => push('out', 'Nothing to undo.') }; } },
+  { cmd: 'redo', cat: 'SESSION', syntax: 'redo', get desc() { return msg('repl-cmd-redo'); }, example: 'redo', id: 'edit.redo', read: ({ host }) => { const l = step('future', host); return l ? { args: {}, said: () => 'Redid: ' + l } : { does: async push => push('out', 'Nothing to redo.') }; } },
+  { cmd: 'track', cat: 'MIX', syntax: 'track <n|name> | track add <poly|mono|drums> [name] | track rename <name> | track remove', get desc() { return msg('repl-cmd-track'); }, example: 'track bass', runs: ['track.select', 'track.add', 'track.rename', 'track.remove'], dials: 'track', read: track },
+  { cmd: 'mute', cat: 'MIX', syntax: 'mute [track]', get desc() { return msg('repl-cmd-mute'); }, example: 'mute 1', id: 'track.mute', read: turned('mute') },
+  { cmd: 'solo', cat: 'MIX', syntax: 'solo [track]', get desc() { return msg('repl-cmd-solo'); }, example: 'solo lead', id: 'track.solo', read: turned('solo') },
+  { cmd: 'vol', cat: 'MIX', syntax: 'vol [track] <0..100>', get desc() { return msg('repl-cmd-vol'); }, example: 'vol 80', id: 'track.level', read: amount('vol', 0, 100) },
+  { cmd: 'pan', cat: 'MIX', syntax: 'pan [track] <-50..50>', get desc() { return msg('repl-cmd-pan'); }, example: 'pan -15', id: 'track.pan', read: amount('pan', -50, 50) },
+  { cmd: 'view', cat: 'VIEW', syntax: 'view <room>', get desc() { return msg('repl-cmd-view'); }, example: 'view sound', runs: ['go.to', 'go.chords', 'go.notes', 'go.sound', 'go.mix'], read: view },
+];
+for (const c of ALIASES) Object.assign(c, { takesArgs: /[<[]/.test(c.syntax), runs: c.runs || (c.id ? [c.id] : []) });
 /** what begins a statement of SPL: these are the language's (ui/os/core/spl.js), and no command */
 const LANGUAGE = [
-  { cmd: 'let', cat: 'SPL', syntax: 'let <name> = <expr>', example: 'let root = 60' },
-  { cmd: 'repeat', cat: 'SPL', syntax: 'repeat <n> ... end', example: 'repeat 4 say "tick" end' },
-  { cmd: 'for', cat: 'SPL', syntax: 'for <x> in <list> ... end', example: 'for n in [60,64,67] say n end' },
-  { cmd: 'def', cat: 'SPL', syntax: 'def <name>(args) ... end', example: 'def dbl(x) return x * 2 end' },
-  { cmd: 'test', cat: 'SPL', syntax: 'test ["<name>" ... end | <name>]', example: 'test "a fifth" expect 60 + 7 is 67 end' },
-  { cmd: 'say', cat: 'SPL', syntax: 'say <expr>', example: 'say map([1,2,3], str)' },
-].map(c => ({ ...c, takesArgs: true, get desc() { return msg('repl-cmd-' + c.cmd); } }));
+  { cmd: 'let', cat: 'SPL', syntax: 'let <name> = <expr>', get desc() { return msg('repl-cmd-let'); }, example: 'let root = 60' },
+  { cmd: 'repeat', cat: 'SPL', syntax: 'repeat <n> ... end', get desc() { return msg('repl-cmd-repeat'); }, example: 'repeat 4 say "tick" end' },
+  { cmd: 'for', cat: 'SPL', syntax: 'for <x> in <list> ... end', get desc() { return msg('repl-cmd-for'); }, example: 'for n in [60,64,67] say n end' },
+  { cmd: 'def', cat: 'SPL', syntax: 'def <name>(args) ... end', get desc() { return msg('repl-cmd-def'); }, example: 'def dbl(x) return x * 2 end' },
+  { cmd: 'test', cat: 'SPL', syntax: 'test ["<name>" ... end | <name>]', get desc() { return msg('repl-cmd-test'); }, example: 'test "a fifth" expect 60 + 7 is 67 end' },
+  { cmd: 'say', cat: 'SPL', syntax: 'say <expr>', get desc() { return msg('repl-cmd-say'); }, example: 'say map([1,2,3], str)' },
+];
+for (const c of LANGUAGE) Object.assign(c, { takesArgs: true });
 /** one word written another way @type {Record<string, string>} */
 const ALSO = { '?': 'help', main: 'master', clearpat: 'del', line: 'lines' };
 const graphSpecs = () => root.S88App?.replSpecs?.graph() || [];
@@ -358,7 +361,7 @@ function create(host = {}) {
     const d = desk(); if (!d) { push('err', 'No song is open.'); return { prefill: null, adjust: null }; }
     const t = d.trackIdx(), args = rest.split(/\s+/).filter(Boolean);
     const x = spec.read({ args, rest, line, t, k: d.secIdx(), tr: song().tracks[t], find: d.findTrack, host });
-    const about = () => x.about || (typeof spec.about === 'string' ? { kind: spec.about, ...(spec.about === 'track' ? { track: desk()?.trackIdx() ?? 0 } : {}) } : null);
+    const about = () => x.about || (spec.dials ? { kind: spec.dials, ...(spec.dials === 'track' ? { track: desk()?.trackIdx() ?? 0 } : {}) } : null);
     if (x.no) { push('err', x.no); if (x.links) setLinks(x.links, push); return { prefill: x.prefill || null, adjust: about() }; }
     if (x.ls) return ls(x.ls, push);
     if (x.does) { const was = front(d), back = await x.does(push, list => setLinks(list, push)); follow(was); return { prefill: typeof back === 'string' ? back : null, adjust: about() }; }

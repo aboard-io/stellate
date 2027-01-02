@@ -70,7 +70,7 @@ Nearly all of these run `song.load` since 1 January 2027, most of them through `
 | House tune: Open in Notes | [`room-house.js:207`](../ui/room-house.js#L207) | map | `song.load` |
 | Keep as my song, from a studio, a lab or a lesson | [`room-host.js:61`](../ui/room-host.js#L61) | map | `song.load` |
 | Open a song composed in a studio | [`room-host.js:85`](../ui/room-host.js#L85) | map | `song.load` |
-| Console: `genre NAME`, `genre hear` | [`room-script.js:151`](../ui/room-script.js#L151) | map | `song.load` |
+| Console: `genre NAME`, `genre hear` | [`repl-looks.js:380`](../ui/os/app/repl-looks.js#L380) | map | `word.genre`, which runs `song.load` |
 | Make an example in the manual the song | [`doc-cells-plane.js:95`](../ui/doc-cells-plane.js#L95) | map | `song.load` |
 | Open the song that came with a comment | [`surface-feedback.js:57`](../ui/surface-feedback.js#L57) | map | `song.load` |
 | Genre Studio: begin a genre's song | [`genre-studio-map.js:197`](../ui/genre-studio-map.js#L197) | map | `song.load` |
@@ -119,19 +119,19 @@ The page makes a list of changes. `A.editBy` looks for a command that does just 
 
 ## 3. The console's words
 
-The console sends lists too. Words that set one value do run their command, and are in section 12.
+The console only reads a line: a word is a command of its own (`word.up`) or another name of one. Words that set one value are in section 12.
 
 | What is done | Where | State | Command, or why not |
 | --- | --- | --- | --- |
-| `write`, `append`, `up`, `inv`, `euclid`, `abc`, `del` and others that rewrite notes | [`repl-engine.js:635`](../ui/repl-engine.js#L635), [`room-script.js:144`](../ui/room-script.js#L144) | todo | goes round `notes.put`, `notes.set`, `notes.erase`, `notes.transpose`, `notes.abc`, `drum.euclid`. All of the console's lists leave through the second place |
-| `slide`, `accent`, `vel`, `mangle` and others over some bars | [`repl-engine.js:1039`](../ui/repl-engine.js#L1039) | todo | goes round `notes.set`, `notes.shape`, `lane.set`, `mangle.add` |
-| `track add`, `track remove`, `section copy`, `section move` and others | [`repl-engine.js:1519`](../ui/repl-engine.js#L1519) | todo | goes round `track.add`, `track.remove`, `section.copy`, `section.move` |
-| `lab EFFECT` | [`repl-engine.js:1559`](../ui/repl-engine.js#L1559) | todo | goes round `lab.put` |
-| `meter` | [`repl-engine.js:2298`](../ui/repl-engine.js#L2298) | todo | goes round `song.meter` |
-| `tempo off`, `tempo` at a bar | [`repl-engine.js:2229`](../ui/repl-engine.js#L2229) | todo | goes round `tempo.clear`, `tempo.point` |
-| `tuning` | [`repl-engine.js:2406`](../ui/repl-engine.js#L2406) | todo | goes round `tuning.set` |
-| `chord C Am F G` | [`repl-engine.js:2592`](../ui/repl-engine.js#L2592) | todo | goes round `prog.write` |
-| `preset NAME` | [`room-script.js:146`](../ui/room-script.js#L146) | todo | goes round `preset.load` |
+| `write`, `append`, `up`, `inv`, `euclid`, `abc`, `del` and others that rewrite notes | [`repl-engine.js:347`](../ui/repl-engine.js#L347) | map | `word.write`, `word.append`, `word.up`, `word.inv`, `word.euclid`, `word.abc`, `word.del`: one command for each word |
+| `slide`, `accent`, `vel`, `mangle` and others over some bars | [`repl-engine.js:347`](../ui/repl-engine.js#L347) | map | `word.slide`, `word.accent`, `word.vel`, `word.mangle` and the rest of the family |
+| `track add`, `track remove`, `section copy`, `section move` and others | [`repl-engine.js:274`](../ui/repl-engine.js#L274) | map | `track.add`, `track.remove`, `track.rename`, `section.add`, `section.copy`, `section.ghost`, `section.remove`, `section.move` |
+| `lab EFFECT` | [`repl-engine.js:261`](../ui/repl-engine.js#L261) | map | `lab.put` |
+| `meter` | [`repl-engine.js:258`](../ui/repl-engine.js#L258) | map | `song.meter` |
+| `tempo off`, `tempo` at a bar | [`repl-engine.js:254`](../ui/repl-engine.js#L254) | map | `tempo.clear`, `tempo.point`, `song.swell` |
+| `tuning` | [`repl-engine.js:266`](../ui/repl-engine.js#L266) | map | `tuning.write` |
+| `chord C Am F G` | [`repl-engine.js:250`](../ui/repl-engine.js#L250) | map | `prog.write` |
+| `preset NAME` | [`repl-engine.js:252`](../ui/repl-engine.js#L252) | map | `preset.load` |
 
 ## 4. Keys and notes played by hand
 
@@ -309,8 +309,8 @@ Nothing to add. The check's count can go down if the code moves into the command
 | Cut, copy and paste several clips | [`daw-hands.js:176`](../ui/daw-hands.js#L176) | map | `cell.copyAll`, `cell.pasteAll`, `clip.copy`, `clip.add`. With recordings in it, the page puts the steps together: one command would be better |
 | Record sound with a count | [`daw-tracks.js:413`](../ui/daw-tracks.js#L413) | map | `audio.record` |
 | Load an effect grid, or a file of one | [`daw-effects.js:416`](../ui/daw-effects.js#L416) | map | `grid.load` |
-| Console: `bpm`, `swing`, `main`, `bars` | [`repl-engine.js:2222`](../ui/repl-engine.js#L2222) | map | `song.bpm`, `song.swing`, `song.master`, `section.bars`, found by `A.editBy` |
-| Console: `mute`, `solo`, `vol`, `pan` | [`repl-engine.js:2439`](../ui/repl-engine.js#L2439) | map | `track.mute`, `track.solo`, `track.level`, `track.pan`, found in the same way |
+| Console: `bpm`, `swing`, `main`, `bars` | [`repl-engine.js:253`](../ui/repl-engine.js#L253) | map | `song.bpm`, `song.swing`, `song.master`, `section.bars` |
+| Console: `mute`, `solo`, `vol`, `pan` | [`repl-engine.js:275`](../ui/repl-engine.js#L275) | map | `track.mute`, `track.solo`, `track.level`, `track.pan` |
 | A list of changes from anything drawn on the DAW page | [`daw.js:96`](../ui/daw.js#L96) | map | `song.edit`, or the command that `A.editBy` finds |
 | The DAW opens a session | [`bridge.js:649`](../ui/bridge.js#L649) | map | `song.load` |
 | Export room, and the Export dialog | [`room-export.js:118`](../ui/room-export.js#L118) | map | `song.export`, by `S88ExportPage.ask` |

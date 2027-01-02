@@ -114,7 +114,7 @@ const no = () => null, L10n = require('../ui/lib/l10n/index.js');
 /** what the next line in the console answers @type {(line: string, push: (kind: string, text: string) => void) => { prefill: string | null } | null} */
 let answer = no;
 Object.assign(globalThis, {
-  S88L10n: L10n, S88Plain: { h, slider: no, menu: (/** @type {Node} */ _at, /** @type {object[]} */ items) => { menu = items.filter(i => i && typeof i === 'object'); }, choice: no }, S88C: { exec: no }, S88Doc: { history: [], errors: [] },
+  S88L10n: L10n, S88Plain: { h, slider: no, menu: (/** @type {Node} */ _at, /** @type {object[]} */ items) => { menu = items.filter(i => i && typeof i === 'object'); }, choice: no }, S88C: { exec: no, front: () => ({}) }, S88Doc: { history: [], errors: [] },
   S88App: { U: { arrange: {} }, macroQuestions: () => [], scriptPanel: no }, S88: { song: { tracks: [{ name: 'Bass' }], sections: [{}] } },
   S88Rooms: { made: {}, need: async () => {}, pairs: no }, S88Audition: { player: () => ({ end: no, stop: no }) }, S88SplBridge: { ensureReady: async () => {} },
   S88Spl: { parse: () => ({ uses: [] }) }, S88Songs: { release: no },
