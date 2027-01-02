@@ -73,6 +73,8 @@ Nearly all of these run `song.load` since 1 January 2027, most of them through `
 | Console: `genre NAME`, `genre hear` | [`room-script.js:151`](../ui/room-script.js#L151) | map | `song.load` |
 | Make an example in the manual the song | [`doc-cells-plane.js:95`](../ui/doc-cells-plane.js#L95) | map | `song.load` |
 | Open the song that came with a comment | [`surface-feedback.js:57`](../ui/surface-feedback.js#L57) | map | `song.load` |
+| Genre Studio, write a note on a single pass | [Played bars](../ui/genre-studio-recipe.js) | `design.genre.event` | Restore a bar to hear the generator again |
+| Canvas, sketch a phrase or drum intensity | [Rhythm menu](../ui/lock-pick.js) | `chalk.rhythm`, `chalk.line`, `chalk.draw` | The genre brush pins a generated rhythm to each line |
 | Genre Studio: begin a genre's song | [`genre-studio-map.js:197`](../ui/genre-studio-map.js#L197) | map | `song.load` |
 | Acid and Pulse: the last draft comes back | [`loop-studio.js:135`](../ui/loop-studio.js#L135) | map | `song.load` |
 | Loss: a kept song or a copy of yours comes in | [`loop-studio.js:650`](../ui/loop-studio.js#L650) | map | `song.load` |

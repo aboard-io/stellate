@@ -53,6 +53,8 @@ function mount(el, host) {
   }
   const T = () => (hand.fresh ? song().tracks.length - 1 : hand.t);
   const track = () => song().tracks[T()] || song().tracks[0];
+  const brush=()=>K.brush(song(),T());
+  const contour=()=>drums() && brush()?.id==='genre';
   const drums = () => track()?.mode === 3;
   const ink = () => ({...A.chalk.inkOf(track()),strokes:K.board(song(),T()).strokes});
   const nice = (/** @type {string} */ n) => (n === n.toUpperCase() ? n.charAt(0) + n.slice(1).toLowerCase() : n);
@@ -262,7 +264,7 @@ function mount(el, host) {
     A.selectTrack(opening.t);
     if (host?.selectedTrack?.() !== opening.t) host?.changed?.(opening.t);
   }
-  const lock = Pick.row({ song,
+  const lock = Pick.row({ song, canvas:true,
     choose:args=>run('chalk.rhythm',{...args,...(sel.length?{list:sel}:{})}), track: () => T(), set: (args, merge) => run('track.lock', args, merge && 'lock' + merge) });
   const [scale, pull, grid] = lock.el?.children || [];
   const swatch = (t, i = 0) => h('i', { class: 'hs-stub', style: { '--c': colorOf(t), opacity: shade(i) } });
@@ -830,7 +832,7 @@ function mount(el, host) {
   function rule() {
     const g = clear(ruleEl), top = TOP(), left = LEFT(), dark = !paperKind, tone = a => (dark ? `rgba(233,240,230,${a})` : `rgba(58,52,84,${a})`), s = song();
     const songL = Math.max(left, X(0)), right = Math.min(width, X(long()));
-    const k = L.of(track());
+    const k = {...L.of(track()),rhythm:brush()};
 
     // canvas desk margins when zoomed out past the song edges
     g.fillStyle = dark ? 'rgba(0,0,0,.32)' : 'rgba(90,70,40,.14)';
@@ -971,7 +973,7 @@ function mount(el, host) {
     g.fillStyle = tone(.82);
     g.font = '700 10px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif';
     g.textAlign = 'right';
-    const gridTag = k.rhythm ? (k.rhythm.name || 'RHYTHM').slice(0, 8) : (k.grid === 4 ? '1/4' : k.grid === 2 ? '1/8' : k.grid === 1 ? '1/16' : k.grid === 0.5 ? '1/32' : String(k.grid));
+    const gridTag = k.rhythm?.id==='genre'?msg('rh-genre'):k.rhythm ? (k.rhythm.name || 'RHYTHM').slice(0, 8) : (k.grid === 4 ? '1/4' : k.grid === 2 ? '1/8' : k.grid === 1 ? '1/16' : k.grid === 0.5 ? '1/32' : String(k.grid));
     if (left >= 60) g.fillText(gridTag, left - 6, 31, left - 36); // (beside the + in the corner; the label at the right says it too)
     g.restore();
 
@@ -1218,7 +1220,7 @@ function mount(el, host) {
       g.globalAlpha=(r.bands ? .62 : 1)*(b.layers[i]?.mute ? .48 : 1);
       if(r.q.straight) {
         const l=K.points(r.q);
-        g.save(); g.globalAlpha*=drum?.48:.8; traceLine(g,[l[0],l.at(-1)]); g.restore();
+        g.save(); g.globalAlpha*=drum?.48:.8; traceLine(g,[l[0],l.at(-1)],drumGesture(r.q)); g.restore();
         mark(pen,{...now,path:null},Y,view.dh,drum);
       } else mark(pen,was && f<1?between(was,now,f):now,Y,view.dh,drum);
     }
@@ -1301,11 +1303,11 @@ function mount(el, host) {
     statusBadge.style.top = (TOP() + 8) + 'px';
     statusBadge.style.background = paperKind ? 'rgba(255,252,243,.88)' : 'rgba(18,24,22,.76)';
     statusBadge.style.color = paperKind ? '#2c2640' : '#f3efe2';
-    const k = L.of(track()), tr = track();
+    const k = {...L.of(track()),rhythm:brush()}, tr = track();
     const soundName = drums() ? 'Drums' : (tr?.patch?.name || tr?.name || 'Sound');
     const modeLabel = msg(TOOL_LABEL[TOOL_IDS[tool]] || 'sheet-line');
     const lockTag = drums() ? `${rows()} pads` : (k.to === 'free' ? 'Free pitch' : k.to === 'chord' ? `Chord (${k.pull}%)` : k.to === 'semi' ? 'Chromatic' : `Scale (${k.pull}%)`);
-    const gridTag = k.rhythm ? (k.rhythm.name || 'Rhythm') : (k.grid === 4 ? '1/4' : k.grid === 2 ? '1/8' : k.grid === 1 ? '1/16' : k.grid === 0.5 ? '1/32' : `${k.grid}`);
+    const gridTag = k.rhythm?.id==='genre'?msg(drums()?'rh-drum-tip':'rh-genre-tip'):k.rhythm ? (k.rhythm.name || 'Rhythm') : (k.grid === 4 ? '1/4' : k.grid === 2 ? '1/8' : k.grid === 1 ? '1/16' : k.grid === 0.5 ? '1/32' : `${k.grid}`);
     write(statusBadge, `${nameOf(T())} (${soundName}) · ${modeLabel} · ${lockTag} · ${gridTag}`);
     undo.disabled = !root.S88Doc.canUndo();
     redo.disabled = !root.S88Doc.canRedo();
@@ -1401,24 +1403,29 @@ function mount(el, host) {
     return null;
   }
 
-  // Use only the two handles during contact. The command samples the
-  // rhythm once on release, even if no intermediate move was delivered.
+  // The full intensity range must be reachable without scrolling to
+  // the last pad. Keep pad coordinates for taps and the Dots tool.
+  const strength=(/** @type {number} */ y)=>50+100*Math.max(1,rows()-1)*clamp((height-y)/paperHigh(),0,1);
+  const strengthY=(/** @type {number} */ v)=>height-paperHigh()*clamp((v-50)/(100*Math.max(1,rows()-1)),0,1);
+  const drumGesture=(/** @type {{lock?:{rhythm?: BeatGrid | null}}} */ q)=>drums() && q.lock?.rhythm?.id==='genre';
+  /** @param {{l:number[][], px:number[][]}} q */
+  const sketchPoints=q=>q.l.map(([x,,p],i)=>[x,strength(q.px[i]?.[1]??height),p]);
   function beginLine(x,y,e,handleOnly=false) {
-    const [a,b]=musicAt(x,y);
-    let start=[a,drums()?Math.floor(b/100)*100+50:b,pressOf(e,0)], index;
+    const [a,b=0]=musicAt(x,y);
+    let start=[a,contour()?strength(y):drums()?Math.floor(b/100)*100+50:b,pressOf(e,0)], index;
     let radius=22;
     for (const r of K.visible(song(),T(),atX(x-radius),atX(x+radius))) {
       if(handleOnly && !sel.includes(r.i)) continue;
       if(!r.q.straight || (r.q.layer||0)!==(track().chalk?.active||0)) continue;
       const l=K.points(r.q);
-      const distance=Math.hypot(X(l.at(-1)[0])-x,Y(l.at(-1)[1])-y);
+      const distance=Math.hypot(X(l.at(-1)[0])-x,(drumGesture(r.q)?strengthY:Y)(l.at(-1)[1])-y);
       if(distance<=radius) {
         start=l[0]; index=r.i; radius=distance;
       }
     }
     if(index==null && handleOnly) return false;
     if(index==null) start[0]=handleTime(a,L.of(track()));
-    live={straight:true,start,index,x,y,far:0,l:[start,start],lock:index==null?L.of(track()):K.board(song(),T()).strokes[index].lock};
+    live={straight:true,start,index,x,y,far:0,l:[start,start],lock:index==null?{...L.of(track()),rhythm:brush()}:K.board(song(),T()).strokes[index].lock};
     hint.hidden=true;
     lineTo(x,y);
     return true;
@@ -1429,9 +1436,11 @@ function mount(el, host) {
     return Math.abs(x-to)*view.px<=4 && Math.abs(x-to)<.5*k.grid ? clamp(to,0,long()) : x;
   }
   function lineTo(x,y) {
-    const [a,b]=musicAt(x,y),[x0,y0,v]=live.start;
-    const level=drums() || Math.abs(y-Y(y0))<=Math.max(6,Math.min(14,Math.abs(x-X(x0))*.045));
-    live.l[1]=[handleTime(a,live.lock),level?y0:b,v];
+    const [a,b]=musicAt(x,y),{start:[x0,y0,v],lock,l}=live;
+    const kit=drums() && lock?.rhythm?.id==='genre';
+    const level=drums() && !kit || Math.abs(y-(kit?strengthY:Y)(y0))<=Math.max(6,Math.min(14,Math.abs(x-X(x0))*.045));
+    const target=kit?strength(y):b;
+    l[1]=[handleTime(a,lock),level?y0:target,v];
     live.far=Math.max(live.far,Math.hypot(x-live.x,y-live.y));
     stale=true;
   }
@@ -1440,11 +1449,13 @@ function mount(el, host) {
     if(Math.abs(to-from)<1/K.FINE) return;
     run('chalk.line',{from,to,y,end,v,...(index==null?{}:{index})});
   }
-  function traceLine(g,l) {
-    const [a,b]=l;
+  /** @param {CanvasRenderingContext2D} g @param {[number,number,number][]} l */
+  function traceLine(g,l,kit=false) {
+    const [a,b]=l, py=kit?strengthY:Y;
+    if(!a||!b)return;
     g.strokeStyle=colorOf(T()); g.lineWidth=3; g.lineCap='round';
-    g.beginPath(); g.moveTo(X(a[0]),Y(a[1])); g.lineTo(X(b[0]),Y(b[1])); g.stroke();
-    g.beginPath(); g.arc(X(b[0]),Y(b[1]),6,0,2*Math.PI); g.stroke();
+    g.beginPath(); g.moveTo(X(a[0]),py(a[1])); g.lineTo(X(b[0]),py(b[1])); g.stroke();
+    g.beginPath(); g.arc(X(b[0]),py(b[1]),6,0,2*Math.PI); g.stroke();
   }
   function begin(x, y, e) {
     if(tool===T_LINE || tool===0 && e.shiftKey) return beginLine(x,y,e);
@@ -1455,7 +1466,7 @@ function mount(el, host) {
     const k = L.of(track());
     live = { px: [[x, y, p]], l: [[a, b, p]], at: performance.now(), speed: 0, x, y, startX: x, startY: y, far: 0 };
     hint.hidden=true; stale=true;
-    if (drums() && (tool === 0 || tool === 1)) {
+    if (drums() && (tool === 0 || tool === 1) && !(tool===0 && contour())) {
       const pad = clamp(Math.floor(b / 100), 0, rows() - 1);
       const qStep = snapAt(k,a);
       const existing = K.drumHitAt(song(), T(), qStep, pad, k.rhythm ? .18 : Math.max(.35, k.grid * .45));
@@ -1467,6 +1478,7 @@ function mount(el, host) {
       if (!existing) strike(pad, 92);
       return;
     }
+    if (contour() && tool===0)return;
     way.y = b; way.d = 0; struck = a;
     if (tool < 4) { if (voice.t < 0 || hand.fresh) M.flush?.(); audition(a, b, drums() ? 90 : p, true); }
   }
@@ -1481,7 +1493,7 @@ function mount(el, host) {
     live.px.push([x, y, p]); live.l.push([a, b, p]);
 
     // Intuitive drum grid interaction
-    if (drums() && (tool === 0 || tool === 1)) {
+    if (drums() && (tool === 0 || tool === 1) && !(tool===0 && contour())) {
       const k = L.of(track());
       const dx = Math.abs(x - live.startX), dy = Math.abs(y - live.startY);
       if (live.drumMode === 'pending' && dx > Math.max(10, k.grid * view.px * .45) && dx >= dy) {
@@ -1513,7 +1525,9 @@ function mount(el, host) {
       }
     }
 
-    if (live.far > 5) voice.sample = [a, b, p];
+    if (!(contour() && tool===0)) {
+      if (live.far > 5) voice.sample = [a, b, p];
+    }
     stale = true;
   }
   function lift() {
@@ -1524,7 +1538,7 @@ function mount(el, host) {
       stale=true; return;
     }
 
-    if (drums() && (tool === 0 || tool === 1)) {
+    if (drums() && (tool === 0 || tool === 1) && !(tool===0 && contour())) {
       const k = L.of(track()), padY = q.drumPad * 100 + 50;
       if (q.drumMode === 'sweep-erase') {
         rubEnd();
@@ -1559,7 +1573,7 @@ function mount(el, host) {
         const p = e0 === 'pen' ? pen : high < 6 ? 92 : clamp(Math.round(24 + 118 * high / view.dh), 24, 127);
         const mid = [l[0][0], (Math.max(...l.map(z => z[1])) + Math.min(...l.map(z => z[1]))) / 2, p];
         l = [mid];
-      }
+      } else if (tool===0 && contour()) l=sketchPoints(q);
     } else if (q.far < 6) l = [[l[0][0], l[0][1], Math.max(...l.map(z => z[2]))]];
     const s = K.stroke(tool, l), raw = new Map([[s.m, { path: l.length > 1 ? l : null, dots: l.length > 1 ? [] : l }]]);
     fresh = raw;
@@ -2480,7 +2494,23 @@ function mount(el, host) {
     }
 
     if (live) {
-      if (live.straight) {
+      const grid=live.straight?live.lock?.rhythm:tool===0?brush():null;
+      if(grid?.id==='genre' && live.l.length>1) {
+        // Preview the same projection that chalk.draw and chalk.line commit.
+        if(live.straight)traceLine(g,live.l,drums());
+        else pen.line(live.px);
+        const l=live.straight?(live.l[0][0]>live.l[1][0]?[...live.l].reverse():live.l):drums()?sketchPoints(live):live.l;
+        const q={...K.stroke(0,l),straight:live.straight,lock:{...k,rhythm:grid}};
+        const hits=K.read(K.paper(song(),t),q).notes;
+        g.save(); g.fillStyle=colorOf(t);
+        for(const z of hits){
+          g.globalAlpha=.45+z.v/240;
+          g.beginPath();g.arc(X(z.at),Y(z.c??z.pad*100+50),2+z.v/48,0,Math.PI*2);g.fill();
+        }
+        g.restore();
+        const [at,y]=live.l.at(-1);
+        drawPill(X(at),drums()?(live.straight?strengthY(y):live.y):Y(y),msg('rh-count',{n:hits.length}));
+      } else if (live.straight) {
         traceLine(g,live.l);
         // Preview quantized rhythmic attacks along the line before release
         const [a0, y0] = live.l[0], [a1, y1] = live.l[1];

@@ -21,7 +21,7 @@ const trackOnly = (/** @type {InsWhere} */ a) => a.g == null && a.pad == null &&
 const tg = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => rnd(r, c.s.tracks.length);
 // every insert that has a KEY (a VOCODER), as {t, slot}
 const withSlot = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const t = tg(c, r), n = A.inserts(c.s.tracks[t]).length; return n ? { t, slot: rnd(r, n) } : null; };
-const editSlot = (/** @type {CommandArgs} */ a, /** @type {(x: Insert) => Insert} */ fn) => A.insOps(M.song, a, list => { list[a.slot] = fn(Object.assign({}, list[a.slot])); return list; });
+const editSlot = (/** @type {Song} */ song, /** @type {CommandArgs} */ a, /** @type {(x: Insert) => Insert} */ fn) => A.insOps(song, a, list => { list[a.slot] = fn(Object.assign({}, list[a.slot])); return list; });
 const S = window.S88Schema;
 const ROLES = () => M.ROLES || ['AUTO', 'DRUMS', 'BASS', 'LEAD', 'VOICE', 'PAD', 'KEYS', 'OTHER'];
 /** @type {(s: Song) => MixSettings} */
@@ -640,7 +640,7 @@ C.defs('mix', [
     when: (c, a) => { const x = ins(c, a); if (!x) return false; const def = M.LABS[x.type] ? M.insert({ type: x.type }) : null; return !def || labFits(c.s, def, def.p, x.on, x); },
     whyNot: (c, a) => !A.insOwner(c, a) ? 'Choose a track, bus, master (-1), drum pad, or loop' : ins(c, a) ? labWhy() : 'No insert in that slot',
     tip: () => words('insert-reset-tip'), gen: withSlot,
-    run: (c, a) => editSlot(a, x => {
+    run: (c, a) => editSlot(c.s, a, x => {
       const fresh = x.type === 'USER' && x.prog != null ? A.userInsert(c.s, x.prog) : M.insert({ type: x.type });
       const out = Object.assign({}, fresh, { on: x.on });
       if (x.cell != null) out.cell = x.cell;
@@ -675,7 +675,7 @@ C.defs('mix', [
   { id: 'insert.bypass', place: ['tracks.$t.inserts.$slot.on', 'buses.$g.inserts.$slot.on', 'tracks.$t.kit.$pad.strip.inserts.$slot.on', 'loss.$loss.inserts.$slot.on'], toggles: true, args: { slot: 'int?', t: 'int?', pad: 'int?', g: 'int?', loss: 'int?' }, label: 'BYPASS', icon: (c,a)=>ins(c,a)?.on===0?'mixBypass':'mixThrough', on: (c, a) => { const x = ins(c, a); return !!x && x.on !== 0; }, when: (c, a) => { const x = ins(c,a); return !!x && (x.on !== 0 || labFits(c.s, x, x.p, 1)); },
     words: ['power', 'mute', 'enable', 'disable', 'on', 'off', 'bypass'],
     whyNot: (c, a) => ins(c, a) ? labWhy() : /** @type {any} */ (window).S88L10n.t('macro-insert'),
-    tip: (c,a)=>{ const x=ins(c,a); return (x?.on===0?'Switch on ':'Bypass ')+(x?.type || 'the insert'); }, gen: withSlot, run: (c, a) => editSlot(a, x => Object.assign(x, { on: x.on === 0 ? 1 : 0 })) },
+    tip: (c,a)=>{ const x=ins(c,a); return (x?.on===0?'Switch on ':'Bypass ')+(x?.type || 'the insert'); }, gen: withSlot, run: (c, a) => editSlot(c.s, a, x => Object.assign(x, { on: x.on === 0 ? 1 : 0 })) },
   { id: 'insert.type', args: { slot: 'int?', t: 'int?', value: 'int|str', pad: 'int?', g: 'int?', loss: 'int?' }, label: 'INSERT TYPE', short: 'TYPE', noIcon: 'a choice',
     when: (c, a) => A.insOwner(c, a) && (a.value == null || (D.INSERTS.includes(typeName(a.value)) && labFits(c.s, { type: typeName(a.value) }, undefined, ins(c, a)?.on, ins(c, a)))) && (!!ins(c, a) || (a.value != null && typeName(a.value) !== 'OFF' && placeFor(c, a) >= 0)),
     whyNot: (c, a) => M.LABS[typeName(a.value)] && ins(c, a) ? labWhy() : a.value != null && !D.INSERTS.includes(typeName(a.value)) ? 'No insert called ' + a.value : gridFull(c, a) ? GRID_FULL : 'No such place for an insert', tip: 'The kind of insert in this place. One goes into an empty place too, and OFF empties it', get: (c, a) => Math.max(0, D.INSERTS.indexOf(/** @type {string} */ ((ins(c, a) || {}).type))), opts: () => D.INSERTS.slice(), gen: (c, r) => { const x = withSlot(c, r); return x ? Object.assign(x, { value: rnd(r, D.INSERTS.length) }) : null; },
@@ -684,7 +684,7 @@ C.defs('mix', [
     needs: (c, a) => a && !ins(c, a) && A.insOwner(c, a) ? ['insert.add', { ...insertOwner(c, a), ...(a.slot != null ? { slot: a.slot } : {}), type: 'VERBLAB' }] : null,
     whyNot: (c, a) => !A.insOwner(c, a) ? 'Choose a track, bus, master (-1), drum pad, or loop' : 'No insert in that slot',
     words: ['wet', 'dry', 'blend', 'amount', 'parallel', 'mix'],
-    tip: 'Blend the original sound with the effect (0 dry, 100 wet)', get: (c,a) => ins(c,a)?.mix ?? 100, gen: (c, r) => { const x = withSlot(c, r); return x ? Object.assign(x, { value: rnd(r, 101) }) : null; }, run: (c, a) => editSlot(a, x => Object.assign(x, { mix: clamp(a.value, 0, 100) })) },
+    tip: 'Blend the original sound with the effect (0 dry, 100 wet)', get: (c,a) => ins(c,a)?.mix ?? 100, gen: (c, r) => { const x = withSlot(c, r); return x ? Object.assign(x, { value: rnd(r, 101) }) : null; }, run: (c, a) => editSlot(c.s, a, x => Object.assign(x, { mix: clamp(a.value, 0, 100) })) },
   { id: 'insert.lab', args: { t: 'int?', slot: 'int', pad: 'int?', g: 'int?', loss: 'int?', type: 'str', p: 'list', mix: 'num?', on: 'int?', labClock: 'list?', rows: 'list?', ir: 'str?', recall: 'int?' },
     label: () => /** @type {any} */ (window).S88L10n.t('labs-preset'), icon: 'save', tip: () => /** @type {any} */ (window).S88L10n.t('labs-recall'), writes: ['tracks', 'buses', 'mix', 'loss'],
     when: (c, a) => {
@@ -712,7 +712,7 @@ C.defs('mix', [
       if (!q) return null;
       return { t: q.t, slot: q.slot, type: q.x.type, p: q.x.p.slice(), mix: rnd(r, 101) };
     },
-    run: (c, a) => editSlot(a, x => ({ ...x, p: a.p.slice(),
+    run: (c, a) => editSlot(c.s, a, x => ({ ...x, p: a.p.slice(),
       ...(a.rows ? {rows:a.rows.slice()} : {}),
       ...(a.ir!=null ? {ir:a.ir} : {}),
       ...(a.labClock ? {labClock:a.labClock.slice()} : {}),
@@ -728,7 +728,7 @@ C.defs('mix', [
     get: (c, a) => { const x = ins(c, a), q = x && D.insertParams(x, c.s)[a.k]; return x && x.p && x.p[a.k] != null ? x.p[a.k] : q && q.def != null ? q.def : 0; },
     opts: /** @type {CommandSpec['opts']} */ ((c, a) => { const x = ins(c, a), q = x && D.insertParams(x, c.s)[a.k]; return q && q.list ? q.list.slice() : null; }),
     gen: (c, r) => { const x = withSlot(c, r); if (!x) return null; const q = D.insertParams(A.inserts(c.s.tracks[x.t])[x.slot], c.s); return q.length ? Object.assign(x, { k: rnd(r, q.length), value: rnd(r, 101) }) : null; },
-    run: (c, a) => editSlot(a, x => { const qs = D.insertParams(x, c.s), q = qs[a.k] || {}, p = (x.p || []).slice(); if (a.k >= 4) while (p.length < a.k) p.push(p.length >= 4 && qs[p.length] && qs[p.length].def != null ? qs[p.length].def : 50); /* (P5..P16: those before it at where they start) */ p[a.k] = clamp(a.value, q.min != null ? q.min : 0, q.max != null ? q.max : 100); return Object.assign(x, { p }); }) },
+    run: (c, a) => editSlot(c.s, a, x => { const qs = D.insertParams(x, c.s), q = qs[a.k], p = (x.p || []).slice(); if (a.k >= 4) while (p.length < a.k) p.push(p.length >= 4 ? (qs[p.length]?.def ?? 50) : 50); /* (P5..P16: those before it at where they start) */ p[a.k] = clamp(a.value, q?.min ?? 0, q?.max ?? 100); return Object.assign(x, { p }); }) },
   // USER (section 49): which of the song's designs it plays (song.micro), and its knobs named by it
   { id: 'insert.prog', args: { slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?', loss: 'int?' }, label: 'EFFECT DESIGN', short: 'DESIGN', noIcon: 'a choice',
     when: (c, a) => {
@@ -757,14 +757,14 @@ C.defs('mix', [
     run: (c, a) => {
       if (ins(c, a)?.prog === a.value) return;
       const { prog, p } = A.userInsert(c.s, a.value);
-      return editSlot(a, x => ({ ...x, prog, p }));
+      return editSlot(c.s, a, x => ({ ...x, prog, p }));
     } },
   { id: 'insert.row', place: ['tracks.$t.inserts.$slot.rows.$k', 'buses.$g.inserts.$slot.rows.$k', 'tracks.$t.kit.$pad.strip.inserts.$slot.rows.$k', 'loss.$loss.inserts.$slot.rows.$k'], args: { k: 'int', slot: 'int?', t: 'int?', value: 'str', pad: 'int?', g: 'int?', loss: 'int?' }, label: 'LANE OF STEPS', short: 'STEPS', noIcon: 'its steps are drawn',
     when: (c, a) => ins(c, a)?.type === 'BEATLAB' && a.k >= 0 && a.k < 7, whyNot: () => 'Choose a BEATLAB insert and lane 0 to 6',
     tip: 'The steps of one lane: a number, or . for a rest; ?60 by chance, _ tied to the next, / gliding to it', get: (c, a) => M.rowsOf(ins(c, a))[a.k | 0],
     needs: c => c.s.tracks.some(tr => A.inserts(tr).some(x => x.type === 'BEATLAB')) ? null : ['insert.add', { type: 'BEATLAB' }],
     gen: (c, r) => { const at = /** @type {{ t: number, slot: number }[]} */ ([]); c.s.tracks.forEach((tr, t) => A.inserts(tr).forEach((x, slot) => { if (x.type === 'BEATLAB') at.push({ t, slot }); })); return at.length ? Object.assign(at[rnd(r, at.length)], { k: rnd(r, 7), value: Array.from({ length: 8 }, () => (rnd(r, 2) ? '.' : String(rnd(r, 25)))).join(' ') }) : null; },
-    run: (c, a) => editSlot(a, x => { const rows = M.rowsOf(x); rows[a.k | 0] = M.writeRow(M.readRow(a.value, a.k | 0)); return Object.assign(x, { rows }); }) },
+    run: (c, a) => editSlot(c.s, a, x => { const rows = M.rowsOf(x); rows[a.k | 0] = M.writeRow(M.readRow(a.value, a.k | 0)); return Object.assign(x, { rows }); }) },
   { id: 'track.send', args: { k: 'int', t: 'int' }, label: 'SEND', noIcon: 'a bar', tip: (c, a) => (T(c, a) || c.tr).name + ' to ' + A.busName(c.s, a.k), when: (c, a) => !!T(c, a) && !!(c.s.buses || [])[a.k], whyNot: (c, a) => T(c, a) ? 'No such bus' : 'No such track',
     value: { path: (c, a) => ['tracks', a.t, 'sends', a.k] }, needs: c => (c.s.buses || []).length ? null : ['bus.add', { type: 'VERBLAB' }], gen: (c, r) => (c.s.buses || []).length ? { t: tg(c, r), k: rnd(r, (c.s.buses || []).length), value: rnd(r, 101) } : null },
   { id: 'track.pan', args: { t: 'int' }, label: 'PAN', noIcon: 'a bar', tip: (c, a) => (T(c, a) || c.tr).name + ' pan', when: (c, a) => !!T(c, a), value: { path: (c, a) => ['tracks', a.t, 'pan'], fmt: C.fmt.pan }, gen: (c, r) => ({ t: tg(c, r), value: rnd(r, 201) - 100 }) },

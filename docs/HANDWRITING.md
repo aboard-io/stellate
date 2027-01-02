@@ -31,6 +31,18 @@ Scale and pull affect pitch. Grid and snap affect timing. Changing the tempo cha
 
 Drawing writes notes directly into clips alongside ordinary notes. Playback and export use those clips. Editing a note in Arrange retires the corresponding mark. Marks beyond the end of the song do not count. **Duplicate chalk** copies the track, including its sound, grid music, lock, drawing and sticky notes. Moving or copying sections carries the drawings and notes in those bars. Shortening a section cuts off the part outside the retained bars.
 
+## Sketch rhythm
+
+In a song made from a genre, start with **Draw** or **Line**. The shaded time grid shows where a phrase can strike. A four-bar rhythm comes from the part’s patterns and the song’s meter. Draw the contour of the tune. Strong beats follow the chords and passing notes follow the scale. A chordal part can play several pitches at once.
+
+On a generated part’s first layer, **One line at a time** is on by default. A sketch replaces the generated voices within its span. Add a layer to draw a second line over the original, or turn off **One line at a time** to stack phrases.
+
+On drums, start low, climb to the top and come down again. The full intensity range fits the visible sheet even when the pad list scrolls. The line replaces hits in its span on the active layer. Height brings in more pads and subdivisions and plays them harder. Use **Dots** for individual hits.
+
+Under **Straight**, pick **Try another rhythm** to vary the next line. Select an existing line first to keep its shape and vary its rhythm. Pick **Hold one note** or **Draw individual pads** to leave sketch mode. **Sketch rhythm** also works outside a genre, using the current track and meter.
+
+For the same action from the map, use `chalk.rhythm` with `id: "genre"` and a variation number from 0 to 63 in `turn`. An optional `list` names the selected marks. Each stroke keeps its cycle, so playback and reopening do not reroll it.
+
 ## Four on the floor
 
 Choose a drum track. Tap the rhythm beside the chalk, tap **100%** for Snap and choose **1/4** under **Straight**. Choose **Line** or hold Shift with **Draw**. Drag along the bottom row from the start of bar 1 to the start of bar 5. In 4/4 that gives 16 quarter-note kicks in Notation, starting at sixteenths 0, 4, 8 and ending at 60. The ending boundary belongs to the next line. Undo removes the whole line in one step.

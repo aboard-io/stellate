@@ -92,7 +92,9 @@ function network(maps,rows,genres){
   const points=genres.map((g,i)=>{
     const m=maps[i]||{}, k=groups.findIndex(a=>a.includes(i));
     const a=2*Math.PI*k/groups.length;
-    return {name:g.name,group:k,x:Math.cos(a)*.36+Math.cos(i*2.4)*.1,y:Math.sin(a)*.36+Math.sin(i*2.4)*.1,
+    // Keep dates out of clustering. Only a whole-band blend uses them.
+    const production=[...new Set((g.motion||[]).flatMap(x=>x.part?[x.part,x.type]:[x.type]))];
+    return {name:g.name,year:g.year,production,group:k,x:Math.cos(a)*.36+Math.cos(i*2.4)*.1,y:Math.sin(a)*.36+Math.sin(i*2.4)*.1,
       tradition:g.tradition||'',tone:String(m.tune_scale),tuning:String(m.tuning||m.theory?.tuning||''),meter:String(m.meter)};
   });
   const links=[...edges];
@@ -140,10 +142,13 @@ function network(maps,rows,genres){
       /** @type {Map<string,number[]>} */
       const peers=new Map();
       dots.forEach((p,i)=>{
-        if(!p.tag)return;
-        const prev=peers.get(p.tag)||[];
-        for(const j of prev.slice(-3))projected.push({i,j,w:.85,tone:0,sound:0,world:0});
-        prev.push(i);peers.set(p.tag,prev);
+        const traits=lens==='production'?[p.tag,...p.production]:[p.tag];
+        for(const tag of traits){
+          if(!tag)continue;
+          const prev=peers.get(tag)||[];
+          for(const j of prev.slice(-3))projected.push({i,j,w:.85,tone:0,sound:0,world:0});
+          prev.push(i);peers.set(tag,prev);
+        }
       });
       const communities=C.clusterMap(names,projected.map(pair)).clusters.map(c=>c.vertices.map(Number));
       communities.forEach((list,k)=>list.forEach(i=>{const p=dots[i];if(p)p.group=p.cluster=k;}));

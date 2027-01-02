@@ -26,6 +26,7 @@ const RH_ID = {
 function title(g) {
   if(!g) return msg('rh-hold');
   if(g.name) return g.name;
+  if(g.id==='genre')return msg('rh-genre');
   if(g.id==='euclid' && g.n) return msg('rh-euclid')+' \u00b7 '+g.hits.length+'/'+g.n;
   if(g.id.startsWith('1/')) {
     const suffix=g.id.slice(-1), sk=RH_SUFFIX[suffix];
@@ -40,6 +41,7 @@ function title(g) {
  *   track: () => number;
  *   set: (args: object, gesture?: string) => void;
  *   choose: (args: object) => void;
+ *   canvas?: boolean;
  *   roll?: boolean;
  *   snap?: HTMLElement;
  * }} RhythmOpts
@@ -51,14 +53,14 @@ function rhythm(at,o) {
   const s=o.song(), t=o.track(), tr=s.tracks[t];
   if(!tr) return null;
   const {bar,num,den}=root.S88Piece.metre(s);
-  const current=root.S88Lock.of(tr).rhythm ?? (tr.mode===3 ? R.cycle('1/16',bar) : null);
+  const current=(o.canvas?root.S88Chalk.brush(s,t):root.S88Lock.of(tr).rhythm) ?? (tr.mode===3 ? R.cycle('1/16',bar) : null);
   /** @type {BeatGrid[]} */
   const saved=s.rhythms||[];
   const selected=saved.findIndex(g=>O.equal(g,current));
   // Named copies belong to Yours even when their base id is a preset.
   const preset=selected<0 && current && Object.keys(R.grids).find(group=>
     R.grids[group]?.includes(current.id) && O.equal(R.cycle(current.id,bar),current));
-  const groupAtOpen=!current?'straight':preset||'yours';
+  const groupAtOpen=!current||current.id==='genre'?'straight':preset||'yours';
   const tabs=h('div',{class:'rg-tabs'}), list=h('div',{class:'rg-list'});
   /** @param {string} key @param {unknown} text @param {() => void} go @param {Record<string, string>} [attrs] */
   const btn=(key,text,go,attrs={})=>h('button',{type:'button','data-k':'rh-'+key,onclick:go,...attrs},text);
@@ -182,6 +184,12 @@ function rhythm(at,o) {
       return g?[row(g,{id},id,group===preset && id===current?.id)]:[];
     });
     if(group==='straight' && tr.mode!==3 && !o.roll) items.unshift(btn('hold',msg('rh-hold'),()=>choose({id:'hold'}),{'aria-pressed':String(!current)}));
+    if(o.canvas && group==='straight'){
+      const active=current?.id==='genre',turn=active?((current?.turn||0)+1)%64:0;
+      if(tr?.mode===3)items.unshift(btn('pads',msg('rh-pads'),()=>choose({id:'hold'})));
+      items.unshift(btn('genre',msg(active?'rh-variation':'rh-genre'),()=>choose({id:'genre',turn})),
+        h('small',null,msg(tr?.mode===3?'rh-drum-tip':'rh-genre-tip')));
+    }
     list.replaceChildren(...items); list.scrollTop=0;
     if(list.isConnected) list.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
   }
@@ -240,6 +248,7 @@ function row(o) {
   const el = h('div', { class: 'lock-row' }, b, pull, grid, time);
   const show = () => {
     const tr = o.song().tracks[o.track()], k = L.of(tr), drum = tr.mode === 3;
+    if(o.canvas)k.rhythm=root.S88Chalk.brush(o.song(),o.track());
     b.show(); b.hidden = pull.hidden = drum; pull.classList.toggle('off', k.to === 'free'); pull.sees(k.pull); time.sees(k.time);
     const name=k.rhythm?title(k.rhythm):drum?'1/16':msg('rh-hold'), snap=msg('lock-snap')+' '+k.time+'%';
     grid.title=msg('lock-rhythm')+' · '+name+', '+snap;

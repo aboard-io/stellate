@@ -207,7 +207,18 @@ const INTO = { steps: 1, 'leads in': 1 };
 /** "steps", "leads in", or how many bars before the section the band starts to turn */
 const intoOk = v => typeof v === 'number' ? (Number.isInteger(v) && v >= 1 && v <= 16 ? '' : 'needs whole bars, 1 to 16') : word(INTO)(v);
 const intoIn = v => typeof v === 'number' ? v : v.toLowerCase();
+/** @param {unknown} v */
+const scoreOk = v => Array.isArray(v)&&v.length<=4096&&v.every(q=>isMap(q)&&typeof q.seat==='string'&&
+  !whole(0,255)(q.bar)&&!whole(0,7)(q.repeat)&&(q.section==null||!whole(0,255)(q.section))&&
+  Array.isArray(q.notes)&&q.notes.length<=512&&q.notes.every(n=>isMap(n)&&!whole(0,255)(n.s)&&
+    !whole(0,127)(n.n)&&typeof n.l==='number'&&n.l>0&&n.l<=256&&!whole(0,127)(n.v)&&
+    (n.w==null||typeof n.w==='string')))?'':'needs musical bars with a player, pass and valid notes';
 const SECTION = {
+  writtenBars: ['written bars of this section, by player and pass',scoreOk],
+  transition: ['the outgoing transition, length, wet mix and strength', (/** @type {unknown} */ x) => isMap(x)&&typeof x.mode==='string'&&
+    (x.mode==='OFF'||root.S88?.REMIX_MODES?.includes(x.mode)||(!root.S88?.REMIX_MODES&&/^[A-Z -]{1,24}$/.test(x.mode)))&&
+    (x.length==null||['1/4 BAR','1/2 BAR','1 BAR','2 BARS','4 BARS','8 BARS'].includes(String(x.length)))&&
+    [x.mix,x.amount].every(n=>n==null||!whole(0,100)(n))?'':'needs a transition mode, length and percentages'],
   role: ['what it is, such as verse', v => ROLES.includes(String(v).toUpperCase()) ? '' : 'needs ' + says(ROLES).toLowerCase()],
   name: ['what it is called', v => typeof v === 'string' && /^[^"\\]{1,16}$/.test(v) ? '' : 'needs a name of 16 letters or fewer'],
   bars: ['its bars', whole(1, 64)], times: ['how often it is played', whole(1, 8)], chance: ['how often a song has it', number(1, 100)],
@@ -234,6 +245,7 @@ const sectionOk = (s, f, c) => {
 };
 // what a section says of its own music, kept beside its role and its bars: [field, record to script, script to record]
 const same1 = v => copy(v), OWN_MUSIC = {
+  transition:[same1,same1],
   meter: [x => meterOf({ meter: x }), meterId], key: [x => uncode(WORDS.away, x), v => code(WORDS.away, v)],
   scale: [x => scaleWord(WORDS.tune_scale, x), v => scaleId(WORDS.tune_scale, v)], chords: [x => x.map(chordOut), v => v.map(chordIn)],
   comping: [same1, same1], bassline: [same1, same1], melody: [same1, same1], line: [same1, same1], words: [same1, same1], lead: [x => x.length > 1 ? copy(x) : x[0], v => [].concat(v)], opens: [same1, same1], riser: [Boolean, Number],
@@ -241,6 +253,7 @@ const same1 = v => copy(v), OWN_MUSIC = {
 };
 const sectionOut = s => {
   const o = { role: s.role.toLowerCase() };
+  if (s.writtenBars) Object.assign(o,{writtenBars:copy(s.writtenBars)});
   if (s.name) o.name = s.name; if (s.bars) o.bars = s.bars; if (s.reps > 1) o.times = s.reps; if (s.keep < 100) o.chance = s.keep;
   if (s.with) o.with = s.with.slice(); if (s.calls) o.calls = s.calls.slice(); if (s.tempo) o.tempo = copy(s.tempo); if (s.into) o.into = s.into;
   for (const k in OWN_MUSIC) if (s.own?.[k] !== undefined) o[k] = OWN_MUSIC[k][0](s.own[k]);
@@ -248,6 +261,7 @@ const sectionOut = s => {
 };
 const sectionIn = s => {
   const o = { role: s.role.toUpperCase(), bars: s.bars || 0, reps: s.times || 1, keep: s.chance ?? 100, use: [-1, -1, -1] }, own = {};
+  if (s.writtenBars) Object.assign(o,{writtenBars:copy(s.writtenBars)});
   if (s.name) o.name = s.name; if (s.with) o.with = s.with.slice(); if (s.calls) o.calls = s.calls.slice(); if (s.tempo) o.tempo = copy(s.tempo); if (s.into) o.into = intoIn(s.into);
   for (const k in OWN_MUSIC) if (s[k] !== undefined && s[k] !== false) own[k] = OWN_MUSIC[k][1](s[k]);
   if (Object.keys(own).length) o.own = own;
@@ -465,6 +479,11 @@ grouped('performer', 'amount', number(0, 100), 'Strength of the regional intonat
 grouped('performer', 'ornament', word(Intel.PERFORMER_ORNAMENTS), 'PerformerKit plucked-string ornament style' + UNUSED, Intel.PERFORMER_ORNAMENTS);
 grouped('performer', 'timing', word(Intel.PERFORMER_TIMINGS), 'Expressive timing archetype' + UNUSED, Intel.PERFORMER_TIMINGS);
 grouped('performer', 'articulation', word(Intel.PERFORMER_ARTICULATIONS), 'Default note articulation character' + UNUSED, Intel.PERFORMER_ARTICULATIONS);
+kept('writtenBars','writtenBars',scoreOk,'Written bars in a generated form');
+kept('actions','actions', v=>Array.isArray(v)&&v.length<=512&&v.every(x=>isMap(x)&&typeof x.seat==='string'&&
+  typeof x.command==='string'&&(/^(insert\.(type|param|mix|lab|row)|auto\.points|voice\.[a-zA-Z.]+)$/.test(x.command))&&
+  (x.value==null||num(x.value)))?'':'needs player commands with a seat and numeric values',
+  'Ordered mix and voice commands, addressed by player and lab');
 grouped('transform', 'steps', v => list(v, 'of transform steps') || v.map(transformStepOk).find(Boolean) || '', 'Transform tiles that the lead’s patterns go through, in order: [{tile, params?}]');
 for (const axis of Intel.QUALITY_AXES) grouped('qualities', axis, qualityCurveOk, 'Default ' + axis + ' curve for genre-qualities.js (0 to 100, or array of 2 to 16 values)' + UNUSED);
 grouped('notation', 'font', word(Intel.NOTATION_FONTS), 'Default SMuFL engraving font for NotationKit' + UNUSED, Intel.NOTATION_FONTS);
@@ -592,7 +611,7 @@ function blend(a, b, amount) {
   const turned = new Set([...Object.keys(a.dials || {}), ...Object.keys(b.dials || {})]); delete o.dials;
   for (const k of turned) set(o, 'dials.' + k, lerp(a.dials?.[k] ?? DIALS[k].rest, b.dials?.[k] ?? DIALS[k].rest));
   if (t >= 0.5) { o.style = copy(b.style); }
-  for (const p of ['era', 'notation', 'canvas', 'performance', 'transform', 'performer']) if (t >= 0.5) { if (b[p] === undefined) delete o[p]; else o[p] = copy(b[p]); }
+  for (const p of ['era', 'notation', 'canvas', 'performance', 'actions', 'transform', 'performer']) if (t >= 0.5) { if (b[p] === undefined) delete o[p]; else o[p] = copy(b[p]); }
   if (a.space || b.space) {
     const sa = a.space || {}, sb = b.space || {}, next = copy(t < 0.5 ? sa : sb);
     for (const k of ['size', 'walls', 'ear', 'aspect']) if (sa[k] !== undefined && sb[k] !== undefined) next[k] = mid(sa[k], sb[k]);

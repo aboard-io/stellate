@@ -4356,6 +4356,15 @@
       "id",
       "value"
     ],
+    "design.genre.action": [
+      "seat",
+      "command",
+      "lab",
+      "k",
+      "value",
+      "args",
+      "axis"
+    ],
     "design.genre.bars": [
       "section",
       "value"
@@ -4445,6 +4454,23 @@
     "design.genre.each": [
       "value"
     ],
+    "design.genre.event": [
+      "source",
+      "section",
+      "repeat",
+      "seat",
+      "bar",
+      "operator",
+      "section",
+      "pitch",
+      "step",
+      "length",
+      "variation",
+      "progression",
+      "a",
+      "g",
+      "width"
+    ],
     "design.genre.feel": [
       "swing",
       "on"
@@ -4476,6 +4502,10 @@
     ],
     "design.genre.kin": [
       "value"
+    ],
+    "design.genre.lab": [
+      "seat",
+      "lab"
     ],
     "design.genre.lane": [
       "lane",
@@ -4752,7 +4782,17 @@
       "id",
       "value"
     ],
+    "design.genre.tile": [
+      "section",
+      "field",
+      "value"
+    ],
     "design.genre.tradition": [
+      "value"
+    ],
+    "design.genre.transition": [
+      "section",
+      "field",
       "value"
     ],
     "design.genre.tune.add": [
@@ -8099,10 +8139,23 @@
       "to",
       "amount"
     ],
+    "playground.capture": [],
     "playground.clone": [
       "player"
     ],
     "playground.close": [],
+    "playground.dialogue": [
+      "on"
+    ],
+    "playground.ensemble": [
+      "mode",
+      "leader",
+      "partner",
+      "amount",
+      "form",
+      "shared",
+      "meet"
+    ],
     "playground.finish": [],
     "playground.group": [
       "who"
@@ -8137,7 +8190,17 @@
       "player",
       "path"
     ],
+    "playground.sample": [
+      "from",
+      "to",
+      "amount"
+    ],
     "playground.stop": [],
+    "playground.translate": [
+      "from",
+      "to",
+      "amount"
+    ],
     "playground.tug": [
       "sound",
       "x",
