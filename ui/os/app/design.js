@@ -235,6 +235,7 @@ function effectEntry(q, cost) {
     lines: (q.lines || []).slice(), init: (q.init || []).slice(), code: JSON.parse(JSON.stringify(q.code || [])), tool: 'MUSIC EFFECT', cost };
   if (q.late!=null) e.late=typeof q.late==='object'?{...q.late}:q.late;
   if (q.automation!=null) e.automation=q.automation;
+  if (q.timed) e.timed=q.timed.slice();
   if (q.about) e.about = String(q.about).toUpperCase().slice(0, 160);
   if (q.spl) e.spl = String(q.spl).slice(0, 20000);
   return e;

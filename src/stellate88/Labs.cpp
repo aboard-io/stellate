@@ -30,7 +30,7 @@ struct Detector {
         mc::Prog p;
         p.name="LABEAR";
         p.code.assign(std::begin(code),std::end(code));
-        ready=mc::verify(p) && p.cost==cost && machine.load(p,sr);
+        ready=mc::verify(p) && p.cost==cost && machine.load(p,sr,sr);
         active=false;
     }
     void prepare(double sr) { load(sr,earCode,earCost); }

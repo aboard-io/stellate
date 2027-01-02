@@ -292,7 +292,7 @@ const entry = (g, name, about, gain) => {
   const e = { mc: mc.VERSION, name: g.instrument ? name : String(name).toUpperCase().slice(0, 24),
     knobs: (g.knobs || KNOBS).slice(0, 4), tool: 'VOICE', graph: g, cost: r.cost, lines: [], init: [], code: [],
     defaults: (g.defaults || [0, 50, 50, 50]).slice(0, 4) };
-  if (r.prog) e.wave = { mc: r.prog.mc, name: e.name, lines: r.prog.lines, init: r.prog.init, code: r.prog.code, ...(wideOf(g) ? { wide: 1 } : {}) }; // (wide: its right side is its own)
+  if (r.prog) e.wave = { mc: r.prog.mc, name: e.name, lines: r.prog.lines, init: r.prog.init, code: r.prog.code, ...(r.prog.timed ? { timed: r.prog.timed } : {}), ...(wideOf(g) ? { wide: 1 } : {}) }; // (wide: its right side is its own)
   if (about) e.about = about;
   if (g.nodes.some(n => n.mod)) e.juice = juiceOf(g);
   // (what runs by itself, whatever the keys do, is a program of its own: rack-net.js)

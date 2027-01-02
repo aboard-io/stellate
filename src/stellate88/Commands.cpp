@@ -901,11 +901,11 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         r.push(Json(more ? 1.0 : 0.0)); // (an EMIT ended the run: another copy follows, inputs[14] one more)
         return r;
     }
-    if (cmd == "voiceRun") { // (52, LIVE: the tests) a voice program run a sample at a time: [program, phase, rate a sample, four knobs 0..100, gate (a sample, or one), velocity] -> L, or null (not liveOk)
+    if (cmd == "voiceRun") { // (52, LIVE: the tests) a voice program run a sample at a time: [program, phase, rate a sample, four knobs 0..100, gate (a sample, or one), velocity, samples a second] -> L, or null (not liveOk)
         const mc::Prog p = mc::fromJson(a[0]);
         if (!mc::liveOk(p)) return Json();
         mc::Machine m;
-        m.load(p, 256);
+        m.load(p, 256, a[6].isNumber() ? D(6) : 48000.0);
         const size_t n = a[1].items().size();
         float k[mc::NKNOB];
         for (int q = 0; q < mc::NKNOB; ++q) k[q] = float(a[3][size_t(q)].num(q < 4 ? 0 : 50)); // (P5..P16 left out: 50, as a slot's)
@@ -947,12 +947,12 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         return r;
     }
     if (cmd == "microRun") { // (49, VOICE DESIGN: the tests) a DSP-88 program run on a block: [program, left, right, four knobs 0..100, rate, scale, key, voice, gate, velocity,
-                             // (49.4) the KEY (mono, or null), the track's note, the song playing, [bpm, place, sixteenths a sample]] -> [left, right]
+                             // (49.4) the KEY (mono, or null), the track's note, the song playing, [bpm, place, sixteenths a sample], the samples a second] -> [left, right]
         mc::Prog p = mc::fromJson(a[0]);
         for (const auto& m : p.irs) if (!m.name.empty() && m.name[0] != '@' && !have(bnk.findGroup(m.name))) return Json();
         resolveImpulses(p, bnk); // (spec 73: a CONV on a sample heard outside a song too)
         mc::Machine m;
-        m.load(p, a[4].isNumber() ? D(4) : 48000.0);
+        m.load(p, a[4].isNumber() ? D(4) : 48000.0, a[14].isNumber() ? D(14) : 48000.0);
         if (a[5].isNumber()) m.setScale(a[5].integer(0xFFF), a[6].integer(0)); // (THE RACKS: QUANT's scale and key, DRIFT's voice)
         if (a[7].isNumber()) m.setVoice(uint32_t(a[7].integer(0)));
         if (a[8].isNumber()) m.setNote(D(8), a[9].num(1)); // (THE RACKS: KNOTE's gate and velocity)

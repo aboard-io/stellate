@@ -55,6 +55,8 @@ struct Native {
 };
 std::unique_ptr<Native> makeNative(const std::string& name, double sr);
 
+void inTime(Prog& p, double hz); // (a machine's own copy of a program: its times read anew at HZ samples a second)
+
 /// Execute one DSP-88 program. Load on the control thread, then render blocks
 /// on the audio thread. Registers and delay lines persist between blocks.
 class Machine {
@@ -63,9 +65,11 @@ public:
     ~Machine();
     /// Copy a verified program, allocate its buffers and reset its state.
     /// @param p Program already checked by `verify`.
-    /// @param sr Audio frames per second.
+    /// @param sr The program's own rate: audio frames per second, or a voice's samples a cycle.
     /// @return The program's `ok` flag. A rejected program produces silence.
-    bool load(const Prog& p, double sr);
+    /// @param hz Samples a second, which the program's times are read at: SR itself, for a program that plays. 48000 for one
+    /// printed or tried at a rate that is no real one.
+    bool load(const Prog& p, double sr, double hz = 48000);
     void prepare(double sr);             // the lines remade at a new rate, the state reset
     void reset();
     /// Process `n` stereo frames. Input and output may share buffers.
@@ -91,14 +95,18 @@ public:
     void setRate(double rate) { srate = rate; }
     // (52, LIVE) a voice's machine: made once with its code's room (reserveLive, off the audio thread), then bound to a
     // program at each note on the audio thread with nothing allocated (bindLive: a liveOk program, else refused)
-    void reserveLive() { ring.assign(size_t(RING), 0.f); clean.assign(size_t(NCLEAN), Near()); ends.assign(size_t(NCLEAN), Twice()); edges.assign(size_t(NCLEAN), Corner()); pr.code.reserve(MAXLIVE); pr.tables.reserve(NTAB); dec.reserve(MAXLIVE); opCache.reserve(size_t(MAXLIVE) * CACHE_STRIDE); }
+    void reserveLive(double hz = 48000) { pr.timed.reserve(MAXTIMED); lineRoom(hz); clean.assign(size_t(NCLEAN), Near()); ends.assign(size_t(NCLEAN), Twice()); edges.assign(size_t(NCLEAN), Corner()); pr.code.reserve(MAXLIVE); pr.tables.reserve(NTAB); dec.reserve(MAXLIVE); opCache.reserve(size_t(MAXLIVE) * CACHE_STRIDE); }
+    void lineRoom(double hz) { if (ring.size() < size_t(ringAtRate(hz))) ring.assign(size_t(ringAtRate(hz)), 0.f); } // (its own short line, as long in seconds at HZ: off the audio thread)
     bool has(const Prog& p) const { return pr.ok && live && pr.hash == p.hash && pr.code.size() == p.code.size(); } // (that program, decoded)
-    bool bindLive(const Prog& p) {
-        if (!liveOk(p) || p.code.size() > pr.code.capacity()) { pr.ok = false; dec.clear(); return false; }
-        if (pr.ok && live && pr.hash == p.hash && pr.code.size() == p.code.size()) { reset(); return true; } // (the same program again: decoded already)
+    // HZ: the engine's samples a second, which the program's times are read at (srate is a voice's samples a cycle)
+    bool bindLive(const Prog& p, double hz = 48000) {
+        if (!liveOk(p) || p.code.size() > pr.code.capacity() || p.timed.size() > pr.timed.capacity()) { pr.ok = false; dec.clear(); return false; }
+        if (pr.ok && live && hertz == hz && pr.hash == p.hash && pr.code.size() == p.code.size()) { reset(); return true; } // (the same program again: decoded already)
         glides = 0;
         pr.code.assign(p.code.begin(), p.code.end());
         std::memcpy(pr.init, p.init, sizeof pr.init);
+        pr.timed.assign(p.timed.begin(), p.timed.end());
+        hertz = hz; inTime(pr, hertz);
         pr.lines.clear(); pr.natives.clear();
         pr.tables.assign(p.tables.begin(), p.tables.end()); // (within the room reserved: the data shared, not copied)
         pr.ok = true; pr.cost = p.cost; pr.hash = p.hash; pr.vec = false; pr.aux = p.aux;
@@ -244,7 +252,8 @@ private:
     double seen[KIN + 3 + NKNOB - 4] = {}; // the inputs when the hoisted last ran (and the gate, the velocity, the track's note, P5..P16)
     bool fresh = true;             // (all of them to run)
     // (retune) what is on its way: an instruction's number (AT its place) or a scalar register (AT -1 less it)
-    double juice = 0, push = 0, hertz = 48000;
+    double juice = 0, push = 0, hertz = 48000; // (the samples a second)
+    bool ownRate = false;              // (its rate is the samples a second: a track's program, not a voice's)
     struct Osc { double off = 0, y = 0, aim = 0, pace = 1; uint32_t s = 0; int left = 0, turn = 0; bool met = false; };
     double wander(Osc& o, int which, double hz, double pit, double& ph);
     static constexpr int NOSC = 24; // (the oscillators of a program that run free; one past them is perfect)
@@ -291,8 +300,8 @@ private:
 // in lockstep across 4-lane Simd.h d4 vectors with zero heap allocations on the audio thread.
 class MachineQuad {
 public:
-    void reserveLive();
-    bool bindLive(const Prog& p);
+    void reserveLive(double hz = 48000);
+    bool bindLive(const Prog& p, double hz = 48000);
     void reset();
     void resetVoice(int v);
     void setRate(int v, double rate) { if (v >= 0 && v < 4) srate[v] = rate; }

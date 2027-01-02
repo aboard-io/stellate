@@ -48,7 +48,7 @@ struct Rack : Unit {
         const Config& c = b.data ? *static_cast<const Config*>(b.data) : *made;
         const bool fresh = !bound || (pending && !on.slur);
         wide = c.prog.wide;
-        if (fresh) { loud = -1; apart = false; bound = m.bindLive(c.prog); m.setVoice(c.hand && on.circuit ? on.circuit ^ c.twin * 2654435761u : on.seed); ph = 0; juice.reset(); } else if (b.data) m.retune(c.prog);
+        if (fresh) { loud = -1; apart = false; bound = m.bindLive(c.prog, sr); m.setVoice(c.hand && on.circuit ? on.circuit ^ c.twin * 2654435761u : on.seed); ph = 0; juice.reset(); } else if (b.data) m.retune(c.prog);
         if (pending) { if (fresh) { env = 0; lv = -1; } if (!on.slur || !stage || stage == 4) stage = 1; }
         pending = false; const float hit = Juice::touch(b.vel); juice.set(c.juice, float(sr), hit); if (apart) juiceR.set(c.juice, float(sr), hit); m.setJuice(juice.amount(), sr, hit);
         gain = c.gain; shape = b.in[X] * 100;
@@ -103,7 +103,7 @@ std::unique_ptr<Unit> make(const Decl& d, const Json& config, double sr, std::st
     auto u = std::make_unique<Rack>();
     u->decl = &d; u->sr = sr; u->made = readConfig(config);
     if (!mc::liveOk(u->made->prog)) { if (why) *why = u->made->prog.ok ? "the rack is longer than a voice runs" : "the rack does not run: " + u->made->prog.error; return nullptr; }
-    u->m.reserveLive(); u->reset();
+    u->m.reserveLive(sr); u->reset();
     return u;
 }
 Decl declare() {

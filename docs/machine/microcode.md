@@ -24,6 +24,7 @@ Each entry in `song.micro` is a plain object. A song holds up to 64 designs.
 | `code` | the instructions, each `[op, d, a, b, imm, f]`. `op` is a name or its number. `f` 1 rounds the result to a 32-bit float |
 | `lines` | the delay lines' lengths, in seconds |
 | `init` | starting values for the K registers |
+| `timed` | which of those numbers are times, each `[place, kind, log]`. See below |
 | `natives` | machine inserts used as blocks, by name. `"FILTER:2"` picks a mode |
 | `tables` | tables to read, each a list of points or `{ frames, data }` |
 | `frames`, `irs` | the spectra's sizes, and the impulses a convolution uses |
@@ -33,6 +34,8 @@ Each entry in `song.micro` is a plain object. A song holds up to 64 designs.
 A design also carries what the editors need: `about`, `knobs`, `defaults`, `graph` (its nodes and cables), `tool`, `cost`, `error`, and `spl`, the script it was written as (up to 20,000 characters). A voice keeps its program in `wave` and a mangle in `nm`.
 
 By default, a knob glides to its new value across the block. Choose `"step"` to apply changes at the start of the block. Set `automation` to 16 or 32 to run scalar instructions every 16 or 32 samples. This multiplies their cost by four or two, respectively.
+
+A program holds its times in samples at 48 kHz. `timed` lists them, and a machine at another rate works each out again as it loads the program. The place is an instruction's number, or `-1 - K` for a starting value. The kinds are 1 for a step a sample, 2 for a step squared, 3 for a count of samples, and 4 for a smoother's coefficient, with the log2 of what it keeps each sample. The compiler writes the list. At 48 kHz nothing is worked out again. `tests/rack-rates.test.mjs` plays each timed module at 44.1, 48 and 96 kHz.
 
 ### Versions
 
@@ -112,6 +115,7 @@ A program that changes while it plays is made ready off the audio thread, then f
 |---|---|
 | the whole | `TOO LONG`, `OVER BUDGET: n CYCLES`, `MICROCODE VERSION n NOT KNOWN` |
 | memory | `TOO MANY LINES`, `A LINE'S LENGTH`, `TOO MUCH LINE MEMORY`, `TOO MANY TABLES` |
+| times | `A TIME'S PLACE` |
 | one step | `NO SUCH INSTRUCTION`, `AN OPERAND OUT OF RANGE`, `A CONSTANT OUT OF RANGE`, `AN INSTRUCTION OF A LATER MICROCODE` |
 | native blocks | `NO SUCH NATIVE BLOCK`, `TOO MANY NATIVE BLOCKS` |
 | regions and rates | `A SAMPLE WITHOUT AN END`, `A LINE IN AND OUT OF A SAMPLE REGION`, `AN UP WITHOUT A DOWN`, `A DOWN AT ANOTHER RATE THAN ITS UP` |
@@ -215,7 +219,7 @@ KFN and BFN share these functions: 0 log2, 1 2^a, 2 log10, 3 10^a, 4 sin 2πa, 5
 | DCUBIC | 18 | reads a line between four |
 | DWRITE | 2 | writes a line |
 | DLOOP | 12 | a delay fed back on itself, down to a loop shorter than a chunk. Lines 0 to 3 |
-| BRING | 40 | a short line of a voice's own, 4096 samples (two in a program: 2048 each), fed back through a tone, with six taps. The one delay a rack may have |
+| BRING | 40 | a short line of a voice's own, 85 ms at any sample rate (two in a program: 42 ms each), fed back through a tone, with six taps. The one delay a rack may have |
 | TREAD | 14 | reads a table: as a wave, once, or looped |
 
 **Bands.** Prices are for one band.

@@ -3367,7 +3367,7 @@ end`);
     const render = (inL, inR = inL) => {
       const n = Math.min(inL.length, most), L = new Float32Array(n), R = new Float32Array(n);
       if (!n) return { L, R };
-      const m = MC.machine(prog, sr);
+      const m = MC.machine(prog, sr, { hz: sr });
       for (let i = 0; i < n; i += 1024) {
         const e = Math.min(n, i + 1024), out = m.run(inL.subarray(i, e), inR.subarray(i, e), k, bpm, inc * i, inc);
         for (let j = i; j < e; ++j) {
@@ -3397,7 +3397,7 @@ end`);
     const quiet = a => {
       const n = Math.min(most, 2 * seg + lag), x = new Float32Array(n);
       for (let i = 0; i < n; ++i) x[i] = (i < seg ? a : 0.01) * Math.sin(w * i);
-      const m = MC.machine(prog, sr), L = new Float32Array(n);
+      const m = MC.machine(prog, sr, { hz: sr }), L = new Float32Array(n);
       for (let i = 0; i < n; i += 1024) { const e = Math.min(n, i + 1024), out = m.run(x.subarray(i, e), x.subarray(i, e), k, bpm, inc * i, inc); for (let j = i; j < e; ++j) L[j] = ((out.L[j - i] ?? 0) + (out.R[j - i] ?? 0)) / 2; }
       let re = 0, im = 0; const a0 = seg + Math.round(0.002 * sr) + lag, a1 = Math.min(n, seg + Math.round(0.012 * sr) + lag);
       for (let i = a0; i < a1; ++i) { const li = L[i] ?? 0, v = Number.isFinite(li) ? li : 0; re += v * Math.cos(w * i); im += v * Math.sin(w * i); }

@@ -288,7 +288,7 @@ function startTest() {
   if (!first) return;
   test.plot=undefined;
   const id=++session;
-  let dsp=window.S88Micro.machine(first.read.prog,testRate);
+  let dsp=window.S88Micro.machine(first.read.prog,testRate,{hz:testRate});
   if (!dsp.ok) { test.stop(); return; }
   let previousValues=first.values;
   let phase=0, pos=0, elapsed=0, step=0, peak=1, read=first.read;
@@ -304,7 +304,7 @@ function startTest() {
       if (circuit(read.prog)!==circuit(d.read.prog)) {
         if (!test.loop) {test.stop();return null;}
         prior=dsp;
-        dsp=window.S88Micro.machine(d.read.prog,testRate);
+        dsp=window.S88Micro.machine(d.read.prog,testRate,{hz:testRate});
         if (!dsp.ok) {test.stop();return null;}
       }
       const a=read.face, b=d.read.face;
@@ -432,7 +432,7 @@ function renderDesign(p,n) {
     return [out,out];
   }
   if (!p.code?.length) return null;
-  const dry=testSignal(false,length), m=window.S88Micro.machine(p,rate,{note:n,gate:1,vel:0.8});
+  const dry=testSignal(false,length), m=window.S88Micro.machine(p,rate,{hz:rate,note:n,gate:1,vel:0.8});
   if (!m.ok) return null;
   const bpm=M.song.bpm||120, inc=bpm/(15*rate), L=new Float32Array(length), R=new Float32Array(length);
   for (let i=0;i<length;i+=1024) { const part=dry.subarray(i,Math.min(length,i+1024)), r=m.run(part,part,kn,bpm,inc*i,inc); L.set(r.L.subarray?r.L.subarray(0,part.length):r.L.slice(0,part.length),i); R.set(r.R.subarray?r.R.subarray(0,part.length):r.R.slice(0,part.length),i); }
@@ -546,7 +546,7 @@ function renderEffect(d) {
   runJsFallback();
   function runJsFallback() {
   if (!current()) return;
-  const dsp=window.S88Micro.machine(d.read.prog,testRate,{bandMeter,bandPreview,note:d.note,gate:+(release>0),vel:velocity});
+  const dsp=window.S88Micro.machine(d.read.prog,testRate,{hz:testRate,bandMeter,bandPreview,note:d.note,gate:+(release>0),vel:velocity});
   if (!dsp.ok) { d.error='The DSP could not load this program.'; return; }
   const bpm=d.bpm, inc=bpm/(15*testRate);
   const left=new Float32Array(d.dry.length), right=new Float32Array(left.length);

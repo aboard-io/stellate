@@ -118,7 +118,7 @@ Need Engine::roomNeed(const Room& r) const {
     more(r.mics, lent->mics.made(), sizeof(eng::Capture));
     more(r.moveds, lent->moveds.made(), sizeof(Patch) + 2 * heap::KB);
     more(r.curves, lent->curves.made(), sizeof(NoteExpr));
-    more(r.racks, lent->racks.made(), sizeof(mc::Machine) + 180 * heap::KB);
+    more(r.racks, lent->racks.made(), sizeof(mc::Machine) + 180 * heap::KB + size_t(mc::ringAtRate(sr) - mc::RING) * sizeof(float));
     more(r.choirs, lent->choirs.made(), sizeof(Choir));
     more(r.voxes, lent->voxes.made(), sizeof(Choir::Vox));
     more(r.voxes > 0, lent->desks.made(), sizeof(Choir::Desk));
@@ -159,7 +159,8 @@ void Engine::provide(const Room& r) {
         if (r.moved != nullptr) static_cast<PatchVoice&>(p) = *r.moved;
     });
     lent->curves.room(r.curves);
-    lent->racks.room(r.racks, [](mc::Machine& m) { m.reserveLive(); });
+    lent->racks.room(r.racks, [&](mc::Machine& m) { m.reserveLive(sr); });
+    lent->racks.resting([&](mc::Machine& m) { m.lineRoom(sr); }); // (one made at a lower rate)
     lent->choirs.room(r.choirs);
     lent->voxes.room(r.voxes);
     lent->desks.room(r.voxes > 0);

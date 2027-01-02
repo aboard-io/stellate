@@ -153,6 +153,10 @@
   const NVEC = 4, NLANE = 32; // (49.4) the vector registers V0..V3, each up to 32 lanes
   // (version 4, spec 72: SAMPLE ... END; sixteen knobs, P5..P16 in K128..K139; 256 registers, 8 lines, 1024 instructions)
   const VERSION = 4, CHUNK = 64, NBUF = 16, NK = 256, NK1 = 64, NK3 = 128, KIN = 8, KP5 = 128, NKNOB = 16, NBQ = 16, NLINE = 8, RING = 4096, NRING = 2, NLINE3 = 4, LINE_SECS = 25.6, LINE_FREE = 6.4, LINE_STEP = 0.4;
+  // (a program's times) what it holds in samples is written for 48 kHz, and `timed` says where: [place, kind, log?], PLACE an
+  // instruction's number, or a starting value's -1 - K. A machine at another rate reads each anew as it loads: STEP a
+  // step a sample, STEP2 one squared, SPAN a count of samples, LAG a one-pole's coefficient (LOG: log2 of what it keeps)
+  const T_STEP = 1, T_STEP2 = 2, T_SPAN = 3, T_LAG = 4, MAXTIMED = 512;
   const NCLEAN = 48, MAXCODE = 1024, MAXCODE3 = 256, MAXLIVE = 512, REGION_STEP = 2, SCALAR_PER_CYCLE = 8, CAPACITY = 1536;
   /** @type {Record<string, number>} */
   const IDX = Object.fromEntries(OPS.map((o, i) => [o[0], i]));
@@ -293,6 +297,7 @@
     if (points > TAB_POINTS) return fail('TOO MUCH TABLE MEMORY');
     const FR = window.S88MicroFrame, frames = p.frames || [];
     if ((frames.length || (p.irs || []).length) && FR) { const e = FR.verifyFrames(p); if (e) return fail(e); } // (49.6: its spectra and impulses)
+    if (p.timed !== undefined && !(Array.isArray(p.timed) && p.timed.length <= MAXTIMED && p.timed.every(t => Array.isArray(t) && Number.isInteger(t[0]) && t[0] < code.length && t[0] >= -nkOf(v) && !(t[0] < 0 && isInput(-1 - t[0])) && Number.isInteger(t[1]) && t[1] >= T_STEP && t[1] <= T_LAG && (t[1] !== T_LAG || (Number.isFinite(t[2]) && Number(t[2]) <= 0))))) return fail("A TIME'S PLACE");
     { const L = lateOf(p); if (L.bad || L.k < -1 || L.k >= (v >= 4 ? NKNOB : 4) || !Number.isFinite(L.lo) || !Number.isFinite(L.hi) || L.lo < 0 || L.hi < 0 || L.lo > LATE_MS || L.hi > LATE_MS) return fail('A LATENCY OF 0 TO 50 MS ON A KNOB'); // (spec 69)
       if (L.samples < 0) return fail('A LATENCY OF 0 TO ' + LATE_SAMPLES + ' SAMPLES'); } // (74.1)
     /** @type {[string, number, number, number, number, number][]} */
@@ -1245,8 +1250,18 @@
     let inRegion = false;
     /** @type {number[]} */ const later = [];
     const give = (/** @type {number} */ r) => { if (inRegion) later.push(r); else bFree.push(r); };
-    /** @type {Map<number, number>} */ const kConst = new Map();
+    /** @type {Map<number, number>} */ const kConst = new Map(), kSpan = new Map();
+    // what of the program is a time, written for 48 kHz: a machine at another rate reads each anew when it loads (atRate)
+    /** @type {[number, number, number?][]} */ const timed = [];
+    /** a register holds a time of KIND @param {number} k @param {number} kind @param {number} [log] */
+    const timedK = (k, kind, log) => { timed.push(log === undefined ? [-1 - k, kind] : [-1 - k, kind, log]); };
+    /** the instruction just written has a time of KIND for its number @param {number} kind @param {number} [log] */
+    const timedI = (kind, log) => { timed.push(log === undefined ? [code.length - 1, kind] : [code.length - 1, kind, log]); };
+    /** log2 of what a one-pole of MS keeps each sample @param {number} ms */
+    const keeps = ms => -Math.LOG2E / (ms * 0.001 * 48000);
     const constK = (/** @type {number} */ v) => { let k = kConst.get(v); if (k === undefined) { k = kNew(); emit('KSET', k, 0, 0, v); kConst.set(v, k); } return k; };
+    /** a constant number of samples, one register for all that are the same @param {number} v */
+    const spanK = v => { let k = kSpan.get(v); if (k === undefined) { k = kNew(); emit('KSET', k, 0, 0, v); timedI(T_SPAN); kSpan.set(v, k); } return k; };
     // a setting not wired: its number, one register for all that are the same. A knob on a rack's faceplate keeps one of
     // its own, so that turning it changes numbers only and the program can go on under a held note (Machine::retune)
     const paramK = (/** @type {CompNode} */ n, /** @type {string} */ nm) => { if (share || !(n.mod && n.knobs && n.knobs[nm])) return constK(P(n, nm)); const k = kNew(); emit('KSET', k, 0, 0, P(n, nm)); return k; };
@@ -1349,7 +1364,8 @@
           const a = inputV(n, 0);
           if (T === 'ENVS') { // (a FALL cabled: its coefficient worked out each chunk, 1 - 2^(-log2 e / (ms x 48)))
             const co = (/** @type {number} */ ms) => 1 - Math.exp(-1 / (ms * 0.001 * 48000)), k0 = kRun([co(P(n, 'rise')), co(P(n, 'fall'))]), v = vTake();
-            if (feeds.get(n.id + ':1')) { const f = inputC(n, 1), t = k0 + 1; emit('KMULI', t, f.c, 0, 48); emit('KMAX', t, t, constK(1)); emit('KDIV', t, constK(-Math.LOG2E), t); emit('KFN', t, t, 0, 1); emit('KMULI', t, t, 0, -1); emit('KADDI', t, t, 0, 1); }
+            timedK(k0, T_LAG, keeps(P(n, 'rise'))); if (!feeds.get(n.id + ':1')) timedK(k0 + 1, T_LAG, keeps(P(n, 'fall')));
+            if (feeds.get(n.id + ':1')) { const f = inputC(n, 1), t = k0 + 1; emit('KMULI', t, f.c, 0, 48); timedI(T_SPAN); emit('KMAX', t, t, constK(1)); emit('KDIV', t, constK(-Math.LOG2E), t); emit('KFN', t, t, 0, 1); emit('KMULI', t, t, 0, -1); emit('KADDI', t, t, 0, 1); }
             emit('VENV', v, a.v, k0); done(a); out(0, { v, lanes: a.lanes }); continue;
           }
           if (T === 'TIMES') { const b = inputV(n, 1); if (b.lanes !== a.lanes) throw new Error('Banks of different bands'); const v = vTake(); emit('VMUL', v, a.v, b.v); done(a, b); out(0, { v, lanes: a.lanes }); continue; }
@@ -1374,11 +1390,12 @@
         }
         if (T === 'NUMBER') { out(0, { c: paramK(n, 'v') }); continue; }
         if (T === 'GATE' || T === 'VELOCITY') { const k = kNew(); emit('KNOTE', k, 0, 0, T === 'GATE' ? 0 : 1); out(0, { c: k }); continue; }
-        if (T === 'NOTE') { const k = kNew(); emit('KMULI', k, 4, 0, 261.6255653 / 48000); emit('KFN', k, k, 0, 0); emit('KMULI', k, k, 0, -1); out(0, { c: k }); continue; } // (K4: a voice's samples a cycle)
-        if (T === 'HERTZ') { // (its Hz times the samples a cycle over 48000: K4 is the rate, a voice's samples a cycle)
+        if (T === 'NOTE') { const k = kNew(); emit('KMULI', k, 4, 0, 261.6255653 / 48000); timedI(T_STEP); emit('KFN', k, k, 0, 0); emit('KMULI', k, k, 0, -1); out(0, { c: k }); continue; } // (K4: a voice's samples a cycle)
+        if (T === 'HERTZ') { // (its Hz times the samples a cycle over the samples a second: K4 is the rate, a voice's samples a cycle)
           const k = kNew();
           if (feeds.get(n.id + ':0')) { const hz = inputC(n, 0); emit('KMUL', k, hz.c, 4); emit('KMULI', k, k, 0, 1 / 48000); }
           else emit('KMULI', k, 4, 0, P(n, 'hz') / 48000);
+          timedI(T_STEP);
           out(0, { c: k }); continue;
         }
         if (T === 'BEATS') { const k = kNew(); emit('KDIV', k, constK(60 * P(n, 'beats')), 5); out(0, { c: k }); continue; }
@@ -1494,6 +1511,7 @@
           const dep = P(n, 'depth'), kd = dep === 1 ? -1 : constK(dep), per = 48000 / P(n, 'rate'), old = P(n, 'mode') >= 0.5;
           const seed = (0x9E3779B9 ^ (nextK * 7919)) >>> 0, pad = !old || (nextK < KP5 && nextK + 6 > KP5) || nextK + 6 > NK;
           const k0 = kRun(old && !pad ? [seed, -2, 0, 0] : [seed, old ? -2 : -1, 0, 0, per, Math.min(1, 3 / per)]), b = bTake();
+          if (!old) { timedK(k0 + 4, T_SPAN); timedK(k0 + 5, T_STEP); }
           emit('BDRIFT', b, 0, k0); if (kd >= 0) emit('BMULK', b, b, kd);
           out(0, { a: b }); continue;
         }
@@ -1654,11 +1672,13 @@
         else if (T === 'RING') {
           const hz = inputA(n, 1), fb = inputA(n, 2), tapped = rcount(n.id + ':1') > 0; more.push(hz, fb);
           const k0 = kRun([0, 0, 0, 0, 0, 1 - Math.exp(-2 * Math.PI * P(n, 'tone') / 48000), ...[1, 2, 3, 4, 5, 6].map(k => (tapped ? P(n, 'tap' + k) : 0))]);
+          timedK(k0 + 5, T_LAG, -2 * Math.PI * P(n, 'tone') / 48000 * Math.LOG2E);
           emit('BRING', b, x.a, k0, hz.a + 16 * fb.a);
           if (tapped) { const b2 = bTake(); emit('BK', b2, k0 + 3); out(1, { a: b2 }); }
         }
         else if (T === 'CHASE') {
           const hz = inputA(n, 1); more.push(hz); const k0 = kRun([0, 0, 0, 0, 0, 0, 1 - Math.exp(-1 / (P(n, 'lag') * 0.001 * 48000)), P(n, 'range'), Math.round(P(n, 'times'))]);
+          timedK(k0 + 6, T_LAG, keeps(P(n, 'lag')));
           emit('BCHASE', b, x.a, k0, hz.a + 16 * Math.round(P(n, 'type')));
           /** @type {[number, number][]} */ const chaseOuts = [[1, 5], [2, 1]];
           for (const [o, r] of chaseOuts) if (rcount(n.id + ':' + o) > 0) { const b2 = bTake(); emit('BK', b2, k0 + r); out(o, { a: b2 }); }
@@ -1693,19 +1713,22 @@
         }
         else if (T === 'LPG') {
           const c = inputA(n, 1), co = (/** @type {number} */ ms) => 1 - Math.exp(-1 / (ms * 0.001 * 48000)); more.push(c);
-          emit('BLPG', b, x.a, kRun([0, 0, 0, co(P(n, 'attack')), co(P(n, 'fall')), P(n, 'hz'), P(n, 'range')]), c.a + 16 * Math.round(P(n, 'mode')));
+          const k0 = kRun([0, 0, 0, co(P(n, 'attack')), co(P(n, 'fall')), P(n, 'hz'), P(n, 'range')]); timedK(k0 + 3, T_LAG, keeps(P(n, 'attack'))); timedK(k0 + 4, T_LAG, keeps(P(n, 'fall')));
+          emit('BLPG', b, x.a, k0, c.a + 16 * Math.round(P(n, 'mode')));
         } else if (T === 'FUNC') { // (a time cabled: its step a sample worked out each chunk)
-          const rf = [1, 2].map(i => feeds.get(n.id + ':' + i) ? inputC(n, i) : null), one = rf[0] || rf[1] ? constK(1) : -1, least = one >= 0 ? constK(0.0002 * 48000) : -1;
+          const rf = [1, 2].map(i => feeds.get(n.id + ':' + i) ? inputC(n, i) : null), one = rf[0] || rf[1] ? constK(1) : -1, least = one >= 0 ? spanK(0.0002 * 48000) : -1;
           const sh = P(n, 'shape'), k0 = kRun([0, 0, 0, rf[0] ? 0 : 1 / (P(n, 'rise') * 48000), rf[1] ? 0 : 1 / (P(n, 'fall') * 48000), sh === 0 ? 0 : Math.pow(2, 4 * sh) - 1]);
-          rf.forEach((c, i) => { if (c) { emit('KMULI', k0 + 3 + i, c.c, 0, 48000); emit('KMAX', k0 + 3 + i, k0 + 3 + i, least); emit('KDIV', k0 + 3 + i, one, k0 + 3 + i); } });
+          rf.forEach((c, i) => { if (!c) timedK(k0 + 3 + i, T_STEP); else { emit('KMULI', k0 + 3 + i, c.c, 0, 48000); timedI(T_SPAN); emit('KMAX', k0 + 3 + i, k0 + 3 + i, least); emit('KDIV', k0 + 3 + i, one, k0 + 3 + i); } });
           emit('BFUNC', b, x.a, k0, Math.round(P(n, 'mode')));
         } else if (T === 'SLOPE') {
           const t = inputA(n, 1), o = [2, 3].map(i => (feeds.get(n.id + ':' + i) ? inputA(n, i) : null)), st = (/** @type {string} */ k) => 1 / (P(n, k) * 48000); more.push(t); for (const c of o) if (c) more.push(c);
-          emit('BSLOPE', b, x.a, kRun([0, 0, 0, 0, st('rise'), st('fall')]), t.a + 16 * (o[0] ? o[0].a : t.a) + 256 * (o[1] ? o[1].a : t.a) + (o[0] ? 4096 : 0) + (o[1] ? 8192 : 0));
+          const k0 = kRun([0, 0, 0, 0, st('rise'), st('fall')]); timedK(k0 + 4, T_STEP); timedK(k0 + 5, T_STEP);
+          emit('BSLOPE', b, x.a, k0, t.a + 16 * (o[0] ? o[0].a : t.a) + 256 * (o[1] ? o[1].a : t.a) + (o[0] ? 4096 : 0) + (o[1] ? 8192 : 0));
           if (rcount(n.id + ':1') > 0) { const e = bTake(); emit('BCMP', e, b, x.a, 2); out(1, { a: e }); } // (it rests where its input is, to the bit)
         } else if (T === 'RIDE') {
           const br = inputA(n, 1), go = inputA(n, 2), sec = 1 / 48000; more.push(br, go);
           const k0 = kRun([0, Math.max(P(n, 'chain'), 2 * Math.sqrt(P(n, 'gravity'))) * sec, 1, 16 * P(n, 'gravity') * sec * sec, P(n, 'drag') * sec, P(n, 'chain') * sec, ...STAGES.slice(0, 8).map(k => P(n, 'h' + k))]), at = bTake();
+          timedK(k0 + 1, T_STEP); timedK(k0 + 3, T_STEP2); timedK(k0 + 4, T_STEP); timedK(k0 + 5, T_STEP);
           emit('BRIDE', at, x.a, k0, br.a + 16 * go.a);
           const wants = [0, 1, 2, 3].map(i => rcount(n.id + ':' + i) > 0), f = wants[0] || wants[1] ? bTake() : -1;
           if (f >= 0) { // (from the post, how far to the next one's height: a straight line less the post's own, and then bent to the track's curve)
@@ -1713,14 +1736,14 @@
             if (wants[1]) { const dn = bTake(), v = kNew(), no = bTake(); emit('KMOV', v, k0 + 1); emit('BMULK', dn, lin, v); emit('BSET', no, 0, 0, 0); emit('BGT', dn, no, dn); give(no); out(1, { a: dn }); }
             emit('BFLOOR', f, at); emit('BSUB', f, at, f); emit('BMUL', lin, lin, f); emit('BMUL', lin, lin, f); emit('BMULI', f, f, 0, -2); emit('BADDI', f, f, 0, 3); emit('BMUL', lin, lin, f); emit('BADD', b, b, lin); give(lin); give(f);
           }
-          if (wants[2]) { const k = kNew(); emit('KMULI', k, k0 + 1, 0, 4800); out(2, { c: k }); }
+          if (wants[2]) { const k = kNew(); emit('KMULI', k, k0 + 1, 0, 4800); timedI(T_SPAN); out(2, { c: k }); }
           if (wants[3]) out(3, { a: at }); else give(at);
         } else if (T === 'SH') { const t = inputA(n, 1); more.push(t); emit('BSH', b, x.a, kRun([0, 0]), t.a); }
         else if (T === 'SLEW') {
           const st = (/** @type {number} */ secs) => secs > 0 ? 1 / (secs * 48000) : 1e9, f0 = feeds.get(n.id + ':0'), v0 = f0 ? val.get(f0.node.id + ':' + f0.out) : null;
           const run = (/** @type {number} */ from) => { // (a time cabled: its step a sample worked out as it moves, as FUNC's)
             const ts = [1, 2].map(i => feeds.get(n.id + ':' + i) ? inputC(n, i) : null), k0 = kRun([from, ts[0] ? 0 : st(P(n, 'up')), ts[1] ? 0 : st(P(n, 'down'))]);
-            ts.forEach((c, i) => { if (c) { emit('KMULI', k0 + 1 + i, c.c, 0, 48000); emit('KMAX', k0 + 1 + i, k0 + 1 + i, constK(1)); emit('KDIV', k0 + 1 + i, constK(1), k0 + 1 + i); } }); return k0; };
+            ts.forEach((c, i) => { if (!c) timedK(k0 + 1 + i, T_STEP); else { emit('KMULI', k0 + 1 + i, c.c, 0, 48000); timedI(T_SPAN); emit('KMAX', k0 + 1 + i, k0 + 1 + i, constK(1)); emit('KDIV', k0 + 1 + i, constK(1), k0 + 1 + i); } }); return k0; };
           if (v0 && v0.c != null) { // a control in (a knob): it starts where the control is, not at 0, then moves no faster than set
             // (a million up, so the first-use test of KIFNEG, below zero, never meets a real value)
             const goal = kNew(), k0 = run(-1);
@@ -1736,8 +1759,9 @@
         else if (T === 'FLOOR') emit('BFLOOR', b, x.a);
         else if (T === 'SINE') emit('BSIN', b, x.a);
         else if (T === 'FOLLOW' || T === 'SMOOTH') {
-          const k = kNew(), coef = 1 - Math.exp(-1 / (P(n, 'ms') * 0.001 * 48000)); // (at 48 kHz)
+          const k = kNew(), coef = 1 - Math.exp(-1 / (P(n, 'ms') * 0.001 * 48000));
           if (T === 'FOLLOW') { emit('BABS', b, x.a); emit('BLAG', b, b, k, coef); } else emit('BLAG', b, x.a, k, coef);
+          timedI(T_LAG, keeps(P(n, 'ms')));
         }
         done(x, ...more);
         out(0, { a: b });
@@ -1770,6 +1794,7 @@
     if (frames.length) prog.frames = frames;
     if (irs.length) prog.irs = irs;
     if (tables.length) prog.tables = tables;
+    if (timed.length) prog.timed = timed;
     const v = verify(prog);
     if (!v.ok) return { ok: false, error: v.error, prog, cost: v.cost };
     const places = looked.map(f => {
@@ -1965,15 +1990,29 @@
   const hbDown = (s, o, x, n, y) => { for (let i = 0; i < n; ++i) { const e = Number(x[2 * i]), od = Number(x[2 * i + 1]); y[i] = 0.5 * (hbPath(e, s, o, 0) + hbPath(Number(s[o + 12]), s, o + 6, 1)); s[o + 12] = od; } };
   /** @param {Float64Array} s @param {number} o @param {number} n */
   const flush = (s, o, n) => { for (let q = o; q < o + n; ++q) if (Math.abs(Number(s[q])) < 1e-30) s[q] = 0; };
+  /** a machine's own short line at a rate, in samples: as long in seconds, and a power of two @param {number} hz */
+  const ringAtRate = hz => { let n = RING; while (n < RING * (hz / 48000) && n < RING * 16) n *= 2; return n; };
+  /** a program as a machine at HERTZ samples a second runs it: its times read anew, to the bit as the engine reads them (timeAt)
+   * @template {Partial<MicroProg>} P @param {P} p @param {number} hertz @returns {P} */
+  const atRate = (p, hertz) => {
+    if (!p?.timed?.length || hertz === 48000 || !(hertz > 0)) return p;
+    const s = 48000 / hertz, init = (p.init || []).slice(), code = (p.code || []).slice();
+    for (const [at, kind, log] of p.timed) {
+      const read = (/** @type {number} */ v) => (kind === T_STEP ? v * s : kind === T_STEP2 ? v * s * s : kind === T_SPAN ? v / s : 1 - pow2(Number(log) * s));
+      if (at < 0) { if (-1 - at < init.length) init[-1 - at] = read(Number(init[-1 - at]) || 0); continue; }
+      const c = code[at]; if (c) { const q = c.slice(); q[4] = read(Number(c[4]) || 0); code[at] = q; }
+    }
+    return { ...p, init, code };
+  };
   /** @typedef {{ buf: Float32Array, w: number }} DelayLine
    * @typedef {{ b0: number, b1: number, b2: number, a1: number, a2: number, z1: [number, number], z2: [number, number] }} Biquad */
   /** @param {DelayLine} l @param {number} v */
   const lineWrite = (l, v) => { let x = f32(v); if (!(Math.abs(x) <= 1e30)) x = 0; l.buf[l.w] = x; if (++l.w === l.buf.length) l.w = 0; };
   /** @returns {Biquad} */
   const biquad = () => ({ b0: 1, b1: 0, b2: 0, a1: 0, a2: 0, z1: [0, 0], z2: [0, 0] });
-  /** @param {Biquad} q @param {number} kind @param {number} hz @param {number} Q @param {number} sr @param {number} floor */
-  const design = (q, kind, hz, Q, sr, floor) => {
-    hz = Math.min(sr * 0.45, Math.max(floor || (sr < 8000 ? sr * 10 / 48000 : 10), hz)); // (a voice design's rate is 256, a Hz there a harmonic: a floor of 10 would be its tenth)
+  /** @param {Biquad} q @param {number} kind @param {number} hz @param {number} Q @param {number} sr @param {number} floor @param {number} hertz */
+  const design = (q, kind, hz, Q, sr, floor, hertz) => {
+    hz = Math.min(sr * 0.45, Math.max(floor || (sr < 8000 ? sr * 10 / hertz : 10), hz)); // (a voice design's rate is 256, a Hz there a harmonic: a floor of 10 would be its tenth)
     const w = 2 * Math.PI * hz / sr, al = Math.sin(w) / (2 * Q), c = Math.cos(w), a0 = 1 + al;
     if (kind === 0) { q.b0 = (1 - c) / 2 / a0; q.b1 = (1 - c) / a0; q.b2 = q.b0; }
     else if (kind === 1) { q.b0 = (1 + c) / 2 / a0; q.b1 = -(1 + c) / a0; q.b2 = q.b0; }
@@ -1989,6 +2028,8 @@
    * @type {S88MicroApi['machine']}
    */
   function machine(prog, srate, opt) {
+    const hertz = opt?.hz || 48000, sec = 48000 / hertz; // (the samples a second: SRATE is a voice's samples a cycle)
+    prog = atRate(prog, hertz);
     const scaleMask = opt?.scale && (opt.scale & 0xFFF) ? opt.scale & 0xFFF : 0xFFF, scaleKey = opt?.key ? ((opt.key % 12) + 12) % 12 : 0, salt = opt?.voice ? opt.voice >>> 0 : 0;
     const floor = opt?.floor || 0; // (a filter's lowest Hz; 0: by the rate)
     let gate = opt && opt.gate != null ? +opt.gate : 1, vel = opt && opt.vel != null ? +opt.vel : 1; // (KNOTE: the voice's key; 1 and 1 until told)
@@ -2035,7 +2076,7 @@
     const chunk = Math.min(CHUNK >> upShift, prog?.automation===16 || prog?.automation===32 ? prog.automation : CHUNK);
     const rmem = code.map(c => { const nm = OPS[c[0]]?.[0]; return (nm === 'BUP' || nm === 'BDOWN') && c[4] > 0 ? new Float64Array(RMEM) : null; }); // (spec 74: the rates' half-bands)
     const ringN = code.map((c, i) => (OPS[c[0]]?.[0] === 'BRING' ? code.slice(0, i).filter(q => OPS[q[0]]?.[0] === 'BRING').length : 0)), nring = code.filter(c => OPS[c[0]]?.[0] === 'BRING').length;
-    const ring = nring ? new Float32Array(RING) : null, ringAt = [0, 0]; // (BRING)
+    const ring = nring ? new Float32Array(ringAtRate(hertz)) : null, ringAt = [0, 0]; // (BRING)
     const clean = code.map(c => (OPS[c[0]]?.[0] === 'BCLEAN' ? near() : null));
     const ends = code.map(c => { const nm = OPS[c[0]]?.[0]; return nm === 'BLADDER' || nm === 'BPOLES' ? twice() : null; });
     /** @type {({ late: [number, number], add: [number, number, number, number] } | null)[]} */
@@ -2101,7 +2142,7 @@
           case 'BCMP': for (let i=0;i<m;i++) d[i]=compareValues(Number(a[i]),Number(b[i]),im); break;
           case 'KSEL': if (kb>0.5) K[kd]=ka; break;
           case 'KIFNEG': if (Number(K[kd]) < 0) K[kd] = ka; break; case 'KLEN': K[kd] = L[ai] ? L[ai].buf.length : 0; break; case 'KLAST': if (m > 0) K[kd] = Number(buf(ai)[m - 1]); break;
-          case 'QLP': design(qAt(di), 0, ka, im, sr, floor); break; case 'QHP': design(qAt(di), 1, ka, im, sr, floor); break; case 'QAP': design(qAt(di), 2, ka, im, sr, floor); break;
+          case 'QLP': design(qAt(di), 0, ka, im, sr, floor, hertz); break; case 'QHP': design(qAt(di), 1, ka, im, sr, floor, hertz); break; case 'QAP': design(qAt(di), 2, ka, im, sr, floor, hertz); break;
           case 'BSET': for (let i = 0; i < m; ++i) d[i] = im; break;
           case 'BK': for (let i = 0; i < m; ++i) d[i] = ka; break;
           case 'BMOV': for (let i = 0; i < m; ++i) d[i] = Number(a[i]); break;
@@ -2152,8 +2193,8 @@
             else for (let i = 0; i < m; ++i) { const av = Number(a[i]); e += (av - e) * (av > e ? up : dn); d[i] = e; }
             K[bi] = Math.abs(e) < 1e-30 ? 0 : e; break;
           }
-          case 'QVAR': design(qAt(di), im, ka, Math.max(.1,Math.min(128,kb)), sr, floor); break;
-          case 'QBP': design(qAt(di), 3, ka, im, sr, floor); break;
+          case 'QVAR': design(qAt(di), im, ka, Math.max(.1,Math.min(128,kb)), sr, floor, hertz); break;
+          case 'QBP': design(qAt(di), 3, ka, im, sr, floor, hertz); break;
           case 'NATIVE': { const a1 = buf(ai + 1), d1 = buf(di + 1); for (let i = 0; i < m; ++i) { const x = f32(Number(a[i])), y = f32(Number(a1[i])); d[i] = x; d1[i] = y; } break; }
           case 'BVCO': {
             const q = im | 0, wave = q & 3, fmB = buf((q >> 4) & 15), sy = buf((q >> 8) & 15), pw = buf((q >> 12) & 15);
@@ -2270,10 +2311,11 @@
             break;
           }
           case 'BRING': {
-            const q = im | 0, hz = buf(q & 15), fb = buf((q >> 4) & 15), me = Number(ringN[ip]), len = nring > 1 ? RING / 2 : RING, mask = len - 1, off = me * (RING / 2), rBuf = ring;
+            const q = im | 0, hz = buf(q & 15), fb = buf((q >> 4) & 15), me = Number(ringN[ip]), rBuf = ring;
             if (!rBuf) break;
+            const half = rBuf.length / 2, len = nring > 1 ? half : 2 * half, mask = len - 1, off = me * half, most = Math.min(len, (nring > 1 ? RING / 2 : RING) * (hertz / 48000)) - 4;
             let lp = Number(K[bi]), hx = Number(K[bi + 1]), hy = Number(K[bi + 2]), sum = 0, at = Number(ringAt[me]);
-            const tone = Number(K[bi + 5]), late = tone > 1e-6 ? (1 - tone) / tone : 0, dc = 0.0013;
+            const tone = Number(K[bi + 5]), late = tone > 1e-6 ? (1 - tone) / tone : 0, dc = 0.0013 * sec;
             let taps = false; for (let j = 0; j < 6; ++j) taps = taps || Number(K[bi + 6 + j]) !== 0;
             const read = (/** @type {number} */ back) => {
               const n0 = Math.floor(back), t = back - n0, p0 = Number(rBuf[off + ((at - n0 + 1) & mask)]), p1 = Number(rBuf[off + ((at - n0) & mask)]), p2 = Number(rBuf[off + ((at - n0 - 1) & mask)]), p3 = Number(rBuf[off + ((at - n0 - 2) & mask)]);
@@ -2281,7 +2323,7 @@
             };
             for (let i = 0; i < m; ++i) {
               const f = Number(hz[i]), far = f > 0 ? sr / f : len;
-              let back = far - late; back = !(back >= 2) ? 2 : back > len - 4 ? len - 4 : back;
+              let back = far - late; back = !(back >= 2) ? 2 : back > most ? most : back;
               const o2 = read(back);
               lp += tone * (o2 - lp); hy = (1 - dc) * (hy + lp - hx); hx = lp;
               let r = Number(fb[i]); r = !(r >= -1.1) ? -1.1 : r > 1.1 ? 1.1 : r;
@@ -2450,7 +2492,7 @@
             break;
           }
           case 'BRIDE': { // (the engine's rideStep)
-            const br = buf(im & 15), go = buf((im >> 4) & 15), h = [0, 1, 2, 3, 4, 5, 6, 7].map(j => Number(K[bi + 6 + j])), grav = Number(K[bi + 3]), drag = Number(K[bi + 4]), chain = Number(K[bi + 5]);
+            const br = buf(im & 15), go = buf((im >> 4) & 15), h = [0, 1, 2, 3, 4, 5, 6, 7].map(j => Number(K[bi + 6 + j])), grav = Number(K[bi + 3]), drag = Number(K[bi + 4]), chain = Number(K[bi + 5]), brakes = 0.01 * sec;
             let at = Number(K[bi]), v = Number(K[bi + 1]), last = Number(K[bi + 2]);
             for (let i = 0; i < m; ++i) {
               const g = Number(go[i]), k = Number(br[i]);
@@ -2459,7 +2501,7 @@
               let s = Math.trunc(at); if (s < 0 || s > 7) { s = 0; at = 0; }
               const f = at - s, slope = (Number(h[s + 1 < 8 ? s + 1 : 0]) - Number(h[s])) * 6 * f * (1 - f), b = !(k > 0) ? 0 : k > 1 ? 1 : k;
               v += grav * (Number(a[i]) - slope);
-              v -= v * (drag + b * b * 0.01);
+              v -= v * (drag + b * b * brakes);
               if (s === 7 && v < chain) v = chain;
               v = !(v > -0.25) ? -0.25 : v > 0.25 ? 0.25 : v;
               d[i] = at;
@@ -2548,7 +2590,7 @@
           case 'BOR': for (let i = 0; i < m; ++i) d[i] = Number(a[i]) > 0.5 || Number(b[i]) > 0.5 ? 1 : 0; break;
           case 'BGT': for (let i = 0; i < m; ++i) d[i] = Number(a[i]) > Number(b[i]) ? 1 : 0; break;
           case 'BDRIFT': { // (mode 1, an old oscillator's: K b+1 below -1.5, its pace fixed, four values; as the engine's)
-            const c1 = Number(K[bi + 1]), old = c1 < -1.5, per = old ? 96000 : Number(K[bi + 4]), co = old ? 0.3 / 96000 : Number(K[bi + 5]);
+            const c1 = Number(K[bi + 1]), old = c1 < -1.5, per = old ? 2 * hertz : Number(K[bi + 4]), co = old ? 0.3 / (2 * hertz) : Number(K[bi + 5]);
             const kb0 = Number(K[bi]);
             let sd = kb0 >= 0 && kb0 < 4294967296 ? kb0 >>> 0 : 0, cnt = old ? (c1 < -2.5 ? -3 - c1 : -1) : c1, tg = Number(K[bi + 2]), y = Number(K[bi + 3]);
             if (cnt < 0) { sd = (sd ^ Math.imul(salt, 2654435761)) >>> 0; cnt = 0;
@@ -3062,5 +3104,5 @@
   /** @type {Record<string, { about: string; graph: MicroGraph }>} */
   const VOICES = {};
 
-  window.S88Micro = { testSound, AUX_OUTS, auxPairs, auxWide, patch, halfBand:Object.freeze(HB), knobRange, butterOf, ellipticOf, RATES, ratePrice, VERSION, CHUNK, NBUF, NK, NK1, NK3, nkOf, KIN, KP5, NKNOB, isInput, kName, linePrice, blockAccess, MAXLIVE, REGION_STEP, LINE_FREE, NBQ, NLINE, LINE_SECS, NTAB, TAB_POINTS, MAXCODE, CAPACITY, NNAT, NVEC, NLANE, OPS, NATIVES, INPUTS, NODES, nativeCost, verify, lateOf, lateSamples, LATE_MS, instructionRows, listing, compile, machine, formula, FORMULA_FNS, VOICES, VOICE_PTS, flatten, demo, demoSound, DEMO_SECS, VOICE_FRAMES, voiceFrames, voiceGain, readsShape, readsSide };
+  window.S88Micro = { testSound, AUX_OUTS, auxPairs, auxWide, patch, halfBand:Object.freeze(HB), knobRange, butterOf, ellipticOf, RATES, ratePrice, VERSION, CHUNK, NBUF, NK, NK1, NK3, nkOf, KIN, KP5, NKNOB, isInput, kName, linePrice, blockAccess, MAXLIVE, REGION_STEP, LINE_FREE, NBQ, NLINE, LINE_SECS, NTAB, TAB_POINTS, MAXCODE, CAPACITY, NNAT, NVEC, NLANE, OPS, NATIVES, INPUTS, NODES, nativeCost, verify, lateOf, lateSamples, LATE_MS, instructionRows, listing, compile, machine, atRate, formula, FORMULA_FNS, VOICES, VOICE_PTS, flatten, demo, demoSound, DEMO_SECS, VOICE_FRAMES, voiceFrames, voiceGain, readsShape, readsSide };
 })();

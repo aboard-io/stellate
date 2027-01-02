@@ -191,7 +191,7 @@ void InsertProc::provisionMicro(InsertSlot& s, const Song& song) {
     mcHash = p.hash;
     delete mcOld.exchange(nullptr, std::memory_order_acq_rel); // (the one the audio thread let go of)
     auto* m = new mc::Machine();
-    m->load(p, sr);
+    m->load(p, sr, sr);
     m->letRest();
     delete mcNew.exchange(m, std::memory_order_acq_rel); // (one made before and not yet taken up: never seen, freed)
 }

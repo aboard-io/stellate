@@ -181,7 +181,7 @@ function scopes() {
     try {
       const g = JSON.parse(JSON.stringify(now.graph)), out = g.nodes.find(q => q.type === 'OUT').id; g.wires = g.wires.filter(q => q.to !== out); R().wire(g, MC().NODES, { from: n.id, out: 0, to: out, in: 0 });
       const e = R().entry(g, 'SCOPE'); if (!e.wave) continue; const tm = now.graph.nodes.find(q => q.id === n.id.replace(/tap$/, 'time')), ms = clamp(Number(tm && tm.p.v) || 20, 2, 1000), key = P.state.key || 57, hz = 440 * Math.pow(2, (key - 69) / 12), rate = 48000, bpm = P.song().bpm || 120, lead = Math.round(rate * 0.06), N = lead + Math.round(rate * ms / 1000), ph = new Float32Array(N); for (let i = 0; i < N; ++i) ph[i] = (i * hz / rate) % 1;
-      const m = MC().machine(e.wave, rate / hz, { note: key, running: true }), y = m.run(ph, ph, [0, 50, 50, 50], bpm, 0, bpm / 15 / rate).L; let from = lead; for (let i = 1; i < lead; ++i) if (y[i - 1] <= 0 && y[i] > 0) from = i;
+      const m = MC().machine(e.wave, rate / hz, { hz: rate, note: key, running: true }), y = m.run(ph, ph, [0, 50, 50, 50], bpm, 0, bpm / 15 / rate).L; let from = lead; for (let i = 1; i < lead; ++i) if (y[i - 1] <= 0 && y[i] > 0) from = i;
       const n2 = N - lead; x.strokeStyle = '#62f2a2'; x.lineWidth = 2; x.beginPath(); for (let i = 0; i < n2; ++i) { const v = clamp(y[from + i] || 0, -1.2, 1.2); x[i ? 'lineTo' : 'moveTo'](i / n2 * w, h / 2 - v * h * 0.4); } x.stroke();
     } catch (_) { /* a patch the core's machine does not run: the line stays flat */ }
   }

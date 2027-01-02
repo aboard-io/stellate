@@ -517,13 +517,13 @@ inline double slopeStep(double x, double t, double up, double dn, double& y, dou
     return y;
 }
 // (BRIDE) a sample of it: H the eight heights. The slope between two posts is a cosine's near enough, so a post is a round top and not a corner
-inline double rideStep(double push, double brake, double go, const double* h, double grav, double drag, double chain, double& at, double& v, double& last) {
+inline double rideStep(double push, double brake, double go, const double* h, double grav, double drag, double chain, double brakes, double& at, double& v, double& last) {
     if (go > 0.5 && !(last > 0.5)) { const double off = 0.5 * std::sqrt(grav > 0 ? grav : 0); at = 0; v = chain > off ? chain : off; } // (shoved off: a post is flat on top)
     last = go;
     int s = int(at); if (s < 0 || s > 7) { s = 0; at = 0; }
     const double f = at - s, slope = (h[s + 1 < 8 ? s + 1 : 0] - h[s]) * 6 * f * (1 - f), b = !(brake > 0) ? 0 : brake > 1 ? 1 : brake;
     v += grav * (push - slope);
-    v -= v * (drag + b * b * 0.01);
+    v -= v * (drag + b * b * brakes);
     if (s == 7 && v < chain) v = chain;
     v = !(v > -0.25) ? -0.25 : v > 0.25 ? 0.25 : v;
     const double was = at;
@@ -712,6 +712,8 @@ bool verify(Prog& p, int capacity) {
     }
     if (secs > lineSecsOf(p.version)) return fail("TOO MUCH LINE MEMORY");
     for (double v : p.init) if (!std::isfinite(v)) return fail("AN INITIAL VALUE");
+    for (const Prog::Timed& t : p.timed)
+        if (t.at >= int(p.code.size()) || t.at < -nkOf(p.version) || (t.at < 0 && isInput(-1 - t.at)) || t.kind < Prog::T_STEP || t.kind > Prog::T_LAG || (t.kind == Prog::T_LAG && !(t.log <= 0 && std::isfinite(t.log)))) return fail("A TIME'S PLACE");
     if (p.natives.size() > size_t(NNAT)) return fail("TOO MANY NATIVE BLOCKS");
     for (const std::string& nm : p.natives) if (nativeCost(nm) < 0) return fail("NO SUCH NATIVE BLOCK: " + nm);
     if (p.tables.size() > size_t(NTAB)) return fail("TOO MANY TABLES");
@@ -856,6 +858,7 @@ bool verify(Prog& p, int capacity) {
     for (const Ins& in : p.code) { const uint8_t b5[5] = { in.op, in.d, in.a, in.b, in.f }; h = fnv(h, b5, 5); h = fnv(h, &in.imm, sizeof in.imm); }
     for (double s : p.lines) h = fnv(h, &s, sizeof s);
     h = fnv(h, p.init, sizeof p.init);
+    for (const Prog::Timed& t : p.timed) { const int q[2] = { t.at, t.kind }; h = fnv(h, q, sizeof q); } // (none: the hash as before)
     for (const std::string& nm : p.natives) { h = fnv(h, nm.data(), nm.size()); h = fnv(h, "", 1); }
     for (const Prog::Table& t : p.tables) { h = fnv(h, &t.frames, sizeof t.frames); h = fnv(h, t.data->data(), t.data->size() * sizeof(float)); }
     h = frameHash(p, h);
@@ -965,6 +968,15 @@ Prog fromJson(const Json& j) {
             p.code.push_back(in);
         }
     }
+    const Json& timed = j["timed"]; // what of it is a time: [place, kind, log]
+    if (timed.isArray()) {
+        if (timed.items().size() > size_t(MAXTIMED)) { p.error = "A TIME'S PLACE"; return p; }
+        for (const Json& t : timed.items()) {
+            Prog::Timed q; q.at = t[size_t(0)].integer(NK + MAXCODE); q.kind = t[size_t(1)].integer(0); q.log = t[size_t(2)].num(1);
+            if (q.at >= 0 ? size_t(q.at) < p.code.size() : q.at >= -NK) q.v = q.at < 0 ? p.init[-1 - q.at] : p.code[size_t(q.at)].imm;
+            p.timed.push_back(q);
+        }
+    }
     const Json& liveJ = j["live"];
     if (liveJ.isObject()) {
         p.tapGainK = liveJ["gainK"].integer(-1);
@@ -999,9 +1011,18 @@ struct Machine::Nap {
 Machine::Machine() = default;
 Machine::~Machine() = default;
 
-bool Machine::load(const Prog& p, double rate) {
+// a time of a program, written in samples at 48 kHz, as it is at another rate: S 48000 over that (the core's atRate, to the bit)
+static double timeAt(const Prog::Timed& t, double s) {
+    return s == 1 ? t.v : t.kind == Prog::T_STEP ? t.v * s : t.kind == Prog::T_STEP2 ? t.v * s * s : t.kind == Prog::T_SPAN ? t.v / s : 1 - pow2(t.log * s);
+}
+void inTime(Prog& p, double hz) {
+    for (const Prog::Timed& t : p.timed) (t.at < 0 ? p.init[-1 - t.at] : p.code[size_t(t.at)].imm) = timeAt(t, 48000 / hz);
+}
+
+bool Machine::load(const Prog& p, double rate, double hz) {
     nap.reset();
     pr = p;
+    hertz = hz; ownRate = hz == rate;
     live = false;
     if (!pr.ok) { pr.code.clear(); pr.lines.clear(); pr.natives.clear(); }
     dec.reserve(pr.code.size());
@@ -1011,6 +1032,8 @@ bool Machine::load(const Prog& p, double rate) {
 
 void Machine::prepare(double rate) {
     srate = rate;
+    if (ownRate) hertz = rate; // (a track's program: at another rate its times are other numbers)
+    if (pr.ok) inTime(pr, hertz);
     // (a line at least a chunk long: a tap reads up to a chunk past where the line was written, and wraps once)
     for (int i = 0; i < NLINE; ++i) L[i].buf.assign(i < int(pr.lines.size()) ? std::max(size_t(pr.lines[size_t(i)] * srate), size_t(CHUNK)) + 4 : 0, 0.f);
     for (int i = 0; i < NNAT; ++i) N[i] = i < int(pr.natives.size()) ? makeNative(pr.natives[size_t(i)], srate) : nullptr;
@@ -1030,7 +1053,7 @@ void Machine::prepare(double rate) {
         for (size_t i = 0; i < pr.code.size(); ++i) if ((pr.code[i].op == BUP || pr.code[i].op == BDOWN) && pr.code[i].imm > 0) { rat[i] = uint32_t(w); w += RMEM; }
         rmem.assign(w, 0.0);
     }
-    { bool any = false; for (const Ins& in : pr.code) any = any || in.op == BRING; ring.assign(any ? size_t(RING) : 0, 0.f); }
+    { bool any = false; for (const Ins& in : pr.code) any = any || in.op == BRING; ring.assign(any ? size_t(ringAtRate(hertz)) : 0, 0.f); }
     { size_t n = 0, l = 0, v = 0; for (const Ins& in : pr.code) { n += in.op == BCLEAN; l += in.op == BLADDER || in.op == BPOLES; v += in.op == BVCO; } clean.assign(n, Near()); ends.assign(l, Twice()); edges.assign(v, Corner()); }
     fm = makeFrames(pr, srate); // (49.6) its spectra and convolutions
     if (nap) nap->down = false;
@@ -1093,6 +1116,11 @@ bool Machine::retune(const Prog& p) {
     if (p.hash == refused) return false;
     refused = p.hash;
     if (!liveOk(p) || p.rate || pr.rate || p.code.size() != pr.code.size() || p.tables.size() != pr.tables.size()) return false;
+    // (its numbers as they are at this rate)
+    double init[NK], imm[MAXLIVE];
+    std::memcpy(init, p.init, sizeof init);
+    for (size_t i = 0; i < p.code.size(); ++i) imm[i] = p.code[i].imm;
+    for (const Prog::Timed& t : p.timed) (t.at < 0 ? init[-1 - t.at] : imm[t.at]) = timeAt(t, 48000 / hertz);
     for (size_t i = 0; i < p.code.size(); ++i) {
         const Ins &x = pr.code[i], &y = p.code[i];
         if (x.op != y.op || x.d != y.d || x.a != y.a || x.b != y.b || x.f != y.f) return false;
@@ -1110,17 +1138,17 @@ bool Machine::retune(const Prog& p) {
     bool again = false;
     int n = 0;
     for (size_t i = 0; i < p.code.size(); ++i) {
-        const double from = pr.code[i].imm, to = p.code[i].imm;
+        const double from = pr.code[i].imm, to = imm[i];
         if (from == to) continue;
         if (OPS[p.code[i].op].immMax > 0 || p.code[i].op == KNOTE) { pr.code[i].imm = to; again = true; continue; }
         if (n >= GLIDES) { pr.code[i].imm = to; again = true; continue; }
         gl[n++] = { int(i), from, to, whole(from) && whole(to) };
     }
     for (int r = 0; r < NK; ++r) {
-        if (pr.init[r] == p.init[r]) continue;
-        pr.init[r] = p.init[r];
-        if (n >= GLIDES) { if (!isInput(r) && r >= KIN) K[r] = p.init[r]; continue; }
-        if (!isInput(r) && r >= KIN) gl[n++] = { -1 - r, K[r], p.init[r], jump[r] || (whole(K[r]) && whole(p.init[r])) };
+        if (pr.init[r] == init[r]) continue;
+        pr.init[r] = init[r];
+        if (n >= GLIDES) { if (!isInput(r) && r >= KIN) K[r] = init[r]; continue; }
+        if (!isInput(r) && r >= KIN) gl[n++] = { -1 - r, K[r], init[r], jump[r] || (whole(K[r]) && whole(init[r])) };
     }
     // (a register still on its way from the last turn, whose knob rests now: on to where it was going)
     for (int j = 0; j < glides; ++j) {
@@ -1128,6 +1156,7 @@ bool Machine::retune(const Prog& p) {
         bool met = false; for (int q = 0; q < n && !met; ++q) met = gl[q].at == o.at;
         if (!met && o.at < 0 && n < int(std::size(gl)) && pr.init[-1 - o.at] == o.to) gl[n++] = { o.at, K[-1 - o.at], o.to, false };
     }
+    if (p.timed.size() <= pr.timed.capacity()) pr.timed.assign(p.timed.begin(), p.timed.end());
     pr.hash = p.hash; pr.cost = p.cost;
     if (again) decode();
     std::copy(gl, gl + n, old);
@@ -1236,9 +1265,9 @@ bool pure(int op) {
 } // namespace
 void scalarAccess(const Ins& in, int* rd, int& nr, int* wr, int& nw) { access(in, rd, nr, wr, nw); }
 
-// (a filter is designed at 48 kHz's numbers when its rate is a voice's: LIVE, or a print at 256 a cycle. A Hz there is a
+// (a filter is designed at the real rate's numbers, HERTZ, when its rate is a voice's: LIVE, or a print at 256 a cycle. A Hz there is a
 // harmonic, and the design's floor of 10 Hz would be the tenth)
-static double perNote(bool live, double sr) { return live || sr < 8000 ? 48000 / sr : 1; }
+static double perNote(bool live, double sr, double hertz) { return live || sr < 8000 ? hertz / sr : 1; }
 
 size_t Machine::decSize() { return sizeof(Dec); }
 
@@ -2068,11 +2097,12 @@ void Machine::execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, dou
         case BRING: {
             const double *hz = xi.x[0], *fb = xi.x[1];
             if (ring.size() < size_t(RING)) { for (int i = 0; i < m; ++i) d[i] = 0; break; }
-            const uint32_t len = nring > 1 ? RING / 2 : RING, mask = len - 1;
-            float* buf = &ring[size_t(xi.n) * (RING / 2)];
+            const uint32_t half = uint32_t(ring.size() / 2), len = nring > 1 ? half : 2 * half, mask = len - 1;
+            const double most = std::min(double(len), (nring > 1 ? RING / 2 : RING) * (hertz / 48000)) - 4; // (as far back in seconds at every rate)
+            float* buf = &ring[size_t(xi.n) * half];
             double* k = &K[in.b];
             double lp = k[0], hx = k[1], hy = k[2], sum = 0;
-            const double tone = k[5], late = tone > 1e-6 ? (1 - tone) / tone : 0, dc = 0.0013; // (10 Hz at 48 kHz)
+            const double tone = k[5], late = tone > 1e-6 ? (1 - tone) / tone : 0, dc = 0.0013 * (48000 / hertz); // (10 Hz)
             uint32_t at = ringAt[xi.n];
             bool taps = false;
             for (int j = 0; j < 6; ++j) taps = taps || k[6 + j] != 0;
@@ -2086,7 +2116,7 @@ void Machine::execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, dou
             for (int i = 0; i < m; ++i) {
                 const double f = hz[i], far = f > 0 ? sr / f : len;
                 double back = far - late; // (the tone's own lateness taken off, so that a loop is in tune)
-                back = !(back >= 2) ? 2 : back > len - 4 ? len - 4 : back;
+                back = !(back >= 2) ? 2 : back > most ? most : back;
                 const double o = read(back);
                 lp += tone * (o - lp);
                 hy = (1 - dc) * (hy + lp - hx); hx = lp;
@@ -2278,8 +2308,9 @@ void Machine::execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, dou
         case BRIDE: {
             const double *br = xi.x[0], *go = xi.x[1];
             double* k = &K[in.b];
+            const double brakes = 0.01 * (48000 / hertz);
             double at = k[0], v = k[1], last = k[2];
-            for (int i = 0; i < m; ++i) d[i] = rideStep(a[i], br[i], go[i], k + 6, k[3], k[4], k[5], at, v, last);
+            for (int i = 0; i < m; ++i) d[i] = rideStep(a[i], br[i], go[i], k + 6, k[3], k[4], k[5], brakes, at, v, last);
             k[0] = at; k[1] = v; k[2] = last;
             break;
         }
@@ -2348,7 +2379,7 @@ void Machine::execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, dou
             const double c1 = k[1];
             const bool old_ = c1 < -1.5;
             double cnt = old_ ? (c1 < -2.5 ? -3 - c1 : -1) : c1, tg = k[2], y = k[3];
-            const double per = old_ ? 96000.0 : k[4], co = old_ ? 0.3 / 96000.0 : k[5];
+            const double per = old_ ? 2 * hertz : k[4], co = old_ ? 0.3 / (2 * hertz) : k[5];
             if (cnt < 0) { // (its first sample: each note its own wander)
                 s ^= salt * 2654435761u; cnt = 0;
                 if (old_) { s = s * 1664525u + 1013904223u; tg = double(s >> 8) / double(1 << 23) - 1; y = tg; cnt = per; }
@@ -2736,12 +2767,12 @@ void Machine::execSwitch(Dec* it, Dec* const end, int mm, double bpm, double pos
         case KIFNEG: if (*xi.kd < 0) *xi.kd = *xi.ka; break;
         case KLEN: *xi.kd = double(L[pr.code[xi.insIdx].a].buf.size()); break;
         case KLAST: if constexpr (M == 1) { *xi.kd = xi.a[0]; } else if (m > 0) { *xi.kd = xi.a[m - 1]; } break;
-        case QLP: { const double sr = srate * SR_SCALE[xi.os]; const double s = perNote(live, sr); Q[pr.code[xi.insIdx].d].lowpass(*xi.ka * s, xi.imm, sr * s); break; }
-        case QHP: { const double sr = srate * SR_SCALE[xi.os]; const double s = perNote(live, sr); Q[pr.code[xi.insIdx].d].highpass(*xi.ka * s, xi.imm, sr * s); break; }
-        case QAP: { const double sr = srate * SR_SCALE[xi.os]; const double s = perNote(live, sr); Q[pr.code[xi.insIdx].d].allpass(*xi.ka * s, xi.imm, sr * s); break; }
-        case QBP: { const double sr = srate * SR_SCALE[xi.os]; const double s = perNote(live, sr); bandpass(Q[pr.code[xi.insIdx].d], *xi.ka * s, xi.imm, sr * s); break; }
+        case QLP: { const double sr = srate * SR_SCALE[xi.os]; const double s = perNote(live, sr, hertz); Q[pr.code[xi.insIdx].d].lowpass(*xi.ka * s, xi.imm, sr * s); break; }
+        case QHP: { const double sr = srate * SR_SCALE[xi.os]; const double s = perNote(live, sr, hertz); Q[pr.code[xi.insIdx].d].highpass(*xi.ka * s, xi.imm, sr * s); break; }
+        case QAP: { const double sr = srate * SR_SCALE[xi.os]; const double s = perNote(live, sr, hertz); Q[pr.code[xi.insIdx].d].allpass(*xi.ka * s, xi.imm, sr * s); break; }
+        case QBP: { const double sr = srate * SR_SCALE[xi.os]; const double s = perNote(live, sr, hertz); bandpass(Q[pr.code[xi.insIdx].d], *xi.ka * s, xi.imm, sr * s); break; }
         case QVAR: {
-            const double sr = srate * SR_SCALE[xi.os], q = std::clamp(*xi.kb, .1, 128.), s = perNote(live, sr), ka = *xi.ka;
+            const double sr = srate * SR_SCALE[xi.os], q = std::clamp(*xi.kb, .1, 128.), s = perNote(live, sr, hertz), ka = *xi.ka;
             const int dIdx = pr.code[xi.insIdx].d, im = int(xi.imm);
             if (im == 0) Q[dIdx].lowpass(ka * s, q, sr * s);
             else if (im == 1) Q[dIdx].highpass(ka * s, q, sr * s);
@@ -3077,12 +3108,12 @@ void Machine::exec<1>(Dec* it, Dec* const end, int mm, double bpm, double pos16,
     lbl_KIFNEG: if (*it->kd < 0) *it->kd = *it->ka; MC_DISPATCH_NEXT;
     lbl_KLEN: *it->kd = double(L[pr.code[it->insIdx].a].buf.size()); MC_DISPATCH_NEXT;
     lbl_KLAST: *it->kd = it->a[0]; MC_DISPATCH_NEXT;
-    lbl_QLP: { const double sr = srate * SR_SCALE[it->os], s = perNote(live, sr); Q[pr.code[it->insIdx].d].lowpass(*it->ka * s, it->imm, sr * s); } MC_DISPATCH_SKIP;
-    lbl_QHP: { const double sr = srate * SR_SCALE[it->os], s = perNote(live, sr); Q[pr.code[it->insIdx].d].highpass(*it->ka * s, it->imm, sr * s); } MC_DISPATCH_SKIP;
-    lbl_QAP: { const double sr = srate * SR_SCALE[it->os], s = perNote(live, sr); Q[pr.code[it->insIdx].d].allpass(*it->ka * s, it->imm, sr * s); } MC_DISPATCH_SKIP;
-    lbl_QBP: { const double sr = srate * SR_SCALE[it->os], s = perNote(live, sr); bandpass(Q[pr.code[it->insIdx].d], *it->ka * s, it->imm, sr * s); } MC_DISPATCH_SKIP;
+    lbl_QLP: { const double sr = srate * SR_SCALE[it->os], s = perNote(live, sr, hertz); Q[pr.code[it->insIdx].d].lowpass(*it->ka * s, it->imm, sr * s); } MC_DISPATCH_SKIP;
+    lbl_QHP: { const double sr = srate * SR_SCALE[it->os], s = perNote(live, sr, hertz); Q[pr.code[it->insIdx].d].highpass(*it->ka * s, it->imm, sr * s); } MC_DISPATCH_SKIP;
+    lbl_QAP: { const double sr = srate * SR_SCALE[it->os], s = perNote(live, sr, hertz); Q[pr.code[it->insIdx].d].allpass(*it->ka * s, it->imm, sr * s); } MC_DISPATCH_SKIP;
+    lbl_QBP: { const double sr = srate * SR_SCALE[it->os], s = perNote(live, sr, hertz); bandpass(Q[pr.code[it->insIdx].d], *it->ka * s, it->imm, sr * s); } MC_DISPATCH_SKIP;
     lbl_QVAR: {
-        const double sr = srate * SR_SCALE[it->os], q = std::clamp(*it->kb, .1, 128.), s = perNote(live, sr), ka = *it->ka;
+        const double sr = srate * SR_SCALE[it->os], q = std::clamp(*it->kb, .1, 128.), s = perNote(live, sr, hertz), ka = *it->ka;
         const int dIdx = pr.code[it->insIdx].d, im = int(it->imm);
         if (im == 0) Q[dIdx].lowpass(ka * s, q, sr * s);
         else if (im == 1) Q[dIdx].highpass(ka * s, q, sr * s);
@@ -3465,8 +3496,8 @@ bool Machine::memoryQuiet() const {
         case BLADDER: case BPOLES: if (!(ends[place([](int o) { return o == BLADDER || o == BPOLES; })].most() < double(SILENT))) return false; break;
         case BCLEAN: if (!(clean[place([](int o) { return o == BCLEAN; })].most() < double(SILENT))) return false; break;
         case BRING: {
-            const float* x = &ring[place([](int o) { return o == BRING; }) * (RING / 2)];
-            for (int j = 0, n = nring > 1 ? RING / 2 : RING; j < n; ++j) if (!(std::fabs(x[j]) < SILENT)) return false;
+            const float* x = &ring[place([](int o) { return o == BRING; }) * (ring.size() / 2)];
+            for (size_t j = 0, n = nring > 1 ? ring.size() / 2 : ring.size(); j < n; ++j) if (!(std::fabs(x[j]) < SILENT)) return false;
             break;
         }
         case BUP: case BDOWN: if (in.imm > 0 && !under(&rmem[rat[i]], RMEM, double(SILENT))) return false; break;
@@ -3521,7 +3552,7 @@ void Machine::fallAsleep() {
         switch (in.op) {
         case BLADDER: case BPOLES: ends[nth].calm(); break;
         case BCLEAN: clean[nth].calm(); break;
-        case BRING: std::fill_n(&ring[nth * (RING / 2)], nring > 1 ? RING / 2 : RING, 0.f); break;
+        case BRING: std::fill_n(&ring[nth * (ring.size() / 2)], nring > 1 ? ring.size() / 2 : ring.size(), 0.f); break;
         case BUP: case BDOWN: if (in.imm > 0) std::fill_n(&rmem[rat[i]], RMEM, 0.0); break;
         case VBANK: { const size_t d = size_t(4 + 3 * vn[i]); std::fill_n(&vst[vat[i] + d], size_t(vecState(in, vn[i])) - d, 0.0); break; }
         case VENV: std::fill_n(&vst[vat[i]], vn[i], 0.0); break;
@@ -3645,9 +3676,10 @@ void Machine::restFor(int n, const float (&p)[NKNOB], double bpm, double pos16, 
 #pragma clang diagnostic pop
 #endif
 
-void MachineQuad::reserveLive() {
+void MachineQuad::reserveLive(double hz) {
+    pr.timed.reserve(MAXTIMED);
     for (int v = 0; v < 4; ++v) {
-        ring[v].assign(size_t(RING), 0.f);
+        ring[v].assign(size_t(ringAtRate(hz)), 0.f);
         clean[v].assign(size_t(NCLEAN), Near());
         ends[v].assign(size_t(NCLEAN), Twice());
         edges[v].assign(size_t(NCLEAN), Corner());
@@ -3658,18 +3690,21 @@ void MachineQuad::reserveLive() {
     opCache.reserve(size_t(MAXLIVE) * 4u * CACHE_STRIDE);
 }
 
-bool MachineQuad::bindLive(const Prog& p) {
-    if (!liveOk(p) || p.code.size() > pr.code.capacity()) {
+bool MachineQuad::bindLive(const Prog& p, double hz) {
+    if (!liveOk(p) || p.code.size() > pr.code.capacity() || p.timed.size() > pr.timed.capacity()) {
         pr.ok = false;
         dec.clear();
         return false;
     }
-    if (pr.ok && pr.hash == p.hash && pr.code.size() == p.code.size()) {
+    if (pr.ok && hertz[0] == hz && pr.hash == p.hash && pr.code.size() == p.code.size()) {
         reset();
         return true;
     }
     pr.code.assign(p.code.begin(), p.code.end());
     std::memcpy(pr.init, p.init, sizeof pr.init);
+    pr.timed.assign(p.timed.begin(), p.timed.end());
+    for (double& h : hertz) h = hz;
+    inTime(pr, hz);
     pr.lines.clear();
     pr.natives.clear();
     pr.tables.assign(p.tables.begin(), p.tables.end());
@@ -3768,31 +3803,31 @@ void MachineQuad::runLaneOp(const DecQ& xi, const Ins& in, int m, int v, double 
     case KFN: K[in.d][v] = fn(int(im), K[in.a][v]); break;
     case BFN: B[in.d][0][v] = fn(int(im), B[in.a][0][v]); break;
     case QLP: {
-        const double s = 48000 / sr;
+        const double s = hertz[v] / sr;
         Biquad tmp; tmp.lowpass(K[in.a][v] * s, im, sr * s);
         Q[in.d].b0[v] = tmp.b0; Q[in.d].b1[v] = tmp.b1; Q[in.d].b2[v] = tmp.b2; Q[in.d].a1[v] = tmp.a1; Q[in.d].a2[v] = tmp.a2;
         break;
     }
     case QHP: {
-        const double s = 48000 / sr;
+        const double s = hertz[v] / sr;
         Biquad tmp; tmp.highpass(K[in.a][v] * s, im, sr * s);
         Q[in.d].b0[v] = tmp.b0; Q[in.d].b1[v] = tmp.b1; Q[in.d].b2[v] = tmp.b2; Q[in.d].a1[v] = tmp.a1; Q[in.d].a2[v] = tmp.a2;
         break;
     }
     case QAP: {
-        const double s = 48000 / sr;
+        const double s = hertz[v] / sr;
         Biquad tmp; tmp.allpass(K[in.a][v] * s, im, sr * s);
         Q[in.d].b0[v] = tmp.b0; Q[in.d].b1[v] = tmp.b1; Q[in.d].b2[v] = tmp.b2; Q[in.d].a1[v] = tmp.a1; Q[in.d].a2[v] = tmp.a2;
         break;
     }
     case QBP: {
-        const double s = 48000 / sr;
+        const double s = hertz[v] / sr;
         Biquad tmp; bandpass(tmp, K[in.a][v] * s, im, sr * s);
         Q[in.d].b0[v] = tmp.b0; Q[in.d].b1[v] = tmp.b1; Q[in.d].b2[v] = tmp.b2; Q[in.d].a1[v] = tmp.a1; Q[in.d].a2[v] = tmp.a2;
         break;
     }
     case QVAR: {
-        const double s = 48000 / sr, q = std::clamp(K[in.b][v], .1, 128.), ka = K[in.a][v];
+        const double s = hertz[v] / sr, q = std::clamp(K[in.b][v], .1, 128.), ka = K[in.a][v];
         Biquad tmp;
         if (im == 0) tmp.lowpass(ka * s, q, sr * s);
         else if (im == 1) tmp.highpass(ka * s, q, sr * s);
@@ -3968,10 +4003,11 @@ void MachineQuad::runLaneOp(const DecQ& xi, const Ins& in, int m, int v, double 
     case BRING: {
         const int q = int(im);
         if (ring[v].size() < size_t(RING)) { B[in.d][0][v] = 0; break; }
-        const uint32_t len = nring > 1 ? RING / 2 : RING, mask = len - 1;
-        float* buf = &ring[v][size_t(xi.n) * (RING / 2)];
+        const uint32_t half = uint32_t(ring[v].size() / 2), len = nring > 1 ? half : 2 * half, mask = len - 1;
+        const double most = std::min(double(len), (nring > 1 ? RING / 2 : RING) * (hertz[v] / 48000)) - 4;
+        float* buf = &ring[v][size_t(xi.n) * half];
         double lp = K[in.b][v], hx = K[in.b + 1][v], hy = K[in.b + 2][v], sum = 0;
-        const double tone = K[in.b + 5][v], late = tone > 1e-6 ? (1 - tone) / tone : 0, dc = 0.0013;
+        const double tone = K[in.b + 5][v], late = tone > 1e-6 ? (1 - tone) / tone : 0, dc = 0.0013 * (48000 / hertz[v]);
         uint32_t at = ringAt[v][xi.n];
         bool taps = false;
         for (int j = 0; j < 6; ++j) taps = taps || K[in.b + 6 + j][v] != 0;
@@ -3984,7 +4020,7 @@ void MachineQuad::runLaneOp(const DecQ& xi, const Ins& in, int m, int v, double 
         };
         const double f = B[q & 15][0][v], far = f > 0 ? sr / f : len;
         double back = far - late;
-        back = !(back >= 2) ? 2 : back > len - 4 ? len - 4 : back;
+        back = !(back >= 2) ? 2 : back > most ? most : back;
         const double o = read(back);
         lp += tone * (o - lp);
         hy = (1 - dc) * (hy + lp - hx); hx = lp;
@@ -4113,7 +4149,7 @@ void MachineQuad::runLaneOp(const DecQ& xi, const Ins& in, int m, int v, double 
         const int q = int(im);
         double h[8]; for (int j = 0; j < 8; ++j) h[j] = K[in.b + 6 + j][v];
         double at = K[in.b][v], sp = K[in.b + 1][v], last = K[in.b + 2][v];
-        B[in.d][0][v] = rideStep(B[in.a][0][v], B[q & 15][0][v], B[(q >> 4) & 15][0][v], h, K[in.b + 3][v], K[in.b + 4][v], K[in.b + 5][v], at, sp, last);
+        B[in.d][0][v] = rideStep(B[in.a][0][v], B[q & 15][0][v], B[(q >> 4) & 15][0][v], h, K[in.b + 3][v], K[in.b + 4][v], K[in.b + 5][v], 0.01 * (48000 / hertz[v]), at, sp, last);
         K[in.b][v] = at; K[in.b + 1][v] = sp; K[in.b + 2][v] = last;
         break;
     }
@@ -4156,7 +4192,7 @@ void MachineQuad::runLaneOp(const DecQ& xi, const Ins& in, int m, int v, double 
         const double c1 = K[in.b + 1][v];
         const bool old = c1 < -1.5;
         double cnt = old ? (c1 < -2.5 ? -3 - c1 : -1) : c1, tg = K[in.b + 2][v], y = K[in.b + 3][v];
-        const double per = old ? 96000.0 : K[in.b + 4][v], co = old ? 0.3 / 96000.0 : K[in.b + 5][v];
+        const double per = old ? 2 * hertz[v] : K[in.b + 4][v], co = old ? 0.3 / (2 * hertz[v]) : K[in.b + 5][v];
         if (cnt < 0) {
             s ^= salt[v] * 2654435761u; cnt = 0;
             if (old) { s = s * 1664525u + 1013904223u; tg = double(s >> 8) / double(1 << 23) - 1; y = tg; cnt = per; }

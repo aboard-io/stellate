@@ -1029,13 +1029,14 @@ interface RackMove { slot: number; node: string; param: string; lo: number; hi: 
 interface MicroGraph { controls?: Record<number, FaceControl>; name?: string; knobs?: string[]; defaults?: number[]; /** (THE RACKS, 49.12) the colourways its SPL declared, and the one worn */ looks?: Record<string, string>[]; look?: string; nodes: MicroNode[]; wires: MicroWire[]; matrix?: RackMatrix; case?: RackCase; cube?: RackCube; /** its instrument's own knobs, RACK 1 to 12 */ moves?: RackMove[] }
 /** a program as the engine reads it (src/stellate88/MicroProg.h), and what DESIGN keeps with it */
 interface MicroProg { mc: number; /** what a `drawing` of its SPL holds, a table each */ tables?: ({ frames: number; data: number[] } | number[])[]; automation?: number | 'step'; name: string; about?: string; knobs?: string[]; lines: number[]; init: number[]; code: (string | number)[][]; graph?: MicroGraph; cost?: number; error?: string; tool?: string; /** the SPL block it was written as, comments too (kept until it is edited) */ spl?: string;
+  /** what of it is a time, written in samples at 48 kHz: an instruction's number (its place), or a starting value's (-1 - K); 1 a step a sample, 2 one squared, 3 a count of samples, 4 a one-pole's coefficient (with log2 of what it keeps) */ timed?: [number, number, number?][];
   natives?: string[]; /** (spec 69) the delay it declares: ms, or lo..hi ms along knob k (0: P1) */ late?: number | { k?: number, lo?: number, hi?: number, samples?: number }; /** (49.6) its spectra's sizes, its impulses [name, secs] */ frames?: number[]; irs?: [string, number][]; defaults?: number[]; ported?: string; /** (a voice design, 52) the print's gain, for LIVE */ gain?: number; wide?: number;
   /** Legacy GEN controls are still checked by SPL panelControl. */
   kind?: string; px?: number[][];
   /** (49) a mangle design's program: its steps (its kind REW or GEN) */
   nm?: number[][];
   /** (49, VOICE DESIGN) a voice design's DSP-88 program, run over a cycle to print its wave (code stays empty) */
-  wave?: { mc: number; name: string; lines: number[]; init: number[]; code: (string | number)[][]; wide?: number };
+  wave?: { mc: number; name: string; lines: number[]; init: number[]; code: (string | number)[][]; wide?: number; timed?: [number, number, number?][] };
   /** live tap registers (src/stellate88/MicroProg.h): gain reduction and trigger hit variables */
   live?: { gainK?: number; gainB?: number; hitK?: number; hitB?: number } }
 /** a node type: its sockets, its params [name, default, min, max], its group, a line about it */
@@ -1061,7 +1062,9 @@ interface S88MicroApi {
   AUX_OUTS: number; auxPairs(g: MicroGraph): { n: number; L: { from: string; out: string | number; amt: number }[]; R: { from: string; out: string | number; amt: number }[] }[]; auxWide(g: MicroGraph): boolean;
   compile(g: MicroGraph, name?: string, share?: boolean, voice?: boolean, looks?: { node: string; port?: string | number; in?: number }[]): { ok: boolean; error: string; prog: MicroProg | null; cost: number; places?: ({ after: number; op: number; reg: number; block: boolean } | null)[] };
   /** a program loaded at a rate, run as the engine's mc::Machine runs it (p: its four knobs, 0..100) */
-  machine(p: Partial<MicroProg>, sr: number, opt?: { bandMeter?: [number[],number[]]; bandPreview?: BandPreview; scale?: number; key?: number; voice?: number; gate?: number; vel?: number; side?: ArrayLike<number> | null; note?: number; running?: boolean; floor?: number; impulse?: (name: string) => ({ data: ArrayLike<number>; rate: number } | null | undefined) }): { ok: boolean; latency: number; run(inL: ArrayLike<number>, inR: ArrayLike<number>, p: number[], bpm?: number, pos16?: number, inc16?: number): { L: Float32Array; R: Float32Array }; /** (THE RACKS) the voice's key from here on: gate, velocity */ note(g: number, v: number): void; /** (49.4) the KEY for the next run, the track's note and whether the song plays */ setSide(s: ArrayLike<number> | null): void; setTrack(note: number, running: boolean): void };
+  /** a program with its times read anew at a rate, as a machine there runs it */
+  atRate<P extends Partial<MicroProg>>(p: P, hertz: number): P;
+  machine(p: Partial<MicroProg>, sr: number, opt?: { /** the samples a second, which a program's times are read at (sr: a voice's samples a cycle); 48000 if not said */ hz?: number; bandMeter?: [number[],number[]]; bandPreview?: BandPreview; scale?: number; key?: number; voice?: number; gate?: number; vel?: number; side?: ArrayLike<number> | null; note?: number; running?: boolean; floor?: number; impulse?: (name: string) => ({ data: ArrayLike<number>; rate: number } | null | undefined) }): { ok: boolean; latency: number; run(inL: ArrayLike<number>, inR: ArrayLike<number>, p: number[], bpm?: number, pos16?: number, inc16?: number): { L: Float32Array; R: Float32Array }; /** (THE RACKS) the voice's key from here on: gate, velocity */ note(g: number, v: number): void; /** (49.4) the KEY for the next run, the track's note and whether the song plays */ setSide(s: ArrayLike<number> | null): void; setTrack(note: number, running: boolean): void };
   /** (VOICE DESIGN) the machine's own waves as voice designs */
   VOICES: Record<string, { about: string; graph: MicroGraph }>;
   VOICE_PTS: number; VOICE_FRAMES: number;
@@ -1657,7 +1660,7 @@ interface MicroWasmInstance {
 declare var S88MicroWasm: {
   canCompile(prog: Partial<MicroProg>): boolean;
   emit(prog: Partial<MicroProg>, o?: { srate?: number, simd?: boolean }): Uint8Array;
-  compile(prog: Partial<MicroProg>, sr?: number, o?: { simd?: boolean }): MicroWasmInstance;
+  compile(prog: Partial<MicroProg>, sr?: number, o?: { simd?: boolean, hz?: number }): MicroWasmInstance;
   SUPPORTED_OPS: string[];
 };
 /** an MP4's tables (ui/os/video/mp4.js) */

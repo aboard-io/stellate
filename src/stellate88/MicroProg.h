@@ -46,6 +46,7 @@ constexpr double LINE_FREE = 6.4;  //   the first 6.4 seconds come with the prog
 constexpr double LINE_STEP = 0.4;
 constexpr int MAXCODE = 1024;    // instructions (256 before version 4)
 constexpr int MAXCODE3 = 256;
+constexpr int MAXTIMED = 512;    // (the times in a program: Prog::timed)
 constexpr int MAXLIVE = 512;     // (52, LIVE) a voice's program, run a sample a call: its room reserved for every voice
                                  // (256 until the cabinet racks: a patched cabinet is about 260; each place costs about
                                  // 150 bytes in each of the 128 voices' machines, 5 MB more in the browser for 256 more)
@@ -168,7 +169,9 @@ struct OpInfo { const char* name; Kind d, a, b; int cost; bool scalar; bool imm;
 const OpInfo& info(int op);
 int opIndex(const std::string& name); // -1 if none
 constexpr int NCLEAN = 48; // (BCLEAN; BLADDER and BPOLES; BVCO) a program's hard curves, its ladders, its oscillators: each has a memory of its own in the machine
-constexpr int RING = 4096, NRING = 2; // (BRING) a machine's own line, in samples: one has all of it, two half each
+constexpr int RING = 4096, NRING = 2; // (BRING) a machine's own line, in samples at 48 kHz: one has all of it, two half each
+// that line at HZ samples a second: the same time, and a power of two
+inline int ringAtRate(double hz) { int n = RING; while (n < RING * (hz / 48000) && n < RING * 16) n *= 2; return n; }
 
 // (BPOLES) what goes into the ladder and its four stages, how much of each: with L one stage, a high-pass is 1 - L, so
 // (1 - L)^4 is four of them, L (1 - L) a band, 1 - 2L + 2L^2 a notch, (1 - 2L)^3 a turn of the phase. A band as loud as a low
@@ -198,6 +201,11 @@ struct Prog {
     bool wide = false; // (a voice: B1 is its right side, wired on purpose; else B0 is both)
     std::vector<Ins> code;
     std::vector<double> lines; // each line's length in seconds
+    // what of it is a time, written in samples at 48 kHz (the core's atRate): an instruction's number AT, or the starting
+    // value of register -1 - AT. V is what stands there, LOG a LAG's log2 of what it keeps each sample. JSON "timed": [at, kind, log]
+    enum : int { T_STEP = 1, T_STEP2, T_SPAN, T_LAG }; // (a step a sample, one squared, a count of samples, a one-pole's coefficient)
+    struct Timed { int at = 0, kind = 0; double log = 0, v = 0; };
+    std::vector<Timed> timed;
     double init[NK] = {};       // the scalar registers' starting values (the inputs' are ignored)
     std::vector<std::string> natives; // its native blocks: each an insert's name ("PHASER", "FILTER:2"), at most NNAT
     // its tables (TREAD): each frames x points (a wavetable's frames of a cycle each; a sample is one frame), as floats

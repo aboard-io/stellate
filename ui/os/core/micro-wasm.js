@@ -1452,9 +1452,10 @@
     return bytes;
   }
 
-  /** @param {Partial<MicroProg>} prog @param {number} [sr] @param {{ simd?: boolean }} [opts] @returns {MicroWasmInstance} */
+  /** @param {Partial<MicroProg>} prog @param {number} [sr] @param {{ simd?: boolean, hz?: number }} [opts] @returns {MicroWasmInstance} */
   function compile(prog, sr, opts) {
     const srate = sr != null && sr > 0 ? +sr : 48000;
+    if (MC && opts && opts.hz) prog = MC.atRate(prog, opts.hz); // (its times, read at the real rate)
     const reqSimd = !!(opts && opts.simd);
     let useSimd = reqSimd;
     let wasmBytes = emit(prog, { srate, simd: useSimd });
