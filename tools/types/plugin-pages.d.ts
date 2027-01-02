@@ -3,6 +3,8 @@ interface Window {
   testPage():Window & PlugWindow
   S88_FROZEN:boolean
   told:PlugMessage[]
+  /** what the stand-in's engine answers `status` with, as text, and how often the page has drawn in 3D */
+  engineStatus:string;drawn:number
   shell:{program:number;changes:number;p:number[];song:object;doc:object|null;map:PlugMapping|null;west:boolean}
   S88Faults:{ready():Promise<void>;list:unknown[]}
 }

@@ -1,0 +1,11 @@
+/* Clockwork: the machine fills the window, and the host's controls lie over its foot (plugins/ui/clockwork.js) */
+.cw { position: absolute; inset: 0; background: #14161a }
+.cw-room { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; outline: none }
+.cw-room:active { cursor: grabbing }
+.cw-room:focus-visible { outline: 3px solid #fff9e2; outline-offset: -5px }
+.cw-room[hidden] { display: none }
+.cw .strip { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: min(620px, calc(100% - 160px)) }
+.cw-whole { position: absolute; right: 16px; bottom: 16px }
+.cw-none { position: absolute; inset: 0 0 84px; display: grid; place-items: center; margin: 0; padding: 0 24px; text-align: center; color: #f3efe4; font-size: 17px }
+.cw-none[hidden] { display: none }
+.cw-whole[hidden] { display: none }

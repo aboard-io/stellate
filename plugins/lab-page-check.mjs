@@ -33,6 +33,7 @@ for (const {id,name,kind,size} of catalog.plugins) {
       return super.querySelectorAll(q);
     }
     getScreenCTM(){return null;}
+    getContext(){return null;} // (no WebGL here: a page that draws in 3D says so, and its controls work)
     matches(){return false;}
     add(/** @type {Control} */ option) { this.append(option); }
     get parentNode(){return this.parentElement;}
@@ -204,7 +205,7 @@ for (const {id,name,kind,size} of catalog.plugins) {
     await w.S88Face.tick?.(time);
     const strip=face.querySelector('.strip');
     if(kind==='track'||grid) {
-      assert(strip && face.querySelector('.sound-art'),id);
+      assert(strip && (id==='clockwork' || face.querySelector('.sound-art')),id);
       if(id==='model') {
         // The whole instrument stands in the panel: a picture that is in this bundle.
         const image=face.querySelector('.sound-art')?.querySelector('img');
@@ -218,7 +219,7 @@ for (const {id,name,kind,size} of catalog.plugins) {
         assert.equal(face.querySelector('.route')?.querySelectorAll('option').length,bank.length);
         assert.equal(strip.querySelectorAll('.slot-title').length,page.song.tracks[0].inserts.length);
         assert(ranges.length>=9*page.song.tracks[0].inserts.length,id);
-      } else if(id==='clockwork') assert.equal(ranges.length,2,id);
+      } else if(id==='clockwork') assert.equal(compact.length,2,id);
       else assert.equal(compact.length,8,id);
       const sliders=[...compact,...ranges];
       assert(sliders.length,id);

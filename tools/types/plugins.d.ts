@@ -63,7 +63,7 @@ interface PlugSong {
   tables?:object[]; timing:Record<string,number>; meter:{num:number,den:number}; bpm:number; scale:string
 }
 interface PlugInsert {
-  type:string;cell?:number;slotId?:number
+  type:string;cell?:number;slotId?:number;tabletop?:string
 
   mix:number;on:number;key:number;p:number[];labClock:number[];labRecall?:number
 }
@@ -215,4 +215,25 @@ interface PlugCommands {
   exec(id:string,args?:object,o?:PlugOptions):boolean|void
   ctx?():{s:PlugSong};defs?(key:string,list:PlugSpec[]):void
   about?():void;hints?():void;when?():boolean;whyNot?():string;get?(id:string):object
+}
+// The Room's 3D as the Clockwork page uses it. Its own types, which are the page's, are in ui/types/table.d.ts.
+interface PlugStood {things:{kind:string;x:number;y:number}[]}
+interface PlugTableStatus {things?:Record<string,number[]>;loose?:unknown;bodies?:unknown}
+interface PlugRoomView {x:number;y:number;d:number;h?:number;lens?:number;yaw:number;pitch:number}
+interface PlugRoom {
+  state:{view:PlugRoomView;goal:PlugRoomView|null;w:number;h:number;shown?:boolean}
+  table(t:{things:object[];heads:object[];way:object[];light:number}):void
+  pads(left:number,top:number,right:number,bottom:number):void
+  all(straight?:boolean):void;still(on:boolean):void;draw(seconds:number):void
+  turn(yaw:number,pitch:number):void;zoom(x:number,y:number,by:number):void
+  pan(from:[number,number],to:[number,number]):void;pinch(x:number,y:number,by:number,twist:number):void
+}
+interface PlugStand {
+  table(s:object|null):void;now(n:PlugTableStatus|null,seconds:number,dt:number,calm:boolean):void
+  assemble(calm?:boolean):void;assembling():boolean;readonly waits:boolean
+}
+interface PlugTableWindow {
+  S88TapeRoom:{make(canvas:HTMLCanvasElement):PlugRoom|null}
+  S88Tabletop:{state(raw:unknown):PlugStood}
+  S88TableStand:{make(room:PlugRoom,T:object):PlugStand}
 }
