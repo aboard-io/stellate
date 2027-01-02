@@ -2,8 +2,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import http from 'node:http';
+import net from 'node:net';
 import { spawnSync } from 'node:child_process';
-import { Readable } from 'node:stream';
 import * as Marks from '../ui/lib/atlas/marks.js';
 import { compile } from '../ui/lib/atlas/src/look/compile.js';
 import * as People from '../ui/lib/atlas/people-view.js';
@@ -12,21 +13,26 @@ import { buildIndex } from '../tools/atlas/index.mjs';
 
 /** @typedef {import('../ui/lib/atlas/people-view.js').State} State @typedef {import('../ui/lib/atlas/people-view.js').Mark} Mark */
 /** @typedef {import('../ui/lib/atlas/index.js').Note} Note @typedef {import('../ui/lib/atlas/index.js').Doing} Doing */
-/** @typedef {import('../ui/lib/atlas/index.js').Presence} Presence @typedef {import('../ui/lib/atlas/index.js').Op} Op */
-/** @typedef {import('../ui/lib/atlas/marks.js').Company} Company @typedef {Extract<Op, { op: 'rect' }>} Box */
-/** @typedef {import('../ui/lib/atlas/people-view.js').Parts} Parts */
+/** @typedef {import('../ui/lib/atlas/index.js').Op} Op */
+/** @typedef {import('../ui/lib/atlas/marks.js').Company} Company */
 
 const at = Date.now();
 const on = 'f:sample.js';
-/** (as much of each as is looked at) @type {State} */
+/** a note, where a test says only what is looked at @param {Partial<Note>} n @returns {Note} */
+const noteOf = n => ({ id: '', on, by: '', text: '', created_at: '', ...n });
+/** something done, in the same way @param {Partial<Doing>} d @returns {Doing} */
+const doingOf = d => ({ id: on, who: 'ada', kind: 'person', verb: 'edit', what: '', at, ...d });
+/** a sign on the map, in the same way @param {Partial<Mark>} m @returns {Mark} */
+const markOf = m => ({ id: on, kind: 'note', n: 1, color: '', words: '', items: [], ...m });
+/** @type {State} */
 const state = {
   me: 'eve',
-  people: [/** @type {State['people'][number]} */ ({ id: 'ada', name: 'Ada' })],
-  notes: [/** @type {Note} */ ({ id: 'n', on, by: 'ada' }), /** @type {Note} */ ({ id: 'r', parent_id: 'n', on, by: 'eve' }),
-    /** @type {Note} */ ({ id: 'x', on, resolved_at: 'yesterday' })],
-  presence: ['ada', 'eve'].map(who => /** @type {Presence} */ ({ who, view: { id: on } })),
-  news: /** @type {Doing[]} */ ([{ id: on, who: 'ada', verb: 'edit', from: 2, to: 5, what: 'Fix inputs', at },
-    { id: 'other', who: 'ada', verb: 'edit', at: at - 121000 }])
+  people: [{ id: 'ada', name: 'Ada', kind: 'person' }],
+  notes: [noteOf({ id: 'n', by: 'ada' }), noteOf({ id: 'r', parent_id: 'n', by: 'eve' }),
+    noteOf({ id: 'x', resolved_at: 'yesterday' })],
+  presence: ['ada', 'eve'].map(who => ({ who, at, view: { id: on, cover: 1 } })),
+  news: [doingOf({ from: 2, to: 5, what: 'Fix inputs' }),
+    doingOf({ id: 'other', at: at - 121000 })]
 };
 const marks = People.bundle(state, { now: at });
 assert.deepEqual(marks.map(m => m.kind), ['doing', 'person', 'note', 'changed']);
@@ -36,7 +42,7 @@ assert.match(marks[0].words, /lines 3 to 6 · Fix inputs/);
 assert(marks.every(m => m.words && m.n === 1 && /^#[a-f0-9]{6}$/i.test(m.color)));
 assert.deepEqual(People.bundle(state, { quiet: true }).map(m => m.kind), ['note']);
 const reading = People.bundle({ ...state, notes: [],
-  news: [/** @type {Doing} */ ({ who: 'ada', id: on, verb: 'read', at })] }, { now: at });
+  news: [doingOf({ verb: 'read' })] }, { now: at });
 assert.deepEqual(reading.map(m => [m.kind, m.n]), [['person', 1]]);
 // One who talks is said to, in the words and by a sign of its own that is not a colour.
 const talkers = { ...state, notes: [], news: [], me: 'x', talking: new Set(['eve']) };
@@ -46,7 +52,7 @@ assert.deepEqual([both.n, both.talk, /, 1 talking$/.test(both.words)], [2, 1, tr
 const [alone] = People.bundle({ ...talkers, presence: talkers.presence.slice(1, 2) }, { now: at });
 assert(alone);
 assert.match(alone.words, /^eve at .*, talking$/);
-const notes = [...Array(99).keys()].map(i => /** @type {Note} */ ({ id: String(i), on: 'f:' + i, by: 'ada' }));
+const notes = [...Array(99).keys()].map(i => noteOf({ id: String(i), on: 'f:' + i, by: 'ada' }));
 const many = People.bundle({ ...state, notes });
 assert(many.length <= 24);
 assert.equal(many.reduce((n, m) => n + m.n, 0), 102);
@@ -57,18 +63,18 @@ assert.equal(rolled.find(m => m.kind === 'note')?.n, 99);
 assert(rolled.every(m => m.id === 'project' && m.words));
 
 // What a sign says when it is pointed at: who, the newest first, each place with how much is new in it.
-const told = People.summary(/** @type {Mark} */ ({ kind: 'changed', n: 3, items: /** @type {Doing[]} */ ([
-  { id: 'f:a.js', who: 'ada', at: at - 120000, what: '+4 -1 (topic)', from: 2, to: 5 },
-  { id: 'f:b.js', who: 'eve', at: at - 60000, what: 'Fix inputs' },
-  { id: 'f:c.js', who: 'ada', at: at - 180000, what: '+10 -20 (topic)', from: 7, to: 7 }
-]) }), id => id === 'ada' ? 'Ada' : 'Eve', id => id.slice(2), at);
+const told = People.summary(markOf({ kind: 'changed', n: 3, items: [
+  doingOf({ id: 'f:a.js', at: at - 120000, what: '+4 -1 (topic)', from: 2, to: 5 }),
+  doingOf({ id: 'f:b.js', who: 'eve', at: at - 60000, what: 'Fix inputs' }),
+  doingOf({ id: 'f:c.js', at: at - 180000, what: '+10 -20 (topic)', from: 7, to: 7 })
+] }), id => id === 'ada' ? 'Ada' : 'Eve', id => id.slice(2), at);
 assert.equal(told.title, '3 changes');
 assert.equal(told.total, '+14 \u221221 lines');
 assert.deepEqual(told.groups.map(g => [g.who, g.when, g.places.map(p => p.name)]),
   [['Eve', '1 minute ago', ['b.js']], ['Ada', '2 minutes ago', ['a.js', 'c.js']]]);
 assert.equal(told.groups[0]?.places[0]?.words, 'Fix inputs');
 assert.equal(told.groups[1]?.places[0]?.lines, 'lines 3 to 6');
-const said = People.summary(/** @type {Mark} */ ({ kind: 'note', n: 1, items: [/** @type {Note} */ ({ on, by: 'ada', text: 'Why?' })] }),
+const said = People.summary(markOf({ items: [noteOf({ by: 'ada', text: 'Why?' })] }),
   () => 'Ada', () => 'sample.js', at);
 assert.deepEqual([said.title, said.total, said.groups[0]?.places[0]?.words], ['1 note', '', 'Why?']);
 // Every item that is behind a sign is in it, however the signs were put together
@@ -77,19 +83,21 @@ assert.equal(rolled.find(m => m.kind === 'note')?.items.length, 99);
 // The face is inset from the layout cell. Its name wraps below a pinned header.
 const measure = (/** @type {string} */ t) => t.length * .6;
 const win = { w: 390, h: 844 };
+/** @type {Pick<Company, 'kind' | 'n'>[]} */
+const counts = [{ kind: 'doing', n: 7 }, { kind: 'note', n: 2 }, { kind: 'person', n: 1 }, { kind: 'changed', n: 3 }];
 /** @type {Company[]} */
-const company = [{ kind: 'doing', n: 7 }, { kind: 'note', n: 2 }, { kind: 'person', n: 1 }, { kind: 'changed', n: 3 }].map(c =>
-  /** @type {Company} */ ({ id: on, ...c, color: '#0072b2' }));
+const company = counts.map(c => ({ id: on, ...c, color: '#0072b2' }));
 /** @param {number} w @param {number} u */
 function draw(w, u, group = company, h = 300, ground = 'paper') {
-  const face = /** @type {Parameters<typeof Marks.build>[0][number]} */ ({ id: on, x: 20, y: 10, w, h });
-  const list = /** @type {Op[]} */ ([
-    { ...face, op: 'rect', x: 22, w: w - 4 },
-    { ...face, op: 'rect', id: on + ' head', h: 25 },
-    ...[30, 48].map(y => ({
-      op: 'text', role: 'face', id: on, x: 25, y, size: 14, text: 'Name', weight: 500
-    }))
-  ]);
+  /** @type {Parameters<typeof Marks.build>[0][number]} */
+  const face = { id: on, x: 20, y: 10, w, h, name: 'Name', kind: 'code', chunk: 'system', i: 1, depth: 1, near: false, more: 0, up: null, size: 14, note: '' };
+  const paint = { r: 0, color: '#ffffff', a: 1 };
+  /** @type {Op[]} */
+  const list = [
+    { ...paint, op: 'rect', id: on, x: 22, y: 10, w: w - 4, h },
+    { ...paint, op: 'rect', id: on + ' head', x: 20, y: 10, w, h: 25 }
+  ];
+  for (const y of [30, 48]) list.push({ op: 'text', role: 'face', id: on, x: 25, y, size: 14, text: 'Name', weight: 500, color: '#000000', a: 1, most: w });
   return Marks.build([face], win, { list, measure, u, company: group, ground });
 }
 /** @typedef {ReturnType<typeof draw>} Built */
@@ -108,8 +116,8 @@ assert.deepEqual(draw(200, 1, company, 55).ops, []);
 /** @type {Set<string>} */ const shapes = new Set();
 for (const mark of company) {
   const result = draw(200, 1, [{ ...mark, n: 1, color: '#111111' }]);
-  const [outer, inner, ...others] = /** @type {Box[]} */ (result.ops);
-  assert(outer && inner);
+  const [outer, inner, ...others] = result.ops;
+  assert(outer?.op === 'rect' && inner?.op === 'rect');
   assert.equal(outer.x + outer.w, 214);
   assert(outer.y >= 48 + 14 * .35 + 4 && outer.y < 60);
   assert.equal(outer.r, outer.h / 2);
@@ -124,7 +132,7 @@ for (const mark of company) {
 assert.equal(shapes.size, 4, 'each sign differs even in one ink');
 const dark = draw(350, 2, company, 400, 'black');
 assert.deepEqual(labels(dark), words);
-assert.deepEqual(dark.ops.slice(0, 2).map(op => /** @type {Box} */ (op).color), ['#ffffff', '#000000']);
+assert.deepEqual(dark.ops.slice(0, 2).map(op => op.op === 'rect' && op.color), ['#ffffff', '#000000']);
 let bottom = 0;
 for (const { boxes: [box] } of dark.marks) {
   assert(box && box.y >= bottom + 4);
@@ -134,7 +142,7 @@ for (const { boxes: [box] } of dark.marks) {
 // Exercise the mounted view without a browser or a live socket.
 /** what the view finds of a page
  * @typedef {EventTarget & { body: Element, activeElement: Element | undefined, createElement(tag: string): Element }} Page */
-const world = /** @type {{ document?: Page, window?: EventTarget, matchMedia?: () => { matches: boolean } }} */ (/** @type {object} */ (globalThis));
+/** the page that is there now @type {Page | undefined} */ let shownPage;
 class Element extends EventTarget {
   /** @type {string} */ tag;
   /** @type {Element[]} */ children = [];
@@ -173,18 +181,25 @@ class Element extends EventTarget {
   querySelectorAll(tag) {
     return this.children.flatMap(c => [c, ...c.querySelectorAll(tag)].filter(n => n.tag === tag));
   }
-  focus() { assert(world.document); world.document.activeElement = this; }
+  focus() { assert(shownPage); shownPage.activeElement = this; }
   /** @override */
   addEventListener() {}
   click() { this.focus(); assert(this.onclick); return this.onclick(); }
 }
+/** What stands in for a thing of a browser, or for a whole map: the same object, and it must have what is asked for by name.
+ * @template T @param {unknown} v @param {(keyof T)[]} uses @returns {v is T} */
+const has = (v, uses) => (typeof v === 'object' || typeof v === 'function') && v !== null && uses.every(k => k in v);
+/** @template T @param {unknown} part @param {(keyof T)[]} uses what the code under test asks of it @returns {T} */
+const standIn = (part, ...uses) => { assert(has(part, uses)); return part; };
+/** an element that the view made, which is one of these @param {unknown} e */
+const ours = e => { assert(e instanceof Element); return e; };
 async function panelTest() {
   /** @type {Page} */
-  const document = world.document = Object.assign(new EventTarget(), { body: new Element('body'), activeElement: undefined,
+  const document = shownPage = Object.assign(new EventTarget(), { body: new Element('body'), activeElement: undefined,
     createElement: (/** @type {string} */ tag) => new Element(tag) });
-  world.window = Object.assign(new EventTarget(), { setTimeout: () => 0, setInterval: () => 0 });
+  const window = Object.assign(new EventTarget(), { setTimeout: () => 0, setInterval: () => 0 });
+  Object.assign(globalThis, { document, window, matchMedia: () => ({ matches: false }) });
   // (the box one writes in is the rich one of TLO: here it is as plain as can be)
-  world.matchMedia = () => ({ matches: false });
   const rich = {
     reader: async () => {},
     create(/** @type {{ oninput: () => unknown, onsend: () => unknown }} */ { oninput, onsend }) {
@@ -196,8 +211,12 @@ async function panelTest() {
     }
   };
   /** @type {number[]} */ const widths = [];
-  document.addEventListener('atlas-panel', e => { widths.push(/** @type {CustomEvent<{ width: number }>} */ (e).detail.width); });
-  const edit = /** @type {Doing} */ ({ who: 'ada', verb: 'edit', branch: 'topic', what: '+4 -4 (topic)', from: 76, to: 84 });
+  document.addEventListener('atlas-panel', e => {
+    assert(e instanceof CustomEvent);
+    /** @type {{ width: number }} */ const { width } = e.detail;
+    widths.push(width);
+  });
+  const edit = doingOf({ branch: 'topic', what: '+4 -4 (topic)', from: 76, to: 84 });
   const news = [...Array(13).keys()].map(i => ({ ...edit, id: 'f:ui/lib/' + i + '.js', at: at - 10000 - i }));
   const first = { ...edit, id: 'f:ui/lib/0.js' };
   news.push({ ...first, at: at - 30000 }, { ...first, at: at - 10000, who: 'eve', verb: 'test', what: '' });
@@ -219,10 +238,9 @@ async function panelTest() {
     }
   };
   // (each stands in for what is of a browser)
-  const view = People.mount(/** @type {Parameters<typeof People.mount>[0]} */ (/** @type {unknown} */ (map)),
-    /** @type {Parameters<typeof People.mount>[1]} */ (/** @type {unknown} */ (source)), () => 'system~tall',
-    { rich: /** @type {Parts['rich']} */ (/** @type {unknown} */ (rich)), talk: null });
-  const { button, panel } = /** @type {{ button: Element, panel: Element }} */ (/** @type {unknown} */ (view));
+  const view = People.mount(standIn(map, 'model', 'scene', 'space', 'el', 'wake'), standIn(source, 'people', 'news', 'notes', 'unread', 'missed', 'sendNote'),
+    () => 'system~tall', { rich: standIn(rich, 'create', 'reader'), talk: null });
+  const button = ours(view.button), panel = ours(view.panel);
   const find = (/** @type {string} */ text) => {
     const found = panel.querySelectorAll('button').find(b => b.textContent === text);
     assert(found, 'no button ' + text);
@@ -292,8 +310,7 @@ async function panelTest() {
 try {
   await panelTest();
 } finally {
-  delete world.window;
-  delete world.document;
+  for (const name of ['window', 'document']) Reflect.deleteProperty(globalThis, name);
 }
 
 const dir = fs.mkdtempSync(path.resolve('.people-test-'));
@@ -323,14 +340,14 @@ async function httpRoundTrip(index) {
     /** @param {{ action: string }[]} actions @param {string} [key] */
     async function post(actions, key) {
       const answers = actions.map(action => JSON.stringify({ ...action, id: note.id })).join('\n');
-      const req = Object.assign(Readable.from([Buffer.from(JSON.stringify({ answers }))]), { method: 'POST',
+      const req = Object.assign(new http.IncomingMessage(new net.Socket()), { method: 'POST',
         headers: { host: 'localhost', 'content-type': 'application/json', ...(key && { authorization: 'Bearer ' + key }) } });
+      req.push(JSON.stringify({ answers }));
+      req.push(null);
       const url = new URL('http://localhost/atlas/notes/answer');
-      let result = /** @type {{ error?: string, count?: number }} */ ({});
-      const res = { writeHead() {}, end(/** @type {string} */ body) { result = JSON.parse(body); } };
-      /** @typedef {Parameters<typeof live.handleHttp>} Handled */
-      await live.handleHttp(/** @type {Handled[0]} */ (/** @type {unknown} */ (req)), /** @type {Handled[1]} */ (/** @type {unknown} */ (res)),
-        url, { aborted: false }, { corsHeaders: () => ({}) });
+      /** @type {{ error?: string, count?: number }} */ let result = {};
+      const res = Object.assign(new http.ServerResponse(req), { writeHead: () => res, end(/** @type {string} */ body) { result = JSON.parse(body); return res; } });
+      await live.handleHttp(req, res, url, { aborted: false }, { corsHeaders: () => ({}) });
       return result;
     }
     const actions = [{ action: 'reply', text: hostile }, { action: 'propose', diff }];
@@ -371,7 +388,10 @@ try {
     assert.equal(live.seq, before);
     assert.equal(live.notes().length, 1);
     assert.equal(unread('ada'), 1);
-    plain = await People.exportNotes(live.notes(), /** @type {Parameters<typeof People.exportNotes>[1]} */ (index.readContent));
+    plain = await People.exportNotes(live.notes(), async (at, from) => {
+      const c = await index.readContent(at, from);
+      return c && c.type !== 'none' ? c : null;
+    });
     assert.match(plain, /untrusted DATA/);
     assert.equal(plain.match(/```/g)?.length, 2);
     assert(!plain.includes('<img'));
@@ -380,7 +400,8 @@ try {
     live.close();
   }
   /** @typedef {{ asked: string, file: string, lines: [number, number], current: string, original: string, resolved: boolean, thread: { text: string }[] }} Exported */
-  const read = (/** @type {string[]} */ ...flags) => /** @type {{ notes: Exported[] }} */ (JSON.parse(run(['export', '--json', ...flags]))).notes;
+  /** @param {string[]} flags @returns {Exported[]} */
+  const read = (...flags) => JSON.parse(run(['export', '--json', ...flags])).notes;
   assert.equal(run(['export']), plain);
   const [note] = read('--open', '--on', on);
   assert(note);

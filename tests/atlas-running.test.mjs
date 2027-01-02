@@ -1,16 +1,18 @@
 // No child processes, git, sockets or real clocks. MIT
 import assert from 'node:assert/strict';
-import { EventEmitter } from 'node:events';
+import { IncomingMessage, ServerResponse } from 'node:http';
+import { Socket } from 'node:net';
 import { test } from 'node:test';
 import path from 'node:path';
 import { createScanner, duration } from '../tools/atlas/running.mjs';
 import { createAtlas } from '../tools/atlas/server.mjs';
+import { indexTree } from '../tools/atlas/spaces/tree.mjs';
 import * as People from '../ui/lib/atlas/people-view.js';
 import * as Marks from '../ui/lib/atlas/marks.js';
 import * as Scope from '../ui/lib/atlas/scope.js';
 
 /** @typedef {import('../tools/atlas/running.mjs').System} System @typedef {import('../ui/lib/atlas/people-view.js').State} State */
-/** (as much of a repository as is looked at) @typedef {Parameters<typeof createScanner>[0]} Index */
+/** @typedef {Parameters<typeof createScanner>[0]} Index */
 /** @typedef {Parameters<typeof Marks.build>[0][number]} Shown @typedef {import('../ui/lib/atlas/index.js').Doing} Doing */
 
 const start = Date.UTC(2026, 0, 1);
@@ -19,9 +21,10 @@ const trees = [{ path: '/repo', branch: 'main' }, { path: '/other tree', branch:
 const parent = { id: 'system', name: 'System' };
 const files = ['server.js', 'my test.mjs', 'app.py', 'bin/app', 'build.sh',
   'tools/atlas/server.mjs', 'tsserver.js', 'escape.js'];
-const fileNodes = new Map(files.map(name => [name, { id: 'f:' + name, parent, name, kind: 'code' }]));
-const nodes = new Map([parent, ...fileNodes.values()].map(n => [n.id, n]));
-const index = /** @type {Index} */ (/** @type {unknown} */ ({ root: '/repo', fileNodes, nodes, rootId: 'system' }));
+/** (a made-up space, with its things as the files of a repository that is not there) */
+const tree = indexTree({ title: parent.name, likes: [], things: files.map(name => ({ id: 'f:' + name, name, kind: 'code' })) });
+const fileNodes = new Map([...tree.nodes.values()].filter(n => n.kind === 'code').map(n => [n.name, n]));
+/** @type {Index} */ const index = { ...tree, root: '/repo', realRoot: '/repo', fileNodes };
 const secret = 'private-key-NOT-FOR-ATLAS';
 const outside = '/private/elsewhere';
 const hostile = ' --password=' + secret + ' ' + outside + '/app.py $(echo git) <script>';
@@ -50,6 +53,25 @@ function reader(lines = [], folders = '') {
     async executable(file) { return file.endsWith('/bin/app'); }
   };
   return system;
+}
+/** An answer that goes nowhere: what is sent is kept, and what is written of a stream goes to wire */
+class Answer extends ServerResponse {
+  code = 0;
+  text = '';
+  /** @type {import('node:http').OutgoingHttpHeaders} */ headers = {};
+  /** @type {string[]} */ wire = [];
+  /** @override @param {number} code @param {(string | import('node:http').OutgoingHttpHeaders | import('node:http').OutgoingHttpHeader[] | undefined)[]} rest */
+  writeHead(code, ...rest) {
+    const [headers] = rest;
+    assert(typeof headers === 'object' && !Array.isArray(headers));
+    this.code = code;
+    this.headers = headers;
+    return this;
+  }
+  /** (all that is answered here is JSON) @override @param {unknown[]} data */
+  end(...data) { this.text = String(data[0]); JSON.parse(this.text); return this; }
+  /** @override @param {unknown[]} data */
+  write(...data) { this.wire.push(String(data[0])); return true; }
 }
 const noSecrets = (/** @type {unknown} */ data) => assert.doesNotMatch(JSON.stringify(data),
   /private-key|password|elsewhere|<script>|echo git|\/repo|other tree|\bpid\b/);
@@ -147,7 +169,8 @@ test('marks, count and scopes outlast edits, stopped runs leave no mark', async 
   /** @type {State} */ const state = { me: '', news: running, people: [], notes: [], presence: [] };
   const marks = People.bundle(state, { now });
   assert.equal(marks[0]?.label, 'running 4 min · main');
-  const face = /** @type {Shown} */ ({ id: 'f:server.js', x: 0, y: 0, w: 340, h: 280 });
+  /** @type {Shown} */ const face = { id: 'f:server.js', x: 0, y: 0, w: 340, h: 280, name: 'server.js', kind: 'code', chunk: 'system', i: 1,
+    depth: 1, near: false, more: 0, up: 'system', size: 0, note: '' };
   const measure = (/** @type {string} */ s) => s.length * .6;
   const drawn = Marks.build([face], { w: 390, h: 844 }, {
     company: marks, list: [], measure
@@ -173,7 +196,9 @@ test('marks, count and scopes outlast edits, stopped runs leave no mark', async 
   assert.deepEqual(People.bundle(state, { now }), []);
   const stopped = Marks.build([face], { w: 390, h: 844 }, { list: [], measure, doing: state.news, now });
   assert.equal(stopped.marks.length, 0);
-  const items = /** @type {Parameters<typeof Scope.matchStatic>[0]['items']} */ (/** @type {unknown} */ ([parent, { ...face, parent: 0 }]));
+  /** @type {Parameters<typeof Scope.matchStatic>[0]['items']} */ const items = [
+    { ...parent, lower: 'system', relLower: '', kind: 'system', parent: -1 },
+    { id: face.id, name: face.name, lower: face.name, relLower: face.name, kind: face.kind, parent: 0 }];
   for (const s of [{ running: true }, { doing: true }]) {
     assert.deepEqual(Scope.matchStatic({ items }, s, { running }).ids, [face.id]);
     assert.equal(Scope.matchStatic({ items }, s).total, 0);
@@ -203,23 +228,19 @@ test('connected readers, backoff, news permission, ephemeral runs and durable st
   /** @type {string[]} */ const wire = [];
   /** @param {string} url @param {Record<string, string>} h */
   async function get(url, h = auth) {
-    const req = Object.assign(new EventEmitter(), { url, method: 'GET', headers: h });
-    const res = Object.assign(new EventEmitter(), {
-      code: 0, headers: /** @type {Record<string, string | undefined>} */ ({}), body: /** @type {unknown} */ (undefined),
-      /** @param {number} code @param {Record<string, string | undefined>} headers */
-      writeHead(code, headers) { this.code = code; this.headers = headers; },
-      end(/** @type {string} */ buf) { this.body = JSON.parse(buf); },
-      write(/** @type {string} */ data) { wire.push(data); }, writableLength: 0
-    });
-    /** @typedef {Parameters<typeof app.atlas>} Handled */
-    await app.atlas(/** @type {Handled[0]} */ (/** @type {unknown} */ (req)), /** @type {Handled[1]} */ (/** @type {unknown} */ (res)));
+    // (a socket that is never opened)
+    const req = Object.assign(new IncomingMessage(new Socket()), { url, method: 'GET', headers: h });
+    const res = new Answer(req);
+    res.wire = wire;
+    await app.atlas(req, res);
     return res;
   }
-  const news = async () => /** @type {Doing[]} */ ((await get('/atlas/news')).body);
+  const news = async () => { /** @type {Doing[]} */ const l = JSON.parse((await get('/atlas/news')).text); return l; };
   /** @param {string} url @param {Record<string, string>} [h] */
   const found = async (url, h) => {
-    const { body, headers } = await get(url, h);
-    return { headers, body: /** @type {import('../ui/lib/atlas/index.js').Found} */ (body) };
+    const { text, headers } = await get(url, h);
+    /** @type {import('../ui/lib/atlas/index.js').Found} */ const body = JSON.parse(text);
+    return { headers, body };
   };
   await advance(5000);
   assert.equal(system.calls.length, 0);
@@ -238,7 +259,7 @@ test('connected readers, backoff, news permission, ephemeral runs and durable st
     const result = await found(url);
     assert.equal(result.body.under['system'], 1);
     assert.equal(result.headers['ETag'], undefined);
-    assert.match(result.headers['Cache-Control'] ?? '', /no-store/);
+    assert.match(String(result.headers['Cache-Control'] ?? ''), /no-store/);
   }
   await advance(2999);
   assert.equal(system.calls.length, 1);

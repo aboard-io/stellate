@@ -276,16 +276,21 @@ declare module 'node:vm' {
 
 declare module 'node:http' {
   // Vite's Connect request subclasses the Node request.
-  export class IncomingMessage {}
+  export class IncomingMessage { constructor(socket: import('node:net').Socket); }
   export interface IncomingMessage extends NodeJS.ReadableStream {
     readonly url?: string;
     readonly method?: string;
     readonly headers: Record<string, string | string[] | undefined>;
   }
+  export type OutgoingHttpHeader = number | string | string[];
+  export interface OutgoingHttpHeaders { [name: string]: OutgoingHttpHeader | undefined }
+  // (a class, as a test may answer with one of its own)
+  export class ServerResponse { constructor(req: IncomingMessage); }
   export interface ServerResponse {
     statusCode: number;
     setHeader(name: string, value: string | number | readonly string[]): void;
-    writeHead(statusCode: number, headers?: Record<string, string | number>): this;
+    writeHead(statusCode: number, headers?: OutgoingHttpHeaders | OutgoingHttpHeader[]): this;
+    writeHead(statusCode: number, statusMessage?: string, headers?: OutgoingHttpHeaders | OutgoingHttpHeader[]): this;
     write(chunk: string | Uint8Array): boolean;
     end(data?: string | Uint8Array): this;
   }
