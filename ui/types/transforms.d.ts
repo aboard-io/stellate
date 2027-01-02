@@ -354,8 +354,6 @@ interface S88NotationApi {
 }
 
 interface S88Model {
-  notePreview?(track: number, note: number, velocity: number, durationMs: number): void;
-  preview?(track: number, note: number, velocity: number): void;
   txPlayed?: ((song: Song) => Song) | undefined;
 }
 

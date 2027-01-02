@@ -51,22 +51,21 @@ async function room(el, g) {
     say(bad || (got ? msg('recording-files-added', { count: got }) : '')); TK.sync(); g.paint();
   }
   /** what can be recorded from. Their names are only given once one has been allowed */
-  async function look() { try { inputs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.deviceId && d.deviceId !== 'default' && d.label); } catch { inputs = []; } }
+  async function look() { inputs = ((await window.S88Host.soundDevices().catch(() => null))?.inputs || []).filter(d => d.id && d.id !== 'default' && d.name); }
   const warning = msg('recording-input-plays-the-input-back-to-you-wear-headphones');
-  function release() { P.input = 'off'; M.mic.leave(); }
-  /** @param {string} id @param {()=>void} [enable] */
-  async function input(id, enable) {
+  function release() { P.input = 'off'; C.exec('audio.input', { on: false, t: P.t }); }
+  /** @param {string} id @param {boolean} [monitor] heard through the track as well */
+  async function input(id, monitor = false) {
     const t = P.t;
     if (id === 'off') { release(); return panel(); }
     if (id !== P.input) release();
-    M.start();
-    const ok = await M.mic.listen(t, () => !gone && P.t === t && g.U.t === t, enable, id === 'any' ? undefined : id);
-    if (ok === null) return;
-    if (!ok) { ioState = ''; say(msg('recording-there-is-no-microphone-here-or')); }
+    A.inputSeen = () => !gone && P.t === t && g.U.t === t;
+    const ok = await C.exec('audio.input', { on: true, t, ...(id !== 'any' && { device: id }), ...(monitor && { monitor }) });
+    if (ok === 'cancelled') return;
+    if (!ok) ioState = '';
     else {
       P.input = id;
-      if (enable) say(warning);
-      else if (!track()?.arm) run('io.track.arm',{t,value:true});
+      if (monitor) say(warning);
       void look().then(panel);
     }
     panel();
@@ -74,12 +73,10 @@ async function room(el, g) {
   }
   /** @param {string} value */
   async function monitor(value) {
-    const t = P.t, set = () => {
-      if ((track()?.monitor || 'AUTO') !== value) run('io.track.monitor',{t,value});
-    };
-    if (value === 'IN') return input(P.input === 'off' ? 'any' : P.input, set);
+    const t = P.t;
+    if (value === 'IN') return input(P.input === 'off' ? 'any' : P.input, true);
     release();
-    set();
+    if ((track()?.monitor || 'AUTO') !== value) run('io.track.monitor',{t,value});
     panel();
   }
   async function record() {
@@ -88,24 +85,18 @@ async function room(el, g) {
     if (g.playing()) C.exec('transport.stop'); takes.quiet();
     const temporary = P.input === 'off';
     if (temporary && !await input('any')) return;
-    rec = { t: P.t, from, to, clips: clips().length, on: false, waited: 0, late: 0, prev: -1, armed: false };
-    const taking = C.exec('audio.record', { from, count: P.count }, { at: { track: P.t } });
+    rec = { t: P.t, from, to, clips: clips().length, on: false, waited: 0, late: 0 };
+    const taking = C.exec('audio.record', { from, count: P.count, ...(to > 0 && { to, loop: true }) }, { at: { track: P.t } });
     // The take now owns input. Keep showing its source and meter while it runs.
-    if (temporary) M.mic.leave();
+    if (temporary) C.exec('audio.input', { on: false, t: P.t });
     const ok = await taking;
     if (!ok) { rec = null; panel(); return say(msg('recording-it-can-t-record-here')); }
     say(P.count ? msg('recording-counting-in') : msg('recording-recording')); panel();
   }
   const stop = () => { C.exec('audio.recStop'); if (g.playing()) C.exec('transport.stop'); };
-  /** round and round: once the last bar is reached the engine is told where to go at its end, which it does to the sample */
-  function round() {
-    const r = rec; if (r.to < 0 || !g.playing()) return; const bar = (M.heardSteps ? M.heardSteps() : 0) / 16 % g.bars();
-    if (r.prev >= 0 && (bar < r.prev - 0.3 || (r.prev < r.from - 0.05 && bar >= r.from - 0.05))) r.armed = false;
-    if (!r.armed && r.on && bar >= r.to - 1 + 0.05 && bar < r.to - 0.02) { r.armed = true; M.locate({ bar: r.from }); } r.prev = bar;
-  }
   /** it is over when the engine says so, its clip is in the song and its sound is known here */
   function watch() {
-    const r = rec; if (!r) return; round(); const a = M.audioRec || {}; if (a.state === 2 && !r.on) { r.on = true; say(msg('recording-recording')); }
+    const r = rec; if (!r) return; const a = M.audioRec || {}; if (a.state === 2 && !r.on) { r.on = true; say(msg('recording-recording')); }
     if (a.state !== 0 || a.armed || !(r.on || r.waited++ > 200)) return;
     const l = song().tracks[r.t] ? song().tracks[r.t].clips || [] : []; if (l.length <= r.clips && r.late++ < 120) return; if (l.some(c => !here(c)) && r.late++ < 600) return;
     rec = null; if (gone || P.t !== r.t) return; let k = -1; l.forEach((c, i) => { if (Math.abs(c.at - r.from * 16) < 1e-6 && (k < 0 || c.media > l[k].media)) k = i; }); if (l.length <= r.clips) k = -1; pickClip(k);
@@ -120,7 +111,7 @@ async function room(el, g) {
     return list(msg('recording-hear-yourself'),choices,closed ? null : mode,monitor,warning);
   };
   const recorder = () => { const bar1 = Math.floor(P.cur / 16) + 1; time.textContent = rec ? msg('recording-stop') : msg('recording-record-at-bar', { bar: bar1 }); return h('div', { class: 'rec-go' }, h('button', { type: 'button', class: 'rec-b', 'data-k': 'rec.go', 'aria-pressed': String(!!rec), 'aria-label': rec ? msg('recording-stop-recording') : msg('recording-record-from-bar', { value: bar1 }), onclick: record }, h('span')), h('div', null, time, editor.inputMeter(P.t), hear())); };
-  const ways = () => [['off', msg('recording-none')], ['any', msg('recording-computer-input')], ...inputs.map(d => [d.deviceId, d.label])];
+  const ways = () => [['off', msg('recording-none')], ['any', msg('recording-computer-input')], ...inputs.map(d => [d.id, d.name])];
 
   const bar=h('div',{class:'rbar'}), status=h('span',{class:'rec-say',role:'status'});
   const detail=h('div',{class:'rec-editor'}), controls=h('div',{class:'rec-io'});

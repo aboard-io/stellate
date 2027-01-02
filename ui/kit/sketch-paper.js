@@ -495,21 +495,19 @@ function createSplHost(opts) {
     return ops.length > 0;
   }
 
+  const down = new Set();
   function noteOn(midi, vel) {
-    if (!available() || !S88().noteOn) return false;
-    S88().noteOn(track, midi, vel != null ? vel : 100);
-    return true;
+    down.add(midi);
+    return available() && root.S88C.exec('keys.hear', { t: track, notes: [midi], vel: vel ?? 100, on: true }) !== false;
   }
 
   function noteOff(midi) {
-    if (!available() || !S88().noteOff) return false;
-    S88().noteOff(track, midi);
-    return true;
+    down.delete(midi);
+    return available() && root.S88C.exec('keys.hear', { t: track, notes: [midi], on: false }) !== false;
   }
 
   function allOff() {
-    if (!available()) return;
-    if (S88().allOff) S88().allOff();
+    for (const n of [...down]) noteOff(n);
   }
 
   function openSource() {

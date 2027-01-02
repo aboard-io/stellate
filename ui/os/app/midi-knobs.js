@@ -87,6 +87,18 @@ const nowAt = (/** @type {number} */ cc) => A.knobsLearned().filter((/** @type {
 A.midiKnob = (cc, v) => { const l = nowAt(cc); if (l.length) C.exec('midi.move', { cc, v }, { merge: 'midi ' + cc }); return l.length > 0; };
 const some = (/** @type {() => number} */ r) => 'tracks.' + Math.floor(r() * S().tracks.length) + '.' + (r() < 0.5 ? 'level' : 'pan');
 C.defs('zones', [
+  { id: 'midi.tapPad', outside: 'it listens to a MIDI keyboard, and asks the browser for it', args: { on: 'bool?' }, label: 'TAP PAD', icon: 'metro', words: ['tap tempo', 'assign', 'controller'], on: () => A.capture.pad() != null,
+    tip: () => A.capture.pad() == null ? 'The next pad that is struck taps the tempo from then on' : 'No pad taps the tempo any more', gen: () => ({ on: false }),
+    examples: [{ say: 'the next pad that is struck taps the tempo', args: { on: true } }],
+    run: async (_c, a) => {
+      if (!(a.on ?? A.capture.pad() == null)) { A.capture.learn(false); return true; }
+      const heard = () => M.plugin || !!window.S88State.U.zones.midi;
+      if (!heard()) await C.exec('midi.web');
+      if (!heard()) return false;
+      A.capture.learn(true);
+      window.S88Host.say(window.S88L10n.t('tap-next'));
+      return true;
+    } },
   { id: 'midi.learn', writes: ['tracks', 'midiKnobs', 'micro', 'tables'], args: { at: 'str', cc: 'int' }, label: 'FOLLOW A CONTROLLER', noIcon: 'a word', tip: 'A knob of a MIDI controller moves this setting', when: (c, a) => !!A.knobAt(a.at) && a.cc < 128, whyNot: 'There is no knob there',
     gen: (c, r) => ({ at: some(r), cc: Math.floor(r() * 120) }), run: (c, a) => learnOps(String(a.at), a.cc) },
   { id: 'midi.move', args: { cc: 'int', v: 'num' }, label: 'A CONTROLLER MOVES', noIcon: 'a knob', tip: 'What a MIDI controller does when it is turned', when: (c, a) => nowAt(a.cc).length > 0, whyNot: 'Nothing follows that controller',

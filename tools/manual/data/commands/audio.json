@@ -295,7 +295,8 @@
    "args": {
     "from": "The bar to start at, counted from 0. Without it, the bar of `audio.recIn`.",
     "to": "The bar to stop at, counted from 0. Without it, the recording goes on until STOP.",
-    "count": "How many bars are counted in first. Without it, the count of `audio.recCount`."
+    "count": "How many bars are counted in first. Without it, the count of `audio.recCount`.",
+    "loop": "`true` records the bars from `from` to `to` round and round until STOP. Each time round is a take."
    },
    "needs": "an AUDIO track, an audio input, and the browser's permission to use it",
    "example": "track.select track=7\ntrack.mode mode=3\naudio.recIn value=1\naudio.recOut value=5\naudio.record",
@@ -412,11 +413,14 @@
    ]
   },
   "audio.input": {
-   "about": "Turns the audio input on or off: the microphone, or what is plugged in.",
+   "about": "Opens or closes the audio input: the microphone, or what is plugged in. With a track, the input is for that track, which is made ready to record.",
    "args": {
-    "on": "`true` lets the input in, and asks the browser for its permission. `false` closes it."
+    "on": "`true` lets the input in, and asks the browser for its permission. `false` closes it.",
+    "t": "The AUDIO track the input is for, from 0.",
+    "device": "The input to open, by its name or its id. Without it, the one the computer uses.",
+    "monitor": "`true` lets you hear yourself through the track. Wear headphones, or the sound goes round."
    },
-   "errors": "`audio.input` says there is no microphone when there is none, or it is refused.",
+   "errors": "`audio.input` says there is no microphone when there is none, or it is refused. A name that no input has is refused with the names there are.",
    "why": "It asks the browser for a microphone, and a script with no page has none to give.",
    "see": [
     "audio.record",

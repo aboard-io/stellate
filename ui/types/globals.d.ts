@@ -228,7 +228,6 @@ interface S88DawClipsApi {
 interface S88PerformanceApi {
   keep(g: object, el: HTMLElement): void;
   /** the next pad struck taps the tempo, or none does from now on */
-  tapPad(): Promise<unknown>;
   freeze(g: object, t: number): Promise<void>;
   frozen(tr: Track): string;
   bounce(g: object, t: number, what?: string, k?: number, range?: object | null): void;

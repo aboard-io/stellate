@@ -52,7 +52,6 @@ const { U, nice, color, tint, act, edit, paint } = g, hand = W.S88DawHands(g);
 /** which bars go round is the transport's (ui/os/app/bar-loop.js). The page says which part is open */
 const { range } = A.barLoop;
 A.barLoop.part = () => { const s = S().sections[U.k]; return s ? { from: g.secStart(U.k), to: g.secStart(U.k) + g.secBars(s) } : { from: 0, to: 4 }; };
-A.barLoop.held = () => !!U.loop;
 A.barLoop.told = paint;
 const toggleLoop = () => C.exec('transport.loopTurn');
 
@@ -434,11 +433,10 @@ W.S88Doc.listeners.push((why, ops) => {
       const from = o.at, to = o.to;
       const goes = t => t === from ? to : from < t && t <= to ? t - 1 : to <= t && t < from ? t + 1 : t;
       const renamed = k => String(k).replace(/^\d+/, n => String(goes(+n)));
-      A.U.track = U.t = goes(U.t);
+      U.t = goes(U.t); // (and what is in front of the commands: ui/os/app/common.js)
       if (U.mark) U.mark.t = goes(U.mark.t);
       hand.follows(goes);
       W.S88Moving?.follows(goes);
-      if (A.U.roll?.selKey) A.U.roll.selKey = renamed(A.U.roll.selKey);
       for (const set of [kits, everyDrum, shown, openComps]) {
         const all = [...set];
         set.clear();
@@ -512,7 +510,7 @@ function choose(t) {
   U.bus = null;
   if (U.t !== t) { U.t = t; U.pad = 0; U.sel = []; U.modOpen = null; }
   if (U.mark?.t !== t) U.mark = null;
-  A.U.track = t;
+  C.front({ track: t });
   if (['chords', 'video'].includes(U.tab)) U.tab = 'sound';
   paint();
 }
@@ -545,7 +543,7 @@ function chooseCell(k, t) {
   if (U.k !== k || U.t !== t) U.sel = [];
   // (an empty place is chosen on the song. What is open under it stays with a clip)
   Object.assign(U, { bus: null, t, mark: { t, at: g.secStart(k) } }, g.patAt(k, t) >= 0 || U.tab !== 'notes' ? { k } : {});
-  A.U.track = t;
+  C.front({ track: t });
   if (!g.playing()) g.goBar(g.secStart(k));
   paint();
 }
@@ -560,7 +558,7 @@ function openAt(tab, t) {
   U.bus = null;
   if (t != null) {
     if (U.t !== t) { U.sel = []; if (U.modOpen && U.modOpen.t !== t) U.modOpen = null; }
-    A.U.track = U.t = t;
+    U.t = C.front({ track: t }).track;
   }
   U.tab = tab;
   U.shut = false;

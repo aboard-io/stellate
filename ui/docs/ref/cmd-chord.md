@@ -273,7 +273,7 @@ See also: [`prog.fifth`](cmd-chord.md#prog-fifth), [`chord.semitone`](cmd-chord.
 ## chord.hear
 
 ```text
-chord.hear chord=WHOLE progression=WHOLE
+chord.hear chord=WHOLE [progression=WHOLE] [chords=LIST] [from=WHOLE]
 ```
 
 Plays one chord of a sequence, in the same voicing it has there.
@@ -283,7 +283,9 @@ Table: Arguments of chord.hear
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `chord` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
-| `progression` | whole number | Yes |  |  | The sequence, counted from 0. |
+| `progression` | whole number | No |  |  | The sequence, counted from 0. |
+| `chords` | list | No |  |  | Chords to hear in place of the song's. They need not be in the song. |
+| `from` | whole number | No |  |  | The chord to hear first. The other chord follows after a moment, so you hear the move. |
 
 ```spl alone
 prog.write text="C Am F G"

@@ -84,10 +84,7 @@ function mount(el, host) {
     if (id === 'room.use') {
       if (typeof args.preset === 'string' && args.preset) { begun = args.preset; begunIn = M.song.id; }
       releaseKeys();
-      if (host?.playing?.() || M.status?.playing) {
-        if (M.stop) M.stop();
-        else host?.play?.();
-      }
+      if (host?.playing?.() || M.status?.playing) C.exec('transport.stop');
       room?.clearFraming?.();
       hud?.closeRing?.();
       for (const sl of (hud?.openPlates?.() || []).slice()) hud?.closePlate?.(sl);
@@ -286,7 +283,7 @@ function mount(el, host) {
     const thing = T.at(table(), sl), alone = thing && T.stands.PLAYED.includes(thing.kind);
     const t = A.standBy(sl)[0] ?? (alone ? track() : -1);
     if (t < 0 || t === host?.selectedTrack?.()) return;
-    A.selectTrack(t);
+    C.front({ track: t });
     host?.changed?.(t);
   };
 
@@ -386,7 +383,7 @@ function mount(el, host) {
         } });
     }
     items.push({ x: 0, label: msg('room-scribble-master'), aria: msg('room-scribble-master'),
-      master:true, select:()=>{ A.U.mix.sel={g:-1}; A.U.mix.slot=0; } });
+      master:true, select:()=>{ C.front({ strip: { g: -1 }, slot: 0 }); } });
     if (wing) {
       items.push({x:wing.field,label:msg('hud-patch'),aria:msg('hud-patch-field'),master:false});
       for (const q of wing.labs) {
@@ -407,7 +404,7 @@ function mount(el, host) {
         onclick: () => {
           if (scribbleDrag?.moved || !locked) return;
           it.select?.();
-          if (it.slot!=null) A.U.mix.slot=it.slot;
+          if (it.slot!=null) C.front({ slot: it.slot });
           panLockedTo(it.x, 0);
         },
       }, it.label)));
@@ -633,13 +630,12 @@ function mount(el, host) {
       const own = track(), t = own < 0 ? own : crew.hand(targetSlot, own);
       if (t < 0) return;
       if (targetSlot >= 0) lastPlayedSlot = targetSlot;
-      if (M.start) M.start();
-      M.liveNoteOn(t, n, how);
+      C.exec('keys.hear', { t, notes: [n], vel: how, on: true, how: 'hand' });
       last = '';
       down.set(id, { t, slot: targetSlot, n, count: 1 });
       stand?.liveNote?.(targetSlot, n, true);
     } else if (prev && --prev.count === 0) {
-      M.liveNoteOff(prev.t, n);
+      C.exec('keys.hear', { t: prev.t, notes: [n], on: false });
       last = '';
       down.delete(id);
       stand?.liveNote?.(prev.slot, n, false);

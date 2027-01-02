@@ -554,6 +554,11 @@ function stretchSketch(lane,len) {
   return {...E.sketchLane(lane,points),on:lane.on??1};
 }
 E.setPatternLength = (s,t,p,len) => E.resizePattern(s.tracks[t],t,p,len);
+/** the settings of a track that follow a controller, without those that are gone with their effect or their drum; undefined: all are there @param {Track} tr @returns {Record<string, string> | undefined} */
+E.knobsThere = tr => {
+  const all = Object.entries(/** @type {Record<string, string>} */ (tr.midiKnobs || {})), there = all.filter(([, p]) => { const k = String(p).split('.'); return !/^(inserts|kit)$/.test(k[0] || '') || !!O.get(tr, [k[0] || '', Number(k[1])]); });
+  return there.length === all.length ? undefined : Object.fromEntries(there);
+};
 /** a lane for a pattern of LEN steps @param {Lane} l @param {number} len @returns {Lane} */
 E.laneIn = (l, len) => l.steps || l.vals.length === len ? l : stretchSketch(l, len) || { ...l, vals: fit(l.vals, len) };
 E.resizePattern = (tr,t,p,len) => {

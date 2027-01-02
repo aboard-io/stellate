@@ -57,7 +57,7 @@ root.S88Sight=function(el,g,voice,route='sight'){
   let saved={};try{saved=JSON.parse(localStorage.getItem(prefs))||{};}catch{}
   const starter=route==='sight' && new URLSearchParams(location.search).get('practice')==='minuet';
   if(starter)Object.assign(saved,{book:0,piece:0,hands:0,bpm:20,tolerance:1});
-  let score,task,access,port,frame,closed=false,loading=0,run='idle',at=0,total=0,looping=false;
+  let score,task,frame,closed=false,loading=0,run='idle',at=0,total=0,looping=false;
   let handNotes=[],marks=[],beatWidth=0,passes=0,snapshot=0;
   const page=h('div',{class:'sight'}),source=h('div',{class:'soft'}),guide=h('div',{class:'sr-guide'}),
     info=h('div',{class:'sr-info',role:'status'}),feedback=h('strong',{class:'sr-feedback'}),
@@ -98,7 +98,7 @@ root.S88Sight=function(el,g,voice,route='sight'){
   });
   const loop=h('input',{type:'checkbox',onchange:e=>{looping=e.target.checked;}});
   const monitor=h('input',{type:'checkbox',checked:true,onchange:()=>voice.stop()});
-  const connect=button(msg('sight-connect-midi'),'connect',connectMidi),inputs=h('select',{class:'pl-pick','aria-label':msg('sight-midi-input'),hidden:true,onchange:selectPort});
+  const connect=button(msg('sight-connect-midi'),'connect',()=>connectMidi()),inputs=h('select',{class:'pl-pick','aria-label':msg('sight-midi-input'),hidden:true,onchange:()=>connectMidi(inputs.value)});
   const controls=(...items)=>h('div',{class:'sr-controls'},items);
   chooseBook();
   hands.value=String(saved.hands||0);tolerance.value=String(saved.tolerance||0);
@@ -353,52 +353,40 @@ root.S88Sight=function(el,g,voice,route='sight'){
       keys.set(n,k);bed.append(k);
     }
   }
-  function message(e){
-    const [status,n,v]=e.data,kind=status&240;
-    if(kind===144&&v)press(n,v,(e.timeStamp>0?e.timeStamp:performance.now())-(+offset.value||0));
+  // ---- a MIDI keyboard of its own (midi.practise)
+  const practice=root.S88App.practice, C=root.S88C;
+  function heard(status,n,v,ms){
+    const kind=status&240;
+    if(kind===144&&v)press(n,v,ms-(+offset.value||0));
     else if(kind===128||kind===144)release(n);
   }
+  const quiet=()=>{voice.stop();keys.forEach(k=>k.classList.remove('down'));};
   function disconnect(){
-    if(!port)return;
-    port.removeEventListener('midimessage',message);
-    root.S88MidiIO?.practiceInputs.delete(port.id);
-    port=null;voice.stop();keys.forEach(k=>k.classList.remove('down'));
-  }
-  function selectPort(){
-    disconnect();
-    port=access.inputs.get(inputs.value);
-    if(!port){info.textContent=msg('sight-no-midi-keyboard-found-plug-one');return;}
-    root.S88MidiIO?.practiceInputs.add(port.id);
-    port.addEventListener('midimessage',message);
-    info.textContent=msg('sight-listening', { device: port.name || msg('sight-midi-keyboard') });
+    if(!practice.input)return;
+    C.exec('midi.practise',{on:false});
+    quiet();
   }
   function devices(){
-    const list=[...access.inputs.values()].filter(x=>x.state!=='disconnected');
-    inputs.replaceChildren(...list.map(p=>h('option',{value:p.id},p.name||msg('sight-keyboard'))));
+    const list=practice.inputs, now=list.find(d=>d.id===practice.input);
+    inputs.replaceChildren(...list.map(d=>h('option',{value:d.id,selected:d===now},d.name||msg('sight-keyboard'))));
     inputs.hidden=list.length<2;
-    if(port&&list.includes(port)){inputs.value=port.id;return;}
-    if(port)pause();
-    // Many stage keyboards expose a second port for transport controls.
-    const piano=list.find(p=>/\bMIDI\b/i.test(p.name)&&!/\bDAW\b/i.test(p.name))
-      || list.find(p=>!/\bDAW\b/i.test(p.name));
-    if(piano)inputs.value=piano.id;
-    selectPort();
+    info.textContent=now?msg('sight-listening',{device:now.name||msg('sight-midi-keyboard')}):msg('sight-no-midi-keyboard-found-plug-one');
   }
-  async function connectMidi(){
-    if(access){devices();return;}
-    if(!navigator.requestMIDIAccess){info.textContent=msg('sight-web-midi-unavailable-use-chrome-or');return;}
+  async function connectMidi(input){
     connect.disabled=true;
-    try{
-      access=await navigator.requestMIDIAccess();
-      if(closed)return;
-      access.addEventListener('statechange',devices);devices();connect.textContent=msg('sight-check-midi');
-    }catch{info.textContent=msg('sight-midi-access-was-unavailable-allow-midi');}
-    finally{connect.disabled=false;}
+    quiet();
+    Object.assign(practice,{heard,lost:()=>{pause();quiet();},changed:devices});
+    const ok=await C.exec('midi.practise',typeof input==='string'?{input}:{});
+    connect.disabled=false;
+    if(closed)return disconnect();
+    if(!ok&&!practice.inputs.length){info.textContent=msg('sight-midi-access-was-unavailable-allow-midi');return;}
+    connect.textContent=msg('sight-check-midi');
+    devices();
   }
   function visible(){if(document.hidden){if(run==='waiting')reset();else pause();}}
   document.addEventListener('visibilitychange',visible);
   changeScore();
-  return {paint(){},close(){closed=true;stop();disconnect();access?.removeEventListener('statechange',devices);
+  return {paint(){},close(){closed=true;stop();disconnect();Object.assign(practice,{heard(){},lost(){},changed(){}});
     document.removeEventListener('visibilitychange',visible);voice.close();}};
 };
 })(window);

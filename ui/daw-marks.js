@@ -75,9 +75,7 @@ W.S88DawMarks = g => {
   /** a clip that is pressed is the one in hand, and its cards come */
   function press(t, i) {
     const { U } = g, app = W.S88App;
-    app.U.audio ||= { clip: 0, sel: null, fx: 0, gain: -6, in: 2, out: 0, count: 1 };
-    app.U.audio.clip = i;
-    app.U.track = U.t = t;
+    U.t = W.S88C.front({ track: t, clip: i }).track;
     U.bus = null;
     U.mark = { t, i, at: clipsOf(t)[i]?.from || 0 };
     U.sel = [];

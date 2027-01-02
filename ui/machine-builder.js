@@ -367,7 +367,7 @@ function mount(el, host = {}) {
       b.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); dropIn(kind); } }); return b;
     }));
   }
-  const touch = (arbor, turn, far) => (hosted ? hosted.touch && hosted.touch(arbor, turn, far) : rack ? rack.hand && rack.hand('fourthTouch', arbor, turn, far) : Player.touch(arbor, turn, far));
+  const touch = (arbor, turn, far) => (hosted ? hosted.touch?.(arbor, turn, far) : rack ? rack.touch(arbor, turn, far) : Player.run && root.S88C.exec('builder.touch', { wheel: arbor, turn, far }));
   const HANDS = {
     part(ev, q, xy) { const v = P_().parts.get(q.id); carry(ev, find(q.id), false, [v.x - xy[0], v.y - xy[1]]); },
     to(ev, q) {

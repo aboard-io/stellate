@@ -350,12 +350,15 @@ assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(
   Object.assign(fakeM.host,host);
   const instrument = { slot:2, isInstrument:1, pluginId:'clap://keys', state:'Crashed' };
   Object.assign(fakeM.song.tracks[0] ?? {}, { extPlugins:[instrument] });
-  const card = reg[1](g)[0]?.sections[0]?.body();
+  /** @type {[string, object][]} */ const pressed = [];
+  const card = reg[1]({ ...g, act: (/** @type {string} */ id, /** @type {object} */ a) => pressed.push([id, a]) })[0]?.sections[0]?.body();
   for (const label of ['plugins-open-window','plugins-all-parameters','plugins-reload','plugins-freeze-for-web','plugins-learn']) {
     const button = findAll(card, n => n.tag === 'button' && n.kids.includes(label))[0];
     assert.ok(button,label);
     await Reflect.get(button.props,'onclick')({ preventDefault() {} });
   }
+  const place = { t:0, slot:2, isInstrument:true };
+  assert.deepEqual(JSON.parse(JSON.stringify(pressed)),[['plugin.window',place],['plugin.reload',place],['plugin.freeze',{...place,frozen:true}]],'each button runs its command, which does the work');
   const touch = { type:'paramTouched', slotId:'t0.inst', paramId:0xf1234567, name:'Gain', state:'Live' };
   fire(touch);
   fire({ type:'paramCommit', slotId:'t0.inst', paramId:101, value:0.62, name:'Cutoff', state:'Live' });
@@ -366,7 +369,7 @@ assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(
   assert.ok(typeof loadedUid === 'string' && loadedUid.length > 0, 'plugin.load assigns a stable descriptor uid');
   for (const open of [1,0]) exec('plugin.window',{t:0,slot:2,open});
   exec('plugin.reload',{t:0,slot:2});
-  assert.deepEqual(calls,['t0.inst','t0.inst','t0.inst',[0,2,true],loadedUid,loadedUid,loadedUid]);
+  assert.deepEqual(calls,['t0.inst',loadedUid,loadedUid,loadedUid]);
   assert.deepEqual(JSON.parse(JSON.stringify(execCalls.slice(1))),[
     ['plugin.macroMap',{t:0,slot:2,isInstrument:true,index:0,paramId:touch.paramId,name:'Gain'}],
     ['plugin.param',{t:0,slot:2,isInstrument:true,paramId:101,value:0.62,name:'Cutoff'}],
@@ -376,24 +379,20 @@ assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(
   // MUST 1b & MUST 3 UI checks on daw-plugins.js:
   // 1) State awaiting approval renders silent/frozen held notice + Load/Decline buttons
   const heldRef = 'sha256:' + 'e'.repeat(64);
-  /** @type {boolean[]} */ const approveActions = [];
+  /** @type {[string, object][]} */ const approveActions = [];
   Reflect.set(fakeM, 'pendingStateApproval', new Set([heldRef]));
-  Reflect.set(fakeM, 'approveOpenedStates', async (/** @type {boolean} */ allow) => {
-    approveActions.push(allow);
-    Reflect.get(fakeM, 'pendingStateApproval').delete(heldRef);
-  });
   Object.assign(fakeM.song.tracks[0] ?? {}, {
     extPlugins: [{ slot: 0, uid: 'uid-card-1', isInstrument: 1, pluginId: 'clap://keys', state: 'Live', stateRef: heldRef }],
     inserts: [],
   });
-  const heldTree = reg[1](g)[0]?.sections[0]?.body();
+  const heldTree = reg[1]({ ...g, act: (/** @type {string} */ id, /** @type {object} */ a) => approveActions.push([id, a]) })[0]?.sections[0]?.body();
   assert.ok(heldTree);
   const heldPill = findAll(heldTree, n => typeof Reflect.get(n.props, 'class') === 'string' && String(Reflect.get(n.props, 'class')).includes('hp-state'))[0];
   assert.equal(heldPill?.kids[0], 'plugins-state-held-silent', 'MUST 1b: held opened state shows silent held pill');
   const allowBtn = findAll(heldTree, n => Reflect.get(n.props, 'data-k') === 'hp-trust-allow')[0];
   assert.ok(allowBtn, 'MUST 1b: Load saved state button rendered');
-  await Reflect.get(allowBtn.props, 'onclick')();
-  assert.deepEqual(approveActions, [true], 'MUST 1b: clicking Load saved state approves once');
+  Reflect.get(allowBtn.props, 'onclick')();
+  assert.deepEqual(JSON.parse(JSON.stringify(approveActions)), [['plugin.trust', { allow: true }]], 'MUST 1b: clicking Load saved state approves once');
 
   // 2) parseSlot resolves events by descriptor uid even when track index != 0
   execCalls.length = 0;
@@ -410,47 +409,7 @@ assert.ok(fs.existsSync(path.join(UI, 'room-io.js')) && fs.existsSync(path.join(
   Reflect.get(rmBtn.props, 'onclick')();
   assert.deepEqual(removeSeq, ['plugin.remove'], 'Remove takes the plug-in out at once, before its place can change');
 
-  // 4) A freeze that ends finds its plug-in by uid: moved meanwhile, gone meanwhile, or edited meanwhile
-  {
-    const ref0 = 'sha256:' + '4'.repeat(64), ref1 = 'sha256:' + '5'.repeat(64);
-    const synth = (/** @type {string} */ uid) => ({ slot: 0, uid, isInstrument: 1, pluginId: 'clap://keys', state: 'Live', stateRef: ref0 });
-    const track = (/** @type {string} */ uid, notes = 0) => ({ name: uid, mode: 0, patterns: [{ len: 16, notes: Array.from({ length: notes }, (_, s) => ({ s, n: 60, l: 1, v: 100 })) }], extPlugins: [synth(uid)], inserts: [] });
-    const was = fakeM.song.tracks;
-    /** @type {((r: object) => void)[]} */ const waiting = [];
-    /** @type {unknown[]} */ const stamps = [];
-    Reflect.set(fakeM.host, 'freezeSlot', () => new Promise(resolve => { waiting.push(resolve); }));
-    Reflect.set(fakeM, 'pluginFreezeHash', Reflect.get(M, 'pluginFreezeHash'));
-    Reflect.set(fakeM, 'stampPluginStates', (/** @type {unknown} */ cap) => { stamps.push(cap); return true; });
-    Reflect.set(fakeM, 'findPlugin', (/** @type {string} */ uid) => {
-      for (const [t, tr] of fakeM.song.tracks.entries()) for (const p of Reflect.get(tr, 'extPlugins') || []) if (p.uid === uid) return { t, p, isInst: true, slot: p.slot };
-      return null;
-    });
-    const put = (/** @type {object[]} */ tracks) => { Reflect.set(fakeM, 'song', { ...fakeM.song, tracks }); };
-    /** freeze track 0's plug-in, and put TRACKS in the song before the stem is ready @param {object[]} tracks */
-    const freezeWhile = async tracks => {
-      put([track('uid-a'), track('uid-b')]);
-      /** @type {[string, { t?: number, slot?: number, frozenMediaId?: number, frozenHash?: string }][]} */ const acts = [];
-      const face = reg[1]({ U: { t: 0 }, act: (/** @type {string} */ id, /** @type {{ t?: number, slot?: number, frozenMediaId?: number, frozenHash?: string }} */ a) => acts.push([id, a]), say() {} })[0]?.sections[0]?.body();
-      assert.ok(face);
-      const press = findAll(face, n => Reflect.get(n.props, 'data-k') === 'hp-freeze-0')[0];
-      assert.ok(press);
-      const done = Reflect.get(press.props, 'onclick')();
-      put(tracks);
-      waiting.shift()?.({ ok: true, frozenMediaId: 77, frozenHash: 'sha256:pcm', stateRef: ref1 });
-      await done;
-      return acts;
-    };
-    const atStart = Reflect.get(M, 'pluginFreezeHash')({ ...fakeM.song, tracks: [track('uid-a'), track('uid-b')] }, 0, { ...synth('uid-a'), stateRef: ref1 });
-    const moved = await freezeWhile([track('uid-b'), track('uid-a')]);
-    assert.deepEqual(moved.map(([id, a]) => [id, a.t, a.slot, a.frozenMediaId]), [['plugin.freeze', 1, 0, 77]], 'the stem follows its plug-in to track 1');
-    assert.equal(moved[0]?.[1].frozenHash, atStart, 'the hash is of the song the freeze began with');
-    assert.deepEqual(JSON.parse(JSON.stringify(stamps.pop())), { refs: { 'uid-a': ref1 }, plugins: { 'uid-a': 'clap://keys' } });
-    assert.deepEqual(await freezeWhile([track('uid-b')]), [], 'the stem of a plug-in that has gone is dropped');
-    const edited = await freezeWhile([track('uid-a', 3), track('uid-b')]);
-    assert.equal(edited[0]?.[1].frozenHash, atStart);
-    assert.notEqual(Reflect.get(M, 'pluginFreezeHash')(fakeM.song, 0, { ...synth('uid-a'), stateRef: ref1 }), atStart, 'notes written meanwhile leave the stem out of date');
-    put(was);
-  }
+  // (a freeze that ends finds its plug-in by uid, moved, gone or edited meanwhile: tests/commands/plugins.js)
 
   // Imported sessions can contain both an instrument and insert zero.
   const both = Schema.readSong(M.initSong(1));

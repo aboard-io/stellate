@@ -8,7 +8,7 @@
 const msg = window.S88L10n.t;
 const Units = window.S88Units;
 const musicLabels = window.S88MusicLabels;
-const M = window.S88, A = window.S88App, P = window.S88Plain, L = window.S88Limits, { h, icon } = P, clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song;
+const M = window.S88, A = window.S88App, C = window.S88C, P = window.S88Plain, L = window.S88Limits, { h, icon } = P, clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song;
 const noteText = (/** @type {number} */ n) => musicLabels ? musicLabels.noteName(n) : M.noteName(n);
 const fld = (/** @type {Node} */ b, /** @type {string | null | undefined} */ label) => h('div', { class: 'fld' }, b, label && h('b', null, label));
 /** @typedef {{enter:(page:string)=>void, U:{t:number,pad:number,rackDetail:number}, Z:{shapeOf?:(tr:Track)=>unknown}}} VoiceHost */
@@ -23,7 +23,7 @@ const face = (g, t) => {
   if (host?.id === 'stand') return { room: 'room', label: msg('stand-open'), go: () => g.enter('room') };
   if (!host && !g.Z.shapeOf?.(tr)) return null;
   return { room: 'room:face', label: host ? msg('voice-open-face', { kind: host.kind }) : msg('voice-open-the-instrument'), go: () => {
-    A.U.track = g.U.t = t;
+    g.U.t = C.front({ track: t }).track;
     if (window.S88Hosts?.face(S(), t)) g.U.rackDetail = t;
     g.enter('room:face');
   } };
@@ -43,7 +43,7 @@ const items = (g, t, el) => {
   const tr = S().tracks[t];
   if (!tr) return [];
   const host = window.S88Hosts?.at(S(), t), isStand = host?.id === 'stand', rack = host && host.kind !== 'drums' && !isStand, miked = g.Z.miked(tr), pad = tr.mode === 3 && tr.kit?.[g.U.pad];
-  const name = pad ? g.padsOf(tr)[g.U.pad] : g.nice(tr.patch && tr.patch.name && tr.patch.name !== 'INIT' ? tr.patch.name : tr.name), act = (id, args) => { A.U.track = t; if (tr.mode === 3) A.U.pad = g.U.pad; return g.act(id, args || {}); };
+  const name = pad ? g.padsOf(tr)[g.U.pad] : g.nice(tr.patch && tr.patch.name && tr.patch.name !== 'INIT' ? tr.patch.name : tr.name), act = (id, args) => { C.front({ track: t }); if (tr.mode === 3) C.front({ pad: g.U.pad }); return g.act(id, args || {}); };
   if (singing(t)) return [
     { label: msg('dev-replace-instrument') + '…', go: () => g.U.toSounds(t) },
     { label: msg('dev-save-preset') + '…', go: () => g.ask(el, msg('voice-keep-it-as'), name.slice(0, 14), v => act('sound.keep', { value: v.slice(0, 14) })) }
@@ -74,7 +74,7 @@ function recordings(g, t) {
   const cur = clips[sel] || null;
   const name = g.nice(tr.name);
   /** @param {string} id @param {RecArgs} [args] @param {string} [merge] */
-  const act = (id, args, merge) => { A.U.track = t; return g.act(id, args || {}, merge); };
+  const act = (id, args, merge) => { C.front({ track: t }); return g.act(id, args || {}, merge); };
   /** @param {string} words @param {string} k @param {() => void} go @param {BtnAttrs} [o] */
   const btn = (words, k, go, o = {}) => h('button', { type: 'button', class: 'pl-b', 'data-k': k, ...o, onclick: go }, words);
   /** @param {number} i */
@@ -125,13 +125,13 @@ function recordings(g, t) {
       }, lane.name))),
       h('div', { class: 'rec-acts' },
         btn(msg('recording-make-one-clip'), 'rec.comp.flatten', async () => {
-          A.U.track = t;
+          C.front({ track: t });
           window.S88DawClips?.compAudition?.clear?.(t, comp.id);
           await window.S88C.exec('comp.flatten', { id: comp.id }, { at: { track: t } });
           g.paint();
         }),
         btn(msg('recording-delete-the-takes'), 'rec.comp.remove', () => {
-          A.U.track = t;
+          C.front({ track: t });
           window.S88DawClips?.compAudition?.clear?.(t, comp.id);
           window.S88C.exec('comp.remove', { id: comp.id }, { at: { track: t } });
           g.paint();
@@ -177,13 +177,13 @@ function recordings(g, t) {
     const monitor = async (/** @type {number} */ v) => {
       const value = MONITORS[v];
       if (!value) return;
-      const set = () => { if (v !== mon) act('io.track.monitor', { t, value }); };
       if (value === 'IN') {
-        M.start();
-        const ok = await M.mic.listen(t, visible, set);
-        if (ok) g.say(warning);
-        if (ok === false) g.say(msg('recording-there-is-no-microphone-here-or'));
-      } else { M.mic.leave(); set(); }
+        A.inputSeen = visible;
+        if (await C.exec('audio.input', { on: true, t, monitor: true }) === true) g.say(warning);
+      } else {
+        C.exec('audio.input', { on: false, t });
+        if (v !== mon) act('io.track.monitor', { t, value });
+      }
       g.paint();
     };
     const choices = [msg('parts-off'), msg('parts-auto'), msg('recording-input')];
@@ -215,7 +215,7 @@ function recordings(g, t) {
 window.S88DawVoice = { ...window.S88DawVoice, expand, items, singing, recordings };
 
 window.S88Daw.plug('sound', g => {
-  const t = g.U.t, tr = S().tracks[t]; if (!tr || singing(t)) return []; const btn = (words, k, go, o = {}) => h('button', { type: 'button', class: 'pl-b', 'data-k': k, ...o, onclick: go }, words), act = (id, args, merge) => { A.U.track = t; if (tr.mode === 3) A.U.pad = g.U.pad; return g.act(id, args || {}, merge); }, host = window.S88Hosts && window.S88Hosts.at(S(), t), isStand = host?.id === 'stand', rack = host && host.kind !== 'drums' && !isStand;
+  const t = g.U.t, tr = S().tracks[t]; if (!tr || singing(t)) return []; const btn = (words, k, go, o = {}) => h('button', { type: 'button', class: 'pl-b', 'data-k': k, ...o, onclick: go }, words), act = (id, args, merge) => { C.front({ track: t }); if (tr.mode === 3) C.front({ pad: g.U.pad }); return g.act(id, args || {}, merge); }, host = window.S88Hosts && window.S88Hosts.at(S(), t), isStand = host?.id === 'stand', rack = host && host.kind !== 'drums' && !isStand;
   // The device strip skips this card. Build its tuning picker only when the grid draws it.
   const whole = () => {
     const pic = g.Z.shapeOf(tr), pad = tr.mode === 3 && tr.kit?.[g.U.pad];

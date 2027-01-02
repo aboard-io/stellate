@@ -166,7 +166,7 @@ const hearError = (c, a) => a.what !== undefined && !HEARD.includes(a.what) ? ms
 const say = key => ({ icon, label: () => msg('notice-' + key), tip: () => msg('notice-' + key + '-help') });
 const needs = () => wall.on ? null : ['notice.listen', {}];
 C.defs('notice', [
-  { id: 'notice.listen', args: { t: 'int?', bar: 'int?', bars: 'int?' }, ...say('listen'),
+  { id: 'notice.listen', outside: 'it waits for the sound engine', args: { t: 'int?', bar: 'int?', bars: 'int?' }, ...say('listen'),
     when: (c, a) => !listenError(c, a), whyNot: listenError, gen: () => null, run: listen },
   { id: 'notice.hear', args: { what: 'str?' }, ...say('hear'), needs,
     when: (c, a) => !hearError(c, a), whyNot: hearError, gen: () => null,
@@ -179,7 +179,7 @@ C.defs('notice', [
       return cast().then(play, play);
     } },
   { id: 'notice.stop', args: {}, gen: () => null, ...say('stop'), when: () => !!sounding(), whyNot: 'Nothing is playing here', run() { Desk.stop(); } },
-  { id: 'notice.print', args: { t: 'int?', from: 'int?', to: 'int?' }, ...say('print'),
+  { id: 'notice.print', outside: 'it waits for the sound engine', args: { t: 'int?', from: 'int?', to: 'int?' }, ...say('print'),
     when: (c, a) => !printError(c, a), whyNot: printError, gen: () => null, run: print },
   { id: 'notice.live', args: { t: 'int?' }, writes: ['tracks.*.inserts', 'tracks.*.joins', 'tracks.*.insert'], ...say('live'),
     when: (c, a) => !liveError(c, a), whyNot: liveError, gen: () => ({}), run: live },

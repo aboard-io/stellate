@@ -134,10 +134,10 @@ async function buildLoop(n, what, host, w) {
   async function install(/** @type {any} */ song) {
     if (song) ex('song.load', { song, name: title });
     else {
-      await ex('song.init', {}, { confirmed: true }); ex('file.rename', { value: title }); A.selectTrack(0);
+      await ex('song.init', {}, { confirmed: true }); ex('file.rename', { value: title }); C.front({ track: 0 });
       await ex('preset.load', { for: 'kit', name: spec.kit });
       ex('prog.chords', { p: 0, chords: [] });
-      for (const t of basses) { A.selectTrack(t); ex('track.mode', { v: 1 }); await ex('preset.load', { for: 'patch', name: spec.voice }); ex('track.follow', { t, value: 0 }); }
+      for (const t of basses) { C.front({ track: t }); ex('track.mode', { v: 1 }); await ex('preset.load', { for: 'patch', name: spec.voice }); ex('track.follow', { t, value: 0 }); }
       for (const t of tracks) {
         const at = M.song.scenes[0].pats[t], p = blank(M.song.tracks[t].patterns[at].name, t), first = (spec.start || []).find((/** @type {any} */ s) => s.track === t);
         p.notes = (first ? first.notes : []).map((/** @type {any[]} */ [s, note, how]) => M.note({ s, n: note, a: how === 'accent' ? 1 : 0, g: how === 'slide' ? 1 : 0 }));
@@ -176,8 +176,8 @@ async function buildLoop(n, what, host, w) {
   const cursor = () => sounding() === index() || (sounding() >= 0 && M.song.sections[sounding()].scene === sel) ? A.playStep(t) : null;
   const elapsed = (/** @type {number} */ q, /** @type {any} */ pat, /** @type {number | null} */ step) => step == null ? null : (M.trackState?.[q]?.pass || 0) * pat.len + step;
   /** the commands work on the selected track's pattern: this section's */
-  const pin = () => { A.selectTrack(t); U.page = 'notes'; U.roll.editCell = { k: index(), t, p: scene().pats[t], existing: true }; };
-  const focus = () => { slot = index(); sel = M.song.sections[slot].scene; U.arrange.at = slot; if (!A.playing()) ex('scene.now', { i: E.sceneIndex(M.song, sel) }, { history: false }); s = Math.min(s, len() - 1); page = Math.min(page, Math.ceil(len() / PAGE) - 1); pin(); d.rev++; };
+  const pin = () => { C.front({ track: t, cell: { k: index(), t, p: scene().pats[t] } }); };
+  const focus = () => { slot = index(); sel = M.song.sections[slot].scene; C.front({ section: slot }); if (!A.playing()) ex('scene.now', { i: E.sceneIndex(M.song, sel) }, { history: false }); s = Math.min(s, len() - 1); page = Math.min(page, Math.ceil(len() / PAGE) - 1); pin(); d.rev++; };
 
   let timer = 0;
   const persist = () => { clearTimeout(timer); timer = 0; if (busy || !drafted) return; keeps = write(key, JSON.stringify(M.song)) && write(where, { slot: index(), t, pad, made }); };
@@ -187,9 +187,9 @@ async function buildLoop(n, what, host, w) {
 
   // ---- playing
   const play = () => { M.start(); if (host.quiet) host.quiet(); endTake(); if (A.playing()) ex('transport.stop'); else { ex('section.launch', { k: index() });} pin(); };
-  const loop = () => { M.start(); if (host.quiet) host.quiet(); if (!A.playing()) { focus(); ex('transport.loop'); } else if (looping()) { ex('transport.play'); } else A.transport({ type: 'LAUNCH_SCENE', i: E.sceneIndex(M.song, sel), k: -1 }); pin(); };
+  const loop = () => { M.start(); if (host.quiet) host.quiet(); if (!A.playing()) { focus(); ex('transport.loop'); } else if (looping()) { ex('transport.play'); } else ex('scene.launch', { i: E.sceneIndex(M.song, sel), loop: true }); pin(); };
   n.play = play;
-  const hear = (/** @type {number} */ note) => { M.start(); if (!A.playing()) A.notesParts.audition(note); };
+  const hear = (/** @type {number} */ note) => { if (!A.playing()) ex('keys.hear', { notes: [note], ms: 160 }); };
 
   // ---- sections: undo goes back to the one that was edited
   const edits = new WeakMap();
@@ -198,7 +198,7 @@ async function buildLoop(n, what, host, w) {
     edits.set(Doc.history.at(-1), { before, after }); slot = after; sel = M.song.sections[after].scene; endTake(); focus(); return true;
   }
   d.back = (/** @type {boolean} */ redo) => {
-    endTake(); const e = edits.get((redo ? Doc.future : Doc.history).at(-1)); if (redo) A.redo(); else A.undo();
+    endTake(); const e = edits.get((redo ? Doc.future : Doc.history).at(-1)); ex(redo ? 'edit.redo' : 'edit.undo');
     slot = clamp(e ? (redo ? e.after : e.before) : slot, 0, M.song.sections.length - 1); if (e || !M.song.sections.some((/** @type {any} */ x) => x.scene === sel)) sel = M.song.sections[slot].scene; focus();
   };
   n.back = d.back;
@@ -550,7 +550,7 @@ async function buildLoop(n, what, host, w) {
   const prog = () => A.progOfScene(M.song, scene()), progNo = () => M.song.progs.indexOf(prog());
   const keyOf = select('Key', v => ex('song.key', { value: +v })), scaleOf = select('Scale', v => ex('song.scale', { value: v })), chordRow = h('div.lp-chords', { role: 'group', 'aria-label': msg('loop-studio-chords') }), chordAdd = select('Add a chord', v => { if (v === '') return; M.start(); const p = progNo(), i = prog().chords.length - 1; chord = i + 1; ex('chord.add', { p, i, chord: A.chordPalette(M.song)[+v].chord }); d.rev++; });
   const follows = basses.map((/** @type {number} */ q) => { const el = select(partName(q) + ' follows the chords', v => ex('track.follow', { t: q, value: A.FOLLOWS.indexOf(v) })); return { q, el }; });
-  const chordKeys = k.piano('Root', 0, (/** @type {number} */ pc) => { M.start(); A.pressChordKey(progNo(), chord, pc); }), quality = select('Quality', v => { M.start(); ex('chord.q', { p: progNo(), i: chord, value: +v }); }), beats = k.stepper('Beats', 4, 1, 64, (/** @type {number} */ v) => ex('chord.beats', { p: progNo(), i: chord, value: v })), chordOff = k.button(msg('loop-studio-remove-chord'), () => ex('chord.remove', { p: progNo(), i: chord }), { icon: 'trash' });
+  const chordKeys = k.piano('Root', 0, (/** @type {number} */ pc) => { M.start(); ex('chord.press', { p: progNo(), i: chord, pc }); }), quality = select('Quality', v => { M.start(); ex('chord.q', { p: progNo(), i: chord, value: +v }); }), beats = k.stepper('Beats', 4, 1, 64, (/** @type {number} */ v) => ex('chord.beats', { p: progNo(), i: chord, value: v })), chordOff = k.button(msg('loop-studio-remove-chord'), () => ex('chord.remove', { p: progNo(), i: chord }), { icon: 'trash' });
   const own = k.button(msg('loop-studio-give-this-section-its-own-chords'), () => { ex('scene.newProg', { k: E.sceneIndex(M.song, sel), open: false }, { label: 'SEPARATE CHORDS' }); }, { icon: 'dup' }), chordEdit = h('div.lp-stack.lp-chordkeys', null, chordKeys, h('div.lp-row', null, field('Quality', quality), k.group(msg('loop-studio-beats'), beats), chordOff));
   const chordMore = basses.length ? k.more('Key and chords', [h('div.lp-row', null, field('Key', keyOf), field('Scale', scaleOf)), chordRow, h('div.lp-row', null, chordAdd, own), chordEdit, k.group(msg('loop-studio-parts-that-follow-the-chords'), ...follows.map((/** @type {any} */ f) => field(partName(f.q), f.el)))]) : null;
   const paintChords = () => {
@@ -580,7 +580,7 @@ async function buildLoop(n, what, host, w) {
   const startGuide = () => { const free = spec.pads.find((/** @type {any} */ p) => !A.padOff(M.song.tracks[0], p.pad)); if (!free || M.song.tracks[0].mute) return say(msg('loop-studio-unmute-the-drums-first')); if (A.padOff(M.song.tracks[0], pad)) pad = free.pad; tool = 'hit'; toolSeg.set('hit'); pickPart(0); guide = { step: 0, original: index(), copy: null, heard: new Set(), touched: false }; guideCard.hidden = false; guideBtn.hidden = true; d.rev++; guideCard.scrollIntoView({ block: 'nearest' }); };
   const endGuide = () => { guide = null; guideCard.hidden = true; guideBtn.hidden = false; };
   const guideBtn = k.button(spec.guide?.title || '', startGuide, { icon: 'studyMap', title: msg('loop-studio-four-short-steps-on-your-own') });
-  const hearSection = (/** @type {number} */ i) => { M.start(); slot = i; sel = M.song.sections[i].scene; focus(); A.transport({ type: 'SECTION', k: i, i: E.sceneIndex(M.song, sel), audition: true }); pin(); };
+  const hearSection = (/** @type {number} */ i) => { M.start(); slot = i; sel = M.song.sections[i].scene; focus(); ex('section.launch', { k: i, only: true }); pin(); };
   const paintGuide = () => {
     if (!guide) return; const g = guide, st = gs[g.step], tr = M.song.tracks[0], a = g.original, ends = (/** @type {number} */ i) => A.loopSpan(M.song.sections[i], tr.div, patAt(i, 0).len).steps; let hint = g.touched && st.miss ? st.miss : st.ask, ok = false;
     const hits = (/** @type {number} */ i) => { const p = patAt(i, 0); return new Map(p.notes.filter((/** @type {any} */ x) => x.s < E.padLength(p, x.n) && !A.padOff(tr, x.n)).map((/** @type {any} */ x) => [x.n + '/' + x.s, x])); };
@@ -672,7 +672,7 @@ async function buildLoss(n, what, host, w) {
   const act = k.button(msg('loop-studio-capture'), () => main(), { icon: 'rec', main: true }), both = k.button(msg('loop-studio-capture-together'), () => capture(true), { icon: 'rec' });
   const solo = k.button(msg('loop-studio-loop-alone'), () => { M.start(); if (!set().solo && set().monitor) ex('loss.listen', { k: dk, key: 'monitor' }); ex('loss.listen', { k: dk, key: 'solo' }); }, { icon: 'mixSolo', pressed: false, title: msg('loop-studio-hear-this-recording-without-the-song') });
   const erase = sure('Erase', 'Tap again to erase', () => { if (set().solo) ex('loss.listen', { k: dk, key: 'solo' }); ex('loop.clear', { k: dk }); soon(); }, { icon: 'trash' });
-  function capture(/** @type {boolean} */ together) { M.start(); if (host.quiet) host.quiet(); if (!A.playing()) { M.transport.mode = 'SONG'; M.flush(); M.call('locate', 0); } if (together) ex('loss.capture'); else ex('loop.rec', { k: dk }); }
+  function capture(/** @type {boolean} */ together) { M.start(); if (host.quiet) host.quiet(); if (!A.playing()) ex('transport.locate', { bar: 0 }); if (together) ex('loss.capture'); else ex('loop.rec', { k: dk }); }
   function main() { const l = one(); if (l.state === 'EMPTY') { if (C.can('loop.rec', { k: dk })) capture(false); return; } M.start(); if (l.state === 'STOP') return ex('loop.play', { k: dk }); if (set().solo) ex('loss.listen', { k: dk, key: 'solo' }); ex('loop.stop', { k: dk }); }
   const peaks = (/** @type {number} */ i, /** @type {any} */ l) => {
     if (!l.media || !['PLAY', 'STOP'].includes(l.state)) return waves[i] = null;
@@ -749,7 +749,7 @@ async function buildLoss(n, what, host, w) {
     loopCard.hidden = feedCard.hidden = machineCard.hidden = motion.hidden = insMore.hidden = deckRow.hidden = bar.el.hidden = !from; if (keep) keep.hidden = !from;
     live(n.el, [d.rev, dk, l.level].join(), () => d.sync()); bar.paint();
   };
-  d.back = (/** @type {boolean} */ redo) => { if (redo) A.redo(); else A.undo(); d.rev++; }; n.back = d.back;
+  d.back = (/** @type {boolean} */ redo) => { ex(redo ? 'edit.redo' : 'edit.undo'); d.rev++; }; n.back = d.back;
   const play = () => { M.start(); if (host.quiet) host.quiet(); if (running()) { ex('loss.stopAll'); ex('transport.stop'); } else if (from) ex('section.launch', { k: 0 }); }; n.play = play;
   const bar = topBar(d, { play, playing: running });
   const back = k.button(msg('loop-studio-back-to', { name: cap(what.from || 'acid') }), async () => { await keepNow(); visit(what.from); }, { icon: 'left' });

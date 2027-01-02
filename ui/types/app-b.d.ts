@@ -312,7 +312,7 @@ interface WordsApi {
   menuItems(c: CommandCtx): MenuItem[]; pronItems(c: CommandCtx, word: string, x: Partial<WordInfo>): MenuItem[];
   label(c: CommandCtx, i: number): string; summary(tr: Track): string;
   // (stubs, until a page that shows the words fills them in)
-  openLyric(c0?: CommandCtx | null): void; editing(): boolean; startEdit(i: number, sess?: number): boolean;
+  openLyric(c0?: CommandCtx | null, k?: number): void; editing(): boolean; startEdit(i: number, sess?: number): boolean;
 }
 interface S88AppApi {
   // (design.js: DESIGN, section 49)
@@ -688,7 +688,7 @@ interface S88AppApi {
   pageStudios: { id: string, page: string, title: string, about: string, icon: string }[];
   /** the DJ decks (os/app/dj.js) */
   dj: { deck(k: number): DjDeckView; xf(): number; apart(): { tempo: number, beat: number, bar: number, ms: number }; xfBeats(): number; set(k: number, o: Record<string, unknown>): void; setXf(x: number): void;
-    load(k: number, genre: string, seed?: number): Promise<void>; stopAll(): void; release(): void; reopen(): void; ready(): boolean; useClock(f: (() => number) | null): void; genres(): string[]; EQ_MIN: number; EQ_MAX: number;
+    load(k: number, genre: string, seed?: number): Promise<void>; release(): void; reopen(): void; ready(): boolean; useClock(f: (() => number) | null): void; genres(): string[]; EQ_MIN: number; EQ_MAX: number;
     /** THE BLEND's move (a path through crossfade, bass and highs), where its walk is, the mixer's place now; the walk stepped on to the page's ms */
     blend(): { path: CubePath | null, at: number[] | null, now: number[] }; blendTick(ms: number): void };
   roomDj(): { ready: boolean, progress: number[], controls: string[], ok: boolean, hint: string };
@@ -783,13 +783,14 @@ type PrintTakeResult = number | boolean | { sample: number } | { peak: number; l
 interface S88AppApi {
   captureLoop?(): { start:number; length:number; origin:number } | null;
   /** the last recording, and each time round of it */
-  takes: { began(): void; id(): number; of(t: number, p: number): Note[][]; now(t: number, p: number): number };
+  takes: { began(): number; id(): number; of(t: number, p: number): Note[][]; now(t: number, p: number): number };
   capture: {
     midi(st:number, a:number, b:number, t:number): boolean;
     latest(): number;
     fresh(): boolean;
     recent(t:number): { notes:unknown[]; bpm?:number; first?:number; length?:number } | null;
     guess(notes:{ms:number; v:number}[]): { bpm:number; first:number };
+    learn(on:boolean): void;
     pad(): number | 'learn' | null;
   };
   printedLane(lane:{ target?:{ track?:number } }): boolean;

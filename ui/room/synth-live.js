@@ -33,7 +33,7 @@ function begin(slot, song, t, set, room, wake) {
   LP().watch(stage, { graph, track: t, lamps: LP().list(rack.modules, graph).concat(WF() ? WF().eyes(wholes) : []), tell() {} });
   // (a drawing's own hands: what they change is the face of its module)
   const put = (name, face, grip) => root.S88C.exec('rack.face', { name, set: face }, { at: { track: t }, merge: 'room ' + slot + ' ' + name + ' ' + grip });
-  if (WF()) WF().bind(stage, wholes, { track: t, turn: put, done() {}, note: (n, v) => root.S88.noteOn(t, n, v || 100), off() {}, say() {} });
+  if (WF()) WF().bind(stage, wholes, { track: t, turn: put, done() {}, note(n, v) { this.off(); q.key = n; root.S88C.exec('keys.hear', { t, notes: [n], vel: v || 100, on: true }); }, off() { if (q.key != null) root.S88C.exec('keys.hear', { t, notes: [q.key], on: false }); q.key = null; }, say() {} });
   q.watch = root.setInterval(() => { const now = root.performance.now(), hid = !doc.querySelector('canvas.tt-room')?.getClientRects().length; q.away = hid || q.behind ? q.away || now : 0; if (now - q.asked > STILL || q.away && now - q.away > AWAY || !box.isConnected) gone(); }, 500);
 }
 /** its page has drawn some of itself again (another voice of a drum machine, another page of steps): what stands on it is found again */

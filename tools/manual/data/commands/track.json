@@ -1285,20 +1285,21 @@
    ]
   },
   "plugin.freeze": {
-   "about": "Marks a plug-in to play from a frozen recording. Use Freeze on the hosted plug-in card to make the recording.",
+   "about": "Makes a recording of what a plug-in plays, so that the song sounds the same where the plug-in is not installed. The app makes the recording. If you change the notes or the settings later, the recording is out of date.",
    "args": {
     "t": "The track, counted from 0.",
     "isInstrument": "When two plug-ins share a slot number, use `true` for the instrument or `false` for the insert. The instrument takes precedence if omitted.",
     "slot": "The plug-in position, from 0 to 3 for an instrument or 0 to 14 for an insert.",
-    "frozen": "`true` for the recording, `false` for the plug-in.",
-    "frozenMediaId": "The recording, by its number.",
+    "frozen": "`true` makes the recording and plays it. `false` goes back to the plug-in, or stops a recording that is being made.",
+    "frozenMediaId": "A recording that you have already, by its number. Then nothing is recorded.",
     "frozenHash": "Hash of the inputs used for the frozen take."
    },
    "needs": "a plug-in, from `plugin.load`",
-   "example": "plugin.load track=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.freeze track=1 slot=0 frozen=true",
+   "example": "plugin.load track=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.freeze track=1 slot=0 frozen=true frozenMediaId=5",
    "see": [
     "plugin.load"
-   ]
+   ],
+   "errors": "Outside the app, `plugin.freeze` is refused when the plug-in has no recording yet."
   },
   "plugin.bypass": {
    "about": "Turns a plug-in off, or on again. The song keeps this. It does not change the sound yet.",
@@ -1502,12 +1503,12 @@
     "slot": "The plug-in position, from 0 to 3 for an instrument or 0 to 14 for an insert.",
     "open": "True to open or focus the window, or false to close it."
    },
-   "example": "plugin.load track=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.window track=1 slot=0 open=true",
    "see": [
     "plugin.load",
     "plugin.reload"
    ],
-   "about": "Opens, focuses, or closes the floating native editor window of a hosted plug-in."
+   "about": "Opens, focuses, or closes the floating native editor window of a hosted plug-in.",
+   "why": "It needs the app, where plug-ins run"
   },
   "plugin.reload": {
    "args": {
@@ -1515,12 +1516,12 @@
     "isInstrument": "When two plug-ins share a slot number, use `true` for the instrument or `false` for the insert. The instrument takes precedence if omitted.",
     "slot": "The plug-in position, from 0 to 3 for an instrument or 0 to 14 for an insert."
    },
-   "example": "plugin.load track=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nplugin.reload track=1 slot=0",
    "see": [
     "plugin.state",
     "plugin.window"
    ],
-   "about": "Restarts a crashed plug-in worker process and restores its saved state."
+   "about": "Restarts a crashed plug-in and restores its saved state. The plug-in is then marked live, or still crashed.",
+   "why": "It needs the app, where plug-ins run"
   },
   "track.instrument": {
    "about": "Puts any instrument from the catalog on track `t` in one Undo step while keeping the track's notes, effects, mixer settings, sends, and automation lanes whose targets still exist.",
@@ -1554,6 +1555,44 @@
    "example": "track.keyedBy track=0",
    "see": [
     "track.remove"
+   ]
+  },
+  "midi.practise": {
+   "about": "Gives a MIDI keyboard to the page that practises, such as sight-reading, so that its keys do not play the song.",
+   "args": {
+    "on": "`false` gives the keyboard back to the song.",
+    "input": "The keyboard, by its name or its id. Without it, the first that looks like a piano."
+   },
+   "errors": "`THE HOST SENDS THE MIDI` in the plugin. Without a keyboard, the command says so and gives `false`.",
+   "why": "It needs a browser that has MIDI, and a person to give permission",
+   "see": [
+    "midi.web",
+    "midi.tapPad"
+   ]
+  },
+  "midi.tapPad": {
+   "about": "Makes the next pad you strike the one that taps the tempo. Run it again to clear that.",
+   "args": {
+    "on": "`true` waits for a pad, and `false` forgets the one it had. Without it, the command does whichever was not done last."
+   },
+   "why": "It needs a MIDI keyboard, and a person to strike the pad",
+   "see": [
+    "midi.web",
+    "midi.learn",
+    "tempo.here"
+   ]
+  },
+  "plugin.trust": {
+   "about": "Lets in the saved settings of plug-ins that came with a song from somebody else, or leaves them out. Until you choose, the plug-ins are silent or play their recordings.",
+   "args": {
+    "allow": "`true` loads the settings, and `false` leaves them out.",
+    "refs": "Which settings, by their `stateRef`. Without it, all that wait."
+   },
+   "errors": "`plugin.trust` is refused when no settings wait.",
+   "why": "It needs a song from somebody else, with plug-ins in it",
+   "see": [
+    "plugin.load",
+    "plugin.state"
    ]
   }
  }

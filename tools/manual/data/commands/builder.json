@@ -127,6 +127,18 @@
     "preset": "The name of a built-in grid, such as `canon`."
    },
    "example": "builder.use value=\"tune\"\nbuilder.transform preset=\"canon\""
+  },
+  "builder.touch": {
+   "about": "Puts a finger on a wheel of the machine and draws it round. The sound follows the finger.",
+   "args": {
+    "wheel": "The wheel, counted from 0. The value -1 lets it go.",
+    "turn": "How far the wheel has been drawn since the finger went down, in radians. Forward is more than 0.",
+    "far": "How far from the middle the finger is, in millimetres.",
+    "t": "The track that plays the machine. Without it, the Machine Builder's own sound.",
+    "unit": "The machine in the track's rack, by its name."
+   },
+   "changes": "the sound, not the song",
+   "why": "The machine is heard in a browser, and nothing plays here"
   }
  }
 }

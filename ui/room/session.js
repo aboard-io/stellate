@@ -175,7 +175,7 @@ function make({ stage, dock, run, host, onFocusSlot, chosenSlot }) {
           h('button', {
             type: 'button', class: 'rs-pname',
             onclick: () => {
-              A.selectTrack(pl.t);
+              root.S88C.front({ track: pl.t });
               host?.changed?.(pl.t);
               if (pl.slot >= 0 && onFocusSlot) onFocusSlot(pl.slot);
             },
@@ -212,7 +212,7 @@ function make({ stage, dock, run, host, onFocusSlot, chosenSlot }) {
               const t = pl.t, k = st.activeK, value = pl.patterns.length;
               const len = pl.patterns[pl.playingPat]?.len || 16;
               if (run('cell.newNotes', { t,k,len,open:false }) !== false) {
-                A.selectTrack(t);
+                root.S88C.front({ track: t });
                 if (A.playing()) run('pattern.queue', { t,value,light:true });
                 paint(true);
               }

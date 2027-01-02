@@ -40,7 +40,10 @@ module.exports = (H, W, g) => {
   const once = (id, args) => {
     // (what a part makes when it is first looked at is there before)
     C.when(id, args);
-    const c = C.get(id), step = C.engine.trial(id, O.clone(args), { again: true }); if (!step) return null;
+    C.engine.faults.length = 0;
+    const c = C.get(id), step = C.engine.trial(id, O.clone(args), { again: true });
+    // (one that is not tried says why: `outside`. The engine finds what reaches outside, or waits, and is silent about it)
+    if (!step) { const f = C.engine.faults.find((/** @type {any} */ x) => x.code === 'command.outside'); return f ? { step: { ok: true }, broken: [{ id: 'says-what-it-reaches', why: f.found }] } : null; }
     if (step.ok) {
       if (step.steps) step.named = C.engine.apart(() => { C.exec(id, O.clone(args), { confirmed: true }); return String(Doc.history.at(-1)?.label ?? ''); });
       if (c.toggles && c.on && args.value === undefined) step.lit = C.engine.apart(() => [0, 1, 2].map(k => { if (k) C.exec(id, O.clone(args), { confirmed: true }); return !!C.engine.pressed(id, args); }));

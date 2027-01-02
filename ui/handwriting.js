@@ -44,12 +44,6 @@ function mount(el, host, opts = {}) {
   /** where a board that is not there yet would go: a track of its own, or the one in hand when the song is full */
   const future = () => ({ ...(M.song.tracks.length >= A.maxTracks() ? { t: Math.max(0, chosen) } : fresh ? { fresh: true } : {}), name: paperName() });
   const args = more => ({ ...(has() ? { t } : future()), ...more });
-  /** the board as it is heard: the song's, or the one that is held up for trying */
-  function heard() {
-    const song = has() ? M.song : M.previewPattern(M.song), all = hand.boards(song);
-    const at = has() ? t : all.includes(chosen) && !fresh ? chosen : all[all.length - 1] ?? -1;
-    return hand.board(song, at);
-  }
   const makePreview = song => {
     const f = future(), c = { ...C.ctx(), s: song };
     const ops = C.get('hand.use').run(c, f) || [];
@@ -75,14 +69,9 @@ function mount(el, host, opts = {}) {
 
   // -------------------------------------------------------------- the hand, straight to the engine
   const KNOBS = Object.fromEntries(hand.KEYS.map((k, i) => [k, i]));
-  function feel(values) {
-    const b = heard();
-    if (b.slot < 0) return;
-    const path = ['tracks', b.t, 'inserts', b.slot];
-    const sent = Object.entries(values).map(([k, v]) => k === 'on' ? [[...path, 'on'], v] : [[...path, 'p', KNOBS[k]], v]);
-    if (values.live || values.onward) M.call?.('handOn', b.t)?.catch?.(() => {}); // (a song opened and not played yet keeps its effects hushed)
-    M.call?.('setValues', sent)?.catch?.(() => {});
-  }
+  const whose = () => has() ? { t } : fresh ? {} : { t: chosen };
+  const canFeel = () => C.can('hand.feel', { values: { on: 1 }, ...whose() });
+  const feel = values => { if (has() || canFeel()) C.exec('hand.feel', { values, ...whose() }); };
   let going = false, since = 0, touching = false, erasing = false;
   /** play it round and round while the song is stopped. The song itself never says so */
   function go(on) {
@@ -456,7 +445,7 @@ function mount(el, host, opts = {}) {
       began = performance.now() - (old.length ? end + hand.PAUSE : 0);
       nowEl.getContext('2d').clearRect(0, 0, width, height);
       penNow = art.pen(nowEl.getContext('2d'), { tool: now().tool, board: now().board, dpr, width });
-      if (heard().slot < 0) hold();
+      if (!canFeel()) hold();
       if (!has()) M.flush?.();
     }
     const p = pressOf(e, 0), at = clock();

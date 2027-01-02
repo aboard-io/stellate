@@ -40,7 +40,8 @@
   "scene.launch": {
    "about": "Plays a scene. During playback the change comes at the start of a bar.",
    "args": {
-    "light": "`true` launches the scene on the engine alone, and starts the song if it is stopped. The page's own transport is left as it is."
+    "light": "`true` launches the scene on the engine alone, and starts the song if it is stopped. The page's own transport is left as it is.",
+    "loop": "`true` plays the scene round and round, even where the song has a section of it."
    },
    "example": "scene.launch scene=0",
    "see": [
@@ -197,7 +198,10 @@
    "see": [
     "scene.launch",
     "arrange.locate"
-   ]
+   ],
+   "args": {
+    "only": "`true` lets you hear the section and leaves your place in the song as it is, so that you can compare two sections."
+   }
   },
   "section.pc": {
    "about": "Changes the sound of a track when a section starts. The track keeps that sound until another section changes it.",
@@ -615,6 +619,21 @@
    "example": "marker.add at=16 timeBase=\"BEATS\" name=\"DROP\"\nmarker.remove index=0",
    "see": [
     "marker.add"
+   ]
+  },
+  "remix.move": {
+   "about": "Holds a transition over the song while it plays, until you let it go.",
+   "args": {
+    "move": "The transition, by its name: STUTTER, CHOPPER, REVERSE and the rest.",
+    "on": "On holds it. Off lets it go.",
+    "t": "The track it acts on. Without it, the whole song."
+   },
+   "needs": "a song that plays",
+   "changes": "the sound, not the song",
+   "why": "A transition is held over music that plays, and nothing plays here",
+   "see": [
+    "remix.target",
+    "remix.hold"
    ]
   }
  }

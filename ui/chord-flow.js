@@ -38,16 +38,11 @@ function turnOf(c, i) {
 }
 
 // ======================================================================= hearing
-let next = 0;
-const sound = notes => { M.start(); A.hearNotes(notes, S()); };
 /** a chord as it lies among its neighbours */
-function hear(c, i) { clearTimeout(next); const v = H.voiced(c.list, S())[i]; if (v) sound(v.notes); }
+function hear(c, i) { if (c.list[i]) W.S88C.exec('chord.hear', { p: c.p, i, chords: c.list }); }
 /** the chord before it, and then this one: a move is heard as a move */
 function hearMove(list, i, before) {
-  clearTimeout(next);
-  const V = H.voiced(list, S()); if (!V[i]) return;
-  if (!V[before]) return sound(V[i].notes);
-  sound(V[before].notes); next = setTimeout(() => sound(V[i].notes), 600);
+  if (list[i]) W.S88C.exec('chord.hear', { i, chords: list, ...(list[before] && { from: before }) });
 }
 
 // ======================================================================= what is said once it is done
@@ -61,7 +56,7 @@ function tell(c) {
 /** chosen, and heard */
 function pick(k, i, quiet) {
   const c = of(k); if (!c.list[i]) return;
-  U.k = k; A.U.arrange.at = k; Object.assign(chosen, { p: c.p, sel: i });
+  U.k = k; window.S88C.front({ section: k }); Object.assign(chosen, { p: c.p, sel: i });
   if (!quiet) hear(c, i);
   g.paint();
 }

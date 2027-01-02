@@ -177,7 +177,7 @@ W.S88InstrumentPicker = (g, catalog, t, origin, address, closed) => {
   const unwatch = B.watchHearing(hearing);
   const transport = () => {
     const on = g.playing();
-    if (on && !playing) B.stop();
+    if (on && !playing) C.exec('library.hush');
     playing = on;
   };
   M.statusTo.add(transport);
@@ -185,7 +185,7 @@ W.S88InstrumentPicker = (g, catalog, t, origin, address, closed) => {
   function play(hit) {
     const id = key(hit), a = args(hit);
     const stop = B.on === id;
-    B.stop();
+    C.exec('library.hush');
     if (stop) return;
     playing = g.playing();
     hold(hit);
@@ -206,7 +206,7 @@ W.S88InstrumentPicker = (g, catalog, t, origin, address, closed) => {
   /** @param {InstrumentHit} hit @param {boolean} [restore] */
   async function choose(hit, restore = false) {
     if (busy) return;
-    B.stop();
+    C.exec('library.hush');
     status.classList.remove('ip-spoken');
     status.textContent = '';
     let notice = '';
@@ -429,7 +429,7 @@ W.S88InstrumentPicker = (g, catalog, t, origin, address, closed) => {
       history.pushState({ instrumentPicker: true, under: base }, '', '#instruments');
     } catch { /* embedded host */ }
   }
-  B.stop();
+  C.exec('library.hush');
   document.body.append(dialog);
   draw();
   const target = innerWidth <= 820 ? title : search;

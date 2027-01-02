@@ -87,14 +87,13 @@ window.S88Rooms.made.io = async (el, g) => {
           st.config = res.config;
           if (res.config) st.sinkId = res.config.output;
         }
-      } else if (typeof navigator !== 'undefined' && navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
-        const list = await navigator.mediaDevices.enumerateDevices();
-        st.inputs = list.filter(d => d.kind === 'audioinput').map((d, i) => ({ id: d.deviceId || 'in' + i, name: d.label || msg('io-audio-input', { index: i + 1 }) }));
-        st.outputs = list.filter(d => d.kind === 'audiooutput').map((d, i) => ({ id: d.deviceId || 'out' + i, name: d.label || msg('io-audio-output', { index: i + 1 }) }));
+      } else {
+        const list = await window.S88Host.soundDevices();
+        if (!list) st.deviceNote = msg('io-no-devices');
+        st.inputs = (list?.inputs || []).map((d, i) => ({ id: d.id || 'in' + i, name: d.name || msg('io-audio-input', { index: i + 1 }) }));
+        st.outputs = (list?.outputs || []).map((d, i) => ({ id: d.id || 'out' + i, name: d.name || msg('io-audio-output', { index: i + 1 }) }));
         const ac = window.S88Web && window.S88Web.context ? window.S88Web.context() : null;
         if (ac && typeof ac.setSinkId === 'function') st.deviceNote = msg('io-browser-audio');
-      } else {
-        st.deviceNote = msg('io-no-devices');
       }
     } catch (e) {
       st.deviceNote = msg('io-system-audio');
@@ -107,21 +106,10 @@ window.S88Rooms.made.io = async (el, g) => {
     paint();
   };
 
-  const applySink = async id => {
-    st.sinkId = id;
-    const ac = window.S88Web && window.S88Web.context ? window.S88Web.context() : null;
-    if (ac && typeof ac.setSinkId === 'function') {
-      try { await ac.setSinkId(id); g.say(msg('io-output-device-updated')); }
-      catch (e) { g.say(msg('io-could-not-switch-browser-output-device')); }
-    }
-    if (M.plugin) await ask({ output: id });
-    else paint();
-  };
   // An app has its device for itself, whatever song is open: what is asked for here is what its Settings show.
-  const ask = async (/** @type {{ output?: string, sampleRate?: number, bufferSize?: number }} */ want) => {
-    const r = await M.io.configure(want);
-    if (r && r.ok === false && r.error) g.say(r.error);
-    await refreshDevices();
+  const ask = async (/** @type {{ output?: string, rate?: number, buffer?: number | string }} */ want) => {
+    await g.act('io.device', want);
+    if (M.plugin) await refreshDevices(); else paint();
   };
 
   const runPing = async () => {
@@ -200,7 +188,7 @@ window.S88Rooms.made.io = async (el, g) => {
       class: 'pl-pick',
       'aria-label': msg('io-audio-output-device'),
       'data-k': 'io-out-dev',
-      onchange: e => applySink(e.target.value),
+      onchange: e => { st.sinkId = e.target.value; void ask({ output: e.target.value }); },
     },
     h('option', { value: '', selected: !st.sinkId }, msg('io-system-default')),
     ...st.outputs.map(d => h('option', { value: d.id, selected: st.sinkId === d.id }, d.name)));
@@ -208,17 +196,17 @@ window.S88Rooms.made.io = async (el, g) => {
     const rateSel = h('select', {
       class: 'pl-pick',
       'aria-label': msg('io-sample-rate'),
-      onchange: e => ask({ sampleRate: +e.target.value }),
+      onchange: e => ask({ rate: +e.target.value }),
     }, st.rates.map(r => h('option', { value: r, selected: Math.round(dev.sampleRate) === r }, msg('io-khz', { value: (r / 1000) }))));
 
     const bufSel = h('select', {
       class: 'pl-pick',
       'aria-label': msg('io-buffer-size'),
-      onchange: e => ask({ bufferSize: +e.target.value }),
+      onchange: e => ask({ buffer: +e.target.value }),
     }, st.buffers.map(b => h('option', { value: b, selected: dev.bufferSize === b }, msg('io-spl', { value: b }))));
     // (a browser takes no number of samples: it is asked for a small buffer or a large one, ui/sound-buffer.js)
-    const web = window.S88Web && window.S88Web.soundBuffer ? window.S88Web.soundBuffer() : null, playing = () => !!(M.status && M.status.transport && M.status.transport.playing);
-    const webSel = web && h('select', { class: 'pl-pick', 'aria-label': msg('io-buffer-size'), onchange: e => { web.choose(e.target.value, playing()); paint(); } },
+    const web = window.S88Web && window.S88Web.soundBuffer ? window.S88Web.soundBuffer() : null;
+    const webSel = web && h('select', { class: 'pl-pick', 'aria-label': msg('io-buffer-size'), onchange: e => ask({ buffer: e.target.value }) },
       [['AUTO', msg('io-buffer-auto')], ['LIVE', msg('io-buffer-live')], ['SONGS', msg('io-buffer-songs')]].map(([value, label]) => h('option', { value, selected: web.choice === value }, label)));
     // (what there is, not what was asked for: some browsers give their own amount whatever they are asked)
     const base = 1000 * ((web && window.S88Web.context() || {}).baseLatency || 0), kept = hand => Units.number(Math.round(1000 * web.ready(hand) + base));

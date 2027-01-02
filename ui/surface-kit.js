@@ -70,8 +70,7 @@ P.transformGrid = {
   get scale() { return song()?.scale || 'MAJOR'; },
   get bpm() { return song()?.bpm; },
   get track() { return W.S88State?.U?.track || 0; },
-  get notePreview() { return W.S88?.notePreview?.bind(W.S88); },
-  get preview() { return W.S88?.preview?.bind(W.S88); },
+  hear: (/** @type {{ n: number, v?: number, at?: number, ms?: number }[]} */ notes) => W.S88C?.exec('keys.hear', { notes }),
   play() {
     if (!W.S88C?.exec) return false;
     W.S88C.exec('transport.play');

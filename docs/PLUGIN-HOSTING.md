@@ -32,7 +32,7 @@ A song may name a VST3 or an Audio Unit. Nothing opens those now. They show as *
 
 **Freeze** records what a plug-in plays. Where the plug-in is missing, on the web or on a phone, the recording plays. With no recording, an instrument is silent and an effect passes the sound through.
 
-Every edit is a command and can be undone: `plugin.load`, `plugin.remove`, `plugin.bypass`, `plugin.param`, `plugin.macro`, `plugin.macroMap`, `plugin.state` and `plugin.freeze`. `plugin.scan`, `plugin.window` and `plugin.reload` change nothing in the song.
+Every edit is a command and can be undone: `plugin.load`, `plugin.remove`, `plugin.bypass`, `plugin.param`, `plugin.macro`, `plugin.macroMap`, `plugin.state` and `plugin.freeze`. `plugin.freeze` makes the recording itself, and `plugin.reload` marks the plug-in live or crashed when it is done. `plugin.scan`, `plugin.window` and `plugin.trust` change nothing in the song.
 
 ## The checks
 

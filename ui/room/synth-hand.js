@@ -53,8 +53,8 @@ function make(o) {
   /** is something else before it, a microphone or another instrument? */
   const hidden = (xy, slot, d) => { const got = room.pick(xy[0], xy[1], 3); if (!got || got.id === 'g' + slot) return false; if (got.id[0] === 'm') return true; if (got.id[0] !== 'g') return false; const k = +got.id.slice(1), e = stand.eye(k); return !!e && Math.hypot(...e) < d && stand.sees(k, xy[0], xy[1]); };
   const say = (xy,p,v) => o.says(xy, p.wing && p.perform ? p.label : p.label+' '+shown(p,v));
-  const strike = (g, n, how) => { const t = trackOf(g.slot); if (t == null) return; quiet(g); const live = !!M.transport?.rec; if (M.start) M.start(); M[live ? 'liveNoteOn' : 'noteOn'](t, n, how); g.note = { t, n, live }; Y.finger(g.slot, n, true); };
-  const quiet = g => { const n = g.note; if (n) M[n.live ? 'liveNoteOff' : 'noteOff'](n.t, n.n); if (n) Y.finger(g.slot, n.n, false); g.note = null; };
+  const strike = (g, n, how) => { const t = trackOf(g.slot); if (t == null) return; quiet(g); C.exec('keys.hear', { t, notes: [n], vel: Math.round(how), on: true, how: 'take' }); g.note = { t, n }; Y.finger(g.slot, n, true); };
+  const quiet = g => { const n = g.note; if (n) C.exec('keys.hear', { t: n.t, notes: [n.n], on: false }); if (n) Y.finger(g.slot, n.n, false); g.note = null; };
   const hard = q => Math.round(clamp(48 + 74 * q.deep, 30, 122));
   const put = (g, v) => {
     const p = g.p;

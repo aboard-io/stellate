@@ -179,6 +179,7 @@ function compute(pos, held) {
   const res = GS().slide(base, target, { position: p, held: h, seed,
     crossings: st.crossings, deps: { M, band, S } });
   // a pattern written anew is no longer the music its clips were cut from (ui/os/doc/cells.js)
+  res.song.tracks.forEach((/** @type {any} */ tr) => { const there = E.knobsThere(tr); if (there) tr.midiKnobs = there; });
   res.song.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => tr.patterns.forEach((/** @type {any} */ q, /** @type {number} */ i) => {
     // (a genre's own lanes say only what they move)
     q.lanes = q.lanes?.map((/** @type {any} */ l) => (l.play && l.on != null ? l : { ...l, play: l.play || 'LOOP', on: l.on ?? 1 }));

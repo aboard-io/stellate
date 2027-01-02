@@ -29,12 +29,6 @@ A.chordFit=(s,ch)=>{
 };
 A.chordVoicing=(s,ch,tones)=>H.spell(ch,s,60).map(n=>
   H.noteName(n,s,tones.find(t=>t.pc===n%12)?.name));
-A.pressChordKey=(p,i,pc)=>{
-  const ch=M.song.progs[p]?.chords[i];
-  if (!ch) return;
-  if (pc===M.chordPcs(ch)?.root) C.exec('chord.select',{p,i});
-  else C.exec('chord.root',{p,i,value:(pc-(ch.tr||0)+12)%12});
-};
 // Keep quality indices stable for SPL, wheel editing and saved commands.
 const qualities = (/** @type {ChordLike | undefined} */ ch) => ch?.q && !H.QUALS.includes(ch.q) ? [...H.QUALS, ch.q] : H.QUALS;
 A.chordQualities=(s,ch)=>qualities(ch).map(label=>{
@@ -128,6 +122,9 @@ let releaseChord = /** @type {null | (()=>void)} */ (null);
 const hear = (/** @type {ChordLike} */ ch, /** @type {Song} */ s) => A.hearNotes(H.spell(ch,s,60), s);
 /** chord I of a sequence, as it lies after the others there */
 const hearIn = (/** @type {ChordLike[]} */ chs, /** @type {number} */ i, /** @type {Song} */ s) => { const v = H.voiced(chs, s)[i]; if (v && v.notes.length) A.hearNotes(v.notes, s); };
+/** the chords that chord.hear plays from: those it is given, or the song's @param {CommandCtx} c @param {CommandArgs} a @returns {ChordLike[]} */
+const heardOf = (c, a) => a.chords || PS(c.s)[a.p ?? U.chords.p]?.chords || [];
+/** the second chord of a move, on its way @type {ReturnType<typeof setTimeout> | undefined} */ let thenChord;
 // notes heard for a moment on the track chosen (or the first that sounds): a chord edited, a note on VOICES pressed
 A.hearNotes = (notes, s) => {
   const audible=(/** @type {Track} */ tr)=>(tr.level??80)>0 && !A.trackListen(s,tr).silent &&
@@ -431,6 +428,12 @@ C.defs('global', [
     run: (c, a) => { A.importTuning(a.where); } },
   // the page's two views: SEQUENCE (the circle of fifths, the sequence drawn on it, and the table of its chords) and
   // VOICES (each chord's notes, dragged to voice it, and how the voices move)
+  { id: 'chord.press', args: { i: 'int', p: 'int', pc: 'int' }, writes: ['progs', 'prog'], label: 'PRESS A KEY', noIcon: 'a key of a small piano', requires: ['chords.chord'], tip: 'The key is the root of the chord from now on. On the root that it has, it is heard',
+    gen: (c, r) => { const x = chordArgs(c, r); return x && { ...x, pc: rnd(r, 12) }; },
+    run: (c, a) => {
+      const { p, i } = a, ch = /** @type {ChordLike} */ (PS(c.s)[p].chords[i]), pc = ((a.pc % 12) + 12) % 12;
+      if (pc === M.chordPcs(ch)?.root) C.exec('chord.select', { p, i }); else C.exec('chord.root', { p, i, value: (pc - (ch.tr || 0) + 12) % 12 });
+    } },
   { id: 'chord.select', args: { i: 'int', p: 'int' }, label: 'A CHORD', icon: 'chord', requires: ['chords.chord'], tip: (c, a) => okChord(c, a) ? 'Edit ' + H.name(PS(c.s)[a.p].chords[a.i], c.s) : '', gen: chordArgs,
     run: (c, a) => { U.chords.p = a.p; U.chords.sel = a.i; hearIn(PS(c.s)[a.p].chords, a.i, c.s); } },
   { id: 'chord.deg', get: (c, a) => { const ch = (PS(c.s)[a.p].chords[a.i] || {}); return ch.root ? 7 : Math.max(0, H.DEGREES.indexOf(String(ch.deg || 'I').replace(/^[b#]/, '').toUpperCase())); }, opts: () => H.DEGREES.concat(['ROOT']), args: { i: 'int', p: 'int', value: 'int' }, writes: ['progs', 'prog'], label: 'DEGREE', noIcon: 'a choice', requires: ['chords.chord'], tip: 'The chord\'s degree in the song\'s key, or a fixed ROOT', gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { value: rnd(r, 8) }) : null; },
@@ -472,7 +475,15 @@ C.defs('global', [
       return sync(c.s, [O.insert(CP(a.p), at, ch)]); } },
   { id: 'chord.suggest', whyNot: (c, a) => a.chord ? 'The sequence has no such chord' : 'Choose a chord', args: { chord: 'obj', i: 'int', p: 'int' }, label: 'WHAT COMES NEXT', icon: 'star', when: (c, a) => okChord(c, a) && !!a.chord, tip: (c, a) => a.chord ? 'Add ' + H.name(a.chord, c.s) + ' after this one' : '', gen: (c, r) => { const x = chordArgs(c, r); if (!x) return null; const sg = H.suggest(PS(c.s)[x.p].chords[x.i], c.s); return Object.assign(x, { chord: sg[rnd(r, sg.length)] }); },
     run: (c, a) => /** @type {RunnableCommand} */ (C.get('chord.add')).run(c, a) },
-  { id: 'chord.hear', args: { i: 'int', p: 'int' }, writes: [], label: 'HEAR THE CHORD', icon: 'speaker', requires: ['chords.chord'], when: okChord, whyNot: 'No such chord', tip: 'Play one chord as it lies among its neighbours', gen: chordArgs, run: (c, a) => hearIn(PS(c.s)[a.p]?.chords || [], a.i, c.s) },
+  { id: 'chord.hear', args: { i: 'int', p: 'int?', chords: 'list?', from: 'int?' }, writes: [], label: 'HEAR THE CHORD', icon: 'speaker', when: (c, a) => !!heardOf(c, a)[a.i] && (a.from == null || !!heardOf(c, a)[a.from]), whyNot: 'No such chord',
+    tip: 'Play one chord as it lies among its neighbours, or a move from one chord to another', gen: chordArgs, examples: [{ say: 'the first chord', args: { i: 0, p: 0 } }, { say: 'a change that is not in the song', args: { chords: [{ deg: 'V' }, { deg: 'I' }], from: 0, i: 1 } }],
+    run: (c, a) => {
+      if (M.onlyTried?.('noteOn')) return;
+      const chs = heardOf(c, a);
+      clearTimeout(thenChord); M.start?.();
+      if (a.from == null) return hearIn(chs, a.i, c.s);
+      hearIn(chs, a.from, c.s); thenChord = setTimeout(() => hearIn(chs, a.i, M.song), 600);
+    } },
   { id: 'chord.duplicate', whyNot: (c, a) => okChord(c, a) ? 'A sequence holds 512 chords' : 'The sequence has no such chord', args: { i: 'int', p: 'int' }, label: 'DUPLICATE THE CHORD', icon: 'dup', when: (c, a) => okChord(c, a) && PS(c.s)[a.p].chords.length < 512, tip: 'The same chord again, after it', gen: chordArgs, run: (c, a) => { const chs = PS(c.s)[a.p].chords; U.chords.sel = a.i + 1;
       if (hasPedal(chs)) return setProg(c, a.p, keepPedals(chs, (cs, rs) => { cs.splice(a.i + 1, 0, O.clone(cs[a.i])); rs.splice(a.i + 1, 0, rs[a.i]); return [cs, rs]; }));
       return sync(c.s, [O.insert(CP(a.p), a.i + 1, O.clone(chs[a.i]))]); } },

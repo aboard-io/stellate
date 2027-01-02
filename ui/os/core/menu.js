@@ -110,7 +110,7 @@ const SPLIT = {
   builder: { Parts: 'add place take chain put choose', Play: 'play stop notes step plays', Keep: 'save open use keep print toRoom' },
   paths: { Places: 'tool place addPlace removePlace point lay', Make: 'record fromMorph derive free' },
   studio: { Piece: 'another compare apply example genre fresh copy', Play: 'play keys roll pick part' },
-  page: { Songs: 'blank piece start songs file original disk bounce keep', 'On a track': 'sounds lanes row snap', Keys: 'midi keys pad learn' },
+  page: { Songs: 'blank piece start songs file original disk bounce keep', 'On a track': 'sounds lanes row snap', Keys: 'midi keys learn' },
   sound: { Keep: 'name init put add edit remove', GM: 'gm builtGm builtHybrid' },
   'design.genre.sec': { Plays: 'role player use prog tune beat parts', Size: 'bars reps size fill' },
   synthbook: { Pages: 'open page turn feed past', Play: 'play stop note key hear hush hold', Keep: 'keep record use sketch' },

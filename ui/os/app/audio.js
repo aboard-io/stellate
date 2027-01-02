@@ -189,6 +189,23 @@ const audNeeds = c => { if (!isAudio(c)) return ['track.mode', { v: 3 }]; if (cl
   const k = clips(c).findIndex(cl => takeOf(cl.media)); if (k >= 0) return ['audio.clip', { k }]; // (a clip whose take is here)
   const tk = (M.takes || []).find(t => t.kind === 'AUDIO'); return tk ? ['audio.place', { id: tk.id }] : ['audio.import', {}]; };
 C.need('audio.track', isAudio, 'an AUDIO track in front');
+/** why nothing can be recorded, or '' @param {CommandCtx} c @param {CommandArgs} a */
+const recNo = (c, a) => !isAudio(c) ? 'Make this an AUDIO track first' : M.audioRec && M.audioRec.state > 0 ? 'It is recording already. Stop it first' : a.loop && !(a.from >= 0 && a.to > a.from) ? 'Say which bars go round: from, and to after it' : '';
+/** @typedef {{ from: number, to: number, began: boolean, waited: number, prev: number, told: boolean }} Turning */
+/** bars that go round while they are recorded: once the last is reached the engine is told where to go on at its end, and does so to the
+ * sample. It is over when the recorder says so @param {Turning} r */
+function turning(r) {
+  const look = () => {
+    const rec = M.audioRec, bar = M.heardSteps() / 16 % Math.max(1, E.songBars(M.song));
+    if (rec.state > 0) r.began = true;
+    if (!rec.state && !rec.armed && (r.began || ++r.waited > 300)) return void M.statusTo.delete(look);
+    if (!A.playing()) return;
+    if (r.prev >= 0 && (bar < r.prev - 0.3 || r.prev < r.from - 0.05 && bar >= r.from - 0.05)) r.told = false;
+    if (!r.told && rec.state === 2 && bar >= r.to - 0.95 && bar < r.to - 0.02) { r.told = true; M.locate({ bar: r.from }); }
+    r.prev = bar;
+  };
+  M.statusTo.add(look);
+}
 C.defs('audio', [
   { id: 'audio.import', screen: 'It asks for a file', writes: ['tracks.*.clips', 'scenes', 'sections'], needs: c => isAudio(c) ? null : ['track.mode', { v: 3 }], args: {}, label: 'IMPORT AUDIO', short: 'IMPORT', icon: 'import', requires: ['audio.track'], whyNot: 'Make this an AUDIO track first', tip: 'Import a WAV, AIFF or FLAC as a take, a clip on the next bar', gen: () => ({}), run: c => importTake(c) },
   { id: 'audio.place', whyNot: (c, a) => !isAudio(c) ? 'Choose an AUDIO track' : takeOf(a.id) ? (clips(c).length < 256 ? 'This take is not audio' : 'A track holds 256 clips') : 'There is no such take', writes: ['tracks.*.clips', 'scenes', 'sections'], needs: audNeeds, args: { id: 'int', at: 'num?' }, label: 'PUT THE TAKE ON THE TRACK', icon: 'plus', when: (c, a) => { const t = takeOf(a.id); return isAudio(c) && !!t && t.kind === 'AUDIO' && clips(c).length < 256; },
@@ -223,14 +240,16 @@ C.defs('audio', [
   { id: 'audio.recIn', writes: [], needs: audNeeds, args: { value: 'int' }, label: 'PUNCH IN', noIcon: 'a field', tip: 'The bar the recording starts on', get: () => st().in, gen: (c, r) => ({ value: 1 + rnd(r, 16) }), run: (c, a) => { st().in = clamp(a.value | 0, 1, 999); if (st().out && st().out <= st().in) st().out = st().in + 1; } },
   { id: 'audio.recOut', writes: [], needs: audNeeds, args: { value: 'int' }, label: 'PUNCH OUT', noIcon: 'a field', tip: 'The bar it stops on (OFF: when you press STOP)', get: () => st().out, gen: (c, r) => ({ value: rnd(r, 16) }), run: (c, a) => { st().out = a.value > 0 ? clamp(a.value | 0, st().in + 1, 999) : 0; } },
   { id: 'audio.recCount', writes: [], needs: audNeeds, args: { value: 'int' }, label: 'COUNT IN', noIcon: 'a field', tip: 'Bars of click before the punch in', get: () => st().count, gen: (c, r) => ({ value: rnd(r, 5) }), run: (c, a) => { st().count = clamp(a.value | 0, 0, 4); } },
-  { id: 'audio.record', needs: c => isAudio(c) ? null : ['track.mode', { v: 3 }], args: { from: 'num?', to: 'num?', count: 'int?' }, label: 'RECORD', short: 'RECORD', icon: 'rec', when: c => isAudio(c) && !(M.audioRec && M.audioRec.state > 0), whyNot: 'Make this an AUDIO track first',
-    tip: () => 'Count in ' + st().count + ' bar' + (st().count === 1 ? '' : 's') + ', then record from bar ' + st().in + (st().out ? ' to bar ' + st().out : ' until STOP'), gen: () => ({}),
+  { id: 'audio.record', needs: c => isAudio(c) ? null : ['track.mode', { v: 3 }], args: { from: 'num?', to: 'num?', count: 'int?', loop: 'bool?' }, label: 'RECORD', short: 'RECORD', icon: 'rec', when: (c, a) => !recNo(c, a), whyNot: recNo,
+    examples: [{ say: 'record the third bar and the fourth, round and round', args: { from: 2, to: 4, loop: true } }],
+    tip: (_c, a) => a.loop ? 'Record bars ' + ((a.from ?? 0) + 1) + ' to ' + a.to + ' round and round until STOP. Each time round is a take' : 'Count in ' + st().count + ' bar' + (st().count === 1 ? '' : 's') + ', then record from bar ' + st().in + (st().out ? ' to bar ' + st().out : ' until STOP'), gen: () => ({}),
     run: async (c, a) => {
       M.transport.mode = 'SONG'; // (a recording goes along the song, not into the part that goes round)
-      const record = () => M.audioRecord(c.t, a.from ?? st().in - 1, a.from != null ? a.to ?? -1 : st().out ? st().out - 1 : -1, a.count ?? st().count);
+      const record = () => M.audioRecord(c.t, a.from ?? st().in - 1, a.from != null ? (a.loop ? -1 : a.to ?? -1) : st().out ? st().out - 1 : -1, a.count ?? st().count);
       const ok = await M.mic.start('take', record, c.t);
       if (ok === 'cancelled') return false;
       if (ok === 'denied') { Host.say(window.S88L10n.t('recording-there-is-no-microphone-here-or')); return false; }
+      if (ok && a.loop) turning({ from: a.from, to: a.to, began: false, waited: 0, prev: -1, told: false });
       if (a.from == null || !ok) Host.say(ok ? (st().count ? 'Counting in' : 'Recording') : 'No room to record');
       return ok;
     } },

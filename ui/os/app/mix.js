@@ -494,6 +494,8 @@ function gridEdit(c,a,action) {
   const ops = a.pad!=null && !owner
     ? [O.set(path,{...M.PAD_STRIP_DEFAULTS(),inserts:grid.inserts,joins:grid.joins})]
     : [O.set([...path,'inserts'],grid.inserts),O.set([...path,'joins'],grid.joins)];
+  const knobs=trackOnly(a) && a.t!=null && owner ? E.knobsThere({...c.s.tracks[a.t],inserts:grid.inserts}) : undefined;
+  if (knobs) ops.push(O.set([...path,'midiKnobs'],knobs)); // (what moved an effect that is gone moves nothing)
   ops.unshift(...extra);
   const error=ops.flatMap(op=>S.checkOp(c.s,op))[0];
   return error ? fail(error) : {why:'',ops};

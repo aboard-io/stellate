@@ -42,18 +42,21 @@ Table: Commands on this page
 | [`midi.mpeBend`](#midi-mpebend) | Sets how far a finger on an MPE keyboard bends its note at most. |
 | [`midi.offset`](#midi-offset) | Sends everything on a MIDI port later or earlier, to make up for equipment that is slow or fast to answer. |
 | [`midi.port`](#midi-port) | Chooses the MIDI output of the computer that a port sends to. |
+| [`midi.practise`](#midi-practise) | Gives a MIDI keyboard to the page that practises, such as sight-reading, so that its keys do not play the song. |
 | [`midi.source`](#midi-source) | Chooses which tempo leads: the song's own, or one from outside. |
+| [`midi.tapPad`](#midi-tappad) | Makes the next pad you strike the one that taps the tempo. |
 | [`midi.web`](#midi-web) | Turns on MIDI in the browser, so that a MIDI keyboard plays STELLATE. |
 | [`plugin.bypass`](#plugin-bypass) | Turns a plug-in off, or on again. |
-| [`plugin.freeze`](#plugin-freeze) | Marks a plug-in to play from a frozen recording. |
+| [`plugin.freeze`](#plugin-freeze) | Makes a recording of what a plug-in plays, so that the song sounds the same where the plug-in is not installed. |
 | [`plugin.load`](#plugin-load) | Places a hosted effect in the grid. |
 | [`plugin.macro`](#plugin-macro) | Sets one of the eight macro knobs of a plug-in. |
 | [`plugin.macroMap`](#plugin-macromap) | Binds one of the eight macro knobs to a stable hosted plug-in parameter id. |
 | [`plugin.param`](#plugin-param) | Sets a hosted plug-in parameter by its stable parameter id, from 0 to 1. |
-| [`plugin.reload`](#plugin-reload) | Restarts a crashed plug-in worker process and restores its saved state. |
+| [`plugin.reload`](#plugin-reload) | Restarts a crashed plug-in and restores its saved state. |
 | [`plugin.remove`](#plugin-remove) | Takes a plug-in off a track. |
 | [`plugin.scan`](#plugin-scan) | Scans for VST3, AU, and CLAP plug-ins out of process and refreshes the plug-in list. |
 | [`plugin.state`](#plugin-state) | Notes how a plug-in is, such as live, missing or crashed. |
+| [`plugin.trust`](#plugin-trust) | Lets in the saved settings of plug-ins that came with a song from somebody else, or leaves them out. |
 | [`plugin.window`](#plugin-window) | Opens, focuses, or closes the floating native editor window of a hosted plug-in. |
 | [`track.add`](#track-add) | Adds a track at the end of the song and selects it. |
 | [`track.addFree`](#track-addfree) | Adds a free track. |
@@ -821,6 +824,27 @@ This command has no example here. It needs a browser with MIDI turned on and a d
 
 See also: [`track.midiPort`](cmd-track.md#track-midiport), [`midi.web`](cmd-track.md#midi-web), [`midi.offset`](cmd-track.md#midi-offset).
 
+## midi.practise
+
+```text
+midi.practise [on=TRUE] [input=TEXT]
+```
+
+Gives a MIDI keyboard to the page that practises, such as sight-reading, so that its keys do not play the song.
+
+Table: Arguments of midi.practise
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `on` | true or false | No |  |  | `false` gives the keyboard back to the song. |
+| `input` | string | No |  |  | The keyboard, by its name or its id. Without it, the first that looks like a piano. |
+
+Errors: `THE HOST SENDS THE MIDI` in the plugin. Without a keyboard, the command says so and gives `false`.
+
+This command has no example here. It needs a browser that has MIDI, and a person to give permission.
+
+See also: [`midi.web`](cmd-track.md#midi-web), [`midi.tapPad`](cmd-track.md#midi-tappad).
+
 ## midi.source
 
 ```text
@@ -844,6 +868,24 @@ midi.source value=0
 The song does not change.
 
 See also: [`midi.clockIn`](cmd-track.md#midi-clockin), [`midi.clock`](cmd-track.md#midi-clock).
+
+## midi.tapPad
+
+```text
+midi.tapPad [on=TRUE]
+```
+
+Makes the next pad you strike the one that taps the tempo. Run it again to clear that.
+
+Table: Arguments of midi.tapPad
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `on` | true or false | No |  |  | `true` waits for a pad, and `false` forgets the one it had. Without it, the command does whichever was not done last. |
+
+This command has no example here. It needs a MIDI keyboard, and a person to strike the pad.
+
+See also: [`midi.web`](cmd-track.md#midi-web), [`midi.learn`](cmd-track.md#midi-learn), [`tempo.here`](cmd-song.md#tempo-here).
 
 ## midi.web
 
@@ -896,7 +938,7 @@ See also: [`plugin.remove`](cmd-track.md#plugin-remove).
 plugin.freeze track=WHOLE slot=WHOLE [isInstrument=TRUE|WHOLE] frozen=TRUE|WHOLE [frozenMediaId=WHOLE] [frozenHash=TEXT]
 ```
 
-Marks a plug-in to play from a frozen recording. Use Freeze on the hosted plug-in card to make the recording.
+Makes a recording of what a plug-in plays, so that the song sounds the same where the plug-in is not installed. The app makes the recording. If you change the notes or the settings later, the recording is out of date.
 
 Table: Arguments of plugin.freeze
 
@@ -905,22 +947,25 @@ Table: Arguments of plugin.freeze
 | `track` | whole number | Yes |  |  | The track, counted from 0. |
 | `slot` | whole number | Yes |  |  | The plug-in position, from 0 to 3 for an instrument or 0 to 14 for an insert. |
 | `isInstrument` | true or false or whole number | No |  |  | When two plug-ins share a slot number, use `true` for the instrument or `false` for the insert. The instrument takes precedence if omitted. |
-| `frozen` | true or false or whole number | Yes |  |  | `true` for the recording, `false` for the plug-in. |
-| `frozenMediaId` | whole number | No |  |  | The recording, by its number. |
+| `frozen` | true or false or whole number | Yes |  |  | `true` makes the recording and plays it. `false` goes back to the plug-in, or stops a recording that is being made. |
+| `frozenMediaId` | whole number | No |  |  | A recording that you have already, by its number. Then nothing is recorded. |
 | `frozenHash` | string | No |  |  | Hash of the inputs used for the frozen take. |
 
 Needs: a plug-in, from `plugin.load`.
 
+Errors: Outside the app, `plugin.freeze` is refused when the plug-in has no recording yet.
+
 ```spl alone
 plugin.load track=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
-plugin.freeze track=1 slot=0 frozen=true
+plugin.freeze track=1 slot=0 frozen=true frozenMediaId=5
 ```
 
 ```result
 song.tracks[1].inserts[0].ext.uid: changed
+song.tracks[1].inserts[0].ext.frozenMediaId: changed
 song.tracks[1].inserts[0].ext.preferFreeze: changed
 song.tracks[1].inserts[0].ext.state: changed
-song.tracks[1].inserts[0].ext.frozenHash: changed
+and 1 more changes
 ```
 
 See also: [`plugin.load`](cmd-track.md#plugin-load).
@@ -1057,7 +1102,7 @@ See also: [`plugin.macro`](cmd-track.md#plugin-macro), [`plugin.macroMap`](cmd-t
 plugin.reload track=WHOLE slot=WHOLE [isInstrument=TRUE|WHOLE]
 ```
 
-Restarts a crashed plug-in worker process and restores its saved state.
+Restarts a crashed plug-in and restores its saved state. The plug-in is then marked live, or still crashed.
 
 Table: Arguments of plugin.reload
 
@@ -1067,14 +1112,7 @@ Table: Arguments of plugin.reload
 | `slot` | whole number | Yes |  |  | The plug-in position, from 0 to 3 for an instrument or 0 to 14 for an insert. |
 | `isInstrument` | true or false or whole number | No |  |  | When two plug-ins share a slot number, use `true` for the instrument or `false` for the insert. The instrument takes precedence if omitted. |
 
-```spl alone
-plugin.load track=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
-plugin.reload track=1 slot=0
-```
-
-```result
-song.tracks[1].inserts[0].ext.uid: changed
-```
+This command has no example here. It needs the app, where plug-ins run.
 
 See also: [`plugin.state`](cmd-track.md#plugin-state), [`plugin.window`](cmd-track.md#plugin-window).
 
@@ -1163,6 +1201,27 @@ song.tracks[1].inserts[0].ext.state: changed
 
 See also: [`plugin.load`](cmd-track.md#plugin-load).
 
+## plugin.trust
+
+```text
+plugin.trust allow=TRUE [refs=LIST]
+```
+
+Lets in the saved settings of plug-ins that came with a song from somebody else, or leaves them out. Until you choose, the plug-ins are silent or play their recordings.
+
+Table: Arguments of plugin.trust
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `allow` | true or false | Yes |  |  | `true` loads the settings, and `false` leaves them out. |
+| `refs` | list | No |  |  | Which settings, by their `stateRef`. Without it, all that wait. |
+
+Errors: `plugin.trust` is refused when no settings wait.
+
+This command has no example here. It needs a song from somebody else, with plug-ins in it.
+
+See also: [`plugin.load`](cmd-track.md#plugin-load), [`plugin.state`](cmd-track.md#plugin-state).
+
 ## plugin.window
 
 ```text
@@ -1180,14 +1239,7 @@ Table: Arguments of plugin.window
 | `isInstrument` | true or false or whole number | No |  |  | When two plug-ins share a slot number, use `true` for the instrument or `false` for the insert. The instrument takes precedence if omitted. |
 | `open` | true or false or whole number | No |  |  | True to open or focus the window, or false to close it. |
 
-```spl alone
-plugin.load track=1 plugin={pluginId: "a", name: "ONE", format: "CLAP"}
-plugin.window track=1 slot=0 open=true
-```
-
-```result
-song.tracks[1].inserts[0].ext.uid: changed
-```
+This command has no example here. It needs the app, where plug-ins run.
 
 See also: [`plugin.load`](cmd-track.md#plugin-load), [`plugin.reload`](cmd-track.md#plugin-reload).
 

@@ -149,7 +149,7 @@ const reply = text => {
   return text;
 };
 C.defs('global', [
-  { id: 'live.scene', args: { i: 'int' }, label: 'PLAY A PART', icon: 'scene', words: ['launch', 'scene', 'drop'], tip: 'The part begins at the next bar, or now when nothing plays. Press it again while it waits, and it comes without what you took away',
+  { id: 'live.scene', outside: 'it puts in a song that was kept', args: { i: 'int' }, label: 'PLAY A PART', icon: 'scene', words: ['launch', 'scene', 'drop'], tip: 'The part begins at the next bar, or now when nothing plays. Press it again while it waits, and it comes without what you took away',
     when: (c, a) => !!c.s.scenes[a.i], whyNot: c => `The song has ${c.s.scenes.length} parts`, gen: (c, r) => ({ i: Math.floor(r() * c.s.scenes.length) }), run: (c, a) => { scene(a.i); const l = /** @type {Live} */ (now()), out = c.s.tracks.flatMap((x, t) => (own(a.i, t) >= 0 && l.pats[t] < 0 ? [nice(x.name) + (l.away.includes(t) ? '' : ', which is muted')] : [])); return reply(told(nice(c.s.scenes[a.i].name)) + (out.length ? '. Without ' + out.join(' and ') : '')); } },
   { id: 'live.clip', args: { t: 'int', i: 'int' }, label: 'PLAY A CLIP', icon: 'play', words: ['launch', 'layer', 'bring in', 'take away'], tip: 'One track of a part comes at the next bar. Again: it goes. With nothing playing, it plays alone',
     when: (c, a) => !!c.s.tracks[a.t]?.patterns[own(a.i, a.t)], whyNot: (c, a) => (!c.s.tracks[a.t] ? `The song has ${c.s.tracks.length} tracks` : !c.s.scenes[a.i] ? `The song has ${c.s.scenes.length} parts` : 'The track rests in this part'),

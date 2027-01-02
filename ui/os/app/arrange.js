@@ -418,7 +418,7 @@ C.defs('arrange', [
       return c.s.sections[a.k].scene === sc.id ? [] : [O.set(['sections', a.k, 'scene'], sc.id)]; } },
   // the scene map (the FORM's scenes, fixed places): a tap on a scene goes there; with TAKE recording, the scenes gone to
   // and the bars between are the take, and the take ends as the song's form (its sections), one undo step
-  { id: 'form.go', whyNot: c => 'The song has parts 1 to ' + c.s.scenes.length, args: { i: 'int' }, label: 'GO TO THE SCENE', icon: 'scene', when: (c, a) => !!c.s.scenes[a.i], tip: (c, a) => 'Go to ' + ((c.s.scenes[a.i] || {}).name || 'the scene') + (TAKE.on ? ', the next place of the take' : ''),
+  { id: 'form.go', outside: 'it puts in a song that was kept', whyNot: c => 'The song has parts 1 to ' + c.s.scenes.length, args: { i: 'int' }, label: 'GO TO THE SCENE', icon: 'scene', when: (c, a) => !!c.s.scenes[a.i], tip: (c, a) => 'Go to ' + ((c.s.scenes[a.i] || {}).name || 'the scene') + (TAKE.on ? ', the next place of the take' : ''),
     gen: (c, r) => c.s.scenes.length ? { i: rnd(r, c.s.scenes.length) } : null,
     run: (c, a) => { if (TAKE.on) TAKE.list.push({ i: a.i, bar: A.playing() ? Math.ceil(M.heardSteps() / 16) : null }); A.transport({ type: 'LAUNCH_SCENE', i: a.i }); Host.say('Scene ' + c.s.scenes[a.i].name); } },
   { id: 'form.take', args: {}, writes: ['sections', 'automation'], label: 'TAKE', short: 'TAKE', icon: 'rec', on: () => TAKE.on, tip: () => TAKE.on ? 'Stop: the scenes gone to, in order, become the song\'s sections' : 'Record a take: the scenes you go to on the map, in order, become the song\'s form',
@@ -502,9 +502,9 @@ C.defs('arrange', [
     gen: c => { const k=c.s.sections.findIndex(x=>x.bars>1); return k<0?null:{k,at:1}; },
     run: (c,a) => window.S88SectionCut.split(c.s,a.k,a.at).ops },
   { id: 'section.bars', place: 'sections.$k.bars', placeArg: 'bars', args: { bars: 'int', k: 'int', whole: 'bool?' }, label: 'STRETCH A SECTION', icon: 'right', when: (c, a) => hasSec(c, a) && a.bars >= (a.whole ? runLen(c, a) : 1), whyNot: (c, a) => !hasSec(c, a) ? `The song has parts 0 to ${c.s.sections.length - 1}` : a.whole ? `It is ${runLen(c, a)} parts, so ${runLen(c, a)} bars at least` : 'One bar at least', tip: 'Set how many bars a section plays, or (whole) all the parts of its name together: BUILD 1/1 and BUILD 1/2. The lines over it are drawn out with it', gen: (c, r) => { const x = secArgs(c, r); return x ? Object.assign(x, { bars: 1 + rnd(r, 16) }) : null; }, run: (c, a) => (a.whole ? E.runBars : E.sectionBars)(c.s, a.k, clamp(Math.round(a.bars), 1, 256)) },
-  { id: 'section.launch', args: { k: 'int' }, label: 'PLAY FROM HERE', icon: 'play', requires: ['arrange.section'],
-    tip: () => X.looping(A.chart()) ? 'Loop this scene from the next bar' : A.playing() ? 'Play the song from here at the next bar' : 'Play the song from here',
-    gen: secArgs, run: (c, a) => { A.transport({ type: 'SECTION', k: a.k, i: E.sceneIndex(c.s, c.s.sections[a.k].scene) }); } },
+  { id: 'section.launch', args: { k: 'int', only: 'bool?' }, label: 'PLAY FROM HERE', icon: 'play', requires: ['arrange.section'],
+    tip: (_c, a) => a.only ? 'Hear this section, and stay where you are writing' : X.looping(A.chart()) ? 'Loop this scene from the next bar' : A.playing() ? 'Play the song from here at the next bar' : 'Play the song from here',
+    gen: secArgs, run: (c, a) => { A.transport({ type: 'SECTION', k: a.k, i: E.sceneIndex(c.s, c.s.sections[a.k].scene), audition: !!a.only }); } },
   { id: 'arrange.locate', whyNot: c => 'The song has bars 1 to ' + Math.max(1, E.songBars(c.s)), args: { bar: 'int' }, label: 'PLAY FROM A BAR', icon: 'play', when: (c, a) => Number.isInteger(a.bar) && a.bar >= 0 && a.bar < Math.max(1, E.songBars(c.s)),
     tip: (c, a) => 'Play the song from bar ' + ((a.bar | 0) + 1), gen: (c, r) => ({ bar: rnd(r, Math.max(1, E.songBars(c.s))) }), run: (c, a) => { A.transport({ type: 'LOCATE', bar: a.bar }); } },
   { id: 'cell.set', args: { alone: 'bool?', k: 'int', p: 'int', t: 'int' }, label: 'A TRACK IN A SECTION', icon: 'pPattern', when: (c, a) => hasSec(c, a) && !!c.s.tracks[a.t] && (a.p === -1 || !!c.s.tracks[a.t].patterns[a.p]) && (!a.alone || E.sceneRoom(c.s)), whyNot: (c, a) => a.alone && !E.sceneRoom(c.s) ? E.SCENES_FULL : '',

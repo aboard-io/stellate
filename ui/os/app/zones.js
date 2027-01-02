@@ -42,6 +42,8 @@ A.zoneLearn = key => {
   return true;
 };
 
+/** a keyboard that plays a page that practises (midi.practise). The page puts in what hears it, and what is done when the list changes */
+A.practice = { input: '', inputs: [], heard: () => {}, lost: () => {}, changed: () => {} };
 C.defs('zones', [
   { id: 'zone.add', args: {}, label: 'ADD ZONE', short: 'ADD', icon: 'plus', when: c => A.zones(c.s).length < MAX, whyNot: 'Eight zones is the most',
     tip: c => (A.zones(c.s).length ? 'Give ' + c.tr.name + ' keys of its own: a split' : 'Play ' + c.tr.name + ' from every key'), gen: () => ({}),
@@ -97,6 +99,24 @@ C.defs('zones', [
         A.midiApply();
         return [];
       });
+    } },
+  // a page that practises hears one keyboard itself, and the song does not
+  { id: 'midi.practise', outside: 'it asks the browser for the MIDI keyboards', args: { on: 'bool?', input: 'str?' }, label: 'PRACTISE ON A KEYBOARD', icon: 'ex:midi', words: ['sight reading', 'piano', 'connect'], on: () => !!A.practice.input,
+    tip: 'A MIDI keyboard plays the page that practises, and not the song. Without a name, the first that looks like a piano', noGen: 'It needs a MIDI keyboard',
+    when: () => !M.plugin, whyNot: 'The host sends the MIDI', examples: [{ say: 'the first keyboard there is', args: {} }, { say: 'give it back to the song', args: { on: false } }],
+    run: async (_c, a) => {
+      const X = A.practice, hear = (/** @type {S88Device | undefined} */ d) => { X.input = d?.id || ''; Host.midiHear(d ? d.id : null, (...e) => X.heard(...e)); };
+      if (a.on === false) { hear(undefined); return true; }
+      const named = (/** @type {S88Device[]} */ l) => l.find(d => d.id === a.input) || l.find(d => d.name.toLowerCase() === String(a.input).toLowerCase());
+      // (many stage keyboards have a second port, for their transport)
+      const choose = (/** @type {S88Device[]} */ l) => a.input != null ? named(l) : l.find(d => /\bMIDI\b/i.test(d.name) && !/\bDAW\b/i.test(d.name)) || l.find(d => !/\bDAW\b/i.test(d.name));
+      const list = await Host.midiInputs(l => { X.inputs = l; if (!l.some(d => d.id === X.input)) { X.lost(); hear(choose(l)); } X.changed(); });
+      if (!list) { Host.say('The browser did not allow MIDI, or has none. Allow it beside the address, then try again.'); return false; }
+      X.inputs = list;
+      const found = choose(list);
+      hear(found);
+      if (!found) Host.say(a.input != null && list.length ? 'There is no MIDI keyboard called ' + a.input + '. There are: ' + list.map(d => d.name).join(', ') : 'No MIDI keyboard was found. Plug one in');
+      return !!found;
     } },
   // one keyboard plays what is chosen. Many instruments on one cable (a sequencer) want a track to each channel
   { id: 'midi.byChannel', args: {}, label: 'KEYS BY CHANNEL', noIcon: 'a toggle: its word', when: () => !M.plugin, whyNot: 'The host sends the MIDI', on: () => A.keysByChannel(),

@@ -10,6 +10,8 @@ const st = (/** @type {number | undefined} */ t = undefined) => Store.state('bui
 const words = (/** @type {string} */ id) => ({ label: () => msg('builder-do-' + id), tip: () => msg('builder-do-' + id + '-tip') });
 const pick = (/** @type {Rnd} */ r, /** @type {any[]} */ l) => l[n(r, l.length)], of = (/** @type {string} */ kind) => st().parts.filter((/** @type {any} */ p) => p.kind === kind);
 const some = (/** @type {Rnd} */ r, /** @type {string} */ kind, /** @type {(w: any) => any} */ f) => { const w = pick(r, of(kind)); return w ? f(w) : null; };
+/** why no finger can be put on a wheel, or '' @param {CommandCtx} c @param {CommandArgs} a */
+const touchNo = (c, a) => a.wheel < 0 ? '' : a.t == null ? (P.run ? '' : msg('builder-why-still')) : !c.s.tracks[a.t] ? 'There is no such track' : a.unit || W.S88Hosts.partOf(a.t, 0) >= 0 ? '' : 'This track does not play a machine of the Machine Builder';
 const place = { by: 'int?', at: 'num?', on: 'int?', x: 'num?', y: 'num?', to: 'num?', far: 'num?' };
 const spot = (/** @type {Rnd} */ r, /** @type {any} */ p) => {
   const f = W.S88MachinePlate.fit(st(), p, 20 + 200 * r(), 20 + 90 * r()), q = f && f.part;
@@ -208,6 +210,15 @@ A.labCommands('builder', { track: true, what: msg('builder-the') }, [
     } },
   { id: 'builder.play', args: {}, ...words('play'), noIcon: 'a word', when: () => P.able(), whyNot: () => msg('builder-why-browser'), on: () => !!P.run, writes: [], gen: () => ({}), run: () => P.start() },
   { id: 'builder.stop', args: {}, ...words('stop'), noIcon: 'a word', when: () => !!(P.run || P.busy), whyNot: () => msg('builder-why-still'), writes: [], gen: () => ({}), run: () => { P.stop(); return null; } },
+  { id: 'builder.touch', args: { wheel: 'int', turn: 'num?', far: 'num?', t: 'int?', unit: 'str?' }, label: 'A FINGER ON A WHEEL', noIcon: 'a drag on the drawing', words: ['turn', 'scratch', 'hold', 'push'], writes: [],
+    tip: 'Hold a wheel of the machine and draw it round by hand: how far it has been drawn, in radians. Wheel -1 lets it go. The song stays as it is',
+    when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !touchNo(c, a), whyNot: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => touchNo(c, a), gen: () => ({ wheel: 0, turn: 0.5, far: 8 }),
+    examples: [{ say: 'hold the first wheel and draw it half a radian on', args: { wheel: 0, turn: 0.5, far: 20 } }, { say: 'let it go', args: { wheel: -1 } }],
+    run: (/** @type {CommandCtx} */ _c, /** @type {CommandArgs} */ a) => {
+      const wheel = a.wheel, turn = a.turn ?? 0, far = a.far ?? 8;
+      if (a.t == null) P.touch(wheel, turn, far); else if (a.unit) M.call('fourthTouch', a.t, W.S88RackNet.slotName(a.unit), wheel, turn, far); else M.call('fourthTouch', W.S88Hosts.partOf(a.t, 0), 0, wheel, turn, far);
+      return W.S88C.SAME; // (the song stays as it is)
+    } },
   { id: 'builder.keep', args: {}, ...words('keep'), icon: 'down', writes: ['tracks', 'scenes'], when: () => !F.keep(st(), M.song, O, E).error, whyNot: () => msg('builder-why-tracks'), gen: () => ({}), run: () => F.keep(st(), M.song, O, E).ops },
   { id: 'builder.print', outside: 'it takes what was heard out of the sound engine', args: { t: 'int?' }, ...words('print'), icon: 'down', writes: ['tracks', 'scenes'], gen: () => ({}), when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !printNo(c, a), whyNot: printNo,
     run: (/** @type {any} */ _c, /** @type {any} */ a) => {

@@ -7,6 +7,10 @@
 //                                          control drawn from the song's shape (a value at a place); an act of its own wants a command
 //   node tools/graph_check.mjs --acts      what a page does to the machine itself (sound, transport, files) and not by a command. How many each file
 //                                          may have is in tools/graph_acts.json, which may only get shorter (--acts --write)
+//   node tools/graph_check.mjs --calls     every function of the app (A.) and of the engine (M.) that a page calls and that tools/graph_reads.json does
+//                                          not name. What is named there only answers: it changes nothing and sounds nothing. Whatever acts is a command
+//   node tools/graph_check.mjs --doors     what a page opens by itself: the browser's sound, its store, a microphone or a clipboard, a file. Each file
+//                                          that may, how often and why: tools/graph_doors.json
 //   node tools/graph_check.mjs --json      [{ file, line, kind, text }]
 // The commands themselves (ui/os/app, ui/os/core, ui/os/video) are the registry's side and are not read; nor is ui/os/doc, the song's store.
 // tests/graph.test.mjs fails on what this finds outside the exceptions (tools/graph_exceptions.json).
@@ -60,6 +64,17 @@ export const ACTS = [
   ['app', /\b(?:M|S88)\.(?:host|io|files)\??\.\w+\s*\(/g],
   ['kept', /\b(?:L|S88L)\.(?:save\w*|api|exportFile|del\w*)\s*\(/g],
 ];
+/** a function of the app's or the engine's, by its name @type {[string, RegExp][]} */
+export const CALLS = [['app', /(?<![\w.$])(?:A|S88App|window\.S88App|root\.S88App|W\.S88App)\s*\??\.\s*[a-zA-Z]\w*(?:\??\.\w+)?\s*(?:\?\.)?\(/g], ['engine', /(?<![\w.$])(?:M|window\.S88|root\.S88|W\.S88)\s*\??\.\s*[a-zA-Z]\w*(?:\??\.\w+)?\s*(?:\?\.)?\(/g]];
+/** what a page opens by itself @type {[string, RegExp][]} */
+export const DOORS = [
+  ['sound', /\bnew\s+(?:\w+\.)?(?:webkit)?(?:Offline)?AudioContext\b|\.create(?:Oscillator|BufferSource|ScriptProcessor|MediaStreamSource)\s*\(|\bnew\s+Audio\s*\(/g],
+  ['store', /\blocalStorage\s*\.\s*(?:setItem|removeItem|clear)\s*\(|\bindexedDB\s*\.\s*\w+|\blocalStorage\s*\[[^\]]+\]\s*=(?!=)/g],
+  ['device', /\brequestMIDIAccess\s*\(|\bgetUserMedia\s*\(|\bclipboard\.\w+\s*\(|\bgetDisplayMedia\s*\(|\bnew\s+(?:\w+\.)?MediaRecorder\b/g],
+  ['file', /\.download\s*=(?!=)|\bshow(?:Open|Save)FilePicker\s*\(/g],
+];
+/** the name that a call has @param {string} text */
+export const called = text => text.replace(/\?/g, '').replace(/^(?:(?:window|root|W)\.)?(?:A|S88App|M|S88)\./, '').replace(/\s*\.?\(.*$/s, '');
 /** what the engine is only asked, not told to do */
 const ASKED = /^\w+\.call\s*\(\s*(?:'(?:audio(?:Pcm|Reserve|Next)|table\w+|lyricSplit)'|\.\.\.)/;
 /** the pages' files @returns {string[]} */
@@ -92,7 +107,9 @@ export function read(file, src, kinds = WRITES) {
 export const writes = (/** @type {[string, RegExp][]} */ kinds = WRITES) => files().flatMap(p => read(relative(ROOT, p), readFileSync(p, 'utf8'), kinds));
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const flag = process.argv[2], loose = process.argv.includes('--loose'), acts = process.argv.includes('--acts'), all = writes(acts ? ACTS : loose ? LOOSE : WRITES);
+  const flag = process.argv[2], loose = process.argv.includes('--loose'), acts = process.argv.includes('--acts'), doors = process.argv.includes('--doors');
+  const reads = JSON.parse(readFileSync(join(ROOT, 'tools/graph_reads.json'), 'utf8')), calls = process.argv.includes('--calls');
+  const all = calls ? writes(CALLS).filter(w => !reads[w.kind].includes(called(w.text))) : writes(doors ? DOORS : acts ? ACTS : loose ? LOOSE : WRITES);
   if (acts && process.argv.includes('--write')) {
     /** @type {Record<string, number>} */ const by = {}; for (const w of all) by[w.file] = (by[w.file] || 0) + 1;
     writeFileSync(join(ROOT, 'tools/graph_acts.json'), JSON.stringify(by, null, 2) + '\n');

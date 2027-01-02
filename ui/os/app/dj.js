@@ -64,8 +64,15 @@ const stopSound = (/** @type {Deck} */ d) => { if (d.src) { try { d.src.stop(); 
 const rateSound = (/** @type {Deck} */ d) => { const c = ctx(); if (d.src && c) d.src.playbackRate.setValueAtTime(speed(d), c.currentTime); };
 
 // ---- the decks' acts
+/** the song starts: the decks give way to it */
+let song = false;
+const giveWay = () => {
+  const on = A.playing(), began = on && !song; song = on;
+  if (began) { stop(0); stop(1); }
+  if (!D.decks.some(d => d.playing)) M.statusTo.delete(giveWay);
+};
 /** @param {number} k */
-const play = k => { const d = D.decks[k]; if (d.state !== 'READY' || d.playing) return; d.t0 = now(); d.playing = true; startSound(d, k); };
+const play = k => { const d = D.decks[k]; if (d.state !== 'READY' || d.playing) return; if (!M.statusTo.has(giveWay)) { song = A.playing(); M.statusTo.add(giveWay); } d.t0 = now(); d.playing = true; startSound(d, k); };
 /** @param {number} k */
 const stop = k => { const d = D.decks[k]; if (!d.playing) return; anchor(d); d.playing = false; stopSound(d); };
 /** to a place in the song, playing or not @param {number} k @param {number} secs */
@@ -205,7 +212,7 @@ A.dj = {
       Object.assign(d, { pos0, pitch, cue });
     }
   },
-  load, stopAll: () => { stop(0); stop(1); },
+  load,
   ready: () => D.decks.every(d => d.state === 'READY'),
   /** a clock of the test's own (null: the audio's) @param {(() => number) | null} f */
   useClock: f => { D.decks.forEach(anchor); D.clock = f; D.decks.forEach(d => { d.t0 = now(); }); },

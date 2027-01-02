@@ -395,7 +395,7 @@ C.defs('studios', [
     tip: 'Toggle playback and broadcast Play or Stop to every peer in the room',
     when: () => J.connected, whyNot: () => 'Join a jam room first', gen: () => ({}),
     run: () => { syncPlay(); } },
-  { id: 'jam.name', args: { value: 'str?' }, label: 'SET NAME', icon: 'pencil',
+  { id: 'jam.name', outside: 'it can ask for the name', args: { value: 'str?' }, label: 'SET NAME', icon: 'pencil',
     tip: 'Set your musician nickname shown to other players in the jam', gen: () => ({ value: 'ALEX' }),
     run: (c, a) => {
       if (a.value != null && String(a.value).trim()) {

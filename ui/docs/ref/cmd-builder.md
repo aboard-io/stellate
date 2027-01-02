@@ -30,6 +30,7 @@ Table: Commands on this page
 | [`builder.stop`](#builder-stop) | Stop the wheels and let the last notes ring out. |
 | [`builder.take`](#builder-take) | The parts it drives stay on the plate but stop turning. |
 | [`builder.toRoom`](#builder-toroom) | Place or update this machine in the Room so it stands and plays with the song. |
+| [`builder.touch`](#builder-touch) | Puts a finger on a wheel of the machine and draws it round. |
 | [`builder.transform`](#builder-transform) | Run a grid on the notes of this machine. |
 | [`builder.use`](#builder-use) | Open a built-in mechanism, a Room clockwork machine, or a saved machine. |
 
@@ -539,7 +540,7 @@ builder.take part=2
 song.labs.builder.parts length: was 6, now 5
 ```
 
-See also: [`builder.step`](cmd-builder.md#builder-step), [`builder.stop`](cmd-builder.md#builder-stop), [`builder.toRoom`](cmd-builder.md#builder-toroom), [`builder.transform`](cmd-builder.md#builder-transform).
+See also: [`builder.step`](cmd-builder.md#builder-step), [`builder.stop`](cmd-builder.md#builder-stop), [`builder.toRoom`](cmd-builder.md#builder-toroom), [`builder.touch`](cmd-builder.md#builder-touch).
 
 ## builder.toRoom
 
@@ -570,7 +571,31 @@ song.scenes[0].pats length: was 8, now 10
 song.labs.builder.roomSlot: added 0
 ```
 
-See also: [`builder.stop`](cmd-builder.md#builder-stop), [`builder.take`](cmd-builder.md#builder-take), [`builder.transform`](cmd-builder.md#builder-transform), [`builder.use`](cmd-builder.md#builder-use).
+See also: [`builder.stop`](cmd-builder.md#builder-stop), [`builder.take`](cmd-builder.md#builder-take), [`builder.touch`](cmd-builder.md#builder-touch), [`builder.transform`](cmd-builder.md#builder-transform).
+
+## builder.touch
+
+```text
+builder.touch wheel=WHOLE [turn=NUMBER] [far=NUMBER] [track=WHOLE] [unit=TEXT]
+```
+
+Puts a finger on a wheel of the machine and draws it round. The sound follows the finger.
+
+Table: Arguments of builder.touch
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `wheel` | whole number | Yes |  |  | The wheel, counted from 0. The value -1 lets it go. |
+| `turn` | number | No |  |  | How far the wheel has been drawn since the finger went down, in radians. Forward is more than 0. |
+| `far` | number | No |  |  | How far from the middle the finger is, in millimetres. |
+| `track` | whole number | No |  |  | The track that plays the machine. Without it, the Machine Builder's own sound. |
+| `unit` | string | No |  |  | The machine in the track's rack, by its name. |
+
+Changes: the sound, not the song.
+
+This command has no example here. The machine is heard in a browser, and nothing plays here.
+
+See also: [`builder.take`](cmd-builder.md#builder-take), [`builder.toRoom`](cmd-builder.md#builder-toroom), [`builder.transform`](cmd-builder.md#builder-transform), [`builder.use`](cmd-builder.md#builder-use).
 
 ## builder.transform
 
@@ -597,7 +622,7 @@ builder.transform preset="canon"
 song.labs.builder.transform: added a map
 ```
 
-See also: [`builder.take`](cmd-builder.md#builder-take), [`builder.toRoom`](cmd-builder.md#builder-toroom), [`builder.use`](cmd-builder.md#builder-use).
+See also: [`builder.toRoom`](cmd-builder.md#builder-toroom), [`builder.touch`](cmd-builder.md#builder-touch), [`builder.use`](cmd-builder.md#builder-use).
 
 ## builder.use
 
@@ -622,7 +647,7 @@ builder.use value="beat"
 song.labs: added a map
 ```
 
-See also: [`builder.toRoom`](cmd-builder.md#builder-toroom), [`builder.transform`](cmd-builder.md#builder-transform).
+See also: [`builder.touch`](cmd-builder.md#builder-touch), [`builder.transform`](cmd-builder.md#builder-transform).
 
 ## Related topics
 

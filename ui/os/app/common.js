@@ -247,6 +247,12 @@ A.sayOnEdit = (ops, message) => {
 };
 Doc.listeners.push((_why, ops) => {
   for (const op of ops) {
+    // (a track that is moved, or moved back, is in front as it was, and so are the notes chosen on it)
+    if (op.op === 'move' && op.path.length === 1 && op.path[0] === 'tracks') {
+      const { at: from, to } = /** @type {{ at: number, to: number }} */ (/** @type {unknown} */ (op)), goes = (/** @type {number} */ t) => (t === from ? to : from < t && t <= to ? t - 1 : to <= t && t < from ? t + 1 : t);
+      U.track = goes(U.track); if (U.roll.selKey) U.roll.selKey = U.roll.selKey.replace(/^\d+/, n => String(goes(+n)));
+      if (U.roll.pat) U.roll.pat.t = goes(U.roll.pat.t);
+    }
     const message = messages.get(op);
     if (message) { messages.delete(op); Host.say(message); }
   }

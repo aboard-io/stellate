@@ -2938,14 +2938,14 @@
       "bar"
     ],
     "arrange.take": [
-      "bars"
+      "played"
     ],
     "aud.kind": [
       "value"
     ],
     "aud.loop": [
       "on",
-      "kind"
+      "plays"
     ],
     "aud.stop": [],
     "audio.angle": [
@@ -2967,7 +2967,10 @@
     ],
     "audio.import": [],
     "audio.input": [
-      "on"
+      "on",
+      "track",
+      "device",
+      "monitor"
     ],
     "audio.join": [
       "clip",
@@ -2987,7 +2990,8 @@
     "audio.record": [
       "from",
       "to",
-      "count"
+      "count",
+      "loop"
     ],
     "audio.recOut": [
       "value"
@@ -3196,7 +3200,7 @@
       "what",
       "by",
       "at",
-      "on",
+      "onto",
       "x",
       "y",
       "to",
@@ -3238,7 +3242,7 @@
       "part",
       "by",
       "at",
-      "on",
+      "onto",
       "x",
       "y",
       "to",
@@ -3293,6 +3297,13 @@
       "x",
       "y",
       "turn"
+    ],
+    "builder.touch": [
+      "wheel",
+      "turn",
+      "far",
+      "track",
+      "unit"
     ],
     "builder.transform": [
       "program",
@@ -3726,7 +3737,9 @@
     ],
     "chord.hear": [
       "chord",
-      "progression"
+      "progression",
+      "chords",
+      "from"
     ],
     "chord.inv": [
       "chord",
@@ -4447,7 +4460,7 @@
     ],
     "design.genre.feel": [
       "swing",
-      "on"
+      "grid"
     ],
     "design.genre.field": [
       "path",
@@ -5438,7 +5451,7 @@
     "faults.list": [],
     "feedback.add": [
       "text",
-      "on"
+      "about"
     ],
     "feedback.choose": [],
     "feedback.close": [
@@ -5867,6 +5880,10 @@
       "y",
       "name"
     ],
+    "hand.feel": [
+      "values",
+      "track"
+    ],
     "hand.lane": [
       "target",
       "what",
@@ -5995,6 +6012,14 @@
       "track",
       "slot",
       "path"
+    ],
+    "insert.listen": [
+      "slot",
+      "track",
+      "pad",
+      "bus",
+      "on",
+      "band"
     ],
     "insert.makeRoom": [
       "track",
@@ -6206,6 +6231,11 @@
       "index",
       "name"
     ],
+    "io.device": [
+      "output",
+      "rate",
+      "buffer"
+    ],
     "io.hwInsert.ping": [
       "sendBus",
       "returnBus"
@@ -6273,7 +6303,10 @@
       "track",
       "length",
       "velocity",
-      "on"
+      "on",
+      "how",
+      "unit",
+      "region"
     ],
     "keys.modwheel": [
       "value"
@@ -6656,6 +6689,9 @@
       "scene"
     ],
     "live.end": [],
+    "live.record": [
+      "on"
+    ],
     "live.scene": [
       "scene"
     ],
@@ -6860,8 +6896,15 @@
       "port",
       "value"
     ],
+    "midi.practise": [
+      "on",
+      "input"
+    ],
     "midi.source": [
       "value"
+    ],
+    "midi.tapPad": [
+      "on"
     ],
     "midi.web": [],
     "mix.ab": [
@@ -7436,7 +7479,8 @@
       "name"
     ],
     "op.morph": [
-      "operator"
+      "operator",
+      "envelope"
     ],
     "op.morphAxis": [
       "operator",
@@ -7623,7 +7667,6 @@
     ],
     "page.midi": [],
     "page.original": [],
-    "page.pad": [],
     "page.piece": [],
     "page.row": [
       "id"
@@ -8213,6 +8256,10 @@
       "latencySamples",
       "frozenHash"
     ],
+    "plugin.trust": [
+      "allow",
+      "refs"
+    ],
     "plugin.window": [
       "track",
       "slot",
@@ -8220,7 +8267,7 @@
       "open"
     ],
     "pointer.drag": [
-      "on",
+      "control",
       "at",
       "to",
       "via",
@@ -8230,12 +8277,12 @@
       "most"
     ],
     "pointer.over": [
-      "on",
+      "control",
       "at",
       "keys"
     ],
     "pointer.pinch": [
-      "on",
+      "control",
       "by",
       "at"
     ],
@@ -8243,17 +8290,17 @@
       "log"
     ],
     "pointer.press": [
-      "on",
+      "control",
       "at",
       "keys"
     ],
     "pointer.rest": [
-      "on",
+      "control",
       "at",
       "keys"
     ],
     "pointer.scroll": [
-      "on",
+      "control",
       "x",
       "y"
     ],
@@ -8261,7 +8308,7 @@
       "way"
     ],
     "pointer.twice": [
-      "on",
+      "control",
       "at",
       "keys"
     ],
@@ -8322,6 +8369,7 @@
     "prog.loop": [
       "progression"
     ],
+    "prog.loopStop": [],
     "prog.new": [],
     "prog.parallel": [
       "progression"
@@ -8423,7 +8471,7 @@
     ],
     "proof.rest": [
       "line",
-      "on",
+      "reason",
       "and"
     ],
     "proof.roll": [],
@@ -8672,6 +8720,11 @@
     ],
     "remix.mix": [
       "value"
+    ],
+    "remix.move": [
+      "move",
+      "on",
+      "track"
     ],
     "remix.seed": [
       "value"
@@ -9309,7 +9362,7 @@
     "room.use": [
       "track",
       "preset",
-      "notes"
+      "withNotes"
     ],
     "room.wear": [
       "slot",
@@ -9388,7 +9441,8 @@
     ],
     "scene.launch": [
       "scene",
-      "light"
+      "light",
+      "loop"
     ],
     "scene.newProg": [
       "scene",
@@ -9523,7 +9577,7 @@
       "bar",
       "right",
       "left",
-      "notes",
+      "text",
       "track"
     ],
     "scores.list": [
@@ -9614,7 +9668,8 @@
       "section"
     ],
     "section.launch": [
-      "section"
+      "section",
+      "only"
     ],
     "section.move": [
       "section",
@@ -9876,6 +9931,12 @@
       "index",
       "on"
     ],
+    "sheets.close": [
+      "desk"
+    ],
+    "sheets.open": [
+      "desk"
+    ],
     "signs.across": [
       "sign",
       "by"
@@ -10077,7 +10138,10 @@
     "sound.gm": [
       "value"
     ],
-    "sound.init": [],
+    "sound.init": [
+      "kind",
+      "k"
+    ],
     "sound.keep": [
       "value"
     ],
@@ -11078,7 +11142,11 @@
     "transport.quant": [
       "value"
     ],
-    "transport.rec": [],
+    "transport.rec": [
+      "section",
+      "track",
+      "count"
+    ],
     "transport.stop": [],
     "transport.toggle": [],
     "tune.chord": [
@@ -11299,8 +11367,8 @@
     ],
     "visualLab.mark": [
       "step",
-      "x",
-      "y",
+      "across",
+      "down",
       "tool",
       "wide",
       "at"
@@ -11731,7 +11799,10 @@
       "syllables",
       "text"
     ],
-    "words.open": [],
+    "words.open": [
+      "section",
+      "track"
+    ],
     "words.pron": [
       "word",
       "value"

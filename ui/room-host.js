@@ -47,12 +47,7 @@ async function open(id, el, up) {
       if (k != null) g.U.k = k;
       g.U.seek = card === 'words' ? '' : card;
       g.TR.openAt(card.startsWith('fx') ? 'effects' : 'sound', t);
-      if (card === 'words') {
-        const p = up.S88Edits.sceneOf(song(),k)?.pats[t];
-        if (p >= 0 && p !== song().tracks[t].cur)
-          up.S88App.editBy([O.set(['tracks',t,'cur'],p)],'',null,{history:false});
-        up.S88C.exec('words.open',{});
-      }
+      if (card === 'words') up.S88C.exec('words.open', { k, t });
     },
     openPattern: (k, t) => { page.leave(); up.S88C.exec('cell.editNotes', { k, t }); g.paint(); },
     selectedTrack: now, toast: g.say, ready: async () => {}, getSong: song, melodicTrack: melodic, playNote: note, playDrum: (pad, v) => note(drums(), pad, 180, v), changed: t => { if (t >= 0) g.U.t = t; g.paint(); }, setApp: a => (a === 'gallery' ? page.leave() : page.enter('lab:' + a)), openRoom: (r, path) => page.enter((/racks\//.test(path || '') ? 'rack:' : 'studio:') + r), openFux: () => page.enter('course:counterpoint'), enter: id => page.enter(id),

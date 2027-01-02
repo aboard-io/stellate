@@ -456,6 +456,8 @@ interface S88EditsApi {
   addPattern(s: Song, t: number, name: string, len: number): Op[];
   duplicatePattern(s: Song, t: number, p: number): Op[];
   deletePattern(s: Song, t: number, p: number): Op[];
+  knobsThere(tr: Track): Record<string, string> | undefined;
+  laneIn(l: Lane, len: number): Lane;
   resizePattern(tr: Track, t: number, p: number, len: number): Op[];
   setPatternLength(s: Song, t: number, p: number, len: number): Op[];
   musics(pat: Pattern): { at: Path; q: Pattern | ClipMusic }[];

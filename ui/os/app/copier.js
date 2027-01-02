@@ -185,7 +185,7 @@ const sheetError = (c, a) => find(a.sheet) ? '' : msg(a.sheet === undefined ? 'c
 const needs = () => find() ? null : ['copier.glass', {}];
 const say = key => ({ icon, label: () => msg('copier-' + key), tip: () => msg('copier-' + key + '-help') });
 C.defs('copier', [
-  { id: 'copier.glass', args: { t: 'int?', bar: 'int?', bars: 'int?' }, ...say('glass'),
+  { id: 'copier.glass', outside: 'it waits for a picture', args: { t: 'int?', bar: 'int?', bars: 'int?' }, ...say('glass'),
     when: (c, a) => !glassError(c, a), whyNot: glassError, gen: () => null, run: glass },
   { id: 'copier.lay', args: { sheet: 'int' }, ...say('lay'), needs,
     when: (c, a) => !sheetError(c, a), whyNot: sheetError, gen: () => null,

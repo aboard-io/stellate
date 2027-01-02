@@ -309,7 +309,7 @@ function action(preset) {
 A.captureAudio=action((_c,a)=>({t:a.t,what:'track',from:(a.bar??0)*16,to:'newTrack'}));
 const track={t:'int?'};
 C.defs('audio',[
-  {id:'bounce.run',label:'Bounce',icon:'bake',tip:'Print a clip, selection, track, bus or song. From and end count sixteenths.',
+  {id:'bounce.run',outside: 'it waits for the sound engine', label:'Bounce',icon:'bake',tip:'Print a clip, selection, track, bus or song. From and end count sixteenths.',
     args:{...track,k:'int?',bus:'int?',what:'str?',tap:'str?',sends:'bool?',tail:'str?',maxTail:'num?',seconds:'num?',bars:'num?',
       to:'str?',from:'num?',end:'num?',mute:'bool?',name:'str?',format:'str?',rate:'int?',stems:'bool?'},...action((_c,a)=>a)},
   {id:'bounce.unbounce',label:'Unbounce',icon:'undo',tip:'Restore the source of this print.',args:track,writes:E.removeTrackWrites,
@@ -319,15 +319,15 @@ C.defs('audio',[
     ...action((_c,a)=>({...a,what:'selection',tap:'raw',tail:'none',audioOnly:true}))},
   {id:'comp.flatten',label:'Flatten comp',icon:'bake',args:{...track,id:'str'},tip:'Render the chosen takes as one clip.',
     ...action((_c,a)=>({...a,comp:a.id,what:'selection',tap:'raw',tail:'none'}))},
-  {id:'sample.resample',label:'Resample',icon:'rec',args:{from:'num?',end:'num?'},tip:'Keep the mix as a sample. Defaults to the first two bars.',
+  {id:'sample.resample',outside: 'it waits for the sound engine', label:'Resample',icon:'rec',args:{from:'num?',end:'num?'},tip:'Keep the mix as a sample. Defaults to the first two bars.',
     ...action((c,a)=>({what:'song',to:'sampler',tail:'none',from:a.from,end:a.end??Math.min(E.songBars(c.s),2)*16}))}
 ]);
 C.defs('track',[
-  {id:'track.freeze',label:'Freeze track',icon:'mAUDIO',args:track,tip:'Render the instrument and effects. Keep level, pan and sends live.',
+  {id:'track.freeze',outside: 'it waits for the sound engine', label:'Freeze track',icon:'mAUDIO',args:track,tip:'Render the instrument and effects. Keep level, pan and sends live.',
     ...action((_c,a)=>({...a,what:'track',to:'freeze'}))},
   {id:'track.unfreeze',label:'Unfreeze track',icon:'mAUDIO',args:track,tip:'Play the original instrument and effects again.',writes:['tracks'],
     when:(c,a)=>!!c.s.tracks[a.t??c.t]?.freeze,whyNot:'Freeze this track first.',run:(c,a)=>[O.set(['tracks',a.t??c.t,'freeze'],undefined)],gen:()=>({})},
-  {id:'track.bounceInPlace',label:'Bounce in place',icon:'mAUDIO',args:{...track,from:'int?',to:'int?'},
+  {id:'track.bounceInPlace',outside: 'it waits for the sound engine', label:'Bounce in place',icon:'mAUDIO',args:{...track,from:'int?',to:'int?'},
     tip:'Print a track or range of bars beside it and mute the original.',
     ...action((c,a)=>({t:a.t,what:'track',from:16*((a.from??1)-1),end:16*(a.to??E.songBars(c.s))}))}
 ]);

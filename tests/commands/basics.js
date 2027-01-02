@@ -30,13 +30,13 @@ module.exports = (H,assert) => {
       assert.deepEqual(M.song.tracks[1].clips,[clip]);
       D.undo(); assert.equal(M.song.bpm,120);
       D.undo(); assert.equal(M.song.bpm,90);
-      C.exec('song.tapPad');
+      A.capture.learn(true);
       for (const ms of [0,100,400]) {
         H.wait(ms);
         assert(A.capture.midi(144,55,110,t));
         assert(A.capture.midi(128,55,0,t));
       }
-      C.exec('song.tapPad');
+      A.capture.learn(false);
       assert.equal(M.song.bpm,150);
       assert.equal(A.capture.recent(t),null);
     },
@@ -84,7 +84,7 @@ module.exports = (H,assert) => {
     },
     'basics: capture takes the last complete loop and leaves the other track alone'() {
       fresh();
-      A.captureLoop = () => ({ start:16,length:16,origin:0 });
+      const wasLoop = A.captureLoop; A.captureLoop = () => ({ start:16,length:16,origin:0 });
       try {
         for (const [at,n] of [[1,60],[19.25,62],[34,64]]) {
           play(at); M.liveNoteOn(t,n,78); play(at+1); M.liveNoteOff(t,n);
@@ -96,25 +96,25 @@ module.exports = (H,assert) => {
         assert.equal(notes[0].l,1);
         assert.equal(M.song.tracks[1].patterns.length,1);
         D.undo(); assert.equal(track().patterns.length,1);
-      } finally { delete A.captureLoop; }
+      } finally { A.captureLoop = wasLoop; }
     },
     'basics: a first note played early is the next time round, and a stopped song keeps the last round if it is whole'() {
       fresh();
-      A.captureLoop = () => ({ start:0,length:16,origin:0 });
+      const wasLoop = A.captureLoop; A.captureLoop = () => ({ start:0,length:16,origin:0 });
       try {
         for (const [at,n] of [[1,60],[5,62],[15.8,64],[20,65],[24,67]]) { play(at); M.liveNoteOn(t,n,78); play(at + .5); M.liveNoteOff(t,n); }
         H.statusPatch = { transport:{ playing:false,posSteps:25,bpm:90,mode:'SONG' } }; H.frames();
         assert.deepEqual(A.capture.recent(t).notes.map(n => n.key),[64,65,67]);
         assert(C.exec('track.capture',{ t,bar:0 }));
         assert.equal(track().patterns.at(-1).notes.find(n => n.n === 64).s,0,'it is on the first beat');
-      } finally { delete A.captureLoop; }
+      } finally { A.captureLoop = wasLoop; }
     },
     'basics: a recording is one step to take back, and one time round of it can be chosen'() {
       fresh(); D.clearHistory();
       const was = M.transport.quant, line = () => M.song.tracks[t].patterns[0].notes.map(n => [n.s,n.n]);
       A.U.track = t; A.U.roll.editCell = { k:0,t,p:0,existing:true }; A.U.page = 'notes';
       const before = line(), len = track().patterns[0].len, heard = n => { const s = O.clone(M.song); s.tracks[t].patterns[0].notes.push(M.note(n)); M.onEngineSong(s,'RECORDED'); };
-      A.captureLoop = () => ({ start:0,length:len,origin:0 }); M.transport.quant = 100;
+      const wasLoop = A.captureLoop; A.captureLoop = () => ({ start:0,length:len,origin:0 }); M.transport.quant = 100;
       try {
         H.statusPatch = { transport:{ playing:false,posSteps:0,bpm:90,mode:'SONG' } }; H.frames();
         M.liveNoteOn(t,59,78); H.wait(90); A.takes.began(); heard({ s:0,n:59,l:1,v:78 }); play(0); M.liveNoteOff(t,59);
@@ -129,7 +129,7 @@ module.exports = (H,assert) => {
         assert(C.exec('take.use',{})); assert.deepEqual(own().sort(),[59,60,62,64,65]);
         C.exec('note.remove',{ i:0 }); assert(!C.can('take.use',{ i:0 }),'an edit ends the choice');
         while (D.canUndo()) D.undo(); assert.deepEqual(line(),before);
-      } finally { delete A.captureLoop; M.transport.quant = was; }
+      } finally { A.captureLoop = wasLoop; M.transport.quant = was; }
     },
     'basics: quantise goes to the nearest place, and half way is from how it was played'() {
       fresh(); A.U.track = t; A.U.roll.editCell = { k:0,t,p:0,existing:true }; A.U.page = 'notes';

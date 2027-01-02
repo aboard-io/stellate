@@ -12,8 +12,8 @@ const at = () => { const a = H().at(M().song, T); return a && a.kind === 'studio
 function write(state, label, merge = 'drag') { const text = JSON.stringify(state), a = at(); if (!a || text === JSON.stringify(a.host.state)) return; wrote = text; up.S88C.exec('instrument.state', { t: T, state: root.parent.structuredClone(state) }, { label, merge: merge ? 'host ' + T + ' ' + merge : undefined }); clearTimeout(seal); seal = setTimeout(() => Doc().seal && Doc().seal(), 600); }
 const faces = {
   drone: el => root.S88DroneLab.mount(el, { hosted: { t: T, state: () => clone(at().host.state), status: () => { const st = M().status, i = H().partOf(T, 0); return st && i >= 0 ? { meters: st.meters, drone: st.drone && st.drone[i] } : null; } } }),
-  builder: el => root.S88MachineBuilderPage.mount(el, { hosted: { t: T, now: () => { const st = M().status, i = H().partOf(T, 0); return (st && i >= 0 && st.fourth && st.fourth[i]) || null; }, touch: (arbor, turn, far) => { const i = H().partOf(T, 0); if (i >= 0) M().call('fourthTouch', i, 0, arbor, turn, far); } } }),
-  s85: el => root.S88Stellate85.mount(el, { stopPlayback: () => M().call('stop'), hosted: { state: () => at().host.state.piece, changed: (p, label, merge) => write({ ...clone(at().host.state), piece: p }, label, merge || '') } }),
+  builder: el => root.S88MachineBuilderPage.mount(el, { hosted: { t: T, now: () => { const st = M().status, i = H().partOf(T, 0); return (st && i >= 0 && st.fourth && st.fourth[i]) || null; }, touch: (wheel, turn, far) => up.S88C.exec('builder.touch', { t: T, wheel, turn, far }) } }),
+  s85: el => root.S88Stellate85.mount(el, { stopPlayback: () => up.S88C.exec('transport.stop'), hosted: { state: () => at().host.state.piece, changed: (p, label, merge) => write({ ...clone(at().host.state), piece: p }, label, merge || '') } }),
   frame: el => framed(el),
 };
 /** a studio with a song of its own: its page, on a kernel; the song read from the state, and written back to it. One put together
@@ -32,7 +32,7 @@ async function framed(el) {
   if (gone) return;
   const P = n.S88App.sdk;
   ready(n);
-  Object.assign(host, { getSong: () => n.S88.song, playNote: (t, m, ms) => P.playNote(t, m, 100, ms), setTrackParam: (track, param, v) => P.paramSet({ track, param }, v), togglePlay: () => { const on = !n.S88App.playing(); if (on) n.S88.start(); n.S88C.exec(on ? 'transport.play' : 'transport.stop'); return on; } });
+  Object.assign(host, { getSong: () => n.S88.song, playNote: (t, m, ms) => n.S88C.exec('keys.hear', { t, notes: [m], ms }), setTrackParam: (track, param, v) => P.paramSet({ track, param }, v), togglePlay: () => { const on = !n.S88App.playing(); if (on) n.S88.start(); n.S88C.exec(on ? 'transport.play' : 'transport.stop'); return on; } });
   await R.mountRoom(el, { id, title: a.def.title }, host);
 }
 /** the song moved under it: an undo, a preset, a knob turned somewhere else */

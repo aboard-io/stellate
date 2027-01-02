@@ -182,7 +182,7 @@ function lineup(rec) {
 A.band = { compare, lineup, genres, shownOf, COLS, famCol, genreRec, isStudy, select, ROLES, AMOUNTS, amount, aboutOf, bandOf, lastStep, LENGTHS, bandMembers, bandLength, yearText: (/** @type {GenreRow} */ g) => yearText(g) };
 const known = (/** @type {string | null | undefined} */ n) => !!n && !!genres().find(g => g.name === n);
 C.defs('band', [
-  { id: 'band.hand', whyNot: () => !U.band.genre ? 'Choose a genre first' : genreRec(U.band.genre)?.hands ? 'The hands are 0, the right, and 1, the left' : U.band.genre + ' is not written for two hands', args: { staff: 'int' }, label: (c, a) => a.staff ? 'PLAY LEFT HAND' : 'PLAY RIGHT HAND', icon: 'play',
+  { id: 'band.hand', outside: 'it waits for a song to be made', whyNot: () => !U.band.genre ? 'Choose a genre first' : genreRec(U.band.genre)?.hands ? 'The hands are 0, the right, and 1, the left' : U.band.genre + ' is not written for two hands', args: { staff: 'int' }, label: (c, a) => a.staff ? 'PLAY LEFT HAND' : 'PLAY RIGHT HAND', icon: 'play',
     when: (c, a) => !!U.band.genre && !!genreRec(U.band.genre)?.hands && (a.staff === 0 || a.staff === 1),
     needs: () => ['band.pick', { name: 'MAZURKA' }], gen: () => ({ staff: 1 }),
     tip: 'Open this hand alone as a song to edit. The full score plays both hands',
@@ -195,7 +195,7 @@ C.defs('band', [
   { id: 'band.newSong', whyNot: (_c, a) => 'There is no genre called ' + a.genre, outside: 'it waits for a song to be made', args: { genre: 'str', whole: 'bool?' }, label: (_c, a) => 'NEW ' + (a.genre || '') + ' SONG', icon: 'play', when: (_c, a) => known(a.genre),
     tip: (c, a) => 'A new ' + (a.genre || '') + ' song at the seed, played from the top',
     gen: (c, r) => { const x = pickArgs(c, r); return x ? { genre: x.name } : null; }, run: (_c, a) => newSong(a.genre, { whole: a.whole }).then(() => null) },
-  { id: 'band.another', whyNot: () => U.band.genre ? 'No genre called ' + U.band.genre : 'Choose a genre first', args: {}, label: 'ANOTHER', icon: 'dice', when: () => known(U.band.genre), tip: () => 'The ' + (U.band.genre || '') + ' song of the next seed, ' + (U.band.seed % 9999 + 1),
+  { id: 'band.another', outside: 'it waits for a song to be made', whyNot: () => U.band.genre ? 'No genre called ' + U.band.genre : 'Choose a genre first', args: {}, label: 'ANOTHER', icon: 'dice', when: () => known(U.band.genre), tip: () => 'The ' + (U.band.genre || '') + ' song of the next seed, ' + (U.band.seed % 9999 + 1),
     gen: () => ({}), run: () => { U.band.seed = U.band.seed % 9999 + 1; return newSong(/** @type {string} */ (U.band.genre)).then(() => null); } },
   { id: 'band.mixIn', outside: 'it waits for a song to be made', args: { genre: 'str' }, label: (c, a) => 'MIX IN ' + (a.genre || ''), icon: 'star', when: (c, a) => known(a.genre) && !isStudy(a.genre),
     whyNot: () => 'Choose a band genre to mix into this song',

@@ -272,7 +272,7 @@ AA.auto = {
 };
 
 C.defs('arrange', [
-  { id: 'auto.show', args: { on: 'bool?' }, label: 'AUTOMATION', icon: 'pMod',
+  { id: 'auto.show', outside: 'it opens the page of tracks', args: { on: 'bool?' }, label: 'AUTOMATION', icon: 'pMod',
     on: () => A.lanesSeen ? A.lanesSeen.any() : !!state.showArrange,
     tip: 'Show or hide every automation lane under its track',
     gen: () => ({}),

@@ -50,7 +50,7 @@ function look85() {
   if (playing !== was) buttons(); const loud = !!now && now.peaks.some(v => v > 1e-4); if (playing || playing !== was || loud || S.rang || S.dirty) { S.dirty = false; S.rang = loud; paint(); lights(); }
 }
 const mine = list => !!(list && list.length && String(list[list.length - 1].label).startsWith('S85'));
-function undo(again) { const d = doc(); if (!d || !mine(again ? d.future : d.history)) return; again ? d.redo() : d.undo(); } // (heard())
+function undo(again) { const d = doc(); if (!d || !mine(again ? d.future : d.history)) return; root.S88C.exec(again ? 'edit.redo' : 'edit.undo'); } // (heard())
 function heard() { // the song's document moved: undone, another song opened
   if (!S.box || !S.p || S.rack) return;
   const had = !!S.seen; if (read()) { push(); draw(); } else if (had && !S.seen) { S.p = S.first ? copy(S.first) : D.blank(); settle(); push(); draw(); }
@@ -111,7 +111,7 @@ function hush() {
 }
 const engineKey = (t, n) => t === DRUMS ? 36 + n : n;
 /** key N of part T, down or up, on the track that is that part in a rack */
-const hand = (t, n, on) => { const M = root.S88, i = S.rack.tracks()[t]; if (i == null) return; if (on && M.start) M.start(); M.call(on ? 'noteOn' : 'noteOff', i, engineKey(t, n), on ? 100 : 64); };
+const hand = (t, n, on) => { const i = S.rack.tracks()[t]; if (i != null) root.S88C.exec('keys.hear', { t: i, notes: [engineKey(t, n)], on }); };
 async function sound(n, t = S.t, ms = 220) { if (S.rack) { if (S.run && S.run.playing && ms) return; hand(t, n, true); if (ms) setTimeout(() => S.rack && hand(t, n, false), ms); return; } const r = await engine(); if (!r || (r.playing && ms)) return; S.ring = performance.now() + 1500; r.engine.call('noteOn', t, engineKey(t, n), 100); if (ms) setTimeout(() => r.engine.call('noteOff', t, engineKey(t, n), 64), ms); }
 /** a sound just changed, heard once the engine has it */
 const hear = pad => setTimeout(() => { if (S.box) sound(S.t === DRUMS ? pad || 0 : S.oct[S.t] + (S.t ? 0 : 12), S.t, 500); }, 90);

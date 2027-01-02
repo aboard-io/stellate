@@ -42,7 +42,7 @@ function push() { wake(); if (lab.page) lab.page.push(st()); P.push(); }
 /** a command that is not of the drone's state (saved sounds, the song); there is none on a plug-in's page */
 const deed = (act, args) => { const C = root.S88C, r = C && C.exec('drone.' + act, args || {}); if (r && r.catch) r.catch(e => { lab.say = String(e && e.message || e); head(); }); return r; };
 function start() { return root.S88C ? deed('play') : P.start(); }
-function stop() { P.stop(); }
+function stop() { if (root.S88C) deed('stop'); else P.stop(); }
 function keep() {
   const n = root.S88.song.tracks.length; lab.full = false;
   if (deed('keep')) { lab.say = 'Kept on track ' + (n + 1); if (lab.host && lab.host.scheduleRender) lab.host.scheduleRender(); } else { lab.full = true; lab.say = root.S88C ? root.S88C.whyNot('drone.keep') : ''; }

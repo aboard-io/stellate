@@ -404,7 +404,7 @@ function keyReason(a) {
 // and the library and key bindings persist independently of song undo.
 const noGen = 'Requires an isolated recording and macro library (tested in commands/console.js)';
 C.defs('global', [
-  { id: 'macro.start', label: msg('macro-start'), tip: msg('macro-start-tip'),
+  { id: 'macro.start', outside: 'it starts the recorder of macros', label: msg('macro-start'), tip: msg('macro-start-tip'),
     icon: 'rec', args: { name: 'str?' }, noGen,
     when: () => !start && !running, whyNot: () => msg(running ? 'macro-running' : 'macro-busy'),
     run(_c, a) {

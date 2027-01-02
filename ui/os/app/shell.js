@@ -115,10 +115,40 @@ const CUBE_KEY = 's88.cubes';
 try { Object.assign(U.cubeView, JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem(CUBE_KEY)) || '{}') || {}); } catch (e) { /* private mode */ }
 /** the song's playhead at a bar, stopped or playing @param {number} [bar] */
 const goBar = bar => { if (M.start) M.start(); if (M.flush) M.flush(); if (M.transport) M.transport.mode = M.song.sections.length ? 'SONG' : 'PATTERN'; if (bar != null && M.locate) { bar = Math.max(0, bar); if (!A.playing()) U.arrange.stopBar = bar; M.locate({ bar }); } };
+// A key played by hand, on any track (keys.hear). How: as it is, and never written down; as it is, and written down while the song records
+// (take); or as a keyboard plays it, through what the track does to its keys, and written down while the song records (hand)
+const KEY_HOW = ['sound', 'take', 'hand'];
+/** @typedef {{ n: number, v: number, at: number, ms: number }} KeyHeard */
+/** the keys that are down, and how each was pressed: it is let go the same way @type {Map<string, boolean>} */
+const keysDown = new Map();
+/** @param {number | { n: number, v?: number, at?: number, ms?: number }} x @param {CommandArgs} a @returns {KeyHeard} */
+const keyOf = (x, a) => ({ v: a.vel || 100, at: 0, ms: a.ms || 260, .../** @type {{ n: number }} */ (typeof x === 'object' ? x : { n: x }) });
+/** F, with the keys it presses on track T those of a machine in its rack @param {number} t @param {string | undefined} unit @param {() => void} f */
+const aimed = (t, unit, f) => unit ? window.S88RackTracks.aim(t, unit, f) : f();
+/** @param {number} t @param {KeyHeard} x @param {CommandArgs} a */
+const pressKey = (t, x, a) => aimed(t, a.unit, () => {
+  const live = a.how === 'hand' || a.how === 'take' && !!M.transport?.rec;
+  keysDown.set([t, a.unit, x.n].join(), live);
+  if (a.region != null) M.call('noteOn', t, x.n, x.v, a.region); else if (live) M.liveNoteOn(t, x.n, x.v); else M.noteOn?.(t, x.n, x.v);
+});
+/** @param {number} t @param {KeyHeard} x @param {CommandArgs} a */
+const liftKey = (t, x, a) => aimed(t, a.unit, () => {
+  const k = [t, a.unit, x.n].join(), live = keysDown.get(k) ?? a.how === 'hand';
+  keysDown.delete(k);
+  if (live) M.liveNoteOff(t, x.n); else M.noteOff?.(t, x.n);
+});
 // notes heard for a moment: the last ones let go before the next chord, so that they do not pile up
 /** @type {(() => void) | null} */ let letGo = null;
-/** @param {number} t @param {number[]} notes @param {number} ms @param {number} vel */
-const hear = (t, notes, ms, vel) => { if (letGo && notes.length > 1) letGo(); if (!M.noteOn || !M.noteOff) return; if (M.start) M.start(); for (const n of notes) M.noteOn(t, n, vel); let on = true; const off = () => { if (!on) return; on = false; for (const n of notes) M.noteOff(t, n); if (letGo === off) letGo = null; }; if (notes.length > 1) letGo = off; setTimeout(off, ms); };
+/** @param {number} t @param {KeyHeard[]} notes @param {CommandArgs} a */
+const hear = (t, notes, a) => {
+  if (letGo && notes.length > 1) letGo();
+  /** @type {ReturnType<typeof setTimeout>[]} */ const timers = [], down = new Set();
+  const off = (/** @type {KeyHeard} */ x) => { if (down.delete(x)) liftKey(t, x, a); };
+  const on = (/** @type {KeyHeard} */ x) => { pressKey(t, x, a); down.add(x); timers.push(setTimeout(off, x.ms, x)); };
+  for (const x of notes) if (x.at > 0) timers.push(setTimeout(on, x.at, x)); else on(x);
+  const all = () => { timers.forEach(clearTimeout); [...down].forEach(off); if (letGo === all) letGo = null; };
+  if (notes.length > 1) letGo = all;
+};
 /** the track of a hand, or of the one that is not in front; -1: there are not two @param {CommandCtx} c @param {string} [hand] */
 const handAt = (c, hand) => { const h = window.S88Piece.hands(c.s, U.track); return h.left < 0 || h.right < 0 || hand && !/^(left|right)$/.test(hand) ? -1 : hand ? /** @type {any} */ (h)[hand] : h.left === U.track ? h.right : h.left; };
 /** @param {CommandCtx} c @param {CommandArgs} a */
@@ -143,6 +173,40 @@ const presetRoom = (c, a) => {
   return '';
 };
 
+/** why an input cannot be opened, or '' @param {CommandCtx} c @param {CommandArgs} a */
+const inputNo = (c, a) => a.t == null ? (a.device != null || a.monitor != null ? 'Say which track it is for (t)' : '') : !c.s.tracks[a.t] ? 'There is no such track' : !a.on || c.s.tracks[a.t].mode === 4 ? '' : 'Choose a track of recordings';
+/** the input of one track. A page that shows it puts in A.inputSeen first: nothing is listened to that nobody sees @param {CommandArgs} a */
+async function trackInput(a) {
+  const { t } = a;
+  if (!a.on) { M.mic.leave(); return true; }
+  M.start?.();
+  let id = a.device;
+  if (id != null) {
+    const all = (await Host.soundDevices())?.inputs || [], found = all.find(d => d.id === id) || all.find(d => d.name && d.name.toLowerCase() === String(id).toLowerCase());
+    if (!found) { Host.say('There is no input called ' + id + (all.some(d => d.name) ? '. There are: ' + all.map(d => d.name).filter(Boolean).join(', ') : '')); return false; }
+    id = found.id;
+  }
+  const seen = A.inputSeen || (() => true); A.inputSeen = null;
+  const monitor = () => { if (M.song.tracks[t]?.monitor !== 'IN') C.exec('io.track.monitor', { t, value: 'IN' }); };
+  const ok = await M.mic.listen(t, seen, a.monitor ? monitor : undefined, id);
+  if (ok === null) return 'cancelled';
+  if (!ok) { Host.say(window.S88L10n.t('recording-there-is-no-microphone-here-or')); return false; }
+  if (!a.monitor && !M.song.tracks[t]?.arm) C.exec('io.track.arm', { t, value: true });
+  return true;
+}
+/** why nothing can be recorded, or ''. (what records, or is counted, can always be stopped) @param {CommandCtx} c @param {CommandArgs} a */
+const recNo = (c, a) => a.k == null || M.transport.rec || A.notesTake.on() ? '' : a.count != null && !(a.count >= 0 && a.count <= 4) ? 'Count from 0 to 4 bars' : A.notesTake.refusal(c.s, a.k, a.t ?? c.t);
+/** why some notes cannot be heard, or '' @param {CommandCtx} c @param {CommandArgs} a */
+const hearNo = (c, a) => {
+  const t = a.t ?? c.t, tr = c.s.tracks[t];
+  if (!Array.isArray(a.notes) || !a.notes.length || !a.notes.every((/** @type {any} */ x) => Number.isFinite(x?.n ?? x))) return 'Give it notes: their MIDI numbers, or each {n, v, at, ms}';
+  if (a.how != null && !KEY_HOW.includes(a.how)) return 'A key is played as one of these: ' + KEY_HOW.join(', ');
+  if (a.on === false) return ''; // (what is down can always be let go)
+  if (!tr) return 'There is no such track';
+  if (a.how && tr.mode === 4) return 'A track of recordings has no keys. Choose a track with a sound';
+  if (a.region != null && !tr.patch?.sampler?.regions[a.region]) return 'This track has no such region of a sampler';
+  return a.unit && a.unit !== 'rack' && !window.S88RackTracks.list(c.s, t).some((/** @type {any} */ x) => x.id === a.unit) ? 'There is no such machine in this track\'s rack' : '';
+};
 C.defs('global', [
   { id: 'go.to', args: { address: 'str' }, label: 'GO TO', icon: 'jump', tip: 'Go to any place an interface has an address for: #map/songs, #room:acid, #manual.first-song', when: (c, a) => /^#./.test(String(a.address)), whyNot: 'An address begins with #', gen: () => ({ address: '#song' }), run: (c, a) => { Host.go(String(a.address)); } },
   { id: 'transport.toggle', args: {}, label: 'PLAY OR STOP', noIcon: 'the space bar', keys: ['space'], tip: 'Start the song from where it is, or stop it', gen: () => ({}), run: () => { if (own()) return ownPlay(); if (chart().state === 'PLAYING' && A.roomStop?.()) return; A.transport('TOGGLE'); } },
@@ -160,10 +224,19 @@ C.defs('global', [
         : st === 'RECORDING' ? 'Recording into ' + n + ' as it loops' : 'Looping ' + n + '. Launch another scene to loop it from the next bar'; },
     run: () => { if (own() && chart().state === 'STOPPED') return ownPlay(); A.transport('LOOP'); } },
   { id: 'transport.stop', args: {}, label: 'STOP', icon: 'stop', tip: 'Stop, and release every note', gen: () => ({}), run: () => { const a = /** @type {any} */ (A); if (a.lent?.playing()) return a.lent.play(); if (A.roomStop?.()) return; if (a.studioStop) a.studioStop(); A.transport('STOP'); if (a.U.live) a.live.over(); } },
-  { id: 'transport.rec', args: {}, label: 'RECORD', icon: 'rec', on: () => chart().armed || chart().state === 'RECORDING', gen: () => ({}),
+  { id: 'transport.rec', args: { k: 'int?', t: 'int?', count: 'int?' }, label: 'RECORD', icon: 'rec', words: ['record notes', 'count in', 'take'], on: () => chart().armed || chart().state === 'RECORDING' || !!A.notesTake.counting(), gen: () => ({}),
+    outside: 'With a part, it counts and waits until the song goes round and records',
+    when: (c, a) => !recNo(c, a), whyNot: recNo,
+    examples: [{ say: 'record into the first part, after a bar that is counted', args: { k: 0, count: 1 } }, { say: 'stop recording, or the count', args: {} }],
     next: c => (M.transport.rec ? [] : [...(A.takes?.of(c.t, c.p) || []).map((_, i) => ({ command: 'take.use', args: { i }, why: 'Keep this time round alone' })), { command: 'sel.all', args: {}, why: 'Then Quantise puts them on the grid' }]),
-    tip: () => chart().state === 'RECORDING' ? 'Stop recording' : 'Record into the looping scene', run: () => {
+    tip: (_c, a) => A.notesTake.counting() ? 'Stop the count. Nothing is recorded' : chart().state === 'RECORDING' ? 'Stop recording' : a.k == null ? 'Record into the looping scene' : 'Play this part round and round, and write down what is played on a track. Record is no step of undo: with nothing played, all is as it was',
+    run: (c, a) => {
+      if (M.onlyTried?.('transport')) return;
+      if (A.notesTake.counting()) return A.notesTake.stopCount();
+      if (A.notesTake.beginning()) return;
       if (U.slider.comparing) C.exec('band.sliderCompare', { on: false }); // (it is the open song that is recorded into)
+      if (/** @type {any} */ (U).live && !M.transport.rec) C.exec('live.record', { on: false }); // (one thing is recorded at a time)
+      if (a.k != null && !M.transport.rec) return A.notesTake.begin(a.k, a.t ?? c.t, a.count ?? 0);
       if (!M.transport.rec) A.takes?.began();
       A.transport('REC');
     } },
@@ -266,15 +339,31 @@ C.defs('global', [
   // key pressed while a zone LEARNs sets its end. own: the track's own key (NOTES' keys, to hear a row), no zones
   { id: 'keys.note', args: { key: 'str?', n: 'int', on: 'bool?', tap: 'bool?' }, label: 'PLAY A NOTE', icon: 'piano', keys: QW.split(''), keyArgs: (c, key) => ({ n: 60 + U.oct * 12 + QW.indexOf(key), on: true, key }), tip: 'Play notes on the selected track', gen: (c, r) => ({ n: 48 + Math.floor(r() * 24), tap: true }),
     run: (c, a) => { if (M.start) M.start(); if (a.on || a.tap) { if (U.zones.learn) A.zoneLearn(a.n); keyDown(c.t, a.n, 100); U.sample.last = a.n; } if (a.tap || a.on === false) keyUp(c.t, a.n); if (a.key && a.on) U.keys.typed[a.key] = a.n; } },
-  { id: 'keys.hear', args: { notes: 'list', t: 'int?', ms: 'num?', vel: 'int?', on: 'bool?' }, label: 'HEAR NOTES', icon: 'speaker', tip: 'Play some notes together on a track for a moment: a chord to try, a note just drawn. With on they are held, and with on off they are let go', when: (c, a) => Array.isArray(a.notes) && a.notes.length > 0 && !!c.s.tracks[a.t == null ? c.t : a.t], whyNot: 'Give it notes, and a track there is', gen: () => ({ notes: [60, 64, 67], ms: 200 }), run: (c, a) => {
-      const t = a.t ?? c.t;
-      if (a.on == null) return void hear(t, a.notes, a.ms || 260, a.vel || 100);
-      if (a.on) M.start?.();
-      for (const n of a.notes) if (a.on) M.noteOn?.(t, n, a.vel || 100); else M.noteOff?.(t, n);
+  { id: 'keys.hear', args: { notes: 'list', t: 'int?', ms: 'num?', vel: 'int?', on: 'bool?', how: 'str?', unit: 'str?', region: 'int?' }, label: 'HEAR NOTES', icon: 'speaker', words: ['audition', 'preview', 'play a key', 'strike', 'press'],
+    tip: 'Play some notes on a track for a moment: a chord to try, a note just drawn, a phrase. With on they are held, and with on off they are let go. A key played by hand can go into the recording',
+    when: (c, a) => !hearNo(c, a), whyNot: hearNo,
+    gen: () => ({ notes: [60, 64, 67], ms: 200 }),
+    examples: [{ say: 'a chord', args: { notes: [60, 64, 67], ms: 400 } }, { say: 'a key held down by hand, recorded while the song records', args: { notes: [60], on: true, how: 'hand' } }, { say: 'and let go', args: { notes: [60], on: false } },
+      { say: 'two notes, one after the other', args: { notes: [{ n: 60, ms: 200 }, { n: 67, at: 250, ms: 200 }] } }],
+    run: (c, a) => {
+      if (M.onlyTried?.('noteOn')) return;
+      const t = a.t ?? c.t, notes = /** @type {any[]} */ (a.notes).map(x => keyOf(x, a));
+      if (a.on !== false) M.start?.();
+      if (a.on == null) hear(t, notes, a); else for (const x of notes) (a.on ? pressKey : liftKey)(t, x, a);
     } },
   { id: 'app.language', args: { lang: 'str' }, label: 'LANGUAGE', icon: 'chat', words: ['translate', 'locale'], tip: 'The language the app speaks, by its code: en, es, ar', get: () => tongue.lang?.() ?? 'en', when: (_c, a) => LANGS.includes(String(a.lang)), whyNot: () => 'The languages are ' + LANGS.join(', '), gen: () => ({ lang: tongue.lang?.() ?? 'en' }), run: (_c, a) => { if (a.lang === (tongue.lang?.() ?? 'en')) return C.SAME; if (!C.engine.reaches('the language of the app')) tongue.setLang?.(a.lang); } },
   { id: 'app.noteNames', args: { names: 'str' }, label: 'NOTE NAMES', icon: 'studyNotes', words: ['solfege', 'do re mi', 'german'], tip: 'How notes are named: cde, solfege or german', get: () => noteWords?.noteSystem() ?? 'cde', when: (_c, a) => NAMINGS.includes(String(a.names)), whyNot: () => 'The names are ' + NAMINGS.join(', '), gen: () => ({ names: noteWords?.noteSystem() ?? 'cde' }), run: (_c, a) => { if (a.names === (noteWords?.noteSystem() ?? 'cde')) return C.SAME; if (!C.engine.reaches('the names of notes')) noteWords?.setNoteSystem(a.names); } },
-  { id: 'audio.input', outside: 'it opens the microphone', args: { on: 'bool' }, label: 'MICROPHONE', icon: 'mic', tip: 'Let the microphone, or what is plugged in, into the machine', gen: () => ({ on: false }), run: (c, a) => { if (a.on && M.start) M.start(); return M.mic.manual(!!a.on).then(ok => { if (a.on && !ok) Host.say('No microphone. Allow it, then try again'); return !a.on || !!ok; }); } },
+  { id: 'audio.input', outside: 'it opens the microphone', args: { on: 'bool', t: 'int?', device: 'str?', monitor: 'bool?' }, label: 'MICROPHONE', icon: 'mic', words: ['input', 'hear yourself', 'interface', 'line in'],
+    tip: (_c, a) => a.t == null ? 'Let the microphone, or what is plugged in, into the machine' : a.on === false ? 'Close the input of this track' : 'Open an input for a track that records, by its name, and make the track ready. With monitor, hear yourself through it',
+    when: (c, a) => !inputNo(c, a), whyNot: inputNo, gen: () => ({ on: false }),
+    examples: [{ say: 'hear yourself on the third track', args: { on: true, t: 2, monitor: true } }, { say: 'close the input', args: { on: false } }],
+    run: async (_c, a) => {
+      if (a.t != null) return trackInput(a);
+      if (a.on) M.start?.(); else M.mic.leave?.();
+      const ok = await M.mic.manual(!!a.on);
+      if (a.on && !ok) Host.say('No microphone. Allow it, then try again');
+      return !a.on || !!ok;
+    } },
   { id: 'keys.play', args: { n: 'int', on: 'bool?', tap: 'bool?', vel: 'int?', own: 'bool?' }, label: 'PLAY A KEY', icon: 'piano', tip: 'Play the note. Lower on the key is louder', gen: (c, r) => ({ n: 36 + Math.floor(r() * 48), vel: 100, tap: true }),
     run: (c, a) => { if (M.start) M.start(); if (a.on || a.tap) { if (!a.own && U.zones.learn) A.zoneLearn(a.n); if (a.own) M.liveNoteOn(c.t, a.n, a.vel || 100); else keyDown(c.t, a.n, a.vel || 100); U.sample.last = a.n; } if (a.tap || a.on === false) { if (a.own) M.liveNoteOff(c.t, a.n); else keyUp(c.t, a.n); } } },
   // presets, by where you are (A.presetPicker): only what fits
@@ -284,7 +373,7 @@ C.defs('global', [
     run: (c, a) => { const it = A.presetPicker(a).named(a.name); if (!it) return []; if (a.for === 'op' && A.opFromSet) A.opFromSet(a.op != null ? a.op | 0 : U.op | 0, it.name); return A.sayOnEdit(A.presetOps(a, it.rec), 'Loaded ' + it.name); } }, // (an operator sound: its shape the radar's outline, 57.9)
   // a pattern heard before it is picked (a groove, THE LIBRARY's): once through, on the track's own sound at the song's
   // tempo; the pattern you have is not touched. Again, or another, stops the one playing
-  { id: 'preset.hear', whyNot: (_c, a) => a.for === 'library' || a.for === 'grooves' ? 'There is none called ' + a.name : 'Choose a sound of the library, or a groove', args: { for: 'str', name: 'str' }, label: 'HEAR IT', icon: 'speaker', when: (c, a) => (a.for === 'library' || a.for === 'grooves') && !!hearable(a),
+  { id: 'preset.hear', outside: 'it makes a sound', whyNot: (_c, a) => a.for === 'library' || a.for === 'grooves' ? 'There is none called ' + a.name : 'Choose a sound of the library, or a groove', args: { for: 'str', name: 'str' }, label: 'HEAR IT', icon: 'speaker', when: (c, a) => (a.for === 'library' || a.for === 'grooves') && !!hearable(a),
     tip: (c, a) => 'Hear ' + (a.name || 'the pattern') + ' once on ' + c.tr.name + ', before you load it',
     gen: (c, r) => { const f = r() < 0.5 ? 'library' : 'grooves', it = A.presetPicker({ for: f }).items; return it.length ? { for: f, name: it[Math.floor(r() * it.length)].name } : null; },
     run: (c, a) => { const p = hearable(a); if (p) A.hearPattern(c.t, p); } },
