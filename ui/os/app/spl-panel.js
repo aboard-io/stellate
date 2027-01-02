@@ -462,9 +462,10 @@ C.defs('global', [
       C.exec('design.tool', { value: A.DESIGN_TOOLS.findIndex(t => t.name === 'SCRIPT') });
       C.exec('go.design', {});
     } },
-  { id: 'spl.panel', args: {}, label: 'SPL', icon: 'shText', tip: 'Toggle the open SPL panel for the selection or the whole pattern',
-    when: () => A.hasPanel(), whyNot: 'Open a panel in Design first', on: () => !!A.scriptPanel(), gen: () => ({}),
-    run: () => {
+  { id: 'spl.panel', args: { on: 'bool?' }, label: 'SPL', icon: 'shText', tip: 'Toggle the open SPL panel for the selection or the whole pattern',
+    when: (_c, a) => A.hasPanel() || a.on === false, whyNot: 'Open a panel in Design first', on: () => !!A.scriptPanel(), gen: () => ({}),
+    run: (_c, a) => {
+      if (a.on === true && A.scriptPanel() || a.on === false && !A.scriptPanel()) return C.SAME;
       if (A.scriptPanel()) return A.closePanel();
       return A.splRun(U.spl.src).then(r => { if (!r.ok) window.S88Host.say(r.error || 'Check the panel'); });
     } },

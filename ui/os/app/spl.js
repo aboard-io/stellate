@@ -1695,8 +1695,10 @@ C.defs('global', [
     when: () => !!M.song.sections[U.arrange.at] && U.spl.src.includes('section.transition'),
     whyNot: 'Open a transition script and choose a section in Arrange',
     gen: () => ({draft:true}), run: (c,a) => A.listenTransition(a.draft) },
-  { id: 'spl.run', args: {}, label: 'RUN', icon: 'play', when: () => !!U.spl.src.trim(), whyNot: () => 'Write a script first', tip: 'Run the script',
-    gen: () => ({}), run: () => roomScript(U.spl.src) && A.roomRun ? A.roomRun(U.spl.src).then(id => { U.spl.err = ''; Host.say('YOUR STUDIO ' + id.toUpperCase() + ' IS OPEN, AND KEPT WITH THE OTHERS'); },
+  { id: 'spl.run', outside: 'a script runs for as long as it takes', args: { src: 'str?', values: 'obj?', here: 'bool?' }, label: 'RUN', icon: 'play', when: (_c, a) => !!String(a.src ?? U.spl.src).trim(), whyNot: () => 'Write a script first',
+    tip: (_c, a) => a.here ? 'Run the script on what is in front, with these values for its controls. All that it does is one step of undo' : 'Run the script', gen: () => ({}),
+    examples: [{ say: 'set the tempo by a script', args: { src: 'do song.bpm value=96' } }],
+    run: (_c, a) => a.src != null ? a.here ? A.runHere(a.src, a.values || {}, 'RUN') : A.splRun(a.src) : roomScript(U.spl.src) && A.roomRun ? A.roomRun(U.spl.src).then(id => { U.spl.err = ''; Host.say('YOUR STUDIO ' + id.toUpperCase() + ' IS OPEN, AND KEPT WITH THE OTHERS'); },
       (/** @type {any} */ e) => { U.spl.err = String(e.message || e); Host.say(e.line ? 'LINE ' + e.line + ': ' + e.message : String(e.message || e)); }) : A.splRun(U.spl.src).then(r => {
       if (!r.ok) return Host.say(r.line ? 'LINE ' + r.line + ': ' + r.error : r.error);
       if (r.studio) return;

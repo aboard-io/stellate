@@ -605,7 +605,7 @@ window.S88Rooms.made.compose = async (el, g, id) => {
     const control = (id, label, value, def, format, cmd, args, draw) => {
       const done = () => {
         flush();
-        A.slider.seal();
+        window.S88Doc.seal();
         g.paint();
       };
       const ctl = window.S88Controls.control({
@@ -780,7 +780,7 @@ window.S88Rooms.made.compose = async (el, g, id) => {
     resizeGrid.disconnect();
     clearTimeout(timer);
     hush();
-    A.designGenreSync();
+    C.exec('design.genre.refresh');
   } };
 };
 })();

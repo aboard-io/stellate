@@ -64,10 +64,8 @@ for (const file of ['kit/plain','midi-knobs','daw-files']) need('../ui/'+file+'.
 const g = {U:{t:0},nice:n=>n,paint(){},say(){}};
 S88MidiKnobs.dress(g);
 global.S88Rooms = {need:async()=>need('../ui/midi-setup.js')};
-const menu = S88DawFiles.items(g).filter(q=>q.label==='MIDI setup…');
-assert.equal(menu.length,1);
 assert(!global.S88MidiSetup);
-await menu[0].go();
+await S88DawFiles.midi(g);
 global.setInterval = interval;
 const sheet = document.body.lastChild;
 const active = ()=>Object(document.activeElement);
@@ -246,7 +244,7 @@ try {
   assert.deepEqual(C.argErrors,[]);
   await C.exec('midi.web');
   delete navigator.requestMIDIAccess;
-  await menu[0].go();
+  await S88DawFiles.midi(g);
   const unsupported = document.body.lastChild;
   try {
     assert.match(unsupported.textContent,/doesn’t support Web MIDI/);

@@ -443,9 +443,6 @@ A.slider = {
   preview(pos) {
     return compute(pos);
   },
-  seal() {
-    Doc.seal();
-  },
 };
 M.monitorSong = A.slider.monitor;
 })();

@@ -145,6 +145,7 @@ interface S88AppApi {
   layersShape(t: number, f: string, song?: Song): { own(): boolean; heard: number[]; value: number; read(u: number): number; place(v: number): number; to(u: number): number[]; ops(u: number): Op[] };
   knobsLearned(): { cc: number; at: string }[];
   midiKnob(cc: number, v: number): boolean;
+  /** the knob that waits for a controller, who is told of it, and whether the last message was taken here */ teach: { at: string | null; told: ((at: string | null, cc: number) => void) | null; taken?: boolean };
   keptSong(name: string): Promise<SongData | null>; // (dj.js)
   mpeSet(o: Partial<{ lower: number; upper: number; bend: number; masterBend: number }>): void; // (budget.js)
   budgetRaw(): Partial<EngineBudget>; // (budget.js)
@@ -750,7 +751,6 @@ interface S88AppApi {
     };
     original(): Song;
     preview(pos?: number): GenreSliderResult;
-    seal(): void;
   };
 }
 

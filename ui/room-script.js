@@ -47,15 +47,14 @@ function changes(a, b, g, cmds) {
 
 /** a script run on the open song: one step of undo, or nothing at all when it stops */
 async function runHere(g, src, values, mine) {
-  A.U.track = Math.min(g.U.t, M.song.tracks.length - 1);
-  A.U.arrange.at = g.U.k;
+  C.front({ track: g.U.t, section: g.U.k });
   // (a change to a recording works on one picture's entrance: the first of the open part, when none is chosen)
   const was = clone(M.song);
   let r;
   if (mine && src === own.get(mine)) {
     const result = await C.run('macro.run', { name: mine, values });
     r = result.ok ? result.gave : { ok: false, error: result.why };
-  } else r = await A.runHere(src, values, 'RUN');
+  } else { const ran = await C.run('spl.run', { src, values, here: true }); r = ran.ok ? ran.gave : { ok: false, error: ran.why }; }
   if (g.U.t >= M.song.tracks.length) g.U.t = 0; if (g.U.k >= M.song.sections.length) g.U.k = 0;
   return { ...r, note: plain(r.note), said: r.ok ? changes(was, M.song, g, r.cmds) : [] };
 }
@@ -139,7 +138,7 @@ function editor({ src, changed, run }) {
 // ---- the console: one line at a time, on the open song
 function consoleHost(g) {
   const L = root.S88L, drum = t => (M.song.tracks[t] || {}).mode === 3, list = () => { const k = drum(g.U.t) ? 'kits' : 'patches'; return L.presets[k] || (L.loadPresets(k), []); };
-  return { song: () => M.song, activeTrack: () => g.U.t, kinds: () => root.S88SoundKinds, setActiveTrack: t => { g.U.t = Math.max(0, Math.min(M.song.tracks.length - 1, t)); A.U.track = g.U.t; }, selectedSec: () => g.U.k, setSelectedSec: k => g.goBar(g.secStart(k)), activePat: t => g.patAt(g.U.k, t), setActivePat: () => {}, isPlaying: () => g.playing(), togglePlay: () => g.play(),
+  return { song: () => M.song, activeTrack: () => g.U.t, kinds: () => root.S88SoundKinds, setActiveTrack: t => { g.U.t = Math.max(0, Math.min(M.song.tracks.length - 1, t)); C.front({ track: g.U.t }); }, selectedSec: () => g.U.k, setSelectedSec: k => g.goBar(g.secStart(k)), activePat: t => g.patAt(g.U.k, t), setActivePat: () => {}, isPlaying: () => g.playing(), togglePlay: () => g.play(),
     undo: () => { if (!D.canUndo()) return null; const l = D.history[D.history.length - 1].label; C.exec('edit.undo', {}); return plain(l) || msg('script-the-last-change'); }, redo: () => { if (!D.canRedo()) return null; const l = D.future[D.future.length - 1].label; C.exec('edit.redo', {}); return plain(l) || msg('script-the-change'); },
     setTab: v => { const tab = { sound: 'sound', mix: 'mix', ops: 'sound', lanes: 'notes', arrange: 'chords' }[v]; if (v === 'score') g.enter('room:score'); else if (tab) { g.U.tab = tab; g.U.shut = false; g.leave(); } }, dispatch: (ops, label) => g.edit(ops, label || 'CONSOLE'), historyLen: () => D.history.length, collapseHistory: (from, label) => D.collapse(from, label), lastDocError: () => D.errors[D.errors.length - 1] || '',
     clearLog: () => {}, previewNote: (t, n, ms) => g.heard(t, n, 95, ms), hearNotes: (t, ns) => { const step = 15000 / M.song.bpm; for (const x of (ns || []).slice(0, 16)) setTimeout(() => g.heard(t, x.n, x.v || 95, Math.max(110, (x.l || 2) * step * 0.9)), (x.s || 0) * step); }, tunings: () => (root.S88D && root.S88D.TUNINGS) || [], presets: list, presetNamed: n => root.S88Library.named(list(), n),
@@ -227,7 +226,7 @@ function consoleBox(g) {
     else {
       let back = '';
       try {
-        A.U.track = g.U.t; A.U.arrange.at = g.U.k;
+        C.front({ track: g.U.t }); C.front({ section: g.U.k });
         back = (await repl.run(v, push))?.prefill || '';
       } catch (e) { push('err', e.message); back = v; }
       if (gone && back && !read(TYPED).line) write(TYPED, { line: back });
@@ -410,7 +409,7 @@ root.S88Rooms.made.script = async (el, g, id) => {
   const save = kept.now;
   const settle = (what, r) => { busy = ''; if (gone) return; ed.show(r.ok ? null : { line: r.line || 0, error: r.error }); result = { what, ...r }; if (r.ok && r.vars) made = controls(r.vars); draw(); };
   async function run(again) {
-    if (busy) return; busy = 'run'; draw(); if (panels()) { C.exec('spl.text', { value: ed.value }); A.U.track = g.U.t; A.U.arrange.at = g.U.k; const r = await A.splRun(ed.value); settle('panel', r); return; }
+    if (busy) return; busy = 'run'; draw(); if (panels()) { C.exec('spl.text', { value: ed.value }); C.front({ track: g.U.t, section: g.U.k }); const ran = await C.run('spl.run', { src: ed.value }), r = ran.ok ? ran.gave : { ok: false, error: ran.why }; settle('panel', r); return; }
     // (a slider moved: this run takes the place of the last one, if nothing has been done since)
     const replace = again && last && last === M.song;
     if (replace) C.exec('edit.undo', {});
@@ -452,7 +451,7 @@ root.S88Rooms.made.script = async (el, g, id) => {
       const said = r.bad ? msg('script-tests-failed', { bad: r.bad, count: r.count }) : msg('script-tests-passed', { count: r.count });
       return h('section', { class: 'rcard', role: 'status' }, h('h3', null, said), h('pre', { class: 'out' }, r.out.join('\n')));
     }
-    const go = x => { if (x.t != null) { g.U.t = x.t; A.U.track = x.t; } g.U.tab = x.tab; g.U.shut = false; g.leave(); g.paint(); };
+    const go = x => { if (x.t != null) { g.U.t = x.t; C.front({ track: x.t }); } g.U.tab = x.tab; g.U.shut = false; g.leave(); g.paint(); };
     return h('section', { class: 'rcard', role: 'status' }, h('h3', null, r.what === 'hear' ? (hearing ? msg('script-playing-a-copy') : msg('script-there-is-nothing-to-hear')) : msg('script-what-changed')), r.what === 'hear' ? h('p', { class: 'soft' }, hearing ? msg('script-the-song-is-not-changed') : msg('script-the-script-leaves-no-notes')) : null, r.note ? h('p', null, r.note) : null,
       r.what === 'run' && !S.length ? h('p', { class: 'soft' }, msg('script-nothing-in-the-song')) : S.length ? h('ul', null, S.slice(0, 12).map(x => h('li', null, x.tab ? h('button', { type: 'button', class: 'link', onclick: () => go(x) }, x.text) : x.text))) : null, r.out && r.out.length ? h('pre', { class: 'out' }, r.out.slice(-40).join('\n')) : null, r.what === 'run' && last === M.song && S.length ? h('button', { type: 'button', class: 'pl-b', onclick: () => { C.exec('edit.undo', {}); last = null; result = null; draw(); } }, msg('script-undo')) : null); }
   const labs = {
@@ -506,7 +505,7 @@ root.S88Rooms.made.script = async (el, g, id) => {
     mine && { label: msg('script-throw-it-away'), bad: true, go: () => {
       if (!C.exec('macro.remove', { name: mine })) return;
       first = ed.value; g.say(msg('script-is-thrown-away', { mine })); g.leave(); } }], { label: msg('script-scripts') });
-  function draw() { if (gone) return; const S = M.song; bar.replaceChildren(...[h('h2', null, name), h('label', { class: 'on' }, h('span', null, msg('script-on')), h('select', { class: 'pl-pick', 'data-k': 'script-on', 'aria-label': msg('script-the-sound-it-works-on'), onchange: x => { g.U.t = +x.target.value; A.U.track = g.U.t; con.where(); g.paint(); } }, S.tracks.map((t, i) => h('option', { value: i, selected: i === g.U.t }, g.nice(t.name || msg('script-sound-number', { index: i + 1 })))))),
+  function draw() { if (gone) return; const S = M.song; bar.replaceChildren(...[h('h2', null, name), h('label', { class: 'on' }, h('span', null, msg('script-on')), h('select', { class: 'pl-pick', 'data-k': 'script-on', 'aria-label': msg('script-the-sound-it-works-on'), onchange: x => { g.U.t = +x.target.value; C.front({ track: g.U.t }); con.where(); g.paint(); } }, S.tracks.map((t, i) => h('option', { value: i, selected: i === g.U.t }, g.nice(t.name || msg('script-sound-number', { index: i + 1 })))))),
     h('div', { class: 'pl-seg', role: 'group', 'aria-label': msg('spl-builder-title') },
       h('button', { type: 'button', 'data-k': 'script-mode-code', 'aria-pressed': String(!abMode), onclick: () => setBuilderMode(false) }, msg('spl-builder-mode-code-tab')),
       h('button', { type: 'button', 'data-k': 'script-mode-builder', 'aria-pressed': String(abMode), onclick: () => setBuilderMode(true) }, msg('spl-builder-mode-builder-tab'))),
@@ -520,6 +519,6 @@ root.S88Rooms.made.script = async (el, g, id) => {
   desk.hidden = abMode; abHost.hidden = !abMode;
   el.append(bar, desk, abHost); draw();
   if (abMode) { foreign = !isAppSrc(); ensureBuilder(); }
-  return { paint: () => { con.where(); if (!root.S88Plain.dragging && !busy) draw(); }, close: () => { gone = true; kept.close(); ed.close(); con.close(); abInst?.dispose(); abInst = null; clearTimeout(timer); player.end(); root.S88Songs?.release(); if (own.onChange === onOwnChange) { if (prevChange) own.onChange = prevChange; else delete own.onChange; } if (A.scriptPanel()) A.closePanel(); }, keys: ev => { if (!abMode && (ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { run(); return true; } return false; } };
+  return { paint: () => { con.where(); if (!root.S88Plain.dragging && !busy) draw(); }, close: () => { gone = true; kept.close(); ed.close(); con.close(); abInst?.dispose(); abInst = null; clearTimeout(timer); player.end(); root.S88Songs?.release(); if (own.onChange === onOwnChange) { if (prevChange) own.onChange = prevChange; else delete own.onChange; } if (A.scriptPanel()) C.exec('spl.panel', { on: false }); }, keys: ev => { if (!abMode && (ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') { run(); return true; } return false; } };
 };
 })(window);

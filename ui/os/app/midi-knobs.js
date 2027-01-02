@@ -82,6 +82,35 @@ function learnOps(/** @type {string} */ at, /** @type {number} */ cc) {
 }
 const nowAt = (/** @type {number} */ cc) => A.knobsLearned().filter((/** @type {Any} */ x) => x.cc === cc && A.knobAt(x.at));
 A.midiKnob = (cc, v) => { const l = nowAt(cc); if (l.length) C.exec('midi.move', { cc, v }, { merge: 'midi ' + cc }); return l.length > 0; };
+// ---- what a keyboard or a controller sends, message by message (M.onMidiIn, ui/midi-knobs.js)
+A.teach = { at: null, told: null };
+/** the newest place of each controller, once a frame: a knob sends far more than can be drawn @type {Map<number, number>} */
+const news = new Map(); let due = 0; const flush = () => { due = 0; for (const [cc, v] of news) A.midiKnob(cc, v); news.clear(); A.teach.told?.(null, -1); };
+/** keys that are down in an instrument of several parts, each with its track @type {Map<number, number>} */ const down = new Map();
+M.keysUp = () => { for (const [id, t] of down) M.keyIn(t, id & 127, 0, true); down.clear(); };
+/** An instrument of several parts takes the key in each of them. One of a single part is the engine's to play, with its pedal and wheel
+ * @param {number} t @param {number} ch @param {number} key @param {number} v */
+function inParts(t, ch, key, v) {
+  const id = ch * 128 + key, was = down.get(id);
+  if (was != null) { down.delete(id); M.keyIn(was, key, 0, true); if (!v) return true; }
+  if (!v || A.keysByChannel() || A.zones().length || A.mpe.lower || A.mpe.upper || !S().tracks[t]) return false;
+  const l = window.S88Hosts ? window.S88Hosts.keysOf(t, key, v) : [];
+  if (!l.length || l.length === 1 && l[0][0] === t && l[0][1] === key) return false;
+  down.set(id, t); M.keyIn(t, key, v, true); return true;
+}
+/** whether it was taken here: if not, the engine plays it @param {number} t @param {number} st @param {number} d1 @param {number} d2 */
+function takes(t, st, d1, d2) {
+  const kind = st & 0xf0, at = A.teach.at;
+  M.keysPlay?.(t, A.keysByChannel());
+  if (A.capture.midi(st, d1, d2, t)) return true;
+  if (kind === 0xb0 && d1 < 120) {
+    if (at) { A.teach.at = null; const ok = !!A.knobAt(at) && C.exec('midi.learn', { at, cc: d1 }) !== false; A.teach.told?.(ok ? at : null, d1); return true; }
+    if (!A.knobsLearned().some(x => x.cc === d1)) return false;
+    news.set(d1, d2); if (!due) due = requestAnimationFrame(flush); return true;
+  }
+  return kind === 0x90 || kind === 0x80 ? inParts(t, st & 15, d1, kind === 0x90 ? d2 : 0) : false;
+}
+const byte = (/** @type {unknown} */ v, /** @type {number} */ most) => Number.isInteger(v) && Number(v) >= 0 && Number(v) <= most;
 const some = (/** @type {() => number} */ r) => 'tracks.' + Math.floor(r() * S().tracks.length) + '.' + (r() < 0.5 ? 'level' : 'pan');
 C.defs('zones', [
   { id: 'midi.tapPad', outside: 'it listens to a MIDI keyboard, and asks the browser for it', args: { on: 'bool?' }, label: 'TAP PAD', icon: 'metro', words: ['tap tempo', 'assign', 'controller'], on: () => A.capture.pad() != null,
@@ -96,6 +125,13 @@ C.defs('zones', [
       window.S88Host.say(window.S88L10n.t('tap-next'));
       return true;
     } },
+  { id: 'midi.in', outside: 'it plays, as a keyboard does', args: { status: 'int', a: 'int', b: 'int', t: 'int?' }, writes: ['tracks', 'midiKnobs', 'micro', 'tables', 'bpm'], label: 'A MIDI MESSAGE', noIcon: 'for a device', words: ['note on', 'control change', 'controller'],
+    tip: 'What a keyboard or a controller has sent: three numbers, as MIDI writes them. A key plays and is remembered, and a controller moves the setting that follows it, or is taught to the one that waits',
+    when: (_c, a) => byte(a.status, 255) && a.status > 127 && byte(a.a, 127) && byte(a.b, 127), whyNot: 'A message is a status from 128 to 255, and two numbers from 0 to 127', gen: () => ({ status: 0x80, a: 60, b: 0 }),
+    examples: [{ say: 'middle C is pressed', args: { status: 144, a: 60, b: 100 } }, { say: 'controller 21 is turned to 80', args: { status: 176, a: 21, b: 80 } }],
+    run: (c, a) => { A.teach.taken = takes(a.t ?? c.t, a.status, a.a, a.b); } },
+  { id: 'midi.teach', args: { at: 'str?' }, writes: [], label: 'TEACH A KNOB', noIcon: 'a word', words: ['learn', 'assign', 'controller'], tip: 'The next controller that is turned moves this setting from then on. With no setting, nothing waits any more', on: (_c, a) => !!A.teach.at && (a.at == null || A.teach.at === a.at),
+    when: (_c, a) => a.at == null || !!A.knobAt(a.at), whyNot: 'There is no knob there', gen: (_c, r) => ({ at: some(r) }), run: (_c, a) => { const at = a.at ?? null; if (A.teach.at === at) return C.SAME; A.teach.at = at; } },
   { id: 'midi.learn', writes: ['tracks', 'midiKnobs', 'micro', 'tables'], args: { at: 'str', cc: 'int' }, label: 'FOLLOW A CONTROLLER', noIcon: 'a word', tip: 'A knob of a MIDI controller moves this setting', when: (c, a) => !!A.knobAt(a.at) && a.cc < 128, whyNot: 'There is no knob there',
     gen: (c, r) => ({ at: some(r), cc: Math.floor(r() * 120) }), run: (c, a) => learnOps(String(a.at), a.cc) },
   { id: 'midi.move', args: { cc: 'int', v: 'num' }, label: 'A CONTROLLER MOVES', noIcon: 'a knob', tip: 'What a MIDI controller does when it is turned', when: (c, a) => nowAt(a.cc).length > 0, whyNot: 'Nothing follows that controller',

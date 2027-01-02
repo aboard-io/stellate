@@ -958,7 +958,7 @@ async function mount(container,host,createAtlas){
   async function back(){
     leave();
     if(disposed) return;
-    await A.designGenreSync();
+    await C.exec('design.genre.refresh');
     if(disposed) return;
     const {genre,dirty}=D.current();
     const catalog=band.genres().map(g=>g.name).sort();

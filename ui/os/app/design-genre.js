@@ -1095,6 +1095,7 @@ C.defs('design', [
       if (tr < 0) tr = U.track; A.hearPattern(tr, { len: p.len, notes: p.notes }); } },
   { id: 'design.genre.seed', args: { value: 'int' }, label: 'SEED', noIcon: 'a number', when: has, whyNot: () => 'Open a genre first', tip: 'Same seed, same song',
     get: () => D().gseed, gen: (_c, r) => has() ? { value: 1 + rnd(r, 9999) } : null, run: (_c, a) => { D().gseed = clamp(a.value | 0, 1, 9999); refreshHear(); } },
+  { id: 'design.genre.refresh', outside: 'it reads what is kept', args: {}, label: 'READ MY GENRES AGAIN', noIcon: 'for a page', tip: 'Read the genres of your own again, as they are kept now: another page can have changed them', gen: () => ({}), run: () => A.designGenreSync() },
   { id: 'design.genre.fresh', whyNot: () => has() ? 'Start from a genre of the library first' : 'Open a genre first', args: {}, label: 'TRY ANOTHER TAKE', icon: 'dice', when: () => has() && !!D().gbase,
     tip: 'Reset the genre to how it was opened or last saved, and play a fresh take. Undo brings your edits back.',
     gen: () => ({}), run: () => {
