@@ -11,7 +11,7 @@ const used = V => 1 + Math.round(V.raw('cams'));
 const lift = v => (v > 0 ? '+' : '') + Math.round(v);
 const NOTE = Array.from({ length: 49 }, (_, i) => lift(i - 24) + ' semitones');
 /** SEEN the glass, in whole columns of COLS dies by ROWS; a mark is at MID with its pitch not moved, SEMI for each semitone, and its handle UNDER it. LAMPS the line of the lamps, STEP the middle of the faders and TALL how far they go, PRINT the numbers */
-const desk = { SEEN: /** @type {[number, number, number, number]} */ ([13, 13, 720, 232]), COLS: 96, ROWS: 28, MID: 106, SEMI: 3.1, UNDER: 27, TAB: 44, LAMPS: 272, STEP: 328, TALL: 32, PRINT: 387 };
+const desk = { SEEN: /** @type {const} */ ([13, 13, 720, 232]), COLS: 96, ROWS: 28, MID: 106, SEMI: 3.1, UNDER: 27, TAB: 44, LAMPS: 272, STEP: 328, TALL: 32, PRINT: 387 };
 const phone = { SEEN: /** @type {[number, number, number, number]} */ ([10, 11, 360, 214]), COLS: 48, ROWS: 28, MID: 94, SEMI: 2.6, UNDER: 26, TAB: 38, LAMPS: 248, STEP: 306, TALL: 34, PRINT: 367 };
 /** @param {ClassicLayoutG} G */
 function scene(G) {

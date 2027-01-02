@@ -12,13 +12,14 @@ const lift = v => (v > 0 ? '+' : '') + Math.round(v);
 const NOTE = Array.from({ length: 49 }, (_, i) => lift(i - 24) + ' semitones');
 /** the board at SEEN, PER steps to a line of it and LINES lines; a step has CELL discs across and U is from disc to disc. A line is TALL discs: one for the step that is said, one dark, and the rest for the strokes. A note not moved is
  *  MID under the top of those, SEMI for each semitone, and its tab UNDER it. KEEP is where its key stands */
-const desk = { SEEN: /** @type {[number, number, number, number]} */ ([8, 8, 800, 333.3]), PER: 16, LINES: 2, CELL: 6, TALL: 18, MID: 54, SEMI: 2.15, UNDER: 25, TAB: 38, KEEP: /** @type {[number, number]} */ ([408, 367]) };
-const phone = { SEEN: /** @type {[number, number, number, number]} */ ([10, 8, 360, 570]), PER: 8, LINES: 4, CELL: 6, TALL: 18, MID: 48, SEMI: 1.9, UNDER: 24, TAB: 36, KEEP: /** @type {[number, number]} */ ([190, 611]) };
+const desk = { SEEN: /** @type {const} */ ([8, 8, 800, 333.3]), PER: 16, LINES: 2, CELL: 6, TALL: 18, MID: 54, SEMI: 2.15, UNDER: 25, TAB: 38, KEEP: /** @type {const} */ ([408, 367]) };
+const phone = { SEEN: /** @type {const} */ ([10, 8, 360, 570]), PER: 8, LINES: 4, CELL: 6, TALL: 18, MID: 48, SEMI: 1.9, UNDER: 24, TAB: 36, KEEP: /** @type {const} */ ([190, 611]) };
 /** the strokes of a step, by how it is said: the discs across that turn @type {number[][]} */
 const STROKE = [[], [0, 1, 2, 3], [0, 1, 2, 3, 4], [0, 1, 2, 3, 4, 5], [0, 1, 3, 4], [0, 2, 4]];
 /** @param {ClassicLayoutG} G */
 function scene(G) {
-  const D = G.phone ? phone : desk, [SX, SY, SW, SH] = D.SEEN, at = /** @type {[number, number, number, number]} */ ([G.box[0] + SX, G.box[1] + SY, SW, SH]), COLS = D.PER * D.CELL, U = SW / COLS, ROWS = 1 + D.LINES * D.TALL + 3, TALLY = ROWS - 2, one = SW / D.PER;
+  const D = G.phone ? phone : desk, [SX, SY, SW, SH] = D.SEEN, COLS = D.PER * D.CELL, U = SW / COLS, ROWS = 1 + D.LINES * D.TALL + 3, TALLY = ROWS - 2, one = SW / D.PER;
+  /** @type {[number, number, number, number]} */ const at = [G.box[0] + SX, G.box[1] + SY, SW, SH];
   /** @param {number} i */ const X = i => SX + one * (i % D.PER + 0.5) - U / 2;
   /** the top of the line step I is on, in discs @param {number} i */ const top = i => 1 + D.TALL * Math.floor(i / D.PER);
   /** the height of a stroke, in the picture's measure @param {number} i @param {number} v */ const high = (i, v) => SY + (top(i) + 2) * U + D.MID - D.SEMI * Math.max(-24, Math.min(24, v));
@@ -45,7 +46,7 @@ function scene(G) {
     each.pause = () => board.pause(); return each;
   } };
   return S.make({ box: G.box, least: G.Z.finger / 2, edge: 15, eyes: ['step', 'telling'], light, art: () => '',
-    grips: [...ALL.map(i => /** @type {ClassicSceneGrip} */ ({ id: 'say' + i, say: 'Step ' + (i + 1), y: 'pitch' + (i + 1), step: { ['pitch' + (i + 1)]: 1 }, words: { ['pitch' + (i + 1)]: NOTE }, hit: [20, 18], at: V => [X(i), high(i, pitch(V, i)) + D.UNDER],
+    grips: [...ALL.map(/** @returns {ClassicSceneGrip} */ i => ({ id: 'say' + i, say: 'Step ' + (i + 1), y: 'pitch' + (i + 1), step: { ['pitch' + (i + 1)]: 1 }, words: { ['pitch' + (i + 1)]: NOTE }, hit: [20, 18], at: V => [X(i), high(i, pitch(V, i)) + D.UNDER],
       art: V => `<g opacity="${i < used(V) ? 1 : 0.34}">${DP().tab(how(V, i) ? lift(pitch(V, i)) : '–', D.TAB, 18)}</g>`, to: (_px, py) => ({ ['pitch' + (i + 1)]: ((SY + (top(i) + 2) * U + D.MID + D.UNDER - py) / D.SEMI + 24) / 48 }), press: V => ({ ['how' + (i + 1)]: ((how(V, i) + 1) % 6) / 5 }) })),
       { id: 'keep', say: 'Keep this telling', hit: [44, 20], pressed: (/** @type {ClassicSceneReader} */ V) => Math.round(V.raw('keep')) > 0, at: () => D.KEEP, art: V => { const k = Math.round(V.raw('keep')); return DP().cap(96, G.phone ? 44 : 34, k ? 'KEPT ' + k : 'KEEP', k > 0, GOLD, PAPER, INK); }, press: V => ({ keep: Math.round(V.raw('keep')) ? 0 : Math.min(TELLINGS, telling + 1) / TELLINGS }) }] });
 }

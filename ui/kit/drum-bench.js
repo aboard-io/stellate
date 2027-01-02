@@ -20,21 +20,29 @@
 //   B.letters(g, face, t, x, y, ink)   a word on a canvas, in the machine's own letters, its middle at X, Y
 (function (root) {
 'use strict';
-const D = () => root.S88ClassicDrums, CL = () => root.S88Classics, PT = () => root.S88Parts, BK = () => root.S88DrumBeats, msg = (k, a) => root.S88L10n.t(k, a), word = (t, x, y, o) => root.S88ClassicLine.word(t, x, y, o);
-const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), f = v => String(Math.round(v * 100) / 100), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), still = () => root.S88True.still();
+const D = () => root.S88ClassicDrums, CL = () => root.S88Classics, PT = () => root.S88Parts, BK = () => root.S88DrumBeats;
+/** @param {string} t @param {number} x @param {number} y @param {object} o @returns {string} */
+const word = (t, x, y, o) => root.S88ClassicLine.word(t, x, y, o);
+/** @param {string} k @param {Record<string, string | number>} [a] */
+const msg = (k, a) => root.S88L10n.t(k, a);
+/** @param {unknown} s */
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), f = (/** @type {number} */ v) => String(Math.round(v * 100) / 100), clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v)), still = () => root.S88True.still();
 const PRINT = 10.2, KNOB = [13, 24.5], TAU = Math.PI * 2; // (a capital's height: letters of 14 px)
-/** a word in the middle of a place so wide: set closer, and then narrower, until it is in it */
-const fit = (t, x, y, w, o = {}) => { const size = o.size || PRINT, at = (track, wide) => root.S88Type.draw(t, { size, track, wide }).w; let track = .14, wide = o.wide || 1; if (at(track, wide) > w) track = .1; if (at(track, wide) > w) wide = Math.max(.6, wide * w / at(track, wide)); return word(t, x, y, { size, track, wide, anchor: o.anchor || 'middle', pen: 1.15 }); };
+/** a word in the middle of a place so wide: set closer, and then narrower, until it is in it @param {string} t @param {number} x @param {number} y @param {number} w @param {{ size?: number, wide?: number, anchor?: string }} [o] @returns {string} */
+const fit = (t, x, y, w, o = {}) => { const size = o.size || PRINT, at = (/** @type {number} */ track, /** @type {number} */ wide) => root.S88Type.draw(t, { size, track, wide }).w; let track = .14, wide = o.wide || 1; if (at(track, wide) > w) track = .1; if (at(track, wide) > w) wide = Math.max(.6, wide * w / at(track, wide)); return word(t, x, y, { size, track, wide, anchor: o.anchor || 'middle', pen: 1.15 }); };
 /** a flat key with its word on it @param {any} o */
 const key = o => `<button type="button" class="db-key${o.on ? ' is-on' : ''}${o.cls ? ' ' + o.cls : ''}" ${o.attr} aria-label="${esc(o.name || o.t)}" title="${esc(o.tip || o.name || o.t)}"${o.press == null ? '' : ` aria-pressed="${!!o.press}"`}${o.off ? ' disabled' : ''} style="left:${f(o.x)}px;top:${f(o.y)}px;width:${f(o.w)}px;height:${f(o.h)}px;--cap:${o.cap}${o.lit ? ';--lit:' + o.lit : ''}"><svg class="pt-ink" aria-hidden="true" style="--pt-ink:${o.ink}">${o.d ? `<path class="cl-way" style="stroke:${o.ink}" d="${o.d}"/>` : fit(o.t, o.w / 2, o.h / 2 + PRINT / 2, o.w - 8)}</svg></button>`;
-const dark = hex => { const n = parseInt(hex.slice(1), 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11 < 120; }, on = cap => (dark(cap) ? '#f3eee1' : '#1b1c20');
+/** @param {string} hex */
+const dark = hex => { const n = parseInt(hex.slice(1), 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11 < 120; }, on = (/** @type {string} */ cap) => (dark(cap) ? '#f3eee1' : '#1b1c20');
 let blue = ''; const BLUE = () => blue || (blue = getComputedStyle(document.documentElement).getPropertyValue('--blue').trim() || '#3a63cc');
+/** @param {CanvasRenderingContext2D} g @param {number} x @param {number} y */
 function hand(g, x, y, way = 'both', held = false) {
   const r = held ? 13 : 11.5; g.save(); g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(x, y + 1.5, r + 1.4, 0, TAU); g.fill(); g.fillStyle = BLUE(); g.strokeStyle = '#fff'; g.lineWidth = 1.8; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.stroke(); g.lineCap = g.lineJoin = 'round'; g.beginPath();
   if (way !== 'across') { g.moveTo(x, y - 6); g.lineTo(x, y + 6); for (const s of [-1, 1]) { g.moveTo(x - 2.6, y + s * 3.4); g.lineTo(x, y + s * 6); g.lineTo(x + 2.6, y + s * 3.4); } } if (way !== 'up') { g.moveTo(x - 6, y); g.lineTo(x + 6, y); for (const s of [-1, 1]) { g.moveTo(x + s * 3.4, y - 2.6); g.lineTo(x + s * 6, y); g.lineTo(x + s * 3.4, y + 2.6); } }
   g.stroke(); g.restore();
 }
 const cut = new Map(); // (a word's lines, made once)
+/** @param {CanvasRenderingContext2D} g @param {string} face @param {string} t @param {number} x @param {number} y @param {string} ink */
 function letters(g, face, t, x, y, ink) {
   let q = cut.get(face + t); if (!q) { const d = / d="([^"]*)"/.exec(root.S88Type.use(face, () => word(t, 0, 4.6, { size: 9.2, track: .1 }))); cut.set(face + t, q = new Path2D(d ? d[1] : '')); }
   g.save(); g.translate(x, y); g.lineCap = g.lineJoin = 'round'; g.lineWidth = 1.25; g.strokeStyle = ink; g.stroke(q); g.restore();
@@ -64,6 +72,7 @@ function plan(phone, q, voices) {
 function steps(o) {
   const X = D(), q = o.bench, at = o.at, phone = o.fold === 8, state = X.stateOf(o), { tr, p, pat } = X.pattern(o), V = o.machine.voices, all = X.read(pat, root.S88.padsOf(tr)), pages = Math.ceil(pat.len / 16); if (state.voice >= V.length) state.voice = 0; state.page = clamp(state.page, 0, pages - 1); if (state.half && state.page * 16 + 8 >= pat.len) state.half = 0;
   const from = state.page * 16, V0 = state.voice < 0 ? null : V[state.voice], mine = V0 ? all[state.voice] : null, name = V0 ? X.voiceName(o.machine, state.voice, tr) : 'ACCENT', ink = [], out = [], K = q.keys;
+  /** @param {number} x @param {number} y @param {number} w @param {number} h @param {string} attr @param {string} t @param {string} label @param {object} [more] */
   const small = (x, y, w, h, attr, t, label, more = {}) => out.push(key({ x, y, w, h, attr, t, name: label, cap: K, ink: on(K), ...more })), hit = (k, i) => (k < 0 ? X.accented(pat, i) || state.wait.has(i) : !!all[k][i]), hard = (k, i) => !!(k >= 0 && all[k][i] && all[k][i].a), said = (nm, k, i) => esc([`${nm} step ${i + 1}`, hard(k, i) ? 'accented' : '', ...(k < 0 ? [] : X.extras(pat, k, i, all[k][i]))].filter(Boolean).join(', '));
   // the drums: a press is heard, and takes it in hand
   if (at.tiles) { const T = at.tiles; (q.pads ? [...o.order, -1] : [-1, ...(q.card ? [...o.order].reverse() : o.order)]).forEach((k, i) => {
@@ -71,7 +80,9 @@ function steps(o) {
     out.push(`<button type="button" class="db-tile" data-cl-voice="${k}" aria-pressed="${k === state.voice}" aria-label="${esc(nm)}" title="${esc(msg(k < 0 ? 'drum-key-accent-tip' : 'drum-key-voice-tip'))}" style="left:${f(T.x + T.gap / 2 + i % T.cols * T.w)}px;top:${f(T.y + Math.floor(i / T.cols) * T.h)}px;width:${f(w)}px;height:${h}px;--cap:${cap}"><svg class="pt-ink" aria-hidden="true" style="--pt-ink:${on(cap)}">${marks ? `<g class="db-marks" fill="${on(cap)}">${marks}</g>` : ''}${fit(t, w / 2, h / 2 + 1, w - 8)}</svg></button>`);
   }); }
   X.MODES.forEach((m, i) => { const M = at.modes, is = state.mode === m; small(M.x + i % M.across * M.w, M.y + Math.floor(i / M.across) * (M.h + 6), M.w - 4, M.h, `data-cl-mode="${m}"`, X.modeWord(m).toUpperCase(), X.modeWord(m), { press: is, on: is, tip: msg('drum-mode-' + m + '-tip'), ...(is ? { cap: q.on, ink: '#1b1c20' } : {}) }); });
+  /** @param {number} k @param {number} i @param {string} cls @param {string} box */
   const hole = (k, i, cls, box, inner = '') => { const there = i < pat.len, lit = there && hit(k, i); out.push(`<button type="button" class="${cls}${lit ? ' is-on' : ''}${there && hard(k, i) ? ' is-hard' : ''}${k === state.voice ? ' is-mine' : ''}" data-cl-step="${i}"${q.card ? ` data-cl-pad="${k}"` : ''} aria-pressed="${lit}" aria-label="${said(k < 0 ? 'ACCENT' : V[k][0], k, i)}"${there ? '' : ' disabled'} style="${box}"><i data-cl-lamp="${i}" data-on="0"></i>${inner}</button>`); };
+  /** @param {number} k @param {number} i @param {number} w @param {number} h @param {string} colour */
   const signs = (k, i, w, h, colour) => { const l = k >= 0 && i < pat.len && all[k][i] ? X.extras(pat, k, i, all[k][i]) : [], most = Math.floor((h - 1) / 12); if (l.length > most) l.splice(0, 2, l[0][0] + l[1]); /* (a flam that is rolled too: one line) */ return l.length ? `<svg class="pt-ink" aria-hidden="true" style="--pt-ink:${colour}">${l.map((t, j) => fit(t, w / 2, h / 2 + 4.6 + (j - (l.length - 1) / 2) * 12, w - 6)).join('')}</svg>` : ''; };
   if (q.card) { // (a page of the card on a phone is eight steps of six drums and the accents, so that a hole is as large as a finger and the card is no longer than the screen: the row of drums that is in hand)
     const C = at.card, per = phone ? 8 : 16, half = phone ? state.half || 0 : 0, first = from + half * 8; const CARD = q.light ? '#e9dcc0' : '#3c3427'; let print = ''; if (!q.light) out.push(`<div class="db-card" style="left:${C.x}px;top:${C.y}px;width:${C.w}px;height:${C.h}px"></div>`);
@@ -88,6 +99,7 @@ function steps(o) {
     hole(state.voice, i, 'db-step', `left:${f(x + S.gap)}px;top:${f(y)}px;width:${f(w)}px;height:${S.h}px;--cap:${q.colours[c >> 2]}`, signs(state.voice, i, w, S.h - 8, '#1b1c20')); if (c % 4 === 0 && i < pat.len) ink.push(word(String(i + 1), x + S.cw / 2, y + S.h + 13, { size: PRINT, pen: 1.15 }));
   } }
   const G = at.pattern;
+  /** @param {string} id @param {number} x @param {number} y @param {number} w @param {string} t @param {object} [more] */
   const command = (id, x, y, w, t, more = {}) =>
     small(x, y, w, 44, `data-cl-do="${id}"`, t, t, { tip: msg('drum-key-'+id+'-tip'), ...more });
   command('len', 10, G.y, 98, X.keyWord('len') + ' ' + pat.len);
