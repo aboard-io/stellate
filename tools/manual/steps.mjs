@@ -36,6 +36,9 @@ const panels = {
   'aging.md':['spl/film/loss.spl'], 'builder.md':['machine-builder.js'], 'walnut.md':['spl/faces/walnut.spl'],
   'video-synth.md':['os/core/video-score.js'], 'video.md':['os/app/film-cut.js','kit/video-pictures.js'],
   'pictures.md':['kit/video-pictures.js'], 'timeline.md':['genre-qualities.js'],
+  'fever.md':['kit/classics/fever.js'], 'milk-crate.md':['kit/classics/crate.js'],
+  'semi-modulars.md':['kit/classics/triphammer.js','kit/classics/taproot.js','kit/classics/telltale.js','os/core/rack-whole.js'],
+  'switchback.md':['spl/libraries/modular/switchback-control.spl','spl/libraries/modular/switchback-sound.spl','spl/libraries/modular/switchback.spl'],
   'racks.md':['rack-case.js','kit/classics/wavecube.js','os/core/rack-whole.js','os/core/rack-fx.js'], 'studios.md':['drone-lab.js','drone-voices.js','stellate-85.js','stellate-85-voices.js'],
 };
 const panelLabels = new Map();
@@ -46,6 +49,14 @@ for (const [page, files] of Object.entries(panels)) {
   }
   panelLabels.set(page, names);
 }
+// SWITCHBACK's panels print a row or a number after a word: f"RISE {l}" is RISE A to RISE D, f"IN {n}" is IN 1 to IN 8.
+for (const file of panels['switchback.md']) for (const [,word] of read(file).matchAll(/f"([A-Z][A-Z ]*)\{[a-z]\}"/g))
+  for (const mark of 'ABCD12345678') panelLabels.get('switchback.md').add(word + mark);
+// The display draws these on its tabs and keys: a filter's number, a ring's two rows, KEPT and the telling that is kept.
+panelLabels.get('fever.md').add('1');
+for (const sign of ['1', '2', 'KEPT']) panelLabels.get('semi-modulars.md').add(sign);
+// A crate's keys are the names of its recordings.
+for (const name of ['DUST', 'SNARE']) panelLabels.get('milk-crate.md').add(name);
 // The rhythm picker prints a percentage on the full-snap button.
 for (const [,label] of read('lock-pick.js').matchAll(/btn\('snap-full','([^']+)'/g))
   panelLabels.get('studios.md').add(label);
@@ -166,6 +177,10 @@ export const screens = {
   "play-return.md": /^$/,
   "play-rock.md": screen("tree-.*"),
   "products.md": screen("bar-.*", "daw-.*", "dev-.*", "doc-.*", "folder-.*", "song-menu-.*", "stellate-.*", "studio-.*", "app-arrange", "app-hear", "builder-title", "dock-devices", "drone-lab-open-as-a-new-song", "hand-title", "lesson-room-keep-as-my-song", "model-lab-close", "shelves-learn", "shelves-scripts", "shelves-studios", "tx-spl"),
+  "fever.md": screen("shelves-racks"),
+  "milk-crate.md": screen("crate-.*", "harmony-does-change", "daw-.*"),
+  "semi-modulars.md": screen("shelves-racks"),
+  "switchback.md": screen("shelves-racks"),
   "racks.md": screen("builder-.*", "drone-.*", "finder-.*", "folder-.*", "rack-.*", "song-menu-.*", "stellate-.*", "track-.*", "app-undo", "daw-mute-short", "daw-solo-short", "dock-mixer", "io-out-number", "labs-repeat-73", "lesson-sound-r", "notes-base-any-do", "shelves-racks", "tree-x", "tree-y", "tree-z", "vocal-cube"),
   "recording.md": screen("alike-.*", "clip-.*", "recording-.*", "sung-.*", "tree-.*", "daw-record-and-edit"),
   "reference.md": screen("daw-.*", "ref-.*", "app-play", "app-undo", "labs-repeat-7"),
