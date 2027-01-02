@@ -60,7 +60,7 @@ const SEEDS = [42, 1988, 2026];
 let totalSteps = 0;
 const startMs = Date.now();
 
-// 1. Fuzz EVERY REPL command in CMD_SPECS (valid & edge-case inputs) across 3 seeds (~750 steps)
+// 1. Fuzz EVERY word of the console (valid & edge-case inputs) across 3 seeds (~750 steps)
 const REPL_SAMPLES = {
   intel: () => 'intel',
   labs: () => pick(['labs', 'labs ir', 'labs verblab', 'labs nosuch'], curRng),
