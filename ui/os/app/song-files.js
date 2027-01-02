@@ -81,6 +81,10 @@ const ADDRESS = /^[^#]*#?([sp])=/, EARLY = (/** @type {unknown} */ e) => e insta
 /** the track a sound from elsewhere goes on: the one in front, or the first that plays a sound @param {CommandCtx} c */
 const forSound = c => Math.max(0, c.tr?.mode < 3 ? c.t : c.s.tracks.findIndex(x => x.mode < 3));
 C.defs('files', [
+  { id: 'song.recorded', outside: 'its recordings are kept on this computer', args: { song: 'obj', media: 'list?', name: 'str?', entry: 'str?', still: 'fn?' }, writes: ['tracks', 'scenes', 'sections'], label: 'OPEN A SONG AND ITS RECORDINGS', noIcon: 'a song',
+    tip: 'Put a whole song in the place of this one, with the recordings that came with it. Undo brings back what was there. still: asked again when the recordings are in, so a page that was closed meanwhile does not change the song',
+    when: (c, a) => Array.isArray(a.song?.tracks) && a.song.tracks.length > 0, whyNot: 'That is not a song', gen: () => null, walk: 'a song with its recordings in hand',
+    run: (c, a) => A.openRecorded({ song: a.song, media: a.media }, () => !a.still || !!a.still(), (/** @type {any} */ s) => C.exec('song.load', { song: s, name: a.name, entry: a.entry }) !== false) },
   { id: 'song.openLink', outside: 'it waits for a song to be read', args: { url: 'str' }, writes: ['tracks', 'scenes', 'sections'], words: ['address', 'url', 'shared', 'paste'], label: 'OPEN A LINK', icon: 'link',
     tip: 'Open the address of a song, as song.link makes it, or of a sound, which goes on the track in front. Undo brings back what was there', examples: [{ say: 'open this link', args: { url: '#s=…' } }],
     when: (c, a) => ADDRESS.test(a.url || ''), whyNot: 'Give it the address of a song or a sound made here', gen: () => null, walk: 'an address that song.link made',

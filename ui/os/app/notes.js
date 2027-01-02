@@ -621,18 +621,18 @@ A.noteDefs([
     value: { path: c => ['tracks', c.t, 'shuffle'], min: 0, max: 100, def: 0 }, gen: (c, r) => ({ value: rnd(r, 101) }) },
   { id: 'track.div', args: {}, label: 'STEP', short: 'STEP', noIcon: 'a choice', tip: 'How long each step is', value: { path: c => ['tracks', c.t, 'div'], choices: () => D.DIVS }, gen: (c, r) => ({ value: rnd(r, 5) }) },
   { id: 'notes.abc', args: {}, label: 'COPY ABC', short: 'ABC', icon: 'dup', requires: ['!drum'], tip: 'Copy this pattern as standard ABC 2.2 music notation', gen: () => ({}),
-    run: c => {
+    outside: 'it puts words on the clipboard', when: () => !!/** @type {any} */ (window).S88Abc, whyNot: 'Nothing here writes ABC',
+    run: async c => {
       const Abc = /** @type {any} */ (window).S88Abc;
-      if (!Abc) return;
       const text = Abc.patternToAbc(c.pat, { bpm: c.s.bpm || 120, key: c.s.key || 0, minor: String(c.s.scale || '').toLowerCase().includes('min') || Number(c.s.scale) === 1 });
-      if (M.clipboard && M.clipboard.set) M.clipboard.set(text);
+      if (!await Host.copy(text)) { Host.say('Nothing here can copy for you'); return false; }
       Host.say('Copied ABC 2.2 notation for ' + (c.pat.name || 'pattern'));
     } },
   { id: 'notes.svg', args: {}, label: 'SAVE SVG', short: 'SVG', icon: 'dup', requires: ['!drum'], tip: 'Save this pattern as a drawn score, an SVG file', gen: () => null,
+    outside: 'it hands over a file', when: () => !!(/** @type {any} */ (window).S88ScoreEngrave || /** @type {any} */ (window).S88Abc), whyNot: 'Nothing here draws a score',
     run: c => {
       const Eng = /** @type {any} */ (window).S88ScoreEngrave;
       const Abc = /** @type {any} */ (window).S88Abc;
-      if ((!Eng && !Abc) || !Host.exportFile) return;
       let svg = '';
       if (Eng && Eng.renderPattern) {
         const res = Eng.renderPattern(c.s, c.t, c.p, { width: 900 });
@@ -641,9 +641,8 @@ A.noteDefs([
         const text = Abc.patternToAbc(c.pat, { bpm: c.s.bpm || 120, key: c.s.key || 0, minor: String(c.s.scale || '').toLowerCase().includes('min') || Number(c.s.scale) === 1 });
         svg = Abc.svgFile(text, { width: 900 });
       }
-      if (!svg) return;
-      let bin = ''; for (const b of new TextEncoder().encode(svg)) bin += String.fromCharCode(b);
-      Host.exportFile((c.pat.name || 'score').replace(/[^a-z0-9_-]/gi, '_') + '.svg', btoa(bin), 'image/svg+xml');
+      if (!svg) { Host.say('There are no notes to draw'); return false; }
+      if (!A.give((c.pat.name || 'score').replace(/[^a-z0-9_-]/gi, '_') + '.svg', new TextEncoder().encode(svg), 'image/svg+xml')) return false;
       Host.say('Saved the score as SVG');
     } },
   { id: 'roll.fold', args: { value: 'int' }, label: 'FOLD', short: 'FOLD', icon: (c,a)=>foldChoices[a.value ?? foldMode()]?.icon || 'fold',

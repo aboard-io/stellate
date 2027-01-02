@@ -3,10 +3,10 @@
 // now; and the Studio loads every package that holds a part of it.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { loadList } from '../tools/os_files.mjs';
-import { ACTS, writes } from '../tools/graph_check.mjs';
+import { ACTS, CALLS, DOORS, acted, bare, called, doors, machine, read, unsaid, writes } from '../tools/graph_check.mjs';
 import { boot } from './headless.js';
 const at = (/** @type {string} */ f) => new URL('../' + f, import.meta.url), json = (/** @type {string} */ f) => JSON.parse(readFileSync(at(f), 'utf8'));
 const H = boot(); await H.ready;
@@ -22,14 +22,30 @@ const ok = (/** @type {string} */ s) => console.log('ok   ' + s);
   for (const [f, x] of Object.entries(allowed)) assert.ok(x.why && x.why.length > 20, f + ' says why');
   ok('no page writes the song without a command, but ' + Object.values(allowed).reduce((n, x) => n + x.writes, 0) + ' places in ' + Object.keys(allowed).length + ' files that say why');
 }
-{ // what the pages still do to the machine without a command: it may only get less
-  /** @type {Record<string, number>} */ const allowed = json('tools/graph_acts.json');
-  /** @type {Record<string, ReturnType<typeof writes>>} */ const found = {}; for (const w of writes(ACTS)) (found[w.file] ??= []).push(w);
-  const over = Object.entries(found).filter(([f, l]) => l.length > (allowed[f] || 0)).map(([f, l]) => f + ' (' + (allowed[f] || 0) + ' allowed): ' + l.map(w => 'line ' + w.line + ' ' + w.kind).join(', '));
-  assert.deepEqual(over, [], 'a page sounds, plays, saves or works out a change by itself: give it a command in ui/os/app');
-  const less = Object.entries(allowed).filter(([f, n]) => (found[f] || []).length < n).map(([f]) => f);
-  assert.deepEqual(less, [], 'there is less than tools/graph_acts.json allows: node tools/graph_check.mjs --acts --write');
-  ok('the pages do ' + Object.values(found).flat().length + ' things to the machine without a command, in ' + Object.keys(found).length + ' files, and no more');
+{ // the machine is worked by commands: nothing in a page sounds a note, moves the transport, tells the engine or the host something, or keeps a file
+  assert.deepEqual(acted().map(w => w.file + ':' + w.line + ' ' + w.text), [], 'a page sounds, plays, saves or works out a change by itself: give it a command in ui/os/app');
+  // no page calls a function of the app or the engine that does something: what it may call only answers, or says why it is no command
+  const reads = json('tools/graph_reads.json'), by = new Set();
+  assert.deepEqual(unsaid().map(w => w.file + ':' + w.line + ' ' + w.text), [], 'if it does something, give it a command and run that. If it only answers, name it in tools/graph_reads.json');
+  for (const w of writes(CALLS)) if (!machine(w.file)) by.add(w.kind + ' ' + called(w.text));
+  const names = ['app', 'engine'].flatMap(k => [...reads.asks[k], ...Object.keys(reads.told[k])].map(n => k + ' ' + n));
+  assert.deepEqual(names.filter(n => !by.has(n)), [], 'tools/graph_reads.json names what no page calls any more: take it out');
+  for (const x of [reads.machine, reads.told.app, reads.told.engine]) for (const [n, why] of Object.entries(x)) assert.ok(why.length > 20, n + ' says why');
+  // no page opens the browser's sound, its store, a device or a file by itself, but where it is allowed
+  const open = json('tools/graph_doors.json');
+  assert.deepEqual(doors().map(([f, is, may]) => f + ': ' + is + ' now, ' + may + ' allowed'), [], 'a page opens a door of its own: give the act a command, or say why it is none in tools/graph_doors.json');
+  for (const [f, x] of Object.entries(open)) assert.ok(x.why.length > 20, f + ' says why');
+  // (each is seen to find what it is for)
+  const finds = (/** @type {string} */ code, /** @type {typeof CALLS} */ kinds) => read('a.js', code, kinds).length;
+  assert.deepEqual([finds('M.noteOn(0, 60, 100);', ACTS), finds('A.transport(1)', ACTS), finds('A.selectTrack(2)', CALLS), finds('new AudioContext()', DOORS), finds("localStorage.setItem('a', 1)", DOORS), finds('a.download = name', DOORS), finds("C.exec('track.select', { t: 2 })", [...ACTS, ...CALLS, ...DOORS])], [1, 1, 1, 1, 1, 1, 0]);
+  ok('nothing works the machine but commands: ' + names.length + ' functions that pages call only answer or say why, and ' + Object.keys(open).length + ' files open a door and say why');
+}
+{ // what a command asks of the host is there: a save that no host has would say it saved, and save nothing
+  const asked = /** @type {Map<string, string>} */ (new Map()), set = readFileSync(at('ui/os/host/browser.js'), 'utf8') + readFileSync(at('ui/lesson-room.js'), 'utf8');
+  for (const d of ['app', 'core', 'video']) for (const f of readdirSync(at('ui/os/' + d)).filter(f => f.endsWith('.js'))) for (const m of bare(readFileSync(at('ui/os/' + d + '/' + f), 'utf8')).matchAll(/(?<![\w.])Host\??\.(\w+)/g)) asked.set(m[1], d + '/' + f);
+  assert.ok(asked.size > 20);
+  assert.deepEqual([...asked].filter(([n]) => !(n in globalThis.window.S88Host) && !new RegExp('S88Host\\.' + n + ' = |\\b' + n + ': host\\.').test(set)).map(([n, f]) => 'Host.' + n + ' in ' + f), [], 'no host has this');
+  ok('every one of the ' + asked.size + ' things that commands ask of the host is there');
 }
 { // read whole, with no screen
   const g = C.graph(), TYPES = /^(int|num|bool|str|fn|obj|list|null|any)(\|(int|num|bool|str|fn|obj|list|null|any))*$/, bad = [];

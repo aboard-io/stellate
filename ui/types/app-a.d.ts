@@ -403,6 +403,7 @@ interface S88AppApi {
   versionOps(s: Song, a: InsWhere & { whole?: unknown }, version: any): Op[];
   compared: { at: { bar: number; secs: number } | null; says: string; watch(f: (says: string) => void): () => void };
   referenceMath?: any;
+  give(name: string, bytes: Uint8Array, mime: string): boolean;
   effectIcon(program?: MicroProg | null): string;
   userInsert(song: Song, prog: number, defaults?: number[]): Insert;
   insModes(type: string | undefined): { label: string; group?: string; tip?: string }[];

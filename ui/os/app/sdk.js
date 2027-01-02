@@ -1459,6 +1459,9 @@ C.defs('studios', [
       const names = COMPONENTS.map(c => c.kind).join(', ');
       if (!A.consoleList?.(names)) Host.say(COMPONENTS.length + ' parts to build pages of. The console lists them');
     } },
+  { id: 'sdk.act', args: { action: 'any' }, label: 'DO WHAT A STUDIO SAYS', noIcon: 'a studio does it', words: ['button', 'pad'], tip: 'Do what a studio\u2019s script gives to one of its keys: { do: \'note\', track, midi }, { do: \'set\', key, value }, { do: \'cmd\', cmd, args }, or a list of them',
+    when: (_c, a) => !!a.action && typeof a.action === 'object', whyNot: 'Give it { do: ... }, as a studio writes it', examples: [{ say: 'play a note', args: { action: { do: 'note', track: 0, midi: 60 } } }],
+    gen: () => ({ action: { do: 'set', key: 'page', value: 1 } }), run: (_c, a) => { runAction(a.action); } },
   { id: 'sdk.copySpec', args: {}, label: 'LLM SPEC', icon: 'studyCode',
     tip: 'Copy the live single-page Stellate SDK prompt contract to clipboard for any LLM', gen: () => ({}),
     run: () => {

@@ -244,7 +244,7 @@ const soundOf = async a => {
   if (f && !got) Host.say(msg('files-cannot-read', { files: f.name }));
   return got && { ...got, ...how };
 };
-const hearNo = (/** @type {CommandArgs} */ a) => a.media != null ? !takeOf(a.media) ? 'There is no such take' : (a.from || 0) >= takeFrames(a) || a.len != null && a.len < 1 ? 'There is nothing there in the recording' : '' : L.notHanded(a);
+const hearNo = (/** @type {CommandArgs} */ a) => a.media != null ? !takeOf(a.media) ? 'There is no such take' : (a.from || 0) >= takeFrames(/** @type {any} */ (a)) || a.len != null && a.len < 1 ? 'There is nothing there in the recording' : '' : L.notHanded(a);
 const hasTake = (/** @type {CommandCtx} */ c) => !!(clipOf(c) && takeOf(clipOf(c).media));
 /** @type {Record<string, AudioClipField>} */
 const CLIPF = { at: ['AT', 0, 1 << 20, 0, 4, 'Where the clip starts, by the beat'], loops: ['LOOPS', 1, 64, 1, 1, 'How many times the clip plays, end to end'],

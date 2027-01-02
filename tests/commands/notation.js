@@ -234,19 +234,18 @@ module.exports = (H, assert) => {
   T['notation: notes.svg uses S88ScoreEngrave without requiring S88Abc'] = async () => {
     await setupScoreSong();
     const prevAbc = window.S88Abc;
-    const prevExport = window.S88Host.exportFile;
+    const prevDownload = window.S88Host.download;
     let got = null;
     try {
       window.S88Abc = new Proxy({}, { get(_, k) { throw new Error('Forbidden S88Abc access: ' + String(k)); } });
-      window.S88Host.exportFile = (name, b64, mime) => { got = { name, b64, mime }; };
+      window.S88Host.download = (name, bytes, mime) => { got = { name, bytes, mime }; return true; };
       await run('notes.svg', {});
       assert(got && got.name.endsWith('.svg') && got.mime === 'image/svg+xml', 'notes.svg exports .svg file');
-      const svgText = Buffer.from(got.b64, 'base64').toString('utf8');
+      const svgText = Buffer.from(got.bytes).toString('utf8');
       assert(svgText.includes('<svg') && svgText.includes('score-note'), 'notes.svg exports direct vector SVG');
     } finally {
       window.S88Abc = prevAbc;
-      if (prevExport === undefined) delete window.S88Host.exportFile;
-      else window.S88Host.exportFile = prevExport;
+      window.S88Host.download = prevDownload;
     }
   };
 

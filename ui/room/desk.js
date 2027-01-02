@@ -323,7 +323,7 @@ function look(kind) {
     draw(P,t) {
       if (t.slot === -1) return W.S88ConsoleLook.small(P);
       const keep = t.keep || {};
-      W.S88App.mixBegins?.();
+      if (!W.S88App.U.mix.ab) W.S88C.exec('mix.abBegin', {});
       const playing = W.S88App.playing() && mixer.played;
       const live = playing ? (keep.lanes ||= new Map()) : null;
       if (live) {

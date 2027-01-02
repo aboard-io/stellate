@@ -5,16 +5,16 @@
 //   node tools/graph_check.mjs --count     the counts only
 //   node tools/graph_check.mjs --loose     what is given to A.editBy or song.edit as a list of changes, not to a command by its name: right for a
 //                                          control drawn from the song's shape (a value at a place); an act of its own wants a command
-//   node tools/graph_check.mjs --acts      what a page does to the machine itself (sound, transport, files) and not by a command. How many each file
-//                                          may have is in tools/graph_acts.json, which may only get shorter (--acts --write)
+//   node tools/graph_check.mjs --acts      what a page does to the machine itself (sound, transport, files) and not by a command: nothing, in any file
 //   node tools/graph_check.mjs --calls     every function of the app (A.) and of the engine (M.) that a page calls and that tools/graph_reads.json does
-//                                          not name. What is named there only answers: it changes nothing and sounds nothing. Whatever acts is a command
-//   node tools/graph_check.mjs --doors     what a page opens by itself: the browser's sound, its store, a microphone or a clipboard, a file. Each file
-//                                          that may, how often and why: tools/graph_doors.json
+//                                          not name: under `asks` what only answers (it changes nothing and sounds nothing), under `told` the few that
+//                                          do something, each with why no command is missing. Whatever else acts is a command
+//   node tools/graph_check.mjs --doors     what a page opens by itself and tools/graph_doors.json does not allow: the browser's sound, its store, a
+//                                          microphone or a clipboard, a file. There each file that may says how often and why
 //   node tools/graph_check.mjs --json      [{ file, line, kind, text }]
 // The commands themselves (ui/os/app, ui/os/core, ui/os/video) are the registry's side and are not read; nor is ui/os/doc, the song's store.
 // tests/graph.test.mjs fails on what this finds outside the exceptions (tools/graph_exceptions.json).
-import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -75,8 +75,11 @@ export const DOORS = [
 ];
 /** the name that a call has @param {string} text */
 export const called = text => text.replace(/\?/g, '').replace(/^(?:(?:window|root|W)\.)?(?:A|S88App|M|S88)\./, '').replace(/\s*\.?\(.*$/s, '');
-/** what the engine is only asked, not told to do */
-const ASKED = /^\w+\.call\s*\(\s*(?:'(?:audio(?:Pcm|Reserve|Next)|table\w+|lyricSplit)'|\.\.\.)/;
+/** what the engine, the host and the store are only asked, not told to do */
+const ASKED = /^\w+\.call\s*\(\s*(?:'(?:audio(?:Pcm|Reserve|Next)|table\w+|lyricSplit|sungState)'|\.\.\.)|\.(?:host\??\.(?:listPlugins|getParams|onEvent)|io\??\.devices)\s*\(|\.api\s*\(\s*'(?:listSongs|scala)'/;
+const json = (/** @type {string} */ f) => JSON.parse(readFileSync(join(ROOT, 'tools', f), 'utf8'));
+/** the files that are the machine itself, and no page: tools/graph_reads.json says of each what it is @param {string} file */
+export const machine = file => Object.keys(json('graph_reads.json').machine).some(m => (m.endsWith('/') ? file.startsWith(m) : file === m));
 /** the pages' files @returns {string[]} */
 export function files(dir = UI) {
   return readdirSync(dir).sort().flatMap(name => { if (dir === UI && SKIP.has(name)) return []; const p = join(dir, name); return statSync(p).isDirectory() ? files(p) : /\.js$/.test(name) ? [p] : []; });
@@ -101,23 +104,31 @@ export function read(file, src, kinds = WRITES) {
   const lineOf = (/** @type {number} */ i) => { let a = 0, b = at.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (at[m] <= i) a = m; else b = m - 1; } return a + 1; };
   /** @type {Write[]} */ const out = [];
   for (const [kind, re] of kinds) for (const m of code.matchAll(re)) { const i = back(m.index), line = lineOf(i), col = i - at[line - 1]; out.push({ file, line, kind, text: lines[line - 1].slice(col, col + 110).trim() }); }
-  return out.filter(w => w.kind !== 'engine' || !ASKED.test(w.text)).sort((a, b) => a.line - b.line);
+  return out.filter(w => kinds !== ACTS || !ASKED.test(w.text)).sort((a, b) => a.line - b.line);
 }
 /** every write round the commands, in every page @returns {Write[]} */
 export const writes = (/** @type {[string, RegExp][]} */ kinds = WRITES) => files().flatMap(p => read(relative(ROOT, p), readFileSync(p, 'utf8'), kinds));
 
+/** what the pages do to the machine without a command @returns {Write[]} */
+export const acted = () => writes(ACTS).filter(w => !machine(w.file));
+/** the functions of the app and the engine that the pages call and that nobody has said only answer @returns {Write[]} */
+export const unsaid = () => { const r = json('graph_reads.json'); return writes(CALLS).filter(w => !machine(w.file) && !r.asks[w.kind].includes(called(w.text)) && !r.told[w.kind][called(w.text)]); };
+/** the doors that are opened and not allowed, and those allowed and not there: [file, how many there are, how many it may have] @returns {[string, number, number][]} */
+export const doors = () => {
+  const allowed = json('graph_doors.json'), /** @type {Record<string, number>} */ is = {}; for (const w of writes(DOORS)) if (!machine(w.file)) is[w.file] = (is[w.file] || 0) + 1;
+  return [...new Set([...Object.keys(is), ...Object.keys(allowed)])].map(f => /** @type {[string, number, number]} */ ([f, is[f] || 0, allowed[f]?.opens || 0])).filter(([, a, b]) => a !== b);
+};
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const flag = process.argv[2], loose = process.argv.includes('--loose'), acts = process.argv.includes('--acts'), doors = process.argv.includes('--doors');
-  const reads = JSON.parse(readFileSync(join(ROOT, 'tools/graph_reads.json'), 'utf8')), calls = process.argv.includes('--calls');
-  const all = calls ? writes(CALLS).filter(w => !reads[w.kind].includes(called(w.text))) : writes(doors ? DOORS : acts ? ACTS : loose ? LOOSE : WRITES);
-  if (acts && process.argv.includes('--write')) {
-    /** @type {Record<string, number>} */ const by = {}; for (const w of all) by[w.file] = (by[w.file] || 0) + 1;
-    writeFileSync(join(ROOT, 'tools/graph_acts.json'), JSON.stringify(by, null, 2) + '\n');
-  }
+  const flag = process.argv[2], has = (/** @type {string} */ f) => process.argv.includes(f), over = has('--doors') ? new Set(doors().map(([f]) => f)) : new Set();
+  const [all, words] = has('--calls') ? [unsaid(), 'calls of a function that tools/graph_reads.json does not name']
+    : has('--doors') ? [writes(DOORS).filter(w => over.has(w.file)), 'doors in files that open more, or fewer, than tools/graph_doors.json allows']
+    : has('--acts') ? [acted(), 'things done to the machine without a command']
+    : has('--loose') ? [writes(LOOSE), 'lists of changes, not commands by name'] : [writes(), 'writes to the song that go round the commands'];
   if (flag === '--json') console.log(JSON.stringify(all, null, 1));
   else {
     if (flag !== '--count') for (const w of all) console.log(w.file + ':' + w.line + '  ' + w.kind + '  ' + w.text);
     const by = new Map(); for (const w of all) by.set(w.file, (by.get(w.file) || 0) + 1);
-    console.log((flag === '--count' ? '' : '\n') + [...by].sort((a, b) => b[1] - a[1]).map(([f, n]) => String(n).padStart(5) + '  ' + f).join('\n') + '\n' + String(all.length).padStart(5) + (acts ? '  things done to the machine without a command' : loose ? '  lists of changes, not commands by name' : '  writes to the song that go round the commands'));
+    console.log((flag === '--count' ? '' : '\n') + [...by].sort((a, b) => b[1] - a[1]).map(([f, n]) => String(n).padStart(5) + '  ' + f).join('\n') + '\n' + String(all.length).padStart(5) + '  ' + words);
   }
 }

@@ -26,10 +26,10 @@ function field(el) {
   const fixed = el.readOnly || el.disabled;
   /** WORDS in place of what is chosen, as if they were typed: the field's own Undo knows of it */
   const put = words => { el.focus(); el.ownerDocument.execCommand(words ? 'insertText' : 'delete', false, words); };
-  const copy = () => navigator.clipboard.writeText(text);
+  const copy = async () => { if (!await W.S88C.exec('text.copy', { text })) throw Error('not copied'); };
   return [
-    { label: msg('right-cut'), off: !text || fixed, go: () => copy().then(() => put('')) },
-    { label: msg('right-copy'), off: !text, go: copy },
+    { label: msg('right-cut'), off: !text || fixed, go: () => copy().then(() => put(''), () => {}) },
+    { label: msg('right-copy'), off: !text, go: () => copy().catch(() => {}) },
     { label: msg('right-paste'), off: fixed, go: () => navigator.clipboard.readText().then(put, () => {}) },
     { label: msg('right-all'), go: () => { el.focus(); if (input) el.select(); else W.getSelection().selectAllChildren(el); } },
   ];

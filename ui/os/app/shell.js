@@ -377,6 +377,10 @@ C.defs('global', [
       if (a.on && !ok) Host.say('No microphone. Allow it, then try again');
       return !a.on || !!ok;
     } },
+  { id: 'keys.bend', args: { semis: 'num', t: 'int?', n: 'int?' }, label: 'BEND A NOTE', noIcon: 'a hand does it', words: ['pitch bend', 'glide'], tip: 'Bend what sounds on a track up or down by semitones, and by parts of one. n: only the key that is held. 0 is as it was played', gen: (c, r) => ({ semis: Math.round(r() * 24 - 12) }), requires: ['track.at'],
+    run: (c, a) => { M.pitchBend(a.t ?? c.t, a.semis, a.n); } },
+  { id: 'keys.allOff', args: {}, label: 'LET EVERY NOTE GO', icon: 'stop', words: ['panic', 'stuck note', 'all notes off'], tip: 'Every note that sounds is let go, on every track, with what still rings of it. A song that plays goes on', gen: () => ({}),
+    run: () => { M.allOff(); } },
   { id: 'keys.play', args: { n: 'int', on: 'bool?', tap: 'bool?', vel: 'int?', own: 'bool?' }, label: 'PLAY A KEY', icon: 'piano', tip: 'Play the note. Lower on the key is louder', gen: (c, r) => ({ n: 36 + Math.floor(r() * 48), vel: 100, tap: true }),
     run: (c, a) => { if (M.start) M.start(); if (a.on || a.tap) { if (!a.own && U.zones.learn) A.zoneLearn(a.n); if (a.own) M.liveNoteOn(c.t, a.n, a.vel || 100); else keyDown(c.t, a.n, a.vel || 100); U.sample.last = a.n; } if (a.tap || a.on === false) { if (a.own) M.liveNoteOff(c.t, a.n); else keyUp(c.t, a.n); } } },
   // presets, by where you are (A.presetPicker): only what fits

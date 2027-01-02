@@ -46,7 +46,7 @@ module.exports = (H,assert) => {
     /** @type {{audition:typeof A.audition, exporter?:{run(options:object):Promise<unknown>}}} */
     const app = { audition:A.audition, film:{ cut(/** @type {Score} */ song) { if (film) film.picture=song; } } };
     const root = {
-      S88Rooms:{ need() {} }, S88Surface:{ page:{ g:{ X:{ videoMods() {} } } } }, S88Video:{ project:() => ({ scenes:[{}] }) },
+      S88Rooms:{ need() {} }, S88Surface:{ page:{ g:{ X:{ videoMods() {} } } } }, S88Video:{ project:() => ({ scenes:[{}] }) }, S88VideoEngine:{}, S88NewSchool:{},
       ...Object.fromEntries(['S88TuningLine','S88Octave','S88Lock','S88Heard'].map(name=>[name,Reflect.get(window,name)])),
       S88App:app, S88Doc:doc, S88Host:{ say() {} },
       S88C:{ exec(/** @type {string} */ id, /** @type {object} */ o) {

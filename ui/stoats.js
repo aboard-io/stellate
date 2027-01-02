@@ -46,7 +46,7 @@ const ALSO = {
 let page = null;
 function stop() {
   if (!page) return; const old = page; page = null;
-  cancelAnimationFrame(old.frame); if (old.playing) root.S88C.exec('transport.stop', {}); root.S88App.stoats.listen(false); root.S88.flush(); old.dispose(); root.S88Plain.closeMenu();
+  cancelAnimationFrame(old.frame); if (old.playing) root.S88C.exec('transport.stop', {}); root.S88C.exec('stoats.aside', { on: false }); root.S88.flush(); old.dispose(); root.S88Plain.closeMenu();
 }
 
 /** what a cell becomes under a tool: a mark, a full stop for nothing @param {any} game */
@@ -136,7 +136,7 @@ function mount(el, host) {
   function open(id, track, again = false) {
     hush(true); shelf.shut(); extra = new Set(); bar = 0; follow = true; at = { row: 0, step: 0 }; peek = null; asked = { key: '', n: 0 }; help = { hints: 0, looks: 0 }; last = ''; finished = false; if (track != null) t = track;
     const l = St.game().levels.find(x => x.id === id); if (C.exec('stoats.level', { id, ...(l && (again || done(l)) ? { again: true } : {}) }) === false) { tell(C.whyNot('stoats.level', { id })); return; }
-    St.listen(!!level(), false); refresh(); if (level()) hearGoal(''); else welcome();
+    C.exec('stoats.aside', { on: !!level() }); refresh(); if (level()) hearGoal(''); else welcome();
   }
   function addDrums() { if (C.exec('track.addPreset', { kind: 'kit', name: 'Club machine kit' }) !== false) open('own', M.song.tracks.length - 1); }
   function keep() {
@@ -225,7 +225,7 @@ function mount(el, host) {
   const per = v => { if (level()) { const { bar: n } = metre(); return Math.min(v.length, Math.max(1, Math.floor(16 / n)) * n); } return v.length <= 16 ? v.length : v.length % 16 === 0 ? 16 : v.length % 12 === 0 ? 12 : 16; };
   function refresh() {
     const l = level(), spot = here(); view = spot ? St.view(song(), spot.t, spot.p) : null;
-    if (l && !A.audition?.holds?.('stoats')) St.listen(true, hears === 'goal', { rounds: hears === 'goal' ? 2 : 0, only, slow }); // (a song loaded, or a step too far back: begun again)
+    if (l && !A.audition?.holds?.('stoats')) C.exec('stoats.aside', { on: true, goal: hears === 'goal', rounds: hears === 'goal' ? 2 : 0, ...(only ? { only } : {}), slow }); // (a song loaded, or a step too far back: begun again)
     put(levelName, l ? nameOf(l) : spot ? msg('stoats-own-on', { track: M.song.tracks[spot.t].name }) : msg('stoats-own'));
     const need = new Set(l && spot ? Object.keys(l.goal).map(w => St.padOf(M.song.tracks[spot.t], w)) : []);
     rows = view ? view.lines.filter(q => q.hits || need.has(q.pad) || extra.has(q.pad)) : [];
@@ -334,23 +334,23 @@ function mount(el, host) {
   const world0 = x => { let b = -1; for (const e of grid.querySelectorAll('.st-beat')) if (+e.dataset.beat <= x) b = Math.max(b, +e.dataset.beat); return b; };
   function tick(ms) {
     if (!box.isConnected) { stop(); return; } page.frame = requestAnimationFrame(tick);
-    const now = A.playing(); if (now !== was) { was = now; if (!now && hears && ms - began > 400) { const h0 = hears; hears = ''; St.listen(!!level(), false, { slow }); if (h0 === 'goal') advise(); } buttons(); }
+    const now = A.playing(); if (now !== was) { was = now; if (!now && hears && ms - began > 400) { const h0 = hears; hears = ''; C.exec('stoats.aside', { on: !!level(), slow }); if (h0 === 'goal') advise(); } buttons(); }
     if (document.hidden) return; if (plain || shelf.shown()) { if (hears === 'goal') { const spot = here(); if (spot && ms - began > 700 && M.playSteps[spot.t] >= view.length * 2) hush(); } return; }
     const spot = here(), key = spot ? spot.t + ':' + spot.p : ''; if (key !== where0) { where0 = key; refresh(); }
     const on = active() || hears === 'goal'; if (!on && still && resting === (!level() && A.playing())) return; still = !on; if (!on) follow = true; draw(ms);
   }
   const changed = () => { if (!page) return; const l = level(); if (!l && M.song.tracks[t]?.mode !== 3) t = drums()[0] ?? -1; still = false; refresh(); buttons(); if (!mineNow && l) judged(null); };
-  const visible = () => { if (document.hidden) { St.listen(false); M.flush(); } else { seen = ''; refresh(); } };
+  const visible = () => { if (document.hidden) { C.exec('stoats.aside', { on: false }); M.flush(); } else { seen = ''; refresh(); } };
   function fail(e) { root.S88Faults.error('the hillside is not drawn, so the plain table is shown', e); broken = String(e?.message || e); wait.hidden = false; put(wait, msg('stoats-no-picture')); if (!plain) flip(true); }
   /** the patterns, once. Then the room begins: where one was, or with the book open */
   async function fetchBook() {
-    try { const got = await Book.load(); if (page !== me) return; St.learn(got.text); book = got.book; pair = null; shelf.set(book); refresh(); buttons(); if (level()) { St.listen(true, false); advise(); } else { welcome(); if (!St.state().level) shelf.open(); } }
+    try { const got = await Book.load(); if (page !== me) return; St.learn(got.text); book = got.book; pair = null; shelf.set(book); refresh(); buttons(); if (level()) { C.exec('stoats.aside', { on: true }); advise(); } else { welcome(); if (!St.state().level) shelf.open(); } }
     catch (e) { root.S88Faults.error('the book of patterns did not come', e); if (page === me) { shelf.lost(); welcome(); } }
   }
   const watch = new ResizeObserver(([e]) => { const r = e.contentRect; if (Math.abs(r.width - size.w) + Math.abs(r.height - size.h) < 1) return; size = { w: r.width, h: r.height }; if (!field.hidden) lay(); }), still2 = () => { still = false; };
   page = { box, frame: 0, at: null, struck: [], playing: false, get stage() { return stage; }, get broken() { return broken; }, get book() { return book; }, dispose() { watch.disconnect(); Doc.listeners.splice(Doc.listeners.indexOf(changed) >>> 0, Doc.listeners.includes(changed) ? 1 : 0); document.removeEventListener('visibilitychange', visible); calm.removeEventListener('change', still2); stage?.stop(); stage = null; } };
   const me = page; watch.observe(field); Doc.listeners.push(changed); document.addEventListener('visibilitychange', visible); calm.addEventListener('change', still2);
-  if (level()) St.listen(true, false); refresh(); buttons(); if (level()) welcome(); else tell(msg('stoats-book-wait')); page.frame = requestAnimationFrame(tick); fetchBook();
+  if (level()) C.exec('stoats.aside', { on: true }); refresh(); buttons(); if (level()) welcome(); else tell(msg('stoats-book-wait')); page.frame = requestAnimationFrame(tick); fetchBook();
   Stage.create(field, { tap: touchAt, again: () => { seen = ''; lay(); }, struck: q => { me.struck.push(q); if (me.struck.length > 400) me.struck.splice(0, 200); } }).then(s => { if (page !== me) { s.stop(); return; } stage = s; seen = ''; lay(); }, fail);
 }
 root.S88Stoats = { mount, stop, change, ears, get page() { return page; } };

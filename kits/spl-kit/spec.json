@@ -4540,6 +4540,9 @@
       "lane",
       "value"
     ],
+    "design.genre.lend": [
+      "genre"
+    ],
     "design.genre.length": [
       "track"
     ],
@@ -6420,6 +6423,12 @@
     "jam.offer": [],
     "jam.sync": [],
     "jam.syncPlay": [],
+    "keys.allOff": [],
+    "keys.bend": [
+      "semis",
+      "track",
+      "pitch"
+    ],
     "keys.hear": [
       "notes",
       "track",
@@ -7105,6 +7114,7 @@
     "mix.ab": [
       "mix"
     ],
+    "mix.abBegin": [],
     "mix.abForget": [],
     "mix.aging": [
       "id",
@@ -9863,6 +9873,9 @@
     "scores.open": [
       "id"
     ],
+    "sdk.act": [
+      "action"
+    ],
     "sdk.builder": [
       "fromRoom",
       "fromPlay",
@@ -10396,6 +10409,13 @@
     "song.put": [
       "value"
     ],
+    "song.recorded": [
+      "song",
+      "media",
+      "name",
+      "entry",
+      "still"
+    ],
     "song.ref": [
       "note",
       "frequency"
@@ -10629,6 +10649,13 @@
       "track",
       "i",
       "beats"
+    ],
+    "stoats.aside": [
+      "on",
+      "goal",
+      "rounds",
+      "only",
+      "slow"
     ],
     "stoats.hear": [
       "goal",

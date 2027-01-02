@@ -240,7 +240,9 @@ A.moveTrack = (from, to) => {
 };
 // Report a command's result only once the store has accepted its ops: the words to say, or what to do then.
 /** @type {WeakMap<Op, string | (() => void)>} */
-/** @type {WeakMap<object, string | (() => void)>} */ const messages = new WeakMap();
+const messages = new WeakMap();
+/** a file handed to the person. Where nothing can take it, that is said, and it is false @param {string} name @param {Uint8Array} bytes @param {string} mime @returns {boolean} */
+A.give = (name, bytes, mime) => Host.download(name, bytes, mime) || (Host.say('Nothing here can take a file'), false);
 A.sayOnEdit = (ops, message) => {
   if (ops[0]) messages.set(ops[0], message);
   return ops;
@@ -254,7 +256,7 @@ Doc.listeners.push((_why, ops) => {
       if (U.roll.pat) U.roll.pat.t = goes(U.roll.pat.t);
     }
     const message = messages.get(op);
-    if (typeof message === 'function') { messages.delete(op); message(); } else if (message) { messages.delete(op); if (typeof message === 'string') Host.say(message); else /** @type {() => void} */ (message)(); }
+    if (typeof message === 'function') { messages.delete(op); message(); } else if (message) { messages.delete(op); Host.say(message); }
   }
 });
 

@@ -39,7 +39,7 @@ function open(track,clip=0,tab='clips') {
   Object.assign(view,{track,clip,tab});
   const c=tracks().find(t=>t.id===track)?.clips.find(x=>x.id===clip);
   if (c) view.beat=c.at;
-  W.S88App.nav.open('video');
+  W.S88C.exec('go.place', { id: 'video' });
   repaint();
 }
 function add() {

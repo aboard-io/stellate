@@ -293,6 +293,9 @@ C.defs('stoats', [
       ops.push(labs(s, { ...was, level: a.id, shuffles: { ...kept, [a.id]: shuffle } }));
       return ops;
     } },
+  { id: 'stoats.aside', args: { on: 'bool', goal: 'bool?', rounds: 'int?', only: 'str?', slow: 'bool?' }, writes: [], noIcon: 'a page does it', label: () => msg('stoats-aside'), tip: () => msg('stoats-aside-tip'),
+    when: (/** @type {any} */ c, /** @type {any} */ a) => !a.on || (!!place(c.s) && !actorNo(a)), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => place(c.s) ? actorNo(a) : msg('stoats-keep-no'), gen: () => ({ on: false }),
+    run(/** @type {any} */ _c, /** @type {any} */ a) { listen(a.on, !!a.goal, { rounds: a.rounds || 0, only: a.only || '', slow: !!a.slow }); return a.on ? 'on' : 'off'; } },
   { id: 'stoats.hear', args: { goal: 'bool?', only: 'str?', slow: 'bool?', on: 'bool?' }, writes: [], icon: 'stoat', label: () => msg('stoats-listen'), tip: () => msg('stoats-hear-tip'),
     when: (/** @type {any} */ c, /** @type {any} */ a) => !!place(c.s) && !actorNo(a), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => place(c.s) ? actorNo(a) : msg('stoats-keep-no'),
     examples: [{ say: 'hear how the level should sound', args: { goal: true } }, { say: 'play my beat slowly', args: { slow: true } }], gen: () => ({ goal: true }),

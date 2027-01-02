@@ -700,7 +700,7 @@ function renderSdkStudio(container, spec, host, roomPath) {
       st.autoPts.sort((a, b) => a.x - b.x);
     } else if (sdk) {
       if (!/^(clear_pat|commit_grid|evolve_grid)$/.test(op)) st.played = true;
-      sdk.runAction(act);
+      root.S88C.exec('sdk.act', { action: act });
     }
   }
 
@@ -1007,7 +1007,7 @@ function renderSketch(container, spec, host, source) {
       const current = () => runtime.activeSpec === spec && open.isConnected;
       open.disabled = true;
       try {
-        await root.S88App.openRecorded(st, current, s => host.keepSong(s, spec.title));
+        if (current()) await host.keepSong(st.song, spec.title, false, { media: st.media, still: current });
       } catch (e) { if (current()) { st.say = e.message; paint(); } }
       finally { open.disabled = false; }
     });

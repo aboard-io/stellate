@@ -92,7 +92,7 @@ const PLACE = { slot: 'int?', t: 'int?', pad: 'int?', g: 'int?', loss: 'int?' },
 const firstLab = (/** @type {CommandCtx} */ c) => { for (const [t, tr] of c.s.tracks.entries()) { const slot = A.inserts(tr).findIndex(x => x && kindOf(x.type)); if (slot >= 0) return { t, slot }; } return null; };
 
 /** a text handed over as a file. Where nothing can take it, it says so @param {string} name @param {string} text @param {string} [mime] */
-const gave = (name, text, mime) => Host.download(name, new TextEncoder().encode(text), mime || 'text/plain;charset=utf-8') || (Host.say('Nothing here can take a file'), false);
+const gave = (name, text, mime) => A.give(name, new TextEncoder().encode(text), mime || 'text/plain;charset=utf-8');
 C.defs('global', [
   { id: 'text.copy', outside: 'it puts words on the clipboard', args: { text: 'str' }, writes: [], label: 'COPY THE WORDS', noIcon: 'its words say it', tip: 'Put a text on the clipboard: a script, a link, a list', examples: [{ say: 'copy this', args: { text: 'https://example.com/song' } }],
     when: (c, a) => !!a.text, whyNot: () => 'There are no words to copy', gen: () => ({ text: 'A SONG' }), run: (c, a) => Host.copy(a.text).then(ok => ok || (Host.say('Nothing here can copy for you: choose the words and copy them by hand'), false)) },

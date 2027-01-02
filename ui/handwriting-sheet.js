@@ -161,7 +161,7 @@ function mount(el, host) {
 
     hand = next;
     sel = [];
-    if (next.t != null) { A.selectTrack(next.t); host?.changed?.(next.t); }
+    if (next.t != null) { C.exec('track.select', { t: next.t }); host?.changed?.(next.t); }
     if (!quiet) { listenIn(); look(); }
     changed();
   }
@@ -240,7 +240,7 @@ function mount(el, host) {
   delete A.chalk.go;
   start(opening?.t);
   if (opening && opening.t === T()) {
-    A.selectTrack(opening.t);
+    C.exec('track.select', { t: opening.t });
     if (host?.selectedTrack?.() !== opening.t) host?.changed?.(opening.t);
   }
   const lock = Pick.row({ song,
@@ -385,7 +385,7 @@ function mount(el, host) {
       go() {
         const sound = A.chalk.instrument(kind);
         if (!sound) return say(msg('chalk-waits'));
-        A.selectTrack(t);
+        C.exec('track.select', { t });
         if (C.exec('sound.put',{sound}) !== false) changed();
       },
     })),{label:msg('sheet-sound')});
@@ -2616,7 +2616,7 @@ function mount(el, host) {
     if (document.hidden || !width) return;
     if (voice.sample) { audition(...voice.sample, false); voice.sample = null; }
     if (voice.bend != null) {
-      M.pitchBend(voice.t, voice.bend, voice.on[0]);
+      C.exec('keys.bend', { t: voice.t, semis: voice.bend, n: voice.on[0] });
       voice.bend = null;
     }
     listenIn(); // (a take is over, or another chalk is in hand)

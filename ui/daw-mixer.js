@@ -7,7 +7,7 @@
 // beside the strips (ui/daw-stage.js). Defines window.S88DawMixer: a function of the page's helpers (g).
 (function () {
 'use strict';
-const W = window, msg = W.S88L10n.t, M = W.S88, A = W.S88App, P = W.S88Plain, SI = W.S88SynthIcons, { h, icon, menu, fader, range } = P;
+const W = window, msg = W.S88L10n.t, M = W.S88, A = W.S88App, C = W.S88C, P = W.S88Plain, SI = W.S88SynthIcons, { h, icon, menu, fader, range } = P;
 const S = () => M.song, busy = (/** @type {{ type?: string } | null | undefined} */ x) => !!x && x.type !== 'OFF';
 const T = W.S88DawTracks, { INK, toLevel, toUp, dbText } = T;
 /** the rows of a strip that a hand may put away */
@@ -251,7 +251,7 @@ function measure(box) {
   return { small, high, strips, all, insertHeight, show };
 }
 function draw(box) {
-  A.mixBegins?.();
+  if (!A.U.mix.ab) C.exec('mix.abBegin', {});
   const { small, high, strips, all, insertHeight, show } = measure(box);
   // (a strip is at least as high as the screen, and higher where its effects and sends need it: the whole mixer is what scrolls)
   wayDeep = all;

@@ -1279,7 +1279,7 @@ function face(options) {
   }
   async function copy() {
     try {
-      await navigator.clipboard.writeText(code.value);
+      if (root.S88C ? !await root.S88C.exec('text.copy', { text: code.value }) : await navigator.clipboard.writeText(code.value)) throw Error('not copied');
       message.textContent = text('copied');
     } catch {
       code.select();

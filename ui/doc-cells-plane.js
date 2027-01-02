@@ -96,8 +96,7 @@ function cellEl(B, c, g) {
     acts.replaceChildren(...[press(c.busy ? 'Working\u2026' : mine ? 'Stop' : music() ? 'Hear' : 'Run', 'run', () => (mine ? quiet() : run(B, c, g, true)), { on: mine, off: c.busy, svg: mine ? STOP : PLAY, say: mine ? msg('doc-cells-stop-example',{index:n}) : music() ? msg('doc-cells-hear-example',{index:n}) : msg('doc-cells-run-example',{index:n}) }), c.song && press(msg('doc-cells-use-song'), 'use', async () => {
       quiet();
       try {
-        const ok = await root.S88App.openRecorded(c, () => current === B,
-          s => g.openSong(copy(s), s.name || 'Example'));
+        const ok = await g.openRecorded({ song: copy(c.song), media: c.media }, c.song.name || 'Example', { still: () => current === B });
         if (ok) g.say(msg('doc-cells-plane-it-is-your-song-now-undo'));
       } catch (e) { g.say(e.message); }
     }), c.src !== c.cell.src && press(msg('doc-cells-reset'), 'back', () => { ta.value = c.src = c.cell.src; changed(); }, { title: msg('doc-cells-plane-take-out-what-you-changed-here') })].filter(Boolean)); if (was) { const b = acts.querySelector('[data-k="' + was + '"]'); if (b) b.focus({ preventScroll: true }); }

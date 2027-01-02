@@ -157,7 +157,7 @@ function show() {
     if (id) {
       root.S88TutorialCard?.close();
       page.page.leave();
-      root.S88App.nav.song();
+      root.S88C.exec('go.song', {});
       if (!page.finder.shut) page.finder.close();
       page.finder.put(null);
       if (id === 'example') return example();

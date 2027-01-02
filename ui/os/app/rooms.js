@@ -1503,7 +1503,7 @@ C.defs('studios', [
       return ops;
     } },
   { id: 'studio.floppy', args: {}, label: 'FLOPPY', icon: 'save',
-    tip: 'Export this studio as a shareable Studio Floppy PNG cartridge',
+    tip: 'Export this studio as a shareable Studio Floppy PNG cartridge', outside: 'it hands over a file',
     when: () => !!spec && !!U.room.id && !U.room.busy,
     whyNot: () => 'No studio open', gen: () => ({}),
     run: async () => {
@@ -1513,11 +1513,7 @@ C.defs('studios', [
       const payload = JSON.stringify({ kind: 's88-studio-cartridge', version: 1, id, title, source: src });
       const PNG = /** @type {any} */ (window).S88PNG;
       const bytes = PNG && typeof PNG.encodeText === 'function' ? PNG.encodeText(payload, title) : new TextEncoder().encode(payload);
-      if (Host.exportFile) {
-        let b64 = '';
-        for (let i = 0; i < bytes.length; i++) b64 += String.fromCharCode(bytes[i]);
-        await Host.exportFile(id + '.studio.s88.png', typeof btoa === 'function' ? btoa(b64) : '', 'image/png');
-      }
+      if (!A.give(id + '.studio.s88.png', bytes, 'image/png')) return false;
       Host.say('STUDIO FLOPPY READY: ' + title);
       return null;
     } },

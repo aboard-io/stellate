@@ -563,7 +563,7 @@ function roomComes(box, frame, again) {
 }
 /** a rack that was only looked at goes from the song again, with its track. Nothing of it rings on */
 function unlook(room) {
-  if (Doc.lookDone(room) && !g.playing()) M.allOff();
+  if (Doc.lookDone(room) && !g.playing()) W.S88C.exec('keys.allOff', {});
 }
 /** the track that was chosen before a room took one of its own */
 function giveBack({ took }) { if (took && g.U.t === took.now && took.was < S().tracks.length) g.U.t = W.S88C.front({ track: took.was }).track; }

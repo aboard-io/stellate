@@ -268,10 +268,7 @@ async function putOn(e, t, at) {
         : await songOf(e);
       const name = genre ? g.nice(e.src.raw.name).slice(0, 24) : piece ? root.S88L10n.fromKey('tablething-start-' + e.table) : r.song.name;
       if (piece && step !== root.S88Doc.history.at(-1)) return false;
-      const open = s => g.openSong(s, name, e.kept?.entry);
-      if (r.media?.length) {
-        if (!await A.openRecorded(r, current, open)) return false;
-      } else if (!current() || !open(r.song)) return false;
+      if (!current() || !await g.openRecorded(r, name, { entry: e.kept?.entry, still: current })) return false;
       if (piece) { e.opened = M.song.id; g.enter(e.id); }
       g.say(msg(genre ? 'browse-new-song-is-open' : 'files-is-open-undo-brings-the-last',
         { name: e.name }));

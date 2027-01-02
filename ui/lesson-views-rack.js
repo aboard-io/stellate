@@ -20,7 +20,7 @@ root.S88LessonRoom.views.rack = (/** @type {any} */ c) => {
   const { h, A, C, U, M, w, live, kit, spec } = c, RS = () => root.S88RackStudio, HW = () => root.S88HwControls;
   const showing = () => U.room.phase === 'show', upper = (/** @type {any} */ s) => String(s).toUpperCase();
   /** a command on the lesson's track (the step commands go to the track chosen) */
-  const onTrack = (/** @type {string} */ id, /** @type {any} */ a) => { if (U.track !== U.room.track) A.selectTrack(U.room.track); C.exec(id, a); };
+  const onTrack = (/** @type {string} */ id, /** @type {any} */ a) => { if (U.track !== U.room.track) C.exec('track.select', { t: U.room.track }); C.exec(id, a); };
 
   // ======================================================================= the rack
   /** @type {any} */ let now = null; // { rack, types, lamps }: the panels on the page
@@ -97,7 +97,7 @@ root.S88LessonRoom.views.rack = (/** @type {any} */ c) => {
     const from = w.S88Doc.history.length; if (was.lifted) C.exec('design.unwire', { to: was.lifted.node, in: was.lifted.port });
     C.exec('design.wire', { from: a.node, out: a.port, to: b.node, in: b.port });
     const made = M.song.micro[U.room.prog];
-    if (made && made.error) { while (w.S88Doc.history.length > from && w.S88Doc.canUndo()) A.undo(); patch(); tell(/loop/i.test(made.error) ? 'That cable makes a loop, and a voice has no delay to run it through. It was not put in.' : 'That cable cannot go there.'); }
+    if (made && made.error) { while (w.S88Doc.history.length > from && w.S88Doc.canUndo()) if (C.exec('edit.undo', {}) === false) break; patch(); tell(/loop/i.test(made.error) ? 'That cable makes a loop, and a voice has no delay to run it through. It was not put in.' : 'That cable cannot go there.'); }
   }
   const middle = (/** @type {any} */ el) => { const r = el.querySelector('i').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
   /** the loose end, at a place on the screen */
@@ -190,7 +190,7 @@ root.S88LessonRoom.views.rack = (/** @type {any} */ c) => {
   // ======================================================================= the sequencer, or the drum grid
   const parts = /** @type {any[]} */ (spec.parts || []), part = parts.length > 1 ? kit.seg('Part', parts.map(q => [String(q.track), q.label]), String(U.room.track), (/** @type {string} */ v) => { flush(); C.exec('studio.part', { t: Number(v) }); }) : null;
   const grid = h('div.lrk-grid', null), pitchName = h('span.lrk-pitch', null), pitches = h('div.lrk-pitches', { role: 'group', 'aria-label': msg('lesson-rack-pitches') });
-  const roll = kit.button(msg('lesson-rack-roll-a-line'), () => { if (U.track !== U.room.track) A.selectTrack(U.room.track); C.exec('studio.roll'); }, { icon: 'dice', title: msg('lesson-rack-a-new-line-in-the-style') });
+  const roll = kit.button(msg('lesson-rack-roll-a-line'), () => { if (U.track !== U.room.track) C.exec('track.select', { t: U.room.track }); C.exec('studio.roll'); }, { icon: 'dice', title: msg('lesson-rack-a-new-line-in-the-style') });
   const pitchBar = h('div.lrk-pitchbar', null, pitchName, pitches, roll), seq = h('div.lrk-seq', { role: 'group', 'aria-label': msg('lesson-rack-steps') }, part, grid, pitchBar); seq.hidden = !spec.steps;
   const root0 = spec.root || 36, keys = /** @type {number[]} */ (spec.keys || KEYS).map(d => root0 + d);
   /** @type {any[]} */ let cols = []; let drum = false;

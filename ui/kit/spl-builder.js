@@ -293,6 +293,7 @@
 
   /** @param {string} name @param {string} text @param {string} [mime] */
   function downloadFile(name, text, mime) {
+    if (root.S88C) return void root.S88C.exec('text.save', { name, text, ...(mime ? { mime } : {}) });
     const blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -1582,7 +1583,8 @@
             class: 'pl-b pl-primary',
             onClick() {
               const txt = kit.buildLlmPrompt(bp, palette, { goal: llmGoal });
-              if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+              if (root.S88C) root.S88C.exec('text.copy', { text: txt }).then((/** @type {unknown} */ ok) => logAction(t(ok ? 'spl-builder-copied-llm-co-creation-brief-to-clipboard' : 'spl-builder-generated-llm-brief-below-select-copy')));
+              else if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
                 navigator.clipboard.writeText(txt).then(
                   () => logAction(t('spl-builder-copied-llm-co-creation-brief-to-clipboard')),
                   () => logAction(t('spl-builder-generated-llm-brief-below-select-copy')),
