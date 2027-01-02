@@ -459,7 +459,7 @@ C.defs('global', [
     async run(c, a) {
       const f = a.text ? null : await Host.pickFile(['spl', 'txt']);
       const text = f ? new TextDecoder().decode(f.bytes) : a.text;
-      return text ? { name: (f?.name || a.name || '').replace(/\.\w+$/, ''), text } : false;
+      return text ? { name: (f?.name || a.name || '').replace(/\.\w+$/, ''), text } : null; // (none was picked)
     } },
   { id: 'macro.export', label: msg('script-save-to-a-file'), tip: 'A script as an .spl file: the text given, or one you kept, by its name',
     icon: 'down', args: { name: 'str', text: 'str?' }, noGen, outside: 'it hands over a file',

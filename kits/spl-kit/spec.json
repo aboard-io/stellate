@@ -10891,6 +10891,14 @@
       "index",
       "to"
     ],
+    "text.copy": [
+      "text"
+    ],
+    "text.save": [
+      "name",
+      "text",
+      "mime"
+    ],
     "theory.clear": [
       "what"
     ],

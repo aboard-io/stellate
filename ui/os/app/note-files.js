@@ -57,7 +57,7 @@ C.defs('files', [
     gen: () => ({ name: 'Scale.mid', data: 'TVRoZAAAAAYAAAABAGBNVHJrAAAAFACQPGRggDwAAJBAZGCAQAAA/y8A' }),
     run: async (c, a) => {
       const f = a.data || a.text ? { name: a.name || '', bytes: bytesOf(a) } : await Host.pickFile([...a.add ? [] : A.songFiles.ends, 'mid', 'midi', 'musicxml', 'mxl', 'xml']);
-      if (!f) return false;
+      if (!f) return null; // (none was picked)
       if (!a.add && A.songFiles.is(f.name)) {
         const r = await A.songFiles.open(f.bytes, f.name); if (!r) return false;
         Host.say(r.parts === undefined ? t('files-is-open-undo-brings-the-last', { name: r.name }) : t('files-opened-tracks-notes-undo-brings-the', { name: r.name, count: r.parts, count2: r.notes })); return r;

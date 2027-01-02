@@ -564,6 +564,8 @@ C.argErrors = []; // (what C.checkArgs found, for the tests)
 const fell = (e, id, args, half) => {
   const L = window.S88L10n, why = String(e != null && Reflect.get(Object(e), 'message') || e);
   if (e != null && Reflect.get(Object(e), 'part')) return why; // (its file did not come, and that was said: ui/later.js)
+  // (one that reaches outside says no by throwing the words: that is an answer, and not a fault)
+  if (e instanceof Error && e.constructor === Error && spec(id)?.outside && why.split(' ').length > 2) { Host.say(why); return why; }
   if (window.S88Faults?.command(e, id, args) && L) {
     let name = id; try { name = C.info(id, args).label || id; } catch { /* its id, then */ }
     Host.say(L.t(half ? 'fault-command-half' : 'fault-command', { name }));

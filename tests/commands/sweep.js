@@ -44,7 +44,7 @@ module.exports = (/** @type {Host} */ H, /** @type {{ deepStrictEqual(a: unknown
         Host.say = s => { said++; was(s); };
         try {
           did = C.exec(c.id, JSON.parse(JSON.stringify(a)), { confirmed: true });
-          if (did instanceof Promise) { let done = false; did.then(x => { did = x; }, e => { if (process.env.SLOW && e instanceof Error) process.stderr.write('stack ' + e.stack + '\n'); say('throws: ' + words(e)); }).finally(() => { done = true; }); await H.until(() => done, 2000); }
+          if (did instanceof Promise) { let done = false; did.then(x => { did = x; }, e => { if (process.env.SLOW && e instanceof Error) process.stderr.write('stack ' + e.stack + '\n'); if (!(c.outside && e instanceof Error && e.constructor === Error && e.message.split(' ').length > 2)) say('throws: ' + words(e)); else said++; }).finally(() => { done = true; }); await H.until(() => done, 2000); }
         } catch (e) { say('throws: ' + words(e)); }
         Host.say = was;
         const fell = H.errors.slice(errors).map(words).find(e => !/Warning:/.test(e));

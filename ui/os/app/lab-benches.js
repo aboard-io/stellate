@@ -17,7 +17,7 @@ const okTrack = (/** @type {any} */ c, /** @type {any} */ a) => A.labTrack(a.t, 
       run: async () => {
         const data = B.mix(st()).data, X = await A.part('S88Export', 'export-core.js'); if (!X) throw new Error('Nothing here can write a sound file');
         const name = 'Radiophonic cue.wav', o = { rate: 48000, frames: data.length, bits: 16, float: false }, head = X.wavHeader(o), pcm = X.encoder(o).write(data, data), bytes = new Uint8Array(head.length + pcm.length);
-        bytes.set(head); bytes.set(pcm, head.length); if (!window.S88Host.download(name, bytes, 'audio/wav')) return false; window.S88Host.say('Saved ' + name); return { name };
+        bytes.set(head); bytes.set(pcm, head.length); if (!window.S88Host.download(name, bytes, 'audio/wav')) throw new Error('Nothing here can take a file'); window.S88Host.say('Saved ' + name); return { name };
       } },
   ]); }
 // ---------------------------------------------------------------- the Chord Harp

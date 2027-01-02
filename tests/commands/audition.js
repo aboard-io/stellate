@@ -44,8 +44,9 @@ module.exports = (H,assert) => {
   /** @param {Film} [film] */
   function exporter(film) {
     /** @type {{audition:typeof A.audition, exporter?:{run(options:object):Promise<unknown>}}} */
-    const app = { audition:A.audition };
+    const app = { audition:A.audition, film:{ cut(/** @type {Score} */ song) { if (film) film.picture=song; } } };
     const root = {
+      S88Rooms:{ need() {} }, S88Surface:{ page:{ g:{ X:{ videoMods() {} } } } }, S88Video:{ project:() => ({ scenes:[{}] }) },
       ...Object.fromEntries(['S88TuningLine','S88Octave','S88Lock','S88Heard'].map(name=>[name,Reflect.get(window,name)])),
       S88App:app, S88Doc:doc, S88Host:{ say() {} },
       S88C:{ exec(/** @type {string} */ id, /** @type {object} */ o) {
@@ -70,10 +71,10 @@ module.exports = (H,assert) => {
         this.onmessage({ data:{ done:smart.song } }); }
       terminate() {}
     }
-    for (const file of ['export-core','export-page']) {
+    for (const file of ['export-core','export-page','video-export']) {
       new Function('window','globalThis','Worker',source(file))(root,root,Worker);
     }
-    return root.S88ExportPage;
+    return Object.assign(root.S88ExportPage, { made:(/** @type {object} */ o) => root.S88App.exporter.run(o) });
   }
   /** @type {Record<string, () => void | Promise<void>>} */
   const tests = {};
@@ -97,36 +98,11 @@ module.exports = (H,assert) => {
     const original=H.clone(M.song);
     /** @type {Film} */
     const film={};
-    /** @type {{go?:() => Promise<void>}} */
-    const button={};
-    // Drive the video-only export button. Stop at the worker, before decoding or drawing.
-    /** @param {string} [_] @param {{'data-k'?:string, onclick?:()=>Promise<void>} | null} [a] */
-    const h=(_,a) => {
-      if (a?.['data-k']==='exgo' && a.onclick) button.go=a.onclick;
-      return { append(){}, addEventListener(){}, replaceChildren(){}, setAttribute(){},
-        classList:{ toggle(){} }, firstChild:{ style:{} } };
-    };
     try {
       start();
       assert.notDeepEqual(notes(M.previewPattern(M.song)),notes(original));
-      /** @type {{export?:(el:ReturnType<typeof h>, controls:object)=>Promise<{paint():void}>}} */
-      const made={};
-      const root={
-        S88:M, S88ExportPage:exporter(film), S88Web:{ exportRoms(){} },
-        S88L10n, S88Units:{ bytes:String,percent:String }, S88Plain:{ h, choice:h },
-        S88Rooms:{ made, need(){}, title(){} }, S88VideoEngine:{}, S88NewSchool:{},
-        S88Video:{ project:()=>({ scenes:[{}] }) },
-        S88App:{ eras:()=>[], eraNow:()=>null, film:{ cut(/** @type {Score} */ song){ film.picture=song; } } },
-      };
-      new Function('window','localStorage','innerWidth',source('room-export'))(root,{ getItem:()=>JSON.stringify({ video:true,mix:false }) },800);
-      if (!made.export) throw Error('Missing export room');
-      const page=await made.export(h(),{
-        keep:(/** @type {()=>unknown} */ f)=>f(), bars:()=>original.sections.length, secName:()=>'', secStart:(/** @type {number} */ k)=>k, secBars:()=>1,
-        X:{ videoMods(){} },
-      });
-      page.paint();
-      if (!button.go) throw Error('Missing video export button');
-      await button.go();
+      // Stop at the worker, before decoding or drawing.
+      await exporter(film).made({ video:true,mix:false });
       if (!film.picture || !film.audio) throw Error('Missing film score');
       clean(film.picture,original);
       clean(film.audio,original);

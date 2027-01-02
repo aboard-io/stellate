@@ -204,8 +204,10 @@ module.exports = H => {
     const away = id === 'insert.move' && args.toT != null && args.toT !== args.t; // (a sound that waits stays with its track, and its routes to an insert that went are freed)
     // Moving an insert from a drum kit to a non-drum track merges identical routes from multiple pads onto one patch (mix.js carryRefs).
     const collapsed = new Map();
-    if (away && before.tracks[args.t]?.mode === 3 && before.tracks[args.toT]?.mode !== 3) {
-      const moved = inserts(before.tracks[args.t])[args.slot], seen = new Set();
+    const left = away && before.tracks[args.t], moved = left && inserts(left)[args.slot], seen = new Set();
+    // (and a kit that waits on a track that is no longer drums stays there, as its other sounds do)
+    if (moved && left.mode !== 3) for (const pad of left.kit || []) for (const r of pad?.mod || []) if (String(r?.dst || '').startsWith(`INSERT ${args.slot + 1} `)) { const k = `tracks.patch.mod insert ${key(moved)}`; collapsed.set(k, (collapsed.get(k) || 0) + 1); }
+    if (left && left.mode === 3 && before.tracks[args.toT]?.mode !== 3) {
       if (moved) {
         const k = `tracks.patch.mod insert ${key(moved)}`;
         for (const pad of before.tracks[args.t].kit || []) for (const r of pad?.mod || []) {

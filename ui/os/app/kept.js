@@ -91,11 +91,13 @@ const putLab = (type, list, said) => { const ok = A.shelve(SHELF + type, list); 
 const PLACE = { slot: 'int?', t: 'int?', pad: 'int?', g: 'int?', loss: 'int?' }, KEPT = 'it keeps something on this computer';
 const firstLab = (/** @type {CommandCtx} */ c) => { for (const [t, tr] of c.s.tracks.entries()) { const slot = A.inserts(tr).findIndex(x => x && kindOf(x.type)); if (slot >= 0) return { t, slot }; } return null; };
 
+/** a text handed over as a file. Where nothing can take it, it says so @param {string} name @param {string} text @param {string} [mime] */
+const gave = (name, text, mime) => Host.download(name, new TextEncoder().encode(text), mime || 'text/plain;charset=utf-8') || (Host.say('Nothing here can take a file'), false);
 C.defs('global', [
   { id: 'text.copy', outside: 'it puts words on the clipboard', args: { text: 'str' }, writes: [], label: 'COPY THE WORDS', icon: 'copy', tip: 'Put a text on the clipboard: a script, a link, a list', examples: [{ say: 'copy this', args: { text: 'https://example.com/song' } }],
     when: (c, a) => !!a.text, whyNot: () => 'There are no words to copy', gen: () => ({ text: 'A SONG' }), run: (c, a) => Host.copy(a.text).then(ok => ok || (Host.say('Nothing here can copy for you: choose the words and copy them by hand'), false)) },
   { id: 'text.save', outside: 'it hands over a file', args: { name: 'str', text: 'str', mime: 'str?' }, writes: [], label: 'SAVE THE WORDS', icon: 'down', tip: 'Hand over a text as a file: a script, or what the script builder made', examples: [{ say: 'save it as tin-roof.spl', args: { name: 'tin-roof.spl', text: 'STUDIO "TIN ROOF"' } }],
-    when: (c, a) => !!a.name && !!a.text, whyNot: (c, a) => a.name ? 'There are no words to save' : 'Give it a name', gen: () => ({ name: 'song.txt', text: 'A SONG' }), run: (c, a) => Host.download(a.name, new TextEncoder().encode(a.text), a.mime || 'text/plain;charset=utf-8') },
+    when: (c, a) => !!a.name && !!a.text, whyNot: (c, a) => a.name ? 'There are no words to save' : 'Give it a name', gen: () => ({ name: 'song.txt', text: 'A SONG' }), run: (c, a) => gave(a.name, a.text, a.mime) },
 ]);
 C.defs('mix', [
   { id: 'grid.save', outside: KEPT, args: { ...STRIP, name: 'str' }, writes: [], words: ['keep', 'effects', 'chain'], label: 'SAVE THE GRID', icon: 'save', tip: 'Keep the effects of a strip and how they are joined, by name, for any song. One of that name is replaced', examples: [{ say: 'keep these effects as Wide hall', args: { name: 'Wide hall' } }],
@@ -105,7 +107,7 @@ C.defs('mix', [
     when: (c, a) => A.shelf(GRIDS).some(x => x.name === a.name), whyNot: (c, a) => 'You have saved no grid called ' + (a.name || 'that'), needs: () => ['grid.save', { name: 'MINE' }], gen: () => { const x = A.shelf(GRIDS)[0]; return x ? { name: x.name } : null; },
     run: (c, a) => { const ok = A.shelve(GRIDS, A.shelf(GRIDS).filter(x => x.name !== a.name)); if (ok) Host.say('Deleted ' + a.name); return ok; } },
   { id: 'grid.export', outside: 'it hands over a file', args: STRIP, writes: [], words: ['share', 'download', 'file'], label: 'GRID AS A FILE', icon: 'down', tip: 'The effects of a strip and how they are joined as an .spl file, which grid.load reads', examples: [{ say: 'save these effects as a file', args: {} }], when: (c, a) => !noGrid(c, a), whyNot: noGrid,
-    needs: () => ['insert.add', { type: 'FILTERLAB' }], gen: () => ({}), run: (c, a) => Host.download('grid.spl', new TextEncoder().encode(A.gridSpl.write(gridOf(c, a))), 'text/plain') },
+    needs: () => ['insert.add', { type: 'FILTERLAB' }], gen: () => ({}), run: (c, a) => gave('grid.spl', A.gridSpl.write(gridOf(c, a))) },
 ]);
 C.defs('lab', [
   { id: 'lab.save', outside: KEPT, args: { ...PLACE, name: 'str', text: 'str?' }, writes: [], words: ['keep', 'preset'], label: 'SAVE THE LAB SOUND', icon: 'save', tip: 'Keep the sound of a lab effect by name, for any song', examples: [{ say: 'keep this sound as Tin roof', args: { name: 'Tin roof' } }],
@@ -116,7 +118,7 @@ C.defs('lab', [
     when: (c, a) => !loadNo(c, a), whyNot: (c, a) => loadNo(c, a), needs: (_c, a) => a.text || A.labSounds.list('FILTERLAB').some(x => x.name === a.name) ? ['lab.put', { type: 'FILTERLAB' }] : [['lab.put', { type: 'FILTERLAB' }], ['lab.save', { name: a.name || 'MINE' }]], gen: c => { const q = firstLab(c), x = q && labAt(c, q), k = x && A.labSounds.list(x.type)[0]; return q && k ? { ...q, name: k.name } : null; }, walk: 'a sound kept with lab.save',
     run: (c, a) => {
       const x = labAt(c, a); if (!x) return false; const s = A.labSounds.read(x.type, a.text || mine({ type: x.type, name: a.name })?.value || '');
-      const { values, ...sound } = /** @type {any} */ (s), slot = a.slot ?? (window.S88State.U.mix.slot || 0), { t, g, pad, loss } = a, at = { ...(g == null && loss == null ? { t: t ?? c.t } : { g, loss }), ...(pad != null ? { pad } : {}) };
+      const { values, on, ...rest } = /** @type {any} */ (s), sound = { ...rest, ...(on == null ? {} : { on: !!on }) }, slot = a.slot ?? (window.S88State.U.mix.slot || 0), { t, g, pad, loss } = a, at = { ...(g == null && loss == null ? { t: t ?? c.t } : { g, loss }), ...(pad != null ? { pad } : {}) };
       return C.exec('insert.lab', { slot, ...Object.fromEntries(Object.entries(at).filter(([, v]) => v != null)), ...(values ? { type: x.type, p: D.insertParams(x, c.s).map((q, k) => values[k] ?? x.p?.[k] ?? q.def ?? 0) } : sound) });
     } },
   { id: 'lab.rename', outside: KEPT, args: { type: 'str', name: 'str', to: 'str' }, writes: [], label: 'RENAME A LAB SOUND', icon: 'rename', tip: 'Give a lab sound that you kept another name', examples: [{ say: 'call it Rain', args: { type: 'FILTERLAB', name: 'Tin roof', to: 'Rain' } }],
@@ -125,7 +127,7 @@ C.defs('lab', [
   { id: 'lab.forget', outside: KEPT, args: { type: 'str', name: 'str' }, writes: [], words: ['delete', 'remove'], confirm: { title: 'DELETE A LAB SOUND', text: (_c, a) => a.name + ' is thrown away for good. Songs that use it stay as they are', ok: 'DELETE' }, label: 'DELETE A LAB SOUND', icon: 'trash', tip: 'Throw away a lab sound that you kept. Songs that use it stay as they are', examples: [{ say: 'delete my sound Tin roof', args: { type: 'FILTERLAB', name: 'Tin roof' } }],
     when: (c, a) => !notMine(a), whyNot: (c, a) => notMine(a), gen: () => null, walk: 'a sound kept with lab.save', run: (c, a) => putLab(kindOf(a.type), A.labSounds.list(kindOf(a.type)).filter(x => x.name !== a.name), 'Deleted ' + a.name) },
   { id: 'lab.export', outside: 'it hands over a file', args: { ...PLACE, text: 'str?' }, writes: [], words: ['share', 'download', 'file'], label: 'LAB SOUND AS A FILE', icon: 'down', tip: 'The sound of a lab effect as an .spl file, which lab.load reads', examples: [{ say: 'save this lab sound as a file', args: {} }], when: (c, a) => !noSound(c, a), whyNot: noSound, needs: () => ['lab.put', { type: 'FILTERLAB' }], gen: firstLab,
-    run: (c, a) => { const s = soundOf(c, a); return !!s && Host.download(s.type.toLowerCase() + '.spl', new TextEncoder().encode(s.text), 'text/plain'); } },
+    run: (c, a) => { const s = soundOf(c, a); return !!s && gave(s.type.toLowerCase() + '.spl', s.text); } },
 ]);
 // ======================================================================= a genre written as a script (ui/genre-book.js has the book)
 const book = async () => { const B = await A.genreBook(); if (!B) throw Error('The genres are not here'); return B; };
