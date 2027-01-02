@@ -5147,7 +5147,91 @@
    "id": "taproot",
    "name": "TAPROOT",
    "path": "spl/racks/taproot.spl",
-   "about": "Hold a key, and it goes on working things out.",
+   "about": "Hold a key. Four roots grow under it, each at a pace of its own.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "telltale-elbow",
+   "name": "TELLTALE ELBOW",
+   "path": "spl/racks/telltale-elbow.spl",
+   "about": "Seven steps, so it is never where you think.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "telltale-gossip",
+   "name": "TELLTALE GOSSIP",
+   "path": "spl/racks/telltale-gossip.spl",
+   "about": "It was one note when it started.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "telltale-hand",
+   "name": "TELLTALE BY HAND",
+   "path": "spl/racks/telltale-hand.spl",
+   "about": "It does not run by itself. Play it.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "telltale-lighthouse",
+   "name": "TELLTALE LIGHTHOUSE",
+   "path": "spl/racks/telltale-lighthouse.spl",
+   "about": "The same few notes, and a slow light going round over them.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "telltale-needle",
+   "name": "TELLTALE NEEDLE",
+   "path": "spl/racks/telltale-needle.spl",
+   "about": "A pulse so thin that it whistles.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "telltale-porch",
+   "name": "TELLTALE PORCH",
+   "path": "spl/racks/telltale-porch.spl",
+   "about": "A bass line told by somebody who has all evening.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "telltale-psalm",
+   "name": "TELLTALE PSALM",
+   "path": "spl/racks/telltale-psalm.spl",
+   "about": "Slow, tied, and nearly the same every time.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "telltale-rumour",
+   "name": "TELLTALE RUMOR",
+   "path": "spl/racks/telltale-rumour.spl",
+   "about": "Thirty-two steps. By the end nobody agrees what they were.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "telltale-stammer",
+   "name": "TELLTALE STAMMER",
+   "path": "spl/racks/telltale-stammer.spl",
+   "about": "It gets stuck, and then says it all at once.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "telltale-tar",
+   "name": "TELLTALE TAR",
+   "path": "spl/racks/telltale-tar.spl",
+   "about": "The ladder pushed until it sticks.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "telltale-whistle",
+   "name": "TELLTALE WHISTLE",
+   "path": "spl/racks/telltale-whistle.spl",
+   "about": "A kettle with a tune.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "telltale",
+   "name": "TELLTALE",
+   "path": "spl/racks/telltale.spl",
+   "about": "Hold a key and it tells sixteen steps, a little differently each time.",
    "icon": "T_OSC"
   },
   {
@@ -5231,7 +5315,35 @@
    "id": "triphammer",
    "name": "TRIPHAMMER",
    "path": "spl/racks/triphammer.spl",
-   "about": "Hold a key: eight cams, one of them flat.",
+   "about": "Hold a key: eight pitches, five forces, and an anvil under the hammer.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "trivet-roots",
+   "name": "TRIVET, ROOTS FIRST",
+   "path": "spl/racks/trivet-roots.spl",
+   "about": "The chord has the clock here. Each of its four roots falls due, and something else has to answer.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "trivet-smithy",
+   "name": "TRIVET, SMITHY",
+   "path": "spl/racks/trivet-smithy.spl",
+   "about": "The hammer leads and the tune is only told when it lands.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "trivet-vigil",
+   "name": "TRIVET, VIGIL",
+   "path": "spl/racks/trivet-vigil.spl",
+   "about": "Slow. The gong is waiting for a tune that is hardly told at all.",
+   "icon": "T_OSC"
+  },
+  {
+   "id": "trivet",
+   "name": "TRIVET",
+   "path": "spl/racks/trivet.spl",
+   "about": "Three on one clock. One tells the tune, one grows a chord under it, one keeps the beat.",
    "icon": "T_OSC"
   },
   {

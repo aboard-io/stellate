@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 11120,
+ "count": 11153,
  "strings": [
   {
    "id": "001698d357",
@@ -2522,6 +2522,14 @@
    ]
   },
   {
+   "id": "07f10524a4",
+   "text": "Telltale Stammer",
+   "at": [
+    "racks/telltale-stammer:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "07f3a78cbd",
    "text": "It shares two notes with V7, the restless pair. The bass now slides home by one key at a time.",
    "at": [
@@ -4446,6 +4454,14 @@
    ]
   },
   {
+   "id": "0de0998806",
+   "text": "Telltale Porch",
+   "at": [
+    "racks/telltale-porch:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "0de42488e1",
    "text": "Pins plucking a steel comb on a thin wooden lid.",
    "at": [
@@ -6300,6 +6316,14 @@
    "at": [
     "studios/dj:37 because(why)"
    ]
+  },
+  {
+   "id": "131ee51df7",
+   "text": "Telltale Elbow",
+   "at": [
+    "racks/telltale-elbow:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "1323c16f90",
@@ -14605,6 +14629,14 @@
    ]
   },
   {
+   "id": "2bf793b44a",
+   "text": "Trivet, Vigil",
+   "at": [
+    "racks/trivet-vigil:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "2bfeda8359",
    "text": "G sharp is held, for A flat. Slide E flat down until the fifth is still.",
    "at": [
@@ -17179,6 +17211,14 @@
    ]
   },
   {
+   "id": "32755b5bfc",
+   "text": "The hammer leads and the tune is only told when it lands.",
+   "at": [
+    "racks/trivet-smithy:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "327b90b2d4",
    "text": "In Paint, draw a splash on frame 1. Watch the landing again.",
    "at": [
@@ -18712,6 +18752,14 @@
    "at": [
     "studios/voices-round:18 entering(goal)"
    ]
+  },
+  {
+   "id": "378ac7bb81",
+   "text": "Trivet, Roots First",
+   "at": [
+    "racks/trivet-roots:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "378beb6a7b",
@@ -22825,6 +22873,14 @@
    ]
   },
   {
+   "id": "42f6aac745",
+   "text": "TELLTALE",
+   "at": [
+    "libraries/monos:54 mono(title)",
+    "libraries/monos:97 classic(title)"
+   ]
+  },
+  {
    "id": "42f9a04571",
    "text": "Bati minor: the low form of bati.",
    "at": [
@@ -24172,6 +24228,14 @@
    ]
   },
   {
+   "id": "46a81016c1",
+   "text": "The same few notes, and a slow light going round over them.",
+   "at": [
+    "racks/telltale-lighthouse:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "46aa6961fe",
    "text": "Try tapping the same pulse through both changes. Which bass notes sound different when the snare moves?",
    "at": [
@@ -24920,6 +24984,14 @@
    "at": [
     "studios/pitch-seven:12 ringing_bars(goal)"
    ]
+  },
+  {
+   "id": "491b89d7f6",
+   "text": "Three on one clock. One tells the tune, one grows a chord under it, one keeps the beat.",
+   "at": [
+    "racks/trivet:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "491e3baa5e",
@@ -29855,6 +29927,14 @@
    ]
   },
   {
+   "id": "591d265d65",
+   "text": "The chord has the clock here. Each of its four roots falls due, and something else has to answer.",
+   "at": [
+    "racks/trivet-roots:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "59256b730f",
    "text": "Four more ways out of the case, 1 to 4, each in stereo with a LEVEL. The bar above the rack sends each to a mixer group of its",
    "at": [
@@ -32776,6 +32856,14 @@
    "max": 180
   },
   {
+   "id": "619ded5337",
+   "text": "Telltale Whistle",
+   "at": [
+    "racks/telltale-whistle:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "61a0487002",
    "text": "Time Squeeze ½",
    "at": [
@@ -33459,6 +33547,14 @@
    "at": [
     "studios/writing-picture:16 compared(recap)"
    ]
+  },
+  {
+   "id": "635e6acfab",
+   "text": "It gets stuck, and then says it all at once.",
+   "at": [
+    "racks/telltale-stammer:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "63677d8713",
@@ -35016,6 +35112,14 @@
    "max": 180
   },
   {
+   "id": "687ffd06fe",
+   "text": "Telltale Tar",
+   "at": [
+    "racks/telltale-tar:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "68836c550e",
    "text": "Core",
    "at": [
@@ -35270,7 +35374,8 @@
    "id": "6933329142",
    "text": "TRIPHAMMER",
    "at": [
-    "libraries/monos:47 mono(title)"
+    "libraries/monos:49 mono(title)",
+    "libraries/monos:101 classic(title)"
    ]
   },
   {
@@ -36226,6 +36331,14 @@
    "max": 180
   },
   {
+   "id": "6bcbbdbfb7",
+   "text": "Telltale Lighthouse",
+   "at": [
+    "racks/telltale-lighthouse:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "6bd1662425",
    "text": "Em D D7 G F# G F# F#7 Bm A#",
    "at": [
@@ -36678,6 +36791,14 @@
     "sounds/plucked:192 map:title"
    ],
    "max": 40
+  },
+  {
+   "id": "6d67864aed",
+   "text": "Slow. The gong is waiting for a tune that is hardly told at all.",
+   "at": [
+    "racks/trivet-vigil:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "6d6845c512",
@@ -38000,6 +38121,14 @@
    ]
   },
   {
+   "id": "70ff2313e9",
+   "text": "Trivet",
+   "at": [
+    "racks/trivet:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "7109d9d2ca",
    "text": "fitted-lab-name-bird-tweet",
    "at": [
@@ -38279,6 +38408,14 @@
    "at": [
     "libraries/west200-control:327 @module"
    ]
+  },
+  {
+   "id": "7198387c4f",
+   "text": "It does not run by itself. Play it.",
+   "at": [
+    "racks/telltale-hand:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "719bb7a692",
@@ -41821,6 +41958,14 @@
    "at": [
     "studios/chords-sevenths:16 filling(recap)"
    ]
+  },
+  {
+   "id": "7cf9c01a0e",
+   "text": "Telltale Needle",
+   "at": [
+    "racks/telltale-needle:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "7cfbff1d23",
@@ -45678,6 +45823,14 @@
    "text": "Two saws that open slowly and lean on the beat, a delayed wobble arriving late.",
    "at": [
     "racks/matrix-cabinet-brass:7 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "8967b36455",
+   "text": "A pulse so thin that it whistles.",
+   "at": [
+    "racks/telltale-needle:5 @about"
    ],
    "max": 180
   },
@@ -50695,6 +50848,14 @@
    ]
   },
   {
+   "id": "97e2f24024",
+   "text": "Seven steps, so it is never where you think.",
+   "at": [
+    "racks/telltale-elbow:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "97ebe78aed",
    "text": "c2@6 c2@2? g2@8 | c2@6 c2@2? g2@8 | ab1@6 ab1@2? eb2@8 | bb1@6 bb1@2? f2@8 | c2@6 c2@2? g2@8 | c2@6 c2@2? g2@8 | ab1@6 ab1@2? eb2@8 | bb1@6 bb1@2? f2@8",
    "at": [
@@ -50997,6 +51158,14 @@
    "at": [
     "genres/bhangra:5 map:about"
    ]
+  },
+  {
+   "id": "98a7e0775a",
+   "text": "A kettle with a tune.",
+   "at": [
+    "racks/telltale-whistle:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "98a88c44db",
@@ -53156,6 +53325,14 @@
     "sounds/digital:100 map:title"
    ],
    "max": 40
+  },
+  {
+   "id": "9f5a9fcd02",
+   "text": "Hold a key and it tells sixteen steps, a little differently each time.",
+   "at": [
+    "racks/telltale:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "9f5ad101c5",
@@ -57331,6 +57508,14 @@
    ]
   },
   {
+   "id": "abc15573d1",
+   "text": "Slow, tied, and nearly the same every time.",
+   "at": [
+    "racks/telltale-psalm:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "abc48bf7fd",
    "text": "Taproot Oak",
    "at": [
@@ -58780,6 +58965,14 @@
    ]
   },
   {
+   "id": "b00cbdd47c",
+   "text": "It was one note when it started.",
+   "at": [
+    "racks/telltale-gossip:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "b019fb8aab",
    "text": "{name}: nothing rings. Add a string, pipe, flue, tube, bar, membrane or plate after {players[0].word}",
    "at": [
@@ -59289,14 +59482,6 @@
    "at": [
     "sounds/table:61 map:title"
    ]
-  },
-  {
-   "id": "b18010053b",
-   "text": "Hold a key: eight cams, one of them flat.",
-   "at": [
-    "racks/triphammer:5 @about"
-   ],
-   "max": 180
   },
   {
    "id": "b18c2ee9f1",
@@ -65427,6 +65612,14 @@
    ]
   },
   {
+   "id": "c3cf525657",
+   "text": "Telltale Rumor",
+   "at": [
+    "racks/telltale-rumour:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "c3d962dcfc",
    "text": "EURO HARMONICS",
    "at": [
@@ -65805,6 +65998,14 @@
     "instruments/double-bass:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "c4ed287848",
+   "text": "Hold a key: eight pitches, five forces, and an anvil under the hammer.",
+   "at": [
+    "racks/triphammer:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "c4f80fffdd",
@@ -66318,6 +66519,14 @@
    "at": [
     "lessons/one:63 say"
    ]
+  },
+  {
+   "id": "c6528208f7",
+   "text": "Telltale Psalm",
+   "at": [
+    "racks/telltale-psalm:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "c655050568",
@@ -68329,6 +68538,14 @@
    "at": [
     "studios/dub-cartridge:75 sdk_step(goal)"
    ]
+  },
+  {
+   "id": "cbf151972a",
+   "text": "Telltale by Hand",
+   "at": [
+    "racks/telltale-hand:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "cbfd69c951",
@@ -73275,6 +73492,14 @@
    ]
   },
   {
+   "id": "db30e75bf3",
+   "text": "Hold a key. Four roots grow under it, each at a pace of its own.",
+   "at": [
+    "racks/taproot:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "db38a23dd9",
    "text": "Bright resonant pulse and FM-edged bass for GM 40.",
    "at": [
@@ -73774,6 +73999,14 @@
    "at": [
     "racks/eurorack-sympathy:5 @title",
     "sounds/plucked:176 map:dials"
+   ],
+   "max": 40
+  },
+  {
+   "id": "dcb489ed0f",
+   "text": "Trivet, Smithy",
+   "at": [
+    "racks/trivet-smithy:4 @title"
    ],
    "max": 40
   },
@@ -74798,14 +75031,6 @@
    "at": [
     "libraries/hundred:221 @module about"
    ]
-  },
-  {
-   "id": "e063f8d8f7",
-   "text": "Hold a key, and it goes on working things out.",
-   "at": [
-    "racks/taproot:5 @about"
-   ],
-   "max": 180
   },
   {
    "id": "e06b480c18",
@@ -76062,6 +76287,14 @@
    "at": [
     "studios/pitch-wolf:17 chording(goal)"
    ]
+  },
+  {
+   "id": "e3bc58df10",
+   "text": "A bass line told by somebody who has all evening.",
+   "at": [
+    "racks/telltale-porch:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "e3be9c4c3a",
@@ -78755,6 +78988,14 @@
    ]
   },
   {
+   "id": "eaafcb0ba3",
+   "text": "The ladder pushed until it sticks.",
+   "at": [
+    "racks/telltale-tar:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "eab2e58d15",
    "text": "Your ear made a tune out of four people. It jumps from voice to voice, and no one sings it alone.",
    "at": [
@@ -80641,6 +80882,14 @@
     "racks/quintet-eddy:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "f06de36f49",
+   "text": "Telltale Gossip",
+   "at": [
+    "racks/telltale-gossip:4 @title"
+   ],
+   "max": 40
   },
   {
    "id": "f076e4c3eb",
@@ -82800,7 +83049,8 @@
    "id": "f6f5b839b3",
    "text": "TAPROOT",
    "at": [
-    "libraries/monos:42 mono(title)"
+    "libraries/monos:42 mono(title)",
+    "libraries/monos:99 classic(title)"
    ]
   },
   {
@@ -83613,6 +83863,14 @@
    "at": [
     "studios/words-aruz:14 choosing(recap)"
    ]
+  },
+  {
+   "id": "f9a4b5264e",
+   "text": "Thirty-two steps. By the end nobody agrees what they were.",
+   "at": [
+    "racks/telltale-rumour:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "f9a95a006b",
@@ -84432,6 +84690,14 @@
    "text": "Light-Pen Sampler",
    "at": [
     "racks/sb-sampler:5 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "fbfc97b6ee",
+   "text": "Telltale",
+   "at": [
+    "racks/telltale:4 @title"
    ],
    "max": 40
   },

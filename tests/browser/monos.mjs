@@ -10,8 +10,8 @@ const pics=process.env.PICTURES, only=process.env.ONLY, browser=await chromium.l
 // what is pulled, by how much in the drawing's own measure, and which of the unit's values it moves; what is only pressed
 const PULLS={
   snapper:[['lp',-90,0,'lp_cutoff'],['hp',0,-24,'hp_peak']], basement:[['sub',-14,0,'sub'],['noise',20,0,'noise'],['width',-12,0,'width']], cricket:[['s1',-60,0,'vol1'],['s2',0,-52,'foot2'],['battery',0,70,'battery']],
-  tandem:[['freq2',0,-12,'freq2'],['road',-80,0,'cutoff']], taproot:[['root1',0,12,'root2'],['tree0',0,12,'vol1'],['a2',0,14,'a2']], triphammer:[['cam0',0,20,'force1'],['bar0',0,-21,'pitch1']] };
-const PRESS={basement:['down','sub_shape'], tandem:['ring2','version'], taproot:['to2-1','to3'], triphammer:['cam1','force2']};
+  tandem:[['freq2',0,-12,'freq2'],['road',-80,0,'cutoff']], taproot:[['root1',0,12,'root2'],['tree0',0,12,'vol1'],['a2',0,14,'a2']], triphammer:[['cam0',0,20,'force1'],['bar0',0,-21,'pitch1']], telltale:[['say0',0,-17,'pitch1'],['say20',0,13,'pitch21']] };
+const PRESS={basement:['down','sub_shape'], tandem:['ring2','version'], taproot:['to2-1','to3'], triphammer:['cam1','force2'], telltale:['say2','how3']};
 try {
   const errors=[], list=Object.keys(PULLS).filter(x=>!only||x===only), c=await browser.newContext({serviceWorkers:'block',viewport:{width:1440,height:1000}}), p=await room(c,'rack:'+list[0],{errors});
   const depth=()=>p.evaluate(()=>S88Doc.history.length), undo=()=>p.evaluate(()=>S88Doc.undo()), track=()=>p.evaluate(()=>S88RackStudio.state.track);

@@ -1837,11 +1837,16 @@
       "exports": [
         "basement",
         "cricket",
+        "heard",
         "mono",
+        "patch",
         "snapper",
+        "story",
         "tandem",
         "taproot",
-        "triphammer"
+        "telltale",
+        "triphammer",
+        "trivet"
       ]
     },
     "modular/racks": {
