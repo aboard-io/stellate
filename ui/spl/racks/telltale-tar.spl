@@ -1,0 +1,12 @@
+# TELLTALE TAR: The ladder pushed until it sticks.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/telltale-tar.spl
+# @icon T_OSC
+# @title Telltale Tar
+# @about The ladder pushed until it sticks.
+use "monos"
+
+track.select track=1
+telltale(rack("TELLTALE TAR"), story("0! 0 . 0 12! . 0 . 0 0 . 3 0! . -2 .", {retell: 0.18, seed: 9, wave: 0.5, sub: 0.8, drive: 0.95, cutoff: 240, resonance: 0.7, env: 0.55, decay: 0.28, sustain: 0.1, accent: 0.9}))
+patch.value key="gain" value=-4.80
+pattern.length value=16
+note.add notes=acid(36, "0 - - - - - - - - - - - - - - -")

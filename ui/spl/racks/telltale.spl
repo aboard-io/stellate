@@ -1,0 +1,12 @@
+# TELLTALE: Hold a key and it tells sixteen steps, a little differently each time.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/telltale.spl
+# @icon T_OSC
+# @title Telltale
+# @about Hold a key and it tells sixteen steps, a little differently each time.
+use "monos"
+
+track.select track=1
+telltale(rack("TELLTALE"), story("0! . 0 12 0~ 0 . 7 0 . 10 12: . 7 5 3", {retell: 0.28, wave: 0.2, sub: 0.35, cutoff: 560, resonance: 0.42, env: 0.45, decay: 0.3, sustain: 0.2, drive: 0.25}))
+patch.value key="gain" value=-1.70
+pattern.length value=16
+note.add notes=acid(36, "0 - - - - - - - - - - - - - - -")

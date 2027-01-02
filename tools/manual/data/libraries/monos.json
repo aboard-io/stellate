@@ -10,7 +10,7 @@
   "mono": {
    "about": "Makes one of the monosynths from its model and puts its rack on the selected track. The functions after it each make one, with its own knobs first.",
    "params": {
-    "kind": "(string) The model: \"snapper\", \"basement\", \"cricket\", \"tandem\", \"taproot\" or \"triphammer\"",
+    "kind": "(string) The model: \"snapper\", \"basement\", \"cricket\", \"tandem\", \"taproot\", \"triphammer\" or \"telltale\"",
     "title": "(string) What it is called in the rack",
     "at": "(map) The settings to start from, by name, such as `{cutoff: 400}`. The names are in the table, without `i_`. An empty map leaves every knob as it is",
     "rides": "(list) The knobs that lanes, LFOs and MIDI knobs move, by name, twelve at most",

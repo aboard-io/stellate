@@ -1,0 +1,12 @@
+# TELLTALE BY HAND: It does not run by itself. Play it.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/telltale-hand.spl
+# @icon T_OSC
+# @title Telltale by Hand
+# @about It does not run by itself. Play it.
+use "monos"
+
+track.select track=1
+telltale(rack("TELLTALE BY HAND"), story("0", {run: 0, wave: 0.25, sub: 0.5, cutoff: 480, resonance: 0.35, env: 0.5, decay: 0.5, sustain: 0.45, release: 0.2, lfo_rate: 5.2, lfo_pitch: 0.06, glide: 0.18, drive: 0.35}))
+patch.value key="gain" value=-0.20
+pattern.length value=16
+note.add notes=acid(36, "0 - 0 12 - 10 7 - 5 - 3 5 7 - - -")

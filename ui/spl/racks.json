@@ -3133,7 +3133,7 @@
    "id": "taproot",
    "title": "Taproot",
    "design": "TAPROOT",
-   "about": "Hold a key, and it goes on working things out.",
+   "about": "Hold a key. Four roots grow under it, each at a pace of its own.",
    "cabinet": "taproot"
   },
   {
@@ -3214,10 +3214,94 @@
    "cabinet": "taproot"
   },
   {
+   "id": "telltale",
+   "title": "Telltale",
+   "design": "TELLTALE",
+   "about": "Hold a key and it tells sixteen steps, a little differently each time.",
+   "cabinet": "telltale"
+  },
+  {
+   "id": "telltale-elbow",
+   "title": "Telltale Elbow",
+   "design": "TELLTALE ELBOW",
+   "about": "Seven steps, so it is never where you think.",
+   "cabinet": "telltale"
+  },
+  {
+   "id": "telltale-gossip",
+   "title": "Telltale Gossip",
+   "design": "TELLTALE GOSSIP",
+   "about": "It was one note when it started.",
+   "cabinet": "telltale"
+  },
+  {
+   "id": "telltale-hand",
+   "title": "Telltale by Hand",
+   "design": "TELLTALE BY HAND",
+   "about": "It does not run by itself. Play it.",
+   "cabinet": "telltale"
+  },
+  {
+   "id": "telltale-lighthouse",
+   "title": "Telltale Lighthouse",
+   "design": "TELLTALE LIGHTHOUSE",
+   "about": "The same few notes, and a slow light going round over them.",
+   "cabinet": "telltale"
+  },
+  {
+   "id": "telltale-needle",
+   "title": "Telltale Needle",
+   "design": "TELLTALE NEEDLE",
+   "about": "A pulse so thin that it whistles.",
+   "cabinet": "telltale"
+  },
+  {
+   "id": "telltale-porch",
+   "title": "Telltale Porch",
+   "design": "TELLTALE PORCH",
+   "about": "A bass line told by somebody who has all evening.",
+   "cabinet": "telltale"
+  },
+  {
+   "id": "telltale-psalm",
+   "title": "Telltale Psalm",
+   "design": "TELLTALE PSALM",
+   "about": "Slow, tied, and nearly the same every time.",
+   "cabinet": "telltale"
+  },
+  {
+   "id": "telltale-rumour",
+   "title": "Telltale Rumor",
+   "design": "TELLTALE RUMOR",
+   "about": "Thirty-two steps. By the end nobody agrees what they were.",
+   "cabinet": "telltale"
+  },
+  {
+   "id": "telltale-stammer",
+   "title": "Telltale Stammer",
+   "design": "TELLTALE STAMMER",
+   "about": "It gets stuck, and then says it all at once.",
+   "cabinet": "telltale"
+  },
+  {
+   "id": "telltale-tar",
+   "title": "Telltale Tar",
+   "design": "TELLTALE TAR",
+   "about": "The ladder pushed until it sticks.",
+   "cabinet": "telltale"
+  },
+  {
+   "id": "telltale-whistle",
+   "title": "Telltale Whistle",
+   "design": "TELLTALE WHISTLE",
+   "about": "A kettle with a tune.",
+   "cabinet": "telltale"
+  },
+  {
    "id": "triphammer",
    "title": "Triphammer",
    "design": "TRIPHAMMER",
-   "about": "Hold a key: eight cams, one of them flat.",
+   "about": "Hold a key: eight pitches, five forces, and an anvil under the hammer.",
    "cabinet": "triphammer"
   },
   {
@@ -3296,6 +3380,34 @@
    "design": "TRIPHAMMER SPARK",
    "about": "What flies off.",
    "cabinet": "triphammer"
+  },
+  {
+   "id": "trivet",
+   "title": "Trivet",
+   "design": "TRIVET",
+   "about": "Three on one clock. One tells the tune, one grows a chord under it, one keeps the beat.",
+   "cabinet": "trivet"
+  },
+  {
+   "id": "trivet-roots",
+   "title": "Trivet, Roots First",
+   "design": "TRIVET, ROOTS FIRST",
+   "about": "The chord has the clock here. Each of its four roots falls due, and something else has to answer.",
+   "cabinet": "trivet"
+  },
+  {
+   "id": "trivet-smithy",
+   "title": "Trivet, Smithy",
+   "design": "TRIVET, SMITHY",
+   "about": "The hammer leads and the tune is only told when it lands.",
+   "cabinet": "trivet"
+  },
+  {
+   "id": "trivet-vigil",
+   "title": "Trivet, Vigil",
+   "design": "TRIVET, VIGIL",
+   "about": "Slow. The gong is waiting for a tune that is hardly told at all.",
+   "cabinet": "trivet"
   },
   {
    "id": "turnstile",

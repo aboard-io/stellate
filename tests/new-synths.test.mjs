@@ -6,7 +6,7 @@ import test from 'node:test';
 import { C, M, init, engine, Hosts, rms, clone } from './hosts-kit.mjs';
 const P = window.S88RackPresets; await P.ready();
 // how many presets, and how many knobs of its card have a name (all that a lane may move, of the Sextant)
-const RACKS = { snapper: 12, basement: 12, cricket: 12, tandem: 12, taproot: 12, triphammer: 12, chandelier: 16, promenade: 16, turnstile: 16, vespers: 16, bellwether: 16, roundelay: 16, brigade: 16, spindrift: 16, sextant: 32 };
+const RACKS = { snapper: 12, basement: 12, cricket: 12, tandem: 12, taproot: 12, triphammer: 12, telltale: 12, chandelier: 16, promenade: 16, turnstile: 16, vespers: 16, bellwether: 16, roundelay: 16, brigade: 16, spindrift: 16, sextant: 32 };
 const MACHINES = { mayfly: 12, sideboard: 12, jacquard: 12, glass: 12, cascade: 12 };
 const last = () => M.song.tracks.length - 1, name = () => P.of(M.song, last()).name, step = by => C.exec('instrument.step', { by, t: last() });
 const graph = () => M.song.micro[Hosts.at(M.song, last()).design].graph;

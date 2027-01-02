@@ -2,11 +2,11 @@
 # Run from an empty machine: node tools/spl.js ui/spl/racks/triphammer.spl
 # @icon T_OSC
 # @title Triphammer
-# @about Hold a key: eight cams, one of them flat.
+# @about Hold a key: eight pitches, five forces, and an anvil under the hammer.
 use "monos"
 
 track.select track=1
-triphammer(rack("TRIPHAMMER"), {decay: 0.5, env1: 0.18, env2: 0.18, wave2: 1, cutoff: 900, filter_env: 0.5, force2: 0.25, force3: 0.8, force6: 0.35, force8: 0.25})
-patch.value key="gain" value=2.70
+triphammer(rack("TRIPHAMMER"), {decay: 0.5, env1: 0.18, env2: 0.18, wave2: 1, cutoff: 900, filter_env: 0.5, force2: 0.25, force3: 0.8, force6: 0.35, force8: 0.25, anvil: 0.45, size: 19, metal: 0.12, ring: 0.7, bounce: 0.22, forces: 4})
+patch.value key="gain" value=-7.10
 pattern.length value=16
 note.add notes=acid(48, "0 - - - - - - - - - - - - - - -")

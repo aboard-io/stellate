@@ -774,6 +774,18 @@ window.S88App.splFiles = {
     "taproot-seedling",
     "taproot-well",
     "taproot-willow",
+    "telltale",
+    "telltale-elbow",
+    "telltale-gossip",
+    "telltale-hand",
+    "telltale-lighthouse",
+    "telltale-needle",
+    "telltale-porch",
+    "telltale-psalm",
+    "telltale-rumour",
+    "telltale-stammer",
+    "telltale-tar",
+    "telltale-whistle",
     "triphammer",
     "triphammer-anvil",
     "triphammer-boiler",
@@ -786,6 +798,10 @@ window.S88App.splFiles = {
     "triphammer-nails",
     "triphammer-rail",
     "triphammer-spark",
+    "trivet",
+    "trivet-roots",
+    "trivet-smithy",
+    "trivet-vigil",
     "turnstile",
     "turnstile-conductor",
     "turnstile-crush",
@@ -1318,7 +1334,9 @@ window.S88App.splFiles = {
   "cricket": [],
   "tandem": [],
   "taproot": [],
-  "triphammer": []
+  "triphammer": [],
+  "telltale": [],
+  "trivet": []
 };
 window.S88App.splRooms = ["acid-line","breaks-resample","chord-compass","chords","dj","drum-and-bass","dub-cartridge","ear","form","fux","genre-ears","genres","harmony-lab","horns","melody","mix","perform-desk","piano-pedals","sing-a-line","synth-drop-lab","tape","acoustics-bowed","acoustics-formants","acoustics-strings","acoustics-struck","acoustics-winds","chance-bells","chance-cards","chance-dice","chance-even","chance-lengths","chance-listener","chance-phase","chance-round","chance-row","chance-walk","colour-blend","colour-buzz","colour-doubling","colour-klang","colour-layers","colour-ombak","colour-range","colour-voice","form-again","form-alap","form-drop","form-montuno","form-rondo","form-sonata","form-verse","form-wasla","chords-borrowed","chords-bossa","chords-home","chords-leading","chords-minor","chords-one","chords-sevenths","chords-sliding","chords-spectrum","chords-three","chords-twelve","chords-two-five","voices-against","voices-answer","voices-bulgaria","voices-central-africa","voices-close","voices-drone","voices-georgia","voices-kotekan","voices-octaves","voices-organum","voices-round","voices-sardinia","melody-bend","melody-bhupali","melody-contour","melody-desh","melody-gusheh","melody-jins","melody-ornaments","melody-phrase","melody-rast","melody-rest","melody-two-ways","melody-up-and-down","pitch-comma","pitch-equal","pitch-fifth","pitch-five","pitch-gamelan","pitch-no-octave","pitch-seven","pitch-sevens","pitch-string","pitch-third","pitch-twelve","pitch-wolf","prod-dynamics","prod-eq","prod-gain","prod-master","prod-space","rhythm-aksak","rhythm-bell","rhythm-clave","rhythm-colotomy","rhythm-iqa","rhythm-late","rhythm-polymetre","rhythm-pulse","rhythm-swing","rhythm-three-two","rhythm-tintal","rhythm-usul","sound-beating","sound-difference","sound-glide","sound-masking","sound-missing","sound-near","sound-partials","sound-rough","sound-scope","sound-sides","sound-streams","words-aruz","words-break","words-flow","words-lining","words-melisma","words-overtone","words-stress","words-tone","writing-beats","writing-chart","writing-fingers","writing-names","writing-numbers","writing-picture","writing-shape","writing-skeleton","tonnetz-lattice"];
 window.S88App.splModules = [
@@ -3201,7 +3219,7 @@ window.S88App.splLibraries = {
   "matrix-sound": {"funcs":{"osc1004":["r","name","tune"],"osc1023":["r","name","tune1","tune2"],"noise1016":["r","name"],"filtamp1006":["r","name"],"filter1047":["r","name"],"modamp1005":["r","name"]},"fields":{},"uses":["matrix"]},
   "matrix-systems": {"funcs":{"at":["name","p"],"turn":["name","p","param","value"],"maincabinet":["r"],"sequencewing":["r","c"],"voicewing":["r","c"],"plainvoice":["c","sources"]},"fields":{},"uses":["matrix-sound","matrix-control"]},
   "matrix": {"funcs":{"matrixrack":["r"],"out":["id","port","side"],"into":["id","port","side"],"sound":["line","jacks"],"control":["line","jacks"],"linked":["row","side","line"],"octaves":["m","part","from"],"twocv":["m","part","names","amts","start"],"tuned":["m","p","n","tune","rate"],"adsr":["m","p","gate","names","at","label"],"gatein":["m","part","name"],"wireout":["from","out","to","port"],"panned":["m","part","label","cv","start"],"fourpans":["m"],"twoways":["m","start"]},"fields":{},"uses":["racks"]},
-  "monos": {"funcs":{"mono":["r","kind","title","at","rides","hold","how"],"snapper":["r","at"],"basement":["r","at"],"cricket":["r","at"],"tandem":["r","at"],"taproot":["r","at"],"triphammer":["r","at"]},"fields":{},"uses":["racks","classics"]},
+  "monos": {"funcs":{"mono":["r","kind","title","at","rides","hold","how"],"snapper":["r","at"],"basement":["r","at"],"cricket":["r","at"],"tandem":["r","at"],"taproot":["r","at"],"triphammer":["r","at"],"telltale":["r","at"],"story":["text","more"],"patch":["one","out","other","into"],"heard":["c","out"],"trivet":["r","told","grown","struck"]},"fields":{},"uses":["racks","classics"]},
   "racks": {"funcs":{"rack":["name"],"row":["r"],"style":["r","name"],"colourways":["name"],"patch":["a","b"],"play":["r","hold"],"module":["r","name"],"role":["r","name"],"node":["m","part","kind","ins","outs","knobs"],"formula":["m","part","f","outs"],"set":["id","name","value"],"wire":["from","to","port"],"jack":["id","port"],"panel":["r","names","start"],"vco":["r","name"],"vco_free":["r","name","tune"],"vcf":["r","name"],"env":["r","name","attack","decay","sustain"],"vca":["r","name"],"mixer":["r","name"],"noise":["r","name"],"lfo":["r","name","rate","depth"],"random":["r","name","slew","depth"],"complex":["r","name"],"folder":["r","name"],"lpg":["r","name"],"func":["r","name","rise","fall"]},"fields":{"jack":["id","port"]},"uses":[]},
   "sideband": {"funcs":{"sideband":["m","i","hz","upname","downname"]},"fields":{},"uses":["racks"]},
   "west": {"funcs":{"complexosc":["r","name"],"gate":["r","name"],"function":["r","name","rise","fall"],"uncertainty":["r","name","rate"],"wavefolder":["r","name"],"balanced":["r","name"],"mix3":["r","name"]},"fields":{},"uses":["racks"]},
@@ -6561,7 +6579,67 @@ window.S88App.splMetadata = {
   "racks/taproot": {
     "icon": "T_OSC",
     "title": "Taproot",
-    "about": "Hold a key, and it goes on working things out."
+    "about": "Hold a key. Four roots grow under it, each at a pace of its own."
+  },
+  "racks/telltale-elbow": {
+    "icon": "T_OSC",
+    "title": "Telltale Elbow",
+    "about": "Seven steps, so it is never where you think."
+  },
+  "racks/telltale-gossip": {
+    "icon": "T_OSC",
+    "title": "Telltale Gossip",
+    "about": "It was one note when it started."
+  },
+  "racks/telltale-hand": {
+    "icon": "T_OSC",
+    "title": "Telltale by Hand",
+    "about": "It does not run by itself. Play it."
+  },
+  "racks/telltale-lighthouse": {
+    "icon": "T_OSC",
+    "title": "Telltale Lighthouse",
+    "about": "The same few notes, and a slow light going round over them."
+  },
+  "racks/telltale-needle": {
+    "icon": "T_OSC",
+    "title": "Telltale Needle",
+    "about": "A pulse so thin that it whistles."
+  },
+  "racks/telltale-porch": {
+    "icon": "T_OSC",
+    "title": "Telltale Porch",
+    "about": "A bass line told by somebody who has all evening."
+  },
+  "racks/telltale-psalm": {
+    "icon": "T_OSC",
+    "title": "Telltale Psalm",
+    "about": "Slow, tied, and nearly the same every time."
+  },
+  "racks/telltale-rumour": {
+    "icon": "T_OSC",
+    "title": "Telltale Rumor",
+    "about": "Thirty-two steps. By the end nobody agrees what they were."
+  },
+  "racks/telltale-stammer": {
+    "icon": "T_OSC",
+    "title": "Telltale Stammer",
+    "about": "It gets stuck, and then says it all at once."
+  },
+  "racks/telltale-tar": {
+    "icon": "T_OSC",
+    "title": "Telltale Tar",
+    "about": "The ladder pushed until it sticks."
+  },
+  "racks/telltale-whistle": {
+    "icon": "T_OSC",
+    "title": "Telltale Whistle",
+    "about": "A kettle with a tune."
+  },
+  "racks/telltale": {
+    "icon": "T_OSC",
+    "title": "Telltale",
+    "about": "Hold a key and it tells sixteen steps, a little differently each time."
   },
   "racks/triphammer-anvil": {
     "icon": "T_OSC",
@@ -6621,7 +6699,27 @@ window.S88App.splMetadata = {
   "racks/triphammer": {
     "icon": "T_OSC",
     "title": "Triphammer",
-    "about": "Hold a key: eight cams, one of them flat."
+    "about": "Hold a key: eight pitches, five forces, and an anvil under the hammer."
+  },
+  "racks/trivet-roots": {
+    "icon": "T_OSC",
+    "title": "Trivet, Roots First",
+    "about": "The chord has the clock here. Each of its four roots falls due, and something else has to answer."
+  },
+  "racks/trivet-smithy": {
+    "icon": "T_OSC",
+    "title": "Trivet, Smithy",
+    "about": "The hammer leads and the tune is only told when it lands."
+  },
+  "racks/trivet-vigil": {
+    "icon": "T_OSC",
+    "title": "Trivet, Vigil",
+    "about": "Slow. The gong is waiting for a tune that is hardly told at all."
+  },
+  "racks/trivet": {
+    "icon": "T_OSC",
+    "title": "Trivet",
+    "about": "Three on one clock. One tells the tune, one grows a chord under it, one keeps the beat."
   },
   "racks/turnstile-conductor": {
     "icon": "T_OSC",

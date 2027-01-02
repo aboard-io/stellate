@@ -1,0 +1,12 @@
+# TELLTALE PSALM: Slow, tied, and nearly the same every time.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/telltale-psalm.spl
+# @icon T_OSC
+# @title Telltale Psalm
+# @about Slow, tied, and nearly the same every time.
+use "monos"
+
+track.select track=1
+telltale(rack("TELLTALE PSALM"), story("0~ 7~ 12 . 10~ 7 5~ 3~ 0~ -2 3~ 5", {retell: 0.12, seed: 3, clock: 1, glide: 0.35, wave: 0, sub: 0.5, cutoff: 420, resonance: 0.25, env: 0.3, attack: 0.12, decay: 1.8, sustain: 0.6, release: 0.6, gate: 0.95, lfo_rate: 4.6, lfo_pitch: 0.07}))
+patch.value key="gain" value=-7.80
+pattern.length value=16
+note.add notes=acid(48, "0 - - - - - - - - - - - - - - -")

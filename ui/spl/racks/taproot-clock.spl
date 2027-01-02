@@ -6,7 +6,7 @@
 use "monos"
 
 track.select track=1
-taproot(rack("TAPROOT CLOCK"), {ring1: 1, ring2: 3, a1: 0, a2: 1, a3: 0.5833, a4: 0.8333, b1: 0, b2: 0, b3: 0.25, b4: -0.1667, loud_decay: 0.28, filter_decay: 0.16, cutoff: 700, resonance: 0.4})
-patch.value key="gain" value=3.10
+taproot(rack("TAPROOT CLOCK"), {ring1: 1, ring2: 3, a1: 0, a2: 1, a3: 0.5833, a4: 0.8333, b1: 0, b2: 0, b3: 0.25, b4: -0.1667, loud_decay: 0.28, filter_decay: 0.16, cutoff: 700, resonance: 0.4, rain: 0.25, spread: 0.5, drop: 0.3})
+patch.value key="gain" value=1.90
 pattern.length value=16
 note.add notes=acid(48, "0 - - - - - - - 5 - - - 3 - - -")

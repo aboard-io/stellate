@@ -1,0 +1,12 @@
+# TELLTALE RUMOR: Thirty-two steps. By the end nobody agrees what they were.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/telltale-rumour.spl
+# @icon T_OSC
+# @title Telltale Rumor
+# @about Thirty-two steps. By the end nobody agrees what they were.
+use "monos"
+
+track.select track=1
+telltale(rack("TELLTALE RUMOR"), story("0! . 7 . 3 . 12 10 . 7 . 5 3~ 5 . 0 0! . 7 . 8 . 15 12 . 10 . 7 5~ 3 . -2", {retell: 0.55, seed: 44, wave: 0.4, sub: 0.25, cutoff: 800, resonance: 0.4, env: 0.35, decay: 0.24, sustain: 0.15, swing: 0.25}))
+patch.value key="gain" value=1.30
+pattern.length value=16
+note.add notes=acid(48, "0 - - - - - - - - - - - - - - -")

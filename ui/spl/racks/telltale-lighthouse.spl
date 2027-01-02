@@ -1,0 +1,12 @@
+# TELLTALE LIGHTHOUSE: The same few notes, and a slow light going round over them.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/telltale-lighthouse.spl
+# @icon T_OSC
+# @title Telltale Lighthouse
+# @about The same few notes, and a slow light going round over them.
+use "monos"
+
+track.select track=1
+telltale(rack("TELLTALE LIGHTHOUSE"), story("0 . 7 . 12 . 7 . 3 . 10 . 15 . 10 .", {retell: 0.1, seed: 2, wave: 0.3, sub: 0.3, cutoff: 500, resonance: 0.68, env: 0.12, decay: 0.9, sustain: 0.4, release: 0.5, lfo_rate: 0.14, lfo_filter: 0.55, gate: 0.8}))
+patch.value key="gain" value=-4.60
+pattern.length value=16
+note.add notes=acid(48, "0 - - - - - - - - - - - - - - -")
