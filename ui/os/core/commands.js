@@ -280,8 +280,9 @@ C.hints = (family, f) => { hints.set(family, f); };
 // ---- the doors to the world: what a command says is its answer, and while it is only tried nothing goes out of them
 const say = Host.say;
 Host.say = text => { engine.said(String(text)); if (!engine.trying) say(text); };
-for (const k of /** @type {const} */ (['confirm', 'prompt', 'go', 'download', 'picturePanel'])) { const door = /** @type {(...a: any[]) => any} */ (Host[k]); Reflect.set(Host, k, (/** @type {unknown[]} */ ...a) => engine.reaches(k) ? false : door(...a)); }
-for (const k of /** @type {const} */ (['pickFile', 'script', 'mic'])) { const door = /** @type {(...a: any[]) => any} */ (Host[k]); Reflect.set(Host, k, (/** @type {unknown[]} */ ...a) => engine.reaches(k) ? Promise.resolve(null) : door(...a)); }
+/** the host's calls that only tell something, and those that give a promise. Each of the others does something in the world */
+const TELLS = ['said', 'say', 'now', 'frame', 'hidden', 'gesture', 'micRead', 'pictures', 'use', 'headless', 'nextFrame', 'clamp'], LATER = ['pickFile', 'script', 'mic', 'encoder'];
+for (const k of Object.keys(Host)) if (!TELLS.includes(k)) { const door = /** @type {(...a: unknown[]) => unknown} */ (Reflect.get(Host, k)); Reflect.set(Host, k, (/** @type {unknown[]} */ ...a) => !engine.reaches(k) ? door(...a) : LATER.includes(k) ? Promise.resolve(null) : false); }
 M.onlyTried = what => engine.reaches(what);
 /** give it a command, its file's own in place of the words that stood for it @param {CommandSpec} c @param {boolean} [again] */
 const give = (c, again = false) => { const i = c.id.indexOf('.'); engine.add(i < 0 ? '' : c.id.slice(0, i), { [c.id.slice(i + 1)]: made(c) }, { again }); list = null; };
