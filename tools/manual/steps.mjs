@@ -171,7 +171,7 @@ export const screens = {
   "reference.md": screen("daw-.*", "ref-.*", "app-play", "app-undo", "labs-repeat-7"),
   "repl.md": screen("script-.*", "app-more", "app-open"),
   "rhythm.md": screen("score-.*", "writing-.*", "track-clip"),
-  "river.md": screen("start-.*", "daw-chorus", "folder-demo-songs", "song-menu-learn-compose"),
+  "river.md": screen("daw-chorus", "folder-demo-songs"),
   "room.md": screen("tablething-camera-.*", "tablething-start-crane-.*", "hud-(screen|walls-air|room-air|add-camera|film|look|add)", "tabletop-listen", "room-.*", "tree-.*", "folder-clockwork", "builder-short"),
   "samples.md": screen("daw-.*", "doc-.*", "sampler-.*", "tree-.*", "rack-more"),
   "scope.md": screen("app-room", "scope-.*", "tablething-.*", "app-play", "recording-monitor-in"),

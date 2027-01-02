@@ -1,7 +1,8 @@
-// THE PAGE'S START, ITS ROOMS AND ITS LESSONS, WITH NO BROWSER. The elements are those of tests/gestures/glass.mjs, with what the
+// THE PAGE'S START, ITS ROOMS AND ITS LESSONS, WITH NO BROWSER. The page opens on an empty song; a room or a lesson is opened from the
+// library, in the menu at the left (open). The elements are those of tests/gestures/glass.mjs, with what the
 // rooms ask of a document besides; the rooms are the page's own files, mounted by its own ui/rooms.js. A person sees the controls
 // that can be pressed, in their order, and presses one by its key (data-k) or by its words.
-//   const s = await screen(); s.start(); await s.tap('learn:first'); s.see(); await s.tap('genre-house')
+//   const s = await screen(); s.start(); await s.open('learn:first'); s.see(); await s.tap('genre-house')
 'use strict';
 const fs = require('node:fs'), path = require('node:path');
 const { house, page, need } = require('./house.cjs');
@@ -33,6 +34,12 @@ const fits = (e, l, i = l.length - 1) => { const p = l[i]; if (!e?.tagName || !p
 
 /** @param {object} d @returns {d is ScreenDoc} */
 const isDoc = d => 'body' in d && 'createElement' in d && 'querySelector' in d;
+/** @param {DeskSong} s @returns {s is ScreenSong} */
+const isSong = s => 'progs' in s && 'sections' in s;
+/** @param {DeskSession['C']} c @returns {c is ScreenCommands & DeskSession['C']} */
+const isGraph = c => 'act' in c && 'labelOf' in c && !!c.help;
+/** @param {HouseLibrary} l @returns {l is ScreenLibrary} */
+const isLibrary = l => 'found' in l && 'shelves' in l && 'use' in l;
 
 async function screen() {
   const { glass } = await import('../../tests/gestures/glass.mjs'), a = await house(), host = page();
@@ -122,10 +129,9 @@ async function screen() {
   /** what can be pressed now: { k, words, el } */
   const roots = () => [doc.querySelector('dialog') || doc.body];
   const shown = (/** @type {ScreenEl | null} */ x) => { for (; x; x = x.parentElement) if (x.hidden || x.tagName === 'DIALOG' && x.open === false) return false; return true; };
-  const side = (/** @type {ScreenEl} */ e) => { const s = e.closest('section'), d = e.closest('dialog'); return !d?.dataset.side || !s || s.getAttribute('aria-label')?.includes(d.dataset.side); }; // (a phone shows one side of the start page)
   /** what is read, a space between one element and the next */
   /** @type {(e: ScreenKid) => string} */ const text = e => (!isEl(e) ? String(e) : e.hidden || e.getAttribute('aria-hidden') === 'true' ? '' : e.childNodes.map(text).join(' '));
-  const see = () => roots().flatMap(r => r.querySelectorAll('button, [role=button], [role=option], [role=menuitem], [role=gridcell], select, input, summary, a')).filter(e => !e.disabled && shown(e) && side(e))
+  const see = () => roots().flatMap(r => r.querySelectorAll('button, [role=button], [role=option], [role=menuitem], [role=gridcell], select, input, summary, a')).filter(e => !e.disabled && shown(e))
     .map(el => ({ el, k: el.dataset.k || el.dataset.id || '', words: (el.getAttribute('aria-label') || text(el) || el.placeholder || '').replace(/\s+/g, ' ').trim() }));
   const settle = async (n = 6) => { a.H.wait(20); await coming; for (let i = 0; i < n; ++i) { a.H.wait(60); await new Promise(r => setImmediate(r)); } };
   const what = (/** @type {string | ((x: ScreenPress) => boolean)} */ q) => { const l = see(); return typeof q === 'function' ? l.find(q) : l.find(x => x.k === q) || l.find(x => x.words.toLowerCase() === q.toLowerCase()) || l.find(x => x.words.toLowerCase().includes(q.toLowerCase())); };
@@ -140,11 +146,19 @@ async function screen() {
     a.button(it.k || it.words.slice(0, 30), () => { it.el.dispatchEvent(new Said('pointerdown', { pointerId: 1, clientX: 1, clientY: 1 })); it.el.dispatchEvent(new Said('pointerup', { pointerId: 1 })); it.el.dispatchEvent(new Said('click')); });
     await settle(); return it;
   }
+  /** somebody opens the menu at the left, a shelf of the library and the row of the thing @param {string} id */
+  async function open(id) {
+    for (const k of ['menu', 'shelf', 'row']) a.button(k, () => {}, 30, 24);
+    await g.enter(id); await settle();
+  }
   const words = () => roots().map(text).join(' ').replace(/\s+/g, ' ').trim();
   /** somebody else sits down: nothing kept of the one before */
   const anew = () => { g.leave(); localStorage.clear(); doc.querySelector('dialog')?.remove(); host.S88TutorialCard?.close?.(); a.fresh(); known.clear(); playing = false; bars = 0; ran.rooms.length = ran.refused.length = 0; };
   /** time goes by, and the song with it when it plays @param {number} ms */
   const pass = async ms => { for (let n = 0; n < ms; n += 100) { if (playing) bars += 100 * M.song.bpm / 240000; a.H.wait(100); for (const q of [...every.values()]) if ((q.left -= 100) <= 0) { q.left += Math.max(100, q.ms); q.f(); } if (n % 1000 === 0) await new Promise(r => setImmediate(r)); } };
-  return { ...a, pass, rewind() { bars = 0; }, get rows() { return a.rows; }, set rows(n) { a.rows = n; }, get looks() { return a.looks; }, set looks(n) { a.looks = n; }, anew, doc, main, see, tap, what, words, settle, ran, Said, /** the first visit: the page as somebody sees it who has never been here */ start() { const inPlugin = host.__S88_APP__; host.__S88_APP__ = null; host.S88Start.prepare(g).ready(); host.__S88_APP__ = inPlugin; }, get room() { return room; }, get playing() { return playing; }, set playing(v) { playing = v; } };
+  const { library } = a;
+  if (!isGraph(C) || !isLibrary(library)) throw Error('The app is not whole');
+  const song = () => { const s = M.song; if (!isSong(s)) throw Error('There is no song'); return s; };
+  return { ...a, g, C, library, song, open, pass, rewind() { bars = 0; }, get rows() { return a.rows; }, set rows(n) { a.rows = n; }, get looks() { return a.looks; }, set looks(n) { a.looks = n; }, anew, doc, main, see, tap, what, words, settle, ran, Said, /** a visit with nothing kept of one before: the page opens on an empty song */ start() { const inPlugin = host.__S88_APP__; host.__S88_APP__ = null; host.S88Start.prepare(g).ready(); host.__S88_APP__ = inPlugin; }, get room() { return room; }, get playing() { return playing; }, set playing(v) { playing = v; } };
 }
 module.exports = { screen };

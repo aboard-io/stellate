@@ -35,7 +35,6 @@ try {
   assert.equal((await page.evaluate(() => S88.call('singer'))).cards.length, 0);
 
   gone = false;
-  await page.evaluate(() => document.querySelector('.s88-start')?.close()); // (what a first visit is asked)
   await page.locator('[data-k="vocal.load"]').first().click();
   await page.waitForFunction(() => S88.singerCards[0].state === 'in', null, { timeout: 30000 });
   await line.waitFor({ state: 'detached', timeout: 10000 });

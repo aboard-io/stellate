@@ -52,7 +52,6 @@ Table: Commands on this page
 | [`page.snap`](#page-snap) | Sets what clips snap to when you drag them. |
 | [`page.songs`](#page-songs) | Shows the list of songs. |
 | [`page.sounds`](#page-sounds) | Opens the sounds a track can use, so you can choose another. |
-| [`page.start`](#page-start) | Shows the start page. |
 | [`page.theory`](#page-theory) | Opens the shelf of scales, rhythms and tunings from around the world. |
 | [`patch.set`](#patch-set) | Sets several places of the sound of the track in one step. |
 | [`patch.value`](#patch-value) | Sets one value of the sound of the selected track, or of the selected pad on a drum track. |
@@ -822,20 +821,6 @@ Needs: the page, open.
 This command has no example here. It needs the page, which opens it.
 
 See also: [`library.find`](cmd-view.md#library-find).
-
-## page.start
-
-```text
-page.start
-```
-
-Shows the start page.
-
-Needs: the page, open.
-
-This command has no example here. It needs the page, which opens it.
-
-See also: [`page.songs`](cmd-view.md#page-songs).
 
 ## page.theory
 

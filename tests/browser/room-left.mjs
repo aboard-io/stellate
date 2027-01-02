@@ -83,8 +83,7 @@ await stays(p, 'an empty part of the browser is pressed');
 await page.locator('.finder input').first().click();
 await page.keyboard.type('bass');
 await stays(p, 'a word is written in the browser');
-await page.locator('#daw [data-in=bar] [data-k=song]').click();
-await page.getByRole('menuitem', { name: 'Settings' }).click();
+await page.locator('.finder .of-song').getByRole('button', { name: 'Settings' }).click();
 await page.getByRole('menu', { name: 'Settings' }).waitFor();
 await stays(p, 'Settings are open');
 await page.keyboard.press('Escape');
@@ -124,8 +123,8 @@ for (const [id, name] of [['manual.acid', 'a chapter'], ['song:acid-line', 'a so
   if (await page.locator('.room').count()) await page.keyboard.press('Escape');
 }
 /** what the menu of the song has */
-const ofMenu = async name => {
-  await page.locator('#daw [data-in=bar] [data-k=song]').click();
+const ofMenu = async (/** @type {string} */ row, /** @type {RegExp} */ name) => {
+  await page.locator('.finder .of-song').getByRole('button', { name: row, exact: true }).click();
   await page.getByRole('menuitem', { name }).click();
 };
 const FILES = [path.join(root, 'ui/songs/river.json'), path.join(root, 'ui/notebook/midi/BWV-827.mid')];
@@ -134,9 +133,9 @@ for (const file of ['', ...FILES]) {
   const was = await page.evaluate(() => window.S88.song.id), what = file ? 'the file ' + path.basename(file) : 'a new song';
   if (file) {
     const chooser = page.waitForEvent('filechooser');
-    await ofMenu(/^Open a file/);
+    await ofMenu('Open', /^Open a file/);
     await (await chooser).setFiles(file);
-  } else await ofMenu(/^New song/);
+  } else await ofMenu('New', /^New song/);
   await page.waitForFunction(id => window.S88.song.id !== id, was);
   await gone(p, what + ' is opened');
   assert(!(await state(page)).rooms && await page.locator('#daw [data-in=main] .arr').isVisible(), what + ' is seen');

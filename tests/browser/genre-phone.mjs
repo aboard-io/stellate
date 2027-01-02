@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
 import { whole } from './room.mjs';
-/** @typedef {Window & { S88App?: { field: { view(): { genre?: string, blend?: { from: string } }[] } }, S88Start?: { show(): void } }} PageWindow */
+/** @typedef {Window & { S88App?: { field: { view(): { genre?: string, blend?: { from: string } }[] } } }} PageWindow */
 const b = await chromium.launch(), /** @type {string[]} */ errors = [];
 try {
   const c = await b.newContext({ viewport: { width: 402, height: 778 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }), p = await c.newPage();
@@ -11,7 +11,7 @@ try {
   await p.goto(home('#song')); await whole(p);
   const shot = (/** @type {string} */ n) => process.env.SHOT && p.screenshot({ path: process.env.SHOT + n + '.png' });
   const room = async () => { const el = await p.waitForSelector('.room iframe'); const f = await el.contentFrame(); return f; };
-  await p.locator('.bar [data-k=song]').tap(); await p.locator('.pl-pop').getByText('New', { exact: true }).tap(); await p.getByText('Playground', { exact: true }).tap();
+  await p.locator('.bar [data-k=side]').tap(); await p.locator('.finder .of-song').getByText('New', { exact: true }).tap(); await p.getByText('Playground', { exact: true }).tap();
   let f = await room(); await f.waitForSelector('.pf-surface canvas', { timeout: 40000 }); await p.waitForTimeout(1500); await shot('playground');
   const box = await f.locator('.pf-surface').boundingBox();
   assert(box.height >= 300, 'the map is large: ' + box.height);
@@ -28,9 +28,7 @@ try {
   assert.notEqual(await pic(), was, 'two fingers spread the map'); assert.equal(await places(), seats, 'and move nobody');
   const sideways = () => f.evaluate(() => [...document.querySelectorAll('.pf *, .gs-editor > *, .gs-banks, .gs-pages, .gs-monitor, .gs-landing *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || /auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 2 && !e.closest('.gs-pan,.gs-grid')); }).map(e => e.className));
   assert.deepEqual(await sideways(), []);
-  await p.evaluate(() => {
-    /** @type {PageWindow} */ const w = window; if (!w.S88Start) throw new Error('no start page'); w.S88Start.show(); }); await p.locator('.start-switch').getByText('Compose').tap(); await shot('start');
-  await p.locator('.start-choice').getByText('Genre studio', { exact: true }).tap();
+  await p.locator('.bar [data-k=side]').tap(); await p.locator('.finder .of-song').getByText('New', { exact: true }).tap(); await p.getByText('Genre studio', { exact: true }).tap();
   await p.waitForFunction(() => location.hash.includes('genre-studio')); f = await room(); await f.getByText('Edit genre').waitFor({ timeout: 40000 }); await shot('studio');
   const play = await f.locator('.pg-entry button').evaluate((/** @type {Element} */ e) => e.scrollWidth - e.clientWidth); assert(play <= 1, 'the button shows its whole name');
   await f.getByText('Edit genre').tap(); await f.waitForSelector('.gs-banks button'); await p.waitForTimeout(800); await shot('editor');

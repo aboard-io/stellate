@@ -49,8 +49,10 @@ function keep() {
   head();
 }
 function asSong() { // (one undo step: the song before comes back)
-  lab.full = false; lab.say = deed('song') ? 'Opened as a new song. Undo brings yours back.' : 'The song did not open.';
+  const opened = deed('song');
+  lab.full = false; lab.say = opened ? 'Opened as a new song. Undo brings yours back.' : 'The song did not open.';
   if (lab.host && lab.host.scheduleRender) lab.host.scheduleRender();
+  if (opened && lab.host?.setApp) lab.host.setApp('gallery');
   head();
 }
 

@@ -297,6 +297,7 @@ declare var S88Menus: {
 interface S88MenuRowsOptions { label?: string; do?: { [k: string]: ((row: S88MenuRow, value?: unknown) => unknown) | undefined }; keys?: { [k: string]: string }; /** what the page draws of a menu itself: rows, one of them, or what a row does */ parts?: { [part: string]: () => PlainMenuRow[] | PlainMenuItem | Node | (() => unknown) }; closed?: () => void }
 interface S88MenuRowsApi {
   open(el: HTMLElement, name: string, at: S88MenuAt, o?: S88MenuRowsOptions): unknown; items(name: string, at: S88MenuAt, o?: S88MenuRowsOptions): (PlainMenuItem | '-' | Node)[];
+  buttons(name: string, at: () => S88MenuAt, o?: S88MenuRowsOptions): HTMLElement[];
   ask(el: Element, label: string, value: string, done: (value: string) => void, max?: number): void; under(): HTMLElement; gives(does: NonNullable<S88AppApi['opens']>): void;
 }
 declare var S88MenuRows: S88MenuRowsApi;

@@ -11,9 +11,11 @@
 @media (pointer: coarse) { .pl .bar .pl-q { min-height: 45px } }
 .pl .bar .pl-b:not(.pl-q) { padding: 0 12px !important }
 .pl .bar .song { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 36px; padding: 0 6px; border-radius: 6px; font-size: 18px; font-weight: 700 }
-.bar .song-name { max-width: 15ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; font-weight: 700; padding: 0 6px }
 .pl .bar .song.brand-menu { flex: none; padding: 0 6px; min-width: 44px; min-height: 36px }
 .bar .song.brand-menu .s88-mark { display: block; width: 32px; height: 14px }
+/* (open, it says so, and that it is what closes the menu. A phone has the width of the cross alone) */
+.pl .bar .song.brand-menu[aria-expanded=true], .pl .bar .song.brand-menu[aria-expanded=true]:hover { background: var(--pl-ink); color: #fff; padding: 0 9px; gap: 9px }
+.pl .bar.small .song.brand-menu[aria-expanded=true] .mark { display: none }
 .pl .bar .song:hover { background: rgba(28,30,33,.08) }
 /* (what is on has its own colour: green plays, red records, blue goes round) */
 .pl .bar [data-k=play][aria-pressed=true] { background: #1e8a4c; color: #fff }
@@ -227,8 +229,6 @@
 .pl .arr.small .hb[aria-pressed=true]::after { background: #e8573f } .pl .arr.small .hb.s[aria-pressed=true]::after { background: #f2c21f }
 .pl .arr.small .rowtop { padding: 0; flex-wrap: wrap; align-content: space-between; gap: 0 }
 .pl .arr.small .rowtop .pl-b { width: var(--tap); min-width: var(--tap); min-height: var(--tap) }
-.pl .rowtop .song { display: flex; align-items: center; gap: 3px; width: 100%; height: var(--tap); padding: 0 3px 0 12px; font-size: 14px; line-height: 1.15; font-weight: 700; text-align: start }
-.rowtop .song span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; overflow-wrap: anywhere }
 .pl .arr.small .rowend .pl-b { min-height: var(--tap) }
 
 /* ---- the ruler: the loop, the bars and the parts */

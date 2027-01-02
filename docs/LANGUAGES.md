@@ -129,7 +129,7 @@ lesson tables and likely prose. Review each candidate. Some are preset reference
 data, internal edit names or diagnostics. Computed labels, custom helpers, English rewrites in
 lessons, canvas strings and text inside data files can escape the scan. A zero means no matches.
 
-In the page's own files (`daw*`, `surface*`, `room*`, the finder and the start page) every text is read,
+In the page's own files (`daw*`, `surface*`, `room*`, and the finder) every text is read,
 wherever it stands. What there is not to be translated, such as names, keys and pieces of style, is in
 `tools/l10n-data.txt`. `tools/l10n-known.txt` documents the developer pages, internal errors, and engine data the scanner recognizes.
 

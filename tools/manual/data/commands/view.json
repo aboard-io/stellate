@@ -260,14 +260,6 @@
    ],
    "why": "It needs the page, which opens it."
   },
-  "page.start": {
-   "about": "Shows the start page.",
-   "needs": "the page, open",
-   "see": [
-    "page.songs"
-   ],
-   "why": "It needs the page, which opens it."
-  },
   "page.songs": {
    "about": "Shows the list of songs.",
    "needs": "the page, open",

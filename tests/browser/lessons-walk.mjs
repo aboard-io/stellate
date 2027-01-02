@@ -206,7 +206,7 @@ function beginner() {
 
   // ---- the lessons. Each step: its goal, what is pressed, and what the ring is round once Show me is pressed (hear looks for itself)
   const beats = [1, 5, 9, 13], eight = [...beats, 17, 21, 25, 29], notes = '[data-k=roll]';
-  const only = PHONE ? '[data-k=length]' : '[data-k=different]', bpm = PHONE ? '[data-k=song]' : '[data-k=tempo-menu]', replace = PHONE ? '.draw [data-k="instrument.menu"], .draw [data-k=sound]' : '.draw [data-k=sound]', add = '[data-k=addsec]';
+  const only = PHONE ? '[data-k=length]' : '[data-k=different]', bpm = PHONE ? '[data-k=time-menu]' : '[data-k=tempo-menu]', replace = PHONE ? '.draw [data-k="instrument.menu"], .draw [data-k=sound]' : '.draw [data-k=sound]', add = '[data-k=addsec]';
   const drop = [
     ['Find the pulse', () => row('kick', 'Fill every beat'), '[data-k=rowmenu0]'],
     ['Hold a low A', () => hold(1, 4, low), notes],
@@ -304,7 +304,7 @@ function beginner() {
       ['Listen for the entrance', hear(9)],
     ],
     minuet: [
-      ['Count in three', button('Set 3/4 time'), PHONE ? '[data-k=song]' : '[data-k=metre-menu]'],
+      ['Count in three', button('Set 3/4 time'), PHONE ? '[data-k=time-menu]' : '[data-k=metre-menu]'],
       ['Outline the G chord', () => tap([1, 5, 9], s => ({ 1: 67, 5: 71, 9: 74 }[s])), notes],
       ['Count through the gap', hear()],
       ['Finish the question', async () => { await tap([13, 17, 21, 25, 29, 33, 37], s => ({ 13: 74, 17: 72, 21: 69, 25: 67, 29: 71, 33: 67, 37: 66 }[s])); await hold(41, 48, 69); }, notes],
@@ -363,7 +363,6 @@ function beginner() {
     assert.fail('the ring is not round ' + q);
   };
 
-  const DOORS = { drop: 'Make a big drop', return: 'Shape a song', acid: 'Make an acid house groove', minuet: 'Write a minuet', mirror: 'Make a music video' };
   async function start(id) {
     const context = await browser.newContext(PHONE ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 900 } });
     page = await context.newPage();
@@ -373,9 +372,7 @@ function beginner() {
     await page.addInitScript(() => localStorage.setItem('s88.tutorials.hideBasics', '1'));
     await page.goto(site);
     await page.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
-    // (rock has no door of its own on the first page: it is in the library, under Learn)
-    if (DOORS[id]) await go(page.locator('.s88-start').getByText(DOORS[id], { exact: true }));
-    else { if (PHONE) await go(page.locator('.start-switch').getByText('Compose')); await go(page.locator('.s88-start').getByText('Start from scratch', { exact: true })); await page.evaluate(i => S88Surface.page.g.enter('tut:' + i), id); }
+    await page.evaluate(i => S88Surface.page.g.enter('tut:' + i), id);
   }
   async function walk(id) {
     if (id === 'bigger') await go(page.locator('.tcard [data-k=tbigger]')); else await start(id);

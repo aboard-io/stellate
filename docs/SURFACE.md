@@ -9,7 +9,7 @@ Use the bar in `ui/index.html` to switch between **Arrange**, **Room**, **Canvas
 
 ## First visit
 
-The bare web address opens Learn and Compose over an empty song. The button for a default song opens River. A direct link takes priority. The song menu reopens the choices. The next visit restores the address, selected track and part, editor and active tutorial for the saved song. The page saves this information in the current browser at the current site.
+The bare web address opens Arrange on an empty song, with nothing over it. A direct link takes priority. The Stellate button at the left of the bar is the page's one menu: it opens the panel with the song's commands over the Library. The next visit restores the address, selected track and part, editor and active tutorial for the saved song. The page saves this information in the current browser at the current site.
 
 ## Changing an instrument
 

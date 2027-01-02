@@ -2289,7 +2289,6 @@ This index lists every function, library function, command and block word of SPL
 - [page.snap](cmd-view.md#page-snap), View and page commands
 - [page.songs](cmd-view.md#page-songs), View and page commands
 - [page.sounds](cmd-view.md#page-sounds), View and page commands
-- [page.start](cmd-view.md#page-start), View and page commands
 - [page.theory](cmd-view.md#page-theory), View and page commands
 - [paint.addFrame](cmd-paint.md#paint-addframe), Paint commands
 - [paint.beats](cmd-paint.md#paint-beats), Paint commands

@@ -11118,9 +11118,6 @@ tree-start-fresh = Start fresh
 # Studios > Labs > Life
 tree-start-from = Start from
 
-# Settings > Page > Songs
-tree-start-page = Start page
-
 # Track > Sound > LFO
 tree-starts = Starts
 

@@ -18,18 +18,18 @@ test('Wave 1 black-box R1 & R2 acceptance criteria in headless Chromium', { time
       await page.waitForFunction(() => Reflect.get(window, 'S88Surface')?.whole);
       await page.waitForTimeout(300);
 
-      // Mouse: open songMenu -> hover/click Settings -> submenu opens with Language / Note names / Shortcuts
-      await page.locator('[data-k="song"]').click();
-      await page.locator('.pl-pop').waitFor();
-      const settingsBtn = page.locator('.pl-pop button', { hasText: 'Settings' }).first();
-      assert.equal(await settingsBtn.getAttribute('aria-haspopup'), 'menu', 'Settings item exposes submenu role');
+      // Mouse: the song's menu lies open beside the song. Settings opens a menu with Language / Note names / Shortcuts
+      const settingsBtn = page.locator('.finder .of-song button', { hasText: 'Settings' });
+      assert.equal(await settingsBtn.getAttribute('aria-haspopup'), 'menu', 'Settings says that it opens a menu');
       await settingsBtn.click();
-      await page.locator('.pl-sub').waitFor();
-      const subText = await page.locator('.pl-sub').innerText();
+      await page.locator('.pl-pop').waitFor();
+      const subText = await page.locator('.pl-pop').innerText();
       assert(/Language/.test(subText) && /Note names/.test(subText) && /Shortcuts/.test(subText),
         'Settings submenu has Language, Note names, and Shortcuts: ' + subText);
 
       // Keyboard: ArrowLeft closes submenu back to main menu; ArrowRight re-opens submenu
+      await page.locator('.pl-pop button', { hasText: 'Language' }).click();
+      await page.locator('.pl-sub').waitFor();
       await page.keyboard.press('ArrowLeft');
       await page.locator('.pl-sub').waitFor({ state: 'detached' });
       assert.equal(await page.locator('.pl-pop').count(), 1, 'ArrowLeft closes submenu while keeping songMenu open');

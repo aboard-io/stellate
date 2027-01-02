@@ -18,8 +18,7 @@ Table: The bar, from left to right
 
 | Control | Function |
 | --- | --- |
-| The button at the left | Shows and hides [the browser](#the-browser). B does the same. |
-| The name of the song | Opens the song menu: [new, open, save, rename, share](files.md) and settings. |
+| The Stellate button | Opens and closes the panel at the left, with the song menu ([new, open, save, rename, share](files.md) and settings) over [the browser](#the-browser). It is dark and shows a cross while the panel is open. B does the same. |
 | **Back to start** | Puts the play line at the first bar. Return does the same. |
 | **Stop**, **Play** | Stop and start the song. Space does both. |
 | **Record** | Records on the armed track or, if none is armed, the selected track. R does the same. |
@@ -56,8 +55,7 @@ Table: What a hand does in the song
 | Double-click an empty place | Makes a clip there. |
 | Drag a clip | Moves it. With Option it leaves a copy. |
 | Drag the edge of a clip | Makes it shorter or longer. |
-| Click the head of a track | Chooses the track. |
-| Double-click the head of a track | Opens its instrument tab. |
+| Click the head of a track | Chooses the track and opens its instrument tab. |
 | Drag along the strip over the bar numbers | Marks the bars that **Loop** repeats. |
 | The right button, or a finger held, on a clip, a part, a head or a control | Opens its menu. |
 
@@ -80,7 +78,8 @@ Table: The tabs of the editor
 To work in the editor:
 
 1. Click the name of a track in the song.
-2. Open the instrument tab, or double-click the name. On a phone, tap the name.
+   Its instrument tab opens.
+2. Choose another tab, such as **Clip** or **FX**.
 3. To go to another track, click the track's name beside the tabs and choose one.
    The editor shows the same tab for that track.
 4. Press Escape, or choose **Arrange**.

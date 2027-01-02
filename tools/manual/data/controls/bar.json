@@ -5,16 +5,10 @@
  "in": ".bar",
  "controls": [
   {
-   "name": "The browser",
+   "name": "Stellate",
    "range": "ON, OFF",
-   "about": "Shows the Library at the left of the song, or folds it away. The key is B.",
-   "on": "Show the browser"
-  },
-  {
-   "name": "The song's name",
-   "range": "Menu",
-   "about": "Opens the menu of the song: a new one, open, export and the rest.",
-   "on": "/, song menu$/"
+   "about": "Opens the panel at the left, with the menu of the song over the Library, or closes it. The key is B.",
+   "on": "/^(Open|Close) the menu$/"
   },
   {
    "name": "Back to start",

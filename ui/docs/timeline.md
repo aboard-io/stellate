@@ -40,7 +40,7 @@ A row is shown when the song has something in it: its chords, its transitions, i
 
 To show or hide a row:
 
-1. Click **Lanes** at the left of the parts. On a phone it is the button with three lines, under the name of the song.
+1. Click **Lanes** at the left of the parts. On a phone it is the button with three lines.
    A menu opens. A checkmark stands beside each row that is shown.
 2. Choose **Chords**, **Transitions**, **Feel**, **Tempo** or **Video**.
 

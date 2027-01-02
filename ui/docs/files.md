@@ -41,7 +41,7 @@ A change goes to the session about half a second after your hand rests.
 
 ## The menu of the song
 
-Click the song name at the left of the bar. On a phone, tap the menu button there.
+Click the Stellate button at the left of the bar. The song menu is at the top of the panel that opens. Click the button again to close it.
 
 Table: The menu of the song
 
@@ -51,13 +51,12 @@ Table: The menu of the song
 | **New > New piano piece…** | Opens an empty piece for two hands. |
 | **New > Compose…** | Opens the Compose room: see [Genres](genres.md). |
 | **New > Playground**, **New > Genre studio** | Make a song from genres, or design one. |
-| **New > Start page** | Shows the choices that the page began with. |
 | **Open > Songs…** | Opens the Library at the songs, with yours first. |
 | **Open > File…** | Opens a file from your computer. |
 | **Open > Previous versions** | Opens the song as it was before. |
 | **Save** | Saves the song in this browser, in place of what you saved before. |
 | **Save as…** | Saves the song under another name, and leaves what you saved before as it was. |
-| **Rename…** | Changes the name of the song. |
+| The name of the song | Changes the name. |
 | **Share > Bounce song** | Renders the song to an audio take. |
 | **Share > Bounce options…** | Sets range, format, and destination before bouncing. |
 | **Share > Export…** | Opens [the Export room](exporting.md). |

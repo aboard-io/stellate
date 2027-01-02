@@ -84,7 +84,7 @@ export async function open({ size = [1440, 900], scale = 1, fresh = false } = {}
   const at = site, browser = await chromium.launch({ args: ARGS });
   const phone = size[0] < 500 ? { hasTouch: true, isMobile: true } : {};
   const page = await browser.newPage({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: scale, ...phone });
-  const errors = [], home = at.replace(/\/?$/, '/') + '#song'; // (the plain address is the start page)
+  const errors = [], home = at.replace(/\/?$/, '/') + (fresh ? '#song' : '?demo=river#song'); // (the plain address is an empty song)
   page.on('pageerror', e => errors.push(String(e).slice(0, 300)));
   page.on('dialog', d => d.accept());
   let inside = page;
@@ -96,9 +96,7 @@ export async function open({ size = [1440, 900], scale = 1, fresh = false } = {}
     if (!page.url().startsWith(at)) {
       await page.goto(home);
       await page.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 90000 });
-      await page.waitForTimeout(800);
-      if (!fresh) await page.evaluate(() => window.S88Start.example());
-      await page.waitForTimeout(800);
+      await page.waitForTimeout(1600);
     }
     const ok = await page.evaluate(id => {
       const S = window.S88Surface;
