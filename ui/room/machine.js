@@ -115,7 +115,7 @@ function wing(p,s,page) {
   const lock = (run,x) => run('room.lock',{slot:p.slot,on:true,pan:x});
   /** @param {TableRunFn} run @param {Tile|null|undefined} q */
   wing.choose = (run,q) => {
-    if (q) A.U.mix.slot = q.slot;
+    if (q) window.S88C.front({ slot: q.slot });
     lock(run,q ? module : field);
   };
   /** @param {TableRunFn} run @param {number} x @param {number} direction */
@@ -132,7 +132,7 @@ function wing(p,s,page) {
         run('bus.select',{g:W.S88Edits.roomBus(M.song)});
       } else {
         if (run('grid.put',{...at,type,cell})===false) return;
-        A.U.mix.slot = M.gridOf(channel(M.song,at)).inserts.findIndex(x=>x?.cell===cell);
+        window.S88C.front({ slot: M.gridOf(channel(M.song,at)).inserts.findIndex(x=>x?.cell===cell) });
       }
       lock(run,module);
     }})));
@@ -143,7 +143,7 @@ function wing(p,s,page) {
     const options = [
       {label:msg('desk-lock-field'),go:()=>lock(run,field)},
       ...(active ? [{label:msg('desk-lock-lab',{name:title(active.type)}),go:()=>lock(run,module)}] : []),
-      {label:msg('daw-master'),go:()=>{ A.U.mix.sel={g:-1}; lock(run,field); }},
+      {label:msg('daw-master'),go:()=>{ window.S88C.front({ strip: {g:-1} }); lock(run,field); }},
       {label:room<0 ? msg('desk-add-room') : msg('desk-room-bus'),go:()=>{
         if (room<0) return add(run,e,0,true);
         run('bus.select',{g:room}); lock(run,field);

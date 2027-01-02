@@ -34,7 +34,7 @@ function bring(t) {
   file.click();
 }
 /** whether track T's synth can stand in a case, where modules are added */
-const shut = t => at(t)?.kind === 'rack' && ((A.U.track = t), C.when('rack.open'));
+const shut = t => at(t)?.kind === 'rack' && (C.front({ track: t }), C.when('rack.open'));
 /** what can be done with the preset that is on it; CASE: and with its case */
 function items(t, el, box = true) {
   const q = at(t); if (!q) return [];
@@ -45,7 +45,7 @@ function items(t, el, box = true) {
     ...(box && shut(t) ? ['-', { label: msg('rack-open'), go: () => openCase(t) }] : [])];
 }
 /** the synth stood in a case, and the case large: there is where modules are added */
-function openCase(t) { A.U.track = t; if (act('rack.open') === false) return; open(t); }
+function openCase(t) { C.front({ track: t }); if (act('rack.open') === false) return; open(t); }
 function presetMenu(el, t) {
   const q = at(t), all = PR().list(q.of), row = x => ({ label: nameOf(q, x), on: x.id === q.id, go: () => run('instrument.load', { id: x.id, t }) }), mine = all.filter(x => x.mine);
   menu(el, [{ head: g.nice(q.title) }, ...all.filter(x => !x.mine).map(row), mine.length && '-', mine.length && { head: msg('rack-preset-yours') }, ...mine.map(row), '-', ...items(t, el, false)], { label: msg('rack-preset-list') });
@@ -91,7 +91,7 @@ function panel(t, w, high, small) {
   requestAnimationFrame(() => { if (one !== p || !p.shown) return; if (p.on?.isConnected && document.activeElement === document.body) p.on.focus({ preventScroll: true }); up(p); });
   return p.box;
 }
-const open = t => { A.U.track = t; g.U.t = t; g.U.rackDetail = t; g.enter('room:face'); };
+const open = t => { C.front({ track: t }); g.U.t = t; g.U.rackDetail = t; g.enter('room:face'); };
 
 /** @param {number} t @param {any} own */
 function card(t, own) {

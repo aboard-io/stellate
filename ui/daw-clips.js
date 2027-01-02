@@ -580,8 +580,7 @@ async function editor(body,g,t,room=false) {
     const i=list.findIndex(q=>(q.at??0)<=at&&TK.info(q.media)&&K.geo(q,T,ck).end>at);
     if(i===k) zoom(u.span,G.at(at));
     else if(i>=0) {
-      A.U.audio ||= {sel:null,fx:0,gain:-6,in:2,out:0,count:1,clip:0};
-      A.U.audio.clip=i;g.paint();
+      C.front({ clip: i });g.paint();
     }
     return undefined;
   };

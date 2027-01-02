@@ -82,7 +82,9 @@ interface CommandSpec {
   [k: string]: unknown;
 }
 /** what is in front, for the commands that act on it (C.front) */
-interface FrontPlace { track?: number; pattern?: number | null; pad?: number; op?: number; section?: number; notes?: number[]; clip?: number | null | undefined; comp?: string | null | undefined }
+/** strip: the channel in front in the mixer ({ g: -1 } the master, { g } a bus, { t, pad } a track's or a pad's); slot: its effect; cell: the
+ * clip under work, of part k of the song; stop: the bar that play begins at */
+interface FrontPlace { strip?: { g?: number; t?: number; pad?: number } | null; slot?: number; cell?: { k: number; t: number; p: number } | null; stop?: number | null; track?: number; pattern?: number | null; pad?: number; op?: number; section?: number; notes?: number[]; clip?: number | null | undefined; comp?: string | null | undefined }
 /** what C.front() returns: the six always-present fields plus optional audio clip/comp when on an audio track */
 interface FrontState { track: number; pattern: number | null; pad: number; op: number; section: number; notes: number[]; clip?: number | null | undefined; comp?: string | null | undefined }
 /** something to do now, and why; ask: the arguments that only a person can give */

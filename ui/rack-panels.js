@@ -26,7 +26,7 @@ async function ready() {
 
 const S = () => root.S88.song, H = () => root.S88Hosts, msg = root.S88L10n.t;
 const hear = (g, t) => { if (!g.playing()) g.hearSoon(t, S().tracks[t].mode === 3 ? g.U.pad : undefined); };
-const act = (g, t, id, args, merge) => { root.S88App.U.track = t; g.act(id, args, merge); hear(g, t); };
+const act = (g, t, id, args, merge) => { root.S88C.front({ track: t }); g.act(id, args, merge); hear(g, t); };
 const UNITS = { hz: 'Hz', db: 'dB', khz: 'kHz' };
 /** a setting P by its key: where it stands on its way, and what it says there. O: label */
 function knob(g, t, p, o = {}) {

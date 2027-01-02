@@ -12,7 +12,9 @@ For SDK work, read [the SDK standard](docs/handbook/standard.md). After `npm ci`
 
 [command-graph](ui/lib/command-graph/README.md) is vendored in `ui/lib/command-graph`. Where its README and `index.d.ts` disagree, trust `index.d.ts`.
 
-There are two kinds of command here. The song's commands (`S88C`, in `ui/os`) act on the one live song, and `ui/os/core/ask.js` gives them command-graph's help, log and map. The kits' parts (`kits/song-kit/quartet.mjs`, `kits/room-kit/part.mjs`, `kits/mod-kit`, `kits/effect-kit`) are plain command-graph parts whose state can be copied.
+The song's commands (`S88C`, in `ui/os`) and the kits' parts (`kits/song-kit/quartet.mjs`, `kits/room-kit/part.mjs`, `kits/mod-kit`, `kits/effect-kit`) are both run by command-graph. The song's are parts of one live engine: `createLive` in `ui/os/core/commands.js`, with the song, the state of the interface and the undo history as its stores. There is no second registry, and no command is run any other way.
+
+**A page does nothing by itself.** What changes the song, sounds, records, loads, keeps or makes a file is a command, and a page runs it with `C.exec`. What a page has in front (its track, part, clip, pad, notes) it says with `C.front`. Only how one page looks (a tab, a scroll, an open menu) is its own. `tests/graph.test.mjs` fails on anything else.
 
 | We use | Where |
 |---|---|
@@ -22,8 +24,12 @@ There are two kinds of command here. The song's commands (`S88C`, in `ui/os`) ac
 | `matchGoals` and `goalPaths` | `QUARTET_GOALS`, `ROOM_GOALS` and `modGoals()` |
 | `createCommandMap` | `C.surface` in `ui/os/core/ask.js` |
 | `createPreview` | The genre design preview in `ui/os/app/design-genre.js` |
+| `C.engine.trial(id, args)` | What a command would do, tried aside on the open song. Nothing stays of it, and nothing sounds |
+| `C.engine.reaches(what)` | In a command that goes outside (a sound, a file, a device): true while it is only tried, so stop there |
+| `C.engine.hold(name, { get, put })` | A part that keeps something of its own says so, so that a trial can put it back |
+| Rules, as data | `tests/rules`: each says a sentence, and has a case that breaks it |
 
-The song's goals stay in `ui/os/core/goals.js`. They work from facts an action is declared to give, because the song cannot be tried aside. For the same reason confirmations state their own question and do not use `engine.preview`. We do not use `roles`, `schedule` or `clusterMap`. If roles ever come, they only filter what is shown and searched: `engine.run` does not enforce them, so the host or server must.
+The song's goals stay in `ui/os/core/goals.js`. We do not use `roles`, `schedule` or `clusterMap`. If roles ever come, they only filter what is shown and searched: `engine.run` does not enforce them, so the host or server must.
 
 A new command has:
 
@@ -33,5 +39,7 @@ A new command has:
 - **Needs**, when another command makes it possible, and **next**, when something usually follows.
 - **Words** people would look for that are not already in its name.
 - A trace rule in the part's test when something must come first.
+- **`C.SAME`** as what `run` returns, when all is so already. Nothing is written, and it is said.
+- **`outside`**, with a few words of why, when it starts long work that no trial can follow.
 
-Keep the rule in the command, not in the view, the test or the player. Check with `node tools/test.mjs "/^(sweep|refusals):/"` and `node --test tests/kits-commands.test.mjs`.
+Keep the rule in the command, not in the view, the test or the player. Check with `RULES=op,env node tools/test.mjs "/^rules:/"` (the rules on the families you changed), `node tools/test.mjs "/^(sweep|refusals):/"` and `node --test tests/kits-commands.test.mjs`.

@@ -62,7 +62,7 @@ The types are `int`, `num`, `bool`, `str`, `obj`, `list`, `fn` and `null`. `fn` 
 
 `C.act(id, args, value)` sets a control the way `C.describe` shows it: a choice by its place in the list.
 
-Many commands act on what is in front. `C.front()` tells what that is, and `C.front({ track: 2 })` changes it.
+Many commands act on what is in front. `C.front()` tells what that is, and `C.front({ track: 2 })` changes it. It takes `track`, `pattern`, `pad`, `op`, `section`, `notes`, `clip`, `comp`, `strip` and `slot` (the mixer's channel and its effect), `cell` (the clip under work) and `stop` (the bar that play begins at). A page sets them here and nowhere else.
 
 `C.ran` holds the last 400 commands. Put a function in `C.watchers` to hear of each as it runs, and in `S88Doc.listeners` to hear of each change to the song.
 
@@ -193,6 +193,21 @@ Then run:
 `--acts` lists what a page does to the machine by itself: a note sounded, the transport moved, a file kept, a list of changes it worked out. `tools/graph_acts.json` says how many each file still has. When you make one a command, run it again with `--write`.
 
 `tests/graph.test.mjs` fails when a file has more of the first than `tools/graph_exceptions.json` allows. Each file there has a reason. The list may only get shorter. The check reads the source for the known ways to write a song, so it can miss a new one.
+
+## The rules
+
+What is always so, whichever command was run, is written as data in `tests/rules`. A rule has an id, a sentence, a check, and at least one case that breaks it, so a rule that cannot fail is found.
+
+| File | About |
+| --- | --- |
+| `song.js` | The song: it saves whole, nothing points at nothing, a note begins inside its pattern |
+| `acts.js` | One act: it changes only what it says it writes, it keeps to its track, what it needs is enough, undo puts it all back |
+| `commands.js` | How a command is written: it has words, a reason for each refusal, arguments that say their range, one meaning to a word |
+| command-graph's `manners` and `undoing` | What any app owes to whoever asks |
+
+`node tools/test.mjs "/^rules:/"` holds every command against every rule: it is tried aside, undone, redone, run again, and what it needs is followed. `RULES=op,env` keeps to some families, and `RULES_SONG=kit` takes another song. The walks (`/^walk/`) ask the same rules after every step. When a rule finds a fault, mend the command. Loosen a rule only when its sentence is wrong.
+
+An app on another platform keeps the same rules: they ask the engine and the song, and no page.
 
 ## Composing toward a goal
 

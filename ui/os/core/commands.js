@@ -336,7 +336,7 @@ C.ctx = () => {
 };
 // ======================================================================= what is in front (docs/GRAPH.md)
 // Many commands act on what is in front: the track, its pattern, the pad, the operator, the section, the notes chosen. A surface
-// says what that is on its own screen (C.front({track, pattern, pad, op, section, notes}): only what it gives is changed), or
+// says what that is on its own screen (C.front({track, pattern, pad, op, section, notes, clip, strip, slot, cell, stop}): only what it gives is changed), or
 // for one command alone (C.exec's o.at: put back after). With nothing given it tells what is in front now.
 /** @param {FrontPlace} [to] @param {boolean} [select] whether the engine is told of the track @returns {FrontState} */
 const front = (to, select = true) => {
@@ -344,6 +344,9 @@ const front = (to, select = true) => {
   if (to) {
     if (to.track != null) { const t = fit(to.track, last(s.tracks)); if (t !== U.track) { U.track = t; if (select && M.select) M.select(t); } }
     const t = U.track, tr = s.tracks[t];
+    if (to.cell !== undefined) U.page = 'notes'; // (the clip under work is the one that the commands of notes act on)
+    if (to.cell === null) delete U.roll.editCell;
+    else if (to.cell && s.tracks[to.cell.t]?.patterns[to.cell.p]) { const { k, t: of, p } = to.cell, is = U.roll.editCell; if (!is || is.k !== k || is.t !== of || is.p !== p) U.roll.editCell = { k, t: of, p, existing: true }; }
     if (to.pattern !== undefined) U.roll.pat = to.pattern == null || !tr?.patterns[to.pattern] ? null : { t, p: to.pattern | 0 };
     if (to.pad != null) U.pad = Math.max(0, to.pad | 0);
     if (to.op != null) U.op = fit(to.op, 3);
@@ -358,6 +361,9 @@ const front = (to, select = true) => {
       const ci = to.comp ? (tr.clips || []).findIndex(x => x.comp === to.comp) : -1;
       if (ci >= 0) U.audio.clip = ci;
     }
+    if (to.strip !== undefined) U.mix.sel = to.strip;
+    if (to.slot != null) U.mix.slot = Math.max(0, to.slot | 0);
+    if (to.stop !== undefined) U.arrange.stopBar = to.stop;
   }
   const t = Math.min(U.track, last(s.tracks)), p = A.patternIndex(t), tr = s.tracks[t];
   const clipIdx = tr?.mode === 4 && U.audio && U.audio.clip >= 0 && tr.clips?.[U.audio.clip] ? U.audio.clip | 0 : null;
@@ -376,7 +382,10 @@ const withFront = (place, f) => {
   const was = { track: U.track, pat: U.roll.pat, pad: U.pad, op: U.op, at: U.arrange.at, sel: U.roll.sel, key: U.roll.selKey, clip: U.audio?.clip };
   // Temporary command targets must not redirect the keyboard or MIDI input.
   front(place, false);
+  const mix = U.mix?.sel, slot = U.mix?.slot, stop = U.arrange.stopBar, cell = U.roll.editCell;
   try { return f(); } finally {
+    if (place.strip !== undefined) U.mix.sel = mix; if (place.slot != null) U.mix.slot = slot; if (place.stop !== undefined) U.arrange.stopBar = stop;
+    if (place.cell !== undefined) { if (cell) U.roll.editCell = cell; else delete U.roll.editCell; }
     U.track = was.track; U.roll.pat = was.pat; U.pad = was.pad; U.op = was.op; U.arrange.at = was.at;
     if (place.notes || place.track != null || place.pattern != null) { U.roll.sel = was.sel; U.roll.selKey = was.key; }
     if ((place.clip !== undefined || place.comp !== undefined) && U.audio && was.clip !== undefined) U.audio.clip = was.clip;

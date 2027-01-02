@@ -85,7 +85,7 @@ const menuOf = (...a) => window.S88DawNoteMenu(g)(...a); // (ui/daw-note-record.
 let under = null; const wordsUnder = () => under || (window.S88DawWords && (under = window.S88DawWords(g)));
 let voice = null; const sungs = () => voice || (window.S88DawSung && (voice = window.S88DawSung(g))); // (ui/daw-sung.js: the notes of a track of recordings)
 /** the commands work on the pattern in front: this says which that is */
-const aim = () => { const p = patAt(U.k, U.t), at = A.U; at.track = U.t; at.page = 'notes'; if (p >= 0 && !(R().editCell && R().editCell.k === U.k && R().editCell.t === U.t && R().editCell.p === p)) R().editCell = { k: U.k, t: U.t, p, existing: true }; return p; };
+const aim = () => { const p = patAt(U.k, U.t); C.front({ track: U.t, cell: p >= 0 ? { k: U.k, t: U.t, p } : null }); return p; };
 /** every change goes through here */
 const run0 = (id, args, merge, label, trial, from = current()) => { aim(); return C.exec(id, argsAt(id, args, from), { ...(merge && { merge }), ...(label && { label }), ...(trial && { trial }) }); };
 let more = null; const writing = () => more || (window.S88DawWriting && (more = window.S88DawWriting(g))); // (ui/daw-writing.js: a page without it has no More)

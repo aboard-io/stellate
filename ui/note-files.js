@@ -10,7 +10,7 @@ const M = window.S88, A = window.S88App, C = window.S88C, { h } = window.S88Plai
 const is = f => A.noteFile.names.test(f.name || '') || /^audio\/(x-)?midi?$|musicxml/.test(f.type || '');
 const b64 = b => { let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768)); return btoa(s); };
 /** the page at the start of the song it now has, with no room over it */
-function show(g) { g.leave?.(); Object.assign(g.U, { t: 0, k: 0, sel: [], live: null, pad: 0 }); A.U.arrange.at = 0; C.exec('transport.locate', { bar: 0 }); g.paint(); }
+function show(g) { g.leave?.(); Object.assign(g.U, { t: 0, k: 0, sel: [], live: null, pad: 0 }); C.front({ section: 0 }); C.exec('transport.locate', { bar: 0 }); g.paint(); }
 async function open(g, file) {
   try {
     if (file.size > 3e7) throw new Error(msg('note-files-too-big', { file: file.name })); g.say(msg('note-files-reading',{file:file.name}));
